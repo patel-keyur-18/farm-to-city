@@ -63,4 +63,4 @@ No metric grew over 10% against US-275's readings. The whole map shows 150 fewer
 ## Consequences
 
 - The art check's memory ballast still has to be recomputed before the phase's device build (ADR 0185).
-- Old art still drawn: buildings (US-278 to US-280), animals and vehicles (US-277), effects and code-drawn pictures.
+- Old art still drawn: buildings (US-278 to US-280), animals and vehicles (US-277), effects and code-drawn pictures. (As of this story; the animals and vehicles became realistic in US-277, ADR 0189.)

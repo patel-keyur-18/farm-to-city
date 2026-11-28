@@ -26,14 +26,15 @@
 | 1 | Open the app with your town | It loads as it was, nothing lost, no errors | | Editor ✓ (a copy of the Village bot town) |
 | 2 | Watch your hands and labourers walk to a field, work and walk home | The same person standing, walking and hoeing; no change of style | | Editor ✓ (`s31-276-labourers.png`, `s31-276-hoeing.png`) |
 | 3 | Watch townspeople, children and elders; go by the school | The new bodies; tap the school and its panel opens | | Editor ✓ for townspeople and the school's panel (`s31-276-farm.png`, `s31-276-school-sheet.png`). **Pupils in the school yard and an elder walking were seen only as renders** |
-| 4 | Open People, hire somebody, open the Town tab, a family and its tree | A portrait beside every person; none missing or cut | | Editor ✓ (`s31-276-people-sheet.png`, `s31-276-hire-sheet.png`, `s31-276-family-tree.png`) |
+| 4 | Open People, hire somebody, open the Town tab, a family and its tree | A portrait beside every person; none missing or cut | | Editor ✓ (`s31-276-people-sheet.png`, `s31-276-hire-sheet.png`, `s31-276-family-tree.png`). Also open a business's Owners sheet (Township): a portrait for you and each owner, the deed for an empty place (`s31-review-owners.png`, `OwnerViewTests.Owners_Show_Portraits`) |
 | 5 | Look at the People button at text sizes 100% and 125% | The word "People" sits on the line of "Orders" and "Menu", clear of the portrait | | Editor ✓ (`s31-276-people-button.png`) |
 | 6 | Wait for a story pop-up | The person's portrait, or a scroll if they are gone | | Editor ✓ with both pop-ups raised by script (`s31-276-story-scroll.png`, `ChronicleViewTests.Toast_PictureIsAlwaysThere`) |
 | 7 | Open your cattle yard by day, then at night | Buffalo and cows stand or eat by day and lie at night; each kind can be told apart | | Editor ✓ (`s31-277-cattle-yard.png`, `s31-277-night-yard.png`). **A young cow wasn't captured** |
 | 8 | Look at your neighbours' acres | Their tethered cow and buffalo are in the new style | | Editor ✓ (`s31-277-neighbours.png`) |
 | 9 | With a plough, watch it work a growing field by day | A man the size of your people walks behind the bullocks | | Editor ✓ (`s31-277-plough.png`, `EquipmentViewTests.Map`) |
-| 10 | Tap the ploughman | The field's panel opens (he isn't a person you can open) | | Editor ✓ |
+| 10 | Tap the ploughman, on his head and on his legs | His field's panel opens (he isn't a person you can open). A tree standing in front of him takes the tap, as anywhere | | Editor ✓ (`s31-review-ploughman-tap.png`) |
 | 11 | With a tractor, watch it work, then look at night | A driver on the open tractor at work; nobody on it when parked | | Editor ✓ (`s31-277-tractor.png`, `s31-277-parked.png`). The parked tempo overlaps the trolley, as before |
+| 11a | On a festival's day, look at your fields | No plough or tractor at work and no ploughman; the tractor stays parked, the bullocks rest | | Editor ✓ for the plough (`s31-review-festival.png`, `EquipmentViewTests.Map`) |
 | 12 | Watch the trader's truck and the supermarket's van come and go; tap each | New style; the Store and Orders open | | Editor ✓ for the look (`s31-277-road.png`). **The truck driving in wasn't captured, and the taps weren't repeated this sprint (no tap code changed)** |
 | 13 | Menu → Equipment | The new machine pictures. The plough team is faint at row size (say if it bothers you) | | Editor ✓ (`s31-277-equipment.png`) |
 | 14 | After a season change, watch the pop-ups | **Known bug, not fixed:** a story pop-up and the milestones pop-up can be drawn over each other (fix after the art work, F21.4) | | Seen in the Editor |
@@ -43,14 +44,14 @@
 | 18 | Play 20 minutes | No heat warning, no growing stutter, no crash | **Device only** | |
 | 19 | Developer panel → **Golden replays** | ALL PASS (no sim change) | **Device only** | |
 
-## Tests
+## Tests (2026-11-28, after the independent review's fixes, ADR 0190)
 
 | Project | Result |
 | --- | --- |
 | `Sim.Core.Tests` (not Balance, not Perf) | 975 passed |
-| `Sim.Core.Tests` Perf | 6 passed |
-| `Sim.Core.Tests` Balance | to be run at the sprint's end |
-| `Sim.View.Tests` | 477 passed |
+| `Sim.Core.Tests` Perf (alone) | 6 passed. A first run straight after the other tests, on a busy machine, failed some of the 20 ms guards (22 to 34 ms); on the quiet machine all pass, budget unchanged (no `Sim.Core` change in this sprint) |
+| `Sim.Core.Tests` Balance | 69 passed |
+| `Sim.View.Tests` | 478 passed |
 | `Game.Services.Tests` | 9 passed |
 | Goldens | unmoved (no golden file or `Sim.Core` change) |
 
