@@ -2,18 +2,18 @@
 
 Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-business-hub`. Written for the graphics redesign (ADR 0172 §7, spec 032). Sprites are rendered in Blender by `tools/blender/render.py` into `unity/FarmToCity/Assets/Resources/Art/Blender/` (imported uncompressed, max 2048 px); a few things are drawn in code.
 
-**605 Blender sprites** in 10 categories, plus the things drawn in code (section K).
+**605 Blender sprites** in 10 categories as counted at US-271, plus the things drawn in code (section K). The redesign has added sprites since (`sprites.json` holds 639 on 2026-11-28); sections D, E and H are brought up to date to US-277, the other sections' counts are US-271's.
 
 | Category | Sprites |
 | --- | --- |
 | A. Ground, terrain and boundaries | 48 |
 | B. Crops and the kitchen garden | 69 |
 | C. Trees and orchards | 22 |
-| D. People and portraits | 137 |
-| E. Animals, vehicles and machines | 18 |
+| D. People and portraits | 139 |
+| E. Animals, vehicles and machines | 20 |
 | F. Your farm: houses, sheds, stores, water | 50 |
 | G. Your businesses and stalls | 93 |
-| H. The village and town | 85 |
+| H. The village and town | 83 |
 | I. Icons | 76 |
 | J. Effects and markers | 7 |
 | K. Drawn in code | 8 kinds (below) |
@@ -81,7 +81,7 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 - **tree_neem** (1): `tree_neem`
 - **tree_papaya** (4): `tree_papaya_mature`, `tree_papaya_ripe`, `tree_papaya_sapling`, `tree_papaya_young`
 
-## D. People and portraits (137)
+## D. People and portraits (139)
 
 - **person_boy** (10): `person_boy_back`, `person_boy_back_walk0`, `person_boy_back_walk1`, `person_boy_back_walk2`, `person_boy_back_walk3`, `person_boy_front`, `person_boy_front_walk0`, `person_boy_front_walk1`, `person_boy_front_walk2`, `person_boy_front_walk3`
 - **person_elder_f** (10): `person_elder_f_back`, `person_elder_f_back_walk0`, `person_elder_f_back_walk1`, `person_elder_f_back_walk2`, `person_elder_f_back_walk3`, `person_elder_f_front`, `person_elder_f_front_walk0`, `person_elder_f_front_walk1`, `person_elder_f_front_walk2`, `person_elder_f_front_walk3`
@@ -103,12 +103,13 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 - **portrait_elder_m** (1): `portrait_elder_m`
 - **portrait_founder** (1): `portrait_founder`
 - **portrait_girl** (1): `portrait_girl`
+- **portrait_labourer** (2, added by US-276): `portrait_labourer_f`, `portrait_labourer_m`
 - **portrait_hand_f** (1): `portrait_hand_f`
 - **portrait_hand_m** (1): `portrait_hand_m`
 - **portrait_town_f** (1): `portrait_town_f`
 - **portrait_town_m** (1): `portrait_town_m`
 
-## E. Animals, vehicles and machines (18)
+## E. Animals, vehicles and machines (20)
 
 - **animal_buffalo** (3): `animal_buffalo_eat`, `animal_buffalo_lie`, `animal_buffalo_stand`
 - **animal_bullock** (3): `animal_bullock_eat`, `animal_bullock_lie`, `animal_bullock_stand`
@@ -120,6 +121,8 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 - **tractor_trolley** (1): `tractor_trolley`
 - **truck** (2): `truck_back`, `truck_front`
 - **van** (2): `van_back`, `van_front`
+- **village_buffalo** (1, moved from H by US-277): `village_buffalo`
+- **village_cow** (1, moved from H by US-277): `village_cow`
 
 ## F. Your farm: houses, sheds, stores, water (50)
 
@@ -171,7 +174,7 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 - **tuition** (8): `tuition_building_e`, `tuition_building_n`, `tuition_building_s`, `tuition_building_w`, `tuition_e`, `tuition_n`, `tuition_s`, `tuition_w`
 - **veg_stall** (4): `veg_stall_pitch_1`, `veg_stall_pitch_2`, `veg_stall_pitch_3`, `veg_stall_s`
 
-## H. The village and town (85)
+## H. The village and town (83)
 
 - **place_banyan** (1): `place_banyan`
 - **place_chemist** (1): `place_chemist`
@@ -194,13 +197,11 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 - **place_tower_plot** (1): `place_tower_plot`
 - **place_watchman_plot** (1): `place_watchman_plot`
 - **village_banyan** (1): `village_banyan`
-- **village_buffalo** (1): `village_buffalo`
 - **village_charpai** (1): `village_charpai`
 - **village_chemist** (4): `village_chemist_e`, `village_chemist_n`, `village_chemist_s`, `village_chemist_w`
 - **village_clinic** (2): `village_clinic_building_e`, `village_clinic_e`
 - **village_collection** (1): `village_collection_e`
 - **village_council_hall** (4): `village_council_hall_e`, `village_council_hall_n`, `village_council_hall_s`, `village_council_hall_w`
-- **village_cow** (1): `village_cow`
 - **village_dairy** (4): `village_dairy_e`, `village_dairy_n`, `village_dairy_s`, `village_dairy_w`
 - **village_dealer** (4): `village_dealer_e`, `village_dealer_n`, `village_dealer_s`, `village_dealer_w`
 - **village_drains** (1): `village_drains_e`
@@ -313,7 +314,7 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 
 ## K. Drawn in code (not Blender)
 
-- **The sky beyond the map:** a flat colour (at the inventory `GameRoot`'s `0x86CDD8`; what is seen past the map is the meadow colour `MapPresenter` sets, ADR 0187).
+- **Past the map's edge:** the camera's flat meadow colour, set by `MapPresenter` (spec 010 §3.6). The view looks down on the map, so no sky is drawn.
 - **The weather:** rain streaks and splashes (Unity particles), the rain and rime textures, the frost's white crystals (`WeatherPresenter`).
 - **The contact shadow** under people, animals and props (`SpriteBank.ContactShadow`).
 - **The selection ring** and the **lit acre** for placing (`SpriteBank.SelectionRing`, `TileFill`).
@@ -326,15 +327,17 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 
 | Story | Category | Points |
 | --- | --- | --- |
-| US-273 | A. Ground, terrain and boundaries, with the sky and the river's banks | 5 |
+| US-273 | A. Ground, terrain and boundaries, with the river's banks | 5 |
 | US-274 | B. Crops and the kitchen garden | 5 |
 | US-275 | C. Trees and orchards | 3 |
 | US-276 | D. People and portraits (walk and work frames) | 8 |
-| US-277 | E. Animals, vehicles and machines | 3 |
+| US-277 | E. Animals, vehicles and machines, and from H the tethered `village_cow` and `village_buffalo` (the same models) | 3 |
 | US-278 | F. Your farm: houses, sheds, stores, water | 5 |
 | US-279 | G. Your businesses and stalls | 5 |
 | US-280 | H. The village and town | 5 |
 | US-281 | I. Icons, and the code-drawn shadow, ring, arrow and overlay pictures | 3 |
 | US-282 | J. Effects and markers, and the weather's look | 3 |
+
+The points above are as proposed at US-271; spec 032 §12 re-sized the stories after the style was picked, and its figures are the ones that count (US-276 is 13).
 
 Total about 45 points: Sprints 30–32 at about 15 points each (each story's before/after preview approved before its renders; a `RenderStats` reading each).

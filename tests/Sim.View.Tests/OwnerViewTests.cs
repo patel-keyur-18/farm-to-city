@@ -52,6 +52,34 @@ namespace Sim.View.Tests
             Assert.That(OwnerSheet.Owners(ViewKit2.Context(sim), bakery.Id).Lines.Any(l => l.WhyKey == "investorOffer"), Is.True);
         }
 
+        // AC-18: the sheet names people, so it shows their portraits: you, an investor, a partner's household. An empty place shows no person.
+        [Test]
+        public void Owners_Show_Portraits()
+        {
+            Simulation sim = Situations.Owned();
+            ViewContext ctx = ViewKit2.Context(sim);
+            Business bakery = Of(sim, "bakery");
+            SheetVm vm = OwnerSheet.Owners(ctx, bakery.Id);
+            Assert.That(vm.Icon, Is.EqualTo("portrait_founder"));
+            Assert.That(vm.Lines.Single(l => l.Label == "You").Icon, Is.EqualTo("portrait_founder"));
+            Assert.That(vm.Lines.Single(l => l.Label.StartsWith("Ramesh Seth")).Icon, Is.EqualTo("portrait_town_m"));
+            Assert.That(vm.Lines.Single(l => l.WhyKey == "partnerOffer").Icon, Is.EqualTo("deed"), "nobody yet");
+            Assert.That(BusinessSheet.Build(ctx, bakery.Id, BusinessSheet.Settings).Lines.Single(l => l.WhyKey == "ownerRow").Icon, Is.EqualTo("portrait_founder"));
+
+            bakery.Stakes.Clear();
+            Assert.That(OwnerSheet.Owners(ViewKit2.Context(sim), bakery.Id).Lines.Single(l => l.WhyKey == "investorOffer").Icon, Is.EqualTo("deed"), "nobody yet");
+
+            DealOffer partner = sim.State.Township.Exit.Offers.Single(q => q.Kind == DealKind.Partner);
+            Assert.That(sim.Execute(OwnerSheet.Card(ctx, partner.Id).Lines.Single(l => l.Action != null && l.Action.Id == "deal:accept").Action.Create(sim.State.Clock.SimTime)).Accepted, Is.True);
+            Business theirs = sim.State.Businesses.Businesses.Single(b => b.Id == partner.BusinessId);
+            Stake stake = theirs.Stakes.Single(k => k.Kind == StakeKind.Partner);
+            var head = sim.State.Citizens.Citizen(sim.State.Citizens.Household(stake.Who).Members[0]);
+            ctx = ViewKit2.Context(sim);
+            LineVm row = OwnerSheet.Owners(ctx, theirs.Id).Lines.Single(l => l.WhyKey == "ownerPaid" && l.Label.EndsWith(ctx.Strings.Get("owner.partner")));
+            Assert.That(row.Icon, Is.EqualTo(TownWords.Portrait(ctx, head)), "the household it is named after");
+            Assert.That(CropArtTests.PpuByName().Keys, Does.Contain(row.Icon));
+        }
+
         // Too early: an investor's share says how long, greyed with the sim's own reason.
         [Test]
         public void Buy_Back_Too_Early()

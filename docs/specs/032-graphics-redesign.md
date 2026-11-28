@@ -20,7 +20,7 @@ The valley looks real: lime-washed houses with their brick showing through, a wh
 - **The camera:** the default view 3 acres across; the closest zoom 2 acres across.
 
 **Out:**
-- **The UI** (sheets, buttons, fonts, the HUD and the 76 icons): restyled to match in its own spec, 033, written in Sprint 32 against the finished map, coded in Sprints 34 and 35 (the owner, 2026-11-27). Until then the icons stay as they are.
+- **The UI** (sheets, buttons, fonts, the HUD and the 76 icons; but see §3.1: a person's picture in the UI is their portrait): restyled to match in its own spec, 033, written in Sprint 32 against the finished map, coded in Sprints 34 and 35 (the owner, 2026-11-27). Until then the icons stay as they are.
 - **Any sim, content-balance or save change.** Goldens do not move.
 - **New shaders, lights or particles in Unity.** Everything realistic is in the render; the game still draws sprites.
 - **Time-of-day light on the buildings** (a sun that moves): the sun is fixed. **No baked shadows (ADR 0183).**
@@ -36,8 +36,8 @@ The valley looks real: lime-washed houses with their brick showing through, a wh
 | Outline | None. | The realistic sample. |
 | Light | One sun from the screen's upper left as today (azimuth unchanged), **elevation 60°** (Preview 27 used 50°), warm (1.00, 0.92, 0.80), energy 5.2, a 2° disc for soft edges; the sky's blue fill (0.55, 0.70, 0.92) at 0.85. | The owner asked for short shadows (Option B): at 60° a shadow is 0.58 × the height (0.84 at 50°), so a house's shadow stays inside its own acre. |
 | Camera | Today's: orthographic, 2:1 dimetric, rotated 45°, tilted 60°. | The map's tiles and pivots don't change. |
-| People | Realistic in material and light, **6 heads tall** at today's height (about the hut door's; ADR 0039): heads about a quarter bigger than true proportion so a face just shows at the default zoom. Clothes as approved in Sprint 5 (pagdi, dhoti and vest; a cotton saree with the head uncovered, a bun, bindi and bangles). New bodies for every kind, with walk (4 frames) and work frames as today. | The owner, 2026-11-27 (7.5 heads: a 6-point head at the default zoom, no face). |
-| Portraits | The card portraits rendered realistic and close up, in the same style. | Faces show on the cards. |
+| People | Realistic in material and light, **6 heads tall** at today's height (about the hut door's; ADR 0039): heads about a quarter bigger than true proportion so a face just shows at the default zoom. Clothes as approved in Sprint 5 (pagdi, dhoti and vest; a cotton saree with the head uncovered, a bun, bindi and bangles). New bodies for every kind, with walk (4 frames) and work frames as today. **The device check's body is rebuilt before the kinds are dressed** (the hand and his wife are redrawn too): closed shoulders, one smooth skin with no ball joints, cloth that wraps and folds (pallu, pleats, gamchha, dhoti) in place of flat strips and rods, and a better face (softer brows, a blended nose, a real hairline). Built by script: clean, simple people, not lifelike faces. | The owner, 2026-11-27 (7.5 heads: a 6-point head at the default zoom, no face); the rebuild, the owner, 2026-11-28 (up close the device check's body reads as a jointed wooden doll, which a portrait shows). |
+| Portraits | The card portraits rendered realistic and close up, in the same style, at today's 256 px. **Wherever the UI shows a person it shows their portrait** (the People button, list rows, sheet headers, person chips and buttons); full bodies are the map's. Day labourers get portraits of their own (a man and a woman): 15 portraits. Only which picture is loaded changes (sizes, layout and colours are spec 033's), except the People button as built below. **As built (ADR 0188):** a portrait keeps its own `ppu` 528, so `render.py` leaves it alone; its bottom tenth is clear with rounded corners; the People button's picture is 96 units and lifted as the Orders bag is, so the word reads clearly below it (the owner, 2026-11-28). | Faces show on the cards. The owner, 2026-11-28: a 6-head body's face is about 11 phone pixels on the People button and 7 on a chip (a portrait's head there is about 60, an estimate until rendered). |
 
 ### 3.2 Sizes and memory
 
@@ -60,7 +60,8 @@ The valley looks real: lime-washed houses with their brick showing through, a wh
 
 | Rule | Behaviour | Why |
 | --- | --- | --- |
-| Default view | **3 acres across the screen** at launch, when a town opens, and on the home button (today `MapInput.OpeningHalfHeight` 1.4, about 6 acres across the iPhone; it becomes the content value). | The owner, 2026-11-27. **As built:** this is the view of a new town, a reset, and a town with no saved camera. A saved camera reopens as saved, kept within the new limits (so since Sprint 6), and there is no home button. Whether every launch should open 3 across is with the owner (Sprint 30 review). |
+| Default view | **3 acres across the screen** for a new town, a reset and a town with no saved camera (the content value; it replaces `MapInput.OpeningHalfHeight` 1.4, about 6 acres across the iPhone). | The owner, 2026-11-27. |
+| Played town | A town with a saved camera reopens where it was left, zoom included, at launch and on a town switch; each town keeps its own (so since Sprint 6, spec 031). There is no home button. | The owner, 2026-11-28 (Sprint 30 review, question 1): the player's own zoom is not reset at every launch. A home button would be new UI. |
 | Closest zoom | **2 acres across** (`MapCamera.MinHalfHeight`, in `IsoGrid.cs`, from 3 to 2 acre widths). | The owner, 2026-11-27: room to look closer. At 2 across an acre is 1,266 phone pixels against 1,056 rendered: 1.2× stretched, still sharp enough. |
 | Farthest zoom | Unchanged (the whole map). | The crowded view stays the worst case the frame-time guard reads. |
 | Saved camera | A town saved with a zoom outside the new bounds opens clamped into them (already the rule, `IsoGrid.Clamp`). | No migration needed. |
@@ -83,7 +84,6 @@ The valley looks real: lime-washed houses with their brick showing through, a wh
 | The river | `ground_water` and `edge_water` are 12 frames each (`_0` to `_11`) played at 10 a second (`WaterFlow`); each frame leads into the next and frame 11 into 0; reduced motion holds frame 0. Presentation only: the clock is the app's. | The owner: "flowing naturally, with animation, realistic", "12 frames, 10 fps". About 28 MB of the budget. |
 | Hills | Rendered at 8× with a 4,096 px import (`hill_2` 2,318 × 1,608). | §3.2. |
 | Tile mesh | Ground, edge and hill sprites are imported as Sprites with a coarse mesh (at most 24 triangles): the tight mesh of an 8× render is about 190. | Measured: +245% triangles otherwise. |
-| Sky | A soft haze: the map's background starts as the haze colour. No sprite, no shader. **As built it is never seen:** the meadow colour past the map's edge (spec 010 §3.6) replaces it before the first frame (Sprint 30 review). | The owner's answer to gap 3. |
 
 ### 3.7 The crops and the kitchen garden (US-274, ADR 0185)
 
@@ -106,6 +106,14 @@ The valley looks real: lime-washed houses with their brick showing through, a wh
 | Shade | None (ADR 0183): fallen leaves under the neem and the village tree; the basin's and the banyan's floors barely take shade. | The owner wants no shadows. |
 | Frame | Each render is held to the recorded frame and anchor. | AC-1. |
 
+### 3.9 Animals, vehicles and machines (US-277)
+
+| Rule | Behaviour | Why |
+| --- | --- | --- |
+| Pictures | 20: buffalo, cow and bullock (standing, eating, lying), the plough team, the tempo, the tractor (plain, with cultivator, with trolley), the truck and the van (front and back), and the neighbours' tethered cow and buffalo. Each keeps its frame and anchor; the game's draw scales stay (young animals 70%, machines 70%, the plough team 75%, ADR 0088). | AC-1; the owner's "every sprite keeps its world size and anchor". |
+| Someone at work | The plough and the tractor at work have a man: a ploughman behind the plough team, drawn by the game from an existing person picture (he does not fit the plough's frame: 23% over its top at people's size), and a driver rendered into `tractor_cultivator` at 80% of other people's size. **As built (ADR 0189):** the tractor is open, with a bar behind the seat (a roof hid the driver's face and raising it broke AC-1); the ploughman is at people's size. Parked machines and the screens' equipment pictures have nobody. On a festival's day nobody works (ADR 0147), so no machine is drawn at work: the tractor stays parked and the bullocks rest (the sprint's review, ADR 0190). He is a picture only: not one of your people (a tap on the ploughman opens the field). Both wear the farm hand's clothes. | The owner, 2026-11-28: realistic work needs somebody at it. |
+| Not now | Hiring or assigning a person to a plough or tractor (and asking you to hire first when nobody is free) is a game rule: backlog until the whole redesign is done, then its own spec (amends spec 013). | The owner, 2026-11-28: art only for now. |
+
 ## 4. Data
 
 **Changed definitions** (`content/ui.json`, the map's look; not balance):
@@ -117,7 +125,7 @@ The valley looks real: lime-washed houses with their brick showing through, a wh
 
 **State:** none. No save change; goldens unchanged.
 
-**Art files:** every `Resources/Art/Blender/*.png` re-rendered at 8×; `sprites.json`'s `pixelsPerUnit` 1,056.
+**Art files:** every `Resources/Art/Blender/*.png` re-rendered at 8×. Until every sprite is re-rendered, `sprites.json`'s `pixelsPerUnit` stays 528 and each realistic sprite states its own `ppu` (1,056; portraits 528) (ADR 0182, 0188).
 
 ## 5. Commands and events
 
@@ -129,7 +137,7 @@ No player decisions.
 
 ## 7. UI
 
-The map only, as in Preview 27's realistic column; every story shows a before and after of its category at the new default zoom, published as an exact-looking artifact, before its renders go in. No sheet changes (spec 033).
+The map only, as in Preview 27's realistic column; every story shows a before and after of its category at the new default zoom, published as an exact-looking artifact, before its renders go in. No sheet is restyled (spec 033); a sheet shows its category's new pictures (US-276's portraits).
 
 ## 8. Acceptance criteria
 
@@ -138,8 +146,8 @@ The map only, as in Preview 27's realistic column; every story shows a before an
 | AC-1 | Given each realistic sprite at 1,056 px a unit (its own `ppu`), when any rendered sprite is placed, then its anchor stays within 0.01 world units of today's (its pivot's distance from the frame's middle across and from its bottom up) and its frame within 5% (people 15%: new bodies). *Amended by ADR 0182 §7: 1% was not reachable for a realistic silhouette (no outline, real stalks, slimmer figures).* | `Game.Editor.SpriteSizeCheck` (new, Editor: every sprite's world size and anchor against `docs/art/sprite-world-sizes.json`, the table of today's recorded before any new art) |
 | AC-2 | Every map sprite in `SpriteBank` has its realistic render. | `Game.Editor.RenderedArtCheck` (new, Editor: every name `SpriteBank` asks for has its file). Added with the last art category (Sprint 33). |
 | AC-3 | *Withdrawn (ADR 0183): no baked shadows.* | |
-| AC-4 | For a new town, a reset or a town with no saved camera (the default half-height moves from `MapInput.OpeningHalfHeight` into `MapCamera`, read from `content/ui.json`) the view is 3 acres across; the closest zoom is 2 acres across; the farthest is unchanged. | `IsoGridTests.DefaultAndClosestZoom` (new, Sim.View) |
-| AC-5 | A saved camera outside the new bounds opens clamped. | `IsoGridTests.SavedZoomClamped` (new, Sim.View) |
+| AC-4 | For a new town, a reset or a town with no saved camera (the default half-height moves from `MapInput.OpeningHalfHeight` into `MapCamera`, read from `content/ui.json`) the view is 3 acres across; the closest zoom is 2 acres across; the farthest is unchanged. A town with a saved camera reopens as saved (AC-5). | `IsoGridTests.DefaultAndClosestZoom` (new, Sim.View) |
+| AC-5 | A saved camera inside the bounds opens as saved; one outside them opens clamped. | `IsoGridTests.SavedZoomClamped` (new, Sim.View) |
 | AC-6 | `content/ui.json` validates the camera fields and their bounds. | `UiContentTests.Camera` (new, Sim.View.Tests: `ui.json` is loaded by `Sim.View`'s `UiLoader`) |
 | AC-7 | On the iPhone 13 the device check meets §3.5's bar, or the redesign switches to Option A. | Device: the US-283 test checklist (both p95s, memory, 20 minutes of play) |
 | AC-8 | Every category's before/after preview approved before its renders go in; each story's `RenderStats` reading recorded. | Review: the story's ADR |
@@ -151,6 +159,11 @@ The map only, as in Preview 27's realistic column; every story shows a before an
 | AC-14 | A fodder field is drawn tall once its first cut is due, half cut from a morning's cut until 12:00, then tall again. | `CattleViewTests.Fodder_LooksCut_TillNoon` (the two cut pictures: AC-13's test) |
 | AC-15 | Every fruit tree of `content/trees.json` at all four stages, the neem, babul, village tree, the banyan, its panel picture and the temple's peepal is rendered at 8×. | `TreeArtTests.EveryTreePictureIsRenderedAt8x` |
 | AC-16 | A repeated tree's size factor is the same every time for its place, within 0.92 to 1.08, and one acre's trees differ. | `TreeSizeTests.FactorIsSteadyWithinEightPercentAndMixed` |
+| AC-17 | Every person's map picture (11 kinds, front and back: standing and 4 walk frames; a work frame for the founder, hands, labourers and townspeople: 124) is rendered at 8×, and every one of the 15 portraits is there (US-276). | `PeopleArtTests.EveryPersonPictureIsRendered` (new, Sim.View.Tests) |
+| AC-18 | Every person picture the UI asks for (a full-body name, `people` or the founder) resolves to a portrait that is there; any other picture name is unchanged. | `PeopleArtTests.EveryUiPersonPictureIsAPortrait` (new, Sim.View.Tests), `OwnerViewTests.Owners_Show_Portraits` |
+| AC-19 | The story toast asks only for a picture that is there: the person's portrait, or the Chronicle's scroll if the person is gone by then. | `ChronicleViewTests.Toast_PictureIsAlwaysThere` |
+| AC-20 | Every animal, vehicle and machine picture of §3.9 (20) is rendered at 8×. | `AnimalArtTests.EveryAnimalAndVehiclePictureIsRendered` (new, Sim.View.Tests) |
+| AC-21 | The plough team and the tractor with its cultivator, at work, have a man; the parked tractor and tempo have none; on a festival's day no machine is at work. The ploughman is on the map's view of the plough team only (the tractor's driver is in its render, so AC-20 and the preview cover him). | `EquipmentViewTests.Map` (extended: the plough team's ploughman picture, none on parked machines) |
 
 ## 9. Balancing hooks
 
@@ -171,8 +184,8 @@ None: no rule or number of the game changes.
 
 | Sprint | Stories | Points |
 | --- | --- | --- |
-| 30 | US-283 the device check (2); US-273 ground, terrain and boundaries, with the sky and the river's banks (5); US-274 crops and the kitchen garden (5); US-275 trees and orchards (4) | 16 |
-| 31 | US-276 people and portraits: new 6-head bodies, walk and work frames, portraits (13); US-277 animals, vehicles and machines (3) | 16 |
+| 30 | US-283 the device check (2); US-273 ground, terrain and boundaries, with the river's banks (5); US-274 crops and the kitchen garden (5); US-275 trees and orchards (4) | 16 |
+| 31 | US-276 people and portraits: new 6-head bodies, walk and work frames, portraits (13); US-277 animals, vehicles and machines, with the neighbours' tethered cow and buffalo (3) | 16 |
 | 32 | US-278 your farm (6); US-279 businesses and stalls (6); US-280 the village and town (6); spec 033 written | 18 |
 | 33 | US-281 the map's code-drawn pictures (contact shadow, ring, lit acre, arrow, overlays) (2); US-282 effects, markers and the weather's look (3); the phase's device build; spec 033 reviewed | 5 + review |
 | 34–35 | The UI restyle (spec 033) | Sized in spec 033 |
