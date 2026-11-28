@@ -20,6 +20,15 @@ namespace Sim.View.Tests
                 .ToDictionary(e => e.GetProperty("name").GetString(), e => e.TryGetProperty("ppu", out JsonElement p) ? p.GetDouble() : manifest);
         }
 
+        /// <summary>Only the sprites whose own entry states a ppu: the realistic renders.</summary>
+        internal static Dictionary<string, double> OwnPpuByName()
+        {
+            string path = Path.Combine(ViewKit.RepoRoot, "unity", "FarmToCity", "Assets", "Resources", "Art", "Blender", "sprites.json");
+            using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(path));
+            return doc.RootElement.GetProperty("sprites").EnumerateArray()
+                .Where(e => e.TryGetProperty("ppu", out _)).ToDictionary(e => e.GetProperty("name").GetString(), e => e.GetProperty("ppu").GetDouble());
+        }
+
         private static IEnumerable<string> Ids(string list)
         {
             using JsonDocument doc = JsonDocument.Parse(ViewKit.ReadContent("crops.json"));

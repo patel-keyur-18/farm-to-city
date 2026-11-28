@@ -15,6 +15,7 @@ namespace Sim.View.Views
     public static class OwnerSheet
     {
         public const string OwnersKind = "Owners", CardKind = "DealCard";
+        private const string You = "portrait_founder";
 
         private static ExitDef Defs(ViewContext ctx) { return ExitRules.Defs(ctx.Sim); }
 
@@ -38,6 +39,14 @@ namespace Sim.View.Views
 
         private static string TypeName(ViewContext ctx, Business b) { return BusinessWords.InSentence(ctx, BusinessRules.TypeOf(ctx.Sim, b)); }
 
+        /// <summary>An outside owner's portrait: the household the partner is from, or the investor (Lakshmi Iyer is the one woman among them).</summary>
+        private static string Face(ViewContext ctx, StakeKind kind, long who)
+        {
+            if (kind == StakeKind.Investor) return Defs(ctx).Investors[(int)who] == "iyer" ? "portrait_town_f" : "portrait_town_m";
+            Household x = ctx.Sim.State.Citizens?.Household(who);
+            return x == null ? "portrait_town_m" : TownWords.Portrait(ctx, ctx.Sim.State.Citizens.Citizen(x.Members[0]));
+        }
+
         // ---- Settings and the owners' sheet ----
 
         /// <summary>Settings, under the worth: who owns it, and the way to the owners' sheet (a waiting offer is flagged).</summary>
@@ -46,7 +55,7 @@ namespace Sim.View.Views
             if (!ExitSheet.Applies(ctx, b)) return;
             var s = ctx.Strings;
             DealOffer o = OwnerRules.OfferFor(ctx.Sim, b.Id);
-            var row = new LineVm(s.Get("owner.row"), Split(ctx, b), "ownerRow", b.Id) { Icon = "person", Action = ActionVm.Open("owners", s.Get("owner.open"), new SheetRequest(OwnersKind, b.Id)) };
+            var row = new LineVm(s.Get("owner.row"), Split(ctx, b), "ownerRow", b.Id) { Icon = You, Action = ActionVm.Open("owners", s.Get("owner.open"), new SheetRequest(OwnersKind, b.Id)) };
             if (o != null) { row.Note = s.Get("owner.waiting", "time", ctx.Fmt.Duration(System.Math.Max(0, o.ExpiresAt - ctx.Now))); row.NoteTone = Tone.Good; }
             vm.Lines.Add(row);
         }
@@ -56,18 +65,18 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             Business b = sim.State.Businesses?.Find(id);
-            if (b == null || !ExitSheet.Applies(ctx, b)) return new SheetVm { Icon = "person", Title = s.Get("reject.UnknownBusiness") };
+            if (b == null || !ExitSheet.Applies(ctx, b)) return new SheetVm { Icon = You, Title = s.Get("reject.UnknownBusiness") };
             ExitDef d = Defs(ctx);
             string name = TypeName(ctx, b);
-            var vm = new SheetVm { Icon = "person", Title = s.Get("owner.title", "name", name), Subtitle = BusinessWords.Name(ctx, BusinessRules.TypeOf(sim, b)) };
+            var vm = new SheetVm { Icon = You, Title = s.Get("owner.title", "name", name), Subtitle = BusinessWords.Name(ctx, BusinessRules.TypeOf(sim, b)) };
             vm.Lines.Add(LineVm.Header(s.Get("owner.header", "name", name)));
-            vm.Lines.Add(new LineVm(s.Get("owner.youRow"), ctx.Fmt.Percent(Fixed.One - OwnerRules.Outside(b)), "ownerRow", b.Id) { Icon = "person", Note = s.Get("owner.youNote", "coins", ctx.Fmt.Coins(System.Math.Max(0, BusinessBooks.CapitalIn(b)))) });
+            vm.Lines.Add(new LineVm(s.Get("owner.youRow"), ctx.Fmt.Percent(Fixed.One - OwnerRules.Outside(b)), "ownerRow", b.Id) { Icon = You, Note = s.Get("owner.youNote", "coins", ctx.Fmt.Coins(System.Math.Max(0, BusinessBooks.CapitalIn(b)))) });
             foreach (Stake k in b.Stakes)
             {
                 StakeKind kind = k.Kind;
                 long price = OwnerRules.BuyBackPrice(sim, b, k), left = OwnerRules.SeasonsLeft(sim, k);
                 string note = s.Get("owner.stakeNote", "put", ctx.Fmt.Coins(k.Put), "ago", ctx.Fmt.Duration(System.Math.Max(0, ctx.Now - k.At))) + " · " + s.Get("owner.paid", "coins", ctx.Fmt.Coins(k.Paid));
-                var line = new LineVm(Who(ctx, k.Kind, k.Who) + " · " + s.Get(kind == StakeKind.Investor ? "owner.investor" : "owner.partner"), ctx.Fmt.Percent(k.Share), "ownerPaid", b.Id) { Icon = "person", Note = note };
+                var line = new LineVm(Who(ctx, k.Kind, k.Who) + " · " + s.Get(kind == StakeKind.Investor ? "owner.investor" : "owner.partner"), ctx.Fmt.Percent(k.Share), "ownerPaid", b.Id) { Icon = Face(ctx, kind, k.Who), Note = note };
                 long bid = b.Id;
                 string verb = s.Get(kind == StakeKind.Partner ? "owner.buyOut" : "owner.buyBack");
                 line.Action = left > 0
@@ -75,8 +84,8 @@ namespace Sim.View.Views
                     : ActionVm.Checked(ctx, "buyback:" + kind, verb, s.Get("owner.backFor", "coins", ctx.Fmt.Coins(price)), ActionKind.Secondary, at => new BuyBackShare(at, bid, kind));
                 vm.Lines.Add(line);
             }
-            if (OwnerRules.Of(b, StakeKind.Investor) == null) vm.Lines.Add(new LineVm(s.Get("owner.noInvestor"), s.Get("owner.noInvestorNote"), "investorOffer", b.Id) { Icon = "person", Dim = true });
-            if (OwnerRules.Of(b, StakeKind.Partner) == null) vm.Lines.Add(new LineVm(s.Get("owner.noPartner"), s.Get("owner.noPartnerNote", "pct", ctx.Fmt.Percent(d.PartnerProfit)), "partnerOffer", b.Id) { Icon = "person", Dim = true });
+            if (OwnerRules.Of(b, StakeKind.Investor) == null) vm.Lines.Add(new LineVm(s.Get("owner.noInvestor"), s.Get("owner.noInvestorNote"), "investorOffer", b.Id) { Icon = "deed", Dim = true });
+            if (OwnerRules.Of(b, StakeKind.Partner) == null) vm.Lines.Add(new LineVm(s.Get("owner.noPartner"), s.Get("owner.noPartnerNote", "pct", ctx.Fmt.Percent(d.PartnerProfit)), "partnerOffer", b.Id) { Icon = "deed", Dim = true });
             vm.Lines.Add(LineVm.Header(s.Get("owner.limitHeader")));
             vm.Lines.Add(new LineVm(s.Get("owner.limit"), s.Get("owner.limitValue", "pct", ctx.Fmt.Percent(OwnerRules.Outside(b)), "max", ctx.Fmt.Percent(d.MaxOutside)), "outsideLimit", b.Id) { Meter = (int)(OwnerRules.Outside(b) * Fixed.FromInt(100) / d.MaxOutside).RoundToLong() });
             DealOffer o = OwnerRules.OfferFor(sim, b.Id);

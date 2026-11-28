@@ -32,9 +32,11 @@ namespace Sim.View.Tests
             Assert.That(map.Where(n => !ppu.ContainsKey(n)), Is.Empty, "rendered");
             Assert.That(map.Where(n => ppu.ContainsKey(n) && ppu[n] < 1056), Is.Empty, "at 8x (1,056 px a unit): none left at the old scale");
 
+            // A realistic portrait keeps today's 528 px a unit but states it on its own entry: that is also how render.py knows to leave it.
+            Dictionary<string, double> own = CropArtTests.OwnPpuByName();
             string[] portraits = Kinds.Concat(Advisors).Select(k => "portrait_" + k).ToArray();
             Assert.That(portraits.Length, Is.EqualTo(15));
-            Assert.That(portraits.Where(n => !ppu.ContainsKey(n)), Is.Empty, "portraits");
+            Assert.That(portraits.Where(n => !own.ContainsKey(n)), Is.Empty, "realistic portraits, each with its own ppu");
         }
 
         // AC-18: every person picture the UI asks for is a portrait that is there. The names are read from the views' and the UI's own code,
@@ -49,7 +51,7 @@ namespace Sim.View.Tests
                 Path.Combine(ViewKit.RepoRoot, "unity", "FarmToCity", "Assets", "Game", "Presentation", "Ui"),
             };
             var asked = folders.SelectMany(f => Directory.GetFiles(f, "*.cs"))
-                .SelectMany(f => Regex.Matches(File.ReadAllText(f), "\"(person_[a-z_]*[a-z])\"").Select(m => m.Groups[1].Value))
+                .SelectMany(f => Regex.Matches(File.ReadAllText(f), "\"(person_[a-z_]*[a-z])\"|Icon = \"(person)\"").Select(m => m.Groups[1].Value + m.Groups[2].Value))
                 .Concat(new[] { "people", "person_founder" }).Concat(Kinds.Select(k => "person_" + k)).Distinct().ToList();
             Assert.That(asked, Does.Contain("person_labourer_f").And.Contain("person_boy"));
             foreach (string name in asked)
