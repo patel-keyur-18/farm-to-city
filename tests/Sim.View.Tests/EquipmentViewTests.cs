@@ -109,6 +109,22 @@ namespace Sim.View.Tests
             Assert.That(work.SecondCattle.Animals, Is.Empty);
             Assert.That(plough.Operator, Is.EqualTo("person_hand_m"), "the ploughman");
             Assert.That(CropArtTests.PpuByName().Keys, Does.Contain(plough.Operator + "_front"));
+
+            // A festival's day: nobody works (ADR 0147), so no plough is out, no man walks behind one, and the bullocks stay in.
+            Assert.That(Sim.Core.Progress.EraRules.Unlock(sim), Is.True, "festivals come with the Township");
+            if (!Sim.Core.Town.TownLifeRules.Known(sim)) Sim.Core.Town.TownLifeRules.AtClose(sim);
+            Sim.Core.Town.TownLifeState life = Sim.Core.Town.TownLifeRules.State(sim);
+            Set(life, "FestivalOn", true);
+            Set(life, "FestivalDay", Sim.Core.Town.FestivalRules.Today(sim));
+            Assert.That(Sim.Core.Town.FestivalRules.IsDay(sim), Is.True);
+            MapVm festival = MapView.Build(ViewKit2.Context(sim));
+            Assert.That(festival.Machines, Is.Empty, "no machine at work on a festival's day");
+            Assert.That(festival.SecondCattle.Animals.Select(a => a.Kind), Is.EqualTo(new[] { "bullock", "bullock" }), "the pair rests");
+        }
+
+        private static void Set(object target, string property, object value)
+        {
+            target.GetType().GetProperty(property).GetSetMethod(true).Invoke(target, new[] { value });
         }
     }
 }

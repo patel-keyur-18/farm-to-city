@@ -655,7 +655,7 @@ namespace Sim.View.Views
             AddPeople(ctx, map);
             FestivalCrowd(ctx, map);
             map.Cattle = CattleAcre(sim, map.SecondOfDay);
-            bool ploughing = AddMachines(sim, map);
+            bool ploughing = AddMachines(sim, map, FestivalHours(ctx, map));
             map.SecondCattle = SecondCattleAcre(sim, map.SecondOfDay, ploughing);
             return map;
         }
@@ -696,9 +696,10 @@ namespace Sim.View.Views
         /// <summary>
         /// The machines (ADR 0088): by day (workFromHour–workToHour) each working machine of yours, or hired today, works the fields it
         /// covers that have a crop growing, a field an hour; at night, or with nothing growing, your tractor parks on the farm lane's
-        /// acre with its trolley and the bullocks rest in their shed. Returns whether the ox plough is out at work.
+        /// acre with its trolley and the bullocks rest in their shed. Nobody works on a festival's day (ADR 0147), so no machine is out.
+        /// Returns whether the ox plough is out at work.
         /// </summary>
-        private static bool AddMachines(Simulation sim, MapVm map)
+        private static bool AddMachines(Simulation sim, MapVm map, bool festival)
         {
             if (!Sim.Core.Equipment.EquipmentRules.On(sim)) return false;
             EquipmentDefs defs = sim.Config.Game.Equipment;
@@ -722,7 +723,7 @@ namespace Sim.View.Views
                     Crop c = cover[t] == k ? sim.State.Farm.CropOn(t) : null;
                     if (c != null && c.State == CropState.Growing) fields.Add(t);
                 }
-                if (day && fields.Count > 0)
+                if (day && !festival && fields.Count > 0)
                 {
                     map.Machines.Add(new MachineVm { Sprite = d.Bullocks > 0 ? "plough_team" : "tractor_cultivator", TileId = fields[hour % fields.Count], Operator = d.Bullocks > 0 ? "person_hand_m" : null });
                     if (d.Bullocks > 0 && !hired) ploughing = true;
