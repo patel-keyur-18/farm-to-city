@@ -1,7 +1,7 @@
 # 0189. US-277 the animals, vehicles and machines as built
 
 - **Date:** 2026-11-28
-- **Status:** Built; waiting for the owner's review (the owner approved the before/after preview, Preview 30, on 2026-11-28)
+- **Status:** Accepted (the owner approved US-277 on 2026-11-28, after approving the before/after preview, Preview 30)
 - **Spec:** 032 §3.9, AC-1, AC-20, AC-21
 
 ## Context
@@ -45,7 +45,7 @@ No metric grew over 10% against US-276's readings (the whole map's town stands i
 
 **Editor check:** `SpriteSizeCheck` 0 problems; `SheetLayoutCheck` 86 sheets, 0 problems; the only console errors were the Editor command line timing out. In a copy of the Village bot town the Editor added test cash, built both sheds, bought the plough, three cattle, the tractor and (with the era raised for the one purchase) the tempo, cleared two ripe fields, sowed radish and moved the clock. Captured: the plough and ploughman at work, the tractor and driver at work, the cattle yard by day and night, the parked tractor and tempo, the neighbours' animals, the truck and van, and Menu → Equipment (opened by scripted touch). A scripted tap on the ploughman opened the field. Not captured: a young cow (70% in code, unchanged) and the truck driving in. Saves restored identical.
 
-**Found in passing, not from this story:** after a season change two toasts (a story and the milestones) can be drawn over each other, hiding the story's text.
+**Found in passing, not from this story:** after a season change two toasts (a story and the milestones) can be drawn over each other, hiding the story's text. The owner (2026-11-28): track it and fix it after the art work (F21.4, "After the redesign").
 
 ## Tests
 
