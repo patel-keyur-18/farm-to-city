@@ -98,6 +98,12 @@ namespace Game.Presentation.Map
                 return new Hit(HitKind.Truck, 0);
             if (_van != null && _van.gameObject.activeSelf && Vector2.Distance(w, (Vector2)_van.transform.position + new Vector2(0, 0.08f)) < 0.16f)
                 return new Hit(HitKind.Van, 0);
+            // The ploughman's head stands over the acre behind his field: a tap anywhere on him is his field's (spec 032 §3.9).
+            if (_ploughman != null && _ploughman.gameObject.activeSelf)
+            {
+                Vector2 on = w - (Vector2)_ploughman.transform.position;
+                if (Mathf.Abs(on.x) < 0.045f && on.y > 0f && on.y < 0.22f) return new Hit(HitKind.Tile, _ploughmanTile);
+            }
             return Hit.None;
         }
     }

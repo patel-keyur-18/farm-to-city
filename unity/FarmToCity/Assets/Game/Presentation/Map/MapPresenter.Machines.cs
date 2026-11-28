@@ -8,7 +8,7 @@ namespace Game.Presentation.Map
     /// <summary>
     /// Machines on the map (ADR 0088, art approved 2026-11-04): drawn at 70% of their modelled size (the ploughing pair at 75%) so
     /// they sit inside an acre; at work on a growing field by day, the tractor parked with its trolley on the farm lane at night. A man
-    /// walks behind the plough at work, at people's size (spec 032 §3.9): a picture only, not tappable.
+    /// walks behind the plough at work, at people's size (spec 032 §3.9): a picture only; a tap on him opens the field he works.
     /// </summary>
     public sealed partial class MapPresenter
     {
@@ -16,6 +16,7 @@ namespace Game.Presentation.Map
         // The ploughman's feet from the plough team's pivot, in world units: just behind the plough's handle (Preview 30).
         private static readonly Vector3 PloughmanBehind = new Vector3(0.085f, 0.084f, 0f);
         private SpriteRenderer _ploughman, _ploughmanShadow; // there is at most one ox plough
+        private int _ploughmanTile;
         private readonly List<SpriteRenderer> _machines = new List<SpriteRenderer>();
         private readonly List<SpriteRenderer> _machineShadows = new List<SpriteRenderer>();
 
@@ -57,6 +58,7 @@ namespace Game.Presentation.Map
                     _ploughmanShadow.transform.localScale = new Vector3(0.11f, 0.11f, 1f);
                     _ploughman = NewRenderer("ploughman", null, Vector3.zero, 0);
                 }
+                _ploughmanTile = m.TileId;
                 _ploughman.gameObject.SetActive(true);
                 _ploughmanShadow.gameObject.SetActive(true);
                 _ploughman.sprite = SpriteBank.Rendered(m.Operator + "_front");
