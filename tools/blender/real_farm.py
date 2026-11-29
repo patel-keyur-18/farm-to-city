@@ -15,6 +15,8 @@ from mathutils import Matrix, Vector
 
 R = S = A = G = None
 
+SOLAR_TILT, SOLAR_Z = 40.0, 0.085   # the panel's tilt (the founder's front thatch slopes about 42 degrees) and its middle above its anchor
+
 
 # ---------------------------------------------------------------- materials (principled, each with a fine grain)
 
@@ -846,13 +848,14 @@ def model_tubewell():
 
 
 def model_solar_panel():
-    """A pump's solar panel: dark blue cells under glass in an aluminium frame, tilted on a galvanised stand, the controller on its post."""
+    """A pump's solar panel on a roof: dark blue cells under glass in an aluminium frame, tilted on two rails and four short stubs. The game
+    lays it on the founder's roof (the well's pump) and on the borewell's pump room (the owner, 2026-11-29)."""
     frame = mat("pvFrame", 0xAEB4BA, rough=0.35, metal=0.85)
     cell = mat("pvCell", 0x13294F, rough=0.12, grain=0.12, scale=90, metal=0.45)
     line = mat("pvLine", 0x8E9AAC, rough=0.4, metal=0.6)
-    tilt = Matrix.Rotation(math.radians(38), 3, "X")
-    t4 = Matrix.Translation((0, 0, 0.085)) @ tilt.to_4x4()
-    o = [R.box("frame", (0.22, 0.15, 0.010), (0, 0, 0.085), frame, rot=tilt, bevel=0.002, outline=False)]
+    tilt = Matrix.Rotation(math.radians(SOLAR_TILT), 3, "X")
+    t4 = Matrix.Translation((0, 0, SOLAR_Z)) @ tilt.to_4x4()
+    o = [R.box("frame", (0.22, 0.15, 0.010), (0, 0, SOLAR_Z), frame, rot=tilt, bevel=0.002, outline=False)]
 
     def on_panel(name, size, loc, m):
         part = R.box(name, size, (0, 0, 0), m, outline=False)
@@ -867,15 +870,51 @@ def model_solar_panel():
     for x, y, ww, hh in ((0, 0.0715, 0.22, 0.007), (0, -0.0715, 0.22, 0.007), (-0.1065, 0, 0.007, 0.15), (0.1065, 0, 0.007, 0.15)):
         on_panel("lip", (ww, hh, 0.004), (x, y, 0.0065), frame)
     galv = mat("galv", 0x6F7A82, rough=0.45, metal=0.8)
-    for name, x, y, hh in (("legL", -0.08, 0.05, 0.116), ("legR", 0.08, 0.05, 0.116), ("legFL", -0.08, -0.05, 0.042), ("legFR", 0.08, -0.05, 0.042)):
-        o.append(R.box(name, (0.009, 0.009, hh), (x, y, hh / 2), galv, outline=False))
-        o.append(R.box(name + "foot", (0.026, 0.026, 0.006), (x, y, 0.003), concrete(1), bevel=0.001, outline=False))
-    o.append(rod("brace", (-0.08, 0.05, 0.03), (0.08, 0.05, 0.09), 0.0034, galv, segs=8))
-    o.append(rod("post", (0.15, 0.0, 0.0), (0.15, 0.0, 0.055), 0.0044, galv, segs=8))
-    o.append(R.box("controller", (0.030, 0.016, 0.026), (0.15, 0.0, 0.062), mat("pvBox", 0x80878E, rough=0.5, metal=0.4), bevel=0.003, outline=False))
-    o.append(R.sphere("lamp", 0.0028, (0.156, -0.009, 0.067), mat("pvLamp", 0x4FC05A, rough=0.3), segs=8, rings=5, outline=False))
-    o.append(rod("cable", (0.15, 0.0, 0.05), (0.09, 0.05, 0.02), 0.0017, mat("cable", 0x141414, rough=0.6), segs=6))
-    return R.group(o, rot_z=math.radians(-28), scale=R.YARD_PROP_SCALE * 1.1)
+    for y in (-0.045, 0.045):
+        on_panel("rail", (0.236, 0.008, 0.007), (0, y, -0.0085), galv)
+        for x in (-0.095, 0.095):
+            on_panel("stub", (0.008, 0.008, 0.018), (x, y, -0.018), galv)
+    return R.group(o, scale=R.YARD_PROP_SCALE * 0.94)   # square to the roofs, so narrower to fit today's frame
+
+
+# ---------------------------------------------------------------- beside the houses (moved here from US-280, the owner, 2026-11-29)
+
+def model_village_haystack():
+    """A haystack of paddy straw built round a pole: straw by the strand falling down its sides, a rope band, a tied top."""
+    rnd = random.Random(303)
+    straw = straws()
+    profile = [(0.0, 0.098), (0.045, 0.108), (0.10, 0.098), (0.15, 0.072), (0.19, 0.040), (0.215, 0.012)]   # height, radius
+
+    def radius(z):
+        for (z0, r0), (z1, r1) in zip(profile, profile[1:]):
+            if z <= z1:
+                return r0 + (r1 - r0) * (z - z0) / (z1 - z0)
+        return profile[-1][1]
+
+    o = [R.cylinder("core%d" % i, r0 * 0.93, r1 * 0.93, z1 - z0, (0, 0, (z0 + z1) / 2), straw[1], segs=36, smooth=True, outline=False)
+         for i, ((z0, r0), (z1, r1)) in enumerate(zip(profile, profile[1:]))]
+    b = R.Batch("haystack")
+    for i in range(2600):
+        a, z = rnd.uniform(0, math.tau), rnd.uniform(0.012, 0.214)
+        top = Vector((math.cos(a) * radius(z) * 0.95, math.sin(a) * radius(z) * 0.95, z))
+        low_z = max(0.002, z - rnd.uniform(0.014, 0.03))
+        a2 = a + rnd.uniform(-0.12, 0.12)
+        low = Vector((math.cos(a2) * radius(low_z) * rnd.uniform(1.0, 1.07), math.sin(a2) * radius(low_z) * rnd.uniform(1.0, 1.07), low_z))
+        stick(b, straw[rnd.randrange(4)], low, top, 0.0015, 0.0005, segs=3)
+    thatch_cone(b, rnd, old_thatch(), 0.196, 0.04, 0.245, 3, 44, strand=0.0015)
+    stick(b, wood(1), (0, 0, 0.19), (0.002, 0, 0.285), 0.0048, 0.0034, segs=8)
+    for z in (0.085, 0.216):
+        r = radius(min(z, 0.214)) * 1.035
+        for i in range(40):
+            a0, a1 = i * math.tau / 40, (i + 1) * math.tau / 40
+            stick(b, rope(), (math.cos(a0) * r, math.sin(a0) * r, z), (math.cos(a1) * r, math.sin(a1) * r, z), 0.002, segs=4)
+    loose(b, rnd, straw, 0, 0, 0.002, 0.108, 0.108, 170, 0.02, lift=0.004)
+    return R.refit(R.group(o + b.objects(), scale=R.BUILDING_SCALE), 0, 0.75)
+
+
+def model_village_charpai():
+    """A rope cot set out in a yard: turned legs, a wooden frame, the rope woven both ways."""
+    return R.group(charpai(0, 0, along=0.16, across=0.08, quilt=False), rot_z=math.radians(20), scale=1.3)
 
 
 # ---------------------------------------------------------------- irrigation on the fields
@@ -1324,6 +1363,7 @@ def install(render, samples, animals, ground):
         "cattle_shed": lambda: model_shed("done"), "cattle_shed_building": lambda: model_shed("building"),
         "cattle_manger": model_manger, "water_trough": model_water_trough,
         "silage_pit": model_silage_pit, "chaff_cutter": model_chaff_cutter,
+        "village_haystack": model_village_haystack, "village_charpai": model_village_charpai,
     }
     for level in ("empty", "low", "mid", "high"):
         sprites["straw_stack_" + level] = (lambda l=level: (lambda: model_straw_stack(l)))()
