@@ -302,6 +302,16 @@ ANIMAL_SPRITES = A.install(R, S, P)
 SPRITES.update(ANIMAL_SPRITES)
 
 
+# ---------------------------------------------------------------- your farm: houses, sheds, stores, water, the cattle yard (US-278)
+
+_fspec = importlib.util.spec_from_file_location("real_farm", os.path.join(HERE, "real_farm.py"))
+F = importlib.util.module_from_spec(_fspec)
+sys.modules["real_farm"] = F
+_fspec.loader.exec_module(F)
+FARM_SPRITES, FARM_BASES = F.install(R, S, A, G)
+SPRITES.update(FARM_SPRITES)
+
+
 # ---------------------------------------------------------------- main
 
 def main():
@@ -319,8 +329,8 @@ def main():
             info.update({"name": name, "ppu": data["pixelsPerUnit"]})   # today's scale, said out loud: render.py skips whatever has its own ppu
         else:
             objs = smooth_plants(S.finish(SPRITES[name]()))
-            if name in CROP_SPRITES or name in TREE_SPRITES or name in PEOPLE_SPRITES or name in ANIMAL_SPRITES:
-                objs = C.hold_frame(name, objs, cam)
+            if name in CROP_SPRITES or name in TREE_SPRITES or name in PEOPLE_SPRITES or name in ANIMAL_SPRITES or name in FARM_SPRITES:
+                objs = C.hold_frame(FARM_BASES.get(name, name), objs, cam)
             info = R.frame_and_render(sc, cam, name, objs)
             info.update({"name": name, "ppu": PPU})
         manifest[name] = info
