@@ -698,7 +698,6 @@ def model_woodpile():
 SPRITES.update({
     "fence_x": lambda: model_fence("x"),
     "fence_y": lambda: model_fence("y"),
-    "haystack": model_haystack,
     "tulsi": model_tulsi,
     "woodpile": model_woodpile,
 })
@@ -4761,6 +4760,8 @@ def icon_people(kind):
 
 
 for _f, _deg in FACINGS.items():
+    if _f != "s":   # your family's houses face south on every plot: only that facing is drawn (US-278, spec 032 §3.10)
+        continue
     SPRITES["family_house_%s" % _f] = (lambda d=_deg: (lambda: refit(model_family_house("done"), d)))()
     SPRITES["family_house_building_%s" % _f] = (lambda d=_deg: (lambda: refit(model_family_house("building"), d)))()
     SPRITES["pucca_house_%s" % _f] = (lambda d=_deg: (lambda: refit(model_pucca_house("done"), d)))()  # US-152

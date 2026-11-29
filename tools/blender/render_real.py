@@ -151,9 +151,7 @@ def wheat_mats(toon):
     }
 
 
-SPRITES = {}
-for _f in R.FACINGS:
-    SPRITES["family_house_" + _f] = lambda f=_f: house(f)
+SPRITES = {"family_house_s": lambda: house("s")}   # your families' houses face south on every plot (US-278)
 
 
 # ---------------------------------------------------------------- the ground and boundaries (US-273): today's models, realistic
