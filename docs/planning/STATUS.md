@@ -435,7 +435,7 @@
 
 ## Next up
 
-**Sprint 32 started 2026-11-29** on the owner's word (branch `sprint/32-art-town`). **US-278's plan check is under way:** 46 farm pictures are still in the old art; the code draws 36 of them (33 on the map, `chaff_cutter`, `granary` and `cold_store` on sheets only). The other 10 are never drawn: the house pictures facing e, n and w that are still old (`family_house_building`, `pucca_house`, `pucca_house_building`: 9) and `haystack`. Spec gaps are being closed one per message before any render; then a before/after preview. **Gap 1 answered 2026-11-29:** the 13 pictures never drawn are deleted (spec 032 §3.10; done with the build).
+**Sprint 32 started 2026-11-29** on the owner's word (branch `sprint/32-art-town`). **US-278's plan check is under way:** 46 farm pictures are still in the old art; the code draws 36 of them (33 on the map, `chaff_cutter`, `granary` and `cold_store` on sheets only). The other 10 are never drawn: the house pictures facing e, n and w that are still old (`family_house_building`, `pucca_house`, `pucca_house_building`: 9) and `haystack`. Spec gaps are being closed one per message before any render; then a before/after preview. **Gap 1 answered 2026-11-29:** the 13 pictures never drawn are deleted (spec 032 §3.10; done with the build). **Gap 2 answered 2026-11-29:** the canal flows (12 frames at 10 fps); channels and the pump pours stay still. No other gap found; the realistic farm renders and their preview are next.
 
 Earlier, Sprint 31:
 

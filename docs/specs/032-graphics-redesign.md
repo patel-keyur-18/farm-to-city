@@ -119,6 +119,7 @@ The valley looks real: lime-washed houses with their brick showing through, a wh
 | Rule | Behaviour | Why |
 | --- | --- | --- |
 | Pictures never drawn | **Deleted, 13:** `family_house`, `family_house_building`, `pucca_house` and `pucca_house_building` facing e, n and w (12: every house plot and the labour quarters face south, as do the sheets and the placement ghost), and `haystack` (no code asks for it, ADR 0064). Their PNGs, manifest rows, rows of `docs/art/sprite-world-sizes.json` and render-script entries go; the models stay in the scripts. | The owner, 2026-11-29: nothing on screen changes, and no preview could show them. |
+| The canal flows | The minor canal in water is 12 frames at 10 a second, as the river (§3.6): each leads into the next and frame 11 into 0, and neighbouring segments meet; reduced motion holds frame 0. The dry canal, both field channels (wet and dry), and the water at the pump outlet and the tube-well stay still pictures. No shader or particles. | The owner, 2026-11-29: the canal runs beside the flowing river; a channel's water is about 12 phone pixels wide at the default view (the canal's about 23), too small for its movement to show. About 4.6 MB more. |
 
 ## 4. Data
 
