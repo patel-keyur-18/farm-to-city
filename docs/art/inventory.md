@@ -11,7 +11,7 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 | C. Trees and orchards | 22 |
 | D. People and portraits | 139 |
 | E. Animals, vehicles and machines | 20 |
-| F. Your farm: houses, sheds, stores, water | 50 |
+| F. Your farm: houses, sheds, stores, water | 50 (current to US-278) |
 | G. Your businesses and stalls | 93 |
 | H. The village and town | 83 |
 | I. Icons | 76 |
@@ -124,37 +124,17 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 - **village_buffalo** (1, moved from H by US-277): `village_buffalo`
 - **village_cow** (1, moved from H by US-277): `village_cow`
 
-## F. Your farm: houses, sheds, stores, water (50)
+## F. Your farm: houses, sheds, stores, water (50, current to US-278)
 
-- **canal_end** (1): `canal_end`
-- **canal** (1): `canal_x`
-- **canal_x** (1): `canal_x_dry`
-- **cattle_manger** (1): `cattle_manger`
-- **cattle_shed** (2): `cattle_shed`, `cattle_shed_building`
-- **chaff_cutter** (1): `chaff_cutter`
-- **channel_gate** (1): `channel_gate`
-- **channel** (1): `channel_y`
-- **channel_y** (1): `channel_y_dry`
-- **chhappar** (1): `chhappar`
-- **cold_store** (1): `cold_store`
-- **compost_pit** (3): `compost_pit_0`, `compost_pit_1`, `compost_pit_2`
-- **drip** (1): `drip`
-- **family_house** (8): `family_house_building_e`, `family_house_building_n`, `family_house_building_s`, `family_house_building_w`, `family_house_e`, `family_house_n`, `family_house_s`, `family_house_w`
-- **granary** (1): `granary`
-- **hand_hut** (2): `hand_hut`, `hand_hut_building`
-- **haystack** (1): `haystack`
-- **hut** (1): `hut`
-- **pucca_house** (8): `pucca_house_building_e`, `pucca_house_building_n`, `pucca_house_building_s`, `pucca_house_building_w`, `pucca_house_e`, `pucca_house_n`, `pucca_house_s`, `pucca_house_w`
-- **pump_outlet** (1): `pump_outlet`
-- **silage_pit** (1): `silage_pit`
-- **solar_panel** (1): `solar_panel`
-- **straw_stack** (4): `straw_stack_empty`, `straw_stack_high`, `straw_stack_low`, `straw_stack_mid`
-- **tubewell** (1): `tubewell`
-- **tulsi** (1): `tulsi`
-- **water_trough** (1): `water_trough`
-- **well** (1): `well`
-- **well_pump** (1): `well_pump`
-- **woodpile** (1): `woodpile`
+- **canal** (15): `canal_x` and its 12 frames `canal_x_0` to `canal_x_11`, `canal_x_dry`, `canal_end`
+- **field water** (5): `channel_y`, `channel_y_dry`, `channel_gate`, `drip`, `pump_outlet`
+- **water sources** (4): `well`, `well_pump`, `tubewell`, `solar_panel` (on a roof)
+- **yard and hands** (5): `hut`, `hand_hut`, `hand_hut_building`, `tulsi`, `woodpile`
+- **houses** (4, all facing south): `family_house_s`, `family_house_building_s`, `pucca_house_s`, `pucca_house_building_s`
+- **cattle yard** (13): `cattle_shed`, `cattle_shed_building`, `cattle_manger`, `water_trough`, `straw_stack_empty`, `straw_stack_low`, `straw_stack_mid`, `straw_stack_high`, `compost_pit_0`, `compost_pit_1`, `compost_pit_2`, `silage_pit`, `chaff_cutter` (sheets only)
+- **stores and shelter** (4): `granary` (sheets only), `cold_store` (sheets only), `chhappar` (neighbours' farmsteads)
+
+Deleted at US-278 (never drawn): the house pictures facing e, n and w (12) and `haystack`. `village_haystack` and `village_charpai` (section H) were redrawn at US-278.
 
 ## G. Your businesses and stalls (93)
 
