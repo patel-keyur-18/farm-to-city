@@ -1023,6 +1023,8 @@ namespace Game.Presentation.Map
         public Hit Pick(Vector2 w)
         {
             if (!_built) return Hit.None;
+            Hit panel = PickRoofPanel(w);
+            if (panel.Kind != HitKind.None) return panel;
             // A tree is hit on its canopy; an empty planting spot (only drawn on the player's land) on the ground ring and its peg.
             foreach (KeyValuePair<long, Spot> kv in _slots)
                 if (kv.Value.Renderer.enabled && Vector2.Distance(w, _slotWorld[kv.Key] + new Vector2(0, kv.Value.Empty ? 0.02f : 0.17f)) < (kv.Value.Empty ? 0.11f : 0.16f))
