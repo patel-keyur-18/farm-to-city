@@ -47,7 +47,8 @@ namespace Game.Presentation.Art
                     foreach (RenderedInfo i in m.sprites) _rendered[i.name] = i;
                 }
             }
-            if ((name == "ground_water" || name == "edge_water") && _rendered.ContainsKey(name + "_" + WaterFrame)) name += "_" + WaterFrame; // the river flows: 12 frames (US-273, ADR 0184)
+            string flowing = Sim.View.Views.WaterFlow.FrameName(name, WaterFrame); // the river and the canal flow: 12 frames (US-273, ADR 0184; US-278)
+            if (flowing != null && _rendered.ContainsKey(flowing)) name = flowing;
             if (!_rendered.TryGetValue(name, out RenderedInfo info)) return null;
             return Get("blender:" + name, () =>
             {
