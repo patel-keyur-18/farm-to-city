@@ -114,6 +114,12 @@ The valley looks real: lime-washed houses with their brick showing through, a wh
 | Someone at work | The plough and the tractor at work have a man: a ploughman behind the plough team, drawn by the game from an existing person picture (he does not fit the plough's frame: 23% over its top at people's size), and a driver rendered into `tractor_cultivator` at 80% of other people's size. **As built (ADR 0189):** the tractor is open, with a bar behind the seat (a roof hid the driver's face and raising it broke AC-1); the ploughman is at people's size. Parked machines and the screens' equipment pictures have nobody. On a festival's day nobody works (ADR 0147), so no machine is drawn at work: the tractor stays parked and the bullocks rest (the sprint's review, ADR 0190). He is a picture only: not one of your people (a tap on the ploughman opens the field). Both wear the farm hand's clothes. | The owner, 2026-11-28: realistic work needs somebody at it. |
 | Not now | Hiring or assigning a person to a plough or tractor (and asking you to hire first when nobody is free) is a game rule: backlog until the whole redesign is done, then its own spec (amends spec 013). | The owner, 2026-11-28: art only for now. |
 
+### 3.10 Your farm (US-278)
+
+| Rule | Behaviour | Why |
+| --- | --- | --- |
+| Pictures never drawn | **Deleted, 13:** `family_house`, `family_house_building`, `pucca_house` and `pucca_house_building` facing e, n and w (12: every house plot and the labour quarters face south, as do the sheets and the placement ghost), and `haystack` (no code asks for it, ADR 0064). Their PNGs, manifest rows, rows of `docs/art/sprite-world-sizes.json` and render-script entries go; the models stay in the scripts. | The owner, 2026-11-29: nothing on screen changes, and no preview could show them. |
+
 ## 4. Data
 
 **Changed definitions** (`content/ui.json`, the map's look; not balance):
