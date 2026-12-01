@@ -533,5 +533,8 @@
   {"label":"US-277 animals and vehicles (Village bot town)","view":"farm","date":"2026-11-28","drawCalls":221,"batches":221,"setPassCalls":8,"triangles":7623,"visibleSprites":232,"spritePixels":47187,"sprites":2348},
   {"label":"US-278 your farm (Village bot town)","view":"all","date":"2026-11-29","drawCalls":1354,"batches":1354,"setPassCalls":13,"triangles":50117,"visibleSprites":1705,"spritePixels":34302,"sprites":2356},
   {"label":"US-278 your farm (Village bot town)","view":"village","date":"2026-11-29","drawCalls":608,"batches":608,"setPassCalls":10,"triangles":21532,"visibleSprites":724,"spritePixels":40660,"sprites":2356},
-  {"label":"US-278 your farm (Village bot town)","view":"farm","date":"2026-11-29","drawCalls":217,"batches":217,"setPassCalls":8,"triangles":7821,"visibleSprites":228,"spritePixels":47041,"sprites":2356}
+  {"label":"US-278 your farm (Village bot town)","view":"farm","date":"2026-11-29","drawCalls":217,"batches":217,"setPassCalls":8,"triangles":7821,"visibleSprites":228,"spritePixels":47041,"sprites":2356},
+  {"label":"US-279 your businesses (Village bot town)","view":"all","date":"2026-12-01","drawCalls":1407,"batches":1402,"setPassCalls":13,"triangles":52130,"visibleSprites":1767,"spritePixels":26929,"sprites":2348},
+  {"label":"US-279 your businesses (Village bot town)","view":"village","date":"2026-12-01","drawCalls":719,"batches":714,"setPassCalls":10,"triangles":25633,"visibleSprites":858,"spritePixels":31284,"sprites":2348},
+  {"label":"US-279 your businesses (Village bot town)","view":"farm","date":"2026-12-01","drawCalls":193,"batches":188,"setPassCalls":8,"triangles":7711,"visibleSprites":196,"spritePixels":38375,"sprites":2348}
 ]
