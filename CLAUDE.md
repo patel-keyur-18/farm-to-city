@@ -304,6 +304,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0189 | US-277 animals, vehicles and machines as built: 20 realistic pictures (cattle as one fused coat, machines on treaded tyres); somebody works the plough (a ploughman drawn behind it at people's size) and the tractor (a driver in its picture; the tractor is now open), as art only; hiring or assigning them is backlog until all the art is done; about 212 MB of sprites |
 | 0190 | Sprint 31 independent review (Opus 5.5): no blocker; the Owners sheet shows portraits, no machine is drawn at work on a festival's day, a tap anywhere on the ploughman opens his field, weak tests and stale docs fixed |
 | 0191 | US-278 your farm as built: 38 realistic pictures and a flowing canal (12 frames; channels, the dry canal and the pours stay still), the 13 never drawn deleted, solar panels on roofs (a panel's tap opens what it lies on), the charpai and haystack redrawn and clear of the houses, the founder's house upgrades to the backlog, about 224 MB of sprites |
+| 0192 | US-279 your businesses and stalls as built: 57 realistic pictures and 2 smoke pictures, the 42 never drawn deleted, smoke only while a chimney works, nothing being built looks finished, a tap on a pitch's picture opens the square, about 236 MB of sprites |
 
 ## Current status
 
