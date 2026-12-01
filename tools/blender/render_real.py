@@ -310,6 +310,16 @@ FARM_SPRITES, FARM_BASES = F.install(R, S, A, G)
 SPRITES.update(FARM_SPRITES)
 
 
+# ---------------------------------------------------------------- your businesses and stalls (US-279)
+
+_bspec = importlib.util.spec_from_file_location("real_business", os.path.join(HERE, "real_business.py"))
+B = importlib.util.module_from_spec(_bspec)
+sys.modules["real_business"] = B
+_bspec.loader.exec_module(B)
+BUSINESS_SPRITES, BUSINESS_BASES = B.install(R, S, A, G, F)
+SPRITES.update(BUSINESS_SPRITES)
+
+
 # ---------------------------------------------------------------- main
 
 def main():
@@ -327,8 +337,8 @@ def main():
             info.update({"name": name, "ppu": data["pixelsPerUnit"]})   # today's scale, said out loud: render.py skips whatever has its own ppu
         else:
             objs = smooth_plants(S.finish(SPRITES[name]()))
-            if name in CROP_SPRITES or name in TREE_SPRITES or name in PEOPLE_SPRITES or name in ANIMAL_SPRITES or name in FARM_SPRITES:
-                objs = C.hold_frame(FARM_BASES.get(name, name), objs, cam)
+            if name in CROP_SPRITES or name in TREE_SPRITES or name in PEOPLE_SPRITES or name in ANIMAL_SPRITES or name in FARM_SPRITES or BUSINESS_BASES.get(name):
+                objs = C.hold_frame(FARM_BASES.get(name) or BUSINESS_BASES.get(name) or name, objs, cam)
             info = R.frame_and_render(sc, cam, name, objs)
             info.update({"name": name, "ppu": PPU})
         manifest[name] = info

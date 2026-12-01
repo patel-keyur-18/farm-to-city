@@ -724,13 +724,12 @@ def stone_ring(o, rnd, r, z0, z1, courses, blocks, depth=0.022):
                            stones[rnd.randrange(4)], rot_z=a, bevel=0.0028, outline=False))
 
 
-def tiled_roof(o, rnd, w, d, h, z, overhang):
+def tiled_roof(o, rnd, w, d, h, z, overhang, rows=5, cols=15):
     """A small gable roof, ridge along x, of terracotta tiles row on row."""
     tiles = mats("roofTile", 0xA9502F, 0x964426, 0xB86038, rough=0.78, grain=0.22, scale=200)
     w2, d2 = w / 2 + overhang, d / 2 + overhang
     o.append(R.gable_roof("underTiles", w, d, h - 0.004, z - 0.003, tiles[1], overhang=overhang - 0.004, outline=False))
     pitch, slope = math.atan2(h, d2), math.hypot(h, d2)
-    rows, cols = 5, 15
     for sy in (-1, 1):
         for j in range(rows):
             t = (j + 0.5) / rows
