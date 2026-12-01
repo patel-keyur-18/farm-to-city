@@ -2168,10 +2168,8 @@ for _k in ("grass", "water", "soil", "earth", "road", "paved"):
     SPRITES["edge_" + _k] = (lambda k=_k: (lambda: model_flat(k)))()
 SPRITES.update({
     "ground_bank_0": lambda: model_bank(0), "ground_bank_1": lambda: model_bank(1), "ground_commons": model_commons,
-    "place_house_0": lambda: model_house(0), "place_house_1": lambda: model_house(1),
-    "place_grocery": model_grocery, "place_chemist": model_chemist, "place_dealer": model_dealer, "place_tea_stall": model_tea_stall,
-    "place_temple": model_temple, "place_council_hall": model_council_hall, "place_school_plot": model_school_plot,
-    "place_banyan": model_banyan, "place_pond": model_pond,
+    "place_school_plot": model_school_plot,
+    "place_banyan": model_banyan,
     "hill_0": lambda: model_hill(0), "hill_1": lambda: model_hill(1), "hill_2": lambda: model_hill(2), "scrub": model_scrub,
 })
 
@@ -2370,13 +2368,7 @@ def model_pond_big():
     return o
 
 
-VILLAGE_PLACES = {"grocery": model_grocery, "chemist": model_chemist, "dealer": model_dealer, "tea_stall": model_tea_stall,
-                  "temple": model_temple, "council_hall": model_council_hall, "dairy": model_dairy}
-for _f, _deg in FACINGS.items():
-    for _v in range(3):
-        SPRITES["village_house_%d_%s" % (_v, _f)] = (lambda v=_v, d=_deg: (lambda: refit(model_house_v(v), d)))()
-    for _k, _fn in VILLAGE_PLACES.items():
-        SPRITES["village_%s_%s" % (_k, _f)] = (lambda fn=_fn, d=_deg, k=_k: (lambda: refit(fn(), d, 1.0 if k == "dairy" else VILLAGE_SCALE)))()
+# The village's buildings and house views are rendered by render_real.py (US-280); the views never drawn are deleted.
 SPRITES.update({"village_peepal": model_peepal, "village_handpump": model_handpump, "village_charpai": model_charpai,
                 "village_buffalo": lambda: model_tethered("buffalo"), "village_cow": lambda: model_tethered("cow"),
                 "street_x": lambda: model_street("x"), "street_y": lambda: model_street("y"),
