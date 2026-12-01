@@ -69,7 +69,7 @@ namespace Game.Presentation.Map
                     _homesteadProps[tile] = props = new List<SpriteRenderer>();
                     foreach (VillagePiece piece in HomesteadProps)
                     {
-                        Vector3 at = OnTile(tile, piece.At);
+                        Vector3 at = OnTile(tile, new Vector2(piece.X, piece.Y));
                         props.Add(NewRenderer("homestead" + tile + piece.Sprite, SpriteBank.Rendered(piece.Sprite), at, Order(tile, _width, 45, at.y - TileCentre(tile).y)));
                     }
                 }

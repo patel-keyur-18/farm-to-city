@@ -24,17 +24,18 @@ namespace Game.Presentation.Map
         /// <summary>
         /// Four farmsteads, each a house at the back of its acre with its yard in front: a mud house with a thatched cattle shelter and a
         /// cow; a lime-washed one with a buffalo; a mud house turned to the lane with two haystacks; a bigger farmer's two-storey house.
+        /// The yard's things stand clear of the house (spec 032 §3.12, US-280's preview).
         /// </summary>
         private static readonly Piece[][] Farmsteads =
         {
-            new[] { new Piece("village_house_0_s", -0.1f, 0.18f), new Piece("chhappar", 0.24f, 0.2f), new Piece("village_cow", 0.18f, -0.04f),
-                    new Piece("village_haystack", -0.3f, -0.2f), new Piece("village_charpai", -0.04f, -0.14f), new Piece("village_tree", -0.34f, 0.36f) },
-            new[] { new Piece("village_house_1_e", -0.18f, 0.05f), new Piece("chhappar", 0.1f, 0.28f), new Piece("village_buffalo", 0.2f, 0.0f),
-                    new Piece("village_haystack", -0.26f, -0.3f), new Piece("village_tree", 0.34f, 0.34f) },
-            new[] { new Piece("village_house_0_e", -0.2f, 0.12f), new Piece("village_haystack", 0.2f, 0.26f), new Piece("village_haystack", 0.32f, 0.08f),
-                    new Piece("village_buffalo", 0.06f, -0.2f), new Piece("village_charpai", -0.24f, -0.24f), new Piece("tree_neem", 0.3f, -0.3f, 0.8f) },
-            new[] { new Piece("village_house_2_s", -0.06f, 0.2f), new Piece("chhappar", -0.3f, -0.06f), new Piece("village_cow", -0.24f, -0.3f),
-                    new Piece("village_haystack", 0.3f, 0.12f), new Piece("village_tree", 0.3f, -0.28f) },
+            new[] { new Piece("village_house_0_s", -0.1f, 0.18f), new Piece("chhappar", 0.34f, 0.26f), new Piece("village_cow", 0.3f, -0.06f),
+                    new Piece("village_haystack", -0.3f, -0.22f), new Piece("village_charpai", -0.06f, -0.22f), new Piece("village_tree", -0.38f, -0.34f) },
+            new[] { new Piece("village_house_1_e", -0.18f, 0.05f), new Piece("chhappar", 0.14f, 0.3f), new Piece("village_buffalo", 0.26f, 0.06f),
+                    new Piece("village_haystack", -0.3f, -0.38f), new Piece("village_tree", 0.34f, 0.34f) },
+            new[] { new Piece("village_house_0_e", -0.2f, 0.12f), new Piece("village_haystack", 0.22f, 0.3f), new Piece("village_haystack", 0.3f, -0.38f),
+                    new Piece("village_buffalo", 0.06f, -0.3f), new Piece("village_charpai", -0.22f, -0.18f), new Piece("tree_neem", -0.18f, -0.38f, 0.8f) },
+            new[] { new Piece("village_house_2_s", -0.06f, 0.2f), new Piece("chhappar", -0.34f, -0.18f), new Piece("village_cow", -0.22f, -0.34f),
+                    new Piece("village_haystack", 0.38f, 0.38f), new Piece("village_tree", -0.38f, -0.34f) },
         };
 
         private static readonly Piece[] Grove =

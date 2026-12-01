@@ -43,8 +43,7 @@ namespace Game.Presentation.Art
             if (goodId.StartsWith("newcomer_", System.StringComparison.Ordinal)) return SpriteBank.Rendered(goodId + "_cart_s") ?? Basket; // a newcomer's cart (spec 017 §3.7)
             if (goodId == "star") return Star(2) ?? Basket; // a shop's stars (spec 017 §3.5)
             if (goodId == "field") return SpriteBank.SoilTile;
-            if (goodId == "place_halwai") return SpriteBank.Rendered("sweet_shop_s") ?? Basket; // the town's halwai, off the map (spec 017)
-            if (goodId.StartsWith("place_", System.StringComparison.Ordinal)) return SpriteBank.Rendered(goodId) ?? Basket; // the village's grocer and tea stall
+            if (goodId.StartsWith("place_", System.StringComparison.Ordinal)) return SpriteBank.Rendered(Sim.View.Views.VillagePictures.Screen(goodId)) ?? Basket; // the map's picture of it (spec 032 §3.12)
             if (goodId.StartsWith("portrait_", System.StringComparison.Ordinal)) return SpriteBank.Rendered(goodId) ?? Basket;
             if (goodId.StartsWith("seed_", System.StringComparison.Ordinal)) return SpriteBank.Rendered("icon_seed");
             if (goodId.StartsWith("sapling_", System.StringComparison.Ordinal)) return SpriteBank.Rendered("icon_sapling");

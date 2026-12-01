@@ -134,7 +134,6 @@ namespace Game.Presentation.Ui
                 case "newcomer_veg": case "newcomer_chai": case "newcomer_sweets": case "newcomer_meals": return IconBank.Good(icon); // spec 017 §3.7
                 case "pitch": return SpriteBank.Rendered("pitch_empty_1");
                 case "star": return IconBank.Star(2); // a shop's stars (spec 017 §3.5)
-                case "place_halwai": return SpriteBank.Rendered("sweet_shop_s");
                 case "population": case "happiness": return SpriteBank.Rendered("icon_" + icon);
                 case "pump": case "borewell": case "channel": case "drip": return SpriteBank.Rendered("icon_" + icon); // irrigation (spec 013 §7)
                 case "tractor": case "plough_team": case "tempo": return SpriteBank.Rendered(icon); // equipment (spec 013 §7)
@@ -158,14 +157,13 @@ namespace Game.Presentation.Ui
                 case "road": return SpriteBank.Rendered("ground_road_3");
                 case "commons": return SpriteBank.Rendered("ground_commons");
                 case "bank": return SpriteBank.Rendered("ground_bank_1");
-                case "place_house": return SpriteBank.Rendered("place_house_0");
                 case "field": return SpriteBank.SoilTile;
                 case "tree": return SpriteBank.Tree("mango", TreeStage.Mature);
                 case "banana": case "papaya": case "guava": case "mango": case "apple": return SpriteBank.Tree(icon, TreeStage.Mature);
                 default:
                     if (icon.StartsWith("weather_", StringComparison.Ordinal)) return IconBank.Weather(icon.Substring(8));
                     if (icon.StartsWith("utility_", StringComparison.Ordinal)) return SpriteBank.Rendered("village_" + icon.Substring(8) + "_e"); // the utilities (spec 025 §3.1)
-                    if (icon.StartsWith("place_", StringComparison.Ordinal)) return SpriteBank.Rendered(icon) ?? SpriteBank.Rendered("village_" + icon.Substring(6) + "_s");
+                    if (icon.StartsWith("place_", StringComparison.Ordinal)) return SpriteBank.Rendered(Sim.View.Views.VillagePictures.Screen(icon)); // the map's picture of it (spec 032 §3.12)
                     if (icon.StartsWith("animal_", StringComparison.Ordinal) || icon.StartsWith("seed_", StringComparison.Ordinal)) return IconBank.Good(icon);
                     if (icon.StartsWith("portrait_", StringComparison.Ordinal)) return SpriteBank.Rendered(icon);
                     return SpriteBank.Crop(icon, CropStage.Growing3) ?? SpriteBank.Bed(icon, CropStage.Growing3);

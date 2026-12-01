@@ -4,12 +4,10 @@ using UnityEngine;
 namespace Game.Presentation.Art
 {
     /// <summary>
-    /// The device check's stand-ins (US-283, spec 032 §3.5, ADR 0182). While a category isn't re-rendered yet, the check on the phone swaps a realistic
-    /// sprite in for every one of its sprites, to read the frame time and memory the whole redesign would cost: every village house sprite draws the realistic
-    /// family house (the crops since US-274, the trees since US-275, the people since US-276 and your own houses since US-278 are rendered and stand for
-    /// themselves, ADR 0185, 0186, 0188). A load of dummy
-    /// ASTC textures brings sprite memory up to the redesign's computed size. <b>Development builds and the Editor only; off unless the developer panel's
-    /// switch is on</b> (it takes effect on the next launch). Release builds compile it to nothing.
+    /// The device check's memory load (US-283, spec 032 §3.5, ADR 0182): dummy ASTC textures bring sprite memory up to the redesign's
+    /// computed size. Its stand-in sprites are gone: every category they stood for is rendered (the village last, US-280).
+    /// <b>Development builds and the Editor only; off unless the developer panel's switch is on</b> (it takes effect on the next
+    /// launch). Release builds compile it to nothing.
     /// </summary>
     public static class ArtCheck
     {
@@ -23,14 +21,6 @@ namespace Game.Presentation.Art
         {
             get { if (_on < 0) _on = PlayerPrefs.GetInt(Pref, 0); return _on == 1; }
             set { _on = value ? 1 : 0; PlayerPrefs.SetInt(Pref, _on); PlayerPrefs.Save(); }
-        }
-
-        /// <summary>The name of the render that stands in for <paramref name="name"/>, or the name itself.</summary>
-        public static string StandIn(string name)
-        {
-            if (!On || string.IsNullOrEmpty(name)) return name;
-            if (name.StartsWith("village_house_", System.StringComparison.Ordinal)) return "family_house_s"; // the village is US-280's
-            return name;
         }
 
         // ---- the memory ballast ----
@@ -68,7 +58,6 @@ namespace Game.Presentation.Art
         public static long BallastMegabytes { get { long b = 0; foreach (Texture2D t in Ballasts) b += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(t); return b / 1000000; } }
 #else
         public static bool On { get { return false; } set { } }
-        public static string StandIn(string name) { return name; }
         public static IEnumerator LoadBallast() { yield break; }
         public static long BallastMegabytes { get { return 0; } }
 #endif

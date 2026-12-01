@@ -178,8 +178,10 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             string kind = "house";
-            foreach (PlaceDef p in sim.Config.Game.Map.Places) if (p.Tile == tile.Id) kind = p.Kind;
-            var vm = new SheetVm { Icon = "place_" + kind, Title = ctx.Strings.Get("place." + kind), Subtitle = ctx.Strings.Get("place." + kind + ".line") };
+            string id = kind;
+            foreach (PlaceDef p in sim.Config.Game.Map.Places) if (p.Tile == tile.Id) { kind = p.Kind; id = p.Id; }
+            // Each old house's screen shows its own house (spec 032 §3.12).
+            var vm = new SheetVm { Icon = "place_" + (kind == "old_house" ? id : kind), Title = ctx.Strings.Get("place." + kind), Subtitle = ctx.Strings.Get("place." + kind + ".line") };
             if (kind == "chemist")
                 vm.Actions.Add(ActionVm.Checked(ctx, "medicine", ctx.Strings.Get("place.chemist.buy"),
                     ctx.Fmt.Coins(MarketRules.Indexed(sim, sim.Config.Game.Farm.Founder.MedicineCost)), ActionKind.Primary, at => new BuyMedicine(at)));

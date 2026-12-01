@@ -35,7 +35,6 @@ namespace Game.Presentation.Art
         /// <summary>A sprite rendered by the Blender rig at its true map scale, or null if there is no such render.</summary>
         public static Sprite Rendered(string name)
         {
-            name = ArtCheck.StandIn(name);
             if (_rendered == null)
             {
                 _rendered = new Dictionary<string, RenderedInfo>();

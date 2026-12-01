@@ -48,7 +48,7 @@ namespace Game.Presentation.Map
                     var props = new List<SpriteRenderer>();
                     foreach (VillagePiece piece in MillProps)
                     {
-                        Vector3 at = OnTile(b.TileId, piece.At);
+                        Vector3 at = OnTile(b.TileId, new Vector2(piece.X, piece.Y));
                         props.Add(NewRenderer("business" + b.Id + piece.Sprite, SpriteBank.Rendered(piece.Sprite), at, Order(b.TileId, _width, 45, at.y - TileCentre(b.TileId).y)));
                     }
                     _businessProps[b.Id] = props;
