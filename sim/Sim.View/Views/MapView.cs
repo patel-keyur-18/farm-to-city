@@ -260,6 +260,15 @@ namespace Sim.View.Views
 
         /// <summary>A shop's pitch in the square (0-based, spec 017 §3.4), or −1 on its acre.</summary>
         public int Pitch { get; internal set; } = -1;
+
+        /// <summary>
+        /// Its picture (spec 032 §3.11): on your acre its front view, half built while it is being built; on the square that pitch's own,
+        /// one set-up picture for any shop while it is being built. Nothing unfinished looks finished.
+        /// </summary>
+        public string Picture { get { return Pitch >= 0 ? (Building ? "pitch_building_" : TypeId + "_pitch_") + (Pitch + 1) : TypeId + (Building ? "_building_s" : "_s"); } }
+
+        /// <summary>The smoke drawn over its chimney now, or null (spec 032 §3.11): never part of the building's own picture.</summary>
+        public string Smoke { get; internal set; }
     }
 
     /// <summary>
@@ -889,7 +898,8 @@ namespace Sim.View.Views
                 if (b.Status == Sim.Core.Business.BusinessStatus.Closed) continue;
                 var t = Sim.Core.Business.BusinessRules.TypeOf(sim, b);
                 bool working = b.Status == Sim.Core.Business.BusinessStatus.Open && Sim.Core.Business.BusinessRules.OpenAt(sim, b, hour);
-                map.Businesses.Add(new BusinessVm { Id = b.Id, TileId = b.TileId, TypeId = t.Id, Building = b.Status == Sim.Core.Business.BusinessStatus.Building, Working = working, Pitch = b.Pitch });
+                map.Businesses.Add(new BusinessVm { Id = b.Id, TileId = b.TileId, TypeId = t.Id, Building = b.Status == Sim.Core.Business.BusinessStatus.Building, Working = working, Pitch = b.Pitch,
+                    Smoke = working ? Smoke(sim, b, t) : null });
                 if (b.Pitch < 0) map.Tiles[b.TileId].Business = true; // a pitch is the village's square, not your acre
                 if (working) AddWorker(sim, b, map);
                 if (working && t.IsShop && b.LastArrivals > 0) // spec 017 §7: customers at the counter while it's serving
@@ -906,6 +916,19 @@ namespace Sim.View.Views
                     map.People.Add(new PersonVm { Key = "customer:" + b.Id + ":" + i, Kind = PersonKind.Customer, Look = looks[i], Female = looks[i] == "town_f",
                         HomeTile = b.TileId, HomeHut = b.Id, TileId = b.TileId });
             }
+        }
+
+        /// <summary>
+        /// A working business's smoke: the kiln's while it can fire (as <c>KilnRules.Fire</c>: not the Monsoon, room in the yard, money
+        /// for fuel), a restaurant's while it serves on your own acre (a pitch has no chimney).
+        /// </summary>
+        private static string Smoke(Simulation sim, Sim.Core.Business.Business b, Sim.Core.Definitions.BusinessTypeDef t)
+        {
+            if (t.IsMeals) return b.Pitch < 0 ? "kitchen_smoke" : null;
+            if (!t.IsKiln || !Sim.Core.Business.KilnRules.Fires(sim)) return null;
+            var k = Sim.Core.Business.KilnRules.Def(sim, b);
+            if (b.Yard >= k.YardMax || Sim.Core.Business.KilnRules.FuelCost(sim, b, k, 1) > Sim.Core.Business.BusinessBooks.CanSpend(sim, b)) return null;
+            return "kiln_smoke";
         }
 
         /// <summary>The hired worker at their work: a townsperson as themselves, from their house; someone from outside walks in from the edge.</summary>

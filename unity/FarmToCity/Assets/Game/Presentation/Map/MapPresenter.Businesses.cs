@@ -24,6 +24,8 @@ namespace Game.Presentation.Map
 
         private readonly HashSet<int> _businessTiles = new HashSet<int>();
         private readonly Dictionary<long, SpriteRenderer> _businesses = new Dictionary<long, SpriteRenderer>();
+        /// <summary>The smoke over a working chimney (spec 032 §3.11), by business: its picture was modelled at the chimney's own place.</summary>
+        private readonly Dictionary<long, SpriteRenderer> _businessSmoke = new Dictionary<long, SpriteRenderer>();
         private readonly Dictionary<long, List<SpriteRenderer>> _businessProps = new Dictionary<long, List<SpriteRenderer>>();
 
         private void RefreshBusinesses(MapVm map, bool animate)
@@ -35,12 +37,11 @@ namespace Game.Presentation.Map
                 if (b.Pitch >= 0) continue; // a shop on a pitch is drawn with the square (MapPresenter.Shops)
                 seen.Add(b.Id);
                 _businessTiles.Add(b.TileId);
-                string name = b.TypeId + (b.Building ? "_building_s" : "_s");
                 Vector3 pos = OnTile(b.TileId, MillAt);
                 int order = Order(b.TileId, _width, 45, pos.y - TileCentre(b.TileId).y);
                 if (!_businesses.TryGetValue(b.Id, out SpriteRenderer r))
                 {
-                    _businesses[b.Id] = r = NewRenderer("business" + b.Id, SpriteBank.Rendered(name) ?? SpriteBank.Rendered(b.TypeId + "_s") ?? SpriteBank.Hut, pos, order);
+                    _businesses[b.Id] = r = NewRenderer("business" + b.Id, SpriteBank.Rendered(b.Picture) ?? SpriteBank.Hut, pos, order);
                     SpriteRenderer shadow = NewRenderer("business" + b.Id + "Shadow", SpriteBank.ContactShadow, pos, order - 1, r.transform);
                     shadow.transform.localScale = new Vector3(0.6f, 0.6f, 1f);
                     if (animate) Pop(r.transform, 1f);
@@ -52,8 +53,9 @@ namespace Game.Presentation.Map
                     }
                     _businessProps[b.Id] = props;
                 }
-                r.sprite = SpriteBank.Rendered(name) ?? SpriteBank.Rendered(b.TypeId + "_s") ?? r.sprite; // a shop has no building stage of its own
+                r.sprite = SpriteBank.Rendered(b.Picture) ?? r.sprite;
                 r.color = _tint;
+                RefreshSmoke(b, r, order);
                 foreach (SpriteRenderer p in _businessProps[b.Id]) p.color = _tint;
             }
             foreach (long id in new List<long>(_businesses.Keys))
@@ -62,8 +64,23 @@ namespace Game.Presentation.Map
                 Destroy(_businesses[id].gameObject);
                 foreach (SpriteRenderer p in _businessProps[id]) Destroy(p.gameObject);
                 _businesses.Remove(id);
+                _businessSmoke.Remove(id); // its smoke is a child of the building: destroyed with it
                 _businessProps.Remove(id);
             }
+        }
+
+        /// <summary>Smoke while the chimney is in use, none otherwise (spec 032 §3.11): a still picture just over its building.</summary>
+        private void RefreshSmoke(BusinessVm b, SpriteRenderer building, int order)
+        {
+            bool has = _businessSmoke.TryGetValue(b.Id, out SpriteRenderer smoke);
+            if (b.Smoke == null)
+            {
+                if (has) smoke.enabled = false;
+                return;
+            }
+            if (!has) _businessSmoke[b.Id] = smoke = NewRenderer("business" + b.Id + "Smoke", SpriteBank.Rendered(b.Smoke), building.transform.position, order + 1, building.transform);
+            smoke.enabled = true;
+            smoke.color = _tint;
         }
 
         private Vector3 MillQueue(long businessId, int tile, int place)

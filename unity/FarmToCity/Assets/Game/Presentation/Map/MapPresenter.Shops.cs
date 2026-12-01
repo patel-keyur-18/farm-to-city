@@ -39,13 +39,13 @@ namespace Game.Presentation.Map
             foreach (BusinessVm b in map.Businesses)
                 if (b.Pitch >= 0 && b.Pitch < on.Length)
                 {
-                    on[b.Pitch] = b.TypeId;
+                    on[b.Pitch] = b.Picture; // half set up while it is being built (spec 032 §3.11)
                     _pitchOf[b.Id] = b.Pitch;
                 }
             for (int p = 0; p < map.Pitches && p < PitchAt.Length; p++)
             {
                 string newcomer = p < map.NewcomerOnPitch.Length ? map.NewcomerOnPitch[p] : null;
-                string name = on[p] != null ? on[p] + "_pitch_" + (p + 1) : newcomer != null ? "newcomer_" + newcomer + "_pitch_" + (p + 1) : "pitch_empty_" + (p + 1);
+                string name = on[p] != null ? on[p] : newcomer != null ? "newcomer_" + newcomer + "_pitch_" + (p + 1) : "pitch_empty_" + (p + 1);
                 Sprite s = SpriteBank.Rendered(name) ?? SpriteBank.Rendered("pitch_empty_" + (p + 1));
                 if (p == _pitches.Count)
                 {
