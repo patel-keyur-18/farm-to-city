@@ -1004,10 +1004,10 @@ def hand_cart(o, z0):
     """A thela: a plank bed with a rim on four spoked wheels, two push bars. Returns its bed's top."""
     length, width, height = 0.17, 0.09, 0.07
     for k in range(5):
-        o.append(box("cartPlank", (length, width / 5 - 0.0014, 0.01), (0, -width / 2 + (k + 0.5) * width / 5, z0 + height), F.wood(2 if k % 2 else 0), bevel=0.001))
+        o.append(box("cartPlank", (length, width / 5 - 0.0014, 0.01), (0, -width / 2 + (k + 0.5) * width / 5, z0 + height), mat("cartWood%d" % (k % 2), (0xB48A5C, 0xA27A4E)[k % 2], rough=0.75, grain=0.28, scale=90.0), bevel=0.001))
     for s in (-1, 1):
-        o.append(box("cartRimLong", (length + 0.008, 0.006, 0.014), (0, s * (width / 2 + 0.002), z0 + height + 0.008), F.wood(1), bevel=0.001))
-        o.append(box("cartRimEnd", (0.006, width - 0.002, 0.014), (s * (length / 2 + 0.001), 0, z0 + height + 0.0078), F.wood(1), bevel=0.001))
+        o.append(box("cartRimLong", (length + 0.008, 0.006, 0.014), (0, s * (width / 2 + 0.002), z0 + height + 0.008), F.wood(0), bevel=0.001))
+        o.append(box("cartRimEnd", (0.006, width - 0.002, 0.014), (s * (length / 2 + 0.001), 0, z0 + height + 0.0078), F.wood(0), bevel=0.001))
     for i, x in enumerate((-length / 2 + 0.032, length / 2 - 0.032)):
         for s in (-1, 1):
             wheel(o, "cartWheel%d%d" % (i, s > 0), x, s * (width / 2 + 0.009), z0 + 0.027, 0.027, spokes=10)
