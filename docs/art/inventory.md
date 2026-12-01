@@ -12,7 +12,7 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 | D. People and portraits | 139 |
 | E. Animals, vehicles and machines | 20 |
 | F. Your farm: houses, sheds, stores, water | 50 (current to US-278) |
-| G. Your businesses and stalls | 93 |
+| G. Your businesses and stalls | 59 (current to US-279) |
 | H. The village and town | 83 |
 | I. Icons | 76 |
 | J. Effects and markers | 7 |
@@ -136,23 +136,25 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 
 Deleted at US-278 (never drawn): the house pictures facing e, n and w (12) and `haystack`. `village_haystack` and `village_charpai` (section H) were redrawn at US-278.
 
-## G. Your businesses and stalls (93)
+## G. Your businesses and stalls (59)
 
-- **bakery** (8): `bakery_building_e`, `bakery_building_n`, `bakery_building_s`, `bakery_building_w`, `bakery_e`, `bakery_n`, `bakery_s`, `bakery_w`
-- **brick_kiln** (8): `brick_kiln_building_e`, `brick_kiln_building_n`, `brick_kiln_building_s`, `brick_kiln_building_w`, `brick_kiln_e`, `brick_kiln_n`, `brick_kiln_s`, `brick_kiln_w`
-- **dairy** (8): `dairy_building_e`, `dairy_building_n`, `dairy_building_s`, `dairy_building_w`, `dairy_e`, `dairy_n`, `dairy_s`, `dairy_w`
-- **flour_mill** (8): `flour_mill_building_e`, `flour_mill_building_n`, `flour_mill_building_s`, `flour_mill_building_w`, `flour_mill_e`, `flour_mill_n`, `flour_mill_s`, `flour_mill_w`
-- **kirana** (11): `kirana_building_e`, `kirana_building_n`, `kirana_building_s`, `kirana_building_w`, `kirana_e`, `kirana_n`, `kirana_pitch_1`, `kirana_pitch_2`, `kirana_pitch_3`, `kirana_s`, `kirana_w`
-- **newcomer_chai** (4): `newcomer_chai_cart_s`, `newcomer_chai_pitch_1`, `newcomer_chai_pitch_2`, `newcomer_chai_pitch_3`
-- **newcomer_meals** (4): `newcomer_meals_cart_s`, `newcomer_meals_pitch_1`, `newcomer_meals_pitch_2`, `newcomer_meals_pitch_3`
-- **newcomer_sweets** (4): `newcomer_sweets_cart_s`, `newcomer_sweets_pitch_1`, `newcomer_sweets_pitch_2`, `newcomer_sweets_pitch_3`
-- **newcomer_veg** (4): `newcomer_veg_cart_s`, `newcomer_veg_pitch_1`, `newcomer_veg_pitch_2`, `newcomer_veg_pitch_3`
-- **pitch_empty** (3): `pitch_empty_1`, `pitch_empty_2`, `pitch_empty_3`
-- **restaurant** (11): `restaurant_building_e`, `restaurant_building_n`, `restaurant_building_s`, `restaurant_building_w`, `restaurant_e`, `restaurant_n`, `restaurant_pitch_1`, `restaurant_pitch_2`, `restaurant_pitch_3`, `restaurant_s`, `restaurant_w`
-- **sweet_shop** (4): `sweet_shop_pitch_1`, `sweet_shop_pitch_2`, `sweet_shop_pitch_3`, `sweet_shop_s`
-- **tea_stall** (4): `tea_stall_pitch_1`, `tea_stall_pitch_2`, `tea_stall_pitch_3`, `tea_stall_s`
-- **tuition** (8): `tuition_building_e`, `tuition_building_n`, `tuition_building_s`, `tuition_building_w`, `tuition_e`, `tuition_n`, `tuition_s`, `tuition_w`
-- **veg_stall** (4): `veg_stall_pitch_1`, `veg_stall_pitch_2`, `veg_stall_pitch_3`, `veg_stall_s`
+Current to US-279. All realistic at 8× (`tools/blender/real_business.py`). Every one is drawn by the game.
+
+- **on your acre, open** (10): `flour_mill_s`, `bakery_s`, `dairy_s`, `brick_kiln_s`, `tuition_s`, `restaurant_s`, `kirana_s`, `veg_stall_s`, `tea_stall_s`, `sweet_shop_s`
+- **on your acre, being built (the three small shops new at US-279)** (10): `flour_mill_building_s`, `bakery_building_s`, `dairy_building_s`, `brick_kiln_building_s`, `tuition_building_s`, `restaurant_building_s`, `kirana_building_s`, `veg_stall_building_s`, `tea_stall_building_s`, `sweet_shop_building_s`
+- **veg_stall on the square** (3): `veg_stall_pitch_1`, `veg_stall_pitch_2`, `veg_stall_pitch_3`
+- **tea_stall on the square** (3): `tea_stall_pitch_1`, `tea_stall_pitch_2`, `tea_stall_pitch_3`
+- **sweet_shop on the square** (3): `sweet_shop_pitch_1`, `sweet_shop_pitch_2`, `sweet_shop_pitch_3`
+- **restaurant on the square** (3): `restaurant_pitch_1`, `restaurant_pitch_2`, `restaurant_pitch_3`
+- **kirana on the square** (3): `kirana_pitch_1`, `kirana_pitch_2`, `kirana_pitch_3`
+- **pitches, empty and being set up (set-up new at US-279; one for any shop)** (6): `pitch_empty_1`, `pitch_empty_2`, `pitch_empty_3`, `pitch_building_1`, `pitch_building_2`, `pitch_building_3`
+- **newcomer_veg** (4): `newcomer_veg_pitch_1`, `newcomer_veg_pitch_2`, `newcomer_veg_pitch_3`, `newcomer_veg_cart_s`
+- **newcomer_chai** (4): `newcomer_chai_pitch_1`, `newcomer_chai_pitch_2`, `newcomer_chai_pitch_3`, `newcomer_chai_cart_s`
+- **newcomer_sweets** (4): `newcomer_sweets_pitch_1`, `newcomer_sweets_pitch_2`, `newcomer_sweets_pitch_3`, `newcomer_sweets_cart_s`
+- **newcomer_meals** (4): `newcomer_meals_pitch_1`, `newcomer_meals_pitch_2`, `newcomer_meals_pitch_3`, `newcomer_meals_cart_s`
+- **chimney smoke (new at US-279; drawn only while the chimney is in use)** (2): `kiln_smoke`, `kitchen_smoke`
+
+Deleted at US-279 (never drawn): the e, n and w views of the mill, bakery, dairy, kiln, tuition centre, restaurant and kirana, open and being built (42).
 
 ## H. The village and town (83)
 
