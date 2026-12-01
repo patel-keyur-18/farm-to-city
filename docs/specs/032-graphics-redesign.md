@@ -124,6 +124,16 @@ The valley looks real: lime-washed houses with their brick showing through, a wh
 | Beside the houses | `village_haystack` and `village_charpai` are redrawn here (moved from US-280), and so look new wherever they stand. A homestead acre keeps the shade tree and the charpai, at (0.06, −0.40) on the open front between the courtyards; **no haystack** there: at full size it fits nowhere clear of two houses (today's covered the right-hand house with 23% of its picture), and the families keep no cattle. | The owner, 2026-11-29: the old pictures beside the houses overlapped them. |
 | A grander founder's house | Not in this redesign: the founder's house upgrades (hut, pucca house, grand haveli) are a game rule with its own spec after the art work (F21.4, "After the redesign"). | The owner, 2026-11-29 (option A). |
 
+### 3.11 Your businesses and stalls (US-279)
+
+| Rule | Behaviour | Why |
+| --- | --- | --- |
+| Pictures the game draws | 51: ten businesses on your own acre seen from the front (`_s`), the half-built mill, bakery, dairy, kiln, tuition centre, restaurant and kirana (7), your five shops on the square's three pitches (15), the empty pitches (3), newcomers on pitches (12) and their carts (4). The same files are the sheets', the placement ghost's, the HUD's Businesses button (the mill), the town halwai's (the sweet shop) and the town dhaba's (the restaurant) pictures. | The plan check (US-279): every path that names a business picture. |
+| Pictures never drawn | **Deleted, 42:** the e, n and w views of `flour_mill`, `bakery`, `dairy`, `brick_kiln`, `tuition`, `restaurant`, `kirana` and of their `_building` pictures. Their PNGs, manifest rows and size-table rows go; the models stay in the scripts. | The owner, 2026-12-01: nothing on screen changes, and no preview could show them. |
+| Smoke only while working | The kiln and the restaurant are drawn with no smoke, and the kiln with no glow. A still smoke picture appears over the chimney only while it is in use: the kiln while it can fire (open, its worker at work in working hours, not the Monsoon, room in the yard, money for fuel); the restaurant, **on your own acre only**, while it serves lunch or dinner, with smaller, lighter smoke. The pitch restaurant's painted puff goes. No particles or shader; reduced motion changes nothing (nothing moves). | The owner, 2026-12-01: the painted smoke showed at night, in the Monsoon and with a full yard. |
+| Nothing unfinished looks finished | A shop being built never draws its finished picture. **6 new pictures:** `veg_stall_building_s`, `tea_stall_building_s`, `sweet_shop_building_s` on your acre, and `pitch_building_1` to `_3`, one a pitch for all five shops (bamboo poles, rolled cloth, crates, the pitch's number). Their sheets and rows show the acre's half-built picture, a pitch shop's too (as the restaurant's and kirana's do). Each keeps a finished picture's frame and anchor. | The owner, 2026-12-01: a sweet shop looked ready for 36 hours before it could sell. |
+| Rules and saves | The view model only reads state: no sim, rule, balance or save change; golden replays do not move. | Art and UX only. |
+
 ## 4. Data
 
 **Changed definitions** (`content/ui.json`, the map's look; not balance):
@@ -177,6 +187,10 @@ The map only, as in Preview 27's realistic column; every story shows a before an
 | AC-22 | Every farm picture the game draws (39 with `village_haystack` and `village_charpai`, and the canal's 12 frames) is rendered at 8×; the 13 never drawn are gone from the manifest and the files (US-278). | `FarmArtTests.EveryFarmPictureIsRenderedAt8x`, `NeverDrawnPicturesAreGone` (new, Sim.View.Tests) |
 | AC-23 | Only the river and the canal in water move: the dry canal, the channels and the pours stay still. The canal's 12 frames share one size and pivot and all differ; reduced motion holds frame 0. | `WaterFlowTests.OnlyTheRiverAndTheCanalInWaterFlow`, `EveryWaterFrameIsRenderedAtOneSizeAndPivot` (extended to the canal), `ReducedMotionHoldsFrameZero` |
 | AC-24 | The roof panels sit on their roofs and open what they lie on when tapped; the homestead acre's charpai stands clear of every house picture on both plots. | Editor: scripted touch and captures (Unity layout, no dotnet test); the clearance measured pixel by pixel at the plan |
+| AC-25 | Every business picture the game draws (51 of today's and the 6 new, and the smoke) is rendered at 8×; the 42 never drawn are gone from the manifest and the files (US-279). | `BusinessArtTests.EveryBusinessPictureIsRenderedAt8x`, `NeverDrawnPicturesAreGone` (new, Sim.View.Tests) |
+| AC-26 | A kiln smokes only while it can fire: not at night, in the Monsoon, with a full yard, with no worker or no money for fuel, or while being built. A restaurant smokes only on your own acre while serving. | `BusinessPictureTests.KilnSmokesOnlyWhileItCanFire`, `RestaurantSmokesOnlyWhileServingOnYourAcre` (new, Sim.View.Tests) |
+| AC-27 | A shop or business being built draws its half-built or set-up picture, on your acre and on each pitch, never its finished one. | `BusinessPictureTests.NothingBeingBuiltLooksFinished` (new, Sim.View.Tests) |
+| AC-28 | The smoke sits on its chimney, the businesses and pitches overlap nothing they stand beside, and taps open what they did. | Editor: scripted touch and captures (Unity layout, no dotnet test) |
 
 ## 9. Balancing hooks
 
