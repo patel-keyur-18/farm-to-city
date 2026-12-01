@@ -1038,6 +1038,8 @@ namespace Game.Presentation.Map
                 if (Vector2.Distance(w, (Vector2)kv.Value.transform.position + new Vector2(0, 0.12f * HandHutScale)) < 0.16f * HandHutScale) return new Hit(HitKind.HandHut, kv.Key);
             foreach (KeyValuePair<long, SpriteRenderer> kv in _sites)
                 if (Vector2.Distance(w, (Vector2)kv.Value.transform.position + new Vector2(0, 0.12f * HandHutScale)) < 0.16f * HandHutScale) return new Hit(HitKind.HandHut, -kv.Key);
+            Hit stall = PickPitch(w);
+            if (stall.Kind != HitKind.None) return stall;
             // A village building is hit on its walls and roof, which stand over the acre behind it (spec 010 §3.3): the nearest wins.
             int place = -1;
             float best = 0.24f;

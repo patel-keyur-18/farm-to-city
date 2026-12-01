@@ -65,6 +65,22 @@ namespace Game.Presentation.Map
         }
 
         /// <summary>
+        /// A tap on a pitch's picture (empty, yours or a newcomer's) opens the square, as its ground does (spec 032 AC-28). It is
+        /// checked before the village buildings: their wide circles reach over pitch I, which stands in front of the village tea stall.
+        /// The box is the stalls' drawn area from the pitch's spot; an empty pitch is only a low plinth.
+        /// </summary>
+        private Hit PickPitch(Vector2 w)
+        {
+            for (int p = 0; p < _pitches.Count; p++)
+            {
+                Vector2 d = w - (Vector2)_pitches[p].transform.position;
+                float top = _pitches[p].sprite != null && _pitches[p].sprite.name.StartsWith("pitch_empty_") ? 0.09f : 0.24f;
+                if (Mathf.Abs(d.x) < 0.14f && d.y > -0.07f && d.y < top) return new Hit(HitKind.Tile, _squareTile);
+            }
+            return Hit.None;
+        }
+
+        /// <summary>
         /// A newcomer's cart by the square when every pitch was taken (ADR 0095 §2, previewed 2026-11-08): on the verge of the lane
         /// between the village tea stall and the temple, off the lane itself.
         /// </summary>
