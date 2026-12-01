@@ -2,7 +2,7 @@
 
 Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-business-hub`. Written for the graphics redesign (ADR 0172 §7, spec 032). Sprites are rendered in Blender by `tools/blender/render.py` into `unity/FarmToCity/Assets/Resources/Art/Blender/` (imported uncompressed, max 2048 px); a few things are drawn in code.
 
-**605 Blender sprites** in 10 categories as counted at US-271, plus the things drawn in code (section K). The redesign has added sprites since (`sprites.json` holds 639 on 2026-11-28); sections D, E and H are brought up to date to US-277, the other sections' counts are US-271's.
+**605 Blender sprites** in 10 categories as counted at US-271, plus the things drawn in code (section K). The redesign has added and deleted sprites since (`sprites.json` holds 566 on 2026-12-01); sections D and E are brought up to date to US-277, F to US-278, G to US-279 and H to US-280, the other sections' counts are US-271's.
 
 | Category | Sprites |
 | --- | --- |
@@ -13,7 +13,7 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 | E. Animals, vehicles and machines | 20 |
 | F. Your farm: houses, sheds, stores, water | 50 (current to US-278) |
 | G. Your businesses and stalls | 59 (current to US-279) |
-| H. The village and town | 83 |
+| H. The village and town | 45 (current to US-280) |
 | I. Icons | 76 |
 | J. Effects and markers | 7 |
 | K. Drawn in code | 8 kinds (below) |
@@ -156,56 +156,19 @@ Current to US-279. All realistic at 8× (`tools/blender/real_business.py`). Ever
 
 Deleted at US-279 (never drawn): the e, n and w views of the mill, bakery, dairy, kiln, tuition centre, restaurant and kirana, open and being built (42).
 
-## H. The village and town (83)
+## H. The village and town (45)
 
-- **place_banyan** (1): `place_banyan`
-- **place_chemist** (1): `place_chemist`
-- **place_clinic_plot** (1): `place_clinic_plot`
-- **place_collection_plot** (1): `place_collection_plot`
-- **place_council_hall** (1): `place_council_hall`
-- **place_dealer** (1): `place_dealer`
-- **place_drains_plot** (1): `place_drains_plot`
-- **place_generator_plot** (1): `place_generator_plot`
-- **place_grid_plot** (1): `place_grid_plot`
-- **place_grocery** (1): `place_grocery`
-- **place_hall_plot** (1): `place_hall_plot`
-- **place_house** (2): `place_house_0`, `place_house_1`
-- **place_playground_plot** (1): `place_playground_plot`
-- **place_pond** (1): `place_pond`
-- **place_quarters_plot** (1): `place_quarters_plot`
-- **place_school_plot** (1): `place_school_plot`
-- **place_tea_stall** (1): `place_tea_stall`
-- **place_temple** (1): `place_temple`
-- **place_tower_plot** (1): `place_tower_plot`
-- **place_watchman_plot** (1): `place_watchman_plot`
-- **village_banyan** (1): `village_banyan`
-- **village_charpai** (1): `village_charpai`
-- **village_chemist** (4): `village_chemist_e`, `village_chemist_n`, `village_chemist_s`, `village_chemist_w`
-- **village_clinic** (2): `village_clinic_building_e`, `village_clinic_e`
-- **village_collection** (1): `village_collection_e`
-- **village_council_hall** (4): `village_council_hall_e`, `village_council_hall_n`, `village_council_hall_s`, `village_council_hall_w`
-- **village_dairy** (4): `village_dairy_e`, `village_dairy_n`, `village_dairy_s`, `village_dairy_w`
-- **village_dealer** (4): `village_dealer_e`, `village_dealer_n`, `village_dealer_s`, `village_dealer_w`
-- **village_drains** (1): `village_drains_e`
-- **village_generator** (2): `village_generator_e`, `village_generator_off_e`
-- **village_grid** (1): `village_grid_e`
-- **village_grocery** (4): `village_grocery_e`, `village_grocery_n`, `village_grocery_s`, `village_grocery_w`
-- **village_hall** (1): `village_hall_e`
-- **village_handpump** (1): `village_handpump`
-- **village_haystack** (1): `village_haystack`
-- **village_house_0** (4): `village_house_0_e`, `village_house_0_n`, `village_house_0_s`, `village_house_0_w`
-- **village_house_1** (4): `village_house_1_e`, `village_house_1_n`, `village_house_1_s`, `village_house_1_w`
-- **village_house_2** (4): `village_house_2_e`, `village_house_2_n`, `village_house_2_s`, `village_house_2_w`
-- **village_peepal** (1): `village_peepal`
-- **village_playground** (1): `village_playground_e`
-- **village_pond** (1): `village_pond`
-- **village_quarters** (2): `village_quarters_building_e`, `village_quarters_e`
-- **village_school** (2): `village_school_building_e`, `village_school_e`
-- **village_tea_stall** (4): `village_tea_stall_e`, `village_tea_stall_n`, `village_tea_stall_s`, `village_tea_stall_w`
-- **village_temple** (4): `village_temple_e`, `village_temple_n`, `village_temple_s`, `village_temple_w`
-- **village_tower** (1): `village_tower_e`
-- **village_tree** (1): `village_tree`
-- **village_watchman** (1): `village_watchman_e`
+Current to US-280. All realistic at 8× (`tools/blender/real_village.py`; the trees `real_trees.py`, the haystack and charpai `real_farm.py`). Every one is drawn. The tethered `village_cow` and `village_buffalo` are in section E. The old village's two wells use the farm's `well` (section F).
+
+- **the village's shops and public buildings (a building's screen shows the same picture)** (7): `village_grocery_s`, `village_chemist_e`, `village_dealer_e`, `village_tea_stall_s`, `village_temple_e`, `village_council_hall_s`, `village_dairy_e`
+- **house views (the village house, the old village and the neighbours' farmsteads)** (4): `village_house_0_s`, `village_house_0_e`, `village_house_1_e`, `village_house_2_s`
+- **school, clinic, doctor's quarters and civic buildings** (9): `village_school_e`, `village_school_building_e`, `village_clinic_e`, `village_clinic_building_e`, `village_quarters_e`, `village_quarters_building_e`, `village_watchman_e`, `village_hall_e`, `village_playground_e`
+- **the town's works (the generator without smoke once the grid came)** (6): `village_tower_e`, `village_generator_e`, `village_generator_off_e`, `village_grid_e`, `village_drains_e`, `village_collection_e`
+- **empty plots (map and screens)** (11): `place_school_plot`, `place_clinic_plot`, `place_quarters_plot`, `place_watchman_plot`, `place_hall_plot`, `place_playground_plot`, `place_tower_plot`, `place_generator_plot`, `place_grid_plot`, `place_drains_plot`, `place_collection_plot`
+- **pond, hand pump, trees and yard things (the trees from US-275, the haystack and charpai from US-278)** (7): `village_pond`, `village_handpump`, `village_banyan`, `village_peepal`, `village_tree`, `village_haystack`, `village_charpai`
+- **the banyan's panel picture (US-275)** (1): `place_banyan`
+
+Deleted at US-280: the 28 views never drawn (3 each of the chemist, input dealer, grocer, village tea stall, temple and council hall, 8 house views and 2 of the co-op dairy), `village_dairy_s` and the 9 screen-only `place_` pictures.
 
 ## I. Icons (76)
 
