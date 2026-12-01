@@ -303,6 +303,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0188 | US-276 people and portraits as built: one rebuilt body for 11 kinds (no ball joints, cloth that wraps and folds), 124 map pictures at 8× and 15 portraits (two new labourer ones), the UI shows portraits wherever it names a person (`PersonPictures`), the People button's word reads clearly, the story toast shows the scroll when its person is gone, about 209 MB of sprites |
 | 0189 | US-277 animals, vehicles and machines as built: 20 realistic pictures (cattle as one fused coat, machines on treaded tyres); somebody works the plough (a ploughman drawn behind it at people's size) and the tractor (a driver in its picture; the tractor is now open), as art only; hiring or assigning them is backlog until all the art is done; about 212 MB of sprites |
 | 0190 | Sprint 31 independent review (Opus 5.5): no blocker; the Owners sheet shows portraits, no machine is drawn at work on a festival's day, a tap anywhere on the ploughman opens his field, weak tests and stale docs fixed |
+| 0191 | US-278 your farm as built: 38 realistic pictures and a flowing canal (12 frames; channels, the dry canal and the pours stay still), the 13 never drawn deleted, solar panels on roofs (a panel's tap opens what it lies on), the charpai and haystack redrawn and clear of the houses, the founder's house upgrades to the backlog, about 224 MB of sprites |
 
 ## Current status
 
