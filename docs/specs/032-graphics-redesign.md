@@ -135,6 +135,17 @@ The valley looks real: lime-washed houses with their brick showing through, a wh
 | A tap on a pitch | A tap on a pitch's picture (empty, your shop or a newcomer's) opens the square, whose rows open your shop (**See**). It is checked before the village buildings' tap areas; their own pictures still open them. | The owner, 2026-12-01: the open vegetable stall on pitch I opened the village tea stall, and at its foot the school. |
 | Rules and saves | The view model only reads state: no sim, rule, balance or save change; golden replays do not move. | Art and UX only. |
 
+### 3.12 The village and town (US-280)
+
+| Rule | Behaviour | Why |
+| --- | --- | --- |
+| Map pictures | 39 re-rendered: 28 village pictures (the village's shops and public buildings, the four farmstead house views, the pond, the hand pump, the school, clinic and doctor's quarters with their half-built pictures, the watchman's post, hall and playground, the tower, the generator on and off, the grid, drains and collection post) and the 11 empty plots. The generator keeps its smoke while it runs (until the grid), as the sim counts it. | The plan check (US-280): every path that names a village picture. |
+| Views never drawn | **Deleted, 28:** 3 each of the chemist, council hall, input dealer, grocer, village tea stall and temple, 8 of the three house designs and 2 of the co-op dairy. PNGs, manifest rows and size-table rows go; the models stay in the scripts. | The owner, 2026-12-01: nothing on screen changes, and no preview could show them. |
+| Screens show the map's picture | A village place's screen, and every row that shows a village building, uses the same picture as the map. The old village's houses and wells get one too. The 9 `place_` screen pictures and `village_dairy_s` are deleted (the 11 `_plot` pictures stay; the banyan's is already new). Only which picture is loaded changes. | The owner, 2026-12-01: the screens would show buildings that no longer look like the real ones. |
+| The old village is drawn | Its five houses use the four farmstead house views and its two wells the farm's `well`; no new picture. The spare plot stays bare. Their places are previewed (ADR 0064). | The owner, 2026-12-01: spec 025's approved layout has them, and they were never drawn. |
+| Streets keep to the centre | The main street (between the centre's second and third rows, from the village lane) and the side lane (between its second and third columns) are measured from the centre's acres alone, as ADR 0061 laid them out. | A fault since the Township's ring (US-253): the old village's acres moved the side lane out of the centre and ran the main street across bare land. |
+| Rules and saves | No sim, rule, balance or save change; golden replays do not move. | Art and UX only. |
+
 ## 4. Data
 
 **Changed definitions** (`content/ui.json`, the map's look; not balance):
@@ -192,6 +203,11 @@ The map only, as in Preview 27's realistic column; every story shows a before an
 | AC-26 | A kiln smokes only while it can fire: not at night, in the Monsoon, with a full yard, with no worker or no money for fuel, or while being built. A restaurant smokes only on your own acre while serving. | `BusinessPictureTests.KilnSmokesOnlyWhileItCanFire`, `RestaurantSmokesOnlyWhileServingOnYourAcre` (new, Sim.View.Tests) |
 | AC-27 | A shop or business being built draws its half-built or set-up picture, on your acre and on each pitch, never its finished one. | `BusinessPictureTests.NothingBeingBuiltLooksFinished` (new, Sim.View.Tests) |
 | AC-28 | The smoke sits on its chimney, the businesses and pitches overlap nothing they stand beside, taps on a pitch's picture open the square (empty, a newcomer's, being built and open), and every other tap opens what it did, the village tea stall's, the school's, the banyan's, the pond's and the temple's own pictures included. | Editor: scripted touch and captures (Unity layout, no dotnet test) |
+| AC-29 | Every village picture the game draws (§3.12: 39) is rendered at 8×; the 28 views never drawn, `village_dairy_s` and the 9 `place_` screen pictures are gone from the manifest and the files. | `VillageArtTests.EveryVillagePictureIsRenderedAt8x`, `RemovedPicturesAreGone` (new, Sim.View.Tests) |
+| AC-30 | A village building's screen picture is its picture on the map. | `VillagePictureTests.EveryPlaceScreenShowsItsMapPicture` (new, Sim.View.Tests) |
+| AC-31 | Every place on the map but the spare plot has a picture that exists, the old village's houses and wells included. | `VillagePictureTests.EveryPlaceButTheSparePlotIsDrawn` (new, Sim.View.Tests) |
+| AC-32 | The main street and the side lane stay in the village centre, whatever other village acres the map has. | `VillagePictureTests.StreetsKeepToTheVillageCentre` (new, Sim.View.Tests) |
+| AC-33 | On the map nothing in the village, the old village or a neighbour's farmstead hides a house or a pitch, and taps open what they did. | Editor: scripted touch and captures (Unity layout, no dotnet test) |
 
 ## 9. Balancing hooks
 
