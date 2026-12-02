@@ -1294,6 +1294,7 @@ The owner takes these up once Sprint 15 is done. **Owner, 2026-10-29: they're bu
 | 31 | `sprint/31-art-people` | US-276 people and portraits, new 6-head bodies (13; approved 2026-11-28, ADR 0188), US-277 animals and machines, with the neighbours' cow and buffalo (3; approved 2026-11-28, ADR 0189) | 16 | 032 |
 | 32 | `sprint/32-art-town` | US-278 your farm (6; done and approved 2026-12-01, ADR 0191), US-279 businesses and stalls (6; done and approved 2026-12-01, ADR 0192), US-280 the village and town (6; done and approved 2026-12-02, ADR 0193); spec 033 (the UI restyle) being written | 18 | 032, 033 |
 | 33 | `sprint/33-art-finish` | US-281 the map's code-drawn pictures (2), US-282 effects and the weather's look (3); the phase's Development build (its tasks: F21.4, "The phase build's tasks"); spec 033 reviewed | 5 + review | 032, 033 |
-| 34–35 | (spec 033) | The UI restyle | sized in spec 033 | 033 |
+| 34 | `sprint/34-ui-frames` | US-284 the material frames (8), US-285 the 77 icons (6) | 14 | 033 |
+| 35 | `sprint/35-ui-pass` | US-286 the pass over every screen (5); the phase's last Development build if the owner asks | 5 + review | 033 |
 
 The art stories are sized from the inventory ([docs/art/inventory.md](../art/inventory.md)) and were sized again after the pick (spec 032 §12, ADR 0180: 55 points over Sprints 30 to 33; Phase 4 starts about three sprints later than ADR 0172 planned). Sprint 30 opens with the device check (one Development build, both frame-time p95s and memory on the iPhone); a GPU p95 over 11 ms means Option A (no baked shadows). The phase's last art build reads both p95s again (ADR 0172 §8).

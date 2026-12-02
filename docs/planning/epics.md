@@ -124,7 +124,7 @@
 | [F18.3](features/F18.3-town-identity-and-districts.md) | Town identity and districts | E18 | 4 | To write at the start of Phase 4 | Backlog | US-165–US-165 | 3 |
 | [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md) | Public debt and conflicts of interest | E18 | 4 | To write at the start of Phase 4 | Backlog | US-166–US-167 | 8 |
 | [F18.5](features/F18.5-trade-with-other-cities.md) | Trade with other cities | E18 | 4 | To write at the start of Phase 4 | Backlog | US-168–US-168 | 5 |
-| [F19.1](features/F19.1-hindi-localisation.md) | Hindi localisation | E19 | 5 | To write at the start of Phase 5 | Backlog | US-169–US-169 | 5 |
+| [F19.1](features/F19.1-hindi-localisation.md) | Hindi localisation | E19 | 5 | Dropped (English only, ADR 0194) | Dropped | US-169–US-169 | 5 |
 | [F19.2](features/F19.2-accessibility.md) | Accessibility | E19 | 5 | To write at the start of Phase 5 | Backlog | US-170–US-170 | 5 |
 | [F19.3](features/F19.3-art-pipeline.md) | Art pipeline | E19 | 5 | ADR 0039 (Phase 1 sprites); the rest at the start of Phase 5 | In progress | US-171–US-172, US-183 | 18 |
 | [F19.6](features/F19.6-audio-and-music.md) | Audio and music | E19 | 5 | To write at the start of Phase 5 | Backlog | US-173–US-173 | 5 |
