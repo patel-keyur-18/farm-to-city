@@ -47,7 +47,20 @@
 
 ## Tests
 
-(Filled in after the independent review's fixes: see below.)
+(2026-12-02, after the independent review's fixes, ADR 0195; tests picked by category as in Sprint 31)
+
+| Project | Result |
+| --- | --- |
+| `Sim.Core.Tests` (not Balance, not Perf) | 975 passed |
+| `Sim.Core.Tests` Perf (alone) | 6 passed |
+| `Sim.Core.Tests` Balance | 69 passed (27 min) |
+| `Sim.View.Tests` | 505 passed |
+| `Game.Services.Tests` | 9 passed |
+| Goldens | unmoved (no golden file or `Sim.Core` change) |
+| `SpriteSizeCheck` (at US-280) | 0 problems |
+| `SheetLayoutCheck` (at US-280) | 86 sheets, 0 problems |
+
+Earlier in the sprint the View and Core counts read 503 and 1,040 because that run filtered by test name, not by category; the category filter above is the one Sprint 31 used.
 
 ## Render statistics (Editor, the Village bot town, art check off; `docs/planning/render-stats.json`)
 
