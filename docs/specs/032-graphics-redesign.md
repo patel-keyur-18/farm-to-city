@@ -146,6 +146,17 @@ The valley looks real: lime-washed houses with their brick showing through, a wh
 | Streets keep to the centre | The main street (between the centre's second and third rows, from the village lane) and the side lane (between its second and third columns) are measured from the centre's acres alone, as ADR 0061 laid them out. | A fault since the Township's ring (US-253): the old village's acres moved the side lane out of the centre and ran the main street across bare land. |
 | Rules and saves | No sim, rule, balance or save change; golden replays do not move. | Art and UX only. |
 
+### 3.13 The map's code-drawn pictures (US-281)
+
+| Rule | Behaviour | Why |
+| --- | --- | --- |
+| Rendered once, at 8× | The five pictures `SpriteBank` drew at runtime with `Painter` at 132 px a unit (the contact oval, the selection ring, the lit acre, the smoke's hatch, the guide arrow) become PNGs at 1,056 px a unit, loaded like every render (`SpriteBank.Rendered`, ASTC 4×4 with mipmaps on iOS). Each keeps its old layout scaled by 8, so its world size, pivot and the hatch's UVs stay. Their tints (white, green, red) stay in code. The ring, lit acre and hatch are white or red marks drawn by `tools/blender/marks.py` (PIL, supersampled); the oval is a smooth fade, softer than the old four rings. About 3.9 MB with mipmaps. | The plan check: at the default zoom the ring and lit acre were stretched 6.4× (9.6× at the closest), the oval's rings showed as bands. Drawing them in code at 8× needs a 170 MB buffer for the ring alone (the owner, 2026-12-02: option B). |
+| The guide arrow | The same outline, size and pivot (at its tip), rendered in Blender as bevelled gold with a cream rim, facing the screen, as a material piece like spec 033's. | The owner, 2026-12-02: it matches the UI coming in Sprint 34 and stands out on the realistic ground. |
+| An oval under every animal | The cattle on both cattle acres (every pose; a heifer's oval at her 0.7) and the farmsteads' tethered cow and buffalo stand on the contact oval, sized to their footprint (`ContactOvals`), just under the animal. The plough team keeps its machine's. | ADR 0183 and §3.3 promise it under animals; the code drew none (the plan check). The owner, 2026-12-02. |
+| Overlay tints | Unchanged: vertex colours on one mesh, nothing to stretch. | The plan check. |
+| The Overlays button's picture | Not here: spec 033's US-285. | |
+| Rules and saves | No sim, rule, balance or save change; golden replays do not move. | Art and UX only. |
+
 ## 4. Data
 
 **Changed definitions** (`content/ui.json`, the map's look; not balance):
@@ -208,6 +219,8 @@ The map only, as in Preview 27's realistic column; every story shows a before an
 | AC-31 | Every place on the map but the spare plot has a picture that exists, the old village's houses and wells included. | `VillagePictureTests.EveryPlaceButTheSparePlotIsDrawn` (new, Sim.View.Tests) |
 | AC-32 | The main street and the side lane stay in the village centre, whatever other village acres the map has. | `VillagePictureTests.StreetsKeepToTheVillageCentre` (new, Sim.View.Tests) |
 | AC-33 | On the map nothing in the village, the old village or a neighbour's farmstead hides a house or a pitch, and taps open what they did. | Editor: scripted touch and captures (Unity layout, no dotnet test) |
+| AC-34 | The contact oval, selection ring, lit acre, smoke hatch and guide arrow are rendered at 8× (1,056 px a unit) with their old world size and pivot (US-281). | `MarkArtTests.EveryMarkIsRenderedAt8xAtItsOldSize` (new, Sim.View.Tests) |
+| AC-35 | Every animal picture the map draws (the cattle's 9 and the tethered cow and buffalo) has a contact oval no wider than the animal's picture. | `MarkArtTests.EveryAnimalHasAnOval` (new, Sim.View.Tests); Editor captures for where it is drawn |
 
 ## 9. Balancing hooks
 
