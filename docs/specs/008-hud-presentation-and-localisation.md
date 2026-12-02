@@ -31,7 +31,7 @@ The player sees the farm at a glance, reaches any lever in at most three taps, a
 - What each screen *contains* is defined by specs 001–007. This spec lays them out and adds the shared systems.
 - Onboarding steps, letter text and the Hamlet celebration: spec 009.
 - Overlays (fertility, land value), the Codex, the Chronicle, advisors' full inbox: Phase 2 and later (F14.2).
-- Hindi and other languages: F19.1 (the string tables make them a translation job).
+- Hindi and other languages: dropped, English only (ADR 0194); the string tables stay.
 - Full accessibility (colour-blind palettes, screen readers): F19.2. Phase 1 has reduced motion and text size only (§3.13).
 - The era-themed UI beyond Homestead (brass, glass): F19.3.
 - Music and the soundscape: F19.6.
@@ -263,7 +263,7 @@ Alerts are derived from state each refresh (not stored), except dismissals, whic
 
 **Locale choice:** the device's region: India → en-IN, elsewhere Western; a settings switch overrides it.
 
-**Fonts:** Baloo 2 (SIL OFL, rounded; headings, buttons and numbers on the HUD) and Noto Sans (body text), both bundled (ADR 0036, amended by ADR 0038); Noto Sans Devanagari joins with Hindi (F19.1). Layouts leave about 30% room for longer translations.
+**Fonts:** Baloo 2 (SIL OFL, rounded; headings, buttons and numbers on the HUD) and Noto Sans (body text), both bundled (ADR 0036, amended by ADR 0038); English only (ADR 0194), so no Devanagari font. Layouts leave about 30% room for longer translations.
 
 ### 3.12 The motion catalogue
 
@@ -441,7 +441,7 @@ All eight were answered in the review with the owner (2026-10-18), each as recom
 4. **Collect all with a full store:** collect what fits, nearest to spoiling first; one prompt offers the rest to the trader; never sells without asking (§3.9).
 5. **"Earns per acre"** on the crop-calendar card: at the trader's floor, minus certified seed, for an acre kept busy all season, before labour (§3.7).
 6. **Art style:** Kenney's low-poly *Isometric Landscape* is the base; setting-specific assets are made in Blender to match it (F19.3), with flat placeholders until then (ADR 0036).
-7. **Fonts:** SIL OFL is allowed for fonts only (ADR 0036): **Noto Sans**, and Noto Sans Devanagari when Hindi arrives. The game is mostly English; Hindi is supported (F19.1), so every string stays in the tables and every layout leaves room for longer text.
+7. **Fonts:** SIL OFL is allowed for fonts only (ADR 0036): **Noto Sans**. The game is English only (ADR 0194, amending this), so there is no Devanagari font; every string stays in the tables and every layout leaves room for longer text (text size 125%).
 8. **Phase 1 accessibility and sound:** reduced motion and text size in Phase 1; feedback sounds and haptics as Could; the rest in F19.2 (§3.13).
 
 ### Changes after approval (Sprint 4 planning review, 2026-10-18, ADR 0038)

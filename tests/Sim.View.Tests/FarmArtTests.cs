@@ -43,6 +43,8 @@ namespace Sim.View.Tests
             Dictionary<string, double> ppu = CropArtTests.PpuByName();
             Assert.That(gone.Where(ppu.ContainsKey), Is.Empty, "no manifest row");
             Assert.That(gone.Where(n => File.Exists(Art(n + ".png"))), Is.Empty, "no file");
+            string sizes = File.ReadAllText(Path.Combine(ViewKit.RepoRoot, "docs", "art", "sprite-world-sizes.json"));
+            Assert.That(gone.Where(n => sizes.Contains("\"" + n + "\"")), Is.Empty, "no row in the size table");
         }
     }
 }

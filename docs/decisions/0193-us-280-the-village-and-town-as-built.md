@@ -48,7 +48,7 @@ Rendered sprites (calculated from `sprites.json`, not measured on the phone): **
 | --- | --- |
 | AC-1 (size and anchor) | `Game.Editor.SpriteSizeCheck` |
 | AC-29 (every drawn village picture at 8×, the 38 gone) | `VillageArtTests.EveryVillagePictureIsRenderedAt8x`, `RemovedPicturesAreGone` |
-| AC-30 (a screen shows its map picture) | `VillagePictureTests.EveryPlaceScreenShowsItsMapPicture` (also scans Sim.View's `"place_…"` literals) |
+| AC-30 (a screen shows its map picture) | `VillagePictureTests.EveryPlaceScreenShowsItsMapPicture` (also scans Sim.View's `"place_…"` literals). It proves the view layer's names line up with `VillagePictures`, the co-op dairy excepted (its sheet shows the milk can) and the banyan (its own panel picture); that `IconBank.Good` and `SheetPresenter.Thumbnail` call `Screen()` is Unity-side, checked in the Editor |
 | AC-31 (every place but the spare plot is drawn) | `VillagePictureTests.EveryPlaceButTheSparePlotIsDrawn` |
 | AC-32 (streets in the centre) | `VillagePictureTests.StreetsKeepToTheVillageCentre` |
 | AC-33 (taps, overlaps, festival day) | Editor: scripted touch and captures |

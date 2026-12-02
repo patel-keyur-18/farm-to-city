@@ -10,7 +10,7 @@ namespace Sim.View.Text
     /// <summary>
     /// A string table (spec 008 §3.11, ADR 0024): a flat object of dotted key → text, with named arguments in braces
     /// (<c>"Wheat can be sown in {seasons} only"</c>) and plural forms (<c>alert.ready.one</c> and <c>alert.ready.other</c>).
-    /// Like a Spring <c>MessageSource</c>: every visible string comes from here, so Hindi is a translation job.
+    /// Like a Spring <c>MessageSource</c>: every visible string comes from here, so no text is hard-coded in the UI.
     /// </summary>
     public sealed class StringTable
     {

@@ -141,7 +141,7 @@ The valley looks real: lime-washed houses with their brick showing through, a wh
 | --- | --- | --- |
 | Map pictures | 39 re-rendered: 28 village pictures (the village's shops and public buildings, the four farmstead house views, the pond, the hand pump, the school, clinic and doctor's quarters with their half-built pictures, the watchman's post, hall and playground, the tower, the generator on and off, the grid, drains and collection post) and the 11 empty plots. The generator keeps its smoke while it runs (until the grid), as the sim counts it. | The plan check (US-280): every path that names a village picture. |
 | Views never drawn | **Deleted, 28:** 3 each of the chemist, council hall, input dealer, grocer, village tea stall and temple, 8 of the three house designs and 2 of the co-op dairy. PNGs, manifest rows and size-table rows go; the models stay in the scripts. | The owner, 2026-12-01: nothing on screen changes, and no preview could show them. |
-| Screens show the map's picture | A village place's screen, and every row that shows a village building, uses the same picture as the map. The old village's houses and wells get one too. The 9 `place_` screen pictures and `village_dairy_s` are deleted (the 11 `_plot` pictures stay; the banyan's is already new). Only which picture is loaded changes. | The owner, 2026-12-01: the screens would show buildings that no longer look like the real ones. |
+| Screens show the map's picture | A village place's screen, and every row that shows a village building, uses the same picture as the map, except the co-op dairy's sheet (its milk can) and the banyan (its own panel picture). The old village's houses and wells get one too. The 9 `place_` screen pictures and `village_dairy_s` are deleted (the 11 `_plot` pictures stay; the banyan's is already new). Only which picture is loaded changes. | The owner, 2026-12-01: the screens would show buildings that no longer look like the real ones. |
 | The old village is drawn | Its five houses use the four farmstead house views and its two wells the farm's `well`; no new picture. The spare plot stays bare. Their places are previewed (ADR 0064). | The owner, 2026-12-01: spec 025's approved layout has them, and they were never drawn. |
 | Streets keep to the centre | The main street (between the centre's second and third rows, from the village lane) and the side lane (between its second and third columns) are measured from the centre's acres alone, as ADR 0061 laid them out. | A fault since the Township's ring (US-253): the old village's acres moved the side lane out of the centre and ran the main street across bare land. |
 | Rules and saves | No sim, rule, balance or save change; golden replays do not move. | Art and UX only. |
@@ -216,7 +216,7 @@ None: no rule or number of the game changes.
 ## 10. Open questions
 
 - **ASTC 4×4 on fine detail** (wheat awns, saree borders): looked at on the phone at the device check; ASTC 5×5 or 6×6 for the ground if memory needs it.
-- **Spec 033 (the UI restyle)** written in Sprint 32: panels, buttons, fonts and icons to sit with the realistic map.
+- **Spec 033 (the UI restyle):** written and approved in Sprint 32 (ADR 0194).
 
 ## 11. Cut first
 
@@ -232,6 +232,6 @@ None: no rule or number of the game changes.
 | 31 | US-276 people and portraits: new 6-head bodies, walk and work frames, portraits (13); US-277 animals, vehicles and machines, with the neighbours' tethered cow and buffalo (3) | 16 |
 | 32 | US-278 your farm (6); US-279 businesses and stalls (6); US-280 the village and town (6); spec 033 written | 18 |
 | 33 | US-281 the map's code-drawn pictures (contact shadow, ring, lit acre, arrow, overlays) (2); US-282 effects, markers and the weather's look (3); the phase's device build; spec 033 reviewed | 5 + review |
-| 34–35 | The UI restyle (spec 033: US-284 8, US-285 6, US-286 5) | 19 |
+| 34–35 | The UI restyle (spec 033: US-284 8, US-285 6, US-286 5; the Overlays button's picture is US-285's) | 19 |
 
 Was 45 points over Sprints 30 to 32; now 55 over Sprints 30 to 33 (people +5 for new bodies, shadows +4 across buildings and trees (dropped by ADR 0183; the points stay as slack), the device check +2, US-281's icons moved to spec 033 −1). Phase 4 starts about three sprints later than ADR 0172 planned.

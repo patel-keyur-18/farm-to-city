@@ -23,7 +23,7 @@ The owner's answer to the last question was taken as the word to put the preview
 
 ## As built
 
-1. **Renderer:** `tools/blender/real_farm.py`, every model at the old one's place and held to its recorded frame (`render_real.py`). 38 still pictures and the canal's 12 frames at 8×. The 13 never drawn are deleted with their manifest rows and size-table rows.
+1. **Renderer:** `tools/blender/real_farm.py`, every model at the old one's place and held to its recorded frame (`render_real.py`). 39 still pictures (the farm's 37 and the village haystack and charpai, spec 032 AC-22) and the canal's 12 frames at 8×. The 13 never drawn are deleted with their manifest rows and size-table rows.
 2. **The canal flows** as the river does: 12 frames at 10 a second, reduced motion holds frame 0. `WaterFlow.FrameName` picks the frames only for `ground_water`, `edge_water` and `canal_x`, so `canal_x_dry` and the channels stay still.
 3. **Roof panels:** `solar_panel` is now a flat roof mount with no legs or post, placed on the hut and the pump room (`MapPresenter.Irrigation`).
 4. **A fault found by the Editor check, and fixed:** a tap on a roof panel would have opened the tree place or the acre behind it. `PickRoofPanel` makes it open what the panel lies on (*You and your family*, or the borewell's field).

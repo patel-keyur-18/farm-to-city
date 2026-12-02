@@ -18,7 +18,7 @@ The review of specs 008 and 009 (2026-10-18) raised three decisions that change 
 
 ## Decision
 
-1. **SIL OFL is allowed for fonts only.** The game uses **Noto Sans** (and Noto Sans Devanagari when Hindi arrives). OFL fonts are bundled in the app, never sold on their own, and logged in `ASSETS_LICENSES.md` and the credits. Other assets keep ADR 0007's list.
+1. **SIL OFL is allowed for fonts only.** The game uses **Noto Sans** (and Noto Sans Devanagari when Hindi arrives; **amended by ADR 0194, 2026-12-02: English only, no Hindi font**). OFL fonts are bundled in the app, never sold on their own, and logged in `ASSETS_LICENSES.md` and the credits. Other assets keep ADR 0007's list.
 2. **The low-poly landscape style is the base.** Kenney's *Isometric Landscape* sets the look (flat colours, crisp edges, Hay Day-like with the code-driven motion of spec 008). Setting-specific assets (crops, huts, the well, people, trees) are made in Blender to match it (F19.3); until then, simple placeholder sprites in the same flat style. The textured miniature-farm pack is not used for the game's look.
 3. **The first notification prompt comes in the first session,** in the letter's `comeBack` chapter right after the long crop is sown, with its concrete reason ("Your potato will be ready at 14:05 tomorrow. Want a nudge when it is?"). If declined, spec 007's second ask after the first season close stays; then never.
 

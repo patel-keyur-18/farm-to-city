@@ -1,6 +1,6 @@
 # 033. UI restyle: a material interface for the realistic valley
 
-- Status: Draft (written in Sprint 32; the owner reviews it in Sprint 33)
+- Status: Approved (the owner, 2026-12-02, at Sprint 32's end)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: UI/UX and screens; Art direction; Localisation
@@ -20,7 +20,7 @@ The screens look like they belong to the valley: a sheet is a timber frame round
 - **Materials for frames, flat inside (decision 4, option A):** row cards, meters, charts and tables stay flat ink and colour on the paper (§3.2).
 - **The order (decision 5, option A):** frames first (US-284), then icons (US-285), then a pass over every screen (US-286), each starting with a preview the owner approves before code (§12).
 - **One look for every era (decision 6, option A):** timber and paper from the Homestead to the City. Era themes (F19.3) stay in the backlog; the skin is data, so a later theme is another set of the same textures.
-- **Everything the player sees on a screen:** the HUD, 86 sheets, toasts, cards, the letter, the away card, the guide's nudges, the Why? sheet, the veil.
+- **Everything the player sees on a screen:** the HUD, every sheet (86 in the Village bot town), toasts, cards, the letter, the away card, the guide's nudges, the Why? sheet, the veil.
 
 **Out** (and where it goes instead):
 - **The map and its pictures** (spec 032). The map's "!" balloons, the padlock and the sale sign, the weather's look and effects are US-281 and US-282 in Sprint 33.
@@ -35,7 +35,7 @@ The screens look like they belong to the valley: a sheet is a timber frame round
 
 ### 3.1 The skin: 14 rendered frames
 
-Rendered in Blender (Cycles, the map's sun at 60° and sky fill, no outline, AgX) by `tools/blender/real_ui.py`, one script like the map's, each texture a flat card shown straight on (not tilted). Each is a 9-slice: `style.backgroundImage` with `unitySliceLeft/Right/Top/Bottom` (checked in Unity 6000.3.26f1's `IStyle`). Sizes in the table are at 2× the biggest the UI draws it (the reference is 1,920 × 1,080, match 0.5, so a phone draws it about 1.2×).
+Rendered in Blender (Cycles, the map's sun at 60° and sky fill, no outline, AgX) by `tools/blender/real_ui.py`, one script like the map's, each texture a flat card shown straight on (not tilted). Each is a 9-slice: `style.backgroundImage` with `unitySliceLeft/Right/Top/Bottom` (checked in Unity 6000.3.26f1's `IStyle`). No texture is larger than 512 × 512 (the UI's reference is 1,920 × 1,080, match 0.5, so a phone draws it about 1.2×).
 
 | Texture | Used for | What it is |
 | --- | --- | --- |
@@ -80,14 +80,14 @@ Baloo 2 Bold (headings) and Noto Sans Regular and Bold (body) stay; no font file
 | Medallions | 15 (7 weather, 3 stars, happiness, health, population, shield, close) | A round embossed brass or enamel medallion with the mark in relief, one silhouette so the set reads as a family at 56 units |
 | Overlays button | 1 (new) | A medallion with the layers mark; replaces the code-drawn picture |
 
-Sizes stay: 256 × 256 each (the biggest is drawn at 96 units, about 115 px on the iPhone 13, so 256 is 2.2× what is shown); 6.6 MB by `sprites.json`'s count today and as much after. `IconBank` names stay; the 76 files are replaced in place.
+Sizes stay: 256 × 256 each (the biggest is drawn at 96 units, about 115 px on the iPhone 13, so 256 is 2.2× what is shown); 6.6 MB by `sprites.json`'s count for the 76 today, about 6.7 MB for the 77 after (the Overlays medallion adds 0.09 MB). `IconBank` names stay; the 76 files are replaced in place.
 
 ### 3.5 Contrast and size
 
 | Rule | Behaviour |
 | --- | --- |
 | Contrast | Every text colour the skin pairs with a face colour is at least 4.5:1 (WCAG relative luminance); disabled controls are exempt |
-| Text size | 80, 100 and 125% (ADR 0044) hold on all 86 sheets with no overlap or cut-off |
+| Text size | 80, 100 and 125% (ADR 0044) hold on every sheet with no overlap or cut-off |
 | Hit areas | Unchanged: no button is smaller than today |
 | Safe area, 16:9 to 21:9 and 4:3 | Unchanged |
 
@@ -95,7 +95,7 @@ Sizes stay: 256 × 256 each (the biggest is drawn at 96 units, about 115 px on t
 
 | Rule | Behaviour |
 | --- | --- |
-| The skin | 14 textures, none over 512 × 512; by `sprites.json`'s rule (w × h × 4/3) at most 5 MB. Icons 6.6 MB unchanged. The UI adds at most 5 MB to the sprites' 250 MB (target 320). |
+| The skin | 14 textures, none over 512 × 512; by `sprites.json`'s rule (w × h × 4/3) at most 5 MB. Icons about 6.7 MB. The UI adds at most 5 MB to the sprites' 250 MB (target 320). |
 | Draw calls | A sheet is a handful of 9-slice panels; `RenderStats` at the three views and with a sheet open reports growth over 10% |
 | The phone | p95s are read at the next Development build the owner asks for; none is built without his word |
 
@@ -151,12 +151,12 @@ HUD: `pill` for time, cash and store; `disc` + icon + `badge` for Businesses, Or
 | --- | --- | --- |
 | AC-1 | The 14 frames of §3.1 are rendered, no larger than 512 px, each with its slice borders, and the manifest matches the files. | `UiSkinTests.EveryFrameIsRenderedAndSliced` (new, Sim.View.Tests) |
 | AC-2 | Every text colour paired with a face colour in the skin has contrast ≥ 4.5:1. | `UiSkinTests.EveryTextPairPasses` |
-| AC-3 | The skin's frames take at most 5 MB (w × h × 4/3) and the icons at most 6.7 MB. | `UiSkinTests.SkinMemoryUnderBudget` |
+| AC-3 | The skin's frames take at most 5 MB (w × h × 4/3) and the 77 icons at most 6.8 MB. | `UiSkinTests.SkinMemoryUnderBudget` |
 | AC-4 | The 77 icons are rendered (`look` is `material`), 256 × 256, and the old ones are gone. | `IconArtTests.EveryIconIsMaterial` |
 | AC-5 | Every icon name the game asks for (goods ids, weather, stars, and every `"icon_…"` literal in the UI and `Sim.View`) exists in the manifest. | `IconArtTests.EveryAskedIconExists` |
 | AC-6 | No colour literal (`Painter.Hex(`, `new Color(`, a `style.backgroundColor` or `color` set from one) is written in the UI's code outside `UiKit` and the skin. | `UiSkinTests.NoColourOutsideTheSkin` |
 | AC-7 | No button title has a text outline. | `UiSkinTests.NoTextOutline` |
-| AC-8 | All 86 sheets lay out with no overlap or cut-off at text sizes 80, 100 and 125%. | Editor: `SheetLayoutCheck` (0 problems) |
+| AC-8 | Every sheet `SheetLayoutCheck` opens (86 in the Village bot town) lays out with no overlap or cut-off at text sizes 80, 100 and 125%. | Editor: `SheetLayoutCheck` (0 problems) |
 | AC-9 | The HUD, every sheet family, a toast, a card, the letter, the away card, the Why? sheet and the veil are captured and look as in the approved previews; every tap opens what it did. | Editor: scripted touch and captures (Unity layout, no dotnet test) |
 | AC-10 | A pressed button shows the press. | Editor: scripted touch and a capture |
 | AC-11 | `RenderStats` at the three views and with a sheet open grows at most 10% against the last reading, or the growth is reported. | `Game.Editor.RenderStats` |
@@ -187,6 +187,6 @@ None.
 | --- | --- | --- |
 | 34 | **US-284 the material frames:** `real_ui.py` and the 14 frames; `UiSkin`; `UiKit`, the HUD and every builder on the skin; preview first; Editor pass on the HUD and ten key sheets | 8 |
 | 34 | **US-285 the 77 icons:** 33 goods, 28 objects, 15 medallions and the Overlays button; preview first | 6 |
-| 35 | **US-286 the pass over everything:** all 86 sheets, toasts, cards, the letter, the away card, the guide, the Why? sheet; contrast; text sizes; the faint list pictures; `SheetLayoutCheck`; `RenderStats` with a sheet open | 5 |
+| 35 | **US-286 the pass over everything:** every sheet, toasts, cards, the letter, the away card, the guide, the Why? sheet; contrast; text sizes; the faint list pictures; `SheetLayoutCheck`; `RenderStats` with a sheet open | 5 |
 
 19 points over Sprints 34 and 35, with each sprint's end (checklist, independent review, pull request). Each story: plan check, preview approved, renders and code, the named tests, an Editor tour by scripted touch, then the owner's review. Sprint 35 also holds the phase's last Development build for the p95s, if the owner asks.

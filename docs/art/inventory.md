@@ -1,6 +1,6 @@
 # Art inventory (2026-11-26, US-271)
 
-Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-business-hub`. Written for the graphics redesign (ADR 0172 §7, spec 032). Sprites are rendered in Blender by `tools/blender/render.py` into `unity/FarmToCity/Assets/Resources/Art/Blender/` (imported uncompressed, max 2048 px); a few things are drawn in code.
+Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-business-hub`. Written for the graphics redesign (ADR 0172 §7, spec 032). Sprites are rendered in Blender by `tools/blender/render.py` into `unity/FarmToCity/Assets/Resources/Art/Blender/` (imported uncompressed in the Editor and ASTC 4×4 on iOS since US-283, max 2048 px, the hills 4,096); a few things are drawn in code.
 
 **605 Blender sprites** in 10 categories as counted at US-271, plus the things drawn in code (section K). The redesign has added and deleted sprites since (`sprites.json` holds 566 on 2026-12-01); sections D and E are brought up to date to US-277, F to US-278, G to US-279 and H to US-280, the other sections' counts are US-271's.
 
@@ -11,7 +11,7 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 | C. Trees and orchards | 22 |
 | D. People and portraits | 139 |
 | E. Animals, vehicles and machines | 20 |
-| F. Your farm: houses, sheds, stores, water | 50 (current to US-278) |
+| F. Your farm: houses, sheds, stores, water | 49 (current to US-278) |
 | G. Your businesses and stalls | 59 (current to US-279) |
 | H. The village and town | 45 (current to US-280) |
 | I. Icons | 76 |
@@ -124,7 +124,7 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 - **village_buffalo** (1, moved from H by US-277): `village_buffalo`
 - **village_cow** (1, moved from H by US-277): `village_cow`
 
-## F. Your farm: houses, sheds, stores, water (50, current to US-278)
+## F. Your farm: houses, sheds, stores, water (49, current to US-278)
 
 - **canal** (15): `canal_x` and its 12 frames `canal_x_0` to `canal_x_11`, `canal_x_dry`, `canal_end`
 - **field water** (5): `channel_y`, `channel_y_dry`, `channel_gate`, `drip`, `pump_outlet`
@@ -132,7 +132,7 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 - **yard and hands** (5): `hut`, `hand_hut`, `hand_hut_building`, `tulsi`, `woodpile`
 - **houses** (4, all facing south): `family_house_s`, `family_house_building_s`, `pucca_house_s`, `pucca_house_building_s`
 - **cattle yard** (13): `cattle_shed`, `cattle_shed_building`, `cattle_manger`, `water_trough`, `straw_stack_empty`, `straw_stack_low`, `straw_stack_mid`, `straw_stack_high`, `compost_pit_0`, `compost_pit_1`, `compost_pit_2`, `silage_pit`, `chaff_cutter` (sheets only)
-- **stores and shelter** (4): `granary` (sheets only), `cold_store` (sheets only), `chhappar` (neighbours' farmsteads)
+- **stores and shelter** (3): `granary` (sheets only), `cold_store` (sheets only), `chhappar` (neighbours' farmsteads)
 
 Deleted at US-278 (never drawn): the house pictures facing e, n and w (12) and `haystack`. `village_haystack` and `village_charpai` (section H) were redrawn at US-278.
 
@@ -264,7 +264,7 @@ Deleted at US-280: the 28 views never drawn (3 each of the chemist, input dealer
 - **The contact shadow** under people, animals and props (`SpriteBank.ContactShadow`).
 - **The selection ring** and the **lit acre** for placing (`SpriteBank.SelectionRing`, `TileFill`).
 - **The guide arrow** of the first session (`SpriteBank.GuideArrow`).
-- **The overlays:** each overlay's tint in five steps, the smoke's red hatch, the Overlays button's picture (`MapPresenter.Overlays`, `SpriteBank.OverlayHatch`, `OverlaysIcon`).
+- **The overlays:** each overlay's tint in five steps, the smoke's red hatch, the Overlays button's picture (`MapPresenter.Overlays`, `SpriteBank.OverlayHatch`, `OverlaysIcon`; the button's picture is spec 033's US-285).
 - **The HUD and sheets:** UI Toolkit panels, pills, buttons and badges in the game's colours (`UiKit`), the Baloo 2 and Noto Sans fonts (ADR 0036, 0038).
 - **Fly-to icons** and bounces (`Fx`, `Tweens`): they reuse the icons above.
 

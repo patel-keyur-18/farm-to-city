@@ -1,7 +1,8 @@
 # 0194. Spec 033: a material UI, and English only
 
 - **Date:** 2026-12-02
-- **Status:** Accepted (the owner answered every question below on 2026-12-02; the spec itself is reviewed in Sprint 33)
+- **Status:** Accepted (the owner answered every question below on 2026-12-02 and approved the spec at Sprint 32's end the same day)
+- **Amends:** ADR 0036 (no Noto Sans Devanagari: English only)
 - **Spec:** 033
 
 ## Context
@@ -22,7 +23,7 @@ Spec 032 and ADR 0180 said the whole UI is restyled after the map, in its own sp
 
 ## Consequences
 
-- Button titles lose the text outline. The faces become deeper enamel so white titles pass 4.5:1 (`0x3F7D20` gives 5.1:1, calculated).
+- Button titles lose the text outline. The faces become deeper enamel so white titles pass 4.5:1 (`0x3F7D20` gives 5.0:1, calculated).
 - UI Toolkit's 9-slice (`unitySlice*`) and `textShadow` are in Unity 6000.3.26f1's `IStyle` (checked); no shader, light or particle is needed.
 - F19.1 (Hindi) leaves Phase 5; spec 008's "room for longer text" rule stays because of text size 125%.
 - Each story starts with a preview of its category that the owner approves before code, as the art stories do.

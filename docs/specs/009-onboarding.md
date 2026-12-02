@@ -28,7 +28,7 @@ A new player plays within a minute, makes their first sale within 15 minutes, le
 **Out** (and where it goes instead):
 - Later firsts (the first school, businesses, the Codex): Phase 2 (F09.4, F14.2).
 - Advisors as characters with an inbox: Phase 2 (F14.2). Phase 1 uses the letter and one-line nudges.
-- Hindi text: F19.1 (strings are in tables).
+- Hindi text: dropped, English only (ADR 0194); strings stay in tables.
 - What the Hamlet *adds* (new systems): Phase 2. In Phase 1 the unlock ends the slice and the town carries on.
 
 ## 3. Rules and formulas
