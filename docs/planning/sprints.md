@@ -1293,7 +1293,7 @@ The owner takes these up once Sprint 15 is done. **Owner, 2026-10-29: they're bu
 | 30 | `sprint/30-art-land` | **US-283 the device check (2, first; done 2026-11-27, ADR 0182, 0183)**; US-273 ground and terrain (5; done and approved 2026-11-28, ADR 0184), US-274 crops and garden (5; done and approved 2026-11-28, ADR 0185), US-275 trees and orchards (4; done and approved 2026-11-28, ADR 0186) | 16 | 032 |
 | 31 | `sprint/31-art-people` | US-276 people and portraits, new 6-head bodies (13; approved 2026-11-28, ADR 0188), US-277 animals and machines, with the neighbours' cow and buffalo (3; approved 2026-11-28, ADR 0189) | 16 | 032 |
 | 32 | `sprint/32-art-town` | US-278 your farm (6; done and approved 2026-12-01, ADR 0191), US-279 businesses and stalls (6; done and approved 2026-12-01, ADR 0192), US-280 the village and town (6; done and approved 2026-12-02, ADR 0193); spec 033 (the UI restyle) written and approved 2026-12-02 (ADR 0194) | 18 | 032, 033 |
-| 33 | `sprint/33-art-finish` | US-281 the map's code-drawn pictures (2), US-282 effects and the weather's look (3); the phase's Development build (its tasks: F21.4, "The phase build's tasks") | 5 + review | 032, 033 |
+| 33 | `sprint/33-art-finish` | US-281 the map's code-drawn pictures (2), US-282 effects and the weather's look (3); the phase's Development build (its tasks: F21.4, "The phase build's tasks"); spec 033 already approved (ADR 0194) | 5 | 032 |
 | 34 | `sprint/34-ui-frames` | US-284 the material frames (8), US-285 the 77 icons (6) | 14 | 033 |
 | 35 | `sprint/35-ui-pass` | US-286 the pass over every screen (5); the phase's last Development build if the owner asks | 5 + review | 033 |
 
