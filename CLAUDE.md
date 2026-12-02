@@ -305,6 +305,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0190 | Sprint 31 independent review (Opus 5.5): no blocker; the Owners sheet shows portraits, no machine is drawn at work on a festival's day, a tap anywhere on the ploughman opens his field, weak tests and stale docs fixed |
 | 0191 | US-278 your farm as built: 38 realistic pictures and a flowing canal (12 frames; channels, the dry canal and the pours stay still), the 13 never drawn deleted, solar panels on roofs (a panel's tap opens what it lies on), the charpai and haystack redrawn and clear of the houses, the founder's house upgrades to the backlog, about 224 MB of sprites |
 | 0192 | US-279 your businesses and stalls as built: 57 realistic pictures and 2 smoke pictures, the 42 never drawn deleted, smoke only while a chimney works, nothing being built looks finished, a tap on a pitch's picture opens the square, about 236 MB of sprites |
+| 0193 | US-280 the village and town as built: 39 realistic pictures and 38 deleted, the old village's five houses and two wells drawn, the streets back in the centre (measured from the first map's acres), `VillagePictures` as one source for the map and the screens, the cot behind the tea stall, about 250 MB of sprites |
 
 ## Current status
 
