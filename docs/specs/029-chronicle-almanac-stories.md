@@ -4,7 +4,7 @@
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Events, disasters and town history (the Chronicle, the Town Almanac, citizen stories); Moments that matter
-- Related ADRs: 0036 (strings, Hindi later), 0043 (*Why?* in words), 0057 (specs a sprint ahead), 0063 (people age a life-year a season, only elders die), 0077 (literacy), 0098 (the Codex's toast, the model for a story's), 0101 (the year-end flow), 0107 (Phase 3 plan, §13 scope), 0127 and 0145 to 0148 (town life, events), 0153 (spec 028)
+- Related ADRs: 0036 (strings), 0194 (English only), 0043 (*Why?* in words), 0057 (specs a sprint ahead), 0063 (people age a life-year a season, only elders die), 0077 (literacy), 0098 (the Codex's toast, the model for a story's), 0101 (the year-end flow), 0107 (Phase 3 plan, §13 scope), 0127 and 0145 to 0148 (town life, events), 0153 (spec 028)
 - Depends on specs: 014 (households, citizens, their story lines), 016 (businesses and their books), 017 (shops, newcomers), 018 (the school, literacy), 019 (the season page and *Your year*), 023 (the Township: clinic, road), 026 (festivals, petitions), 027 (events, disasters, loans)
 - Stories: US-157 Chronicle (5), US-158 Almanac (3), US-159 Citizen stories (5); Sprint 26; save schema 24 (shared with spec 028's US-259 and US-260)
 
@@ -26,7 +26,7 @@ The town remembers. Every important thing that happens (the first child, a recor
 - The scholarship child who returns as a doctor: needs a college, a Town building (Phase 4).
 - Comparisons with other players' towns: not in the game (offline).
 - A story for every citizen: only the four arcs, for your own people.
-- Hindi wording: the strings come later (ADR 0036); this spec keeps every sentence in `content/strings/en.json`.
+- Hindi wording: dropped, English only (ADR 0194); this spec keeps every sentence in `content/strings/en.json`.
 
 ## 3. Rules and formulas
 

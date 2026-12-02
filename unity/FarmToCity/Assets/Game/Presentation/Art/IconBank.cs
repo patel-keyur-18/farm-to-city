@@ -32,9 +32,8 @@ namespace Game.Presentation.Art
             if (goodId == "sign") return SpriteBank.Sign;
             if (goodId == "hand_hut" || goodId == "hand_hut_building" || goodId == "granary" || goodId == "cold_store" || goodId == "silage_pit" || goodId == "chaff_cutter" || goodId == "solar_panel") return SpriteBank.Rendered(goodId) ?? Basket; // granary: your godown in town (ADR 0087)
             if (goodId == "family_house" || goodId == "family_house_building" || goodId == "flour_mill" || goodId == "flour_mill_building" || goodId == "bakery" || goodId == "bakery_building" || goodId == "dairy" || goodId == "dairy_building" || goodId == "brick_kiln" || goodId == "brick_kiln_building" || goodId == "tuition" || goodId == "tuition_building" || goodId == "restaurant" || goodId == "restaurant_building" || goodId == "kirana" || goodId == "kirana_building") return SpriteBank.Rendered(goodId + "_s") ?? Basket;
-            if (goodId == "veg_stall" || goodId == "tea_stall" || goodId == "sweet_shop") return SpriteBank.Rendered(goodId + "_s") ?? Basket; // shops (spec 017)
-            if (goodId.EndsWith("_building", System.StringComparison.Ordinal) && (goodId.StartsWith("veg_stall", System.StringComparison.Ordinal) || goodId.StartsWith("tea_stall", System.StringComparison.Ordinal)
-                || goodId.StartsWith("sweet_shop", System.StringComparison.Ordinal))) return SpriteBank.Rendered(goodId.Substring(0, goodId.Length - 9) + "_s") ?? Basket;
+            if (goodId == "veg_stall" || goodId == "veg_stall_building" || goodId == "tea_stall" || goodId == "tea_stall_building" || goodId == "sweet_shop" || goodId == "sweet_shop_building")
+                return SpriteBank.Rendered(goodId + "_s") ?? Basket; // shops (spec 017), half built while being built (spec 032 §3.11)
             if (goodId == "school" || goodId == "school_building") return SpriteBank.Rendered(goodId == "school" ? "village_school_e" : "village_school_building_e") ?? Basket; // spec 018
             if (goodId == "clinic" || goodId == "clinic_building") return SpriteBank.Rendered(goodId == "clinic" ? "village_clinic_e" : "village_clinic_building_e") ?? Basket; // spec 023 §3.1
             if (goodId == "watchman_post" || goodId == "community_hall" || goodId == "playground") return SpriteBank.Rendered(goodId == "watchman_post" ? "village_watchman_e" : goodId == "community_hall" ? "village_hall_e" : "village_playground_e") ?? Basket; // spec 023 §3.7
@@ -44,8 +43,7 @@ namespace Game.Presentation.Art
             if (goodId.StartsWith("newcomer_", System.StringComparison.Ordinal)) return SpriteBank.Rendered(goodId + "_cart_s") ?? Basket; // a newcomer's cart (spec 017 §3.7)
             if (goodId == "star") return Star(2) ?? Basket; // a shop's stars (spec 017 §3.5)
             if (goodId == "field") return SpriteBank.SoilTile;
-            if (goodId == "place_halwai") return SpriteBank.Rendered("sweet_shop_s") ?? Basket; // the town's halwai, off the map (spec 017)
-            if (goodId.StartsWith("place_", System.StringComparison.Ordinal)) return SpriteBank.Rendered(goodId) ?? Basket; // the village's grocer and tea stall
+            if (goodId.StartsWith("place_", System.StringComparison.Ordinal)) return SpriteBank.Rendered(Sim.View.Views.VillagePictures.Screen(goodId)) ?? Basket; // the map's picture of it (spec 032 §3.12)
             if (goodId.StartsWith("portrait_", System.StringComparison.Ordinal)) return SpriteBank.Rendered(goodId) ?? Basket;
             if (goodId.StartsWith("seed_", System.StringComparison.Ordinal)) return SpriteBank.Rendered("icon_seed");
             if (goodId.StartsWith("sapling_", System.StringComparison.Ordinal)) return SpriteBank.Rendered("icon_sapling");

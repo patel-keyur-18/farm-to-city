@@ -24,11 +24,14 @@ namespace Game.Presentation.Map
         // A house and its courtyard are about 0.36 of an acre wide, so 0.48 apart leaves about 0.12 (the outer walls stay inside the acre).
         private static readonly HousePlot[] HousePlots = { new HousePlot(-0.24f, 0.07f, "s"), new HousePlot(0.24f, 0.07f, "s") };
 
-        /// <summary>The homestead's shared ground: a shade tree behind, a haystack at the side, a charpai on the open ground in front (nothing tall in front of the courtyards).</summary>
+        /// <summary>
+        /// The homestead's shared ground: a shade tree behind and a charpai on the open ground in front, between the courtyards (nothing tall there). No
+        /// haystack: it fits nowhere clear of two houses, and your families keep no cattle (the owner, 2026-11-29, spec 032 §3.10).
+        /// </summary>
         private static readonly VillagePiece[] HomesteadProps =
         {
             new VillagePiece("village_tree", -0.36f, 0.38f),
-            new VillagePiece("village_haystack", 0.40f, 0.30f), new VillagePiece("village_charpai", -0.16f, -0.36f),
+            new VillagePiece("village_charpai", 0.06f, -0.40f),
         };
 
         private readonly Dictionary<long, SpriteRenderer> _houses = new Dictionary<long, SpriteRenderer>();
@@ -66,7 +69,7 @@ namespace Game.Presentation.Map
                     _homesteadProps[tile] = props = new List<SpriteRenderer>();
                     foreach (VillagePiece piece in HomesteadProps)
                     {
-                        Vector3 at = OnTile(tile, piece.At);
+                        Vector3 at = OnTile(tile, new Vector2(piece.X, piece.Y));
                         props.Add(NewRenderer("homestead" + tile + piece.Sprite, SpriteBank.Rendered(piece.Sprite), at, Order(tile, _width, 45, at.y - TileCentre(tile).y)));
                     }
                 }

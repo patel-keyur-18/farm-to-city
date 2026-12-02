@@ -698,7 +698,6 @@ def model_woodpile():
 SPRITES.update({
     "fence_x": lambda: model_fence("x"),
     "fence_y": lambda: model_fence("y"),
-    "haystack": model_haystack,
     "tulsi": model_tulsi,
     "woodpile": model_woodpile,
 })
@@ -2169,10 +2168,8 @@ for _k in ("grass", "water", "soil", "earth", "road", "paved"):
     SPRITES["edge_" + _k] = (lambda k=_k: (lambda: model_flat(k)))()
 SPRITES.update({
     "ground_bank_0": lambda: model_bank(0), "ground_bank_1": lambda: model_bank(1), "ground_commons": model_commons,
-    "place_house_0": lambda: model_house(0), "place_house_1": lambda: model_house(1),
-    "place_grocery": model_grocery, "place_chemist": model_chemist, "place_dealer": model_dealer, "place_tea_stall": model_tea_stall,
-    "place_temple": model_temple, "place_council_hall": model_council_hall, "place_school_plot": model_school_plot,
-    "place_banyan": model_banyan, "place_pond": model_pond,
+    "place_school_plot": model_school_plot,
+    "place_banyan": model_banyan,
     "hill_0": lambda: model_hill(0), "hill_1": lambda: model_hill(1), "hill_2": lambda: model_hill(2), "scrub": model_scrub,
 })
 
@@ -2371,13 +2368,7 @@ def model_pond_big():
     return o
 
 
-VILLAGE_PLACES = {"grocery": model_grocery, "chemist": model_chemist, "dealer": model_dealer, "tea_stall": model_tea_stall,
-                  "temple": model_temple, "council_hall": model_council_hall, "dairy": model_dairy}
-for _f, _deg in FACINGS.items():
-    for _v in range(3):
-        SPRITES["village_house_%d_%s" % (_v, _f)] = (lambda v=_v, d=_deg: (lambda: refit(model_house_v(v), d)))()
-    for _k, _fn in VILLAGE_PLACES.items():
-        SPRITES["village_%s_%s" % (_k, _f)] = (lambda fn=_fn, d=_deg, k=_k: (lambda: refit(fn(), d, 1.0 if k == "dairy" else VILLAGE_SCALE)))()
+# The village's buildings and house views are rendered by render_real.py (US-280); the views never drawn are deleted.
 SPRITES.update({"village_peepal": model_peepal, "village_handpump": model_handpump, "village_charpai": model_charpai,
                 "village_buffalo": lambda: model_tethered("buffalo"), "village_cow": lambda: model_tethered("cow"),
                 "street_x": lambda: model_street("x"), "street_y": lambda: model_street("y"),
@@ -3508,9 +3499,8 @@ def model_mill(stage):
     return group(o, scale=BUILDING_SCALE * MILL_SCALE)
 
 
-for _f, _deg in FACINGS.items():
-    SPRITES["flour_mill_%s" % _f] = (lambda d=_deg: (lambda: refit(model_mill("done"), d)))()
-    SPRITES["flour_mill_building_%s" % _f] = (lambda d=_deg: (lambda: refit(model_mill("building"), d)))()
+SPRITES["flour_mill_s"] = lambda: refit(model_mill("done"), FACINGS["s"])
+SPRITES["flour_mill_building_s"] = lambda: refit(model_mill("building"), FACINGS["s"])   # the game draws only the south view (US-279)
 
 
 GRANARY_SCALE = 0.62     # times BUILDING_SCALE: a 10-tonne godown, well under the founder's house (spec 013 §3.4)
@@ -4085,14 +4075,12 @@ def model_dairy_shop(stage):
     return group(o, scale=BUILDING_SCALE * MILL_SCALE)
 
 
-for _f, _deg in FACINGS.items():
-    SPRITES["dairy_%s" % _f] = (lambda d=_deg: (lambda: refit(model_dairy_shop("done"), d)))()
-    SPRITES["dairy_building_%s" % _f] = (lambda d=_deg: (lambda: refit(model_dairy_shop("building"), d)))()
+SPRITES["dairy_s"] = lambda: refit(model_dairy_shop("done"), FACINGS["s"])
+SPRITES["dairy_building_s"] = lambda: refit(model_dairy_shop("building"), FACINGS["s"])   # the game draws only the south view (US-279)
 
 
-for _f, _deg in FACINGS.items():
-    SPRITES["bakery_%s" % _f] = (lambda d=_deg: (lambda: refit(model_bakery("done"), d)))()
-    SPRITES["bakery_building_%s" % _f] = (lambda d=_deg: (lambda: refit(model_bakery("building"), d)))()
+SPRITES["bakery_s"] = lambda: refit(model_bakery("done"), FACINGS["s"])
+SPRITES["bakery_building_s"] = lambda: refit(model_bakery("building"), FACINGS["s"])   # the game draws only the south view (US-279)
 
 
 # ---------------------------------------------------------------- the brick kiln (US-243, Preview 3): a clamp kiln with a chimney
@@ -4146,9 +4134,8 @@ def model_brick_kiln(stage):
     return group(o, scale=BUILDING_SCALE * MILL_SCALE)
 
 
-for _f, _deg in FACINGS.items():
-    SPRITES["brick_kiln_%s" % _f] = (lambda d=_deg: (lambda: refit(model_brick_kiln("done"), d)))()
-    SPRITES["brick_kiln_building_%s" % _f] = (lambda d=_deg: (lambda: refit(model_brick_kiln("building"), d)))()
+SPRITES["brick_kiln_s"] = lambda: refit(model_brick_kiln("done"), FACINGS["s"])
+SPRITES["brick_kiln_building_s"] = lambda: refit(model_brick_kiln("building"), FACINGS["s"])   # the game draws only the south view (US-279)
 
 
 # ---------------------------------------------------------------- the tuition centre (US-244, Preview 18): a small classroom with a tiled roof
@@ -4202,9 +4189,8 @@ def model_tuition(stage):
     return group(o, scale=BUILDING_SCALE * VILLAGE_SCALE)
 
 
-for _f, _deg in FACINGS.items():
-    SPRITES["tuition_%s" % _f] = (lambda d=_deg: (lambda: refit(model_tuition("done"), d)))()
-    SPRITES["tuition_building_%s" % _f] = (lambda d=_deg: (lambda: refit(model_tuition("building"), d)))()
+SPRITES["tuition_s"] = lambda: refit(model_tuition("done"), FACINGS["s"])
+SPRITES["tuition_building_s"] = lambda: refit(model_tuition("building"), FACINGS["s"])   # the game draws only the south view (US-279)
 
 
 # ---------------------------------------------------------------- the restaurant (US-246, Preview 18): a small eating house with a striped awning and tables in front
@@ -4263,9 +4249,8 @@ def model_restaurant(stage):
     return group(o, scale=BUILDING_SCALE * VILLAGE_SCALE)
 
 
-for _f, _deg in FACINGS.items():
-    SPRITES["restaurant_%s" % _f] = (lambda d=_deg: (lambda: refit(model_restaurant("done"), d)))()
-    SPRITES["restaurant_building_%s" % _f] = (lambda d=_deg: (lambda: refit(model_restaurant("building"), d)))()
+SPRITES["restaurant_s"] = lambda: refit(model_restaurant("done"), FACINGS["s"])
+SPRITES["restaurant_building_s"] = lambda: refit(model_restaurant("building"), FACINGS["s"])   # the game draws only the south view (US-279)
 
 
 # ---------------------------------------------------------------- the kirana (US-260, Preview 21): a village grocery with an orange awning, sacks and a crate of greens out front
@@ -4321,9 +4306,8 @@ def model_kirana(stage):
     return group(o, scale=BUILDING_SCALE * VILLAGE_SCALE)
 
 
-for _f, _deg in FACINGS.items():
-    SPRITES["kirana_%s" % _f] = (lambda d=_deg: (lambda: refit(model_kirana("done"), d)))()
-    SPRITES["kirana_building_%s" % _f] = (lambda d=_deg: (lambda: refit(model_kirana("building"), d)))()
+SPRITES["kirana_s"] = lambda: refit(model_kirana("done"), FACINGS["s"])
+SPRITES["kirana_building_s"] = lambda: refit(model_kirana("building"), FACINGS["s"])   # the game draws only the south view (US-279)
 
 
 # ---------------------------------------------------------------- shops (spec 017, US-120): previewed to the owner first
@@ -4761,6 +4745,8 @@ def icon_people(kind):
 
 
 for _f, _deg in FACINGS.items():
+    if _f != "s":   # your family's houses face south on every plot: only that facing is drawn (US-278, spec 032 §3.10)
+        continue
     SPRITES["family_house_%s" % _f] = (lambda d=_deg: (lambda: refit(model_family_house("done"), d)))()
     SPRITES["family_house_building_%s" % _f] = (lambda d=_deg: (lambda: refit(model_family_house("building"), d)))()
     SPRITES["pucca_house_%s" % _f] = (lambda d=_deg: (lambda: refit(model_pucca_house("done"), d)))()  # US-152

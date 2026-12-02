@@ -1,0 +1,50 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+
+namespace Sim.View.Tests
+{
+    /// <summary>Your farm, realistic: houses, sheds, stores, water and the cattle yard (US-278, spec 032 §3.10).</summary>
+    public class FarmArtTests
+    {
+        private static string Art(string file) => Path.Combine(ViewKit.RepoRoot, "unity", "FarmToCity", "Assets", "Resources", "Art", "Blender", file);
+
+        // AC-22: every farm picture the game draws, with the haystack and charpai beside the houses, is rendered at 8x.
+        [Test]
+        public void EveryFarmPictureIsRenderedAt8x()
+        {
+            Dictionary<string, double> ppu = CropArtTests.PpuByName();
+            var wanted = new List<string>
+            {
+                "canal_x", "canal_x_dry", "canal_end", "channel_y", "channel_y_dry", "channel_gate", "drip", "pump_outlet",
+                "well", "well_pump", "tubewell", "solar_panel",
+                "hut", "hand_hut", "hand_hut_building", "tulsi", "woodpile",
+                "family_house_s", "family_house_building_s", "pucca_house_s", "pucca_house_building_s",
+                "cattle_shed", "cattle_shed_building", "cattle_manger", "water_trough",
+                "straw_stack_empty", "straw_stack_low", "straw_stack_mid", "straw_stack_high", "compost_pit_0", "compost_pit_1", "compost_pit_2",
+                "silage_pit", "chaff_cutter", "chhappar", "granary", "cold_store", "village_haystack", "village_charpai",
+            };
+            wanted.AddRange(Enumerable.Range(0, Sim.View.Views.WaterFlow.Frames).Select(i => "canal_x_" + i));
+            Assert.That(wanted.Count, Is.EqualTo(39 + 12));
+            Assert.That(wanted.Where(n => !ppu.ContainsKey(n)), Is.Empty, "rendered");
+            Assert.That(wanted.Where(n => ppu.ContainsKey(n) && ppu[n] < 1056), Is.Empty, "at 8x (1,056 px a unit)");
+            Assert.That(wanted.Where(n => !File.Exists(Art(n + ".png"))), Is.Empty, "its file is there");
+        }
+
+        // AC-22: the 13 pictures nothing draws are gone, from the manifest and the files.
+        [Test]
+        public void NeverDrawnPicturesAreGone()
+        {
+            var gone = new List<string> { "haystack" };
+            foreach (string house in new[] { "family_house", "family_house_building", "pucca_house", "pucca_house_building" })
+                gone.AddRange(new[] { "e", "n", "w" }.Select(f => house + "_" + f));
+            Assert.That(gone.Count, Is.EqualTo(13));
+            Dictionary<string, double> ppu = CropArtTests.PpuByName();
+            Assert.That(gone.Where(ppu.ContainsKey), Is.Empty, "no manifest row");
+            Assert.That(gone.Where(n => File.Exists(Art(n + ".png"))), Is.Empty, "no file");
+            string sizes = File.ReadAllText(Path.Combine(ViewKit.RepoRoot, "docs", "art", "sprite-world-sizes.json"));
+            Assert.That(gone.Where(n => sizes.Contains("\"" + n + "\"")), Is.Empty, "no row in the size table");
+        }
+    }
+}

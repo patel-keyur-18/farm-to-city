@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text.Json;
 using NUnit.Framework;
 using Sim.View.Views;
@@ -47,17 +48,35 @@ namespace Sim.View.Tests
             foreach (float t in new[] { 0f, 0.35f, 7.7f, 1234.5f }) Assert.That(WaterFlow.Frame(t, true), Is.EqualTo(0));
         }
 
-        // The ground and edge water each have all 12 frames, every frame the same size and pivot as the others (a swap never moves the river).
+        // AC-23: the river and the canal in water flow; the dry canal, both channels, the pours and everything else stay still.
+        [Test]
+        public void OnlyTheRiverAndTheCanalInWaterFlow()
+        {
+            foreach (string flowing in new[] { "ground_water", "edge_water", "canal_x" })
+            {
+                Assert.That(WaterFlow.FrameName(flowing, 3), Is.EqualTo(flowing + "_3"));
+                Assert.That(WaterFlow.FrameName(flowing + "_11", 0), Is.EqualTo(flowing + "_0"), "from any frame to any frame");
+            }
+            foreach (string still in new[] { "canal_x_dry", "canal_end", "channel_y", "channel_y_dry", "channel_gate", "pump_outlet", "tubewell", "water_trough",
+                "ground_soil", "ground_grass_1", "canal_x_", "canal_x_-1", "ground_water_dry", "", null })
+                Assert.That(WaterFlow.FrameName(still, 5), Is.Null, still);
+        }
+
+        // The ground and edge water and the canal each have all 12 frames, every frame the same size and pivot as the others (a swap never
+        // moves the water), and no two frames the same picture (a render that ignored the frame would stand still).
         [Test]
         public void EveryWaterFrameIsRenderedAtOneSizeAndPivot()
         {
             Entry[] all = Manifest();
-            foreach (string prefix in new[] { "ground_water", "edge_water" })
+            foreach (string prefix in new[] { "ground_water", "edge_water", "canal_x" })
             {
                 Entry[] frames = Enumerable.Range(0, WaterFlow.Frames).Select(i => all.SingleOrDefault(e => e.Name == prefix + "_" + i)).ToArray();
                 Assert.That(frames, Has.None.Null, prefix + " has all " + WaterFlow.Frames + " frames");
                 Assert.That(frames.Select(f => (f.W, f.H, f.Ppu)).Distinct().Count(), Is.EqualTo(1), prefix + " frames share one size and scale");
                 Assert.That(frames.Select(f => (Math.Round(f.PivotX, 4), Math.Round(f.PivotY, 4))).Distinct().Count(), Is.EqualTo(1), prefix + " frames share one pivot");
+                string folder = Path.Combine(ViewKit.RepoRoot, "unity", "FarmToCity", "Assets", "Resources", "Art", "Blender");
+                var pictures = Enumerable.Range(0, WaterFlow.Frames).Select(i => Convert.ToBase64String(SHA256.HashData(File.ReadAllBytes(Path.Combine(folder, prefix + "_" + i + ".png")))));
+                Assert.That(pictures.Distinct().Count(), Is.EqualTo(WaterFlow.Frames), prefix + " frames all differ");
             }
         }
 

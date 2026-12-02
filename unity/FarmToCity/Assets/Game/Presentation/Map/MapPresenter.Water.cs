@@ -4,8 +4,9 @@ using UnityEngine;
 namespace Game.Presentation.Map
 {
     /// <summary>
-    /// The river flows (US-273, ADR 0184): the water acres' sprites are a loop of <see cref="SpriteBank.WaterFrames"/> frames rendered so each leads into the
-    /// next and neighbouring acres meet; every water acre shows the same frame, so they share a texture and batch. Reduced motion holds frame 0.
+    /// The river and the canal flow (US-273, ADR 0184; US-278): their sprites are a loop of <see cref="SpriteBank.WaterFrames"/> frames rendered so each leads
+    /// into the next and neighbouring pieces meet; all show the same frame, so each kind shares a texture and batches. Reduced motion holds frame 0. Which
+    /// pictures move is <see cref="Sim.View.Views.WaterFlow.FrameName"/>'s rule.
     /// </summary>
     public sealed partial class MapPresenter
     {
@@ -17,15 +18,18 @@ namespace Game.Presentation.Map
             if (frame == _waterShown) return;
             _waterShown = frame;
             SpriteBank.WaterFrame = frame;
-            foreach (SpriteRenderer r in _ground) SetWater(r, "ground_water", frame);
-            foreach (EdgeSpot e in _edge) SetWater(e.Ground, "edge_water", frame);
+            foreach (SpriteRenderer r in _ground) SetWater(r, frame);
+            foreach (EdgeSpot e in _edge) SetWater(e.Ground, frame);
+            foreach (SpriteRenderer r in _bunds) SetWater(r, frame); // the canal lies along the bunds' edges
         }
 
-        private static void SetWater(SpriteRenderer r, string prefix, int frame)
+        private static void SetWater(SpriteRenderer r, int frame)
         {
             Sprite s = r != null ? r.sprite : null;
-            if (s == null || string.IsNullOrEmpty(s.name) || !s.name.StartsWith(prefix, System.StringComparison.Ordinal)) return;
-            Sprite next = SpriteBank.Rendered(prefix + "_" + frame);
+            if (s == null) return;
+            string name = Sim.View.Views.WaterFlow.FrameName(s.name, frame);
+            if (name == null || name == s.name) return;
+            Sprite next = SpriteBank.Rendered(name);
             if (next != null) r.sprite = next;
         }
     }

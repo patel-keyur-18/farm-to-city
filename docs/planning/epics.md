@@ -37,9 +37,9 @@
 | E16 | Events and history | 3 | The event engine, insurance, forward contracts, the Chronicle and the Town Almanac. | [F16.1](features/F16.1-event-engine.md), [F16.2](features/F16.2-insurance-and-forward-contracts.md), [F16.3](features/F16.3-chronicle-and-almanac.md), [F16.4](features/F16.4-citizen-stories.md) | 29 |
 | E17 | Town and city scale | 4 | Cohort simulation for 20,000 people, transport and logistics, industry and pollution. | [F17.1](features/F17.1-cohort-simulation.md), [F17.2](features/F17.2-transport-and-logistics.md), [F17.3](features/F17.3-industry-and-pollution.md) | 18 |
 | E18 | Wealth and politics | 4 | Investments, elections with council mood, town identity, districts, public debt and trade with other cities. | [F18.1](features/F18.1-investments.md), [F18.2](features/F18.2-elections-and-council-mood.md), [F18.3](features/F18.3-town-identity-and-districts.md), [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md), [F18.5](features/F18.5-trade-with-other-cities.md) | 24 |
-| E19 | Polish and release readiness | 5 | Hindi, accessibility, the Blender art pipeline, scenarios and difficulty modes; store readiness if the owner decides. | [F19.1](features/F19.1-hindi-localisation.md), [F19.2](features/F19.2-accessibility.md), [F19.3](features/F19.3-art-pipeline.md), [F19.6](features/F19.6-audio-and-music.md), [F19.4](features/F19.4-scenarios-and-difficulty.md), [F19.5](features/F19.5-store-readiness-deferred.md) | 48 |
+| E19 | Polish and release readiness | 5 | Accessibility, the Blender art pipeline, scenarios and difficulty modes; store readiness if the owner decides. | [F19.1](features/F19.1-hindi-localisation.md), [F19.2](features/F19.2-accessibility.md), [F19.3](features/F19.3-art-pipeline.md), [F19.6](features/F19.6-audio-and-music.md), [F19.4](features/F19.4-scenarios-and-difficulty.md), [F19.5](features/F19.5-store-readiness-deferred.md) | 48 |
 | E20 | Balancing and quality | 0–5 | The headless balancer, bots and health checks that gate every phase (ADR 0016). | [F20.1](features/F20.1-balancer-and-health-checks.md) | 22 |
-| E21 | Ad hoc UX | 3.5 | The owner's UX requests before Phase 4 (ADR 0172): UI fixes, a businesses hub, supply between businesses, two towns, a graphics redesign. | [F21.1](features/F21.1-ui-fixes-and-businesses-hub.md), [F21.2](features/F21.2-supply-between-businesses.md), [F21.3](features/F21.3-two-towns.md), [F21.4](features/F21.4-graphics-redesign.md) | 77 |
+| E21 | Ad hoc UX | 3.5 | The owner's UX requests before Phase 4 (ADR 0172): UI fixes, a businesses hub, supply between businesses, two towns, a graphics redesign and the UI restyle. | [F21.1](features/F21.1-ui-fixes-and-businesses-hub.md), [F21.2](features/F21.2-supply-between-businesses.md), [F21.3](features/F21.3-two-towns.md), [F21.4](features/F21.4-graphics-redesign.md) | 106 |
 
 ## Features
 
@@ -124,7 +124,7 @@
 | [F18.3](features/F18.3-town-identity-and-districts.md) | Town identity and districts | E18 | 4 | To write at the start of Phase 4 | Backlog | US-165–US-165 | 3 |
 | [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md) | Public debt and conflicts of interest | E18 | 4 | To write at the start of Phase 4 | Backlog | US-166–US-167 | 8 |
 | [F18.5](features/F18.5-trade-with-other-cities.md) | Trade with other cities | E18 | 4 | To write at the start of Phase 4 | Backlog | US-168–US-168 | 5 |
-| [F19.1](features/F19.1-hindi-localisation.md) | Hindi localisation | E19 | 5 | To write at the start of Phase 5 | Backlog | US-169–US-169 | 5 |
+| [F19.1](features/F19.1-hindi-localisation.md) | Hindi localisation | E19 | 5 | Dropped (English only, ADR 0194) | Dropped | US-169–US-169 | 5 |
 | [F19.2](features/F19.2-accessibility.md) | Accessibility | E19 | 5 | To write at the start of Phase 5 | Backlog | US-170–US-170 | 5 |
 | [F19.3](features/F19.3-art-pipeline.md) | Art pipeline | E19 | 5 | ADR 0039 (Phase 1 sprites); the rest at the start of Phase 5 | In progress | US-171–US-172, US-183 | 18 |
 | [F19.6](features/F19.6-audio-and-music.md) | Audio and music | E19 | 5 | To write at the start of Phase 5 | Backlog | US-173–US-173 | 5 |
@@ -133,7 +133,7 @@
 | [F21.1](features/F21.1-ui-fixes-and-businesses-hub.md) | UI fixes and the businesses hub | E21 | 3.5 | Spec 030 | In progress | US-265–US-267 | 11 |
 | [F21.2](features/F21.2-supply-between-businesses.md) | Supply between your businesses | E21 | 3.5 | Spec 030 | Built | US-268–US-269 | 10 |
 | [F21.3](features/F21.3-two-towns.md) | Two towns | E21 | 3.5 | Spec 031 | Done | US-270, US-272 | 8 |
-| [F21.4](features/F21.4-graphics-redesign.md) | Graphics redesign | E21 | 3.5 | Spec 032 | In progress | US-271, US-273–US-283 | 58 |
+| [F21.4](features/F21.4-graphics-redesign.md) | Graphics redesign | E21 | 3.5 | Specs 032, 033 | In progress | US-271, US-273–US-286 | 77 |
 
 ## Conventions (ADR 0025)
 

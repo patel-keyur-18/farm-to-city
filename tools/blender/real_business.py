@@ -1,0 +1,1442 @@
+"""
+US-279 (spec 032 §3.11): your businesses and stalls, realistic: the mill, bakery, dairy, brick kiln, tuition centre, restaurant and
+kirana (finished and half-built), your five shops on your own acre and on the square's pitches, the empty pitches, the newcomers and
+their carts, and the chimney smoke.
+
+Built at the old models' places and measures (render.py), so every picture keeps its size and anchor (AC-1). Nothing shows work that
+may not be happening: no smoke, steam or fire is part of a building (spec 032 §3.11). The smoke is its own picture, modelled at the
+chimney's own place, so the game draws it exactly where it draws the building. Used by render_real.py.
+"""
+import math
+import random
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+
+R = S = A = G = F = None
+
+
+# ---------------------------------------------------------------- materials
+
+def mat(name, hexv, rough=0.9, grain=0.14, scale=140.0, metal=0.0, coat=0.0):
+    return A.surface("biz_" + name, hexv, rough=rough, metal=metal, grain=grain, grain_scale=scale, coat=coat)
+
+
+def paint(name, hexv):
+    """A painted board or painted wood."""
+    return mat(name, hexv, rough=0.6, grain=0.1, scale=90.0)
+
+
+def lime(name, hexv):
+    """Lime wash on a wall: matt, softly blotched."""
+    return mat(name, hexv, rough=0.97, grain=0.10, scale=55.0)
+
+
+def cloth(name, hexv):
+    return mat(name, hexv, rough=0.95, grain=0.10, scale=520.0)
+
+
+def glass():
+    m = mat("glass", 0xDCEDEC, rough=0.05, grain=0.0)
+    next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Transmission Weight"].default_value = 0.92
+    return m
+
+
+def steel():
+    return mat("steel", 0xBBC1C7, rough=0.28, grain=0.06, scale=200.0, metal=0.85)
+
+
+def alu():
+    return mat("alu", 0xC9CDD1, rough=0.42, grain=0.10, scale=160.0, metal=0.8)
+
+
+def brass():
+    return mat("brass", 0xC79A36, rough=0.34, grain=0.08, scale=200.0, metal=0.9)
+
+
+def soot():
+    return mat("soot", 0x241B15, rough=1.0, grain=0.3, scale=200.0)
+
+
+def jute(hexv=0xB4915F):
+    return mat("jute%x" % hexv, hexv, rough=1.0, grain=0.35, scale=420.0)
+
+
+def rubber():
+    return mat("rubber", 0x1E1E20, rough=0.85, grain=0.15, scale=200.0)
+
+
+# ---------------------------------------------------------------- parts
+
+def box(name, size, loc, m, **kw):
+    kw.setdefault("outline", False)
+    return R.box(name, size, loc, m, **kw)
+
+
+def cyl(name, r1, r2, depth, loc, m, segs=20, **kw):
+    kw.setdefault("outline", False)
+    kw.setdefault("smooth", segs >= 12)
+    return R.cylinder(name, r1, r2, depth, loc, m, segs=segs, **kw)
+
+
+def ball(name, r, loc, m, scale=(1, 1, 1), segs=16, rings=10):
+    return R.sphere(name, r, loc, m, scale=scale, segs=segs, rings=rings, outline=False)
+
+
+def lie(axis):
+    """Turns a standing cylinder to lie along x or y."""
+    return Matrix.Rotation(math.radians(90), 3, "Y" if axis == "x" else "X")
+
+
+def yard(o, rnd, w, d, y0):
+    """A beaten-earth yard before the door: a worn patch with a ragged edge and a few pebbles, flush with the ground."""
+    n = 72
+    pts = []
+    for i in range(n):
+        a = i * math.tau / n
+        c, s = math.cos(a), math.sin(a)
+        k = rnd.uniform(0.95, 1.0)
+        pts.append((w / 2 * math.copysign(abs(c) ** 0.45, c) * k, y0 + d / 2 * math.copysign(abs(s) ** 0.45, s) * k))
+    verts = [(x, y, 0.0045) for x, y in pts] + [(x, y, 0.0) for x, y in pts]
+    faces = [tuple(range(n))] + [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)]
+    o.append(R.poly_mesh("yard", verts, faces, mat("yardEarth", 0x9C7B52, rough=1.0, grain=0.2, scale=90.0), outline=False))
+    b = R.Batch("yardPebbles")
+    peb = F.mats("yardPebble", 0x8C7250, 0xAD9470, 0x786045, rough=1.0, scale=300.0)
+    for _ in range(int(w * d * 1400)):
+        x, y = rnd.uniform(-w * 0.45, w * 0.45), y0 + rnd.uniform(-d * 0.43, d * 0.43)
+        b.sphere(rnd.choice(peb), rnd.uniform(0.0014, 0.0034), Matrix.Translation((x, y, 0.0048)), scale=(1.3, 1.0, 0.45), segs=6, rings=4)
+    o += b.objects()
+
+
+def ring(b, m, cx, cy, cz, r, thick, axis="y", n=28):
+    """A hoop: a wheel's rim or tyre, standing in the plane whose normal is `axis` (z: lying flat)."""
+    def p(a):
+        c, s = math.cos(a) * r, math.sin(a) * r
+        return {"y": (cx + c, cy, cz + s), "x": (cx, cy + c, cz + s), "z": (cx + c, cy + s, cz)}[axis]
+    for i in range(n):
+        F.stick(b, m, p(i * math.tau / n), p((i + 1.04) * math.tau / n), thick, segs=8)
+
+
+def wheel(o, name, x, y, z, r, spokes=12, tyre=0.0042, spoke_m=None):
+    b = R.Batch(name)
+    ring(b, rubber(), x, y, z, r - tyre * 0.6, tyre)
+    ring(b, F.wood(1), x, y, z, r - tyre * 2.0, tyre * 0.65)
+    for i in range(spokes):
+        a = i * math.tau / spokes
+        F.stick(b, spoke_m or F.wood(0), (x, y, z), (x + math.cos(a) * (r - tyre * 1.8), y, z + math.sin(a) * (r - tyre * 1.8)), tyre * 0.34, segs=6)
+    o += b.objects()
+    o.append(cyl(name + "hub", r * 0.2, r * 0.2, 0.011, (x, y, z), F.iron(), segs=14, rot=lie("y")))
+
+
+def sheet(name, p00, p10, p11, p01, m, sag=0.006, ripple=0.0018, nx=22, ny=10, folds=5):
+    """A cloth stretched between four corners (p00 to p10 along one edge), sagging in the middle, with folds running across."""
+    p00, p10, p11, p01 = Vector(p00), Vector(p10), Vector(p11), Vector(p01)
+    verts = []
+    for j in range(ny + 1):
+        v = j / ny
+        for i in range(nx + 1):
+            u = i / nx
+            p = p00.lerp(p10, u).lerp(p01.lerp(p11, u), v)
+            p.z += -sag * math.sin(math.pi * u) * math.sin(math.pi * v) + ripple * math.sin(u * folds * math.tau) * math.sin(math.pi * v)
+            verts.append(tuple(p))
+    faces = [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(ny) for i in range(nx)]
+    return R.poly_mesh(name, verts, faces, m, outline=False)
+
+
+def awning(o, x0, x1, y_wall, z_top, out, drop, m_a, m_b, strips=7):
+    """A striped cloth awning with a scalloped hanging edge, on two iron stays."""
+    w = (x1 - x0) / strips
+    for i in range(strips):
+        m = m_a if i % 2 == 0 else m_b
+        a, c = x0 + i * w, x0 + (i + 1) * w
+        o.append(sheet("awn%d" % i, (a, y_wall, z_top), (c, y_wall, z_top), (c, y_wall - out, z_top - drop), (a, y_wall - out, z_top - drop), m,
+                       sag=0.0016, ripple=0.0, nx=4, ny=8))
+        cx = (a + c) / 2
+        pts = [(a, y_wall - out - 0.0004, z_top - drop)]
+        for k in range(1, 8):
+            u = k / 8
+            pts.append((a + w * u, y_wall - out - 0.0004, z_top - drop - 0.004 - 0.009 * math.sin(math.pi * u)))
+        pts.append((c, y_wall - out - 0.0004, z_top - drop))
+        o.append(R.poly_mesh("flap%d" % i, pts, [tuple(range(len(pts)))], m, outline=False))
+    for x in (x0 + 0.004, x1 - 0.004):
+        o.append(F.rod("stay", (x, y_wall, z_top - drop - 0.02), (x, y_wall - out + 0.002, z_top - drop - 0.002), 0.0016, F.iron(), segs=6))
+
+
+def umbrella(o, cx, cy, top, radius, drop, m_a, m_b, name="umbrella"):
+    """A market umbrella: eight cloth panels that sag between their ribs, a hem, ribs and a knob."""
+    b = R.Batch(name + "ribs")
+    for i in range(8):
+        a0, a1 = i * math.tau / 8 + 0.2, (i + 1) * math.tau / 8 + 0.2
+        verts, nr, na = [], 8, 6
+        for j in range(nr + 1):
+            t = j / nr
+            for k in range(na + 1):
+                u = k / na
+                a = a0 + (a1 - a0) * u
+                belly = math.sin(math.pi * u)
+                rr = radius * t * (1 - 0.06 * belly * t)
+                z = top - drop * t ** 1.5 - 0.007 * belly * t
+                verts.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr, z))
+        faces = [(j * (na + 1) + k, j * (na + 1) + k + 1, (j + 1) * (na + 1) + k + 1, (j + 1) * (na + 1) + k) for j in range(nr) for k in range(na)]
+        o.append(R.poly_mesh("%s%d" % (name, i), verts, faces, m_a if i % 2 else m_b, outline=False))
+        F.stick(b, F.wood(1), (cx, cy, top - 0.004), (cx + math.cos(a0) * radius, cy + math.sin(a0) * radius, top - drop - 0.002), 0.0014, segs=5)
+    o += b.objects()
+    o.append(ball(name + "knob", 0.006, (cx, cy, top + 0.004), brass()))
+
+
+def signboard(o, x, y, z, w, h, ground, stripe, emblem):
+    """A painted board: a frame, a stripe, and a painted picture of what is sold (no lettering: the words are the sheet's)."""
+    o.append(box("signFrame", (w + 0.008, 0.008, h + 0.008), (x, y + 0.001, z), F.wood(1)))
+    o.append(box("signFace", (w, 0.008, h), (x, y - 0.002, z), paint("sign%x" % ground, ground), bevel=0.0008))
+    o.append(box("signStripe", (w - 0.008, 0.009, h * 0.17), (x, y - 0.0026, z - h * 0.30), paint("stripe%x" % stripe, stripe)))
+    f = y - 0.0078
+    ex = x - w * 0.34
+    if emblem == "millstone":
+        o.append(cyl("emWheel", h * 0.28, h * 0.28, 0.003, (ex, f, z + h * 0.1), mat("emStone", 0x8D877C), segs=28, rot=lie("y")))
+        o.append(cyl("emEye", h * 0.07, h * 0.07, 0.004, (ex, f - 0.0006, z + h * 0.1), paint("emDark", 0x35302A), rot=lie("y")))
+    elif emblem == "loaf":
+        o.append(ball("emLoaf", h * 0.24, (ex, f, z + h * 0.12), paint("emCrust", 0xB06A2C), scale=(1.55, 0.14, 0.85)))
+        for k in (-1, 0, 1):
+            o.append(box("emScore", (0.002, 0.001, h * 0.17), (ex + k * h * 0.17, f - 0.0042, z + h * 0.19), paint("emScoreM", 0xE0B06A), rot=Matrix.Rotation(0.5, 3, "Y")))
+    elif emblem == "can":
+        o.append(box("emCan", (h * 0.36, 0.003, h * 0.44), (ex, f, z + h * 0.09), paint("emBlue", 0x2A62A8), bevel=0.003))
+        o.append(box("emNeck", (h * 0.2, 0.003, h * 0.16), (ex, f, z + h * 0.36), paint("emBlue", 0x2A62A8)))
+    elif emblem == "book":
+        for sx in (-1, 1):
+            o.append(box("emPage", (h * 0.42, 0.003, h * 0.34), (ex + sx * h * 0.22, f, z + h * 0.11), paint("emPaper", 0xF1EBDA), rot=Matrix.Rotation(sx * -0.16, 3, "Y")))
+    elif emblem == "thali":
+        o.append(cyl("emPlate", h * 0.33, h * 0.33, 0.003, (ex, f, z + h * 0.1), steel(), segs=28, rot=lie("y")))
+        for k, (dx, dz, c) in enumerate(((-0.13, 0.08, 0xD9A83C), (0.13, 0.08, 0x4E8A38), (0.0, -0.12, 0xE9E2D0))):
+            o.append(cyl("emBowl%d" % k, h * 0.1, h * 0.1, 0.004, (ex + dx * h, f - 0.001, z + h * (0.1 + dz)), paint("emFood%d" % k, c), rot=lie("y")))
+    elif emblem == "sack":
+        o.append(ball("emSack", h * 0.24, (ex, f, z + h * 0.08), paint("emJute", 0xC9A46A), scale=(1.1, 0.14, 1.0)))
+        o.append(box("emTie", (h * 0.2, 0.003, h * 0.1), (ex, f - 0.0036, z + h * 0.32), paint("emJute2", 0xA07F4A)))
+    # lines of painted lettering, as strokes: no real words
+    rnd = random.Random(int(w * 1000) + ground)
+    ink = paint("signInk%x" % ground, 0xF3EBD6 if sum(((ground >> 16) & 255, (ground >> 8) & 255, ground & 255)) < 380 else 0x6B2F22)
+    for row, (zz, hh) in enumerate(((z + h * 0.17, h * 0.2), (z - h * 0.08, h * 0.11))):
+        px = x - w * 0.18 + row * 0.012
+        while px < x + w * 0.42 - row * 0.02:
+            gw = rnd.uniform(0.005, 0.011)
+            o.append(box("glyph", (gw * 0.7, 0.001, hh * rnd.uniform(0.75, 1.0)), (px + gw * 0.35, f + 0.0012, zz), ink))
+            px += gw
+
+
+def shutter(o, w, y, z):
+    """A rolling shutter rolled up above an open front: its slats round the drum."""
+    for k in range(7):
+        a = k * math.tau / 7
+        o.append(cyl("slat%d" % k, 0.0072, 0.0072, w, (0, y + math.cos(a) * 0.0092, z + math.sin(a) * 0.0092), mat("shutterSteel", 0x8A939A, rough=0.45, metal=0.7), segs=10, rot=lie("x")))
+    o.append(cyl("drum", 0.0108, 0.0108, w + 0.006, (0, y, z), F.iron(), segs=14, rot=lie("x")))
+
+
+def barred_window(o, x, y, z, w, h):
+    o.append(box("winDark", (w, 0.008, h), (x, y, z), soot()))
+    for dz in (-h / 2 - 0.003, h / 2 + 0.003):
+        o.append(box("winRail", (w + 0.014, 0.014, 0.007), (x, y - 0.002, z + dz), F.wood(0)))
+    for dx in (-w / 2 - 0.004, w / 2 + 0.004):
+        o.append(box("winJamb", (0.007, 0.012, h + 0.006), (x + dx, y - 0.001, z), F.wood(0)))
+    for i in range(1, 4):
+        o.append(F.rod("winBar", (x - w / 2 + i * w / 4, y - 0.007, z - h / 2), (x - w / 2 + i * w / 4, y - 0.007, z + h / 2), 0.0018, F.iron(), segs=6))
+
+
+def side_windows(o, w, d, cy, z):
+    """A window on each side wall and one at the back."""
+    for sx in (-1, 1):
+        o.append(box("sideWin", (0.008, 0.045, 0.045), (sx * (w / 2 + 0.002), cy, z), soot()))
+        for dz in (-0.026, 0.026):
+            o.append(box("sideRail", (0.012, 0.056, 0.006), (sx * (w / 2 + 0.003), cy, z + dz), F.wood(0)))
+    o.append(box("backWin", (0.05, 0.008, 0.045), (-0.04, cy + d / 2 + 0.002, z), soot()))
+
+
+def bench(o, x, y, w=0.11, z=0.035):
+    for k in range(2):
+        o.append(box("benchPlank", (w, 0.0135, 0.006), (x, y - 0.0075 + k * 0.015, z), F.wood(2), bevel=0.001))
+    for sx in (-1, 1):
+        o.append(box("benchLeg", (0.007, 0.026, z - 0.003), (x + sx * (w / 2 - 0.012), y, (z - 0.003) / 2), F.wood(1)))
+
+
+def milk_can(o, x, y, z=0.0, r=0.018):
+    o.append(cyl("canBody", r, r, 0.036, (x, y, z + 0.018), alu(), segs=24))
+    o.append(cyl("canShoulder", r, r * 0.6, 0.012, (x, y, z + 0.042), alu(), segs=24))
+    o.append(cyl("canNeck", r * 0.6, r * 0.6, 0.008, (x, y, z + 0.052), alu(), segs=20))
+    o.append(cyl("canLid", r * 0.72, r * 0.64, 0.006, (x, y, z + 0.059), steel(), segs=20))
+    b = R.Batch("canBands")
+    for zz in (0.006, 0.034):
+        ring(b, steel(), x, y, z + zz, r + 0.0004, 0.0012, axis="z", n=24)
+    ring(b, steel(), x + r * 0.95, y, z + 0.047, 0.006, 0.0011, axis="y", n=12)
+    o += b.objects()
+
+
+def gas_cylinder(o, x, y, z, r=0.018, h=0.056):
+    red = paint("gasRed", 0xA9362A)
+    o.append(cyl("gasBody", r, r, h, (x, y, z + h / 2), red, segs=24))
+    o.append(ball("gasTop", r, (x, y, z + h), red, scale=(1, 1, 0.45)))
+    b = R.Batch("gasCollar")
+    ring(b, red, x, y, z + h + r * 0.62, r * 0.55, 0.0018, axis="z", n=18)
+    o += b.objects()
+    o.append(cyl("gasValve", 0.003, 0.003, 0.012, (x, y, z + h + r * 0.5), brass(), segs=10))
+
+
+def kadhai(o, name, x, y, z, r, inside_hex=None):
+    """A black iron kadhai: a wide round-bottomed pan with two ear handles."""
+    verts, rings_, n = [], 8, 32
+    for j in range(rings_ + 1):
+        t = j / rings_
+        rr, zz = r * math.sin(t * math.pi / 2 * 0.98 + 0.02), z + r * 0.55 * (1 - math.cos(t * math.pi / 2))
+        verts += [(x + math.cos(i * math.tau / n) * rr, y + math.sin(i * math.tau / n) * rr, zz) for i in range(n)]
+    faces = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(rings_) for i in range(n)]
+    o.append(R.poly_mesh(name, verts, faces, mat("blackIron", 0x2A2A2C, rough=0.5, metal=0.7), smooth=True, outline=False))
+    b = R.Batch(name + "rim")
+    ring(b, F.iron(), x, y, z + r * 0.55, r, r * 0.055, axis="z", n=32)
+    for sx in (-1, 1):
+        ring(b, F.iron(), x + sx * r * 1.05, y, z + r * 0.55, r * 0.2, r * 0.045, axis="z", n=12)
+    o += b.objects()
+    if inside_hex is not None:
+        o.append(cyl(name + "in", r * 0.9, r * 0.9, 0.002, (x, y, z + r * 0.44), mat("in%x" % inside_hex, inside_hex, rough=0.35, grain=0.08, scale=200), segs=32))
+
+
+def patila(o, x, y, z, r, h, liquid=None):
+    o.append(cyl("patila", r * 0.9, r, h, (x, y, z + h / 2), alu(), segs=24))
+    b = R.Batch("patilaRim")
+    ring(b, alu(), x, y, z + h, r, 0.0016, axis="z", n=24)
+    o += b.objects()
+    if liquid is not None:
+        o.append(cyl("liquid", r * 0.92, r * 0.92, 0.0016, (x, y, z + h + 0.0004), mat("liq%x" % liquid, liquid, rough=0.3, grain=0.1, scale=300), segs=24))
+
+
+def kettle(o, x, y, z, r=0.014):
+    o.append(ball("kettle", r, (x, y, z + r * 0.8), alu(), scale=(1, 1, 0.82)))
+    o.append(cyl("kettleLid", r * 0.5, r * 0.4, r * 0.2, (x, y, z + r * 1.62), alu()))
+    o.append(ball("kettleKnob", r * 0.16, (x, y, z + r * 1.8), soot()))
+    o.append(F.rod("spout", (x - r * 0.75, y, z + r * 0.7), (x - r * 1.65, y, z + r * 1.45), r * 0.16, alu(), segs=8))
+    b = R.Batch("kettleHandle")
+    for i in range(10):
+        a0, a1 = i * math.pi / 10, (i + 1) * math.pi / 10
+        F.stick(b, soot(), (x + math.cos(a0) * r * 0.85, y, z + r * 1.4 + math.sin(a0) * r * 0.9), (x + math.cos(a1) * r * 0.85, y, z + r * 1.4 + math.sin(a1) * r * 0.9), r * 0.09, segs=6)
+    o += b.objects()
+
+
+def glass_jar(o, x, y, z, r, h, fill=None, lid_hex=0xA9362A, fill_share=0.65):
+    o.append(cyl("jar", r, r, h, (x, y, z + h / 2), glass(), segs=24))
+    if fill is not None:
+        rnd = random.Random(int((x + 1) * 9000 + (y + 1) * 700))
+        b = R.Batch("jarFill")
+        m = mat("fill%x" % fill, fill, rough=0.7, grain=0.16, scale=260)
+        for _ in range(60):
+            a, t = rnd.uniform(0, math.tau), math.sqrt(rnd.uniform(0, 1)) * r * 0.66
+            b.sphere(m, r * rnd.uniform(0.2, 0.3), Matrix.Translation((x + math.cos(a) * t, y + math.sin(a) * t, z + rnd.uniform(0.003, h * fill_share))), segs=7, rings=5)
+        o += b.objects()
+    o.append(cyl("jarLid", r * 1.05, r * 1.05, h * 0.14, (x, y, z + h * 1.06), paint("lid%x" % lid_hex, lid_hex), segs=20))
+
+
+def crate(o, x, y, z, w, d, h, m=None):
+    """A slatted crate."""
+    m = m or F.wood(2)
+    o.append(box("crateFloor", (w, d, 0.003), (x, y, z + 0.0015), m))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            o.append(box("cratePost", (0.005, 0.005, h), (x + sx * (w / 2 - 0.0025), y + sy * (d / 2 - 0.0025), z + h / 2), F.wood(1)))
+    for s in (-1, 1):
+        for dz in (h * 0.3, h * 0.78):
+            o.append(box("slatX", (w, 0.0035, h * 0.24), (x, y + s * d / 2, z + dz), m))
+            o.append(box("slatY", (0.0035, d, h * 0.24), (x + s * w / 2, y, z + dz), m))
+
+
+def open_sack(o, x, y, z, r, h, grain_hex, seed):
+    """A jute sack standing open, its rim rolled down, heaped with grain or pulses."""
+    rnd = random.Random(seed)
+    m = jute()
+    o.append(cyl("sackBody", r * 0.92, r, h, (x, y, z + h / 2), m, segs=24))
+    o.append(ball("sackFoot", r, (x, y, z + h * 0.2), m, scale=(1.06, 1.06, 0.42)))
+    b = R.Batch("sackRoll")
+    ring(b, jute(0xC4A270), x, y, z + h, r * 0.95, r * 0.17, axis="z", n=26)
+    o += b.objects()
+    b = R.Batch("sackGrain")
+    gm = mat("grain%x" % grain_hex, grain_hex, rough=0.8, grain=0.18, scale=300)
+    F.heap(b, rnd, [gm], x, y, z + h * 0.96, r * 0.8, r * 0.8, r * 0.42, 190, r * 0.1, flat=0.7)
+    o += b.objects()
+
+
+def tray_of(o, name, cx, cy, z, cols, rows, dx, dy, r, hexv, flat=0.62):
+    """A steel tray of buns (pav) or the like."""
+    o.append(box(name, (cols * dx + 0.006, rows * dy + 0.006, 0.0035), (cx, cy, z + 0.0018), steel(), bevel=0.001))
+    rnd = random.Random(int((cx + 1) * 5000 + z * 900))
+    ms = [mat("bun%x_%d" % (hexv, i), c, rough=0.6, grain=0.16, scale=240) for i, c in enumerate((hexv, hexv - 0x0C0A06))]
+    for i in range(cols):
+        for j in range(rows):
+            o.append(ball("bun", r, (cx + (i - (cols - 1) / 2) * dx, cy + (j - (rows - 1) / 2) * dy, z + 0.0035 + r * flat), rnd.choice(ms),
+                          scale=(1.05, 1.0, flat), segs=12, rings=8))
+
+
+def thaal(o, x, y, z, r, kind):
+    """A broad steel thaal of rasgulla in syrup, or a pyramid of laddoo."""
+    o.append(cyl("thaal", r, r * 0.86, 0.007, (x, y, z + 0.0035), steel(), segs=32))
+    if kind == "rasgulla":
+        o.append(cyl("syrup", r * 0.9, r * 0.9, 0.0016, (x, y, z + 0.0074), mat("syrup", 0xE0C477, rough=0.08, grain=0.05), segs=32))
+        white = mat("rasgulla", 0xEFE7D2, rough=0.45, grain=0.07, scale=500)
+        for k in range(11):
+            rr, a = (0.0, 0.0) if k == 0 else ((r * 0.4, k * math.tau / 4 + 0.4) if k < 5 else (r * 0.68, k * math.tau / 6))
+            o.append(ball("ras", r * 0.19, (x + math.cos(a) * rr, y + math.sin(a) * rr, z + 0.0105), white, scale=(1, 1, 0.9), segs=12, rings=8))
+        return
+    laddoo = mat("laddoo", 0xC78524, rough=0.85, grain=0.3, scale=520)
+    s = r * 0.3
+    for layer, count in enumerate((4, 3, 2, 1)):
+        for i in range(count):
+            for j in range(count):
+                o.append(ball("laddoo", s * 0.55, (x + (i - (count - 1) / 2) * s, y + (j - (count - 1) / 2) * s, z + 0.007 + s * 0.5 + layer * s * 0.78), laddoo, segs=12, rings=8))
+
+
+def veg_heaps(o, x0, y0, z, w, d, seed):
+    """Heaps of vegetables, each its own shape: tomatoes, onions, potatoes, okra, cauliflower, greens, lemons and chillies."""
+    rnd = random.Random(seed)
+    kinds = ("tomato", "onion", "potato", "okra", "cauli", "greens", "lemon", "chilli")
+    hexes = {"tomato": 0xB52C1C, "onion": 0x8A3A66, "potato": 0xA5804C, "okra": 0x4E8426, "cauli": 0xE6DFC2, "lemon": 0xDDBB1E, "chilli": 0x2C7020}
+    cols, rows = 4, 2
+    b = R.Batch("veg%d" % seed)
+    stalk = mat("vegStalk", 0x3E6A24, rough=0.7)
+    for k, kind in enumerate(kinds):
+        cx = x0 - w / 2 + w * (k % cols + 0.5) / cols
+        cy = y0 - d / 2 + d * (k // cols + 0.5) / rows
+        rx, ry = w / cols * 0.43, d / rows * 0.43
+        if kind == "greens":
+            o += F.leaves("greens%d" % seed, cx, cy, z + 0.011, rx, 0.007, (0x3C7A2C, 0x57963A, 0x2D6024), 90, 0.017, 0.0085, seed + 3)
+            continue
+        m = mat("veg_" + kind, hexes[kind], rough=0.42 if kind in ("tomato", "onion", "chilli") else 0.7, grain=0.14, scale=300)
+        count = {"cauli": 4, "okra": 34, "chilli": 38, "lemon": 20}.get(kind, 18)
+        for i in range(count):
+            a, t = rnd.uniform(0, math.tau), math.sqrt(rnd.uniform(0, 1))
+            high = (1 - t) * 0.014
+            p = Vector((cx + math.cos(a) * rx * t * 0.82, cy + math.sin(a) * ry * t * 0.82, z + 0.005 + high * (i / count + 0.35)))
+            if kind in ("okra", "chilli"):
+                h = rnd.uniform(0, math.tau)
+                q = p + Vector((math.cos(h), math.sin(h), rnd.uniform(-0.1, 0.25))) * (0.018 if kind == "okra" else 0.015)
+                F.stick(b, m, p, q, 0.0026 if kind == "okra" else 0.0019, 0.0005, segs=6)
+            elif kind == "cauli":
+                for _ in range(46):
+                    off = Vector((rnd.gauss(0, 0.0046), rnd.gauss(0, 0.0046), abs(rnd.gauss(0, 0.0032))))
+                    b.sphere(m, rnd.uniform(0.0028, 0.0042), Matrix.Translation(p + off + Vector((0, 0, 0.004))), segs=8, rings=5)
+                o += F.leaves("cauliLeaf%d_%d" % (seed, i), p.x, p.y, p.z + 0.001, 0.016, 0.003, (0x5E8F4A, 0x76A862), 9, 0.015, 0.008, seed + i)
+            else:
+                r = {"tomato": 0.0078, "onion": 0.0078, "potato": 0.0082, "lemon": 0.0058}[kind] * rnd.uniform(0.85, 1.12)
+                scale = {"tomato": (1, 1, 0.86), "onion": (1, 1, 0.9), "potato": (1.25, 0.92, 0.74), "lemon": (1.18, 0.95, 0.95)}[kind]
+                b.sphere(m, r, Matrix.Translation(p) @ Matrix.Rotation(rnd.uniform(0, math.tau), 4, "Z"), scale=scale, segs=12, rings=8)
+                if kind == "tomato":
+                    b.sphere(stalk, 0.0017, Matrix.Translation(p + Vector((0, 0, r * 0.84))), scale=(1.4, 1.4, 0.5), segs=6, rings=4)
+                if kind == "onion":
+                    F.stick(b, mat("onionTip", 0xC9A079), p + Vector((0, 0, r * 0.8)), p + Vector((0.001, 0, r * 1.5)), 0.0016, 0.0003, segs=5)
+    o += b.objects()
+
+
+# ---------------------------------------------------------------- the shed businesses: mill, bakery, dairy
+
+def shed_site(o, rnd, w, d, cy):
+    """The yard and the plinth under a shed."""
+    yard(o, rnd, w + 0.18, 0.22, -0.14)
+    o.append(box("plinth", (w + 0.03, d + 0.03, 0.035), (0, cy, 0.0175), F.concrete(1), bevel=0.004))
+    b = R.Batch("plinthFace")
+    F.brick_wall(b, rnd, -w / 2 - 0.012, cy - d / 2 - 0.016, w / 2 + 0.012, cy - d / 2 - 0.016, 0.0, 0.031, thick=0.004)
+    o += b.objects()
+
+
+def shed_going_up(o, rnd, w, d, cy, sand_x, brick_x):
+    """A shed half built: ragged brick walls on the plinth, bamboo scaffolding, a stack of bricks and a heap of sand."""
+    b = R.Batch("rising")
+    for sx in (-1, 1):
+        F.brick_wall(b, rnd, sx * (w / 2 - 0.01), cy - d / 2 + 0.01, sx * (w / 2 - 0.01), cy + d / 2 - 0.02, 0.035, 0.128, thick=0.02, ragged=True)
+    F.brick_wall(b, rnd, -w / 2, cy + d / 2 - 0.01, w / 2, cy + d / 2 - 0.01, 0.035, 0.15, thick=0.02, ragged=True)
+    F.scaffold(b, rnd, (-w / 2 - 0.02, w / 2 + 0.02), (cy - d / 2 - 0.02, cy + d / 2 + 0.02), 0.21, (0.15,))
+    F.building_litter(b, rnd, brick_x, sand_x, -0.11)
+    o += b.objects()
+
+
+def packed_crate(o, x, y, w, d, h):
+    """A machine waiting in its crate: boards nailed round, two battens."""
+    o.append(box("crateBody", (w - 0.006, d - 0.006, h - 0.006), (x, y, h / 2), F.wood(1)))
+    for k in range(4):
+        z = (k + 0.5) * h / 4
+        o.append(box("crateBoard", (w, d, h / 4 - 0.003), (x, y, z), F.wood(2), bevel=0.001))
+    for sx in (-1, 1):
+        o.append(box("crateBatten", (0.008, d + 0.004, h + 0.002), (x + sx * (w / 2 - 0.012), y, h / 2), F.wood(0)))
+
+
+def shed_shell(o, rnd, w, d, cy, wall_m, band_hex, floor_m):
+    """Back and side walls, two front piers, the painted band, the rolled shutter and the corrugated roof."""
+    h = 0.17
+    o.append(box("back", (w, 0.02, h), (0, cy + d / 2 - 0.01, 0.035 + h / 2), wall_m))
+    for sx in (-1, 1):
+        o.append(box("side", (0.0202, d - 0.002, h - 0.001), (sx * (w / 2 - 0.0098), cy, 0.035 + h / 2), wall_m))
+        o.append(box("pier", (0.04, 0.03, h - 0.002), (sx * (w / 2 - 0.0205), cy - d / 2 + 0.0143, 0.035 + h / 2), wall_m))
+    o.append(box("bandFront", (w + 0.006, 0.033, 0.032), (0, cy - d / 2 + 0.0138, 0.035 + h + 0.012), paint("band%x" % band_hex, band_hex), bevel=0.001))
+    shutter(o, w - 0.09, cy - d / 2 + 0.004, 0.035 + h - 0.016)
+    o.append(box("floor", (w - 0.042, d - 0.034, 0.006), (0, cy + 0.008, 0.039), floor_m))
+    tilt, z = math.radians(7), 0.035 + h + 0.032
+    o.append(F.tin_sheet("roof", w + 0.034, d + 0.055, z, F.tin(), tilt=tilt, ribs=22, cy=cy - 0.012))
+    for y in (cy - d / 2 - 0.02, cy, cy + d / 2 - 0.005):
+        o.append(F.rod("purlin", (-w / 2 - 0.01, y, z + (y - cy + 0.012) * math.tan(tilt) - 0.009), (w / 2 + 0.01, y, z + (y - cy + 0.012) * math.tan(tilt) - 0.009), 0.004, F.wood(1), segs=8))
+    for sx in (-1, 1):                                                       # the gap between wall top and sloping roof, closed
+        x = sx * (w / 2 - 0.011)
+        top = [z + (y - cy + 0.012) * math.tan(tilt) - 0.007 for y in (cy - d / 2 + 0.03, cy + d / 2 - 0.002)]
+        o.append(R.poly_mesh("gableFill", [(x, cy - d / 2 + 0.03, 0.035 + h - 0.002), (x, cy + d / 2 - 0.002, 0.035 + h - 0.002),
+                                           (x, cy + d / 2 - 0.002, top[1]), (x, cy - d / 2 + 0.03, top[0])], [(0, 1, 2, 3)], wall_m, outline=False))
+    side_windows(o, w, d, cy, 0.13)
+    return h
+
+
+def model_mill(stage):
+    """A village atta chakki: a lime-washed brick shed with a maroon band and a yellow signboard, its shutter rolled up; inside, the
+    stone chakki under its hopper, belt-driven by a blue motor, flour in a steel tray; outside, farmers' sacks, a platform scale, a bench
+    and the electric pole."""
+    rnd = random.Random(2791)
+    o = []
+    w, d, cy = 0.34, 0.22, 0.08
+    shed_site(o, rnd, w, d, cy)
+    if stage == "building":
+        shed_going_up(o, rnd, w, d, cy, -0.02, -0.10)
+        packed_crate(o, 0.12, -0.10, 0.10, 0.08, 0.08)
+        return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+    h = shed_shell(o, rnd, w, d, cy, lime("millLime", 0xE9D5AC), 0x7E2A25, F.concrete(0))
+    signboard(o, 0.0, cy - d / 2 - 0.046, 0.035 + h - 0.004, 0.22, 0.05, 0xE3AE2E, 0xA8362A, "millstone")
+    mx, my = -0.05, cy - 0.03
+    o.append(box("chakkiBase", (0.092, 0.092, 0.05), (mx, my, 0.067), F.concrete(1), bevel=0.004))
+    for k, z in enumerate((0.103, 0.124)):
+        o.append(cyl("millstone", 0.044, 0.044, 0.019, (mx, my, z), mat("millStone%d" % k, (0x8E877A, 0x9C9588)[k], rough=0.98, grain=0.34, scale=260), segs=36))
+    o.append(cyl("collar", 0.047, 0.047, 0.006, (mx, my, 0.137), F.iron(), segs=36))
+    tin = mat("hopperTin", 0xA7B0B5, rough=0.4, grain=0.18, scale=60, metal=0.75)
+    o.append(R.poly_mesh("hopper", [(mx - 0.038, my - 0.038, 0.202), (mx + 0.038, my - 0.038, 0.202), (mx + 0.038, my + 0.038, 0.202), (mx - 0.038, my + 0.038, 0.202),
+                                    (mx - 0.011, my - 0.011, 0.14), (mx + 0.011, my - 0.011, 0.14), (mx + 0.011, my + 0.011, 0.14), (mx - 0.011, my + 0.011, 0.14)],
+                         [(4, 7, 6, 5), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], tin, outline=False))
+    b = R.Batch("wheatInHopper")
+    F.heap(b, rnd, [mat("wheatGrain", 0xB98A3E, rough=0.7, scale=300)], mx, my, 0.192, 0.03, 0.03, 0.012, 240, 0.0032, flat=0.7)
+    o += b.objects()
+    o.append(box("spout", (0.022, 0.045, 0.01), (mx, my - 0.062, 0.09), tin, rot=Matrix.Rotation(math.radians(18), 3, "X")))
+    o.append(cyl("tray", 0.032, 0.027, 0.018, (mx, my - 0.088, 0.051), steel(), segs=32))
+    o.append(ball("flour", 0.027, (mx, my - 0.088, 0.058), mat("flour", 0xEFE5CE, rough=1.0, grain=0.06, scale=500), scale=(1, 1, 0.3)))
+    blue = paint("motorBlue", 0x25588C)
+    o.append(cyl("motor", 0.025, 0.025, 0.062, (0.10, my + 0.02, 0.072), blue, segs=24, rot=lie("x")))
+    for k in range(7):
+        o.append(cyl("fin", 0.027, 0.027, 0.0028, (0.078 + k * 0.0072, my + 0.02, 0.072), blue, segs=24, rot=lie("x")))
+    o.append(box("motorFoot", (0.07, 0.05, 0.012), (0.10, my + 0.02, 0.048), F.iron(), bevel=0.002))
+    o.append(cyl("pulley", 0.021, 0.021, 0.012, (mx + 0.052, my + 0.02, 0.072), F.iron(), segs=24, rot=lie("x")))
+    for z in (0.052, 0.092):
+        o.append(box("belt", (0.098, 0.007, 0.003), (0.025 + mx / 2 + 0.03, my + 0.02, z), rubber()))
+    for i, (x, y) in enumerate(((0.108, cy + 0.065), (0.108, cy + 0.025), (0.11, cy + 0.045))):
+        o += F.sack("inSack%d" % i, x, y, 0.056 + (0.026 if i == 2 else 0.0), angle=math.radians(10 * i))
+    for i, (x, y, r) in enumerate(((-0.175, -0.095, 0.2), (-0.128, -0.132, -0.3), (-0.152, -0.113, 1.2))):
+        o += F.sack("yardSack%d" % i, x, y, 0.018 + (0.025 if i == 2 else 0.0), angle=r)
+    o.append(box("scale", (0.062, 0.052, 0.014), (0.12, -0.10, 0.009), F.iron(), bevel=0.002))
+    o.append(box("scalePlate", (0.064, 0.054, 0.004), (0.12, -0.10, 0.019), steel(), bevel=0.001))
+    o.append(F.rod("scalePost", (0.15, -0.078, 0.005), (0.15, -0.078, 0.082), 0.004, F.iron()))
+    o.append(cyl("scaleDial", 0.016, 0.016, 0.007, (0.15, -0.083, 0.084), steel(), rot=lie("y")))
+    o.append(cyl("dialFace", 0.012, 0.012, 0.002, (0.15, -0.0872, 0.084), paint("dialFace", 0xF1EDE2), rot=lie("y")))
+    o.append(box("needle", (0.0014, 0.001, 0.01), (0.1525, -0.0888, 0.087), paint("needle", 0xA9362A), rot=Matrix.Rotation(0.6, 3, "Y")))
+    bench(o, 0.02, -0.17)
+    pole = F.concrete(1)
+    o.append(cyl("pole", 0.0078, 0.0062, 0.32, (0.22, cy + 0.02, 0.16), pole, segs=12))
+    o.append(box("crossarm", (0.074, 0.008, 0.008), (0.22, cy + 0.02, 0.305), F.iron()))
+    for dx in (-0.03, 0.03):
+        o.append(cyl("insulator", 0.0045, 0.0035, 0.012, (0.22 + dx, cy + 0.02, 0.315), paint("insulator", 0xE4E0D4)))
+    o.append(F.rod("wire", (0.19, cy + 0.02, 0.32), (0.165, cy + 0.01, 0.235), 0.0013, rubber(), segs=5))
+    return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+
+
+def model_bakery(stage):
+    """A village bakery: a lime-washed shed with a green band and a painted loaf; inside, the brick bhatti (its mouth dark: no fire is
+    painted on) with its chimney, the kneading table, a rack of trays; at the front, the case of pav and rusk; outside, firewood, atta
+    sacks and the pav-wala's bicycle."""
+    rnd = random.Random(2792)
+    o = []
+    w, d, cy = 0.36, 0.24, 0.08
+    ox, oy = -0.09, cy + 0.03
+    shed_site(o, rnd, w, d, cy)
+    if stage == "building":
+        shed_going_up(o, rnd, w, d, cy, -0.12, 0.10)
+        b = R.Batch("ovenRising")
+        for x0, y0, x1, y1 in ((-0.06, -0.06, 0.06, -0.06), (0.06, -0.06, 0.06, 0.06), (-0.06, 0.06, 0.06, 0.06), (-0.06, -0.06, -0.06, 0.06)):
+            F.brick_wall(b, rnd, ox + x0, oy + y0, ox + x1, oy + y1, 0.035, 0.085)
+        o += b.objects()
+        return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+    h = shed_shell(o, rnd, w, d, cy, lime("bakeLime", 0xE8D5A8), 0x255A42, F.concrete(0))
+    signboard(o, 0.02, cy - d / 2 - 0.046, 0.035 + h + 0.004, 0.22, 0.046, 0xEFE4C4, 0x255A42, "loaf")
+    o.append(box("ovenCore", (0.122, 0.122, 0.098), (ox, oy, 0.089), F.mortar()))
+    b = R.Batch("oven")
+    for x0, y0, x1, y1 in ((-0.066, -0.063, 0.066, -0.063), (0.063, -0.063, 0.063, 0.063), (-0.063, -0.063, -0.063, 0.063)):
+        F.brick_wall(b, rnd, ox + x0, oy + y0, ox + x1, oy + y1, 0.04, 0.14, thick=0.008)
+    o += b.objects()
+    o.append(box("ovenTop", (0.142, 0.142, 0.013), (ox, oy, 0.146), F.concrete(1), bevel=0.002))
+    o.append(box("ovenMouth", (0.05, 0.006, 0.035), (ox, oy - 0.0685, 0.076), soot()))
+    o.append(cyl("ovenArch", 0.025, 0.025, 0.006, (ox, oy - 0.0683, 0.0935), soot(), rot=lie("y")))
+    o.append(box("peelStick", (0.006, 0.12, 0.004), (ox + 0.085, oy - 0.075, 0.07), F.wood(2), rot=Matrix.Rotation(math.radians(-25), 3, "X")))
+    o.append(box("chimneyCore", (0.034, 0.034, 0.18), (ox - 0.02, oy + 0.03, 0.238), F.mortar()))
+    b = R.Batch("bakeChimney")
+    for x0, y0, x1, y1 in ((-0.02, -0.018, 0.02, -0.018), (0.018, -0.018, 0.018, 0.018), (-0.02, 0.018, 0.02, 0.018), (-0.018, -0.018, -0.018, 0.018)):
+        F.brick_wall(b, rnd, ox - 0.02 + x0, oy + 0.03 + y0, ox - 0.02 + x1, oy + 0.03 + y1, 0.152, 0.325, thick=0.006)
+    o += b.objects()
+    o.append(box("chimneyCap", (0.052, 0.052, 0.011), (ox - 0.02, oy + 0.03, 0.331), F.concrete(1), bevel=0.002))
+    o.append(box("chimneyMouth", (0.026, 0.026, 0.002), (ox - 0.02, oy + 0.03, 0.3372), soot()))
+    tx, ty = 0.07, cy - 0.05
+    o.append(box("table", (0.132, 0.072, 0.008), (tx, ty, 0.09), F.wood(2), bevel=0.001))
+    for lx in (-0.055, 0.055):
+        for ly in (-0.025, 0.025):
+            o.append(box("tableLeg", (0.008, 0.008, 0.05), (tx + lx, ty + ly, 0.063), F.wood(1)))
+    o.append(ball("dough", 0.022, (tx - 0.035, ty, 0.101), mat("dough", 0xE9DCBE, rough=0.8, grain=0.06), scale=(1.25, 1, 0.55)))
+    o.append(F.rod("pin", (tx - 0.058, ty - 0.026, 0.0985), (tx - 0.012, ty - 0.028, 0.0985), 0.0042, F.wood(2)))
+    tray_of(o, "tableTray", tx + 0.03, ty, 0.094, 3, 3, 0.017, 0.017, 0.0088, 0xB9772C)
+    sx_, sy_ = 0.05, cy - d / 2 - 0.035
+    case = F.wood(1)
+    o.append(box("caseBase", (0.17, 0.06, 0.05), (sx_, sy_, 0.06), case, bevel=0.002))
+    for ax in (-0.083, 0.0, 0.083):
+        for ay in (-0.028, 0.028):
+            o.append(box("casePost", (0.0045, 0.0045, 0.046), (sx_ + ax, sy_ + ay, 0.108), case))
+    o.append(box("caseTop", (0.176, 0.066, 0.005), (sx_, sy_, 0.1325), case, bevel=0.001))
+    tray_of(o, "caseTray", sx_ - 0.042, sy_ - 0.008, 0.085, 4, 2, 0.018, 0.018, 0.0088, 0xB9772C)
+    rusk = mat("rusk", 0xAE7432, rough=0.8, grain=0.2, scale=420)
+    for i in range(4):
+        for k in range(2):
+            o.append(box("caseRusk", (0.011, 0.036, 0.011), (sx_ + 0.022 + i * 0.014, sy_ - 0.006, 0.0915 + k * 0.012), rusk, bevel=0.002))
+    for i, x in enumerate((sx_ - 0.052, sx_, sx_ + 0.052)):
+        glass_jar(o, x, sy_, 0.135, 0.016, 0.038, fill=0xB9772C if i == 1 else 0xAE7432)
+    rx, ry = w / 2 - 0.052, cy + 0.04
+    for lx in (-0.027, 0.027):
+        for ly in (-0.052, 0.052):
+            o.append(box("rackLeg", (0.005, 0.005, 0.152), (rx + lx, ry + ly, 0.117), steel()))
+    for k, z in enumerate((0.07, 0.11, 0.15)):
+        tray_of(o, "rackTray%d" % k, rx, ry, z, 2, 5, 0.022, 0.019, 0.0092, 0xB9772C - k * 0x050301)
+    bark = mat("bark", 0x6A4628, rough=1.0, grain=0.4, scale=200)
+    end = mat("logEnd", 0xC2975F, rough=0.9, grain=0.26, scale=320)
+    for row in range(3):
+        for i in range(4 - row):
+            y, z = cy - 0.06 + (i - (3 - row) / 2) * 0.034, 0.016 + row * 0.027
+            o.append(cyl("log", 0.0128, 0.0124, 0.094 + 0.008 * (i % 2), (-w / 2 - 0.05, y, z), bark, segs=14, rot=lie("x")))
+            o.append(cyl("logCut", 0.0106, 0.0106, 0.0016, (-w / 2 - 0.0976 - 0.004 * (i % 2), y, z), end, segs=14, rot=lie("x")))
+    for i, (x, y, r) in enumerate(((0.19, -0.10, 0.3), (0.232, -0.128, -0.2))):
+        o += F.sack("attaSack%d" % i, x, y, 0.018, angle=r, hexv=0xC6B38C)
+    bx, by = -0.07, -0.21
+    frame = mat("cycle", 0x1F3358, rough=0.35, metal=0.5)
+    for x in (bx - 0.048, bx + 0.048):
+        wheel(o, "cycleWheel%d" % (x > bx), x, by, 0.034, 0.032, spokes=16, tyre=0.0036, spoke_m=steel())
+    seat_post, bar_front, crank = (bx - 0.018, by, 0.07), (bx + 0.032, by, 0.068), (bx - 0.002, by, 0.034)
+    for p0, p1 in ((seat_post, bar_front), (crank, seat_post), (crank, bar_front), ((bx - 0.048, by, 0.034), seat_post), ((bx - 0.048, by, 0.034), crank),
+                   ((bx + 0.048, by, 0.034), (bx + 0.03, by, 0.082))):
+        o.append(F.rod("tube", p0, p1, 0.0028, frame, segs=8))
+    o.append(box("saddle", (0.02, 0.01, 0.006), (bx - 0.019, by, 0.076), mat("leather", 0x33241C), bevel=0.002))
+    o.append(F.rod("handle", (bx + 0.03, by - 0.018, 0.084), (bx + 0.03, by + 0.018, 0.084), 0.0028, F.iron(), segs=8))
+    o.append(box("carrierBox", (0.052, 0.042, 0.03), (bx - 0.05, by, 0.087), F.tin(), bevel=0.003))
+    o.append(box("carrierLid", (0.054, 0.044, 0.005), (bx - 0.05, by, 0.1045), paint("tinRed", 0xA9362A), bevel=0.001))
+    return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+
+
+def model_dairy(stage):
+    """A village dairy: a lime-washed room with a saffron band and a painted milk can; the steel-topped counter with clay pots of curd
+    and a slab of paneer; inside, the kadhai on its burner, the gas cylinder, the cream separator and a chest freezer; outside, milk
+    cans and the paneer press under its stone."""
+    rnd = random.Random(2793)
+    o = []
+    w, d, cy = 0.34, 0.22, 0.08
+    shed_site(o, rnd, w, d, cy)
+    if stage == "building":
+        shed_going_up(o, rnd, w, d, cy, -0.03, -0.11)
+        packed_crate(o, 0.11, -0.10, 0.11, 0.07, 0.07)
+        return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+    h = shed_shell(o, rnd, w, d, cy, lime("dairyLime", 0xEBE0C2), 0xD06E1E, mat("tileFloor", 0xD8D2C4, rough=0.35, grain=0.06))
+    o.append(box("dadoBack", (w - 0.04, 0.003, 0.035), (0, cy + d / 2 - 0.0214, 0.059), paint("dairyDado", 0x5E97AE)))
+    for sx in (-1, 1):
+        o.append(box("dadoSide", (0.0035, d + 0.002, 0.035), (sx * (w / 2 + 0.0012), cy, 0.0525), paint("dairyDado", 0x5E97AE)))
+        o.append(box("dadoPier", (0.042, 0.003, 0.035), (sx * (w / 2 - 0.0205), cy - d / 2 - 0.0024, 0.0525), paint("dairyDado", 0x5E97AE)))
+    signboard(o, 0.0, cy - d / 2 - 0.046, 0.035 + h + 0.004, 0.22, 0.046, 0xEDE9DC, 0xD06E1E, "can")
+    kx, ky = -0.11, cy - 0.04
+    o.append(box("burner", (0.07, 0.07, 0.03), (kx, ky, 0.057), F.iron(), bevel=0.003))
+    kadhai(o, "dairyKadhai", kx, ky, 0.073, 0.05, inside_hex=0xF0E8D6)
+    gas_cylinder(o, kx - 0.072, ky + 0.035, 0.041, r=0.018, h=0.052)
+    sx0, sy0 = 0.02, cy + 0.06
+    o.append(cyl("sepStand", 0.021, 0.013, 0.06, (sx0, sy0, 0.072), F.iron()))
+    o.append(cyl("sepBody", 0.013, 0.03, 0.04, (sx0, sy0, 0.122), steel(), segs=28))
+    o.append(cyl("sepBowl", 0.036, 0.03, 0.016, (sx0, sy0, 0.149), steel(), segs=28))
+    o.append(F.rod("sepSpout", (sx0 - 0.012, sy0 - 0.01, 0.12), (sx0 - 0.05, sy0 - 0.028, 0.104), 0.003, steel()))
+    white = mat("freezerWhite", 0xDDE0E0, rough=0.3, grain=0.04)
+    o.append(box("freezer", (0.10, 0.07, 0.075), (w / 2 - 0.072, cy + 0.04, 0.079), white, bevel=0.007))
+    o.append(box("freezerLid", (0.103, 0.073, 0.008), (w / 2 - 0.072, cy + 0.04, 0.121), mat("freezerLid", 0xC2C9CC, rough=0.3), bevel=0.003))
+    o.append(F.rod("freezerHandle", (w / 2 - 0.096, cy + 0.002, 0.118), (w / 2 - 0.048, cy + 0.002, 0.118), 0.0022, F.iron()))
+    cx0, cy0 = 0.03, cy - d / 2 - 0.035
+    o.append(box("counter", (0.18, 0.06, 0.05), (cx0, cy0, 0.06), F.wood(1), bevel=0.002))
+    for i in range(4):
+        o.append(box("counterPanel", (0.037, 0.003, 0.036), (cx0 - 0.066 + i * 0.044, cy0 - 0.0312, 0.059), F.wood(0), bevel=0.001))
+    o.append(box("counterTop", (0.186, 0.066, 0.006), (cx0, cy0, 0.088), steel(), bevel=0.001))
+    curd = mat("curd", 0xF0EADA, rough=0.3, grain=0.04)
+    for x in (cx0 - 0.065, cx0 - 0.034, cx0 - 0.003):
+        o.append(cyl("curdPot", 0.0112, 0.0145, 0.022, (x, cy0, 0.102), F.clay(), segs=24))
+        o.append(cyl("curdTop", 0.0128, 0.0128, 0.002, (x, cy0, 0.1136), curd, segs=24))
+    o.append(box("paneerTray", (0.062, 0.046, 0.004), (cx0 + 0.055, cy0, 0.093), steel(), bevel=0.001))
+    o.append(box("paneer", (0.046, 0.032, 0.018), (cx0 + 0.055, cy0, 0.104), mat("paneer", 0xF0E8CF, rough=0.7, grain=0.09, scale=600), bevel=0.002))
+    o.append(cyl("gheeTin", 0.012, 0.012, 0.03, (cx0 + 0.078, cy0 + 0.019, 0.106), mat("gheeTin", 0xD6A21C, rough=0.3, metal=0.7)))
+    for x, y in ((-0.18, -0.09), (-0.147, -0.122), (-0.192, -0.137)):
+        milk_can(o, x, y, 0.005)
+    px, py = 0.22, -0.17
+    o.append(box("pressBase", (0.07, 0.05, 0.02), (px, py, 0.016), F.wood(0), bevel=0.002))
+    for x in (px - 0.03, px + 0.03):
+        o.append(box("pressPost", (0.008, 0.008, 0.07), (x, py, 0.055), F.wood(1)))
+    o.append(box("pressCloth", (0.045, 0.035, 0.018), (px, py, 0.036), cloth("muslin", 0xE4DCC8), bevel=0.006))
+    o.append(box("pressBoard", (0.05, 0.04, 0.006), (px, py, 0.0495), F.wood(2), bevel=0.001))
+    o.append(ball("pressStone", 0.019, (px, py, 0.064), mat("pressStone", 0x8C8578, rough=1.0, grain=0.35, scale=200), scale=(1.2, 1, 0.68)))
+    return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+
+
+# ---------------------------------------------------------------- the brick kiln
+
+def brick_block(o, rnd, w, d, z0, z1, cy, name):
+    """A solid block of laid brick: coursed faces on a mortar core, bricks laid flat across the top."""
+    o.append(box(name + "core", (w - 0.012, d - 0.012, z1 - z0 - 0.004), (0, cy, (z0 + z1) / 2 - 0.002), F.mortar()))
+    b = R.Batch(name)
+    for x0, y0, x1, y1 in ((-w / 2, -d / 2 + 0.005, w / 2, -d / 2 + 0.005), (w / 2 - 0.005, -d / 2, w / 2 - 0.005, d / 2),
+                           (-w / 2, d / 2 - 0.005, w / 2, d / 2 - 0.005), (-w / 2 + 0.005, -d / 2, -w / 2 + 0.005, d / 2)):
+        F.brick_wall(b, rnd, x0, cy + y0, x1, cy + y1, z0, z1 - 0.004, thick=0.01)
+    bricks = F.brick_mats()
+    nx, ny = int(w / 0.03), int(d / 0.017)
+    for i in range(nx):
+        for j in range(ny):
+            b.box(bricks[rnd.randrange(4)], (w / nx - 0.0018, d / ny - 0.0018, 0.005),
+                  Matrix.Translation((-w / 2 + (i + 0.5) * w / nx, cy - d / 2 + (j + 0.5) * d / ny, z1 - 0.0025 + rnd.uniform(-0.0006, 0.0006))))
+    o += b.objects()
+
+
+def logs(o, x, y, n=5):
+    bark = mat("bark", 0x6A4628, rough=1.0, grain=0.4, scale=200)
+    end = mat("logEnd", 0xC2975F, rough=0.9, grain=0.26, scale=320)
+    for i in range(n):
+        px, pz = x + (i % 3) * 0.027 + (i // 3) * 0.013, 0.014 + (i // 3) * 0.022
+        o.append(cyl("kilnLog", 0.0122, 0.0122, 0.1, (px, y, pz), bark, segs=14, rot=lie("y")))
+        o.append(cyl("kilnLogCut", 0.0102, 0.0102, 0.0014, (px, y - 0.0506, pz), end, segs=14, rot=lie("y")))
+
+
+def clay_heap(o, rnd, x, y, r, h):
+    m = F.mats("kilnClay", 0x9C5A34, 0x8A4E2E, 0xAC6A40, rough=1.0, scale=200)
+    o.append(R.dome("clayCore", r * 0.9, h * 0.85, (x, y, 0.001), m[0], segs=28, rings=16))
+    b = R.Batch("clayLumps")
+    F.heap(b, rnd, m, x, y, 0.002, r, r, h, 260, r * 0.09, flat=0.75)
+    o += b.objects()
+
+
+KILN_CY = 0.06
+KILN_CHIMNEY = (0.04, KILN_CY + 0.02, 0.43)          # the chimney's mouth, in the model's own units: the smoke starts here
+
+
+def model_brick_kiln(stage):
+    """A village clamp kiln: stepped walls of laid brick, three arched fire mouths blackened with soot (no fire is painted on), a tall
+    brick chimney, a stack of fired bricks, a clay heap with its mould, and firewood."""
+    rnd = random.Random(2794)
+    o = []
+    cy = KILN_CY
+    yard(o, rnd, 0.5, 0.22, -0.16)
+    o.append(box("plinth", (0.34, 0.26, 0.03), (0, cy, 0.015), F.concrete(1), bevel=0.004))
+    if stage == "building":
+        brick_block(o, rnd, 0.30, 0.22, 0.03, 0.082, cy, "course")
+        b = R.Batch("kilnRising")
+        for x0, y0, x1, y1 in ((-0.12, -0.085, 0.12, -0.085), (0.115, -0.085, 0.115, 0.085), (-0.12, 0.085, 0.12, 0.085), (-0.115, -0.085, -0.115, 0.085)):
+            F.brick_wall(b, rnd, x0, cy + y0, x1, cy + y1, 0.082, 0.128, ragged=True)
+        F.scaffold(b, rnd, (-0.17, 0.17), (cy - 0.13, cy + 0.13), 0.21, (0.15,))
+        F.brick_stack(b, rnd, 0.207, -0.10, 2, 3)
+        o += b.objects()
+        clay_heap(o, rnd, -0.2, -0.10, 0.055, 0.038)
+        return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+    brick_block(o, rnd, 0.30, 0.22, 0.03, 0.10, cy, "base")
+    brick_block(o, rnd, 0.25, 0.18, 0.10, 0.16, cy, "mid")
+    brick_block(o, rnd, 0.20, 0.14, 0.16, 0.21, cy, "top")
+    stain = mat("sootStain", 0x4A2E22, rough=1.0, grain=0.5, scale=160)
+    for x in (-0.09, 0.0, 0.09):
+        fy = cy - 0.111
+        o.append(cyl("stain", 0.031, 0.031, 0.002, (x, fy + 0.0005, 0.08), stain, segs=24, rot=lie("y")))
+        o.append(box("mouth", (0.046, 0.005, 0.042), (x, fy - 0.001, 0.06), soot()))
+        o.append(cyl("mouthArch", 0.023, 0.023, 0.005, (x, fy - 0.0012, 0.081), soot(), segs=24, rot=lie("y")))
+        b = R.Batch("arch")
+        bricks = F.brick_mats()
+        for k in range(9):
+            a = k * math.pi / 8
+            b.box(bricks[k % 4], (0.012, 0.01, 0.0085), Matrix.Translation((x + math.cos(a) * 0.029, fy - 0.001, 0.081 + math.sin(a) * 0.029)) @ Matrix.Rotation(-a, 4, "Y"))
+        F.heap(b, rnd, F.mats("ash", 0x8D857A, 0x6E675E, 0x3A332C, rough=1.0, scale=300), x, fy - 0.014, 0.031, 0.022, 0.012, 0.008, 60, 0.0034)
+        o += b.objects()
+    chx, chy = KILN_CHIMNEY[0], KILN_CHIMNEY[1]
+    o.append(box("chimneyCore", (0.05, 0.05, 0.2), (chx, chy, 0.31), F.mortar()))
+    b = R.Batch("chimney")
+    for x0, y0, x1, y1 in ((-0.03, -0.027, 0.03, -0.027), (0.027, -0.03, 0.027, 0.03), (-0.03, 0.027, 0.03, 0.027), (-0.027, -0.03, -0.027, 0.03)):
+        F.brick_wall(b, rnd, chx + x0, chy + y0, chx + x1, chy + y1, 0.21, 0.41, thick=0.008)
+    o += b.objects()
+    o.append(box("chimneyCap", (0.076, 0.076, 0.013), (chx, chy, 0.4165), mat("capSooty", 0x6A4234, rough=1.0, grain=0.4, scale=150), bevel=0.002))
+    o.append(box("chimneyMouth", (0.042, 0.042, 0.002), (chx, chy, 0.424), soot()))
+    b = R.Batch("kilnStack")
+    bricks = F.brick_mats()
+    for i in range(4):
+        for j in range(3):
+            b.box(bricks[(i + j) % 4], (0.048, 0.025, 0.0152), Matrix.Translation((0.22 + (j % 2) * 0.006, cy - 0.09 + j * 0.028, 0.009 + i * 0.0165)) @ Matrix.Rotation(rnd.uniform(-0.08, 0.08), 4, "Z"))
+    o += b.objects()
+    clay_heap(o, rnd, -0.22, cy - 0.06, 0.075, 0.05)
+    for dx, sx_, sy_ in ((-0.033, 0.006, 0.035), (0.033, 0.006, 0.035), (0.0, 0.0, 0.0)):
+        if sx_:
+            o.append(box("mouldSide", (sx_, sy_, 0.014), (-0.12 + dx, cy - 0.17, 0.012), F.wood(2)))
+    for dy in (-0.0175, 0.0175):
+        o.append(box("mouldEnd", (0.072, 0.006, 0.014), (-0.12, cy - 0.17 + dy, 0.012), F.wood(2)))
+    logs(o, 0.06, cy - 0.17)
+    return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+
+
+# ---------------------------------------------------------------- the tiled houses of business: tuition centre, restaurant, kirana
+
+def open_ends(roof):
+    """The tiled roof's under-surface without its two end triangles: the gable there is wall, not tile."""
+    for ob in roof:
+        if not ob.name.startswith("underTiles"):
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bm.normal_update()
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if abs(f.normal.x) > 0.9], context="FACES_ONLY")
+        bm.to_mesh(ob.data)
+        bm.free()
+
+
+def tiled_house(o, rnd, w, d, h, cy, wall_m, dado_hex):
+    """Walls on a plinth with a painted dado, gable ends, and a roof of terracotta tiles."""
+    o.append(box("plinth", (w + 0.03, d + 0.03, 0.03), (0, cy, 0.015), F.concrete(1), bevel=0.004))
+    o.append(box("walls", (w, d, h), (0, cy, 0.03 + h / 2), wall_m))
+    o.append(box("dado", (w + 0.004, d + 0.004, 0.03), (0, cy, 0.045), paint("dado%x" % dado_hex, dado_hex)))
+    over, rise, z = 0.022, 0.058, 0.03 + h
+    roof = []
+    F.tiled_roof(roof, rnd, w, d, rise, 0.0, over, rows=8, cols=19)
+    open_ends(roof)
+    o += F.moved(roof, 0, cy, z + 0.002)
+    for sx in (-1, 1):
+        x = sx * (w / 2 + 0.003)
+        o.append(R.poly_mesh("gableEnd", [(x, cy - d / 2, z - 0.001), (x, cy + d / 2, z - 0.001), (x, cy, z + rise * (d / 2) / (d / 2 + over) - 0.002)], [(0, 1, 2)], wall_m, outline=False))
+    for i in range(9):
+        x = -w / 2 + 0.01 + i * (w - 0.02) / 8
+        o.append(F.rod("rafterEnd", (x, cy - d / 2 + 0.004, z - 0.002), (x, cy - d / 2 - over + 0.004, z - 0.012), 0.0032, F.wood(1), segs=8))
+
+
+def house_going_up(o, rnd, w, d, cy, litter_y):
+    """Half-raised walls of two rooms on the plinth, bamboo scaffolding, bricks and sand."""
+    o.append(box("plinth", (w + 0.03, d + 0.03, 0.03), (0, cy, 0.015), F.concrete(1), bevel=0.004))
+    b = R.Batch("rising")
+    for sx in (-1, 1):
+        F.brick_wall(b, rnd, sx * (w / 2 - 0.01), cy - d / 2 + 0.01, sx * (w / 2 - 0.01), cy + d / 2 - 0.02, 0.03, 0.108, thick=0.02, ragged=True)
+    F.brick_wall(b, rnd, -w / 2, cy + d / 2 - 0.01, w / 2, cy + d / 2 - 0.01, 0.03, 0.13, thick=0.02, ragged=True)
+    F.brick_wall(b, rnd, 0.0, cy - d / 2 + 0.01, 0.0, cy + d / 2 - 0.02, 0.03, 0.085, thick=0.02, ragged=True)
+    for x0, x1 in ((-w / 2 + 0.02, -0.075), (0.075, w / 2 - 0.02)):
+        F.brick_wall(b, rnd, x0, cy - d / 2 + 0.01, x1, cy - d / 2 + 0.01, 0.03, 0.082, thick=0.02, ragged=True)
+    F.scaffold(b, rnd, (-w / 2 - 0.02, 0.0, w / 2 + 0.02), (cy - d / 2 - 0.02, cy + d / 2 + 0.02), 0.2, (0.145,))
+    F.building_litter(b, rnd, -0.087, 0.14, litter_y)
+    o += b.objects()
+
+
+def model_tuition(stage):
+    """A tuition centre: one lime-washed classroom under a tiled roof, a maroon dado, a green door, two barred windows, a blue name
+    board with a painted open book, a verandah on two posts, a blackboard on the front wall, benches and a slate on its stand."""
+    rnd = random.Random(2795)
+    o = []
+    w, d, h, cy = 0.34, 0.20, 0.16, 0.06
+    yard(o, rnd, 0.52, 0.34, -0.12)
+    if stage == "building":
+        house_going_up(o, rnd, w, d, cy, -0.10)
+        return R.group(o, scale=R.BUILDING_SCALE * R.VILLAGE_SCALE)
+    tiled_house(o, rnd, w, d, h, cy, lime("schoolLime", 0xE7D7A9), 0x822F24)
+    front = cy - d / 2 - 0.004
+    o += F.plank_door("tuitionDoor", 0.0, front + 0.002, 0.085, 0.048, 0.108, 0x255A3E)
+    barred_window(o, -0.115, front + 0.001, 0.113, 0.056, 0.044)
+    o.append(box("boardFrame", (0.082, 0.007, 0.056), (0.115, front - 0.001, 0.113), F.wood(2)))
+    o.append(box("blackboard", (0.07, 0.008, 0.044), (0.115, front - 0.004, 0.113), mat("blackboard", 0x1F2E28, rough=0.7, grain=0.2, scale=60)))
+    rndc = random.Random(5)
+    for row in range(3):
+        x = 0.087
+        while x < 0.138 - row * 0.008:
+            gw = rndc.uniform(0.004, 0.009)
+            o.append(box("chalk", (gw * 0.7, 0.001, 0.0022), (x + gw * 0.35, front - 0.0086, 0.127 - row * 0.012), paint("chalk", 0xD9DCD2)))
+            x += gw
+    signboard(o, 0.0, front - 0.024, 0.03 + h - 0.018, 0.20, 0.03, 0x24507F, 0xE8DFC6, "book")
+    vy = cy - d / 2 - 0.047
+    for x in (-0.062, 0.062):
+        o.append(cyl("post", 0.0085, 0.0085, 0.11, (x, vy, 0.085), lime("postLime", 0xE7D7A9), segs=16))
+        o.append(box("postFoot", (0.024, 0.024, 0.018), (x, vy, 0.031), F.concrete(1), bevel=0.002))
+    o.append(box("verandah", (0.168, 0.074, 0.009), (0, vy + 0.012, 0.1405), F.concrete(0), bevel=0.002))
+    o.append(box("step", (0.10, 0.05, 0.022), (0, vy + 0.015, 0.011), F.concrete(0), bevel=0.002))
+    for x in (-0.16, 0.0):
+        bench(o, x, -0.15, w=0.11, z=0.03)
+        o.append(box("benchBack", (0.11, 0.006, 0.016), (x, -0.134, 0.05), F.wood(2), bevel=0.001))
+        for sx in (-1, 1):
+            o.append(box("backPost", (0.006, 0.006, 0.03), (x + sx * 0.045, -0.134, 0.043), F.wood(1)))
+    for dx in (-0.022, 0.022):
+        o.append(F.rod("standLeg", (0.20 + dx, -0.125, 0.0), (0.20 + dx * 0.4, -0.134, 0.114), 0.0034, F.wood(1)))
+    o.append(box("slateFrame", (0.07, 0.007, 0.055), (0.20, -0.139, 0.09), F.wood(2), rot=Matrix.Rotation(-0.12, 3, "X")))
+    o.append(box("slate", (0.058, 0.008, 0.043), (0.20, -0.141, 0.09), mat("slate", 0x28332F, rough=0.5, grain=0.1), rot=Matrix.Rotation(-0.12, 3, "X")))
+    side_windows(o, w, d, cy, 0.115)
+    return R.group(o, scale=R.BUILDING_SCALE * R.VILLAGE_SCALE)
+
+
+RESTAURANT_CHIMNEY = (-0.11, 0.07 + 0.04, 0.03 + 0.15 + 0.108)     # the chimney's mouth, in the model's own units
+
+
+def model_restaurant(stage):
+    """A village eating house: cream walls under a tiled roof, a green door, a wide serving window under a red and cream awning, a
+    blue signboard with a painted thali, a brick chimney (no steam is painted on), two round tables with stools and an umbrella."""
+    rnd = random.Random(2796)
+    o = []
+    w, d, h, cy = 0.34, 0.20, 0.15, 0.07
+    yard(o, rnd, 0.52, 0.36, -0.12)
+    if stage == "building":
+        house_going_up(o, rnd, w, d, cy, -0.11)
+        return R.group(o, scale=R.BUILDING_SCALE * R.VILLAGE_SCALE)
+    tiled_house(o, rnd, w, d, h, cy, lime("eatCream", 0xE6D2A2), 0x245A40)
+    front = cy - d / 2 - 0.004
+    o += F.plank_door("eatDoor", 0.11, front + 0.002, 0.08, 0.048, 0.10, 0x245A40)
+    o.append(box("hatchDark", (0.138, 0.008, 0.062), (-0.06, front + 0.001, 0.103), mat("eatInside", 0x3A2A1C, rough=1.0)))
+    for x in (-0.108, -0.072, -0.036):
+        patila(o, x, front - 0.006, 0.0735, 0.0135, 0.019)
+    o.append(box("hatchSill", (0.152, 0.024, 0.007), (-0.06, front - 0.008, 0.07), F.wood(0), bevel=0.001))
+    for x in (-0.132, 0.012):
+        o.append(box("hatchJamb", (0.007, 0.012, 0.066), (x, front - 0.002, 0.103), F.wood(0)))
+    awning(o, -0.14, 0.016, front - 0.002, 0.144, 0.054, 0.016, cloth("awnRed", 0x99251C), cloth("awnCream", 0xE6DDC4))
+    signboard(o, 0.0, front - 0.026, 0.03 + h - 0.001, 0.19, 0.027, 0x1D4260, 0xD9A93C, "thali")
+    chx, chy = RESTAURANT_CHIMNEY[0], RESTAURANT_CHIMNEY[1]
+    o.append(box("chimneyCore", (0.032, 0.032, 0.10), (chx, chy, 0.03 + h + 0.053), F.mortar()))
+    b = R.Batch("eatChimney")
+    for x0, y0, x1, y1 in ((-0.02, -0.017, 0.02, -0.017), (0.017, -0.02, 0.017, 0.02), (-0.02, 0.017, 0.02, 0.017), (-0.017, -0.02, -0.017, 0.02)):
+        F.brick_wall(b, rnd, chx + x0, chy + y0, chx + x1, chy + y1, 0.03 + h + 0.015, 0.03 + h + 0.099, thick=0.006)
+    o += b.objects()
+    o.append(box("chimneyCap", (0.05, 0.05, 0.009), (chx, chy, 0.03 + h + 0.1035), F.concrete(1), bevel=0.002))
+    o.append(box("chimneyMouth", (0.026, 0.026, 0.002), (chx, chy, 0.03 + h + 0.1085), soot()))
+    for i, x in enumerate((-0.13, 0.08)):
+        o.append(cyl("tableTop", 0.045, 0.045, 0.008, (x, -0.1, 0.061), F.wood(2), segs=36))
+        o.append(cyl("tableLeg", 0.007, 0.007, 0.055, (x, -0.1, 0.03), F.wood(1)))
+        o.append(cyl("tableFoot", 0.022, 0.018, 0.006, (x, -0.1, 0.006), F.wood(1)))
+        for dx in (-0.062, 0.062):
+            o.append(cyl("stoolTop", 0.0165, 0.0165, 0.006, (x + dx, -0.1, 0.034), F.wood(0), segs=24))
+            for k in range(3):
+                a = k * math.tau / 3
+                o.append(F.rod("stoolLeg", (x + dx + math.cos(a) * 0.012, -0.1 + math.sin(a) * 0.012, 0.0), (x + dx + math.cos(a) * 0.007, -0.1 + math.sin(a) * 0.007, 0.033), 0.0022, F.wood(1), segs=6))
+        if i == 1:
+            o.append(cyl("plate", 0.016, 0.015, 0.003, (x - 0.014, -0.104, 0.0665), steel(), segs=24))
+            o.append(cyl("tumbler", 0.0055, 0.0048, 0.014, (x + 0.016, -0.092, 0.072), steel()))
+    o.append(F.rod("umbrellaPole", (-0.13, -0.1, 0.064), (-0.13, -0.1, 0.18), 0.0038, F.wood(1)))
+    umbrella(o, -0.13, -0.1, 0.183, 0.072, 0.026, cloth("eatShadeA", 0x99251C), cloth("eatShadeB", 0xAE3A26))
+    side_windows(o, w, d, cy, 0.11)
+    return R.group(o, scale=R.BUILDING_SCALE * R.VILLAGE_SCALE)
+
+
+def brass_scale(o, x, y, z, s=1.0):
+    """A hand scale on a post: a beam, three cords a side and two shallow pans."""
+    o.append(cyl("balancePost", 0.0032 * s, 0.0044 * s, 0.045 * s, (x, y, z + 0.0225 * s), brass()))
+    o.append(box("balanceBeam", (0.062 * s, 0.004 * s, 0.0035 * s), (x, y, z + 0.046 * s), brass(), bevel=0.0008))
+    b = R.Batch("balanceCords")
+    for sx in (-1, 1):
+        px = x + sx * 0.029 * s
+        for k in range(3):
+            a = k * math.tau / 3
+            F.stick(b, F.iron(), (px, y, z + 0.045 * s), (px + math.cos(a) * 0.013 * s, y + math.sin(a) * 0.013 * s, z + 0.019 * s), 0.0006, segs=4)
+        o.append(cyl("pan", 0.009 * s, 0.0148 * s, 0.0045 * s, (px, y, z + 0.017 * s), brass(), segs=24))
+    o += b.objects()
+
+
+def model_kirana(stage):
+    """A village grocery: cream walls under a tiled roof, an open front with shelves of jars and tins under an orange awning, a green
+    signboard with a painted sack, a plank door; out front, open sacks of grain and pulses, a crate of greens and a brass scale."""
+    rnd = random.Random(2797)
+    o = []
+    w, d, h, cy = 0.34, 0.20, 0.15, 0.07
+    yard(o, rnd, 0.52, 0.36, -0.12)
+    if stage == "building":
+        house_going_up(o, rnd, w, d, cy, -0.11)
+        return R.group(o, scale=R.BUILDING_SCALE * R.VILLAGE_SCALE)
+    tiled_house(o, rnd, w, d, h, cy, lime("kiranaCream", 0xE8D6A6), 0x37702C)
+    front = cy - d / 2 - 0.004
+    o += F.plank_door("kiranaDoor", 0.122, front + 0.002, 0.08, 0.046, 0.10, 0x5E3A1E)
+    o.append(box("shopDark", (0.158, 0.008, 0.088), (-0.05, front + 0.001, 0.103), mat("kiranaInside", 0x2E2016, rough=1.0)))
+    colours = (0xC9A23C, 0xA9462C, 0x6C8A34, 0xD9D2BC, 0x8A5A2C, 0xB9762C)
+    for row, z in enumerate((0.082, 0.114)):
+        o.append(box("shelf", (0.154, 0.018, 0.0035), (-0.05, front - 0.008, z - 0.001), F.wood(2)))
+        for i in range(7):
+            x = -0.116 + i * 0.022
+            if (i + row) % 3 == 0:
+                o.append(box("tinBox", (0.016, 0.012, 0.02), (x, front - 0.009, z + 0.011), paint("shelfTin%d" % ((i + row) % 6), colours[(i + row) % 6]), bevel=0.001))
+            else:
+                glass_jar(o, x, front - 0.009, z + 0.001, 0.0082, 0.02, fill=colours[(i * 2 + row) % 6])
+    for x in (-0.132, 0.032):
+        o.append(box("frontJamb", (0.007, 0.012, 0.092), (x, front - 0.002, 0.103), F.wood(0)))
+    awning(o, -0.14, 0.04, front - 0.002, 0.148, 0.056, 0.016, cloth("awnOrange", 0xC8661A), cloth("awnCream2", 0xE6DDC4), strips=8)
+    signboard(o, 0.0, front - 0.026, 0.03 + h + 0.001, 0.19, 0.027, 0x24492E, 0xD9A93C, "sack")
+    for i, (x, y, grain) in enumerate(((-0.142, -0.102, 0xC9A24E), (-0.094, -0.12, 0xB5542C), (-0.108, -0.082, 0xE4DAC0))):
+        open_sack(o, x, y, 0.004, 0.025, 0.043 if i != 2 else 0.05, grain, 300 + i)
+    crate(o, 0.01, -0.11, 0.004, 0.072, 0.052, 0.038)
+    o += F.leaves("kiranaGreens", 0.01, -0.11, 0.046, 0.032, 0.008, (0x3C7A2C, 0x57963A, 0x2D6024), 110, 0.019, 0.009, 88)
+    o.append(box("stand", (0.052, 0.052, 0.004), (0.11, -0.11, 0.05), F.wood(2), bevel=0.001))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            o.append(box("standLeg", (0.005, 0.005, 0.047), (0.11 + sx * 0.021, -0.11 + sy * 0.021, 0.025), F.wood(1)))
+    brass_scale(o, 0.11, -0.11, 0.052)
+    side_windows(o, w, d, cy, 0.11)
+    return R.group(o, scale=R.BUILDING_SCALE * R.VILLAGE_SCALE)
+
+
+# ---------------------------------------------------------------- the square: pitches and your shops
+
+def pitch_base(o, number=1):
+    """A council pitch: a low brick chabutra with a plastered top and its number painted on a small post."""
+    rnd = random.Random(2800 + number)
+    w, d = R.PITCH_W, R.PITCH_D
+    o.append(box("pitchCore", (w - 0.01, d - 0.01, 0.014), (0, 0, 0.007), F.mortar()))
+    b = R.Batch("pitchEdge")
+    for x0, y0, x1, y1 in ((-w / 2, -d / 2 + 0.004, w / 2, -d / 2 + 0.004), (w / 2 - 0.004, -d / 2, w / 2 - 0.004, d / 2),
+                           (-w / 2, d / 2 - 0.004, w / 2, d / 2 - 0.004), (-w / 2 + 0.004, -d / 2, -w / 2 + 0.004, d / 2)):
+        F.brick_wall(b, rnd, x0, y0, x1, y1, 0.0, 0.018, thick=0.008, course=0.009, length=0.024)
+    o += b.objects()
+    o.append(box("pitchTop", (w - 0.017, d - 0.017, 0.006), (0, 0, 0.019), mat("pitchPlaster", 0xBCA47C, rough=1.0, grain=0.16, scale=70), bevel=0.001))
+    px, py = w / 2 - 0.013, -d / 2 + 0.013
+    o.append(F.rod("pitchPost", (px, py, 0.02), (px, py, 0.068), 0.0036, F.wood(1)))
+    o.append(box("pitchPlate", (0.029, 0.0045, 0.023), (px, py - 0.006, 0.067), paint("pitchPlate", 0xEDE9DC), bevel=0.001))
+    for i in range(number):
+        o.append(box("pitchNo", (0.0032, 0.0015, 0.013), (px - (number - 1) * 0.003 + i * 0.006, py - 0.0088, 0.067), paint("pitchInk", 0x1F4E88)))
+
+
+def model_pitch_empty(number):
+    o = []
+    pitch_base(o, number)
+    return R.group(o, scale=R.BUILDING_SCALE)
+
+
+def hand_cart(o, z0):
+    """A thela: a plank bed with a rim on four spoked wheels, two push bars. Returns its bed's top."""
+    length, width, height = 0.17, 0.09, 0.07
+    for k in range(5):
+        o.append(box("cartPlank", (length, width / 5 - 0.0014, 0.01), (0, -width / 2 + (k + 0.5) * width / 5, z0 + height), mat("cartWood%d" % (k % 2), (0xB48A5C, 0xA27A4E)[k % 2], rough=0.75, grain=0.28, scale=90.0), bevel=0.001))
+    for s in (-1, 1):
+        o.append(box("cartRimLong", (length + 0.008, 0.006, 0.014), (0, s * (width / 2 + 0.002), z0 + height + 0.008), F.wood(0), bevel=0.001))
+        o.append(box("cartRimEnd", (0.006, width - 0.002, 0.014), (s * (length / 2 + 0.001), 0, z0 + height + 0.0078), F.wood(0), bevel=0.001))
+    for i, x in enumerate((-length / 2 + 0.032, length / 2 - 0.032)):
+        for s in (-1, 1):
+            wheel(o, "cartWheel%d%d" % (i, s > 0), x, s * (width / 2 + 0.009), z0 + 0.027, 0.027, spokes=10)
+        o.append(F.rod("axle", (x, -width / 2 - 0.008, z0 + 0.027), (x, width / 2 + 0.008, z0 + 0.027), 0.003, F.iron()))
+        for s in (-1, 1):
+            o.append(F.rod("spring", (x, s * 0.03, z0 + 0.027), (x, s * 0.03, z0 + height - 0.004), 0.003, F.iron(), segs=8))
+    for s in (-1, 1):
+        o.append(F.rod("pushBar", (length / 2 - 0.01, s * 0.03, z0 + height + 0.004), (length / 2 + 0.062, s * 0.03, z0 + height + 0.006), 0.0034, F.wood(0)))
+    o.append(F.rod("grip", (length / 2 + 0.06, -0.034, z0 + height + 0.006), (length / 2 + 0.06, 0.034, z0 + height + 0.006), 0.0034, F.wood(0)))
+    return z0 + height + 0.006
+
+
+def cart_umbrella(o, z0, hex_a, hex_b):
+    ux, uy = -0.17 / 2 + 0.005, 0.09 / 2 - 0.005
+    top = z0 + 0.07 + 0.22
+    o.append(F.rod("umbrellaPole", (ux, uy, z0 + 0.06), (ux + 0.02, uy + 0.02, top), 0.004, F.bamboo()))
+    umbrella(o, ux + 0.02, uy + 0.02, top, 0.11, 0.042, cloth("um%x" % hex_a, hex_a), cloth("um%x" % hex_b, hex_b))
+    return ux, uy
+
+
+def model_veg_cart(on_pitch=True, number=1):
+    """The sabzi stall: a handcart heaped with vegetables, a brass scale hanging from its pole, a faded blue and cream umbrella over
+    it, a crate of spare stock under the bed."""
+    o = []
+    if on_pitch:
+        pitch_base(o, number)
+    z0 = 0.022 if on_pitch else 0.0
+    top = hand_cart(o, z0)
+    veg_heaps(o, 0.0, 0.0, top, 0.162, 0.086, 7)
+    crate(o, -0.02, 0.0, z0, 0.062, 0.046, 0.034, m=paint("blueCrate", 0x2A5A8E))
+    ux, uy = cart_umbrella(o, z0, 0x2A619A, 0xDDD2B6)
+    b = R.Batch("scaleCords")
+    F.stick(b, F.iron(), (ux + 0.008, uy - 0.004, z0 + 0.20), (ux + 0.03, uy - 0.012, z0 + 0.178), 0.0008, segs=4)
+    for sx in (-1, 1):
+        for dx in (-0.007, 0.007):
+            F.stick(b, F.iron(), (ux + 0.03 + sx * 0.018, uy - 0.012, z0 + 0.178), (ux + 0.03 + sx * 0.018 + dx, uy - 0.012, z0 + 0.15), 0.0006, segs=4)
+    F.stick(b, brass(), (ux + 0.01, uy - 0.012, z0 + 0.178), (ux + 0.05, uy - 0.012, z0 + 0.178), 0.0018, segs=6)
+    o += b.objects()
+    for sx in (-1, 1):
+        o.append(cyl("hangPan", 0.007, 0.0105, 0.0042, (ux + 0.03 + sx * 0.018, uy - 0.012, z0 + 0.149), brass(), segs=20))
+    return R.group(o, scale=R.BUILDING_SCALE)
+
+
+def basket(o, x, y, z, r, h, fill_hex=None, seed=1):
+    """A woven cane basket, rows of weave round it."""
+    cane = F.mats("cane", 0xB08A4C, 0x96733C, rough=0.85, scale=260)
+    o.append(cyl("basketCore", r * 0.78, r * 0.97, h, (x, y, z + h / 2), cane[1], segs=24))
+    b = R.Batch("weave")
+    for k in range(5):
+        t = (k + 0.5) / 5
+        ring(b, cane[k % 2], x, y, z + h * t, r * (0.8 + 0.2 * t), h / 5 * 0.46, axis="z", n=24)
+    ring(b, cane[0], x, y, z + h, r * 1.02, h * 0.12, axis="z", n=24)
+    if fill_hex is not None:
+        F.heap(b, random.Random(seed), [mat("basketFill%x" % fill_hex, fill_hex, rough=0.7, grain=0.18, scale=300)], x, y, z + h * 0.94, r * 0.82, r * 0.82, r * 0.35, 40, r * 0.18, flat=0.8)
+    o += b.objects()
+
+
+def stall_frame(o, rnd, w, d, h, sy):
+    for x in (-w / 2, w / 2):
+        for y, hh in ((sy - d / 2, h), (sy + d / 2, h + 0.03)):
+            o.append(box("post", (0.012, 0.012, hh), (x, y, hh / 2), F.wood(1), bevel=0.0012))
+
+
+def trestle_table(o, ty, planks=True):
+    for x in (-0.10, 0.10):
+        for dy in (-0.028, 0.028):
+            o.append(F.rod("trestleLeg", (x, ty + dy * 1.25, 0.0), (x, ty + dy * 0.6, 0.056), 0.0042, F.wood(1)))
+        o.append(box("trestleBar", (0.012, 0.062, 0.008), (x, ty, 0.054), F.wood(1)))
+    if planks:
+        for k in range(4):
+            o.append(box("tablePlank", (0.242, 0.0188, 0.009), (0, ty - 0.03 + k * 0.02, 0.0625), F.wood(2 if k % 2 else 0), bevel=0.001))
+
+
+def model_veg_shed(stage="done"):
+    """The stall on your own acre: a tin lean-to on four posts with a green board and baskets, a plank table of vegetable heaps in the
+    open before it. Being built: the posts and rafters up, the tin sheets and planks still on the ground."""
+    rnd = random.Random(2801)
+    o = []
+    yard(o, rnd, 0.40, 0.24, -0.08)
+    w, d, h, sy = 0.26, 0.10, 0.16, 0.08
+    o.append(box("shedPlinth", (w + 0.02, d + 0.02, 0.02), (0, sy, 0.01), F.concrete(1), bevel=0.003))
+    stall_frame(o, rnd, w, d, h, sy)
+    tilt = math.radians(-14)
+    if stage == "building":
+        slope = lambda y: h + 0.016 - (y - sy) * math.tan(-tilt)
+        for x in (-w / 2, 0.0, w / 2):
+            o.append(F.rod("rafter", (x, sy - d / 2 - 0.018, slope(sy - d / 2 - 0.018) - 0.004), (x, sy + d / 2 + 0.018, slope(sy + d / 2 + 0.018) - 0.004), 0.0044, F.wood(0), segs=8))
+        o.append(F.rod("beam", (-w / 2 - 0.012, sy - d / 2, h - 0.004), (w / 2 + 0.012, sy - d / 2, h - 0.004), 0.0044, F.wood(0), segs=8))
+        for k in range(3):
+            o.append(F.tin_sheet("waitingTin%d" % k, 0.14, 0.085, 0.012 + k * 0.011, F.tin(), ribs=11, cx=-0.05 + k * 0.006, cy=-0.07 + k * 0.004, rot_z=0.08 * k))
+        for k in range(5):
+            o.append(box("waitingPlank", (0.17, 0.017, 0.008), (0.06, -0.135 + (k % 3) * 0.019, 0.009 + (k // 3) * 0.009), F.wood(2), bevel=0.001, rot_z=0.04 * (k - 2)))
+        for k in range(2):
+            basket(o, -0.165, -0.115, 0.004 + k * 0.017, 0.028, 0.026)
+        b = R.Batch("vegSite")
+        F.building_litter(b, rnd, -0.13, 0.135, -0.035)
+        o += b.objects()
+        return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+    for i, x in enumerate((-0.08, 0.0, 0.08)):
+        basket(o, x, sy + 0.01, 0.02, 0.032, 0.03, fill_hex=(0xB52C1C, 0xA5804C, 0x8A3A66)[i], seed=40 + i)
+    o.append(F.tin_sheet("roof", w + 0.05, d + 0.052, h + 0.025, F.tin(), tilt=tilt, ribs=18, cy=sy))
+    signboard(o, 0, sy - d / 2 - 0.009, h - 0.014, 0.16, 0.036, 0x2F7A44, 0xE8DFC6, "sack")
+    ty = -0.05
+    trestle_table(o, ty)
+    veg_heaps(o, 0.0, ty, 0.067, 0.228, 0.076, 11)
+    return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+
+
+def tea_poles(o, z0):
+    for x in (-0.11, 0.11):
+        o.append(F.rod("poleBack", (x, 0.085, z0), (x, 0.085, z0 + 0.192), 0.0042, F.bamboo()))
+        o.append(F.rod("poleFront", (x, 0.03, z0), (x, 0.03, z0 + 0.162), 0.0042, F.bamboo()))
+
+
+def stacked_bench(o, x, y, z, upside=False):
+    o.append(box("benchSeat", (0.09, 0.025, 0.007), (x, y, z + (0.003 if upside else 0.03)), F.wood(0), bevel=0.001))
+    for sgn in (-1, 1):
+        o.append(box("benchLeg", (0.006, 0.02, 0.026), (x + sgn * 0.036, y, z + (0.0195 if upside else 0.0135)), F.wood(1)))
+
+
+def model_tea_counter(on_pitch=True, number=2, stage="done"):
+    """Your tea stall: a blue tarpaulin on bamboo poles; in the open before it, a blue plank counter with chai on a stove, a kettle,
+    jars of rusk and glasses; a water drum, a gas cylinder and two benches. Being built (your acre): the poles up, the tarpaulin
+    rolled, the counter's bare frame, one bench still upside down."""
+    o = []
+    if on_pitch:
+        pitch_base(o, number)
+    z0 = 0.022 if on_pitch else 0.0
+    tea_poles(o, z0)
+    cy = -0.01
+    if stage == "building":
+        o.append(F.rod("ridge", (-0.118, 0.085, z0 + 0.19), (0.118, 0.085, z0 + 0.19), 0.0038, F.bamboo()))
+        o.append(cyl("rolledTarp", 0.017, 0.017, 0.19, (-0.01, 0.075, z0 + 0.018), cloth("tarpBlue", 0x24588C), rot=lie("x")))
+        for x in (-0.06, 0.04):
+            o.append(cyl("tarpTie", 0.0178, 0.0178, 0.005, (x, 0.075, z0 + 0.018), F.rope(), rot=lie("x")))
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                o.append(box("frameLeg", (0.008, 0.008, 0.065), (sx * 0.075, cy + sy * 0.023, z0 + 0.0325), F.wood(2)))
+            o.append(box("frameEnd", (0.008, 0.054, 0.008), (sx * 0.075, cy, z0 + 0.062), F.wood(2)))
+        for sy in (-1, 1):
+            o.append(box("frameRail", (0.158, 0.008, 0.008), (0, cy + sy * 0.023, z0 + 0.06), F.wood(2)))
+        for k in range(4):
+            o.append(box("waitingPlank", (0.15, 0.016, 0.007), (0.012 + k * 0.004, -0.066 - (k % 2) * 0.017, z0 + 0.004 + (k // 2) * 0.008), F.wood(0), bevel=0.001, rot_z=0.05 * (k - 1.5)))
+        stacked_bench(o, -0.06, -0.082, z0, upside=True)
+        o.append(cyl("drum", 0.022, 0.022, 0.05, (0.09, 0.06, z0 + 0.025), paint("drumBlue", 0x24588C), segs=24))
+        o.append(cyl("paintTin", 0.012, 0.012, 0.022, (0.085, -0.045, z0 + 0.011), steel()))
+        o.append(cyl("paintTop", 0.0108, 0.0108, 0.0015, (0.085, -0.045, z0 + 0.0224), paint("teaBlue", 0x2C6A78)))
+        return R.group(o, scale=R.BUILDING_SCALE)
+    tarp = cloth("tarpBlue", 0x24588C)
+    o.append(sheet("tarp", (-0.127, 0.097, z0 + 0.193), (0.127, 0.097, z0 + 0.193), (0.127, 0.018, z0 + 0.162), (-0.127, 0.018, z0 + 0.162), tarp, sag=0.008, ripple=0.0022, folds=6))
+    o.append(cyl("drum", 0.022, 0.022, 0.05, (-0.09, 0.06, z0 + 0.025), paint("drumBlue", 0x24588C), segs=24))
+    o.append(cyl("drumLid", 0.023, 0.023, 0.005, (-0.09, 0.06, z0 + 0.0525), paint("drumLid", 0x1B456E), segs=24))
+    gas_cylinder(o, 0.08, 0.06, z0, r=0.0145, h=0.046)
+    blue = paint("teaBlue", 0x2C6A78)
+    o.append(box("counter", (0.158, 0.053, 0.063), (0, cy, z0 + 0.0318), blue, bevel=0.002))
+    for i in range(6):
+        o.append(box("counterBoard", (0.025, 0.003, 0.058), (-0.066 + i * 0.0264, cy - 0.0276, z0 + 0.032), blue, bevel=0.001))
+    o.append(box("counterTop", (0.172, 0.063, 0.008), (0, cy, z0 + 0.069), F.wood(2), bevel=0.0012))
+    signboard(o, 0, cy - 0.0318, z0 + 0.04, 0.118, 0.026, 0xD9A93C, 0x99251C, "can")
+    o.append(box("stove", (0.05, 0.04, 0.012), (0.045, cy, z0 + 0.079), F.iron(), bevel=0.002))
+    patila(o, 0.045, cy, z0 + 0.085, 0.02, 0.022, liquid=0x9C6430)
+    kettle(o, 0.008, cy + 0.012, z0 + 0.073)
+    for x in (-0.066, -0.04):
+        glass_jar(o, x, cy + 0.01, z0 + 0.073, 0.0112, 0.03, fill=0xB98238)
+    for i in range(4):
+        o.append(cyl("teaGlass", 0.0042, 0.0048, 0.013, (-0.015 + (i % 2) * 0.011, cy - 0.013 + (i // 2) * 0.011, z0 + 0.0795), glass(), segs=14))
+    for x, y in ((-0.05, -0.075), (0.065, -0.082)):
+        stacked_bench(o, x, y, z0)
+    return R.group(o, scale=R.BUILDING_SCALE)
+
+
+def kiosk(o, rnd, z0, wall_m, dado_hex, roof, sign_hex, sign_stripe, emblem, awn_a, awn_b):
+    """A small shop open to the front: three walls, a roof, a signboard over it and a striped awning."""
+    w, d, h, cy = 0.20, 0.08, 0.15, 0.055
+    o.append(box("kioskBack", (w, 0.016, h), (0, cy + d / 2 - 0.008, z0 + h / 2), wall_m))
+    for sx in (-1, 1):
+        o.append(box("kioskSide", (0.0162, d - 0.001, h - 0.001), (sx * (w / 2 - 0.0079), cy, z0 + h / 2), wall_m))
+    o.append(box("kioskInside", (w - 0.03, 0.006, h - 0.03), (0, cy + d / 2 - 0.019, z0 + (h - 0.03) / 2), mat("kioskDark", 0x2E2016, rough=1.0)))
+    if dado_hex is not None:
+        for sx in (-1, 1):
+            o.append(box("kioskDado", (0.0035, d + 0.001, 0.03), (sx * (w / 2 + 0.0012), cy, z0 + 0.016), paint("dado%x" % dado_hex, dado_hex)))
+    for z in (z0 + 0.07, z0 + 0.1):
+        o.append(box("kioskShelf", (w - 0.034, 0.016, 0.0034), (0, cy + 0.012, z), F.wood(2)))
+        for i in range(6):
+            glass_jar(o, -0.066 + i * 0.0265, cy + 0.011, z + 0.002, 0.0072, 0.018, fill=(0xC9A23C, 0xD9D2BC, 0xB9762C)[(i + int(z * 90)) % 3])
+    if roof == "tile":
+        tiles = []
+        F.tiled_roof(tiles, rnd, w, d, 0.034, 0.0, 0.018, rows=5, cols=12)
+        open_ends(tiles)
+        o += F.moved(tiles, 0, cy, z0 + h + 0.002)
+        for sx in (-1, 1):
+            o.append(R.poly_mesh("kioskGable", [(sx * (w / 2 - 0.001), cy - d / 2, z0 + h - 0.001), (sx * (w / 2 - 0.001), cy + d / 2, z0 + h - 0.001), (sx * (w / 2 - 0.001), cy, z0 + h + 0.022)], [(0, 1, 2)], wall_m, outline=False))
+    else:
+        o.append(box("kioskRoof", (w + 0.03, d + 0.03, 0.011), (0, cy, z0 + h + 0.0055), F.concrete(2), bevel=0.0025))
+    signboard(o, 0, cy - d / 2 - 0.021, z0 + h + 0.019, 0.168, 0.036, sign_hex, sign_stripe, emblem)
+    awning(o, -w / 2, w / 2, cy - d / 2, z0 + h - 0.016, 0.032, 0.022, cloth("kioskAwn%x" % awn_a, awn_a), cloth("kioskAwn%x" % awn_b, awn_b), strips=6)
+
+
+def clay_stove(o, x, y, z):
+    """A mud chulha with its fire mouth to the front (cold: no flame is painted on)."""
+    o.append(cyl("chulha", 0.032, 0.028, 0.038, (x, y, z + 0.019), F.clay(), segs=28))
+    o.append(box("chulhaMouth", (0.02, 0.006, 0.019), (x, y - 0.029, z + 0.012), soot()))
+    b = R.Batch("chulhaWood")
+    for dx in (-0.006, 0.005):
+        F.stick(b, F.wood(1), (x + dx, y - 0.024, z + 0.006), (x + dx * 2.4, y - 0.052, z + 0.005), 0.0036, segs=8)
+    o += b.objects()
+
+
+def model_sweet_shop(on_pitch=True, number=3, stage="done"):
+    """The halwai: a lime-washed kiosk with a pink awning and a red board; a counter with thaals of rasgulla and a pyramid of laddoo;
+    beside it the chulha with its kadhai of milk. Being built (your acre): the walls half raised, the counter's frame, the kadhai
+    waiting upside down."""
+    rnd = random.Random(2802)
+    o = []
+    if on_pitch:
+        pitch_base(o, number)
+    z0 = 0.022 if on_pitch else 0.0
+    case_y = -0.04
+    if stage == "building":
+        w, d, cy = 0.20, 0.08, 0.055
+        b = R.Batch("sweetRising")
+        F.brick_wall(b, rnd, -w / 2, cy + d / 2 - 0.008, w / 2, cy + d / 2 - 0.008, z0, z0 + 0.12, thick=0.016, ragged=True)
+        for sx in (-1, 1):
+            F.brick_wall(b, rnd, sx * (w / 2 - 0.008), cy - d / 2, sx * (w / 2 - 0.008), cy + d / 2 - 0.016, z0, z0 + 0.09, thick=0.016, ragged=True)
+        F.scaffold(b, rnd, (-w / 2 - 0.016, w / 2 + 0.016), (cy - d / 2 - 0.014, cy + d / 2 + 0.012), 0.19, (0.135,))
+        F.brick_stack(b, rnd, 0.055, -0.065, 2, 3, angle=0.1)
+        o += b.objects()
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                o.append(box("frameLeg", (0.008, 0.008, 0.048), (-0.03 + sx * 0.04, case_y + sy * 0.02, z0 + 0.024), F.wood(2)))
+        for sy in (-1, 1):
+            o.append(box("frameRail", (0.09, 0.008, 0.008), (-0.03, case_y + sy * 0.02, z0 + 0.044), F.wood(2)))
+        o.append(R.dome("upturned", 0.03, 0.018, (-0.105, -0.055, z0), mat("blackIron", 0x2A2A2C, rough=0.5, metal=0.7), segs=28, rings=12))
+        return R.group(o, scale=R.BUILDING_SCALE)
+    kiosk(o, rnd, z0, lime("sweetLime", 0xEBD6B4), None, "flat", 0xA82F28, 0xD9A93C, "thali", 0xBE4A66, 0xE9E2D2)
+    o.append(box("case", (0.172, 0.05, 0.05), (0.02, case_y, z0 + 0.025), F.wood(1), bevel=0.002))
+    for i in range(4):
+        o.append(box("casePanel", (0.035, 0.003, 0.034), (-0.043 + i * 0.042, case_y - 0.0262, z0 + 0.026), F.wood(0), bevel=0.001))
+    o.append(box("caseTop", (0.178, 0.056, 0.005), (0.02, case_y, z0 + 0.0525), F.wood(2), bevel=0.001))
+    thaal(o, -0.036, case_y, z0 + 0.055, 0.0225, "rasgulla")
+    thaal(o, 0.012, case_y, z0 + 0.055, 0.0225, "rasgulla")
+    thaal(o, 0.068, case_y, z0 + 0.055, 0.024, "laddoo")
+    bx, by = -0.10, -0.05
+    clay_stove(o, bx, by, z0)
+    kadhai(o, "sweetKadhai", bx, by, z0 + 0.038, 0.032, inside_hex=0xEDE3CA)
+    return R.group(o, scale=R.BUILDING_SCALE)
+
+
+def model_restaurant_pitch(on_pitch=True, number=1):
+    """The restaurant on a pitch: a cream kiosk with a green dado, tiles and a red awning; a counter with a handi of dal and a stack of
+    thalis, a tawa on its chulha beside it (no steam is painted on)."""
+    rnd = random.Random(2803)
+    o = []
+    if on_pitch:
+        pitch_base(o, number)
+    z0 = 0.022 if on_pitch else 0.0
+    kiosk(o, rnd, z0, lime("eatCream", 0xE6D2A2), 0x245A40, "tile", 0x1D4260, 0xD9A93C, "thali", 0x99251C, 0xE6DDC4)
+    case_y = -0.04
+    o.append(box("case", (0.172, 0.05, 0.05), (0.02, case_y, z0 + 0.025), F.wood(1), bevel=0.002))
+    o.append(box("caseTop", (0.178, 0.056, 0.005), (0.02, case_y, z0 + 0.0525), steel(), bevel=0.001))
+    patila(o, -0.032, case_y, z0 + 0.055, 0.022, 0.024, liquid=0xB9801E)
+    o.append(F.rod("ladle", (-0.028, case_y, z0 + 0.081), (0.0, case_y - 0.012, z0 + 0.096), 0.0022, steel()))
+    for i in range(5):
+        o.append(cyl("thali", 0.019, 0.021, 0.0032, (0.05, case_y, z0 + 0.057 + i * 0.0042), steel(), segs=32))
+    for i in range(3):
+        o.append(cyl("tumbler", 0.0052, 0.0046, 0.014, (0.086 + (i % 2) * 0.012, case_y - 0.01 + i * 0.009, z0 + 0.062), steel()))
+    bx, by = -0.10, -0.05
+    clay_stove(o, bx, by, z0)
+    o.append(cyl("tawa", 0.035, 0.034, 0.0045, (bx, by, z0 + 0.0405), mat("blackIron", 0x2A2A2C, rough=0.45, metal=0.7), segs=32))
+    o.append(cyl("roti", 0.017, 0.017, 0.002, (bx + 0.006, by - 0.003, z0 + 0.044), mat("roti", 0xC49A58, rough=0.9, grain=0.34, scale=300), segs=28))
+    return R.group(o, scale=R.BUILDING_SCALE)
+
+
+def model_kirana_pitch(on_pitch=True, number=1):
+    """The kirana on a pitch: a cream kiosk with a green dado, tiles and an orange awning; a counter with a brass scale and ghee tins,
+    open sacks of grain beside it."""
+    rnd = random.Random(2804)
+    o = []
+    if on_pitch:
+        pitch_base(o, number)
+    z0 = 0.022 if on_pitch else 0.0
+    kiosk(o, rnd, z0, lime("kiranaCream", 0xE8D6A6), 0x37702C, "tile", 0x24492E, 0xD9A93C, "sack", 0xC8661A, 0xE6DDC4)
+    case_y = -0.04
+    o.append(box("case", (0.172, 0.05, 0.05), (0.02, case_y, z0 + 0.025), F.wood(1), bevel=0.002))
+    o.append(box("caseTop", (0.178, 0.056, 0.005), (0.02, case_y, z0 + 0.0525), F.wood(2), bevel=0.001))
+    brass_scale(o, -0.025, case_y, z0 + 0.055)
+    tin = mat("gheeTin", 0xD6A21C, rough=0.3, metal=0.7)
+    for x, z in ((0.052, 0.0), (0.081, 0.0), (0.066, 0.026)):
+        o.append(cyl("gheeTin", 0.0132, 0.0132, 0.025, (x, case_y, z0 + 0.0675 + z), tin, segs=28))
+        o.append(cyl("tinBand", 0.0136, 0.0136, 0.008, (x, case_y, z0 + 0.0675 + z), paint("gheeBand", 0x99251C), segs=28))
+    for i, (x, y, grain) in enumerate(((-0.102, -0.05, 0xC9A24E), (-0.066, -0.064, 0xB5542C))):
+        open_sack(o, x, y, z0, 0.022, 0.04, grain, 330 + i)
+    return R.group(o, scale=R.BUILDING_SCALE)
+
+
+def model_pitch_building(number):
+    """A shop being set up on a pitch (any of the five): the bamboo frame up, the awning cloth rolled, crates and counter planks waiting."""
+    o = []
+    pitch_base(o, number)
+    z0 = 0.022
+    rnd = random.Random(2810 + number)
+    b = R.Batch("setupFrame")
+    for x in (-0.095, 0.095):
+        for y, top in ((0.075, 0.175), (0.01, 0.152)):
+            F.stick(b, F.bamboo(), (x, y, z0), (x + rnd.uniform(-0.003, 0.003), y, z0 + top), 0.0045, 0.0038, segs=8)
+            for k in (-1, 1):
+                F.stick(b, F.rope(), (x - 0.007, y - 0.006, z0 + top - 0.012 - 0.006 * k), (x + 0.007, y - 0.006, z0 + top - 0.012 + 0.006 * k), 0.0016, segs=4)
+    for y, top in ((0.075, 0.163), (0.01, 0.14)):
+        F.stick(b, F.bamboo(), (-0.108, y, z0 + top), (0.108, y, z0 + top + 0.003), 0.004, segs=8)
+    for x in (-0.095, 0.095):
+        F.stick(b, F.bamboo(), (x, 0.01, z0 + 0.14), (x, 0.075, z0 + 0.163), 0.0036, segs=8)
+    o += b.objects()
+    o.append(cyl("rolledCloth", 0.015, 0.015, 0.15, (-0.012, 0.056, z0 + 0.015), cloth("setupCloth", 0xC9BC9C), rot=lie("x")))
+    for x in (-0.055, 0.03):
+        o.append(cyl("clothTie", 0.0157, 0.0157, 0.005, (x, 0.056, z0 + 0.015), F.rope(), rot=lie("x")))
+    crate(o, -0.072, -0.035, z0, 0.056, 0.044, 0.036)
+    crate(o, -0.068, -0.033, z0 + 0.037, 0.05, 0.04, 0.03)
+    for k in range(4):
+        o.append(box("setupPlank", (0.128, 0.016, 0.007), (0.034 + k * 0.003, -0.03 - (k % 2) * 0.018, z0 + 0.004 + (k // 2) * 0.008), F.wood(2 if k % 2 else 0), bevel=0.001, rot_z=0.06 * (k - 1.5)))
+    return R.group(o, scale=R.BUILDING_SCALE)
+
+
+def model_newcomer_cart(kind, on_pitch=False, number=1):
+    """A newcomer's thela under an orange and yellow umbrella (yours are blue, so a rival reads at a glance), loaded by what they sell."""
+    o = []
+    if on_pitch:
+        pitch_base(o, number)
+    z0 = 0.022 if on_pitch else 0.0
+    top = hand_cart(o, z0)
+    if kind == "veg":
+        veg_heaps(o, 0.0, 0.0, top, 0.162, 0.086, 13)
+        crate(o, -0.02, 0.0, z0, 0.062, 0.046, 0.034, m=paint("greenCrate", 0x37702C))
+    elif kind == "chai":
+        o.append(box("stove", (0.05, 0.045, 0.014), (0.035, 0.0, top + 0.007), F.iron(), bevel=0.002))
+        patila(o, 0.035, 0.0, top + 0.014, 0.021, 0.024, liquid=0x9C6430)
+        kettle(o, -0.008, 0.018, top)
+        for i in range(6):
+            o.append(cyl("teaGlass", 0.0042, 0.0048, 0.013, (-0.052 + (i % 3) * 0.012, -0.016 + (i // 3) * 0.013, top + 0.0066), glass(), segs=14))
+        glass_jar(o, -0.062, 0.022, top, 0.011, 0.03, fill=0xB98238)
+        signboard(o, 0, -0.056, z0 + 0.06, 0.10, 0.022, 0xD9A93C, 0x99251C, "can")
+        gas_cylinder(o, -0.02, 0.0, z0, r=0.0135, h=0.038)
+    elif kind == "meals":
+        patila(o, 0.03, 0.0, top, 0.026, 0.03, liquid=0xB9801E)
+        o.append(F.rod("ladle", (0.034, 0.0, top + 0.034), (0.064, -0.016, top + 0.05), 0.0022, steel()))
+        for i in range(5):
+            o.append(cyl("thali", 0.019, 0.021, 0.0032, (-0.04, 0.0, top + 0.002 + i * 0.0042), steel(), segs=32))
+        for i in range(3):
+            o.append(cyl("tumbler", 0.0052, 0.0046, 0.014, (-0.006, -0.02 + i * 0.017, top + 0.007), steel()))
+        signboard(o, 0, -0.056, z0 + 0.06, 0.10, 0.022, 0xD9A93C, 0x99251C, "thali")
+    else:
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                o.append(box("sweetCasePost", (0.0045, 0.0045, 0.046), (sx * 0.064, sy * 0.034, top + 0.023), F.wood(1)))
+        o.append(box("sweetCaseTop", (0.136, 0.076, 0.005), (0, 0, top + 0.0485), F.wood(1), bevel=0.001))
+        thaal(o, -0.03, 0.0, top + 0.051, 0.022, "rasgulla")
+        thaal(o, 0.032, 0.0, top + 0.051, 0.022, "laddoo")
+        thaal(o, -0.028, 0.0, top, 0.025, "laddoo")
+        thaal(o, 0.032, 0.0, top, 0.025, "rasgulla")
+    cart_umbrella(o, z0, 0xB23E04, 0xCE8E04)
+    return R.group(o, scale=R.BUILDING_SCALE)
+
+
+# ---------------------------------------------------------------- the smoke: its own picture, at the chimney's own place
+
+def smoke(name, mouth, scale, puffs, grey, density, seed):
+    """Soft smoke rising from `mouth` (a point of the building's model) and drifting to the east: a few overlapping volumes broken up
+    by noise. Built in the building's own units and scaled with it, so its picture's anchor is the building's."""
+    def volume(d):
+        m = bpy.data.materials.new("%s%d" % (name, int(d)))
+        m.use_nodes = True
+        nt = m.node_tree
+        nt.nodes.clear()
+        out, vol = nt.nodes.new("ShaderNodeOutputMaterial"), nt.nodes.new("ShaderNodeVolumePrincipled")
+        co, noise, ramp = nt.nodes.new("ShaderNodeTexCoord"), nt.nodes.new("ShaderNodeTexNoise"), nt.nodes.new("ShaderNodeMapRange")
+        noise.inputs["Scale"].default_value, noise.inputs["Detail"].default_value = 26.0, 5.0
+        ramp.inputs["From Min"].default_value, ramp.inputs["From Max"].default_value, ramp.inputs["To Max"].default_value = 0.40, 0.68, d
+        nt.links.new(co.outputs["Object"], noise.inputs["Vector"])
+        nt.links.new(noise.outputs["Fac"], ramp.inputs["Value"])
+        nt.links.new(ramp.outputs["Result"], vol.inputs["Density"])
+        vol.inputs["Color"].default_value = (grey, grey * 0.97, grey * 0.93, 1)
+        nt.links.new(vol.outputs["Volume"], out.inputs["Volume"])
+        return m
+
+    rnd = random.Random(seed)
+    o = []
+    for i, (dx, dz, r) in enumerate(puffs):
+        bm_obj = R.sphere("%sPuff%d" % (name, i), r, (mouth[0] + dx + rnd.uniform(-0.004, 0.004), mouth[1], mouth[2] + dz), volume(density * (1.0 - i * 0.15)), segs=24, rings=16, outline=False)
+        o.append(bm_obj)
+    return R.group(o, scale=scale)
+
+
+def install(render, samples, animals, ground, farm):
+    """Returns (sprites, bases): the builders by name, and for each the recorded picture whose frame it is held to (None: its own)."""
+    global R, S, A, G, F
+    R, S, A, G, F = render, samples, animals, ground, farm
+    sprites = {}
+
+    def facing_s(fn):
+        return lambda: R.refit(fn(), R.FACINGS["s"])
+
+    for kind, fn in (("flour_mill", model_mill), ("bakery", model_bakery), ("dairy", model_dairy), ("brick_kiln", model_brick_kiln),
+                     ("tuition", model_tuition), ("restaurant", model_restaurant), ("kirana", model_kirana)):
+        sprites[kind + "_s"] = facing_s(lambda fn=fn: fn("done"))
+        sprites[kind + "_building_s"] = facing_s(lambda fn=fn: fn("building"))
+    sprites["veg_stall_s"] = lambda: model_veg_shed()
+    sprites["tea_stall_s"] = lambda: model_tea_counter(on_pitch=False)
+    sprites["sweet_shop_s"] = lambda: model_sweet_shop(on_pitch=False)
+    shops = {"veg_stall": model_veg_cart, "tea_stall": model_tea_counter, "sweet_shop": model_sweet_shop,
+             "restaurant": model_restaurant_pitch, "kirana": model_kirana_pitch}
+    for n, deg in R.PITCH_FACING.items():
+        for shop, fn in shops.items():
+            sprites["%s_pitch_%d" % (shop, n)] = (lambda fn=fn, n=n, deg=deg: lambda: R.refit(fn(on_pitch=True, number=n), deg))()
+        sprites["pitch_empty_%d" % n] = (lambda n=n: lambda: model_pitch_empty(n))()
+        for k in ("veg", "chai", "sweets", "meals"):
+            sprites["newcomer_%s_pitch_%d" % (k, n)] = (lambda k=k, n=n, deg=deg: lambda: R.refit(model_newcomer_cart(k, True, n), deg))()
+    for k in ("veg", "chai", "sweets", "meals"):
+        sprites["newcomer_%s_cart_s" % k] = (lambda k=k: lambda: model_newcomer_cart(k))()
+    bases = {name: name for name in sprites}
+    # The six new pictures of a shop not yet open (spec 032 §3.11): each held to a finished picture's frame and anchor.
+    for shop, fn in (("veg_stall", lambda: model_veg_shed("building")), ("tea_stall", lambda: model_tea_counter(on_pitch=False, stage="building")),
+                     ("sweet_shop", lambda: model_sweet_shop(on_pitch=False, stage="building"))):
+        sprites[shop + "_building_s"] = fn
+        bases[shop + "_building_s"] = shop + "_s"
+    for n, deg in R.PITCH_FACING.items():
+        sprites["pitch_building_%d" % n] = (lambda n=n, deg=deg: lambda: R.refit(model_pitch_building(n), deg))()
+        bases["pitch_building_%d" % n] = "tea_stall_pitch_%d" % n
+    sprites["kiln_smoke"] = lambda: smoke("kilnSmoke", KILN_CHIMNEY, R.BUILDING_SCALE * R.MILL_SCALE,
+                                          ((0.0, 0.026, 0.026), (0.008, 0.07, 0.036), (0.026, 0.118, 0.047), (0.054, 0.166, 0.056), (0.09, 0.206, 0.06)), 0.42, 190.0, 7)
+    sprites["kitchen_smoke"] = lambda: smoke("kitchenSmoke", RESTAURANT_CHIMNEY, R.BUILDING_SCALE * R.VILLAGE_SCALE,
+                                             ((0.0, 0.018, 0.016), (0.007, 0.048, 0.023), (0.022, 0.08, 0.029), (0.043, 0.108, 0.032)), 0.78, 120.0, 11)
+    bases["kiln_smoke"] = bases["kitchen_smoke"] = None
+    return sprites, bases

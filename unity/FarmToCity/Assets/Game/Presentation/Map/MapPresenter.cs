@@ -1023,6 +1023,8 @@ namespace Game.Presentation.Map
         public Hit Pick(Vector2 w)
         {
             if (!_built) return Hit.None;
+            Hit panel = PickRoofPanel(w);
+            if (panel.Kind != HitKind.None) return panel;
             // A tree is hit on its canopy; an empty planting spot (only drawn on the player's land) on the ground ring and its peg.
             foreach (KeyValuePair<long, Spot> kv in _slots)
                 if (kv.Value.Renderer.enabled && Vector2.Distance(w, _slotWorld[kv.Key] + new Vector2(0, kv.Value.Empty ? 0.02f : 0.17f)) < (kv.Value.Empty ? 0.11f : 0.16f))
@@ -1036,6 +1038,8 @@ namespace Game.Presentation.Map
                 if (Vector2.Distance(w, (Vector2)kv.Value.transform.position + new Vector2(0, 0.12f * HandHutScale)) < 0.16f * HandHutScale) return new Hit(HitKind.HandHut, kv.Key);
             foreach (KeyValuePair<long, SpriteRenderer> kv in _sites)
                 if (Vector2.Distance(w, (Vector2)kv.Value.transform.position + new Vector2(0, 0.12f * HandHutScale)) < 0.16f * HandHutScale) return new Hit(HitKind.HandHut, -kv.Key);
+            Hit stall = PickPitch(w);
+            if (stall.Kind != HitKind.None) return stall;
             // A village building is hit on its walls and roof, which stand over the acre behind it (spec 010 §3.3): the nearest wins.
             int place = -1;
             float best = 0.24f;

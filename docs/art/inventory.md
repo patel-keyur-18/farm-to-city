@@ -1,8 +1,8 @@
 # Art inventory (2026-11-26, US-271)
 
-Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-business-hub`. Written for the graphics redesign (ADR 0172 §7, spec 032). Sprites are rendered in Blender by `tools/blender/render.py` into `unity/FarmToCity/Assets/Resources/Art/Blender/` (imported uncompressed, max 2048 px); a few things are drawn in code.
+Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-business-hub`. Written for the graphics redesign (ADR 0172 §7, spec 032). Sprites are rendered in Blender by `tools/blender/render.py` into `unity/FarmToCity/Assets/Resources/Art/Blender/` (imported uncompressed in the Editor and ASTC 4×4 on iOS since US-283, max 2048 px, the hills 4,096); a few things are drawn in code.
 
-**605 Blender sprites** in 10 categories as counted at US-271, plus the things drawn in code (section K). The redesign has added sprites since (`sprites.json` holds 639 on 2026-11-28); sections D, E and H are brought up to date to US-277, the other sections' counts are US-271's.
+**605 Blender sprites** in 10 categories as counted at US-271, plus the things drawn in code (section K). The redesign has added and deleted sprites since (`sprites.json` holds 566 on 2026-12-01); sections D and E are brought up to date to US-277, F to US-278, G to US-279 and H to US-280, the other sections' counts are US-271's.
 
 | Category | Sprites |
 | --- | --- |
@@ -11,9 +11,9 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 | C. Trees and orchards | 22 |
 | D. People and portraits | 139 |
 | E. Animals, vehicles and machines | 20 |
-| F. Your farm: houses, sheds, stores, water | 50 |
-| G. Your businesses and stalls | 93 |
-| H. The village and town | 83 |
+| F. Your farm: houses, sheds, stores, water | 49 (current to US-278) |
+| G. Your businesses and stalls | 59 (current to US-279) |
+| H. The village and town | 45 (current to US-280) |
 | I. Icons | 76 |
 | J. Effects and markers | 7 |
 | K. Drawn in code | 8 kinds (below) |
@@ -124,106 +124,51 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 - **village_buffalo** (1, moved from H by US-277): `village_buffalo`
 - **village_cow** (1, moved from H by US-277): `village_cow`
 
-## F. Your farm: houses, sheds, stores, water (50)
+## F. Your farm: houses, sheds, stores, water (49, current to US-278)
 
-- **canal_end** (1): `canal_end`
-- **canal** (1): `canal_x`
-- **canal_x** (1): `canal_x_dry`
-- **cattle_manger** (1): `cattle_manger`
-- **cattle_shed** (2): `cattle_shed`, `cattle_shed_building`
-- **chaff_cutter** (1): `chaff_cutter`
-- **channel_gate** (1): `channel_gate`
-- **channel** (1): `channel_y`
-- **channel_y** (1): `channel_y_dry`
-- **chhappar** (1): `chhappar`
-- **cold_store** (1): `cold_store`
-- **compost_pit** (3): `compost_pit_0`, `compost_pit_1`, `compost_pit_2`
-- **drip** (1): `drip`
-- **family_house** (8): `family_house_building_e`, `family_house_building_n`, `family_house_building_s`, `family_house_building_w`, `family_house_e`, `family_house_n`, `family_house_s`, `family_house_w`
-- **granary** (1): `granary`
-- **hand_hut** (2): `hand_hut`, `hand_hut_building`
-- **haystack** (1): `haystack`
-- **hut** (1): `hut`
-- **pucca_house** (8): `pucca_house_building_e`, `pucca_house_building_n`, `pucca_house_building_s`, `pucca_house_building_w`, `pucca_house_e`, `pucca_house_n`, `pucca_house_s`, `pucca_house_w`
-- **pump_outlet** (1): `pump_outlet`
-- **silage_pit** (1): `silage_pit`
-- **solar_panel** (1): `solar_panel`
-- **straw_stack** (4): `straw_stack_empty`, `straw_stack_high`, `straw_stack_low`, `straw_stack_mid`
-- **tubewell** (1): `tubewell`
-- **tulsi** (1): `tulsi`
-- **water_trough** (1): `water_trough`
-- **well** (1): `well`
-- **well_pump** (1): `well_pump`
-- **woodpile** (1): `woodpile`
+- **canal** (15): `canal_x` and its 12 frames `canal_x_0` to `canal_x_11`, `canal_x_dry`, `canal_end`
+- **field water** (5): `channel_y`, `channel_y_dry`, `channel_gate`, `drip`, `pump_outlet`
+- **water sources** (4): `well`, `well_pump`, `tubewell`, `solar_panel` (on a roof)
+- **yard and hands** (5): `hut`, `hand_hut`, `hand_hut_building`, `tulsi`, `woodpile`
+- **houses** (4, all facing south): `family_house_s`, `family_house_building_s`, `pucca_house_s`, `pucca_house_building_s`
+- **cattle yard** (13): `cattle_shed`, `cattle_shed_building`, `cattle_manger`, `water_trough`, `straw_stack_empty`, `straw_stack_low`, `straw_stack_mid`, `straw_stack_high`, `compost_pit_0`, `compost_pit_1`, `compost_pit_2`, `silage_pit`, `chaff_cutter` (sheets only)
+- **stores and shelter** (3): `granary` (sheets only), `cold_store` (sheets only), `chhappar` (neighbours' farmsteads)
 
-## G. Your businesses and stalls (93)
+Deleted at US-278 (never drawn): the house pictures facing e, n and w (12) and `haystack`. `village_haystack` and `village_charpai` (section H) were redrawn at US-278.
 
-- **bakery** (8): `bakery_building_e`, `bakery_building_n`, `bakery_building_s`, `bakery_building_w`, `bakery_e`, `bakery_n`, `bakery_s`, `bakery_w`
-- **brick_kiln** (8): `brick_kiln_building_e`, `brick_kiln_building_n`, `brick_kiln_building_s`, `brick_kiln_building_w`, `brick_kiln_e`, `brick_kiln_n`, `brick_kiln_s`, `brick_kiln_w`
-- **dairy** (8): `dairy_building_e`, `dairy_building_n`, `dairy_building_s`, `dairy_building_w`, `dairy_e`, `dairy_n`, `dairy_s`, `dairy_w`
-- **flour_mill** (8): `flour_mill_building_e`, `flour_mill_building_n`, `flour_mill_building_s`, `flour_mill_building_w`, `flour_mill_e`, `flour_mill_n`, `flour_mill_s`, `flour_mill_w`
-- **kirana** (11): `kirana_building_e`, `kirana_building_n`, `kirana_building_s`, `kirana_building_w`, `kirana_e`, `kirana_n`, `kirana_pitch_1`, `kirana_pitch_2`, `kirana_pitch_3`, `kirana_s`, `kirana_w`
-- **newcomer_chai** (4): `newcomer_chai_cart_s`, `newcomer_chai_pitch_1`, `newcomer_chai_pitch_2`, `newcomer_chai_pitch_3`
-- **newcomer_meals** (4): `newcomer_meals_cart_s`, `newcomer_meals_pitch_1`, `newcomer_meals_pitch_2`, `newcomer_meals_pitch_3`
-- **newcomer_sweets** (4): `newcomer_sweets_cart_s`, `newcomer_sweets_pitch_1`, `newcomer_sweets_pitch_2`, `newcomer_sweets_pitch_3`
-- **newcomer_veg** (4): `newcomer_veg_cart_s`, `newcomer_veg_pitch_1`, `newcomer_veg_pitch_2`, `newcomer_veg_pitch_3`
-- **pitch_empty** (3): `pitch_empty_1`, `pitch_empty_2`, `pitch_empty_3`
-- **restaurant** (11): `restaurant_building_e`, `restaurant_building_n`, `restaurant_building_s`, `restaurant_building_w`, `restaurant_e`, `restaurant_n`, `restaurant_pitch_1`, `restaurant_pitch_2`, `restaurant_pitch_3`, `restaurant_s`, `restaurant_w`
-- **sweet_shop** (4): `sweet_shop_pitch_1`, `sweet_shop_pitch_2`, `sweet_shop_pitch_3`, `sweet_shop_s`
-- **tea_stall** (4): `tea_stall_pitch_1`, `tea_stall_pitch_2`, `tea_stall_pitch_3`, `tea_stall_s`
-- **tuition** (8): `tuition_building_e`, `tuition_building_n`, `tuition_building_s`, `tuition_building_w`, `tuition_e`, `tuition_n`, `tuition_s`, `tuition_w`
-- **veg_stall** (4): `veg_stall_pitch_1`, `veg_stall_pitch_2`, `veg_stall_pitch_3`, `veg_stall_s`
+## G. Your businesses and stalls (59)
 
-## H. The village and town (83)
+Current to US-279. All realistic at 8× (`tools/blender/real_business.py`). Every one is drawn by the game.
 
-- **place_banyan** (1): `place_banyan`
-- **place_chemist** (1): `place_chemist`
-- **place_clinic_plot** (1): `place_clinic_plot`
-- **place_collection_plot** (1): `place_collection_plot`
-- **place_council_hall** (1): `place_council_hall`
-- **place_dealer** (1): `place_dealer`
-- **place_drains_plot** (1): `place_drains_plot`
-- **place_generator_plot** (1): `place_generator_plot`
-- **place_grid_plot** (1): `place_grid_plot`
-- **place_grocery** (1): `place_grocery`
-- **place_hall_plot** (1): `place_hall_plot`
-- **place_house** (2): `place_house_0`, `place_house_1`
-- **place_playground_plot** (1): `place_playground_plot`
-- **place_pond** (1): `place_pond`
-- **place_quarters_plot** (1): `place_quarters_plot`
-- **place_school_plot** (1): `place_school_plot`
-- **place_tea_stall** (1): `place_tea_stall`
-- **place_temple** (1): `place_temple`
-- **place_tower_plot** (1): `place_tower_plot`
-- **place_watchman_plot** (1): `place_watchman_plot`
-- **village_banyan** (1): `village_banyan`
-- **village_charpai** (1): `village_charpai`
-- **village_chemist** (4): `village_chemist_e`, `village_chemist_n`, `village_chemist_s`, `village_chemist_w`
-- **village_clinic** (2): `village_clinic_building_e`, `village_clinic_e`
-- **village_collection** (1): `village_collection_e`
-- **village_council_hall** (4): `village_council_hall_e`, `village_council_hall_n`, `village_council_hall_s`, `village_council_hall_w`
-- **village_dairy** (4): `village_dairy_e`, `village_dairy_n`, `village_dairy_s`, `village_dairy_w`
-- **village_dealer** (4): `village_dealer_e`, `village_dealer_n`, `village_dealer_s`, `village_dealer_w`
-- **village_drains** (1): `village_drains_e`
-- **village_generator** (2): `village_generator_e`, `village_generator_off_e`
-- **village_grid** (1): `village_grid_e`
-- **village_grocery** (4): `village_grocery_e`, `village_grocery_n`, `village_grocery_s`, `village_grocery_w`
-- **village_hall** (1): `village_hall_e`
-- **village_handpump** (1): `village_handpump`
-- **village_haystack** (1): `village_haystack`
-- **village_house_0** (4): `village_house_0_e`, `village_house_0_n`, `village_house_0_s`, `village_house_0_w`
-- **village_house_1** (4): `village_house_1_e`, `village_house_1_n`, `village_house_1_s`, `village_house_1_w`
-- **village_house_2** (4): `village_house_2_e`, `village_house_2_n`, `village_house_2_s`, `village_house_2_w`
-- **village_peepal** (1): `village_peepal`
-- **village_playground** (1): `village_playground_e`
-- **village_pond** (1): `village_pond`
-- **village_quarters** (2): `village_quarters_building_e`, `village_quarters_e`
-- **village_school** (2): `village_school_building_e`, `village_school_e`
-- **village_tea_stall** (4): `village_tea_stall_e`, `village_tea_stall_n`, `village_tea_stall_s`, `village_tea_stall_w`
-- **village_temple** (4): `village_temple_e`, `village_temple_n`, `village_temple_s`, `village_temple_w`
-- **village_tower** (1): `village_tower_e`
-- **village_tree** (1): `village_tree`
-- **village_watchman** (1): `village_watchman_e`
+- **on your acre, open** (10): `flour_mill_s`, `bakery_s`, `dairy_s`, `brick_kiln_s`, `tuition_s`, `restaurant_s`, `kirana_s`, `veg_stall_s`, `tea_stall_s`, `sweet_shop_s`
+- **on your acre, being built (the three small shops new at US-279)** (10): `flour_mill_building_s`, `bakery_building_s`, `dairy_building_s`, `brick_kiln_building_s`, `tuition_building_s`, `restaurant_building_s`, `kirana_building_s`, `veg_stall_building_s`, `tea_stall_building_s`, `sweet_shop_building_s`
+- **veg_stall on the square** (3): `veg_stall_pitch_1`, `veg_stall_pitch_2`, `veg_stall_pitch_3`
+- **tea_stall on the square** (3): `tea_stall_pitch_1`, `tea_stall_pitch_2`, `tea_stall_pitch_3`
+- **sweet_shop on the square** (3): `sweet_shop_pitch_1`, `sweet_shop_pitch_2`, `sweet_shop_pitch_3`
+- **restaurant on the square** (3): `restaurant_pitch_1`, `restaurant_pitch_2`, `restaurant_pitch_3`
+- **kirana on the square** (3): `kirana_pitch_1`, `kirana_pitch_2`, `kirana_pitch_3`
+- **pitches, empty and being set up (set-up new at US-279; one for any shop)** (6): `pitch_empty_1`, `pitch_empty_2`, `pitch_empty_3`, `pitch_building_1`, `pitch_building_2`, `pitch_building_3`
+- **newcomer_veg** (4): `newcomer_veg_pitch_1`, `newcomer_veg_pitch_2`, `newcomer_veg_pitch_3`, `newcomer_veg_cart_s`
+- **newcomer_chai** (4): `newcomer_chai_pitch_1`, `newcomer_chai_pitch_2`, `newcomer_chai_pitch_3`, `newcomer_chai_cart_s`
+- **newcomer_sweets** (4): `newcomer_sweets_pitch_1`, `newcomer_sweets_pitch_2`, `newcomer_sweets_pitch_3`, `newcomer_sweets_cart_s`
+- **newcomer_meals** (4): `newcomer_meals_pitch_1`, `newcomer_meals_pitch_2`, `newcomer_meals_pitch_3`, `newcomer_meals_cart_s`
+- **chimney smoke (new at US-279; drawn only while the chimney is in use)** (2): `kiln_smoke`, `kitchen_smoke`
+
+Deleted at US-279 (never drawn): the e, n and w views of the mill, bakery, dairy, kiln, tuition centre, restaurant and kirana, open and being built (42).
+
+## H. The village and town (45)
+
+Current to US-280. All realistic at 8× (`tools/blender/real_village.py`; the trees `real_trees.py`, the haystack and charpai `real_farm.py`). Every one is drawn. The tethered `village_cow` and `village_buffalo` are in section E. The old village's two wells use the farm's `well` (section F).
+
+- **the village's shops and public buildings (a building's screen shows the same picture)** (7): `village_grocery_s`, `village_chemist_e`, `village_dealer_e`, `village_tea_stall_s`, `village_temple_e`, `village_council_hall_s`, `village_dairy_e`
+- **house views (the village house, the old village and the neighbours' farmsteads)** (4): `village_house_0_s`, `village_house_0_e`, `village_house_1_e`, `village_house_2_s`
+- **school, clinic, doctor's quarters and civic buildings** (9): `village_school_e`, `village_school_building_e`, `village_clinic_e`, `village_clinic_building_e`, `village_quarters_e`, `village_quarters_building_e`, `village_watchman_e`, `village_hall_e`, `village_playground_e`
+- **the town's works (the generator without smoke once the grid came)** (6): `village_tower_e`, `village_generator_e`, `village_generator_off_e`, `village_grid_e`, `village_drains_e`, `village_collection_e`
+- **empty plots (map and screens)** (11): `place_school_plot`, `place_clinic_plot`, `place_quarters_plot`, `place_watchman_plot`, `place_hall_plot`, `place_playground_plot`, `place_tower_plot`, `place_generator_plot`, `place_grid_plot`, `place_drains_plot`, `place_collection_plot`
+- **pond, hand pump, trees and yard things (the trees from US-275, the haystack and charpai from US-278)** (7): `village_pond`, `village_handpump`, `village_banyan`, `village_peepal`, `village_tree`, `village_haystack`, `village_charpai`
+- **the banyan's panel picture (US-275)** (1): `place_banyan`
+
+Deleted at US-280: the 28 views never drawn (3 each of the chemist, input dealer, grocer, village tea stall, temple and council hall, 8 house views and 2 of the co-op dairy), `village_dairy_s` and the 9 screen-only `place_` pictures.
 
 ## I. Icons (76)
 
@@ -319,7 +264,7 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 - **The contact shadow** under people, animals and props (`SpriteBank.ContactShadow`).
 - **The selection ring** and the **lit acre** for placing (`SpriteBank.SelectionRing`, `TileFill`).
 - **The guide arrow** of the first session (`SpriteBank.GuideArrow`).
-- **The overlays:** each overlay's tint in five steps, the smoke's red hatch, the Overlays button's picture (`MapPresenter.Overlays`, `SpriteBank.OverlayHatch`, `OverlaysIcon`).
+- **The overlays:** each overlay's tint in five steps, the smoke's red hatch, the Overlays button's picture (`MapPresenter.Overlays`, `SpriteBank.OverlayHatch`, `OverlaysIcon`; the button's picture is spec 033's US-285).
 - **The HUD and sheets:** UI Toolkit panels, pills, buttons and badges in the game's colours (`UiKit`), the Baloo 2 and Noto Sans fonts (ADR 0036, 0038).
 - **Fly-to icons** and bounces (`Fx`, `Tweens`): they reuse the icons above.
 

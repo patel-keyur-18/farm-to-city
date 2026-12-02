@@ -799,7 +799,7 @@ The map is the home screen, and any lever is at most three taps away. The UI its
 
 **Accessibility.** Colour-blind-safe overlay palettes, scalable text, reduced-motion mode, haptic feedback that can be switched off, and full play without audio.
 
-**Localisation.** English first, with Hindi and other languages after launch. All text lives in string tables from day one, and numbers format by locale.
+**Localisation.** English only (the owner, 2026-12-02, ADR 0194). All text lives in string tables from day one, and numbers format by locale.
 
 ## Offline play and saves
 
@@ -1007,7 +1007,7 @@ The look is a realistic valley drawn as 2D isometric sprites: physically lit Ble
 - **Motion and feedback (Hay Day-like).** Every action answers with motion: a tapped field or building bounces (squash and stretch), harvested items and coins fly along a curve to the store or the wallet, numbers count up instead of jumping, and panels slide and scale in with easing, never snapping. All of it is driven by code (tweens on transforms and UI Toolkit elements, ADR 0017), not hand-made animation clips, and it reads only from domain events and state, so the simulation never waits on an animation. Spec 008 (HUD) defines the motion catalogue (which event triggers which motion, durations, easing curves), and the art style check (F00.6) includes a short motion sample alongside the still screenshot.
 - **Audio.** The soundscape grows with the town: birds and cart wheels, then market chatter, then traffic and construction. Adaptive music changes by season and era. Satisfying feedback sounds for a harvest, a sale or a coin count. Rain on the roofs and distant thunder follow the weather (ADR 0083); taps and sheets stay silent (ADR 0044).
 - **Moments that matter.** The first settler arrives, the first child is born, the first child learns to read at the school, the year-end Almanac. Each gets a short animated vignette and music.
-- **Sourcing.** Zero budget (ADR 0007). Allowed licences are CC0, CC-BY (with a credits screen) and the Unity Asset Store licence, plus SIL OFL for fonts only (Baloo 2 for headings and buttons, Noto Sans for body text, with Noto Sans Devanagari for Hindi; ADR 0036, 0038). CC-BY-SA, non-commercial and personal-use-only assets are never used. Every third-party asset is logged in `ASSETS_LICENSES.md`. AI-generated images are for concepts only. Audio comes from CC0 sources.
+- **Sourcing.** Zero budget (ADR 0007). Allowed licences are CC0, CC-BY (with a credits screen) and the Unity Asset Store licence, plus SIL OFL for fonts only (Baloo 2 for headings and buttons, Noto Sans for body text; ADR 0036, 0038). CC-BY-SA, non-commercial and personal-use-only assets are never used. Every third-party asset is logged in `ASSETS_LICENSES.md`. AI-generated images are for concepts only. Audio comes from CC0 sources.
 
 **Monetisation**
 

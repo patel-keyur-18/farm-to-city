@@ -9,7 +9,8 @@ namespace Game.Presentation.Map
     /// Irrigation on the map (spec 013 §3.1, ADR 0087; art approved by the owner 2026-11-04): the minor canal along its tile edge,
     /// ending in a headwall at the village lane, in place of the bunds and hedges there; a lined channel on a channelled field's west
     /// edge with a low gate where it leaves the canal; drip lines under a field's crop; a cement outlet at the back corner of each
-    /// pumped field; the borewell's small pump room at its field's back corner; the pump on the well's parapet. Offsets are
+    /// pumped field; the borewell's small pump room at its field's back corner; the pump on the well's parapet; a solar panel on a roof
+    /// (the well pump's on yours, the borewell's on its pump room). Offsets are
     /// render.py's world units from the acre's centre (+x lower right, +y upper right on screen). The canal and a channel are drawn
     /// dry when they carry no water (the canal's dry season; a channel's fee unpaid or cut off; owner, 2026-11-04).
     /// </summary>
@@ -70,23 +71,52 @@ namespace Game.Presentation.Map
             _irrigationFor = k;
             foreach (SpriteRenderer r in _irrigation) Destroy(r.gameObject);
             _irrigation.Clear();
+            _roofPanels.Clear();
 
             bool pump = false;
             foreach (BuildingVm b in map.Buildings)
             {
-                if (b.DefId == "pump") { pump = true; if (map.SolarPump) Irrigation("solar_panel", b.TileId, new Vector2(0.30f, -0.18f), 0, 1f); } // beside the well (US-257)
+                if (b.DefId == "pump") pump = true;
                 if (b.DefId == "drip") Irrigation("drip", b.TileId, Vector2.zero, CropBase + Order(b.TileId, _width, 19), 1f);
                 if (b.DefId == "borewell")
                 {
-                    Irrigation("tubewell", b.TileId, new Vector2(-0.34f, 0.34f), 0, 0.8f);
-                    if (map.SolarBorewell) Irrigation("solar_panel", b.TileId, new Vector2(-0.10f, 0.40f), 0, 0.9f);
+                    Irrigation("tubewell", b.TileId, BorewellRoom, 0, 0.8f);
+                    if (map.SolarBorewell) { Vector3 room = OnTile(b.TileId, BorewellRoom); RoofPanel(room + (Vector3)PanelOnPumpRoom, Order(b.TileId, _width, 45, room.y - TileCentre(b.TileId).y), 0.75f, new Hit(HitKind.Tile, b.TileId)); }
                 }
             }
+            if (pump && map.SolarPump) // the well pump's panel lies on your roof (the owner, 2026-11-29)
+                foreach (SpriteRenderer r in _buildings) if (r.name == "hut") RoofPanel(r.transform.position + (Vector3)PanelOnHut, r.sortingOrder, 1f, new Hit(HitKind.Hut, 0));
             foreach (TileVm t in map.Tiles)
                 if (t.Pumped && !HasBorewell(map, t.Id)) Irrigation("pump_outlet", t.Id, new Vector2(-0.24f, 0.24f), 0, 1f);
             if (_well == null) foreach (SpriteRenderer r in _buildings) if (r.name == "well") _well = r;
             Sprite well = SpriteBank.Rendered(pump ? "well_pump" : "well");
             if (_well != null && well != null) _well.sprite = well;
+        }
+
+        private static readonly Vector2 BorewellRoom = new Vector2(-0.34f, 0.34f);
+
+        // Where a solar panel lies on a roof, in world units from the building's own spot: on the founder's front thatch, on the pump room's slab.
+        private static readonly Vector2 PanelOnHut = new Vector2(-0.124f, 0.233f), PanelOnPumpRoom = new Vector2(0.017f, 0.084f);
+
+        // A tap on a roof panel opens what it lies on: it stands high, over a tree place or the acre behind.
+        private readonly List<KeyValuePair<Vector3, Hit>> _roofPanels = new List<KeyValuePair<Vector3, Hit>>();
+        private const float PanelMiddle = 0.054f, PanelReach = 0.10f; // above its anchor, and how near a tap counts, at full size
+
+        private Hit PickRoofPanel(Vector2 w)
+        {
+            foreach (KeyValuePair<Vector3, Hit> p in _roofPanels) // z holds the panel's scale
+                if (Vector2.Distance(w, new Vector2(p.Key.x, p.Key.y + PanelMiddle * p.Key.z)) < PanelReach * p.Key.z) return p.Value;
+            return Hit.None;
+        }
+
+        /// <summary>A solar panel on a roof, drawn just over the building under it.</summary>
+        private void RoofPanel(Vector3 pos, int under, float scale, Hit opens)
+        {
+            _roofPanels.Add(new KeyValuePair<Vector3, Hit>(new Vector3(pos.x, pos.y, scale), opens));
+            SpriteRenderer r = NewRenderer("solar_panel", SpriteBank.Rendered("solar_panel"), pos, under + 1);
+            r.transform.localScale = Vector3.one * scale;
+            r.color = _tint;
+            _irrigation.Add(r);
         }
 
         private static bool HasBorewell(MapVm map, int tile)

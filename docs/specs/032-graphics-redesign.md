@@ -114,6 +114,38 @@ The valley looks real: lime-washed houses with their brick showing through, a wh
 | Someone at work | The plough and the tractor at work have a man: a ploughman behind the plough team, drawn by the game from an existing person picture (he does not fit the plough's frame: 23% over its top at people's size), and a driver rendered into `tractor_cultivator` at 80% of other people's size. **As built (ADR 0189):** the tractor is open, with a bar behind the seat (a roof hid the driver's face and raising it broke AC-1); the ploughman is at people's size. Parked machines and the screens' equipment pictures have nobody. On a festival's day nobody works (ADR 0147), so no machine is drawn at work: the tractor stays parked and the bullocks rest (the sprint's review, ADR 0190). He is a picture only: not one of your people (a tap on the ploughman opens the field). Both wear the farm hand's clothes. | The owner, 2026-11-28: realistic work needs somebody at it. |
 | Not now | Hiring or assigning a person to a plough or tractor (and asking you to hire first when nobody is free) is a game rule: backlog until the whole redesign is done, then its own spec (amends spec 013). | The owner, 2026-11-28: art only for now. |
 
+### 3.10 Your farm (US-278)
+
+| Rule | Behaviour | Why |
+| --- | --- | --- |
+| Pictures never drawn | **Deleted, 13:** `family_house`, `family_house_building`, `pucca_house` and `pucca_house_building` facing e, n and w (12: every house plot and the labour quarters face south, as do the sheets and the placement ghost), and `haystack` (no code asks for it, ADR 0064). Their PNGs, manifest rows, rows of `docs/art/sprite-world-sizes.json` and render-script entries go; the models stay in the scripts. | The owner, 2026-11-29: nothing on screen changes, and no preview could show them. |
+| The canal flows | The minor canal in water is 12 frames at 10 a second, as the river (§3.6): each leads into the next and frame 11 into 0, and neighbouring segments meet; reduced motion holds frame 0. The dry canal, both field channels (wet and dry), and the water at the pump outlet and the tube-well stay still pictures. No shader or particles. | The owner, 2026-11-29: the canal runs beside the flowing river; a channel's water is about 12 phone pixels wide at the default view (the canal's about 23), too small for its movement to show. About 4.6 MB more. |
+| Solar panels on roofs | A pump's panel lies on a roof, drawn just over the building: the well pump's on the founder's front thatch, the borewell's on its pump room's slab. One picture (`solar_panel`, a flat roof mount; no legs or post). A tap on a panel opens what it lies on: *You and your family* (as a tap on the hut) or the borewell's field. | The owner, 2026-11-29, reviewing Preview 31. Without the tap rule a panel's tap opened the tree place or acre behind it. |
+| Beside the houses | `village_haystack` and `village_charpai` are redrawn here (moved from US-280), and so look new wherever they stand. A homestead acre keeps the shade tree and the charpai, at (0.06, −0.40) on the open front between the courtyards; **no haystack** there: at full size it fits nowhere clear of two houses (today's covered the right-hand house with 23% of its picture), and the families keep no cattle. | The owner, 2026-11-29: the old pictures beside the houses overlapped them. |
+| A grander founder's house | Not in this redesign: the founder's house upgrades (hut, pucca house, grand haveli) are a game rule with its own spec after the art work (F21.4, "After the redesign"). | The owner, 2026-11-29 (option A). |
+
+### 3.11 Your businesses and stalls (US-279)
+
+| Rule | Behaviour | Why |
+| --- | --- | --- |
+| Pictures the game draws | 51: ten businesses on your own acre seen from the front (`_s`), the half-built mill, bakery, dairy, kiln, tuition centre, restaurant and kirana (7), your five shops on the square's three pitches (15), the empty pitches (3), newcomers on pitches (12) and their carts (4). The same files are the sheets', the placement ghost's, the HUD's Businesses button (the mill), the town halwai's (the sweet shop) and the town dhaba's (the restaurant) pictures. | The plan check (US-279): every path that names a business picture. |
+| Pictures never drawn | **Deleted, 42:** the e, n and w views of `flour_mill`, `bakery`, `dairy`, `brick_kiln`, `tuition`, `restaurant`, `kirana` and of their `_building` pictures. Their PNGs, manifest rows and size-table rows go; the models stay in the scripts. | The owner, 2026-12-01: nothing on screen changes, and no preview could show them. |
+| Smoke only while working | The kiln and the restaurant are drawn with no smoke, and the kiln with no glow. A still smoke picture appears over the chimney only while it is in use: the kiln while it can fire (open, its worker at work in working hours, not the Monsoon, room in the yard, money for fuel); the restaurant, **on your own acre only**, while it serves lunch or dinner, with smaller, lighter smoke. The pitch restaurant's painted puff goes. No particles or shader; reduced motion changes nothing (nothing moves). | The owner, 2026-12-01: the painted smoke showed at night, in the Monsoon and with a full yard. |
+| Nothing unfinished looks finished | A shop being built never draws its finished picture. **6 new pictures:** `veg_stall_building_s`, `tea_stall_building_s`, `sweet_shop_building_s` on your acre, and `pitch_building_1` to `_3`, one a pitch for all five shops (bamboo poles, rolled cloth, crates, the pitch's number). Their sheets and rows show the acre's half-built picture, a pitch shop's too (as the restaurant's and kirana's do). Each keeps a finished picture's frame and anchor. | The owner, 2026-12-01: a sweet shop looked ready for 36 hours before it could sell. |
+| A tap on a pitch | A tap on a pitch's picture (empty, your shop or a newcomer's) opens the square, whose rows open your shop (**See**). It is checked before the village buildings' tap areas; their own pictures still open them. | The owner, 2026-12-01: the open vegetable stall on pitch I opened the village tea stall, and at its foot the school. |
+| Rules and saves | The view model only reads state: no sim, rule, balance or save change; golden replays do not move. | Art and UX only. |
+
+### 3.12 The village and town (US-280)
+
+| Rule | Behaviour | Why |
+| --- | --- | --- |
+| Map pictures | 39 re-rendered: 28 village pictures (the village's shops and public buildings, the four farmstead house views, the pond, the hand pump, the school, clinic and doctor's quarters with their half-built pictures, the watchman's post, hall and playground, the tower, the generator on and off, the grid, drains and collection post) and the 11 empty plots. The generator keeps its smoke while it runs (until the grid), as the sim counts it. | The plan check (US-280): every path that names a village picture. |
+| Views never drawn | **Deleted, 28:** 3 each of the chemist, council hall, input dealer, grocer, village tea stall and temple, 8 of the three house designs and 2 of the co-op dairy. PNGs, manifest rows and size-table rows go; the models stay in the scripts. | The owner, 2026-12-01: nothing on screen changes, and no preview could show them. |
+| Screens show the map's picture | A village place's screen, and every row that shows a village building, uses the same picture as the map, except the co-op dairy's sheet (its milk can) and the banyan (its own panel picture). The old village's houses and wells get one too. The 9 `place_` screen pictures and `village_dairy_s` are deleted (the 11 `_plot` pictures stay; the banyan's is already new). Only which picture is loaded changes. | The owner, 2026-12-01: the screens would show buildings that no longer look like the real ones. |
+| The old village is drawn | Its five houses use the four farmstead house views and its two wells the farm's `well`; no new picture. The spare plot stays bare. Their places are previewed (ADR 0064). | The owner, 2026-12-01: spec 025's approved layout has them, and they were never drawn. |
+| Streets keep to the centre | The main street (between the centre's second and third rows, from the village lane) and the side lane (between its second and third columns) are measured from the centre's acres alone, as ADR 0061 laid them out. | A fault since the Township's ring (US-253): the old village's acres moved the side lane out of the centre and ran the main street across bare land. |
+| Rules and saves | No sim, rule, balance or save change; golden replays do not move. | Art and UX only. |
+
 ## 4. Data
 
 **Changed definitions** (`content/ui.json`, the map's look; not balance):
@@ -164,6 +196,18 @@ The map only, as in Preview 27's realistic column; every story shows a before an
 | AC-19 | The story toast asks only for a picture that is there: the person's portrait, or the Chronicle's scroll if the person is gone by then. | `ChronicleViewTests.Toast_PictureIsAlwaysThere` |
 | AC-20 | Every animal, vehicle and machine picture of §3.9 (20) is rendered at 8×. | `AnimalArtTests.EveryAnimalAndVehiclePictureIsRendered` (new, Sim.View.Tests) |
 | AC-21 | The plough team and the tractor with its cultivator, at work, have a man; the parked tractor and tempo have none; on a festival's day no machine is at work. The ploughman is on the map's view of the plough team only (the tractor's driver is in its render, so AC-20 and the preview cover him). | `EquipmentViewTests.Map` (extended: the plough team's ploughman picture, none on parked machines) |
+| AC-22 | Every farm picture the game draws (39 with `village_haystack` and `village_charpai`, and the canal's 12 frames) is rendered at 8×; the 13 never drawn are gone from the manifest and the files (US-278). | `FarmArtTests.EveryFarmPictureIsRenderedAt8x`, `NeverDrawnPicturesAreGone` (new, Sim.View.Tests) |
+| AC-23 | Only the river and the canal in water move: the dry canal, the channels and the pours stay still. The canal's 12 frames share one size and pivot and all differ; reduced motion holds frame 0. | `WaterFlowTests.OnlyTheRiverAndTheCanalInWaterFlow`, `EveryWaterFrameIsRenderedAtOneSizeAndPivot` (extended to the canal), `ReducedMotionHoldsFrameZero` |
+| AC-24 | The roof panels sit on their roofs and open what they lie on when tapped; the homestead acre's charpai stands clear of every house picture on both plots. | Editor: scripted touch and captures (Unity layout, no dotnet test); the clearance measured pixel by pixel at the plan |
+| AC-25 | Every business picture the game draws (51 of today's and the 6 new, and the smoke) is rendered at 8×; the 42 never drawn are gone from the manifest and the files (US-279). | `BusinessArtTests.EveryBusinessPictureIsRenderedAt8x`, `NeverDrawnPicturesAreGone` (new, Sim.View.Tests) |
+| AC-26 | A kiln smokes only while it can fire: not at night, in the Monsoon, with a full yard, with no worker or no money for fuel, or while being built. A restaurant smokes only on your own acre while serving. | `BusinessPictureTests.KilnSmokesOnlyWhileItCanFire`, `RestaurantSmokesOnlyWhileServingOnYourAcre` (new, Sim.View.Tests) |
+| AC-27 | A shop or business being built draws its half-built or set-up picture, on your acre and on each pitch, never its finished one. | `BusinessPictureTests.NothingBeingBuiltLooksFinished` (new, Sim.View.Tests) |
+| AC-28 | The smoke sits on its chimney, the businesses and pitches overlap nothing they stand beside, taps on a pitch's picture open the square (empty, a newcomer's, being built and open), and every other tap opens what it did, the village tea stall's, the school's, the banyan's, the pond's and the temple's own pictures included. | Editor: scripted touch and captures (Unity layout, no dotnet test) |
+| AC-29 | Every village picture the game draws (§3.12: 39) is rendered at 8×; the 28 views never drawn, `village_dairy_s` and the 9 `place_` screen pictures are gone from the manifest and the files. | `VillageArtTests.EveryVillagePictureIsRenderedAt8x`, `RemovedPicturesAreGone` (new, Sim.View.Tests) |
+| AC-30 | A village building's screen picture is its picture on the map. | `VillagePictureTests.EveryPlaceScreenShowsItsMapPicture` (new, Sim.View.Tests) |
+| AC-31 | Every place on the map but the spare plot has a picture that exists, the old village's houses and wells included. | `VillagePictureTests.EveryPlaceButTheSparePlotIsDrawn` (new, Sim.View.Tests) |
+| AC-32 | The main street and the side lane stay in the village centre, whatever other village acres the map has. | `VillagePictureTests.StreetsKeepToTheVillageCentre` (new, Sim.View.Tests) |
+| AC-33 | On the map nothing in the village, the old village or a neighbour's farmstead hides a house or a pitch, and taps open what they did. | Editor: scripted touch and captures (Unity layout, no dotnet test) |
 
 ## 9. Balancing hooks
 
@@ -172,7 +216,7 @@ None: no rule or number of the game changes.
 ## 10. Open questions
 
 - **ASTC 4×4 on fine detail** (wheat awns, saree borders): looked at on the phone at the device check; ASTC 5×5 or 6×6 for the ground if memory needs it.
-- **Spec 033 (the UI restyle)** written in Sprint 32: panels, buttons, fonts and icons to sit with the realistic map.
+- **Spec 033 (the UI restyle):** written and approved in Sprint 32 (ADR 0194).
 
 ## 11. Cut first
 
@@ -188,6 +232,6 @@ None: no rule or number of the game changes.
 | 31 | US-276 people and portraits: new 6-head bodies, walk and work frames, portraits (13); US-277 animals, vehicles and machines, with the neighbours' tethered cow and buffalo (3) | 16 |
 | 32 | US-278 your farm (6); US-279 businesses and stalls (6); US-280 the village and town (6); spec 033 written | 18 |
 | 33 | US-281 the map's code-drawn pictures (contact shadow, ring, lit acre, arrow, overlays) (2); US-282 effects, markers and the weather's look (3); the phase's device build; spec 033 reviewed | 5 + review |
-| 34–35 | The UI restyle (spec 033) | Sized in spec 033 |
+| 34–35 | The UI restyle (spec 033: US-284 8, US-285 6, US-286 5; the Overlays button's picture is US-285's) | 19 |
 
 Was 45 points over Sprints 30 to 32; now 55 over Sprints 30 to 33 (people +5 for new bodies, shadows +4 across buildings and trees (dropped by ADR 0183; the points stay as slack), the device check +2, US-281's icons moved to spec 033 −1). Phase 4 starts about three sprints later than ADR 0172 planned.

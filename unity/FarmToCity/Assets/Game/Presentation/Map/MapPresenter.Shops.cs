@@ -39,13 +39,13 @@ namespace Game.Presentation.Map
             foreach (BusinessVm b in map.Businesses)
                 if (b.Pitch >= 0 && b.Pitch < on.Length)
                 {
-                    on[b.Pitch] = b.TypeId;
+                    on[b.Pitch] = b.Picture; // half set up while it is being built (spec 032 §3.11)
                     _pitchOf[b.Id] = b.Pitch;
                 }
             for (int p = 0; p < map.Pitches && p < PitchAt.Length; p++)
             {
                 string newcomer = p < map.NewcomerOnPitch.Length ? map.NewcomerOnPitch[p] : null;
-                string name = on[p] != null ? on[p] + "_pitch_" + (p + 1) : newcomer != null ? "newcomer_" + newcomer + "_pitch_" + (p + 1) : "pitch_empty_" + (p + 1);
+                string name = on[p] != null ? on[p] : newcomer != null ? "newcomer_" + newcomer + "_pitch_" + (p + 1) : "pitch_empty_" + (p + 1);
                 Sprite s = SpriteBank.Rendered(name) ?? SpriteBank.Rendered("pitch_empty_" + (p + 1));
                 if (p == _pitches.Count)
                 {
@@ -62,6 +62,22 @@ namespace Game.Presentation.Map
                 pitch.color = _tint;
             }
             RefreshCart(map, animate);
+        }
+
+        /// <summary>
+        /// A tap on a pitch's picture (empty, yours or a newcomer's) opens the square, as its ground does (spec 032 AC-28). It is
+        /// checked before the village buildings: their wide circles reach over pitch I, which stands in front of the village tea stall.
+        /// The box is the stalls' drawn area from the pitch's spot; an empty pitch is only a low plinth.
+        /// </summary>
+        private Hit PickPitch(Vector2 w)
+        {
+            for (int p = 0; p < _pitches.Count; p++)
+            {
+                Vector2 d = w - (Vector2)_pitches[p].transform.position;
+                float top = _pitches[p].sprite != null && _pitches[p].sprite.name.StartsWith("pitch_empty_") ? 0.09f : 0.24f;
+                if (Mathf.Abs(d.x) < 0.14f && d.y > -0.07f && d.y < top) return new Hit(HitKind.Tile, _squareTile);
+            }
+            return Hit.None;
         }
 
         /// <summary>

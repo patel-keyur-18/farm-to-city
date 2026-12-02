@@ -151,9 +151,7 @@ def wheat_mats(toon):
     }
 
 
-SPRITES = {}
-for _f in R.FACINGS:
-    SPRITES["family_house_" + _f] = lambda f=_f: house(f)
+SPRITES = {"family_house_s": lambda: house("s")}   # your families' houses face south on every plot (US-278)
 
 
 # ---------------------------------------------------------------- the ground and boundaries (US-273): today's models, realistic
@@ -302,6 +300,36 @@ ANIMAL_SPRITES = A.install(R, S, P)
 SPRITES.update(ANIMAL_SPRITES)
 
 
+# ---------------------------------------------------------------- your farm: houses, sheds, stores, water, the cattle yard (US-278)
+
+_fspec = importlib.util.spec_from_file_location("real_farm", os.path.join(HERE, "real_farm.py"))
+F = importlib.util.module_from_spec(_fspec)
+sys.modules["real_farm"] = F
+_fspec.loader.exec_module(F)
+FARM_SPRITES, FARM_BASES = F.install(R, S, A, G)
+SPRITES.update(FARM_SPRITES)
+
+
+# ---------------------------------------------------------------- your businesses and stalls (US-279)
+
+_bspec = importlib.util.spec_from_file_location("real_business", os.path.join(HERE, "real_business.py"))
+B = importlib.util.module_from_spec(_bspec)
+sys.modules["real_business"] = B
+_bspec.loader.exec_module(B)
+BUSINESS_SPRITES, BUSINESS_BASES = B.install(R, S, A, G, F)
+SPRITES.update(BUSINESS_SPRITES)
+
+
+# ---------------------------------------------------------------- the village and town (US-280)
+
+_vspec = importlib.util.spec_from_file_location("real_village", os.path.join(HERE, "real_village.py"))
+V = importlib.util.module_from_spec(_vspec)
+sys.modules["real_village"] = V
+_vspec.loader.exec_module(V)
+VILLAGE_SPRITES, VILLAGE_BASES = V.install(R, S, A, G, F, B)
+SPRITES.update(VILLAGE_SPRITES)
+
+
 # ---------------------------------------------------------------- main
 
 def main():
@@ -319,8 +347,8 @@ def main():
             info.update({"name": name, "ppu": data["pixelsPerUnit"]})   # today's scale, said out loud: render.py skips whatever has its own ppu
         else:
             objs = smooth_plants(S.finish(SPRITES[name]()))
-            if name in CROP_SPRITES or name in TREE_SPRITES or name in PEOPLE_SPRITES or name in ANIMAL_SPRITES:
-                objs = C.hold_frame(name, objs, cam)
+            if name in CROP_SPRITES or name in TREE_SPRITES or name in PEOPLE_SPRITES or name in ANIMAL_SPRITES or name in FARM_SPRITES or BUSINESS_BASES.get(name) or name in VILLAGE_SPRITES:
+                objs = C.hold_frame(FARM_BASES.get(name) or BUSINESS_BASES.get(name) or VILLAGE_BASES.get(name) or name, objs, cam)
             info = R.frame_and_render(sc, cam, name, objs)
             info.update({"name": name, "ppu": PPU})
         manifest[name] = info
