@@ -15,7 +15,7 @@ The screens look like they belong to the valley: today's glossy cream-and-wood l
 
 **In (the owner's six decisions, 2026-12-02, ADR 0194):**
 - **Today's glossy look, recoloured (decision 1 as amended, ADR 0200):** decision 1 chose rendered materials (option B); the owner saw them in Preview 37 and chose instead to keep today's glossy, code-drawn look with today's thin borders, recoloured deeper to sit with the realistic map (Preview 38, recolour A). Layouts and sizes don't move. The one rendered piece is the madder ribbon behind a sheet's title (§3.1).
-- **The 77 icons (decision 2, option A):** goods and tools as rendered real objects, symbols with no object as small embossed medallions (§3.4). 76 icons are in `sprites.json` today; the Overlays button's picture, drawn in code, becomes the 77th (spec 032 moved it here).
+- **The 77 icons (decision 2, option A):** goods and tools as rendered real objects, symbols with no object as small enamel medallions, weather and stars rendered as themselves (§3.4, US-285 gaps 1 to 3). 76 icons are in `sprites.json` today; the Overlays button's picture, drawn in code, becomes the 77th (spec 032 moved it here).
 - **The fonts stay (decision 3, option A):** Baloo 2 Bold headings, Noto Sans body. **English only** (the owner, 2026-12-02): no Hindi, no Devanagari font (§3.3).
 - **Flat inside (decision 4, option A):** row cards, meters, charts and tables stay flat ink and colour (§3.2).
 - **The order (decision 5, option A):** frames first (US-284), then icons (US-285), then a pass over every screen (US-286), each starting with a preview the owner approves before code (§12).
@@ -69,7 +69,7 @@ The ribbon is the one rendered piece, by `tools/blender/real_ui.py` (Cycles, the
 | Meters | Flat bar, thin edge, the same fill colours | Readable at a glance |
 | Charts (trend, pie) | Flat colours on the paper | Same |
 | Tables and rows | Ink on cream, hairlines | Same |
-| Stars | The star medallions (§3.4) | They are icons |
+| Stars | The rendered brass stars (§3.4) | They are icons |
 
 ### 3.3 Fonts
 
@@ -79,9 +79,11 @@ Baloo 2 Bold (headings) and Noto Sans Regular and Bold (body) stay; no font file
 
 | Kind | Count | Look |
 | --- | --- | --- |
-| Goods | 33 (`icon_good_*`) | The real thing, rendered with the map's crop and fruit materials, three-quarter view on a clear background, a soft contact oval |
-| Tools, animals and objects | 28 (`icon_animal_*`, basket, bell, borewell, cart, channel, codex, coin, compost, deed, drip, fertiliser, flame, gear, letter, megaphone, menu, orders, pump, sack, sapling, savings, scroll, seed, solar panel, spray) | A rendered object: a brass bell, a brass cog, a silver coin, the cattle in portrait pose |
-| Medallions | 15 (7 weather, 3 stars, happiness, health, population, shield, close) | A round embossed brass or enamel medallion with the mark in relief, one silhouette so the set reads as a family at 56 units |
+| Goods | 33 (`icon_good_*`) | The real thing, rendered with the map's crop and fruit materials, three-quarter view on a clear background, a soft contact oval. Processed goods in what they are sold in: milk in the steel can, curd in a clay pot, ghee in a brass pot, paneer as a block on a steel plate, atta, bran and cattle feed in an open jute sack, rasgulla and laddoo on a thaal, pav on a tray, rusk stacked, straw, green fodder and berseem as tied bundles |
+| Tools, animals and objects | 28 (`icon_animal_*`, basket, bell, borewell, cart, channel, codex, coin, compost, deed, drip, fertiliser, flame, gear, letter, megaphone, menu, orders, pump, sack, sapling, savings, scroll, seed, solar panel, spray) | A rendered object: a brass bell, a brass cog, a silver coin. The cattle full body in three-quarter view from the map's own models (US-285 gap 4, A: the bullock's hump, the buffalo's bulk and the cow's patches tell them apart at 40 units) |
+| Weather | 7 (`icon_weather_*`) | **Rendered realistic weather, no disc** (US-285 gap 1, B): a sun, soft clouds, rain streaks, rime, lightning, on a clear background at today's size, so the HUD's time card keeps its look (ADR 0200) and the mark is not shrunk to fit a disc (40 of 72 units) |
+| Stars | 3 (`icon_star_0` to `_2`) | **Rendered brass stars, no disc** (US-285 gap 2, B): solid polished gold, faded pale matt brass, empty a dark star pressed in; full size, so a rating row at 34 units still reads as stars, not coins |
+| Medallions | 5 (happiness, health, population, shield, close) | A round enamel disc with a cream rim and the mark in relief (the markers' look, ADR 0196), one silhouette so the set reads as a family. **Health is a green cross on cream enamel** (US-285 gap 3, A): the red cross on white is the protected Red Cross emblem |
 | Overlays button | 1 (new) | A medallion with the layers mark; replaces the code-drawn picture |
 
 Sizes stay: 256 × 256 each (the biggest is drawn at 96 units, about 115 px on the iPhone 13, so 256 is 2.2× what is shown); 6.6 MB by `sprites.json`'s count for the 76 today, about 6.7 MB for the 77 after (the Overlays medallion adds 0.09 MB). `IconBank` names stay; the 76 files are replaced in place.
@@ -155,7 +157,7 @@ HUD: today's cards in the new colours; the round buttons with their words on cre
 | AC-1 | The rendered pieces of §3.1 (the ribbon) are rendered, no larger than 512 px, each with its slice borders, and the manifest matches the files. | `UiSkinTests.EveryFrameIsRenderedAndSliced` (new, Sim.View.Tests) |
 | AC-2 | Every text colour paired with a face colour in the skin has contrast ≥ 4.5:1. | `UiSkinTests.EveryTextPairPasses` |
 | AC-3 | The skin's frames take at most 5 MB (w × h × 4/3) and the 77 icons at most 6.8 MB. | `UiSkinTests.SkinMemoryUnderBudget` |
-| AC-4 | The 77 icons are rendered (`look` is `material`), 256 × 256, and the old ones are gone. | `IconArtTests.EveryIconIsMaterial` |
+| AC-4 | The 77 icons are rendered (`look` is `material`), 256 × 256, and the old ones are gone (no icon code left in `render.py`, `SpriteBank.OverlaysIcon` drawn from `icon_overlays`). The health medallion carries no red cross. | `IconArtTests.EveryIconIsMaterial` |
 | AC-5 | Every icon name the game asks for (goods ids, weather, stars, and every `"icon_…"` literal in the UI and `Sim.View`) exists in the manifest. | `IconArtTests.EveryAskedIconExists` |
 | AC-6 | No colour literal (`Painter.Hex(`, `new Color(`, a `style.backgroundColor` or `color` set from one) is written in the UI's code outside `UiKit` and the skin. | `UiSkinTests.NoColourOutsideTheSkin` |
 | AC-7 | No button title has a text outline. | `UiSkinTests.NoTextOutline` |
@@ -189,7 +191,7 @@ None.
 | Sprint | Story | Points |
 | --- | --- | --- |
 | 34 | **US-284 the skin:** `UiSkin`, every colour in the skin, today's glossy look recoloured (A), the ribbon (`real_ui.py`), the HUD's word tags, contrast; previews first (37 material, not taken; 38 recolour and HUD options); Editor pass on the HUD and ten key sheets | 8 |
-| 34 | **US-285 the 77 icons:** 33 goods, 28 objects, 15 medallions and the Overlays button; preview first | 6 |
+| 34 | **US-285 the 77 icons:** 33 goods, 28 objects, 7 weather, 3 stars, 5 medallions and the Overlays medallion (four gaps closed 2026-12-03); preview first | 6 |
 | 35 | **US-286 the pass over everything:** every sheet, toasts, cards, the letter, the away card, the guide, the Why? sheet; contrast; text sizes; the faint list pictures; `SheetLayoutCheck`; `RenderStats` with a sheet open | 5 |
 
 19 points over Sprints 34 and 35, with each sprint's end (checklist, independent review, pull request). Each story: plan check, preview approved, renders and code, the named tests, an Editor tour by scripted touch, then the owner's review. Sprint 35 also holds the phase's last Development build for the p95s, if the owner asks.
