@@ -131,7 +131,6 @@ namespace Game.Presentation.Map
         private SpriteRenderer _ring;
         private SpriteRenderer _arrow;
         private Hit _arrowHit = Hit.None;
-        private const float ArrowScale = 0.42f;
         private int _ringTile = -1;
         private Color _tint = Color.white;
         private bool _built;
@@ -293,7 +292,6 @@ namespace Game.Presentation.Map
             _ring = NewRenderer("ring", SpriteBank.SelectionRing, Vector3.zero, 9000);
             _ring.gameObject.SetActive(false);
             _arrow = NewRenderer("guideArrow", SpriteBank.GuideArrow, Vector3.zero, 9500);
-            _arrow.transform.localScale = Vector3.one * ArrowScale;
             _arrow.gameObject.SetActive(false);
             _built = true;
         }
@@ -900,7 +898,7 @@ namespace Game.Presentation.Map
 
         private readonly List<SpriteRenderer> _lit = new List<SpriteRenderer>();
 
-        /// <summary>While placing: a soft green ring on every acre the building may go on (spec 014 §3.13).</summary>
+        /// <summary>While placing: a soft green glow on every acre the building may go on (spec 014 §3.13, spec 032 §3.13).</summary>
         public void LightPlaces(IEnumerable<int> tiles)
         {
             ClearLit();
@@ -922,19 +920,14 @@ namespace Game.Presentation.Map
 
         private readonly List<SpriteRenderer> _smoke = new List<SpriteRenderer>();
 
-        /// <summary>While placing a kiln (US-243): a red wash and ring on every acre its smoke would reach, so the player sees what it touches before building.</summary>
+        /// <summary>While placing a kiln (US-243): a smoky veil with a red edge on every acre its smoke would reach, so the player sees what it touches before building (spec 032 §3.13).</summary>
         public void ShowSmoke(IEnumerable<int> tiles)
         {
             foreach (SpriteRenderer r in _smoke) Destroy(r.gameObject);
             _smoke.Clear();
             foreach (int t in tiles)
             {
-                SpriteRenderer fill = NewRenderer("smoke" + t, SpriteBank.TileFill, TileCentre(t), 9099);
-                fill.color = new Color(0.9f, 0.2f, 0.15f, 0.4f);
-                _smoke.Add(fill);
-                SpriteRenderer ring = NewRenderer("smokeRing" + t, SpriteBank.SelectionRing, TileCentre(t), 9099);
-                ring.color = new Color(0.8f, 0.15f, 0.1f, 0.9f);
-                _smoke.Add(ring);
+                _smoke.Add(NewRenderer("smoke" + t, SpriteBank.KilnSmoke, TileCentre(t), 9099));
             }
         }
 
@@ -1088,7 +1081,7 @@ namespace Game.Presentation.Map
             if (hit.Kind == HitKind.None) return;
             _arrow.transform.position = ArrowAt(hit);
             Bounce(hit);
-            Pop(_arrow.transform, ArrowScale);
+            Pop(_arrow.transform, 1f);
         }
 
         /// <summary>Just above what the arrow points at: a field's middle, a bed, the hut's roof.</summary>

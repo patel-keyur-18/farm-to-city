@@ -6,7 +6,7 @@ namespace Game.Presentation.Art
 {
     /// <summary>
     /// Every sprite of the map: Blender renders from <c>tools/blender/render.py</c> (ADR 0039, ADR 0041 §8), looked up by state, so the
-    /// map code never names a file. Only two effects are still drawn in code: the contact shadow and the selection ring.
+    /// map code never names a file. Only the Overlays button's picture is still drawn in code (spec 033's US-285 replaces it).
     /// </summary>
     public static class SpriteBank
     {
@@ -137,72 +137,25 @@ namespace Game.Presentation.Art
         public static Sprite MarkerSpoiling { get { return Rendered("marker_spoil"); } }
         public static Sprite MarkerPest { get { return Rendered("marker_pest"); } }
 
-        // ---- effects (code-drawn) ----
+        // ---- the map's marks (spec 032 §3.13, US-281): rendered once at 8x by tools/blender/marks.py and real_marks.py ----
 
-        /// <summary>A soft oval contact shadow for a rendered sprite.</summary>
-        public static Sprite ContactShadow
-        {
-            get
-            {
-                return Get("contactShadow", () =>
-                {
-                    var p = new Painter(132, 66);
-                    p.Shadow(66, 33, 60, 30, 0.30f);
-                    return p.ToSprite(Ppu, new Vector2(0.5f, 0.5f));
-                });
-            }
-        }
+        /// <summary>The soft contact oval under people, animals, vehicles and buildings: one unit wide, scaled by each caller.</summary>
+        public static Sprite ContactShadow { get { return Rendered("mark_oval"); } }
 
-        /// <summary>The first session's highlight (spec 009 §7): a gold arrow with a white edge, its pivot at the tip.</summary>
-        public static Sprite GuideArrow
-        {
-            get
-            {
-                return Get("guideArrow", () =>
-                {
-                    var p = new Painter(64, 84);
-                    Vector2[] d = { new Vector2(32, 4), new Vector2(60, 40), new Vector2(43, 40), new Vector2(43, 80), new Vector2(21, 80), new Vector2(21, 40), new Vector2(4, 40) };
-                    p.OutlinedPolygon(d, new Color(0.98f, 0.76f, 0.2f, 1f), new Color(1f, 1f, 1f, 1f), 3.2f);
-                    return p.ToSprite(Ppu, new Vector2(0.5f, 0f));
-                });
-            }
-        }
+        /// <summary>The first session's highlight (spec 009 §7): a small gold arrow on a cream rim, its pivot at the tip.</summary>
+        public static Sprite GuideArrow { get { return Rendered("mark_arrow"); } }
 
-        /// <summary>An acre lit for placing (spec 014 §3.13): a soft filled diamond, inset so neighbouring lit acres stay apart.</summary>
-        public static Sprite TileFill
-        {
-            get
-            {
-                return Get("tileFill", () =>
-                {
-                    var p = new Painter(140, 74);
-                    Vector2[] d = { new Vector2(70, 63), new Vector2(118, 37), new Vector2(70, 11), new Vector2(22, 37) };
-                    p.OutlinedPolygon(d, new Color(1f, 1f, 1f, 0.45f), new Color(1f, 1f, 1f, 0.95f), 2.4f);
-                    return p.ToSprite(Ppu, new Vector2(0.5f, 0.5f));
-                });
-            }
-        }
+        /// <summary>An acre lit for placing (spec 014 §3.13): a white glow from the acre's edge, tinted green by the map.</summary>
+        public static Sprite TileFill { get { return Rendered("mark_lit"); } }
 
-        /// <summary>The smoke's hatch (spec 024 §3.8): a faint red wash on an acre with red stripes along one of its edges, drawn over an overlay's tint.</summary>
-        public static Sprite OverlayHatch
-        {
-            get
-            {
-                return Get("overlayHatch", () =>
-                {
-                    var p = new Painter(140, 74);
-                    Vector2[] d = { new Vector2(70, 70), new Vector2(136, 37), new Vector2(70, 4), new Vector2(4, 37) };
-                    p.OutlinedPolygon(d, new Color(0.85f, 0.18f, 0.12f, 0.20f), new Color(0.78f, 0.15f, 0.10f, 0.95f), 1.2f);
-                    const int Stripes = 6;
-                    for (int i = 0; i < Stripes; i++)
-                    {
-                        float u = (i + 0.5f) / Stripes; // the diamond is P(u, v) = (4 + 66u + 66v, 37 + 33u - 33v): a stripe is a line of one u
-                        p.Line(new Vector2(4 + 66 * u, 37 + 33 * u), new Vector2(70 + 66 * u, 4 + 33 * u), 3.4f, new Color(0.80f, 0.16f, 0.10f, 0.88f));
-                    }
-                    return p.ToSprite(Ppu, new Vector2(0.5f, 0.5f));
-                });
-            }
-        }
+        /// <summary>An acre the kiln's smoke would reach, while placing a kiln (US-243): a grey veil and a red edge, never tinted.</summary>
+        public static Sprite KilnSmoke { get { return Rendered("mark_smoke"); } }
+
+        /// <summary>The overlay's smoke hatch (spec 024 §3.8): a smoky red veil on an acre, drawn over an overlay's tint.</summary>
+        public static Sprite OverlayHatch { get { return Rendered("mark_hatch"); } }
+
+        /// <summary>The selection ring: a thin feathered cream line on the acre's edge, pulsed and tinted by the map.</summary>
+        public static Sprite SelectionRing { get { return Rendered("mark_ring"); } }
 
         /// <summary>The Overlays button's picture (US-153): two layers of the map's diamond.</summary>
         public static Sprite OverlaysIcon
@@ -215,20 +168,6 @@ namespace Game.Presentation.Art
                     Color wood = Painter.Hex(0x6B4423), cream = Painter.Hex(0xFFF3CF);
                     p.OutlinedPolygon(new[] { new Vector2(60, 30), new Vector2(112, 52), new Vector2(60, 74), new Vector2(8, 52) }, new Color(0, 0, 0, 0), new Color(wood.r, wood.g, wood.b, 0.75f), 2.4f);
                     p.OutlinedPolygon(new[] { new Vector2(60, 46), new Vector2(112, 68), new Vector2(60, 90), new Vector2(8, 68) }, cream, wood, 2.8f);
-                    return p.ToSprite(Ppu, new Vector2(0.5f, 0.5f));
-                });
-            }
-        }
-
-        public static Sprite SelectionRing
-        {
-            get
-            {
-                return Get("ring", () =>
-                {
-                    var p = new Painter(140, 74);
-                    Vector2[] d = { new Vector2(70, 70), new Vector2(136, 37), new Vector2(70, 4), new Vector2(4, 37) };
-                    p.OutlinedPolygon(d, new Color(0, 0, 0, 0), new Color(1f, 1f, 1f, 0.95f), 2.4f);
                     return p.ToSprite(Ppu, new Vector2(0.5f, 0.5f));
                 });
             }

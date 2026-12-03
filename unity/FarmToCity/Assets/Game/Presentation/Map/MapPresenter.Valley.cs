@@ -133,6 +133,7 @@ namespace Game.Presentation.Map
             bool repeated = p.Sprite == "tree_babul" || p.Sprite == "tree_mango_mature";
             r.transform.localScale = Vector3.one * (repeated ? p.Scale * TreeSizes.Factor(tile, n) : p.Scale);
             r.color = _tint;
+            OvalUnder(r);
             return r;
         }
 
@@ -146,6 +147,7 @@ namespace Game.Presentation.Map
                 SpriteRenderer r = NewRenderer("edge" + p.Sprite, SpriteBank.Rendered(p.Sprite), pos, EdgeOrder(e.X, e.Y, 50) - Mathf.RoundToInt((pos.y - centre.y) * 100f));
                 if (p.Sprite.Contains("tree")) _swayers.Add(r.transform);
                 r.transform.localScale = Vector3.one * p.Scale;
+                OvalUnder(r);
                 _edgeFarmsteads.Add(r);
             }
         }
