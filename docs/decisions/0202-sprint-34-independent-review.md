@@ -49,13 +49,13 @@ The review found no blocker: 6 important findings and 12 minor ones.
 17. `IconArtTests.IconFor` copies `IconBank.Good`'s rules. A comment now says so: change both together.
 18. **Wording:** the spec's tied bundles now include sorghum and wheat, as ADR 0201 has them. The medallion count reads "5 and the Overlays medallion" in the spec and "6" elsewhere. Both are 78 in total, and both are kept.
 
-### Found while fixing (flagged to the owner)
+### Found while fixing (decided by the owner)
 
-- **Two sheet headers draw no picture, since before this sprint:**
+- **Two sheet headers drew no picture, since before this sprint:**
   - the building-materials sheet (`Icon = "brick"`, Sprint 23);
   - a manager's report (`Icon = "chart"`, Sprint 25).
 
-  Neither name is a case of `SheetPresenter.Thumbnail` or a sprite, so the header shows no picture. A new icon would pass the 6.8 MB cap. **Recommendation:** use pictures that already exist: the brick kiln's for materials and the red ledger (`icon_menu`) for the report. This is a choice of art, so it waits for the owner (US-286's pass is the natural place). The test lists the two names in `NoPictureYet`, so nothing else can join them unnoticed.
+  Neither name was a case of `SheetPresenter.Thumbnail` or a sprite. A new icon would pass the 6.8 MB cap, so pictures that already exist were recommended. **The owner chose them (2026-12-03):** the brick kiln's picture for building materials, and the red ledger (`icon_menu`) for a manager's report. Both are drawn now (`docs/art/s34-review-building-kiln.png`, `s34-review-report-ledger.png`, Editor, Village bot town). `IconArtTests.EveryAskedIconExists` has no exceptions left.
 - **Not captured in the Editor:** the recoloured tag and caption. The Village bot town shows no **New**, **Needs you** or **If you wait** tag and no slider mark without staging. The contrast test covers both colours.
 
 ## After the fixes
@@ -76,4 +76,4 @@ The review found no blocker: 6 important findings and 12 minor ones.
 
 - Every text colour the UI draws on a face is in the skin's pairs, so AC-2's test reads them all.
 - A misspelt picture name in a view fails a dotnet test.
-- US-286 (Sprint 35) also takes the cards not captured here, and the owner's answer on the `brick` and `chart` pictures.
+- US-286 (Sprint 35) also takes the cards not captured here.
