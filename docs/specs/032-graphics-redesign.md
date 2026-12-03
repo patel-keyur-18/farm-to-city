@@ -164,6 +164,17 @@ The valley looks real: lime-washed houses with their brick showing through, a wh
 | The Overlays button's picture | Not here: spec 033's US-285. | |
 | Rules and saves | No sim, rule, balance or save change; golden replays do not move. | Art and UX only. |
 
+### 3.14 Effects, signs and the weather's look (US-282)
+
+| Rule | Behaviour | Why |
+| --- | --- | --- |
+| The last old pictures | `fire_flames`, `fire_smoke`, `sign_sale` and `sign_locked` re-rendered realistic at 8× (`tools/blender/real_effects.py`), each held to today's frame and anchor (AC-1). The 76 icons are spec 033's. | The plan check: these four are the only map sprites still in the old art. |
+| A fire flickers | The flames are 8 frames played at 10 a second (`fire_flames_0` to `_7`, one size and pivot), each fire out of step with the others; the squash goes. The smoke rises and fades as today. Reduced motion holds frame 0 and the smoke still (today the fire moved with reduced motion on: a fault). About +6 MB. | The owner, 2026-12-03 (option B): real fire reads by its flicker; a squashed picture looks like rubber. |
+| The signs | The same boards made realistic: weathered wood on a post; the sale sign a painted gold coin, the locked sign a brass padlock hanging on it. The screens' "land" picture shows the new sale sign until spec 033's icons. About +0.3 MB. | The owner, 2026-12-03 (option A): painted words would not read at the half size a for-sale acre draws it. |
+| The weather's textures | The rime is a rendered tile of frost crystals (2 units at 528 px a unit, 1,056 px, ASTC; was 256 px at 128, stretched 6.6× on the phone), the cloud shadows a rendered cloud shape (was a round blob); the rain's streak and splash finer, still made in code. Same sprites and particle systems: no new particle, shader or light. About +1.7 MB. | The owner, 2026-12-03 (option B). |
+| The weather's grades | Every weather's colour, saturation, brightness, wash, mist and haze in `ui.json` `weatherLook` retuned for the realistic map, shown today against retuned on real frames, all 7, before going in. Look only: no sim, rule or balance change. | The owner, 2026-12-03 (option B): the October grades were set for the flat art; on the realistic map the heatwave washes out and the frost greys heavily. |
+| Rules and saves | No sim, rule, balance or save change; golden replays do not move. | Art and UX only. |
+
 ## 4. Data
 
 **Changed definitions** (`content/ui.json`, the map's look; not balance):
@@ -228,6 +239,10 @@ The map only, as in Preview 27's realistic column; every story shows a before an
 | AC-33 | On the map nothing in the village, the old village or a neighbour's farmstead hides a house or a pitch, and taps open what they did. | Editor: scripted touch and captures (Unity layout, no dotnet test) |
 | AC-34 | The contact oval, selection ring, lit acre, kiln smoke, smoke hatch, guide arrow and three markers are rendered at 8× (1,056 px a unit); the oval, ring, lit acre, smoke and hatch keep the acre's old frame and pivot, the arrow and markers their old pivot at their new size (§3.13). | `MarkArtTests.EveryMarkIsRenderedAt8xAtItsSize` (new, Sim.View.Tests) |
 | AC-35 | Every animal picture the map draws (the cattle's 9 and the tethered cow and buffalo) has a contact oval no wider than the animal's picture. | `MarkArtTests.EveryAnimalHasAnOval` (new, Sim.View.Tests); Editor captures for where it is drawn |
+| AC-36 | The fire's 8 frames, its smoke and the two signs are rendered at 8× within AC-1, the flames' frames at one size and pivot; the old single `fire_flames` is gone (US-282). | `EffectArtTests.EveryEffectIsRenderedAt8x` (new, Sim.View.Tests) |
+| AC-37 | A fire's flames loop through 8 frames at 10 a second, two fires out of step; reduced motion holds frame 0. | `FireFlickerTests.LoopIsEightFramesAtTenOutOfStep`, `ReducedMotionHoldsFrameZero` (new, Sim.View.Tests); Editor capture |
+| AC-38 | The rime and the cloud shadows are rendered textures (`weather_rime`, `weather_cloud`) at their stated sizes. | `EffectArtTests.WeatherTexturesAreRendered` (new, Sim.View.Tests); Editor captures of all 7 weathers |
+| AC-39 | Every weather's retuned look loads within the loader's bounds and is the one approved in the preview. | `UiContentTests` (the loader's bounds); the preview and Editor captures |
 
 ## 9. Balancing hooks
 
