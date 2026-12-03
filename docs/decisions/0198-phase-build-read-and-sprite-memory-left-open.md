@@ -37,7 +37,7 @@ Leave it open. Nothing is changed now. The gap is recorded in spec 032 §10, F21
 
 ## When it is looked at
 
-1. Read Xcode's Memory gauge (or Instruments' VM Tracker) with the art check on and off. If on minus off is about 262 MB, the in-game count over-reports. If it is about 430 MB, the textures really take more than computed.
+1. Read Xcode's Memory gauge (or Instruments' VM Tracker) with the art check on and off. The graphics driver's own rise (565 to 1,119 MB, +554 MB, more than all 581 pictures by either count) already points to real memory rather than a counting error, so start by finding what else each texture costs on Metal (alignment, mip storage, a second copy), not by doubting the counter.
 2. If they really do, these are the levers already named in spec 032 and F21.4: the river at 8 frames, the ground at ASTC 6×6, the hills at 6×.
 
 ## Consequences

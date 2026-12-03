@@ -29,7 +29,7 @@ US-281 is Sprint 33's first story (spec 032 §12). The plan check went through e
 
 ## Measured
 
-Rendered sprites (calculated from `sprites.json`, w × h × 4/3, not measured on the phone): **254.3 MB** (from 249.9; the marks 4.5 MB). Projected at the end of the redesign: about 260 MB, at most about 280 MB with spec 033's icons at 8× (target 320).
+Rendered sprites (calculated from `sprites.json`, w × h × 4/3, not measured on the phone): **254.3 MB** (from 249.9; the marks 4.5 MB). Projected at the end of the redesign: about 260 MB (spec 033 keeps its icons at 256 px and adds at most 5.1 MB of frames; target 320).
 
 `RenderStats` (fresh session, Village bot town, after the quad fix): the whole map and the village view grew under 10%; the farm view flagged triangles +14% (7,271 to 8,302). An A/B with the pre-story code and art, the same window and town, read farm triangles 8,290 old against 8,292 new (all 51,351 against 51,383; draw calls +10 on the whole map, the animals' ovals), so the flag is the town's crops since US-280's reading, not this story.
 

@@ -95,7 +95,7 @@ Sizes stay: 256 × 256 each (the biggest is drawn at 96 units, about 115 px on t
 
 | Rule | Behaviour |
 | --- | --- |
-| The skin | 14 textures, none over 512 × 512; by `sprites.json`'s rule (w × h × 4/3) at most 5 MB. Icons about 6.7 MB. The UI adds at most 5 MB to the sprites' 250 MB (target 320). |
+| The skin | 14 textures, none over 512 × 512; by `sprites.json`'s rule (w × h × 4/3) at most 5 MB. Icons about 6.7 MB. The UI adds at most 5 MB to the sprites' 262 MB at Sprint 33's end (target 320). |
 | Draw calls | A sheet is a handful of 9-slice panels; `RenderStats` at the three views and with a sheet open reports growth over 10% |
 | The phone | p95s are read at the next Development build the owner asks for; none is built without his word |
 

@@ -26,7 +26,7 @@ US-282 is Sprint 33's second story (spec 032 §12, 2 points, Could). The plan ch
    - `sign_sale` (0xB39668 boards with a painted coin) and `sign_locked` (0xA58F6C boards, a brass padlock and a steel shackle).
 
    Each is held to its old frame and anchor: frames within 1%, anchors within 0.001 units. The single `fire_flames` picture is deleted.
-2. **The fire:** `Sim.View.Views.FireFlicker` picks the frame: `floor(t × 10) + (key mod 997) × 3`, modulo 8. Eight fires lit together all show different frames. Reduced motion holds frame 0 and the smoke still. `MapPresenter` swaps the sprite each frame at the old 0.75 scale.
+2. **The fire:** `Sim.View.Views.FireFlicker` picks the frame: `floor(t × 10) + (id mod 8) × 3`, plus one for a business (its key is its id negated), modulo 8. Fires whose ids are under 8 apart show different frames, and so do a house and a business of the same id; ids 8 apart share a start (8 frames). *(Corrected at the sprint's independent review, ADR 0199: the first rule, `|key mod 997| × 3`, put a house and a business of the same id in step.)* Reduced motion holds frame 0 and the smoke still. `MapPresenter` swaps the sprite each frame at the old 0.75 scale.
 3. **The weather's textures:** `tools/blender/marks.py` draws:
    - `weather_rime`: a seamless 2-unit tile of hoar needles and glints, with a patchy bloom; 1,056 px at 528 a unit.
    - `weather_cloud`: a one-unit cloud shape, 512 px.
@@ -42,7 +42,7 @@ US-282 is Sprint 33's second story (spec 032 §12, 2 points, Could). The plan ch
 
 ## Measured
 
-Rendered sprites, calculated from `sprites.json` (w × h × 4/3), not measured on the phone: **262.1 MB**, from 254.3. Of that, the flames and smoke are +5.8 MB, the signs +0.2 MB and the weather textures +1.8 MB. Projected at the end of the redesign: about 262 MB, at most about 290 MB with spec 033's icons at 8× (target 320).
+Rendered sprites, calculated from `sprites.json` (w × h × 4/3), not measured on the phone: **262.1 MB**, from 254.3. Of that, the flames and smoke are +5.8 MB, the signs +0.2 MB and the weather textures +1.8 MB. Projected at the end of the redesign: about 267 MB (spec 033 keeps its icons at 256 px and adds at most 5.1 MB of frames; target 320). The phone's own count reads higher (ADR 0198).
 
 `RenderStats` in a fresh session (Village bot town): no metric grew over 10% in any of the three views (all 1,342 draw calls and 49,300 triangles; village 658 and 23,840; farm 180 and 6,842).
 

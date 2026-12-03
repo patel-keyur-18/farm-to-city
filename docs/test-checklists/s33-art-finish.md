@@ -1,7 +1,7 @@
 # Sprint 33 build: the map's marks and markers, the fire, signs and weather (the phase's Development build)
 
 - **Build:** Development, `Game.Editor.BuildCli.IosDevelopment`, from commit `e95d92da` (2026-12-03), `Builds/iOS` deleted first. **This is the phase's device build:** use it for this list and for the "Device only" rows of `s30-art-land.md`, `s31-art-people.md` and `s32-art-town.md`.
-- **Device:** iPhone 13, iOS version: ____
+- **Device:** iPhone 13, iOS version: not given
 - **Tested by / date:** the owner, 2026-12-03 (two runs: the second with the phone cool and Low Power Mode off). Read in ADR 0198; the owner accepted the rows not read and the memory gap as open.
 - **How to install:** `how-to-build-ios.md`. Quit Xcode before building.
 
@@ -38,7 +38,7 @@
 | 13 | Play 20 minutes with the art check on | No heat warning, no growing stutter, no crash | **Device only** |Not reported |
 | 14 | Look closely at fine detail (thatch, wheat, people's faces, the signs) | ASTC softness acceptable: no blocky smears | **Device only** |Not reported |
 | 15 | Developer panel → **Golden replays** | ALL PASS (no sim change) | **Device only** |**ALL PASS** (72 h away advance 0.7 ms) |
-| 16 | Turn the art check off again (quit and reopen) | The memory line says "art check off" | **Device only** | |
+| 16 | Turn the art check off again (quit and reopen) | The memory line says "art check off" | **Device only** |Done in the rerun: the art-check-off reading came after the on one (`art check off` on its memory line) |
 
 If row 10 or 11 reads more than 1% of frames over 25 ms, say so: the hitches are found before the pull request (F21.4).
 
