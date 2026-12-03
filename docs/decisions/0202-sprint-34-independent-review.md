@@ -67,7 +67,7 @@ The review found no blocker: 6 important findings and 12 minor ones.
   - golden replays 5;
   - `Sim.View.Tests` 523;
   - `Game.Services.Tests` 9;
-  - Balance: see the test checklist.
+  - Balance 69 (34 minutes).
 
   All passed.
 - **Saves:** backed up before the Editor check, restored after it and found identical (only `summary.json` deleted).

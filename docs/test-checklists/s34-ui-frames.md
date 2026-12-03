@@ -58,13 +58,13 @@
 
 | Project | Result |
 | --- | --- |
-| `dotnet build` | |
-| `Sim.Core.Tests` (not Balance, not Perf) | |
-| `Sim.Core.Tests` Perf (alone) | |
-| `Sim.Core.Tests` Balance | |
-| `Sim.View.Tests` | |
-| `Game.Services.Tests` | |
-| Goldens | |
+| `dotnet build` | 0 warnings, 0 errors |
+| `Sim.Core.Tests` (not Balance, not Perf) | 975 passed |
+| `Sim.Core.Tests` Perf (alone) | 6 passed |
+| `Sim.Core.Tests` Balance | 69 passed (34 min) |
+| `Sim.View.Tests` | 523 passed |
+| `Game.Services.Tests` | 9 passed |
+| Goldens | 5 passed, hashes unchanged |
 | `SpriteSizeCheck` | 0 problems (US-285) |
 | `SheetLayoutCheck` | 86 sheets, 0 problems at 80, 100 and 125% (US-284 and US-285) |
 | `RenderStats` | no metric over 10% (US-285: all 1,308, village 619, farm 191, with a sheet 1,312 draw calls) |
