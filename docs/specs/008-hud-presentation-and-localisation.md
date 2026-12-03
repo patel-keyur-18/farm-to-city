@@ -275,6 +275,7 @@ All motion is code-driven tweens on transforms and UI Toolkit styles (ADR 0017);
 | Button press | Scale 0.95 while pressed, back on release | 0.08 s | OutCubic | None |
 | `CropSown` | The field's sprite pops in from 0.6 scale | 0.25 s | OutBack | Instant |
 | `CropReady`, `FruitRipe`, garden ready | The ready marker bobs (±4 pt) until collected | 1.2 s loop | InOutCubic | A static marker |
+| A selection, the guide, placing | The selection ring pulses, the guide arrow bobs, the placing ghost breathes (`MapPulse`) | Loops | Sine | Still at their resting look (spec 032, US-282; `MapPulseTests`) |
 | `CropHarvested`, `GardenPicked`, `FruitPicked` | Up to 5 produce icons fly on an arc to the store button; the store button bounces; the store % counts up | 0.6 s (staggered 0.05 s) | InOutCubic | The store % updates; a 0.1 s flash |
 | `MarketSales`, `SoldToTrader`, `MandiTripReturned`, `DayLabourPaid`, home use | Up to 5 coins fly to the cash; the cash counts up | 0.6 s flight, 0.8 s count | InOutCubic, OutCubic | The number changes at once |
 | Cash spent (a command that pays) | The cash counts down; a coin falls from the cash to the target | 0.5 s | OutCubic | At once |
