@@ -1,9 +1,9 @@
 """
-US-285 (spec 033 §3.4): the 77 UI icons, realistic, 256 x 256 each.
+US-285 (spec 033 §3.4): the 78 UI icons, realistic, 256 x 256 each (the business icon 224).
 
   goods (33)       the real thing in the realistic scene's light, three-quarter view, a soft contact oval; processed goods in what
                    they are sold in (milk in the steel can, curd in a clay handi, atta, bran and feed in an open jute sack ...)
-  objects (28)     rendered objects; the cattle full body from the map's own models (gap 4, A); the pump, borewell, drip, channel,
+  objects (29)     rendered objects (a gold coin, the store's stacked sacks, savings' coins with a shoot, the business shopfront); the cattle full body from the map's own models (gap 4, A); the pump, borewell, drip, channel,
                    solar panel, trolley and sapling are the map's own pictures
   weather (7)      rendered weather, no disc (gap 1, B)
   stars (3)        rendered brass stars, no disc (gap 2, B): solid polished gold, faded pale matt brass, empty pressed in
@@ -648,10 +648,6 @@ def obj_orders():
     return turned(o, 10)
 
 
-def obj_sack():
-    return F.sack("sack", 0, 0, 0.0, 0.6)
-
-
 def obj_seed():
     cloth = M("seedCloth", 0xE0CFA4, 0.95, grain=0.25, scale=500)
     o = [lathe("seedBag", [(0.0, 0.0), (0.05, 0.002), (0.075, 0.03), (0.078, 0.06), (0.06, 0.1), (0.03, 0.125), (0.026, 0.14), (0.04, 0.16), (0.0, 0.165)], cloth)]
@@ -713,18 +709,6 @@ def obj_megaphone():
     return lean(o, 75)
 
 
-def obj_savings():
-    """A clay gullak (money pot) with its slot, a coin going in."""
-    clay = M("gullak", 0xB4582C, 0.8, grain=0.15, scale=150)
-    o = [lathe("gullak", [(0.0, 0.0), (0.04, 0.002), (0.075, 0.03), (0.088, 0.07), (0.08, 0.11), (0.05, 0.14), (0.02, 0.155), (0.022, 0.165), (0.0, 0.168)], clay)]
-    o.append(box("slot", (0.04, 0.008, 0.01), (0, -0.01, 0.152), M("slot", 0x2A1A10, 0.9), rot=Matrix.Rotation(0.5, 3, "X")))
-    coin = M("savCoin", 0xC8CCD0, 0.28, metal=0.95)
-    o.append(cyl("coinIn", 0.022, 0.022, 0.004, (0, -0.012, 0.17), coin, segs=40, rot=Matrix.Rotation(math.radians(90), 3, "X") @ Matrix.Rotation(0.3, 3, "Y")))
-    b = R.Batch("paint")
-    B.ring(b, M("gullakPaint", 0xE8C860, 0.7), 0, 0, 0.07, 0.088, 0.004, axis="z", n=40)
-    return o + b.objects()
-
-
 def obj_flame():
     """A clay diya with a burning wick: the fuel and fire icon."""
     clay = M("diya", 0xA04E28, 0.85, grain=0.15, scale=200)
@@ -737,26 +721,10 @@ def obj_flame():
     return o
 
 
-# ---------------------------------------------------------------- Preview 39's second round: savings, store and business, three ways each
-
-def savings_gullak():
-    """S1: a glossy painted gullak, a gold coin going into its slot, a few coins beside it."""
-    clay = M("gullakRed", 0xB23A22, 0.35, grain=0.1, scale=150, coat=0.5)
-    o = [lathe("gullak", [(0.0, 0.0), (0.04, 0.002), (0.075, 0.03), (0.088, 0.07), (0.08, 0.11), (0.05, 0.14), (0.02, 0.155), (0.022, 0.165), (0.0, 0.168)], clay)]
-    b = R.Batch("gullakPaint")
-    B.ring(b, M("gullakYellow", 0xE8B830, 0.5, coat=0.3), 0, 0, 0.07, 0.0885, 0.005, axis="z", n=48)
-    B.ring(b, M("gullakCream", 0xF2E6C8, 0.5, coat=0.3), 0, 0, 0.1, 0.081, 0.0035, axis="z", n=48)
-    B.ring(b, M("gullakCream", 0xF2E6C8, 0.5, coat=0.3), 0, 0, 0.045, 0.084, 0.0035, axis="z", n=48)
-    o += b.objects()
-    o.append(box("slot", (0.04, 0.008, 0.01), (0, -0.01, 0.152), M("slot", 0x1A100A, 0.9), rot=Matrix.Rotation(0.5, 3, "X")))
-    gold_coin(o, "inSlot", (0, -0.012, 0.172), 0.024, tilt=(math.radians(90), 0.0), rot_z=0.0)
-    for i, (x, y, z, t) in enumerate(((0.1, -0.06, 0.004, (0, 0)), (0.1, -0.06, 0.011, (0.05, 0.1)), (0.07, -0.1, 0.004, (0, 0)))):
-        gold_coin(o, "c%d" % i, (x, y, z), 0.026, tilt=t, rot_z=i)
-    return o
-
+# ---------------------------------------------------------------- the owner's picks in Preview 39's second round: the store T2, savings S2, business B1
 
 def savings_stack():
-    """S2: two stacks of gold coins with a green shoot growing from the taller: money that grows."""
+    """Savings (S2): two stacks of gold coins with a green shoot growing from the taller: money that grows."""
     o = []
     for i in range(6):
         gold_coin(o, "a%d" % i, (0.0 + (i % 2) * 0.002, 0.0, 0.004 + i * 0.0068), 0.04, rot_z=i * 0.7)
@@ -772,58 +740,14 @@ def savings_stack():
     return o + b.objects()
 
 
-def savings_potli():
-    """S3: a red cloth potli tied with a gold cord, gold coins spilling from its mouth."""
-    cloth = M("potli", 0xA8281E, 0.85, grain=0.25, scale=500)
-    o = [lathe("potli", [(0.0, 0.0), (0.05, 0.002), (0.08, 0.03), (0.085, 0.06), (0.06, 0.1), (0.028, 0.12), (0.024, 0.13), (0.0, 0.13)], cloth)]
-    for k in range(9):   # the gathered mouth: cloth puckered above the cord
-        a = k * math.tau / 9
-        o.append(ball("frill%d" % k, 0.014, (math.cos(a) * 0.024, math.sin(a) * 0.024, 0.142), cloth, scale=(0.8, 0.8, 1.3)))
-    o.append(cyl("cord", 0.027, 0.027, 0.008, (0, 0, 0.123), gold(), segs=24))
-    rnd = random.Random(5)
-    for i in range(6):
-        gold_coin(o, "s%d" % i, (0.07 + rnd.uniform(-0.03, 0.04), -0.08 + rnd.uniform(-0.03, 0.03), 0.004 + (i // 3) * 0.006), 0.024,
-                  tilt=(rnd.uniform(-0.2, 0.2), rnd.uniform(-0.2, 0.2)), rot_z=rnd.uniform(0, 6))
-    return o
-
-
-def store_upright():
-    """T1: a full jute sack standing, tied at its neck, grain spilling at its foot."""
-    jute = B.jute()
-    o = [lathe("sack", [(0.0, 0.0), (0.06, 0.003), (0.08, 0.03), (0.085, 0.08), (0.078, 0.13), (0.05, 0.16), (0.022, 0.175), (0.02, 0.182), (0.035, 0.2), (0.03, 0.21), (0.0, 0.205)], jute)]
-    o.append(cyl("tie", 0.023, 0.023, 0.009, (0, 0, 0.18), M("rope", 0xB59E6E, 0.9, grain=0.2, scale=600), segs=20))
-    b = R.Batch("stripe")
-    B.ring(b, M("sackStripe", 0x2E5E8A, 0.9, grain=0.2, scale=400), 0, 0, 0.1, 0.0835, 0.004, axis="z", n=48)
-    o += b.objects()
-    rnd = random.Random(8)
-    b = R.Batch("spill")
-    F.heap(b, rnd, [M("spillWheat", 0xC89A48, 0.7, grain=0.2, scale=600), M("spillWheat2", 0xB88838, 0.7)], 0.09, -0.07, 0.0, 0.05, 0.035, 0.015, 140, 0.0045, flat=0.6)
-    return o + b.objects()
-
-
 def store_stack():
-    """T2: three jute sacks stacked, two lying side by side and one across them."""
+    """The store (T2): three jute sacks stacked, two lying side by side and one across them."""
     o = F.sack("s1", -0.018, 0.0, 0.0, 0.0) + F.sack("s2", 0.018, 0.0, 0.0, 0.0, 0xA98654) + F.sack("s3", 0.0, 0.0, 0.024, math.radians(90), 0xBE9B66)
     return turned(o, 35)
 
 
-def store_kothi():
-    """T3: a mud kothi, the village's grain bin: lime-plastered clay on short legs, a lid, a plugged spout low down, a sack beside it."""
-    clay = M("kothi", 0xD6C09A, 0.95, grain=0.25, scale=120)
-    o = [lathe("kothi", [(0.0, 0.02), (0.06, 0.02), (0.075, 0.05), (0.078, 0.15), (0.07, 0.19), (0.05, 0.205), (0.03, 0.21), (0.0, 0.21)], clay)]
-    o.append(cyl("lid", 0.035, 0.032, 0.012, (0, 0, 0.214), M("kothiLid", 0x9A6A3A, 0.8, grain=0.2, scale=300), segs=24))
-    for k in range(3):
-        a = k * math.tau / 3 + 0.5
-        o.append(box("leg%d" % k, (0.02, 0.02, 0.024), (math.cos(a) * 0.05, math.sin(a) * 0.05, 0.012), clay, bevel=0.004))
-    b = R.Batch("bands")
-    B.ring(b, M("kothiBand", 0xA0502A, 0.9), 0, 0, 0.16, 0.0765, 0.004, axis="z", n=48)
-    o += b.objects()
-    o.append(cyl("spout", 0.012, 0.012, 0.02, (0.06, -0.045, 0.05), clay, segs=16, rot=Matrix.Rotation(math.radians(90), 3, "X") @ Matrix.Rotation(-0.65, 3, "Y")))
-    return o
-
-
 def business_shop():
-    """B1: a little shopfront: a lime-washed front, a striped awning, a counter of jars and sacks."""
+    """Businesses (B1, the 78th icon): a little shopfront: a lime-washed front, a striped awning, a counter of jars and sacks."""
     lime = M("shopLime", 0xEAE0C8, 0.95, grain=0.1, scale=120)
     o = [box("body", (0.14, 0.09, 0.1), (0, 0.045, 0.05), lime, bevel=0.002),
          box("roof", (0.15, 0.1, 0.008), (0, 0.045, 0.104), M("shopRoof", 0x8A4A2A, 0.8), bevel=0.002),
@@ -834,56 +758,6 @@ def business_shop():
         B.glass_jar(o, x, -0.012, 0.03, 0.008, 0.02, fill=c)
     B.open_sack(o, 0.045, -0.012, 0.03, 0.011, 0.014, 0xE8DCC0, 3)
     return turned(o, 30)
-
-
-def business_scale():
-    """B2: a brass taraju: two pans on chains from a beam, goods in one, weights in the other."""
-    br = brass()
-    o = [cyl("base", 0.04, 0.045, 0.012, (0, 0, 0.006), F.wood(1), segs=32), F.rod("post", (0, 0, 0.01), (0, 0, 0.17), 0.005, br, segs=12),
-         F.rod("beam", (-0.095, 0, 0.165), (0.095, 0, 0.165), 0.004, br, segs=12), ball("pivot", 0.009, (0, 0, 0.17), br)]
-    for side in (-1, 1):
-        x = side * 0.09
-        o.append(lathe("pan%d" % side, [(0.0, 0.0), (0.035, 0.004), (0.045, 0.014), (0.046, 0.016)], br, loc=(x, 0, 0.055), cap=True))
-        for k in range(3):
-            a = k * math.tau / 3
-            o.append(F.rod("chain%d%d" % (side, k), (x, 0, 0.165), (x + math.cos(a) * 0.04, math.sin(a) * 0.04, 0.071), 0.0012, br, segs=6))
-    b = R.Batch("onions")
-    rnd = random.Random(3)
-    on = M("onion", 0x8A3A66, 0.4, grain=0.1, scale=300)
-    for _ in range(7):
-        b.sphere(on, 0.011, Matrix.Translation((-0.09 + rnd.uniform(-0.022, 0.022), rnd.uniform(-0.02, 0.02), 0.072 + rnd.uniform(0, 0.012))), scale=(1, 1, 0.9), segs=14, rings=9)
-    o += b.objects()
-    iron = M("weight", 0x3A3A3E, 0.5, metal=0.6)
-    for i, (r, h, x) in enumerate(((0.016, 0.018, 0.08), (0.011, 0.012, 0.105))):
-        o.append(cyl("wt%d" % i, r, r * 0.8, h, (x, 0.0, 0.071 + h / 2), iron, segs=6))
-    return turned(o, 45)
-
-
-def business_galla():
-    """B3: a wooden galla (cash box) with its lid open: coins and notes inside, a ledger beside it."""
-    wood = M("galla", 0x7A4A24, 0.6, grain=0.25, scale=200, coat=0.3)
-    br = brass()
-    o = [box("box", (0.14, 0.09, 0.05), (0, 0, 0.025), wood, bevel=0.004),
-         box("lid", (0.14, 0.006, 0.09), (0, 0.045, 0.095), wood, bevel=0.003, rot=Matrix.Rotation(-0.25, 3, "X")),
-         box("inside", (0.128, 0.078, 0.002), (0, 0, 0.046), M("gallaIn", 0x3A2010, 0.9))]
-    for x in (-0.05, 0.05):
-        o.append(box("corner%d" % (x > 0), (0.012, 0.092, 0.012), (x, 0, 0.044), br, bevel=0.002))
-    o.append(box("hasp", (0.016, 0.004, 0.014), (0, -0.046, 0.04), br, bevel=0.001))
-    for i in range(3):
-        o.append(box("note%d" % i, (0.034, 0.06, 0.002), (-0.035 + i * 0.006, 0.005, 0.048 + i * 0.002), M("note%d" % i, (0x7A9A6A, 0xB07060, 0x8A7AA0)[i], 0.8), rot=Matrix.Rotation(0.1 * i, 3, "Z")))
-    rnd = random.Random(4)
-    for i in range(7):
-        gold_coin(o, "g%d" % i, (0.025 + rnd.uniform(-0.02, 0.03), rnd.uniform(-0.025, 0.025), 0.049 + (i // 4) * 0.004), 0.014, tilt=(rnd.uniform(-0.15, 0.15), 0), rot_z=i)
-    return turned(o, 25)
-
-
-VARIANTS = {"icon_savings_1": savings_gullak, "icon_savings_2": savings_stack, "icon_savings_3": savings_potli,
-            "icon_sack_1": store_upright, "icon_sack_2": store_stack, "icon_sack_3": store_kothi,
-            "icon_business_1": business_shop, "icon_business_2": business_scale, "icon_business_3": business_galla}
-SIZE = {}   # icons not at ICON_PX: the business icon at 224 (spec 033 §3.4: 78 icons within 6.8 MB)
-for _n in VARIANTS:
-    if _n.startswith("icon_business"):
-        SIZE[_n] = 224
 
 
 # ---------------------------------------------------------------- weather (no disc)
@@ -1161,9 +1035,9 @@ ICONS = {
     "icon_basket": obj_basket, "icon_bell": obj_bell, "icon_borewell": map_picture("tubewell"), "icon_cart": map_picture("tractor_trolley"),
     "icon_channel": map_picture("channel_gate"), "icon_codex": obj_codex, "icon_coin": obj_coin, "icon_compost": obj_compost, "icon_deed": obj_deed,
     "icon_drip": obj_drip, "icon_fertiliser": obj_fertiliser, "icon_flame": obj_flame, "icon_gear": obj_gear, "icon_letter": obj_letter,
-    "icon_megaphone": obj_megaphone, "icon_menu": obj_menu, "icon_orders": obj_orders, "icon_pump": map_picture("well_pump"), "icon_sack": obj_sack,
-    "icon_sapling": map_picture("tree_mango_sapling"), "icon_savings": obj_savings, "icon_scroll": obj_scroll, "icon_seed": obj_seed,
-    "icon_solar_panel": map_picture("solar_panel"), "icon_spray": obj_spray,
+    "icon_megaphone": obj_megaphone, "icon_menu": obj_menu, "icon_orders": obj_orders, "icon_pump": map_picture("well_pump"), "icon_sack": store_stack,
+    "icon_sapling": map_picture("tree_mango_sapling"), "icon_savings": savings_stack, "icon_scroll": obj_scroll, "icon_seed": obj_seed,
+    "icon_solar_panel": map_picture("solar_panel"), "icon_spray": obj_spray, "icon_business": business_shop,
     # weather (7), stars (3), medallions (6)
     "icon_weather_sun": w_sun, "icon_weather_heatwave": w_heatwave, "icon_weather_cloudy": w_cloudy, "icon_weather_rain": w_rain,
     "icon_weather_heavy_rain": w_heavy_rain, "icon_weather_storm": w_storm, "icon_weather_frost": w_frost,
@@ -1171,6 +1045,7 @@ ICONS = {
     "icon_happiness": medallion("happiness"), "icon_health": medallion("health"), "icon_population": medallion("population"),
     "icon_shield": medallion("shield"), "icon_close": medallion("close"), "icon_overlays": medallion("overlays"),
 }
+SIZE = {"icon_business": 224}   # 78 icons within 6.8 MB: 77 at 256 and this one at 224 (spec 033 §3.4, US-285 gap 5, A)
 NO_OVAL = ("icon_weather_", "icon_star_", "icon_happiness", "icon_health", "icon_population", "icon_shield", "icon_close", "icon_overlays")
 # What is its own light renders with the Standard view transform: AgX pales a bright orange to peach (as the fire, real_effects.py).
 OWN_LIGHT = ("icon_weather_sun", "icon_weather_heatwave", "icon_weather_cloudy", "icon_weather_storm", "icon_flame")
@@ -1235,7 +1110,7 @@ def render_icon(name):
     if name in OWN_LIGHT:
         sc.view_settings.view_transform = "Standard"
         sc.view_settings.look = "None"
-    objs = S.finish((ICONS.get(name) or VARIANTS[name])())
+    objs = S.finish(ICONS[name]())
     R.ICON_PX = SIZE.get(name, ICON_PX)
     info = R.frame_icon(sc, cam, name, objs)
     R.ICON_PX = ICON_PX
