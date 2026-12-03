@@ -44,7 +44,19 @@ If row 10 or 11 reads more than 1% of frames over 25 ms, say so: the hitches are
 
 ## Tests
 
-To be filled at the sprint's end (all projects, Balance included). At US-282: Core 975, View 514, Services 9, Perf 6, all passed; `SpriteSizeCheck` 0 problems; `SheetLayoutCheck` 89 sheets, 0 problems.
+(2026-12-03, after the independent review's fixes, ADR 0199; tests picked by category as in Sprint 32)
+
+| Project | Result |
+| --- | --- |
+| `dotnet build` | 0 warnings, 0 errors |
+| `Sim.Core.Tests` (not Balance, not Perf) | 975 passed |
+| `Sim.Core.Tests` Perf (alone) | 6 passed |
+| `Sim.Core.Tests` Balance | 69 passed (37 min; run before the review's fixes, which touch only `Sim.View`, its tests and the Unity side) |
+| `Sim.View.Tests` | 515 passed |
+| `Game.Services.Tests` | 9 passed |
+| Goldens | unmoved (no golden file or `Sim.Core` change); ALL PASS on the phone |
+| `SpriteSizeCheck` (at US-282) | 0 problems |
+| `SheetLayoutCheck` (at US-282) | 89 sheets, 0 problems |
 
 ## Render statistics (Editor, the Village bot town, art check off; `docs/planning/render-stats.json`)
 
