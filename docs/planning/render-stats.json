@@ -539,5 +539,8 @@
   {"label":"US-279 your businesses (Village bot town)","view":"farm","date":"2026-12-01","drawCalls":193,"batches":188,"setPassCalls":8,"triangles":7711,"visibleSprites":196,"spritePixels":38375,"sprites":2348},
   {"label":"US-280 the village and town (Village bot town)","view":"all","date":"2026-12-01","drawCalls":1279,"batches":1279,"setPassCalls":12,"triangles":50842,"visibleSprites":1614,"spritePixels":30795,"sprites":2306},
   {"label":"US-280 the village and town (Village bot town)","view":"village","date":"2026-12-01","drawCalls":638,"batches":638,"setPassCalls":10,"triangles":24224,"visibleSprites":767,"spritePixels":35774,"sprites":2306},
-  {"label":"US-280 the village and town (Village bot town)","view":"farm","date":"2026-12-01","drawCalls":173,"batches":173,"setPassCalls":8,"triangles":7271,"visibleSprites":181,"spritePixels":41345,"sprites":2306}
+  {"label":"US-280 the village and town (Village bot town)","view":"farm","date":"2026-12-01","drawCalls":173,"batches":173,"setPassCalls":8,"triangles":7271,"visibleSprites":181,"spritePixels":41345,"sprites":2306},
+  {"label":"US-281","view":"all","date":"2026-12-03","drawCalls":1346,"batches":1345,"setPassCalls":13,"triangles":50933,"visibleSprites":1695,"spritePixels":31231,"sprites":2355},
+  {"label":"US-281","view":"village","date":"2026-12-03","drawCalls":662,"batches":661,"setPassCalls":10,"triangles":25310,"visibleSprites":790,"spritePixels":35795,"sprites":2355},
+  {"label":"US-281","view":"farm","date":"2026-12-03","drawCalls":184,"batches":183,"setPassCalls":8,"triangles":8302,"visibleSprites":191,"spritePixels":41285,"sprites":2355}
 ]
