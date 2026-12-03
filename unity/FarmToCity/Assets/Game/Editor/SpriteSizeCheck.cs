@@ -21,6 +21,12 @@ namespace Game.Editor
         /// <summary>The share a frame's width or height may differ, and the share for people.</summary>
         public const double FrameTolerance = 0.05, PeopleFrameTolerance = 0.15;
 
+        /// <summary>
+        /// Drawn smaller on purpose (spec 032 §3.13, the owner 2026-12-02: small, must not obstruct): only the anchor across is judged, each stands on
+        /// its foot (the arrow on its tip) where the old one's foot was placed.
+        /// </summary>
+        public static readonly HashSet<string> Resized = new HashSet<string> { "mark_arrow", "marker_ready", "marker_spoil", "marker_pest" };
+
         /// <summary>The most triangles a tile's (ground, edge or hill) sprite may have.</summary>
         public const int MaxTileTriangles = 24;
 
@@ -47,8 +53,8 @@ namespace Game.Editor
                 double ppu = s.ppu > 0 ? s.ppu : manifest.pixelsPerUnit;
                 double w = s.w / ppu, h = s.h / ppu, px = s.pivotX * w, py = s.pivotY * h;
                 double tol = s.name.StartsWith("person_", StringComparison.Ordinal) ? PeopleFrameTolerance : FrameTolerance;
-                string d = Differ("width", w, rec.w, tol * rec.w) + Differ("height", h, rec.h, tol * rec.h)
-                    + Differ("anchor across", px - w / 2, rec.px - rec.w / 2, AnchorUnits) + Differ("anchor up", py, rec.py, AnchorUnits);
+                string d = Differ("anchor across", px - w / 2, rec.px - rec.w / 2, AnchorUnits);
+                if (!Resized.Contains(s.name)) d += Differ("width", w, rec.w, tol * rec.w) + Differ("height", h, rec.h, tol * rec.h) + Differ("anchor up", py, rec.py, AnchorUnits);
                 if (d.Length > 0) problems.Add(s.name + ":" + d);
             }
             foreach (Row r in table.sprites) if (!seen.Contains(r.name)) problems.Add(r.name + ": in the table but not rendered");
