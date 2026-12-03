@@ -53,7 +53,7 @@ namespace Sim.View.Views
                 foreach (JToken f in frames)
                     skin.Frames.Add(new Frame
                     {
-                        Name = (string)f["name"], W = (int)f["w"], H = (int)f["h"], Slice = f["slice"].ToObject<int[]>(),
+                        Name = (string)f["name"], W = (int)f["w"], H = (int)f["h"], Slice = new[] { (int)f["slice"][0], (int)f["slice"][1], (int)f["slice"][2], (int)f["slice"][3] }, // by index: no reflection (IL2CPP)
                         Look = (string)f["look"], Face = Hex((string)f["face"]),
                     });
             return skin;
