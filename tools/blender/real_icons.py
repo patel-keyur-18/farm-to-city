@@ -109,10 +109,6 @@ def facing(objs, tilt=0.35):
     return R.turn(objs, R.facing_camera(tilt))
 
 
-def batch_objs(b):
-    return b.objects()
-
-
 # ---------------------------------------------------------------- goods: fruit
 
 def fruit_one(o, name, mat_name, loc, r, scale, rot=0.0, stalk=True, leaf=True):

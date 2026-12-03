@@ -268,7 +268,7 @@ namespace Game.Presentation.Ui
             _orders.style.display = DisplayStyle.None;
             _layer.Add(_orders);
 
-            // Beside Orders: the Businesses hub (spec 030 §3.3), the flour mill's picture, a badge for businesses that need you.
+            // Beside Orders: the Businesses hub (spec 030 §3.3), the shopfront (spec 033 §3.4), a badge for businesses that need you.
             _businesses = RoundButton(150, IconBank.Business, 96);
             _businesses.name = "Businesses";
             _businesses.style.position = Position.Absolute;

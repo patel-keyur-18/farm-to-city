@@ -1244,7 +1244,7 @@ def model_marker(kind):
     return group(turn(o, Matrix.Rotation(math.radians(45), 4, "Z")), scale=MARKER_SCALE)
 
 
-# ---------------------------------------------------------------- icons (ADR 0041 §8): rendered on the same rig, framed square
+# ---------------------------------------------------------------- portraits framed square on the same rig (the UI icons are real_icons.py's, ADR 0201)
 
 ICON_PX = 256
 TO_CAMERA = Vector((0.612, -0.612, 0.5)).normalized()   # from the model towards the rig's camera
