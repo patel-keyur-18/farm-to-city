@@ -313,6 +313,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0198 | The phase's Development build read: art check off and on PASS at 60 fps once the phone was cool and Low Power Mode off, frames over 25 ms 0.00%; the game counts 427 MB for all 581 pictures against 262 MB computed, left open until the phone shows memory trouble |
 | 0199 | Sprint 33 independent review (Opus 5.5): no blocker; AC-2's test written (`RenderedArtTests`, a dotnet test), the art inventory brought current, a house's and a business's fires out of step, the weathers' full approved values tested, stale panel text and docs fixed |
 | 0200 | US-284 the UI skin as built: Preview 37's material frames not taken; today's glossy look recoloured deeper and sun-baked (A) from `ui-skin.json` (`UiSkin`, every colour by name, 33 pairs ≥ 4.5:1), the madder ribbon the one rendered frame (0.10 MB), HUD cards as today with words on cream tags, no text outlines |
+| 0201 | US-285 the 78 icons as built: rendered realistic by `real_icons.py` (goods in what they are sold in, weather and stars with no disc, enamel medallions, health a green cross), a gold coin, the store's stacked sacks, savings' coins with a shoot, a new business shopfront at 224 px (6.80 MB within 6.8), the Overlays picture no longer painted in code, `render.py`'s icon builders deleted |
 
 ## Current status
 

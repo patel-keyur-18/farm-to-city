@@ -1301,7 +1301,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 34 · Phase 3.5 · Ad hoc (the UI restyle: the material frames and the 77 icons; spec 033; ADR 0194)
 
-- **Status:** Started 2026-12-03 on the owner's word. US-284's plan check done 2026-12-03; its gaps are closed one per message before any render or UI code. Preview 37 (material frames) rejected; Preview 38 picks: sheets, cards and buttons A (today's glossy look, deeper and sun-baked), HUD cards as today, HUD words on cream tags (W3). US-284 built and approved 2026-12-03 (ADR 0200). US-285: five gaps closed one per message (weather and stars with no disc, health a green cross, cattle from the map models, the business icon at 224 px); Preview 39 and its second round approved (gold coin, store T2, savings S2, business B1); built and Editor-checked 2026-12-03, in review.
+- **Status:** Started 2026-12-03 on the owner's word. US-284's plan check done 2026-12-03; its gaps are closed one per message before any render or UI code. Preview 37 (material frames) rejected; Preview 38 picks: sheets, cards and buttons A (today's glossy look, deeper and sun-baked), HUD cards as today, HUD words on cream tags (W3). US-284 built and approved 2026-12-03 (ADR 0200). US-285: five gaps closed one per message (weather and stars with no disc, health a green cross, cattle from the map models, the business icon at 224 px); Preview 39 and its second round approved (gold coin, store T2, savings S2, business B1); built, Editor-checked and approved 2026-12-03 (ADR 0201). Both stories done; the sprint's end under way.
 - **Branch:** `sprint/34-ui-frames`, from `main` after PR #44 (`f6b282f0`)
 - **Goal:** The HUD and every sheet, card and toast drawn in rendered timber, paper, enamel and brass (14 frames, flat insides), and the 77 icons as rendered objects and medallions. Art and UX only: no sim, rule, balance or save change; goldens don't move; no new shaders or lights.
 - **Points:** 14 = US-284 8, US-285 6
@@ -1312,4 +1312,4 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
 | US-284 | The material frames: `real_ui.py`, 14 frames, `UiSkin`, `UiKit`, the HUD and every builder on the skin | [F21.4](features/F21.4-graphics-redesign.md) | 8 | Should | Done, approved 2026-12-03 (ADR 0200) |
-| US-285 | The 78 icons: 33 goods, 29 objects (a business icon added), 7 weather, 3 stars, 6 medallions (the Overlays button one of them) | [F21.4](features/F21.4-graphics-redesign.md) | 6 | Should | Built, in the owner's review (Preview 39 approved) |
+| US-285 | The 78 icons: 33 goods, 29 objects (a business icon added), 7 weather, 3 stars, 6 medallions (the Overlays button one of them) | [F21.4](features/F21.4-graphics-redesign.md) | 6 | Should | Done, approved 2026-12-03 (ADR 0201) |
