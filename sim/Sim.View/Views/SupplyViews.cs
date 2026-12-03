@@ -87,7 +87,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             Business b = sim.State.Businesses?.Find(businessId);
             int g = long.TryParse(arg, out long key) ? (int)(key % 1000) : -1;
-            if (b == null || g < 0 || g >= sim.Config.Game.Market.Goods.Count) return new SheetVm { Icon = "flour_mill", Title = s.Get("reject.UnknownBusiness") };
+            if (b == null || g < 0 || g >= sim.Config.Game.Market.Goods.Count) return new SheetVm { Icon = "business", Title = s.Get("reject.UnknownBusiness") };
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
             GoodDef good = sim.Config.Game.Market.Goods[g];
             var vm = new SheetVm { Icon = good.Id, Title = s.Get("supply.pickTitle", "good", s.Get(good.NameKey), "name", BusinessWords.InSentence(ctx, t)), Subtitle = s.Get("supply.pickSubtitle") };

@@ -140,6 +140,7 @@ namespace Game.Presentation.Ui
                 case "store": case "sack": return IconBank.Sack;
                 case "gear": return IconBank.Gear;
                 case "coin": return IconBank.Coin;
+                case "business": return IconBank.Business; // businesses in general: the hub, the Menu row, a goal (spec 033 §3.4, the owner's B1)
                 case "savings": return SpriteBank.Rendered("icon_savings") ?? IconBank.Coin; // the savings deposit (spec 019 §3.5)
                 case "menu": return IconBank.Ledger;
                 case "megaphone": return SpriteBank.Rendered("icon_megaphone") ?? IconBank.Coin; // a shop's marketing (spec 028 §3.10)

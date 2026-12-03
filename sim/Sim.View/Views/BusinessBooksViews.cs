@@ -328,7 +328,7 @@ namespace Sim.View.Views
         {
             Business b = ctx.Sim.State.Businesses?.Find(id);
             int back = int.Parse(arg, System.Globalization.CultureInfo.InvariantCulture);
-            if (b == null || back < 1 || back > b.Reports.Count) return new SheetVm { Icon = "flour_mill", Title = ctx.Reject(RejectReason.UnknownBusiness) };
+            if (b == null || back < 1 || back > b.Reports.Count) return new SheetVm { Icon = "business", Title = ctx.Reject(RejectReason.UnknownBusiness) };
             BusinessTypeDef t = BusinessRules.TypeOf(ctx.Sim, b);
             BusinessReport r = b.Reports[b.Reports.Count - back];
             var vm = new SheetVm { Icon = t.Id, Title = ctx.Strings.Get("books.title", "name", BusinessWords.Name(ctx, t), "period", ReportSheet.PeriodName(ctx, r.Period)) };
@@ -407,7 +407,7 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             Business b = sim.State.Businesses?.Find(id);
-            if (b == null || b.Status == BusinessStatus.Closed) return new SheetVm { Icon = "flour_mill", Title = ctx.Reject(RejectReason.BusinessClosed) };
+            if (b == null || b.Status == BusinessStatus.Closed) return new SheetVm { Icon = "business", Title = ctx.Reject(RejectReason.BusinessClosed) };
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
             Figures(sim, b, out long stock, out long sale, out long debts, out long net);
             var vm = new SheetVm { Icon = t.Id, Title = s.Get("close.title", "name", BusinessWords.InSentence(ctx, t)), Subtitle = s.Get("close.subtitle") };

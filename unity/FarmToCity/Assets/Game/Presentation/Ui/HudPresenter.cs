@@ -185,7 +185,7 @@ namespace Game.Presentation.Ui
             _layer.Add(menu);
 
             // Above the Menu (US-153): the Overlays button, from the Township. Green and "Close" while an overlay is up.
-            _overlays = RoundButton(150, SpriteBank.OverlaysIcon, 96);
+            _overlays = RoundButton(150, IconBank.Overlays, 96);
             _overlays.name = "Overlays";
             _overlays.style.position = Position.Absolute;
             _overlays.style.right = 28; _overlays.style.bottom = 196;
@@ -269,7 +269,7 @@ namespace Game.Presentation.Ui
             _layer.Add(_orders);
 
             // Beside Orders: the Businesses hub (spec 030 §3.3), the flour mill's picture, a badge for businesses that need you.
-            _businesses = RoundButton(150, IconBank.Good("flour_mill"), 96);
+            _businesses = RoundButton(150, IconBank.Business, 96);
             _businesses.name = "Businesses";
             _businesses.style.position = Position.Absolute;
             _businesses.style.right = 538; _businesses.style.bottom = 28;
