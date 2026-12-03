@@ -542,5 +542,8 @@
   {"label":"US-280 the village and town (Village bot town)","view":"farm","date":"2026-12-01","drawCalls":173,"batches":173,"setPassCalls":8,"triangles":7271,"visibleSprites":181,"spritePixels":41345,"sprites":2306},
   {"label":"US-281","view":"all","date":"2026-12-03","drawCalls":1346,"batches":1345,"setPassCalls":13,"triangles":50933,"visibleSprites":1695,"spritePixels":31231,"sprites":2355},
   {"label":"US-281","view":"village","date":"2026-12-03","drawCalls":662,"batches":661,"setPassCalls":10,"triangles":25310,"visibleSprites":790,"spritePixels":35795,"sprites":2355},
-  {"label":"US-281","view":"farm","date":"2026-12-03","drawCalls":184,"batches":183,"setPassCalls":8,"triangles":8302,"visibleSprites":191,"spritePixels":41285,"sprites":2355}
+  {"label":"US-281","view":"farm","date":"2026-12-03","drawCalls":184,"batches":183,"setPassCalls":8,"triangles":8302,"visibleSprites":191,"spritePixels":41285,"sprites":2355},
+  {"label":"US-282","view":"all","date":"2026-12-03","drawCalls":1342,"batches":1342,"setPassCalls":13,"triangles":49300,"visibleSprites":1695,"spritePixels":31231,"sprites":2355},
+  {"label":"US-282","view":"village","date":"2026-12-03","drawCalls":658,"batches":658,"setPassCalls":10,"triangles":23840,"visibleSprites":790,"spritePixels":35795,"sprites":2355},
+  {"label":"US-282","view":"farm","date":"2026-12-03","drawCalls":180,"batches":180,"setPassCalls":8,"triangles":6842,"visibleSprites":191,"spritePixels":41284,"sprites":2355}
 ]
