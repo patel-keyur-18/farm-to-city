@@ -1,6 +1,6 @@
 # 033. UI restyle: a material interface for the realistic valley
 
-- Status: Approved (the owner, 2026-12-02, at Sprint 32's end)
+- Status: Approved (the owner, 2026-12-02, at Sprint 32's end); amended 2026-12-03 by US-284's six plan-check gaps (16 frames, toast accents, the letter, the ribbon, picture tiles; Dadi's figure is US-287)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: UI/UX and screens; Art direction; Localisation
@@ -33,22 +33,24 @@ The screens look like they belong to the valley: a sheet is a timber frame round
 
 ## 3. Rules
 
-### 3.1 The skin: 14 rendered frames
+### 3.1 The skin: 16 rendered frames
 
 Rendered in Blender (Cycles, the map's sun at 60° and sky fill, no outline, AgX) by `tools/blender/real_ui.py`, one script like the map's, each texture a flat card shown straight on (not tilted). Each is a 9-slice: `style.backgroundImage` with `unitySliceLeft/Right/Top/Bottom` (checked in Unity 6000.3.26f1's `IStyle`). No texture is larger than 512 × 512 (the UI's reference is 1,920 × 1,080, match 0.5, so a phone draws it about 1.2×).
 
 | Texture | Used for | What it is |
 | --- | --- | --- |
 | `sheet_frame` | every bottom sheet and full sheet | A timber frame with four brass corner studs; a soft outer edge, no outline |
-| `card_frame` | toasts, cards (letter, away, confirm), the Why? sheet | The same timber at a smaller border |
-| `paper_face` | inside every frame | A tileable sheet of cream paper with a faint fibre; contrast with ink text ≥ 4.5:1 (§3.5) |
-| `ribbon` | a sheet's title | A cloth ribbon, 3-slice |
+| `card_frame` | toasts, cards (away, confirm), the Why? sheet, the overlay chooser and card, the place bar | The same timber at a smaller border. A toast's kind keeps its colour as a flat 4-unit accent line on the paper just inside the timber (Codex and story green, milestone saffron; gap 2, 2026-12-03) |
+| `paper_face` | inside every frame, and Dadi's letter on its own | A tileable sheet of cream paper with a faint fibre; contrast with ink text ≥ 4.5:1 (§3.5). The letter is paper only, with today's flat 4-unit sand edge and no timber (gap 3, 2026-12-03) |
+| `ribbon` | a sheet's title | A madder-red cloth ribbon (`0x8F2B1E`, cream title 7.5:1), 9-slice so it fits the title and grows if it wraps; 76 units tall inside today's 84-unit header; the subtitle stays on the paper; cards have none (gap 5, 2026-12-03) |
 | `button_primary` | `ActionLook.Primary` | Deep green enamel (the face is `0x3F7D20` family so a white title passes 4.5:1) |
-| `button_secondary` | `ActionLook.Secondary` | Sand-coloured brass, dark ink title |
+| `button_secondary` | `ActionLook.Secondary`, the picture tiles (Store, People, setting choices) and the overlay chooser's rows | Sand-coloured brass, dark ink title. A chosen tile gets a flat 4-unit gold ring; a muted chooser row uses `button_disabled`; a tile's count uses `badge`; the detail line under a tile's title is a darker brown that passes 4.5:1 (today's wood on cream is 4.38:1; gap 6, 2026-12-03) |
 | `button_danger` | `ActionLook.Danger` | Red enamel, white title |
 | `button_disabled` | a button that can't be pressed | Grey stone (disabled controls are exempt from the contrast rule, as in WCAG) |
-| `pill` | cash, time, store, the town pill | Dark timber |
-| `disc` | the round HUD buttons: Businesses, Orders, People, Menu, Overlays | A sand brass-rimmed disc |
+| `pill` | cash, time, store, the town pill, the alert count, the guide's nudge and banner | Dark timber (cream or gold text) |
+| `disc` | the round HUD buttons: Businesses, Orders, People, Menu, Overlays, Alerts; a sheet's back button | A sand brass-rimmed disc |
+| `disc_red` | Alerts while something is urgent | The same disc in red enamel; the alert count stays on the dark `pill` timber so it doesn't merge (gap 1, 2026-12-03) |
+| `disc_green` | Overlays while open | The same disc in green enamel (gap 1) |
 | `badge` | the numbers on a button | A red enamel stud |
 | `tab_on`, `tab_off` | Workers/Town and every tab row | A tab in the frame's timber, lit and dim |
 | `help_ring` | the round ? and the close button's ring | A brass ring |
@@ -95,17 +97,17 @@ Sizes stay: 256 × 256 each (the biggest is drawn at 96 units, about 115 px on t
 
 | Rule | Behaviour |
 | --- | --- |
-| The skin | 14 textures, none over 512 × 512; by `sprites.json`'s rule (w × h × 4/3) at most 5 MB. Icons about 6.7 MB. The UI adds at most 5 MB to the sprites' 262 MB at Sprint 33's end (target 320). |
+| The skin | 16 textures, none over 512 × 512; by `sprites.json`'s rule (w × h × 4/3) at most 5 MB. Icons about 6.7 MB. The UI adds at most 5 MB to the sprites' 262 MB at Sprint 33's end (target 320). |
 | Draw calls | A sheet is a handful of 9-slice panels; `RenderStats` at the three views and with a sheet open reports growth over 10% |
 | The phone | p95s are read at the next Development build the owner asks for; none is built without his word |
 
 ## 4. Data
 
-**New art files:** `Resources/Art/Ui/*.png` (the 14 frames) and `Resources/Art/Ui/ui-skin.json`:
+**New art files:** `Resources/Art/Ui/*.png` (the 16 frames) and `Resources/Art/Ui/ui-skin.json`:
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `frames[].name` | string | One of the 14 in §3.1 |
+| `frames[].name` | string | One of the 16 in §3.1 |
 | `frames[].w`, `h` | int | Pixels, at most 512 |
 | `frames[].slice` | [left, top, right, bottom] | 9-slice borders in pixels (0 where it doesn't slice) |
 | `frames[].look` | string | `material` once rendered (the old files carry none) |
@@ -149,7 +151,7 @@ HUD: `pill` for time, cash and store; `disc` + icon + `badge` for Businesses, Or
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | The 14 frames of §3.1 are rendered, no larger than 512 px, each with its slice borders, and the manifest matches the files. | `UiSkinTests.EveryFrameIsRenderedAndSliced` (new, Sim.View.Tests) |
+| AC-1 | The 16 frames of §3.1 are rendered, no larger than 512 px, each with its slice borders, and the manifest matches the files. | `UiSkinTests.EveryFrameIsRenderedAndSliced` (new, Sim.View.Tests) |
 | AC-2 | Every text colour paired with a face colour in the skin has contrast ≥ 4.5:1. | `UiSkinTests.EveryTextPairPasses` |
 | AC-3 | The skin's frames take at most 5 MB (w × h × 4/3) and the 77 icons at most 6.8 MB. | `UiSkinTests.SkinMemoryUnderBudget` |
 | AC-4 | The 77 icons are rendered (`look` is `material`), 256 × 256, and the old ones are gone. | `IconArtTests.EveryIconIsMaterial` |
@@ -185,7 +187,7 @@ None.
 
 | Sprint | Story | Points |
 | --- | --- | --- |
-| 34 | **US-284 the material frames:** `real_ui.py` and the 14 frames; `UiSkin`; `UiKit`, the HUD and every builder on the skin; preview first; Editor pass on the HUD and ten key sheets | 8 |
+| 34 | **US-284 the material frames:** `real_ui.py` and the 16 frames; `UiSkin`; `UiKit`, the HUD and every builder on the skin; preview first; Editor pass on the HUD and ten key sheets | 8 |
 | 34 | **US-285 the 77 icons:** 33 goods, 28 objects, 15 medallions and the Overlays button; preview first | 6 |
 | 35 | **US-286 the pass over everything:** every sheet, toasts, cards, the letter, the away card, the guide, the Why? sheet; contrast; text sizes; the faint list pictures; `SheetLayoutCheck`; `RenderStats` with a sheet open | 5 |
 
