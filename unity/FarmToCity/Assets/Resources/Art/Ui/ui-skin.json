@@ -55,7 +55,6 @@
   "shade": "#00000059",
   "swatchEdge": "#0000004D",
   "warmGlow": "#FFB84D",
-  "madder": "#8F2B1E",
   "veil": "#291A0D73",
   "veilDark": "#291A0D8C",
   "veilLight": "#291A0D66",
@@ -207,8 +206,16 @@
    "nudge"
   ],
   [
-   "ink",
-   "cream"
+   "white",
+   "saffronInk"
+  ],
+  [
+   "white",
+   "sandDark"
+  ],
+  [
+   "white",
+   "redDark"
   ]
  ],
  "unitPx": 2,

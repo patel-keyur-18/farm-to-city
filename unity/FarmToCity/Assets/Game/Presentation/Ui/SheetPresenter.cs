@@ -767,7 +767,7 @@ namespace Game.Presentation.Ui
             };
             if (a.Mark >= 0)
             {
-                Label mark = UiKit.Text(a.MarkCaption, 24, amber, UiKit.BodyBold);
+                Label mark = UiKit.Text(a.MarkCaption, 24, UiKit.SaffronInk, UiKit.BodyBold); // the line amber, its words darker (amber on cream was 2.8:1)
                 mark.pickingMode = PickingMode.Ignore;
                 mark.style.position = Position.Absolute;
                 mark.style.top = -30;
@@ -1152,7 +1152,7 @@ namespace Game.Presentation.Ui
                 named.Add(UiKit.Heading1(line.Label, 40));
                 Label tag = UiKit.Text(line.Tag, 26, UiKit.White, UiKit.Heading);
                 tag.name = "tag";
-                tag.style.backgroundColor = UiKit.Saffron;
+                tag.style.backgroundColor = UiKit.SaffronInk; // white on saffron was 2.6:1
                 tag.style.marginLeft = 14;
                 UiKit.Radius(tag, 18);
                 UiKit.Padding(tag, 2, 16);

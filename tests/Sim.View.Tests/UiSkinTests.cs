@@ -53,8 +53,10 @@ namespace Sim.View.Tests
             }
             // The pairs the glossy buttons, badges, HUD and ribbon draw are among them (a pair left out is a pair never checked).
             var pairs = skin.Pairs.ToList();
+            Assert.That(pairs.Distinct().Count(), Is.EqualTo(pairs.Count), "no pair listed twice");
             foreach ((string, string) must in new[] { ("white", "green"), ("white", "red"), ("ink", "sand"), ("ink", "cream"), ("wood", "cream"),
-                                                      ("cream", "woodBar"), ("gold", "woodBar"), ("cream", "ribbon"), ("saffronInk", "cream"), ("detail", "creamDark") })
+                                                      ("cream", "woodBar"), ("gold", "woodBar"), ("cream", "ribbon"), ("saffronInk", "cream"), ("detail", "creamDark"),
+                                                      ("white", "saffronInk"), ("white", "sandDark"), ("white", "redDark") })
                 Assert.That(pairs, Does.Contain(must), must + " is checked");
         }
 
