@@ -102,7 +102,7 @@ namespace Game.Presentation.Ui
             }
             var titles = new VisualElement { pickingMode = PickingMode.Ignore };
             titles.style.flexGrow = 1;
-            titles.Add(UiKit.Heading1(title, 52));
+            titles.Add(UiKit.Ribbon(title, 52)); // the title on the madder ribbon (spec 033 §3.1)
             if (!string.IsNullOrEmpty(subtitle)) titles.Add(UiKit.Text(subtitle, 30, UiKit.Wood, UiKit.Body));
             header.Add(titles);
             var x = new Button(close) { text = "", name = "close" }; // named for the Editor's scripted touch (TouchDriver.TapNamed)
@@ -225,7 +225,7 @@ namespace Game.Presentation.Ui
         {
             var veil = new VisualElement { name = "Veil" };
             UiKit.Veil(veil);
-            veil.style.backgroundColor = new Color(0.16f, 0.1f, 0.05f, 0.45f);
+            veil.style.backgroundColor = UiKit.VeilTint;
             veil.style.justifyContent = Justify.Center;
             veil.style.alignItems = Align.Center;
             VisualElement card = UiKit.Panel(32);
@@ -255,7 +255,7 @@ namespace Game.Presentation.Ui
         {
             var veil = new VisualElement { name = "Veil" };
             UiKit.Veil(veil);
-            veil.style.backgroundColor = new Color(0.16f, 0.1f, 0.05f, 0.55f);
+            veil.style.backgroundColor = UiKit.VeilTintDark;
             veil.style.justifyContent = Justify.Center;
             veil.style.alignItems = Align.Center;
             VisualElement card = UiKit.Panel(32);
@@ -291,9 +291,9 @@ namespace Game.Presentation.Ui
             if (!string.IsNullOrEmpty(vm.Warning))
             {
                 var warn = new VisualElement { pickingMode = PickingMode.Ignore };
-                warn.style.backgroundColor = vm.Reassure ? Painter.Hex(0xE9F2D8) : new Color(0.98f, 0.89f, 0.85f);
+                warn.style.backgroundColor = UiKit.C(vm.Reassure ? "reassureBg" : "warnBg");
                 UiKit.Radius(warn, 18); UiKit.Padding(warn, 8, 18); warn.style.marginTop = 14;
-                Label w = UiKit.Text(vm.Warning, 30, vm.Reassure ? Painter.Hex(0x2F5D14) : UiKit.Warn, UiKit.Heading);
+                Label w = UiKit.Text(vm.Warning, 30, vm.Reassure ? UiKit.C("goodInk") : UiKit.Warn, UiKit.Heading);
                 w.style.whiteSpace = WhiteSpace.Normal; w.style.unityTextAlign = TextAnchor.MiddleCenter;
                 warn.Add(w);
                 card.Add(warn);
@@ -331,7 +331,7 @@ namespace Game.Presentation.Ui
             fill.style.position = Position.Absolute;
             fill.style.left = 0; fill.style.top = 0; fill.style.bottom = 0;
             fill.style.width = Length.Percent(0);
-            fill.style.backgroundColor = new Color(0.56f, 0.17f, 0.12f, 0.55f);
+            fill.style.backgroundColor = UiKit.C("holdFill");
             b.Insert(0, fill);
             void Reset() { _tweens.Cancel(fill); fill.style.width = Length.Percent(0); }
             b.RegisterCallback<PointerDownEvent>(e =>
@@ -349,7 +349,7 @@ namespace Game.Presentation.Ui
         {
             var veil = new VisualElement { name = "Veil" };
             UiKit.Veil(veil);
-            veil.style.backgroundColor = new Color(0.16f, 0.1f, 0.05f, 0.45f);
+            veil.style.backgroundColor = UiKit.VeilTint;
             veil.style.justifyContent = Justify.Center;
             veil.style.alignItems = Align.Center;
             VisualElement card = UiKit.Panel(32);
@@ -370,8 +370,8 @@ namespace Game.Presentation.Ui
                 var row = new VisualElement { pickingMode = PickingMode.Ignore };
                 row.style.flexDirection = FlexDirection.Row;
                 row.style.alignItems = Align.Center;
-                row.style.backgroundColor = Painter.Hex(0xF8E6B6);
-                UiKit.Border(row, 3, Painter.Hex(0xE3C677));
+                row.style.backgroundColor = UiKit.C("choiceBg");
+                UiKit.Border(row, 3, UiKit.C("choiceEdge"));
                 UiKit.Radius(row, 22);
                 UiKit.Padding(row, 14, 18);
                 row.style.marginTop = 14;
@@ -457,12 +457,12 @@ namespace Game.Presentation.Ui
         {
             var veil = new VisualElement { name = "Veil" };
             UiKit.Veil(veil);
-            veil.style.backgroundColor = new Color(0.16f, 0.1f, 0.05f, 0.45f);
+            veil.style.backgroundColor = UiKit.VeilTint;
             veil.style.justifyContent = Justify.Center;
             veil.style.alignItems = Align.Center;
             VisualElement page = UiKit.Panel(18);
             page.name = "LetterPage";
-            page.style.backgroundColor = new Color(1f, 0.97f, 0.88f, 1f);
+            page.style.backgroundColor = UiKit.C("letterPaper");
             UiKit.Border(page, 4, UiKit.Sand);
             UiKit.Padding(page, 26, 44);
             page.style.width = Length.Percent(62);
@@ -479,7 +479,7 @@ namespace Game.Presentation.Ui
             sign.style.marginTop = 12;
             scroll.Add(sign);
             page.Add(scroll);
-            Label footer = UiKit.Text(vm.Footer, 24, UiKit.GreyDark, UiKit.Body);
+            Label footer = UiKit.Text(vm.Footer, 24, UiKit.Muted, UiKit.Body); // 5.2:1 on the letter (GreyDark was 3.5:1)
             footer.style.whiteSpace = WhiteSpace.NoWrap;
             footer.style.marginTop = 6;
             page.Add(footer);
@@ -579,14 +579,14 @@ namespace Game.Presentation.Ui
         {
             bool warn = line.NoteTone == Tone.Warn && line.Note == null;
             var box = new VisualElement { pickingMode = PickingMode.Ignore };
-            box.style.backgroundColor = warn ? Painter.Hex(0xFBE3C2) : line.Dim ? Painter.Hex(0xEFE8D4) : Painter.Hex(0xE9F2D8);
-            UiKit.Border(box, 4, warn ? UiKit.Saffron : line.Dim ? Painter.Hex(0xCDBF9C) : Painter.Hex(0x9CC46B));
+            box.style.backgroundColor = UiKit.C(warn ? "bannerWarnBg" : line.Dim ? "bannerDimBg" : "reassureBg");
+            UiKit.Border(box, 4, warn ? UiKit.Saffron : UiKit.C(line.Dim ? "bannerDimEdge" : "goodEdge"));
             UiKit.Radius(box, 22);
             UiKit.Padding(box, 12, 22);
             box.style.marginTop = 8; box.style.marginBottom = 10;
             if (line.Note == null && line.Action == null)
             {
-                box.Add(UiKit.Text(line.Label, 30, warn ? UiKit.Warn : Painter.Hex(0x2F5D14), UiKit.BodyBold));
+                box.Add(UiKit.Text(line.Label, 30, warn ? UiKit.Warn : UiKit.C("goodInk"), UiKit.BodyBold));
                 return box;
             }
             box.style.flexDirection = FlexDirection.Row;
@@ -615,7 +615,7 @@ namespace Game.Presentation.Ui
         {
             var track = new VisualElement { pickingMode = PickingMode.Ignore };
             track.style.height = 22; track.style.marginTop = 4; track.style.marginBottom = 10;
-            track.style.backgroundColor = Painter.Hex(0xE2CFA6);
+            track.style.backgroundColor = UiKit.C("track");
             UiKit.Radius(track, 11);
             var fill = new VisualElement { pickingMode = PickingMode.Ignore };
             fill.style.height = Length.Percent(100);
@@ -639,7 +639,7 @@ namespace Game.Presentation.Ui
             var box = new VisualElement { pickingMode = PickingMode.Ignore, name = "amount:" + a.Id };
             box.style.paddingTop = 6; box.style.paddingBottom = 10;
             box.style.borderBottomWidth = 2;
-            box.style.borderBottomColor = new Color(UiKit.Wood.r, UiKit.Wood.g, UiKit.Wood.b, 0.25f);
+            box.style.borderBottomColor = UiKit.Hairline;
 
             if (!live)
             {
@@ -672,7 +672,7 @@ namespace Game.Presentation.Ui
             VisualElement input = field.Q(className: TextField.inputUssClassName);
             if (input != null)
             {
-                input.style.backgroundColor = Painter.Hex(0xFFFAF0);
+                input.style.backgroundColor = UiKit.C("inputBg");
                 UiKit.Border(input, 4, UiKit.Wood);
                 UiKit.Radius(input, 20);
                 UiKit.Padding(input, 6, 20);
@@ -730,8 +730,8 @@ namespace Game.Presentation.Ui
                 slider.MarkDirtyRepaint();
             }
 
-            Color track = Painter.Hex(0xE2CFA6), fill = a.Id == "out" ? UiKit.Sand : UiKit.Green;
-            Color amber = Painter.Hex(0xC97A12);
+            Color track = UiKit.C("track"), fill = a.Id == "out" ? UiKit.Sand : UiKit.Green;
+            Color amber = UiKit.C("amber");
             slider.generateVisualContent += mgc =>
             {
                 var p = mgc.painter2D;
@@ -757,11 +757,11 @@ namespace Game.Presentation.Ui
                     p.BeginPath(); p.MoveTo(new Vector2(m, y - 34f)); p.LineTo(new Vector2(m, y + 34f)); p.Stroke();
                     p.lineCap = LineCap.Round;
                 }
-                p.fillColor = Painter.Hex(0x7A5216);
+                p.fillColor = UiKit.C("pickLow");
                 p.BeginPath(); p.Arc(new Vector2(x, y + 4f), 40f, 0f, 360f); p.Fill();
-                p.fillColor = Painter.Hex(0xE8B22E);
+                p.fillColor = UiKit.C("pickMid");
                 p.BeginPath(); p.Arc(new Vector2(x, y), 36f, 0f, 360f); p.Fill();
-                p.fillColor = Painter.Hex(0xFFE58A);
+                p.fillColor = UiKit.C("pickHigh");
                 p.BeginPath(); p.Arc(new Vector2(x - 8f, y - 8f), 16f, 0f, 360f); p.Fill();
             };
             if (a.Mark >= 0)
@@ -812,13 +812,12 @@ namespace Game.Presentation.Ui
             return box;
         }
 
-        private static readonly System.Collections.Generic.Dictionary<string, Color> SliceColours = new System.Collections.Generic.Dictionary<string, Color>
+        /// <summary>A pie slice's colour by its key (spec 014's budgets, spec 019's wealth), from the skin's <c>slice.*</c> colours.</summary>
+        private static Color SliceColour(string key)
         {
-            { "food", Painter.Hex(0xE8A33C) }, { "rent", Painter.Hex(0x8A5A2B) }, { "clothing", Painter.Hex(0xC2577A) }, { "health", Painter.Hex(0x4FA3A5) },
-            { "schooling", Painter.Hex(0x5B7FC7) }, { "leisure", Painter.Hex(0x79C84A) }, { "saved", Painter.Hex(0xFFD968) },
-            { "land", Painter.Hex(0x8A5A2B) }, { "buildings", Painter.Hex(0xE8892A) }, { "livestock", Painter.Hex(0x3F7D20) }, { "goods", Painter.Hex(0x79C84A) },
-            { "cash", Painter.Hex(0xFFD968) }, { "businesses", Painter.Hex(0x5B7FC7) }, { "owed", Painter.Hex(0x4FA3A5) }, // your wealth (spec 019 §3.2)
-        };
+            foreach (string n in UiKit.Skin.ColourNames) if (n == "slice." + key) return UiKit.C(n);
+            return UiKit.Grey;
+        }
 
         /// <summary>Net worth's trend (spec 019 §3.2): a line over a tan field with a dot on each close, the first and last captions under it.</summary>
         private static VisualElement TrendChart(TrendVm trend)
@@ -882,7 +881,7 @@ namespace Game.Presentation.Ui
                 {
                     float sweep = total == 0 ? 0 : 360f * sl.Percent / total;
                     if (sweep <= 0f) continue;
-                    p.fillColor = SliceColours.TryGetValue(sl.Colour, out Color col) ? col : UiKit.Grey;
+                    p.fillColor = SliceColour(sl.Colour);
                     p.BeginPath();
                     p.MoveTo(c);
                     p.Arc(c, r, at, at + sweep);
@@ -910,7 +909,7 @@ namespace Game.Presentation.Ui
                 item.style.marginBottom = 6;
                 var dot = new VisualElement { pickingMode = PickingMode.Ignore };
                 dot.style.width = 28; dot.style.height = 28; dot.style.marginRight = 12; dot.style.flexShrink = 0;
-                dot.style.backgroundColor = SliceColours.TryGetValue(sl.Colour, out Color col) ? col : UiKit.Grey;
+                dot.style.backgroundColor = SliceColour(sl.Colour);
                 UiKit.Radius(dot, 8);
                 item.Add(dot);
                 item.Add(UiKit.Text(sl.Label + " " + sl.Percent + "% · " + sl.Value, 28, UiKit.Ink, UiKit.Body));
@@ -1067,7 +1066,7 @@ namespace Game.Presentation.Ui
                 box.style.marginLeft = 40;
                 box.style.paddingTop = box.style.paddingBottom = 4;
                 box.style.borderBottomWidth = 2;
-                box.style.borderBottomColor = new Color(UiKit.Wood.r, UiKit.Wood.g, UiKit.Wood.b, 0.25f);
+                box.style.borderBottomColor = UiKit.Hairline;
                 return box;
             }
             box.style.backgroundColor = UiKit.CreamDark;
@@ -1105,7 +1104,7 @@ namespace Game.Presentation.Ui
             row.style.alignItems = Align.Center;
             row.style.paddingTop = row.style.paddingBottom = 6;
             row.style.borderBottomWidth = 2;
-            row.style.borderBottomColor = new Color(UiKit.Wood.r, UiKit.Wood.g, UiKit.Wood.b, 0.25f);
+            row.style.borderBottomColor = UiKit.Hairline;
             Tappable(row, line);
             if (line.Action == null && line.Note == null && line.Badge == null)
             {
@@ -1150,7 +1149,7 @@ namespace Game.Presentation.Ui
                 named.style.flexDirection = FlexDirection.Row;
                 named.style.alignItems = Align.Center;
                 named.Add(UiKit.Heading1(line.Label, 40));
-                Label tag = UiKit.Text(line.Tag, 26, Color.white, UiKit.Heading);
+                Label tag = UiKit.Text(line.Tag, 26, UiKit.White, UiKit.Heading);
                 tag.name = "tag";
                 tag.style.backgroundColor = UiKit.Saffron;
                 tag.style.marginLeft = 14;
@@ -1187,7 +1186,7 @@ namespace Game.Presentation.Ui
             if (line.Badge != null)
             {
                 // Something done ("Delivered"): a green tag where the button was.
-                Label tag = UiKit.Text(line.Badge, 32, Color.white, UiKit.Heading);
+                Label tag = UiKit.Text(line.Badge, 32, UiKit.White, UiKit.Heading);
                 tag.name = "badge";
                 tag.style.backgroundColor = UiKit.GreenDark;
                 tag.style.flexShrink = 0;
@@ -1258,7 +1257,7 @@ namespace Game.Presentation.Ui
                 string under = a.Enabled || a.DisabledReason == null ? a.Detail : a.DisabledReason;
                 if (!string.IsNullOrEmpty(under))
                 {
-                    Label detail = UiKit.Text(under, 28, UiKit.Wood, UiKit.Body);
+                    Label detail = UiKit.Text(under, 28, UiKit.Detail, UiKit.Body); // a darker brown than wood (spec 033 gap 6, 5.5:1)
                     detail.pickingMode = PickingMode.Ignore;
                     detail.style.whiteSpace = WhiteSpace.Normal;
                     detail.style.unityTextAlign = TextAnchor.MiddleLeft;
@@ -1267,7 +1266,7 @@ namespace Game.Presentation.Ui
                 b.Add(words);
                 if (a.Count > 0)
                 {
-                    Label count = UiKit.Text(a.Count.ToString(), 30, Color.white, UiKit.Heading);
+                    Label count = UiKit.Text(a.Count.ToString(), 30, UiKit.White, UiKit.Heading);
                     count.pickingMode = PickingMode.Ignore;
                     count.style.position = Position.Absolute;
                     count.style.top = -14; count.style.right = -10;
@@ -1275,7 +1274,7 @@ namespace Game.Presentation.Ui
                     count.style.unityTextAlign = TextAnchor.MiddleCenter;
                     count.style.backgroundColor = UiKit.Red;
                     UiKit.Radius(count, 26);
-                    UiKit.Border(count, 3, Color.white);
+                    UiKit.Border(count, 3, UiKit.White);
                     b.Add(count);
                 }
                 row.Add(b);
@@ -1340,7 +1339,7 @@ namespace Game.Presentation.Ui
             var veil = new VisualElement();
             veil.name = "WhyVeil";
             UiKit.Veil(veil);
-            veil.style.backgroundColor = new Color(0.16f, 0.1f, 0.05f, 0.45f);
+            veil.style.backgroundColor = UiKit.VeilTint;
             veil.style.justifyContent = Justify.Center;
             veil.style.alignItems = Align.Center;
             VisualElement card = UiKit.Panel(32);
@@ -1385,7 +1384,7 @@ namespace Game.Presentation.Ui
                 row.style.alignItems = Align.Center;
                 row.style.paddingTop = row.style.paddingBottom = 8;
                 row.style.borderBottomWidth = 2;
-                row.style.borderBottomColor = new Color(UiKit.Wood.r, UiKit.Wood.g, UiKit.Wood.b, 0.25f);
+                row.style.borderBottomColor = UiKit.Hairline;
                 Label label = UiKit.Text(r.Label, 32, UiKit.Ink, UiKit.Body);
                 label.style.flexShrink = 1;
                 label.style.whiteSpace = WhiteSpace.Normal;
@@ -1434,7 +1433,7 @@ namespace Game.Presentation.Ui
             var veil = new VisualElement();
             veil.name = "AwayVeil";
             UiKit.Veil(veil);
-            veil.style.backgroundColor = new Color(0.16f, 0.1f, 0.05f, 0.4f);
+            veil.style.backgroundColor = UiKit.VeilTintLight;
             veil.style.justifyContent = Justify.Center;
             veil.style.alignItems = Align.Center;
             VisualElement card = UiKit.Panel(36);
@@ -1546,10 +1545,12 @@ namespace Game.Presentation.Ui
             VisualElement sheet = NewSheet(vm.Title, vm.Subtitle, vm.Icon, Close);
             if (vm.Amber) // a warning (spec 027 §7): an amber frame and title
             {
-                UiKit.Border(sheet, 5, Painter.Hex(0xC8741E));
+                UiKit.Border(sheet, 5, UiKit.C("eventEdge"));
                 sheet.style.borderBottomWidth = 9;
-                sheet.style.backgroundColor = Painter.Hex(0xFFF2D2);
-                sheet.Query<Label>().Where(l => l.text == vm.Title).ForEach(l => l.style.color = Painter.Hex(0xA8520E));
+                sheet.style.backgroundColor = UiKit.C("eventSheetBg");
+                VisualElement ribbon = sheet.Q("ribbon"); // an amber title, not the madder ribbon (spec 027 §7)
+                if (ribbon != null) ribbon.parent.Insert(ribbon.parent.IndexOf(ribbon), UiKit.Heading1(vm.Title, 52, UiKit.C("eventInk")));
+                if (ribbon != null) ribbon.RemoveFromHierarchy();
             }
             if (vm.Tabs != null) sheet.Add(TabStrip(vm.Tabs, vm.Tab));
             if (vm.Switch != null)
@@ -1604,8 +1605,8 @@ namespace Game.Presentation.Ui
             scroll.style.marginTop = 8;
             scroll.style.flexGrow = 1;
             scroll.style.flexShrink = 1;
-            var nowTint = new Color(UiKit.Green.r, UiKit.Green.g, UiKit.Green.b, 0.18f);
-            var line = new Color(UiKit.Wood.r, UiKit.Wood.g, UiKit.Wood.b, 0.25f);
+            var nowTint = UiKit.C("nowTint");
+            var line = UiKit.Hairline;
 
             VisualElement GridRow()
             {
@@ -1669,7 +1670,7 @@ namespace Game.Presentation.Ui
                         var b = new Button(() => { if (OnAction != null) OnAction(open); }) { text = "", name = "crop:" + crop.CropId + ":" + season };
                         b.style.flexDirection = FlexDirection.Row;
                         b.style.alignItems = Align.Center;
-                        b.style.backgroundColor = Color.clear;
+                        b.style.backgroundColor = UiKit.Clear;
                         b.style.borderTopWidth = b.style.borderBottomWidth = b.style.borderLeftWidth = b.style.borderRightWidth = 0;
                         UiKit.Padding(b, many ? 2 : 4, 0);
                         b.style.marginLeft = b.style.marginRight = 0;
@@ -1725,6 +1726,9 @@ namespace Game.Presentation.Ui
                 FertiliserVm fert = f;
                 Button chip = UiKit.MakeButton(f.Name, f.Selected ? ActionLook.Primary : ActionLook.Secondary, () => { if (OnFertiliser != null) OnFertiliser(fert.Id); }, f.EffectText);
                 chip.style.flexGrow = 1; chip.style.flexBasis = 0; chip.style.marginTop = 0; chip.style.marginRight = 14;
+                // Its effect may take two lines: at text size 125% "+5% harvest · holds water" is wider than a third of the sheet.
+                Label effect = chip.Query<Label>().Last();
+                if (effect != null && effect.name != UiKit.TitleName) { effect.style.whiteSpace = WhiteSpace.Normal; effect.style.flexShrink = 1; }
                 chips.Add(chip);
             }
             scroll.Add(chips);
@@ -1740,7 +1744,7 @@ namespace Game.Presentation.Ui
                 card.style.alignItems = Align.Center;
                 card.style.paddingTop = card.style.paddingBottom = 10;
                 card.style.borderBottomWidth = 2;
-                card.style.borderBottomColor = new Color(UiKit.Wood.r, UiKit.Wood.g, UiKit.Wood.b, 0.25f);
+                card.style.borderBottomColor = UiKit.Hairline;
 
                 var name = new VisualElement { pickingMode = PickingMode.Ignore };
                 name.style.width = 260; // "Green peas" clear of the figures, "Fodder sorghum" on two lines
@@ -1761,7 +1765,7 @@ namespace Game.Presentation.Ui
                     var chipRow = new VisualElement { pickingMode = PickingMode.Ignore };
                     chipRow.style.flexDirection = FlexDirection.Row;
                     chipRow.style.alignItems = Align.Center;
-                    var tag = UiKit.Text(r.SuitsText, 28, Color.white, UiKit.Heading);
+                    var tag = UiKit.Text(r.SuitsText, 28, UiKit.White, UiKit.Heading);
                     tag.style.backgroundColor = r.Suits == Suits.Good ? UiKit.GreenDark : r.Suits == Suits.Fair ? UiKit.SandDark : UiKit.RedDark;
                     UiKit.Radius(tag, 18);
                     UiKit.Padding(tag, 2, 16);
@@ -1834,7 +1838,7 @@ namespace Game.Presentation.Ui
                 ActionVm all = vm.AllCrops;
                 var link = new Button(() => { if (OnAction != null) OnAction(all); }) { text = "", name = "allCrops" };
                 link.style.alignSelf = Align.FlexEnd;
-                link.style.backgroundColor = Color.clear;
+                link.style.backgroundColor = UiKit.Clear;
                 link.style.borderTopWidth = link.style.borderBottomWidth = link.style.borderLeftWidth = link.style.borderRightWidth = 0;
                 link.style.marginTop = 10; link.style.marginBottom = 10;
                 UiKit.Padding(link, 12, 18); // a finger-sized target around the words

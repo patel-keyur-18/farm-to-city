@@ -1,22 +1,40 @@
 using System;
 using Game.Presentation.Art;
+using Sim.View.Views;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Game.Presentation.Ui
 {
     /// <summary>
-    /// The look of the UI (spec 008 §3.2, ADR 0038): warm cream and wood panels with thick rounded outlines, glossy buttons, a round
-    /// friendly heading font (Baloo 2) and a plain body font (Noto Sans). All built in code (UI Toolkit styles), no UXML needed.
+    /// The look of the UI (spec 008 §3.2, spec 033, ADR 0200): cream panels with a thin wood edge, glossy buttons with a pale band, the madder
+    /// ribbon behind a sheet's title, a round heading font (Baloo 2) and a plain body font (Noto Sans). Every colour is read by name from the
+    /// skin (<c>Resources/Art/Ui/ui-skin.json</c>, recolour A of Preview 38); no other UI code writes one. All built in code (UI Toolkit styles).
     /// </summary>
     public static class UiKit
     {
-        public static readonly Color Cream = Painter.Hex(0xFFF3D1), CreamDark = Painter.Hex(0xF2DDA6), Wood = Painter.Hex(0x8A5A2B), WoodDark = Painter.Hex(0x4A3320);
-        public static readonly Color WoodBar = Painter.Hex(0x6B4423), Gold = Painter.Hex(0xFFD968), Ink = Painter.Hex(0x4A3320);
-        public static readonly Color Green = Painter.Hex(0x79C84A), GreenDark = Painter.Hex(0x3F7D20), Red = Painter.Hex(0xE8604C), RedDark = Painter.Hex(0x8F2B1E);
-        public static readonly Color Sand = Painter.Hex(0xF3C777), SandDark = Painter.Hex(0x9A6A2A), Grey = Painter.Hex(0xC9C2B0), GreyDark = Painter.Hex(0x8A8372);
-        public static readonly Color Warn = Painter.Hex(0xC2410C);
-        public static readonly Color Saffron = Painter.Hex(0xE8892A), CodexGreen = Painter.Hex(0x2E7D5B); // the Codex's New tag and toast (spec 018 §7)
+        private static UiSkin _skin;
+
+        /// <summary>The skin, read once from Resources.</summary>
+        public static UiSkin Skin { get { return _skin ?? (_skin = UiSkin.Parse(Resources.Load<TextAsset>("Art/Ui/ui-skin").text)); } }
+
+        /// <summary>A skin colour by name (a typo throws: it is a bug, not a grey).</summary>
+        public static Color C(string name)
+        {
+            UiSkin.Rgba c = Skin.Colour(name);
+            return new Color32(c.R, c.G, c.B, c.A);
+        }
+
+        /// <summary>A skin colour at another opacity (a veil's warm glow fading in).</summary>
+        public static Color WithAlpha(Color c, float a) { c.a = a; return c; }
+
+        public static readonly Color Cream = C("cream"), CreamDark = C("creamDark"), Wood = C("wood"), WoodDark = C("woodDark");
+        public static readonly Color WoodBar = C("woodBar"), Gold = C("gold"), Ink = C("ink"), White = C("white"), Clear = C("clear");
+        public static readonly Color Green = C("green"), GreenDark = C("greenDark"), Red = C("red"), RedDark = C("redDark");
+        public static readonly Color Sand = C("sand"), SandDark = C("sandDark"), Grey = C("grey"), GreyDark = C("greyDark");
+        public static readonly Color Warn = C("warn"), Saffron = C("saffron"), SaffronInk = C("saffronInk"), CodexGreen = C("codexGreen");
+        public static readonly Color Muted = C("muted"), Detail = C("detail"), Hairline = C("hairline"), Shade = C("shade");
+        public static readonly Color VeilTint = C("veil"), VeilTintDark = C("veilDark"), VeilTintLight = C("veilLight");
 
         private static Font _heading, _body, _bodyBold;
 
@@ -82,7 +100,7 @@ namespace Game.Presentation.Ui
             if (_fade == null)
             {
                 _fade = new Texture2D(64, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-                for (int x = 0; x < 64; x++) _fade.SetPixel(x, 0, new Color(1f, 1f, 1f, 1f - x / 63f));
+                for (int x = 0; x < 64; x++) _fade.SetPixel(x, 0, WithAlpha(White, 1f - x / 63f));
                 _fade.Apply();
             }
             var e = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -94,7 +112,7 @@ namespace Game.Presentation.Ui
             return e;
         }
 
-        public static Label Text(string text, float size, Color colour, Font font = null, bool outline = false)
+        public static Label Text(string text, float size, Color colour, Font font = null)
         {
             var l = new Label(text);
             l.pickingMode = PickingMode.Ignore;
@@ -106,7 +124,6 @@ namespace Game.Presentation.Ui
             // measured width can round a hair short, and the wrapped line then draws over the text below it. Labels made empty and
             // filled later (toasts, the dev panel) keep wrapping.
             if (!string.IsNullOrEmpty(text) && text.Length <= 28 && text.IndexOf('\n') < 0) { l.style.whiteSpace = WhiteSpace.NoWrap; l.style.flexShrink = 0; }
-            if (outline) { l.style.unityTextOutlineWidth = Mathf.Max(2f, size / 14f); l.style.unityTextOutlineColor = WoodDark; }
             return l;
         }
 
@@ -115,7 +132,13 @@ namespace Game.Presentation.Ui
             return Text(text, size, colour ?? Ink, Heading);
         }
 
-        /// <summary>A cream panel with a wood outline and a soft shadow-like bottom edge.</summary>
+        /// <summary>A white title's soft engraving (spec 033 §3.1): 2 units down, no blur, in place of the old outline.</summary>
+        public static void Engrave(Label l)
+        {
+            l.style.textShadow = new TextShadow { offset = new Vector2(0f, 2f), blurRadius = 0f, color = C("engraving") };
+        }
+
+        /// <summary>A cream panel with a thin wood edge, a heavier bottom edge (spec 033: today's glossy look, recoloured).</summary>
         public static VisualElement Panel(float radius = 30f)
         {
             var p = new VisualElement();
@@ -140,6 +163,49 @@ namespace Game.Presentation.Ui
             return p;
         }
 
+        private static Texture2D _ribbon;
+
+        /// <summary>
+        /// A sheet's title on the madder ribbon (spec 033 §3.1, gap 5): the rendered cloth as a 9-slice, its tails fixed and its middle
+        /// stretched to the title, 76 units tall (it grows if a long title wraps), the title in cream (7.0:1).
+        /// </summary>
+        public static VisualElement Ribbon(string title, float size)
+        {
+            UiSkin.Frame f = Skin.FrameNamed("ribbon");
+            if (_ribbon == null) _ribbon = Resources.Load<Texture2D>("Art/Ui/ribbon");
+            var r = new VisualElement { pickingMode = PickingMode.Ignore, name = "ribbon" };
+            r.style.alignSelf = Align.FlexStart;
+            r.style.flexDirection = FlexDirection.Row;
+            r.style.alignItems = Align.Center;
+            r.style.minHeight = f.H / (float)Skin.UnitPx;
+            r.style.marginLeft = -12;
+            r.style.paddingLeft = r.style.paddingRight = f.Slice[0] / (float)Skin.UnitPx + 12;
+            r.style.backgroundImage = new StyleBackground(_ribbon);
+            r.style.unitySliceLeft = f.Slice[0]; r.style.unitySliceTop = f.Slice[1];
+            r.style.unitySliceRight = f.Slice[2]; r.style.unitySliceBottom = f.Slice[3];
+            r.style.unitySliceScale = 1f / Skin.UnitPx;
+            r.Add(Text(title, size, Cream, Heading));
+            return r;
+        }
+
+        /// <summary>
+        /// A round HUD button's word on a cream tag across the disc's bottom edge (Preview 38, W3): ink on cream (9:1), so it reads over
+        /// any map behind it.
+        /// </summary>
+        public static Label WordTag(string word, float size)
+        {
+            Label l = Text(word, size, Ink, Heading);
+            l.style.position = Position.Absolute;
+            l.style.bottom = -16;
+            l.style.backgroundColor = C("cream");
+            Border(l, 3, SandDark);
+            Radius(l, 16);
+            Padding(l, 0, 14);
+            l.style.height = 40;
+            l.style.unityTextAlign = TextAnchor.MiddleCenter;
+            return l;
+        }
+
         public static VisualElement Icon(Sprite sprite, float size)
         {
             var e = new VisualElement();
@@ -151,16 +217,19 @@ namespace Game.Presentation.Ui
             return e;
         }
 
+        /// <summary>The title of a button made by <see cref="MakeButton"/> (found by name: the gloss and a hold's fill sit before it).</summary>
+        public const string TitleName = "title";
+
         public static Button MakeButton(string label, ActionLook look, Action onClick, string detail = null, bool enabled = true)
         {
-            Color fill, edge, text = Color.white;
+            Color fill, edge, text = White;
             switch (look)
             {
                 case ActionLook.Danger: fill = Red; edge = RedDark; break;
                 case ActionLook.Secondary: fill = Sand; edge = SandDark; text = Ink; break;
                 default: fill = Green; edge = GreenDark; break;
             }
-            if (!enabled) { fill = Grey; edge = GreyDark; text = Painter.Hex(0x6E6858); }
+            if (!enabled) { fill = Grey; edge = GreyDark; text = C("disabledText"); }
             var b = new Button(enabled ? onClick : null);
             b.text = "";
             b.style.backgroundColor = fill;
@@ -181,15 +250,22 @@ namespace Game.Presentation.Ui
             var gloss = new VisualElement { pickingMode = PickingMode.Ignore };
             gloss.style.position = Position.Absolute;
             gloss.style.left = 6; gloss.style.right = 6; gloss.style.top = 4; gloss.style.height = Length.Percent(42);
-            gloss.style.backgroundColor = new Color(1f, 1f, 1f, enabled ? 0.22f : 0.12f);
+            gloss.style.backgroundColor = C(enabled ? "gloss" : "glossDisabled");
             Radius(gloss, 20);
             b.Add(gloss);
 
-            b.Add(Text(label, 38, text, Heading, outline: enabled && look != ActionLook.Secondary));
-            if (!string.IsNullOrEmpty(detail)) b.Add(Text(detail, 26, enabled && look != ActionLook.Secondary ? new Color(1f, 1f, 1f, 0.92f) : text, Body));
-            ((Label)b[1]).style.unityTextAlign = TextAnchor.MiddleCenter;
-            ((Label)b[1]).style.whiteSpace = WhiteSpace.NoWrap; // a title never splits on a phone's fractional UI scale
-            if (b.childCount > 2) ((Label)b[2]).style.unityTextAlign = TextAnchor.MiddleCenter;
+            Label title = Text(label, 38, text, Heading);
+            title.name = TitleName;
+            title.style.unityTextAlign = TextAnchor.MiddleCenter;
+            title.style.whiteSpace = WhiteSpace.NoWrap; // a title never splits on a phone's fractional UI scale
+            if (enabled && look != ActionLook.Secondary) Engrave(title);
+            b.Add(title);
+            if (!string.IsNullOrEmpty(detail))
+            {
+                Label d = Text(detail, 26, enabled && look != ActionLook.Secondary ? WithAlpha(White, 0.92f) : text, Body);
+                d.style.unityTextAlign = TextAnchor.MiddleCenter;
+                b.Add(d);
+            }
 
             if (enabled)
             {

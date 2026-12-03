@@ -40,7 +40,7 @@ namespace Game.Presentation
             _mileToast.Add(icon);
             var words = new VisualElement { pickingMode = PickingMode.Ignore };
             words.style.flexGrow = 1;
-            _mileKicker = UiKit.Text("", 28, UiKit.Saffron, UiKit.Body);
+            _mileKicker = UiKit.Text("", 28, UiKit.SaffronInk, UiKit.Body); // 5.1:1 on cream (saffron was 2.4:1)
             _mileText = UiKit.Text("", 40, UiKit.Ink, UiKit.Heading);
             words.Add(_mileKicker);
             words.Add(_mileText);

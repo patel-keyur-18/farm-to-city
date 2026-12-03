@@ -223,19 +223,19 @@ namespace Game.Presentation
             if (_townVeil != null) return;
             _townVeil = new VisualElement { name = "TownVeil" };
             UiKit.Veil(_townVeil);
-            _townVeil.style.backgroundColor = new Color(0.12f, 0.08f, 0.05f, 0.88f);
+            _townVeil.style.backgroundColor = UiKit.C("townVeil");
             _townVeil.style.justifyContent = Justify.Center;
             _townVeil.style.alignItems = Align.Center;
             var ring = new VisualElement { pickingMode = PickingMode.Ignore };
             ring.style.width = ring.style.height = 76;
             ring.style.borderTopWidth = ring.style.borderRightWidth = ring.style.borderBottomWidth = ring.style.borderLeftWidth = 9;
             ring.style.borderTopLeftRadius = ring.style.borderTopRightRadius = ring.style.borderBottomLeftRadius = ring.style.borderBottomRightRadius = 38;
-            ring.style.borderRightColor = ring.style.borderBottomColor = ring.style.borderLeftColor = new Color(0.35f, 0.26f, 0.19f);
+            ring.style.borderRightColor = ring.style.borderBottomColor = ring.style.borderLeftColor = UiKit.C("townRing");
             ring.style.borderTopColor = UiKit.Gold;
             ring.style.marginBottom = 22;
             if (!_tweens.ReducedMotion) ring.schedule.Execute(() => ring.style.rotate = new Rotate(Angle.Degrees(Time.unscaledTime * 330f % 360f))).Every(16);
             _townVeil.Add(ring);
-            Label label = UiKit.Text(text, 46, new Color(1f, 0.95f, 0.82f), UiKit.Heading);
+            Label label = UiKit.Text(text, 46, UiKit.C("townText"), UiKit.Heading);
             _townVeil.Add(label);
             _safeRoot.Add(_townVeil);
         }
