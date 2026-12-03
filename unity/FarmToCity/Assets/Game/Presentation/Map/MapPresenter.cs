@@ -983,20 +983,22 @@ namespace Game.Presentation.Map
         private void LateUpdate()
         {
             if (!_built) return;
-            // Ready markers bob (±0.03 world units, 1.2 s loop), and the selection ring pulses.
-            float bob = Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f / 1.2f) * 0.03f;
+            // Ready markers bob, the selection ring pulses, the guide arrow bobs, the ghost pulses; reduced motion holds each still (spec 008 §3.12).
+            float now = Time.unscaledTime;
+            bool still = _tweens != null && _tweens.ReducedMotion;
+            float bob = MapPulse.MarkerBob(now, still);
             foreach (Spot s in _crops) if (s.Marker.enabled) s.Marker.transform.position = MarkerAt(s, 0.02f, bob);
             foreach (KeyValuePair<long, Spot> kv in _slots) if (kv.Value.Marker.enabled) kv.Value.Marker.transform.position = MarkerAt(kv.Value, 0f, bob);
             foreach (KeyValuePair<long, Spot> kv in _beds) if (kv.Value.Marker.enabled) kv.Value.Marker.transform.position = MarkerAt(kv.Value, 0f, bob);
-            if (_ring.gameObject.activeSelf) _ring.color = new Color(1f, 1f, 1f, 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 5f));
-            if (_arrow.gameObject.activeSelf) _arrow.transform.position = ArrowAt(_arrowHit) + new Vector3(0, 0.05f + 0.05f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f / 1.1f), 0);
+            if (_ring.gameObject.activeSelf) _ring.color = new Color(1f, 1f, 1f, MapPulse.RingAlpha(now, still));
+            if (_arrow.gameObject.activeSelf) _arrow.transform.position = ArrowAt(_arrowHit) + new Vector3(0, MapPulse.ArrowLift(now, still), 0);
             AnimatePeople();
             AnimateFires();
             AnimateVehicles();
             Sway();
             AnimateWater();
             if (_ghost != null && _ghost.gameObject.activeSelf)
-                _ghost.transform.localScale = Vector3.one * (1f + 0.03f * Mathf.Sin(Time.unscaledTime * 6f));
+                _ghost.transform.localScale = Vector3.one * MapPulse.GhostScale(now, still);
         }
 
         // ---- picking and selection ----
