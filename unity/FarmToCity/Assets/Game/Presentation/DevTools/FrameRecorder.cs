@@ -69,7 +69,7 @@ namespace Game.Presentation.DevTools
         {
             const double MB = 1000000.0;
             return "memory: total " + (UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / MB).ToString("0") + " MB · graphics driver "
-                + (UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver() / MB).ToString("0") + " MB · art check " + (Art.ArtCheck.On ? "ON (ballast " + Art.ArtCheck.BallastMegabytes + " MB)" : "off");
+                + (UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver() / MB).ToString("0") + " MB · art check " + (Art.ArtCheck.On ? "ON (" + Art.ArtCheck.Preloaded + "; ballast " + Art.ArtCheck.BallastMegabytes + " MB)" : "off");
         }
 
         private static double P95(List<double> xs)

@@ -35,19 +35,27 @@ namespace Game.Presentation.Art
         /// <summary>A sprite rendered by the Blender rig at its true map scale, or null if there is no such render.</summary>
         public static Sprite Rendered(string name)
         {
-            if (_rendered == null)
-            {
-                _rendered = new Dictionary<string, RenderedInfo>();
-                var json = Resources.Load<TextAsset>("Art/Blender/sprites");
-                if (json != null)
-                {
-                    var m = JsonUtility.FromJson<RenderedManifest>(json.text);
-                    _renderedPpu = m.pixelsPerUnit;
-                    foreach (RenderedInfo i in m.sprites) _rendered[i.name] = i;
-                }
-            }
+            LoadManifest();
             string flowing = Sim.View.Views.WaterFlow.FrameName(name, WaterFrame); // the river and the canal flow: 12 frames (US-273, ADR 0184; US-278)
             if (flowing != null && _rendered.ContainsKey(flowing)) name = flowing;
+            return Exactly(name);
+        }
+
+        private static void LoadManifest()
+        {
+            if (_rendered != null) return;
+            _rendered = new Dictionary<string, RenderedInfo>();
+            var json = Resources.Load<TextAsset>("Art/Blender/sprites");
+            if (json == null) return;
+            var m = JsonUtility.FromJson<RenderedManifest>(json.text);
+            _renderedPpu = m.pixelsPerUnit;
+            foreach (RenderedInfo i in m.sprites) _rendered[i.name] = i;
+        }
+
+        /// <summary>The render of exactly this name (a river frame is not mapped to the frame showing now), loaded once and kept.</summary>
+        public static Sprite Exactly(string name)
+        {
+            LoadManifest();
             if (!_rendered.TryGetValue(name, out RenderedInfo info)) return null;
             return Get("blender:" + name, () =>
             {
@@ -87,8 +95,8 @@ namespace Game.Presentation.Art
             return (v == 0 ? null : Rendered(baseName + "_" + v)) ?? Rendered(baseName);
         }
 
-        /// <summary>Every rendered sprite's name (the Editor check that each state has its render).</summary>
-        public static IEnumerable<string> RenderedNames { get { Rendered(""); return _rendered.Keys; } }
+        /// <summary>Every rendered sprite's name, each river and canal frame its own (the Editor check that each state has its render; the art check's preload).</summary>
+        public static IEnumerable<string> RenderedNames { get { LoadManifest(); return _rendered.Keys; } }
 
         // ---- ground ----
 
