@@ -75,9 +75,35 @@ namespace Sim.View.Tests
                                              .Concat(Directory.EnumerateFiles(Path.Combine(Root, "sim", "Sim.View"), "*.cs", SearchOption.AllDirectories)))
                 foreach (Match m in literal.Matches(File.ReadAllText(file)))
                     if (!icons.ContainsKey(m.Groups[1].Value)) missing.Add(Path.GetFileName(file) + " " + m.Groups[1].Value);
+            // A bare picture name a view asks for ("business", "savings") resolves: a case of SheetPresenter.Thumbnail, a sprite of its own
+            // name, icon_<name> or icon_good_<name> (IconBank.Good's fallbacks), or a person or place drawn by its own path. A typo would
+            // otherwise draw the sack or nothing.
+            var sprites = new HashSet<string>(Sprites());
+            var cases = new HashSet<string>(Regex.Matches(File.ReadAllText(Path.Combine(Presentation, "Ui", "SheetPresenter.cs")), "case \"([a-z0-9_]+)\":")
+                                                 .Select(m => m.Groups[1].Value));
+            var bare = new Regex("Icon = \"([a-z0-9_]*[a-z0-9])\"");
+            foreach (string file in Directory.EnumerateFiles(Path.Combine(Root, "sim", "Sim.View"), "*.cs", SearchOption.AllDirectories))
+                foreach (Match m in bare.Matches(File.ReadAllText(file)))
+                {
+                    string n = m.Groups[1].Value;
+                    bool drawn = cases.Contains(n) || sprites.Contains(n) || icons.ContainsKey("icon_" + n) || icons.ContainsKey("icon_good_" + n)
+                                 || n == "people" || n.StartsWith("person_") || n.StartsWith("place_") || NoPictureYet.Contains(n);
+                    if (!drawn) missing.Add(Path.GetFileName(file) + " Icon " + n);
+                }
             Assert.That(missing, Is.Empty);
         }
 
+        // Sheet headers that draw no picture since Sprints 23 and 25 (the building-materials sheet, a manager's report), found by the
+        // Sprint 34 review and left to the owner (ADR 0202). Nothing else may join this list unnoticed.
+        private static readonly string[] NoPictureYet = { "brick", "chart" };
+
+        private static IEnumerable<string> Sprites()
+        {
+            using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(MarkArtTests.ArtDir, "sprites.json")));
+            return doc.RootElement.GetProperty("sprites").EnumerateArray().Select(e => e.GetProperty("name").GetString()).ToList();
+        }
+
+        // A copy of IconBank.Good's rules (Presentation can't be referenced from here): change both together.
         private static string IconFor(string id, Dictionary<string, (int, int, string)> icons)
         {
             if (id.StartsWith("seed_")) return "icon_seed";
