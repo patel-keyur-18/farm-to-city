@@ -2172,25 +2172,76 @@
    "ppu": 1056
   },
   {
-   "w": 184,
-   "h": 216,
+   "name": "mark_arrow",
+   "w": 116,
+   "h": 152,
    "pivotX": 0.5,
-   "pivotY": 0.17816,
-   "name": "marker_pest"
+   "pivotY": 0.0,
+   "ppu": 1056
   },
   {
-   "w": 184,
-   "h": 216,
+   "name": "mark_hatch",
+   "w": 1120,
+   "h": 592,
    "pivotX": 0.5,
-   "pivotY": 0.17816,
-   "name": "marker_ready"
+   "pivotY": 0.5,
+   "ppu": 1056
   },
   {
-   "w": 184,
-   "h": 216,
+   "name": "mark_lit",
+   "w": 1120,
+   "h": 592,
    "pivotX": 0.5,
-   "pivotY": 0.17816,
-   "name": "marker_spoil"
+   "pivotY": 0.5,
+   "ppu": 1056
+  },
+  {
+   "name": "mark_oval",
+   "w": 1056,
+   "h": 528,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "ppu": 1056
+  },
+  {
+   "name": "mark_ring",
+   "w": 1120,
+   "h": 592,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "ppu": 1056
+  },
+  {
+   "name": "mark_smoke",
+   "w": 1120,
+   "h": 592,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "ppu": 1056
+  },
+  {
+   "name": "marker_pest",
+   "w": 208,
+   "h": 208,
+   "pivotX": 0.5,
+   "pivotY": 0.0,
+   "ppu": 1056
+  },
+  {
+   "name": "marker_ready",
+   "w": 208,
+   "h": 208,
+   "pivotX": 0.5,
+   "pivotY": 0.0,
+   "ppu": 1056
+  },
+  {
+   "name": "marker_spoil",
+   "w": 208,
+   "h": 208,
+   "pivotX": 0.5,
+   "pivotY": 0.0,
+   "ppu": 1056
   },
   {
    "w": 392,
