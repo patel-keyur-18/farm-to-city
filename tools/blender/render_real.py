@@ -330,6 +330,16 @@ VILLAGE_SPRITES, VILLAGE_BASES = V.install(R, S, A, G, F, B)
 SPRITES.update(VILLAGE_SPRITES)
 
 
+# ---------------------------------------------------------------- effects and signs (US-282)
+
+_espec = importlib.util.spec_from_file_location("real_effects", os.path.join(HERE, "real_effects.py"))
+E = importlib.util.module_from_spec(_espec)
+sys.modules["real_effects"] = E
+_espec.loader.exec_module(E)
+EFFECT_SPRITES, EFFECT_BASES = E.install(R, S, A, G, F, B)
+SPRITES.update(EFFECT_SPRITES)
+
+
 # ---------------------------------------------------------------- main
 
 def main():
@@ -347,8 +357,8 @@ def main():
             info.update({"name": name, "ppu": data["pixelsPerUnit"]})   # today's scale, said out loud: render.py skips whatever has its own ppu
         else:
             objs = smooth_plants(S.finish(SPRITES[name]()))
-            if name in CROP_SPRITES or name in TREE_SPRITES or name in PEOPLE_SPRITES or name in ANIMAL_SPRITES or name in FARM_SPRITES or BUSINESS_BASES.get(name) or name in VILLAGE_SPRITES:
-                objs = C.hold_frame(FARM_BASES.get(name) or BUSINESS_BASES.get(name) or VILLAGE_BASES.get(name) or name, objs, cam)
+            if name in CROP_SPRITES or name in TREE_SPRITES or name in PEOPLE_SPRITES or name in ANIMAL_SPRITES or name in FARM_SPRITES or BUSINESS_BASES.get(name) or name in VILLAGE_SPRITES or name in EFFECT_SPRITES:
+                objs = C.hold_frame(FARM_BASES.get(name) or BUSINESS_BASES.get(name) or VILLAGE_BASES.get(name) or EFFECT_BASES.get(name) or name, objs, cam)
             info = R.frame_and_render(sc, cam, name, objs)
             info.update({"name": name, "ppu": PPU})
         manifest[name] = info

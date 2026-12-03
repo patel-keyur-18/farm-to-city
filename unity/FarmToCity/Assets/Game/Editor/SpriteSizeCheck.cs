@@ -49,6 +49,7 @@ namespace Game.Editor
             foreach (Info s in manifest.sprites)
             {
                 seen.Add(s.name);
+                seen.Add(BaseOf(s.name)); // a base recorded once stands for its frames (fire_flames for fire_flames_0 to _7, US-282)
                 if (!recorded.TryGetValue(s.name, out Row rec) && !recorded.TryGetValue(BaseOf(s.name), out rec)) { problems.Add(s.name + ": not in the recorded table"); continue; } // a variant or a frame (ground_grass_1, ground_water_7) stands for its base
                 double ppu = s.ppu > 0 ? s.ppu : manifest.pixelsPerUnit;
                 double w = s.w / ppu, h = s.h / ppu, px = s.pivotX * w, py = s.pivotY * h;
