@@ -59,6 +59,23 @@ def clear(m, amount, ior=1.33):
     return m
 
 
+def gold():
+    return M("goldBright", 0xF2B226, 0.2, metal=1.0)
+
+
+def gold_field():
+    return M("goldField", 0xC88C1E, 0.45, metal=0.95, grain=0.05, scale=500)
+
+
+def gold_coin(o, name, loc, r=0.035, tilt=(0.0, 0.0), rot_z=0.0):
+    """A loose gold coin, lying (tilt tips it about x and y)."""
+    m = Matrix.Translation(loc) @ Matrix.Rotation(rot_z, 4, "Z") @ Matrix.Rotation(tilt[0], 4, "X") @ Matrix.Rotation(tilt[1], 4, "Y")
+    parts = [cyl(name, r, r, r * 0.18, (0, 0, 0), gold(), segs=48), cyl(name + "f", r * 0.84, r * 0.84, r * 0.19, (0, 0, 0), gold_field(), segs=48)]
+    for q in parts:
+        q.matrix_world = m @ q.matrix_world
+    o += parts
+
+
 def brass():
     return M("brassWarm", 0xE09A28, 0.28, metal=1.0, grain=0.04, scale=400)
 
@@ -523,9 +540,8 @@ def obj_gear():
 
 
 def obj_coin():
-    """A silver coin: a polished rim and wheat sprig in relief on a satin field."""
-    bright = M("coinBright", 0xDCE0E4, 0.2, metal=1.0)
-    field = M("coinField", 0xA4AAB0, 0.5, metal=0.9, grain=0.05, scale=500)
+    """A gold coin (the owner, Preview 39): a polished rim and wheat sprig in relief on a satin field."""
+    bright, field = gold(), gold_field()
     o = [cyl("coin", 0.1, 0.1, 0.02, (0, 0, 0), bright, segs=64), cyl("field", 0.084, 0.084, 0.021, (0, 0, 0), field, segs=64)]
     b = R.Batch("coinRelief")
     B.ring(b, bright, 0, 0, 0.0105, 0.072, 0.0025, axis="z", n=64)
@@ -719,6 +735,155 @@ def obj_flame():
     o.append(lathe("flame", [(0.0, 0.0), (0.018, 0.02), (0.02, 0.04), (0.014, 0.07), (0.006, 0.095), (0.0, 0.11)], fl, loc=(0.06, 0, 0.034)))
     o.append(lathe("flameCore", [(0.0, 0.0), (0.008, 0.012), (0.009, 0.025), (0.004, 0.045), (0.0, 0.055)], core, loc=(0.06, 0, 0.036)))
     return o
+
+
+# ---------------------------------------------------------------- Preview 39's second round: savings, store and business, three ways each
+
+def savings_gullak():
+    """S1: a glossy painted gullak, a gold coin going into its slot, a few coins beside it."""
+    clay = M("gullakRed", 0xB23A22, 0.35, grain=0.1, scale=150, coat=0.5)
+    o = [lathe("gullak", [(0.0, 0.0), (0.04, 0.002), (0.075, 0.03), (0.088, 0.07), (0.08, 0.11), (0.05, 0.14), (0.02, 0.155), (0.022, 0.165), (0.0, 0.168)], clay)]
+    b = R.Batch("gullakPaint")
+    B.ring(b, M("gullakYellow", 0xE8B830, 0.5, coat=0.3), 0, 0, 0.07, 0.0885, 0.005, axis="z", n=48)
+    B.ring(b, M("gullakCream", 0xF2E6C8, 0.5, coat=0.3), 0, 0, 0.1, 0.081, 0.0035, axis="z", n=48)
+    B.ring(b, M("gullakCream", 0xF2E6C8, 0.5, coat=0.3), 0, 0, 0.045, 0.084, 0.0035, axis="z", n=48)
+    o += b.objects()
+    o.append(box("slot", (0.04, 0.008, 0.01), (0, -0.01, 0.152), M("slot", 0x1A100A, 0.9), rot=Matrix.Rotation(0.5, 3, "X")))
+    gold_coin(o, "inSlot", (0, -0.012, 0.172), 0.024, tilt=(math.radians(90), 0.0), rot_z=0.0)
+    for i, (x, y, z, t) in enumerate(((0.1, -0.06, 0.004, (0, 0)), (0.1, -0.06, 0.011, (0.05, 0.1)), (0.07, -0.1, 0.004, (0, 0)))):
+        gold_coin(o, "c%d" % i, (x, y, z), 0.026, tilt=t, rot_z=i)
+    return o
+
+
+def savings_stack():
+    """S2: two stacks of gold coins with a green shoot growing from the taller: money that grows."""
+    o = []
+    for i in range(6):
+        gold_coin(o, "a%d" % i, (0.0 + (i % 2) * 0.002, 0.0, 0.004 + i * 0.0068), 0.04, rot_z=i * 0.7)
+    for i in range(3):
+        gold_coin(o, "b%d" % i, (0.075, -0.05, 0.004 + i * 0.0068), 0.035, rot_z=i)
+    b = R.Batch("shoot")
+    stem = M("shootStem", 0x4E8A2E, 0.6)
+    F.stick(b, stem, Vector((0, 0, 0.044)), Vector((0.004, 0, 0.11)), 0.003, 0.0022, segs=8)
+    lm = [M("shootLeaf", 0x3E8A2E, 0.5, grain=0.1, scale=300), M("shootLeaf2", 0x5AA03A, 0.5, grain=0.1, scale=300)]
+    C.real_leaf(b, lm[0], 0.004, 0, 0.1, 0.05, 0.026, 0.4, -0.2)
+    C.real_leaf(b, lm[1], 0.004, 0, 0.09, 0.045, 0.024, 0.4 + math.pi, -0.1)
+    C.real_leaf(b, lm[0], 0.004, 0, 0.108, 0.035, 0.018, 2.0, 0.6)
+    return o + b.objects()
+
+
+def savings_potli():
+    """S3: a red cloth potli tied with a gold cord, gold coins spilling from its mouth."""
+    cloth = M("potli", 0xA8281E, 0.85, grain=0.25, scale=500)
+    o = [lathe("potli", [(0.0, 0.0), (0.05, 0.002), (0.08, 0.03), (0.085, 0.06), (0.06, 0.1), (0.028, 0.12), (0.024, 0.13), (0.0, 0.13)], cloth)]
+    for k in range(9):   # the gathered mouth: cloth puckered above the cord
+        a = k * math.tau / 9
+        o.append(ball("frill%d" % k, 0.014, (math.cos(a) * 0.024, math.sin(a) * 0.024, 0.142), cloth, scale=(0.8, 0.8, 1.3)))
+    o.append(cyl("cord", 0.027, 0.027, 0.008, (0, 0, 0.123), gold(), segs=24))
+    rnd = random.Random(5)
+    for i in range(6):
+        gold_coin(o, "s%d" % i, (0.07 + rnd.uniform(-0.03, 0.04), -0.08 + rnd.uniform(-0.03, 0.03), 0.004 + (i // 3) * 0.006), 0.024,
+                  tilt=(rnd.uniform(-0.2, 0.2), rnd.uniform(-0.2, 0.2)), rot_z=rnd.uniform(0, 6))
+    return o
+
+
+def store_upright():
+    """T1: a full jute sack standing, tied at its neck, grain spilling at its foot."""
+    jute = B.jute()
+    o = [lathe("sack", [(0.0, 0.0), (0.06, 0.003), (0.08, 0.03), (0.085, 0.08), (0.078, 0.13), (0.05, 0.16), (0.022, 0.175), (0.02, 0.182), (0.035, 0.2), (0.03, 0.21), (0.0, 0.205)], jute)]
+    o.append(cyl("tie", 0.023, 0.023, 0.009, (0, 0, 0.18), M("rope", 0xB59E6E, 0.9, grain=0.2, scale=600), segs=20))
+    b = R.Batch("stripe")
+    B.ring(b, M("sackStripe", 0x2E5E8A, 0.9, grain=0.2, scale=400), 0, 0, 0.1, 0.0835, 0.004, axis="z", n=48)
+    o += b.objects()
+    rnd = random.Random(8)
+    b = R.Batch("spill")
+    F.heap(b, rnd, [M("spillWheat", 0xC89A48, 0.7, grain=0.2, scale=600), M("spillWheat2", 0xB88838, 0.7)], 0.09, -0.07, 0.0, 0.05, 0.035, 0.015, 140, 0.0045, flat=0.6)
+    return o + b.objects()
+
+
+def store_stack():
+    """T2: three jute sacks stacked, two lying side by side and one across them."""
+    o = F.sack("s1", -0.018, 0.0, 0.0, 0.0) + F.sack("s2", 0.018, 0.0, 0.0, 0.0, 0xA98654) + F.sack("s3", 0.0, 0.0, 0.024, math.radians(90), 0xBE9B66)
+    return turned(o, 35)
+
+
+def store_kothi():
+    """T3: a mud kothi, the village's grain bin: lime-plastered clay on short legs, a lid, a plugged spout low down, a sack beside it."""
+    clay = M("kothi", 0xD6C09A, 0.95, grain=0.25, scale=120)
+    o = [lathe("kothi", [(0.0, 0.02), (0.06, 0.02), (0.075, 0.05), (0.078, 0.15), (0.07, 0.19), (0.05, 0.205), (0.03, 0.21), (0.0, 0.21)], clay)]
+    o.append(cyl("lid", 0.035, 0.032, 0.012, (0, 0, 0.214), M("kothiLid", 0x9A6A3A, 0.8, grain=0.2, scale=300), segs=24))
+    for k in range(3):
+        a = k * math.tau / 3 + 0.5
+        o.append(box("leg%d" % k, (0.02, 0.02, 0.024), (math.cos(a) * 0.05, math.sin(a) * 0.05, 0.012), clay, bevel=0.004))
+    b = R.Batch("bands")
+    B.ring(b, M("kothiBand", 0xA0502A, 0.9), 0, 0, 0.16, 0.0765, 0.004, axis="z", n=48)
+    o += b.objects()
+    o.append(cyl("spout", 0.012, 0.012, 0.02, (0.06, -0.045, 0.05), clay, segs=16, rot=Matrix.Rotation(math.radians(90), 3, "X") @ Matrix.Rotation(-0.65, 3, "Y")))
+    return o
+
+
+def business_shop():
+    """B1: a little shopfront: a lime-washed front, a striped awning, a counter of jars and sacks."""
+    lime = M("shopLime", 0xEAE0C8, 0.95, grain=0.1, scale=120)
+    o = [box("body", (0.14, 0.09, 0.1), (0, 0.045, 0.05), lime, bevel=0.002),
+         box("roof", (0.15, 0.1, 0.008), (0, 0.045, 0.104), M("shopRoof", 0x8A4A2A, 0.8), bevel=0.002),
+         box("opening", (0.11, 0.004, 0.065), (0, -0.0005, 0.045), M("shopDark", 0x2A1A10, 1.0)),
+         box("counter", (0.12, 0.022, 0.03), (0, -0.012, 0.015), F.wood(1), bevel=0.0015)]
+    B.awning(o, -0.07, 0.07, 0.0, 0.098, 0.035, 0.02, M("awnRed", 0xB0301E, 0.9, grain=0.1, scale=500), M("awnCream", 0xF0E4C8, 0.9, grain=0.1, scale=500), strips=7)
+    for i, (x, c) in enumerate(((-0.04, 0xE0A020), (-0.015, 0x6A8A2A), (0.01, 0xB04020))):
+        B.glass_jar(o, x, -0.012, 0.03, 0.008, 0.02, fill=c)
+    B.open_sack(o, 0.045, -0.012, 0.03, 0.011, 0.014, 0xE8DCC0, 3)
+    return turned(o, 30)
+
+
+def business_scale():
+    """B2: a brass taraju: two pans on chains from a beam, goods in one, weights in the other."""
+    br = brass()
+    o = [cyl("base", 0.04, 0.045, 0.012, (0, 0, 0.006), F.wood(1), segs=32), F.rod("post", (0, 0, 0.01), (0, 0, 0.17), 0.005, br, segs=12),
+         F.rod("beam", (-0.095, 0, 0.165), (0.095, 0, 0.165), 0.004, br, segs=12), ball("pivot", 0.009, (0, 0, 0.17), br)]
+    for side in (-1, 1):
+        x = side * 0.09
+        o.append(lathe("pan%d" % side, [(0.0, 0.0), (0.035, 0.004), (0.045, 0.014), (0.046, 0.016)], br, loc=(x, 0, 0.055), cap=True))
+        for k in range(3):
+            a = k * math.tau / 3
+            o.append(F.rod("chain%d%d" % (side, k), (x, 0, 0.165), (x + math.cos(a) * 0.04, math.sin(a) * 0.04, 0.071), 0.0012, br, segs=6))
+    b = R.Batch("onions")
+    rnd = random.Random(3)
+    on = M("onion", 0x8A3A66, 0.4, grain=0.1, scale=300)
+    for _ in range(7):
+        b.sphere(on, 0.011, Matrix.Translation((-0.09 + rnd.uniform(-0.022, 0.022), rnd.uniform(-0.02, 0.02), 0.072 + rnd.uniform(0, 0.012))), scale=(1, 1, 0.9), segs=14, rings=9)
+    o += b.objects()
+    iron = M("weight", 0x3A3A3E, 0.5, metal=0.6)
+    for i, (r, h, x) in enumerate(((0.016, 0.018, 0.08), (0.011, 0.012, 0.105))):
+        o.append(cyl("wt%d" % i, r, r * 0.8, h, (x, 0.0, 0.071 + h / 2), iron, segs=6))
+    return turned(o, 45)
+
+
+def business_galla():
+    """B3: a wooden galla (cash box) with its lid open: coins and notes inside, a ledger beside it."""
+    wood = M("galla", 0x7A4A24, 0.6, grain=0.25, scale=200, coat=0.3)
+    br = brass()
+    o = [box("box", (0.14, 0.09, 0.05), (0, 0, 0.025), wood, bevel=0.004),
+         box("lid", (0.14, 0.006, 0.09), (0, 0.045, 0.095), wood, bevel=0.003, rot=Matrix.Rotation(-0.25, 3, "X")),
+         box("inside", (0.128, 0.078, 0.002), (0, 0, 0.046), M("gallaIn", 0x3A2010, 0.9))]
+    for x in (-0.05, 0.05):
+        o.append(box("corner%d" % (x > 0), (0.012, 0.092, 0.012), (x, 0, 0.044), br, bevel=0.002))
+    o.append(box("hasp", (0.016, 0.004, 0.014), (0, -0.046, 0.04), br, bevel=0.001))
+    for i in range(3):
+        o.append(box("note%d" % i, (0.034, 0.06, 0.002), (-0.035 + i * 0.006, 0.005, 0.048 + i * 0.002), M("note%d" % i, (0x7A9A6A, 0xB07060, 0x8A7AA0)[i], 0.8), rot=Matrix.Rotation(0.1 * i, 3, "Z")))
+    rnd = random.Random(4)
+    for i in range(7):
+        gold_coin(o, "g%d" % i, (0.025 + rnd.uniform(-0.02, 0.03), rnd.uniform(-0.025, 0.025), 0.049 + (i // 4) * 0.004), 0.014, tilt=(rnd.uniform(-0.15, 0.15), 0), rot_z=i)
+    return turned(o, 25)
+
+
+VARIANTS = {"icon_savings_1": savings_gullak, "icon_savings_2": savings_stack, "icon_savings_3": savings_potli,
+            "icon_sack_1": store_upright, "icon_sack_2": store_stack, "icon_sack_3": store_kothi,
+            "icon_business_1": business_shop, "icon_business_2": business_scale, "icon_business_3": business_galla}
+SIZE = {}   # icons not at ICON_PX: the business icon at 224 (spec 033 §3.4: 78 icons within 6.8 MB)
+for _n in VARIANTS:
+    if _n.startswith("icon_business"):
+        SIZE[_n] = 224
 
 
 # ---------------------------------------------------------------- weather (no disc)
@@ -1070,8 +1235,10 @@ def render_icon(name):
     if name in OWN_LIGHT:
         sc.view_settings.view_transform = "Standard"
         sc.view_settings.look = "None"
-    objs = S.finish(ICONS[name]())
+    objs = S.finish((ICONS.get(name) or VARIANTS[name])())
+    R.ICON_PX = SIZE.get(name, ICON_PX)
     info = R.frame_icon(sc, cam, name, objs)
+    R.ICON_PX = ICON_PX
     post(os.path.join(OUT, name + ".png"), not name.startswith(NO_OVAL), GLOWS.get(name))
     info.update({"name": name, "look": "material"})
     return info
