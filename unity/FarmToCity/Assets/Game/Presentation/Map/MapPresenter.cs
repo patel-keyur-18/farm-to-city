@@ -616,7 +616,8 @@ namespace Game.Presentation.Map
                     _fireAt[f.Key] = at;
                     continue;
                 }
-                SpriteRenderer flames = NewRenderer("fire" + f.Key, SpriteBank.Rendered("fire_flames"), at, Order(f.TileId, _width, 90));
+                SpriteRenderer flames = NewRenderer("fire" + f.Key, SpriteBank.Rendered(FireFlicker.Picture(0)), at, Order(f.TileId, _width, 90));
+                flames.transform.localScale = Vector3.one * 0.75f;
                 SpriteRenderer smoke = NewRenderer("fireSmoke" + f.Key, SpriteBank.Rendered("fire_smoke"), at + new Vector3(0f, 0.25f, 0f), Order(f.TileId, _width, 91));
                 _fires[f.Key] = new[] { flames, smoke };
                 _fireAt[f.Key] = at;
@@ -631,16 +632,18 @@ namespace Game.Presentation.Map
             }
         }
 
+        /// <summary>A fire's flames flicker through their 8 frames and its smoke rises and fades (spec 032 §3.14); reduced motion holds both still.</summary>
         private void AnimateFires()
         {
             float t = Time.unscaledTime;
+            bool still = _tweens != null && _tweens.ReducedMotion;
             foreach (KeyValuePair<long, SpriteRenderer[]> kv in _fires)
             {
                 SpriteRenderer flames = kv.Value[0], smoke = kv.Value[1];
                 flames.transform.position = _fireAt[kv.Key];
-                float wob = Mathf.Sin(t * 9f + (float)(kv.Key % 97)) * 0.06f;
-                flames.transform.localScale = new Vector3(0.75f * (1f + wob * 0.5f), 0.75f * (1f - wob), 1f); // the flames lick up and down
-                float loop = (t * 0.35f + (kv.Key % 97) * 0.37f) % 1f; // smoke drifts up and fades, then starts again
+                Sprite frame = SpriteBank.Rendered(FireFlicker.Picture(FireFlicker.Frame(t, kv.Key, still)));
+                if (frame != null && flames.sprite != frame) flames.sprite = frame;
+                float loop = still ? 0.25f : (t * 0.35f + (kv.Key % 97) * 0.37f) % 1f; // smoke drifts up and fades, then starts again
                 Vector3 baseAt = _fireAt[kv.Key] + new Vector3(0f, 0.25f, 0f);
                 smoke.transform.position = baseAt + new Vector3(0.05f * Mathf.Sin(loop * 6f), loop * 0.6f, 0f);
                 smoke.color = new Color(1f, 1f, 1f, Mathf.Clamp01(1f - loop) * 0.85f);

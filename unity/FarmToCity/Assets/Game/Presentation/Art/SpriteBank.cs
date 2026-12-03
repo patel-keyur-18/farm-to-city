@@ -58,8 +58,10 @@ namespace Game.Presentation.Art
                 }
                 var tex = Resources.Load<Texture2D>("Art/Blender/" + name);
                 if (tex == null) return null;
-                // The map's flat marks (mark_*, US-281) are soft, mostly see-through pictures: a quad, as Painter drew them, not a tight mesh (141 triangles an oval).
-                SpriteMeshType mesh = name.StartsWith("mark_", System.StringComparison.Ordinal) ? SpriteMeshType.FullRect : SpriteMeshType.Tight;
+                // The map's flat marks (mark_*, US-281) and the weather's textures (weather_*, US-282) are soft, mostly see-through pictures: a quad,
+                // as Painter drew them, not a tight mesh (141 triangles an oval); the rime is tiled, which needs one.
+                SpriteMeshType mesh = name.StartsWith("mark_", System.StringComparison.Ordinal) || name.StartsWith("weather_", System.StringComparison.Ordinal)
+                    ? SpriteMeshType.FullRect : SpriteMeshType.Tight;
                 Sprite sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(info.pivotX, info.pivotY), info.ppu > 0f ? info.ppu : _renderedPpu, 0, mesh);
                 sprite.name = name;
                 return sprite;

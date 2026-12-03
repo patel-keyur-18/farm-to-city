@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Game.Presentation.Art;
 using Sim.View.Content;
 using Sim.View.Views;
 using UnityEngine;
@@ -90,15 +91,14 @@ namespace Game.Presentation.Map
 
             // Ground layers: rime over the whole valley as it's drawn, cloud shadows wandering over it.
             _world = _map.WorldBounds();
-            Texture2D speckle = Speckle(256);
-            _rime = Ground("rime", Sprite.Create(speckle, new Rect(0, 0, 256, 256), new Vector2(0.5f, 0.5f), 128, 0, SpriteMeshType.FullRect), Above - 2);
+            _rime = Ground("rime", SpriteBank.Rendered("weather_rime"), Above - 2); // hoar frost, a rendered 2-unit tile (spec 032 §3.14)
             _rime.drawMode = SpriteDrawMode.Tiled;
             _rime.size = _world.size;
             _rime.transform.position = new Vector3(_world.center.x, _world.center.y, 0);
             var seed = new System.Random(222);
             for (int i = 0; i < 8; i++)
             {
-                SpriteRenderer c = Ground("cloud" + i, soft, Above - 1);
+                SpriteRenderer c = Ground("cloud" + i, SpriteBank.Rendered("weather_cloud"), Above - 1); // a cloud's shape, one unit square like the soft blob
                 float size = (280 + (float)seed.NextDouble() * 320) * _refOrtho * 2 / Points / 4f; // the soft sprite is 1 unit, 4 points of 390 at reference zoom
                 c.transform.localScale = new Vector3(size * 4f, size * 2.2f, 1);
                 _clouds.Add(c);
@@ -132,31 +132,12 @@ namespace Game.Presentation.Map
 
         private static Sprite MakeSprite(Texture2D t, float ppu) { return Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), ppu, 0, SpriteMeshType.FullRect); }
 
-        /// <summary>White rime crystals scattered on clear (the preview's: mostly specks, now and then a little cross), tiled over the valley.</summary>
-        private static Texture2D Speckle(int n)
-        {
-            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
-            var px = new Color32[n * n];
-            var r = new System.Random(7);
-            for (int i = 0; i < n * n / 40; i++)
-            {
-                int x = r.Next(n), y = r.Next(n);
-                byte a = (byte)(90 + r.Next(165));
-                bool big = r.NextDouble() < 0.15, cross = r.NextDouble() < 0.03;
-                for (int dy = 0; dy <= (big ? 1 : 0); dy++)
-                    for (int dx = 0; dx <= (big ? 1 : 0); dx++) px[((y + dy) % n) * n + (x + dx) % n] = new Color32(255, 255, 255, a);
-                if (cross) for (int k = -1; k <= 1; k++) { px[y * n + (x + k + n) % n] = new Color32(255, 255, 255, a); px[((y + k + n) % n) * n + x] = new Color32(255, 255, 255, a); }
-            }
-            t.SetPixels32(px);
-            t.Apply();
-            return t;
-        }
-
-        private static Texture2D MakeStreak() { return Fill(4, 32, (x, y) => Mathf.Sin(Mathf.PI * (y + 0.5f) / 32f) * (x == 0 || x == 3 ? 0.4f : 1f)); }
+        /// <summary>A raindrop's streak: thin, brightest a little below its middle and tapering to nothing at both ends (spec 032 §3.14: finer than the first 4 x 32).</summary>
+        private static Texture2D MakeStreak() { return Fill(4, 64, (x, y) => Mathf.Pow(Mathf.Sin(Mathf.PI * (y + 0.5f) / 64f), 1.6f) * (x == 0 || x == 3 ? 0.25f : 1f)); }
 
         private static Texture2D MakeRing()
         {
-            return Fill(16, 16, (x, y) => { float d = Vector2.Distance(new Vector2(x, y), new Vector2(7.5f, 7.5f)); return Mathf.Clamp01(1 - Mathf.Abs(d - 5.5f) / 1.5f); });
+            return Fill(32, 32, (x, y) => { float d = Vector2.Distance(new Vector2(x, y), new Vector2(15.5f, 15.5f)); return Mathf.Clamp01(1 - Mathf.Abs(d - 12f) / 1.8f) * (y < 16 ? 1f : 0.55f); }); // a thin ring, its near half brighter
         }
 
         private static SpriteRenderer Screen(string name, Sprite sprite, Transform cam, int order)
