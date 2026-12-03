@@ -42,7 +42,7 @@ namespace Sim.View.Tests
             foreach (var kv in rows)
             {
                 Assert.That(File.Exists(Path.Combine(MarkArtTests.ArtDir, kv.Key + ".png")), kv.Key + " has its PNG");
-                Assert.That(MarkArtTests.PngSize(kv.Key), Is.EqualTo((kv.Value.W, kv.Value.H)), kv.Key + "'s PNG matches its row");
+                Assert.That(MarkArtTests.PngSize(kv.Key, (kv.Value.W, kv.Value.H)), Is.EqualTo((kv.Value.W, kv.Value.H)), kv.Key + "'s PNG matches its row");
             }
             var files = Directory.EnumerateFiles(MarkArtTests.ArtDir, "*.png").Select(f => Path.GetFileNameWithoutExtension(f));
             Assert.That(files.Where(n => !rows.ContainsKey(n)), Is.Empty, "a PNG with no manifest row");

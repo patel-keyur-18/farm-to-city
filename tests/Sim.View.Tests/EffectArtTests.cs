@@ -24,7 +24,7 @@ namespace Sim.View.Tests
             Assert.That(rows.ContainsKey(name), name + " rendered");
             Row r = rows[name];
             Assert.That(r.Ppu, Is.EqualTo(1056), name + " at 8x");
-            Assert.That(MarkArtTests.PngSize(name), Is.EqualTo((r.W, r.H)), name + "'s PNG matches its row");
+            Assert.That(MarkArtTests.PngSize(name, (r.W, r.H)), Is.EqualTo((r.W, r.H)), name + "'s PNG matches its row");
             double w = r.W / r.Ppu, h = r.H / r.Ppu;
             Assert.That(w, Is.EqualTo(was.W).Within(0.05 * was.W), name + " width");
             Assert.That(h, Is.EqualTo(was.H).Within(0.05 * was.H), name + " height");
@@ -67,7 +67,7 @@ namespace Sim.View.Tests
                 Assert.That(rows.ContainsKey(n), n + " rendered");
                 Row r = rows[n];
                 Assert.That((r.W, r.H, r.Ppu), Is.EqualTo((px, px, ppu)), n + "'s size and pixels a unit");
-                Assert.That(MarkArtTests.PngSize(n), Is.EqualTo((px, px)), n + "'s PNG matches its row");
+                Assert.That(MarkArtTests.PngSize(n, (r.W, r.H)), Is.EqualTo((px, px)), n + "'s PNG matches its row");
                 Assert.That((r.PivotX, r.PivotY), Is.EqualTo((0.5, 0.5)), n + " centred");
                 Assert.That(recorded[n], Is.EqualTo((units, units, units / 2, units / 2)), n + "'s row in the size table");
             }

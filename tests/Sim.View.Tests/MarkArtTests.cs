@@ -27,11 +27,17 @@ namespace Sim.View.Tests
             });
         }
 
-        /// <summary>A PNG's width and height, from its header.</summary>
-        internal static (int, int) PngSize(string name)
+        /// <summary>
+        /// A PNG's width and height, from its header. CI checks the art out without Git LFS, so there the file is LFS's pointer and holds no
+        /// size: then <paramref name="row"/> is returned and only a full checkout (every local run) compares the pixels. Anything that is
+        /// neither a PNG nor an LFS pointer fails.
+        /// </summary>
+        internal static (int, int) PngSize(string name, (int, int) row)
         {
             byte[] b = new byte[24];
             using (FileStream f = File.OpenRead(Path.Combine(ArtDir, name + ".png"))) f.ReadExactly(b, 0, 24);
+            if (System.Text.Encoding.ASCII.GetString(b).StartsWith("version https://git-lfs", System.StringComparison.Ordinal)) return row; // a Git LFS pointer
+            Assert.That(b.Take(8), Is.EqualTo(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }), name + " is a PNG");
             return ((b[16] << 24) | (b[17] << 16) | (b[18] << 8) | b[19], (b[20] << 24) | (b[21] << 16) | (b[22] << 8) | b[23]);
         }
 
@@ -48,7 +54,7 @@ namespace Sim.View.Tests
                 Assert.That(rows.ContainsKey(n), n + " rendered");
                 Row r = rows[n];
                 Assert.That(r.Ppu, Is.EqualTo(1056), n + " at 8x");
-                Assert.That(PngSize(n), Is.EqualTo((r.W, r.H)), n + "'s PNG matches its row");
+                Assert.That(PngSize(n, (r.W, r.H)), Is.EqualTo((r.W, r.H)), n + "'s PNG matches its row");
             }
             Row oval = rows["mark_oval"];
             Assert.That((oval.W / oval.Ppu, oval.H / oval.Ppu, oval.PivotX, oval.PivotY), Is.EqualTo((132 / 132.0, 66 / 132.0, 0.5, 0.5)), "the oval's old frame and pivot");
