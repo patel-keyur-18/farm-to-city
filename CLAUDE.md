@@ -308,6 +308,10 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0193 | US-280 the village and town as built: 39 realistic pictures and 38 deleted, the old village's five houses and two wells drawn, the streets back in the centre (measured from the first map's acres), `VillagePictures` as one source for the map and the screens, the cot behind the tea stall, about 250 MB of sprites |
 | 0194 | Spec 033: a warm material UI (14 rendered frames, flat inside), 77 icons as objects and medallions, fonts kept, English only (Hindi dropped), one look for every era; US-284 to US-286, 19 points in Sprints 34 and 35 |
 | 0195 | Sprint 32 independent review (Opus 5.5): no blocker; 18 findings fixed, mostly stale docs, spec 033's icon budget, English-only leftovers and a size-table check in `FarmArtTests` |
+| 0196 | US-281 the map's marks and markers as built: oval, ring, lit acre, kiln smoke and hatch pre-rendered at 8× (quads), a small gold arrow and enamel-disc markers about half their old size (the owner's picks from Preview 35), an oval under every animal, about 254 MB of sprites |
+| 0197 | US-282 effects, signs and the weather's look as built: the fire as 8 rendered frames at 10 a second (reduced motion holds frame 0), realistic smoke and signs, a rendered rime and cloud shape, heatwave, frost and cloudy retuned; the map's markers, ring, arrow and ghost held still with reduced motion; about 262 MB of sprites |
+| 0198 | The phase's Development build read: art check off and on PASS at 60 fps once the phone was cool and Low Power Mode off, frames over 25 ms 0.00%; the game counts 427 MB for all 581 pictures against 262 MB computed, left open until the phone shows memory trouble |
+| 0199 | Sprint 33 independent review (Opus 5.5): no blocker; AC-2's test written (`RenderedArtTests`, a dotnet test), the art inventory brought current, a house's and a business's fires out of step, the weathers' full approved values tested, stale panel text and docs fixed |
 
 ## Current status
 

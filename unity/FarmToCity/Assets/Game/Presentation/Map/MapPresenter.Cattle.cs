@@ -51,6 +51,20 @@ namespace Game.Presentation.Map
         /// <summary>Further back on the acre draws first; the same scale as the tile's other props.</summary>
         private int AcreOrder(int tile, Vector2 p) { return Order(tile, _width, 50, (p.y - p.x) * _grid.HalfHeight); }
 
+        /// <summary>
+        /// The contact oval under an animal's picture (spec 032 §3.13, US-281), sized to its pose (`ContactOvals`): a child of the animal,
+        /// so it moves with her and a heifer's is at her 0.7.
+        /// </summary>
+        private void OvalUnder(SpriteRenderer animal)
+        {
+            float k = ContactOvals.For(animal.sprite != null ? animal.sprite.name : null);
+            if (k <= 0f) return;
+            Transform t = animal.transform.Find("oval");
+            SpriteRenderer o = t != null ? t.GetComponent<SpriteRenderer>() : NewRenderer("oval", SpriteBank.ContactShadow, animal.transform.position, 0, animal.transform);
+            o.transform.localScale = new Vector3(k, k, 1f);
+            o.sortingOrder = animal.sortingOrder - 1;
+        }
+
         private SpriteRenderer AcrePiece(int tile, string name, string sprite, Vector2 p)
         {
             SpriteRenderer r = NewRenderer(name, SpriteBank.Rendered(sprite), OnAcre(tile, p), AcreOrder(tile, p));
@@ -150,6 +164,7 @@ namespace Game.Presentation.Map
                 r.transform.position = OnAcre(y.Tile, p);
                 r.sortingOrder = AcreOrder(y.Tile, p) + 1;
                 r.color = _tint;
+                OvalUnder(r);
             }
             var gone = new List<long>();
             foreach (KeyValuePair<long, SpriteRenderer> kv in y.Animals) if (!seen.Contains(kv.Key)) gone.Add(kv.Key);

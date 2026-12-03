@@ -71,7 +71,7 @@ The valley looks real: lime-washed houses with their brick showing through, a wh
 | Rule | Behaviour |
 | --- | --- |
 | The bar | On the iPhone 13, at the most crowded view: main thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms, no heating over a 20-minute session (the phone warm, not hot; no iOS thermal warning). |
-| The device check (US-283, read 2026-11-27: GPU p95 7.94 ms, main 4.43 ms, 59.3 fps, 2.03% over 25 ms; ADR 0182, 0183) | The realistic house, field and the hand and his wife replace today's in a branch build, with their shadows and the new zoom. One Development build (`Game.Editor.BuildCli`, Xcode quit first, `Builds/iOS` deleted first), both p95s and the memory read at the default view and at the farthest zoom with a Village bot town. **The GPU p95 passed; the owner chose no baked shadows anyway (ADR 0183).** The build stands the realistic house, wheat and people in for every house, crop and person, gives every other caster the house's shadow scaled, and loads a 271 MB ASTC ballast, behind a Development-only switch (*Art check*, off by default). |
+| The device check (US-283, read 2026-11-27: GPU p95 7.94 ms, main 4.43 ms, 59.3 fps, 2.03% over 25 ms; ADR 0182, 0183) | The realistic house, field and the hand and his wife replace today's in a branch build, with their shadows and the new zoom. One Development build (`Game.Editor.BuildCli`, Xcode quit first, `Builds/iOS` deleted first), both p95s and the memory read at the default view and at the farthest zoom with a Village bot town. **The GPU p95 passed; the owner chose no baked shadows anyway (ADR 0183).** The build stands the realistic house, wheat and people in for every house, crop and person, gives every other caster the house's shadow scaled, and loads a 271 MB ASTC ballast, behind a Development-only switch (*Art check*, off by default). Since Sprint 33, with every map picture real, the switch loads all 581 real pictures at launch (the worst case a player reaches: about 262 MB as ASTC 4×4) and a 5.1 MB ballast for spec 033's UI frames and icons (the owner, 2026-12-03, option B). |
 | Every story | `Game.Editor.RenderStats` at all three views, growth over 10% reported (sprite pixels count too: a new column, `spritePixels`, the sum of visible sprites' screen area). |
 | The phase's build | Both p95s read again on the iPhone before the last art pull request. |
 
@@ -146,6 +146,35 @@ The valley looks real: lime-washed houses with their brick showing through, a wh
 | Streets keep to the centre | The main street (between the centre's second and third rows, from the village lane) and the side lane (between its second and third columns) are measured from the centre's acres alone, as ADR 0061 laid them out. | A fault since the Township's ring (US-253): the old village's acres moved the side lane out of the centre and ran the main street across bare land. |
 | Rules and saves | No sim, rule, balance or save change; golden replays do not move. | Art and UX only. |
 
+### 3.13 The map's code-drawn pictures and markers (US-281)
+
+| Rule | Behaviour | Why |
+| --- | --- | --- |
+| Rendered once, at 8× | The pictures `SpriteBank` drew at runtime with `Painter` at 132 px a unit (the contact oval, the selection ring, the lit acre, the smoke's hatch, the guide arrow) become PNGs at 1,056 px a unit, loaded like every render (`SpriteBank.Rendered`, ASTC 4×4 with mipmaps on iOS). The flat ones are drawn by `tools/blender/marks.py` (PIL, supersampled), the arrow and markers by `tools/blender/real_marks.py` (Blender). | The plan check: at the default zoom the ring and lit acre were stretched 6.4× (9.6× at the closest), the oval's rings showed as bands. Drawing them in code at 8× needs a 170 MB buffer for the ring alone (the owner, 2026-12-02: option B). |
+| The contact oval | Its old size and pivot (1 × 0.5 units), one smooth fade from the middle, a little softer than the old four rings. | ADR 0183: the ovals stay, softer. |
+| The selection ring | A highlight, not a solid line: a thin feathered cream line on the acre's edge, about two-thirds opaque at its middle; it still pulses and the placing ghost's ring still tints it green or red. Old acre-sized frame (140 × 74 at 1×) and pivot. | The owner, 2026-12-02 (Preview 35, option A): "small thickness and fade colour, not pitch white". |
+| The lit acre | A soft green glow from the acre's edge inward, a soft line on the edge and a faint wash, tinted green in code as today. The frame grows from the inset diamond to the whole acre (140 × 74). | Preview 35, option A: the same family as the ring. |
+| The kiln's smoke acres | One picture of its own colours, not tinted: a smoky grey veil fading at the acre's edge and a soft red line. One renderer an acre (was a red-tinted lit acre and a red ring). | Preview 35, option A. |
+| The overlay's smoke hatch | A smoky red-grey veil fading at the acre's edge and a red glow inside the edge, no stripes; the hatch mesh keeps its UVs (same 140 × 74 layout ×8). | Preview 35, option B: it says "smoke", as the kiln's acres do. |
+| The markers | Ready, spoiling and pests: a small enamel disc (green, amber, red) with a white sign (a tick, "!", a beetle) on a cream rim, about 0.18 units across (was a 0.35-wide balloon), standing on its bottom edge where the old balloon's stand stood. They still bob. | The owner, 2026-12-02: the "warning arrow" (the "!" balloon) must be small and not obstruct; all three redesigned together (Preview 35, option A; it matches spec 033's medallions). Moved here from US-282. |
+| The guide arrow | The same outline and pivot (at its tip), bevelled gold on a cream rim, facing the screen, about 0.11 units wide (was 0.20). | The owner, 2026-12-02: small, must not obstruct (Preview 35, option A). |
+| Sizes | The markers' and the arrow's world size shrink on purpose: AC-1 judges only their anchor across (`SpriteSizeCheck.Resized`); each stands on its foot where the old one's foot was placed. Every other mark keeps its old world size. | The owner, 2026-12-02. |
+| An oval under every animal | The cattle on both cattle acres (every pose; a heifer's oval at her 0.7) and the farmsteads' tethered cow and buffalo stand on the contact oval, sized to their footprint (`ContactOvals`), just under the animal. The plough team keeps its machine's. | ADR 0183 and §3.3 promise it under animals; the code drew none (the plan check). The owner, 2026-12-02. |
+| Overlay tints | Unchanged: vertex colours on one mesh, nothing to stretch. | The plan check. |
+| The Overlays button's picture | Not here: spec 033's US-285. | |
+| Rules and saves | No sim, rule, balance or save change; golden replays do not move. | Art and UX only. |
+
+### 3.14 Effects, signs and the weather's look (US-282)
+
+| Rule | Behaviour | Why |
+| --- | --- | --- |
+| The last old pictures | `fire_flames`, `fire_smoke`, `sign_sale` and `sign_locked` re-rendered realistic at 8× (`tools/blender/real_effects.py`), each held to today's frame and anchor (AC-1). The 76 icons are spec 033's. | The plan check: these four are the only map sprites still in the old art. |
+| A fire flickers | The flames are 8 frames played at 10 a second (`fire_flames_0` to `_7`, one size and pivot), each fire out of step with the others; the squash goes. The smoke rises and fades as today. Reduced motion holds frame 0 and the smoke still (before US-282 the fire moved with reduced motion on: a fault, now fixed). The flames and smoke about +5.8 MB (8 frames of 798 × 676). | The owner, 2026-12-03 (option B): real fire reads by its flicker; a squashed picture looks like rubber. |
+| The signs | The same boards made realistic: weathered wood on a post; the sale sign a painted gold coin, the locked sign a brass padlock hanging on it. The screens' "land" picture shows the new sale sign until spec 033's icons. About +0.2 MB. | The owner, 2026-12-03 (option A): painted words would not read at the half size a for-sale acre draws it. |
+| The weather's textures | The rime is a rendered tile of frost crystals (2 units at 528 px a unit, 1,056 px, ASTC; was 256 px at 128, stretched 6.6× on the phone), the cloud shadows a rendered cloud shape (was a round blob); the rain's streak and splash finer, still made in code. Same sprites and particle systems: no new particle, shader or light. About +1.8 MB (the old textures were made in code, not in `sprites.json`). | The owner, 2026-12-03 (option B). |
+| The weather's grades | Every weather's colour, saturation, brightness, wash, mist and haze in `ui.json` `weatherLook` checked on the realistic map, today against retuned on real frames, all 7 (Preview 36, approved 2026-12-03). Retuned: the heatwave (multiply 1.0, 0.82, 0.6 at 0.25, no pale wash, haze 0.06, saturation 0.9, brightness 1.08), the frost (multiply 0.82, 0.88, 0.96 at 0.3, wash 0.04, saturation 0.82, brightness 1.02, rime 0.95) and the cloudy day's cloud shadows (0.3, was 0.22); sun, rain, heavy rain and storm kept. Look only: no sim, rule or balance change. | The owner, 2026-12-03 (option B): the October grades were set for the flat art; on the realistic map the heatwave washes out and the frost greys heavily. |
+| Rules and saves | No sim, rule, balance or save change; golden replays do not move. | Art and UX only. |
+
 ## 4. Data
 
 **Changed definitions** (`content/ui.json`, the map's look; not balance):
@@ -154,10 +183,11 @@ The valley looks real: lime-washed houses with their brick showing through, a wh
 | --- | --- | --- | --- | --- | --- |
 | `camera` (new) | `defaultAcresAcross` | float | 3 | 2 to 6 | The default view. |
 | `camera` | `closestAcresAcross` | float | 2 | 1.5 to 3 | The closest zoom. |
+| `weatherLook.weathers` | `heatwave`, `frost`, `cloudy.clouds.alpha` | as spec 008 §3.4 | §3.14 (US-282) | the loader's (unchanged) | Retuned for the realistic map in Preview 36: values in §3.14's grades row. |
 
 **State:** none. No save change; goldens unchanged.
 
-**Art files:** every `Resources/Art/Blender/*.png` re-rendered at 8×. Until every sprite is re-rendered, `sprites.json`'s `pixelsPerUnit` stays 528 and each realistic sprite states its own `ppu` (1,056; portraits 528) (ADR 0182, 0188).
+**Art files:** every map picture in `Resources/Art/Blender/*.png` is re-rendered at 8× (done at US-282). `sprites.json`'s `pixelsPerUnit` stays 528 for the rows with no `ppu` of their own, the 76 icons (spec 033's, kept at 256 px); every realistic sprite states its own `ppu` (1,056; portraits and the rime 528; the cloud shadow 512) (ADR 0182, 0188).
 
 ## 5. Commands and events
 
@@ -175,8 +205,8 @@ The map only, as in Preview 27's realistic column; every story shows a before an
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | Given each realistic sprite at 1,056 px a unit (its own `ppu`), when any rendered sprite is placed, then its anchor stays within 0.01 world units of today's (its pivot's distance from the frame's middle across and from its bottom up) and its frame within 5% (people 15%: new bodies). *Amended by ADR 0182 §7: 1% was not reachable for a realistic silhouette (no outline, real stalks, slimmer figures).* | `Game.Editor.SpriteSizeCheck` (new, Editor: every sprite's world size and anchor against `docs/art/sprite-world-sizes.json`, the table of today's recorded before any new art) |
-| AC-2 | Every map sprite in `SpriteBank` has its realistic render. | `Game.Editor.RenderedArtCheck` (new, Editor: every name `SpriteBank` asks for has its file). Added with the last art category (Sprint 33). |
+| AC-1 | Given each realistic sprite at 1,056 px a unit (its own `ppu`), when any rendered sprite is placed, then its anchor stays within 0.01 world units of today's (its pivot's distance from the frame's middle across and from its bottom up) and its frame within 5% (people 15%: new bodies). *Amended by ADR 0182 §7: 1% was not reachable for a realistic silhouette (no outline, real stalks, slimmer figures).* *The three markers and the guide arrow shrink on purpose (§3.13, the owner, 2026-12-02): only their anchor across is judged; each stands on its foot (the arrow on its tip) where the old one's foot was placed.* | `Game.Editor.SpriteSizeCheck` (new, Editor: every sprite's world size and anchor against `docs/art/sprite-world-sizes.json`, the table of today's recorded before any new art) |
+| AC-2 | Every map sprite in `SpriteBank` has its realistic render. | `RenderedArtTests.EveryNameSpriteBankAsksForIsRendered` (new, Sim.View.Tests, Sprint 33: every fixed name the game asks for is in `sprites.json`, and the manifest and the PNGs match both ways); names made from content by the category tests (`CropArtTests`, `TreeArtTests`, `PeopleArtTests`, `AnimalArtTests`, `FarmArtTests`, `BusinessArtTests`, `VillageArtTests`, `MarkArtTests`, `EffectArtTests`). *Planned as an Editor check (`Game.Editor.RenderedArtCheck`); written as a dotnet test so CI runs it (ADR 0199).* |
 | AC-3 | *Withdrawn (ADR 0183): no baked shadows.* | |
 | AC-4 | For a new town, a reset or a town with no saved camera (the default half-height moves from `MapInput.OpeningHalfHeight` into `MapCamera`, read from `content/ui.json`) the view is 3 acres across; the closest zoom is 2 acres across; the farthest is unchanged. A town with a saved camera reopens as saved (AC-5). | `IsoGridTests.DefaultAndClosestZoom` (new, Sim.View) |
 | AC-5 | A saved camera inside the bounds opens as saved; one outside them opens clamped. | `IsoGridTests.SavedZoomClamped` (new, Sim.View) |
@@ -208,6 +238,12 @@ The map only, as in Preview 27's realistic column; every story shows a before an
 | AC-31 | Every place on the map but the spare plot has a picture that exists, the old village's houses and wells included. | `VillagePictureTests.EveryPlaceButTheSparePlotIsDrawn` (new, Sim.View.Tests) |
 | AC-32 | The main street and the side lane stay in the village centre, whatever other village acres the map has. | `VillagePictureTests.StreetsKeepToTheVillageCentre` (new, Sim.View.Tests) |
 | AC-33 | On the map nothing in the village, the old village or a neighbour's farmstead hides a house or a pitch, and taps open what they did. | Editor: scripted touch and captures (Unity layout, no dotnet test) |
+| AC-34 | The contact oval, selection ring, lit acre, kiln smoke, smoke hatch, guide arrow and three markers are rendered at 8× (1,056 px a unit); the oval, ring, lit acre, smoke and hatch keep the acre's old frame and pivot, the arrow and markers their old pivot at their new size (§3.13). | `MarkArtTests.EveryMarkIsRenderedAt8xAtItsSize` (new, Sim.View.Tests) |
+| AC-35 | Every animal picture the map draws (the cattle's 9 and the tethered cow and buffalo) has a contact oval no wider than the animal's picture. | `MarkArtTests.EveryAnimalHasAnOval` (new, Sim.View.Tests); Editor captures for where it is drawn |
+| AC-36 | The fire's 8 frames, its smoke and the two signs are rendered at 8× within AC-1, the flames' frames at one size and pivot; the old single `fire_flames` is gone (US-282). | `EffectArtTests.EveryEffectIsRenderedAt8x` (new, Sim.View.Tests) |
+| AC-37 | A fire's flames loop through 8 frames at 10 a second; fires whose ids are under 8 apart are out of step, and so are a house and a business of the same id; reduced motion holds frame 0. | `FireFlickerTests.LoopIsEightFramesAtTenOutOfStep`, `ReducedMotionHoldsFrameZero` (new, Sim.View.Tests); Editor capture |
+| AC-38 | The rime and the cloud shadows are rendered textures (`weather_rime`, `weather_cloud`) at their stated sizes. | `EffectArtTests.WeatherTexturesAreRendered` (new, Sim.View.Tests); Editor captures of all 7 weathers |
+| AC-39 | Every weather's retuned look loads within the loader's bounds and is the one approved in the preview. | `UiContentTests.WeatherLookIsTheApprovedOne` (the loader's bounds and the approved values); Preview 36 and Editor captures |
 
 ## 9. Balancing hooks
 
@@ -217,6 +253,7 @@ None: no rule or number of the game changes.
 
 - **ASTC 4×4 on fine detail** (wheat awns, saree borders): looked at on the phone at the device check; ASTC 5×5 or 6×6 for the ground if memory needs it.
 - **Spec 033 (the UI restyle):** written and approved in Sprint 32 (ADR 0194).
+- **Sprite memory measured above the computed figure (open, ADR 0198):** on the phone the game's own count reads 427 MB for all 581 pictures, against 262 MB computed from `sprites.json` (every import is ASTC 4×4); the graphics driver rose 554 MB with all loaded. The phone held it at 60 fps with no warning. Left open on the owner's word (2026-12-03): read Xcode's memory gauge and act only if the phone shows memory trouble.
 
 ## 11. Cut first
 
@@ -231,7 +268,7 @@ None: no rule or number of the game changes.
 | 30 | US-283 the device check (2); US-273 ground, terrain and boundaries, with the river's banks (5); US-274 crops and the kitchen garden (5); US-275 trees and orchards (4) | 16 |
 | 31 | US-276 people and portraits: new 6-head bodies, walk and work frames, portraits (13); US-277 animals, vehicles and machines, with the neighbours' tethered cow and buffalo (3) | 16 |
 | 32 | US-278 your farm (6); US-279 businesses and stalls (6); US-280 the village and town (6); spec 033 written | 18 |
-| 33 | US-281 the map's code-drawn pictures (contact shadow, ring, lit acre, arrow, overlays) (2); US-282 effects, markers and the weather's look (3); the phase's device build; spec 033 reviewed | 5 + review |
+| 33 | US-281 the map's code-drawn pictures and markers (contact shadow, ring, lit acre, kiln smoke, arrow, overlays, markers) (3); US-282 effects and the weather's look (2); the phase's device build (spec 033 was approved in Sprint 32, ADR 0194: no review here) | 5 |
 | 34–35 | The UI restyle (spec 033: US-284 8, US-285 6, US-286 5; the Overlays button's picture is US-285's) | 19 |
 
 Was 45 points over Sprints 30 to 32; now 55 over Sprints 30 to 33 (people +5 for new bodies, shadows +4 across buildings and trees (dropped by ADR 0183; the points stay as slack), the device check +2, US-281's icons moved to spec 033 −1). Phase 4 starts about three sprints later than ADR 0172 planned.

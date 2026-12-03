@@ -1106,18 +1106,76 @@
    "ppu": 1056
   },
   {
-   "w": 398,
-   "h": 338,
-   "pivotX": 0.57949,
-   "pivotY": 0.19359,
-   "name": "fire_flames"
+   "w": 798,
+   "h": 676,
+   "pivotX": 0.57929,
+   "pivotY": 0.1936,
+   "name": "fire_flames_0",
+   "ppu": 1056
   },
   {
-   "w": 182,
-   "h": 266,
-   "pivotX": 0.42085,
-   "pivotY": 0.1373,
-   "name": "fire_smoke"
+   "w": 798,
+   "h": 676,
+   "pivotX": 0.57929,
+   "pivotY": 0.1936,
+   "name": "fire_flames_1",
+   "ppu": 1056
+  },
+  {
+   "w": 798,
+   "h": 676,
+   "pivotX": 0.57936,
+   "pivotY": 0.1936,
+   "name": "fire_flames_2",
+   "ppu": 1056
+  },
+  {
+   "w": 798,
+   "h": 676,
+   "pivotX": 0.57911,
+   "pivotY": 0.1936,
+   "name": "fire_flames_3",
+   "ppu": 1056
+  },
+  {
+   "w": 798,
+   "h": 676,
+   "pivotX": 0.57929,
+   "pivotY": 0.1936,
+   "name": "fire_flames_4",
+   "ppu": 1056
+  },
+  {
+   "w": 798,
+   "h": 676,
+   "pivotX": 0.57929,
+   "pivotY": 0.1936,
+   "name": "fire_flames_5",
+   "ppu": 1056
+  },
+  {
+   "w": 798,
+   "h": 676,
+   "pivotX": 0.57929,
+   "pivotY": 0.1936,
+   "name": "fire_flames_6",
+   "ppu": 1056
+  },
+  {
+   "w": 798,
+   "h": 676,
+   "pivotX": 0.57929,
+   "pivotY": 0.1936,
+   "name": "fire_flames_7",
+   "ppu": 1056
+  },
+  {
+   "w": 366,
+   "h": 534,
+   "pivotX": 0.42129,
+   "pivotY": 0.13839,
+   "name": "fire_smoke",
+   "ppu": 1056
   },
   {
    "w": 782,
@@ -2172,25 +2230,76 @@
    "ppu": 1056
   },
   {
-   "w": 184,
-   "h": 216,
+   "name": "mark_arrow",
+   "w": 116,
+   "h": 152,
    "pivotX": 0.5,
-   "pivotY": 0.17816,
-   "name": "marker_pest"
+   "pivotY": 0.0,
+   "ppu": 1056
   },
   {
-   "w": 184,
-   "h": 216,
+   "name": "mark_hatch",
+   "w": 1120,
+   "h": 592,
    "pivotX": 0.5,
-   "pivotY": 0.17816,
-   "name": "marker_ready"
+   "pivotY": 0.5,
+   "ppu": 1056
   },
   {
-   "w": 184,
-   "h": 216,
+   "name": "mark_lit",
+   "w": 1120,
+   "h": 592,
    "pivotX": 0.5,
-   "pivotY": 0.17816,
-   "name": "marker_spoil"
+   "pivotY": 0.5,
+   "ppu": 1056
+  },
+  {
+   "name": "mark_oval",
+   "w": 1056,
+   "h": 528,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "ppu": 1056
+  },
+  {
+   "name": "mark_ring",
+   "w": 1120,
+   "h": 592,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "ppu": 1056
+  },
+  {
+   "name": "mark_smoke",
+   "w": 1120,
+   "h": 592,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "ppu": 1056
+  },
+  {
+   "name": "marker_pest",
+   "w": 208,
+   "h": 208,
+   "pivotX": 0.5,
+   "pivotY": 0.0,
+   "ppu": 1056
+  },
+  {
+   "name": "marker_ready",
+   "w": 208,
+   "h": 208,
+   "pivotX": 0.5,
+   "pivotY": 0.0,
+   "ppu": 1056
+  },
+  {
+   "name": "marker_spoil",
+   "w": 208,
+   "h": 208,
+   "pivotX": 0.5,
+   "pivotY": 0.0,
+   "ppu": 1056
   },
   {
    "w": 392,
@@ -3657,18 +3766,20 @@
    "ppu": 1056
   },
   {
-   "w": 140,
-   "h": 180,
-   "pivotX": 0.5,
-   "pivotY": 0.21349,
-   "name": "sign_locked"
+   "w": 280,
+   "h": 362,
+   "pivotX": 0.50002,
+   "pivotY": 0.21507,
+   "name": "sign_locked",
+   "ppu": 1056
   },
   {
-   "w": 140,
-   "h": 180,
-   "pivotX": 0.5,
-   "pivotY": 0.21349,
-   "name": "sign_sale"
+   "w": 280,
+   "h": 362,
+   "pivotX": 0.50002,
+   "pivotY": 0.21507,
+   "name": "sign_sale",
+   "ppu": 1056
   },
   {
    "w": 418,
@@ -4421,6 +4532,22 @@
    "pivotY": 0.47347,
    "name": "water_trough",
    "ppu": 1056
+  },
+  {
+   "name": "weather_cloud",
+   "w": 512,
+   "h": 512,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "ppu": 512
+  },
+  {
+   "name": "weather_rime",
+   "w": 1056,
+   "h": 1056,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "ppu": 528
   },
   {
    "w": 458,

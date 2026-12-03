@@ -2,7 +2,7 @@
 
 Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-business-hub`. Written for the graphics redesign (ADR 0172 §7, spec 032). Sprites are rendered in Blender by `tools/blender/render.py` into `unity/FarmToCity/Assets/Resources/Art/Blender/` (imported uncompressed in the Editor and ASTC 4×4 on iOS since US-283, max 2048 px, the hills 4,096); a few things are drawn in code.
 
-**605 Blender sprites** in 10 categories as counted at US-271, plus the things drawn in code (section K). The redesign has added and deleted sprites since (`sprites.json` holds 566 on 2026-12-01); sections D and E are brought up to date to US-277, F to US-278, G to US-279 and H to US-280, the other sections' counts are US-271's.
+**605 Blender sprites** in 10 categories as counted at US-271, plus the things drawn in code (section K). The redesign has added and deleted sprites since (`sprites.json` holds 581 on 2026-12-03); sections D and E are brought up to date to US-277, F to US-278, G to US-279, H to US-280, J and K to US-282, the other sections' counts are US-271's.
 
 | Category | Sprites |
 | --- | --- |
@@ -15,8 +15,8 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 | G. Your businesses and stalls | 59 (current to US-279) |
 | H. The village and town | 45 (current to US-280) |
 | I. Icons | 76 |
-| J. Effects and markers | 7 |
-| K. Drawn in code | 8 kinds (below) |
+| J. Effects, markers, marks and weather textures | 22 (current to US-282) |
+| K. Drawn in code | 5 kinds (below, current to US-282) |
 
 ## A. Ground, terrain and boundaries (48)
 
@@ -247,24 +247,23 @@ Deleted at US-280: the 28 views never drawn (3 each of the chemist, input dealer
 - **icon_weather_storm** (1): `icon_weather_storm`
 - **icon_weather_sun** (1): `icon_weather_sun`
 
-## J. Effects and markers (7)
+## J. Effects, markers, marks and weather textures (22, at US-282)
 
-- **fire_flames** (1): `fire_flames`
+- **fire_flames** (8): `fire_flames_0` to `fire_flames_7`, played at 10 a second (US-282; the single `fire_flames` is deleted)
 - **fire_smoke** (1): `fire_smoke`
 - **marker_pest** (1): `marker_pest`
 - **marker** (1): `marker_ready`
 - **marker_spoil** (1): `marker_spoil`
 - **sign_locked** (1): `sign_locked`
 - **sign_sale** (1): `sign_sale`
+- **mark** (6, US-281; drawn in code before): `mark_oval` (the contact oval), `mark_ring` (the selection ring), `mark_lit` (the lit acre), `mark_smoke` (the kiln's smoke acres), `mark_hatch` (the overlay's smoke hatch), `mark_arrow` (the guide arrow)
+- **weather** (2, US-282; drawn in code before): `weather_rime` (a 2-unit tile of hoar frost), `weather_cloud` (a cloud shadow's shape)
 
 ## K. Drawn in code (not Blender)
 
 - **Past the map's edge:** the camera's flat meadow colour, set by `MapPresenter` (spec 010 §3.6). The view looks down on the map, so no sky is drawn.
-- **The weather:** rain streaks and splashes (Unity particles), the rain and rime textures, the frost's white crystals (`WeatherPresenter`).
-- **The contact shadow** under people, animals and props (`SpriteBank.ContactShadow`).
-- **The selection ring** and the **lit acre** for placing (`SpriteBank.SelectionRing`, `TileFill`).
-- **The guide arrow** of the first session (`SpriteBank.GuideArrow`).
-- **The overlays:** each overlay's tint in five steps, the smoke's red hatch, the Overlays button's picture (`MapPresenter.Overlays`, `SpriteBank.OverlayHatch`, `OverlaysIcon`; the button's picture is spec 033's US-285).
+- **The weather:** rain streaks and splashes (Unity particles, their streak and ring textures made in code) and the screen layers (wash, mist, haze, glow) in `WeatherPresenter`. The rime and cloud shadows are rendered since US-282 (section J).
+- **The overlays:** each overlay's tint in five steps and the Overlays button's picture (`MapPresenter.Overlays`, `OverlaysIcon`; the button's picture is spec 033's US-285). The contact oval, selection ring, lit acre, guide arrow and smoke hatch are rendered since US-281 (section J).
 - **The HUD and sheets:** UI Toolkit panels, pills, buttons and badges in the game's colours (`UiKit`), the Baloo 2 and Noto Sans fonts (ADR 0036, 0038).
 - **Fly-to icons** and bounces (`Fx`, `Tweens`): they reuse the icons above.
 
@@ -283,6 +282,6 @@ Deleted at US-280: the 28 views never drawn (3 each of the chemist, input dealer
 | US-281 | I. Icons, and the code-drawn shadow, ring, arrow and overlay pictures | 3 |
 | US-282 | J. Effects and markers, and the weather's look | 3 |
 
-The points above are as proposed at US-271; spec 032 §12 re-sized the stories after the style was picked, and its figures are the ones that count (US-276 is 13).
+The points above are as proposed at US-271; spec 032 §12 re-sized the stories after the style was picked, and its figures are the ones that count (US-276 is 13; the markers moved from US-282 to US-281, which became the code-drawn marks and markers at 3 points and US-282 effects and the weather's look at 2; the icons are spec 033's).
 
 Total about 45 points: Sprints 30–32 at about 15 points each (each story's before/after preview approved before its renders; a `RenderStats` reading each).

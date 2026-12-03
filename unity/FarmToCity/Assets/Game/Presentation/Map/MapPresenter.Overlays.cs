@@ -101,7 +101,7 @@ namespace Game.Presentation.Map
             ShowHatch(vm);
         }
 
-        /// <summary>The smoke's hatch: the acre's diamond textured with the red stripes, for each acre the smoke reaches.</summary>
+        /// <summary>The smoke's hatch: the acre's diamond textured with the smoky red veil (`mark_hatch`, US-281), for each acre the smoke reaches.</summary>
         private void ShowHatch(OverlayVm vm)
         {
             var smoke = new System.Collections.Generic.List<int>();
