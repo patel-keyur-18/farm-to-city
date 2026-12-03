@@ -2,7 +2,7 @@
 
 - **Build:** Development, `Game.Editor.BuildCli.IosDevelopment`, from commit `e95d92da` (2026-12-03), `Builds/iOS` deleted first. **This is the phase's device build:** use it for this list and for the "Device only" rows of `s30-art-land.md`, `s31-art-people.md` and `s32-art-town.md`.
 - **Device:** iPhone 13, iOS version: ____
-- **Tested by / date:** ____
+- **Tested by / date:** the owner, 2026-12-03 (two runs: the second with the phone cool and Low Power Mode off). Read in ADR 0198; the owner accepted the rows not read and the memory gap as open.
 - **How to install:** `how-to-build-ios.md`. Quit Xcode before building.
 
 ## Before you install: keep your town safe
@@ -31,13 +31,13 @@
 | 6 | Settings → reduced motion on, then look at a fire, ready markers and a selected field | Nothing loops: the flames hold one frame, markers and ring stay still | | Editor ✓ (`s33-282-fire-reduced.png`; markers and ring read still) |
 | 7 | An acre for sale; the cattle yard's padlock sign (before the Hamlet) | Weathered boards; the coin and padlock readable | | Editor ✓ (`s33-282-sale-close.png`, `s33-282-lock-close.png`; the padlock board was a copy put by script) |
 | 8 | Each weather (developer panel → Weather look ▸) | Sun warm; cloudy with cloud-shaped shadows; rain and storms finer; heatwave warm, not milky; frost crisp with its colour | | Editor ✓ (`s33-282-w-*.png`) |
-| 9 | Judge the fire, signs, markers and weather on the real screen | Believable at the opening zoom; markers don't hide the crop | **Device only** | |
-| 10 | Developer panel → frame check at the default view and at the farthest zoom, **art check off** | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms (the device check read 2.03%) | **Device only** | |
-| 11 | Developer panel → **Art check** on, quit and reopen; wait about 10 s; frame check at the default view and farthest zoom | Same limits as row 10; the memory line says "581 pictures" and a ballast of about 5 MB | **Device only** | |
-| 12 | Xcode's Memory gauge with the art check on | Write the app and graphics figures down (sprites about 262 MB at most; 320 MB is a target). The app must not be closed by iOS | **Device only** | |
-| 13 | Play 20 minutes with the art check on | No heat warning, no growing stutter, no crash | **Device only** | |
-| 14 | Look closely at fine detail (thatch, wheat, people's faces, the signs) | ASTC softness acceptable: no blocky smears | **Device only** | |
-| 15 | Developer panel → **Golden replays** | ALL PASS (no sim change) | **Device only** | |
+| 9 | Judge the fire, signs, markers and weather on the real screen | Believable at the opening zoom; markers don't hide the crop | **Device only** |Not reported |
+| 10 | Developer panel → frame check at the default view and at the farthest zoom, **art check off** | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms (the device check read 2.03%) | **Device only** |**PASS** at the farthest zoom: main p95 3.45 ms, GPU p95 6.75 ms, 0.00% over 25 ms, 60 fps, graphics driver 565 MB (the default view not read) |
+| 11 | Developer panel → **Art check** on, quit and reopen; wait about 10 s; frame check at the default view and farthest zoom | Same limits as row 10; the memory line says "581 pictures" and a ballast of about 5 MB | **Device only** |**PASS** on the rerun at the farthest zoom (phone cool, Low Power Mode off): main p95 3.47 ms, GPU p95 6.71 ms, 0.00%, 60 fps; 581 pictures, 427 MB; ballast 5 MB; graphics driver 1,119 MB. The first run, phone warm or in Low Power Mode, was capped at 30 fps (FAIL) |
+| 12 | Xcode's Memory gauge with the art check on | Write the app and graphics figures down (sprites about 262 MB at most; 320 MB is a target). The app must not be closed by iOS | **Device only** |Not read. Not closed by iOS. **Open (ADR 0198):** the in-game count 427 MB against 262 MB computed |
+| 13 | Play 20 minutes with the art check on | No heat warning, no growing stutter, no crash | **Device only** |Not reported |
+| 14 | Look closely at fine detail (thatch, wheat, people's faces, the signs) | ASTC softness acceptable: no blocky smears | **Device only** |Not reported |
+| 15 | Developer panel → **Golden replays** | ALL PASS (no sim change) | **Device only** |**ALL PASS** (72 h away advance 0.7 ms) |
 | 16 | Turn the art check off again (quit and reopen) | The memory line says "art check off" | **Device only** | |
 
 If row 10 or 11 reads more than 1% of frames over 25 ms, say so: the hitches are found before the pull request (F21.4).
