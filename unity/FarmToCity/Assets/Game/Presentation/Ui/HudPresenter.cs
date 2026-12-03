@@ -85,7 +85,7 @@ namespace Game.Presentation.Ui
             row.style.flexDirection = FlexDirection.Row;
             row.style.alignItems = Align.Center;
             _weatherIcon = UiKit.Icon(IconBank.Weather("sun"), 72);
-            _clock = UiKit.Text("", 72, UiKit.Gold, UiKit.Heading, outline: true);
+            _clock = UiKit.Text("", 72, UiKit.Gold, UiKit.Heading);
             _weather = UiKit.Text("", 34, UiKit.Cream, UiKit.Heading);
             _weather.style.marginLeft = 16;
             row.Add(_weatherIcon);
@@ -105,7 +105,7 @@ namespace Game.Presentation.Ui
             right.style.alignItems = Align.FlexEnd;
             _cashPill = UiKit.Pill();
             _cashPill.Add(UiKit.Icon(IconBank.Coin, 64));
-            _cash = UiKit.Text("", 68, UiKit.Gold, UiKit.Heading, outline: true);
+            _cash = UiKit.Text("", 68, UiKit.Gold, UiKit.Heading);
             _cash.style.marginLeft = 12;
             _cashPill.Add(_cash);
             right.Add(_cashPill);
@@ -119,7 +119,7 @@ namespace Game.Presentation.Ui
             _store = UiKit.Text("", 40, UiKit.Cream, UiKit.Heading);
             col.Add(_store);
             var bar = new VisualElement { pickingMode = PickingMode.Ignore };
-            bar.style.height = 14; bar.style.width = 190; bar.style.backgroundColor = new Color(0, 0, 0, 0.35f);
+            bar.style.height = 14; bar.style.width = 190; bar.style.backgroundColor = UiKit.Shade;
             UiKit.Radius(bar, 7);
             _storeFill = new VisualElement { pickingMode = PickingMode.Ignore };
             _storeFill.style.height = Length.Percent(100);
@@ -166,7 +166,7 @@ namespace Game.Presentation.Ui
             UiKit.Border(alertBadge, 3, UiKit.WoodDark);
             alertBadge.style.alignItems = Align.Center;
             alertBadge.style.justifyContent = Justify.Center;
-            _alertCount = UiKit.Text("", 30, Color.white, UiKit.Heading);
+            _alertCount = UiKit.Text("", 30, UiKit.White, UiKit.Heading);
             alertBadge.Add(_alertCount);
             UiKit.FitBadge(alertBadge, _alertCount, 50);
             _alerts.Add(alertBadge);
@@ -179,23 +179,18 @@ namespace Game.Presentation.Ui
             menu.name = "Menu";
             menu.style.position = Position.Absolute;
             menu.style.right = 28; menu.style.bottom = 28;
-            menu[0].style.marginTop = -20; // room for the word under the book
-            Label menuWord = UiKit.Text(strings.Get("hud.menu"), 26, UiKit.Ink, UiKit.Heading);
-            menuWord.style.position = Position.Absolute;
-            menuWord.style.bottom = -6;
-            menu.Add(menuWord);
+            menu[0].style.marginTop = -8; // room for the word's tag under the book
+            menu.Add(UiKit.WordTag(strings.Get("hud.menu"), 24));
             menu.RegisterCallback<ClickEvent>(_ => { if (OnMenu != null) OnMenu(); });
             _layer.Add(menu);
 
             // Above the Menu (US-153): the Overlays button, from the Township. Green and "Close" while an overlay is up.
-            _overlays = RoundButton(150, SpriteBank.OverlaysIcon, 96);
+            _overlays = RoundButton(150, IconBank.Overlays, 96);
             _overlays.name = "Overlays";
             _overlays.style.position = Position.Absolute;
             _overlays.style.right = 28; _overlays.style.bottom = 196;
-            _overlays[0].style.marginTop = -22;
-            _overlaysWord = UiKit.Text(strings.Get("overlay.button"), 26, UiKit.Ink, UiKit.Heading);
-            _overlaysWord.style.position = Position.Absolute;
-            _overlaysWord.style.bottom = -6;
+            _overlays[0].style.marginTop = -8;
+            _overlaysWord = UiKit.WordTag(strings.Get("overlay.button"), 24);
             _overlays.Add(_overlaysWord);
             _overlays.RegisterCallback<ClickEvent>(_ => { if (OnOverlays != null) OnOverlays(); });
             _overlays.style.display = DisplayStyle.None;
@@ -224,13 +219,10 @@ namespace Game.Presentation.Ui
             {
                 VisualElement pic = UiKit.Icon(face, 96);
                 pic.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
-                pic.style.marginTop = -18; // room for the word under the portrait, as the Orders bag has
+                pic.style.marginTop = -8; // room for the word's tag under the portrait, as the Orders bag has
                 _people.Add(pic);
             }
-            Label word = UiKit.Text(strings.Get("hud.people"), 26, UiKit.Ink, UiKit.Heading);
-            word.style.position = Position.Absolute;
-            word.style.bottom = -6; // on the same line as Orders and Menu; the lifted portrait leaves it clear (the owner, 2026-11-28)
-            _people.Add(word);
+            _people.Add(UiKit.WordTag(strings.Get("hud.people"), 24)); // on the same line as Orders and Menu (the owner, 2026-11-28; a tag since Preview 38)
             _badge = new VisualElement { pickingMode = PickingMode.Ignore };
             _badge.style.position = Position.Absolute;
             _badge.style.right = -6; _badge.style.top = -6;
@@ -240,7 +232,7 @@ namespace Game.Presentation.Ui
             UiKit.Border(_badge, 4, UiKit.RedDark);
             _badge.style.alignItems = Align.Center;
             _badge.style.justifyContent = Justify.Center;
-            _badgeText = UiKit.Text("", 32, Color.white, UiKit.Heading);
+            _badgeText = UiKit.Text("", 32, UiKit.White, UiKit.Heading);
             _badge.Add(_badgeText);
             UiKit.FitBadge(_badge, _badgeText, 54);
             _badge.style.display = DisplayStyle.None;
@@ -256,11 +248,8 @@ namespace Game.Presentation.Ui
             _orders.name = "Orders";
             _orders.style.position = Position.Absolute;
             _orders.style.right = 368; _orders.style.bottom = 28;
-            _orders[0].style.marginTop = -18;
-            Label ordersWord = UiKit.Text(strings.Get("hud.orders"), 26, UiKit.Ink, UiKit.Heading);
-            ordersWord.style.position = Position.Absolute;
-            ordersWord.style.bottom = -6;
-            _orders.Add(ordersWord);
+            _orders[0].style.marginTop = -8;
+            _orders.Add(UiKit.WordTag(strings.Get("hud.orders"), 24));
             _ordersBadge = new VisualElement { pickingMode = PickingMode.Ignore };
             _ordersBadge.style.position = Position.Absolute;
             _ordersBadge.style.right = -6; _ordersBadge.style.top = -6;
@@ -270,7 +259,7 @@ namespace Game.Presentation.Ui
             UiKit.Border(_ordersBadge, 4, UiKit.RedDark);
             _ordersBadge.style.alignItems = Align.Center;
             _ordersBadge.style.justifyContent = Justify.Center;
-            _ordersBadgeText = UiKit.Text("", 32, Color.white, UiKit.Heading);
+            _ordersBadgeText = UiKit.Text("", 32, UiKit.White, UiKit.Heading);
             _ordersBadge.Add(_ordersBadgeText);
             UiKit.FitBadge(_ordersBadge, _ordersBadgeText, 54);
             _ordersBadge.style.display = DisplayStyle.None;
@@ -279,16 +268,13 @@ namespace Game.Presentation.Ui
             _orders.style.display = DisplayStyle.None;
             _layer.Add(_orders);
 
-            // Beside Orders: the Businesses hub (spec 030 §3.3), the flour mill's picture, a badge for businesses that need you.
-            _businesses = RoundButton(150, IconBank.Good("flour_mill"), 96);
+            // Beside Orders: the Businesses hub (spec 030 §3.3), the shopfront (spec 033 §3.4), a badge for businesses that need you.
+            _businesses = RoundButton(150, IconBank.Business, 96);
             _businesses.name = "Businesses";
             _businesses.style.position = Position.Absolute;
             _businesses.style.right = 538; _businesses.style.bottom = 28;
-            _businesses[0].style.marginTop = -18;
-            Label businessesWord = UiKit.Text(strings.Get("hud.businesses"), 20, UiKit.Ink, UiKit.Heading);
-            businessesWord.style.position = Position.Absolute;
-            businessesWord.style.bottom = -4;
-            _businesses.Add(businessesWord);
+            _businesses[0].style.marginTop = -8;
+            _businesses.Add(UiKit.WordTag(strings.Get("hud.businesses"), 20));
             _businessesBadge = new VisualElement { pickingMode = PickingMode.Ignore };
             _businessesBadge.style.position = Position.Absolute;
             _businessesBadge.style.right = -6; _businessesBadge.style.top = -6;
@@ -298,7 +284,7 @@ namespace Game.Presentation.Ui
             UiKit.Border(_businessesBadge, 4, UiKit.RedDark);
             _businessesBadge.style.alignItems = Align.Center;
             _businessesBadge.style.justifyContent = Justify.Center;
-            _businessesBadgeText = UiKit.Text("", 32, Color.white, UiKit.Heading);
+            _businessesBadgeText = UiKit.Text("", 32, UiKit.White, UiKit.Heading);
             _businessesBadge.Add(_businessesBadgeText);
             UiKit.FitBadge(_businessesBadge, _businessesBadgeText, 54);
             _businessesBadge.style.display = DisplayStyle.None;
@@ -313,11 +299,11 @@ namespace Game.Presentation.Ui
             _festival.style.top = 14;
             _festival.style.left = Length.Percent(50);
             _festival.style.translate = new Translate(Length.Percent(-50), 0);
-            _festival.style.backgroundColor = Painter.Hex(0xE6F4D4);
-            UiKit.Border(_festival, 4, Painter.Hex(0x3F7D20));
+            _festival.style.backgroundColor = UiKit.C("festivalBg");
+            UiKit.Border(_festival, 4, UiKit.Green);
             UiKit.Radius(_festival, 22);
             UiKit.Padding(_festival, 8, 28);
-            _festivalText = UiKit.Text("", 30, Painter.Hex(0x3F7D20), UiKit.BodyBold);
+            _festivalText = UiKit.Text("", 30, UiKit.GreenDark, UiKit.BodyBold);
             _festivalText.style.whiteSpace = WhiteSpace.NoWrap;
             _festival.Add(_festivalText);
             _festival.style.display = DisplayStyle.None;
@@ -327,11 +313,11 @@ namespace Game.Presentation.Ui
             _disaster.style.top = 14;
             _disaster.style.left = Length.Percent(50);
             _disaster.style.translate = new Translate(Length.Percent(-50), 0);
-            _disaster.style.backgroundColor = Painter.Hex(0xFFEFC2);
-            UiKit.Border(_disaster, 4, Painter.Hex(0xC8741E));
+            _disaster.style.backgroundColor = UiKit.C("eventBg");
+            UiKit.Border(_disaster, 4, UiKit.C("eventEdge"));
             UiKit.Radius(_disaster, 22);
             UiKit.Padding(_disaster, 8, 28);
-            _disasterText = UiKit.Text("", 30, Painter.Hex(0xA8520E), UiKit.BodyBold);
+            _disasterText = UiKit.Text("", 30, UiKit.C("eventInk"), UiKit.BodyBold);
             _disasterText.style.whiteSpace = WhiteSpace.NoWrap;
             _disaster.Add(_disasterText);
             _disaster.style.display = DisplayStyle.None;
@@ -352,8 +338,7 @@ namespace Game.Presentation.Ui
             _overlays.style.backgroundColor = open ? UiKit.Green : UiKit.Sand;
             UiKit.Border(_overlays, 5, open ? UiKit.GreenDark : UiKit.SandDark);
             _overlays.style.borderBottomWidth = 9;
-            _overlaysWord.text = _strings.Get(open ? "overlay.close" : "overlay.button");
-            _overlaysWord.style.color = open ? Color.white : UiKit.Ink;
+            _overlaysWord.text = _strings.Get(open ? "overlay.close" : "overlay.button"); // ink on its cream tag on either disc
         }
 
         private static VisualElement RoundButton(float size, Sprite icon, float iconSize)

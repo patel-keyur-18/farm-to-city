@@ -249,7 +249,7 @@ namespace Sim.View.Views
                 case Account.LivestockSales: case Account.AnimalFeed: case Account.VetAndBreeding: return "animal_buffalo";
                 case Account.RentReceived: return "family_house";
                 case Account.LandRentReceived: return "land";
-                case Account.BusinessDrawingsIncome: return "flour_mill";
+                case Account.BusinessDrawingsIncome: return "business";
                 case Account.InterestOnSavings: return "savings";
                 case Account.DayLabourEarnings: case Account.LivingCosts: case Account.HealthCosts: return "person_founder";
                 case Account.SeedsAndPlanting: return "field";
@@ -264,7 +264,7 @@ namespace Sim.View.Views
         {
             var s = ctx.Strings;
             string icon = key == "boughtBuildings" ? "family_house" : key == "boughtLivestock" ? "animal_buffalo" : key == "boughtTrees" ? "tree"
-                : key == "boughtLand" ? "land" : key == "boughtInvestmentInBusinesses" || key == "fromBusiness" ? "flour_mill" : key == "savedIn" || key == "savedOut" ? "savings" : "coin";
+                : key == "boughtLand" ? "land" : key == "boughtInvestmentInBusinesses" || key == "fromBusiness" ? "business" : key == "savedIn" || key == "savedOut" ? "savings" : "coin";
             return new SeasonLineVm { Key = key, Label = s.Get("season.moved." + key), Icon = icon, Amount = amount, WhyText = s.Get("season.moved." + key + ".why") };
         }
 

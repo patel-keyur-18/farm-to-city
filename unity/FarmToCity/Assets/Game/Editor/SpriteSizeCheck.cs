@@ -48,6 +48,7 @@ namespace Game.Editor
             var seen = new HashSet<string>();
             foreach (Info s in manifest.sprites)
             {
+                if (s.name.StartsWith("icon_", StringComparison.Ordinal)) continue; // UI icons: drawn at a size in UI units, not placed on the map (spec 033 §3.4, US-285)
                 seen.Add(s.name);
                 seen.Add(BaseOf(s.name)); // a base recorded once stands for its frames (fire_flames for fire_flames_0 to _7, US-282)
                 if (!recorded.TryGetValue(s.name, out Row rec) && !recorded.TryGetValue(BaseOf(s.name), out rec)) { problems.Add(s.name + ": not in the recorded table"); continue; } // a variant or a frame (ground_grass_1, ground_water_7) stands for its base

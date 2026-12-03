@@ -168,21 +168,5 @@ namespace Game.Presentation.Art
 
         /// <summary>The selection ring: a thin feathered cream line on the acre's edge, pulsed and tinted by the map.</summary>
         public static Sprite SelectionRing { get { return Rendered("mark_ring"); } }
-
-        /// <summary>The Overlays button's picture (US-153): two layers of the map's diamond.</summary>
-        public static Sprite OverlaysIcon
-        {
-            get
-            {
-                return Get("overlaysIcon", () =>
-                {
-                    var p = new Painter(120, 96);
-                    Color wood = Painter.Hex(0x6B4423), cream = Painter.Hex(0xFFF3CF);
-                    p.OutlinedPolygon(new[] { new Vector2(60, 30), new Vector2(112, 52), new Vector2(60, 74), new Vector2(8, 52) }, new Color(0, 0, 0, 0), new Color(wood.r, wood.g, wood.b, 0.75f), 2.4f);
-                    p.OutlinedPolygon(new[] { new Vector2(60, 46), new Vector2(112, 68), new Vector2(60, 90), new Vector2(8, 68) }, cream, wood, 2.8f);
-                    return p.ToSprite(Ppu, new Vector2(0.5f, 0.5f));
-                });
-            }
-        }
     }
 }

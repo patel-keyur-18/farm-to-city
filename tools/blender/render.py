@@ -1244,7 +1244,7 @@ def model_marker(kind):
     return group(turn(o, Matrix.Rotation(math.radians(45), 4, "Z")), scale=MARKER_SCALE)
 
 
-# ---------------------------------------------------------------- icons (ADR 0041 §8): rendered on the same rig, framed square
+# ---------------------------------------------------------------- portraits framed square on the same rig (the UI icons are real_icons.py's, ADR 0201)
 
 ICON_PX = 256
 TO_CAMERA = Vector((0.612, -0.612, 0.5)).normalized()   # from the model towards the rig's camera
@@ -1262,45 +1262,6 @@ def turn(objs, m):
         o.matrix_world = m @ o.matrix_world
     return objs
 
-
-def icon_coin():
-    gold, dark, light = toon("coin", 0xFFC93C), toon("coinDark", 0xE0A21C), toon("coinLight", 0xFFE07A)
-    o = [cylinder("coin", 0.10, 0.10, 0.024, (0, 0, 0), gold, segs=32),
-         cylinder("rim", 0.084, 0.084, 0.026, (0, 0, 0.0), dark, segs=32, outline=False),
-         cylinder("face", 0.076, 0.076, 0.028, (0, 0, 0.0), light, segs=32, outline=False)]
-    # A wheat ear embossed on the face.
-    for i in range(5):
-        for s in (-1, 1) if i < 4 else (0,):
-            o.append(sphere("grain%d%d" % (i, s), 0.010, (s * 0.009, -0.032 + i * 0.016, 0.015), dark, scale=(0.75, 1.3, 0.4), segs=8, rings=5, outline=False))
-    o.append(box("stem", (0.005, 0.05, 0.004), (0, -0.05, 0.015), dark, outline=False))
-    return turn(o, facing_camera())
-
-
-def icon_wheat():
-    gold, ear, tie = toon("wheatGold", 0xE6C266), toon("wheatEar", 0xD9A53A), toon("tie", 0xB4572E)
-    o = []
-    for i in range(7):
-        a = (i - 3) * 0.17
-        m = Matrix.Rotation(a, 3, "Y")
-        top = m @ Vector((0, 0, 0.20))
-        o.append(cylinder("stalk%d" % i, 0.006, 0.006, 0.20, tuple(m @ Vector((0, 0, 0.10))), gold, segs=6, rot=m))
-        o.append(sphere("ear%d" % i, 0.022, tuple(top + m @ Vector((0, 0, 0.035))), ear, scale=(0.7, 0.7, 2.2), segs=10, rings=7))
-    o.append(cylinder("tie", 0.03, 0.03, 0.026, (0, 0, 0.085), tie, segs=12))
-    # The sheaf stands in the x-z plane: turn that plane to face the camera.
-    return turn(o, Matrix.Rotation(math.radians(45), 4, "Z"))
-
-
-def icon_gear():
-    steel, dark = toon("steel", 0xC9C2B4), toon("steelDark", 0x8C8478)
-    o = [cylinder("disc", 0.085, 0.085, 0.04, (0, 0, 0), steel, segs=32),
-         cylinder("hub", 0.034, 0.034, 0.046, (0, 0, 0), dark, segs=20, outline=False),
-         cylinder("hole", 0.016, 0.016, 0.05, (0, 0, 0), toon("steelHole", 0x5E574E), segs=16, outline=False)]
-    for i in range(8):
-        a = i * math.tau / 8
-        o.append(box("tooth%d" % i, (0.04, 0.034, 0.04), (math.cos(a) * 0.095, math.sin(a) * 0.095, 0), steel, rot_z=a, bevel=0.004))
-    return turn(o, facing_camera(0.3))
-
-
 SPRITES.update({
     "ground_grass": lambda: model_ground("grass"),
     "ground_soil": lambda: model_ground("soil"),
@@ -1315,317 +1276,10 @@ for _c in ("wheat", "radish", "rice", "potato", "lentils"):
         SPRITES["crop_%s_%s" % (_c, _st)] = (lambda c=_c, st=_st: (lambda: model_crop(c, st)))()
 for _st in ("sapling", "young", "mature", "ripe"):
     SPRITES["tree_mango_%s" % _st] = (lambda st=_st: (lambda: model_mango(st)))()
-# ---------------------------------------------------------------- the rest of the icons (ADR 0041 §8)
-
-def star_mesh(name, r_out, r_in, depth, mat, loc=(0, 0, 0), points=5, **kw):
-    """An extruded star in the x-y plane."""
-    verts = []
-    for i in range(points * 2):
-        a = math.pi / 2 + i * math.pi / points
-        r = r_out if i % 2 == 0 else r_in
-        verts.append((math.cos(a) * r, math.sin(a) * r))
-    n = len(verts)
-    v3 = [(x + loc[0], y + loc[1], loc[2] - depth / 2) for x, y in verts] + [(x + loc[0], y + loc[1], loc[2] + depth / 2) for x, y in verts]
-    faces = [tuple(range(n - 1, -1, -1)), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
-    return poly_mesh(name, v3, faces, mat, **kw)
-
-
-def bowl(o, contents_hex, grain=0.009, n=70, seed=3):
-    """A deep brass katori heaped above its rim with grain or dal: deep enough to read as a bowl, not a pie."""
-    import random
-    rnd = random.Random(seed)
-    brass, brass_dark = toon("brass", 0xD9A93C), toon("brassDark", 0xB8862A)
-    o.append(cylinder("bowl", 0.062, 0.10, 0.075, (0, 0, 0.0525), brass, segs=24, smooth=True))   # narrow at the foot, wide at the rim
-    o.append(sphere("belly", 0.064, (0, 0, 0.022), brass, scale=(1, 1, 0.45), segs=20, rings=8))
-    o.append(cylinder("foot", 0.042, 0.046, 0.014, (0, 0, 0.004), brass_dark, segs=20))
-    o.append(cylinder("rim", 0.098, 0.098, 0.008, (0, 0, 0.09), brass_dark, segs=24, outline=False))
-    o.append(sphere("heap", 0.094, (0, 0, 0.088), toon("heap", contents_hex), scale=(1, 1, 0.62), segs=20, rings=10))
-    for i in range(n):
-        a, r = rnd.uniform(0, math.tau), 0.088 * math.sqrt(rnd.uniform(0, 1))
-        z = 0.088 + 0.058 * math.sqrt(max(0.0, 1 - (r / 0.094) ** 2))
-        o.append(sphere("grain%d" % i, grain, (math.cos(a) * r, math.sin(a) * r, z), toon("grain%d" % (i % 2), (contents_hex, shade(contents_hex, 0.86))[i % 2]),
-                        scale=(1.35, 0.9, 0.7), segs=6, rings=4, outline=False))
-    return o
-
 
 def shade(hexv, f):
     """A colour darkened by the factor f."""
     return (int(((hexv >> 16) & 255) * f) << 16) | (int(((hexv >> 8) & 255) * f) << 8) | int((hexv & 255) * f)
-
-
-def leaf_obj(name, loc, length, width, direction, tilt, mat):
-    b = Batch(name)
-    leaf(b, mat, loc[0], loc[1], loc[2], length, width, direction, tilt)
-    return b.objects(outline_for=(mat,))
-
-
-def icon_good(good):
-    o = []
-    green, deep = toon("leafG", 0x5DAA45), toon("leafD", 0x3F8E3A)
-    if good == "radish":
-        o.append(cylinder("root", 0.03, 0.006, 0.20, (0, 0, -0.06), toon("mooli", 0xF4F1E6), segs=14, smooth=True, rot=Matrix.Rotation(math.radians(180), 3, "X")))
-        o.append(cylinder("shoulder", 0.031, 0.03, 0.03, (0, 0, 0.035), toon("mooliTop", 0xA8CF6A), segs=14, smooth=True))
-        for i in range(5):
-            o += leaf_obj("l%d" % i, (0, 0, 0.05), 0.12, 0.05, i * math.tau / 5, 1.1, green if i % 2 else deep)
-    elif good == "wheat":
-        return icon_wheat()
-    elif good == "rice":
-        bowl(o, 0xF4F0E2, grain=0.008)
-    elif good == "lentils":
-        bowl(o, 0xE07A3A, grain=0.009, seed=5)
-    elif good == "atta":
-        # A steel paraat heaped with fine whole-wheat flour (spec 016).
-        o.append(cylinder("paraat", 0.12, 0.10, 0.03, (0, 0, 0.015), toon("steel", 0xC9CDD2), segs=24, smooth=True))
-        o.append(dome("heap", 0.10, 0.07, (0, 0, 0.028), toon("atta", 0xEADBBE)))
-    elif good == "bran":
-        # Chokar: coarse brown flakes in a jute sack's open mouth.
-        o.append(cylinder("sackBody", 0.09, 0.10, 0.12, (0, 0, 0.06), toon("sack", 0xC7A06A), segs=16, smooth=True))
-        o.append(dome("chokar", 0.088, 0.04, (0, 0, 0.12), toon("chokar", 0xA8743E)))
-        o.append(cylinder("rim", 0.092, 0.092, 0.012, (0, 0, 0.12), toon("jute", 0x9C7A4C), segs=16, outline=False))
-    elif good == "pav":
-        # Ladi pav: soft golden buns baked touching, on a steel tray (spec 016 §3.9).
-        o.append(box("tray", (0.25, 0.18, 0.012), (0, 0, 0.006), toon("steel", 0xC9CDD2), bevel=0.004))
-        for i in range(3):
-            for j in range(2):
-                o.append(sphere("bun%d%d" % (i, j), 0.045, ((i - 1) * 0.075, (j - 0.5) * 0.075, 0.045), toon("pav", 0xD99A4E), scale=(1, 1, 0.75), segs=14, rings=8))
-                o.append(sphere("top%d%d" % (i, j), 0.03, ((i - 1) * 0.075, (j - 0.5) * 0.075 - 0.005, 0.072), toon("pavTop", 0xB8742F), scale=(1, 1, 0.35),
-                                segs=10, rings=5, outline=False))
-    elif good == "rusk":
-        # Rusk: twice-baked slices, crisp and golden, stacked against each other.
-        for i in range(5):
-            o.append(box("slice%d" % i, (0.15, 0.022, 0.07), (0, (i - 2) * 0.03, 0.04), toon("rusk", 0xC98B45), bevel=0.008,
-                         rot=Matrix.Rotation(math.radians(-12), 3, "X")))
-            o.append(box("crumb%d" % i, (0.13, 0.024, 0.05), (0, (i - 2) * 0.03 - 0.001, 0.04), toon("ruskIn", 0xE5B877), outline=False,
-                         rot=Matrix.Rotation(math.radians(-12), 3, "X")))
-    elif good == "rasgulla":
-        # Rasgulla: soft white balls in syrup in a steel katori.
-        o.append(cylinder("katori", 0.13, 0.10, 0.07, (0, 0, 0.035), toon("steel", 0xC9CDD2), segs=24, smooth=True))
-        o.append(cylinder("syrup", 0.122, 0.122, 0.004, (0, 0, 0.066), toon("syrup", 0xEFD9A0), segs=24, outline=False))
-        for i, (x, y) in enumerate(((-0.045, -0.02), (0.04, -0.03), (0.0, 0.04), (0.0, -0.005))):
-            o.append(sphere("ras%d" % i, 0.045, (x, y, 0.085 + (0.03 if i == 3 else 0)), toon("rasgulla", 0xFBF7EC), segs=14, rings=9))
-    elif good == "atta_laddoo":
-        # Atta laddoo: golden-brown balls stacked on a steel plate.
-        o.append(cylinder("plate", 0.13, 0.12, 0.012, (0, 0, 0.006), toon("steel", 0xC9CDD2), segs=24, smooth=True))
-        for i, (x, y, z) in enumerate(((-0.05, -0.03, 0.05), (0.05, -0.03, 0.05), (0.0, 0.05, 0.05), (0.0, 0.0, 0.12))):
-            o.append(sphere("laddoo%d" % i, 0.05, (x, y, z), toon("laddoo", 0xE0A040), segs=14, rings=9))
-    elif good == "paneer":
-        # A fresh block of paneer on a steel plate, one cube cut from it.
-        o.append(cylinder("plate", 0.13, 0.12, 0.012, (0, 0, 0.006), toon("steel", 0xC9CDD2), segs=24, smooth=True))
-        o.append(box("block", (0.15, 0.11, 0.06), (-0.015, 0.0, 0.042), toon("paneer", 0xFAF5E6), bevel=0.008))
-        o.append(box("cube", (0.04, 0.04, 0.04), (0.085, -0.04, 0.032), toon("paneer", 0xFAF5E6), bevel=0.006, rot_z=0.4))
-    elif good == "curd":
-        # Dahi set in a clay pot (handi), its thick white top showing.
-        o.append(cylinder("pot", 0.10, 0.075, 0.11, (0, 0, 0.055), toon("clayPot", 0xB4572E), segs=20, smooth=True))
-        o.append(cylinder("rim", 0.105, 0.105, 0.014, (0, 0, 0.11), toon("clayRim", 0x9C4A26), segs=20, smooth=True, cap=False))
-        o.append(cylinder("dahi", 0.098, 0.098, 0.004, (0, 0, 0.112), toon("curd", 0xFBF6E9), segs=20, outline=False))
-    elif good == "ghee":
-        # Ghee in a brass lota-shaped jar, golden, with a spoon of it on top.
-        o.append(sphere("jar", 0.085, (0, 0, 0.08), toon("brass", 0xD9A93A), scale=(1, 1, 0.95), segs=18, rings=12))
-        o.append(cylinder("neck", 0.05, 0.06, 0.04, (0, 0, 0.17), toon("brass", 0xD9A93A), segs=18, smooth=True))
-        o.append(cylinder("gheeTop", 0.052, 0.052, 0.006, (0, 0, 0.19), toon("ghee", 0xF2CF5B), segs=18, outline=False))
-    elif good == "potato":
-        for i, (x, y, z) in enumerate(((-0.05, 0.0, 0.04), (0.05, 0.01, 0.04), (0.0, -0.02, 0.10))):
-            o.append(sphere("potato%d" % i, 0.06, (x, y, z), toon("potato", 0xC59A5A), scale=(1.25, 1, 0.85), segs=14, rings=9))
-            o.append(sphere("eye%d" % i, 0.006, (x + 0.02, y - 0.05, z + 0.01), toon("potatoEye", 0x8C6A3A), segs=6, rings=4, outline=False))
-    elif good in ("spinach", "coriander", "methi", "amaranth"):
-        # A market bunch (gaddi): stems gathered and tied, leaves opening upward all round, not a flat fan.
-        import random
-        rnd = random.Random(31)
-        stem_mat = toon("stem", 0x6FA03A)
-        if good == "spinach":
-            mats, n, L, W = (toon("spinach", 0x2E8E45), toon("spinach2", 0x3FA455)), 11, 0.15, 0.085
-        elif good == "amaranth":   # chaulai: broad leaves, red at the heart, on red stems
-            stem_mat = toon("amaranthStem", 0xA8325E)
-            mats, n, L, W = (toon("amaranthRed", 0xB5305F), toon("amaranthLeaf", 0x5C9E3C)), 11, 0.14, 0.08
-        elif good == "methi":
-            mats, n, L, W = (toon("methi", 0x4E9E3C), toon("methiMid", 0x3C8A34)), 15, 0.0, 0.0
-        else:
-            mats, n, L, W = (toon("dhania", 0x86D45E), toon("dhaniaMid", 0x68B848)), 13, 0.0, 0.0
-            for i in range(5):  # coriander comes to market with its roots on
-                ra = i * math.tau / 5
-                o.append(cylinder("root%d" % i, 0.004, 0.002, 0.05, (math.cos(ra) * 0.006, math.sin(ra) * 0.006, -0.02), toon("root", 0xD9C7A0),
-                                  segs=4, rot=Matrix.Rotation(0.4, 3, Vector((-math.sin(ra), math.cos(ra), 0)))))
-        b = Batch("bunch")
-        for i in range(n):
-            ga = i * 2.39996 + rnd.uniform(-0.2, 0.2)          # golden-angle spread round the bunch
-            tilt = rnd.uniform(1.0, 1.35)                       # steeply up, a little open
-            d = Vector((math.cos(ga) * math.cos(tilt), math.sin(ga) * math.cos(tilt), math.sin(tilt)))
-            stem_len = rnd.uniform(0.07, 0.10)
-            b.cone(stem_mat, 0.0045, 0.003, stem_len, d.to_track_quat("Z", "Y").to_matrix().to_4x4(), segs=4)
-            tip = d * stem_len
-            if W > 0:   # broad, spoon-shaped blades
-                leaf(b, mats[i % 2], tip.x, tip.y, tip.z, L * rnd.uniform(0.85, 1.1), W, ga, tilt - 0.15, rot=rnd.uniform(-0.3, 0.3))
-            else:                   # lacy sprigs: clusters of small round leaflets
-                for q in range(8):
-                    t = tip + d * (q * 0.008) + Vector((math.cos(ga + q * 1.3), math.sin(ga + q * 1.3), 0)) * rnd.uniform(0.008, 0.02)
-                    b.sphere(mats[(i + q) % 2], 0.0105, Matrix.Translation(t) @ Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), 1)).to_track_quat("Z", "Y").to_matrix().to_4x4(),
-                             scale=(1.15, 0.9, 0.35), segs=9, rings=4)
-        o += b.objects(outline_for=tuple(m for m in b.parts if m is not stem_mat), thickness=OUTLINE * 0.8)
-        o.append(cylinder("tie", 0.017, 0.017, 0.016, (0, 0, 0.022), toon("tie", 0xB4572E), segs=12))
-        return o
-    elif good == "okra":
-        # Bhindi: three ridged green fingers with pale caps, lying crossed.
-        b = Batch("okra")
-        pod, cap = toon("okraPod", 0x5FA63C), toon("okraCap", 0xB8CF7A)
-        for i, (x, a2) in enumerate(((-0.055, 0.42), (0.055, -0.42), (0.0, 0.0))):
-            m = Matrix.Translation((x, -i * 0.02, -0.085)) @ Matrix.Rotation(a2, 4, "Y")
-            b.cone(pod, 0.032, 0.005, 0.2, m, segs=6)
-            b.cone(cap, 0.018, 0.034, 0.025, m @ Matrix.Translation((0, 0, -0.022)), segs=8)
-        o += b.objects(outline_for=tuple(b.parts))
-        return o
-    elif good == "peas":
-        # Matar: an open pod showing its round green peas.
-        b = Batch("peas")
-        shell, pea = toon("peaPod", 0x3F9A35), toon("pea", 0xA4E060)
-        tilt = Matrix.Rotation(math.radians(25), 4, "Y") @ Matrix.Rotation(math.radians(90), 4, "X")
-        b.sphere(shell, 1.0, tilt, scale=(0.062, 0.18, 0.026), segs=14, rings=8)
-        for i in range(5):
-            b.sphere(pea, 0.034, tilt @ Matrix.Translation((0, -0.11 + i * 0.055, 0.022)), segs=12, rings=8)
-        o += b.objects(outline_for=tuple(b.parts))
-        return o
-    elif good == "maize":
-        # Makka: a yellow cob, rows of kernels, the green husk peeled back round its foot.
-        b = Batch("maize")
-        kernel, kernel2, husk, husk2 = toon("maizeKernel", 0xF2C230), toon("maizeKernel2", 0xE5AE24), toon("maizeHusk", 0x7DB54A), toon("maizeHusk2", 0x5E9E3A)
-        b.sphere(kernel2, 1.0, Matrix.Translation((0, 0, 0.03)), scale=(0.058, 0.058, 0.135), segs=14, rings=10)
-        for row in range(7):
-            for j in range(12):
-                z = j / 11.0
-                r = 0.054 * math.sqrt(max(0.0, 1 - (2 * z - 1) ** 2)) + 0.006
-                ang = row * math.tau / 7 + j * 0.45
-                b.sphere(kernel if j % 2 else kernel2, 0.0105, Matrix.Translation((math.cos(ang) * r, math.sin(ang) * r, -0.09 + z * 0.24)), segs=6, rings=4)
-        for i in range(4):
-            ang = i * math.tau / 4 + 0.4
-            leaf(b, husk if i % 2 else husk2, math.cos(ang) * 0.05, math.sin(ang) * 0.05, -0.12, 0.17, 0.09, ang, 0.95)
-        o += b.objects(outline_for=tuple(b.parts))
-        return o
-    elif good == "mustard":
-        bowl(o, 0x7A4A22, grain=0.0065, seed=9)   # sarson comes to market as seed, here with a sprig of its flowers
-        for i, (x, y) in enumerate(((-0.02, 0.0), (0.012, 0.018), (0.03, -0.012), (-0.002, -0.02), (0.012, -0.002))):
-            o.append(sphere("flower%d" % i, 0.024, (x, y, 0.135), toon("mustardFlower", (0xF6D32B, 0xE8BC1E)[i % 2]), scale=(1, 1, 0.75), segs=10, rings=6))
-    elif good == "banana":
-        for i in range(4):
-            a = (i - 1.5) * 0.35
-            m = Matrix.Rotation(a, 3, "Y") @ Matrix.Rotation(math.radians(-25), 3, "X")
-            o.append(sphere("banana%d" % i, 0.03, tuple(m @ Vector((0, 0, 0.09))), toon("banana", 0xF2D84A), scale=(0.75, 0.75, 3.2), segs=10, rings=8))
-        o.append(cylinder("crown", 0.02, 0.016, 0.04, (0, 0, 0.0), toon("bananaStalk", 0x8FA84A), segs=8))
-        return turn(o, Matrix.Rotation(math.radians(45), 4, "Z"))
-    elif good in ("papaya", "guava", "mango", "apple"):
-        hexes = {"apple": (0xD8362B, (1, 1, 0.92), 0.065), "papaya": (0xF2A23A, (0.9, 0.9, 1.35), 0.07), "guava": (0xD8E07A, (1, 1, 1.05), 0.06), "mango": (0xF4B33C, (0.8, 0.95, 1.2), 0.065)}
-        col, sc, r = hexes[good]
-        o.append(sphere("fruit", r, (0, 0, r), toon(good, col), scale=sc, segs=18, rings=12))
-        if good == "mango":
-            o.append(sphere("blush", r * 0.6, (0.02, -0.035, r * 1.25), toon("mangoBlush", 0xE8723A), scale=(0.6, 0.4, 0.5), segs=10, rings=6, outline=False))
-        if good == "apple":
-            o.append(sphere("dimple", r * 0.35, (0, 0, r * 1.78), toon("appleDimple", 0x9E2218), scale=(1, 1, 0.45), segs=8, rings=5, outline=False))
-        if good == "papaya":
-            o.append(sphere("green", r * 0.5, (0, -0.02, r * 1.9), toon("papayaGreen", 0x9CC24A), scale=(0.9, 0.9, 0.5), segs=10, rings=6, outline=False))
-        o.append(cylinder("stalk", 0.005, 0.004, 0.04, (0, 0, r * 2.3), toon("stalk", 0x7A4E2E), segs=6))
-        o += leaf_obj("leaf", (0, 0, r * 2.35), 0.10, 0.045, math.radians(-30), 0.25, green)
-    return o
-
-
-def icon_input(kind):
-    o = []
-    if kind == "seed":
-        o.append(sphere("bag", 0.085, (0, 0, 0.08), toon("cloth", 0xE8D9B0), scale=(1, 1, 1.05), segs=16, rings=10))
-        o.append(cylinder("neck", 0.03, 0.045, 0.05, (0, 0, 0.17), toon("cloth", 0xE8D9B0), segs=14, smooth=True))
-        o.append(cylinder("tie", 0.034, 0.034, 0.014, (0, 0, 0.16), toon("tie", 0xB4572E), segs=14))
-        import random
-        rnd = random.Random(2)
-        for i in range(9):
-            o.append(sphere("seed%d" % i, 0.009, (rnd.uniform(-0.09, 0.09), rnd.uniform(-0.12, -0.06), 0.008), toon("seed", 0xC58A3C), scale=(1.3, 0.9, 0.7), segs=6, rings=4, outline=False))
-    elif kind == "sapling":
-        o.append(cylinder("pot", 0.06, 0.045, 0.08, (0, 0, 0.04), toon("clay", 0xB4572E), segs=16, smooth=True))
-        o.append(cylinder("potRim", 0.066, 0.066, 0.014, (0, 0, 0.08), toon("clayDark", 0x934424), segs=16))
-        o.append(cylinder("stem", 0.006, 0.005, 0.14, (0, 0, 0.15), toon("bark", 0x7A4E2E), segs=6))
-        for i in range(5):
-            o += leaf_obj("l%d" % i, (0, 0, 0.13 + i * 0.022), 0.07, 0.035, i * 2.4, 0.35, toon("leafG", 0x5DAA45) if i % 2 else toon("leafD", 0x3F8E3A))
-    elif kind == "compost":
-        # A cane basket (tokri) heaped high with crumbly dark compost, a few bits of straw in it: a mound, not a flat disc.
-        import random
-        rnd = random.Random(41)
-        cane, cane_dark = toon("cane", 0xC08F48), toon("caneDark", 0x9A6E32)
-        o.append(cylinder("basket", 0.07, 0.10, 0.08, (0, 0, 0.04), cane, segs=20, smooth=True))
-        for i in range(3):   # woven bands
-            r = 0.073 + 0.0095 * (2 * i + 1)
-            o.append(cylinder("band%d" % i, r, r + 0.003, 0.008, (0, 0, 0.012 + i * 0.026), cane_dark, segs=20, outline=False))
-        o.append(cylinder("rim", 0.103, 0.103, 0.012, (0, 0, 0.08), cane_dark, segs=20))
-        o.append(sphere("heap", 0.095, (0, 0, 0.08), toon("compost", 0x4E3422), scale=(1, 1, 0.75), segs=18, rings=9))
-        clods = (toon("compost1", 0x3E2818), toon("compost2", 0x6A4A30))
-        for i in range(26):
-            a, r = rnd.uniform(0, math.tau), 0.085 * math.sqrt(rnd.uniform(0, 1))
-            z = 0.08 + 0.071 * math.sqrt(max(0.0, 1 - (r / 0.095) ** 2))
-            o.append(sphere("clod%d" % i, rnd.uniform(0.010, 0.017), (math.cos(a) * r, math.sin(a) * r, z), clods[i % 2], scale=(1.2, 1, 0.7), segs=6, rings=4, outline=False))
-        for i in range(6):
-            a = rnd.uniform(0, math.tau)
-            o.append(cylinder("straw%d" % i, 0.003, 0.003, 0.07, (math.cos(a) * 0.04, math.sin(a) * 0.04, 0.13), toon("straw", 0xE2C26A), segs=4, outline=False,
-                              rot=Matrix.Rotation(1.25, 3, Vector((-math.sin(a), math.cos(a), 0)))))
-    elif kind == "fertiliser":
-        o.append(box("bag", (0.15, 0.08, 0.20), (0, 0, 0.10), toon("sackWhite", 0xF0EEE6), bevel=0.02))
-        o.append(box("band", (0.152, 0.082, 0.04), (0, 0, 0.13), toon("sackBand", 0x3F8E3A), outline=False))
-        o.append(box("fold", (0.13, 0.07, 0.02), (0, 0, 0.205), toon("sackWhite", 0xF0EEE6), bevel=0.006))
-    elif kind == "spray":
-        o.append(cylinder("tank", 0.06, 0.06, 0.16, (0, 0, 0.08), toon("tank", 0x3F7FA6), segs=18, smooth=True))
-        o.append(cylinder("cap", 0.03, 0.03, 0.02, (0, 0, 0.17), toon("cap", 0xE0E0E0), segs=12))
-        o.append(cylinder("pump", 0.006, 0.006, 0.07, (0, 0, 0.21), toon("steel", 0xC9C2B4), segs=6))
-        o.append(box("handle", (0.06, 0.012, 0.012), (0, 0, 0.245), toon("steel", 0xC9C2B4)))
-        o.append(cylinder("lance", 0.005, 0.005, 0.18, (0.09, 0, 0.12), toon("steel", 0xC9C2B4), segs=6, rot=Matrix.Rotation(math.radians(35), 3, "Y")))
-        return turn(o, Matrix.Rotation(math.radians(45), 4, "Z"))
-    return o
-
-
-def cloud(o, name, mat, dz=0.0, scale=1.0):
-    for i, (x, z, r) in enumerate(((-0.07, 0.0, 0.055), (0.0, 0.03, 0.075), (0.075, 0.005, 0.055), (0.0, -0.02, 0.06))):
-        o.append(sphere("%s%d" % (name, i), r * scale, (x * scale, 0, (z + dz) * scale), mat, scale=(1, 0.75, 0.9), segs=16, rings=10))
-
-
-def icon_weather(kind):
-    o = []
-    sun, rays = toon("sun", 0xFFC93C), toon("ray", 0xFFB020)
-    if kind in ("sun", "heatwave"):
-        core = sun if kind == "sun" else toon("hot", 0xFF8A3A)
-        o.append(sphere("sun", 0.07, (0, 0, 0), core, segs=20, rings=12))
-        for i in range(8):
-            a = i * math.tau / 8
-            o.append(cylinder("ray%d" % i, 0.016, 0.0, 0.05, (math.cos(a) * 0.11, 0, math.sin(a) * 0.11), rays if kind == "sun" else toon("hotRay", 0xE8562E), segs=8,
-                              rot=Vector((math.cos(a), 0, math.sin(a))).to_track_quat("Z", "Y").to_matrix()))
-        if kind == "heatwave":
-            for i in range(3):
-                for j in range(4):
-                    o.append(sphere("haze%d%d" % (i, j), 0.012, (-0.06 + j * 0.04, -0.03, -0.14 - i * 0.03 + (0.008 if j % 2 else -0.008)), toon("haze", 0xE8562E), scale=(1.8, 0.6, 0.6), segs=8, rings=4, outline=False))
-    elif kind == "cloudy":
-        o.append(sphere("sunBehind", 0.055, (0.06, 0.04, 0.07), sun, segs=16, rings=10))
-        cloud(o, "c", toon("cloud", 0xF4F6F8))
-    else:
-        dark = kind in ("heavy_rain", "storm")
-        if kind != "frost":
-            cloud(o, "c", toon("cloudDark" if dark else "cloud", 0x8E99A8 if dark else 0xE6EAEE))
-        if kind == "frost":
-            ice = toon("ice", 0xBFE6F5)
-            for i in range(6):
-                a = i * math.pi / 3
-                m = Matrix.Rotation(a, 3, "Y")
-                o.append(box("arm%d" % i, (0.018, 0.018, 0.16), tuple(m @ Vector((0, 0, 0.08))), ice, rot=m))
-                for sgn in (-1, 1):
-                    mm = m @ Matrix.Rotation(sgn * math.radians(40), 3, "Y")
-                    o.append(box("twig%d%d" % (i, sgn), (0.012, 0.012, 0.05), tuple(m @ Vector((0, 0, 0.11)) + mm @ Vector((0, 0, 0.02))), ice, rot=mm))
-        elif kind == "storm":
-            bolt = toon("bolt", 0xFFD43A)
-            verts = [(-0.01, 0, -0.04), (0.035, 0, -0.04), (0.005, 0, -0.10), (0.03, 0, -0.10), (-0.03, 0, -0.19), (-0.005, 0, -0.12), (-0.03, 0, -0.12)]
-            v3 = [(x, -0.012, z) for x, _, z in verts] + [(x, 0.012, z) for x, _, z in verts]
-            n = len(verts)
-            faces = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)]
-            o.append(poly_mesh("bolt", v3, faces, bolt))
-        else:
-            drop = toon("drop", 0x4FA3D9)
-            for i in range(5 if kind == "heavy_rain" else 3):
-                x = -0.07 + i * (0.14 / (4 if kind == "heavy_rain" else 2))
-                o.append(sphere("drop%d" % i, 0.013, (x, -0.02, -0.11 - (i % 2) * 0.03), drop, scale=(0.8, 0.8, 1.5), segs=10, rings=6))
-    return turn(o, Matrix.Rotation(math.radians(45), 4, "Z"))
-
-
-LEVEL_DEG = 45  # turns a flat icon so it sits level after facing the camera
 
 
 def drop_points(cx, w, h, lean):
@@ -1665,179 +1319,6 @@ def flame_parts(x, y, k, vertical):
         z += 0.016 * k
     return o
 
-
-def icon_ui(kind):
-    o = []
-    if kind == "sack":
-        o.append(sphere("sack", 0.09, (0, 0, 0.085), toon("jute", 0xC9A46A), scale=(1, 0.9, 1.1), segs=16, rings=10))
-        o.append(cylinder("neck", 0.03, 0.05, 0.06, (0, 0, 0.19), toon("jute", 0xC9A46A), segs=14, smooth=True))
-        o.append(cylinder("tie", 0.034, 0.034, 0.014, (0, 0, 0.18), toon("tie", 0xB4572E), segs=14))
-    elif kind == "basket":
-        o.append(cylinder("basket", 0.11, 0.08, 0.08, (0, 0, 0.04), toon("cane", 0xB8873E), segs=20, smooth=True))
-        o.append(cylinder("rim", 0.112, 0.112, 0.012, (0, 0, 0.08), toon("caneDark", 0x8C6228), segs=20, outline=False))
-        for i, (x, y, col) in enumerate(((-0.04, 0.0, 0xE9506A), (0.04, 0.01, 0xFFB627), (0.0, -0.03, 0x58BF4A))):
-            o.append(sphere("veg%d" % i, 0.04, (x, y, 0.1), toon("veg%d" % i, col), segs=12, rings=8))
-    elif kind.startswith("star"):
-        fill = {"star_2": 0xFFC93C, "star_1": 0xFFE7A0, "star_0": 0xD9D2C4}[kind]
-        o.append(star_mesh("star", 0.11, 0.048, 0.03, toon(kind, fill)))
-        return turn(o, facing_camera(0.15))
-    elif kind == "letter":
-        # Dadi's letter: a cream envelope, its flap edges in a darker line, a red wax seal; it faces the camera like the coin.
-        paper, edge, wax = toon("paper", 0xFFF3D1), toon("paperEdge", 0xC9A46A), toon("wax", 0xC0392B)
-        o.append(box("envelope", (0.22, 0.15, 0.014), (0, 0, 0), paper, bevel=0.004))
-        for sgn in (-1, 1):
-            o.append(box("flap%d" % sgn, (0.13, 0.008, 0.004), (sgn * 0.052, 0.034, 0.009), edge,
-                         rot=Matrix.Rotation(sgn * math.radians(33), 3, "Z"), outline=False))
-        o.append(cylinder("seal", 0.026, 0.026, 0.012, (0, 0.0, 0.012), wax, segs=18))
-        o.append(cylinder("sealMark", 0.012, 0.012, 0.014, (0, 0.0, 0.013), toon("waxDark", 0x8F2B1E), segs=12, outline=False))
-        return turn(turn(o, Matrix.Rotation(math.radians(LEVEL_DEG), 4, "Z")), facing_camera(0.25))
-    elif kind == "megaphone":
-        # Marketing (US-260): a blue megaphone, its horn opening to the right, a handle under it and two curved sound lines.
-        blue, dark, white = toon("megaBlue", 0x4A9BD6), toon("megaDark", 0x2B6A99), toon("megaWhite", 0xF2EBDC)
-        o.append(cylinder("horn", 0.12, 0.04, 0.17, (0.03, 0, 0), blue, segs=24, rot=Matrix.Rotation(math.radians(90), 3, "Y"), smooth=True))
-        o.append(cylinder("rim", 0.125, 0.125, 0.014, (0.115, 0, 0), dark, segs=24, rot=Matrix.Rotation(math.radians(90), 3, "Y")))
-        o.append(cylinder("back", 0.05, 0.05, 0.05, (-0.085, 0, 0), dark, segs=18, rot=Matrix.Rotation(math.radians(90), 3, "Y")))
-        o.append(box("handle", (0.03, 0.03, 0.07), (-0.02, 0, -0.07), dark, bevel=0.004))
-        o.append(cylinder("mouth", 0.105, 0.105, 0.006, (0.12, 0, 0), white, segs=24, rot=Matrix.Rotation(math.radians(90), 3, "Y"), outline=False))
-        return turn(turn(o, Matrix.Rotation(math.radians(LEVEL_DEG), 4, "Z")), facing_camera(0.25))
-    elif kind == "bell":
-        # The alerts: a brass bell with a knob and a clapper.
-        brass, dark = toon("brass", 0xE6B33A), toon("brassDark", 0xA8781E)
-        o.append(cylinder("skirt", 0.11, 0.075, 0.05, (0, 0, 0.03), brass, segs=28, smooth=True))
-        o.append(cylinder("waist", 0.075, 0.05, 0.07, (0, 0, 0.09), brass, segs=28, smooth=True))
-        o.append(sphere("crown", 0.051, (0, 0, 0.125), brass, scale=(1, 1, 0.75), segs=18, rings=10))
-        o.append(cylinder("lip", 0.115, 0.115, 0.014, (0, 0, 0.006), dark, segs=28))
-        o.append(cylinder("loop", 0.02, 0.02, 0.03, (0, 0, 0.17), dark, segs=12))
-        o.append(sphere("clapper", 0.026, (0.02, 0, -0.012), dark, segs=10, rings=6))
-        return turn(o, Matrix.Rotation(math.radians(-14), 4, "X"))
-    elif kind == "cart":
-        # The mandi trip: a tractor-trolley (ADR 0037) loaded with sacks, two wheels and a drawbar.
-        wood, dark, tyre, jute = toon("trolley", 0x3F7FBF), toon("trolleyDark", 0x2B5A8A), toon("tyre", 0x3A3530), toon("jute", 0xC9A46A)
-        o.append(box("bed", (0.26, 0.15, 0.03), (0, 0, 0.07), dark, bevel=0.004))
-        for y in (-0.075, 0.075):
-            o.append(box("side%d" % (y > 0), (0.26, 0.012, 0.06), (0, y, 0.1), wood, bevel=0.003))
-        for x in (-0.13, 0.13):
-            o.append(box("end%d" % (x > 0), (0.012, 0.15, 0.06), (x, 0, 0.1), wood, bevel=0.003))
-        for y in (-0.09, 0.09):
-            o.append(cylinder("wheel%d" % (y > 0), 0.055, 0.055, 0.03, (0, y, 0.055), tyre, segs=20, rot=Matrix.Rotation(math.radians(90), 3, "X")))
-            o.append(cylinder("hub%d" % (y > 0), 0.02, 0.02, 0.034, (0, y, 0.055), toon("hubMetal", 0xC9C2B4), segs=12, rot=Matrix.Rotation(math.radians(90), 3, "X"), outline=False))
-        o.append(box("drawbar", (0.12, 0.016, 0.016), (0.19, 0, 0.065), dark))
-        for i, (x, y) in enumerate(((-0.06, -0.03), (0.05, 0.03), (-0.01, 0.0))):
-            o.append(sphere("sack%d" % i, 0.05, (x, y, 0.15 + (0.03 if i == 2 else 0)), jute, scale=(1.1, 0.9, 0.8), segs=12, rings=8))
-        return turn(o, Matrix.Rotation(math.radians(20), 4, "Z"))
-    elif kind == "menu":
-        # The Menu: a red bahi-khata (the shopkeeper's account book) tied with a gold cord, lying open a little.
-        red, pages, cord = toon("khata", 0xB8322A), toon("pages", 0xFFF3D1), toon("cord", 0xE6B33A)
-        o.append(box("cover", (0.17, 0.22, 0.018), (0, 0, 0), red, bevel=0.005))
-        o.append(box("pages", (0.155, 0.205, 0.022), (0.006, 0, 0.014), pages, bevel=0.003))
-        o.append(box("top", (0.17, 0.22, 0.012), (0, 0, 0.03), red, bevel=0.005))
-        o.append(box("cord", (0.18, 0.012, 0.046), (0, 0.02, 0.016), cord, outline=False))
-        o.append(box("label", (0.07, 0.045, 0.003), (0, -0.05, 0.037), pages, outline=False))
-        return turn(turn(o, Matrix.Rotation(math.radians(LEVEL_DEG), 4, "Z")), facing_camera(0.3))
-    elif kind == "orders":
-        # The supermarket's orders: a kraft paper shop bag with a green band, greens and a radish poking out.
-        kraft, band, green = toon("kraft", 0xC8955A), toon("shopBand", 0x2F9E5B), toon("leaf", 0x58BF4A)
-        o.append(box("bag", (0.16, 0.10, 0.18), (0, 0, 0.09), kraft, bevel=0.006))
-        o.append(box("band", (0.162, 0.102, 0.04), (0, 0, 0.10), band, outline=False))
-        o.append(box("fold", (0.165, 0.105, 0.012), (0, 0, 0.18), toon("kraftDark", 0xA8743E), outline=False))
-        for i, (x, y) in enumerate(((-0.04, 0.0), (0.0, 0.01), (0.04, -0.005))):
-            leafy = leaf_obj("greens%d" % i, (x, y, 0.19), 0.09, 0.035, math.radians(90 + (i - 1) * 25), math.radians(70), green)
-            o.extend(leafy if isinstance(leafy, list) else [leafy])
-        o.append(sphere("radish", 0.03, (0.035, 0.0, 0.2), toon("radishRed", 0xE9506A), scale=(1, 1, 1.2), segs=12, rings=8))
-        return turn(o, Matrix.Rotation(math.radians(20), 4, "Z"))
-    elif kind == "codex":
-        # The Concept Codex (spec 018 §3.3): a deep green cloth-bound book lying open, its cream pages in a shallow V with lines of
-        # text, a saffron ribbon down the middle and brass corners; green, not the Menu's red khata, so the two never read alike.
-        cloth, clothDark, pages, ink, ribbon, brass = (toon("codexCloth", 0x2E7D5B), toon("codexDark", 0x1F5A41), toon("pages", 0xFFF3D1),
-                                                        toon("codexInk", 0xB89C6A), toon("ribbon", 0xE8892A), toon("brass", 0xE6B33A))
-        for sgn in (-1, 1):
-            m = Matrix.Rotation(sgn * math.radians(12), 3, "Y")
-            o.append(box("cover%d" % sgn, (0.125, 0.19, 0.012), tuple(m @ Vector((sgn * 0.064, 0, 0.0))), cloth, rot=m, bevel=0.004))
-            o.append(box("pages%d" % sgn, (0.112, 0.175, 0.022), tuple(m @ Vector((sgn * 0.058, 0, 0.016))), pages, rot=m, bevel=0.003))
-            for i in range(5):
-                o.append(box("line%d%d" % (sgn, i), (0.07, 0.007, 0.002), tuple(m @ Vector((sgn * 0.058, 0.05 - i * 0.026, 0.028))), ink, rot=m, outline=False))
-            for y in (-0.093, 0.093):
-                o.append(box("corner%d%d" % (sgn, y > 0), (0.026, 0.012, 0.016), tuple(m @ Vector((sgn * 0.116, y, 0.0))), brass, rot=m, outline=False))
-        o.append(box("spine", (0.014, 0.19, 0.016), (0, 0, -0.004), clothDark))
-        o.append(box("ribbon", (0.012, 0.15, 0.004), (0.0, -0.04, 0.03), ribbon, outline=False))
-        return turn(turn(o, Matrix.Rotation(math.radians(LEVEL_DEG), 4, "Z")), facing_camera(0.45))
-    elif kind == "deed":
-        # Assets in the Codex: a rolled land deed (a patta) tied with a red cord and stamped with a wax seal.
-        paper, edge, cord, wax = toon("deed", 0xF4E2B8), toon("deedEdge", 0xC9A46A), toon("cord", 0xB8322A), toon("wax", 0xC0392B)
-        roll = Matrix.Rotation(math.radians(90), 3, "Y")
-        o.append(cylinder("scroll", 0.05, 0.05, 0.24, (0, 0, 0.06), paper, segs=24, rot=roll))
-        for x in (-0.121, 0.121):
-            o.append(cylinder("end%d" % (x > 0), 0.05, 0.05, 0.004, (x, 0, 0.06), edge, segs=24, rot=roll, outline=False))
-            o.append(cylinder("curl%d" % (x > 0), 0.02, 0.02, 0.006, (x * 1.02, 0, 0.06), toon("deedCurl", 0xDCC28E), segs=16, rot=roll, outline=False))
-        o.append(cylinder("tie", 0.053, 0.053, 0.022, (0, 0, 0.06), cord, segs=24, rot=roll))
-        o.append(cylinder("seal", 0.028, 0.028, 0.012, (0.065, -0.049, 0.065), wax, segs=18, rot=Matrix.Rotation(math.radians(90), 3, "X")))
-        o.append(cylinder("sealMark", 0.013, 0.013, 0.014, (0.065, -0.05, 0.065), toon("waxDark", 0x8F2B1E), segs=12, rot=Matrix.Rotation(math.radians(90), 3, "X"), outline=False))
-        return turn(o, Matrix.Rotation(math.radians(25), 4, "Z"))
-    elif kind == "savings":
-        # The savings deposit (spec 019 §3.5): a pink piggy bank with a gold coin dropping into its slot.
-        pink, light, dark = toon("pig", 0xF4A6B7), toon("pigLight", 0xF9C3CF), toon("pigDark", 0xC96A83)
-        o.append(sphere("body", 0.1, (0, 0, 0.115), pink, scale=(1.25, 0.95, 1.0), segs=20, rings=12))
-        o.append(cylinder("snout", 0.042, 0.042, 0.05, (0.128, 0, 0.1), light, segs=16, rot=Matrix.Rotation(math.radians(90), 3, "Y"), smooth=True))
-        for y in (-0.014, 0.014):
-            o.append(sphere("nostril%d" % (y > 0), 0.007, (0.156, y, 0.1), dark, segs=8, rings=6, outline=False))
-        for y in (-0.055, 0.055):
-            o.append(cylinder("ear%d" % (y > 0), 0.032, 0.004, 0.05, (0.06, y, 0.205), pink, segs=10, rot=Matrix.Rotation(math.radians(20 if y > 0 else -20), 3, "X")))
-            o.append(sphere("eye%d" % (y > 0), 0.011, (0.098, y * 0.9, 0.15), toon("pigEye", 0x4A2A22), segs=8, rings=6, outline=False))
-        for x in (-0.06, 0.06):
-            for y in (-0.05, 0.05):
-                o.append(cylinder("leg%d%d" % (x > 0, y > 0), 0.026, 0.024, 0.05, (x, y, 0.025), pink, segs=10, smooth=True))
-        o.append(sphere("tail", 0.016, (-0.128, 0, 0.14), pink, segs=8, rings=6))
-        o.append(box("slot", (0.075, 0.013, 0.006), (0, 0, 0.212), dark, outline=False))
-        o.append(cylinder("coin", 0.038, 0.038, 0.01, (0, 0, 0.245), toon("coin", 0xFFC93C), segs=24, rot=Matrix.Rotation(math.radians(90), 3, "X")))
-        o.append(cylinder("coinRim", 0.028, 0.028, 0.012, (0, 0, 0.245), toon("coinDark", 0xE0A21C), segs=24, rot=Matrix.Rotation(math.radians(90), 3, "X"), outline=False))
-        return turn(o, Matrix.Rotation(math.radians(-30), 4, "Z"))
-    elif kind == "close":
-        white = toon("x", 0xFFF3D1)
-        for a in (45, -45):
-            o.append(box("bar%d" % a, (0.03, 0.03, 0.2), (0, 0, 0), white, rot=Matrix.Rotation(math.radians(a), 3, "Y"), bevel=0.008))
-        return turn(o, Matrix.Rotation(math.radians(45), 4, "Z"))
-    elif kind == "flame":
-        # A disaster (spec 027 §7): a fire, a big tongue and two small, orange outside, a yellow heart and a pale core; flat, facing the camera like the stars.
-        o.extend(flame_parts(0.0, 0.0, 1.0, False))
-        return turn(turn(o, Matrix.Rotation(math.radians(LEVEL_DEG), 4, "Z")), facing_camera(0.12))
-    elif kind == "health":
-        # An epidemic and the health camp: a white first-aid box with a red cross.
-        white, red = toon("aidWhite", 0xFFF3D1), toon("aidRed", 0xC0392B)
-        o.append(box("case", (0.2, 0.2, 0.03), (0, 0, 0), white, bevel=0.012))
-        o.append(box("barH", (0.13, 0.04, 0.012), (0, 0, 0.018), red, outline=False))
-        o.append(box("barV", (0.04, 0.13, 0.012), (0, 0, 0.018), red, outline=False))
-        return turn(turn(o, Matrix.Rotation(math.radians(LEVEL_DEG), 4, "Z")), facing_camera(0.25))
-    elif kind == "shield":
-        # Insurance (spec 027 §7): a blue shield with a gold rim and a gold tick.
-        blue, rim, gold = toon("shieldBlue", 0x3F7FBF), toon("shieldRim", 0xE6B33A), toon("shieldGold", 0xFFC93C)
-        def outline(r, bottom):
-            pts = [(-r, r), (0, r * 1.12), (r, r), (r, 0.0), (r * 0.7, -bottom * 0.55), (0, -bottom), (-r * 0.7, -bottom * 0.55), (-r, 0.0)]
-            return pts
-        def prism(name, pts, depth, z, mat, **kw):
-            n = len(pts)
-            v3 = [(x, y, z - depth / 2) for x, y in pts] + [(x, y, z + depth / 2) for x, y in pts]
-            faces = [tuple(range(n - 1, -1, -1)), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
-            return poly_mesh(name, v3, faces, mat, **kw)
-        o.append(prism("rim", outline(0.1, 0.17), 0.024, 0.0, rim))
-        o.append(prism("face", outline(0.082, 0.14), 0.028, 0.0, blue, outline=False))
-        # One check-mark polygon (no duplicate points: they break the outline), a little left of centre to sit in the face's visual middle.
-        tick = [(-0.062, 0.000), (-0.022, -0.042), (0.064, 0.048), (0.046, 0.066), (-0.020, -0.012), (-0.044, 0.018)]
-        o.append(prism("tick", [(x, y + 0.004) for x, y in reversed(tick)], 0.016, 0.022, gold, outline=False))
-        return turn(turn(o, Matrix.Rotation(math.radians(LEVEL_DEG), 4, "Z")), facing_camera(0.12))
-    elif kind == "scroll":
-        # A forward contract (spec 027 §7): a rolled paper tied with a red ribbon.
-        paper, edge, ribbon = toon("scrollPaper", 0xFFF3D1), toon("scrollEdge", 0xC9A46A), toon("scrollRibbon", 0xB8322A)
-        o.append(cylinder("roll", 0.05, 0.05, 0.2, (0, 0, 0.05), paper, segs=20, smooth=True, rot=Matrix.Rotation(math.radians(90), 3, "Y")))
-        for x in (-0.1, 0.1):
-            o.append(cylinder("end%d" % (x > 0), 0.052, 0.052, 0.012, (x, 0, 0.05), edge, segs=20, rot=Matrix.Rotation(math.radians(90), 3, "Y")))
-            o.append(sphere("spiral%d" % (x > 0), 0.02, (x + (0.008 if x > 0 else -0.008), 0, 0.05), edge, segs=10, rings=6, outline=False))
-        o.append(cylinder("ribbon", 0.054, 0.054, 0.026, (0, 0, 0.05), ribbon, segs=20, rot=Matrix.Rotation(math.radians(90), 3, "Y"), outline=False))
-        o.append(box("knotL", (0.05, 0.012, 0.025), (-0.015, -0.055, 0.04), ribbon, rot=Matrix.Rotation(math.radians(25), 3, "Z"), outline=False))
-        o.append(box("knotR", (0.05, 0.012, 0.025), (0.02, -0.055, 0.035), ribbon, rot=Matrix.Rotation(math.radians(-25), 3, "Z"), outline=False))
-        return turn(o, Matrix.Rotation(math.radians(-25), 4, "Z"))
-    return o
-
-
 SPRITES["bed_empty"] = lambda: model_bed(None, None)
 for _c in GARDEN:
     for _st in STAGES:
@@ -1848,17 +1329,7 @@ for _t, _f in (("banana", model_banana), ("papaya", model_papaya), ("guava", mod
 SPRITES.update({"tree_pit": model_pit, "sign_sale": model_sign,
                 "marker_ready": lambda: model_marker("ready"), "marker_spoil": lambda: model_marker("spoil"), "marker_pest": lambda: model_marker("pest")})
 SPRITES.update({"fire_flames": model_fire_flames, "fire_smoke": model_fire_smoke})
-ICONS = {"icon_coin": icon_coin, "icon_gear": icon_gear}
-for _g in ("radish", "wheat", "rice", "potato", "lentils", "spinach", "coriander", "banana", "papaya", "guava", "mango", "apple", "atta", "bran", "pav", "rusk", "paneer", "curd", "ghee",
-           "rasgulla", "atta_laddoo"):
-    ICONS["icon_good_" + _g] = (lambda g=_g: (lambda: icon_good(g)))()
-for _i in ("seed", "sapling", "compost", "fertiliser", "spray"):
-    ICONS["icon_" + _i] = (lambda i=_i: (lambda: icon_input(i)))()
-for _w in ("sun", "cloudy", "rain", "heavy_rain", "heatwave", "frost", "storm"):
-    ICONS["icon_weather_" + _w] = (lambda w=_w: (lambda: icon_weather(w)))()
-for _u in ("sack", "basket", "star_0", "star_1", "star_2", "close", "letter", "bell", "cart", "menu", "orders", "codex", "deed", "savings", "flame", "health", "shield", "scroll", "megaphone"):
-    ICONS["icon_" + _u] = (lambda u=_u: (lambda: icon_ui(u)))()
-SPRITES.update(ICONS)
+ICONS = {}   # pictures framed square by frame_icon: the portraits (the UI icons are real_icons.py's, spec 033 US-285)
 
 
 # ---------------------------------------------------------------- the village and the valley (spec 010, ADR 0052, 0053)
@@ -2674,8 +2145,6 @@ def model_solar_panel(mult=1.0):
 
 
 SPRITES["solar_panel"] = model_solar_panel
-ICONS["icon_solar_panel"] = lambda: model_solar_panel(2.0)  # the field card's picture button, drawn larger
-SPRITES["icon_solar_panel"] = ICONS["icon_solar_panel"]
 
 
 def model_neem():
@@ -2883,75 +2352,6 @@ def fodder_bundles(b, rnd, crop):
 CROPS.update({"berseem": crop_berseem, "sorghum": crop_sorghum})
 MATS.update({"berseem": (0x5FAE45, 0x5FAE45), "sorghum": (0x6AAE3E, 0x6AAE3E)})
 
-
-def icon_cattle(kind):
-    """The cattle icons: the animals, milk, straw, green fodder, cattle feed, and the two fodder crops."""
-    import random
-    rnd = random.Random(5)
-    o = []
-    if kind in ("buffalo", "cow", "bullock"):
-        return model_animal(kind, "stand")
-    if kind == "milk":
-        # An aluminium milk can (the dairy's can) with a lid and side handles.
-        al, al_d = toon("alu", 0xD5D9DD), toon("aluDark", 0xA9AFB5)
-        o.append(cylinder("can", 0.07, 0.07, 0.15, (0, 0, 0.075), al, segs=24, smooth=True))
-        o.append(cylinder("shoulder", 0.07, 0.04, 0.04, (0, 0, 0.17), al, segs=24, smooth=True))
-        o.append(cylinder("neck", 0.04, 0.04, 0.03, (0, 0, 0.205), al, segs=24, smooth=True))
-        o.append(cylinder("lid", 0.046, 0.046, 0.016, (0, 0, 0.225), al_d, segs=24))
-        o.append(cylinder("knob", 0.012, 0.012, 0.014, (0, 0, 0.24), al_d, segs=12))
-        o.append(cylinder("band", 0.0715, 0.0715, 0.012, (0, 0, 0.06), al_d, segs=24, outline=False))
-        o.append(sphere("milk", 0.03, (0.06, -0.075, 0.02), toon("milkWhite", 0xFFFDF6), scale=(1.4, 1.0, 0.35), segs=14, rings=6))
-        for s in (-1, 1):
-            o.append(box("handle%d" % s, (0.012, 0.035, 0.012), (s * 0.078, 0, 0.15), al_d))
-        return turn(o, Matrix.Rotation(math.radians(20), 4, "Z"))
-    if kind in ("straw", "green_fodder"):
-        mats = (toon("straw", STRAW), toon("strawDark", STRAW_DARK)) if kind == "straw" else (toon("fodderG", 0x62B847), toon("fodderD", 0x4E9E3A))
-        b = Batch(kind)
-        for i in range(46):
-            a, r = rnd.uniform(0, math.tau), 0.045 * math.sqrt(rnd.uniform(0, 1))
-            b.cone(mats[i % 2], 0.0045, 0.003, 0.26 + rnd.uniform(-0.02, 0.02), Matrix.Translation((math.cos(a) * r, math.sin(a) * r, -0.13)), segs=4)
-        if kind == "green_fodder":
-            for i in range(10):   # leaves flaring out at the top of the bundle
-                a = i * math.tau / 10
-                leaf(b, mats[i % 2], math.cos(a) * 0.03, math.sin(a) * 0.03, 0.12, 0.08, 0.025, a, 0.9)
-        o += b.objects(outline_for=tuple(b.parts), thickness=OUTLINE * 0.5)
-        for z in (-0.06, 0.05):
-            o.append(cylinder("tie%.2f" % z, 0.05, 0.05, 0.016, (0, 0, z), toon("tie", 0xB4572E), segs=18))
-        return turn(o, Matrix.Rotation(math.radians(70), 4, "Y"))
-    if kind == "cattle_feed":
-        # A jute sack of cattle feed with a green printed band, a spill of pellets in front.
-        jute = toon("jute", 0xC9A46A)
-        o.append(sphere("sack", 0.09, (0, 0, 0.085), jute, scale=(1, 0.9, 1.1), segs=16, rings=10))
-        o.append(cylinder("neck", 0.03, 0.05, 0.06, (0, 0, 0.19), jute, segs=14, smooth=True))
-        o.append(cylinder("tie", 0.034, 0.034, 0.014, (0, 0, 0.18), toon("tie", 0xB4572E), segs=14))
-        o.append(cylinder("band", 0.093, 0.093, 0.035, (0, 0, 0.09), toon("feedBand", 0x2F9E5B), segs=20, outline=False))
-        for i in range(14):
-            o.append(cylinder("pellet%d" % i, 0.008, 0.008, 0.018, (rnd.uniform(-0.03, 0.12), rnd.uniform(-0.13, -0.08), 0.008), toon("pellet", 0x8C6A3A), segs=8,
-                              rot=Matrix.Rotation(math.radians(90), 3, Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), 0)).normalized()), outline=False))
-        return o
-    b = Batch(kind)
-    if kind == "berseem":
-        # A sprig of clover: trifoliate leaves on short stems, two round white flower heads.
-        for k in range(7):
-            a = k * 2.39996
-            stem = at(0, 0, 0, tilt=0.35 + 0.15 * (k % 3), tilt_dir=a)
-            b.cone(toon("berseemDeep", 0x4E9E3A), 0.004, 0.003, 0.14, stem, segs=4)
-            tip = stem @ Matrix.Translation((0, 0, 0.14))
-            for q in range(3):
-                qa = q * math.tau / 3 + a
-                b.sphere(toon("berseem", 0x62B847) if q % 2 else toon("berseemLight", 0x8ED061), 0.024, tip @ Matrix.Translation((math.cos(qa) * 0.02, math.sin(qa) * 0.02, 0)), scale=(1.3, 0.85, 0.35), segs=10, rings=6)
-            if k in (2, 5):
-                b.sphere(toon("berseemFlower", 0xF6F1E2), 0.022, tip @ Matrix.Translation((0, 0, 0.03)), segs=12, rings=8)
-    else:
-        # A sorghum stalk with strap leaves and a cream panicle.
-        b.cone(toon("sorghumStalk", 0x7FB04A), 0.012, 0.008, 0.32, Matrix.Identity(4), segs=8)
-        for k in range(6):
-            t = 0.2 + 0.12 * k
-            leaf(b, toon("sorghumLeaf", 0x5DA83C) if k % 2 else toon("sorghumDeep", 0x3F8A32), 0, 0, 0.32 * t, 0.2, 0.035, k * 2.39996, 0.35)
-        b.sphere(toon("sorghumHead", 0xD8D49A), 0.025, Matrix.Translation((0, 0, 0.355)), scale=(0.8, 0.8, 1.9), segs=10, rings=7)
-    return b.objects(outline_for=tuple(b.parts), thickness=OUTLINE * 0.8)
-
-
 for _a in ANIMALS:
     for _p in ("stand", "eat", "lie"):
         SPRITES["animal_%s_%s" % (_a, _p)] = (lambda a=_a, p=_p: (lambda: model_animal(a, p)))()
@@ -2968,11 +2368,6 @@ SPRITES["sign_locked"] = model_sign_locked
 for _c in ("berseem", "sorghum"):
     for _st in STAGES + ("cut",):
         SPRITES["crop_%s_%s" % (_c, _st)] = (lambda c=_c, st=_st: (lambda: model_crop(c, st)))()
-for _k, _n in (("buffalo", "icon_animal_buffalo"), ("cow", "icon_animal_cow"), ("bullock", "icon_animal_bullock"), ("milk", "icon_good_milk"), ("straw", "icon_good_straw"),
-               ("green_fodder", "icon_good_green_fodder"), ("cattle_feed", "icon_good_cattle_feed"), ("berseem", "icon_good_berseem"),
-               ("sorghum", "icon_good_sorghum")):
-    ICONS[_n] = (lambda k=_k: (lambda: icon_cattle(k)))()
-    SPRITES[_n] = ICONS[_n]
 
 
 # ---------------------------------------------------------------- a living valley (ADR 0062, US-207)
@@ -3238,8 +2633,6 @@ MATS["mustard"] = (0x5E9E3A, 0xB5A24E)
 for _c in ("methi", "amaranth", "okra", "peas", "maize", "mustard"):
     for _st in STAGES:
         SPRITES["crop_%s_%s" % (_c, _st)] = (lambda c=_c, st=_st: (lambda: model_crop(c, st)))()
-    ICONS["icon_good_" + _c] = (lambda g=_c: (lambda: icon_good(g)))()
-    SPRITES["icon_good_" + _c] = ICONS["icon_good_" + _c]
 
 
 # ---------------------------------------------------------------- framing and render
@@ -3692,33 +3085,6 @@ def model_pump_outlet():
          sphere("gush", 0.016, (0, 0.012, 0.045), toon("gush", 0xD6EEF4), scale=(0.8, 1.2, 1.4), segs=8, rings=5, outline=False)]
     return group(o, scale=BUILDING_SCALE * 0.8)
 
-
-def icon_irrigation(kind):
-    """The field card's picture buttons: the pump on the well, the borewell's room, a channel with its gate, a corner of drip."""
-    if kind == "pump":
-        return model_well(pump=True)
-    if kind == "borewell":
-        return model_tubewell()
-    if kind == "channel":
-        b = Batch("iconChannel")
-        lining, water = toon("channelLining", 0xC2BBAE), toon("channelWater", 0x6AAACB)
-        b.box(lining, (0.06, 0.4, 0.02), Matrix.Translation((0, 0, 0.01)))
-        b.box(water, (0.04, 0.4, 0.004), Matrix.Translation((0, 0, 0.019)))
-        b.box(toon("canalLining", 0xB8B2A6), (0.4, 0.1, 0.022), Matrix.Translation((0, 0.25, 0.011)))
-        b.box(toon("canalWater", 0x5E9FBF), (0.4, 0.075, 0.004), Matrix.Translation((0, 0.25, 0.02)))
-        return b.objects(outline_for=(lining,)) + model_channel_gate()
-    b = Batch("iconDrip")
-    lateral, dripper = toon("dripLateral", 0x1F1F22), toon("dripper", 0x4FC05A)
-    for i in range(3):
-        b.box(lateral, (0.014, 0.3, 0.01), Matrix.Translation((-0.1 + i * 0.1, 0.0, 0.008)))
-        for j in range(3):
-            b.box(dripper, (0.022, 0.016, 0.014), Matrix.Translation((-0.1 + i * 0.1, -0.1 + j * 0.1, 0.012)))
-    b.box(toon("dripHeader", 0xE6E3DA), (0.3, 0.022, 0.018), Matrix.Translation((0, -0.16, 0.009)))
-    o = b.objects()
-    o.append(cylinder("filter", 0.022, 0.022, 0.06, (0.17, -0.16, 0.03), toon("dripFilter", 0x2F6FB5), segs=12))
-    return o
-
-
 SPRITES.update({"canal_x": model_canal, "canal_x_dry": model_canal_dry, "channel_y_dry": model_channel_dry, "pump_outlet": model_pump_outlet, "canal_end": model_canal_end,
                 "channel_y": lambda: model_channel("y"), "channel_gate": model_channel_gate, "drip": model_drip,
                 "well_pump": lambda: model_well(pump=True)})
@@ -3855,11 +3221,6 @@ def model_plough_team():
 SPRITES.update({"plough_team": model_plough_team, "plough": model_plough, "bullock_cart": model_bullock_cart, "harvester": model_harvester,
                 "tempo": model_tempo, "tractor": lambda: model_tractor("none"), "tractor_cultivator": lambda: model_tractor("cultivator"),
                 "tractor_trolley": lambda: model_tractor("trolley")})
-
-
-for _k in ("pump", "borewell", "channel", "drip"):
-    ICONS["icon_" + _k] = (lambda k=_k: (lambda: icon_irrigation(k)))()
-    SPRITES["icon_" + _k] = ICONS["icon_" + _k]
 
 
 def pav_tray(o, name, x, y, z, mat_tray, mat_pav, cols=4, rows=2):
@@ -4709,41 +4070,6 @@ def portrait(kind):
             keep.append(o)
     return keep
 
-
-def upright(tilt=0.15):
-    """facing_camera(), turned about the face's normal so the model's +y is the screen's up (faces and smiles read upright)."""
-    up = Vector((-0.3536, 0.3536, 0.8660))      # the camera's up in the world: Rz(45°) Rx(60°) (0, 1, 0)
-    m = facing_camera(tilt)
-    best = max(range(0, 360, 2), key=lambda a: (m @ Matrix.Rotation(math.radians(a), 4, "Z")).to_3x3() @ Vector((0, 1, 0)) @ up)
-    return m @ Matrix.Rotation(math.radians(best), 4, "Z")
-
-
-def icon_people(kind):
-    """Population: three villagers' heads and shoulders; happiness: a round marigold-yellow smiling face. Built facing +z, top +y."""
-    o = []
-    dark = toon("smileDark", 0x4A2A16)
-    if kind == "population":
-        for i, (x, y, sk, shirt) in enumerate(((-0.075, 0.015, 0xA86E4A, 0x86B9DA), (0.075, 0.015, 0xB37853, 0x3E8E5A), (0.0, -0.025, 0xB07A52, 0xF2C14E))):
-            z = 0.03 if i == 2 else 0.0               # the one in front is nearer
-            o.append(sphere("pbody%d" % i, 0.055, (x, y - 0.075, z - 0.01), toon("pshirt%d" % i, shirt), scale=(1.1, 0.75, 0.6), segs=16, rings=10))
-            o.append(sphere("phair%d" % i, 0.047, (x, y + 0.012, z - 0.012), toon("phair", 0x2B1D16), segs=16, rings=10))
-            o.append(sphere("face%d" % i, 0.043, (x, y, z), toon("pface%d" % i, sk), segs=16, rings=10))
-            for sx in (-1, 1):
-                o.append(sphere("peye%d%d" % (i, sx), 0.006, (x + sx * 0.015, y + 0.004, z + 0.04), dark, scale=(0.8, 1.2, 0.5), segs=8, rings=5, outline=False))
-            o.append(sphere("psmile%d" % i, 0.007, (x, y - 0.018, z + 0.04), toon("mouth", 0x7A2E26), scale=(1.8, 0.7, 0.5), segs=8, rings=5, outline=False))
-        return turn(o, upright())
-    face = toon("smile", 0xF6C744)
-    o.append(cylinder("disc", 0.10, 0.10, 0.03, (0, 0, 0), face, segs=32))
-    o.append(cylinder("discRim", 0.10, 0.10, 0.032, (0, 0, -0.004), toon("smileRim", 0xE0A21C), segs=32, outline=False))
-    for sx in (-1, 1):
-        o.append(sphere("eye%d" % sx, 0.013, (sx * 0.035, 0.028, 0.016), dark, scale=(0.8, 1.25, 0.4), segs=10, rings=6, outline=False))
-        o.append(sphere("cheek%d" % sx, 0.016, (sx * 0.062, -0.014, 0.015), toon("cheek", 0xF08A5D), scale=(1, 0.7, 0.3), segs=10, rings=6, outline=False))
-    for i in range(9):
-        a = math.radians(205 + i * 16.25)        # the lower arc: a smile
-        o.append(sphere("smile%d" % i, 0.008, (math.cos(a) * 0.05, math.sin(a) * 0.05 + 0.002, 0.016), dark, scale=(1, 1, 0.4), segs=8, rings=5, outline=False))
-    return turn(o, upright(0.3))
-
-
 for _f, _deg in FACINGS.items():
     if _f != "s":   # your family's houses face south on every plot: only that facing is drawn (US-278, spec 032 §3.10)
         continue
@@ -5274,8 +4600,6 @@ SPRITES["village_playground_e"] = lambda: refit(model_playground(), FACINGS["e"]
 
 for _k in ("founder", "hand_m", "hand_f", "town_m", "town_f", "boy", "girl", "elder_m", "elder_f", "advisor_farm", "advisor_bank", "advisor_people", "advisor_planner"):
     ICONS["portrait_" + _k] = (lambda k=_k: (lambda: portrait(k)))()
-ICONS["icon_population"] = lambda: icon_people("population")
-ICONS["icon_happiness"] = lambda: icon_people("happiness")
 SPRITES.update(ICONS)
 TOWN_PEOPLE = ("town_m", "town_f", "boy", "girl", "elder_m", "elder_f")
 
@@ -5358,7 +4682,7 @@ def main():
         if data["pixelsPerUnit"] != ppu:   # the manifest's one scale: writing another would resize every sprite without its own
             raise SystemExit("this folder's sprites are at %s px a unit; run without FTC_SCALE" % data["pixelsPerUnit"])
     # A sprite with its own ppu is realistic (render_real.py owns it, spec 032): never overwrite it with the toon art.
-    realistic = [n for n in names if "ppu" in manifest.get(n, {})]
+    realistic = [n for n in names if "ppu" in manifest.get(n, {}) or "look" in manifest.get(n, {})]   # "look": spec 033's UI art (real_ui.py, real_icons.py)
     if realistic and argv:
         raise SystemExit("realistic sprites, render them with render_real.py: " + " ".join(realistic))
     names = [n for n in names if n not in realistic]

@@ -638,7 +638,7 @@ namespace Sim.View.Views
             string roadText = road.Status == Sim.Core.Town.RoadStatus.Built ? s.Get("road.linkBuilt") : road.Status == Sim.Core.Town.RoadStatus.Building
                 ? s.Get("progress.hutBuilding", "time", ctx.Fmt.Duration(Math.Max(0, road.ReadyAt - ctx.Now))) : s.Get("progress.hutNone");
             vm.Lines.Add(Goal(Sim.Core.Town.TownshipGoal.Road, "progress.road", roadText, 10, "place_council_hall"));
-            vm.Lines.Add(Goal(Sim.Core.Town.TownshipGoal.Businesses, "progress.businesses", n(Sim.Core.Town.TownshipRules.Businesses(sim), g.Businesses), 11, "flour_mill"));
+            vm.Lines.Add(Goal(Sim.Core.Town.TownshipGoal.Businesses, "progress.businesses", n(Sim.Core.Town.TownshipRules.Businesses(sim), g.Businesses), 11, "business"));
             vm.Lines.Add(Goal(Sim.Core.Town.TownshipGoal.Literacy, "progress.literacy", s.Get("progress.literacyValue", "n", ctx.Fmt.Integer(Sim.Core.Town.TownshipRules.Literacy(sim)), "need", ctx.Fmt.Integer(Sim.Core.Town.TownshipRules.LiteracyNeed(sim))), 12, "school"));
             vm.Lines.Add(new LineVm(s.Get("progress.townshipOrder"), null));
         }
@@ -647,7 +647,7 @@ namespace Sim.View.Views
         {
             Business b = EraRules.Business(ctx.Sim);
             string n = ctx.Strings.Get("progress.acresValue", "n", ctx.Fmt.Integer(EraRules.BusinessSeasons(ctx.Sim)), "need", ctx.Fmt.Integer(next.BusinessSeasonsAtLeast));
-            if (b == null) return new LineVm(ctx.Strings.Get("progress.business"), n, "era", 6) { Icon = "flour_mill" };
+            if (b == null) return new LineVm(ctx.Strings.Get("progress.business"), n, "era", 6) { Icon = "business" };
             BusinessTypeDef t = BusinessRules.TypeOf(ctx.Sim, b);
             return new LineVm(ctx.Strings.Get("progress.business"), ctx.Strings.Get("progress.businessValue", "n", n, "name", BusinessWords.Name(ctx, t)), "era", 6) { Icon = t.Id };
         }

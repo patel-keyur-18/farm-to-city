@@ -67,7 +67,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            var vm = new SheetVm { Icon = "flour_mill", Title = s.Get("businesses.title"), Subtitle = s.Get("businesses.subtitle") };
+            var vm = new SheetVm { Icon = "business", Title = s.Get("businesses.title"), Subtitle = s.Get("businesses.subtitle") };
             BusinessDefs d = BusinessRules.Defs(sim);
             if (d == null || sim.State.Businesses == null) return vm;
             var buttons = new List<ActionVm>();
@@ -345,7 +345,7 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             Business b = sim.State.Businesses?.Find(id);
-            if (b == null) return new SheetVm { Icon = "flour_mill", Title = s.Get("reject.UnknownBusiness") };
+            if (b == null) return new SheetVm { Icon = "business", Title = s.Get("reject.UnknownBusiness") };
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
             tab = tab ?? Today;
             var vm = new SheetVm { Icon = b.Status == BusinessStatus.Building ? t.Id + "_building" : t.Id, Title = BusinessWords.Name(ctx, t), Subtitle = StatusText(ctx, b), Tab = "tab:" + tab };

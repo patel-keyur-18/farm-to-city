@@ -1294,7 +1294,22 @@ The owner takes these up once Sprint 15 is done. **Owner, 2026-10-29: they're bu
 | 31 | `sprint/31-art-people` | US-276 people and portraits, new 6-head bodies (13; approved 2026-11-28, ADR 0188), US-277 animals and machines, with the neighbours' cow and buffalo (3; approved 2026-11-28, ADR 0189) | 16 | 032 |
 | 32 | `sprint/32-art-town` | US-278 your farm (6; done and approved 2026-12-01, ADR 0191), US-279 businesses and stalls (6; done and approved 2026-12-01, ADR 0192), US-280 the village and town (6; done and approved 2026-12-02, ADR 0193); spec 033 (the UI restyle) written and approved 2026-12-02 (ADR 0194) | 18 | 032, 033 |
 | 33 | `sprint/33-art-finish` | US-281 the map's code-drawn pictures and markers (3; done and approved 2026-12-03, ADR 0196), US-282 effects and the weather's look (2; the markers moved to US-281 at the owner's word, 2026-12-02; done and approved 2026-12-03, ADR 0197, with the map's loops held still by reduced motion); the phase's Development build (its tasks: F21.4, "The phase build's tasks"; read 2026-12-03, ADR 0198: PASS art check on and off, the sprite memory gap left open); spec 033 already approved (ADR 0194); the independent review (ADR 0199) | 5 | 032 |
-| 34 | `sprint/34-ui-frames` | US-284 the material frames (8), US-285 the 77 icons (6) | 14 | 033 |
-| 35 | `sprint/35-ui-pass` | US-286 the pass over every screen (5); the phase's last Development build if the owner asks | 5 + review | 033 |
+| 34 | `sprint/34-ui-frames` | US-284 the UI skin: the glossy look recoloured, the madder ribbon and word tags (8; done and approved 2026-12-03, ADR 0200; the material frames planned first were rejected at Preview 37), US-285 the 78 icons (6; done and approved 2026-12-03, ADR 0201); the independent review (ADR 0202) | 14 | 033 |
+| 35 | `sprint/35-ui-pass` | US-286 the pass over every screen (5); US-287 Dadi beside her letter (3; the owner, 2026-12-03); the phase's last Development build if the owner asks | 8 + review | 033 |
 
 The art stories are sized from the inventory ([docs/art/inventory.md](../art/inventory.md)) and were sized again after the pick (spec 032 §12, ADR 0180: 55 points over Sprints 30 to 33; Phase 4 starts about three sprints later than ADR 0172 planned). Sprint 30 opens with the device check (one Development build, both frame-time p95s and memory on the iPhone); a GPU p95 over 11 ms means Option A (no baked shadows). The phase's last art build reads both p95s again (ADR 0172 §8).
+
+## Sprint 34 · Phase 3.5 · Ad hoc (the UI restyle: the UI skin and the 78 icons; spec 033; ADR 0194, 0200, 0201)
+
+- **Status:** Started 2026-12-03 on the owner's word. US-284's plan check done 2026-12-03; its gaps are closed one per message before any render or UI code. Preview 37 (material frames) rejected; Preview 38 picks: sheets, cards and buttons A (today's glossy look, deeper and sun-baked), HUD cards as today, HUD words on cream tags (W3). US-284 built and approved 2026-12-03 (ADR 0200). US-285: five gaps closed one per message (weather and stars with no disc, health a green cross, cattle from the map models, the business icon at 224 px); Preview 39 and its second round approved (gold coin, store T2, savings S2, business B1); built, Editor-checked and approved 2026-12-03 (ADR 0201). Both stories done. The independent review (Opus 5.5, high effort): no blocker, 6 important and 12 minor findings, fixed or flagged (ADR 0202).
+- **Branch:** `sprint/34-ui-frames`, from `main` after PR #44 (`f6b282f0`)
+- **Goal:** Every sheet, card and button in today's glossy look recoloured deeper and sun-baked from one skin, sheet titles on a rendered madder ribbon, the HUD's words on cream tags (ADR 0200; the planned material frames, 14 frames in timber, paper, enamel and brass, were rejected at Preview 37), and the 78 icons rendered realistic (ADR 0201). Art and UX only: no sim, rule, balance or save change; goldens don't move; no new shaders or lights.
+- **Points:** 14 = US-284 8, US-285 6
+- **Spec:** 033 (approved 2026-12-02, not reviewed again)
+- **Device build:** No Development build unless the owner asks
+- **Milestone and labels:** `Phase 3.5 · Ad hoc`; `type:feature`, `type:adr`; `area:ui`, `area:art`, `area:tooling`; `documentation`
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-284 | The UI skin: `ui-skin.json` and `UiSkin`, `UiKit` on the skin, the glossy look recoloured, the madder ribbon (`real_ui.py`, its one rendered frame), the HUD's word tags | [F21.4](features/F21.4-graphics-redesign.md) | 8 | Should | Done, approved 2026-12-03 (ADR 0200) |
+| US-285 | The 78 icons: 33 goods, 29 objects (a business icon added), 7 weather, 3 stars, 6 medallions (the Overlays button one of them) | [F21.4](features/F21.4-graphics-redesign.md) | 6 | Should | Done, approved 2026-12-03 (ADR 0201) |

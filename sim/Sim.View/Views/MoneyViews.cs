@@ -30,7 +30,7 @@ namespace Sim.View.Views
             Add("store", new SheetRequest("Store", 0), "sack");
             Add("money", new SheetRequest("Money", 0), "coin");
             if (ctx.Sim.State.People != null) Add("people", new SheetRequest("People", 0), "person_hand_f");
-            if (ctx.Sim.State.Businesses != null) Add("businesses", new SheetRequest("Businesses", 0), "flour_mill"); // spec 016 §3.3
+            if (ctx.Sim.State.Businesses != null) Add("businesses", new SheetRequest("Businesses", 0), "business"); // spec 016 §3.3; the businesses' own icon (spec 033 §3.4)
             if (Sim.Core.Town.TreasuryRules.IsOpen(ctx.Sim)) Add("treasury", new SheetRequest(TreasurySheet.Kind, 0), "place_council_hall"); // spec 021 §7: from the Township
             if (Sim.Core.Town.ConstructionRules.On(ctx.Sim)) Add("building", new SheetRequest(BuildingSheet.Kind, 0), "brick"); // spec 025 §3.2: from the Township
             if (Sim.Core.Town.EventRules.On(ctx.Sim)) Add("events", new SheetRequest(EventSheet.ListKind, 0), "bell"); // spec 027: what waits and what you chose

@@ -27,10 +27,11 @@ namespace Game.Presentation.Art
         // ---- the worst case: every real picture, and a ballast for what is not drawn yet ----
 
         /// <summary>
-        /// What the finished redesign adds that is not in the game yet: spec 033's UI frames (at most 5 MB) and its icons' growth (0.1 MB),
-        /// by <c>sprites.json</c>'s rule (w x h x 4/3). Every map picture is real now (US-282), so it is loaded itself, not stood in for.
+        /// What the finished redesign adds that is not in the game yet: nothing since US-285 (ADR 0201), so no ballast. Every map picture is
+        /// real (US-282), the ribbon is in since US-284 (ADR 0200) and all 78 icons since US-285, each loaded itself. Kept at 0 so a later
+        /// redesign can hold its unbuilt pictures' memory here first.
         /// </summary>
-        public const long BallastBytes = 5_100_000L;
+        public const long BallastBytes = 0L;
 
         private static readonly System.Collections.Generic.List<Texture2D> Ballasts = new System.Collections.Generic.List<Texture2D>();
         private static int _preloaded;

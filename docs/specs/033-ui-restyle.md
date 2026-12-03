@@ -1,6 +1,6 @@
-# 033. UI restyle: a material interface for the realistic valley
+# 033. UI restyle: a warm glossy interface and realistic icons for the realistic valley
 
-- Status: Approved (the owner, 2026-12-02, at Sprint 32's end)
+- Status: Approved (the owner, 2026-12-02, at Sprint 32's end). Amended 2026-12-03: US-284's six plan-check gaps, then **the owner's review of Preview 37 and 38 (ADR 0200): today's glossy look kept and recoloured (A), not material frames; the ribbon is the one rendered piece; the HUD's cards stay as today; its round buttons' words on cream tags (W3)**. Dadi's figure is US-287
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: UI/UX and screens; Art direction; Localisation
@@ -9,17 +9,17 @@
 
 ## 1. Goal
 
-The screens look like they belong to the valley: a sheet is a timber frame round a sheet of paper, a button is enamel under the same warm sun as the map, an icon is a real object or an embossed medallion. Nothing about how the game plays, where a button sits or what a number says changes.
+The screens look like they belong to the valley: today's glossy cream-and-wood look in deeper, sun-baked colours that sit with the realistic map, a madder ribbon on each sheet's title, and icons that are real objects or embossed medallions. Nothing about how the game plays, where a button sits or what a number says changes.
 
 ## 2. Scope
 
 **In (the owner's six decisions, 2026-12-02, ADR 0194):**
-- **A material look (decision 1, option B):** the colours stay cream, wood and green, and layouts and sizes don't move. Every panel, button, pill and badge becomes a Blender-rendered material (§3.1).
-- **The 77 icons (decision 2, option A):** goods and tools as rendered real objects, symbols with no object as small embossed medallions (§3.4). 76 icons are in `sprites.json` today; the Overlays button's picture, drawn in code, becomes the 77th (spec 032 moved it here).
+- **Today's glossy look, recoloured (decision 1 as amended, ADR 0200):** decision 1 chose rendered materials (option B); the owner saw them in Preview 37 and chose instead to keep today's glossy, code-drawn look with today's thin borders, recoloured deeper to sit with the realistic map (Preview 38, recolour A). Layouts and sizes don't move. The one rendered piece is the madder ribbon behind a sheet's title (§3.1).
+- **The 78 icons (decision 2, option A):** goods and tools as rendered real objects, symbols with no object as small enamel medallions, weather and stars rendered as themselves (§3.4, US-285 gaps 1 to 3). 76 icons were in `sprites.json`; the Overlays button's picture, drawn in code, became the 77th (spec 032 moved it here), and a business icon the 78th (the owner at Preview 39: the Businesses button showed the mill).
 - **The fonts stay (decision 3, option A):** Baloo 2 Bold headings, Noto Sans body. **English only** (the owner, 2026-12-02): no Hindi, no Devanagari font (§3.3).
-- **Materials for frames, flat inside (decision 4, option A):** row cards, meters, charts and tables stay flat ink and colour on the paper (§3.2).
+- **Flat inside (decision 4, option A):** row cards, meters, charts and tables stay flat ink and colour (§3.2).
 - **The order (decision 5, option A):** frames first (US-284), then icons (US-285), then a pass over every screen (US-286), each starting with a preview the owner approves before code (§12).
-- **One look for every era (decision 6, option A):** timber and paper from the Homestead to the City. Era themes (F19.3) stay in the backlog; the skin is data, so a later theme is another set of the same textures.
+- **One look for every era (decision 6, option A):** the same palette from the Homestead to the City. Era themes (F19.3) stay in the backlog; the skin is data, so a later theme is another palette.
 - **Everything the player sees on a screen:** the HUD, every sheet (86 in the Village bot town), toasts, cards, the letter, the away card, the guide's nudges, the Why? sheet, the veil.
 
 **Out** (and where it goes instead):
@@ -33,39 +33,43 @@ The screens look like they belong to the valley: a sheet is a timber frame round
 
 ## 3. Rules
 
-### 3.1 The skin: 14 rendered frames
+### 3.1 The skin: today's glossy look, recoloured (ADR 0200)
 
-Rendered in Blender (Cycles, the map's sun at 60° and sky fill, no outline, AgX) by `tools/blender/real_ui.py`, one script like the map's, each texture a flat card shown straight on (not tilted). Each is a 9-slice: `style.backgroundImage` with `unitySliceLeft/Right/Top/Bottom` (checked in Unity 6000.3.26f1's `IStyle`). No texture is larger than 512 × 512 (the UI's reference is 1,920 × 1,080, match 0.5, so a phone draws it about 1.2×).
+The shapes, sizes, borders (5 units, 9 at the bottom), gloss band and press are today's (spec 008 §3.2). The colours move into the skin (`ui-skin.json`, §4) and deepen to Preview 38's recolour A:
+
+| Name | Was | Now | Used for |
+| --- | --- | --- | --- |
+| `cream` | `#FFF3D1` | `#F6EBD0` | every panel's face (parchment) |
+| `wood` | `#8A5A2B` | `#7A5230` | panel borders, subtitles and secondary text (walnut) |
+| `woodBar` / `woodDark` | `#6B4423` / `#4A3320` | `#5A3A1E` / `#3A2412` | the HUD's cards |
+| `green` / `greenDark` | `#79C84A` / `#3F7D20` | `#468528` / `#2C5A16` | primary buttons (white title 4.5:1, was 2.1:1), meters, open Overlays |
+| `red` / `redDark` | `#E8604C` / `#8F2B1E` | `#B8432F` / `#7A2416` | danger buttons, badges, urgent Alerts (white 5.4:1, was 3.4:1) |
+| `sand` / `sandDark` | `#F3C777` / `#9A6A2A` | `#E9C27A` / `#9A6A2A` | secondary buttons and the round HUD buttons (ink 7.0:1) |
+| `warn`, `codexGreen`, `saffronInk`, `muted`, `detail` | — | `#A8380A`, `#24684A`, `#9A4F0C`, `#6E6858`, `#6B4A2A` | text that failed 4.5:1 on cream before or after the recolour: warnings, the Codex and story kickers, the milestone kicker (was saffron, 2.4:1), the letter's footer (was 3.5:1), a picture tile's detail |
+
+The ribbon is the one rendered piece, by `tools/blender/real_ui.py` (Cycles, the map's sun at 60° and sky fill, AgX, no outline; its face tuned and graded to its target and measured into the skin):
 
 | Texture | Used for | What it is |
 | --- | --- | --- |
-| `sheet_frame` | every bottom sheet and full sheet | A timber frame with four brass corner studs; a soft outer edge, no outline |
-| `card_frame` | toasts, cards (letter, away, confirm), the Why? sheet | The same timber at a smaller border |
-| `paper_face` | inside every frame | A tileable sheet of cream paper with a faint fibre; contrast with ink text ≥ 4.5:1 (§3.5) |
-| `ribbon` | a sheet's title | A cloth ribbon, 3-slice |
-| `button_primary` | `ActionLook.Primary` | Deep green enamel (the face is `0x3F7D20` family so a white title passes 4.5:1) |
-| `button_secondary` | `ActionLook.Secondary` | Sand-coloured brass, dark ink title |
-| `button_danger` | `ActionLook.Danger` | Red enamel, white title |
-| `button_disabled` | a button that can't be pressed | Grey stone (disabled controls are exempt from the contrast rule, as in WCAG) |
-| `pill` | cash, time, store, the town pill | Dark timber |
-| `disc` | the round HUD buttons: Businesses, Orders, People, Menu, Overlays | A sand brass-rimmed disc |
-| `badge` | the numbers on a button | A red enamel stud |
-| `tab_on`, `tab_off` | Workers/Town and every tab row | A tab in the frame's timber, lit and dim |
-| `help_ring` | the round ? and the close button's ring | A brass ring |
+| `ribbon` | a sheet's title | Madder cloth (`#8F2B1E`, cream title 7.0:1) with notched tails and a gold zari line; 512 × 152, a 9-slice [64, 0, 64, 0] at 2 px a unit (`unitySliceScale` 0.5), 76 units tall, growing if a long title wraps; the subtitle stays on the panel; cards have none (gap 5). An amber warning sheet (spec 027 §7) keeps its amber title instead |
 
-- **Pressed:** as today (scale 0.95), plus the face drops 4 units. No pressed textures, no shader.
-- **Text:** no outline anywhere (the two outlined titles today were there because white on `0x79C84A` is 2.1:1). A button's title gets `textShadow` of a 2-unit dark engraving.
-- **Colours:** the palette in `UiKit` moves into the skin's data (§4). No colour is written elsewhere in the UI code.
+- **The round HUD buttons' words (Preview 38, W3):** each on a cream tag with a sand-dark border across the disc's bottom edge, ink (9:1), the picture lifted 8 units; the state colours are today's (urgent Alerts red, open Overlays green).
+- **The HUD's cards:** today's design and sizes (the owner took none of Preview 38's five compact designs), in the new colours.
+- **Picture tiles and the overlay chooser:** today's look (gap 6's enamel tiles were not taken with the glossy look); a tile's detail in `detail`.
+- **Toasts and Dadi's letter:** today's look; the letter is paper with its thin sand edge (gap 3); a toast's kind is its border's colour (gap 2 needs no accent line without timber).
+- **Pressed:** as today (scale 0.95). No pressed textures, no shader.
+- **Text:** no outline anywhere. A white title gets a 2-unit dark engraving (`textShadow`, no blur).
+- **Colours:** every colour the UI draws is named in the skin; no other UI code writes one (AC-6).
 
 ### 3.2 What stays flat
 
 | Part | Look | Why |
 | --- | --- | --- |
-| Row cards | A paper tile with a soft inner edge; the card's tint says its kind as today | The numbers beside it are the lesson |
+| Row cards | Flat, the card's tint says its kind as today | The numbers beside it are the lesson |
 | Meters | Flat bar, thin edge, the same fill colours | Readable at a glance |
 | Charts (trend, pie) | Flat colours on the paper | Same |
-| Tables and rows | Ink on paper, hairlines | Same |
-| Stars | The star medallions (§3.4) | They are icons |
+| Tables and rows | Ink on cream, hairlines | Same |
+| Stars | The rendered brass stars (§3.4) | They are icons |
 
 ### 3.3 Fonts
 
@@ -75,12 +79,14 @@ Baloo 2 Bold (headings) and Noto Sans Regular and Bold (body) stay; no font file
 
 | Kind | Count | Look |
 | --- | --- | --- |
-| Goods | 33 (`icon_good_*`) | The real thing, rendered with the map's crop and fruit materials, three-quarter view on a clear background, a soft contact oval |
-| Tools, animals and objects | 28 (`icon_animal_*`, basket, bell, borewell, cart, channel, codex, coin, compost, deed, drip, fertiliser, flame, gear, letter, megaphone, menu, orders, pump, sack, sapling, savings, scroll, seed, solar panel, spray) | A rendered object: a brass bell, a brass cog, a silver coin, the cattle in portrait pose |
-| Medallions | 15 (7 weather, 3 stars, happiness, health, population, shield, close) | A round embossed brass or enamel medallion with the mark in relief, one silhouette so the set reads as a family at 56 units |
+| Goods | 33 (`icon_good_*`) | The real thing, rendered with the map's crop and fruit materials, three-quarter view on a clear background, a soft contact oval. Processed goods in what they are sold in: milk in the steel can, curd in a clay pot, ghee in a brass pot, paneer as a block on a steel plate, atta, bran and cattle feed in an open jute sack, rasgulla and laddoo on a thaal, pav on a tray, rusk stacked, straw, green fodder, berseem, sorghum and wheat as tied bundles |
+| Tools, animals and objects | 29 (`icon_animal_*`, basket, bell, borewell, business, cart, channel, codex, coin, compost, deed, drip, fertiliser, flame, gear, letter, megaphone, menu, orders, pump, sack, sapling, savings, scroll, seed, solar panel, spray) | A rendered object: a brass bell, a steel cog, **a gold coin** (the owner at Preview 39: gold, not silver). The owner's picks from three each (Preview 39, second round): **the store (`icon_sack`) three jute sacks stacked (T2)**, **savings two stacks of gold coins with a green shoot (S2)**, **businesses a little shopfront with a striped awning (B1, `icon_business`, the HUD button, the Menu row, the hub and every "businesses in general" picture; the mill's own rows keep the mill)**. The cattle full body in three-quarter view from the map's own models (US-285 gap 4, A: the bullock's hump, the buffalo's bulk and the cow's patches tell them apart at 40 units) |
+| Weather | 7 (`icon_weather_*`) | **Rendered realistic weather, no disc** (US-285 gap 1, B): a sun, soft clouds, rain streaks, rime, lightning, on a clear background at today's size, so the HUD's time card keeps its look (ADR 0200) and the mark is not shrunk to fit a disc (40 of 72 units) |
+| Stars | 3 (`icon_star_0` to `_2`) | **Rendered brass stars, no disc** (US-285 gap 2, B): solid polished gold, faded pale matt brass, empty a dark star pressed in; full size, so a rating row at 34 units still reads as stars, not coins |
+| Medallions | 5 (happiness, health, population, shield, close) | A round enamel disc with a cream rim and the mark in relief (the markers' look, ADR 0196), one silhouette so the set reads as a family. **Health is a green cross on cream enamel** (US-285 gap 3, A): the red cross on white is the protected Red Cross emblem |
 | Overlays button | 1 (new) | A medallion with the layers mark; replaces the code-drawn picture |
 
-Sizes stay: 256 × 256 each (the biggest is drawn at 96 units, about 115 px on the iPhone 13, so 256 is 2.2× what is shown); 6.6 MB by `sprites.json`'s count for the 76 today, about 6.7 MB for the 77 after (the Overlays medallion adds 0.09 MB). `IconBank` names stay; the 76 files are replaced in place.
+Sizes stay: 256 × 256 each (the biggest is drawn at 96 units, about 115 px on the iPhone 13, so 256 is 2.2× what is shown), **except the business icon at 224 × 224** (US-285 gap 5, A: 78 at 256 would be 6.82 MB, over the 6.8 MB cap; 224 is still 1.9× what is shown). 77 × 256 × 256 × 4/3 + 224 × 224 × 4/3 = 6,795,264 bytes, **6.80 MB**. `IconBank` names stay; the 76 files are replaced in place. Buffalo and cow milk draw the milk can (they had no icon and fell back to the sack).
 
 ### 3.5 Contrast and size
 
@@ -95,26 +101,26 @@ Sizes stay: 256 × 256 each (the biggest is drawn at 96 units, about 115 px on t
 
 | Rule | Behaviour |
 | --- | --- |
-| The skin | 14 textures, none over 512 × 512; by `sprites.json`'s rule (w × h × 4/3) at most 5 MB. Icons about 6.7 MB. The UI adds at most 5 MB to the sprites' 262 MB at Sprint 33's end (target 320). |
-| Draw calls | A sheet is a handful of 9-slice panels; `RenderStats` at the three views and with a sheet open reports growth over 10% |
+| The skin | One texture (the ribbon, 512 × 152, 0.10 MB by `sprites.json`'s rule w × h × 4/3); the cap stays 5 MB. Icons 6.80 MB (78). |
+| Draw calls | `RenderStats` at the three views and with a sheet open reports growth over 10% |
 | The phone | p95s are read at the next Development build the owner asks for; none is built without his word |
 
 ## 4. Data
 
-**New art files:** `Resources/Art/Ui/*.png` (the 14 frames) and `Resources/Art/Ui/ui-skin.json`:
+**New art files:** `Resources/Art/Ui/ribbon.png` and `Resources/Art/Ui/ui-skin.json`:
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `frames[].name` | string | One of the 14 in §3.1 |
+| `frames[].name` | string | The rendered pieces of §3.1 (the ribbon) |
 | `frames[].w`, `h` | int | Pixels, at most 512 |
 | `frames[].slice` | [left, top, right, bottom] | 9-slice borders in pixels (0 where it doesn't slice) |
-| `frames[].look` | string | `material` once rendered (the old files carry none) |
-| `colours` | map | The palette's names and hex (cream, ink, wood, green …) read by `UiKit` |
+| `frames[].look`, `face` | string | `material` once rendered; the face's measured colour (`#RRGGBB`) for the contrast test |
+| `colours` | map | Every colour the UI draws, by name and `#RRGGBB(AA)` (cream, ink, wood, green, the veils, the banners' tints, the pie slices …), read by `UiKit` |
 | `pairs[]` | list | The text colour and the face colour each text style sits on, for the contrast test |
 
-**Icons:** `sprites.json` rows for the 77 icons gain `"look": "material"`.
+**Icons:** `sprites.json` rows for the 78 icons gain `"look": "material"`.
 
-**Changed code (presentation only):** `UiKit` reads the skin; `Panel`, `Pill`, `MakeButton`, the badge and tab builders use frames; `HudPresenter`, `SheetPresenter` and the `GameRoot.*` cards stop writing colours and radii. `Sim.View` gains `UiSkin` (reads `ui-skin.json`; pure, so it is tested by `dotnet test`).
+**Changed code (presentation only):** `UiKit` reads every colour from the skin and draws the ribbon and the word tags; `HudPresenter`, `SheetPresenter`, `OverlayPresenter` and the `GameRoot.*` cards stop writing colours. `Sim.View` gains `UiSkin` (reads `ui-skin.json`; pure, so it is tested by `dotnet test`).
 
 **State:** none. No `content/` change, no save change.
 
@@ -128,31 +134,30 @@ No player decisions.
 
 ## 7. UI
 
-Anatomy of a sheet (unchanged layout, new materials):
+Anatomy of a sheet (unchanged layout and shapes, new colours, the ribbon):
 
 ```
-+==[sheet_frame: timber, brass studs]===============================+
-| [portrait/icon]  ~~~[ribbon: Your people]~~~          (help_ring X) |
-|  paper_face                                                         |
-|  [tab_on Workers] [tab_off Town]                                    |
-|  Care of your fields today ........ Good   (help_ring ?)            |
-|  +---- row card: paper tile, flat ----+  +---- row card ----+       |
-|  | [icon] Hire labourers  11 free     |  | [icon] Build hut |       |
-|  +------------------------------------+  +------------------+       |
-|  [button_primary  Hire ]        [button_secondary  Not now ]        |
-+=====================================================================+
++--[cream panel, 5-unit walnut edge]----------------------------------+
+| [portrait/icon]  >[ribbon: Your people]<              (red X disc)   |
+|  22 living here · 1 of 2 hands' huts                                 |
+|  [green glossy Workers]          [sand glossy Town]                  |
+|  Care of your fields today ........ Good   (?)                       |
+|  +---- tile: creamDark, sand edge ---+  +---- tile ----+             |
+|  | [icon] Hire labourers  11 free    |  | Build a hut  |             |
+|  +-----------------------------------+  +--------------+             |
++----------------------------------------------------------------------+
 ```
 
-HUD: `pill` for time, cash and store; `disc` + icon + `badge` for Businesses, Orders, People, Menu and Overlays; `button_primary` for Collect all. Each story's preview is an exact-looking artifact (1280 × 720, the game's palette, the real draw scale), tested in headless Chromium, and shows only what the game draws.
+HUD: today's cards in the new colours; the round buttons with their words on cream tags; Collect all in the new green. Each preview is an exact-looking artifact (1280 × 720, the game's palette, the real draw scale), tested in headless Chromium, and shows only what the game draws.
 
 ## 8. Acceptance criteria
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | The 14 frames of §3.1 are rendered, no larger than 512 px, each with its slice borders, and the manifest matches the files. | `UiSkinTests.EveryFrameIsRenderedAndSliced` (new, Sim.View.Tests) |
+| AC-1 | The rendered pieces of §3.1 (the ribbon) are rendered, no larger than 512 px, each with its slice borders, and the manifest matches the files. | `UiSkinTests.EveryFrameIsRenderedAndSliced` (new, Sim.View.Tests) |
 | AC-2 | Every text colour paired with a face colour in the skin has contrast ≥ 4.5:1. | `UiSkinTests.EveryTextPairPasses` |
-| AC-3 | The skin's frames take at most 5 MB (w × h × 4/3) and the 77 icons at most 6.8 MB. | `UiSkinTests.SkinMemoryUnderBudget` |
-| AC-4 | The 77 icons are rendered (`look` is `material`), 256 × 256, and the old ones are gone. | `IconArtTests.EveryIconIsMaterial` |
+| AC-3 | The skin's frames take at most 5 MB (w × h × 4/3) and the 78 icons at most 6.8 MB. | `UiSkinTests.SkinMemoryUnderBudget` |
+| AC-4 | The 78 icons are rendered (`look` is `material`), 256 × 256 (the business icon 224), and the old ones are gone (no icon code left in `render.py`, the Overlays picture drawn from `icon_overlays`, `SpriteBank.OverlaysIcon` deleted). The health medallion carries no red cross. | `IconArtTests.EveryIconIsMaterial` |
 | AC-5 | Every icon name the game asks for (goods ids, weather, stars, and every `"icon_…"` literal in the UI and `Sim.View`) exists in the manifest. | `IconArtTests.EveryAskedIconExists` |
 | AC-6 | No colour literal (`Painter.Hex(`, `new Color(`, a `style.backgroundColor` or `color` set from one) is written in the UI's code outside `UiKit` and the skin. | `UiSkinTests.NoColourOutsideTheSkin` |
 | AC-7 | No button title has a text outline. | `UiSkinTests.NoTextOutline` |
@@ -171,22 +176,21 @@ None.
 
 ## 10. Open questions
 
-- Whether 9-slice textures stay crisp at a phone's fractional UI scale (about 1.2×) on the 3-pixel corner studs: looked at in US-284's preview and the Editor at 1.19 and 1.0; if not, the studs move into the frame's inside instead of the border.
+- ~~Whether 9-slice textures stay crisp on the 3-pixel corner studs~~: closed, no studs (the material frames were not taken, ADR 0200); the ribbon's 9-slice looked crisp in the Editor at 1.0 and 1.19.
 - Whether `textShadow` blurs on iOS at small sizes: checked in the Editor, and on the phone at the next Development build.
 - The half-built shop pictures that are faint in lists (F21.4 backlog): US-286 puts a paper plate behind small list pictures; the owner sees it in the preview.
 
 ## 11. Cut first
 
 1. US-286's extra pass on the guide's nudges and toasts' small variants (keep the frames).
-2. The `tab_off` texture (use `tab_on` dimmed).
-3. The medallion for the Overlays button (keep today's code-drawn one).
+2. ~~The `tab_off` texture~~ and ~~the Overlays medallion~~: no longer cuttable (no tab textures were made, ADR 0200; the medallion is built, ADR 0201).
 
 ## 12. The plan
 
 | Sprint | Story | Points |
 | --- | --- | --- |
-| 34 | **US-284 the material frames:** `real_ui.py` and the 14 frames; `UiSkin`; `UiKit`, the HUD and every builder on the skin; preview first; Editor pass on the HUD and ten key sheets | 8 |
-| 34 | **US-285 the 77 icons:** 33 goods, 28 objects, 15 medallions and the Overlays button; preview first | 6 |
+| 34 | **US-284 the skin:** `UiSkin`, every colour in the skin, today's glossy look recoloured (A), the ribbon (`real_ui.py`), the HUD's word tags, contrast; previews first (37 material, not taken; 38 recolour and HUD options); Editor pass on the HUD and ten key sheets | 8 |
+| 34 | **US-285 the 78 icons:** 33 goods, 29 objects (the business icon added at Preview 39), 7 weather, 3 stars, 5 medallions and the Overlays medallion (five gaps closed 2026-12-03); Preview 39 approved | 6 |
 | 35 | **US-286 the pass over everything:** every sheet, toasts, cards, the letter, the away card, the guide, the Why? sheet; contrast; text sizes; the faint list pictures; `SheetLayoutCheck`; `RenderStats` with a sheet open | 5 |
 
 19 points over Sprints 34 and 35, with each sprint's end (checklist, independent review, pull request). Each story: plan check, preview approved, renders and code, the named tests, an Editor tour by scripted touch, then the owner's review. Sprint 35 also holds the phase's last Development build for the p95s, if the owner asks.

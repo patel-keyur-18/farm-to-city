@@ -32,10 +32,13 @@ namespace Sim.View.Tests
         /// size: then <paramref name="row"/> is returned and only a full checkout (every local run) compares the pixels. Anything that is
         /// neither a PNG nor an LFS pointer fails.
         /// </summary>
-        internal static (int, int) PngSize(string name, (int, int) row)
+        internal static (int, int) PngSize(string name, (int, int) row) => PngSize(ArtDir, name, row);
+
+        /// <summary>The same, for a PNG in another folder (the UI's frames in <c>Resources/Art/Ui</c>).</summary>
+        internal static (int, int) PngSize(string dir, string name, (int, int) row)
         {
             byte[] b = new byte[24];
-            using (FileStream f = File.OpenRead(Path.Combine(ArtDir, name + ".png"))) f.ReadExactly(b, 0, 24);
+            using (FileStream f = File.OpenRead(Path.Combine(dir, name + ".png"))) f.ReadExactly(b, 0, 24);
             if (System.Text.Encoding.ASCII.GetString(b).StartsWith("version https://git-lfs", System.StringComparison.Ordinal)) return row; // a Git LFS pointer
             Assert.That(b.Take(8), Is.EqualTo(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }), name + " is a PNG");
             return ((b[16] << 24) | (b[17] << 16) | (b[18] << 8) | b[19], (b[20] << 24) | (b[21] << 16) | (b[22] << 8) | b[23]);

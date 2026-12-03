@@ -1,0 +1,237 @@
+{
+ "colours": {
+  "cream": "#F6EBD0",
+  "creamDark": "#E8D5A8",
+  "wood": "#7A5230",
+  "woodDark": "#3A2412",
+  "woodBar": "#5A3A1E",
+  "ink": "#4A3320",
+  "gold": "#FFD968",
+  "white": "#FFFFFF",
+  "clear": "#00000000",
+  "green": "#468528",
+  "greenDark": "#2C5A16",
+  "red": "#B8432F",
+  "redDark": "#7A2416",
+  "sand": "#E9C27A",
+  "sandDark": "#9A6A2A",
+  "grey": "#C9C2B0",
+  "greyDark": "#8A8372",
+  "disabledText": "#6E6858",
+  "gloss": "#FFFFFF38",
+  "glossDisabled": "#FFFFFF1F",
+  "engraving": "#14280873",
+  "warn": "#A8380A",
+  "saffron": "#E8892A",
+  "saffronInk": "#9A4F0C",
+  "codexGreen": "#24684A",
+  "muted": "#6E6858",
+  "detail": "#6B4A2A",
+  "reassureBg": "#E9F2D8",
+  "goodInk": "#2F5D14",
+  "goodEdge": "#9CC46B",
+  "warnBg": "#FAE3D9",
+  "bannerWarnBg": "#FBE3C2",
+  "bannerDimBg": "#EFE8D4",
+  "bannerDimEdge": "#CDBF9C",
+  "festivalBg": "#E6F4D4",
+  "eventBg": "#FFEFC2",
+  "eventSheetBg": "#FFF2D2",
+  "eventEdge": "#C8741E",
+  "eventInk": "#A8520E",
+  "choiceBg": "#F8E6B6",
+  "choiceEdge": "#E3C677",
+  "letterPaper": "#FFF7E0",
+  "nudge": "#FFF7E0F7",
+  "inputBg": "#FFFAF0",
+  "track": "#E2CFA6",
+  "amber": "#C97A12",
+  "pickLow": "#7A5216",
+  "pickMid": "#E8B22E",
+  "pickHigh": "#FFE58A",
+  "holdFill": "#8F2B1E8C",
+  "hairline": "#7A523040",
+  "nowTint": "#4685282E",
+  "shade": "#00000059",
+  "swatchEdge": "#0000004D",
+  "warmGlow": "#FFB84D",
+  "veil": "#291A0D73",
+  "veilDark": "#291A0D8C",
+  "veilLight": "#291A0D66",
+  "townVeil": "#1F140DE0",
+  "townRing": "#59422F",
+  "townText": "#FFF2D1",
+  "slice.food": "#E8A33C",
+  "slice.rent": "#8A5A2B",
+  "slice.clothing": "#C2577A",
+  "slice.health": "#4FA3A5",
+  "slice.schooling": "#5B7FC7",
+  "slice.leisure": "#79C84A",
+  "slice.saved": "#FFD968",
+  "slice.land": "#8A5A2B",
+  "slice.buildings": "#E8892A",
+  "slice.livestock": "#3F7D20",
+  "slice.goods": "#79C84A",
+  "slice.cash": "#FFD968",
+  "slice.businesses": "#5B7FC7",
+  "slice.owed": "#4FA3A5"
+ },
+ "pairs": [
+  [
+   "ink",
+   "cream"
+  ],
+  [
+   "wood",
+   "cream"
+  ],
+  [
+   "greenDark",
+   "cream"
+  ],
+  [
+   "warn",
+   "cream"
+  ],
+  [
+   "codexGreen",
+   "cream"
+  ],
+  [
+   "saffronInk",
+   "cream"
+  ],
+  [
+   "ink",
+   "creamDark"
+  ],
+  [
+   "wood",
+   "creamDark"
+  ],
+  [
+   "detail",
+   "creamDark"
+  ],
+  [
+   "white",
+   "green"
+  ],
+  [
+   "white",
+   "red"
+  ],
+  [
+   "ink",
+   "sand"
+  ],
+  [
+   "white",
+   "greenDark"
+  ],
+  [
+   "cream",
+   "woodBar"
+  ],
+  [
+   "gold",
+   "woodBar"
+  ],
+  [
+   "white",
+   "woodBar"
+  ],
+  [
+   "cream",
+   "ribbon"
+  ],
+  [
+   "ink",
+   "letterPaper"
+  ],
+  [
+   "wood",
+   "letterPaper"
+  ],
+  [
+   "muted",
+   "letterPaper"
+  ],
+  [
+   "goodInk",
+   "reassureBg"
+  ],
+  [
+   "warn",
+   "warnBg"
+  ],
+  [
+   "warn",
+   "bannerWarnBg"
+  ],
+  [
+   "ink",
+   "bannerDimBg"
+  ],
+  [
+   "greenDark",
+   "festivalBg"
+  ],
+  [
+   "eventInk",
+   "eventBg"
+  ],
+  [
+   "eventInk",
+   "eventSheetBg"
+  ],
+  [
+   "ink",
+   "choiceBg"
+  ],
+  [
+   "wood",
+   "choiceBg"
+  ],
+  [
+   "ink",
+   "inputBg"
+  ],
+  [
+   "townText",
+   "townVeil"
+  ],
+  [
+   "ink",
+   "nudge"
+  ],
+  [
+   "white",
+   "saffronInk"
+  ],
+  [
+   "white",
+   "sandDark"
+  ],
+  [
+   "white",
+   "redDark"
+  ]
+ ],
+ "unitPx": 2,
+ "frames": [
+  {
+   "name": "ribbon",
+   "w": 512,
+   "h": 152,
+   "slice": [
+    64,
+    0,
+    64,
+    0
+   ],
+   "look": "material",
+   "face": "#8F2B1E"
+  }
+ ]
+}

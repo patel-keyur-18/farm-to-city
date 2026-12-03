@@ -11,7 +11,7 @@ namespace Game.Editor
     {
         private void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith("Assets/Resources/Art/Blender/")) return;
+            if (!assetPath.StartsWith("Assets/Resources/Art/Blender/") && !assetPath.StartsWith("Assets/Resources/Art/Ui/")) return; // the UI's ribbon too (spec 033)
             var importer = (TextureImporter)assetImporter;
             bool tile = IsTile(System.IO.Path.GetFileNameWithoutExtension(assetPath));
             importer.textureType = tile ? TextureImporterType.Sprite : TextureImporterType.Default;

@@ -2,7 +2,7 @@
 
 Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-business-hub`. Written for the graphics redesign (ADR 0172 §7, spec 032). Sprites are rendered in Blender by `tools/blender/render.py` into `unity/FarmToCity/Assets/Resources/Art/Blender/` (imported uncompressed in the Editor and ASTC 4×4 on iOS since US-283, max 2048 px, the hills 4,096); a few things are drawn in code.
 
-**605 Blender sprites** in 10 categories as counted at US-271, plus the things drawn in code (section K). The redesign has added and deleted sprites since (`sprites.json` holds 581 on 2026-12-03); sections D and E are brought up to date to US-277, F to US-278, G to US-279, H to US-280, J and K to US-282, the other sections' counts are US-271's.
+**605 Blender sprites** in 10 categories as counted at US-271, plus the things drawn in code (section K). The redesign has added and deleted sprites since (`sprites.json` holds 583 on 2026-12-03); sections D and E are brought up to date to US-277, F to US-278, G to US-279, H to US-280, J to US-282, I and K to US-285, the other sections' counts are US-271's.
 
 | Category | Sprites |
 | --- | --- |
@@ -14,9 +14,9 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 | F. Your farm: houses, sheds, stores, water | 49 (current to US-278) |
 | G. Your businesses and stalls | 59 (current to US-279) |
 | H. The village and town | 45 (current to US-280) |
-| I. Icons | 76 |
+| I. Icons | 78 (current to US-285) |
 | J. Effects, markers, marks and weather textures | 22 (current to US-282) |
-| K. Drawn in code | 5 kinds (below, current to US-282) |
+| K. Drawn in code | 5 kinds (below, current to US-285) |
 
 ## A. Ground, terrain and boundaries (48)
 
@@ -170,7 +170,9 @@ Current to US-280. All realistic at 8× (`tools/blender/real_village.py`; the tr
 
 Deleted at US-280: the 28 views never drawn (3 each of the chemist, input dealer, grocer, village tea stall, temple and council hall, 8 house views and 2 of the co-op dairy), `village_dairy_s` and the 9 screen-only `place_` pictures.
 
-## I. Icons (76)
+## I. Icons (78)
+
+All rendered realistic by `tools/blender/real_icons.py` since US-285 (ADR 0201), 256 px square, the business icon 224.
 
 - **icon_animal_buffalo** (1): `icon_animal_buffalo`
 - **icon_animal_bullock** (1): `icon_animal_bullock`
@@ -178,6 +180,7 @@ Deleted at US-280: the 28 views never drawn (3 each of the chemist, input dealer
 - **icon_basket** (1): `icon_basket`
 - **icon_bell** (1): `icon_bell`
 - **icon_borewell** (1): `icon_borewell`
+- **icon_business** (1): `icon_business` (new in US-285: the Businesses button, Menu row and hub)
 - **icon_cart** (1): `icon_cart`
 - **icon_channel** (1): `icon_channel`
 - **icon_close** (1): `icon_close`
@@ -228,6 +231,7 @@ Deleted at US-280: the 28 views never drawn (3 each of the chemist, input dealer
 - **icon_megaphone** (1): `icon_megaphone`
 - **icon_menu** (1): `icon_menu`
 - **icon_orders** (1): `icon_orders`
+- **icon_overlays** (1): `icon_overlays` (new in US-285: the Overlays button's medallion, was drawn in code)
 - **icon_population** (1): `icon_population`
 - **icon_pump** (1): `icon_pump`
 - **icon_sack** (1): `icon_sack`
@@ -263,8 +267,8 @@ Deleted at US-280: the 28 views never drawn (3 each of the chemist, input dealer
 
 - **Past the map's edge:** the camera's flat meadow colour, set by `MapPresenter` (spec 010 §3.6). The view looks down on the map, so no sky is drawn.
 - **The weather:** rain streaks and splashes (Unity particles, their streak and ring textures made in code) and the screen layers (wash, mist, haze, glow) in `WeatherPresenter`. The rime and cloud shadows are rendered since US-282 (section J).
-- **The overlays:** each overlay's tint in five steps and the Overlays button's picture (`MapPresenter.Overlays`, `OverlaysIcon`; the button's picture is spec 033's US-285). The contact oval, selection ring, lit acre, guide arrow and smoke hatch are rendered since US-281 (section J).
-- **The HUD and sheets:** UI Toolkit panels, pills, buttons and badges in the game's colours (`UiKit`), the Baloo 2 and Noto Sans fonts (ADR 0036, 0038).
+- **The overlays:** each overlay's tint in five steps (`MapPresenter.Overlays`). The Overlays button's picture is the rendered `icon_overlays` since US-285 (section I). The contact oval, selection ring, lit acre, guide arrow and smoke hatch are rendered since US-281 (section J).
+- **The HUD and sheets:** UI Toolkit panels, pills, buttons and badges (`UiKit`), every colour from the skin `Resources/Art/Ui/ui-skin.json` (US-284, ADR 0200), the HUD's words on cream tags, the Baloo 2 and Noto Sans fonts (ADR 0036, 0038). One rendered frame: the madder ribbon behind each sheet's title (`Art/Ui/ribbon.png`, `real_ui.py`).
 - **Fly-to icons** and bounces (`Fx`, `Tweens`): they reuse the icons above.
 
 ## Proposed redesign stories (sized after the samples, spec 032)

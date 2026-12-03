@@ -117,7 +117,7 @@ namespace Game.Presentation
             _nudge = UiKit.Pill();
             _nudge.name = "Nudge";
             _nudge.style.alignSelf = Align.Center;
-            _nudge.style.backgroundColor = new Color(1f, 0.97f, 0.88f, 0.97f);
+            _nudge.style.backgroundColor = UiKit.C("nudge");
             UiKit.Border(_nudge, 3, UiKit.Gold);
             UiKit.Padding(_nudge, 12, 30);
             _nudgeText = UiKit.Text("", 32, UiKit.Ink, UiKit.BodyBold);
@@ -169,7 +169,7 @@ namespace Game.Presentation
             var warm = new VisualElement { pickingMode = PickingMode.Ignore, name = "HamletWarm" };
             warm.style.position = Position.Absolute;
             warm.style.left = 0; warm.style.right = 0; warm.style.top = 0; warm.style.bottom = 0;
-            warm.style.backgroundColor = new Color(1f, 0.72f, 0.3f, 0f);
+            warm.style.backgroundColor = UiKit.WithAlpha(UiKit.C("warmGlow"), 0f);
             _safeRoot.parent.Insert(0, warm);
             var row = new VisualElement { pickingMode = PickingMode.Ignore };
             row.style.position = Position.Absolute;
@@ -189,13 +189,13 @@ namespace Game.Presentation
             row.Add(banner);
             _safeRoot.Add(row);
             banner.style.translate = new Translate(0, -400);
-            _tweens.Run(warm, 1.2f, Ease.OutCubic, k => warm.style.backgroundColor = new Color(1f, 0.72f, 0.3f, 0.28f * k));
+            _tweens.Run(warm, 1.2f, Ease.OutCubic, k => warm.style.backgroundColor = UiKit.WithAlpha(UiKit.C("warmGlow"), 0.28f * k));
             _tweens.Run(banner, 0.6f, Ease.OutBack, k => banner.style.translate = new Translate(0, -400 * (1f - k)), () =>
                 _tweens.Run(banner, 3.2f, Ease.Linear, _ => { }, () =>
                     _tweens.Run(row, 0.5f, Ease.InCubic, k =>
                     {
                         row.style.opacity = 1f - k;
-                        warm.style.backgroundColor = new Color(1f, 0.72f, 0.3f, 0.28f * (1f - k));
+                        warm.style.backgroundColor = UiKit.WithAlpha(UiKit.C("warmGlow"), 0.28f * (1f - k));
                     }, () =>
                     {
                         row.RemoveFromHierarchy();

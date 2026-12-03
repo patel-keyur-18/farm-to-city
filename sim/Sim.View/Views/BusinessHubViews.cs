@@ -58,7 +58,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            var vm = new SheetVm { Icon = "flour_mill", Title = s.Get("bhub.title"), Subtitle = s.Get("bhub.subtitle") };
+            var vm = new SheetVm { Icon = "business", Title = s.Get("bhub.title"), Subtitle = s.Get("bhub.subtitle") };
             List<Business> rows = Listed(sim);
             vm.Lines.Add(new LineVm(s.Get("bhub.profit"), ctx.Fmt.Coins(TotalProfit(sim)), "hubProfit", 0));
             vm.Lines.Add(new LineVm(s.Get("bhub.cash"), ctx.Fmt.Coins(TotalCash(sim)), "hubCash", 0));

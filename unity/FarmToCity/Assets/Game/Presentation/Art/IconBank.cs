@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Game.Presentation.Art
 {
-    /// <summary>The HUD, sheet and produce icons: Blender renders on the map rig, framed square (ADR 0041 §8).</summary>
+    /// <summary>The HUD, sheet and produce icons: realistic Blender renders (tools/blender/real_icons.py), framed square (spec 033 §3.4, US-285).</summary>
     public static class IconBank
     {
         public static Sprite Weather(string id) { return SpriteBank.Rendered("icon_weather_" + id) ?? SpriteBank.Rendered("icon_weather_sun"); }
@@ -16,6 +16,12 @@ namespace Game.Presentation.Art
         public static Sprite Cart { get { return SpriteBank.Rendered("icon_cart") ?? Basket; } }
         public static Sprite Ledger { get { return SpriteBank.Rendered("icon_menu") ?? Basket; } }
         public static Sprite Orders { get { return SpriteBank.Rendered("icon_orders") ?? Basket; } }
+
+        /// <summary>The Overlays button's picture (US-153): an enamel medallion with two layers (spec 033 §3.4, the 77th icon).</summary>
+        public static Sprite Overlays { get { return SpriteBank.Rendered("icon_overlays"); } }
+
+        /// <summary>The Businesses button's picture (US-267): a little shopfront (spec 033 §3.4, the owner's B1; 224 px, the 78th icon).</summary>
+        public static Sprite Business { get { return SpriteBank.Rendered("icon_business"); } }
 
         /// <summary>A skill star (ADR 0039 §7): 0 empty, 1 faded (possible), 2 solid (sure).</summary>
         public static Sprite Star(int kind) { return SpriteBank.Rendered("icon_star_" + kind); }
@@ -48,6 +54,7 @@ namespace Game.Presentation.Art
             if (goodId.StartsWith("seed_", System.StringComparison.Ordinal)) return SpriteBank.Rendered("icon_seed");
             if (goodId.StartsWith("sapling_", System.StringComparison.Ordinal)) return SpriteBank.Rendered("icon_sapling");
             if (goodId == "fertiliser_chemical") return SpriteBank.Rendered("icon_fertiliser");
+            if (goodId.StartsWith("milk_", System.StringComparison.Ordinal)) return SpriteBank.Rendered("icon_good_milk"); // buffalo and cow milk: the co-op's can (spec 033 AC-5)
             if (goodId == "tractor" || goodId == "plough_team" || goodId == "tempo") return SpriteBank.Rendered(goodId) ?? Sack; // equipment (spec 013 §7)
             return SpriteBank.Rendered("icon_good_" + goodId) ?? SpriteBank.Rendered("icon_" + goodId) ?? Sack;
         }

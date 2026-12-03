@@ -52,7 +52,7 @@ namespace Game.Presentation.Ui
                 swatch.style.width = 46; swatch.style.height = 46; swatch.style.flexShrink = 0;
                 swatch.style.backgroundColor = OverlayColours.Step(c.Kind, 2, !c.Muted);
                 UiKit.Radius(swatch, 14);
-                UiKit.Border(swatch, 3, new Color(0f, 0f, 0f, 0.3f));
+                UiKit.Border(swatch, 3, UiKit.C("swatchEdge"));
                 row.Add(swatch);
                 var words = new VisualElement { pickingMode = PickingMode.Ignore };
                 words.style.marginLeft = 18; words.style.flexShrink = 1;
@@ -99,7 +99,7 @@ namespace Game.Presentation.Ui
                     var bar = new VisualElement { pickingMode = PickingMode.Ignore };
                     bar.style.height = 34;
                     bar.style.backgroundColor = OverlayColours.Step(vm.Kind, i, vm.Labels.Count > 0);
-                    UiKit.Border(bar, 2, new Color(0f, 0f, 0f, 0.35f));
+                    UiKit.Border(bar, 2, UiKit.Shade);
                     bar.style.borderLeftWidth = i == 0 ? 2 : 0;
                     col.Add(bar);
                     Label l = UiKit.Text(vm.Labels[i], 26, UiKit.Ink, UiKit.Body);

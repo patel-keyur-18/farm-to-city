@@ -1,0 +1,1133 @@
+"""
+US-285 (spec 033 §3.4): the 78 UI icons, realistic, 256 x 256 each (the business icon 224).
+
+  goods (33)       the real thing in the realistic scene's light, three-quarter view, a soft contact oval; processed goods in what
+                   they are sold in (milk in the steel can, curd in a clay handi, atta, bran and feed in an open jute sack ...)
+  objects (29)     rendered objects (a gold coin, the store's stacked sacks, savings' coins with a shoot, the business shopfront); the cattle full body from the map's own models (gap 4, A); the pump, borewell, drip, channel,
+                   solar panel, trolley and sapling are the map's own pictures
+  weather (7)      rendered weather, no disc (gap 1, B)
+  stars (3)        rendered brass stars, no disc (gap 2, B): solid polished gold, faded pale matt brass, empty pressed in
+  medallions (6)   enamel discs on a brass rim with the mark in relief; health a green cross on cream (gap 3, A: the red cross on white is
+                   the protected Red Cross emblem); close; the Overlays button's layers (the 77th icon)
+
+Run headless from the repository root:
+    /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/blender/real_icons.py -- [names]
+With no names every icon is rendered. FTC_ART_OUT sends the files somewhere else (a preview). Each row in sprites.json gets
+"look": "material" (spec 033 AC-4), so render.py never overwrites it.
+"""
+import importlib.util
+import json
+import math
+import os
+import random
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+NAMES = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+sys.argv = [a for a in sys.argv if a != "--"][:1]   # render_real reads names after "--": none for it
+_spec = importlib.util.spec_from_file_location("render_real", os.path.join(HERE, "render_real.py"))
+RR = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(RR)
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+R, S, A, B, F, T, C = RR.R, RR.S, RR.A, RR.B, RR.F, RR.T, RR.C
+OUT = os.environ.get("FTC_ART_OUT") or RR.OUT
+ICON_PX = 256
+CAM = None
+
+
+# ---------------------------------------------------------------- materials and parts
+
+def M(name, hexv, rough=0.8, metal=0.0, grain=0.0, scale=200.0, coat=0.0):
+    return A.surface("ic_" + name, hexv, rough=rough, metal=metal, grain=grain, grain_scale=scale, coat=coat)
+
+
+def glow(m, hexv, strength):
+    bsdf = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Emission Color"].default_value = R.srgb(hexv)
+    bsdf.inputs["Emission Strength"].default_value = strength
+    return m
+
+
+def clear(m, amount, ior=1.33):
+    bsdf = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Transmission Weight"].default_value = amount
+    bsdf.inputs["IOR"].default_value = ior
+    return m
+
+
+def gold():
+    return M("goldBright", 0xF2B226, 0.2, metal=1.0)
+
+
+def gold_field():
+    return M("goldField", 0xC88C1E, 0.45, metal=0.95, grain=0.05, scale=500)
+
+
+def gold_coin(o, name, loc, r=0.035, tilt=(0.0, 0.0), rot_z=0.0):
+    """A loose gold coin, lying (tilt tips it about x and y)."""
+    m = Matrix.Translation(loc) @ Matrix.Rotation(rot_z, 4, "Z") @ Matrix.Rotation(tilt[0], 4, "X") @ Matrix.Rotation(tilt[1], 4, "Y")
+    parts = [cyl(name, r, r, r * 0.18, (0, 0, 0), gold(), segs=48), cyl(name + "f", r * 0.84, r * 0.84, r * 0.19, (0, 0, 0), gold_field(), segs=48)]
+    for q in parts:
+        q.matrix_world = m @ q.matrix_world
+    o += parts
+
+
+def brass():
+    return M("brassWarm", 0xE09A28, 0.28, metal=1.0, grain=0.04, scale=400)
+
+
+cyl, box, ball = (lambda *a, **k: B.cyl(*a, **k)), (lambda *a, **k: B.box(*a, **k)), (lambda *a, **k: B.ball(*a, **k))
+
+
+def lathe(name, profile, m, loc=(0, 0, 0), n=40, cap=True):
+    """Turned round z: profile is [(radius, height)] from the foot up."""
+    x, y, z = loc
+    verts = [(x + r * math.cos(k * math.tau / n), y + r * math.sin(k * math.tau / n), z + h) for r, h in profile for k in range(n)]
+    faces = [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for j in range(len(profile) - 1) for k in range(n)]
+    if cap:
+        faces.append(tuple(reversed(range(n))))
+    return R.poly_mesh(name, verts, faces, m, smooth=True, outline=False)
+
+
+def turned(objs, degrees):
+    for o in objs:
+        o.matrix_world = Matrix.Rotation(math.radians(degrees), 4, "Z") @ o.matrix_world
+    return objs
+
+
+def lean(objs, degrees):
+    """Tips a model built standing along z towards the screen's right (world (1, 1, 0)), so a long thing lies across the square."""
+    return R.turn(objs, Matrix.Rotation(math.radians(degrees), 4, Vector((-1, 1, 0)).normalized()))
+
+
+def facing(objs, tilt=0.35):
+    """Turns a model built lying in x-y (a coin's face up) to face the camera, tipped back a little to show its edge."""
+    return R.turn(objs, R.facing_camera(tilt))
+
+
+# ---------------------------------------------------------------- goods: fruit
+
+def fruit_one(o, name, mat_name, loc, r, scale, rot=0.0, stalk=True, leaf=True):
+    m = T.fruit(mat_name)
+    obj = R.sphere(name, r, loc, m, scale=scale, segs=32, rings=20, outline=False)
+    obj.matrix_world = Matrix.Translation(loc) @ Matrix.Rotation(rot, 4, "Y") @ Matrix.Translation(Vector(loc) * -1) @ obj.matrix_world
+    o.append(obj)
+    x, y, z = loc
+    top = z + r * scale[2]
+    if stalk:
+        o.append(F.rod(name + "stalk", (x, y, top - r * 0.1), (x + r * 0.05, y, top + r * 0.22), r * 0.05, M("stalk", 0x5A4128, 0.7), segs=8))
+    if leaf:
+        b = R.Batch(name + "leaf")
+        C.real_leaf(b, M("fruitLeaf", 0x3F7A2C, 0.55, grain=0.1, scale=300), x + r * 0.04, y, top + r * 0.12, r * 0.9, r * 0.38, 0.6, -0.35)
+        o += b.objects()
+
+
+def good_apple():
+    o = []
+    fruit_one(o, "a1", "apple", (0, 0, 0.06), 0.06, (1, 1, 0.92))
+    fruit_one(o, "a2", "appleDeep", (0.09, -0.06, 0.05), 0.05, (1, 1, 0.92), leaf=False)
+    return o
+
+
+def good_mango():
+    o = []
+    fruit_one(o, "m1", "mango", (0, 0, 0.05), 0.05, (0.85, 0.75, 1.25), rot=0.5)
+    fruit_one(o, "m2", "mangoBlush", (0.08, -0.06, 0.045), 0.045, (0.85, 0.75, 1.25), rot=-0.4, leaf=False)
+    return o
+
+
+def good_guava():
+    o = []
+    fruit_one(o, "g1", "guava", (0, 0, 0.055), 0.055, (1, 1, 1.05))
+    fruit_one(o, "g2", "guavaPale", (0.085, -0.06, 0.045), 0.045, (1, 1, 1.05), leaf=False)
+    return o
+
+
+def good_papaya():
+    o = []
+    fruit_one(o, "p1", "papaya", (-0.03, 0.03, 0.055), 0.055, (0.8, 0.8, 1.5), rot=1.2, leaf=False)
+    # a half, cut open: orange flesh and black seeds
+    flesh, seed = M("papayaFlesh", 0xE0662A, 0.5, grain=0.08, scale=400), M("papayaSeed", 0x1E1A18, 0.3, coat=0.5)
+    half = R.sphere("p2", 0.05, (0.08, -0.06, 0.035), T.fruit("papaya"), scale=(1.5, 0.8, 0.8), segs=32, rings=20, outline=False)
+    o.append(half)
+    o.append(R.sphere("p2cut", 0.05, (0.08, -0.06, 0.068), flesh, scale=(1.42, 0.74, 0.06), segs=32, rings=8, outline=False))
+    b = R.Batch("papSeeds")
+    rnd = random.Random(7)
+    for _ in range(26):
+        b.sphere(seed, 0.0045, Matrix.Translation((0.08 + rnd.uniform(-0.04, 0.04), -0.06 + rnd.uniform(-0.012, 0.012), 0.072)), segs=8, rings=5)
+    o += b.objects()
+    return o
+
+
+def good_banana():
+    """A hand of five curved fingers joined at the crown."""
+    o = []
+    m, tip = T.fruit("banana"), M("bananaTip", 0x3A2A18, 0.8)
+    b = R.Batch("bananas")
+    crown = Vector((-0.07, 0.0, 0.07))
+    for i in range(5):
+        spread = (i - 2) * 0.22
+        pts = []
+        for k in range(9):
+            t = k / 8
+            a = spread
+            pts.append(crown + Vector((math.cos(a) * 0.16 * t, math.sin(a) * 0.16 * t, -0.06 * math.sin(t * math.pi * 0.8) + 0.03 * t * t)))
+        for k in range(8):
+            r = 0.016 * (0.6 + 0.4 * math.sin(math.pi * (k + 0.5) / 8) ** 0.5)
+            F.stick(b, m, pts[k], pts[k + 1], r, r, segs=7)
+        F.stick(b, tip, pts[-1], pts[-1] + (pts[-1] - pts[-2]) * 0.3, 0.005, 0.003, segs=6)
+    o += b.objects()
+    o.append(cyl("crown", 0.014, 0.016, 0.03, tuple(crown - Vector((0.012, 0, 0))), M("bananaCrown", 0x6E7A2A, 0.7), segs=12, rot=B.lie("x")))
+    for ob in o:
+        for poly in getattr(ob.data, "polygons", []):
+            poly.use_smooth = True
+    return o
+
+
+# ---------------------------------------------------------------- goods: vegetables, grain and fodder
+
+def good_potato():
+    o = []
+    rnd = random.Random(3)
+    skin = M("potatoSkin", 0xA27A48, 0.9, grain=0.35, scale=90)
+    eye = M("potatoEye", 0x6E4E2C, 0.9)
+    for i, (x, y, z, r, rot) in enumerate(((0, 0, 0.04, 0.05, 0.4), (0.075, -0.05, 0.035, 0.042, -0.6), (-0.06, -0.06, 0.032, 0.038, 1.2))):
+        p = R.sphere("pot%d" % i, r, (x, y, z), skin, scale=(1.3, 0.95, 0.78), segs=28, rings=16, outline=False)
+        p.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(rot, 4, "Z") @ Matrix.Translation((-x, -y, -z)) @ p.matrix_world
+        disp = p.modifiers.new("lumpy", "DISPLACE")
+        tex = bpy.data.textures.get("potatoLumps") or bpy.data.textures.new("potatoLumps", "CLOUDS")
+        tex.noise_scale = 0.03
+        disp.texture, disp.strength = tex, 0.008
+        o.append(p)
+        for k in range(3):
+            a = rnd.uniform(0, math.tau)
+            o.append(ball("eye", r * 0.07, (x + math.cos(a) * r * 0.9, y + math.sin(a) * r * 0.6, z + r * 0.45), eye, scale=(1, 1, 0.4)))
+    return o
+
+
+def good_radish():
+    o = [lathe("mooli", [(0.0, -0.18), (0.006, -0.16), (0.014, -0.11), (0.022, -0.05), (0.027, 0.0), (0.028, 0.02), (0.022, 0.03)],
+               M("mooli", 0xEEE9DC, 0.5, grain=0.12, scale=300, coat=0.2))]
+    o.append(lathe("mooliTop", [(0.028, 0.0), (0.029, 0.02), (0.02, 0.034)], M("mooliTop", 0xA8C46A, 0.6), cap=True))
+    b = R.Batch("radishLeaves")
+    rnd = random.Random(5)
+    ms = [M("radLeafA", 0x4E8A2E, 0.6, grain=0.1, scale=300), M("radLeafB", 0x3C7424, 0.6, grain=0.1, scale=300)]
+    for i in range(7):
+        a = i * math.tau / 7 + rnd.uniform(-0.2, 0.2)
+        C.real_leaf(b, ms[i % 2], 0, 0, 0.03, rnd.uniform(0.12, 0.16), 0.045, a, -1.05 + rnd.uniform(-0.15, 0.15))
+    o += b.objects()
+    o = lean(o, 62)
+    return o
+
+
+def leafy_bunch(name, hexes, leaf_len, leaf_w, n, stem_hex=0x5E8A34, tie_hex=0xB4572E, red_stem=False, lacy=False):
+    """A market bunch of greens: stems gathered by a tie, leaves fanning out above it, lying on its side."""
+    rnd = random.Random(len(name) * 7)
+    b = R.Batch(name)
+    stem = M(name + "Stem", stem_hex, 0.7)
+    ms = [M("%sLeaf%d" % (name, i), h, 0.55, grain=0.12, scale=300) for i, h in enumerate(hexes)]
+    for i in range(n):
+        a = rnd.uniform(-0.55, 0.55)
+        e = rnd.uniform(0.2, 0.75)
+        tip = Vector((math.sin(a) * 0.09, rnd.uniform(-0.03, 0.03), 0.10 + math.cos(a) * 0.08 * e))
+        base = Vector((rnd.uniform(-0.006, 0.006), rnd.uniform(-0.006, 0.006), -0.05))
+        F.stick(b, stem, base, tip, 0.0025, 0.0016, segs=5)
+        for k in range(2 if lacy else 3):
+            p = base + (tip - base) * rnd.uniform(0.55, 1.0)
+            C.real_leaf(b, ms[(i + k) % len(ms)], p.x, p.y, p.z, leaf_len * rnd.uniform(0.75, 1.2), leaf_w, a * 2 + rnd.uniform(-1.2, 1.2) + (math.pi if k % 2 else 0),
+                        rnd.uniform(-0.5, 0.4))
+    o = b.objects()
+    tie = M(name + "Tie", tie_hex, 0.9, grain=0.2, scale=600)
+    o.append(cyl(name + "tie", 0.012, 0.012, 0.012, (0, 0, 0.0), tie, segs=16))
+    return lean(o, 55)
+
+
+def good_spinach():
+    return leafy_bunch("spinach", (0x2F6A2A, 0x3E7E32, 0x285E24), 0.075, 0.05, 14)
+
+
+def good_methi():
+    return leafy_bunch("methi", (0x4C8C34, 0x5E9C3E), 0.028, 0.02, 26, lacy=False)
+
+
+def good_amaranth():
+    return leafy_bunch("amaranth", (0x8A2440, 0x6E8A30, 0xA0304C), 0.06, 0.034, 16, stem_hex=0x8A2A40)
+
+
+def good_coriander():
+    return leafy_bunch("coriander", (0x4C9038, 0x3C7C2E), 0.022, 0.024, 30, lacy=True)
+
+
+def sheaf(name, stalk_hexes, n, length, head=None, tie_hex=0xB4572E, spread=0.3, leaf_hex=None):
+    """A bundle tied in the middle, lying on its side: straw, fodder, sorghum, berseem, wheat."""
+    rnd = random.Random(len(name) * 13)
+    b = R.Batch(name)
+    ms = [M("%sStalk%d" % (name, i), h, 0.75, grain=0.15, scale=500) for i, h in enumerate(stalk_hexes)]
+    heads = []
+    for i in range(n):
+        a, t = rnd.uniform(0, math.tau), math.sqrt(rnd.uniform(0, 1)) * 0.018
+        mid = Vector((math.cos(a) * t, math.sin(a) * t, 0))
+        fan = Vector((math.cos(a) * spread * t * 5, math.sin(a) * spread * t * 5, 0))
+        top = mid + fan * length + Vector((0, 0, length * rnd.uniform(0.85, 1.0)))
+        foot = mid - fan * length * 0.6 - Vector((0, 0, length * 0.55 * rnd.uniform(0.9, 1.0)))
+        F.stick(b, ms[i % len(ms)], foot, top, 0.0022, 0.0016, segs=5)
+        heads.append(top)
+        if leaf_hex and i % 3 == 0:
+            C.real_leaf(b, M(name + "Leaf", leaf_hex, 0.6, grain=0.1, scale=300), top.x, top.y, top.z - length * 0.4, length * 0.5, 0.012, a, rnd.uniform(-0.2, 0.6))
+    if head:
+        head(b, heads, rnd)
+    o = b.objects()
+    o.append(cyl(name + "tie", 0.022, 0.022, 0.014, (0, 0, 0.0), M(name + "Tie", tie_hex, 0.9, grain=0.25, scale=600), segs=20))
+    return lean(o, 58)
+
+
+def good_straw():
+    return sheaf("straw", (0xE0C27A, 0xD2B068, 0xE8CF8E), 70, 0.12, spread=0.3)
+
+
+def good_green_fodder():
+    return sheaf("fodder", (0x5E9A3A, 0x4C8A30, 0x6EA844), 50, 0.12, leaf_hex=0x4E8E32, spread=0.45)
+
+
+def good_sorghum():
+    def heads(b, tops, rnd):
+        m = [M("jowarHead", 0xB0603A, 0.85, grain=0.3, scale=600), M("jowarHead2", 0x9A4E2C, 0.85, grain=0.3, scale=600)]
+        for top in tops[::4]:
+            for _ in range(14):
+                b.sphere(rnd.choice(m), 0.0038, Matrix.Translation(top + Vector((rnd.gauss(0, 0.006), rnd.gauss(0, 0.006), rnd.uniform(0, 0.028)))), segs=6, rings=4)
+    return sheaf("sorghum", (0x6E9A40, 0x8AA850), 24, 0.13, head=heads, leaf_hex=0x5E8E38, spread=0.35)
+
+
+def good_berseem():
+    def heads(b, tops, rnd):
+        w = M("berseemFlower", 0xEDE8D6, 0.7, grain=0.2, scale=600)
+        for top in tops[::3]:
+            for _ in range(10):
+                b.sphere(w, 0.003, Matrix.Translation(top + Vector((rnd.gauss(0, 0.004), rnd.gauss(0, 0.004), rnd.uniform(0.0, 0.01)))), segs=6, rings=4)
+        lm = [M("berseemLeaf", 0x4E9A36, 0.6, grain=0.1, scale=300), M("berseemLeaf2", 0x3C842C, 0.6, grain=0.1, scale=300)]
+        for top in tops[1::2]:
+            for k in range(3):
+                C.real_leaf(b, lm[k % 2], top.x, top.y, top.z - 0.02, 0.022, 0.012, k * 2.1 + rnd.uniform(0, 1), rnd.uniform(-0.2, 0.5))
+    return sheaf("berseem", (0x6AA048, 0x5A9040), 36, 0.11, head=heads, spread=0.45)
+
+
+def good_wheat():
+    def heads(b, tops, rnd):
+        ear, awn = M("wheatEar", 0xC07E1E, 0.6, grain=0.2, scale=600), M("wheatAwn", 0xD8A848, 0.7)
+        for top in tops:
+            for j in range(8):
+                for sd in (-1, 1):
+                    p = top + Vector((sd * 0.0034, 0, 0.004 + j * 0.0052))
+                    b.sphere(ear, 0.0058, Matrix.Translation(p), scale=(0.8, 0.7, 1.4), segs=7, rings=5)
+                    F.stick(b, awn, p, p + Vector((sd * 0.005, 0, 0.016)), 0.0005, 0.0002, segs=3)
+    return sheaf("wheat", (0xD9B25A, 0xE6C266, 0xC99A3E), 26, 0.12, head=heads, spread=0.9)
+
+
+def good_maize():
+    """A cob with its husk pulled back."""
+    o = []
+    kern = [M("kernel", 0xE8B02A, 0.45, coat=0.3), M("kernel2", 0xD89A1E, 0.45, coat=0.3)]
+    b = R.Batch("cob")
+    for j in range(22):
+        t = j / 21
+        z = -0.06 + t * 0.13
+        r = 0.026 * (1 - 0.35 * t * t)
+        for k in range(14):
+            a = k * math.tau / 14 + (j % 2) * math.pi / 14
+            b.sphere(kern[(j + k) % 2], 0.0062 * (1 - 0.3 * t), Matrix.Translation((math.cos(a) * r, math.sin(a) * r, z)) @ Matrix.Rotation(a, 4, "Z"),
+                     scale=(0.7, 1.0, 0.85), segs=8, rings=5)
+    o += b.objects()
+    o.append(cyl("core", 0.022, 0.016, 0.13, (0, 0, 0.005), M("cobCore", 0xE6C070, 0.8), segs=16))
+    h = R.Batch("husk")
+    hm = [M("husk", 0x8AA848, 0.6, grain=0.15, scale=400), M("husk2", 0xA8B860, 0.6, grain=0.15, scale=400)]
+    for i in range(5):
+        C.real_leaf(h, hm[i % 2], 0, 0, -0.065, 0.13, 0.04, i * math.tau / 5, -1.25)
+    o += h.objects()
+    return lean(o, 58)
+
+
+def good_okra():
+    o = []
+    m, cap = M("okra", 0x4E8A2A, 0.55, grain=0.15, scale=400), M("okraCap", 0x6E8A30, 0.7)
+    for i, (x, y, a) in enumerate(((0, 0, 0.2), (0.035, -0.03, -0.3), (-0.035, -0.025, 0.6), (0.01, 0.035, -0.1))):
+        pod = R.cylinder("pod%d" % i, 0.014, 0.002, 0.14, (0, 0, 0.07), m, segs=5, smooth=True, outline=False)
+        cp = R.cylinder("cap%d" % i, 0.011, 0.014, 0.018, (0, 0, -0.006), cap, segs=10, smooth=True, outline=False)
+        for ob in (pod, cp):
+            ob.matrix_world = Matrix.Translation((x, y, 0.016)) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Rotation(math.radians(84), 4, "X") @ ob.matrix_world
+            sub = ob.modifiers.new("smooth", "SUBSURF")
+            sub.levels = sub.render_levels = 1
+        o += [pod, cp]
+    return o
+
+
+def good_peas():
+    o = []
+    pod = M("peaPod", 0x5E9A36, 0.5, grain=0.1, scale=300)
+    pea = M("pea", 0x7AB43E, 0.35, coat=0.4)
+    # an open pod with peas in a row, and a closed one behind it
+    for i, (y, open_) in enumerate(((0.0, True), (0.05, False))):
+        shell = R.sphere("pod%d" % i, 0.05, (0, y, 0.012), pod, scale=(1.8, 0.5 if open_ else 0.42, 0.18 if open_ else 0.42), segs=32, rings=16, outline=False)
+        o.append(shell)
+        if open_:
+            for k in range(6):
+                o.append(ball("pea%d" % k, 0.0118, (-0.062 + k * 0.025, y, 0.025), pea, segs=16, rings=10))
+    return turned(o, 40)
+
+
+def bowl_of(name, grain_hex, size, n, bowl="brass", flat=0.55, shape=(1.2, 1.0, 0.55), extra=None):
+    """A bowl heaped with grain, pulses or seed."""
+    rnd = random.Random(len(name) * 11)
+    bm = {"brass": brass(), "steel": B.steel(), "clay": M("bowlClay", 0x9A4A26, 0.85, grain=0.2, scale=200)}[bowl]
+    o = [lathe(name + "bowl", [(0.045, 0.0), (0.06, 0.006), (0.085, 0.03), (0.1, 0.055), (0.104, 0.058), (0.098, 0.058), (0.082, 0.032), (0.0, 0.012)], bm, cap=False)]
+    b = R.Batch(name)
+    ms = [M(name + "G%d" % i, h, 0.7, grain=0.15, scale=600) for i, h in enumerate(grain_hex)]
+    for _ in range(n):
+        a, t = rnd.uniform(0, math.tau), math.sqrt(rnd.uniform(0, 1))
+        zz = 0.05 + 0.04 * math.sqrt(max(0.0, 1 - t * t)) * rnd.uniform(0.85, 1.05)
+        b.sphere(rnd.choice(ms), size * rnd.uniform(0.8, 1.2), Matrix.Translation((math.cos(a) * 0.09 * t, math.sin(a) * 0.09 * t, zz)) @ Matrix.Rotation(rnd.uniform(0, 6), 4, "Z"),
+                 scale=shape, segs=6, rings=4)
+    o += b.objects()
+    o.append(R.sphere(name + "core", 0.088, (0, 0, 0.045), ms[0], scale=(1, 1, 0.42), segs=24, rings=12, outline=False))
+    if extra:
+        o += extra()
+    return o
+
+
+def good_rice():
+    return bowl_of("rice", (0xF2EEE2, 0xE6E0CE), 0.0062, 520, shape=(1.9, 0.75, 0.6))
+
+
+def good_lentils():
+    return bowl_of("lentils", (0xD8692E, 0xC85A24), 0.0075, 360, shape=(1.0, 1.0, 0.45))
+
+
+def good_mustard():
+    def sprig():
+        b = R.Batch("mustardSprig")
+        stem, flower = M("mustStem", 0x5E8A34, 0.7), glow(M("mustFlower", 0xE8C21E, 0.6), 0xE8C21E, 0.15)
+        F.stick(b, stem, Vector((0.05, -0.06, 0.07)), Vector((0.12, -0.12, 0.15)), 0.002, 0.0015)
+        rnd = random.Random(9)
+        for _ in range(16):
+            b.sphere(flower, 0.0055, Matrix.Translation((0.12 + rnd.gauss(0, 0.009), -0.12 + rnd.gauss(0, 0.009), 0.15 + rnd.gauss(0, 0.007))), scale=(1, 1, 0.6), segs=8, rings=5)
+        return b.objects()
+    return bowl_of("mustard", (0x4A2E1E, 0x6A3E22), 0.0048, 640, bowl="clay", shape=(1, 1, 1), extra=sprig)
+
+
+# ---------------------------------------------------------------- goods: processed, in what they are sold in
+
+def good_milk():
+    o = []
+    B.milk_can(o, 0, 0, 0)
+    return o
+
+
+def good_curd():
+    clay = M("handi", 0x9C4424, 0.85, grain=0.2, scale=120)
+    o = [lathe("handi", [(0.0, 0.0), (0.05, 0.003), (0.085, 0.035), (0.095, 0.07), (0.085, 0.1), (0.07, 0.115), (0.074, 0.122), (0.077, 0.128), (0.068, 0.128)], clay, cap=False)]
+    o.append(R.sphere("dahi", 0.068, (0, 0, 0.12), M("dahi", 0xF6F1E4, 0.45, grain=0.05, scale=200), scale=(1, 1, 0.12), segs=32, rings=10, outline=False))
+    return o
+
+
+def good_ghee():
+    o = [lathe("lota", [(0.0, 0.0), (0.045, 0.002), (0.08, 0.04), (0.084, 0.07), (0.06, 0.105), (0.045, 0.118), (0.055, 0.13), (0.05, 0.132)], brass(), cap=False)]
+    o.append(R.sphere("ghee", 0.047, (0, 0, 0.122), glow(M("ghee", 0xE8B840, 0.25, coat=0.6), 0xE8B840, 0.08), scale=(1, 1, 0.1), segs=32, rings=8, outline=False))
+    o.append(cyl("spoon", 0.003, 0.003, 0.12, (0.02, 0, 0.15), B.steel(), segs=8, rot=Matrix.Rotation(0.5, 3, "Y")))
+    return o
+
+
+def plate(name, r):
+    return lathe(name, [(0.0, 0.0), (r * 0.8, 0.0), (r, 0.006), (r * 1.02, 0.009), (r * 0.98, 0.009), (r * 0.78, 0.003), (0.0, 0.003)], B.steel(), n=48, cap=False)
+
+
+def good_paneer():
+    p = M("paneer", 0xF4EEDC, 0.6, grain=0.18, scale=500)
+    return [plate("plate", 0.12), box("block", (0.15, 0.1, 0.055), (-0.015, 0.01, 0.033), p, bevel=0.006),
+            box("cube", (0.035, 0.035, 0.035), (0.075, -0.05, 0.022), p, bevel=0.004, rot_z=0.5),
+            box("cube2", (0.032, 0.032, 0.032), (0.035, -0.075, 0.021), p, bevel=0.004, rot_z=-0.3)]
+
+
+def sack_of(name, hexv, seed):
+    o = []
+    B.open_sack(o, 0, 0, 0, 0.06, 0.09, hexv, seed)
+    return o
+
+
+def good_atta():
+    return sack_of("atta", 0xE8DCC0, 11)
+
+
+def good_bran():
+    return sack_of("bran", 0xA8743E, 12)
+
+
+def good_cattle_feed():
+    return sack_of("feed", 0x8A6A3A, 13)
+
+
+def good_rasgulla():
+    o = []
+    B.thaal(o, 0, 0, 0, 0.12, "rasgulla")
+    return o
+
+
+def good_atta_laddoo():
+    o = []
+    B.thaal(o, 0, 0, 0, 0.12, "laddoo")
+    return o
+
+
+def good_pav():
+    o = []
+    B.tray_of(o, "tray", 0, 0, 0, 3, 2, 0.06, 0.06, 0.03, 0xD08A44)
+    return turned(o, 45)
+
+
+def good_rusk():
+    o = []
+    crust, crumb = M("ruskCrust", 0xB87434, 0.75, grain=0.2, scale=400), M("ruskCrumb", 0xDCA864, 0.9, grain=0.35, scale=500)
+    for i in range(6):
+        y = (i - 2.5) * 0.022
+        rot = Matrix.Rotation(math.radians(-14), 3, "X")
+        o.append(box("slice%d" % i, (0.12, 0.016, 0.06), (0, y, 0.034), crust, bevel=0.007, rot=rot))
+        o.append(box("crumb%d" % i, (0.108, 0.017, 0.048), (0, y - 0.0006, 0.034), crumb, rot=rot))
+    return turned(o, 30)
+
+
+# ---------------------------------------------------------------- objects
+
+def animal(kind):
+    return lambda: A.model_animal(kind, "stand")
+
+
+def map_picture(name):
+    return lambda: RR.smooth_plants(S.finish(RR.SPRITES[name]()))
+
+
+def obj_bell():
+    br = brass()
+    o = [lathe("bell", [(0.0, 0.16), (0.02, 0.158), (0.035, 0.145), (0.045, 0.11), (0.055, 0.06), (0.075, 0.02), (0.085, 0.0), (0.08, -0.004), (0.06, 0.02), (0.045, 0.06),
+                        (0.035, 0.11), (0.0, 0.13)], br, n=48, cap=False)]
+    o.append(ball("clapper", 0.016, (0, 0, 0.005), M("bellIron", 0x3A3A3C, 0.5, metal=0.8)))
+    o.append(R.sphere("loop", 0.018, (0, 0, 0.17), br, scale=(1, 0.4, 1), segs=20, rings=12, outline=False))
+    return o
+
+
+def obj_gear():
+    st = M("gearSteel", 0x9AA0A6, 0.32, metal=0.9, grain=0.05, scale=400)
+    n, r0, r1 = 10, 0.085, 0.105
+    pts = []
+    for i in range(n):
+        for a, r in ((0.0, r0), (0.12, r1), (0.38, r1), (0.5, r0)):
+            ang = (i + a) * math.tau / n
+            pts.append((math.cos(ang) * r, math.sin(ang) * r))
+    verts = [(x, y, z) for z in (0.0, 0.03) for x, y in pts]
+    k = len(pts)
+    faces = [tuple(range(k))[::-1], tuple(range(k, 2 * k))] + [(i, (i + 1) % k, k + (i + 1) % k, k + i) for i in range(k)]
+    g = R.poly_mesh("gear", verts, faces, st, smooth=False, outline=False)
+    bev = g.modifiers.new("bevel", "BEVEL")
+    bev.width, bev.segments = 0.003, 2
+    o = [g, cyl("hub", 0.035, 0.035, 0.04, (0, 0, 0.02), M("gearHub", 0x7A8086, 0.3, metal=0.9), segs=32),
+         cyl("hole", 0.016, 0.016, 0.042, (0, 0, 0.02), M("gearHole", 0x2A2C2E, 0.6), segs=24)]
+    return facing(o)
+
+
+def obj_coin():
+    """A gold coin (the owner, Preview 39): a polished rim and wheat sprig in relief on a satin field."""
+    bright, field = gold(), gold_field()
+    o = [cyl("coin", 0.1, 0.1, 0.02, (0, 0, 0), bright, segs=64), cyl("field", 0.084, 0.084, 0.021, (0, 0, 0), field, segs=64)]
+    b = R.Batch("coinRelief")
+    B.ring(b, bright, 0, 0, 0.0105, 0.072, 0.0025, axis="z", n=64)
+    for i in range(6):
+        for sd in (-1, 1):
+            b.sphere(bright, 0.0125, Matrix.Translation((sd * 0.011, -0.03 + i * 0.015, 0.0105)) @ Matrix.Rotation(sd * -0.5, 4, "Z"), scale=(0.62, 1.35, 0.5), segs=10, rings=6)
+    b.sphere(bright, 0.011, Matrix.Translation((0, 0.06, 0.0105)), scale=(0.62, 1.35, 0.5), segs=10, rings=6)
+    o += b.objects()
+    o.append(box("stem", (0.006, 0.06, 0.006), (0, -0.045, 0.0105), bright))
+    return facing(o)
+
+
+def basket_shell(k):
+    cane, dark = M("cane", 0xB88A48, 0.85, grain=0.3, scale=500 / k), M("caneDark", 0x8E6430, 0.85, grain=0.3, scale=500 / k)
+    o = [lathe("tokri", [(0.0, 0.0), (0.07 * k, 0.0), (0.1 * k, 0.04 * k), (0.12 * k, 0.075 * k), (0.122 * k, 0.08 * k), (0.0, 0.08 * k)], cane, n=48, cap=False)]
+    b = R.Batch("weave")
+    for i in range(5):
+        B.ring(b, dark, 0, 0, (0.012 + i * 0.016) * k, (0.075 + i * 0.0105) * k, 0.003 * k, axis="z", n=40)
+    B.ring(b, dark, 0, 0, 0.08 * k, 0.122 * k, 0.006 * k, axis="z", n=40)
+    return o + b.objects()
+
+
+def obj_basket():
+    """A cane tokri of the stall's vegetables, at the map's own size so the vegetables are in proportion."""
+    k = 0.4
+    o = basket_shell(k)
+    o.append(R.sphere("heap", 0.11 * k, (0, 0, 0.07 * k), M("basketIn", 0x6E4A2A, 0.9), scale=(1, 1, 0.3), segs=24, rings=10, outline=False))
+    B.veg_heaps(o, 0, 0, 0.074 * k, 0.17 * k, 0.17 * k, 31)
+    return o
+
+
+def obj_compost():
+    o = basket_shell(1.0)
+    rnd = random.Random(41)
+    b = R.Batch("compost")
+    F.heap(b, rnd, [M("compost", 0x3E2818, 0.95, grain=0.3, scale=300), M("compost2", 0x5A3A22, 0.95, grain=0.3, scale=300)], 0, 0, 0.07, 0.11, 0.11, 0.05, 420, 0.009)
+    F.loose(b, rnd, [M("compostStraw", 0xC9A050, 0.8)], 0, 0, 0.1, 0.08, 0.08, 18, 0.05, r=0.0016)
+    return o + b.objects()
+
+
+def paper(name, hexv=0xEFE4C8):
+    return M(name, hexv, 0.85, grain=0.12, scale=300)
+
+
+def obj_letter():
+    pp = paper("envelope", 0xEDE2C4)
+    o = [box("env", (0.2, 0.13, 0.006), (0, 0, 0.003), pp, bevel=0.002)]
+    flap = R.poly_mesh("flap", [(-0.1, 0.065, 0.0065), (0.1, 0.065, 0.0065), (0, -0.01, 0.0065)], [(0, 2, 1)], paper("flap", 0xE2D4B0), outline=False)
+    o.append(flap)
+    o.append(R.sphere("seal", 0.022, (0, -0.008, 0.008), M("wax", 0xA82A20, 0.35, coat=0.6), scale=(1, 1, 0.3), segs=24, rings=10, outline=False))
+    return facing(o, 0.5)
+
+
+def scroll(name, ribbon_hex, seal):
+    pp = paper(name + "Paper")
+    o = [cyl(name, 0.03, 0.03, 0.18, (0, 0, 0), pp, segs=32, rot=B.lie("x"))]
+    for s in (-1, 1):
+        o.append(cyl(name + "end%d" % s, 0.031, 0.031, 0.004, (s * 0.09, 0, 0), paper(name + "End", 0xD8C8A0), segs=32, rot=B.lie("x")))
+        o.append(cyl(name + "core%d" % s, 0.008, 0.008, 0.005, (s * 0.091, 0, 0), M("scrollCore", 0x8A6A40, 0.8), segs=16, rot=B.lie("x")))
+    o.append(cyl(name + "ribbon", 0.0315, 0.0315, 0.016, (0.02, 0, 0), M(name + "Ribbon", ribbon_hex, 0.6, grain=0.1, scale=600), segs=32, rot=B.lie("x")))
+    if seal:
+        o.append(R.sphere(name + "seal", 0.016, (0.02, -0.03, 0.0), M("wax", 0xA82A20, 0.35, coat=0.6), scale=(1, 0.35, 1), segs=20, rings=10, outline=False))
+    return turned(o, 40)
+
+
+def obj_deed():
+    return scroll("deed", 0xA82A20, True)
+
+
+def obj_scroll():
+    return scroll("scroll", 0x7A3A20, False)
+
+
+def book(name, cover_hex, band_hex, title=True, thick=0.05):
+    cover = M(name + "Cover", cover_hex, 0.75, grain=0.2, scale=400)
+    pages = paper(name + "Pages", 0xF0E6CC)
+    o = [box(name + "pages", (0.15, 0.2, thick - 0.006), (0.003, 0, thick / 2), pages),
+         box(name + "front", (0.156, 0.206, 0.004), (0, 0, thick - 0.002), cover, bevel=0.0015),
+         box(name + "back", (0.156, 0.206, 0.004), (0, 0, 0.002), cover, bevel=0.0015),
+         box(name + "spine", (0.006, 0.206, thick), (-0.078, 0, thick / 2), cover, bevel=0.002)]
+    if band_hex:
+        o.append(box(name + "band", (0.158, 0.03, thick + 0.001), (0, 0.06, thick / 2), M(name + "Band", band_hex, 0.4, metal=0.6), bevel=0.0015))
+    if title:
+        o.append(box(name + "title", (0.08, 0.05, 0.001), (0.01, -0.02, thick + 0.0005), brass()))
+    return turned(o, 20)
+
+
+def obj_codex():
+    return book("codex", 0x2E6A3E, None)
+
+
+def obj_menu():
+    """The bahi-khata: a red cloth ledger tied with a cord."""
+    o = book("ledger", 0xA82A20, None, title=False, thick=0.06)
+    o.append(cyl("cord", 0.0025, 0.0025, 0.2, (0, 0, 0.061), M("cord", 0xD8B860, 0.7), segs=8, rot=B.lie("y")))
+    return turned(o, 0)
+
+
+def obj_orders():
+    o = []
+    B.crate(o, 0, 0, 0, 0.16, 0.12, 0.08)
+    B.veg_heaps(o, 0, 0, 0.07, 0.15, 0.11, 7)
+    o.append(box("slip", (0.05, 0.07, 0.002), (0.06, -0.075, 0.07), paper("slip", 0xF6F0DE), rot=Matrix.Rotation(-0.5, 3, "X")))
+    return turned(o, 10)
+
+
+def obj_seed():
+    cloth = M("seedCloth", 0xE0CFA4, 0.95, grain=0.25, scale=500)
+    o = [lathe("seedBag", [(0.0, 0.0), (0.05, 0.002), (0.075, 0.03), (0.078, 0.06), (0.06, 0.1), (0.03, 0.125), (0.026, 0.14), (0.04, 0.16), (0.0, 0.165)], cloth)]
+    o.append(cyl("seedTie", 0.029, 0.029, 0.01, (0, 0, 0.13), M("seedTie", 0xA84A28, 0.8), segs=20))
+    rnd = random.Random(2)
+    b = R.Batch("seeds")
+    sm = M("seedGrain", 0xB8823C, 0.6, coat=0.2)
+    for _ in range(14):
+        b.sphere(sm, 0.0055, Matrix.Translation((rnd.uniform(0.04, 0.12), rnd.uniform(-0.1, -0.03), 0.004)), scale=(1.4, 0.9, 0.7), segs=8, rings=5)
+    return o + b.objects()
+
+
+def obj_drip():
+    """A coil of black drip line with its green drippers, a drop of water falling from one."""
+    pipe, dripper = M("dripPipe", 0x202022, 0.45, coat=0.3), M("dripper", 0x3E8A3A, 0.4, coat=0.3)
+    b = R.Batch("coil")
+    pts = []
+    for k in range(121):
+        a = k / 120 * math.tau * 2.25
+        r = 0.09 - 0.012 * k / 120
+        pts.append(Vector((math.cos(a) * r, math.sin(a) * r * 0.85, 0.008 + 0.008 * k / 120)))
+    for k in range(120):
+        F.stick(b, pipe, pts[k], pts[k + 1], 0.0075, 0.0075, segs=10)
+    o = b.objects()
+    for k in range(6, 120, 20):
+        p = pts[k]
+        o.append(ball("dripper%d" % k, 0.011, tuple(p + Vector((0, 0, 0.006))), dripper, scale=(1.2, 1.2, 0.8)))
+    water = clear(M("drop", 0x7FB8E0, 0.05, coat=0.8), 0.6)
+    p = pts[106]
+    o.append(R.sphere("drop", 0.012, (p.x, p.y - 0.006, p.z - 0.022), water, scale=(1, 1, 1.35), segs=24, rings=14, outline=False))
+    return o
+
+
+def obj_fertiliser():
+    bag = M("urea", 0xF2F0E8, 0.55, grain=0.08, scale=300)
+    o = [box("bag", (0.13, 0.07, 0.19), (0, 0, 0.095), bag, bevel=0.022),
+         box("band", (0.132, 0.072, 0.035), (0, 0, 0.12), M("ureaBand", 0x2F7A2C, 0.55), bevel=0.01),
+         box("stitch", (0.12, 0.02, 0.006), (0, 0, 0.19), M("stitch", 0xD8D2C0, 0.8))]
+    return turned(o, 45)
+
+
+def obj_spray():
+    tank = M("sprayTank", 0x2E6E9A, 0.35, coat=0.3)
+    st = B.steel()
+    o = [lathe("tank", [(0.0, 0.0), (0.05, 0.0), (0.055, 0.01), (0.055, 0.15), (0.045, 0.17), (0.0, 0.175)], tank)]
+    o.append(cyl("cap", 0.022, 0.022, 0.016, (0, 0, 0.18), M("sprayCap", 0xD8D8D0, 0.5), segs=20))
+    o.append(F.rod("pump", (0.0, 0.0, 0.18), (0.0, 0.0, 0.24), 0.005, st, segs=10))
+    o.append(box("handle", (0.06, 0.01, 0.01), (0, 0, 0.245), st))
+    o.append(F.rod("lance", (0.05, 0.0, 0.03), (0.17, 0.0, 0.15), 0.004, st, segs=10))
+    o.append(F.rod("hose", (0.03, 0.0, 0.02), (0.06, 0.0, 0.03), 0.005, M("hose", 0x1E1E20, 0.7), segs=10))
+    return turned(o, 45)
+
+
+def obj_megaphone():
+    tin = M("megaTin", 0xBEC4C8, 0.35, metal=0.8, grain=0.06, scale=400)
+    o = [lathe("horn", [(0.012, 0.0), (0.02, 0.04), (0.04, 0.1), (0.075, 0.16), (0.08, 0.165), (0.074, 0.165)], tin, n=48, cap=False)]
+    o.append(cyl("mouth", 0.014, 0.014, 0.04, (0, 0, -0.015), M("megaGrip", 0x2A2A2C, 0.6), segs=20))
+    o.append(cyl("rim", 0.082, 0.082, 0.006, (0, 0, 0.165), M("megaRim", 0xA82A20, 0.5), segs=48))
+    return lean(o, 75)
+
+
+def obj_flame():
+    """A clay diya with a burning wick: the fuel and fire icon."""
+    clay = M("diya", 0xA04E28, 0.85, grain=0.15, scale=200)
+    o = [lathe("diya", [(0.0, 0.0), (0.04, 0.0), (0.07, 0.02), (0.08, 0.035), (0.074, 0.036), (0.06, 0.024), (0.0, 0.018)], clay, n=48, cap=False)]
+    o.append(R.sphere("oil", 0.062, (0, 0, 0.024), M("oil", 0x8A6A20, 0.1, coat=0.8), scale=(1, 1, 0.05), segs=32, rings=8, outline=False))
+    fl = hot_lamp("flame", 0xFFD050, 0xF06A08, 1.2)
+    core = lamp("flameCore", 0xFFCC40, 1.6)
+    o.append(lathe("flame", [(0.0, 0.0), (0.018, 0.02), (0.02, 0.04), (0.014, 0.07), (0.006, 0.095), (0.0, 0.11)], fl, loc=(0.06, 0, 0.034)))
+    o.append(lathe("flameCore", [(0.0, 0.0), (0.008, 0.012), (0.009, 0.025), (0.004, 0.045), (0.0, 0.055)], core, loc=(0.06, 0, 0.036)))
+    return o
+
+
+# ---------------------------------------------------------------- the owner's picks in Preview 39's second round: the store T2, savings S2, business B1
+
+def savings_stack():
+    """Savings (S2): two stacks of gold coins with a green shoot growing from the taller: money that grows."""
+    o = []
+    for i in range(6):
+        gold_coin(o, "a%d" % i, (0.0 + (i % 2) * 0.002, 0.0, 0.004 + i * 0.0068), 0.04, rot_z=i * 0.7)
+    for i in range(3):
+        gold_coin(o, "b%d" % i, (0.075, -0.05, 0.004 + i * 0.0068), 0.035, rot_z=i)
+    b = R.Batch("shoot")
+    stem = M("shootStem", 0x4E8A2E, 0.6)
+    F.stick(b, stem, Vector((0, 0, 0.044)), Vector((0.004, 0, 0.11)), 0.003, 0.0022, segs=8)
+    lm = [M("shootLeaf", 0x3E8A2E, 0.5, grain=0.1, scale=300), M("shootLeaf2", 0x5AA03A, 0.5, grain=0.1, scale=300)]
+    C.real_leaf(b, lm[0], 0.004, 0, 0.1, 0.05, 0.026, 0.4, -0.2)
+    C.real_leaf(b, lm[1], 0.004, 0, 0.09, 0.045, 0.024, 0.4 + math.pi, -0.1)
+    C.real_leaf(b, lm[0], 0.004, 0, 0.108, 0.035, 0.018, 2.0, 0.6)
+    return o + b.objects()
+
+
+def store_stack():
+    """The store (T2): three jute sacks stacked, two lying side by side and one across them."""
+    o = F.sack("s1", -0.018, 0.0, 0.0, 0.0) + F.sack("s2", 0.018, 0.0, 0.0, 0.0, 0xA98654) + F.sack("s3", 0.0, 0.0, 0.024, math.radians(90), 0xBE9B66)
+    return turned(o, 35)
+
+
+def business_shop():
+    """Businesses (B1, the 78th icon): a little shopfront: a lime-washed front, a striped awning, a counter of jars and sacks."""
+    lime = M("shopLime", 0xEAE0C8, 0.95, grain=0.1, scale=120)
+    o = [box("body", (0.14, 0.09, 0.1), (0, 0.045, 0.05), lime, bevel=0.002),
+         box("roof", (0.15, 0.1, 0.008), (0, 0.045, 0.104), M("shopRoof", 0x8A4A2A, 0.8), bevel=0.002),
+         box("opening", (0.11, 0.004, 0.065), (0, -0.0005, 0.045), M("shopDark", 0x2A1A10, 1.0)),
+         box("counter", (0.12, 0.022, 0.03), (0, -0.012, 0.015), F.wood(1), bevel=0.0015)]
+    B.awning(o, -0.07, 0.07, 0.0, 0.098, 0.035, 0.02, M("awnRed", 0xB0301E, 0.9, grain=0.1, scale=500), M("awnCream", 0xF0E4C8, 0.9, grain=0.1, scale=500), strips=7)
+    for i, (x, c) in enumerate(((-0.04, 0xE0A020), (-0.015, 0x6A8A2A), (0.01, 0xB04020))):
+        B.glass_jar(o, x, -0.012, 0.03, 0.008, 0.02, fill=c)
+    B.open_sack(o, 0.045, -0.012, 0.03, 0.011, 0.014, 0xE8DCC0, 3)
+    return turned(o, 30)
+
+
+# ---------------------------------------------------------------- weather (no disc)
+
+def cloud(name, hexv, loc=(0, 0, 0), size=1.0, dark=False):
+    m = M(name, hexv, 0.95, grain=0.15, scale=40)
+    bsdf = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Subsurface Weight"].default_value = 0.0 if dark else 0.25
+    bsdf.inputs["Subsurface Radius"].default_value = (0.05, 0.05, 0.05)
+    o = []
+    x0, y0, z0 = loc
+    for i, (x, z, r) in enumerate(((-0.085, -0.01, 0.055), (-0.03, 0.035, 0.07), (0.035, 0.05, 0.075), (0.09, 0.0, 0.055), (0.0, -0.02, 0.06), (-0.05, -0.03, 0.045), (0.06, -0.03, 0.05))):
+        s = R.sphere("%s%d" % (name, i), r * size, (x0 + x * size, y0, z0 + z * size), m, scale=(1, 0.8, 0.92), segs=40, rings=24, outline=False)
+        tex = bpy.data.textures.get("cloudPuff") or bpy.data.textures.new("cloudPuff", "CLOUDS")
+        tex.noise_scale = 0.025
+        d = s.modifiers.new("puff", "DISPLACE")
+        d.texture, d.strength = tex, 0.008 * size
+        o.append(s)
+    return o
+
+
+def lamp(name, hexv, strength):
+    """Light only, no lit surface: a bright saturated emitter keeps its colour under AgX where a bright surface turns pale."""
+    return glow(M(name, 0x000000, 1.0), hexv, strength)
+
+
+def hot_lamp(name, centre_hex, edge_hex, strength):
+    """A glowing body: hot and pale where it faces you, deeper at its edge (a sun, a flame)."""
+    m = lamp(name, edge_hex, strength)
+    nt = m.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.35
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.inputs[6].default_value = R.srgb(centre_hex)
+    mix.inputs[7].default_value = R.srgb(edge_hex)
+    nt.links.new(lw.outputs["Facing"], mix.inputs[0])
+    nt.links.new(mix.outputs[2], bsdf.inputs["Emission Color"])
+    return m
+
+
+def sun(name, hexv, loc=(0, 0, 0), r=0.07, strength=6.0, centre=0xFFE27A):
+    m = hot_lamp(name, centre, hexv, strength)
+    return [R.sphere(name, r, loc, m, segs=48, rings=24, outline=False)]
+
+
+def to_screen(objs):
+    """Weather is built in the x-z plane (x right, z up): turned to face the camera."""
+    return R.turn(objs, Matrix.Rotation(math.radians(45), 4, "Z"))
+
+
+def streaks(n, hexv, seed, x0, x1, z0, z1, length=0.035):
+    m = M("rain%x" % hexv, hexv, 0.15, coat=0.6)
+    clear(m, 0.35)
+    rnd = random.Random(seed)
+    b = R.Batch("rain")
+    for i in range(n):
+        x, z = x0 + (x1 - x0) * (i + rnd.uniform(0.1, 0.9)) / n, rnd.uniform(z0, z1)
+        F.stick(b, m, Vector((x, 0.0, z)), Vector((x - length * 0.35, 0.0, z - length)), 0.0045, 0.0022, segs=8)
+    o = b.objects()
+    for ob in o:
+        for poly in ob.data.polygons:
+            poly.use_smooth = True
+    return o
+
+
+def bolt(name, scale=1.0, loc=(0, 0, 0)):
+    pts = [(0.012, 0.0), (0.04, 0.0), (0.012, -0.05), (0.032, -0.05), (-0.02, -0.13), (-0.002, -0.07), (-0.022, -0.07)]
+    x0, y0, z0 = loc
+    verts = [(x0 + x * scale, y0 + d, z0 + z * scale) for d in (-0.006, 0.006) for x, z in pts]
+    n = len(pts)
+    faces = [tuple(range(n)), tuple(range(n, 2 * n))[::-1]] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+    m = lamp(name, 0xFFC820, 1.3)
+    return [R.poly_mesh(name, verts, faces, m, smooth=False, outline=False)]
+
+
+def w_sun():
+    return to_screen(sun("sun", 0xF08A00, r=0.075, strength=1.1))
+
+
+def w_heatwave():
+    o = sun("hot", 0xE04808, (0, 0, 0.07), r=0.065, strength=1.1, centre=0xFFB040)
+    # parched earth below: pale clay broken into plates, the cracks dark between them
+    rnd = random.Random(4)
+    clay = [M("dry%d" % i, h, 1.0, grain=0.3, scale=150) for i, h in enumerate((0xC49460, 0xB88752, 0xCC9E6A))]
+    o.append(R.sphere("bed", 0.12, (0, 0, -0.1), M("crack", 0x3A2414, 1.0), scale=(1, 0.45, 0.07), segs=40, rings=12, outline=False))
+    for i in range(-4, 5):
+        for j in range(-2, 3):
+            x, y = i * 0.026 + rnd.uniform(-0.006, 0.006) + (j % 2) * 0.013, j * 0.022 + rnd.uniform(-0.005, 0.005)
+            if (x / 0.115) ** 2 + (y / 0.05) ** 2 > 1:
+                continue
+            o.append(cyl("plate%d%d" % (i, j), 0.0135, 0.0125, 0.008, (x, y, -0.094 + rnd.uniform(-0.0015, 0.0015)), rnd.choice(clay), segs=rnd.choice((5, 6, 7)),
+                         rot=Matrix.Rotation(rnd.uniform(0, 6), 3, "Z")))
+    return to_screen(o)
+
+
+def w_cloudy():
+    return to_screen(sun("sunBehind", 0xF08A00, (0.05, 0.05, 0.06), r=0.055, strength=1.1) + cloud("cloudW", 0xE4E9EE, (-0.01, -0.02, -0.02)))
+
+
+def w_rain():
+    return to_screen(cloud("cloudR", 0xB8C0C8, (0, 0, 0.03)) + streaks(5, 0x5A8CC0, 1, -0.08, 0.08, -0.11, -0.06))
+
+
+def w_heavy_rain():
+    return to_screen(cloud("cloudH", 0x7E8892, (0, 0, 0.03), dark=True) + streaks(9, 0x4A7CB0, 2, -0.1, 0.1, -0.13, -0.05, 0.045))
+
+
+def w_storm():
+    return to_screen(cloud("cloudS", 0x5E6670, (0, 0, 0.03), dark=True) + bolt("bolt", 1.5, (0.01, -0.09, 0.0)))
+
+
+def w_frost():
+    """An ice crystal: six arms with branches, clear and frosted, facing the camera."""
+    ice = M("ice", 0xBFDDF2, 0.12, coat=0.8)
+    clear(ice, 0.55, 1.31)
+    b = R.Batch("crystal")
+    for k in range(6):
+        a = k * math.tau / 6
+        d = Vector((math.cos(a), math.sin(a), 0))
+        side = Vector((-d.y, d.x, 0))
+        F.stick(b, ice, Vector((0, 0, 0)), d * 0.11, 0.007, 0.0045, segs=6)
+        for t, l in ((0.45, 0.04), (0.72, 0.03)):
+            p = d * 0.11 * t
+            for s in (-1, 1):
+                F.stick(b, ice, p, p + (d * 0.6 + side * s).normalized() * l, 0.0045, 0.002, segs=6)
+    o = b.objects()
+    o.append(cyl("hub", 0.022, 0.022, 0.012, (0, 0, 0), ice, segs=6))
+    return facing(o, 0.0)
+
+
+# ---------------------------------------------------------------- stars and medallions: plates facing the camera
+
+def plate_obj(name, pts, extrude, bevel, z, mat, grow=0.0):
+    """A filled outline extruded and bevelled, facing the camera (real_marks.py's plate, in units)."""
+    if grow:
+        cx = sum(p[0] for p in pts) / len(pts)
+        cy = sum(p[1] for p in pts) / len(pts)
+        pts = [(cx + (x - cx) * (1 + grow), cy + (y - cy) * (1 + grow)) for x, y in pts]
+    area = sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))
+    if area < 0:
+        pts = list(reversed(pts))
+    cu = bpy.data.curves.new(name, "CURVE")
+    cu.dimensions = "2D"
+    cu.fill_mode = "BOTH"
+    sp = cu.splines.new("POLY")
+    sp.points.add(len(pts) - 1)
+    for p, (x, y) in zip(sp.points, pts):
+        p.co = (x, y, 0, 1)
+    sp.use_cyclic_u = True
+    cu.offset = -bevel
+    cu.extrude = extrude
+    cu.bevel_depth = bevel
+    cu.bevel_resolution = 4
+    ob = bpy.data.objects.new(name, cu)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.data.materials.append(mat)
+    ob.matrix_world = CAM.matrix_world.to_3x3().to_4x4() @ Matrix.Translation((0, 0, z))
+    return ob
+
+
+def meshed(objs):
+    """Curves to meshes, so the frame can read their vertices."""
+    out = []
+    dg = bpy.context.evaluated_depsgraph_get()
+    for ob in objs:
+        if ob.type == "MESH":
+            out.append(ob)
+            continue
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+        nob = bpy.data.objects.new(ob.name + "_m", me)
+        nob.matrix_world = ob.matrix_world.copy()
+        bpy.context.scene.collection.objects.link(nob)
+        for poly in me.polygons:
+            poly.use_smooth = True
+        bpy.data.objects.remove(ob)
+        out.append(nob)
+    return out
+
+
+def circle(cx, cy, r, n=64):
+    return [(cx + r * math.cos(2 * math.pi * k / n), cy + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+
+
+def star_pts(r=1.0, inner=0.45, cx=0.0, cy=0.0):
+    return [(cx + (r if k % 2 == 0 else r * inner) * math.cos(math.pi / 2 + k * math.pi / 5), cy + (r if k % 2 == 0 else r * inner) * math.sin(math.pi / 2 + k * math.pi / 5))
+            for k in range(10)]
+
+
+def star(kind):
+    def build():
+        if kind == 2:
+            m = M("starGold", 0xF0A818, 0.22, metal=1.0, coat=0.3)
+            return meshed([plate_obj("star", star_pts(1.0), 0.06, 0.12, 0.0, m)])
+        if kind == 1:
+            m = M("starPale", 0xE6D2A0, 0.6, metal=0.35, grain=0.1, scale=6)
+            return meshed([plate_obj("star", star_pts(1.0), 0.06, 0.12, 0.0, m)])
+        rim = M("starEmptyRim", 0x9C8A6A, 0.5, metal=0.6)
+        pit = M("starEmptyPit", 0x4A3E2E, 0.8, metal=0.2)
+        return meshed([plate_obj("starRim", star_pts(1.0), 0.06, 0.1, 0.0, rim), plate_obj("starPit", star_pts(0.62), 0.02, 0.05, 0.1, pit)])
+    return build
+
+
+ENAMEL = {"happiness": 0xC86E10, "health": 0xF0E4C4, "population": 0x2A6E74, "shield": 0x2A4E7E, "close": 0xA82E1E, "overlays": 0x3A5E7E}
+MARK = {"health": 0x2F7F24}
+
+
+def mark_parts(kind):
+    """The mark's outlines in a unit disc."""
+    if kind == "health":   # two bars: a concave cross outline fills with a dark flipped face
+        a, b = 0.17, 0.55
+        return [[(-a, -b), (a, -b), (a, b), (-a, b)], [(-b, -a), (b, -a), (b, a), (-b, a)]]
+    if kind == "close":
+        bars = []
+        for ang in (math.pi / 4, -math.pi / 4):
+            c, s = math.cos(ang), math.sin(ang)
+            bars.append([(x * c - y * s, x * s + y * c) for x, y in ((-0.55, -0.12), (0.55, -0.12), (0.55, 0.12), (-0.55, 0.12))])
+        return bars
+    if kind == "happiness":
+        smile = [(0.42 * math.cos(a), 0.42 * math.sin(a) - 0.02) for a in [math.pi * (1.15 + 0.7 * k / 16) for k in range(17)]]
+        smile += [(0.30 * math.cos(a), 0.30 * math.sin(a) + 0.04) for a in [math.pi * (1.85 - 0.7 * k / 16) for k in range(17)]]
+        return [circle(-0.2, 0.2, 0.1, 24), circle(0.2, 0.2, 0.1, 24), smile]
+    if kind == "population":
+        out = []
+        for cx, cy, s in ((-0.3, -0.08, 0.8), (0.3, -0.08, 0.8), (0.0, -0.14, 1.0)):
+            out.append(circle(cx, cy + 0.34 * s, 0.13 * s, 28))
+            out.append([(cx + 0.27 * s * math.cos(a), cy - 0.12 * s + 0.3 * s * math.sin(a)) for a in [math.pi * k / 20 for k in range(21)]])
+        return out
+    if kind == "shield":
+        sh = [(-0.45, 0.42), (0.45, 0.42), (0.45, 0.0)] + [(0.45 * math.cos(a) , -0.0 + 0.6 * math.sin(a)) for a in [-math.pi * k / 20 for k in range(1, 20)]] + [(-0.45, 0.0)]
+        return [sh]
+    if kind == "overlays":
+        def diamond(cy, w=0.55, h=0.3):
+            return [(0, cy + h), (w, cy), (0, cy - h), (-w, cy)]
+        return [diamond(-0.16), diamond(0.14)]
+    raise KeyError(kind)
+
+
+def medallion(kind):
+    def build():
+        rim = brass()
+        face = M("enamel_" + kind, ENAMEL[kind], 0.3, coat=0.7)
+        mark = M("mark_" + kind, MARK.get(kind, 0xF6EBD0), 0.4, coat=0.5)
+        o = [plate_obj("rim", circle(0, 0, 1.0, 96), 0.08, 0.06, -0.05, rim), plate_obj("face", circle(0, 0, 0.86, 96), 0.08, 0.05, 0.0, face)]
+        parts = mark_parts(kind)
+        for i, part in enumerate(parts):
+            if kind == "overlays" and i == 0:   # the lower layer drawn as an outline: a ring of the face colour inside it
+                o.append(plate_obj("mark%d" % i, part, 0.04, 0.02, 0.08, mark))
+                o.append(plate_obj("markIn%d" % i, [(x * 0.62, (y - (-0.16)) * 0.62 + (-0.16)) for x, y in part], 0.04, 0.015, 0.1, face))
+                continue
+            o.append(plate_obj("mark%d" % i, part, 0.04, 0.015, 0.16 + 0.02 * i, mark))
+        if kind == "shield":
+            tick = [(-0.22, 0.05), (-0.1, -0.07), (0.22, 0.25), (0.28, 0.17), (-0.1, -0.2), (-0.28, -0.01)]
+            o.append(plate_obj("tick", tick, 0.03, 0.012, 0.22, face))
+        return meshed(o)
+    return build
+
+
+# ---------------------------------------------------------------- the list
+
+ICONS = {
+    # goods (33)
+    "icon_good_amaranth": good_amaranth, "icon_good_apple": good_apple, "icon_good_atta": good_atta, "icon_good_atta_laddoo": good_atta_laddoo,
+    "icon_good_banana": good_banana, "icon_good_berseem": good_berseem, "icon_good_bran": good_bran, "icon_good_cattle_feed": good_cattle_feed,
+    "icon_good_coriander": good_coriander, "icon_good_curd": good_curd, "icon_good_ghee": good_ghee, "icon_good_green_fodder": good_green_fodder,
+    "icon_good_guava": good_guava, "icon_good_lentils": good_lentils, "icon_good_maize": good_maize, "icon_good_mango": good_mango,
+    "icon_good_methi": good_methi, "icon_good_milk": good_milk, "icon_good_mustard": good_mustard, "icon_good_okra": good_okra,
+    "icon_good_paneer": good_paneer, "icon_good_papaya": good_papaya, "icon_good_pav": good_pav, "icon_good_peas": good_peas,
+    "icon_good_potato": good_potato, "icon_good_radish": good_radish, "icon_good_rasgulla": good_rasgulla, "icon_good_rice": good_rice,
+    "icon_good_rusk": good_rusk, "icon_good_sorghum": good_sorghum, "icon_good_spinach": good_spinach, "icon_good_straw": good_straw,
+    "icon_good_wheat": good_wheat,
+    # objects (28)
+    "icon_animal_buffalo": animal("buffalo"), "icon_animal_bullock": animal("bullock"), "icon_animal_cow": animal("cow"),
+    "icon_basket": obj_basket, "icon_bell": obj_bell, "icon_borewell": map_picture("tubewell"), "icon_cart": map_picture("tractor_trolley"),
+    "icon_channel": map_picture("channel_gate"), "icon_codex": obj_codex, "icon_coin": obj_coin, "icon_compost": obj_compost, "icon_deed": obj_deed,
+    "icon_drip": obj_drip, "icon_fertiliser": obj_fertiliser, "icon_flame": obj_flame, "icon_gear": obj_gear, "icon_letter": obj_letter,
+    "icon_megaphone": obj_megaphone, "icon_menu": obj_menu, "icon_orders": obj_orders, "icon_pump": map_picture("well_pump"), "icon_sack": store_stack,
+    "icon_sapling": map_picture("tree_mango_sapling"), "icon_savings": savings_stack, "icon_scroll": obj_scroll, "icon_seed": obj_seed,
+    "icon_solar_panel": map_picture("solar_panel"), "icon_spray": obj_spray, "icon_business": business_shop,
+    # weather (7), stars (3), medallions (6)
+    "icon_weather_sun": w_sun, "icon_weather_heatwave": w_heatwave, "icon_weather_cloudy": w_cloudy, "icon_weather_rain": w_rain,
+    "icon_weather_heavy_rain": w_heavy_rain, "icon_weather_storm": w_storm, "icon_weather_frost": w_frost,
+    "icon_star_0": star(0), "icon_star_1": star(1), "icon_star_2": star(2),
+    "icon_happiness": medallion("happiness"), "icon_health": medallion("health"), "icon_population": medallion("population"),
+    "icon_shield": medallion("shield"), "icon_close": medallion("close"), "icon_overlays": medallion("overlays"),
+}
+SIZE = {"icon_business": 224}   # 78 icons within 6.8 MB: 77 at 256 and this one at 224 (spec 033 §3.4, US-285 gap 5, A)
+NO_OVAL = ("icon_weather_", "icon_star_", "icon_happiness", "icon_health", "icon_population", "icon_shield", "icon_close", "icon_overlays")
+# What is its own light renders with the Standard view transform: AgX pales a bright orange to peach (as the fire, real_effects.py).
+OWN_LIGHT = ("icon_weather_sun", "icon_weather_heatwave", "icon_weather_cloudy", "icon_weather_storm", "icon_flame")
+GLOWS = {"icon_weather_sun": (0xF7B52A, 0.9), "icon_weather_heatwave": (0xF06A1E, 0.9), "icon_weather_cloudy": (0xF7B52A, 0.5),
+         "icon_weather_storm": (0xFFE070, 0.7), "icon_flame": (0xF5B040, 0.6)}
+
+
+# ---------------------------------------------------------------- render
+
+def blur(a, r):
+    for _ in range(3):   # three box blurs ~ a gaussian
+        for axis in (0, 1):
+            c = np.cumsum(np.pad(a, [(r + 1, r) if k == axis else (0, 0) for k in range(2)], mode="constant"), axis=axis)
+            a = (np.take(c, range(2 * r + 1, c.shape[axis]), axis=axis) - np.take(c, range(0, c.shape[axis] - 2 * r - 1), axis=axis)) / (2 * r + 1)
+    return a
+
+
+def post(path, oval, glow_spec):
+    """The contact oval under a good or object; a soft glow around what burns or shines (behind it)."""
+    img = bpy.data.images.load(path)
+    w, h = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)   # rows from the bottom up, linear, straight alpha
+    a = px[:, :, 3].copy()
+    add_a = np.zeros_like(a)
+    add_c = np.zeros((h, w, 3), dtype=np.float32)
+    if oval:
+        rows = np.where(a.max(axis=1) > 0.5)[0]
+        foot = rows.min()
+        band = a[foot:foot + max(4, h // 14), :] > 0.5
+        cols = np.where(band.any(axis=0))[0]
+        cx, rx = (cols.min() + cols.max()) / 2, max(10.0, (cols.max() - cols.min()) * 0.62)
+        ry = max(5.0, rx * 0.2)
+        yy, xx = np.mgrid[0:h, 0:w]
+        d = ((xx - cx) / rx) ** 2 + ((yy - foot - ry * 0.2) / ry) ** 2
+        add_a = 0.32 * np.clip(1.0 - d, 0.0, 1.0) ** 1.5
+        add_c[:] = (0.03, 0.02, 0.012)
+    if glow_spec:
+        hexv, k = glow_spec
+        lum = px[:, :, :3].max(axis=2) * a
+        hot = np.clip((lum - 0.55) / 0.4, 0, 1)
+        g = blur(hot, 9) * k * 1.6
+        g = np.clip(g, 0, 0.85)
+        col = np.array(R.srgb(hexv)[:3], dtype=np.float32)
+        add_c = add_c * add_a[:, :, None] / np.maximum(add_a + g, 1e-6)[:, :, None] + col * (g / np.maximum(add_a + g, 1e-6))[:, :, None]
+        add_a = np.clip(add_a + g, 0, 1)
+    out_a = a + add_a * (1 - a)
+    for c in range(3):
+        px[:, :, c] = np.where(out_a > 1e-6, (px[:, :, c] * a + add_c[:, :, c] * add_a * (1 - a)) / np.maximum(out_a, 1e-6), 0)
+    px[:, :, 3] = out_a
+    img.pixels[:] = px.ravel()
+    img.filepath_raw = path
+    img.save()
+    bpy.data.images.remove(img)
+
+
+def render_icon(name):
+    global CAM
+    sc, cam = RR.start()
+    CAM = cam
+    bpy.context.view_layer.update()   # the camera's matrix is stale until the scene updates
+    R.OUT_DIR = OUT
+    if name in OWN_LIGHT:
+        sc.view_settings.view_transform = "Standard"
+        sc.view_settings.look = "None"
+    objs = S.finish(ICONS[name]())
+    R.ICON_PX = SIZE.get(name, ICON_PX)
+    info = R.frame_icon(sc, cam, name, objs)
+    R.ICON_PX = ICON_PX
+    post(os.path.join(OUT, name + ".png"), not name.startswith(NO_OVAL), GLOWS.get(name))
+    info.update({"name": name, "look": "material"})
+    return info
+
+
+def main():
+    names = NAMES or sorted(ICONS)
+    os.makedirs(OUT, exist_ok=True)
+    path = os.path.join(OUT, "sprites.json")
+    data = json.load(open(path)) if os.path.exists(path) else {"pixelsPerUnit": 1056, "sprites": []}
+    manifest = {s["name"]: s for s in data["sprites"]}
+    for name in names:
+        manifest[name] = render_icon(name)
+        print("rendered", name)
+    data["sprites"] = [manifest[k] for k in sorted(manifest)]
+    with open(path, "w") as f:
+        json.dump(data, f, indent=1)
+        f.write("\n")
+
+
+main()
