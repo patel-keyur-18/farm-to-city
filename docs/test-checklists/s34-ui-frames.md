@@ -32,6 +32,7 @@
     - coins with a green shoot for savings;
     - a little shopfront for Businesses (the HUD button, the Menu row and the hub; the mill's own rows keep the mill).
 - **Fixed:** buffalo and cow milk showed a sack; they now show the milk can.
+- **Fixed by the sprint's review (ADR 0202):** the orange **New**, **Needs you** and **If you wait** tags and the savings and budget slider's caption are a darker orange, so they read at 4.5:1; the sheet ribbon is imported with mipmaps (smoother edge on the phone).
 
 ## Checks
 

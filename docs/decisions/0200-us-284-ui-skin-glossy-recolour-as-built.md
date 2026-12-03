@@ -25,14 +25,14 @@ The owner rejected the material frames after Preview 37. The borders were too th
 
 1. **The skin:** `unity/FarmToCity/Assets/Resources/Art/Ui/ui-skin.json` holds:
    - every UI colour by name (core, buttons and accents, tinted boxes, veils, 14 pie slices), recoloured to A: cream `#F6EBD0`, wood `#7A5230`, ink `#4A3320`, green `#468528`, red `#B8432F`, sand `#E9C27A`, among others;
-   - 33 text-on-face pairs the contrast rule checks;
+   - the text-on-face pairs the contrast rule checks: 32 as built (one was listed twice), 35 after the sprint's review added the orange tag, the suits tags and the slider's caption (ADR 0202);
    - the rendered frames: only `ribbon` (slice 64, 0, 64, 0; face `#8F2B1E`), and `unitPx` 2.
 2. **`Sim.View.Views.UiSkin`** parses the file (pure C#, so `dotnet test` checks it): colours by name, a frame's measured face as a colour, WCAG luminance and contrast, memory by w × h × 4/3. An unknown name throws.
 3. **`UiKit`** reads every colour from the skin at first use. No colour literal is left in `Presentation/Ui/*.cs` or the `GameRoot` partials; the veil fields are renamed `VeilTint*` (`Veil()` is a method).
 4. **The ribbon:** `tools/blender/real_ui.py` now renders `ribbon.png` only (512 × 152, madder cloth with a zari edge). `UiKit.Ribbon` 9-slices it behind every sheet's title with a cream Baloo 2 title; the amber event sheet keeps a plain heading.
 5. **Text:** no outlines anywhere. White titles on green and red buttons are engraved (a 2-unit dark shadow, no blur) and pass 4.5:1 without one.
 6. **The HUD:** cards as today; each round button's word sits on a cream tag (`UiKit.WordTag`, sand-dark edge, ink text); the festival banner green on pale green, the disaster banner in the event colours.
-7. **Fixes found on the way:** the fertiliser chips' effect text wraps, so no chip overflows at 125%; the art check's ballast for the UI is 0.1 MB (was 5.1 MB).
+7. **Fixes found on the way:** the fertiliser chips' effect text wraps, so no chip overflows at 125%; the art check's ballast for the UI is 0.1 MB (was 5.1 MB; 0 since US-285, ADR 0202).
 8. **The 14 material frames are not in the game.** Preview 37's renders were never committed. Spec 033 §3.1, §3.6, §4, §7, AC-1 and the GDD are amended.
 
 ## Measured
@@ -44,7 +44,7 @@ The owner rejected the material frames after Preview 37. The borders were too th
 
 ## Known limits (told to the owner)
 
-- No confirm card was captured: none could be opened in the bot town without spending.
+- No confirm card, away card or generic decision card was captured (AC-9 in part): none could be opened in the bot town without spending or waiting. They are carried to US-286, whose pass covers every card.
 - Points stay at 8, though only one picture is rendered.
 
 ## Tests
@@ -57,10 +57,10 @@ The owner rejected the material frames after Preview 37. The borders were too th
 | AC-6 (no colour outside the skin) | `UiSkinTests.NoColourOutsideTheSkin` (broken once: caught) |
 | AC-7 (no text outline) | `UiSkinTests.NoTextOutline` (broken once: caught) |
 | AC-13 (Baloo 2 and Noto Sans, English only) | `UiSkinTests.FontsAreTheEnglishSet` (broken once: caught) |
-| AC-9 | the golden replay tests (no sim, rule, balance or save change) |
+| AC-12 | the golden replay tests (no sim, rule, balance or save change) |
 
 ## Consequences
 
 - The skin is data, so a later era theme (F19.3) is another palette in the same file.
-- US-285 (the 77 icons) follows; the icon medallions may share the enamel-disc look (ADR 0196).
+- US-285 (the 78 icons, ADR 0201) follows; the icon medallions may share the enamel-disc look (ADR 0196).
 - US-286 (the pass over every screen, Sprint 35) starts from this palette.

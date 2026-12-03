@@ -1,4 +1,4 @@
-# 033. UI restyle: a material interface for the realistic valley
+# 033. UI restyle: a warm glossy interface and realistic icons for the realistic valley
 
 - Status: Approved (the owner, 2026-12-02, at Sprint 32's end). Amended 2026-12-03: US-284's six plan-check gaps, then **the owner's review of Preview 37 and 38 (ADR 0200): today's glossy look kept and recoloured (A), not material frames; the ribbon is the one rendered piece; the HUD's cards stay as today; its round buttons' words on cream tags (W3)**. Dadi's figure is US-287
 - Author: Claude
@@ -53,7 +53,7 @@ The ribbon is the one rendered piece, by `tools/blender/real_ui.py` (Cycles, the
 | --- | --- | --- |
 | `ribbon` | a sheet's title | Madder cloth (`#8F2B1E`, cream title 7.0:1) with notched tails and a gold zari line; 512 × 152, a 9-slice [64, 0, 64, 0] at 2 px a unit (`unitySliceScale` 0.5), 76 units tall, growing if a long title wraps; the subtitle stays on the panel; cards have none (gap 5). An amber warning sheet (spec 027 §7) keeps its amber title instead |
 
-- **The round HUD buttons' words (Preview 38, W3):** each on a cream tag with a sand border across the disc's bottom edge, ink (9:1), the picture lifted 8 units; the state colours are today's (urgent Alerts red, open Overlays green).
+- **The round HUD buttons' words (Preview 38, W3):** each on a cream tag with a sand-dark border across the disc's bottom edge, ink (9:1), the picture lifted 8 units; the state colours are today's (urgent Alerts red, open Overlays green).
 - **The HUD's cards:** today's design and sizes (the owner took none of Preview 38's five compact designs), in the new colours.
 - **Picture tiles and the overlay chooser:** today's look (gap 6's enamel tiles were not taken with the glossy look); a tile's detail in `detail`.
 - **Toasts and Dadi's letter:** today's look; the letter is paper with its thin sand edge (gap 3); a toast's kind is its border's colour (gap 2 needs no accent line without timber).
@@ -79,7 +79,7 @@ Baloo 2 Bold (headings) and Noto Sans Regular and Bold (body) stay; no font file
 
 | Kind | Count | Look |
 | --- | --- | --- |
-| Goods | 33 (`icon_good_*`) | The real thing, rendered with the map's crop and fruit materials, three-quarter view on a clear background, a soft contact oval. Processed goods in what they are sold in: milk in the steel can, curd in a clay pot, ghee in a brass pot, paneer as a block on a steel plate, atta, bran and cattle feed in an open jute sack, rasgulla and laddoo on a thaal, pav on a tray, rusk stacked, straw, green fodder and berseem as tied bundles |
+| Goods | 33 (`icon_good_*`) | The real thing, rendered with the map's crop and fruit materials, three-quarter view on a clear background, a soft contact oval. Processed goods in what they are sold in: milk in the steel can, curd in a clay pot, ghee in a brass pot, paneer as a block on a steel plate, atta, bran and cattle feed in an open jute sack, rasgulla and laddoo on a thaal, pav on a tray, rusk stacked, straw, green fodder, berseem, sorghum and wheat as tied bundles |
 | Tools, animals and objects | 29 (`icon_animal_*`, basket, bell, borewell, business, cart, channel, codex, coin, compost, deed, drip, fertiliser, flame, gear, letter, megaphone, menu, orders, pump, sack, sapling, savings, scroll, seed, solar panel, spray) | A rendered object: a brass bell, a steel cog, **a gold coin** (the owner at Preview 39: gold, not silver). The owner's picks from three each (Preview 39, second round): **the store (`icon_sack`) three jute sacks stacked (T2)**, **savings two stacks of gold coins with a green shoot (S2)**, **businesses a little shopfront with a striped awning (B1, `icon_business`, the HUD button, the Menu row, the hub and every "businesses in general" picture; the mill's own rows keep the mill)**. The cattle full body in three-quarter view from the map's own models (US-285 gap 4, A: the bullock's hump, the buffalo's bulk and the cow's patches tell them apart at 40 units) |
 | Weather | 7 (`icon_weather_*`) | **Rendered realistic weather, no disc** (US-285 gap 1, B): a sun, soft clouds, rain streaks, rime, lightning, on a clear background at today's size, so the HUD's time card keeps its look (ADR 0200) and the mark is not shrunk to fit a disc (40 of 72 units) |
 | Stars | 3 (`icon_star_0` to `_2`) | **Rendered brass stars, no disc** (US-285 gap 2, B): solid polished gold, faded pale matt brass, empty a dark star pressed in; full size, so a rating row at 34 units still reads as stars, not coins |
@@ -157,7 +157,7 @@ HUD: today's cards in the new colours; the round buttons with their words on cre
 | AC-1 | The rendered pieces of §3.1 (the ribbon) are rendered, no larger than 512 px, each with its slice borders, and the manifest matches the files. | `UiSkinTests.EveryFrameIsRenderedAndSliced` (new, Sim.View.Tests) |
 | AC-2 | Every text colour paired with a face colour in the skin has contrast ≥ 4.5:1. | `UiSkinTests.EveryTextPairPasses` |
 | AC-3 | The skin's frames take at most 5 MB (w × h × 4/3) and the 78 icons at most 6.8 MB. | `UiSkinTests.SkinMemoryUnderBudget` |
-| AC-4 | The 78 icons are rendered (`look` is `material`), 256 × 256 (the business icon 224), and the old ones are gone (no icon code left in `render.py`, `SpriteBank.OverlaysIcon` drawn from `icon_overlays`). The health medallion carries no red cross. | `IconArtTests.EveryIconIsMaterial` |
+| AC-4 | The 78 icons are rendered (`look` is `material`), 256 × 256 (the business icon 224), and the old ones are gone (no icon code left in `render.py`, the Overlays picture drawn from `icon_overlays`, `SpriteBank.OverlaysIcon` deleted). The health medallion carries no red cross. | `IconArtTests.EveryIconIsMaterial` |
 | AC-5 | Every icon name the game asks for (goods ids, weather, stars, and every `"icon_…"` literal in the UI and `Sim.View`) exists in the manifest. | `IconArtTests.EveryAskedIconExists` |
 | AC-6 | No colour literal (`Painter.Hex(`, `new Color(`, a `style.backgroundColor` or `color` set from one) is written in the UI's code outside `UiKit` and the skin. | `UiSkinTests.NoColourOutsideTheSkin` |
 | AC-7 | No button title has a text outline. | `UiSkinTests.NoTextOutline` |
@@ -176,15 +176,14 @@ None.
 
 ## 10. Open questions
 
-- Whether 9-slice textures stay crisp at a phone's fractional UI scale (about 1.2×) on the 3-pixel corner studs: looked at in US-284's preview and the Editor at 1.19 and 1.0; if not, the studs move into the frame's inside instead of the border.
+- ~~Whether 9-slice textures stay crisp on the 3-pixel corner studs~~: closed, no studs (the material frames were not taken, ADR 0200); the ribbon's 9-slice looked crisp in the Editor at 1.0 and 1.19.
 - Whether `textShadow` blurs on iOS at small sizes: checked in the Editor, and on the phone at the next Development build.
 - The half-built shop pictures that are faint in lists (F21.4 backlog): US-286 puts a paper plate behind small list pictures; the owner sees it in the preview.
 
 ## 11. Cut first
 
 1. US-286's extra pass on the guide's nudges and toasts' small variants (keep the frames).
-2. The `tab_off` texture (use `tab_on` dimmed).
-3. The medallion for the Overlays button (keep today's code-drawn one).
+2. ~~The `tab_off` texture~~ and ~~the Overlays medallion~~: no longer cuttable (no tab textures were made, ADR 0200; the medallion is built, ADR 0201).
 
 ## 12. The plan
 
