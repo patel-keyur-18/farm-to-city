@@ -1311,5 +1311,5 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-284 | The material frames: `real_ui.py`, 14 frames, `UiSkin`, `UiKit`, the HUD and every builder on the skin | [F21.4](features/F21.4-graphics-redesign.md) | 8 | Should | Built, in the owner's review (glossy recolour A, ribbon, W3 word tags) |
+| US-284 | The material frames: `real_ui.py`, 14 frames, `UiSkin`, `UiKit`, the HUD and every builder on the skin | [F21.4](features/F21.4-graphics-redesign.md) | 8 | Should | Done, approved 2026-12-03 (ADR 0200) |
 | US-285 | The 77 icons: 33 goods, 28 objects, 15 medallions, the Overlays button | [F21.4](features/F21.4-graphics-redesign.md) | 6 | Should | Backlog |
