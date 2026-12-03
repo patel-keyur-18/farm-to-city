@@ -1298,3 +1298,18 @@ The owner takes these up once Sprint 15 is done. **Owner, 2026-10-29: they're bu
 | 35 | `sprint/35-ui-pass` | US-286 the pass over every screen (5); the phase's last Development build if the owner asks | 5 + review | 033 |
 
 The art stories are sized from the inventory ([docs/art/inventory.md](../art/inventory.md)) and were sized again after the pick (spec 032 §12, ADR 0180: 55 points over Sprints 30 to 33; Phase 4 starts about three sprints later than ADR 0172 planned). Sprint 30 opens with the device check (one Development build, both frame-time p95s and memory on the iPhone); a GPU p95 over 11 ms means Option A (no baked shadows). The phase's last art build reads both p95s again (ADR 0172 §8).
+
+## Sprint 34 · Phase 3.5 · Ad hoc (the UI restyle: the material frames and the 77 icons; spec 033; ADR 0194)
+
+- **Status:** Started 2026-12-03 on the owner's word. US-284's plan check done 2026-12-03; its gaps are closed one per message before any render or UI code.
+- **Branch:** `sprint/34-ui-frames`, from `main` after PR #44 (`f6b282f0`)
+- **Goal:** The HUD and every sheet, card and toast drawn in rendered timber, paper, enamel and brass (14 frames, flat insides), and the 77 icons as rendered objects and medallions. Art and UX only: no sim, rule, balance or save change; goldens don't move; no new shaders or lights.
+- **Points:** 14 = US-284 8, US-285 6
+- **Spec:** 033 (approved 2026-12-02, not reviewed again)
+- **Device build:** No Development build unless the owner asks
+- **Milestone and labels:** `Phase 3.5 · Ad hoc`; `type:feature`, `type:adr`; `area:ui`, `area:art`, `area:tooling`; `documentation`
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-284 | The material frames: `real_ui.py`, 14 frames, `UiSkin`, `UiKit`, the HUD and every builder on the skin | [F21.4](features/F21.4-graphics-redesign.md) | 8 | Should | In progress (plan check done) |
+| US-285 | The 77 icons: 33 goods, 28 objects, 15 medallions, the Overlays button | [F21.4](features/F21.4-graphics-redesign.md) | 6 | Should | Backlog |
