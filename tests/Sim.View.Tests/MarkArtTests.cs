@@ -11,11 +11,11 @@ namespace Sim.View.Tests
     /// <summary>The map's code-drawn pictures and markers, rendered at 8x (US-281, spec 032 §3.13).</summary>
     public class MarkArtTests
     {
-        private sealed class Row { public int W, H; public double PivotX, PivotY, Ppu; }
+        internal sealed class Row { public int W, H; public double PivotX, PivotY, Ppu; }
 
-        private static string ArtDir => Path.Combine(ViewKit.RepoRoot, "unity", "FarmToCity", "Assets", "Resources", "Art", "Blender");
+        internal static string ArtDir => Path.Combine(ViewKit.RepoRoot, "unity", "FarmToCity", "Assets", "Resources", "Art", "Blender");
 
-        private static Dictionary<string, Row> Rows()
+        internal static Dictionary<string, Row> Rows()
         {
             using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(ArtDir, "sprites.json")));
             double manifest = doc.RootElement.GetProperty("pixelsPerUnit").GetDouble();
@@ -28,7 +28,7 @@ namespace Sim.View.Tests
         }
 
         /// <summary>A PNG's width and height, from its header.</summary>
-        private static (int, int) PngSize(string name)
+        internal static (int, int) PngSize(string name)
         {
             byte[] b = new byte[24];
             using (FileStream f = File.OpenRead(Path.Combine(ArtDir, name + ".png"))) f.ReadExactly(b, 0, 24);
