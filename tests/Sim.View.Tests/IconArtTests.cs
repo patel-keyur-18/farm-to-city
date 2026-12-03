@@ -87,15 +87,11 @@ namespace Sim.View.Tests
                 {
                     string n = m.Groups[1].Value;
                     bool drawn = cases.Contains(n) || sprites.Contains(n) || icons.ContainsKey("icon_" + n) || icons.ContainsKey("icon_good_" + n)
-                                 || n == "people" || n.StartsWith("person_") || n.StartsWith("place_") || NoPictureYet.Contains(n);
+                                 || n == "people" || n.StartsWith("person_") || n.StartsWith("place_");
                     if (!drawn) missing.Add(Path.GetFileName(file) + " Icon " + n);
                 }
             Assert.That(missing, Is.Empty);
         }
-
-        // Sheet headers that draw no picture since Sprints 23 and 25 (the building-materials sheet, a manager's report), found by the
-        // Sprint 34 review and left to the owner (ADR 0202). Nothing else may join this list unnoticed.
-        private static readonly string[] NoPictureYet = { "brick", "chart" };
 
         private static IEnumerable<string> Sprites()
         {

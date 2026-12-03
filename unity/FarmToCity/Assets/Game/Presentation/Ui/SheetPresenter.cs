@@ -142,7 +142,8 @@ namespace Game.Presentation.Ui
                 case "coin": return IconBank.Coin;
                 case "business": return IconBank.Business; // businesses in general: the hub, the Menu row, a goal (spec 033 §3.4, the owner's B1)
                 case "savings": return SpriteBank.Rendered("icon_savings") ?? IconBank.Coin; // the savings deposit (spec 019 §3.5)
-                case "menu": return IconBank.Ledger;
+                case "menu": case "chart": return IconBank.Ledger; // chart: a manager's report, the red ledger (the owner, ADR 0202)
+                case "brick": return SpriteBank.Rendered("brick_kiln_s") ?? SpriteBank.Hut; // building materials: the kiln's picture (the owner, ADR 0202)
                 case "megaphone": return SpriteBank.Rendered("icon_megaphone") ?? IconBank.Coin; // a shop's marketing (spec 028 §3.10)
                 case "scroll": return SpriteBank.Rendered("icon_scroll"); // the Chronicle (spec 029) and a contract
                 case "alert": return IconBank.Bell;
