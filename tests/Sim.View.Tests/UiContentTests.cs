@@ -37,6 +37,13 @@ namespace Sim.View.Tests
             Assert.That((w.Style("sun").MultiplyAlpha, w.Style("rain").MultiplyAlpha, w.Style("heavy_rain").MultiplyAlpha, w.Style("storm").MultiplyAlpha),
                 Is.EqualTo((0.08f, 0.4f, 0.52f, 0.6f)), "the other grades unchanged");
             Assert.That(Assert.Throws<ContentException>(() => UiLoader.Load(Good().Replace("\"rime\": 0.95", "\"rime\": 1.2"))).FieldPath, Is.EqualTo("ui.weatherLook.weathers.frost.rime"));
+            // Every field of all seven, as approved in Preview 36 (the four unchanged weathers as approved on 2026-10-30).
+            using System.Text.Json.JsonDocument file = System.Text.Json.JsonDocument.Parse(Good());
+            using System.Text.Json.JsonDocument approved = System.Text.Json.JsonDocument.Parse(Approved);
+            Assert.That(System.Text.Json.JsonElement.DeepEquals(file.RootElement.GetProperty("weatherLook").GetProperty("weathers"), approved.RootElement), Is.True,
+                "ui.json's weathers are the approved ones");
         }
+
+        private const string Approved = @"{""sun"":{""multiply"":[1.0,0.81,0.56],""multiplyAlpha"":0.08,""saturation"":1.06,""brightness"":1.05},""cloudy"":{""multiply"":[0.725,0.765,0.8],""multiplyAlpha"":0.3,""saturation"":0.88,""brightness"":0.98,""clouds"":{""count"":6,""alpha"":0.3,""speed"":14}},""rain"":{""multiply"":[0.557,0.62,0.671],""multiplyAlpha"":0.4,""saturation"":0.92,""brightness"":0.95,""clouds"":{""count"":5,""alpha"":0.12,""speed"":22},""streaks"":{""count"":220,""alpha"":0.35,""length"":16,""slant"":0.18,""speed"":820,""width"":1.1,""gust"":0}},""heavy_rain"":{""multiply"":[0.463,0.529,0.604],""multiplyAlpha"":0.52,""saturation"":0.82,""brightness"":0.92,""streaks"":{""count"":420,""alpha"":0.42,""length"":22,""slant"":0.22,""speed"":1050,""width"":1.2,""gust"":0},""splashesPerSecond"":70,""mist"":[0.78,0.816,0.847],""mistAlpha"":0.14},""storm"":{""multiply"":[0.345,0.396,0.478],""multiplyAlpha"":0.6,""saturation"":0.78,""brightness"":0.92,""clouds"":{""count"":5,""alpha"":0.18,""speed"":40},""streaks"":{""count"":380,""alpha"":0.4,""length"":22,""slant"":0.35,""speed"":1100,""width"":1.2,""gust"":0.15},""splashesPerSecond"":50,""glow"":{""peak"":0.32,""riseSeconds"":0.4,""fadeSeconds"":1.0,""minGap"":15,""maxGap"":25}},""heatwave"":{""multiply"":[1.0,0.82,0.6],""multiplyAlpha"":0.25,""overlay"":[1.0,0.824,0.604],""overlayAlpha"":0,""saturation"":0.9,""brightness"":1.08,""haze"":0.06,""shimmer"":1.2},""frost"":{""multiply"":[0.82,0.88,0.96],""multiplyAlpha"":0.3,""overlay"":[0.914,0.945,0.984],""overlayAlpha"":0.04,""saturation"":0.82,""brightness"":1.02,""rime"":0.95}}";
     }
 }

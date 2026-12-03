@@ -95,7 +95,7 @@ namespace Game.Presentation.Art
             return (v == 0 ? null : Rendered(baseName + "_" + v)) ?? Rendered(baseName);
         }
 
-        /// <summary>Every rendered sprite's name, each river and canal frame its own (the Editor check that each state has its render; the art check's preload).</summary>
+        /// <summary>Every rendered sprite's name, each river and canal frame its own (the art check's preload).</summary>
         public static IEnumerable<string> RenderedNames { get { LoadManifest(); return _rendered.Keys; } }
 
         // ---- ground ----

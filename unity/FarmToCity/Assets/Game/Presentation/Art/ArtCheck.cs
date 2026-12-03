@@ -17,7 +17,7 @@ namespace Game.Presentation.Art
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
         private static int _on = -1;
 
-        /// <summary>Whether the stand-ins are on (read once from the saved switch; the panel's button flips it for the next launch).</summary>
+        /// <summary>Whether the art check is on (read once from the saved switch; the panel's button flips it for the next launch).</summary>
         public static bool On
         {
             get { if (_on < 0) _on = PlayerPrefs.GetInt(Pref, 0); return _on == 1; }

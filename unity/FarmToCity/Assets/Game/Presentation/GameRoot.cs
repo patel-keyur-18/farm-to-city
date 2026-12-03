@@ -103,7 +103,7 @@ namespace Game.Presentation
 
             CardVm first = LoadTown(); // the saved town, a backup after a crash, or a new town (spec 007 §3.3)
             BuildScene();
-            if (Art.ArtCheck.On) StartCoroutine(Art.ArtCheck.LoadBallast()); // the device check's memory ballast (US-283; Development builds only)
+            if (Art.ArtCheck.On) StartCoroutine(Art.ArtCheck.LoadBallast()); // the art check: every real picture plus a small ballast (spec 032 §3.5; Development builds only)
             RestoreCamera();
             Refresh(false);
             if (first != null) ShowCard(first, _ => AskWhichToRun());

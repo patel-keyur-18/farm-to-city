@@ -7,7 +7,8 @@ namespace Sim.View.Tests
     /// <summary>A fire's flames on the map flicker through 8 rendered frames (US-282, spec 032 §3.14, AC-37).</summary>
     public class FireFlickerTests
     {
-        // AC-37: one frame every tenth of a second, each the next of 8 in a loop; eight fires lit together all show different frames.
+        // AC-37: one frame every tenth of a second, each the next of 8 in a loop; eight fires with consecutive ids all show different frames, and
+        // a house and a business of the same id differ.
         [Test]
         public void LoopIsEightFramesAtTenOutOfStep()
         {
@@ -21,6 +22,8 @@ namespace Sim.View.Tests
             }
             foreach (float t in new[] { 0f, 1.23f, 60f, 3600.5f })
                 Assert.That(Enumerable.Range(0, 8).Select(k => FireFlicker.Frame(t, k, false)).Distinct().Count(), Is.EqualTo(8), "eight fires out of step at " + t);
+            foreach (long id in new long[] { 1, 4, 5, 12 }) // a house and a business of the same id (the business's key is negated)
+                Assert.That(FireFlicker.Frame(2.05f, id, false), Is.Not.EqualTo(FireFlicker.Frame(2.05f, -id, false)), "house and business " + id + " out of step");
             Assert.That(Enumerable.Range(0, 8).Select(FireFlicker.Picture), Is.EqualTo(Enumerable.Range(0, 8).Select(i => "fire_flames_" + i)));
         }
 
