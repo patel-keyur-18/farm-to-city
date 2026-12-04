@@ -1,0 +1,62 @@
+# Sprint 35 build: the pass over every screen
+
+- **Build:** none made this sprint (the owner asks for a Development build when wanted). Use this list on the next build that contains Sprint 35 (from `main` after its pull request).
+- **Device:** iPhone 13, iOS version: not given
+- **Tested by / date:** not yet. The Editor rows were checked on 2026-12-04 in a copy of the Village bot town (scripted touch; the Township reached on the developer panel for the overlays).
+- **How to install:** `how-to-build-ios.md`. Quit Xcode before building.
+
+## Before you install: keep your town safe
+
+1. In the old app: Menu → Settings → **Export**. Keep that copy.
+2. **Install over the old app. Don't delete it first.**
+3. This sprint changes no save, no rule and no content number. Your town loads as it is.
+
+## What this build changes (story by story)
+
+- **The pass over every screen (US-286, ADR 0203).** Every sheet, card, toast, the letter, the away card and the *Why?* sheet were checked in the Sprint 34 skin at the three text sizes. What changed:
+  - **Pictures in lists sit on a paper plate.** A building, stall, machine or place shown in a list (picture tiles, a row's picture, a card's choices) has a round cream plate behind it, so pale pictures no longer fade into the sheet. Icons, portraits and stars stay bare.
+  - **Locked tiles are readable.** A tile you can't use yet (for example in Equipment or Start a business) is no longer half-transparent. It shows a pale grey face, its picture faded, its title and its reason in full-strength text. Taps on it still do nothing.
+  - **The overlay chooser** (from the Township): names and subtitles in dark ink; a layer not open yet (Crime) takes the locked look and still opens its key with the reason.
+  - **The overlay key** sits on the left, just past Collect all, so it no longer hides the Businesses button.
+- **Dropped:** Dadi's figure beside her letter (US-287, ADR 0204). The letter is unchanged.
+
+## Checks
+
+| # | What to try | What to expect | Device only | Result |
+| --- | --- | --- | --- | --- |
+| 1 | Open the app with your town | It loads as it was, nothing lost, no errors | | Editor ✓ (a copy of the Village bot town) |
+| 2 | Menu → Store, Equipment, Businesses → Start a business | Each map picture in a list on its cream plate; icons bare | | Editor ✓ (`s35-286-store.png`, `s35-286-equipment-locked.png`, `s35-286-businesses-start.png`) |
+| 3 | A tile you can't use yet (Equipment: the tractor before the Village, a business not open yet) | Grey face, faded picture, its reason readable; a tap does nothing | | Editor ✓ (`s35-286-equipment-locked.png`) |
+| 4 | From the Township: the Overlays button | The chooser's text dark and clear; Crime locked-looking, its tap opens its key with the reason | | Editor ✓ (`s35-286-overlay-chooser.png`, `s35-286-overlay-crime.png`) |
+| 5 | Pick Land value, then tap an acre | The key on the left past Collect all, Businesses fully visible; the acre's card beside the acre | | Editor ✓ (`s35-286-overlay-key.png`) |
+| 6 | A decision card, a confirm card (the godown), a hold card (Let go), the budget card, a *Why?* | The Sprint 34 skin, nothing spills, text readable | | Editor ✓ (`s35-286-decision-card.png`, `confirm-card`, `hold-card`, `budget-card`, `why`) |
+| 7 | Come back after a day away | The away card, then Dadi's pages one by one | | Editor ✓ (`s35-286-away-card.png`, `s35-286-letter.png`) |
+| 8 | Settings → Text size: Small, Normal, Large | Every sheet fits; at Large only "Borrow from the Village moneylender" wraps to two lines (accepted) | | Editor ✓ (`SheetLayoutCheck` 86 sheets, 0 problems at 80/100/125%; `s35-286-equipment-80.png`, `-125.png`, `s35-286-businesses-125.png`) |
+| 9 | Press and hold a green button | It presses in; releasing opens what it opens | | Editor ✓ (`s35-286-pressed.png`) |
+| 10 | An event card | The amber card in the skin | | **Not captured in the Editor** (none rolled; events are random; unchanged since Sprint 24) |
+| 11 | Settings → Your towns: switch towns | The town veil, readable | | **Not captured in the Editor** (needs a second town; unchanged since Sprint 29) |
+| 12 | Judge the plates and locked tiles on the real screen, by day and at night | The plates look like part of the sheet, not stickers; the locked reason reads in sunlight | **Device only** | |
+| 13 | Developer panel → frame check at the default view | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms | **Device only** | |
+| 14 | Developer panel → **Golden replays** | ALL PASS (no sim change) | **Device only** | |
+
+## What to report
+
+- Any sheet where text spills, overlaps or is hard to read, with the text size you use.
+- Any picture in a list that still looks faint, or a plate that looks wrong.
+- The frame-check numbers and the golden replays' result, if you run them.
+
+## Tests
+
+(2026-12-04; filled at the sprint's end)
+
+| Project | Result |
+| --- | --- |
+| `dotnet build` | |
+| `Sim.Core.Tests` (not Balance, not Perf) | |
+| `Sim.Core.Tests` Perf (alone) | |
+| `Sim.Core.Tests` Balance | |
+| `Sim.View.Tests` | |
+| `Game.Services.Tests` | |
+| `SpriteSizeCheck` | 0 problems (US-286) |
+| `SheetLayoutCheck` | 86 sheets, 0 problems at 80, 100 and 125% (US-286) |
+| `RenderStats` | no metric over 10% (US-286: all 1,181, village 640, farm 205, with a sheet 1,323 draw calls) |
