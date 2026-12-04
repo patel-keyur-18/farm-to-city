@@ -1,0 +1,60 @@
+using Sim.Core.Farm;
+using Sim.Core.Finance;
+
+namespace Sim.Core.Commands
+{
+    /// <summary>
+    /// Names the founder and the town from the naming card (spec 034 §3.1): free, once. The names are tidied first. That the town's name differs
+    /// from the other town's is the app's check (the other town is another save), made before the command.
+    /// </summary>
+    public sealed class NameTown : TimedCommand
+    {
+        public string Founder { get; }
+        public string Town { get; }
+
+        public NameTown(long at, string founder, string town) : base(at) { Founder = founder; Town = town; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            if (sim.State.Farm == null || sim.Config.Game.Naming == null) return CommandResult.Reject(RejectReason.InvalidArgument);
+            FounderState s = sim.State.Farm.Founder;
+            if (s.Name != null) return CommandResult.Reject(RejectReason.AlreadyNamed);
+            string founder = NamingRules.Tidy(Founder), town = NamingRules.Tidy(Town);
+            if (NamingRules.Check(sim.Config.Game.Naming, founder) != NameProblem.None || NamingRules.Check(sim.Config.Game.Naming, town) != NameProblem.None)
+                return CommandResult.Reject(RejectReason.InvalidName);
+            s.Name = founder;
+            s.TownName = town;
+            return CommandResult.Ok;
+        }
+    }
+
+    /// <summary>
+    /// The one paid rename of the founder or the town (spec 034 §3.1): the cost × the price index from the wallet into 5290 Name changes,
+    /// never on credit; then the name is set for good.
+    /// </summary>
+    public sealed class Rename : TimedCommand
+    {
+        public bool Town { get; }
+        public string Name { get; }
+
+        public Rename(long at, bool town, string name) : base(at) { Town = town; Name = name; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            if (sim.State.Farm == null || sim.Config.Game.Naming == null) return CommandResult.Reject(RejectReason.InvalidArgument);
+            FounderState s = sim.State.Farm.Founder;
+            if (s.Name == null) return CommandResult.Reject(RejectReason.NotNamed);
+            if (Town ? s.TownRenameUsed : s.RenameUsed) return CommandResult.Reject(RejectReason.RenameUsed);
+            string name = NamingRules.Tidy(Name);
+            if (NamingRules.Check(sim.Config.Game.Naming, name) != NameProblem.None) return CommandResult.Reject(RejectReason.InvalidName);
+            long cost = NamingRules.RenameCost(sim, Town);
+            if (!sim.State.Ledger.CanAfford(cost)) return CommandResult.Reject(RejectReason.InsufficientFunds);
+            if (cost > 0)
+                sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, Town ? "ledger.renameTown" : "ledger.renameFounder", "founder",
+                    new Posting(Account.NameChanges, cost), new Posting(Account.Cash, -cost));
+            if (Town) { s.TownName = name; s.TownRenameUsed = true; }
+            else { s.Name = name; s.RenameUsed = true; }
+            return CommandResult.Ok;
+        }
+    }
+}

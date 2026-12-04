@@ -31,6 +31,9 @@ namespace Sim.View.Views
         /// <summary>"Town 2" once a second town exists, else null (spec 031 §3: the time card leads with it). The presentation sets it.</summary>
         public string TownName { get; set; }
 
+        /// <summary>The open town's save slot (spec 031): its name is read from the sim, the other town's from <see cref="Towns"/>.</summary>
+        public int OpenSlot { get; set; } = 1;
+
         /// <summary>The towns' rows as Settings shows them, for the *Why?* of a row (the presentation sets it when it builds the sheet).</summary>
         public System.Collections.Generic.IReadOnlyList<TownInfo> Towns { get; set; }
 

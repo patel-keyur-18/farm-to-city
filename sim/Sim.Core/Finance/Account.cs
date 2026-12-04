@@ -115,6 +115,9 @@ namespace Sim.Core.Finance
         /// <summary>Property and business insurance's premiums, charged at the close (spec 027 §3.6, schema 22): outside farm profit.</summary>
         InsurancePremiums = 5287,
 
+        /// <summary>The one paid rename of the founder or the town (spec 034 §3.1, schema 26): with living costs, outside farm profit.</summary>
+        NameChanges = 5290,
+
         /// <summary>The founder's gifts to the village: the school, its upkeep, adult classes (spec 018, ADR 0095 §5). Outside farm profit.</summary>
         GiftsToVillage = 5260,
         Rent = 5300,
@@ -195,6 +198,7 @@ namespace Sim.Core.Finance
             Account.InsuranceClaims, Account.InsuranceClaimsReceived, Account.CropInsurancePremiums, Account.InsurancePremiums, Account.ContractSettlement,
             Account.TradePayable, Account.OutsideEquity, Account.OutsideDrawings, // spec 028 (save schema 23)
             Account.Marketing, Account.BadDebt, // spec 028 §3.10 (save schema 24)
+            Account.NameChanges, // spec 034 (save schema 26)
         };
 
         /// <summary>
@@ -223,6 +227,7 @@ namespace Sim.Core.Finance
                 case Account.InsuranceClaims: case Account.InsuranceClaimsReceived: case Account.CropInsurancePremiums: case Account.InsurancePremiums: case Account.ContractSettlement: return 22;
                 case Account.TradePayable: case Account.OutsideEquity: case Account.OutsideDrawings: return 23;
                 case Account.Marketing: case Account.BadDebt: return 24;
+                case Account.NameChanges: return 26;
                 default: return 0;
             }
         }

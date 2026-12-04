@@ -114,6 +114,7 @@ namespace Game.Presentation
             StartSession(_lastSyncWall);
             _alignPending = true;
             _choosing = RunOne.MustChoose(Sim); // held until the player chooses (AskWhichToRun)
+            _naming = MustName(); // held until the town is named (AskNames)
             if (o == null || o.State == null) { SaveNow(); RefreshTownName(); } // the first save of a new town
             if (o != null && o.MigratedMap) { PlayerPrefs.DeleteKey(CamKey(_slot, "x")); PlayerPrefs.DeleteKey(CamKey(_slot, "y")); PlayerPrefs.DeleteKey(CamKey(_slot, "h")); } // spec 010 §3.4
             if (o == null) return null;
@@ -137,6 +138,7 @@ namespace Game.Presentation
         /// <summary>A town saved before the one-business rule asks which business to keep running (a card with no way round it), then goes on.</summary>
         private void AskWhichToRun()
         {
+            if (MustName()) { AskNames(); return; } // a town is named first, then the rest of its cards (spec 034 §3.1)
             if (!RunOne.MustChoose(Sim)) { _choosing = false; return; }
             _choosing = true;
             ShowCard(RunOne.Card(_ctx), id =>
@@ -150,6 +152,43 @@ namespace Game.Presentation
                 _choosing = false;
                 Toast(RunOne.Kept(_ctx, keep.BusinessId, stopped));
             });
+        }
+
+        // ---- the names (spec 034 §3.1, US-288) ----
+
+        /// <summary>True from loading or starting a town without names until it is named: no time passes meanwhile, and the letter waits.</summary>
+        private bool _naming;
+
+        private bool MustName() { return Sim.Config.Game.Naming != null && !global::Sim.Core.Farm.NamingRules.Named(Sim); }
+
+        /// <summary>The naming card, free: a new town's before Dadi's letter, an older town's once at its load.</summary>
+        private void AskNames()
+        {
+            _naming = true;
+            RefreshTownName(); // the other town's name, which this one must not share
+            _safeRoot.schedule.Execute(() => _sheet.NameCard(NamingCard.New(_ctx), vm => NamingCard.Check(_ctx, vm), (field, roll) => NamingCard.Suggest(_ctx, field, roll), vm =>
+            {
+                Run(new[] { NamingCard.Command(vm, Sim.State.Clock.SimTime) });
+                _naming = MustName();
+                RefreshTownName();
+                if (_naming) { AskNames(); return; }
+                SaveNow(); // the summary carries the town's name for the other town's rows and notifications
+                Refresh(false);
+                AskWhichToRun();
+            }, null));
+        }
+
+        /// <summary>The one paid rename of the founder or the town (spec 034 §3.1), from its row.</summary>
+        private void AskRename(bool town)
+        {
+            RefreshTownName();
+            _safeRoot.schedule.Execute(() => _sheet.NameCard(NamingCard.Rename(_ctx, town), vm => NamingCard.Check(_ctx, vm), (field, roll) => NamingCard.Suggest(_ctx, field, roll), vm =>
+            {
+                Run(new[] { NamingCard.Command(vm, Sim.State.Clock.SimTime) });
+                RefreshTownName();
+                SaveNow();
+                Refresh(false);
+            }, null));
         }
 
         private Simulation NewTownSim()
@@ -396,6 +435,7 @@ namespace Game.Presentation
                 AskSwitch(int.Parse(id.Substring(SettingsIds.TownSwitchPrefix.Length)));
                 return true;
             }
+            if (id == NamingCard.RenameFounderId || id == NamingCard.RenameTownId) { AskRename(id == NamingCard.RenameTownId); return true; }
             switch (id)
             {
                 case SettingsIds.SaveNow:
@@ -466,6 +506,8 @@ namespace Game.Presentation
             _lastSyncWall = WallNow();
             Sim = NewTownSim();
             ResetTown(focus: true);
+            _naming = MustName();
+            AskWhichToRun(); // the naming card first (spec 034 §3.1)
         }
 
         private void ImportTown(string name)

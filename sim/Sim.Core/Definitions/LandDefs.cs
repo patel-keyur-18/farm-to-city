@@ -550,6 +550,9 @@ namespace Sim.Core.Definitions
         /// <summary>Supervisors, accidents, conflicts and associations (spec 028 §3.9, <c>content/workplace.json</c>), with the benefits, or null.</summary>
         public WorkplaceDef Workplace { get; internal set; }
 
+        /// <summary>The founder's and the town's names (spec 034 §4), with the people; null without them.</summary>
+        public NamingDefs Naming { get; internal set; }
+
         public GameDefs(IReadOnlyList<SoilDef> soils, IReadOnlyList<DrainageDef> drainages, LandDef land, MapDef map,
             IReadOnlyList<BuildingDef> buildings, StartDef start, LedgerDef ledger, MarketDefs market, FarmDefs farm, CreditDefs credit = null,
             PeopleDefs people = null, OnboardingDefs onboarding = null, LivestockDefs livestock = null, PopulationDefs population = null)

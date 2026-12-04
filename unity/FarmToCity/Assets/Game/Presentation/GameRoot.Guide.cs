@@ -44,7 +44,7 @@ namespace Game.Presentation
 
         private void MaybeOpenLetter()
         {
-            if (_letterOpen || _celebrating || _sheet.IsOpen || _sheet.OverlayOpen || _placeBar != null) return;
+            if (_letterOpen || _celebrating || _naming || _sheet.IsOpen || _sheet.OverlayOpen || _placeBar != null) return; // the naming card comes before Dadi's letter (spec 034 §3.1)
             string id = _guide.Next(Sim);
             if (id != null) ShowLetter(id, reading: false);
         }

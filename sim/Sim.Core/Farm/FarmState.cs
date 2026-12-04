@@ -453,6 +453,17 @@ namespace Sim.Core.Farm
         public long HomeUseSeason { get; internal set; }
         public long GardenHomeUseSeason { get; internal set; }
 
+        /// <summary>The founder's and the town's names (spec 034 §3.1, save schema 26): null until the naming card is answered.</summary>
+        public string Name { get; internal set; }
+        public string TownName { get; internal set; }
+
+        /// <summary>The one paid rename of each, used.</summary>
+        public bool RenameUsed { get; internal set; }
+        public bool TownRenameUsed { get; internal set; }
+
+        /// <summary>The save schema the names arrived in (spec 034).</summary>
+        public const int NamesSchema = 26;
+
         internal FounderState Clone() { return (FounderState)MemberwiseClone(); }
 
         internal void WriteTo(IStateWriter h)
@@ -477,11 +488,18 @@ namespace Sim.Core.Farm
             h.WriteFixed(AllowanceSum);
             h.WriteLong(HomeUseSeason);
             h.WriteLong(GardenHomeUseSeason);
+            if (h.Hashing ? Name != null : !(h is SaveWriter s26 && s26.Schema < NamesSchema)) // schema 26; hashed once named
+            {
+                h.WriteString(Name ?? "");
+                h.WriteString(TownName ?? "");
+                h.WriteBool(RenameUsed);
+                h.WriteBool(TownRenameUsed);
+            }
         }
 
         internal static FounderState ReadFrom(SaveReader r)
         {
-            return new FounderState
+            var s = new FounderState
             {
                 ColdSeconds = r.ReadLong(), DietPlan = r.ReadRef(ContentTable.DietPlan), PreviousPlan = r.ReadRef(ContentTable.DietPlan),
                 AutoSubsistence = r.ReadBool(), DayStart = r.ReadLong(), WorkHours = r.ReadRef(ContentTable.WorkHours),
@@ -490,6 +508,15 @@ namespace Sim.Core.Farm
                 MedicineDay = r.ReadLong(), DayLabourHours = r.ReadFixed(), NutritionSum = r.ReadFixed(), AllowanceSum = r.ReadFixed(),
                 HomeUseSeason = r.ReadLong(), GardenHomeUseSeason = r.ReadLong(),
             };
+            if (r.Schema >= NamesSchema)
+            {
+                string name = r.ReadString(), town = r.ReadString();
+                s.Name = name.Length == 0 ? null : name;
+                s.TownName = town.Length == 0 ? null : town;
+                s.RenameUsed = r.ReadBool();
+                s.TownRenameUsed = r.ReadBool();
+            }
+            return s;
         }
     }
 }

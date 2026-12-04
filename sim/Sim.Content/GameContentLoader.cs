@@ -40,6 +40,7 @@ namespace Sim.Content
             int house = buildings.FindIndex(b => b.Id == PopulationDefs.HouseId);
             PopulationDefs population = house < 0 || people == null ? null : LoadPopulation(read("population.json"), house, market, onboarding);
             var game = new GameDefs(soils, drainages, land, map, buildings, start, ledger, market, farm, credit, people, onboarding, livestock, population);
+            if (people != null) game.Naming = LoadNaming(read("naming.json")); // the founder's and the town's names come with the people (spec 034 §4)
             // Businesses come with citizens (a worker is one, spec 016 §3.6).
             if (population != null) game.Businesses = LoadBusinesses(read("businesses.json"), market, onboarding);
             // Shops come with a shop type among the businesses (spec 017), after the map's places they stand round.

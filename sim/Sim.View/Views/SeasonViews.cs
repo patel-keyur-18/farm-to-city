@@ -251,7 +251,7 @@ namespace Sim.View.Views
                 case Account.LandRentReceived: return "land";
                 case Account.BusinessDrawingsIncome: return "business";
                 case Account.InterestOnSavings: return "savings";
-                case Account.DayLabourEarnings: case Account.LivingCosts: case Account.HealthCosts: return "person_founder";
+                case Account.DayLabourEarnings: case Account.LivingCosts: case Account.HealthCosts: case Account.NameChanges: return "person_founder";
                 case Account.SeedsAndPlanting: return "field";
                 case Account.FertiliserAndSpraying: return "compost";
                 case Account.TransportAndSelling: return "cart";

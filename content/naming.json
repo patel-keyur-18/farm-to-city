@@ -1,0 +1,11 @@
+{
+  "minLength": 2,
+  "maxLength": 16,
+  "founderRenameCost": 5000,
+  "townRenameCost": 20000,
+  "townSuggestions": [
+    "Kesarpur", "Neelgaon", "Amla Ghat", "Sonbagh", "Hariyali Ghat", "Chandanwadi", "Mor Kheda", "Kamalkund", "Saras Kheda", "Gulabgarh",
+    "Pipalwadi", "Ambawadi", "Dhanigaon", "Rajhans Ghat", "Nimbuwadi", "Basant Kheda", "Tarabagh", "Madhu Ghat", "Jamunkheda", "Sundarbagh",
+    "Bakulgaon", "Champawadi", "Kusumkund", "Ratanghat", "Indradhanu Ghat", "Shantigram", "Mehndi Kheda", "Kanakkund", "Hiranwadi", "Panch Pipal"
+  ]
+}

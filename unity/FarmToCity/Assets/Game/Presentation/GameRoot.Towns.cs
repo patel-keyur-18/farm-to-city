@@ -51,7 +51,7 @@ namespace Game.Presentation
         /// <summary>A fresh view context for the open town, with its name on it (every rebuild must, or the time card loses "Town 2 ·").</summary>
         private void NewContext()
         {
-            _ctx = new ViewContext(Sim, _strings, _fmt, _ui);
+            _ctx = new ViewContext(Sim, _strings, _fmt, _ui) { OpenSlot = _slot };
             RefreshTownName();
         }
 
@@ -60,13 +60,24 @@ namespace Game.Presentation
             int towns = 0;
             for (int slot = 1; slot <= SaveService.Slots; slot++) if (slot == _slot || SaveService.SlotHasTown(SavesFolder, slot)) towns++;
             _twoTowns = towns > 1;
-            _ctx.TownName = _twoTowns ? SettingsSheet.TownName(_ctx, _slot) : null;
+            _ctx.OpenSlot = _slot;
+            _ctx.Towns = TownRows();
+            _ctx.TownName = SettingsSheet.HudTownName(_ctx, _twoTowns); // the town's name once named, else "Town 2" beside a second (spec 034 §3.1)
         }
 
         /// <summary>The Settings sheet's info with the towns' rows: the open town read from itself, the other from its <c>summary.json</c>.</summary>
         private SettingsInfo InfoWithTowns()
         {
             SettingsInfo info = Info();
+            List<TownInfo> towns = TownRows();
+            info.Towns = towns;
+            _ctx.Towns = towns;
+            return info;
+        }
+
+        /// <summary>Each slot's row: the open town read from itself, the other from its <c>summary.json</c> (its name too, spec 034).</summary>
+        private List<TownInfo> TownRows()
+        {
             var towns = new List<TownInfo>();
             for (int slot = 1; slot <= SaveService.Slots; slot++)
             {
@@ -74,12 +85,10 @@ namespace Game.Presentation
                 if (slot == _slot) s = TownSummary.Of(Sim, WallNow());
                 else if (SaveService.SlotHasTown(SavesFolder, slot)) s = SavesFor(slot).ReadSummary();
                 var t = new TownInfo { Slot = slot, Exists = s != null, Open = slot == _slot };
-                if (s != null) { t.EraId = s.Era; t.Day = s.Day; t.NetWorth = s.NetWorth; t.SavedWallUtc = s.SavedWallUtc; }
+                if (s != null) { t.EraId = s.Era; t.Day = s.Day; t.NetWorth = s.NetWorth; t.SavedWallUtc = s.SavedWallUtc; t.Name = s.Name; }
                 towns.Add(t);
             }
-            info.Towns = towns;
-            _ctx.Towns = towns;
-            return info;
+            return towns;
         }
 
         // ---- the switch (spec 031 §3) ----

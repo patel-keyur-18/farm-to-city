@@ -106,6 +106,9 @@ namespace Sim.View.Views
         public bool Exists { get; set; }
         public bool Open { get; set; }
 
+        /// <summary>The town's own name (spec 034), from its <c>summary.json</c>; null for a town not yet named.</summary>
+        public string Name { get; set; }
+
         /// <summary>The era's content id, or null when unknown.</summary>
         public string EraId { get; set; }
         public int Day { get; set; }
@@ -196,8 +199,29 @@ namespace Sim.View.Views
 
         internal static LineVm Row(string label, string value, ActionVm action, string why = null) { return new LineVm(label, value, why) { Action = action }; }
 
-        /// <summary>"Town 1": the slot's name (ADR 0172 §5: no naming yourself).</summary>
-        public static string TownName(ViewContext ctx, int slot) { return ctx.Strings.Get("towns.name", "n", slot.ToString(CultureInfo.InvariantCulture)); }
+        /// <summary>The town's own name (spec 034): the open town's from the sim, the other's from its summary; "Town 1" while unnamed.</summary>
+        public static string TownName(ViewContext ctx, int slot)
+        {
+            string name = null;
+            if (slot == ctx.OpenSlot) name = ctx.Sim.State.Farm?.Founder.TownName;
+            else if (ctx.Towns != null)
+                foreach (TownInfo t in ctx.Towns) if (t.Slot == slot) name = t.Name;
+            return name ?? ctx.Strings.Get("towns.name", "n", slot.ToString(CultureInfo.InvariantCulture));
+        }
+
+        /// <summary>What the time card leads with (spec 034 §3.1): the town's name once named; "Town 2" for an unnamed town only beside a second.</summary>
+        public static string HudTownName(ViewContext ctx, bool twoTowns)
+        {
+            return Sim.Core.Farm.NamingRules.Named(ctx.Sim) || twoTowns ? TownName(ctx, ctx.OpenSlot) : null;
+        }
+
+        /// <summary>The other town's name if it has one (its row in <see cref="ViewContext.Towns"/>), or null: the two towns' names must differ.</summary>
+        public static string OtherTownName(ViewContext ctx)
+        {
+            if (ctx.Towns != null)
+                foreach (TownInfo t in ctx.Towns) if (t.Slot != ctx.OpenSlot && t.Exists && t.Name != null) return t.Name;
+            return null;
+        }
 
         /// <summary>Your towns (spec 031 §7.1): a row for each town with its Switch, or the offer to start the second.</summary>
         private static void Towns(ViewContext ctx, SheetVm vm, SettingsInfo info)
@@ -219,10 +243,11 @@ namespace Sim.View.Views
                     parts.Add(s.Get("towns.day", "day", ctx.Fmt.Integer(t.Day)));
                     if (t.NetWorth != Sim.Core.Saves.TownSummary.Unknown) parts.Add(s.Get("towns.worth", "worth", ctx.Fmt.Amount(t.NetWorth)));
                     ActionVm action = t.Open
-                        ? new ActionVm(SettingsIds.TownOpen, s.Get("towns.openNow"), null, ActionKind.Secondary, false, null, null)
+                        ? (Sim.Core.Farm.NamingRules.Named(ctx.Sim) ? NamingCard.RenameAction(ctx, true) : new ActionVm(SettingsIds.TownOpen, s.Get("towns.openNow"), null, ActionKind.Secondary, false, null, null))
                         : new ActionVm(SettingsIds.TownSwitchPrefix + t.Slot, s.Get("towns.switch"), null, ActionKind.Primary, true, null, null);
                     row = Row(TownName(ctx, t.Slot), string.Join(" · ", parts), action, "town");
                     row.WhyId = t.Slot;
+                    if (t.Open && Sim.Core.Farm.NamingRules.Named(ctx.Sim)) row.Note = s.Get("towns.openNow"); // the button renames, so the note says which is open
                     if (!t.Open && t.SavedWallUtc > 0) row.Note = s.Get("towns.lastPlayed", "when", WallTime.When(ctx, t.SavedWallUtc, info));
                 }
                 row.Icon = "family_house";
