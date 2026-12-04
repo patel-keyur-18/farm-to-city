@@ -127,6 +127,7 @@ namespace Sim.View.Tests
             Assert.That(Cards.SwitchTown(ctx, 1, 2).Title, Is.EqualTo("Switch to Neelgaon?"));
             Assert.That(NotificationText.For(ctx, new PlannedNotification { Kind = NotifyKind.LoanMissed, Count = 1 }, 2).Title, Is.EqualTo("Neelgaon · A loan payment was missed"));
             Assert.That(SettingsSheet.TownName(ctx, 1), Is.EqualTo("Amla Ghat"));
+            Assert.That(LoaderView.Words(ctx.Strings, LoaderStep.Content, LoaderView.TownName(ctx.Strings, 1, "Amla Ghat"), 0), Is.EqualTo("Opening Amla Ghat…"), "the loader (US-289)");
         }
 
         private const long TestSimWall = 1_800_000_000;

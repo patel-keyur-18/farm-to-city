@@ -64,6 +64,26 @@ namespace Sim.View.Content
         }
     }
 
+    /// <summary>The loader's timing (spec 034 §3.2, US-289).</summary>
+    public sealed class LoaderDef
+    {
+        /// <summary>The least time the loader is on screen.</summary>
+        public float MinSeconds { get; }
+
+        /// <summary>The fade into the game.</summary>
+        public float FadeSeconds { get; }
+
+        /// <summary>How long each tip stays.</summary>
+        public float TipSeconds { get; }
+
+        public LoaderDef(float minSeconds = 1f, float fadeSeconds = 0.3f, float tipSeconds = 4f)
+        {
+            MinSeconds = minSeconds;
+            FadeSeconds = fadeSeconds;
+            TipSeconds = tipSeconds;
+        }
+    }
+
     /// <summary>The look and feel data of <c>content/ui.json</c> (spec 008 §4). All of it can be tuned without re-approval.</summary>
     public sealed class UiDef
     {
@@ -124,6 +144,9 @@ namespace Sim.View.Content
         /// <summary>The map camera's default and closest zoom (spec 032 §3.4).</summary>
         public CameraDef Camera { get; }
 
+        /// <summary>The loader's timing (spec 034 §3.2).</summary>
+        public LoaderDef Loader { get; }
+
         public int ComeBackQuickMinMinutes { get; }
         public int ComeBackQuickMaxMinutes { get; }
 
@@ -131,9 +154,10 @@ namespace Sim.View.Content
             int maxFlyingPerEvent, int maxFlyingTotal, int spoilWarningHours, int storeNearlyFullPercent, int awayRowsMax,
             int ratingGoodPercent = 95, int ratingFairPercent = 80, IReadOnlyList<int> skillBands = null, int skillStarPoints = 20, int referenceAcreHours = 3, int awayCardMinHours = 8, int happyAbove = 60,
             IReadOnlyList<int> outputBands = null, WeatherLookDef weatherLook = null, Fixed? hintKeepsSpoilagePerDay = null,
-            int comeBackQuickMinMinutes = 181, int comeBackQuickMaxMinutes = 540, IReadOnlyList<int> calendarRungMinutes = null, int confirmHoldMillis = 1000, CameraDef camera = null)
+            int comeBackQuickMinMinutes = 181, int comeBackQuickMaxMinutes = 540, IReadOnlyList<int> calendarRungMinutes = null, int confirmHoldMillis = 1000, CameraDef camera = null, LoaderDef loader = null)
         {
             Camera = camera ?? new CameraDef();
+            Loader = loader ?? new LoaderDef();
             ConfirmHoldMillis = confirmHoldMillis;
             CalendarRungMinutes = new List<int>(calendarRungMinutes ?? new[] { 60, 180, 300, 540 }).AsReadOnly();
             ComeBackQuickMinMinutes = comeBackQuickMinMinutes;

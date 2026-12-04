@@ -258,5 +258,11 @@
     "_note": "The map camera (spec 032 §3.4): how many acres across the screen the default view and the closest zoom show. Art, not balance.",
     "defaultAcresAcross": 3,
     "closestAcresAcross": 2
+  },
+  "loader": {
+    "_note": "The loader (spec 034 §3.2): at least minSeconds on screen, a fadeSeconds fade into the game, a new tip every tipSeconds. Art, not balance.",
+    "minSeconds": 1.0,
+    "fadeSeconds": 0.3,
+    "tipSeconds": 4
   }
 }

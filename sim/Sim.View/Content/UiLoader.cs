@@ -17,7 +17,7 @@ namespace Sim.View.Content
             const string root = "ui";
             JObject o = Object(Parse(json, root), root);
             OnlyFields(o, root, "dayTint", "seasonTint", "valleyTint", "motions", "maxFlyingPerEvent", "maxFlyingTotal", "spoilWarningHours",
-                "storeNearlyFullPercent", "awayRowsMax", "ratingGoodPercent", "ratingFairPercent", "skillBands", "skillStarPoints", "referenceAcreHours", "awayCardMinHours", "happyAbove", "outputBands", "weatherLook", "hintKeepsSpoilagePerDay", "comeBackQuickMinutes", "calendarRungMinutes", "confirmHoldMillis", "camera");
+                "storeNearlyFullPercent", "awayRowsMax", "ratingGoodPercent", "ratingFairPercent", "skillBands", "skillStarPoints", "referenceAcreHours", "awayCardMinHours", "happyAbove", "outputBands", "weatherLook", "hintKeepsSpoilagePerDay", "comeBackQuickMinutes", "calendarRungMinutes", "confirmHoldMillis", "camera", "loader");
 
             List<Rgb> day = Colours(Required(o, root, "dayTint"), root + ".dayTint", 24);
             List<Rgb> season = Colours(Required(o, root, "seasonTint"), root + ".seasonTint", 4);
@@ -106,7 +106,7 @@ namespace Sim.View.Content
             }
             CameraDef camera = Camera(Object(Required(o, root, "camera"), root + ".camera"), root + ".camera");
             return new UiDef(day, season, valley, motions, perEvent, total, spoil, full, away, good, fair, bands, star, acre, awayHours, happy, output, weather, keeps,
-                quickFrom, quickTo, rungs, holdMillis, camera);
+                quickFrom, quickTo, rungs, holdMillis, camera, Loader(Object(Required(o, root, "loader"), root + ".loader"), root + ".loader"));
         }
 
         /// <summary>The map camera's zoom stops (spec 032 §4): the default 2 to 6 acres across, the closest 1.5 to 3 and no farther than the default.</summary>
@@ -117,6 +117,13 @@ namespace Sim.View.Content
             float closest = F(o, path, "closestAcresAcross", "1.5", "3");
             if (closest > def) throw new ContentException(Join(path, "closestAcresAcross"), "the closest zoom can't be farther than the default view");
             return new CameraDef(def, closest);
+        }
+
+        /// <summary>The loader's timing (spec 034 §4): on screen 0.5–3 s at least, a fade of 0.1–1 s, a tip 2–10 s.</summary>
+        private static LoaderDef Loader(JObject o, string path)
+        {
+            OnlyFields(o, path, "_note", "minSeconds", "fadeSeconds", "tipSeconds");
+            return new LoaderDef(F(o, path, "minSeconds", "0.5", "3"), F(o, path, "fadeSeconds", "0.1", "1"), F(o, path, "tipSeconds", "2", "10"));
         }
 
         private static float F(JToken t, string path, string lo, string hi)
