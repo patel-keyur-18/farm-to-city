@@ -1,7 +1,7 @@
 # 0209. US-289 the loader as built
 
 - **Date:** 2026-12-04
-- **Status:** Proposed (awaiting the owner's approval of US-289)
+- **Status:** Accepted (the owner's approval of US-289, 2026-12-04)
 - **Spec:** 034 §3.2, AC-7 to AC-9; ADR 0206, 0207
 
 ## Context
