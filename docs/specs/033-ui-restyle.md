@@ -105,6 +105,13 @@ Sizes stay: 256 × 256 each (the biggest is drawn at 96 units, about 115 px on t
 | Draw calls | `RenderStats` at the three views and with a sheet open reports growth over 10% |
 | The phone | p95s are read at the next Development build the owner asks for; none is built without his word |
 
+### 3.7 The pass over every screen (US-286's plan-check gaps, the owner, 2026-12-04)
+
+| Gap | Chosen |
+| --- | --- |
+| 1. Map pictures faint in lists | **A:** a paper plate behind every map picture in a list (§10) |
+| 2. Locked picture tiles (`SetEnabled(false)` drew the whole tile at half opacity, its reason about 2:1) | **A:** the tile face and edge at full strength in grey tones, the picture faded to about 45%, the title in `muted`, the reason in `detail` at full strength (a new pair in the skin, ≥ 4.5:1); taps stay off |
+
 ## 4. Data
 
 **New art files:** `Resources/Art/Ui/ribbon.png` and `Resources/Art/Ui/ui-skin.json`:
@@ -178,7 +185,7 @@ None.
 
 - ~~Whether 9-slice textures stay crisp on the 3-pixel corner studs~~: closed, no studs (the material frames were not taken, ADR 0200); the ribbon's 9-slice looked crisp in the Editor at 1.0 and 1.19.
 - Whether `textShadow` blurs on iOS at small sizes: checked in the Editor, and on the phone at the next Development build.
-- The half-built shop pictures that are faint in lists (F21.4 backlog): US-286 puts a paper plate behind small list pictures; the owner sees it in the preview.
+- ~~The half-built shop pictures that are faint in lists (F21.4 backlog)~~: closed at US-286's plan check (gap 1, A, the owner, 2026-12-04): a paper plate (a round `creamDark` disc with a thin `sand` edge) behind every map picture in a list (buildings, stalls, machines, places); icons, portraits and stars stay bare; no size changes; the owner sees it in the preview.
 
 ## 11. Cut first
 
