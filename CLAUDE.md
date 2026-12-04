@@ -320,6 +320,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0205 | Sprint 35 independent review (Opus 5.5): no blocker; while an overlay is up People, Orders and Businesses step aside (the key covered them inside the iPhone's safe area; the owner's pick at Preview 43), the event card and town veil captured, three tests strengthened, stale docs fixed |
 | 0206 | Unity's splash off by one approved ProjectSettings commit (the splash and iOS launch-image keys only, from `main`'s file), guarded by `LoaderTests.SplashOff`; the rule stands for every other change |
 | 0207 | Spec 034: the founder (a man) and the town named on one card before Dadi's letter, one paid rename each (5,000, 20,000, indexed) then locked, 2–16 Latin letters, schema 26; a farm-to-city loader with a cart on a road-bar and little motion, the catch-up in 6 h slices; the home ladder (khaprail Hamlet 45,000, pucca Village 1,40,000, haveli Township), store 2,000–4,000 and beds 2/2/4/4 in the price; people indoors at night, in rain and heat; the family (real citizens, an ageless founder) is spec 035 |
+| 0208 | US-288 the names as built: both names and their used flags on `FounderState` (schema 26, hashed once named), one `NameTown` and one `Rename` command, no naming events, 5290 in Household, 30 invented town names with a repeatable die, the town's name on the time card once named, time held while the card is up |
 
 ## Current status
 

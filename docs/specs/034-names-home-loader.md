@@ -1,6 +1,6 @@
 # 034. Names, the founder's home, the loader and people indoors
 
-- Status: In review (written 2026-12-04; every gap closed with the owner one per message)
+- Status: Approved (the owner, 2026-12-04; every gap closed one per message). US-288 as built: ADR 0208
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: The founder, The map (the yard and the house), UI/UX (first session, settings), Art (people on the map)
@@ -117,22 +117,20 @@ A drawing rule only (`Sim.View`): who is drawn outside, from the clock and the w
 | --- | --- | --- | --- |
 | `FounderState` | `Name` | string | empty until named; hashed once set (ADR 0175's pattern) |
 | `FounderState` | `RenameUsed` | bool | |
-| `GameState` | `TownName`, `TownRenameUsed` | string, bool | hashed once set |
+| `FounderState` | `TownName`, `TownRenameUsed` | string, bool | hashed once set (with the founder's name: the two are set together; ADR 0208) |
 | `FounderState` | `HomeStep`, `HomeBuildReadyAt` | int, long | 0 and 0 for an older save; hashed once above 0 |
-| `TownSummary` (`summary.json`) | `townName` | string | a copy, for Settings and notifications |
+| `TownSummary` (`summary.json`) | `name` | string | a copy, for Settings and notifications |
 
 ## 5. Commands and events
 
 | Command | Parameters | Validation and rejection reasons | Effect |
 | --- | --- | --- | --- |
-| `NameTown` | founder, town | `Invalid` (a name fails §3.1), `AlreadyNamed` (names set) | both names set, free |
-| `RenameFounder` | name | `Invalid`, `AlreadyUsed`, `NotEnoughCash` | the name changed, the cost paid to 5290, `RenameUsed` |
-| `RenameTown` | name | `Invalid`, `SameAsOtherTown` (checked by the app before the command, from `summary.json`), `AlreadyUsed`, `NotEnoughCash` | as above |
+| `NameTown` | founder, town | `InvalidName` (a name fails §3.1), `AlreadyNamed` (names set) | both names set, free |
+| `Rename` | town (bool), name | `NotNamed`, `RenameUsed`, `InvalidName`, `InsufficientFunds`; the other town's name is checked by the app before the command, from `summary.json` | the name changed, the cost paid to 5290, `RenameUsed` or `TownRenameUsed` (one command for both, ADR 0208) |
 | `UpgradeHome` | — | `NotOpenYet` (era), `Building`, `TopStep`, `NotEnoughCash` | steps 1–2: paid, `HomeBuildReadyAt` set; step 3: the project started |
 
 | Event | Payload | Emitted when |
 | --- | --- | --- |
-| `TownNamed`, `FounderRenamed`, `TownRenamed` | names, cost | the command |
 | `HomeUpgradeStarted`, `HomeUpgraded` | step, cost | start; completion (a Chronicle line) |
 
 ## 6. Decision card
@@ -168,12 +166,12 @@ Previews before code: 44 the naming card (new town; rename with a price), 45 the
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | Given a new town, when it opens, then the naming card comes before the letter, time waits, and Start with the suggestions names both | `NamingTests.NewTownNamed`, `GuideViewTests.NamingBeforeLetter` |
-| AC-2 | Given a name with digits, emoji, 1 or 17 characters, then it is refused with its reason; "  ravi  kumar " is kept as "Ravi kumar" | `NamingTests.Rules` |
-| AC-3 | Given the other slot's town is "Kesarpur", when "kesarpur" is entered, then it is refused | `SettingsViewTests.TownNameDiffers` |
-| AC-4 | Given a named town, when the founder is renamed with enough cash, then 5,000 × the index goes to 5290 and a second rename is refused `AlreadyUsed`; with too little cash `NotEnoughCash` | `NamingTests.RenameOnce` |
-| AC-5 | Given a schema 25 save, when it loads, then the names are empty, "Town 1" shows, the card comes once, and the hash before naming equals the old hash | `SaveMigrationTests.Schema26`, `NamingTests.OldTownHashUnchanged` |
-| AC-6 | Given a named town, then the time card, *Your towns*, the switch card, a notification title and the loader show its name | `HudViewTests.TownName`, `SettingsViewTests.Towns`, `NotificationPlannerTests.TownName` |
+| AC-1 | Given a new town, when it opens, then the naming card comes before the letter, time waits, and Start with the suggestions names both | `NamingTests.NewTownNamed`, `NamingViewTests.NamingBeforeLetter` |
+| AC-2 | Given a name with digits, emoji, 1 or 17 characters, then it is refused with its reason; "  ravi  kumar " is kept as "Ravi kumar" | `NamingTests.Rules`, `NamingViewTests.CardReasons` |
+| AC-3 | Given the other slot's town is "Kesarpur", when "kesarpur" is entered, then it is refused | `NamingViewTests.TownNameDiffers` |
+| AC-4 | Given a named town, when the founder is renamed with enough cash, then 5,000 × the index goes to 5290 and a second rename is refused `RenameUsed`; with too little cash `InsufficientFunds` | `NamingTests.RenameOnce`, `NamingViewTests.RenameRows` |
+| AC-5 | Given a schema 25 save, when it loads, then the names are empty, "Town 1" shows, the card comes once, and the hash before naming equals the old hash | `MigrationTests.Schema26_Names`, `MigrationTests.Schema25_LoadsUnnamed`, `NamingTests.OldTownHashUnchanged` |
+| AC-6 | Given a named town, then the time card, *Your towns*, the switch card, a notification title and the loader show its name | `NamingViewTests.NameEverywhere` (the loader's line with US-289) |
 | AC-7 | ProjectSettings has the splash off and the launch image set | `LoaderTests.SplashOff` |
 | AC-8 | Given 72 h away, when caught up in 6 h slices, then the state hash equals one call's, with one `AwayAdvanceCompleted` | `AwayTests.SlicesEqualOne` |
 | AC-9 | The loader's progress only rises, reaches 1 at the fade, and its words follow the steps | `LoaderViewTests.Progress` |
