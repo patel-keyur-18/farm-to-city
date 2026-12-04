@@ -59,9 +59,10 @@
   "veil": "#291A0D73",
   "veilDark": "#291A0D8C",
   "veilLight": "#291A0D66",
-  "townVeil": "#1F140DE0",
-  "townRing": "#59422F",
-  "townText": "#FFF2D1",
+  "loaderInk": "#3A2A1A",
+  "loaderTag": "#F6ECD6EB",
+  "loaderStep": "#F6ECD6",
+  "loaderSky": "#A8BDCF",
   "slice.food": "#E8A33C",
   "slice.rent": "#8A5A2B",
   "slice.clothing": "#C2577A",
@@ -203,8 +204,12 @@
    "inputBg"
   ],
   [
-   "townText",
-   "townVeil"
+   "loaderInk",
+   "loaderTag"
+  ],
+  [
+   "loaderInk",
+   "loaderStep"
   ],
   [
    "ink",

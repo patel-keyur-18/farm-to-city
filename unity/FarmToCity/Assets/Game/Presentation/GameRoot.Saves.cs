@@ -87,10 +87,8 @@ namespace Game.Presentation
         /// <summary>Loads the town the player had open (or a backup), or starts one; returns the card to show first, if any.</summary>
         private CardVm LoadTown()
         {
-            _savesDefs = ContentLoader.LoadSaves(ContentSource.Read("saves.json"));
             _fingerprint = ContentSource.Fingerprint();
             _notes = NotificationServices.ForPlatform(this);
-            _slot = OpenSlotAtLaunch(); // spec 031 §3: the one last open, Town 1 by default
             _saves = SavesFor(_slot);
             _playLog = OpenLog(_saves);
             _saves.DeleteNotes(); // what was kept for this town is stale now: the town itself is the truth
@@ -280,6 +278,7 @@ namespace Game.Presentation
         private void GoingAway()
         {
             long now = WallNow();
+            if (_catchUp != null) _catchUp.Finish(); // into the background part way through the loader's catch-up: the rest at once, so what is saved is whole
             SaveNow();
             if (NotificationsOn) ScheduleNotes(now);
             EndSession(now);
@@ -339,7 +338,7 @@ namespace Game.Presentation
         /// Makes the game's time of day the phone's (a town made elsewhere, such as a bot's playtest save, can start at another time of day), counted at the sim's last anchor so the time
         /// away is then synced as usual. Behind: the sim moves forward like an away advance. Ahead: time never goes backwards, so it waits. Nothing is lost either way.
         /// </summary>
-        private void AlignClock()
+        private void AlignClock(bool quiet = false)
         {
             long anchor = Sim.State.Clock.LastWallUtc;
             long local = ((anchor + UtcOffsetMinutes() * 60L) % 86400 + 86400) % 86400;
@@ -348,13 +347,16 @@ namespace Game.Presentation
             {
                 SaveNow(); // a point to come back to, before the clock moves
                 Sim.Execute(new AdvanceTo(Sim.State.Clock.SimTime + off, AdvanceMode.Away));
+                if (quiet) { _loaderToast = _strings.Get("toast.clockBehind", "time", Gap(off)); return; } // behind the loader: its events and toast once the scene is up
                 AfterCommands();
                 Toast(_strings.Get("toast.clockBehind", "time", Gap(off)));
             }
             else if (off < 0)
             {
                 _holdUntil = anchor - off;
-                Toast(_strings.Get("toast.clockAhead", "time", Gap(-off)));
+                string ahead = _strings.Get("toast.clockAhead", "time", Gap(-off));
+                if (quiet) _loaderToast = ahead;
+                else Toast(ahead);
             }
         }
 
@@ -427,7 +429,7 @@ namespace Game.Presentation
             if (id.StartsWith(SettingsIds.ImportPrefix, StringComparison.Ordinal))
             {
                 string name = id.Substring(SettingsIds.ImportPrefix.Length);
-                ShowCard(Cards.Replace(_ctx, InfoWithTowns(), name), b => Replace(b, () => ImportTown(name), () => SettingsAction(action)));
+                ShowCard(Cards.Replace(_ctx, InfoWithTowns(), name), b => Replace(b, () => WithLoader(SettingsSheet.TownName(_ctx, _slot), () => ImportTown(name)), () => SettingsAction(action)));
                 return true;
             }
             if (id.StartsWith(SettingsIds.TownSwitchPrefix, StringComparison.Ordinal))
@@ -463,7 +465,7 @@ namespace Game.Presentation
                     Toast(_strings.Get("toast.exported", "file", _saves.ExportText("FarmToCity-playlog-" + _saves.TownTag + "-", ".jsonl", _playLog.Text, WallNow(), UtcOffsetMinutes())));
                     break;
                 case SettingsIds.TownStart:
-                    StartSecondTownWithVeil();
+                    StartSecondTown();
                     break;
                 case SettingsIds.NewGame:
                     ShowCard(Cards.Replace(_ctx, InfoWithTowns()), b => Replace(b, NewTown, () => SettingsAction(action)));
@@ -515,7 +517,7 @@ namespace Game.Presentation
             LoadResult r = SaveCodec.Read(_saves.ReadDocument(name), _config, _savesDefs.Save.MinSchema);
             if (!r.Ok) { Toast(_strings.Get("import.problem." + r.Error)); return; }
             _saves.DeleteTown();
-            Sim = Simulation.FromState(_config, r.State); // the next Sync is the away time since it was exported
+            Sim = Simulation.FromState(_config, r.State); // the loader then catches up the time since it was exported
             _holdUntil = 0;
             _alignPending = true;
             _playLog.NewGame(WallNow(), Sim.State.Clock.SimTime);

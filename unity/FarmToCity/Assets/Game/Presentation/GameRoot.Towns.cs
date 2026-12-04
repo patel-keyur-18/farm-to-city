@@ -25,7 +25,6 @@ namespace Game.Presentation
         private bool _twoTowns;
 
         private readonly SaveService[] _services = new SaveService[SaveService.Slots + 1];
-        private VisualElement _townVeil;
 
         /// <summary>A tap on the other town's notification opened the app: the town to switch to once the scene is up (0 for none).</summary>
         private int _tapTown;
@@ -96,25 +95,13 @@ namespace Game.Presentation
         private void AskSwitch(int target)
         {
             if (target == _slot || target < 1 || target > SaveService.Slots) return;
-            ShowCard(Cards.SwitchTown(_ctx, _slot, target), b => { if (b == SettingsIds.Switch) WithVeil(target, () => SwitchTown(target)); });
+            ShowCard(Cards.SwitchTown(_ctx, _slot, target), b => { if (b == SettingsIds.Switch) WithLoader(SettingsSheet.TownName(_ctx, target), () => SwitchTown(target)); });
         }
 
-        private void StartSecondTownWithVeil()
+        private void StartSecondTown()
         {
             int target = _slot == 1 ? 2 : 1;
-            WithVeil(target, () => StartTown(target));
-        }
-
-        /// <summary>The veil covers the load (spec 031 §3): shown first, the work on a later tick so the veil is on screen before the frame stalls.</summary>
-        private void WithVeil(int slot, Action work)
-        {
-            ShowTownVeil(_strings.Get("towns.opening", "town", SettingsSheet.TownName(_ctx, slot)));
-            _safeRoot.schedule.Execute(() =>
-            {
-                try { work(); }
-                catch (Exception e) { Debug.LogError("Switching towns failed: " + e); }
-                _safeRoot.schedule.Execute(HideTownVeil).StartingIn(250); // a beat on the new town before the veil lifts
-            }).StartingIn(120);
+            WithLoader(SettingsSheet.TownName(_ctx, target), () => StartTown(target));
         }
 
         /// <summary>
@@ -192,7 +179,7 @@ namespace Game.Presentation
         private void OpenFromNote(int town)
         {
             _nextSessionFromNote = true;
-            WithVeil(town, () =>
+            WithLoader(SettingsSheet.TownName(_ctx, town), () =>
             {
                 SwitchTown(town);
                 if (_slot == town) Toast(SettingsSheet.TownName(_ctx, town)); // not when the town couldn't be opened: its card says so
@@ -223,37 +210,6 @@ namespace Game.Presentation
             UpdateNudge();
             if (card != null) ShowCard(card, _ => AskWhichToRun());
             else AskWhichToRun();
-        }
-
-        // ---- the veil ----
-
-        private void ShowTownVeil(string text)
-        {
-            if (_townVeil != null) return;
-            _townVeil = new VisualElement { name = "TownVeil" };
-            UiKit.Veil(_townVeil);
-            _townVeil.style.backgroundColor = UiKit.C("townVeil");
-            _townVeil.style.justifyContent = Justify.Center;
-            _townVeil.style.alignItems = Align.Center;
-            var ring = new VisualElement { pickingMode = PickingMode.Ignore };
-            ring.style.width = ring.style.height = 76;
-            ring.style.borderTopWidth = ring.style.borderRightWidth = ring.style.borderBottomWidth = ring.style.borderLeftWidth = 9;
-            ring.style.borderTopLeftRadius = ring.style.borderTopRightRadius = ring.style.borderBottomLeftRadius = ring.style.borderBottomRightRadius = 38;
-            ring.style.borderRightColor = ring.style.borderBottomColor = ring.style.borderLeftColor = UiKit.C("townRing");
-            ring.style.borderTopColor = UiKit.Gold;
-            ring.style.marginBottom = 22;
-            if (!_tweens.ReducedMotion) ring.schedule.Execute(() => ring.style.rotate = new Rotate(Angle.Degrees(Time.unscaledTime * 330f % 360f))).Every(16);
-            _townVeil.Add(ring);
-            Label label = UiKit.Text(text, 46, UiKit.C("townText"), UiKit.Heading);
-            _townVeil.Add(label);
-            _safeRoot.Add(_townVeil);
-        }
-
-        private void HideTownVeil()
-        {
-            if (_townVeil == null) return;
-            _townVeil.RemoveFromHierarchy();
-            _townVeil = null;
         }
     }
 }
