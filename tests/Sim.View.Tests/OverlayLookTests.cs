@@ -37,8 +37,9 @@ namespace Sim.View.Tests
             Assert.That(Sim.View.Views.UiSkin.Contrast(skin.Colour("detail"), skin.Colour("lockedFace")), Is.GreaterThanOrEqualTo(4.5));
         }
 
-        // AC-17: the key is anchored left past Collect all (left 32 + width 380 = 412) and, at its full width (5 steps of 150 plus padding and
-        // edges), ends before the round buttons; never centred across the bottom, where it covered Businesses.
+        // AC-17: the key is anchored left past Collect all and, while it is up, People, Orders and Businesses step aside (Sprint 35's review,
+        // Preview 43), so at its full width (5 steps of 150 plus padding and edges) it ends before Menu and the Close button on every screen
+        // the game runs on: the HUD's width in units inside the safe area, at 80, 100 and 125% text.
         [Test]
         public void KeyClearsTheRoundButtons()
         {
@@ -46,12 +47,37 @@ namespace Sim.View.Tests
             Assert.That(key, Does.Contain("_key.style.left = KeyLeft;"));
             Assert.That(key, Does.Not.Contain("_key.style.right = 0"), "a key stretched across the bottom is centred over the buttons");
             Assert.That(key, Does.Contain("Align.FlexStart"));
-            const float collectRight = 32.46f + 380f, businessesLeft = 1246f, keyWidth = 5 * 150f + 2 * 24f + 2 * 4f; // the Editor's 16:9 view, the narrowest
-            Match m = Regex.Match(Source(), @"public const float KeyLeft = ([\d.]+)f;");
-            Assert.That(m.Success, Is.True, "OverlayPresenter.KeyLeft");
-            float left = float.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
-            Assert.That(left, Is.GreaterThan(collectRight));
-            Assert.That(left + keyWidth, Is.LessThan(businessesLeft));
+
+            string hud = File.ReadAllText(Path.Combine(ViewKit.RepoRoot, "unity", "FarmToCity", "Assets", "Game", "Presentation", "Ui", "HudPresenter.cs"));
+            string aside = Between(hud, "private void ShowRoundButtons()", "\n        }");
+            foreach (string b in new[] { "_people", "_orders", "_businesses" })
+                Assert.That(aside, Does.Contain(b + ".style.display = _has"), b + " shown by ShowRoundButtons");
+            Assert.That(Regex.Matches(aside, "&& !_overlayOpen").Count, Is.EqualTo(3), "all three step aside while an overlay is up");
+            string setOpen = Between(hud, "public void SetOverlayOpen(bool open)", "\n        }");
+            Assert.That(setOpen, Does.Contain("_overlayOpen = open;"));
+            Assert.That(setOpen, Does.Contain("ShowRoundButtons();"));
+            Assert.That(Regex.Matches(hud, @"_(people|orders|businesses)\.style\.display = hud\.").Count, Is.Zero, "no other line shows them from the HUD's model");
+
+            float collectRight = Num(hud, @"_collectHolder\.style\.left = ([\d.]+);") + Num(hud, @"_collect\.style\.minWidth = ([\d.]+);");
+            float menuRight = Num(hud, @"menu\.style\.right = ([\d.]+);") + Num(hud, @"VisualElement menu = RoundButton\(([\d.]+),");
+            Assert.That(Num(hud, @"_overlays\.style\.right = ([\d.]+);"), Is.LessThanOrEqualTo(Num(hud, @"menu\.style\.right = ([\d.]+);")), "Close stands over Menu");
+            const float keyWidth = 5 * 150f + 2 * 24f + 2 * 4f, gap = 12f;
+            float left = Num(Source(), @"public const float KeyLeft = ([\d.]+)f;");
+            Assert.That(left, Is.GreaterThan(collectRight), "past Collect all");
+            // iPhone 13 (2,119 units, 118 of safe area each side) and a 16:9 screen (1,920), each at 80, 100 and 125% text.
+            foreach (float screen in new[] { 2119f - 2 * 118f, 1920f })
+                foreach (float text in new[] { 0.8f, 1.0f, 1.25f })
+                {
+                    float width = screen / text;
+                    Assert.That(left + keyWidth + gap, Is.LessThanOrEqualTo(width - menuRight), "the key ends before Menu at " + width + " units");
+                }
+        }
+
+        private static float Num(string text, string pattern)
+        {
+            Match m = Regex.Match(text, pattern);
+            Assert.That(m.Success, Is.True, pattern);
+            return float.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
         }
     }
 }
