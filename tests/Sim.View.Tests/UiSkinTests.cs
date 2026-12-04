@@ -56,7 +56,8 @@ namespace Sim.View.Tests
             Assert.That(pairs.Distinct().Count(), Is.EqualTo(pairs.Count), "no pair listed twice");
             foreach ((string, string) must in new[] { ("white", "green"), ("white", "red"), ("ink", "sand"), ("ink", "cream"), ("wood", "cream"),
                                                       ("cream", "woodBar"), ("gold", "woodBar"), ("cream", "ribbon"), ("saffronInk", "cream"), ("detail", "creamDark"),
-                                                      ("white", "saffronInk"), ("white", "sandDark"), ("white", "redDark") })
+                                                      ("white", "saffronInk"), ("white", "sandDark"), ("white", "redDark"),
+                                                      ("detail", "lockedFace") }) // a locked tile's reason (spec 033 §3.7 gap 2)
                 Assert.That(pairs, Does.Contain(must), must + " is checked");
         }
 

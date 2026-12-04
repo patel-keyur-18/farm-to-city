@@ -217,6 +217,51 @@ namespace Game.Presentation.Ui
             return e;
         }
 
+        /// <summary>
+        /// A picture in a list (spec 033 §3.7, gap 1): a map picture sits on a paper plate, a round <c>creamDark</c> disc with a thin sand
+        /// edge 12 units wider than the picture, behind it; icons, portraits and stars stay bare (<see cref="ListPictures.Plated"/>). The
+        /// returned box is the picture's own size, so nothing moves.
+        /// </summary>
+        public static VisualElement ListPicture(Sprite sprite, float size)
+        {
+            VisualElement pic = Icon(sprite, size);
+            pic.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
+            if (sprite == null || !ListPictures.Plated(sprite.name)) return pic;
+            var box = new VisualElement { pickingMode = PickingMode.Ignore, name = "plated" };
+            box.style.width = size; box.style.height = size; box.style.flexShrink = 0;
+            float d = size + 12f;
+            var plate = new VisualElement { pickingMode = PickingMode.Ignore, name = "plate" };
+            plate.style.position = Position.Absolute;
+            plate.style.left = plate.style.top = (size - d) / 2f;
+            plate.style.width = plate.style.height = d;
+            plate.style.backgroundColor = CreamDark;
+            Radius(plate, d / 2f);
+            Border(plate, 3, Sand);
+            box.Add(plate);
+            pic.style.position = Position.Absolute;
+            pic.style.left = pic.style.top = 0;
+            box.Add(pic);
+            return box;
+        }
+
+        /// <summary>How strong a locked tile's picture is drawn (spec 033 §3.7, gap 2).</summary>
+        public const float LockedPictureOpacity = 0.45f;
+
+        /// <summary>
+        /// A locked picture tile (spec 033 §3.7, gap 2): the theme draws a disabled element at half opacity, which left the reason at
+        /// 1.6:1. Here the tile and everything in it are drawn at full strength (opacity = 1) on a grey face (<c>lockedFace</c>, Grey edge),
+        /// the title in Muted and the reason in Detail (6.0:1); only the picture is faded (<see cref="LockedPictureOpacity"/>). Taps stay off (the caller's <c>SetEnabled(false)</c>).
+        /// </summary>
+        public static void Locked(VisualElement tile, Label title, Label reason, VisualElement picture)
+        {
+            tile.style.backgroundColor = C("lockedFace");
+            Border(tile, 4, Grey);
+            foreach (VisualElement e in tile.Query<VisualElement>().ToList()) e.style.opacity = 1; // the theme's half opacity, undone
+            if (picture != null) (picture.name == "plated" ? picture[1] : picture).style.opacity = LockedPictureOpacity; // the picture only: its plate stays solid
+            title.style.color = Muted;
+            if (reason != null) reason.style.color = Detail;
+        }
+
         /// <summary>The title of a button made by <see cref="MakeButton"/> (found by name: the gloss and a hold's fill sit before it).</summary>
         public const string TitleName = "title";
 

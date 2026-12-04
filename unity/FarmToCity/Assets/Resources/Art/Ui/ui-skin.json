@@ -2,6 +2,7 @@
  "colours": {
   "cream": "#F6EBD0",
   "creamDark": "#E8D5A8",
+  "lockedFace": "#E6E0D0",
   "wood": "#7A5230",
   "woodDark": "#3A2412",
   "woodBar": "#5A3A1E",
@@ -112,6 +113,10 @@
   [
    "detail",
    "creamDark"
+  ],
+  [
+   "detail",
+   "lockedFace"
   ],
   [
    "white",
