@@ -16,6 +16,9 @@ namespace Game.Presentation.Ui
         private readonly VisualElement _root;
         private VisualElement _chooser, _key, _card;
 
+        /// <summary>The key's left edge: past Collect all (about 32 in, at least 380 wide, so it ends near 413), before the round buttons.</summary>
+        public const float KeyLeft = 425f;
+
         public Action<OverlayKind> OnPick { get; set; }
         public Action OnOpenAcre { get; set; }
         public Action<string, long> OnWhy { get; set; }
@@ -43,9 +46,9 @@ namespace Game.Presentation.Ui
                 row.style.flexDirection = FlexDirection.Row;
                 row.style.alignItems = Align.Center;
                 row.style.marginTop = 6;
-                row.style.backgroundColor = c.Muted ? UiKit.Grey : UiKit.Sand;
+                row.style.backgroundColor = UiKit.Sand;
                 UiKit.Radius(row, 26);
-                UiKit.Border(row, 4, c.Muted ? UiKit.GreyDark : UiKit.SandDark);
+                UiKit.Border(row, 4, UiKit.SandDark);
                 row.style.borderBottomWidth = 8;
                 UiKit.Padding(row, 2, 14);
                 VisualElement swatch = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -56,11 +59,12 @@ namespace Game.Presentation.Ui
                 row.Add(swatch);
                 var words = new VisualElement { pickingMode = PickingMode.Ignore };
                 words.style.marginLeft = 18; words.style.flexShrink = 1;
-                Label name = UiKit.Text(c.Name, 34, c.Muted ? UiKit.GreyDark : UiKit.Ink, UiKit.Heading);
-                Label sub = UiKit.Text(c.Sub, 22, c.Muted ? UiKit.GreyDark : UiKit.Wood, UiKit.Body);
+                Label name = UiKit.Text(c.Name, 34, UiKit.Ink, UiKit.Heading);
+                Label sub = UiKit.Text(c.Sub, 22, UiKit.Ink, UiKit.Body); // ink on sand 6.98:1 (wood was 4.05:1, spec 033 §3.7 gap 5)
                 sub.style.whiteSpace = WhiteSpace.NoWrap;
                 words.Add(name); words.Add(sub);
                 row.Add(words);
+                if (c.Muted) UiKit.Locked(row, name, sub, null); // a layer not open yet: the locked tiles' look, its reason readable (gap 5)
                 row.RegisterCallback<ClickEvent>(_ => { if (OnPick != null) OnPick(choice.Kind); });
                 _chooser.Add(row);
             }
@@ -81,8 +85,9 @@ namespace Game.Presentation.Ui
             HideKey();
             _key = new VisualElement { name = "OverlayKey", pickingMode = PickingMode.Ignore };
             _key.style.position = Position.Absolute;
-            _key.style.left = 0; _key.style.right = 0; _key.style.bottom = 28;
-            _key.style.alignItems = Align.Center;
+            // Anchored left, just past Collect all, so it ends before the round buttons (spec 033 §3.7 gap 6: centred, it covered Businesses).
+            _key.style.left = KeyLeft; _key.style.bottom = 28;
+            _key.style.alignItems = Align.FlexStart;
             VisualElement panel = UiKit.Panel(28);
             panel.pickingMode = PickingMode.Ignore;
             UiKit.Padding(panel, 14, 24);
