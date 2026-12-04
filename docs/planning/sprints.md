@@ -1316,7 +1316,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 35 · Phase 3.5 · Ad hoc (the UI restyle: the pass over every screen and Dadi beside her letter; spec 033)
 
-- **Status:** Started 2026-12-04 on the owner's word (PR #45 merged as `0fbf04da`). US-286: four plan-check gaps and three found in the pass, closed one per message; Previews 40 and 41 approved; built and Editor-checked 2026-12-04 (ADR 0203), awaiting the owner's review. US-287 next.
+- **Status:** Started 2026-12-04 on the owner's word (PR #45 merged as `0fbf04da`). US-286: four plan-check gaps and three found in the pass, closed one per message; Previews 40 and 41 approved; built, Editor-checked and approved 2026-12-04 (ADR 0203). US-287's plan check next.
 - **Branch:** `sprint/35-ui-pass`, from `main` after PR #45 (`0fbf04da`)
 - **Goal:** Every screen the player sees checked and finished in the Sprint 34 skin (every sheet, toasts, cards, the letter, the away card, the confirm card and the generic decision card carried from Sprint 34, the guide, the Why? sheet; contrast; text sizes; the faint list pictures), and Dadi's figure drawn beside her letter with four faces. Art and UX only: no sim, rule, balance or save change; goldens don't move; no new shaders or lights; fonts, English only, one look for every era; the skin and the 78 icons kept.
 - **Points:** 8 = US-286 5, US-287 3
@@ -1326,5 +1326,5 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-286 | The pass over every screen: every sheet, toasts, cards (the away, confirm and generic decision cards from ADR 0202), the letter, the guide, the Why? sheet; contrast; text sizes; the faint list pictures; `SheetLayoutCheck`; `RenderStats` with a sheet open | [F21.4](features/F21.4-graphics-redesign.md) | 5 | Should | Built 2026-12-04, awaiting the owner's review (ADR 0203) |
+| US-286 | The pass over every screen: every sheet, toasts, cards (the away, confirm and generic decision cards from ADR 0202), the letter, the guide, the Why? sheet; contrast; text sizes; the faint list pictures; `SheetLayoutCheck`; `RenderStats` with a sheet open | [F21.4](features/F21.4-graphics-redesign.md) | 5 | Should | Done, approved 2026-12-04 (ADR 0203) |
 | US-287 | Dadi beside her letter: a waist-up figure of Kamla (`elder_f`) beside each page, four faces (warm, explaining, proud, concerned) picked per page; the letter stays paper only | [F21.4](features/F21.4-graphics-redesign.md) | 3 | Should | Backlog |

@@ -1,7 +1,7 @@
 # 0203. US-286 the pass over every screen as built
 
 - **Date:** 2026-12-04
-- **Status:** Proposed (built; the owner's review of US-286 is pending)
+- **Status:** Accepted (the owner approved US-286 on 2026-12-04)
 - **Spec:** 033 §3.7, AC-8 to AC-12, AC-14 to AC-17
 
 ## Context
@@ -23,6 +23,7 @@ The plan check found four gaps. The pass itself, run by scripted touch in the Vi
 | Gap 6: the overlay key covers the Businesses button (found in the pass, 2026-12-04) | **A:** the key anchored left, just past Collect all, ending before the round buttons |
 | Gap 7: "Borrow from the Village moneylender" wraps to two lines at 125% (found in the pass, 2026-12-04) | **A:** left as it is (readable, nothing cut, the only title that wraps) |
 | Preview 41 (2026-12-04, https://claude.ai/artifact/887eSNhZ14cvmFNTHqREQv) | Approved: "approved, build it" |
+| US-286 (2026-12-04) | Approved as built |
 
 ## As built
 
