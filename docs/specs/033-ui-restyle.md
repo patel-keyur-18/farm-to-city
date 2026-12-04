@@ -111,6 +111,8 @@ Sizes stay: 256 × 256 each (the biggest is drawn at 96 units, about 115 px on t
 | --- | --- |
 | 1. Map pictures faint in lists | **A:** a paper plate behind every map picture in a list (§10) |
 | 2. Locked picture tiles (`SetEnabled(false)` drew the whole tile at half opacity, its reason about 2:1) | **A:** the tile face and edge at full strength in grey tones, the picture faded to about 45%, the title in `muted`, the reason in `detail` at full strength (a new pair in the skin, ≥ 4.5:1); taps stay off |
+| 3. The yard sheet says nothing (no rows since Phase 1) | **A:** left as it is (content, not look; §2 keeps wording and layout); F21.4's backlog |
+| 4. What to cut first | **A:** §11's order, with a never-cut list |
 
 ## 4. Data
 
@@ -189,8 +191,12 @@ None.
 
 ## 11. Cut first
 
-1. US-286's extra pass on the guide's nudges and toasts' small variants (keep the frames).
-2. ~~The `tab_off` texture~~ and ~~the Overlays medallion~~: no longer cuttable (no tab textures were made, ADR 0200; the medallion is built, ADR 0201).
+1. US-286's extra pass on the guide's nudges and toasts' small variants (keep the frames; they are in the skin's colours since US-284).
+2. The disabled button's reason that leaves one word on its own line (US-286 finding 4, polish).
+
+**Never cut** (US-286 gap 4, A, the owner, 2026-12-04): gaps 1 and 2 (§3.7), the away, confirm and generic decision cards carried from Sprint 34 (ADR 0202), AC-8 at 80, 100 and 125%, and US-287 (Dadi beside her letter).
+
+Closed: ~~the `tab_off` texture~~ and ~~the Overlays medallion~~: no longer cuttable (no tab textures were made, ADR 0200; the medallion is built, ADR 0201).
 
 ## 12. The plan
 
