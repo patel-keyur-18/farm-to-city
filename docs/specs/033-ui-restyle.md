@@ -113,6 +113,9 @@ Sizes stay: 256 × 256 each (the biggest is drawn at 96 units, about 115 px on t
 | 2. Locked picture tiles (`SetEnabled(false)` drew the whole tile at half opacity, its reason about 2:1) | **A:** the tile face and edge at full strength in grey tones, the picture faded to about 45%, the title in `muted`, the reason in `detail` at full strength (a new pair in the skin, ≥ 4.5:1); taps stay off |
 | 3. The yard sheet says nothing (no rows since Phase 1) | **A:** left as it is (content, not look; §2 keeps wording and layout); F21.4's backlog |
 | 4. What to cut first | **A:** §11's order, with a never-cut list |
+| 5. The overlay chooser's text faint (found in the pass: a subtitle `wood` on `sand` 4.05:1 at size 22, the muted row `greyDark` on `grey` 2.1:1) | **A:** subtitles in `ink` (6.98:1); the muted row takes gap 2's locked look (`lockedFace`, a `grey` edge, the name in `muted`, the reason in `detail`, 6.04:1); both pairs in the contrast test |
+| 6. The overlay key covers the Businesses button (centred before US-267 added a fourth round button) | **A:** the key anchored left, from just right of the bell to before the round buttons; same height and look; the tap card's rule unchanged |
+| 7. A long title wraps to two lines at 125% (only "Borrow from the Village moneylender", 2 sheets; readable, nothing cut, AC-8 passes) | **A:** left as it is |
 
 ## 4. Data
 
@@ -176,6 +179,10 @@ HUD: today's cards in the new colours; the round buttons with their words on cre
 | AC-11 | `RenderStats` at the three views and with a sheet open grows at most 10% against the last reading, or the growth is reported. | `Game.Editor.RenderStats` |
 | AC-12 | Nothing in the game's rules, content or saves changes. | The golden replay tests |
 | AC-13 | The fonts are Baloo 2 Bold and Noto Sans; no Devanagari font is in the project. | `UiSkinTests.FontsAreTheEnglishSet` |
+| AC-14 | Every map picture in a list (picture tiles, a row's picture, a card's choice) sits on a paper plate; icons, portraits and stars stay bare (§3.7 gap 1). | `ListPictureTests.PlateOnlyForMapPictures`, `ListPictureTests.ListsDrawPicturesOnThePlate` |
+| AC-15 | A locked picture tile is drawn at full strength on `lockedFace` with its picture faded, its title `muted` and its reason `detail` (≥ 4.5:1) (§3.7 gap 2). | `ListPictureTests.LockedTileKeepsItsReason`, `UiSkinTests.EveryTextPairPasses` |
+| AC-16 | The overlay chooser's names and subtitles are `ink` on `sand`, and a layer not open yet is drawn locked (§3.7 gap 5). | `OverlayLookTests.ChooserTextIsReadable` |
+| AC-17 | The overlay key is anchored left past Collect all and ends before the round buttons (§3.7 gap 6). | `OverlayLookTests.KeyClearsTheRoundButtons` |
 
 Each test is broken on purpose once to see it fail, as in spec 032.
 
