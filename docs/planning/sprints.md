@@ -1314,11 +1314,11 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | US-284 | The UI skin: `ui-skin.json` and `UiSkin`, `UiKit` on the skin, the glossy look recoloured, the madder ribbon (`real_ui.py`, its one rendered frame), the HUD's word tags | [F21.4](features/F21.4-graphics-redesign.md) | 8 | Should | Done, approved 2026-12-03 (ADR 0200) |
 | US-285 | The 78 icons: 33 goods, 29 objects (a business icon added), 7 weather, 3 stars, 6 medallions (the Overlays button one of them) | [F21.4](features/F21.4-graphics-redesign.md) | 6 | Should | Done, approved 2026-12-03 (ADR 0201) |
 
-## Sprint 35 · Phase 3.5 · Ad hoc (the UI restyle: the pass over every screen and Dadi beside her letter; spec 033)
+## Sprint 35 · Phase 3.5 · Ad hoc (the UI restyle: the pass over every screen; Dadi beside her letter dropped; spec 033)
 
 - **Status:** Started 2026-12-04 on the owner's word (PR #45 merged as `0fbf04da`). US-286: four plan-check gaps and three found in the pass, closed one per message; Previews 40 and 41 approved; built, Editor-checked and approved 2026-12-04 (ADR 0203). US-287: five plan-check gaps closed (spec 033 §3.8), Preview 42 shown, then **dropped by the owner** ("it does not look good or how I intended", ADR 0204); nothing built. Next: the sprint's end (checklist, independent review, every test, the pull request).
 - **Branch:** `sprint/35-ui-pass`, from `main` after PR #45 (`0fbf04da`)
-- **Goal:** Every screen the player sees checked and finished in the Sprint 34 skin (every sheet, toasts, cards, the letter, the away card, the confirm card and the generic decision card carried from Sprint 34, the guide, the Why? sheet; contrast; text sizes; the faint list pictures). Dadi's figure beside her letter (US-287) was dropped (ADR 0204). Art and UX only: no sim, rule, balance or save change; goldens don't move; no new shaders or lights; fonts, English only, one look for every era; the skin and the 78 icons kept.
+- **Goal:** Every screen the player sees checked and finished in the Sprint 34 skin (every sheet, toasts, cards, the letter, the away card, the confirm card and the generic decision card carried from Sprint 34, the guide (its extra pass cut, spec 033 §11), the Why? sheet; contrast; text sizes; the faint list pictures). Dadi's figure beside her letter (US-287) was dropped (ADR 0204). Art and UX only: no sim, rule, balance or save change; goldens don't move; no new shaders or lights; fonts, English only, one look for every era; the skin and the 78 icons kept.
 - **Points:** 5 = US-286 5 (US-287's 3 dropped, ADR 0204)
 - **Spec:** 033 (approved 2026-12-02)
 - **Device build:** The phase's last Development build only if the owner asks

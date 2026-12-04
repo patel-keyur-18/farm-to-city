@@ -16,14 +16,13 @@ namespace Sim.View.Tests
         public void PlateOnlyForMapPictures()
         {
             var names = MarkArtTests.Rows().Keys.ToList();
-            Assert.That(names, Is.Not.Empty);
-            foreach (string n in names)
+            // The map pictures the lists really show (a business's building, a stall, the granary, a machine, a village place, a field's
+            // soil, the sale sign, an empty pitch): each one is in the manifest, so the name is real, and each sits on the plate.
+            foreach (string n in new[] { "flour_mill_s", "tea_stall_building_s", "granary", "plough_team", "tractor", "village_school_e", "ground_soil", "sign_sale", "pitch_empty_1" })
             {
-                bool ui = n.StartsWith("icon_") || n.StartsWith("portrait_");
-                Assert.That(ListPictures.Plated(n), Is.EqualTo(!ui), n);
-            }
-            foreach (string n in new[] { "flour_mill_s", "tea_stall_building_s", "granary", "plough_team", "tractor", "village_school_e" })
+                Assert.That(names, Does.Contain(n), n + " is a sprite the lists ask for");
                 Assert.That(ListPictures.Plated(n), Is.True, n + " is a map picture");
+            }
             foreach (string n in new[] { "icon_coin", "icon_star_2", "icon_orders", "portrait_hand" })
                 Assert.That(ListPictures.Plated(n), Is.False, n + " is drawn for the UI");
             Assert.That(ListPictures.Plated(null), Is.False, "no picture, no plate");
@@ -59,13 +58,17 @@ namespace Sim.View.Tests
             string body = File.ReadAllText(Path.Combine(Ui, "SheetPresenter.cs"));
             int at = body.IndexOf("private VisualElement PictureButtons(", System.StringComparison.Ordinal);
             string tiles = body.Substring(at, body.IndexOf("private static bool HasWhy", at) - at);
-            Assert.That(tiles, Does.Contain("UiKit.Locked("), "a locked tile is drawn by UiKit.Locked");
+            Assert.That(tiles, Does.Contain("if (!a.Enabled) UiKit.Locked(b, title, detail, icon);"), "only a tile that isn't enabled is drawn locked, its reason passed as the reason");
             string kit = File.ReadAllText(Path.Combine(Ui, "UiKit.cs"));
             int k = kit.IndexOf("public static void Locked(", System.StringComparison.Ordinal);
             Assert.That(k, Is.GreaterThanOrEqualTo(0), "UiKit.Locked");
             string locked = kit.Substring(k, kit.IndexOf("\n        }", k) - k);
-            foreach (string part in new[] { "\"lockedFace\"", "Grey", "Muted", "Detail", "opacity = 1", "LockedPictureOpacity" })
-                Assert.That(locked, Does.Contain(part), "UiKit.Locked sets " + part);
+            foreach (string part in new[] { "tile.style.backgroundColor = C(\"lockedFace\");", "Border(tile, 4, Grey);", "e.style.opacity = 1;",
+                         ".style.opacity = LockedPictureOpacity;", "title.style.color = Muted;", "reason.style.color = Detail;" })
+                Assert.That(locked, Does.Contain(part), "UiKit.Locked: " + part);
+            Match fade = Regex.Match(kit, @"public const float LockedPictureOpacity = ([\d.]+)f;");
+            Assert.That(fade.Success, Is.True, "UiKit.LockedPictureOpacity");
+            Assert.That(float.Parse(fade.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), Is.InRange(0.35f, 0.55f), "the picture faded to about 45%");
             Assert.That(UiSkinTests.Skin().Colour("lockedFace"), Is.Not.Null);
         }
     }

@@ -36,7 +36,7 @@ namespace Game.Editor
         private static MethodInfo _open;
         private static string _captureDir;
 
-        /// <summary>Opens every sheet; with <paramref name="captureDir"/> (under the project, e.g. <c>Assets/Temp/sheets</c>) it also saves a
+        /// <summary>Opens every sheet; with <paramref name="captureDir"/> (e.g. <c>Temp/sheets</c>, Unity's own ignored folder; never under <c>Assets</c>, where every picture would be imported) it also saves a
         /// picture of each one, numbered in the order opened (US-286's pass over every screen).</summary>
         public static string Start(string captureDir = null)
         {

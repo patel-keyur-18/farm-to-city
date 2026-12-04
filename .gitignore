@@ -20,6 +20,9 @@ TestResults/
 /unity/FarmToCity/.utmp/
 /unity/FarmToCity/[Ll]ibrary/
 /unity/FarmToCity/[Tt]emp/
+# Editor captures saved under Assets by mistake (capture_game_view's default lands there)
+/unity/FarmToCity/[Aa]ssets/[Tt]emp/
+/unity/FarmToCity/[Aa]ssets/[Tt]emp.meta
 /unity/FarmToCity/[Oo]bj/
 /unity/FarmToCity/[Bb]uild/
 /unity/FarmToCity/[Bb]uilds/

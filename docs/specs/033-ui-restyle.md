@@ -114,7 +114,7 @@ Sizes stay: 256 × 256 each (the biggest is drawn at 96 units, about 115 px on t
 | 3. The yard sheet says nothing (no rows since Phase 1) | **A:** left as it is (content, not look; §2 keeps wording and layout); F21.4's backlog |
 | 4. What to cut first | **A:** §11's order, with a never-cut list |
 | 5. The overlay chooser's text faint (found in the pass: a subtitle `wood` on `sand` 4.05:1 at size 22, the muted row `greyDark` on `grey` 2.1:1) | **A:** subtitles in `ink` (6.98:1); the muted row takes gap 2's locked look (`lockedFace`, a `grey` edge, the name in `muted`, the reason in `detail`, 6.04:1); both pairs in the contrast test |
-| 6. The overlay key covers the Businesses button (centred before US-267 added a fourth round button) | **A:** the key anchored left, from just right of the bell to before the round buttons; same height and look; the tap card's rule unchanged |
+| 6. The overlay key covers the Businesses button (centred before US-267 added a fourth round button) | **A:** the key anchored left, just past Collect all, ending before the round buttons; same height and look; the tap card's rule unchanged |
 | 7. A long title wraps to two lines at 125% (only "Borrow from the Village moneylender", 2 sheets; readable, nothing cut, AC-8 passes) | **A:** left as it is |
 
 ### 3.8 Dadi beside her letter (US-287's plan-check gaps, the owner, 2026-12-04): withdrawn
@@ -131,7 +131,7 @@ The letter stays paper only; Dadi (Kamla, the `elder_f` model) is drawn beside i
 | 4. Motion and reading again | **A:** she comes in with the page (a 40-unit slide from the left and a fade, the page's 0.3 s through `Tweens`, so reduced motion is covered), leaves with it, shows on a re-read from Menu → Dadi's letter too; no idle motion |
 | 5. Tests and the preview | **A:** AC-18 to AC-21; four renders prototyped outside the repository and shown on the letter at the iPhone 13's proportions (Preview 42) before the pose code and UI code |
 
-Memory: four pictures at 384 × 600, about 1.2 MB (w × h × 4/3 each, about 0.31 MB). Flagged, not changed (§2 keeps wording): a neighbour family is also named Kamla (`neighbour.kamla`, parcel nn4); F21.4's backlog.
+Memory: four pictures at 384 × 600, about 1.2 MB (w × h × 4/3 each, about 0.31 MB). Found, not changed (§2 keeps wording): a neighbour family is also named Kamla (`neighbour.kamla`, parcel nn4); it stays as it is (ADR 0204).
 
 ## 4. Data
 

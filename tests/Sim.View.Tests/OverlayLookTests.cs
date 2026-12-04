@@ -30,6 +30,8 @@ namespace Sim.View.Tests
             Assert.That(chooser, Does.Not.Contain("UiKit.Wood"), "a subtitle in wood on sand is 4.05:1");
             Assert.That(chooser, Does.Not.Contain("GreyDark"), "the muted row's grey on grey is 2.1:1");
             Assert.That(chooser, Does.Contain("if (c.Muted) UiKit.Locked(row, name, sub, null);"), "a muted row is drawn locked");
+            Assert.That(chooser, Does.Contain("UiKit.Text(c.Name, 34, UiKit.Ink,"), "the name in ink");
+            Assert.That(chooser, Does.Contain("UiKit.Text(c.Sub, 22, UiKit.Ink,"), "the subtitle in ink");
             var skin = UiSkinTests.Skin();
             Assert.That(Sim.View.Views.UiSkin.Contrast(skin.Colour("ink"), skin.Colour("sand")), Is.GreaterThanOrEqualTo(4.5));
             Assert.That(Sim.View.Views.UiSkin.Contrast(skin.Colour("detail"), skin.Colour("lockedFace")), Is.GreaterThanOrEqualTo(4.5));
