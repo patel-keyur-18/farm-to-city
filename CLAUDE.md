@@ -318,6 +318,8 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0203 | US-286 the pass over every screen as built: a paper plate behind every map picture in a list (icons and portraits bare), locked tiles at full strength on `lockedFace` with the reason in `detail`, the overlay chooser in `ink` with unopened layers locked, the overlay key anchored left clear of the round buttons; `SheetLayoutCheck` 86 sheets at 80, 100 and 125% clean |
 | 0204 | US-287 (Dadi beside her letter) dropped by the owner at Preview 42 ("it does not look good or how I intended"): nothing built, spec 033 §3.8 and AC-18 to AC-21 withdrawn, the letter stays paper only; Sprint 35 is 5 points |
 | 0205 | Sprint 35 independent review (Opus 5.5): no blocker; while an overlay is up People, Orders and Businesses step aside (the key covered them inside the iPhone's safe area; the owner's pick at Preview 43), the event card and town veil captured, three tests strengthened, stale docs fixed |
+| 0206 | Unity's splash off by one approved ProjectSettings commit (the splash and iOS launch-image keys only, from `main`'s file), guarded by `LoaderTests.SplashOff`; the rule stands for every other change |
+| 0207 | Spec 034: the founder (a man) and the town named on one card before Dadi's letter, one paid rename each (5,000, 20,000, indexed) then locked, 2–16 Latin letters, schema 26; a farm-to-city loader with a cart on a road-bar and little motion, the catch-up in 6 h slices; the home ladder (khaprail Hamlet 45,000, pucca Village 1,40,000, haveli Township), store 2,000–4,000 and beds 2/2/4/4 in the price; people indoors at night, in rain and heat; the family (real citizens, an ageless founder) is spec 035 |
 
 ## Current status
 

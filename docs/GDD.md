@@ -36,7 +36,7 @@ The town moves through six eras, and each one changes the player's role, not jus
 | 5. Town | Mayor | Population 500, a secondary school, employment above 85%, a budget surplus | 500–3,000 | Public services, transport, industry, investments, elections |
 | 6. City | Mayor and tycoon | Population 3,000, a college, a hospital, a power plant | 3,000–20,000 | Districts, trade with other cities, shares in businesses, specialisation |
 
-**The founder.** The player is the town's founder: a named household that owns the personal wallet. The founder does not age and is not part of the citizen simulation, but the household has personal living costs every season. Citizens around the founder are born, age and retire. See ADR 0003.
+**The founder.** The player is the town's founder: a named household that owns the personal wallet. The player names the founder (a man) and the town on one card when the town starts; each name can be changed once more, for coins, and is then set for good (spec 034, ADR 0207). The founder does not age and is not part of the citizen simulation, but the household has personal living costs every season. Citizens around the founder are born, age and retire. See ADR 0003.
 
 **The founder's routine (ADR 0010).** The founder is the farm's first worker.
 
@@ -121,7 +121,7 @@ Farming is the first business the player runs, so it introduces every core idea:
 - soil type (loam, clay, sandy)
 - drainage
 
-The founder inherits 6 farm acres, a 2-acre yard (the house, the well, the kitchen garden), the labour quarters for hands' huts and a barren cattle acre for the animals from the Hamlet (ADR 0064), protected forever (ADR 0030, ADR 0040). The map grows by era (ADR 0052): Homestead to Village play on 16 × 12 acres, with the original 8 × 6 farm unchanged inside it, and Township, Town and City each add a ring; the Township's, at its unlock, makes the map about 24 × 18 acres, with land for zoning, the highway link and hill parcels (ADR 0107). Natural terrain frames the map (hills, the river, scrub), and the camera stops at its edge. The player grows the farm by buying adjacent parcels; price depends on soil and location.
+The founder inherits 6 farm acres, a 2-acre yard (the house, the well, the kitchen garden; the mud hut is upgraded era by era to a khaprail house in the Hamlet, a pucca house in the Village and a haveli in the Township, each for money and building time, with more store, rest and garden beds; spec 034), the labour quarters for hands' huts and a barren cattle acre for the animals from the Hamlet (ADR 0064), protected forever (ADR 0030, ADR 0040). The map grows by era (ADR 0052): Homestead to Village play on 16 × 12 acres, with the original 8 × 6 farm unchanged inside it, and Township, Town and City each add a ring; the Township's, at its unlock, makes the map about 24 × 18 acres, with land for zoning, the highway link and hill parcels (ADR 0107). Natural terrain frames the map (hills, the river, scrub), and the camera stops at its edge. The player grows the farm by buying adjacent parcels; price depends on soil and location.
 
 - **The village around the farm (ADR 0053).** North is the river side. The village centre (houses, grocery, tea stall, chemist, temple, council hall, the banyan and threshing floor, the pond and an empty school plot) lies east of the farm, and the grazing commons on the river bank in the north-west. The district road runs along the south edge, with the village lane and the farm lane leading off it. A street runs through the middle of the centre, its buildings drawn from every side and facing their street, in clusters with courtyards, an open square round the banyan and the temple on the pond's bank; the village dairy co-op collects the milk there (ADR 0061). The village is the player's town: its places serve the player's citizens, while the families already living there stay neighbours and aren't counted in the population. An acre a road passes through is a road acre (road and verges on half of it), never for sale. Land the player doesn't own is neighbours' farms: some are for sale (about 77 acres in Phase 2) and some are **not for sale yet**. The centre, the commons and the river bank are never for sale.
 
@@ -498,7 +498,7 @@ The player can buy materials, produce them, or own the construction company. A s
 
 **Transport.** Citizens walk to places within a radius. A bus network extends that radius, and trucks move goods between businesses. Logistics cost shows up in every business's books.
 
-**Building upgrades.** Hut → house → villa, or row house → apartment block. Upgrades depend on land value, household income and infrastructure. The skyline grows from what the town can actually support.
+**Building upgrades.** Hut → house → villa, or row house → apartment block. Upgrades depend on land value, household income and infrastructure. The skyline grows from what the town can actually support. The founder's own home has its own ladder: mud hut, khaprail, pucca, haveli (spec 034), with the Town and City steps in Phase 4.
 
 ## Governance and public finance
 
