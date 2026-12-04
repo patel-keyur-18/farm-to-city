@@ -17,7 +17,7 @@
   - **Pictures in lists sit on a paper plate.** A building, stall, machine or place shown in a list (picture tiles, a row's picture, a card's choices) has a round cream plate behind it, so pale pictures no longer fade into the sheet. Icons, portraits and stars stay bare.
   - **Locked tiles are readable.** A tile you can't use yet (for example in Equipment or Start a business) is no longer half-transparent. It shows a pale grey face, its picture faded, its title and its reason in full-strength text. Taps on it still do nothing.
   - **The overlay chooser** (from the Township): names and subtitles in dark ink; a layer not open yet (Crime) takes the locked look and still opens its key with the reason.
-  - **The overlay key** sits on the left, just past Collect all, so it no longer hides the Businesses button.
+  - **The overlay key** sits on the left, just past Collect all. While an overlay is up, People, Orders and Businesses step aside, so the key covers no button at any text size; Close brings them back (the sprint's review, ADR 0205).
 - **Dropped:** Dadi's figure beside her letter (US-287, ADR 0204). The letter is unchanged.
 
 ## Checks
@@ -28,13 +28,13 @@
 | 2 | Menu → Store, Equipment, Businesses → Start a business | Each map picture in a list on its cream plate; icons bare | | Editor ✓ (`s35-286-store.png`, `s35-286-equipment-locked.png`, `s35-286-businesses-start.png`) |
 | 3 | A tile you can't use yet (Equipment: the tractor before the Village, a business not open yet) | Grey face, faded picture, its reason readable; a tap does nothing | | Editor ✓ (`s35-286-equipment-locked.png`) |
 | 4 | From the Township: the Overlays button | The chooser's text dark and clear; Crime locked-looking, its tap opens its key with the reason | | Editor ✓ (`s35-286-overlay-chooser.png`, `s35-286-overlay-crime.png`) |
-| 5 | Pick Land value, then tap an acre | The key on the left past Collect all, Businesses fully visible; the acre's card beside the acre | | Editor ✓ (`s35-286-overlay-key.png`) |
+| 5 | Pick Land value, then tap an acre; then Close. Again at Settings → Text size: Large | The key on the left past Collect all; People, Orders and Businesses gone while the overlay is up, Menu and Close still there; the acre's card beside the acre; after Close (or opening a sheet) the three buttons are back | | Editor ✓ (`s35-286-overlay-key.png`, `s35-review-key-100.png`, `s35-review-key-125.png`, `s35-review-closed-125.png`) |
 | 6 | A decision card, a confirm card (the godown), a hold card (Let go), the budget card, a *Why?* | The Sprint 34 skin, nothing spills, text readable | | Editor ✓ (`s35-286-decision-card.png`, `confirm-card`, `hold-card`, `budget-card`, `why`) |
 | 7 | Come back after a day away | The away card, then Dadi's pages one by one | | Editor ✓ (`s35-286-away-card.png`, `s35-286-letter.png`) |
 | 8 | Settings → Text size: Small, Normal, Large | Every sheet fits; at Large only "Borrow from the Village moneylender" wraps to two lines (accepted) | | Editor ✓ (`SheetLayoutCheck` 86 sheets, 0 problems at 80/100/125%; `s35-286-equipment-80.png`, `-125.png`, `s35-286-businesses-125.png`) |
 | 9 | Press and hold a green button | It presses in; releasing opens what it opens | | Editor ✓ (`s35-286-pressed.png`) |
-| 10 | An event card | The amber card in the skin | | **Not captured in the Editor** (none rolled; events are random; unchanged since Sprint 24) |
-| 11 | Settings → Your towns: switch towns | The town veil, readable | | **Not captured in the Editor** (needs a second town; unchanged since Sprint 29) |
+| 10 | An event card (and, if one rolls, an amber disaster card) | The card in the Sprint 34 skin, nothing spills; a disaster's frame and title amber | | Editor ✓ for an event (`s35-review-event-card.png`, Price boom); **no disaster rolled** (recoloured in Sprint 34, not yet seen) |
+| 11 | Settings → Your towns: switch towns | The town veil, its words readable | | Editor ✓ (`s35-review-town-veil.png`; **put up by script**: the test town has no second town) |
 | 12 | Judge the plates and locked tiles on the real screen, by day and at night | The plates look like part of the sheet, not stickers; the locked reason reads in sunlight | **Device only** | |
 | 13 | Developer panel → frame check at the default view | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms | **Device only** | |
 | 14 | Developer panel → **Golden replays** | ALL PASS (no sim change) | **Device only** | |

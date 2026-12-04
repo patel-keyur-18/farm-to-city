@@ -317,6 +317,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0202 | Sprint 34 independent review (Opus 5.5): no blocker; the orange tag and slider caption raised to 4.5:1 and every drawn pair checked, the skin read without reflection, the ribbon reimported with mipmaps and ASTC, AC-5 checks every bare picture name, stale docs fixed; the building-materials and manager-report headers, pictureless since Sprints 23 and 25, draw the kiln and the red ledger (the owner's pick) |
 | 0203 | US-286 the pass over every screen as built: a paper plate behind every map picture in a list (icons and portraits bare), locked tiles at full strength on `lockedFace` with the reason in `detail`, the overlay chooser in `ink` with unopened layers locked, the overlay key anchored left clear of the round buttons; `SheetLayoutCheck` 86 sheets at 80, 100 and 125% clean |
 | 0204 | US-287 (Dadi beside her letter) dropped by the owner at Preview 42 ("it does not look good or how I intended"): nothing built, spec 033 §3.8 and AC-18 to AC-21 withdrawn, the letter stays paper only; Sprint 35 is 5 points |
+| 0205 | Sprint 35 independent review (Opus 5.5): no blocker; while an overlay is up People, Orders and Businesses step aside (the key covered them inside the iPhone's safe area; the owner's pick at Preview 43), the event card and town veil captured, three tests strengthened, stale docs fixed |
 
 ## Current status
 

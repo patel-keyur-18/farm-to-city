@@ -114,7 +114,7 @@ Sizes stay: 256 × 256 each (the biggest is drawn at 96 units, about 115 px on t
 | 3. The yard sheet says nothing (no rows since Phase 1) | **A:** left as it is (content, not look; §2 keeps wording and layout); F21.4's backlog |
 | 4. What to cut first | **A:** §11's order, with a never-cut list |
 | 5. The overlay chooser's text faint (found in the pass: a subtitle `wood` on `sand` 4.05:1 at size 22, the muted row `greyDark` on `grey` 2.1:1) | **A:** subtitles in `ink` (6.98:1); the muted row takes gap 2's locked look (`lockedFace`, a `grey` edge, the name in `muted`, the reason in `detail`, 6.04:1); both pairs in the contrast test |
-| 6. The overlay key covers the Businesses button (centred before US-267 added a fourth round button) | **A:** the key anchored left, just past Collect all, ending before the round buttons; same height and look; the tap card's rule unchanged |
+| 6. The overlay key covers the Businesses button (centred before US-267 added a fourth round button) | **A:** the key anchored left, just past Collect all, ending before the round buttons; same height and look; the tap card's rule unchanged; **and while an overlay is up, People, Orders and Businesses step aside** (Sprint 35's review, the owner at Preview 43, ADR 0205: inside the iPhone 13's safe area the key still covered Businesses at 100% and two buttons at 125%) |
 | 7. A long title wraps to two lines at 125% (only "Borrow from the Village moneylender", 2 sheets; readable, nothing cut, AC-8 passes) | **A:** left as it is |
 
 ### 3.8 Dadi beside her letter (US-287's plan-check gaps, the owner, 2026-12-04): withdrawn
@@ -198,7 +198,7 @@ HUD: today's cards in the new colours; the round buttons with their words on cre
 | AC-14 | Every map picture in a list (picture tiles, a row's picture, a card's choice) sits on a paper plate; icons, portraits and stars stay bare (§3.7 gap 1). | `ListPictureTests.PlateOnlyForMapPictures`, `ListPictureTests.ListsDrawPicturesOnThePlate` |
 | AC-15 | A locked picture tile is drawn at full strength on `lockedFace` with its picture faded, its title `muted` and its reason `detail` (≥ 4.5:1) (§3.7 gap 2). | `ListPictureTests.LockedTileKeepsItsReason`, `UiSkinTests.EveryTextPairPasses` |
 | AC-16 | The overlay chooser's names and subtitles are `ink` on `sand`, and a layer not open yet is drawn locked (§3.7 gap 5). | `OverlayLookTests.ChooserTextIsReadable` |
-| AC-17 | The overlay key is anchored left past Collect all and ends before the round buttons (§3.7 gap 6). | `OverlayLookTests.KeyClearsTheRoundButtons` |
+| AC-17 | The overlay key is anchored left past Collect all, People, Orders and Businesses step aside while it is up, and it ends before Menu and Close on the iPhone 13 and a 16:9 screen at 80, 100 and 125% (§3.7 gap 6, ADR 0205). | `OverlayLookTests.KeyClearsTheRoundButtons` |
 | ~~AC-18~~ | ~~Every chapter in `content/onboarding.json` has one of Dadi's four faces, as §3.8 gap 1's table; an unknown chapter shows warm.~~ (withdrawn: US-287 dropped, ADR 0204) | — |
 | ~~AC-19~~ | ~~Her four pictures exist at 384 × 600 with a clear background, together ≤ 1.3 MB.~~ (withdrawn: US-287 dropped, ADR 0204) | — |
 | ~~AC-20~~ | ~~She is drawn beside the letter, never on it: a sibling of `LetterPage` (the paper holds no picture), taps ignored, on the safe area's bottom edge; at the iPhone 13's width her right edge stays inside the page's padding.~~ (withdrawn: US-287 dropped, ADR 0204) | — |
