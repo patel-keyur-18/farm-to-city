@@ -5,7 +5,8 @@
     "dailyBackups": 3,
     "autosaveMinutes": 60,
     "commandDebounceSeconds": 5,
-    "maxLogEntries": 100000
+    "maxLogEntries": 100000,
+    "awaySliceHours": 6
   },
   "notify": {
     "maxPending": 64,
