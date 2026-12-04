@@ -48,12 +48,13 @@ The town feels like the player's own from the first second: they name the founde
 | --- | --- |
 | The splash | Unity's splash off (`m_ShowUnitySplashScreen: 0`, `m_ShowUnitySplashLogo: 0`); the iOS launch screen an image (`loader_launch`, the panorama's first frame with the title). Committed once as the owner's exception to "never commit ProjectSettings" (ADR 0206), guarded by a test. |
 | The look | The panorama: left to right, your hut and fields, the village with its temple, the township, the city skyline (towers, a water tank) far off; the title "Farm to City" in Baloo 2. A road along the bottom is the progress bar; a bullock cart rolls along it from the farm to the city as loading fills. One slow wisp of smoke from the hut's chimney. Nothing else moves (the owner: "not too much moving"). |
-| The words | Under the road, the step: "Opening {town}…", "Catching up {hours} hours…", "Building the valley…". A tip from the Codex cards' one-line summaries, changed every 4 s. |
+| The words | Under the road, the step: "Opening {town}…", "Catching up {hours} hours…" (under 2 hours in minutes, rounded up: "Catching up 2 minutes…"), "Building the valley…". A tip from the Codex cards (each card's first sentence), starting at a random one, changed every 4 s. |
 | Reduced motion | The cart still moves (it is the progress); the smoke holds still. |
 | Minimum time | At least 1 s on screen, then a 0.3 s fade into the game. No other waiting. |
 | Boot steps | `GameRoot` boots over frames: (1) content and strings, (2) the save read, (3) the away catch-up in slices, (4) the scene built, (5) the fade. The bar's share of each: 10%, 10%, 60% (by sim hours done ÷ hours to do), 20%; with nothing to catch up step 3 is skipped and its share added to step 4. |
 | Catch-up in slices | The away advance runs as slices of `awaySliceHours` (6 h) over frames, as **one** away period: one `AwayAdvanceCompleted`, one away card, the same rules as one call. The state after the slices equals the state after one call, bit for bit (spec 001 AC-10's chunking invariance). |
-| Reused | The same loader for switching towns (spec 031's veil) and for loading a backup. |
+| Reused | The same loader for switching towns (spec 031's veil, which it replaces), starting the second town and loading a backup. |
+| Held | A town that must choose which business it runs (spec 030 §7.3) or is not named yet (§3.1) is not caught up behind the loader: its catch-up runs after the answer, as before. A game clock ahead of the phone's waits as before (ADR 0170). |
 
 ### 3.3 The founder's home (US-290)
 
@@ -174,7 +175,7 @@ Previews before code: 44 the naming card (new town; rename with a price), 45 the
 | AC-6 | Given a named town, then the time card, *Your towns*, the switch card, a notification title and the loader show its name | `NamingViewTests.NameEverywhere` (the loader's line with US-289) |
 | AC-7 | ProjectSettings has the splash off and the launch image set | `LoaderTests.SplashOff` |
 | AC-8 | Given 72 h away, when caught up in 6 h slices, then the state hash equals one call's, with one `AwayAdvanceCompleted` | `AwayTests.SlicesEqualOne` |
-| AC-9 | The loader's progress only rises, reaches 1 at the fade, and its words follow the steps | `LoaderViewTests.Progress` |
+| AC-9 | The loader's progress only rises, reaches 1 at the fade, and its words follow the steps | `LoaderViewTests.Progress`, `LoaderViewTests.Tips` |
 | AC-10 | Given the Hamlet, when the home is upgraded, then 45,000 is paid, the store holds 2,000 until 24 h pass, then 2,500 and rest 0.85; step 2 refused before the Village | `HomeTests.Ladder` |
 | AC-11 | Given bricks in your kiln's yard, then step 2 takes them at cost and costs less by their trader price | `HomeTests.PuccaBricks` |
 | AC-12 | Given the Township, then the haveli is a project that waits for materials and builds in 96 h | `HomeTests.Haveli` |
