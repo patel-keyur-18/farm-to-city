@@ -8,6 +8,7 @@ Spec 034 §3.2 (US-289): the loader's pictures, from the game's own realistic mo
 Run headless from the repository root:
     /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/blender/real_loader.py -- [names]
 FTC_ART_OUT sends the files somewhere else (a preview); FTC_QUICK=1 renders small and fast (for framing).
+The panorama is written as a JPEG (it has no transparency); tools/blender/loader_launch.py then makes the iOS launch image from it.
 """
 import importlib.util
 import math
@@ -315,9 +316,14 @@ def sky(sc):
 
 def render(sc, name):
     os.makedirs(OUT, exist_ok=True)
-    sc.render.filepath = os.path.join(OUT, name + ".png")
+    still = name == "loader_panorama"
+    sc.render.image_settings.file_format = "JPEG" if still else "PNG"
+    if still:
+        sc.render.image_settings.color_mode = "RGB"
+        sc.render.image_settings.quality = 92
+    sc.render.filepath = os.path.join(OUT, name + (".jpg" if still else ".png"))
     bpy.ops.render.render(write_still=True)
-    if name != "loader_panorama":                    # a picture laid over the panorama: the catcher's faint square dropped, the margin cut
+    if not still:                                    # a picture laid over the panorama: the catcher's faint square dropped, the margin cut
         S.OUT = OUT
         S.clean_shadow(sc.render.filepath)
     print("rendered", name, sc.render.filepath)

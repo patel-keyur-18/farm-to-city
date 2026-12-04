@@ -11,7 +11,8 @@ namespace Game.Editor
     {
         private void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith("Assets/Resources/Art/Blender/") && !assetPath.StartsWith("Assets/Resources/Art/Ui/")) return; // the UI's ribbon too (spec 033)
+            if (!assetPath.StartsWith("Assets/Resources/Art/Blender/") && !assetPath.StartsWith("Assets/Resources/Art/Ui/")
+                && !assetPath.StartsWith("Assets/Resources/Art/Loader/")) return; // the UI's ribbon too (spec 033), and the loader's pictures (spec 034 §3.2)
             var importer = (TextureImporter)assetImporter;
             bool tile = IsTile(System.IO.Path.GetFileNameWithoutExtension(assetPath));
             importer.textureType = tile ? TextureImporterType.Sprite : TextureImporterType.Default;
@@ -22,7 +23,8 @@ namespace Game.Editor
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.wrapMode = UnityEngine.TextureWrapMode.Clamp;
             if (tile) SetTileSprite(importer);
-            int max = System.IO.Path.GetFileName(assetPath).StartsWith("hill_", System.StringComparison.Ordinal) ? 4096 : 2048; // hill_2 is 2,318 px wide at 8x (spec 032 §3.2)
+            string file = System.IO.Path.GetFileName(assetPath);
+            int max = file.StartsWith("hill_", System.StringComparison.Ordinal) || file.StartsWith("loader_panorama", System.StringComparison.Ordinal) ? 4096 : 2048; // hill_2 is 2,318 px wide at 8x (spec 032 §3.2), the loader's panorama 2,560
             importer.maxTextureSize = max;
             importer.SetPlatformTextureSettings(new TextureImporterPlatformSettings
             {
