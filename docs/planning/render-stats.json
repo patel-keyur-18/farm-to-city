@@ -553,5 +553,9 @@
   {"label":"US-285 the 78 icons","view":"all","date":"2026-12-03","drawCalls":1308,"batches":1308,"setPassCalls":13,"triangles":50287,"visibleSprites":1656,"spritePixels":30364,"sprites":2319},
   {"label":"US-285 the 78 icons","view":"village","date":"2026-12-03","drawCalls":619,"batches":619,"setPassCalls":10,"triangles":22273,"visibleSprites":735,"spritePixels":35624,"sprites":2319},
   {"label":"US-285 the 78 icons","view":"farm","date":"2026-12-03","drawCalls":191,"batches":191,"setPassCalls":8,"triangles":7258,"visibleSprites":202,"spritePixels":40510,"sprites":2319},
-  {"label":"US-285 the 78 icons","view":"all+sheet","date":"2026-12-03","drawCalls":1312,"batches":1312,"setPassCalls":13,"triangles":52888,"visibleSprites":1656,"spritePixels":30364,"sprites":2319}
+  {"label":"US-285 the 78 icons","view":"all+sheet","date":"2026-12-03","drawCalls":1312,"batches":1312,"setPassCalls":13,"triangles":52888,"visibleSprites":1656,"spritePixels":30364,"sprites":2319},
+  {"label":"US-286 the pass (plates, locked tiles, overlay chooser and key)","view":"all","date":"2026-12-04","drawCalls":1181,"batches":1181,"setPassCalls":12,"triangles":41522,"visibleSprites":1470,"spritePixels":28447,"sprites":2334},
+  {"label":"US-286 the pass (plates, locked tiles, overlay chooser and key)","view":"village","date":"2026-12-04","drawCalls":640,"batches":640,"setPassCalls":10,"triangles":20981,"visibleSprites":750,"spritePixels":35332,"sprites":2334},
+  {"label":"US-286 the pass (plates, locked tiles, overlay chooser and key)","view":"farm","date":"2026-12-04","drawCalls":205,"batches":205,"setPassCalls":8,"triangles":7859,"visibleSprites":212,"spritePixels":40683,"sprites":2334},
+  {"label":"US-286 the pass (plates, locked tiles, overlay chooser and key)","view":"all+sheet","date":"2026-12-04","drawCalls":1323,"batches":1323,"setPassCalls":13,"triangles":46360,"visibleSprites":1668,"spritePixels":30261,"sprites":2334}
 ]

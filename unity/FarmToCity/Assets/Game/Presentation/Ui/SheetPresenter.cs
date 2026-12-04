@@ -380,8 +380,7 @@ namespace Game.Presentation.Ui
                 Sprite sprite = IconBank.Good(choice.Icon);
                 if (sprite != null)
                 {
-                    VisualElement pic = UiKit.Icon(sprite, 96);
-                    pic.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
+                    VisualElement pic = UiKit.ListPicture(sprite, 96); // a map picture on its plate (spec 033 §3.7)
                     pic.style.marginRight = 18;
                     row.Add(pic);
                 }
@@ -1240,10 +1239,10 @@ namespace Game.Presentation.Ui
                 UiKit.Border(b, 4, a.Chosen ? UiKit.SandDark : UiKit.Sand);
                 UiKit.Padding(b, 14, 18);
                 Sprite pic = Thumbnail(a.Icon);
+                VisualElement icon = null;
                 if (pic != null)
                 {
-                    VisualElement icon = UiKit.Icon(pic, 92);
-                    icon.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
+                    icon = UiKit.ListPicture(pic, 92); // a map picture on its plate (spec 033 §3.7, gap 1)
                     icon.style.marginRight = 16;
                     icon.style.flexShrink = 0;
                     icon.pickingMode = PickingMode.Ignore;
@@ -1257,9 +1256,10 @@ namespace Game.Presentation.Ui
                 title.style.unityTextAlign = TextAnchor.MiddleLeft; // a Button centres its text by default
                 words.Add(title);
                 string under = a.Enabled || a.DisabledReason == null ? a.Detail : a.DisabledReason;
+                Label detail = null;
                 if (!string.IsNullOrEmpty(under))
                 {
-                    Label detail = UiKit.Text(under, 28, UiKit.Detail, UiKit.Body); // a darker brown than wood (spec 033 gap 6, 5.5:1)
+                    detail = UiKit.Text(under, 28, UiKit.Detail, UiKit.Body); // a darker brown than wood (spec 033 gap 6, 5.5:1)
                     detail.pickingMode = PickingMode.Ignore;
                     detail.style.whiteSpace = WhiteSpace.Normal;
                     detail.style.unityTextAlign = TextAnchor.MiddleLeft;
@@ -1279,6 +1279,7 @@ namespace Game.Presentation.Ui
                     UiKit.Border(count, 3, UiKit.White);
                     b.Add(count);
                 }
+                if (!a.Enabled) UiKit.Locked(b, title, detail, icon); // grey and faded, but its reason readable (spec 033 §3.7, gap 2)
                 row.Add(b);
             }
             return row;
@@ -1491,8 +1492,7 @@ namespace Game.Presentation.Ui
             box.style.flexDirection = FlexDirection.Row;
             box.style.alignItems = Align.Center;
             box.style.flexShrink = 1;
-            VisualElement pic = UiKit.Icon(IconBank.Good(goodId), size);
-            pic.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
+            VisualElement pic = UiKit.ListPicture(IconBank.Good(goodId), size); // a map picture on its plate (spec 033 §3.7)
             pic.style.marginRight = 16;
             pic.style.flexShrink = 0;
             box.Add(pic);

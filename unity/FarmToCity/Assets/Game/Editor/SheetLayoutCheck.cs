@@ -34,9 +34,14 @@ namespace Game.Editor
         private static GameRoot _root;
         private static SheetPresenter _sheet;
         private static MethodInfo _open;
+        private static string _captureDir;
 
-        public static string Start()
+        /// <summary>Opens every sheet; with <paramref name="captureDir"/> (under the project, e.g. <c>Assets/Temp/sheets</c>) it also saves a
+        /// picture of each one, numbered in the order opened (US-286's pass over every screen).</summary>
+        public static string Start(string captureDir = null)
         {
+            _captureDir = captureDir;
+            if (captureDir != null) System.IO.Directory.CreateDirectory(captureDir);
             _root = UnityEngine.Object.FindFirstObjectByType<GameRoot>();
             if (_root == null) return "no GameRoot: enter play mode";
             const BindingFlags bf = BindingFlags.NonPublic | BindingFlags.Instance;
@@ -80,6 +85,14 @@ namespace Game.Editor
                 {
                     Check(_current, _sheet.Root);
                     Follow(_sheet.Last);
+                    if (_captureDir != null)
+                    {
+                        // The picture is taken at the frame's end: open the next sheet a step later, or the picture shows it instead.
+                        ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(_captureDir, _opened.ToString("000") + "-" + _current.Replace(':', '_').Replace('/', '_') + ".png"));
+                        _current = null;
+                        _at = EditorApplication.timeSinceStartup + 0.2;
+                        return;
+                    }
                 }
                 _current = null;
                 if (Queue.Count == 0 || _opened >= MaxSheets) { _running = false; EditorApplication.update -= Step; return; }
