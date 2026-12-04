@@ -133,7 +133,7 @@
 | [F21.1](features/F21.1-ui-fixes-and-businesses-hub.md) | UI fixes and the businesses hub | E21 | 3.5 | Spec 030 | In progress | US-265–US-267 | 11 |
 | [F21.2](features/F21.2-supply-between-businesses.md) | Supply between your businesses | E21 | 3.5 | Spec 030 | Built | US-268–US-269 | 10 |
 | [F21.3](features/F21.3-two-towns.md) | Two towns | E21 | 3.5 | Spec 031 | Done | US-270, US-272 | 8 |
-| [F21.4](features/F21.4-graphics-redesign.md) | Graphics redesign | E21 | 3.5 | Specs 032, 033 | In progress | US-271, US-273–US-287 | 80 |
+| [F21.4](features/F21.4-graphics-redesign.md) | Graphics redesign | E21 | 3.5 | Specs 032, 033 | In progress | US-271, US-273–US-286 (US-287 dropped, ADR 0204) | 77 |
 
 ## Conventions (ADR 0025)
 

@@ -1,6 +1,6 @@
 # 033. UI restyle: a warm glossy interface and realistic icons for the realistic valley
 
-- Status: Approved (the owner, 2026-12-02, at Sprint 32's end). Amended 2026-12-03: US-284's six plan-check gaps, then **the owner's review of Preview 37 and 38 (ADR 0200): today's glossy look kept and recoloured (A), not material frames; the ribbon is the one rendered piece; the HUD's cards stay as today; its round buttons' words on cream tags (W3)**. Dadi's figure is US-287 (§3.8, its five gaps closed 2026-12-04)
+- Status: Approved (the owner, 2026-12-02, at Sprint 32's end). Amended 2026-12-03: US-284's six plan-check gaps, then **the owner's review of Preview 37 and 38 (ADR 0200): today's glossy look kept and recoloured (A), not material frames; the ribbon is the one rendered piece; the HUD's cards stay as today; its round buttons' words on cream tags (W3)**. Dadi's figure was US-287 (§3.8), dropped by the owner at Preview 42 on 2026-12-04 (ADR 0204)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: UI/UX and screens; Art direction; Localisation
@@ -117,7 +117,9 @@ Sizes stay: 256 × 256 each (the biggest is drawn at 96 units, about 115 px on t
 | 6. The overlay key covers the Businesses button (centred before US-267 added a fourth round button) | **A:** the key anchored left, from just right of the bell to before the round buttons; same height and look; the tap card's rule unchanged |
 | 7. A long title wraps to two lines at 125% (only "Borrow from the Village moneylender", 2 sheets; readable, nothing cut, AC-8 passes) | **A:** left as it is |
 
-### 3.8 Dadi beside her letter (US-287's plan-check gaps, the owner, 2026-12-04)
+### 3.8 Dadi beside her letter (US-287's plan-check gaps, the owner, 2026-12-04): withdrawn
+
+**Dropped (the owner, 2026-12-04, at Preview 42; ADR 0204): "it does not look good or how I intended."** Nothing below was built; the letter stays paper only with no figure. Kept as the record of the plan check.
 
 The letter stays paper only; Dadi (Kamla, the `elder_f` model) is drawn beside it, waist-up, with one of four faces picked by the page.
 
@@ -197,10 +199,10 @@ HUD: today's cards in the new colours; the round buttons with their words on cre
 | AC-15 | A locked picture tile is drawn at full strength on `lockedFace` with its picture faded, its title `muted` and its reason `detail` (≥ 4.5:1) (§3.7 gap 2). | `ListPictureTests.LockedTileKeepsItsReason`, `UiSkinTests.EveryTextPairPasses` |
 | AC-16 | The overlay chooser's names and subtitles are `ink` on `sand`, and a layer not open yet is drawn locked (§3.7 gap 5). | `OverlayLookTests.ChooserTextIsReadable` |
 | AC-17 | The overlay key is anchored left past Collect all and ends before the round buttons (§3.7 gap 6). | `OverlayLookTests.KeyClearsTheRoundButtons` |
-| AC-18 | Every chapter in `content/onboarding.json` has one of Dadi's four faces, as §3.8 gap 1's table; an unknown chapter shows warm. | `DadiFaceTests.EveryChapterHasItsFace`, `DadiFaceTests.UnknownChapterIsWarm` |
-| AC-19 | Her four pictures exist at 384 × 600 with a clear background, together ≤ 1.3 MB. | `RenderedArtTests.DadiPictures`, `SpriteSizeCheck` |
-| AC-20 | She is drawn beside the letter, never on it: a sibling of `LetterPage` (the paper holds no picture), taps ignored, on the safe area's bottom edge; at the iPhone 13's width her right edge stays inside the page's padding. | `DadiLookTests.BesideThePageNeverOnIt`, `DadiLookTests.FitsBesideThePageOnThePhone` |
-| AC-21 | She comes and goes with the page's tween (reduced motion covered) and shows on a re-read from the Menu. | `DadiLookTests.MovesWithThePage` |
+| ~~AC-18~~ | ~~Every chapter in `content/onboarding.json` has one of Dadi's four faces, as §3.8 gap 1's table; an unknown chapter shows warm.~~ (withdrawn: US-287 dropped, ADR 0204) | — |
+| ~~AC-19~~ | ~~Her four pictures exist at 384 × 600 with a clear background, together ≤ 1.3 MB.~~ (withdrawn: US-287 dropped, ADR 0204) | — |
+| ~~AC-20~~ | ~~She is drawn beside the letter, never on it: a sibling of `LetterPage` (the paper holds no picture), taps ignored, on the safe area's bottom edge; at the iPhone 13's width her right edge stays inside the page's padding.~~ (withdrawn: US-287 dropped, ADR 0204) | — |
+| ~~AC-21~~ | ~~She comes and goes with the page's tween (reduced motion covered) and shows on a re-read from the Menu.~~ (withdrawn: US-287 dropped, ADR 0204) | — |
 
 Each test is broken on purpose once to see it fail, as in spec 032.
 
@@ -219,7 +221,7 @@ None.
 1. US-286's extra pass on the guide's nudges and toasts' small variants (keep the frames; they are in the skin's colours since US-284).
 2. The disabled button's reason that leaves one word on its own line (US-286 finding 4, polish).
 
-**Never cut** (US-286 gap 4, A, the owner, 2026-12-04): gaps 1 and 2 (§3.7), the away, confirm and generic decision cards carried from Sprint 34 (ADR 0202), AC-8 at 80, 100 and 125%, and US-287 (Dadi beside her letter).
+**Never cut** (US-286 gap 4, A, the owner, 2026-12-04): gaps 1 and 2 (§3.7), the away, confirm and generic decision cards carried from Sprint 34 (ADR 0202), AC-8 at 80, 100 and 125%. (US-287, Dadi beside her letter, was on this list until the owner dropped it, ADR 0204.)
 
 Closed: ~~the `tab_off` texture~~ and ~~the Overlays medallion~~: no longer cuttable (no tab textures were made, ADR 0200; the medallion is built, ADR 0201).
 
@@ -230,6 +232,6 @@ Closed: ~~the `tab_off` texture~~ and ~~the Overlays medallion~~: no longer cutt
 | 34 | **US-284 the skin:** `UiSkin`, every colour in the skin, today's glossy look recoloured (A), the ribbon (`real_ui.py`), the HUD's word tags, contrast; previews first (37 material, not taken; 38 recolour and HUD options); Editor pass on the HUD and ten key sheets | 8 |
 | 34 | **US-285 the 78 icons:** 33 goods, 29 objects (the business icon added at Preview 39), 7 weather, 3 stars, 5 medallions and the Overlays medallion (five gaps closed 2026-12-03); Preview 39 approved | 6 |
 | 35 | **US-286 the pass over everything:** every sheet, toasts, cards, the letter, the away card, the guide, the Why? sheet; contrast; text sizes; the faint list pictures; `SheetLayoutCheck`; `RenderStats` with a sheet open | 5 |
-| 35 | **US-287 Dadi beside her letter:** four renders of Kamla waist-up (warm, explaining, proud, concerned), the face table in `Sim.View`, drawn beside the page (§3.8); Preview 42 first | 3 |
+| 35 | ~~**US-287 Dadi beside her letter**~~: dropped at Preview 42 (the owner, 2026-12-04, ADR 0204) | ~~3~~ |
 
-22 points over Sprints 34 and 35 (19, and US-287's 3), with each sprint's end (checklist, independent review, pull request). Each story: plan check, preview approved, renders and code, the named tests, an Editor tour by scripted touch, then the owner's review. Sprint 35 also holds the phase's last Development build for the p95s, if the owner asks.
+19 points over Sprints 34 and 35 (US-287's 3 dropped, ADR 0204), with each sprint's end (checklist, independent review, pull request). Each story: plan check, preview approved, renders and code, the named tests, an Editor tour by scripted touch, then the owner's review. Sprint 35 also holds the phase's last Development build for the p95s, if the owner asks.
