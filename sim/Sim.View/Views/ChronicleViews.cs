@@ -100,7 +100,7 @@ namespace Sim.View.Views
         public static string Name(ViewContext ctx, long citizen)
         {
             Sim.Core.People.Citizen c = ctx.Sim.State.Citizens?.Citizen(citizen);
-            return c == null ? ctx.Strings.Get("story.someone") : PeopleWords.Name(ctx, c.Name);
+            return c == null ? ctx.Strings.Get("story.someone") : TownWords.Name(ctx, c);
         }
 
         /// <summary>"{name} has put aside enough for a stall of their own.", and so on, for the arc, step and numbers a Story line keeps.</summary>

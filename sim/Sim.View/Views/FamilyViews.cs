@@ -67,7 +67,7 @@ namespace Sim.View.Views
             {
                 string label = c.Ageless ? s.Get("family.wife", "name", TownWords.Name(ctx, c))
                     : s.Get("family.member", "name", TownWords.Name(ctx, c), "age", ctx.Fmt.Integer(CitizenRules.Age(sim, c)));
-                vm.Lines.Add(new LineVm(label, Doing(ctx, c))
+                vm.Lines.Add(new LineVm(label, Doing(ctx, c), DoingWhy(ctx, c), c.Id)
                 {
                     Icon = TownWords.Portrait(ctx, c), Opens = new SheetRequest("Citizen", c.Id),
                     Action = ActionVm.Open("citizen:" + c.Id, s.Get("action.see"), new SheetRequest("Citizen", c.Id)),
@@ -112,6 +112,14 @@ namespace Sim.View.Views
             return CitizenSheet.SchoolingKey(ctx.Sim, c) == "pupil" ? CitizenSheet.Schooling(ctx, c) : ctx.Strings.Get("family.atHome");
         }
 
+        /// <summary>The *Why?* behind <see cref="Doing"/>'s number: their hours on your fields, their pay outside, their school year; none without one.</summary>
+        public static string DoingWhy(ViewContext ctx, Citizen c)
+        {
+            if (HouseholdRules.IsChild(ctx.Sim, c)) return CitizenSheet.SchoolingKey(ctx.Sim, c) == "pupil" ? "citizen.school" : null;
+            if (!c.Ageless && HouseholdRules.IsElder(ctx.Sim, c)) return null;
+            return c.FamilyWork == FamilyWork.Outside ? "familyOutside" : c.FamilyWork == FamilyWork.Fields ? "familyFields" : null;
+        }
+
         /// <summary>The wish's row (§3.5): on with its chance, waiting for the spacing, all children born, or no room (with the next home's room); off.</summary>
         public static string Wish(ViewContext ctx)
         {
@@ -126,6 +134,7 @@ namespace Sim.View.Views
             }
             long left = FamilyRules.SpacingLeft(sim);
             if (left > 0) return s.Plural("family.wishWait", left);
+            if (d.BirthChance <= Sim.Core.Maths.Fixed.Zero) return s.Get("settings.on"); // a valley tuned to no births (spec 035 §4 allows 0)
             long oneIn = (Sim.Core.Maths.Fixed.One / d.BirthChance).RoundToLong();
             return s.Get("family.wishOn", "n", ctx.Fmt.Integer(oneIn));
         }

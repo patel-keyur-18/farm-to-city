@@ -188,6 +188,16 @@ namespace Sim.Core.Tests
             Assert.That(PopulationRules.DeathChance(sim, wife), Is.EqualTo(Fixed.Zero));
             Assert.That(wife.Living, Is.True);
             Assert.That(sim.State.Citizens.Citizens.Any(c => c.Id == Citizen.FounderId), Is.False, "the founder is not a citizen (ADR 0003)");
+
+            // Grown children age a year a season and, as elders, may pass (here with the death chance forced to 1); the household stays.
+            sim = Married(game: Game((f, j) => f == "population.json" ? j.Replace("\"deathBase\": 0.015", "\"deathBase\": 1").Replace("\"deathCap\": 0.50", "\"deathCap\": 1") : j));
+            Citizen son = Grown(sim, false, 40), elder = Grown(sim, true, 70);
+            Household family = sim.State.Citizens.Family;
+            sim.AdvanceTo(Now(sim) + sim.Clock.SecondsPerSeason);
+            Assert.That(CitizenRules.Age(sim, son), Is.EqualTo(41), "a grown child ages");
+            Assert.That((elder.Living, elder.Gone), Is.EqualTo((false, CitizenGone.Died)), "an elder may pass");
+            Assert.That(family.Members, Does.Not.Contain(elder.Id).And.Contain(son.Id));
+            Assert.That((sim.State.Citizens.Family, FamilyRules.Wife(sim).Living, CitizenRules.Age(sim, FamilyRules.Wife(sim))), Is.EqualTo((family, true, sim.Config.Game.Family.WifeAge)), "the wife, ageless, and the household stay");
         }
 
         // AC-11: an unmarried town hashes as schema 27's code hashed it (the schema-27 fixture's pin, computed then), and the family's content
@@ -369,6 +379,8 @@ namespace Sim.Core.Tests
             Assert.That(sim.Execute(new SetFamilyWork(Now(sim), wife.Id, FamilyWork.Outside)).Reason, Is.EqualTo(RejectReason.NotOffered), "the wife: fields or home");
             Citizen baby = Baby(sim, wife);
             Assert.That(sim.Execute(new SetFamilyWork(Now(sim), baby.Id, FamilyWork.Fields)).Reason, Is.EqualTo(RejectReason.NotAdult));
+            Citizen elder = Grown(sim, false, sim.Config.Game.Population.ElderFrom + 1);
+            Assert.That(sim.Execute(new SetFamilyWork(Now(sim), elder.Id, FamilyWork.Outside)).Reason, Is.EqualTo(RejectReason.NotOffered), "an elder retires, with no choice (ADR 0216 §1)");
             Assert.That(sim.Execute(new SetFamilyWork(Now(sim), 999_999, FamilyWork.Fields)).Reason, Is.EqualTo(RejectReason.NotFamily));
             Ok(sim, new SetFamilyWork(Now(sim), wife.Id, FamilyWork.Home));
             Assert.That(wife.FamilyWork, Is.EqualTo(FamilyWork.Home));

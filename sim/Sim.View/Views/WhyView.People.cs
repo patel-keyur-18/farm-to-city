@@ -173,7 +173,7 @@ namespace Sim.View.Views
             if (scale != 100) // the family counted (spec 035 §3.4)
             {
                 Row(vm, ctx, "why.diet.alone", Money(ctx, MarketRules.Indexed(ctx.Sim, p.CostPerSeason)));
-                Row(vm, ctx, "why.diet.family", "× " + ctx.Fmt.Decimal1(Fixed.FromRatio(scale, 100)), "n", ctx.Fmt.Integer(Sim.Core.People.FamilyRules.Members(ctx.Sim).Count + 1));
+                Row(vm, ctx, "why.diet.family", Effect(ctx, Fixed.FromRatio(scale, 100)), "n", ctx.Fmt.Integer(Sim.Core.People.FamilyRules.Members(ctx.Sim).Count + 1));
             }
             Row(vm, ctx, "why.diet.work", Effect(ctx, p.Nutrition));
             if (p.FoodShare > Fixed.Zero) Row(vm, ctx, "why.diet.food", ctx.Fmt.Percent(p.FoodShare));

@@ -3,6 +3,8 @@ using NUnit.Framework;
 using Sim.Core;
 using Sim.Core.Commands;
 using Sim.Core.Finance;
+using Sim.Core.Maths;
+using Sim.Core.Farm;
 using Sim.Core.People;
 using Sim.View.Views;
 
@@ -80,7 +82,7 @@ namespace Sim.View.Tests
             int plan = sim.State.Farm.Founder.DietPlan;
             WhyVm why = WhyView.Build(ctx, "diet", plan);
             Assert.That(why.Value, Is.EqualTo(ctx.Fmt.Amount(FamilyRules.LivingCost(sim, plan)) + " coins").Or.EqualTo(ctx.Fmt.Coins(FamilyRules.LivingCost(sim, plan))), "the row's figure");
-            Assert.That(why.Rows.Select(r => (r.Label, r.Value)), Does.Contain(("Your family of 2: you 1, each other adult 0.5, each child 0.3", "× 1.5")));
+            Assert.That(why.Rows.Select(r => (r.Label, r.Value)), Does.Contain(("Your family of 2: each other adult adds half of yours, each child 30%", "50% more")));
             Assert.That(why.Rows.Select(r => r.Label), Does.Contain("For you alone"));
             Assert.That(FamilyView.Married(ctx, new Sim.Core.Events.FounderMarried(0, FamilyRules.Wife(sim).Id, 0, FamilyRules.Wife(sim).Village)),
                 Is.EqualTo("You married Sita of " + village + "."));
@@ -134,6 +136,10 @@ namespace Sim.View.Tests
             Assert.That(name, Is.TypeOf<NameChild>());
             Assert.That(sim.Execute(name).Accepted, Is.True);
             Assert.That(FamilyRules.Unnamed(sim), Is.Null);
+            // The given name wherever the town's words name him (Sprint 37 review): stories and the Almanac's spotlight, the town news.
+            Assert.That(StoryWords.Name(ctx, child.Id), Is.EqualTo("Arjun"));
+            Assert.That(TownNews.Married(ctx, child.Id, child.Name, true, 0, 0, 0), Does.StartWith("Arjun married"));
+            Assert.That(TownNews.Died(ctx, child.Id, child.Name, child.Female, 0), Does.StartWith("Arjun (0) passed away"));
 
             sheet = FounderSheet.Build(ctx);
             LineVm row = Row(sheet, "Arjun, 0");
@@ -156,7 +162,42 @@ namespace Sim.View.Tests
             Assert.That(FamilyRules.Children(sim), Is.EqualTo(2));
             Assert.That(Row(FounderSheet.Build(ctx), "We'd like a child").Value, Is.EqualTo("No room at home: 4 of 4 live here. A khaprail house has room for 6"));
         }
-            private static Citizen Grown(Simulation sim, bool female, int age, string name)
+        // Who each member is to you (Sprint 37 review): a son's wife and a grandson's wife told apart by her husband; a wish with no chance in the content.
+        [Test]
+        public void Relations()
+        {
+            Simulation sim = Hamlet((f, j) => f == "founder.json" ? j.Replace("\"birthChance\": 0.35", "\"birthChance\": 0") : j);
+            ViewContext ctx = ViewKit2.Context(sim);
+            Assert.That(sim.Execute(new Marry(sim.State.Clock.SimTime, "Sita")).Accepted, Is.True);
+            Assert.That(FamilyView.Wish(ctx), Is.EqualTo("On"), "no chance to show, and no divide by zero");
+            Citizen arjun = Grown(sim, false, 48, "Arjun"), kishore = Grown(sim, false, 24, "Kishore");
+            kishore.Father = arjun.Id;
+            Citizen meena = Grown(sim, true, 44, "Meena"), radha = Grown(sim, true, 22, "Radha");
+            meena.Father = radha.Father = 0;
+            meena.Mother = radha.Mother = 0;
+            meena.Spouse = arjun.Id;
+            radha.Spouse = kishore.Id;
+            Assert.That(new[] { arjun, kishore, meena, radha }.Select(c => (FamilyCard.Relation(ctx, c), FamilyCard.FounderIs(ctx, c))), Is.EqualTo(new[]
+                { ("Your son", "Father"), ("Your grandson", "Grandfather"), ("Your son's wife", "Father-in-law"), ("Your grandson's wife", "Grandfather-in-law") }));
+        }
+
+        // The Town sheet counts your family as its Why? does (Sprint 37 review): the work row and the employment rate from one count.
+        [Test]
+        public void TownCountsFamily()
+        {
+            Simulation sim = Situations.Married();
+            ViewContext ctx = ViewKit2.Context(sim);
+            SheetVm town = TownSheet.Build(ctx);
+            Assert.That(town.Subtitle, Does.EndWith(" and your family"));
+            HouseholdRules.Jobs(sim, out int inTown, out int adults);
+            int townAdults = 0;
+            foreach (Household x in sim.State.Citizens.Households) { HappinessRules.Jobs(sim, x, out _, out int a); townAdults += a; }
+            Assert.That(adults, Is.GreaterThan(townAdults), "your grown family are counted");
+            Assert.That(town.Lines.Single(l => l.Label == "Work in town").Value, Is.EqualTo(inTown + " of " + adults + " adults"));
+            Assert.That(WhyView.Build(ctx, "employment", 0).Value, Is.EqualTo(ctx.Fmt.Percent(Fixed.FromRatio(inTown, adults))));
+        }
+
+        private static Citizen Grown(Simulation sim, bool female, int age, string name)
         {
             CitizensState s = sim.State.Citizens;
             var c = new Citizen
@@ -294,6 +335,12 @@ namespace Sim.View.Tests
             foreach (LineVm l in sheet.Lines.Skip(h).Where(l => l.WhyKey != null).TakeWhile(l => l.Label != "Today"))
                 Assert.That(WhyView.Build(ctx, l.WhyKey, l.WhyId).Value, Is.Not.Empty, l.Label + "'s Why?");
             Assert.That((Row(sheet, "We'd like a child").WhyKey, Row(sheet, "Living costs").WhyKey), Is.EqualTo(("familyChild", "diet")));
+            // Care's Why? names each member on the fields (Sprint 37 review): Sita (nursing) and Asha, the rows adding up to the supply.
+            WhyVm care = WhyView.Build(ctx, "care", 0);
+            Fixed n = FounderRules.Nutrition(sim);
+            Assert.That(care.Rows.Single(r => r.Label == "Sita gives").Value, Is.EqualTo(ctx.Strings.Get("why.hoursADay", "n", ctx.Fmt.Decimal1(sim.Config.Game.Family.NursingHours * n))));
+            Assert.That(care.Rows.Single(r => r.Label == "Asha gives").Value, Is.EqualTo(ctx.Strings.Get("why.hoursADay", "n", ctx.Fmt.Decimal1(sim.Config.Game.Family.GrownHours * asha.Health * n))));
+            Assert.That((FamilyRules.MemberHours(sim, wife) + FamilyRules.MemberHours(sim, asha) + FamilyRules.MemberHours(sim, baby)) * n, Is.EqualTo(FamilyRules.Hours(sim)), "each member's row makes up the family's hours");
 
             asha.Match = CitizenRules.SeasonOf(sim, sim.State.Clock.SimTime);
             int village = FamilyRules.MatchVillageOf(sim, asha);

@@ -49,7 +49,7 @@ Money in 1/100 coin; factors `Fixed`; seeded draws on the existing streams (Birt
 | When | From the Hamlet. Dadi's letter adds a page, "A match for you", the first time the town is in the Hamlet or later with the founder unmarried, then a card: the bride's name in a text box (a suggestion from the women's names in `people.json`, a dice), **Hold the wedding · {cost}** and **Not yet** | |
 | Not yet | Nothing is paid. *You and your family* keeps a **Find a match** row that opens the same card at any time, and Dadi's page and the card come again a game year later (`matchAgainSeasons` 4 closes, 16 real days), after each **Not yet**, until he marries (the owner, G1). Nothing is ever paid without a tap | 4 seasons |
 | Cost | `weddingCost` × the price index, from the wallet into account **5295 Weddings** (outside farm profit, beside living costs). Too little cash: the button is locked, "Need {cost}"; no loan, no overdraft | 30,000 |
-| Older towns | A town loaded at schema 28 already in the Hamlet or later gets the letter's page and the card once | |
+| Older towns | A town loaded at schema 28 already in the Hamlet or later gets the letter's page and the card while the match is due, until answered (ADR 0214: no seen flag) | |
 | Event | `FounderMarried` (a Chronicle line, a toast) | |
 
 **Why 30,000:** a modest rural Indian wedding costs about ₹2–3 lakh; the game's coins run about a sixth of rupees for building work (a family house 60,000 is about ₹3–5 lakh), so about 30,000–50,000. 30,000 is a large but planned expense at the Hamlet, when the first family house costs 60,000.
@@ -165,8 +165,8 @@ Daily pass, system Labour: the family's hours join the founder's (§3.3, §3.6);
 | `Marry` | bride's name | `EraLocked` (before the Hamlet), `AlreadyMarried`, `InvalidName`, `InsufficientFunds` | paid to 5295; the wife and the founder's household made; `WantChild` on |
 | `NotYet` | — | `NotOffered` (no page shown), `AlreadyMarried` | `MatchAgainSeason` = this season + `matchAgainSeasons` |
 | `SetWantChild` | on | `NotMarried` | the switch |
-| `NameChild` | citizen, name | `NotYourChild`, `AlreadyNamed`, `InvalidName` | `GivenName` set |
-| `SetFamilyWork` | citizen, work | `NotFamily`, `NotAdult`, `NotOffered` (Home for a grown child, Outside for the wife) | from the next daily pass |
+| `NameChild` | citizen, name | `InvalidArgument` (not your unnamed child; ADR 0215), `AlreadyNamed`, `InvalidName` | `GivenName` set |
+| `SetFamilyWork` | citizen, work | `NotFamily`, `NotAdult`, `NotOffered` (Home for a grown child, Outside for the wife, anything for an elder: ADR 0216 §1) | from the next daily pass |
 | `AnswerMatch` | citizen, yes | `NoMatch`, `NoRoom` (a son), `InsufficientFunds` | yes: paid, the wedding; no: the match lapses |
 
 | Event | Payload | Emitted when | Consumers |

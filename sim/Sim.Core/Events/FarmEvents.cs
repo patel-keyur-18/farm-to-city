@@ -290,8 +290,6 @@ namespace Sim.Core.Events
         protected override string Describe() { return "HomeUpgradeStarted(step=" + Step + ", cost=" + Cost + ")"; }
     }
 
-    /// <summary>The founder's home is the new step (spec 034 §5): <see cref="Cost"/> is the home's book cost now.</summary>
-    /// <summary>The founder married (spec 035 §3.2): his wife's citizen id, what the wedding cost, her home village.</summary>
     /// <summary>A grown child of the founder's household has a match (spec 035 §3.6): their card asks Hold the wedding or Not yet.</summary>
     public sealed class MatchOffered : SimEvent
     {
@@ -307,6 +305,7 @@ namespace Sim.Core.Events
         protected override string Describe() { return "MatchOffered(citizen=" + CitizenId + ", village=" + Village + ")"; }
     }
 
+    /// <summary>The founder married (spec 035 §3.2): his wife's citizen id, what the wedding cost, her home village.</summary>
     public sealed class FounderMarried : SimEvent
     {
         public long Wife { get; }
@@ -323,6 +322,7 @@ namespace Sim.Core.Events
         protected override string Describe() { return "FounderMarried(wife=" + Wife + ", cost=" + Cost + ")"; }
     }
 
+    /// <summary>The founder's home is the new step (spec 034 §5): <see cref="Cost"/> is the home's book cost now.</summary>
     public sealed class HomeUpgraded : SimEvent
     {
         public int Step { get; }

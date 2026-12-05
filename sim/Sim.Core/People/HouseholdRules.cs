@@ -309,20 +309,27 @@ namespace Sim.Core.People
         /// <summary>The employment rate (§3.6): working-age adults with a job in town ÷ all working-age adults (outside work doesn't count).</summary>
         public static Fixed EmploymentRate(Simulation sim)
         {
-            int inTown = 0, adults = 0;
+            Jobs(sim, out int inTown, out int adults);
+            return adults == 0 ? Fixed.Zero : Fixed.FromRatio(inTown, adults);
+        }
+
+        /// <summary>Working-age adults with a job in town, and all working-age adults: every household's and the founder's family's (spec 035 §3.1).</summary>
+        public static void Jobs(Simulation sim, out int inTown, out int adults)
+        {
+            inTown = 0;
+            adults = 0;
             foreach (Household x in sim.State.Citizens.Households)
             {
                 HappinessRules.Jobs(sim, x, out int i, out int a);
                 inTown += i;
                 adults += a;
             }
-            if (sim.State.Citizens.Family != null) // the founder's family counts (spec 035 §3.1)
+            if (sim.State.Citizens.Family != null)
             {
                 HappinessRules.Jobs(sim, sim.State.Citizens.Family, out int i, out int a);
                 inTown += i;
                 adults += a;
             }
-            return adults == 0 ? Fixed.Zero : Fixed.FromRatio(inTown, adults);
         }
     }
 }

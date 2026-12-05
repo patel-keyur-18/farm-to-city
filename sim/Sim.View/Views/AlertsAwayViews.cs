@@ -615,7 +615,7 @@ namespace Sim.View.Views
             var rows = new List<LineVm>();
             if (sim.State.Citizens == null) return rows;
             LineVm Row(string label, string value, string icon) { return new LineVm(label, value, "away", (long)AwayRow.Town) { Icon = icon }; }
-            var pupils = new List<int>();
+            var pupils = new List<string>();
             int adults = 0;
             bool eventLines = false;
             foreach (SimEvent e in events)
@@ -636,7 +636,7 @@ namespace Sim.View.Views
                         rows.Add(Row(s.Get("away.town"), FamilyCard.WeddingNews(ctx, m.CitizenId, m.Village, m.Name), FamilyCard.Portrait(ctx, m.CitizenId, m.MovedAway)));
                         break;
                     case CitizenMarried m:
-                        rows.Add(Row(s.Get("away.town"), TownNews.Married(ctx, m.Name, m.MovedAway, m.SpouseId, m.Village, m.HomeHouseholdId == m.HouseholdId ? 0 : m.HomeHouseholdId),
+                        rows.Add(Row(s.Get("away.town"), TownNews.Married(ctx, m.CitizenId, m.Name, m.MovedAway, m.SpouseId, m.Village, m.HomeHouseholdId == m.HouseholdId ? 0 : m.HomeHouseholdId),
                             m.MovedAway ? "portrait_town_f" : "portrait_town_m"));
                         break;
                     case FamilyMovedIn f:
@@ -691,7 +691,7 @@ namespace Sim.View.Views
                     case GrantWasted _: rows.Add(Row(s.Get("away.town"), s.Get("away.grantWasted"), "place_council_hall")); break;
                     case GrantOpenedShop _: rows.Add(Row(s.Get("away.town"), s.Get("away.grantOpened"), "place_council_hall")); break;
                     case DepartmentUnpaid u: rows.Add(Row(s.Get("away.town"), s.Get("away.townUnpaid", "dept", TreasurySheet.Department(ctx, u.Department), "amount", ctx.Fmt.Coins(u.Amount)), "place_council_hall")); break;
-                    case CitizenLiterate l when l.How == LiterateHow.School: pupils.Add(l.Name); break;
+                    case CitizenLiterate l when l.How == LiterateHow.School: pupils.Add(TownWords.Name(ctx, l.CitizenId, l.Name)); break;
                     case CitizenLiterate _: adults++; break;
                     case LeaseRenewed lr:
                     {
@@ -712,7 +712,7 @@ namespace Sim.View.Views
                 }
             }
             // Spec 018 §5: who learned to read, one line for the pupils and one for the adult class.
-            if (pupils.Count == 1) rows.Add(Row(s.Get("away.town"), s.Get("away.literatePupil", "name", PeopleWords.Name(ctx, pupils[0])), "school"));
+            if (pupils.Count == 1) rows.Add(Row(s.Get("away.town"), s.Get("away.literatePupil", "name", pupils[0]), "school"));
             else if (pupils.Count > 1) rows.Add(Row(s.Get("away.town"), s.Plural("away.literatePupils", pupils.Count), "school"));
             if (adults > 0) rows.Add(Row(s.Get("away.town"), s.Plural("away.literateClass", adults), "school"));
             if (eventLines) rows.Add(new LineVm(s.Get("away.eventsNote"), null) { Dim = true }); // ADR 0002: nothing big starts in a town nobody is watching

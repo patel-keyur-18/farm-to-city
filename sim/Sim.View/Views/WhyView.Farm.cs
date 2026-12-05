@@ -254,6 +254,13 @@ namespace Sim.View.Views
             if (herd != null && herd.Animals.Count > 0)
                 Row(vm, ctx, "why.care.animals", Hours(ctx, Sim.Core.Livestock.LivestockRules.LabourDemand(sim)), "n", ctx.Fmt.Integer(herd.Animals.Count));
             Row(vm, ctx, "why.care.founder", Hours(ctx, FounderRules.FieldHours(sim)));
+            // Your family on the fields, one row each (spec 035 §3.3, §3.6, §7).
+            if (Sim.Core.People.FamilyRules.On(sim))
+                foreach (Sim.Core.People.Citizen c in Sim.Core.People.FamilyRules.Members(sim))
+                {
+                    Fixed h = Sim.Core.People.FamilyRules.MemberHours(sim, c);
+                    if (h > Fixed.Zero) Row(vm, ctx, "why.care.hand", Hours(ctx, h * FounderRules.Nutrition(sim)), "name", TownWords.Name(ctx, c));
+                }
             if (sim.State.People != null)
             {
                 // One row for each hand, so a new hire's effect is plain; then the day labourers together (owner finding, 2026-11-14).

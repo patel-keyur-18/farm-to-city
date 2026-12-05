@@ -10,19 +10,30 @@ namespace Sim.View.Views
     /// </summary>
     public static class FamilyCard
     {
-        /// <summary>"Your wife", "Your son", "Your daughter", "Your son's wife", "Your grandson".</summary>
+        /// <summary>"Your wife", "Your son", "Your daughter", "Your son's wife", "Your grandson", "Your grandson's wife".</summary>
         public static string Relation(ViewContext ctx, Citizen c)
         {
             string key = c.Ageless ? "wife" : c.Father == Citizen.FounderId ? (c.Female ? "daughter" : "son")
-                : c.Father == 0 && c.Mother == 0 ? "sonsWife" : c.Female ? "granddaughter" : "grandson";
+                : Bride(c) ? (GrandsonsBride(ctx, c) ? "grandsonsWife" : "sonsWife") : c.Female ? "granddaughter" : "grandson";
             return ctx.Strings.Get("family.rel." + key);
         }
 
-        /// <summary>The founder to this member: "Husband", "Father", "Father-in-law" or "Grandfather".</summary>
+        /// <summary>The founder to this member: "Husband", "Father", "Father-in-law", "Grandfather" or "Grandfather-in-law".</summary>
         public static string FounderIs(ViewContext ctx, Citizen c)
         {
-            string key = c.Ageless ? "husband" : c.Father == Citizen.FounderId ? "father" : c.Father == 0 && c.Mother == 0 ? "fatherInLaw" : "grandfather";
+            string key = c.Ageless ? "husband" : c.Father == Citizen.FounderId ? "father"
+                : Bride(c) ? (GrandsonsBride(ctx, c) ? "grandfatherInLaw" : "fatherInLaw") : "grandfather";
             return ctx.Strings.Get("family.founderIs." + key);
+        }
+
+        /// <summary>A bride who married in: no parents in the household's tree.</summary>
+        private static bool Bride(Citizen c) { return c.Father == 0 && c.Mother == 0; }
+
+        /// <summary>Her husband is a grandson (his father is not the founder).</summary>
+        private static bool GrandsonsBride(ViewContext ctx, Citizen c)
+        {
+            Citizen husband = c.Spouse == 0 ? null : ctx.Sim.State.Citizens.Citizen(c.Spouse);
+            return husband != null && husband.Father != Citizen.FounderId;
         }
 
         /// <summary>The card's subtitle: "Your son · works on your fields".</summary>

@@ -87,15 +87,18 @@ namespace Sim.Core.People
         public static Fixed Hours(Simulation sim)
         {
             if (!On(sim)) return Fixed.Zero;
-            FamilyDefs d = Defs(sim);
             Fixed hours = Fixed.Zero;
-            foreach (Citizen c in Members(sim))
-            {
-                if (c.FamilyWork != FamilyWork.Fields || HouseholdRules.IsChild(sim, c)) continue;
-                if (c.Ageless) hours += Nursing(sim, c) ? d.NursingHours : d.WifeHours;
-                else if (!HouseholdRules.IsElder(sim, c)) hours += d.GrownHours * c.Health;
-            }
+            foreach (Citizen c in Members(sim)) hours += MemberHours(sim, c);
             return hours * FounderRules.Nutrition(sim);
+        }
+
+        /// <summary>One member's hours a day on your fields before the founder's nutrition (Care's *Why?* shows each, × nutrition): 0 off the fields.</summary>
+        public static Fixed MemberHours(Simulation sim, Citizen c)
+        {
+            if (c.FamilyWork != FamilyWork.Fields || HouseholdRules.IsChild(sim, c)) return Fixed.Zero;
+            FamilyDefs d = Defs(sim);
+            if (c.Ageless) return Nursing(sim, c) ? d.NursingHours : d.WifeHours;
+            return HouseholdRules.IsElder(sim, c) ? Fixed.Zero : d.GrownHours * c.Health;
         }
 
         /// <summary>Her youngest child is under <c>nursingYears</c>.</summary>
@@ -334,6 +337,7 @@ namespace Sim.Core.People
             Citizen c = sim.State.Citizens.Citizen(citizenId);
             if (c == null || !c.Living || !sim.State.Citizens.InFamily(c)) return CommandResult.Reject(RejectReason.NotFamily);
             if (!c.Ageless && HouseholdRules.IsChild(sim, c)) return CommandResult.Reject(RejectReason.NotAdult);
+            if (!c.Ageless && HouseholdRules.IsElder(sim, c)) return CommandResult.Reject(RejectReason.NotOffered); // elders retire (ADR 0216 §1)
             if (c.Ageless ? work == FamilyWork.Outside : work == FamilyWork.Home) return CommandResult.Reject(RejectReason.NotOffered);
             c.FamilyWork = work;
             return CommandResult.Ok;

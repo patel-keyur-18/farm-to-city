@@ -34,8 +34,8 @@ namespace Sim.View.Views
             Fixed hours = baseHours * food * (c.Ageless ? Fixed.One : c.Health);
             WhyVm vm = New(ctx, "why.familyFields.title", ctx.Strings.Get("unit.h", "n", ctx.Fmt.Decimal1(hours)), "name", TownWords.Name(ctx, c));
             Row(vm, ctx, "why.familyFields.base", ctx.Strings.Get("unit.h", "n", FamilyView.Hours(ctx, baseHours)));
-            Row(vm, ctx, "why.familyFields.food", ctx.Strings.Get("why.times", "n", ctx.Fmt.Decimal2(food)));
-            if (!c.Ageless) Row(vm, ctx, "why.familyFields.health", ctx.Strings.Get("why.times", "n", ctx.Fmt.Decimal2(c.Health)));
+            Row(vm, ctx, "why.familyFields.food", Effect(ctx, food));
+            if (!c.Ageless) Row(vm, ctx, "why.familyFields.health", Effect(ctx, c.Health));
             Text(vm, ctx, "why.familyFields.how");
             return vm;
         }

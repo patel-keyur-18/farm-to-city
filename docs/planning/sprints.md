@@ -233,7 +233,7 @@
 | US-063 | Borrow | [F05.2](features/F05.2-credit-and-foreclosure.md) | 3 | Must | Done |
 | US-064 | Repayments and penalties | [F05.2](features/F05.2-credit-and-foreclosure.md) | 3 | Must | Done |
 | US-065 | Foreclosure | [F05.2](features/F05.2-credit-and-foreclosure.md) | 3 | Must | Done |
-| US-078 | Homestead map and minimal HUD | [F08.1](features/F08.1-map-and-field-interaction.md) | 6 | Must | Done, approved 2026-12-05 (ADR 0217) |
+| US-078 | Homestead map and minimal HUD | [F08.1](features/F08.1-map-and-field-interaction.md) | 6 | Must | Done |
 | US-079 | Tap to act and Store sheet | [F08.1](features/F08.1-map-and-field-interaction.md) | 3 | Must | Done |
 | US-085 | String tables | [F08.3](features/F08.3-localisation-and-formatting.md) | 2 | Must | Done |
 | US-086 | Number formatting | [F08.3](features/F08.3-localisation-and-formatting.md) | 2 | Must | Done |
@@ -1359,7 +1359,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
 | US-292 | The wedding and the wife: Dadi's match, the ageless wife, her hours, the living-cost scale, save schema 28 | [F21.6](features/F21.6-founders-family.md) | 6 | Must | Done, approved 2026-12-05 (ADR 0214) |
-| US-293 | Children: the wish switch, births within the home's room, the naming card, school | [F21.6](features/F21.6-founders-family.md) | 5 | Must | Done |
-| US-294 | Grown children: work, matches and weddings, grandchildren | [F21.6](features/F21.6-founders-family.md) | 5 | Should | Done |
-| US-295 | The family on screen: the wife's own look, the Family section, cards and tree, the map, the Chronicle | [F21.6](features/F21.6-founders-family.md) | 6 | Must | Done |
+| US-293 | Children: the wish switch, births within the home's room, the naming card, school | [F21.6](features/F21.6-founders-family.md) | 5 | Must | Done, approved 2026-12-05 (ADR 0215) |
+| US-294 | Grown children: work, matches and weddings, grandchildren | [F21.6](features/F21.6-founders-family.md) | 5 | Should | Done, approved 2026-12-05 (ADR 0216) |
+| US-295 | The family on screen: the wife's own look, the Family section, cards and tree, the map, the Chronicle | [F21.6](features/F21.6-founders-family.md) | 6 | Must | Done, approved 2026-12-05 (ADR 0217) |
 

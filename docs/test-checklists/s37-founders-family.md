@@ -75,5 +75,5 @@
 | `Sim.View.Tests` | |
 | `Game.Services.Tests` | |
 | `SpriteSizeCheck` | 0 problems (US-295) |
-| `SheetLayoutCheck` | 70 sheets, 0 problems (US-295) |
+| `SheetLayoutCheck` | 70 sheets, 0 problems (US-295); 76 sheets, 0 problems after the review's fixes |
 | `RenderStats` | US-295 1,080 draw calls at US-294's framing, +0.9% |
