@@ -119,8 +119,15 @@ namespace Sim.Core.History
                 case EraUnlocked x:
                     AddEra(sim, x.EraId, x.SimTime);
                     break;
-                case CitizenBorn x:
-                    Add(sim, ChronicleKind.FirstChild, x.SimTime, x.Name, x.CitizenId);
+                case CitizenBorn x: // the founder's family has its own line for every birth; the town's first child is a settler's (spec 035 §7)
+                    if (Family(sim, x.HouseholdId)) Add(sim, ChronicleKind.FamilyBirth, x.SimTime, x.Name, x.CitizenId);
+                    else Add(sim, ChronicleKind.FirstChild, x.SimTime, x.Name, x.CitizenId);
+                    break;
+                case CitizenMarried x:
+                    if (Family(sim, x.HouseholdId)) Add(sim, ChronicleKind.FamilyWedding, x.SimTime, x.Village, x.CitizenId);
+                    break;
+                case FounderMarried x:
+                    Add(sim, ChronicleKind.FounderWedding, x.SimTime, x.Village, x.Wife);
                     break;
                 case CitizenLiterate x:
                     Add(sim, x.How == LiterateHow.School ? ChronicleKind.FirstLiterateChild : ChronicleKind.FirstAdultReader, x.SimTime, x.Name, x.CitizenId);
@@ -179,6 +186,8 @@ namespace Sim.Core.History
                     break;
             }
         }
+
+        private static bool Family(Simulation sim, long householdId) { return sim.State.Citizens?.Family != null && sim.State.Citizens.Family.Id == householdId; }
 
         /// <summary>The first settler (§3.2): the first citizen of the town who is not the founder's own household, as they arrive.</summary>
         internal static void Arrived(Simulation sim, Citizen c)

@@ -414,6 +414,23 @@ namespace Sim.Core.Commands
 
         /// <summary>The haveli is built: there is no step after it.</summary>
         HomeTopStep,
+
+        // Spec 035 (the founder's family, US-292)
+        /// <summary>The founder is married already (he marries once).</summary>
+        AlreadyMarried,
+
+        /// <summary>The founder isn't married yet.</summary>
+        NotMarried,
+
+        // Spec 035 (US-294)
+        /// <summary>Not one of the founder's household.</summary>
+        NotFamily,
+
+        /// <summary>A child: too young for that.</summary>
+        NotAdult,
+
+        /// <summary>No match waits for this person.</summary>
+        NoMatch,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

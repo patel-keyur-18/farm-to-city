@@ -85,7 +85,7 @@ namespace Sim.Core.Finance
             {
                 Farm.FounderState founder = sim.State.Farm.Founder;
                 int plan = founder.AutoSubsistence ? founder.PreviousPlan : founder.DietPlan;
-                long living = MarketRules.Indexed(sim, sim.Config.Game.Farm.DietPlans[plan].CostPerSeason);
+                long living = People.FamilyRules.LivingCost(sim, plan); // the family counted (spec 035 §3.4)
                 if (living > 0) list.Add(new CloseDue { Key = "living", Kind = DueKind.Living, Amount = living });
             }
             if (sim.State.People != null)

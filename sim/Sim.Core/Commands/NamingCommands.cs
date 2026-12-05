@@ -28,6 +28,24 @@ namespace Sim.Core.Commands
         }
     }
 
+    /// <summary>The founder's wedding (spec 035 §3.2): the bride's name, 30,000 × the index to 5295, the ageless wife and his household.</summary>
+    public sealed class Marry : TimedCommand
+    {
+        public string Bride { get; }
+
+        public Marry(long at, string bride) : base(at) { Bride = bride; }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return People.FamilyRules.Marry(sim, Bride); }
+    }
+
+    /// <summary>Not yet to Dadi's match (spec 035 §3.2, G1): nothing paid, the match comes again a game year later.</summary>
+    public sealed class NotYet : TimedCommand
+    {
+        public NotYet(long at) : base(at) { }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return People.FamilyRules.NotYet(sim); }
+    }
+
     /// <summary>
     /// Builds the founder's next home step (spec 034 §3.3, US-290): the khaprail and the pucca paid upfront and ready after their hours, the haveli
     /// a construction project; one at a time, in order, each in its era or later.
@@ -67,5 +85,48 @@ namespace Sim.Core.Commands
             else { s.Name = name; s.RenameUsed = true; }
             return CommandResult.Ok;
         }
+    }
+
+    /// <summary>The wish for a child, on or off (spec 035 §3.5).</summary>
+    public sealed class SetWantChild : TimedCommand
+    {
+        public bool On { get; }
+
+        public SetWantChild(long at, bool on) : base(at) { On = on; }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return People.FamilyRules.SetWantChild(sim, On); }
+    }
+
+    /// <summary>Names one of the founder's own children from the birth's card (spec 035 §3.7): free, once.</summary>
+    public sealed class NameChild : TimedCommand
+    {
+        public long ChildId { get; }
+        public string Name { get; }
+
+        public NameChild(long at, long childId, string name) : base(at) { ChildId = childId; Name = name; }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return People.FamilyRules.NameChild(sim, ChildId, Name); }
+    }
+
+    /// <summary>A family member's work (spec 035 §3.3, §3.6): the wife on our fields or at home, a grown member on our fields or outside.</summary>
+    public sealed class SetFamilyWork : TimedCommand
+    {
+        public long CitizenId { get; }
+        public People.FamilyWork Work { get; }
+
+        public SetFamilyWork(long at, long citizenId, People.FamilyWork work) : base(at) { CitizenId = citizenId; Work = work; }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return People.FamilyRules.SetFamilyWork(sim, CitizenId, Work); }
+    }
+
+    /// <summary>A grown child's match answered (spec 035 §3.6): Hold the wedding (yes) or Not yet.</summary>
+    public sealed class AnswerMatch : TimedCommand
+    {
+        public long CitizenId { get; }
+        public bool Yes { get; }
+
+        public AnswerMatch(long at, long citizenId, bool yes) : base(at) { CitizenId = citizenId; Yes = yes; }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return People.FamilyRules.AnswerMatch(sim, CitizenId, Yes); }
     }
 }

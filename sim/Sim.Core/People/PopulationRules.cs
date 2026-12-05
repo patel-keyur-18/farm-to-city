@@ -13,7 +13,7 @@ namespace Sim.Core.People
     public static class PopulationRules
     {
         // Keys: (citizen id × 16 + kind); the counter is the season, or 0 for a new citizen's own draws.
-        private const ulong DeathRoll = 1, BirthRoll = 2, MarriageRoll = 3, GenderKey = 4, NameKey = 5, Trait1Key = 6, Trait2Key = 7,
+        internal const ulong DeathRoll = 1, BirthRoll = 2, MarriageRoll = 3, GenderKey = 4, NameKey = 5, Trait1Key = 6, Trait2Key = 7,
             SpouseAgeKey = 8, VillageKey = 9, SkillKey = 10, EducationKey = 11;
 
         internal static ulong Roll(Simulation sim, RngStream stream, long id, ulong kind, long counter)
@@ -65,7 +65,9 @@ namespace Sim.Core.People
         {
             Deaths(sim);
             Births(sim);
+            FamilyRules.Births(sim); // the founder's family (spec 035 §3.9)
             Marriages(sim);
+            FamilyRules.Matches(sim); // the founder's grown children's matches (spec 035 §3.6)
         }
 
         private static void Deaths(Simulation sim)
@@ -151,7 +153,7 @@ namespace Sim.Core.People
                 }
         }
 
-        private static void MarryOut(Simulation sim, Household x, Citizen daughter, int village)
+        internal static void MarryOut(Simulation sim, Household x, Citizen daughter, int village)
         {
             long t = sim.State.Clock.SimTime;
             daughter.Gone = CitizenGone.MarriedAway;
@@ -163,7 +165,8 @@ namespace Sim.Core.People
             sim.Emit(new CitizenMarried(t, daughter.Id, daughter.Name, true, 0, village, x.Id, x.Id));
         }
 
-        private static void BringBride(Simulation sim, Household x, Citizen son, int age, int village)
+        /// <summary>A son's bride from <paramref name="village"/>; with <paramref name="mayMove"/> they move into a free family house if one stands empty.</summary>
+        internal static void BringBride(Simulation sim, Household x, Citizen son, int age, int village, bool mayMove = true)
         {
             CitizensState s = sim.State.Citizens;
             PopulationDefs p = sim.Config.Game.Population;
@@ -183,7 +186,7 @@ namespace Sim.Core.People
             s.Citizens.Add(bride);
 
             Household home = x;
-            Building free = FreeHouse(sim);
+            Building free = mayMove ? FreeHouse(sim) : null; // the founder's son brings his bride home (spec 035 §3.6)
             if (free != null)
             {
                 home = new Household { Id = s.NextHouseholdId++, HomeId = free.Id };

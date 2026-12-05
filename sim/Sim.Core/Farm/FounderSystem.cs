@@ -72,7 +72,7 @@ namespace Sim.Core.Farm
             FounderState s = sim.State.Farm.Founder;
             long t = sim.State.Clock.SimTime, S = sim.Clock.SecondsPerSeason;
             long end = (t / S + 1) * S;
-            long cost = (long)((BigInteger)MarketRules.Indexed(sim, sim.Config.Game.Farm.DietPlans[s.PreviousPlan].CostPerSeason) * (end - t) / S);
+            long cost = (long)((BigInteger)People.FamilyRules.LivingCost(sim, s.PreviousPlan) * (end - t) / S); // the family counted (spec 035 §3.4)
             if (cost == 0 || !sim.State.Ledger.CanAfford(cost)) return;
             s.LivingPrepaymentId = Accrual.Open(sim, Account.LivingCosts, Account.PrepaidLivingCosts, cost, t, end, "founder:living").Id;
             s.AutoSubsistence = false;
@@ -160,7 +160,7 @@ namespace Sim.Core.Farm
             FarmSystem.Accrue(sim);
 
             int plan = s.AutoSubsistence ? s.PreviousPlan : s.DietPlan;
-            long cost = MarketRules.Indexed(sim, farm.DietPlans[plan].CostPerSeason);
+            long cost = People.FamilyRules.LivingCost(sim, plan); // the family counted (spec 035 §3.4)
             if (cost == 0) return; // subsistence chosen by the player: nothing to pay
             if (sim.State.Ledger.CanAfford(cost))
             {

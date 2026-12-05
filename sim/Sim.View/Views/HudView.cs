@@ -61,6 +61,9 @@ namespace Sim.View.Views
         public int Population { get; internal set; }
         public int Happiness { get; internal set; }
 
+        /// <summary>Town happiness is shown once a town household lives here: your own family isn't in it (spec 035 §3.1), so alone it shows none.</summary>
+        public bool HasHappiness { get; internal set; }
+
         /// <summary>The supermarket's orders (spec 011 §7): shown once orders have begun; the badge counts open orders.</summary>
         /// <summary>The Overlays button (US-153): from the Township, when land value exists to show.</summary>
         public bool OverlaysAvailable { get; internal set; }
@@ -110,6 +113,7 @@ namespace Sim.View.Views
                 HasTown = sim.State.Citizens != null && sim.State.Citizens.Population > 0,
                 Population = sim.State.Citizens?.Population ?? 0,
                 Happiness = sim.State.Citizens == null ? 0 : (int)Sim.Core.People.HappinessRules.Town(sim).RoundToLong(),
+                HasHappiness = sim.State.Citizens != null && sim.State.Citizens.Households.Exists(x => x.Members.Count > 0),
                 OverlaysAvailable = OverlayView.Available(sim),
                 HasBusinesses = BusinessHub.Shown(sim),
                 BusinessesBadge = BusinessHub.NeedsCount(sim),

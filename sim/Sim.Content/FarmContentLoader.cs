@@ -217,7 +217,7 @@ namespace Sim.Content
         {
             const string root = "founder";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "founder", "dietPlans", "workHours");
+            OnlyFields(o, root, "founder", "dietPlans", "workHours", "family"); // family: spec 035, LoadFamily
 
             plans = new List<DietPlanDef>();
             List<JToken> pTokens = NonEmptyArray(o, root, "dietPlans");

@@ -38,7 +38,9 @@ namespace Sim.View.Views
                 case ChronicleKind.FirstSettler:
                 case ChronicleKind.FirstChild:
                 case ChronicleKind.FirstLiterateChild:
-                case ChronicleKind.FirstAdultReader: return s.Get(key, "name", PeopleWords.Name(ctx, (int)e.A));
+                case ChronicleKind.FirstAdultReader:
+                    Sim.Core.People.Citizen who = ctx.Sim.State.Citizens?.Citizen(e.B);
+                    return s.Get(key, "name", who?.GivenName ?? PeopleWords.Name(ctx, (int)e.A)); // a name the player gave (spec 035 §3.7)
                 case ChronicleKind.FirstFestival:
                     return s.Get(key, "festival", s.Get("festival." + Sim.Core.Town.FestivalRules.Def(ctx.Sim).Kinds[(int)e.A].Id).ToLowerInvariant());
                 case ChronicleKind.FirstOrchard: return s.Get(key, "tree", s.Get("tree." + e.Id).ToLowerInvariant());
@@ -53,6 +55,17 @@ namespace Sim.View.Views
                 case ChronicleKind.PetitionKept: return s.Get(key, "topic", s.Get("chronicle.topic." + e.B));
                 case ChronicleKind.Story: return StoryWords.Line(ctx, e.A, e.B, e.Id);
                 case ChronicleKind.HomeBuilt: return s.Get(key, "home", s.Get("home.short." + (int)e.A));
+                case ChronicleKind.FounderWedding:
+                case ChronicleKind.FamilyBirth:
+                case ChronicleKind.FamilyWedding:
+                {
+                    Sim.Core.People.Citizen c = ctx.Sim.State.Citizens?.Citizen(e.B);
+                    string name = c?.GivenName ?? (c != null ? TownWords.Name(ctx, c) : e.Kind == ChronicleKind.FamilyBirth ? PeopleWords.Name(ctx, (int)e.A) : "");
+                    if (e.Kind == ChronicleKind.FamilyBirth)
+                        return c == null ? s.Get("chronicle.familyBirthGone", "name", name) : s.Get(key, "relation", FamilyCard.Relation(ctx, c), "name", name);
+                    if (e.Kind == ChronicleKind.FounderWedding) return s.Get(key, "name", name, "village", FamilyCard.VillageName(ctx, (int)e.A));
+                    return FamilyCard.WeddingNews(ctx, e.B, (int)e.A, c?.Name ?? 0);
+                }
                 default: return s.Get(key);
             }
         }
@@ -87,7 +100,7 @@ namespace Sim.View.Views
         public static string Name(ViewContext ctx, long citizen)
         {
             Sim.Core.People.Citizen c = ctx.Sim.State.Citizens?.Citizen(citizen);
-            return c == null ? ctx.Strings.Get("story.someone") : PeopleWords.Name(ctx, c.Name);
+            return c == null ? ctx.Strings.Get("story.someone") : TownWords.Name(ctx, c);
         }
 
         /// <summary>"{name} has put aside enough for a stall of their own.", and so on, for the arc, step and numbers a Story line keeps.</summary>

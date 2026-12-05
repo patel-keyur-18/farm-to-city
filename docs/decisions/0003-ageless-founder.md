@@ -1,6 +1,6 @@
 # 0003. Player lifetime: ageless founder
 
-- Status: Accepted. Amended by ADR 0010: the founder is the first worker and has a minimal body state (nutrition, fatigue, health).
+- Status: Accepted. Amended by ADR 0010: the founder is the first worker and has a minimal body state (nutrition, fatigue, health). Amended by ADR 0213: the founder marries (an ageless wife) and his children are citizens; still no succession.
 - Date: 2026-10-17
 - Deciders: Keyur Patel
 - Related: ADR 0002 (life clock: citizens age 1 life-year per season)

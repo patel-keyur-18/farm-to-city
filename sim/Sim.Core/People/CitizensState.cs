@@ -4,6 +4,16 @@ using Sim.Core.Saves;
 
 namespace Sim.Core.People
 {
+    /// <summary>What a member of the founder's family does with the day (spec 035 §3.3, §3.6).</summary>
+    public enum FamilyWork
+    {
+        Fields = 0,
+        Outside = 1,
+
+        /// <summary>The wife only (G3): no hours on the fields.</summary>
+        Home = 2,
+    }
+
     /// <summary>A citizen's work (spec 014 §3.6).</summary>
     public enum CitizenJob
     {
@@ -126,6 +136,23 @@ namespace Sim.Core.People
         /// <summary>Seasons at a tuition centre (US-244, ADR 0161, schema 23): +1 farming and crafting each, up to the cap in all.</summary>
         public int TuitionSeasons { get; internal set; }
 
+        /// <summary>The founder, as a parent (<see cref="Father"/>) of his own children (spec 035 §4): he is not a citizen (ADR 0003).</summary>
+        public const long FounderId = -1;
+
+        /// <summary>A name the player typed (spec 035 §3.7), or null: then <see cref="Name"/> names them.</summary>
+        public string GivenName { get; internal set; }
+
+        /// <summary>The founder's wife (spec 035 §3.3): never ages, never dies.</summary>
+        public bool Ageless { get; internal set; }
+
+        /// <summary>A member of the founder's family at home: what they do with the day (§3.3, §3.6).</summary>
+        public FamilyWork FamilyWork { get; internal set; }
+
+        /// <summary>The season a grown child's match was offered (§3.6), or −1.</summary>
+        public long Match { get; internal set; } = -1;
+
+        private bool FamilyUsed { get { return GivenName != null || Ageless || FamilyWork != FamilyWork.Fields || Match != -1; } }
+
         internal Citizen Clone()
         {
             var c = (Citizen)MemberwiseClone();
@@ -166,6 +193,13 @@ namespace Sim.Core.People
             if (!(h is SaveWriter sw11 && sw11.Schema < 11)) h.WriteFixed(Crafting);
             if (h.Hashing ? SchoolYears != 0 : !(h is SaveWriter sw15 && sw15.Schema < 15)) h.WriteInt(SchoolYears); // hashed only once used
             if (h.Hashing ? TuitionSeasons != 0 : !(h is SaveWriter sw23 && sw23.Schema < Town.TownshipState.GrowthSchema)) h.WriteInt(TuitionSeasons); // schema 23; hashed once used
+            if (h.Hashing ? FamilyUsed : !(h is SaveWriter sw28 && sw28.Schema < Farm.FounderState.FamilySchema)) // schema 28 (spec 035); hashed once used
+            {
+                h.WriteString(GivenName ?? "");
+                h.WriteBool(Ageless);
+                h.WriteInt((int)FamilyWork);
+                h.WriteLong(Match);
+            }
         }
 
         internal static Citizen ReadFrom(SaveReader r)
@@ -183,6 +217,14 @@ namespace Sim.Core.People
             if (r.Schema >= 11) c.Crafting = r.ReadFixed();
             if (r.Schema >= 15) c.SchoolYears = r.ReadInt();
             if (r.Schema >= Town.TownshipState.GrowthSchema) c.TuitionSeasons = r.ReadInt();
+            if (r.Schema >= Farm.FounderState.FamilySchema)
+            {
+                string given = r.ReadString();
+                c.GivenName = given.Length == 0 ? null : given;
+                c.Ageless = r.ReadBool();
+                c.FamilyWork = (FamilyWork)r.ReadInt();
+                c.Match = r.ReadLong();
+            }
             return c;
         }
     }
@@ -426,7 +468,16 @@ namespace Sim.Core.People
 
         public Citizen Citizen(long id) { return Citizens.Find(c => c.Id == id); }
 
-        public Household Household(long id) { return Households.Find(x => x.Id == id); }
+        /// <summary>
+        /// The founder's household (spec 035 §3.1), null until his wedding. Kept outside <see cref="Households"/> so it is never one of the town's
+        /// households (the era gates, happiness, budgets, rent, leases, leaving, the town basket); its members are citizens like any.
+        /// </summary>
+        public Household Family { get; internal set; }
+
+        public Household Household(long id) { return Family != null && Family.Id == id ? Family : Households.Find(x => x.Id == id); }
+
+        /// <summary>A member of the founder's household (spec 035).</summary>
+        public bool InFamily(Citizen c) { return Family != null && c.HouseholdId == Family.Id; }
 
         /// <summary>The citizen who is this hand, or null.</summary>
         public Citizen OfHand(long handId) { return Citizens.Find(c => c.Living && c.Job == CitizenJob.Hand && c.HandId == handId); }
@@ -449,6 +500,7 @@ namespace Sim.Core.People
             c.Households = Households.ConvertAll(x => x.Clone());
             c.Constructions = Constructions.ConvertAll(x => x.Clone());
             c.School = School.Clone();
+            c.Family = Family?.Clone();
             return c;
         }
 
@@ -469,6 +521,11 @@ namespace Sim.Core.People
             h.WriteLong(OfferAt);
             // An older schema (migration tests) has no school; the hash counts it once started, so the golden replays stay as they were.
             if (h.Hashing ? School.Status != SchoolStatus.None : !(h is SaveWriter w && w.Schema < 15)) School.WriteTo(h);
+            if (h.Hashing ? Family != null : !(h is SaveWriter w28 && w28.Schema < Farm.FounderState.FamilySchema)) // schema 28 (spec 035); hashed once married
+            {
+                h.WriteBool(Family != null);
+                Family?.WriteTo(h);
+            }
         }
 
         internal static CitizensState ReadFrom(SaveReader r)
@@ -488,6 +545,7 @@ namespace Sim.Core.People
             s.OfferHouseId = r.ReadLong();
             s.OfferAt = r.ReadLong();
             if (r.Schema >= 15) s.School = SchoolState.ReadFrom(r); // schema 14: no school yet (spec 018 AC-10)
+            if (r.Schema >= Farm.FounderState.FamilySchema && r.ReadBool()) s.Family = People.Household.ReadFrom(r);
             return s;
         }
     }

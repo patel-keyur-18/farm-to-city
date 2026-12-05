@@ -471,6 +471,22 @@ namespace Sim.Core.Farm
         /// <summary>The save schema the home arrived in (US-290: schema 26 was pinned by its fixtures with the names).</summary>
         public const int HomeSchema = 27;
 
+        /// <summary>The founder's wife (spec 035 §3.3): her citizen id, 0 until the wedding.</summary>
+        public long WifeId { get; internal set; }
+
+        /// <summary>The *We'd like a child* switch (§3.5), and the season of the last birth (−1 none).</summary>
+        public bool WantChild { get; internal set; }
+        public long LastBirthSeason { get; internal set; } = -1;
+
+        /// <summary>The season Dadi's match comes again after a Not yet (§3.2, G1); 0 = due now (from the Hamlet).</summary>
+        public long MatchAgainSeason { get; internal set; }
+
+        /// <summary>The save schema the family arrived in (spec 035, US-292).</summary>
+        public const int FamilySchema = 28;
+
+        /// <summary>True once anything of the family is set: until then it is left out of the hash, so older towns hash as before.</summary>
+        internal bool FamilyUsed { get { return WifeId != 0 || WantChild || LastBirthSeason != -1 || MatchAgainSeason != 0; } }
+
         internal FounderState Clone() { return (FounderState)MemberwiseClone(); }
 
         internal void WriteTo(IStateWriter h)
@@ -507,6 +523,13 @@ namespace Sim.Core.Farm
                 h.WriteInt(HomeStep);
                 h.WriteLong(HomeBuildReadyAt);
             }
+            if (h.Hashing ? FamilyUsed : !(h is SaveWriter s28 && s28.Schema < FamilySchema)) // schema 28 (spec 035); hashed once used
+            {
+                h.WriteLong(WifeId);
+                h.WriteBool(WantChild);
+                h.WriteLong(LastBirthSeason);
+                h.WriteLong(MatchAgainSeason);
+            }
         }
 
         internal static FounderState ReadFrom(SaveReader r)
@@ -532,6 +555,13 @@ namespace Sim.Core.Farm
             {
                 s.HomeStep = r.ReadInt();
                 s.HomeBuildReadyAt = r.ReadLong();
+            }
+            if (r.Schema >= FamilySchema)
+            {
+                s.WifeId = r.ReadLong();
+                s.WantChild = r.ReadBool();
+                s.LastBirthSeason = r.ReadLong();
+                s.MatchAgainSeason = r.ReadLong();
             }
             return s;
         }

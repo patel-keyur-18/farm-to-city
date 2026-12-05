@@ -4,6 +4,7 @@ using Game.Presentation.Motion;
 using Game.Presentation.Ui;
 using Sim.Core.Commands;
 using Sim.Core.Events;
+using Sim.Core.People;
 using Sim.View.Views;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -44,9 +45,12 @@ namespace Game.Presentation
 
         private void MaybeOpenLetter()
         {
-            if (_letterOpen || _celebrating || _naming || _sheet.IsOpen || _sheet.OverlayOpen || _placeBar != null) return; // the naming card comes before Dadi's letter (spec 034 §3.1)
+            if (_letterOpen || _celebrating || _naming || _matching || _sheet.IsOpen || _sheet.OverlayOpen || _placeBar != null) return; // the naming card comes before Dadi's letter (spec 034 §3.1)
+            if (FamilyRules.Unnamed(Sim) != null) { AskChildName(); return; } // a newborn's card first (spec 035 §3.5), also after the away card
+            if (FamilyRules.PendingMatch(Sim) != null) { AskChildMatch(); return; } // then a grown child's match (§3.6)
             string id = _guide.Next(Sim);
             if (id != null) ShowLetter(id, reading: false);
+            else MaybeMatchLetter(); // spec 035 §3.2: Dadi's match once the guide has nothing due
         }
 
         private void ShowLetter(string chapterId, bool reading)

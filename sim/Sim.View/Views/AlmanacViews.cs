@@ -43,7 +43,7 @@ namespace Sim.View.Views
         private static string Person(ViewContext ctx, AlmanacEntry e)
         {
             Citizen c = e.Spot == AlmanacSpot.None ? null : ctx.Sim.State.Citizens?.Citizen(e.SpotCitizen);
-            return c == null ? null : PeopleWords.Name(ctx, c.Name);
+            return c == null ? null : TownWords.Name(ctx, c);
         }
 
         private static string SpotLine(ViewContext ctx, AlmanacEntry e, string name)

@@ -116,6 +116,32 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>The Town with the founder married (spec 035): his wife, a son at school age, a grown son working outside with his wife, a daughter on the fields.</summary>
+        public static Simulation Married()
+        {
+            Simulation sim = Town();
+            Ok(sim, new SetCashForTest(T(sim), 2_00_000_00));
+            Ok(sim, new Marry(T(sim), "Sita"));
+            CitizensState town = sim.State.Citizens;
+            Citizen Kin(bool female, int age, string name, long father)
+            {
+                var c = new Citizen { Id = town.NextCitizenId++, Female = female, BornSeason = CitizenRules.BornFor(sim, age), Health = Fixed.One, Father = father,
+                    Mother = father == Citizen.FounderId ? FamilyRules.Wife(sim).Id : 0, HouseholdId = town.Family.Id, Village = father == Citizen.FounderId ? -1 : 2, GivenName = name, Skill = Fixed.FromInt(30) };
+                town.Citizens.Add(c);
+                PopulationRules.InsertMember(town.Family, c.Id);
+                return c;
+            }
+            Citizen arjun = Kin(false, 24, "Arjun", Citizen.FounderId), meena = Kin(true, 21, null, 0);
+            meena.Name = sim.Config.Game.People.Names.ToList().FindIndex(n => n.Female);
+            arjun.Spouse = meena.Id;
+            meena.Spouse = arjun.Id;
+            Kin(true, 19, "Asha", Citizen.FounderId);
+            Kin(false, 8, "Kiran", Citizen.FounderId);
+            Ok(sim, new SetFamilyWork(T(sim), arjun.Id, FamilyWork.Outside));
+            sim.AdvanceTo(T(sim) + Day);
+            return sim;
+        }
+
         /// <summary>
         /// The ready farm as a Village with irrigation (spec 013 §3.1): the pump on the well's acres and one more, channels on 85 and 101,
         /// a borewell on 100, drip on a well acre, and a season closed so the running costs are paid.
@@ -587,6 +613,7 @@ namespace Sim.View.Tests
             yield return Ready();
             yield return Later(out _);
             yield return Town();
+            yield return Married();
             yield return Mill();
             yield return Bakery();
             yield return Dairy();

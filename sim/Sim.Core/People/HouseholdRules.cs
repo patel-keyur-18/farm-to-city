@@ -22,7 +22,7 @@ namespace Sim.Core.People
         /// <summary>An adult of working age with no job in town: works outside as a day labourer (§3.6).</summary>
         public static bool WorksOutside(Simulation sim, Citizen c)
         {
-            return c.Living && c.Job != CitizenJob.Hand && c.Job != CitizenJob.Business && c.Job != CitizenJob.Retired && !IsChild(sim, c) && !IsElder(sim, c);
+            return c.Living && !sim.State.Citizens.InFamily(c) && c.Job != CitizenJob.Hand && c.Job != CitizenJob.Business && c.Job != CitizenJob.Retired && !IsChild(sim, c) && !IsElder(sim, c);
         }
 
         /// <summary>Adult equivalents (§3.5): adult 1.0, child 0.6, elder 0.8.</summary>
@@ -242,6 +242,11 @@ namespace Sim.Core.People
                 x.Savings = System.Math.Max(0, x.Savings + x.Saved + x.Earned - x.OutsideExpected);
                 x.Earned = 0;
             }
+            if (s.Family != null) // the founder's family: health follows his food plan (spec 035 §3.4)
+            {
+                s.Family.FoodMet = FamilyRules.FoodMet(sim);
+                foreach (long id in s.Family.Members) s.Citizen(id).Health = Next(sim, p, s.Citizen(id), s.Family, Fixed.Zero);
+            }
             PopulationRules.Close(sim);
             foreach (Household x in s.Households) LeaseRules.AtClose(sim, x); // a lease that ends renews first (US-240)
             foreach (Household x in s.Households) SetBudget(sim, x);
@@ -271,6 +276,7 @@ namespace Sim.Core.People
                     if (!WorksOutside(sim, c) || c.LabourUntil > dayStart || c.LabouredUntil > dayStart) continue;
                     x.Earned += SchoolRules.WithPremium(sim, c, pay);
                 }
+            FamilyRules.PayOutside(sim, pay); // the founder's grown children working outside (spec 035 §3.6)
         }
 
         /// <summary>
@@ -303,14 +309,27 @@ namespace Sim.Core.People
         /// <summary>The employment rate (§3.6): working-age adults with a job in town ÷ all working-age adults (outside work doesn't count).</summary>
         public static Fixed EmploymentRate(Simulation sim)
         {
-            int inTown = 0, adults = 0;
+            Jobs(sim, out int inTown, out int adults);
+            return adults == 0 ? Fixed.Zero : Fixed.FromRatio(inTown, adults);
+        }
+
+        /// <summary>Working-age adults with a job in town, and all working-age adults: every household's and the founder's family's (spec 035 §3.1).</summary>
+        public static void Jobs(Simulation sim, out int inTown, out int adults)
+        {
+            inTown = 0;
+            adults = 0;
             foreach (Household x in sim.State.Citizens.Households)
             {
                 HappinessRules.Jobs(sim, x, out int i, out int a);
                 inTown += i;
                 adults += a;
             }
-            return adults == 0 ? Fixed.Zero : Fixed.FromRatio(inTown, adults);
+            if (sim.State.Citizens.Family != null)
+            {
+                HappinessRules.Jobs(sim, sim.State.Citizens.Family, out int i, out int a);
+                inTown += i;
+                adults += a;
+            }
         }
     }
 }

@@ -217,5 +217,56 @@ namespace Sim.View.Tests
             To(sim, 20, 30);
             Assert.That(Shown(sim, "sun").People, Is.Empty, "the stalls are shut");
         }
+
+        // Spec 035 AC-13 (US-295): the founder's family on the map. By day the wife is at work on your fields from 7:00 for her hours (4 h)
+        // and a grown son 7:00–19:00, drawn like a labourer from town from your home; one who works outside is away; after her hours the
+        // wife is at home by US-291's rhythm, in her own look; a baby under 2 is never drawn walking; in at night and in a storm.
+        [Test]
+        public void FounderFamily()
+        {
+            Simulation sim = Hired(10);
+            ViewContext ctx = ViewKit2.Context(sim);
+            IndoorsDef d = ViewKit2.Ui().Indoors;
+            sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Cash, 100_000_00), new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Sales, -100_000_00));
+            Ok(sim, new Marry(sim.State.Clock.SimTime, "Sita"));
+            CitizensState s = sim.State.Citizens;
+            Citizen wife = FamilyRules.Wife(sim);
+            var son = new Citizen { Id = s.NextCitizenId++, Female = false, BornSeason = CitizenRules.BornFor(sim, 20), Health = Sim.Core.Maths.Fixed.One, Father = Citizen.FounderId,
+                Mother = wife.Id, HouseholdId = s.Family.Id, Village = -1, GivenName = "Arjun" };
+            s.Citizens.Add(son);
+            s.Family.Members.Add(son.Id);
+            var baby = new Citizen { Id = s.NextCitizenId++, Female = true, BornSeason = CitizenRules.SeasonOf(sim, sim.State.Clock.SimTime) - 1, // a year old: past nursing, still carried
+               Health = Sim.Core.Maths.Fixed.One,
+                Father = Citizen.FounderId, Mother = wife.Id, HouseholdId = s.Family.Id, Village = -1, GivenName = "Meera" };
+            s.Citizens.Add(baby);
+            s.Family.Members.Add(baby.Id);
+            Building home = sim.State.Land.Buildings.Single(b => b.Id == s.Family.HomeId);
+
+            MapVm map = Shown(sim, "sun");
+            PersonVm her = map.People.Single(p => p.Key == "family:" + wife.Id), him = map.People.Single(p => p.Key == "family:" + son.Id);
+            Assert.That((her.Kind, her.Look, her.Female, her.HomeHut, her.HomeTile), Is.EqualTo((PersonKind.Labourer, "wife", true, home.Id, home.TileId)), "10:00: on your fields, in her own look");
+            Assert.That((him.Kind, him.Look), Is.EqualTo((PersonKind.Labourer, "town_m")));
+            Assert.That(her.Patrol.Count > 0 && him.Patrol.Count > 0, Is.True, "at work on the growing fields");
+
+            Ok(sim, new SetFamilyWork(sim.State.Clock.SimTime, son.Id, FamilyWork.Outside));
+            Assert.That(Shown(sim, "sun").People.Any(p => p.Key.EndsWith(":" + son.Id)), Is.False, "away at work outside");
+            Ok(sim, new SetFamilyWork(sim.State.Clock.SimTime, son.Id, FamilyWork.Fields));
+            Assert.That(Shown(sim, "storm").People.Any(p => p.Key.StartsWith("family:") || p.Key == "citizen:" + wife.Id), Is.False, "in, in a storm");
+
+            To(sim, 12);
+            map = Shown(sim, "sun");
+            Assert.That(map.People.Any(p => p.Key == "family:" + wife.Id), Is.False, "her 4 h are done by 11:00");
+            Assert.That(map.People.Single(p => p.Key == "family:" + son.Id).Patrol, Is.Not.Empty, "he works till 19:00");
+            Assert.That(map.People.Any(p => p.Key == "citizen:" + wife.Id), Is.EqualTo(MapIndoors.FamilyOut(d, "sun", map.HourStamp, s.Family.Id)), "at home by the rhythm");
+            long stamp = sim.State.Clock.SimTime / Hour;
+            while (!MapIndoors.FamilyOut(d, "sun", stamp, s.Family.Id) || stamp % 24 < 12 || stamp % 24 >= 19) stamp++;
+            sim.AdvanceTo(stamp * Hour);
+            PersonVm home2 = Shown(sim, "sun").People.Single(p => p.Key == "citizen:" + wife.Id);
+            Assert.That((home2.Kind, home2.Look, home2.TileId, home2.HomeHut), Is.EqualTo((PersonKind.Citizen, "wife", home.TileId, home.Id)), "out by your home's door");
+            Assert.That(Shown(sim, "sun").People.Any(p => p.Key == "citizen:" + baby.Id), Is.False, "a baby is carried indoors, never drawn walking");
+
+            To(sim, 21);
+            Assert.That(Shown(sim, "sun").People.Any(p => p.Key.StartsWith("family:") || p.Key == "citizen:" + wife.Id || p.Key == "citizen:" + son.Id), Is.False, "in at night");
+        }
     }
 }

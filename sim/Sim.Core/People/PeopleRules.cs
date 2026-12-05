@@ -63,7 +63,7 @@ namespace Sim.Core.People
         /// <summary>supplyPerDay of the Care ratio (spec 003 §3.6, spec 006 §3.1): the founder's field hours plus hired hours.</summary>
         public static Fixed CareSupply(Simulation sim)
         {
-            return FounderRules.FieldHours(sim) + HiredHours(sim);
+            return FounderRules.FieldHours(sim) + FamilyRules.Hours(sim) + HiredHours(sim); // the family's hours (spec 035 §3.3, §3.6)
         }
 
         /// <summary>

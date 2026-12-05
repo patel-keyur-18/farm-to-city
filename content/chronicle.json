@@ -29,6 +29,9 @@
     { "id": "petitionKept", "icon": "sign" },
     { "id": "story", "icon": "family_house" },
     { "id": "begins", "icon": "sign" },
-    { "id": "homeBuilt", "icon": "hut" }
+    { "id": "homeBuilt", "icon": "hut" },
+    { "id": "founderWedding", "icon": "family_house" },
+    { "id": "familyBirth", "icon": "family_house" },
+    { "id": "familyWedding", "icon": "family_house" }
   ]
 }

@@ -106,7 +106,7 @@ namespace Sim.Core.Finance
                 if (plans[i].Id == "basic") basic = plans[i].CostPerSeason;
                 if (i == onPlan) plan = plans[i].CostPerSeason;
             }
-            return MarketRules.Indexed(sim, System.Math.Max(basic, plan));
+            return MarketRules.Indexed(sim, System.Math.Max(basic, plan) * People.FamilyRules.ScalePct(sim) / 100); // the family counted (spec 035 §3.4)
         }
 
         /// <summary>Everything the next close takes from your cash, with living never under the basic plan (the emergency fund's divisor).</summary>
