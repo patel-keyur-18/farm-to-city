@@ -79,7 +79,7 @@ namespace Game.Presentation.DevTools
             scroll.Add(ButtonRow(Btn("Snapshot", () => host.Snapshot()), Btn("Restore", () => host.Restore())));
             scroll.Add(Section("Determinism (ADR 0035)"));
             scroll.Add(ButtonRow(Btn("Golden replays", RunGoldens)));
-            scroll.Add(Section("Weather look (ADR 0083: look only, no command, reset on leaving play)"));
+            scroll.Add(Section("Weather look (ADR 0083: no command, reset on leaving play; the map's people follow it, spec 034 §3.4)"));
             scroll.Add(ButtonRow(Btn("Weather look ▸", NextWeatherLook)));
             scroll.Add(Section("Art check (every real picture loaded, plus a 5 MB ballast for the UI to come; takes effect on the next launch)"));
             Button artCheck = null;
@@ -113,7 +113,7 @@ namespace Game.Presentation.DevTools
             Map.WeatherPresenter.DevOverride = at + 1 < types.Count ? types[at + 1].Id : null;
             _result.text = Map.WeatherPresenter.DevOverride == null
                 ? "Weather look: the sim's own (" + _host.Sim().CurrentWeather.Id + ")"
-                : "Weather look: " + Map.WeatherPresenter.DevOverride + " (look only; the sim's weather is " + _host.Sim().CurrentWeather.Id + ")";
+                : "Weather look: " + Map.WeatherPresenter.DevOverride + " (the map and its people; the sim's weather is " + _host.Sim().CurrentWeather.Id + ")";
         }
 
         /// <summary>Flips the art check for the next launch: every real picture loaded at once plus a 5 MB ballast (spec 032 §3.5, ADR 0198).</summary>

@@ -493,6 +493,9 @@ namespace Sim.Core.Definitions
         /// <summary>The godown in the mandi town, renting and letting (spec 013 §3.4, ADR 0087); null when the buildings have no godown.</summary>
         public GodownDef Godown { get; internal set; }
 
+        /// <summary>The founder's home ladder (spec 034 §3.3), or null in content without it.</summary>
+        public HomeDefs Home { get; internal set; }
+
         /// <summary>Spec 013 §3.1: the pump, the borewell, the canal and drip; null in content without a pump.</summary>
         public IrrigationDef Irrigation { get; internal set; }
 
@@ -549,6 +552,9 @@ namespace Sim.Core.Definitions
 
         /// <summary>Supervisors, accidents, conflicts and associations (spec 028 §3.9, <c>content/workplace.json</c>), with the benefits, or null.</summary>
         public WorkplaceDef Workplace { get; internal set; }
+
+        /// <summary>The founder's and the town's names (spec 034 §4), with the people; null without them.</summary>
+        public NamingDefs Naming { get; internal set; }
 
         public GameDefs(IReadOnlyList<SoilDef> soils, IReadOnlyList<DrainageDef> drainages, LandDef land, MapDef map,
             IReadOnlyList<BuildingDef> buildings, StartDef start, LedgerDef ledger, MarketDefs market, FarmDefs farm, CreditDefs credit = null,

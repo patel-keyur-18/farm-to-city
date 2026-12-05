@@ -24,7 +24,7 @@ namespace Sim.Core.Tests
         private static Simulation Quiet() { return EventEngineTests.Town(minor: "0", major: "0"); }
 
         /// <summary>The town at exactly a 6:00 after the engine has seen the Township, so a card forced now has a strike at an exact 6:00.</summary>
-        private static Simulation AtSix()
+        internal static Simulation AtSix()
         {
             Simulation sim = Quiet();
             long six = (sim.State.Clock.SimTime / Day + 2) * Day + 6 * Hour;

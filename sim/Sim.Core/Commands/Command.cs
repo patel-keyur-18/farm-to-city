@@ -394,6 +394,26 @@ namespace Sim.Core.Commands
         // Spec 030 §3.1 (one business run by you, US-266)
         /// <summary>You already run a business yourself: your day has room for one.</summary>
         AlreadyRunOne,
+
+        // Spec 034 §3.1 (names, US-288)
+        /// <summary>A name breaks the rules: its length, or a character that isn't a Latin letter, space, hyphen, apostrophe or period.</summary>
+        InvalidName,
+
+        /// <summary>The town already has its names (the naming card is answered once).</summary>
+        AlreadyNamed,
+
+        /// <summary>The town has no names yet: the naming card comes first.</summary>
+        NotNamed,
+
+        /// <summary>The one paid rename is used: the name is set for good.</summary>
+        RenameUsed,
+
+        // Spec 034 §3.3 (the founder's home, US-290)
+        /// <summary>A home step is being built: one at a time.</summary>
+        HomeBuilding,
+
+        /// <summary>The haveli is built: there is no step after it.</summary>
+        HomeTopStep,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

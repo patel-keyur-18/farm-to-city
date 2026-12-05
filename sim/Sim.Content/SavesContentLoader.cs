@@ -15,10 +15,11 @@ namespace Sim.Content
 
             string sp = root + ".save";
             JObject s = Object(Required(o, root, "save"), sp);
-            OnlyFields(s, sp, "minSchema", "hourlyBackups", "dailyBackups", "autosaveMinutes", "commandDebounceSeconds", "maxLogEntries");
+            OnlyFields(s, sp, "minSchema", "hourlyBackups", "dailyBackups", "autosaveMinutes", "commandDebounceSeconds", "maxLogEntries", "awaySliceHours");
             int Get(JObject x, string path, string f, int min, int max) { int v = Int(Required(x, path, f), Join(path, f)); Range(v, min, max, Join(path, f)); return v; }
             var save = new SaveDef(Get(s, sp, "minSchema", 1, int.MaxValue), Get(s, sp, "hourlyBackups", 0, 10), Get(s, sp, "dailyBackups", 0, 10),
-                Get(s, sp, "autosaveMinutes", 5, 240), Get(s, sp, "commandDebounceSeconds", 1, 60), Get(s, sp, "maxLogEntries", 1_000, 1_000_000));
+                Get(s, sp, "autosaveMinutes", 5, 240), Get(s, sp, "commandDebounceSeconds", 1, 60), Get(s, sp, "maxLogEntries", 1_000, 1_000_000),
+                Get(s, sp, "awaySliceHours", 1, 24));
 
             string np = root + ".notify";
             JObject n = Object(Required(o, root, "notify"), np);

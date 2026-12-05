@@ -36,6 +36,7 @@ namespace Game.Presentation.Ui
         private long _shownCash = long.MinValue, _targetCash;
         private int _readyShown = -1;
         private bool _collectEnabled;
+        private bool _overlayOpen, _hasPeople, _hasOrders, _hasBusinesses;
 
         public Action OnStore { get; set; }
         public Action OnPeople { get; set; }
@@ -339,6 +340,19 @@ namespace Game.Presentation.Ui
             UiKit.Border(_overlays, 5, open ? UiKit.GreenDark : UiKit.SandDark);
             _overlays.style.borderBottomWidth = 9;
             _overlaysWord.text = _strings.Get(open ? "overlay.close" : "overlay.button"); // ink on its cream tag on either disc
+            _overlayOpen = open;
+            ShowRoundButtons();
+        }
+
+        /// <summary>
+        /// People, Orders and Businesses, each when it has something to open; while an overlay is up they step aside, so its key covers no
+        /// button at any text size (spec 033 §3.7 gap 6, Sprint 35's review, Preview 43). Menu and the Overlays button (Close) stay.
+        /// </summary>
+        private void ShowRoundButtons()
+        {
+            _people.style.display = _hasPeople && !_overlayOpen ? DisplayStyle.Flex : DisplayStyle.None;
+            _orders.style.display = _hasOrders && !_overlayOpen ? DisplayStyle.Flex : DisplayStyle.None;
+            _businesses.style.display = _hasBusinesses && !_overlayOpen ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         private static VisualElement RoundButton(float size, Sprite icon, float iconSize)
@@ -441,7 +455,8 @@ namespace Game.Presentation.Ui
                 }, () => { _shownCash = to; _cash.text = _fmt.ShortCoins(to); });
             }
 
-            _people.style.display = hud.HasPeople ? DisplayStyle.Flex : DisplayStyle.None;
+            _hasPeople = hud.HasPeople; _hasOrders = hud.HasOrders; _hasBusinesses = hud.HasBusinesses;
+            ShowRoundButtons();
             _townPill.style.display = hud.HasTown ? DisplayStyle.Flex : DisplayStyle.None;
             _population.text = hud.Population.ToString();
             _happiness.text = hud.Happiness.ToString();
@@ -454,7 +469,6 @@ namespace Game.Presentation.Ui
                 if (popped) Bounce(_people);
             }
 
-            _orders.style.display = hud.HasOrders ? DisplayStyle.Flex : DisplayStyle.None;
             if (_ordersShown != hud.OrdersBadge)
             {
                 bool popped = hud.OrdersBadge > _ordersShown && _ordersShown >= 0 && animate;
@@ -464,7 +478,6 @@ namespace Game.Presentation.Ui
                 if (popped) Bounce(_orders);
             }
 
-            _businesses.style.display = hud.HasBusinesses ? DisplayStyle.Flex : DisplayStyle.None;
             if (_businessesShown != hud.BusinessesBadge)
             {
                 bool popped = hud.BusinessesBadge > _businessesShown && _businessesShown >= 0 && animate;

@@ -132,9 +132,13 @@ namespace Sim.Core.Finance
         {
             foreach (Building b in sim.State.Land.Buildings)
             {
-                int life = sim.Config.Game.Buildings[b.Def].UsefulLifeSeasons;
+                BuildingDef d = sim.Config.Game.Buildings[b.Def];
+                bool home = Farm.HomeRules.IsHome(sim, b);
+                int life = home ? Farm.HomeRules.UsefulLife(sim, d) : d.UsefulLifeSeasons;
                 if (b.SeasonsDepreciated >= life) continue;
-                long amount = b.SeasonsDepreciated + 1 == life ? b.Cost - b.Depreciated : b.Cost / life;
+                long amount = b.SeasonsDepreciated + 1 == life ? b.Cost - b.Depreciated
+                    : home && Farm.HomeRules.OnRemainder(sim) ? (b.Cost - b.Depreciated) / (life - b.SeasonsDepreciated) // an upgraded home: what is left over the step's life (spec 034 §3.3)
+                    : b.Cost / life;
                 b.SeasonsDepreciated++;
                 if (amount == 0) continue;
                 b.Depreciated += amount;

@@ -33,6 +33,7 @@ namespace Tools.Balancer
         {
             base.Play(sim, t);
             if (_land) Land(sim, t);
+            FounderHome.Upgrade(sim, t);
         }
 
         /// <summary>
@@ -58,6 +59,21 @@ namespace Tools.Balancer
                 if (FarmRules.LabourDemand(sim) + crop.LabourPerAcrePerDay > supply) break;
                 Ok(sim, new Sow(t, tile.Id, crop.Id, SeedSource.Certified, Fertiliser(sim, tile.Id)));
             }
+        }
+    }
+
+    /// <summary>
+    /// Every archetype builds the founder's next home step (US-290, spec 034 §3.3) at 10:00 once it is open and the cash left after it still
+    /// covers <see cref="Reserve"/>: a home is spent from what is spare, never from what the farm or a business needs.
+    /// </summary>
+    public static class FounderHome
+    {
+        public const long Reserve = 1_50_000 * Money.Coin;
+
+        public static void Upgrade(Simulation sim, long t)
+        {
+            if (t % 86_400 / 3600 != 10 || HomeRules.Check(sim, out HomeQuote q) != HomeWhy.Offered) return;
+            if (sim.State.Ledger.Cash - q.Cost >= Reserve) sim.Execute(new UpgradeHome(t));
         }
     }
 
@@ -94,6 +110,7 @@ namespace Tools.Balancer
         {
             base.Play(sim, t);
             if (_mango) Orchard.Mango(sim, t);
+            FounderHome.Upgrade(sim, t);
         }
     }
 
@@ -110,6 +127,7 @@ namespace Tools.Balancer
         {
             base.Play(sim, t);
             if (_mango) Orchard.Mango(sim, t);
+            FounderHome.Upgrade(sim, t);
             if (SchoolRules.On(sim) && SchoolRules.State(sim).Status == SchoolStatus.Open && t % 86_400 / 3600 == 10) Ok(sim, new StartAdultClass(t));
         }
     }

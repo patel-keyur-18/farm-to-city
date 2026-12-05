@@ -169,7 +169,7 @@ namespace Sim.Content
 
         private static TaxDef LoadTaxes(JObject t, string p)
         {
-            OnlyFields(t, p, "house", "business", "homeAssessedAs", "referenceProfit");
+            OnlyFields(t, p, "house", "business", "referenceProfit"); // your home is assessed at its step's value (buildings.founderHome, US-290)
             JObject h = Object(Required(t, p, "house"), Join(p, "house"));
             OnlyFields(h, Join(p, "house"), "rate", "max", "maxShareOfRent");
             JObject b = Object(Required(t, p, "business"), Join(p, "business"));
@@ -178,12 +178,11 @@ namespace Sim.Content
             if (hRate > hMax) throw new ContentException(Join(Join(p, "house"), "rate"), "the default rate is above the bound");
             Fixed bMax = Bounded(b, Join(p, "business"), "max", "0", "0.5"), bRate = Bounded(b, Join(p, "business"), "rate", "0", "0.5");
             if (bRate > bMax) throw new ContentException(Join(Join(p, "business"), "rate"), "the default rate is above the bound");
-            string home = String(Required(t, p, "homeAssessedAs"), Join(p, "homeAssessedAs"));
             JObject rp = Object(Required(t, p, "referenceProfit"), Join(p, "referenceProfit"));
             var profits = new SortedDictionary<string, long>(System.StringComparer.Ordinal);
             foreach (JProperty prop in rp.Properties()) profits[prop.Name] = Money(prop.Value, Join(Join(p, "referenceProfit"), prop.Name));
             if (!profits.ContainsKey("newcomer")) throw new ContentException(Join(p, "referenceProfit"), "needs a newcomer's reference profit");
-            return new TaxDef(hRate, hMax, Bounded(h, Join(p, "house"), "maxShareOfRent", "0", "0.5"), bRate, bMax, home, profits);
+            return new TaxDef(hRate, hMax, Bounded(h, Join(p, "house"), "maxShareOfRent", "0", "0.5"), bRate, bMax, profits);
         }
     }
 }

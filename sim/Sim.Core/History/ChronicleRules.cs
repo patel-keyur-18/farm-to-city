@@ -137,6 +137,9 @@ namespace Sim.Core.History
                 case RoadBuilt x:
                     Add(sim, ChronicleKind.RoadBuilt, x.SimTime);
                     break;
+                case HomeUpgraded x:
+                    Add(sim, ChronicleKind.HomeBuilt, x.SimTime, x.Step);
+                    break;
                 case OrchardBearing x:
                     Add(sim, ChronicleKind.FirstOrchard, x.SimTime, 0, 0, x.Tree);
                     break;

@@ -89,12 +89,11 @@ namespace Sim.Core.Town
             TaxDef d = Def(sim);
             GameDefs g = sim.Config.Game;
             BuildingDef def = g.Buildings[b.Def];
-            BuildingDef assessed;
-            if (HouseRules.IsHouse(sim, b)) assessed = def;
-            else if (def.Id == HomeBuildingId) { assessed = null; foreach (BuildingDef bd in g.Buildings) if (bd.Id == d.HomeAssessedAs) assessed = bd; }
+            long assessed;
+            if (HouseRules.IsHouse(sim, b)) assessed = def.Value;
+            else if (def.Id == HomeBuildingId) assessed = Farm.HomeRules.TaxValue(sim, def); // your home, at its step's value (US-290, ADR 0210)
             else return 0; // a hand's hut and every other building: exempt
-            if (assessed == null) return 0;
-            long value = Money.MulRate(MarketRules.Indexed(sim, assessed.Value), LandValueRules.Of(sim, b.TileId)); // × land value from the Township (spec 024 §3.2)
+            long value = Money.MulRate(MarketRules.Indexed(sim, assessed), LandValueRules.Of(sim, b.TileId)); // × land value from the Township (spec 024 §3.2)
             long tax = Money.MulRate(value, rate) / 4;
             long rent = MarketRules.Indexed(sim, g.Population.BaseRent);
             Household x = sim.State.Citizens?.Households.Find(h => h.HomeId == b.Id);

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Game.Presentation.Art;
 using Game.Presentation.Map;
@@ -91,23 +92,51 @@ namespace Game.Presentation
         {
             Application.targetFrameRate = 60;
             Simulation.SystemFailed = (system, pass, e) => Debug.LogError("System " + system.GetType().Name + " failed in the " + pass + " pass; the others carried on: " + e); // ADR 0143
+            // What the loader needs to say anything comes first (spec 034 §3.2): the strings, the UI's timing, which town opens and its name.
+            _strings = StringTable.Load(ContentSource.Read("strings/en.json"));
+            _strings.ThrowOnMissing = false; // a gap shows as ⟦key⟧ instead of crashing the player
+            _ui = UiLoader.Load(ContentSource.Read("ui.json"));
+            _savesDefs = ContentLoader.LoadSaves(ContentSource.Read("saves.json"));
+            _slot = OpenSlotAtLaunch(); // spec 031 §3: the one last open, Town 1 by default
+            _booting = true;
+            _loader = ShowLoader(SummaryName(_slot));
+        }
+
+        /// <summary>
+        /// The boot, over frames behind the loader (spec 034 §3.2): (1) content, (2) the save read, (3) the away catch-up in slices, (4) the scene built,
+        /// then the town's cards and the away card, and (5) the fade.
+        /// </summary>
+        private IEnumerator Start()
+        {
+            yield return null; // the loader's first frame on screen
             WeatherSet weather = ContentLoader.LoadWeather(ContentSource.Read("weather.json"));
             GameDefs game = ContentLoader.LoadGame(ContentSource.Read, weather);
             bool dev = Debug.isDebugBuild || Application.isEditor; // development builds and the Editor only (ADR 0038)
             _config = new SimConfig(ContentLoader.LoadClock(ContentSource.Read("clock.json")), weather, new SimOptions { DevCommandsEnabled = dev }, game: game);
-            _strings = StringTable.Load(ContentSource.Read("strings/en.json"));
-            _strings.ThrowOnMissing = false; // a gap shows as ⟦key⟧ instead of crashing the player
-            _ui = UiLoader.Load(ContentSource.Read("ui.json"));
             _format = Formatter.FormatForRegion(RegionCode());
             _fmt = new Formatter(_strings, _format);
+            _loader.SetTips(LoaderView.Tips(_strings, game.Codex));
+            _loader.Bar.Set(LoaderStep.Content, 1f);
+            yield return null;
 
             CardVm first = LoadTown(); // the saved town, a backup after a crash, or a new town (spec 007 §3.3)
+            _loader.Words(Opening(SettingsSheet.TownName(_ctx, _slot)));
+            _loader.Bar.Set(LoaderStep.Save, 1f);
+            yield return null;
+
+            yield return CatchUpBehind(_loader);
+            _loader.Words(LoaderView.Words(_strings, LoaderStep.Scene, null, 0));
+            _loader.Bar.Set(LoaderStep.Scene, 0f);
+            yield return null;
+
             BuildScene();
+            _input.enabled = false; // the map takes no touch until the loader has gone
             if (Art.ArtCheck.On) StartCoroutine(Art.ArtCheck.LoadBallast()); // the art check: every real picture plus a small ballast (spec 032 §3.5; Development builds only)
             RestoreCamera();
             Refresh(false);
             if (first != null) ShowCard(first, _ => AskWhichToRun());
             else AskWhichToRun();
+            yield return EndLoader();
         }
 
         private static string RegionCode()
@@ -200,7 +229,7 @@ namespace Game.Presentation
 
         private void Update()
         {
-            if (Sim == null) return; // a domain reload in the Editor nulls the fields until the scene is rebuilt
+            if (Sim == null || _booting) return; // a domain reload in the Editor nulls the fields until the scene is rebuilt; the loader runs the town meanwhile
             ApplySafeArea();
             CodexCovered();
             StoryCovered();
@@ -209,7 +238,7 @@ namespace Game.Presentation
             if (_dev != null && _dev.IsOpen) { return; }
 #endif
             if (_tapTown != 0 && _safeRoot != null && _sheet != null) { int town = _tapTown; _tapTown = 0; OpenFromNote(town); return; }
-            if (_choosing) return; // an older town runs several businesses itself: time waits until the player chooses one (spec 030 §7.3)
+            if (_choosing || _naming) return; // an older town runs several businesses itself, or the town is being named: time waits for the answer (spec 030 §7.3, spec 034 §3.1)
             // Sync once per wall-clock second: the sim's time unit is a whole second (spec 001 §3.4).
             long now = WallNow();
             if (_alignPending) { _alignPending = false; AlignClock(); }
@@ -252,6 +281,7 @@ namespace Game.Presentation
         private void Refresh(bool animate)
         {
             _ctx.LocalNow = DateTime.Now;
+            _ctx.WeatherShown = WeatherPresenter.DevOverride; // people follow the weather the map shows (spec 034 §3.4)
             _mapVm = MapView.Build(_ctx);
             _map.Refresh(_mapVm, animate);
             if (_input != null) _input.ApplyRing(_mapVm); // the Township opens the ring (spec 025 §3.4)
@@ -524,7 +554,10 @@ namespace Game.Presentation
                     else _sheet.Show(OrchardSheet.Build(_ctx, (int)r.Id), refreshOnly);
                     break;
                 case "Slot": _sheet.Show(FieldSheets.ForSlot(_ctx, r.Id), refreshOnly); break;
-                case "Bed": _sheet.Show(FieldSheets.ForBed(_ctx, r.Id), refreshOnly); break;
+                case "Bed":
+                    if (!Sim.State.Farm.Beds.Exists(b => b.Id == r.Id)) { _sheet.Close(); break; } // a town with fewer beds (a switch, New game, import)
+                    _sheet.Show(FieldSheets.ForBed(_ctx, r.Id), refreshOnly);
+                    break;
                 case "Store": _sheet.Show(StoreSheet.Build(_ctx), refreshOnly); break;
                 case "Settings": _sheet.Show(SettingsSheet.Build(_ctx, InfoWithTowns()), refreshOnly); break;
                 case "Import":

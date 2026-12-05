@@ -64,7 +64,7 @@ namespace Game.Presentation.Map
             foreach (TileVm t in map.Tiles) if (t.Pumped) key.Append('p').Append(t.Id);
             foreach (BuildingVm b in map.Buildings)
                 if (b.DefId == "drip" || b.DefId == "borewell" || b.DefId == "pump") key.Append(b.DefId[0]).Append(b.TileId);
-            if (map.SolarPump) key.Append("sp");
+            if (map.SolarPump) key.Append("sp").Append(map.HomePicture); // the panel lies on the home's roof, which changes with its step
             if (map.SolarBorewell) key.Append("sb");
             string k = key.ToString();
             if (k == _irrigationFor) { foreach (SpriteRenderer r in _irrigation) r.color = _tint; return; }
@@ -85,7 +85,7 @@ namespace Game.Presentation.Map
                 }
             }
             if (pump && map.SolarPump) // the well pump's panel lies on your roof (the owner, 2026-11-29)
-                foreach (SpriteRenderer r in _buildings) if (r.name == "hut") RoofPanel(r.transform.position + (Vector3)PanelOnHut, r.sortingOrder, 1f, new Hit(HitKind.Hut, 0));
+                foreach (SpriteRenderer r in _buildings) if (r.name == "hut") RoofPanel(r.transform.position + (Vector3)PanelOn(map.HomePicture), r.sortingOrder, 1f, new Hit(HitKind.Hut, 0));
             foreach (TileVm t in map.Tiles)
                 if (t.Pumped && !HasBorewell(map, t.Id)) Irrigation("pump_outlet", t.Id, new Vector2(-0.24f, 0.24f), 0, 1f);
             if (_well == null) foreach (SpriteRenderer r in _buildings) if (r.name == "well") _well = r;
@@ -97,6 +97,17 @@ namespace Game.Presentation.Map
 
         // Where a solar panel lies on a roof, in world units from the building's own spot: on the founder's front thatch, on the pump room's slab.
         private static readonly Vector2 PanelOnHut = new Vector2(-0.124f, 0.233f), PanelOnPumpRoom = new Vector2(0.017f, 0.084f);
+
+        // The home's steps (US-290): the khaprail's front tiles, the pucca's slab clear of the tank, the haveli's left wing clear of the courtyard.
+        // A site keeps the old home's place: the scaffolding stands round it.
+        private static Vector2 PanelOn(string home)
+        {
+            if (home == null) return PanelOnHut;
+            if (home.StartsWith("home_khaprail", System.StringComparison.Ordinal)) return home.EndsWith("_building", System.StringComparison.Ordinal) ? PanelOnHut : new Vector2(-0.124f, 0.26f);
+            if (home.StartsWith("home_pucca", System.StringComparison.Ordinal)) return home.EndsWith("_building", System.StringComparison.Ordinal) ? new Vector2(-0.124f, 0.26f) : new Vector2(-0.06f, 0.30f);
+            if (home.StartsWith("home_haveli", System.StringComparison.Ordinal)) return home.EndsWith("_building", System.StringComparison.Ordinal) ? new Vector2(-0.06f, 0.30f) : new Vector2(-0.16f, 0.30f);
+            return PanelOnHut;
+        }
 
         // A tap on a roof panel opens what it lies on: it stands high, over a tree place or the acre behind.
         private readonly List<KeyValuePair<Vector3, Hit>> _roofPanels = new List<KeyValuePair<Vector3, Hit>>();

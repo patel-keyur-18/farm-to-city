@@ -155,6 +155,8 @@ namespace Sim.View.Views
             FounderState s = sim.State.Farm.Founder;
             WhyVm vm = New(ctx, "why.fatigue.title", ctx.Rating(Fixed.One - s.Fatigue));
             Row(vm, ctx, "why.fatigue.now", ctx.Fmt.Percent(s.Fatigue));
+            if (HomeRules.On(sim)) // a rest day takes away this share of what it would (spec 034 §3.3)
+                Row(vm, ctx, "why.fatigue.home", ctx.Fmt.Percent(HomeRules.Step(sim).RestRecovery), "home", ctx.Strings.Get("home.short." + HomeRules.StepIndex(sim)));
             foreach (WorkHoursDef w in sim.Config.Game.Farm.WorkHours)
                 Row(vm, ctx, "why.fatigue.option", (w.FatigueChange > Fixed.Zero ? "+" : w.FatigueChange < Fixed.Zero ? "−" : "") + ctx.Fmt.Percent(w.FatigueChange < Fixed.Zero ? -w.FatigueChange : w.FatigueChange),
                     "option", ctx.Strings.Get("hours." + w.Id));

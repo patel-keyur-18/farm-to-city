@@ -59,7 +59,8 @@ namespace Sim.Core.Farm
             Fixed best = Fixed.Zero;
             foreach (Land.Building b in sim.State.Land.Buildings)
             {
-                Fixed r = sim.Config.Game.Buildings[b.Def].RestRecovery;
+                BuildingDef d = sim.Config.Game.Buildings[b.Def];
+                Fixed r = HomeRules.IsHome(sim, b) ? HomeRules.RestRecovery(sim, d) : d.RestRecovery; // the home's step (spec 034 §3.3)
                 if (r > best) best = r;
             }
             return best;

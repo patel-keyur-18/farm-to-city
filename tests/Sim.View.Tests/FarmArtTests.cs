@@ -32,6 +32,26 @@ namespace Sim.View.Tests
             Assert.That(wanted.Where(n => !File.Exists(Art(n + ".png"))), Is.Empty, "its file is there");
         }
 
+        // Spec 034 AC-16: every home step and its build site is rendered at 8x, recorded in the size table (spec 032 AC-1) and stands on the hut's
+        // footprint (no wider than the hut by more than AC-1's 5%), so the yard never looks cramped.
+        [Test]
+        public void FounderHomes()
+        {
+            var steps = ViewKit.Config().Game.Home.Steps;
+            var names = new List<string>();
+            foreach (var step in steps.Skip(1)) names.AddRange(new[] { Sim.View.Views.HomeView.StepPicture(step), Sim.View.Views.HomeView.StepPicture(step) + "_building" });
+            Assert.That(names, Is.EqualTo(new[] { "home_khaprail", "home_khaprail_building", "home_pucca", "home_pucca_building", "home_haveli", "home_haveli_building" }));
+            Assert.That(Sim.View.Views.HomeView.StepPicture(steps[0]), Is.EqualTo("hut"));
+            Dictionary<string, double> ppu = CropArtTests.PpuByName();
+            Assert.That(names.Where(n => !ppu.ContainsKey(n)), Is.Empty, "rendered");
+            Assert.That(names.Where(n => ppu[n] < 1056), Is.Empty, "at 8x");
+            Assert.That(names.Where(n => !File.Exists(Art(n + ".png"))), Is.Empty, "its file is there");
+            var table = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(ViewKit.RepoRoot, "docs", "art", "sprite-world-sizes.json")))
+                .RootElement.GetProperty("sprites").EnumerateArray().ToDictionary(r => r.GetProperty("name").GetString(), r => r.GetProperty("w").GetDouble());
+            Assert.That(names.Where(n => !table.ContainsKey(n)), Is.Empty, "a row in the size table");
+            Assert.That(names.Where(n => table[n] > table["hut"] * 1.05), Is.Empty, "on the hut's footprint");
+        }
+
         // AC-22: the 13 pictures nothing draws are gone, from the manifest and the files.
         [Test]
         public void NeverDrawnPicturesAreGone()

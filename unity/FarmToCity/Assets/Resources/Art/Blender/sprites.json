@@ -1635,6 +1635,54 @@
   },
   {
    "w": 1062,
+   "h": 826,
+   "pivotX": 0.5,
+   "pivotY": 0.28988,
+   "name": "home_haveli",
+   "ppu": 1056
+  },
+  {
+   "w": 1096,
+   "h": 878,
+   "pivotX": 0.51585,
+   "pivotY": 0.38007,
+   "name": "home_haveli_building",
+   "ppu": 1056
+  },
+  {
+   "w": 1062,
+   "h": 820,
+   "pivotX": 0.5,
+   "pivotY": 0.3094,
+   "name": "home_khaprail",
+   "ppu": 1056
+  },
+  {
+   "w": 1066,
+   "h": 902,
+   "pivotX": 0.50258,
+   "pivotY": 0.38762,
+   "name": "home_khaprail_building",
+   "ppu": 1056
+  },
+  {
+   "w": 1062,
+   "h": 804,
+   "pivotX": 0.5,
+   "pivotY": 0.32371,
+   "name": "home_pucca",
+   "ppu": 1056
+  },
+  {
+   "w": 1066,
+   "h": 876,
+   "pivotX": 0.50189,
+   "pivotY": 0.35358,
+   "name": "home_pucca_building",
+   "ppu": 1056
+  },
+  {
+   "w": 1062,
    "h": 764,
    "pivotX": 0.5,
    "pivotY": 0.30532,

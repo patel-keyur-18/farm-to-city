@@ -64,5 +64,13 @@ namespace Sim.View.Tests
         {
             return new ViewContext(sim, ViewKit.Strings(), new Formatter(ViewKit.Strings(), format), Ui());
         }
+
+        /// <summary>A context whose map shows clear weather, for a test about something other than who the weather keeps in (spec 034 §3.4).</summary>
+        public static ViewContext Clear(Simulation sim)
+        {
+            ViewContext ctx = Context(sim);
+            ctx.WeatherShown = "sun";
+            return ctx;
+        }
     }
 }

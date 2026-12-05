@@ -351,6 +351,341 @@ def model_hut():
     return R.group(o, scale=R.BUILDING_SCALE)
 
 
+# ---------------------------------------------------------------- the founder's home, step by step (spec 034 §3.3, US-290)
+
+def roof_tiles():
+    return mats("homeTile", 0xA9502F, 0x964426, 0xB86038, 0x8E3F22, rough=0.78, grain=0.22, scale=200)
+
+
+def tile_slope(o, rnd, x0, x1, y_eave, z_eave, y_top, z_top, rows, cols, tiles, name="leanTile"):
+    """One slope of half-round country tiles (khaprail), from the eave (y_eave, z_eave) up to (y_top, z_top), towards +y, as tiled_roof lays them."""
+    run, rise = y_top - y_eave, z_top - z_eave
+    pitch, slope = math.atan2(rise, run), math.hypot(rise, run)
+    width = (x1 - x0) / cols
+    o.append(R.poly_mesh(name + "Under", [(x0, y_eave, z_eave - 0.004), (x1, y_eave, z_eave - 0.004), (x1, y_top, z_top - 0.004), (x0, y_top, z_top - 0.004)],
+                         [(0, 1, 2, 3)], tiles[1], outline=False))
+    for j in range(rows):
+        t = (j + 0.5) / rows
+        for i in range(cols):
+            x = x0 + (i + 0.5) * width
+            o.append(R.cylinder(name, width * 0.5, width * 0.42, slope / rows * 1.22,
+                                (x + rnd.uniform(-0.001, 0.001), y_eave + run * t, z_eave + rise * t + 0.002),
+                                tiles[rnd.randrange(len(tiles))], segs=10, smooth=True, outline=False,
+                                rot=(Matrix.Rotation(pitch, 3, "X") @ Matrix.Rotation(math.radians(-90), 3, "X"))))
+
+
+def barred_window(o, name, x, y, z, w, h, face="y"):
+    """A small window: dark opening, a wooden frame and iron bars; face y (front) or x (the right side)."""
+    dark = mat("windowDark", 0x1E140D)
+    if face == "y":
+        o.append(R.box(name, (w, 0.008, h), (x, y - 0.001, z), dark, outline=False))
+        for dz in (-h / 2, h / 2):
+            o.append(R.box(name + "rail", (w + 0.012, 0.014, 0.008), (x, y - 0.004, z + dz), wood(0), outline=False))
+        for i in range(1, 5):
+            o.append(rod(name + "bar", (x - w / 2 + i * w / 5, y - 0.006, z - h / 2), (x - w / 2 + i * w / 5, y - 0.006, z + h / 2), 0.0018, iron(), segs=6))
+    else:
+        o.append(R.box(name, (0.008, w, h), (x + 0.001, y, z), dark, outline=False))
+        for dz in (-h / 2, h / 2):
+            o.append(R.box(name + "rail", (0.014, w + 0.012, 0.008), (x + 0.004, y, z + dz), wood(0), outline=False))
+        for i in range(1, 5):
+            o.append(rod(name + "bar", (x + 0.006, y - w / 2 + i * w / 5, z - h / 2), (x + 0.006, y - w / 2 + i * w / 5, z + h / 2), 0.0018, iron(), segs=6))
+
+
+def gable_ends(o, x_half, y0, y1, z, rise, over, m):
+    """The two wall triangles under a gable roof whose ridge runs along x."""
+    d2 = (y1 - y0) / 2
+    cy = (y0 + y1) / 2
+    for sx in (-1, 1):
+        x = sx * (x_half + 0.003)
+        o.append(R.poly_mesh("gableEnd", [(x, y0, z - 0.001), (x, y1, z - 0.001), (x, cy, z + rise * d2 / (d2 + over) - 0.002)], [(0, 1, 2)], m, outline=False))
+
+
+def model_home_khaprail():
+    """Step 1 (the Hamlet): the mud house rebuilt and lime-washed fresh, under a roof of half-round clay tiles (khaprail) on a gable, with a tiled
+    verandah on three posts across the front where the charpai stands."""
+    rnd = random.Random(290)
+    lime = mat("khapLime", 0xE6D3AE, rough=0.97, grain=0.12, scale=70.0)
+    tiles = roof_tiles()
+    w, d, cy = 0.46, 0.30, 0.02
+    fy = cy - d / 2
+    o = [R.box("plinth", (0.52, 0.47, 0.04), (0, -0.015, 0.02), mud(1), bevel=0.008, outline=False),
+         R.box("walls", (w, d, 0.20), (0, cy, 0.14), lime, bevel=0.004, outline=False),
+         R.box("skirt", (w + 0.006, d + 0.006, 0.034), (0, cy, 0.056), mud(0), bevel=0.002, outline=False)]
+    o += plank_door("khapDoor", 0.07, fy, 0.106, 0.078, 0.13, 0x3E7C8C)
+    o.append(R.box("lintel", (0.12, 0.022, 0.016), (0.07, fy - 0.006, 0.19), wood(0), outline=False))
+    barred_window(o, "winF", -0.11, fy, 0.15, 0.07, 0.06)
+    barred_window(o, "winS", w / 2, cy, 0.15, 0.07, 0.06, face="x")
+    over, rise, z = 0.05, 0.16, 0.24
+    roof = []
+    tiled_roof(roof, rnd, w, d, rise, 0.0, over, rows=8, cols=22)
+    o += moved(roof, 0, cy, z)
+    gable_ends(o, w / 2, fy, cy + d / 2, z, rise, over, lime)
+    # the verandah: posts on the plinth's front, a tiled lean-to from under the main eave
+    vy = -0.225
+    for k, x in enumerate((-0.22, 0.0, 0.22)):
+        o.append(R.box("post%d" % k, (0.016, 0.016, 0.15), (x, vy, 0.115), wood(1), bevel=0.002, outline=False))
+        o.append(R.box("postFoot%d" % k, (0.026, 0.026, 0.012), (x, vy, 0.046), R.toon("stone", 0x9C9283), outline=False))
+    o.append(R.box("beam", (0.47, 0.016, 0.016), (0, vy, 0.196), wood(0), outline=False))
+    tile_slope(o, rnd, -0.245, 0.245, vy - 0.035, 0.192, fy - over + 0.01, 0.238, 4, 22, tiles)
+    for i in range(6):
+        x = -0.22 + i * 0.088
+        o.append(rod("rafter%d" % i, (x, vy - 0.02, 0.19), (x, fy, 0.232), 0.0035, wood(1), segs=8))
+    o += pot("pot1", 0.17, -0.247) + pot("pot2", 0.205, -0.232, r=0.017)
+    o += charpai(-0.13, -0.185, along=0.15, across=0.065)
+    return R.group(o, scale=R.BUILDING_SCALE)
+
+
+def model_home_pucca():
+    """Step 2 (the Village): a pucca house of red brick laid in lime mortar, pointed and left bare, on a plastered plinth; a flat roof with a
+    parapet of pierced brick, a deep verandah on four plastered piers, a green door, grilled windows under sunshades, and the black water tank."""
+    rnd = random.Random(291)
+    w, d, cy = 0.46, 0.30, 0.03
+    fy = cy - d / 2
+    plaster = mat("homePlaster", 0xECE3D0, rough=0.95, grain=0.1, scale=80.0)
+    slab = R.toon("homeSlab", 0xD8CDB8)
+    o = [R.box("plinth", (0.53, 0.48, 0.05), (0, -0.015, 0.025), concrete(1), bevel=0.004, outline=False),
+         R.box("core", (w - 0.03, d - 0.03, 0.21), (0, cy, 0.155), mortar(), outline=False)]
+    b = R.Batch("homeBrick")
+    x0, x1, y0, y1 = -w / 2, w / 2, fy, cy + d / 2
+    for (ax, ay, bx, by) in ((x0, y0, -0.03, y0), (0.11, y0, x1, y0), (x1, y0, x1, y1), (x0, y1, x1, y1), (x0, y0, x0, y1)):
+        brick_wall(b, rnd, ax, ay, bx, by, 0.05, 0.26, thick=0.02)
+    brick_wall(b, rnd, -0.03, y0, 0.11, y0, 0.205, 0.26, thick=0.02)          # over the door
+    o += b.objects()
+    o += plank_door("puccaDoor", 0.04, fy, 0.127, 0.084, 0.15, 0x3F7A45)
+    for k, x in enumerate((-0.15, 0.17)):
+        barred_window(o, "win%d" % k, x, fy - 0.01, 0.16, 0.07, 0.07)
+        o.append(R.box("chhajja%d" % k, (0.1, 0.036, 0.008), (x, fy - 0.022, 0.208), slab, outline=False))
+    barred_window(o, "winS", w / 2 + 0.01, cy, 0.16, 0.07, 0.07, face="x")
+    o.append(R.box("roof", (w + 0.02, d + 0.02, 0.018), (0, cy, 0.269), slab, bevel=0.002, outline=False))
+    # the verandah: a slab on four piers
+    vy = -0.215
+    o.append(R.box("verandahFloor", (0.5, 0.1, 0.004), (0, vy + 0.02, 0.052), R.toon("homeFloor", 0xB9A58A), outline=False))
+    for k, x in enumerate((-0.225, -0.075, 0.075, 0.225)):
+        o.append(R.box("pier%d" % k, (0.026, 0.026, 0.168), (x, vy, 0.136), plaster, bevel=0.002, outline=False))
+    o.append(R.box("verandahSlab", (0.5, 0.11, 0.016), (0, vy + 0.03, 0.228), slab, bevel=0.002, outline=False))
+    o.append(R.box("verandahFascia", (0.5, 0.006, 0.026), (0, vy - 0.026, 0.222), plaster, outline=False))
+    # the parapet: plastered posts with pierced brick (jaali) between, and a coping
+    zp = 0.278
+    posts = set()                                                            # one post at each corner (two coincident boxes render black)
+    for (ax, ay, bx, by) in ((x0 - 0.01, y0 - 0.01, x1 + 0.01, y0 - 0.01), (x1 + 0.01, y0 - 0.01, x1 + 0.01, y1 + 0.01),
+                             (x0 - 0.01, y1 + 0.01, x1 + 0.01, y1 + 0.01), (x0 - 0.01, y0 - 0.01, x0 - 0.01, y1 + 0.01)):
+        a, c = Vector((ax, ay, 0)), Vector((bx, by, 0))
+        dv = c - a
+        n = max(2, int(dv.length / 0.05))
+        ang = math.atan2(dv.y, dv.x)
+        for i in range(n + 1):
+            p = a + dv * (i / n)
+            if (round(p.x, 4), round(p.y, 4)) in posts:
+                continue
+            posts.add((round(p.x, 4), round(p.y, 4)))
+            o.append(R.box("parapetPost", (0.014, 0.014, 0.04), (p.x, p.y, zp + 0.02), plaster, outline=False))
+        for i in range(n):
+            for row in range(2):
+                for k in range(3):
+                    t = (i + (k + 0.5 + 0.5 * (row % 2)) / 3.5) / n
+                    p = a + dv * t
+                    o.append(R.box("jaali", (0.012, 0.01, 0.008), (p.x, p.y, zp + 0.012 + row * 0.014), brick_mats()[rnd.randrange(4)],
+                                   rot_z=ang, outline=False))
+        mid = (a + c) / 2
+        o.append(R.box("coping", (dv.length + 0.014, 0.02, 0.006), (mid.x, mid.y, zp + 0.043), plaster, rot_z=ang, outline=False))
+    for cxx in (x0 - 0.01, x1 + 0.01):                                       # the corners' caps, where the copings meet
+        for cyy in (y0 - 0.01, y1 + 0.01):
+            o.append(R.box("copingCorner", (0.024, 0.024, 0.008), (cxx, cyy, zp + 0.044), plaster, outline=False))
+    tank = mat("tank", 0x26282B, rough=0.55, grain=0.1)
+    o.append(R.cylinder("tank", 0.032, 0.032, 0.05, (0.15, cy + 0.07, 0.303), tank, segs=28, smooth=True, outline=False))
+    o.append(R.cylinder("tankLid", 0.012, 0.012, 0.006, (0.15, cy + 0.07, 0.331), tank, segs=16, outline=False))
+    o.append(rod("downPipe", (x1 + 0.012, fy + 0.02, 0.27), (x1 + 0.012, fy + 0.02, 0.05), 0.0042, mat("pvc", 0x7D858C, rough=0.5), segs=10))
+    o.append(R.box("step", (0.13, 0.05, 0.025), (0.04, -0.27, 0.0125), concrete(1), bevel=0.003, outline=False))
+    o += pot("pot1", 0.2, -0.205) + pot("pot2", 0.165, -0.19, r=0.017)
+    o += charpai(-0.14, -0.185, along=0.15, across=0.065)
+    return R.group(o, scale=R.BUILDING_SCALE)
+
+
+def model_home_haveli():
+    """Step 3 (the Township): a haveli, two storeys of ochre lime plaster round an open courtyard: a tall arched gate with a studded double door,
+    jharokhas on carved brackets across the upper floor, cream bands at each floor, a parapet of kangura merlons, a chhatri at each front
+    corner, and the tulsi on its platform in the courtyard."""
+    rnd = random.Random(292)
+    ochre = mat("haveliOchre", 0xD49A5A, rough=0.96, grain=0.12, scale=70.0)
+    cream = mat("haveliCream", 0xEFE2C6, rough=0.95, grain=0.1, scale=80.0)
+    stone = mat("haveliStone", 0xB79C7A, rough=0.97, grain=0.2, scale=120.0)
+    dark = mat("windowDark", 0x1E140D)
+    w, d, cy, wing = 0.52, 0.46, 0.03, 0.13
+    x0, x1, y0, y1 = -w / 2, w / 2, cy - d / 2, cy + d / 2
+    g, u = 0.055, 0.21            # ground floor from the plinth, the upper floor's sill
+    top = 0.39
+    o = [R.box("plinth", (w + 0.05, d + 0.07, 0.055), (0, cy - 0.01, 0.0275), stone, bevel=0.005, outline=False),
+         R.box("court", (w - 2 * wing, d - 2 * wing, 0.004), (0, cy, g + 0.002), R.toon("courtFloor", 0xC9B38E), outline=False)]
+    # four wings round the courtyard
+    for name, (cx, cyy, sx, sy) in (("front", (0, y0 + wing / 2, w, wing)), ("back", (0, y1 - wing / 2, w, wing)),
+                                     ("left", (x0 + wing / 2, cy, wing, d - 2 * wing)), ("right", (x1 - wing / 2, cy, wing, d - 2 * wing))):
+        o.append(R.box(name, (sx, sy, top - g), (cx, cyy, (g + top) / 2), ochre, outline=False))
+        # bands and dado stand out only on the outer faces; the pieces meet at the joins and never overlap (overlapping faces render black)
+        for z, hh, out, m in ((u - 0.012, 0.016, 0.004, cream), (top - 0.004, 0.014, 0.004, cream), (g + 0.015, 0.03, 0.003, stone)):
+            if name in ("front", "back"):
+                dy = -out if name == "front" else out
+                o.append(R.box(name + "trim", (sx + 2 * out, sy + out, hh), (cx, cyy + dy / 2, z), m, outline=False))
+            else:
+                dx = -out if name == "left" else out
+                o.append(R.box(name + "trim", (sx + out, sy, hh), (cx + dx / 2, cyy, z), m, outline=False))
+    iw, idp, out, hh, z = w - 2 * wing, d - 2 * wing, 0.004, 0.014, top - 0.004  # the top band round the courtyard's inner faces
+    for sy in (-1, 1):
+        o.append(R.box("courtTrim", (iw, out, hh), (0, cy + sy * (idp / 2 - out / 2), z), cream, outline=False))
+        o.append(R.box("courtTrim", (out, idp - 2 * out, hh), (sy * (iw / 2 - out / 2), cy, z), cream, outline=False))
+    for sx in (-1, 1):                                                       # one skin over each side wall, across the wings' joins
+        o.append(R.box("sideSkin", (0.002, d, top - g - 0.004), (sx * (w / 2 + 0.001), cy, (g + top) / 2), ochre, outline=False))
+    # the courtyard's inner faces: dark doorways and a cream band
+    for k, x in enumerate((-0.06, 0.06)):
+        o.append(R.box("innerDoor%d" % k, (0.04, 0.004, 0.08), (x, y1 - wing - 0.002, g + 0.04), dark, outline=False))
+    o.append(R.box("chabutara", (0.05, 0.05, 0.035), (0, cy, g + 0.0175), cream, bevel=0.004, outline=False))
+    o += leaves("tulsiH", 0, cy, g + 0.06, 0.02, 0.02, (0x3F8A3A, 0x5FA34A, 0x2F6E30), 44, 0.014, 0.008, 292)
+    # the gate: a tall arch with a studded double door
+    gw, gh = 0.1, 0.16
+    o.append(R.box("gateFrame", (gw + 0.04, 0.012, u - g), (0, y0 - 0.004, (g + u) / 2), cream, outline=False))  # up to the jharokha over it
+    door = mat("haveliDoor", 0x5A3A22, rough=0.7, grain=0.3, scale=80.0)
+    brass = mat("brass", 0xC79A36, rough=0.35, metal=0.9)
+    for sx in (-1, 1):
+        o.append(R.box("gateLeaf%d" % sx, (gw / 2 - 0.003, 0.008, gh), (sx * gw / 4, y0 - 0.012, g + gh / 2), door, bevel=0.001, outline=False))
+        for row in range(5):
+            for col in range(2):
+                o.append(R.sphere("stud", 0.0028, (sx * (0.012 + col * 0.022), y0 - 0.017, g + 0.02 + row * 0.03), brass, segs=8, rings=5, outline=False))
+    # ground-floor windows: small, arched, barred
+    for x in (-0.18, -0.105, 0.105, 0.18):
+        o.append(R.box("gWin", (0.034, 0.006, 0.05), (x, y0 - 0.002, g + 0.085), dark, outline=False))
+        o.append(R.cylinder("gWinArch", 0.017, 0.017, 0.006, (x, y0 - 0.002, g + 0.11), dark, segs=20, rot=Matrix.Rotation(math.radians(90), 3, "X"), outline=False))
+        for i in range(1, 4):
+            o.append(rod("gBar", (x - 0.017 + i * 0.0085, y0 - 0.006, g + 0.06), (x - 0.017 + i * 0.0085, y0 - 0.006, g + 0.115), 0.0013, iron(), segs=5))
+    # jharokhas: boxes out on brackets, each with three arched openings and a little curved roof
+    for k, x in enumerate((-0.15, 0.0, 0.15)):
+        jy = y0 - 0.028
+        jw = 0.09 if k == 1 else 0.075
+        o.append(R.box("jBase%d" % k, (jw + 0.012, 0.05, 0.012), (x, jy + 0.008, u + 0.006), cream, bevel=0.002, outline=False))
+        for sx in (-1, 1):
+            o.append(R.box("jBracket", (0.008, 0.03, 0.03), (x + sx * jw * 0.35, jy + 0.012, u - 0.016), cream, outline=False,
+                           rot=Matrix.Rotation(math.radians(35), 3, "X")))
+        o.append(R.box("jBody%d" % k, (jw, 0.042, 0.11), (x, jy + 0.006, u + 0.067), ochre, outline=False))
+        for i in range(3):
+            ox = x + (i - 1) * jw / 3
+            o.append(R.box("jOpen", (jw / 3 - 0.012, 0.004, 0.06), (ox, jy - 0.016, u + 0.058), dark, outline=False))
+            o.append(R.cylinder("jArch", jw / 6 - 0.006, jw / 6 - 0.006, 0.004, (ox, jy - 0.016, u + 0.088), dark, segs=16,
+                                rot=Matrix.Rotation(math.radians(90), 3, "X"), outline=False))
+        o.append(R.box("jCornice%d" % k, (jw + 0.014, 0.05, 0.008), (x, jy + 0.004, u + 0.126), cream, outline=False))
+        o.append(R.sphere("jRoof%d" % k, 1.0, (x, jy + 0.006, u + 0.13), cream, scale=(jw / 2 + 0.004, 0.027, 0.022), segs=24, rings=10, outline=False))
+        o.append(R.cylinder("jFinial", 0.0035, 0.0015, 0.016, (x, jy + 0.006, u + 0.16), brass, segs=8, outline=False))
+    # side windows on the right
+    for yy in (cy - 0.12, cy, cy + 0.12):
+        o.append(R.box("sWinG", (0.006, 0.034, 0.05), (x1 + 0.002, yy, g + 0.085), dark, outline=False))
+        o.append(R.box("sWinU", (0.006, 0.034, 0.06), (x1 + 0.002, yy, u + 0.06), dark, outline=False))
+        o.append(R.box("sShade", (0.022, 0.05, 0.006), (x1 + 0.012, yy, u + 0.1), cream, outline=False))
+    # kangura merlons round the parapet, a cornice under them
+    for name, (cx, cyy, sx, sy) in (("front", (0, y0 + wing / 2, w, wing)), ("back", (0, y1 - wing / 2, w, wing)),
+                                     ("left", (x0 + wing / 2, cy, wing, d - 2 * wing)), ("right", (x1 - wing / 2, cy, wing, d - 2 * wing))):
+        o.append(R.box(name + "roof", (sx - 0.004, sy - 0.004, 0.004), (cx, cyy, top + 0.003), R.toon("roofLime", 0xD9CDB5), outline=False))
+    merlons = set()
+    for (ax, ay, bx, by) in ((x0, y0, x1, y0), (x1, y0, x1, y1), (x0, y1, x1, y1), (x0, y0, x0, y1),
+                             (x0 + wing, y0 + wing, x1 - wing, y0 + wing), (x1 - wing, y0 + wing, x1 - wing, y1 - wing),
+                             (x0 + wing, y1 - wing, x1 - wing, y1 - wing), (x0 + wing, y0 + wing, x0 + wing, y1 - wing)):
+        a, c = Vector((ax, ay, 0)), Vector((bx, by, 0))
+        dv = c - a
+        n = max(2, int(dv.length / 0.024))
+        ang = math.atan2(dv.y, dv.x)
+        for i in range(n + 1):
+            p = a + dv * (i / n)
+            if (round(p.x, 4), round(p.y, 4)) in merlons:                    # one merlon at each corner (two coincident render black)
+                continue
+            merlons.add((round(p.x, 4), round(p.y, 4)))
+            o.append(R.box("kangura", (0.012, 0.01, 0.018), (p.x, p.y, top + 0.012), cream, rot_z=ang, outline=False))
+            o.append(R.sphere("kanguraTop", 0.0068, (p.x, p.y, top + 0.022), cream, scale=(1, 0.8, 1.2), segs=8, rings=5, outline=False))
+    # a chhatri at each front corner: four pillars and a dome
+    for sx in (-1, 1):
+        ccx, ccy = sx * (w / 2 - 0.035), y0 + 0.035
+        o.append(R.box("chhatriBase", (0.06, 0.06, 0.01), (ccx, ccy, top + 0.005), cream, outline=False))
+        for px in (-1, 1):
+            for py in (-1, 1):
+                o.append(R.cylinder("chhatriPillar", 0.004, 0.004, 0.05, (ccx + px * 0.022, ccy + py * 0.022, top + 0.035), cream, segs=8, outline=False))
+        o.append(R.box("chhatriSlab", (0.064, 0.064, 0.008), (ccx, ccy, top + 0.062), cream, outline=False))
+        o.append(R.sphere("chhatriDome", 0.03, (ccx, ccy, top + 0.066), cream, scale=(1, 1, 0.9), segs=24, rings=12, outline=False))
+        o.append(R.cylinder("chhatriFinial", 0.004, 0.0015, 0.02, (ccx, ccy, top + 0.104), brass, segs=8, outline=False))
+    o.append(R.box("step", (0.15, 0.05, 0.03), (0, y0 - 0.06, 0.015), stone, bevel=0.003, outline=False))
+    o += pot("pot1", 0.11, y0 - 0.05) + pot("pot2", 0.14, y0 - 0.04, r=0.017)
+    o += charpai(-0.17, y0 - 0.06, along=0.13, across=0.06)
+    return R.group(o, scale=R.BUILDING_SCALE * 0.88)   # on the pucca's footprint: clear of the well and the acre's back edge (map never cramped)
+
+
+def home_site(model, seed, span, top, front, litter):
+    """A home step going up round the old home (spec 034 §3.3: you live in it meanwhile, and nothing being built looks finished): bamboo
+    scaffolding round it with plank walks, and what the step needs waiting in front."""
+    o = model()
+    rnd = random.Random(seed)
+    b = R.Batch("homeWorks")
+    xs = [-span, -span / 3, span / 3, span]
+    scaffold(b, rnd, xs, (front,), top, [top * k for k in (0.3, 0.55, 0.8)], planks=(top * 0.55,))
+    for sx in (-1, 1):
+        scaffold(b, rnd, (sx * span,), (front + 0.12, front + 0.24), top, [top * k for k in (0.3, 0.55, 0.8)])
+    litter(b, rnd)
+    o += b.objects()
+    return R.group(o, scale=R.BUILDING_SCALE)
+
+
+def tile_bundle(b, rnd, x, y, n=4):
+    """New clay tiles stacked on edge in rows, waiting to go up."""
+    tiles = roof_tiles()
+    for row in range(n):
+        for k in range(9):
+            b.box(tiles[rnd.randrange(4)], (0.026, 0.0045, 0.036), Matrix.Translation((x + row * 0.03, y + k * 0.006, 0.018)) @ Matrix.Rotation(rnd.uniform(-0.05, 0.05), 4, "Z"))
+
+
+def cement_bags(b, rnd, x, y):
+    grey = mat("cementBag", 0xCFCBC2, rough=0.9, grain=0.2, scale=200.0)
+    for i in range(3):
+        for j in range(2 - (i == 2)):
+            b.sphere(grey, 1.0, Matrix.Translation((x + (j - 0.5 + (i == 2) * 0.5) * 0.05, y, 0.012 + i * 0.02)), scale=(0.026, 0.017, 0.011), segs=12, rings=8)
+
+
+def model_home_site(step):
+    """The site of each step: the old home inside scaffolding. Khaprail: tiles and bamboo waiting; pucca: bricks and sand; haveli: bricks, cement and timber."""
+    if step == "khaprail":
+        def litter(b, rnd):
+            tile_bundle(b, rnd, 0.19, -0.33)
+            building_litter(b, rnd, -0.2, 0.32, -0.33)
+        return home_site(_hut_parts, 293, 0.27, 0.42, -0.25, litter)
+    if step == "pucca":
+        def litter(b, rnd):
+            building_litter(b, rnd, -0.19, 0.06, -0.34)
+            brick_stack(b, rnd, 0.22, -0.34, 3, 3, angle=0.1)
+        return home_site(_khaprail_parts, 294, 0.28, 0.42, -0.27, litter)
+
+    def litter(b, rnd):
+        building_litter(b, rnd, -0.22, 0.02, -0.35)
+        brick_stack(b, rnd, 0.24, -0.36, 4, 3, angle=0.15)
+        cement_bags(b, rnd, 0.24, -0.29)
+        for i in range(4):
+            stick(b, wood(0), (-0.33, -0.3 + i * 0.016, 0.008 + (i % 2) * 0.01), (-0.33, -0.18 + i * 0.016, 0.008 + (i % 2) * 0.01), 0.007, segs=8)
+    return home_site(_pucca_parts, 295, 0.28, 0.38, -0.27, litter)
+
+
+def _ungrouped(fn):
+    """A home's parts before its group scale (the site scales them once, with its scaffolding)."""
+    saved = R.group
+    R.group = lambda objs, **kw: objs
+    try:
+        return fn()
+    finally:
+        R.group = saved
+
+
+def _hut_parts():
+    return _ungrouped(model_hut)
+
+
+def _khaprail_parts():
+    return _ungrouped(model_home_khaprail)
+
+
+def _pucca_parts():
+    return _ungrouped(model_home_pucca)
+
+
 def model_hand_hut(stage):
     """The hand's hut: a round mud hut under a conical thatch laid straw by straw; building: the mud wall part up in courses, a bamboo frame
     lashed at the top, bundles of thatch and bricks waiting."""
@@ -1348,6 +1683,9 @@ def install(render, samples, animals, ground):
     R, S, A, G = render, samples, animals, ground
     sprites = {
         "hut": model_hut,
+        "home_khaprail": model_home_khaprail, "home_pucca": model_home_pucca, "home_haveli": model_home_haveli,
+        "home_khaprail_building": lambda: model_home_site("khaprail"), "home_pucca_building": lambda: model_home_site("pucca"),
+        "home_haveli_building": lambda: model_home_site("haveli"),
         "hand_hut": lambda: model_hand_hut("done"),
         "hand_hut_building": lambda: model_hand_hut("building"),
         "family_house_building_s": lambda: R.refit(model_family_building(), R.FACINGS["s"]),
@@ -1369,6 +1707,9 @@ def install(render, samples, animals, ground):
     for level in range(3):
         sprites["compost_pit_%d" % level] = (lambda l=level: (lambda: model_compost_pit(l)))()
     bases = {name: name for name in sprites}
+    for name in sprites:
+        if name.startswith("home_"):
+            bases[name] = "hut"     # the founder's home keeps the hut's anchor; a larger step reaches past its frame (spec 034 AC-16)
     for f in range(G.WATER_FRAMES):
         sprites["canal_x_%d" % f] = (lambda n=f: (lambda: model_canal(n)))()
         bases["canal_x_%d" % f] = "canal_x"

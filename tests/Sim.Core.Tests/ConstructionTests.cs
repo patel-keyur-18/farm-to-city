@@ -46,7 +46,10 @@ namespace Sim.Core.Tests
             {
                 long materials = k.Bricks * d.BrickPrice + k.Cement * d.CementPrice + k.Timber * d.TimberPrice, masons = k.MasonDays * d.MasonDay;
                 long house = sim.Config.Game.Buildings[sim.Config.Game.Population.House].Value;
-                long expected = k.Id == UpgradeDef.Kind ? 240_000_00L - house : k.Work == null ? house : sim.Config.Game.Treasury.Works.First(w => w.Id == k.Work).Cost; // the pucca upgrade is spec 024 §3.7's 2,40,000 pucca house less the kutcha one
+                var home = sim.Config.Game.Home.Steps;
+                long expected = k.Id == UpgradeDef.Kind ? 240_000_00L - house // the pucca upgrade is spec 024 §3.7's 2,40,000 pucca house less the kutcha one
+                    : k.Id == "founder_haveli" ? home[3].Value - home[2].Value // the haveli is its value less the pucca home's (spec 034 §3.3)
+                    : k.Work == null ? house : sim.Config.Game.Treasury.Works.First(w => w.Id == k.Work).Cost;
                 Assert.That(materials + masons, Is.EqualTo(expected).Within(expected / 50), k.Id + " at the base prices");
             }
             BuildQuote q = ConstructionRules.Quote(sim, "family_house", BuildProject.Yours, 1);

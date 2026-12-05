@@ -135,5 +135,48 @@ namespace Sim.Core.Tests
             Assert.That(report.OfType<DayStarted>().Count(), Is.EqualTo(1));
             Assert.That(report.OfType<WeatherSpellStarted>().Count(), Is.EqualTo(30));
         }
+
+        // Spec 034 AC-8 (US-289): the loader's catch-up in 6-hour slices is one away period, bit for bit the same as one Sync.
+        [Test]
+        public void SlicesEqualOne()
+        {
+            foreach (Simulation[] pair in new[] { new[] { TownshipTests.Start(), TownshipTests.Start() }, new[] { NewFarm(localSeconds: 10 * Hour), NewFarm(localSeconds: 10 * Hour) } })
+            {
+                Simulation one = pair[0], sliced = pair[1];
+                one.DrainEvents();
+                sliced.DrainEvents();
+                long now = one.State.Clock.LastWallUtc + 100 * Hour; // over the cap: 72 h or a little less, whole days dropped
+                Assert.That(one.Execute(new Sync(now)).Accepted, Is.True);
+
+                AwayCatchUp c = AwayCatchUp.Begin(sliced, now);
+                Assert.That(c, Is.Not.Null);
+                int slices = 0;
+                while (!c.Done) { c.Step(6 * Hour); slices++; }
+                c.Finish();
+                Assert.That(slices, Is.GreaterThanOrEqualTo(8), "caught up in slices, not in one go");
+                Assert.That(c.SecondsDone, Is.EqualTo(c.SecondsToDo));
+
+                Assert.That(sliced.State.ComputeHash(), Is.EqualTo(one.State.ComputeHash()), "the state");
+                List<SimEvent> ea = one.DrainEvents(), eb = sliced.DrainEvents();
+                Assert.That(eb.Select(e => e.ToString()), Is.EqualTo(ea.Select(e => e.ToString())), "the events, in order");
+                Assert.That(eb.OfType<AwayAdvanceCompleted>().Count(), Is.EqualTo(1), "one away period");
+                Assert.That(sliced.LastAwayReport.Select(e => e.ToString()), Is.EqualTo(one.LastAwayReport.Select(e => e.ToString())), "the away card's report");
+                Assert.That(sliced.State.CommandLog.Entries.Count, Is.EqualTo(one.State.CommandLog.Entries.Count));
+                CommandLogEntry a = sliced.State.CommandLog.Entries.Last(), b = one.State.CommandLog.Entries.Last();
+                Assert.That(a.Command, Is.TypeOf<Sync>(), "logged as the Sync it stands for: a replay gives the same town");
+                Assert.That((a.SimTime, ((Sync)a.Command).NowWallUtc), Is.EqualTo((b.SimTime, ((Sync)b.Command).NowWallUtc)), "at the same time, to the same wall time");
+                Assert.That(sliced.State.Clock.IsAway, Is.False);
+            }
+        }
+
+        // Spec 034 §3.2: a return that isn't away is an ordinary Sync.
+        [Test]
+        public void CatchUpOnlyWhenAway()
+        {
+            Simulation sim = NewFarm(localSeconds: 10 * Hour);
+            Assert.That(AwayCatchUp.Begin(sim, sim.State.Clock.LastWallUtc + 30), Is.Null);
+            Assert.That(AwayCatchUp.Begin(sim, sim.State.Clock.LastWallUtc - 30), Is.Null);
+            Assert.That(AwayCatchUp.Begin(sim, sim.State.Clock.LastWallUtc + 2 * Hour).SecondsToDo, Is.EqualTo(2 * Hour));
+        }
     }
 }

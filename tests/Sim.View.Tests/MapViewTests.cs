@@ -5,6 +5,7 @@ using Sim.Core.Commands;
 using Sim.Core.Farm;
 using Sim.Core.Land;
 using Sim.Core.People;
+using Sim.View.Content;
 using Sim.View.Views;
 
 namespace Sim.View.Tests
@@ -101,18 +102,120 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             Assert.That(Named(sim, ctx, "Manoj").Labouring(ctx.Now), Is.True, "still hired: only gone home for the night");
             MapVm night = MapView.Build(ctx);
-            PersonVm founder = night.People.Single(p => p.Kind == PersonKind.Founder);
-            Assert.That((founder.Patrol.Count, founder.TileId), Is.EqualTo((0, founder.HomeTile)));
-            Assert.That(night.People.Where(p => p.Kind == PersonKind.Hand).All(p => p.Patrol.Count == 0 && p.TileId == p.HomeTile), Is.True);
+            // At night the founder and the hands are indoors (spec 034 §3.4): not drawn, no longer standing at the door.
+            Assert.That(night.People.Any(p => p.Kind == PersonKind.Founder || p.Kind == PersonKind.Hand), Is.False);
             Assert.That(night.People.Any(p => p.Kind == PersonKind.Labourer), Is.False);
 
-            // A hand whose order acted this hour stays home at night too (seen in the Editor: he walked out to the field he'd harvested).
+            // A hand whose order acted this hour stays in at night too (seen in the Editor: he walked out to the field he'd harvested).
             Hand h = sim.State.People.Hands[0];
             Ok(sim, new SetStandingOrder(sim.State.Clock.SimTime, h.Id, OrderSpec.KeepCrop(86, "rice", SeedSource.Certified, "none", SellRule.Store)));
             Assert.That(sim.State.People.Orders.Single(o => o.HandId == h.Id && o.Target == 86).LastAt, Is.EqualTo(sim.State.Clock.SimTime), "the order acted at once");
-            PersonVm hand = MapView.Build(ViewKit2.Context(sim)).People.Single(p => p.Key == "hand:" + h.Id);
-            Assert.That((hand.Patrol.Count, hand.TileId), Is.EqualTo((0, hand.HomeTile)));
+            Assert.That(MapView.Build(ViewKit2.Context(sim)).People.Any(p => p.Key == "hand:" + h.Id), Is.False);
             Assert.That(MapView.WorkingHours(7 * Hour) && !MapView.WorkingHours(19 * Hour) && !MapView.WorkingHours(6 * Hour + 3599), Is.True);
+        }
+
+        private static MapVm Shown(Simulation sim, string weather)
+        {
+            ViewContext ctx = ViewKit2.Context(sim);
+            ctx.WeatherShown = weather;
+            return MapView.Build(ctx);
+        }
+
+        private static void To(Simulation sim, int hour, int minute = 0)
+        {
+            long t = sim.State.Clock.SimTime, at = t / Day * Day + hour * Hour + minute * 60;
+            sim.AdvanceTo(at <= t ? at + Day : at);
+        }
+
+        // Spec 034 AC-15 (US-291; amended by the owner 2026-12-05): who is drawn outside follows the hour and the weather the map shows.
+        // At night nobody but people at an open shop (and a festival's crowd: FestivalViewTests.Crowd_AtVenue); a storm or the heatwave's
+        // midday sends everyone in but labourers from outside, who shelter by your home; light rain keeps the family in while work goes on;
+        // by day about one house in three has someone out; a frost morning keeps everyone in till 8:00; animals go into their shed.
+        [Test]
+        public void Indoors()
+        {
+            IndoorsDef d = ViewKit2.Ui().Indoors;
+
+            Simulation sim = Hired(21);
+            Assert.That(Shown(sim, "sun").People, Is.Empty, "21:00: everyone in, the founder and the hands too");
+            To(sim, 23);
+            Assert.That(Shown(sim, "sun").People, Is.Empty, "23:00");
+
+            sim = Hired(12);
+            Citizen manoj = Named(sim, ViewKit2.Context(sim), "Manoj");
+            foreach (string storm in new[] { "storm", "heavy_rain" })
+            {
+                MapVm m = Shown(sim, storm);
+                PersonVm shelter = m.People.Single();
+                Assert.That((shelter.Kind, shelter.Sheltering, shelter.HomeHut, shelter.Patrol.Count, shelter.Spot), Is.EqualTo((PersonKind.Labourer, true, 0L, 0, 0)),
+                    storm + ": only the neighbour, sheltering by your home; Manoj and Usha are in their house");
+                Assert.That(m.Machines.Any(x => !x.Parked), Is.False, "no machine out");
+            }
+            MapVm rain = Shown(sim, "rain");
+            Assert.That(rain.People.Count(p => p.Kind == PersonKind.Founder) + rain.People.Count(p => p.Kind == PersonKind.Labourer), Is.EqualTo(4), "light rain: the work goes on");
+            Assert.That(rain.People.Any(p => p.Kind == PersonKind.Citizen || p.Sheltering), Is.False, "the family is in");
+
+            // A clear noon: the house is out as the pick says, and over many houses and hours about one in three is.
+            Household x = sim.State.Citizens.Household(manoj.HouseholdId);
+            MapVm sun = Shown(sim, "sun");
+            Assert.That(sun.People.Any(p => p.Kind == PersonKind.Citizen), Is.EqualTo(MapIndoors.FamilyOut(d, "sun", sun.HourStamp, x.Id)));
+            Assert.That(sun.People.Count(p => p.Kind == PersonKind.Labourer && p.Key == "labourer:town:" + manoj.Id), Is.EqualTo(1));
+            int outs = 0, n = 0;
+            for (long house = 1; house <= 400; house++)
+                for (long stamp = 24 * 30 + 10; stamp < 24 * 30 + 16; stamp++, n++) if (MapIndoors.FamilyOut(d, "sun", stamp, house)) outs++;
+            Assert.That(outs / (double)n, Is.InRange(0.28, 0.39), "about one house in three by day");
+            Assert.That(MapIndoors.FamilyOut(d, "sun", 24 * 30 + 8, 1) && MapIndoors.FamilyOut(d, "sun", 24 * 30 + 17, 1), Is.True, "morning and evening: out by the door");
+            Assert.That(MapIndoors.FamilyOut(d, "rain", 24 * 30 + 8, 1) || MapIndoors.FamilyOut(d, "rain", 24 * 30 + 17, 1), Is.False, "light rain: in, morning and evening too");
+
+            To(sim, 13);
+            MapVm heat = Shown(sim, "heatwave");
+            Assert.That(heat.People.Count, Is.EqualTo(1));
+            Assert.That(heat.People.All(p => p.Sheltering), Is.True, "13:00 in a heatwave: nobody but the sheltering neighbour");
+            To(sim, 16);
+            Assert.That(Shown(sim, "heatwave").People.Any(p => p.Kind == PersonKind.Founder), Is.True, "out again once the heat's midday has passed");
+
+            To(sim, 7);
+            Assert.That(Shown(sim, "frost").People, Is.Empty, "a frost morning: nobody out at 7:00");
+            To(sim, 8);
+            Assert.That(Shown(sim, "frost").People.Any(p => p.Kind == PersonKind.Founder), Is.True, "out from 8:00");
+
+            // The morning walk goes to the well (before the Township only your farm well), the evening walk to the village grocer.
+            Building well = sim.State.Land.Buildings.Single(b => sim.Config.Game.Buildings[b.Def].Id == "well");
+            int grocer = sim.Config.Game.Map.Places.Single(p => p.Id == "grocery").Tile;
+            foreach (bool morning in new[] { true, false })
+            {
+                long stamp = sim.State.Clock.SimTime / Hour + 1;
+                while (!(MapIndoors.Errand(d, "sun", stamp, x.Id) && (stamp % 24 < d.MorningTo) == morning)) stamp++;
+                sim.AdvanceTo(stamp * Hour);
+                PersonVm walker = Shown(sim, "sun").People.Single(p => p.Kind == PersonKind.Citizen && p.ErrandTile >= 0);
+                Assert.That((walker.ErrandTile, walker.ErrandWell, walker.ErrandAt), Is.EqualTo((morning ? well.TileId : grocer, morning, stamp)));
+            }
+            Assert.That(Enumerable.Range(0, 24 * 3).Count(h => MapIndoors.Errand(d, "sun", 24 * 30 + h, x.Id)), Is.InRange(2, 12), "now and then, not every hour");
+
+            // Animals: in their shed at night and in a storm, one lying in each of its two bays, the third inside unseen; out in light rain.
+            sim = Situations.Dairy();
+            Ok(sim, new BuyAnimal(sim.State.Clock.SimTime, "buffalo"));
+            To(sim, 12);
+            Assert.That(Shown(sim, "rain").Cattle.Animals.All(a => a.Bay < 0), Is.True);
+            foreach (string w in new[] { "storm", "heavy_rain" })
+            {
+                CattleAcreVm acre = Shown(sim, w).Cattle;
+                Assert.That(acre.Animals.Select(a => (a.Bay, a.Pose)), Is.EqualTo(new[] { (0, "lie"), (1, "lie") }), w);
+            }
+            To(sim, 21);
+            Assert.That(Shown(sim, "sun").Cattle.Animals.Select(a => a.Bay), Is.EqualTo(new[] { 0, 1 }), "at night");
+            To(sim, 13);
+            Assert.That(Shown(sim, "heatwave").Cattle.Animals.Count, Is.EqualTo(2), "the heat's midday");
+
+            // An open shop keeps its people out after 19:00 (the stalls till 20:00); a storm sends them in too.
+            sim = Situations.Shops();
+            To(sim, 19, 30);
+            MapVm evening = Shown(sim, "sun");
+            Assert.That(evening.People.Count(p => p.Kind == PersonKind.Worker), Is.EqualTo(3), "the two stalls' and the sweet shop's keepers");
+            Assert.That(evening.People.All(p => p.Kind == PersonKind.Worker || p.Kind == PersonKind.Customer), Is.True, "nobody else");
+            Assert.That(Shown(sim, "storm").People, Is.Empty);
+            To(sim, 20, 30);
+            Assert.That(Shown(sim, "sun").People, Is.Empty, "the stalls are shut");
         }
     }
 }

@@ -11,8 +11,12 @@ namespace Sim.Core.Definitions
         public int CommandDebounceSeconds { get; }
         public int MaxLogEntries { get; }
 
-        public SaveDef(int minSchema, int hourlyBackups, int dailyBackups, int autosaveMinutes, int commandDebounceSeconds, int maxLogEntries)
+        /// <summary>The away catch-up runs in slices of this many hours, one a frame behind the loader (spec 034 §3.2).</summary>
+        public int AwaySliceHours { get; }
+
+        public SaveDef(int minSchema, int hourlyBackups, int dailyBackups, int autosaveMinutes, int commandDebounceSeconds, int maxLogEntries, int awaySliceHours = 6)
         {
+            AwaySliceHours = awaySliceHours;
             MinSchema = minSchema;
             HourlyBackups = hourlyBackups;
             DailyBackups = dailyBackups;

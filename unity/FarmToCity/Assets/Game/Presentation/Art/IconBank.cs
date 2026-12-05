@@ -36,6 +36,7 @@ namespace Game.Presentation.Art
             if (goodId == "sack") return Sack;
             if (goodId == "gear") return Gear;
             if (goodId == "sign") return SpriteBank.Sign;
+            if (goodId == "hut" || goodId.StartsWith("home_", System.StringComparison.Ordinal)) return SpriteBank.Rendered(goodId) ?? Basket; // your home and its steps (US-290)
             if (goodId == "hand_hut" || goodId == "hand_hut_building" || goodId == "granary" || goodId == "cold_store" || goodId == "silage_pit" || goodId == "chaff_cutter" || goodId == "solar_panel") return SpriteBank.Rendered(goodId) ?? Basket; // granary: your godown in town (ADR 0087)
             if (goodId == "family_house" || goodId == "family_house_building" || goodId == "flour_mill" || goodId == "flour_mill_building" || goodId == "bakery" || goodId == "bakery_building" || goodId == "dairy" || goodId == "dairy_building" || goodId == "brick_kiln" || goodId == "brick_kiln_building" || goodId == "tuition" || goodId == "tuition_building" || goodId == "restaurant" || goodId == "restaurant_building" || goodId == "kirana" || goodId == "kirana_building") return SpriteBank.Rendered(goodId + "_s") ?? Basket;
             if (goodId == "veg_stall" || goodId == "veg_stall_building" || goodId == "tea_stall" || goodId == "tea_stall_building" || goodId == "sweet_shop" || goodId == "sweet_shop_building")

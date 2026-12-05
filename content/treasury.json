@@ -16,7 +16,6 @@
   "taxes": {
     "house": { "rate": 0.016, "max": 0.024, "maxShareOfRent": 0.15 },
     "business": { "rate": 0.10, "max": 0.20 },
-    "homeAssessedAs": "family_house",
     "referenceProfit": { "grocer": 15000, "village_tea": 7000, "newcomer": 5000 }
   },
   "policies": {

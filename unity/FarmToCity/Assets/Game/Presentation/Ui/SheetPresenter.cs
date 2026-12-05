@@ -123,6 +123,7 @@ namespace Game.Presentation.Ui
             {
                 case null: return null;
                 case "hut": return SpriteBank.Rendered("hut") ?? SpriteBank.Hut;
+                case "home_khaprail": case "home_khaprail_building": case "home_pucca": case "home_pucca_building": case "home_haveli": case "home_haveli_building": return SpriteBank.Rendered(icon) ?? SpriteBank.Hut; // your home's steps (US-290)
                 case "cattle_shed": return SpriteBank.Rendered("cattle_shed") ?? SpriteBank.Hut;
                 case "hand_hut": case "hand_hut_building": case "granary": case "cold_store": case "silage_pit": case "chaff_cutter": return SpriteBank.Rendered(icon) ?? SpriteBank.Hut;
                 case "solar_panel": return SpriteBank.Rendered("icon_solar_panel") ?? SpriteBank.Rendered(icon); // granary: your godown in town (ADR 0087)
@@ -427,6 +428,158 @@ namespace Game.Presentation.Ui
         }
 
         /// <summary>
+        /// The naming card (spec 034 §3.1, Preview 44): a text box for each name with its die, the reason under a box that can't be used, and
+        /// the button only once every name can be. <paramref name="check"/> re-reads the boxes at every keystroke and die roll.
+        /// </summary>
+        public void NameCard(NameCardVm vm, Action<NameCardVm> check, Func<string, int, string> suggest, Action<NameCardVm> submit, Action cancel)
+        {
+            var veil = new VisualElement { name = "Veil" };
+            UiKit.Veil(veil);
+            veil.style.backgroundColor = UiKit.VeilTint;
+            veil.style.justifyContent = Justify.Center;
+            veil.style.alignItems = Align.Center;
+            VisualElement card = UiKit.Panel(32);
+            UiKit.Padding(card, 26, 40);
+            card.style.maxWidth = 1150;
+            card.style.width = 1060;
+            Label title = UiKit.Heading1(vm.Title, 50);
+            title.style.unityTextAlign = TextAnchor.MiddleCenter;
+            title.style.whiteSpace = WhiteSpace.Normal;
+            card.Add(title);
+            Label text = UiKit.Text(vm.Text, 34, UiKit.Ink, UiKit.Body);
+            text.style.whiteSpace = WhiteSpace.Normal;
+            text.style.unityTextAlign = TextAnchor.MiddleCenter;
+            text.style.marginTop = 10;
+            card.Add(text);
+
+            var errors = new Label[vm.Fields.Count];
+            var inputs = new VisualElement[vm.Fields.Count];
+            var buttons = new VisualElement { pickingMode = PickingMode.Ignore };
+            void Refresh()
+            {
+                check(vm);
+                for (int i = 0; i < vm.Fields.Count; i++)
+                {
+                    string error = vm.Fields[i].Error;
+                    errors[i].text = error ?? "";
+                    errors[i].style.display = error == null ? DisplayStyle.None : DisplayStyle.Flex;
+                    if (inputs[i] != null) UiKit.Border(inputs[i], 4, error == null ? UiKit.Wood : UiKit.Warn);
+                }
+                buttons.Clear();
+                if (vm.CancelLabel != null)
+                {
+                    Button no = UiKit.MakeButton(vm.CancelLabel, ActionLook.Secondary, () => { veil.RemoveFromHierarchy(); cancel?.Invoke(); });
+                    no.name = "card:cancel";
+                    buttons.Add(no);
+                }
+                Button yes = UiKit.MakeButton(vm.SubmitLabel, ActionLook.Primary, () => { veil.RemoveFromHierarchy(); submit(vm); }, vm.SubmitDetail, vm.CanSubmit);
+                yes.name = "card:submit";
+                buttons.Add(yes);
+            }
+
+            for (int i = 0; i < vm.Fields.Count; i++)
+            {
+                NameFieldVm f = vm.Fields[i];
+                var box = new VisualElement { pickingMode = PickingMode.Ignore };
+                box.style.marginTop = 18;
+                var row = new VisualElement { pickingMode = PickingMode.Ignore };
+                row.style.flexDirection = FlexDirection.Row;
+                row.style.alignItems = Align.Center;
+                Label label = UiKit.Heading1(f.Label, 40);
+                label.style.width = 190;
+                row.Add(label);
+                var field = new TextField { name = "nameField:" + f.Id, value = f.Value, maxLength = 24, keyboardType = TouchScreenKeyboardType.Default };
+                field.style.flexGrow = 1;
+                field.style.fontSize = 44;
+                field.style.marginLeft = 0;
+                field.style.marginRight = 18;
+                UiKit.SetFont(field, UiKit.Heading);
+                VisualElement input = field.Q(className: TextField.inputUssClassName);
+                if (input != null)
+                {
+                    input.style.backgroundColor = UiKit.C("inputBg");
+                    UiKit.Radius(input, 20);
+                    UiKit.Padding(input, 6, 20);
+                    input.style.color = UiKit.Ink;
+                }
+                inputs[i] = input;
+                field.RegisterValueChangedCallback(e => { f.Value = e.newValue; Refresh(); });
+                row.Add(field);
+                int roll = 0;
+                Button dice = Die(() =>
+                {
+                    string next = suggest(f.Id, ++roll);
+                    f.Value = next;
+                    field.SetValueWithoutNotify(next);
+                    Refresh();
+                });
+                dice.name = "nameDie:" + f.Id;
+                row.Add(dice);
+                box.Add(row);
+                Label err = UiKit.Text("", 28, UiKit.Warn, UiKit.BodyBold);
+                err.style.marginLeft = 190;
+                err.style.marginTop = 4;
+                err.style.whiteSpace = WhiteSpace.Normal;
+                errors[i] = err;
+                box.Add(err);
+                card.Add(box);
+            }
+
+            Label hint = UiKit.Text(vm.Hint, 28, UiKit.Wood, UiKit.Body);
+            hint.style.whiteSpace = WhiteSpace.Normal;
+            hint.style.unityTextAlign = TextAnchor.MiddleCenter;
+            hint.style.marginTop = 18;
+            card.Add(hint);
+            buttons.style.flexDirection = FlexDirection.Row;
+            buttons.style.justifyContent = Justify.Center;
+            buttons.style.marginTop = 18;
+            card.Add(buttons);
+            Refresh();
+            veil.Add(card);
+            _holder.parent.Add(veil);
+            card.style.scale = new Scale(new Vector3(0.8f, 0.8f, 1f));
+            _tweens.Run(card, 0.2f, Ease.OutBack, k => card.style.scale = new Scale(new Vector3(0.8f + 0.2f * k, 0.8f + 0.2f * k, 1f)));
+        }
+
+        /// <summary>The naming card's die (Preview 44): a cream face with five pips on a sand button, drawn in code.</summary>
+        private static Button Die(Action roll)
+        {
+            var b = new Button(roll) { text = "" };
+            b.style.width = 84;
+            b.style.height = 84;
+            b.style.marginLeft = 0;
+            b.style.marginRight = 0;
+            b.style.backgroundColor = UiKit.Sand;
+            UiKit.Border(b, 4, UiKit.SandDark);
+            b.style.borderBottomWidth = 9;
+            UiKit.Radius(b, 22);
+            UiKit.Padding(b, 0, 0);
+            var face = new VisualElement { pickingMode = PickingMode.Ignore };
+            face.style.position = Position.Absolute;
+            face.style.left = 16;
+            face.style.top = 13;
+            face.style.width = 44;
+            face.style.height = 44;
+            face.style.backgroundColor = UiKit.C("inputBg");
+            UiKit.Border(face, 3, UiKit.Ink);
+            UiKit.Radius(face, 9);
+            foreach (Vector2 p in new[] { new Vector2(8, 8), new Vector2(28, 8), new Vector2(18, 18), new Vector2(8, 28), new Vector2(28, 28) })
+            {
+                var pip = new VisualElement { pickingMode = PickingMode.Ignore };
+                pip.style.position = Position.Absolute;
+                pip.style.left = p.x - 3;
+                pip.style.top = p.y - 3;
+                pip.style.width = 8;
+                pip.style.height = 8;
+                pip.style.backgroundColor = UiKit.Ink;
+                UiKit.Radius(pip, 4);
+                face.Add(pip);
+            }
+            b.Add(face);
+            return b;
+        }
+
+        /// <summary>
         /// Removes every card, letter, away card and <i>Why?</i> popup at once, without answering them (spec 031 §3: a switch to the other town, such as one a
         /// notification tap asks for, must not leave the old town's cards over the new one).
         /// </summary>
@@ -566,7 +719,7 @@ namespace Game.Presentation.Ui
             if (line.Advisor != null) return AdvisorLine(line.Advisor);
             if (line.Pie == null && line.Trend == null) return PlainRow(line);
             var box = new VisualElement { pickingMode = PickingMode.Ignore };
-            box.Add(PlainRow(line));
+            if (line.Label != null) box.Add(PlainRow(line)); // a chart alone (Town life's approval trend) has no row above it
             if (line.Trend != null) box.Add(TrendChart(line.Trend));
             if (line.Pie != null) box.Add(PieChart(line.Pie));
             return box;

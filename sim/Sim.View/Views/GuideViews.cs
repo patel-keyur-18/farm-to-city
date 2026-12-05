@@ -426,6 +426,7 @@ namespace Sim.View.Views
             if (asks) return s.Get("letter.comeBack", "crop", LongCropName(ctx), "time", LongCropTime(ctx, info), "quick", QuickLine(ctx, info));
             if (id.StartsWith("season.", StringComparison.Ordinal)) return Hints.Season(ctx, id.Substring(7));
             if (id == "village") return s.Get("letter.village", "business", VillageBusiness(ctx));
+            if (id == "welcome") return s.Get("letter.welcome", "name", ctx.Sim.State.Farm?.Founder.Name ?? s.Get("letter.beta")); // "My dear Ravi" (spec 034 §3.1)
             return s.Get("letter." + id);
         }
 

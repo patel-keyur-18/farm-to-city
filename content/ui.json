@@ -258,5 +258,25 @@
     "_note": "The map camera (spec 032 §3.4): how many acres across the screen the default view and the closest zoom show. Art, not balance.",
     "defaultAcresAcross": 3,
     "closestAcresAcross": 2
+  },
+  "loader": {
+    "_note": "The loader (spec 034 §3.2): at least minSeconds on screen, a fadeSeconds fade into the game, a new tip every tipSeconds. Art, not balance.",
+    "minSeconds": 1.0,
+    "fadeSeconds": 0.3,
+    "tipSeconds": 4
+  },
+  "indoors": {
+    "_note": "Who is drawn outside (spec 034 §3.4, US-291): hours of the day. Night from nightFrom to nightTo (open shops and a festival keep theirs out); the family out by the door till morningTo and from eveningFrom, on an errand or out by day one hour in oneIn; the heatwave keeps everyone in from heatFrom to heatTo; a frost morning keeps them in till frostOut; animals in their shed from animalsInFrom to animalsOut; up to shelterDrawn labourers by your home. Art, not balance.",
+    "nightFrom": 19,
+    "nightTo": 7,
+    "morningTo": 10,
+    "eveningFrom": 16,
+    "oneIn": 3,
+    "heatFrom": 12,
+    "heatTo": 15,
+    "frostOut": 8,
+    "animalsInFrom": 20,
+    "animalsOut": 6,
+    "shelterDrawn": 6
   }
 }

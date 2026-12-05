@@ -1295,7 +1295,7 @@ The owner takes these up once Sprint 15 is done. **Owner, 2026-10-29: they're bu
 | 32 | `sprint/32-art-town` | US-278 your farm (6; done and approved 2026-12-01, ADR 0191), US-279 businesses and stalls (6; done and approved 2026-12-01, ADR 0192), US-280 the village and town (6; done and approved 2026-12-02, ADR 0193); spec 033 (the UI restyle) written and approved 2026-12-02 (ADR 0194) | 18 | 032, 033 |
 | 33 | `sprint/33-art-finish` | US-281 the map's code-drawn pictures and markers (3; done and approved 2026-12-03, ADR 0196), US-282 effects and the weather's look (2; the markers moved to US-281 at the owner's word, 2026-12-02; done and approved 2026-12-03, ADR 0197, with the map's loops held still by reduced motion); the phase's Development build (its tasks: F21.4, "The phase build's tasks"; read 2026-12-03, ADR 0198: PASS art check on and off, the sprite memory gap left open); spec 033 already approved (ADR 0194); the independent review (ADR 0199) | 5 | 032 |
 | 34 | `sprint/34-ui-frames` | US-284 the UI skin: the glossy look recoloured, the madder ribbon and word tags (8; done and approved 2026-12-03, ADR 0200; the material frames planned first were rejected at Preview 37), US-285 the 78 icons (6; done and approved 2026-12-03, ADR 0201); the independent review (ADR 0202) | 14 | 033 |
-| 35 | `sprint/35-ui-pass` | US-286 the pass over every screen (5); US-287 Dadi beside her letter (3; the owner, 2026-12-03); the phase's last Development build if the owner asks | 8 + review | 033 |
+| 35 | `sprint/35-ui-pass` | US-286 the pass over every screen (5); ~~US-287 Dadi beside her letter (3)~~ dropped 2026-12-04 (ADR 0204); the phase's last Development build if the owner asks | 5 + review | 033 |
 
 The art stories are sized from the inventory ([docs/art/inventory.md](../art/inventory.md)) and were sized again after the pick (spec 032 §12, ADR 0180: 55 points over Sprints 30 to 33; Phase 4 starts about three sprints later than ADR 0172 planned). Sprint 30 opens with the device check (one Development build, both frame-time p95s and memory on the iPhone); a GPU p95 over 11 ms means Option A (no baked shadows). The phase's last art build reads both p95s again (ADR 0172 §8).
 
@@ -1314,12 +1314,12 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | US-284 | The UI skin: `ui-skin.json` and `UiSkin`, `UiKit` on the skin, the glossy look recoloured, the madder ribbon (`real_ui.py`, its one rendered frame), the HUD's word tags | [F21.4](features/F21.4-graphics-redesign.md) | 8 | Should | Done, approved 2026-12-03 (ADR 0200) |
 | US-285 | The 78 icons: 33 goods, 29 objects (a business icon added), 7 weather, 3 stars, 6 medallions (the Overlays button one of them) | [F21.4](features/F21.4-graphics-redesign.md) | 6 | Should | Done, approved 2026-12-03 (ADR 0201) |
 
-## Sprint 35 · Phase 3.5 · Ad hoc (the UI restyle: the pass over every screen and Dadi beside her letter; spec 033)
+## Sprint 35 · Phase 3.5 · Ad hoc (the UI restyle: the pass over every screen; Dadi beside her letter dropped; spec 033)
 
-- **Status:** Started 2026-12-04 on the owner's word (PR #45 merged as `0fbf04da`). US-286: four plan-check gaps and three found in the pass, closed one per message; Previews 40 and 41 approved; built, Editor-checked and approved 2026-12-04 (ADR 0203). US-287's plan check next.
+- **Status:** Started 2026-12-04 on the owner's word (PR #45 merged as `0fbf04da`). US-286: four plan-check gaps and three found in the pass, closed one per message; Previews 40 and 41 approved; built, Editor-checked and approved 2026-12-04 (ADR 0203). US-287: five plan-check gaps closed (spec 033 §3.8), Preview 42 shown, then **dropped by the owner** ("it does not look good or how I intended", ADR 0204); nothing built. The checklist `s35-ui-pass.md`; the independent review's fixes (ADR 0205; the round buttons step aside while an overlay is up, Preview 43 approved). Next: every test, the pull request.
 - **Branch:** `sprint/35-ui-pass`, from `main` after PR #45 (`0fbf04da`)
-- **Goal:** Every screen the player sees checked and finished in the Sprint 34 skin (every sheet, toasts, cards, the letter, the away card, the confirm card and the generic decision card carried from Sprint 34, the guide, the Why? sheet; contrast; text sizes; the faint list pictures), and Dadi's figure drawn beside her letter with four faces. Art and UX only: no sim, rule, balance or save change; goldens don't move; no new shaders or lights; fonts, English only, one look for every era; the skin and the 78 icons kept.
-- **Points:** 8 = US-286 5, US-287 3
+- **Goal:** Every screen the player sees checked and finished in the Sprint 34 skin (every sheet, toasts, cards, the letter, the away card, the confirm card and the generic decision card carried from Sprint 34, the guide (its extra pass cut, spec 033 §11), the Why? sheet; contrast; text sizes; the faint list pictures). Dadi's figure beside her letter (US-287) was dropped (ADR 0204). Art and UX only: no sim, rule, balance or save change; goldens don't move; no new shaders or lights; fonts, English only, one look for every era; the skin and the 78 icons kept.
+- **Points:** 5 = US-286 5 (US-287's 3 dropped, ADR 0204)
 - **Spec:** 033 (approved 2026-12-02)
 - **Device build:** The phase's last Development build only if the owner asks
 - **Milestone and labels:** `Phase 3.5 · Ad hoc`; labels set from what the pull request holds
@@ -1327,4 +1327,21 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
 | US-286 | The pass over every screen: every sheet, toasts, cards (the away, confirm and generic decision cards from ADR 0202), the letter, the guide, the Why? sheet; contrast; text sizes; the faint list pictures; `SheetLayoutCheck`; `RenderStats` with a sheet open | [F21.4](features/F21.4-graphics-redesign.md) | 5 | Should | Done, approved 2026-12-04 (ADR 0203) |
-| US-287 | Dadi beside her letter: a waist-up figure of Kamla (`elder_f`) beside each page, four faces (warm, explaining, proud, concerned) picked per page; the letter stays paper only | [F21.4](features/F21.4-graphics-redesign.md) | 3 | Should | Backlog |
+| US-287 | Dadi beside her letter: a waist-up figure of Kamla (`elder_f`) beside each page, four faces (warm, explaining, proud, concerned) picked per page; the letter stays paper only | [F21.4](features/F21.4-graphics-redesign.md) | 3 | Should | Dropped 2026-12-04 at Preview 42 (ADR 0204) |
+
+## Sprint 36 · Phase 3.5 · Ad hoc (names, the founder's home, the loader and people indoors; spec 034; ADR 0206, 0207)
+
+- **Status:** Started 2026-12-04 on the owner's word (PR #46 merged as `9f93f74a` at `7b92857d`; Sprint 35's seven later commits carried on this branch). Eleven gaps closed one per message; spec 034 approved 2026-12-04. All four stories done and approved by 2026-12-05; the test checklist `s36-names-home-loader.md` and the independent review (ADR 0212, every finding fixed) done; the pull request is for the owner to merge.
+- **Branch:** `sprint/36-names-home-loader`, from `main` after PR #46 (`9f93f74a`)
+- **Goal:** The player names the founder and the town (one paid rename each, then locked); the game opens on its own farm-to-city loader instead of Unity's splash; the founder's mud hut is upgraded to a khaprail (Hamlet), a pucca house (Village) and a haveli (Township) for money and building time; people on the map go in at night, in heavy rain and the heat. Save schemas 26 (names) and 27 (the home); goldens unchanged (new fields hashed once used).
+- **Points:** 26 = US-288 6, US-289 7, US-290 8, US-291 5
+- **Spec:** 034 (approved 2026-12-04)
+- **Device build:** none; the Phase 3.5 Development build is Sprint 38, after spec 035 (the founder's family) in Sprint 37
+- **Milestone and labels:** `Phase 3.5 · Ad hoc`; labels set from what the pull request holds
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-288 | Names: the naming card, one paid rename each, the town's name everywhere, save schema 26 | [F21.5](features/F21.5-names-home-loader.md) | 6 | Must | Done (ADR 0208) |
+| US-289 | The loader: the splash off, the launch image, the panorama loader, the boot over frames, the catch-up in slices | [F21.5](features/F21.5-names-home-loader.md) | 7 | Must | Done (ADR 0209) |
+| US-290 | The founder's home: khaprail, pucca, haveli with cost and building time | [F21.5](features/F21.5-names-home-loader.md) | 8 | Must | Done (ADR 0210) |
+| US-291 | People indoors: night, weather and a daily rhythm | [F21.5](features/F21.5-names-home-loader.md) | 5 | Should | Done (ADR 0211) |

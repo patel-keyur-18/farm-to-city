@@ -63,6 +63,7 @@ namespace Sim.Core
             var handlers = new List<IJobHandler>();
             if (config.Game != null) handlers.AddRange(new IJobHandler[] { new FarmSystem.CropGrowth(), new FarmSystem.GardenGrowth(), new FarmSystem.TreeMaturity(), new FarmSystem.OrchardMaturity(), new FarmSystem.PestCheck(), new MarketSystem.MandiReturn() });
             if (config.Game?.People != null) handlers.Add(new PeopleSystem.HutBuild());
+            if (config.Game?.Home != null) handlers.Add(new HomeRules.Done());
             if (config.Game?.Livestock != null) handlers.Add(new Livestock.LivestockSystem.ShedBuild());
             if (config.Game?.Population != null && config.Game.People != null) handlers.Add(new People.HouseRules.Build());
             if (config.Game?.School != null)
@@ -296,6 +297,9 @@ namespace Sim.Core
 
         // ---- Used by systems, job handlers and commands ----
 
+        /// <summary>How many events are waiting: where an away advance's report starts.</summary>
+        internal int PendingCount { get { return _events.Count; } }
+
         internal void Emit(SimEvent e) { _events.Add(e); History.ChronicleRules.Observe(this, e); }
 
         /// <summary>Starts a job of a registered type, due at <paramref name="dueTime"/> (≥ the current sim time).</summary>
@@ -340,6 +344,23 @@ namespace Sim.Core
             {
                 State.Clock.IsAway = false;
             }
+            EndAway(from, firstEvent, requested, applied, capped);
+        }
+
+        /// <summary>
+        /// Part of an away advance run in slices (<see cref="Commands.AwayCatchUp"/>, spec 034 §3.2): items due up to <paramref name="target"/>, away.
+        /// Processing in pieces is the same as in one go: items run in due order and nothing runs between the pieces (spec 001 AC-10).
+        /// </summary>
+        internal void StepAway(long target)
+        {
+            State.Clock.IsAway = true;
+            try { ProcessUntil(target); }
+            finally { State.Clock.IsAway = false; }
+        }
+
+        /// <summary>What an away advance does once its time has passed: the return's announcements, its completion event, the away report.</summary>
+        internal void EndAway(long from, int firstEvent, long requested, long applied, bool capped)
+        {
             CreditSystem.AnnounceAfterAway(this); // a default reached while away is shown again on return (ADR 0038)
             Emit(new AwayAdvanceCompleted(State.Clock.SimTime, from, State.Clock.SimTime, requested, applied, capped));
             _awayReport.Clear();

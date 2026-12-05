@@ -1,5 +1,5 @@
 {
-"_note": "Spec 032 AC-1: every map sprite's size and pivot in world units (frame px / pixelsPerUnit) as of Sprint 29 (528 px a unit, before the realistic redesign). Game.Editor.SpriteSizeCheck compares the manifest with this table. Recorded 2026-11-27; the six `mark_` rows are the old code-drawn pictures (Painter at 132 px a unit), added at US-281; the two `weather_` rows are the weather's old code-made textures (the rime a 2-unit tile, 256 px at 128; the cloud shadow 1 unit), added at US-282. Each row: frame width and height, and the pivot's distance from the frame's left and bottom edges, in world units.",
+"_note": "Spec 032 AC-1: every map sprite's size and pivot in world units (frame px / pixelsPerUnit) as of Sprint 29 (528 px a unit, before the realistic redesign). Game.Editor.SpriteSizeCheck compares the manifest with this table. Recorded 2026-11-27; the six `mark_` rows are the old code-drawn pictures (Painter at 132 px a unit), added at US-281; the two `weather_` rows are the weather's old code-made textures (the rime a 2-unit tile, 256 px at 128; the cloud shadow 1 unit), added at US-282; the six `home_` rows are the founder's new homes and their build sites, recorded as rendered at US-290 (2026-12-04; they stand where the hut stands, on its anchor across). Each row: frame width and height, and the pivot's distance from the frame's left and bottom edges, in world units.",
 "sprites": [
 {"name": "animal_buffalo_eat", "w": 0.28788, "h": 0.29545, "px": 0.1582, "py": 0.09831},
 {"name": "animal_buffalo_lie", "w": 0.32197, "h": 0.26136, "px": 0.15801, "py": 0.10129},
@@ -154,6 +154,12 @@
 {"name": "hill_0", "w": 1.28409, "h": 0.93939, "px": 0.64205, "py": 0.44518},
 {"name": "hill_1", "w": 1.74621, "h": 1.26894, "px": 0.87311, "py": 0.59721},
 {"name": "hill_2", "w": 2.20455, "h": 1.54167, "px": 1.10227, "py": 0.74908},
+{"name": "home_haveli", "w": 1.00568, "h": 0.78220, "px": 0.50284, "py": 0.22674},
+{"name": "home_haveli_building", "w": 1.03788, "h": 0.83144, "px": 0.53539, "py": 0.31601},
+{"name": "home_khaprail", "w": 1.00568, "h": 0.77652, "px": 0.50284, "py": 0.24025},
+{"name": "home_khaprail_building", "w": 1.00947, "h": 0.85417, "px": 0.50734, "py": 0.33109},
+{"name": "home_pucca", "w": 1.00568, "h": 0.76136, "px": 0.50284, "py": 0.24646},
+{"name": "home_pucca_building", "w": 1.00947, "h": 0.82955, "px": 0.50664, "py": 0.29331},
 {"name": "hut", "w": 1.00379, "h": 0.72348, "px": 0.50189, "py": 0.22089},
 {"name": "kiln_smoke", "w": 0.31818, "h": 0.68182, "px": 0.06066, "py": 0.06128},
 {"name": "kirana_building_s", "w": 0.67803, "h": 0.54545, "px": 0.38699, "py": 0.22385},

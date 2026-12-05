@@ -57,8 +57,9 @@ namespace Game.Presentation.Map
         // The house acre: its left corner, and in front of the house beside the well (never behind the roof). The front acre: its
         // left corner, and its bottom corner clear of the beds and the woodpile.
         private static readonly Vector2[] YardSlots = { new Vector2(-0.42f, -0.04f), new Vector2(0.22f, -0.15f), new Vector2(-0.40f, 0.02f), new Vector2(-0.10f, -0.21f) };
-        private static readonly Vector2[] BedSpots = { new Vector2(-0.16f, 0.06f), new Vector2(0.06f, -0.05f) };
-        private static readonly Vector2 TulsiSpot = new Vector2(0.10f, 0.15f), WoodpileSpot = new Vector2(0.20f, -0.14f);
+        // The pucca home's two more beds make a 2 × 2 block with the first two (spec 034 §3.3, US-290), and the tulsi steps to the acre's top corner for them.
+        private static readonly Vector2[] BedSpots = { new Vector2(-0.16f, 0.06f), new Vector2(0.06f, -0.05f), new Vector2(0.30f, 0.04f), new Vector2(0.10f, 0.14f) };
+        private static readonly Vector2 TulsiSpot = new Vector2(0.10f, 0.15f), TulsiBesideBeds = new Vector2(-0.16f, 0.14f), WoodpileSpot = new Vector2(0.20f, -0.14f);
 
         /// <summary>The two hut places of the labour quarters (ADR 0040).</summary>
         // A hand's hut is a one-room hut: drawn at 75% so it reads smaller than the founder's house, and the two places sit apart along
@@ -80,9 +81,22 @@ namespace Game.Presentation.Map
             public int WorkTile = -1; // the field being worked, or −1 at home
             public float WorkStart = -1f, WorkFor;
             public bool Leaving, Festival; // Festival: standing in the festival's crowd (spec 026 §3.1)
-            public Vector3? LeaveTo; // a labourer's way out: the west edge for a neighbour, their house for your people; else off to the west
+            public Vector3? LeaveTo; // the way out: the west edge for a neighbour, their door for your people; null: in where they stand (a shop's customer)
             public float Phase;
+
+            // Going in and coming out (spec 034 §3.4): a fade over FadeSeconds from FadeStart, in or out; −1 none.
+            public float FadeStart = -1f;
+            public bool FadingIn;
+            public bool AtBuilding; // at a business, the school or a shop's counter: the weather sends them in where they stand
+
+            // A walk to the well or the shop and back: 0 none, 1 going, 2 there, 3 coming back; once per errand hour.
+            public int ErrandStep;
+            public long ErrandDone = -1;
+            public float ErrandUntil;
         }
+
+        /// <summary>Going in or coming out of a door takes this long (spec 034 §3.4).</summary>
+        private const float FadeSeconds = 0.3f;
 
         private readonly Dictionary<long, SpriteRenderer> _handHuts = new Dictionary<long, SpriteRenderer>();
         private readonly Dictionary<long, int> _hutTile = new Dictionary<long, int>();
@@ -128,6 +142,7 @@ namespace Game.Presentation.Map
         private readonly List<SpriteRenderer> _buildings = new List<SpriteRenderer>();
         private readonly Dictionary<long, Vector2> _slotWorld = new Dictionary<long, Vector2>(), _bedWorld = new Dictionary<long, Vector2>();
         private Vector2 _hutWorld, _wellWorld;
+        private int _wellTile = -1;
         private SpriteRenderer _ring;
         private SpriteRenderer _arrow;
         private Hit _arrowHit = Hit.None;
@@ -255,19 +270,7 @@ namespace Game.Presentation.Map
             BuildVillage(map);
             BuildEdge();
             foreach (SlotVm s in map.Slots) NewSlot(s);
-            int bedIndex = 0;
-            foreach (BedVm b in map.Beds)
-            {
-                // Beds sit on the yard tile, beside the hut.
-                int yard = _yardTiles[_yardTiles.Count - 1]; // the front yard acre
-                Vector2 off = BedSpots[Mathf.Min(bedIndex++, BedSpots.Length - 1)];
-                Vector3 pos = TileCentre(yard) + (Vector3)off;
-                var spot = new Spot { Home = pos, Renderer = NewRenderer("bed" + b.Id, SpriteBank.Bed(null, CropStage.None), pos, Order(yard, _width, 40, off.y)) };
-                spot.Renderer.transform.localScale = Vector3.one * 0.64f;
-                spot.Marker = NewRenderer("bedMark" + b.Id, null, pos + new Vector3(0, 0.3f, 0), Order(yard, _width, 93, off.y)); // nearer markers in front
-                _beds[b.Id] = spot;
-                _bedWorld[b.Id] = pos;
-            }
+            foreach (BedVm b in map.Beds) NewBed(b);
             foreach (BuildingVm b in map.Buildings)
             {
                 // Only the house and the well are fixed here; hands' huts (already built in a loaded town) are RefreshHandHuts' job,
@@ -285,7 +288,7 @@ namespace Game.Presentation.Map
                     shadow.transform.localScale = new Vector3(hut ? 0.62f : 0.26f, hut ? 0.62f : 0.26f, 1f);
                 }
                 _buildings.Add(r);
-                if (hut) _hutWorld = pos; else _wellWorld = pos;
+                if (hut) _hutWorld = pos; else { _wellWorld = pos; _wellTile = b.TileId; }
             }
             BuildYardDressing(map);
             BuildCattleAcre(map);
@@ -295,6 +298,39 @@ namespace Game.Presentation.Map
             _arrow.gameObject.SetActive(false);
             _built = true;
         }
+
+        /// <summary>A garden bed's spot on the front yard acre, beside the hut: at the start, and the pucca home's two more (spec 034 §3.3).</summary>
+        private Spot NewBed(BedVm b)
+        {
+            int yard = _yardTiles[_yardTiles.Count - 1]; // the front yard acre
+            Vector2 off = BedSpots[Mathf.Min(_beds.Count, BedSpots.Length - 1)];
+            Vector3 pos = TileCentre(yard) + (Vector3)off;
+            var spot = new Spot { Home = pos, Renderer = NewRenderer("bed" + b.Id, SpriteBank.Bed(null, CropStage.None), pos, Order(yard, _width, 40, off.y)) };
+            spot.Renderer.transform.localScale = Vector3.one * 0.64f;
+            spot.Marker = NewRenderer("bedMark" + b.Id, null, pos + new Vector3(0, 0.3f, 0), Order(yard, _width, 93, off.y)); // nearer markers in front
+            _beds[b.Id] = spot;
+            _bedWorld[b.Id] = pos;
+            if (_beds.Count == 3) // the third bed takes the tulsi's place: it steps aside (built after the yard's dressing, so it moves here)
+                foreach (SpriteRenderer r in _props)
+                    if (r.name == "tulsi") { r.transform.position = TileCentre(yard) + (Vector3)TulsiBesideBeds; r.sortingOrder = Order(yard, _width, 46, TulsiBesideBeds.y); }
+            return spot;
+        }
+
+        /// <summary>The founder's home as its step, or the next step's site while it is built (spec 034 §3.3, US-290); the contact shadow stays the hut's.</summary>
+        private void RefreshHome(MapVm map)
+        {
+            if (map.HomePicture == _homeFor) return;
+            foreach (SpriteRenderer r in _buildings)
+            {
+                if (r.name != "hut") continue;
+                Sprite s = SpriteBank.Rendered(map.HomePicture) ?? SpriteBank.Rendered("hut");
+                if (s == null) return;
+                r.sprite = s;
+                _homeFor = map.HomePicture;
+            }
+        }
+
+        private string _homeFor = "hut";
 
         /// <summary>A tree place's spot: at the start, and for each new field-edge place when you buy land.</summary>
         private Spot NewSlot(SlotVm s)
@@ -484,9 +520,24 @@ namespace Game.Presentation.Map
                 Apply(spot.Marker, spot, ms, "m:" + ms?.name, animate, markerOnly: true);
             }
 
+            // A town switch, New game or import can bring fewer beds (a hut's 2 after a pucca's 4): the extra ones go, and the tulsi steps back.
+            var bedIds = new HashSet<long>();
+            foreach (BedVm b in map.Beds) bedIds.Add(b.Id);
+            var goneBeds = new List<long>();
+            foreach (KeyValuePair<long, Spot> kv in _beds) if (!bedIds.Contains(kv.Key)) goneBeds.Add(kv.Key);
+            foreach (long id in goneBeds)
+            {
+                Destroy(_beds[id].Renderer.gameObject);
+                Destroy(_beds[id].Marker.gameObject);
+                _beds.Remove(id);
+                _bedWorld.Remove(id);
+            }
+            if (goneBeds.Count > 0 && _beds.Count <= 2)
+                foreach (SpriteRenderer r in _props)
+                    if (r.name == "tulsi") { int yard = _yardTiles[_yardTiles.Count - 1]; r.transform.position = TileCentre(yard) + (Vector3)TulsiSpot; r.sortingOrder = Order(yard, _width, 46, TulsiSpot.y); }
             foreach (BedVm b in map.Beds)
             {
-                Spot spot = _beds[b.Id];
+                if (!_beds.TryGetValue(b.Id, out Spot spot)) spot = NewBed(b); // the pucca home's two more beds (spec 034 §3.3)
                 Sprite bs = SpriteBank.Bed(b.CropId, b.Stage);
                 if (spot.Renderer.sprite != bs)
                 {
@@ -501,6 +552,7 @@ namespace Game.Presentation.Map
             }
             foreach (SpriteRenderer r in _buildings) r.color = _tint;
             foreach (SpriteRenderer r in _props) r.color = _tint;
+            RefreshHome(map);
             RefreshIrrigation(map);
             RefreshMachines(map);
             RefreshOrchards(map, animate);
@@ -527,7 +579,7 @@ namespace Game.Presentation.Map
         {
             if (_yardTiles.Count == 0) return;
             int front = _yardTiles[_yardTiles.Count - 1];
-            Prop("tulsi", front, TulsiSpot, 46);
+            Prop("tulsi", front, _beds.Count > 2 ? TulsiBesideBeds : TulsiSpot, 46);
             Prop("woodpile", front, WoodpileSpot, 46);
             foreach (TileVm t in map.Tiles)
             {
@@ -705,6 +757,8 @@ namespace Game.Presentation.Map
         private void RefreshPeople(MapVm map, bool animate)
         {
             var seen = new HashSet<string>();
+            float now = Time.unscaledTime;
+            bool still = _tweens == null || _tweens.ReducedMotion;
             foreach (PersonVm p in map.People)
             {
                 if (p.TileId < 0) continue;
@@ -720,15 +774,22 @@ namespace Game.Presentation.Map
                     v.Shadow = NewRenderer("personShadow:" + p.Key, SpriteBank.ContactShadow, start, 0);
                     v.Shadow.transform.localScale = new Vector3(0.11f, 0.11f, 1f);
                     // A neighbour hired for the day walks in from the west edge of the valley, one of your people from their house (ADR
-                    // 0083 §5), a business's worker the same; everyone else is simply there.
+                    // 0083 §5), a business's worker the same; the founder, a hand or a family comes out of their door (spec 034 §3.4).
                     bool town = comes && p.HomeHut != 0;
-                    v.Pos = animate && comes ? (town ? fromHome : WestEdge(p.TileId)) : start;
+                    bool door = animate && !comes && !p.Festival && (p.Kind == PersonKind.Founder || p.Kind == PersonKind.Hand || p.Kind == PersonKind.Citizen);
+                    v.Pos = animate && comes ? (town ? fromHome : WestEdge(p.TileId)) : door ? DoorOf(p) : start;
+                    if (animate && (door || town) && !still) { v.FadeStart = now; v.FadingIn = true; }
                     v.Target = start;
                     if (p.Patrol.Count > 0) { v.WorkTile = p.Patrol[0]; v.PointsLeft = 2; }
                     _people[p.Key] = v;
                 }
                 v.Home = home;
-                v.LeaveTo = p.Festival && p.HomeHut != 0 ? HouseYard(p.HomeHut, p.HomeTile) : p.Kind == PersonKind.Pupil && p.HomeHut == 0 ? SchoolSpot(p) : !comes ? (Vector3?)null : p.HomeHut != 0 ? fromHome : WestEdge(p.TileId); // the teacher stays put
+                // The way out (spec 034 §3.4): your people to their door, a neighbour to the west edge, a shop's customer in where they stand.
+                v.LeaveTo = p.Festival && p.HomeHut != 0 ? HouseYard(p.HomeHut, p.HomeTile) : p.Kind == PersonKind.Pupil && p.HomeHut == 0 ? SchoolSpot(p)
+                    : p.Kind == PersonKind.Customer ? (Vector3?)null
+                    : !comes ? DoorOf(p) : p.HomeHut != 0 ? fromHome : WestEdge(p.TileId);
+                v.AtBuilding = p.Kind == PersonKind.Worker || p.Kind == PersonKind.Pupil || p.Kind == PersonKind.Customer;
+                if (v.FadeStart >= 0f && !v.FadingIn) { v.FadeStart = still ? -1f : now; v.FadingIn = !still; } // back out before they were in
                 v.Leaving = false;
                 bool changed = !SamePatrol(v.Patrol, p.Patrol) || v.Festival != p.Festival; // going to, or leaving, the festival is a change of place
                 v.Festival = p.Festival;
@@ -744,14 +805,43 @@ namespace Game.Presentation.Map
                     // A new order (or the field they were on needs nothing now): straight to the first field with work.
                     GoWork(v, 0);
                 }
+                if (p.ErrandTile >= 0 && v.ErrandDone != p.ErrandAt && v.ErrandStep == 0 && v.Patrol.Count == 0)
+                {
+                    // The hour's walk to the well or the shop (spec 034 §3.4), once.
+                    v.ErrandDone = p.ErrandAt;
+                    v.ErrandStep = 1;
+                    v.Target = ErrandSpot(p);
+                }
             }
             foreach (KeyValuePair<string, PersonView> kv in _people)
                 if (!seen.Contains(kv.Key) && !kv.Value.Leaving)
                 {
                     kv.Value.Leaving = true;
                     kv.Value.WorkTile = -1;
-                    kv.Value.Target = kv.Value.LeaveTo ?? kv.Value.Pos + new Vector3(-2.5f, -1.25f, 0); // then gone
+                    kv.Value.ErrandStep = 0;
+                    // Walk to the door, then go in; at a shop, the school or a business when the weather sends people in, in where they stand.
+                    kv.Value.Target = map.WeatherKeepsIn && kv.Value.AtBuilding ? kv.Value.Pos : kv.Value.LeaveTo ?? kv.Value.Pos;
                 }
+        }
+
+        /// <summary>Where someone goes in: the founder's and a hand's door, a family's house; a sheltering labourer is from outside (the west edge).</summary>
+        private Vector3 DoorOf(PersonVm p)
+        {
+            if (p.Sheltering) return WestEdge(p.TileId);
+            return HomeOf(p, false);
+        }
+
+        /// <summary>The well's side or the shop's front: an errand's stop (spec 034 §3.4).</summary>
+        private Vector3 ErrandSpot(PersonVm p)
+        {
+            if (p.ErrandWell && p.ErrandTile == _wellTile) return (Vector3)_wellWorld + new Vector3(0.07f, -0.05f, 0);
+            return TileCentre(p.ErrandTile) + (p.ErrandWell ? new Vector3(0.1f, -0.06f, 0) : new Vector3(0.04f, -0.2f, 0));
+        }
+
+        /// <summary>A labourer from outside sheltering from a storm or the heat (spec 034 §3.4): a row along the front of your home, beside its door.</summary>
+        private Vector3 ShelterSpot(int spot)
+        {
+            return (Vector3)_hutWorld + new Vector3(-0.2f + 0.07f * spot, -0.07f - 0.035f * spot, 0);
         }
 
         /// <summary>Just past the valley's west edge on <paramref name="tile"/>'s row: where neighbours hired for the day come and go.</summary>
@@ -771,9 +861,10 @@ namespace Game.Presentation.Map
             return OnTile(p.TileId, new Vector2(r * Mathf.Cos(a), r * Mathf.Sin(a) * 0.8f));
         }
 
-        private Vector3 HomeOf(PersonVm p)
+        private Vector3 HomeOf(PersonVm p, bool festival = true)
         {
-            if (p.Festival) return VenueSpot(p); // a festival's day: everyone rests at the venue
+            if (festival && p.Festival) return VenueSpot(p); // a festival's day: everyone rests at the venue
+            if (p.Sheltering) return ShelterSpot(p.Spot);
             switch (p.Kind)
             {
                 case PersonKind.Founder: return _hutWorld + new Vector2(-0.12f, -0.12f);
@@ -827,7 +918,15 @@ namespace Game.Presentation.Map
                     v.Facing = d.y > 0 ? "_back" : "_front";
                     v.Body.flipX = d.x > 0;
                 }
-                else if (v.Leaving) { gone.Add(kv.Key); continue; }
+                else if (v.Leaving)
+                {
+                    // At the door: in, over a moment; with reduced motion at once (spec 034 §3.4).
+                    if (_tweens == null || _tweens.ReducedMotion || (v.FadeStart >= 0f && !v.FadingIn && t - v.FadeStart >= FadeSeconds)) { gone.Add(kv.Key); continue; }
+                    if (v.FadeStart < 0f || v.FadingIn) { v.FadeStart = t; v.FadingIn = false; }
+                }
+                else if (v.ErrandStep == 1) { v.ErrandStep = 2; v.ErrandUntil = t + Random.Range(3f, 5f); v.Facing = "_back"; }
+                else if (v.ErrandStep == 2) { if (t >= v.ErrandUntil) { v.ErrandStep = 3; v.Target = v.Home; } }
+                else if (v.ErrandStep == 3) v.ErrandStep = 0;
                 else if (v.WorkTile >= 0)
                 {
                     if (v.WorkStart < 0f) { v.WorkStart = t; v.WorkFor = Random.Range(4f, 8f); v.Facing = Random.value < 0.5f ? "_front" : "_back"; v.Body.flipX = Random.value < 0.5f; }
@@ -850,7 +949,15 @@ namespace Game.Presentation.Map
                 int order = Mathf.RoundToInt(-v.Pos.y / _grid.HalfHeight * 100f) + 60;
                 v.Body.sortingOrder = order;
                 v.Shadow.sortingOrder = order - 1;
-                v.Body.color = _tint;
+                float alpha = 1f;
+                if (v.FadeStart >= 0f)
+                {
+                    float k = Mathf.Clamp01((t - v.FadeStart) / FadeSeconds);
+                    alpha = v.FadingIn ? k : 1f - k;
+                    if (v.FadingIn && k >= 1f) v.FadeStart = -1f;
+                }
+                v.Body.color = new Color(_tint.r, _tint.g, _tint.b, _tint.a * alpha);
+                v.Shadow.color = new Color(1f, 1f, 1f, alpha);
             }
             foreach (string k in gone) { Destroy(_people[k].Body.gameObject); Destroy(_people[k].Shadow.gameObject); _people.Remove(k); }
         }

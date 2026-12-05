@@ -276,7 +276,7 @@ namespace Sim.View.Views
 
         private static SheetVm Yard(ViewContext ctx)
         {
-            var vm = new SheetVm { Icon = "hut", Title = ctx.Strings.Get("yard.title"), Subtitle = ctx.Strings.Get("yard.subtitle") };
+            var vm = new SheetVm { Icon = HomeView.Picture(ctx.Sim), Title = ctx.Strings.Get("yard.title"), Subtitle = ctx.Strings.Get("yard.subtitle") }; // your home as it stands (US-290)
             vm.Actions.Add(ActionVm.Open("store", ctx.Strings.Get("action.openStore"), new SheetRequest("Store", 0)));
             return vm;
         }

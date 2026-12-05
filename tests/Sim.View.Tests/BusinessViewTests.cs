@@ -16,7 +16,7 @@ namespace Sim.View.Tests
         private static MapVm MapAt(Simulation sim, int hour)
         {
             sim.AdvanceTo((sim.State.Clock.SimTime / 86_400 + 1) * 86_400 + hour * 3600);
-            return MapView.Build(ViewKit2.Context(sim));
+            return MapView.Build(ViewKit2.Clear(sim));
         }
 
         // AC-16: whoever works a business is seen there while it's open: the hired worker as themselves, not also at home, gone when it
@@ -44,7 +44,7 @@ namespace Sim.View.Tests
             Assert.That(sim.Execute(new RunBusinessYourself(sim.State.Clock.SimTime, b.Id)).Accepted, Is.True);
             PersonVm me = MapAt(sim, 12).People.Single(p => p.Kind == PersonKind.Founder);
             Assert.That((me.TileId, me.Patrol.Single()), Is.EqualTo((b.TileId, b.TileId)), "run by you: you're there");
-            Assert.That(MapAt(sim, 20).People.Single(p => p.Kind == PersonKind.Founder).Patrol, Does.Not.Contain(b.TileId));
+            Assert.That(MapAt(sim, 20).People.Any(p => p.Kind == PersonKind.Founder), Is.False, "the mill shut: you're in for the night (spec 034 §3.4)");
         }
 
         private static void Ok(Simulation sim, Command c) { Assert.That(sim.Execute(c).Accepted, Is.True, c.GetType().Name + " " + sim.Preview(c).Reason); }

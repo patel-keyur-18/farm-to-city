@@ -371,6 +371,7 @@ namespace Sim.Core.Town
             }
             s.Projects.Remove(p);
             if (p.Upgrade) UpgradeRules.OnBuilt(sim, p);
+            else if (Farm.HomeRules.OnBuilt(sim, p)) { } // the founder's haveli (spec 034 §3.3)
             else if (p.Owner == BuildProject.Yours)
             {
                 CitizensState cs = sim.State.Citizens;

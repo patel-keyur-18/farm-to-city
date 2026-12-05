@@ -42,6 +42,8 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             long used = Store.UsedGrams(sim), capacity = Store.CapacityGrams(sim);
             WhyVm vm = New(ctx, "why.store.title", ctx.Strings.Get("store.fill", "used", ctx.Fmt.Kg(used), "capacity", ctx.Fmt.Kg(capacity)));
+            if (Sim.Core.Farm.HomeRules.On(sim)) // the home holds it (spec 034 §3.3)
+                Row(vm, ctx, "why.store.home", ctx.Fmt.Kg(Sim.Core.Farm.HomeRules.Step(sim).StoreCapacityKg * 1000), "home", ctx.Strings.Get("home.short." + Sim.Core.Farm.HomeRules.StepIndex(sim)));
             MarketState m = sim.State.Market;
             long[] dry = GodownRules.Dry(sim); // what is in town isn't in the hut (ADR 0087)
             for (int g = 0; g < sim.Config.Game.Market.Goods.Count; g++)

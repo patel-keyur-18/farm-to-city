@@ -303,6 +303,16 @@ namespace Sim.View.Views
 
         /// <summary>At the festival (spec 026 §3.1): on its day nobody works, and everyone is at the venue (<see cref="TileId"/>), at <see cref="Spot"/> in its crowd.</summary>
         public bool Festival { get; internal set; }
+
+        /// <summary>A labourer from outside sheltering by your home from a storm or the heat (spec 034 §3.4), at <see cref="Spot"/> in the row.</summary>
+        public bool Sheltering { get; internal set; }
+
+        /// <summary>A walk this hour to the well or the shop and back (spec 034 §3.4): its acre, else −1; <see cref="ErrandWell"/> when it's a well.</summary>
+        public int ErrandTile { get; internal set; } = -1;
+        public bool ErrandWell { get; internal set; }
+
+        /// <summary>The hour of the errand (seconds since the start), so it is walked once.</summary>
+        public long ErrandAt { get; internal set; }
     }
 
     /// <summary>Everything the map draws, built from the state: tiles, tree slots, garden beds and buildings (spec 008 §3.4).</summary>
@@ -341,6 +351,9 @@ namespace Sim.View.Views
 
         /// <summary>A growing heifer, drawn at 70% (ADR 0135).</summary>
         public bool Young { get; internal set; }
+
+        /// <summary>In the shed (spec 034 §3.4): lying in its open bay 0 or 1; −1 out on the acre.</summary>
+        public int Bay { get; internal set; } = -1;
     }
 
     /// <summary>A machine on the map (ADR 0088): at work on a field by day, or the tractor parked on the farm lane.</summary>
@@ -372,6 +385,9 @@ namespace Sim.View.Views
 
         /// <summary>A solar panel is fitted to the well's pump or to the borewell (US-257): drawn beside it.</summary>
         public bool SolarPump { get; internal set; }
+
+        /// <summary>The founder's home as drawn: <c>hut</c>, <c>home_{step}</c>, or the next step's <c>_building</c> site (spec 034 §3.3, US-290).</summary>
+        public string HomePicture { get; internal set; } = "hut";
         public bool SolarBorewell { get; internal set; }
 
         /// <summary>The ring is open (the Township, spec 025 §3.4) and the 16 × 12 map's place in the grid: the camera stays inside it until then.</summary>
@@ -439,6 +455,17 @@ namespace Sim.View.Views
         public long SimTime { get; internal set; }
         public int Season { get; internal set; }
         public long SecondOfDay { get; internal set; }
+
+        /// <summary>The weather the map shows (the dev picker's, else the sim's): who is outside follows it (spec 034 §3.4).</summary>
+        public string Weather { get; internal set; }
+
+        public int Hour { get { return (int)(SecondOfDay / 3600); } }
+
+        /// <summary>Hours since the game began: picks who is out this hour (spec 034 §3.4).</summary>
+        public long HourStamp { get { return SimTime / 3600; } }
+
+        /// <summary>Rain, a storm, the heat's midday or a frost morning keeps people in: whoever is at a building goes in where they stand (spec 034 §3.4).</summary>
+        public bool WeatherKeepsIn { get; internal set; }
 
         /// <summary>Where the camera opens: the middle of the yard, in tile coordinates (spec 010 §3.5).</summary>
         public float HomeX { get; internal set; }
@@ -522,7 +549,7 @@ namespace Sim.View.Views
             var map = new MapVm
             {
                 Width = defs.Map.Width, Height = defs.Map.Height, SimTime = now,
-                Season = (int)Sim.Core.Time.Calendar.SeasonAt(now, sim.Clock), SecondOfDay = now % 86400, RoadPaved = Sim.Core.Town.RoadRules.IsBuilt(sim), SolarPump = sim.State.Irrigation != null && sim.State.Irrigation.PumpSolar > 0, SolarBorewell = sim.State.Irrigation != null && sim.State.Irrigation.BorewellSolar > 0,
+                Season = (int)Sim.Core.Time.Calendar.SeasonAt(now, sim.Clock), SecondOfDay = now % 86400, Weather = ctx.WeatherShown ?? sim.CurrentWeather.Id, RoadPaved = Sim.Core.Town.RoadRules.IsBuilt(sim), SolarPump = sim.State.Irrigation != null && sim.State.Irrigation.PumpSolar > 0, HomePicture = HomeView.Picture(sim), SolarBorewell = sim.State.Irrigation != null && sim.State.Irrigation.BorewellSolar > 0,
                 RingOpen = defs.Map.LegacyTiles == 0 || Sim.Core.Town.TownshipRules.Reached(sim),
                 LegacyX = defs.Map.LegacyTiles == 0 ? 0 : defs.Map.X(0), LegacyY = defs.Map.LegacyTiles == 0 ? 0 : defs.Map.Y(0),
                 LegacyW = defs.Map.LegacyTiles == 0 ? defs.Map.Width : defs.Map.LegacyWidth, LegacyH = defs.Map.LegacyTiles == 0 ? defs.Map.Height : defs.Map.LegacyTiles / defs.Map.LegacyWidth,
@@ -657,15 +684,18 @@ namespace Sim.View.Views
                     Sim.Core.Business.Business burningBusiness = sim.State.Businesses?.Businesses.Find(q => q.Id == fx.Target);
                     if (burningBusiness != null && burningBusiness.TileId >= 0) map.Fires.Add(new FireVm { TileId = burningBusiness.TileId, BusinessId = burningBusiness.Id });
                 }
+            map.WeatherKeepsIn = MapIndoors.Rain(map.Weather) || MapIndoors.WorkersIn(ctx.Ui.Indoors, map.Weather, map.Hour);
             AddSchool(ctx, map);
             AddClinic(ctx, map);
             AddHouses(ctx, map);
             AddBusinesses(ctx, map);
             AddPeople(ctx, map);
             FestivalCrowd(ctx, map);
-            map.Cattle = CattleAcre(sim, map.SecondOfDay);
-            bool ploughing = AddMachines(sim, map, FestivalHours(ctx, map));
-            map.SecondCattle = SecondCattleAcre(sim, map.SecondOfDay, ploughing);
+            bool animalsIn = MapIndoors.AnimalsIn(ctx.Ui.Indoors, map.Weather, map.Hour);
+            map.Cattle = CattleAcre(sim, map.SecondOfDay, animalsIn);
+            // Nobody works on a festival's day, nor in a storm, the heat's midday or a frost morning: the machines stay parked (spec 034 §3.4).
+            bool ploughing = AddMachines(sim, map, FestivalHours(ctx, map) || MapIndoors.WorkersIn(ctx.Ui.Indoors, map.Weather, map.Hour));
+            map.SecondCattle = SecondCattleAcre(sim, map.SecondOfDay, ploughing, animalsIn);
             return map;
         }
 
@@ -673,7 +703,7 @@ namespace Sim.View.Views
         /// The cattle acre (ADR 0064). Animals take places 1, 2, 3, then the neem's shade (0), in id order. Poses: lying at night
         /// (20:00–6:00) and when ill, eating in the morning feed (6:00–9:00), then turn by turn every 3 hours so the yard moves.
         /// </summary>
-        public static CattleAcreVm CattleAcre(Simulation sim, long secondOfDay)
+        public static CattleAcreVm CattleAcre(Simulation sim, long secondOfDay, bool animalsIn = false)
         {
             GameDefs defs = sim.Config.Game;
             int tile = -1;
@@ -686,18 +716,18 @@ namespace Sim.View.Views
             vm.Shed = Sim.Core.Livestock.LivestockRules.Shed(sim) != null ? 2 : s.ShedReadyAt > 0 ? 1 : 0;
             if (vm.Shed == 2) vm.Straw = Level(sim, GoodPlace.StrawStack, 3);
             vm.Silage = vm.Shed == 2 && s.SilagePit;
-            AddAnimals(sim, vm, 0, secondOfDay);
+            AddAnimals(sim, vm, 0, secondOfDay, animalsIn && vm.Shed == 2);
             return vm;
         }
 
         /// <summary>The second cattle acre (ADR 0088): its shed, the farm's straw stack (one store over both), and the animals in it.</summary>
-        public static CattleAcreVm SecondCattleAcre(Simulation sim, long secondOfDay, bool ploughing = false)
+        public static CattleAcreVm SecondCattleAcre(Simulation sim, long secondOfDay, bool ploughing = false, bool animalsIn = false)
         {
             int tile = Sim.Core.Livestock.LivestockRules.SecondShedTile(sim);
             if (tile < 0) return null;
             var vm = new CattleAcreVm { TileId = tile, Shed = Sim.Core.Livestock.LivestockRules.SecondShed(sim) != null ? 2 : 1 };
             if (vm.Shed == 2) vm.Straw = Level(sim, GoodPlace.StrawStack, 3);
-            AddAnimals(sim, vm, 1, secondOfDay);
+            AddAnimals(sim, vm, 1, secondOfDay, animalsIn && vm.Shed == 2);
             if (ploughing) vm.Animals.RemoveAll(a => sim.Config.Game.Livestock.Animals[sim.Config.Game.Livestock.IndexOfAnimal(a.Kind)].Draught); // out at the plough
             return vm;
         }
@@ -746,13 +776,19 @@ namespace Sim.View.Views
         /// A shed's animals take places 1, 2, 3, then 0, in id order. Poses: lying at night (20:00–6:00) and when ill, eating in the morning
         /// feed (6:00–9:00), then turn by turn every 3 hours so the yard moves.
         /// </summary>
-        private static void AddAnimals(Simulation sim, CattleAcreVm vm, int shed, long secondOfDay)
+        private static void AddAnimals(Simulation sim, CattleAcreVm vm, int shed, long secondOfDay, bool inShed)
         {
             int hour = (int)(secondOfDay / 3600);
             int n = 0;
             foreach (Sim.Core.Livestock.Animal a in sim.State.Livestock.Animals)
             {
                 if (a.Shed != shed) continue;
+                if (inShed) // spec 034 §3.4: one lies in each of the shed's two open bays, the others inside unseen
+                {
+                    if (n < 2) vm.Animals.Add(new AnimalVm { Id = a.Id, Kind = sim.Config.Game.Livestock.Animals[a.Kind].Id, Pose = "lie", Place = (n + 1) % 4, Bay = n, Young = a.Stage == Sim.Core.Livestock.AnimalStage.Heifer });
+                    n++;
+                    continue;
+                }
                 string pose = a.SickDays > 0 || hour >= 20 || hour < 6 ? "lie" : hour < 9 ? "eat" : new[] { "stand", "eat", "lie" }[(int)((a.Id + hour / 3) % 3)];
                 vm.Animals.Add(new AnimalVm { Id = a.Id, Kind = sim.Config.Game.Livestock.Animals[a.Kind].Id, Pose = pose, Place = (n + 1) % 4, Young = a.Stage == Sim.Core.Livestock.AnimalStage.Heifer });
                 n++;
@@ -901,8 +937,11 @@ namespace Sim.View.Views
                 map.Businesses.Add(new BusinessVm { Id = b.Id, TileId = b.TileId, TypeId = t.Id, Building = b.Status == Sim.Core.Business.BusinessStatus.Building, Working = working, Pitch = b.Pitch,
                     Smoke = working ? Smoke(sim, b, t) : null });
                 if (b.Pitch < 0) map.Tiles[b.TileId].Business = true; // a pitch is the village's square, not your acre
-                if (working) AddWorker(sim, b, map);
-                if (working && t.IsShop && b.LastArrivals > 0) // spec 017 §7: customers at the counter while it's serving
+                // A storm, the heat's midday or a frost morning keeps them inside (spec 034 §3.4); an open shop keeps its people out at night.
+                bool inside = MapIndoors.WorkersIn(ctx.Ui.Indoors, map.Weather, hour);
+                if (working && !inside) AddWorker(sim, b, map);
+                if (inside) continue;
+                if (working && t.IsShop && b.LastArrivals > 0) // spec 017 §7: customers at the counter while it's serving, under its awning in light rain
                 {
                     string[] shoppers = { "town_f", "town_m" };
                     for (int i = 0; i < shoppers.Length; i++)
@@ -911,6 +950,7 @@ namespace Sim.View.Views
                     continue;
                 }
                 if (!working || t.ByRecipe || hour < t.OpenHour || hour >= t.CloseHour || Sim.Core.Business.ShopRules.MillShare(sim, b) < Sim.Core.Maths.Fixed.FromRatio(1, 2)) continue; // most of the area grinds at the chakki: nobody waits
+                if (MapIndoors.Rain(map.Weather)) continue; // nobody waits in the rain with grain
                 string[] looks = { "town_m", "town_f", "elder_m" };
                 for (int i = 0; i < looks.Length; i++)
                     map.People.Add(new PersonVm { Key = "customer:" + b.Id + ":" + i, Kind = PersonKind.Customer, Look = looks[i], Female = looks[i] == "town_f",
@@ -971,11 +1011,13 @@ namespace Sim.View.Views
                     float progress = bp.Working ? 1f - (bp.ReadyAt - ctx.Now) / (float)System.Math.Max(1, bp.ReadyAt - bp.StartedAt) : 0f;
                     map.HouseSites.Add(new ConstructionVm { Id = -bp.Id, TileId = bp.Tile, Progress = progress < 0 ? 0 : progress > 1 ? 1 : progress });
                 }
-            bool fest = FestivalHours(ctx, map); // a festival's day: everyone is out and about, resting, workers included
-            if (!fest && !WorkingHours(map.SecondOfDay)) return;
+            bool fest = Crowd(ctx, map); // a festival's day: everyone is out and about, resting, workers included
+            IndoorsDef d = ctx.Ui.Indoors;
+            if (!fest && MapIndoors.Night(d, map.Hour)) return;
             foreach (Sim.Core.People.Household x in s.Households)
             {
                 if (!Sim.Core.People.HouseholdRules.InFamilyHouse(sim, x)) continue;
+                if (!fest && !MapIndoors.FamilyOut(d, map.Weather, map.HourStamp, x.Id)) continue; // in: the rain, the hour (spec 034 §3.4)
                 Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
                 Sim.Core.People.Citizen grown = null, child = null;
                 foreach (long id in x.Members)
@@ -989,12 +1031,60 @@ namespace Sim.View.Views
                 }
                 foreach (Sim.Core.People.Citizen c in new[] { grown, child })
                     if (c != null)
-                        map.People.Add(new PersonVm { Key = "citizen:" + c.Id, Kind = PersonKind.Citizen, Female = c.Female, TileId = home.TileId, HomeTile = home.TileId,
-                            HomeHut = home.Id, Look = Look(sim, c) });
+                    {
+                        var vm = new PersonVm { Key = "citizen:" + c.Id, Kind = PersonKind.Citizen, Female = c.Female, TileId = home.TileId, HomeTile = home.TileId,
+                            HomeHut = home.Id, Look = Look(sim, c) };
+                        if (!fest && c == grown && MapIndoors.Errand(d, map.Weather, map.HourStamp, x.Id)) Errand(ctx, map, vm, home.TileId);
+                        map.People.Add(vm);
+                    }
             }
         }
 
+        /// <summary>
+        /// A walk to the well (morning) or the shop (evening) and back (spec 034 §3.4, owner 2026-12-05): the nearest of the old village's
+        /// wells and your farm well, or of the village grocer and your open vegetable stall or kirana.
+        /// </summary>
+        private static void Errand(ViewContext ctx, MapVm map, PersonVm vm, int from)
+        {
+            Simulation sim = ctx.Sim;
+            bool well = map.Hour < ctx.Ui.Indoors.MorningTo;
+            var near = new List<int>();
+            if (well)
+            {
+                foreach (TileVm t in map.Tiles) if (!t.Locked && (t.PlaceId == "village_well" || t.PlaceId == "tea_stall_well")) near.Add(t.Id);
+                foreach (BuildingVm b in map.Buildings) if (b.DefId == "well") near.Add(b.TileId);
+            }
+            else
+            {
+                foreach (TileVm t in map.Tiles) if (!t.Locked && t.PlaceId == "grocery") near.Add(t.Id);
+                if (sim.State.Businesses != null)
+                    foreach (Sim.Core.Business.Business b in sim.State.Businesses.Businesses)
+                    {
+                        if (b.Status != Sim.Core.Business.BusinessStatus.Open || !Sim.Core.Business.BusinessRules.OpenAt(sim, b, map.Hour)) continue;
+                        ShopKind kind = Sim.Core.Business.BusinessRules.TypeOf(sim, b).Kind;
+                        if (kind == ShopKind.Veg || kind == ShopKind.Grocery) near.Add(b.TileId);
+                    }
+            }
+            int best = -1;
+            long bestD = long.MaxValue;
+            foreach (int t in near)
+            {
+                long dx = map.Tiles[t].X - map.Tiles[from].X, dy = map.Tiles[t].Y - map.Tiles[from].Y, dist = dx * dx + dy * dy;
+                if (dist < bestD || (dist == bestD && t < best)) { best = t; bestD = dist; }
+            }
+            if (best < 0) return;
+            vm.ErrandTile = best;
+            vm.ErrandWell = well;
+            vm.ErrandAt = map.HourStamp;
+        }
+
         /// <summary>Festival hours on the map, 7:00 to 22:00 on the festival's day (spec 026 §3.1).</summary>
+        private static bool Crowd(ViewContext ctx, MapVm map)
+        {
+            // rain, a storm, the heat's midday or a frost morning sends the crowd home, back when it passes (spec 034 §3.4)
+            return FestivalHours(ctx, map) && !MapIndoors.Rain(map.Weather) && !MapIndoors.WorkersIn(ctx.Ui.Indoors, map.Weather, map.Hour);
+        }
+
         private static bool FestivalHours(ViewContext ctx, MapVm map)
         {
             return Sim.Core.Town.FestivalRules.IsDay(ctx.Sim) && map.SecondOfDay >= 7 * 3600 && map.SecondOfDay < 22 * 3600;
@@ -1018,7 +1108,7 @@ namespace Sim.View.Views
         /// </summary>
         private static void FestivalCrowd(ViewContext ctx, MapVm map)
         {
-            if (!FestivalHours(ctx, map)) return;
+            if (!Crowd(ctx, map)) return;
             Simulation sim = ctx.Sim;
             int venue = Sim.Core.Town.FestivalRules.Tile(sim, Sim.Core.Town.TownLifeRules.State(sim).FestivalVenue);
             var crowd = new List<PersonVm>();
@@ -1082,6 +1172,7 @@ namespace Sim.View.Views
             Sim.Core.People.SchoolStatus st = Sim.Core.People.SchoolRules.State(sim).Status;
             map.SchoolStage = st == Sim.Core.People.SchoolStatus.Open ? 2 : st == Sim.Core.People.SchoolStatus.Building ? 1 : 0;
             if (map.SchoolStage != 2 || !SchoolHours(map.SecondOfDay)) return;
+            if (MapIndoors.Rain(map.Weather) || MapIndoors.WorkersIn(ctx.Ui.Indoors, map.Weather, map.Hour)) return; // in the schoolroom (spec 034 §3.4)
             int n = 0;
             foreach (Sim.Core.People.Citizen c in Sim.Core.People.SchoolRules.Pupils(sim))
             {
@@ -1148,7 +1239,11 @@ namespace Sim.View.Views
                 founder.Patrol.AddRange(running);
                 founder.TileId = running[0];
             }
-            map.People.Add(founder);
+            // In at night unless at a shop you run that's open or a festival, and in a storm, the heat's midday or a frost morning (spec 034 §3.4).
+            IndoorsDef d = ctx.Ui.Indoors;
+            bool workersIn = MapIndoors.WorkersIn(d, map.Weather, map.Hour), outside = (!MapIndoors.Night(d, map.Hour) || Crowd(ctx, map)) && !workersIn; // a festival's evening: at the venue
+            if (FestivalHours(ctx, map) && !Crowd(ctx, map)) outside = false; // a festival's day in the rain: nobody works, so the crowd waits at home (the founder still keeps a stall he runs)
+            if ((outside || running.Count > 0) && !workersIn) map.People.Add(founder);
             if (p == null) return;
             foreach (Sim.Core.People.Construction c in p.Constructions)
             {
@@ -1203,16 +1298,18 @@ namespace Sim.View.Views
                 };
                 vm.Patrol.AddRange(patrol);
                 vm.TileId = patrol.Count > 0 ? patrol[0] : vm.HomeTile;
-                map.People.Add(vm);
+                if (outside) map.People.Add(vm); // in his hut at night, in a storm, the heat and a frost morning
                 k++;
             }
             if (!day) return;
             List<int> fields = free.Count > 0 ? free : growing;
+            int shelter = 0;
             // Your townspeople hired as labourers (spec 014 §3.6, ADR 0083 §6): drawn as themselves, from their family house.
             if (sim.State.Citizens != null)
                 foreach (Sim.Core.People.Citizen c in Sim.Core.People.PeopleRules.TownLabourers(sim))
                 {
                     if (!c.Labouring(ctx.Now) || Sim.Core.Town.FestivalRules.IsDay(sim)) continue; // a festival's day: they rest, in the crowd as one of your people
+                    if (workersIn) continue; // in their own house till it passes
                     Building house = sim.State.Land.Buildings.Find(b => b.Id == sim.State.Citizens.Household(c.HouseholdId)?.HomeId);
                     if (house == null) continue;
                     var vm = new PersonVm { Key = "labourer:town:" + c.Id, Kind = PersonKind.Labourer, Female = c.Female, Look = Look(sim, c), HomeTile = house.TileId, HomeHut = house.Id };
@@ -1224,7 +1321,15 @@ namespace Sim.View.Views
             foreach (Sim.Core.People.Neighbour n in p.Roster)
             {
                 if (!n.Hired || Sim.Core.Town.FestivalRules.IsDay(sim)) continue; // a festival's day: the neighbours hired for the day rest too
+                if (MapIndoors.FrostMorning(d, map.Weather, map.Hour)) break; // they come once the frost lifts
                 var vm = new PersonVm { Key = "labourer:" + n.Id, Kind = PersonKind.Labourer, Female = sim.Config.Game.People.Names[n.Name].Female, HomeTile = frontYard };
+                if (workersIn) // a storm or the heat: they shelter by the front of your home, beside its door (spec 034 §3.4, owner 2026-12-05)
+                {
+                    if (shelter < d.ShelterDrawn) map.People.Add(new PersonVm { Key = vm.Key, Kind = vm.Kind, Female = vm.Female, HomeTile = yard, TileId = yard, Sheltering = true, Spot = shelter });
+                    shelter++;
+                    k++;
+                    continue;
+                }
                 // Labourers tend the growing fields too, each starting at a different one.
                 List<int> theirs = fields;
                 for (int i = 0; i < theirs.Count; i++) vm.Patrol.Add(theirs[(i + k) % theirs.Count]);

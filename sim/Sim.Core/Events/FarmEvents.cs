@@ -274,4 +274,34 @@ namespace Sim.Core.Events
 
         protected override string Describe() { return "ObligationUnpaid(" + Kind + ", " + OwnerRef + ", " + Amount + ")"; }
     }
+
+    /// <summary>A home step is ordered and paid (spec 034 §5, US-290): <see cref="Step"/> is the step being built (1 khaprail, 2 pucca, 3 haveli).</summary>
+    public sealed class HomeUpgradeStarted : SimEvent
+    {
+        public int Step { get; }
+        public long Cost { get; }
+
+        public HomeUpgradeStarted(long simTime, int step, long cost) : base(simTime)
+        {
+            Step = step;
+            Cost = cost;
+        }
+
+        protected override string Describe() { return "HomeUpgradeStarted(step=" + Step + ", cost=" + Cost + ")"; }
+    }
+
+    /// <summary>The founder's home is the new step (spec 034 §5): <see cref="Cost"/> is the home's book cost now.</summary>
+    public sealed class HomeUpgraded : SimEvent
+    {
+        public int Step { get; }
+        public long Cost { get; }
+
+        public HomeUpgraded(long simTime, int step, long cost) : base(simTime)
+        {
+            Step = step;
+            Cost = cost;
+        }
+
+        protected override string Describe() { return "HomeUpgraded(step=" + Step + ", cost=" + Cost + ")"; }
+    }
 }
