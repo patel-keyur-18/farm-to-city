@@ -59,8 +59,8 @@ Money in 1/100 coin; factors `Fixed`; seeded draws on the existing streams (Birt
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | Ageless | Like the founder: no age shown, never an elder, never dies, her health that of the founder's household (the founder's nutrition) | |
-| Her work | `wifeHours` a day on your own fields, × the founder's nutrition (spec 003 §3.11), added to the founder's own-fields labour (spec 003 §3.6). The founder's day-labour share is his own hours only | 4 h |
-| A baby | While her youngest child is under `nursingYears`, `nursingHours` instead | 1 life-year; 2 h |
+| Her work (the owner, G3) | A choice on her card, **Our fields** (the default) or **Home only**, changed any day (`SetFamilyWork`). Our fields: `wifeHours` a day on your own fields, × the founder's nutrition (spec 003 §3.11), added to the founder's own-fields labour (spec 003 §3.6). Home only: no hours on the fields; nothing else changes. The founder's day-labour share is his own hours only | 4 h |
+| A baby | On our fields, while her youngest child is under `nursingYears`, `nursingHours` instead | 1 life-year; 2 h |
 | Her name | Named on the wedding card (§3.7); no rename | |
 
 ### 3.4 Living costs grow with the family (G4)
@@ -151,7 +151,7 @@ Daily pass, system Labour: the family's hours join the founder's (§3.3, §3.6);
 | `Household` | `Founder` | bool | the founder's household |
 | `Citizen` | `GivenName` | string | null unless the player named them |
 | `Citizen` | `Ageless` | bool | the wife |
-| `Citizen` | `FamilyWork` | enum (Fields, Outside) | a grown member at home |
+| `Citizen` | `FamilyWork` | enum (Fields, Outside, Home) | the wife (Fields or Home) and a grown member at home (Fields or Outside) |
 | `Citizen` | `Match` | long | the season a match was offered, or −1 |
 | `Citizen` | `Father` | long | −1 means the founder |
 
@@ -163,7 +163,7 @@ Daily pass, system Labour: the family's hours join the founder's (§3.3, §3.6);
 | `NotYet` | — | `NotOffered` (no page shown), `AlreadyMarried` | `MatchAgainSeason` = this season + `matchAgainSeasons` |
 | `SetWantChild` | on | `NotMarried` | the switch |
 | `NameChild` | citizen, name | `NotYourChild`, `AlreadyNamed`, `InvalidName` | `GivenName` set |
-| `SetFamilyWork` | citizen, work | `NotFamily`, `NotAdult` | from the next daily pass |
+| `SetFamilyWork` | citizen, work | `NotFamily`, `NotAdult`, `NotOffered` (Home for a grown child, Outside for the wife) | from the next daily pass |
 | `AnswerMatch` | citizen, yes | `NoMatch`, `NoRoom` (a son), `InsufficientFunds` | yes: paid, the wedding; no: the match lapses |
 
 | Event | Payload | Emitted when | Consumers |
@@ -176,7 +176,7 @@ Daily pass, system Labour: the family's hours join the founder's (§3.3, §3.6);
 
 | Decision | Immediate cost | Delayed effect | Side effects | Reversibility |
 | --- | --- | --- | --- | --- |
-| Hold the founder's wedding | 30,000 | +4 h a day on your fields; living costs × 1.5 | children become possible | none |
+| Hold the founder's wedding | 30,000 | +4 h a day on your fields (or Home only); living costs × 1.5 | children become possible | none |
 | We'd like a child | none | living costs +0.3 a child for 18 seasons, then a grown worker (8 h a day or outside pay) | needs room at home | switch off any time (no child already born is undone) |
 | A grown child's work | none | your fields' Care, or about 18,000 a season outside | | any day |
 | A grown child's wedding | 30,000 | a son: another adult at home (+0.5); a daughter: one fewer (−0.5) | room at home | none |
@@ -216,7 +216,7 @@ A member's card is spec 014's citizen card (portrait, age, school or work, skill
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
 | AC-1 | Given a Homestead town, `Marry` is refused `EraLocked`; in the Hamlet, Dadi's page and the card come once, Not yet pays nothing and brings them again 4 season closes later, and Hold pays 30,000 × index to 5295 and makes an ageless wife in a founder's household | `FamilyTests.Wedding`, `FamilyViewTests.MatchPage` |
-| AC-2 | The wife adds 4 h × nutrition to the founder's own-fields labour (2 h while her youngest is under 1); the day-labour share takes the founder's hours only | `FamilyTests.WifeHours` |
+| AC-2 | The wife on our fields adds 4 h × nutrition to the founder's own-fields labour (2 h while her youngest is under 1), on Home only none; the day-labour share takes the founder's hours only | `FamilyTests.WifeHours` |
 | AC-3 | Living costs at a close are the plan's cost × the scale (1 + 0.5 an adult + 0.3 a child) × index; the food allowance follows the scale | `FamilyTests.LivingScale` |
 | AC-4 | With the switch on and room, a birth comes with 0.35 a season, at least 2 seasons apart, at most 3 children; none with the switch off or no room; seeded, same seed same family | `FamilyTests.Births` |
 | AC-5 | A child named on the card keeps the typed name; refused names give spec 034's reasons; unanswered, the suggestion stands | `FamilyTests.NameChild`, `FamilyViewTests.NamingCard` |
@@ -244,7 +244,7 @@ A member's card is spec 014's citizen card (portrait, age, school or work, skill
 
 - **G1. When the founder marries.** **Closed (owner, 2026-12-05): A.** A match from the Hamlet through Dadi's letter and a card; **Not yet** pays nothing, the *Find a match* row opens the card any time, and the page and card come again a game year (4 seasons) after each Not yet until he marries (§3.2).
 - **G2. The wedding's cost.** **Closed (owner, 2026-12-05): A.** One cost for every wedding in the family, the founder's and each grown child's: `weddingCost` 30,000 × index, paid only on **Hold the wedding**, into 5295 *Weddings* (outside farm profit); locked with too little cash, no loan or overdraft; no dowry (§3.2, §3.6).
-- **G3. The wife's work.** Recommended: 4 h a day on your fields (2 h while nursing) (§3.3).
+- **G3. The wife's work.** **Closed (owner, 2026-12-05): A with a choice.** On her card, **Our fields** (default: 4 h a day, 2 h while nursing) or **Home only** (no hours); the player picks (§3.3).
 - **G4. Living costs.** Recommended: the plan's cost × the OECD-modified scale, set at each close (§3.4).
 - **G5. Births.** Recommended: a *We'd like a child* switch, 0.35 a season, 2 seasons apart, at most 3, within the home's room (§3.5).
 - **G6. How the family counts.** Recommended: in the population and literacy, not in the gates' households or town happiness (§3.1).
