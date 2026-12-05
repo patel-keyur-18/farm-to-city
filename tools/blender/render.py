@@ -417,6 +417,9 @@ PEOPLE = {
     "elder_m": dict(sex="m", skin=0x9E6A48, top=0xF3EFE6, bottom=0xF3EFE6, accent=0xC9B48A, wear="kurta", hair=0xD8D4CC, stoop=12, tool="stick"),
     # An elder (woman): a cream saree with a maroon border, grey hair in a bun, head uncovered.
     "elder_f": dict(sex="f", skin=0xA77150, top=0xEFE4CC, bottom=0xEFE4CC, accent=0x8E2A3F, blouse=0xC9B48A, wear="saree", hair=0xBDB6AC, stoop=8),
+    # The founder's wife (spec 035, US-295; Preview 49 B): a turmeric-yellow cotton saree with a red border and a red blouse (answering
+    # the founder's red gamchha), sindoor along her parting, head uncovered, hair in a bun.
+    "wife": dict(sex="f", skin=0xAD7450, top=0xE0A526, bottom=0xE0A526, accent=0xB8202A, blouse=0xB8202A, wear="saree", sindoor=True),
     # The advisors (spec 018 §3.4, US-134), card portraits only. Ramdeen Kaka, the old farmer next door: a white kurta and dhoti,
     # a faded saffron pagdi, a white moustache, a brown shawl over the shoulders.
     "advisor_farm": dict(sex="m", skin=0x96603F, top=0xF3EFE6, bottom=0xF3EFE6, accent=0xD9822B, vest=0x8A5A2B, wear="dhoti", head="pagdi", hair=0xD8D4CC),

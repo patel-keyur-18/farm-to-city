@@ -1112,7 +1112,7 @@ namespace Game.Presentation.Ui
                         row.Add(gap);
                     }
                     long id = p.CitizenId;
-                    var person = new Button(() => { if (OnOpenRow != null) OnOpenRow(new SheetRequest("Citizen", id)); }) { text = "", name = "tree:" + id };
+                    var person = new Button(() => { if (OnOpenRow != null) OnOpenRow(id == Sim.Core.People.Citizen.FounderId ? new SheetRequest("Founder", 0) : new SheetRequest("Citizen", id)); }) { text = "", name = "tree:" + id }; // you are not a citizen: your place opens your own sheet
                     person.style.flexDirection = FlexDirection.Row;
                     person.style.alignItems = Align.Center;
                     person.style.backgroundColor = UiKit.Cream;

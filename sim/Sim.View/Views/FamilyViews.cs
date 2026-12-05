@@ -62,6 +62,7 @@ namespace Sim.View.Views
                 return;
             }
             vm.Lines.Add(LineVm.Header(s.Get("family.title")));
+            vm.Lines.Add(new LineVm(null, null) { Tree = Tree(ctx) });
             foreach (Citizen c in FamilyRules.Members(sim))
             {
                 string label = c.Ageless ? s.Get("family.wife", "name", TownWords.Name(ctx, c))
@@ -84,6 +85,24 @@ namespace Sim.View.Views
                 : s.Get("family.livingValue", "plan", s.Get(p.NameKey), "cost", ctx.Fmt.Amount(Sim.Core.Market.MarketRules.Indexed(sim, p.CostPerSeason)),
                     "scale", ctx.Fmt.Decimal1(Sim.Core.Maths.Fixed.FromRatio(pct, 100)), "n", ctx.Fmt.Integer(FamilyRules.AtHome(sim)), "total", ctx.Fmt.Amount(FamilyRules.LivingCost(sim, plan)));
             vm.Lines.Add(new LineVm(s.Get("family.living"), living, "diet", plan));
+        }
+
+        /// <summary>
+        /// The founder's household as a tree (§7): you and your wife at the top, your children below, a son's wife beside him and their
+        /// children below them. You are not a citizen: your place opens this sheet.
+        /// </summary>
+        public static FamilyTreeVm Tree(ViewContext ctx)
+        {
+            Simulation sim = ctx.Sim;
+            FamilyTreeVm tree = HouseholdSheet.Tree(ctx, sim.State.Citizens.Family);
+            if (tree.Generations.Count == 0) tree.Generations.Add(new System.Collections.Generic.List<TreePersonVm>());
+            System.Collections.Generic.List<TreePersonVm> top = tree.Generations[0];
+            int wife = top.FindIndex(p => p.CitizenId == sim.State.Farm.Founder.WifeId);
+            TreePersonVm her = wife < 0 ? null : top[wife];
+            if (her != null) top.RemoveAt(wife);
+            top.Insert(0, new TreePersonVm(ctx.Strings.Get("family.you", "name", sim.State.Farm.Founder.Name ?? ""), "portrait_founder", Citizen.FounderId));
+            if (her != null) top.Insert(1, new TreePersonVm(her.Text, her.Icon, her.CitizenId) { SpouseOfPrevious = true });
+            return tree;
         }
 
         /// <summary>What a member is doing (§7): the wife's or a grown member's work, a child at school (the year) or at home.</summary>

@@ -253,5 +253,55 @@ namespace Sim.View.Tests
             Assert.That(card.Hint, Is.EqualTo("A wedding costs " + cost + ". She will live in " + dv + ": your living costs fall to " + ctx.Fmt.Amount(FamilyRules.LivingCostAt(sim, plan, FamilyRules.ScalePct(sim) - 50)) + " a season."));
             Assert.That(card.CanSubmit, Is.True, "a daughter moves out: never locked for room");
         }
+
+        // AC-12 (US-295): *You and your family* shows the Family section: the household's tree with you and your wife at the top and your
+        // children below, each member's row opening their card, the wish with its *Why?*, the living costs with theirs; and the Chronicle
+        // keeps the family's moments (the wedding once, every birth, a child's wedding) by the names you gave.
+        [Test]
+        public void Section()
+        {
+            Simulation sim = Hamlet((f, j) => f == "founder.json" ? j.Replace("\"birthChance\": 0.35", "\"birthChance\": 1") : j);
+            ViewContext ctx = ViewKit2.Context(sim);
+            sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Posting(Account.Cash, 100_000_00), new Posting(Account.Sales, -100_000_00));
+            Assert.That(sim.Execute(new Marry(sim.State.Clock.SimTime, "Sita")).Accepted, Is.True);
+            Citizen wife = FamilyRules.Wife(sim);
+            string bride = FamilyCard.VillageName(ctx, (int)sim.State.Chronicle.Entries.Single(e => e.Kind == Sim.Core.Definitions.ChronicleKind.FounderWedding).A);
+            Assert.That(ChronicleWords.Line(ctx, sim.State.Chronicle.Entries.Last(e => e.Kind == Sim.Core.Definitions.ChronicleKind.FounderWedding)), Is.EqualTo("You married Sita of " + bride + "."));
+
+            long S = sim.Clock.SecondsPerSeason, season = sim.State.Clock.SimTime / S;
+            sim.AdvanceTo((season + 1) * S + 60);
+            Citizen baby = FamilyRules.Unnamed(sim);
+            Assert.That(sim.Execute(new NameChild(sim.State.Clock.SimTime, baby.Id, "Arjun")).Accepted, Is.True);
+            var birth = sim.State.Chronicle.Entries.Single(e => e.Kind == Sim.Core.Definitions.ChronicleKind.FamilyBirth);
+            Assert.That(ChronicleWords.Line(ctx, birth), Is.EqualTo((baby.Female ? "Your daughter" : "Your son") + " Arjun was born."));
+            Assert.That(sim.State.Chronicle.Entries.Any(e => e.Kind == Sim.Core.Definitions.ChronicleKind.FirstChild), Is.False, "the town's first child is a settler's");
+            Citizen asha = Grown(sim, true, 23, "Asha");
+
+            SheetVm sheet = FounderSheet.Build(ctx);
+            int h = sheet.Lines.FindIndex(l => l.IsHeader && l.Label == "Your family");
+            FamilyTreeVm tree = sheet.Lines[h + 1].Tree;
+            Assert.That(tree, Is.Not.Null, "the tree first");
+            Assert.That(tree.Generations[0].Select(p => (p.Text, p.Icon, p.CitizenId, p.SpouseOfPrevious)), Is.EqualTo(new[]
+                { ("Ravi (you)", "portrait_founder", Citizen.FounderId, false), (TownWords.NameAgeFrom(ctx, wife), "portrait_wife", wife.Id, true) }), "you and your wife at the top");
+            Assert.That(tree.Generations[1].Select(p => p.CitizenId), Is.EquivalentTo(new[] { baby.Id, asha.Id }), "your children below");
+            Assert.That(tree.Generations.Count, Is.EqualTo(2));
+            foreach (Citizen c in FamilyRules.Members(sim))
+            {
+                LineVm row = sheet.Lines.Single(l => l.Opens.HasValue && l.Opens.Value.Kind == "Citizen" && l.Opens.Value.Id == c.Id);
+                Assert.That((row.Icon, row.Action.Label), Is.EqualTo((TownWords.Portrait(ctx, c), "See")));
+                Assert.That(CitizenSheet.Build(ctx, c.Id).Subtitle, Does.StartWith(FamilyCard.Relation(ctx, c)), "their card");
+            }
+            foreach (LineVm l in sheet.Lines.Skip(h).Where(l => l.WhyKey != null).TakeWhile(l => l.Label != "Today"))
+                Assert.That(WhyView.Build(ctx, l.WhyKey, l.WhyId).Value, Is.Not.Empty, l.Label + "'s Why?");
+            Assert.That((Row(sheet, "We'd like a child").WhyKey, Row(sheet, "Living costs").WhyKey), Is.EqualTo(("familyChild", "diet")));
+
+            asha.Match = CitizenRules.SeasonOf(sim, sim.State.Clock.SimTime);
+            int village = FamilyRules.MatchVillageOf(sim, asha);
+            Assert.That(sim.Execute(new AnswerMatch(sim.State.Clock.SimTime, asha.Id, true)).Accepted, Is.True);
+            var wed = sim.State.Chronicle.Entries.Single(e => e.Kind == Sim.Core.Definitions.ChronicleKind.FamilyWedding);
+            string line = "Asha married into a family in " + FamilyCard.VillageName(ctx, village) + ".";
+            Assert.That(ChronicleWords.Line(ctx, wed), Is.EqualTo(line), "by the name you gave");
+            Assert.That(FamilyCard.WeddingNews(ctx, asha.Id, village, asha.Name), Is.EqualTo(line.TrimEnd('.')).Or.EqualTo(line), "the away card's line");
+        }
     }
 }

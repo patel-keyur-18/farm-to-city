@@ -1026,7 +1026,7 @@ namespace Sim.View.Views
                     if (!fest && (c.Job == Sim.Core.People.CitizenJob.Hand || c.Job == Sim.Core.People.CitizenJob.Business || c.Labouring(ctx.Now))) continue; // at work
                     if (fest && (c.Job == Sim.Core.People.CitizenJob.Hand || StallKeeper(sim, c, map))) continue; // the hand is drawn as himself; a stall's keeper stays at his stall
                     if (map.People.Exists(p => p.Key == "pupil:" + c.Id)) continue; // at school
-                    if (Sim.Core.People.HouseholdRules.IsChild(sim, c)) { if (child == null) child = c; }
+                    if (Sim.Core.People.HouseholdRules.IsChild(sim, c)) { if (child == null && !Infant(sim, c)) child = c; }
                     else if (grown == null && (c.Female || Sim.Core.People.HouseholdRules.IsElder(sim, c))) grown = c;
                 }
                 foreach (Sim.Core.People.Citizen c in new[] { grown, child })
@@ -1038,6 +1038,56 @@ namespace Sim.View.Views
                         map.People.Add(vm);
                     }
             }
+        }
+
+        /// <summary>
+        /// The founder's family (spec 035 §7, AC-13), at his home by US-291's rhythm, as a town family is at theirs: by day one grown woman (or
+        /// an elder) and one child at home, a walk to the well or the shop, in at night and out of the rain. A grown member on your fields is
+        /// drawn at work there 7:00–19:00 like a labourer from town; the wife from 7:00 for her hours (4 h, 2 h while nursing). Whoever works
+        /// outside is away by day. Nobody works on a festival's day: everyone at home joins the crowd.
+        /// </summary>
+        private static void AddFamily(ViewContext ctx, MapVm map, List<int> fields, bool day, bool workersIn)
+        {
+            Simulation sim = ctx.Sim;
+            Sim.Core.People.CitizensState s = sim.State.Citizens;
+            Sim.Core.Definitions.FamilyDefs d = Sim.Core.People.FamilyRules.Defs(sim);
+            if (s == null || s.Family == null || d == null) return;
+            Building home = sim.State.Land.Buildings.Find(b => b.Id == s.Family.HomeId);
+            if (home == null) return;
+            IndoorsDef indoors = ctx.Ui.Indoors;
+            bool fest = Crowd(ctx, map), festDay = Sim.Core.Town.FestivalRules.IsDay(sim);
+            Sim.Core.People.Citizen grown = null, child = null;
+            int k = 0;
+            foreach (Sim.Core.People.Citizen c in Sim.Core.People.FamilyRules.Members(sim))
+            {
+                if (map.People.Exists(q => q.Key == "pupil:" + c.Id)) continue; // at school
+                bool young = Sim.Core.People.HouseholdRules.IsChild(sim, c), old = !c.Ageless && Sim.Core.People.HouseholdRules.IsElder(sim, c);
+                if (!young && !old && day && !festDay)
+                {
+                    if (c.FamilyWork == Sim.Core.People.FamilyWork.Outside) continue; // away at work
+                    long hours = c.Ageless ? ((Sim.Core.People.FamilyRules.Nursing(sim, c) ? d.NursingHours : d.WifeHours) * Sim.Core.Maths.Fixed.FromInt(3600)).RoundToLong() : 12 * 3600;
+                    if (c.FamilyWork == Sim.Core.People.FamilyWork.Fields && fields.Count > 0 && map.SecondOfDay < 7 * 3600 + hours)
+                    {
+                        if (workersIn) continue; // indoors till the storm, the heat or the frost passes
+                        var vm = new PersonVm { Key = "family:" + c.Id, Kind = PersonKind.Labourer, Female = c.Female, Look = Look(sim, c), HomeTile = home.TileId, HomeHut = home.Id };
+                        for (int i = 0; i < fields.Count; i++) vm.Patrol.Add(fields[(i + k) % fields.Count]);
+                        vm.TileId = vm.Patrol[0];
+                        map.People.Add(vm);
+                        k++;
+                        continue;
+                    }
+                }
+                if (young) { if (child == null && !Infant(sim, c)) child = c; }
+                else if (grown == null && (c.Female || old)) grown = c;
+            }
+            if (!fest && (MapIndoors.Night(indoors, map.Hour) || !MapIndoors.FamilyOut(indoors, map.Weather, map.HourStamp, s.Family.Id))) return;
+            foreach (Sim.Core.People.Citizen c in new[] { grown, child })
+                if (c != null)
+                {
+                    var vm = new PersonVm { Key = "citizen:" + c.Id, Kind = PersonKind.Citizen, Female = c.Female, TileId = home.TileId, HomeTile = home.TileId, HomeHut = home.Id, Look = Look(sim, c) };
+                    if (!fest && c == grown && MapIndoors.Errand(indoors, map.Weather, map.HourStamp, s.Family.Id)) Errand(ctx, map, vm, home.TileId);
+                    map.People.Add(vm);
+                }
         }
 
         /// <summary>
@@ -1193,9 +1243,15 @@ namespace Sim.View.Views
         /// <summary>The village's working day on the map, 7:00 to 19:00 (ADR 0083 §5): people are on the fields, or at home outside it.</summary>
         public static bool WorkingHours(long secondOfDay) { return secondOfDay >= 7 * 3600 && secondOfDay < 19 * 3600; }
 
+        /// <summary>A baby under this many life-years is carried indoors: never drawn walking about (the boy and girl figures are about 8).</summary>
+        public const int InfantYears = 2;
+
+        private static bool Infant(Simulation sim, Sim.Core.People.Citizen c) { return Sim.Core.People.CitizenRules.Age(sim, c) < InfantYears; }
+
         /// <summary>A citizen's sprite: a child, an elder, or a grown man or woman.</summary>
         public static string Look(Simulation sim, Sim.Core.People.Citizen c)
         {
+            if (c.Ageless) return "wife"; // the founder's wife, in her own saree (spec 035 G10, Preview 49)
             if (Sim.Core.People.HouseholdRules.IsChild(sim, c)) return c.Female ? "girl" : "boy";
             if (Sim.Core.People.HouseholdRules.IsElder(sim, c)) return c.Female ? "elder_f" : "elder_m";
             return c.Female ? "town_f" : "town_m";
@@ -1244,6 +1300,7 @@ namespace Sim.View.Views
             bool workersIn = MapIndoors.WorkersIn(d, map.Weather, map.Hour), outside = (!MapIndoors.Night(d, map.Hour) || Crowd(ctx, map)) && !workersIn; // a festival's evening: at the venue
             if (FestivalHours(ctx, map) && !Crowd(ctx, map)) outside = false; // a festival's day in the rain: nobody works, so the crowd waits at home (the founder still keeps a stall he runs)
             if ((outside || running.Count > 0) && !workersIn) map.People.Add(founder);
+            AddFamily(ctx, map, free.Count > 0 ? free : growing, day, workersIn);
             if (p == null) return;
             foreach (Sim.Core.People.Construction c in p.Constructions)
             {

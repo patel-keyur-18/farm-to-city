@@ -85,6 +85,21 @@ namespace Sim.View.Views
             return ctx.Strings.Get("family.matchNews", "name", c == null ? "" : TownWords.Name(ctx, c), "village", VillageName(ctx, e.Village));
         }
 
+        /// <summary>A grown child's wedding (§3.6), by the name you gave: "Arjun brought his bride home from Rampur", "Asha married into a family in Rampur".</summary>
+        public static string WeddingNews(ViewContext ctx, long citizenId, int village, int drawnName)
+        {
+            Citizen c = ctx.Sim.State.Citizens?.Citizen(citizenId);
+            string name = c != null ? TownWords.Name(ctx, c) : PeopleWords.Name(ctx, drawnName);
+            return ctx.Strings.Get(c != null && c.Female ? "chronicle.familyWedding.her" : "chronicle.familyWedding.his", "name", name, "village", VillageName(ctx, village));
+        }
+
+        /// <summary>A family member's portrait, else a townsperson's of their sex.</summary>
+        public static string Portrait(ViewContext ctx, long citizenId, bool female)
+        {
+            Citizen c = ctx.Sim.State.Citizens?.Citizen(citizenId);
+            return c != null ? TownWords.Portrait(ctx, c) : female ? "portrait_town_f" : "portrait_town_m";
+        }
+
         public static string VillageName(ViewContext ctx, int village) { return ctx.Strings.Get("village." + ctx.Sim.Config.Game.Population.Villages[village]); }
     }
 }

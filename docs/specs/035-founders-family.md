@@ -141,7 +141,7 @@ Daily pass, system Labour: the family's hours join the founder's (§3.3, §3.6);
 | | `birthSpacingSeasons` | int | 2 | 0–8 | |
 | | `maxChildren` | int | 3 | 0–8 | |
 | `strings/en.json` | Dadi's page `family.match.*` | | | | not a guide chapter: shown while the match is due, answered on its card (US-292) |
-| `chronicle.json` | kinds `founderWedding`, `familyBirth` (firsts once: `firstChild`) | | | | |
+| `chronicle.json` | kinds `founderWedding` (once), `familyBirth` and `familyWedding` (each one; the town's `firstChild` stays a settler's; US-295) | | | | |
 | `finance.json` | account 5295 *Weddings* | | | | outside farm profit |
 
 **New or changed state** (save schema 28; every new field hashed once used, so the goldens don't move):
@@ -212,7 +212,7 @@ You and your family
 +---------------------------------------------+
 ```
 
-A member's card is spec 014's citizen card (portrait, age, school or work, skills, traits, health, story, close family) with, for a grown member at home, **Our fields** / **Work outside**. The founder's household card draws its tree with the founder and his wife at the top. *Why?* rows: living costs (the scale), the family's hours on Care, a birth's chance, a grown child's outside pay. On the map the family lives at the founder's home by US-291's rhythm; a grown member on your fields is drawn working there 7:00–19:00 like a labourer from town (spec 014 §3.6).
+A member's card is spec 014's citizen card (portrait, age, school or work, skills, traits, health, story, close family) with, for a grown member at home, **Our fields** / **Work outside**. The founder's household card draws its tree with the founder and his wife at the top. *Why?* rows: living costs (the scale), the family's hours on Care, a birth's chance, a grown child's outside pay. On the map the family lives at the founder's home by US-291's rhythm; a grown member on your fields is drawn working there 7:00–19:00 like a labourer from town (spec 014 §3.6), the wife from 7:00 for her hours (4 h, 2 h while nursing); one who works outside is away by day; a baby under 2 is carried indoors, never drawn walking, in your family and the town's (US-295). The household's tree is the first thing in the Family section, you and your wife at the top (your place opens this sheet).
 
 ## 8. Acceptance criteria
 
@@ -232,7 +232,7 @@ A member's card is spec 014's citizen card (portrait, age, school or work, skill
 | AC-12 | *You and your family* shows the Family section, the switch, living costs with their *Why?*, each member opening their card with the work choice | `FamilyViewTests.Section`, `WhyTests.EveryNumberHasWhy` |
 | AC-13 | The family is drawn at the founder's home by US-291's rhythm, and a grown member on our fields at work 7:00–19:00 | `MapViewTests.FounderFamily` |
 | AC-14 | Every path of §3.8: no cost without a tap, a full home says so, a never-married town plays as before | `FamilyTests.EveryPath` |
-| AC-16 | The wife's 12 map pictures and her portrait exist, are drawn within spec 032 AC-1, and the map and every sheet that names her use them | `FarmArtTests.Wife`, `SpriteSizeCheck`, `PersonPicturesTests.Wife` |
+| AC-16 | The wife's 12 map pictures and her portrait exist, are drawn within spec 032 AC-1, and the map and every sheet that names her use them | `PeopleArtTests.Wife`, `PeopleArtTests.EveryPersonPictureIsRendered`, `SpriteSizeCheck` |
 | AC-15 | Editor check by scripted touch: the wedding, a birth and its name, a member's card and work choice, a match, the family on the map | test checklist `s37-founders-family.md` |
 
 ## 9. Balancing hooks

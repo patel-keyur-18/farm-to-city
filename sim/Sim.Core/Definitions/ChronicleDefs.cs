@@ -37,6 +37,15 @@ namespace Sim.Core.Definitions
 
         /// <summary>The founder's home is the next step (spec 034 §3.3, US-290): A the step.</summary>
         HomeBuilt = 24,
+
+        /// <summary>The founder's wedding (spec 035 §3.2, US-295), once: A the bride's village, B the wife.</summary>
+        FounderWedding = 25,
+
+        /// <summary>A birth in the founder's family (spec 035 §3.5), each one: A the drawn name, B the child.</summary>
+        FamilyBirth = 26,
+
+        /// <summary>A grown child's wedding (spec 035 §3.6), each one: A the village, B the child.</summary>
+        FamilyWedding = 27,
     }
 
     /// <summary>One kind of moment: its id (the string table's key is <c>chronicle.&lt;id&gt;</c>) and the icon its line shows.</summary>
@@ -53,7 +62,8 @@ namespace Sim.Core.Definitions
         {
             "founding", "hamlet", "village", "township", "firstSettler", "firstChild", "firstLiterateChild", "firstAdultReader", "firstFestival",
             "schoolOpened", "clinicBuilt", "roadBuilt", "firstOrchard", "firstProfit", "recordHarvest", "businessFounded", "businessSold",
-            "businessClosed", "fireSurvived", "epidemicSurvived", "loanCleared", "petitionKept", "story", "begins", "homeBuilt",
+            "businessClosed", "fireSurvived", "epidemicSurvived", "loanCleared", "petitionKept", "story", "begins", "homeBuilt", "founderWedding",
+            "familyBirth", "familyWedding",
         };
 
         /// <summary>Entries kept; the oldest repeating one goes first when full (the once-only kinds, the eras and the founding never go).</summary>
@@ -70,13 +80,16 @@ namespace Sim.Core.Definitions
         public IReadOnlyList<ChronicleKindDef> Kinds { get; internal set; }
 
         /// <summary>True for the fourteen kinds written once (§3.2): they are pinned.</summary>
-        public static bool Once(ChronicleKind k) { return k <= ChronicleKind.FirstProfit; }
+        public static bool Once(ChronicleKind k) { return k <= ChronicleKind.FirstProfit || k == ChronicleKind.FounderWedding; }
 
         /// <summary>True for the eight kinds that write at most one a season (§3.2).</summary>
         public static bool Repeats(ChronicleKind k) { return k >= ChronicleKind.RecordHarvest && k <= ChronicleKind.PetitionKept; }
 
         /// <summary>The kinds the cap never drops: the once-only ones and the line a Chronicle begins with.</summary>
-        public static bool Pinned(ChronicleKind k) { return Once(k) || k == ChronicleKind.Begins || k == ChronicleKind.HomeBuilt; } // three home lines at most
+        public static bool Pinned(ChronicleKind k) // three home lines at most; the family's few births and weddings (the home's room bounds them)
+        {
+            return Once(k) || k == ChronicleKind.Begins || k == ChronicleKind.HomeBuilt || k == ChronicleKind.FamilyBirth || k == ChronicleKind.FamilyWedding;
+        }
     }
 
     /// <summary>The four citizen arcs (spec 029 §3.6): the order is their priority when several steps fall on one close.</summary>

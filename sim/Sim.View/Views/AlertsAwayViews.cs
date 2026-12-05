@@ -630,7 +630,10 @@ namespace Sim.View.Views
                         rows.Add(Row(s.Get("away.town"), TownNews.Born(ctx, b.Name, b.Female, b.HouseholdId, b.MotherId), b.Female ? "portrait_girl" : "portrait_boy"));
                         break;
                     case MatchOffered mo: // a grown child's match (spec 035 §3.6): its card follows
-                        rows.Add(Row(s.Get("away.town"), FamilyCard.MatchNews(ctx, mo), "portrait_town_f"));
+                        rows.Add(Row(s.Get("away.town"), FamilyCard.MatchNews(ctx, mo), FamilyCard.Portrait(ctx, mo.CitizenId, false)));
+                        break;
+                    case CitizenMarried m when ctx.Sim.State.Citizens?.Family?.Id == m.HouseholdId: // your own child's wedding, by the name you gave
+                        rows.Add(Row(s.Get("away.town"), FamilyCard.WeddingNews(ctx, m.CitizenId, m.Village, m.Name), FamilyCard.Portrait(ctx, m.CitizenId, m.MovedAway)));
                         break;
                     case CitizenMarried m:
                         rows.Add(Row(s.Get("away.town"), TownNews.Married(ctx, m.Name, m.MovedAway, m.SpouseId, m.Village, m.HomeHouseholdId == m.HouseholdId ? 0 : m.HomeHouseholdId),

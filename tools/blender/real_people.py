@@ -19,9 +19,9 @@ HD = H / 6                     # a head: 6 heads tall
 HZ = H - HD * 0.52             # the head's centre
 HA, HB, HC = 0.0116, 0.0122, 0.0139   # the head's half width, half depth, half height
 
-MAP_KINDS = ("founder", "hand_m", "hand_f", "labourer_m", "labourer_f", "town_m", "town_f", "boy", "girl", "elder_m", "elder_f")
-WORK_KINDS = ("founder", "hand_m", "hand_f", "labourer_m", "labourer_f", "town_m", "town_f")
-PORTRAITS = ("founder", "hand_m", "hand_f", "labourer_m", "labourer_f", "town_m", "town_f", "boy", "girl", "elder_m", "elder_f",
+MAP_KINDS = ("founder", "hand_m", "hand_f", "labourer_m", "labourer_f", "town_m", "town_f", "boy", "girl", "elder_m", "elder_f", "wife")
+WORK_KINDS = ("founder", "hand_m", "hand_f", "labourer_m", "labourer_f", "town_m", "town_f", "wife")
+PORTRAITS = ("founder", "hand_m", "hand_f", "labourer_m", "labourer_f", "town_m", "town_f", "boy", "girl", "elder_m", "elder_f", "wife",
              "advisor_farm", "advisor_bank", "advisor_people", "advisor_planner")
 TURN = {"front": 30.0, "back": -115.0}   # degrees, the game's two facings
 PORTRAIT_TURN = 30.0
