@@ -47,7 +47,7 @@ Money in 1/100 coin; factors `Fixed`; seeded draws on the existing streams (Birt
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | When | From the Hamlet. Dadi's letter adds a page, "A match for you", the first time the town is in the Hamlet or later with the founder unmarried, then a card: the bride's name in a text box (a suggestion from the women's names in `people.json`, a dice), **Hold the wedding · {cost}** and **Not yet** | |
-| Not yet | Nothing happens; *You and your family* keeps a **Find a match** row that opens the same card at any time. Nothing is ever paid without a tap | |
+| Not yet | Nothing is paid. *You and your family* keeps a **Find a match** row that opens the same card at any time, and Dadi's page and the card come again a game year later (`matchAgainSeasons` 4 closes, 16 real days), after each **Not yet**, until he marries (the owner, G1). Nothing is ever paid without a tap | 4 seasons |
 | Cost | `weddingCost` × the price index, from the wallet into account **5295 Weddings** (outside farm profit, beside living costs). Too little cash: the button is locked, "Need {cost}"; no loan, no overdraft | 30,000 |
 | Older towns | A town loaded at schema 28 already in the Hamlet or later gets the letter's page and the card once | |
 | Event | `FounderMarried` (a Chronicle line, a toast) | |
@@ -133,6 +133,7 @@ Daily pass, system Labour: the family's hours join the founder's (§3.3, §3.6);
 | | `adultWeight`, `childWeight` | Fixed | 0.5, 0.3 | 0–1 | the living-cost scale |
 | | `wifeHours`, `nursingHours`, `grownHours` | Fixed (h a day) | 4, 2, 8 | 0–12 | |
 | | `nursingYears` | int | 1 | 0–5 | life-years |
+| | `matchAgainSeasons` | int | 4 | 1–16 | seasons until Dadi's match comes again after Not yet |
 | | `founderBirthChance` | Fixed | 0.35 | 0–1 | a season |
 | | `birthSpacingSeasons` | int | 2 | 0–8 | |
 | | `founderMaxChildren` | int | 3 | 0–8 | |
@@ -146,6 +147,7 @@ Daily pass, system Labour: the family's hours join the founder's (§3.3, §3.6);
 | --- | --- | --- | --- |
 | `FounderState` | `WifeId` | long | 0 until the wedding |
 | `FounderState` | `WantChild`, `LastBirthSeason` | bool, long | |
+| `FounderState` | `MatchAgainSeason` | long | the season the founder's match comes again after Not yet, or −1 |
 | `Household` | `Founder` | bool | the founder's household |
 | `Citizen` | `GivenName` | string | null unless the player named them |
 | `Citizen` | `Ageless` | bool | the wife |
@@ -158,6 +160,7 @@ Daily pass, system Labour: the family's hours join the founder's (§3.3, §3.6);
 | Command | Parameters | Validation and rejection reasons | Effect |
 | --- | --- | --- | --- |
 | `Marry` | bride's name | `EraLocked` (before the Hamlet), `AlreadyMarried`, `InvalidName`, `InsufficientFunds` | paid to 5295; the wife and the founder's household made; `WantChild` on |
+| `NotYet` | — | `NotOffered` (no page shown), `AlreadyMarried` | `MatchAgainSeason` = this season + `matchAgainSeasons` |
 | `SetWantChild` | on | `NotMarried` | the switch |
 | `NameChild` | citizen, name | `NotYourChild`, `AlreadyNamed`, `InvalidName` | `GivenName` set |
 | `SetFamilyWork` | citizen, work | `NotFamily`, `NotAdult` | from the next daily pass |
@@ -212,7 +215,7 @@ A member's card is spec 014's citizen card (portrait, age, school or work, skill
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | Given a Homestead town, `Marry` is refused `EraLocked`; in the Hamlet, Dadi's page and the card come once, Not yet pays nothing, and Hold pays 30,000 × index to 5295 and makes an ageless wife in a founder's household | `FamilyTests.Wedding`, `FamilyViewTests.MatchPage` |
+| AC-1 | Given a Homestead town, `Marry` is refused `EraLocked`; in the Hamlet, Dadi's page and the card come once, Not yet pays nothing and brings them again 4 season closes later, and Hold pays 30,000 × index to 5295 and makes an ageless wife in a founder's household | `FamilyTests.Wedding`, `FamilyViewTests.MatchPage` |
 | AC-2 | The wife adds 4 h × nutrition to the founder's own-fields labour (2 h while her youngest is under 1); the day-labour share takes the founder's hours only | `FamilyTests.WifeHours` |
 | AC-3 | Living costs at a close are the plan's cost × the scale (1 + 0.5 an adult + 0.3 a child) × index; the food allowance follows the scale | `FamilyTests.LivingScale` |
 | AC-4 | With the switch on and room, a birth comes with 0.35 a season, at least 2 seasons apart, at most 3 children; none with the switch off or no room; seeded, same seed same family | `FamilyTests.Births` |
@@ -239,7 +242,7 @@ A member's card is spec 014's citizen card (portrait, age, school or work, skill
 
 ## 10. Open questions (gaps, closed one per message)
 
-- **G1. When the founder marries.** Recommended: a match from the Hamlet through Dadi's letter, with Not yet always there (§3.2).
+- **G1. When the founder marries.** **Closed (owner, 2026-12-05): A.** A match from the Hamlet through Dadi's letter and a card; **Not yet** pays nothing, the *Find a match* row opens the card any time, and the page and card come again a game year (4 seasons) after each Not yet until he marries (§3.2).
 - **G2. The wedding's cost.** Recommended: 30,000 × index for every wedding in the family, only on Hold, to 5295 (§3.2, §3.6).
 - **G3. The wife's work.** Recommended: 4 h a day on your fields (2 h while nursing) (§3.3).
 - **G4. Living costs.** Recommended: the plan's cost × the OECD-modified scale, set at each close (§3.4).
