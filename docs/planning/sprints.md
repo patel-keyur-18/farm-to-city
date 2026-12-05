@@ -1344,4 +1344,4 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | US-288 | Names: the naming card, one paid rename each, the town's name everywhere, save schema 26 | [F21.5](features/F21.5-names-home-loader.md) | 6 | Must | Done (ADR 0208) |
 | US-289 | The loader: the splash off, the launch image, the panorama loader, the boot over frames, the catch-up in slices | [F21.5](features/F21.5-names-home-loader.md) | 7 | Must | Done (ADR 0209) |
 | US-290 | The founder's home: khaprail, pucca, haveli with cost and building time | [F21.5](features/F21.5-names-home-loader.md) | 8 | Must | Done (ADR 0210) |
-| US-291 | People indoors: night, weather and a daily rhythm | [F21.5](features/F21.5-names-home-loader.md) | 5 | Should | Backlog |
+| US-291 | People indoors: night, weather and a daily rhythm | [F21.5](features/F21.5-names-home-loader.md) | 5 | Should | Built (ADR 0211), awaiting approval |

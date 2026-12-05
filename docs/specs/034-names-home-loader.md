@@ -185,7 +185,7 @@ Previews before code: 44 the naming card (new town; rename with a price), 45 the
 | AC-12 | Given the Township, then the haveli is a project that waits for materials and builds in 96 h (144 h by a hired gang) | `HomeTests.Haveli` |
 | AC-13 | The home's book value adds each step's cost; it is never seized and never collateral; it is taxed by its step and can burn (ADR 0210) | `HomeTests.Books`, `HomeTests.Protected` |
 | AC-14 | Given a haveli in the Township, then Livability has a +5 row | `HomeTests.Livability`, `HomeViewTests.LivabilityRow` |
-| AC-15 | At 23:00 nobody is drawn outside, and at 21:00 only people at an open shop or a festival; at 12:00 in a storm nobody but labourers sheltering by your home, and the animals in their shed; at 12:00 on a clear day about one house in three has someone out; in a heatwave at 13:00 nobody but sheltering labourers | `MapViewTests.Indoors` |
+| AC-15 | At 23:00 nobody is drawn outside, and at 21:00 only people at an open shop or a festival; at 12:00 in a storm nobody but labourers sheltering by your home, and the animals in their shed; at 12:00 on a clear day about one house in three has someone out; in a heatwave at 13:00 nobody but sheltering labourers | `MapViewTests.Indoors`, `FestivalViewTests.Crowd_AtVenue` |
 | AC-16 | Every home step and its build site is drawn within spec 032 AC-1 | `FarmArtTests.FounderHomes`, `SpriteSizeCheck` |
 | AC-17 | Editor check by scripted touch: a new town named, a rename, the loader on a 72 h return, each home step built, a night and a storm on the map | test checklist `s36-names-home-loader.md` |
 
