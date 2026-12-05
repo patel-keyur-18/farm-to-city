@@ -1,6 +1,6 @@
 # 035. The founder's family
 
-- Status: Draft (2026-12-05). Gaps G1 to G10 (§10) are open, each with Claude's recommendation; they are closed with the owner one per message before any code
+- Status: In review (2026-12-05). Gaps G1 to G10 (§10) closed with the owner one per message; awaiting the owner's approval of the spec and the plan
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: The founder; Citizens and workforce (Population flows); Economy (Household spending); Time and world simulation (Life clock)
@@ -28,7 +28,7 @@ The founder marries, and his children are born, grow up, go to school, work besi
 - Your children at the tuition centre, college: backlog and Phase 4.
 - Dowry: never (illegal in India since 1961; the game does not model it).
 - Divorce, a child's or a young adult's death: never (spec 014 G7).
-- New art: the existing townspeople, children and elders (spec 032, ADR 0188) are used.
+- New art beyond the wife's own look (§3.3): the children, grown children, sons' wives and grandchildren use the existing boy, girl, town man and woman and elders (spec 032, ADR 0188).
 
 ## 3. Rules and formulas
 
@@ -62,6 +62,7 @@ Money in 1/100 coin; factors `Fixed`; seeded draws on the existing streams (Birt
 | Her work (the owner, G3) | A choice on her card, **Our fields** (the default) or **Home only**, changed any day (`SetFamilyWork`). Our fields: `wifeHours` a day on your own fields, × the founder's nutrition (spec 003 §3.11), added to the founder's own-fields labour (spec 003 §3.6). Home only: no hours on the fields; nothing else changes. The founder's day-labour share is his own hours only | 4 h |
 | A baby | On our fields, while her youngest child is under `nursingYears`, `nursingHours` instead | 1 life-year; 2 h |
 | Her name | Named on the wedding card (§3.7); no rename | |
+| Her look (the owner, G10) | A figure of her own, `wife`: the spec 032 people body in her own saree colours, rendered by `real_people.py` at 8× like every person (12 map pictures: front and back, stand, walk 0–3, work; and `portrait_wife`), within spec 032 AC-1; shown in Preview 49 before rendering | |
 
 ### 3.4 Living costs grow with the family (G4)
 
@@ -183,7 +184,7 @@ Daily pass, system Labour: the family's hours join the founder's (§3.3, §3.6);
 
 ## 7. UI
 
-Previews before UI code: **47** the letter's page and the wedding card; **48** *You and your family* with its Family section, a child's naming card, a member's card with the work choice, and a match card.
+Previews before UI code: **47** the letter's page and the wedding card; **48** *You and your family* with its Family section, a child's naming card, a member's card with the work choice, and a match card; **49** the wife's look (map and portrait) before rendering.
 
 ```
 You and your family
@@ -229,6 +230,7 @@ A member's card is spec 014's citizen card (portrait, age, school or work, skill
 | AC-12 | *You and your family* shows the Family section, the switch, living costs with their *Why?*, each member opening their card with the work choice | `FamilyViewTests.Section`, `WhyTests.EveryNumberHasWhy` |
 | AC-13 | The family is drawn at the founder's home by US-291's rhythm, and a grown member on our fields at work 7:00–19:00 | `MapViewTests.FounderFamily` |
 | AC-14 | Every path of §3.8: no cost without a tap, a full home says so, a never-married town plays as before | `FamilyTests.EveryPath` |
+| AC-16 | The wife's 12 map pictures and her portrait exist, are drawn within spec 032 AC-1, and the map and every sheet that names her use them | `FarmArtTests.Wife`, `SpriteSizeCheck`, `PersonPicturesTests.Wife` |
 | AC-15 | Editor check by scripted touch: the wedding, a birth and its name, a member's card and work choice, a match, the family on the map | test checklist `s37-founders-family.md` |
 
 ## 9. Balancing hooks
@@ -251,7 +253,7 @@ A member's card is spec 014's citizen card (portrait, age, school or work, skill
 - **G7. Grown children's work.** **Closed (owner, 2026-12-05): A.** Two choices on their card, **Our fields** (default, 8 h × nutrition × health, no wage) or **Work outside** (the outside rate into 4100); no Home only for them; hiring family for a wage is backlog (the business-tax loophole) (§3.6).
 - **G8. Grown children's weddings.** **Closed (owner, 2026-12-05): A.** A match at 0.25 a season from 22 to 30, asked by card (Hold 30,000 or Not yet); a son's bride joins your household (Hold locked with no room at home); a daughter marries into her husband's village and stays in the tree; grandchildren by spec 014's rule within the home's room, named by the draw; a joint family under one roof (§3.6).
 - **G9. Names.** **Closed (owner, 2026-12-05): A.** The player names the wife (on the wedding card) and each of his own children (a card at the birth, waiting on the return if born while away; unanswered, the suggestion stands), with spec 034's rules, free, no rename; sons' wives and grandchildren by the draw (§3.7).
-- **G10. Looks.** Recommended: the existing townspeople, children and elders and their portraits; no new art (§2, §7).
+- **G10. Looks.** **Closed (owner, 2026-12-05): B.** The wife gets a look of her own (`wife`: 12 map pictures and a portrait in her own saree colours, Preview 49 first, +2 points); everyone else in the family uses the existing art (§2, §3.3).
 
 ## 11. Cut first
 

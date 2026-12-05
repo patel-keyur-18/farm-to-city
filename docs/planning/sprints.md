@@ -1348,10 +1348,10 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 37 · Phase 3.5 · Ad hoc (the founder's family; spec 035; ADR 0207)
 
-- **Status:** Started 2026-12-05 on the owner's word (PR #47 merged as `ddd26846`). Spec 035 drafted; gaps G1–G10 are being closed with the owner one per message; no code until the spec and the plan are approved.
+- **Status:** Started 2026-12-05 on the owner's word (PR #47 merged as `ddd26846`). Spec 035 drafted; gaps G1–G10 closed with the owner one per message (2026-12-05); no code until the spec and the plan are approved.
 - **Branch:** `sprint/37-founders-family`, from `main` after PR #47 (`ddd26846`)
 - **Goal:** The founder marries in the Hamlet (his wife ageless with him), and his children are real citizens: born by the family's wish within the home's room, named by the player, at the village school, then working on the fields or outside and marrying. Living costs grow with the family. Save schema 28; goldens unchanged (new fields hashed once used).
-- **Points:** 20 = US-292 6, US-293 5, US-294 5, US-295 4
+- **Points:** 22 = US-292 6, US-293 5, US-294 5, US-295 6
 - **Spec:** 035 (draft, in review)
 - **Device build:** none; the Phase 3.5 Development build is Sprint 38
 - **Milestone and labels:** `Phase 3.5 · Ad hoc`; labels set from what the pull request holds
@@ -1361,5 +1361,5 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | US-292 | The wedding and the wife: Dadi's match, the ageless wife, her hours, the living-cost scale, save schema 28 | [F21.6](features/F21.6-founders-family.md) | 6 | Must | To do |
 | US-293 | Children: the wish switch, births within the home's room, the naming card, school | [F21.6](features/F21.6-founders-family.md) | 5 | Must | To do |
 | US-294 | Grown children: work, matches and weddings, grandchildren | [F21.6](features/F21.6-founders-family.md) | 5 | Should | To do |
-| US-295 | The family on screen: the Family section, cards and tree, the map, the Chronicle | [F21.6](features/F21.6-founders-family.md) | 4 | Must | To do |
+| US-295 | The family on screen: the wife's own look, the Family section, cards and tree, the map, the Chronicle | [F21.6](features/F21.6-founders-family.md) | 6 | Must | To do |
 
