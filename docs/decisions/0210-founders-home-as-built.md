@@ -1,7 +1,7 @@
 # 0210. US-290 the founder's home as built
 
 - **Date:** 2026-12-05
-- **Status:** Accepted (built from Preview 46, approved by the owner 2026-12-04; the story awaits the owner's approval)
+- **Status:** Accepted (built from Preview 46, approved by the owner 2026-12-04; the story approved by the owner 2026-12-05)
 - **Spec:** 034 §3.3, §4, §5, AC-10 to AC-16; ADR 0030, 0129, 0131, 0145, 0148, 0149, 0191, 0192, 0207
 
 ## Context
