@@ -245,7 +245,7 @@ A member's card is spec 014's citizen card (portrait, age, school or work, skill
 - **G1. When the founder marries.** **Closed (owner, 2026-12-05): A.** A match from the Hamlet through Dadi's letter and a card; **Not yet** pays nothing, the *Find a match* row opens the card any time, and the page and card come again a game year (4 seasons) after each Not yet until he marries (§3.2).
 - **G2. The wedding's cost.** **Closed (owner, 2026-12-05): A.** One cost for every wedding in the family, the founder's and each grown child's: `weddingCost` 30,000 × index, paid only on **Hold the wedding**, into 5295 *Weddings* (outside farm profit); locked with too little cash, no loan or overdraft; no dowry (§3.2, §3.6).
 - **G3. The wife's work.** **Closed (owner, 2026-12-05): A with a choice.** On her card, **Our fields** (default: 4 h a day, 2 h while nursing) or **Home only** (no hours); the player picks (§3.3).
-- **G4. Living costs.** Recommended: the plan's cost × the OECD-modified scale, set at each close (§3.4).
+- **G4. Living costs.** **Closed (owner, 2026-12-05): A.** The plan's cost × the OECD-modified scale (the founder 1, each other adult 0.5, each child 0.3) × index, set at each close; the food allowance follows the scale (§3.4).
 - **G5. Births.** Recommended: a *We'd like a child* switch, 0.35 a season, 2 seasons apart, at most 3, within the home's room (§3.5).
 - **G6. How the family counts.** Recommended: in the population and literacy, not in the gates' households or town happiness (§3.1).
 - **G7. Grown children's work.** Recommended: our fields or outside; not hired for a wage (backlog) (§3.6).
