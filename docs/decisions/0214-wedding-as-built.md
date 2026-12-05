@@ -1,7 +1,7 @@
 # 0214. US-292 the wedding and the wife as built
 
 - **Date:** 2026-12-05
-- **Status:** Proposed (accepted with the owner's approval of US-292)
+- **Status:** Accepted (the owner approved US-292, 2026-12-05)
 - **Spec:** 035 §3.1 to §3.4, AC-1 to AC-3, AC-9 to AC-11; ADR 0213
 
 ## Context
