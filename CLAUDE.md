@@ -332,6 +332,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0217 | US-295 the family on screen as built: the wife's own look (Preview 49 B: a turmeric-yellow saree, red border and blouse, sindoor; 12 map pictures and a portrait), the household's tree first in *Your family* (you at the top), the family on the map (at work like a town labourer, the wife for her hours, home by US-291's rhythm), a baby under 2 never drawn walking, the Chronicle's `founderWedding`, `familyBirth` and `familyWedding` |
 | 0218 | Sprint 37 balance: the archetypes marry (Dadi's match with 1,50,000 spare) and send grown members to work outside; ADR 0016's rule 1.178 at 200 seeds (1.121 before, headroom flagged); the family −2 to −9% of net worth at year 8 and +6 to +16% at year 16; no money loop |
 | 0219 | Sprint 37 independent review (Opus 5.5): no blocker; given names in the stories, Almanac and town news, the family's *Why?* in words and on a married town, Care's *Why?* names each family member, one jobs count for the Town sheet, stale docs and three edge cases fixed; the default Our fields and the wife's literacy flagged to the owner |
+| 0220 | The owner's picks on ADR 0219's flags: Our fields says when your fields have all the hands they need ("his hours add little. Work outside pays."), words only; the wife's schooling drawn at the wedding as a son's bride's (0.60) |
 
 ## Current status
 

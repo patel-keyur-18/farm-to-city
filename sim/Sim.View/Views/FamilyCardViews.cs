@@ -68,9 +68,23 @@ namespace Sim.View.Views
             vm.Lines.Add(LineVm.Header(s.Get("family.workHeader." + g)));
             string fields = c.Ageless ? s.Get("family.fieldsWife", "hours", FamilyView.Hours(ctx, FamilyRules.Nursing(sim, c) ? d.NursingHours : d.WifeHours))
                 : s.Get("family.fieldsValue." + g, "hours", FamilyView.Hours(ctx, d.GrownHours));
-            vm.Lines.Add(Choice(ctx, c, FamilyWork.Fields, s.Get("family.fields"), fields, "familyFields"));
+            LineVm onFields = Choice(ctx, c, FamilyWork.Fields, s.Get("family.fields"), fields, "familyFields");
+            onFields.Note = FieldsFull(ctx, c);
+            vm.Lines.Add(onFields);
             if (c.Ageless) vm.Lines.Add(Choice(ctx, c, FamilyWork.Home, s.Get("family.home"), s.Get("family.homeValue"), null));
             else vm.Lines.Add(Choice(ctx, c, FamilyWork.Outside, s.Get("family.outside"), s.Get("family.outsideValue", "pay", ctx.Fmt.Amount(OutsidePay(ctx, c))), "familyOutside"));
+        }
+
+        /// <summary>
+        /// "Your fields have all the hands they need now, so his hours add little": Care is met without this member (ADR 0220). Care beyond the
+        /// need adds at most a tenth, so a member there earns the family little; null when the fields need them.
+        /// </summary>
+        public static string FieldsFull(ViewContext ctx, Citizen c)
+        {
+            Simulation sim = ctx.Sim;
+            Sim.Core.Maths.Fixed others = Sim.Core.People.PeopleRules.CareSupply(sim) - FamilyRules.MemberHours(sim, c) * Sim.Core.Farm.FounderRules.Nutrition(sim);
+            if (others < Sim.Core.Farm.FarmRules.LabourDemand(sim)) return null;
+            return ctx.Strings.Get(c.Ageless ? "family.fieldsFull.wife" : c.Female ? "family.fieldsFull.her" : "family.fieldsFull.his");
         }
 
         private static LineVm Choice(ViewContext ctx, Citizen c, FamilyWork work, string label, string value, string why)

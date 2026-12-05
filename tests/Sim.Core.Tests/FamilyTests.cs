@@ -162,7 +162,7 @@ namespace Sim.Core.Tests
             Citizen wife = FamilyRules.Wife(sim);
             Assert.That(sim.State.Citizens.Population, Is.EqualTo(people + 1), "Your people");
             SchoolRules.Literacy(sim, out int literate2, out int counted2);
-            Assert.That((literate2, counted2), Is.EqualTo((literate, counted + 1)), "counted in literacy");
+            Assert.That((literate2, counted2), Is.EqualTo((literate + (wife.Literate ? 1 : 0), counted + 1)), "counted in literacy, as she can read or not");
             Assert.That(EraRules.Households(sim), Is.EqualTo(households), "not one of the gates' households");
             Assert.That(sim.State.Citizens.Households.Contains(sim.State.Citizens.Family), Is.False);
             Assert.That(HappinessRules.Town(sim), Is.EqualTo(happiness), "not in town happiness");
@@ -173,6 +173,25 @@ namespace Sim.Core.Tests
             Assert.That(HouseholdRules.EmploymentRate(sim), Is.EqualTo(Fixed.One), "her work on your fields is a town job");
             wife.FamilyWork = FamilyWork.Home;
             Assert.That(HouseholdRules.EmploymentRate(sim), Is.EqualTo(Fixed.Zero), "at home: no job");
+        }
+
+        // ADR 0220: the wife's schooling is drawn as a son's bride's (spec 014's primaryEducationShare, 0.60), so some wives can read and
+        // some can't; the same seed gives the same wife.
+        [Test]
+        public void WifeSchooling()
+        {
+            int literate = 0, towns = 40;
+            for (ulong seed = 1; seed <= (ulong)towns; seed++)
+            {
+                Simulation sim = Start(seed: seed);
+                Ok(sim, new NameTown(Now(sim), "Ravi", "Kesarpur"));
+                EquipmentTests.Era(sim, "hamlet");
+                Ok(sim, new Marry(Now(sim), "Sita"));
+                if (FamilyRules.Wife(sim).Literate) literate++;
+            }
+            Assert.That(literate, Is.InRange(towns * 4 / 10, towns * 8 / 10), "about 60% of wives can read");
+            Simulation again = Married();
+            Assert.That(FamilyRules.Wife(again).Education, Is.EqualTo(FamilyRules.Wife(Married()).Education), "same seed, same wife");
         }
 
         // AC-10: the wife never ages or dies; the founder stays outside the citizens.

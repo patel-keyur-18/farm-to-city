@@ -181,6 +181,28 @@ namespace Sim.View.Tests
                 { ("Your son", "Father"), ("Your grandson", "Grandfather"), ("Your son's wife", "Father-in-law"), ("Your grandson's wife", "Grandfather-in-law") }));
         }
 
+        // ADR 0220: with your fields fully looked after without her, Our fields says her hours add little (on her card's choice and her row);
+        // once the crops need her, the line goes.
+        [Test]
+        public void FieldsFull()
+        {
+            Simulation sim = Hamlet();
+            ViewContext ctx = ViewKit2.Context(sim);
+            Assert.That(sim.Execute(new Marry(sim.State.Clock.SimTime, "Sita")).Accepted, Is.True);
+            Citizen wife = FamilyRules.Wife(sim);
+            const string full = "Your fields have all the hands they need now, so her hours add little.";
+            Assert.That(CitizenSheet.Build(ctx, wife.Id).Lines.Single(l => l.Label == "Our fields").Note, Is.EqualTo(full), "nothing growing: nothing needs her");
+            Assert.That(Row(FounderSheet.Build(ctx), "Sita, your wife").Note, Is.EqualTo(full));
+
+            foreach (Sim.Core.Land.Tile t in sim.State.Land.Tiles)
+                if (t.Terrain == Sim.Core.Definitions.Terrain.Farm && sim.State.Land.Parcels[t.ParcelId].Owned)
+                    sim.Execute(new Sow(sim.State.Clock.SimTime, t.Id, "radish", Sim.Core.Farm.SeedSource.Certified, "none"));
+            Fixed others = PeopleRules.CareSupply(sim) - FamilyRules.MemberHours(sim, wife) * FounderRules.Nutrition(sim);
+            Assert.That(others, Is.LessThan(Sim.Core.Farm.FarmRules.LabourDemand(sim)), "the crops need more than you and your hands give");
+            Assert.That(CitizenSheet.Build(ctx, wife.Id).Lines.Single(l => l.Label == "Our fields").Note, Is.Null, "her hours count now");
+            Assert.That(Row(FounderSheet.Build(ctx), "Sita, your wife").Note, Is.Null);
+        }
+
         // The Town sheet counts your family as its Why? does (Sprint 37 review): the work row and the employment rate from one count.
         [Test]
         public void TownCountsFamily()

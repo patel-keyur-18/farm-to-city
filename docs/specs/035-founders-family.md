@@ -62,6 +62,8 @@ Money in 1/100 coin; factors `Fixed`; seeded draws on the existing streams (Birt
 | Her work (the owner, G3) | A choice on her card, **Our fields** (the default) or **Home only**, changed any day (`SetFamilyWork`). Our fields: `wifeHours` a day on your own fields, × the founder's nutrition (spec 003 §3.11), added to the founder's own-fields labour (spec 003 §3.6). Home only: no hours on the fields; nothing else changes. The founder's day-labour share is his own hours only | 4 h |
 | A baby | On our fields, while her youngest child is under `nursingYears`, `nursingHours` instead | 1 life-year; 2 h |
 | Her name | Named on the wedding card (§3.7); no rename | |
+| Her schooling (ADR 0220) | Drawn at the wedding as a son's bride's is (spec 014's `primaryEducationShare`): she can read or not, counted in literacy either way; she can join the adult class | 0.60 |
+| Fields full (ADR 0220) | When Care is met without a member, **Our fields** says so on their card's choice and their row: "Your fields have all the hands they need now, so his hours add little. Work outside pays." Words only: no rule changes | |
 | Her look (the owner, G10) | A figure of her own, `wife`: the spec 032 people body in her own saree colours, rendered by `real_people.py` at 8× like every person (12 map pictures: front and back, stand, walk 0–3, work; and `portrait_wife`), within spec 032 AC-1; shown in Preview 49 before rendering | |
 
 ### 3.4 Living costs grow with the family (G4)

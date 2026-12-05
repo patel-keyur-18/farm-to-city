@@ -52,9 +52,10 @@
 | 12 | The map at 10:00 with your wife and a son on your fields | Your wife in her yellow saree at work beside the hand, your son on the next field. Someone working outside isn't drawn | | Editor ✓ (`s37-295-1.png`) |
 | 13 | The map after your wife's hours, and in the evening | Your wife at home by the door; a baby under 2 not drawn; everyone in after 19:00 | | Editor ✓ (`s37-295-2.png`) |
 | 14 | Menu → Chronicle | "You married {wife} of {village}." and "Your son {name} was born." | | Editor ✓ (`s37-295-5.png`) |
-| 15 | Judge your wife's look on the real screen at the default zoom | She reads apart from the hand and the townswomen; the saree and sindoor look right | **Device only** | |
-| 16 | Developer panel → frame check at the default view | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms | **Device only** | |
-| 17 | Developer panel → **Golden replays** | ALL PASS (the family's fields are hashed only once used) | **Device only** | |
+| 15 | With nothing much growing, open your wife's card (or a grown son's) | Under **Our fields**: "Your fields have all the hands they need now, so her hours add little." (a son's adds "Work outside pays."); it goes once your crops need them | | Editor ✓ (`s37-220-1.png`, `s37-220-2.png`) |
+| 16 | Judge your wife's look on the real screen at the default zoom | She reads apart from the hand and the townswomen; the saree and sindoor look right | **Device only** | |
+| 17 | Developer panel → frame check at the default view | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms | **Device only** | |
+| 18 | Developer panel → **Golden replays** | ALL PASS (the family's fields are hashed only once used) | **Device only** | |
 
 ## What to report
 

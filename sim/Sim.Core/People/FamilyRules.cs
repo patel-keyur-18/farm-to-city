@@ -143,6 +143,8 @@ namespace Sim.Core.People
                 Id = id, Name = PopulationRules.Name(sim, RngStream.Births, id, true), GivenName = bride, Female = true, Ageless = true,
                 BornSeason = CitizenRules.BornFor(sim, Defs(sim).WifeAge), Health = Fixed.One, Spouse = 0, Village = village,
                 Skill = CitizenRules.DrawFarming(sim, id), Crafting = CitizenRules.DrawCrafting(sim, id),
+                // Her schooling as a son's bride's (spec 014's share, ADR 0220): her own draw, so no other roll moves.
+                Education = Rng.Chance(PopulationRules.Roll(sim, RngStream.Births, id, PopulationRules.EducationKey, 0), sim.Config.Game.Population.PrimaryEducationShare) ? 1 : 0,
             };
             PopulationRules.Traits(sim, RngStream.Births, wife);
             wife.Story.Add(new StoryLine(StoryKind.Married, t, Citizen.FounderId));

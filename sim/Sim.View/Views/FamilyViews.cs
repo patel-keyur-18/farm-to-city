@@ -69,6 +69,7 @@ namespace Sim.View.Views
                     : s.Get("family.member", "name", TownWords.Name(ctx, c), "age", ctx.Fmt.Integer(CitizenRules.Age(sim, c)));
                 vm.Lines.Add(new LineVm(label, Doing(ctx, c), DoingWhy(ctx, c), c.Id)
                 {
+                    Note = DoingWhy(ctx, c) == "familyFields" ? FamilyCard.FieldsFull(ctx, c) : null,
                     Icon = TownWords.Portrait(ctx, c), Opens = new SheetRequest("Citizen", c.Id),
                     Action = ActionVm.Open("citizen:" + c.Id, s.Get("action.see"), new SheetRequest("Citizen", c.Id)),
                 });

@@ -51,6 +51,9 @@ Each finding fixed has a test that fails when the fix is undone. I checked them 
 
 ## Flagged to the owner
 
+The owner took both recommendations on 2026-12-05 (A and A). They were built before Sprint 38: see ADR 0220.
+
+
 - **The default "Our fields"** (finding 4). ADR 0218 measured a family left on the default:
   - at year 16 it costs 12–24% of net worth;
   - with grown members working outside, it gains 6–16%.
