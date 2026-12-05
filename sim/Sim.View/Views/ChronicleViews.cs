@@ -138,6 +138,14 @@ namespace Sim.View.Views
     {
         public const string Kind = "Chronicle", Almanacs = "almanacs", Why = "chronicle";
 
+        /// <summary>The entry's picture: its kind's, except a home step, which shows that step (US-290: one hut icon for every step read as the same house).</summary>
+        internal static string Icon(ViewContext ctx, ChronicleEntry e)
+        {
+            var steps = ctx.Sim.Config.Game.Home?.Steps;
+            if (e.Kind == ChronicleKind.HomeBuilt && steps != null && e.A >= 0 && e.A < steps.Count) return HomeView.StepPicture(steps[(int)e.A]);
+            return ctx.Sim.Config.Game.Chronicle.Kinds[(int)e.Kind].Icon;
+        }
+
         public static SheetVm Build(ViewContext ctx, string tab = null)
         {
             var s = ctx.Strings;
@@ -162,7 +170,7 @@ namespace Sim.View.Views
                 ChronicleEntry e = c.Entries[i];
                 string y = ChronicleWords.Year(ctx, e.At);
                 if (y != year) { vm.Lines.Add(LineVm.Header(y)); year = y; }
-                var line = new LineVm(ChronicleWords.Line(ctx, e), null, ChronicleWords.HasWhy(e) ? Why : null, i) { Icon = ctx.Sim.Config.Game.Chronicle.Kinds[(int)e.Kind].Icon, Note = ChronicleWords.Date(ctx, e.At) };
+                var line = new LineVm(ChronicleWords.Line(ctx, e), null, ChronicleWords.HasWhy(e) ? Why : null, i) { Icon = Icon(ctx, e), Note = ChronicleWords.Date(ctx, e.At) };
                 vm.Lines.Add(line);
             }
             if (c.Entries.Count == 0) vm.Lines.Add(new LineVm(ctx.Strings.Get("chronicle.empty"), null));

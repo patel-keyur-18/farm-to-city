@@ -124,7 +124,8 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             HomeDefs d = HomeRules.Def(sim);
             HomeStepDef step = d.Steps[(int)id];
-            WhyVm vm = New(ctx, "home.why.title", HomeView.Numbers(ctx, step), "home", s.Get("home.step." + id));
+            // The headline is one short figure (a long one ran over the title): the book value of the home lived in, the price of the next step.
+            WhyVm vm = New(ctx, "home.why.title", null, "home", s.Get("home.step." + id));
             Row(vm, ctx, "home.why.store", ctx.Fmt.Kg(step.StoreCapacityKg * 1000));
             Row(vm, ctx, "home.why.rest", ctx.Fmt.Percent(step.RestRecovery));
             Row(vm, ctx, "home.why.beds", ctx.Fmt.Integer(step.GardenBeds));
@@ -132,7 +133,7 @@ namespace Sim.View.Views
             if (id == HomeRules.StepIndex(sim))
             {
                 Sim.Core.Land.Building hut = HomeRules.Hut(sim);
-                if (hut != null) Row(vm, ctx, "home.why.book", ctx.Fmt.Coins(hut.BookValue));
+                if (hut != null) { Row(vm, ctx, "home.why.book", ctx.Fmt.Coins(hut.BookValue)); vm.Value = ctx.Fmt.Coins(hut.BookValue); }
                 Text(vm, ctx, "home.why.now");
             }
             else if (id == HomeRules.StepIndex(sim) + 1 && !HomeRules.Building(sim) && (!step.IsProject || ConstructionRules.On(sim)))
@@ -149,6 +150,7 @@ namespace Sim.View.Views
                     if (q.KilnBricks > 0) Row(vm, ctx, "home.why.kiln", "−" + ctx.Fmt.Coins(q.TraderPrice - q.KilnCost), "n", ctx.Fmt.Integer(q.KilnBricks));
                 }
                 Row(vm, ctx, "home.why.cost", ctx.Fmt.Coins(q.Cost));
+                vm.Value = ctx.Fmt.Coins(q.Cost);
                 Row(vm, ctx, "home.why.hours", ctx.Fmt.Integer(q.Hours));
                 Text(vm, ctx, step.IsProject ? "home.why.project" : "home.why.paidStep");
             }

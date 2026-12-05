@@ -56,6 +56,8 @@ namespace Sim.View.Tests
             Assert.That(HomeView.Picture(sim), Is.EqualTo("home_khaprail_building"));
             sim.AdvanceTo(sim.State.Farm.Founder.HomeBuildReadyAt + 60);
             Assert.That(HomeView.Picture(sim), Is.EqualTo("home_khaprail"));
+            LineVm built = ChronicleSheet.Build(ctx).Lines.Single(l => l.Label == "Your khaprail house is built.");
+            Assert.That(built.Icon, Is.EqualTo("home_khaprail"), "the Chronicle shows the step built, not one hut for every step");
             rows = Home(ctx);
             Assert.That(rows[1].Label, Is.EqualTo("Pucca brick house"));
             Assert.That(rows[1].Note, Does.StartWith("8,000 bricks in the price"));
@@ -80,9 +82,12 @@ namespace Sim.View.Tests
                 WhyVm why = WhyView.Build(ctx, "home", i);
                 Assert.That(why.Rows.Count, Is.GreaterThanOrEqualTo(3), "store, rest and beds");
                 Assert.That(why.Footnote, Is.Not.Empty);
+                Assert.That(why.Value == null || !why.Value.Contains("·"), Is.True, "the headline is one short figure, not the row of numbers (it ran over the title)");
             }
             WhyVm next = WhyView.Build(ctx, "home", 1);
             Assert.That(next.Rows.Any(r => r.Label == "You pay now" && r.Value == "45,000 coins"), Is.True, string.Join(" | ", next.Rows.Select(r => r.Label + "=" + r.Value)));
+            Assert.That(next.Value, Is.EqualTo("45,000 coins"), "the next step's headline is its price");
+            Assert.That(WhyView.Build(ctx, "home", 0).Value, Is.EqualTo(ctx.Fmt.Coins(HomeRules.Hut(sim).BookValue)), "the home lived in: its book value");
             WhyVm store = WhyView.Build(ctx, "store", 0);
             Assert.That(store.Rows.Any(r => r.Label == "Your hut holds" && r.Value == "2,000 kg"), Is.True, string.Join(" | ", store.Rows.Select(r => r.Label + "=" + r.Value)));
         }
