@@ -1,7 +1,7 @@
 # 0213. Spec 035: the founder's family
 
 - **Date:** 2026-12-05
-- **Status:** Proposed (ten gaps closed with the owner one per message, 2026-12-05); accepted when the owner approves spec 035
+- **Status:** Accepted (the owner approved spec 035 and the plan, 2026-12-05; ten gaps closed one per message)
 - **Amends:** ADR 0003 (the founder marries; his children are citizens; still no succession)
 - **Related:** ADR 0010, 0063, 0070, 0077, 0097, 0120, 0188, 0207 (option B), 0208, 0210, 0211
 - **Spec:** 035

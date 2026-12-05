@@ -1,6 +1,6 @@
 # 035. The founder's family
 
-- Status: In review (2026-12-05). Gaps G1 to G10 (§10) closed with the owner one per message; awaiting the owner's approval of the spec and the plan
+- Status: Approved (the owner, 2026-12-05; gaps G1 to G10 closed one per message, §10; ADR 0213)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: The founder; Citizens and workforce (Population flows); Economy (Household spending); Time and world simulation (Life clock)
