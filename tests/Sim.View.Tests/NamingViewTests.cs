@@ -26,7 +26,7 @@ namespace Sim.View.Tests
             sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Posting(Account.LivingCosts, spend), new Posting(Account.Cash, -spend));
         }
 
-        // AC-1 (GuideViewTests.NamingBeforeLetter in the spec): the card offers a suggestion in each box and Start at once; the letter greets by name.
+        // AC-1: the card offers a suggestion in each box and Start at once; the letter greets by name.
         [Test]
         public void NamingBeforeLetter()
         {
@@ -59,7 +59,7 @@ namespace Sim.View.Tests
             Assert.That(card.CanSubmit, Is.False);
         }
 
-        // AC-3 (SettingsViewTests.TownNameDiffers): the other town's name can't be taken, capitals ignored.
+        // AC-3: the other town's name can't be taken, capitals ignored, and is never the card's suggestion (the sprint's review).
         [Test]
         public void TownNameDiffers()
         {
@@ -73,6 +73,14 @@ namespace Sim.View.Tests
             card.Fields[1].Value = "Neelgaon";
             NamingCard.Check(ctx, card);
             Assert.That((card.Fields[1].Error, card.CanSubmit), Is.EqualTo(((string)null, true)));
+
+            // The other town already holds this town's first suggestion: the card suggests the next one and opens ready.
+            ViewContext alone = ViewKit2.Context(ctx.Sim);
+            string first = NamingCard.Suggest(alone, NamingCard.TownField, 0);
+            ctx.Towns = new[] { new TownInfo { Slot = 1, Exists = true, Open = true }, new TownInfo { Slot = 2, Exists = true, Name = first.ToUpperInvariant() } };
+            card = NamingCard.New(ctx);
+            NamingCard.Check(ctx, card);
+            Assert.That((card.Fields[1].Value == first, card.Fields[1].Error, card.CanSubmit), Is.EqualTo((false, (string)null, true)));
         }
 
         // AC-4 on screen: the rename row's price, "Need …" when short, "Name set for good" once used; the card's price on its button.
@@ -104,7 +112,7 @@ namespace Sim.View.Tests
             Assert.That(town.CanSubmit, Is.False, "never on credit");
         }
 
-        // AC-6 (SettingsViewTests.Towns, HudViewTests.TownName, NotificationPlannerTests.TownName): the name everywhere "Town 1" showed.
+        // AC-6: the name everywhere "Town 1" showed.
         [Test]
         public void NameEverywhere()
         {

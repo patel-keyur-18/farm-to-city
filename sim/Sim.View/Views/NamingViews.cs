@@ -110,7 +110,16 @@ namespace Sim.View.Views
         {
             GameDefs g = ctx.Sim.Config.Game;
             if (field == TownField)
-                return g.Naming.TownSuggestions[NamingRules.Suggestion(ctx.Sim.State.Seed, 1, roll, g.Naming.TownSuggestions.Count)];
+            {
+                // Never the other town's name (the card would open refusing its own suggestion): the next roll instead.
+                string other = SettingsSheet.OtherTownName(ctx), town = null;
+                for (int i = 0; i < g.Naming.TownSuggestions.Count; i++)
+                {
+                    town = g.Naming.TownSuggestions[NamingRules.Suggestion(ctx.Sim.State.Seed, 1, roll + i, g.Naming.TownSuggestions.Count)];
+                    if (other == null || !string.Equals(town, other, System.StringComparison.OrdinalIgnoreCase)) break;
+                }
+                return town;
+            }
             var men = new List<string>();
             foreach (NameDef n in g.People.Names) if (!n.Female) men.Add(ctx.Strings.Get(n.NameKey));
             return men[NamingRules.Suggestion(ctx.Sim.State.Seed, 0, roll, men.Count)];

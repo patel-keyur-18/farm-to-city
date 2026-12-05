@@ -114,8 +114,19 @@ namespace Sim.Core.Tests
             Assert.That(sim.Execute(new UpgradeHome(Now(sim))).Reason, Is.EqualTo(RejectReason.HomeBuilding));
             sim.AdvanceTo(start + 96 * Hour + 60);
             Assert.That(HomeRules.StepIndex(sim), Is.EqualTo(2), "16,000 bricks are more than the trader's day: it waits for them");
-            for (int d = 0; d < 40 && HomeRules.StepIndex(sim) < 3; d++) sim.AdvanceTo(Now(sim) + 24 * Hour);
+            long working = -1, ready = -1;
+            bool gang = p.Gang;
+            for (int h = 0; h < 40 * 24 && HomeRules.StepIndex(sim) < 3; h++)
+            {
+                sim.AdvanceTo(Now(sim) + Hour);
+                BuildProject now = HomeRules.Project(sim);
+                if (now != null && now.Working && working < 0) { working = now.StartedAt; ready = now.ReadyAt; }
+            }
             Assert.That(HomeRules.StepIndex(sim), Is.EqualTo(3), "built");
+            // Its hours count once the materials are in: 96 h for your masons, 144 h (1.5×) for a hired gang (the sprint's review).
+            Assert.That(working, Is.GreaterThan(start), "it waited for its materials");
+            Assert.That(ready - working, Is.EqualTo((gang ? 144 : 96) * Hour));
+            Assert.That(q.Hours, Is.EqualTo(gang ? 144 : 96));
             Assert.That(HomeRules.Building(sim), Is.False);
             Assert.That(HomeRules.Check(sim, out _), Is.EqualTo(HomeWhy.TopStep));
             Assert.That(sim.Execute(new UpgradeHome(Now(sim))).Reason, Is.EqualTo(RejectReason.HomeTopStep));
@@ -177,6 +188,26 @@ namespace Sim.Core.Tests
             FireStruck f = town.PendingEvents.OfType<FireStruck>().Single();
             Assert.That(f.Building, Is.EqualTo(home.Id));
             Assert.That(f.Bill, Is.EqualTo(Money.MulRate(home.BookValue, Fixed.FromRatio(35, 100))));
+
+            // Never seized: a foreclosure takes the bought acre and leaves the khaprail standing, its step kept (the sprint's review).
+            Simulation debt = CreditKit.NewSim(cash: 1_000_000, freeBank: false);
+            Assert.That(debt.Execute(new BuyParcel(0, "w1", new Financing("coop_bank", CreditKit.Coins(60_000), 8))).Accepted, Is.True);
+            Assert.That(CreditKit.Take(debt, "moneylender", 20_000, 1).Accepted, Is.True);
+            EquipmentTests.Era(debt, "hamlet");
+            Ok(debt, new UpgradeHome(Now(debt)));
+            debt.AdvanceTo(debt.State.Farm.Founder.HomeBuildReadyAt + 60);
+            Building mine = HomeRules.Hut(debt);
+            for (int i = 0; i < 4 && !debt.State.Credit.PendingForeclosure; i++)
+            {
+                CreditKit.Burn(debt);
+                debt.AdvanceTo(BusinessTests.NextClose(debt)); // unpaid closes: default
+            }
+            Assert.That(debt.State.Credit.PendingForeclosure, Is.True);
+            debt.DrainEvents();
+            debt.AdvanceTo(Now(debt) + 24 * Hour);
+            Assert.That(debt.DrainEvents().OfType<ParcelSeized>().Single().ParcelId, Is.EqualTo("w1"));
+            Assert.That((HomeRules.Hut(debt)?.Id, HomeRules.StepIndex(debt)), Is.EqualTo((mine.Id, 1)), "the home and its step stay");
+            Assert.That(debt.State.Ledger.Reconcile(), Is.Null);
         }
     
         // AC-14: a haveli adds 5 to the Township's Livability at the next reading (and nothing before it is built).

@@ -59,16 +59,24 @@ namespace Sim.View.Views
             TownLifeDef d = TownLifeRules.Def(ctx.Sim);
             TownLifeState st = TownLifeRules.State(ctx.Sim);
             WhyVm vm = New(ctx, "why.life.score.title", Num(ctx, st.Reputation[i]), "name", ctx.Strings.Get("life.score." + i));
+            Fixed parts = Fixed.Zero;
             for (int k = 0; k < TownLifeDef.PartsEach; k++)
             {
                 Fixed part = st.Parts[i * TownLifeDef.PartsEach + k];
                 string label = ctx.Strings.Get("life.part." + i + "." + k, "v", Num(ctx, part)) + " · " + ctx.Strings.Get("why.life.weight", "w", ctx.Fmt.Integer(d.Weights[i][k]));
+                parts += part.MulRatio(d.Weights[i][k], 100);
                 vm.Rows.Add(new WhyRowVm(label, ctx.Strings.Get("why.life.contrib", "n", ctx.Fmt.Decimal1(part.MulRatio(d.Weights[i][k], 100)))));
             }
-            int home = i == TownLifeDef.Livability ? Sim.Core.Farm.HomeRules.Livability(ctx.Sim) : 0;
-            if (home > 0) // the founder's home (spec 034 §3.3, AC-14)
-                vm.Rows.Add(new WhyRowVm(ctx.Strings.Get("why.life.home", "home", ctx.Strings.Get("home.short." + Sim.Core.Farm.HomeRules.StepIndex(ctx.Sim))),
-                    ctx.Strings.Get("why.life.contrib", "n", ctx.Fmt.Decimal1(Sim.Core.Maths.Fixed.FromInt(home)))));
+            // The founder's home (spec 034 §3.3, AC-14) as it was at the reading, so the rows add up to the score shown: a step finished
+            // since counts from the next close (the sprint's review). The score's rest beyond its parts is the home's points.
+            Fixed home = i == TownLifeDef.Livability ? st.Reputation[i] - parts : Fixed.Zero;
+            if (home > Fixed.Zero)
+            {
+                int step = Sim.Core.Farm.HomeRules.StepIndex(ctx.Sim);
+                var steps = Sim.Core.Farm.HomeRules.Def(ctx.Sim).Steps;
+                for (int j = step; j > 0; j--) if (Fixed.FromInt(steps[j].Livability) == home) { step = j; break; } // the step lived in at the reading (a score capped at 100: the current one)
+                vm.Rows.Add(new WhyRowVm(ctx.Strings.Get("why.life.home", "home", ctx.Strings.Get("home.short." + step)), ctx.Strings.Get("why.life.contrib", "n", ctx.Fmt.Decimal1(home))));
+            }
             vm.Footnote = ctx.Strings.Get("why.life.score.text." + i);
             return vm;
         }

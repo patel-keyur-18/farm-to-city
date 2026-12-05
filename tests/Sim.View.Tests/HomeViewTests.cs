@@ -104,6 +104,13 @@ namespace Sim.View.Tests
             Assert.That(why.Rows.Count, Is.EqualTo(TownLifeDef.PartsEach + 1));
             Assert.That((why.Rows.Last().Label, why.Rows.Last().Value), Is.EqualTo(("Your haveli", "5.0 points")));
             Assert.That(WhyView.Build(ctx, "lifeScore", TownLifeDef.Health).Rows.Count, Is.EqualTo(TownLifeDef.PartsEach), "only Livability");
+
+            // A step finished since the reading counts from the next close: the rows keep adding up to the score shown (the sprint's review).
+            sim.State.Farm.Founder.HomeStep = 2;
+            TownLifeRules.AtClose(sim);
+            sim.State.Farm.Founder.HomeStep = 3;
+            why = WhyView.Build(ViewKit2.Context(sim), "lifeScore", TownLifeDef.Livability);
+            Assert.That((why.Rows.Last().Label, why.Rows.Last().Value), Is.EqualTo(("Your pucca house", "2.0 points")), "the pucca's points until the next reading");
         }
     }
 }

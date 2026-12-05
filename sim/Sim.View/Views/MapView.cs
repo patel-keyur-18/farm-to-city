@@ -1242,6 +1242,7 @@ namespace Sim.View.Views
             // In at night unless at a shop you run that's open or a festival, and in a storm, the heat's midday or a frost morning (spec 034 §3.4).
             IndoorsDef d = ctx.Ui.Indoors;
             bool workersIn = MapIndoors.WorkersIn(d, map.Weather, map.Hour), outside = (!MapIndoors.Night(d, map.Hour) || Crowd(ctx, map)) && !workersIn; // a festival's evening: at the venue
+            if (FestivalHours(ctx, map) && !Crowd(ctx, map)) outside = false; // a festival's day in the rain: nobody works, so the crowd waits at home (the founder still keeps a stall he runs)
             if ((outside || running.Count > 0) && !workersIn) map.People.Add(founder);
             if (p == null) return;
             foreach (Sim.Core.People.Construction c in p.Constructions)

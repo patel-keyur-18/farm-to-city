@@ -126,7 +126,13 @@ namespace Sim.View.Tests
             Assert.That(map.People.Any(p => p.Kind == PersonKind.Labourer), Is.False, "neighbours hired for the day rest too");
 
             // Rain or a storm sends the crowd home, back when it passes (spec 034 §3.4).
-            foreach (string w in new[] { "rain", "storm" }) Assert.That(MapView.Build(Shown(sim, w)).People.Any(p => p.Festival), Is.False, w);
+            foreach (string w in new[] { "rain", "storm" })
+            {
+                MapVm wet = MapView.Build(Shown(sim, w));
+                Assert.That(wet.People.Any(p => p.Festival), Is.False, w);
+                // Nobody works on the festival's day, so nobody is drawn at the fields in light rain either (the sprint's review).
+                Assert.That(wet.People.Any(p => p.Kind == PersonKind.Founder || p.Kind == PersonKind.Hand || p.Kind == PersonKind.Labourer), Is.False, w + ": at home");
+            }
             sim.AdvanceTo(day * 86400 + 21 * 3600); // the evening: the crowd stays till 22:00, the founder with it (spec 034 §3.4, owner 2026-12-05)
             MapVm evening = MapView.Build(ViewKit2.Clear(sim));
             Assert.That(evening.People.Single(p => p.Kind == PersonKind.Founder).Festival, Is.True);
