@@ -250,7 +250,7 @@ A member's card is spec 014's citizen card (portrait, age, school or work, skill
 - **G6. How the family counts.** **Closed (owner, 2026-12-05): A.** In the population, literacy and the employment rate; never in the gates' households, town happiness, rent, leases, moving out, the town's food basket, the hiring board or the labourer draw (§3.1).
 - **G7. Grown children's work.** **Closed (owner, 2026-12-05): A.** Two choices on their card, **Our fields** (default, 8 h × nutrition × health, no wage) or **Work outside** (the outside rate into 4100); no Home only for them; hiring family for a wage is backlog (the business-tax loophole) (§3.6).
 - **G8. Grown children's weddings.** **Closed (owner, 2026-12-05): A.** A match at 0.25 a season from 22 to 30, asked by card (Hold 30,000 or Not yet); a son's bride joins your household (Hold locked with no room at home); a daughter marries into her husband's village and stays in the tree; grandchildren by spec 014's rule within the home's room, named by the draw; a joint family under one roof (§3.6).
-- **G9. Names.** Recommended: the player names the wife and his own children; the rest by the draw; no rename (§3.7).
+- **G9. Names.** **Closed (owner, 2026-12-05): A.** The player names the wife (on the wedding card) and each of his own children (a card at the birth, waiting on the return if born while away; unanswered, the suggestion stands), with spec 034's rules, free, no rename; sons' wives and grandchildren by the draw (§3.7).
 - **G10. Looks.** Recommended: the existing townspeople, children and elders and their portraits; no new art (§2, §7).
 
 ## 11. Cut first
