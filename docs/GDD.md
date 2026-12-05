@@ -83,7 +83,7 @@ The world runs on real time, like Hay Day or Township. Work you start keeps goin
 **Clock rules**
 
 - There are no speed controls and no pause in the live game, because no decision has to be made within seconds. Scenarios run in their own saves on an accelerated clock.
-- A new game starts at the device's local time of day, so the sim's time of day (which drives day/night lighting and work hours) matches the player's real day. Away caps drop whole days only, so the two stay aligned (spec 001). Citizens follow daily schedules: dawn (5–7), work (8–17), evening (17–21) and night. On the map people go in at night (an open shop and a festival keep theirs out), in heavy rain, a storm and the heatwave's midday, with labourers from outside sheltering by your home, and the animals go into their shed (spec 034 §3.4).
+- A new game starts at the device's local time of day, so the sim's time of day (which drives day/night lighting and work hours) matches the player's real day. Away caps drop whole days only, so the two stay aligned (spec 001). Citizens follow daily schedules in the sim: dawn (5–7), work (8–17), evening (17–21) and night. The map draws its own rhythm (spec 034 §3.4): families out by their doors in the morning (7–10) and evening (16–19) and about one hour in three by day, everyone in from 19:00 to 7:00 (an open shop and a festival keep theirs out), families in during light rain, and everyone in during heavy rain, a storm, the heatwave's midday and a frost morning, with labourers from outside sheltering by your home, and the animals go into their shed (spec 034 §3.4).
 - Settlement cadence:
 
   | Cadence | What settles |
@@ -498,7 +498,7 @@ The player can buy materials, produce them, or own the construction company. A s
 
 **Transport.** Citizens walk to places within a radius. A bus network extends that radius, and trucks move goods between businesses. Logistics cost shows up in every business's books.
 
-**Building upgrades.** Hut → house → villa, or row house → apartment block. Upgrades depend on land value, household income and infrastructure. The skyline grows from what the town can actually support. The founder's own home has its own ladder: mud hut, khaprail, pucca, haveli (spec 034, ADR 0210): the khaprail and pucca are paid and ready in 24 h and 48 h, the haveli is a construction project of bricks, cement, timber and masons; each step is taxed at its own value and, like any building, can burn and be insured. The Town and City steps come in Phase 4.
+**Building upgrades.** Hut → house → villa, or row house → apartment block. Upgrades depend on land value, household income and infrastructure. The skyline grows from what the town can actually support. The founder's own home has its own ladder: mud hut, khaprail, pucca, haveli (spec 034, ADR 0210): the khaprail and pucca are paid and ready in 24 h and 48 h, the haveli is a construction project of bricks, cement, timber and masons; each step is taxed at its own value up to the house tax's cap of 15% of the base rent (ADR 0109), so the pucca and the haveli pay the capped tax (ADR 0212), and, like any building, it can burn and be insured. The Town and City steps come in Phase 4.
 
 ## Governance and public finance
 

@@ -1,7 +1,7 @@
 # 0207. Spec 034: names, the founder's home, the loader and people indoors
 
 - **Date:** 2026-12-04
-- **Status:** Accepted (the owner, 2026-12-04; eleven gaps closed one per message)
+- **Status:** Accepted (the owner, 2026-12-04; eleven gaps closed one per message). Amended by ADR 0210 (the home taxed by its step and able to burn) and ADR 0211 (labourers shelter by the home's front; open shops and a festival stay out at night)
 - **Spec:** 034; spec 035 to come
 
 ## Context
@@ -46,11 +46,11 @@ The founder's home upgrade was in F21.4's backlog (the owner, 2026-11-29, at US-
    - Store: 2,000 / 2,500 / 3,000 / 4,000 kg. Beds: 2 / 2 / 4 / 4. Both are included in the price (the owner).
    - Rest: 0.80 to 0.95. Family room: 4 / 6 / 8 / 12 (read by spec 035).
    - Livability +2 / +5 from the Township.
-   - Capitalised onto the home. Protected, never on fire and never taxed.
+   - Capitalised onto the home. Protected, never on fire and never taxed (amended by ADR 0210: taxed by its step and able to burn, insurable; still never seized).
 9. **People indoors** (a drawing rule only):
    - Everyone is in at night.
    - The family is out mornings and evenings, and one hour in three at midday.
-   - Light rain sends the family in. Heavy rain and storms send everyone in, with labourers under the verandah.
+   - Light rain sends the family in. Heavy rain and storms send everyone in, with labourers under the verandah (amended by ADR 0211: labourers from outside wait by the home's front).
    - Everyone rests through a heatwave's afternoon, and frost mornings start at 8:00.
 10. **Plan:** Sprint 36 is spec 034 (US-288 to US-291, 26 points), Sprint 37 is spec 035, and Sprint 38 is the Phase 3.5 Development build.
 

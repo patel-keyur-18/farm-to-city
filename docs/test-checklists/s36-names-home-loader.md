@@ -55,8 +55,9 @@
 
 | Project | Result |
 | --- | --- |
-| `Sim.Core.Tests` (with Balance and Perf) | 1,066 passed (43 min) |
-| `Sim.View.Tests` | 541 passed |
+| `dotnet build` | 0 warnings, 0 errors |
+| `Sim.Core.Tests` (with Balance and Perf) | 1,066 passed (37 min, after the review's fixes) |
+| `Sim.View.Tests` | 541 passed (after the review's fixes; the three new checks each failed on their mutant) |
 | `Game.Services.Tests` | 9 passed |
 | `SpriteSizeCheck` | 0 problems (US-290) |
 | `SheetLayoutCheck` | 81 sheets, 0 problems at 80, 100 and 125% (US-290) |

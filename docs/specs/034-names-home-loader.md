@@ -1,6 +1,6 @@
 # 034. Names, the founder's home, the loader and people indoors
 
-- Status: Approved (the owner, 2026-12-04; every gap closed one per message). US-288 as built: ADR 0208
+- Status: Approved (the owner, 2026-12-04; every gap closed one per message). As built: US-288 ADR 0208, US-289 ADR 0209, US-290 ADR 0210, US-291 ADR 0211 (each amends this spec where it says so)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: The founder, The map (the yard and the house), UI/UX (first session, settings), Art (people on the map)
@@ -35,12 +35,12 @@ The town feels like the player's own from the first second: they name the founde
 | What is named | Each town has a **founder name** and a **town name**, both in the town's sim state (saved and hashed). Each slot (spec 031) is its own game: Town 2 has its own founder and town names. |
 | The naming card | A new town opens with one card before Dadi's letter: "Name your founder and your town", two text boxes each pre-filled with a suggestion, a dice button beside each for another suggestion, and **Start**. Time waits for the card (as ADR 0173's card). Under the boxes: "These names stay. You can change each once later, for coins." |
 | Existing towns | A save with no names (schema ≤ 25) shows "Town 1" / "Town 2" as today and, at its next load, the same card once, free. |
-| Suggestions | The founder's: the men's names from the people names list (`people.json`). The town's: `naming.json` `townSuggestions`, invented valley names (ADR 0001, no real places). Picked by the town's seeded RNG stream for naming, so a dice roll is deterministic. |
+| Suggestions | The founder's: the men's names from the people names list (`people.json`). The town's: `naming.json` `townSuggestions`, invented valley names (ADR 0001, no real places). Picked by a hash of the town's seed and the die's count (ADR 0208 §6), so a dice roll is repeatable; the town's suggestion skips the other town's name. |
 | Valid name | After tidying (trim, collapse double spaces, capitalise the first letter): `minLength`–`maxLength` characters (2–16); only letters (Latin, accented Latin), space, hyphen, apostrophe, period. Anything else is refused with a reason under the box ("Use 2–16 letters"; "Letters only"). **Start** stays locked until both names are valid. |
 | The two towns | A town name must differ (case-insensitively) from the other slot's town name, read from that slot's `summary.json`: "Your other town is already called {name}". Founder names may repeat. |
 | Paid rename | One for the founder (`founderRenameCost` 5,000) and one for the town (`townRenameCost` 20,000), each × the price index (ADR 0034), from the wallet into account 5290 *Name changes* (outside farm profit, with living costs). Too little cash: the button is locked, "Need {cost}"; no loan, no overdraft. After it, the name is set for good: the row reads "Name set for good". The treasury never pays. |
-| Where it is changed | The founder: a **Change name** row on *You and your family*. The town: its row in Settings → *Your towns*. Each opens the naming card with one box and the price on the button, a tap-to-spend confirm (ADR 0101). |
-| Where the names show | The town's name: the time card (always, not only with two towns), Settings → *Your towns*, the switch cards, notifications from both towns (ADR 0179, from `summary.json`), the loader ("Opening {town}…"). The founder's name: *You and your family*, Dadi's letter ("Dear {name}"), the Chronicle's lines that name the founder. |
+| Where it is changed | The founder: a **Change name** row on *You and your family*. The town: its row in Settings → *Your towns*. Each opens the naming card with one box and the price on its Pay button; that button is the confirm (no second card). |
+| Where the names show | The town's name: the time card (always, not only with two towns), Settings → *Your towns*, the switch cards, notifications from both towns (ADR 0179, from `summary.json`), the loader ("Opening {town}…"). The founder's name: *You and your family*, Dadi's letter ("My dear {name}"), the Chronicle's lines that name the founder. |
 
 ### 3.2 The loader (US-289)
 
@@ -72,7 +72,7 @@ The town feels like the player's own from the first second: they name the founde
 | While building | You live in the old home. Every one of its numbers holds until the new one is done. The home is drawn as the build site (scaffolding round the old home, ADR 0192: nothing being built looks finished). One step builds at a time. |
 | When done | The home's definition becomes the new step's: its store, rest and beds follow at once (new beds are empty, ready to sow). An event and a Chronicle line. |
 | Books | The cost is capitalised onto the home (account 1600): book value = the old book value + the step's cost (40,000 → 85,000 → 2,25,000 → 5,75,000 at index 1.00, before depreciation), and each step's useful life applies from its completion. |
-| Protected | Never seized, never collateral (ADR 0030). As amended by ADR 0210 (the owner's choice): it can burn like any building (ADR 0148) and property insurance covers it (ADR 0149); the house tax assesses it at its step's value (hut 40,000, khaprail 85,000, pucca 2,25,000, haveli 5,75,000 at index 1.00), capped as every house is (ADR 0109). |
+| Protected | Never seized, never collateral (ADR 0030). As amended by ADR 0210 (the owner's choice): it can burn like any building (ADR 0148) and property insurance covers it (ADR 0149); the house tax assesses it at its step's value (hut 40,000, khaprail 85,000, pucca 2,25,000, haveli 5,75,000 at index 1.00), capped as every house is (ADR 0109): at index 1.00 the hut pays 160 and the khaprail 340 a season, and the pucca and haveli the cap's 375 (kept by the owner, ADR 0212). |
 | Store over capacity | Never happens on an upgrade (capacity only grows). |
 | Livability | From the Township (when reputation is read, ADR 0145): + the home's `livability` points to the Livability score, shown as its own row in its *Why?*. |
 | Family room | A number on each step for spec 035; nothing reads it in this spec. |
@@ -194,7 +194,7 @@ Previews before code: 44 the naming card (new town; rename with a price), 45 the
 | Metric | Expected effect | Tolerance |
 | --- | --- | --- |
 | Archetype bots upgrade the home | each step bought when cash allows after the era's gate | the 20% rule holds (ADR 0016) |
-| Village and Township pace (ADR 0097, 0120) | the home is optional: the pace unchanged when bots skip it; with it, no more than +3 days | measured |
+| Village and Township pace (ADR 0097, 0120) | the home is optional: the pace unchanged when bots skip it; with it, no more than +3 days | the pace bots never build it, so the measured pace is unchanged (the Balance suite's pace tests pass); the archetypes build only with 1,50,000 spare (ADR 0210 §13), so it can't hold back an era; the +3 days with it is not measured separately |
 | Founder fatigue | lower with each step's rest | no new exploit |
 
 ## 10. Decisions (with the owner, 2026-12-04)
