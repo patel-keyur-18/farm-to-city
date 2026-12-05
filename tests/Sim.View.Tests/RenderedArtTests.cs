@@ -47,5 +47,16 @@ namespace Sim.View.Tests
             var files = Directory.EnumerateFiles(MarkArtTests.ArtDir, "*.png").Select(f => Path.GetFileNameWithoutExtension(f));
             Assert.That(files.Where(n => !rows.ContainsKey(n)), Is.Empty, "a PNG with no manifest row");
         }
+
+        /// <summary><c>RenderStats.Record</c> rewrites the log one reading a line: a pretty-printed reading breaks its comma join (it did at 9e9e69d3).</summary>
+        [Test]
+        public void RenderStatsLogIsOneReadingALine()
+        {
+            string[] lines = File.ReadAllLines(Path.Combine(ViewKit.RepoRoot, "docs", "planning", "render-stats.json"));
+            using var doc = System.Text.Json.JsonDocument.Parse(string.Join("\n", lines));
+            Assert.That(lines.Length, Is.EqualTo(doc.RootElement.GetArrayLength() + 2), "one reading a line between [ and ]");
+            foreach (var r in doc.RootElement.EnumerateArray())
+                Assert.That(r.TryGetProperty("view", out _) && r.TryGetProperty("drawCalls", out _), Is.True, "a reading without view or drawCalls");
+        }
     }
 }

@@ -68,4 +68,4 @@ Preview 49 (https://claude.ai/artifact/5rUrbC7ekjXd5o7fViGKtc) showed three colo
   - The tree, the rows with her portrait, her card from the tree, the Chronicle's two lines.
   - Checks: `SheetLayoutCheck` 70 sheets, 0 problems; `SpriteSizeCheck` 0 problems.
   - `RenderStats` at US-294's framing: 1,080 draw calls (+0.9%), triangles +0.9%. `Frame("all")` centred at −5.6 instead of −7.3 this time and read 1,227 there: a different view, not the story.
-- Flagged, older than this story: `docs/planning/render-stats.json` has not been valid JSON since `9e9e69d3`; its second line is `{,`. The Editor tool reads it its own way.
+- Fixed at the owner's word, older than this story: `docs/planning/render-stats.json` had not been valid JSON since `9e9e69d3`. A pretty-printed reading broke `RenderStats.Record`'s comma join, which expects one reading a line (`{,`, and commas before `}`). The file is rewritten one reading a line (all 195 readings kept), and `RenderedArtTests.RenderStatsLogIsOneReadingALine` guards it (broken once on the old file).
