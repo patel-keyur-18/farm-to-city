@@ -133,6 +133,14 @@ namespace Sim.Core.Farm
             return LabourRate(sim).MulRatio(100 - sim.State.Farm.Founder.DayLabourShare, 100);
         }
 
+        /// <summary>The food allowance a season (spec 003 §3.11), the founder's family counted (spec 035 §3.4): foodShare × cost × index × scale.</summary>
+        internal static Fixed AllowanceRate(Simulation sim, DietPlanDef plan)
+        {
+            Fixed rate = plan.FoodShare * Fixed.FromInt(plan.CostPerSeason) * sim.State.Market.PriceIndex;
+            int pct = People.FamilyRules.ScalePct(sim);
+            return pct == 100 ? rate : rate.MulRatio(pct, 100);
+        }
+
         /// <summary>Day-labour hours, the nutrition sum and the food allowance for dt seconds at the current rates.</summary>
         internal static void Accrue(Simulation sim, long dt)
         {
@@ -146,7 +154,7 @@ namespace Sim.Core.Farm
             if (plan.Id == DietPlanDef.SubsistenceId && Time.Calendar.SeasonAt(sim.State.Farm.LastAccrual, sim.Clock) == Time.Season.Winter)
                 s.ColdSeconds += dt;
             if (s.EatFromStore)
-                s.AllowanceSum += (plan.FoodShare * Fixed.FromInt(plan.CostPerSeason) * sim.State.Market.PriceIndex).MulRatio(dt, sim.Clock.SecondsPerSeason);
+                s.AllowanceSum += AllowanceRate(sim, plan).MulRatio(dt, sim.Clock.SecondsPerSeason);
         }
     }
 }

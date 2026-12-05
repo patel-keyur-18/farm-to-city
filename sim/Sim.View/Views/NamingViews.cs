@@ -3,6 +3,7 @@ using Sim.Core;
 using Sim.Core.Commands;
 using Sim.Core.Definitions;
 using Sim.Core.Farm;
+using Sim.Core.People;
 
 namespace Sim.View.Views
 {
@@ -37,12 +38,16 @@ namespace Sim.View.Views
         /// <summary>A rename (else the new town's card), and of the town (else of the founder).</summary>
         public bool Rename { get; internal set; }
         public bool Town { get; internal set; }
+
+        /// <summary>Dadi's match: the bride's name, and the wedding paid on the button (spec 035 §3.2).</summary>
+        public bool Match { get; internal set; }
     }
 
     public static class NamingCard
     {
-        public const string FounderField = "founder", TownField = "town";
+        public const string FounderField = "founder", TownField = "town", BrideField = "bride";
         public const string RenameFounderId = "rename:founder", RenameTownId = "rename:town";
+        public const string MatchId = "match"; // *Find a match* (spec 035 §3.2)
 
         /// <summary>The new town's card, with a suggestion in each box (an older town's names are asked the same way, once, free).</summary>
         public static NameCardVm New(ViewContext ctx)
@@ -76,6 +81,31 @@ namespace Sim.View.Views
         }
 
         /// <summary>
+        /// Dadi's match (spec 035 §3.2, Preview 47): the bride's name with a suggestion, what the wedding costs and does to living costs,
+        /// <b>Hold the wedding</b> (locked with "Need …" when the wallet can't pay) and <b>Not yet</b>.
+        /// </summary>
+        public static NameCardVm Match(ViewContext ctx)
+        {
+            var s = ctx.Strings;
+            Simulation sim = ctx.Sim;
+            long cost = FamilyRules.WeddingCost(sim);
+            int plan = sim.State.Farm.Founder.DietPlan, pct = FamilyRules.ScalePct(sim);
+            string village = s.Get("village." + sim.Config.Game.Population.Villages[FamilyRules.MatchVillage(sim)]);
+            var vm = new NameCardVm
+            {
+                Match = true,
+                Title = s.Get("family.match.title"), Text = s.Get("family.match.text", "village", village),
+                Hint = s.Get("family.match.hint", "cost", ctx.Fmt.Amount(cost), "now", ctx.Fmt.Amount(FamilyRules.LivingCost(sim, plan)),
+                    "then", ctx.Fmt.Amount(FamilyRules.LivingCostAt(sim, plan, pct + FamilyRules.Defs(sim).AdultWeightPct)),
+                    "hours", FamilyView.Hours(ctx, FamilyRules.Defs(sim).WifeHours)),
+                SubmitLabel = s.Get("family.match.hold"), CancelLabel = s.Get("family.match.notYet"),
+            };
+            vm.Fields.Add(new NameFieldVm { Id = BrideField, Label = s.Get("family.match.her"), Value = Suggest(ctx, BrideField, 0) });
+            Check(ctx, vm);
+            return vm;
+        }
+
+        /// <summary>
         /// Sets each box's reason and whether the button can be pressed, for the names in the boxes now: the rules (§3.1), the town's name
         /// unlike the other town's, a rename to something new, and the rename's cost in the wallet.
         /// </summary>
@@ -102,6 +132,13 @@ namespace Sim.View.Views
                 if (vm.Fields[0].Error == null && NamingRules.Tidy(vm.Fields[0].Value) == now) ok = false; // the same name is no change
                 if (!ctx.Sim.State.Ledger.CanAfford(NamingRules.RenameCost(ctx.Sim, vm.Town))) ok = false;
             }
+            if (vm.Match)
+            {
+                long cost = FamilyRules.WeddingCost(ctx.Sim);
+                bool afford = ctx.Sim.State.Ledger.CanAfford(cost);
+                vm.SubmitDetail = s.Get(afford ? "naming.pay" : "naming.need", "cost", ctx.Fmt.Amount(cost));
+                if (!afford) ok = false;
+            }
             vm.CanSubmit = ok;
         }
 
@@ -120,14 +157,16 @@ namespace Sim.View.Views
                 }
                 return town;
             }
-            var men = new List<string>();
-            foreach (NameDef n in g.People.Names) if (!n.Female) men.Add(ctx.Strings.Get(n.NameKey));
-            return men[NamingRules.Suggestion(ctx.Sim.State.Seed, 0, roll, men.Count)];
+            bool female = field == BrideField; // a bride's name from the women's names (spec 035 §3.2)
+            var names = new List<string>();
+            foreach (NameDef n in g.People.Names) if (n.Female == female) names.Add(ctx.Strings.Get(n.NameKey));
+            return names[NamingRules.Suggestion(ctx.Sim.State.Seed, female ? 2 : 0, roll, names.Count)];
         }
 
         /// <summary>The command the card's button sends.</summary>
         public static Command Command(NameCardVm vm, long at)
         {
+            if (vm.Match) return new Marry(at, vm.Fields[0].Value);
             if (vm.Rename) return new Rename(at, vm.Town, vm.Fields[0].Value);
             return new NameTown(at, vm.Fields[0].Value, vm.Fields[1].Value);
         }

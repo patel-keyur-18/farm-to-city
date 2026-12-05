@@ -16,6 +16,7 @@ namespace Sim.Core.People
         /// <summary>Whole years of age now (§3.2): one a season by default.</summary>
         public static int Age(Simulation sim, Citizen c)
         {
+            if (c.Ageless) return sim.Config.Game.Family.WifeAge; // the founder's wife never ages (spec 035 §3.3)
             long at = c.Living ? sim.State.Clock.SimTime : c.GoneAt;
             return (int)((SeasonOf(sim, at) - c.BornSeason) * sim.Config.Game.Population.LifeYearsPerSeason);
         }

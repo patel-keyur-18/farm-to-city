@@ -28,6 +28,24 @@ namespace Sim.Core.Commands
         }
     }
 
+    /// <summary>The founder's wedding (spec 035 §3.2): the bride's name, 30,000 × the index to 5295, the ageless wife and his household.</summary>
+    public sealed class Marry : TimedCommand
+    {
+        public string Bride { get; }
+
+        public Marry(long at, string bride) : base(at) { Bride = bride; }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return People.FamilyRules.Marry(sim, Bride); }
+    }
+
+    /// <summary>Not yet to Dadi's match (spec 035 §3.2, G1): nothing paid, the match comes again a game year later.</summary>
+    public sealed class NotYet : TimedCommand
+    {
+        public NotYet(long at) : base(at) { }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return People.FamilyRules.NotYet(sim); }
+    }
+
     /// <summary>
     /// Builds the founder's next home step (spec 034 §3.3, US-290): the khaprail and the pucca paid upfront and ready after their hours, the haveli
     /// a construction project; one at a time, in order, each in its era or later.

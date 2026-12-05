@@ -291,6 +291,23 @@ namespace Sim.Core.Events
     }
 
     /// <summary>The founder's home is the new step (spec 034 §5): <see cref="Cost"/> is the home's book cost now.</summary>
+    /// <summary>The founder married (spec 035 §3.2): his wife's citizen id, what the wedding cost, her home village.</summary>
+    public sealed class FounderMarried : SimEvent
+    {
+        public long Wife { get; }
+        public long Cost { get; }
+        public int Village { get; }
+
+        public FounderMarried(long simTime, long wife, long cost, int village) : base(simTime)
+        {
+            Wife = wife;
+            Cost = cost;
+            Village = village;
+        }
+
+        protected override string Describe() { return "FounderMarried(wife=" + Wife + ", cost=" + Cost + ")"; }
+    }
+
     public sealed class HomeUpgraded : SimEvent
     {
         public int Step { get; }

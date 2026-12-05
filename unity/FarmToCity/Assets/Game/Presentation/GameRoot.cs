@@ -338,6 +338,7 @@ namespace Game.Presentation
                         _map.Shake(p.TileId);
                         break;
                     case FounderSick _: Toast(_strings.Get("toast.sick")); break;
+                    case FounderMarried m: Toast(FamilyView.Married(_ctx, m)); break; // spec 035 §3.2
                     case ApplicantArrived _: Toast(_strings.Get("toast.applicant")); break;
                     case HandHutBuilt _: Toast(_strings.Get("toast.hutBuilt")); break;
                     case TreasuryOpened t: Toast(_strings.Get("toast.treasuryOpened", "grant", _ctx.Fmt.Coins(t.Grant))); break; // spec 021 §3.1: public money, not yours

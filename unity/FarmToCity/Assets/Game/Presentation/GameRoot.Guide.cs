@@ -47,6 +47,7 @@ namespace Game.Presentation
             if (_letterOpen || _celebrating || _naming || _sheet.IsOpen || _sheet.OverlayOpen || _placeBar != null) return; // the naming card comes before Dadi's letter (spec 034 §3.1)
             string id = _guide.Next(Sim);
             if (id != null) ShowLetter(id, reading: false);
+            else MaybeMatchLetter(); // spec 035 §3.2: Dadi's match once the guide has nothing due
         }
 
         private void ShowLetter(string chapterId, bool reading)

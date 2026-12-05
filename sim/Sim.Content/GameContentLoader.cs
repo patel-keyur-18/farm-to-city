@@ -43,6 +43,7 @@ namespace Sim.Content
             if (people != null) game.Naming = LoadNaming(read("naming.json")); // the founder's and the town's names come with the people (spec 034 §4)
             if (onboarding != null && Object(Parse(read("buildings.json"), "buildings"), "buildings")["founderHome"] != null)
                 game.Home = LoadHome(read("buildings.json"), buildings, onboarding); // the founder's home ladder comes with the eras it opens in (spec 034 §3.3)
+            if (population != null) game.Family = LoadFamily(read("founder.json"), onboarding); // the founder's family are citizens (spec 035 §3.1)
             // Businesses come with citizens (a worker is one, spec 016 §3.6).
             if (population != null) game.Businesses = LoadBusinesses(read("businesses.json"), market, onboarding);
             // Shops come with a shop type among the businesses (spec 017), after the map's places they stand round.

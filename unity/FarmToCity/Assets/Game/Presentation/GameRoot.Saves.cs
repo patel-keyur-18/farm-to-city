@@ -438,6 +438,7 @@ namespace Game.Presentation
                 return true;
             }
             if (id == NamingCard.RenameFounderId || id == NamingCard.RenameTownId) { AskRename(id == NamingCard.RenameTownId); return true; }
+            if (id == NamingCard.MatchId) { AskMatch(); return true; }
             switch (id)
             {
                 case SettingsIds.SaveNow:

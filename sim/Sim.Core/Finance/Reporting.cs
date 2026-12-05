@@ -13,7 +13,7 @@ namespace Sim.Core.Finance
             Account.Depreciation, Account.TransportAndSelling, Account.Power, Account.Repairs, Account.CropInsurancePremiums, Account.ContractSettlement, // power and upkeep: irrigation (spec 013 §3.1)
         };
         private static readonly Account[] OtherIncome = { Account.DayLabourEarnings, Account.RentReceived, Account.LandRentReceived, Account.GainOnAssetSales, Account.HerdGrowth, Account.DebtWrittenOff, Account.BusinessDrawingsIncome, Account.InterestOnSavings, Account.RegionalGrants, Account.InsuranceClaimsReceived }; // rent: not farming (spec 014)
-        private static readonly Account[] Household = { Account.LivingCosts, Account.HealthCosts, Account.NameChanges }; // a rename (spec 034): the household's own spending
+        private static readonly Account[] Household = { Account.LivingCosts, Account.HealthCosts, Account.NameChanges, Account.Weddings }; // a rename (spec 034): the household's own spending
         private static readonly Account[] Gifts = { Account.GiftsToVillage }; // the school and its classes (ADR 0095 §5): never farm profit
         private static readonly Account[] Taxes = { Account.HouseTax }; // spec 022 §3.1: the owner's house tax, outside farm profit
         private static readonly Account[] FinanceCosts = { Account.Interest, Account.PenaltyInterest };

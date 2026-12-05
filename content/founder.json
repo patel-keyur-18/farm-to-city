@@ -28,5 +28,20 @@
     { "id": "short",  "hours": 6,  "fatigueChange": -0.05 },
     { "id": "normal", "hours": 8,  "fatigueChange": 0 },
     { "id": "long",   "hours": 10, "fatigueChange": 0.08 }
-  ]
+  ],
+  "family": {
+    "unlockEra": "hamlet",
+    "weddingCost": 30000,
+    "matchAgainSeasons": 4,
+    "adultWeight": 0.5,
+    "childWeight": 0.3,
+    "wifeHours": 4,
+    "nursingHours": 2,
+    "grownHours": 8,
+    "nursingYears": 1,
+    "wifeAge": 25,
+    "birthChance": 0.35,
+    "birthSpacingSeasons": 2,
+    "maxChildren": 3
+  }
 }

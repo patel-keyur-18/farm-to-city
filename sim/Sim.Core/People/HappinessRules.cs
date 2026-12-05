@@ -37,6 +37,7 @@ namespace Sim.Core.People
                 if (HouseholdRules.IsChild(sim, c) || HouseholdRules.IsElder(sim, c)) continue;
                 adults++;
                 if (c.Job == CitizenJob.Hand || c.Job == CitizenJob.Business) inTown++; // a job at your business is a town job (spec 016 §3.6)
+                else if (c.FamilyWork == FamilyWork.Fields && sim.State.Citizens.InFamily(c)) inTown++; // the family on your fields (spec 035 §3.1)
             }
         }
 

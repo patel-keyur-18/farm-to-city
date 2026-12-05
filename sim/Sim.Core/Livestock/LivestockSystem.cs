@@ -351,7 +351,7 @@ namespace Sim.Core.Livestock
             DietPlanDef plan = sim.Config.Game.Farm.DietPlans[f.DietPlan];
             if (!f.EatFromStore || plan.FoodShare == Fixed.Zero || seconds <= 0) return 0;
             LivestockDefs defs = LivestockRules.Defs(sim);
-            long allowance = (plan.FoodShare * Fixed.FromInt(plan.CostPerSeason) * sim.State.Market.PriceIndex)
+            long allowance = Farm.FounderRules.AllowanceRate(sim, plan) // the family counted (spec 035 §3.4)
                 .MulRatio(seconds, sim.Clock.SecondsPerSeason).RoundToLong();
             long want = (LivestockRules.PerGameDay(sim, defs.Livestock.HouseholdLitresPerDay) * Fixed.FromInt(1000))
                 .MulRatio(seconds, ClockDef.SecondsPerDay).RoundToLong();

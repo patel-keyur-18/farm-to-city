@@ -74,6 +74,7 @@ namespace Sim.Core.Saves
             SetSupplyMode, SetSupplyCap,
             NameTown, Rename,
             UpgradeHome,
+            Marry, NotYet,
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -224,6 +225,8 @@ namespace Sim.Core.Saves
                 case NameTown c: At(c, Tag.NameTown); w.WriteString(c.Founder); w.WriteString(c.Town); break;
                 case Rename c: At(c, Tag.Rename); w.WriteBool(c.Town); w.WriteString(c.Name); break;
                 case UpgradeHome c: At(c, Tag.UpgradeHome); break;
+                case Marry c: At(c, Tag.Marry); w.WriteString(c.Bride); break;
+                case NotYet c: At(c, Tag.NotYet); break;
                 case SetMarketing c: At(c, Tag.SetMarketing); w.WriteLong(c.BusinessId); w.WriteLong(c.Budget); break;
                 case SetKhata c: At(c, Tag.SetKhata); w.WriteLong(c.BusinessId); w.WriteBool(c.On); break;
                 case SetKhataLimit c: At(c, Tag.SetKhataLimit); w.WriteLong(c.BusinessId); w.WriteLong(c.Limit); break;
@@ -430,6 +433,8 @@ namespace Sim.Core.Saves
                 case Tag.NameTown: return new NameTown(at, r.ReadString(), r.ReadString());
                 case Tag.Rename: return new Rename(at, r.ReadBool(), r.ReadString());
                 case Tag.UpgradeHome: return new UpgradeHome(at);
+                case Tag.Marry: return new Marry(at, r.ReadString());
+                case Tag.NotYet: return new NotYet(at);
                 case Tag.SetMarketing: return new SetMarketing(at, r.ReadLong(), r.ReadLong());
                 case Tag.SetKhata: return new SetKhata(at, r.ReadLong(), r.ReadBool());
                 case Tag.SetKhataLimit: return new SetKhataLimit(at, r.ReadLong(), r.ReadLong());

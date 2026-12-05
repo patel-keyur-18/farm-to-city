@@ -13,7 +13,7 @@ namespace Sim.View.Views
     /// <summary>Names of your people and their homes (spec 014 §7): "Manoj's family", "Family house 2", a portrait, an age and stage.</summary>
     public static class TownWords
     {
-        public static string Name(ViewContext ctx, Citizen c) { return PeopleWords.Name(ctx, c.Name); }
+        public static string Name(ViewContext ctx, Citizen c) { return c.GivenName ?? PeopleWords.Name(ctx, c.Name); } // a name the player gave (spec 035 §3.7) first
 
         /// <summary>"Manoj" for one person, "Manoj's family" for more: named after its first member.</summary>
         public static string Household(ViewContext ctx, Household x)

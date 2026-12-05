@@ -118,6 +118,9 @@ namespace Sim.Core.Finance
         /// <summary>The one paid rename of the founder or the town (spec 034 §3.1, schema 26): with living costs, outside farm profit.</summary>
         NameChanges = 5290,
 
+        /// <summary>Weddings in the founder's family (spec 035 §3.2, schema 28): with living costs, outside farm profit.</summary>
+        Weddings = 5295,
+
         /// <summary>The founder's gifts to the village: the school, its upkeep, adult classes (spec 018, ADR 0095 §5). Outside farm profit.</summary>
         GiftsToVillage = 5260,
         Rent = 5300,
@@ -199,6 +202,7 @@ namespace Sim.Core.Finance
             Account.TradePayable, Account.OutsideEquity, Account.OutsideDrawings, // spec 028 (save schema 23)
             Account.Marketing, Account.BadDebt, // spec 028 §3.10 (save schema 24)
             Account.NameChanges, // spec 034 (save schema 26)
+            Account.Weddings, // spec 035 (save schema 28)
         };
 
         /// <summary>
@@ -228,6 +232,7 @@ namespace Sim.Core.Finance
                 case Account.TradePayable: case Account.OutsideEquity: case Account.OutsideDrawings: return 23;
                 case Account.Marketing: case Account.BadDebt: return 24;
                 case Account.NameChanges: return 26;
+                case Account.Weddings: return 28;
                 default: return 0;
             }
         }

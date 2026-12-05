@@ -27,6 +27,7 @@ namespace Sim.View.Views
             if (f.Name != null) // spec 034 §3.1: the founder's name, and its one paid change
                 vm.Lines.Add(new LineVm(s.Get("founder.name"), f.Name) { Action = NamingCard.RenameAction(ctx, false) });
             HomeView.Lines(ctx, vm); // spec 034 §3.3: Your home
+            FamilyView.Lines(ctx, vm); // spec 035 §7: Your family
 
             vm.Lines.Add(LineVm.Header(s.Get("founder.today")));
             vm.Lines.Add(new LineVm(s.Get("founder.work"), f.SickToday ? s.Get("founder.sick") : s.Get("founder.workValue", "n", ctx.Fmt.Decimal1(FounderRules.LabourRate(sim))), "labour"));
@@ -50,7 +51,7 @@ namespace Sim.View.Views
                     vm.Lines.Add(new LineVm(s.Get(p.NameKey), note, "diet", i));
                     continue;
                 }
-                string value = s.Get("founder.planValue", "cost", ctx.Fmt.Coins(MarketRules.Indexed(sim, p.CostPerSeason)), "work", work);
+                string value = s.Get("founder.planValue", "cost", ctx.Fmt.Coins(Sim.Core.People.FamilyRules.LivingCost(sim, i)), "work", work); // the family counted (spec 035 §3.4)
                 vm.Lines.Add(new LineVm(s.Get(p.NameKey), value, "diet", i)
                 {
                     Action = current ? Chosen(ctx, "plan:" + id) : ActionVm.Checked(ctx, "plan:" + id, s.Get("action.choose"), null, ActionKind.Primary, at => new SetDietPlan(at, id)),

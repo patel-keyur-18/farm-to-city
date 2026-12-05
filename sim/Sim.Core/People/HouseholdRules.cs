@@ -22,7 +22,7 @@ namespace Sim.Core.People
         /// <summary>An adult of working age with no job in town: works outside as a day labourer (§3.6).</summary>
         public static bool WorksOutside(Simulation sim, Citizen c)
         {
-            return c.Living && c.Job != CitizenJob.Hand && c.Job != CitizenJob.Business && c.Job != CitizenJob.Retired && !IsChild(sim, c) && !IsElder(sim, c);
+            return c.Living && !sim.State.Citizens.InFamily(c) && c.Job != CitizenJob.Hand && c.Job != CitizenJob.Business && c.Job != CitizenJob.Retired && !IsChild(sim, c) && !IsElder(sim, c);
         }
 
         /// <summary>Adult equivalents (§3.5): adult 1.0, child 0.6, elder 0.8.</summary>
@@ -307,6 +307,12 @@ namespace Sim.Core.People
             foreach (Household x in sim.State.Citizens.Households)
             {
                 HappinessRules.Jobs(sim, x, out int i, out int a);
+                inTown += i;
+                adults += a;
+            }
+            if (sim.State.Citizens.Family != null) // the founder's family counts (spec 035 §3.1)
+            {
+                HappinessRules.Jobs(sim, sim.State.Citizens.Family, out int i, out int a);
                 inTown += i;
                 adults += a;
             }

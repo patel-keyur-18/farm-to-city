@@ -75,7 +75,7 @@ food allowance (eat from store) = the plan's allowance × scale
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | Weights | The OECD-modified scale: the founder 1, each other adult (the wife, a grown child, a son's wife) 0.5, each child 0.3. A household shares its roof, stove and clothes, so each extra mouth costs less than the first | 0.5; 0.3 |
-| When it changes | Set at each season close for the season ahead (living costs are paid then, spec 003 §3.11); a wedding or birth mid-season counts from the next close | |
+| When it changes | Living costs are paid at each season close for the season ahead (spec 003 §3.11), at the scale then; a wedding or birth mid-season counts from the next close. A plan changed mid-season prepays the rest of the season at the scale as it stands, and the food allowance accrues at the scale as it stands (as built, US-292) | |
 | Subsistence | As today (ADR 0034): the whole family eats at nutrition 0.80; the children's and grown children's food met is 0.80 ÷ 0.90 of the basic plan, so their health follows spec 014 §3.3 | |
 | *Why?* | "Basic food 18,000 × 2.1 for 5 people (you 1, your wife 0.5, 3 children 0.3 each) = 37,800 a season" | |
 
@@ -130,15 +130,17 @@ Daily pass, system Labour: the family's hours join the founder's (§3.3, §3.6);
 
 | Definition | Field | Type | Default | Bounds | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `founder.json` `family` | `weddingCost` | long (1/100 coin) | 30,000 | ≥ 0 | × the price index |
+| `founder.json` `family` | `unlockEra` | era id | `hamlet` | an era | when Dadi's match first comes |
+| | `weddingCost` | long (1/100 coin) | 30,000 | ≥ 0 | × the price index |
 | | `adultWeight`, `childWeight` | Fixed | 0.5, 0.3 | 0–1 | the living-cost scale |
 | | `wifeHours`, `nursingHours`, `grownHours` | Fixed (h a day) | 4, 2, 8 | 0–12 | |
 | | `nursingYears` | int | 1 | 0–5 | life-years |
+| | `wifeAge` | int | 25 | 18–59 | the ageless wife's age, drawn and counted (an adult, never a child or an elder) |
 | | `matchAgainSeasons` | int | 4 | 1–16 | seasons until Dadi's match comes again after Not yet |
-| | `founderBirthChance` | Fixed | 0.35 | 0–1 | a season |
+| | `birthChance` | Fixed | 0.35 | 0–1 | a season |
 | | `birthSpacingSeasons` | int | 2 | 0–8 | |
-| | `founderMaxChildren` | int | 3 | 0–8 | |
-| `onboarding.json` | a letter page `match` | | | | |
+| | `maxChildren` | int | 3 | 0–8 | |
+| `strings/en.json` | Dadi's page `family.match.*` | | | | not a guide chapter: shown while the match is due, answered on its card (US-292) |
 | `chronicle.json` | kinds `founderWedding`, `familyBirth` (firsts once: `firstChild`) | | | | |
 | `finance.json` | account 5295 *Weddings* | | | | outside farm profit |
 
@@ -148,8 +150,8 @@ Daily pass, system Labour: the family's hours join the founder's (§3.3, §3.6);
 | --- | --- | --- | --- |
 | `FounderState` | `WifeId` | long | 0 until the wedding |
 | `FounderState` | `WantChild`, `LastBirthSeason` | bool, long | |
-| `FounderState` | `MatchAgainSeason` | long | the season the founder's match comes again after Not yet, or −1 |
-| `Household` | `Founder` | bool | the founder's household |
+| `FounderState` | `MatchAgainSeason` | long | the season the founder's match comes again after Not yet; 0 (due from `unlockEra`) until the first Not yet |
+| `CitizensState` | `Family` | Household | the founder's household, kept apart from `Households` so the town's household rules (§3.1 Not counted) never see it; null until the wedding |
 | `Citizen` | `GivenName` | string | null unless the player named them |
 | `Citizen` | `Ageless` | bool | the wife |
 | `Citizen` | `FamilyWork` | enum (Fields, Outside, Home) | the wife (Fields or Home) and a grown member at home (Fields or Outside) |
