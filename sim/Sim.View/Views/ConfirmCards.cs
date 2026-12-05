@@ -47,7 +47,7 @@ namespace Sim.View.Views
                 typeof(SetWorkHours), typeof(ClearStandingOrder), typeof(UnzoneParcel), typeof(PutCash), typeof(TakeCash), typeof(CheckReference), typeof(Interview), typeof(PostJob),
                 typeof(RepayLoan), typeof(DepositSavings), typeof(WithdrawSavings), typeof(CoverFromSavings), typeof(TakeBackSavingsCover), typeof(LetGodown), typeof(RunBusinessYourself), typeof(KeepRunningYourself), typeof(SetSupplyMode), typeof(SetSupplyCap), typeof(AnswerHrEvent), typeof(AnswerFamilyRequest), typeof(RenewLease), typeof(PostCivicJob), typeof(DismissStaff), typeof(SetBudget), typeof(AcceptBudget), typeof(SetTaxRate), typeof(UndoTaxRate), typeof(SeeTaxTour), typeof(SeePolicyTour), typeof(SeeChapter),
                 typeof(CompleteStep), typeof(SkipFirstSession), typeof(FindCodexCards), typeof(ReadCodexCard), typeof(HearAdvisors), typeof(SetCropInsurance), typeof(SetPropertyInsurance), typeof(SetBusinessInsurance),
-                typeof(NameTown), typeof(Rename), typeof(Marry), typeof(NotYet)); // the naming card is its own confirm: a rename shows its price on its button (spec 034 §3.1), the wedding card its cost (spec 035 §3.2)
+                typeof(NameTown), typeof(Rename), typeof(Marry), typeof(NotYet), typeof(SetWantChild), typeof(NameChild), typeof(SetFamilyWork), typeof(AnswerMatch)); // the naming card is its own confirm: a rename shows its price on its button (spec 034 §3.1), a wedding card its cost (spec 035 §3.2, §3.6); a switch or a work choice is undone by tapping again
             Add(ConfirmKind.System, typeof(AdvanceTo), typeof(DebugAdvance), typeof(DebugNextEra), typeof(LiveRun), typeof(NewGame), typeof(Sync));
             return k;
         }

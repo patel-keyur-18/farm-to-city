@@ -561,5 +561,6 @@
   {"label":"US-290 the founder home (haveli)","view":"all","date":"2026-12-05","drawCalls":1059,"batches":1046,"setPassCalls":9,"triangles":34406,"visibleSprites":1282,"spritePixels":30968,"sprites":2201},
   {"label":"S36 US-291 people indoors (playtest Village town, day, clear)","view":"all","date":"2026-12-05","drawCalls":1343,"batches":1343,"setPassCalls":10,"triangles":43037,"visibleSprites":1693,"spritePixels":30124,"sprites":2359},
   {"label":"US-292 the wedding (married Hamlet town)","view":"all","date":"2026-12-05","drawCalls":1145,"batches":1143,"setPassCalls":12,"triangles":37888,"visibleSprites":1426,"spritePixels":28114,"sprites":2290},
-  {"label":"Sprint 37 US-293 (owner town, married, 2 sons)","view":"all","date":"2026-12-05","drawCalls":1152,"batches":1152,"setPassCalls":12,"triangles":46972,"visibleSprites":1437,"spritePixels":28447,"sprites":2301}
+  {"label":"Sprint 37 US-293 (owner town, married, 2 sons)","view":"all","date":"2026-12-05","drawCalls":1152,"batches":1152,"setPassCalls":12,"triangles":46972,"visibleSprites":1437,"spritePixels":28447,"sprites":2301},
+  {"label":"Sprint 37 US-294 (owner town, married, son at home, daughter married out)","view":"all","date":"2026-12-05","drawCalls":1070,"batches":1067,"setPassCalls":11,"triangles":33443,"visibleSprites":1375,"spritePixels":27151,"sprites":2230}
 ]

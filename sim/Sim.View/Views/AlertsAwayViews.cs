@@ -627,7 +627,10 @@ namespace Sim.View.Views
                             PeopleWords.Female(ctx, r.Name) ? "portrait_elder_f" : "portrait_elder_m"));
                         break;
                     case CitizenBorn b:
-                        rows.Add(Row(s.Get("away.town"), TownNews.Born(ctx, b.Name, b.Female, b.HouseholdId), b.Female ? "portrait_girl" : "portrait_boy"));
+                        rows.Add(Row(s.Get("away.town"), TownNews.Born(ctx, b.Name, b.Female, b.HouseholdId, b.MotherId), b.Female ? "portrait_girl" : "portrait_boy"));
+                        break;
+                    case MatchOffered mo: // a grown child's match (spec 035 §3.6): its card follows
+                        rows.Add(Row(s.Get("away.town"), FamilyCard.MatchNews(ctx, mo), "portrait_town_f"));
                         break;
                     case CitizenMarried m:
                         rows.Add(Row(s.Get("away.town"), TownNews.Married(ctx, m.Name, m.MovedAway, m.SpouseId, m.Village, m.HomeHouseholdId == m.HouseholdId ? 0 : m.HomeHouseholdId),
@@ -776,7 +779,7 @@ namespace Sim.View.Views
             { "ClinicStarted", Use.Motion }, { "ClinicBuilt", Use.Away }, { "QuartersStarted", Use.Motion }, { "QuartersBuilt", Use.Away }, { "DoctorComing", Use.StateOnly },
             { "GateGoalMet", Use.StateOnly }, { "CohortJoined", Use.StateOnly }, { "ReputationRead", Use.StateOnly }, { "PetitionRaised", Use.StateOnly }, { "EventRaised", Use.Alert }, { "EventAnswered", Use.StateOnly }, { "EventDefaulted", Use.Away }, { "DisasterWarned", Use.Alert }, { "DisasterPassed", Use.Away }, { "FireStruck", Use.StateOnly }, { "EpidemicBegan", Use.StateOnly }, { "EpidemicEnded", Use.Away }, { "RegionalGrantPaid", Use.Away }, { "InsuranceStarted", Use.StateOnly }, { "InsuranceLapsed", Use.Away }, { "PremiumCharged", Use.StateOnly }, { "ClaimPaid", Use.Away }, { "CropNotInsured", Use.Away }, { "ContractOffered", Use.Away }, { "ContractAccepted", Use.StateOnly }, { "ContractFilled", Use.StateOnly }, { "ContractSettled", Use.Away }, { "PetitionEnded", Use.StateOnly }, { "ApprovalMoved", Use.StateOnly }, { "FestivalScheduled", Use.StateOnly }, { "FestivalHeld", Use.Away }, { "CohortHouseholdLeft", Use.Away },
             { "DoctorArrived", Use.Away }, { "DoctorUnpaid", Use.Away }, { "DoctorLeft", Use.Away },
-            { "HouseUpgradeStarted", Use.Motion }, { "HouseUpgraded", Use.Away }, { "HomeUpgradeStarted", Use.Motion }, { "FounderMarried", Use.Motion }, { "HomeUpgraded", Use.Away }, { "CivicBuilt", Use.Away }, { "UtilityBuilt", Use.Away }, { "GridConnected", Use.Away }, { "BuildStarted", Use.StateOnly }, { "BuildHeld", Use.Away }, { "BuildFinished", Use.StateOnly }, { "LaneBuilt", Use.StateOnly }, { "RingOpened", Use.StateOnly }, { "PostAdvertised", Use.StateOnly }, { "PostFilled", Use.Away }, { "PostUnpaid", Use.Away }, { "PostVacated", Use.Away },
+            { "HouseUpgradeStarted", Use.Motion }, { "HouseUpgraded", Use.Away }, { "HomeUpgradeStarted", Use.Motion }, { "FounderMarried", Use.Motion }, { "MatchOffered", Use.Away }, { "HomeUpgraded", Use.Away }, { "CivicBuilt", Use.Away }, { "UtilityBuilt", Use.Away }, { "GridConnected", Use.Away }, { "BuildStarted", Use.StateOnly }, { "BuildHeld", Use.Away }, { "BuildFinished", Use.StateOnly }, { "LaneBuilt", Use.StateOnly }, { "RingOpened", Use.StateOnly }, { "PostAdvertised", Use.StateOnly }, { "PostFilled", Use.Away }, { "PostUnpaid", Use.Away }, { "PostVacated", Use.Away },
             // Spec 021 (the town treasury).
             { "TreasuryOpened", Use.Away }, { "GrantPaid", Use.StateOnly }, { "DepartmentPaid", Use.StateOnly }, { "DepartmentUnpaid", Use.Away }, { "ConditionChanged", Use.StateOnly },
             { "GiftGiven", Use.Motion }, { "WorksCommissioned", Use.Motion },

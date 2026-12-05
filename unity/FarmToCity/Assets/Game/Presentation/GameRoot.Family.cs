@@ -43,6 +43,24 @@ namespace Game.Presentation
             }, null));
         }
 
+        /// <summary>A grown child's match (§3.6): Hold the wedding, or Not yet (it lapses). The next card follows.</summary>
+        private void AskChildMatch()
+        {
+            Citizen child = FamilyRules.PendingMatch(Sim);
+            if (child == null) return;
+            _matching = true;
+            void Done(Command c)
+            {
+                _matching = false;
+                Run(new[] { c });
+                SaveNow();
+                Refresh(false);
+                _safeRoot.schedule.Execute(MaybeOpenLetter);
+            }
+            _safeRoot.schedule.Execute(() => _sheet.NameCard(NamingCard.ChildMatch(_ctx, child), vm => NamingCard.Check(_ctx, vm), (field, roll) => "",
+                vm => Done(NamingCard.Command(vm, Sim.State.Clock.SimTime)), () => Done(new AnswerMatch(Sim.State.Clock.SimTime, child.Id, false))));
+        }
+
         /// <summary>The match card, from Dadi's page or *Find a match*: Not yet is sent only while the match is due (§3.2), else it just closes.</summary>
         private void AskMatch()
         {

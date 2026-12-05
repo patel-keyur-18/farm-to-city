@@ -52,6 +52,36 @@ namespace Sim.Core.Tests
             });
         }
 
+        /// <summary>Content with the family's <c>birthChance</c>, every home's room and spec 014's <c>marriageChance</c> set.</summary>
+        private static GameDefs Family(string birth, int room, string marriage)
+        {
+            return Game((f, j) =>
+            {
+                if (f == "founder.json") j = j.Replace("\"birthChance\": 0.35", "\"birthChance\": " + birth);
+                if (f == "buildings.json" && room > 0) j = j.Replace("\"familyRoom\": 4,", "\"familyRoom\": " + room + ",");
+                if (f == "population.json") j = j.Replace("\"marriageChance\": 0.25", "\"marriageChance\": " + marriage);
+                return j;
+            });
+        }
+
+        /// <summary>A grown child of the founder and his wife, <paramref name="age"/> now, at home.</summary>
+        private static Citizen Grown(Simulation sim, bool female, int age)
+        {
+            CitizensState s = sim.State.Citizens;
+            Citizen wife = FamilyRules.Wife(sim);
+            var c = new Citizen
+            {
+                Id = s.NextCitizenId++, Female = female, BornSeason = CitizenRules.BornFor(sim, age), Health = Fixed.One, Father = Citizen.FounderId,
+                Mother = wife.Id, HouseholdId = s.Family.Id, Village = -1, GivenName = female ? "Meera" : "Arjun",
+            };
+            s.Citizens.Add(c);
+            s.Family.Members.Add(c.Id);
+            return c;
+        }
+
+        /// <summary>Weddings paid so far (5295 closes each season, so count its entries).</summary>
+        private static int Weddings(Simulation sim) { return sim.State.Ledger.Entries.Count(e => e.DescriptionKey == "ledger.wedding"); }
+
         /// <summary>To a minute past the next season close.</summary>
         private static void Close(Simulation sim) { sim.AdvanceTo((Season(sim) + 1) * sim.Clock.SecondsPerSeason + 60); }
 
@@ -321,6 +351,138 @@ namespace Sim.Core.Tests
             Assert.That(PeopleRules.TownLabourers(sim).Contains(child), Is.False);
             Assert.That(HiringRules.TownCandidates(sim, 0).Contains(child), Is.False);
             Assert.That(FamilyRules.Hours(sim), Is.EqualTo(hours.MulRatio(2, 1)), "her hours back to 4 once the baby is 1; the child adds none");
+        }
+            // AC-7: a grown child on our fields adds 8 h × nutrition × health to the founder's own-fields labour; outside, the town's day pay
+        // (literate +10%) into 4100 each day; the choices each member has.
+        [Test]
+        public void GrownWork()
+        {
+            Simulation sim = Married();
+            Citizen wife = FamilyRules.Wife(sim);
+            Fixed care = PeopleRules.CareSupply(sim), n = FounderRules.Nutrition(sim);
+            Citizen son = Grown(sim, false, 19);
+            son.Health = Fixed.FromRatio(9, 10);
+            Assert.That(son.FamilyWork, Is.EqualTo(FamilyWork.Fields), "our fields by default");
+            Assert.That(PeopleRules.CareSupply(sim), Is.EqualTo(care + Fixed.FromInt(8) * son.Health * n));
+
+            Assert.That(sim.Execute(new SetFamilyWork(Now(sim), son.Id, FamilyWork.Home)).Reason, Is.EqualTo(RejectReason.NotOffered), "a grown child: fields or outside");
+            Assert.That(sim.Execute(new SetFamilyWork(Now(sim), wife.Id, FamilyWork.Outside)).Reason, Is.EqualTo(RejectReason.NotOffered), "the wife: fields or home");
+            Citizen baby = Baby(sim, wife);
+            Assert.That(sim.Execute(new SetFamilyWork(Now(sim), baby.Id, FamilyWork.Fields)).Reason, Is.EqualTo(RejectReason.NotAdult));
+            Assert.That(sim.Execute(new SetFamilyWork(Now(sim), 999_999, FamilyWork.Fields)).Reason, Is.EqualTo(RejectReason.NotFamily));
+            Ok(sim, new SetFamilyWork(Now(sim), wife.Id, FamilyWork.Home));
+            Assert.That(wife.FamilyWork, Is.EqualTo(FamilyWork.Home));
+
+            Simulation other = Married();
+            Citizen twin = Grown(other, false, 19);
+            twin.Health = son.Health;
+            Ok(other, new SetFamilyWork(Now(other), twin.Id, FamilyWork.Outside));
+            Ok(other, new SetFamilyWork(Now(other), FamilyRules.Wife(other).Id, FamilyWork.Home));
+            Baby(other, FamilyRules.Wife(other));
+            Assert.That(FamilyRules.Hours(other), Is.EqualTo(Fixed.Zero), "outside: no hours on your fields");
+            Assert.That(HouseholdRules.WorksOutside(other, twin), Is.False, "never on the town's hiring board or labourer draw");
+            const long day = 86_400;
+            long end = (Now(sim) / day + 2) * day + 60;
+            long Earned(Simulation x) { return x.State.Ledger.Balance(Account.DayLabourEarnings); }
+            long gap0 = Earned(other) - Earned(sim);
+            sim.AdvanceTo(end);
+            other.AdvanceTo(end);
+            long pay = HouseholdRules.OutsideDayPay(other);
+            Assert.That(System.Math.Abs(Earned(other) - Earned(sim) - gap0), Is.EqualTo(2 * pay), "two days' outside pay, into 4100 (his father's own day labour the same in both)");
+            twin.Education = 1;
+            long gap = Earned(other) - Earned(sim);
+            sim.AdvanceTo(end + day);
+            other.AdvanceTo(end + day);
+            Assert.That(System.Math.Abs(Earned(other) - Earned(sim) - gap), Is.EqualTo(SchoolRules.WithPremium(other, twin, pay)), "literate: 10% more");
+            Assert.That(SchoolRules.WithPremium(other, twin, pay), Is.GreaterThan(pay));
+            Assert.That(sim.State.Ledger.Reconcile(), Is.Null);
+            Assert.That(other.State.Ledger.Reconcile(), Is.Null);
+        }
+
+        // AC-8: a grown child's match asks a card; Not yet lets it lapse; a son's bride joins the household (locked with no room), a daughter
+        // marries away and stays in the tree; each wedding costs 30,000 × index only on Hold; a son and his wife have children by the draw.
+        [Test]
+        public void Matches()
+        {
+            Simulation sim = Married(game: Family("0", 0, "1"));
+            Ok(sim, new SetWantChild(Now(sim), false));
+            Citizen son = Grown(sim, false, 26), daughter = Grown(sim, true, 24);
+            Assert.That(sim.Execute(new AnswerMatch(Now(sim), son.Id, true)).Reason, Is.EqualTo(RejectReason.NoMatch));
+            int weddings = Weddings(sim);
+            Close(sim);
+            Assert.That((son.Match, daughter.Match), Is.EqualTo((Season(sim), Season(sim))), "both offered at the close");
+            Assert.That(sim.PendingEvents.OfType<MatchOffered>().Select(e => (e.CitizenId, e.Village)), Is.EquivalentTo(new[] { (son.Id, FamilyRules.MatchVillageOf(sim, son)), (daughter.Id, FamilyRules.MatchVillageOf(sim, daughter)) }));
+            Assert.That(FamilyRules.PendingMatch(sim), Is.SameAs(son), "the first by id");
+            Assert.That(Weddings(sim), Is.EqualTo(weddings), "nothing paid without a tap");
+
+            Assert.That(FamilyRules.AtHome(sim), Is.EqualTo(4));
+            Assert.That(sim.Execute(new AnswerMatch(Now(sim), son.Id, true)).Reason, Is.EqualTo(RejectReason.NoRoom), "the hut is full: his bride has no room");
+            long cost = MarketRules.Indexed(sim, 30_000 * Coin), cash = sim.State.Ledger.Cash;
+            Ok(sim, new AnswerMatch(Now(sim), daughter.Id, false));
+            Assert.That((daughter.Match, sim.State.Ledger.Cash), Is.EqualTo((-1L, cash)), "Not yet: it lapses, nothing paid");
+            Close(sim);
+            Assert.That(daughter.Match, Is.EqualTo(Season(sim)), "another match at a later close");
+            Assert.That(son.Match, Is.LessThan(Season(sim)), "his still waits");
+            int pct = FamilyRules.ScalePct(sim);
+            cash = sim.State.Ledger.Cash;
+            Ok(sim, new AnswerMatch(Now(sim), daughter.Id, true));
+            Assert.That(sim.State.Ledger.Cash, Is.EqualTo(cash - cost));
+            Assert.That((daughter.Gone, daughter.Living, sim.State.Citizens.Family.Members.Contains(daughter.Id)), Is.EqualTo((CitizenGone.MarriedAway, false, false)), "moves to his village");
+            Assert.That(sim.State.Citizens.Citizen(daughter.Id), Is.Not.Null, "kept in the tree");
+            Assert.That(FamilyRules.ScalePct(sim), Is.EqualTo(pct - 50));
+
+            Burn(sim, cost - 1);
+            Assert.That(sim.Execute(new AnswerMatch(Now(sim), son.Id, true)).Reason, Is.EqualTo(RejectReason.InsufficientFunds), "room now, but a coin short");
+            CreditKit.AddCash(sim, 1);
+            cash = sim.State.Ledger.Cash;
+            Ok(sim, new AnswerMatch(Now(sim), son.Id, true));
+            Assert.That(sim.State.Ledger.Cash, Is.EqualTo(cash - cost));
+            Citizen bride = sim.State.Citizens.Citizen(son.Spouse);
+            Assert.That((bride.Female, bride.Ageless, bride.HouseholdId, bride.FamilyWork, son.Match), Is.EqualTo((true, false, sim.State.Citizens.Family.Id, FamilyWork.Fields, -1L)), "she joins your household");
+            Assert.That(sim.State.Citizens.Households.Any(x => x.Members.Contains(son.Id)), Is.False, "they stay home");
+            Assert.That(Weddings(sim) - weddings, Is.EqualTo(2), "two weddings held");
+            Assert.That(sim.Execute(new AnswerMatch(Now(sim), son.Id, true)).Reason, Is.EqualTo(RejectReason.NoMatch));
+
+            Simulation g = Married(game: Family("1", 12, "1"));
+            Ok(g, new SetWantChild(Now(g), false));
+            Citizen s2 = Grown(g, false, 26);
+            Close(g);
+            Ok(g, new AnswerMatch(Now(g), s2.Id, true));
+            Citizen b2 = g.State.Citizens.Citizen(s2.Spouse);
+            if (CitizenRules.Age(g, b2) < g.Config.Game.Population.BirthAgeMin) b2.BornSeason = CitizenRules.BornFor(g, g.Config.Game.Population.BirthAgeMin);
+            Close(g);
+            Citizen grandchild = g.State.Citizens.Citizens.Single(c => c.Mother == b2.Id);
+            Assert.That((grandchild.Father, grandchild.HouseholdId, FamilyRules.Named(grandchild)), Is.EqualTo((s2.Id, g.State.Citizens.Family.Id, (bool?)null)), "a grandchild, named by the draw");
+            Assert.That(FamilyRules.Unnamed(g), Is.Null, "no naming card");
+            Assert.That(sim.State.Ledger.Reconcile(), Is.Null);
+        }
+
+        // AC-14: every path of §3.8: closes with matches waiting pay nothing; a full home stops births and a son's wedding and says so; a town
+        // that never marries plays a year as before.
+        [Test]
+        public void EveryPath()
+        {
+            Simulation sim = Married(game: Family("1", 0, "1"));
+            Grown(sim, false, 23);
+            int weddings = Weddings(sim);
+            for (int i = 0; i < 4; i++) Close(sim);
+            Assert.That(FamilyRules.PendingMatch(sim), Is.Not.Null);
+            Assert.That(Weddings(sim), Is.EqualTo(weddings), "a year of closes with a match waiting: nothing paid");
+            Assert.That((FamilyRules.HasRoom(sim), FamilyRules.BirthChance(sim)), Is.EqualTo((false, Fixed.Zero)), "full: no births");
+            Assert.That(FamilyRules.CanHoldMatch(sim, FamilyRules.PendingMatch(sim)), Is.EqualTo(RejectReason.NoRoom), "full: his wedding waits");
+            Assert.That(FamilyRules.AtHome(sim), Is.LessThanOrEqualTo(FamilyRules.Room(sim)), "never crowded");
+
+            GameDefs without = Game();
+            without.Family = null;
+            Simulation a = Start(), b = Start(without);
+            foreach (Simulation x in new[] { a, b })
+            {
+                Ok(x, new NameTown(Now(x), "Ravi", "Kesarpur"));
+                EquipmentTests.Era(x, "hamlet");
+                for (int i = 0; i < 4; i++) Close(x);
+            }
+            Assert.That(a.State.ComputeHash(), Is.EqualTo(b.State.ComputeHash()), "never married: a year as without the family");
+            Assert.That(a.State.Citizens.Family, Is.Null);
         }
     }
 }

@@ -44,6 +44,9 @@ namespace Sim.View.Views
 
         /// <summary>A newborn's name (spec 035 §3.7): the child, else 0.</summary>
         public long Child { get; internal set; }
+
+        /// <summary>A grown child's match (spec 035 §3.6): the child, else 0. No box; the button holds the wedding, Not yet lets it lapse.</summary>
+        public long MatchFor { get; internal set; }
     }
 
     public static class NamingCard
@@ -109,6 +112,32 @@ namespace Sim.View.Views
         }
 
         /// <summary>
+        /// A grown child's match (spec 035 §3.6, Preview 48 pictures 6 and 7): the wedding card with no box (the family names the bride),
+        /// what it costs and does to your living costs; a son's bride needs room at home, so with none <b>Hold the wedding</b> is locked.
+        /// </summary>
+        public static NameCardVm ChildMatch(ViewContext ctx, Citizen c)
+        {
+            var s = ctx.Strings;
+            Simulation sim = ctx.Sim;
+            long cost = FamilyRules.WeddingCost(sim);
+            int plan = sim.State.Farm.Founder.DietPlan, pct = FamilyRules.ScalePct(sim), adult = FamilyRules.Defs(sim).AdultWeightPct;
+            string name = TownWords.Name(ctx, c), village = FamilyCard.VillageName(ctx, FamilyRules.MatchVillageOf(sim, c)), money = ctx.Fmt.Amount(cost);
+            string hint = c.Female ? s.Get("family.childMatch.hintDaughter", "cost", money, "village", village, "living", ctx.Fmt.Amount(FamilyRules.LivingCostAt(sim, plan, pct - adult)))
+                : FamilyRules.HasRoom(sim) ? s.Get("family.childMatch.hintSon", "cost", money, "living", ctx.Fmt.Amount(FamilyRules.LivingCostAt(sim, plan, pct + adult)),
+                    "hours", FamilyView.Hours(ctx, FamilyRules.Defs(sim).GrownHours))
+                : s.Get("family.childMatch.hintFull", "cost", money, "n", ctx.Fmt.Integer(FamilyRules.AtHome(sim)), "room", ctx.Fmt.Integer(FamilyRules.Room(sim))) + FamilyView.NextRoom(ctx);
+            var vm = new NameCardVm
+            {
+                MatchFor = c.Id,
+                Title = s.Get("family.childMatch.title", "name", name),
+                Text = s.Get(c.Female ? "family.childMatch.textDaughter" : "family.childMatch.textSon", "name", name, "age", ctx.Fmt.Integer(CitizenRules.Age(sim, c)), "village", village),
+                Hint = hint, SubmitLabel = s.Get("family.match.hold"), CancelLabel = s.Get("family.match.notYet"),
+            };
+            Check(ctx, vm);
+            return vm;
+        }
+
+        /// <summary>
         /// A newborn's card (spec 035 §3.5, §3.7, Preview 48): "A son is born", the drawn name in the box (the die rolls others), one button.
         /// </summary>
         public static NameCardVm Child(ViewContext ctx, Citizen c)
@@ -161,6 +190,14 @@ namespace Sim.View.Views
                 vm.SubmitDetail = s.Get(afford ? "naming.pay" : "naming.need", "cost", ctx.Fmt.Amount(cost));
                 if (!afford) ok = false;
             }
+            if (vm.MatchFor != 0)
+            {
+                long cost = FamilyRules.WeddingCost(ctx.Sim);
+                RejectReason why = FamilyRules.CanHoldMatch(ctx.Sim, ctx.Sim.State.Citizens.Citizen(vm.MatchFor));
+                vm.SubmitDetail = why == RejectReason.NoRoom ? s.Get("family.childMatch.noRoom")
+                    : s.Get(why == RejectReason.None ? "naming.pay" : "naming.need", "cost", ctx.Fmt.Amount(cost));
+                if (why != RejectReason.None) ok = false;
+            }
             vm.CanSubmit = ok;
         }
 
@@ -190,6 +227,7 @@ namespace Sim.View.Views
         {
             if (vm.Match) return new Marry(at, vm.Fields[0].Value);
             if (vm.Child != 0) return new NameChild(at, vm.Child, vm.Fields[0].Value);
+            if (vm.MatchFor != 0) return new AnswerMatch(at, vm.MatchFor, true);
             if (vm.Rename) return new Rename(at, vm.Town, vm.Fields[0].Value);
             return new NameTown(at, vm.Fields[0].Value, vm.Fields[1].Value);
         }

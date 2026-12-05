@@ -74,7 +74,7 @@ namespace Sim.Core.Saves
             SetSupplyMode, SetSupplyCap,
             NameTown, Rename,
             UpgradeHome,
-            Marry, NotYet, SetWantChild, NameChild,
+            Marry, NotYet, SetWantChild, NameChild, SetFamilyWork, AnswerMatch,
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -229,6 +229,8 @@ namespace Sim.Core.Saves
                 case NotYet c: At(c, Tag.NotYet); break;
                 case SetWantChild c: At(c, Tag.SetWantChild); w.WriteBool(c.On); break;
                 case NameChild c: At(c, Tag.NameChild); w.WriteLong(c.ChildId); w.WriteString(c.Name); break;
+                case SetFamilyWork c: At(c, Tag.SetFamilyWork); w.WriteLong(c.CitizenId); w.WriteInt((int)c.Work); break;
+                case AnswerMatch c: At(c, Tag.AnswerMatch); w.WriteLong(c.CitizenId); w.WriteBool(c.Yes); break;
                 case SetMarketing c: At(c, Tag.SetMarketing); w.WriteLong(c.BusinessId); w.WriteLong(c.Budget); break;
                 case SetKhata c: At(c, Tag.SetKhata); w.WriteLong(c.BusinessId); w.WriteBool(c.On); break;
                 case SetKhataLimit c: At(c, Tag.SetKhataLimit); w.WriteLong(c.BusinessId); w.WriteLong(c.Limit); break;
@@ -439,6 +441,8 @@ namespace Sim.Core.Saves
                 case Tag.NotYet: return new NotYet(at);
                 case Tag.SetWantChild: return new SetWantChild(at, r.ReadBool());
                 case Tag.NameChild: return new NameChild(at, r.ReadLong(), r.ReadString());
+                case Tag.SetFamilyWork: return new SetFamilyWork(at, r.ReadLong(), (People.FamilyWork)r.ReadInt());
+                case Tag.AnswerMatch: return new AnswerMatch(at, r.ReadLong(), r.ReadBool());
                 case Tag.SetMarketing: return new SetMarketing(at, r.ReadLong(), r.ReadLong());
                 case Tag.SetKhata: return new SetKhata(at, r.ReadLong(), r.ReadBool());
                 case Tag.SetKhataLimit: return new SetKhataLimit(at, r.ReadLong(), r.ReadLong());

@@ -1,0 +1,90 @@
+using Sim.Core;
+using Sim.Core.Commands;
+using Sim.Core.People;
+
+namespace Sim.View.Views
+{
+    /// <summary>
+    /// A family member's card (spec 035 §7, Preview 48 pictures 4 and 5): the citizen card with who they are to you, your home, their work
+    /// choice and you at the head of their family; and a grown child's match.
+    /// </summary>
+    public static class FamilyCard
+    {
+        /// <summary>"Your wife", "Your son", "Your daughter", "Your son's wife", "Your grandson".</summary>
+        public static string Relation(ViewContext ctx, Citizen c)
+        {
+            string key = c.Ageless ? "wife" : c.Father == Citizen.FounderId ? (c.Female ? "daughter" : "son")
+                : c.Father == 0 && c.Mother == 0 ? "sonsWife" : c.Female ? "granddaughter" : "grandson";
+            return ctx.Strings.Get("family.rel." + key);
+        }
+
+        /// <summary>The founder to this member: "Husband", "Father", "Father-in-law" or "Grandfather".</summary>
+        public static string FounderIs(ViewContext ctx, Citizen c)
+        {
+            string key = c.Ageless ? "husband" : c.Father == Citizen.FounderId ? "father" : c.Father == 0 && c.Mother == 0 ? "fatherInLaw" : "grandfather";
+            return ctx.Strings.Get("family.founderIs." + key);
+        }
+
+        /// <summary>The card's subtitle: "Your son · works on your fields".</summary>
+        public static string Subtitle(ViewContext ctx, Citizen c)
+        {
+            Simulation sim = ctx.Sim;
+            string doing = HouseholdRules.IsChild(sim, c) ? (CitizenSheet.SchoolingKey(sim, c) == "pupil" ? "school" : "child")
+                : !c.Ageless && HouseholdRules.IsElder(sim, c) ? "elder" : c.FamilyWork == FamilyWork.Fields ? "fields" : c.FamilyWork == FamilyWork.Outside ? "outside" : "home";
+            return ctx.Strings.Get("family.subtitle", "relation", Relation(ctx, c), "doing", ctx.Strings.Get("family.sub." + doing));
+        }
+
+        /// <summary>The Home row's value: "Your home · lives with you and 2 others".</summary>
+        public static string LivesWith(ViewContext ctx)
+        {
+            return ctx.Strings.Plural("family.livesWith", FamilyRules.Members(ctx.Sim).Count - 1);
+        }
+
+        /// <summary>A day's outside pay for this member (the town's, literate +10%).</summary>
+        public static long OutsidePay(ViewContext ctx, Citizen c) { return SchoolRules.WithPremium(ctx.Sim, c, HouseholdRules.OutsideDayPay(ctx.Sim)); }
+
+        /// <summary>
+        /// His or her work (§3.3, §3.6): the wife <b>Our fields</b> or <b>At home</b>, a grown member <b>Our fields</b> or <b>Work outside</b>; the
+        /// chosen one marked, the other a tap away. None for a child or an elder.
+        /// </summary>
+        public static void Work(ViewContext ctx, SheetVm vm, Citizen c)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            if (!c.Living || (!c.Ageless && (HouseholdRules.IsChild(sim, c) || HouseholdRules.IsElder(sim, c)))) return;
+            Sim.Core.Definitions.FamilyDefs d = FamilyRules.Defs(sim);
+            string g = c.Female ? "her" : "his";
+            vm.Lines.Add(LineVm.Header(s.Get("family.workHeader." + g)));
+            string fields = c.Ageless ? s.Get("family.fieldsWife", "hours", FamilyView.Hours(ctx, FamilyRules.Nursing(sim, c) ? d.NursingHours : d.WifeHours))
+                : s.Get("family.fieldsValue." + g, "hours", FamilyView.Hours(ctx, d.GrownHours));
+            vm.Lines.Add(Choice(ctx, c, FamilyWork.Fields, s.Get("family.fields"), fields, "family.fields"));
+            if (c.Ageless) vm.Lines.Add(Choice(ctx, c, FamilyWork.Home, s.Get("family.home"), s.Get("family.homeValue"), null));
+            else vm.Lines.Add(Choice(ctx, c, FamilyWork.Outside, s.Get("family.outside"), s.Get("family.outsideValue", "pay", ctx.Fmt.Amount(OutsidePay(ctx, c))), "family.outside"));
+        }
+
+        private static LineVm Choice(ViewContext ctx, Citizen c, FamilyWork work, string label, string value, string why)
+        {
+            long id = c.Id;
+            return new LineVm(label, value, why, c.Id)
+            {
+                Action = c.FamilyWork == work ? FounderSheet.Chosen(ctx, "work:" + (int)work)
+                    : ActionVm.Checked(ctx, "work:" + (int)work, ctx.Strings.Get("action.choose"), null, ActionKind.Primary, at => new SetFamilyWork(at, id, work)),
+            };
+        }
+
+        /// <summary>You at the head of the member's family (Preview 48 picture 5): "Sanjay (you) · Father", no age (you are ageless).</summary>
+        public static LineVm Founder(ViewContext ctx, Citizen c)
+        {
+            return new LineVm(ctx.Strings.Get("family.you", "name", ctx.Sim.State.Farm.Founder.Name ?? ""), FounderIs(ctx, c)) { Icon = "portrait_founder" };
+        }
+
+        /// <summary>The away card's line for a match: "Arjun has a match from Rampur".</summary>
+        public static string MatchNews(ViewContext ctx, Sim.Core.Events.MatchOffered e)
+        {
+            Citizen c = ctx.Sim.State.Citizens.Citizen(e.CitizenId);
+            return ctx.Strings.Get("family.matchNews", "name", c == null ? "" : TownWords.Name(ctx, c), "village", VillageName(ctx, e.Village));
+        }
+
+        public static string VillageName(ViewContext ctx, int village) { return ctx.Strings.Get("village." + ctx.Sim.Config.Game.Population.Villages[village]); }
+    }
+}

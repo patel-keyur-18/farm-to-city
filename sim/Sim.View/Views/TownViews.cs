@@ -62,6 +62,7 @@ namespace Sim.View.Views
         public static string Job(ViewContext ctx, Citizen c)
         {
             Simulation sim = ctx.Sim;
+            if (c.Living && sim.State.Citizens.InFamily(c)) return FamilyView.Doing(ctx, c); // your family (spec 035 §7)
             if (c.Job == CitizenJob.Hand) return ctx.Strings.Get("town.job.hand");
             if (c.Job == CitizenJob.Retired) return ctx.Strings.Get("town.job.retired");
             if (HouseholdRules.WorksOutside(sim, c)) return ctx.Strings.Get(c.Labouring(ctx.Now) ? "town.job.labouring" : "town.job.outside");
@@ -97,11 +98,14 @@ namespace Sim.View.Views
     public static class TownNews
     {
         /// <summary>"A baby girl, Asha, was born to Manoj's family".</summary>
-        public static string Born(ViewContext ctx, int name, bool female, long householdId)
+        public static string Born(ViewContext ctx, int name, bool female, long householdId, long motherId)
         {
             Household x = ctx.Sim.State.Citizens.Household(householdId);
-            if (x != null && x == ctx.Sim.State.Citizens.Family) // the founder's own child (spec 035 §3.5): named on its card
-                return ctx.Strings.Get(female ? "news.bornDaughter" : "news.bornSon", "wife", FamilyRules.Wife(ctx.Sim) is Citizen w ? TownWords.Name(ctx, w) : "");
+            Citizen wife = FamilyRules.Wife(ctx.Sim);
+            if (x != null && x == ctx.Sim.State.Citizens.Family && wife != null && motherId == wife.Id) // the founder's own child (spec 035 §3.5): named on its card
+                return ctx.Strings.Get(female ? "news.bornDaughter" : "news.bornSon", "wife", TownWords.Name(ctx, wife));
+            if (x != null && x == ctx.Sim.State.Citizens.Family) // a grandchild (§3.6): named by the draw
+                return ctx.Strings.Get(female ? "news.bornGranddaughter" : "news.bornGrandson", "name", PeopleWords.Name(ctx, name));
             return ctx.Strings.Get(female ? "news.bornGirl" : "news.bornBoy", "name", PeopleWords.Name(ctx, name),
                 "family", x == null ? ctx.Strings.Get("away.aFamily") : TownWords.Household(ctx, x));
         }
@@ -138,7 +142,7 @@ namespace Sim.View.Views
                 foreach (StoryLine l in c.Story)
                 {
                     if (CitizenRules.SeasonOf(sim, l.At) != season) continue;
-                    if (l.Kind == StoryKind.Born) lines.Add(Born(ctx, c.Name, c.Female, c.HouseholdId));
+                    if (l.Kind == StoryKind.Born) lines.Add(Born(ctx, c.Name, c.Female, c.HouseholdId, c.Mother));
                     else if (l.Kind == StoryKind.MarriedAway) lines.Add(Married(ctx, c.Name, true, 0, c.Village, 0));
                     else if (l.Kind == StoryKind.Married && !c.Female)
                     {
@@ -507,18 +511,24 @@ namespace Sim.View.Views
             Citizen c = sim.State.Citizens?.Citizen(id);
             if (c == null) return new SheetVm { Icon = "population", Title = s.Get("town.gone") };
             int age = CitizenRules.Age(sim, c);
-            var vm = new SheetVm { Icon = TownWords.Portrait(ctx, c), Title = TownWords.Name(ctx, c), Subtitle = Gone(ctx, c) ?? TownWords.Job(ctx, c) };
+            bool mine = c.Living && sim.State.Citizens.InFamily(c); // one of your family (spec 035 §7, Preview 48)
+            var vm = new SheetVm { Icon = TownWords.Portrait(ctx, c), Title = TownWords.Name(ctx, c), Subtitle = Gone(ctx, c) ?? (mine ? FamilyCard.Subtitle(ctx, c) : TownWords.Job(ctx, c)) };
             vm.Lines.Add(new LineVm(s.Get("citizen.age"), s.Get("citizen.ageValue", "age", ctx.Fmt.Integer(age), "stage", TownWords.Stage(ctx, c)), "citizen.age", c.Id));
             if (c.Living)
             {
                 Household home = sim.State.Citizens.Household(c.HouseholdId);
-                if (home != null)
+                if (mine)
+                    vm.Lines.Add(new LineVm(s.Get("citizen.home"), FamilyCard.LivesWith(ctx)) { Opens = new SheetRequest("Founder", 0) });
+                else if (home != null)
                     vm.Lines.Add(new LineVm(s.Get("citizen.home"), TownWords.Home(ctx, home.HomeId) + " · " + TownWords.LivesWith(ctx, home), "household.home", home.Id)
                         { Opens = new SheetRequest("Household", home.Id) });
-                var job = new LineVm(s.Get("citizen.job"), TownWords.Job(ctx, c), c.Job == CitizenJob.Hand ? null : "citizen.job", c.Id);
-                if (c.Job == CitizenJob.Hand) job.Action = ActionVm.Open("hand:" + c.HandId, s.Get("action.see"), new SheetRequest("Hand", c.HandId));
-                else job.Action = OfferWork(ctx, c);
-                vm.Lines.Add(job);
+                if (!mine) // your family's work is its own section below
+                {
+                    var job = new LineVm(s.Get("citizen.job"), TownWords.Job(ctx, c), c.Job == CitizenJob.Hand ? null : "citizen.job", c.Id);
+                    if (c.Job == CitizenJob.Hand) job.Action = ActionVm.Open("hand:" + c.HandId, s.Get("action.see"), new SheetRequest("Hand", c.HandId));
+                    else job.Action = OfferWork(ctx, c);
+                    vm.Lines.Add(job);
+                }
             }
             string from = TownWords.Village(ctx, c);
             if (from != null) vm.Lines.Add(new LineVm(s.Get("citizen.from"), from));
@@ -535,6 +545,7 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("citizen.school"), Schooling(ctx, c), "citizen.school", c.Id));
             if (c.TuitionSeasons > 0) // US-244: seasons sat at a tuition centre
                 vm.Lines.Add(new LineVm(s.Get("citizen.tuition"), s.Plural("citizen.tuitionValue", c.TuitionSeasons), "citizen.tuition", c.Id) { Icon = "school" });
+            if (mine) FamilyCard.Work(ctx, vm, c);
 
             if (c.Story.Count > 0)
             {
@@ -546,9 +557,10 @@ namespace Sim.View.Views
             List<KeyValuePair<string, Citizen>> family = Kin.Close(sim, c);
             Household own = c.Living ? sim.State.Citizens.Household(c.HouseholdId) : null;
             bool away = c.Job == CitizenJob.Hand && own != null && HouseholdRules.InHut(sim, own); // §3.3: a hand's family stays home
-            if (family.Count > 0 || away)
+            if (family.Count > 0 || away || mine)
             {
                 vm.Lines.Add(LineVm.Header(s.Get("citizen.family")));
+                if (mine) vm.Lines.Add(FamilyCard.Founder(ctx, c)); // you, at the head of the family
                 if (away) vm.Lines.Add(new LineVm(s.Get("citizen.familyHome"), TownWords.Village(ctx, c) ?? s.Get("citizen.elsewhere"), "hand.home", c.HandId));
                 int departed = 0;
                 foreach (KeyValuePair<string, Citizen> k in family)

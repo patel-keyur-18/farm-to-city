@@ -115,7 +115,7 @@ namespace Sim.View.Tests
             Citizen child = FamilyRules.Unnamed(sim);
             Assert.That(child, Is.Not.Null, "born at the close");
             string g = child.Female ? "daughter" : "son", drawn = PeopleWords.Name(ctx, child.Name);
-            Assert.That(TownNews.Born(ctx, child.Name, child.Female, child.HouseholdId), Is.EqualTo("You and Sita have a " + g), "the away card's line");
+            Assert.That(TownNews.Born(ctx, child.Name, child.Female, child.HouseholdId, child.Mother), Is.EqualTo("You and Sita have a " + g), "the away card's line");
 
             NameCardVm card = Sim.View.Views.NamingCard.Child(ctx, child);
             Assert.That((card.Title, card.Text, card.SubmitLabel, card.CancelLabel), Is.EqualTo(
@@ -155,6 +155,103 @@ namespace Sim.View.Tests
             sim.AdvanceTo((season + 3) * S + 60);
             Assert.That(FamilyRules.Children(sim), Is.EqualTo(2));
             Assert.That(Row(FounderSheet.Build(ctx), "We'd like a child").Value, Is.EqualTo("No room at home: 4 of 4 live here. A khaprail house has room for 6"));
+        }
+            private static Citizen Grown(Simulation sim, bool female, int age, string name)
+        {
+            CitizensState s = sim.State.Citizens;
+            var c = new Citizen
+            {
+                Id = s.NextCitizenId++, Female = female, BornSeason = CitizenRules.BornFor(sim, age), Health = Sim.Core.Maths.Fixed.One, Father = Citizen.FounderId,
+                Mother = FamilyRules.Wife(sim).Id, HouseholdId = s.Family.Id, Village = -1, GivenName = name,
+            };
+            s.Citizens.Add(c);
+            s.Family.Members.Add(c.Id);
+            return c;
+        }
+
+        // AC-7 and AC-12 on screen (Preview 48 pictures 4 and 5): a member's card says who they are to you and where they live, a grown
+        // member's work choice (Our fields chosen, Work outside a tap away), the wife's (Our fields, At home), none for a child, and you at
+        // the head of their family; each work row has its *Why?*.
+        [Test]
+        public void MemberCard()
+        {
+            Simulation sim = Hamlet();
+            ViewContext ctx = ViewKit2.Context(sim);
+            Assert.That(sim.Execute(new Marry(sim.State.Clock.SimTime, "Sita")).Accepted, Is.True);
+            Citizen wife = FamilyRules.Wife(sim), son = Grown(sim, false, 19, "Arjun"), girl = Grown(sim, true, 7, "Meera");
+            string pay = ctx.Fmt.Amount(HouseholdRules.OutsideDayPay(sim));
+
+            SheetVm card = CitizenSheet.Build(ctx, son.Id);
+            Assert.That(card.Subtitle, Is.EqualTo("Your son · works on your fields"));
+            Assert.That(Row(card, "Lives in").Value, Is.EqualTo("Your home · lives with you and 2 others"));
+            Assert.That(Row(card, "Work"), Is.Null, "his work is its own section");
+            int work = card.Lines.FindIndex(l => l.IsHeader && l.Label == "His work");
+            Assert.That(work, Is.GreaterThan(0));
+            LineVm fields = card.Lines[work + 1], outside = card.Lines[work + 2];
+            Assert.That((fields.Label, fields.Value, fields.WhyKey, fields.Action.Label, fields.Action.Enabled), Is.EqualTo(("Our fields", "8 h a day on your fields · no wage: he eats at home", "family.fields", "Chosen", false)));
+            Assert.That((outside.Label, outside.Value, outside.WhyKey, outside.Action.Label), Is.EqualTo(("Work outside", "Day labour nearby: about " + pay + " coins a day on average, into your wallet", "family.outside", "Choose")));
+            int fam = card.Lines.FindIndex(l => l.IsHeader && l.Label == "Family");
+            Assert.That((card.Lines[fam + 1].Label, card.Lines[fam + 1].Value, card.Lines[fam + 1].Icon), Is.EqualTo(("Ravi (you)", "Father", "portrait_founder")), "you at the head, no age");
+            Assert.That(card.Lines.Skip(fam + 2).Select(l => l.Label), Does.Contain("Sita").And.Contain("Meera"));
+            Assert.That(WhyView.Build(ctx, "family.fields", son.Id).Value, Is.EqualTo(ctx.Strings.Get("unit.h", "n", ctx.Fmt.Decimal1(sim.Config.Game.Family.GrownHours * Sim.Core.Farm.FounderRules.Nutrition(sim)))));
+            Assert.That(WhyView.Build(ctx, "family.outside", son.Id).Value, Is.EqualTo(ctx.Fmt.Coins(HouseholdRules.OutsideDayPay(sim))));
+
+            Assert.That(sim.Execute(outside.Action.Create(sim.State.Clock.SimTime)).Accepted, Is.True);
+            card = CitizenSheet.Build(ctx, son.Id);
+            Assert.That(card.Subtitle, Is.EqualTo("Your son · works outside"));
+            Assert.That(Row(FounderSheet.Build(ctx), "Arjun, 19").Value, Is.EqualTo("Works outside · about " + pay + " coins a day"));
+
+            card = CitizenSheet.Build(ctx, wife.Id);
+            Assert.That(card.Subtitle, Is.EqualTo("Your wife · works on your fields"));
+            work = card.Lines.FindIndex(l => l.IsHeader && l.Label == "Her work");
+            Assert.That(card.Lines.Skip(work + 1).Take(2).Select(l => (l.Label, l.Value, l.Action.Label)), Is.EqualTo(new[]
+                { ("Our fields", "4 h a day on your fields", "Chosen"), ("At home", "Keeps the home: no hours on the fields", "Choose") }));
+            fam = card.Lines.FindIndex(l => l.IsHeader && l.Label == "Family");
+            Assert.That((card.Lines[fam + 1].Label, card.Lines[fam + 1].Value), Is.EqualTo(("Ravi (you)", "Husband")));
+
+            card = CitizenSheet.Build(ctx, girl.Id);
+            Assert.That(card.Subtitle, Is.EqualTo("Your daughter · at home").Or.EqualTo("Your daughter · at school"));
+            Assert.That(card.Lines.Any(l => l.IsHeader && (l.Label == "Her work" || l.Label == "His work")), Is.False, "children never work");
+        }
+
+        // AC-8 on screen (Preview 48 pictures 6 and 7): a son's match card with no box, the cost and the living costs after; locked "No room at
+        // home" with the next home's room when full; a daughter's says where she will live and is never locked for room; Hold sends AnswerMatch.
+        [Test]
+        public void ChildMatch()
+        {
+            Simulation sim = Hamlet();
+            ViewContext ctx = ViewKit2.Context(sim);
+            Assert.That(sim.Execute(new Marry(sim.State.Clock.SimTime, "Sita")).Accepted, Is.True);
+            sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Posting(Account.Cash, 100_000_00), new Posting(Account.Sales, -100_000_00));
+            Citizen son = Grown(sim, false, 24, "Arjun");
+            long season = CitizenRules.SeasonOf(sim, sim.State.Clock.SimTime);
+            son.Match = season;
+            Assert.That(FamilyRules.PendingMatch(sim), Is.SameAs(son));
+            int plan = sim.State.Farm.Founder.DietPlan;
+            string village = FamilyCard.VillageName(ctx, FamilyRules.MatchVillageOf(sim, son)), cost = ctx.Fmt.Amount(FamilyRules.WeddingCost(sim));
+
+            NameCardVm card = Sim.View.Views.NamingCard.ChildMatch(ctx, son);
+            Assert.That((card.Title, card.Fields.Count, card.SubmitLabel, card.CancelLabel), Is.EqualTo(("A match for Arjun", 0, "Hold the wedding", "Not yet")));
+            Assert.That(card.Text, Is.EqualTo("Arjun (24) has a match from " + village + ". Her family farms there; Dadi says she is careful and kind."));
+            Assert.That(card.Hint, Is.EqualTo("A wedding costs " + cost + ". She will live with you: your living costs rise to " + ctx.Fmt.Amount(FamilyRules.LivingCostAt(sim, plan, 250))
+                + " a season, and she can work 8 hours a day on your fields."));
+            Assert.That((card.SubmitDetail, card.CanSubmit), Is.EqualTo(("Pay " + cost, true)));
+            Assert.That(Sim.View.Views.NamingCard.Command(card, sim.State.Clock.SimTime), Is.TypeOf<AnswerMatch>());
+            Assert.That(FamilyCard.MatchNews(ctx, new Sim.Core.Events.MatchOffered(0, son.Id, FamilyRules.MatchVillageOf(sim, son))), Is.EqualTo("Arjun has a match from " + village));
+
+            Citizen girl = Grown(sim, true, 3, "Meera");
+            Assert.That(FamilyRules.HasRoom(sim), Is.False, "the hut holds 4");
+            card = Sim.View.Views.NamingCard.ChildMatch(ctx, son);
+            Assert.That(card.Hint, Is.EqualTo("A wedding costs " + cost + ". She will live with you, but your home is full: 4 of 4. A khaprail house has room for 6"));
+            Assert.That((card.SubmitDetail, card.CanSubmit), Is.EqualTo(("No room at home", false)));
+
+            Citizen daughter = Grown(sim, true, 23, "Asha");
+            daughter.Match = season;
+            card = Sim.View.Views.NamingCard.ChildMatch(ctx, daughter);
+            string dv = FamilyCard.VillageName(ctx, FamilyRules.MatchVillageOf(sim, daughter));
+            Assert.That(card.Text, Is.EqualTo("Asha (23) has a match from " + dv + ". His family farms there; Dadi says he is steady and kind. She will move to " + dv + "."));
+            Assert.That(card.Hint, Is.EqualTo("A wedding costs " + cost + ". She will live in " + dv + ": your living costs fall to " + ctx.Fmt.Amount(FamilyRules.LivingCostAt(sim, plan, FamilyRules.ScalePct(sim) - 50)) + " a season."));
+            Assert.That(card.CanSubmit, Is.True, "a daughter moves out: never locked for room");
         }
     }
 }

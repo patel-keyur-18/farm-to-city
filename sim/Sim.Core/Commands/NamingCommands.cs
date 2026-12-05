@@ -107,4 +107,26 @@ namespace Sim.Core.Commands
 
         protected override CommandResult ApplyAt(Simulation sim) { return People.FamilyRules.NameChild(sim, ChildId, Name); }
     }
+
+    /// <summary>A family member's work (spec 035 §3.3, §3.6): the wife on our fields or at home, a grown member on our fields or outside.</summary>
+    public sealed class SetFamilyWork : TimedCommand
+    {
+        public long CitizenId { get; }
+        public People.FamilyWork Work { get; }
+
+        public SetFamilyWork(long at, long citizenId, People.FamilyWork work) : base(at) { CitizenId = citizenId; Work = work; }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return People.FamilyRules.SetFamilyWork(sim, CitizenId, Work); }
+    }
+
+    /// <summary>A grown child's match answered (spec 035 §3.6): Hold the wedding (yes) or Not yet.</summary>
+    public sealed class AnswerMatch : TimedCommand
+    {
+        public long CitizenId { get; }
+        public bool Yes { get; }
+
+        public AnswerMatch(long at, long citizenId, bool yes) : base(at) { CitizenId = citizenId; Yes = yes; }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return People.FamilyRules.AnswerMatch(sim, CitizenId, Yes); }
+    }
 }

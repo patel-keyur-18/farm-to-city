@@ -1,7 +1,7 @@
 # 0215. US-293 children as built
 
 - **Date:** 2026-12-05
-- **Status:** Proposed (awaiting the owner's approval of US-293)
+- **Status:** Accepted (the owner approved US-293, 2026-12-05)
 - **Spec:** 035 §3.5 to §3.7, AC-4 to AC-6; ADR 0213, 0214
 
 ## Context

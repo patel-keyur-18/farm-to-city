@@ -189,32 +189,174 @@ namespace Sim.Core.People
         }
 
         /// <summary>
-        /// Births at the season close (§3.5, §3.9, after the town's): seeded by the wife's id and the season. The child is a citizen in the
-        /// founder's household, its father the founder (<see cref="Citizen.FounderId"/>), its name drawn until the player names it.
+        /// Births at the season close (§3.5, §3.6, §3.9, after the town's): the founder's wife by the wish, then each son's wife by spec 014's
+        /// ages and cap at <c>birthChance</c>, each within the home's room, in id order. Seeded by the mother's id and the season.
         /// </summary>
         internal static void Births(Simulation sim)
         {
-            Fixed chance = BirthChance(sim);
-            if (chance == Fixed.Zero) return;
+            if (!On(sim) || !Married(sim)) return;
             CitizensState s = sim.State.Citizens;
+            long season = CitizenRules.SeasonOf(sim, sim.State.Clock.SimTime);
+            Fixed chance = BirthChance(sim);
             Citizen wife = Wife(sim);
-            long t = sim.State.Clock.SimTime, season = CitizenRules.SeasonOf(sim, t);
-            if (!Rng.Chance(PopulationRules.Roll(sim, RngStream.Births, wife.Id, FamilyBirthKey, season), chance)) return;
-            long id = s.NextCitizenId++;
+            if (chance != Fixed.Zero && Rng.Chance(PopulationRules.Roll(sim, RngStream.Births, wife.Id, FamilyBirthKey, season), chance))
+            {
+                Born(sim, wife, Citizen.FounderId, season);
+                sim.State.Farm.Founder.LastBirthSeason = season;
+            }
+            foreach (Citizen woman in Members(sim))
+            {
+                if (GrandchildChance(sim, woman) == Fixed.Zero) continue;
+                if (Rng.Chance(PopulationRules.Roll(sim, RngStream.Births, woman.Id, PopulationRules.BirthRoll, season), Defs(sim).BirthChance))
+                    Born(sim, woman, woman.Spouse, season);
+            }
+        }
+
+        /// <summary>A son's wife's chance of a child this close (§3.6): married to a man at home, aged <c>birthAge</c>, under spec 014's cap, room at home.</summary>
+        public static Fixed GrandchildChance(Simulation sim, Citizen woman)
+        {
+            PopulationDefs p = sim.Config.Game.Population;
+            if (woman.Ageless || !woman.Female || woman.Spouse == 0 || !sim.State.Citizens.Family.Members.Contains(woman.Spouse)) return Fixed.Zero;
+            int age = CitizenRules.Age(sim, woman);
+            if (age < p.BirthAgeMin || age > p.BirthAgeMax || PopulationRules.Children(sim, woman.Id) >= p.MaxChildren || !HasRoom(sim)) return Fixed.Zero;
+            return Defs(sim).BirthChance;
+        }
+
+        /// <summary>
+        /// A child born in the founder's household: a citizen whose father is the founder (<see cref="Citizen.FounderId"/>, named by the player)
+        /// or a son (named by the draw).
+        /// </summary>
+        private static void Born(Simulation sim, Citizen mother, long fatherId, long season)
+        {
+            CitizensState s = sim.State.Citizens;
+            long t = sim.State.Clock.SimTime, id = s.NextCitizenId++;
             bool female = Rng.Chance(PopulationRules.Roll(sim, RngStream.Births, id, PopulationRules.GenderKey, 0), Fixed.FromRatio(1, 2));
             var child = new Citizen
             {
                 Id = id, Name = PopulationRules.Name(sim, RngStream.Births, id, female), Female = female, BornSeason = season, HouseholdId = s.Family.Id,
-                Health = Fixed.One, Father = Citizen.FounderId, Mother = wife.Id, Village = -1, Crafting = CitizenRules.DrawCrafting(sim, id),
+                Health = Fixed.One, Father = fatherId, Mother = mother.Id, Village = -1, Crafting = CitizenRules.DrawCrafting(sim, id),
                 Skill = CitizenRules.DrawFarming(sim, id),
             };
             PopulationRules.Traits(sim, RngStream.Births, child);
             child.Story.Add(new StoryLine(StoryKind.Born, t, 0));
             s.Citizens.Add(child);
             PopulationRules.InsertMember(s.Family, id);
-            wife.Story.Add(new StoryLine(StoryKind.ChildBorn, t, id));
-            sim.State.Farm.Founder.LastBirthSeason = season;
-            sim.Emit(new Events.CitizenBorn(t, id, child.Name, female, s.Family.Id, wife.Id));
+            mother.Story.Add(new StoryLine(StoryKind.ChildBorn, t, id));
+            if (s.Citizen(fatherId) is Citizen father) father.Story.Add(new StoryLine(StoryKind.ChildBorn, t, id));
+            sim.Emit(new Events.CitizenBorn(t, id, child.Name, female, s.Family.Id, mother.Id));
+        }
+
+        /// <summary>A grown member at home (§3.6): a son, a daughter or a son's wife, 18 or over, not the founder's wife.</summary>
+        public static bool Grown(Simulation sim, Citizen c)
+        {
+            return c != null && c.Living && !c.Ageless && sim.State.Citizens.InFamily(c) && !HouseholdRules.IsChild(sim, c);
+        }
+
+        /// <summary>
+        /// Matches at the season close (§3.6): each unmarried grown member aged <c>marriageAge</c> with no match waiting gets one with
+        /// <c>marriageChance</c> (stream Births). The match waits on its card until answered.
+        /// </summary>
+        internal static void Matches(Simulation sim)
+        {
+            if (!On(sim) || !Married(sim)) return;
+            PopulationDefs p = sim.Config.Game.Population;
+            long t = sim.State.Clock.SimTime, season = CitizenRules.SeasonOf(sim, t);
+            foreach (Citizen c in Members(sim))
+            {
+                if (!Grown(sim, c) || c.Spouse != 0 || c.Match >= 0 || !Kin(c)) continue;
+                int age = CitizenRules.Age(sim, c);
+                if (age < p.MarriageAgeMin || age > p.MarriageAgeMax) continue;
+                if (!Rng.Chance(PopulationRules.Roll(sim, RngStream.Births, c.Id, PopulationRules.MarriageRoll, season), p.MarriageChance)) continue;
+                c.Match = season;
+                sim.Emit(new Events.MatchOffered(t, c.Id, MatchVillageOf(sim, c)));
+            }
+        }
+
+        /// <summary>Born to the family (a child or grandchild), not married into it.</summary>
+        private static bool Kin(Citizen c) { return c.Father != 0 || c.Mother != 0; }
+
+        /// <summary>The village a waiting match comes from: drawn from the citizen and the season it was offered.</summary>
+        public static int MatchVillageOf(Simulation sim, Citizen c)
+        {
+            int n = sim.Config.Game.Population.Villages.Count;
+            return (int)Rng.Below(PopulationRules.Roll(sim, RngStream.Births, c.Id, PopulationRules.VillageKey, c.Match), (ulong)n);
+        }
+
+        /// <summary>The first member (by id) whose match waits for an answer, or null.</summary>
+        public static Citizen PendingMatch(Simulation sim)
+        {
+            if (!On(sim) || !Married(sim)) return null;
+            foreach (Citizen c in Members(sim)) if (c.Match >= 0) return c;
+            return null;
+        }
+
+        /// <summary>Why a match's wedding can't be held now, or None: a son's bride needs room at home; the cash last.</summary>
+        public static RejectReason CanHoldMatch(Simulation sim, Citizen c)
+        {
+            if (!On(sim) || c == null || !c.Living || !sim.State.Citizens.InFamily(c) || c.Match < 0) return RejectReason.NoMatch;
+            if (!c.Female && !HasRoom(sim)) return RejectReason.NoRoom;
+            if (!sim.State.Ledger.CanAfford(WeddingCost(sim))) return RejectReason.InsufficientFunds;
+            return RejectReason.None;
+        }
+
+        /// <summary>
+        /// A grown child's match answered (§3.6): no lets it lapse (another may come at a later close); yes pays <c>weddingCost</c> to 5295 and
+        /// holds the wedding: a son's bride (drawn, as spec 014's) joins your household, a daughter moves to her husband's village.
+        /// </summary>
+        internal static CommandResult AnswerMatch(Simulation sim, long citizenId, bool yes)
+        {
+            if (!On(sim)) return CommandResult.Reject(RejectReason.InvalidArgument);
+            Citizen c = sim.State.Citizens.Citizen(citizenId);
+            if (c == null || !c.Living || !sim.State.Citizens.InFamily(c) || c.Match < 0) return CommandResult.Reject(RejectReason.NoMatch);
+            if (!yes)
+            {
+                c.Match = -1;
+                return CommandResult.Ok;
+            }
+            RejectReason why = CanHoldMatch(sim, c);
+            if (why != RejectReason.None) return CommandResult.Reject(why);
+            long cost = WeddingCost(sim);
+            if (cost > 0)
+                sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.wedding", "founder", new Posting(Account.Weddings, cost), new Posting(Account.Cash, -cost));
+            int village = MatchVillageOf(sim, c);
+            c.Match = -1;
+            if (c.Female) PopulationRules.MarryOut(sim, sim.State.Citizens.Family, c, village);
+            else PopulationRules.BringBride(sim, sim.State.Citizens.Family, c, CitizenRules.Age(sim, c), village, false);
+            return CommandResult.Ok;
+        }
+
+        /// <summary>
+        /// A member's work (§3.3, §3.6): the wife on our fields or at home; a grown member on our fields or outside. From the next daily pass.
+        /// </summary>
+        internal static CommandResult SetFamilyWork(Simulation sim, long citizenId, FamilyWork work)
+        {
+            if (!On(sim)) return CommandResult.Reject(RejectReason.InvalidArgument);
+            Citizen c = sim.State.Citizens.Citizen(citizenId);
+            if (c == null || !c.Living || !sim.State.Citizens.InFamily(c)) return CommandResult.Reject(RejectReason.NotFamily);
+            if (!c.Ageless && HouseholdRules.IsChild(sim, c)) return CommandResult.Reject(RejectReason.NotAdult);
+            if (c.Ageless ? work == FamilyWork.Outside : work == FamilyWork.Home) return CommandResult.Reject(RejectReason.NotOffered);
+            c.FamilyWork = work;
+            return CommandResult.Ok;
+        }
+
+        /// <summary>Works outside today: a grown member of working age who chose it.</summary>
+        public static bool WorksOutside(Simulation sim, Citizen c)
+        {
+            return Grown(sim, c) && c.FamilyWork == FamilyWork.Outside && !HouseholdRules.IsElder(sim, c);
+        }
+
+        /// <summary>
+        /// The daily pass (§3.6): each grown member working outside earns the town's outside day pay (literate +10%), paid into your wallet as
+        /// 4100 Day-labour earnings.
+        /// </summary>
+        internal static void PayOutside(Simulation sim, long pay)
+        {
+            if (!On(sim) || !Married(sim)) return;
+            long total = 0;
+            foreach (Citizen c in Members(sim)) if (WorksOutside(sim, c)) total += SchoolRules.WithPremium(sim, c, pay);
+            if (total <= 0) return;
+            sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.AccrualPeriod, "ledger.familyOutside", "founder",
+                new Posting(Account.Cash, total), new Posting(Account.DayLabourEarnings, -total));
         }
 
         /// <summary>

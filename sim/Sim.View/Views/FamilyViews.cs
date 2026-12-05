@@ -103,9 +103,7 @@ namespace Sim.View.Views
             if (FamilyRules.Children(sim) >= d.MaxChildren) return s.Get("family.wishAll", "n", ctx.Fmt.Integer(d.MaxChildren));
             if (!FamilyRules.HasRoom(sim))
             {
-                Sim.Core.Definitions.HomeStepDef next = Sim.Core.Farm.HomeRules.Next(sim);
-                string full = s.Get("family.noRoom", "n", ctx.Fmt.Integer(FamilyRules.AtHome(sim)), "room", ctx.Fmt.Integer(FamilyRules.Room(sim)));
-                return next == null ? full : full + s.Get("family.noRoomNext", "home", s.Get("home.short." + (Sim.Core.Farm.HomeRules.StepIndex(sim) + 1)), "room", ctx.Fmt.Integer(next.FamilyRoom));
+                return s.Get("family.noRoom", "n", ctx.Fmt.Integer(FamilyRules.AtHome(sim)), "room", ctx.Fmt.Integer(FamilyRules.Room(sim))) + NextRoom(ctx);
             }
             long left = FamilyRules.SpacingLeft(sim);
             if (left > 0) return s.Plural("family.wishWait", left);
@@ -113,10 +111,19 @@ namespace Sim.View.Views
             return s.Get("family.wishOn", "n", ctx.Fmt.Integer(oneIn));
         }
 
-        /// <summary>What a member does today: hours on your fields, or at home.</summary>
+        /// <summary>". A khaprail house has room for 6" (the next home step's room), or "" at the top.</summary>
+        public static string NextRoom(ViewContext ctx)
+        {
+            Sim.Core.Definitions.HomeStepDef next = Sim.Core.Farm.HomeRules.Next(ctx.Sim);
+            return next == null ? "" : ctx.Strings.Get("family.noRoomNext", "home", ctx.Strings.Get("home.short." + (Sim.Core.Farm.HomeRules.StepIndex(ctx.Sim) + 1)), "room", ctx.Fmt.Integer(next.FamilyRoom));
+        }
+
+        /// <summary>What a member does today: hours on your fields, outside (a day's pay) or at home; an elder rests.</summary>
         public static string Work(ViewContext ctx, Citizen c)
         {
             var d = FamilyRules.Defs(ctx.Sim);
+            if (!c.Ageless && HouseholdRules.IsElder(ctx.Sim, c)) return ctx.Strings.Get("town.job.retired");
+            if (c.FamilyWork == FamilyWork.Outside) return ctx.Strings.Get("family.work.outside", "pay", ctx.Fmt.Amount(FamilyCard.OutsidePay(ctx, c)));
             if (c.FamilyWork != FamilyWork.Fields) return ctx.Strings.Get("family.work.home");
             var hours = c.Ageless ? (FamilyRules.Nursing(ctx.Sim, c) ? d.NursingHours : d.WifeHours) : d.GrownHours;
             return ctx.Strings.Get("family.work.fields", "hours", Hours(ctx, hours));

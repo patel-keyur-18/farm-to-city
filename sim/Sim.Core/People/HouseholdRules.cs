@@ -276,6 +276,7 @@ namespace Sim.Core.People
                     if (!WorksOutside(sim, c) || c.LabourUntil > dayStart || c.LabouredUntil > dayStart) continue;
                     x.Earned += SchoolRules.WithPremium(sim, c, pay);
                 }
+            FamilyRules.PayOutside(sim, pay); // the founder's grown children working outside (spec 035 §3.6)
         }
 
         /// <summary>
