@@ -719,7 +719,7 @@ namespace Game.Presentation.Ui
             if (line.Advisor != null) return AdvisorLine(line.Advisor);
             if (line.Pie == null && line.Trend == null) return PlainRow(line);
             var box = new VisualElement { pickingMode = PickingMode.Ignore };
-            box.Add(PlainRow(line));
+            if (line.Label != null) box.Add(PlainRow(line)); // a chart alone (Town life's approval trend) has no row above it
             if (line.Trend != null) box.Add(TrendChart(line.Trend));
             if (line.Pie != null) box.Add(PieChart(line.Pie));
             return box;
