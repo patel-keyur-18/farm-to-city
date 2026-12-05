@@ -127,20 +127,16 @@ namespace Sim.Core.Definitions
         public Fixed BusinessRate { get; }
         public Fixed BusinessMax { get; }
 
-        /// <summary>The building your own home is assessed as (a kutcha house).</summary>
-        public string HomeAssessedAs { get; }
-
         /// <summary>Each rival shop's reference profit by its id, and a newcomer's (indexed when billed).</summary>
         public IReadOnlyDictionary<string, long> ReferenceProfit { get; }
 
-        public TaxDef(Fixed houseRate, Fixed houseMax, Fixed maxShareOfRent, Fixed businessRate, Fixed businessMax, string homeAssessedAs, IReadOnlyDictionary<string, long> referenceProfit)
+        public TaxDef(Fixed houseRate, Fixed houseMax, Fixed maxShareOfRent, Fixed businessRate, Fixed businessMax, IReadOnlyDictionary<string, long> referenceProfit)
         {
             HouseRate = houseRate;
             HouseMax = houseMax;
             MaxShareOfRent = maxShareOfRent;
             BusinessRate = businessRate;
             BusinessMax = businessMax;
-            HomeAssessedAs = homeAssessedAs;
             ReferenceProfit = referenceProfit;
         }
     }

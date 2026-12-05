@@ -407,6 +407,13 @@ namespace Sim.Core.Commands
 
         /// <summary>The one paid rename is used: the name is set for good.</summary>
         RenameUsed,
+
+        // Spec 034 §3.3 (the founder's home, US-290)
+        /// <summary>A home step is being built: one at a time.</summary>
+        HomeBuilding,
+
+        /// <summary>The haveli is built: there is no step after it.</summary>
+        HomeTopStep,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

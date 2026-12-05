@@ -464,6 +464,13 @@ namespace Sim.Core.Farm
         /// <summary>The save schema the names arrived in (spec 034).</summary>
         public const int NamesSchema = 26;
 
+        /// <summary>The home's step (spec 034 §3.3: 0 the hut, 1 khaprail, 2 pucca, 3 haveli) and when a paid step being built is ready (0 none).</summary>
+        public int HomeStep { get; internal set; }
+        public long HomeBuildReadyAt { get; internal set; }
+
+        /// <summary>The save schema the home arrived in (US-290: schema 26 was pinned by its fixtures with the names).</summary>
+        public const int HomeSchema = 27;
+
         internal FounderState Clone() { return (FounderState)MemberwiseClone(); }
 
         internal void WriteTo(IStateWriter h)
@@ -495,6 +502,11 @@ namespace Sim.Core.Farm
                 h.WriteBool(RenameUsed);
                 h.WriteBool(TownRenameUsed);
             }
+            if (h.Hashing ? HomeStep != 0 || HomeBuildReadyAt != 0 : !(h is SaveWriter s27 && s27.Schema < HomeSchema)) // schema 27; hashed once a step is built or building
+            {
+                h.WriteInt(HomeStep);
+                h.WriteLong(HomeBuildReadyAt);
+            }
         }
 
         internal static FounderState ReadFrom(SaveReader r)
@@ -515,6 +527,11 @@ namespace Sim.Core.Farm
                 s.TownName = town.Length == 0 ? null : town;
                 s.RenameUsed = r.ReadBool();
                 s.TownRenameUsed = r.ReadBool();
+            }
+            if (r.Schema >= HomeSchema)
+            {
+                s.HomeStep = r.ReadInt();
+                s.HomeBuildReadyAt = r.ReadLong();
             }
             return s;
         }

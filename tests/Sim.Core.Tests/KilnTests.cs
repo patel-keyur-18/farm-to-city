@@ -17,7 +17,7 @@ namespace Sim.Core.Tests
     /// <summary>US-243 (spec 025 §3.3, ADR 0129): the brick kiln fires bricks, sells them to your builds at cost and to the trader, stops in the Monsoon and smokes.</summary>
     public class KilnTests
     {
-        private static Simulation Township(int families = 2)
+        internal static Simulation Township(int families = 2)
         {
             Simulation sim = TownshipTests.Start(cohort: true);
             if (families > 0) TownshipTests.Families(sim, families);
@@ -25,7 +25,7 @@ namespace Sim.Core.Tests
             return sim;
         }
 
-        private static int FreeTile(Simulation sim, int not = -1)
+        internal static int FreeTile(Simulation sim, int not = -1)
         {
             foreach (Tile t in sim.State.Land.Tiles) if (t.Id != not && BusinessRules.Place(sim, t.Id) == RejectReason.None && HouseRules.Place(sim, t.Id) == RejectReason.None) return t.Id;
             Assert.Fail("no tile for a kiln");
@@ -33,7 +33,7 @@ namespace Sim.Core.Tests
         }
 
         /// <summary>A kiln founded, built and staffed with a hand; the clock on the first morning it is open.</summary>
-        private static Business.Business Kiln(Simulation sim, int tile = -1)
+        internal static Business.Business Kiln(Simulation sim, int tile = -1)
         {
             long give = 2_000_000 * Coin - sim.State.Ledger.Cash; // posted straight to the books: a test's cash is no command in the save
             sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Finance.Posting(Finance.Account.Cash, give), new Finance.Posting(Finance.Account.Sales, -give));

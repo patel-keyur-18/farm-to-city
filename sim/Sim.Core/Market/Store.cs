@@ -42,7 +42,7 @@ namespace Sim.Core.Market
             foreach (Land.Building b in sim.State.Land.Buildings)
             {
                 BuildingDef d = sim.Config.Game.Buildings[b.Def];
-                kg += place == GoodPlace.Store ? d.StoreCapacityKg : place == GoodPlace.FeedRoom ? d.FeedRoomKg
+                kg += place == GoodPlace.Store ? (Farm.HomeRules.IsHome(sim, b) ? Farm.HomeRules.StoreCapacityKg(sim, d) : d.StoreCapacityKg) : place == GoodPlace.FeedRoom ? d.FeedRoomKg
                     : place == GoodPlace.StrawStack ? d.StrawStackKg : d.CompostPitKg;
             }
             return kg * 1000;

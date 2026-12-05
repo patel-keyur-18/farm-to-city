@@ -29,6 +29,17 @@ namespace Sim.Core.Commands
     }
 
     /// <summary>
+    /// Builds the founder's next home step (spec 034 §3.3, US-290): the khaprail and the pucca paid upfront and ready after their hours, the haveli
+    /// a construction project; one at a time, in order, each in its era or later.
+    /// </summary>
+    public sealed class UpgradeHome : TimedCommand
+    {
+        public UpgradeHome(long at) : base(at) { }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return HomeRules.Order(sim); }
+    }
+
+    /// <summary>
     /// The one paid rename of the founder or the town (spec 034 §3.1): the cost × the price index from the wallet into 5290 Name changes,
     /// never on credit; then the name is set for good.
     /// </summary>

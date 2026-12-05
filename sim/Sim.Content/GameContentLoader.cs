@@ -41,6 +41,8 @@ namespace Sim.Content
             PopulationDefs population = house < 0 || people == null ? null : LoadPopulation(read("population.json"), house, market, onboarding);
             var game = new GameDefs(soils, drainages, land, map, buildings, start, ledger, market, farm, credit, people, onboarding, livestock, population);
             if (people != null) game.Naming = LoadNaming(read("naming.json")); // the founder's and the town's names come with the people (spec 034 §4)
+            if (onboarding != null && Object(Parse(read("buildings.json"), "buildings"), "buildings")["founderHome"] != null)
+                game.Home = LoadHome(read("buildings.json"), buildings, onboarding); // the founder's home ladder comes with the eras it opens in (spec 034 §3.3)
             // Businesses come with citizens (a worker is one, spec 016 §3.6).
             if (population != null) game.Businesses = LoadBusinesses(read("businesses.json"), market, onboarding);
             // Shops come with a shop type among the businesses (spec 017), after the map's places they stand round.
@@ -64,6 +66,7 @@ namespace Sim.Content
                 if (onboarding != null && System.Linq.Enumerable.Any(onboarding.Eras, e => e.Id == "township")) game.Treasury = LoadTreasury(read("treasury.json"), onboarding);
                 if (game.Treasury != null) CheckTaxGuard(game.Treasury.Taxes, buildings, population);
                 if (game.Treasury != null) game.Township = LoadTownship(read("township.json"), market.Region, map, buildings, onboarding, game.Treasury, market); // the Township's road comes with the treasury (spec 023 §4)
+                if (game.Township != null && game.Home != null) CheckHomeProjects(game.Home, game.Township);
                 if (game.Township != null) game.Events = LoadEvents(read("events.json")); // events start at the Township (spec 027)
                 if (game.Events != null) game.Insurance = LoadInsurance(read("insurance.json")); // and so does insurance (spec 027 §3.5)
                 if (game.Events != null) game.Contracts = LoadContracts(read("contracts.json"), market); // and the trader's forward contracts (spec 027 §3.7)
@@ -82,8 +85,6 @@ namespace Sim.Content
         /// </summary>
         private static void CheckTaxGuard(TaxDef taxes, List<BuildingDef> buildings, PopulationDefs population)
         {
-            BuildingDef home = buildings.Find(b => b.Id == taxes.HomeAssessedAs);
-            if (home == null) throw new ContentException("treasury.taxes.homeAssessedAs", "unknown building '" + taxes.HomeAssessedAs + "'");
             BuildingDef house = buildings[population.House];
             long tax = Sim.Core.Finance.Money.MulRate(house.Value, taxes.HouseMax) / 4, cap = Sim.Core.Finance.Money.MulRate(population.BaseRent, taxes.MaxShareOfRent); // ADR 0117 §5: money rounds once, never by flooring a Fixed
             if (tax > cap) throw new ContentException("treasury.taxes.house.max", "a house's tax at the top rate (" + tax + ") is above " + taxes.MaxShareOfRent + " of its rent (" + cap + ")");
@@ -324,7 +325,7 @@ namespace Sim.Content
         {
             const string root = "buildings";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "buildings", "godown", "school");
+            OnlyFields(o, root, "buildings", "godown", "school", "founderHome");
             List<JToken> tokens = NonEmptyArray(o, root, "buildings");
             var list = new List<BuildingDef>();
             for (int i = 0; i < tokens.Count; i++)
@@ -351,6 +352,72 @@ namespace Sim.Content
                     b["compostPitKg"] == null ? 0 : BoundedInt(b, p, "compostPitKg", 0, 100_000)));
             }
             return list;
+        }
+
+        /// <summary>
+        /// The <c>founderHome</c> steps of <c>buildings.json</c> (spec 034 §3.3, US-290): in order, each opening in its era or later, never shrinking
+        /// the store (an upgrade never leaves goods over capacity). Step 0 is the hut, and its numbers are the hut building's own.
+        /// </summary>
+        private static HomeDefs LoadHome(string json, List<BuildingDef> buildings, OnboardingDefs onboarding)
+        {
+            const string root = "buildings";
+            JObject o = Object(Parse(json, root), root);
+            string path = Join(root, "founderHome");
+            List<JToken> tokens = NonEmptyArray(o, root, "founderHome");
+            int hut = buildings.FindIndex(b => b.Id == "hut");
+            if (hut < 0) throw new ContentException(path, "needs the 'hut' building");
+            var steps = new List<HomeStepDef>();
+            for (int i = 0; i < tokens.Count; i++)
+            {
+                string p = Index(path, i);
+                JObject d = Object(tokens[i], p);
+                OnlyFields(d, p, "id", "era", "cost", "buildHours", "storeCapacityKg", "restRecovery", "gardenBeds", "familyRoom", "livability",
+                    "usefulLifeSeasons", "value", "bricks", "project");
+                string id = UniqueId(d, p, steps.ConvertAll(x => x.Id));
+                string eraId = String(Required(d, p, "era"), Join(p, "era"));
+                int era = -1;
+                for (int e = 0; e < onboarding.Eras.Count; e++) if (onboarding.Eras[e].Id == eraId) era = e;
+                if (era < 0) throw new ContentException(Join(p, "era"), "unknown era '" + eraId + "'");
+                string project = d["project"] == null ? null : String(d["project"], Join(p, "project"));
+                long cost = d["cost"] == null ? 0 : Money(d["cost"], Join(p, "cost"));
+                var step = new HomeStepDef(id, era, cost, d["buildHours"] == null ? 0 : BoundedInt(d, p, "buildHours", 1, 24 * 30),
+                    BoundedInt(d, p, "storeCapacityKg", 0, 1_000_000), Bounded(d, p, "restRecovery", "0", "1"), BoundedInt(d, p, "gardenBeds", 0, 12),
+                    BoundedInt(d, p, "familyRoom", 0, 40), BoundedInt(d, p, "livability", 0, 20), BoundedInt(d, p, "usefulLifeSeasons", 1, 400),
+                    Money(Required(d, p, "value"), Join(p, "value")), d["bricks"] == null ? 0 : BoundedInt(d, p, "bricks", 0, 100_000), project);
+                if (i == 0)
+                {
+                    BuildingDef h = buildings[hut];
+                    if (id != "hut" || era != 0 || cost != 0 || project != null) throw new ContentException(p, "step 0 is the inherited hut: id 'hut', the first era, no cost");
+                    if (step.StoreCapacityKg != h.StoreCapacityKg || step.RestRecovery != h.RestRecovery || step.GardenBeds != h.GardenBeds
+                        || step.UsefulLifeSeasons != h.UsefulLifeSeasons || step.Value != h.Value)
+                        throw new ContentException(p, "step 0's numbers must be the hut building's own");
+                }
+                else
+                {
+                    HomeStepDef before = steps[i - 1];
+                    if (era < before.Era) throw new ContentException(Join(p, "era"), "steps open in era order");
+                    if (step.StoreCapacityKg < before.StoreCapacityKg || step.GardenBeds < before.GardenBeds)
+                        throw new ContentException(p, "a step never shrinks the store or the garden");
+                    if ((project == null) == (cost == 0)) throw new ContentException(p, "a step has either a cost or a project");
+                    if (project == null && step.BuildHours == 0) throw new ContentException(Join(p, "buildHours"), "a paid step takes time to build");
+                    if (project != null && (step.BuildHours != 0 || step.Bricks != 0)) throw new ContentException(p, "a project's hours and bricks are its construction kind's");
+                }
+                steps.Add(step);
+            }
+            return new HomeDefs(steps, hut);
+        }
+
+        /// <summary>A project step names a construction kind of the Township (the haveli's <c>founder_haveli</c>).</summary>
+        private static void CheckHomeProjects(HomeDefs home, TownshipDef township)
+        {
+            for (int i = 0; i < home.Steps.Count; i++)
+            {
+                string kind = home.Steps[i].Project;
+                if (kind == null) continue;
+                bool found = false;
+                foreach (BuildKindDef k in township.Construction.Kinds) if (k.Id == kind) found = true;
+                if (!found) throw new ContentException(Index("buildings.founderHome", i) + ".project", "unknown construction kind '" + kind + "'");
+            }
         }
 
         /// <summary>The <c>godown</c> block of <c>buildings.json</c> (spec 013 §3.4, ADR 0087): dry goods kept in the hut store only.</summary>

@@ -28,6 +28,7 @@
     { "id": "loanCleared", "icon": "coin" },
     { "id": "petitionKept", "icon": "sign" },
     { "id": "story", "icon": "family_house" },
-    { "id": "begins", "icon": "sign" }
+    { "id": "begins", "icon": "sign" },
+    { "id": "homeBuilt", "icon": "hut" }
   ]
 }

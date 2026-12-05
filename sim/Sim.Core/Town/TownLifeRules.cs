@@ -128,6 +128,7 @@ namespace Sim.Core.Town
                     s.Parts[i * TownLifeDef.PartsEach + k] = parts[i * TownLifeDef.PartsEach + k];
                     score += parts[i * TownLifeDef.PartsEach + k].MulRatio(d.Weights[i][k], 100);
                 }
+                if (i == TownLifeDef.Livability) score += Fixed.FromInt(Farm.HomeRules.Livability(sim)); // the founder's home (spec 034 §3.3: the haveli's +5)
                 s.Reputation[i] = Clamp100(score);
             }
         }

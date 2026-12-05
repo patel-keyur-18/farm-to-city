@@ -34,7 +34,7 @@ namespace Sim.Core.Tests
 
         private static long Value(Simulation sim, string building) { return MarketRules.Indexed(sim, sim.Config.Game.Buildings.First(b => b.Id == building).Value); }
 
-        // AC-1: each house is billed value × rate ÷ 4 a season in arrears, your home as a kutcha house, huts exempt; posted on both sides.
+        // AC-1: each house is billed value × rate ÷ 4 a season in arrears, your home by its step (US-290: the hut at 40,000), huts exempt; posted on both sides.
         [Test]
         public void HouseTax()
         {
@@ -42,13 +42,13 @@ namespace Sim.Core.Tests
             Assert.That((T(sim).HouseRate, T(sim).BusinessRate), Is.EqualTo((Fixed.Parse("0.016"), Fixed.Parse("0.10"))), "the defaults at the opening");
             long cash = sim.State.Ledger.Cash;
             sim.AdvanceTo(TreasuryTests.NextClose(sim));
-            long each = Money.MulRate(Value(sim, "family_house"), Fixed.Parse("0.016")) / 4;
+            long each = Money.MulRate(Value(sim, "family_house"), Fixed.Parse("0.016")) / 4, home = Money.MulRate(Value(sim, "hut"), Fixed.Parse("0.016")) / 4;
             JournalEntry e = sim.State.Ledger.Entries.Single(x => x.DescriptionKey == "ledger.houseTax");
             Assert.That(e.Reference, Is.EqualTo("houses:2"), "the family house and your own home; the hands' huts pay nothing");
-            Assert.That(e.Postings.Single(p => p.Account == Account.HouseTax).Amount, Is.EqualTo(2 * each));
+            Assert.That(e.Postings.Single(p => p.Account == Account.HouseTax).Amount, Is.EqualTo(each + home));
             TaxBilled billed = sim.PendingEvents.OfType<TaxBilled>().Single(b => b.Payer == "you");
-            Assert.That((billed.Billed, billed.Collected), Is.EqualTo((2 * each, 2 * each)));
-            Assert.That(T(sim).Reports.Last().Balance(Account.HouseTaxIncome), Is.EqualTo(-2 * each), "the treasury's row, income of the season that ended");
+            Assert.That((billed.Billed, billed.Collected), Is.EqualTo((each + home, each + home)));
+            Assert.That(T(sim).Reports.Last().Balance(Account.HouseTaxIncome), Is.EqualTo(-(each + home)), "the treasury's row, income of the season that ended");
             Assert.That(T(sim).Ledger.Reconcile(), Is.Null);
             Assert.That(sim.State.Ledger.Reconcile(), Is.Null);
         }
@@ -168,8 +168,8 @@ namespace Sim.Core.Tests
 
             Ok(sim, new SetTaxRate(t, TaxKind.House, Fixed.Zero)); // a cut the minute before the close
             sim.AdvanceTo(TreasuryTests.NextClose(sim));
-            long each = Money.MulRate(Value(sim, "family_house"), Fixed.Parse("0.016")) / 4;
-            Assert.That(sim.PendingEvents.OfType<TaxBilled>().Single(b => b.Payer == "you").Billed, Is.EqualTo(2 * each), "the season that ended was billed at the rate in force");
+            long each = Money.MulRate(Value(sim, "family_house"), Fixed.Parse("0.016")) / 4, home = Money.MulRate(Value(sim, "hut"), Fixed.Parse("0.016")) / 4;
+            Assert.That(sim.PendingEvents.OfType<TaxBilled>().Single(b => b.Payer == "you").Billed, Is.EqualTo(each + home), "the season that ended was billed at the rate in force");
             Assert.That(TaxRules.Rate(sim, TaxKind.House), Is.EqualTo(Fixed.Zero), "and the new rate is in force now");
             sim.DrainEvents();
             sim.AdvanceTo(TreasuryTests.NextClose(sim));
@@ -182,11 +182,11 @@ namespace Sim.Core.Tests
         {
             Simulation sim = Start();
             T(sim).Condition[0] = Fixed.Zero;
-            long each = Money.MulRate(Value(sim, "family_house"), Fixed.Parse("0.016")) / 4;
+            long each = Money.MulRate(Value(sim, "family_house"), Fixed.Parse("0.016")) / 4, home = Money.MulRate(Value(sim, "hut"), Fixed.Parse("0.016")) / 4;
             sim.AdvanceTo(TreasuryTests.NextClose(sim));
             TaxBilled b = sim.PendingEvents.OfType<TaxBilled>().Single(x => x.Payer == "you");
-            Assert.That(b.Billed, Is.EqualTo(2 * each));
-            Assert.That(b.Collected, Is.EqualTo(Money.MulRate(2 * each, Fixed.Parse("0.70"))), "the office at 0% service collects 70%");
+            Assert.That(b.Billed, Is.EqualTo(each + home));
+            Assert.That(b.Collected, Is.EqualTo(Money.MulRate(each + home, Fixed.Parse("0.70"))), "the office at 0% service collects 70%");
             Assert.That(sim.State.Ledger.Entries.Single(e => e.DescriptionKey == "ledger.houseTax").Postings.Single(p => p.Account == Account.HouseTax).Amount, Is.EqualTo(b.Collected), "the payer pays only what is collected");
         }
 

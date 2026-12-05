@@ -43,7 +43,8 @@
       { "id": "water_tower", "work": "water_tower", "bricks": 6000, "cement": 60, "timber": 30, "masonDays": 42, "hours": 96 },
       { "id": "drains", "work": "drains", "bricks": 5000, "cement": 50, "timber": 15, "masonDays": 42, "hours": 96 },
       { "id": "collection_post", "work": "collection_post", "bricks": 3000, "cement": 20, "timber": 13, "masonDays": 12, "hours": 48 },
-      { "id": "pucca_upgrade", "bricks": 8000, "cement": 80, "timber": 24, "masonDays": 55, "hours": 48 }
+      { "id": "pucca_upgrade", "bricks": 8000, "cement": 80, "timber": 24, "masonDays": 55, "hours": 48 },
+      { "id": "founder_haveli", "bricks": 16000, "cement": 160, "timber": 48, "masonDays": 100, "hours": 96 }
     ]
   },
   "utilities": {

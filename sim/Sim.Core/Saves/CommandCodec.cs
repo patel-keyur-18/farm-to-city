@@ -73,6 +73,7 @@ namespace Sim.Core.Saves
             KeepRunningYourself,
             SetSupplyMode, SetSupplyCap,
             NameTown, Rename,
+            UpgradeHome,
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -222,6 +223,7 @@ namespace Sim.Core.Saves
                 case SetSupplyCap c: At(c, Tag.SetSupplyCap); w.WriteLong(c.BusinessId); w.WriteString(c.Good); w.WriteInt(c.Share); w.WriteLong(c.Grams); break;
                 case NameTown c: At(c, Tag.NameTown); w.WriteString(c.Founder); w.WriteString(c.Town); break;
                 case Rename c: At(c, Tag.Rename); w.WriteBool(c.Town); w.WriteString(c.Name); break;
+                case UpgradeHome c: At(c, Tag.UpgradeHome); break;
                 case SetMarketing c: At(c, Tag.SetMarketing); w.WriteLong(c.BusinessId); w.WriteLong(c.Budget); break;
                 case SetKhata c: At(c, Tag.SetKhata); w.WriteLong(c.BusinessId); w.WriteBool(c.On); break;
                 case SetKhataLimit c: At(c, Tag.SetKhataLimit); w.WriteLong(c.BusinessId); w.WriteLong(c.Limit); break;
@@ -427,6 +429,7 @@ namespace Sim.Core.Saves
                 case Tag.SetSupplyCap: return new SetSupplyCap(at, r.ReadLong(), r.ReadString(), r.ReadInt(), r.ReadLong());
                 case Tag.NameTown: return new NameTown(at, r.ReadString(), r.ReadString());
                 case Tag.Rename: return new Rename(at, r.ReadBool(), r.ReadString());
+                case Tag.UpgradeHome: return new UpgradeHome(at);
                 case Tag.SetMarketing: return new SetMarketing(at, r.ReadLong(), r.ReadLong());
                 case Tag.SetKhata: return new SetKhata(at, r.ReadLong(), r.ReadBool());
                 case Tag.SetKhataLimit: return new SetKhataLimit(at, r.ReadLong(), r.ReadLong());

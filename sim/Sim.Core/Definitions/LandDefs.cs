@@ -493,6 +493,9 @@ namespace Sim.Core.Definitions
         /// <summary>The godown in the mandi town, renting and letting (spec 013 §3.4, ADR 0087); null when the buildings have no godown.</summary>
         public GodownDef Godown { get; internal set; }
 
+        /// <summary>The founder's home ladder (spec 034 §3.3), or null in content without it.</summary>
+        public HomeDefs Home { get; internal set; }
+
         /// <summary>Spec 013 §3.1: the pump, the borewell, the canal and drip; null in content without a pump.</summary>
         public IrrigationDef Irrigation { get; internal set; }
 

@@ -56,6 +56,23 @@ namespace Sim.Core.Tests
             }
         }
 
+        // US-290: when each archetype builds its home's steps (the day each step is done), and where it ends.
+        [Test, Explicit("measure")]
+        public void Homes()
+        {
+            foreach (Func<Bot> make in new Func<Bot>[] { () => new AgriHubBot(), () => new MerchantBot(), () => new EducationBot() })
+                for (int seed = 1; seed <= Env("FTC_SEEDS", 4); seed++)
+                {
+                    var days = new System.Collections.Generic.List<string>();
+                    int step = 0;
+                    Simulation sim = Economy.RunBot(Live(), make(), Env("FTC_SEASONS", 32), (ulong)seed, x =>
+                    {
+                        if (x.State.Farm.Founder.HomeStep != step) { step = x.State.Farm.Founder.HomeStep; days.Add("step " + step + " day " + x.State.Clock.SimTime / 86_400); }
+                    }).Sim;
+                    TestContext.Out.WriteLine(make().Name.PadRight(15) + " seed " + seed + ": " + string.Join(", ", days) + " (era " + sim.State.Era.Current + ")");
+                }
+        }
+
         [Test, Explicit("measure")]
         public void Orchards()
         {

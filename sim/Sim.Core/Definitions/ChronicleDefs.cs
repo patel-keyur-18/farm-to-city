@@ -34,6 +34,9 @@ namespace Sim.Core.Definitions
         PetitionKept = 21,
         Story = 22,
         Begins = 23,
+
+        /// <summary>The founder's home is the next step (spec 034 §3.3, US-290): A the step.</summary>
+        HomeBuilt = 24,
     }
 
     /// <summary>One kind of moment: its id (the string table's key is <c>chronicle.&lt;id&gt;</c>) and the icon its line shows.</summary>
@@ -50,7 +53,7 @@ namespace Sim.Core.Definitions
         {
             "founding", "hamlet", "village", "township", "firstSettler", "firstChild", "firstLiterateChild", "firstAdultReader", "firstFestival",
             "schoolOpened", "clinicBuilt", "roadBuilt", "firstOrchard", "firstProfit", "recordHarvest", "businessFounded", "businessSold",
-            "businessClosed", "fireSurvived", "epidemicSurvived", "loanCleared", "petitionKept", "story", "begins",
+            "businessClosed", "fireSurvived", "epidemicSurvived", "loanCleared", "petitionKept", "story", "begins", "homeBuilt",
         };
 
         /// <summary>Entries kept; the oldest repeating one goes first when full (the once-only kinds, the eras and the founding never go).</summary>
@@ -73,7 +76,7 @@ namespace Sim.Core.Definitions
         public static bool Repeats(ChronicleKind k) { return k >= ChronicleKind.RecordHarvest && k <= ChronicleKind.PetitionKept; }
 
         /// <summary>The kinds the cap never drops: the once-only ones and the line a Chronicle begins with.</summary>
-        public static bool Pinned(ChronicleKind k) { return Once(k) || k == ChronicleKind.Begins; }
+        public static bool Pinned(ChronicleKind k) { return Once(k) || k == ChronicleKind.Begins || k == ChronicleKind.HomeBuilt; } // three home lines at most
     }
 
     /// <summary>The four citizen arcs (spec 029 §3.6): the order is their priority when several steps fall on one close.</summary>
