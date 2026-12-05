@@ -1,7 +1,7 @@
 # 0216. US-294 grown children as built
 
 - **Date:** 2026-12-05
-- **Status:** Proposed (awaiting the owner's approval of US-294)
+- **Status:** Accepted (the owner approved US-294, 2026-12-05)
 - **Spec:** 035 §3.6, AC-7, AC-8, AC-14; ADR 0213, 0214, 0215
 
 ## Context
