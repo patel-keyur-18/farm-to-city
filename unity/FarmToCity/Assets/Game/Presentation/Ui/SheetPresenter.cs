@@ -123,6 +123,7 @@ namespace Game.Presentation.Ui
             {
                 case null: return null;
                 case "hut": return SpriteBank.Rendered("hut") ?? SpriteBank.Hut;
+                case "home_khaprail": case "home_khaprail_building": case "home_pucca": case "home_pucca_building": case "home_haveli": case "home_haveli_building": return SpriteBank.Rendered(icon) ?? SpriteBank.Hut; // your home's steps (US-290)
                 case "cattle_shed": return SpriteBank.Rendered("cattle_shed") ?? SpriteBank.Hut;
                 case "hand_hut": case "hand_hut_building": case "granary": case "cold_store": case "silage_pit": case "chaff_cutter": return SpriteBank.Rendered(icon) ?? SpriteBank.Hut;
                 case "solar_panel": return SpriteBank.Rendered("icon_solar_panel") ?? SpriteBank.Rendered(icon); // granary: your godown in town (ADR 0087)

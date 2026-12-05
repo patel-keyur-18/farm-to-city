@@ -26,6 +26,7 @@ namespace Sim.View.Views
 
             if (f.Name != null) // spec 034 §3.1: the founder's name, and its one paid change
                 vm.Lines.Add(new LineVm(s.Get("founder.name"), f.Name) { Action = NamingCard.RenameAction(ctx, false) });
+            HomeView.Lines(ctx, vm); // spec 034 §3.3: Your home
 
             vm.Lines.Add(LineVm.Header(s.Get("founder.today")));
             vm.Lines.Add(new LineVm(s.Get("founder.work"), f.SickToday ? s.Get("founder.sick") : s.Get("founder.workValue", "n", ctx.Fmt.Decimal1(FounderRules.LabourRate(sim))), "labour"));

@@ -52,6 +52,7 @@ namespace Sim.View.Views
                 case ChronicleKind.LoanCleared: return s.Get(key, "amount", ctx.Fmt.Coins(e.A), "lender", s.Get("lender." + e.Id));
                 case ChronicleKind.PetitionKept: return s.Get(key, "topic", s.Get("chronicle.topic." + e.B));
                 case ChronicleKind.Story: return StoryWords.Line(ctx, e.A, e.B, e.Id);
+                case ChronicleKind.HomeBuilt: return s.Get(key, "home", s.Get("home.short." + (int)e.A));
                 default: return s.Get(key);
             }
         }

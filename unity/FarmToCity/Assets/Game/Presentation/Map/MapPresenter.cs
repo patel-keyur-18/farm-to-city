@@ -57,8 +57,9 @@ namespace Game.Presentation.Map
         // The house acre: its left corner, and in front of the house beside the well (never behind the roof). The front acre: its
         // left corner, and its bottom corner clear of the beds and the woodpile.
         private static readonly Vector2[] YardSlots = { new Vector2(-0.42f, -0.04f), new Vector2(0.22f, -0.15f), new Vector2(-0.40f, 0.02f), new Vector2(-0.10f, -0.21f) };
-        private static readonly Vector2[] BedSpots = { new Vector2(-0.16f, 0.06f), new Vector2(0.06f, -0.05f) };
-        private static readonly Vector2 TulsiSpot = new Vector2(0.10f, 0.15f), WoodpileSpot = new Vector2(0.20f, -0.14f);
+        // The pucca home's two more beds make a 2 × 2 block with the first two (spec 034 §3.3, US-290), and the tulsi steps to the acre's top corner for them.
+        private static readonly Vector2[] BedSpots = { new Vector2(-0.16f, 0.06f), new Vector2(0.06f, -0.05f), new Vector2(0.30f, 0.04f), new Vector2(0.10f, 0.14f) };
+        private static readonly Vector2 TulsiSpot = new Vector2(0.10f, 0.15f), TulsiBesideBeds = new Vector2(-0.16f, 0.14f), WoodpileSpot = new Vector2(0.20f, -0.14f);
 
         /// <summary>The two hut places of the labour quarters (ADR 0040).</summary>
         // A hand's hut is a one-room hut: drawn at 75% so it reads smaller than the founder's house, and the two places sit apart along
@@ -255,19 +256,7 @@ namespace Game.Presentation.Map
             BuildVillage(map);
             BuildEdge();
             foreach (SlotVm s in map.Slots) NewSlot(s);
-            int bedIndex = 0;
-            foreach (BedVm b in map.Beds)
-            {
-                // Beds sit on the yard tile, beside the hut.
-                int yard = _yardTiles[_yardTiles.Count - 1]; // the front yard acre
-                Vector2 off = BedSpots[Mathf.Min(bedIndex++, BedSpots.Length - 1)];
-                Vector3 pos = TileCentre(yard) + (Vector3)off;
-                var spot = new Spot { Home = pos, Renderer = NewRenderer("bed" + b.Id, SpriteBank.Bed(null, CropStage.None), pos, Order(yard, _width, 40, off.y)) };
-                spot.Renderer.transform.localScale = Vector3.one * 0.64f;
-                spot.Marker = NewRenderer("bedMark" + b.Id, null, pos + new Vector3(0, 0.3f, 0), Order(yard, _width, 93, off.y)); // nearer markers in front
-                _beds[b.Id] = spot;
-                _bedWorld[b.Id] = pos;
-            }
+            foreach (BedVm b in map.Beds) NewBed(b);
             foreach (BuildingVm b in map.Buildings)
             {
                 // Only the house and the well are fixed here; hands' huts (already built in a loaded town) are RefreshHandHuts' job,
@@ -295,6 +284,39 @@ namespace Game.Presentation.Map
             _arrow.gameObject.SetActive(false);
             _built = true;
         }
+
+        /// <summary>A garden bed's spot on the front yard acre, beside the hut: at the start, and the pucca home's two more (spec 034 §3.3).</summary>
+        private Spot NewBed(BedVm b)
+        {
+            int yard = _yardTiles[_yardTiles.Count - 1]; // the front yard acre
+            Vector2 off = BedSpots[Mathf.Min(_beds.Count, BedSpots.Length - 1)];
+            Vector3 pos = TileCentre(yard) + (Vector3)off;
+            var spot = new Spot { Home = pos, Renderer = NewRenderer("bed" + b.Id, SpriteBank.Bed(null, CropStage.None), pos, Order(yard, _width, 40, off.y)) };
+            spot.Renderer.transform.localScale = Vector3.one * 0.64f;
+            spot.Marker = NewRenderer("bedMark" + b.Id, null, pos + new Vector3(0, 0.3f, 0), Order(yard, _width, 93, off.y)); // nearer markers in front
+            _beds[b.Id] = spot;
+            _bedWorld[b.Id] = pos;
+            if (_beds.Count == 3) // the third bed takes the tulsi's place: it steps aside (built after the yard's dressing, so it moves here)
+                foreach (SpriteRenderer r in _props)
+                    if (r.name == "tulsi") { r.transform.position = TileCentre(yard) + (Vector3)TulsiBesideBeds; r.sortingOrder = Order(yard, _width, 46, TulsiBesideBeds.y); }
+            return spot;
+        }
+
+        /// <summary>The founder's home as its step, or the next step's site while it is built (spec 034 §3.3, US-290); the contact shadow stays the hut's.</summary>
+        private void RefreshHome(MapVm map)
+        {
+            if (map.HomePicture == _homeFor) return;
+            foreach (SpriteRenderer r in _buildings)
+            {
+                if (r.name != "hut") continue;
+                Sprite s = SpriteBank.Rendered(map.HomePicture) ?? SpriteBank.Rendered("hut");
+                if (s == null) return;
+                r.sprite = s;
+                _homeFor = map.HomePicture;
+            }
+        }
+
+        private string _homeFor = "hut";
 
         /// <summary>A tree place's spot: at the start, and for each new field-edge place when you buy land.</summary>
         private Spot NewSlot(SlotVm s)
@@ -486,7 +508,7 @@ namespace Game.Presentation.Map
 
             foreach (BedVm b in map.Beds)
             {
-                Spot spot = _beds[b.Id];
+                if (!_beds.TryGetValue(b.Id, out Spot spot)) spot = NewBed(b); // the pucca home's two more beds (spec 034 §3.3)
                 Sprite bs = SpriteBank.Bed(b.CropId, b.Stage);
                 if (spot.Renderer.sprite != bs)
                 {
@@ -501,6 +523,7 @@ namespace Game.Presentation.Map
             }
             foreach (SpriteRenderer r in _buildings) r.color = _tint;
             foreach (SpriteRenderer r in _props) r.color = _tint;
+            RefreshHome(map);
             RefreshIrrigation(map);
             RefreshMachines(map);
             RefreshOrchards(map, animate);
@@ -527,7 +550,7 @@ namespace Game.Presentation.Map
         {
             if (_yardTiles.Count == 0) return;
             int front = _yardTiles[_yardTiles.Count - 1];
-            Prop("tulsi", front, TulsiSpot, 46);
+            Prop("tulsi", front, _beds.Count > 2 ? TulsiBesideBeds : TulsiSpot, 46);
             Prop("woodpile", front, WoodpileSpot, 46);
             foreach (TileVm t in map.Tiles)
             {

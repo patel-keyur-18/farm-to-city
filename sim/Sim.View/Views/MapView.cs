@@ -372,6 +372,9 @@ namespace Sim.View.Views
 
         /// <summary>A solar panel is fitted to the well's pump or to the borewell (US-257): drawn beside it.</summary>
         public bool SolarPump { get; internal set; }
+
+        /// <summary>The founder's home as drawn: <c>hut</c>, <c>home_{step}</c>, or the next step's <c>_building</c> site (spec 034 §3.3, US-290).</summary>
+        public string HomePicture { get; internal set; } = "hut";
         public bool SolarBorewell { get; internal set; }
 
         /// <summary>The ring is open (the Township, spec 025 §3.4) and the 16 × 12 map's place in the grid: the camera stays inside it until then.</summary>
@@ -522,7 +525,7 @@ namespace Sim.View.Views
             var map = new MapVm
             {
                 Width = defs.Map.Width, Height = defs.Map.Height, SimTime = now,
-                Season = (int)Sim.Core.Time.Calendar.SeasonAt(now, sim.Clock), SecondOfDay = now % 86400, RoadPaved = Sim.Core.Town.RoadRules.IsBuilt(sim), SolarPump = sim.State.Irrigation != null && sim.State.Irrigation.PumpSolar > 0, SolarBorewell = sim.State.Irrigation != null && sim.State.Irrigation.BorewellSolar > 0,
+                Season = (int)Sim.Core.Time.Calendar.SeasonAt(now, sim.Clock), SecondOfDay = now % 86400, RoadPaved = Sim.Core.Town.RoadRules.IsBuilt(sim), SolarPump = sim.State.Irrigation != null && sim.State.Irrigation.PumpSolar > 0, HomePicture = HomeView.Picture(sim), SolarBorewell = sim.State.Irrigation != null && sim.State.Irrigation.BorewellSolar > 0,
                 RingOpen = defs.Map.LegacyTiles == 0 || Sim.Core.Town.TownshipRules.Reached(sim),
                 LegacyX = defs.Map.LegacyTiles == 0 ? 0 : defs.Map.X(0), LegacyY = defs.Map.LegacyTiles == 0 ? 0 : defs.Map.Y(0),
                 LegacyW = defs.Map.LegacyTiles == 0 ? defs.Map.Width : defs.Map.LegacyWidth, LegacyH = defs.Map.LegacyTiles == 0 ? defs.Map.Height : defs.Map.LegacyTiles / defs.Map.LegacyWidth,

@@ -65,6 +65,10 @@ namespace Sim.View.Views
                 string label = ctx.Strings.Get("life.part." + i + "." + k, "v", Num(ctx, part)) + " · " + ctx.Strings.Get("why.life.weight", "w", ctx.Fmt.Integer(d.Weights[i][k]));
                 vm.Rows.Add(new WhyRowVm(label, ctx.Strings.Get("why.life.contrib", "n", ctx.Fmt.Decimal1(part.MulRatio(d.Weights[i][k], 100)))));
             }
+            int home = i == TownLifeDef.Livability ? Sim.Core.Farm.HomeRules.Livability(ctx.Sim) : 0;
+            if (home > 0) // the founder's home (spec 034 §3.3, AC-14)
+                vm.Rows.Add(new WhyRowVm(ctx.Strings.Get("why.life.home", "home", ctx.Strings.Get("home.short." + Sim.Core.Farm.HomeRules.StepIndex(ctx.Sim))),
+                    ctx.Strings.Get("why.life.contrib", "n", ctx.Fmt.Decimal1(Sim.Core.Maths.Fixed.FromInt(home)))));
             vm.Footnote = ctx.Strings.Get("why.life.score.text." + i);
             return vm;
         }
