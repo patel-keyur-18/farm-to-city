@@ -1,7 +1,7 @@
 # 0217. US-295 the family on screen as built
 
 - **Date:** 2026-12-05
-- **Status:** Proposed (awaiting the owner's approval of US-295)
+- **Status:** Accepted (the owner approved US-295, 2026-12-05)
 - **Spec:** 035 §7, AC-12, AC-13, AC-15, AC-16; ADR 0213 to 0216
 
 ## Context

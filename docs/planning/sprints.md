@@ -233,7 +233,7 @@
 | US-063 | Borrow | [F05.2](features/F05.2-credit-and-foreclosure.md) | 3 | Must | Done |
 | US-064 | Repayments and penalties | [F05.2](features/F05.2-credit-and-foreclosure.md) | 3 | Must | Done |
 | US-065 | Foreclosure | [F05.2](features/F05.2-credit-and-foreclosure.md) | 3 | Must | Done |
-| US-078 | Homestead map and minimal HUD | [F08.1](features/F08.1-map-and-field-interaction.md) | 6 | Must | Done |
+| US-078 | Homestead map and minimal HUD | [F08.1](features/F08.1-map-and-field-interaction.md) | 6 | Must | Done, approved 2026-12-05 (ADR 0217) |
 | US-079 | Tap to act and Store sheet | [F08.1](features/F08.1-map-and-field-interaction.md) | 3 | Must | Done |
 | US-085 | String tables | [F08.3](features/F08.3-localisation-and-formatting.md) | 2 | Must | Done |
 | US-086 | Number formatting | [F08.3](features/F08.3-localisation-and-formatting.md) | 2 | Must | Done |
@@ -1348,7 +1348,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 37 · Phase 3.5 · Ad hoc (the founder's family; spec 035; ADR 0207)
 
-- **Status:** Started 2026-12-05 on the owner's word (PR #47 merged as `ddd26846`). Spec 035 drafted; gaps G1–G10 closed with the owner one per message (2026-12-05); **spec 035 and the plan approved by the owner 2026-12-05 (ADR 0213)**. Preview 47 approved; US-292 done and approved (2026-12-05, ADR 0214). Preview 48 approved; US-293 done and approved (2026-12-05, ADR 0215). US-294 done and approved (2026-12-05, ADR 0216). Preview 49 approved (B); US-295 built (2026-12-05, ADR 0217), awaiting the owner's approval; then the sprint's end.
+- **Status:** Started 2026-12-05 on the owner's word (PR #47 merged as `ddd26846`). Spec 035 drafted; gaps G1–G10 closed with the owner one per message (2026-12-05); **spec 035 and the plan approved by the owner 2026-12-05 (ADR 0213)**. Preview 47 approved; US-292 done and approved (2026-12-05, ADR 0214). Preview 48 approved; US-293 done and approved (2026-12-05, ADR 0215). US-294 done and approved (2026-12-05, ADR 0216). Preview 49 approved (B); US-295 done and approved (2026-12-05, ADR 0217). The sprint's end: balance, checklist, independent review, PR.
 - **Branch:** `sprint/37-founders-family`, from `main` after PR #47 (`ddd26846`)
 - **Goal:** The founder marries in the Hamlet (his wife ageless with him), and his children are real citizens: born by the family's wish within the home's room, named by the player, at the village school, then working on the fields or outside and marrying. Living costs grow with the family. Save schema 28; goldens unchanged (new fields hashed once used).
 - **Points:** 22 = US-292 6, US-293 5, US-294 5, US-295 6
