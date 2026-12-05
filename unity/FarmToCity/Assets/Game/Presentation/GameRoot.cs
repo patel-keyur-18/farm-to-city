@@ -554,7 +554,10 @@ namespace Game.Presentation
                     else _sheet.Show(OrchardSheet.Build(_ctx, (int)r.Id), refreshOnly);
                     break;
                 case "Slot": _sheet.Show(FieldSheets.ForSlot(_ctx, r.Id), refreshOnly); break;
-                case "Bed": _sheet.Show(FieldSheets.ForBed(_ctx, r.Id), refreshOnly); break;
+                case "Bed":
+                    if (!Sim.State.Farm.Beds.Exists(b => b.Id == r.Id)) { _sheet.Close(); break; } // a town with fewer beds (a switch, New game, import)
+                    _sheet.Show(FieldSheets.ForBed(_ctx, r.Id), refreshOnly);
+                    break;
                 case "Store": _sheet.Show(StoreSheet.Build(_ctx), refreshOnly); break;
                 case "Settings": _sheet.Show(SettingsSheet.Build(_ctx, InfoWithTowns()), refreshOnly); break;
                 case "Import":

@@ -520,6 +520,21 @@ namespace Game.Presentation.Map
                 Apply(spot.Marker, spot, ms, "m:" + ms?.name, animate, markerOnly: true);
             }
 
+            // A town switch, New game or import can bring fewer beds (a hut's 2 after a pucca's 4): the extra ones go, and the tulsi steps back.
+            var bedIds = new HashSet<long>();
+            foreach (BedVm b in map.Beds) bedIds.Add(b.Id);
+            var goneBeds = new List<long>();
+            foreach (KeyValuePair<long, Spot> kv in _beds) if (!bedIds.Contains(kv.Key)) goneBeds.Add(kv.Key);
+            foreach (long id in goneBeds)
+            {
+                Destroy(_beds[id].Renderer.gameObject);
+                Destroy(_beds[id].Marker.gameObject);
+                _beds.Remove(id);
+                _bedWorld.Remove(id);
+            }
+            if (goneBeds.Count > 0 && _beds.Count <= 2)
+                foreach (SpriteRenderer r in _props)
+                    if (r.name == "tulsi") { int yard = _yardTiles[_yardTiles.Count - 1]; r.transform.position = TileCentre(yard) + (Vector3)TulsiSpot; r.sortingOrder = Order(yard, _width, 46, TulsiSpot.y); }
             foreach (BedVm b in map.Beds)
             {
                 if (!_beds.TryGetValue(b.Id, out Spot spot)) spot = NewBed(b); // the pucca home's two more beds (spec 034 §3.3)
