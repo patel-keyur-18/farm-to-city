@@ -73,7 +73,7 @@ namespace Sim.View.Views
                 });
             }
             bool on = sim.State.Farm.Founder.WantChild;
-            vm.Lines.Add(new LineVm(s.Get("family.wish"), Wish(ctx), "family.child")
+            vm.Lines.Add(new LineVm(s.Get("family.wish"), Wish(ctx), "familyChild")
             {
                 Action = new ActionVm("wish", s.Get(on ? "settings.on" : "settings.off"), null, on ? ActionKind.Primary : ActionKind.Secondary, true, null, at => new SetWantChild(at, !on)),
             });

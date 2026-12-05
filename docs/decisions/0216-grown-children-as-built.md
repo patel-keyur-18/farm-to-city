@@ -19,7 +19,7 @@ Spec 035 §3.6 lets grown children work on your fields or outside, marry by a ca
 7. **A member's card** (Preview 48 picture 4):
    - The subtitle says who they are to you and what they do ("Your son · works outside").
    - "Lives in" reads "Your home · lives with you and 2 others" and opens *You and your family*. There is no Job row.
-   - The work choice comes after schooling, each option with its *Why?* (`family.fields`: hours × food × health; `family.outside`: the day × the share, literate +).
+   - The work choice comes after schooling, each option with its *Why?* (`familyFields`: hours × food × health; `familyOutside`: the day × the share, literate +).
    - The founder is the first row of the member's family, "Sanjay (you) · Father", with no age. This closes US-293's note ("Hut 2 · Bimla's family").
 8. **The Family section's rows** say "Works outside · about 4,753 coins a day", or "Retired" for an elder.
 

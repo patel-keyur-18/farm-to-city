@@ -105,8 +105,8 @@ namespace Sim.View.Tests
             Assert.That(sim.Execute(new Marry(sim.State.Clock.SimTime, "Sita")).Accepted, Is.True);
             SheetVm sheet = FounderSheet.Build(ctx);
             LineVm wish = Row(sheet, "We'd like a child");
-            Assert.That((wish.Value, wish.Action.Label, wish.WhyKey), Is.EqualTo(("On · about 1 in 1 a season", "On", "family.child")));
-            WhyVm why = WhyView.Build(ctx, "family.child", 0);
+            Assert.That((wish.Value, wish.Action.Label, wish.WhyKey), Is.EqualTo(("On · about 1 in 1 a season", "On", "familyChild")));
+            WhyVm why = WhyView.Build(ctx, "familyChild", 0);
             Assert.That(why.Value, Is.EqualTo("100%"));
             Assert.That(why.Rows.Take(4).Select(r => (r.Label, r.Value)), Is.EqualTo(new[] { ("We'd like a child", "On"), ("Room at home", "2 of 4 live here"), ("Children", "0 of at most 3"), ("Since the last birth", "Ready") }));
 
@@ -188,13 +188,13 @@ namespace Sim.View.Tests
             int work = card.Lines.FindIndex(l => l.IsHeader && l.Label == "His work");
             Assert.That(work, Is.GreaterThan(0));
             LineVm fields = card.Lines[work + 1], outside = card.Lines[work + 2];
-            Assert.That((fields.Label, fields.Value, fields.WhyKey, fields.Action.Label, fields.Action.Enabled), Is.EqualTo(("Our fields", "8 h a day on your fields · no wage: he eats at home", "family.fields", "Chosen", false)));
-            Assert.That((outside.Label, outside.Value, outside.WhyKey, outside.Action.Label), Is.EqualTo(("Work outside", "Day labour nearby: about " + pay + " coins a day on average, into your wallet", "family.outside", "Choose")));
+            Assert.That((fields.Label, fields.Value, fields.WhyKey, fields.Action.Label, fields.Action.Enabled), Is.EqualTo(("Our fields", "8 h a day on your fields · no wage: he eats at home", "familyFields", "Chosen", false)));
+            Assert.That((outside.Label, outside.Value, outside.WhyKey, outside.Action.Label), Is.EqualTo(("Work outside", "Day labour nearby: about " + pay + " coins a day on average, into your wallet", "familyOutside", "Choose")));
             int fam = card.Lines.FindIndex(l => l.IsHeader && l.Label == "Family");
             Assert.That((card.Lines[fam + 1].Label, card.Lines[fam + 1].Value, card.Lines[fam + 1].Icon), Is.EqualTo(("Ravi (you)", "Father", "portrait_founder")), "you at the head, no age");
             Assert.That(card.Lines.Skip(fam + 2).Select(l => l.Label), Does.Contain("Sita").And.Contain("Meera"));
-            Assert.That(WhyView.Build(ctx, "family.fields", son.Id).Value, Is.EqualTo(ctx.Strings.Get("unit.h", "n", ctx.Fmt.Decimal1(sim.Config.Game.Family.GrownHours * Sim.Core.Farm.FounderRules.Nutrition(sim)))));
-            Assert.That(WhyView.Build(ctx, "family.outside", son.Id).Value, Is.EqualTo(ctx.Fmt.Coins(HouseholdRules.OutsideDayPay(sim))));
+            Assert.That(WhyView.Build(ctx, "familyFields", son.Id).Value, Is.EqualTo(ctx.Strings.Get("unit.h", "n", ctx.Fmt.Decimal1(sim.Config.Game.Family.GrownHours * Sim.Core.Farm.FounderRules.Nutrition(sim)))));
+            Assert.That(WhyView.Build(ctx, "familyOutside", son.Id).Value, Is.EqualTo(ctx.Fmt.Coins(HouseholdRules.OutsideDayPay(sim))));
 
             Assert.That(sim.Execute(outside.Action.Create(sim.State.Clock.SimTime)).Accepted, Is.True);
             card = CitizenSheet.Build(ctx, son.Id);

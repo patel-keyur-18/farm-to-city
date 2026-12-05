@@ -57,9 +57,9 @@ namespace Sim.View.Views
             vm.Lines.Add(LineVm.Header(s.Get("family.workHeader." + g)));
             string fields = c.Ageless ? s.Get("family.fieldsWife", "hours", FamilyView.Hours(ctx, FamilyRules.Nursing(sim, c) ? d.NursingHours : d.WifeHours))
                 : s.Get("family.fieldsValue." + g, "hours", FamilyView.Hours(ctx, d.GrownHours));
-            vm.Lines.Add(Choice(ctx, c, FamilyWork.Fields, s.Get("family.fields"), fields, "family.fields"));
+            vm.Lines.Add(Choice(ctx, c, FamilyWork.Fields, s.Get("family.fields"), fields, "familyFields"));
             if (c.Ageless) vm.Lines.Add(Choice(ctx, c, FamilyWork.Home, s.Get("family.home"), s.Get("family.homeValue"), null));
-            else vm.Lines.Add(Choice(ctx, c, FamilyWork.Outside, s.Get("family.outside"), s.Get("family.outsideValue", "pay", ctx.Fmt.Amount(OutsidePay(ctx, c))), "family.outside"));
+            else vm.Lines.Add(Choice(ctx, c, FamilyWork.Outside, s.Get("family.outside"), s.Get("family.outsideValue", "pay", ctx.Fmt.Amount(OutsidePay(ctx, c))), "familyOutside"));
         }
 
         private static LineVm Choice(ViewContext ctx, Citizen c, FamilyWork work, string label, string value, string why)
