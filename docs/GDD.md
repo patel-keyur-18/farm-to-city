@@ -83,7 +83,7 @@ The world runs on real time, like Hay Day or Township. Work you start keeps goin
 **Clock rules**
 
 - There are no speed controls and no pause in the live game, because no decision has to be made within seconds. Scenarios run in their own saves on an accelerated clock.
-- A new game starts at the device's local time of day, so the sim's time of day (which drives day/night lighting and work hours) matches the player's real day. Away caps drop whole days only, so the two stay aligned (spec 001). Citizens follow daily schedules: dawn (5–7), work (8–17), evening (17–21) and night.
+- A new game starts at the device's local time of day, so the sim's time of day (which drives day/night lighting and work hours) matches the player's real day. Away caps drop whole days only, so the two stay aligned (spec 001). Citizens follow daily schedules: dawn (5–7), work (8–17), evening (17–21) and night. On the map people go in at night (an open shop and a festival keep theirs out), in heavy rain, a storm and the heatwave's midday, with labourers from outside sheltering by your home, and the animals go into their shed (spec 034 §3.4).
 - Settlement cadence:
 
   | Cadence | What settles |

@@ -84,16 +84,19 @@ A drawing rule only (`Sim.View`): who is drawn outside, from the clock and the w
 
 | When | Who | Drawn |
 | --- | --- | --- |
-| Night, 19:00–7:00 | everyone (the founder and hands too, who stand at the door all night today) | walk to their door and go in: not drawn |
-| 7:00–10:00 and 16:00–19:00 | the family at home | out by their door; now and then (one walk an hour in three, by house) to the well or the village shop and back |
+| Night, 19:00–7:00 | everyone (the founder and hands too, who stand at the door all night today) | walk to their door and go in: not drawn. Except (owner, 2026-12-05): a shop's keeper and its customers while it is open (stalls till 20:00, the kirana till 21:00, the restaurant till 22:00), and a festival's crowd till 22:00 |
+| 7:00–10:00 and 16:00–19:00 | the family at home | out by their door; now and then (one walk an hour in three, by house) to the well (morning: the nearest of the old village's wells and your farm well) or the shop (evening: the nearest open one, the village grocer or your stall or kirana) and back; no pot or bag (existing frames only) |
 | 10:00–16:00 | the family at home | out one hour in three, by a hash of the house's id and the hour, so the street is never all empty or all full |
-| Light rain (`rain`) | the family at home | in; workers keep working |
-| `heavy_rain`, `storm` | everyone | in; labourers from outside shelter under your yard's verandah (drawn standing there) until it passes |
-| `heatwave`, 12:00–15:00 | everyone, workers too | in |
+| Light rain (`rain`) | the family at home, pupils | in; workers keep working, a shop's customers stay under its awning |
+| `heavy_rain`, `storm` | everyone | in; labourers from outside shelter by the front of your home, beside its door under the roof's edge (owner, 2026-12-05; up to 6 drawn) until it passes; your townspeople hired as labourers go to their own house |
+| `heatwave`, 12:00–15:00 | everyone, workers too | in; labourers from outside by the front of your home as in a storm |
 | `frost` mornings | everyone | out from 8:00, not 7:00 |
-| A festival's day | everyone | at the venue as today; rain or a storm sends them in |
+| A festival's day | everyone | at the venue as today; rain or a storm sends them home, back when it passes |
+| Animals (owner, 2026-12-05) | the herd in each cattle shed | at night (20:00–6:00), in heavy rain or a storm, and in the heatwave's 12:00–15:00 they go into their shed: one lies in each of its two open bays, seen; any others are inside, unseen. Light rain and frost: they stay out |
 
-- **Going in:** a person walks to their door and fades over 0.3 s; **coming out:** appears at the door and walks off. With reduced motion they appear and vanish.
+The weather is the one the map shows (the dev weather picker moves people too; without it, the sim's weather).
+
+- **Going in:** a person walks to their door and fades over 0.3 s; **coming out:** appears at the door and walks off. With reduced motion they appear and vanish. Labourers from outside still walk off west at the day's end.
 - **Taps:** a house or hut opens its sheet with nobody outside, as today.
 - **Art:** existing frames only (stand, walk, hoe).
 
@@ -182,7 +185,7 @@ Previews before code: 44 the naming card (new town; rename with a price), 45 the
 | AC-12 | Given the Township, then the haveli is a project that waits for materials and builds in 96 h (144 h by a hired gang) | `HomeTests.Haveli` |
 | AC-13 | The home's book value adds each step's cost; it is never seized and never collateral; it is taxed by its step and can burn (ADR 0210) | `HomeTests.Books`, `HomeTests.Protected` |
 | AC-14 | Given a haveli in the Township, then Livability has a +5 row | `HomeTests.Livability`, `HomeViewTests.LivabilityRow` |
-| AC-15 | At 21:00 nobody is drawn outside; at 12:00 in a storm nobody but sheltering labourers; at 12:00 on a clear day about one house in three has someone out; in a heatwave at 13:00 nobody | `MapViewTests.Indoors` |
+| AC-15 | At 23:00 nobody is drawn outside, and at 21:00 only people at an open shop or a festival; at 12:00 in a storm nobody but labourers sheltering by your home, and the animals in their shed; at 12:00 on a clear day about one house in three has someone out; in a heatwave at 13:00 nobody but sheltering labourers | `MapViewTests.Indoors` |
 | AC-16 | Every home step and its build site is drawn within spec 032 AC-1 | `FarmArtTests.FounderHomes`, `SpriteSizeCheck` |
 | AC-17 | Editor check by scripted touch: a new town named, a rename, the loader on a 72 h return, each home step built, a night and a storm on the map | test checklist `s36-names-home-loader.md` |
 
@@ -207,6 +210,7 @@ Previews before code: 44 the naming card (new town; rename with a price), 45 the
 9. Store 2,000 / 2,500 / 3,000 / 4,000 and beds 2 / 2 / 4 / 4, included in each step's price; rest, family room and Livability as §3.3; taxed by its step and can burn, insurable (amended at US-290, ADR 0210).
 10. People indoors by the rhythm and weather of §3.4.
 11. Sprint 36 is this spec; Sprint 37 spec 035; Sprint 38 the Phase 3.5 Development build.
+12. US-291's plan check (owner, 2026-12-05): open shops and a festival keep their people out after 19:00; labourers from outside shelter by the front of your home; the animals go into their shed, one seen in each bay; the walks to the well and the shop are built.
 
 ## 11. Cut first
 
