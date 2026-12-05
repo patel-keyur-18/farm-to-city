@@ -34,6 +34,7 @@ namespace Tools.Balancer
             base.Play(sim, t);
             if (_land) Land(sim, t);
             FounderHome.Upgrade(sim, t);
+            FounderFamily.Play(sim, t);
         }
 
         /// <summary>
@@ -77,6 +78,25 @@ namespace Tools.Balancer
         }
     }
 
+    /// <summary>
+    /// Every archetype marries and has a family (spec 035 §9): at 10:00 Dadi's match is taken once the wedding leaves <see cref="FounderHome.Reserve"/>
+    /// (the wish for a child comes on with it); a grown child's match is held the same way, or answered Not yet. Grown members of working age work outside
+    /// (the farm has its hands; the card's day's pay beats their living cost); the wife stays on the fields; names stay as suggested.
+    /// </summary>
+    public static class FounderFamily
+    {
+        public static void Play(Simulation sim, long t)
+        {
+            if (t % 86_400 / 3600 != 10 || !FamilyRules.On(sim)) return;
+            bool spare = sim.State.Ledger.Cash - FamilyRules.WeddingCost(sim) >= FounderHome.Reserve;
+            if (FamilyRules.MatchDue(sim)) { if (spare) sim.Execute(new Marry(t, "Sita")); return; }
+            foreach (Citizen m in FamilyRules.Members(sim))
+                if (!m.Ageless && m.FamilyWork == FamilyWork.Fields && FamilyRules.Grown(sim, m) && !HouseholdRules.IsElder(sim, m)) sim.Execute(new SetFamilyWork(t, m.Id, FamilyWork.Outside));
+            Citizen c = FamilyRules.PendingMatch(sim);
+            if (c != null) sim.Execute(new AnswerMatch(t, c.Id, spare && FamilyRules.CanHoldMatch(sim, c) == RejectReason.None));
+        }
+    }
+
     /// <summary>The one investment every founder makes: a mango orchard on the last inherited acre once 30,000 coins are spare (ADR 0090).</summary>
     public static class Orchard
     {
@@ -111,6 +131,7 @@ namespace Tools.Balancer
             base.Play(sim, t);
             if (_mango) Orchard.Mango(sim, t);
             FounderHome.Upgrade(sim, t);
+            FounderFamily.Play(sim, t);
         }
     }
 
@@ -128,6 +149,7 @@ namespace Tools.Balancer
             base.Play(sim, t);
             if (_mango) Orchard.Mango(sim, t);
             FounderHome.Upgrade(sim, t);
+            FounderFamily.Play(sim, t);
             if (SchoolRules.On(sim) && SchoolRules.State(sim).Status == SchoolStatus.Open && t % 86_400 / 3600 == 10) Ok(sim, new StartAdultClass(t));
         }
     }

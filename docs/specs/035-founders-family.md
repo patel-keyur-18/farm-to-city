@@ -240,9 +240,9 @@ A member's card is spec 014's citizen card (portrait, age, school or work, skill
 | Metric | Expected effect | Tolerance |
 | --- | --- | --- |
 | Village and Township pace (ADR 0097, 0120) | unchanged: the pace bots never marry | the Balance suite's pace tests pass |
-| Archetype bots (ADR 0016) | marry in the Hamlet when 30,000 is spare, want children; net worth at year 8 | the 20% rule holds |
-| A family's worth over time | a cost for the first 18 seasons (about 5,400 a child a season at basic), then a grown worker worth more than their 9,000 | measured, reported |
-| Exploit: a big family working outside | each grown member nets about 18,000 − 9,000 a season at basic, bounded by 3 children and their wives | no loop: the existing exploit checks pass |
+| Archetype bots (ADR 0016) | marry in the Hamlet when 30,000 is spare, want children; net worth at year 8 | the 20% rule holds. Measured (ADR 0218): grown members work outside; 1.178 net worth, 1.065 happiness at 200 seeds |
+| A family's worth over time | a cost for the first 18 seasons (about 5,400 a child a season at basic), then a grown worker worth more than their 9,000 | measured, reported. Measured (ADR 0218): −2 to −9% of net worth at year 8, +6 to +16% at year 16 with grown members outside |
+| Exploit: a big family working outside | each grown member nets about 18,000 − 9,000 a season at basic, bounded by 3 children and their wives | no loop: the existing exploit checks pass. Measured (ADR 0218): bounded by working age, 3 children and their wives |
 
 ## 10. Open questions (gaps, closed one per message)
 

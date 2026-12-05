@@ -56,6 +56,31 @@ namespace Sim.Core.Tests
             }
         }
 
+        // Spec 035 §9: when each archetype marries, the family at the end, and what the family is worth: median net worth with the family
+        // against the same bot in a valley with no family content (the founder never marries).
+        [Test, Explicit("measure")]
+        public void Family()
+        {
+            int seeds = Env("FTC_SEEDS", 8), seasons = Env("FTC_SEASONS", 32);
+            SimConfig none = Live();
+            none.Game.Family = null;
+            foreach (Func<Bot> make in new Func<Bot>[] { () => new AgriHubBot(), () => new MerchantBot(), () => new EducationBot() })
+            {
+                for (int seed = 1; seed <= Math.Min(seeds, 4); seed++)
+                {
+                    long married = -1;
+                    Simulation sim = Economy.RunBot(Live(), make(), seasons, (ulong)seed, x => { if (married < 0 && Sim.Core.People.FamilyRules.Married(x)) married = x.State.Clock.SimTime / 86_400; }).Sim;
+                    var members = Sim.Core.People.FamilyRules.Members(sim);
+                    int grown = members.Count(c => Sim.Core.People.FamilyRules.Grown(sim, c)), outside = members.Count(c => Sim.Core.People.FamilyRules.WorksOutside(sim, c));
+                    TestContext.Out.WriteLine(make().Name.PadRight(15) + " seed " + seed + ": married day " + married + ", children " + Sim.Core.People.FamilyRules.Children(sim)
+                        + ", at home " + Sim.Core.People.FamilyRules.AtHome(sim) + " (grown " + grown + ", outside " + outside + "), scale " + Sim.Core.People.FamilyRules.ScalePct(sim) + "%; children " + string.Join(" ", sim.State.Citizens.Citizens.Where(c => c.Father == Sim.Core.People.Citizen.FounderId).Select(c => (c.Female ? "F" : "M") + Sim.Core.People.CitizenRules.Age(sim, c) + ":" + c.Gone + (c.Living && c.HouseholdId != sim.State.Citizens.Family.Id ? "@" + c.HouseholdId : ""))));
+                }
+                Archetypes.Row with = Archetypes.Measure(Live(), make, seeds, seasons), without = Archetypes.Measure(none, make, seeds, seasons);
+                TestContext.Out.WriteLine(with.Bot.PadRight(15) + " net worth median with the family " + with.MedianWorth.ToString("N0") + ", without " + without.MedianWorth.ToString("N0")
+                    + " (" + ((with.MedianWorth / without.MedianWorth - 1) * 100).ToString("0.0") + "%), happiness " + with.MedianHappiness.ToString("0.0") + " / " + without.MedianHappiness.ToString("0.0"));
+            }
+        }
+
         // US-290: when each archetype builds its home's steps (the day each step is done), and where it ends.
         [Test, Explicit("measure")]
         public void Homes()
