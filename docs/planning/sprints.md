@@ -1331,7 +1331,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 36 · Phase 3.5 · Ad hoc (names, the founder's home, the loader and people indoors; spec 034; ADR 0206, 0207)
 
-- **Status:** Started 2026-12-04 on the owner's word (PR #46 merged as `9f93f74a` at `7b92857d`; Sprint 35's seven later commits carried on this branch). Eleven gaps closed one per message; spec 034 approved 2026-12-04. All four stories done and approved by 2026-12-05; the test checklist `s36-names-home-loader.md` and the independent review (ADR 0212, every finding fixed) done; the pull request is for the owner to merge.
+- **Status:** Started 2026-12-04 on the owner's word (PR #46 merged as `9f93f74a` at `7b92857d`; Sprint 35's seven later commits carried on this branch). Eleven gaps closed one per message; spec 034 approved 2026-12-04. All four stories done and approved by 2026-12-05; the test checklist `s36-names-home-loader.md` and the independent review (ADR 0212, every finding fixed) done; **merged as PR #47 (`ddd26846`, 2026-12-05)**.
 - **Branch:** `sprint/36-names-home-loader`, from `main` after PR #46 (`9f93f74a`)
 - **Goal:** The player names the founder and the town (one paid rename each, then locked); the game opens on its own farm-to-city loader instead of Unity's splash; the founder's mud hut is upgraded to a khaprail (Hamlet), a pucca house (Village) and a haveli (Township) for money and building time; people on the map go in at night, in heavy rain and the heat. Save schemas 26 (names) and 27 (the home); goldens unchanged (new fields hashed once used).
 - **Points:** 26 = US-288 6, US-289 7, US-290 8, US-291 5
@@ -1345,3 +1345,21 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | US-289 | The loader: the splash off, the launch image, the panorama loader, the boot over frames, the catch-up in slices | [F21.5](features/F21.5-names-home-loader.md) | 7 | Must | Done (ADR 0209) |
 | US-290 | The founder's home: khaprail, pucca, haveli with cost and building time | [F21.5](features/F21.5-names-home-loader.md) | 8 | Must | Done (ADR 0210) |
 | US-291 | People indoors: night, weather and a daily rhythm | [F21.5](features/F21.5-names-home-loader.md) | 5 | Should | Done (ADR 0211) |
+
+## Sprint 37 · Phase 3.5 · Ad hoc (the founder's family; spec 035; ADR 0207)
+
+- **Status:** Started 2026-12-05 on the owner's word (PR #47 merged as `ddd26846`). Spec 035 drafted; gaps G1–G10 are being closed with the owner one per message; no code until the spec and the plan are approved.
+- **Branch:** `sprint/37-founders-family`, from `main` after PR #47 (`ddd26846`)
+- **Goal:** The founder marries in the Hamlet (his wife ageless with him), and his children are real citizens: born by the family's wish within the home's room, named by the player, at the village school, then working on the fields or outside and marrying. Living costs grow with the family. Save schema 28; goldens unchanged (new fields hashed once used).
+- **Points:** 20 = US-292 6, US-293 5, US-294 5, US-295 4
+- **Spec:** 035 (draft, in review)
+- **Device build:** none; the Phase 3.5 Development build is Sprint 38
+- **Milestone and labels:** `Phase 3.5 · Ad hoc`; labels set from what the pull request holds
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-292 | The wedding and the wife: Dadi's match, the ageless wife, her hours, the living-cost scale, save schema 28 | [F21.6](features/F21.6-founders-family.md) | 6 | Must | To do |
+| US-293 | Children: the wish switch, births within the home's room, the naming card, school | [F21.6](features/F21.6-founders-family.md) | 5 | Must | To do |
+| US-294 | Grown children: work, matches and weddings, grandchildren | [F21.6](features/F21.6-founders-family.md) | 5 | Should | To do |
+| US-295 | The family on screen: the Family section, cards and tree, the map, the Chronicle | [F21.6](features/F21.6-founders-family.md) | 4 | Must | To do |
+

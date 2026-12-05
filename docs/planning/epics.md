@@ -134,7 +134,8 @@
 | [F21.2](features/F21.2-supply-between-businesses.md) | Supply between your businesses | E21 | 3.5 | Spec 030 | Built | US-268–US-269 | 10 |
 | [F21.3](features/F21.3-two-towns.md) | Two towns | E21 | 3.5 | Spec 031 | Done | US-270, US-272 | 8 |
 | [F21.4](features/F21.4-graphics-redesign.md) | Graphics redesign | E21 | 3.5 | Specs 032, 033 | In progress | US-271, US-273–US-286 (US-287 dropped, ADR 0204) | 77 |
-| [F21.5](features/F21.5-names-home-loader.md) | Names, the founder's home, the loader and people indoors | E21 | 3.5 | Spec 034 | Spec in review | US-288–US-291 | 26 |
+| [F21.5](features/F21.5-names-home-loader.md) | Names, the founder's home, the loader and people indoors | E21 | 3.5 | Spec 034 | Done | US-288–US-291 | 26 |
+| [F21.6](features/F21.6-founders-family.md) | The founder's family | E21 | 3.5 | Spec 035 | Spec in review | US-292–US-295 | 20 |
 
 ## Conventions (ADR 0025)
 

@@ -1,0 +1,258 @@
+# 035. The founder's family
+
+- Status: Draft (2026-12-05). Gaps G1 to G10 (§10) are open, each with Claude's recommendation; they are closed with the owner one per message before any code
+- Author: Claude
+- Reviewer: Keyur Patel
+- GDD sections: The founder; Citizens and workforce (Population flows); Economy (Household spending); Time and world simulation (Life clock)
+- Related ADRs: 0002, 0003 (amended), 0009, 0010, 0034, 0063, 0070, 0077, 0097, 0120, 0165, 0207, 0208, 0210, 0211
+- Depends on specs: 003 (founder labour, living costs), 005 (ledger), 007 (saves), 009 (Dadi's letter), 014 (citizens), 018 (school), 029 (Chronicle), 034 (names, the home's family room, people indoors)
+
+## 1. Goal
+
+The founder marries, and his children are born, grow up, go to school, work beside him and marry, while he and his wife stay ageless (ADR 0207 option B). The lesson: a family costs before it helps. Children are years of living costs before they add hands; family labour costs no wage but is fed from your purse; a wedding is a large, planned expense; a home's size limits a family.
+
+## 2. Scope
+
+**In:**
+- The founder's wedding: a match offered from the Hamlet by Dadi's letter, the bride named by the player, the wedding's cost, older towns.
+- The wife: ageless, works part of the day on your fields.
+- Living costs that grow with the family.
+- Children: born by the family's wish, within the home's room; named by the player; they age, go to the village school and become literate.
+- Grown children: work on your fields or outside; their weddings (a son's bride moves in, a daughter marries away, ADR 0070); grandchildren.
+- On screen: a Family section on *You and your family*, each member's card, the family tree, the family on the map, the Chronicle and the away card; save schema 28.
+
+**Out** (and where it goes):
+- Heirs or succession: none (ADR 0003, 0207). The founder and his wife never age, fall ill as citizens do, or die.
+- A woman founder: backlog (ADR 0207).
+- Family members as paid hands, business workers or managers: backlog (§10 G7).
+- Your children at the tuition centre, college: backlog and Phase 4.
+- Dowry: never (illegal in India since 1961; the game does not model it).
+- Divorce, a child's or a young adult's death: never (spec 014 G7).
+- New art: the existing townspeople, children and elders (spec 032, ADR 0188) are used.
+
+## 3. Rules and formulas
+
+Money in 1/100 coin; factors `Fixed`; seeded draws on the existing streams (Births for births and matches, Citizens for names and skills).
+
+### 3.1 Who the family is (G6)
+
+| Rule | Behaviour |
+| --- | --- |
+| The founder's household | One household of kind **Founder**, living in the founder's home (the hut's building, whatever its step, spec 034 §3.3). Its members are citizens: the wife, the children, sons' wives, grandchildren. The founder himself stays outside the citizen model (ADR 0003) and is shown at its head |
+| Counted | Its living members are "Your people": in the population, literacy (spec 018) and the employment rate (work on your fields is a town job) |
+| Not counted | The households of the era gates (spec 018's 5, spec 023's 15: families you house); town happiness; Engel budgets, rent and leases (spec 014 §3.5, §3.14); moving out (§3.10); the town's food basket at the market (it eats through your living costs); the hiring board, the labourer draw and the tuition centre's pupils |
+
+### 3.2 The founder's wedding (G1, G2)
+
+| Rule | Behaviour | Default |
+| --- | --- | --- |
+| When | From the Hamlet. Dadi's letter adds a page, "A match for you", the first time the town is in the Hamlet or later with the founder unmarried, then a card: the bride's name in a text box (a suggestion from the women's names in `people.json`, a dice), **Hold the wedding · {cost}** and **Not yet** | |
+| Not yet | Nothing happens; *You and your family* keeps a **Find a match** row that opens the same card at any time. Nothing is ever paid without a tap | |
+| Cost | `weddingCost` × the price index, from the wallet into account **5295 Weddings** (outside farm profit, beside living costs). Too little cash: the button is locked, "Need {cost}"; no loan, no overdraft | 30,000 |
+| Older towns | A town loaded at schema 28 already in the Hamlet or later gets the letter's page and the card once | |
+| Event | `FounderMarried` (a Chronicle line, a toast) | |
+
+**Why 30,000:** a modest rural Indian wedding costs about ₹2–3 lakh; the game's coins run about a sixth of rupees for building work (a family house 60,000 is about ₹3–5 lakh), so about 30,000–50,000. 30,000 is a large but planned expense at the Hamlet, when the first family house costs 60,000.
+
+### 3.3 The wife (G3)
+
+| Rule | Behaviour | Default |
+| --- | --- | --- |
+| Ageless | Like the founder: no age shown, never an elder, never dies, her health that of the founder's household (the founder's nutrition) | |
+| Her work | `wifeHours` a day on your own fields, × the founder's nutrition (spec 003 §3.11), added to the founder's own-fields labour (spec 003 §3.6). The founder's day-labour share is his own hours only | 4 h |
+| A baby | While her youngest child is under `nursingYears`, `nursingHours` instead | 1 life-year; 2 h |
+| Her name | Named on the wedding card (§3.7); no rename | |
+
+### 3.4 Living costs grow with the family (G4)
+
+```
+scale = 1 + adultWeight × (other adults living at home) + childWeight × (children under 18 at home)
+season's living cost = DietPlanDef.costPerSeason × scale × index        (rounded down to 1/100 coin)
+food allowance (eat from store) = the plan's allowance × scale
+```
+
+| Rule | Behaviour | Default |
+| --- | --- | --- |
+| Weights | The OECD-modified scale: the founder 1, each other adult (the wife, a grown child, a son's wife) 0.5, each child 0.3. A household shares its roof, stove and clothes, so each extra mouth costs less than the first | 0.5; 0.3 |
+| When it changes | Set at each season close for the season ahead (living costs are paid then, spec 003 §3.11); a wedding or birth mid-season counts from the next close | |
+| Subsistence | As today (ADR 0034): the whole family eats at nutrition 0.80; the children's and grown children's food met is 0.80 ÷ 0.90 of the basic plan, so their health follows spec 014 §3.3 | |
+| *Why?* | "Basic food 18,000 × 2.1 for 5 people (you 1, your wife 0.5, 3 children 0.3 each) = 37,800 a season" | |
+
+Examples at index 1.00: basic alone 18,000; married 27,000; with 2 children 37,800; with 3 children 43,200.
+
+### 3.5 Children (G5)
+
+| Rule | Behaviour | Default |
+| --- | --- | --- |
+| Wanting a child | A switch on *You and your family*, **We'd like a child**, on from the wedding | |
+| The chance | At each season close, with the switch on: `founderBirthChance` if the home has room (people living there, the founder counted, below the home's `familyRoom`: hut 4, khaprail 6, pucca 8, haveli 12) and at least `birthSpacingSeasons` since the last birth, with fewer than `founderMaxChildren` children. Seeded (stream Births, the wife's id, the season) | 0.35; 2 seasons; 3 |
+| No room | The switch's row says "No room at home: a bigger home has room for {n}" | |
+| Born | `CitizenBorn`; a naming card (§3.7) with a suggestion by the baby's gender. A birth at a close while away waits on the return's cards; unanswered, the suggestion stands | |
+| Growing up | As every citizen (spec 014 §3.2–§3.3): a life-year a season, skills and traits drawn at birth, at the village school from 6 to 13 once it stands (free, spec 018), literate after `primaryYears`. Children never work | |
+
+At about 1 child every 3 seasons, a wedding in the Hamlet (about day 6) brings a first child about day 18, who is 18 about day 90, near the Township.
+
+### 3.6 Grown children (G7, G8)
+
+| Rule | Behaviour | Default |
+| --- | --- | --- |
+| Their work | Each adult at home (a grown son or daughter, a son's wife) has a choice on their card: **Our fields** (default) or **Work outside** | |
+| Our fields | `grownHours` a day × the founder's nutrition × their health, added to your own-fields labour like the wife's. No wage: the cost is their place in your living costs | 8 h |
+| Work outside | Day labour in the region at spec 014 §3.6's outside rate (`outsideDaysShare` of the day-labour wage), paid daily into your wallet as 4100 Day-labour earnings | 50% |
+| A match | An unmarried grown child aged `marriageAge` (22–30) gets a match with spec 014's `marriageChance` a season (stream Births): a card, "Ravi (24) has a match from Rampur", **Hold the wedding · {cost}** or **Not yet** (asked again at the next match). Their weddings cost `weddingCost` too | 0.25 a season |
+| A son's wedding | His bride (named by the draw, skills and traits as spec 014) joins the founder's household; she needs room at home: with none, **Hold** is locked, "No room at home: build a bigger home" | |
+| A daughter's wedding | She moves to her husband's village (ADR 0070), kept in the family tree; the scale falls at the next close | |
+| Grandchildren | A son and his wife have children by spec 014 §3.9 (her age 20–40, `birthChance`, the home's room); named by the draw | |
+| Growing old | Grown children age as citizens and, as elders, may pass away gently (spec 014 §3.9); in a normal campaign (about 40 life-years) this is rare | |
+
+### 3.7 Names (G9)
+
+The wife and each of the founder's own children are named by the player on their card, with spec 034 §3.1's rules (2–16 letters, tidied, a suggestion and a dice), free; no rename. Sons' wives and grandchildren are named by the draw. A name typed by the player is kept on the citizen as text; others stay an index into `people.json`.
+
+### 3.8 Every path achievable
+
+| Situation | Rule |
+| --- | --- |
+| No money for a wedding | **Not yet** is always there; the match row stays; nothing is paid without a tap |
+| A full home | Births stop and a son's wedding waits, each saying "No room at home" with the next home step's room; never crowding |
+| Living costs grow | Subsistence still catches a short season (ADR 0034); grown children can work outside |
+| Foreclosure | The home is never seized (ADR 0030); the family never leaves |
+| A town that never marries | Plays as today: no family, no change |
+
+### 3.9 Processing order
+
+Daily pass, system Labour: the family's hours join the founder's (§3.3, §3.6); outside work paid. Season close, system Population (spec 014 §3.12), after the founder's living costs are set: the founder's household ages with the rest; its births (§3.5), matches (§3.6); then the scale for the next season's living costs (§3.4) is read at the following close. Citizens in id order.
+
+## 4. Data
+
+**New or changed definitions:**
+
+| Definition | Field | Type | Default | Bounds | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `founder.json` `family` | `weddingCost` | long (1/100 coin) | 30,000 | ≥ 0 | × the price index |
+| | `adultWeight`, `childWeight` | Fixed | 0.5, 0.3 | 0–1 | the living-cost scale |
+| | `wifeHours`, `nursingHours`, `grownHours` | Fixed (h a day) | 4, 2, 8 | 0–12 | |
+| | `nursingYears` | int | 1 | 0–5 | life-years |
+| | `founderBirthChance` | Fixed | 0.35 | 0–1 | a season |
+| | `birthSpacingSeasons` | int | 2 | 0–8 | |
+| | `founderMaxChildren` | int | 3 | 0–8 | |
+| `onboarding.json` | a letter page `match` | | | | |
+| `chronicle.json` | kinds `founderWedding`, `familyBirth` (firsts once: `firstChild`) | | | | |
+| `finance.json` | account 5295 *Weddings* | | | | outside farm profit |
+
+**New or changed state** (save schema 28; every new field hashed once used, so the goldens don't move):
+
+| Entity | Field | Type | Notes |
+| --- | --- | --- | --- |
+| `FounderState` | `WifeId` | long | 0 until the wedding |
+| `FounderState` | `WantChild`, `LastBirthSeason` | bool, long | |
+| `Household` | `Founder` | bool | the founder's household |
+| `Citizen` | `GivenName` | string | null unless the player named them |
+| `Citizen` | `Ageless` | bool | the wife |
+| `Citizen` | `FamilyWork` | enum (Fields, Outside) | a grown member at home |
+| `Citizen` | `Match` | long | the season a match was offered, or −1 |
+| `Citizen` | `Father` | long | −1 means the founder |
+
+## 5. Commands and events
+
+| Command | Parameters | Validation and rejection reasons | Effect |
+| --- | --- | --- | --- |
+| `Marry` | bride's name | `EraLocked` (before the Hamlet), `AlreadyMarried`, `InvalidName`, `InsufficientFunds` | paid to 5295; the wife and the founder's household made; `WantChild` on |
+| `SetWantChild` | on | `NotMarried` | the switch |
+| `NameChild` | citizen, name | `NotYourChild`, `AlreadyNamed`, `InvalidName` | `GivenName` set |
+| `SetFamilyWork` | citizen, work | `NotFamily`, `NotAdult` | from the next daily pass |
+| `AnswerMatch` | citizen, yes | `NoMatch`, `NoRoom` (a son), `InsufficientFunds` | yes: paid, the wedding; no: the match lapses |
+
+| Event | Payload | Emitted when | Consumers |
+| --- | --- | --- | --- |
+| `FounderMarried` | wife, cost | the wedding | Chronicle, toast |
+| `MatchOffered` | citizen, village | a grown child's match | the card, the bell |
+| `CitizenBorn`, `CitizenMarried` (existing) | | births and weddings in the family | Chronicle, away card, the naming card |
+
+## 6. Decision card
+
+| Decision | Immediate cost | Delayed effect | Side effects | Reversibility |
+| --- | --- | --- | --- | --- |
+| Hold the founder's wedding | 30,000 | +4 h a day on your fields; living costs × 1.5 | children become possible | none |
+| We'd like a child | none | living costs +0.3 a child for 18 seasons, then a grown worker (8 h a day or outside pay) | needs room at home | switch off any time (no child already born is undone) |
+| A grown child's work | none | your fields' Care, or about 18,000 a season outside | | any day |
+| A grown child's wedding | 30,000 | a son: another adult at home (+0.5); a daughter: one fewer (−0.5) | room at home | none |
+
+## 7. UI
+
+Previews before UI code: **47** the letter's page and the wedding card; **48** *You and your family* with its Family section, a child's naming card, a member's card with the work choice, and a match card.
+
+```
+You and your family
+  Your name            Ravi                      [Change name]
+  Your home            Khaprail · room for 6 (5 live here)
+  Your family ───────────────────────────────────────────────
+  (portrait) Sita, your wife     Works 4 h a day on your fields   ›
+  (portrait) Arjun, 7            At the village school (year 2)    ›
+  (portrait) Meera, 3            At home                           ›
+  We'd like a child     On · about 1 in 3 a season        [On]
+  Living costs          Basic 18,000 × 2.1 = 37,800 a season  ?
+  Today ─────────────────────────────────────────────────────
+  ...
+
++---------------------------------------------+
+|   A match for you                           |
+|   Dadi has found a family in Rampur.        |
+|   Her name  [ Sita            ] (dice)      |
+|   A wedding costs 30,000. Your living       |
+|   costs rise to 27,000 a season; she will   |
+|   work 4 h a day on your fields.            |
+|   [ Not yet ]   [ Hold the wedding · 30,000 ]|
++---------------------------------------------+
+```
+
+A member's card is spec 014's citizen card (portrait, age, school or work, skills, traits, health, story, close family) with, for a grown member at home, **Our fields** / **Work outside**. The founder's household card draws its tree with the founder and his wife at the top. *Why?* rows: living costs (the scale), the family's hours on Care, a birth's chance, a grown child's outside pay. On the map the family lives at the founder's home by US-291's rhythm; a grown member on your fields is drawn working there 7:00–19:00 like a labourer from town (spec 014 §3.6).
+
+## 8. Acceptance criteria
+
+| ID | Given / When / Then | Test |
+| --- | --- | --- |
+| AC-1 | Given a Homestead town, `Marry` is refused `EraLocked`; in the Hamlet, Dadi's page and the card come once, Not yet pays nothing, and Hold pays 30,000 × index to 5295 and makes an ageless wife in a founder's household | `FamilyTests.Wedding`, `FamilyViewTests.MatchPage` |
+| AC-2 | The wife adds 4 h × nutrition to the founder's own-fields labour (2 h while her youngest is under 1); the day-labour share takes the founder's hours only | `FamilyTests.WifeHours` |
+| AC-3 | Living costs at a close are the plan's cost × the scale (1 + 0.5 an adult + 0.3 a child) × index; the food allowance follows the scale | `FamilyTests.LivingScale` |
+| AC-4 | With the switch on and room, a birth comes with 0.35 a season, at least 2 seasons apart, at most 3 children; none with the switch off or no room; seeded, same seed same family | `FamilyTests.Births` |
+| AC-5 | A child named on the card keeps the typed name; refused names give spec 034's reasons; unanswered, the suggestion stands | `FamilyTests.NameChild`, `FamilyViewTests.NamingCard` |
+| AC-6 | A child ages a year a season, goes to the village school from 6 and is literate after 4 years; never works | `FamilyTests.GrowingUp` |
+| AC-7 | A grown child on our fields adds 8 h × nutrition × health; working outside pays the outside rate into 4100 | `FamilyTests.GrownWork` |
+| AC-8 | A grown child's match asks a card; a son's bride joins the household (locked with no room), a daughter marries away and stays in the tree; each wedding costs 30,000 × index only on Hold | `FamilyTests.Matches` |
+| AC-9 | The family counts in the population and literacy, never in the era gates' households, town happiness, rent, leaving, the town basket, the hiring board or the labourer draw | `FamilyTests.Counting` |
+| AC-10 | The wife and the founder never age or die; grown children age and may pass as elders | `FamilyTests.Ageless` |
+| AC-11 | A schema 27 save loads unmarried and round-trips; its hash before the wedding equals the old hash; the goldens don't move | `MigrationTests.Schema28_Family`, `FamilyTests.OldTownHashUnchanged`, `ReplayTests.*` |
+| AC-12 | *You and your family* shows the Family section, the switch, living costs with their *Why?*, each member opening their card with the work choice | `FamilyViewTests.Section`, `WhyTests.EveryNumberHasWhy` |
+| AC-13 | The family is drawn at the founder's home by US-291's rhythm, and a grown member on our fields at work 7:00–19:00 | `MapViewTests.FounderFamily` |
+| AC-14 | Every path of §3.8: no cost without a tap, a full home says so, a never-married town plays as before | `FamilyTests.EveryPath` |
+| AC-15 | Editor check by scripted touch: the wedding, a birth and its name, a member's card and work choice, a match, the family on the map | test checklist `s37-founders-family.md` |
+
+## 9. Balancing hooks
+
+| Metric | Expected effect | Tolerance |
+| --- | --- | --- |
+| Village and Township pace (ADR 0097, 0120) | unchanged: the pace bots never marry | the Balance suite's pace tests pass |
+| Archetype bots (ADR 0016) | marry in the Hamlet when 30,000 is spare, want children; net worth at year 8 | the 20% rule holds |
+| A family's worth over time | a cost for the first 18 seasons (about 5,400 a child a season at basic), then a grown worker worth more than their 9,000 | measured, reported |
+| Exploit: a big family working outside | each grown member nets about 18,000 − 9,000 a season at basic, bounded by 3 children and their wives | no loop: the existing exploit checks pass |
+
+## 10. Open questions (gaps, closed one per message)
+
+- **G1. When the founder marries.** Recommended: a match from the Hamlet through Dadi's letter, with Not yet always there (§3.2).
+- **G2. The wedding's cost.** Recommended: 30,000 × index for every wedding in the family, only on Hold, to 5295 (§3.2, §3.6).
+- **G3. The wife's work.** Recommended: 4 h a day on your fields (2 h while nursing) (§3.3).
+- **G4. Living costs.** Recommended: the plan's cost × the OECD-modified scale, set at each close (§3.4).
+- **G5. Births.** Recommended: a *We'd like a child* switch, 0.35 a season, 2 seasons apart, at most 3, within the home's room (§3.5).
+- **G6. How the family counts.** Recommended: in the population and literacy, not in the gates' households or town happiness (§3.1).
+- **G7. Grown children's work.** Recommended: our fields or outside; not hired for a wage (backlog) (§3.6).
+- **G8. Grown children's weddings.** Recommended: matches by card, a son's bride moves in (room needed), a daughter marries away, grandchildren by spec 014 (§3.6).
+- **G9. Names.** Recommended: the player names the wife and his own children; the rest by the draw; no rename (§3.7).
+- **G10. Looks.** Recommended: the existing townspeople, children and elders and their portraits; no new art (§2, §7).
+
+## 11. Cut first
+
+1. Grandchildren (a son's wife has none).
+2. Grown children's matches (they stay unmarried at home).
+3. Nursing hours (the wife works 4 h always).
+4. The work choice (every grown member on your fields).
