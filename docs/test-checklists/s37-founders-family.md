@@ -70,10 +70,10 @@
 
 | Project | Result |
 | --- | --- |
-| `dotnet build` | |
-| `Sim.Core.Tests` (with Balance and Perf) | |
-| `Sim.View.Tests` | |
-| `Game.Services.Tests` | |
+| `dotnet build` | 0 warnings, 0 errors |
+| `Sim.Core.Tests` (with Balance and Perf) | 1,079 passed (39 min, after the review's fixes); the archetypes' 20% rule at 200 seeds 1.178 (ADR 0218) |
+| `Sim.View.Tests` | 552 passed (after the review's fixes; each new check failed on its mutant) |
+| `Game.Services.Tests` | 9 passed |
 | `SpriteSizeCheck` | 0 problems (US-295) |
 | `SheetLayoutCheck` | 70 sheets, 0 problems (US-295); 76 sheets, 0 problems after the review's fixes |
 | `RenderStats` | US-295 1,080 draw calls at US-294's framing, +0.9% |
