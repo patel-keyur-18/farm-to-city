@@ -498,7 +498,7 @@ The player can buy materials, produce them, or own the construction company. A s
 
 **Transport.** Citizens walk to places within a radius. A bus network extends that radius, and trucks move goods between businesses. Logistics cost shows up in every business's books.
 
-**Building upgrades.** Hut → house → villa, or row house → apartment block. Upgrades depend on land value, household income and infrastructure. The skyline grows from what the town can actually support. The founder's own home has its own ladder: mud hut, khaprail, pucca, haveli (spec 034), with the Town and City steps in Phase 4.
+**Building upgrades.** Hut → house → villa, or row house → apartment block. Upgrades depend on land value, household income and infrastructure. The skyline grows from what the town can actually support. The founder's own home has its own ladder: mud hut, khaprail, pucca, haveli (spec 034, ADR 0210): the khaprail and pucca are paid and ready in 24 h and 48 h, the haveli is a construction project of bricks, cement, timber and masons; each step is taxed at its own value and, like any building, can burn and be insured. The Town and City steps come in Phase 4.
 
 ## Governance and public finance
 

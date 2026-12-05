@@ -63,16 +63,16 @@ The town feels like the player's own from the first second: they name the founde
 | 0 | start | Mud hut, thatch (today's `hut`) | inherited (book 40,000) | — | 2,000 kg | 0.80 | 2 | 4 | — |
 | 1 | Hamlet | Khaprail: mud walls, a clay-tile roof | 45,000 coins | 24 h | 2,500 kg | 0.85 | 2 | 6 | — |
 | 2 | Village | Pucca brick house, lime mortar | 1,40,000 coins (see the bricks) | 48 h | 3,000 kg | 0.90 | 4 | 8 | +2 |
-| 3 | Township | Haveli: two storeys round a courtyard | materials and masons, about 3,50,000 | 96 h | 4,000 kg | 0.95 | 4 | 12 | +5 |
+| 3 | Township | Haveli: two storeys round a courtyard | materials and masons, 3,50,000 at index 1.00 | 96 h (144 h by a hired gang) | 4,000 kg | 0.95 | 4 | 12 | +5 |
 
 | Rule | Behaviour |
 | --- | --- |
 | Order | One step at a time, in order, once each; a step opens only in its era or later. No skipping, no going back. |
-| Paying | Steps 1 and 2 are paid upfront in coins × the price index. Step 2's price includes 8,000 bricks: bricks in your kiln's yard (ADR 0129) are taken at their cost and the step costs less by the trader's price of those bricks; the rest is in the coin price. Step 3 is a build project like the pucca upgrade (spec 025, ADR 0131), `founder_haveli`: 16,000 bricks, 160 cement, 48 timber, 110 mason-days; its building time starts when the materials are in. Too little cash: locked, "Need {cost}". |
+| Paying | Steps 1 and 2 are paid upfront in coins × the price index. Step 2's price includes 8,000 bricks: bricks in your kiln's yard (ADR 0129) are taken at their cost and the step costs less by the trader's price of those bricks; the rest is in the coin price. Step 3 is a build project like the pucca upgrade (spec 025, ADR 0131), `founder_haveli`: 16,000 bricks, 160 cement, 48 timber, 100 mason-days (ADR 0210); its building time starts when the materials are in. Too little cash: locked, "Need {cost}". |
 | While building | You live in the old home. Every one of its numbers holds until the new one is done. The home is drawn as the build site (scaffolding round the old home, ADR 0192: nothing being built looks finished). One step builds at a time. |
 | When done | The home's definition becomes the new step's: its store, rest and beds follow at once (new beds are empty, ready to sow). An event and a Chronicle line. |
 | Books | The cost is capitalised onto the home (account 1600): book value = the old book value + the step's cost (40,000 → 85,000 → 2,25,000 → 5,75,000 at index 1.00, before depreciation), and each step's useful life applies from its completion. |
-| Protected | Never seized, never collateral (ADR 0030), never on fire (events skip it, ADR 0148), no property insurance needed, no house tax on your own home (ADR 0109 taxes the houses you let). |
+| Protected | Never seized, never collateral (ADR 0030). As amended by ADR 0210 (the owner's choice): it can burn like any building (ADR 0148) and property insurance covers it (ADR 0149); the house tax assesses it at its step's value (hut 40,000, khaprail 85,000, pucca 2,25,000, haveli 5,75,000 at index 1.00), capped as every house is (ADR 0109). |
 | Store over capacity | Never happens on an upgrade (capacity only grows). |
 | Livability | From the Township (when reputation is read, ADR 0145): + the home's `livability` points to the Livability score, shown as its own row in its *Why?*. |
 | Family room | A number on each step for spec 035; nothing reads it in this spec. |
@@ -107,12 +107,13 @@ A drawing rule only (`Sim.View`): who is drawn outside, from the clock and the w
 | `naming.json` | `founderRenameCost`, `townRenameCost` | long (1/100 coin) | 5,000, 20,000 | ≥ 0 | × the price index |
 | `naming.json` | `townSuggestions` | string[] | about 30 invented names | ≥ 10, each valid | |
 | `buildings.json` | `founderHome` | step[] | the four steps of §3.3 | in order | each: `id`, `era`, `cost`, `buildHours`, `storeCapacityKg`, `restRecovery`, `gardenBeds`, `familyRoom`, `livability`, `usefulLifeSeasons`, `value` (step 0); step 2 `bricks` 8,000; step 3 `project` `founder_haveli` |
-| `township.json` | `builds` | | + `founder_haveli` | | 16,000 bricks, 160 cement, 48 timber, 110 mason-days, 96 h |
+| `township.json` | `builds` | | + `founder_haveli` | | 16,000 bricks, 160 cement, 48 timber, 100 mason-days, 96 h |
+| `treasury.json` | `taxes.homeAssessedAs` | | removed | | your home is taxed at its step's `value` (ADR 0210) |
 | `saves.json` | `awaySliceHours` | int | 6 | 1–24 | |
 | `ui.json` | `loader` | | `minSeconds` 1.0, `fadeSeconds` 0.3, `tipSeconds` 4 | | |
 | `ui.json` | `indoors` | | the hours of §3.4 | | |
 
-**New or changed state** (save schema 26):
+**New or changed state** (save schema 26; `HomeStep` and `HomeBuildReadyAt` schema 27, ADR 0210):
 
 | Entity | Field | Type | Notes |
 | --- | --- | --- | --- |
@@ -128,7 +129,7 @@ A drawing rule only (`Sim.View`): who is drawn outside, from the clock and the w
 | --- | --- | --- | --- |
 | `NameTown` | founder, town | `InvalidName` (a name fails §3.1), `AlreadyNamed` (names set) | both names set, free |
 | `Rename` | town (bool), name | `NotNamed`, `RenameUsed`, `InvalidName`, `InsufficientFunds`; the other town's name is checked by the app before the command, from `summary.json` | the name changed, the cost paid to 5290, `RenameUsed` or `TownRenameUsed` (one command for both, ADR 0208) |
-| `UpgradeHome` | — | `NotOpenYet` (era), `Building`, `TopStep`, `NotEnoughCash` | steps 1–2: paid, `HomeBuildReadyAt` set; step 3: the project started |
+| `UpgradeHome` | — | `EraLocked` (era, or the haveli before construction opens), `HomeBuilding`, `HomeTopStep`, `InsufficientFunds` (ADR 0210) | steps 1–2: paid, `HomeBuildReadyAt` set; step 3: the project started |
 
 | Event | Payload | Emitted when |
 | --- | --- | --- |
@@ -178,9 +179,9 @@ Previews before code: 44 the naming card (new town; rename with a price), 45 the
 | AC-9 | The loader's progress only rises, reaches 1 at the fade, and its words follow the steps | `LoaderViewTests.Progress`, `LoaderViewTests.Tips` |
 | AC-10 | Given the Hamlet, when the home is upgraded, then 45,000 is paid, the store holds 2,000 until 24 h pass, then 2,500 and rest 0.85; step 2 refused before the Village | `HomeTests.Ladder` |
 | AC-11 | Given bricks in your kiln's yard, then step 2 takes them at cost and costs less by their trader price | `HomeTests.PuccaBricks` |
-| AC-12 | Given the Township, then the haveli is a project that waits for materials and builds in 96 h | `HomeTests.Haveli` |
-| AC-13 | The home's book value adds each step's cost; it is never seized, never collateral, never on fire, never taxed | `HomeTests.Books`, `HomeTests.Protected` |
-| AC-14 | Given a haveli in the Township, then Livability has a +5 row | `ReputationTests.HomeRow` |
+| AC-12 | Given the Township, then the haveli is a project that waits for materials and builds in 96 h (144 h by a hired gang) | `HomeTests.Haveli` |
+| AC-13 | The home's book value adds each step's cost; it is never seized and never collateral; it is taxed by its step and can burn (ADR 0210) | `HomeTests.Books`, `HomeTests.Protected` |
+| AC-14 | Given a haveli in the Township, then Livability has a +5 row | `HomeTests.Livability`, `HomeViewTests.LivabilityRow` |
 | AC-15 | At 21:00 nobody is drawn outside; at 12:00 in a storm nobody but sheltering labourers; at 12:00 on a clear day about one house in three has someone out; in a heatwave at 13:00 nobody | `MapViewTests.Indoors` |
 | AC-16 | Every home step and its build site is drawn within spec 032 AC-1 | `FarmArtTests.FounderHomes`, `SpriteSizeCheck` |
 | AC-17 | Editor check by scripted touch: a new town named, a rename, the loader on a 72 h return, each home step built, a night and a storm on the map | test checklist `s36-names-home-loader.md` |
@@ -203,7 +204,7 @@ Previews before code: 44 the naming card (new town; rename with a price), 45 the
 6. Unity's splash off by one approved ProjectSettings commit with a test (ADR 0206).
 7. The loader: a farm-to-city panorama, a cart on the road-bar, one smoke wisp, step words and a tip; little motion.
 8. The home ladder: khaprail (Hamlet), pucca (Village), haveli (Township).
-9. Store 2,000 / 2,500 / 3,000 / 4,000 and beds 2 / 2 / 4 / 4, included in each step's price; rest, family room and Livability as §3.3; not taxed, never on fire.
+9. Store 2,000 / 2,500 / 3,000 / 4,000 and beds 2 / 2 / 4 / 4, included in each step's price; rest, family room and Livability as §3.3; taxed by its step and can burn, insurable (amended at US-290, ADR 0210).
 10. People indoors by the rhythm and weather of §3.4.
 11. Sprint 36 is this spec; Sprint 37 spec 035; Sprint 38 the Phase 3.5 Development build.
 
