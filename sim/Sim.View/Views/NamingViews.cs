@@ -41,11 +41,14 @@ namespace Sim.View.Views
 
         /// <summary>Dadi's match: the bride's name, and the wedding paid on the button (spec 035 §3.2).</summary>
         public bool Match { get; internal set; }
+
+        /// <summary>A newborn's name (spec 035 §3.7): the child, else 0.</summary>
+        public long Child { get; internal set; }
     }
 
     public static class NamingCard
     {
-        public const string FounderField = "founder", TownField = "town", BrideField = "bride";
+        public const string FounderField = "founder", TownField = "town", BrideField = "bride", SonField = "son", DaughterField = "daughter";
         public const string RenameFounderId = "rename:founder", RenameTownId = "rename:town";
         public const string MatchId = "match"; // *Find a match* (spec 035 §3.2)
 
@@ -106,6 +109,25 @@ namespace Sim.View.Views
         }
 
         /// <summary>
+        /// A newborn's card (spec 035 §3.5, §3.7, Preview 48): "A son is born", the drawn name in the box (the die rolls others), one button.
+        /// </summary>
+        public static NameCardVm Child(ViewContext ctx, Citizen c)
+        {
+            var s = ctx.Strings;
+            string g = c.Female ? "daughter" : "son";
+            Citizen mother = ctx.Sim.State.Citizens.Citizen(c.Mother);
+            var vm = new NameCardVm
+            {
+                Child = c.Id,
+                Title = s.Get("family.born." + g), Text = s.Get("family.bornText." + g, "wife", mother == null ? "" : TownWords.Name(ctx, mother)),
+                Hint = s.Get("family.bornHint." + g), SubmitLabel = s.Get("family.nameIt." + g),
+            };
+            vm.Fields.Add(new NameFieldVm { Id = c.Female ? DaughterField : SonField, Label = s.Get("family.bornField." + g), Value = PeopleWords.Name(ctx, c.Name) });
+            Check(ctx, vm);
+            return vm;
+        }
+
+        /// <summary>
         /// Sets each box's reason and whether the button can be pressed, for the names in the boxes now: the rules (§3.1), the town's name
         /// unlike the other town's, a rename to something new, and the rename's cost in the wallet.
         /// </summary>
@@ -157,7 +179,7 @@ namespace Sim.View.Views
                 }
                 return town;
             }
-            bool female = field == BrideField; // a bride's name from the women's names (spec 035 §3.2)
+            bool female = field == BrideField || field == DaughterField; // a bride's or a daughter's name from the women's names (spec 035 §3.2, §3.7)
             var names = new List<string>();
             foreach (NameDef n in g.People.Names) if (n.Female == female) names.Add(ctx.Strings.Get(n.NameKey));
             return names[NamingRules.Suggestion(ctx.Sim.State.Seed, female ? 2 : 0, roll, names.Count)];
@@ -167,6 +189,7 @@ namespace Sim.View.Views
         public static Command Command(NameCardVm vm, long at)
         {
             if (vm.Match) return new Marry(at, vm.Fields[0].Value);
+            if (vm.Child != 0) return new NameChild(at, vm.Child, vm.Fields[0].Value);
             if (vm.Rename) return new Rename(at, vm.Town, vm.Fields[0].Value);
             return new NameTown(at, vm.Fields[0].Value, vm.Fields[1].Value);
         }

@@ -13,7 +13,7 @@ namespace Sim.Core.People
     public static class PopulationRules
     {
         // Keys: (citizen id × 16 + kind); the counter is the season, or 0 for a new citizen's own draws.
-        private const ulong DeathRoll = 1, BirthRoll = 2, MarriageRoll = 3, GenderKey = 4, NameKey = 5, Trait1Key = 6, Trait2Key = 7,
+        internal const ulong DeathRoll = 1, BirthRoll = 2, MarriageRoll = 3, GenderKey = 4, NameKey = 5, Trait1Key = 6, Trait2Key = 7,
             SpouseAgeKey = 8, VillageKey = 9, SkillKey = 10, EducationKey = 11;
 
         internal static ulong Roll(Simulation sim, RngStream stream, long id, ulong kind, long counter)
@@ -65,6 +65,7 @@ namespace Sim.Core.People
         {
             Deaths(sim);
             Births(sim);
+            FamilyRules.Births(sim); // the founder's family (spec 035 §3.9)
             Marriages(sim);
         }
 

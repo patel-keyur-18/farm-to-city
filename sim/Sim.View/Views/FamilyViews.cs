@@ -1,4 +1,5 @@
 using Sim.Core;
+using Sim.Core.Commands;
 using Sim.Core.Farm;
 using Sim.Core.People;
 
@@ -62,7 +63,54 @@ namespace Sim.View.Views
             }
             vm.Lines.Add(LineVm.Header(s.Get("family.title")));
             foreach (Citizen c in FamilyRules.Members(sim))
-                if (c.Ageless) vm.Lines.Add(new LineVm(s.Get("family.wife", "name", TownWords.Name(ctx, c)), Work(ctx, c)));
+            {
+                string label = c.Ageless ? s.Get("family.wife", "name", TownWords.Name(ctx, c))
+                    : s.Get("family.member", "name", TownWords.Name(ctx, c), "age", ctx.Fmt.Integer(CitizenRules.Age(sim, c)));
+                vm.Lines.Add(new LineVm(label, Doing(ctx, c))
+                {
+                    Icon = TownWords.Portrait(ctx, c), Opens = new SheetRequest("Citizen", c.Id),
+                    Action = ActionVm.Open("citizen:" + c.Id, s.Get("action.see"), new SheetRequest("Citizen", c.Id)),
+                });
+            }
+            bool on = sim.State.Farm.Founder.WantChild;
+            vm.Lines.Add(new LineVm(s.Get("family.wish"), Wish(ctx), "family.child")
+            {
+                Action = new ActionVm("wish", s.Get(on ? "settings.on" : "settings.off"), null, on ? ActionKind.Primary : ActionKind.Secondary, true, null, at => new SetWantChild(at, !on)),
+            });
+            int plan = sim.State.Farm.Founder.DietPlan, pct = FamilyRules.ScalePct(sim);
+            Sim.Core.Definitions.DietPlanDef p = sim.Config.Game.Farm.DietPlans[plan];
+            string living = p.CostPerSeason == 0 // the bare minimum: nothing to multiply
+                ? s.Get("family.livingFree", "plan", s.Get(p.NameKey), "n", ctx.Fmt.Integer(FamilyRules.AtHome(sim)))
+                : s.Get("family.livingValue", "plan", s.Get(p.NameKey), "cost", ctx.Fmt.Amount(Sim.Core.Market.MarketRules.Indexed(sim, p.CostPerSeason)),
+                    "scale", ctx.Fmt.Decimal1(Sim.Core.Maths.Fixed.FromRatio(pct, 100)), "n", ctx.Fmt.Integer(FamilyRules.AtHome(sim)), "total", ctx.Fmt.Amount(FamilyRules.LivingCost(sim, plan)));
+            vm.Lines.Add(new LineVm(s.Get("family.living"), living, "diet", plan));
+        }
+
+        /// <summary>What a member is doing (§7): the wife's or a grown member's work, a child at school (the year) or at home.</summary>
+        public static string Doing(ViewContext ctx, Citizen c)
+        {
+            if (!HouseholdRules.IsChild(ctx.Sim, c)) return Work(ctx, c);
+            return CitizenSheet.SchoolingKey(ctx.Sim, c) == "pupil" ? CitizenSheet.Schooling(ctx, c) : ctx.Strings.Get("family.atHome");
+        }
+
+        /// <summary>The wish's row (§3.5): on with its chance, waiting for the spacing, all children born, or no room (with the next home's room); off.</summary>
+        public static string Wish(ViewContext ctx)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            if (!sim.State.Farm.Founder.WantChild) return s.Get("family.wishOff");
+            Sim.Core.Definitions.FamilyDefs d = FamilyRules.Defs(sim);
+            if (FamilyRules.Children(sim) >= d.MaxChildren) return s.Get("family.wishAll", "n", ctx.Fmt.Integer(d.MaxChildren));
+            if (!FamilyRules.HasRoom(sim))
+            {
+                Sim.Core.Definitions.HomeStepDef next = Sim.Core.Farm.HomeRules.Next(sim);
+                string full = s.Get("family.noRoom", "n", ctx.Fmt.Integer(FamilyRules.AtHome(sim)), "room", ctx.Fmt.Integer(FamilyRules.Room(sim)));
+                return next == null ? full : full + s.Get("family.noRoomNext", "home", s.Get("home.short." + (Sim.Core.Farm.HomeRules.StepIndex(sim) + 1)), "room", ctx.Fmt.Integer(next.FamilyRoom));
+            }
+            long left = FamilyRules.SpacingLeft(sim);
+            if (left > 0) return s.Plural("family.wishWait", left);
+            long oneIn = (Sim.Core.Maths.Fixed.One / d.BirthChance).RoundToLong();
+            return s.Get("family.wishOn", "n", ctx.Fmt.Integer(oneIn));
         }
 
         /// <summary>What a member does today: hours on your fields, or at home.</summary>

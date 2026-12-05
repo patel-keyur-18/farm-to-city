@@ -30,6 +30,7 @@ namespace Game.Presentation.Ui
         private readonly VisualElement _people, _badge, _orders, _ordersBadge, _businesses, _businessesBadge, _townPill, _overlays;
         private readonly Label _overlaysWord;
         private readonly Label _population, _happiness;
+        private readonly VisualElement _happyIcon;
         private readonly Label _badgeText, _ordersBadgeText, _businessesBadgeText;
         private int _badgeShown = -1, _ordersShown = -1, _businessesShown = -1;
         private string _weatherId;
@@ -144,7 +145,8 @@ namespace Game.Presentation.Ui
             _population.style.marginLeft = 8; _population.style.marginRight = 18;
             _population.style.whiteSpace = WhiteSpace.NoWrap; // "71" once wrapped to "7" over "1"
             _townPill.Add(_population);
-            _townPill.Add(UiKit.Icon(SpriteBank.Rendered("icon_happiness"), 56));
+            _happyIcon = UiKit.Icon(SpriteBank.Rendered("icon_happiness"), 56);
+            _townPill.Add(_happyIcon);
             _happiness = UiKit.Text("", 40, UiKit.Cream, UiKit.Heading);
             _happiness.style.marginLeft = 8;
             _happiness.style.whiteSpace = WhiteSpace.NoWrap;
@@ -460,6 +462,7 @@ namespace Game.Presentation.Ui
             _townPill.style.display = hud.HasTown ? DisplayStyle.Flex : DisplayStyle.None;
             _population.text = hud.Population.ToString();
             _happiness.text = hud.Happiness.ToString();
+            _happiness.style.display = _happyIcon.style.display = hud.HasHappiness ? DisplayStyle.Flex : DisplayStyle.None; // your family alone: no town to be happy (spec 035 §3.1)
             if (_badgeShown != hud.PeopleBadge)
             {
                 bool popped = hud.PeopleBadge > _badgeShown && _badgeShown >= 0 && animate;

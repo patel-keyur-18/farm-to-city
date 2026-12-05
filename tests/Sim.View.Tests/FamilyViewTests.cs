@@ -11,9 +11,9 @@ namespace Sim.View.Tests
     /// <summary>Spec 035 §3.2, §7 (US-292, Preview 47): Dadi's page about the match, the wedding card and *Your family*.</summary>
     public class FamilyViewTests
     {
-        private static Simulation Hamlet()
+        private static Simulation Hamlet(System.Func<string, string, string> edit = null)
         {
-            Simulation sim = ViewKit.NewGame();
+            Simulation sim = ViewKit.NewGame(edit: edit);
             Assert.That(sim.Execute(new NameTown(sim.State.Clock.SimTime, "Ravi", "Kesarpur")).Accepted, Is.True);
             sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Posting(Account.Cash, 50_000_00), new Posting(Account.Sales, -50_000_00));
             var eras = sim.Config.Game.Onboarding.Eras;
@@ -37,7 +37,7 @@ namespace Sim.View.Tests
             Assert.That(page.Text, Does.Contain("a good family in " + village + ".").And.Contain("about 30,000 if it is kept simple"));
             Assert.That(page.Buttons.Select(b => b.Id), Is.EqualTo(new[] { LetterIds.Continue }));
 
-            NameCardVm card = NamingCard.Match(ctx);
+            NameCardVm card = Sim.View.Views.NamingCard.Match(ctx);
             Assert.That((card.Title, card.Text), Is.EqualTo(("A match for you", "Dadi has found a family in " + village + ". What is your bride's name?")));
             long planCost = sim.Config.Game.Farm.DietPlans[sim.State.Farm.Founder.DietPlan].CostPerSeason;
             Assert.That(card.Hint, Is.EqualTo("A wedding costs 30,000. Your living costs rise from " + ctx.Fmt.Amount(FamilyRules.LivingCost(sim, sim.State.Farm.Founder.DietPlan))
@@ -45,33 +45,35 @@ namespace Sim.View.Tests
             Assert.That(planCost, Is.GreaterThan(0));
             Assert.That((card.SubmitLabel, card.SubmitDetail, card.CancelLabel, card.CanSubmit), Is.EqualTo(("Hold the wedding", "Pay 30,000", "Not yet", true)));
             NameFieldVm her = card.Fields.Single();
-            Assert.That((her.Id, her.Label), Is.EqualTo((NamingCard.BrideField, "Her name")));
+            Assert.That((her.Id, her.Label), Is.EqualTo((Sim.View.Views.NamingCard.BrideField, "Her name")));
             var women = sim.Config.Game.People.Names.Where(n => n.Female).Select(n => ctx.Strings.Get(n.NameKey)).ToList();
             Assert.That(women, Does.Contain(her.Value), "a woman's name");
-            for (int roll = 0; roll < 10; roll++) Assert.That(women, Does.Contain(NamingCard.Suggest(ctx, NamingCard.BrideField, roll)));
+            for (int roll = 0; roll < 10; roll++) Assert.That(women, Does.Contain(Sim.View.Views.NamingCard.Suggest(ctx, Sim.View.Views.NamingCard.BrideField, roll)));
             her.Value = "S";
-            NamingCard.Check(ctx, card);
+            Sim.View.Views.NamingCard.Check(ctx, card);
             Assert.That((her.Error, card.CanSubmit), Is.EqualTo(("Use 2–16 letters", false)));
             her.Value = "Sita";
 
             long keep = sim.State.Ledger.Cash;
             long spend = keep - 100;
             sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Posting(Account.LivingCosts, spend), new Posting(Account.Cash, -spend));
-            NamingCard.Check(ctx, card);
+            Sim.View.Views.NamingCard.Check(ctx, card);
             Assert.That((card.SubmitDetail, card.CanSubmit), Is.EqualTo(("Need 30,000", false)), "no loan, no overdraft");
             sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Posting(Account.Cash, spend), new Posting(Account.Sales, -spend));
-            NamingCard.Check(ctx, card);
+            Sim.View.Views.NamingCard.Check(ctx, card);
             Assert.That(card.CanSubmit, Is.True);
 
             SheetVm sheet = FounderSheet.Build(ctx);
             LineVm find = Row(sheet, "A match for you");
             Assert.That(find, Is.Not.Null, "Find a match");
-            Assert.That((find.Value, find.Action.Id, find.Action.Label, find.Action.Detail), Is.EqualTo(("Dadi has found a family in " + village, NamingCard.MatchId, "Find a match", "30,000 coins")));
+            Assert.That((find.Value, find.Action.Id, find.Action.Label, find.Action.Detail), Is.EqualTo(("Dadi has found a family in " + village, Sim.View.Views.NamingCard.MatchId, "Find a match", "30,000 coins")));
             Assert.That(sheet.Lines.FindIndex(l => l.IsHeader && l.Label == "Your family"), Is.LessThan(sheet.Lines.FindIndex(l => l.IsHeader && l.Label == "Today")), "before Today");
 
-            Command marry = NamingCard.Command(card, sim.State.Clock.SimTime);
+            Command marry = Sim.View.Views.NamingCard.Command(card, sim.State.Clock.SimTime);
             Assert.That(marry, Is.TypeOf<Marry>());
             Assert.That(sim.Execute(marry).Accepted, Is.True);
+            HudVm hud = HudView.Build(ctx);
+            Assert.That((hud.HasTown, hud.Population, hud.HasHappiness), Is.EqualTo((true, 1, false)), "your wife alone: people, no town happiness to show");
             sheet = FounderSheet.Build(ctx);
             Assert.That(Row(sheet, "A match for you"), Is.Null);
             Assert.That(Row(sheet, "Sita, your wife").Value, Is.EqualTo("Works 4 h a day on your fields"));
@@ -91,6 +93,68 @@ namespace Sim.View.Tests
             Simulation sim = ViewKit.NewGame();
             ViewContext ctx = ViewKit2.Context(sim);
             Assert.That(FounderSheet.Build(ctx).Lines.Any(l => l.Label == "Your family"), Is.False);
+        }
+            // AC-5 on screen (Preview 48): a birth at the close; the card ("A son is born" / "A daughter is born") holds the drawn name, rolls
+        // names of the child's sex, refuses spec 034's names, has one button and sends NameChild; the away line, the family's rows, the
+        // wish switch and its *Why?*.
+        [Test]
+        public void NamingCard()
+        {
+            Simulation sim = Hamlet((f, j) => f == "founder.json" ? j.Replace("\"birthChance\": 0.35", "\"birthChance\": 1") : j);
+            ViewContext ctx = ViewKit2.Context(sim);
+            Assert.That(sim.Execute(new Marry(sim.State.Clock.SimTime, "Sita")).Accepted, Is.True);
+            SheetVm sheet = FounderSheet.Build(ctx);
+            LineVm wish = Row(sheet, "We'd like a child");
+            Assert.That((wish.Value, wish.Action.Label, wish.WhyKey), Is.EqualTo(("On · about 1 in 1 a season", "On", "family.child")));
+            WhyVm why = WhyView.Build(ctx, "family.child", 0);
+            Assert.That(why.Value, Is.EqualTo("100%"));
+            Assert.That(why.Rows.Take(4).Select(r => (r.Label, r.Value)), Is.EqualTo(new[] { ("We'd like a child", "On"), ("Room at home", "2 of 4 live here"), ("Children", "0 of at most 3"), ("Since the last birth", "Ready") }));
+
+            long S = sim.Clock.SecondsPerSeason, season = sim.State.Clock.SimTime / S;
+            sim.AdvanceTo((season + 1) * S + 60);
+            Citizen child = FamilyRules.Unnamed(sim);
+            Assert.That(child, Is.Not.Null, "born at the close");
+            string g = child.Female ? "daughter" : "son", drawn = PeopleWords.Name(ctx, child.Name);
+            Assert.That(TownNews.Born(ctx, child.Name, child.Female, child.HouseholdId), Is.EqualTo("You and Sita have a " + g), "the away card's line");
+
+            NameCardVm card = Sim.View.Views.NamingCard.Child(ctx, child);
+            Assert.That((card.Title, card.Text, card.SubmitLabel, card.CancelLabel), Is.EqualTo(
+                ("A " + g + " is born", "Sita has had a baby " + (child.Female ? "girl. What will you name her?" : "boy. What will you name him?"), child.Female ? "Name her" : "Name him", (string)null)));
+            Assert.That(card.Hint, Is.EqualTo("Free, and " + (child.Female ? "hers" : "his") + " for life: 2–16 letters."));
+            NameFieldVm box = card.Fields.Single();
+            Assert.That((box.Id, box.Label, box.Value, card.CanSubmit), Is.EqualTo((child.Female ? Sim.View.Views.NamingCard.DaughterField : Sim.View.Views.NamingCard.SonField, child.Female ? "Her name" : "His name", drawn, true)), "the drawn name stands");
+            var names = sim.Config.Game.People.Names.Where(n => n.Female == child.Female).Select(n => ctx.Strings.Get(n.NameKey)).ToList();
+            for (int roll = 0; roll < 10; roll++) Assert.That(names, Does.Contain(Sim.View.Views.NamingCard.Suggest(ctx, box.Id, roll)), "the die rolls names of the child's sex");
+            box.Value = "A";
+            Sim.View.Views.NamingCard.Check(ctx, card);
+            Assert.That((box.Error, card.CanSubmit), Is.EqualTo(("Use 2–16 letters", false)));
+            box.Value = "Arjun";
+            Sim.View.Views.NamingCard.Check(ctx, card);
+            Command name = Sim.View.Views.NamingCard.Command(card, sim.State.Clock.SimTime);
+            Assert.That(name, Is.TypeOf<NameChild>());
+            Assert.That(sim.Execute(name).Accepted, Is.True);
+            Assert.That(FamilyRules.Unnamed(sim), Is.Null);
+
+            sheet = FounderSheet.Build(ctx);
+            LineVm row = Row(sheet, "Arjun, 0");
+            Assert.That(row, Is.Not.Null, "named, with the age");
+            Assert.That((row.Value, row.Icon, row.Action.Label), Is.EqualTo(("At home", TownWords.Portrait(ctx, child), "See")));
+            Assert.That(Row(sheet, "We'd like a child").Value, Is.EqualTo("On · not for 2 seasons (a season between births)"));
+            int plan = sim.State.Farm.Founder.DietPlan;
+            string cost = ctx.Fmt.Amount(Sim.Core.Market.MarketRules.Indexed(sim, sim.Config.Game.Farm.DietPlans[plan].CostPerSeason)), total = ctx.Fmt.Amount(FamilyRules.LivingCost(sim, plan));
+            Assert.That(Row(sheet, "Living costs").Value, Does.EndWith(cost + " × 1.8 for 3 people = " + total + " a season"));
+            Assert.That(Row(sheet, "Sita, your wife").Value, Is.EqualTo("Works 2 h a day on your fields"), "a baby under 1");
+            sim.State.Farm.Founder.DietPlan = sim.Config.Game.Farm.IndexOfDietPlan("subsistence");
+            Assert.That(Row(FounderSheet.Build(ctx), "Living costs").Value, Is.EqualTo("Bare minimum: nothing to pay, for 3 people"), "nothing to multiply");
+            sim.State.Farm.Founder.DietPlan = plan;
+
+            Assert.That(sim.Execute(Row(sheet, "We'd like a child").Action.Create(sim.State.Clock.SimTime)).Accepted, Is.True);
+            sheet = FounderSheet.Build(ctx);
+            Assert.That((Row(sheet, "We'd like a child").Value, Row(sheet, "We'd like a child").Action.Label), Is.EqualTo(("Off", "Off")));
+            sim.State.Farm.Founder.WantChild = true;
+            sim.AdvanceTo((season + 3) * S + 60);
+            Assert.That(FamilyRules.Children(sim), Is.EqualTo(2));
+            Assert.That(Row(FounderSheet.Build(ctx), "We'd like a child").Value, Is.EqualTo("No room at home: 4 of 4 live here. A khaprail house has room for 6"));
         }
     }
 }

@@ -242,6 +242,11 @@ namespace Sim.Core.People
                 x.Savings = System.Math.Max(0, x.Savings + x.Saved + x.Earned - x.OutsideExpected);
                 x.Earned = 0;
             }
+            if (s.Family != null) // the founder's family: health follows his food plan (spec 035 §3.4)
+            {
+                s.Family.FoodMet = FamilyRules.FoodMet(sim);
+                foreach (long id in s.Family.Members) s.Citizen(id).Health = Next(sim, p, s.Citizen(id), s.Family, Fixed.Zero);
+            }
             PopulationRules.Close(sim);
             foreach (Household x in s.Households) LeaseRules.AtClose(sim, x); // a lease that ends renews first (US-240)
             foreach (Household x in s.Households) SetBudget(sim, x);

@@ -38,7 +38,9 @@ namespace Sim.View.Views
                 case ChronicleKind.FirstSettler:
                 case ChronicleKind.FirstChild:
                 case ChronicleKind.FirstLiterateChild:
-                case ChronicleKind.FirstAdultReader: return s.Get(key, "name", PeopleWords.Name(ctx, (int)e.A));
+                case ChronicleKind.FirstAdultReader:
+                    Sim.Core.People.Citizen who = ctx.Sim.State.Citizens?.Citizen(e.B);
+                    return s.Get(key, "name", who?.GivenName ?? PeopleWords.Name(ctx, (int)e.A)); // a name the player gave (spec 035 §3.7)
                 case ChronicleKind.FirstFestival:
                     return s.Get(key, "festival", s.Get("festival." + Sim.Core.Town.FestivalRules.Def(ctx.Sim).Kinds[(int)e.A].Id).ToLowerInvariant());
                 case ChronicleKind.FirstOrchard: return s.Get(key, "tree", s.Get("tree." + e.Id).ToLowerInvariant());

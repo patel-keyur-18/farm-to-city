@@ -86,4 +86,25 @@ namespace Sim.Core.Commands
             return CommandResult.Ok;
         }
     }
+
+    /// <summary>The wish for a child, on or off (spec 035 §3.5).</summary>
+    public sealed class SetWantChild : TimedCommand
+    {
+        public bool On { get; }
+
+        public SetWantChild(long at, bool on) : base(at) { On = on; }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return People.FamilyRules.SetWantChild(sim, On); }
+    }
+
+    /// <summary>Names one of the founder's own children from the birth's card (spec 035 §3.7): free, once.</summary>
+    public sealed class NameChild : TimedCommand
+    {
+        public long ChildId { get; }
+        public string Name { get; }
+
+        public NameChild(long at, long childId, string name) : base(at) { ChildId = childId; Name = name; }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return People.FamilyRules.NameChild(sim, ChildId, Name); }
+    }
 }

@@ -156,6 +156,113 @@ namespace Sim.Core.People
             return CommandResult.Ok;
         }
 
+        /// <summary>The home's family room (§3.5): the founder's home step's <c>familyRoom</c> (hut 4).</summary>
+        public static int Room(Simulation sim) { return HomeRules.Step(sim)?.FamilyRoom ?? 4; }
+
+        /// <summary>People living at home: the founder and his household's members.</summary>
+        public static int AtHome(Simulation sim) { return Members(sim).Count + 1; }
+
+        public static bool HasRoom(Simulation sim) { return AtHome(sim) < Room(sim); }
+
+        /// <summary>The founder's children on record (living, or kept in the tree while their mother lives).</summary>
+        public static int Children(Simulation sim) { Citizen w = Wife(sim); return w == null ? 0 : PopulationRules.Children(sim, w.Id); }
+
+        /// <summary>Seasons until another birth can come (0 when it can now): <c>birthSpacingSeasons</c> after the last.</summary>
+        public static long SpacingLeft(Simulation sim)
+        {
+            long last = sim.State.Farm.Founder.LastBirthSeason;
+            if (last < 0) return 0;
+            long left = last + Defs(sim).BirthSpacingSeasons - CitizenRules.SeasonOf(sim, sim.State.Clock.SimTime);
+            return left > 0 ? left : 0;
+        }
+
+        /// <summary>
+        /// The chance of a birth at this close (§3.5): <c>birthChance</c> with the wish on, room at home, the spacing passed and fewer than
+        /// <c>maxChildren</c>; else 0.
+        /// </summary>
+        public static Fixed BirthChance(Simulation sim)
+        {
+            if (!On(sim) || !Married(sim)) return Fixed.Zero;
+            FamilyDefs d = Defs(sim);
+            if (!sim.State.Farm.Founder.WantChild || !HasRoom(sim) || SpacingLeft(sim) > 0 || Children(sim) >= d.MaxChildren) return Fixed.Zero;
+            return d.BirthChance;
+        }
+
+        /// <summary>
+        /// Births at the season close (§3.5, §3.9, after the town's): seeded by the wife's id and the season. The child is a citizen in the
+        /// founder's household, its father the founder (<see cref="Citizen.FounderId"/>), its name drawn until the player names it.
+        /// </summary>
+        internal static void Births(Simulation sim)
+        {
+            Fixed chance = BirthChance(sim);
+            if (chance == Fixed.Zero) return;
+            CitizensState s = sim.State.Citizens;
+            Citizen wife = Wife(sim);
+            long t = sim.State.Clock.SimTime, season = CitizenRules.SeasonOf(sim, t);
+            if (!Rng.Chance(PopulationRules.Roll(sim, RngStream.Births, wife.Id, FamilyBirthKey, season), chance)) return;
+            long id = s.NextCitizenId++;
+            bool female = Rng.Chance(PopulationRules.Roll(sim, RngStream.Births, id, PopulationRules.GenderKey, 0), Fixed.FromRatio(1, 2));
+            var child = new Citizen
+            {
+                Id = id, Name = PopulationRules.Name(sim, RngStream.Births, id, female), Female = female, BornSeason = season, HouseholdId = s.Family.Id,
+                Health = Fixed.One, Father = Citizen.FounderId, Mother = wife.Id, Village = -1, Crafting = CitizenRules.DrawCrafting(sim, id),
+                Skill = CitizenRules.DrawFarming(sim, id),
+            };
+            PopulationRules.Traits(sim, RngStream.Births, child);
+            child.Story.Add(new StoryLine(StoryKind.Born, t, 0));
+            s.Citizens.Add(child);
+            PopulationRules.InsertMember(s.Family, id);
+            wife.Story.Add(new StoryLine(StoryKind.ChildBorn, t, id));
+            sim.State.Farm.Founder.LastBirthSeason = season;
+            sim.Emit(new Events.CitizenBorn(t, id, child.Name, female, s.Family.Id, wife.Id));
+        }
+
+        /// <summary>
+        /// The family's food met for health (§3.4): the plan's nutrition over the basic plan's, at most 1 (subsistence 0.80 ÷ 0.90), so the
+        /// family's health follows spec 014 §3.3 like the town's.
+        /// </summary>
+        public static Fixed FoodMet(Simulation sim)
+        {
+            FounderState f = sim.State.Farm.Founder;
+            FarmDefs farm = sim.Config.Game.Farm;
+            int b = farm.IndexOfDietPlan("basic");
+            if (b < 0) return Fixed.One;
+            Fixed basic = farm.DietPlans[b].Nutrition, n = farm.DietPlans[f.DietPlan].Nutrition;
+            return n >= basic ? Fixed.One : n / basic;
+        }
+
+        /// <summary>One of the founder's own children who hasn't been named yet (the naming card, §3.7), the first by id; or null.</summary>
+        public static Citizen Unnamed(Simulation sim)
+        {
+            foreach (Citizen c in Members(sim)) if (Named(c) == false) return c;
+            return null;
+        }
+
+        /// <summary>Whether the player has named this child (null: not one the player names).</summary>
+        public static bool? Named(Citizen c) { return c.Father != Citizen.FounderId ? (bool?)null : c.GivenName != null; }
+
+        /// <summary>The wish for a child (§3.5): needs a wife.</summary>
+        internal static CommandResult SetWantChild(Simulation sim, bool on)
+        {
+            if (!On(sim)) return CommandResult.Reject(RejectReason.InvalidArgument);
+            if (!Married(sim)) return CommandResult.Reject(RejectReason.NotMarried);
+            sim.State.Farm.Founder.WantChild = on;
+            return CommandResult.Ok;
+        }
+
+        /// <summary>Names one of the founder's own children (§3.7): free, once, spec 034's rules.</summary>
+        internal static CommandResult NameChild(Simulation sim, long childId, string name)
+        {
+            if (!On(sim)) return CommandResult.Reject(RejectReason.InvalidArgument);
+            Citizen c = sim.State.Citizens.Citizen(childId);
+            if (c == null || !c.Living || Named(c) == null) return CommandResult.Reject(RejectReason.InvalidArgument);
+            if (c.GivenName != null) return CommandResult.Reject(RejectReason.AlreadyNamed);
+            string tidy = NamingRules.Tidy(name);
+            if (sim.Config.Game.Naming == null || NamingRules.Check(sim.Config.Game.Naming, tidy) != NameProblem.None) return CommandResult.Reject(RejectReason.InvalidName);
+            c.GivenName = tidy;
+            return CommandResult.Ok;
+        }
+
         /// <summary>Not yet (§3.2, G1): nothing paid; Dadi's match comes again <c>matchAgainSeasons</c> later.</summary>
         internal static CommandResult NotYet(Simulation sim)
         {

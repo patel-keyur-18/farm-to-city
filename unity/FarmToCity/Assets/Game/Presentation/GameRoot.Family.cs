@@ -27,6 +27,22 @@ namespace Game.Presentation
             });
         }
 
+        /// <summary>A newborn's naming card (§3.7): one button; the name in the box is kept. The next unnamed child's card follows.</summary>
+        private void AskChildName()
+        {
+            Citizen child = FamilyRules.Unnamed(Sim);
+            if (child == null) return;
+            _matching = true;
+            _safeRoot.schedule.Execute(() => _sheet.NameCard(NamingCard.Child(_ctx, child), vm => NamingCard.Check(_ctx, vm), (field, roll) => NamingCard.Suggest(_ctx, field, roll), vm =>
+            {
+                _matching = false;
+                Run(new[] { NamingCard.Command(vm, Sim.State.Clock.SimTime) });
+                SaveNow();
+                Refresh(false);
+                _safeRoot.schedule.Execute(MaybeOpenLetter);
+            }, null));
+        }
+
         /// <summary>The match card, from Dadi's page or *Find a match*: Not yet is sent only while the match is due (§3.2), else it just closes.</summary>
         private void AskMatch()
         {

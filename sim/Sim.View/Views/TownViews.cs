@@ -100,6 +100,8 @@ namespace Sim.View.Views
         public static string Born(ViewContext ctx, int name, bool female, long householdId)
         {
             Household x = ctx.Sim.State.Citizens.Household(householdId);
+            if (x != null && x == ctx.Sim.State.Citizens.Family) // the founder's own child (spec 035 §3.5): named on its card
+                return ctx.Strings.Get(female ? "news.bornDaughter" : "news.bornSon", "wife", FamilyRules.Wife(ctx.Sim) is Citizen w ? TownWords.Name(ctx, w) : "");
             return ctx.Strings.Get(female ? "news.bornGirl" : "news.bornBoy", "name", PeopleWords.Name(ctx, name),
                 "family", x == null ? ctx.Strings.Get("away.aFamily") : TownWords.Household(ctx, x));
         }

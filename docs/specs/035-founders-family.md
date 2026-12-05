@@ -40,7 +40,7 @@ Money in 1/100 coin; factors `Fixed`; seeded draws on the existing streams (Birt
 | --- | --- |
 | The founder's household | One household of kind **Founder**, living in the founder's home (the hut's building, whatever its step, spec 034 §3.3). Its members are citizens: the wife, the children, sons' wives, grandchildren. The founder himself stays outside the citizen model (ADR 0003) and is shown at its head |
 | Counted | Its living members are "Your people": in the population, literacy (spec 018) and the employment rate (work on your fields is a town job) |
-| Not counted | The households of the era gates (spec 018's 5, spec 023's 15: families you house); town happiness; Engel budgets, rent and leases (spec 014 §3.5, §3.14); moving out (§3.10); the town's food basket at the market (it eats through your living costs); the hiring board, the labourer draw and the tuition centre's pupils |
+| Not counted | The households of the era gates (spec 018's 5, spec 023's 15: families you house); town happiness (the HUD shows it only once a town household lives on your land, ADR 0215); Engel budgets, rent and leases (spec 014 §3.5, §3.14); moving out (§3.10); the town's food basket at the market (it eats through your living costs); the hiring board, the labourer draw and the tuition centre's pupils |
 
 ### 3.2 The founder's wedding (G1, G2)
 

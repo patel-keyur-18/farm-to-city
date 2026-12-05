@@ -20,17 +20,17 @@ namespace Sim.Core.Tests
 
         private static long Season(Simulation sim) { return CitizenRules.SeasonOf(sim, Now(sim)); }
 
-        private static Simulation Hamlet()
+        private static Simulation Hamlet(GameDefs game = null)
         {
-            Simulation sim = Start();
+            Simulation sim = Start(game);
             Ok(sim, new NameTown(Now(sim), "Ravi", "Kesarpur"));
             EquipmentTests.Era(sim, "hamlet");
             return sim;
         }
 
-        private static Simulation Married(string bride = "Sita")
+        private static Simulation Married(string bride = "Sita", GameDefs game = null)
         {
-            Simulation sim = Hamlet();
+            Simulation sim = Hamlet(game);
             Ok(sim, new Marry(Now(sim), bride));
             return sim;
         }
@@ -39,6 +39,25 @@ namespace Sim.Core.Tests
         {
             long burn = sim.State.Ledger.Cash - keep;
             sim.State.Ledger.Post(Now(sim), sim.Period, "test.burn", null, new Posting(Account.SeedsAndPlanting, burn), new Posting(Account.Cash, -burn));
+        }
+
+        /// <summary>Content with <c>birthChance</c> set (and, if given, every home's <c>familyRoom</c>).</summary>
+        private static GameDefs Births(string chance, int room = 0)
+        {
+            return Game((f, j) =>
+            {
+                if (f == "founder.json") j = j.Replace("\"birthChance\": 0.35", "\"birthChance\": " + chance);
+                if (f == "buildings.json" && room > 0) j = j.Replace("\"familyRoom\": 4,", "\"familyRoom\": " + room + ",");
+                return j;
+            });
+        }
+
+        /// <summary>To a minute past the next season close.</summary>
+        private static void Close(Simulation sim) { sim.AdvanceTo((Season(sim) + 1) * sim.Clock.SecondsPerSeason + 60); }
+
+        private static Citizen[] Kids(Simulation sim)
+        {
+            return sim.State.Citizens.Citizens.Where(c => c.Father == Citizen.FounderId).ToArray();
         }
 
         /// <summary>A baby of hers, born this season, in the founder's household (US-293 makes them by births).</summary>
@@ -209,6 +228,99 @@ namespace Sim.Core.Tests
             ObligationPaid paid = sim.PendingEvents.OfType<ObligationPaid>().Single(o => o.Kind == "Living");
             Assert.That(paid.Amount, Is.EqualTo(expect), "the next season's living paid at the close, at the scale");
             Assert.That(sim.State.Ledger.Reconcile(), Is.Null);
+        }
+            // AC-4: with the switch on and room a birth comes at the close, at least 2 seasons apart; a full home (the hut: 4) stops them, the
+        // switch off stops them, at most 3 children; seeded, so the same seed gives the same family.
+        [Test]
+        public void Births()
+        {
+            Simulation sim = Married(game: Births("1"));
+            Citizen wife = FamilyRules.Wife(sim);
+            Assert.That(FamilyRules.BirthChance(sim), Is.EqualTo(Fixed.One));
+            Close(sim);
+            Citizen first = Kids(sim).Single();
+            Assert.That((first.Mother, first.HouseholdId, first.BornSeason, first.GivenName), Is.EqualTo((wife.Id, sim.State.Citizens.Family.Id, Season(sim), (string)null)));
+            Assert.That(sim.State.Citizens.Family.Members, Does.Contain(first.Id));
+            Assert.That(sim.State.Citizens.Households.Any(x => x.Members.Contains(first.Id)), Is.False, "in your household only");
+            Assert.That(sim.State.Farm.Founder.LastBirthSeason, Is.EqualTo(Season(sim)));
+            Assert.That(FamilyRules.SpacingLeft(sim), Is.EqualTo(2));
+            Close(sim);
+            Assert.That(Kids(sim).Length, Is.EqualTo(1), "not the next season: 2 apart");
+            Close(sim);
+            Assert.That(Kids(sim).Length, Is.EqualTo(2), "two seasons on");
+            Assert.That(FamilyRules.AtHome(sim), Is.EqualTo(4));
+            Assert.That((FamilyRules.HasRoom(sim), FamilyRules.BirthChance(sim)), Is.EqualTo((false, Fixed.Zero)), "the hut holds 4");
+            for (int i = 0; i < 3; i++) Close(sim);
+            Assert.That(Kids(sim).Length, Is.EqualTo(2), "no room: none");
+
+            sim = Married(game: Births("1", 12));
+            Ok(sim, new SetWantChild(Now(sim), false));
+            for (int i = 0; i < 3; i++) Close(sim);
+            Assert.That(Kids(sim), Is.Empty, "the switch off: none");
+            Ok(sim, new SetWantChild(Now(sim), true));
+            for (int i = 0; i < 9; i++) Close(sim);
+            Assert.That(Kids(sim).Length, Is.EqualTo(3), "at most 3");
+            Assert.That(FamilyRules.BirthChance(sim), Is.EqualTo(Fixed.Zero));
+            Assert.That(Hamlet().Execute(new SetWantChild(0, true)).Reason, Is.EqualTo(RejectReason.NotMarried));
+
+            Simulation a = Married(game: Births("0.35", 12)), b = Married(game: Births("0.35", 12));
+            for (int i = 0; i < 16; i++) { Close(a); Close(b); }
+            Assert.That(Kids(a).Select(c => (c.Id, c.Name, c.Female, c.BornSeason)), Is.EqualTo(Kids(b).Select(c => (c.Id, c.Name, c.Female, c.BornSeason))));
+            Assert.That(Kids(a), Is.Not.Empty, "0.35 a season over 16 seasons");
+            Assert.That(a.State.ComputeHash(), Is.EqualTo(b.State.ComputeHash()));
+            Assert.That(sim.State.Ledger.Reconcile(), Is.Null);
+        }
+
+        // AC-5: the typed name is kept (tidied), spec 034's refusals, once only, only the founder's own children; unanswered the drawn name stands.
+        [Test]
+        public void NameChild()
+        {
+            Simulation sim = Married(game: Births("1"));
+            Close(sim);
+            Citizen child = FamilyRules.Unnamed(sim);
+            Assert.That(child, Is.SameAs(Kids(sim).Single()));
+            int drawn = child.Name;
+            Assert.That(sim.Execute(new NameChild(Now(sim), child.Id, "A")).Reason, Is.EqualTo(RejectReason.InvalidName));
+            Assert.That(sim.Execute(new NameChild(Now(sim), child.Id, "Arjun9")).Reason, Is.EqualTo(RejectReason.InvalidName));
+            Assert.That(sim.Execute(new NameChild(Now(sim), FamilyRules.Wife(sim).Id, "Arjun")).Reason, Is.EqualTo(RejectReason.InvalidArgument), "not a child of yours");
+            Assert.That(sim.Execute(new NameChild(Now(sim), 999_999, "Arjun")).Reason, Is.EqualTo(RejectReason.InvalidArgument));
+            Assert.That(child.GivenName, Is.Null, "unanswered: the drawn name stands");
+            ulong before = sim.State.ComputeHash();
+            long cash = sim.State.Ledger.Cash;
+            Ok(sim, new NameChild(Now(sim), child.Id, " Arjun "));
+            Assert.That((child.GivenName, child.Name), Is.EqualTo(("Arjun", drawn)));
+            Assert.That(sim.State.Ledger.Cash, Is.EqualTo(cash), "free");
+            Assert.That(sim.State.ComputeHash(), Is.Not.EqualTo(before));
+            Assert.That(FamilyRules.Unnamed(sim), Is.Null);
+            Assert.That(sim.Execute(new NameChild(Now(sim), child.Id, "Rohan")).Reason, Is.EqualTo(RejectReason.AlreadyNamed));
+        }
+
+        // AC-6: a child ages a year a season, is a pupil of the village school from 6 and reads after 4 years there; a child never works.
+        [Test]
+        public void GrowingUp()
+        {
+            Simulation sim = Married(game: Births("1"));
+            Ok(sim, new SetWantChild(Now(sim), true));
+            sim.State.Citizens.School.Status = SchoolStatus.Open;
+            Close(sim);
+            Citizen child = Kids(sim).Single();
+            Ok(sim, new SetWantChild(Now(sim), false));
+            Fixed hours = FamilyRules.Hours(sim);
+            for (int i = 0; i < 5; i++) Close(sim);
+            Assert.That(CitizenRules.Age(sim, child), Is.EqualTo(5), "a life-year a season");
+            Assert.That(SchoolRules.IsPupil(sim, child), Is.False);
+            Close(sim);
+            Assert.That(CitizenRules.Age(sim, child), Is.EqualTo(6));
+            Assert.That(SchoolRules.IsPupil(sim, child), Is.True, "at the village school from 6");
+            Assert.That(SchoolRules.Pupils(sim), Does.Contain(child));
+            for (int i = 0; i < 3; i++) Close(sim);
+            Assert.That((child.SchoolYears, child.Literate), Is.EqualTo((3, false)));
+            Close(sim);
+            Assert.That((child.SchoolYears, child.Literate), Is.EqualTo((4, true)), "literate after primaryYears");
+            Assert.That(HouseholdRules.WorksOutside(sim, child), Is.False);
+            Assert.That(PeopleRules.TownLabourers(sim).Contains(child), Is.False);
+            Assert.That(HiringRules.TownCandidates(sim, 0).Contains(child), Is.False);
+            Assert.That(FamilyRules.Hours(sim), Is.EqualTo(hours.MulRatio(2, 1)), "her hours back to 4 once the baby is 1; the child adds none");
         }
     }
 }

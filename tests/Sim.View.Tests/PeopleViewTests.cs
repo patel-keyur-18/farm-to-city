@@ -455,7 +455,7 @@ namespace Sim.View.Tests
             Assert.That(homestead.Lines.First().Value, Is.EqualTo("Manoj's family"));
 
             HudVm hud = HudView.Build(ctx);
-            Assert.That(hud.HasTown && hud.Population == 6, Is.True);
+            Assert.That(hud.HasTown && hud.Population == 6 && hud.HasHappiness, Is.True);
             Assert.That(sim.State.ComputeHash(), Is.EqualTo(hash), "views never change the state");
 
             // A second house fills the acre: "This acre has 2 houses".
