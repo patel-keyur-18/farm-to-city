@@ -476,6 +476,8 @@ def build(kind, pose="stand"):
             o.append(obj("moustache%d" % s, [face_line(s * 0.015, s * 0.40, -0.350, -0.510, (0.00095, 0.00090, 0.00020), 0.0005, 0.030)], hair, bend=rigid))
     if female:
         o.append(obj("bindi", [ball(head_point(0, 0.33, 0.0002), 0.00075, 0.0005, 0.00075)], m("bindi", 0xB8202A), bend=rigid))
+        if p.get("sindoor"):   # a married woman's sindoor along the parting, from the hairline back towards the crown
+            o.append(obj("sindoor", [face_line(0, 0, 0.72, 0.95, (0.00045, 0.00040, 0.00020), 0.0009)], m("sindoor", 0xC0182A), bend=rigid))
         if p.get("size", 1.0) == 1.0:
             for s in (-1, 1):
                 o.append(obj("earring%d" % s, [ball(head_point(s * 1.60, -0.34, 0.0013), 0.0013)], m("gold", 0xE8B83A), bend=rigid))
