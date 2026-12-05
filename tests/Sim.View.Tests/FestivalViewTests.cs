@@ -11,6 +11,13 @@ namespace Sim.View.Tests
     /// <summary>US-149 (spec 026 §3.1, §7, Preview 14): the festival on the hall's and the square's sheets, the planning sheet, its card, the bell and the day's banner.</summary>
     public class FestivalViewTests
     {
+        private static ViewContext Shown(Simulation sim, string weather)
+        {
+            ViewContext ctx = ViewKit2.Context(sim);
+            ctx.WeatherShown = weather;
+            return ctx;
+        }
+
         private static Simulation Town()
         {
             Simulation sim = Situations.TownshipBuilt();
@@ -110,7 +117,7 @@ namespace Sim.View.Tests
             Assert.That(before.People.Any(p => p.Festival), Is.False);
 
             sim.AdvanceTo(day * 86400 + 10 * 3600); // the festival, mid-morning
-            MapVm map = MapView.Build(ViewKit2.Context(sim));
+            MapVm map = MapView.Build(ViewKit2.Clear(sim));
             var gone = map.People.Where(p => p.Kind != PersonKind.Customer && p.Kind != PersonKind.Worker).ToList();
             Assert.That(gone, Is.Not.Empty, "the founder, at least");
             Assert.That(gone.All(p => p.Festival && p.TileId == venue && p.Patrol.Count == 0 && !p.Working), Is.True, "everyone is at the venue, resting");
@@ -118,8 +125,14 @@ namespace Sim.View.Tests
             Assert.That(gone.Select(p => p.Spot).Distinct().Count(), Is.EqualTo(gone.Count), "each has a place in the crowd");
             Assert.That(map.People.Any(p => p.Kind == PersonKind.Labourer), Is.False, "neighbours hired for the day rest too");
 
+            // Rain or a storm sends the crowd home, back when it passes (spec 034 §3.4).
+            foreach (string w in new[] { "rain", "storm" }) Assert.That(MapView.Build(Shown(sim, w)).People.Any(p => p.Festival), Is.False, w);
+            sim.AdvanceTo(day * 86400 + 21 * 3600); // the evening: the crowd stays till 22:00, the founder with it (spec 034 §3.4, owner 2026-12-05)
+            MapVm evening = MapView.Build(ViewKit2.Clear(sim));
+            Assert.That(evening.People.Single(p => p.Kind == PersonKind.Founder).Festival, Is.True);
+            Assert.That(evening.People.Where(p => p.Kind != PersonKind.Customer && p.Kind != PersonKind.Worker).All(p => p.Festival), Is.True);
             sim.AdvanceTo(day * 86400 + 23 * 3600); // late evening: home again
-            Assert.That(MapView.Build(ViewKit2.Context(sim)).People.Any(p => p.Festival), Is.False);
+            Assert.That(MapView.Build(ViewKit2.Clear(sim)).People.Any(p => p.Festival), Is.False);
             sim.AdvanceTo((day + 1) * 86400 + 10 * 3600);
             Assert.That(MapView.Build(ViewKit2.Context(sim)).People.Any(p => p.Festival), Is.False, "the next day: back to work");
         }

@@ -102,7 +102,7 @@ namespace Sim.View.Tests
             foreach (int t in Sim.Core.Equipment.EquipmentRules.Fields(sim))
                 if (sim.State.Farm.CropOn(t) == null) sim.Execute(new Sow(sim.State.Clock.SimTime, t, "radish", Sim.Core.Farm.SeedSource.Certified, "none"));
             Assert.That(sim.State.Farm.Crops.Any(c => c.State == Sim.Core.Farm.CropState.Growing), Is.True);
-            MapVm work = MapView.Build(ViewKit2.Context(sim));
+            MapVm work = MapView.Build(ViewKit2.Clear(sim));
             MachineVm plough = work.Machines.Single();
             Assert.That((plough.Sprite, plough.Parked), Is.EqualTo(("plough_team", false)));
             Assert.That(sim.State.Farm.CropOn(plough.TileId).State, Is.EqualTo(Sim.Core.Farm.CropState.Growing));

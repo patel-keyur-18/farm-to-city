@@ -688,8 +688,8 @@ namespace Sim.View.Tests
             Ok(sim, new HireLabourers(sim.State.Clock.SimTime, 2));
             Ok(sim, new BuildHandHut(sim.State.Clock.SimTime, 119));
             sim.AdvanceTo(sim.State.Clock.SimTime + 12 * Hour);
-            MapVm map = MapView.Build(ViewKit2.Context(sim));
-            Assert.That(map.People.Count(p => p.Kind == PersonKind.Founder), Is.EqualTo(1));
+            MapVm map = MapView.Build(ViewKit2.Clear(sim));
+            Assert.That(map.People.Count(p => p.Kind == PersonKind.Founder), Is.EqualTo(MapView.WorkingHours(map.SecondOfDay) ? 1 : 0), "indoors at night (spec 034 §3.4)");
             Assert.That(map.People.Count(p => p.Kind == PersonKind.Labourer), Is.EqualTo(PeopleRules.DayLabourHours(sim) > Fixed.Zero && MapView.WorkingHours(map.SecondOfDay) ? 2 : 0), "home at night (ADR 0083 §5)");
             Assert.That(map.Constructions.Single().Progress, Is.EqualTo(0.5f).Within(0.05f));
             ulong hash = sim.State.ComputeHash();

@@ -37,6 +37,9 @@ namespace Sim.View.Views
         /// <summary>The towns' rows as Settings shows them, for the *Why?* of a row (the presentation sets it when it builds the sheet).</summary>
         public System.Collections.Generic.IReadOnlyList<TownInfo> Towns { get; set; }
 
+        /// <summary>The weather the map shows when the presentation's dev picker overrides it (spec 034 §3.4: people follow it), else null for the sim's.</summary>
+        public string WeatherShown { get; set; }
+
         private DateTime? _localNow;
 
         /// <summary>

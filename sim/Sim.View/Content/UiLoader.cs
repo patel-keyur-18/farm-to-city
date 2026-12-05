@@ -17,7 +17,7 @@ namespace Sim.View.Content
             const string root = "ui";
             JObject o = Object(Parse(json, root), root);
             OnlyFields(o, root, "dayTint", "seasonTint", "valleyTint", "motions", "maxFlyingPerEvent", "maxFlyingTotal", "spoilWarningHours",
-                "storeNearlyFullPercent", "awayRowsMax", "ratingGoodPercent", "ratingFairPercent", "skillBands", "skillStarPoints", "referenceAcreHours", "awayCardMinHours", "happyAbove", "outputBands", "weatherLook", "hintKeepsSpoilagePerDay", "comeBackQuickMinutes", "calendarRungMinutes", "confirmHoldMillis", "camera", "loader");
+                "storeNearlyFullPercent", "awayRowsMax", "ratingGoodPercent", "ratingFairPercent", "skillBands", "skillStarPoints", "referenceAcreHours", "awayCardMinHours", "happyAbove", "outputBands", "weatherLook", "hintKeepsSpoilagePerDay", "comeBackQuickMinutes", "calendarRungMinutes", "confirmHoldMillis", "camera", "loader", "indoors");
 
             List<Rgb> day = Colours(Required(o, root, "dayTint"), root + ".dayTint", 24);
             List<Rgb> season = Colours(Required(o, root, "seasonTint"), root + ".seasonTint", 4);
@@ -106,7 +106,8 @@ namespace Sim.View.Content
             }
             CameraDef camera = Camera(Object(Required(o, root, "camera"), root + ".camera"), root + ".camera");
             return new UiDef(day, season, valley, motions, perEvent, total, spoil, full, away, good, fair, bands, star, acre, awayHours, happy, output, weather, keeps,
-                quickFrom, quickTo, rungs, holdMillis, camera, Loader(Object(Required(o, root, "loader"), root + ".loader"), root + ".loader"));
+                quickFrom, quickTo, rungs, holdMillis, camera, Loader(Object(Required(o, root, "loader"), root + ".loader"), root + ".loader"),
+                Indoors(Object(Required(o, root, "indoors"), root + ".indoors"), root + ".indoors"));
         }
 
         /// <summary>The map camera's zoom stops (spec 032 §4): the default 2 to 6 acres across, the closest 1.5 to 3 and no farther than the default.</summary>
@@ -124,6 +125,24 @@ namespace Sim.View.Content
         {
             OnlyFields(o, path, "_note", "minSeconds", "fadeSeconds", "tipSeconds");
             return new LoaderDef(F(o, path, "minSeconds", "0.5", "3"), F(o, path, "fadeSeconds", "0.1", "1"), F(o, path, "tipSeconds", "2", "10"));
+        }
+
+        /// <summary>Who is drawn outside (spec 034 §3.4): hours 0–24 with each window in order, one in 1–12, up to 12 sheltering.</summary>
+        private static IndoorsDef Indoors(JObject o, string path)
+        {
+            OnlyFields(o, path, "_note", "nightFrom", "nightTo", "morningTo", "eveningFrom", "oneIn", "heatFrom", "heatTo", "frostOut", "animalsInFrom", "animalsOut", "shelterDrawn");
+            int nightTo = H(o, path, "nightTo", 0, 12), morningTo = H(o, path, "morningTo", nightTo + 1, 14), eveningFrom = H(o, path, "eveningFrom", morningTo, 23);
+            int nightFrom = H(o, path, "nightFrom", eveningFrom + 1, 24), heatFrom = H(o, path, "heatFrom", nightTo, 23), heatTo = H(o, path, "heatTo", heatFrom + 1, 24);
+            int animalsOut = H(o, path, "animalsOut", 0, 12);
+            return new IndoorsDef(nightFrom, nightTo, morningTo, eveningFrom, H(o, path, "oneIn", 1, 12), heatFrom, heatTo, H(o, path, "frostOut", nightTo, 12),
+                H(o, path, "animalsInFrom", 12, 24), animalsOut, H(o, path, "shelterDrawn", 0, 12));
+        }
+
+        private static int H(JObject o, string path, string name, int lo, int hi)
+        {
+            int v = Int(Required(o, path, name), Join(path, name));
+            Range(v, lo, hi, Join(path, name));
+            return v;
         }
 
         private static float F(JToken t, string path, string lo, string hi)
