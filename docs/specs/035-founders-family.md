@@ -247,7 +247,7 @@ A member's card is spec 014's citizen card (portrait, age, school or work, skill
 - **G3. The wife's work.** **Closed (owner, 2026-12-05): A with a choice.** On her card, **Our fields** (default: 4 h a day, 2 h while nursing) or **Home only** (no hours); the player picks (§3.3).
 - **G4. Living costs.** **Closed (owner, 2026-12-05): A.** The plan's cost × the OECD-modified scale (the founder 1, each other adult 0.5, each child 0.3) × index, set at each close; the food allowance follows the scale (§3.4).
 - **G5. Births.** **Closed (owner, 2026-12-05): A.** A *We'd like a child* switch (on from the wedding), 0.35 a season, at least 2 seasons apart, at most 3 children, only within the home's family room (§3.5).
-- **G6. How the family counts.** Recommended: in the population and literacy, not in the gates' households or town happiness (§3.1).
+- **G6. How the family counts.** **Closed (owner, 2026-12-05): A.** In the population, literacy and the employment rate; never in the gates' households, town happiness, rent, leases, moving out, the town's food basket, the hiring board or the labourer draw (§3.1).
 - **G7. Grown children's work.** Recommended: our fields or outside; not hired for a wage (backlog) (§3.6).
 - **G8. Grown children's weddings.** Recommended: matches by card, a son's bride moves in (room needed), a daughter marries away, grandchildren by spec 014 (§3.6).
 - **G9. Names.** Recommended: the player names the wife and his own children; the rest by the draw; no rename (§3.7).
