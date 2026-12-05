@@ -24,6 +24,9 @@ namespace Game.Presentation.Map
         /// <summary>The second acre's places: 1 and 2 by the shed, 3 lying in the open (no manger), 0 at the front.</summary>
         private static readonly Vector2[] SecondPlaces = { new Vector2(0.02f, -0.08f), new Vector2(-0.24f, 0.12f), new Vector2(0.18f, 0.06f), new Vector2(-0.2f, -0.3f) };
         private static readonly Vector2 MangerAtHead = new Vector2(0.06f, -0.21f);
+
+        /// <summary>The shed's two open bays (spec 034 §3.4): where an animal lies when the herd is in, from the shed's place.</summary>
+        private static readonly Vector2[] ShedBays = { new Vector2(-0.28f, 0f), new Vector2(-0.13f, 0.01f) };
         private static readonly string[] StrawSprites = { "straw_stack_empty", "straw_stack_low", "straw_stack_mid", "straw_stack_high" };
 
         /// <summary>One cattle acre's pieces.</summary>
@@ -136,7 +139,7 @@ namespace Game.Presentation.Map
             y.ShedShown = acre.Shed;
             // The yard's furniture comes with the finished shed: the straw stack, the neem planted for shade, the trough, the mangers.
             var occupied = new bool[4];
-            foreach (AnimalVm a in acre.Animals) occupied[Mathf.Clamp(a.Place, 0, 3)] = true;
+            foreach (AnimalVm a in acre.Animals) if (a.Bay < 0) occupied[Mathf.Clamp(a.Place, 0, 3)] = true;
             foreach (SpriteRenderer r in new[] { y.Straw, y.Neem, y.Trough }) if (r != null) r.gameObject.SetActive(built);
             for (int i = 0; i < 4; i++)
                 if (y.Mangers[i] != null) y.Mangers[i].gameObject.SetActive(built && (!y.Second || occupied[i])); // the second acre: a manger where an animal stands
@@ -149,7 +152,7 @@ namespace Game.Presentation.Map
             {
                 seen.Add(a.Id);
                 int place = Mathf.Clamp(a.Place, 0, 3);
-                Vector2 p = y.Places[place];
+                Vector2 p = a.Bay >= 0 ? CattleShed + ShedBays[Mathf.Clamp(a.Bay, 0, 1)] : y.Places[place];
                 // An animal with no manger to eat from stands instead.
                 string pose = place == y.NoManger && a.Pose == "eat" ? "stand" : a.Pose;
                 Sprite s = SpriteBank.Rendered("animal_" + a.Kind + "_" + pose);
@@ -162,7 +165,7 @@ namespace Game.Presentation.Map
                 else if (!a.Young && r.transform.localScale.x < 0.99f) r.transform.localScale = Vector3.one; // grown: full size
                 r.sprite = s;
                 r.transform.position = OnAcre(y.Tile, p);
-                r.sortingOrder = AcreOrder(y.Tile, p) + 1;
+                r.sortingOrder = a.Bay >= 0 ? y.Shed.sortingOrder + 2 + 2 * a.Bay : AcreOrder(y.Tile, p) + 1; // in a bay: under the shed's roof, in front of its back wall
                 r.color = _tint;
                 OvalUnder(r);
             }

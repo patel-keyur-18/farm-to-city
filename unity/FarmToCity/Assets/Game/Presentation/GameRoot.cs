@@ -281,6 +281,7 @@ namespace Game.Presentation
         private void Refresh(bool animate)
         {
             _ctx.LocalNow = DateTime.Now;
+            _ctx.WeatherShown = WeatherPresenter.DevOverride; // people follow the weather the map shows (spec 034 §3.4)
             _mapVm = MapView.Build(_ctx);
             _map.Refresh(_mapVm, animate);
             if (_input != null) _input.ApplyRing(_mapVm); // the Township opens the ring (spec 025 §3.4)

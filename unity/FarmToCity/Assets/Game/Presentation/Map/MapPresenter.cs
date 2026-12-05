@@ -81,9 +81,22 @@ namespace Game.Presentation.Map
             public int WorkTile = -1; // the field being worked, or −1 at home
             public float WorkStart = -1f, WorkFor;
             public bool Leaving, Festival; // Festival: standing in the festival's crowd (spec 026 §3.1)
-            public Vector3? LeaveTo; // a labourer's way out: the west edge for a neighbour, their house for your people; else off to the west
+            public Vector3? LeaveTo; // the way out: the west edge for a neighbour, their door for your people; null: in where they stand (a shop's customer)
             public float Phase;
+
+            // Going in and coming out (spec 034 §3.4): a fade over FadeSeconds from FadeStart, in or out; −1 none.
+            public float FadeStart = -1f;
+            public bool FadingIn;
+            public bool AtBuilding; // at a business, the school or a shop's counter: the weather sends them in where they stand
+
+            // A walk to the well or the shop and back: 0 none, 1 going, 2 there, 3 coming back; once per errand hour.
+            public int ErrandStep;
+            public long ErrandDone = -1;
+            public float ErrandUntil;
         }
+
+        /// <summary>Going in or coming out of a door takes this long (spec 034 §3.4).</summary>
+        private const float FadeSeconds = 0.3f;
 
         private readonly Dictionary<long, SpriteRenderer> _handHuts = new Dictionary<long, SpriteRenderer>();
         private readonly Dictionary<long, int> _hutTile = new Dictionary<long, int>();
@@ -129,6 +142,7 @@ namespace Game.Presentation.Map
         private readonly List<SpriteRenderer> _buildings = new List<SpriteRenderer>();
         private readonly Dictionary<long, Vector2> _slotWorld = new Dictionary<long, Vector2>(), _bedWorld = new Dictionary<long, Vector2>();
         private Vector2 _hutWorld, _wellWorld;
+        private int _wellTile = -1;
         private SpriteRenderer _ring;
         private SpriteRenderer _arrow;
         private Hit _arrowHit = Hit.None;
@@ -274,7 +288,7 @@ namespace Game.Presentation.Map
                     shadow.transform.localScale = new Vector3(hut ? 0.62f : 0.26f, hut ? 0.62f : 0.26f, 1f);
                 }
                 _buildings.Add(r);
-                if (hut) _hutWorld = pos; else _wellWorld = pos;
+                if (hut) _hutWorld = pos; else { _wellWorld = pos; _wellTile = b.TileId; }
             }
             BuildYardDressing(map);
             BuildCattleAcre(map);
@@ -728,6 +742,8 @@ namespace Game.Presentation.Map
         private void RefreshPeople(MapVm map, bool animate)
         {
             var seen = new HashSet<string>();
+            float now = Time.unscaledTime;
+            bool still = _tweens == null || _tweens.ReducedMotion;
             foreach (PersonVm p in map.People)
             {
                 if (p.TileId < 0) continue;
@@ -743,15 +759,22 @@ namespace Game.Presentation.Map
                     v.Shadow = NewRenderer("personShadow:" + p.Key, SpriteBank.ContactShadow, start, 0);
                     v.Shadow.transform.localScale = new Vector3(0.11f, 0.11f, 1f);
                     // A neighbour hired for the day walks in from the west edge of the valley, one of your people from their house (ADR
-                    // 0083 §5), a business's worker the same; everyone else is simply there.
+                    // 0083 §5), a business's worker the same; the founder, a hand or a family comes out of their door (spec 034 §3.4).
                     bool town = comes && p.HomeHut != 0;
-                    v.Pos = animate && comes ? (town ? fromHome : WestEdge(p.TileId)) : start;
+                    bool door = animate && !comes && !p.Festival && (p.Kind == PersonKind.Founder || p.Kind == PersonKind.Hand || p.Kind == PersonKind.Citizen);
+                    v.Pos = animate && comes ? (town ? fromHome : WestEdge(p.TileId)) : door ? DoorOf(p) : start;
+                    if (animate && (door || town) && !still) { v.FadeStart = now; v.FadingIn = true; }
                     v.Target = start;
                     if (p.Patrol.Count > 0) { v.WorkTile = p.Patrol[0]; v.PointsLeft = 2; }
                     _people[p.Key] = v;
                 }
                 v.Home = home;
-                v.LeaveTo = p.Festival && p.HomeHut != 0 ? HouseYard(p.HomeHut, p.HomeTile) : p.Kind == PersonKind.Pupil && p.HomeHut == 0 ? SchoolSpot(p) : !comes ? (Vector3?)null : p.HomeHut != 0 ? fromHome : WestEdge(p.TileId); // the teacher stays put
+                // The way out (spec 034 §3.4): your people to their door, a neighbour to the west edge, a shop's customer in where they stand.
+                v.LeaveTo = p.Festival && p.HomeHut != 0 ? HouseYard(p.HomeHut, p.HomeTile) : p.Kind == PersonKind.Pupil && p.HomeHut == 0 ? SchoolSpot(p)
+                    : p.Kind == PersonKind.Customer ? (Vector3?)null
+                    : !comes ? DoorOf(p) : p.HomeHut != 0 ? fromHome : WestEdge(p.TileId);
+                v.AtBuilding = p.Kind == PersonKind.Worker || p.Kind == PersonKind.Pupil || p.Kind == PersonKind.Customer;
+                if (v.FadeStart >= 0f && !v.FadingIn) { v.FadeStart = still ? -1f : now; v.FadingIn = !still; } // back out before they were in
                 v.Leaving = false;
                 bool changed = !SamePatrol(v.Patrol, p.Patrol) || v.Festival != p.Festival; // going to, or leaving, the festival is a change of place
                 v.Festival = p.Festival;
@@ -767,14 +790,43 @@ namespace Game.Presentation.Map
                     // A new order (or the field they were on needs nothing now): straight to the first field with work.
                     GoWork(v, 0);
                 }
+                if (p.ErrandTile >= 0 && v.ErrandDone != p.ErrandAt && v.ErrandStep == 0 && v.Patrol.Count == 0)
+                {
+                    // The hour's walk to the well or the shop (spec 034 §3.4), once.
+                    v.ErrandDone = p.ErrandAt;
+                    v.ErrandStep = 1;
+                    v.Target = ErrandSpot(p);
+                }
             }
             foreach (KeyValuePair<string, PersonView> kv in _people)
                 if (!seen.Contains(kv.Key) && !kv.Value.Leaving)
                 {
                     kv.Value.Leaving = true;
                     kv.Value.WorkTile = -1;
-                    kv.Value.Target = kv.Value.LeaveTo ?? kv.Value.Pos + new Vector3(-2.5f, -1.25f, 0); // then gone
+                    kv.Value.ErrandStep = 0;
+                    // Walk to the door, then go in; at a shop, the school or a business when the weather sends people in, in where they stand.
+                    kv.Value.Target = map.WeatherKeepsIn && kv.Value.AtBuilding ? kv.Value.Pos : kv.Value.LeaveTo ?? kv.Value.Pos;
                 }
+        }
+
+        /// <summary>Where someone goes in: the founder's and a hand's door, a family's house; a sheltering labourer is from outside (the west edge).</summary>
+        private Vector3 DoorOf(PersonVm p)
+        {
+            if (p.Sheltering) return WestEdge(p.TileId);
+            return HomeOf(p, false);
+        }
+
+        /// <summary>The well's side or the shop's front: an errand's stop (spec 034 §3.4).</summary>
+        private Vector3 ErrandSpot(PersonVm p)
+        {
+            if (p.ErrandWell && p.ErrandTile == _wellTile) return (Vector3)_wellWorld + new Vector3(0.07f, -0.05f, 0);
+            return TileCentre(p.ErrandTile) + (p.ErrandWell ? new Vector3(0.1f, -0.06f, 0) : new Vector3(0.04f, -0.2f, 0));
+        }
+
+        /// <summary>A labourer from outside sheltering from a storm or the heat (spec 034 §3.4): a row along the front of your home, beside its door.</summary>
+        private Vector3 ShelterSpot(int spot)
+        {
+            return (Vector3)_hutWorld + new Vector3(-0.2f + 0.07f * spot, -0.07f - 0.035f * spot, 0);
         }
 
         /// <summary>Just past the valley's west edge on <paramref name="tile"/>'s row: where neighbours hired for the day come and go.</summary>
@@ -794,9 +846,10 @@ namespace Game.Presentation.Map
             return OnTile(p.TileId, new Vector2(r * Mathf.Cos(a), r * Mathf.Sin(a) * 0.8f));
         }
 
-        private Vector3 HomeOf(PersonVm p)
+        private Vector3 HomeOf(PersonVm p, bool festival = true)
         {
-            if (p.Festival) return VenueSpot(p); // a festival's day: everyone rests at the venue
+            if (festival && p.Festival) return VenueSpot(p); // a festival's day: everyone rests at the venue
+            if (p.Sheltering) return ShelterSpot(p.Spot);
             switch (p.Kind)
             {
                 case PersonKind.Founder: return _hutWorld + new Vector2(-0.12f, -0.12f);
@@ -850,7 +903,15 @@ namespace Game.Presentation.Map
                     v.Facing = d.y > 0 ? "_back" : "_front";
                     v.Body.flipX = d.x > 0;
                 }
-                else if (v.Leaving) { gone.Add(kv.Key); continue; }
+                else if (v.Leaving)
+                {
+                    // At the door: in, over a moment; with reduced motion at once (spec 034 §3.4).
+                    if (_tweens == null || _tweens.ReducedMotion || (v.FadeStart >= 0f && !v.FadingIn && t - v.FadeStart >= FadeSeconds)) { gone.Add(kv.Key); continue; }
+                    if (v.FadeStart < 0f || v.FadingIn) { v.FadeStart = t; v.FadingIn = false; }
+                }
+                else if (v.ErrandStep == 1) { v.ErrandStep = 2; v.ErrandUntil = t + Random.Range(3f, 5f); v.Facing = "_back"; }
+                else if (v.ErrandStep == 2) { if (t >= v.ErrandUntil) { v.ErrandStep = 3; v.Target = v.Home; } }
+                else if (v.ErrandStep == 3) v.ErrandStep = 0;
                 else if (v.WorkTile >= 0)
                 {
                     if (v.WorkStart < 0f) { v.WorkStart = t; v.WorkFor = Random.Range(4f, 8f); v.Facing = Random.value < 0.5f ? "_front" : "_back"; v.Body.flipX = Random.value < 0.5f; }
@@ -873,7 +934,15 @@ namespace Game.Presentation.Map
                 int order = Mathf.RoundToInt(-v.Pos.y / _grid.HalfHeight * 100f) + 60;
                 v.Body.sortingOrder = order;
                 v.Shadow.sortingOrder = order - 1;
-                v.Body.color = _tint;
+                float alpha = 1f;
+                if (v.FadeStart >= 0f)
+                {
+                    float k = Mathf.Clamp01((t - v.FadeStart) / FadeSeconds);
+                    alpha = v.FadingIn ? k : 1f - k;
+                    if (v.FadingIn && k >= 1f) v.FadeStart = -1f;
+                }
+                v.Body.color = new Color(_tint.r, _tint.g, _tint.b, _tint.a * alpha);
+                v.Shadow.color = new Color(1f, 1f, 1f, alpha);
             }
             foreach (string k in gone) { Destroy(_people[k].Body.gameObject); Destroy(_people[k].Shadow.gameObject); _people.Remove(k); }
         }
