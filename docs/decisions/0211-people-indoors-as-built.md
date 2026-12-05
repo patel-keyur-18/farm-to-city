@@ -1,7 +1,7 @@
 # 0211. US-291 people indoors as built
 
 - **Date:** 2026-12-05
-- **Status:** Accepted (built from the owner's answers of 2026-12-05; awaiting the owner's approval of the story)
+- **Status:** Accepted (built from the owner's answers of 2026-12-05; the story approved by the owner 2026-12-05)
 - **Spec:** 034 §3.4, §10 decision 12, AC-15; ADR 0042, 0083, 0147, 0188, 0189
 
 ## Context
@@ -23,7 +23,7 @@ Spec 034 §3.4 sends the map's people indoors at night and out of bad weather, a
 
 ## Consequences
 
-- Tests: `MapViewTests.Indoors` (AC-15: 21:00 and 23:00, a storm and heavy rain, light rain, the one-in-3 share over 400 houses × 6 hours at 0.28–0.39, the heatwave, a frost morning, the errands' well and shop, the animals' bays, shops at 19:30 and 20:30), with `FestivalViewTests.Crowd_AtVenue` (the crowd at 21:00, gone at 23:00 and in rain). Broken once to see it fail. Five older view tests pinned clear weather (`ViewKit2.Clear`) because they had read the sim's weather at noon, and their night expectations follow the rule.
+- Tests: `MapViewTests.Indoors` (AC-15: 21:00 and 23:00, a storm and heavy rain, light rain, the one-in-3 share over 400 houses × 6 hours at 0.28–0.39, the heatwave, a frost morning, the errands' well and shop, the animals' bays, shops at 19:30 and 20:30), with `FestivalViewTests.Crowd_AtVenue` (the crowd at 21:00, gone at 23:00 and in rain). Two mutants were run: the animals ignoring a storm failed the test at once; the family ignoring light rain survived (the noon check only bit when that hour's pick fired), so a rain check at 8:00 and 17:00 was added and the mutant now fails. Five older view tests pinned clear weather (`ViewKit2.Clear`) because they had read the sim's weather at noon, and their night expectations follow the rule.
 - Editor check by scripted touch on the playtest Village town (captures `docs/art/s36-291-*.png`): a storm (two outside labourers by the home, both animals in the bays), the heatwave at 13:33, the evening walk to the grocer, 19:37 (the stalls' keepers and customers out, the houses in), 21:38 (nobody, the herd in), a clear 7:39 (families by their doors), a frost morning at 7:41 and 8:41, light rain at 8:42 (family in, work on), and a storm with reduced motion (gone at once). With motion every person walked in and faded; coming out, each faded in at the door. No new console error.
 - `RenderStats` read 1,343 draw calls on the playtest Village town by day, flagged +27% against US-290's 1,059, which was a different town (the Township from that story's check); this story only removes people from the map, never adds a picture.
 - Noted, not this story's: after a dev jump the time card read "Cloudy until 11:00" at 13:35, and a stall with no arrivals still draws its 3 queue customers. Both predate US-291.

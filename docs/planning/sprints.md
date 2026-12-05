@@ -1331,11 +1331,11 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 36 · Phase 3.5 · Ad hoc (names, the founder's home, the loader and people indoors; spec 034; ADR 0206, 0207)
 
-- **Status:** Started 2026-12-04 on the owner's word (PR #46 merged as `9f93f74a` at `7b92857d`; Sprint 35's seven later commits carried on this branch). Eleven gaps closed one per message; spec 034 written, in review.
+- **Status:** Started 2026-12-04 on the owner's word (PR #46 merged as `9f93f74a` at `7b92857d`; Sprint 35's seven later commits carried on this branch). Eleven gaps closed one per message; spec 034 approved 2026-12-04. All four stories done and approved by 2026-12-05; the sprint's end (test checklist `s36-names-home-loader.md`, the independent review) follows.
 - **Branch:** `sprint/36-names-home-loader`, from `main` after PR #46 (`9f93f74a`)
-- **Goal:** The player names the founder and the town (one paid rename each, then locked); the game opens on its own farm-to-city loader instead of Unity's splash; the founder's mud hut is upgraded to a khaprail (Hamlet), a pucca house (Village) and a haveli (Township) for money and building time; people on the map go in at night, in heavy rain and the heat. Save schema 26; goldens unchanged (new fields hashed once used).
+- **Goal:** The player names the founder and the town (one paid rename each, then locked); the game opens on its own farm-to-city loader instead of Unity's splash; the founder's mud hut is upgraded to a khaprail (Hamlet), a pucca house (Village) and a haveli (Township) for money and building time; people on the map go in at night, in heavy rain and the heat. Save schemas 26 (names) and 27 (the home); goldens unchanged (new fields hashed once used).
 - **Points:** 26 = US-288 6, US-289 7, US-290 8, US-291 5
-- **Spec:** 034 (in review)
+- **Spec:** 034 (approved 2026-12-04)
 - **Device build:** none; the Phase 3.5 Development build is Sprint 38, after spec 035 (the founder's family) in Sprint 37
 - **Milestone and labels:** `Phase 3.5 · Ad hoc`; labels set from what the pull request holds
 
@@ -1344,4 +1344,4 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | US-288 | Names: the naming card, one paid rename each, the town's name everywhere, save schema 26 | [F21.5](features/F21.5-names-home-loader.md) | 6 | Must | Done (ADR 0208) |
 | US-289 | The loader: the splash off, the launch image, the panorama loader, the boot over frames, the catch-up in slices | [F21.5](features/F21.5-names-home-loader.md) | 7 | Must | Done (ADR 0209) |
 | US-290 | The founder's home: khaprail, pucca, haveli with cost and building time | [F21.5](features/F21.5-names-home-loader.md) | 8 | Must | Done (ADR 0210) |
-| US-291 | People indoors: night, weather and a daily rhythm | [F21.5](features/F21.5-names-home-loader.md) | 5 | Should | Built (ADR 0211), awaiting approval |
+| US-291 | People indoors: night, weather and a daily rhythm | [F21.5](features/F21.5-names-home-loader.md) | 5 | Should | Done (ADR 0211) |
