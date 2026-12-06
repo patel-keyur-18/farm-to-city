@@ -21,15 +21,30 @@ namespace Sim.View.Tests
                 "well", "well_pump", "tubewell", "solar_panel",
                 "hut", "hand_hut", "hand_hut_building", "tulsi", "woodpile",
                 "family_house_s", "family_house_building_s", "pucca_house_s", "pucca_house_building_s",
-                "cattle_shed", "cattle_shed_building", "cattle_manger", "water_trough",
+                "cattle_shed", "cattle_shed_front", "cattle_shed_building", "cattle_manger", "water_trough",
                 "straw_stack_empty", "straw_stack_low", "straw_stack_mid", "straw_stack_high", "compost_pit_0", "compost_pit_1", "compost_pit_2",
                 "silage_pit", "chaff_cutter", "chhappar", "granary", "cold_store", "village_haystack", "village_charpai",
             };
             wanted.AddRange(Enumerable.Range(0, Sim.View.Views.WaterFlow.Frames).Select(i => "canal_x_" + i));
-            Assert.That(wanted.Count, Is.EqualTo(39 + 12));
+            Assert.That(wanted.Count, Is.EqualTo(40 + 12));
             Assert.That(wanted.Where(n => !ppu.ContainsKey(n)), Is.Empty, "rendered");
             Assert.That(wanted.Where(n => ppu.ContainsKey(n) && ppu[n] < 1056), Is.Empty, "at 8x (1,056 px a unit)");
             Assert.That(wanted.Where(n => !File.Exists(Art(n + ".png"))), Is.Empty, "its file is there");
+        }
+
+        // The roof and front pillars drawn over the animals lying in the shed's bays (the owner's bug, 2026-12-06): the same canvas and anchor as the
+        // whole shed, so it lies exactly on it, and the size table has its row.
+        [Test]
+        public void ShedFrontLiesExactlyOnTheShed()
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Art("sprites.json")));
+            var rows = doc.RootElement.GetProperty("sprites").EnumerateArray().ToDictionary(r => r.GetProperty("name").GetString(), r => r);
+            foreach (string key in new[] { "w", "h", "pivotX", "pivotY", "ppu" })
+                Assert.That(rows["cattle_shed_front"].GetProperty(key).GetDouble(), Is.EqualTo(rows["cattle_shed"].GetProperty(key).GetDouble()), key);
+            var table = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(ViewKit.RepoRoot, "docs", "art", "sprite-world-sizes.json")))
+                .RootElement.GetProperty("sprites").EnumerateArray().ToDictionary(r => r.GetProperty("name").GetString(), r => r);
+            foreach (string key in new[] { "w", "h", "px", "py" })
+                Assert.That(table["cattle_shed_front"].GetProperty(key).GetDouble(), Is.EqualTo(table["cattle_shed"].GetProperty(key).GetDouble()), key);
         }
 
         // Spec 034 AC-16: every home step and its build site is rendered at 8x, recorded in the size table (spec 032 AC-1) and stands on the hut's

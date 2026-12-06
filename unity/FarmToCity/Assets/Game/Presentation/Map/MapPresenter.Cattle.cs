@@ -36,7 +36,7 @@ namespace Game.Presentation.Map
             public bool Second;
             public Vector2[] Places;
             public int NoManger; // the place without a manger: the neem's shade, or the open ground
-            public SpriteRenderer Shed, Straw, Neem, Trough, Pit, Sign, Silage;
+            public SpriteRenderer Shed, ShedFront, Straw, Neem, Trough, Pit, Sign, Silage; // ShedFront: the roof and front pillars again, drawn over the animals in the bays
             public readonly SpriteRenderer[] Mangers = new SpriteRenderer[4];
             public readonly Dictionary<long, SpriteRenderer> Animals = new Dictionary<long, SpriteRenderer>();
             public readonly List<SpriteRenderer> Static = new List<SpriteRenderer>();
@@ -75,6 +75,31 @@ namespace Game.Presentation.Map
             return r;
         }
 
+        /// <summary>
+        /// The shed's roof and its three front pillars as a second picture over the first (the same frame, so it lies exactly on it), drawn above the
+        /// animals lying in the bays: they are then half under the roof and half out in front, and the shed is whole.
+        /// </summary>
+        private SpriteRenderer ShedFrontOf(SpriteRenderer shed, int tile)
+        {
+            SpriteRenderer r = AcrePiece(tile, "cattleShedFront", "cattle_shed_front", CattleShed);
+            r.sortingOrder = shed.sortingOrder + FrontOverBays;
+            return r;
+        }
+
+        /// <summary>Above every animal in a bay (shed + 2 and + 4).</summary>
+        private const int FrontOverBays = 6;
+
+        /// <summary>
+        /// An animal outside the shed sorts by its place; one lying in front of the shed's front edge is nearer than the roof and pillars, so it must
+        /// not land among the bay animals' orders and be covered by <c>ShedFront</c>.
+        /// </summary>
+        private int OutsideOrder(CattleYard y, Vector2 p)
+        {
+            int order = AcreOrder(y.Tile, p) + 1;
+            int shed = y.Shed.sortingOrder;
+            return order > shed && order <= shed + FrontOverBays ? shed + FrontOverBays + 1 : order;
+        }
+
         private void BuildCattleAcre(MapVm map)
         {
             if (map.Cattle == null) return;
@@ -87,6 +112,7 @@ namespace Game.Presentation.Map
             y.Pit = AcrePiece(t, "compostPit", "compost_pit_0", CattlePit);
             y.Sign = AcrePiece(t, "cattleSign", "sign_locked", CattleSign);
             y.Shed = AcrePiece(t, "cattleShed", "cattle_shed", CattleShed);
+            y.ShedFront = ShedFrontOf(y.Shed, t);
             y.Straw = AcrePiece(t, "strawStack", "straw_stack_empty", CattleStraw);
             y.Neem = AcrePiece(t, "neem", "tree_neem", CattleNeem);
             y.Trough = AcrePiece(t, "waterTrough", "water_trough", CattleTrough);
@@ -113,6 +139,7 @@ namespace Game.Presentation.Map
             y.Static.Add(AcrePiece(t, "hedge2NW", "hedge_y", new Vector2(-0.5f, 0f)));
             y.Static.Add(AcrePiece(t, "hedge2Gate", "hedge_gate_y", new Vector2(0.5f, 0f)));
             y.Static.Add(y.Shed = AcrePiece(t, "cattleShed2", "cattle_shed", CattleShed));
+            y.Static.Add(y.ShedFront = ShedFrontOf(y.Shed, t));
             y.Static.Add(y.Straw = AcrePiece(t, "strawStack2", "straw_stack_empty", CattleStraw));
             y.Static.Add(y.Trough = AcrePiece(t, "waterTrough2", "water_trough", CattleTrough));
             for (int i = 0; i < 4; i++)
@@ -135,7 +162,8 @@ namespace Game.Presentation.Map
             bool built = acre.Shed == 2;
             y.Shed.gameObject.SetActive(acre.Shed > 0);
             y.Shed.sprite = SpriteBank.Rendered(built ? "cattle_shed" : "cattle_shed_building");
-            if (animate && y.ShedShown >= 0 && acre.Shed != y.ShedShown && acre.Shed > 0) Pop(y.Shed.transform, 1f);
+            y.ShedFront.gameObject.SetActive(built);
+            if (animate && y.ShedShown >= 0 && acre.Shed != y.ShedShown && acre.Shed > 0) { Pop(y.Shed.transform, 1f); Pop(y.ShedFront.transform, 1f); }
             y.ShedShown = acre.Shed;
             // The yard's furniture comes with the finished shed: the straw stack, the neem planted for shade, the trough, the mangers.
             var occupied = new bool[4];
@@ -145,7 +173,7 @@ namespace Game.Presentation.Map
                 if (y.Mangers[i] != null) y.Mangers[i].gameObject.SetActive(built && (!y.Second || occupied[i])); // the second acre: a manger where an animal stands
             y.Straw.sprite = SpriteBank.Rendered(StrawSprites[Mathf.Clamp(acre.Straw, 0, 3)]);
             if (y.Silage != null) { y.Silage.gameObject.SetActive(acre.Silage); y.Silage.color = _tint; } // the silage pit beside the straw stack (US-255)
-            foreach (SpriteRenderer r in new[] { y.Pit, y.Sign, y.Shed, y.Straw, y.Neem, y.Trough, y.Mangers[0], y.Mangers[1], y.Mangers[2], y.Mangers[3] }) if (r != null) r.color = _tint;
+            foreach (SpriteRenderer r in new[] { y.Pit, y.Sign, y.Shed, y.ShedFront, y.Straw, y.Neem, y.Trough, y.Mangers[0], y.Mangers[1], y.Mangers[2], y.Mangers[3] }) if (r != null) r.color = _tint;
 
             var seen = new HashSet<long>();
             foreach (AnimalVm a in acre.Animals)
@@ -165,7 +193,7 @@ namespace Game.Presentation.Map
                 else if (!a.Young && r.transform.localScale.x < 0.99f) r.transform.localScale = Vector3.one; // grown: full size
                 r.sprite = s;
                 r.transform.position = OnAcre(y.Tile, p);
-                r.sortingOrder = a.Bay >= 0 ? y.Shed.sortingOrder + 2 + 2 * a.Bay : AcreOrder(y.Tile, p) + 1; // in a bay: under the shed's roof, in front of its back wall
+                r.sortingOrder = a.Bay >= 0 ? y.Shed.sortingOrder + 2 + 2 * a.Bay : OutsideOrder(y, p); // in a bay: under the shed's roof (ShedFront), in front of its back wall
                 r.color = _tint;
                 OvalUnder(r);
             }
