@@ -334,6 +334,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0219 | Sprint 37 independent review (Opus 5.5): no blocker; given names in the stories, Almanac and town news, the family's *Why?* in words and on a married town, Care's *Why?* names each family member, one jobs count for the Town sheet, stale docs and three edge cases fixed; the default Our fields and the wife's literacy flagged to the owner |
 | 0220 | The owner's picks on ADR 0219's flags: Our fields says when your fields have all the hands they need ("his hours add little. Work outside pays."), words only; the wife's schooling drawn at the wedding as a son's bride's (0.60) |
 | 0221 | The Phase 3.5 Development build read (Sprint 38): built and installed by the owner, frame check under ADR 0094, golden replays and every Device-only row of Sprints 34 to 37 passed; the memory gauge deferred (ADR 0198 stays open); no pull request |
+| 0222 | Phase 3.5 is closed (owner, 2026-12-06): Sprints 28 to 38 delivered; the memory gauge, the F21.4 backlog and older device rows carried, none a blocker; Phase 4 planning begins only on the owner's word |
 
 ## Current status
 
