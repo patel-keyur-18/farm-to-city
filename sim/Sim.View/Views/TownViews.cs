@@ -68,8 +68,23 @@ namespace Sim.View.Views
             if (c.Living && sim.State.Citizens.InFamily(c)) return FamilyView.Doing(ctx, c); // your family (spec 035 §7)
             if (c.Job == CitizenJob.Hand) return ctx.Strings.Get("town.job.hand");
             if (c.Job == CitizenJob.Retired) return ctx.Strings.Get("town.job.retired");
+            if (c.Job == CitizenJob.Business) return Employment(ctx, c);
             if (HouseholdRules.WorksOutside(sim, c)) return ctx.Strings.Get(c.Labouring(ctx.Now) ? "town.job.labouring" : "town.job.outside");
             return ctx.Strings.Get(HouseholdRules.IsChild(sim, c) ? "town.job.child" : "town.job.home");
+        }
+
+        /// <summary>
+        /// "Works at your mill", or "Runs your mill" for the business's manager (spec 016 §3.6, spec 028 §3.2): a townsperson hired into one of your
+        /// businesses has the town job <see cref="CitizenJob.Business"/> (<see cref="Citizen.Employer"/>), which is neither "At home" nor outside work.
+        /// </summary>
+        public static string Employment(ViewContext ctx, Citizen c)
+        {
+            Simulation sim = ctx.Sim;
+            Sim.Core.Business.Business b = sim.State.Businesses?.Find(c.Employer);
+            if (b == null) return ctx.Strings.Get("town.job.business", "business", ctx.Strings.Get("town.job.aBusiness"));
+            Worker w = sim.State.People.Workers.Find(x => x.CitizenId == c.Id && x.Place == b.Id);
+            return ctx.Strings.Get(w != null && w.IsManager ? "town.job.manager" : "town.job.business",
+                "business", BusinessWords.InSentence(ctx, Sim.Core.Business.BusinessRules.TypeOf(sim, b)));
         }
 
         /// <summary>"Manoj (38)".</summary>

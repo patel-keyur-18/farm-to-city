@@ -131,7 +131,7 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 - **water sources** (4): `well`, `well_pump`, `tubewell`, `solar_panel` (on a roof)
 - **yard and hands** (5): `hut`, `hand_hut`, `hand_hut_building`, `tulsi`, `woodpile`
 - **houses** (4, all facing south): `family_house_s`, `family_house_building_s`, `pucca_house_s`, `pucca_house_building_s`
-- **cattle yard** (13): `cattle_shed`, `cattle_shed_building`, `cattle_manger`, `water_trough`, `straw_stack_empty`, `straw_stack_low`, `straw_stack_mid`, `straw_stack_high`, `compost_pit_0`, `compost_pit_1`, `compost_pit_2`, `silage_pit`, `chaff_cutter` (sheets only)
+- **cattle yard** (14): `cattle_shed`, `cattle_shed_front` (the roof and front pillars only, drawn over the animals in the bays), `cattle_shed_building`, `cattle_manger`, `water_trough`, `straw_stack_empty`, `straw_stack_low`, `straw_stack_mid`, `straw_stack_high`, `compost_pit_0`, `compost_pit_1`, `compost_pit_2`, `silage_pit`, `chaff_cutter` (sheets only)
 - **stores and shelter** (3): `granary` (sheets only), `cold_store` (sheets only), `chhappar` (neighbours' farmsteads)
 
 Deleted at US-278 (never drawn): the house pictures facing e, n and w (12) and `haystack`. `village_haystack` and `village_charpai` (section H) were redrawn at US-278.

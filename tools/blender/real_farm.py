@@ -1404,12 +1404,14 @@ def model_shed(part):
     bedding, a lean-to of corrugated tin on purlins, and the lime-washed feed room with its plank door. building: the pillars and a low
     wall up, tin sheets and bricks waiting."""
     rnd = random.Random(297)
-    o = [R.box("floor", (0.50, 0.22, 0.025), (0, 0, 0.0125), concrete(0), bevel=0.004, outline=False)]
+    front = part == "front"   # only what stands in front of an animal lying in a bay: the front pillars and the tin roof, drawn over the animals
+    o = [] if front else [R.box("floor", (0.50, 0.22, 0.025), (0, 0, 0.0125), concrete(0), bevel=0.004, outline=False)]
     b = R.Batch("shed")
+    bf = R.Batch("shedFront")   # the front pillars; in front mode the rest is built only so the random bricks fall as they do in the whole shed
     pillars = (-0.24, -0.08, 0.08)
 
     def pillar(x, y, z0, h, ragged=False):
-        brick_wall(b, rnd, x - 0.012, y, x + 0.012, y, z0, z0 + h, thick=0.022, length=0.024, ragged=ragged)
+        brick_wall(bf if front and y < 0 else b, rnd, x - 0.012, y, x + 0.012, y, z0, z0 + h, thick=0.022, length=0.024, ragged=ragged)
 
     if part == "building":
         brick_wall(b, rnd, -0.25, 0.1, 0.11, 0.1, 0.025, 0.07, thick=0.025, ragged=True)
@@ -1426,6 +1428,12 @@ def model_shed(part):
     for x in pillars:
         pillar(x, -0.1, 0.025, 0.18)
         pillar(x, 0.1, 0.025, 0.15)
+    if front:
+        slope = math.radians(-11)
+        for i, x in enumerate((-0.21, -0.07, 0.07, 0.21)):
+            o.append(tin_sheet("roof%d" % i, 0.144, 0.28, 0.215 + i * 0.0007, tin(), tilt=slope, ribs=7, amp=0.0042, cx=x))
+        o.append(tin_sheet("rustPatch", 0.086, 0.17, 0.2185, rusty(), tilt=slope, ribs=4, amp=0.0044, cx=-0.13, cy=0.02))
+        return R.group(o + bf.objects(), scale=R.SHED_SCALE)
     for x in (-0.16, 0.0):
         for z in (0.055, 0.085):
             stick(b, bamboo(), (x, -0.085, z), (x, 0.085, z), 0.0048, 0.0042, segs=10)
@@ -1697,7 +1705,7 @@ def install(render, samples, animals, ground):
         "solar_panel": model_solar_panel,
         "canal_x": model_canal, "canal_x_dry": model_canal_dry, "canal_end": model_canal_end,
         "channel_y": model_channel, "channel_y_dry": lambda: model_channel(dry=True), "channel_gate": model_channel_gate, "drip": model_drip,
-        "cattle_shed": lambda: model_shed("done"), "cattle_shed_building": lambda: model_shed("building"),
+        "cattle_shed": lambda: model_shed("done"), "cattle_shed_building": lambda: model_shed("building"), "cattle_shed_front": lambda: model_shed("front"),
         "cattle_manger": model_manger, "water_trough": model_water_trough,
         "silage_pit": model_silage_pit, "chaff_cutter": model_chaff_cutter,
         "village_haystack": model_village_haystack, "village_charpai": model_village_charpai,
@@ -1707,6 +1715,7 @@ def install(render, samples, animals, ground):
     for level in range(3):
         sprites["compost_pit_%d" % level] = (lambda l=level: (lambda: model_compost_pit(l)))()
     bases = {name: name for name in sprites}
+    bases["cattle_shed_front"] = "cattle_shed"   # the same frame and anchor, so it lies exactly over the whole shed
     for name in sprites:
         if name.startswith("home_"):
             bases[name] = "hut"     # the founder's home keeps the hut's anchor; a larger step reaches past its frame (spec 034 AC-16)
