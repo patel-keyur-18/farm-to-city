@@ -1363,3 +1363,11 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | US-294 | Grown children: work, matches and weddings, grandchildren | [F21.6](features/F21.6-founders-family.md) | 5 | Should | Done, approved 2026-12-05 (ADR 0216) |
 | US-295 | The family on screen: the wife's own look, the Family section, cards and tree, the map, the Chronicle | [F21.6](features/F21.6-founders-family.md) | 6 | Must | Done, approved 2026-12-05 (ADR 0217) |
 
+## Sprint 38 · Phase 3.5 · Ad hoc (the Development build; ADR 0221)
+
+- **Status:** Done 2026-12-06 on the owner's report; Phase 3.5 closed with it (ADR 0222). The owner built and installed the Development build himself; the frame check is under ADR 0094's limits, the golden replays and every "Device only" row of `s34` to `s37` passed. Memory gauge deferred (ADR 0198 stays open).
+- **Branch:** `sprint/38-dev-build`, from `main` after PR #48 (`d22d0d0a`); `43d215c7` (the Sprint 37 test counts) cherry-picked. No pull request (the owner's word).
+- **Goal:** one device read of everything since ADR 0198: the UI skin and icons, the pass over every screen, names, the loader, the founder's home, people indoors and the founder's family (save schema 28).
+- **Points:** 0 built (the plan check proposed US-296 build and checklist, 4, and US-297 the phone's read, 3; the owner did both himself and no checklist was written)
+- **Device build:** Development, made and installed by the owner (commit not given)
+

@@ -1,8 +1,8 @@
 # Sprint 37 build: the founder's family
 
-- **Build:** none made this sprint; the Phase 3.5 Development build is Sprint 38. Use this list on the next build that contains Sprint 37, made from `main` after its pull request.
+- **Build:** the Phase 3.5 Development build (Sprint 38), made and installed by the owner on 2026-12-06 (commit not given). The Editor rows were checked earlier by scripted touch.
 - **Device:** iPhone 13, iOS version: not given
-- **Tested by / date:** not yet. The Editor rows were checked on 2026-12-05 by scripted touch on your own Hamlet town.
+- **Tested by / date:** Device rows: the owner, 2026-12-06 (Sprint 38 build, ADR 0221). The Editor rows were checked on 2026-12-05 by scripted touch on your own Hamlet town.
 - **How to install:** `how-to-build-ios.md`. Quit Xcode before building.
 
 ## Before you install: keep your town safe
@@ -53,9 +53,9 @@
 | 13 | The map after your wife's hours, and in the evening | Your wife at home by the door; a baby under 2 not drawn; everyone in after 19:00 | | Editor ✓ (`s37-295-2.png`) |
 | 14 | Menu → Chronicle | "You married {wife} of {village}." and "Your son {name} was born." | | Editor ✓ (`s37-295-5.png`) |
 | 15 | With nothing much growing, open your wife's card (or a grown son's) | Under **Our fields**: "Your fields have all the hands they need now, so her hours add little." (a son's adds "Work outside pays."); it goes once your crops need them | | Editor ✓ (`s37-220-1.png`, `s37-220-2.png`) |
-| 16 | Judge your wife's look on the real screen at the default zoom | She reads apart from the hand and the townswomen; the saree and sindoor look right | **Device only** | |
-| 17 | Developer panel → frame check at the default view | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms | **Device only** | |
-| 18 | Developer panel → **Golden replays** | ALL PASS (the family's fields are hashed only once used) | **Device only** | |
+| 16 | Judge your wife's look on the real screen at the default zoom | She reads apart from the hand and the townswomen; the saree and sindoor look right | **Device only** | Owner ✓ 2026-12-06 |
+| 17 | Developer panel → frame check at the default view | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms | **Device only** | Owner ✓ 2026-12-06 (under the limits; figures not given) |
+| 18 | Developer panel → **Golden replays** | ALL PASS (the family's fields are hashed only once used) | **Device only** | Owner ✓ 2026-12-06 |
 
 ## What to report
 
@@ -72,8 +72,8 @@
 | Project | Result |
 | --- | --- |
 | `dotnet build` | 0 warnings, 0 errors |
-| `Sim.Core.Tests` (with Balance and Perf) | 1,079 passed (39 min, after the review's fixes); the archetypes' 20% rule at 200 seeds 1.178 (ADR 0218) |
-| `Sim.View.Tests` | 552 passed (after the review's fixes; each new check failed on its mutant) |
+| `Sim.Core.Tests` (with Balance and Perf) | 1,080 passed (39 min, after ADR 0220); the archetypes' 20% rule at 200 seeds 1.178 (ADR 0218) |
+| `Sim.View.Tests` | 553 passed (after ADR 0220; each new check failed on its mutant) |
 | `Game.Services.Tests` | 9 passed |
 | `SpriteSizeCheck` | 0 problems (US-295) |
 | `SheetLayoutCheck` | 70 sheets, 0 problems (US-295); 76 sheets, 0 problems after the review's fixes |

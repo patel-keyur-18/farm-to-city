@@ -1,8 +1,8 @@
 # Sprint 34 build: the UI's skin and the 78 icons
 
-- **Build:** none made this sprint (the owner asks for a Development build when wanted). Use this list on the next build that contains Sprint 34 (from `main` after its pull request).
+- **Build:** the Phase 3.5 Development build (Sprint 38), made and installed by the owner on 2026-12-06 (commit not given). The Editor rows were checked earlier by scripted touch.
 - **Device:** iPhone 13, iOS version: not given
-- **Tested by / date:** not yet. The Editor rows were checked on 2026-12-03 in a copy of the Village bot town (scripted touch).
+- **Tested by / date:** Device rows: the owner, 2026-12-06 (Sprint 38 build, ADR 0221). The Editor rows were checked on 2026-12-03 in a copy of the Village bot town (scripted touch).
 - **How to install:** `how-to-build-ios.md`. Quit Xcode before building.
 
 ## Before you install: keep your town safe
@@ -48,9 +48,9 @@
 | 8 | At night, and on a festival's day | The UI reads the same; the festival banner green on pale green | | Editor ✓ (`s34-285-night-festival.png`, `s34-284-festival-banner.png`; set by script) |
 | 9 | Settings → reduced motion on | Nothing in the UI moves differently from before | | Editor ✓ (`s34-285-reduced-menu.png`) |
 | 10 | A confirm card (a budget, a sale) | The cream card with today's thin border, the buttons recoloured | | **Not captured in the Editor** (none could be opened in the test town without spending) |
-| 11 | Judge the colours and icons on the real screen, by day and at night | The UI sits with the realistic map; text readable in sunlight; thin goods (okra, maize, wheat) recognisable in small lists | **Device only** | |
-| 12 | Developer panel → frame check at the default view | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms | **Device only** | |
-| 13 | Developer panel → **Golden replays** | ALL PASS (no sim change) | **Device only** | |
+| 11 | Judge the colours and icons on the real screen, by day and at night | The UI sits with the realistic map; text readable in sunlight; thin goods (okra, maize, wheat) recognisable in small lists | **Device only** | Owner ✓ 2026-12-06 |
+| 12 | Developer panel → frame check at the default view | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms | **Device only** | Owner ✓ 2026-12-06 (under the limits; figures not given) |
+| 13 | Developer panel → **Golden replays** | ALL PASS (no sim change) | **Device only** | Owner ✓ 2026-12-06 |
 
 ## Tests
 

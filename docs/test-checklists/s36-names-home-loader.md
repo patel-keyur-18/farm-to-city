@@ -1,8 +1,8 @@
 # Sprint 36 build: names, the loader, the founder's home and people indoors
 
-- **Build:** none made this sprint (the Phase 3.5 Development build is Sprint 38). Use this list on the next build that contains Sprint 36 (from `main` after its pull request).
+- **Build:** the Phase 3.5 Development build (Sprint 38), made and installed by the owner on 2026-12-06 (commit not given). The Editor rows were checked earlier by scripted touch.
 - **Device:** iPhone 13, iOS version: not given
-- **Tested by / date:** not yet. The Editor rows were checked from 2026-12-04 to 2026-12-05 by scripted touch: your own town (US-288, US-289), a Village bot town with dev time travel (US-290) and the playtest Village town (US-291).
+- **Tested by / date:** Device rows: the owner, 2026-12-06 (Sprint 38 build, ADR 0221). The Editor rows were checked from 2026-12-04 to 2026-12-05 by scripted touch: your own town (US-288, US-289), a Village bot town with dev time travel (US-290) and the playtest Village town (US-291).
 - **How to install:** `how-to-build-ios.md`. Quit Xcode before building.
 
 ## Before you install: keep your town safe
@@ -36,10 +36,10 @@
 | 12 | Light rain, then a storm (Developer panel → Weather look if none comes) | Rain: families in, the fields worked; storm: nobody out, labourers from other villages by your home's front, two animals in the shed's bays, machines parked | | Editor ✓ (`s36-291-k-0842-rain.png`, `s36-291-b-storm-yard.png`, `s36-291-c-storm-shed.png`) |
 | 13 | Heatwave at 13:00 | Nobody out but the sheltering labourers; the herd in the shed | | Editor ✓ (`s36-291-d-heat-1333.png`) |
 | 14 | Settings → Reduced motion on, then a storm | People go in at once, no fades | | Editor ✓ (`s36-291-l-storm-reduced.png`) |
-| 15 | Judge the loader and the walking in and out on the real screen | The panorama sharp, the cart smooth; the fades look natural, nobody pops | **Device only** | |
-| 16 | The launch image when the app starts cold | The farm-to-city image, no Unity logo, no white flash | **Device only** | |
-| 17 | Developer panel → frame check at the default view | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms | **Device only** | |
-| 18 | Developer panel → **Golden replays** | ALL PASS (the new fields are hashed only once used) | **Device only** | |
+| 15 | Judge the loader and the walking in and out on the real screen | The panorama sharp, the cart smooth; the fades look natural, nobody pops | **Device only** | Owner ✓ 2026-12-06 |
+| 16 | The launch image when the app starts cold | The farm-to-city image, no Unity logo, no white flash | **Device only** | Owner ✓ 2026-12-06 |
+| 17 | Developer panel → frame check at the default view | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms | **Device only** | Owner ✓ 2026-12-06 (under the limits; figures not given) |
+| 18 | Developer panel → **Golden replays** | ALL PASS (the new fields are hashed only once used) | **Device only** | Owner ✓ 2026-12-06 |
 
 ## What to report
 
