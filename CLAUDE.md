@@ -337,6 +337,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0224 | A citizen hired into your business says where they work: "Works at your flour mill" or, for its manager, "Runs your bakery" (the card said "At home" because `CitizenJob.Business` was never handled in `TownWords.Job`); the *Why?* shows their wage (the owner's bug, 2026-12-06) |
 | 0221 | The Phase 3.5 Development build read (Sprint 38): built and installed by the owner, frame check under ADR 0094, golden replays and every Device-only row of Sprints 34 to 37 passed; the memory gauge deferred (ADR 0198 stays open); no pull request |
 | 0222 | Phase 3.5 is closed (owner, 2026-12-06): Sprints 28 to 38 delivered; the memory gauge, the F21.4 backlog and older device rows carried, none a blocker; Phase 4 planning begins only on the owner's word |
+| 0225 | A business's worker stays at their own business and never takes up a hoe: a pitch's worker keeps their own stall's counter (the presenter picked a random one of your pitches each time) and the hoe frames are for farm hands only (the owner's bug, 2026-12-06) |
 
 ## Current status
 

@@ -78,6 +78,7 @@ namespace Game.Presentation.Map
             public Vector3 Pos, Target, Home;
             public readonly List<int> Patrol = new List<int>();
             public int PatrolIndex, PointsLeft;
+            public long Business; // a business worker's own business (0 for everyone else): its counter, never a hoe
             public int WorkTile = -1; // the field being worked, or −1 at home
             public float WorkStart = -1f, WorkFor;
             public bool Leaving, Festival; // Festival: standing in the festival's crowd (spec 026 §3.1)
@@ -769,7 +770,7 @@ namespace Game.Presentation.Map
                 if (!_people.TryGetValue(p.Key, out PersonView v))
                 {
                     v = new PersonView { Sprite = PersonSprite(p), Phase = Random.value * 6f };
-                    Vector3 start = p.Patrol.Count > 0 ? WorkPoint(p.Patrol[0]) : home;
+                    Vector3 start = p.Patrol.Count > 0 ? WorkPoint(p.Patrol[0], p.Business) : home;
                     v.Body = NewRenderer("person:" + p.Key, SpriteBank.Rendered(v.Sprite + "_front"), start, 0);
                     v.Shadow = NewRenderer("personShadow:" + p.Key, SpriteBank.ContactShadow, start, 0);
                     v.Shadow.transform.localScale = new Vector3(0.11f, 0.11f, 1f);
@@ -784,6 +785,7 @@ namespace Game.Presentation.Map
                     _people[p.Key] = v;
                 }
                 v.Home = home;
+                v.Business = p.Business;
                 // The way out (spec 034 §3.4): your people to their door, a neighbour to the west edge, a shop's customer in where they stand.
                 v.LeaveTo = p.Festival && p.HomeHut != 0 ? HouseYard(p.HomeHut, p.HomeTile) : p.Kind == PersonKind.Pupil && p.HomeHut == 0 ? SchoolSpot(p)
                     : p.Kind == PersonKind.Customer ? (Vector3?)null
@@ -878,10 +880,10 @@ namespace Game.Presentation.Map
         }
 
         /// <summary>A spot to work inside a field, kept clear of its edges.</summary>
-        private Vector3 WorkPoint(int tile)
+        private Vector3 WorkPoint(int tile, long business)
         {
             if (_businessTiles.Contains(tile)) return OnTile(tile, BusinessWorkAt[Random.Range(0, BusinessWorkAt.Length)]);
-            Vector3? counter = PitchWork(tile);
+            Vector3? counter = PitchWork(tile, business);
             if (counter.HasValue) return counter.Value;
             float u = Random.Range(-0.3f, 0.3f), v = Random.Range(-0.3f, 0.3f);
             return TileCentre(tile) + new Vector3((u - v) * HalfWidth, -(u + v) * _grid.HalfHeight, 0);
@@ -891,7 +893,7 @@ namespace Game.Presentation.Map
         {
             v.PatrolIndex = index % Mathf.Max(1, v.Patrol.Count);
             v.WorkTile = v.Patrol[v.PatrolIndex];
-            v.Target = WorkPoint(v.WorkTile);
+            v.Target = WorkPoint(v.WorkTile, v.Business);
             v.PointsLeft = 2;
             v.WorkStart = -1f;
         }
@@ -933,14 +935,14 @@ namespace Game.Presentation.Map
                     hoeing = true;
                     if (t - v.WorkStart > v.WorkFor)
                     {
-                        if (--v.PointsLeft > 0) { v.Target = WorkPoint(v.WorkTile); v.WorkStart = -1f; }
+                        if (--v.PointsLeft > 0) { v.Target = WorkPoint(v.WorkTile, v.Business); v.WorkStart = -1f; }
                         else GoWork(v, v.PatrolIndex + 1);
                     }
                 }
                 else { v.Facing = "_front"; v.Body.flipX = false; }
 
                 // Walking: four frames at 8 a second (ADR 0041 §8). Hoeing: the stand and work frames alternate, a stroke every 0.7 s.
-                bool down = hoeing && !_businessTiles.Contains(v.WorkTile) && Mathf.Repeat(t + v.Phase, 0.7f) < 0.35f; // no hoe at a business
+                bool down = hoeing && v.Business == 0 && !_businessTiles.Contains(v.WorkTile) && Mathf.Repeat(t + v.Phase, 0.7f) < 0.35f; // no hoe at a business
                 string frame = walking ? "_walk" + (int)Mathf.Repeat((t + v.Phase) * 8f, 4f) : down ? "_work" : "";
                 v.Body.sprite = SpriteBank.Rendered(v.Sprite + v.Facing + frame) ?? SpriteBank.Rendered(v.Sprite + v.Facing);
                 float bob = walking ? Mathf.Abs(Mathf.Sin((t + v.Phase) * 12.6f)) * 0.004f : hoeing ? 0f : Mathf.Sin((t + v.Phase) * 2.2f) * 0.003f;

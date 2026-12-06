@@ -100,12 +100,19 @@ namespace Game.Presentation.Map
             if (animate) Pop(_cart.transform, PitchScale);
         }
 
-        /// <summary>A spot behind the counter of one of your shops on the square (the founder or worker there), or null off the square.</summary>
-        private Vector3? PitchWork(int tile)
+        /// <summary>
+        /// A spot behind the counter of a shop on the square, or null off the square: a worker's own shop's (they stay at it), else, for
+        /// the founder, one of yours.
+        /// </summary>
+        private Vector3? PitchWork(int tile, long business)
         {
             if (tile != _squareTile || _pitchOf.Count == 0) return null;
-            var mine = new List<int>(_pitchOf.Values);
-            int p = mine[Random.Range(0, mine.Count)];
+            int p;
+            if (!_pitchOf.TryGetValue(business, out p))
+            {
+                var mine = new List<int>(_pitchOf.Values);
+                p = mine[Random.Range(0, mine.Count)];
+            }
             return p < PitchWorkAt.Length ? OnAcre(tile, PitchWorkAt[p]) : (Vector3?)null;
         }
 

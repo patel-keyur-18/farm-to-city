@@ -295,6 +295,9 @@ namespace Sim.View.Views
         public int HomeTile { get; internal set; }
         public long HomeHut { get; internal set; }
 
+        /// <summary>The business a <see cref="PersonKind.Worker"/> works at (else 0): they stay at that one's counter or yard and never take up a hoe.</summary>
+        public long Business { get; internal set; }
+
         /// <summary>A citizen's sprite kind (town_m, town_f, boy, girl, elder_m, elder_f), else null.</summary>
         public string Look { get; internal set; }
 
@@ -976,7 +979,7 @@ namespace Sim.View.Views
         {
             Sim.Core.People.Worker w = Sim.Core.Business.BusinessRules.HiredWorker(sim, b);
             if (w == null) return;
-            var vm = new PersonVm { Key = "worker:" + w.Id, Kind = PersonKind.Worker, Female = sim.Config.Game.People.Names[w.Name].Female, TileId = b.TileId, HomeTile = b.TileId };
+            var vm = new PersonVm { Key = "worker:" + w.Id, Kind = PersonKind.Worker, Female = sim.Config.Game.People.Names[w.Name].Female, TileId = b.TileId, HomeTile = b.TileId, Business = b.Id };
             Sim.Core.People.Citizen c = sim.State.Citizens?.Citizen(b.WorkerCitizen);
             Building home = c == null ? null : sim.State.Land.Buildings.Find(x => x.Id == sim.State.Citizens.Household(c.HouseholdId)?.HomeId);
             if (c != null) vm.Look = Look(sim, c);

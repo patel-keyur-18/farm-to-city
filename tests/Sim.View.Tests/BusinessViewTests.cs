@@ -34,6 +34,7 @@ namespace Sim.View.Tests
             PersonVm seen = day.People.Single(p => p.Key == "worker:" + w.Id);
             Assert.That((seen.Kind, seen.TileId, seen.Look), Is.EqualTo((PersonKind.Worker, b.TileId, MapView.Look(sim, c))));
             Assert.That(seen.Patrol, Is.EqualTo(new[] { b.TileId }));
+            Assert.That(seen.Business, Is.EqualTo(b.Id), "the worker belongs to this one business (the map keeps them at its counter, no hoe)");
             Assert.That(seen.HomeHut, Is.EqualTo(sim.State.Citizens.Household(c.HouseholdId).HomeId), "they walk from their house");
             Assert.That(day.People.Any(p => p.Key == "citizen:" + c.Id), Is.False, "not also at home");
             Assert.That(day.People.Single(p => p.Kind == PersonKind.Founder).Patrol, Does.Not.Contain(b.TileId));
@@ -44,6 +45,7 @@ namespace Sim.View.Tests
             Assert.That(sim.Execute(new RunBusinessYourself(sim.State.Clock.SimTime, b.Id)).Accepted, Is.True);
             PersonVm me = MapAt(sim, 12).People.Single(p => p.Kind == PersonKind.Founder);
             Assert.That((me.TileId, me.Patrol.Single()), Is.EqualTo((b.TileId, b.TileId)), "run by you: you're there");
+            Assert.That(me.Business, Is.EqualTo(0L), "the founder is not a business worker");
             Assert.That(MapAt(sim, 20).People.Any(p => p.Kind == PersonKind.Founder), Is.False, "the mill shut: you're in for the night (spec 034 §3.4)");
         }
 
