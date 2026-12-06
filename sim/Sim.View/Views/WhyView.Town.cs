@@ -158,7 +158,14 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             Citizen c = sim.State.Citizens.Citizen(id);
             WhyVm vm = New(ctx, "why.citizenJob.title", TownWords.Job(ctx, c));
-            if (HouseholdRules.WorksOutside(sim, c))
+            if (c.Job == CitizenJob.Business)
+            {
+                Sim.Core.Business.Business b = sim.State.Businesses?.Find(c.Employer);
+                Worker w = b == null ? null : sim.State.People.Workers.Find(x => x.CitizenId == c.Id && x.Place == b.Id);
+                if (w != null) Row(vm, ctx, "why.citizenJob.wage", Money(ctx, w.Wage));
+                Text(vm, ctx, "why.citizenJob.business");
+            }
+            else if (HouseholdRules.WorksOutside(sim, c))
             {
                 Row(vm, ctx, "why.citizenJob.outside", Money(ctx, SchoolRules.WithPremium(sim, c, HouseholdRules.OutsideDayPay(sim))));
                 if (c.Literate && SchoolRules.On(sim)) Text(vm, ctx, "why.citizenJob.literate", "pct", ctx.Fmt.Percent(SchoolRules.Def(sim).LiteratePremium));

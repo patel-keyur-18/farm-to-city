@@ -47,6 +47,52 @@ namespace Sim.View.Tests
             Assert.That(MapAt(sim, 20).People.Any(p => p.Kind == PersonKind.Founder), Is.False, "the mill shut: you're in for the night (spec 034 §3.4)");
         }
 
+        // The owner's bug (2026-12-06): a townsperson hired into one of your businesses has the town job Business, and the citizen card said "At home"
+        // for them (and its *Why?* "Elders stay at home"). The hired worker reads "Works at your ...", the manager "Runs your ...", and one let go is
+        // "At home" again.
+        [Test]
+        public void CitizenCard_SaysWhereTheyWork()
+        {
+            Simulation sim = Situations.Mill();
+            Business b = sim.State.Businesses.Businesses.Single();
+            Citizen c = sim.State.Citizens.Citizen(b.WorkerCitizen);
+            Assert.That(c.Job, Is.EqualTo(CitizenJob.Business));
+            ViewContext ctx = ViewKit2.Context(sim);
+            Assert.That(TownWords.Job(ctx, c), Is.EqualTo("Works at your flour mill"));
+            SheetVm card = CitizenSheet.Build(ctx, c.Id);
+            Assert.That(card.Lines.Single(l => l.Label == "Work").Value, Is.EqualTo("Works at your flour mill"));
+            WhyVm why = WhyView.Build(ctx, "citizen.job", c.Id);
+            Assert.That(why.Rows.Any(r => (r.Label + r.Note).Contains("Elders")), Is.False, "not 'Elders stay at home'");
+            Assert.That(why.Rows.First().Value, Is.EqualTo(ctx.Fmt.Coins(sim.State.People.Workers.Single(w => w.CitizenId == c.Id).Wage)), "their wage");
+
+            Assert.That(sim.Execute(new LetWorkerGo(sim.State.Clock.SimTime, b.Id)).Accepted, Is.True);
+            Assert.That(TownWords.Job(ViewKit2.Context(sim), c), Is.Not.EqualTo("Works at your flour mill"), "let go, they are no longer there");
+        }
+
+        [Test]
+        public void CitizenCard_ManagerRunsTheBusiness()
+        {
+            Simulation sim = Situations.Township();
+            Situations.SetCash(sim, 3_000_000_00);
+            int tile = sim.State.Land.Tiles.First(t => BusinessRules.Place(sim, t.Id) == RejectReason.None).Id;
+            Ok(sim, new FoundBusiness(sim.State.Clock.SimTime, "bakery", tile, 300_000_00, false));
+            long bakery = sim.State.Businesses.Businesses.Last().Id;
+            Ok(sim, new PostJob(sim.State.Clock.SimTime, HiringRules.ManagerPlace, false));
+            Applicant a = null;
+            for (int i = 0; i < 24 * 40 && a == null; i++)
+            {
+                sim.AdvanceTo(sim.State.Clock.SimTime + 3600);
+                a = sim.State.People.ApplicantsFor(HiringRules.ManagerPlace).FirstOrDefault(x => x.CitizenId != 0);
+            }
+            Assert.That(a, Is.Not.Null, "a townsperson applied for the manager's post");
+            if (sim.State.Businesses.Find(bakery).WorkerCitizen != 0 || sim.State.People.Workers.Any(w => w.Place == bakery && !w.IsManager))
+                Ok(sim, new LetWorkerGo(sim.State.Clock.SimTime, bakery));
+            Ok(sim, new HireManager(sim.State.Clock.SimTime, a.Id, bakery, OfferLevel.High));
+            Citizen c = sim.State.Citizens.Citizen(a.CitizenId);
+            Assert.That(c.Job, Is.EqualTo(CitizenJob.Business));
+            Assert.That(TownWords.Job(ViewKit2.Context(sim), c), Is.EqualTo("Runs your bakery"));
+        }
+
         private static void Ok(Simulation sim, Command c) { Assert.That(sim.Execute(c).Accepted, Is.True, c.GetType().Name + " " + sim.Preview(c).Reason); }
 
         // AC-14 (the plan shown; compared after 4 seasons in US-116): from the Menu to an open mill, every step in words.
