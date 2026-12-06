@@ -1,8 +1,8 @@
 # Sprint 35 build: the pass over every screen
 
-- **Build:** none made this sprint (the owner asks for a Development build when wanted). Use this list on the next build that contains Sprint 35 (from `main` after its pull request).
+- **Build:** the Phase 3.5 Development build (Sprint 38), made and installed by the owner on 2026-12-06 (commit not given). The Editor rows were checked earlier by scripted touch.
 - **Device:** iPhone 13, iOS version: not given
-- **Tested by / date:** not yet. The Editor rows were checked on 2026-12-04 in a copy of the Village bot town (scripted touch; the Township reached on the developer panel for the overlays).
+- **Tested by / date:** Device rows: the owner, 2026-12-06 (Sprint 38 build, ADR 0221). The Editor rows were checked on 2026-12-04 in a copy of the Village bot town (scripted touch; the Township reached on the developer panel for the overlays).
 - **How to install:** `how-to-build-ios.md`. Quit Xcode before building.
 
 ## Before you install: keep your town safe
@@ -35,9 +35,9 @@
 | 9 | Press and hold a green button | It presses in; releasing opens what it opens | | Editor ✓ (`s35-286-pressed.png`) |
 | 10 | An event card (and, if one rolls, an amber disaster card) | The card in the Sprint 34 skin, nothing spills; a disaster's frame and title amber | | Editor ✓ for an event (`s35-review-event-card.png`, Price boom); **no disaster rolled** (recoloured in Sprint 34, not yet seen) |
 | 11 | Settings → Your towns: switch towns | The town veil, its words readable | | Editor ✓ (`s35-review-town-veil.png`; **put up by script**: the test town has no second town) |
-| 12 | Judge the plates and locked tiles on the real screen, by day and at night | The plates look like part of the sheet, not stickers; the locked reason reads in sunlight | **Device only** | |
-| 13 | Developer panel → frame check at the default view | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms | **Device only** | |
-| 14 | Developer panel → **Golden replays** | ALL PASS (no sim change) | **Device only** | |
+| 12 | Judge the plates and locked tiles on the real screen, by day and at night | The plates look like part of the sheet, not stickers; the locked reason reads in sunlight | **Device only** | Owner ✓ 2026-12-06 |
+| 13 | Developer panel → frame check at the default view | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms | **Device only** | Owner ✓ 2026-12-06 (under the limits; figures not given) |
+| 14 | Developer panel → **Golden replays** | ALL PASS (no sim change) | **Device only** | Owner ✓ 2026-12-06 |
 
 ## What to report
 
