@@ -1388,7 +1388,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 39 · 9–15 Dec 2026 · Phase 4 · Town & City (4A: the Phase 4 plan; specs 036 and 037)
 
-- **Status:** Plan check done and approved (ADR 0226, 0227; owner 2026-12-09); spec 036 approved (owner, 2026-12-09, G1–G7); spec 037 written (G1–G6 and G5b closed one per message), in review; the stories of both specs broken into tasks
+- **Status:** Plan check done and approved (ADR 0226, 0227; owner 2026-12-09); spec 036 approved (owner, 2026-12-09, G1–G7); spec 037 approved (owner, 2026-12-09, G1–G6 and G5b); the stories of both specs broken into tasks
 - **Branch:** `sprint/39-phase-4-plan`, from `main` after PR #51 (`5ea4f2cf`)
 - **Goal:** The Phase 4 plan (ADR 0226, 0227); specs 036 and 037 written and approved.
 - **Points:** —

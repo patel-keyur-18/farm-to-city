@@ -1,6 +1,6 @@
 # 037. Houses upward: flats in the pucca house, floor rents, builders' floors, shop-houses, farmland that pays and the bungalow
 
-- Status: In review
+- Status: Approved (owner, 2026-12-09; G1–G6 and G5b closed one per message; ADR 0226; previewed as artifacts that look exactly like the game before any UI code)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: City building (building upgrades, rent, builders), Economy (local demand, supermarket orders, the vegetable stall), Livestock (the milk round), The founder (the home ladder), Roadmap (Phase 4A)
