@@ -113,3 +113,10 @@ crashlytics-build.properties
 
 # Editor captures for reviewing screens (capture_game_view saves inside Assets only)
 /unity/FarmToCity/[Aa]ssets/_Captures*
+
+# Unity's crash-recovery copies of unsaved scenes
+/unity/FarmToCity/[Aa]ssets/_Recovery/
+/unity/FarmToCity/[Aa]ssets/_Recovery.meta
+
+# graphify knowledge graph: derived from the code, rebuilt with /graphify
+graphify-out/
