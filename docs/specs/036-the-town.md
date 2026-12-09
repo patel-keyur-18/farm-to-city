@@ -1,6 +1,6 @@
 # 036. The Town: the gate, the secondary school, the Town ring, land uses and the industrial estate
 
-- Status: In review (G1–G7 closed one per message with the owner, 2026-12-09; ADR 0226; previewed as artifacts that look exactly like the game before any UI code)
+- Status: Approved (owner, 2026-12-09; G1–G7 closed one per message; ADR 0226; previewed as artifacts that look exactly like the game before any UI code)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Player journey and eras (the Town), City building (zoning, land uses, building), Community and civic services (education), Governance and public finance (the treasury's fees), Roadmap (Phase 4A)

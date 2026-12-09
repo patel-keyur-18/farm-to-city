@@ -41,14 +41,14 @@
 | S27 | 6 Sep – 3 Oct 2027 (4 weeks, ADR 0107 §11) | 3 | The Phase 3 playtest from a town just past the Village, tuning and the gate decision (F10.3). **Closed 2026-11-24 (ADR 0171): the owner's parallel play, findings ad hoc.** | 6 + fixes | Phase 4's, if the owner says | Fixes only |
 | S39 | 9–15 Dec 2026 | 4A | The Phase 4 plan (ADR 0226, 0227); specs 036 and 037 written and approved. | — | 036, 037 | No |
 | S40 | 16–22 Dec 2026 | 4A | `Fixed` at City-scale money (US-298); the F21.4 bugs (US-299); the first device build and the memory gauge (US-300); the Town ring (US-301). | 18 | 038, 039 | Yes: Development (the memory gauge, frame time) |
-| S41 | 23–29 Dec 2026 | 4A | Land uses, the town boundary, the CLU fee, the industrial estate and the buffer rule (US-302); the two-storey pucca house, floor rents and builders' floors (US-303). | 16 | 040, 041 | No |
+| S41 | 23–29 Dec 2026 | 4A | Land uses, the town boundary, the CLU fee, the industrial estate and the buffer rule (US-302); the two-storey pucca house, floor rents and builders' floors (US-303). | 21 | 040, 041 | No |
 | S42 | 30 Dec 2026 – 5 Jan 2027 | 4A | The rice and oil mill (US-304) and the construction firm (US-305), the Township's employers; roads between areas, petitions, upkeep and wear (US-306). | 24 | 042, 043 | Yes |
 | S43 | 6–12 Jan 2027 | 4A | Truck transport (US-161) and the bus company (US-307); bonds, municipal loans and the credit rating (US-166); sales tax and the tax ceiling (US-308). | 21 | 044 | No |
 | S44 | 13–19 Jan 2027 | 4A | The highway tier (US-309); town bonds for you (US-163); elections and the council mood (US-164); losing, the rival chair and no-confidence (US-310). | 22 | — | Yes |
 | S45 | 20–26 Jan 2027 | 4A | Tenders, the conflict score and scandal (US-167); protests and council votes (US-311); the food processing plant (US-162); pollution and noise (US-312). | 21 | — | No |
 | S46 | 27 Jan – 2 Feb 2027 | 4A | The secondary school (US-313); the Town unlock (US-104); police and the fire station (US-314); the treatment and sewage plants (US-315). | 23 | — | Yes |
 | S47 | 3–9 Feb 2027 | 4A | The hardware store (US-316); the private clinic (US-317); river floods, the embankment and recession (US-318); the hotel and tourism (US-319); the dairy farm and the third shed (US-320). | 23 | — | No |
-| S48 | 10–16 Feb 2027 | 4A | The holding (US-321); scholarships (US-322); the founder's bungalow (US-323); shop-houses (US-324); farmland that pays (US-325). | 21 | — | Yes |
+| S48 | 10–16 Feb 2027 | 4A | The holding (US-321); scholarships (US-322); the founder's bungalow (US-323); shop-houses (US-324); farmland that pays (US-325). | 26 | — | Yes |
 | S49 | 17–23 Feb 2027 | 4A | Who works the plough and the tractor (US-326); the yard sheet and polish (US-327); traffic (US-328); the tailor and the carpenter (US-329, Could); recycling (US-330, Could). | 19 | — | Yes: Development |
 | S50 | 24 Feb – 2 Mar 2027 | 4A | The 4A exploit checks and balance (US-331); the Town playtest town and the Release build (US-332); the Coulds: tractor hire and own cold store (US-333), sharecropping and breed improvement (US-334), pensions and strikes (US-335). | 23 | — | Yes: Release (the playtest) |
 | S51–S54 | 3–30 Mar 2027 (4 weeks) | 4A | The Town playtest from a town at about day 140, tuning and the Town gate decision (US-336, US-337). | 6 + fixes | 4B's, if the gate allows | Fixes only |
@@ -1388,7 +1388,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 39 · 9–15 Dec 2026 · Phase 4 · Town & City (4A: the Phase 4 plan; specs 036 and 037)
 
-- **Status:** Plan check done and approved (ADR 0226, 0227; owner 2026-12-09); specs 036 and 037 next, after the owner's review of the plan
+- **Status:** Plan check done and approved (ADR 0226, 0227; owner 2026-12-09); spec 036 approved (owner, 2026-12-09, G1–G7); spec 037 written (G1–G6 and G5b closed one per message), in review; the stories of both specs broken into tasks
 - **Branch:** `sprint/39-phase-4-plan`, from `main` after PR #51 (`5ea4f2cf`)
 - **Goal:** The Phase 4 plan (ADR 0226, 0227); specs 036 and 037 written and approved.
 - **Points:** —
@@ -1441,7 +1441,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - **Status:** To do
 - **Branch:** `sprint/41-…`, made fresh from `main` after the previous sprint's pull request is merged
 - **Goal:** Land uses, the town boundary, the CLU fee, the industrial estate and the buffer rule (US-302); the two-storey pucca house, floor rents and builders' floors (US-303).
-- **Points:** 16
+- **Points:** 21 (US-303 re-pointed from 8 to 13 by spec 037)
 - **Specs for the owner to review:** 040, 041
 - **Device build:** No
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
@@ -1449,7 +1449,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
 | US-302 | Land uses, the town boundary, the CLU fee, the industrial estate and the buffer rule | [F15.3](features/F15.3-zoning-and-land-value.md) | 8 | Must | To do |
-| US-303 | The two-storey pucca house, floor rents, builders' floors | [F15.8](features/F15.8-building-upgrades-and-overlays.md) | 8 | Must | To do |
+| US-303 | The two-storey pucca house, floor rents, builders' floors | [F15.8](features/F15.8-building-upgrades-and-overlays.md) | 13 | Must | To do |
 
 **Sprint end checklist**
 
@@ -1628,7 +1628,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - **Status:** To do
 - **Branch:** `sprint/48-…`, made fresh from `main` after the previous sprint's pull request is merged
 - **Goal:** The holding (US-321); scholarships (US-322); the founder's bungalow (US-323); shop-houses (US-324); farmland that pays (US-325).
-- **Points:** 21
+- **Points:** 26 (US-325 re-pointed from 3 to 8 by spec 037)
 - **Specs for the owner to review:** —
 - **Device build:** Yes
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
@@ -1639,7 +1639,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | US-322 | Scholarships and locally trained professionals | [F14.1](features/F14.1-school-and-literacy.md) | 5 | Should | To do |
 | US-323 | The founder's bungalow | [F15.8](features/F15.8-building-upgrades-and-overlays.md) | 3 | Should | To do |
 | US-324 | Shop-houses | [F15.3](features/F15.3-zoning-and-land-value.md) | 5 | Should | To do |
-| US-325 | Farmland that pays | [F15.3](features/F15.3-zoning-and-land-value.md) | 3 | Should | To do |
+| US-325 | Farmland that pays | [F15.3](features/F15.3-zoning-and-land-value.md) | 8 | Should | To do |
 
 **Sprint end checklist**
 
