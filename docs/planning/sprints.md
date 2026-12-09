@@ -1398,7 +1398,9 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 **Order of work:** the session routine → the plan check, fifteen gaps closed one per message (ADR 0226 G1–G15) → the plan approved → ADR 0226 and 0227, the GDD, `epics.md`, the feature files, this file, `STATUS.md` and CLAUDE.md in one commit → the owner's review → spec 036 → spec 037, each with its gaps closed one per message before it is final.
 
-**Definition of Ready for Sprint 40:** specs 036 approved; US-298 to US-301's acceptance criteria name their tests; the memory gauge's steps written into the checklist.
+**Independent review (Opus 5.5, high effort, 2026-12-09):** 1 blocker, 9 important, 4 minor findings; all fixed except one flagged to the owner. Fixed: Sprint 40's Definition of Ready (US-298 to US-300's tasks with named tests, the draft checklist `s40-phase-4a-foundations.md` with the memory gauge's steps; the no-spec stories' placeholders dated); the Town gate check at the end of the treasury's close, the builders where they run today; spec 036's schema split (29 ring, 30 with the flats, Sprint 46's fields later); spec 037's move-out rent (lost only with relatives), the bungalow's parts summing to 9,00,000 (fittings 3,75,000), the road-front score (+0.10), the house tax per flat paid by the owner, the milk round in spec 014's units, the never-cut list; spec 036's land uses for the bakery and dairy, pitches exempt, the in-plan land value part (+0.10), the buffer read on built tiles, both builders' fees; feature and epic point totals; stale GDD, CLAUDE.md, ADR 0019, epics and STATUS lines; test and command names. **Flagged:** a let shop's rent (5,500 earns what the two flats it replaces would; spec 037 §10).
+
+**Definition of Ready for Sprint 40:** spec 036 approved; US-298 to US-301's acceptance criteria name their tests; the memory gauge's steps written into the checklist.
 
 **Sprint end checklist**
 

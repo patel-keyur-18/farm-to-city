@@ -65,11 +65,12 @@ From the Township, every parcel has one **use**:
 | --- | --- | --- |
 | **Agricultural** (the default) | every field, in or out of the town plan | crops, orchards, sheds, stores, hands' huts, the dairy farm (spec 043), the flour mill (a village chakki) |
 | **Residential** | inside the town plan (§3.3) | homes; shops only through shop-houses (spec 037) |
-| **Commercial** | inside the town plan | shops, the restaurant, tuition, the hotel, the private clinic, the hardware store, the bus company's office |
+| **Commercial** | inside the town plan | shops (the vegetable stall, tea stall, sweet shop, kirana), the bakery, the dairy, the restaurant, tuition, the hotel, the private clinic, the hardware store, the bus company's office |
 | **Industrial** | your own parcel that passes the buffer rule (§3.4), or an estate plot (§3.5) | the rice and oil mill, the construction yard, the truck depot, the food plant, a new brick kiln |
 
 - A **new** business is founded only on a parcel of its kind's use (`businesses.json` gains `use` per kind). The founding sheet lists only parcels it may use, and a refused parcel says why ("This field is agricultural: change its use to commercial for 12,400").
-- **Built before the town plan:** every building and business standing when the Township's plan is first drawn (or, for a town already past the Township when save schema 29 loads, at the load) is marked `BeforePlan`. It keeps working, is sold with its acre, and is never asked to move. It can't be expanded or rebuilt in a different kind there; a second of its kind (a branch) follows today's rules on land of the right use. Its sheet says "Built before the town plan".
+- **Built before the town plan:** every building and business standing when the Township's plan is first drawn (or, for a town already past the Township when save schema 30 loads, at the load) is marked `BeforePlan`. It keeps working, is sold with its acre, and is never asked to move. It can't be expanded or rebuilt in a different kind there; a second of its kind (a branch) follows today's rules on land of the right use. Its sheet says "Built before the town plan".
+- **Pitches** in the village square (spec 017) are not parcels and take no use: a shop on a pitch is founded and run as today.
 - **Spec 024's zones carry over:** a parcel zoned Residential stays residential; Agricultural stays agricultural. Commercial, cut in US-142, returns as a use.
 
 ### 3.3 The town plan and the change-of-land-use fee (G3, US-302)
@@ -77,11 +78,12 @@ From the Township, every parcel has one **use**:
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | The plan at the Township | The council's plan (the boundary) is drawn around the built-up area: every tile with a home or a business, the village centre, the old village's houses, and **every tile touching those** (side or corner). Roads and the river are neither in nor out | |
-| An older town | A save past the Township when schema 29 loads gets its plan drawn at the load by the same rule | |
+| An older town | A save past the Township when schema 30 loads gets its plan drawn at the load by the same rule | |
 | Widening | As chair, **Widen the town plan** on any tile touching the plan (yours or not): a card shows the tile, its land value, and **your share of the gain** if it is yours (spec 041's conflict score counts it). It costs the treasury nothing and takes effect at once | |
+| In the plan | A tile inside the plan gains a land value part `landUse.inPlanValue` (spec 024 §3.2's parts; its own *Why?* row: "In the town plan: it can be built on"). **Your share** on the widen card is that part on your parcel's land value | +0.10 |
 | Never shrinks | over a built tile. A tile with nothing built may be taken out by the chair | |
 | In opposition | The rival chair widens by its style (spec 041): the builder widely, the populist near homes, the tax-cutter rarely | |
-| Inside the plan | A builder buys a for-sale parcel there and pays the fee itself (into the treasury); your own parcel is built on only once you change its use | |
+| Inside the plan | A builder buys a for-sale parcel there and pays the fee itself (into the treasury), and ADR 0122's 2% permit fee on each home it builds as today: both apply; your own parcel is built on only once you change its use | |
 | Outside the plan | Fields stay fields: builders never buy there; you may still farm, plant, build sheds | |
 | The fee | **10%** of the parcel's land value at the change (`landUse.feeRate`, 0–25%), to the treasury as **Land-use fees** (an income account). Agricultural → anything costs it; anything → agricultural is free (and only with nothing built of the other use) | 10% |
 | On your parcel | The fee is a tap card (cash before and after, what the use allows); it **adds to the parcel's book value** (part of what the land cost to develop), not an expense | |
@@ -89,7 +91,7 @@ From the Township, every parcel has one **use**:
 
 ### 3.4 The buffer rule and ready plots (G4, US-302)
 
-- **The buffer:** no tile of an industrial parcel may **touch** (side or corner) a tile with a home (yours, a hand's hut, a builder's home, the old village's houses) or the school, secondary school or clinic. A road, lane, tree belt, field, scrub or river tile between is enough. **It works both ways:** you can't make a parcel residential beside an industrial one, and builders never build or add a floor there. Buildings from before the plan are left as they are (the kiln by the houses stays). A refused card names the tile that blocks it ("Kamla's house touches this acre: leave a field or a road between").
+- **The buffer:** no tile of an industrial parcel may **touch** (side or corner) a tile with a home (yours, a hand's hut, a builder's home, the old village's houses) or the school, secondary school or clinic. A road, lane, tree belt, field, scrub or river tile between is enough. **It works both ways:** you can't make a parcel residential beside an industrial one, and builders never build or add a floor there. Buildings from before the plan are left as they are (the kiln by the houses stays). The rule reads the **built** tile, not the whole parcel: an empty residential parcel may lie beside an industrial one, but no home is ever built on a tile touching it (ADR 0226 §10.3's "never touches a residential acre" read this way, so a zoned but empty acre never blocks the estate). A refused card names the tile that blocks it ("Kamla's house touches this acre: leave a field or a road between").
 - **A ready plot:** each industrial kind's needs come from content; a business is **founded only on a ready plot**. The plot card shows the checklist, each missing item with its next step ("No power: the grid's reach ends 300 m away. Extend it from Utilities").
 
 | Kind | Road | Power | Water |
@@ -170,7 +172,7 @@ Nothing is torn down or moved; no tax, rent or grant changes at the unlock (spec
 
 ### 3.10 Processing order
 
-`Civic` (spec 023 §3.10) at each close: the secondary school's pupils and finishers, then the Town gate check (after the treasury's close, so the surplus goal reads the closed season). Hourly: the school's build timer. The plan, uses, buffer and readiness are checked when a command asks; nothing about them runs on a clock.
+`Civic` (spec 023 §3.10) at each close: the secondary school's pupils and finishers. **The Town gate check runs at the end of the treasury's close** (spec 021 §3.10, after payment), so the surplus goal reads the season just closed; the Township's gate check stays where it is. Hourly: the school's build timer. The plan, uses, buffer and readiness are checked when a command asks; nothing about them runs on a clock.
 
 ## 4. Data
 
@@ -181,6 +183,7 @@ Nothing is torn down or moved; no tax, rent or grant changes at the unlock (spec
 | `map.json` | `width`, `height` | int | 32, 24 | | the new tiles appended with `x`, `y`; every coordinate in the 32 × 24 frame; `ringTwoFromId` 432 |
 | `map.json` | the estate's parcels | parcel | 6–8 | | `use: industrial`, `estate: true`, `ready: true` |
 | `town.json` | `landUse.feeRate` | Fixed | 0.10 | 0–0.25 | §3.3 |
+| `town.json` | `landUse.inPlanValue` | Fixed | 0.10 | 0–0.30 | §3.3, a land value part |
 | `town.json` | `estate.leaseYield` | Fixed | 0.025 | 0.01–0.05 | §3.5 |
 | `town.json` | `secondary.cost`, `share`, `buildHours`, `upkeep` | long, Fixed, int, long | 2,40,000; 0.40; 96; 4,000 | | §3.6 |
 | `town.json` | `secondary.reach`, `capacity`, `pupilsPerTeacher`, `minTeachers`, `years`, `ageMin`, `ageMax` | | 3,000 m; 120; 30; 2; 4; 14; 17 | | §3.6 |
@@ -191,7 +194,7 @@ Nothing is torn down or moved; no tax, rent or grant changes at the unlock (spec
 | `eras.json` | `town` | era | `{ "townGate": true }` | | |
 | strings | the land uses, the plan, the fee, the buffer, readiness, the estate, the school, *Jobs in town*, the gate, the letter | | | | previewed first |
 
-**New or changed state** (save schema **29**, a migration and a fixture `schema29-town`, every older schema loads):
+**New or changed state** (save schema **29** in Sprint 40 for US-301: the ring's tiles and their locks, a migration and a fixture `schema29-town`; US-302's fields join schema **30** in Sprint 41 with spec 037's flats (fixture `schema30-flats`); US-313's and US-104's fields join the schema current in Sprint 46, each hashed once used; every older schema loads):
 
 | Entity | Field | Type | Notes |
 | --- | --- | --- | --- |
@@ -258,8 +261,8 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
 | AC-1 | Given a save of schema 28, when it loads, then the map is 32 × 24, tiles 0–431 keep their ids and land, the new 336 tiles are locked, and every older schema still loads | `TownRingTests.Migration`, `MigrationTests.Schema29_Town` |
-| AC-2 | Given the Township, when a command tries to buy, sow or build on a ring-two tile, then it is refused `Locked`; after `EraUnlocked(town)` it is accepted | `TownRingTests.LockedUntilTown` |
-| AC-3 | Given the Township's first close on schema 29, then the town plan holds every built tile and every tile touching one, and no other | `TownPlanTests.DrawnAtTownship` |
+| AC-2 | Given the Township, when a command tries to buy, sow or build on a ring-two tile, then it is refused `LandClosed` (as the first ring's tiles were); after `EraUnlocked(town)` it is accepted | `TownRingTests.LockedUntilTown` |
+| AC-3 | Given the Township's first close on schema 30, then the town plan holds every built tile and every tile touching one, and no other | `TownPlanTests.DrawnAtTownship` |
 | AC-4 | Given a field inside the plan, when you change its use to residential, then 10% of its land value moves to Land-use fees and the parcel's book value rises by the same; outside the plan it is refused `NotInPlan` | `LandUseTests.FeeAndBookValue`, `LandUseTests.OutsidePlan` |
 | AC-5 | Given a for-sale field outside the plan, when families are turned away, then builders never buy it; inside the plan they buy it and pay the fee | `TownPlanTests.BuildersOnlyInside` |
 | AC-6 | Given an industrial parcel, when any of its tiles touches a home or school tile (side or corner), then zoning it industrial is refused `BufferTouches` naming the tile, and the reverse (residential beside industrial) too; a field between allows it | `BufferTests.TouchRule`, `BufferTests.BothWays` |
@@ -267,14 +270,14 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 | AC-8 | Given an industrial parcel without power, when you found a rice and oil mill, then it is refused `PlotNotReady` naming power; with road, power and water it is accepted; a truck depot needs only a road | `ReadyPlotTests.Needs` |
 | AC-9 | Given a business kind, when you found it on a parcel of another use, then it is refused `WrongUse` | `LandUseTests.WrongUse` |
 | AC-10 | Given the Town, when you lease an estate plot, then 2.5% of its land value is paid at each close upfront, it ends at a close, and every estate plot is ready for every industrial kind | `EstateTests.Lease`, `EstateTests.Ready` |
-| AC-11 | Given the chair, when you widen the plan with your own field, then the card's share equals your field's land value gain and the event carries it; not the chair, it is refused | `TownPlanTests.WidenShare` |
+| AC-11 | Given the chair, when you widen the plan with your own field, then the field's land value gains the in-plan part (+0.10), the card's share equals that gain and the event carries it; not the chair, it is refused | `TownPlanTests.WidenShare` |
 | AC-12 | Given the secondary school's share paid, when 96 h pass, then it opens with at least 2 district teachers; pupils aged 14–17 who finished primary enrol up to 120 by distance then id; after 4 seasons each holds Secondary | `SecondarySchoolTests.Build`, `SecondarySchoolTests.Pupils`, `SecondarySchoolTests.Finish` |
 | AC-13 | Given a citizen with Secondary, then outside pay is 20% over a literate citizen's and land value within 3,000 m gains 0.06 | `SecondarySchoolTests.Effects` |
 | AC-14 | Given households of yours, builders' tenants, the family with a member *At home*, and the cohort, then *Jobs in town* counts town jobs over adults 18–59 less *At home* and pupils, leaves the cohort out, and outside work isn't a job | `JobsInTownTests.Counts` |
 | AC-15 | Given every goal met, when the close runs, then `EraUnlocked(town)` fires once, the ring opens, the estate opens, the first election is set one season later, the title reads Mayor, the letter and celebration list what opens from content; nothing moves or changes price | `TownTests.Unlock`, `TownTests.UnlockOrder` |
 | AC-16 | Given a surplus at one close and an unpaid department at the next, then the surplus goal is not met; two closes in surplus with all paid meet it | `TownTests.Surplus` |
 | AC-17 | Given `TownBot` and its saver on 200 seeds, then the Town at a median of day 150–180 and about 200–220, every order of the goals reachable, never stuck | `GateTests.Town` (category Balance) |
-| AC-18 | Given every sheet and card of this spec at 80, 100 and 125% text, then none clips, and every number has a *Why?* | `SheetLayoutCheck`, `WhyCoverageTests` |
+| AC-18 | Given every sheet and card of this spec at 80, 100 and 125% text, then none clips, and every number has a *Why?* | `SheetLayoutCheck`, `WhyTests.EveryNumberHasWhy` |
 | AC-19 | Given the most crowded view after the Town ring opens, then the render statistics grow by at most 10% against the last reading | `RenderStats` (US-101), recorded |
 
 ## 9. Balancing hooks
@@ -321,7 +324,7 @@ Rendered in the realistic style (ADR 0180), previewed first, sizes checked again
 | --- | --- | --- | --- |
 | The far bank's forest and fields | tiles | | scenery, coarse meshes like the hills (ADR 0184) |
 | The estate's wall, gate and empty plots | tiles and 1 gate picture | | |
-| The tree belt | tiles | | shared with spec 037's green belts |
+| The tree belt | tiles | | |
 | The bus stand and truck stop (drawn, idle until spec 039) | 1 each | | |
 | The secondary school | 1 | being built, open | on its fixed plot |
 | The *Land use* overlay | drawn as one mesh like the others (ADR 0133) | | no new sprite |
