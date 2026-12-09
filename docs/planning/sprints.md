@@ -3,6 +3,8 @@
 > 1-week sprints (ADR 0025). Each sprint: at most 2 specs for the owner to review and 1 device build; ends with a test checklist (when there is a build) and one pull request that the owner merges. Dates are planned and shift if a sprint carries over. Phases 2–5 are planned in detail at the start of each phase (ADR 0019). Phase 2's specs are reviewed two per sprint, each a sprint before its code, with the owner's enhancements first (ADR 0057); points for Sprints 12–18 come from the feature files and are re-pointed when each spec is written.
 >
 > **Notes:** Story points show relative size only; the real capacity limit is the owner's review and device-testing time. Phase 1 features start in Phase 0 sprints as soon as their spec is approved, because most don't need Unity. Phase 0's exit gate is still checked at the end of Sprint 3. Corrections from the pre-implementation audit are recorded in ADR 0027.
+>
+> **From Phase 4 (ADR 0226 §2):** 1-week sprints, at most 2 specs a sprint, each approved a sprint before its code. Phase 4 runs in two halves: 4A (the Town, Sprints 39–54, ending with the Town gate) and 4B (the City, planned in its first sprint).
 
 ## Overview
 
@@ -37,6 +39,19 @@
 | S25 | 9–22 Aug 2027 (2 weeks) | 3 | Invoices, managers, sell or expand, investors and buy-outs (F12.5, F12.6); the tuition centre, tempo and restaurant (F12.7); benefits and night shifts (US-258). | 39 | 029 | Yes |
 | S26 | 23 Aug – 5 Sep 2027 (2 weeks) | 3 | The Chronicle, the Almanac and citizen stories (F16.3, F16.4); the Phase 3 exploit checks (US-248); the playtest town and the Release build (US-249); your kirana, marketing and khata (US-260); supervisors, associations, conflicts and accidents (US-259, Could). | 31 | — | Yes: Development, then Release |
 | S27 | 6 Sep – 3 Oct 2027 (4 weeks, ADR 0107 §11) | 3 | The Phase 3 playtest from a town just past the Village, tuning and the gate decision (F10.3). **Closed 2026-11-24 (ADR 0171): the owner's parallel play, findings ad hoc.** | 6 + fixes | Phase 4's, if the owner says | Fixes only |
+| S39 | 9–15 Dec 2026 | 4A | The Phase 4 plan (ADR 0226, 0227); specs 036 and 037 written and approved. | — | 036, 037 | No |
+| S40 | 16–22 Dec 2026 | 4A | `Fixed` at City-scale money (US-298); the F21.4 bugs (US-299); the first device build and the memory gauge (US-300); the Town ring (US-301). | 18 | 038, 039 | Yes: Development (the memory gauge, frame time) |
+| S41 | 23–29 Dec 2026 | 4A | Land uses, the town boundary, the CLU fee, the industrial estate and the buffer rule (US-302); the two-storey pucca house, floor rents and builders' floors (US-303). | 21 | 040, 041 | No |
+| S42 | 30 Dec 2026 – 5 Jan 2027 | 4A | The rice and oil mill (US-304) and the construction firm (US-305), the Township's employers; roads between areas, petitions, upkeep and wear (US-306). | 24 | 042, 043 | Yes |
+| S43 | 6–12 Jan 2027 | 4A | Truck transport (US-161) and the bus company (US-307); bonds, municipal loans and the credit rating (US-166); sales tax and the tax ceiling (US-308). | 21 | 044 | No |
+| S44 | 13–19 Jan 2027 | 4A | The highway tier (US-309); town bonds for you (US-163); elections and the council mood (US-164); losing, the rival chair and no-confidence (US-310). | 22 | — | Yes |
+| S45 | 20–26 Jan 2027 | 4A | Tenders, the conflict score and scandal (US-167); protests and council votes (US-311); the food processing plant (US-162); pollution and noise (US-312). | 21 | — | No |
+| S46 | 27 Jan – 2 Feb 2027 | 4A | The secondary school (US-313); the Town unlock (US-104); police and the fire station (US-314); the treatment and sewage plants (US-315). | 23 | — | Yes |
+| S47 | 3–9 Feb 2027 | 4A | The hardware store (US-316); the private clinic (US-317); river floods, the embankment and recession (US-318); the hotel and tourism (US-319); the dairy farm and the third shed (US-320). | 23 | — | No |
+| S48 | 10–16 Feb 2027 | 4A | The holding (US-321); scholarships (US-322); the founder's bungalow (US-323); shop-houses (US-324); farmland that pays (US-325). | 26 | — | Yes |
+| S49 | 17–23 Feb 2027 | 4A | Who works the plough and the tractor (US-326); the yard sheet and polish (US-327); traffic (US-328); the tailor and the carpenter (US-329, Could); recycling (US-330, Could). | 19 | — | Yes: Development |
+| S50 | 24 Feb – 2 Mar 2027 | 4A | The 4A exploit checks and balance (US-331); the Town playtest town and the Release build (US-332); the Coulds: tractor hire and own cold store (US-333), sharecropping and breed improvement (US-334), pensions and strikes (US-335). | 23 | — | Yes: Release (the playtest) |
+| S51–S54 | 3–30 Mar 2027 (4 weeks) | 4A | The Town playtest from a town at about day 140, tuning and the Town gate decision (US-336, US-337). | 6 + fixes | 4B's, if the gate allows | Fixes only |
 
 ## Sprint 0 · 19–25 Oct 2026 · Phase 0
 
@@ -1370,4 +1385,353 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - **Goal:** one device read of everything since ADR 0198: the UI skin and icons, the pass over every screen, names, the loader, the founder's home, people indoors and the founder's family (save schema 28).
 - **Points:** 0 built (the plan check proposed US-296 build and checklist, 4, and US-297 the phone's read, 3; the owner did both himself and no checklist was written)
 - **Device build:** Development, made and installed by the owner (commit not given)
+
+## Sprint 39 · 9–15 Dec 2026 · Phase 4 · Town & City (4A: the Phase 4 plan; specs 036 and 037)
+
+- **Status:** Plan check done and approved (ADR 0226, 0227; owner 2026-12-09); spec 036 approved (owner, 2026-12-09, G1–G7); spec 037 approved (owner, 2026-12-09, G1–G6 and G5b); the stories of both specs broken into tasks
+- **Branch:** `sprint/39-phase-4-plan`, from `main` after PR #51 (`5ea4f2cf`)
+- **Goal:** The Phase 4 plan (ADR 0226, 0227); specs 036 and 037 written and approved.
+- **Points:** —
+- **Specs for the owner to review:** 036, 037
+- **Device build:** No
+- **Milestone and labels:** `Phase 4 · Town & City`; `type:adr`, `type:spec`; `area:sim`, `area:content`, `area:ui`, `area:tooling`; `documentation`
+
+**Order of work:** the session routine → the plan check, fifteen gaps closed one per message (ADR 0226 G1–G15) → the plan approved → ADR 0226 and 0227, the GDD, `epics.md`, the feature files, this file, `STATUS.md` and CLAUDE.md in one commit → the owner's review → spec 036 → spec 037, each with its gaps closed one per message before it is final.
+
+**Independent review (Opus 5.5, high effort, 2026-12-09):** 1 blocker, 9 important, 4 minor findings; all fixed except one flagged to the owner. Fixed: Sprint 40's Definition of Ready (US-298 to US-300's tasks with named tests, the draft checklist `s40-phase-4a-foundations.md` with the memory gauge's steps; the no-spec stories' placeholders dated); the Town gate check at the end of the treasury's close, the builders where they run today; spec 036's schema split (29 ring, 30 with the flats, Sprint 46's fields later); spec 037's move-out rent (lost only with relatives), the bungalow's parts summing to 9,00,000 (fittings 3,75,000), the road-front score (+0.10), the house tax per flat paid by the owner, the milk round in spec 014's units, the never-cut list; spec 036's land uses for the bakery and dairy, pitches exempt, the in-plan land value part (+0.10), the buffer read on built tiles, both builders' fees; feature and epic point totals; stale GDD, CLAUDE.md, ADR 0019, epics and STATUS lines; test and command names. **Flagged:** a let shop's rent (5,500 earns what the two flats it replaces would; spec 037 §10).
+
+**Definition of Ready for Sprint 40:** spec 036 approved; US-298 to US-301's acceptance criteria name their tests; the memory gauge's steps written into the checklist.
+
+**Sprint end checklist**
+
+- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
+- [ ] `STATUS.md`, feature files and this file updated
+- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+
+
+## Sprint 40 · 16–22 Dec 2026 · Phase 4 · Town & City (4A: Phase 4A)
+
+- **Status:** To do
+- **Branch:** `sprint/40-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Goal:** `Fixed` at City-scale money (US-298); the F21.4 bugs (US-299); the first device build and the memory gauge (US-300); the Town ring (US-301).
+- **Points:** 18
+- **Specs for the owner to review:** 038, 039
+- **Device build:** Yes: Development (the memory gauge, frame time)
+- **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-298 | `Fixed` at City-scale money, and the rich-town test | [F20.1](features/F20.1-balancer-and-health-checks.md) | 5 | Must | To do |
+| US-299 | The F21.4 bugs: two pop-ups, the kiln queue, taps on tall pictures, the Crime line | [F21.4](features/F21.4-graphics-redesign.md) | 5 | Must | To do |
+| US-300 | The first device build and the memory gauge | [F20.1](features/F20.1-balancer-and-health-checks.md) | 3 | Must | To do |
+| US-301 | The Town ring | [F15.5](features/F15.5-roads-highway-and-hills.md) | 5 | Must | To do |
+
+**If it runs over,** US-301 moves to Sprint 41 (the ring is needed by the Town unlock in Sprint 46). Never cut: US-298, US-300.
+
+**Sprint end checklist**
+
+- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
+- [ ] Test checklist with device-only rows marked (when there is a build)
+- [ ] `STATUS.md`, feature files and this file updated
+- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+
+
+## Sprint 41 · 23–29 Dec 2026 · Phase 4 · Town & City (4A: Phase 4A)
+
+- **Status:** To do
+- **Branch:** `sprint/41-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Goal:** Land uses, the town boundary, the CLU fee, the industrial estate and the buffer rule (US-302); the two-storey pucca house, floor rents and builders' floors (US-303).
+- **Points:** 21 (US-303 re-pointed from 8 to 13 by spec 037)
+- **Specs for the owner to review:** 040, 041
+- **Device build:** No
+- **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-302 | Land uses, the town boundary, the CLU fee, the industrial estate and the buffer rule | [F15.3](features/F15.3-zoning-and-land-value.md) | 8 | Must | To do |
+| US-303 | The two-storey pucca house, floor rents, builders' floors | [F15.8](features/F15.8-building-upgrades-and-overlays.md) | 13 | Must | To do |
+
+**Sprint end checklist**
+
+- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
+- [ ] Test checklist with device-only rows marked (when there is a build)
+- [ ] `STATUS.md`, feature files and this file updated
+- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+
+
+## Sprint 42 · 30 Dec 2026 – 5 Jan 2027 · Phase 4 · Town & City (4A: Phase 4A)
+
+- **Status:** To do
+- **Branch:** `sprint/42-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Goal:** The rice and oil mill (US-304) and the construction firm (US-305), the Township's employers; roads between areas, petitions, upkeep and wear (US-306).
+- **Points:** 24
+- **Specs for the owner to review:** 042, 043
+- **Device build:** Yes
+- **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-304 | The rice and oil mill | [F12.8](features/F12.8-town-businesses.md) | 8 | Must | To do |
+| US-305 | The construction firm | [F12.8](features/F12.8-town-businesses.md) | 8 | Must | To do |
+| US-306 | Roads between areas: petitions, upkeep, renewal and wear | [F15.5](features/F15.5-roads-highway-and-hills.md) | 8 | Must | To do |
+
+**Sprint end checklist**
+
+- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
+- [ ] Test checklist with device-only rows marked (when there is a build)
+- [ ] `STATUS.md`, feature files and this file updated
+- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+
+
+## Sprint 43 · 6–12 Jan 2027 · Phase 4 · Town & City (4A: Phase 4A)
+
+- **Status:** To do
+- **Branch:** `sprint/43-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Goal:** Truck transport (US-161) and the bus company (US-307); bonds, municipal loans and the credit rating (US-166); sales tax and the tax ceiling (US-308).
+- **Points:** 21
+- **Specs for the owner to review:** 044
+- **Device build:** No
+- **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-161 | Truck transport | [F17.2](features/F17.2-transport-and-logistics.md) | 5 | Must | To do |
+| US-307 | The bus company | [F17.2](features/F17.2-transport-and-logistics.md) | 5 | Must | To do |
+| US-166 | Bonds, municipal loans and the credit rating | [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md) | 8 | Must | To do |
+| US-308 | Sales tax and the tax ceiling | [F15.2](features/F15.2-taxes-and-policies.md) | 3 | Should | To do |
+
+**Sprint end checklist**
+
+- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
+- [ ] Test checklist with device-only rows marked (when there is a build)
+- [ ] `STATUS.md`, feature files and this file updated
+- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+
+
+## Sprint 44 · 13–19 Jan 2027 · Phase 4 · Town & City (4A: Phase 4A)
+
+- **Status:** To do
+- **Branch:** `sprint/44-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Goal:** The highway tier (US-309); town bonds for you (US-163); elections and the council mood (US-164); losing, the rival chair and no-confidence (US-310).
+- **Points:** 22
+- **Specs for the owner to review:** —
+- **Device build:** Yes
+- **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-309 | The highway tier | [F15.5](features/F15.5-roads-highway-and-hills.md) | 3 | Must | To do |
+| US-163 | Town bonds for you | [F18.1](features/F18.1-investments.md) | 3 | Should | To do |
+| US-164 | Elections and the council mood | [F18.2](features/F18.2-elections-and-council-mood.md) | 8 | Must | To do |
+| US-310 | Losing: the rival chair, opposition and no-confidence | [F18.2](features/F18.2-elections-and-council-mood.md) | 8 | Must | To do |
+
+**Sprint end checklist**
+
+- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
+- [ ] Test checklist with device-only rows marked (when there is a build)
+- [ ] `STATUS.md`, feature files and this file updated
+- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+
+
+## Sprint 45 · 20–26 Jan 2027 · Phase 4 · Town & City (4A: Phase 4A)
+
+- **Status:** To do
+- **Branch:** `sprint/45-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Goal:** Tenders, the conflict score and scandal (US-167); protests and council votes (US-311); the food processing plant (US-162); pollution and noise (US-312).
+- **Points:** 21
+- **Specs for the owner to review:** —
+- **Device build:** No
+- **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-167 | Tenders, the conflict score and scandal | [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md) | 5 | Must | To do |
+| US-311 | Protests and council votes | [F18.2](features/F18.2-elections-and-council-mood.md) | 3 | Should | To do |
+| US-162 | The food processing plant and power need | [F17.3](features/F17.3-industry-and-pollution.md) | 8 | Must | To do |
+| US-312 | Pollution and noise, pollution limits, the pollution overlay | [F17.3](features/F17.3-industry-and-pollution.md) | 5 | Must | To do |
+
+**Sprint end checklist**
+
+- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
+- [ ] Test checklist with device-only rows marked (when there is a build)
+- [ ] `STATUS.md`, feature files and this file updated
+- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+
+
+## Sprint 46 · 27 Jan – 2 Feb 2027 · Phase 4 · Town & City (4A: Phase 4A)
+
+- **Status:** To do
+- **Branch:** `sprint/46-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Goal:** The secondary school (US-313); the Town unlock (US-104); police and the fire station (US-314); the treatment and sewage plants (US-315).
+- **Points:** 23
+- **Specs for the owner to review:** —
+- **Device build:** Yes
+- **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-313 | The secondary school | [F15.6](features/F15.6-civic-services-and-coverage.md) | 5 | Must | To do |
+| US-104 | The Town unlock | [F09.4](features/F09.4-era-unlocks-village-to-city.md) | 8 | Must | To do |
+| US-314 | Police and the fire station | [F15.6](features/F15.6-civic-services-and-coverage.md) | 5 | Must | To do |
+| US-315 | The treatment and sewage plants | [F15.4](features/F15.4-utilities-and-construction.md) | 5 | Should | To do |
+
+**Sprint end checklist**
+
+- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
+- [ ] Test checklist with device-only rows marked (when there is a build)
+- [ ] `STATUS.md`, feature files and this file updated
+- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+
+
+## Sprint 47 · 3–9 Feb 2027 · Phase 4 · Town & City (4A: Phase 4A)
+
+- **Status:** To do
+- **Branch:** `sprint/47-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Goal:** The hardware store (US-316); the private clinic (US-317); river floods, the embankment and recession (US-318); the hotel and tourism (US-319); the dairy farm and the third shed (US-320).
+- **Points:** 23
+- **Specs for the owner to review:** —
+- **Device build:** No
+- **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-316 | The hardware store | [F12.8](features/F12.8-town-businesses.md) | 3 | Should | To do |
+| US-317 | The private clinic | [F12.8](features/F12.8-town-businesses.md) | 5 | Should | To do |
+| US-318 | River floods, the embankment, recession | [F16.1](features/F16.1-event-engine.md) | 5 | Should | To do |
+| US-319 | The hotel and tourism promotion | [F12.8](features/F12.8-town-businesses.md) | 5 | Should | To do |
+| US-320 | The dairy farm and the third shed | [F13.1](features/F13.1-livestock.md) | 5 | Should | To do |
+
+**Sprint end checklist**
+
+- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
+- [ ] Test checklist with device-only rows marked (when there is a build)
+- [ ] `STATUS.md`, feature files and this file updated
+- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+
+
+## Sprint 48 · 10–16 Feb 2027 · Phase 4 · Town & City (4A: Phase 4A)
+
+- **Status:** To do
+- **Branch:** `sprint/48-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Goal:** The holding (US-321); scholarships (US-322); the founder's bungalow (US-323); shop-houses (US-324); farmland that pays (US-325).
+- **Points:** 26 (US-325 re-pointed from 3 to 8 by spec 037)
+- **Specs for the owner to review:** —
+- **Device build:** Yes
+- **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-321 | One manager for several businesses (a holding) | [F12.6](features/F12.6-managers-valuation-and-exit.md) | 5 | Should | To do |
+| US-322 | Scholarships and locally trained professionals | [F14.1](features/F14.1-school-and-literacy.md) | 5 | Should | To do |
+| US-323 | The founder's bungalow | [F15.8](features/F15.8-building-upgrades-and-overlays.md) | 3 | Should | To do |
+| US-324 | Shop-houses | [F15.3](features/F15.3-zoning-and-land-value.md) | 5 | Should | To do |
+| US-325 | Farmland that pays | [F15.3](features/F15.3-zoning-and-land-value.md) | 8 | Should | To do |
+
+**Sprint end checklist**
+
+- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
+- [ ] Test checklist with device-only rows marked (when there is a build)
+- [ ] `STATUS.md`, feature files and this file updated
+- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+
+
+## Sprint 49 · 17–23 Feb 2027 · Phase 4 · Town & City (4A: Phase 4A)
+
+- **Status:** To do
+- **Branch:** `sprint/49-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Goal:** Who works the plough and the tractor (US-326); the yard sheet and polish (US-327); traffic (US-328); the tailor and the carpenter (US-329, Could); recycling (US-330, Could).
+- **Points:** 19
+- **Specs for the owner to review:** —
+- **Device build:** Yes: Development
+- **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-326 | Who works the plough and the tractor | [F13.2](features/F13.2-irrigation-and-equipment.md) | 5 | Should | To do |
+| US-327 | The yard sheet, the nudges' and toasts' pass, a disabled button's reason | [F21.4](features/F21.4-graphics-redesign.md) | 3 | Should | To do |
+| US-328 | Traffic and the traffic overlay | [F17.2](features/F17.2-transport-and-logistics.md) | 3 | Should | To do |
+| US-329 | The tailor and the carpenter | [F12.8](features/F12.8-town-businesses.md) | 5 | Could | To do |
+| US-330 | Recycling | [F15.4](features/F15.4-utilities-and-construction.md) | 3 | Could | To do |
+
+**Sprint end checklist**
+
+- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
+- [ ] Test checklist with device-only rows marked (when there is a build)
+- [ ] `STATUS.md`, feature files and this file updated
+- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+
+
+## Sprint 50 · 24 Feb – 2 Mar 2027 · Phase 4 · Town & City (4A: Phase 4A)
+
+- **Status:** To do
+- **Branch:** `sprint/50-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Goal:** The 4A exploit checks and balance (US-331); the Town playtest town and the Release build (US-332); the Coulds: tractor hire and own cold store (US-333), sharecropping and breed improvement (US-334), pensions and strikes (US-335).
+- **Points:** 23
+- **Specs for the owner to review:** —
+- **Device build:** Yes: Release (the playtest)
+- **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-331 | The 4A exploit checks and balance | [F20.1](features/F20.1-balancer-and-health-checks.md) | 5 | Must | To do |
+| US-332 | The Town playtest town and the Release build | [F10.4](features/F10.4-town-playtest-and-gate.md) | 3 | Must | To do |
+| US-333 | Tractor hire as a business, owning a cold store | [F13.2](features/F13.2-irrigation-and-equipment.md) | 5 | Could | To do |
+| US-334 | Sharecropping and breed improvement | [F15.3](features/F15.3-zoning-and-land-value.md) | 5 | Could | To do |
+| US-335 | Pensions and provident fund, town-wide strikes | [F11.4](features/F11.4-full-hiring-and-hr.md) | 5 | Could | To do |
+
+**If 4A runs over** (ADR 0226): cut every Could first (US-329, US-330, US-333, US-334, US-335), then Should in this order: US-328, US-322, US-323, US-325, US-324, US-319, US-317, US-320, US-321, US-316, US-326, US-311, US-163, US-308.
+
+**Sprint end checklist**
+
+- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
+- [ ] Test checklist with device-only rows marked (when there is a build)
+- [ ] `STATUS.md`, feature files and this file updated
+- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+
+
+## Sprint 51–54 · 3–30 Mar 2027 (4 weeks) · Phase 4 · Town & City (4A: the Town playtest and gate (4 weeks, ADR 0226 §15))
+
+- **Status:** To do
+- **Branch:** `sprint/51-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Goal:** The Town playtest from a town at about day 140, tuning and the Town gate decision (US-336, US-337).
+- **Points:** 6 + fixes
+- **Specs for the owner to review:** 4B's, if the gate allows
+- **Device build:** Fixes only
+- **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-336 | The Town playtest | [F10.4](features/F10.4-town-playtest-and-gate.md) | 3 | Must | To do |
+| US-337 | Tune and the Town gate decision | [F10.4](features/F10.4-town-playtest-and-gate.md) | 3 | Must | To do |
+
+**Sprint end checklist**
+
+- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
+- [ ] Test checklist with device-only rows marked (when there is a build)
+- [ ] `STATUS.md`, feature files and this file updated
+- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
 

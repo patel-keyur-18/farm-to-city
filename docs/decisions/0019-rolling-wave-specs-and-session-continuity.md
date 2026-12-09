@@ -1,6 +1,6 @@
 # 0019. Rolling-wave specs and session continuity
 
-- Status: Accepted
+- Status: Accepted (amended by ADR 0226 §2: from Phase 4, at most 2 specs a sprint, each approved a sprint before its code)
 - Date: 2026-10-17
 - Deciders: Keyur Patel
 - Related: ADR 0017 (implementation model)
