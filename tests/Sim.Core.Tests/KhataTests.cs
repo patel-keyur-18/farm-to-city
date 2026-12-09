@@ -134,6 +134,19 @@ namespace Sim.Core.Tests
             Reconciles(sim);
         }
 
+        // US-298: the season's khata gain is money × a rate and stays a long: 5 crore of credit in a season (Fixed holds about 2 crore) closes without a throw.
+        [Test]
+        public void GainAtCrore()
+        {
+            Simulation sim = Town(2, 15_000, out Business.Business shop, 2_000);
+            long crore = 10_000_000L * Coin;
+            shop.CreditSeason = 5 * crore;
+            Close(sim);
+            Fixed rate = sim.Config.Game.Shops.KhataKilos / (Fixed.One + sim.Config.Game.Shops.KhataKilos);
+            Assert.That(shop.LastCredit, Is.GreaterThanOrEqualTo(5 * crore), "the forced credit and what the day added");
+            Assert.That(shop.LastGain, Is.EqualTo(Sim.Core.Finance.Money.MulRate(shop.LastCredit, rate)));
+        }
+
         // AC-25: only the kirana, the vegetable stall and the tea stall sell on khata; a limit is one of the content's.
         [Test]
         public void Refusals()

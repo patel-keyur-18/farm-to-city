@@ -100,14 +100,14 @@ namespace Sim.View.Views
                 case "debt": // loans over the hub's risky band of what you own (finance.json)
                 {
                     long debt = r.NetWorth.LoanPrincipal + r.NetWorth.InterestPayable, assets = r.NetWorth.Total + debt;
-                    return debt > 0 && debt > sim.Config.Game.Ledger.DebtRiskyOver.MulRatio(assets, 1).RoundToLong() ? new[] { debt, assets } : null;
+                    return debt > 0 && debt > Money.MulRate(assets, sim.Config.Game.Ledger.DebtRiskyOver) ? new[] { debt, assets } : null;
                 }
                 case "overdraft": // a business's overdraft near its limit
                     if (sim.State.Businesses != null)
                         foreach (Business b in sim.State.Businesses.Businesses)
                         {
                             long used = BusinessBooks.Overdrawn(b), limit = BusinessBooks.OverdraftLimit(sim, b);
-                            if (b.Status != BusinessStatus.Closed && limit > 0 && used > n.Threshold.MulRatio(limit, 1).RoundToLong()) return new[] { b.Id, used, limit };
+                            if (b.Status != BusinessStatus.Closed && limit > 0 && used > Money.MulRate(limit, n.Threshold)) return new[] { b.Id, used, limit };
                         }
                     return null;
                 case "profitNotCash": // a profit, and less cash at the end

@@ -78,7 +78,7 @@ namespace Sim.Core.Town
         /// <summary>The most a department's budget may be: <c>budgetMaxOfNeeds</c> of its needs now (spec 021 §3.6).</summary>
         public static long MaxBudget(Simulation sim, int department)
         {
-            return (Def(sim).BudgetMaxOfNeeds * Fixed.FromInt(Needs(sim, department))).RoundToLong();
+            return Money.MulRate(Needs(sim, department), Def(sim).BudgetMaxOfNeeds); // money × rate stays a long (ADR 0228)
         }
 
         /// <summary>

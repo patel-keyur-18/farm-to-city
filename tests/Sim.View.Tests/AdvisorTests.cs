@@ -50,6 +50,19 @@ namespace Sim.View.Tests
                 && sim.Config.Game.Land.WellTiles.Contains(t.Id) != rainFed).Id;
         }
 
+        // US-298 AC-d: the debt note at 5 crore of assets (Fixed holds about 2 crore in 1/100 coin): it still holds, with the player's numbers.
+        [Test]
+        public void HoldsAtCrore()
+        {
+            Simulation sim = Situations.Town();
+            Ok(sim, new SkipFirstSession(T(sim)));
+            ViewContext ctx = ViewKit2.Context(sim);
+            long c = Money.Coin, crore = 10_000_000L * c;
+            SeasonClosed close = Closed(sim, sim.Period, net: 5_000 * c, opening: 50_000 * c, closing: 40_000 * c, cash: 5 * crore, loans: 4 * crore);
+            AdvisorNote a = Report(ctx, close);
+            Assert.That((a.Id, a.Numbers), Is.EqualTo(("debt", new[] { 4 * crore, 5 * crore })), "4 crore owed against 5 crore owned: over 60%");
+        }
+
         // AC-7: the season report shows the highest-priority note whose condition holds (the content's order); each report note holds
         // at its condition, with the player's numbers, and reads with no placeholder left.
         [Test]

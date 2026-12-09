@@ -297,7 +297,7 @@ namespace Sim.Core.Business
             ShopDefs d = Defs(sim);
             b.LastSpend = b.SpendSeason;
             b.LastCredit = b.CreditSeason;
-            b.LastGain = (d.KhataKilos / (Fixed.One + d.KhataKilos)).MulRatio(b.CreditSeason, 1).RoundToLong();
+            b.LastGain = Money.MulRate(b.CreditSeason, d.KhataKilos / (Fixed.One + d.KhataKilos)); // money × rate stays a long (ADR 0228)
             b.LastLost = lost;
             b.CreditSeason = 0;
             // Marketing's share of the score without khata's lift: that lift is derived and never saved (a sheet or a load may have refreshed it or not), so the close must not read it (review of Sprint 26).
