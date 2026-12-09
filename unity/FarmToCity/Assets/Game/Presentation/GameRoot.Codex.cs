@@ -100,7 +100,8 @@ namespace Game.Presentation
         /// <summary>Shows what's waiting once nothing else is on screen.</summary>
         private void ShowPendingCodex()
         {
-            if (_codexPending.Count == 0 || _letterOpen || _celebrating || _sheet.IsOpen || _sheet.OverlayOpen || _sheet.WhyOpen || _placeBar != null || MilestoneToastShowing) return;
+            if (_codexPending.Count == 0 || _letterOpen || _celebrating || _sheet.IsOpen || _sheet.OverlayOpen || _sheet.WhyOpen || _placeBar != null) return;
+            if (!ToastQueue.MayShow(ToastKind.Codex, MilestoneToastShowing, CodexToastShowing, StoryToastShowing, _milePending.Count, _codexPending.Count)) return; // one toast at a time (US-299)
             ShowCodexToast(CodexToastVm.Build(_ctx, new List<CodexFind>(_codexPending)));
             _codexPending.Clear();
             _codexWait.Pause();

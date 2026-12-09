@@ -1421,8 +1421,8 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-298 | `Fixed` at City-scale money, and the rich-town test | [F20.1](features/F20.1-balancer-and-health-checks.md) | 5 | Must | To do |
-| US-299 | The F21.4 bugs: two pop-ups, the kiln queue, taps on tall pictures, the Crime line | [F21.4](features/F21.4-graphics-redesign.md) | 5 | Must | To do |
+| US-298 | `Fixed` at City-scale money, and the rich-town test | [F20.1](features/F20.1-balancer-and-health-checks.md) | 5 | Must | Done |
+| US-299 | The F21.4 bugs: two pop-ups, the kiln queue, taps on tall pictures, the Crime line | [F21.4](features/F21.4-graphics-redesign.md) | 5 | Must | Done |
 | US-300 | The first device build and the memory gauge | [F20.1](features/F20.1-balancer-and-health-checks.md) | 3 | Must | To do |
 | US-301 | The Town ring | [F15.5](features/F15.5-roads-highway-and-hills.md) | 5 | Must | To do |
 

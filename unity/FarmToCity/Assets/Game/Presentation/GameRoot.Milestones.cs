@@ -71,7 +71,7 @@ namespace Game.Presentation
         private void ShowPendingMilestones()
         {
             if (_milePending.Count == 0 || _letterOpen || _celebrating || _sheet.IsOpen || _sheet.OverlayOpen || _sheet.WhyOpen || _placeBar != null) return;
-            if (_codexToast != null && _codexToast.style.display != DisplayStyle.None) return; // one toast at a time
+            if (!ToastQueue.MayShow(ToastKind.Milestone, MilestoneToastShowing, CodexToastShowing, StoryToastShowing, _milePending.Count, _codexPending.Count)) return; // one toast at a time (US-299)
             _ctx.LocalNow = System.DateTime.Now;
             MilestoneToastVm vm = MilestoneToastVm.Build(_ctx, new List<MilestoneReached>(_milePending));
             _milePending.Clear();

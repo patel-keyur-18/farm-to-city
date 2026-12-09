@@ -17,7 +17,7 @@ namespace Sim.View.Views
         Coverage = 3,
         Happiness = 4,
 
-        /// <summary>Crime as the town was read at the last close (spec 026 §3.5); grey with "No crime yet" until the first reading.</summary>
+        /// <summary>Crime as the town was read at the last close (spec 026 §3.5); grey, "Read at the first close", until the first reading.</summary>
         Crime = 5,
     }
 
@@ -28,7 +28,7 @@ namespace Sim.View.Views
         public string Name { get; internal set; }
         public string Sub { get; internal set; }
 
-        /// <summary>Crime is drawn greyed (nothing to show yet) but opens: its key says "No crime yet".</summary>
+        /// <summary>Crime is drawn greyed (nothing to show yet) but opens: its key says it is read at the first close.</summary>
         public bool Muted { get; internal set; }
     }
 

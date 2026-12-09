@@ -70,11 +70,14 @@ namespace Game.Presentation
             if (_storyWait == null) _storyWait = _safeRoot.schedule.Execute(ShowPendingStory).Every(500);
         }
 
+        private bool StoryToastShowing { get { return _storyToast != null && _storyToast.style.display != DisplayStyle.None; } }
+
         private bool CodexToastShowing { get { return _codexToast != null && _codexToast.style.display != DisplayStyle.None; } }
 
         private void ShowPendingStory()
         {
-            if (_storyPending.Count == 0 || _letterOpen || _celebrating || _sheet.IsOpen || _sheet.OverlayOpen || _sheet.WhyOpen || _placeBar != null || MilestoneToastShowing || CodexToastShowing || _codexPending.Count > 0) return;
+            if (_storyPending.Count == 0 || _letterOpen || _celebrating || _sheet.IsOpen || _sheet.OverlayOpen || _sheet.WhyOpen || _placeBar != null) return;
+            if (!ToastQueue.MayShow(ToastKind.Story, MilestoneToastShowing, CodexToastShowing, StoryToastShowing, _milePending.Count, _codexPending.Count)) return; // one toast at a time (US-299)
             StoryToastVm vm = _storyPending[0]; // one step a season: one toast
             _storyPending.RemoveAt(0);
             if (_storyPending.Count == 0) { _storyWait.Pause(); _storyWait = null; }

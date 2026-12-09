@@ -77,6 +77,8 @@ namespace Game.Presentation.Map
                 float top = _pitches[p].sprite != null && _pitches[p].sprite.name.StartsWith("pitch_empty_") ? 0.09f : 0.24f;
                 if (Mathf.Abs(d.x) < 0.14f && d.y > -0.07f && d.y < top) return new Hit(HitKind.Tile, _squareTile);
             }
+            // the newcomer's cart on the verge opens the square, which lists it (US-299)
+            if (_cart != null && _cartOpens >= 0 && MapTaps.Pick(OneBox(_cart, _cartOpens), w.x, w.y, out _) >= 0) return new Hit(HitKind.Tile, _cartOpens);
             return Hit.None;
         }
 
@@ -86,12 +88,14 @@ namespace Game.Presentation.Map
         /// </summary>
         private static readonly Vector2 CartAt = new Vector2(-0.12f, 0.36f);
         private SpriteRenderer _cart;
+        private int _cartOpens = -1;
         private string _cartKind;
 
         private void RefreshCart(MapVm map, bool animate)
         {
             if (map.NewcomerCart == _cartKind) { if (_cart != null) _cart.color = _tint; return; }
             _cartKind = map.NewcomerCart;
+            _cartOpens = MapTaps.CartOpens(map);
             if (_cart != null) { Destroy(_cart.gameObject); _cart = null; }
             if (_cartKind == null || map.CartTile < 0) return;
             _cart = NewRenderer("newcomerCart", SpriteBank.Rendered("newcomer_" + _cartKind + "_cart_s"), OnAcre(map.CartTile, CartAt), AcreOrder(map.CartTile, CartAt));

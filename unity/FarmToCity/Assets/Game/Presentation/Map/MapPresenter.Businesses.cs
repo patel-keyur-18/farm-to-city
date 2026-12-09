@@ -24,6 +24,7 @@ namespace Game.Presentation.Map
 
         private readonly HashSet<int> _businessTiles = new HashSet<int>();
         private readonly Dictionary<long, SpriteRenderer> _businesses = new Dictionary<long, SpriteRenderer>();
+        private readonly Dictionary<long, int> _businessTile = new Dictionary<long, int>();
         /// <summary>The smoke over a working chimney (spec 032 §3.11), by business: its picture was modelled at the chimney's own place.</summary>
         private readonly Dictionary<long, SpriteRenderer> _businessSmoke = new Dictionary<long, SpriteRenderer>();
         private readonly Dictionary<long, List<SpriteRenderer>> _businessProps = new Dictionary<long, List<SpriteRenderer>>();
@@ -36,6 +37,7 @@ namespace Game.Presentation.Map
             {
                 if (b.Pitch >= 0) continue; // a shop on a pitch is drawn with the square (MapPresenter.Shops)
                 seen.Add(b.Id);
+                _businessTile[b.Id] = b.TileId;
                 _businessTiles.Add(b.TileId);
                 Vector3 pos = OnTile(b.TileId, MillAt);
                 int order = Order(b.TileId, _width, 45, pos.y - TileCentre(b.TileId).y);
@@ -64,6 +66,7 @@ namespace Game.Presentation.Map
                 Destroy(_businesses[id].gameObject);
                 foreach (SpriteRenderer p in _businessProps[id]) Destroy(p.gameObject);
                 _businesses.Remove(id);
+                _businessTile.Remove(id);
                 _businessSmoke.Remove(id); // its smoke is a child of the building: destroyed with it
                 _businessProps.Remove(id);
             }
