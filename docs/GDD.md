@@ -33,8 +33,8 @@ The town moves through six eras, and each one changes the player's role, not jus
 | 2. Hamlet | Landowner | 6 different acres harvested in one season with average Care of at least 0.9 (more than the founder can tend alone), a house for a hired hand, one season with a farm profit (ADR 0030, 0032) | 4–15 | More roles, storage, cattle (buffalo and cows, ADR 0060), first processing (flour mill) |
 | 3. Village | Village head | 5 households, a business with 2 profitable seasons, the primary school built and open (funded by the founder from the Hamlet; ADR 0011, 0077) | 15–80 | The bakery and the dairy, shops on the pitches, drip, the borewell and the tractor, larger cooperative-bank loans (ADR 0077) |
 | 4. Township | Council chair | 15 of your own households, the clinic open with its migrant doctor, the paved link road to the highway, 3 businesses each with a profitable season, literacy at 60% or more; at about 14 weeks (day 101) using credit, about 19 weeks (day 135) saving (ADR 0120). At the unlock the old village joins the town and the map grows a ring | 80–500 | The treasury, zoning, taxes, water and power, land value, rentals by land value, the pucca house, cold storage |
-| 5. Town | Mayor | Population 500, a secondary school, employment above 85%, a budget surplus | 500–3,000 | Public services, transport, industry, investments, elections |
-| 6. City | Mayor and tycoon | Population 3,000, a college, a hospital, a power plant | 3,000–20,000 | Districts, trade with other cities, shares in businesses, specialisation |
+| 5. Town | Mayor | Population 500 (every resident: your people, the old village, builders' households), the secondary school (built by the district for a council share), *Jobs in town* at 85% or more (town jobs ÷ adults who seek work), a budget surplus (2 closes in a row, every department paid in full); at about day 150–180 using credit (ADR 0226). At the unlock the map grows a ring with an industrial estate, and the first council election follows about a season later | 500–3,000 | Public services, transport (trucks, buses, roads you petition for and maintain), industry and pollution, bonds, investments, elections you can lose (ADR 0227) |
+| 6. City | Mayor and tycoon | Population 3,000, a college, a hospital, a power plant; at about day 250–300 (ADR 0226; set in Phase 4's second half) | 3,000–20,000 | Districts, trade with other cities, shares in businesses, specialisation |
 
 **The founder.** The player is the town's founder: a named household that owns the personal wallet. The player names the founder (a man) and the town on one card when the town starts; each name can be changed once more, for coins, and is then set for good (spec 034, ADR 0207). The founder does not age and is not part of the citizen simulation, but the household has personal living costs every season. Citizens around the founder are born, age and retire. See ADR 0003. **His family (spec 035, ADR 0213):** from the Hamlet, Dadi arranges a match (a wedding of 30,000, held only when the player taps; *Not yet* brings it back a game year later). His wife is ageless like him and works 4 hours a day on his fields or keeps to the home, as the player picks. Their children (at most 3, by a *We'd like a child* switch, within the home's family room) are real citizens: named by the player, they age, go to the village school, then work on the fields or outside and marry (a son's bride moves in, a daughter marries away). Living costs grow on the OECD-modified scale (the founder 1, each other adult 0.5, each child 0.3). The family counts in the population and literacy, never in the era gates' households. The wife can read or not, drawn as a bride's schooling is; when the fields already have all the hands they need, a member's card says their hours there add little (ADR 0220).
 
@@ -49,11 +49,11 @@ The town moves through six eras, and each one changes the player's role, not jus
 - This is never an energy bar. It changes background output only, never blocks a tap, and can't be bought.
 - The founder splits labour between their own fields and day labour for neighbours. The base capacity tends about 2–3 acres, so growing beyond that is the reason to hire.
 
-**Two wallets.** The player's *personal wallet* holds their own farms, businesses and assets. From the Township era there is also a *town treasury*, funded by taxes and spent on public services (ADR 0077). Keeping the two apart teaches the difference between personal and public finance. Using public money to favour your own businesses is possible, but it carries scandal risk.
+**Two wallets.** The player's *personal wallet* holds their own farms, businesses and assets. From the Township era there is also a *town treasury*, funded by taxes and spent on public services (ADR 0077). Keeping the two apart teaches the difference between personal and public finance. Using public money to favour your own businesses is possible from the Town, but only narrowly and in the open: a council work that benefits you shows your share of it, the council buys from your businesses only through a disclosed tender at the lowest bid, and it never pays you cash or subsidies; a conflict score can bring a scandal (ADR 0226 §13).
 
 **Town identity.** Cumulative choices give the town tags such as Agri-hub, Merchant town, Industrial town, Education town or Green town. Each tag unlocks unique buildings and small bonuses, so two playthroughs end in different cities.
 
-**Span of play.** The game runs on real time. One game year is 16 real days, and reaching the City takes about 4–6 months of real time (about 10–12 game years). Citizens age on a faster life clock (1 life-year per season), so they are born, grow up, work and retire within one playthrough. See ADR 0002.
+**Span of play.** The game runs on real time. One game year is 16 real days, and reaching the City takes about 8–10 months of real time (about 16–19 game years: the Township near day 101, the Town near day 150–180, the City near day 250–300; ADR 0120, 0226). Citizens age on a faster life clock (1 life-year per season), so they are born, grow up, work and retire within one playthrough. See ADR 0002.
 
 ## Time and world simulation
 
@@ -273,8 +273,8 @@ Every business is a small company with its own books, staff and customers. The p
 | --- | --- |
 | Hamlet | Flour mill (atta chakki), farm stall; the cattle shed is part of the farm (spec 012) |
 | Village | Bakery, dairy (paneer, curd, ghee), vegetable stall, tea stall, sweet shop (built in Phase 2; the grocer is the village's own, spec 017); the brick kiln (built in Phase 3, ADR 0143); tailor, carpenter (not built yet: their phase is set in a later plan check) |
-| Township | Phase 3 (ADR 0107): tuition centre, tempo transport, restaurant; builders are townspeople with a mason trade. Phase 4: hardware store, private clinic, construction company, transport by truck (and the Village's tailor and carpenter) |
-| Town | Hotel, textile mill, food processing plant, furniture factory, real estate developer, bus company |
+| Township | Phase 3 (ADR 0107): tuition centre, tempo transport, restaurant; builders are townspeople with a mason trade. Phase 4 (ADR 0226): the rice and oil mill (agro-processing) and the construction firm open at the Township; the hardware store, private clinic, truck transport (and the Village's tailor and carpenter, Could) |
+| Town | Food processing plant (the first factory, on the industrial estate), bus company, hotel (with tourism promotion), the dairy farm; the construction firm develops floors (the real estate developer). The textile mill (with cotton) and the furniture factory come with the City's half of Phase 4 (ADR 0226) |
 | City | Bank, mall, IT services firm, hospital chain, logistics hub, export house |
 
 **The first businesses (spec 016, ADR 0068).**
@@ -473,6 +473,8 @@ The map holds deposits of clay, stone, timber and ore. Land outside the starting
 
 **Zoning (from Township):** residential, commercial, industrial, agricultural and mixed use (Phase 3 builds residential, commercial and agricultural; industrial and mixed use come with industry in Phase 4, ADR 0107). Each zone has a density level that rises with land value and with infrastructure.
 
+**Land uses in the Town (ADR 0226).** Every field is the agricultural zone; homes go only on residential acres inside a town boundary; changing an acre's use costs a change-of-land-use fee to the treasury, so farmland stays between the homes. Shop-houses (a shop below, a family above) line the bazaar road. The Town ring brings an **industrial estate** of about 12–16 acres, downstream and downwind, walled, opened by the district; you buy or lease a plot there, or zone your own acre industrial if it passes the **buffer rule** (an industrial acre never touches a residential one: a road, trees or farmland lie between). A plot is ready when it has a road, power and water. The town grows **upward before outward**: builders add a floor before they take a new acre, and you can still build on a new acre of your own.
+
 **Construction is real work.** Every building needs:
 
 - materials (bricks, timber, cement, steel)
@@ -481,7 +483,7 @@ The map holds deposits of clay, stone, timber and ore. Land outside the starting
 
 The player can buy materials, produce them, or own the construction company. A shortage of bricks really does slow the city.
 
-**Roads.** Dirt path, then gravel, then paved road, then avenue. Each step raises capacity and speed. Congestion appears in the Town era and raises delivery costs and commute times.
+**Roads.** Dirt path, then gravel, then paved road, then avenue. Each step raises capacity and speed. Congestion appears in the Town era and raises delivery costs and commute times. **From the Town (ADR 0226):** each road between areas (the estate, the homes, the bazaar, the bus stand) is petitioned at the council hall: the district builds it for a council share, or the treasury pays it all and skips the wait. Each road has a small upkeep a season and a renewal every 2 game years, warned a season ahead; skipped, it wears a step a season (paved, worn, potholed, gravel), raising truck and bus costs, lowering land value along it, and bringing a "Fix the road" petition, never suddenly and never while you're away.
 
 **Utilities**
 
@@ -498,7 +500,7 @@ The player can buy materials, produce them, or own the construction company. A s
 
 **Transport.** Citizens walk to places within a radius. A bus network extends that radius, and trucks move goods between businesses. Logistics cost shows up in every business's books.
 
-**Building upgrades.** Hut → house → villa, or row house → apartment block. Upgrades depend on land value, household income and infrastructure. The skyline grows from what the town can actually support. The founder's own home has its own ladder: mud hut, khaprail, pucca, haveli (spec 034, ADR 0210): the khaprail and pucca are paid and ready in 24 h and 48 h, the haveli is a construction project of bricks, cement, timber and masons; each step is taxed at its own value up to the house tax's cap of 15% of the base rent (ADR 0109), so the pucca and the haveli pay the capped tax (ADR 0212), and, like any building, it can burn and be insured. The Town and City steps come in Phase 4.
+**Building upgrades.** Hut → house → villa, or row house → apartment block. Upgrades depend on land value, household income and infrastructure. The skyline grows from what the town can actually support. The founder's own home has its own ladder: mud hut, khaprail, pucca, haveli (spec 034, ADR 0210): the khaprail and pucca are paid and ready in 24 h and 48 h, the haveli is a construction project of bricks, cement, timber and masons; each step is taxed at its own value up to the house tax's cap of 15% of the base rent (ADR 0109), so the pucca and the haveli pay the capped tax (ADR 0212), and, like any building, it can burn and be insured. The Town and City steps come in Phase 4. **In the Town (ADR 0226):** the pucca house is two storeys, 2 families a floor with a shared terrace (4 families a house), each floor at a realistic rent with a small first-floor premium; the founder's bungalow. **In the City:** apartment blocks of 3–4 storeys, one to an acre, for 12–16 families; the villa.
 
 ## Governance and public finance
 
@@ -542,7 +544,7 @@ From the Township era the player also runs the town treasury (ADR 0077). Public 
 | Tourism promotion | Visitors, hotels, restaurants | Marketing spend; crowding |
 | Night market | Retail, nightlife | Noise; police cost |
 
-**Approval and elections.** Approval comes from happiness, jobs, tax levels and fulfilled petitions. From the Town era there is an election every 5 game years (80 real days). Low approval limits how much tax citizens accept and slows migration into the town. The player never loses office (ADR 0004). Instead, the election result sets the **council mood** for the next term:
+**Approval and elections.** Approval comes from happiness, jobs, tax levels and fulfilled petitions. From the Town era there is an election every 5 game years (80 real days). Low approval limits how much tax citizens accept and slows migration into the town. The first council election is held about a season after the Town forms, then every 5 game years; approval shows live as "If the election were today" (ADR 0226 §11). **The player can lose (ADR 0227, superseding ADR 0004):** under half the vote, a named rival chair (a tax-cutter, a builder or a populist) runs the treasury for the term by the same rules and a published council plan, so the City is never blocked; the founder keeps everything personal and plays on in opposition, and comes back at the next election or by a no-confidence motion after 2 game years. A win sets the **council mood** for the next term:
 
 | Council mood | Effect for the term |
 | --- | --- |
@@ -554,7 +556,7 @@ The thresholds live in data. The mood lasts until the next election, so recoveri
 
 **Public debt.** Bonds fund big infrastructure such as a power plant or a highway link. The town has a credit rating that sets its interest rate. Too much debt crowds out services, which is a direct lesson in leverage at public scale.
 
-**Conflicts of interest.** Treasury money can build a road to the player's own factory. Doing it repeatedly creates a scandal risk that hits approval and reputation. The game never preaches about this. It simply has consequences.
+**Conflicts of interest.** Treasury money can build a road to the player's own factory. Doing it repeatedly creates a scandal risk that hits approval and reputation. The game never preaches about this. It simply has consequences. As decided (ADR 0226 §13): the council may do works that also benefit you, each card showing your share; it buys from your businesses only by a disclosed tender at the lowest bid; it never pays you cash or subsidies. A conflict score builds and fades; a scandal (a story, an approval drop, at worst a grant held back a season) feeds the next election.
 
 ## Assets and wealth
 
@@ -1042,7 +1044,7 @@ The balance is proven by machines before people play it. A headless balancer run
 | cautious saver | Stress bot |
 | random | Stress bot |
 
-Each runs 1,000 seeds over 15 game years (about 8 months of real time, past the expected City milestone) on a fake clock.
+Each runs 1,000 seeds over 19 game years (about 10 months of real time, to the expected City milestone, ADR 0226) on a fake clock; the 200-seed run to year 12 gates the Town.
 
 **Targets (Standard difficulty, a competent player doing several short sessions a day)**
 
@@ -1050,9 +1052,9 @@ Each runs 1,000 seeds over 15 game years (about 8 months of real time, past the 
 | --- | --- |
 | Hamlet | End of the first week (about 2 seasons) |
 | Village | 4–6 weeks using credit, about 10 saving (ADR 0097; both slower after the lower rents, ADR 0110) |
-| Township | After the Village; re-set with its spec (it was 4–6 weeks before the Village moved, ADR 0097) |
-| Town | 2–3 months |
-| City | 4–6 months (about 10–12 game years) |
+| Township | About 14 weeks (day 101) using credit, about 19 saving (ADR 0120) |
+| Town | About day 150–180 using credit, about 30 weeks saving (ADR 0226) |
+| City | About day 250–300, game year 16–19 (ADR 0226; set in Phase 4's second half) |
 
 The Village target was measured (ADR 0097): homes, a business and the school cost about 5,50,000, which a Hamlet farm earns and borrows over 7–8 seasons. Any order of the three gets there, homes first quickest. The Township target is provisional, and the reachable-eras check confirms it (ADR 0028).
 
@@ -1131,14 +1133,14 @@ flowchart TB
     P1["Phase 1 · Vertical slice: Homestead to Hamlet unlock<br/>Time, weather, land, crops, founder, hiring, market, ledger, loans, saves, HUD, onboarding"]
     P2["Phase 2 · Hamlet and Village<br/>Citizens, needs, businesses, school, larger loans, Codex"]
     P3["Phase 3 · Township<br/>Zoning, utilities, treasury, taxes, land value, events, Chronicle"]
-    P4["Phase 4 · Town and City<br/>Cohort simulation, transport, industry, investments, elections"]
+    P4["Phase 4 · Town and City<br/>4A Town: land uses, floors, roads, transport, industry, bonds, elections<br/>4B City: cohorts, the City gate, districts, trade (ADR 0226)"]
     P5["Phase 5 · Polish<br/>Localisation, accessibility, art pipeline; store release only if the owner decides"]
 
     P0 -->|"Gate: no money loops; 2,000 agents at 60 fps; replays match on iPhone"| P1
     P1 -->|"Gate: a reason to return each day, the Hamlet in about a week, nothing broke (ADR 0047)"| P2
     P2 -->|"Gate: the Village in 4–6 weeks; players can explain profit versus cash"| P3
     P3 -->|"Gate: 4 weeks of play from a town past the Village; the Township in about 14 weeks (ADR 0120); no exploits"| P4
-    P4 -->|"Gate: 20,000 population at 60 fps on reference phones"| P5
+    P4 -->|"Gate: the Town gate (4A) then 20,000 population at 60 fps on reference phones (4B)"| P5
 ```
 
 | Phase | Scope | Exit gate |
@@ -1148,7 +1150,7 @@ flowchart TB
 | 2 · Hamlet and Village | The 16 × 12 village map, the trader's truck, supermarket orders, buffalo and cows (ADRs 0052–0056); citizens, needs, businesses, school, larger loans, Codex | Part A, on the owner's playtest from a town saved part-way through the Hamlet (ADR 0101): the bots reach the Village in 4–6 weeks using credit (about 10 saving since ADR 0110), any order of its three goals (ADR 0097); the owner reaches it within 3 weeks of the saved town; a reason to return each day; no blocker; the owner explains profit versus cash from the screens; build health. Part B, before Launch: fresh players explain profit versus cash unprompted | **Closed 2026-11-13 by the owner (ADR 0106): A1 and CI passed, the phone checks done; A2–A5 continue in parallel; the frame-time p95s and golden replays on the phone are deferred; part B open.**
 | 3 · Township | Zoning, utilities, treasury, taxes, land value, events, Chronicle; the clinic, the link road, rents, the cold store, Township businesses (ADR 0107) | Part A, on the owner's 4 weeks from a town just past the Village (ADR 0107): the bots reach the Township in about 14 weeks (day 101) using credit (ADR 0120); the owner within 4 weeks; a reason to return each day; no blocker; public versus personal money explained from the screens; build health; no exploits (ADR 0016's rule and Phase 3's checks). Part B, before Launch: fresh players explain public versus personal money. **Closed 2026-11-24 (ADR 0171):** A1 and A7 passed; A2–A5 and the phone's frame-time numbers continue in parallel |
 | 3.5 · Ad hoc | The owner's UX requests between Phase 3 and Phase 4 (ADR 0172): the Businesses hub and supply, two towns, a realistic graphics redesign and UI restyle, names, the loader, the founder's home and family | None. **Closed 2026-12-06 (ADR 0222)** |
-| 4 · Town and City | Cohort simulation, transport, industry, investments, elections | 20,000 population at 60 fps on reference phones |
+| 4 · Town and City | In two halves (ADR 0226). **4A Town:** land uses and the industrial estate, houses upward, the Township's employers, roads you petition for and maintain, trucks and buses, bonds and the credit rating, elections you can lose, tenders and scandal, industry and pollution, the secondary school, police and fire, the Town unlock. **4B City:** cohorts to 20,000, apartments, the City gate, districts, trade with other cities, shares | **4A, the Town gate:** part A on the owner's 4 weeks from a town at about day 140: the bots reach the Town at day 150–180 using credit; the owner reaches it and sees its first election; a reason to return each day; no blocker; approval, a bond's cost and pollution explained from the screens; build health with memory in budget; no exploits (ADR 0016's rule on 200 seeds to year 12 and 4A's checks). Part B, before Launch: fresh players explain an election's result and a bond's cost. **4B:** 20,000 population at 60 fps on reference phones; the 1,000-seed run to about year 19 |
 | 5 · Polish | Localisation, accessibility, Blender art pipeline; store release only if the owner decides | Owner's call |
 
 **Phase 1 scope (ADR 0017):**
@@ -1192,7 +1194,7 @@ These choices need the owner's call before their feature specs can be written. T
 | Setting and culture | A fictional, culturally neutral river valley; or an Indian-inspired village and town | Art, names, crops, festivals | **Decided:** Indian-inspired, fictional valley ([ADR 0001](decisions/0001-setting-and-culture.md)) |
 | Time when the app is closed | Keeps living for up to 8 hours; or always pauses | Offline catch-up spec | **Decided:** real-time clock; the world runs while closed, capped at 72 hours ([ADR 0002](decisions/0002-real-time-clock-model.md)) |
 | Player lifetime | One lifetime with a retirement ending; or generational heirs who carry on | Citizen ageing, endgame | **Decided:** ageless founder; heirs considered after launch ([ADR 0003](decisions/0003-ageless-founder.md)); an ageless wife and children who are citizens, no succession ([ADR 0213](decisions/0213-spec-035-founders-family.md)) |
-| Can the player lose an election? | Low approval limits powers only; or a full loss, with a rival term | Governance spec | **Decided:** never lose office; the result sets the council mood ([ADR 0004](decisions/0004-elections-council-mood.md)) |
+| Can the player lose an election? | Low approval limits powers only; or a full loss, with a rival term | Governance spec | **Decided:** never lose office ([ADR 0004](decisions/0004-elections-council-mood.md)); **superseded:** the player can lose, a rival chair runs the treasury for the term, everything personal is kept, a way back by the next election or no-confidence ([ADR 0227](decisions/0227-elections-can-be-lost.md)) |
 | Orientation | Landscape only; or landscape map with portrait menus | UI layout | **Decided:** landscape only ([ADR 0005](decisions/0005-landscape-only.md)) |
 | Business model | Free with a one-time unlock; or premium upfront | Store setup, onboarding length | **Decided:** free with a one-time unlock at the Village gate ([ADR 0006](decisions/0006-free-with-one-time-unlock.md)) |
 | Art sourcing | Asset packs then a commissioned artist; or an artist from day one | Budget, slice timeline | **Decided:** zero budget: CC0 packs plus Blender-rendered sprites; personal builds only ([ADR 0007](decisions/0007-zero-budget-art-and-distribution.md)) |

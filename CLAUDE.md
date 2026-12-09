@@ -36,7 +36,7 @@ Every session starts with no memory. The repository is the only memory.
 ## Workflow (spec-driven)
 
 - **No game code until its feature spec is written and approved.** Specs follow `docs/specs/_TEMPLATE.md` and live in `docs/specs/NNN-name.md`.
-- **Specs are written rolling-wave** (ADR 0019): all of a phase's specs are written and approved in that phase's first sprint, before its coding starts.
+- **Specs are written rolling-wave** (ADR 0019, amended by ADR 0226 §2): at most 2 specs a sprint, each written and approved a sprint before its code; a phase's first sprint plans them all.
 - **Specs fix formulas, bounds and placeholder values** (ADR 0027). The economy model tunes values in `content/`, and spec defaults are then updated without re-approval. A formula or rule change needs re-approval.
 - **Every decision of lasting importance becomes an ADR** in `docs/decisions/NNNN-title.md` (context, options, decision, consequences). ADR numbers are never reused. To change a decision, write a new ADR that supersedes the old one.
 - **When a spec or ADR changes the GDD,** update `docs/GDD.md` in the same commit.
@@ -116,7 +116,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0001 | Setting: Indian-inspired, fictional river valley. Seasons are Spring, Summer, Monsoon, Winter |
 | 0002 | Real-time three clocks. Task clock in real time; 1 season = 4 real days; 1 year = 16 days; citizens age 1 life-year per season. No speed controls. 72 h away cap. A scheduler drives the sim |
 | 0003 | The player is an ageless founder household (amended by 0010) |
-| 0004 | The player never loses an election. The result sets the council mood |
+| 0004 | The player never loses an election. The result sets the council mood (superseded by 0227: elections can be lost; the mood for a win stands) |
 | 0005 | Landscape only |
 | 0006 | Free with one-time unlock (implementation deferred) |
 | 0007 | Zero budget: CC0 art plus Blender sprites, personal builds only, no purchases (`IEntitlementService` is always unlocked) |
@@ -338,6 +338,8 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0221 | The Phase 3.5 Development build read (Sprint 38): built and installed by the owner, frame check under ADR 0094, golden replays and every Device-only row of Sprints 34 to 37 passed; the memory gauge deferred (ADR 0198 stays open); no pull request |
 | 0222 | Phase 3.5 is closed (owner, 2026-12-06): Sprints 28 to 38 delivered; the memory gauge, the F21.4 backlog and older device rows carried, none a blocker; Phase 4 planning begins only on the owner's word |
 | 0225 | A business's worker stays at their own business and never takes up a hoe: a pitch's worker keeps their own stall's counter (the presenter picked a random one of your pitches each time) and the hoe frames are for farm hands only (the owner's bug, 2026-12-06) |
+| 0226 | Phase 4 plan check: two halves (4A Town with its own gate, 4B City planned in its first sprint); 1-week sprints, 2 specs each a sprint ahead; density before sprawl (two-storey pucca, 2 families a floor, a first-floor premium; builders add floors; farmland agricultural with a CLU fee; a Town ring); the Town at day 150–180, the City at 250–300; *Jobs in town* 85% with the rice and oil mill and construction firm at the Township; population counts every resident, the secondary school by the district, a surplus with every department paid; the `Fixed` overflow fixed first; the memory gauge then an art budget; an industrial estate with a buffer rule; roads petitioned and maintained (renewal every 2 game years); the first election a season after the Town; the wall opened narrowly with tenders and scandal; specs 036–044, about 237 points, the Town gate in parts A and B |
+| 0227 | Elections can be lost (supersedes 0004): under half the vote a named rival chair (tax-cutter, builder, populist) runs the treasury for the term by the same rules and a published council plan, so the City is never blocked; everything personal kept; back at the next election or by no-confidence after 2 game years; never applied while away |
 
 ## Current status
 

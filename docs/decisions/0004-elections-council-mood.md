@@ -1,6 +1,6 @@
 # 0004. Elections: the player never loses office; results set the council's mood
 
-- Status: Accepted
+- Status: Accepted; superseded by ADR 0227 (elections can be lost: a rival chair for the term, owner 2026-12-09); the council mood for a win stands
 - Date: 2026-10-17
 - Deciders: Keyur Patel
 - Related: ADR 0002 (real-time clock: 1 game year = 16 real days)
