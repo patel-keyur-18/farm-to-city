@@ -190,23 +190,25 @@ namespace Sim.Content
                 l["dryingSlowsBelow"] == null ? Fixed.Zero : Bounded(l, lp, "dryingSlowsBelow", "0", "100"));
         }
 
-        private static readonly string[] TerrainNames = { "farm", "yard", "quarters", "road", "village", "commons", "bank", "cattle", "hill", "river", "scrub", "lane", "highway" };
+        private static readonly string[] TerrainNames = { "farm", "yard", "quarters", "road", "village", "commons", "bank", "cattle", "hill", "river", "scrub", "lane", "highway", "forest", "estate" };
 
-        private static bool IsVillageLand(Terrain t) { return t == Terrain.Road || t == Terrain.Village || t == Terrain.Commons || t == Terrain.Bank || t == Terrain.River || t == Terrain.Scrub || t == Terrain.Lane || t == Terrain.Highway; }
+        private static bool IsVillageLand(Terrain t) { return t == Terrain.Road || t == Terrain.Village || t == Terrain.Commons || t == Terrain.Bank || t == Terrain.River || t == Terrain.Scrub || t == Terrain.Lane || t == Terrain.Highway || t == Terrain.Forest; }
 
         private static MapDef LoadMap(string json, List<SoilDef> soils, List<DrainageDef> drainages)
         {
             const string root = "map";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "width", "height", "legacyWidth", "offsetX", "offsetY", "tiles", "parcels", "places", "lanes");
+            OnlyFields(o, root, "width", "height", "legacyWidth", "offsetX", "offsetY", "ringTwoFromId", "tiles", "parcels", "places", "lanes");
             int width = Int(Required(o, root, "width"), root + ".width");
-            Range(width, 2, 24, root + ".width");
+            Range(width, 2, 32, root + ".width");
             int height = Int(Required(o, root, "height"), root + ".height");
-            Range(height, 2, 18, root + ".height");
+            Range(height, 2, 24, root + ".height");
             // The 16 × 12 map's tiles keep ids 0–191 and stand at (id % legacyWidth + offsetX, id / legacyWidth + offsetY); the ring's tiles follow, with "x" and "y" (spec 025 §3.4, ADR 0125).
             int legacyWidth = o["legacyWidth"] == null ? 0 : Int(o["legacyWidth"], root + ".legacyWidth");
             int offsetX = o["offsetX"] == null ? 0 : Int(o["offsetX"], root + ".offsetX"), offsetY = o["offsetY"] == null ? 0 : Int(o["offsetY"], root + ".offsetY");
             if (legacyWidth != 0) Range(legacyWidth, 2, width, root + ".legacyWidth");
+            // The Town ring (spec 036 §3.1): the first ringTwoFromId ids are the 24 × 18 map's, the ring's follow; 0 when there is none.
+            int ringTwo = o["ringTwoFromId"] == null ? 0 : Int(o["ringTwoFromId"], root + ".ringTwoFromId");
 
             List<JToken> tileTokens = Array(Required(o, root, "tiles"), root + ".tiles");
             if (tileTokens.Count != width * height)
@@ -246,6 +248,8 @@ namespace Sim.Content
                     Bounded(t, p, "fertility", "0", "100"), Bounded(t, p, "moisture", "0", "100")));
             }
 
+            if (ringTwo != 0 && (legacyTiles == 0 || ringTwo <= legacyTiles || ringTwo >= tiles.Count)) throw new ContentException(root + ".ringTwoFromId", "expected an id after the 24 × 18 map's tiles and before the last tile (has " + ringTwo + ")");
+
             List<JToken> parcelTokens = NonEmptyArray(o, root, "parcels");
             var parcels = new List<ParcelDef>();
             var owner = new int[tiles.Count];
@@ -278,7 +282,7 @@ namespace Sim.Content
                 string ownerKey = pa["owner"] == null ? null : String(pa["owner"], p + ".owner");
                 Fixed location = pa["locationFactor"] == null && village ? Fixed.One : Bounded(pa, p, "locationFactor", "0.5", "2");
                 string opens = pa["opens"] == null ? null : String(pa["opens"], p + ".opens");
-                if (opens != null && opens != "township" && opens != "hills") throw new ContentException(p + ".opens", "expected township or hills");
+                if (opens != null && opens != "township" && opens != "hills" && opens != "town") throw new ContentException(p + ".opens", "expected township, hills or town");
                 parcels.Add(new ParcelDef(id, list, location, forSale, ownerKey, opens));
             }
             for (int t = 0; t < owner.Length; t++)
@@ -319,7 +323,7 @@ namespace Sim.Content
                 if (lt.Count == 0) throw new ContentException(p + ".tiles", "a lane section has at least one acre");
                 lanes.Add(new LaneDef(id, lt));
             }
-            return new MapDef(width, height, tiles, parcels, places, xs, ys, legacyWidth != 0 ? legacyTiles == 0 ? tiles.Count : legacyTiles : 0, legacyWidth, lanes);
+            return new MapDef(width, height, tiles, parcels, places, xs, ys, legacyWidth != 0 ? legacyTiles == 0 ? tiles.Count : legacyTiles : 0, legacyWidth, lanes, ringTwo);
         }
 
         private static List<BuildingDef> LoadBuildings(string json)

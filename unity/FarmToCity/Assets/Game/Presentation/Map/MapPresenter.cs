@@ -120,7 +120,8 @@ namespace Game.Presentation.Map
         private Tweens _tweens;
         private UiDef _ui;
         private IsoGrid _grid;
-        private int _width, _height;
+        private int _width, _height, _highwayRow, _legacyX;
+        private bool _riverInside;
         private readonly List<SpriteRenderer> _ground = new List<SpriteRenderer>();
         private readonly List<SpriteRenderer> _detail = new List<SpriteRenderer>();
         private readonly List<Spot> _crops = new List<Spot>();
@@ -248,6 +249,9 @@ namespace Game.Presentation.Map
         {
             _width = map.Width;
             _height = map.Height;
+            _highwayRow = map.HighwayRow;
+            _legacyX = map.LegacyX;
+            _riverInside = map.TownRingMap;
             s_tx = new int[map.Tiles.Count];
             s_ty = new int[map.Tiles.Count];
             _tileAt = new int[map.Width * map.Height];
@@ -269,6 +273,7 @@ namespace Game.Presentation.Map
                 _crops.Add(crop);
             }
             BuildVillage(map);
+            BuildEstateWalls(map);
             BuildEdge();
             foreach (SlotVm s in map.Slots) NewSlot(s);
             foreach (BedVm b in map.Beds) NewBed(b);
@@ -352,7 +357,7 @@ namespace Game.Presentation.Map
 
         private void BuildEdge()
         {
-            foreach (EdgeTile e in Sim.View.Views.EdgeView.Tiles(_width, _height))
+            foreach (EdgeTile e in Sim.View.Views.EdgeView.Tiles(_width, _height, _riverInside, _highwayRow))
             {
                 (float wx, float wy) = _grid.Centre(e.X, e.Y);
                 var c = new Vector3(wx, wy, 0);
@@ -384,7 +389,7 @@ namespace Game.Presentation.Map
             foreach (EdgeSpot e in _edge)
             {
                 e.Ground.color = _tint;
-                if (e.Tile.Kind == EdgeKind.Road && e.Tile.Y == _height - 1) e.Ground.sprite = SpriteBank.Rendered(map.RoadPaved ? "edge_paved" : "edge_road"); // the district road past the map's edge
+                if (e.Tile.Kind == EdgeKind.Road && e.Tile.Y == _highwayRow) e.Ground.sprite = SpriteBank.Rendered("edge_paved"); // the highway on past the map's ends, paved as inside it (the Town ring, spec 036 §3.1)
                 if (e.Crop != null)
                 {
                     string crop = Sim.View.Views.EdgeView.Crop(e.Tile.X, e.Tile.Y, map.Season);
@@ -424,14 +429,21 @@ namespace Game.Presentation.Map
                         detail.sprite = null;
                         break;
                     case TileKind.Bank:
-                        ground.sprite = SpriteBank.Rendered(tv.X == 12 ? "ground_bank_1" : "ground_bank_0"); // the ghat, up from the village
+                        ground.sprite = SpriteBank.Rendered(tv.X == _legacyX + 8 ? "ground_bank_1" : "ground_bank_0"); // the ghat, up from the village
                         ground.color = _tint;
                         detail.sprite = null;
                         break;
                     // The ring (spec 025 §3.4): the same ground as the valley's edge, so the new land reads as the same country.
                     case TileKind.Hill:
                     case TileKind.Scrub:
+                    case TileKind.Forest:
                         ground.sprite = SpriteBank.Rendered("edge_grass");
+                        ground.color = _tint;
+                        detail.sprite = null;
+                        break;
+                    case TileKind.Estate:
+                        // The industrial estate (spec 036 §3.1): a paved street down its middle, bare earth plots either side.
+                        ground.sprite = tv.ParcelKey == "est_street" ? SpriteBank.Rendered("ground_paved_12") ?? SpriteBank.Rendered("edge_earth") : SpriteBank.Rendered("edge_earth");
                         ground.color = _tint;
                         detail.sprite = null;
                         break;

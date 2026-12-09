@@ -315,7 +315,9 @@ namespace Sim.Core.Land
             r.SavedTiles = n;
             // Schema 21 (spec 025 §3.4): a save before the ring holds the map's first 192 tiles; the ring's start from content, locked.
             bool beforeRing = r.Schema < MapMigration.RingSchema && n == map.LegacyTiles && map.LegacyTiles != 0;
-            if (n != map.Tiles.Count && !r.OldMap && !beforeRing) throw new SaveContentException("the map has " + map.Tiles.Count + " tiles, the save " + n);
+            // Schema 29 (spec 036 §3.1): a save before the Town ring holds the map's first 432 tiles; the Town ring's start from content, locked.
+            bool beforeRingTwo = r.Schema < MapMigration.RingTwoSchema && n == map.RingTwoFromId && map.RingTwoFromId != 0;
+            if (n != map.Tiles.Count && !r.OldMap && !beforeRing && !beforeRingTwo) throw new SaveContentException("the map has " + map.Tiles.Count + " tiles, the save " + n);
             var tiles = new Tile[map.Tiles.Count];
             for (int i = 0; i < n; i++)
             {
@@ -329,7 +331,7 @@ namespace Sim.Core.Land
             s.Tiles.AddRange(tiles);
             n = r.ReadCount();
             // Schema 8 (ADR 0064) added the cattle acre's parcel: an older save has fewer, and the new one starts unowned.
-            if (n != map.Parcels.Count && !r.OldMap && !((r.Schema < Saves.CattleAcreMigration.Schema || r.Schema < MapMigration.RingSchema) && n < map.Parcels.Count)) throw new SaveContentException("the map has " + map.Parcels.Count + " parcels, the save " + n);
+            if (n != map.Parcels.Count && !r.OldMap && !((r.Schema < Saves.CattleAcreMigration.Schema || r.Schema < MapMigration.RingSchema || r.Schema < MapMigration.RingTwoSchema) && n < map.Parcels.Count)) throw new SaveContentException("the map has " + map.Parcels.Count + " parcels, the save " + n);
             var parcels = new Parcel[map.Parcels.Count];
             for (int i = 0; i < n; i++)
             {

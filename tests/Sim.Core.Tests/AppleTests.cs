@@ -46,7 +46,7 @@ namespace Sim.Core.Tests
             Simulation sim = Start();
             MapDef map = sim.Config.Game.Map;
             Assert.That(LandRules.Locked(sim, map.IndexOfParcel("rh1")), Is.False);
-            Assert.That(LandRules.LockedParcels(sim).Count(x => x), Is.EqualTo(0), "the whole ring is open");
+            Assert.That(LandRules.LockedParcels(sim).Count(x => x), Is.EqualTo(62), "the whole Township ring is open; only the Town ring's 62 parcels stay closed (spec 036 §3.1)");
             Assert.That(sim.Execute(new BuyParcel(sim.State.Clock.SimTime, "rh8")).Reason, Is.EqualTo(RejectReason.NotAdjacent), "open, but beside nothing of yours");
             Assert.That(map.Parcels.Where(p => p.Opens == "hills").All(p => p.LocationFactor == Fixed.Parse("0.75")), Is.True);
             long cash = sim.State.Ledger.Cash;

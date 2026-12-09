@@ -39,8 +39,14 @@ namespace Sim.Core.Definitions
         /// <summary>A gravel lane's acre (spec 025 §3.4): a track until the treasury builds its section, a road after.</summary>
         Lane = 11,
 
-        /// <summary>The highway along the map's south edge (spec 025 §3.4).</summary>
+        /// <summary>The highway along the map's south edge (spec 025 §3.4); from the Town ring it runs through the map, with fields south of it (spec 036 §3.1).</summary>
         Highway = 12,
+
+        /// <summary>The tree belt between the old village and the industrial estate (spec 036 §3.1): natural woodland, never for sale.</summary>
+        Forest = 13,
+
+        /// <summary>An acre of the industrial estate, street or plot (spec 036 §3.1, §3.5): walled, closed until the Town.</summary>
+        Estate = 14,
     }
 
     /// <summary>A soil type from <c>content/land.json</c> (spec 002 §4).</summary>
@@ -248,6 +254,15 @@ namespace Sim.Core.Definitions
         /// <summary>The 16 × 12 map's width: its tiles' row-major ids are the first <c>LegacyTiles</c> (0 for a plain grid).</summary>
         public int LegacyWidth { get; }
 
+        /// <summary>
+        /// The first <c>RingTwoFromId</c> ids are the 24 × 18 map's (the 16 × 12 map and the Township's ring); the Town ring's tiles follow
+        /// (spec 036 §3.1, ADR 0229), 0 when the map has no Town ring.
+        /// </summary>
+        public int RingTwoFromId { get; }
+
+        /// <summary>The 24 × 18 map's rectangle in this grid (the Township's ring, where the camera stays until the Town): left, top, right, bottom tile, all inclusive.</summary>
+        public (int Left, int Top, int Right, int Bottom) RingOne { get; }
+
         /// <summary>A parcel's index in this list is its id in the state.</summary>
         public IReadOnlyList<ParcelDef> Parcels { get; }
 
@@ -258,8 +273,9 @@ namespace Sim.Core.Definitions
         public IReadOnlyList<LaneDef> Lanes { get; }
 
         public MapDef(int width, int height, IReadOnlyList<TileDef> tiles, IReadOnlyList<ParcelDef> parcels, IReadOnlyList<PlaceDef> places = null,
-            int[] xs = null, int[] ys = null, int legacyTiles = 0, int legacyWidth = 0, IReadOnlyList<LaneDef> lanes = null)
+            int[] xs = null, int[] ys = null, int legacyTiles = 0, int legacyWidth = 0, IReadOnlyList<LaneDef> lanes = null, int ringTwoFromId = 0)
         {
+            RingTwoFromId = ringTwoFromId;
             Lanes = new List<LaneDef>(lanes ?? new LaneDef[0]).AsReadOnly();
             Width = width;
             Height = height;
@@ -275,6 +291,9 @@ namespace Sim.Core.Definitions
                 _y[i] = ys != null ? ys[i] : i / width;
                 _at[_y[i] * width + _x[i]] = i;
             }
+            int last = ringTwoFromId == 0 ? tiles.Count : ringTwoFromId, l = int.MaxValue, t = int.MaxValue, rt = int.MinValue, b = int.MinValue;
+            for (int i = 0; i < last; i++) { l = System.Math.Min(l, _x[i]); rt = System.Math.Max(rt, _x[i]); t = System.Math.Min(t, _y[i]); b = System.Math.Max(b, _y[i]); }
+            RingOne = (l, t, rt, b);
             Tiles = new List<TileDef>(tiles).AsReadOnly();
             Parcels = new List<ParcelDef>(parcels).AsReadOnly();
             Places = new List<PlaceDef>(places ?? new PlaceDef[0]).AsReadOnly();

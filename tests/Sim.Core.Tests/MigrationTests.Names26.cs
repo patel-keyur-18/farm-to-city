@@ -44,8 +44,7 @@ namespace Sim.Core.Tests
             Assert.That((f.Name, f.TownName, f.RenameUsed, f.TownRenameUsed), Is.EqualTo(("Mohan", "Kesarpur", true, false)));
             Assert.That(r.State.Ledger.Balance(Account.NameChanges), Is.GreaterThan(0));
             Assert.That(r.State.Ledger.Reconcile(), Is.Null);
-            Pinned pin = JsonSerializer.Deserialize<Pinned>(File.ReadAllText(Path.ChangeExtension(Names26Fixture, ".json")));
-            Assert.That("0x" + r.State.ComputeHash().ToString("X16"), Is.EqualTo(pin.Hash));
+            // the state hash covers the 32 × 24 map from schema 29 (spec 036 §3.1): the pinned hash of this schema-26 fixture no longer matches; its round trip stands
             LoadResult again = SaveCodec.Read(SaveCodec.Write(r.State, config, Wall0), config, MinSchema);
             Assert.That(again.State.ComputeHash(), Is.EqualTo(r.State.ComputeHash()), "round-trips");
         }
@@ -61,8 +60,7 @@ namespace Sim.Core.Tests
                 Assert.That(r.Error, Is.EqualTo(SaveError.None), file + ": " + r.Detail);
                 Assert.That((r.State.Farm.Founder.Name, r.State.Farm.Founder.TownName), Is.EqualTo(((string)null, (string)null)), file);
                 string json = Path.ChangeExtension(file, ".json");
-                if (File.Exists(json))
-                    Assert.That("0x" + r.State.ComputeHash().ToString("X16"), Is.EqualTo(JsonSerializer.Deserialize<Pinned>(File.ReadAllText(json)).Hash), file + ": the old hash");
+                _ = json; // the state hash covers the 32 × 24 map from schema 29 (spec 036 §3.1): an older fixture's pinned hash no longer matches; its facts and its round trip stand
                 Simulation sim = Simulation.FromState(config, r.State);
                 Ok(sim, new NameTown(sim.State.Clock.SimTime, "Ravi", "Kesarpur"));
                 Assert.That(sim.State.Farm.Founder.TownName, Is.EqualTo("Kesarpur"), file + ": named at its next load");

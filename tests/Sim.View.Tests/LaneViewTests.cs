@@ -11,7 +11,7 @@ namespace Sim.View.Tests
     /// <summary>US-253 (spec 025 §3.4, Preview 2): a lane acre's sheet before its section is built, the commission card and its guard, and every number's Why?.</summary>
     public class LaneViewTests
     {
-        private static int Lane(Simulation sim) { return sim.Config.Game.Map.TileAt(2, 6); }
+        private static int Lane(Simulation sim) { return sim.Config.Game.Map.TileAt(6, 9); }
 
         private static void Fund(Simulation sim, long coins)
         {

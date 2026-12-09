@@ -47,15 +47,17 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed` unless marked fi
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | Size | The map grows from 24 × 18 to **32 × 24** (768 acres): **4 acres east and west, 3 north and south**, as the first ring did | |
-| Tile ids | **Unchanged.** Tiles 0–431 keep their ids; the new ring's 336 tiles are appended (432–767) with their coordinates. Every coordinate in content is re-expressed in the 32 × 24 frame (old (x, y) is new (x + 4, y + 3)); saves hold ids, not coordinates, so no save renumbers | |
-| Locked until the Town | Present in every game from save schema 29, drawn, not buyable, not simulated; the camera stays inside the 24 × 18 edge until the unlock. An older save's land is padded from content, locked | |
-| East | **The industrial estate** (§3.5) on the river's lower reach, downstream and downwind (the valley's wind is north-westerly most of the year), with a spur road to the highway; a tree belt between it and the east lane's old-village houses | 12–16 acres |
-| West | Farmland and the hills, extended (agricultural) | |
-| North | The far bank of the river: forest and fields, drawn as scenery, never bought (no bridge in 4A) | |
-| South | The highway runs through the map (row 20 of 32 × 24); beyond it fields and scrub; a **bus stand** and a **truck stop** on the highway's verge (spec 039 gives them their use) | |
-| For sale | About 120–150 acres at land value, plus the estate's plots; the rest is river, hills, roads, the estate's walls, scenery | |
-| Camera and frame cost | The furthest zoom-out stays capped at today's window (spec 025 §3.4); cost follows the window, not the map. The Editor's render statistics at the most crowded view grow by at most 10% (US-101) | |
-| Layout | Drawn as **Preview 1** for the owner before US-301's code (ADR 0064, the map-never-cramped rule); the approved layout is binding and recorded here | |
+| Tile ids | **Unchanged.** Tiles 0–431 keep their ids; the new ring's 336 tiles are appended (432–767) in row order with their coordinates (`ringTwoFromId` 432). Every coordinate in content is re-expressed in the 32 × 24 frame (old (x, y) is new (x + 4, y + 3); the 16 × 12 map stands at (8, 6)); saves hold ids, not coordinates, so no save renumbers | |
+| Locked until the Town | Present in every game from save schema 29, drawn, not buyable, not simulated: its 62 parcels `opens: "town"`, closed by `LandRules.Locked` until the Town era (`TownshipRules.TownReached`, the era `town`, Sprint 46); the camera stays inside the 24 × 18 edge until then. An older save's land is padded from content, locked | |
+| North | **The river** runs unbroken along the whole north edge, 3 acres across (rows 0–2, x 0–31), on past both ends of the map (the valley's edge carries it); it is the same river as the old map's pool, which it joins. The **far bank** beyond row 0 is the valley's edge scenery (forest and fields, never bought; no bridge in 4A) | 102 river acres in the ring |
+| East, the river's lower reach | The pool the old map shows **tapers off** below the channel: 3, 2, 1 and 0 acres at columns 28 to 31; a bank and meadow below it (14 acres of scrub, never for sale) | |
+| East, **the industrial estate** (§3.5) | **x 29–31, y 8–12: 15 acres** inside a wall, downstream and downwind (the valley's wind is north-westerly most of the year): a street down column 30 and **six plots** (west column: rows 8–9, 10, 11–12; east column likewise), one gate on the south side; plots and street are not for sale until US-302 gives them their use | 15 acres, 6 plots |
+| East, the tree belt and the spur | A **tree belt** one acre wide at x 28, y 8–16 (9 acres) between the old village's east houses and the wall: homes and industry never touch. A **spur road** at x 30, y 13–19 from the gate over the district road to the highway | |
+| West | **Hills** (x 0–3, y 3–8: 24 acres, drawn and locked, not for sale, as the old hills are) and farmland (x 0–3, y 9–16, 18–19, 21–23: 52 acres) | |
+| South | The **highway** runs through the map along row 20 (the old map's last row, now across the whole width, 4 acres longer each end) and the district road along row 17 likewise; beyond the highway, fields and scrub (rows 21–23). On the highway's south verge: a **bus stand** at (16, 21) by the village's road and a **truck stop** at (29, 21) by the spur (idle until spec 039 gives them their use) | |
+| For sale | **148 acres** of farmland at land value in 47 parcels of 1–4 acres (west 52, south 82, east 14); the estate's plots are sold separately (US-302). The rest is river, hills, roads, the estate's wall, scenery. The ring's land for sale is drawn as meadow with its for-sale sign, as the Township ring's is | 148 |
+| Camera and frame cost | The furthest zoom-out stays capped at today's window (spec 025 §3.4); cost follows the window, not the map. The Editor's render statistics at the most crowded view grow by at most 10% (US-101): measured +0.6% (1,145 against 1,138 draw calls) | |
+| Layout | **Approved by the owner as Preview 1** (2026-12-09), with one change at the owner's word: the river. Preview 1 drew the far bank inside the ring and left the valley's edge river north of it (two rivers) with a stub at the east; the river now runs once, across the north, and the far bank is the edge scenery. Built as `content/map.json` (`TownRingTests.Layout`, `RiverRunsAcrossTheNorth`, `EstateBeltAndSpur`) | |
 
 ### 3.2 Land uses and the use table (G2, US-302)
 
@@ -180,7 +182,7 @@ Nothing is torn down or moved; no tax, rent or grant changes at the unlock (spec
 
 | Definition | Field | Type | Default | Bounds | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `map.json` | `width`, `height` | int | 32, 24 | | the new tiles appended with `x`, `y`; every coordinate in the 32 × 24 frame; `ringTwoFromId` 432 |
+| `map.json` | `width`, `height` | int | 32, 24 | | the new tiles appended with `x`, `y`; every coordinate in the 32 × 24 frame; `ringTwoFromId` 432; terrains `forest` (the tree belt) and `estate` added; parcels `opens: "town"`; places `bus_stand`, `truck_stop` (built, US-301) |
 | `map.json` | the estate's parcels | parcel | 6–8 | | `use: industrial`, `estate: true`, `ready: true` |
 | `town.json` | `landUse.feeRate` | Fixed | 0.10 | 0–0.25 | §3.3 |
 | `town.json` | `landUse.inPlanValue` | Fixed | 0.10 | 0–0.30 | §3.3, a land value part |
@@ -305,7 +307,7 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 | G6 Who counts in *Jobs in town* | A: citizens and the family, not the cohort; the labour force less *At home* and pupils; town jobs as §3.7 |
 | G7 The unlock | A: the ring, the estate, the first election at the close one season later, the Mayor's title in the chair, the letter, celebration, Codex and Chronicle; nothing torn down, no price change |
 
-**Open (set when building):** the layout (Preview 1); the estate's plot count within 6–8; the secondary school's plot; the art budget from US-300's memory gauge (§12).
+**Open (set when building):** ~~the layout (Preview 1)~~ (approved 2026-12-09, §3.1); ~~the estate's plot count within 6–8~~ (six);  the secondary school's plot; the art budget from US-300's memory gauge (§12).
 
 ## 11. Cut first
 
@@ -322,7 +324,7 @@ Rendered in the realistic style (ADR 0180), previewed first, sizes checked again
 
 | Picture | Facings | States | Notes |
 | --- | --- | --- | --- |
-| The far bank's forest and fields | tiles | | scenery, coarse meshes like the hills (ADR 0184) |
+| The far bank's forest and fields | none | | the valley's edge scenery already draws it past row 0 (spec 010 §3.6); no new picture |
 | The estate's wall, gate and empty plots | tiles and 1 gate picture | | |
 | The tree belt | tiles | | |
 | The bus stand and truck stop (drawn, idle until spec 039) | 1 each | | |

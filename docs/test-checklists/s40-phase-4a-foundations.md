@@ -17,7 +17,7 @@
 
 - **Money at City scale (US-298).** Nothing you can see, unless your net worth is very large: the money panels and advisors keep working past about 2 crore coins.
 - **The backlog bugs (US-299):** the season's story and the milestones never cover each other; townspeople don't queue at the brick kiln; a tap high on a building opens that building; the newcomer's cart has its own tap; the Crime overlay's key says it is read at the first close.
-- **The Town ring (US-301):** the map is larger, but the new ring stays locked and out of view until the Town.
+- **The Town ring (US-301):** the map is 32 × 24 acres, but the new ring stays locked and out of view until the Town (the camera stays inside today's edge). Nothing of your town changes.
 
 ## Checks
 
@@ -25,7 +25,7 @@
 | --- | --- | --- | --- | --- |
 | 1 | Open the app with your town | It loads as it was, nothing lost, no errors | | |
 | 2 | (US-299 rows, written when built) | | | |
-| 3 | (US-301 rows, written when built) | | | |
+| 3 | Pan to every edge of the map at every zoom | The camera stops at today's edge (the Township ring's), as before; no new land, estate or river shows | | |
 | 4 | Developer panel → frame check at the default view and at the farthest zoom, **art check off** | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms (ADR 0094). Write both p95s down | **Device only** | |
 | 5 | **Memory, art check off.** Run from Xcode (Product → Run on the phone). Open your town, wait 30 s at the farthest zoom. In Xcode's Debug navigator (⌘7) select **Memory** | Write down the gauge's figure (MB). The app is not closed by iOS | **Device only** | |
 | 6 | **Memory, art check on.** Developer panel → **Art check** on, quit and reopen from Xcode; wait about 10 s (all 581 pictures load), then 30 s at the farthest zoom; read the gauge again | Write down the figure. The memory line in the panel says "581 pictures" and the ballast. The app is not closed by iOS | **Device only** | |
