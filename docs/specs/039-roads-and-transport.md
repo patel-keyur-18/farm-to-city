@@ -13,3 +13,4 @@
 | Gap | Decision |
 | --- | --- |
 | G1 Which roads (2026-12-10) | A: the six roads already on the map, each named, paved whole by one petition, each with its own condition and upkeep: the main road (district road), the village lane, the farm road, the west road, the east road, the estate road. The highway is the district's: it never wears and costs nothing. Nothing new is drawn |
+| G2 When a renewal falls due (2026-12-10) | A: the Roads budget pays it by itself; warned a season ahead with the cost road by road; unfunded, that road wears one step a season, and the budget screen and the road's page say why; funding it or **Repair now** on the road brings it back |
