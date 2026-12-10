@@ -1,6 +1,6 @@
 # 038. The Township's employers: the rice and oil mill, the construction firm, the hardware store
 
-- Status: In review (G1 to G9 closed with the owner one per message, 2026-12-10)
+- Status: Approved (owner, 2026-12-10; G1 to G9 closed one per message)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Businesses, City building, Player journey and eras (the Township and the Town), Roadmap (Phase 4A)
