@@ -3,6 +3,7 @@
 > Written in Sprint 39 (the memory gauge's steps) and completed in Sprint 40 when US-298, US-299 and US-301 were built and Editor-checked.
 
 - **Build:** the Sprint 40 Development build (US-300), after US-298, US-299 and US-301, from branch `sprint/40-phase-4a-foundations`
+- **Built from:** commit `34336a33` (Development build, 2026-12-10; the Xcode project is in `unity/FarmToCity/Builds/iOS`; the unsigned Release compile check says BUILD SUCCEEDED)
 - **Device:** iPhone 13, iOS version: (to fill)
 - **Tested by / date:** (to fill)
 - **How to install:** `how-to-build-ios.md`. Quit Xcode before building.
