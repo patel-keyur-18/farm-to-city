@@ -16,11 +16,12 @@ ADR 0198 left the sprite memory gap open until Xcode's memory gauge was read. Th
 | Main thread p95 | 7.43 ms | 6.18 ms |
 | GPU p95 | 10.40 ms | 7.51 ms |
 | Frames over 25 ms | 0.42% | 0.59% |
+| fps | 59.9 | 59.7 |
 
 All frame readings pass ADR 0094. Golden replays: ALL PASS. iOS neither warned nor closed the app.
 
 - **The gap is real memory.** The 603 pictures are 271 MB computed (w × h × 4/3, ASTC 4×4) and 436 MB by the game's count. Loading them all raised the gauge by about 670 MB: **at least 2.5 MB on the phone for each computed MB.** The two runs were different towns, so the ratio is approximate.
-- **The ceiling.** A 4 GB iPhone appears to close an app at about 2,100 MB. That figure comes from reports on the iPhone 12 (developer.apple.com/forums/thread/688973), so for the iPhone 13 it is an inference.
+- **The ceiling.** Apple publishes no per-app limit. A 4 GB iPhone appears to close an app at about 2,100 MB. That figure comes from reports on the iPhone 12 (developer.apple.com/forums/thread/688973), so for the iPhone 13 it is an inference.
 - **Headroom** with every picture loaded: about 450 MB.
 - `SpriteBank` keeps every picture once shown and never releases one, so a long session in a large town moves toward the art-check-on figure.
 
@@ -38,4 +39,4 @@ For scale: today's business, village and home buildings together are 36 MB compu
 
 - ADR 0198 is closed.
 - 4B starts with little headroom and will likely need the levers or the release rule. Its plan check reads the gauge first.
-- Open, not part of the budget: main and GPU p95 are well above ADR 0198's rerun (3.45 and 6.75 ms). This reading was run from Xcode on other towns. A read from the home screen on the Village town is asked for; if it is still high, it is fixed before Sprint 40's pull request.
+- Open, not part of the budget: **the frame times have grown.** ADR 0198's rerun read main p95 3.45 to 3.47 ms and GPU 6.71 to 6.75 ms (a Village town); this build reads 6.18 and 7.51 ms on a Village town and 7.43 and 10.40 ms on a Hamlet town, against limits of 8.3 and 11 ms. It passes, with far less margin. The cause is not measured: the map's 768 tiles (ADR 0229) are one candidate, Sprints 34 to 37 added work too, the towns differ, and this reading was run from Xcode. A read from the home screen on the Village town is asked for; if it is still high, it is profiled and fixed before Sprint 40's pull request, and before 4A adds more to the map.
