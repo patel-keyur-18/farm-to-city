@@ -1,0 +1,15 @@
+# 039. Roads and transport: petitions, upkeep and wear, trucks, the bus company, traffic
+
+- Status: Draft (Sprint 40; gaps are being closed with the owner one per message, and the rules are written after them)
+- Author: Claude
+- Reviewer: Keyur Patel
+- GDD sections: City building, Businesses, Governance and public finance, Roadmap (Phase 4A)
+- Related ADRs: 0226 (§10.5 petitions, §10.6 upkeep and wear, §10.7 roads do work), 0116 (the link road's petition and share), 0162 (the tempo's legs), 0129 (materials)
+- Depends on specs: 021 (the treasury and budget), 023 (the link road), 025 (gravel lanes, materials, masons), 036 (the ring, the estate, the bus stand and truck stop), 038 (the construction firm)
+- Stories: US-306 (roads between areas, 8, S42), US-161 (truck transport, 5, S43), US-307 (the bus company, 5, S43), US-328 (traffic, 3, S49)
+
+## 10. Gaps closed (owner, one per message)
+
+| Gap | Decision |
+| --- | --- |
+| G1 Which roads (2026-12-10) | A: the six roads already on the map, each named, paved whole by one petition, each with its own condition and upkeep: the main road (district road), the village lane, the farm road, the west road, the east road, the estate road. The highway is the district's: it never wears and costs nothing. Nothing new is drawn |
