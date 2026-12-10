@@ -50,7 +50,7 @@ Fifteen gaps came out of it, each closed with the owner one per message.
 
 7. **`Fixed` at City-scale money (G7).** A Must story in 4A's first code sprint (S40), before any Town money is built: every place money or a quantity enters `Fixed` is audited; money stays `long`, money × rate goes through the 128-bit helpers (`Wide`); a **rich-town balancer test** (net worth 50 crore, a 20,000-person treasury, a crore bond) runs game years with zero `SystemFailed` and the ledger exact; golden replays stay bit-identical below the old limit.
 
-8. **Art and memory: measure first, then budget (G8).** Xcode's memory gauge is read in 4A's first device build (S40), art check on and off, closing ADR 0198 with the true figure. Every spec carries an **art budget** (its pictures and their computed MB); symmetric buildings use 2 facings mirrored; a picture a town no longer shows (demolished or upgraded, nowhere else on the map) is released by a tested view rule; every art story is previewed first as an artifact in the realistic style (ADR 0180).
+8. **Art and memory: measure first, then budget (G8).** Xcode's memory gauge is read in 4A's first device build (S40), art check on and off, closing ADR 0198 with the true figure. Every spec carries an **art budget** (its pictures and their computed MB); symmetric buildings use 2 facings mirrored; a picture a town no longer shows (demolished or upgraded, nowhere else on the map) is released by a tested view rule; every art story is previewed first as an artifact in the realistic style (ADR 0180). **Set (ADR 0230, 2026-12-10):** 120 computed MB for all of 4A's new pictures, with 150 MB of the phone's memory kept spare.
 
 9. **The businesses 4A builds (G9).**
 

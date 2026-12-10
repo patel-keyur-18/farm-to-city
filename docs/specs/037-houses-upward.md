@@ -278,7 +278,7 @@ Never cut: flats and their leases, the first-floor premium, the move out, builde
 
 ## 12. Art budget (ADR 0226 §8)
 
-Rendered in the realistic style (ADR 0180), previewed first, sizes checked against US-300's gauge before rendering:
+Rendered in the realistic style (ADR 0180), previewed first, sizes checked against the budget (ADR 0230) before rendering:
 
 | Picture | Facings | States | Notes |
 | --- | --- | --- | --- |
@@ -287,4 +287,4 @@ Rendered in the realistic style (ADR 0180), previewed first, sizes checked again
 | The bungalow | 4 | being built | a car porch, a lawn, a boundary wall |
 | The milk round | 1 walk set | | a hand with a can on a bicycle, reusing the people's rig |
 
-About 14–18 new pictures; their computed MB is written here once US-300 sets the budget.
+About 14–18 new pictures. **Budget: 20 MB computed** of 4A's 120 MB (ADR 0230).
