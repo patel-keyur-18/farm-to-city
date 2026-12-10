@@ -79,7 +79,7 @@ namespace Game.Presentation.Map
         {
             foreach (TileVm tv in map.Tiles)
             {
-                string key = tv.Kind == TileKind.Hill || tv.Kind == TileKind.Scrub || tv.Kind == TileKind.Forest || tv.Kind == TileKind.Estate ? "ring" : tv.Meadow ? "meadow" : tv.Kind != TileKind.Unowned ? "" : tv.Locked ? "closed" : tv.Neighbour + ":" + tv.TubeWell + ":" + tv.Haystack;
+                string key = tv.Kind == TileKind.Hill || tv.Kind == TileKind.Scrub || tv.Kind == TileKind.Forest ? "ring" : tv.Kind == TileKind.Estate ? (tv.Locked ? "estateClosed" : "estate") : tv.Meadow ? "meadow" : tv.Kind != TileKind.Unowned ? "" : tv.Locked ? "closed" : tv.Neighbour + ":" + tv.TubeWell + ":" + tv.Haystack;
                 _valleyKey.TryGetValue(tv.Id, out string was);
                 if (key != (was ?? ""))
                 {
@@ -136,8 +136,8 @@ namespace Game.Presentation.Map
             }
             if (tv.Kind == TileKind.Estate)
             {
-                // An estate plot carries a sign (the plots' pictures come with US-302; the street none).
-                if (tv.ParcelFirst && Plot(tv.ParcelKey)) list.Add(PieceOn(tv.Id, new Piece("sign_sale", 0f, 0.02f, 0.9f)));
+                // An estate plot carries a sign once the Town opens it (the plots' pictures come with US-302; the street none).
+                if (!tv.Locked && tv.ParcelFirst && Plot(tv.ParcelKey)) list.Add(PieceOn(tv.Id, new Piece("sign_sale", 0f, 0.02f, 0.9f)));
                 return list;
             }
             if (tv.Kind == TileKind.Hill) { if ((tv.X + tv.Y * 2) % 3 == 0) list.Add(PieceOn(tv.Id, new Piece("hill_" + (tv.Id % 3), 0f, 0f))); return list; }
