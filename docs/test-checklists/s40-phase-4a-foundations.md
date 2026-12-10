@@ -4,8 +4,8 @@
 
 - **Build:** the Sprint 40 Development build (US-300), after US-298, US-299 and US-301, from branch `sprint/40-phase-4a-foundations`
 - **Built from:** commit `34336a33` (Development build, 2026-12-10; the Xcode project is in `unity/FarmToCity/Builds/iOS`; the unsigned Release compile check says BUILD SUCCEEDED)
-- **Device:** iPhone 13, iOS version: (to fill)
-- **Tested by / date:** (to fill)
+- **Device:** iPhone 13, iOS 27.2.1
+- **Tested by / date:** the owner, 2026-12-10 (rows 4 to 8 and 10; the art-check-off and art-check-on frame readings are from two different towns)
 - **How to install:** `how-to-build-ios.md`. Quit Xcode before building.
 
 ## Before you install: keep your town safe
@@ -31,13 +31,13 @@
 | 2d | Tap the newcomer's cart (its umbrella), once a newcomer has opened | The square's sheet opens | | |
 | 2e | Overlays → Crime, before the first season close of a Township town | The key reads "Read at the first close"; after a close it shows the live key | | |
 | 3 | Pan to every edge of the map at every zoom | The camera stops at today's edge (the Township ring's), as before; no new land, estate or river shows | | |
-| 4 | Developer panel → frame check at the default view and at the farthest zoom, **art check off** | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms (ADR 0094). Write both p95s down | **Device only** | |
-| 5 | **Memory, art check off.** Run from Xcode (Product → Run on the phone). Open your town, wait 30 s at the farthest zoom. In Xcode's Debug navigator (⌘7) select **Memory** | Write down the gauge's figure (MB). The app is not closed by iOS | **Device only** | |
-| 6 | **Memory, art check on.** Developer panel → **Art check** on, quit and reopen from Xcode; wait about 10 s (all 581 pictures load), then 30 s at the farthest zoom; read the gauge again | Write down the figure. The memory line in the panel says "581 pictures" and the ballast. The app is not closed by iOS | **Device only** | |
-| 7 | If the gauge isn't shown or looks wrong: Xcode → Open Developer Tool → **Instruments** → **VM Tracker** (and **Allocations**) on the running app, art check on | Write down *Dirty Size* and *Resident Size* for IOSurface / IOAccelerator (the graphics memory) and the total | **Device only** | |
-| 8 | Frame check again with the art check on (default view and farthest zoom) | The same limits as row 4 | **Device only** | |
+| 4 | Developer panel → frame check at the default view and at the farthest zoom, **art check off** | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms (ADR 0094). Write both p95s down | **Device only** | **PASS** (art check off): main p95 7.43 ms, GPU p95 10.40 ms, 59.9 fps, 0.42% over 25 ms (Hamlet town, Y2) |
+| 5 | **Memory, art check off.** Run from Xcode (Product → Run on the phone). Open your town, wait 30 s at the farthest zoom. In Xcode's Debug navigator (⌘7) select **Memory** | Write down the gauge's figure (MB). The app is not closed by iOS | **Device only** | **976 MB** (Xcode gauge); panel: total 218 MB, graphics driver 554 MB. Not closed |
+| 6 | **Memory, art check on.** Developer panel → **Art check** on, quit and reopen from Xcode; wait about 10 s (all 603 pictures load), then 30 s at the farthest zoom; read the gauge again | Write down the figure. The memory line in the panel says "603 pictures" and the ballast. The app is not closed by iOS | **Device only** | **1.61 GB** (Xcode gauge); panel: total 221 MB, graphics driver 1,168 MB, 603 pictures 436 MB, ballast 0. Not closed |
+| 7 | If the gauge isn't shown or looks wrong: Xcode → Open Developer Tool → **Instruments** → **VM Tracker** (and **Allocations**) on the running app, art check on | Write down *Dirty Size* and *Resident Size* for IOSurface / IOAccelerator (the graphics memory) and the total | **Device only** | Not needed: the gauge showed |
+| 8 | Frame check again with the art check on (default view and farthest zoom) | The same limits as row 4 | **Device only** | **PASS** (art check on): main p95 6.18 ms, GPU p95 7.51 ms, 59.7 fps, 0.59% over 25 ms (Village town, Y15) |
 | 9 | Turn the art check off again (quit and reopen) | The memory line says "art check off" | **Device only** | |
-| 10 | Developer panel → **Golden replays** | ALL PASS | **Device only** | |
+| 10 | Developer panel → **Golden replays** | ALL PASS | **Device only** | **ALL PASS** (001, 003, 004, 005); 72 h away advance 0.7 ms |
 
 **What to report:** the four figures (memory off and on, both p95s), anything iOS closed or warned about, and any row that failed. The figures set 4A's art budget (ADR 0198 is closed with them; specs 036 and 037 §12 get their MB).
 
