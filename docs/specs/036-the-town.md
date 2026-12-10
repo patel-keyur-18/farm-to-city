@@ -307,7 +307,7 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 | G6 Who counts in *Jobs in town* | A: citizens and the family, not the cohort; the labour force less *At home* and pupils; town jobs as §3.7 |
 | G7 The unlock | A: the ring, the estate, the first election at the close one season later, the Mayor's title in the chair, the letter, celebration, Codex and Chronicle; nothing torn down, no price change |
 
-**Open (set when building):** ~~the layout (Preview 1)~~ (approved 2026-12-09, §3.1); ~~the estate's plot count within 6–8~~ (six);  the secondary school's plot; the art budget from US-300's memory gauge (§12).
+**Open (set when building):** ~~the layout (Preview 1)~~ (approved 2026-12-09, §3.1); ~~the estate's plot count within 6–8~~ (six);  the secondary school's plot; ~~the art budget~~ (ADR 0230, §12).
 
 ## 11. Cut first
 

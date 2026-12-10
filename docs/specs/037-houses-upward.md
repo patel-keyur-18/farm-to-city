@@ -264,7 +264,7 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 
 **Flagged to the owner by the independent review (2026-12-09):** at 5,500 a let shop earns what the two ground-floor flats it replaces would (11,440 either way); road-front shops in Indian towns let for 1.5–2.5× a home's rent on the same floor area, which would be about 8,250–13,750. 5,500 stays until the owner decides.
 
-**Open (set when building):** the previews; the art from US-300's budget (§12).
+**Open (set when building):** the previews; the art within its budget (ADR 0230, §12).
 
 ## 11. Cut first
 
