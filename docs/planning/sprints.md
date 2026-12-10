@@ -42,7 +42,7 @@
 | S39 | 9–15 Dec 2026 | 4A | The Phase 4 plan (ADR 0226, 0227); specs 036 and 037 written and approved. | — | 036, 037 | No |
 | S40 | 16–22 Dec 2026 | 4A | `Fixed` at City-scale money (US-298); the F21.4 bugs (US-299); the first device build and the memory gauge (US-300); the Town ring (US-301). | 18 | 038, 039 | Yes: Development (the memory gauge, frame time) |
 | S41 | 23–29 Dec 2026 | 4A | Land uses, the town boundary, the CLU fee, the industrial estate and the buffer rule (US-302); the two-storey pucca house, floor rents and builders' floors (US-303). | 21 | 040, 041 | No |
-| S42 | 30 Dec 2026 – 5 Jan 2027 | 4A | The rice and oil mill (US-304) and the construction firm (US-305), the Township's employers; roads between areas, petitions, upkeep and wear (US-306). | 24 | 042, 043 | Yes |
+| S42 | 30 Dec 2026 – 5 Jan 2027 | 4A | The rice and oil mill (US-304) and the construction firm (US-305), the Township's employers; roads between areas, petitions, upkeep and wear (US-306). | 27 | 042, 043 | Yes |
 | S43 | 6–12 Jan 2027 | 4A | Truck transport (US-161) and the bus company (US-307); bonds, municipal loans and the credit rating (US-166); sales tax and the tax ceiling (US-308). | 21 | 044 | No |
 | S44 | 13–19 Jan 2027 | 4A | The highway tier (US-309); town bonds for you (US-163); elections and the council mood (US-164); losing, the rival chair and no-confidence (US-310). | 22 | — | Yes |
 | S45 | 20–26 Jan 2027 | 4A | Tenders, the conflict score and scandal (US-167); protests and council votes (US-311); the food processing plant (US-162); pollution and noise (US-312). | 21 | — | No |
@@ -1475,7 +1475,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-304 | The rice and oil mill | [F12.8](features/F12.8-town-businesses.md) | 8 | Must | To do |
+| US-304 | The rice and oil mill | [F12.8](features/F12.8-town-businesses.md) | 11 | Must | To do |
 | US-305 | The construction firm | [F12.8](features/F12.8-town-businesses.md) | 8 | Must | To do |
 | US-306 | Roads between areas: petitions, upkeep, renewal and wear | [F15.5](features/F15.5-roads-highway-and-hills.md) | 8 | Must | To do |
 
@@ -1609,7 +1609,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-316 | The hardware store | [F12.8](features/F12.8-town-businesses.md) | 3 | Should | To do |
+| US-316 | The hardware store | [F12.8](features/F12.8-town-businesses.md) | 4 | Should | To do |
 | US-317 | The private clinic | [F12.8](features/F12.8-town-businesses.md) | 5 | Should | To do |
 | US-318 | River floods, the embankment, recession | [F16.1](features/F16.1-event-engine.md) | 5 | Should | To do |
 | US-319 | The hotel and tourism promotion | [F12.8](features/F12.8-town-businesses.md) | 5 | Should | To do |
