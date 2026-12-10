@@ -1,8 +1,8 @@
 # Sprint 40 build: Phase 4A's foundations (money at City scale, the backlog bugs, the memory gauge, the Town ring)
 
-> **Draft, written in Sprint 39** so the memory gauge's steps are ready before Sprint 40 starts (its Definition of Ready). The story rows are completed when Sprint 40's stories are built and Editor-checked.
+> Written in Sprint 39 (the memory gauge's steps) and completed in Sprint 40 when US-298, US-299 and US-301 were built and Editor-checked.
 
-- **Build:** the Sprint 40 Development build (US-300), after US-298 and US-299
+- **Build:** the Sprint 40 Development build (US-300), after US-298, US-299 and US-301, from branch `sprint/40-phase-4a-foundations`
 - **Device:** iPhone 13, iOS version: (to fill)
 - **Tested by / date:** (to fill)
 - **How to install:** `how-to-build-ios.md`. Quit Xcode before building.
@@ -24,7 +24,11 @@
 | # | What to try | What to expect | Device only | Result |
 | --- | --- | --- | --- | --- |
 | 1 | Open the app with your town | It loads as it was, nothing lost, no errors | | |
-| 2 | (US-299 rows, written when built) | | | |
+| 2a | Let a season change while you play (or Developer panel → next season) | The season's story card and the milestone toast never show at the same moment; each waits for the other | | |
+| 2b | Watch the brick kiln (once you have one) while people walk about | Nobody queues at the kiln's door | | |
+| 2c | Tap the roof of a tall building (the flour mill) | The building's sheet opens, not the field behind it | | |
+| 2d | Tap the newcomer's cart (its umbrella), once a newcomer has opened | The square's sheet opens | | |
+| 2e | Overlays → Crime, before the first season close of a Township town | The key reads "Read at the first close"; after a close it shows the live key | | |
 | 3 | Pan to every edge of the map at every zoom | The camera stops at today's edge (the Township ring's), as before; no new land, estate or river shows | | |
 | 4 | Developer panel → frame check at the default view and at the farthest zoom, **art check off** | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms (ADR 0094). Write both p95s down | **Device only** | |
 | 5 | **Memory, art check off.** Run from Xcode (Product → Run on the phone). Open your town, wait 30 s at the farthest zoom. In Xcode's Debug navigator (⌘7) select **Memory** | Write down the gauge's figure (MB). The app is not closed by iOS | **Device only** | |
@@ -38,4 +42,4 @@
 
 ## Tests
 
-(Filled when the sprint's stories are built: every test project, as each sprint's checklist.)
+Every test project passes: Sim.Core.Tests 1,092, Sim.View.Tests 569, Game.Services.Tests 9. Editor by scripted touch, with captures in `docs/art/s40-299-*.png` and `s40-301-*.png`; `SheetLayoutCheck` 77 sheets, 0 problems; render statistics +0.6% (1,145 against 1,138 draw calls).
