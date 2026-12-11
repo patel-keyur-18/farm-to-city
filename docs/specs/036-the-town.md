@@ -74,6 +74,7 @@ From the Township, every parcel has one **use**:
 - A **new** business is founded only on a parcel of its kind's use (`businesses.json` gains `use` per kind). The founding sheet lists only parcels it may use, and a refused parcel says why ("This field is agricultural: change its use to commercial for 12,400").
 - **Built before the town plan:** every building and business standing when the Township's plan is first drawn (or, for a town already past the Township when save schema 30 loads, at the load) is marked `BeforePlan`. It keeps working, is sold with its acre, and is never asked to move. It can't be expanded or rebuilt in a different kind there; a second of its kind (a branch) follows today's rules on land of the right use. Its sheet says "Built before the town plan".
 - **Pitches** in the village square (spec 017) are not parcels and take no use: a shop on a pitch is founded and run as today.
+- **The inherited acres never change use** (spec 024 §3.3, kept: ADR 0232 §7).
 - **Changing a use with something built:** allowed when whatever stands on the parcel belongs to the new use (a home on a parcel made residential); otherwise `Built`. A parcel of another use with nothing built can still be farmed (ADR 0232).
 - **Spec 024's zones carry over:** a parcel zoned Residential stays residential; Agricultural stays agricultural. Commercial, cut in US-142, returns as a use.
 

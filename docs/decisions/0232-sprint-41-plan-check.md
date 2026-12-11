@@ -20,6 +20,8 @@ Before any Sprint 41 code, the plan was checked against specs 036 and 037, the f
 5. **The estate's wall, gate and plot signs are US-302's**, previewed first, within spec 036's art budget. US-302 is re-pointed from 8 to 10; Sprint 41 is 23 points. The bus stand's and truck stop's pictures stay spec 039's.
 6. **A let shop pays 8,250 a season** (was 5,500). The shop takes the space of two ground flats, which already pay 5,500, so letting it would never have paid. With 8,250 a shop-house lets for 14,190 (5.9% on 2,40,000; an upgrade pays back in about 15 seasons, inside spec 037's 15–25).
 
+7. **The inherited acres never change use** (asked while building US-302). Spec 024's rule stands under spec 036: from the Township a new shop or home goes on bought land (a shop also on the square's pitches); the flour mill still stands on farmland. A use is per parcel, so converting would flip up to 4 family acres at once.
+
 ## Smaller corrections made with them
 
 - The ready-plot test (spec 036 AC-8) names kinds that don't exist yet: US-302 tests the needs table and founds only the brick kiln; the rice and oil mill's part closes with US-304 (S42), the truck depot's with US-161 (S43).
