@@ -1411,7 +1411,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 40 · 16–22 Dec 2026 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** Built 2026-12-11; the independent review done, the pull request open
+- **Status:** Done: merged (PR #54, 2026-12-11)
 - **Branch:** `sprint/40-…`, made fresh from `main` after the previous sprint's pull request is merged
 - **Goal:** `Fixed` at City-scale money (US-298); the F21.4 bugs (US-299); the first device build and the memory gauge (US-300); the Town ring (US-301).
 - **Points:** 18
@@ -1435,23 +1435,25 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
 - [x] Test checklist with device-only rows marked (when there is a build)
 - [x] `STATUS.md`, feature files and this file updated
-- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
 
 
 ## Sprint 41 · 23–29 Dec 2026 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** To do
-- **Branch:** `sprint/41-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Status:** Started 2026-12-11; the plan check done (six gaps, ADR 0232)
+- **Branch:** `sprint/41-land-uses-and-flats`, from `main` after PR #54 (`ffa8f315`)
 - **Goal:** Land uses, the town boundary, the CLU fee, the industrial estate and the buffer rule (US-302); the two-storey pucca house, floor rents and builders' floors (US-303).
-- **Points:** 21 (US-303 re-pointed from 8 to 13 by spec 037)
+- **Points:** 23 (US-303 re-pointed from 8 to 13 by spec 037; US-302 from 8 to 10 by ADR 0232)
 - **Specs for the owner to review:** 040, 041
 - **Device build:** No
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-302 | Land uses, the town boundary, the CLU fee, the industrial estate and the buffer rule | [F15.3](features/F15.3-zoning-and-land-value.md) | 8 | Must | To do |
+| US-302 | Land uses, the town boundary, the CLU fee, the industrial estate and the buffer rule | [F15.3](features/F15.3-zoning-and-land-value.md) | 10 | Must | To do |
 | US-303 | The two-storey pucca house, floor rents, builders' floors | [F15.8](features/F15.8-building-upgrades-and-overlays.md) | 13 | Must | To do |
+
+**Order of work:** US-302 (sim and tests, Previews 2 and 3, UI, art, Editor) → the owner's review → US-303 (the same, Preview 5) → the owner's review → the balance re-run → the review and pull request. Specs 040 and 041 are written alongside, their gaps closed one per message.
 
 **Sprint end checklist**
 
@@ -1478,6 +1480,8 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | US-304 | The rice and oil mill | [F12.8](features/F12.8-town-businesses.md) | 11 | Must | To do |
 | US-305 | The construction firm | [F12.8](features/F12.8-town-businesses.md) | 8 | Must | To do |
 | US-306 | Roads between areas: petitions, upkeep, renewal and wear | [F15.5](features/F15.5-roads-highway-and-hills.md) | 8 | Must | To do |
+
+**Carried in:** profile the Town ring's off-screen sprites on the device build (ADR 0229); the rice and oil mill's part of spec 036 AC-8 with US-304 (ADR 0232).
 
 **Sprint end checklist**
 

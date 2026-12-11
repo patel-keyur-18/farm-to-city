@@ -7,6 +7,7 @@
 - Related ADRs: 0226 (the Phase 4 plan: §3 density before sprawl, the first-floor premium, shop-houses, farmland that pays, the bungalow), 0131 (pucca upgrades as built), 0110 (rent as built: leases, the cap, the burden), 0122 (builders as built), 0067 (two houses an acre), 0013 (market clearing), 0055 and 0084 (supermarket orders), 0091, 0093 and 0176 (the vegetable stall's stock, the market buy, the preorder), 0207 and 0210 (the founder's home ladder)
 - Depends on specs: 036 (the town plan, land uses, commercial use), 024 (land value, zoning, builders, the pucca upgrade), 014 (households, rent and leases, needs), 017 and 030 (shops, the stall's goods, supply caps, the preorder), 012 (the herd, the co-op), 034 (the founder's home), 043 (floods, which hurt the ground floor)
 - Amends: spec 024 §3.7 (the pucca house holds flats; builders go up before out; pucca new from the Township), spec 014 §3.14 (a lease is a flat's), spec 017 §3.2 (the stall's evening round), spec 011/ADR 0055 (orders grow with the town), spec 014 §3.7 (the vegetable basket), spec 012 (the milk round), spec 034 §3.4 (the bungalow step), spec 022 §3.1 (the house tax assessed per flat)
+- Amended: ADR 0232 (Sprint 41 plan check: the move-out penalty, the shop-house with US-324, the let shop 8,250)
 - Stories: US-303 (the pucca house as flats, floor rents, builders' floors, 13, S41), US-323 (the bungalow, 3, S48), US-324 (shop-houses, 5, S48), US-325 (farmland that pays, 8, S48)
 
 ## 1. Goal
@@ -42,12 +43,12 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed` unless marked fi
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | The building | A pucca house is a **two-storey building**: a ground floor, a first floor and a shared terrace. Its build is ADR 0131's (the upgrade from kutcha 1,80,000, 48 h; new, §3.4) | |
-| Layouts | Chosen when it is built or upgraded: **Four flats** (the default; 2 a floor), **One family** (the whole house, as today), **Shop-house** (§3.5: a shop below, 2 flats above) | `layouts` |
+| Layouts | Chosen when it is built or upgraded: **Four flats** (the default; 2 a floor), **One family** (the whole house, as today), **Shop-house** (§3.5: a shop below, 2 flats above; offered from US-324, ADR 0232) | `layouts` |
 | A flat | Each flat holds one household with **its own lease**, rent, renewal card and *Why?* (spec 014 §3.14 unchanged, applied per flat). Flats are numbered ground 1, ground 2, first 1, first 2 | |
 | Flat rent | `flatBaseRent` × the place (land value's place, ADR 0121) × prices; the first floor × (1 + `firstFloorPremium`) | 2,750; 0.08 |
 | One family | The whole house at `puccaRent` × place × prices (ADR 0131) | 7,000 |
 | The terrace | Shared by the building's households (washing, summer nights, festival evenings): each gains `terraceBelonging` on its needs (spec 014 §3.4) and it is drawn | +0.05 |
-| Counting | Each flat's household is one of your households for the gates (spec 018, 023), a home for population (spec 036 §3.8) and *Jobs in town*'s labour force (spec 036 §3.7); the owner pays the house tax assessed per flat (spec 022: tenants pay none), each flat within the 15% cap of its own rent | |
+| Counting | Each flat's household is one of your households for the gates (spec 018, 023), a home for population (spec 036 §3.8) and *Jobs in town*'s labour force (spec 036 §3.7); the owner pays the house tax assessed per flat (spec 022: tenants pay none), each flat assessed on 60,000 (2,40,000 ÷ 4) × land value, within the 15% cap of its own rent | |
 | A hand's family | May live in a flat as part of his pay (spec 014), as in a family house | |
 | The rent's *Why?* | base × place × prices, the floor's row ("First floor +8%: lighter, drier, above the flood line"), the lease, the cap | |
 | Yield | Four flats bring about 11,440 a season on 2,40,000 (about 4.8%; kutcha 4.2%); one family 7,000 (2.9%); the build card shows both and says one family gives one steady tenant and a happier family (Livability +1 for that household) | |
@@ -71,7 +72,7 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed` unless marked fi
 | Who stays | A conversion is offered only when at most one household lives there; that household keeps its lease and takes ground 1 (Four flats or Shop-house's first-floor flat 1) or the whole house (One family) | |
 | The move out | During any works on a home with a household (a kutcha → pucca upgrade, a divide, a join): the household moves to **an empty home of yours** (house or flat) if one stands, paying the lower of the two rents; else it **stays with relatives in the old village**, paying no rent | |
 | Rent | In an empty home of yours the household pays the lower of the two rents, so little or nothing is lost. **Only with relatives** is the rent lost, pro rata to the hours away in the season (an upgrade of 48 h in a 96 h season: half, about 1,250 of a kutcha house's 2,500). The card says which ("They move to your empty house on acre 209 and pay its rent" or "They stay with relatives: you lose about 1,250 rent") | |
-| Belonging | The household's Belonging −`moveOutBelonging` for that season | 2 |
+| Belonging | The household's Belonging (0–1) −`moveOutBelonging` for that season, about 2 happiness points | 0.10 |
 | Back | When the works finish it moves back to its flat on the same lease | |
 | Builders | Their own upgrades follow the same rules with their tenants and their empty homes | |
 | Founder's home | Unchanged: the family stays home during its works (spec 034) | |
@@ -80,7 +81,7 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed` unless marked fi
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Builders, at each close, in order | (1) **Upgrade first:** up to `buildersUpgradesPerClose` of their kutcha homes become pucca **Four flats** (+3 homes each), as many as the turned-away families need (one upgrade per 3 families, rounded up), in building order, only where offered (land value ≥ `puccaMinLandValue`, clean water near, ADR 0131); bricks after yours and the treasury's. (2) **Then buy:** a new acre inside the town plan (spec 036 §3.3) only if families are still turned away | 2 |
+| Builders, at each close, in order | (1) **Upgrade first:** up to `buildersUpgradesPerClose` of their kutcha homes become pucca **Four flats** (+3 homes each), as many as the turned-away families need (one upgrade per 3 families, rounded up), in building order, only where offered (land value ≥ `puccaMinLandValue`, clean water near, ADR 0131; the income check of your own upgrade tests the rent the staying family would pay, ADR 0232); bricks after yours and the treasury's. (2) **Then buy:** a new acre inside the town plan (spec 036 §3.3) only if families are still turned away | 2 |
 | Turned away | Counted after (1): the homes the upgrades will add count as homes | |
 | Builders' layout | Always Four flats | |
 | Your new building | On a Residential (or, for a shop-house, Commercial) acre you own, **two buildings an acre** (ADR 0067): a **kutcha family house** (60,000, 48 h, from the Hamlet, as today) or a **pucca building** built new (2,40,000: the kutcha build plus the upgrade's materials and masons, 72 h) **from the Township**, where the acre's land value ≥ `puccaMinLandValue` and clean water is near; any layout | |
@@ -93,7 +94,7 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed` unless marked fi
 | Where | A pucca building with the **Shop-house** layout on a Residential or Commercial acre that **fronts a road** (one of its tiles beside a district road, bazaar or lane tile); the build sheet says "needs a road in front" | |
 | Floors | The shop on the ground floor; **2 flats** on the first floor (first-floor rent, §3.1) | |
 | The shop: yours | A vegetable stall, tea stall, sweet shop or kirana of yours moves in or is founded there (spec 017, 028): **no pitch rent** (your premises), its distance term is spec 017 §3.3's as for any shop, and the road front adds `roadFrontScore` to its additive score (a passing trade, the same for every road-front shop-house) | |
-| The shop: let | Let to a shopkeeper at `shopRent` × place × prices a season, in a 4-season lease with the cap and renewal card of a home. The tenant's trade is a seeded roll of kinds you don't run (tailor, mobile repair, cloth, footwear; never the kinds in `businesses.json`), so it never competes with your shops | 5,500 |
+| The shop: let | Let to a shopkeeper at `shopRent` × place × prices a season, in a 4-season lease with the cap and renewal card of a home. The tenant's trade is a seeded roll of kinds you don't run (tailor, mobile repair, cloth, footwear; never the kinds in `businesses.json`), so it never competes with your shops | 8,250 |
 | Road front | `roadFrontScore` added to a road-front shop's customer score (spec 017 §3.3's 1 + price + quality + stars − distance − wait) | +0.10 |
 | Jobs | A let shop gives `shopJobs` town jobs (spec 036 §3.7) | 2 |
 | Empty | A shop not yet let rolls each close for a tenant (`shopTenantChance`) | 0.6 |
@@ -134,10 +135,10 @@ At each close: the builders (upgrades, then buying) run where they run today, in
 | `town.json` `homes` | `flatBaseRent` | long | 2,750 | 2,000–4,000 | §3.1 |
 | | `firstFloorPremium` | Fixed | 0.08 | 0–0.20 | §3.1 |
 | | `terraceBelonging` | Fixed | 0.05 | 0–0.10 | §3.1 |
-| | `moveOutBelonging` | int | 2 | 0–5 | §3.3 |
+| | `moveOutBelonging` | Fixed | 0.10 | 0–0.25 | §3.3 |
 | | `buildersUpgradesPerClose` | int | 2 | 1–4 | §3.4 |
 | | `puccaNew` (hours) | int | 72 | | §3.4; materials = kutcha + upgrade |
-| | `shopRent`, `shopJobs`, `shopTenantChance`, `shopTrades` | long, int, Fixed, [string] | 5,500; 2; 0.6; tailor, mobile repair, cloth, footwear | | §3.5 |
+| | `shopRent`, `shopJobs`, `shopTenantChance`, `shopTrades` | long, int, Fixed, [string] | 8,250; 2; 0.6; tailor, mobile repair, cloth, footwear | | §3.5 |
 | | `roadFrontScore` | Fixed | 0.10 | 0–0.20 | §3.5 |
 | `population.json` | `basket.vegetablesKgPerRealDay` | Fixed | 0.15 | | §3.6; replaces radish and spinach rows |
 | `market.json` `orders` | `perResidents`, `maxPerDay`, `greensPerResidents`, `greensMax` | int | 100; 8; 250; 2 | | §3.6 |
@@ -180,9 +181,9 @@ At each close: the builders (upgrades, then buying) run where they run today, in
 | Decision | Immediate cost | Delayed effect | Side effects | Reversibility |
 | --- | --- | --- | --- | --- |
 | Four flats or one family | the same build | flats about 11,440 a season, one family 7,000 | four households (gates, population, tax) or one happier family | divide or join, 30,000 |
-| Upgrade an occupied kutcha house | 1,80,000 | 4 homes in place of 1 | the family moves out for 48 h (to an empty home of yours at its rent, or to relatives with about 1,250 rent lost), Belonging −2 | none |
+| Upgrade an occupied kutcha house | 1,80,000 | 4 homes in place of 1 | the family moves out for 48 h (to an empty home of yours at its rent, or to relatives with about 1,250 rent lost), Belonging −0.10 | none |
 | Build pucca new on your acre | 2,40,000, 72 h | 4 homes, no farmland lost | the acre's use must be residential | none |
-| Your shop or a let shop below | none, or no rent paid | road-front custom, or 5,500 a season and 2 jobs | a let shop never competes | let or move your shop |
+| Your shop or a let shop below | none, or no rent paid | road-front custom, or 8,250 a season and 2 jobs | a let shop never competes | let or move your shop |
 | The milk round | a hand's hour a day per 100 L | about 30% more for the milk the town drinks | milk sold in town is milk your dairy or tea stall doesn't get from you | off any time |
 | The bungalow | about 9,00,000, 120 h | rest 1.00, room 16, Livability +8 | tax by its step; nothing earned | none |
 
@@ -219,12 +220,12 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 | AC-2 | Given a Four flats house at place 1.00 and prices 1.00, then ground flats rent 2,750 and first flats 2,970, each on its own lease, cap and renewal | `FlatsTests.FloorRents` |
 | AC-3 | Given four households arriving, one with an elder, when they take flats, then the elder's household is on the ground floor and none is turned away while a flat is free | `FlatsTests.GroundFirst` |
 | AC-4 | Given a Four flats house, then it counts four of your households, four homes, four house-tax bills each within the 15% cap, and each household's Belonging carries the terrace | `FlatsTests.Counts` |
-| AC-5 | Given an occupied kutcha house upgraded and an empty house of yours, then the household moves there for 48 h at the lower rent, Belonging −2, comes back to ground 1 on the same lease; with no empty house it lodges in the old village and the season's rent falls pro rata | `MoveOutTests.EmptyHome`, `MoveOutTests.Relatives` |
+| AC-5 | Given an occupied kutcha house upgraded and an empty house of yours, then the household moves there for 48 h at the lower rent, Belonging −0.10, comes back to ground 1 on the same lease; with no empty house it lodges in the old village and the season's rent falls pro rata | `MoveOutTests.EmptyHome`, `MoveOutTests.Relatives` |
 | AC-6 | Given a One family house with one household, when divided, then after 24 h it is Four flats with that household in ground 1; with two households `SetLayout` is refused `Occupied` | `FlatsTests.DivideAndJoin` |
 | AC-7 | Given builders with two offered kutcha homes and 5 families turned away, when the close runs, then two homes become Four flats and no acre is bought; with 8 turned away and one offered home, one is upgraded and an acre in the plan is bought | `BuildersTests.UpFirst` |
 | AC-8 | Given the Township and a Residential acre of yours at land value 1.15 with water, then you may build pucca new in any layout; before the Township or below 1.15 it is refused, naming the reason | `BuildTests.PuccaNew` |
 | AC-9 | Given a shop-house on an acre not beside a road, then it is refused `NotRoadFront`; beside one, your vegetable stall there pays no pitch rent and its customer score carries +0.10 for the road front | `ShopHouseTests.RoadFront`, `ShopHouseTests.YourShop` |
-| AC-10 | Given a let shop, then it pays 5,500 × place × prices a season on a lease, adds 2 town jobs, and its trade is never a kind in `businesses.json` | `ShopHouseTests.Let` |
+| AC-10 | Given a let shop, then it pays 8,250 × place × prices a season on a lease, adds 2 town jobs, and its trade is never a kind in `businesses.json` | `ShopHouseTests.Let` |
 | AC-11 | Given 300 residents, then 7 regular orders and 2 greens a day; given 900, 8 and 2 | `OrdersTests.GrowWithTown` |
 | AC-12 | Given okra, peas and methi in season, then the town's vegetable demand is split across them with the same total as before | `BasketTests.InSeasonVegetables` |
 | AC-13 | Given a stall that will run out of okra by 18:00 and a harvest of okra in your store at noon, when 16:00 comes, then it takes from your store first, then the market at the 16:00 price, only for the hours left, within its Manual cap | `StallEveningTests.StoreFirst`, `StallEveningTests.LivePriceAndCap` |
@@ -242,7 +243,7 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 | Population toward the Town gate | about half of 500 from floors (yours and builders') | spec 036's pace held (day 150–180) |
 | Builders' acres a game year | fewer than before flats (half or less) | a left-alone town still grows |
 | Four flats payback (upgrade) | about 20 seasons | 15–25 |
-| A let shop's rent | about 2× one flat (5,500 against 2,750); on the floor area of two flats it earns the same as they would, and adds 2 town jobs (flagged to the owner, §10) | |
+| A let shop's rent | 1.5× the two ground flats it replaces (8,250 against 5,500): a shop-house lets for 14,190 against 11,440, and adds 2 town jobs | |
 | Supermarket orders' share of sales | rises with the town, under 25% of a competent farm's sales | |
 | The milk round | +15–30% on milk sold in town, a hand's hours spent | in a small town the hand's hours cost about what the round earns; it pays as the town grows |
 | The evening round | fewer stock-outs, the stall's stars up; market buys at a higher price only when short | |
@@ -262,7 +263,7 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 
 **Re-pointed:** US-303 from 8 to 13 (layouts, conversions, the move out and pucca new are more than ADR 0226 sized); US-325 from 3 to 8 (the milk round and the evening round). Sprint 41 is 21 points, Sprint 48 26.
 
-**Flagged to the owner by the independent review (2026-12-09):** at 5,500 a let shop earns what the two ground-floor flats it replaces would (11,440 either way); road-front shops in Indian towns let for 1.5–2.5× a home's rent on the same floor area, which would be about 8,250–13,750. 5,500 stays until the owner decides.
+**Flagged to the owner by the independent review (2026-12-09):** at 5,500 a let shop earns what the two ground-floor flats it replaces would (11,440 either way); road-front shops in Indian towns let for 1.5–2.5× a home's rent on the same floor area, which would be about 8,250–13,750. **Decided (owner, 2026-12-11, ADR 0232): 8,250.**
 
 **Open (set when building):** the previews; the art within its budget (ADR 0230, §12).
 
