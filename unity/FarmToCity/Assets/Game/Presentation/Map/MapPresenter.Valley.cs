@@ -79,7 +79,7 @@ namespace Game.Presentation.Map
         {
             foreach (TileVm tv in map.Tiles)
             {
-                string key = tv.Kind == TileKind.Hill || tv.Kind == TileKind.Scrub ? "ring" : tv.Meadow ? "meadow" : tv.Kind != TileKind.Unowned ? "" : tv.Locked ? "closed" : tv.Neighbour + ":" + tv.TubeWell + ":" + tv.Haystack;
+                string key = tv.Kind == TileKind.Hill || tv.Kind == TileKind.Scrub || tv.Kind == TileKind.Forest ? "ring" : tv.Kind == TileKind.Estate ? (tv.Locked ? "estateClosed" : "estate") : tv.Meadow ? "meadow" : tv.Kind != TileKind.Unowned ? "" : tv.Locked ? "closed" : tv.Neighbour + ":" + tv.TubeWell + ":" + tv.Haystack;
                 _valleyKey.TryGetValue(tv.Id, out string was);
                 if (key != (was ?? ""))
                 {
@@ -90,7 +90,36 @@ namespace Game.Presentation.Map
                 if (_valley.TryGetValue(tv.Id, out List<SpriteRenderer> list)) foreach (SpriteRenderer r in list) r.color = _tint;
             }
             foreach (SpriteRenderer r in _edgeFarmsteads) r.color = _tint;
+            foreach (SpriteRenderer r in _estateWalls) r.color = _tint;
         }
+
+        private readonly List<SpriteRenderer> _estateWalls = new List<SpriteRenderer>();
+
+        /// <summary>The industrial estate's wall (spec 036 §3.1): along every edge of its acres that meets land that isn't the estate's, with a gate where its street meets the spur road. A field fence and hedge gate stand in until the estate's pictures are drawn (spec 036 §12).</summary>
+        private void BuildEstateWalls(MapVm map)
+        {
+            foreach (TileVm t in map.Tiles)
+            {
+                if (t.Kind != TileKind.Estate) continue;
+                EstateWall(map, t, t.X, t.Y - 1, "x", EdgeNE, 4);
+                EstateWall(map, t, t.X + 1, t.Y, "y", EdgeSE, 88);
+                EstateWall(map, t, t.X, t.Y + 1, "x", EdgeSW, 88);
+                EstateWall(map, t, t.X - 1, t.Y, "y", EdgeNW, 4);
+            }
+        }
+
+        private void EstateWall(MapVm map, TileVm t, int nx, int ny, string axis, Vector2 edge, int order)
+        {
+            TileVm n = map.At(nx, ny);
+            if (n != null && n.Kind == TileKind.Estate) return;
+            string sprite = n != null && n.Kind == TileKind.Road ? "hedge_gate_" + axis : "fence_" + axis;
+            SpriteRenderer r = NewRenderer("estateWall", SpriteBank.Rendered(sprite), TileCentre(t.Id) + (Vector3)edge, Order(t.Id, _width, order, edge.y));
+            r.color = _tint;
+            _estateWalls.Add(r);
+        }
+
+        /// <summary>One sign for each estate plot, on the plot's first acre (est1 to est6 stand on one or two acres).</summary>
+        private bool Plot(string parcelKey) { return parcelKey != null && parcelKey.StartsWith("est", System.StringComparison.Ordinal) && parcelKey != "est_street"; }
 
         private List<SpriteRenderer> Pieces(TileVm tv)
         {
@@ -98,6 +127,19 @@ namespace Game.Presentation.Map
             var pieces = new List<Piece>();
             // The ring's hills and scrub (spec 025 §3.4): a mound, or a bush and a tree; and closed land waiting for the Township is plain scrub.
             // A mound on one hill acre in three, as the valley's edge does: the render statistics showed a mound on every acre doubled the triangles.
+            if (tv.Kind == TileKind.Forest)
+            {
+                // The tree belt (spec 036 §3.1): a neem and a mango an acre.
+                list.Add(PieceOn(tv.Id, new Piece("tree_neem", -0.1f, 0.05f, 0.62f), 0));
+                list.Add(PieceOn(tv.Id, new Piece("tree_mango_mature", 0.12f, -0.06f, 0.5f), 1));
+                return list;
+            }
+            if (tv.Kind == TileKind.Estate)
+            {
+                // An estate plot carries a sign once the Town opens it (the plots' pictures come with US-302; the street none).
+                if (!tv.Locked && tv.ParcelFirst && Plot(tv.ParcelKey)) list.Add(PieceOn(tv.Id, new Piece("sign_sale", 0f, 0.02f, 0.9f)));
+                return list;
+            }
             if (tv.Kind == TileKind.Hill) { if ((tv.X + tv.Y * 2) % 3 == 0) list.Add(PieceOn(tv.Id, new Piece("hill_" + (tv.Id % 3), 0f, 0f))); return list; }
             if (tv.Kind == TileKind.Scrub || tv.Kind == TileKind.Unowned && tv.Locked)
             {

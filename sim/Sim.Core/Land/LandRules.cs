@@ -8,14 +8,15 @@ namespace Sim.Core.Land
     public static class LandRules
     {
         /// <summary>
-        /// True while a parcel is closed (spec 025 §3.4): the ring's land and the hills (opened by US-147) until the Township. A closed
-        /// parcel can't be bought, built on, zoned or leased, a builder skips it, and its tiles are not simulated.
+        /// True while a parcel is closed (spec 025 §3.4): the ring's land and the hills (opened by US-147) until the Township, the Town
+        /// ring's until the Town (spec 036 §3.1). A closed parcel can't be bought, built on, zoned or leased, a builder skips it, and its
+        /// tiles are not simulated.
         /// </summary>
         public static bool Locked(Simulation sim, int parcelId)
         {
             string opens = sim.Config.Game.Map.Parcels[parcelId].Opens;
             if (opens == null) return false;
-            return !Town.TownshipRules.Reached(sim);
+            return opens == "town" ? !Town.TownshipRules.TownReached(sim) : !Town.TownshipRules.Reached(sim);
         }
 
         /// <summary>Land that can be sown or planted: the valley's farm acres and the hills (spec 025 §3.5). Hills take no house, shop, zone or builder.</summary>

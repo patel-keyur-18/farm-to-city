@@ -47,10 +47,21 @@ namespace Sim.View.Views
         /// <summary>How far the river and the road run on past the map's ends, in tiles: past anything the camera's clamp can show.</summary>
         public const int Reach = 22;
 
-        public static EdgeKind Kind(int x, int y, int width, int height)
+        /// <summary>
+        /// What the land past the map's edge shows. <paramref name="riverInside"/> is a map with the Town ring (spec 036 §3.1): the river
+        /// then runs along the map's own first <see cref="RiverWidth"/> rows and on past its ends, and the far bank lies past row 0;
+        /// <paramref name="roadRow"/> is the row the highway runs along (the last row when −1).
+        /// </summary>
+        public static EdgeKind Kind(int x, int y, int width, int height, bool riverInside = false, int roadRow = -1)
         {
-            if (y < 0) return y >= -RiverWidth ? EdgeKind.River : Pattern(x, y) ? EdgeKind.FarBank : EdgeKind.Field;
-            if (y == height - 1) return EdgeKind.Road; // the district road, on past the map's ends
+            if (roadRow < 0) roadRow = height - 1;
+            if (riverInside)
+            {
+                if (y < 0) return Pattern(x, y) ? EdgeKind.FarBank : EdgeKind.Field;
+                if (y < RiverWidth && (x < 0 || x >= width)) return EdgeKind.River;
+            }
+            else if (y < 0) return y >= -RiverWidth ? EdgeKind.River : Pattern(x, y) ? EdgeKind.FarBank : EdgeKind.Field;
+            if (y == roadRow) return EdgeKind.Road; // the district road, on past the map's ends
             if (x < 0) return EdgeKind.Hill;
             if (Pattern(x, y)) return EdgeKind.Field;
             return Peak(x, y) ? EdgeKind.Farmstead : EdgeKind.Scrub;
@@ -69,21 +80,23 @@ namespace Sim.View.Views
         private static bool Pattern(int x, int y) { return (((x >> 1) + (y >> 1)) % 3 + 3) % 3 != 0; }
 
         /// <summary>Every edge tile drawn: the ring round the map, then the river and the road on to <see cref="Reach"/>.</summary>
-        public static List<EdgeTile> Tiles(int width, int height)
+        public static List<EdgeTile> Tiles(int width, int height, bool riverInside = false, int roadRow = -1)
         {
+            if (roadRow < 0) roadRow = height - 1;
             var list = new List<EdgeTile>();
             for (int y = -Ring - RiverWidth; y < height + Ring; y++)
                 for (int x = -Ring; x < width + Ring; x++)
                 {
                     if (x >= 0 && x < width && y >= 0 && y < height) continue;
                     if (y < -RiverWidth && (x < 0 || x >= width)) continue; // the far bank only across from the map
-                    list.Add(new EdgeTile(x, y, Kind(x, y, width, height)));
+                    list.Add(new EdgeTile(x, y, Kind(x, y, width, height, riverInside, roadRow)));
                 }
             for (int x = -Reach; x < width + Reach; x++)
             {
                 if (x >= -Ring && x < width + Ring) continue;
-                for (int y = -RiverWidth; y < 0; y++) list.Add(new EdgeTile(x, y, EdgeKind.River));
-                list.Add(new EdgeTile(x, height - 1, EdgeKind.Road));
+                if (riverInside) for (int y = 0; y < RiverWidth; y++) list.Add(new EdgeTile(x, y, EdgeKind.River));
+                else for (int y = -RiverWidth; y < 0; y++) list.Add(new EdgeTile(x, y, EdgeKind.River));
+                list.Add(new EdgeTile(x, roadRow, EdgeKind.Road));
             }
             return list;
         }

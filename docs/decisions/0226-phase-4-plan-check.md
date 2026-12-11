@@ -3,6 +3,7 @@
 - Status: Accepted (owner, 2026-12-09: fifteen gaps decided one at a time, the plan approved the same day)
 - Date: 2026-12-09
 - Deciders: Keyur Patel
+- Amended by: ADR 0230 (the art budget), 0231 (traffic moves to 4B)
 - Amends: ADR 0019 (rolling-wave specs: the cadence below replaces "all of a phase's specs in its first sprint"); ADR 0057 and ADR 0107 §1 (2-week sprints; Phase 4 returns to ADR 0025's 1-week sprints); ADR 0107 §5 (the Town and City pace); ADR 0108 (the wall between the wallets, opened narrowly); ADR 0122 (zoning: land uses, the boundary, industrial zones); ADR 0131 (the pucca house holds four families); ADR 0136 §3 and ADR 0222 §3 (the third shed and the carried backlog placed); spec 014 (the employment rate becomes *Jobs in town*); the GDD's eras table, *Player journey and eras*, *Businesses*, *City building*, *Governance and public finance*, *Events* and *Roadmap*
 - Superseded in part by: none. ADR 0227 (elections can be lost) is decided alongside and supersedes ADR 0004
 - Related: ADR 0016 (the balance rule), 0025 (sprints), 0052 (the map grows by era), 0064 (map layouts previewed), 0094 (frame time), 0106, 0171 and 0222 (phases closed), 0107 (the Phase 3 plan check this one follows), 0116 (the link road's share), 0120 (the Township's pace), 0143 (a guard around each system), 0180 (the realistic art), 0198 (the sprite memory gap)
@@ -50,7 +51,7 @@ Fifteen gaps came out of it, each closed with the owner one per message.
 
 7. **`Fixed` at City-scale money (G7).** A Must story in 4A's first code sprint (S40), before any Town money is built: every place money or a quantity enters `Fixed` is audited; money stays `long`, money × rate goes through the 128-bit helpers (`Wide`); a **rich-town balancer test** (net worth 50 crore, a 20,000-person treasury, a crore bond) runs game years with zero `SystemFailed` and the ledger exact; golden replays stay bit-identical below the old limit.
 
-8. **Art and memory: measure first, then budget (G8).** Xcode's memory gauge is read in 4A's first device build (S40), art check on and off, closing ADR 0198 with the true figure. Every spec carries an **art budget** (its pictures and their computed MB); symmetric buildings use 2 facings mirrored; a picture a town no longer shows (demolished or upgraded, nowhere else on the map) is released by a tested view rule; every art story is previewed first as an artifact in the realistic style (ADR 0180).
+8. **Art and memory: measure first, then budget (G8).** Xcode's memory gauge is read in 4A's first device build (S40), art check on and off, closing ADR 0198 with the true figure. Every spec carries an **art budget** (its pictures and their computed MB); symmetric buildings use 2 facings mirrored; a picture a town no longer shows (demolished or upgraded, nowhere else on the map) is released by a tested view rule; every art story is previewed first as an artifact in the realistic style (ADR 0180). **Set (ADR 0230, 2026-12-10):** 120 computed MB for all of 4A's new pictures, with 150 MB of the phone's memory kept spare.
 
 9. **The businesses 4A builds (G9).**
 

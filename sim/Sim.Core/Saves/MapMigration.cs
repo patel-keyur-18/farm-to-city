@@ -31,6 +31,9 @@ namespace Sim.Core.Saves
 
         /// <summary>Save schema 21 (spec 025 §3.4, ADR 0125): the 24 × 18 map. Tile ids stay; an older save's 192 tiles are the map's first and the ring's tiles and parcels start from content, locked.</summary>
         public const int RingSchema = 21;
+
+        /// <summary>Save schema 29 (spec 036 §3.1, ADR 0229): the 32 × 24 map. Tile ids stay; an older save's tiles are the map's first (192 before schema 21, 432 after) and the Town ring's tiles and parcels start from content, locked until the Town.</summary>
+        public const int RingTwoSchema = 29;
         public const int OldTiles = 48;
         public const string FarmLane = "s5";
         private const int OldWidth = 8, NewWidth = 16, OffsetX = 2, OffsetY = 3;

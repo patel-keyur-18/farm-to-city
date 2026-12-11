@@ -69,9 +69,9 @@ namespace Sim.Core.Tests
             LoadResult r = SaveCodec.Read(File.ReadAllBytes(Ring21Fixture), config, MinSchema);
             Assert.That(r.Error, Is.EqualTo(SaveError.None), r.Detail);
             Assert.That(r.Header.Schema, Is.EqualTo(21));
-            Assert.That(r.State.Land.Tiles.Count, Is.EqualTo(432));
+            Assert.That(r.State.Land.Tiles.Count, Is.EqualTo(768), "a schema-21 town is padded with the Town ring from content (schema 29)");
             Assert.That(r.State.Township.LanesBuilt, Is.EqualTo(0b10011), "two west sections and the first east one");
-            Assert.That(r.State.Township.LandValues.Length, Is.EqualTo(432), "the ring is read too");
+            Assert.That(r.State.Township.LandValues.Length, Is.EqualTo(432), "the ring is read too (as saved; the next close reads all 768)");
             Assert.That(r.State.Township.UtilitiesBuilt & 0b10, Is.EqualTo(0b10), "the generator (US-144) stands");
             Assert.That(r.State.Ledger.Reconcile(), Is.Null);
             // Sprint 24 (spec 027 AC-15, spec 026 AC-12): a town saved before schema 22 loads with the engine idle, no policy, no offers and no town life read.
@@ -94,8 +94,8 @@ namespace Sim.Core.Tests
             MapDef map = config.Game.Map;
             Assert.That(LandRules.Locked(sim, map.IndexOfParcel("rw1a")), Is.False, "the ring is open");
             Assert.That(LandRules.Locked(sim, map.IndexOfParcel("rh1")), Is.False, "the hills open with the ring (US-147)");
-            Assert.That(LaneRules.Built(sim, map.TileAt(2, 6)), Is.True);
-            Assert.That(LaneRules.Built(sim, map.TileAt(2, 12)), Is.False);
+            Assert.That(LaneRules.Built(sim, map.TileAt(6, 9)), Is.True);
+            Assert.That(LaneRules.Built(sim, map.TileAt(6, 15)), Is.False);
             sim.AdvanceTo(sim.State.Clock.SimTime + 2 * sim.Clock.SecondsPerSeason);
             Assert.That(sim.State.Treasury.Ledger.Reconcile(), Is.Null, "the town carries on through two more closes");
         }

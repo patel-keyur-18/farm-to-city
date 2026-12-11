@@ -78,7 +78,7 @@ namespace Sim.View.Views
             foreach (Parcel p in sim.State.Land.Parcels)
             {
                 ParcelDef d = defs.Map.Parcels[p.Id];
-                if (p.Owned || p.BuilderOwned || !d.ForSale) continue; // the village's land and neighbours not selling yet are not for sale (ADR 0104)
+                if (p.Owned || p.BuilderOwned || !d.ForSale || LandRules.Locked(sim, p.Id)) continue; // the village's land, neighbours not selling yet and closed rings and hills are not for sale (ADR 0104)
                 int tile = d.Tiles[0];
                 string soil = ctx.Strings.Get(defs.Soils[sim.State.Land.Tiles[tile].Soil].NameKey);
                 bool hills = d.Opens == "hills"; // spec 025 §3.5: sandy, dry, cool; apples grow here

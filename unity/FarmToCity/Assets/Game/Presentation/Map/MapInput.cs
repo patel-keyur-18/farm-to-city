@@ -35,15 +35,16 @@ namespace Game.Presentation.Map
         private int _ringApplied = -1;
 
         /// <summary>
-        /// Before the Township the camera stays inside the 16 × 12 map; from it the whole 24 × 18 map is reachable, but the furthest zoom-out
-        /// is 85% of the old window, so the ring adds no draw calls (spec 025 §3.4, ADR 0125). Applied when it changes.
+        /// Before the Township the camera stays inside the 16 × 12 map; from it the 24 × 18 map is reachable, and from the Town the whole 32 × 24
+        /// map (spec 036 §3.1). The furthest zoom-out stays 85% of the old window, so the rings add no draw calls (spec 025 §3.4, ADR 0125). Applied when it changes.
         /// </summary>
         public void ApplyRing(MapVm map)
         {
-            int open = map.RingOpen ? 1 : 0;
+            int open = map.TownOpen && map.RingOpen && map.TownRingMap ? 2 : map.RingOpen ? 1 : 0;
             if (_ringApplied == open) return;
             _ringApplied = open;
-            if (map.RingOpen) _view.Limit(0, 0, map.Width - 1, map.Height - 1, map.LegacyW, map.LegacyH, map.LegacyW == map.Width ? 1f : MapCamera.RingZoomOut);
+            if (open == 2) _view.Limit(0, 0, map.Width - 1, map.Height - 1, map.LegacyW, map.LegacyH, MapCamera.RingZoomOut);
+            else if (open == 1) _view.Limit(map.RingOneLeft, map.RingOneTop, map.RingOneRight, map.RingOneBottom, map.LegacyW, map.LegacyH, map.LegacyW == map.Width ? 1f : MapCamera.RingZoomOut);
             else _view.Limit(map.LegacyX, map.LegacyY, map.LegacyX + map.LegacyW - 1, map.LegacyY + map.LegacyH - 1, map.LegacyW, map.LegacyH, 1f);
             Apply();
         }

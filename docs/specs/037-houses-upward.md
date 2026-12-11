@@ -264,7 +264,7 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 
 **Flagged to the owner by the independent review (2026-12-09):** at 5,500 a let shop earns what the two ground-floor flats it replaces would (11,440 either way); road-front shops in Indian towns let for 1.5–2.5× a home's rent on the same floor area, which would be about 8,250–13,750. 5,500 stays until the owner decides.
 
-**Open (set when building):** the previews; the art from US-300's budget (§12).
+**Open (set when building):** the previews; the art within its budget (ADR 0230, §12).
 
 ## 11. Cut first
 
@@ -278,7 +278,7 @@ Never cut: flats and their leases, the first-floor premium, the move out, builde
 
 ## 12. Art budget (ADR 0226 §8)
 
-Rendered in the realistic style (ADR 0180), previewed first, sizes checked against US-300's gauge before rendering:
+Rendered in the realistic style (ADR 0180), previewed first, sizes checked against the budget (ADR 0230) before rendering:
 
 | Picture | Facings | States | Notes |
 | --- | --- | --- | --- |
@@ -287,4 +287,4 @@ Rendered in the realistic style (ADR 0180), previewed first, sizes checked again
 | The bungalow | 4 | being built | a car porch, a lawn, a boundary wall |
 | The milk round | 1 walk set | | a hand with a can on a bicycle, reusing the people's rig |
 
-About 14–18 new pictures; their computed MB is written here once US-300 sets the budget.
+About 14–18 new pictures. **Budget: 20 MB computed** of 4A's 120 MB (ADR 0230).

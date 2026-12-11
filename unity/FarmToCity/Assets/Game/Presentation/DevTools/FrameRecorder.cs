@@ -68,7 +68,8 @@ namespace Game.Presentation.DevTools
         private static string Memory()
         {
             const double MB = 1000000.0;
-            return "memory: total " + (UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / MB).ToString("0") + " MB · graphics driver "
+            long spare = Game.Services.NativeFeel.AvailableMemoryBytes; // ADR 0230 §3: under 150 MB with the art check on, no more art
+            return "memory: " + (spare < 0 ? "" : "iOS will still give " + (spare / MB).ToString("0") + " MB · ") + "total " + (UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / MB).ToString("0") + " MB · graphics driver "
                 + (UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver() / MB).ToString("0") + " MB · art check " + (Art.ArtCheck.On ? "ON (" + Art.ArtCheck.Preloaded + "; ballast " + Art.ArtCheck.BallastMegabytes + " MB)" : "off");
         }
 

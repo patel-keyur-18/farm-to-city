@@ -43,7 +43,7 @@ namespace Sim.View.Tests
             sim.State.Township.TownLife = new Sim.Core.Town.TownLifeState(); // the town not yet read
             var c = OverlayView.Choices(ViewKit2.Context(sim));
             Assert.That(c.Select(x => x.Kind), Is.EqualTo(All));
-            Assert.That(c.Where(x => x.Muted).Select(x => x.Kind), Is.EqualTo(new[] { OverlayKind.Crime }), "before the first reading crime is drawn grey; it still opens, with No crime yet");
+            Assert.That(c.Where(x => x.Muted).Select(x => x.Kind), Is.EqualTo(new[] { OverlayKind.Crime }), "before the first reading crime is drawn grey; it still opens, saying it is read at the first close");
             Assert.That(c.All(x => x.Name.Length > 0 && x.Sub.Length > 0), Is.True);
         }
 
@@ -183,7 +183,7 @@ namespace Sim.View.Tests
             Assert.That(vm.Steps.All(s => s == OverlayVm.NoStep || s == 0), Is.True, "one grey step");
             Assert.That(vm.Steps.Count(s => s == 0), Is.EqualTo(OverlayView.Build(ctx, OverlayKind.LandValue).Steps.Count(s => s >= 0)), "on the same land as the others");
             OverlayCardVm card = OverlayView.Card(ctx, OverlayKind.Crime, 0);
-            Assert.That(card.Value, Is.EqualTo("No crime yet"));
+            Assert.That(card.Value, Is.EqualTo("Read at the first close"));
             Assert.That(card.WhyKey, Is.Null, "no number, so no Why?");
         }
 

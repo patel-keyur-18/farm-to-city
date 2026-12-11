@@ -28,7 +28,7 @@ namespace Sim.View.Views
             switch (tile.Terrain)
             {
                 case Terrain.Village: return Place(ctx, tile);
-                case Terrain.Road: case Terrain.Commons: case Terrain.Bank: case Terrain.River: case Terrain.Scrub: case Terrain.Lane: case Terrain.Highway: return VillageLand(ctx, tile);
+                case Terrain.Road: case Terrain.Commons: case Terrain.Bank: case Terrain.River: case Terrain.Scrub: case Terrain.Lane: case Terrain.Highway: case Terrain.Forest: case Terrain.Estate: return VillageLand(ctx, tile);
             }
             if (LandRules.Locked(sim, tile.ParcelId)) return ClosedLand(ctx, tile); // the ring and the hills (spec 025 §3.4)
             if (parcel.BuilderOwned) return ZoningViews.BuildersAcre(ctx, tile, parcel); // spec 024 §3.3
@@ -248,8 +248,8 @@ namespace Sim.View.Views
         private static SheetVm VillageLand(ViewContext ctx, Tile tile)
         {
             string key = tile.Terrain == Terrain.Road ? "road" : tile.Terrain == Terrain.Commons ? "commons" : tile.Terrain == Terrain.River ? "river" : tile.Terrain == Terrain.Scrub ? "scrub"
-                : tile.Terrain == Terrain.Lane ? (Sim.Core.Town.LaneRules.Built(ctx.Sim, tile.Id) ? "laneBuilt" : "lane") : tile.Terrain == Terrain.Highway ? "highway" : "bank";
-            var vm = new SheetVm { Icon = key, Title = ctx.Strings.Get("village." + key), Subtitle = ctx.Strings.Get("village." + key + ".line") };
+                : tile.Terrain == Terrain.Lane ? (Sim.Core.Town.LaneRules.Built(ctx.Sim, tile.Id) ? "laneBuilt" : "lane") : tile.Terrain == Terrain.Highway ? "highway" : tile.Terrain == Terrain.Forest ? "forest" : tile.Terrain == Terrain.Estate ? "estate" : "bank";
+            var vm = new SheetVm { Icon = key == "forest" ? "scrub" : key == "estate" ? "highway" : key, Title = ctx.Strings.Get("village." + key), Subtitle = ctx.Strings.Get("village." + key + ".line") };
             if (key == "lane") LaneSheet.Fill(ctx, vm, tile.Id);
             return vm;
         }

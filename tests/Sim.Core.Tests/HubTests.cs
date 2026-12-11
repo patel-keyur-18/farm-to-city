@@ -47,6 +47,17 @@ namespace Sim.Core.Tests
             Assert.That(Hub.NextCloseTotal(sim), Is.EqualTo(CloseDues.Next(sim).Where(d => d.Kind != DueKind.Living).Sum(d => d.Amount) + System.Math.Max(CloseDues.Next(sim).Where(d => d.Kind == DueKind.Living).Sum(d => d.Amount), Hub.LivingPerSeason(sim))));
         }
 
+        // US-298 AC-d: the same bands at 5 crore (Fixed holds only about 2 crore in 1/100 coin): owed over what you own, nothing thrown.
+        [Test]
+        public void BandAtCrore()
+        {
+            Simulation sim = NewFarm();
+            long crore = 10_000_000L * Money.Coin;
+            Assert.That(Hub.Band(sim, Worth(2 * crore, 3 * crore, crore)), Is.EqualTo(DebtBand.Comfortable), "1 of 5 owned: 20%");
+            Assert.That(Hub.Band(sim, Worth(2 * crore, 3 * crore, 2 * crore)), Is.EqualTo(DebtBand.Stretched), "2 of 5 owned: 40%");
+            Assert.That(Hub.Band(sim, Worth(0, 3 * crore, 6 * crore)), Is.EqualTo(DebtBand.Risky), "6 of 3 owned: over 60%");
+        }
+
         // AC-20: living never under the basic plan; passive income never under 0%; the savings deposit joins the fund.
         [Test]
         public void Floors()

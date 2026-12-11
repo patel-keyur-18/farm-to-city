@@ -42,14 +42,14 @@
 | S39 | 9–15 Dec 2026 | 4A | The Phase 4 plan (ADR 0226, 0227); specs 036 and 037 written and approved. | — | 036, 037 | No |
 | S40 | 16–22 Dec 2026 | 4A | `Fixed` at City-scale money (US-298); the F21.4 bugs (US-299); the first device build and the memory gauge (US-300); the Town ring (US-301). | 18 | 038, 039 | Yes: Development (the memory gauge, frame time) |
 | S41 | 23–29 Dec 2026 | 4A | Land uses, the town boundary, the CLU fee, the industrial estate and the buffer rule (US-302); the two-storey pucca house, floor rents and builders' floors (US-303). | 21 | 040, 041 | No |
-| S42 | 30 Dec 2026 – 5 Jan 2027 | 4A | The rice and oil mill (US-304) and the construction firm (US-305), the Township's employers; roads between areas, petitions, upkeep and wear (US-306). | 24 | 042, 043 | Yes |
-| S43 | 6–12 Jan 2027 | 4A | Truck transport (US-161) and the bus company (US-307); bonds, municipal loans and the credit rating (US-166); sales tax and the tax ceiling (US-308). | 21 | 044 | No |
+| S42 | 30 Dec 2026 – 5 Jan 2027 | 4A | The rice and oil mill (US-304) and the construction firm (US-305), the Township's employers; roads between areas, petitions, upkeep and wear (US-306). | 27 | 042, 043 | Yes |
+| S43 | 6–12 Jan 2027 | 4A | Truck transport (US-161) and the bus company (US-307); bonds, municipal loans and the credit rating (US-166); sales tax and the tax ceiling (US-308). | 23 | 044 | No |
 | S44 | 13–19 Jan 2027 | 4A | The highway tier (US-309); town bonds for you (US-163); elections and the council mood (US-164); losing, the rival chair and no-confidence (US-310). | 22 | — | Yes |
 | S45 | 20–26 Jan 2027 | 4A | Tenders, the conflict score and scandal (US-167); protests and council votes (US-311); the food processing plant (US-162); pollution and noise (US-312). | 21 | — | No |
 | S46 | 27 Jan – 2 Feb 2027 | 4A | The secondary school (US-313); the Town unlock (US-104); police and the fire station (US-314); the treatment and sewage plants (US-315). | 23 | — | Yes |
 | S47 | 3–9 Feb 2027 | 4A | The hardware store (US-316); the private clinic (US-317); river floods, the embankment and recession (US-318); the hotel and tourism (US-319); the dairy farm and the third shed (US-320). | 23 | — | No |
 | S48 | 10–16 Feb 2027 | 4A | The holding (US-321); scholarships (US-322); the founder's bungalow (US-323); shop-houses (US-324); farmland that pays (US-325). | 26 | — | Yes |
-| S49 | 17–23 Feb 2027 | 4A | Who works the plough and the tractor (US-326); the yard sheet and polish (US-327); traffic (US-328); the tailor and the carpenter (US-329, Could); recycling (US-330, Could). | 19 | — | Yes: Development |
+| S49 | 17–23 Feb 2027 | 4A | Who works the plough and the tractor (US-326); the yard sheet and polish (US-327); the tailor and the carpenter (US-329, Could); recycling (US-330, Could). | 16 | — | Yes: Development |
 | S50 | 24 Feb – 2 Mar 2027 | 4A | The 4A exploit checks and balance (US-331); the Town playtest town and the Release build (US-332); the Coulds: tractor hire and own cold store (US-333), sharecropping and breed improvement (US-334), pensions and strikes (US-335). | 23 | — | Yes: Release (the playtest) |
 | S51–S54 | 3–30 Mar 2027 (4 weeks) | 4A | The Town playtest from a town at about day 140, tuning and the Town gate decision (US-336, US-337). | 6 + fixes | 4B's, if the gate allows | Fixes only |
 
@@ -1411,7 +1411,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 40 · 16–22 Dec 2026 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** To do
+- **Status:** Built 2026-12-11; the independent review done, the pull request open
 - **Branch:** `sprint/40-…`, made fresh from `main` after the previous sprint's pull request is merged
 - **Goal:** `Fixed` at City-scale money (US-298); the F21.4 bugs (US-299); the first device build and the memory gauge (US-300); the Town ring (US-301).
 - **Points:** 18
@@ -1421,20 +1421,20 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-298 | `Fixed` at City-scale money, and the rich-town test | [F20.1](features/F20.1-balancer-and-health-checks.md) | 5 | Must | To do |
-| US-299 | The F21.4 bugs: two pop-ups, the kiln queue, taps on tall pictures, the Crime line | [F21.4](features/F21.4-graphics-redesign.md) | 5 | Must | To do |
-| US-300 | The first device build and the memory gauge | [F20.1](features/F20.1-balancer-and-health-checks.md) | 3 | Must | To do |
-| US-301 | The Town ring | [F15.5](features/F15.5-roads-highway-and-hills.md) | 5 | Must | To do |
+| US-298 | `Fixed` at City-scale money, and the rich-town test | [F20.1](features/F20.1-balancer-and-health-checks.md) | 5 | Must | Done |
+| US-299 | The F21.4 bugs: two pop-ups, the kiln queue, taps on tall pictures, the Crime line | [F21.4](features/F21.4-graphics-redesign.md) | 5 | Must | Done |
+| US-300 | The first device build and the memory gauge | [F20.1](features/F20.1-balancer-and-health-checks.md) | 3 | Must | Done (ADR 0230, the panel's memory line included) |
+| US-301 | The Town ring | [F15.5](features/F15.5-roads-highway-and-hills.md) | 5 | Must | Done |
 
 **If it runs over,** US-301 moves to Sprint 41 (the ring is needed by the Town unlock in Sprint 46). Never cut: US-298, US-300.
 
 **Sprint end checklist**
 
-- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
-- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
-- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
-- [ ] Test checklist with device-only rows marked (when there is a build)
-- [ ] `STATUS.md`, feature files and this file updated
+- [x] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [x] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
+- [x] Test checklist with device-only rows marked (when there is a build)
+- [x] `STATUS.md`, feature files and this file updated
 - [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
 
 
@@ -1468,14 +1468,14 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - **Status:** To do
 - **Branch:** `sprint/42-…`, made fresh from `main` after the previous sprint's pull request is merged
 - **Goal:** The rice and oil mill (US-304) and the construction firm (US-305), the Township's employers; roads between areas, petitions, upkeep and wear (US-306).
-- **Points:** 24
+- **Points:** 27 (US-304 re-pointed from 8 to 11 by spec 038)
 - **Specs for the owner to review:** 042, 043
 - **Device build:** Yes
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-304 | The rice and oil mill | [F12.8](features/F12.8-town-businesses.md) | 8 | Must | To do |
+| US-304 | The rice and oil mill | [F12.8](features/F12.8-town-businesses.md) | 11 | Must | To do |
 | US-305 | The construction firm | [F12.8](features/F12.8-town-businesses.md) | 8 | Must | To do |
 | US-306 | Roads between areas: petitions, upkeep, renewal and wear | [F15.5](features/F15.5-roads-highway-and-hills.md) | 8 | Must | To do |
 
@@ -1494,14 +1494,14 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - **Status:** To do
 - **Branch:** `sprint/43-…`, made fresh from `main` after the previous sprint's pull request is merged
 - **Goal:** Truck transport (US-161) and the bus company (US-307); bonds, municipal loans and the credit rating (US-166); sales tax and the tax ceiling (US-308).
-- **Points:** 21
+- **Points:** 23 (US-161 re-pointed from 5 to 7 by spec 039)
 - **Specs for the owner to review:** 044
 - **Device build:** No
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-161 | Truck transport | [F17.2](features/F17.2-transport-and-logistics.md) | 5 | Must | To do |
+| US-161 | Haulage and truck transport | [F17.2](features/F17.2-transport-and-logistics.md) | 7 | Must | To do |
 | US-307 | The bus company | [F17.2](features/F17.2-transport-and-logistics.md) | 5 | Must | To do |
 | US-166 | Bonds, municipal loans and the credit rating | [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md) | 8 | Must | To do |
 | US-308 | Sales tax and the tax ceiling | [F15.2](features/F15.2-taxes-and-policies.md) | 3 | Should | To do |
@@ -1602,14 +1602,14 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - **Status:** To do
 - **Branch:** `sprint/47-…`, made fresh from `main` after the previous sprint's pull request is merged
 - **Goal:** The hardware store (US-316); the private clinic (US-317); river floods, the embankment and recession (US-318); the hotel and tourism (US-319); the dairy farm and the third shed (US-320).
-- **Points:** 23
+- **Points:** 24 (US-316 re-pointed from 3 to 4 by spec 038)
 - **Specs for the owner to review:** —
 - **Device build:** No
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-316 | The hardware store | [F12.8](features/F12.8-town-businesses.md) | 3 | Should | To do |
+| US-316 | The hardware store | [F12.8](features/F12.8-town-businesses.md) | 4 | Should | To do |
 | US-317 | The private clinic | [F12.8](features/F12.8-town-businesses.md) | 5 | Should | To do |
 | US-318 | River floods, the embankment, recession | [F16.1](features/F16.1-event-engine.md) | 5 | Should | To do |
 | US-319 | The hotel and tourism promotion | [F12.8](features/F12.8-town-businesses.md) | 5 | Should | To do |
@@ -1657,8 +1657,8 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 - **Status:** To do
 - **Branch:** `sprint/49-…`, made fresh from `main` after the previous sprint's pull request is merged
-- **Goal:** Who works the plough and the tractor (US-326); the yard sheet and polish (US-327); traffic (US-328); the tailor and the carpenter (US-329, Could); recycling (US-330, Could).
-- **Points:** 19
+- **Goal:** Who works the plough and the tractor (US-326); the yard sheet and polish (US-327); the tailor and the carpenter (US-329, Could); recycling (US-330, Could).
+- **Points:** 16 (US-328 moved to 4B, ADR 0231)
 - **Specs for the owner to review:** —
 - **Device build:** Yes: Development
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
@@ -1667,7 +1667,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | --- | --- | --- | --- | --- | --- |
 | US-326 | Who works the plough and the tractor | [F13.2](features/F13.2-irrigation-and-equipment.md) | 5 | Should | To do |
 | US-327 | The yard sheet, the nudges' and toasts' pass, a disabled button's reason | [F21.4](features/F21.4-graphics-redesign.md) | 3 | Should | To do |
-| US-328 | Traffic and the traffic overlay | [F17.2](features/F17.2-transport-and-logistics.md) | 3 | Should | To do |
+| US-328 | Traffic and the traffic overlay | [F17.2](features/F17.2-transport-and-logistics.md) | 3 | Should | Moved to 4B (ADR 0231) |
 | US-329 | The tailor and the carpenter | [F12.8](features/F12.8-town-businesses.md) | 5 | Could | To do |
 | US-330 | Recycling | [F15.4](features/F15.4-utilities-and-construction.md) | 3 | Could | To do |
 
@@ -1699,7 +1699,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | US-334 | Sharecropping and breed improvement | [F15.3](features/F15.3-zoning-and-land-value.md) | 5 | Could | To do |
 | US-335 | Pensions and provident fund, town-wide strikes | [F11.4](features/F11.4-full-hiring-and-hr.md) | 5 | Could | To do |
 
-**If 4A runs over** (ADR 0226): cut every Could first (US-329, US-330, US-333, US-334, US-335), then Should in this order: US-328, US-322, US-323, US-325, US-324, US-319, US-317, US-320, US-321, US-316, US-326, US-311, US-163, US-308.
+**If 4A runs over** (ADR 0226): cut every Could first (US-329, US-330, US-333, US-334, US-335), then Should in this order: US-322, US-323, US-325, US-324, US-319, US-317, US-320, US-321, US-316, US-326, US-311, US-163, US-308.
 
 **Sprint end checklist**
 

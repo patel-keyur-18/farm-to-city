@@ -45,20 +45,20 @@ namespace Sim.View.Tests
         {
             Simulation sim = ViewKit.NewGame();
             MapVm map = MapView.Build(ViewKit2.Context(sim));
-            Assert.That(map.Width, Is.EqualTo(24));
-            Assert.That(map.Height, Is.EqualTo(18));
-            Assert.That(map.Tiles.Count, Is.EqualTo(432), "the 16 × 12 map's 192 and the ring's 240");
+            Assert.That(map.Width, Is.EqualTo(32));
+            Assert.That(map.Height, Is.EqualTo(24));
+            Assert.That(map.Tiles.Count, Is.EqualTo(768), "the 16 × 12 map's 192, the Township ring's 240 and the Town ring's 336");
             Assert.That(map.Tiles.Count(t => t.Kind == TileKind.Farm), Is.EqualTo(6));
             Assert.That(map.Tiles.Count(t => t.Kind == TileKind.Yard), Is.EqualTo(2));
-            Assert.That(map.Tiles.Count(t => t.Kind == TileKind.Unowned), Is.EqualTo(123 + 53), "neighbours' farms (77 for sale, 46 not yet) and the ring's 53 acres for sale");
-            Assert.That(map.Tiles.Count(t => t.Kind == TileKind.Hill), Is.EqualTo(42), "the hills, locked until Sprint 24");
-            Assert.That(map.Tiles.Where(t => t.Id >= 192).All(t => t.Locked), Is.True, "the ring is closed before the Township");
+            Assert.That(map.Tiles.Count(t => t.Kind == TileKind.Unowned), Is.EqualTo(123 + 53 + 148), "neighbours' farms (77 for sale, 46 not yet), the ring's 53 acres for sale and the Town ring's 148");
+            Assert.That(map.Tiles.Count(t => t.Kind == TileKind.Hill), Is.EqualTo(42 + 24), "the hills, locked until Sprint 24, and the Town ring's 24");
+            Assert.That(map.Tiles.Where(t => t.Id >= 192).All(t => t.Locked), Is.True, "the rings are closed before the Township");
             Assert.That(map.Tiles.Where(t => t.Id < 192).Any(t => t.Locked), Is.False);
             Assert.That(map.Tiles.Single(t => t.Kind == TileKind.Cattle).Id, Is.EqualTo(104), "the cattle acre (ADR 0064)");
             Assert.That(map.Tiles.Where(t => t.WellAcre).Select(t => t.Id), Is.EqualTo(new[] { 86, 102 }));
             Assert.That(map.Tiles[87].Kind, Is.EqualTo(TileKind.Yard));
-            Assert.That(map.Tiles[86].X, Is.EqualTo(10), "the old map's column 6, four columns in");
-            Assert.That(map.Tiles[86].Y, Is.EqualTo(8), "the old map's row 5, three rows in");
+            Assert.That(map.Tiles[86].X, Is.EqualTo(14), "the old map's column 6, eight columns in");
+            Assert.That(map.Tiles[86].Y, Is.EqualTo(11), "the old map's row 5, six rows in");
             Assert.That(map.Tiles.Where(t => t.Kind == TileKind.Farm || t.Kind == TileKind.Yard || t.Kind == TileKind.Quarters || t.Kind == TileKind.Cattle).All(t => t.Protected), Is.True);
             Assert.That(map.Buildings.Select(b => b.DefId), Is.EqualTo(new[] { "hut", "well" }));
             Assert.That(map.Slots.Count(s => s.Yard), Is.EqualTo(4));

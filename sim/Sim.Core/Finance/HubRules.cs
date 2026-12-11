@@ -90,8 +90,8 @@ namespace Sim.Core.Finance
             if (Owed(n) <= 0) return DebtBand.None;
             LedgerDef d = sim.Config.Game.Ledger;
             long own = Owned(n), debt = Owed(n);
-            if (debt > d.DebtRiskyOver.MulRatio(own, 1).RoundToLong()) return DebtBand.Risky;
-            return debt < d.DebtComfortableUnder.MulRatio(own, 1).RoundToLong() ? DebtBand.Comfortable : DebtBand.Stretched;
+            if (debt > Money.MulRate(own, d.DebtRiskyOver)) return DebtBand.Risky;
+            return debt < Money.MulRate(own, d.DebtComfortableUnder) ? DebtBand.Comfortable : DebtBand.Stretched;
         }
 
         /// <summary>The family's living a season at the plan you're on, never under the basic plan, at today's prices (ADR 0101 §6).</summary>

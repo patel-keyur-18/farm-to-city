@@ -169,7 +169,16 @@ namespace Game.Editor
 
         private static void Pump()
         {
-            if (InputState.currentUpdateType != InputUpdateType.Dynamic || Steps.Count == 0 || _touch == null) return;
+            // Stopping play mode removes the Touchscreen but leaves this static callback subscribed: let go of both
+            // instead of queuing events for a device that is no longer in the system (the console's 80 errors).
+            if (_touch == null || !_touch.added)
+            {
+                _touch = null;
+                Steps.Clear();
+                InputSystem.onBeforeUpdate -= Pump;
+                return;
+            }
+            if (InputState.currentUpdateType != InputUpdateType.Dynamic || Steps.Count == 0) return;
             Step s = Steps.Dequeue();
             InputSystem.QueueStateEvent(_touch, new TouchState { touchId = 1, phase = s.Phase, position = s.Position });
             if (s.Phase == TouchPhase.Began || s.Phase == TouchPhase.Ended)

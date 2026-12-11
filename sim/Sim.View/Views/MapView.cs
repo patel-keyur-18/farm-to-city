@@ -31,6 +31,10 @@ namespace Sim.View.Views
         Scrub = 11,
         Lane = 12,
         Highway = 13,
+
+        /// <summary>The Town ring (spec 036 §3.1): the tree belt, and an acre of the industrial estate (street or plot).</summary>
+        Forest = 14,
+        Estate = 15,
     }
 
     /// <summary>What stands on a field (spec 008 §3.4): vacant, growing in three stages, ready, or waiting past its grace.</summary>
@@ -96,6 +100,9 @@ namespace Sim.View.Views
 
         /// <summary>The first tile of an unowned parcel next to the founder's land: it shows a "for sale" sign.</summary>
         public bool ForSaleSign { get; internal set; }
+
+        /// <summary>The first tile of its parcel (an estate plot's sign stands there, spec 036 §3.1).</summary>
+        public bool ParcelFirst { get; internal set; }
 
         /// <summary>Fertility 0..1, for the soil's shade of brown.</summary>
         public float Fertility { get; internal set; }
@@ -395,6 +402,21 @@ namespace Sim.View.Views
 
         /// <summary>The ring is open (the Township, spec 025 §3.4) and the 16 × 12 map's place in the grid: the camera stays inside it until then.</summary>
         public bool RingOpen { get; internal set; }
+
+        /// <summary>The Town ring is open (the Town, spec 036 §3.1): the camera reaches the whole 32 × 24 map; before it, the 24 × 18 map (<see cref="RingOneLeft"/>…).</summary>
+        public bool TownOpen { get; internal set; }
+
+        /// <summary>The 24 × 18 map's rectangle in the grid (inclusive), or the whole grid when the map has no Town ring.</summary>
+        public int RingOneLeft { get; internal set; }
+        public int RingOneTop { get; internal set; }
+        public int RingOneRight { get; internal set; }
+        public int RingOneBottom { get; internal set; }
+
+        /// <summary>The row the highway runs along (spec 036 §3.1): the valley's edge road runs on from it past the map's ends.</summary>
+        public int HighwayRow { get; internal set; }
+
+        /// <summary>The map has the Town ring (spec 036 §3.1): the river runs inside it and the far bank lies past its first row.</summary>
+        public bool TownRingMap { get; internal set; }
         public int LegacyX { get; internal set; }
         public int LegacyY { get; internal set; }
         public int LegacyW { get; internal set; }
@@ -554,6 +576,10 @@ namespace Sim.View.Views
                 Width = defs.Map.Width, Height = defs.Map.Height, SimTime = now,
                 Season = (int)Sim.Core.Time.Calendar.SeasonAt(now, sim.Clock), SecondOfDay = now % 86400, Weather = ctx.WeatherShown ?? sim.CurrentWeather.Id, RoadPaved = Sim.Core.Town.RoadRules.IsBuilt(sim), SolarPump = sim.State.Irrigation != null && sim.State.Irrigation.PumpSolar > 0, HomePicture = HomeView.Picture(sim), SolarBorewell = sim.State.Irrigation != null && sim.State.Irrigation.BorewellSolar > 0,
                 RingOpen = defs.Map.LegacyTiles == 0 || Sim.Core.Town.TownshipRules.Reached(sim),
+                TownOpen = defs.Map.RingTwoFromId == 0 || Sim.Core.Town.TownshipRules.TownReached(sim),
+                RingOneLeft = defs.Map.RingTwoFromId == 0 ? 0 : defs.Map.RingOne.Left, RingOneTop = defs.Map.RingTwoFromId == 0 ? 0 : defs.Map.RingOne.Top,
+                RingOneRight = defs.Map.RingTwoFromId == 0 ? defs.Map.Width - 1 : defs.Map.RingOne.Right, RingOneBottom = defs.Map.RingTwoFromId == 0 ? defs.Map.Height - 1 : defs.Map.RingOne.Bottom,
+                HighwayRow = HighwayRowOf(defs.Map), TownRingMap = defs.Map.RingTwoFromId != 0,
                 LegacyX = defs.Map.LegacyTiles == 0 ? 0 : defs.Map.X(0), LegacyY = defs.Map.LegacyTiles == 0 ? 0 : defs.Map.Y(0),
                 LegacyW = defs.Map.LegacyTiles == 0 ? defs.Map.Width : defs.Map.LegacyWidth, LegacyH = defs.Map.LegacyTiles == 0 ? defs.Map.Height : defs.Map.LegacyTiles / defs.Map.LegacyWidth,
             };
@@ -568,7 +594,7 @@ namespace Sim.View.Views
                 ParcelDef pdef = defs.Map.Parcels[t.ParcelId];
                 var vm = new TileVm
                 {
-                    Id = t.Id, X = defs.Map.X(t.Id), Y = defs.Map.Y(t.Id), Locked = LandRules.Locked(sim, t.ParcelId),
+                    Id = t.Id, X = defs.Map.X(t.Id), Y = defs.Map.Y(t.Id), Locked = LandRules.Locked(sim, t.ParcelId), ParcelFirst = pdef.Tiles[0] == t.Id,
                     Kind = t.Id == secondShed ? TileKind.Cattle : Kind(t.Terrain, parcel.Owned), // the second cattle acre (ADR 0088)
                     SoilId = defs.Soils[t.Soil].Id, ParcelId = t.ParcelId, ParcelKey = defs.Map.Parcels[t.ParcelId].Id, Protected = parcel.Protected,
                     WellAcre = LandSystem.IsWellTile(defs, t.Id) && !IrrigationRules.Pumped(sim, t.Id), Pumped = IrrigationRules.Pumped(sim, t.Id), Fertility = t.Fertility.Raw / (100f * (1L << Sim.Core.Maths.Fixed.FractionBits)),
@@ -807,6 +833,13 @@ namespace Sim.View.Views
             return (int)System.Math.Min(top, 1 + used * top / cap);
         }
 
+        /// <summary>The row of the first highway acre (the map's last row when it has none): the valley's edge road continues from it.</summary>
+        private static int HighwayRowOf(MapDef map)
+        {
+            for (int i = 0; i < map.Tiles.Count; i++) if (map.Tiles[i].Terrain == Terrain.Highway) return map.Y(i);
+            return map.Height - 1;
+        }
+
         private static TileKind Kind(Terrain t, bool owned)
         {
             switch (t)
@@ -820,6 +853,8 @@ namespace Sim.View.Views
                 case Terrain.Scrub: return TileKind.Scrub;
                 case Terrain.Lane: return TileKind.Lane;
                 case Terrain.Highway: return TileKind.Highway;
+                case Terrain.Forest: return TileKind.Forest;
+                case Terrain.Estate: return TileKind.Estate;
             }
             if (!owned) return TileKind.Unowned;
             return t == Terrain.Yard ? TileKind.Yard : t == Terrain.Quarters ? TileKind.Quarters : t == Terrain.Cattle ? TileKind.Cattle : TileKind.Farm;
@@ -952,7 +987,7 @@ namespace Sim.View.Views
                             HomeTile = b.TileId, HomeHut = b.Id, TileId = b.TileId });
                     continue;
                 }
-                if (!working || t.ByRecipe || hour < t.OpenHour || hour >= t.CloseHour || Sim.Core.Business.ShopRules.MillShare(sim, b) < Sim.Core.Maths.Fixed.FromRatio(1, 2)) continue; // most of the area grinds at the chakki: nobody waits
+                if (!working || t.ByRecipe || t.IsKiln || t.IsTuition || t.IsMeals || hour < t.OpenHour || hour >= t.CloseHour || Sim.Core.Business.ShopRules.MillShare(sim, b) < Sim.Core.Maths.Fixed.FromRatio(1, 2)) continue; // most of the area grinds at the chakki: nobody waits; only a mill has grain to wait with (not the kiln, US-299)
                 if (MapIndoors.Rain(map.Weather)) continue; // nobody waits in the rain with grain
                 string[] looks = { "town_m", "town_f", "elder_m" };
                 for (int i = 0; i < looks.Length; i++)

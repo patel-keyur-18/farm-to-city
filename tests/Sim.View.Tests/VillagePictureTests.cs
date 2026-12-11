@@ -70,10 +70,10 @@ namespace Sim.View.Tests
         public void StreetsKeepToTheVillageCentre()
         {
             MapVm map = MapView.Build(ViewKit2.Context(ViewKit.NewGame()));
-            Assert.That(map.Tiles.Count(t => t.Kind == TileKind.Village && (t.X > 19 || t.Y > 14)), Is.GreaterThan(0), "the old village is on the map");
+            Assert.That(map.Tiles.Count(t => t.Kind == TileKind.Village && (t.X > 23 || t.Y > 17)), Is.GreaterThan(0), "the old village is on the map");
             List<StreetPiece> streets = VillagePictures.Streets(map);
-            Assert.That(streets.Where(s => s.Sprite == "street_x").Select(s => (s.X, s.Y)), Is.EqualTo(Enumerable.Range(14, 5).Select(x => (x, 7))), "from the village lane to the fields");
-            Assert.That(streets.Where(s => s.Sprite == "street_y").Select(s => (s.X, s.Y)), Is.EqualTo(Enumerable.Range(6, 4).Select(y => (16, y))), "the side lane");
+            Assert.That(streets.Where(s => s.Sprite == "street_x").Select(s => (s.X, s.Y)), Is.EqualTo(Enumerable.Range(18, 5).Select(x => (x, 10))), "from the village lane to the fields");
+            Assert.That(streets.Where(s => s.Sprite == "street_y").Select(s => (s.X, s.Y)), Is.EqualTo(Enumerable.Range(9, 4).Select(y => (20, y))), "the side lane");
             Assert.That(streets.Count, Is.EqualTo(9));
             Assert.That((streets[0].OffsetX, streets[0].OffsetY), Is.EqualTo((0.5f, -0.5f)), "from the lane's middle");
         }

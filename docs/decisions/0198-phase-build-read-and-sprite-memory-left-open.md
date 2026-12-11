@@ -2,6 +2,7 @@
 
 - **Date:** 2026-12-03
 - **Status:** Accepted (the owner, 2026-12-03: "highlight this for now in the document; if it breaks later we will look at it again")
+- **Closed by:** ADR 0230 (2026-12-10: the gauge read, 4A's art budget)
 - **Spec:** 032 §3.5, §10; F21.4 "The phase build's tasks"
 
 ## Context

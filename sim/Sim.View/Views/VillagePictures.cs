@@ -51,6 +51,9 @@ namespace Sim.View.Views
             { "old_house_5", P(At("village_house_1_e", 0f, 0.05f)) },
             { "village_well", P(At("well", 0f, 0f)) },
             { "tea_stall_well", P(At("well", 0f, 0f)) },
+            // The Town ring's highway verge (spec 036 §3.1), idle until spec 039: a thatched shelter and a tempo, a truck and a woodpile stand in until their pictures are drawn (spec 036 §12).
+            { "bus_stand", P(At("chhappar", -0.1f, 0.02f), At("tempo", 0.16f, -0.1f)) },
+            { "truck_stop", P(At("truck_front", 0f, 0f), At("woodpile", -0.24f, 0.12f)) },
         };
 
         /// <summary>What stands on a place's acre: its layout, else its empty plot's picture; the spare plot is bare.</summary>

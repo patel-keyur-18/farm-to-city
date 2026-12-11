@@ -114,7 +114,7 @@ namespace Game.Presentation
             _choosing = RunOne.MustChoose(Sim); // held until the player chooses (AskWhichToRun)
             _naming = MustName(); // held until the town is named (AskNames)
             if (o == null || o.State == null) { SaveNow(); RefreshTownName(); } // the first save of a new town
-            if (o != null && o.MigratedMap) { PlayerPrefs.DeleteKey(CamKey(_slot, "x")); PlayerPrefs.DeleteKey(CamKey(_slot, "y")); PlayerPrefs.DeleteKey(CamKey(_slot, "h")); } // spec 010 §3.4
+            if (o != null && o.State != null && (o.MigratedMap || o.Schema < MapMigration.RingTwoSchema)) { PlayerPrefs.DeleteKey(CamKey(_slot, "x")); PlayerPrefs.DeleteKey(CamKey(_slot, "y")); PlayerPrefs.DeleteKey(CamKey(_slot, "h")); } // spec 010 §3.4; the 32 × 24 map moved every world position (ADR 0229)
             if (o == null) return null;
             if (o.RoadTake != null) return Cards.LandTaken(_ctx, o.RoadTake);
             if (o.Restored) return Cards.Restored(_ctx, o.SavedAtWallUtc, Info());
