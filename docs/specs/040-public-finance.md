@@ -15,7 +15,7 @@ The rules are written once the gaps below are closed.
 | G1 How the town borrows (2026-12-11) | A: both. A **development loan** from the district finance corporation (any eligible work, any rating, repaid in equal parts) and a **town bond** (big works only, needs a good rating, interest each season and the whole sum due at the end; the one you can buy) |
 | G2 What it may borrow for, and how much (2026-12-11) | A: capital works costing 1,00,000 or more, never wages or upkeep, at most the work's cost. Each season's cost of all debt (interest + principal ÷ seasons, bonds too) is at most **30% of the regular income** (grants, taxes, rents and fees over the last 4 closes; your gifts and the start-up grant never count) |
 | G3 The credit rating (2026-12-11) | A: four parts, 0–2 points each: own income share (under 25%, 25–40%, over 40%), of the last 4 closes in surplus with all paid (0–1, 2–3, 4), cash in seasons of spending (under 0.5, 0.5–1.5, over 1.5), debt cost share (over 20%, 10–20%, under 10%). 7–8 AA (loan 2.0%, bond 1.8% a season), 5–6 A (2.5, 2.3), 3–4 BBB (3.0, 2.8), 0–2 BB (4.0, no bond). The rate is fixed on the day of borrowing |
-| G4 When the town can't pay | open |
+| G4 When the town can't pay (2026-12-11) | A: debt is paid first at each close; a bond's principal ÷ seasons is set aside automatically ("Saved for the bond"). Still short: the district pays the rest and takes it back from the next grants, the rating is BB for 4 closes, and nothing new is borrowed until the district is repaid. Never a game over, cash never below zero |
 | G5 The highway's cost and benefit | open |
 | G6 Sales tax | open |
 | G7 Town bonds for you | open |
