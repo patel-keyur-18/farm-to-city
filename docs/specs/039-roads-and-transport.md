@@ -85,7 +85,7 @@ Only businesses that move bulk pay a **Haulage** line, daily:
 
 - A business's **route** is the acres from it to the highway by the named roads; its factor is the average of §3.3's haulage factor over them (an unnamed or highway acre counts 1.00).
 - The villagers' own grain at the mill pays no haulage.
-- **Your own truck** does a load for its running cost instead of the hired rate (§3.5).
+- **Your own truck** does a load at **0.8** of the hired rate: your business saves a fifth and the truck company earns the rest (§3.5).
 - **The mill's figures:** so that a mill on paved roads still earns spec 038's targets, the wholesaler pays **0.963** of the market price (spec 038 said 0.95). On gravel a small mill pays about 28,000 a season more.
 
 ### 3.5 Truck transport (G3, US-161)
@@ -94,14 +94,14 @@ From the Township, a depot on an **industrial** parcel that is ready (a road; sp
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Trucks | 1 to 5, each with a driver filled by the crew rule (spec 038 §3.1; no head hired) | price 2,40,000, 48 seasons, upkeep 1.5% a season; driver 27,000 |
+| Trucks | 1 to 5, each with a driver filled by the crew rule (spec 038 §3.1; no head hired) | price 1,60,000, 48 seasons, upkeep 1.5% a season; driver 27,000 |
 | Legs | One load of **4,000 kg** an hour of the 8–18 day, up to 12 legs a truck a day | |
 | Cost a leg | Diesel and wear × the route's factor | 400 |
-| Work, in order | 1. your own loads (the mill, kiln, store, firm; your mandi loads) when cheaper than hiring; 2. other town hauls; 3. outside hauls | automatic |
-| Pay | Town haul: your **rate** a leg (four presets around 1,400); outside: 1,100 | |
+| Work, in order | 1. your own loads (the mill, kiln, store, firm; your mandi loads), at 0.8 of the hired rate; 2. other town hauls; 3. outside hauls | automatic |
+| Pay | Town haul: your **rate** a leg (four presets around 1,400); your own loads 0.8 of it; outside: 1,200 | |
 | Town hauls a day | what the town's other haulers move | up to 4 legs |
 | Shown | The company's sheet: today's legs by kind, what each earned, what the roads cost; each *Why?* | |
-| Target | Per truck a season, hired: 15,000–40,000, more with a mill of your own | |
+| Target | Per truck a season, with a hired driver: 8,000–15,000; a mill of your own also saves a fifth of its haulage (about 5,600 a season, small). Transport is a thin business: payback about 10 to 18 seasons | |
 
 The tempo stays as it is (spec 028 §3.6).
 
@@ -111,14 +111,14 @@ From the Town, an office on a **commercial** parcel; buses wait at the bus stand
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Buses | 1 to 4, each with a driver (crew rule) | price 2,00,000, 48 seasons; driver 27,000 |
+| Buses | 1 to 4, each with a driver (crew rule) | price 1,50,000, 48 seasons, upkeep 1.5% a season; driver 27,000 |
 | Routes | You choose which of the six roads the buses serve; each route runs from the bus stand by the main road | |
 | Trips | 16 a bus a day × §3.3's bus factor (the route's worst road); 40 seats | diesel 100 a trip |
-| Riders | A resident within 2 acres of a served road rides once a day; highway travellers at the stand add 200 a day; capacity caps both | |
+| Riders | A resident within 2 acres of a served road rides once a day; highway travellers at the stand add 300 a day; capacity caps both | |
 | Fare | Your choice, four presets around **20**; a dearer fare loses riders as shops do (spec 017's rule) | |
 | **What it does** | For a home within 2 acres of a served road, the school, clinic, square and shops count as **100 m** away (reach, customer choice, the needs they meet); acres within 2 of a served road gain **+0.05** land value | |
 | Shown | The sheet: riders by route, empty seats, homes brought within reach; a bus on the map on its road | |
-| Target | One bus, hired, at the usual fare: 10,000–30,000 a season | |
+| Target | One bus, hired, at the usual fare: 8,000–15,000 a season (payback about 10 to 18 seasons); its worth is as much what it does for the town | |
 
 ## 4. Data
 
@@ -155,7 +155,7 @@ Events: `RoadSanctioned`, `RoadPaved`, `RoadRenewed`, `RoadWorn` (road, step, wh
 | --- | --- | --- | --- | --- |
 | Pave a road | 30% now with a wait, or all of it | cheaper haulage, land value | upkeep and a renewal for ever | stop funding it; it wears to gravel |
 | Fund renewal | the renewal | the road stays paved | less for other departments | any budget |
-| Buy a truck | 2,40,000 | your hauls at cost, hauling income | a job in town | sell |
+| Buy a truck | 1,60,000 | your hauls at cost, hauling income | a job in town | sell |
 | Choose bus roads | diesel and drivers | far homes within reach | land value and shop custom move | any day |
 
 ## 7. UI
@@ -184,7 +184,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | AC-5 | *Repair now* restores Paved and restarts the clock | `RoadsTests.Repair` |
 | AC-6 | Condition changes haulage, bus trips, land value and the trader's cost as §3.3; nothing is lower than before the spec on an unpaved road | `RoadsTests.Effects`, `RoadsTests.NothingLost` |
 | AC-7 | A potholed road raises *Fix the road* | `RoadsTests.Petitioned` |
-| AC-8 | Only the mill, kiln, store and firm pay haulage, by their route's factor; your truck charges its running cost | `HaulageTests.Who`, `HaulageTests.Route`, `HaulageTests.OwnTruck` |
+| AC-8 | Only the mill, kiln, store and firm pay haulage, by their route's factor; your truck charges 0.8 of the hired rate | `HaulageTests.Who`, `HaulageTests.Route`, `HaulageTests.OwnTruck` |
 | AC-9 | A truck takes your loads, then town hauls, then outside, at most 12 legs a day, its driver filled by the crew rule | `TruckTests.Order`, `TruckTests.Legs` |
 | AC-10 | Riders and fares as §3.6; capacity caps them; worn roads cut trips | `BusTests.Riders`, `BusTests.WornRoad` |
 | AC-11 | A home within 2 acres of a served road reads 100 m to the school, clinic, square and shops, and its acre gains 0.05; not otherwise | `BusTests.Reach`, `BusTests.LandValue` |
@@ -200,6 +200,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | Mill profit on paved roads | spec 038's targets | |
 | Skipping upkeep | costs more than it saves within 4 seasons for a town with a mill | never cheaper (A7) |
 | Truck, bus | §3.5, §3.6 | a miss comes to the owner |
+| Brick kiln and firm | haulage takes about 8,000 a season from a kiln selling 8,000 bricks and 2,400 from a small firm; their earlier targets are re-measured | levers: the kiln's share from the trader, the firm's rates; a miss comes to the owner |
 
 ## 10. Gaps closed (owner, one per message)
 
