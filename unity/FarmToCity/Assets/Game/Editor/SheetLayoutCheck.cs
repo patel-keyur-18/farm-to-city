@@ -79,6 +79,12 @@ namespace Game.Editor
                 foreach (VisualElement card in veil.Children())
                 {
                     Check(name, card);
+                    card.Query<ScrollView>().ForEach(sv => // a sentence squeezed away to make room is as bad as one that spills
+                    {
+                        float all = sv.contentContainer.layout.height, shown = sv.contentViewport.layout.height;
+                        if (all > 0 && shown < Mathf.Min(all, 100f) - 3) Add("text squeezed away", name + " (" + shown.ToString("0") + " of " + all.ToString("0") + " px shown)");
+                        else if (all > shown + 5) Add("text scrolls", name + " (" + shown.ToString("0") + " of " + all.ToString("0") + " px shown)");
+                    });
                     if (card.worldBound.yMin < veil.worldBound.yMin - 3 || card.worldBound.yMax > veil.worldBound.yMax + 3)
                         Add("taller than the screen", name + " by " + (card.worldBound.height - veil.worldBound.height).ToString("0") + " px");
                 }
