@@ -1451,7 +1451,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
 | US-302 | Land uses, the town boundary, the CLU fee, the industrial estate and the buffer rule | [F15.3](features/F15.3-zoning-and-land-value.md) | 10 | Must | Done |
-| US-303 | The two-storey pucca house, floor rents, builders' floors | [F15.8](features/F15.8-building-upgrades-and-overlays.md) | 13 | Must | To do |
+| US-303 | The two-storey pucca house, floor rents, builders' floors | [F15.8](features/F15.8-building-upgrades-and-overlays.md) | 13 | Must | Built, with the owner |
 | US-339 | One line of buttons in every pop-up | [F21.4](features/F21.4-graphics-redesign.md) | 3 | Must | Done |
 
 **Order of work:** US-302 (sim and tests, Previews 2 and 3, UI, art, Editor) → the owner's review → US-339 → US-303 (the same, Preview 5) → the owner's review → the balance re-run → the review and pull request. Specs 040 and 041 are written alongside, their gaps closed one per message.
