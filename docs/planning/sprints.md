@@ -43,13 +43,13 @@
 | S40 | 16–22 Dec 2026 | 4A | `Fixed` at City-scale money (US-298); the F21.4 bugs (US-299); the first device build and the memory gauge (US-300); the Town ring (US-301). | 18 | 038, 039 | Yes: Development (the memory gauge, frame time) |
 | S41 | 23–29 Dec 2026 | 4A | Land uses, the town boundary, the CLU fee, the industrial estate and the buffer rule (US-302); the two-storey pucca house, floor rents and builders' floors (US-303). | 21 | 040, 041 | No |
 | S42 | 30 Dec 2026 – 5 Jan 2027 | 4A | The rice and oil mill (US-304) and the construction firm (US-305), the Township's employers; roads between areas, petitions, upkeep and wear (US-306). | 27 | 042, 043 | Yes |
-| S43 | 6–12 Jan 2027 | 4A | Truck transport (US-161) and the bus company (US-307); bonds, municipal loans and the credit rating (US-166); sales tax and the tax ceiling (US-308). | 21 | 044 | No |
+| S43 | 6–12 Jan 2027 | 4A | Truck transport (US-161) and the bus company (US-307); bonds, municipal loans and the credit rating (US-166); sales tax and the tax ceiling (US-308). | 23 | 044 | No |
 | S44 | 13–19 Jan 2027 | 4A | The highway tier (US-309); town bonds for you (US-163); elections and the council mood (US-164); losing, the rival chair and no-confidence (US-310). | 22 | — | Yes |
 | S45 | 20–26 Jan 2027 | 4A | Tenders, the conflict score and scandal (US-167); protests and council votes (US-311); the food processing plant (US-162); pollution and noise (US-312). | 21 | — | No |
 | S46 | 27 Jan – 2 Feb 2027 | 4A | The secondary school (US-313); the Town unlock (US-104); police and the fire station (US-314); the treatment and sewage plants (US-315). | 23 | — | Yes |
 | S47 | 3–9 Feb 2027 | 4A | The hardware store (US-316); the private clinic (US-317); river floods, the embankment and recession (US-318); the hotel and tourism (US-319); the dairy farm and the third shed (US-320). | 23 | — | No |
 | S48 | 10–16 Feb 2027 | 4A | The holding (US-321); scholarships (US-322); the founder's bungalow (US-323); shop-houses (US-324); farmland that pays (US-325). | 26 | — | Yes |
-| S49 | 17–23 Feb 2027 | 4A | Who works the plough and the tractor (US-326); the yard sheet and polish (US-327); traffic (US-328); the tailor and the carpenter (US-329, Could); recycling (US-330, Could). | 19 | — | Yes: Development |
+| S49 | 17–23 Feb 2027 | 4A | Who works the plough and the tractor (US-326); the yard sheet and polish (US-327); the tailor and the carpenter (US-329, Could); recycling (US-330, Could). | 16 | — | Yes: Development |
 | S50 | 24 Feb – 2 Mar 2027 | 4A | The 4A exploit checks and balance (US-331); the Town playtest town and the Release build (US-332); the Coulds: tractor hire and own cold store (US-333), sharecropping and breed improvement (US-334), pensions and strikes (US-335). | 23 | — | Yes: Release (the playtest) |
 | S51–S54 | 3–30 Mar 2027 (4 weeks) | 4A | The Town playtest from a town at about day 140, tuning and the Town gate decision (US-336, US-337). | 6 + fixes | 4B's, if the gate allows | Fixes only |
 
@@ -1501,7 +1501,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-161 | Truck transport | [F17.2](features/F17.2-transport-and-logistics.md) | 5 | Must | To do |
+| US-161 | Haulage and truck transport | [F17.2](features/F17.2-transport-and-logistics.md) | 7 | Must | To do |
 | US-307 | The bus company | [F17.2](features/F17.2-transport-and-logistics.md) | 5 | Must | To do |
 | US-166 | Bonds, municipal loans and the credit rating | [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md) | 8 | Must | To do |
 | US-308 | Sales tax and the tax ceiling | [F15.2](features/F15.2-taxes-and-policies.md) | 3 | Should | To do |
@@ -1667,7 +1667,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | --- | --- | --- | --- | --- | --- |
 | US-326 | Who works the plough and the tractor | [F13.2](features/F13.2-irrigation-and-equipment.md) | 5 | Should | To do |
 | US-327 | The yard sheet, the nudges' and toasts' pass, a disabled button's reason | [F21.4](features/F21.4-graphics-redesign.md) | 3 | Should | To do |
-| US-328 | Traffic and the traffic overlay | [F17.2](features/F17.2-transport-and-logistics.md) | 3 | Should | To do |
+| US-328 | Traffic and the traffic overlay | [F17.2](features/F17.2-transport-and-logistics.md) | 3 | Should | Moved to 4B (ADR 0231) |
 | US-329 | The tailor and the carpenter | [F12.8](features/F12.8-town-businesses.md) | 5 | Could | To do |
 | US-330 | Recycling | [F15.4](features/F15.4-utilities-and-construction.md) | 3 | Could | To do |
 

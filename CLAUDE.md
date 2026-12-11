@@ -343,6 +343,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0228 | Money never enters `Fixed` (US-298): a coin amount times a rate is `Money.MulRate`, a `long`; `Fixed` keeps rates, quantities and counts; the audit of 535 sites |
 | 0229 | The Town ring as built (US-301): the 32 × 24 map (ids kept, 336 tiles appended, locked until the `town` era, schema 29), the river runs once across the north, the estate east with a belt and a spur, the highway through the map, three camera windows, stand-in pictures |
 | 0230 | The memory gauge read (976 MB, 1.61 GB with every picture), ADR 0198 closed: 4A may add 120 computed MB of pictures (about 300 MB on the phone); the developer panel shows what iOS still allows, and under 150 MB spare no more art is added without ADR 0198's levers |
+| 0231 | Traffic and its overlay (US-328) move to the City half: a Town of 500 doesn't jam |
 
 ## Current status
 

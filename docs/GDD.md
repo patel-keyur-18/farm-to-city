@@ -483,7 +483,7 @@ The map holds deposits of clay, stone, timber and ore. Land outside the starting
 
 The player can buy materials, produce them, or own the construction company. A shortage of bricks really does slow the city.
 
-**Roads.** Dirt path, then gravel, then paved road, then avenue. Each step raises capacity and speed. Congestion appears in the Town era and raises delivery costs and commute times. **From the Town (ADR 0226):** each road between areas (the estate, the homes, the bazaar, the bus stand) is petitioned at the council hall: the district builds it for a council share, or the treasury pays it all and skips the wait. Each road has a small upkeep a season and a renewal every 2 game years, warned a season ahead; skipped, it wears a step a season (paved, worn, potholed, gravel), raising truck and bus costs, lowering land value along it, and bringing a "Fix the road" petition, never suddenly and never while you're away.
+**Roads.** Dirt path, then gravel, then paved road, then avenue. Each step raises capacity and speed. Congestion appears in the City era and raises delivery costs and commute times (moved from the Town, ADR 0231). **From the Town (ADR 0226):** each road between areas (the estate, the homes, the bazaar, the bus stand) is petitioned at the council hall: the district builds it for a council share, or the treasury pays it all and skips the wait. Each road has a small upkeep a season and a renewal every 2 game years, warned a season ahead; skipped, it wears a step a season (paved, worn, potholed, gravel), raising truck and bus costs, lowering land value along it, and bringing a "Fix the road" petition, never suddenly and never while you're away.
 
 **Utilities**
 

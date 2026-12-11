@@ -3,6 +3,7 @@
 - Status: Accepted (owner, 2026-12-09: fifteen gaps decided one at a time, the plan approved the same day)
 - Date: 2026-12-09
 - Deciders: Keyur Patel
+- Amended by: ADR 0230 (the art budget), 0231 (traffic moves to 4B)
 - Amends: ADR 0019 (rolling-wave specs: the cadence below replaces "all of a phase's specs in its first sprint"); ADR 0057 and ADR 0107 §1 (2-week sprints; Phase 4 returns to ADR 0025's 1-week sprints); ADR 0107 §5 (the Town and City pace); ADR 0108 (the wall between the wallets, opened narrowly); ADR 0122 (zoning: land uses, the boundary, industrial zones); ADR 0131 (the pucca house holds four families); ADR 0136 §3 and ADR 0222 §3 (the third shed and the carried backlog placed); spec 014 (the employment rate becomes *Jobs in town*); the GDD's eras table, *Player journey and eras*, *Businesses*, *City building*, *Governance and public finance*, *Events* and *Roadmap*
 - Superseded in part by: none. ADR 0227 (elections can be lost) is decided alongside and supersedes ADR 0004
 - Related: ADR 0016 (the balance rule), 0025 (sprints), 0052 (the map grows by era), 0064 (map layouts previewed), 0094 (frame time), 0106, 0171 and 0222 (phases closed), 0107 (the Phase 3 plan check this one follows), 0116 (the link road's share), 0120 (the Township's pace), 0143 (a guard around each system), 0180 (the realistic art), 0198 (the sprite memory gap)

@@ -75,7 +75,7 @@ From the Township, on an **industrial** parcel that is **ready** (road, power, w
 2. **Your paddy and mustard** from your store, which the mill buys at the market price.
 3. **The valley's grain** through the mandi at market price plus its commission (3%), up to what is left. These purchases do not move the local price.
 
-**Selling:** your kirana and restaurant first (at market price), then the village (a thin local market, as the atta, spec 016 §3.5), then the **wholesaler's lorry** takes all the rest at **0.95** of the market price.
+**Selling:** your kirana and restaurant first (at market price), then the village (a thin local market, as the atta, spec 016 §3.5), then the **wholesaler's lorry** takes all the rest at **0.95** of the market price (spec 039 §3.4 raises it to 0.963 when haulage arrives in Sprint 43).
 
 **Settlement:** bought grain is on the commission agent's credit until **18:00**, when the day's sales pay it (as Indian mills buy through an arhtiya). The mill's cash moves by the day's margin.
 
