@@ -724,6 +724,7 @@ namespace Game.Presentation
             else _map.ShowGhost(tile, reason == null);
             if (_placeBar != null) _safeRoot.Remove(_placeBar);
             _placeBar = UiKit.Panel(30);
+            _placeBar.name = "SheetActions"; // its buttons stay on one line (ADR 0233)
             _placeBar.style.position = Position.Absolute;
             _placeBar.style.bottom = 24;
             int side = _placingHouse ? 8 : 18; // the house's bar has a third button (a home loan, ADR 0071)

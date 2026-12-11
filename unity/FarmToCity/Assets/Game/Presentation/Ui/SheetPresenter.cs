@@ -237,7 +237,7 @@ namespace Game.Presentation.Ui
             Label q = UiKit.Heading1(vm.Question, 46);
             q.style.unityTextAlign = TextAnchor.MiddleCenter;
             card.Add(q);
-            var buttons = new VisualElement { pickingMode = PickingMode.Ignore };
+            var buttons = new VisualElement { name = "SheetActions", pickingMode = PickingMode.Ignore };
             buttons.style.flexDirection = FlexDirection.Row;
             buttons.style.justifyContent = Justify.Center;
             buttons.style.marginTop = 14;
@@ -301,7 +301,7 @@ namespace Game.Presentation.Ui
                 warn.Add(w);
                 card.Add(warn);
             }
-            var buttons = new VisualElement { pickingMode = PickingMode.Ignore };
+            var buttons = new VisualElement { name = "SheetActions", pickingMode = PickingMode.Ignore };
             buttons.style.flexDirection = FlexDirection.Row;
             buttons.style.marginTop = 14;
             void Close() { veil.RemoveFromHierarchy(); }
@@ -407,7 +407,7 @@ namespace Game.Presentation.Ui
                 hint.style.marginTop = 14;
                 card.Add(hint);
             }
-            var buttons = new VisualElement { pickingMode = PickingMode.Ignore };
+            var buttons = new VisualElement { name = "SheetActions", pickingMode = PickingMode.Ignore };
             buttons.style.flexDirection = FlexDirection.Row;
             buttons.style.justifyContent = Justify.Center;
             buttons.style.flexWrap = Wrap.Wrap; // the renewal card has up to five choices (US-240)
@@ -454,7 +454,7 @@ namespace Game.Presentation.Ui
 
             var errors = new Label[vm.Fields.Count];
             var inputs = new VisualElement[vm.Fields.Count];
-            var buttons = new VisualElement { pickingMode = PickingMode.Ignore };
+            var buttons = new VisualElement { name = "SheetActions", pickingMode = PickingMode.Ignore };
             void Refresh()
             {
                 check(vm);
@@ -637,7 +637,7 @@ namespace Game.Presentation.Ui
             footer.style.whiteSpace = WhiteSpace.NoWrap;
             footer.style.marginTop = 6;
             page.Add(footer);
-            var buttons = new VisualElement { pickingMode = PickingMode.Ignore };
+            var buttons = new VisualElement { name = "SheetActions", pickingMode = PickingMode.Ignore };
             buttons.style.flexDirection = FlexDirection.Row;
             buttons.style.alignItems = Align.Center;
             buttons.style.marginTop = 10;
@@ -1614,7 +1614,7 @@ namespace Game.Presentation.Ui
                 scroll.Add(more);
             }
             card.Add(scroll);
-            var buttons = new VisualElement { pickingMode = PickingMode.Ignore };
+            var buttons = new VisualElement { name = "SheetActions", pickingMode = PickingMode.Ignore };
             buttons.style.flexDirection = FlexDirection.Row;
             buttons.style.flexWrap = Wrap.Wrap;
             buttons.style.marginTop = 8;

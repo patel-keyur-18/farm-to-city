@@ -65,6 +65,27 @@ namespace Game.Editor
             return "started";
         }
 
+        /// <summary>Checks the cards and the placing bar on screen now (they hang off events, not off a menu): a second line of buttons, a spill, a card taller than the screen.</summary>
+        public static string Popup(string name)
+        {
+            GameRoot root = UnityEngine.Object.FindFirstObjectByType<GameRoot>();
+            if (root == null) return "no GameRoot: enter play mode";
+            Problems.Clear(); ProblemKeys.Clear();
+            var safe = (VisualElement)typeof(GameRoot).GetField("_safeRoot", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(root);
+            VisualElement top = safe.panel.visualTree;
+            var open = new List<VisualElement>();
+            top.Query<VisualElement>().ForEach(e => { if (e.name == "Veil" || e.name == "AwayVeil" || e.name == "WhyVeil") open.Add(e); });
+            foreach (VisualElement veil in open)
+                foreach (VisualElement card in veil.Children())
+                {
+                    Check(name, card);
+                    if (card.worldBound.yMin < veil.worldBound.yMin - 3 || card.worldBound.yMax > veil.worldBound.yMax + 3)
+                        Add("taller than the screen", name + " by " + (card.worldBound.height - veil.worldBound.height).ToString("0") + " px");
+                }
+            top.Query<VisualElement>("SheetActions").ForEach(bar => { if (open.Count == 0) Check(name, bar); });
+            return name + ": " + (open.Count == 0 ? "no card open, " : "") + (Problems.Count == 0 ? "clean" : string.Join(" | ", Problems));
+        }
+
         public static string Report()
         {
             var sb = new StringBuilder();
@@ -137,12 +158,12 @@ namespace Game.Editor
             // Every pop-up has one line of buttons (ADR 0233).
             sheet.Query<VisualElement>("SheetActions").ForEach(bar =>
             {
-                float top = float.NaN;
+                float bottom = float.NaN;
                 foreach (VisualElement c in bar.Children())
                 {
-                    if (c.worldBound.height <= 0 || c.resolvedStyle.display == DisplayStyle.None) continue;
-                    if (float.IsNaN(top)) top = c.worldBound.yMin;
-                    else if (c.worldBound.yMin > top + 20) { Add("two lines of buttons", name + " (" + bar.childCount + " buttons)"); return; }
+                    if (c.worldBound.height <= 0 || c.resolvedStyle.display == DisplayStyle.None || !(c is Button) && c.Q<Button>() == null) continue;
+                    if (float.IsNaN(bottom)) bottom = c.worldBound.yMax; // a shorter button centred beside a taller one is still the same line
+                    else if (c.worldBound.yMin > bottom - 5) { Add("two lines of buttons", name + " (" + bar.childCount + " in the row)"); return; }
                 }
             });
             sheet.Query<VisualElement>().ForEach(e =>
