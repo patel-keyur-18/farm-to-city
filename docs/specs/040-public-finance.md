@@ -194,7 +194,7 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | Council's share            4,80,000          [?]    |
 | This also earns you        about +18,000 a season ? |
 | Pay from town money        cash 2,10,000    [short] |
-| Development loan, 16 s     42,000 first season [Choose] |
+| Development loan, 16 s     42,000: over the limit   |
 | Town bond, 24 s            31,040 a season     [Choose] |
 +-----------------------------------------------------+
 ```
