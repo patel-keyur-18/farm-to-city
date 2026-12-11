@@ -1411,7 +1411,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 40 · 16–22 Dec 2026 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** Built 2026-12-11; the independent review done, the pull request next
+- **Status:** Built 2026-12-11; the independent review done, the pull request open
 - **Branch:** `sprint/40-…`, made fresh from `main` after the previous sprint's pull request is merged
 - **Goal:** `Fixed` at City-scale money (US-298); the F21.4 bugs (US-299); the first device build and the memory gauge (US-300); the Town ring (US-301).
 - **Points:** 18
@@ -1430,11 +1430,11 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 **Sprint end checklist**
 
-- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
-- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
-- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
-- [ ] Test checklist with device-only rows marked (when there is a build)
-- [ ] `STATUS.md`, feature files and this file updated
+- [x] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [x] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
+- [x] Test checklist with device-only rows marked (when there is a build)
+- [x] `STATUS.md`, feature files and this file updated
 - [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
 
 

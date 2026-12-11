@@ -44,4 +44,4 @@
 
 ## Tests
 
-Every test project passes: Sim.Core.Tests 1,092, Sim.View.Tests 569, Game.Services.Tests 9. Editor by scripted touch, with captures in `docs/art/s40-299-*.png` and `s40-301-*.png`; `SheetLayoutCheck` 77 sheets, 0 problems; render statistics +0.6% (1,145 against 1,138 draw calls).
+Every test project passes: Sim.Core.Tests 1,092, Sim.View.Tests 570, Game.Services.Tests 9. Editor by scripted touch, with captures in `docs/art/s40-299-*.png` and `s40-301-*.png`; `SheetLayoutCheck` 77 sheets, 0 problems; render statistics +0.6% (1,145 against 1,138 draw calls).
