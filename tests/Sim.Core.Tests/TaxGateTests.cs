@@ -125,7 +125,10 @@ namespace Sim.Core.Tests
             TestContent.WithCohort = true;
             try
             {
-                var config = new SimConfig(TestContent.Clock(), TestContent.Weather(), game: TestContent.Game((f, j) => f == "township.json" && !builders ? j.Replace("\"turnedAwayMax\": 16", "\"turnedAwayMax\": 1") : Rates(house, business, f, j)));
+                var config = new SimConfig(TestContent.Clock(), TestContent.Weather(), game: TestContent.Game((f, j) =>
+                    f == "township.json" && !builders ? j.Replace("\"turnedAwayMax\": 16", "\"turnedAwayMax\": 1")
+                    : f == "town.json" && !builders ? j.Replace("\"feeRate\": 0.10", "\"feeRate\": 0") // and no land-use fees: the bot's own building would carry the town (spec 036)
+                    : Rates(house, business, f, j)));
                 return Gate.Township(config, () => new TownshipBot(false), seeds, 80, closes);
             }
             finally { TestContent.WithCohort = false; }
