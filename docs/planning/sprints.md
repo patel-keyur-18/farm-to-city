@@ -1440,7 +1440,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 41 · 23–29 Dec 2026 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** Started 2026-12-11; the plan check done (six gaps, ADR 0232)
+- **Status:** Done: merged (PR #55, 2026-12-11)
 - **Branch:** `sprint/41-land-uses-and-flats`, from `main` after PR #54 (`ffa8f315`)
 - **Goal:** Land uses, the town boundary, the CLU fee, the industrial estate and the buffer rule (US-302); the two-storey pucca house, floor rents and builders' floors (US-303).
 - **Points:** 26 (US-303 re-pointed from 8 to 13 by spec 037; US-302 from 8 to 10 by ADR 0232; US-339 added, ADR 0233)
@@ -1468,8 +1468,8 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 42 · 30 Dec 2026 – 5 Jan 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** To do
-- **Branch:** `sprint/42-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Status:** Started 2026-12-11; the plan check under way
+- **Branch:** `sprint/42-employers-and-roads`, from `main` after PR #55 (`499e1c96`)
 - **Goal:** The rice and oil mill (US-304) and the construction firm (US-305), the Township's employers; roads between areas, petitions, upkeep and wear (US-306).
 - **Points:** 27 (US-304 re-pointed from 8 to 11 by spec 038)
 - **Specs for the owner to review:** 042, 043

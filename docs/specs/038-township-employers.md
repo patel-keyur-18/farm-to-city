@@ -20,7 +20,7 @@ Your town gets employers: a mill that turns the valley's paddy and mustard into 
 **In:** the crew (§3.1); Paddy and Rice (§3.2); the rice and oil mill (§3.3); the construction firm (§3.4); Build to sell (§3.5); steel and the hardware store (§3.6).
 
 **Out** (and where it goes instead):
-- Council work for your firm: by tender only, spec 041 (US-167, Sprint 44; ADR 0226 §13). Until then the council hires masons as today.
+- Council work for your firm: by tender only, spec 041 (US-167, Sprint 45; ADR 0226 §13). Until then the council hires masons as today.
 - Trucks hauling the mill's grain: spec 039.
 - Smoke and effluent from the mill: spec 042.
 - Local cement and timber, apartment blocks, selling a flat, cotton ginning: 4B.
@@ -101,7 +101,7 @@ A post gives **40 mason-days** a season. The pool refills at each close. The fir
 | --- | --- | --- |
 | Your own builds | **800**, about its cost (a hired mason is 1,000, the district's gang 1,500): you save a fifth | automatic |
 | The town's builders (spec 024, 037) | **1,250** | automatic |
-| The council | by tender only (spec 041) | from Sprint 44 |
+| The council | by tender only (spec 041) | from Sprint 45 |
 | **Outside contracts** in nearby villages, with whatever is left at the close | **850**, paid at the close | automatic |
 
 - A build the firm takes goes at **3 masons' speed** (its hours ÷ 3). With the pool empty, builds use townspeople masons or the gang as today.
@@ -260,7 +260,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G9 How much is sold at a time (2026-12-10) | A: one house at a time. A waiting family buys the house with its half acre; the rest of the parcel stays yours; the sold half acre is no longer yours to farm, sell or build on |
 | G10 A parcel with a sold house (2026-12-11, found by Sprint 40's independent review) | A: you can still sell or lease it and the bank can still seize it; each acts on the rest only, priced without the sold half acre, and the family keeps their house (a parcel that couldn't be seized would let one cheap house shield it from the bank) |
 
-**Settled by an earlier decision (not a gap):** the council gives your construction firm work **only by tender** (ADR 0226 §13: council contracts to your businesses only through a tender, disclosed; the treasury never buys from you outside one). Tenders are spec 041 (US-167, Sprint 44); until then council works use masons or the district's gang as today. G5's "the council hires the firm and pays a margin" is read this way.
+**Settled by an earlier decision (not a gap):** the council gives your construction firm work **only by tender** (ADR 0226 §13: council contracts to your businesses only through a tender, disclosed; the treasury never buys from you outside one). Tenders are spec 041 (US-167, Sprint 45); until then council works use masons or the district's gang as today. G5's "the council hires the firm and pays a margin" is read this way.
 
 **Open (set when building):** the previews; the content figures where the bots miss a target.
 
