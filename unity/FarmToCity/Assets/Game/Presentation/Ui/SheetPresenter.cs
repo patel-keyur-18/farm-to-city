@@ -1731,7 +1731,7 @@ namespace Game.Presentation.Ui
             if (vm.Actions.Count > 0)
             {
                 // The buttons stay fixed under the rows: they are what the player came for.
-                var actions = new VisualElement { pickingMode = PickingMode.Ignore };
+                var actions = new VisualElement { name = "SheetActions", pickingMode = PickingMode.Ignore };
                 actions.style.flexDirection = FlexDirection.Row;
                 actions.style.flexWrap = Wrap.Wrap;
                 actions.style.marginTop = 6;

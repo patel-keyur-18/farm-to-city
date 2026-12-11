@@ -768,6 +768,40 @@ namespace Sim.View.Views
                 }
         }
 
+        public const string CostWhy = "familyHouse";
+
+        /// <summary>The Why? of a family house on an acre: what it costs and what it would let for there.</summary>
+        internal static WhyVm WhyCost(ViewContext ctx, long tileId)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            var vm = new WhyVm { Title = s.Get("why.familyHouse.title"), Value = ctx.Fmt.Coins(TownSheet.HouseCost(sim)) };
+            vm.Rows.Add(new WhyRowVm(s.Get("why.familyHouse.rent"), ctx.Fmt.Coins(Sim.Core.People.LeaseRules.MarketRent(sim, (int)tileId))));
+            vm.Rows.Add(new WhyRowVm(s.Get("why.familyHouse.text"), null));
+            vm.Footnote = s.Get("why.householdRent.lesson");
+            return vm;
+        }
+
+        /// <summary>
+        /// Family house as a row with its own button on an empty field (ADR 0233): from the Hamlet, on any field you own, bought or inherited. From the
+        /// Township homes go on Homes land, so a bought field says the next step and the inherited acres, which never change use, show no row.
+        /// </summary>
+        public static LineVm Row(ViewContext ctx, int tileId)
+        {
+            Simulation sim = ctx.Sim;
+            if (sim.State.Citizens == null || sim.Config.Game.Population == null || !HouseRules.Unlocked(sim)) return null;
+            int parcelId = sim.State.Land.Tiles[tileId].ParcelId;
+            Parcel parcel = sim.State.Land.Parcels[parcelId];
+            string next = null;
+            if (Sim.Core.Town.LandUseRules.On(sim) && Sim.Core.Town.LandUseRules.UseOf(sim, parcelId) != Sim.Core.Town.Zone.Residential)
+            {
+                if (parcel.Protected) return null;
+                next = ctx.Strings.Get(parcel.InPlan ? "house.needsHomes" : "house.needsPlan");
+            }
+            ActionVm build = BuildHere(ctx, tileId);
+            return new LineVm(ctx.Strings.Get("house.row"), build.Detail, CostWhy, tileId) { Action = build.As(ctx.Strings.Get("action.build"), next) };
+        }
+
         /// <summary>
         /// Build a family house on this acre (an empty field's sheet and the homestead's): the cost, or the sim's reason; short of
         /// the price but not the down payment, "With a home loan" in its place (ADR 0071, as the placement bar).

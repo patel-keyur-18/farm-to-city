@@ -37,14 +37,28 @@ namespace Sim.View.Tests
         }
 
         [Test]
-        public void Chooser_HasFiveAndCrimeIsMuted()
+        public void Chooser_HasSixAndCrimeIsMuted()
         {
             Simulation sim = Situations.Township();
             sim.State.Township.TownLife = new Sim.Core.Town.TownLifeState(); // the town not yet read
             var c = OverlayView.Choices(ViewKit2.Context(sim));
-            Assert.That(c.Select(x => x.Kind), Is.EqualTo(All));
+            Assert.That(c.Select(x => x.Kind), Is.EqualTo(All.Append(OverlayKind.LandUse)));
             Assert.That(c.Where(x => x.Muted).Select(x => x.Kind), Is.EqualTo(new[] { OverlayKind.Crime }), "before the first reading crime is drawn grey; it still opens, saying it is read at the first close");
             Assert.That(c.All(x => x.Name.Length > 0 && x.Sub.Length > 0), Is.True);
+        }
+
+        // Land use shows kinds: farmland outside and inside the plan, homes, shops, industry; a tapped acre says its use (ADR 0233).
+        [Test]
+        public void LandUse_Overlay()
+        {
+            ViewContext ctx = ViewKit2.Context(Situations.Township());
+            OverlayVm vm = OverlayView.Build(ctx, OverlayKind.LandUse);
+            Assert.That(vm.Labels.Count, Is.EqualTo(5));
+            Assert.That(vm.Steps, Does.Contain(0).And.Contain(1).And.Contain(2));
+            int planned = System.Array.IndexOf(vm.Steps, 1);
+            OverlayCardVm card = OverlayView.Card(ctx, OverlayKind.LandUse, planned);
+            Assert.That(card.Value, Is.EqualTo("Farmland"));
+            WhyTests.AssertWords("land use", WhyView.Build(ctx, card.WhyKey, card.WhyId));
         }
 
         // An overlay changes nothing and costs no time (spec 024 §3.8).

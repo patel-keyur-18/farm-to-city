@@ -126,8 +126,8 @@ namespace Sim.View.Tests
             ActionVm place = plan.Actions.Single();
             Assert.That(place.Opens.Value.Kind, Is.EqualTo("BusinessPlacement"));
 
-            int tile = BusinessPlacement.Places(ctx).First(x => x.Allowed).TileId;
-            Assert.That(BusinessPlacement.ReasonFor(ctx, 86), Is.EqualTo("Something is growing here"));
+            int tile = BusinessPlacement.Places(ctx, 0).First(x => x.Allowed).TileId;
+            Assert.That(BusinessPlacement.ReasonFor(ctx, 86, 0), Is.EqualTo("Something is growing here"));
             Ok(sim, BusinessPlacement.Confirm(ctx, tile, 0, false).Create(sim.State.Clock.SimTime));
             Business b = sim.State.Businesses.Businesses.Single();
             Assert.That(FieldSheets.ForTile(ViewKit2.Context(sim), tile).Title, Is.EqualTo("Flour mill"), "the acre opens its card");
@@ -221,7 +221,7 @@ namespace Sim.View.Tests
             Assert.That(plan.Actions.Single().Opens.Value.Arg, Is.EqualTo("hire:loan"));
             Assert.That(BusinessPlanSheet.Build(ctx, 0, false).Lines.Single(l => l.Label == "How you pay for it").Action.Opens.Value.Arg, Is.EqualTo("hire:loan"));
 
-            int tile = BusinessPlacement.Places(ctx).First(x => x.Allowed).TileId;
+            int tile = BusinessPlacement.Places(ctx, 0).First(x => x.Allowed).TileId;
             Ok(sim, BusinessPlacement.Confirm(ctx, tile, 0, false, true).Create(sim.State.Clock.SimTime));
             Business b = sim.State.Businesses.Businesses.Single();
             Assert.That(BusinessBooks.LoanOf(sim, b).Principal, Is.EqualTo(loan));
@@ -262,7 +262,7 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             int type = BusinessRules.Defs(sim).Types.ToList().FindIndex(t => t.Id == "tea_stall");
             SheetVm sheet = ShopPlaceSheet.Build(ctx, type, "hire");
-            Fixed best = BusinessPlacement.Places(ctx).Where(p => p.Allowed)
+            Fixed best = BusinessPlacement.Places(ctx, 0).Where(p => p.Allowed)
                 .Max(p => ShopRules.ExpectedShare(sim, ShopKind.Chai, ShopGroup.Village, p.TileId));
             Fixed pitch = ShopRules.ExpectedShare(sim, ShopKind.Chai, ShopGroup.Village, ShopRules.Defs(sim).SquareTile);
             Assert.That(sheet.Lines.Single(l => l.Label == "Any acre you own").Note,

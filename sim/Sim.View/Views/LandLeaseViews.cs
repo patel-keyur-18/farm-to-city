@@ -34,6 +34,15 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("lease.hint"), null));
         }
 
+        /// <summary>Lease out as a row with its own button on an empty field (ADR 0233); null before the Township or once leased.</summary>
+        public static LineVm Row(ViewContext ctx, int tileId)
+        {
+            Parcel p = ParcelOf(ctx.Sim, tileId);
+            if (!LandLeaseRules.On(ctx.Sim) || p.Leased) return null;
+            ActionVm lease = Lease(ctx, p, "lease");
+            return new LineVm(ctx.Strings.Get("action.lease"), lease.Detail, RentWhy, p.Id) { Action = lease.As(ctx.Strings.Get("action.leaseShort")) };
+        }
+
         /// <summary>Lease out (greyed with the reason), or end or cancel the lease.</summary>
         public static void AddActions(ViewContext ctx, SheetVm vm, int tileId)
         {

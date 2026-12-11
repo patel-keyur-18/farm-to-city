@@ -174,6 +174,12 @@ namespace Sim.View.Views
             Opens = opens;
         }
 
+        /// <summary>The same action under another label, for a row's small button ("Build" for "Build a family house").</summary>
+        internal ActionVm As(string label, string disabledReason = null)
+        {
+            return new ActionVm(Id, label, null, Kind, Enabled && disabledReason == null, disabledReason ?? DisabledReason, _make, Opens);
+        }
+
         /// <summary>The command to execute now (null for an action that only opens a sheet).</summary>
         public Command Create(long at) { return _make == null ? null : _make(at); }
 

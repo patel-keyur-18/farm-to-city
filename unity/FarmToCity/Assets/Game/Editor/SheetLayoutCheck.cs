@@ -50,6 +50,15 @@ namespace Game.Editor
             Queue.Clear(); Seen.Clear(); Kinds.Clear(); Problems.Clear(); ProblemKeys.Clear();
             _opened = 0; _current = null;
             foreach (string kind in new[] { "Menu", "Store", "People", "Orders", "Money", "Businesses", BusinessHub.Kind, "Settings", "Equipment", "Land", "Hire" }) Enqueue(new SheetRequest(kind, 0));
+            // One acre of each sort the map can open: the field, yard and land sheets hang off a tap, not off a menu.
+            var sim = ((Sim.Core.Simulation)typeof(GameRoot).GetProperty("Sim", bf | BindingFlags.Public).GetValue(_root));
+            var sorts = new HashSet<string>();
+            foreach (var t in sim.State.Land.Tiles)
+            {
+                var parcel = sim.State.Land.Parcels[t.ParcelId];
+                string sort = t.Terrain + "/" + parcel.Owned + "/" + parcel.Protected + "/" + (sim.State.Farm.CropOn(t.Id) != null) + "/" + parcel.Zone + "/" + parcel.InPlan;
+                if (sorts.Add(sort)) Queue.Enqueue(new SheetRequest("Tile", t.Id));
+            }
             _running = true;
             _at = EditorApplication.timeSinceStartup + 0.5;
             EditorApplication.update += Step;
@@ -117,7 +126,7 @@ namespace Game.Editor
             Many(vm.Tabs); Many(vm.Switch); Many(vm.Actions);
             foreach (LineVm l in vm.Lines)
             {
-                One(l.Action); Many(l.Buttons); Many(l.Tabs);
+                One(l.Action); One(l.Also); Many(l.Buttons); Many(l.Tabs);
                 if (l.Opens.HasValue) Enqueue(l.Opens.Value);
             }
         }
@@ -125,6 +134,17 @@ namespace Game.Editor
         private static void Check(string name, VisualElement sheet)
         {
             Rect s = sheet.worldBound;
+            // Every pop-up has one line of buttons (ADR 0233).
+            sheet.Query<VisualElement>("SheetActions").ForEach(bar =>
+            {
+                float top = float.NaN;
+                foreach (VisualElement c in bar.Children())
+                {
+                    if (c.worldBound.height <= 0 || c.resolvedStyle.display == DisplayStyle.None) continue;
+                    if (float.IsNaN(top)) top = c.worldBound.yMin;
+                    else if (c.worldBound.yMin > top + 20) { Add("two lines of buttons", name + " (" + bar.childCount + " buttons)"); return; }
+                }
+            });
             sheet.Query<VisualElement>().ForEach(e =>
             {
                 if (e == sheet || Skipped(e, sheet)) return;

@@ -550,6 +550,7 @@ namespace Game.Presentation
                 case "Citizen": _sheet.Show(CitizenSheet.Build(_ctx, r.Id), refreshOnly); break;
                 case "Departed": _sheet.Show(CitizenSheet.Departed(_ctx, r.Id), refreshOnly); break;
                 case "Tile": _sheet.Show(FieldSheets.ForTile(_ctx, (int)r.Id), refreshOnly); break;
+                case ZoningViews.SheetKind: _sheet.Show(ZoningViews.UseSheet(_ctx, (int)r.Id), refreshOnly); break; // spec 036 §3.2
                 case OrchardSheet.Kind: // once planted, the field's own sheet shows the orchard
                     if (global::Sim.Core.Farm.OrchardRules.Of(Sim, (int)r.Id) != null) Return(new SheetRequest("Tile", r.Id));
                     else _sheet.Show(OrchardSheet.Build(_ctx, (int)r.Id), refreshOnly);
@@ -696,7 +697,7 @@ namespace Game.Presentation
             _placing = kind;
             _placeType = type;
             _placeArg = arg;
-            List<HutPlaceVm> places = kind == PlaceKind.House ? HousePlacement.Places(_ctx) : kind == PlaceKind.Business ? BusinessPlacement.Places(_ctx)
+            List<HutPlaceVm> places = kind == PlaceKind.House ? HousePlacement.Places(_ctx) : kind == PlaceKind.Business ? BusinessPlacement.Places(_ctx, _placeType)
                 : kind == PlaceKind.Shed ? ShedPlacement.Places(_ctx) : HutPlacement.Places(_ctx);
             HutPlaceVm first = places.Find(p => p.Allowed) ?? (places.Count > 0 ? places[0] : null);
             if (first == null) return;
@@ -708,7 +709,7 @@ namespace Game.Presentation
 
         private void MoveGhost(int tile)
         {
-            string reason = _placingHouse ? HousePlacement.ReasonFor(_ctx, tile) : _placing == PlaceKind.Business ? BusinessPlacement.ReasonFor(_ctx, tile)
+            string reason = _placingHouse ? HousePlacement.ReasonFor(_ctx, tile) : _placing == PlaceKind.Business ? BusinessPlacement.ReasonFor(_ctx, tile, _placeType)
                 : _placing == PlaceKind.Shed ? ShedPlacement.ReasonFor(_ctx, tile) : HutPlacement.ReasonFor(_ctx, tile);
             if (tile == _ghostTile && _placeBar != null) return;
             _ghostTile = tile;

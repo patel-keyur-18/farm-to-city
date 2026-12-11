@@ -272,15 +272,17 @@ namespace Sim.View.Views
     /// <summary>Where a business may stand (spec 016 §3.3 step 4): every owned farm acre, lit where it may, the reason where not.</summary>
     public static class BusinessPlacement
     {
-        public static List<HutPlaceVm> Places(ViewContext ctx)
+        public static List<HutPlaceVm> Places(ViewContext ctx, int type)
         {
             var list = new List<HutPlaceVm>();
             Simulation sim = ctx.Sim;
             foreach (Tile t in sim.State.Land.Tiles)
             {
-                if (t.Terrain != Terrain.Farm || !sim.State.Land.Parcels[t.ParcelId].Owned) continue;
-                RejectReason r = BusinessRules.Place(sim, t.Id);
-                list.Add(new HutPlaceVm { TileId = t.Id, Allowed = r == RejectReason.None, Reason = r == RejectReason.None ? null : Reason(ctx, t.Id, r) });
+                Parcel p = sim.State.Land.Parcels[t.ParcelId];
+                bool plot = t.Terrain == Terrain.Estate && (p.Owned || p.EstateLease != 0);
+                if (!plot && (t.Terrain != Terrain.Farm || !p.Owned)) continue;
+                string reason = ReasonFor(ctx, t.Id, type);
+                list.Add(new HutPlaceVm { TileId = t.Id, Allowed = reason == null, Reason = reason });
             }
             return list;
         }
@@ -291,10 +293,23 @@ namespace Sim.View.Views
             return KilnSheet.Footprint(ctx.Sim, BusinessRules.Defs(ctx.Sim).Types[type], tileId);
         }
 
-        public static string ReasonFor(ViewContext ctx, int tileId)
+        /// <summary>Why this kind can't stand on this acre, in words that say the next step, or null.</summary>
+        public static string ReasonFor(ViewContext ctx, int tileId, int type)
         {
-            RejectReason r = BusinessRules.Place(ctx.Sim, tileId);
-            return r == RejectReason.None ? null : Reason(ctx, tileId, r);
+            Simulation sim = ctx.Sim;
+            RejectReason r = BusinessRules.Place(sim, tileId);
+            if (r != RejectReason.None) return Reason(ctx, tileId, r);
+            BusinessTypeDef t = BusinessRules.Defs(sim).Types[type];
+            r = Sim.Core.Town.LandUseRules.CanFound(sim, t, tileId);
+            if (r == RejectReason.None) return null;
+            int parcel = sim.State.Land.Tiles[tileId].ParcelId;
+            var s = ctx.Strings;
+            if (r == RejectReason.PlotNotReady)
+            {
+                Sim.Core.Town.PlotNeed missing = Sim.Core.Town.LandUseRules.Missing(sim, parcel, (Sim.Core.Town.PlotNeed)t.Needs);
+                return s.Get("plot." + ((missing & Sim.Core.Town.PlotNeed.Road) != 0 ? "road" : (missing & Sim.Core.Town.PlotNeed.Water) != 0 ? "water" : "power") + "No");
+            }
+            return sim.State.Land.Parcels[parcel].Protected ? s.Get("place.familyLand", "need", s.Get("use." + t.Use)) : s.Get("place.wrongUse", "need", s.Get("use." + t.Use));
         }
 
         /// <summary>"Something is growing here", "A family house stands here", "A business stands here".</summary>
@@ -349,6 +364,7 @@ namespace Sim.View.Views
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
             tab = tab ?? Today;
             var vm = new SheetVm { Icon = b.Status == BusinessStatus.Building ? t.Id + "_building" : t.Id, Title = BusinessWords.Name(ctx, t), Subtitle = StatusText(ctx, b), Tab = "tab:" + tab };
+            if (Sim.Core.Town.LandUseRules.BeforePlan(sim, b)) vm.Subtitle += " · " + s.Get("business.beforePlan"); // spec 036 §3.2
             vm.Tabs = new List<ActionVm>
             {
                 ActionVm.Open("tab:" + Today, s.Get("business.tabToday"), new SheetRequest("Business", id, Today)),

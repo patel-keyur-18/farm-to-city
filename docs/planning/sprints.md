@@ -1443,7 +1443,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - **Status:** Started 2026-12-11; the plan check done (six gaps, ADR 0232)
 - **Branch:** `sprint/41-land-uses-and-flats`, from `main` after PR #54 (`ffa8f315`)
 - **Goal:** Land uses, the town boundary, the CLU fee, the industrial estate and the buffer rule (US-302); the two-storey pucca house, floor rents and builders' floors (US-303).
-- **Points:** 23 (US-303 re-pointed from 8 to 13 by spec 037; US-302 from 8 to 10 by ADR 0232)
+- **Points:** 26 (US-303 re-pointed from 8 to 13 by spec 037; US-302 from 8 to 10 by ADR 0232; US-339 added, ADR 0233)
 - **Specs for the owner to review:** 040, 041
 - **Device build:** No
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
@@ -1452,8 +1452,9 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | --- | --- | --- | --- | --- | --- |
 | US-302 | Land uses, the town boundary, the CLU fee, the industrial estate and the buffer rule | [F15.3](features/F15.3-zoning-and-land-value.md) | 10 | Must | To do |
 | US-303 | The two-storey pucca house, floor rents, builders' floors | [F15.8](features/F15.8-building-upgrades-and-overlays.md) | 13 | Must | To do |
+| US-339 | One line of buttons in every pop-up | [F21.4](features/F21.4-graphics-redesign.md) | 3 | Must | To do |
 
-**Order of work:** US-302 (sim and tests, Previews 2 and 3, UI, art, Editor) → the owner's review → US-303 (the same, Preview 5) → the owner's review → the balance re-run → the review and pull request. Specs 040 and 041 are written alongside, their gaps closed one per message.
+**Order of work:** US-302 (sim and tests, Previews 2 and 3, UI, art, Editor) → the owner's review → US-339 → US-303 (the same, Preview 5) → the owner's review → the balance re-run → the review and pull request. Specs 040 and 041 are written alongside, their gaps closed one per message.
 
 **Sprint end checklist**
 

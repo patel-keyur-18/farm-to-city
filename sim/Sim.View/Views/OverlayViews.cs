@@ -19,6 +19,9 @@ namespace Sim.View.Views
 
         /// <summary>Crime as the town was read at the last close (spec 026 §3.5); grey, "Read at the first close", until the first reading.</summary>
         Crime = 5,
+
+        /// <summary>Each acre's land use and the town plan (spec 036, ADR 0233): kinds, not amounts, so a colour each.</summary>
+        LandUse = 6,
     }
 
     /// <summary>One line of the chooser: the overlay's name and what it shows.</summary>
@@ -86,6 +89,7 @@ namespace Sim.View.Views
 
         // The key's edges are display scales, not balance: the land value's fourth step starts where a pucca house is offered (ADR 0131).
         private static readonly string[] CoverageSteps = { "overlay.coverage.step0", "overlay.coverage.step1", "overlay.coverage.step2", "overlay.coverage.step3", "overlay.coverage.step4" };
+        private static readonly string[] LandUseSteps = { "overlay.landUse.step0", "overlay.landUse.step1", "overlay.landUse.step2", "overlay.landUse.step3", "overlay.landUse.step4" };
         private static readonly Fixed[] FertilityEdges = { Fixed.FromInt(20), Fixed.FromInt(40), Fixed.FromInt(60), Fixed.FromInt(80) };
         private static readonly Fixed[] HappinessEdges = { Fixed.FromInt(50), Fixed.FromInt(60), Fixed.FromInt(70), Fixed.FromInt(80) };
         private static readonly Fixed[] CrimeEdges = { Fixed.FromInt(20), Fixed.FromInt(35), Fixed.FromInt(50), Fixed.FromInt(65) };
@@ -101,6 +105,7 @@ namespace Sim.View.Views
                 case OverlayKind.LandValue: return "landValue";
                 case OverlayKind.Coverage: return "coverage";
                 case OverlayKind.Happiness: return "happiness";
+                case OverlayKind.LandUse: return "landUse";
                 default: return "crime";
             }
         }
@@ -110,6 +115,7 @@ namespace Sim.View.Views
             var list = new List<OverlayChoiceVm>();
             foreach (OverlayKind k in new[] { OverlayKind.Fertility, OverlayKind.LandValue, OverlayKind.Coverage, OverlayKind.Happiness, OverlayKind.Crime })
                 list.Add(new OverlayChoiceVm { Kind = k, Name = ctx.Strings.Get("overlay." + Key(k) + ".name"), Sub = ctx.Strings.Get(k == OverlayKind.Crime && TownLifeRules.Known(ctx.Sim) ? "overlay.crime.subLive" : "overlay." + Key(k) + ".sub"), Muted = k == OverlayKind.Crime && !TownLifeRules.Known(ctx.Sim) });
+            if (LandUseRules.On(ctx.Sim)) list.Add(new OverlayChoiceVm { Kind = OverlayKind.LandUse, Name = ctx.Strings.Get("overlay.landUse.name"), Sub = ctx.Strings.Get("overlay.landUse.sub") });
             return list;
         }
 
@@ -123,6 +129,15 @@ namespace Sim.View.Views
                 default:
                     return false;
             }
+        }
+
+        /// <summary>Acres with a home on them: yours, a builder's, or the old village's.</summary>
+        private static bool[] HomeAcres(Simulation sim)
+        {
+            var home = new bool[sim.State.Land.Tiles.Count];
+            foreach (Building b in sim.State.Land.Buildings) if (b.TileId >= 0 && HouseRules.IsHouse(sim, b)) home[b.TileId] = true;
+            foreach (PlaceDef p in sim.Config.Game.Map.Places) if (p.Kind == "old_house") home[p.Tile] = true;
+            return home;
         }
 
         private static int StepOf(Fixed v, Fixed[] edges)
@@ -169,6 +184,17 @@ namespace Sim.View.Views
                     bool known = TownLifeRules.Known(sim);
                     foreach (Tile t in land.Tiles) if (IsLand(sim, t)) vm.Steps[t.Id] = known ? StepOf(TownLifeRules.CrimeAtTile(sim, t.Id), CrimeEdges) : 0;
                     if (known) { Ranges(ctx, vm, CrimeEdges); vm.Note = s.Get("overlay.crime.noteLive"); }
+                    break;
+                case OverlayKind.LandUse: // 0 farmland outside the plan, 1 farmland inside it, 2 homes, 3 shops, 4 industry
+                    bool[] lived = HomeAcres(sim);
+                    foreach (Tile t in land.Tiles)
+                    {
+                        bool shown = IsLand(sim, t) || (t.Terrain == Terrain.Estate && !LandRules.Locked(sim, t.ParcelId));
+                        if (!shown) continue;
+                        Zone use = LandUseRules.UseOf(sim, t.ParcelId);
+                        vm.Steps[t.Id] = use == Zone.Industrial ? 4 : use == Zone.Commercial ? 3 : use == Zone.Residential || lived[t.Id] || t.Terrain == Terrain.Village ? 2 : land.Parcels[t.ParcelId].InPlan ? 1 : 0;
+                    }
+                    foreach (string step in LandUseSteps) vm.Labels.Add(s.Get(step));
                     break;
                 case OverlayKind.Happiness:
                     var sum = new Fixed[n];
@@ -277,6 +303,12 @@ namespace Sim.View.Views
                     card.Value = LandValueViews.Mult(ctx, lv);
                     card.Line = s.Get(lv >= edge ? "overlay.landValue.lineHigh" : "overlay.landValue.lineLow", "edge", ctx.Fmt.Decimal2(edge));
                     card.WhyKey = "landValue"; card.WhyId = tile;
+                    break;
+                case OverlayKind.LandUse:
+                    if (!LandUseRules.On(sim) || (!IsLand(sim, t) && t.Terrain != Terrain.Estate)) break;
+                    card.Value = s.Get("use." + (int)LandUseRules.UseOf(sim, t.ParcelId));
+                    card.Line = s.Get(sim.State.Land.Parcels[t.ParcelId].InPlan ? "overlay.landUse.in" : "overlay.landUse.out");
+                    card.WhyKey = ZoningViews.UseWhy; card.WhyId = t.ParcelId;
                     break;
                 case OverlayKind.Coverage:
                     if (!IsLand(sim, t)) break;
