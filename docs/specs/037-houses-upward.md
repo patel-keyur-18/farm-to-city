@@ -285,7 +285,7 @@ Rendered in the realistic style (ADR 0180), previewed first, sizes checked again
 
 | Picture | Facings | States | Notes |
 | --- | --- | --- | --- |
-| The pucca house with four flats | 4 | being built (shared) | today's `pucca_house_*` gains a second door, a stair and washing on the terrace |
+| The pucca house with four flats | 1 (the realistic art draws one facing) | being built (shared) | `pucca_flats_s`: today's pucca house with a second door upstairs, an outside stair and washing on the terrace; 0.39 MB |
 | The shop-house | 4 | shutter open, shut; being built | a shutter shop below, a balcony above |
 | The bungalow | 4 | being built | a car porch, a lawn, a boundary wall |
 | The milk round | 1 walk set | | a hand with a can on a bicycle, reusing the people's rig |
