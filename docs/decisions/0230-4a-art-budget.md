@@ -28,7 +28,7 @@ All frame readings pass ADR 0094. Golden replays: ALL PASS. iOS neither warned n
 ## Decision
 
 1. **4A's new pictures may total 120 computed MB** (about 300 MB on the phone), all specs together. The worst case is then about 1.95 GB, about 150 MB under the inferred ceiling.
-2. **The ceiling is measured, not inferred, from the next build.** The developer panel's memory line shows what iOS will still give the app (`os_proc_available_memory`, a small iOS plugin, Development builds only).
+2. **The ceiling is measured, not inferred, from the next build.** The developer panel's memory line shows what iOS will still give the app (`os_proc_available_memory`, a small iOS plugin; shown only in the developer panel).
 3. **The guard.** At each 4A device build the owner reads that line with the art check on. Under **150 MB spare**, no more art is added until ADR 0198 §2's levers are applied (the river at 8 frames, the ground at ASTC 6×6, the hills at 6×), each with the owner's word, or ADR 0226 §8's release rule frees enough.
 4. **Shares,** estimates each spec may move between with the total held: spec 036 10 MB, spec 037 20 MB, specs 038 to 044 90 MB together.
 5. **No lever now.** US-300.T4 is not triggered.

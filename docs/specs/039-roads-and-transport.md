@@ -40,7 +40,7 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed`; quantities are 
 | East road | column 25, rows 11–16 | 6 | gravel lane sections |
 | Estate road | column 30, rows 13–16 and 18–19 | 6 | comes with the estate at the Town, already paved by the district |
 
-- **Petition to pave** (council hall, from the Township), one road at a time. Full cost = acres × **8,000** (200 bricks, 8 bags of cement and 3 mason-days an acre). Two ways: **the district's share** (the council pays **30%**, from the treasury by `CommissionWorks` or your gift; the district sanctions it in 4 days) or **pay in full** from the treasury and start at once. Gravel sections not yet built are added to the cost.
+- **Petition to pave** (council hall, from the Township), one road at a time. Full cost an acre: 200 bricks, 8 bags of cement and 3 mason-days, about **7,800** at base prices. Two ways: **the district's share** (the council pays **30%**, from the treasury by `CommissionWorks` or your gift; the district sanctions it in 4 days) or **pay in full** from the treasury and start at once. Gravel sections not yet built are added to the cost.
 - **Building:** masons or the gang, materials from the day's supply, hours = acres × 6, at least 24.
 - The main road keeps spec 023's petition, share and price.
 
@@ -57,7 +57,7 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed`; quantities are 
 | Repair now | From the road's sheet: pay the renewal (treasury or your gift); 24 h; back to Paved, the renewal clock restarts | |
 | A town left alone | Pays nothing for roads it never paved; the main road's renewal is within its budget (checked, AC-13) | |
 
-Every road paved costs the town about 10,000 a season on average (upkeep and renewal).
+All six paved cost the town about 10,000 a season on average (upkeep and renewal).
 
 ### 3.3 What a road's condition changes (US-306)
 
@@ -68,7 +68,7 @@ Every road paved costs the town about 10,000 a season on average (upkeep and ren
 | Land value on acres along it, added to spec 024's road part | +0.05 | +0.03 | 0 | 0 |
 | Main road only: the trader's transport cost a kg (spec 023) | 1.00 | 1.12 | 1.25 | 1.40 |
 
-- Nothing is worth less than today because of this: unpaved roads read as now.
+- Nothing is worth less than today because of this: unpaved roads read as now (a never-paved main road stays the track's 1.50; 1.40 is a paved one worn back to gravel).
 - At Potholed or worse, families along the road raise a **Fix the road** petition (spec 026).
 - A road's sheet shows its condition, what it costs a season, the next renewal and who hauls on it.
 
@@ -97,7 +97,7 @@ From the Township, a depot on an **industrial** parcel that is ready (a road; sp
 | Trucks | 1 to 5, each with a driver filled by the crew rule (spec 038 §3.1; no head hired) | price 1,60,000, 48 seasons, upkeep 1.5% a season; driver 27,000 |
 | Legs | One load of **4,000 kg** an hour of the 8–18 day, up to 12 legs a truck a day | |
 | Cost a leg | Diesel and wear × the route's factor | 400 |
-| Work, in order | 1. your own loads (the mill, kiln, store, firm; your mandi loads), at 0.8 of the hired rate; 2. other town hauls; 3. outside hauls | automatic |
+| Work, in order | 1. your own loads (the mill, kiln, store, firm; your mandi loads), at 0.8 of the hired rate, while that is cheaper than hiring (G3); 2. other town hauls; 3. outside hauls | automatic |
 | Pay | Town haul: your **rate** a leg (four presets around 1,400); your own loads 0.8 of it; outside: 1,200 | |
 | Town hauls a day | what the town's other haulers move | up to 4 legs |
 | Shown | The company's sheet: today's legs by kind, what each earned, what the roads cost; each *Why?* | |

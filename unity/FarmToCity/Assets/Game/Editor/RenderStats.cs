@@ -30,7 +30,7 @@ namespace Game.Editor
         /// <summary>Growth that is flagged, in percent (ADR 0107 §12).</summary>
         public const double FlagPercent = 10.0;
 
-        private static readonly string[] Metrics = { "drawCalls", "batches", "setPassCalls", "visibleSprites", "triangles", "spritePixels" };
+        private static readonly string[] Metrics = { "drawCalls", "batches", "setPassCalls", "visibleSprites", "triangles", "spritePixels", "sprites" };
 
         private static string LogPath { get { return Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "docs", "planning", "render-stats.json")); } }
 

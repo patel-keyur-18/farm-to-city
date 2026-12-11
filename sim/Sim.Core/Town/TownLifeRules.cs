@@ -80,7 +80,7 @@ namespace Sim.Core.Town
             long low = 0, high = 0;
             for (int i = 0; i < tenth; i++) { low += incomes[i].Key; high += incomes[incomes.Count - 1 - i].Key; }
             Fixed cap = Fixed.FromInt(d.RatioCap);
-            Fixed ratio = low <= 0 ? cap : Fixed.FromRatio(high, low);
+            Fixed ratio = low <= 0 || high / low >= d.RatioCap ? cap : Fixed.FromRatio(high, low); // capped before dividing: the ratio never leaves Fixed (ADR 0228)
             if (ratio > cap) ratio = cap;
             if (ratio < Fixed.One) ratio = Fixed.One;
             s.RatioKnown = true;

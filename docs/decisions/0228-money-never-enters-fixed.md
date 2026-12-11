@@ -29,7 +29,7 @@ All 535 places in `sim/` that build a `Fixed` from an integer (`FromInt`, `FromR
 1. **Money never enters `Fixed`.** A coin amount stays a `long`. A coin amount times a rate is `Money.MulRate(amount, rate)`, a `long`, rounded to the nearest with ties away from zero, exactly as the `MulRatio(...).RoundToLong()` it replaces; so every result below the old limit is bit-identical and no golden replay moves.
 2. **`Money.MulRate`, not a new `Wide` helper.** The story named the 128-bit helpers. `Money.MulRate` already multiplies in `BigInteger` (wider than 128 bits), is the helper the other 200 coin-times-rate sites use, and rounds the same way, so a second helper would only repeat it. `Wide` stays the engine inside `Fixed`. The sites are close-time and sheet-read code, not a hot loop (ADR 0132).
 3. **No widening of `Fixed`** (ADR 0226 G7 option B, refused).
-4. **A guard for the future:** `RichTownTests` runs a town of net worth 50 crore, 20,000 residents and a crore bond for four game years, and reads what the sheets read (the hub's band, every department's cap). Any new coin amount that enters `Fixed` fails it. The check on review: a `FromInt` or `FromRatio` whose argument is money is a defect.
+4. **A guard for the future:** `RichTownTests` runs a town of net worth 50 crore, 20,000 residents and a crore bond for four game years, and reads what the sheets read (the hub's band, every department's cap). The stress is in the balances and `BudgetAtCrore`: the City's daily flows stay under the old limit, so a new coin amount in a small flow would not fail it. The check on review: a `FromInt` or `FromRatio` whose argument is money is a defect.
 
 ## Tests (each fails on the old code)
 

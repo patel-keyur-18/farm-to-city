@@ -1411,7 +1411,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 40 · 16–22 Dec 2026 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** To do
+- **Status:** Built 2026-12-11; the independent review done, the pull request next
 - **Branch:** `sprint/40-…`, made fresh from `main` after the previous sprint's pull request is merged
 - **Goal:** `Fixed` at City-scale money (US-298); the F21.4 bugs (US-299); the first device build and the memory gauge (US-300); the Town ring (US-301).
 - **Points:** 18
@@ -1468,7 +1468,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - **Status:** To do
 - **Branch:** `sprint/42-…`, made fresh from `main` after the previous sprint's pull request is merged
 - **Goal:** The rice and oil mill (US-304) and the construction firm (US-305), the Township's employers; roads between areas, petitions, upkeep and wear (US-306).
-- **Points:** 24
+- **Points:** 27 (US-304 re-pointed from 8 to 11 by spec 038)
 - **Specs for the owner to review:** 042, 043
 - **Device build:** Yes
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
@@ -1494,7 +1494,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - **Status:** To do
 - **Branch:** `sprint/43-…`, made fresh from `main` after the previous sprint's pull request is merged
 - **Goal:** Truck transport (US-161) and the bus company (US-307); bonds, municipal loans and the credit rating (US-166); sales tax and the tax ceiling (US-308).
-- **Points:** 21
+- **Points:** 23 (US-161 re-pointed from 5 to 7 by spec 039)
 - **Specs for the owner to review:** 044
 - **Device build:** No
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
@@ -1602,7 +1602,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - **Status:** To do
 - **Branch:** `sprint/47-…`, made fresh from `main` after the previous sprint's pull request is merged
 - **Goal:** The hardware store (US-316); the private clinic (US-317); river floods, the embankment and recession (US-318); the hotel and tourism (US-319); the dairy farm and the third shed (US-320).
-- **Points:** 23
+- **Points:** 24 (US-316 re-pointed from 3 to 4 by spec 038)
 - **Specs for the owner to review:** —
 - **Device build:** No
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
@@ -1657,8 +1657,8 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 - **Status:** To do
 - **Branch:** `sprint/49-…`, made fresh from `main` after the previous sprint's pull request is merged
-- **Goal:** Who works the plough and the tractor (US-326); the yard sheet and polish (US-327); traffic (US-328); the tailor and the carpenter (US-329, Could); recycling (US-330, Could).
-- **Points:** 19
+- **Goal:** Who works the plough and the tractor (US-326); the yard sheet and polish (US-327); the tailor and the carpenter (US-329, Could); recycling (US-330, Could).
+- **Points:** 16 (US-328 moved to 4B, ADR 0231)
 - **Specs for the owner to review:** —
 - **Device build:** Yes: Development
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
@@ -1699,7 +1699,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | US-334 | Sharecropping and breed improvement | [F15.3](features/F15.3-zoning-and-land-value.md) | 5 | Could | To do |
 | US-335 | Pensions and provident fund, town-wide strikes | [F11.4](features/F11.4-full-hiring-and-hr.md) | 5 | Could | To do |
 
-**If 4A runs over** (ADR 0226): cut every Could first (US-329, US-330, US-333, US-334, US-335), then Should in this order: US-328, US-322, US-323, US-325, US-324, US-319, US-317, US-320, US-321, US-316, US-326, US-311, US-163, US-308.
+**If 4A runs over** (ADR 0226): cut every Could first (US-329, US-330, US-333, US-334, US-335), then Should in this order: US-322, US-323, US-325, US-324, US-319, US-317, US-320, US-321, US-316, US-326, US-311, US-163, US-308.
 
 **Sprint end checklist**
 

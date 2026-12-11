@@ -75,7 +75,9 @@ From the Township, on an **industrial** parcel that is **ready** (road, power, w
 2. **Your paddy and mustard** from your store, which the mill buys at the market price.
 3. **The valley's grain** through the mandi at market price plus its commission (3%), up to what is left. These purchases do not move the local price.
 
-**Selling:** your kirana and restaurant first (at market price), then the village (a thin local market, as the atta, spec 016 §3.5), then the **wholesaler's lorry** takes all the rest at **0.95** of the market price (spec 039 §3.4 raises it to 0.963 when haulage arrives in Sprint 43).
+**Selling:** your kirana and restaurant first (at market price), then the village (a thin local market, as the atta, spec 016 §3.5), then the **wholesaler** takes all the rest at **0.95** of the market price (spec 039 §3.4 raises it to 0.963 when haulage arrives in Sprint 43): the sale is booked at 18:00 and the lorry fetches the sacks next morning.
+
+**No head:** with no head miller (and neither you nor a manager) the mill does not run, as any business with no worker (spec 016); the crew is still paid. The firm the same.
 
 **Settlement:** bought grain is on the commission agent's credit until **18:00**, when the day's sales pay it (as Indian mills buy through an arhtiya). The mill's cash moves by the day's margin.
 
@@ -103,17 +105,17 @@ A post gives **40 mason-days** a season. The pool refills at each close. The fir
 | **Outside contracts** in nearby villages, with whatever is left at the close | **850**, paid at the close | automatic |
 
 - A build the firm takes goes at **3 masons' speed** (its hours ÷ 3). With the pool empty, builds use townspeople masons or the gang as today.
-- At base prices a small firm kept busy by the town earns about 1,00,000 a season; on outside work alone about 10,000. **A growing town is what makes it pay.**
+- At base prices a small firm kept busy by the town earns about 1,00,000 a season (all 240 mason-days at the builders' rate; a more usual season, a two-acre parcel and one upgrade, 135 mason-days, about 66,000); on outside work alone about 10,000. **A growing town is what makes it pay.**
 
 ### 3.5 Build to sell (G6, G9, US-305)
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| When | Your firm is open; a **residential** acre of yours with room for a house (two an acre) | |
+| When | Your firm is open; a **residential** acre of yours with room for a house (two an acre); never inherited land, which can never be sold (ADR 0009, 0030) | |
 | What | A kutcha family house, or a pucca house for one family (where spec 037 allows pucca: land value 1.15 and water) | |
 | Cost | Materials at today's price + its mason-days at the firm's own rate (800) | |
 | The card | Shows the families waiting for a home now (spec 024 G2), the cost, the price it would fetch and the land you give up | |
-| Price | (materials + mason-days × 1,000 + half the acre's land value) × (1 + `saleMargin`), as read at the sale | 0.10 |
+| Price | (materials + mason-days × 1,000 + half the acre's land price) × (1 + `saleMargin`), as read at the sale | 0.10 |
 | Sale | At each close, before builders buy, each finished house for sale goes to one waiting family (oldest house first); the money is yours; the half acre's book value leaves your land and the difference is the gain or loss on the sale | |
 | After | The house and its half acre are the family's: not your tenants (residents like builders' families), never farmed, sold, built on or seized by you; the rest of the parcel stays yours | |
 | Unsold | It waits, your money tied in it; **Let it instead** makes it your rental | |
@@ -137,7 +139,7 @@ A post gives **40 mason-days** a season. The pool refills at each close. The fir
 | Costs | Building and fittings; one wage | 80,000 + 40,000, 36 h; 30,000 |
 | Stock | Bricks (your kiln's first, else bought), cement, timber, steel; bought from the district at 0.87 of the market price | |
 | Supply | What it holds is **added** to the trader's daily limit for the town's builds, so fewer builds wait | up to 4,000 bricks, 40 bags, 40 timber, 800 kg steel a day |
-| Customers | You (at cost), the town's builders, your firm's jobs; they choose store or trader by price and stars (spec 017). Villages around also buy | up to 40,000 coins of goods a day |
+| Customers | You (at cost), the town's builders, your firm's jobs; they choose store or trader by price and stars (spec 017). Villages around also buy | the villages: up to 40,000 coins of goods a day, on top of the town's |
 | Target | Hired, at the usual price | 15,000–35,000 a season |
 
 ## 4. Data
@@ -171,7 +173,7 @@ A post gives **40 mason-days** a season. The pool refills at each close. The fir
 | `EnlargeBusiness` | business, size | not larger; building; cash | the build, then the new posts |
 | `SetMillShare` | business, share | not the mill; not a preset | tomorrow's split |
 | `SetBuyOnlyIfPays` | business, on | not the mill | the switch |
-| `BuildToSell` | tile, kind | no firm; not yours; `WrongUse`; two houses; `NotOffered`; cash | the build, marked for sale |
+| `BuildToSell` | tile, kind | no firm; not yours; `Protected` (inherited land); `WrongUse`; two houses; `NotOffered`; cash | the build, marked for sale |
 | `LetInstead` | house | not for sale | your rental |
 
 Events: `CrewChanged`, `MillSettled` (bought, sold, margin), `FirmSeasonClosed` (mason-days by work), `HouseForSale`, `HouseSold` (house, price, gain). Consumers: the books, notifications, the Chronicle ("The first rice from your mill", "The first house sold"), the Codex (*Why rice costs more than paddy*, *Money tied up in stock*).
@@ -183,7 +185,7 @@ Events: `CrewChanged`, `MillSettled` (bought, sold, margin), `FirmSeasonClosed` 
 | Found the mill, which size | 6 to 18 lakh | a thin margin on volume | jobs in town; a ready industrial plot used | sell the business (ADR 0158) |
 | Paddy or mustard today | none | the day's margin | your crop of the other waits | any morning |
 | The villagers' fee | none | more fee or more customers | | any day |
-| Found the firm | 3 to 9 lakh | profit follows the town's building | your builds cheaper and 3 times faster | sell |
+| Found the firm | 3 to 9 lakh | profit follows the town's building | your builds cheaper and always at 3 masons' speed | sell |
 | Build to sell | one house's cost | a gain when a family buys | the half acre leaves you; one waiting family less for builders | let it instead, before it sells |
 | The hardware store | 1,20,000 | a steady shop margin | builds wait less | sell |
 
@@ -226,7 +228,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | AC-8 | Enlarging charges the difference and adds the posts when ready | `MillTests.Enlarge` |
 | AC-9 | The firm's pool serves your builds at 800, builders at 1,250, then outside at 850 at the close; a firm build takes a third of the hours; with the pool empty, masons as today | `FirmTests.Pool`, `FirmTests.Rates`, `FirmTests.Speed` |
 | AC-10 | The council's works never pay your firm before tenders | `FirmTests.NoCouncilWork` |
-| AC-11 | A house built to sell goes to a waiting family at the close before builders act; you receive the price, the half acre leaves your books, the family is a resident and not your tenant; with nobody waiting it stays; *Let it instead* makes a rental | `BuildToSellTests.Sells`, `BuildToSellTests.Books`, `BuildToSellTests.Unsold` |
+| AC-11 | A house built to sell goes to a waiting family at the close before builders act; you receive the price, the half acre leaves your books, the family is a resident and not your tenant; with nobody waiting it stays; *Let it instead* makes a rental; refused on inherited land | `BuildToSellTests.Sells`, `BuildToSellTests.Books`, `BuildToSellTests.Protected`, `BuildToSellTests.Unsold` |
 | AC-12 | Each pucca build with steel costs within 2% of its cost without it at base prices | `SteelTests.SameTotal` |
 | AC-13 | The store adds its stock to the day's supply; builders choose it or the trader by price and stars | `HardwareTests.Supply`, `HardwareTests.Choice` |
 | AC-14 | The mill's, firm's and store's targets on 200 seeds at base prices; no money loop (buying and selling with your own businesses, build to sell, zero-time pairs); the pace targets of every era hold with Rice at 40 | `GateTests.Employers` (Balance) |

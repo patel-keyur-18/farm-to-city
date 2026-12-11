@@ -53,7 +53,7 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed` unless marked fi
 | East, the river's lower reach | The pool the old map shows **tapers off** below the channel: 3, 2, 1 and 0 acres at columns 28 to 31; a bank and meadow below it (14 acres of scrub, never for sale) | |
 | East, **the industrial estate** (§3.5) | **x 29–31, y 8–12: 15 acres** inside a wall, downstream and downwind (the valley's wind is north-westerly most of the year): a street down column 30 and **six plots** (west column: rows 8–9, 10, 11–12; east column likewise), one gate on the south side; plots and street are not for sale until US-302 gives them their use | 15 acres, 6 plots |
 | East, the tree belt and the spur | A **tree belt** one acre wide at x 28, y 8–16 (9 acres) between the old village's east houses and the wall: homes and industry never touch. A **spur road** at x 30, y 13–19 from the gate over the district road to the highway | |
-| West | **Hills** (x 0–3, y 3–8: 24 acres, drawn and locked, not for sale, as the old hills are) and farmland (x 0–3, y 9–16, 18–19, 21–23: 52 acres) | |
+| West | **Hills** (x 0–3, y 3–8: 24 acres, drawn and locked, not for sale (the Township ring's hills are; these are scenery)) and farmland (x 0–3, y 9–16, 18–19, 21–23: 52 acres) | |
 | South | The **highway** runs through the map along row 20 (the old map's last row, now across the whole width, 4 acres longer each end) and the district road along row 17 likewise; beyond the highway, fields and scrub (rows 21–23). On the highway's south verge: a **bus stand** at (16, 21) by the village's road and a **truck stop** at (29, 21) by the spur (idle until spec 039 gives them their use) | |
 | For sale | **148 acres** of farmland at land value in 47 parcels of 1–4 acres (west 52, south 82, east 14); the estate's plots are sold separately (US-302). The rest is river, hills, roads, the estate's wall, scenery. The ring's land for sale is drawn as meadow with its for-sale sign, as the Township ring's is | 148 |
 | Camera and frame cost | The furthest zoom-out stays capped at today's window (spec 025 §3.4); cost follows the window, not the map. The Editor's render statistics at the most crowded view grow by at most 10% (US-101): measured +0.6% (1,145 against 1,138 draw calls) | |
@@ -144,7 +144,7 @@ Spec 014's employment rate becomes **Jobs in town**:
 - **The labour force:** adults 18–59, less family members set to *At home* (spec 035) and pupils.
 - **A town job:** a hand; a worker or manager at any business in the town, yours or a newcomer's; the family on your fields (*Our fields*); a council post held by a citizen; a district post in the town (the doctor, the teachers).
 - **Not a town job:** outside work and day labour.
-- **Shown:** the Town sheet's row and *Becoming a Town*'s row; its *Why?* lists jobs by kind, the people still looking, and what would add jobs with the town's numbers ("A rice and oil mill would employ about 8").
+- **Shown:** the Town sheet's row and *Becoming a Town*'s row; its *Why?* lists jobs by kind, the people still looking, and what would add jobs with the town's numbers ("A rice and oil mill would employ 6 to 20").
 
 ### 3.8 The Town gate (G6, US-104)
 
@@ -250,7 +250,7 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 +-- Becoming a Town -------------------------------------+
 | Population          412 of 500   (?)  homes upward, builders |
 | Secondary school    being built, ready Thu 14:00  (?)  |
-| Jobs in town        72% of 85%   (?)  a rice mill: about 8 jobs |
+| Jobs in town        72% of 85%   (?)  a rice mill: 6-20 jobs   |
 | Budget surplus      1 of 2 closes, all paid  (?)       |
 | Quickest: the school and jobs first, homes alongside   |
 +--------------------------------------------------------+

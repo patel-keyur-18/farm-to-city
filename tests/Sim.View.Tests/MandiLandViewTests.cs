@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Sim.Core;
 using Sim.Core.Commands;
 using Sim.Core.Events;
+using Sim.Core.Land;
 using Sim.Core.Market;
 using Sim.View.Views;
 
@@ -82,7 +83,7 @@ namespace Sim.View.Tests
             Assert.That(sim.State.Land.Parcels.Any(p => !p.Owned && !parcels[p.Id].ForSale), Is.True, "the map has land that isn't for sale");
             SheetVm vm = LandsSheet.Build(ViewKit2.Context(sim), LandsSheet.ForSale);
             var rows = vm.Lines.Where(l => l.Action != null && l.Action.Id.StartsWith("show:")).ToList();
-            Assert.That(rows.Count, Is.EqualTo(sim.State.Land.Parcels.Count(p => !p.Owned && parcels[p.Id].ForSale)));
+            Assert.That(rows.Count, Is.EqualTo(sim.State.Land.Parcels.Count(p => !p.Owned && parcels[p.Id].ForSale && !LandRules.Locked(sim, p.Id))));
             foreach (LineVm row in rows)
             {
                 int tile = int.Parse(row.Action.Id.Substring("show:".Length));
@@ -90,6 +91,18 @@ namespace Sim.View.Tests
             }
             Assert.That(rows.Any(r => r.Note != null && r.Note.StartsWith("Not next to your land")), Is.True, "a for-sale parcel away from your land is marked");
             Assert.That(rows.Any(r => r.Note == null), Is.True, "and one beside it is not");
+        }
+
+        // The Town ring is closed until the Town: none of it is listed for sale (ADR 0229).
+        [Test]
+        public void ForSaleLeavesOutClosedLand()
+        {
+            Simulation sim = Situations.Township();
+            var parcels = sim.Config.Game.Map.Parcels;
+            Assert.That(sim.State.Land.Parcels.Any(p => parcels[p.Id].Opens == "town" && parcels[p.Id].ForSale), Is.True, "the map has Town land for sale later");
+            SheetVm vm = LandsSheet.Build(ViewKit2.Context(sim), LandsSheet.ForSale);
+            foreach (LineVm row in vm.Lines.Where(l => l.Action != null && l.Action.Id.StartsWith("show:")))
+                Assert.That(LandRules.Locked(sim, sim.State.Land.Tiles[int.Parse(row.Action.Id.Substring("show:".Length))].ParcelId), Is.False);
         }
     }
 }

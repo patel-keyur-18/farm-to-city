@@ -22,4 +22,5 @@ The Town (spec 036) needs room: an industrial estate downstream and downwind of 
 ## Consequences
 
 - Every old coordinate in tests moved (+4, +3 for the 24 × 18 frame, +8, +6 for the 16 × 12 map); `TownRingTests` pins the layout and the river.
+- The scene holds 3,507 sprites against 2,276 before the ring (+54%); 1,433 are drawn against 1,379 (+4%) and draw calls rose 0.6%. The renderers off screen are not switched off; `RenderStats` now flags the total, and the next device build profiles the main thread (ADR 0230).
 - US-302 gives the estate's acres their use, price and plots; US-104 adds the `town` era that opens the ring.
