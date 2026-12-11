@@ -1,12 +1,12 @@
 # 038. The Township's employers: the rice and oil mill, the construction firm, the hardware store
 
-- Status: Approved (owner, 2026-12-10; G1 to G12 closed one per message)
+- Status: Approved (owner, 2026-12-10; G1 to G13 closed one per message)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Businesses, City building, Player journey and eras (the Township and the Town), Roadmap (Phase 4A)
 - Related ADRs: 0226 (the Phase 4 plan: §5 *Jobs in town*, §9 the businesses 4A builds, §13 tenders), 0068 and 0069 (a business's books and hiring), 0129 (materials and the day's limit), 0163 (one hire and one wage for a crew), 0230 (4A's art budget)
 - Depends on specs: 016 (businesses), 015 (hiring), 017 (customer choice), 024 (builders, waiting families), 025 (construction, materials), 036 (land uses, ready plots, *Jobs in town*), 037 (flats, pucca new)
-- Amends: spec 025 §3.2 (steel; the firm as masons), spec 014 §3.5 (the food basket eats Rice), spec 017 (Rice on shop shelves), spec 028 (the restaurant and kirana use Rice)
+- Amends: spec 025 §3.2 (steel; the firm as masons), spec 014 §3.5 (the food basket eats Rice), spec 017 (Rice on shop shelves), spec 016 §3.5c (neither mill takes grain a forward contract still needs), spec 028 (the restaurant and kirana use Rice)
 - Stories: US-304 (the rice and oil mill, 11, S42), US-305 (the construction firm, 8, S42), US-316 (the hardware store, 4, S47)
 
 ## 1. Goal
@@ -73,7 +73,7 @@ From the Township, on an **industrial** parcel that is **ready** (road, power, w
 
 **Capacity each day, in this order (G2):**
 1. **Villagers' milling.** The area (375 people plus your town) brings 0.3 kg of paddy and 0.05 kg of mustard a person a day to be milled, takes everything home and pays the fee: **2 a kg** for paddy, **4** for mustard. You set the fee (the four presets); above the next village's mill they go there (spec 016 §3.5b's rule). A small, steady extra, about 3,000 a season.
-2. **Your paddy and mustard** from your store, which the mill buys at the market price.
+2. **Your paddy and mustard** from your store, up to **Your paddy a day** and **Your mustard a day** (none, 500 kg, 2 t or all; default 500 kg), paid at today's trader's price as the flour mill pays for wheat. The mill never takes grain a running forward contract still needs (G13); the flour mill neither, for wheat.
 3. **The valley's grain** through the mandi at market price plus its commission (3%), up to what is left. These purchases do not move the local price.
 
 **Selling:** your kirana and restaurant first (at market price), then the village (a thin local market, as the atta, spec 016 §3.5), then the **wholesaler** takes all the rest at **0.95** of the market price (spec 039 §3.4 raises it to 0.963 when haulage arrives in Sprint 43): the sale is booked at 18:00 and the lorry fetches the sacks next morning.
@@ -161,7 +161,7 @@ A post gives **40 mason-days** a season. The pool refills at each close. The fir
 
 | Entity | Field | Notes |
 | --- | --- | --- |
-| `Business` | `Size`, `Crew` (citizen ids), `MillShare`, `BuyOnlyIfPays`, `MasonDaysLeft` | |
+| `Business` | `Size`, `Crew` (citizen ids), `MillShare`, `BuyOnlyIfPays`, `MasonDaysLeft`, a second own-grain amount (mustard) | |
 | `Citizen` | `Job` Business with `BusinessId` (as today) | crew members |
 | `Building` | `Owner` gains 2, sold to its family; `ForSale` | §3.5 |
 
@@ -235,6 +235,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | AC-13 | The store adds its stock to the day's supply; builders choose it or the trader by price and stars | `HardwareTests.Supply`, `HardwareTests.Choice` |
 | AC-14 | The mill's, firm's and store's targets on 200 seeds at base prices; no money loop (buying and selling with your own businesses, build to sell, zero-time pairs); the pace targets of every era hold with Rice at 40 | `GateTests.Employers` (Balance) |
 | AC-15 | Every sheet and card at 80, 100 and 125% text without clipping, every number with a *Why?* | `SheetLayoutCheck`, `WhyTests.EveryNumberHasWhy` |
+| AC-17 | The mill takes your paddy and mustard only up to each day's setting, never grain a running forward contract still needs; the flour mill the same for wheat | `MillTests.YourGrain`, `MillTests.ContractGrain` |
 | AC-16 | A parcel with a sold house is sold, leased or seized for the rest only, at a price without the half acre; the family's house and home are unchanged | `BuildToSellTests.RestOfParcel` |
 
 ## 9. Balancing hooks
@@ -262,6 +263,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G10 A parcel with a sold house (2026-12-11, found by Sprint 40's independent review) | A: you can still sell or lease it and the bank can still seize it; each acts on the rest only, priced without the sold half acre, and the family keeps their house (a parcel that couldn't be seized would let one cheap house shield it from the bank) |
 | G11 How Rice and oil prices move (2026-12-11, Sprint 42 plan check) | A: Rice follows paddy's seasonal factor and mustard oil follows mustard's. With flat output prices a small mill at 75% paddy loses about 69,000 in Summer and "Buy only while it pays" does not stop it (each kg still pays before wages); following the crop it earns about 74,000, 55,000, 38,000 and 57,000 over Spring to Winter at base prices |
 | G12 Supermarket orders for Rice (2026-12-11, Sprint 42 plan check) | A: none. An order is filled from your store with that day's stock and sized from a crop's sowing; the mill sells its Rice itself, so such an order could never be filled. The wholesaler already takes all the mill's Rice |
+| G13 How much of your grain the mill takes (2026-12-11, Sprint 42 plan check) | A: the flour mill's setting, one for paddy and one for mustard (none, 500 kg, 2 t, all; default 500 kg), and neither mill ever takes grain a running forward contract still needs (the flour mill could today). Without a limit a small mill (20 t a day) empties your store on its first morning |
 
 **Settled by an earlier decision (not a gap):** the council gives your construction firm work **only by tender** (ADR 0226 §13: council contracts to your businesses only through a tender, disclosed; the treasury never buys from you outside one). Tenders are spec 041 (US-167, Sprint 45); until then council works use masons or the district's gang as today. G5's "the council hires the firm and pays a margin" is read this way.
 
