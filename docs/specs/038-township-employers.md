@@ -1,6 +1,6 @@
 # 038. The Township's employers: the rice and oil mill, the construction firm, the hardware store
 
-- Status: Approved (owner, 2026-12-10; G1 to G10 closed one per message)
+- Status: Approved (owner, 2026-12-10; G1 to G11 closed one per message)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Businesses, City building, Player journey and eras (the Township and the Town), Roadmap (Phase 4A)
@@ -49,6 +49,7 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed`; quantities are 
 | --- | --- | --- |
 | Paddy | Today's harvest good (id `rice`, unchanged) is renamed **Paddy**, its seed **Paddy seed**; stores, orders, contracts, insurance and the crop calendar carry on | 22 a kg |
 | Rice | A new good `rice_milled`, shown as **Rice** | **40** a kg |
+| Season prices | Rice follows **paddy's** seasonal factor, mustard oil follows **mustard's** (G11); bran and oil cake stay flat | paddy 1.05, 1.05, 0.95, 0.95; mustard 0.95, 1.05, 1.05, 0.95 |
 | Who eats it | The food basket (spec 014), the founder's food plans, the grocer, the kirana and the restaurant use Rice | |
 | Your kitchen | Eats Rice from your store; with none, it **husks your paddy by itself** (0.67 kg of rice a kg); with neither, buys Rice. No tap, from the first day of the game | 0.67 |
 | Orders | Supermarket orders ask for Paddy as a crop as today, and for Rice once your mill is open | |
@@ -259,6 +260,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G8 The rice price (2026-12-10) | A: rice at **40** a kg against paddy's 22 (at 1.5 times, 33, a mill loses about 1.3 on every kg of paddy: 100 kg gives about 67 kg of rice); a family's food bill rises about 23%, and the town is rebalanced so families can still afford it and happiness holds (supersedes G4's "about 1.5 times") |
 | G9 How much is sold at a time (2026-12-10) | A: one house at a time. A waiting family buys the house with its half acre; the rest of the parcel stays yours; the sold half acre is no longer yours to farm, sell or build on |
 | G10 A parcel with a sold house (2026-12-11, found by Sprint 40's independent review) | A: you can still sell or lease it and the bank can still seize it; each acts on the rest only, priced without the sold half acre, and the family keeps their house (a parcel that couldn't be seized would let one cheap house shield it from the bank) |
+| G11 How Rice and oil prices move (2026-12-11, Sprint 42 plan check) | A: Rice follows paddy's seasonal factor and mustard oil follows mustard's. With flat output prices a small mill at 75% paddy loses about 69,000 in Summer and "Buy only while it pays" does not stop it (each kg still pays before wages); following the crop it earns about 74,000, 55,000, 38,000 and 57,000 over Spring to Winter at base prices |
 
 **Settled by an earlier decision (not a gap):** the council gives your construction firm work **only by tender** (ADR 0226 §13: council contracts to your businesses only through a tender, disclosed; the treasury never buys from you outside one). Tenders are spec 041 (US-167, Sprint 45); until then council works use masons or the district's gang as today. G5's "the council hires the firm and pays a margin" is read this way.
 
