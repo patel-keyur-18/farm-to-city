@@ -58,6 +58,14 @@ namespace Sim.Core.People
                 ? (three + Sim.Core.Town.CivicRules.Safety(sim, x)).MulRatio(1, 4) // spec 023 §3.7: the Township's fourth part
                 : three.MulRatio(1, 3);
             Fixed belonging = Sim.Core.Town.UtilityRules.Belonging(sim, x, Sim.Core.Town.CivicRules.Belonging(sim, x, p.Belonging)); // the temple and the banyan square, and the community hall
+            Building home = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+            Sim.Core.Definitions.HomesDef homes = Sim.Core.Town.FlatRules.Def(sim);
+            if (homes != null)
+            {
+                if (home != null && !x.Away && Sim.Core.Town.FlatRules.Divided(home)) belonging += homes.TerraceBelonging; // the shared terrace (spec 037 §3.1)
+                if (x.MovedSeason == CitizenRules.SeasonOf(sim, sim.State.Clock.SimTime)) belonging -= homes.MoveOutBelonging;
+                belonging = belonging > Fixed.One ? Fixed.One : belonging < Fixed.Zero ? Fixed.Zero : belonging;
+            }
             Fixed leisure = Sim.Core.Town.UtilityRules.Leisure(sim, x, Sim.Core.Town.CivicRules.Leisure(sim, x, x.Leisure > 0 ? p.Leisure : Fixed.Zero));
             Fixed growth = SchoolRules.Met(sim, x) ? (Fixed.One + leisure).MulRatio(1, 2) : leisure; // the layer's mean once the school counts (ADR 0095 §6)
             x.Survival = survival;
@@ -69,6 +77,7 @@ namespace Sim.Core.People
                 + p.BelongingWeight * belonging * Gate(p, security)
                 + p.GrowthWeight * growth * Gate(p, belonging);
             Fixed happiness = score.MulRatio(100, 1) + Fixed.FromInt(LeaseRules.GoodwillNow(sim, x)); // a kind rent renewal (US-240)
+            if (homes != null && home != null && !x.Away && home.Pucca && !Sim.Core.Town.FlatRules.Divided(home)) happiness += Fixed.FromInt(homes.OneFamilyHappiness); // a pucca house to itself
             if (happiness > Fixed.FromInt(100)) happiness = Fixed.FromInt(100);
             happiness -= Fixed.FromInt(Sim.Core.Town.TownLifeRules.InequalityPoints(sim, x)); // spec 026 §3.6: below the median in an unequal town
             happiness += Fixed.FromInt(Sim.Core.Town.FestivalRules.Lift(sim, x)); // spec 026 §3.1: a festival's day

@@ -459,6 +459,9 @@ namespace Sim.Core.Commands
 
         /// <summary>The estate plot is yours or leased already.</summary>
         EstatePlotTaken,
+
+        /// <summary>More than one family lives in the house (spec 037 §3.3).</summary>
+        HouseOccupied,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

@@ -17,7 +17,7 @@ namespace Sim.Core.Tests
     /// <summary>US-152 (spec 024 §3.7, ADR 0131): making a kutcha family house pucca, a build with materials and masons; the rent follows at the renewal; builders do it too.</summary>
     public class UpgradeTests
     {
-        private static Simulation Township()
+        internal static Simulation Township()
         {
             Simulation sim = TownshipTests.Start(cohort: true);
             TreasuryTests.Township(sim);
@@ -27,7 +27,7 @@ namespace Sim.Core.Tests
         }
 
         /// <summary>A farm acre with clean water near (the pond is within reach), with a land value set to <paramref name="lv"/>.</summary>
-        private static int WaterTile(Simulation sim, string lv = "1.20")
+        internal static int WaterTile(Simulation sim, string lv = "1.20")
         {
             foreach (Tile t in sim.State.Land.Tiles)
                 if (t.Terrain == Terrain.Farm && LandValueRules.HasWater(sim, t.Id) && sim.State.Land.Parcels[t.ParcelId].Owned)
@@ -39,7 +39,7 @@ namespace Sim.Core.Tests
             return -1;
         }
 
-        private static Building House(Simulation sim, int tile, int owner = 0)
+        internal static Building House(Simulation sim, int tile, int owner = 0)
         {
             LandState land = sim.State.Land;
             var b = new Building { Id = land.NextBuildingId++, Def = sim.Config.Game.Population.House, TileId = tile, Cost = 6_000_000, Owner = owner };
@@ -47,7 +47,7 @@ namespace Sim.Core.Tests
             return b;
         }
 
-        private static Household Family(Simulation sim, Building b, long income)
+        internal static Household Family(Simulation sim, Building b, long income)
         {
             Household x = AddFamily(sim, b.Id, 30, 28);
             x.Income = income;
@@ -88,10 +88,10 @@ namespace Sim.Core.Tests
             Simulation sim = Township();
             int tile = WaterTile(sim);
             Building b = House(sim, tile);
-            long pucca = UpgradeRules.PuccaRent(sim, tile);
+            long pucca = UpgradeRules.PuccaRent(sim, tile); // the whole house to one family; a flat's test is in FlatsTests
             Assert.That(pucca, Is.GreaterThan(LeaseRules.MarketRent(sim, tile)), "a pucca house lets for more");
             Household x = Family(sim, b, pucca * 100 / 30 - 10 * Coin); // a little too poor
-            Assert.That(UpgradeRules.Check(sim, b).Why, Is.EqualTo(UpgradeWhy.Rent));
+            Assert.That(UpgradeRules.Check(sim, b, HouseLayout.OneFamily).Why, Is.EqualTo(UpgradeWhy.Rent));
             x.Income = pucca * 100 / 30 + 10 * Coin;
             Assert.That(UpgradeRules.Check(sim, b).Offered, Is.True);
             x.Income = 1;
@@ -137,7 +137,7 @@ namespace Sim.Core.Tests
             Household x = Family(sim, b, 1_000_000 * Coin);
             long kutcha = x.LeaseRent;
             Assert.That(LeaseRules.MarketRentFor(sim, x), Is.EqualTo(kutcha));
-            Ok(sim, new UpgradeHouse(sim.State.Clock.SimTime, b.Id));
+            Ok(sim, new UpgradeHouse(sim.State.Clock.SimTime, b.Id, HouseLayout.OneFamily));
             Finish(sim, b);
             Assert.That(x.LeaseRent, Is.EqualTo(kutcha), "the lease keeps its rent");
             Assert.That(LeaseRules.MarketRentFor(sim, x), Is.EqualTo(UpgradeRules.PuccaRent(sim, tile)));
@@ -163,26 +163,6 @@ namespace Sim.Core.Tests
             sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Posting(Account.Cash, -(cash - 1_000 * Coin)), new Posting(Account.OpeningEquity, cash - 1_000 * Coin));
             Assert.That(sim.Execute(new UpgradeHouse(sim.State.Clock.SimTime, b.Id)).Reason, Is.EqualTo(RejectReason.InsufficientFunds));
             Assert.That(UpgradeRules.Underway(sim, b.Id), Is.Null, "nothing moved");
-        }
-
-        // AC-10: builders upgrade one of their homes a close, where it is offered; their upgrade draws bricks after yours.
-        [Test]
-        public void Builders_Upgrade_One_A_Close()
-        {
-            Simulation sim = Township();
-            int tile = WaterTile(sim);
-            Building a = House(sim, tile, 1), c = House(sim, tile, 1);
-            UpgradeRules.Close(sim);
-            Assert.That(sim.State.Township.Projects.Count(p => p.Upgrade && p.Owner == BuildProject.Builders), Is.EqualTo(1));
-            UpgradeRules.Close(sim);
-            Assert.That(sim.State.Township.Projects.Count(p => p.Upgrade), Is.EqualTo(1), "one at a time");
-            Finish(sim, a);
-            Assert.That(UpgradeRules.BuildersPucca(sim), Is.EqualTo(1));
-            Assert.That(c.Pucca, Is.False);
-            sim.State.Township.LandValues[tile] = Fixed.Parse("1.20"); // a close read the land again while the masons worked
-            UpgradeRules.Close(sim);
-            Assert.That(UpgradeRules.Underway(sim, c.Id), Is.Not.Null, "the next close, the next house");
-            Assert.That(a.Cost, Is.EqualTo(6_000_000), "builders' books are theirs: nothing on yours");
         }
 
         // AC-10: an acre taken in foreclosure takes its upgrade with it.

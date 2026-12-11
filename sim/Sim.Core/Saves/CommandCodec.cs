@@ -76,6 +76,7 @@ namespace Sim.Core.Saves
             UpgradeHome,
             Marry, NotYet, SetWantChild, NameChild, SetFamilyWork, AnswerMatch,
             WidenTownPlan, NarrowTownPlan, BuyEstatePlot, LeaseEstatePlot, EndEstateLease,
+            SetHouseLayout, BuildPuccaHouse,
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -172,6 +173,10 @@ namespace Sim.Core.Saves
                 case PickOrchard c: At(c, Tag.PickOrchard); w.WriteInt(c.TileId); w.WriteInt((int)c.Overflow); break;
                 case ClearOrchard c: At(c, Tag.ClearOrchard); w.WriteInt(c.TileId); break;
                 case SellOrchardOnTrees c: At(c, Tag.SellOrchardOnTrees); w.WriteInt(c.TileId); break;
+                case BuildFamilyHouse c when c.Pucca:
+                    At(c, Tag.BuildPuccaHouse); w.WriteInt(c.TileId); w.WriteInt((int)c.Layout); w.WriteBool(c.Financing != null);
+                    if (c.Financing != null) { w.WriteString(c.Financing.LenderId); w.WriteLong(c.Financing.Amount); w.WriteInt(c.Financing.TermSeasons); }
+                    break;
                 case BuildFamilyHouse c when c.Financing == null: At(c, Tag.BuildFamilyHouse); w.WriteInt(c.TileId); break;
                 case BuildFamilyHouse c:
                     At(c, Tag.BuildFamilyHouseLoan); w.WriteInt(c.TileId);
@@ -196,7 +201,8 @@ namespace Sim.Core.Saves
                 case CoverFromSavings c: At(c, Tag.CoverFromSavings); break;
                 case TakeBackSavingsCover c: At(c, Tag.TakeBackSavingsCover); break;
                 case RenewLease c: At(c, Tag.RenewLease); w.WriteLong(c.HouseholdId); w.WriteInt((int)c.Choice); break;
-                case UpgradeHouse c: At(c, Tag.UpgradeHouse); w.WriteLong(c.BuildingId); break;
+                case UpgradeHouse c: At(c, Tag.UpgradeHouse); w.WriteLong(c.BuildingId); if (w.Schema >= 30) w.WriteInt((int)c.Layout); break;
+                case SetHouseLayout c: At(c, Tag.SetHouseLayout); w.WriteLong(c.BuildingId); w.WriteInt((int)c.Layout); break;
                 case RentColdStore c: At(c, Tag.RentColdStore); w.WriteInt(c.Tonnes); break;
                 case SetKeepHeifers c: At(c, Tag.SetKeepHeifers); w.WriteBool(c.On); break;
                 case SetHireOut c: At(c, Tag.SetHireOut); w.WriteLong(c.MachineId); w.WriteBool(c.On); break;
@@ -413,7 +419,19 @@ namespace Sim.Core.Saves
                 case Tag.CoverFromSavings: return new CoverFromSavings(at);
                 case Tag.TakeBackSavingsCover: return new TakeBackSavingsCover(at);
                 case Tag.RenewLease: return new RenewLease(at, r.ReadLong(), (LeaseChoice)r.ReadInt());
-                case Tag.UpgradeHouse: return new UpgradeHouse(at, r.ReadLong());
+                case Tag.UpgradeHouse:
+                {
+                    long house = r.ReadLong();
+                    return new UpgradeHouse(at, house, r.Schema >= 30 ? (Land.HouseLayout)r.ReadInt() : Land.HouseLayout.OneFamily); // before flats it made one family's house
+                }
+                case Tag.SetHouseLayout: return new SetHouseLayout(at, r.ReadLong(), (Land.HouseLayout)r.ReadInt());
+                case Tag.BuildPuccaHouse:
+                {
+                    int tile = r.ReadInt();
+                    var layout = (Land.HouseLayout)r.ReadInt();
+                    Financing loan = r.ReadBool() ? new Financing(r.ReadString(), r.ReadLong(), r.ReadInt()) : null;
+                    return new BuildFamilyHouse(at, tile, loan, true, layout);
+                }
                 case Tag.RentColdStore: return new RentColdStore(at, r.ReadInt());
                 case Tag.SetKeepHeifers: return new SetKeepHeifers(at, r.ReadBool());
                 case Tag.SetHireOut: return new SetHireOut(at, r.ReadLong(), r.ReadBool());

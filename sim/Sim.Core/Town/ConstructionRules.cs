@@ -245,13 +245,13 @@ namespace Sim.Core.Town
 
         // ---- starting and drawing ----
 
-        internal static BuildProject Start(Simulation sim, string kindId, int owner, int tile, int units, int parcel, BuildQuote q, long paid, long house)
+        internal static BuildProject Start(Simulation sim, string kindId, int owner, int tile, int units, int parcel, BuildQuote q, long paid, long house, HouseLayout layout = HouseLayout.OneFamily)
         {
             TownshipState s = sim.State.Township;
             var p = new BuildProject
             {
                 Id = ++s.NextProjectId, Kind = kindId, Owner = owner, Tile = tile, Parcel = parcel, Units = units, House = house, Paid = paid, MasonPay = q.Gang ? 0 : q.MasonPay,
-                Masons = new List<long>(q.Masons), Hours = q.Hours,
+                Masons = new List<long>(q.Masons), Hours = q.Hours, Layout = layout,
             };
             s.Projects.Add(p);
             if (q.KilnBricks > 0) // the bricks come from your yard now, and your kiln is paid what they cost it
@@ -302,6 +302,7 @@ namespace Sim.Core.Town
                 Construction c = sim.State.Citizens.Constructions.Find(x => x.Id == p.House);
                 if (c != null) { c.ReadyAt = p.ReadyAt; c.JobId = p.JobId; }
             }
+            if (p.Upgrade) FlatRules.MoveOut(sim, p.House); // the family leaves when the work really starts (spec 037 §3.3, ADR 0235)
         }
 
         /// <summary>The hourly pass: the trader's stock fills again at its hour and the builds that wait draw from it.</summary>
@@ -379,7 +380,7 @@ namespace Sim.Core.Town
                 if (c != null)
                 {
                     LandState land = sim.State.Land;
-                    var b = new Building { Id = land.NextBuildingId++, Def = sim.Config.Game.Population.House, TileId = c.TileId, Cost = c.Cost };
+                    var b = new Building { Id = land.NextBuildingId++, Def = sim.Config.Game.Population.House, TileId = c.TileId, Cost = c.Cost, Pucca = c.Pucca, Layout = c.Layout };
                     land.Buildings.Add(b);
                     cs.Constructions.Remove(c);
                     sim.Emit(new FamilyHouseBuilt(t, b.Id, c.TileId));

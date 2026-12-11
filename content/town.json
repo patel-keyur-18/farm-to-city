@@ -1,4 +1,5 @@
 {
   "landUse": { "feeRate": 0.04, "inPlanValue": 0.10 },
+  "homes": { "flatBaseRent": 2750, "firstFloorPremium": 0.08, "terraceBelonging": 0.05, "moveOutBelonging": 0.10, "buildersUpgradesPerClose": 2, "puccaValue": 240000, "oneFamilyHappiness": 1 },
   "estate": { "leaseYield": 0.025 }
 }

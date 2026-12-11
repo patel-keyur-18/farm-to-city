@@ -363,4 +363,43 @@ namespace Sim.Core.Events
 
         protected override string Describe() { return "BusinessClosed(id=" + BusinessId + ", " + TypeId + ", toYou=" + ToYou + ", guaranteed=" + Guaranteed + ")"; }
     }
+
+    /// <summary>A pucca house was divided into flats or joined into one (spec 037 §5).</summary>
+    public sealed class HouseLayoutSet : SimEvent
+    {
+        public long BuildingId { get; }
+        public int Layout { get; }
+
+        public HouseLayoutSet(long simTime, long buildingId, int layout) : base(simTime) { BuildingId = buildingId; Layout = layout; }
+
+        protected override string Describe() { return "HouseLayoutSet(building=" + BuildingId + ", layout=" + Layout + ")"; }
+    }
+
+    /// <summary>A family moved out while its home is worked on: to an empty home (<see cref="ToBuildingId"/>), or 0 to relatives (spec 037 §3.3).</summary>
+    public sealed class HouseholdMovedOut : SimEvent
+    {
+        public long HouseholdId { get; }
+        public long ToBuildingId { get; }
+        public bool Yours { get; }
+
+        public HouseholdMovedOut(long simTime, long householdId, long toBuildingId, bool yours) : base(simTime)
+        {
+            HouseholdId = householdId;
+            ToBuildingId = toBuildingId;
+            Yours = yours;
+        }
+
+        protected override string Describe() { return "HouseholdMovedOut(household=" + HouseholdId + ", to=" + ToBuildingId + ", yours=" + Yours + ")"; }
+    }
+
+    /// <summary>The works are done and the family is home again.</summary>
+    public sealed class HouseholdMovedBack : SimEvent
+    {
+        public long HouseholdId { get; }
+        public long BuildingId { get; }
+
+        public HouseholdMovedBack(long simTime, long householdId, long buildingId) : base(simTime) { HouseholdId = householdId; BuildingId = buildingId; }
+
+        protected override string Describe() { return "HouseholdMovedBack(household=" + HouseholdId + ", building=" + BuildingId + ")"; }
+    }
 }

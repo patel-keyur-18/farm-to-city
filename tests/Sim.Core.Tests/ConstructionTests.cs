@@ -53,6 +53,8 @@ namespace Sim.Core.Tests
                 long house = sim.Config.Game.Buildings[sim.Config.Game.Population.House].Value;
                 var home = sim.Config.Game.Home.Steps;
                 long expected = k.Id == UpgradeDef.Kind ? 240_000_00L - house // the pucca upgrade is spec 024 §3.7's 2,40,000 pucca house less the kutcha one
+                    : k.Id == UpgradeDef.New ? 240_000_00L // a pucca house built new (spec 037 §3.4)
+                    : k.Id == UpgradeDef.Divide ? 30_000_00L // a divide or a join (spec 037 §3.3)
                     : k.Id == "founder_haveli" ? home[3].Value - home[2].Value // the haveli is its value less the pucca home's (spec 034 §3.3)
                     : k.Work == null ? house : sim.Config.Game.Treasury.Works.First(w => w.Id == k.Work).Cost;
                 Assert.That(materials + masons, Is.EqualTo(expected).Within(expected / 50), k.Id + " at the base prices");

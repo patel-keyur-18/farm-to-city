@@ -189,7 +189,7 @@ namespace Sim.Core.People
             Building free = mayMove ? FreeHouse(sim) : null; // the founder's son brings his bride home (spec 035 §3.6)
             if (free != null)
             {
-                home = new Household { Id = s.NextHouseholdId++, HomeId = free.Id };
+                home = new Household { Id = s.NextHouseholdId++, HomeId = free.Id, Flat = Town.FlatRules.FreeFlat(sim, free) };
                 x.Members.Remove(son.Id);
                 home.Members.Add(son.Id);
                 son.HouseholdId = home.Id;
@@ -205,14 +205,14 @@ namespace Sim.Core.People
         /// A family house nobody lives in and not offered to a hand (§3.13), in building order, yours before a builder's (builders build for the families
         /// who found no home; a house you built is filled first, spec 024 §3.3); null if none.
         /// </summary>
-        public static Building FreeHouse(Simulation sim)
+        public static Building FreeHouse(Simulation sim, bool ground = false)
         {
-            CitizensState s = sim.State.Citizens;
             Building builders = null;
             foreach (Building b in sim.State.Land.Buildings)
             {
-                if (!HouseRules.IsHouse(sim, b) || b.Id == s.OfferHouseId) continue;
-                if (s.Households.Find(x => x.HomeId == b.Id) != null) continue;
+                if (!HouseRules.IsHouse(sim, b)) continue;
+                int flat = Town.FlatRules.FreeFlat(sim, b);
+                if (flat < 0 || ground && !Town.FlatRules.Ground(flat)) continue;
                 if (!b.Builders) return b;
                 if (builders == null) builders = b;
             }

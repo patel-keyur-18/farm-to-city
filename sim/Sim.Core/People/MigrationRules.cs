@@ -65,7 +65,8 @@ namespace Sim.Core.People
 
         private static bool Free(Simulation sim, long houseId)
         {
-            return sim.State.Land.Buildings.Exists(b => b.Id == houseId) && !sim.State.Citizens.Households.Exists(x => x.HomeId == houseId);
+            Building house = sim.State.Land.Buildings.Find(b => b.Id == houseId);
+            return house != null && Town.FlatRules.FreeFlat(sim, house, keepOffer: false) >= 0;
         }
 
         /// <summary>
@@ -197,7 +198,7 @@ namespace Sim.Core.People
             CitizensState s = sim.State.Citizens;
             PopulationDefs p = sim.Config.Game.Population;
             long t = sim.State.Clock.SimTime, key = s.NextHouseholdId;
-            var x = new Household { Id = s.NextHouseholdId++, HomeId = house.Id };
+            var x = new Household { Id = s.NextHouseholdId++, HomeId = house.Id, Flat = Town.FlatRules.FreeFlat(sim, house) };
             s.Households.Add(x);
             int size = Between(sim, key, SizeKey, ForHousehold, p.FamilySizeMin, p.FamilySizeMax);
             int village = Between(sim, key, VillageKey, ForHousehold, 0, p.Villages.Count - 1);
@@ -213,8 +214,17 @@ namespace Sim.Core.People
                 children--;
             }
             Children(sim, x, husband, wife, children, village);
+            if (!Town.FlatRules.Ground(x.Flat) && Town.FlatRules.NeedsGround(sim, x)) // an elder or a baby: a ground floor elsewhere, if one is free (spec 037 §3.2)
+            {
+                Building lower = PopulationRules.FreeHouse(sim, ground: true);
+                if (lower != null && lower.Builders == house.Builders)
+                {
+                    x.Flat = Town.FlatRules.FreeFlat(sim, lower);
+                    x.HomeId = lower.Id;
+                }
+            }
             HouseholdRules.SetBudget(sim, x);
-            sim.Emit(new FamilyMovedIn(t, x.Id, house.Id, x.Members.Count, husband.Name, 0));
+            sim.Emit(new FamilyMovedIn(t, x.Id, x.HomeId, x.Members.Count, husband.Name, 0));
             Progress.EraRules.OnTown(sim); // a household moved in: the Village's gate (spec 018 §3.6)
         }
 
@@ -269,6 +279,7 @@ namespace Sim.Core.People
             }
             Citizen me = s.OfHand(handId);
             Household x = s.Household(me.HouseholdId);
+            x.Flat = Town.FlatRules.FreeFlat(sim, sim.State.Land.Buildings.Find(b => b.Id == houseId), keepOffer: false);
             x.HomeId = houseId;
             h.HutId = 0;
             int age = CitizenRules.Age(sim, me), village = me.Village < 0 ? 0 : me.Village;

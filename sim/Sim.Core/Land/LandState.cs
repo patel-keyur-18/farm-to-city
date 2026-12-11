@@ -100,6 +100,9 @@ namespace Sim.Core.Land
     /// <summary>A lease out (spec 024 §3.6): starts at the next close, rent upfront at each close, ends at a close.</summary>
     public enum LeaseStatus { None = 0, Starting = 1, Active = 2, Ending = 3 }
 
+    /// <summary>A pucca building's layout (spec 037 §3.1). The shop-house comes with US-324.</summary>
+    public enum HouseLayout { OneFamily = 0, Flats = 1, ShopHouse = 2 }
+
     public sealed class Parcel
     {
         /// <summary>Index into <see cref="MapDef.Parcels"/>.</summary>
@@ -210,9 +213,12 @@ namespace Sim.Core.Land
         /// <summary>A family house made pucca (spec 024 §3.7, US-152): it lets at the pucca rent.</summary>
         public bool Pucca { get; internal set; }
 
+        /// <summary>How a pucca house is let (spec 037 §3.1). Every kutcha house, and every pucca house from before flats, is one family's.</summary>
+        public HouseLayout Layout { get; internal set; }
+
         internal Building Clone()
         {
-            return new Building { Id = Id, Def = Def, TileId = TileId, Cost = Cost, Depreciated = Depreciated, SeasonsDepreciated = SeasonsDepreciated, Owner = Owner, Pucca = Pucca };
+            return new Building { Id = Id, Def = Def, TileId = TileId, Cost = Cost, Depreciated = Depreciated, SeasonsDepreciated = SeasonsDepreciated, Owner = Owner, Pucca = Pucca, Layout = Layout };
         }
 
         internal void WriteTo(IStateWriter h)
@@ -225,6 +231,7 @@ namespace Sim.Core.Land
             h.WriteInt(SeasonsDepreciated);
             if (h.Hashing ? Owner != 0 : !(h is SaveWriter w && w.Schema < 20)) h.WriteInt(Owner); // schema 20; hashed once a builder's
             if (h.Hashing ? Pucca : !(h is SaveWriter p && p.Schema < MapMigration.RingSchema)) h.WriteBool(Pucca); // schema 21; hashed once a house is pucca
+            if (h.Hashing ? Layout != HouseLayout.OneFamily : !(h is SaveWriter f && f.Schema < 30)) h.WriteInt((int)Layout); // schema 30; hashed once divided
         }
 
         internal static Building ReadFrom(SaveReader r)
@@ -236,6 +243,7 @@ namespace Sim.Core.Land
             };
             if (r.Schema >= 20) b.Owner = r.ReadInt();
             if (r.Schema >= MapMigration.RingSchema) b.Pucca = r.ReadBool();
+            if (r.Schema >= 30) b.Layout = (HouseLayout)r.ReadInt();
             return b;
         }
     }

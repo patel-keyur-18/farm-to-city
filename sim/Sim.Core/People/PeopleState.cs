@@ -383,6 +383,10 @@ namespace Sim.Core.People
         public long JobId { get; internal set; }
         public long ReadyAt { get; internal set; }
 
+        /// <summary>A pucca house built new, and how it will be let (spec 037 §3.4).</summary>
+        public bool Pucca { get; internal set; }
+        public Land.HouseLayout Layout { get; internal set; }
+
         internal Construction Clone() { return (Construction)MemberwiseClone(); }
 
         internal void WriteTo(IStateWriter h)
@@ -392,11 +396,14 @@ namespace Sim.Core.People
             h.WriteLong(Cost);
             h.WriteLong(JobId);
             h.WriteLong(ReadyAt);
+            if (h.Hashing ? Pucca : !(h is SaveWriter w && w.Schema < 30)) { h.WriteBool(Pucca); h.WriteInt((int)Layout); } // schema 30; hashed for a pucca site
         }
 
         internal static Construction ReadFrom(SaveReader r)
         {
-            return new Construction { Id = r.ReadLong(), TileId = r.ReadTile(), Cost = r.ReadLong(), JobId = r.ReadLong(), ReadyAt = r.ReadLong() };
+            var c = new Construction { Id = r.ReadLong(), TileId = r.ReadTile(), Cost = r.ReadLong(), JobId = r.ReadLong(), ReadyAt = r.ReadLong() };
+            if (r.Schema >= 30) { c.Pucca = r.ReadBool(); c.Layout = (Land.HouseLayout)r.ReadInt(); }
+            return c;
         }
     }
 

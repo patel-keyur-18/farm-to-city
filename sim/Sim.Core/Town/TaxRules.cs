@@ -89,6 +89,7 @@ namespace Sim.Core.Town
             TaxDef d = Def(sim);
             GameDefs g = sim.Config.Game;
             BuildingDef def = g.Buildings[b.Def];
+            if (b.Pucca && HouseRules.IsHouse(sim, b) && FlatRules.Def(sim) is HomesDef homes) return PuccaTax(sim, b, rate, homes);
             long assessed;
             if (HouseRules.IsHouse(sim, b)) assessed = def.Value;
             else if (def.Id == HomeBuildingId) assessed = Farm.HomeRules.TaxValue(sim, def); // your home, at its step's value (US-290, ADR 0210)
@@ -102,6 +103,24 @@ namespace Sim.Core.Town
             return Math.Min(tax, cap);
         }
 
+        /// <summary>
+        /// A pucca house is assessed on one value however it is let (ADR 0235): a bill for each of its homes on its share, each within the guard's
+        /// share of that home's own rent.
+        /// </summary>
+        private static long PuccaTax(Simulation sim, Building b, Fixed rate, HomesDef homes)
+        {
+            int n = FlatRules.Homes(b);
+            long value = Money.MulRate(MarketRules.Indexed(sim, homes.PuccaValue / n), LandValueRules.Of(sim, b.TileId));
+            long baseRent = MarketRules.Indexed(sim, FlatRules.Divided(b) ? homes.FlatBaseRent : sim.Config.Game.Township.Upgrade.PuccaRent), sum = 0;
+            for (int i = 0; i < n; i++)
+            {
+                Household x = FlatRules.In(sim, b, FlatRules.FlatNumber(b, i));
+                long rent = x != null && x.LeaseRent > 0 ? x.LeaseRent : baseRent;
+                sum += Math.Min(Money.MulRate(value, rate) / 4, Money.MulRate(rent, Def(sim).MaxShareOfRent));
+            }
+            return sum;
+        }
+
         /// <summary>What you would be billed for your houses at a rate: the houses counted and the tax (§3.1).</summary>
         public static long YourHouseBill(Simulation sim, Fixed rate, out int houses)
         {
@@ -111,7 +130,7 @@ namespace Sim.Core.Town
             {
                 long t = HouseTax(sim, b, rate);
                 if (!IsTaxed(sim, b)) continue;
-                houses++;
+                houses += HouseRules.IsHouse(sim, b) ? FlatRules.Homes(b) : 1; // each flat has its own bill
                 sum += t;
             }
             return sum;

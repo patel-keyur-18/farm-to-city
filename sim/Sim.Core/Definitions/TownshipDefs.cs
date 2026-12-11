@@ -266,6 +266,10 @@ namespace Sim.Core.Definitions
     {
         public const string Kind = "pucca_upgrade";
 
+        /// <summary>The build of a pucca house new (spec 037 §3.4), and of a divide or a join (§3.3).</summary>
+        public const string New = "pucca_new";
+        public const string Divide = "divide";
+
         public Fixed PuccaMinLandValue { get; internal set; }
 
         /// <summary>A season's rent of a pucca house at the base index (1/100 coin), before the place and prices.</summary>
