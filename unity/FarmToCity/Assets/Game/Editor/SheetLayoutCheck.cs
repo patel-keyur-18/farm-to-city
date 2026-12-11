@@ -56,7 +56,8 @@ namespace Game.Editor
             foreach (var t in sim.State.Land.Tiles)
             {
                 var parcel = sim.State.Land.Parcels[t.ParcelId];
-                string sort = t.Terrain + "/" + parcel.Owned + "/" + parcel.Protected + "/" + (sim.State.Farm.CropOn(t.Id) != null) + "/" + parcel.Zone + "/" + parcel.InPlan;
+                string sort = t.Terrain + "/" + parcel.Owned + "/" + parcel.Protected + "/" + (sim.State.Farm.CropOn(t.Id) != null) + "/" + parcel.Zone + "/" + parcel.InPlan
+                    + "/" + string.Join(",", sim.State.Land.Buildings.FindAll(b => b.TileId == t.Id).ConvertAll(b => b.Def + ":" + b.Pucca + b.Layout)); // houses by kind and layout (US-303)
                 if (sorts.Add(sort)) Queue.Enqueue(new SheetRequest("Tile", t.Id));
             }
             _running = true;

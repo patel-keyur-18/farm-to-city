@@ -266,15 +266,19 @@ namespace Game.Presentation.Ui
             UiKit.Padding(card, 26, 40);
             card.style.width = Length.Percent(70);
             card.style.maxWidth = 1250;
+            card.style.maxHeight = Length.Percent(96);
             Label title = UiKit.Heading1(vm.Title, 50);
             title.style.unityTextAlign = TextAnchor.MiddleCenter;
+            title.style.flexShrink = 0;
             card.Add(title);
+            var body = NewScroll(); // long rows or a long warning scroll; the title and the buttons stay on the screen
+            body.style.flexShrink = 1;
             if (!string.IsNullOrEmpty(vm.Subtitle))
             {
                 Label sub = UiKit.Text(vm.Subtitle, 30, UiKit.Wood, UiKit.Body);
                 sub.style.unityTextAlign = TextAnchor.MiddleCenter;
                 sub.style.whiteSpace = WhiteSpace.Normal;
-                card.Add(sub);
+                body.Add(sub);
             }
             foreach (ConfirmRowVm row in vm.Rows)
             {
@@ -289,7 +293,7 @@ namespace Game.Presentation.Ui
                 Label v = UiKit.Text(row.Value, row.Total ? 38 : 34, UiKit.Ink, UiKit.Heading);
                 v.style.whiteSpace = WhiteSpace.NoWrap; v.style.marginLeft = 20;
                 r.Add(l); r.Add(v);
-                card.Add(r);
+                body.Add(r);
             }
             if (!string.IsNullOrEmpty(vm.Warning))
             {
@@ -299,11 +303,13 @@ namespace Game.Presentation.Ui
                 Label w = UiKit.Text(vm.Warning, 30, vm.Reassure ? UiKit.C("goodInk") : UiKit.Warn, UiKit.Heading);
                 w.style.whiteSpace = WhiteSpace.Normal; w.style.unityTextAlign = TextAnchor.MiddleCenter;
                 warn.Add(w);
-                card.Add(warn);
+                body.Add(warn);
             }
+            card.Add(body);
             var buttons = new VisualElement { name = "SheetActions", pickingMode = PickingMode.Ignore };
             buttons.style.flexDirection = FlexDirection.Row;
             buttons.style.marginTop = 14;
+            buttons.style.flexShrink = 0;
             void Close() { veil.RemoveFromHierarchy(); }
             Button safe = UiKit.MakeButton(vm.SafeLabel, vm.Reassure ? ActionLook.Secondary : ActionLook.Primary, () => { Close(); no(); });
             safe.name = "confirm:safe";
@@ -318,7 +324,7 @@ namespace Game.Presentation.Ui
             if (vm.Hold)
             {
                 Label hint = UiKit.Text(text("confirm.holdHint"), 26, UiKit.Wood, UiKit.Body);
-                hint.style.unityTextAlign = TextAnchor.MiddleCenter; hint.style.marginTop = 6;
+                hint.style.unityTextAlign = TextAnchor.MiddleCenter; hint.style.marginTop = 6; hint.style.flexShrink = 0;
                 card.Add(hint);
             }
             veil.Add(card);
