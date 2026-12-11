@@ -119,7 +119,9 @@ From the Township, every parcel has one **use**:
 | Buy | At land value, from the district (the money leaves the town) | |
 | Lease | At **2.5%** of land value a season, upfront at the close (the rate of leasing land out, ADR 0123), ended at a close; the plot is the district's | 2.5% |
 | Buffer | The estate's tree belt keeps it clear of the old village's houses; the buffer rule holds for every plot | |
-| Shown | The estate's sheet (tap its gate): each plot, sold, leased or free, its price, its rent, what stands on it | |
+| Shown | The estate's sheet (tap anywhere in it; your business's acre opens the business): one row a plot with its own buttons, none at the bottom: free (*Lease*, *Buy*), leased (*End lease*, greyed while a business stands), yours (*See*, or *Sell* when empty). A plot sign stands on free plots only (Preview 3) | |
+| Your farm | An owned plot is not part of the farm's holding: it is never counted as stranded land when you sell a field, and it makes no field beside it buyable | |
+| A lease given up | No business may be founded on a plot whose lease is ending | |
 
 ### 3.6 The secondary school (G5, US-313)
 
@@ -330,7 +332,7 @@ Rendered in the realistic style (ADR 0180), previewed first, sizes checked again
 | Picture | Facings | States | Notes |
 | --- | --- | --- | --- |
 | The far bank's forest and fields | none | | the valley's edge scenery already draws it past row 0 (spec 010 §3.6); no new picture |
-| The estate's wall, gate and empty plots | tiles and 1 gate picture | | |
+| The estate's wall, gate and plot sign | the wall both ways, 1 gate, 1 sign | | 1.55 MB computed (US-302); the plots' ground is the existing earth |
 | The tree belt | tiles | | |
 | The bus stand and truck stop (drawn, idle until spec 039) | 1 each | | |
 | The secondary school | 1 | being built, open | on its fixed plot |

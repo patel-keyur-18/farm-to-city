@@ -1450,7 +1450,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-302 | Land uses, the town boundary, the CLU fee, the industrial estate and the buffer rule | [F15.3](features/F15.3-zoning-and-land-value.md) | 10 | Must | To do |
+| US-302 | Land uses, the town boundary, the CLU fee, the industrial estate and the buffer rule | [F15.3](features/F15.3-zoning-and-land-value.md) | 10 | Must | In review |
 | US-303 | The two-storey pucca house, floor rents, builders' floors | [F15.8](features/F15.8-building-upgrades-and-overlays.md) | 13 | Must | To do |
 | US-339 | One line of buttons in every pop-up | [F21.4](features/F21.4-graphics-redesign.md) | 3 | Must | To do |
 
