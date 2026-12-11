@@ -70,7 +70,7 @@ namespace Sim.View.Tests
             sim.State.Guidance.Skipped = true;
             GameDefs g = sim.Config.Game;
             long t = T(sim);
-            Assert.That(g.Codex.Cards.Count, Is.EqualTo(28));
+            Assert.That(g.Codex.Cards.Count, Is.EqualTo(29));
             Assert.That(CodexWatch.Observe(sim, new SimEvent[] { new HourStarted(t) }), Is.Empty, "nothing without its moment");
 
             // Farming.
@@ -199,7 +199,7 @@ namespace Sim.View.Tests
             Assert.That(sim.Execute(new FindCodexCards(t, new[] { new CodexFind("nope", new long[0]) })).Reason, Is.EqualTo(RejectReason.UnknownCodexCard));
 
             SheetVm codex = CodexSheet.Build(ctx);
-            Assert.That(codex.Subtitle, Is.EqualTo("3 of 28 ideas found"));
+            Assert.That(codex.Subtitle, Is.EqualTo("3 of 29 ideas found"));
             Assert.That(codex.Lines.Where(l => !l.IsHeader).Select(l => l.Label + "|" + l.Tag), Is.EqualTo(new[] { "Credit score|New", "Inflation|New", "Employer reputation|New" }));
             Assert.That(codex.Lines.Where(l => l.IsHeader).Select(l => l.Label), Is.EqualTo(new[] { "Money", "People" }), "unfound groups hidden");
             int inflation = sim.Config.Game.Codex.IndexOf("inflation");

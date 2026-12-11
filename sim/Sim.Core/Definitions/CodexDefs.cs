@@ -36,7 +36,7 @@ namespace Sim.Core.Definitions
             "diminishingReturns", "soilFertility", "opportunityCost",
             "profitNotCash", "interest", "creditScore", "leverage", "liquidity", "inflation", "workingCapital",
             "grossMargin", "fixedVariable", "breakEven", "forecastActual", "unitEconomics",
-            "depreciation", "appreciation", "yield",
+            "depreciation", "appreciation", "yield", "buildingUp",
             "hiringUncertainty", "marketWage", "retention", "trainingRoi", "employerReputation",
             "publicGoods", "longTermInvestment",
             "publicMoney", "budgetPriority", "tiedGrants",

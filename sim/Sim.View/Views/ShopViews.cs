@@ -206,7 +206,7 @@ namespace Sim.View.Views
             var acre = new LineVm(s.Get("shopPlace.acreRow"), s.Get("shopPlace.acreValue"))
                 { Icon = "field", Action = ActionVm.Open("acre", s.Get("shopPlace.chooseAcre"), new SheetRequest("BusinessPlacement", type, arg)) };
             Fixed best = Fixed.Zero; // the share your nearest free acre would get (ADR 0093): far from the square, few pass by
-            foreach (HutPlaceVm place in BusinessPlacement.Places(ctx))
+            foreach (HutPlaceVm place in BusinessPlacement.Places(ctx, sim.Config.Game.Businesses.IndexOfType(t.Id)))
             {
                 Fixed share = place.Allowed ? ShopRules.ExpectedShare(sim, t.Kind, ShopGroup.Village, place.TileId) : Fixed.Zero;
                 if (share > best) best = share;

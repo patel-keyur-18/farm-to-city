@@ -146,7 +146,7 @@ namespace Sim.Core.People
                 if (InFamilyHouse(sim, x) && !HasHand(sim, x))
                 {
                     LeaseRules.Begin(sim, x); // US-240: a fixed lease rent, set when the family begins to pay rent
-                    x.Rent = x.LeaseRent;
+                    if (x.RentCut == 0) x.Rent = x.LeaseRent; // this season's cut is counted from the figure it was taken off (spec 037 §3.3)
                 }
                 else if (Town.ClinicRules.IsDoctorHome(sim, x))
                 {
@@ -226,8 +226,9 @@ namespace Sim.Core.People
             Town.CohortRules.EnsureJoined(sim); // a Township reached before the old village could join (an older save)
             Town.LandValueRules.Read(sim); // spec 024 §3.9: land value is read once, before this season's leases renew
             Town.LandLeaseRules.Close(sim); // leases end or pay their rent upfront (spec 024 §3.6)
-            Town.ZoningRules.Close(sim); // then builders buy a parcel if families are waiting (spec 024 §3.3)
-            Town.UpgradeRules.Close(sim); // and make one of their homes pucca, where it is offered (spec 024 §3.7)
+            Town.LandUseRules.Close(sim); // estate plots you lease end or pay the district (spec 036 §3.5)
+            Town.UpgradeRules.Close(sim); // builders go up before out: their homes become flats where families are waiting (spec 037 §3.4)
+            Town.ZoningRules.Close(sim); // and only then buy a parcel, if families still wait (spec 024 §3.3)
             foreach (Household x in s.Households)
             {
                 Fixed e = Town.ClinicRules.Effect(sim, x); // spec 023 §3.2: the clinic's reach, capacity and the Health service

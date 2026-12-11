@@ -68,6 +68,7 @@ namespace Sim.Content
                 if (game.Treasury != null) CheckTaxGuard(game.Treasury.Taxes, buildings, population);
                 if (game.Treasury != null) game.Township = LoadTownship(read("township.json"), market.Region, map, buildings, onboarding, game.Treasury, market); // the Township's road comes with the treasury (spec 023 §4)
                 if (game.Township != null && game.Home != null) CheckHomeProjects(game.Home, game.Township);
+                if (game.Township != null) game.Town = LoadTown(read("town.json")); // land uses and the town plan from the Township (spec 036)
                 if (game.Township != null) game.Events = LoadEvents(read("events.json")); // events start at the Township (spec 027)
                 if (game.Events != null) game.Insurance = LoadInsurance(read("insurance.json")); // and so does insurance (spec 027 §3.5)
                 if (game.Events != null) game.Contracts = LoadContracts(read("contracts.json"), market); // and the trader's forward contracts (spec 027 §3.7)
@@ -258,7 +259,7 @@ namespace Sim.Content
             {
                 string p = Index(root + ".parcels", i);
                 JObject pa = Object(parcelTokens[i], p);
-                OnlyFields(pa, p, "id", "tiles", "locationFactor", "forSale", "owner", "opens");
+                OnlyFields(pa, p, "id", "tiles", "locationFactor", "forSale", "owner", "opens", "estate");
                 string id = UniqueId(pa, p, parcels.ConvertAll(x => x.Id));
                 bool forSale = pa["forSale"] == null || Bool(pa["forSale"], p + ".forSale");
                 List<JToken> ids = Array(Required(pa, p, "tiles"), p + ".tiles");
@@ -283,7 +284,9 @@ namespace Sim.Content
                 Fixed location = pa["locationFactor"] == null && village ? Fixed.One : Bounded(pa, p, "locationFactor", "0.5", "2");
                 string opens = pa["opens"] == null ? null : String(pa["opens"], p + ".opens");
                 if (opens != null && opens != "township" && opens != "hills" && opens != "town") throw new ContentException(p + ".opens", "expected township, hills or town");
-                parcels.Add(new ParcelDef(id, list, location, forSale, ownerKey, opens));
+                bool estate = pa["estate"] != null && Bool(pa["estate"], p + ".estate");
+                if (estate && forSale) throw new ContentException(p + ".forSale", "an estate plot is bought from the district, not off the market");
+                parcels.Add(new ParcelDef(id, list, location, forSale, ownerKey, opens, estate));
             }
             for (int t = 0; t < owner.Length; t++)
                 if (owner[t] < 0) throw new ContentException(Index(root + ".tiles", t), "the tile is in no parcel");

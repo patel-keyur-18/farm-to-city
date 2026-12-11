@@ -140,7 +140,8 @@ namespace Sim.Core.Tests
         [Test]
         public void Staff_LeavesUnpaid()
         {
-            Simulation sim = Township();
+            // No builder buys in these two seasons: its land-use fee (spec 036) would reach the treasury at the close and pay him.
+            Simulation sim = Township((f, j) => f == "township.json" ? j.Replace("\"turnedAwayMax\": 16", "\"turnedAwayMax\": 1") : j);
             Build(sim, Watchman);
             Staff(sim, Watchman);
             sim.State.Treasury.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Posting(Account.Cash, -sim.State.Treasury.Cash), new Posting(Account.GiftsFromFounder, sim.State.Treasury.Cash)); // empty the till

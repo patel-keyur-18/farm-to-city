@@ -37,11 +37,12 @@ namespace Sim.View.Tests
             string id = Bought(sim);
             ViewContext ctx = ViewKit2.Context(sim);
             ulong hash = sim.State.ComputeHash();
-            ActionVm lease = FieldSheets.ForTile(ctx, Tile(sim, id)).Actions.Single(a => a.Id == "lease");
+            LineVm row = FieldSheets.ForTile(ctx, Tile(sim, id)).Lines.Single(l => l.Label == "Lease out"); // a row with its own button (ADR 0233)
+            ActionVm lease = row.Action;
             Assert.That(lease.Enabled, Is.True);
-            Assert.That(lease.Label, Is.EqualTo("Lease out"));
+            Assert.That(lease.Label, Is.EqualTo("Lease"));
             Parcel p = sim.State.Land.Parcels[sim.Config.Game.Map.IndexOfParcel(id)];
-            Assert.That(lease.Detail, Is.EqualTo(ctx.Fmt.Coins(LandLeaseRules.Rent(sim, p)) + " a season"));
+            Assert.That(row.Value, Is.EqualTo(ctx.Fmt.Coins(LandLeaseRules.Rent(sim, p)) + " a season"));
             Assert.That(sim.State.ComputeHash(), Is.EqualTo(hash), "looking changes nothing");
 
             ConfirmCardVm card = ConfirmCards.For(ctx, new LeaseOutLand(ctx.Now, id));
@@ -51,13 +52,14 @@ namespace Sim.View.Tests
             Assert.That(card.Rows.Select(r => r.Label), Is.EqualTo(new[] { "Its land value today", "The rent a season", "The first rent comes" }));
             Assert.That(card.Rows[1].Value, Is.EqualTo(ctx.Fmt.Coins(LandLeaseRules.Rent(sim, p))));
 
+            sim.State.Land.Parcels[sim.Config.Game.Map.IndexOfParcel(id)].InPlan = true;
             Ok(sim, new ZoneParcel(sim.State.Clock.SimTime, id));
-            ActionVm greyed = FieldSheets.ForTile(ViewKit2.Context(sim), Tile(sim, id)).Actions.Single(a => a.Id == "lease");
+            ActionVm greyed = FieldSheets.ForTile(ViewKit2.Context(sim), Tile(sim, id)).Lines.Single(l => l.Label == "Lease out").Action;
             Assert.That(greyed.Enabled, Is.False);
             Assert.That(greyed.DisabledReason, Is.EqualTo("Take it back to farming first."));
 
             Tile own = sim.State.Land.Tiles.First(t => t.Terrain == Terrain.Farm && LandLeaseRules.CanLease(sim, t.ParcelId) == RejectReason.None && sim.State.Land.Parcels[t.ParcelId].Protected);
-            Assert.That(FieldSheets.ForTile(ViewKit2.Context(sim), own.Id).Actions.Any(a => a.Id == "lease" && a.Enabled), Is.True, "inherited land can be leased");
+            Assert.That(FieldSheets.ForTile(ViewKit2.Context(sim), own.Id).Lines.Any(l => l.Action?.Id == "lease" && l.Action.Enabled), Is.True, "inherited land can be leased");
         }
 
         // A crop on another acre of the parcel greys the button with its reason.
@@ -70,7 +72,7 @@ namespace Sim.View.Tests
             Assert.That(tiles.Count, Is.GreaterThan(1), "the test needs a parcel of more than one acre");
             bool sown = sim.Config.Game.Farm.Crops.Any(c => sim.Execute(new Sow(sim.State.Clock.SimTime, tiles[0], c.Id, Sim.Core.Farm.SeedSource.Certified, "none")).Accepted);
             Assert.That(sown, Is.True);
-            ActionVm lease = FieldSheets.ForTile(ViewKit2.Context(sim), tiles[1]).Actions.Single(a => a.Id == "lease");
+            ActionVm lease = FieldSheets.ForTile(ViewKit2.Context(sim), tiles[1]).Lines.Single(l => l.Label == "Lease out").Action;
             Assert.That(lease.Enabled, Is.False);
             Assert.That(lease.DisabledReason, Does.StartWith("Empty the acre first"));
         }

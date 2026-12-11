@@ -116,6 +116,12 @@ namespace Sim.Core.Definitions
 
         /// <summary>The era it unlocks in (an index into the eras).</summary>
         public int Era { get; internal set; }
+
+        /// <summary>The land use it is founded on from the Township (spec 036 §3.2): a <c>Town.Zone</c> as an int.</summary>
+        public int Use { get; internal set; }
+
+        /// <summary>What an industrial plot must have (§3.4): <c>PlotNeed</c> bits.</summary>
+        public int Needs { get; internal set; }
         public long BuildingValue { get; internal set; }
         public int BuildingLifeSeasons { get; internal set; }
         public long EquipmentValue { get; internal set; }

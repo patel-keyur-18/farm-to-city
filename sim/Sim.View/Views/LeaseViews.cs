@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Sim.Core;
 using Sim.Core.Commands;
+using Sim.Core.Finance;
 using Sim.Core.Land;
 using Sim.Core.Maths;
 using Sim.Core.People;
@@ -41,6 +42,11 @@ namespace Sim.View.Views
             string where = place == d.RentDistrict ? "lease.placeDistrict" : place == d.RentLane ? "lease.placeLane" : "lease.placeInner";
             Fixed shift = place > Fixed.One ? place - Fixed.One : Fixed.One - place; // words, not factors: "20% more", "15% less"
             long baseRent = home.Pucca ? sim.Config.Game.Township.Upgrade.PuccaRent : d.BaseRent; // a pucca house lets for more (US-152)
+            if (Sim.Core.Town.FlatRules.Divided(home)) // a flat: its own base, more upstairs (US-303)
+            {
+                Sim.Core.Definitions.HomesDef homes = Sim.Core.Town.FlatRules.Def(sim);
+                baseRent = Sim.Core.Town.FlatRules.Ground(x.Flat) ? homes.FlatBaseRent : Money.MulRate(homes.FlatBaseRent, Fixed.One + homes.FirstFloorPremium);
+            }
             if (Sim.Core.Town.LandValueRules.On(sim)) // from the Township the place is the acre's land value (spec 024 §3.2)
                 return ctx.Strings.Get("lease.parts", "base", ctx.Fmt.Coins(baseRent), "where", ctx.Strings.Get(place >= Fixed.One ? "lease.placeValueMore" : "lease.placeValueLess",
                     "pct", ctx.Fmt.Percent(shift)), "prices", ctx.Fmt.Percent(sim.State.Market.PriceIndex - Fixed.One));
@@ -67,7 +73,7 @@ namespace Sim.View.Views
             return head + " " + s.Get(limit, "market", ctx.Fmt.Coins(o.Market), "most", ctx.Fmt.Coins(o.Allowed), "income", ctx.Fmt.Coins(o.Income),
                 "cap", ctx.Fmt.Integer(Sim.Core.Town.PolicyRules.RentCap(ctx.Sim, ctx.Sim.Config.Game.Population.MaxRise).MulRatio(100, 1).RoundToLong()),
                 "pct", ctx.Fmt.Integer(ctx.Sim.Config.Game.Population.BurdenLimit.MulRatio(100, 1).RoundToLong()))
-                + " " + s.Get("lease.burden", "most", ctx.Fmt.Coins(o.Allowed), "share", ctx.Fmt.Integer(o.Income <= 0 ? 0 : o.Allowed * 100 / o.Income))
+                + (limit == "lease.limitBear" ? "" : " " + s.Get("lease.burden", "share", ctx.Fmt.Integer(o.Income <= 0 ? 0 : o.Allowed * 100 / o.Income))) // the bearable limit has just said its share
                 + (Sim.Core.Town.PolicyRules.Effective(ctx.Sim, Sim.Core.Town.PolicyId.RentControl) ? " " + s.Get("lease.rentControl") : "");
         }
 
@@ -101,9 +107,10 @@ namespace Sim.View.Views
             if (!o.CardDue) return null;
             var s = ctx.Strings;
             var c = new CardVm { Title = s.Get(total > 1 ? "lease.titleOf" : "lease.title", "family", TownWords.Household(ctx, x), "n", ctx.Fmt.Integer(index + 1), "of", ctx.Fmt.Integer(total)), Text = Body(ctx, x, o) };
-            c.Buttons.AddRange(Buttons(ctx, o));
+            c.Wide = true;
+            foreach (CardButton b in Buttons(ctx, o)) c.Choices.Add(new CardChoice(b.Id, null, b.Label, b.Detail, s.Get("action.choose"), b.Kind)); // a row each: one line of buttons below (ADR 0233)
             if (total - index > 1) c.Buttons.Add(new CardButton(LeaseIds.Rest, s.Get("lease.restDefault", "n", ctx.Fmt.Integer(total - index)), ActionKind.Secondary, null));
-            c.Buttons.Add(new CardButton(LeaseIds.Later, s.Get("lease.later"), ActionKind.Secondary, s.Get("lease.laterDetail")));
+            c.Buttons.Add(new CardButton(LeaseIds.Later, s.Get("lease.later"), ActionKind.Secondary)); // the default's row says what happens
             return c;
         }
 

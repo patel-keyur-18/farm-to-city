@@ -101,6 +101,9 @@ namespace Sim.View.Views
         /// <summary>The first tile of an unowned parcel next to the founder's land: it shows a "for sale" sign.</summary>
         public bool ForSaleSign { get; internal set; }
 
+        /// <summary>A free estate plot's sign, on its first acre (spec 036 §3.5).</summary>
+        public bool PlotSign { get; internal set; }
+
         /// <summary>The first tile of its parcel (an estate plot's sign stands there, spec 036 §3.1).</summary>
         public bool ParcelFirst { get; internal set; }
 
@@ -210,6 +213,9 @@ namespace Sim.View.Views
         /// <summary>A family house made pucca (US-152), or one being made so (drawn with its scaffolding).</summary>
         public bool Pucca { get; internal set; }
         public bool Upgrading { get; internal set; }
+
+        /// <summary>A pucca house let by the floor (US-303): its own picture.</summary>
+        public bool Flats { get; internal set; }
     }
 
     /// <summary>A burning building or business (spec 027 §3.4): the acre it stands on and which of the two it is, so the flames are drawn on it, for the days it is shut (US-154.T7).</summary>
@@ -601,6 +607,7 @@ namespace Sim.View.Views
                 };
                 // Every neighbour's parcel for sale shows its sign (spec 010 §3.7); a parcel not for sale grows the season's crop.
                 if (!parcel.Owned && !parcel.BuilderOwned && pdef.ForSale && !vm.Locked && pdef.Tiles[0] == t.Id) vm.ForSaleSign = true;
+                if (pdef.Estate && !vm.Locked && !parcel.Owned && parcel.EstateLease == 0 && pdef.Tiles[0] == t.Id) vm.PlotSign = true;
                 if (t.Terrain == Terrain.Lane) vm.LaneBuilt = Sim.Core.Town.LaneRules.BuiltLane(sim, t.Id);
                 if (vm.Kind == TileKind.Unowned && vm.Locked) { vm.Draw = Draw(vm.Id); vm.Neighbour = NeighbourLand.Scrub; } // closed land is plain scrub (spec 025 §3.4)
                 else if (vm.Kind == TileKind.Unowned && pdef.Opens != null)
@@ -701,7 +708,7 @@ namespace Sim.View.Views
             if (yards > 0) { map.HomeX /= yards; map.HomeY /= yards; }
 
             foreach (Building b in land.Buildings)
-                if (b.TileId >= 0 && !Sim.Core.Town.ClinicRules.IsQuarters(sim, b)) map.Buildings.Add(new BuildingVm { Id = b.Id, DefId = defs.Buildings[b.Def].Id, TileId = b.TileId, Pucca = b.Pucca, Upgrading = Sim.Core.Town.UpgradeRules.Underway(sim, b.Id) != null }); // the godown is in the mandi town (ADR 0087)
+                if (b.TileId >= 0 && !Sim.Core.Town.ClinicRules.IsQuarters(sim, b)) map.Buildings.Add(new BuildingVm { Id = b.Id, DefId = defs.Buildings[b.Def].Id, TileId = b.TileId, Pucca = b.Pucca, Flats = Sim.Core.Town.FlatRules.Divided(b), Upgrading = Sim.Core.Town.UpgradeRules.Underway(sim, b.Id) != null }); // the godown is in the mandi town (ADR 0087)
             foreach (Sim.Core.Town.EventEffect fx in Sim.Core.Town.EventRules.State(sim)?.Effects ?? new List<Sim.Core.Town.EventEffect>())
                 if (fx.Kind == Sim.Core.Town.EventEffect.Shut && fx.Code == Sim.Core.Town.EventEffect.ShutBuilding && fx.Until > sim.State.Clock.SimTime)
                 {
@@ -1016,7 +1023,7 @@ namespace Sim.View.Views
             if (w == null) return;
             var vm = new PersonVm { Key = "worker:" + w.Id, Kind = PersonKind.Worker, Female = sim.Config.Game.People.Names[w.Name].Female, TileId = b.TileId, HomeTile = b.TileId, Business = b.Id };
             Sim.Core.People.Citizen c = sim.State.Citizens?.Citizen(b.WorkerCitizen);
-            Building home = c == null ? null : sim.State.Land.Buildings.Find(x => x.Id == sim.State.Citizens.Household(c.HouseholdId)?.HomeId);
+            Building home = c == null ? null : HomeOfCitizen(sim, c);
             if (c != null) vm.Look = Look(sim, c);
             if (home != null) { vm.HomeTile = home.TileId; vm.HomeHut = home.Id; }
             vm.Patrol.Add(b.TileId);
@@ -1056,7 +1063,8 @@ namespace Sim.View.Views
             {
                 if (!Sim.Core.People.HouseholdRules.InFamilyHouse(sim, x)) continue;
                 if (!fest && !MapIndoors.FamilyOut(d, map.Weather, map.HourStamp, x.Id)) continue; // in: the rain, the hour (spec 034 §3.4)
-                Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+                Building home = HomeNow(sim, x);
+                if (home == null) continue; // with relatives in the old village while their home is worked on (US-303)
                 Sim.Core.People.Citizen grown = null, child = null;
                 foreach (long id in x.Members)
                 {
@@ -1275,7 +1283,14 @@ namespace Sim.View.Views
         private static Building HomeOfCitizen(Simulation sim, Sim.Core.People.Citizen c)
         {
             Sim.Core.People.Household x = sim.State.Citizens.Household(c.HouseholdId);
-            return x == null ? null : sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            return x == null ? null : HomeNow(sim, x);
+        }
+
+        /// <summary>Where a household sleeps tonight: its home, or where it lodges while the home is worked on; null with relatives.</summary>
+        private static Building HomeNow(Simulation sim, Sim.Core.People.Household x)
+        {
+            long id = x.Away ? x.AwayHomeId : x.HomeId;
+            return sim.State.Land.Buildings.Find(b => b.Id == id);
         }
 
         /// <summary>The village's working day on the map, 7:00 to 19:00 (ADR 0083 §5): people are on the fields, or at home outside it.</summary>
@@ -1405,7 +1420,7 @@ namespace Sim.View.Views
                 {
                     if (!c.Labouring(ctx.Now) || Sim.Core.Town.FestivalRules.IsDay(sim)) continue; // a festival's day: they rest, in the crowd as one of your people
                     if (workersIn) continue; // in their own house till it passes
-                    Building house = sim.State.Land.Buildings.Find(b => b.Id == sim.State.Citizens.Household(c.HouseholdId)?.HomeId);
+                    Building house = HomeOfCitizen(sim, c);
                     if (house == null) continue;
                     var vm = new PersonVm { Key = "labourer:town:" + c.Id, Kind = PersonKind.Labourer, Female = c.Female, Look = Look(sim, c), HomeTile = house.TileId, HomeHut = house.Id };
                     for (int i = 0; i < fields.Count; i++) vm.Patrol.Add(fields[(i + k) % fields.Count]);

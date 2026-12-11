@@ -155,6 +155,9 @@ namespace Sim.Core.Finance
 
         /// <summary>Permit fees (spec 024).</summary>
         Fees = 4660,
+
+        /// <summary>Change-of-land-use fees (spec 036 §3.3, schema 30).</summary>
+        LandUseFees = 4665,
         GiftsFromFounder = 4670,
 
         // One expense account a department, in the order they are paid (spec 021 §3.4; the seventh, Policies, is spec 022 §3.5's).
@@ -203,6 +206,7 @@ namespace Sim.Core.Finance
             Account.Marketing, Account.BadDebt, // spec 028 §3.10 (save schema 24)
             Account.NameChanges, // spec 034 (save schema 26)
             Account.Weddings, // spec 035 (save schema 28)
+            Account.LandUseFees, // spec 036 (save schema 30)
         };
 
         /// <summary>
@@ -233,6 +237,7 @@ namespace Sim.Core.Finance
                 case Account.Marketing: case Account.BadDebt: return 24;
                 case Account.NameChanges: return 26;
                 case Account.Weddings: return 28;
+                case Account.LandUseFees: return 30;
                 default: return 0;
             }
         }

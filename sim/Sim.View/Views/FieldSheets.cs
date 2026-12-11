@@ -28,7 +28,10 @@ namespace Sim.View.Views
             switch (tile.Terrain)
             {
                 case Terrain.Village: return Place(ctx, tile);
-                case Terrain.Road: case Terrain.Commons: case Terrain.Bank: case Terrain.River: case Terrain.Scrub: case Terrain.Lane: case Terrain.Highway: case Terrain.Forest: case Terrain.Estate: return VillageLand(ctx, tile);
+                case Terrain.Road: case Terrain.Commons: case Terrain.Bank: case Terrain.River: case Terrain.Scrub: case Terrain.Lane: case Terrain.Highway: case Terrain.Forest: return VillageLand(ctx, tile);
+                case Terrain.Estate: // your business on a plot opens itself; else the estate's list once the district opens it (spec 036 §3.5)
+                    if (Sim.Core.Business.BusinessRules.On(sim, tileId) is Sim.Core.Business.Business works) return BusinessSheet.Build(ctx, works.Id);
+                    return Sim.Core.Town.LandUseRules.On(sim) && !LandRules.Locked(sim, tile.ParcelId) ? EstateViews.Build(ctx) : VillageLand(ctx, tile);
             }
             if (LandRules.Locked(sim, tile.ParcelId)) return ClosedLand(ctx, tile); // the ring and the hills (spec 025 §3.4)
             if (parcel.BuilderOwned) return ZoningViews.BuildersAcre(ctx, tile, parcel); // spec 024 §3.3
@@ -75,14 +78,21 @@ namespace Sim.View.Views
             }
             if (crop == null)
             {
-                ZoningViews.AddFieldRows(ctx, vm, tileId); // land value and the zone, from the Township (spec 024 §3.3)
+                // Land matters are rows with their own button, on top; the bottom keeps one line of farm work (ADR 0233).
+                var land = new System.Collections.Generic.List<LineVm>();
+                foreach (LineVm row in new[] { ZoningViews.UseRow(ctx, parcel.Id), LandLeaseViews.Row(ctx, tileId), HomesteadSheet.Row(ctx, tileId) })
+                    if (row != null) land.Add(row);
+                if (Sim.Core.Town.LandUseRules.On(sim) && Sim.Core.Town.LandUseRules.UseOf(sim, parcel.Id) == Sim.Core.Town.Zone.Industrial)
+                {
+                    var ready = new SheetVm(); // an industrial plot: what it still lacks, up where it is seen
+                    ZoningViews.AddReadyRows(ctx, ready, parcel.Id);
+                    land.InsertRange(1, ready.Lines);
+                }
+                vm.Lines.InsertRange(0, land);
+                ZoningViews.AddFieldRows(ctx, vm, tileId); // land value, families waiting, a ready plot, from the Township
                 AddPeopleRows(ctx, vm, Sim.Core.People.OrderTargetKind.Field, tileId);
                 vm.Actions.Add(ActionVm.Open("sow", ctx.Strings.Get("action.sow"), new SheetRequest("Sow", tileId)));
                 if (OrchardRules.On(sim)) vm.Actions.Add(OrchardSheet.PlantAction(ctx, tileId)); // from the Hamlet (ADR 0090 §2)
-                // From the Hamlet an empty field can hold family houses instead (spec 014 §3.13).
-                if (sim.State.Citizens != null && defs.Population != null && Sim.Core.People.HouseRules.Unlocked(sim)) vm.Actions.Add(HomesteadSheet.BuildHere(ctx, tileId));
-                LandLeaseViews.AddActions(ctx, vm, tileId); // lease it out, from the Township (spec 024 §3.6)
-                ZoningViews.AddFieldActions(ctx, vm, tileId);
                 return vm;
             }
 
@@ -156,6 +166,8 @@ namespace Sim.View.Views
             if (value != null) vm.Lines.Add(value);
             vm.Lines.Add(new LineVm(ctx.Strings.Get("land.cash"), ctx.Fmt.Coins(sim.State.Ledger.Cash), "cash"));
             vm.Lines.Add(new LineVm(ctx.Strings.Get("land.resale"), ctx.Fmt.Coins(resale), "resale", tile.Id));
+            LineVm plan = ZoningViews.PlanRow(ctx, parcel.Id);
+            if (plan != null) vm.Lines.Add(plan);
             vm.Actions.Add(ActionVm.Checked(ctx, "buy", ctx.Strings.Get("action.buy"), ctx.Fmt.Coins(price), ActionKind.Primary, at => new BuyParcel(at, def.Id)));
             // With a bank loan secured by the land it buys (ADR 0028, ADR 0043 §5).
             int bank = sim.State.Credit == null ? -1 : LandLoanSheet.Bank(sim);
@@ -249,7 +261,7 @@ namespace Sim.View.Views
         {
             string key = tile.Terrain == Terrain.Road ? "road" : tile.Terrain == Terrain.Commons ? "commons" : tile.Terrain == Terrain.River ? "river" : tile.Terrain == Terrain.Scrub ? "scrub"
                 : tile.Terrain == Terrain.Lane ? (Sim.Core.Town.LaneRules.Built(ctx.Sim, tile.Id) ? "laneBuilt" : "lane") : tile.Terrain == Terrain.Highway ? "highway" : tile.Terrain == Terrain.Forest ? "forest" : tile.Terrain == Terrain.Estate ? "estate" : "bank";
-            var vm = new SheetVm { Icon = key == "forest" ? "scrub" : key == "estate" ? "highway" : key, Title = ctx.Strings.Get("village." + key), Subtitle = ctx.Strings.Get("village." + key + ".line") };
+            var vm = new SheetVm { Icon = key == "forest" ? "scrub" : key == "estate" ? "plot_sign" : key == "highway" ? "road" : key, Title = ctx.Strings.Get("village." + key), Subtitle = ctx.Strings.Get("village." + key + ".line") };
             if (key == "lane") LaneSheet.Fill(ctx, vm, tile.Id);
             return vm;
         }
@@ -271,6 +283,8 @@ namespace Sim.View.Views
             var vm = new SheetVm { Icon = "field", Title = ctx.Strings.Get("land.ownerFarm", "name", name),
                 Subtitle = ctx.Strings.Get("land.notForSale") + " · " + ctx.Strings.Plural("land.acres", def.Tiles.Count) };
             vm.Lines.Add(new LineVm(ctx.Strings.Get("land.soil"), ctx.Strings.Get(defs.Soils[tile.Soil].NameKey)));
+            LineVm plan = ZoningViews.PlanRow(ctx, parcel.Id);
+            if (plan != null) vm.Lines.Add(plan);
             return vm;
         }
 

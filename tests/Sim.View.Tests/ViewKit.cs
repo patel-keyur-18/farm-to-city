@@ -37,16 +37,24 @@ namespace Sim.View.Tests
 
         public static Formatter Western() { return new Formatter(Strings(), NumberFormat.Western); }
 
-        public static SimConfig Config(System.Func<string, string, string> edit = null, SimOptions options = null)
+        /// <summary>
+        /// Content for tests about something other than land uses (spec 036): every kind of business founds on farmland, as before the town plan.
+        /// A test of the uses themselves sets <paramref name="landUses"/>.
+        /// </summary>
+        public static SimConfig Config(System.Func<string, string, string> edit = null, SimOptions options = null, bool landUses = false)
         {
             WeatherSet weather = ContentLoader.LoadWeather(ReadContent("weather.json"));
-            GameDefs game = ContentLoader.LoadGame(f => edit == null ? ReadContent(f) : edit(f, ReadContent(f)), weather);
+            GameDefs game = ContentLoader.LoadGame(f =>
+            {
+                string j = edit == null ? ReadContent(f) : edit(f, ReadContent(f));
+                return f == "businesses.json" && !landUses ? System.Text.RegularExpressions.Regex.Replace(j, " \"use\": \"\\w+\",( \"needs\": \\[[^\\]]*\\],)?", "") : j;
+            }, weather);
             return new SimConfig(ContentLoader.LoadClock(ReadContent("clock.json")), weather, options, game: game);
         }
 
-        public static Simulation NewGame(ulong seed = 42, long localSeconds = 8 * 3600, System.Func<string, string, string> edit = null, SimOptions options = null)
+        public static Simulation NewGame(ulong seed = 42, long localSeconds = 8 * 3600, System.Func<string, string, string> edit = null, SimOptions options = null, bool landUses = false)
         {
-            return Simulation.NewGame(Config(edit, options), new NewGame(seed, 1_800_000_000, localSeconds));
+            return Simulation.NewGame(Config(edit, options, landUses), new NewGame(seed, 1_800_000_000, localSeconds));
         }
     }
 }

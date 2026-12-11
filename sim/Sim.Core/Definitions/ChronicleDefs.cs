@@ -46,6 +46,9 @@ namespace Sim.Core.Definitions
 
         /// <summary>A grown child's wedding (spec 035 §3.6), each one: A the village, B the child.</summary>
         FamilyWedding = 27,
+
+        /// <summary>The first family at home in a flat of yours (US-303, spec 037 §5), once.</summary>
+        FirstFlats = 28,
     }
 
     /// <summary>One kind of moment: its id (the string table's key is <c>chronicle.&lt;id&gt;</c>) and the icon its line shows.</summary>
@@ -63,7 +66,7 @@ namespace Sim.Core.Definitions
             "founding", "hamlet", "village", "township", "firstSettler", "firstChild", "firstLiterateChild", "firstAdultReader", "firstFestival",
             "schoolOpened", "clinicBuilt", "roadBuilt", "firstOrchard", "firstProfit", "recordHarvest", "businessFounded", "businessSold",
             "businessClosed", "fireSurvived", "epidemicSurvived", "loanCleared", "petitionKept", "story", "begins", "homeBuilt", "founderWedding",
-            "familyBirth", "familyWedding",
+            "familyBirth", "familyWedding", "firstFlats",
         };
 
         /// <summary>Entries kept; the oldest repeating one goes first when full (the once-only kinds, the eras and the founding never go).</summary>
@@ -80,7 +83,7 @@ namespace Sim.Core.Definitions
         public IReadOnlyList<ChronicleKindDef> Kinds { get; internal set; }
 
         /// <summary>True for the fourteen kinds written once (§3.2): they are pinned.</summary>
-        public static bool Once(ChronicleKind k) { return k <= ChronicleKind.FirstProfit || k == ChronicleKind.FounderWedding; }
+        public static bool Once(ChronicleKind k) { return k <= ChronicleKind.FirstProfit || k == ChronicleKind.FounderWedding || k == ChronicleKind.FirstFlats; }
 
         /// <summary>True for the eight kinds that write at most one a season (§3.2).</summary>
         public static bool Repeats(ChronicleKind k) { return k >= ChronicleKind.RecordHarvest && k <= ChronicleKind.PetitionKept; }

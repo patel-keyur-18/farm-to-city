@@ -34,12 +34,12 @@ namespace Sim.View.Views
         {
             var k = new Dictionary<Type, ConfirmKind>();
             void Add(ConfirmKind kind, params Type[] types) { foreach (Type t in types) k[t] = kind; }
-            Add(ConfirmKind.Tap, typeof(BuyParcel), typeof(BuildFamilyHouse), typeof(UpgradeHouse), typeof(UpgradeHome), typeof(BuildHandHut), typeof(BuildSchool), typeof(BuildShed), typeof(FoundBusiness),
+            Add(ConfirmKind.Tap, typeof(BuyParcel), typeof(BuildFamilyHouse), typeof(UpgradeHouse), typeof(SetHouseLayout), typeof(UpgradeHome), typeof(BuildHandHut), typeof(BuildSchool), typeof(BuildShed), typeof(FoundBusiness),
                 typeof(BuyMachine), typeof(LeaseMachine), typeof(HireMachine), typeof(InstallPump), typeof(DrillBorewell), typeof(BuildChannel), typeof(LayDrip),
                 typeof(BuildSilagePit), typeof(BuyChaffCutter), typeof(FitSolarPanel), typeof(BuyGodown), typeof(RentWarehouse), typeof(RentColdStore), typeof(PlantOrchard), typeof(PlantTree), typeof(BuyAnimal), typeof(TakeLoan), typeof(RestructureLoan),
-                typeof(OfferContract), typeof(OfferTownsperson), typeof(HireManager), typeof(RenewContract), typeof(SendOnCourse), typeof(StartAdultClass), typeof(SetSavingsCover), typeof(GiveToTreasury), typeof(ListParcel), typeof(CancelSale), typeof(SetMarketing), typeof(ZoneParcel), typeof(LeaseOutLand), typeof(EndLease), typeof(CommissionWorks), typeof(AnswerEvent), typeof(AcceptContract), typeof(PetitionRoad), typeof(BuildClinic), typeof(BuildDoctorQuarters), typeof(EnactPolicy), typeof(AnswerPetition), typeof(ScheduleFestival), typeof(BuyBackShare), typeof(SetNightShift));
+                typeof(OfferContract), typeof(OfferTownsperson), typeof(HireManager), typeof(RenewContract), typeof(SendOnCourse), typeof(StartAdultClass), typeof(SetSavingsCover), typeof(GiveToTreasury), typeof(ListParcel), typeof(CancelSale), typeof(SetMarketing), typeof(ZoneParcel), typeof(WidenTownPlan), typeof(BuyEstatePlot), typeof(LeaseEstatePlot), typeof(LeaseOutLand), typeof(EndLease), typeof(CommissionWorks), typeof(AnswerEvent), typeof(AcceptContract), typeof(PetitionRoad), typeof(BuildClinic), typeof(BuildDoctorQuarters), typeof(EnactPolicy), typeof(AnswerPetition), typeof(ScheduleFestival), typeof(BuyBackShare), typeof(SetNightShift));
             Add(ConfirmKind.Hold, typeof(SellParcel), typeof(SellMachine), typeof(SellAnimal), typeof(SellOrchardOnTrees), typeof(CloseBusiness), typeof(ClearField),
-                typeof(ClearOrchard), typeof(RemoveTree), typeof(DismissHand), typeof(LetWorkerGo), typeof(DismissManager), typeof(DismissSupervisor), typeof(ListBusiness), typeof(RepealPolicy), typeof(AcceptBuyOut));
+                typeof(ClearOrchard), typeof(RemoveTree), typeof(DismissHand), typeof(LetWorkerGo), typeof(DismissManager), typeof(DismissSupervisor), typeof(ListBusiness), typeof(RepealPolicy), typeof(AcceptBuyOut), typeof(EndEstateLease));
             Add(ConfirmKind.Everyday, typeof(Sow), typeof(Harvest), typeof(Spray), typeof(PickFruit), typeof(PickGarden), typeof(SowGarden), typeof(PickOrchard),
                 typeof(SellToTrader), typeof(DeliverOrder), typeof(GoToMandi), typeof(Buy), typeof(BuyMedicine), typeof(HireLabourers), typeof(Offer), typeof(Withdraw),
                 typeof(SetBorewellAcres), typeof(SetBusiness), typeof(SetBuyGreenFodder), typeof(SetKeepHeifers), typeof(SetHireOut), typeof(SetDietPlan), typeof(SetEatFromStore), typeof(SetLabourSplit),
@@ -47,6 +47,7 @@ namespace Sim.View.Views
                 typeof(SetWorkHours), typeof(ClearStandingOrder), typeof(UnzoneParcel), typeof(PutCash), typeof(TakeCash), typeof(CheckReference), typeof(Interview), typeof(PostJob),
                 typeof(RepayLoan), typeof(DepositSavings), typeof(WithdrawSavings), typeof(CoverFromSavings), typeof(TakeBackSavingsCover), typeof(LetGodown), typeof(RunBusinessYourself), typeof(KeepRunningYourself), typeof(SetSupplyMode), typeof(SetSupplyCap), typeof(AnswerHrEvent), typeof(AnswerFamilyRequest), typeof(RenewLease), typeof(PostCivicJob), typeof(DismissStaff), typeof(SetBudget), typeof(AcceptBudget), typeof(SetTaxRate), typeof(UndoTaxRate), typeof(SeeTaxTour), typeof(SeePolicyTour), typeof(SeeChapter),
                 typeof(CompleteStep), typeof(SkipFirstSession), typeof(FindCodexCards), typeof(ReadCodexCard), typeof(HearAdvisors), typeof(SetCropInsurance), typeof(SetPropertyInsurance), typeof(SetBusinessInsurance),
+                typeof(NarrowTownPlan), // free and undone by widening again
                 typeof(NameTown), typeof(Rename), typeof(Marry), typeof(NotYet), typeof(SetWantChild), typeof(NameChild), typeof(SetFamilyWork), typeof(AnswerMatch)); // the naming card is its own confirm: a rename shows its price on its button (spec 034 §3.1), a wedding card its cost (spec 035 §3.2, §3.6); a switch or a work choice is undone by tapping again
             Add(ConfirmKind.System, typeof(AdvanceTo), typeof(DebugAdvance), typeof(DebugNextEra), typeof(LiveRun), typeof(NewGame), typeof(Sync));
             return k;
@@ -107,6 +108,11 @@ namespace Sim.View.Views
     public static class ConfirmCards
     {
         /// <summary>The card for a command, or null when it is everyday or the sim would refuse it anyway (the refusal then shows as it does today).</summary>
+        private static Sim.Core.Town.BuildQuote HouseQuote(Sim.Core.Simulation sim, BuildFamilyHouse c)
+        {
+            return Sim.Core.Town.ConstructionRules.Quote(sim, c.Pucca ? Sim.Core.Definitions.UpgradeDef.New : "family_house", Sim.Core.Town.BuildProject.Yours, 1);
+        }
+
         public static ConfirmCardVm For(ViewContext ctx, Command c)
         {
             ConfirmKind kind = ConfirmRules.Of(c);
@@ -126,6 +132,7 @@ namespace Sim.View.Views
             if (c is SetNightShift stop && !stop.On) return null; // stopping it spends nothing: no card
             if (c is SetMarketing spend0 && (ctx.Sim.State.Businesses?.Find(spend0.BusinessId) is Sim.Core.Business.Business shop0) && Sim.Core.Market.MarketRules.Indexed(ctx.Sim, spend0.Budget) <= shop0.SpendSeason) return null; // a budget already paid for this season, or none: nothing to spend
             if (c is SetSavingsCover cover && !cover.Always) return null; // back to Ask me: nothing can move, so nothing to ask
+            if (c is ZoneParcel && cash == 0) return null; // between town uses nothing is paid: it is just done
             long owedBefore = Owed(sim), owedAfter = Owed(after);
             long taken = NewLoans(sim, after, out Loan newest);
             long repaid = System.Math.Max(0, owedBefore - owedAfter);
@@ -136,8 +143,9 @@ namespace Sim.View.Views
             };
             if (c is SetSavingsCover) Standing(ctx, vm);
             else if (c is GiveToTreasury gift) Gift(ctx, vm, gift, after);
-            else if (c is BuildFamilyHouse house && house.Financing == null && Sim.Core.Town.ConstructionRules.On(sim)) BuildingSheet.CardRows(ctx, vm, Sim.Core.Town.ConstructionRules.Quote(sim, "family_house", Sim.Core.Town.BuildProject.Yours, 1), "build.cardNowYours", "build.cardAfterYours", sim.State.Ledger.Cash, after.State.Ledger.Cash);
+            else if (c is BuildFamilyHouse house && house.Financing == null && Sim.Core.Town.ConstructionRules.On(sim)) BuildingSheet.CardRows(ctx, vm, HouseQuote(sim, house), "build.cardNowYours", "build.cardAfterYours", sim.State.Ledger.Cash, after.State.Ledger.Cash);
             else if (c is UpgradeHouse upgrade) UpgradeSheet.Card(ctx, vm, sim, after, upgrade);
+            else if (c is SetHouseLayout convert) FlatViews.ConvertCard(ctx, vm, after, convert);
             else if (c is UpgradeHome && Sim.Core.Farm.HomeRules.Next(sim) is HomeStepDef haveli && haveli.IsProject) // the haveli: materials and masons like any build
                 BuildingSheet.CardRows(ctx, vm, Sim.Core.Farm.HomeRules.Quote(sim, haveli).Build, "build.cardNowYours", "build.cardAfterYours", sim.State.Ledger.Cash, after.State.Ledger.Cash);
             else if (c is CommissionWorks works) Works(ctx, vm, sim, after, works);
@@ -152,16 +160,21 @@ namespace Sim.View.Views
             else if (c is ListBusiness sellIt) ListingBusiness(ctx, vm, sellIt);
             else if (c is SetNightShift night) NightCard(ctx, vm, night);
             else if (c is SetMarketing marketing) MarketingCard(ctx, vm, marketing);
-            else if (c is ZoneParcel zp) Zoning(ctx, vm, zp);
+            else if (c is ZoneParcel zp) Zoning(ctx, vm, zp, after);
+            else if (c is WidenTownPlan wp) Widening(ctx, vm, wp);
             else if (c is LeaseOutLand || c is EndLease) Leasing(ctx, vm, c);
+            else if (c is BuyEstatePlot || c is LeaseEstatePlot || c is EndEstateLease) Plot(ctx, vm, c, after);
             else if (kind == ConfirmKind.Hold) Receive(ctx, vm, c, cash, repaid); else Spend(ctx, vm, cash, taken, after, newest);
-            vm.Warning = s.Has("confirm." + name + ".warn") ? s.Get("confirm." + name + (c is BuyParcel && Sim.Core.Town.LandValueRules.On(sim) ? ".warnTownship" : ".warn"), "quick", ctx.Fmt.Percent(sim.Config.Game.Land.QuickSaleFactor)) : kind == ConfirmKind.Hold ? s.Get("confirm.cantUndo") : null;
+            vm.Warning = s.Has("confirm." + name + ".warn") ? s.Get("confirm." + name + (c is BuyParcel && Sim.Core.Town.LandValueRules.On(sim) ? ".warnTownship" : ".warn"), "quick", ctx.Fmt.Percent(sim.Config.Game.Land.QuickSaleFactor), "time", ctx.Fmt.Duration(sim.Clock.SecondsPerSeason - sim.State.Clock.SimTime % sim.Clock.SecondsPerSeason)) : kind == ConfirmKind.Hold ? s.Get("confirm.cantUndo") : null;
             if (c is ScheduleFestival fw) vm.Warning = FestivalWarning(ctx, after, fw);
             if (c is AcceptContract ac) vm.Warning = ContractWarning(ctx, sim, ac);
             if (c is CommissionWorks cw) { if (Sim.Core.Town.LaneRules.OfWork(sim, cw.WorkId) >= 0) LaneSheet.Guard(ctx, vm, after); else if (Sim.Core.Town.UtilityRules.OfWork(sim, cw.WorkId) >= 0) UtilitySheet.Guard(ctx, vm, after, cw.WorkId); else { CivicSheet.Guard(ctx, vm, cw.WorkId); if (Sim.Core.Town.ConstructionRules.On(sim) && Sim.Core.Town.ConstructionRules.Def(sim).KindOfWork(cw.WorkId) != null) vm.Warning = BuildingSheet.Timing(ctx, after, false) + " " + vm.Warning; } }
             if (c is FoundBusiness kiln && kiln.Pitch < 0 && sim.Config.Game.Businesses.IndexOfType(kiln.TypeId) >= 0 && sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(kiln.TypeId)].IsKiln)
                 vm.Warning = KilnSheet.Smoke(ctx, sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(kiln.TypeId)], kiln.TileId); // US-243: the smoke's footprint, counted
-            if (c is BuildFamilyHouse bf && Sim.Core.Town.ConstructionRules.On(sim)) vm.Warning = BuildingSheet.Timing(ctx, after, true) + BuildingSheet.KilnSaving(ctx, Sim.Core.Town.ConstructionRules.Quote(sim, "family_house", Sim.Core.Town.BuildProject.Yours, 1)); // spec 023 §3.7: the budget guard replaces the generic line for a civic building
+            if (c is BuildFamilyHouse bf && Sim.Core.Town.ConstructionRules.On(sim)) vm.Warning = BuildingSheet.Timing(ctx, after, true) + BuildingSheet.KilnSaving(ctx, HouseQuote(sim, bf)); // spec 023 §3.7: the budget guard replaces the generic line for a civic building
+            if (c is ZoneParcel zw) vm.Warning = s.Get("confirm.ZoneParcel.warn." + (int)zw.Zone);
+            if (c is WidenTownPlan ww) vm.Warning = s.Get(sim.State.Land.Parcels[sim.Config.Game.Map.IndexOfParcel(ww.ParcelId)].Owned ? "confirm.WidenTownPlan.yours" : "confirm.WidenTownPlan.theirs");
+            if (c is SetHouseLayout sl) vm.Warning = FlatViews.ConvertWarning(ctx, sl);
             if (c is UpgradeHouse uh) vm.Warning = UpgradeSheet.Warning(ctx, sim, after, uh); // US-152: when it is ready and what the rent does
             string verb = s.Get("confirm." + name + ".verb");
             if (kind == ConfirmKind.Hold)
@@ -174,6 +187,14 @@ namespace Sim.View.Views
                 vm.SafeLabel = s.Has("confirm." + name + ".keep") ? s.Get("confirm." + name + ".keep") : s.Get("confirm.notNow");
                 vm.GoLabel = cash < 0 ? s.Get("confirm.verbFor", "verb", verb, "amount", ctx.Fmt.Coins(-cash)) : verb;
             }
+            if (c is ZoneParcel zt)
+            {
+                vm.Title = s.Get("confirm.ZoneParcel.title." + (int)zt.Zone);
+                vm.GoLabel = s.Get("confirm.ZoneParcel.go", "amount", ctx.Fmt.Coins(-cash));
+            }
+            if (c is BuildFamilyHouse pucca && pucca.Pucca) vm.Title = s.Get(pucca.Layout == Sim.Core.Land.HouseLayout.Flats ? "buildHome.cardFlats" : "buildHome.cardOne");
+            if (c is SetHouseLayout cv) vm.GoLabel = s.Get(cv.Layout == Sim.Core.Land.HouseLayout.Flats ? "convert.divideGo" : "convert.joinGo", "amount", ctx.Fmt.Coins(-cash));
+            if (c is LeaseEstatePlot) vm.GoLabel = s.Get("confirm.ZoneParcel.go", "amount", ctx.Fmt.Coins(-cash));
             if (c is CommissionWorks bw && Sim.Core.Town.ConstructionRules.On(sim) && Sim.Core.Town.ConstructionRules.Def(sim).KindOfWork(bw.WorkId) != null) vm.GoLabel = s.Get("lane.cardGo", "amount", ctx.Fmt.Coins(sim.State.Treasury.Cash - after.State.Treasury.Cash));
             if (c is CommissionWorks uw && Sim.Core.Town.UtilityRules.OfWork(sim, uw.WorkId) >= 0)
             {
@@ -333,15 +354,51 @@ namespace Sim.View.Views
             return first == null ? s.Get("confirm.ScheduleFestival.warn") : first + " " + s.Get("confirm.ScheduleFestival.warn");
         }
 
-        private static void Zoning(ViewContext ctx, ConfirmCardVm vm, ZoneParcel c)
+        private static void Zoning(ViewContext ctx, ConfirmCardVm vm, ZoneParcel c, Simulation after)
         {
             var s = ctx.Strings;
             vm.Reassure = true;
             int id = ctx.Sim.Config.Game.Map.IndexOfParcel(c.ParcelId);
-            long value = LandRules.ParcelPrice(ctx.Sim, ctx.Sim.State.Land.Parcels[id]);
+            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ZoneParcel.value"), ctx.Fmt.Coins(LandRules.ParcelPrice(ctx.Sim, ctx.Sim.State.Land.Parcels[id]))));
+            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ZoneParcel.fee", "pct", ctx.Fmt.Percent(ctx.Sim.Config.Game.Town.FeeRate)), ctx.Fmt.Coins(ctx.Sim.State.Ledger.Cash - after.State.Ledger.Cash)));
+            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.cashAfter"), ctx.Fmt.Coins(after.State.Ledger.Cash), total: true));
+        }
+
+        /// <summary>An estate plot bought, leased or given up (spec 036 §3.5, Preview 3).</summary>
+        private static void Plot(ViewContext ctx, ConfirmCardVm vm, Command c, Simulation after)
+        {
+            var s = ctx.Strings;
+            string parcelId = c is BuyEstatePlot b ? b.ParcelId : c is LeaseEstatePlot l ? l.ParcelId : ((EndEstateLease)c).ParcelId;
+            int id = ctx.Sim.Config.Game.Map.IndexOfParcel(parcelId);
+            long price = LandRules.ParcelPrice(ctx.Sim, ctx.Sim.State.Land.Parcels[id]), rent = Sim.Core.Town.LandUseRules.PlotRent(ctx.Sim, id);
+            if (c is EndEstateLease)
+            {
+                vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.EndEstateLease.stop"), s.Get("confirm.EndEstateLease.stopValue", "rent", ctx.Fmt.Coins(rent))));
+                return;
+            }
+            vm.Reassure = true;
+            if (c is LeaseEstatePlot)
+            {
+                vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.LeaseEstatePlot.rent"), ctx.Fmt.Coins(rent)));
+                vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.LeaseEstatePlot.buy"), ctx.Fmt.Coins(price)));
+            }
+            else vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.BuyEstatePlot.price"), ctx.Fmt.Coins(price)));
+            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.cashAfter"), ctx.Fmt.Coins(after.State.Ledger.Cash), total: true));
+        }
+
+        /// <summary>Widening the town plan (spec 036 §3.3): free to the town; your own gain is shown when the land is yours.</summary>
+        private static void Widening(ViewContext ctx, ConfirmCardVm vm, WidenTownPlan c)
+        {
+            var s = ctx.Strings;
+            vm.Reassure = true;
+            int id = ctx.Sim.Config.Game.Map.IndexOfParcel(c.ParcelId);
+            Sim.Core.Land.Parcel p = ctx.Sim.State.Land.Parcels[id];
+            long value = LandRules.ParcelPrice(ctx.Sim, p), gain = Sim.Core.Town.LandUseRules.YourShare(ctx.Sim, id);
+            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.WidenTownPlan.cost"), ctx.Fmt.Coins(0)));
             vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ZoneParcel.value"), ctx.Fmt.Coins(value)));
-            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ZoneParcel.when"), s.Plural("confirm.ZoneParcel.families", Sim.Core.Town.ZoningRules.Need(ctx.Sim, id))));
-            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ZoneParcel.receive"), ctx.Fmt.Coins(value), total: true));
+            if (!p.Owned) return;
+            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.WidenTownPlan.after"), ctx.Fmt.Coins(value + gain)));
+            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.WidenTownPlan.gain"), ctx.Fmt.Coins(gain), total: true));
         }
 
         /// <summary>Leasing a parcel out (spec 024 §3.6): its land value, the rent, when the first rent comes; or ending it at the close. Nothing is paid by you.</summary>
@@ -519,13 +576,12 @@ namespace Sim.View.Views
                 Sim.Core.Town.Contract o = Sim.Core.Town.ContractRules.State(ctx.Sim)?.Offers.Find(x => x.Id == ctr.OfferId);
                 return o == null ? null : ctx.Strings.Get(ctx.Sim.Config.Game.Market.Goods[defs.Market.IndexOf(o.Good)].NameKey);
             }
+            if (c is EndEstateLease) return ctx.Strings.Get("estate.title");
             if (c is FitSolarPanel fs) return ctx.Strings.Get(fs.Source == 1 ? "water.pump" : "water.borewell"); // which source the panel is for
-            string id = c is BuyParcel b ? b.ParcelId : c is SellParcel sp ? sp.ParcelId : c is ListParcel lp ? lp.ParcelId : c is CancelSale cs ? cs.ParcelId : c is ZoneParcel zp2 ? zp2.ParcelId : c is LeaseOutLand lo ? lo.ParcelId : c is EndLease el ? el.ParcelId : null;
+            string id = c is BuyParcel b ? b.ParcelId : c is SellParcel sp ? sp.ParcelId : c is ListParcel lp ? lp.ParcelId : c is CancelSale cs ? cs.ParcelId : c is ZoneParcel zp2 ? zp2.ParcelId : c is WidenTownPlan wt ? wt.ParcelId : c is LeaseOutLand lo ? lo.ParcelId : c is EndLease el ? el.ParcelId : c is BuyEstatePlot bp ? bp.ParcelId : c is LeaseEstatePlot lp2 ? lp2.ParcelId : null;
             int p = id == null ? -1 : defs.Map.IndexOfParcel(id);
             if (p < 0) return null;
-            ParcelDef d = defs.Map.Parcels[p];
-            string soil = ctx.Strings.Get(defs.Soils[ctx.Sim.State.Land.Tiles[d.Tiles[0]].Soil].NameKey);
-            return ctx.Strings.Get("lands.parcel", "soil", soil, "acres", ctx.Strings.Plural("land.acres", d.Tiles.Count));
+            return EstateViews.ParcelName(ctx, p);
         }
 
         /// <summary>What you owe on your own loans (a business's are on its books): principal and interest.</summary>

@@ -87,7 +87,8 @@ namespace Sim.Core.Tests
             Assert.That(sim.State.Ledger.Cash, Is.EqualTo(cash), "nothing from your wallet");
             Assert.That(Last<TreasuryOpened>(sim).Grant, Is.EqualTo(Grant));
             Assert.That(sim.State.ComputeHash(), Is.Not.EqualTo(without.State.ComputeHash()), "once open it is state");
-            Assert.That(sim.Execute(new DebugNextEra()).Reason, Is.EqualTo(RejectReason.InvalidStep), "the Township is the last era for now: it never reopens");
+            Ok(sim, new DebugNextEra()); // the Town
+            Assert.That(T(sim).OpenedAt, Is.EqualTo(t), "it never reopens");
             Assert.That(T(sim).Ledger.Reconcile(), Is.Null);
         }
 

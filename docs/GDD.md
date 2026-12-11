@@ -512,10 +512,10 @@ From the Township era the player also runs the town treasury (ADR 0077). Public 
 
 - property tax, based on land value
 - business tax on profit
-- sales tax (Phase 4; Phase 3 has property and business tax and fees, ADR 0107)
+- market fee on shop sales, as Indian market committees charge (Phase 4, spec 040; towns levy no sales tax since GST)
 - fees for market stalls, licences and building permits
 - regional grants, which come with conditions
-- municipal bonds and loans (Phase 4)
+- municipal bonds and loans (Phase 4, spec 040: a development loan or a town bond for a capital work)
 
 **Spending**
 
@@ -554,7 +554,9 @@ From the Township era the player also runs the town treasury (ADR 0077). Public 
 
 The thresholds live in data. The mood lasts until the next election, so recovering means governing well for a term.
 
-**Public debt.** Bonds fund big infrastructure such as a power plant or a highway link. The town has a credit rating that sets its interest rate. Too much debt crowds out services, which is a direct lesson in leverage at public scale.
+**The vote (spec 041).** The share is approval plus a report card on the last year (jobs, taxes, services, scandals) and a swing of up to 5 points. The day before a poll runs under a code of conduct (no new works, policies, tax changes or town-paid festivals). Your weakest line picks the rival who beats you; out of office you win back at the next poll on the rival's record and your name as an employer. Council building work reaches your construction firm only by a sealed, disclosed tender.
+
+**Public debt (spec 040).** Development loans and town bonds fund big works such as a power plant or the highway junction; each season's debt cost is at most 30% of the town's regular income and is paid before the departments. The player may buy up to a quarter of a bond, the one case where the treasury pays them. The town has a credit rating that sets its interest rate. Too much debt crowds out services, which is a direct lesson in leverage at public scale.
 
 **Conflicts of interest.** Treasury money can build a road to the player's own factory. Doing it repeatedly creates a scandal risk that hits approval and reputation. The game never preaches about this. It simply has consequences. As decided (ADR 0226 §13): the council may do works that also benefit you, each card showing your share; it buys from your businesses only by a disclosed tender at the lowest bid; it never pays you cash or subsidies. A conflict score builds and fades; a scandal (a story, an approval drop, at worst a grant held back a season) feeds the next election.
 

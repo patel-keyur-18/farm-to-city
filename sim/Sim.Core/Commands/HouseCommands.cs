@@ -17,10 +17,16 @@ namespace Sim.Core.Commands
         /// <summary>A home loan from the bank toward it (spec 014 §3.4, ADR 0071), or null to pay in cash.</summary>
         public Financing Financing { get; }
 
-        public BuildFamilyHouse(long at, int tileId, Financing financing = null) : base(at)
+        /// <summary>Pucca built new, from the Township, and how it will be let (spec 037 §3.4); a kutcha house is one family's.</summary>
+        public bool Pucca { get; }
+        public HouseLayout Layout { get; }
+
+        public BuildFamilyHouse(long at, int tileId, Financing financing = null, bool pucca = false, HouseLayout layout = HouseLayout.Flats) : base(at)
         {
             TileId = tileId;
             Financing = financing;
+            Pucca = pucca;
+            Layout = pucca ? layout : HouseLayout.OneFamily;
         }
 
         protected override CommandResult ApplyAt(Simulation sim)
@@ -28,8 +34,15 @@ namespace Sim.Core.Commands
             RejectReason place = HouseRules.Place(sim, TileId);
             if (place != RejectReason.None) return CommandResult.Reject(place);
             Definitions.BuildingDef def = sim.Config.Game.Buildings[sim.Config.Game.Population.House];
+            if (Pucca)
+            {
+                Town.UpgradeWhy why = Town.UpgradeRules.CanBuildNew(sim, TileId);
+                if (why == Town.UpgradeWhy.Closed) return CommandResult.Reject(RejectReason.NoTownship);
+                if (why != Town.UpgradeWhy.Offered || Layout == HouseLayout.ShopHouse) return CommandResult.Reject(RejectReason.NotOffered);
+            }
             bool made = Town.ConstructionRules.On(sim); // from the Township a house takes materials and masons (spec 025 §3.2)
-            Town.BuildQuote quote = made ? Town.ConstructionRules.Quote(sim, "family_house", Town.BuildProject.Yours, 1) : null;
+            string kind = Pucca ? Definitions.UpgradeDef.New : "family_house";
+            Town.BuildQuote quote = made ? Town.ConstructionRules.Quote(sim, kind, Town.BuildProject.Yours, 1) : null;
             long cost = made ? quote.Total : MarketRules.Indexed(sim, def.Value);
             int lender = -1;
             long loan = 0;
@@ -46,7 +59,7 @@ namespace Sim.Core.Commands
 
             long t = sim.State.Clock.SimTime;
             CitizensState s = sim.State.Citizens;
-            var c = new Construction { Id = s.NextConstructionId++, TileId = TileId, Cost = cost, ReadyAt = made ? 0 : t + def.BuildHours * 3600L };
+            var c = new Construction { Id = s.NextConstructionId++, TileId = TileId, Cost = cost, ReadyAt = made ? 0 : t + def.BuildHours * 3600L, Pucca = Pucca, Layout = Layout };
             sim.State.Ledger.Post(t, sim.Period, "ledger.buildHouse", "house:" + c.Id, new Posting(Account.Buildings, cost), new Posting(Account.Cash, -cost));
             s.Constructions.Add(c);
             if (!made) c.JobId = sim.ScheduleJob(HouseRules.Job, c.Id, c.ReadyAt).Id;
@@ -56,7 +69,7 @@ namespace Sim.Core.Commands
                 sim.State.People.Orders.RemoveAll(o => o.Kind == OrderTargetKind.Field && o.Target == TileId);
             }
             sim.Emit(new FamilyHouseStarted(t, c.Id, TileId, cost, c.ReadyAt));
-            if (made) Town.ConstructionRules.Start(sim, "family_house", Town.BuildProject.Yours, TileId, 1, -1, quote, cost, c.Id);
+            if (made) Town.ConstructionRules.Start(sim, kind, Town.BuildProject.Yours, TileId, 1, -1, quote, cost, c.Id, Layout);
             return CommandResult.Ok;
         }
     }
@@ -69,9 +82,12 @@ namespace Sim.Core.Commands
     {
         public long BuildingId { get; }
 
-        public UpgradeHouse(long at, long buildingId) : base(at) { BuildingId = buildingId; }
+        /// <summary>How the pucca house will be let (spec 037 §3.1): four flats unless one family is asked for.</summary>
+        public HouseLayout Layout { get; }
 
-        protected override CommandResult ApplyAt(Simulation sim) { return Town.UpgradeRules.Order(sim, BuildingId); }
+        public UpgradeHouse(long at, long buildingId, HouseLayout layout = HouseLayout.Flats) : base(at) { BuildingId = buildingId; Layout = layout; }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return Town.UpgradeRules.Order(sim, BuildingId, Layout); }
     }
 
     /// <summary>A hand's answer to a free family house (spec 014 §3.13): yes brings his family, not now lets strangers come.</summary>
@@ -105,5 +121,20 @@ namespace Sim.Core.Commands
         }
 
         protected override CommandResult ApplyAt(Simulation sim) { return LeaseRules.Answer(sim, HouseholdId, Choice); }
+    }
+
+    /// <summary>Divides a one-family pucca house into four flats, or joins flats into one house (spec 037 §3.3): a small build.</summary>
+    public sealed class SetHouseLayout : TimedCommand
+    {
+        public long BuildingId { get; }
+        public HouseLayout Layout { get; }
+
+        public SetHouseLayout(long at, long buildingId, HouseLayout layout) : base(at)
+        {
+            BuildingId = buildingId;
+            Layout = layout;
+        }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return Town.FlatRules.SetLayout(sim, BuildingId, Layout); }
     }
 }

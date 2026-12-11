@@ -142,6 +142,19 @@ namespace Sim.View.Tests
             Assert.That(w2.Rows.Count(x => x.Value != null && Regex.IsMatch(x.Value, @"\d")), Is.GreaterThan(0));
         }
 
+        // Land-use fees have their own row, so the rows add up to "Money in".
+        [Test]
+        public void LandUseFees_HaveARow()
+        {
+            Simulation sim = Situations.Estate();
+            Assert.That(sim.Execute(new BuyParcel(sim.State.Clock.SimTime, "e1")).Reason, Is.EqualTo(RejectReason.None), "buy");
+            Assert.That(sim.Execute(new ZoneParcel(sim.State.Clock.SimTime, "e1", Zone.Commercial)).Reason, Is.EqualTo(RejectReason.None), "zone");
+            long season = sim.Clock.SecondsPerSeason;
+            sim.AdvanceTo((sim.State.Clock.SimTime / season + 1) * season + 3600);
+            SheetVm inOut = TreasurySheet.Statement(ViewKit2.Context(sim), sim.State.Treasury.Reports.Last().Period, TreasurySheet.InOut);
+            Assert.That(inOut.Lines.Any(l => l.Label == "Land-use fees"), Is.True, string.Join(" | ", inOut.Lines.Select(l => l.Label)));
+        }
+
         // AC-17: every figure on the treasury's sheets has a Why? that is words, not a factor.
         [Test]
         public void EveryTreasuryNumberHasWhy()

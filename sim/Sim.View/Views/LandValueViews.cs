@@ -88,8 +88,7 @@ namespace Sim.View.Views
             ParcelDef d = defs.Map.Parcels[parcel.Id];
             long value = LandRules.ParcelPrice(sim, parcel);
             long quick = Money.RoundToCoin(Money.MulRate(value, defs.Land.QuickSaleFactor));
-            string soil = s.Get(defs.Soils[sim.State.Land.Tiles[d.Tiles[0]].Soil].NameKey);
-            var vm = new SheetVm { Icon = "land", Title = s.Get("sellLand.title"), Subtitle = s.Get("lands.parcel", "soil", soil, "acres", s.Plural("land.acres", d.Tiles.Count)) };
+            var vm = new SheetVm { Icon = "land", Title = s.Get("sellLand.title"), Subtitle = EstateViews.ParcelName(ctx, parcel.Id) };
             vm.Lines.Add(new LineVm(s.Get("sellLand.value"), ctx.Fmt.Coins(value), "landPrice", tileId));
             vm.Lines.Add(LineVm.Header(s.Get("sellLand.now")));
             vm.Lines.Add(new LineVm(s.Get("sellLand.nowReceive", "percent", ctx.Fmt.Percent(defs.Land.QuickSaleFactor)), ctx.Fmt.Coins(quick), "resale", tileId));

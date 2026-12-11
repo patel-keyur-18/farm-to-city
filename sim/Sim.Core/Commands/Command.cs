@@ -431,6 +431,37 @@ namespace Sim.Core.Commands
 
         /// <summary>No match waits for this person.</summary>
         NoMatch,
+
+        // Spec 036 (land uses, the town plan and the estate, US-302)
+        /// <summary>Homes and shops go only inside the town plan.</summary>
+        NotInPlan,
+
+        /// <summary>It would put industry against a home or a school, or a home against industry.</summary>
+        BufferTouches,
+
+        /// <summary>A building of another use stands there.</summary>
+        Built,
+
+        /// <summary>The land's use doesn't allow this.</summary>
+        WrongUse,
+
+        /// <summary>An industrial plot without the road, power or water this needs.</summary>
+        PlotNotReady,
+
+        /// <summary>The parcel doesn't touch the town plan.</summary>
+        NotTouchingPlan,
+
+        /// <summary>The parcel is already in the town plan.</summary>
+        AlreadyInPlan,
+
+        /// <summary>Not a plot of the industrial estate.</summary>
+        NotEstatePlot,
+
+        /// <summary>The estate plot is yours or leased already.</summary>
+        EstatePlotTaken,
+
+        /// <summary>More than one family lives in the house (spec 037 §3.3).</summary>
+        HouseOccupied,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

@@ -125,7 +125,7 @@ namespace Game.Presentation.Ui
                 case "hut": return SpriteBank.Rendered("hut") ?? SpriteBank.Hut;
                 case "home_khaprail": case "home_khaprail_building": case "home_pucca": case "home_pucca_building": case "home_haveli": case "home_haveli_building": return SpriteBank.Rendered(icon) ?? SpriteBank.Hut; // your home's steps (US-290)
                 case "cattle_shed": return SpriteBank.Rendered("cattle_shed") ?? SpriteBank.Hut;
-                case "hand_hut": case "hand_hut_building": case "granary": case "cold_store": case "silage_pit": case "chaff_cutter": return SpriteBank.Rendered(icon) ?? SpriteBank.Hut;
+                case "hand_hut": case "hand_hut_building": case "granary": case "cold_store": case "silage_pit": case "chaff_cutter": case "plot_sign": return SpriteBank.Rendered(icon) ?? SpriteBank.Hut;
                 case "solar_panel": return SpriteBank.Rendered("icon_solar_panel") ?? SpriteBank.Rendered(icon); // granary: your godown in town (ADR 0087)
                 case "family_house": case "family_house_building": case "flour_mill": case "flour_mill_building": case "bakery": case "bakery_building": case "dairy": case "dairy_building": case "brick_kiln": case "brick_kiln_building": case "tuition": case "tuition_building": case "restaurant": case "restaurant_building": case "kirana": case "kirana_building": return SpriteBank.Rendered(icon + "_s") ?? SpriteBank.Hut;
                 case "veg_stall": case "veg_stall_building": case "tea_stall": case "tea_stall_building": case "sweet_shop": case "sweet_shop_building": return SpriteBank.Rendered(icon + "_s") ?? SpriteBank.Hut; // shops (spec 017), half built while being built (spec 032 §3.11)
@@ -237,7 +237,7 @@ namespace Game.Presentation.Ui
             Label q = UiKit.Heading1(vm.Question, 46);
             q.style.unityTextAlign = TextAnchor.MiddleCenter;
             card.Add(q);
-            var buttons = new VisualElement { pickingMode = PickingMode.Ignore };
+            var buttons = new VisualElement { name = "SheetActions", pickingMode = PickingMode.Ignore };
             buttons.style.flexDirection = FlexDirection.Row;
             buttons.style.justifyContent = Justify.Center;
             buttons.style.marginTop = 14;
@@ -266,15 +266,19 @@ namespace Game.Presentation.Ui
             UiKit.Padding(card, 26, 40);
             card.style.width = Length.Percent(70);
             card.style.maxWidth = 1250;
+            card.style.maxHeight = Length.Percent(96);
             Label title = UiKit.Heading1(vm.Title, 50);
             title.style.unityTextAlign = TextAnchor.MiddleCenter;
+            title.style.flexShrink = 0;
             card.Add(title);
+            var body = NewScroll(); // long rows or a long warning scroll; the title and the buttons stay on the screen
+            body.style.flexShrink = 1;
             if (!string.IsNullOrEmpty(vm.Subtitle))
             {
                 Label sub = UiKit.Text(vm.Subtitle, 30, UiKit.Wood, UiKit.Body);
                 sub.style.unityTextAlign = TextAnchor.MiddleCenter;
                 sub.style.whiteSpace = WhiteSpace.Normal;
-                card.Add(sub);
+                body.Add(sub);
             }
             foreach (ConfirmRowVm row in vm.Rows)
             {
@@ -289,7 +293,7 @@ namespace Game.Presentation.Ui
                 Label v = UiKit.Text(row.Value, row.Total ? 38 : 34, UiKit.Ink, UiKit.Heading);
                 v.style.whiteSpace = WhiteSpace.NoWrap; v.style.marginLeft = 20;
                 r.Add(l); r.Add(v);
-                card.Add(r);
+                body.Add(r);
             }
             if (!string.IsNullOrEmpty(vm.Warning))
             {
@@ -299,11 +303,13 @@ namespace Game.Presentation.Ui
                 Label w = UiKit.Text(vm.Warning, 30, vm.Reassure ? UiKit.C("goodInk") : UiKit.Warn, UiKit.Heading);
                 w.style.whiteSpace = WhiteSpace.Normal; w.style.unityTextAlign = TextAnchor.MiddleCenter;
                 warn.Add(w);
-                card.Add(warn);
+                body.Add(warn);
             }
-            var buttons = new VisualElement { pickingMode = PickingMode.Ignore };
+            card.Add(body);
+            var buttons = new VisualElement { name = "SheetActions", pickingMode = PickingMode.Ignore };
             buttons.style.flexDirection = FlexDirection.Row;
             buttons.style.marginTop = 14;
+            buttons.style.flexShrink = 0;
             void Close() { veil.RemoveFromHierarchy(); }
             Button safe = UiKit.MakeButton(vm.SafeLabel, vm.Reassure ? ActionLook.Secondary : ActionLook.Primary, () => { Close(); no(); });
             safe.name = "confirm:safe";
@@ -318,7 +324,7 @@ namespace Game.Presentation.Ui
             if (vm.Hold)
             {
                 Label hint = UiKit.Text(text("confirm.holdHint"), 26, UiKit.Wood, UiKit.Body);
-                hint.style.unityTextAlign = TextAnchor.MiddleCenter; hint.style.marginTop = 6;
+                hint.style.unityTextAlign = TextAnchor.MiddleCenter; hint.style.marginTop = 6; hint.style.flexShrink = 0;
                 card.Add(hint);
             }
             veil.Add(card);
@@ -357,15 +363,22 @@ namespace Game.Presentation.Ui
             veil.style.alignItems = Align.Center;
             VisualElement card = UiKit.Panel(32);
             UiKit.Padding(card, 26, 40);
-            card.style.maxWidth = 1150;
+            card.style.maxWidth = vm.Wide ? 1600 : 1150;
+            if (vm.Wide) card.style.width = Length.Percent(86);
+            card.style.maxHeight = Length.Percent(96);
             Label title = UiKit.Heading1(vm.Title, 50);
             title.style.unityTextAlign = TextAnchor.MiddleCenter;
+            title.style.whiteSpace = WhiteSpace.Normal;
+            title.style.flexShrink = 0;
             card.Add(title);
             Label text = UiKit.Text(vm.Text, 34, UiKit.Ink, UiKit.Body);
             text.style.whiteSpace = WhiteSpace.Normal;
             text.style.unityTextAlign = TextAnchor.MiddleCenter;
             text.style.marginTop = 10;
-            card.Add(text);
+            var words0 = NewScroll(); // a long sentence scrolls; the choices and buttons stay on the screen
+            words0.style.flexShrink = 1;
+            words0.Add(text);
+            card.Add(words0);
             // Rows to choose from (the one-business card, spec 030 §7.3): a picture, a name and its detail, and the button that answers.
             foreach (CardChoice choice in vm.Choices)
             {
@@ -376,9 +389,10 @@ namespace Game.Presentation.Ui
                 row.style.backgroundColor = UiKit.C("choiceBg");
                 UiKit.Border(row, 3, UiKit.C("choiceEdge"));
                 UiKit.Radius(row, 22);
-                UiKit.Padding(row, 14, 18);
-                row.style.marginTop = 14;
-                Sprite sprite = IconBank.Good(choice.Icon);
+                UiKit.Padding(row, vm.Wide ? 6 : 14, 18);
+                row.style.marginTop = vm.Wide ? 8 : 14;
+                row.style.flexShrink = 0;
+                Sprite sprite = choice.Icon == null ? null : IconBank.Good(choice.Icon);
                 if (sprite != null)
                 {
                     VisualElement pic = UiKit.ListPicture(sprite, 96); // a map picture on its plate (spec 033 §3.7)
@@ -387,15 +401,18 @@ namespace Game.Presentation.Ui
                 }
                 var words = new VisualElement { pickingMode = PickingMode.Ignore };
                 words.style.flexGrow = 1; words.style.flexShrink = 1;
-                words.Add(UiKit.Heading1(choice.Title, 40));
-                Label detail = UiKit.Text(choice.Detail, 30, UiKit.Wood, UiKit.Body);
+                if (vm.Wide) { words.style.flexDirection = FlexDirection.Row; words.style.alignItems = Align.Center; words.style.flexWrap = Wrap.Wrap; } // one line a choice, so the sentence above has room
+                words.Add(UiKit.Heading1(choice.Title, vm.Wide ? 36 : 40));
+                Label detail = UiKit.Text(choice.Detail, vm.Wide ? 28 : 30, UiKit.Wood, UiKit.Body);
                 detail.style.whiteSpace = WhiteSpace.Normal;
+                if (vm.Wide) { detail.style.marginLeft = 20; detail.style.flexShrink = 1; }
                 words.Add(detail);
                 row.Add(words);
-                Button pick = UiKit.MakeButton(choice.ButtonLabel, ActionLook.Primary, () => { veil.RemoveFromHierarchy(); onButton(id); });
+                Button pick = UiKit.MakeButton(choice.ButtonLabel, choice.Kind == ActionKind.Secondary ? ActionLook.Secondary : ActionLook.Primary, () => { veil.RemoveFromHierarchy(); onButton(id); });
                 pick.name = "card:" + id;
                 pick.style.marginTop = 0; pick.style.marginLeft = 18;
                 pick.style.flexShrink = 0;
+                if (vm.Wide) { pick.style.paddingTop = 4; pick.style.paddingBottom = 4; }
                 row.Add(pick);
                 card.Add(row);
             }
@@ -407,11 +424,11 @@ namespace Game.Presentation.Ui
                 hint.style.marginTop = 14;
                 card.Add(hint);
             }
-            var buttons = new VisualElement { pickingMode = PickingMode.Ignore };
+            var buttons = new VisualElement { name = "SheetActions", pickingMode = PickingMode.Ignore };
             buttons.style.flexDirection = FlexDirection.Row;
             buttons.style.justifyContent = Justify.Center;
-            buttons.style.flexWrap = Wrap.Wrap; // the renewal card has up to five choices (US-240)
-            buttons.style.marginTop = 18;
+            buttons.style.marginTop = vm.Wide ? 8 : 18;
+            buttons.style.flexShrink = 0;
             foreach (CardButton b in vm.Buttons)
             {
                 ActionLook look = b.Kind == ActionKind.Danger ? ActionLook.Danger : b.Kind == ActionKind.Primary ? ActionLook.Primary : ActionLook.Secondary;
@@ -454,7 +471,7 @@ namespace Game.Presentation.Ui
 
             var errors = new Label[vm.Fields.Count];
             var inputs = new VisualElement[vm.Fields.Count];
-            var buttons = new VisualElement { pickingMode = PickingMode.Ignore };
+            var buttons = new VisualElement { name = "SheetActions", pickingMode = PickingMode.Ignore };
             void Refresh()
             {
                 check(vm);
@@ -619,7 +636,7 @@ namespace Game.Presentation.Ui
             page.style.backgroundColor = UiKit.C("letterPaper");
             UiKit.Border(page, 4, UiKit.Sand);
             UiKit.Padding(page, 26, 44);
-            page.style.width = Length.Percent(62);
+            page.style.width = Length.Percent(72);
             page.style.maxHeight = Length.Percent(92);
             page.Add(UiKit.Heading1(vm.Title, 50));
             var scroll = NewScroll();
@@ -637,7 +654,7 @@ namespace Game.Presentation.Ui
             footer.style.whiteSpace = WhiteSpace.NoWrap;
             footer.style.marginTop = 6;
             page.Add(footer);
-            var buttons = new VisualElement { pickingMode = PickingMode.Ignore };
+            var buttons = new VisualElement { name = "SheetActions", pickingMode = PickingMode.Ignore };
             buttons.style.flexDirection = FlexDirection.Row;
             buttons.style.alignItems = Align.Center;
             buttons.style.marginTop = 10;
@@ -1594,7 +1611,7 @@ namespace Game.Presentation.Ui
             veil.style.alignItems = Align.Center;
             VisualElement card = UiKit.Panel(36);
             UiKit.Padding(card, 22, 36);
-            card.style.width = Length.Percent(64);
+            card.style.width = Length.Percent(74);
             card.style.maxHeight = Length.Percent(90);
             card.Add(UiKit.Heading1(vm.Title, 54));
             if (!string.IsNullOrEmpty(vm.Subtitle)) card.Add(UiKit.Text(vm.Subtitle, 30, UiKit.Warn, UiKit.Body));
@@ -1614,9 +1631,8 @@ namespace Game.Presentation.Ui
                 scroll.Add(more);
             }
             card.Add(scroll);
-            var buttons = new VisualElement { pickingMode = PickingMode.Ignore };
+            var buttons = new VisualElement { name = "SheetActions", pickingMode = PickingMode.Ignore };
             buttons.style.flexDirection = FlexDirection.Row;
-            buttons.style.flexWrap = Wrap.Wrap;
             buttons.style.marginTop = 8;
             buttons.style.flexShrink = 0; // the list scrolls; the buttons stay whole inside the card
             if (vm.ReadyCount > 0) buttons.Add(UiKit.MakeButton(collectLabel, ActionLook.Primary, () => { veil.RemoveFromHierarchy(); collect(); }));
@@ -1731,7 +1747,7 @@ namespace Game.Presentation.Ui
             if (vm.Actions.Count > 0)
             {
                 // The buttons stay fixed under the rows: they are what the player came for.
-                var actions = new VisualElement { pickingMode = PickingMode.Ignore };
+                var actions = new VisualElement { name = "SheetActions", pickingMode = PickingMode.Ignore };
                 actions.style.flexDirection = FlexDirection.Row;
                 actions.style.flexWrap = Wrap.Wrap;
                 actions.style.marginTop = 6;

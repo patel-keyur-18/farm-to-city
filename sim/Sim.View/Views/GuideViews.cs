@@ -573,7 +573,7 @@ namespace Sim.View.Views
         {
             var eras = ctx.Sim.Config.Game.Onboarding.Eras;
             int e = ctx.Sim.State.Era.Current;
-            return e + 1 >= eras.Count ? ctx.Strings.Get("progress.reached." + eras[e].Id) : ctx.Strings.Get("progress.title." + eras[e + 1].Id);
+            return e + 1 >= eras.Count || eras[e + 1].DeveloperOnly ? ctx.Strings.Get("progress.reached." + eras[e].Id) : ctx.Strings.Get("progress.title." + eras[e + 1].Id);
         }
 
         public static SheetVm Build(ViewContext ctx)
@@ -583,7 +583,7 @@ namespace Sim.View.Views
             OnboardingDefs d = sim.Config.Game.Onboarding;
             EraState e = sim.State.Era;
             var vm = new SheetVm { Icon = "hut", Title = Title(ctx) };
-            if (e.Current + 1 >= d.Eras.Count)
+            if (e.Current + 1 >= d.Eras.Count || d.Eras[e.Current + 1].DeveloperOnly) // an era with no gate yet is not a goal (the Town until US-104)
             {
                 vm.Subtitle = s.Get("progress.done." + d.Eras[e.Current].Id);
                 Rewards(ctx, vm, e.Current);

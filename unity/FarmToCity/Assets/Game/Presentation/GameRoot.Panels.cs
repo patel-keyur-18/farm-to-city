@@ -228,6 +228,7 @@ namespace Game.Presentation
             {
                 case "Store": case "People": case "Hand": case "Town": case "Household": case "Citizen": case "Business": case "Founder": case "Money": case "Good": case "Alerts": case SavingsSheet.Kind: case TreasurySheet.Kind: case TaxSheet.Kind: case PolicySheet.Kind: case "Settings": case "Orders": case GodownSheet.Kind: case ColdStoreSheet.Kind: case EquipmentSheet.Kind: case BuildingSheet.Kind: case FestivalSheet.Kind: return; // the godown's sheet stays: see what moved there (ADR 0087)
                 case "Offer": Return(new SheetRequest("Good", r.Id)); return;
+                case ZoningViews.SheetKind: case FlatViews.MakeKind: case FlatViews.BuildKind: if (_back.Count > 0) Back(); else _sheet.Close(); return; // chosen: back to the field, what was chosen there
                 case TownLifeSheet.PromiseKind: Return(new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.LifeTab)); return; // promised: back to the Town life tab, the petition marked
                 case TreasurySheet.GiveKind: Return(new SheetRequest(TreasurySheet.Kind, 0)); return; // given: back to the treasury to see its balance
                 case TreasurySheet.BudgetKind: Return(new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.BudgetTab)); return; // set: back to the Budget tab, the new figure there
@@ -257,6 +258,7 @@ namespace Game.Presentation
             if (r.Kind == "Tile" && Sim.State.Businesses != null && Sim.State.Businesses.Businesses.Exists(x => x.TileId == r.Id)) return; // a business's card stays: its worker, its settings
             if (commands[commands.Length - 1] is Spray || commands[commands.Length - 1] is HireLabourers) return; // the field sheet stays: see who's on it
             Command last = commands[commands.Length - 1];
+            if (last is WidenTownPlan || last is BuyEstatePlot || last is LeaseEstatePlot || last is EndEstateLease || last is SetHouseLayout) return; // the sheet stays: see it inside the plan, or the plot taken
             if (last is InstallPump || last is SetPumpAcres || last is SetBorewellAcres || last is DrillBorewell || last is BuildChannel || last is LayDrip)
                 return; // the field sheet stays: see its water change (spec 013 §7)
             _sheet.Close();

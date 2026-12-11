@@ -1082,6 +1082,30 @@
    "ppu": 1056
   },
   {
+   "w": 702,
+   "h": 540,
+   "pivotX": 0.5,
+   "pivotY": 0.37785,
+   "name": "estate_gate_x",
+   "ppu": 1056
+  },
+  {
+   "w": 702,
+   "h": 482,
+   "pivotX": 0.5,
+   "pivotY": 0.42367,
+   "name": "estate_wall_x",
+   "ppu": 1056
+  },
+  {
+   "w": 702,
+   "h": 482,
+   "pivotX": 0.5,
+   "pivotY": 0.42367,
+   "name": "estate_wall_y",
+   "ppu": 1056
+  },
+  {
    "w": 518,
    "h": 462,
    "pivotX": 0.49757,
@@ -3810,6 +3834,14 @@
    "ppu": 1056
   },
   {
+   "w": 314,
+   "h": 324,
+   "pivotX": 0.5,
+   "pivotY": 0.21011,
+   "name": "plot_sign",
+   "ppu": 1056
+  },
+  {
    "w": 418,
    "h": 386,
    "pivotX": 0.5266,
@@ -3944,6 +3976,14 @@
    "pivotY": 0.5,
    "name": "portrait_wife",
    "ppu": 528
+  },
+  {
+   "w": 520,
+   "h": 560,
+   "pivotX": 0.49576,
+   "pivotY": 0.29495,
+   "name": "pucca_flats_s",
+   "ppu": 1056
   },
   {
    "w": 538,

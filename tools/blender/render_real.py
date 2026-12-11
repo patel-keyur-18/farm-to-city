@@ -340,6 +340,15 @@ EFFECT_SPRITES, EFFECT_BASES = E.install(R, S, A, G, F, B)
 SPRITES.update(EFFECT_SPRITES)
 
 
+# ---------------------------------------------------------------- the industrial estate (US-302)
+
+_ispec = importlib.util.spec_from_file_location("real_estate", os.path.join(HERE, "real_estate.py"))
+I = importlib.util.module_from_spec(_ispec)
+sys.modules["real_estate"] = I
+_ispec.loader.exec_module(I)
+SPRITES.update(I.install(R, S, A, G, F, B))
+
+
 # ---------------------------------------------------------------- main
 
 def main():

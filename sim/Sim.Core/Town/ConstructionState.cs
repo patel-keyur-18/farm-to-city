@@ -27,8 +27,11 @@ namespace Sim.Core.Town
         /// <summary>Your house's <see cref="Sim.Core.People.Construction"/> (the site on the map), else 0; for an upgrade, the id of the <see cref="Sim.Core.Land.Building"/> being made pucca.</summary>
         public long House { get; internal set; }
 
-        /// <summary>A family house being made pucca (US-152): <see cref="House"/> is its building.</summary>
-        public bool Upgrade { get { return Kind == Sim.Core.Definitions.UpgradeDef.Kind; } }
+        /// <summary>Works on a standing home (made pucca, divided or joined): <see cref="House"/> is its building and its family moves out.</summary>
+        public bool Upgrade { get { return Kind == Sim.Core.Definitions.UpgradeDef.Kind || Kind == Sim.Core.Definitions.UpgradeDef.Divide; } }
+
+        /// <summary>How the home will be let when the works are done (spec 037 §3.3).</summary>
+        public Sim.Core.Land.HouseLayout Layout { get; internal set; }
 
         /// <summary>What was paid at the start (1/100 coin), the masons' part of it, and the masons reserved (empty: the district's gang).</summary>
         public long Paid { get; internal set; }
@@ -80,6 +83,7 @@ namespace Sim.Core.Town
             h.WriteLong(ReadyAt);
             h.WriteLong(JobId);
             h.WriteBool(Alerted);
+            if (h.Hashing ? Layout != Sim.Core.Land.HouseLayout.OneFamily : !(h is SaveWriter w && w.Schema < 30)) h.WriteInt((int)Layout); // schema 30
         }
 
         internal static BuildProject ReadFrom(SaveReader r)
@@ -89,6 +93,7 @@ namespace Sim.Core.Town
             for (int i = 0; i < n; i++) p.Masons.Add(r.ReadLong());
             p.Bricks = r.ReadLong(); p.Cement = r.ReadLong(); p.Timber = r.ReadLong();
             p.Hours = r.ReadInt(); p.Working = r.ReadBool(); p.StartedAt = r.ReadLong(); p.ReadyAt = r.ReadLong(); p.JobId = r.ReadLong(); p.Alerted = r.ReadBool();
+            if (r.Schema >= 30) p.Layout = (Sim.Core.Land.HouseLayout)r.ReadInt();
             return p;
         }
     }

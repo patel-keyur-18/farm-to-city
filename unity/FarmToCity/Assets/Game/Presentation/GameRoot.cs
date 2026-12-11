@@ -550,6 +550,9 @@ namespace Game.Presentation
                 case "Citizen": _sheet.Show(CitizenSheet.Build(_ctx, r.Id), refreshOnly); break;
                 case "Departed": _sheet.Show(CitizenSheet.Departed(_ctx, r.Id), refreshOnly); break;
                 case "Tile": _sheet.Show(FieldSheets.ForTile(_ctx, (int)r.Id), refreshOnly); break;
+                case ZoningViews.SheetKind: _sheet.Show(ZoningViews.UseSheet(_ctx, (int)r.Id), refreshOnly); break; // spec 036 §3.2
+                case FlatViews.MakeKind: _sheet.Show(FlatViews.Make(_ctx, r.Id), refreshOnly); break; // spec 037 §7
+                case FlatViews.BuildKind: _sheet.Show(FlatViews.Build(_ctx, (int)r.Id), refreshOnly); break;
                 case OrchardSheet.Kind: // once planted, the field's own sheet shows the orchard
                     if (global::Sim.Core.Farm.OrchardRules.Of(Sim, (int)r.Id) != null) Return(new SheetRequest("Tile", r.Id));
                     else _sheet.Show(OrchardSheet.Build(_ctx, (int)r.Id), refreshOnly);
@@ -696,7 +699,7 @@ namespace Game.Presentation
             _placing = kind;
             _placeType = type;
             _placeArg = arg;
-            List<HutPlaceVm> places = kind == PlaceKind.House ? HousePlacement.Places(_ctx) : kind == PlaceKind.Business ? BusinessPlacement.Places(_ctx)
+            List<HutPlaceVm> places = kind == PlaceKind.House ? HousePlacement.Places(_ctx) : kind == PlaceKind.Business ? BusinessPlacement.Places(_ctx, _placeType)
                 : kind == PlaceKind.Shed ? ShedPlacement.Places(_ctx) : HutPlacement.Places(_ctx);
             HutPlaceVm first = places.Find(p => p.Allowed) ?? (places.Count > 0 ? places[0] : null);
             if (first == null) return;
@@ -708,7 +711,7 @@ namespace Game.Presentation
 
         private void MoveGhost(int tile)
         {
-            string reason = _placingHouse ? HousePlacement.ReasonFor(_ctx, tile) : _placing == PlaceKind.Business ? BusinessPlacement.ReasonFor(_ctx, tile)
+            string reason = _placingHouse ? HousePlacement.ReasonFor(_ctx, tile) : _placing == PlaceKind.Business ? BusinessPlacement.ReasonFor(_ctx, tile, _placeType)
                 : _placing == PlaceKind.Shed ? ShedPlacement.ReasonFor(_ctx, tile) : HutPlacement.ReasonFor(_ctx, tile);
             if (tile == _ghostTile && _placeBar != null) return;
             _ghostTile = tile;
@@ -723,9 +726,10 @@ namespace Game.Presentation
             else _map.ShowGhost(tile, reason == null);
             if (_placeBar != null) _safeRoot.Remove(_placeBar);
             _placeBar = UiKit.Panel(30);
+            _placeBar.name = "SheetActions"; // its buttons stay on one line (ADR 0233)
             _placeBar.style.position = Position.Absolute;
             _placeBar.style.bottom = 24;
-            int side = _placingHouse ? 8 : 18; // the house's bar has a third button (a home loan, ADR 0071)
+            int side = _placingHouse ? 3 : 18; // the house's bar has a third button (a home loan, ADR 0071)
             _placeBar.style.left = Length.Percent(side); _placeBar.style.right = Length.Percent(side);
             _placeBar.style.flexDirection = FlexDirection.Row;
             _placeBar.style.alignItems = Align.Center;
@@ -734,8 +738,10 @@ namespace Game.Presentation
             text.style.flexGrow = 1;
             text.style.flexShrink = 1;
             string what = _placingHouse ? "place.house" : _placing == PlaceKind.Business ? "place.business" : _placing == PlaceKind.Shed ? "place.shed" : "place.";
-            text.Add(UiKit.Heading1(_strings.Get(what + (what == "place." ? "title" : "Title"), "name",
-                _placing == PlaceKind.Business ? BusinessWords.InSentence(_ctx, Sim.Config.Game.Businesses.Types[_placeType]) : ""), 40));
+            Label heading = UiKit.Heading1(_strings.Get(what + (what == "place." ? "title" : "Title"), "name",
+                _placing == PlaceKind.Business ? BusinessWords.InSentence(_ctx, Sim.Config.Game.Businesses.Types[_placeType]) : ""), 40);
+            heading.style.whiteSpace = WhiteSpace.Normal;
+            text.Add(heading);
             string hint = reason ?? _strings.Get(what + (what == "place." ? "hint" : "Hint"));
             if (reason == null && _placing == PlaceKind.Business && BusinessPlacement.SmokeTiles(_ctx, _placeType, tile).Count > 0) hint += " " + _strings.Get("place.kilnSmoke"); // the red acres (US-243)
             text.Add(UiKit.Text(hint, 28, reason == null ? UiKit.Wood : UiKit.Warn, UiKit.Body));
@@ -752,6 +758,12 @@ namespace Game.Presentation
             }
             _placeBar.Add(UiKit.MakeButton(build.Label, ActionLook.Primary, () =>
             {
+                if (build.Opens.HasValue) // from the Township the kind of home is chosen first (US-303)
+                {
+                    StopPlacing();
+                    _safeRoot.schedule.Execute(() => OpenSheet(build.Opens.Value));
+                    return;
+                }
                 // A house, hut, shed or business asks first with its numbers (spec 008 §3.15).
                 ConfirmCardVm card = ConfirmCards.For(_ctx, build.Create(Sim.State.Clock.SimTime));
                 if (card == null) Build();

@@ -19,15 +19,18 @@ namespace Sim.Core.Tests
     {
         internal static Simulation Township(int families = 2)
         {
-            Simulation sim = TownshipTests.Start(cohort: true);
+            // These are about the kiln, not about ready plots (ReadyPlotTests): the inherited acres they build on lack a road or a well.
+            Simulation sim = TownshipTests.Start(cohort: true, edit: (f, j) => f == "businesses.json" ? j.Replace(" \"needs\": [\"road\", \"water\"],", "") : j);
             if (families > 0) TownshipTests.Families(sim, families);
             TreasuryTests.Township(sim);
             return sim;
         }
 
-        internal static int FreeTile(Simulation sim, int not = -1)
+        internal static int FreeTile(Simulation sim, int not = -1, Sim.Core.Town.Zone use = Sim.Core.Town.Zone.Industrial)
         {
-            foreach (Tile t in sim.State.Land.Tiles) if (t.Id != not && BusinessRules.Place(sim, t.Id) == RejectReason.None && HouseRules.Place(sim, t.Id) == RejectReason.None) return t.Id;
+            foreach (Tile t in sim.State.Land.Tiles)
+                if (t.Id != not && BusinessRules.Place(sim, t.Id) == RejectReason.None && HouseRules.HousesOn(sim, t.Id) == 0)
+                    return Uses.Zoned(sim, t.Id, use);
             Assert.Fail("no tile for a kiln");
             return -1;
         }
@@ -166,7 +169,7 @@ namespace Sim.Core.Tests
         {
             Simulation sim = Township();
             Household home = sim.State.Citizens.Households[0];
-            var free = sim.State.Land.Tiles.Where(t => BusinessRules.Place(sim, t.Id) == RejectReason.None && HouseRules.Place(sim, t.Id) == RejectReason.None).Select(t => t.Id).ToList();
+            var free = sim.State.Land.Tiles.Where(t => BusinessRules.Place(sim, t.Id) == RejectReason.None && HouseRules.HousesOn(sim, t.Id) == 0).Select(t => t.Id).ToList();
             int at = free.First(h => free.Count(t => t != h && CoverageRules.Within(sim, h, t, 150)) >= 3); // a home with three free acres in a kiln's reach
             var house = new Building { Id = sim.State.Land.NextBuildingId++, Def = sim.Config.Game.Population.House, TileId = at }; // the test families come with no home
             sim.State.Land.Buildings.Add(house);
@@ -177,9 +180,9 @@ namespace Sim.Core.Tests
             {
                 int tile = -1;
                 foreach (Tile t in sim.State.Land.Tiles)
-                    if (BusinessRules.Place(sim, t.Id) == RejectReason.None && HouseRules.Place(sim, t.Id) == RejectReason.None && CoverageRules.Within(sim, at, t.Id, 150)) { tile = t.Id; break; }
+                    if (BusinessRules.Place(sim, t.Id) == RejectReason.None && HouseRules.HousesOn(sim, t.Id) == 0 && CoverageRules.Within(sim, at, t.Id, 150)) { tile = t.Id; break; }
                 Assert.That(tile, Is.GreaterThanOrEqualTo(0), "a tile in the kiln's reach of the home");
-                Kiln(sim, tile);
+                Kiln(sim, Uses.Zoned(sim, tile, Sim.Core.Town.Zone.Industrial));
                 made++;
             }
             Assert.That(SmokeRules.Sources(sim).Count, Is.EqualTo(3));
@@ -201,7 +204,7 @@ namespace Sim.Core.Tests
             Simulation plain = Township();
             Assert.That(with.Materials, Is.LessThan(ConstructionRules.Quote(plain, "family_house", BuildProject.Yours, 1).Materials), "bricks at cost, not at the trader's price");
             long cost = KilnRules.CostOf(sim, 2400), cash = b.Ledger.Cash, mine = sim.State.Ledger.Cash;
-            Ok(sim, new BuildFamilyHouse(sim.State.Clock.SimTime, FreeTile(sim, b.TileId)));
+            Ok(sim, new BuildFamilyHouse(sim.State.Clock.SimTime, FreeTile(sim, b.TileId, Sim.Core.Town.Zone.Residential)));
             Assert.That(b.Yard, Is.EqualTo(yard - 2400));
             Assert.That(b.KilnToBuilds, Is.EqualTo(2400));
             Assert.That(b.Ledger.Cash - cash, Is.EqualTo(cost), "your kiln is paid what the bricks cost it");

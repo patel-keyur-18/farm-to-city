@@ -106,7 +106,7 @@
 | [F14.3](features/F14.3-financial-statements.md) | Financial statements | E14 | 2 | Spec 019 (ADR 0078, 0101) | Done (Sprint 18) | US-137 | 10 |
 | [F15.1](features/F15.1-treasury-and-budget.md) | Treasury and budget | E15 | 3 | Spec 021 (to write, ADR 0107) | Backlog | US-138, US-139 | 13 |
 | [F15.2](features/F15.2-taxes-and-policies.md) | Taxes and policies | E15 | 3; 4A | Spec 022 (built in Sprint 21); 4A: spec 040 | Phase 3 done; US-308 to do | US-140, US-141; US-308 (Phase 4A, ADR 0226) | 13 + 3 |
-| [F15.3](features/F15.3-zoning-and-land-value.md) | Zoning and land value | E15 | 3; 4A | Spec 024 (built in Sprint 22); 4A: specs 036, 037, 043 | Phase 3 done; 4A to do | US-142, US-143, US-261; US-302, US-324, US-325, US-334 (Phase 4A, ADR 0226; spec 037 re-pointed US-325) | 16 + 26 |
+| [F15.3](features/F15.3-zoning-and-land-value.md) | Zoning and land value | E15 | 3; 4A | Spec 024 (built in Sprint 22); 4A: specs 036, 037, 043 | Phase 3 done; 4A to do | US-142, US-143, US-261; US-302, US-324, US-325, US-334 (Phase 4A, ADR 0226; spec 037 re-pointed US-325, ADR 0232 US-302) | 16 + 28 |
 | [F15.4](features/F15.4-utilities-and-construction.md) | Utilities and construction | E15 | 3; 4A | Spec 025 (built in Sprint 23, ADR 0125) | Done (Sprint 23) | US-144, US-145; US-315, US-330 (Phase 4A, ADR 0226) | 16 + 8 |
 | [F15.5](features/F15.5-roads-highway-and-hills.md) | Roads, highway and hills | E15 | 3; 4A | Specs 023 and 025 (US-253 built in Sprint 23; US-147 in Sprint 24) | In progress | US-146, US-147, US-253; US-301, US-306, US-309 (Phase 4A, ADR 0226) | 15 + 16 |
 | [F15.6](features/F15.6-civic-services-and-coverage.md) | Civic services and coverage | E15 | 3; 4A | Specs 023 and 026 (built in Sprints 22 and 24); 4A: specs 036, 043 | Phase 3 done; 4A to do | US-148, US-149; US-313, US-314 (Phase 4A, ADR 0226) | 11 + 10 |
@@ -120,9 +120,9 @@
 | [F17.2](features/F17.2-transport-and-logistics.md) | Transport and logistics | E17 | 4A | [Spec 039](../specs/039-roads-and-transport.md) (approved); US-328 moved to 4B (ADR 0231) | Backlog | US-161, US-307 | 12 |
 | [F17.3](features/F17.3-industry-and-pollution.md) | Industry and pollution | E17 | 4A | Spec 042 (to write, ADR 0226) | Backlog | US-162, US-312 | 13 |
 | [F18.1](features/F18.1-investments.md) | Investments | E18 | 4A (bonds), 4B (shares) | Spec 040 (ADR 0226); shares with 4B | Backlog | US-163 | 3 |
-| [F18.2](features/F18.2-elections-and-council-mood.md) | Elections and council mood | E18 | 4A | Spec 041 (to write, ADR 0226, 0227) | Backlog | US-164, US-310, US-311 | 19 |
+| [F18.2](features/F18.2-elections-and-council-mood.md) | Elections and council mood | E18 | 4A | Spec 041 (approved 2026-12-11) | Backlog | US-164, US-310, US-311 | 19 |
 | [F18.3](features/F18.3-town-identity-and-districts.md) | Town identity and districts | E18 | 4B | 4B's specs (ADR 0226) | Backlog | US-165 | 3 |
-| [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md) | Public debt and conflicts of interest | E18 | 4A | Specs 040, 041 (to write, ADR 0226) | Backlog | US-166, US-167 | 13 |
+| [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md) | Public debt and conflicts of interest | E18 | 4A | Specs 040, 041 (approved 2026-12-11) | Backlog | US-166, US-167 | 13 |
 | [F18.5](features/F18.5-trade-with-other-cities.md) | Trade with other cities | E18 | 4B | 4B's specs (ADR 0226) | Backlog | US-168 | 5 |
 | [F12.8](features/F12.8-town-businesses.md) | Town businesses | E12 | 4A | [Spec 038](../specs/038-township-employers.md) (approved); 043 (to write) | Backlog | US-304, US-305, US-316, US-317, US-319, US-329 | 38 |
 | [F10.4](features/F10.4-town-playtest-and-gate.md) | Town playtest and gate | E10 | 4A | ADR 0226 §15 | Backlog | US-332, US-336, US-337 | 9 |

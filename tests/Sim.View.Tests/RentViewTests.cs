@@ -21,6 +21,7 @@ namespace Sim.View.Tests
         }
 
         // AC-24: the card names the family, the rent and the market, what limits a raise and the choices with their effects; the market rise first.
+        // A row each, with one line of buttons under them (ADR 0233, US-339).
         [Test]
         public void RenewalCard()
         {
@@ -28,12 +29,14 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             CardVm card = LeaseViews.Card(ctx, x.Id, 0, 1);
             Assert.That(card.Title, Is.EqualTo("A lease is ending: Manoj's family"));
-            Assert.That(card.Text, Does.Contain("rented Family house 1 for a year at 1,900 coins a season").And.Contain("a rise is capped at 10% a year, so the most you can ask is 2,090"));
-            Assert.That(card.Buttons.Select(b => b.Id), Is.EqualTo(new[] { LeaseIds.Market, LeaseIds.Smaller, LeaseIds.Keep, LeaseIds.Later }));
-            Assert.That(card.Buttons[0].Label, Is.EqualTo("Raise to 2,090 (+10%)"));
-            Assert.That(card.Buttons[1].Label, Is.EqualTo("Raise to 1,995 (+5%)"));
-            Assert.That(card.Buttons[2].Label, Is.EqualTo("Keep it at 1,900"));
-            Assert.That(card.Buttons[0].Detail, Does.Contain("Applies if you don't answer"));
+            Assert.That(card.Text, Does.Contain("pays 1,900 coins a season for Family house 1").And.Contain("a rise is capped at 10% a year: at most 2,090"));
+            Assert.That(card.Choices.Select(b => b.Id), Is.EqualTo(new[] { LeaseIds.Market, LeaseIds.Smaller, LeaseIds.Keep }));
+            Assert.That(card.Buttons.Select(b => b.Id), Is.EqualTo(new[] { LeaseIds.Later }));
+            Assert.That(card.Choices.Select(b => b.Title), Is.EqualTo(new[] { "Raise to 2,090 (+10%)", "Raise to 1,995 (+5%)", "Keep it at 1,900" }));
+            Assert.That(card.Choices.Select(b => b.ButtonLabel), Is.All.EqualTo("Choose"));
+            Assert.That(card.Choices[0].Detail, Does.Contain("Applies if you don't answer"));
+            Assert.That(card.Choices.Select(b => b.Kind), Is.EqualTo(new[] { ActionKind.Primary, ActionKind.Secondary, ActionKind.Secondary }), "green happens by itself");
+            Assert.That(card.Wide, Is.True);
             Assert.That(card.Text, Does.Contain("5% of what they earn").Or.Contain("%"), "the burden at the most they'd pay");
 
             // Several at once: a counter and one button for all the rest.
@@ -45,9 +48,10 @@ namespace Sim.View.Tests
             // A family that can't bear a raise: the card says so and offers keep or lower.
             x.Income = 5_000_00;
             CardVm tight = LeaseViews.Card(ctx, x.Id, 0, 1);
-            Assert.That(tight.Text, Does.Contain("already pay 38% of it").And.Contain("a raise would not be fair now"));
-            Assert.That(tight.Buttons.Select(b => b.Id), Is.EqualTo(new[] { LeaseIds.Keep, LeaseIds.Lower, LeaseIds.Later }));
-            Assert.That(tight.Buttons[1].Label, Is.EqualTo("Lower to 1,805 (−5%)"));
+            Assert.That(tight.Text, Does.Contain("already pay 38% of").And.Contain("Their rent stays."));
+            Assert.That(tight.Choices.Select(b => b.Id), Is.EqualTo(new[] { LeaseIds.Keep, LeaseIds.Lower }));
+            Assert.That(tight.Buttons.Select(b => b.Id), Is.EqualTo(new[] { LeaseIds.Later }));
+            Assert.That(tight.Choices[1].Title, Is.EqualTo("Lower to 1,805 (−5%)"));
 
             // Not in its last season, or nothing to ask: no card.
             x.LeaseStart = LeaseRules.Season(sim);

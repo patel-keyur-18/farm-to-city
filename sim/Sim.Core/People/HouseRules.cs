@@ -64,6 +64,11 @@ namespace Sim.Core.People
             if (sim.State.Farm.CropOn(tileId) != null || Business.BusinessRules.On(sim, tileId) != null || Livestock.LivestockRules.SecondShedTile(sim) == tileId
                 || Farm.OrchardRules.Of(sim, tileId) != null)
                 return RejectReason.TileOccupied;
+            if (Town.LandUseRules.On(sim))
+            {
+                if (sim.State.Land.Parcels[tile.ParcelId].Zone != (int)Town.Zone.Residential) return RejectReason.WrongUse; // homes go on residential land (spec 036 §3.2)
+                if (Town.LandUseRules.TouchesIndustry(sim, tileId)) return RejectReason.BufferTouches;
+            }
             return HousesOn(sim, tileId) >= sim.Config.Game.Population.HousesPerAcre ? RejectReason.NoRoom : RejectReason.None;
         }
 
@@ -92,21 +97,25 @@ namespace Sim.Core.People
         /// </summary>
         internal static void CollectRent(Simulation sim, Household x)
         {
-            if (x.Rent <= 0) return;
+            Town.FlatRules.Charge(sim, x); // a family still away: what this season did not give it (spec 037 §3.3)
+            long cut = x.RentCut;
+            x.RentCut = 0;
+            long rent = System.Math.Max(0, x.Rent - cut);
+            if (rent <= 0) return;
             long t = sim.State.Clock.SimTime;
-            long setAside = System.Math.Max(0, System.Math.Min(x.Rent, x.Income - x.Food - x.Clothing - x.HealthCare - x.Schooling));
-            long fromSavings = x.Rent - setAside;
+            long setAside = System.Math.Max(0, System.Math.Min(rent, x.Income - x.Food - x.Clothing - x.HealthCare - x.Schooling));
+            long fromSavings = rent - setAside;
             if (fromSavings > x.Savings)
             {
                 x.RentBehind++;
-                if (!HouseholdRules.InBuildersHome(sim, x)) sim.Emit(new RentMissed(t, x.Id, x.Rent, x.RentBehind)); // a builder's tenant is the builder's worry, not your alert
+                if (!HouseholdRules.InBuildersHome(sim, x)) sim.Emit(new RentMissed(t, x.Id, rent, x.RentBehind)); // a builder's tenant is the builder's worry, not your alert
                 return;
             }
             x.Savings -= fromSavings;
             x.RentBehind = 0;
             if (HouseholdRules.InBuildersHome(sim, x)) return; // paid to the builder: you receive nothing (spec 024 §3.3)
-            sim.State.Ledger.Post(t, sim.Period, "ledger.rent", "household:" + x.Id, new Posting(Account.Cash, x.Rent), new Posting(Account.RentReceived, -x.Rent));
-            sim.Emit(new RentPaid(t, x.Id, x.Rent));
+            sim.State.Ledger.Post(t, sim.Period, "ledger.rent", "household:" + x.Id, new Posting(Account.Cash, rent), new Posting(Account.RentReceived, -rent));
+            sim.Emit(new RentPaid(t, x.Id, rent));
         }
 
         /// <summary>
@@ -125,8 +134,11 @@ namespace Sim.Core.People
                 sim.State.Ledger.Post(t, period, "ledger.houseSeized", "building:" + b.Id, new Posting(Account.Cash, book),
                     new Posting(Account.AccumulatedDepreciation, b.Depreciated), new Posting(Account.Buildings, -b.Cost));
                 raised += book;
-                Household x = sim.State.Citizens.Households.Find(h => h.HomeId == b.Id);
-                if (x != null) Evict(sim, x, LeaveReason.LandTaken);
+                foreach (Household x in sim.State.Citizens.Households.ToArray())
+                {
+                    if (x.HomeId == b.Id) Evict(sim, x, LeaveReason.LandTaken);
+                    else if (x.AwayHomeId == b.Id) { x.AwayHomeId = 0; x.AwayFlat = 0; } // a lodger goes on to relatives
+                }
                 Town.UpgradeRules.Cancel(sim, b.Id);
                 land.Buildings.Remove(b);
                 LandSystem.SetOccupied(sim, b.TileId, false);

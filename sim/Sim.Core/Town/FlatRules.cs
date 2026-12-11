@@ -1,0 +1,216 @@
+using System.Collections.Generic;
+using Sim.Core.Commands;
+using Sim.Core.Definitions;
+using Sim.Core.Events;
+using Sim.Core.Finance;
+using Sim.Core.Land;
+using Sim.Core.Maths;
+using Sim.Core.People;
+
+namespace Sim.Core.Town
+{
+    /// <summary>
+    /// The pucca house as flats (US-303, spec 037 §3.1–§3.4, ADR 0235): the homes a building holds, which is free, a flat's rent, the move out
+    /// while a home is worked on, and dividing or joining. A building holds one home (flat number 0) unless it is divided.
+    /// </summary>
+    public static class FlatRules
+    {
+        public static HomesDef Def(Simulation sim) { return sim.Config.Game.Town?.Homes; }
+
+        /// <summary>A pucca house let by the flat.</summary>
+        public static bool Divided(Building b) { return b.Pucca && b.Layout != HouseLayout.OneFamily; }
+
+        /// <summary>The homes a building holds, and the flat number of the i-th: 1 and 2 on the ground floor, 3 and 4 on the first.</summary>
+        public static int Homes(Building b) { return b.Layout == HouseLayout.Flats ? 4 : b.Layout == HouseLayout.ShopHouse ? 2 : 1; }
+        public static int FlatNumber(Building b, int i) { return b.Layout == HouseLayout.Flats ? i + 1 : b.Layout == HouseLayout.ShopHouse ? i + 3 : 0; }
+
+        public static bool Ground(int flat) { return flat <= 2; }
+
+        /// <summary>The household whose home a flat is (flat 0: whoever has the house), or null.</summary>
+        public static Household In(Simulation sim, Building b, int flat)
+        {
+            if (sim.State.Citizens == null) return null;
+            foreach (Household x in sim.State.Citizens.Households)
+                if (x.HomeId == b.Id && (flat == 0 || x.Flat == flat)) return x;
+            return null;
+        }
+
+        private static bool Taken(Simulation sim, Building b, int flat)
+        {
+            foreach (Household x in sim.State.Citizens.Households)
+                if (x.HomeId == b.Id && (flat == 0 || x.Flat == flat) || x.AwayHomeId == b.Id && (flat == 0 || x.AwayFlat == flat)) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// The lowest-numbered free flat of a house (0 for a whole house that stands empty), or −1: none is free, or the house is being worked on.
+        /// With <paramref name="keepOffer"/>, a house offered to a hand keeps one back for him (spec 014 §3.13).
+        /// </summary>
+        public static int FreeFlat(Simulation sim, Building b, bool keepOffer = true)
+        {
+            if (sim.State.Citizens == null || UpgradeRules.Underway(sim, b.Id) != null) return -1;
+            bool keep = keepOffer && b.Id == sim.State.Citizens.OfferHouseId;
+            for (int i = 0; i < Homes(b); i++)
+            {
+                int flat = FlatNumber(b, i);
+                if (Taken(sim, b, flat)) continue;
+                if (!keep) return flat;
+                keep = false;
+            }
+            return -1;
+        }
+
+        /// <summary>An elder or a baby under 2 takes a ground-floor flat first (spec 037 §3.2).</summary>
+        public static bool NeedsGround(Simulation sim, Household x)
+        {
+            foreach (long id in x.Members)
+            {
+                Citizen c = sim.State.Citizens.Citizen(id);
+                if (HouseholdRules.IsElder(sim, c) || CitizenRules.Age(sim, c) < 2) return true;
+            }
+            return false;
+        }
+
+        // ---- rent ----
+
+        /// <summary>A flat's market rent on an acre: the base, 8% more upstairs, × the place × prices, to a whole coin.</summary>
+        public static long Rent(Simulation sim, int tileId, int flat)
+        {
+            HomesDef d = Def(sim);
+            long rent = Market.MarketRules.Indexed(sim, d.FlatBaseRent);
+            if (!Ground(flat)) rent = Money.MulRate(rent, Fixed.One + d.FirstFloorPremium);
+            return Money.MulRate(rent, LeaseRules.Place(sim, tileId)) / Money.Coin * Money.Coin;
+        }
+
+        /// <summary>The market rent of one home in a house: a flat's, or the whole house's.</summary>
+        public static long HomeRent(Simulation sim, Building b, int flat)
+        {
+            return Divided(b) ? Rent(sim, b.TileId, flat) : LeaseRules.MarketRent(sim, b.TileId, b.Pucca);
+        }
+
+        // ---- the move out while a home is worked on (§3.3) ----
+
+        /// <summary>The works begin: the house's families, and anyone lodging there, go to an empty home of the same owner, else to relatives.</summary>
+        internal static void MoveOut(Simulation sim, long buildingId)
+        {
+            Building b = sim.State.Land.Buildings.Find(y => y.Id == buildingId);
+            if (b == null || sim.State.Citizens == null) return;
+            foreach (Household x in sim.State.Citizens.Households)
+            {
+                bool lodger = x.AwayHomeId == b.Id;
+                if (!lodger && (x.HomeId != b.Id || x.Away)) continue;
+                if (lodger) Charge(sim, x);
+                Lodge(sim, x, b);
+            }
+        }
+
+        /// <summary>Where a family would lodge while <paramref name="worked"/> is worked on: the first empty home of the same owner, or null for relatives.</summary>
+        public static Building LodgingFor(Simulation sim, Household x, Building worked, out int flat)
+        {
+            flat = 0;
+            foreach (Building h in sim.State.Land.Buildings)
+            {
+                if (!HouseRules.IsHouse(sim, h) || h.Builders != worked.Builders || h.Id == worked.Id || h.Id == x.HomeId) continue;
+                int free = FreeFlat(sim, h);
+                if (free < 0) continue;
+                flat = free;
+                return h;
+            }
+            return null;
+        }
+
+        private static void Lodge(Simulation sim, Household x, Building worked)
+        {
+            long t = sim.State.Clock.SimTime;
+            x.AwayHomeId = 0; // not counted anywhere while the search runs
+            Building temp = LodgingFor(sim, x, worked, out int flat);
+            x.AwayHomeId = temp?.Id ?? 0;
+            x.AwayFlat = flat;
+            x.AwaySince = t;
+            x.MovedSeason = LeaseRules.Season(sim);
+            sim.Emit(new HouseholdMovedOut(t, x.Id, x.AwayHomeId, !worked.Builders));
+        }
+
+        /// <summary>
+        /// Counts the rent a family away will not be asked for since it was last counted: the lower of the two rents in a home of yours, nothing
+        /// with relatives (§3.3).
+        /// </summary>
+        internal static void Charge(Simulation sim, Household x)
+        {
+            if (!x.Away) return;
+            long t = sim.State.Clock.SimTime;
+            if (x.Rent > 0)
+            {
+                Building temp = x.AwayHomeId > 0 ? sim.State.Land.Buildings.Find(y => y.Id == x.AwayHomeId) : null;
+                long paid = temp == null ? 0 : System.Math.Min(x.Rent, HomeRent(sim, temp, x.AwayFlat));
+                x.RentCut += Money.MulRate(x.Rent - paid, Fixed.FromRatio(t - x.AwaySince, sim.Clock.SecondsPerSeason));
+            }
+            x.AwaySince = t;
+        }
+
+        /// <summary>
+        /// The works are done: the families come back, the one household taking ground flat 1 or the whole house. After a divide it is never
+        /// charged for rooms taken away (ADR 0235): its rent drops to its flat's, for the rest of this season and the lease.
+        /// </summary>
+        internal static void MoveBack(Simulation sim, Building b, bool divided)
+        {
+            if (sim.State.Citizens == null) return;
+            long t = sim.State.Clock.SimTime;
+            int i = 0;
+            foreach (Household x in sim.State.Citizens.Households)
+            {
+                if (x.HomeId != b.Id) continue;
+                bool away = x.Away;
+                if (away)
+                {
+                    Charge(sim, x);
+                    x.AwayHomeId = -1;
+                    x.AwayFlat = 0;
+                    x.AwaySince = 0;
+                }
+                x.Flat = FlatNumber(b, i++);
+                if (divided && Divided(b))
+                {
+                    long flat = Rent(sim, b.TileId, x.Flat), season = sim.Clock.SecondsPerSeason;
+                    if (x.Rent > flat) x.RentCut += Money.MulRate(x.Rent - flat, Fixed.FromRatio(season - t % season, season));
+                    if (x.LeaseRent > flat) x.LeaseRent = flat;
+                }
+                if (away) sim.Emit(new HouseholdMovedBack(t, x.Id, b.Id));
+            }
+        }
+
+        // ---- divide and join (§3.3) ----
+
+        public static BuildQuote DivideQuote(Simulation sim) { return ConstructionRules.Quote(sim, UpgradeDef.Divide, BuildProject.Yours, 1); }
+
+        /// <summary>Why a house can't take this layout, or None. The shop-house comes with US-324.</summary>
+        public static RejectReason CanSetLayout(Simulation sim, long buildingId, HouseLayout layout)
+        {
+            if (!UpgradeRules.On(sim) || Def(sim) == null) return RejectReason.NoTownship;
+            Building b = sim.State.Land.Buildings.Find(y => y.Id == buildingId);
+            if (b == null || !HouseRules.IsHouse(sim, b)) return RejectReason.UnknownBuilding;
+            if (b.Builders) return RejectReason.NotOwned;
+            if (layout == HouseLayout.ShopHouse || !b.Pucca || b.Layout == layout || UpgradeRules.Underway(sim, b.Id) != null) return RejectReason.NotOffered;
+            Parcel p = sim.State.Land.Parcels[sim.State.Land.Tiles[b.TileId].ParcelId];
+            if (p.Locked) return p.LockReason;
+            int households = 0;
+            foreach (Household x in sim.State.Citizens.Households) if (x.HomeId == b.Id) households++;
+            return households > 1 ? RejectReason.HouseOccupied : RejectReason.None;
+        }
+
+        internal static CommandResult SetLayout(Simulation sim, long buildingId, HouseLayout layout)
+        {
+            RejectReason r = CanSetLayout(sim, buildingId, layout);
+            if (r != RejectReason.None) return CommandResult.Reject(r);
+            Building b = sim.State.Land.Buildings.Find(y => y.Id == buildingId);
+            BuildQuote q = DivideQuote(sim);
+            long cost = q.Total;
+            if (!sim.State.Ledger.CanAfford(cost)) return CommandResult.Reject(RejectReason.InsufficientFunds);
+            long t = sim.State.Clock.SimTime;
+            sim.State.Ledger.Post(t, sim.Period, "ledger.convertHouse", "house:" + b.Id, new Posting(Account.Buildings, cost), new Posting(Account.Cash, -cost));
+            b.Cost += cost;
+            ConstructionRules.Start(sim, UpgradeDef.Divide, BuildProject.Yours, b.TileId, 1, -1, q, cost, b.Id, layout);
+            return CommandResult.Ok;
+        }
+    }
+}

@@ -174,6 +174,12 @@ namespace Sim.View.Views
             Opens = opens;
         }
 
+        /// <summary>The same action under another label, for a row's small button ("Build" for "Build a family house").</summary>
+        internal ActionVm As(string label, string disabledReason = null)
+        {
+            return new ActionVm(Id, label, null, Kind, Enabled && disabledReason == null, disabledReason ?? DisabledReason, _make, Opens);
+        }
+
         /// <summary>The command to execute now (null for an action that only opens a sheet).</summary>
         public Command Create(long at) { return _make == null ? null : _make(at); }
 
@@ -205,7 +211,7 @@ namespace Sim.View.Views
     public sealed class LineVm
     {
         public string Label { get; }
-        public string Value { get; }
+        public string Value { get; internal set; }
 
         /// <summary>A string key for a Why? sheet behind the value, or null.</summary>
         public string WhyKey { get; }

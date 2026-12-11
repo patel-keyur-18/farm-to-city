@@ -31,7 +31,7 @@ namespace Sim.View.Views
             return x.Members.Count == 1 ? ctx.Strings.Get("hand.homeAlone") : Household(ctx, x);
         }
 
-        /// <summary>"Hut 1" or "Family house 2": numbered as the People sheet numbers them, in building order.</summary>
+        /// <summary>"Hut 1", "Family house 2" or "Pucca house 2": numbered as the People sheet numbers them, in building order.</summary>
         public static string Home(ViewContext ctx, long buildingId)
         {
             Simulation sim = ctx.Sim;
@@ -45,7 +45,7 @@ namespace Sim.View.Views
                 n++;
                 if (b.Id == buildingId) break;
             }
-            return ctx.Strings.Get(house ? "town.houseN" : "people.hutN", "n", ctx.Fmt.Integer(n));
+            return ctx.Strings.Get(house ? home.Pucca ? "town.puccaN" : "town.houseN" : "people.hutN", "n", ctx.Fmt.Integer(n));
         }
 
         /// <summary>A card portrait: a hand's own, else by stage and gender (the map's looks, ADR 0067).</summary>
@@ -303,11 +303,18 @@ namespace Sim.View.Views
             foreach (Household x in Sorted(sim, sort)) vm.Lines.Add(Row(ctx, x));
             foreach (Building b in sim.State.Land.Buildings)
             {
-                if (!HouseRules.IsHouse(sim, b) || town.Households.Exists(x => x.HomeId == b.Id)) continue;
-                vm.Lines.Add(new LineVm(TownWords.Home(ctx, b.Id), s.Get("town.houseEmpty")) { Icon = "family_house", Note = s.Get("town.houseEmptyNote") });
+                if (!HouseRules.IsHouse(sim, b)) continue;
+                int free = 0;
+                for (int i = 0; i < Sim.Core.Town.FlatRules.Homes(b); i++)
+                {
+                    int flat = Sim.Core.Town.FlatRules.FlatNumber(b, i);
+                    if (Sim.Core.Town.FlatRules.In(sim, b, flat) == null && !town.Households.Exists(x => x.AwayHomeId == b.Id && x.AwayFlat == flat)) free++;
+                }
+                if (free == 0 || Sim.Core.Town.UpgradeRules.Underway(sim, b.Id) != null) continue;
+                vm.Lines.Add(new LineVm(TownWords.Home(ctx, b.Id), Sim.Core.Town.FlatRules.Divided(b) ? s.Plural("town.flatsEmpty", free) : s.Get("town.houseEmpty")) { Icon = "family_house", Note = s.Get("town.houseEmptyNote") });
             }
             foreach (Construction c in town.Constructions)
-                vm.Lines.Add(new LineVm(s.Get("town.houseBuilding"), BuildingSheet.HouseValue(ctx, c)) { Icon = "family_house_building" });
+                vm.Lines.Add(new LineVm(s.Get(c.Pucca ? "town.puccaBuilding" : "town.houseBuilding"), BuildingSheet.HouseValue(ctx, c)) { Icon = "family_house_building" });
             return vm;
         }
 
@@ -380,7 +387,7 @@ namespace Sim.View.Views
             var vm = new SheetVm
             {
                 Icon = TownWords.Portrait(ctx, sim.State.Citizens.Citizen(x.Members[0])), Title = TownWords.Household(ctx, x),
-                Subtitle = s.Get("household.subtitle", "home", TownWords.Home(ctx, x.HomeId), "people", s.Plural("town.people", x.Members.Count)),
+                Subtitle = s.Get("household.subtitle", "home", FlatViews.Where(ctx, x), "people", s.Plural("town.people", x.Members.Count)),
             };
             if (x.Members.Count > 1) vm.Lines.Add(new LineVm(null, null) { Tree = Tree(ctx, x) });
 
@@ -393,6 +400,8 @@ namespace Sim.View.Views
                 line.Action = ActionVm.Open("citizen:" + c.Id, s.Get("action.see"), new SheetRequest("Citizen", c.Id));
                 vm.Lines.Add(line);
             }
+
+            if (x.Away) vm.Lines.Add(new LineVm(s.Get("away.now"), s.Get(x.AwayHomeId == 0 ? "away.nowRelatives" : "away.nowYours"), FlatViews.AwayWhy, x.Id));
 
             vm.Lines.Add(LineVm.Header(s.Get("household.money")));
             vm.Lines.Add(new LineVm(s.Get("household.income"), ctx.Fmt.Coins(x.Income), "household.income", x.Id));
@@ -532,7 +541,7 @@ namespace Sim.View.Views
                 if (mine)
                     vm.Lines.Add(new LineVm(s.Get("citizen.home"), FamilyCard.LivesWith(ctx), "home", sim.State.Farm.Founder.HomeStep) { Opens = new SheetRequest("Founder", 0) });
                 else if (home != null)
-                    vm.Lines.Add(new LineVm(s.Get("citizen.home"), TownWords.Home(ctx, home.HomeId) + " · " + TownWords.LivesWith(ctx, home), "household.home", home.Id)
+                    vm.Lines.Add(new LineVm(s.Get("citizen.home"), FlatViews.Where(ctx, home) + " · " + TownWords.LivesWith(ctx, home), "household.home", home.Id)
                         { Opens = new SheetRequest("Household", home.Id) });
                 if (!mine) // your family's work is its own section below
                 {
@@ -664,6 +673,11 @@ namespace Sim.View.Views
 
         public static ActionVm Confirm(ViewContext ctx, int tileId)
         {
+            if (FlatViews.Chooses(ctx.Sim)) // a family house or a pucca one: the sheet asks (US-303)
+            {
+                string reason = ReasonFor(ctx, tileId);
+                return new ActionVm("buildHere", ctx.Strings.Get("action.buildHere"), null, ActionKind.Primary, reason == null, reason, null, new SheetRequest(FlatViews.BuildKind, tileId));
+            }
             return ActionVm.Checked(ctx, "buildHere", ctx.Strings.Get("action.buildHere"), ctx.Fmt.Coins(TownSheet.HouseCost(ctx.Sim)), ActionKind.Primary, at => new BuildFamilyHouse(at, tileId));
         }
 
@@ -752,20 +766,60 @@ namespace Sim.View.Views
             foreach (Building b in sim.State.Land.Buildings)
             {
                 if (!HouseRules.IsHouse(sim, b) || b.TileId != tileId) continue;
+                if (Sim.Core.Town.FlatRules.Divided(b))
+                {
+                    FlatViews.HouseRows(ctx, vm, b); // let by the floor (US-303)
+                    continue;
+                }
                 Household x = sim.State.Citizens.Households.Find(h => h.HomeId == b.Id);
                 var line = new LineVm(TownWords.Home(ctx, b.Id), x == null ? s.Get("town.houseEmpty") : TownWords.Household(ctx, x)) { Icon = "family_house" };
                 if (x != null) line.Action = ActionVm.Open("household:" + x.Id, s.Get("action.see"), new SheetRequest("Household", x.Id));
-                else line.Note = s.Get("town.houseEmptyNote");
-                vm.Lines.Add(line);
+                else if (Sim.Core.Town.UpgradeRules.Underway(sim, b.Id) == null) line.Note = s.Get("town.houseEmptyNote"); // nobody moves into a home under works
+                if (x == null || !x.Away) vm.Lines.Add(line);
                 UpgradeSheet.Rows(ctx, vm, b); // pucca: the offer, why not, or the work under way (US-152)
+                FlatViews.AwayRows(ctx, vm, b); // who is away from it while it is worked on, or lodging in it
             }
             foreach (Construction c in sim.State.Citizens.Constructions)
                 if (c.TileId == tileId)
                 {
-                    vm.Lines.Add(new LineVm(s.Get("town.houseBuilding"), BuildingSheet.HouseValue(ctx, c)) { Icon = "family_house_building" });
+                    vm.Lines.Add(new LineVm(s.Get(c.Pucca ? "town.puccaBuilding" : "town.houseBuilding"), BuildingSheet.HouseValue(ctx, c)) { Icon = "family_house_building" });
                     Sim.Core.Town.BuildProject site = BuildingSheet.Of(sim, c);
                     if (site != null) BuildingSheet.Site(ctx, vm, site);
                 }
+        }
+
+        public const string CostWhy = "familyHouse";
+
+        /// <summary>The Why? of a family house on an acre: what it costs and what it would let for there.</summary>
+        internal static WhyVm WhyCost(ViewContext ctx, long tileId)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            var vm = new WhyVm { Title = s.Get("why.familyHouse.title"), Value = ctx.Fmt.Coins(TownSheet.HouseCost(sim)) };
+            vm.Rows.Add(new WhyRowVm(s.Get("why.familyHouse.rent"), ctx.Fmt.Coins(Sim.Core.People.LeaseRules.MarketRent(sim, (int)tileId))));
+            vm.Rows.Add(new WhyRowVm(s.Get("why.familyHouse.text"), null));
+            vm.Footnote = s.Get("why.householdRent.lesson");
+            return vm;
+        }
+
+        /// <summary>
+        /// Family house as a row with its own button on an empty field (ADR 0233): from the Hamlet, on any field you own, bought or inherited. From the
+        /// Township homes go on Homes land, so a bought field says the next step and the inherited acres, which never change use, show no row.
+        /// </summary>
+        public static LineVm Row(ViewContext ctx, int tileId)
+        {
+            Simulation sim = ctx.Sim;
+            if (sim.State.Citizens == null || sim.Config.Game.Population == null || !HouseRules.Unlocked(sim)) return null;
+            int parcelId = sim.State.Land.Tiles[tileId].ParcelId;
+            Parcel parcel = sim.State.Land.Parcels[parcelId];
+            string next = null;
+            if (Sim.Core.Town.LandUseRules.On(sim) && Sim.Core.Town.LandUseRules.UseOf(sim, parcelId) != Sim.Core.Town.Zone.Residential)
+            {
+                if (parcel.Protected) return null;
+                next = ctx.Strings.Get(parcel.InPlan ? "house.needsHomes" : "house.needsPlan");
+            }
+            ActionVm build = BuildHere(ctx, tileId);
+            return new LineVm(ctx.Strings.Get("house.row"), build.Detail, CostWhy, tileId) { Action = build.As(ctx.Strings.Get("action.build"), next) };
         }
 
         /// <summary>
@@ -773,6 +827,18 @@ namespace Sim.View.Views
         /// the price but not the down payment, "With a home loan" in its place (ADR 0071, as the placement bar).
         /// </summary>
         internal static ActionVm BuildHere(ViewContext ctx, int tileId)
+        {
+            if (FlatViews.Chooses(ctx.Sim)) // the kind is chosen first (US-303)
+            {
+                string reason = HousePlacement.ReasonFor(ctx, tileId);
+                return new ActionVm("buildHome", ctx.Strings.Get("buildHome.title"), ctx.Strings.Get("buildHome.from", "cost", ctx.Fmt.Coins(TownSheet.HouseCost(ctx.Sim))), ActionKind.Secondary, reason == null, reason, null,
+                    new SheetRequest(FlatViews.BuildKind, tileId));
+            }
+            return BuildKutcha(ctx, tileId);
+        }
+
+        /// <summary>A family house for cash, or with the home loan when cash is short.</summary>
+        internal static ActionVm BuildKutcha(ViewContext ctx, int tileId)
         {
             ActionVm cash = ActionVm.Checked(ctx, "buildHouse", ctx.Strings.Get("town.buildHouse"), ctx.Fmt.Coins(TownSheet.HouseCost(ctx.Sim)), ActionKind.Secondary,
                 at => new BuildFamilyHouse(at, tileId));

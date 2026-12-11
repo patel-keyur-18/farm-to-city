@@ -38,7 +38,10 @@ namespace Game.Presentation.Ui
             UiKit.Padding(_chooser, 4, 16);
             _chooser.style.position = Position.Absolute;
             _chooser.style.right = 196; _chooser.style.bottom = 196;
-            _chooser.style.width = 640;
+            // Two columns once there are six: one column runs off the top at 125% text (ADR 0233).
+            bool two = choices.Count > 5;
+            _chooser.style.width = two ? 1280 : 640;
+            if (two) { _chooser.style.flexDirection = FlexDirection.Row; _chooser.style.flexWrap = Wrap.Wrap; _chooser.style.justifyContent = Justify.SpaceBetween; }
             foreach (OverlayChoiceVm c in choices)
             {
                 OverlayChoiceVm choice = c;
@@ -46,6 +49,7 @@ namespace Game.Presentation.Ui
                 row.style.flexDirection = FlexDirection.Row;
                 row.style.alignItems = Align.Center;
                 row.style.marginTop = 6;
+                if (two) row.style.width = 600;
                 row.style.backgroundColor = UiKit.Sand;
                 UiKit.Radius(row, 26);
                 UiKit.Border(row, 4, UiKit.SandDark);
@@ -53,7 +57,7 @@ namespace Game.Presentation.Ui
                 UiKit.Padding(row, 2, 14);
                 VisualElement swatch = new VisualElement { pickingMode = PickingMode.Ignore };
                 swatch.style.width = 46; swatch.style.height = 46; swatch.style.flexShrink = 0;
-                swatch.style.backgroundColor = OverlayColours.Step(c.Kind, 2, !c.Muted);
+                swatch.style.backgroundColor = OverlayColours.Step(c.Kind, c.Kind == OverlayKind.LandUse ? 4 : 2, !c.Muted); // land use: violet, not the land value's amber
                 UiKit.Radius(swatch, 14);
                 UiKit.Border(swatch, 3, UiKit.C("swatchEdge"));
                 row.Add(swatch);

@@ -30,58 +30,73 @@ namespace Sim.View.Tests
 
         private static void Waiting(Simulation sim, int n) { typeof(TownshipState).GetProperty("TurnedAway").GetSetMethod(true).Invoke(sim.State.Township, new object[] { n }); }
 
-        // Before the Township an empty field has no zone rows and no button; from it, the rows and Offer to builders; the inherited acres never.
+        private static string[] Bottom(SheetVm vm) { return vm.Actions.Select(a => a.Id).ToArray(); }
+
+        // Before the Township an empty field has no Use row; from it, a bought field has Use, Lease out and Family house rows with their own
+        // buttons and one line of farm work at the bottom (ADR 0233); the inherited acres never change use and show no house row.
         [Test]
         public void FieldRows()
         {
             Simulation before = Situations.Town();
             Assert.That(ZoningRules.On(before), Is.False);
-            Tile inherited = before.State.Land.Tiles.First(t => t.Terrain == Terrain.Farm && before.State.Land.Parcels[t.ParcelId].Protected && !before.State.Farm.CropOn(t.Id)?.Equals(null) != false && !before.State.Land.Tiles[t.Id].Occupied);
-            Assert.That(FieldSheets.ForTile(ViewKit2.Context(before), inherited.Id).Actions.Any(a => a.Id == "zone"), Is.False);
+            Tile inherited = before.State.Land.Tiles.First(t => t.Terrain == Terrain.Farm && before.State.Land.Parcels[t.ParcelId].Protected && before.State.Farm.CropOn(t.Id) == null && !t.Occupied);
+            SheetVm early = FieldSheets.ForTile(ViewKit2.Context(before), inherited.Id);
+            Assert.That(early.Lines.Any(l => l.Label == "Use"), Is.False);
+            Assert.That(early.Lines.Single(l => l.Label == "Family house").Action.Label, Is.EqualTo("Build"), "inherited or bought, before the Township");
+            Assert.That(Bottom(early), Is.EqualTo(new[] { "sow", "orchard" }));
 
             Simulation sim = Township();
             string id = Bought(sim);
             ViewContext ctx = ViewKit2.Context(sim);
             ulong hash = sim.State.ComputeHash();
             SheetVm vm = FieldSheets.ForTile(ctx, Tile(sim, id));
-            int acres = ZoningRules.HomeTiles(sim, sim.Config.Game.Map.IndexOfParcel(id)).Count;
-            Assert.That(vm.Lines.Single(l => l.Label == "Zoned for").Value, Is.EqualTo("Farming · " + ctx.Strings.Plural("land.acres", acres)));
+            int acres = sim.Config.Game.Map.Parcels[sim.Config.Game.Map.IndexOfParcel(id)].Tiles.Count;
+            Assert.That(vm.Lines.Take(3).Select(l => l.Label), Is.EqualTo(new[] { "Use", "Lease out", "Family house" }));
+            Assert.That(vm.Lines[0].Value, Does.StartWith("Farmland · " + ctx.Strings.Plural("land.acres", acres)));
+            Assert.That(vm.Lines[0].Action.Label, Is.EqualTo("Change"));
+            Assert.That(vm.Lines[2].Action.Enabled, Is.False);
+            Assert.That(vm.Lines[2].Action.DisabledReason, Is.EqualTo(sim.State.Land.Parcels[sim.Config.Game.Map.IndexOfParcel(id)].InPlan ? "Change its use to Homes first" : "Widen the town plan first"));
+            Assert.That(Bottom(vm), Is.EqualTo(new[] { "sow", "orchard" }), "one line of farm work");
             Assert.That(vm.Lines.Any(l => l.Label == "Land value of this acre"), Is.True);
-            ActionVm zone = vm.Actions.Single(a => a.Id == "zone");
-            Assert.That(zone.Label, Is.EqualTo("Offer to builders"));
-            Assert.That(vm.Actions.Any(a => a.Id == "unzone"), Is.False);
             Assert.That(sim.State.ComputeHash(), Is.EqualTo(hash));
 
-            Tile own = sim.State.Land.Tiles.First(t => sim.State.Land.Parcels[t.ParcelId].Protected && t.Terrain == Terrain.Farm && !t.Occupied);
-            Assert.That(FieldSheets.ForTile(ctx, own.Id).Actions.Any(a => a.Id == "zone"), Is.False, "inherited land is never sold");
+            Tile own = sim.State.Land.Tiles.First(t => sim.State.Land.Parcels[t.ParcelId].Protected && t.Terrain == Terrain.Farm && !t.Occupied && sim.State.Farm.CropOn(t.Id) == null);
+            SheetVm family = FieldSheets.ForTile(ctx, own.Id);
+            Assert.That(family.Lines.Any(l => l.Label == "Use" || l.Label == "Family house"), Is.False, "inherited land never changes use");
         }
 
-        // The offer card, the zoned sheet with the families waiting, and taking it back.
+        // The Change use sheet (a row a use, nothing at the bottom), the fee card, the Homes sheet with the families waiting, and taking it back.
         [Test]
         public void ZoneCardAndSheet()
         {
             Simulation sim = Township();
             string id = Bought(sim);
-            ViewContext ctx = ViewKit2.Context(sim);
             int pid = sim.Config.Game.Map.IndexOfParcel(id);
+            sim.State.Land.Parcels[pid].InPlan = true;
+            ViewContext ctx = ViewKit2.Context(sim);
+
+            SheetVm uses = ZoningViews.UseSheet(ctx, pid);
+            Assert.That(uses.Actions, Is.Empty);
+            Assert.That(uses.Lines.Select(l => l.Label), Does.Contain("Homes").And.Contain("Shops").And.Contain("Industry"));
+            Assert.That(uses.Lines.Where(l => l.Action != null && !l.Action.Enabled).All(l => l.Action.DisabledReason.Length > 0), Is.True);
+
             ConfirmCardVm card = ConfirmCards.For(ctx, new ZoneParcel(ctx.Now, id));
-            Assert.That(card.Title, Is.EqualTo("Offer to builders?"));
+            Assert.That(card.Title, Is.EqualTo("Use this land for homes?"));
             Assert.That(card.Hold, Is.False);
-            Assert.That(card.Reassure, Is.True);
-            Assert.That(card.Rows.Select(r => r.Label), Is.EqualTo(new[] { "Its land value today", "A builder buys it when", "You receive then" }));
-            Assert.That(card.Rows[1].Value, Is.EqualTo(ctx.Strings.Plural("confirm.ZoneParcel.families", ZoningRules.Need(sim, pid))));
-            Assert.That(card.Rows[2].Value, Is.EqualTo(ctx.Fmt.Coins(LandRules.ParcelPrice(sim, sim.State.Land.Parcels[pid]))));
-            Assert.That(card.CashChange, Is.EqualTo(0), "nothing is paid by you");
+            long fee = ZoningRules.Fee(sim, pid, Zone.Residential);
+            Assert.That(card.CashChange, Is.EqualTo(-fee));
+            Assert.That(card.Rows.Select(r => r.Value), Is.EqualTo(new[] { ctx.Fmt.Coins(LandRules.ParcelPrice(sim, sim.State.Land.Parcels[pid])), ctx.Fmt.Coins(fee), ctx.Fmt.Coins(sim.State.Ledger.Cash - fee) }));
+            Assert.That(card.GoLabel, Does.Contain(ctx.Fmt.Coins(fee)));
+            Assert.That(card.SafeLabel, Is.EqualTo("Keep farmland"));
 
             Ok(sim, new ZoneParcel(sim.State.Clock.SimTime, id));
             Waiting(sim, 2);
             ctx = ViewKit2.Context(sim);
             SheetVm vm = FieldSheets.ForTile(ctx, Tile(sim, id));
-            Assert.That(vm.Lines.Single(l => l.Label == "Zoned for").Value, Does.StartWith("Houses"));
+            Assert.That(vm.Lines[0].Value, Does.StartWith("Homes"));
+            Assert.That(vm.Lines.Single(l => l.Label == "Family house").Action.DisabledReason, Is.Not.EqualTo("Change its use to Homes first"));
             Assert.That(vm.Lines.Single(l => l.Label == "Families waiting for a home").Value, Is.EqualTo("2 of " + ZoningRules.Need(sim, pid)));
-            Assert.That(vm.Actions.Select(a => a.Id), Does.Contain("unzone"));
-            Assert.That(vm.Actions.Any(a => a.Id == "zone"), Is.False);
-            foreach (LineVm l in vm.Lines.Where(l => l.WhyKey != null))
+            foreach (LineVm l in vm.Lines.Concat(ZoningViews.UseSheet(ctx, pid).Lines).Where(l => l.WhyKey != null))
             {
                 WhyVm why = WhyView.Build(ctx, l.WhyKey, l.WhyId);
                 Assert.That(why, Is.Not.Null, l.Label);
@@ -90,8 +105,14 @@ namespace Sim.View.Tests
             WhyVm waiting = WhyView.Build(ctx, ZoningViews.WaitingWhy, pid);
             Assert.That(waiting.Rows.Select(r => r.Label), Does.Contain("Road and water near it"));
             Assert.That(waiting.Rows.Single(r => r.Label == "A builder buys").Value, Is.EqualTo("at most 1 parcel a season"));
+            Assert.That(ConfirmCards.For(ctx, new ZoneParcel(ctx.Now, id, Zone.Commercial)), Is.Null, "between town uses nothing is paid");
             Ok(sim, new UnzoneParcel(sim.State.Clock.SimTime, id));
-            Assert.That(FieldSheets.ForTile(ViewKit2.Context(sim), Tile(sim, id)).Actions.Any(a => a.Id == "zone"), Is.True);
+            sim.State.Land.Parcels[pid].Zone = (int)Zone.Industrial; // an industrial plot lists what it still lacks, right under its use
+            SheetVm plot = FieldSheets.ForTile(ViewKit2.Context(sim), Tile(sim, id));
+            Assert.That(plot.Lines.Skip(1).Take(4).Select(l => l.Label), Is.EqualTo(new[] { "Ready to build?", "Road", "Water", "Power" }));
+            Assert.That(plot.Lines.Where(l => l.Label == "Road" || l.Label == "Water" || l.Label == "Power").All(l => l.Badge != null || l.Note != null), Is.True, "done, or the next step");
+            sim.State.Land.Parcels[pid].Zone = (int)Zone.Agricultural;
+            Assert.That(FieldSheets.ForTile(ViewKit2.Context(sim), Tile(sim, id)).Lines[0].Value, Does.StartWith("Farmland"));
         }
 
         // After a builder buys: the acre's sheet, the Town sheet's Builders section, the family's tag and rent, the For sale list and the away line.

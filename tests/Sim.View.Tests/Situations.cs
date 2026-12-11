@@ -277,7 +277,7 @@ namespace Sim.View.Tests
             Simulation sim = Township();
             SetCash(sim, 2_000_000 * 100);
             int tile = -1;
-            foreach (Tile t in sim.State.Land.Tiles) if (tile < 0 && BusinessRules.Place(sim, t.Id) == RejectReason.None && HouseRules.Place(sim, t.Id) == RejectReason.None) tile = t.Id;
+            foreach (Tile t in sim.State.Land.Tiles) if (tile < 0 && BusinessRules.Place(sim, t.Id) == RejectReason.None && HouseRules.HousesOn(sim, t.Id) == 0) tile = t.Id;
             Ok(sim, new FoundBusiness(T(sim), "brick_kiln", tile, 400_000 * 100, false));
             Hire(sim);
             var b = sim.State.Businesses.Businesses.Last();
@@ -606,8 +606,25 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>
+        /// A Town with its industrial estate open (spec 036 §3.5), land uses on: plot 1 bought with a brick kiln on it, plot 2 leased and empty,
+        /// plot 3 bought and empty, the rest free.
+        /// </summary>
+        public static Simulation Estate()
+        {
+            Simulation sim = ViewKit.NewGame(landUses: true, options: new SimOptions { DevCommandsEnabled = true });
+            for (int i = 0; i < 4; i++) Ok(sim, new DebugNextEra());
+            SetCash(sim, 5_000_000_00);
+            Ok(sim, new BuyEstatePlot(T(sim), "est1"));
+            Ok(sim, new FoundBusiness(T(sim), "brick_kiln", sim.Config.Game.Map.Parcels[sim.Config.Game.Map.IndexOfParcel("est1")].Tiles[0], 400_000_00, false));
+            Ok(sim, new LeaseEstatePlot(T(sim), "est2"));
+            Ok(sim, new BuyEstatePlot(T(sim), "est3"));
+            return sim;
+        }
+
         public static IEnumerable<Simulation> All()
         {
+            yield return Estate();
             yield return Rich();
             yield return Growing();
             yield return Ready();

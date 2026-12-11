@@ -138,7 +138,7 @@ namespace Sim.Core.People
         public static long MarketRentFor(Simulation sim, Household x)
         {
             Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
-            return home == null || !HouseRules.IsHouse(sim, home) ? 0 : MarketRent(sim, home.TileId, home.Pucca);
+            return home == null || !HouseRules.IsHouse(sim, home) ? 0 : Town.FlatRules.HomeRent(sim, home, x.Flat);
         }
 
         /// <summary>A household with a lease: in a family house with nobody working as your hand (the house is his pay otherwise).</summary>

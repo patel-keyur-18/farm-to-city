@@ -50,10 +50,47 @@ namespace Game.Editor
             Queue.Clear(); Seen.Clear(); Kinds.Clear(); Problems.Clear(); ProblemKeys.Clear();
             _opened = 0; _current = null;
             foreach (string kind in new[] { "Menu", "Store", "People", "Orders", "Money", "Businesses", BusinessHub.Kind, "Settings", "Equipment", "Land", "Hire" }) Enqueue(new SheetRequest(kind, 0));
+            // One acre of each sort the map can open: the field, yard and land sheets hang off a tap, not off a menu.
+            var sim = ((Sim.Core.Simulation)typeof(GameRoot).GetProperty("Sim", bf | BindingFlags.Public).GetValue(_root));
+            var sorts = new HashSet<string>();
+            foreach (var t in sim.State.Land.Tiles)
+            {
+                var parcel = sim.State.Land.Parcels[t.ParcelId];
+                string sort = t.Terrain + "/" + parcel.Owned + "/" + parcel.Protected + "/" + (sim.State.Farm.CropOn(t.Id) != null) + "/" + parcel.Zone + "/" + parcel.InPlan
+                    + "/" + string.Join(",", sim.State.Land.Buildings.FindAll(b => b.TileId == t.Id).ConvertAll(b => b.Def + ":" + b.Pucca + b.Layout)); // houses by kind and layout (US-303)
+                if (sorts.Add(sort)) Queue.Enqueue(new SheetRequest("Tile", t.Id));
+            }
             _running = true;
             _at = EditorApplication.timeSinceStartup + 0.5;
             EditorApplication.update += Step;
             return "started";
+        }
+
+        /// <summary>Checks the cards and the placing bar on screen now (they hang off events, not off a menu): a second line of buttons, a spill, a card taller than the screen.</summary>
+        public static string Popup(string name)
+        {
+            GameRoot root = UnityEngine.Object.FindFirstObjectByType<GameRoot>();
+            if (root == null) return "no GameRoot: enter play mode";
+            Problems.Clear(); ProblemKeys.Clear();
+            var safe = (VisualElement)typeof(GameRoot).GetField("_safeRoot", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(root);
+            VisualElement top = safe.panel.visualTree;
+            var open = new List<VisualElement>();
+            top.Query<VisualElement>().ForEach(e => { if (e.name == "Veil" || e.name == "AwayVeil" || e.name == "WhyVeil") open.Add(e); });
+            foreach (VisualElement veil in open)
+                foreach (VisualElement card in veil.Children())
+                {
+                    Check(name, card);
+                    card.Query<ScrollView>().ForEach(sv => // a sentence squeezed away to make room is as bad as one that spills
+                    {
+                        float all = sv.contentContainer.layout.height, shown = sv.contentViewport.layout.height;
+                        if (all > 0 && shown < Mathf.Min(all, 100f) - 3) Add("text squeezed away", name + " (" + shown.ToString("0") + " of " + all.ToString("0") + " px shown)");
+                        else if (all > shown + 5) Add("text scrolls", name + " (" + shown.ToString("0") + " of " + all.ToString("0") + " px shown)");
+                    });
+                    if (card.worldBound.yMin < veil.worldBound.yMin - 3 || card.worldBound.yMax > veil.worldBound.yMax + 3)
+                        Add("taller than the screen", name + " by " + (card.worldBound.height - veil.worldBound.height).ToString("0") + " px");
+                }
+            top.Query<VisualElement>("SheetActions").ForEach(bar => { if (open.Count == 0) Check(name, bar); });
+            return name + ": " + (open.Count == 0 ? "no card open, " : "") + (Problems.Count == 0 ? "clean" : string.Join(" | ", Problems));
         }
 
         public static string Report()
@@ -117,7 +154,7 @@ namespace Game.Editor
             Many(vm.Tabs); Many(vm.Switch); Many(vm.Actions);
             foreach (LineVm l in vm.Lines)
             {
-                One(l.Action); Many(l.Buttons); Many(l.Tabs);
+                One(l.Action); One(l.Also); Many(l.Buttons); Many(l.Tabs);
                 if (l.Opens.HasValue) Enqueue(l.Opens.Value);
             }
         }
@@ -125,6 +162,17 @@ namespace Game.Editor
         private static void Check(string name, VisualElement sheet)
         {
             Rect s = sheet.worldBound;
+            // Every pop-up has one line of buttons (ADR 0233).
+            sheet.Query<VisualElement>("SheetActions").ForEach(bar =>
+            {
+                float bottom = float.NaN;
+                foreach (VisualElement c in bar.Children())
+                {
+                    if (c.worldBound.height <= 0 || c.resolvedStyle.display == DisplayStyle.None || !(c is Button) && c.Q<Button>() == null) continue;
+                    if (float.IsNaN(bottom)) bottom = c.worldBound.yMax; // a shorter button centred beside a taller one is still the same line
+                    else if (c.worldBound.yMin > bottom - 5) { Add("two lines of buttons", name + " (" + bar.childCount + " in the row)"); return; }
+                }
+            });
             sheet.Query<VisualElement>().ForEach(e =>
             {
                 if (e == sheet || Skipped(e, sheet)) return;

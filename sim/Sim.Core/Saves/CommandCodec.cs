@@ -75,6 +75,8 @@ namespace Sim.Core.Saves
             NameTown, Rename,
             UpgradeHome,
             Marry, NotYet, SetWantChild, NameChild, SetFamilyWork, AnswerMatch,
+            WidenTownPlan, NarrowTownPlan, BuyEstatePlot, LeaseEstatePlot, EndEstateLease,
+            SetHouseLayout, BuildPuccaHouse,
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -171,6 +173,10 @@ namespace Sim.Core.Saves
                 case PickOrchard c: At(c, Tag.PickOrchard); w.WriteInt(c.TileId); w.WriteInt((int)c.Overflow); break;
                 case ClearOrchard c: At(c, Tag.ClearOrchard); w.WriteInt(c.TileId); break;
                 case SellOrchardOnTrees c: At(c, Tag.SellOrchardOnTrees); w.WriteInt(c.TileId); break;
+                case BuildFamilyHouse c when c.Pucca:
+                    At(c, Tag.BuildPuccaHouse); w.WriteInt(c.TileId); w.WriteInt((int)c.Layout); w.WriteBool(c.Financing != null);
+                    if (c.Financing != null) { w.WriteString(c.Financing.LenderId); w.WriteLong(c.Financing.Amount); w.WriteInt(c.Financing.TermSeasons); }
+                    break;
                 case BuildFamilyHouse c when c.Financing == null: At(c, Tag.BuildFamilyHouse); w.WriteInt(c.TileId); break;
                 case BuildFamilyHouse c:
                     At(c, Tag.BuildFamilyHouseLoan); w.WriteInt(c.TileId);
@@ -195,7 +201,8 @@ namespace Sim.Core.Saves
                 case CoverFromSavings c: At(c, Tag.CoverFromSavings); break;
                 case TakeBackSavingsCover c: At(c, Tag.TakeBackSavingsCover); break;
                 case RenewLease c: At(c, Tag.RenewLease); w.WriteLong(c.HouseholdId); w.WriteInt((int)c.Choice); break;
-                case UpgradeHouse c: At(c, Tag.UpgradeHouse); w.WriteLong(c.BuildingId); break;
+                case UpgradeHouse c: At(c, Tag.UpgradeHouse); w.WriteLong(c.BuildingId); if (w.Schema >= 30) w.WriteInt((int)c.Layout); break;
+                case SetHouseLayout c: At(c, Tag.SetHouseLayout); w.WriteLong(c.BuildingId); w.WriteInt((int)c.Layout); break;
                 case RentColdStore c: At(c, Tag.RentColdStore); w.WriteInt(c.Tonnes); break;
                 case SetKeepHeifers c: At(c, Tag.SetKeepHeifers); w.WriteBool(c.On); break;
                 case SetHireOut c: At(c, Tag.SetHireOut); w.WriteLong(c.MachineId); w.WriteBool(c.On); break;
@@ -247,7 +254,12 @@ namespace Sim.Core.Saves
                 case AnswerPetition c: At(c, Tag.AnswerPetition); w.WriteInt(c.PetitionId); w.WriteInt(c.Closes); break;
                 case ListParcel c: At(c, Tag.ListParcel); w.WriteString(c.ParcelId); break;
                 case CancelSale c: At(c, Tag.CancelSale); w.WriteString(c.ParcelId); break;
-                case ZoneParcel c: At(c, Tag.ZoneParcel); w.WriteString(c.ParcelId); break;
+                case ZoneParcel c: At(c, Tag.ZoneParcel); w.WriteString(c.ParcelId); if (w.Schema >= 30) w.WriteInt((int)c.Zone); break;
+                case WidenTownPlan c: At(c, Tag.WidenTownPlan); w.WriteString(c.ParcelId); break;
+                case NarrowTownPlan c: At(c, Tag.NarrowTownPlan); w.WriteString(c.ParcelId); break;
+                case BuyEstatePlot c: At(c, Tag.BuyEstatePlot); w.WriteString(c.ParcelId); break;
+                case LeaseEstatePlot c: At(c, Tag.LeaseEstatePlot); w.WriteString(c.ParcelId); break;
+                case EndEstateLease c: At(c, Tag.EndEstateLease); w.WriteString(c.ParcelId); break;
                 case UnzoneParcel c: At(c, Tag.UnzoneParcel); w.WriteString(c.ParcelId); break;
                 case LeaseOutLand c: At(c, Tag.LeaseOutLand); w.WriteString(c.ParcelId); break;
                 case EndLease c: At(c, Tag.EndLease); w.WriteString(c.ParcelId); break;
@@ -407,7 +419,19 @@ namespace Sim.Core.Saves
                 case Tag.CoverFromSavings: return new CoverFromSavings(at);
                 case Tag.TakeBackSavingsCover: return new TakeBackSavingsCover(at);
                 case Tag.RenewLease: return new RenewLease(at, r.ReadLong(), (LeaseChoice)r.ReadInt());
-                case Tag.UpgradeHouse: return new UpgradeHouse(at, r.ReadLong());
+                case Tag.UpgradeHouse:
+                {
+                    long house = r.ReadLong();
+                    return new UpgradeHouse(at, house, r.Schema >= 30 ? (Land.HouseLayout)r.ReadInt() : Land.HouseLayout.OneFamily); // before flats it made one family's house
+                }
+                case Tag.SetHouseLayout: return new SetHouseLayout(at, r.ReadLong(), (Land.HouseLayout)r.ReadInt());
+                case Tag.BuildPuccaHouse:
+                {
+                    int tile = r.ReadInt();
+                    var layout = (Land.HouseLayout)r.ReadInt();
+                    Financing loan = r.ReadBool() ? new Financing(r.ReadString(), r.ReadLong(), r.ReadInt()) : null;
+                    return new BuildFamilyHouse(at, tile, loan, true, layout);
+                }
                 case Tag.RentColdStore: return new RentColdStore(at, r.ReadInt());
                 case Tag.SetKeepHeifers: return new SetKeepHeifers(at, r.ReadBool());
                 case Tag.SetHireOut: return new SetHireOut(at, r.ReadLong(), r.ReadBool());
@@ -459,7 +483,16 @@ namespace Sim.Core.Saves
                 case Tag.AnswerPetition: return new AnswerPetition(at, r.ReadInt(), r.ReadInt());
                 case Tag.ListParcel: return new ListParcel(at, r.ReadString());
                 case Tag.CancelSale: return new CancelSale(at, r.ReadString());
-                case Tag.ZoneParcel: return new ZoneParcel(at, r.ReadString());
+                case Tag.ZoneParcel:
+                {
+                    string zoned = r.ReadString();
+                    return new ZoneParcel(at, zoned, r.Schema >= 30 ? (Town.Zone)r.ReadInt() : Town.Zone.Residential);
+                }
+                case Tag.WidenTownPlan: return new WidenTownPlan(at, r.ReadString());
+                case Tag.NarrowTownPlan: return new NarrowTownPlan(at, r.ReadString());
+                case Tag.BuyEstatePlot: return new BuyEstatePlot(at, r.ReadString());
+                case Tag.LeaseEstatePlot: return new LeaseEstatePlot(at, r.ReadString());
+                case Tag.EndEstateLease: return new EndEstateLease(at, r.ReadString());
                 case Tag.UnzoneParcel: return new UnzoneParcel(at, r.ReadString());
                 case Tag.LeaseOutLand: return new LeaseOutLand(at, r.ReadString());
                 case Tag.EndLease: return new EndLease(at, r.ReadString());

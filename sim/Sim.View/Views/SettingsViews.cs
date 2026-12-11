@@ -74,6 +74,9 @@ namespace Sim.View.Views
         /// <summary>Rows to choose from, between the sentence and the buttons (the one-business card, spec 030 §7.3): a picture, a name, a detail and a button each.</summary>
         public List<CardChoice> Choices { get; } = new List<CardChoice>();
 
+        /// <summary>A wide card, for one with a long sentence and rows (the lease renewal).</summary>
+        public bool Wide { get; internal set; }
+
         /// <summary>A smaller line under the choices, or null.</summary>
         public string Hint { get; internal set; }
     }
@@ -87,8 +90,12 @@ namespace Sim.View.Views
         public string Detail { get; }
         public string ButtonLabel { get; }
 
-        public CardChoice(string id, string icon, string title, string detail, string buttonLabel)
+        /// <summary>The row's button: green for the one that happens by itself.</summary>
+        public ActionKind Kind { get; }
+
+        public CardChoice(string id, string icon, string title, string detail, string buttonLabel, ActionKind kind = ActionKind.Primary)
         {
+            Kind = kind;
             Id = id;
             Icon = icon;
             Title = title;
@@ -405,11 +412,18 @@ namespace Sim.View.Views
             {
                 Title = s.Get(me.Female ? "card.familyTitleF" : "card.familyTitleM", "name", name),
                 Text = s.Get("card.familyText", "home", TownWords.Home(ctx, town.OfferHouseId), "name", name, "village", TownWords.Village(ctx, me) ?? s.Get("citizen.elsewhere"),
-                    "rent", ctx.Fmt.Coins(Sim.Core.People.LeaseRules.MarketRent(ctx.Sim, ctx.Sim.State.Land.Buildings.Find(b => b.Id == town.OfferHouseId)?.TileId ?? 0))),
+                    "rent", ctx.Fmt.Coins(OfferRent(ctx.Sim, town.OfferHouseId))),
             };
             c.Buttons.Add(new CardButton(SettingsIds.Yes, s.Get("card.familyYes"), ActionKind.Primary));
             c.Buttons.Add(new CardButton(SettingsIds.NotNow, s.Get("card.notNow"), ActionKind.Secondary));
             return c;
+        }
+
+        /// <summary>The market rent of the home offered: the free flat's, or the house's.</summary>
+        private static long OfferRent(Sim.Core.Simulation sim, long houseId)
+        {
+            Sim.Core.Land.Building b = sim.State.Land.Buildings.Find(y => y.Id == houseId);
+            return b == null ? 0 : Sim.Core.Town.FlatRules.HomeRent(sim, b, System.Math.Max(0, Sim.Core.Town.FlatRules.FreeFlat(sim, b, keepOffer: false)));
         }
 
         public static CardVm Regular(ViewContext ctx, long applicantId)

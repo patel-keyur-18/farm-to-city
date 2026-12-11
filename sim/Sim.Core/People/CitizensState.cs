@@ -240,6 +240,26 @@ namespace Sim.Core.People
         /// <summary>The <see cref="Land.Building"/> id of the hut or family house they live in.</summary>
         public long HomeId { get; internal set; }
 
+        /// <summary>The flat they live in: 0 the whole house; 1 and 2 the ground floor, 3 and 4 the first (spec 037 §3.1).</summary>
+        public int Flat { get; internal set; }
+
+        // Moved out while their home is worked on (spec 037 §3.3). They keep the home, its lease and the flat.
+
+        /// <summary>Where they lodge: −1 at home, 0 with relatives in the old village, else the building of an empty home of the same owner.</summary>
+        public long AwayHomeId { get; internal set; } = -1;
+        public int AwayFlat { get; internal set; }
+
+        /// <summary>When the rent they miss was last counted.</summary>
+        public long AwaySince { get; internal set; }
+
+        /// <summary>The season of the last move out (its Belonging is lower), or −1.</summary>
+        public long MovedSeason { get; internal set; } = -1;
+
+        /// <summary>This season's rent that will not be asked, for the time away.</summary>
+        public long RentCut { get; internal set; }
+
+        public bool Away { get { return AwayHomeId >= 0; } }
+
         public long Savings { get; internal set; }
 
         // The season's budget (§3.5), set at each close.
@@ -333,6 +353,15 @@ namespace Sim.Core.People
                 h.WriteInt(Goodwill);
                 h.WriteLong(GoodwillUntil);
             }
+            if (h.Hashing ? Flat != 0 || AwayHomeId >= 0 || MovedSeason >= 0 || RentCut != 0 : !(h is SaveWriter fw && fw.Schema < 30)) // schema 30; hashed once used
+            {
+                h.WriteInt(Flat);
+                h.WriteLong(AwayHomeId);
+                h.WriteInt(AwayFlat);
+                h.WriteLong(AwaySince);
+                h.WriteLong(MovedSeason);
+                h.WriteLong(RentCut);
+            }
         }
 
         internal static Household ReadFrom(SaveReader r)
@@ -370,6 +399,15 @@ namespace Sim.Core.People
                 x.Renewal = (LeaseChoice)r.ReadInt();
                 x.Goodwill = r.ReadInt();
                 x.GoodwillUntil = r.ReadLong();
+            }
+            if (r.Schema >= 30)
+            {
+                x.Flat = r.ReadInt();
+                x.AwayHomeId = r.ReadLong();
+                x.AwayFlat = r.ReadInt();
+                x.AwaySince = r.ReadLong();
+                x.MovedSeason = r.ReadLong();
+                x.RentCut = r.ReadLong();
             }
             return x;
         }
