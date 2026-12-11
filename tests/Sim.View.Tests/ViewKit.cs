@@ -52,9 +52,9 @@ namespace Sim.View.Tests
             return new SimConfig(ContentLoader.LoadClock(ReadContent("clock.json")), weather, options, game: game);
         }
 
-        public static Simulation NewGame(ulong seed = 42, long localSeconds = 8 * 3600, System.Func<string, string, string> edit = null, SimOptions options = null)
+        public static Simulation NewGame(ulong seed = 42, long localSeconds = 8 * 3600, System.Func<string, string, string> edit = null, SimOptions options = null, bool landUses = false)
         {
-            return Simulation.NewGame(Config(edit, options), new NewGame(seed, 1_800_000_000, localSeconds));
+            return Simulation.NewGame(Config(edit, options, landUses), new NewGame(seed, 1_800_000_000, localSeconds));
         }
     }
 }

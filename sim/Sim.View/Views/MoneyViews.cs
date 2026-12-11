@@ -126,14 +126,13 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             ParcelDef d = defs.Map.Parcels[p.Id];
             int tile = d.Tiles[0];
-            string soil = s.Get(defs.Soils[sim.State.Land.Tiles[tile].Soil].NameKey);
             string held = Held(ctx, p.Id);
             string note = sellable ? s.Get("lands.boughtWhen", "when", ReportSheet.PeriodName(ctx, p.AcquiredAt / sim.Clock.SecondsPerSeason), "held", held) : held;
             bool township = Sim.Core.Town.LandValueRules.On(sim);
             if (township) note += " · " + s.Get("lands.value", "n", LandValueViews.Mult(ctx, LandValueViews.Average(sim, p.Id)));
             if (p.Listed) note = LandValueViews.ListedNote(ctx, p);
             if (p.Leased) note = LandLeaseViews.Note(ctx, p); // rented to a neighbour (spec 024 §3.6)
-            var line = new LineVm(s.Get("lands.parcel", "soil", soil, "acres", s.Plural("land.acres", d.Tiles.Count)), ctx.Fmt.Coins(LandRules.ParcelPrice(sim, p)), "landPrice", tile)
+            var line = new LineVm(EstateViews.ParcelName(ctx, p.Id), ctx.Fmt.Coins(LandRules.ParcelPrice(sim, p)), "landPrice", tile)
             {
                 Note = note,
                 Action = ActionVm.Open("show:" + tile, s.Get("action.show"), new SheetRequest("ShowTile", tile)),
@@ -174,6 +173,8 @@ namespace Sim.View.Views
                 string name = ctx.Strings.Get(defs.Buildings[b.Def].NameKey);
                 counts[name] = counts.TryGetValue(name, out int n) ? n + 1 : 1;
             }
+            foreach (int t in defs.Map.Parcels[parcelId].Tiles) // a business is not one of the land's buildings
+                if (Sim.Core.Business.BusinessRules.On(sim, t) is Sim.Core.Business.Business works) parts.Add(ctx.Strings.Get(defs.Businesses.Types[works.Type].NameKey));
             foreach (KeyValuePair<string, int> kv in counts) parts.Add(kv.Value > 1 ? kv.Value + " × " + kv.Key : kv.Key);
             return parts.Count == 0 ? ctx.Strings.Get("lands.empty") : string.Join(" · ", parts);
         }

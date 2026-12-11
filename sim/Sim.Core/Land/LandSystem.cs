@@ -182,13 +182,19 @@ namespace Sim.Core.Land
             land.Slots.RemoveAll(slot => land.Tiles[slot.TileId].ParcelId == parcel.Id);
         }
 
+        /// <summary>Owned land of your farm's holding. An estate plot is the district's, away from the farm: it is never stranded and opens no land beside it (spec 036 §3.5).</summary>
+        private static bool Holding(Simulation sim, int parcelId)
+        {
+            return sim.State.Land.Parcels[parcelId].Owned && !sim.Config.Game.Map.Parcels[parcelId].Estate;
+        }
+
         /// <summary>True if a tile of the parcel shares an edge with an owned tile.</summary>
         internal static bool IsAdjacentToOwned(Simulation sim, int parcelId)
         {
             LandState land = sim.State.Land;
             foreach (int tile in sim.Config.Game.Map.Parcels[parcelId].Tiles)
                 foreach (int n in Neighbours(sim.Config.Game.Map, tile))
-                    if (land.Parcels[land.Tiles[n].ParcelId].Owned) return true;
+                    if (Holding(sim, land.Tiles[n].ParcelId)) return true;
             return false;
         }
 
@@ -221,12 +227,12 @@ namespace Sim.Core.Land
                 foreach (int n in Neighbours(defs.Map, queue.Dequeue()))
                 {
                     int p = land.Tiles[n].ParcelId;
-                    if (reached[n] || p == parcelId || !land.Parcels[p].Owned) continue;
+                    if (reached[n] || p == parcelId || !Holding(sim, p)) continue;
                     reached[n] = true;
                     queue.Enqueue(n);
                 }
             foreach (Tile t in land.Tiles)
-                if (t.ParcelId != parcelId && land.Parcels[t.ParcelId].Owned && !reached[t.Id]) return true;
+                if (t.ParcelId != parcelId && Holding(sim, t.ParcelId) && !reached[t.Id]) return true;
             return false;
         }
 

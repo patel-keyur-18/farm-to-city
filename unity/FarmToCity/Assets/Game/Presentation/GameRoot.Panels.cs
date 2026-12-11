@@ -258,7 +258,7 @@ namespace Game.Presentation
             if (r.Kind == "Tile" && Sim.State.Businesses != null && Sim.State.Businesses.Businesses.Exists(x => x.TileId == r.Id)) return; // a business's card stays: its worker, its settings
             if (commands[commands.Length - 1] is Spray || commands[commands.Length - 1] is HireLabourers) return; // the field sheet stays: see who's on it
             Command last = commands[commands.Length - 1];
-            if (last is WidenTownPlan) return; // the sheet stays: see it inside the plan
+            if (last is WidenTownPlan || last is BuyEstatePlot || last is LeaseEstatePlot || last is EndEstateLease) return; // the sheet stays: see it inside the plan, or the plot taken
             if (last is InstallPump || last is SetPumpAcres || last is SetBorewellAcres || last is DrillBorewell || last is BuildChannel || last is LayDrip)
                 return; // the field sheet stays: see its water change (spec 013 §7)
             _sheet.Close();

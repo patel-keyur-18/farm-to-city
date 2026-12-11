@@ -1082,6 +1082,30 @@
    "ppu": 1056
   },
   {
+   "w": 702,
+   "h": 540,
+   "pivotX": 0.5,
+   "pivotY": 0.37785,
+   "name": "estate_gate_x",
+   "ppu": 1056
+  },
+  {
+   "w": 702,
+   "h": 482,
+   "pivotX": 0.5,
+   "pivotY": 0.42367,
+   "name": "estate_wall_x",
+   "ppu": 1056
+  },
+  {
+   "w": 702,
+   "h": 482,
+   "pivotX": 0.5,
+   "pivotY": 0.42367,
+   "name": "estate_wall_y",
+   "ppu": 1056
+  },
+  {
    "w": 518,
    "h": 462,
    "pivotX": 0.49757,
@@ -3807,6 +3831,14 @@
    "pivotX": 0.50001,
    "pivotY": 0.47288,
    "name": "place_watchman_plot",
+   "ppu": 1056
+  },
+  {
+   "w": 314,
+   "h": 324,
+   "pivotX": 0.5,
+   "pivotY": 0.21011,
+   "name": "plot_sign",
    "ppu": 1056
   },
   {

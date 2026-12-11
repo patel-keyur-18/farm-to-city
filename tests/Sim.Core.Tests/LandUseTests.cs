@@ -306,8 +306,19 @@ namespace Sim.Core.Tests
 
             Ok(sim, new EndEstateLease(Uses.T(sim), "est1"));
             Assert.That(Uses.P(sim, "est1").EstateLease, Is.EqualTo((int)LeaseStatus.Ending), "ends at a close");
+            Assert.That(sim.Execute(new FoundBusiness(Uses.T(sim), "brick_kiln", Uses.Tile(sim, "est1"), 400_000 * Coin, false)).Reason, Is.EqualTo(RejectReason.NotOwned), "not on a lease given up");
             sim.AdvanceTo(TreasuryTests.NextClose(sim) + Hour);
             Assert.That(Uses.P(sim, "est1").EstateLease, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void OwnedPlot_StrandsNothing()
+        {
+            Simulation sim = Uses.Town();
+            Ok(sim, new BuyEstatePlot(Uses.T(sim), "est1"));
+            string field = Uses.Farm(sim, i => sim.Execute(new BuyParcel(Uses.T(sim), Uses.Name(sim, i), null)).Accepted);
+            Ok(sim, new SellParcel(Uses.T(sim), field));
+            Ok(sim, new SellParcel(Uses.T(sim), "est1"));
         }
 
         [Test]

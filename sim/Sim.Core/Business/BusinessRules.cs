@@ -36,7 +36,7 @@ namespace Sim.Core.Business
             Tile tile = sim.State.Land.Tiles[tileId];
             Parcel parcel = sim.State.Land.Parcels[tile.ParcelId];
             bool plot = Town.LandUseRules.On(sim) && tile.Terrain == Terrain.Estate; // an estate plot, bought or leased from the district (spec 036 §3.5)
-            if (!parcel.Owned && !(plot && parcel.EstateLease != 0)) return RejectReason.NotOwned;
+            if (!parcel.Owned && !(plot && parcel.EstateLease == (int)LeaseStatus.Active)) return RejectReason.NotOwned; // not on a lease you are giving up
             if (parcel.Locked) return parcel.LockReason; // a listed acre is locked (spec 024 §3.4)
             if (tile.Terrain != Terrain.Farm && !(plot && sim.Config.Game.Map.Parcels[parcel.Id].Estate)) return RejectReason.TerrainNotAllowed;
             if (sim.State.Farm.CropOn(tileId) != null || HouseRules.HousesOn(sim, tileId) > 0 || Livestock.LivestockRules.SecondShedTile(sim) == tileId
