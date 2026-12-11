@@ -122,7 +122,7 @@
 | [F18.1](features/F18.1-investments.md) | Investments | E18 | 4A (bonds), 4B (shares) | Spec 040 (ADR 0226); shares with 4B | Backlog | US-163 | 3 |
 | [F18.2](features/F18.2-elections-and-council-mood.md) | Elections and council mood | E18 | 4A | Spec 041 (to write, ADR 0226, 0227) | Backlog | US-164, US-310, US-311 | 19 |
 | [F18.3](features/F18.3-town-identity-and-districts.md) | Town identity and districts | E18 | 4B | 4B's specs (ADR 0226) | Backlog | US-165 | 3 |
-| [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md) | Public debt and conflicts of interest | E18 | 4A | Specs 040, 041 (to write, ADR 0226) | Backlog | US-166, US-167 | 13 |
+| [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md) | Public debt and conflicts of interest | E18 | 4A | Specs 040 (approved), 041 (being written) | Backlog | US-166, US-167 | 13 |
 | [F18.5](features/F18.5-trade-with-other-cities.md) | Trade with other cities | E18 | 4B | 4B's specs (ADR 0226) | Backlog | US-168 | 5 |
 | [F12.8](features/F12.8-town-businesses.md) | Town businesses | E12 | 4A | [Spec 038](../specs/038-township-employers.md) (approved); 043 (to write) | Backlog | US-304, US-305, US-316, US-317, US-319, US-329 | 38 |
 | [F10.4](features/F10.4-town-playtest-and-gate.md) | Town playtest and gate | E10 | 4A | ADR 0226 §15 | Backlog | US-332, US-336, US-337 | 9 |

@@ -1,6 +1,6 @@
 # 040. Public finance II: borrowing, the credit rating, the highway, the market fee, town bonds for you
 
-- Status: In review (G1 to G8 closed one per message, 2026-12-11)
+- Status: Approved (owner, 2026-12-11; G1 to G8 closed one per message)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Governance and public finance, Money and investing, Roadmap (Phase 4A)
