@@ -1,6 +1,6 @@
 # 040. Public finance II: borrowing, the credit rating, the highway, the market fee, town bonds for you
 
-- Status: Approved (owner, 2026-12-11; G1 to G8 closed one per message)
+- Status: Approved (owner, 2026-12-11; G1 to G9 closed one per message)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Governance and public finance, Money and investing, Roadmap (Phase 4A)
@@ -117,7 +117,7 @@ A fee on goods sold, as Indian market committees charge (towns levy no sales tax
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| When | On the card that issues a bond; never later | |
+| When | During a bond's **first season** (G9): on the card that issues it, or later from its row on the *Debt* tab, whoever issued it. Interest counts from the day you buy | |
 | Lots | Whole lots, from your cash | **10,000** a lot |
 | Most | A share of that issue | **25%** |
 | Pays | Interest at the bond's rate each close; the principal at the end | |
@@ -171,6 +171,7 @@ A fee on goods sold, as Indian market committees charge (towns levy no sales tax
 | Command | Parameters | Rejected when | Effect |
 | --- | --- | --- | --- |
 | `CommissionWorks` (extended) | work, gift, borrow (kind, amount, seasons), your lots | before the Town; work too small; rating too low; over the limit; an advance owed; lots over 25% or over your cash | borrows, pays the work |
+| `BuyTownBond` | bond, lots | past its first season; over 25% of the issue; over your cash | your cash into lots |
 | `SellTownBond` | bond, lots | not yours | 95% of face to your cash |
 | `SetTaxRate` (extended) | market fee | over the mood's ceiling | from the next season |
 
@@ -221,7 +222,7 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | AC-7 | Short of cash for debt: the district advances, cash stays at 0 or more, BB for 4 closes, no borrowing until the grants repay it | `TownDebtTests.Advance` |
 | AC-8 | The junction sets the transport cost to 0.50 × the main road's condition and pays terminal fees; refused unless the main road is paved | `HighwayTests.Junction` |
 | AC-9 | A market fee raises the shopper's price, cuts units by the elasticity, is never your sales, and reaches the treasury at the close; the village's shops pay on reference sales; at 0% nothing changes | `MarketFeeTests.Collects`, `MarketFeeTests.ZeroIsToday` |
-| AC-10 | Your lots: whole, at most 25%, only at issue; interest and principal reach you; an early sale pays 95% and leaves the treasury unchanged | `YourBondTests.BuyHoldSell` |
+| AC-10 | Your lots: whole, at most 25%, only in the bond's first season, a rival's issue included; interest from the day bought and principal reach you; an early sale pays 95% and leaves the treasury unchanged | `YourBondTests.BuyHoldSell` |
 | AC-11 | The ceilings follow the mood; a rate above one is lowered from the next season | `CeilingTests.Mood` |
 | AC-12 | The treasury pays you nothing but your own lots' coupon and principal, and your firm nothing but a disclosed tender's price, on every bot's run | `TreasuryTests.NeverPaysYou` |
 | AC-13 | An old save loads with no debt and a 0% fee; a town with debts saves, loads and replays to the same hash | `MigrationTests`, `BorrowingTests.SaveRoundTrip` |
@@ -250,6 +251,7 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | G6 Sales tax | A: called and shaped as a market fee, 0–4% |
 | G7 Bonds for you | A: lots of 10,000, at most 25%, sell early at 95% |
 | G8 Ceilings | A: neutral is today's bounds; hostile lower, supportive higher |
+| G9 Buying in opposition (from the sprint review) | A: lots stay open for the bond's first season on the *Debt* tab, yours or the rival's |
 
 **Choices made while writing, for your review:**
 - A bond needs a work of 3,00,000 or more ("big works only" given a number). Today only the junction is that big.
