@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Sim.Core;
 using Sim.Core.Commands;
+using Sim.Core.Finance;
 using Sim.Core.Land;
 using Sim.Core.Maths;
 using Sim.Core.People;
@@ -41,6 +42,11 @@ namespace Sim.View.Views
             string where = place == d.RentDistrict ? "lease.placeDistrict" : place == d.RentLane ? "lease.placeLane" : "lease.placeInner";
             Fixed shift = place > Fixed.One ? place - Fixed.One : Fixed.One - place; // words, not factors: "20% more", "15% less"
             long baseRent = home.Pucca ? sim.Config.Game.Township.Upgrade.PuccaRent : d.BaseRent; // a pucca house lets for more (US-152)
+            if (Sim.Core.Town.FlatRules.Divided(home)) // a flat: its own base, more upstairs (US-303)
+            {
+                Sim.Core.Definitions.HomesDef homes = Sim.Core.Town.FlatRules.Def(sim);
+                baseRent = Sim.Core.Town.FlatRules.Ground(x.Flat) ? homes.FlatBaseRent : Money.MulRate(homes.FlatBaseRent, Fixed.One + homes.FirstFloorPremium);
+            }
             if (Sim.Core.Town.LandValueRules.On(sim)) // from the Township the place is the acre's land value (spec 024 §3.2)
                 return ctx.Strings.Get("lease.parts", "base", ctx.Fmt.Coins(baseRent), "where", ctx.Strings.Get(place >= Fixed.One ? "lease.placeValueMore" : "lease.placeValueLess",
                     "pct", ctx.Fmt.Percent(shift)), "prices", ctx.Fmt.Percent(sim.State.Market.PriceIndex - Fixed.One));

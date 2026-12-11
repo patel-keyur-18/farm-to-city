@@ -18,7 +18,7 @@ namespace Sim.View.Views
         internal static string State(ViewContext ctx, UpgradeCheck c, BuildProject p)
         {
             var s = ctx.Strings;
-            if (p != null) return s.Get("upgrade.state.underway");
+            if (p != null) return FlatViews.Works(ctx, p);
             switch (c.Why)
             {
                 case UpgradeWhy.Pucca: return s.Get("upgrade.state.pucca");
@@ -39,7 +39,17 @@ namespace Sim.View.Views
             UpgradeCheck c = UpgradeRules.Check(sim, b);
             BuildProject p = UpgradeRules.Underway(sim, b.Id);
             if (b.Builders && p == null && c.Why != UpgradeWhy.Pucca) return; // a builder's own business until it is pucca or being made so
-            vm.Lines.Add(new LineVm(s.Get("upgrade.row"), State(ctx, c, p), Why, b.Id));
+            bool away = sim.State.Citizens.Households.Exists(x => x.HomeId == b.Id && x.Away); // their line is hidden, so this row names the house (Preview 5)
+            var row = new LineVm(away ? TownWords.Home(ctx, b.Id) : s.Get("upgrade.row"), State(ctx, c, p), Why, b.Id);
+            vm.Lines.Add(row);
+            if (p == null && b.Pucca && !b.Builders) // one family's pucca house: it can be divided (US-303)
+            {
+                long house = b.Id;
+                row.Value = s.Get("flat.oneFamily", "rent", ctx.Fmt.Coins(UpgradeRules.PuccaRent(sim, b.TileId)));
+                row.Action = ActionVm.Checked(ctx, "divide:" + house, s.Get("action.divide"), null, ActionKind.Secondary, at => new SetHouseLayout(at, house, HouseLayout.Flats));
+                return;
+            }
+            if (p != null && p.Working) return; // the row says when it is ready (Preview 5)
             if (p != null)
             {
                 BuildingSheet.Site(ctx, vm, p);
@@ -47,18 +57,9 @@ namespace Sim.View.Views
                 if (vm.Actions.FindLastIndex(a => a.Id == "materials") != first) vm.Actions.RemoveAt(vm.Actions.FindLastIndex(a => a.Id == "materials")); // one button for the acre
                 return;
             }
-            if (!c.Offered || b.Builders) return;
-            long id = b.Id, cost = UpgradeRules.Quote(sim, BuildProject.Yours).Total;
-            string home = TownWords.Home(ctx, b.Id);
-            vm.Actions.Add(ActionVm.Checked(ctx, "upgrade:" + id, s.Get(HouseCount(sim, b.TileId) > 1 ? "upgrade.buttonOf" : "upgrade.button", "home", home),
-                s.Get(c.Family == null || c.Hand ? "upgrade.detailNoRent" : "upgrade.detail", "cost", ctx.Fmt.Coins(cost)), ActionKind.Secondary, at => new UpgradeHouse(at, id)));
-        }
-
-        private static int HouseCount(Simulation sim, int tile)
-        {
-            int n = 0;
-            foreach (Building b in sim.State.Land.Buildings) if (HouseRules.IsHouse(sim, b) && b.TileId == tile) n++;
-            return n;
+            if (b.Builders || b.Pucca || !c.Offered && !UpgradeRules.Check(sim, b, HouseLayout.OneFamily).Offered) return;
+            row.Value = s.Get("upgrade.state.offered");
+            row.Action = new ActionVm("makePucca:" + b.Id, s.Get("action.makePucca"), null, ActionKind.Secondary, true, null, null, new SheetRequest(FlatViews.MakeKind, b.Id));
         }
 
         /// <summary>The card (the usual confirm card): your cash, the materials and masons, your cash after, and in words what happens to the rent and what comes back.</summary>
@@ -68,9 +69,10 @@ namespace Sim.View.Views
             Building b = sim.State.Land.Buildings.Find(x => x.Id == cmd.BuildingId);
             BuildQuote q = UpgradeRules.Quote(sim, BuildProject.Yours);
             BuildingSheet.CardRows(ctx, vm, q, "build.cardNowYours", "build.cardAfterYours", sim.State.Ledger.Cash, after.State.Ledger.Cash);
-            UpgradeCheck c = UpgradeRules.Check(sim, b);
+            UpgradeCheck c = UpgradeRules.Check(sim, b, cmd.Layout);
             string home = TownWords.Home(ctx, b.Id);
-            vm.Subtitle = c.Family == null ? s.Get("upgrade.subEmpty", "home", home) : s.Get("upgrade.subFamily", "home", home, "family", TownWords.Household(ctx, c.Family));
+            vm.Title = s.Get(cmd.Layout == HouseLayout.Flats ? "make.cardFlats" : "make.cardOne");
+            vm.Subtitle = c.Family == null ? s.Get("upgrade.subEmpty", "home", home) : s.Get("make.subtitle", "home", home, "who", TownWords.Household(ctx, c.Family));
         }
 
         /// <summary>The card's closing words: when the work will be ready, what your kiln saves, and what the rent does and when the cost comes back.</summary>
@@ -78,7 +80,7 @@ namespace Sim.View.Views
         {
             Building b = sim.State.Land.Buildings.Find(x => x.Id == cmd.BuildingId);
             BuildQuote q = UpgradeRules.Quote(sim, BuildProject.Yours);
-            return BuildingSheet.Timing(ctx, after, true) + BuildingSheet.KilnSaving(ctx, q) + " " + RentSentence(ctx, UpgradeRules.Check(sim, b), q.Total);
+            return BuildingSheet.Timing(ctx, after, true) + BuildingSheet.KilnSaving(ctx, q) + " " + FlatViews.MoveWords(ctx, b, q.Hours) + " " + RentSentence(ctx, UpgradeRules.Check(sim, b, cmd.Layout), q.Total);
         }
 
         /// <summary>What the family's rent will do, and what the upgrade earns back: in words, with the numbers.</summary>
@@ -91,7 +93,7 @@ namespace Sim.View.Views
             LeaseOptions o = LeaseRules.Options(sim, c.Family, c.PuccaRent);
             long left = LeaseRules.SeasonsLeft(sim, c.Family), back = UpgradeRules.PaybackSeasons(sim, c, cost);
             string pct = ctx.Fmt.Integer(sim.Config.Game.Population.BurdenLimit.MulRatio(100, 1).RoundToLong());
-            return s.Plural("upgrade.warnRent", left, "rent", ctx.Fmt.Coins(c.Family.LeaseRent), "most", ctx.Fmt.Coins(o.Allowed), "pucca", ctx.Fmt.Coins(c.PuccaRent), "pct", pct, "seasons", ctx.Fmt.Integer(back));
+            return s.Plural(c.Layout == HouseLayout.Flats ? "upgrade.warnFlats" : "upgrade.warnRent", left, "rent", ctx.Fmt.Coins(c.Family.LeaseRent), "most", ctx.Fmt.Coins(o.Allowed), "pucca", ctx.Fmt.Coins(c.PuccaRent), "pct", pct, "seasons", ctx.Fmt.Integer(back));
         }
 
         /// <summary>The Builders section's pucca count.</summary>
@@ -122,8 +124,9 @@ namespace Sim.View.Views
             WhyVm vm = New(ctx, "why.upgrade.title", UpgradeSheet.State(ctx, c, p));
             if (house.Pucca || p != null)
             {
-                Row(vm, ctx, "why.upgrade.rentPucca", Money(ctx, c.PuccaRent));
-                Text(vm, ctx, house.Pucca ? "why.upgrade.isPucca" : "why.upgrade.making");
+                bool flats = p != null ? p.Layout == HouseLayout.Flats : FlatRules.Divided(house);
+                Row(vm, ctx, flats ? "why.upgrade.rentFlats" : "why.upgrade.rentPucca", Money(ctx, flats ? 2 * (FlatRules.Rent(sim, house.TileId, 1) + FlatRules.Rent(sim, house.TileId, 3)) : UpgradeRules.PuccaRent(sim, house.TileId)));
+                Text(vm, ctx, p == null ? "why.upgrade.isPucca" : "why.upgrade.making");
                 return vm;
             }
             UpgradeDefCheck(vm, ctx, c, house);
@@ -145,7 +148,8 @@ namespace Sim.View.Views
             else if (c.Hand) Text(vm, ctx, "why.upgrade.familyHandText");
             else Text(vm, ctx, c.Why == UpgradeWhy.Rent ? "why.upgrade.familyNoText" : "why.upgrade.familyYesText", "rent", Money(ctx, c.PuccaRent), "income", Money(ctx, c.Income), "pct", pct, "most", Money(ctx, c.Bearable));
             Row(vm, ctx, "why.upgrade.rentNow", Money(ctx, c.KutchaRent));
-            Row(vm, ctx, "why.upgrade.rentPucca", Money(ctx, c.PuccaRent));
+            Row(vm, ctx, "why.upgrade.rentFlats", Money(ctx, c.Yield));
+            Row(vm, ctx, "why.upgrade.rentPucca", Money(ctx, UpgradeRules.PuccaRent(sim, house.TileId)));
             long cost = UpgradeRules.Quote(sim, Sim.Core.Town.BuildProject.Yours).Total;
             Row(vm, ctx, "why.upgrade.cost", Money(ctx, cost));
             long back = UpgradeRules.PaybackSeasons(sim, c, cost);

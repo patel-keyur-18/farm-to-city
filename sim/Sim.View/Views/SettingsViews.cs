@@ -412,11 +412,18 @@ namespace Sim.View.Views
             {
                 Title = s.Get(me.Female ? "card.familyTitleF" : "card.familyTitleM", "name", name),
                 Text = s.Get("card.familyText", "home", TownWords.Home(ctx, town.OfferHouseId), "name", name, "village", TownWords.Village(ctx, me) ?? s.Get("citizen.elsewhere"),
-                    "rent", ctx.Fmt.Coins(Sim.Core.People.LeaseRules.MarketRent(ctx.Sim, ctx.Sim.State.Land.Buildings.Find(b => b.Id == town.OfferHouseId)?.TileId ?? 0))),
+                    "rent", ctx.Fmt.Coins(OfferRent(ctx.Sim, town.OfferHouseId))),
             };
             c.Buttons.Add(new CardButton(SettingsIds.Yes, s.Get("card.familyYes"), ActionKind.Primary));
             c.Buttons.Add(new CardButton(SettingsIds.NotNow, s.Get("card.notNow"), ActionKind.Secondary));
             return c;
+        }
+
+        /// <summary>The market rent of the home offered: the free flat's, or the house's.</summary>
+        private static long OfferRent(Sim.Core.Simulation sim, long houseId)
+        {
+            Sim.Core.Land.Building b = sim.State.Land.Buildings.Find(y => y.Id == houseId);
+            return b == null ? 0 : Sim.Core.Town.FlatRules.HomeRent(sim, b, System.Math.Max(0, Sim.Core.Town.FlatRules.FreeFlat(sim, b, keepOffer: false)));
         }
 
         public static CardVm Regular(ViewContext ctx, long applicantId)

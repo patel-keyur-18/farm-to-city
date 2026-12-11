@@ -104,21 +104,26 @@ namespace Sim.Core.Town
             }
         }
 
-        private static void Lodge(Simulation sim, Household x, Building worked)
+        /// <summary>Where a family would lodge while <paramref name="worked"/> is worked on: the first empty home of the same owner, or null for relatives.</summary>
+        public static Building LodgingFor(Simulation sim, Household x, Building worked, out int flat)
         {
-            long t = sim.State.Clock.SimTime;
-            Building temp = null;
-            int flat = 0;
-            x.AwayHomeId = 0; // not counted anywhere while the search runs
+            flat = 0;
             foreach (Building h in sim.State.Land.Buildings)
             {
                 if (!HouseRules.IsHouse(sim, h) || h.Builders != worked.Builders || h.Id == worked.Id || h.Id == x.HomeId) continue;
                 int free = FreeFlat(sim, h);
                 if (free < 0) continue;
-                temp = h;
                 flat = free;
-                break;
+                return h;
             }
+            return null;
+        }
+
+        private static void Lodge(Simulation sim, Household x, Building worked)
+        {
+            long t = sim.State.Clock.SimTime;
+            x.AwayHomeId = 0; // not counted anywhere while the search runs
+            Building temp = LodgingFor(sim, x, worked, out int flat);
             x.AwayHomeId = temp?.Id ?? 0;
             x.AwayFlat = flat;
             x.AwaySince = t;

@@ -551,6 +551,8 @@ namespace Game.Presentation
                 case "Departed": _sheet.Show(CitizenSheet.Departed(_ctx, r.Id), refreshOnly); break;
                 case "Tile": _sheet.Show(FieldSheets.ForTile(_ctx, (int)r.Id), refreshOnly); break;
                 case ZoningViews.SheetKind: _sheet.Show(ZoningViews.UseSheet(_ctx, (int)r.Id), refreshOnly); break; // spec 036 §3.2
+                case FlatViews.MakeKind: _sheet.Show(FlatViews.Make(_ctx, r.Id), refreshOnly); break; // spec 037 §7
+                case FlatViews.BuildKind: _sheet.Show(FlatViews.Build(_ctx, (int)r.Id), refreshOnly); break;
                 case OrchardSheet.Kind: // once planted, the field's own sheet shows the orchard
                     if (global::Sim.Core.Farm.OrchardRules.Of(Sim, (int)r.Id) != null) Return(new SheetRequest("Tile", r.Id));
                     else _sheet.Show(OrchardSheet.Build(_ctx, (int)r.Id), refreshOnly);
@@ -756,6 +758,12 @@ namespace Game.Presentation
             }
             _placeBar.Add(UiKit.MakeButton(build.Label, ActionLook.Primary, () =>
             {
+                if (build.Opens.HasValue) // from the Township the kind of home is chosen first (US-303)
+                {
+                    StopPlacing();
+                    _safeRoot.schedule.Execute(() => OpenSheet(build.Opens.Value));
+                    return;
+                }
                 // A house, hut, shed or business asks first with its numbers (spec 008 §3.15).
                 ConfirmCardVm card = ConfirmCards.For(_ctx, build.Create(Sim.State.Clock.SimTime));
                 if (card == null) Build();

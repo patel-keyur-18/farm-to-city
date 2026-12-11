@@ -109,6 +109,12 @@ namespace Sim.Core.History
 
         // ---- the moments ----
 
+        private static bool YourFlats(Simulation sim, long buildingId)
+        {
+            Land.Building b = sim.State.Land.Buildings.Find(y => y.Id == buildingId);
+            return b != null && !b.Builders && Town.FlatRules.Divided(b);
+        }
+
         /// <summary>The event hook (called from <c>Simulation.Emit</c>): turns the events the Chronicle keeps into lines.</summary>
         internal static void Observe(Simulation sim, SimEvent e)
         {
@@ -146,6 +152,12 @@ namespace Sim.Core.History
                     break;
                 case HomeUpgraded x:
                     Add(sim, ChronicleKind.HomeBuilt, x.SimTime, x.Step);
+                    break;
+                case FamilyMovedIn x:
+                    if (YourFlats(sim, x.HouseId)) Add(sim, ChronicleKind.FirstFlats, x.SimTime);
+                    break;
+                case HouseholdMovedBack x:
+                    if (YourFlats(sim, x.BuildingId)) Add(sim, ChronicleKind.FirstFlats, x.SimTime);
                     break;
                 case OrchardBearing x:
                     Add(sim, ChronicleKind.FirstOrchard, x.SimTime, 0, 0, x.Tree);

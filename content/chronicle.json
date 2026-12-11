@@ -32,6 +32,7 @@
     { "id": "homeBuilt", "icon": "hut" },
     { "id": "founderWedding", "icon": "family_house" },
     { "id": "familyBirth", "icon": "family_house" },
-    { "id": "familyWedding", "icon": "family_house" }
+    { "id": "familyWedding", "icon": "family_house" },
+    { "id": "firstFlats", "icon": "family_house" }
   ]
 }

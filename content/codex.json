@@ -29,6 +29,7 @@
     { "id": "depreciation",       "group": "assets",   "numbers": ["coins", "coins"] },
     { "id": "appreciation",       "group": "assets",   "numbers": ["coins", "coins"] },
     { "id": "yield",              "group": "assets",   "numbers": ["coins", "percent"] },
+    { "id": "buildingUp",         "group": "assets",   "numbers": ["coins", "coins"] },
 
     { "id": "hiringUncertainty",  "group": "people",   "numbers": ["coins"] },
     { "id": "marketWage",         "group": "people",   "numbers": ["coins", "coins"] },

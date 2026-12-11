@@ -211,7 +211,7 @@ namespace Sim.View.Views
     public sealed class LineVm
     {
         public string Label { get; }
-        public string Value { get; }
+        public string Value { get; internal set; }
 
         /// <summary>A string key for a Why? sheet behind the value, or null.</summary>
         public string WhyKey { get; }

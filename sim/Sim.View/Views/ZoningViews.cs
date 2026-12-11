@@ -163,7 +163,7 @@ namespace Sim.View.Views
             {
                 if (!b.Builders || sim.State.Land.Tiles[b.TileId].ParcelId != parcel.Id) continue;
                 homes++;
-                if (sim.State.Citizens.Households.Exists(x => x.HomeId == b.Id)) families++;
+                foreach (Household x in sim.State.Citizens.Households) if (x.HomeId == b.Id) families++;
             }
             var vm = new SheetVm { Icon = "family_house", Title = s.Get("builders.acreTitle"), Subtitle = s.Get("builders.acreSubtitle", "acres", s.Plural("land.acres", def.Tiles.Count)) };
             Sim.Core.Town.BuildProject making = sim.State.Township.Projects.Find(x => x.Owner == Sim.Core.Town.BuildProject.Builders && x.Parcel == parcel.Id); // spec 025 §3.2

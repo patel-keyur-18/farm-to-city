@@ -92,7 +92,9 @@ namespace Sim.View.Views
                 Row(vm, ctx, "why.householdRent.season", Money(ctx, x.LeaseRent));
                 Row(vm, ctx, "why.householdRent.market", Money(ctx, LeaseRules.MarketRentFor(sim, x)));
                 Text(vm, ctx, "why.householdRent.parts", "parts", LeaseViews.Parts(ctx, x));
-                if (sim.State.Land.Buildings.Find(b => b.Id == x.HomeId)?.Pucca == true) Text(vm, ctx, "why.householdRent.pucca"); // US-152
+                if (x.Flat == 0 && sim.State.Land.Buildings.Find(b => b.Id == x.HomeId)?.Pucca == true) Text(vm, ctx, "why.householdRent.pucca"); // US-152
+                if (x.Flat >= 3) Text(vm, ctx, "why.householdRent.first"); // US-303: the first floor's row
+                if (x.RentCut > 0) Row(vm, ctx, "why.householdRent.cut", Money(ctx, x.RentCut));
                 Text(vm, ctx, LeaseRules.SeasonsLeft(sim, x) <= 1 ? "why.householdRent.lease" : "why.householdRent.leaseMany", "n", ctx.Fmt.Integer(LeaseRules.SeasonsLeft(sim, x)),
                     "cap", ctx.Fmt.Integer(sim.Config.Game.Population.MaxRise.MulRatio(100, 1).RoundToLong()), "pct", ctx.Fmt.Integer(sim.Config.Game.Population.BurdenLimit.MulRatio(100, 1).RoundToLong()));
                 Text(vm, ctx, "why.householdRent.how");
@@ -106,7 +108,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             Household x = HouseholdOf(ctx, id);
-            WhyVm vm = New(ctx, "why.householdHome.title", TownWords.Home(ctx, x.HomeId));
+            WhyVm vm = New(ctx, "why.householdHome.title", FlatViews.Where(ctx, x));
             Row(vm, ctx, "why.householdHome.room", ctx.Strings.Get("why.householdHome.roomValue", "n", ctx.Fmt.Integer(x.Members.Count), "cap", ctx.Fmt.Integer(HappinessRules.Capacity(sim, x))));
             Row(vm, ctx, "household.rent", HouseholdSheet.RentText(ctx, x));
             vm.Footnote = ctx.Strings.Get("why.householdHome.lesson");

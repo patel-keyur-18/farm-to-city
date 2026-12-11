@@ -16,14 +16,14 @@ namespace Sim.View.Tests
     {
         private const long Hour = 3600;
 
-        private static Simulation Township()
+        internal static Simulation Township()
         {
             Simulation sim = Situations.Township();
             Situations.SetCash(sim, 5_000_000_00);
             return sim;
         }
 
-        private static int WaterTile(Simulation sim, string lv)
+        internal static int WaterTile(Simulation sim, string lv)
         {
             foreach (Tile t in sim.State.Land.Tiles)
                 if (t.Terrain == Terrain.Farm && LandValueRules.HasWater(sim, t.Id) && sim.State.Land.Parcels[t.ParcelId].Owned)
@@ -36,7 +36,7 @@ namespace Sim.View.Tests
         }
 
         /// <summary>The Situation's family house, moved to an acre with water near at land value <paramref name="lv"/>, with its family on a lease.</summary>
-        private static Building TheHouse(Simulation sim, string lv, out Household x, out int tile)
+        internal static Building TheHouse(Simulation sim, string lv, out Household x, out int tile)
         {
             tile = WaterTile(sim, lv);
             Building b = sim.State.Land.Buildings.First(h => HouseRules.IsHouse(sim, h) && !h.Builders);
@@ -49,16 +49,16 @@ namespace Sim.View.Tests
             return b;
         }
 
-        private static Building EmptyHouse(Simulation sim, int tile)
+        internal static Building EmptyHouse(Simulation sim, int tile)
         {
             var b = new Building { Id = sim.State.Land.NextBuildingId++, Def = sim.Config.Game.Population.House, TileId = tile, Cost = 6_000_000 };
             sim.State.Land.Buildings.Add(b);
             return b;
         }
 
-        private static SheetVm Acre(Simulation sim, int tile) { return HomesteadSheet.Build(ViewKit2.Context(sim), sim.State.Land.Tiles[tile]); }
+        internal static SheetVm Acre(Simulation sim, int tile) { return HomesteadSheet.Build(ViewKit2.Context(sim), sim.State.Land.Tiles[tile]); }
 
-        private static void AssertWhys(Simulation sim, SheetVm vm)
+        internal static void AssertWhys(Simulation sim, SheetVm vm)
         {
             ViewContext ctx = ViewKit2.Context(sim);
             foreach (LineVm l in vm.Lines.Where(l => l.WhyKey != null))
@@ -70,7 +70,7 @@ namespace Sim.View.Tests
             }
         }
 
-        // The acre's sheet: a house offered has the button with its cost; the card says the cash, materials, masons, when and what the rent does.
+        // The acre's sheet: a house offered has Make pucca, which opens a row a layout; the card says the cash, materials, masons, when, the move and what the rent does.
         [Test]
         public void Offered_Button_And_Card()
         {
@@ -79,20 +79,23 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             SheetVm vm = Acre(sim, tile);
             Assert.That(vm.Lines.Single(l => l.Label == "Pucca upgrade").Value, Is.EqualTo("Offered"));
-            ActionVm go = vm.Actions.Single(a => a.Id == "upgrade:" + b.Id);
+            ActionVm open = vm.Lines.Single(l => l.Label == "Pucca upgrade").Action;
+            Assert.That((open.Label, open.Opens.Value.Kind), Is.EqualTo(("Make pucca", FlatViews.MakeKind)));
+            SheetVm make = FlatViews.Make(ctx, b.Id);
+            Assert.That(make.Lines.Single(l => l.Label == "Cost").Value, Does.Contain(ctx.Fmt.Coins(UpgradeRules.Quote(sim, BuildProject.Yours).Total)));
+            ActionVm go = make.Lines.Single(l => l.Label == "One family").Action;
             Assert.That(go.Enabled, Is.True);
-            Assert.That(go.Label, Is.EqualTo("Upgrade to pucca"));
-            Assert.That(go.Detail, Does.Contain(ctx.Fmt.Coins(UpgradeRules.Quote(sim, BuildProject.Yours).Total)).And.Contain("rent rises"));
+            AssertWhys(sim, make);
             Assert.That(vm.Lines.Select(l => l.Label), Does.Contain("Land value of this acre"));
             AssertWhys(sim, vm);
 
             ConfirmCardVm card = ConfirmCards.For(ctx, go.Create(ctx.Now));
             Assert.That(card, Is.Not.Null);
-            Assert.That(card.Title, Is.EqualTo("Upgrade to pucca?"));
-            Assert.That(card.Subtitle, Does.Contain("Family house 1").And.Contain("stay"));
+            Assert.That(card.Title, Is.EqualTo("Make it one family's pucca house?"));
+            Assert.That(card.Subtitle, Does.Contain("Family house 1"));
             Assert.That(card.Rows.First().Label, Is.EqualTo("Your cash now"));
             Assert.That(card.Rows.Last().Label, Is.EqualTo("Your cash after"));
-            Assert.That(card.Warning, Does.Contain("comes back in about").And.Contain("Their rent stays"));
+            Assert.That(card.Warning, Does.Contain("comes back in about").And.Contain("Their rent stays").And.Contain("stays with relatives"));
             Assert.That(-card.CashChange, Is.EqualTo(UpgradeRules.Quote(sim, BuildProject.Yours).Total));
         }
 
@@ -104,10 +107,10 @@ namespace Sim.View.Tests
             TheHouse(sim, "1.20", out Household x, out int tile);
             Building b = EmptyHouse(sim, tile);
             ViewContext ctx = ViewKit2.Context(sim);
-            ConfirmCardVm card = ConfirmCards.For(ctx, new UpgradeHouse(ctx.Now, b.Id));
+            ConfirmCardVm card = ConfirmCards.For(ctx, new UpgradeHouse(ctx.Now, b.Id, HouseLayout.OneFamily));
             Assert.That(card.Subtitle, Does.Contain("empty"));
             Assert.That(card.Warning, Does.Contain("Nothing comes back in rent"));
-            Assert.That(Acre(sim, tile).Actions.Single(a => a.Id == "upgrade:" + b.Id).Detail, Does.Contain("nothing comes back"));
+            Assert.That(FlatViews.Make(ctx, b.Id).Lines.Single(l => l.Label == "While it is built").Value, Is.EqualTo("Nobody lives there."));
         }
 
         // The reasons are said with their numbers; there is no button, and the row's Why? lists every test.
@@ -118,13 +121,13 @@ namespace Sim.View.Tests
             Building b = TheHouse(sim, "1.08", out Household x, out int tile);
             SheetVm vm = Acre(sim, tile);
             Assert.That(vm.Lines.Single(l => l.Label == "Pucca upgrade").Value, Is.EqualTo("Land value 108%, needs 115%"));
-            Assert.That(vm.Actions.Any(a => a.Id == "upgrade:" + b.Id), Is.False);
+            Assert.That(vm.Lines.Single(l => l.Label == "Pucca upgrade").Action, Is.Null);
             WhyVm why = WhyView.Build(ViewKit2.Context(sim), "upgrade", b.Id);
-            Assert.That(why.Rows.Where(r => r.Value != null).Select(r => r.Label), Is.EquivalentTo(new[] { "Land value of the acre", "Clean water near", "The family can pay", "Rent as a kutcha house", "Rent as a pucca house", "The upgrade costs", "Back in about" }));
+            Assert.That(why.Rows.Where(r => r.Value != null).Select(r => r.Label), Is.EquivalentTo(new[] { "Land value of the acre", "Clean water near", "The family can pay a flat's rent", "Rent as a kutcha house", "Rent as four flats, all let", "Rent as one family's pucca house", "The upgrade costs", "Back in about" }));
             sim.State.Township.LandValues[tile] = Fixed.Parse("1.20");
-            x.Income = 10_000_00;
+            x.Income = 1_000_00;
             Assert.That(Acre(sim, tile).Lines.Single(l => l.Label == "Pucca upgrade").Value, Is.EqualTo("Rent is over what they can pay"));
-            Assert.That(WhyView.Build(ViewKit2.Context(sim), "upgrade", b.Id).Rows.Single(r => r.Label == "The family can pay").Value, Is.EqualTo("No"));
+            Assert.That(WhyView.Build(ViewKit2.Context(sim), "upgrade", b.Id).Rows.Single(r => r.Label == "The family can pay a flat's rent").Value, Is.EqualTo("No"));
         }
 
         // Under way: the site's own rows (what it waits for, masons, ready in) are the construction ones; then the house is pucca and the family's sheet shows the rent in steps.
@@ -133,19 +136,21 @@ namespace Sim.View.Tests
         {
             Simulation sim = Township();
             Building b = TheHouse(sim, "1.20", out Household x, out int tile);
-            CommandResult res = sim.Execute(new UpgradeHouse(sim.State.Clock.SimTime, b.Id));
+            CommandResult res = sim.Execute(new UpgradeHouse(sim.State.Clock.SimTime, b.Id, HouseLayout.OneFamily));
             Assert.That(res.Accepted, Is.True, res.ToString());
             SheetVm vm = Acre(sim, tile);
-            Assert.That(vm.Lines.Single(l => l.Label == "Pucca upgrade").Value, Is.EqualTo("Being made pucca"));
+            Assert.That(vm.Lines.Single(l => l.Label == "Pucca upgrade").Value, Does.StartWith("Being made pucca for one family"));
             Assert.That(vm.Lines.Select(l => l.Label), Does.Contain("Ready in"));
-            Assert.That(vm.Actions.Any(a => a.Id == "upgrade:" + b.Id), Is.False);
+            Assert.That(vm.Lines.Single(l => l.Label == "Pucca upgrade").Action, Is.Null);
             AssertWhys(sim, vm);
             SheetVm family = HouseholdSheet.Build(ViewKit2.Context(sim), x.Id);
-            Assert.That(family.Lines.Single(l => l.Label == "The house").Value, Is.EqualTo("Being made pucca"));
+            Assert.That(family.Lines.Single(l => l.Label == "The house").Value, Does.StartWith("Being made pucca"));
             for (int i = 0; i < 400 && !b.Pucca; i++) sim.AdvanceTo(sim.State.Clock.SimTime + 6 * Hour);
             Assert.That(b.Pucca, Is.True);
             vm = Acre(sim, tile);
-            Assert.That(vm.Lines.Single(l => l.Label == "Pucca upgrade").Value, Is.EqualTo("Pucca house"));
+            LineVm made = vm.Lines.Single(l => l.Label == "Pucca upgrade");
+            Assert.That(made.Value, Does.StartWith("One family"));
+            Assert.That(made.Action.Label, Is.EqualTo("Divide"));
             family = HouseholdSheet.Build(ViewKit2.Context(sim), x.Id);
             Assert.That(family.Lines.Single(l => l.Label == "The house").Value, Is.EqualTo("Pucca"));
             Assert.That(family.Lines.Select(l => l.Label), Does.Contain("Pucca rent, in steps").And.Contain("The next renewal"));
