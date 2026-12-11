@@ -38,6 +38,7 @@
 | 8 | Frame check again with the art check on (default view and farthest zoom) | The same limits as row 4 | **Device only** | **PASS** (Village town): main p95 6.18 ms, GPU p95 7.51 ms, 59.7 fps, 0.59% over 25 ms |
 | 9 | Turn the art check off again (quit and reopen) | The memory line says "art check off" | **Device only** | |
 | 10 | Developer panel → **Golden replays** | ALL PASS | **Device only** | **ALL PASS** (001, 003, 004, 005); 72 h away advance 0.7 ms |
+| 11 | At the next build: Developer panel → **Measure frame time** | The memory line starts "iOS will still give N MB" (added after this build, US-300.T5). Under 150 MB means no more art (ADR 0230 §2). **Close** stays inside the card | **Device only** | |
 
 **What to report:** the four figures (memory off and on, both p95s), anything iOS closed or warned about, and any row that failed. The figures set 4A's art budget (ADR 0198 is closed with them; specs 036 and 037 §12 get their MB).
 

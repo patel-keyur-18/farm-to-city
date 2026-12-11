@@ -1423,7 +1423,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | --- | --- | --- | --- | --- | --- |
 | US-298 | `Fixed` at City-scale money, and the rich-town test | [F20.1](features/F20.1-balancer-and-health-checks.md) | 5 | Must | Done |
 | US-299 | The F21.4 bugs: two pop-ups, the kiln queue, taps on tall pictures, the Crime line | [F21.4](features/F21.4-graphics-redesign.md) | 5 | Must | Done |
-| US-300 | The first device build and the memory gauge | [F20.1](features/F20.1-balancer-and-health-checks.md) | 3 | Must | Done (ADR 0230); the panel's memory line (T5) before the review |
+| US-300 | The first device build and the memory gauge | [F20.1](features/F20.1-balancer-and-health-checks.md) | 3 | Must | Done (ADR 0230, the panel's memory line included) |
 | US-301 | The Town ring | [F15.5](features/F15.5-roads-highway-and-hills.md) | 5 | Must | Done |
 
 **If it runs over,** US-301 moves to Sprint 41 (the ring is needed by the Town unlock in Sprint 46). Never cut: US-298, US-300.

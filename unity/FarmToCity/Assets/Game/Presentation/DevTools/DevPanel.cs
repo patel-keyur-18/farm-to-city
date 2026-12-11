@@ -56,13 +56,17 @@ namespace Game.Presentation.DevTools
 
             panel.Add(UiKit.Heading1("Developer panel", 56));
             _status = UiKit.Text("", 30, UiKit.Wood, UiKit.Body);
+            _status.style.flexShrink = 0;
             panel.Add(_status);
             _result = UiKit.Text("", 28, UiKit.Ink, UiKit.Body); // under the status, so a result is seen without scrolling
+            _result.style.flexShrink = 0;
             panel.Add(_result);
 
             var scroll = new ScrollView(ScrollViewMode.Vertical);
             scroll.verticalScrollerVisibility = ScrollerVisibility.Hidden;
             scroll.touchScrollBehavior = ScrollView.TouchScrollBehavior.Elastic;
+            scroll.style.flexShrink = 1; // the list gives way to a long result, so Close stays inside the card
+            scroll.style.minHeight = 0;
             panel.Add(scroll);
             scroll.Add(Section("Time travel (DebugAdvance)"));
             scroll.Add(ButtonRow(
@@ -80,8 +84,8 @@ namespace Game.Presentation.DevTools
             scroll.Add(Section("Determinism (ADR 0035)"));
             scroll.Add(ButtonRow(Btn("Golden replays", RunGoldens)));
             scroll.Add(Section("Weather look (ADR 0083: no command, reset on leaving play; the map's people follow it, spec 034 §3.4)"));
-            scroll.Add(ButtonRow(Btn("Weather look ▸", NextWeatherLook)));
-            scroll.Add(Section("Art check (every real picture loaded, plus a 5 MB ballast for the UI to come; takes effect on the next launch)"));
+            scroll.Add(ButtonRow(Btn("Next weather look", NextWeatherLook)));
+            scroll.Add(Section("Art check (every real picture loaded at once, the worst case; takes effect on the next launch)"));
             Button artCheck = null;
             artCheck = Btn("Art check: " + (Art.ArtCheck.On ? "ON" : "off"), () => { ToggleArtCheck(); artCheck.text = "Art check: " + (Art.ArtCheck.On ? "ON" : "off"); });
             scroll.Add(ButtonRow(artCheck));
@@ -98,7 +102,9 @@ namespace Game.Presentation.DevTools
             _countdown.style.display = DisplayStyle.None;
             parent.Add(_countdown);
 
-            panel.Add(ButtonRow(Btn("Close", Close, ActionLook.Secondary)));
+            VisualElement close = ButtonRow(Btn("Close", Close, ActionLook.Secondary));
+            close.style.flexShrink = 0;
+            panel.Add(close);
         }
 
         /// <summary>
@@ -116,7 +122,7 @@ namespace Game.Presentation.DevTools
                 : "Weather look: " + Map.WeatherPresenter.DevOverride + " (the map and its people; the sim's weather is " + _host.Sim().CurrentWeather.Id + ")";
         }
 
-        /// <summary>Flips the art check for the next launch: every real picture loaded at once plus a 5 MB ballast (spec 032 §3.5, ADR 0198).</summary>
+        /// <summary>Flips the art check for the next launch: every real picture loaded at once (spec 032 §3.5, ADR 0198).</summary>
         private void ToggleArtCheck()
         {
             Art.ArtCheck.On = !Art.ArtCheck.On;
