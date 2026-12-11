@@ -1,26 +1,258 @@
 # 041. Elections and conduct: the vote, the council mood, losing, tenders, scandal, protests
 
-- Status: Draft (gaps being closed with the owner, one per message)
+- Status: In review (G1 to G11 closed one per message, 2026-12-11)
 - Author: Claude
 - Reviewer: Keyur Patel
+- GDD sections: Governance and public finance (approval and elections, conflicts of interest), Decisions and consequences, Roadmap (Phase 4A)
+- Related ADRs: 0227 (elections can be lost), 0226 §11–§13, 0004 (the mood for a win), 0146 (approval as built), 0108 (the wall), 0233 (one line of buttons)
+- Depends on specs: 021 (the treasury, budget windows), 022 (taxes, policies), 026 (approval, petitions, festivals), 036 (the Town, jobs in town, the town plan), 038 (the construction firm), 039 (road paving), 040 (ceilings, borrowing, the highway), 015 (employer reputation)
+- Amends: spec 021 §3.6 (a revision may need a vote), spec 022 (policy slots by mood), spec 026 (protests; approval feeds the vote), spec 038 §3.3 and spec 039 §3.1 (council work by tender)
 - Stories: US-164 (elections and mood, 8, S44), US-310 (losing, 8, S44), US-167 (tenders and scandal, 5, S45), US-311 (protests and council votes, 3, S45)
-- Related ADRs: 0227 (elections can be lost), 0226 §11–§13, 0004 (the mood for a win), 0146 (approval)
-- Depends on specs: 026 (approval, petitions), 021, 022, 040
 
-The rules are written once the gaps below are closed.
+## 1. Goal
 
-## Gaps (owner, one per message)
+From the Town, the people judge how you governed. Governing well keeps the chair and wins room to do more; governing badly, or for yourself, can hand the treasury to a rival until you win it back.
+
+**Lesson:** public office is held on a record; favouring yourself with public money has a price; a lost office is not a lost livelihood.
+
+## 2. Scope
+
+**In:** the vote and the mood (§3.1, §3.2); poll day (§3.3); what a mood gives (§3.4); the rival chair, opposition and the way back (§3.5–§3.7); tenders (§3.8); the conflict score and scandal (§3.9); council votes and protests (§3.10). All from the Town.
+
+**Out** (and where it goes instead):
+- Campaigns, parties, courts and prosecutions: not in 4A.
+- Town-wide strikes: US-335 (Could).
+- The City's college, hospital and power plant on the rival's plan: added by 4B's specs.
+- What the plan's later works cost and do: specs 042 and 043.
+
+## 3. Rules and formulas
+
+Approval, shares and scores are whole points, 0–100; money is `long` in 1/100 coin; every division rounds down; every random draw is the sim's seeded RNG. Every number is content and a starting value the bots measure.
+
+### 3.1 The vote (G1, G2, US-164)
+
+**Share = approval (spec 026) + the report card + the swing**, clamped to 0–100.
+
+| Report card, over the last 4 closes | Points |
+| --- | --- |
+| Jobs in town (average) 85% or more / under 70% | +5 / −5 |
+| Each of house tax, business tax and market fee above its default | −3 each |
+| House and business tax both below default and no market fee | +3 |
+| Every department paid in full at all 4 closes / any one unpaid at 2 or more | +5 / −5 |
+| Each scandal this term | −8 |
+
+- **Swing:** up to ±5, drawn once at poll day; a reload draws the same.
+- Shown live on the Town sheet as **If the election were today**: the share before the swing, with **safe** (55 or more), **close** (45–54) or **behind** (under 45), and a *Why?* listing every line and what would raise it.
+
+### 3.2 The result and the mood (G2)
+
+| Share | Result |
+| --- | --- |
+| under 50 | the chair is lost (§3.5) |
+| 50–54 | won, council **hostile** |
+| 55–64 | won, council **neutral** |
+| 65 or more | won, council **supportive** |
+
+The mood is **neutral** until the first poll and lasts until the next.
+
+### 3.3 Poll day (G3)
+
+- The **first poll** is the first close at least one season after the Town forms; then every **20 seasons** (5 game years). The date is always on the Town sheet.
+- From 00:00 of the day before, the **code of conduct** holds until the close: no new town works (paid or gifted), no policy enacted or repealed, no tax change, no town-paid festival. Each refused button says so. Your farm and businesses carry on.
+- An alert and a notification warn at its start.
+- At the close the **share is fixed**. The count is a card at your next visit; the result takes effect when you see it. Nothing is applied while you are away.
+
+### 3.4 What a mood gives (G4)
+
+| | Hostile | Neutral | Supportive |
+| --- | --- | --- | --- |
+| Tax ceilings (spec 040 §3.8) | lower | today's | higher |
+| Policies at once | 2 | 3 | 4 |
+| Regional grant | | | **1,50,000** once a term, only for a capital work, lapsing at the next poll |
+| Budget revision | a council vote (§3.10) | | |
+| Ignored petitions | become protests (§3.10) | | |
+
+If more policies are running than the new mood allows, you choose which to end before the next close; otherwise the newest end then.
+
+### 3.5 The rival chair (G5, US-310)
+
+Under 50, a named councillor takes the chair. **Your weakest line picks who:** the most negative of the report-card lines and approval's shortfall below 50. Ties go in the order of the table.
+
+| Weakest line | Rival | Taxes (house, business, fee) | Policies | Works | Festivals |
+| --- | --- | --- | --- | --- | --- |
+| Taxes | **Tax-cutter** | 1.2%, 7%, 0% | ends meals, subsidy and grant; adds none | cash only, keeping one season's spending | none |
+| Services or jobs | **Builder** | 2.0%, 13%, 2% | keeps, adds none | as soon as cash or borrowing (spec 040) allows | none |
+| Approval or scandals | **Populist** | defaults | meals, subsidy, rent control in free slots | cash only, keeping two seasons' spending | one a season, town-paid |
+
+The rival sits with a neutral council, budgets every department at its needs, keeps public posts filled, acts only through the player's own commands and rules, and never widens the town plan or answers a petition.
+
+### 3.6 The plan and opposition (G6)
+
+- **The council plan**, published at the council hall: police and fire station, highway junction, treatment plant, river embankment (later specs' works are skipped until built into the game). The rival starts the next item **at most once a game year**.
+- **You still** run your farm, businesses and land (changing your own land's use, paying its fee); give to the town; **pay the council's share of the next plan item yourself**, so it starts at once; buy town bonds; bid in tenders.
+- **You can't** set the budget, taxes or policies, commission or borrow, widen the town plan, or appoint public staff. Those buttons stay, greyed, saying who holds the chair.
+
+### 3.7 The way back (G7, G11)
+
+**At the next poll** the town judges the rival:
+
+`your share = 100 − the rival's share before swing + (your employer reputation above 50) ÷ 2 + swing`
+
+50 or more and you hold the chair again, with the mood of §3.2 by your share. Otherwise the rival (chosen again by §3.5 from their own weakest line) stays.
+
+**No-confidence**, any time after **8 seasons** out: when the rival's share (without swing) was **under 45 at 2 closes in a row** and your **employer reputation is 55 or more**, *File motion* appears. It carries; you take the chair at the next close, with a neutral council until the next poll.
+
+### 3.8 Tenders (G8, US-167)
+
+| Rule | Behaviour |
+| --- | --- |
+| What | Building work the council pays for: town works and road paving. Never work the district builds |
+| When | The work is commissioned and your construction firm has free mason-days |
+| Your bid | A price a mason-day: **900, 1,100 or 1,300** (indexed), or *Don't bid* (masons or the gang as today) |
+| Others | Two outside contractors bid secretly, each **1,000–1,500** in hundreds |
+| Award | Lowest wins; a tie goes outside. Materials are bought at the trader's price whoever wins, never from your businesses |
+| Disclosure | A win reads **Related party: your construction firm** on the card, the town's books and your firm's |
+
+### 3.9 The conflict score and scandal (G9)
+
+| Your decision as chair | Score |
+| --- | --- |
+| A town work where your share of the benefit is 50% or more / 25–50% | +30 / +15 |
+| Widening the town plan onto your own land | +20 |
+| A tender your firm wins | +10 |
+
+- **Your share:** for land value, your acres' gain ÷ all acres' gain (spec 021 §3.7); for the highway junction, your gain a season ÷ (your gain + terminal fees).
+- The score is 0–100; every card shows what it will add. Nothing you do in opposition adds to it.
+- **At each close**, above 40, the chance of a scandal is **(score − 40)%**, then the score **fades 5**.
+- **A scandal:** a newspaper story; approval −8; −8 on this term's report card; the score halves. If it was above **70**, a district inquiry also delays the next grant by a season.
+- Rolled at your first live moment after a close, once however many closes you missed. The game states what happened and never lectures.
+
+### 3.10 Votes and protests (G10, US-311, hostile council only)
+
+- **Revision vote:** at the Monsoon revision, changes are put to the council once. They pass with a chance **equal to your approval as a percent**, shown before you ask. Failing, the budget stays.
+- **Protest:** a petition that would end *Ignored* stays open as a protest; people gather at the council hall on the map; town happiness **−3** while any protest runs, at most **4 closes**. A promise or the need being met ends it.
+
+## 4. Data
+
+`content/elections.json` (content without it has no elections):
+
+| Field | Default |
+| --- | --- |
+| `firstAfterSeasons`, `everySeasons` | 1; 20 |
+| `swing`, `winAt`, `neutralAt`, `supportiveAt` | 5; 50; 55; 65 |
+| `card` (jobs bounds and points, tax points, service points, scandal points) | §3.1 |
+| `moods` (policy slots, regional grant) | 2/3/4; 1,50,000 |
+| `rivals` (name, style, rates, policies, reserve seasons, festivals) | §3.5 |
+| `plan` (work ids), `planEverySeasons` | §3.6; 4 |
+| `motion` (after, under, closes, reputation) | 8; 45; 2; 55 |
+| `returnReputationDivisor` | 2 |
+| `tender` (your prices, outside range) | §3.8 |
+| `conflict` (points, fade, threshold, halve, inquiry, approval) | §3.9 |
+| `protest` (happiness, closes) | 3; 4 |
+
+**State** (next free save schema, hashed once the Town exists; one migration and fixture): next poll, the fixed share and swing awaiting a count, mood, who holds the chair and since when, the rival's last two shares, conflict score, scandals this term, regional grant left, a held grant, open protests, whether this window's revision was voted on.
+
+## 5. Commands and events
+
+| Command | Rejected when | Effect |
+| --- | --- | --- |
+| `SeeCount` | no count waits | applies the result |
+| `FileMotion` | the bar of §3.7 not met | you take the chair at the next close |
+| `PutRevision` | no hostile council, no revision window, already asked | vote on the changes |
+| `CommissionWorks` (extended) | adds: code of conduct, not the chair | tender when you bid |
+
+While the rival holds the chair, `SetBudget`, `AcceptBudget`, `SetTaxRate`, policies, borrowing, plan widening and public appointments are refused (`NotTheChair`); during the code of conduct the list of §3.3 is refused (`CodeOfConduct`).
+
+**Events:** `PollAnnounced`, `ConductStarted`, `VoteCounted`, `ChairChanged`, `MoodSet`, `MotionAvailable`, `TenderDecided`, `Scandal`, `CouncilVoted`, `ProtestStarted`, `ProtestEnded`. Consumers: cards, the Chronicle, notifications, the play log.
+
+## 6. Decision card
+
+| Decision | Immediate cost | Delayed effect | Side effects | Reversibility |
+| --- | --- | --- | --- | --- |
+| Raise a tax before a poll | none | −3 on the card | more services | next season |
+| Commission a work that favours you | the work | conflict score; scandal risk | your gain | none |
+| Bid low in a tender | thin margin | likely win, +10 | related party | none |
+| Pay a plan item's share in opposition | your cash | the work starts at once | | none |
+| File the motion | none | the chair at the next close | | none |
+
+## 7. UI
+
+Previewed as an artifact exactly like the game before any UI code. One line of bottom buttons; choices are rows (ADR 0233).
+
+```
++ Town ------------------------------------------ X +
+| If the election were today     58 · safe      [?] |
+| Next poll                      end of Winter      |
+| Council                        Neutral        [?] |
+| Conflict of interest           15 · no risk   [?] |
++---------------------------------------------------+
+```
+
+- **The count card:** the share, each line, the result and what it gives or takes.
+- **Council hall in opposition:** the rival, their style and plan with *Pay the share*; *File motion* when it is due.
+- **Greyed chair buttons** name the holder.
+- **Works and widening cards** show your share and the score added; the tender is rows of your bids.
+- **Chronicle:** polls won and lost, the chair regained, a scandal. **Codex:** *A mandate*, *In opposition*, *Conflict of interest*, *Tenders*.
+- **Map:** a protest is people standing at the council hall (existing pictures).
+- Every number has a *Why?*.
+
+## 8. Acceptance criteria
+
+| ID | Given / When / Then | Test |
+| --- | --- | --- |
+| AC-1 | The share is approval + each card line + a swing within ±5; the same seed and commands give the same share | `VoteTests.Card`, `VoteTests.Swing` |
+| AC-2 | The bands give lost, hostile, neutral, supportive at 49, 50, 55, 65 | `VoteTests.Bands` |
+| AC-3 | Polls fall at the first close a season after the Town, then every 20; the share is fixed at the close; nothing applies until the count is seen | `PollTests.Dates`, `PollTests.Away` |
+| AC-4 | Under the code of conduct each listed command is refused and nothing else | `PollTests.Conduct` |
+| AC-5 | Each mood gives its slots, ceilings and grant; extra policies end; the grant pays only a capital work and lapses | `MoodTests.Gives` |
+| AC-6 | The weakest line picks the rival; each rival sets its taxes, policies, budget, works and festivals within the rules; the treasury never goes below zero | `RivalTests.Chosen`, `RivalTests.Governs` |
+| AC-7 | In opposition chair commands are refused; paying a share starts the item; the rival starts at most one item a game year | `OppositionTests.Powers`, `OppositionTests.Plan` |
+| AC-8 | The return formula and the motion's bar give back the chair exactly when met | `ReturnTests.Poll`, `ReturnTests.Motion` |
+| AC-9 | A tender: lowest wins, ties outside, materials from the trader, a win disclosed in both books; *Don't bid* is today | `TenderTests.Award` |
+| AC-10 | The score adds, fades and caps; the scandal chance is (score − 40)%; its effects and the inquiry; never while away | `ConflictTests.Score`, `ConflictTests.Scandal` |
+| AC-11 | A hostile revision passes at the approval percent; a protest lowers happiness until answered or 4 closes | `CouncilTests.Vote`, `CouncilTests.Protest` |
+| AC-12 | An old save loads with no poll set until its Town; a mid-term town saves, loads and replays to the same hash | `MigrationTests`, `PollTests.SaveRoundTrip` |
+| AC-13 | On 200 seeds: a competent bot loses at most about 1 poll in 10; a favour-myself bot loses more often and is at most 20% richer than a fair one; a bot that always loses still sees every plan work built; no money loop through tenders | `GateTests.Elections` (Balance) |
+| AC-14 | Every number has a *Why?*; every sheet and card is clean at 80, 100 and 125% text | `WhyTests`, `SheetLayoutCheck` |
+
+## 9. Balancing hooks
+
+| Metric | Expected |
+| --- | --- |
+| A town left alone | approval about 43–51 (ADR 0146), card +10 or so: mostly a narrow win |
+| A competent town | 55 or more: safe |
+| A neglected town (unpaid services, high taxes) | under 45: lost |
+| Each rival's share | between 45 and 60 on average, so a good name wins the chair back |
+
+## 10. Gaps closed (owner, one per message, 2026-12-11)
 
 | Gap | Decision |
 | --- | --- |
-| G1 What the vote is made of (2026-12-11) | A: approval plus a report card on the last 4 closes: jobs in town at 85% or more +5, under 70% −5; each tax above its default −3, every tax below default +3; every department paid all year +5, one unpaid twice or more −5; each scandal in the term −8. Under 50 (after the swing) you lose |
-| G2 The swing and the mood bands (2026-12-11) | A: a seeded swing of up to ±5, drawn on election day. Under 50 lose; 50 to under 55 hostile; 55 to under 65 neutral; 65 or more supportive. So 55 or more can't lose and under 45 can't win; the screen says safe, close or behind |
-| G3 The election day and its warning (2026-12-11) | A: poll day is a close, shown a season ahead. The day before it is under a code of conduct: no new town works, policies, tax changes or town-paid festivals. The score is fixed at poll day; the count is a card at your next visit and takes effect then |
-| G4 What each mood gives for the term (2026-12-11) | A: policies at once 2 hostile, 3 neutral, 4 supportive; a supportive council also gets a **regional grant** of 1,50,000 once a term, only for a capital work, lapsing at the next poll. Over the new limit you choose which policies end, else the newest |
-| G5 The rival chair's styles (2026-12-11) | A: your weakest line picks the rival, who follows your rules. Taxes → **Tax-cutter** (house 1.2%, business 7%, no market fee; no new policies, ends costly ones; builds only from spare cash). Services or jobs → **Builder** (house 2.0%, business 13%, fee 2%; builds the next work as soon as it can, borrowing within the limit). Approval or scandals → **Populist** (default taxes; popular policies in every slot, a festival each season; works last) |
-| G6 The council plan and your powers in opposition (2026-12-11) | A: a published plan (police and fire, the highway junction, the treatment plant, the embankment; the City's works join in 4B); the rival starts the next item at most once a game year, when affordable. You keep your farm, businesses and land, give to the town, may pay the town's share of the next item so it starts at once, buy town bonds and bid in tenders. Chair-only buttons stay visible, greyed, naming who holds the chair |
-| G7 The no-confidence motion (2026-12-11) | A: after 8 seasons out, with the rival's score under 45 at 2 closes in a row **and** your employer reputation at 55 or more, *File motion* appears; it carries, you take the chair at the next close, and the council is neutral until the next poll |
-| G8 Tenders (2026-12-11) | A: council building work only (works and road paving). When your firm can take it you choose a price a mason-day (900, 1,100, 1,300); two outside contractors bid secretly between 1,000 and 1,500; the lowest wins; materials at today's price whoever wins. A win is shown as **Related party** on the card and the town's books. Allowed in opposition |
-| G9 The conflict score and scandal (2026-12-11) | A: +30 for a town work where your share of the benefit is 50% or more, +15 for 25–50%, +20 for widening the plan onto your land, +10 for a tender you win; fades 5 a season. At each close above 40, a scandal chance of (score − 40)%, rolled before the fade: a newspaper story, approval −8 and −8 on this term's vote, the score halves; above 70 also a district inquiry, the next grant a season late. Never lands while you are away; every card shows what it adds |
-| G10 Protests and council votes (2026-12-11) | A: under a hostile council a budget revision passes with a chance equal to your approval as a percent, shown before you ask; an ignored petition becomes a protest at the council hall, town happiness −3 while it lasts (at most 4 closes), ended by a promise or the need being met |
-| G11 Winning back at the next poll (found while writing) | open |
+| G1 The vote | A: approval plus a report card on the last 4 closes |
+| G2 Luck and bands | A: ±5; lose under 50; hostile, neutral from 55, supportive from 65 |
+| G3 Poll day | A: a close, a day's code of conduct, share fixed then, counted when seen |
+| G4 What a mood gives | A: 2, 3, 4 policies; a supportive council's 1,50,000 grant for works |
+| G5 Rivals | A: your weakest line picks tax-cutter, builder or populist |
+| G6 Opposition | A: a published plan, one item a year; all private life and a share you may pay |
+| G7 No-confidence | A: after 8 seasons, rival under 45 twice and employer reputation 55 |
+| G8 Tenders | A: sealed bids, lowest wins, disclosed |
+| G9 Conflict and scandal | A: points, fade 5, chance above 40 |
+| G10 Votes and protests | A: vote chance = approval; protests −3 happiness |
+| G11 Winning back | A: 100 − the rival's share, plus half your reputation above 50 |
+
+**Choices made while writing, for your review:**
+- Approval's shortfall below 50 counts as a line when choosing the rival.
+- The rival never answers petitions and never widens the town plan.
+- The tax-cutter keeps one season's spending in hand before building, the populist two.
+- Nothing you do in opposition adds to the conflict score.
+- *Don't bid* leaves a work to masons or the gang, as today.
+
+## 11. Cut first
+
+1. Council votes and protests (US-311).
+2. The Codex cards.
+3. The populist's festivals.
+
+## 12. Art budget (ADR 0226 §8, ADR 0230)
+
+No new pictures: rivals use existing portraits, a protest uses existing people.
