@@ -1,6 +1,6 @@
 # 038. The Township's employers: the rice and oil mill, the construction firm, the hardware store
 
-- Status: Approved (owner, 2026-12-10; G1 to G9 closed one per message)
+- Status: Approved (owner, 2026-12-10; G1 to G10 closed one per message)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Businesses, City building, Player journey and eras (the Township and the Town), Roadmap (Phase 4A)
@@ -118,6 +118,7 @@ A post gives **40 mason-days** a season. The pool refills at each close. The fir
 | Price | (materials + mason-days × 1,000 + half the acre's land price) × (1 + `saleMargin`), as read at the sale | 0.10 |
 | Sale | At each close, before builders buy, each finished house for sale goes to one waiting family (oldest house first); the money is yours; the half acre's book value leaves your land and the difference is the gain or loss on the sale | |
 | After | The house and its half acre are the family's: not your tenants (residents like builders' families), never farmed, sold, built on or seized by you; the rest of the parcel stays yours | |
+| Your parcel later | You may still sell or lease it, and the bank may still seize it: each acts on **the rest only**, priced and booked without the sold half acre. The family keeps their house | |
 | Unsold | It waits, your money tied in it; **Let it instead** makes it your rental | |
 | Taxes | The house tax is the owner's (none for you once sold) | |
 
@@ -233,6 +234,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | AC-13 | The store adds its stock to the day's supply; builders choose it or the trader by price and stars | `HardwareTests.Supply`, `HardwareTests.Choice` |
 | AC-14 | The mill's, firm's and store's targets on 200 seeds at base prices; no money loop (buying and selling with your own businesses, build to sell, zero-time pairs); the pace targets of every era hold with Rice at 40 | `GateTests.Employers` (Balance) |
 | AC-15 | Every sheet and card at 80, 100 and 125% text without clipping, every number with a *Why?* | `SheetLayoutCheck`, `WhyTests.EveryNumberHasWhy` |
+| AC-16 | A parcel with a sold house is sold, leased or seized for the rest only, at a price without the half acre; the family's house and home are unchanged | `BuildToSellTests.RestOfParcel` |
 
 ## 9. Balancing hooks
 
@@ -256,6 +258,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G7 Steel (2026-12-10) | A: **add steel** to pucca builds. Pucca houses, flats and the other pucca builds need steel; each build's total cost stays what it is today, part of the money going to steel; it is bought by itself with the other materials; the trader and the hardware store sell it |
 | G8 The rice price (2026-12-10) | A: rice at **40** a kg against paddy's 22 (at 1.5 times, 33, a mill loses about 1.3 on every kg of paddy: 100 kg gives about 67 kg of rice); a family's food bill rises about 23%, and the town is rebalanced so families can still afford it and happiness holds (supersedes G4's "about 1.5 times") |
 | G9 How much is sold at a time (2026-12-10) | A: one house at a time. A waiting family buys the house with its half acre; the rest of the parcel stays yours; the sold half acre is no longer yours to farm, sell or build on |
+| G10 A parcel with a sold house (2026-12-11, found by Sprint 40's independent review) | A: you can still sell or lease it and the bank can still seize it; each acts on the rest only, priced without the sold half acre, and the family keeps their house (a parcel that couldn't be seized would let one cheap house shield it from the bank) |
 
 **Settled by an earlier decision (not a gap):** the council gives your construction firm work **only by tender** (ADR 0226 §13: council contracts to your businesses only through a tender, disclosed; the treasury never buys from you outside one). Tenders are spec 041 (US-167, Sprint 44); until then council works use masons or the district's gang as today. G5's "the council hires the firm and pays a margin" is read this way.
 
