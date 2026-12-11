@@ -789,7 +789,7 @@ def model_family_building():
     return R.group(o, scale=R.BUILDING_SCALE * R.HOUSE_SCALE)
 
 
-def model_pucca():
+def model_pucca(flats=False):
     """A pucca house: brick and concrete, a floor higher. A lime-washed ground floor with its ochre dado, a slab and front balcony with an
     iron railing, a pale blue upper floor with glazed windows under sunshades, a coped parapet and the water tank; the courtyard as before."""
     rnd = random.Random(284)
@@ -837,7 +837,9 @@ def model_pucca():
         o.append(rod("railSide", (sx, ry, 0.238), (sx, fy, 0.238), 0.003, iron(), segs=8))
     o.append(box("upper", (w - 0.01, d - 0.01, 0.115), (0, cy, 0.2585), upper, outline=False))
     o += plank_door("doorU", 0.095, fy + 0.005, 0.246, 0.046, 0.088, 0x2F66A0)
-    for k, x in enumerate((-0.095, -0.015)):
+    if flats:   # a door for each first-floor family, one in each colour so the two read apart
+        o += plank_door("doorU2", -0.055, fy + 0.005, 0.246, 0.046, 0.088, 0x3E7C4A)
+    for k, x in enumerate((-0.115, 0.015) if flats else (-0.095, -0.015)):
         window("windowU%d" % k, x, fy + 0.005, 0.263, 0.05, 0.05)
         o.append(box("shade%d" % k, (0.068, 0.03, 0.007), (x, fy - 0.010, 0.299), slab, outline=False, rot=Matrix.Rotation(math.radians(-8), 3, "X")))
     for sx in (-1, 1):
@@ -859,7 +861,30 @@ def model_pucca():
     for i, (x, z, sx, sz) in enumerate(((0.14, 0.066, 0.034, 0.03), (-0.13, 0.062, 0.04, 0.022))):
         o.append(box("stain%d" % i, (sx, 0.0022, sz), (x, fy - 0.0012, z), toon("brick", 0xB5653E), outline=False))
     courtyard_extras(o, rnd, lime)
+    if flats:
+        o += flats_extras(w, d, cy, slab)
     return R.group(o, scale=R.BUILDING_SCALE * R.HOUSE_SCALE)
+
+
+def flats_extras(w, d, cy, slab):
+    """What shows a house is let by the floor: the outside stair up to the first floor, and both floors' washing on the shared terrace."""
+    box, toon = R.box, R.toon
+    o = []
+    x, y0, y1, n = w / 2 + 0.035, cy - d / 2 - 0.06, cy + d / 2, 11
+    for i in range(n):   # solid masonry steps, climbing from the front along the side wall
+        h = 0.193 * (i + 1) / n
+        o.append(box("step%d" % i, (0.05, (y1 - y0) / n + 0.001, h), (x, y0 + (i + 0.5) * (y1 - y0) / n, h / 2), slab, outline=False))
+    o.append(rod("stairRail", (x + 0.024, y0, 0.055), (x + 0.024, y1, 0.24), 0.0035, iron(), segs=8))
+    for i in range(0, n, 2):
+        h, y = 0.193 * (i + 1) / n, y0 + (i + 0.5) * (y1 - y0) / n
+        o.append(rod("stairPost%d" % i, (x + 0.024, y, h), (x + 0.024, y, h + 0.046), 0.002, iron(), segs=6))
+    ly = cy - d / 2 + 0.035
+    for sx in (-0.02, 0.13):
+        o.append(rod("linePost", (sx, ly, 0.35), (sx, ly, 0.43), 0.0025, wood(1), segs=6))
+    o.append(rod("line", (-0.02, ly, 0.425), (0.13, ly, 0.425), 0.0012, iron(), segs=5))
+    for k, (cx, colour, cw) in enumerate(((0.002, 0xC8452E, 0.028), (0.042, 0xE0A32A, 0.034), (0.082, 0x2F7E8C, 0.024), (0.112, 0xF1E7D2, 0.022))):
+        o.append(box("washing%d" % k, (cw, 0.004, 0.05), (cx, ly, 0.398), toon("washing%d" % k, colour), outline=False))
+    return o
 
 
 def model_pucca_building():
@@ -1698,6 +1723,7 @@ def install(render, samples, animals, ground):
         "hand_hut_building": lambda: model_hand_hut("building"),
         "family_house_building_s": lambda: R.refit(model_family_building(), R.FACINGS["s"]),
         "pucca_house_s": lambda: R.refit(model_pucca(), R.FACINGS["s"]),
+        "pucca_flats_s": lambda: R.refit(model_pucca(flats=True), R.FACINGS["s"]),
         "pucca_house_building_s": lambda: R.refit(model_pucca_building(), R.FACINGS["s"]),
         "tulsi": model_tulsi, "woodpile": model_woodpile, "chhappar": model_chhappar,
         "granary": model_granary, "cold_store": model_cold_store,
@@ -1715,6 +1741,7 @@ def install(render, samples, animals, ground):
     for level in range(3):
         sprites["compost_pit_%d" % level] = (lambda l=level: (lambda: model_compost_pit(l)))()
     bases = {name: name for name in sprites}
+    bases["pucca_flats_s"] = "pucca_house_s"   # the same house let by the floor: the same frame and anchor
     bases["cattle_shed_front"] = "cattle_shed"   # the same frame and anchor, so it lies exactly over the whole shed
     for name in sprites:
         if name.startswith("home_"):
