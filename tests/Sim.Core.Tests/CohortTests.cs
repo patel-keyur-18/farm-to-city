@@ -94,7 +94,7 @@ namespace Sim.Core.Tests
         [Test]
         public void Burden_FromSavings()
         {
-            Simulation sim = Township(delegate(string f, string j) { return f == "township.json" ? j.Replace("\"income\": 36000", "\"income\": 1000") : f == "treasury.json" ? j.Replace("\"rate\": 0.016", "\"rate\": 0.024") : j; });
+            Simulation sim = Township(delegate(string f, string j) { return f == "township.json" ? j.Replace("\"income\": 46000", "\"income\": 1000") : f == "treasury.json" ? j.Replace("\"rate\": 0.016", "\"rate\": 0.024") : j; });
             CohortState c = CohortRules.State(sim);
             CohortRules.Budget b = CohortRules.BudgetOf(sim);
             long bill = CohortRules.TaxCollected(sim, TaxRules.Rate(sim, TaxKind.House));
@@ -112,7 +112,7 @@ namespace Sim.Core.Tests
         [Test]
         public void Leaves()
         {
-            Simulation sim = Township(delegate(string f, string j) { return f == "township.json" ? j.Replace("\"income\": 36000", "\"income\": 2500") : j; });
+            Simulation sim = Township(delegate(string f, string j) { return f == "township.json" ? j.Replace("\"income\": 46000", "\"income\": 2500") : j; });
             CohortState c = CohortRules.State(sim);
             Assert.That(c.Households, Is.EqualTo(30));
             sim.AdvanceTo(TreasuryTests.NextClose(sim) + 1);

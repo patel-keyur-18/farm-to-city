@@ -49,7 +49,7 @@ namespace Sim.View.Tests
             Simulation sim = Situations.Contracted();
             var ctx = ViewKit2.Context(sim);
             SheetVm vm = StoreSheet.Build(ctx);
-            LineVm rice = Row(vm, "Rice", "Your contracts");
+            LineVm rice = Row(vm, "Paddy", "Your contracts");
             Assert.That(rice.Value, Is.EqualTo("300 kg of 800 kg delivered"));
             Assert.That(rice.Note, Does.Contain("500 kg to go").And.Contain("left").And.Contain("against the market you lost"));
             Assert.That(rice.NoteTone, Is.EqualTo(Tone.Warn));
@@ -69,7 +69,7 @@ namespace Sim.View.Tests
             var ctx = ViewKit2.Context(sim);
             Sim.Core.Town.Contract c = ContractRules.Running(sim, rice);
             Assert.That(c, Is.Not.Null);
-            LineVm row = StoreSheet.Build(ctx).Lines.First(l => !l.IsHeader && l.Label == "Rice" && l.Action != null && l.Action.Id.StartsWith("sell"));
+            LineVm row = StoreSheet.Build(ctx).Lines.First(l => !l.IsHeader && l.Label == "Paddy" && l.Action != null && l.Action.Id.StartsWith("sell"));
             long room = Sim.Core.Market.MarketRules.TraderCapacityLeft(sim, rice), sold = System.Math.Min(300_000, room);
             if (sold > 0) Assert.That(row.Action.Detail, Does.Contain(ctx.Fmt.Coins(ContractRules.SaleValue(sim, rice, sold, Sim.Core.Market.MarketRules.Floor(sim, rice)))));
             Assert.That(row.Note, Does.Contain("Your contract: the first 500 kg are paid"));

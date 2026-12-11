@@ -8,7 +8,7 @@
   "doctor": { "salary": 30000, "leaveCloses": 2, "returnCondition": 0.70 },
   "gate": { "households": 15, "businesses": 3, "literacy": 0.60 },
   "cohort": {
-    "households": 30, "peoplePerHousehold": 5, "literacy": 0.65, "income": 36000, "leaveBelow": 35, "leaveCloses": 2,
+    "households": 30, "peoplePerHousehold": 5, "literacy": 0.65, "income": 46000, "leaveBelow": 35, "leaveCloses": 2,
     "childShare": 0.30, "elderShare": 0.10, "pupilShare": 0.0667
   },
   "safetyBase": 0.5,

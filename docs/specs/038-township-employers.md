@@ -153,7 +153,9 @@ A post gives **40 mason-days** a season. The pool refills at each close. The fir
 | `businesses.json` | `hardware_store` | §3.6 | a shop |
 | `businesses.json` | `crew` (`headWage`, `postWage` per kind) | §3.1 | |
 | `goods.json` | `rice` renamed; `rice_milled`, `mustard_oil`, `oil_cake`, `steel` | §3.2, §3.3, §3.6 | |
-| `population.json` | basket `rice_milled`; `huskYield` 0.67 | §3.2 | |
+| `population.json` | basket `rice_milled`; `foodBasketPerPerson` 4,500 to 5,500 | §3.2 | |
+| `goods.json` | paddy's `husksTo`, `huskYield` 0.67 | §3.2 | |
+| `township.json` | the old village's household `income` 36,000 to 46,000, so it stays fed | §3.2 | the balance pass checks the rest |
 | `township.json` | `construction` steel in `kinds`, `price`, `daily`; `saleMargin` 0.10 | §3.5, §3.6 | |
 | strings | the goods, sizes, the crew, the mill, the firm, Build to sell, the store | | previewed first |
 

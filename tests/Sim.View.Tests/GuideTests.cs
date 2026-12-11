@@ -393,7 +393,7 @@ namespace Sim.View.Tests
         public void BestPrice_OnlyWhatYouCanHave()
         {
             ViewContext ctx = ViewKit2.Context(ViewKit.NewGame());
-            Assert.That(Hints.Season(ctx, "spring"), Does.Contain("Rice fetches its best price"));
+            Assert.That(Hints.Season(ctx, "spring"), Does.Contain("Paddy fetches its best price"));
             Assert.That(Hints.Season(ctx, "summer"), Does.Contain("Radish fetches its best price"));
             Assert.That(Hints.Season(ctx, "monsoon"), Does.Contain("Potato fetches its best price"));
             Assert.That(Hints.Season(ctx, "winter"), Does.Contain("Wheat fetches its best price"));
@@ -408,9 +408,9 @@ namespace Sim.View.Tests
         {
             ViewContext ctx = ViewKit2.Context(ViewKit.NewGame());
             Assert.That(Hints.Season(ctx, "winter"), Does.StartWith("Rabi. You can sow methi, radish, green peas, wheat, lentils and 2 more now. Wheat fetches its best price this season."));
-            Assert.That(Hints.Season(ctx, "spring"), Is.EqualTo("Late rabi. You can sow methi, radish, okra, maize and potato now. Rice fetches its best price this season. Buy amaranth, lentils and rice seed now: it costs more next season."));
+            Assert.That(Hints.Season(ctx, "spring"), Is.EqualTo("Late rabi. You can sow methi, radish, okra, maize and potato now. Paddy fetches its best price this season. Buy amaranth, lentils and paddy seed now: it costs more next season."));
             Assert.That(Hints.Season(ctx, "monsoon"), Does.Contain("Potato fetches its best price"));
-            Assert.That(Hints.Season(ctx, "summer"), Does.StartWith("Zaid season. You can sow amaranth, radish, okra, lentils and rice now. Radish fetches its best price"));
+            Assert.That(Hints.Season(ctx, "summer"), Does.StartWith("Zaid season. You can sow amaranth, radish, okra, lentils and paddy now. Radish fetches its best price"));
 
             // Changing the content changes the hint.
             ViewContext edited = ViewKit2.Context(ViewKit.NewGame(edit: (f, j) => f == "crops.json" ? j.Replace("\"sowSeasons\": [\"winter\"]", "\"sowSeasons\": [\"spring\", \"winter\"]") : j));

@@ -117,7 +117,7 @@
       "meals": {
         "break": [15, 18], "leisureShare": 0.30, "minIncome": 20000,
         "dishes": [
-          { "id": "thali",   "nameKey": "dish.thali",   "price": 60, "share": 6, "inputs": { "rice": 0.12, "lentils": 0.05, "potato": 0.15 }, "fuel": 4, "supplies": 7 },
+          { "id": "thali",   "nameKey": "dish.thali",   "price": 60, "share": 6, "inputs": { "rice_milled": 0.12, "lentils": 0.05, "potato": 0.15 }, "fuel": 4, "supplies": 7 },
           { "id": "paratha", "nameKey": "dish.paratha", "price": 45, "share": 4, "inputs": { "atta": 0.12, "ghee": 0.006, "curd": 0.05 },       "fuel": 3, "supplies": 3 }
         ]
       },
@@ -130,7 +130,7 @@
       "buildHours": 24, "worker": "shopkeeper", "workerSkill": "crafting", "wage": 12000,
       "capacityPerHour": 400, "repairsShare": 0.02,
       "openHour": 7, "closeHour": 21,
-      "goods": ["atta", "rice", "lentils", "ghee", "rusk", "pav", "paneer", "curd"],
+      "goods": ["atta", "rice_milled", "lentils", "ghee", "rusk", "pav", "paneer", "curd"],
       "good": { }
     }
   ]

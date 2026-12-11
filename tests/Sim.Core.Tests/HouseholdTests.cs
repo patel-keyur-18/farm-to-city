@@ -31,7 +31,7 @@ namespace Sim.Core.Tests
             // 15,000 a person lies between 8,000 (55%) and 20,000 (40%): 55% − 15% × 7,000 ÷ 12,000 = 46.25%.
             Assert.That(HouseholdRules.FoodShare(sim, 15_000_00), Is.EqualTo(Fixed.Parse("0.4625")));
             Assert.That(x.Food, Is.EqualTo(6_937_50));
-            Assert.That((x.FoodNeed, x.FoodMet), Is.EqualTo((4_500_00L, Fixed.One)));
+            Assert.That((x.FoodNeed, x.FoodMet), Is.EqualTo((5_500_00L, Fixed.One)));
             Assert.That((x.Clothing, x.HealthCare, x.Schooling, x.Rent), Is.EqualTo((1_200_00L, 750_00L, 750_00L, 0L)));
             Assert.That(x.Leisure + x.Saved, Is.EqualTo(15_000_00 - 6_937_50 - 1_200_00 - 750_00 - 750_00));
             Assert.That(x.Leisure, Is.EqualTo(2_681_25));
@@ -62,20 +62,20 @@ namespace Sim.Core.Tests
             Household x = HouseholdOf(sim, h);
             Citizen c = sim.State.Citizens.OfHand(h.Id);
 
-            // 6,000 a season, half sent home: 3,000 at 61.25% buys 1,837.50 of the 4,500 they need.
+            // 6,000 a season, half sent home: 3,000 at 61.25% buys 1,837.50 of the 5,500 they need.
             h.Wage = 6_000_00;
             x.Savings = 2_000_00;
             HouseholdRules.SetBudget(sim, x);
             Assert.That(x.Income, Is.EqualTo(3_000_00));
             Assert.That(x.Food, Is.EqualTo(1_837_50 + 2_000_00), "every rupee saved goes to food first");
-            Assert.That(x.FoodMet, Is.EqualTo(Fixed.FromRatio(3_837_50, 4_500_00)));
+            Assert.That(x.FoodMet, Is.EqualTo(Fixed.FromRatio(3_837_50, 5_500_00)));
             Assert.That(x.Savings, Is.EqualTo(0), "savings used up");
 
             // No savings left: food met falls further.
             x.Savings = 0;
             HouseholdRules.SetBudget(sim, x);
             Fixed met = x.FoodMet;
-            Assert.That(met, Is.EqualTo(Fixed.FromRatio(1_837_50, 4_500_00)));
+            Assert.That(met, Is.EqualTo(Fixed.FromRatio(1_837_50, 5_500_00)));
 
             // At the close, health falls by 0.20 × the shortfall; the new season's budget is set on the renewed wage.
             h.Wage = 30_000_00; // a loyal hand keeps his wage at renewal

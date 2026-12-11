@@ -18,7 +18,7 @@
   ],
   "godown": {
     "building": "godown", "unlockEra": "hamlet", "capacityKg": 10000, "spoilageFactor": 0.2,
-    "goods": ["wheat", "rice", "lentils", "maize", "mustard", "atta",
+    "goods": ["wheat", "rice", "lentils", "maize", "mustard", "atta", "rice_milled",
       "seed_radish", "seed_wheat", "seed_rice", "seed_lentils", "seed_spinach", "seed_berseem", "seed_sorghum", "seed_coriander",
       "seed_methi", "seed_amaranth", "seed_okra", "seed_peas", "seed_maize", "seed_mustard"],
     "warehouseRentPerKgSeason": 0.30, "maxRentTonnes": 20,

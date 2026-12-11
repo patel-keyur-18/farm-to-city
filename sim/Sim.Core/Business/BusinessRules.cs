@@ -24,6 +24,37 @@ namespace Sim.Core.Business
 
         public static BusinessTypeDef TypeOf(Simulation sim, Business b) { return Defs(sim).Types[b.Type]; }
 
+        /// <summary>Save schema 31: what a kirana or a restaurant stocked as rice becomes Rice (spec 038 §3.2). True when anything moved.</summary>
+        internal static bool RenameRice(GameState state, SimConfig config)
+        {
+            if (state.Businesses == null || config.Game?.Businesses == null) return false;
+            int from = config.Game.Market.IndexOf("rice"), to = config.Game.Market.IndexOf("rice_milled");
+            if (from < 0 || to < 0) return false;
+            bool any = false;
+            foreach (Business b in state.Businesses.Businesses)
+            {
+                BusinessTypeDef t = config.Game.Businesses.Types[b.Type];
+                if (t.Kind != ShopKind.Grocery && !t.IsMeals) continue;
+                any = true;
+                Move(b.Stock, from, to);
+                Move(b.StockCost, from, to);
+                Move(b.PutOut, from, to);
+                Move(b.FromYouToday, from, to);
+                Move(b.BoughtToday, from, to);
+                Move(b.CapGrams, from, to);
+                if (b.CapShare != null) { b.CapShare[to] = b.CapShare[from]; b.CapShare[from] = 100; }
+                foreach (long[] day in b.BoughtDays) Move(day, from, to);
+            }
+            return any;
+        }
+
+        private static void Move(long[] byGood, int from, int to)
+        {
+            if (byGood == null) return;
+            byGood[to] += byGood[from];
+            byGood[from] = 0;
+        }
+
         public static bool Unlocked(Simulation sim, BusinessTypeDef t) { return sim.State.Era != null && sim.State.Era.Current >= t.Era; }
 
         /// <summary>The business on a tile (being built or open), or null.</summary>
