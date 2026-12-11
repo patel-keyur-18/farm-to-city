@@ -1,12 +1,12 @@
 # 038. The Township's employers: the rice and oil mill, the construction firm, the hardware store
 
-- Status: Approved (owner, 2026-12-10; G1 to G11 closed one per message)
+- Status: Approved (owner, 2026-12-10; G1 to G12 closed one per message)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Businesses, City building, Player journey and eras (the Township and the Town), Roadmap (Phase 4A)
 - Related ADRs: 0226 (the Phase 4 plan: §5 *Jobs in town*, §9 the businesses 4A builds, §13 tenders), 0068 and 0069 (a business's books and hiring), 0129 (materials and the day's limit), 0163 (one hire and one wage for a crew), 0230 (4A's art budget)
 - Depends on specs: 016 (businesses), 015 (hiring), 017 (customer choice), 024 (builders, waiting families), 025 (construction, materials), 036 (land uses, ready plots, *Jobs in town*), 037 (flats, pucca new)
-- Amends: spec 025 §3.2 (steel; the firm as masons), spec 014 §3.5 (the food basket eats Rice), spec 011 and 017 (Rice on orders and shop shelves), spec 028 (the restaurant and kirana use Rice)
+- Amends: spec 025 §3.2 (steel; the firm as masons), spec 014 §3.5 (the food basket eats Rice), spec 017 (Rice on shop shelves), spec 028 (the restaurant and kirana use Rice)
 - Stories: US-304 (the rice and oil mill, 11, S42), US-305 (the construction firm, 8, S42), US-316 (the hardware store, 4, S47)
 
 ## 1. Goal
@@ -52,7 +52,7 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed`; quantities are 
 | Season prices | Rice follows **paddy's** seasonal factor, mustard oil follows **mustard's** (G11); bran and oil cake stay flat | paddy 1.05, 1.05, 0.95, 0.95; mustard 0.95, 1.05, 1.05, 0.95 |
 | Who eats it | The food basket (spec 014), the founder's food plans, the grocer, the kirana and the restaurant use Rice | |
 | Your kitchen | Eats Rice from your store; with none, it **husks your paddy by itself** (0.67 kg of rice a kg); with neither, buys Rice. No tap, from the first day of the game | 0.67 |
-| Orders | Supermarket orders ask for Paddy as a crop as today, and for Rice once your mill is open | |
+| Orders | Supermarket orders ask for Paddy as a crop as today, never for Rice (G12) | |
 | The rebalance | A family's food bill rises about 23%. The balance pass keeps: families can afford their plan, town happiness within its earlier band, every era's pace target. Levers, in order: the basket's rice weight, family incomes | |
 
 ### 3.3 The rice and oil mill (G2, G3, US-304)
@@ -261,6 +261,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G9 How much is sold at a time (2026-12-10) | A: one house at a time. A waiting family buys the house with its half acre; the rest of the parcel stays yours; the sold half acre is no longer yours to farm, sell or build on |
 | G10 A parcel with a sold house (2026-12-11, found by Sprint 40's independent review) | A: you can still sell or lease it and the bank can still seize it; each acts on the rest only, priced without the sold half acre, and the family keeps their house (a parcel that couldn't be seized would let one cheap house shield it from the bank) |
 | G11 How Rice and oil prices move (2026-12-11, Sprint 42 plan check) | A: Rice follows paddy's seasonal factor and mustard oil follows mustard's. With flat output prices a small mill at 75% paddy loses about 69,000 in Summer and "Buy only while it pays" does not stop it (each kg still pays before wages); following the crop it earns about 74,000, 55,000, 38,000 and 57,000 over Spring to Winter at base prices |
+| G12 Supermarket orders for Rice (2026-12-11, Sprint 42 plan check) | A: none. An order is filled from your store with that day's stock and sized from a crop's sowing; the mill sells its Rice itself, so such an order could never be filled. The wholesaler already takes all the mill's Rice |
 
 **Settled by an earlier decision (not a gap):** the council gives your construction firm work **only by tender** (ADR 0226 §13: council contracts to your businesses only through a tender, disclosed; the treasury never buys from you outside one). Tenders are spec 041 (US-167, Sprint 45); until then council works use masons or the district's gang as today. G5's "the council hires the firm and pays a margin" is read this way.
 
