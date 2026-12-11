@@ -13,7 +13,7 @@ The rules are written once the gaps below are closed.
 
 | Gap | Decision |
 | --- | --- |
-| G1 What the vote is made of | open |
+| G1 What the vote is made of (2026-12-11) | A: approval plus a report card on the last 4 closes: jobs in town at 85% or more +5, under 70% −5; each tax above its default −3, every tax below default +3; every department paid all year +5, one unpaid twice or more −5; each scandal in the term −8. Under 50 (after the swing) you lose |
 | G2 The swing and the mood bands | open |
 | G3 The election day and its warning | open |
 | G4 What each mood gives for the term | open |
