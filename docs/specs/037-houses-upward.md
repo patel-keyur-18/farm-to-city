@@ -7,7 +7,7 @@
 - Related ADRs: 0226 (the Phase 4 plan: §3 density before sprawl, the first-floor premium, shop-houses, farmland that pays, the bungalow), 0131 (pucca upgrades as built), 0110 (rent as built: leases, the cap, the burden), 0122 (builders as built), 0067 (two houses an acre), 0013 (market clearing), 0055 and 0084 (supermarket orders), 0091, 0093 and 0176 (the vegetable stall's stock, the market buy, the preorder), 0207 and 0210 (the founder's home ladder)
 - Depends on specs: 036 (the town plan, land uses, commercial use), 024 (land value, zoning, builders, the pucca upgrade), 014 (households, rent and leases, needs), 017 and 030 (shops, the stall's goods, supply caps, the preorder), 012 (the herd, the co-op), 034 (the founder's home), 043 (floods, which hurt the ground floor)
 - Amends: spec 024 §3.7 (the pucca house holds flats; builders go up before out; pucca new from the Township), spec 014 §3.14 (a lease is a flat's), spec 017 §3.2 (the stall's evening round), spec 011/ADR 0055 (orders grow with the town), spec 014 §3.7 (the vegetable basket), spec 012 (the milk round), spec 034 §3.4 (the bungalow step), spec 022 §3.1 (the house tax assessed per flat)
-- Amended: ADR 0232 (Sprint 41 plan check: the move-out penalty, the shop-house with US-324, the let shop 8,250)
+- Amended: ADR 0232 (Sprint 41 plan check: the move-out penalty, the shop-house with US-324, the let shop 8,250); ADR 0235 (the pucca house taxed as one building; a divided house's family pays its flat's rent)
 - Stories: US-303 (the pucca house as flats, floor rents, builders' floors, 13, S41), US-323 (the bungalow, 3, S48), US-324 (shop-houses, 5, S48), US-325 (farmland that pays, 8, S48)
 
 ## 1. Goal
@@ -44,11 +44,11 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed` unless marked fi
 | --- | --- | --- |
 | The building | A pucca house is a **two-storey building**: a ground floor, a first floor and a shared terrace. Its build is ADR 0131's (the upgrade from kutcha 1,80,000, 48 h; new, §3.4) | |
 | Layouts | Chosen when it is built or upgraded: **Four flats** (the default; 2 a floor), **One family** (the whole house, as today), **Shop-house** (§3.5: a shop below, 2 flats above; offered from US-324, ADR 0232) | `layouts` |
-| A flat | Each flat holds one household with **its own lease**, rent, renewal card and *Why?* (spec 014 §3.14 unchanged, applied per flat). Flats are numbered ground 1, ground 2, first 1, first 2 | |
+| A flat | Each flat holds one household (up to 6 people, as a family house) with **its own lease**, rent, renewal card and *Why?* (spec 014 §3.14 unchanged, applied per flat). Flats are numbered ground 1, ground 2, first 1, first 2. Nobody new moves into a home under works | |
 | Flat rent | `flatBaseRent` × the place (land value's place, ADR 0121) × prices; the first floor × (1 + `firstFloorPremium`) | 2,750; 0.08 |
-| One family | The whole house at `puccaRent` × place × prices (ADR 0131) | 7,000 |
+| One family | The whole house at `puccaRent` × place × prices (ADR 0131); its household has 1 point more happiness | 7,000 |
 | The terrace | Shared by the building's households (washing, summer nights, festival evenings): each gains `terraceBelonging` on its needs (spec 014 §3.4) and it is drawn | +0.05 |
-| Counting | Each flat's household is one of your households for the gates (spec 018, 023), a home for population (spec 036 §3.8) and *Jobs in town*'s labour force (spec 036 §3.7); the owner pays the house tax assessed per flat (spec 022: tenants pay none), each flat assessed on 60,000 (2,40,000 ÷ 4) × land value, within the 15% cap of its own rent | |
+| Counting | Each flat's household is one of your households for the gates (spec 018, 023), a home for population (spec 036 §3.8) and *Jobs in town*'s labour force (spec 036 §3.7); the owner pays the house tax (spec 022: tenants pay none). A pucca house is assessed on **2,40,000** whatever its layout (ADR 0235): four flats are four bills of 60,000 × land value, one family one bill on 2,40,000 × land value, each within the 15% cap of its own rent | |
 | A hand's family | May live in a flat as part of his pay (spec 014), as in a family house | |
 | The rent's *Why?* | base × place × prices, the floor's row ("First floor +8%: lighter, drier, above the flood line"), the lease, the cap | |
 | Yield | Four flats bring about 11,440 a season on 2,40,000 (about 4.8%; kutcha 4.2%); one family 7,000 (2.9%); the build card shows both and says one family gives one steady tenant and a happier family (Livability +1 for that household) | |
@@ -69,8 +69,8 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed` unless marked fi
 | Divide into 4 flats | On a One family pucca house you own: a small build (partitions, kitchens, a stair door) | 30,000; 24 h; `construction.kinds` `divide` |
 | Join into one house | On a Four flats house with at most one household: the same build | 30,000; 24 h |
 | To or from a shop-house | The same build, the road-front rule of §3.5 | 30,000; 24 h |
-| Who stays | A conversion is offered only when at most one household lives there; that household keeps its lease and takes ground 1 (Four flats or Shop-house's first-floor flat 1) or the whole house (One family) | |
-| The move out | During any works on a home with a household (a kutcha → pucca upgrade, a divide, a join): the household moves to **an empty home of yours** (house or flat) if one stands, paying the lower of the two rents; else it **stays with relatives in the old village**, paying no rent | |
+| Who stays | A conversion is offered only when at most one household lives there; that household keeps its lease and takes ground 1 (Four flats or Shop-house's first-floor flat 1) or the whole house (One family). After a divide its rent **drops to its flat's market rent** if it was higher; a conversion never raises a rent (ADR 0235) | |
+| The move out | From when the work really starts (its materials are in) on a home with a household (a kutcha → pucca upgrade, a divide, a join): the household moves to **an empty home of yours** (house or flat) if one stands, paying the lower of the two rents; else it **stays with relatives in the old village**, paying no rent | |
 | Rent | In an empty home of yours the household pays the lower of the two rents, so little or nothing is lost. **Only with relatives** is the rent lost, pro rata to the hours away in the season (an upgrade of 48 h in a 96 h season: half, about 1,250 of a kutcha house's 2,500). The card says which ("They move to your empty house on acre 209 and pay its rent" or "They stay with relatives: you lose about 1,250 rent") | |
 | Belonging | The household's Belonging (0–1) −`moveOutBelonging` for that season, about 2 happiness points | 0.10 |
 | Back | When the works finish it moves back to its flat on the same lease | |
@@ -260,6 +260,8 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 | G5 Farmland that pays | A: the vegetable basket over every vegetable in season; orders up to 8 and greens up to 2 (the owner); an opt-in milk round at 1.3× the co-op's price; a field's crop income in its land value *Why?* |
 | G5b A second round | A (the owner's idea): an evening top-up at 16:00 (the owner left the hour to me; before the 17:00–20:00 rush), your store first, then the market at the live price; US-325 to 8 points |
 | G6 The bungalow | A: after the haveli from the Town, about 9,00,000 over 120 h, room 16, Livability +8, and "a home, not an investment" |
+| G7 The tax on one family's pucca house (2026-12-11, ADR 0235) | A: assessed on 2,40,000 like four flats |
+| G8 The sitting family's rent after a divide (2026-12-11, ADR 0235) | A: it drops to its flat's rent; lease dates stay |
 
 **Re-pointed:** US-303 from 8 to 13 (layouts, conversions, the move out and pucca new are more than ADR 0226 sized); US-325 from 3 to 8 (the milk round and the evening round). Sprint 41 is 21 points, Sprint 48 26.
 
