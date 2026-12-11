@@ -1,6 +1,6 @@
 # 039. Roads and transport: petitions, upkeep and wear, haulage, trucks, the bus company
 
-- Status: Approved (owner, 2026-12-11; G1 to G7 closed one per message)
+- Status: Approved (owner, 2026-12-11; G1 to G8 closed one per message)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: City building, Businesses, Governance and public finance, Roadmap (Phase 4A)
@@ -95,13 +95,13 @@ From the Township, a depot on an **industrial** parcel that is ready (a road; sp
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | Trucks | 1 to 5, each with a driver filled by the crew rule (spec 038 §3.1; no head hired) | price 1,60,000, 48 seasons, upkeep 1.5% a season; driver 27,000 |
-| Legs | One load of **4,000 kg** an hour of the 8–18 day, up to 12 legs a truck a day | |
+| Legs | One load of **4,000 kg** an hour from **7:00 to 19:00**, so up to 12 legs a truck a day | |
 | Cost a leg | Diesel and wear × the route's factor | 400 |
 | Work, in order | 1. your own loads (the mill, kiln, store, firm; your mandi loads), at 0.8 of the hired rate, while that is cheaper than hiring (G3); 2. other town hauls; 3. outside hauls | automatic |
 | Pay | Town haul: your **rate** a leg (four presets around 1,400); your own loads 0.8 of it; outside: 1,200 | |
 | Town hauls a day | what the town's other haulers move | up to 4 legs |
 | Shown | The company's sheet: today's legs by kind, what each earned, what the roads cost; each *Why?* | |
-| Target | Per truck a season, with a hired driver: 8,000–15,000; a mill of your own also saves a fifth of its haulage (about 5,600 a season, small). Transport is a thin business: payback about 10 to 18 seasons | |
+| Target | Per truck a season, with a hired driver, at the usual rate: 5,000–9,000; a mill of your own also saves a fifth of its haulage (about 5,600 a season, small). Transport is a thin business: payback about 13 to 18 seasons | |
 
 The tempo stays as it is (spec 028 §3.6).
 
@@ -118,7 +118,7 @@ From the Town, an office on a **commercial** parcel; buses wait at the bus stand
 | Fare | Your choice, four presets around **20**; a dearer fare loses riders as shops do (spec 017's rule) | |
 | **What it does** | For a home within 2 acres of a served road, the school, clinic, square and shops count as **100 m** away (reach, customer choice, the needs they meet); acres within 2 of a served road gain **+0.05** land value | |
 | Shown | The sheet: riders by route, empty seats, homes brought within reach; a bus on the map on its road | |
-| Target | One bus, hired, at the usual fare: 8,000–15,000 a season (payback about 10 to 18 seasons); its worth is as much what it does for the town | |
+| Target | One bus, hired, at the usual fare: 5,000–12,000 a season (payback about 10 to 18 seasons); its worth is as much what it does for the town | |
 
 ## 4. Data
 
@@ -213,6 +213,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G5 What a bus does (2026-12-11) | A: from the bus stand, on the roads you choose; a home near a bus road reaches the school, clinic, square and shops as if next door (happier homes, custom for shops, land along the route worth more); you earn the fares; more routes and buses cost drivers and fuel; a bad road slows them |
 | G6 Traffic (2026-12-11) | A: **move traffic and its overlay (US-328) to the City half, 4B.** A town of about 500 with a few trucks and buses doesn't jam, and limits set low enough to make it happen would be unrealistic; roads already matter through wear and haulage. Frees 3 points in Sprint 49 |
 | G7 Wear and midnight closes (2026-12-11, found by Sprint 40's independent review) | A: a season ends at midnight on the phone's clock, so a road that never wore at a close while away would almost never wear. The missed step lands when you next open the game, one step at most; still warned a season ahead |
+| G8 The truck's day and the targets (2026-12-11, found by Sprint 40's independent review) | A: trucks work 7:00 to 19:00 (the 8–18 day held 10 loads, not 12; real trucks start early). Prices and fares stay; the targets drop to what they allow: a truck 5,000–9,000 a season, a bus 5,000–12,000 (one full bus all day makes at most about 12,400) |
 
 **Open (set when building):** the previews; content figures where the bots miss a target.
 
