@@ -17,7 +17,7 @@ The rules are written once the gaps below are closed.
 | G2 The swing and the mood bands (2026-12-11) | A: a seeded swing of up to ±5, drawn on election day. Under 50 lose; 50 to under 55 hostile; 55 to under 65 neutral; 65 or more supportive. So 55 or more can't lose and under 45 can't win; the screen says safe, close or behind |
 | G3 The election day and its warning (2026-12-11) | A: poll day is a close, shown a season ahead. The day before it is under a code of conduct: no new town works, policies, tax changes or town-paid festivals. The score is fixed at poll day; the count is a card at your next visit and takes effect then |
 | G4 What each mood gives for the term (2026-12-11) | A: policies at once 2 hostile, 3 neutral, 4 supportive; a supportive council also gets a **regional grant** of 1,50,000 once a term, only for a capital work, lapsing at the next poll. Over the new limit you choose which policies end, else the newest |
-| G5 The rival chair's styles | open |
+| G5 The rival chair's styles (2026-12-11) | A: your weakest line picks the rival, who follows your rules. Taxes → **Tax-cutter** (house 1.2%, business 7%, no market fee; no new policies, ends costly ones; builds only from spare cash). Services or jobs → **Builder** (house 2.0%, business 13%, fee 2%; builds the next work as soon as it can, borrowing within the limit). Approval or scandals → **Populist** (default taxes; popular policies in every slot, a festival each season; works last) |
 | G6 The council plan and your powers in opposition | open |
 | G7 The no-confidence motion | open |
 | G8 Tenders | open |
