@@ -13,7 +13,7 @@ The rules are written once the gaps below are closed.
 | Gap | Decision |
 | --- | --- |
 | G1 How the town borrows (2026-12-11) | A: both. A **development loan** from the district finance corporation (any eligible work, any rating, repaid in equal parts) and a **town bond** (big works only, needs a good rating, interest each season and the whole sum due at the end; the one you can buy) |
-| G2 What it may borrow for, and how much | open |
+| G2 What it may borrow for, and how much (2026-12-11) | A: capital works costing 1,00,000 or more, never wages or upkeep, at most the work's cost. Each season's cost of all debt (interest + principal ÷ seasons, bonds too) is at most **30% of the regular income** (grants, taxes, rents and fees over the last 4 closes; your gifts and the start-up grant never count) |
 | G3 The credit rating | open |
 | G4 When the town can't pay | open |
 | G5 The highway's cost and benefit | open |
