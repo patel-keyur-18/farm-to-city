@@ -59,12 +59,25 @@ namespace Sim.Content
                 JObject t = Object(tokens[i], p);
                 OnlyFields(t, p, "id", "nameKey", "era", "building", "equipment", "buildHours", "worker", "workerSkill", "wage", "kgPerHour", "powerPerKg", "repairsShare",
                     "openHour", "closeHour", "fee", "ownPerDay", "input", "outputs", "recipes", "shops", "takesMilk", "neighbourMilkPremium",
-                    "kind", "pitchBuilding", "capacityPerHour", "goods", "cup", "good", "kiln", "tuition", "meals");
+                    "use", "needs", "kind", "pitchBuilding", "capacityPerHour", "goods", "cup", "good", "kiln", "tuition", "meals");
                 var x = new BusinessTypeDef { Id = UniqueId(t, p, types.ConvertAll(y => y.Id)), NameKey = String(Required(t, p, "nameKey"), p + ".nameKey") };
                 string era = String(Required(t, p, "era"), p + ".era");
                 x.Era = -1;
                 for (int e = 0; e < onboarding.Eras.Count; e++) if (onboarding.Eras[e].Id == era) x.Era = e;
                 if (x.Era < 0) throw new ContentException(p + ".era", "unknown era '" + era + "'");
+                if (t["use"] != null)
+                {
+                    int use = System.Array.IndexOf(new[] { "agricultural", "residential", "commercial", "industrial" }, String(t["use"], p + ".use"));
+                    if (use < 0 || use == 1) throw new ContentException(p + ".use", "expected agricultural, commercial or industrial");
+                    x.Use = use;
+                }
+                if (t["needs"] != null)
+                    foreach (JToken n in Array(t["needs"], p + ".needs"))
+                    {
+                        int need = System.Array.IndexOf(new[] { "road", "power", "water" }, String(n, p + ".needs"));
+                        if (need < 0) throw new ContentException(p + ".needs", "expected road, power or water");
+                        x.Needs |= 1 << need;
+                    }
                 JObject b = Object(Required(t, p, "building"), p + ".building"), q = Object(Required(t, p, "equipment"), p + ".equipment");
                 x.BuildingValue = Money(Required(b, p + ".building", "value"), p + ".building.value");
                 x.BuildingLifeSeasons = BoundedInt(b, p + ".building", "lifeSeasons", 1, 400);

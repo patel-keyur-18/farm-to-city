@@ -127,6 +127,12 @@ namespace Sim.Core.Land
         /// <summary>Leased out to a neighbour farmer (spec 024 §3.6): a <see cref="LeaseStatus"/> as an int.</summary>
         public int Lease { get; internal set; }
 
+        /// <summary>Inside the town plan (spec 036 §3.3): homes and shops may go here. The whole parcel is in or out (ADR 0232).</summary>
+        public bool InPlan { get; internal set; }
+
+        /// <summary>An estate plot you rent from the district (§3.5): a <see cref="LeaseStatus"/> as an int, Active or Ending.</summary>
+        public int EstateLease { get; internal set; }
+
         /// <summary>Listed for sale: no sowing, building or second listing until it sells or is taken off.</summary>
         public bool Listed { get { return SlowSaleEnds != 0; } }
 
@@ -141,7 +147,7 @@ namespace Sim.Core.Land
 
         internal Parcel Clone()
         {
-            return new Parcel { Id = Id, Owned = Owned, Protected = Protected, CostBasis = CostBasis, AcquiredAt = AcquiredAt, SlowSaleEnds = SlowSaleEnds, SlowSalePrice = SlowSalePrice, SlowSaleJobId = SlowSaleJobId, Zone = Zone, BuilderOwned = BuilderOwned, Lease = Lease };
+            return new Parcel { Id = Id, Owned = Owned, Protected = Protected, CostBasis = CostBasis, AcquiredAt = AcquiredAt, SlowSaleEnds = SlowSaleEnds, SlowSalePrice = SlowSalePrice, SlowSaleJobId = SlowSaleJobId, Zone = Zone, BuilderOwned = BuilderOwned, Lease = Lease, InPlan = InPlan, EstateLease = EstateLease };
         }
 
         internal void WriteTo(IStateWriter h)
@@ -163,12 +169,18 @@ namespace Sim.Core.Land
                 h.WriteBool(BuilderOwned);
                 h.WriteInt(Lease);
             }
+            if (h.Hashing ? InPlan || EstateLease != 0 : !(h is SaveWriter u && u.Schema < 30)) // schema 30; hashed once used
+            {
+                h.WriteBool(InPlan);
+                h.WriteInt(EstateLease);
+            }
         }
 
         internal static Parcel ReadFrom(SaveReader r)
         {
             var p = new Parcel { Id = r.ReadRef(ContentTable.Parcel), Owned = r.ReadBool(), Protected = r.ReadBool(), CostBasis = r.ReadLong(), AcquiredAt = r.ReadLong() };
             if (r.Schema >= 20) { p.SlowSaleEnds = r.ReadLong(); p.SlowSalePrice = r.ReadLong(); p.SlowSaleJobId = r.ReadLong(); p.Zone = r.ReadInt(); p.BuilderOwned = r.ReadBool(); p.Lease = r.ReadInt(); }
+            if (r.Schema >= 30) { p.InPlan = r.ReadBool(); p.EstateLease = r.ReadInt(); }
             return p;
         }
     }

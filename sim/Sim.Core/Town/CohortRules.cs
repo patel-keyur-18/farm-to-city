@@ -152,6 +152,7 @@ namespace Sim.Core.Town
             s.Joined = true;
             s.JoinedAt = sim.State.Clock.SimTime;
             s.Households = d.Households;
+            LandUseRules.DrawPlan(sim); // the council draws the town plan (spec 036 §3.3), which land value reads
             LandValueRules.Read(sim); // land value exists from the Township on (spec 024 §3.1)
             Refresh(sim);
             sim.Emit(new CohortJoined(s.JoinedAt, s.Households, People(sim)));

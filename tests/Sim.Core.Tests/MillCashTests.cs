@@ -88,12 +88,10 @@ namespace Sim.Core.Tests
         [Test]
         public void TheKiln_AtItsOverdraftLimit_NeverThrowsOrGoesNegative()
         {
-            Simulation sim = TownshipTests.Start(cohort: true);
-            TownshipTests.Families(sim, 2);
-            TreasuryTests.Township(sim);
+            Simulation sim = KilnTests.Township();
             long give = 2_000_000 * Coin - sim.State.Ledger.Cash;
             sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Posting(Account.Cash, give), new Posting(Account.Sales, -give));
-            int tile = sim.State.Land.Tiles.First(t => BusinessRules.Place(sim, t.Id) == RejectReason.None && People.HouseRules.Place(sim, t.Id) == RejectReason.None).Id;
+            int tile = KilnTests.FreeTile(sim);
             Ok(sim, new FoundBusiness(sim.State.Clock.SimTime, "brick_kiln", tile, 400_000 * Coin, false));
             Business.Business b = sim.State.Businesses.Businesses.Last();
             BusinessTests.Staff(sim, b);

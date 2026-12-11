@@ -155,6 +155,7 @@ namespace Sim.Core
             if (state == null) throw new ArgumentNullException(nameof(state));
             var sim = new Simulation(config, state);
             sim.MendLostPasses();
+            Town.LandUseRules.Mend(sim); // a town past the Township before schema 30 gets its plan at the load (spec 036 §3.3)
             History.ChronicleRules.Begin(sim); // an older save: "The Chronicle begins" (spec 029 §3.1)
             return sim;
         }

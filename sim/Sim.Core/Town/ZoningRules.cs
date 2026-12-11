@@ -10,11 +10,13 @@ using Sim.Core.People;
 
 namespace Sim.Core.Town
 {
-    /// <summary>The zones of a parcel (spec 024 §3.3). Agricultural is the default and stays farmland; Commercial (a newcomer's shop on the acre) is cut for now.</summary>
+    /// <summary>A parcel's land use (spec 024 §3.3, spec 036 §3.2). Agricultural is the default and stays farmland.</summary>
     public enum Zone
     {
         Agricultural = 0,
         Residential = 1,
+        Commercial = 2,
+        Industrial = 3,
     }
 
     /// <summary>
@@ -55,17 +57,35 @@ namespace Sim.Core.Town
             return road && water;
         }
 
-        /// <summary>Why you can't zone a parcel, or None: from the Township, yours, not the inherited acres, not listed, nothing on it.</summary>
-        public static RejectReason CanZone(Simulation sim, int parcelId)
+        /// <summary>
+        /// Why a parcel can't take this use, or None: from the Township, yours, not the inherited acres, not listed or leased, nothing growing, and
+        /// nothing standing of another use; with the town's plan (spec 036) also inside the plan for homes and shops, and the buffer between homes
+        /// and industry. An estate plot is always industrial.
+        /// </summary>
+        public static RejectReason CanZone(Simulation sim, int parcelId, Zone zone = Zone.Residential)
         {
             if (!On(sim)) return RejectReason.NoTownship;
             Parcel p = sim.State.Land.Parcels[parcelId];
             if (!p.Owned) return RejectReason.NotOwned;
             if (p.Protected) return RejectReason.Protected;
             if (p.Locked) return p.LockReason;
-            if (HomeTiles(sim, parcelId).Count == 0) return RejectReason.NotFarmTile;
-            if (LandSystem.InUse(sim, parcelId)) return RejectReason.ParcelInUse;
+            if (sim.Config.Game.Map.Parcels[parcelId].Estate) return RejectReason.WrongUse;
+            if (zone != Zone.Agricultural && !LandUseRules.On(sim) && zone != Zone.Residential) return RejectReason.WrongUse;
+            if (zone != Zone.Agricultural && HomeTiles(sim, parcelId).Count == 0) return RejectReason.NotFarmTile;
+            if (LandUseRules.Growing(sim, parcelId) && zone != Zone.Agricultural) return RejectReason.ParcelInUse;
+            if (LandUseRules.StandsOfAnotherUse(sim, parcelId, zone)) return RejectReason.Built;
+            if (!LandUseRules.On(sim)) return RejectReason.None;
+            if ((zone == Zone.Residential || zone == Zone.Commercial) && !p.InPlan) return RejectReason.NotInPlan;
+            if (LandUseRules.BufferBlocker(sim, parcelId, zone) >= 0) return RejectReason.BufferTouches;
             return RejectReason.None;
+        }
+
+        /// <summary>The change-of-land-use fee a parcel would pay for this use today: a farm field leaving farming pays it; the rest is free (spec 036 §3.3).</summary>
+        public static long Fee(Simulation sim, int parcelId, Zone zone)
+        {
+            Parcel p = sim.State.Land.Parcels[parcelId];
+            if (!LandUseRules.On(sim) || zone == Zone.Agricultural || p.Zone != (int)Zone.Agricultural) return 0;
+            return Money.MulRate(LandRules.ParcelPrice(sim, p), sim.Config.Game.Town.FeeRate);
         }
 
         internal static RejectReason Set(Simulation sim, string parcelId, Zone zone)
@@ -74,20 +94,22 @@ namespace Sim.Core.Town
             int id = sim.Config.Game.Map.IndexOfParcel(parcelId);
             if (id < 0) return RejectReason.UnknownParcel;
             Parcel p = sim.State.Land.Parcels[id];
-            if (zone == Zone.Agricultural)
+            if (!On(sim)) return RejectReason.NoTownship;
+            if (!p.Owned) return RejectReason.NotOwned;
+            if (p.Zone == (int)zone) return zone == Zone.Agricultural ? RejectReason.NotZoned : RejectReason.AlreadyZoned;
+            RejectReason r = CanZone(sim, id, zone);
+            if (r != RejectReason.None) return r;
+            long fee = Fee(sim, id, zone);
+            long t = sim.State.Clock.SimTime;
+            if (fee > 0)
             {
-                if (!On(sim)) return RejectReason.NoTownship;
-                if (!p.Owned) return RejectReason.NotOwned;
-                if (p.Zone == 0) return RejectReason.NotZoned;
-            }
-            else
-            {
-                RejectReason r = CanZone(sim, id);
-                if (r != RejectReason.None) return r;
-                if (p.Zone == (int)zone) return RejectReason.AlreadyZoned;
+                if (!sim.State.Ledger.CanAfford(fee)) return RejectReason.InsufficientFunds;
+                sim.State.Ledger.Post(t, sim.Period, "ledger.landUseFee", "parcel:" + parcelId, new Posting(Account.Land, fee), new Posting(Account.Cash, -fee));
+                p.CostBasis += fee; // part of what the land cost to develop (spec 036 §3.3)
+                TreasuryRules.CollectFee(sim, "landUse", fee, Account.LandUseFees);
             }
             p.Zone = (int)zone;
-            sim.Emit(new AcreZoned(sim.State.Clock.SimTime, parcelId, (int)zone));
+            sim.Emit(new AcreZoned(t, parcelId, (int)zone));
             return RejectReason.None;
         }
 
@@ -125,6 +147,8 @@ namespace Sim.Core.Town
                 Parcel p = sim.State.Land.Parcels[i];
                 if (p.BuilderOwned || p.Protected || LandRules.Locked(sim, i)) continue;
                 if (HomeTiles(sim, i).Count == 0 || !Serviced(sim, i)) continue;
+                if (LandUseRules.On(sim) && (!p.InPlan || (p.Zone != (int)Zone.Residential && (p.Zone != 0 || LandUseRules.BufferBlocker(sim, i, Zone.Residential) >= 0)))) continue; // builders only build inside the town's plan, away from industry (spec 036 §3.3, §3.4)
+                if (LandUseRules.On(sim) && p.Zone == (int)Zone.Residential && LandUseRules.HomeBlocked(sim, i)) continue;
                 if (p.Owned)
                 {
                     if (p.Zone != (int)Zone.Residential || p.Locked || LandSystem.InUse(sim, i) || LandSystem.WouldStrand(sim, i)) continue;
@@ -170,9 +194,11 @@ namespace Sim.Core.Town
                 long price = LandRules.ParcelPrice(sim, p);
                 long t = sim.State.Clock.SimTime;
                 bool yours = p.Owned;
+                long fee = yours ? 0 : Fee(sim, id, Zone.Residential); // a builder pays the fee for a field of its own; yours you paid when you changed its use
                 if (yours) LandSystem.Sell(sim, p, price);
                 p.BuilderOwned = true;
-                p.Zone = 0;
+                p.Zone = LandUseRules.On(sim) ? (int)Zone.Residential : 0;
+                if (fee > 0) TreasuryRules.CollectFee(sim, "builder", fee, Account.LandUseFees);
                 s.TurnedAway -= need;
                 s.BuiltSeason = season;
                 s.BuilderParcels++;

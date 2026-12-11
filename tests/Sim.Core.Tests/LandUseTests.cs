@@ -1,0 +1,327 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using Sim.Core.Commands;
+using Sim.Core.Definitions;
+using Sim.Core.Events;
+using Sim.Core.Finance;
+using Sim.Core.Land;
+using Sim.Core.Maths;
+using Sim.Core.Town;
+using static Sim.Core.Tests.PeopleKit;
+using static Sim.Core.Tests.TestSim;
+
+namespace Sim.Core.Tests
+{
+    /// <summary>The kit the land-use tests share (US-302, spec 036 §3.2–§3.5).</summary>
+    internal static class Uses
+    {
+        public static Simulation Township()
+        {
+            Simulation sim = TownshipTests.Start(cohort: true);
+            TownshipTests.Families(sim, 2);
+            TreasuryTests.Township(sim);
+            sim.DrainEvents();
+            return sim;
+        }
+
+        public static Simulation Town()
+        {
+            Simulation sim = Township();
+            Ok(sim, new DebugNextEra());
+            sim.DrainEvents();
+            return sim;
+        }
+
+        public static long T(Simulation sim) { return sim.State.Clock.SimTime; }
+
+        public static int Id(Simulation sim, string parcel) { return sim.Config.Game.Map.IndexOfParcel(parcel); }
+
+        public static Parcel P(Simulation sim, string parcel) { return sim.State.Land.Parcels[Id(sim, parcel)]; }
+
+        public static string Name(Simulation sim, int parcelId) { return sim.Config.Game.Map.Parcels[parcelId].Id; }
+
+        public static int Tile(Simulation sim, string parcel) { return sim.Config.Game.Map.Parcels[Id(sim, parcel)].Tiles[0]; }
+
+        /// <summary>Makes a parcel yours without walking the map to it.</summary>
+        public static string Own(Simulation sim, string parcel)
+        {
+            P(sim, parcel).Owned = true;
+            return parcel;
+        }
+
+        /// <summary>For tests about something else: the tile's parcel is planned and has this use, with no fee and no questions.</summary>
+        public static int Zoned(Simulation sim, int tile, Zone use)
+        {
+            Parcel p = sim.State.Land.Parcels[sim.State.Land.Tiles[tile].ParcelId];
+            p.InPlan = true;
+            p.Zone = (int)use;
+            return tile;
+        }
+
+        /// <summary>The first free farm parcel, open to you, that satisfies <paramref name="where"/>.</summary>
+        public static string Farm(Simulation sim, System.Func<int, bool> where)
+        {
+            for (int i = 0; i < sim.State.Land.Parcels.Count; i++)
+            {
+                Parcel p = sim.State.Land.Parcels[i];
+                ParcelDef d = sim.Config.Game.Map.Parcels[i];
+                if (p.Owned || !d.ForSale || LandRules.Locked(sim, i) || d.Tiles.Any(t => sim.State.Land.Tiles[t].Terrain != Terrain.Farm)) continue;
+                if (where(i)) return d.Id;
+            }
+            Assert.Fail("no such parcel on the map");
+            return null;
+        }
+
+        /// <summary>A field well away from every home, so industry may stand on it.</summary>
+        public static string Clear(Simulation sim, System.Func<int, bool> where = null)
+        {
+            return Farm(sim, i => LandUseRules.BufferBlocker(sim, i, Zone.Industrial) < 0 && (where == null || where(i)));
+        }
+
+        public static bool[] Built(Simulation sim)
+        {
+            var built = new bool[sim.State.Land.Tiles.Count];
+            foreach (Building b in sim.State.Land.Buildings)
+            {
+                string id = sim.Config.Game.Buildings[b.Def].Id;
+                if (b.TileId >= 0 && (id == "family_house" || id == "hut" || id == "hand_hut" || id == "doctor_quarters")) built[b.TileId] = true;
+            }
+            foreach (PlaceDef p in sim.Config.Game.Map.Places) if (p.Kind == "old_house") built[p.Tile] = true;
+            foreach (Tile t in sim.State.Land.Tiles) if (t.Terrain == Terrain.Village) built[t.Id] = true;
+            return built;
+        }
+
+        public static bool Touches(Simulation sim, int parcel, bool[] marked)
+        {
+            MapDef map = sim.Config.Game.Map;
+            foreach (int t in map.Parcels[parcel].Tiles)
+                for (int dy = -1; dy <= 1; dy++)
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        int n = map.TileAt(map.X(t) + dx, map.Y(t) + dy);
+                        if (n >= 0 && marked[n]) return true;
+                    }
+            return false;
+        }
+    }
+
+    /// <summary>AC-3, AC-5, AC-11.</summary>
+    public class TownPlanTests
+    {
+        [Test]
+        public void DrawnAtTownship()
+        {
+            Simulation before = TownshipTests.Start(cohort: true);
+            Assert.That(before.State.Land.Parcels.Any(p => p.InPlan), Is.False, "no plan before the Township");
+
+            Simulation sim = Uses.Township();
+            bool[] built = Uses.Built(sim);
+            for (int i = 0; i < sim.State.Land.Parcels.Count; i++)
+            {
+                ParcelDef d = sim.Config.Game.Map.Parcels[i];
+                bool way = d.Tiles.All(t => sim.State.Land.Tiles[t].Terrain is Terrain.Road or Terrain.Lane or Terrain.Highway or Terrain.River);
+                bool expected = !way && !d.Estate && Uses.Touches(sim, i, built);
+                Assert.That(sim.State.Land.Parcels[i].InPlan, Is.EqualTo(expected), d.Id);
+            }
+        }
+
+        [Test]
+        public void OlderTownDrawnAtLoad()
+        {
+            Simulation sim = Uses.Township();
+            var was = sim.State.Land.Parcels.Select(p => p.InPlan).ToArray();
+            foreach (Parcel p in sim.State.Land.Parcels) p.InPlan = false;
+            Simulation loaded = Simulation.FromState(sim.Config, sim.State);
+            Assert.That(loaded.State.Land.Parcels.Select(p => p.InPlan), Is.EqualTo(was));
+        }
+
+        [Test]
+        public void BuildersOnlyInside()
+        {
+            Simulation sim = Uses.Township();
+            List<int> candidates = ZoningRules.Candidates(sim);
+            Assert.That(candidates, Is.Not.Empty);
+            Assert.That(candidates.All(i => sim.State.Land.Parcels[i].InPlan), Is.True, "only inside the plan");
+
+            sim.State.Township.TurnedAway = 12;
+            long fees = sim.State.Treasury.Ledger.Balance(Account.LandUseFees);
+            sim.AdvanceTo(TreasuryTests.NextClose(sim) + Hour);
+            Parcel bought = sim.State.Land.Parcels.Single(p => p.BuilderOwned);
+            Assert.That(bought.InPlan, Is.True);
+            Assert.That(bought.Zone, Is.EqualTo((int)Zone.Residential));
+            Assert.That(sim.State.Treasury.Reports.Last().Balance(Account.LandUseFees) + sim.State.Treasury.Ledger.Balance(Account.LandUseFees), Is.Not.EqualTo(fees), "the builder paid the fee");
+        }
+
+        [Test]
+        public void WidenShare()
+        {
+            Simulation sim = Uses.Township();
+            string id = Uses.Own(sim, Uses.Farm(sim, i => LandUseRules.CanWiden(sim, i) == RejectReason.None));
+            Assert.That(sim.Execute(new ZoneParcel(Uses.T(sim), id)).Reason, Is.EqualTo(RejectReason.NotInPlan));
+            long value = LandRules.ParcelPrice(sim, Uses.P(sim, id)), share = LandUseRules.YourShare(sim, Uses.Id(sim, id));
+            Fixed lv = LandValueRules.Of(sim, Uses.Tile(sim, id));
+            Assert.That(share, Is.GreaterThan(0));
+
+            Ok(sim, new WidenTownPlan(Uses.T(sim), id));
+            Assert.That(LandValueRules.Of(sim, Uses.Tile(sim, id)), Is.EqualTo(lv + sim.Config.Game.Town.InPlanValue), "at once");
+            Assert.That(LandRules.ParcelPrice(sim, Uses.P(sim, id)) - value, Is.EqualTo(share), "the card's share is the gain");
+            Assert.That(sim.DrainEvents().OfType<TownPlanChanged>().Single().YourShare, Is.EqualTo(share));
+            Assert.That(sim.Execute(new WidenTownPlan(Uses.T(sim), id)).Reason, Is.EqualTo(RejectReason.AlreadyInPlan));
+
+            Ok(sim, new NarrowTownPlan(Uses.T(sim), id));
+            Assert.That(LandRules.ParcelPrice(sim, Uses.P(sim, id)), Is.EqualTo(value));
+            string far = Uses.Farm(sim, i => LandUseRules.CanWiden(sim, i) == RejectReason.NotTouchingPlan);
+            Assert.That(sim.Execute(new WidenTownPlan(Uses.T(sim), far)).Reason, Is.EqualTo(RejectReason.NotTouchingPlan));
+        }
+    }
+
+    /// <summary>AC-4, AC-7, AC-9.</summary>
+    public class LandUseTests
+    {
+        [Test]
+        public void FeeAndBookValue()
+        {
+            Simulation sim = Uses.Township();
+            Ok(sim, new BuyParcel(Uses.T(sim), "e1"));
+            long price = LandRules.ParcelPrice(sim, Uses.P(sim, "e1")), cash = sim.State.Ledger.Cash, basis = Uses.P(sim, "e1").CostBasis;
+            long fee = Money.MulRate(price, sim.Config.Game.Town.FeeRate);
+            Ok(sim, new ZoneParcel(Uses.T(sim), "e1", Zone.Commercial));
+            Assert.That(sim.State.Ledger.Cash, Is.EqualTo(cash - fee));
+            Assert.That(Uses.P(sim, "e1").CostBasis, Is.EqualTo(basis + fee), "part of what the land cost");
+            Assert.That(-sim.State.Treasury.Ledger.Balance(Account.LandUseFees), Is.EqualTo(fee));
+
+            long after = sim.State.Ledger.Cash;
+            Ok(sim, new ZoneParcel(Uses.T(sim), "e1")); // between town uses: free
+            Ok(sim, new UnzoneParcel(Uses.T(sim), "e1"));
+            Assert.That(sim.State.Ledger.Cash, Is.EqualTo(after));
+        }
+
+        [Test]
+        public void OutsidePlan()
+        {
+            Simulation sim = Uses.Township();
+            string id = Uses.Own(sim, Uses.Farm(sim, i => !sim.State.Land.Parcels[i].InPlan));
+            Assert.That(sim.Execute(new ZoneParcel(Uses.T(sim), id, Zone.Residential)).Reason, Is.EqualTo(RejectReason.NotInPlan));
+            Assert.That(sim.Execute(new ZoneParcel(Uses.T(sim), id, Zone.Commercial)).Reason, Is.EqualTo(RejectReason.NotInPlan));
+            Assert.That(ZoningRules.Candidates(sim), Does.Not.Contain(Uses.Id(sim, id)));
+        }
+
+        [Test]
+        public void WrongUse()
+        {
+            Simulation sim = Uses.Township();
+            Ok(sim, new BuyParcel(Uses.T(sim), "e1"));
+            long t = Uses.T(sim);
+            Assert.That(sim.Execute(new FoundBusiness(t, "bakery", Uses.Tile(sim, "e1"), 400_000 * Coin, false)).Reason, Is.EqualTo(RejectReason.WrongUse));
+            Assert.That(sim.Execute(new BuildFamilyHouse(t, Uses.Tile(sim, "e1"))).Reason, Is.EqualTo(RejectReason.WrongUse));
+            Ok(sim, new ZoneParcel(t, "e1", Zone.Commercial));
+            Ok(sim, new FoundBusiness(t, "bakery", Uses.Tile(sim, "e1"), 400_000 * Coin, false));
+            Assert.That(sim.Execute(new UnzoneParcel(t, "e1")).Reason, Is.EqualTo(RejectReason.Built), "a bakery stands");
+        }
+
+        [Test]
+        public void BeforePlan()
+        {
+            Simulation sim = TownshipTests.Start(cohort: true);
+            TownshipTests.Families(sim, 2);
+            Ok(sim, new BuyParcel(Uses.T(sim), "e1"));
+            Ok(sim, new FoundBusiness(Uses.T(sim), "brick_kiln", Uses.Tile(sim, "e1"), 400_000 * Coin, false));
+            TreasuryTests.Township(sim);
+            Business.Business kiln = sim.State.Businesses.Businesses.Single();
+            Assert.That(LandUseRules.BeforePlan(sim, kiln), Is.True);
+            Assert.That(Uses.P(sim, "e1").InPlan, Is.True);
+            Assert.That(sim.Execute(new ZoneParcel(Uses.T(sim), "e1")).Reason, Is.EqualTo(RejectReason.Built), "it stays what it is");
+        }
+    }
+
+    /// <summary>AC-6.</summary>
+    public class BufferTests
+    {
+        [Test]
+        public void TouchRule()
+        {
+            Simulation sim = Uses.Township();
+            Ok(sim, new BuyParcel(Uses.T(sim), "e1"));
+            int blocker = LandUseRules.BufferBlocker(sim, Uses.Id(sim, "e1"), Zone.Industrial);
+            Assert.That(blocker, Is.GreaterThanOrEqualTo(0), "e1 is by the old houses");
+            Assert.That(sim.Execute(new ZoneParcel(Uses.T(sim), "e1", Zone.Industrial)).Reason, Is.EqualTo(RejectReason.BufferTouches));
+
+            string clear = Uses.Own(sim, Uses.Clear(sim));
+            Ok(sim, new ZoneParcel(Uses.T(sim), clear, Zone.Industrial));
+        }
+
+        [Test]
+        public void BothWays()
+        {
+            Simulation sim = Uses.Township();
+            string works = Uses.Own(sim, Uses.Clear(sim));
+            Ok(sim, new ZoneParcel(Uses.T(sim), works, Zone.Industrial));
+            var industrial = new bool[sim.State.Land.Tiles.Count];
+            foreach (int t in sim.Config.Game.Map.Parcels[Uses.Id(sim, works)].Tiles) industrial[t] = true;
+            string beside = Uses.Own(sim, Uses.Farm(sim, i => Uses.Name(sim, i) != works && Uses.Touches(sim, i, industrial)));
+            Uses.P(sim, beside).InPlan = true; // planned, so only the buffer stands in the way
+            Assert.That(sim.Execute(new ZoneParcel(Uses.T(sim), beside, Zone.Residential)).Reason, Is.EqualTo(RejectReason.BufferTouches));
+            Assert.That(ZoningRules.Candidates(sim), Does.Not.Contain(Uses.Id(sim, beside)), "builders keep off too");
+        }
+    }
+
+    /// <summary>AC-8 (the mill's and the depot's own part close with US-304 and US-161, ADR 0232).</summary>
+    public class ReadyPlotTests
+    {
+        [Test]
+        public void Needs()
+        {
+            Simulation sim = Uses.Township();
+            string id = Uses.Own(sim, Uses.Clear(sim, i => LandUseRules.Missing(sim, i, PlotNeed.Water) != PlotNeed.None));
+            Ok(sim, new ZoneParcel(Uses.T(sim), id, Zone.Industrial));
+            PlotNeed missing = LandUseRules.Missing(sim, Uses.Id(sim, id), PlotNeed.Road | PlotNeed.Power | PlotNeed.Water);
+            Assert.That(missing & PlotNeed.Power, Is.EqualTo(PlotNeed.Power), "no generator or grid yet");
+            Assert.That(missing & PlotNeed.Water, Is.EqualTo(PlotNeed.Water));
+            Assert.That(sim.Execute(new FoundBusiness(Uses.T(sim), "brick_kiln", Uses.Tile(sim, id), 400_000 * Coin, false)).Reason, Is.EqualTo(RejectReason.PlotNotReady));
+            Assert.That(LandUseRules.Missing(sim, Uses.Id(sim, id), PlotNeed.None), Is.EqualTo(PlotNeed.None), "a kind that needs nothing");
+            sim.State.Land.Buildings.Add(new Building { Id = sim.State.Land.NextBuildingId++, Def = sim.Config.Game.Buildings.ToList().FindIndex(b => b.Id == "borewell"), TileId = Uses.Tile(sim, id) });
+            Assert.That(LandUseRules.Missing(sim, Uses.Id(sim, id), PlotNeed.Water), Is.EqualTo(PlotNeed.None), "a borewell waters the plot");
+        }
+    }
+
+    /// <summary>AC-10.</summary>
+    public class EstateTests
+    {
+        [Test]
+        public void Lease()
+        {
+            Assert.That(Uses.Township().Execute(new LeaseEstatePlot(Uses.T(Uses.Township()), "est1")).Reason, Is.EqualTo(RejectReason.LandClosed), "the district opens it at the Town");
+
+            Simulation sim = Uses.Town();
+            long rent = LandUseRules.PlotRent(sim, Uses.Id(sim, "est1")), cash = sim.State.Ledger.Cash;
+            Assert.That(rent, Is.EqualTo(Money.MulRate(LandRules.ParcelPrice(sim, Uses.P(sim, "est1")), sim.Config.Game.Town.LeaseYield)));
+            Ok(sim, new LeaseEstatePlot(Uses.T(sim), "est1"));
+            Assert.That(sim.State.Ledger.Cash, Is.EqualTo(cash - rent), "the first season upfront");
+            Assert.That(sim.Execute(new BuyEstatePlot(Uses.T(sim), "est1")).Reason, Is.EqualTo(RejectReason.EstatePlotTaken));
+
+            sim.DrainEvents();
+            sim.AdvanceTo(TreasuryTests.NextClose(sim) + Hour);
+            Assert.That(sim.State.Ledger.Entries.Count(e => e.DescriptionKey == "ledger.plotRent"), Is.EqualTo(2), "and again at the close");
+
+            Ok(sim, new EndEstateLease(Uses.T(sim), "est1"));
+            Assert.That(Uses.P(sim, "est1").EstateLease, Is.EqualTo((int)LeaseStatus.Ending), "ends at a close");
+            sim.AdvanceTo(TreasuryTests.NextClose(sim) + Hour);
+            Assert.That(Uses.P(sim, "est1").EstateLease, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Ready()
+        {
+            Simulation sim = Uses.Town();
+            List<string> plots = sim.Config.Game.Map.Parcels.Where(p => p.Estate).Select(p => p.Id).ToList();
+            Assert.That(plots, Has.Count.EqualTo(6));
+            foreach (string plot in plots)
+                Assert.That(LandUseRules.Missing(sim, Uses.Id(sim, plot), PlotNeed.Road | PlotNeed.Power | PlotNeed.Water), Is.EqualTo(PlotNeed.None), plot);
+
+            Ok(sim, new BuyEstatePlot(Uses.T(sim), "est1"));
+            Ok(sim, new FoundBusiness(Uses.T(sim), "brick_kiln", Uses.Tile(sim, "est1"), 400_000 * Coin, false));
+            Assert.That(sim.Execute(new FoundBusiness(Uses.T(sim), "bakery", sim.Config.Game.Map.Parcels[Uses.Id(sim, "est1")].Tiles[1], 400_000 * Coin, false)).Reason, Is.EqualTo(RejectReason.WrongUse));
+        }
+    }
+}

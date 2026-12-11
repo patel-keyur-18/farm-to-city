@@ -930,12 +930,12 @@
     { "id": "tr_highway", "tiles": [664, 665, 666, 667, 668, 669, 670, 671], "locationFactor": 1.0, "forSale": false, "opens": "town" },
     { "id": "tr_bus", "tiles": [688], "locationFactor": 1.0, "forSale": false, "opens": "town" },
     { "id": "tr_truck", "tiles": [701], "locationFactor": 1.0, "forSale": false, "opens": "town" },
-    { "id": "est1", "tiles": [573, 581], "locationFactor": 1.0, "forSale": false, "opens": "town" },
-    { "id": "est2", "tiles": [589], "locationFactor": 1.0, "forSale": false, "opens": "town" },
-    { "id": "est3", "tiles": [597, 605], "locationFactor": 1.0, "forSale": false, "opens": "town" },
-    { "id": "est4", "tiles": [575, 583], "locationFactor": 1.0, "forSale": false, "opens": "town" },
-    { "id": "est5", "tiles": [591], "locationFactor": 1.0, "forSale": false, "opens": "town" },
-    { "id": "est6", "tiles": [599, 607], "locationFactor": 1.0, "forSale": false, "opens": "town" },
+    { "id": "est1", "tiles": [573, 581], "locationFactor": 1.0, "forSale": false, "opens": "town", "estate": true },
+    { "id": "est2", "tiles": [589], "locationFactor": 1.0, "forSale": false, "opens": "town", "estate": true },
+    { "id": "est3", "tiles": [597, 605], "locationFactor": 1.0, "forSale": false, "opens": "town", "estate": true },
+    { "id": "est4", "tiles": [575, 583], "locationFactor": 1.0, "forSale": false, "opens": "town", "estate": true },
+    { "id": "est5", "tiles": [591], "locationFactor": 1.0, "forSale": false, "opens": "town", "estate": true },
+    { "id": "est6", "tiles": [599, 607], "locationFactor": 1.0, "forSale": false, "opens": "town", "estate": true },
     { "id": "est_street", "tiles": [574, 582, 590, 598, 606], "locationFactor": 1.0, "forSale": false, "opens": "town" }
   ],
   "lanes": [

@@ -944,7 +944,7 @@ namespace Tools.Balancer
                 if (loan < sim.Config.Game.Credit.Lenders[bank].MinAmount) loan = 0;
             }
             if (sim.State.Ledger.Cash < cost - loan + reserve) return;
-            int tile = acre >= 0 ? acre : Home.Quarters(sim.Config.Game);
+            int tile = acre >= 0 && Plots.Use(sim, t, acre, Sim.Core.Town.Zone.Residential) ? acre : Home.Quarters(sim.Config.Game);
             sim.Execute(new BuildFamilyHouse(t, tile, loan > 0 ? new Financing("coop_bank", loan, 8) : null));
         }
     }
@@ -1332,7 +1332,8 @@ namespace Tools.Balancer
             int acre = Acre(sim, i);
             PeopleState p = sim.State.People;
             if (p?.OrderFor(OrderTargetKind.Field, acre) is StandingOrder o) Ok(sim, new ClearStandingOrder(t, o.HandId, OrderTargetKind.Field, acre));
-            if (Sim.Core.Business.BusinessRules.Place(sim, acre) != RejectReason.None) return;
+            if (!Plots.Use(sim, t, acre, (Sim.Core.Town.Zone)type.Use)) acre = Plots.Find(sim, t, (Sim.Core.Town.Zone)type.Use, a => Sim.Core.Business.BusinessRules.Place(sim, a) == RejectReason.None && Sim.Core.Town.LandUseRules.CanFound(sim, type, a) != RejectReason.WrongUse);
+            if (acre < 0 || Sim.Core.Business.BusinessRules.Place(sim, acre) != RejectReason.None || Sim.Core.Town.LandUseRules.CanFound(sim, type, acre) != RejectReason.None) return;
             long loan = _borrow ? Sim.Core.Business.BusinessBooks.MaxLoan(sim, type) : 0;
             long need = Sim.Core.Business.BusinessRules.Projected(sim, type, _self, Sim.Core.Business.BusinessRules.DefaultOwnPerDay(sim, type, acre), type.Fee, loan, null, -1, acre).CashNeeded - loan;
             if (sim.State.Ledger.Cash < need + 30_000 * Money.Coin) return;
@@ -1419,6 +1420,34 @@ namespace Tools.Balancer
             }
             if (sim.State.Ledger.Cash < price - loan + base.HomeReserve(sim)) return; // the next close's costs, and the mill's cash in its turn
             Ok(sim, new BuildSchool(t, loan > 0 ? new Financing("coop_bank", loan, 8) : null));
+        }
+    }
+
+    /// <summary>What a player does before building after the Township (spec 036 §3.2): the parcel takes the use, widening the plan first if needed.</summary>
+    internal static class Plots
+    {
+        public static bool Use(Simulation sim, long t, int tile, Sim.Core.Town.Zone use)
+        {
+            if (!Sim.Core.Town.LandUseRules.On(sim)) return true;
+            int id = sim.State.Land.Tiles[tile].ParcelId;
+            if (Sim.Core.Town.LandUseRules.UseOf(sim, id) == use) return true;
+            string parcel = sim.Config.Game.Map.Parcels[id].Id;
+            if (!sim.State.Land.Parcels[id].Owned) return false;
+            if (Sim.Core.Town.LandUseRules.CanWiden(sim, id) == RejectReason.None) sim.Execute(new WidenTownPlan(t, parcel));
+            if (use == Sim.Core.Town.Zone.Agricultural) return sim.Execute(new UnzoneParcel(t, parcel)).Accepted;
+            return sim.Execute(new ZoneParcel(t, parcel, use)).Accepted;
+        }
+
+        /// <summary>The first acre of yours that can take the use and passes <paramref name="fits"/> after it, or −1.</summary>
+        public static int Find(Simulation sim, long t, Sim.Core.Town.Zone use, System.Func<int, bool> fits)
+        {
+            foreach (Sim.Core.Land.Tile tile in sim.State.Land.Tiles)
+            {
+                Sim.Core.Land.Parcel p = sim.State.Land.Parcels[tile.ParcelId];
+                if (!p.Owned || p.Protected || Sim.Core.Town.ZoningRules.CanZone(sim, p.Id, use) != RejectReason.None) continue;
+                if (Use(sim, t, tile.Id, use) && fits(tile.Id)) return tile.Id;
+            }
+            return -1;
         }
     }
 }

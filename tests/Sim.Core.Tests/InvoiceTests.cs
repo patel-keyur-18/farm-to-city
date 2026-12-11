@@ -25,7 +25,8 @@ namespace Sim.Core.Tests
         internal static int FreeTile(Simulation sim, params int[] not)
         {
             foreach (Tile t in sim.State.Land.Tiles)
-                if (!not.Contains(t.Id) && BusinessRules.Place(sim, t.Id) == RejectReason.None && Sim.Core.People.HouseRules.Place(sim, t.Id) == RejectReason.None) return t.Id;
+                if (!not.Contains(t.Id) && BusinessRules.Place(sim, t.Id) == RejectReason.None && Sim.Core.People.HouseRules.HousesOn(sim, t.Id) == 0)
+                    return Uses.Zoned(sim, t.Id, Sim.Core.Town.Zone.Commercial);
             Assert.Fail("no tile for a business");
             return -1;
         }
@@ -34,7 +35,8 @@ namespace Sim.Core.Tests
         {
             long give = 3_000_000 * Coin - sim.State.Ledger.Cash;
             if (give > 0) sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Posting(Account.Cash, give), new Posting(Account.Sales, -give));
-            Ok(sim, new FoundBusiness(sim.State.Clock.SimTime, type, FreeTile(sim, not), 400_000 * Coin, false));
+            int tile = Uses.Zoned(sim, FreeTile(sim, not), (Sim.Core.Town.Zone)sim.Config.Game.Businesses.Types.First(x => x.Id == type).Use);
+            Ok(sim, new FoundBusiness(sim.State.Clock.SimTime, type, tile, 400_000 * Coin, false));
             Business.Business b = sim.State.Businesses.Businesses.Last();
             BusinessTests.Staff(sim, b);
             sim.AdvanceTo(b.ReadyAt + 60);

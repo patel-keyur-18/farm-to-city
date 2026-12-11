@@ -75,6 +75,7 @@ namespace Sim.Core.Saves
             NameTown, Rename,
             UpgradeHome,
             Marry, NotYet, SetWantChild, NameChild, SetFamilyWork, AnswerMatch,
+            WidenTownPlan, NarrowTownPlan, BuyEstatePlot, LeaseEstatePlot, EndEstateLease,
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -247,7 +248,12 @@ namespace Sim.Core.Saves
                 case AnswerPetition c: At(c, Tag.AnswerPetition); w.WriteInt(c.PetitionId); w.WriteInt(c.Closes); break;
                 case ListParcel c: At(c, Tag.ListParcel); w.WriteString(c.ParcelId); break;
                 case CancelSale c: At(c, Tag.CancelSale); w.WriteString(c.ParcelId); break;
-                case ZoneParcel c: At(c, Tag.ZoneParcel); w.WriteString(c.ParcelId); break;
+                case ZoneParcel c: At(c, Tag.ZoneParcel); w.WriteString(c.ParcelId); if (w.Schema >= 30) w.WriteInt((int)c.Zone); break;
+                case WidenTownPlan c: At(c, Tag.WidenTownPlan); w.WriteString(c.ParcelId); break;
+                case NarrowTownPlan c: At(c, Tag.NarrowTownPlan); w.WriteString(c.ParcelId); break;
+                case BuyEstatePlot c: At(c, Tag.BuyEstatePlot); w.WriteString(c.ParcelId); break;
+                case LeaseEstatePlot c: At(c, Tag.LeaseEstatePlot); w.WriteString(c.ParcelId); break;
+                case EndEstateLease c: At(c, Tag.EndEstateLease); w.WriteString(c.ParcelId); break;
                 case UnzoneParcel c: At(c, Tag.UnzoneParcel); w.WriteString(c.ParcelId); break;
                 case LeaseOutLand c: At(c, Tag.LeaseOutLand); w.WriteString(c.ParcelId); break;
                 case EndLease c: At(c, Tag.EndLease); w.WriteString(c.ParcelId); break;
@@ -459,7 +465,16 @@ namespace Sim.Core.Saves
                 case Tag.AnswerPetition: return new AnswerPetition(at, r.ReadInt(), r.ReadInt());
                 case Tag.ListParcel: return new ListParcel(at, r.ReadString());
                 case Tag.CancelSale: return new CancelSale(at, r.ReadString());
-                case Tag.ZoneParcel: return new ZoneParcel(at, r.ReadString());
+                case Tag.ZoneParcel:
+                {
+                    string zoned = r.ReadString();
+                    return new ZoneParcel(at, zoned, r.Schema >= 30 ? (Town.Zone)r.ReadInt() : Town.Zone.Residential);
+                }
+                case Tag.WidenTownPlan: return new WidenTownPlan(at, r.ReadString());
+                case Tag.NarrowTownPlan: return new NarrowTownPlan(at, r.ReadString());
+                case Tag.BuyEstatePlot: return new BuyEstatePlot(at, r.ReadString());
+                case Tag.LeaseEstatePlot: return new LeaseEstatePlot(at, r.ReadString());
+                case Tag.EndEstateLease: return new EndEstateLease(at, r.ReadString());
                 case Tag.UnzoneParcel: return new UnzoneParcel(at, r.ReadString());
                 case Tag.LeaseOutLand: return new LeaseOutLand(at, r.ReadString());
                 case Tag.EndLease: return new EndLease(at, r.ReadString());

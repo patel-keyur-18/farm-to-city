@@ -277,7 +277,7 @@ namespace Sim.View.Tests
             Simulation sim = Township();
             SetCash(sim, 2_000_000 * 100);
             int tile = -1;
-            foreach (Tile t in sim.State.Land.Tiles) if (tile < 0 && BusinessRules.Place(sim, t.Id) == RejectReason.None && HouseRules.Place(sim, t.Id) == RejectReason.None) tile = t.Id;
+            foreach (Tile t in sim.State.Land.Tiles) if (tile < 0 && BusinessRules.Place(sim, t.Id) == RejectReason.None && HouseRules.HousesOn(sim, t.Id) == 0) tile = t.Id;
             Ok(sim, new FoundBusiness(T(sim), "brick_kiln", tile, 400_000 * 100, false));
             Hire(sim);
             var b = sim.State.Businesses.Businesses.Last();

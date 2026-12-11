@@ -245,10 +245,10 @@ namespace Sim.Core.Town
         }
 
         /// <summary>A permit fee (spec 021 §3.3, for spec 024): straight to Fees. The payer is a builder or a townsperson, never the treasury's own.</summary>
-        public static void CollectFee(Simulation sim, string payer, long amount)
+        public static void CollectFee(Simulation sim, string payer, long amount, Account account = Account.Fees)
         {
             if (!IsOpen(sim) || amount <= 0) return;
-            State(sim).Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.townFee", "fee:" + payer, new Posting(Account.Cash, amount), new Posting(Account.Fees, -amount));
+            State(sim).Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.townFee", "fee:" + payer, new Posting(Account.Cash, amount), new Posting(account, -amount));
         }
 
         /// <summary>

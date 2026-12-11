@@ -211,7 +211,7 @@ namespace Tools.Balancer
             long cost = Sim.Core.Market.MarketRules.Indexed(sim, sim.Config.Game.Buildings[sim.Config.Game.Population.House].Value);
             long loan = Saver ? 0 : Loan(sim, cost);
             foreach (int acre in _houseAcres)
-                if (HouseRules.Place(sim, acre) == RejectReason.None)
+                if (Plots.Use(sim, t, acre, Zone.Residential) && HouseRules.Place(sim, acre) == RejectReason.None)
                 {
                     if (sim.State.Ledger.Cash >= cost - loan + LivingCosts(sim))
                         Ok(sim, new BuildFamilyHouse(t, acre, loan > 0 ? new Financing("coop_bank", loan, 8) : null));

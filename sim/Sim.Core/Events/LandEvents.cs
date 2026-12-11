@@ -57,6 +57,33 @@ namespace Sim.Core.Events
         protected override string Describe() { return "AcreZoned(parcel=" + ParcelId + ", zone=" + Zone + ")"; }
     }
 
+    /// <summary>The town plan was widened or narrowed (spec 036 §3.3): <see cref="YourShare"/> is what your own parcel gained or lost in value.</summary>
+    public sealed class TownPlanChanged : SimEvent
+    {
+        public string ParcelId { get; }
+        public bool Widened { get; }
+        public long YourShare { get; }
+
+        public TownPlanChanged(long simTime, string parcelId, bool widened, long yourShare) : base(simTime) { ParcelId = parcelId; Widened = widened; YourShare = yourShare; }
+
+        protected override string Describe() { return "TownPlanChanged(parcel=" + ParcelId + ", widened=" + Widened + ", share=" + YourShare + ")"; }
+    }
+
+    /// <summary>You bought or leased an estate plot, or gave a lease up (spec 036 §3.5).</summary>
+    public sealed class EstatePlotChanged : SimEvent
+    {
+        public string ParcelId { get; }
+
+        /// <summary>The plot's <see cref="Land.LeaseStatus"/> now; None after a purchase too (<see cref="Bought"/>).</summary>
+        public int Lease { get; }
+        public bool Bought { get; }
+        public long Amount { get; }
+
+        public EstatePlotChanged(long simTime, string parcelId, int lease, bool bought, long amount) : base(simTime) { ParcelId = parcelId; Lease = lease; Bought = bought; Amount = amount; }
+
+        protected override string Describe() { return "EstatePlotChanged(parcel=" + ParcelId + ", lease=" + Lease + ", bought=" + Bought + ", amount=" + Amount + ")"; }
+    }
+
     /// <summary>Builders bought a parcel (spec 024 §3.3): what you received if it was yours, else 0 (a neighbour's).</summary>
     public sealed class AcreSoldToBuilder : SimEvent
     {

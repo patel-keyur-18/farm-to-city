@@ -29,7 +29,12 @@ namespace Sim.Core.Tests
 
         private static int FreeTile(Simulation sim)
         {
-            foreach (Tile t in sim.State.Land.Tiles) if (HouseRules.Place(sim, t.Id) == RejectReason.None) return t.Id;
+            foreach (Tile t in sim.State.Land.Tiles)
+            {
+                if (!sim.State.Land.Parcels[t.ParcelId].Owned || t.Terrain != Terrain.Farm || sim.State.Farm.CropOn(t.Id) != null) continue;
+                Uses.Zoned(sim, t.Id, Sim.Core.Town.Zone.Residential);
+                if (HouseRules.Place(sim, t.Id) == RejectReason.None) return t.Id;
+            }
             Assert.Fail("no tile for a house");
             return -1;
         }

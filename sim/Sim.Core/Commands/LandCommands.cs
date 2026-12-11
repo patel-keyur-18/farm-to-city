@@ -114,16 +114,20 @@ namespace Sim.Core.Commands
         }
     }
 
-    /// <summary>Zones a parcel you own residential, so builders may buy it when families are waiting for homes (US-142, spec 024 §3.3).</summary>
+    /// <summary>
+    /// Changes a parcel you own to a land use (US-142, US-302; spec 024 §3.3, spec 036 §3.2): residential land is offered to builders when families wait;
+    /// a field leaving farming pays the change-of-land-use fee.
+    /// </summary>
     public sealed class ZoneParcel : TimedCommand
     {
         public string ParcelId { get; }
+        public Town.Zone Zone { get; }
 
-        public ZoneParcel(long at, string parcelId) : base(at) { ParcelId = parcelId; }
+        public ZoneParcel(long at, string parcelId, Town.Zone zone = Town.Zone.Residential) : base(at) { ParcelId = parcelId; Zone = zone; }
 
         protected override CommandResult ApplyAt(Simulation sim)
         {
-            RejectReason r = Town.ZoningRules.Set(sim, ParcelId, Town.Zone.Residential);
+            RejectReason r = Zone == Town.Zone.Agricultural ? RejectReason.OutOfRange : Town.ZoningRules.Set(sim, ParcelId, Zone);
             return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
         }
     }
@@ -169,6 +173,76 @@ namespace Sim.Core.Commands
         protected override CommandResult ApplyAt(Simulation sim)
         {
             RejectReason r = Town.LandLeaseRules.End(sim, ParcelId);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>The chair takes a parcel touching the town plan into it (spec 036 §3.3).</summary>
+    public sealed class WidenTownPlan : TimedCommand
+    {
+        public string ParcelId { get; }
+
+        public WidenTownPlan(long at, string parcelId) : base(at) { ParcelId = parcelId; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = Town.LandUseRules.Widen(sim, ParcelId);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>The chair takes a parcel with nothing built out of the town plan.</summary>
+    public sealed class NarrowTownPlan : TimedCommand
+    {
+        public string ParcelId { get; }
+
+        public NarrowTownPlan(long at, string parcelId) : base(at) { ParcelId = parcelId; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = Town.LandUseRules.Narrow(sim, ParcelId);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>Buys an industrial estate plot from the district at its land value (spec 036 §3.5).</summary>
+    public sealed class BuyEstatePlot : TimedCommand
+    {
+        public string ParcelId { get; }
+
+        public BuyEstatePlot(long at, string parcelId) : base(at) { ParcelId = parcelId; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = Town.LandUseRules.BuyPlot(sim, ParcelId);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>Rents an estate plot from the district: a season upfront, then at each close.</summary>
+    public sealed class LeaseEstatePlot : TimedCommand
+    {
+        public string ParcelId { get; }
+
+        public LeaseEstatePlot(long at, string parcelId) : base(at) { ParcelId = parcelId; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = Town.LandUseRules.LeasePlot(sim, ParcelId);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>Gives an estate plot up at the next close.</summary>
+    public sealed class EndEstateLease : TimedCommand
+    {
+        public string ParcelId { get; }
+
+        public EndEstateLease(long at, string parcelId) : base(at) { ParcelId = parcelId; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = Town.LandUseRules.EndPlotLease(sim, ParcelId);
             return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
         }
     }

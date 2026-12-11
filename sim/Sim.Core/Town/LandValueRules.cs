@@ -61,6 +61,7 @@ namespace Sim.Core.Town
             if (clinic != null && ClinicRules.IsOpen(sim) && CoverageRules.Within(sim, tileId, clinic.Tile, clinic.Reach)) list.Add(new LandPart("clinic", d.Clinic, 0));
             if (CoverageRules.Within(sim, tileId, d.SquareTile, d.SquareReach)) list.Add(new LandPart("square", d.Square, 0));
             if (HasWater(sim, tileId)) list.Add(new LandPart("water", d.Water, 0));
+            if (LandUseRules.InPlan(sim, tileId) && sim.Config.Game.Town.InPlanValue > Fixed.Zero) list.Add(new LandPart("plan", sim.Config.Game.Town.InPlanValue, 0)); // it can be built on (spec 036 §3.3)
             int jobs = Jobs(sim, d, tileId);
             if (jobs > 0) list.Add(new LandPart("jobs", d.JobEach * Fixed.FromInt(jobs), jobs));
             int hh = EraRules.Households(sim);

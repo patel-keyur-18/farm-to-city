@@ -18,7 +18,7 @@
   },
   "types": [
     {
-      "id": "flour_mill", "nameKey": "business.flour_mill", "era": "hamlet",
+      "id": "flour_mill", "nameKey": "business.flour_mill", "era": "hamlet", "use": "agricultural",
       "building": { "value": 40000, "lifeSeasons": 80 },
       "equipment": { "value": 60000, "lifeSeasons": 40 },
       "buildHours": 24, "worker": "miller", "workerSkill": "crafting", "wage": 27000,
@@ -27,7 +27,7 @@
       "input": "wheat", "outputs": { "atta": 0.97, "bran": 0.03 }
     },
     {
-      "id": "bakery", "nameKey": "business.bakery", "era": "village",
+      "id": "bakery", "nameKey": "business.bakery", "era": "village", "use": "commercial",
       "building": { "value": 60000, "lifeSeasons": 80 },
       "equipment": { "value": 50000, "lifeSeasons": 40 },
       "buildHours": 36, "worker": "baker", "workerSkill": "crafting", "wage": 30000,
@@ -40,7 +40,7 @@
       "shops": { "pav": 0.01, "rusk": 0.01 }
     },
     {
-      "id": "dairy", "nameKey": "business.dairy", "era": "village",
+      "id": "dairy", "nameKey": "business.dairy", "era": "village", "use": "commercial",
       "building": { "value": 40000, "lifeSeasons": 80 },
       "equipment": { "value": 45000, "lifeSeasons": 40 },
       "buildHours": 24, "worker": "dairyman", "workerSkill": "farming", "wage": 27000,
@@ -57,7 +57,7 @@
       "shops": { "paneer": 0.005, "curd": 0.03 }
     },
     {
-      "id": "veg_stall", "nameKey": "business.veg_stall", "era": "village", "kind": "veg",
+      "id": "veg_stall", "nameKey": "business.veg_stall", "era": "village", "use": "commercial", "kind": "veg",
       "building": { "value": 15000, "lifeSeasons": 40 },
       "equipment": { "value": 0, "lifeSeasons": 20 },
       "pitchBuilding": { "value": 8000, "lifeSeasons": 20 },
@@ -68,7 +68,7 @@
       "good": { "fresh": true }
     },
     {
-      "id": "tea_stall", "nameKey": "business.tea_stall", "era": "village", "kind": "chai",
+      "id": "tea_stall", "nameKey": "business.tea_stall", "era": "village", "use": "commercial", "kind": "chai",
       "building": { "value": 0, "lifeSeasons": 40 },
       "equipment": { "value": 12000, "lifeSeasons": 20 },
       "buildHours": 12, "worker": "tea_maker", "workerSkill": "crafting", "wage": 12000,
@@ -79,7 +79,7 @@
       "good": { "milkLitres": 0.08 }
     },
     {
-      "id": "sweet_shop", "nameKey": "business.sweet_shop", "era": "village", "kind": "sweets",
+      "id": "sweet_shop", "nameKey": "business.sweet_shop", "era": "village", "use": "commercial", "kind": "sweets",
       "building": { "value": 25000, "lifeSeasons": 40 },
       "equipment": { "value": 20000, "lifeSeasons": 20 },
       "buildHours": 36, "worker": "halwai", "workerSkill": "crafting", "wage": 20000,
@@ -92,7 +92,7 @@
       "good": { "recipeCost": 0.08, "fresh": true }
     },
     {
-      "id": "brick_kiln", "nameKey": "business.brick_kiln", "era": "village",
+      "id": "brick_kiln", "nameKey": "business.brick_kiln", "era": "village", "use": "industrial", "needs": ["road", "water"],
       "building": { "value": 160000, "lifeSeasons": 80 },
       "equipment": { "value": 140000, "lifeSeasons": 40 },
       "buildHours": 72, "worker": "kiln_hand", "workerSkill": "crafting", "wage": 30000,
@@ -100,7 +100,7 @@
       "kiln": { "bricksPerHour": 500, "fuelKg": 0.4, "fuelPrice": 4, "yardMax": 10000, "traderPerDay": 5000, "traderShare": 0.9 }
     },
     {
-      "id": "tuition", "nameKey": "business.tuition", "era": "township",
+      "id": "tuition", "nameKey": "business.tuition", "era": "township", "use": "commercial",
       "building": { "value": 40000, "lifeSeasons": 80 },
       "equipment": { "value": 15000, "lifeSeasons": 20 },
       "buildHours": 48, "worker": "tutor", "workerSkill": "crafting", "wage": 20000,
@@ -108,7 +108,7 @@
       "tuition": { "batches": 2, "batchSize": 20, "ageMin": 7, "ageMax": 17, "fee": 800, "presets": [1.0, 0.9, 1.1, 1.2], "startStars": 2, "takeUpLow": 0.4, "takeUpHigh": 1.0, "suppliesPerPupil": 50, "gainPerSeason": 1, "gainMax": 10 }
     },
     {
-      "id": "restaurant", "nameKey": "business.restaurant", "era": "township", "kind": "meals",
+      "id": "restaurant", "nameKey": "business.restaurant", "era": "township", "use": "commercial", "kind": "meals",
       "building": { "value": 30000, "lifeSeasons": 80 },
       "equipment": { "value": 20000, "lifeSeasons": 20 },
       "buildHours": 48, "worker": "cook", "workerSkill": "crafting", "wage": 20000,
@@ -124,7 +124,7 @@
       "good": { "recipeCost": 0.10 }
     },
     {
-      "id": "kirana", "nameKey": "business.kirana", "era": "township", "kind": "grocery",
+      "id": "kirana", "nameKey": "business.kirana", "era": "township", "use": "commercial", "kind": "grocery",
       "building": { "value": 20000, "lifeSeasons": 40 },
       "equipment": { "value": 8000, "lifeSeasons": 20 },
       "buildHours": 24, "worker": "shopkeeper", "workerSkill": "crafting", "wage": 12000,

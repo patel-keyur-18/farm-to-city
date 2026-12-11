@@ -76,12 +76,15 @@ namespace Sim.Core.Land
         /// round_coin(Indexed(acreBasePrice) × soil × drainage × fertility × location): the factors multiplied as Fixed,
         /// applied to the money once, then rounded to a whole coin (spec 002 §3.5, ADR 0034).
         /// </summary>
-        public static long TilePrice(Simulation sim, Tile tile)
+        public static long TilePrice(Simulation sim, Tile tile) { return TilePrice(sim, tile, Town.LandValueRules.Of(sim, tile.Id)); }
+
+        /// <summary>The same at a land value given: what a change would make the acre worth.</summary>
+        internal static long TilePrice(Simulation sim, Tile tile, Fixed landValue)
         {
             GameDefs defs = sim.Config.Game;
             Fixed factor = defs.Soils[tile.Soil].PriceFactor * defs.Drainages[tile.Drainage].PriceFactor
                 * FertilityPriceFactor(defs.Land, tile.Fertility) * defs.Map.Parcels[tile.ParcelId].LocationFactor
-                * Town.LandValueRules.Of(sim, tile.Id); // land value from the Township (1.00 before it; spec 024 §3.5)
+                * landValue; // land value from the Township (1.00 before it; spec 024 §3.5)
             return Money.RoundToCoin(Money.MulRate(Market.MarketRules.Indexed(sim, defs.Land.AcreBasePrice), factor));
         }
 

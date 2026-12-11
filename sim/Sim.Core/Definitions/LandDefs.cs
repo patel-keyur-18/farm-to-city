@@ -191,8 +191,12 @@ namespace Sim.Core.Definitions
         /// </summary>
         public string Opens { get; }
 
-        public ParcelDef(string id, IReadOnlyList<int> tiles, Fixed locationFactor, bool forSale = true, string ownerKey = null, string opens = null)
+        /// <summary>A plot of the district's industrial estate (spec 036 §3.5): industrial, bought or leased from the district.</summary>
+        public bool Estate { get; }
+
+        public ParcelDef(string id, IReadOnlyList<int> tiles, Fixed locationFactor, bool forSale = true, string ownerKey = null, string opens = null, bool estate = false)
         {
+            Estate = estate;
             Opens = opens;
             Id = id;
             Tiles = new List<int>(tiles).AsReadOnly();
@@ -547,6 +551,9 @@ namespace Sim.Core.Definitions
 
         /// <summary>The Township's road, with <c>township.json</c> beside the treasury (spec 023 §4); else null.</summary>
         public TownshipDef Township { get; internal set; }
+
+        /// <summary>Land uses, the town plan and the estate (spec 036), or null.</summary>
+        public TownDefs Town { get; internal set; }
 
         /// <summary>Events (spec 027, <c>events.json</c>), from the Township's content, or null.</summary>
         public EventsDef Events { get; internal set; }

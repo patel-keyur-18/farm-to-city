@@ -64,6 +64,11 @@ namespace Sim.Core.People
             if (sim.State.Farm.CropOn(tileId) != null || Business.BusinessRules.On(sim, tileId) != null || Livestock.LivestockRules.SecondShedTile(sim) == tileId
                 || Farm.OrchardRules.Of(sim, tileId) != null)
                 return RejectReason.TileOccupied;
+            if (Town.LandUseRules.On(sim))
+            {
+                if (sim.State.Land.Parcels[tile.ParcelId].Zone != (int)Town.Zone.Residential) return RejectReason.WrongUse; // homes go on residential land (spec 036 §3.2)
+                if (Town.LandUseRules.TouchesIndustry(sim, tileId)) return RejectReason.BufferTouches;
+            }
             return HousesOn(sim, tileId) >= sim.Config.Game.Population.HousesPerAcre ? RejectReason.NoRoom : RejectReason.None;
         }
 

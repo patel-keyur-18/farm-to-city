@@ -17,11 +17,9 @@ namespace Sim.Core.Tests
     /// </summary>
     public class TownRingTests
     {
-        private static Simulation Start(bool townEra = false)
+        private static Simulation Start()
         {
-            GameDefs game = townEra
-                ? TestContent.Game((f, j) => f == "eras.json" ? j.Replace("{ \"id\": \"township\", \"conditions\": { \"townshipGate\": true } }", "{ \"id\": \"township\", \"conditions\": { \"townshipGate\": true } },\n    { \"id\": \"town\", \"conditions\": { \"developerOnly\": true } }") : j)
-                : TestContent.Game();
+            GameDefs game = TestContent.Game();
             Simulation sim = NewFarm(game: game, options: new SimOptions { DevCommandsEnabled = true });
             TreasuryTests.Era(sim, "village");
             sim.DrainEvents();
@@ -141,7 +139,7 @@ namespace Sim.Core.Tests
         [Test]
         public void LockedUntilTown()
         {
-            Simulation sim = Start(townEra: true);
+            Simulation sim = Start();
             TreasuryTests.Township(sim);
             MapDef map = sim.Config.Game.Map;
             int west = map.IndexOfParcel("tw1"), neighbour = map.IndexOfParcel("tw2");
