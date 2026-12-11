@@ -1,4 +1,4 @@
 {
-  "landUse": { "feeRate": 0.10, "inPlanValue": 0.10 },
+  "landUse": { "feeRate": 0.04, "inPlanValue": 0.10 },
   "estate": { "leaseYield": 0.025 }
 }

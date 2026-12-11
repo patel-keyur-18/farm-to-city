@@ -346,6 +346,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0231 | Traffic and its overlay (US-328) move to the City half: a Town of 500 doesn't jam |
 | 0232 | Sprint 41 plan check: the `town` era from US-302 (developer panel only until US-104), a parcel in the town plan as a whole, the move out costs 0.10 Belonging, no shop-house until US-324, the estate's wall, gate and signs in US-302 (10 points), a let shop pays 8,250; the inherited acres never change use |
 | 0233 | Every pop-up has one line of buttons (more goes on a row with its own button); the field's Use, Lease out and Family house are rows; Family house on every bought field with its next step; Change use a sheet of rows; the Land use overlay a colour a kind, the chooser in two columns |
+| 0234 | The change-of-land-use fee is 4% of land value, not 10% (at 10% fees were 18–24% of the town's income; at 4% about 10%) |
 
 ## Current status
 
