@@ -109,6 +109,41 @@ namespace Sim.Core.Definitions
     }
 
     /// <summary>A business type from <c>content/businesses.json</c> (spec 016 §3.1): the flour mill (Hamlet), the bakery and the dairy (Village).</summary>
+    /// <summary>One size of a crewed business (spec 038 §3.3): its posts (the head included), its capacity (a mill's grams a day) and what it is built of.</summary>
+    public sealed class CrewSize
+    {
+        public int Posts { get; internal set; }
+        public long Capacity { get; internal set; }
+        public long BuildingValue { get; internal set; }
+        public long EquipmentValue { get; internal set; }
+    }
+
+    /// <summary>A crew (spec 038 §3.1): the wage of a post and the sizes, smallest first.</summary>
+    public sealed class CrewDef
+    {
+        public long PostWage { get; internal set; }
+        public IReadOnlyList<CrewSize> Sizes { get; internal set; }
+    }
+
+    /// <summary>One grain the rice and oil mill works (spec 038 §3.3): what a kilo gives, its power, the villagers' fee a kilo and what they bring a person a day.</summary>
+    public sealed class MillLine
+    {
+        public int Input { get; internal set; }
+        public IReadOnlyList<BusinessOutput> Outputs { get; internal set; }
+        public Fixed PowerPerKg { get; internal set; }
+        public Fixed Fee { get; internal set; }
+        public Fixed AreaKgPerPersonPerDay { get; internal set; }
+    }
+
+    /// <summary>The rice and oil mill (spec 038 §3.3): its two grains, the wholesaler's share of the market price, the mandi's commission and the day's default split.</summary>
+    public sealed class MillTradeDef
+    {
+        public IReadOnlyList<MillLine> Lines { get; internal set; }
+        public Fixed WholesaleShare { get; internal set; }
+        public Fixed Commission { get; internal set; }
+        public int DefaultShare { get; internal set; }
+    }
+
     public sealed class BusinessTypeDef
     {
         public string Id { get; internal set; }
@@ -179,6 +214,14 @@ namespace Sim.Core.Definitions
 
         public bool IsKiln { get { return Kiln != null; } }
 
+        /// <summary>A business whose size sets its posts (spec 038 §3.1), or null.</summary>
+        public CrewDef Crew { get; internal set; }
+
+        /// <summary>The rice and oil mill's numbers (spec 038 §3.3), or null.</summary>
+        public MillTradeDef MillTrade { get; internal set; }
+
+        public bool IsMillTrade { get { return MillTrade != null; } }
+
         /// <summary>The tuition centre's numbers (US-244), or null: it teaches pupils for a fee, not goods.</summary>
         public TuitionDef Tuition { get; internal set; }
 
@@ -233,6 +276,7 @@ namespace Sim.Core.Definitions
         /// <summary>Whether it makes <paramref name="good"/> by a recipe.</summary>
         public bool Makes(int good)
         {
+            if (IsMillTrade) foreach (BusinessOutput o in Outputs) if (o.Good == good) return true; // your kirana and kitchen take its Rice and oil
             foreach (int p in Products) if (p == good) return true;
             return false;
         }

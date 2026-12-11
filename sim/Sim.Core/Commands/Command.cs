@@ -362,6 +362,9 @@ namespace Sim.Core.Commands
         /// <summary>The kind already has its first business and the most branches.</summary>
         TooManyBranches,
 
+        /// <summary>There is only ever one of this kind (spec 038 §2): enlarge it instead.</summary>
+        AlreadyHaveOne,
+
         // Spec 028 §3.4 (investors, partners and buy-outs, US-247)
         /// <summary>The business already has that kind of outside owner (one investor and one partner a business).</summary>
         HasStake,

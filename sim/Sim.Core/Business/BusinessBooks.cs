@@ -310,6 +310,7 @@ namespace Sim.Core.Business
                 sim.State.Ledger.Post(now, sim.Period, "ledger.businessLost", reference, new Posting(Account.LossOnAssetSales, lost), new Posting(Account.InvestmentInBusinesses, -lost));
 
             b.Status = BusinessStatus.Closed;
+            CrewRules.Release(sim, b); // the crew goes home with it (spec 038 §3.1)
             if (b.Pitch < 0) Land.LandSystem.SetOccupied(sim, b.TileId, false); // a pitch in the square is the village's
             if (sale == null)
             {

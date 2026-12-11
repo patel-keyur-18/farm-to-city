@@ -59,7 +59,7 @@ namespace Sim.Content
                 JObject t = Object(tokens[i], p);
                 OnlyFields(t, p, "id", "nameKey", "era", "building", "equipment", "buildHours", "worker", "workerSkill", "wage", "kgPerHour", "powerPerKg", "repairsShare",
                     "openHour", "closeHour", "fee", "ownPerDay", "input", "outputs", "recipes", "shops", "takesMilk", "neighbourMilkPremium",
-                    "use", "needs", "kind", "pitchBuilding", "capacityPerHour", "goods", "cup", "good", "kiln", "tuition", "meals");
+                    "use", "needs", "kind", "pitchBuilding", "capacityPerHour", "goods", "cup", "good", "kiln", "tuition", "meals", "crew", "millTrade");
                 var x = new BusinessTypeDef { Id = UniqueId(t, p, types.ConvertAll(y => y.Id)), NameKey = String(Required(t, p, "nameKey"), p + ".nameKey") };
                 string era = String(Required(t, p, "era"), p + ".era");
                 x.Era = -1;
@@ -101,6 +101,25 @@ namespace Sim.Content
                     x.OpenHour = BoundedInt(t, p, "openHour", 0, 23);
                     x.CloseHour = BoundedInt(t, p, "closeHour", x.OpenHour + 1, 24);
                     if ((x.CloseHour - x.OpenHour) % x.Tuition.Batches != 0) throw new ContentException(p + ".tuition.batches", "the open hours must split into whole batches");
+                    types.Add(x);
+                    continue;
+                }
+                if (t["millTrade"] != null)
+                {
+                    if (t["recipes"] != null || t["input"] != null || t["outputs"] != null || t["kind"] != null) throw new ContentException(p + ".millTrade", "the rice and oil mill has its lines: no recipes, input, outputs or shop kind");
+                    x.Crew = Crew(t, p, x);
+                    x.MillTrade = MillTrade(t, p, market);
+                    x.Input = -1;
+                    var made = new List<BusinessOutput>(); // everything it makes, so the village can buy it like a mill's atta (US-264)
+                    foreach (MillLine l in x.MillTrade.Lines) made.AddRange(l.Outputs);
+                    x.Outputs = made.AsReadOnly();
+                    x.GramsPerHour = 0;
+                    x.PowerPerKg = Fixed.Zero;
+                    x.RepairsShare = Bounded(t, p, "repairsShare", "0", "1");
+                    x.OpenHour = BoundedInt(t, p, "openHour", 0, 23);
+                    x.CloseHour = BoundedInt(t, p, "closeHour", x.OpenHour + 1, 24);
+                    x.Fee = Fixed.One; // the villagers' fee as a share of the usual one
+                    x.OwnPerDay = (Bounded(t, p, "ownPerDay", "0", "100000") * Fixed.FromInt(1000)).RoundToLong();
                     types.Add(x);
                     continue;
                 }
@@ -160,6 +179,68 @@ namespace Sim.Content
             }
             d.Types = types.AsReadOnly();
             return d;
+        }
+
+        /// <summary>A crew's post wage and sizes (spec 038 §3.1, §3.3), smallest first.</summary>
+        private static CrewDef Crew(JObject t, string p, BusinessTypeDef x)
+        {
+            string cp = p + ".crew";
+            JObject c = Object(Required(t, p, "crew"), cp);
+            OnlyFields(c, cp, "postWage", "sizes");
+            var sizes = new List<CrewSize>();
+            List<JToken> list = NonEmptyArray(c, cp, "sizes");
+            for (int i = 0; i < list.Count; i++)
+            {
+                string sp = Index(cp + ".sizes", i);
+                JObject s = Object(list[i], sp);
+                OnlyFields(s, sp, "posts", "tonnesPerDay", "masonDays", "building", "equipment");
+                sizes.Add(new CrewSize
+                {
+                    Posts = BoundedInt(s, sp, "posts", 1, 100),
+                    Capacity = s["tonnesPerDay"] != null ? BoundedInt(s, sp, "tonnesPerDay", 1, 1000) * 1_000_000L : BoundedInt(s, sp, "masonDays", 1, 100_000),
+                    BuildingValue = Money(Required(s, sp, "building"), sp + ".building"),
+                    EquipmentValue = Money(Required(s, sp, "equipment"), sp + ".equipment"),
+                });
+                if (i > 0 && sizes[i].Posts <= sizes[i - 1].Posts) throw new ContentException(sp + ".posts", "each size is larger than the one before");
+            }
+            x.BuildingValue = sizes[0].BuildingValue;
+            x.EquipmentValue = sizes[0].EquipmentValue;
+            return new CrewDef { PostWage = Money(Required(c, cp, "postWage"), cp + ".postWage"), Sizes = sizes.AsReadOnly() };
+        }
+
+        private static MillTradeDef MillTrade(JObject t, string p, MarketDefs market)
+        {
+            string mp = p + ".millTrade";
+            JObject m = Object(t["millTrade"], mp);
+            OnlyFields(m, mp, "wholesaleShare", "commission", "defaultShare", "lines");
+            var lines = new List<MillLine>();
+            List<JToken> list = NonEmptyArray(m, mp, "lines");
+            if (list.Count != 2) throw new ContentException(mp + ".lines", "two grains: the day is split between them");
+            for (int i = 0; i < list.Count; i++)
+            {
+                string lp = Index(mp + ".lines", i);
+                JObject l = Object(list[i], lp);
+                OnlyFields(l, lp, "input", "outputs", "powerPerKg", "fee", "areaKgPerPersonPerDay");
+                var outputs = new List<BusinessOutput>();
+                foreach (JProperty prop in Object(Required(l, lp, "outputs"), lp + ".outputs").Properties())
+                {
+                    int g = market.IndexOf(prop.Name);
+                    if (g < 0) throw new ContentException(Join(lp + ".outputs", prop.Name), "unknown good");
+                    Fixed y = Number(prop.Value, Join(lp + ".outputs", prop.Name));
+                    Range(y, Fixed.Zero, Fixed.One, Join(lp + ".outputs", prop.Name));
+                    outputs.Add(new BusinessOutput(g, y));
+                }
+                lines.Add(new MillLine
+                {
+                    Input = Good(market, l, lp, "input"), Outputs = outputs.AsReadOnly(), PowerPerKg = Bounded(l, lp, "powerPerKg", "0", "100"),
+                    Fee = Bounded(l, lp, "fee", "0", "100"), AreaKgPerPersonPerDay = Bounded(l, lp, "areaKgPerPersonPerDay", "0", "10"),
+                });
+            }
+            return new MillTradeDef
+            {
+                Lines = lines.AsReadOnly(), WholesaleShare = Bounded(m, mp, "wholesaleShare", "0.5", "1"), Commission = Bounded(m, mp, "commission", "0", "0.2"),
+                DefaultShare = BoundedInt(m, mp, "defaultShare", 0, 100),
+            };
         }
 
         /// <summary>The tuition centre's fields (US-244): batches, the fee and its presets, the stars and take-up, the supplies and the skill gain.</summary>

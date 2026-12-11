@@ -77,7 +77,7 @@ namespace Sim.Core.Business
         }
 
         /// <summary>The building and equipment at today's prices; on a pitch, a shop's pitch building (spec 017 §3.1).</summary>
-        public static long Cost(Simulation sim, BusinessTypeDef t, int pitch = -1) { return MarketRules.Indexed(sim, ShopRules.BuildingValue(t, pitch)) + MarketRules.Indexed(sim, t.EquipmentValue); }
+        public static long Cost(Simulation sim, BusinessTypeDef t, int pitch = -1, int size = 0) { return t.Crew != null ? MarketRules.Indexed(sim, t.Crew.Sizes[size].BuildingValue) + MarketRules.Indexed(sim, t.Crew.Sizes[size].EquipmentValue) : MarketRules.Indexed(sim, ShopRules.BuildingValue(t, pitch)) + MarketRules.Indexed(sim, t.EquipmentValue); }
 
         public static long Wage(Simulation sim, BusinessTypeDef t) { return MarketRules.Indexed(sim, t.Wage); }
 
@@ -124,9 +124,9 @@ namespace Sim.Core.Business
         /// The season ahead as planned (§3.3): the area's fees and your wheat's margin at today's prices, against the wage (or none when you
         /// run it), power, repairs and depreciation; a season's running cash is the wage or, run by you, the power and repairs.
         /// </summary>
-        public static BusinessPlan Project(Simulation sim, BusinessTypeDef t, bool runYourself, long ownPerDay, Fixed fee, long loan = 0, int pitch = -1, int tile = -1)
+        public static BusinessPlan Project(Simulation sim, BusinessTypeDef t, bool runYourself, long ownPerDay, Fixed fee, long loan = 0, int pitch = -1, int tile = -1, int size = 0)
         {
-            Projection p = Projected(sim, t, runYourself, ownPerDay, fee, loan, null, pitch, tile);
+            Projection p = Projected(sim, t, runYourself, ownPerDay, fee, loan, null, pitch, tile, size);
             return new BusinessPlan
             {
                 Revenue = p.Revenue, Costs = p.Costs, Profit = p.Profit, CashNeeded = p.CashNeeded, MadeAt = sim.State.Clock.SimTime, AreaGrams = p.AreaGrams, OwnGrams = p.OwnGrams,
@@ -136,12 +136,13 @@ namespace Sim.Core.Business
 
         /// <param name="loan">A business loan taken (§3.8): its first season's interest is a cost, and it pays for that much of the cash needed.</param>
         /// <param name="pitch">A shop's pitch in the square (spec 017 §3.4), or −1 on <paramref name="tile"/> (−1: the plan's acre).</param>
-        public static Projection Projected(Simulation sim, BusinessTypeDef t, bool runYourself, long ownPerDay, Fixed fee, long loan = 0, long[] mix = null, int pitch = -1, int tile = -1)
+        public static Projection Projected(Simulation sim, BusinessTypeDef t, bool runYourself, long ownPerDay, Fixed fee, long loan = 0, long[] mix = null, int pitch = -1, int tile = -1, int size = 0)
         {
             if (tile < 0 && pitch < 0 && t.IsShop) pitch = 0; // a shop's plan reckons on a pitch in the square
             if (tile < 0 && pitch < 0) tile = PlanTile(sim);
             if (t.IsShop) return ShopRules.Projected(sim, t, runYourself, loan, pitch, tile);
             if (t.IsKiln) return KilnRules.Projected(sim, t, runYourself, loan);
+            if (t.IsMillTrade) return MillTradeRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsTuition) return TuitionRules.Projected(sim, t, runYourself, loan);
             if (t.ByRecipe) return ProjectedByRecipe(sim, t, runYourself, loan, mix ?? DefaultMix(sim, t), ownPerDay);
             int days = sim.Clock.DaysPerSeason;
@@ -419,7 +420,7 @@ namespace Sim.Core.Business
 
         // ---- founding (§3.3) ----
 
-        internal static CommandResult Found(Simulation sim, string typeId, int tileId, long capital, bool runYourself, Financing financing = null, int pitch = -1)
+        internal static CommandResult Found(Simulation sim, string typeId, int tileId, long capital, bool runYourself, Financing financing = null, int pitch = -1, int size = 0)
         {
             BusinessDefs d = Defs(sim);
             int type = d == null ? -1 : d.IndexOfType(typeId);
@@ -427,6 +428,12 @@ namespace Sim.Core.Business
             BusinessTypeDef t = d.Types[type];
             if (!Unlocked(sim, t)) return CommandResult.Reject(RejectReason.EraLocked);
             if (runYourself && RunByYouNow(sim) != null) return CommandResult.Reject(RejectReason.AlreadyRunOne); // your day has room for one (spec 030 §3.1)
+            if (t.Crew != null)
+            {
+                if (size < 0 || size >= t.Crew.Sizes.Count) return CommandResult.Reject(RejectReason.InvalidArgument);
+                foreach (Business other in sim.State.Businesses.Businesses)
+                    if (other.Type == type && other.Status != BusinessStatus.Closed) return CommandResult.Reject(RejectReason.AlreadyHaveOne); // you enlarge it instead
+            }
             RejectReason tooMany = ExitRules.Branch(sim, type, out Business first); // spec 028 §3.3: a second of a kind is a branch of the first, up to the most
             if (tooMany != RejectReason.None) return CommandResult.Reject(tooMany);
             if (pitch >= 0)
@@ -445,7 +452,7 @@ namespace Sim.Core.Business
             }
             long loan = financing == null ? 0 : financing.Amount;
             long ownPerDay = DefaultOwnPerDay(sim, t, tileId);
-            BusinessPlan plan = Project(sim, t, runYourself, ownPerDay, t.Fee, loan, pitch, tileId);
+            BusinessPlan plan = Project(sim, t, runYourself, ownPerDay, t.Fee, loan, pitch, tileId, size);
             int lender = -1;
             if (financing != null)
             {
@@ -470,10 +477,12 @@ namespace Sim.Core.Business
             string reference = "business:" + b.Id;
             sim.State.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.InvestmentInBusinesses, capital), new Posting(Account.Cash, -capital));
             b.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.Cash, capital), new Posting(Account.OwnersCapital, -capital));
+            if (t.Crew != null)
+                b.Crewed = new CrewState { Size = size, Share = t.MillTrade?.DefaultShare ?? 0, ShareToday = t.MillTrade?.DefaultShare ?? 0, OwnSecondPerDay = ownPerDay };
             if (first != null) ExitRules.StartAs(b, first); // its settings start as the first one's, its books and its manager its own
             s.Businesses.Add(b);
             if (financing != null) b.LoanId = CreditSystem.Create(sim, lender, loan, financing.TermSeasons, b.Id).Id; // to the business, your guarantee (§3.8)
-            long building = MarketRules.Indexed(sim, ShopRules.BuildingValue(t, pitch)), equipment = MarketRules.Indexed(sim, t.EquipmentValue);
+            long building = MarketRules.Indexed(sim, t.Crew != null ? t.Crew.Sizes[size].BuildingValue : ShopRules.BuildingValue(t, pitch)), equipment = MarketRules.Indexed(sim, t.Crew != null ? t.Crew.Sizes[size].EquipmentValue : t.EquipmentValue);
             b.Ledger.Post(now, sim.Period, "ledger.businessBuilt", reference,
                 new Posting(Account.Buildings, building), new Posting(Account.Equipment, equipment), new Posting(Account.Cash, -building - equipment));
             ShopRules.PayRent(sim, b, sim.Period); // the first season's pitch rent, upfront
@@ -485,6 +494,50 @@ namespace Sim.Core.Business
             sim.ScheduleJob(Job, b.Id, b.ReadyAt);
             sim.Emit(new BusinessFounded(now, b.Id, t.Id, tileId, capital));
             return CommandResult.Ok;
+        }
+
+        public const string EnlargeJob = "business.enlarge";
+
+        /// <summary>Makes a crewed business larger (spec 038 §3.3): the difference in building and machines, ready after its build hours.</summary>
+        internal static CommandResult Enlarge(Simulation sim, long businessId, int size)
+        {
+            Business b = sim.State.Businesses?.Find(businessId);
+            if (b?.Crewed == null) return CommandResult.Reject(RejectReason.UnknownBusiness);
+            if (b.Status != BusinessStatus.Open) return CommandResult.Reject(RejectReason.BusinessClosed);
+            BusinessTypeDef t = TypeOf(sim, b);
+            if (b.Crewed.NextSize >= 0 || size <= b.Crewed.Size || size >= t.Crew.Sizes.Count) return CommandResult.Reject(RejectReason.InvalidArgument);
+            CrewSize from = t.Crew.Sizes[b.Crewed.Size], to = t.Crew.Sizes[size];
+            long building = MarketRules.Indexed(sim, to.BuildingValue - from.BuildingValue), equipment = MarketRules.Indexed(sim, to.EquipmentValue - from.EquipmentValue);
+            long cost = building + equipment, now = sim.State.Clock.SimTime;
+            if (!sim.State.Ledger.CanAfford(cost)) return CommandResult.Reject(RejectReason.InsufficientFunds);
+            string reference = "business:" + b.Id;
+            sim.State.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.InvestmentInBusinesses, cost), new Posting(Account.Cash, -cost));
+            b.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.Cash, cost), new Posting(Account.OwnersCapital, -cost));
+            b.Ledger.Post(now, sim.Period, "ledger.businessBuilt", reference, new Posting(Account.Buildings, building), new Posting(Account.Equipment, equipment), new Posting(Account.Cash, -cost));
+            b.Crewed.NextSize = size;
+            sim.ScheduleJob(EnlargeJob, b.Id, now + t.BuildHours * Hour);
+            return CommandResult.Ok;
+        }
+
+        internal sealed class Enlarged : IJobHandler
+        {
+            public string JobType { get { return EnlargeJob; } }
+            public SystemOrder System { get { return SystemOrder.BusinessFinance; } }
+
+            public void OnDue(Simulation sim, Scheduling.Job job)
+            {
+                Business b = sim.State.Businesses.Find(job.TargetId);
+                sim.CompleteJob(job);
+                if (b?.Crewed == null || b.Crewed.NextSize < 0 || b.Status != BusinessStatus.Open) return;
+                int more = CrewRules.Paid(sim, b) ? CrewRules.Posts(sim, b) : 0;
+                b.Crewed.Size = b.Crewed.NextSize;
+                b.Crewed.NextSize = -1;
+                if (more == 0) return;
+                // The new posts' wage for what is left of the season, then they are filled at once.
+                long extra = People.PeopleRules.RestOfSeason(sim, (CrewRules.Posts(sim, b) - more) * CrewRules.PostWage(sim, TypeOf(sim, b)));
+                if (!CrewRules.Pay(sim, b, extra)) CrewRules.Release(sim, b);
+                CrewRules.Fill(sim, b);
+            }
         }
 
         /// <summary>Built (§3.3 step 7): it opens, run by you or by whoever you hired on the board (spec 015 §3.1); with nobody it waits for a hire.</summary>
@@ -499,6 +552,7 @@ namespace Sim.Core.Business
                 sim.CompleteJob(job);
                 if (b == null || b.Status != BusinessStatus.Building) return;
                 b.Status = BusinessStatus.Open;
+                if (b.Crewed != null) CrewRules.Fill(sim, b); // its crew at once (spec 038 §3.1)
                 TuitionRules.Opened(sim, b); // a tuition centre's first pupils, at once
                 sim.Emit(new BusinessOpened(sim.State.Clock.SimTime, b.Id, b.Worker, b.WorkerCitizen));
             }
@@ -579,8 +633,14 @@ namespace Sim.Core.Business
             foreach (Business b in sim.State.Businesses.Businesses)
                 if (b.Status == BusinessStatus.Open)
                 {
-                    if (morning && !ShopRules.Stocked(TypeOf(sim, b)) && !TypeOf(sim, b).IsMeals && !TypeOf(sim, b).IsKiln && !TypeOf(sim, b).IsTuition && !Town.FestivalRules.ClosedForFestival(sim, TypeOf(sim, b), sim.State.Clock.SimTime - Hour) && !Town.EventRules.Shut(sim, b)) Morning(sim, b, took);
+                    if (morning && b.Crewed != null) CrewRules.Fill(sim, b);
+                    if (morning && b.Crewed == null && !ShopRules.Stocked(TypeOf(sim, b)) && !TypeOf(sim, b).IsMeals && !TypeOf(sim, b).IsKiln && !TypeOf(sim, b).IsTuition && !Town.FestivalRules.ClosedForFestival(sim, TypeOf(sim, b), sim.State.Clock.SimTime - Hour) && !Town.EventRules.Shut(sim, b)) Morning(sim, b, took);
                     Work(sim, b);
+                    if (TypeOf(sim, b).IsMillTrade && MarketRules.HourOfDay(sim) == TypeOf(sim, b).CloseHour) // 18:00: the day settles, worked or not
+                    {
+                        MillTradeRules.Settle(sim, b, TypeOf(sim, b));
+                        BusinessBooks.Sweep(sim, b);
+                    }
                 }
             ShopRules.Hourly(sim); // the customers (spec 017 §3.8), after the businesses' hour
         }
@@ -676,6 +736,12 @@ namespace Sim.Core.Business
             if (t.IsTuition)
             {
                 TuitionRules.Teach(sim, b, hour);
+                BusinessBooks.Sweep(sim, b);
+                return;
+            }
+            if (t.IsMillTrade)
+            {
+                MillTradeRules.Work(sim, b, t, hour);
                 BusinessBooks.Sweep(sim, b);
                 return;
             }
@@ -1021,13 +1087,14 @@ namespace Sim.Core.Business
         {
             if (b.Status != BusinessStatus.Open || b.Stock[good] <= 0) return 0;
             BusinessTypeDef t = TypeOf(sim, b);
-            if (t.IsShop || t.ByRecipe || t.IsKiln || t.IsTuition) return 0;
+            if (t.IsShop || t.ByRecipe || t.IsKiln || t.IsTuition || (t.Crew != null && !t.IsMillTrade)) return 0;
             bool makes = false;
             foreach (BusinessOutput o in t.Outputs) if (o.Good == good) makes = true;
             if (!makes) return 0;
             string id = sim.Config.Game.Market.Goods[good].Id;
             if (!Defs(sim).VillageGoods.Contains(id)) return 0;
-            long reserve = MarketRules.TraderBuys(sim) ? MarketRules.TraderCapacityLeft(sim, good) : sim.Config.Game.Market.Region.TraderBuyPerDay(good);
+            // The rice and oil mill sells to a wholesaler at 18:00, not to the trader: nothing is held for him.
+            long reserve = t.IsMillTrade ? ShopRules.YourShopsNeed(sim, good) : MarketRules.TraderBuys(sim) ? MarketRules.TraderCapacityLeft(sim, good) : sim.Config.Game.Market.Region.TraderBuyPerDay(good);
             foreach (Business to in sim.State.Businesses.Businesses)
                 if (to != b && to.Status == BusinessStatus.Open) reserve += System.Math.Max(0, NeedOf(sim, to, good));
             return System.Math.Max(0, b.Stock[good] - reserve);
@@ -1171,7 +1238,9 @@ namespace Sim.Core.Business
                 string reference = "business:" + b.Id;
                 if (b.Status == BusinessStatus.Open)
                 {
-                    long repairs = Money.MulRate(MarketRules.Indexed(sim, t.EquipmentValue), t.RepairsShare);
+                    // A crewed business repairs its buildings and machines, at its size (spec 038 §3.3).
+                    long kept = b.Crewed == null ? MarketRules.Indexed(sim, t.EquipmentValue) : Cost(sim, t, -1, b.Crewed.Size);
+                    long repairs = Money.MulRate(kept, t.RepairsShare);
                     BusinessBooks.Draw(sim, b, repairs, closing);
                     repairs = System.Math.Min(repairs, b.Ledger.Cash);
                     if (repairs > 0) b.Ledger.Post(now, closing, "ledger.repairs", reference, new Posting(Account.Repairs, repairs), new Posting(Account.Cash, -repairs));
@@ -1230,6 +1299,7 @@ namespace Sim.Core.Business
                         HrRules.Repute(sim, sim.Config.Game.People.Reputation.Lapse);
                     }
                 }
+                if (b.Status == BusinessStatus.Open && b.Crewed != null) CrewRules.Renew(sim, b); // the crew's new season, upfront (spec 038 §3.1)
                 if (b.Status == BusinessStatus.Open)
                 {
                     NightRules.Renew(sim, b); // spec 028 §3.8: the night worker's new season, upfront

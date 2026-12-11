@@ -71,7 +71,7 @@ namespace Sim.Core
                 handlers.Add(new People.SchoolRules.Build());
                 handlers.Add(new People.SchoolRules.ClassEnds());
             }
-            if (config.Game?.Businesses != null) handlers.Add(new Business.BusinessRules.Build());
+            if (config.Game?.Businesses != null) { handlers.Add(new Business.BusinessRules.Build()); handlers.Add(new Business.BusinessRules.Enlarged()); }
             if (config.Game?.Township != null) handlers.Add(new Land.LandSystem.SlowSaleDue());
             if (config.Game?.Township != null)
             {

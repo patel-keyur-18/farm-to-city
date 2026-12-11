@@ -319,7 +319,15 @@ namespace Sim.Core.Tests
             sim.State.Land.Buildings.Add(new Building { Id = sim.State.Land.NextBuildingId++, Def = sim.Config.Game.Buildings.ToList().FindIndex(b => b.Id == "borewell"), TileId = Uses.Tile(sim, id) });
             Assert.That(LandUseRules.Missing(sim, Uses.Id(sim, id), PlotNeed.Water), Is.EqualTo(PlotNeed.None), "a borewell waters the plot");
             int free = sim.Config.Game.Map.Parcels[Uses.Id(sim, id)].Tiles.Last();
+            // The rice and oil mill needs power too (spec 038 §3.3): refused until the town's generator reaches the plot.
+            CashTo(sim, 5_000_000 * Coin);
+            Assert.That(sim.Execute(new FoundBusiness(Uses.T(sim), "rice_oil_mill", free, 3_000_000 * Coin, false)).Reason, Is.EqualTo(RejectReason.PlotNotReady));
             Ok(sim, new FoundBusiness(Uses.T(sim), "brick_kiln", free, 400_000 * Coin, false));
+            sim.State.Township.UtilitiesBuilt |= 1 << UtilityDef.Grid;
+            string other = Uses.Own(sim, Uses.Clear(sim, i => Uses.Name(sim, i) != id && LandUseRules.Missing(sim, i, PlotNeed.Road) == PlotNeed.None));
+            Ok(sim, new ZoneParcel(Uses.T(sim), other, Zone.Industrial));
+            sim.State.Land.Buildings.Add(new Building { Id = sim.State.Land.NextBuildingId++, Def = sim.Config.Game.Buildings.ToList().FindIndex(b => b.Id == "borewell"), TileId = Uses.Tile(sim, other) });
+            Ok(sim, new FoundBusiness(Uses.T(sim), "rice_oil_mill", sim.Config.Game.Map.Parcels[Uses.Id(sim, other)].Tiles.Last(), 3_000_000 * Coin, false));
         }
     }
 

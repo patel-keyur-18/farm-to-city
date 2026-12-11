@@ -5,7 +5,7 @@
     "nextVillageFee": 4,
     "feeTolerance": 1,
     "marketStockDays": 2,
-    "villageGoods": ["atta"]
+    "villageGoods": ["atta", "rice_milled", "mustard_oil"]
   },
   "funding": {
     "businessLtv": 0.6,
@@ -132,6 +132,22 @@
       "openHour": 7, "closeHour": 21,
       "goods": ["atta", "rice_milled", "lentils", "ghee", "rusk", "pav", "paneer", "curd"],
       "good": { }
+    },
+    {
+      "id": "rice_oil_mill", "nameKey": "business.rice_oil_mill", "era": "township", "use": "industrial", "needs": ["road", "power", "water"],
+      "building": { "value": 240000, "lifeSeasons": 80 },
+      "equipment": { "value": 360000, "lifeSeasons": 40 },
+      "buildHours": 48, "worker": "head_miller", "workerSkill": "crafting", "wage": 36000, "repairsShare": 0.02,
+      "openHour": 8, "closeHour": 18, "ownPerDay": 500,
+      "crew": { "postWage": 27000, "sizes": [
+        { "posts": 6,  "tonnesPerDay": 20, "building": 240000, "equipment": 360000 },
+        { "posts": 12, "tonnesPerDay": 42, "building": 440000, "equipment": 660000 },
+        { "posts": 20, "tonnesPerDay": 70, "building": 720000, "equipment": 1080000 }
+      ] },
+      "millTrade": { "wholesaleShare": 0.95, "commission": 0.03, "defaultShare": 75, "lines": [
+        { "input": "rice",    "outputs": { "rice_milled": 0.67, "bran": 0.08 },     "powerPerKg": 0.8, "fee": 2, "areaKgPerPersonPerDay": 0.3 },
+        { "input": "mustard", "outputs": { "mustard_oil": 0.36, "oil_cake": 0.62 }, "powerPerKg": 1.2, "fee": 4, "areaKgPerPersonPerDay": 0.05 }
+      ] }
     }
   ]
 }

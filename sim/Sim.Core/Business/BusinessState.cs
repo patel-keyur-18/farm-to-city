@@ -5,6 +5,102 @@ using Sim.Core.Saves;
 
 namespace Sim.Core.Business
 {
+    /// <summary>A mill's day as it settled at 18:00 (spec 038 §3.3): grams in, and the coins.</summary>
+    public sealed class MillDay
+    {
+        /// <summary>The villagers' grain (they take it home), all and the paddy of it; your grain and the valley's; and of those two, paddy and mustard.</summary>
+        public long AreaGrams, AreaPaddyGrams, OwnGrams, BoughtGrams, PaddyGrams, MustardGrams;
+
+        /// <summary>What the wholesaler paid, what the grain cost and the power (1/100 coin).</summary>
+        public long Sales, Grain, Power;
+
+        internal MillDay Clone() { return (MillDay)MemberwiseClone(); }
+
+        internal void WriteTo(IStateWriter h)
+        {
+            foreach (long v in new[] { AreaGrams, AreaPaddyGrams, OwnGrams, BoughtGrams, PaddyGrams, MustardGrams, Sales, Grain, Power }) h.WriteLong(v);
+        }
+
+        internal static MillDay ReadFrom(SaveReader r)
+        {
+            return new MillDay
+            {
+                AreaGrams = r.ReadLong(), AreaPaddyGrams = r.ReadLong(), OwnGrams = r.ReadLong(), BoughtGrams = r.ReadLong(), PaddyGrams = r.ReadLong(), MustardGrams = r.ReadLong(),
+                Sales = r.ReadLong(), Grain = r.ReadLong(), Power = r.ReadLong(),
+            };
+        }
+    }
+
+    /// <summary>
+    /// A crewed business (spec 038 §3.1): its size (and the one being built), the townspeople in its crew (the posts left are neighbours'), the
+    /// season the crew is paid for, and the mill's day and settings.
+    /// </summary>
+    public sealed class CrewState
+    {
+        /// <summary>The save schema that added it.</summary>
+        public const int Schema = 31;
+
+        public int Size { get; internal set; }
+
+        /// <summary>The size being built, or −1.</summary>
+        public int NextSize { get; internal set; } = -1;
+        public List<long> Members { get; internal set; } = new List<long>();
+        public long PaidPeriod { get; internal set; } = -1;
+
+        /// <summary>The mill's split (% on paddy), the one today runs on (a change takes tomorrow), and whether it buys only while it pays.</summary>
+        public int Share { get; internal set; }
+        public int ShareToday { get; internal set; }
+        public bool BuyOnlyIfPays { get; internal set; } = true;
+
+        /// <summary>Your mustard a day, in grams (your paddy a day is <see cref="Business.OwnPerDay"/>).</summary>
+        public long OwnSecondPerDay { get; internal set; }
+
+        /// <summary>Today so far: the capacity left for your grain and the valley's, the villagers' grain by line, and their power still to pay.</summary>
+        public long CapToday { get; internal set; }
+        public long AreaPaddyToday { get; internal set; }
+        public long AreaSecondToday { get; internal set; }
+        public long PowerDue { get; internal set; }
+
+        /// <summary>The last day that settled.</summary>
+        public MillDay Last { get; internal set; } = new MillDay();
+
+        internal CrewState Clone()
+        {
+            var c = (CrewState)MemberwiseClone();
+            c.Members = new List<long>(Members);
+            c.Last = Last.Clone();
+            return c;
+        }
+
+        internal void WriteTo(IStateWriter h)
+        {
+            h.WriteInt(Size);
+            h.WriteInt(NextSize);
+            h.WriteInt(Members.Count);
+            foreach (long id in Members) h.WriteLong(id);
+            h.WriteLong(PaidPeriod);
+            h.WriteInt(Share);
+            h.WriteInt(ShareToday);
+            h.WriteBool(BuyOnlyIfPays);
+            foreach (long v in new[] { OwnSecondPerDay, CapToday, AreaPaddyToday, AreaSecondToday, PowerDue }) h.WriteLong(v);
+            Last.WriteTo(h);
+        }
+
+        internal static CrewState ReadFrom(SaveReader r)
+        {
+            var c = new CrewState { Size = r.ReadInt(), NextSize = r.ReadInt() };
+            int n = r.ReadCount();
+            for (int i = 0; i < n; i++) c.Members.Add(r.ReadLong());
+            c.PaidPeriod = r.ReadLong();
+            c.Share = r.ReadInt();
+            c.ShareToday = r.ReadInt();
+            c.BuyOnlyIfPays = r.ReadBool();
+            c.OwnSecondPerDay = r.ReadLong(); c.CapToday = r.ReadLong(); c.AreaPaddyToday = r.ReadLong(); c.AreaSecondToday = r.ReadLong(); c.PowerDue = r.ReadLong();
+            c.Last = MillDay.ReadFrom(r);
+            return c;
+        }
+    }
+
     /// <summary>Where a business is in its life (spec 016 §3.3, §3.10).</summary>
     public enum BusinessStatus
     {
@@ -313,6 +409,9 @@ namespace Sim.Core.Business
         /// <summary>Grams bought at the market on each of the days before this one, newest first, up to <c>supplyLookbackDays</c> (US-269 ranks by it).</summary>
         public List<long[]> BoughtDays { get; internal set; } = new List<long[]>();
 
+        /// <summary>A crewed business's size, crew and day (spec 038, save schema 31), or null.</summary>
+        public CrewState Crewed { get; internal set; }
+
         private bool TuitionUsed { get { return Pupils.Count > 0 || CohortPupils != 0 || TuitionFees != 0; } }
 
         private bool KilnUsed { get { return Yard != 0 || YardCost != 0 || KilnMade != 0 || KilnToBuilds != 0 || KilnSold != 0 || KilnSeason != 0; } }
@@ -332,6 +431,7 @@ namespace Sim.Core.Business
             c.Reports = new List<BusinessReport>(Reports); // reports are immutable
             c.Stakes = Stakes.ConvertAll(x => x.Clone());
             c.Pupils = new List<long>(Pupils);
+            c.Crewed = Crewed?.Clone();
             c.Credit = Credit.ConvertAll(x => x.Clone());
             return c;
         }
@@ -422,6 +522,11 @@ namespace Sim.Core.Business
                 }
                 h.WriteInt(BoughtDays.Count);
                 foreach (long[] day in BoughtDays) for (int i = 0; i < Stock.Length; i++) h.WriteLong(day[i]);
+            }
+            if (h.Hashing ? Crewed != null : !(h is SaveWriter c31 && c31.Schema < CrewState.Schema)) // schema 31; hashed once a crewed business exists
+            {
+                h.WriteBool(Crewed != null);
+                Crewed?.WriteTo(h);
             }
         }
 
@@ -527,6 +632,7 @@ namespace Sim.Core.Business
                     b.BoughtDays.Add(day);
                 }
             }
+            if (r.Schema >= CrewState.Schema && r.ReadBool()) b.Crewed = CrewState.ReadFrom(r);
             return b;
         }
     }

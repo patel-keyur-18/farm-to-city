@@ -74,6 +74,7 @@ namespace Sim.View.Views
             for (int i = 0; i < d.Types.Count; i++)
             {
                 BusinessTypeDef t = d.Types[i];
+                if (t.IsMillTrade) continue; // its founding card and sheet come with Preview 9 (US-304.T4)
                 bool open = BusinessRules.Unlocked(sim, t);
                 string locked = s.Get("businesses.locked." + sim.Config.Game.Onboarding.Eras[t.Era].Id);
                 var a = new ActionVm("start:" + t.Id, s.Get("businesses.start", "name", BusinessWords.InSentence(ctx, t)),
@@ -109,6 +110,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             BusinessTypeDef t = BusinessRules.Defs(sim).Types[type];
             var vm = new SheetVm { Icon = t.Id, Title = s.Get("research.title", "name", BusinessWords.InSentence(ctx, t)), Subtitle = s.Get("research.subtitle") };
+            if (t.IsMillTrade) return vm; // US-304.T4 writes it (Preview 9); until then nothing leads here
             if (t.IsShop) ShopResearch.Add(ctx, vm, t, type); // spec 017: who buys, the rivals, your share
             else if (t.ByRecipe) AddRecipeResearch(ctx, vm, t, type);
             else if (t.IsKiln) KilnSheet.AddResearch(ctx, vm, t, type);

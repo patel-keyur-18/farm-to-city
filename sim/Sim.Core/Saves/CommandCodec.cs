@@ -76,6 +76,7 @@ namespace Sim.Core.Saves
             UpgradeHome,
             Marry, NotYet, SetWantChild, NameChild, SetFamilyWork, AnswerMatch,
             WidenTownPlan, NarrowTownPlan, BuyEstatePlot, LeaseEstatePlot, EndEstateLease,
+            FoundSized, EnlargeBusiness, SetMillShare, SetBuyOnlyIfPays, SetMustardGrain,
             SetHouseLayout, BuildPuccaHouse,
         }
 
@@ -183,6 +184,14 @@ namespace Sim.Core.Saves
                     w.WriteString(c.Financing.LenderId); w.WriteLong(c.Financing.Amount); w.WriteInt(c.Financing.TermSeasons);
                     break;
                 case AnswerFamilyRequest c: At(c, Tag.AnswerFamilyRequest); w.WriteLong(c.HandId); w.WriteBool(c.Yes); break;
+                case FoundBusiness c when c.Size > 0:
+                    At(c, Tag.FoundSized); w.WriteInt(c.Size); w.WriteString(c.TypeId); w.WriteInt(c.TileId); w.WriteLong(c.Capital); w.WriteBool(c.RunYourself);
+                    w.WriteBool(c.Financing != null); if (c.Financing != null) { w.WriteString(c.Financing.LenderId); w.WriteLong(c.Financing.Amount); w.WriteInt(c.Financing.TermSeasons); }
+                    break;
+                case EnlargeBusiness c: At(c, Tag.EnlargeBusiness); w.WriteLong(c.BusinessId); w.WriteInt(c.Size); break;
+                case SetMillShare c: At(c, Tag.SetMillShare); w.WriteLong(c.BusinessId); w.WriteInt(c.Share); break;
+                case SetBuyOnlyIfPays c: At(c, Tag.SetBuyOnlyIfPays); w.WriteLong(c.BusinessId); w.WriteBool(c.On); break;
+                case SetMustardGrain c: At(c, Tag.SetMustardGrain); w.WriteLong(c.BusinessId); w.WriteLong(c.GramsPerDay); break;
                 case FoundBusiness c:
                     At(c, c.Pitch >= 0 ? Tag.FoundOnPitch : Tag.FoundBusiness); if (c.Pitch >= 0) w.WriteInt(c.Pitch); // a shop in the square (spec 017 §3.4)
                     w.WriteString(c.TypeId); w.WriteInt(c.TileId); w.WriteLong(c.Capital); w.WriteBool(c.RunYourself); w.WriteBool(c.Financing != null);
@@ -412,6 +421,19 @@ namespace Sim.Core.Saves
                 case Tag.SetStallGoods: return new SetStallGoods(at, r.ReadLong(), r.ReadString(), r.ReadLong());
                 case Tag.CloseBusiness: return new CloseBusiness(at, r.ReadLong());
                 case Tag.SetMix: return new SetMix(at, r.ReadLong(), r.ReadString(), r.ReadLong());
+                case Tag.FoundSized:
+                {
+                    int size = r.ReadInt();
+                    string kind = r.ReadString();
+                    int at0 = r.ReadInt();
+                    long put = r.ReadLong();
+                    bool yourself = r.ReadBool();
+                    return new FoundBusiness(at, kind, at0, put, yourself, r.ReadBool() ? new Financing(r.ReadString(), r.ReadLong(), r.ReadInt()) : null, -1, size);
+                }
+                case Tag.EnlargeBusiness: return new EnlargeBusiness(at, r.ReadLong(), r.ReadInt());
+                case Tag.SetMillShare: return new SetMillShare(at, r.ReadLong(), r.ReadInt());
+                case Tag.SetBuyOnlyIfPays: return new SetBuyOnlyIfPays(at, r.ReadLong(), r.ReadBool());
+                case Tag.SetMustardGrain: return new SetMustardGrain(at, r.ReadLong(), r.ReadLong());
                 case Tag.SetBusiness: return new SetBusiness(at, r.ReadLong(), r.ReadInt(), r.ReadInt(), r.ReadFixed(), r.ReadLong(), r.ReadBool());
                 case Tag.DepositSavings: return new DepositSavings(at, r.ReadLong());
                 case Tag.WithdrawSavings: return new WithdrawSavings(at, r.ReadLong());
