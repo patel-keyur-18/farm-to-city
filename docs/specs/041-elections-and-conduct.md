@@ -1,6 +1,6 @@
 # 041. Elections and conduct: the vote, the council mood, losing, tenders, scandal, protests
 
-- Status: In review (G1 to G11 closed one per message, 2026-12-11)
+- Status: Approved (owner, 2026-12-11; G1 to G11 closed one per message)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Governance and public finance (approval and elections, conflicts of interest), Decisions and consequences, Roadmap (Phase 4A)
