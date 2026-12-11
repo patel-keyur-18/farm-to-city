@@ -87,7 +87,7 @@ From the Township, every parcel has one **use**:
 | Widening | As chair, **Widen the town plan** on any parcel touching the plan (yours or not): a card shows the parcel, its land value, and **your share of the gain** if it is yours (spec 041's conflict score counts it). It costs the treasury nothing and takes effect at once | |
 | In the plan | Each acre of a parcel in the plan gains a land value part `landUse.inPlanValue` (spec 024 §3.2's parts; its own *Why?* row: "In the town plan: it can be built on"). **Your share** on the widen card is that part on your parcel's land value | +0.10 |
 | Never shrinks | over a built parcel. A parcel with nothing built may be taken out by the chair | |
-| In opposition | The rival chair widens by its style (spec 041): the builder widely, the populist near homes, the tax-cutter rarely | |
+| In opposition | The rival chair never widens the plan (spec 041 §3.5) | |
 | Inside the plan | A builder buys a for-sale parcel there and pays the fee itself (into the treasury), and ADR 0122's 2% permit fee on the land's price, once a parcel, as today: both apply; your own parcel is built on only once you change its use | |
 | Outside the plan | Fields stay fields: builders never buy there; you may still farm, plant, build sheds | |
 | The fee | **4%** (was 10%: ADR 0234) of the parcel's land value at the change (`landUse.feeRate`, 0–25%), to the treasury as **Land-use fees** (an income account). Agricultural → anything costs it; anything → agricultural is free (and only with nothing built of the other use) | 10% |
@@ -206,10 +206,9 @@ Nothing is torn down or moved; no tax, rent or grant changes at the unlock (spec
 | Entity | Field | Type | Notes |
 | --- | --- | --- | --- |
 | `Parcel` | `Zone` | int | gains Commercial (2) and Industrial (3) |
-| `Parcel` | `Estate`, `LeasedFromDistrict` | bool | §3.5 |
+| `Parcel` | `EstateLease` (none, active, ending); an estate plot is content (`Estate`) | int | §3.5 |
 | `Parcel` | `InPlan` | bool | §3.3 |
-| `Building` / `Business` | `BeforePlan` | bool | §3.2 |
-| `TownState` (new) | `PlanDrawn`, `SecondarySchool` (state, ready at, teachers), the gate's met goals, `SurplusRun`, `FirstElectionClose`, `Unlocked` | | hashed once used |
+| `TownState` (new) | `SecondarySchool` (state, ready at, teachers), the gate's met goals, `SurplusRun`, `FirstElectionClose`, `Unlocked` | | hashed once used |
 | `Citizen` | `Education` | gains Secondary; years at the secondary school | |
 | Treasury | account **Land-use fees** (income) | | spec 021's chart |
 

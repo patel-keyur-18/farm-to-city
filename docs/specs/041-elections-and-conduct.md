@@ -98,7 +98,7 @@ The rival sits with a neutral council, budgets every department at its needs, ke
 
 `your share = 100 − the rival's share before swing + (your employer reputation above 50) ÷ 2 + swing`
 
-50 or more and you hold the chair again, with the mood of §3.2 by your share. Otherwise the rival (chosen again by §3.5 from their own weakest line) stays.
+A reputation of 50 or below adds nothing and takes nothing. 50 or more and you hold the chair again, with the mood of §3.2 by your share. Otherwise the rival (chosen again by §3.5 from their own weakest line) stays.
 
 **No-confidence**, any time after **8 seasons** out: when the rival's share (without swing) was **under 45 at 2 closes in a row** and your **employer reputation is 55 or more**, *File motion* appears. It carries; you take the chair at the next close, with a neutral council until the next poll.
 

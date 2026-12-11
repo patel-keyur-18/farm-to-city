@@ -154,7 +154,7 @@ At each close: the builders (upgrades, then buying) run where they run today, in
 | --- | --- | --- | --- |
 | `Building` | `Layout` | int | OneFamily (0, every existing pucca house), Flats (1), ShopHouse (2) |
 | `Household` | `Flat` | int | 0 the whole house; 1–4 a flat |
-| `Household` | `AwayUntil`, `AwayHomeId` | long | the move out (§3.3); −1 at home |
+| `Household` | `AwayHomeId`, `AwayFlat`, `AwaySince`, `MovedSeason`, `RentCut` | long | the move out (§3.3); `AwayHomeId` −1 at home, 0 with relatives |
 | `Building` | `ShopTenant` (trade, lease start, rent), or the business id of your shop | | §3.5 |
 | `LivestockState` | `MilkRound` | bool | §3.6 |
 | `ShopsState` | the evening round's buys today | per good | for caps and the *Why?* (derived from `BoughtOver` where it can be) |
@@ -168,7 +168,7 @@ At each close: the builders (upgrades, then buying) run where they run today, in
 | --- | --- | --- | --- |
 | `UpgradeHouse` (changed) | house, layout | as ADR 0131; `NotRoadFront` (shop-house) | the build, the household moved out (§3.3), the layout set |
 | `BuildFamilyHouse` (changed) | parcel, kind (kutcha, pucca), layout | not yours; `WrongUse`; two already; pucca before the Township; `NotOffered` (land value, water, names it); `NotRoadFront`; cash short | the build |
-| `SetLayout` | house, layout | not yours; not pucca; `Occupied` (more than one household); `NotRoadFront` | the conversion build, the household moved out |
+| `SetHouseLayout` | house, layout | not yours; not pucca; `HouseOccupied` (more than one household); `NotRoadFront` | the conversion build, the household moved out |
 | `LetShop`, `EndShopLease` | house | no shop-house; your shop there; already let | the shop offered for a tenant at the close; the lease ends at its close |
 | `MoveShop` | business, house or pitch | not a shop kind; the place taken | closed and founded there, books carried |
 | `SetMilkRound` | on/off | no herd | the switch |

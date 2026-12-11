@@ -42,8 +42,8 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed` where it is a co
 | At the end | Nothing left | The whole sum paid from what was set aside |
 
 - Borrowing is chosen **when a work is commissioned** (`CommissionWorks`): at most the work's cost to the council; the rest from the treasury's cash. There is no borrowing without a work.
-- Principal ÷ seasons rounds down; the last season takes the remainder.
-- Interest is `rate × amount owed`, rounded down, at each close. The first close charges interest and principal for the part of the season left, by time.
+- Principal ÷ seasons rounds down. Interest is `rate × amount owed`, rounded down, at each close.
+- The first close charges interest and principal for the part of the season left, by time; each later close a full share; a last close takes whatever is left, so no payment is ever larger than a full share plus the rounding.
 - The rate is set by the rating on the day (§3.3) and never changes for that debt.
 
 ### 3.2 How much (G2)
@@ -123,7 +123,7 @@ A fee on goods sold, as Indian market committees charge (towns levy no sales tax
 | Pays | Interest at the bond's rate each close; the principal at the end | |
 | Sell early | Any time, whole lots, to other investors, at a share of face value. The treasury's cash does not change | **95%** |
 | Yours | An asset on *Your wealth*; the interest is passive income (spec 019 §3.4). Never collateral | |
-| The wall | The coupon and principal on your own lots are the only money the treasury ever pays you (amends spec 021 §3.9). Not in the conflict score. Allowed in opposition | |
+| The wall | The coupon and principal on your own lots are the only money the treasury ever pays you (amends spec 021 §3.9); a disclosed tender pays your construction firm for work done (spec 041 §3.8). Not in the conflict score. Allowed in opposition | |
 
 ### 3.8 Tax ceilings (G8, US-308)
 
@@ -133,6 +133,7 @@ A fee on goods sold, as Indian market committees charge (towns levy no sales tax
 | Business tax | 15% | 20% | 25% |
 | Market fee | 3% | 4% | 5% |
 
+- The mood's row bounds the slider (it replaces the single `max` of spec 022 and §3.6's 0–4%).
 - **Neutral** until the first election (spec 041), which is today's bounds. US-308 builds the table; US-164 supplies the mood.
 - A rate above a new ceiling is lowered to it from the next season, with a message that says why.
 - Spec 022's guard (house tax never over 15% of the rent) is unchanged.
@@ -212,7 +213,7 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
 | AC-1 | A work under 1,00,000 can't be borrowed for; a bond needs 3,00,000 and BBB; nothing before the Town; never without a work | `BorrowingTests.Eligible` |
-| AC-2 | 6,00,000 for 8 seasons at 2.5%: a loan pays 75,000 + interest on what is owed (67,500 in all); a bond pays 15,000 and sets aside 75,000, repaying the whole at the 8th close | `BorrowingTests.LoanAndBond` |
+| AC-2 | 6,00,000 borrowed at a season's start for 8 seasons at 2.5%: a loan pays 75,000 + interest on what is owed (67,500 in all); a bond pays 15,000 and sets aside 75,000, repaying the whole at the 8th close | `BorrowingTests.LoanAndBond` |
 | AC-3 | The first close charges the part of the season left | `BorrowingTests.FirstClose` |
 | AC-4 | Borrowing that takes the debt cost over 30% of the regular income is refused; gifts and borrowed money don't raise the room | `BorrowingTests.Limit` |
 | AC-5 | The rating's four parts and boundaries give the points, grade and rates of §3.3; a debt's rate never changes | `RatingTests.Parts`, `RatingTests.RateFixed` |
@@ -222,7 +223,7 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | AC-9 | A market fee raises the shopper's price, cuts units by the elasticity, is never your sales, and reaches the treasury at the close; the village's shops pay on reference sales; at 0% nothing changes | `MarketFeeTests.Collects`, `MarketFeeTests.ZeroIsToday` |
 | AC-10 | Your lots: whole, at most 25%, only at issue; interest and principal reach you; an early sale pays 95% and leaves the treasury unchanged | `YourBondTests.BuyHoldSell` |
 | AC-11 | The ceilings follow the mood; a rate above one is lowered from the next season | `CeilingTests.Mood` |
-| AC-12 | The treasury pays you nothing but your own lots' coupon and principal, on every bot's run | `TreasuryTests.NeverPaysYou` |
+| AC-12 | The treasury pays you nothing but your own lots' coupon and principal, and your firm nothing but a disclosed tender's price, on every bot's run | `TreasuryTests.NeverPaysYou` |
 | AC-13 | An old save loads with no debt and a 0% fee; a town with debts saves, loads and replays to the same hash | `MigrationTests`, `BorrowingTests.SaveRoundTrip` |
 | AC-14 | On 200 seeds: no money loop (buy and sell a bond, borrow and gift, zero-time pairs); the junction by bond is affordable for the competent town; a town that never borrows is unchanged | `GateTests.PublicFinance` (Balance) |
 | AC-15 | Every number has a *Why?*; every sheet and card is clean at 80, 100 and 125% text | `WhyTests`, `SheetLayoutCheck` |
