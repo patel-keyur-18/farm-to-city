@@ -308,7 +308,7 @@ namespace Sim.View.Views
                 for (int i = 0; i < Sim.Core.Town.FlatRules.Homes(b); i++)
                 {
                     int flat = Sim.Core.Town.FlatRules.FlatNumber(b, i);
-                    if (Sim.Core.Town.FlatRules.In(sim, b, flat) == null && !town.Households.Exists(x => x.AwayHomeId == b.Id)) free++;
+                    if (Sim.Core.Town.FlatRules.In(sim, b, flat) == null && !town.Households.Exists(x => x.AwayHomeId == b.Id && x.AwayFlat == flat)) free++;
                 }
                 if (free == 0 || Sim.Core.Town.UpgradeRules.Underway(sim, b.Id) != null) continue;
                 vm.Lines.Add(new LineVm(TownWords.Home(ctx, b.Id), Sim.Core.Town.FlatRules.Divided(b) ? s.Plural("town.flatsEmpty", free) : s.Get("town.houseEmpty")) { Icon = "family_house", Note = s.Get("town.houseEmptyNote") });

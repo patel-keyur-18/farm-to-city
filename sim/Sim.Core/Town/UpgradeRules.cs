@@ -191,7 +191,7 @@ namespace Sim.Core.Town
             foreach (Building b in sim.State.Land.Buildings.ToArray())
             {
                 if (made >= want) break;
-                if (!b.Builders || !Check(sim, b).Offered) continue;
+                if (!b.Builders || !Check(sim, b).Offered || LandUseRules.On(sim) && LandUseRules.TouchesIndustry(sim, b.TileId)) continue; // no floor beside industry (spec 036 §3.4)
                 sim.Emit(new HouseUpgradeStarted(sim.State.Clock.SimTime, b.Id, b.TileId, b.Owner));
                 ConstructionRules.Start(sim, UpgradeDef.Kind, BuildProject.Builders, b.TileId, 1, -1, Quote(sim, BuildProject.Builders), 0, b.Id, HouseLayout.Flats);
                 made++;

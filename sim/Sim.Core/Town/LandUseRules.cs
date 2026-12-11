@@ -123,14 +123,6 @@ namespace Sim.Core.Town
             return false;
         }
 
-        /// <summary>Every farm acre of a parcel touches industry: no home could go anywhere on it.</summary>
-        internal static bool HomeBlocked(Simulation sim, int parcelId)
-        {
-            foreach (int t in ZoningRules.HomeTiles(sim, parcelId))
-                if (!TouchesIndustry(sim, t)) return false;
-            return true;
-        }
-
         /// <summary>
         /// The tile that stops a parcel taking a use, or −1 (spec 036 §3.4). Industry may not touch a home, the school or the clinic (what is built,
         /// so an empty residential field never blocks it); homes may not be zoned against industrial land.
@@ -145,7 +137,7 @@ namespace Sim.Core.Town
                 foreach (int n in Around(map, t))
                 {
                     if (use == Zone.Industrial) { if (home[n] || n == school || n == clinic) return n; }
-                    else if (UseOf(sim, sim.State.Land.Tiles[n].ParcelId) == Zone.Industrial) return n;
+                    else if (sim.State.Land.Tiles[n].ParcelId != parcelId && UseOf(sim, sim.State.Land.Tiles[n].ParcelId) == Zone.Industrial) return n;
                 }
             return -1;
         }
@@ -235,6 +227,7 @@ namespace Sim.Core.Town
             foreach (Parcel p in sim.State.Land.Parcels)
                 if (p.InPlan) return;
             DrawPlan(sim);
+            LandValueRules.Read(sim);
         }
 
         /// <summary>Why a parcel can't be taken into the plan, or None. The chair's check joins with elections (US-310).</summary>
@@ -386,7 +379,17 @@ namespace Sim.Core.Town
         private static void PayRent(Simulation sim, Parcel p, long rent)
         {
             // ponytail: unpaid when cash is short, as a pitch's rent is (ADR 0096); a debt to the district if the bots find it abused.
-            if (rent <= 0 || !sim.State.Ledger.CanAfford(rent)) return;
+            if (rent <= 0) return;
+            foreach (int t in Def(sim, p.Id).Tiles)
+            {
+                Business.Business b = sim.State.Businesses?.On(t);
+                if (b == null) continue;
+                if (Business.BusinessBooks.CanSpend(sim, b) < rent) return; // a business on the plot pays it from its own books, as a pitch's rent is
+                Business.BusinessBooks.Draw(sim, b, rent, sim.Period);
+                b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.plotRent", "business:" + b.Id, new Posting(Account.Rent, rent), new Posting(Account.Cash, -rent));
+                return;
+            }
+            if (!sim.State.Ledger.CanAfford(rent)) return;
             sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.plotRent", "parcel:" + Def(sim, p.Id).Id, new Posting(Account.Rent, rent), new Posting(Account.Cash, -rent));
         }
 

@@ -150,7 +150,8 @@ namespace Sim.Core.Tests
             Parcel bought = sim.State.Land.Parcels.Single(p => p.BuilderOwned);
             Assert.That(bought.InPlan, Is.True);
             Assert.That(bought.Zone, Is.EqualTo((int)Zone.Residential));
-            Assert.That(sim.State.Treasury.Reports.Last().Balance(Account.LandUseFees) + sim.State.Treasury.Ledger.Balance(Account.LandUseFees), Is.Not.EqualTo(fees), "the builder paid the fee");
+            long paid = -(sim.State.Treasury.Reports.Last().Balance(Account.LandUseFees) + sim.State.Treasury.Ledger.Balance(Account.LandUseFees)) + fees;
+            Assert.That(paid, Is.EqualTo(Money.MulRate(LandRules.ParcelPrice(sim, bought), sim.Config.Game.Town.FeeRate)), "the builder paid 4% of the price");
         }
 
         [Test]
@@ -232,6 +233,10 @@ namespace Sim.Core.Tests
             Assert.That(LandUseRules.BeforePlan(sim, kiln), Is.True);
             Assert.That(Uses.P(sim, "e1").InPlan, Is.True);
             Assert.That(sim.Execute(new ZoneParcel(Uses.T(sim), "e1")).Reason, Is.EqualTo(RejectReason.Built), "it stays what it is");
+            sim.AdvanceTo(TreasuryTests.NextClose(sim) + Hour);
+            Assert.That(kiln.Status, Is.EqualTo(Business.BusinessStatus.Open), "it keeps working");
+            int other = sim.Config.Game.Map.Parcels[Uses.Id(sim, "e1")].Tiles[1];
+            Assert.That(sim.Execute(new FoundBusiness(Uses.T(sim), "brick_kiln", other, 400_000 * Coin, false)).Accepted, Is.False, "nothing new of the kind there");
         }
     }
 
@@ -264,6 +269,37 @@ namespace Sim.Core.Tests
             Assert.That(sim.Execute(new ZoneParcel(Uses.T(sim), beside, Zone.Residential)).Reason, Is.EqualTo(RejectReason.BufferTouches));
             Assert.That(ZoningRules.Candidates(sim), Does.Not.Contain(Uses.Id(sim, beside)), "builders keep off too");
         }
+
+        // A residential parcel partly beside industry: builders count and use only the acres that don't touch it.
+        [Test]
+        public void BuildersKeepOffTheTouchingAcres()
+        {
+            Simulation sim = Uses.Township();
+            string works = Uses.Own(sim, Uses.Clear(sim));
+            Ok(sim, new ZoneParcel(Uses.T(sim), works, Zone.Industrial));
+            int mixed = Enumerable.Range(0, sim.State.Land.Parcels.Count).First(i =>
+            {
+                if (Uses.Name(sim, i) == works) return false;
+                List<int> all = ZoningRules.HomeTiles(sim, i);
+                int touching = all.Count(t => LandUseRules.TouchesIndustry(sim, t));
+                return touching > 0 && touching < all.Count;
+            });
+            Uses.Zoned(sim, sim.Config.Game.Map.Parcels[mixed].Tiles[0], Zone.Residential);
+            List<int> build = ZoningRules.BuildTiles(sim, mixed);
+            Assert.That(build.Any(t => LandUseRules.TouchesIndustry(sim, t)), Is.False);
+            Assert.That(ZoningRules.Need(sim, mixed), Is.EqualTo(build.Count * 2), "families for the acres they may use");
+        }
+
+        // Industry back to homes: the parcel's own acres are not "industry beside it".
+        [Test]
+        public void OwnAcresNeverBlock()
+        {
+            Simulation sim = Uses.Township();
+            string works = Uses.Own(sim, Uses.Clear(sim, i => sim.Config.Game.Map.Parcels[i].Tiles.Count > 1));
+            Ok(sim, new ZoneParcel(Uses.T(sim), works, Zone.Industrial));
+            Uses.P(sim, works).InPlan = true;
+            Ok(sim, new ZoneParcel(Uses.T(sim), works, Zone.Residential));
+        }
     }
 
     /// <summary>AC-8 (the mill's and the depot's own part close with US-304 and US-161, ADR 0232).</summary>
@@ -273,7 +309,7 @@ namespace Sim.Core.Tests
         public void Needs()
         {
             Simulation sim = Uses.Township();
-            string id = Uses.Own(sim, Uses.Clear(sim, i => LandUseRules.Missing(sim, i, PlotNeed.Water) != PlotNeed.None));
+            string id = Uses.Own(sim, Uses.Clear(sim, i => LandUseRules.Missing(sim, i, PlotNeed.Water) != PlotNeed.None && LandUseRules.Missing(sim, i, PlotNeed.Road) == PlotNeed.None));
             Ok(sim, new ZoneParcel(Uses.T(sim), id, Zone.Industrial));
             PlotNeed missing = LandUseRules.Missing(sim, Uses.Id(sim, id), PlotNeed.Road | PlotNeed.Power | PlotNeed.Water);
             Assert.That(missing & PlotNeed.Power, Is.EqualTo(PlotNeed.Power), "no generator or grid yet");
@@ -282,6 +318,8 @@ namespace Sim.Core.Tests
             Assert.That(LandUseRules.Missing(sim, Uses.Id(sim, id), PlotNeed.None), Is.EqualTo(PlotNeed.None), "a kind that needs nothing");
             sim.State.Land.Buildings.Add(new Building { Id = sim.State.Land.NextBuildingId++, Def = sim.Config.Game.Buildings.ToList().FindIndex(b => b.Id == "borewell"), TileId = Uses.Tile(sim, id) });
             Assert.That(LandUseRules.Missing(sim, Uses.Id(sim, id), PlotNeed.Water), Is.EqualTo(PlotNeed.None), "a borewell waters the plot");
+            int free = sim.Config.Game.Map.Parcels[Uses.Id(sim, id)].Tiles.Last();
+            Ok(sim, new FoundBusiness(Uses.T(sim), "brick_kiln", free, 400_000 * Coin, false));
         }
     }
 
@@ -309,6 +347,19 @@ namespace Sim.Core.Tests
             Assert.That(sim.Execute(new FoundBusiness(Uses.T(sim), "brick_kiln", Uses.Tile(sim, "est1"), 400_000 * Coin, false)).Reason, Is.EqualTo(RejectReason.NotOwned), "not on a lease given up");
             sim.AdvanceTo(TreasuryTests.NextClose(sim) + Hour);
             Assert.That(Uses.P(sim, "est1").EstateLease, Is.EqualTo(0));
+        }
+
+        // A business on a leased plot pays the plot's rent from its own books, like a pitch's.
+        [Test]
+        public void RentInTheBusinessBooks()
+        {
+            Simulation sim = Uses.Town();
+            Ok(sim, new LeaseEstatePlot(Uses.T(sim), "est1"));
+            Ok(sim, new FoundBusiness(Uses.T(sim), "brick_kiln", Uses.Tile(sim, "est1"), 400_000 * Coin, false));
+            int yours = sim.State.Ledger.Entries.Count(e => e.DescriptionKey == "ledger.plotRent");
+            sim.AdvanceTo(TreasuryTests.NextClose(sim) + Hour);
+            Assert.That(sim.State.Businesses.Businesses.Single().Ledger.Entries.Count(e => e.DescriptionKey == "ledger.plotRent"), Is.EqualTo(1));
+            Assert.That(sim.State.Ledger.Entries.Count(e => e.DescriptionKey == "ledger.plotRent"), Is.EqualTo(yours), "not from your own");
         }
 
         [Test]

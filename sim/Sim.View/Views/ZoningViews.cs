@@ -128,9 +128,27 @@ namespace Sim.View.Views
             {
                 case RejectReason.NotInPlan: return s.Get("use.blocked.plan");
                 case RejectReason.BufferTouches:
-                    return s.Get(use == Zone.Residential ? "use.blocked.industry" : "use.blocked.home");
+                    int by = LandUseRules.BufferBlocker(sim, parcelId, use);
+                    return s.Get("use.blocked.touches", "what", Touching(ctx, by));
                 default: return null;
             }
+        }
+
+        /// <summary>What stands on the acre that blocks a use: "The school", "Kamla's family's house", "Your brick kiln" (spec 036 §3.4).</summary>
+        private static string Touching(ViewContext ctx, int tile)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            if (tile == sim.Config.Game.School?.Tile) return s.Get("use.touch.school");
+            if (tile == sim.Config.Game.Township?.Clinic?.Tile) return s.Get("use.touch.clinic");
+            if (LandUseRules.UseOf(sim, sim.State.Land.Tiles[tile].ParcelId) == Zone.Industrial)
+            {
+                Sim.Core.Business.Business mine = sim.State.Businesses?.On(tile);
+                return mine == null ? s.Get("use.touch.industry") : s.Get("use.touch.business", "kind", BusinessWords.InSentence(ctx, Sim.Core.Business.BusinessRules.TypeOf(sim, mine)));
+            }
+            Building b = sim.State.Land.Buildings.Find(y => y.TileId == tile && HouseRules.IsHouse(sim, y));
+            Household x = b == null ? null : sim.State.Citizens?.Households.Find(h => h.HomeId == b.Id);
+            return x == null ? s.Get("use.touch.home") : s.Get("use.touch.family", "family", TownWords.Household(ctx, x));
         }
 
         /// <summary>The Builders section of the Town sheet, once there is something to say.</summary>
@@ -205,7 +223,7 @@ namespace Sim.View.Views
             vm.Rows.Add(new WhyRowVm(s.Get("why.waiting.each"), s.Plural("why.waiting.families", d.FamiliesPerAcre)));
             if (id >= 0)
             {
-                int acres = ZoningRules.HomeTiles(sim, (int)id).Count;
+                int acres = ZoningRules.BuildTiles(sim, (int)id).Count;
                 vm.Rows.Add(new WhyRowVm(s.Get("why.waiting.parcel"), s.Get("why.waiting.parcelValue", "acres", s.Plural("land.acres", acres), "n", ctx.Fmt.Integer(acres * d.FamiliesPerAcre))));
                 vm.Rows.Add(new WhyRowVm(s.Get("why.waiting.road"), s.Get(ZoningRules.Serviced(sim, (int)id) ? "why.waiting.yes" : "why.waiting.no")));
                 long price = LandRules.ParcelPrice(sim, sim.State.Land.Parcels[(int)id]);

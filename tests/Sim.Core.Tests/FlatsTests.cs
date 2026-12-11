@@ -134,9 +134,13 @@ namespace Sim.Core.Tests
             Fixed rate = Fixed.Parse("0.016");
             int before = 0;
             long billBefore = TaxRules.YourHouseBill(sim, rate, out before);
+            int households = Progress.EraRules.Households(sim), residents = TreasuryRules.Residents(sim);
             Building b = Flats.Pucca(sim, tile, HouseLayout.Flats);
             var homes = new List<Household>();
             for (int flat = 1; flat <= 4; flat++) homes.Add(Flats.In(sim, b, flat));
+            Assert.That(Progress.EraRules.Households(sim) - households, Is.EqualTo(4), "four of your households for the gates");
+            Assert.That(TreasuryRules.Residents(sim) - residents, Is.EqualTo(8), "and their people in the town");
+            Assert.That(FlatRules.FreeFlat(sim, b), Is.EqualTo(-1), "four homes, all taken");
             long bill = TaxRules.YourHouseBill(sim, rate, out int after) - billBefore;
             Assert.That(after - before, Is.EqualTo(4));
             long value = Money.MulRate(MarketRules.Indexed(sim, 60_000 * Coin), LandValueRules.Of(sim, tile)), each = Money.MulRate(value, rate) / 4;
@@ -181,6 +185,9 @@ namespace Sim.Core.Tests
             Assert.That(x.LeaseRent, Is.EqualTo(FlatRules.Rent(sim, tile, 1)).And.LessThan(whole), "never charged for rooms taken away");
             Assert.That(x.LeaseStart, Is.EqualTo(start), "the lease keeps its dates");
             Assert.That(x.Rent - x.RentCut, Is.LessThan(whole / 2), "nothing with relatives, a flat's rent for the rest of the season");
+            long due = x.Rent - x.RentCut;
+            HouseholdRules.SetBudget(sim, x); // someone of theirs is hired mid-season
+            Assert.That(x.Rent - x.RentCut, Is.EqualTo(due), "the cut is not taken twice");
 
             Household y = Flats.In(sim, b, 3);
             Assert.That(sim.Execute(new SetHouseLayout(Flats.T(sim), b.Id, HouseLayout.OneFamily)).Reason, Is.EqualTo(RejectReason.HouseOccupied));
@@ -236,6 +243,7 @@ namespace Sim.Core.Tests
             int tile = UpgradeTests.WaterTile(sim);
             Building b = UpgradeTests.House(sim, tile), empty = UpgradeTests.House(sim, tile);
             Household x = Flats.In(sim, b, 0);
+            x.LeaseRent = x.Rent = x.Rent + 1_000 * Coin; // dearer than the empty house: it pays the lower one while away
             long rent = x.LeaseRent;
             HappinessRules.Update(sim, x);
             Fixed settled = x.Belonging;
@@ -248,7 +256,8 @@ namespace Sim.Core.Tests
             Assert.That(settled - x.Belonging, Is.EqualTo(Fixed.Parse("0.10")));
             Flats.Done(sim, p);
             Assert.That((x.Away, x.Flat, x.LeaseRent), Is.EqualTo((false, 1, rent)));
-            Assert.That(x.RentCut, Is.EqualTo(0), "the two kutcha rents are the same: nothing lost");
+            long saved = Money.MulRate(rent - FlatRules.HomeRent(sim, empty, 0), Fixed.FromRatio(p.Hours * Hour, sim.Clock.SecondsPerSeason));
+            Assert.That(x.RentCut, Is.EqualTo(saved).Within(Coin), "the lower rent while away");
         }
 
         // AC-5: with no empty home it lodges with relatives and the season's rent falls pro rata.
@@ -328,9 +337,10 @@ namespace Sim.Core.Tests
             Assert.That(UpgradeRules.CanBuildNew(sim, tile), Is.EqualTo(UpgradeWhy.LandValue));
             Assert.That(sim.Execute(new BuildFamilyHouse(Flats.T(sim), tile, null, pucca: true)).Reason, Is.EqualTo(RejectReason.NotOffered));
             sim.State.Township.LandValues[tile] = Fixed.Parse("1.20");
-            long cash = sim.State.Ledger.Cash;
+            long cash = sim.State.Ledger.Cash, quote = ConstructionRules.Quote(sim, UpgradeDef.New, BuildProject.Yours, 1).Total;
             Ok(sim, new BuildFamilyHouse(Flats.T(sim), tile, null, pucca: true));
-            Assert.That(cash - sim.State.Ledger.Cash, Is.EqualTo(240_000 * Coin).Within(40_000 * Coin), "no free mason here: the district's gang costs half again");
+            Assert.That(cash - sim.State.Ledger.Cash, Is.EqualTo(quote), "the pucca house's own price");
+            Assert.That(quote, Is.GreaterThan(ConstructionRules.Quote(sim, "family_house", BuildProject.Yours, 1).Total * 2));
             BuildProject p = sim.State.Township.Projects.Single(x => x.Kind == UpgradeDef.New);
             p.Bricks = ConstructionRules.Need(sim, p, 0);
             p.Cement = ConstructionRules.Need(sim, p, 1);
@@ -340,6 +350,9 @@ namespace Sim.Core.Tests
             Flats.Done(sim, p);
             Building b = sim.State.Land.Buildings.Last();
             Assert.That((b.TileId, b.Pucca, b.Layout), Is.EqualTo((tile, true, HouseLayout.Flats)));
+            sim.State.Township.LandValues[tile] = Fixed.Parse("1.20"); // a close has read it again since
+            Ok(sim, new BuildFamilyHouse(Flats.T(sim), tile, null, pucca: true, layout: HouseLayout.OneFamily));
+            Assert.That(sim.State.Township.Projects.Single(x => x.Kind == UpgradeDef.New).Layout, Is.EqualTo(HouseLayout.OneFamily));
         }
     }
 }

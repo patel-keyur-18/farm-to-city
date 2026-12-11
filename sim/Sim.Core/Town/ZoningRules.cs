@@ -42,8 +42,16 @@ namespace Sim.Core.Town
             return list;
         }
 
+        /// <summary>The acres of a parcel a builder may put a home on: its farm acres that don't touch industry (spec 036 §3.4).</summary>
+        public static List<int> BuildTiles(Simulation sim, int parcelId)
+        {
+            List<int> list = HomeTiles(sim, parcelId);
+            if (LandUseRules.On(sim)) list.RemoveAll(t => LandUseRules.TouchesIndustry(sim, t));
+            return list;
+        }
+
         /// <summary>Families a builder needs to have been turned away for this parcel: <c>familiesPerAcre</c> for each acre.</summary>
-        public static int Need(Simulation sim, int parcelId) { return Def(sim).FamiliesPerAcre * HomeTiles(sim, parcelId).Count; }
+        public static int Need(Simulation sim, int parcelId) { return Def(sim).FamiliesPerAcre * BuildTiles(sim, parcelId).Count; }
 
         /// <summary>Whether a parcel has the road and the water homes need (some acre of it touches the lane or the district road and some acre has water).</summary>
         public static bool Serviced(Simulation sim, int parcelId)
@@ -146,9 +154,8 @@ namespace Sim.Core.Town
             {
                 Parcel p = sim.State.Land.Parcels[i];
                 if (p.BuilderOwned || p.Protected || LandRules.Locked(sim, i)) continue;
-                if (HomeTiles(sim, i).Count == 0 || !Serviced(sim, i)) continue;
+                if (BuildTiles(sim, i).Count == 0 || !Serviced(sim, i)) continue;
                 if (LandUseRules.On(sim) && (!p.InPlan || (p.Zone != (int)Zone.Residential && (p.Zone != 0 || LandUseRules.BufferBlocker(sim, i, Zone.Residential) >= 0)))) continue; // builders only build inside the town's plan, away from industry (spec 036 §3.3, §3.4)
-                if (LandUseRules.On(sim) && p.Zone == (int)Zone.Residential && LandUseRules.HomeBlocked(sim, i)) continue;
                 if (p.Owned)
                 {
                     if (p.Zone != (int)Zone.Residential || p.Locked || LandSystem.InUse(sim, i) || LandSystem.WouldStrand(sim, i)) continue;
@@ -204,7 +211,7 @@ namespace Sim.Core.Town
                 s.BuilderParcels++;
                 TreasuryRules.CollectFee(sim, "builder", Money.MulRate(price, d.PermitFee));
                 sim.Emit(new AcreSoldToBuilder(t, parcelId, yours ? price : 0, yours));
-                List<int> tiles = HomeTiles(sim, id);
+                List<int> tiles = BuildTiles(sim, id);
                 if (ConstructionRules.On(sim)) // from the Township the homes take materials and masons, after yours and the treasury's (spec 025 §3.2)
                 {
                     int count = tiles.Count * d.HomesPerAcre;
@@ -223,7 +230,7 @@ namespace Sim.Core.Town
             ZoningDef d = Def(sim);
             int homes = 0;
             LandState land = sim.State.Land;
-            foreach (int tile in HomeTiles(sim, id))
+            foreach (int tile in BuildTiles(sim, id))
                 for (int k = 0; k < d.HomesPerAcre; k++)
                 {
                     land.Buildings.Add(new Building { Id = land.NextBuildingId++, Def = sim.Config.Game.Population.House, TileId = tile, Cost = 0, Owner = 1 });

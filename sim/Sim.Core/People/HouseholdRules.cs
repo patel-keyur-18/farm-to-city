@@ -146,7 +146,7 @@ namespace Sim.Core.People
                 if (InFamilyHouse(sim, x) && !HasHand(sim, x))
                 {
                     LeaseRules.Begin(sim, x); // US-240: a fixed lease rent, set when the family begins to pay rent
-                    x.Rent = x.LeaseRent;
+                    if (x.RentCut == 0) x.Rent = x.LeaseRent; // this season's cut is counted from the figure it was taken off (spec 037 §3.3)
                 }
                 else if (Town.ClinicRules.IsDoctorHome(sim, x))
                 {

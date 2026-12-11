@@ -267,12 +267,16 @@ namespace Sim.View.Views
             if (b == null) return new WhyVm { Title = s.Get("why.flatRent.title"), Value = s.Get("town.noHome") };
             HomesDef d = FlatRules.Def(sim);
             Household x = FlatRules.In(sim, b, flat);
-            var vm = new WhyVm { Title = s.Get("why.flatRent.title"), Value = ctx.Fmt.Coins(FlatRules.Rent(sim, b.TileId, flat)) };
+            bool let = x != null && x.LeaseRent > 0;
+            var vm = new WhyVm { Title = s.Get("why.flatRent.title"), Value = ctx.Fmt.Coins(let ? x.LeaseRent : FlatRules.Rent(sim, b.TileId, flat)) }; // what the row says
+            if (let) vm.Rows.Add(new WhyRowVm(s.Get("why.flatRent.market"), ctx.Fmt.Coins(FlatRules.Rent(sim, b.TileId, flat))));
             vm.Rows.Add(new WhyRowVm(s.Get("why.flatRent.base"), ctx.Fmt.Coins(d.FlatBaseRent)));
             if (!FlatRules.Ground(flat)) vm.Rows.Add(new WhyRowVm(s.Get("why.flatRent.first"), s.Get("why.flatRent.more", "pct", ctx.Fmt.Percent(d.FirstFloorPremium))));
             vm.Rows.Add(new WhyRowVm(s.Get("why.flatRent.place"), LandValueViews.Mult(ctx, LeaseRules.Place(sim, b.TileId))));
             vm.Rows.Add(new WhyRowVm(s.Get("why.flatRent.prices"), LandValueViews.Mult(ctx, sim.State.Market.PriceIndex)));
-            if (x != null && x.LeaseRent > 0) vm.Rows.Add(new WhyRowVm(s.Get("why.flatRent.lease"), RentWords(ctx, x)));
+            if (let) vm.Rows.Add(new WhyRowVm(s.Get("why.flatRent.lease"), RentWords(ctx, x)));
+            PopulationDefs p = sim.Config.Game.Population;
+            vm.Rows.Add(new WhyRowVm(s.Get("why.flatRent.cap"), s.Get("why.flatRent.capValue", "cap", ctx.Fmt.Integer(p.MaxRise.MulRatio(100, 1).RoundToLong()), "pct", ctx.Fmt.Integer(p.BurdenLimit.MulRatio(100, 1).RoundToLong()))));
             vm.Footnote = s.Get("why.flatRent.lesson");
             return vm;
         }
