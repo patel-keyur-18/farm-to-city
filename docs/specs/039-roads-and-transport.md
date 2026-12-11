@@ -1,6 +1,6 @@
 # 039. Roads and transport: petitions, upkeep and wear, haulage, trucks, the bus company
 
-- Status: In review (G1 to G6 closed with the owner one per message, 2026-12-10 and 11)
+- Status: Approved (owner, 2026-12-11; G1 to G6 closed one per message)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: City building, Businesses, Governance and public finance, Roadmap (Phase 4A)
