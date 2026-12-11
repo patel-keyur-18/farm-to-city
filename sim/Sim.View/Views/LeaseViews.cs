@@ -67,7 +67,7 @@ namespace Sim.View.Views
             return head + " " + s.Get(limit, "market", ctx.Fmt.Coins(o.Market), "most", ctx.Fmt.Coins(o.Allowed), "income", ctx.Fmt.Coins(o.Income),
                 "cap", ctx.Fmt.Integer(Sim.Core.Town.PolicyRules.RentCap(ctx.Sim, ctx.Sim.Config.Game.Population.MaxRise).MulRatio(100, 1).RoundToLong()),
                 "pct", ctx.Fmt.Integer(ctx.Sim.Config.Game.Population.BurdenLimit.MulRatio(100, 1).RoundToLong()))
-                + " " + s.Get("lease.burden", "most", ctx.Fmt.Coins(o.Allowed), "share", ctx.Fmt.Integer(o.Income <= 0 ? 0 : o.Allowed * 100 / o.Income))
+                + (limit == "lease.limitBear" ? "" : " " + s.Get("lease.burden", "share", ctx.Fmt.Integer(o.Income <= 0 ? 0 : o.Allowed * 100 / o.Income))) // the bearable limit has just said its share
                 + (Sim.Core.Town.PolicyRules.Effective(ctx.Sim, Sim.Core.Town.PolicyId.RentControl) ? " " + s.Get("lease.rentControl") : "");
         }
 
@@ -101,9 +101,10 @@ namespace Sim.View.Views
             if (!o.CardDue) return null;
             var s = ctx.Strings;
             var c = new CardVm { Title = s.Get(total > 1 ? "lease.titleOf" : "lease.title", "family", TownWords.Household(ctx, x), "n", ctx.Fmt.Integer(index + 1), "of", ctx.Fmt.Integer(total)), Text = Body(ctx, x, o) };
-            c.Buttons.AddRange(Buttons(ctx, o));
+            c.Wide = true;
+            foreach (CardButton b in Buttons(ctx, o)) c.Choices.Add(new CardChoice(b.Id, null, b.Label, b.Detail, s.Get("action.choose"), b.Kind)); // a row each: one line of buttons below (ADR 0233)
             if (total - index > 1) c.Buttons.Add(new CardButton(LeaseIds.Rest, s.Get("lease.restDefault", "n", ctx.Fmt.Integer(total - index)), ActionKind.Secondary, null));
-            c.Buttons.Add(new CardButton(LeaseIds.Later, s.Get("lease.later"), ActionKind.Secondary, s.Get("lease.laterDetail")));
+            c.Buttons.Add(new CardButton(LeaseIds.Later, s.Get("lease.later"), ActionKind.Secondary)); // the default's row says what happens
             return c;
         }
 

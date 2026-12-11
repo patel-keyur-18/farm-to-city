@@ -31,7 +31,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            var c = new CardVm { Title = s.Get("runone.title"), Text = s.Get("runone.text"), Hint = s.Get("runone.hint") };
+            var c = new CardVm { Title = s.Get("runone.title"), Text = s.Get("runone.text"), Hint = s.Get("runone.hint"), Wide = true };
             foreach (Business b in BusinessRules.RunByYou(sim))
             {
                 BusinessTypeDef t = BusinessRules.TypeOf(sim, b);

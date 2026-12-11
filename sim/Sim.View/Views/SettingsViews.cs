@@ -74,6 +74,9 @@ namespace Sim.View.Views
         /// <summary>Rows to choose from, between the sentence and the buttons (the one-business card, spec 030 §7.3): a picture, a name, a detail and a button each.</summary>
         public List<CardChoice> Choices { get; } = new List<CardChoice>();
 
+        /// <summary>A wide card, for one with a long sentence and rows (the lease renewal).</summary>
+        public bool Wide { get; internal set; }
+
         /// <summary>A smaller line under the choices, or null.</summary>
         public string Hint { get; internal set; }
     }
@@ -87,8 +90,12 @@ namespace Sim.View.Views
         public string Detail { get; }
         public string ButtonLabel { get; }
 
-        public CardChoice(string id, string icon, string title, string detail, string buttonLabel)
+        /// <summary>The row's button: green for the one that happens by itself.</summary>
+        public ActionKind Kind { get; }
+
+        public CardChoice(string id, string icon, string title, string detail, string buttonLabel, ActionKind kind = ActionKind.Primary)
         {
+            Kind = kind;
             Id = id;
             Icon = icon;
             Title = title;

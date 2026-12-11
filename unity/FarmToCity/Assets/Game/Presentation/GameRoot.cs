@@ -727,7 +727,7 @@ namespace Game.Presentation
             _placeBar.name = "SheetActions"; // its buttons stay on one line (ADR 0233)
             _placeBar.style.position = Position.Absolute;
             _placeBar.style.bottom = 24;
-            int side = _placingHouse ? 8 : 18; // the house's bar has a third button (a home loan, ADR 0071)
+            int side = _placingHouse ? 3 : 18; // the house's bar has a third button (a home loan, ADR 0071)
             _placeBar.style.left = Length.Percent(side); _placeBar.style.right = Length.Percent(side);
             _placeBar.style.flexDirection = FlexDirection.Row;
             _placeBar.style.alignItems = Align.Center;
@@ -736,8 +736,10 @@ namespace Game.Presentation
             text.style.flexGrow = 1;
             text.style.flexShrink = 1;
             string what = _placingHouse ? "place.house" : _placing == PlaceKind.Business ? "place.business" : _placing == PlaceKind.Shed ? "place.shed" : "place.";
-            text.Add(UiKit.Heading1(_strings.Get(what + (what == "place." ? "title" : "Title"), "name",
-                _placing == PlaceKind.Business ? BusinessWords.InSentence(_ctx, Sim.Config.Game.Businesses.Types[_placeType]) : ""), 40));
+            Label heading = UiKit.Heading1(_strings.Get(what + (what == "place." ? "title" : "Title"), "name",
+                _placing == PlaceKind.Business ? BusinessWords.InSentence(_ctx, Sim.Config.Game.Businesses.Types[_placeType]) : ""), 40);
+            heading.style.whiteSpace = WhiteSpace.Normal;
+            text.Add(heading);
             string hint = reason ?? _strings.Get(what + (what == "place." ? "hint" : "Hint"));
             if (reason == null && _placing == PlaceKind.Business && BusinessPlacement.SmokeTiles(_ctx, _placeType, tile).Count > 0) hint += " " + _strings.Get("place.kilnSmoke"); // the red acres (US-243)
             text.Add(UiKit.Text(hint, 28, reason == null ? UiKit.Wood : UiKit.Warn, UiKit.Body));
