@@ -206,10 +206,10 @@ namespace Sim.Core.Town
         /// <summary>What the trader still sells today of a good (0 bricks, 1 cement, 2 timber).</summary>
         public static long Left(Simulation sim, int good)
         {
-            Rollover(sim);
             ConstructionDef d = Def(sim);
             TownshipState s = sim.State.Township;
-            return good == 0 ? d.DailyBricks + KilnToday(sim) - s.TakenBricks : good == 1 ? d.DailyCement - s.TakenCement : d.DailyTimber - s.TakenTimber;
+            bool today = s.StockDay == DayOf(sim); // read only: a sheet asks too, and what was taken on an earlier day no longer counts
+            return good == 0 ? d.DailyBricks + KilnToday(sim) - (today ? s.TakenBricks : 0) : good == 1 ? d.DailyCement - (today ? s.TakenCement : 0) : d.DailyTimber - (today ? s.TakenTimber : 0);
         }
 
         public static long Limit(Simulation sim, int good)
