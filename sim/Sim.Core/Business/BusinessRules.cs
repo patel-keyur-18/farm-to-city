@@ -687,7 +687,7 @@ namespace Sim.Core.Business
 
             // Then your own wheat, at today's market price, up to the daily amount (§3.5c).
             long own = System.Math.Min(left, b.OwnPerDay - b.OwnToday);
-            own = System.Math.Min(own, sim.State.Market.Stock[t.Input] - sim.State.Market.Offered[t.Input]);
+            own = System.Math.Min(own, sim.State.Market.Stock[t.Input] - sim.State.Market.Offered[t.Input] - Town.ContractRules.Held(sim, t.Input));
             own = Affordable(sim, b, t.Input, own, MarketRules.Floor(sim, t.Input));
             if (own > 0)
             {
