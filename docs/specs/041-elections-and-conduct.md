@@ -1,6 +1,6 @@
 # 041. Elections and conduct: the vote, the council mood, losing, tenders, scandal, protests
 
-- Status: Approved (owner, 2026-12-11; G1 to G11 closed one per message)
+- Status: Approved (owner, 2026-12-11; G1 to G12 closed one per message)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Governance and public finance (approval and elections, conflicts of interest), Decisions and consequences, Roadmap (Phase 4A)
@@ -85,6 +85,8 @@ Under 50, a named councillor takes the chair. **Your weakest line picks who:** t
 | Approval or scandals | **Populist** | defaults | meals, subsidy, rent control in free slots | cash only, keeping two seasons' spending | one a season, town-paid |
 
 The rival sits with a neutral council, budgets every department at its needs, keeps public posts filled, acts only through the player's own commands and rules, and never widens the town plan or answers a petition.
+
+**Approval and a change of chair (G12):** whenever the chair changes, by a poll or a motion, approval **resets to 50**. While a rival holds it, approval moves with happiness only; petitions neither add nor take (they still end *Done* or *Ignored*).
 
 ### 3.6 The plan and opposition (G6)
 
@@ -207,7 +209,7 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | AC-5 | Each mood gives its slots, ceilings and grant; extra policies end; the grant pays only a capital work and lapses | `MoodTests.Gives` |
 | AC-6 | The weakest line picks the rival; each rival sets its taxes, policies, budget, works and festivals within the rules; the treasury never goes below zero | `RivalTests.Chosen`, `RivalTests.Governs` |
 | AC-7 | In opposition chair commands are refused; paying a share starts the item; the rival starts at most one item a game year | `OppositionTests.Powers`, `OppositionTests.Plan` |
-| AC-8 | The return formula and the motion's bar give back the chair exactly when met | `ReturnTests.Poll`, `ReturnTests.Motion` |
+| AC-8 | Approval is 50 at each change of chair and petitions don't move it under a rival; the return formula and the motion's bar give back the chair exactly when met | `ReturnTests.Poll`, `ReturnTests.Motion` |
 | AC-9 | A tender: lowest wins, ties outside, materials from the trader, a win disclosed in both books; *Don't bid* is today | `TenderTests.Award` |
 | AC-10 | The score adds, fades and caps; the scandal chance is (score − 40)%; its effects and the inquiry; never while away | `ConflictTests.Score`, `ConflictTests.Scandal` |
 | AC-11 | A hostile revision passes at the approval percent; a protest lowers happiness until answered or 4 closes | `CouncilTests.Vote`, `CouncilTests.Protest` |
@@ -239,6 +241,7 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | G9 Conflict and scandal | A: points, fade 5, chance above 40 |
 | G10 Votes and protests | A: vote chance = approval; protests −3 happiness |
 | G11 Winning back | A: 100 − the rival's share, plus half your reputation above 50 |
+| G12 The rival's approval (from the sprint review) | A: 50 at every change of chair; under a rival it moves with happiness only |
 
 **Choices made while writing, for your review:**
 - Approval's shortfall below 50 counts as a line when choosing the rival.
