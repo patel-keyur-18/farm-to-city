@@ -1468,7 +1468,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 42 · 30 Dec 2026 – 5 Jan 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** Started 2026-12-11; the plan check under way
+- **Status:** Started 2026-12-11; the plan check done (four gaps, ADR 0236); US-304 under way
 - **Branch:** `sprint/42-employers-and-roads`, from `main` after PR #55 (`499e1c96`)
 - **Goal:** The rice and oil mill (US-304) and the construction firm (US-305), the Township's employers; roads between areas, petitions, upkeep and wear (US-306).
 - **Points:** 27 (US-304 re-pointed from 8 to 11 by spec 038)
@@ -1483,6 +1483,8 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | US-306 | Roads between areas: petitions, upkeep, renewal and wear | [F15.5](features/F15.5-roads-highway-and-hills.md) | 8 | Must | To do |
 
 **Carried in:** profile the Town ring's off-screen sprites on the device build (ADR 0229); the rice and oil mill's part of spec 036 AC-8 with US-304 (ADR 0232).
+
+**Order of work:** US-304 (sim and tests, Preview 9, UI, art, Editor) → the owner's review → US-305 (Previews 10 and 11) → review → US-306 (Preview 13) → review → the balance pass, the device checklist, the independent review and pull request. Specs 042 and 043 are written alongside, their gaps closed one per message. US-306's haulage and bus parts close with US-161 and US-307 (ADR 0236).
 
 **Sprint end checklist**
 

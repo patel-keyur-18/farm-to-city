@@ -348,6 +348,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0233 | Every pop-up has one line of buttons (more goes on a row with its own button); the field's Use, Lease out and Family house are rows; Family house on every bought field with its next step; Change use a sheet of rows; the Land use overlay a colour a kind, the chooser in two columns |
 | 0234 | The change-of-land-use fee is 4% of land value, not 10% (at 10% fees were 18–24% of the town's income; at 4% about 10%) |
 | 0235 | A pucca house is taxed on 2,40,000 whatever its layout (four bills as flats, one as one family); after a divide the sitting family's rent drops to its flat's, and a conversion never raises a rent |
+| 0236 | Sprint 42 plan check: Rice and mustard oil follow their crop's season; no supermarket orders for Rice; the mill takes your grain up to a daily setting and neither mill takes contracted grain; a main road renewal counts open acres only |
 
 ## Current status
 

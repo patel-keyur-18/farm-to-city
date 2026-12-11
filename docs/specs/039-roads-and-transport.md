@@ -1,6 +1,6 @@
 # 039. Roads and transport: petitions, upkeep and wear, haulage, trucks, the bus company
 
-- Status: Approved (owner, 2026-12-11; G1 to G8 closed one per message)
+- Status: Approved (owner, 2026-12-11; G1 to G9 closed one per message)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: City building, Businesses, Governance and public finance, Roadmap (Phase 4A)
@@ -49,7 +49,7 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed`; quantities are 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | Routine upkeep | A paved road's line in the Roads department each close | acres × 50 (main: 1,500 as today) |
-| Renewal | Every **8 seasons** (2 game years) from paving or the last renewal: resurfacing, a line in the Roads budget at that close | acres × **800** |
+| Renewal | Every **8 seasons** (2 game years) from paving or the last renewal: resurfacing, a line in the Roads budget at that close. Only **open** acres count: the main road is 26 acres before the Town and 34 after (G9) | acres × **800** |
 | Warning | A season ahead: the budget sheet and the road list it with its cost; the town planner says so | |
 | Paid | Automatically with the department (spec 021's order); within Roads, the longest overdue first, then the table's order | |
 | Wear | A road whose upkeep or due renewal is unpaid at a close drops **one step**: Paved, Worn, Potholed, Gravel. Never below gravel, never two steps a close | |
@@ -214,6 +214,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G6 Traffic (2026-12-11) | A: **move traffic and its overlay (US-328) to the City half, 4B.** A town of about 500 with a few trucks and buses doesn't jam, and limits set low enough to make it happen would be unrealistic; roads already matter through wear and haulage. Frees 3 points in Sprint 49 |
 | G7 Wear and midnight closes (2026-12-11, found by Sprint 40's independent review) | A: a season ends at midnight on the phone's clock, so a road that never wore at a close while away would almost never wear. The missed step lands when you next open the game, one step at most; still warned a season ahead |
 | G8 The truck's day and the targets (2026-12-11, found by Sprint 40's independent review) | A: trucks work 7:00 to 19:00 (the 8–18 day held 10 loads, not 12; real trucks start early). Prices and fares stay; the targets drop to what they allow: a truck 5,000–9,000 a season, a bus 5,000–12,000 (one full bus all day makes at most about 12,400) |
+| G9 The main road's locked acres (2026-12-11, Sprint 42 plan check) | A: a renewal counts open acres only: 26 (20,800) before the Town, 34 (27,200) after; the 8 acres at the map's ends are locked and unseen until the Town ring opens. Routine upkeep stays 1,500 |
 
 **Open (set when building):** the previews; content figures where the bots miss a target.
 
