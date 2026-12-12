@@ -717,7 +717,7 @@ namespace Game.Presentation
             _ghostTile = tile;
             if (_placing == PlaceKind.Business)
             {
-                _map.ShowBusinessGhost(tile, reason == null, Sim.Config.Game.Businesses.Types[_placeType].Id);
+                _map.ShowBusinessGhost(tile, reason == null, Sim.Config.Game.Businesses.Types[_placeType].Id + global::Sim.View.Views.MillSheets.PictureSuffix(BusinessWords.Size(_placeArg)));
                 _map.ShowSmoke(BusinessPlacement.SmokeTiles(_ctx, _placeType, tile)); // a kiln's red footprint (US-243); none for the others
             }
             else if (_placing == PlaceKind.Shed) _map.ShowShedGhost(tile, reason == null);

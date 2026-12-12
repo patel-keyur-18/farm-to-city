@@ -35,6 +35,20 @@ namespace Sim.View.Tests
             Assert.That(wanted.Where(n => !File.Exists(Art(n + ".png"))), Is.Empty, "its file is there");
         }
 
+        // US-304 (spec 038 §12): the rice and oil mill's nine pictures (three sizes open and going up, three smokes) are rendered at 8x.
+        [Test]
+        public void RiceMillPicturesAreRendered()
+        {
+            var wanted = new List<string>();
+            foreach (string size in new[] { "", "_1", "_2" })
+                wanted.AddRange(new[] { "rice_oil_mill" + size + "_s", "rice_oil_mill" + size + "_building_s", "rice_mill_smoke" + size });
+            Dictionary<string, double> ppu = CropArtTests.PpuByName();
+            Assert.That(wanted.Count, Is.EqualTo(9));
+            Assert.That(wanted.Where(n => !ppu.ContainsKey(n)), Is.Empty, "rendered");
+            Assert.That(wanted.Where(n => ppu.ContainsKey(n) && ppu[n] < 1056), Is.Empty, "at 8x");
+            Assert.That(wanted.Where(n => !File.Exists(Art(n + ".png"))), Is.Empty, "its file is there");
+        }
+
         // AC-25: the 42 views nothing draws are gone, from the manifest, the files and the size table.
         [Test]
         public void NeverDrawnPicturesAreGone()

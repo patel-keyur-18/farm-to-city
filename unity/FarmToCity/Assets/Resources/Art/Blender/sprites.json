@@ -2022,6 +2022,22 @@
    "h": 256,
    "pivotX": 0.5,
    "pivotY": 0.5,
+   "name": "icon_good_mustard_oil",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "name": "icon_good_oil_cake",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
    "name": "icon_good_okra",
    "look": "material"
   },
@@ -2087,6 +2103,14 @@
    "pivotX": 0.5,
    "pivotY": 0.5,
    "name": "icon_good_rice",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "name": "icon_good_rice_milled",
    "look": "material"
   },
   {
@@ -4047,6 +4071,78 @@
    "pivotX": 0.57541,
    "pivotY": 0.36501,
    "name": "restaurant_s",
+   "ppu": 1056
+  },
+  {
+   "w": 442,
+   "h": 582,
+   "pivotX": 0.14487,
+   "pivotY": 0.11101,
+   "name": "rice_mill_smoke",
+   "ppu": 1056
+  },
+  {
+   "w": 468,
+   "h": 636,
+   "pivotX": 0.13706,
+   "pivotY": 0.10116,
+   "name": "rice_mill_smoke_1",
+   "ppu": 1056
+  },
+  {
+   "w": 504,
+   "h": 698,
+   "pivotX": 0.12864,
+   "pivotY": 0.09198,
+   "name": "rice_mill_smoke_2",
+   "ppu": 1056
+  },
+  {
+   "w": 876,
+   "h": 658,
+   "pivotX": 0.52769,
+   "pivotY": 0.39876,
+   "name": "rice_oil_mill_1_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 876,
+   "h": 742,
+   "pivotX": 0.52769,
+   "pivotY": 0.35305,
+   "name": "rice_oil_mill_1_s",
+   "ppu": 1056
+  },
+  {
+   "w": 928,
+   "h": 688,
+   "pivotX": 0.52031,
+   "pivotY": 0.39524,
+   "name": "rice_oil_mill_2_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 928,
+   "h": 770,
+   "pivotX": 0.52031,
+   "pivotY": 0.35283,
+   "name": "rice_oil_mill_2_s",
+   "ppu": 1056
+  },
+  {
+   "w": 828,
+   "h": 636,
+   "pivotX": 0.53445,
+   "pivotY": 0.39637,
+   "name": "rice_oil_mill_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 828,
+   "h": 722,
+   "pivotX": 0.53445,
+   "pivotY": 0.34919,
+   "name": "rice_oil_mill_s",
    "ppu": 1056
   },
   {

@@ -206,5 +206,8 @@
   {"label":"Sprint 41 US-339 (owner town; pop-ups only, the map unchanged)","view":"all","date":"2026-12-11","drawCalls":1380,"batches":1380,"setPassCalls":13,"triangles":48387,"visibleSprites":1808,"spritePixels":30872,"sprites":3525},
   {"label":"Sprint 41 US-303 flats screens and art (owner town; flat)","view":"all","date":"2026-12-11","drawCalls":1380,"batches":1380,"setPassCalls":13,"triangles":48403,"visibleSprites":1808,"spritePixels":30872,"sprites":3525},
   {"label":"Sprint 41 US-303 flats screens and art (owner town; flat)","view":"village","date":"2026-12-11","drawCalls":458,"batches":458,"setPassCalls":9,"triangles":14862,"visibleSprites":572,"spritePixels":30509,"sprites":3525},
-  {"label":"Sprint 41 US-303 flats screens and art (owner town; flat)","view":"farm","date":"2026-12-11","drawCalls":173,"batches":173,"setPassCalls":8,"triangles":7448,"visibleSprites":180,"spritePixels":38569,"sprites":3525}
+  {"label":"Sprint 41 US-303 flats screens and art (owner town; flat)","view":"farm","date":"2026-12-11","drawCalls":173,"batches":173,"setPassCalls":8,"triangles":7448,"visibleSprites":180,"spritePixels":38569,"sprites":3525},
+  {"label":"Sprint 42 US-304 rice and oil mill art (Editor town day 16 with a mill; not the owner town)","view":"all","date":"2026-12-12","drawCalls":1104,"batches":1104,"setPassCalls":11,"triangles":36471,"visibleSprites":1350,"spritePixels":31684,"sprites":3316},
+  {"label":"Sprint 42 US-304 rice and oil mill art (Editor town day 16 with a mill; not the owner town)","view":"village","date":"2026-12-12","drawCalls":320,"batches":320,"setPassCalls":8,"triangles":8985,"visibleSprites":415,"spritePixels":26325,"sprites":3316},
+  {"label":"Sprint 42 US-304 rice and oil mill art (Editor town day 16 with a mill; not the owner town)","view":"farm","date":"2026-12-12","drawCalls":169,"batches":169,"setPassCalls":7,"triangles":6694,"visibleSprites":175,"spritePixels":37957,"sprites":3316}
 ]

@@ -278,7 +278,10 @@ namespace Sim.View.Views
         /// Its picture (spec 032 §3.11): on your acre its front view, half built while it is being built; on the square that pitch's own,
         /// one set-up picture for any shop while it is being built. Nothing unfinished looks finished.
         /// </summary>
-        public string Picture { get { return Pitch >= 0 ? (Building ? "pitch_building_" : TypeId + "_pitch_") + (Pitch + 1) : TypeId + (Building ? "_building_s" : "_s"); } }
+        public string Picture { get { return Pitch >= 0 ? (Building ? "pitch_building_" : TypeId + "_pitch_") + (Pitch + 1) : TypeId + MillSheets.PictureSuffix(Size) + (Building ? "_building_s" : "_s"); } }
+
+        /// <summary>A crewed business's size (the mill's small, medium or large; 0 for the rest): the picture follows it.</summary>
+        public int Size { get; internal set; }
 
         /// <summary>The smoke drawn over its chimney now, or null (spec 032 §3.11): never part of the building's own picture.</summary>
         public string Smoke { get; internal set; }
@@ -979,7 +982,7 @@ namespace Sim.View.Views
                 if (b.Status == Sim.Core.Business.BusinessStatus.Closed) continue;
                 var t = Sim.Core.Business.BusinessRules.TypeOf(sim, b);
                 bool working = b.Status == Sim.Core.Business.BusinessStatus.Open && Sim.Core.Business.BusinessRules.OpenAt(sim, b, hour);
-                map.Businesses.Add(new BusinessVm { Id = b.Id, TileId = b.TileId, TypeId = t.Id, Building = b.Status == Sim.Core.Business.BusinessStatus.Building, Working = working, Pitch = b.Pitch,
+                map.Businesses.Add(new BusinessVm { Id = b.Id, TileId = b.TileId, TypeId = t.Id, Building = b.Status == Sim.Core.Business.BusinessStatus.Building, Working = working, Pitch = b.Pitch, Size = t.IsMillTrade ? b.Crewed?.Size ?? 0 : 0,
                     Smoke = working ? Smoke(sim, b, t) : null });
                 if (b.Pitch < 0) map.Tiles[b.TileId].Business = true; // a pitch is the village's square, not your acre
                 // A storm, the heat's midday or a frost morning keeps them inside (spec 034 §3.4); an open shop keeps its people out at night.
@@ -1010,6 +1013,7 @@ namespace Sim.View.Views
         private static string Smoke(Simulation sim, Sim.Core.Business.Business b, Sim.Core.Definitions.BusinessTypeDef t)
         {
             if (t.IsMeals) return b.Pitch < 0 ? "kitchen_smoke" : null;
+            if (t.IsMillTrade) return b.Pitch < 0 ? "rice_mill_smoke" + MillSheets.PictureSuffix(b.Crewed?.Size ?? 0) : null; // the husk fire runs while the mill is open
             if (!t.IsKiln || !Sim.Core.Business.KilnRules.Fires(sim)) return null;
             var k = Sim.Core.Business.KilnRules.Def(sim, b);
             if (b.Yard >= k.YardMax || Sim.Core.Business.KilnRules.FuelCost(sim, b, k, 1) > Sim.Core.Business.BusinessBooks.CanSpend(sim, b)) return null;

@@ -373,7 +373,7 @@ namespace Sim.View.Views
             if (b == null) return new SheetVm { Icon = "business", Title = s.Get("reject.UnknownBusiness") };
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
             tab = tab ?? Today;
-            var vm = new SheetVm { Icon = b.Status == BusinessStatus.Building ? t.Id + "_building" : t.Id, Title = BusinessWords.Name(ctx, t) + (b.Crewed != null ? " · " + MillSheets.SizeName(ctx, b.Crewed.Size).ToLowerInvariant() : ""), Subtitle = StatusText(ctx, b), Tab = "tab:" + tab };
+            var vm = new SheetVm { Icon = t.Id + (t.IsMillTrade && b.Crewed != null ? MillSheets.PictureSuffix(b.Crewed.Size) : "") + (b.Status == BusinessStatus.Building ? "_building" : ""), Title = BusinessWords.Name(ctx, t) + (b.Crewed != null ? " · " + MillSheets.SizeName(ctx, b.Crewed.Size).ToLowerInvariant() : ""), Subtitle = StatusText(ctx, b), Tab = "tab:" + tab };
             if (Sim.Core.Town.LandUseRules.BeforePlan(sim, b)) vm.Subtitle += " · " + s.Get("business.beforePlan"); // spec 036 §3.2
             vm.Tabs = new List<ActionVm>
             {

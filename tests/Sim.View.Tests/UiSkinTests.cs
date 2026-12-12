@@ -61,13 +61,13 @@ namespace Sim.View.Tests
                 Assert.That(pairs, Does.Contain(must), must + " is checked");
         }
 
-        // AC-3: the skin's frames take at most 5 MB (w × h × 4/3) and the icons at most 6.8 MB.
+        // AC-3: the skin's frames take at most 5 MB (w × h × 4/3) and the icons at most 6.8 MB for the 78 of spec 033 plus 0.3 MB for the 3 goods icons US-304 adds (milled rice, mustard oil, oil cake).
         [Test]
         public void SkinMemoryUnderBudget()
         {
             Assert.That(Skin().MemoryBytes(), Is.LessThanOrEqualTo(5_000_000), "the frames");
             long icons = MarkArtTests.Rows().Where(r => r.Key.StartsWith("icon_")).Sum(r => (long)r.Value.W * r.Value.H * 4 / 3);
-            Assert.That(icons, Is.LessThanOrEqualTo(6_800_000), "the icons");
+            Assert.That(icons, Is.LessThanOrEqualTo(7_100_000), "the icons");
         }
 
         private static readonly Regex ColourLiteral = new Regex(@"Painter\.Hex\(|new Color\(|new Color32\(|\bColor\.(white|black|clear|red|green|blue|yellow|grey|gray|cyan|magenta)\b");

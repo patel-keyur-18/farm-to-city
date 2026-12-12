@@ -24,6 +24,9 @@ namespace Sim.View.Views
         public static readonly int[] Splits = { 100, 75, 50, 25, 0 };
         public static readonly Fixed[] Fees = { Fixed.One, Fixed.FromRatio(3, 4), Fixed.FromRatio(5, 4), Fixed.FromRatio(3, 2) };
 
+        /// <summary>The picture's name suffix for a size: the small mill's is the plain name (rice_oil_mill_s), then _1 and _2.</summary>
+        public static string PictureSuffix(int size) { return size <= 0 ? "" : "_" + size; }
+
         public static string SizeName(ViewContext ctx, int size) { return ctx.Strings.Get("mill.size" + size); }
 
         /// <summary>"Small: 6 workers, 20 tonnes a day".</summary>
