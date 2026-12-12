@@ -349,6 +349,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0234 | The change-of-land-use fee is 4% of land value, not 10% (at 10% fees were 18–24% of the town's income; at 4% about 10%) |
 | 0235 | A pucca house is taxed on 2,40,000 whatever its layout (four bills as flats, one as one family); after a divide the sitting family's rent drops to its flat's, and a conversion never raises a rent |
 | 0236 | Sprint 42 plan check: Rice and mustard oil follow their crop's season; no supermarket orders for Rice; the mill takes your grain up to a daily setting and neither mill takes contracted grain; a main road renewal counts open acres only |
+| 0237 | US-305 as built: the construction firm (a build takes all its mason-days from the pool or none, a cancelled build keeps the firm's pay, one card line about the firm), builders served at the close from the closing season's pool, Build to sell's margin measured, 7 pictures (Preview 15), save schema 32 |
 
 ## Current status
 

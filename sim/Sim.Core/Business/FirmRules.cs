@@ -90,7 +90,8 @@ namespace Sim.Core.Business
             o.Speed = f.Speed;
             if (b.Status != BusinessStatus.Open) { o.Why = FirmWhy.Closed; return o; }
             if (!BusinessRules.Staffed(sim, b)) { o.Why = FirmWhy.NoForeman; return o; }
-            if (!CrewRules.Paid(sim, b)) { o.Why = FirmWhy.Closed; return o; }
+            // The households' close (the builders' purchases) runs before the new season's wages are paid: the crew paid for the season that ended counts then.
+            if (!CrewRules.Paid(sim, b) && b.Crewed.PaidPeriod < sim.Period - 1) { o.Why = FirmWhy.Closed; return o; }
             o.Why = days > b.Firm.PoolLeft ? FirmWhy.Short : FirmWhy.Takes;
             return o;
         }

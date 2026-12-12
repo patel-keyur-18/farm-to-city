@@ -43,6 +43,21 @@ namespace Sim.Core.Tests
             return -1;
         }
 
+        // AC-9: builders buy their acre and start building at the close, before the crew's new season is paid: the firm still serves them from the season that is closing, at 1,250 a mason-day.
+        [Test]
+        public void BuildersAtTheClose()
+        {
+            Simulation sim = Uses.Town(1);
+            Business.Business b = FirmKit.Open(sim);
+            sim.AdvanceTo(TreasuryTests.NextClose(sim) - 1);
+            typeof(TownshipState).GetProperty("TurnedAway").GetSetMethod(true).Invoke(sim.State.Township, new object[] { 6 });
+            sim.AdvanceTo(sim.State.Clock.SimTime + 3600);
+            BuildProject p = sim.State.Township.Projects.Single(x => x.Owner == BuildProject.Builders);
+            Assert.That(p.ByFirm, Is.True, "the firm took the builders' homes");
+            Assert.That(b.Firm.LastDays[FirmState.Builders], Is.EqualTo(p.Units * 20L), "drawn from the season that is closing (its pool, its books)");
+            Assert.That(b.Firm.LastEarned[FirmState.Builders], Is.EqualTo(MarketRules.Indexed(sim, 1250 * Coin * p.Units * 20)));
+        }
+
         // AC-9: the pool serves your builds at 800 a mason-day and the town's builders at 1,250, a build the firm takes goes at a third of the hours.
         [Test]
         public void Rates()
