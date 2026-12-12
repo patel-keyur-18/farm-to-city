@@ -52,7 +52,7 @@ namespace Sim.View.Views
             foreach (MillLine l in m.Lines) kg += (l.AreaKgPerPersonPerDay * Fixed.FromInt(1000)).RoundToLong() * BusinessRules.AreaPeople(sim);
             vm.Lines.Add(new LineVm(s.Get("mill.villagersBring"), s.Get("mill.villagersValue", "kg", ctx.Fmt.Kg(kg), "paddy", ctx.Fmt.PricePerKg(m.Lines[0].Fee * index), "mustard", ctx.Fmt.PricePerKg(m.Lines[1].Fee * index)),
                 Why, type * 100L + ResearchArea) { Icon = sim.Config.Game.Market.Goods[m.Lines[0].Input].Id });
-            vm.Lines.Add(new LineVm(s.Get("mill.needsPlot"), s.Get("mill.needsPlotValue"), Why, type * 100L + Plot));
+            vm.Lines.Add(new LineVm(s.Get("mill.needsPlot"), s.Get("mill.needsPlotValue"), Why, type * 100L + Plot) { Icon = "field" });
             vm.Lines.Add(LineVm.Header(s.Get("mill.chooseSize")));
             for (int z = 0; z < t.Crew.Sizes.Count; z++)
             {
