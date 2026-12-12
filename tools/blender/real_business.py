@@ -209,6 +209,9 @@ def signboard(o, x, y, z, w, h, ground, stripe, emblem):
         o.append(cyl("emPlate", h * 0.33, h * 0.33, 0.003, (ex, f, z + h * 0.1), steel(), segs=28, rot=lie("y")))
         for k, (dx, dz, c) in enumerate(((-0.13, 0.08, 0xD9A83C), (0.13, 0.08, 0x4E8A38), (0.0, -0.12, 0xE9E2D0))):
             o.append(cyl("emBowl%d" % k, h * 0.1, h * 0.1, 0.004, (ex + dx * h, f - 0.001, z + h * (0.1 + dz)), paint("emFood%d" % k, c), rot=lie("y")))
+    elif emblem == "brick":
+        for r_, (dx, dz) in enumerate(((-0.4, 0.0), (0.4, 0.0), (0.0, 0.14))):
+            o.append(box("emBrick%d" % r_, (h * 0.36, 0.003, h * 0.2), (ex + dx * h, f, z + h * (0.0 + dz) + h * 0.05), paint("emBrickRed", 0xB5502F)))
     elif emblem == "sack":
         o.append(ball("emSack", h * 0.24, (ex, f, z + h * 0.08), paint("emJute", 0xC9A46A), scale=(1.1, 0.14, 1.0)))
         o.append(box("emTie", (h * 0.2, 0.003, h * 0.1), (ex, f - 0.0036, z + h * 0.32), paint("emJute2", 0xA07F4A)))
@@ -953,6 +956,172 @@ def model_rice_mill(size, stage):
     return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
 
 
+# ---------------------------------------------------------------- the construction firm's yard (US-305, spec 038 §12)
+
+# By size (small, medium, large): the site office, an open store shed, bricks stacks, cement bag stacks, sand heaps, a steel rack, a water tank, a hoist, mixers.
+YARD_SIZES = (
+    dict(office=(0.17, 0.12, 0.12), shed=False, brick=2, cement=2, heaps=2, steel=False, tank=False, hoist=False, mixers=1),
+    dict(office=(0.20, 0.13, 0.13), shed=True, brick=3, cement=3, heaps=3, steel=True, tank=True, hoist=False, mixers=1),
+    dict(office=(0.22, 0.14, 0.14), shed=True, brick=4, cement=4, heaps=4, steel=True, tank=True, hoist=True, mixers=2),
+)
+YARD_CY = 0.09
+
+
+def timber_stack(o, x, y, layers=4, per=3):
+    """Planks stacked in layers, each laid across the one below."""
+    for k in range(layers):
+        for j in range(per):
+            if k % 2 == 0:
+                o.append(box("plank", (0.085, 0.0125, 0.0065), (x, y + (j - (per - 1) / 2) * 0.0135, 0.004 + k * 0.0068), F.wood(2 if (j + k) % 2 else 0), bevel=0.0005))
+            else:
+                o.append(box("plank", (0.0125, 0.085, 0.0065), (x + (j - (per - 1) / 2) * 0.0135, y, 0.004 + k * 0.0068), F.wood(0 if (j + k) % 2 else 2), bevel=0.0005))
+
+
+def rebar_bundle(o, x, y, z, n=7, length=0.11):
+    """Steel bars lying side by side in two layers."""
+    iron = mat("rebar", 0x6E4A36, rough=0.7, grain=0.3, scale=160, metal=0.5)
+    for i in range(n):
+        for layer in range(2 if i < n - 2 else 1):
+            o.append(cyl("bar", 0.0016, 0.0016, length, (x, y + (i - n / 2) * 0.0036 + layer * 0.0018, z + layer * 0.0032), iron, segs=8, rot=lie("x")))
+
+
+def mixer(o, x, y):
+    """A concrete mixer: an orange drum tilted on a frame with two wheels."""
+    orange = paint("mixerOrange", 0xD2661F)
+    o.append(box("mixerFrame", (0.05, 0.03, 0.008), (x, y, 0.016), F.iron(), bevel=0.001))
+    o.append(cyl("mixerDrum", 0.0165, 0.0165, 0.03, (x, y, 0.036), orange, segs=22, rot=Matrix.Rotation(math.radians(28), 3, "X")))
+    o.append(cyl("mixerMouth", 0.0105, 0.016, 0.01, (x, y - 0.014, 0.0455), orange, segs=22, rot=Matrix.Rotation(math.radians(28), 3, "X")))
+    for sx in (-1, 1):
+        o.append(cyl("mixerWheel", 0.011, 0.011, 0.004, (x + sx * 0.0285, y, 0.011), rubber(), segs=16, rot=lie("x")))
+    o.append(F.rod("mixerHandle", (x - 0.022, y + 0.013, 0.02), (x - 0.022, y + 0.035, 0.03), 0.0015, F.iron(), segs=6))
+
+
+def barrow(o, x, y, angle=0.0):
+    """A wheelbarrow: a steel tray, one wheel, two wooden handles."""
+    tray = paint("barrowTray", 0x2E6B8F)
+    o.append(box("barrowTray", (0.032, 0.05, 0.012), (x, y, 0.02), tray, bevel=0.002, rot=Matrix.Rotation(angle, 3, "Z")))
+    o.append(cyl("barrowWheel", 0.011, 0.011, 0.004, (x, y - 0.03, 0.011), rubber(), segs=14, rot=lie("x")))
+    for sx in (-1, 1):
+        o.append(F.rod("barrowHandle", (x + sx * 0.012, y + 0.02, 0.022), (x + sx * 0.012, y + 0.055, 0.032), 0.0016, F.wood(1), segs=6))
+
+
+def site_office(o, rnd, w, d, h, cy):
+    """A one-room site office: lime-washed walls on a plinth, a door, a barred window, a tin roof sloping back."""
+    wall = lime("siteLime", 0xD7C9A8)
+    o.append(box("officeWalls", (w, d, h), (-0.1, cy, 0.035 + h / 2), wall))
+    o.append(box("officeDoor", (0.03, 0.006, h * 0.72), (-0.1 + w * 0.2, cy - d / 2 - 0.0005, 0.035 + h * 0.36), F.wood(1)))
+    o.append(box("officeWinDark", (0.04, 0.006, 0.036), (-0.1 - w * 0.22, cy - d / 2 - 0.0005, 0.035 + h * 0.58), soot()))
+    for k in (-1, 0, 1):
+        o.append(F.rod("officeBar", (-0.1 - w * 0.22 + k * 0.011, cy - d / 2 - 0.004, 0.035 + h * 0.58 - 0.018), (-0.1 - w * 0.22 + k * 0.011, cy - d / 2 - 0.004, 0.035 + h * 0.58 + 0.018), 0.0013, F.iron(), segs=6))
+    tilt, z = math.radians(10), 0.035 + h + 0.012
+    o.append(F.tin_sheet("officeRoof", w + 0.03, d + 0.05, z, F.tin(), tilt=tilt, ribs=12, cx=-0.1, cy=cy - 0.008))
+
+
+def storage_shed(o, x, cy, w=0.18, d=0.11, h=0.10):
+    """An open store shed: four posts and a tin roof, cement bags and a rack inside."""
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            o.append(F.rod("shedPost", (x + sx * w / 2, cy + sy * d / 2, 0.035), (x + sx * w / 2, cy + sy * d / 2, 0.035 + h), 0.0045, F.wood(1), segs=8))
+    o.append(F.tin_sheet("shedRoof", w + 0.03, d + 0.03, 0.035 + h + 0.01, F.tin(), tilt=math.radians(6), ribs=12, cx=x, cy=cy))
+    o.append(box("shedFloor", (w - 0.01, d - 0.01, 0.005), (x, cy, 0.0375), F.concrete(1)))
+
+
+def water_tank(o, x, y, h=0.1):
+    """A black plastic tank on a four-legged steel stand."""
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            o.append(F.rod("tankLeg", (x + sx * 0.018, y + sy * 0.018, 0.035), (x + sx * 0.016, y + sy * 0.016, 0.035 + h), 0.0025, F.iron(), segs=6))
+    o.append(cyl("tank", 0.027, 0.027, 0.05, (x, y, 0.035 + h + 0.025), paint("tankBlack", 0x25282B), segs=24))
+    o.append(cyl("tankLid", 0.012, 0.012, 0.006, (x, y, 0.035 + h + 0.053), paint("tankLid", 0x25282B), segs=14))
+
+
+def hoist(o, x, y, h=0.26):
+    """A material hoist: a lattice mast with a bucket on a rope and a winch at the foot."""
+    iron = F.iron()
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            o.append(F.rod("mast", (x + sx * 0.011, y + sy * 0.011, 0.035), (x + sx * 0.011, y + sy * 0.011, 0.035 + h), 0.0018, iron, segs=6))
+    for k in range(1, int(h / 0.035)):
+        z = 0.035 + k * 0.035
+        o.append(F.rod("brace", (x - 0.011, y - 0.011, z), (x + 0.011, y + 0.011, z + 0.017), 0.001, iron, segs=5))
+    o.append(box("hoistTop", (0.034, 0.034, 0.006), (x, y, 0.035 + h), iron))
+    o.append(F.rod("rope", (x, y - 0.011, 0.035 + h), (x, y - 0.011, 0.035 + h * 0.45), 0.0009, rubber(), segs=4))
+    o.append(box("bucket", (0.024, 0.018, 0.014), (x, y - 0.014, 0.035 + h * 0.43), paint("bucketSteel", 0x7F8A90), bevel=0.0015))
+    o.append(box("winch", (0.032, 0.022, 0.018), (x + 0.03, y + 0.01, 0.044), paint("winchRed", 0x9C3A2A), bevel=0.002))
+
+
+def model_construction_yard(size, stage):
+    """A contractor's yard on an industrial plot: a site office, stacks of bricks and bags of cement, sand and gravel heaps, planks, a mixer and a wheelbarrow, bamboo scaffolding, a signboard
+    with a brick; the medium adds an open store shed, a steel rack and a water tank; the large a material hoist, more stacks and a second mixer."""
+    z = YARD_SIZES[size]
+    rnd = random.Random(2810 + size)
+    o = []
+    cy = YARD_CY
+    ow, od, oh = z["office"]
+    yard(o, rnd, 0.62 + 0.04 * size, 0.30, -0.08)
+    o.append(box("plinth", (0.6 + 0.04 * size, 0.30, 0.03), (0.0, cy, 0.0175), F.concrete(1), bevel=0.004))
+    if stage == "building":
+        b = R.Batch("officeRising")
+        for x0, y0, x1, y1 in ((-0.1 - ow / 2, cy - od / 2, -0.1 + ow / 2, cy - od / 2), (-0.1 + ow / 2, cy - od / 2, -0.1 + ow / 2, cy + od / 2),
+                               (-0.1 - ow / 2, cy + od / 2, -0.1 + ow / 2, cy + od / 2), (-0.1 - ow / 2, cy - od / 2, -0.1 - ow / 2, cy + od / 2)):
+            F.brick_wall(b, rnd, x0, y0, x1, y1, 0.035, 0.035 + oh * (0.55 + 0.1 * (x0 > -0.1)), ragged=True, thick=0.012)
+        F.scaffold(b, rnd, (-0.1 - ow / 2 - 0.02, -0.1 + ow / 2 + 0.02), (cy - od / 2 - 0.025, cy + od / 2 + 0.025), 0.2, (0.13,))
+        F.brick_stack(b, rnd, 0.12, cy - 0.12, 3, 3)
+        F.brick_stack(b, rnd, 0.22, cy - 0.1, 2, 3)
+        F.heap(b, rnd, F.mats("sand", 0xBE9656, 0xAE8749, 0xCBA566, rough=1.0, scale=400.0), 0.0, cy - 0.12, 0.035, 0.05, 0.04, 0.03, 420, 0.0019, flat=0.7)
+        o += b.objects()
+        for k in range(size + 1):
+            packed_crate(o, 0.12 + k * 0.07, cy + 0.05, 0.06, 0.05, 0.05 + 0.01 * k)
+        for k in range(z["hoist"] and 1 or 0):
+            hoist(o, 0.26, cy + 0.06, 0.18)
+        return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+    site_office(o, rnd, ow, od, oh, cy)
+    signboard(o, 0.075, cy - 0.15, 0.06, 0.15, 0.045, 0xD9A62E, 0x2E6B8F, "brick")
+    for sx in (-1, 1):
+        o.append(F.rod("signPost", (0.075 + sx * 0.07, cy - 0.15, 0.03), (0.075 + sx * 0.07, cy - 0.15, 0.1), 0.0025, F.wood(1), segs=8))
+    # bricks, bags, heaps, planks
+    b = R.Batch("yardGoods")
+    bx = 0.12
+    for i in range(z["brick"]):
+        F.brick_stack(b, rnd, bx + (i % 2) * 0.062, cy - 0.065 - (i // 2) * 0.034, 3, 3 + (i % 2))
+    for i, hexv in enumerate((0xBE9656, 0xAB9E8A, 0xBE9656, 0x9A8C7A)[:z["heaps"]]):
+        sand = F.mats("heap%d" % i, hexv, hexv - 0x0A0A0A, hexv + 0x080808, rough=1.0, scale=400.0)
+        F.heap(b, rnd, sand, 0.02 + i * 0.075, cy - 0.12 - (i % 2) * 0.035, 0.035, 0.034, 0.03, 0.022 + 0.004 * (i % 2), 320, 0.0018, flat=0.7)
+    o += b.objects()
+    for i in range(z["cement"]):
+        o += F.sack("cementBag%d" % i, -0.2 - (i % 2) * 0.034, cy - 0.11 - (i // 2) * 0.03, 0.019 + (0.022 if i % 2 else 0.0), angle=0.25 * i, hexv=0xA8A298)
+    timber_stack(o, 0.25, cy + 0.03)
+    for i in range(z["mixers"]):
+        mixer(o, 0.18 + i * 0.07, cy + 0.085)
+    barrow(o, -0.04, cy - 0.095, 0.4)
+    F_b = R.Batch("scaffoldStack")
+    F.scaffold(F_b, rnd, (-0.2, -0.12), (cy + 0.05, cy + 0.09), 0.17, (0.1,))
+    o += F_b.objects()
+    if z["shed"]:
+        storage_shed(o, -0.21 + 0.0, cy + 0.1, 0.17, 0.1, 0.1)
+        o += F.sack("shedBag", -0.2, cy + 0.1, 0.045, angle=0.3, hexv=0xA8A298)
+    if z["steel"]:
+        rebar_bundle(o, 0.27, cy - 0.075, 0.0135)
+        rebar_bundle(o, 0.27, cy - 0.095, 0.0135)
+    if z["tank"]:
+        water_tank(o, 0.0, cy + 0.12)
+    if z["hoist"]:
+        hoist(o, 0.32, cy + 0.08)
+    return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+
+
+def model_for_sale_sign():
+    """A board on two posts: 'for sale' as a red stripe and a painted house, no lettering."""
+    o = []
+    for sx in (-1, 1):
+        o.append(F.rod("saleSignPost", (sx * 0.028, 0, 0.0), (sx * 0.028, 0, 0.085), 0.0024, F.wood(1), segs=8))
+    o.append(box("saleBoard", (0.085, 0.006, 0.05), (0, 0, 0.082), paint("saleBoard", 0xF1E6CC), bevel=0.0012))
+    o.append(box("saleStripe", (0.085, 0.007, 0.014), (0, -0.0004, 0.066), paint("saleStripe", 0xB4352A)))
+    o.append(box("saleHouse", (0.022, 0.007, 0.016), (-0.018, -0.0008, 0.088), paint("saleHouse", 0x2E6B8F)))
+    o.append(box("saleRoof", (0.028, 0.007, 0.006), (-0.018, -0.0008, 0.099), paint("saleRoof", 0x8A3A25), rot=Matrix.Rotation(0.0, 3, "Y")))
+    return R.group(o, scale=R.BUILDING_SCALE)
+
+
 # ---------------------------------------------------------------- the tiled houses of business: tuition centre, restaurant, kirana
 
 def open_ends(roof):
@@ -1614,7 +1783,12 @@ def install(render, samples, animals, ground, farm):
         sprites["rice_oil_mill%s_building_s" % suffix] = (lambda size=size: lambda: R.refit(model_rice_mill(size, "building"), R.FACINGS["s"]))()
         sprites["rice_mill_smoke%s" % suffix] = (lambda size=size: lambda: smoke("riceSmoke%d" % size, rice_chimney_top(size), R.BUILDING_SCALE * R.MILL_SCALE,
                                                   ((0.0, 0.022, 0.02), (0.007, 0.058, 0.03), (0.022, 0.098, 0.04), (0.046, 0.14, 0.047)), 0.5, 170.0, 20 + size))()
-    own = [n for n in sprites if n.startswith("rice_")]
+    for size in range(3):
+        suffix = "" if size == 0 else "_%d" % size
+        sprites["construction_firm%s_s" % suffix] = (lambda size=size: lambda: R.refit(model_construction_yard(size, "done"), R.FACINGS["s"]))()
+        sprites["construction_firm%s_building_s" % suffix] = (lambda size=size: lambda: R.refit(model_construction_yard(size, "building"), R.FACINGS["s"]))()
+    sprites["house_for_sale_sign"] = lambda: model_for_sale_sign()
+    own = [n for n in sprites if n.startswith("rice_") or n.startswith("construction_firm") or n == "house_for_sale_sign"]
     sprites["kiln_smoke"] = lambda: smoke("kilnSmoke", KILN_CHIMNEY, R.BUILDING_SCALE * R.MILL_SCALE,
                                           ((0.0, 0.026, 0.026), (0.008, 0.07, 0.036), (0.026, 0.118, 0.047), (0.054, 0.166, 0.056), (0.09, 0.206, 0.06)), 0.42, 190.0, 7)
     sprites["kitchen_smoke"] = lambda: smoke("kitchenSmoke", RESTAURANT_CHIMNEY, R.BUILDING_SCALE * R.VILLAGE_SCALE,
