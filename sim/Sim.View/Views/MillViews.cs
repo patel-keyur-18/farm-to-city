@@ -184,7 +184,7 @@ namespace Sim.View.Views
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
             long cost = sim.State.Ledger.Cash - after.State.Ledger.Cash;
             vm.Subtitle = BusinessWords.Name(ctx, t);
-            vm.Rows.Add(new ConfirmRowVm(SizeText(ctx, t, c.Size), ctx.Fmt.Coins(cost)));
+            vm.Rows.Add(new ConfirmRowVm(t.IsFirm ? FirmSheets.SizeText(ctx, t, c.Size) : SizeText(ctx, t, c.Size), ctx.Fmt.Coins(cost)));
             vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.cashAfter"), ctx.Fmt.Coins(after.State.Ledger.Cash)));
             vm.Rows.Add(new ConfirmRowVm(s.Get("mill.crewWage"), s.Get("mill.crewWageChange", "from", ctx.Fmt.Coins(CrewRules.SeasonWage(sim, t, b.Crewed.Size)), "to", ctx.Fmt.Coins(CrewRules.SeasonWage(sim, t, c.Size))), total: true));
         }

@@ -40,13 +40,16 @@ namespace Sim.Core.Town
         }
 
         /// <summary>What a house of this kind fetches now (spec 038 §3.5): materials at today's prices, its mason-days at the market's 1,000, and half the acre, plus the margin.</summary>
-        public static long Price(Simulation sim, Building b)
+        public static long Price(Simulation sim, Building b) { return PriceOf(sim, b.TileId, b.Pucca); }
+
+        /// <summary>What a house of this kind built on <paramref name="tileId"/> would fetch now (the card's figure).</summary>
+        public static long PriceOf(Simulation sim, int tileId, bool pucca)
         {
             ConstructionDef d = ConstructionRules.Def(sim);
-            BuildKindDef k = d.Kind(b.Pucca ? UpgradeDef.New : "family_house");
+            BuildKindDef k = d.Kind(pucca ? UpgradeDef.New : "family_house");
             long materials = MarketRules.Indexed(sim, k.Bricks * d.BrickPrice + k.Cement * d.CementPrice + k.Timber * d.TimberPrice);
             long masons = MarketRules.Indexed(sim, d.MasonDay * k.MasonDays);
-            Parcel p = sim.State.Land.Parcels[sim.State.Land.Tiles[b.TileId].ParcelId];
+            Parcel p = sim.State.Land.Parcels[sim.State.Land.Tiles[tileId].ParcelId];
             long cost = materials + masons + HalfAcre(sim, p);
             return cost + Money.MulRate(cost, d.SaleMargin);
         }

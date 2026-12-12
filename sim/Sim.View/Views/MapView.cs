@@ -982,7 +982,7 @@ namespace Sim.View.Views
                 if (b.Status == Sim.Core.Business.BusinessStatus.Closed) continue;
                 var t = Sim.Core.Business.BusinessRules.TypeOf(sim, b);
                 bool working = b.Status == Sim.Core.Business.BusinessStatus.Open && Sim.Core.Business.BusinessRules.OpenAt(sim, b, hour);
-                map.Businesses.Add(new BusinessVm { Id = b.Id, TileId = b.TileId, TypeId = t.Id, Building = b.Status == Sim.Core.Business.BusinessStatus.Building, Working = working, Pitch = b.Pitch, Size = t.IsMillTrade ? b.Crewed?.Size ?? 0 : 0,
+                map.Businesses.Add(new BusinessVm { Id = b.Id, TileId = b.TileId, TypeId = t.Id, Building = b.Status == Sim.Core.Business.BusinessStatus.Building, Working = working, Pitch = b.Pitch, Size = t.Crew != null ? b.Crewed?.Size ?? 0 : 0,
                     Smoke = working ? Smoke(sim, b, t) : null });
                 if (b.Pitch < 0) map.Tiles[b.TileId].Business = true; // a pitch is the village's square, not your acre
                 // A storm, the heat's midday or a frost morning keeps them inside (spec 034 §3.4); an open shop keeps its people out at night.

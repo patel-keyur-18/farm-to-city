@@ -168,7 +168,7 @@ namespace Sim.View.Views
             Fixed index = ctx.Sim.State.Market.PriceIndex;
             int days = ctx.Sim.Clock.DaysPerSeason;
             int size = (int)(id / 4 / 1000);
-            long value = line == "crew" ? CrewRules.SeasonWage(ctx.Sim, t, size) : t.IsMillTrade && line == "wage" ? BusinessRules.Wage(ctx.Sim, t) : line == "loan" ? (p.Loan > 0 ? p.Loan : BusinessBooks.MaxLoan(ctx.Sim, t)) : line == "interest" ? p.Interest : line == "cash" ? p.CashNeeded - p.Loan : line == "fees" ? p.Fees : line == "sales" ? p.Sales : line == "wheat" ? p.Wheat : line == "power" ? p.Power : line == "repairs" ? p.Repairs
+            long value = line == "crew" ? CrewRules.SeasonWage(ctx.Sim, t, size) : t.Crew != null && line == "wage" ? BusinessRules.Wage(ctx.Sim, t) : line == "loan" ? (p.Loan > 0 ? p.Loan : BusinessBooks.MaxLoan(ctx.Sim, t)) : line == "interest" ? p.Interest : line == "cash" ? p.CashNeeded - p.Loan : line == "fees" ? p.Fees : line == "sales" ? p.Sales : line == "wheat" ? p.Wheat : line == "power" ? p.Power : line == "repairs" ? p.Repairs
                 : line == "depreciation" ? p.Depreciation : line == "monsoon" ? p.Off : line == "wage" ? p.Wage : line == "rent" ? p.Rent : line == "profit" ? p.Profit : line == "cost" ? p.Cost : p.CashNeeded;
             RecipeDef first = t.ByRecipe ? BusinessRules.First(t, t.Products[0]) : null;
             string[] kl = ShopWords.KhataLoss(ctx);

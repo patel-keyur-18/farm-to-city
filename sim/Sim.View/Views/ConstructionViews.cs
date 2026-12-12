@@ -130,13 +130,15 @@ namespace Sim.View.Views
         {
             var s = ctx.Strings;
             vm.Rows.Add(new ConfirmRowVm(s.Get(nowKey), ctx.Fmt.Coins(now)));
+            (string Label, string Value)? firm = FirmSheets.CardLine(ctx, q); // one line about your firm, or why it is not building this (spec 038 G16)
+            if (firm != null) vm.Rows.Add(new ConfirmRowVm(firm.Value.Label, firm.Value.Value));
             if (q.KilnBricks > 0) // your own kiln's bricks at what they cost it (US-243), the rest from the trader
             {
                 vm.Rows.Add(new ConfirmRowVm(s.Get("build.cardKilnBricks", "n", ctx.Fmt.Integer(q.KilnBricks)), "− " + ctx.Fmt.Coins(q.KilnCost)));
                 vm.Rows.Add(new ConfirmRowVm(s.Get(q.KilnBricks == q.Bricks ? "build.cardKilnRest" : "build.cardKilnRestAll"), "− " + ctx.Fmt.Coins(q.Materials - q.KilnCost)));
             }
             else vm.Rows.Add(new ConfirmRowVm(s.Get("build.cardMaterials"), "− " + ctx.Fmt.Coins(q.Materials)));
-            vm.Rows.Add(new ConfirmRowVm(q.Gang ? s.Get("build.cardGang", "days", ctx.Fmt.Integer(q.MasonDays)) : s.Get("build.cardMasons", "days", ctx.Fmt.Integer(q.MasonDays), "n", ctx.Fmt.Integer(q.Masons.Count)), "− " + ctx.Fmt.Coins(q.MasonPay)));
+            vm.Rows.Add(new ConfirmRowVm(q.Firm ? s.Get("build.cardFirm", "days", ctx.Fmt.Integer(q.MasonDays)) : q.Gang ? s.Get("build.cardGang", "days", ctx.Fmt.Integer(q.MasonDays)) : s.Get("build.cardMasons", "days", ctx.Fmt.Integer(q.MasonDays), "n", ctx.Fmt.Integer(q.Masons.Count)), "− " + ctx.Fmt.Coins(q.MasonPay)));
             vm.Rows.Add(new ConfirmRowVm(s.Get(afterKey), ctx.Fmt.Coins(after), total: true));
         }
 

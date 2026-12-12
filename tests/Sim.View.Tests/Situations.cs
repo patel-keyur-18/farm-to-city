@@ -640,8 +640,26 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>A Town with a small construction firm on an estate plot, a foreman hired, parcel e1 bought and zoned, and a house built to sell on it (spec 038, US-305).</summary>
+        public static Simulation Firm()
+        {
+            Simulation sim = ViewKit.NewGame(landUses: true, options: new SimOptions { DevCommandsEnabled = true });
+            for (int i = 0; i < 4; i++) Ok(sim, new DebugNextEra());
+            SetCash(sim, 5_000_000_00);
+            Ok(sim, new BuyEstatePlot(T(sim), "est1"));
+            Ok(sim, new FoundBusiness(T(sim), "construction_firm", sim.Config.Game.Map.Parcels[sim.Config.Game.Map.IndexOfParcel("est1")].Tiles[0], 3_000_000_00, false));
+            Sim.Core.Business.Business b = sim.State.Businesses.Businesses.Last();
+            Hire(sim);
+            sim.AdvanceTo(b.ReadyAt + 3600);
+            Ok(sim, new BuyParcel(T(sim), "e1"));
+            int tile = sim.Config.Game.Map.Parcels[sim.Config.Game.Map.IndexOfParcel("e1")].Tiles[0];
+            Ok(sim, new ZoneParcel(T(sim), "e1"));
+            return sim;
+        }
+
         public static IEnumerable<Simulation> All()
         {
+            yield return Firm();
             yield return RiceMill();
             yield return Estate();
             yield return Rich();

@@ -213,6 +213,7 @@ namespace Sim.View.Views
                 ActionVm build = ActionVm.Checked(ctx, "buildPucca:" + (int)layout, s.Get("action.build"), null, ActionKind.Secondary, at => new BuildFamilyHouse(at, tileId, null, true, to));
                 vm.Lines.Add(new LineVm(s.Get(flats ? "buildHome.flats" : "buildHome.single"), value, NewWhy, tileId * 10L + (int)layout) { Action = blocked == null ? build : build.As(build.Label, blocked) });
             }
+            BuildToSellSheets.Section(ctx, vm, tileId, blocked == null, blocked); // with your firm open, a house a waiting family buys (spec 038 §3.5)
             return vm;
         }
 
