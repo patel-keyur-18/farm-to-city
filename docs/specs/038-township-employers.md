@@ -195,7 +195,7 @@ Events: `CrewChanged`, `MillSettled` (bought, sold, margin), `FirmSeasonClosed` 
 
 ## 7. UI
 
-Previewed as artifacts that look exactly like the game before any UI code: **Preview 9** the mill's founding card and sheet; **Preview 10** the firm's sheet; **Preview 11** the Build to sell card; **Preview 12** the hardware store.
+Previewed as artifacts that look exactly like the game before any UI code: **Preview 9** the mill's founding card and sheet; **Preview 10** the mill's pictures and goods icons (US-304.T5); **Preview 11** the firm's sheet; **Preview 12** the Build to sell card; **Preview 14** the hardware store (13 is the roads').
 
 ```
 +-- Rice and oil mill · medium --------------------------+
@@ -266,6 +266,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G11 How Rice and oil prices move (2026-12-11, Sprint 42 plan check) | A: Rice follows paddy's seasonal factor and mustard oil follows mustard's. With flat output prices a small mill at 75% paddy loses about 69,000 in Summer and "Buy only while it pays" does not stop it (each kg still pays before wages); following the crop it earns about 74,000, 55,000, 38,000 and 57,000 over Spring to Winter at base prices |
 | G12 Supermarket orders for Rice (2026-12-11, Sprint 42 plan check) | A: none. An order is filled from your store with that day's stock and sized from a crop's sowing; the mill sells its Rice itself, so such an order could never be filled. The wholesaler already takes all the mill's Rice |
 | G13 How much of your grain the mill takes (2026-12-11, Sprint 42 plan check) | A: the flour mill's setting, one for paddy and one for mustard (none, 500 kg, 2 t, all; default 500 kg), and neither mill ever takes grain a running forward contract still needs (the flour mill could today). Without a limit a small mill (20 t a day) empties your store on its first morning |
+| G14 Whole or part of a build from the firm's pool (2026-12-12, US-305 plan check) | A: a build takes **all** its mason-days from the pool or none; if the pool is short the build uses townspeople masons or the gang as today. One speed and one price a build; the card says how many mason-days the firm has left this season |
 
 **Settled by an earlier decision (not a gap):** the council gives your construction firm work **only by tender** (ADR 0226 §13: council contracts to your businesses only through a tender, disclosed; the treasury never buys from you outside one). Tenders are spec 041 (US-167, Sprint 45); until then council works use masons or the district's gang as today. G5's "the council hires the firm and pays a margin" is read this way.
 

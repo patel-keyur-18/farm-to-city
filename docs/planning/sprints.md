@@ -1484,7 +1484,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 **Carried in:** profile the Town ring's off-screen sprites on the device build (ADR 0229); the rice and oil mill's part of spec 036 AC-8 with US-304 (ADR 0232).
 
-**Order of work:** US-304 (sim and tests, Preview 9, UI, art, Editor) → the owner's review → US-305 (Previews 10 and 11) → review → US-306 (Preview 13) → review → the balance pass, the device checklist, the independent review and pull request. Specs 042 and 043 are written alongside, their gaps closed one per message. US-306's haulage and bus parts close with US-161 and US-307 (ADR 0236).
+**Order of work:** US-304 (sim and tests, Preview 9, UI, art, Editor) → the owner's review → US-305 (Previews 11 and 12) → review → US-306 (Preview 13) → review → the balance pass, the device checklist, the independent review and pull request. Specs 042 and 043 are written alongside, their gaps closed one per message. US-306's haulage and bus parts close with US-161 and US-307 (ADR 0236).
 
 **Sprint end checklist**
 
