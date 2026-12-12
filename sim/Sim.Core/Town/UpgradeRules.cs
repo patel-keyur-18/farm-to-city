@@ -135,7 +135,7 @@ namespace Sim.Core.Town
             if (!On(sim)) return CommandResult.Reject(RejectReason.NoTownship);
             Building b = sim.State.Land.Buildings.Find(x => x.Id == buildingId);
             if (b == null) return CommandResult.Reject(RejectReason.UnknownBuilding);
-            if (layout == HouseLayout.ShopHouse || b.Builders || !Check(sim, b, layout).Offered) return CommandResult.Reject(RejectReason.NotOffered);
+            if (layout == HouseLayout.ShopHouse || b.Builders || b.ForSale || !Check(sim, b, layout).Offered) return CommandResult.Reject(RejectReason.NotOffered);
             BuildQuote q = Quote(sim, BuildProject.Yours);
             long cost = q.Total;
             if (!sim.State.Ledger.CanAfford(cost)) return CommandResult.Reject(RejectReason.InsufficientFunds);

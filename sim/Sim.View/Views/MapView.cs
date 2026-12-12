@@ -997,7 +997,7 @@ namespace Sim.View.Views
                             HomeTile = b.TileId, HomeHut = b.Id, TileId = b.TileId });
                     continue;
                 }
-                if (!working || t.ByRecipe || t.IsKiln || t.IsTuition || t.IsMeals || hour < t.OpenHour || hour >= t.CloseHour || Sim.Core.Business.ShopRules.MillShare(sim, b) < Sim.Core.Maths.Fixed.FromRatio(1, 2)) continue; // most of the area grinds at the chakki: nobody waits; only a mill has grain to wait with (not the kiln, US-299)
+                if (!working || t.ByRecipe || t.IsKiln || t.IsTuition || t.IsMeals || t.IsFirm || hour < t.OpenHour || hour >= t.CloseHour || Sim.Core.Business.ShopRules.MillShare(sim, b) < Sim.Core.Maths.Fixed.FromRatio(1, 2)) continue; // most of the area grinds at the chakki: nobody waits; only a mill has grain to wait with (not the kiln, US-299)
                 if (MapIndoors.Rain(map.Weather)) continue; // nobody waits in the rain with grain
                 string[] looks = { "town_m", "town_f", "elder_m" };
                 for (int i = 0; i < looks.Length; i++)

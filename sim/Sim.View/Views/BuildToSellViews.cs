@@ -45,8 +45,6 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             BuildQuote q = ConstructionRules.Quote(sim, c.Pucca ? UpgradeDef.New : "family_house", BuildProject.Yours, 1);
             Parcel p = sim.State.Land.Parcels[sim.State.Land.Tiles[c.TileId].ParcelId];
-            vm.Subtitle = s.Get("buildToSell.cardSubtitle");
-            vm.Rows.Add(new ConfirmRowVm(s.Get("buildToSell.waiting"), ctx.Fmt.Integer(BuildToSellRules.Waiting(sim))));
             (string Label, string Value)? firm = FirmSheets.CardLine(ctx, q);
             if (firm != null) vm.Rows.Add(new ConfirmRowVm(firm.Value.Label, firm.Value.Value));
             vm.Rows.Add(new ConfirmRowVm(s.Get("buildToSell.cardCost"), ctx.Fmt.Coins(sim.State.Ledger.Cash - after.State.Ledger.Cash)));

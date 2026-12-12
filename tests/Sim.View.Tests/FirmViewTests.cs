@@ -70,10 +70,10 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             Business b = sim.State.Businesses.Businesses.Last();
             (string Label, string Value) line = FirmSheets.CardLine(ctx, ConstructionRules.Quote(sim, "family_house", BuildProject.Yours, 1)).Value;
-            Assert.That(line.Label, Is.EqualTo("Your construction firm"));
+            Assert.That(line.Label, Is.EqualTo("Your firm"));
             Assert.That(line.Value, Does.StartWith("builds this · 800 coins a mason-day"));
             b.Firm.PoolLeft = 12;
-            Assert.That(FirmSheets.CardLine(ctx, ConstructionRules.Quote(sim, "family_house", BuildProject.Yours, 1)).Value.Value, Is.EqualTo("12 of 20 mason-days left: townspeople masons build it"));
+            Assert.That(FirmSheets.CardLine(ctx, ConstructionRules.Quote(sim, "family_house", BuildProject.Yours, 1)).Value.Value, Is.EqualTo("12 of 20 mason-days left: masons build it"));
             Assert.That(FirmSheets.CardLine(ctx, ConstructionRules.Quote(sim, "family_house", BuildProject.Town, 1)), Is.Null, "the council's works never show it");
         }
 
@@ -100,7 +100,7 @@ namespace Sim.View.Tests
             int tile = sim.Config.Game.Map.Parcels[sim.Config.Game.Map.IndexOfParcel("e1")].Tiles[0];
             ConfirmCardVm card = ConfirmCards.For(ctx, new BuildToSell(sim.State.Clock.SimTime, tile));
             Assert.That(card.Title, Is.EqualTo("Build a house to sell?"));
-            Assert.That(card.Rows.Select(r => r.Label), Is.EqualTo(new[] { "Families waiting for a home now", "Your construction firm", "It costs you", "The land you give up", "It fetches about", "Cash after" }));
+            Assert.That(card.Rows.Select(r => r.Label), Is.EqualTo(new[] { "Your firm", "It costs you", "The land you give up", "It fetches about", "Cash after" }));
             Situations.Ok(sim, new BuildToSell(sim.State.Clock.SimTime, tile));
             for (int h = 0; h < 120 && !sim.State.Land.Buildings.Any(x => x.TileId == tile && x.ForSale); h++) sim.AdvanceTo(sim.State.Clock.SimTime + 3600); // until the firm has built it (and before a close could sell it)
             Building b = sim.State.Land.Buildings.Last(x => x.TileId == tile);
