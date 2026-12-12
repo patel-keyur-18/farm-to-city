@@ -4135,6 +4135,7 @@
   "mill.workers": "Workers",
   "mill.workersValue": "{posts} of {posts} working · {town} from your town",
   "mill.workersNone": "Not running",
+  "mill.workersOpens": "Wages start when it opens",
   "mill.workersUnpaid": "The crew's wages are unpaid: put cash in",
   "mill.yesterday": "Yesterday at 18:00",
   "mill.noDay": "The first day settles at 18:00",

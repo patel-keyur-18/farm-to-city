@@ -42,6 +42,32 @@ namespace Sim.View.Tests
             Assert.That(BusinessWords.Loan("self:s2:loan") && BusinessWords.Self("self:s2:loan"), Is.True);
         }
 
+        // Editor check (Sprint 42): a mill still being built is not "unpaid": wages start when it opens.
+        [Test]
+        public void BeingBuiltIsNotUnpaid()
+        {
+            Simulation sim = Situations.RiceMill();
+            Business old = sim.State.Businesses.Businesses.Last();
+            Situations.Ok(sim, new CloseBusiness(Situations.T(sim), old.Id));
+            Situations.Ok(sim, new FoundBusiness(Situations.T(sim), "rice_oil_mill", old.TileId, 3_000_000_00, false));
+            Business b = sim.State.Businesses.Businesses.Last();
+            Assert.That(b.Status, Is.EqualTo(BusinessStatus.Building));
+            LineVm workers = BusinessSheet.Build(ViewKit2.Context(sim), b.Id).Lines.Single(l => l.Label == "Workers");
+            Assert.That(workers.Note, Is.Null.Or.Not.Contain("unpaid"), "no warning about wages before it opens");
+            Assert.That(workers.Value, Does.Contain("opens"));
+        }
+
+        // Editor check (Sprint 42): once you press Enlarge, the Size row says what is being built.
+        [Test]
+        public void SizeRowSaysItIsGrowing()
+        {
+            Simulation sim = Situations.RiceMill();
+            Business b = sim.State.Businesses.Businesses.Last();
+            Situations.Ok(sim, new EnlargeBusiness(Situations.T(sim), b.Id, 1));
+            LineVm size = BusinessSheet.Build(ViewKit2.Context(sim), b.Id, "settings").Lines.Single(l => l.Label == "Size");
+            Assert.That(size.Note, Does.Contain("Making it medium"));
+        }
+
         [Test]
         public void TodayShowsYesterdaysSettlement()
         {

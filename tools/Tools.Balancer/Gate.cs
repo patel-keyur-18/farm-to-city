@@ -1140,6 +1140,8 @@ namespace Tools.Balancer
             public string Bot;
             public int Seeds, LoansTaken, BankLoans, Foreclosures, SeedsForeclosed, SeedsDefaulted, DefaultedNotForeclosed;
             public double MedianScoreAtEnd;
+            /// <summary>The median score of the runs that defaulted: the score is bimodal (defaulters low, the rest high), so the median of all runs flips as the defaulting share crosses a half.</summary>
+            public double DefaulterScoreAtEnd;
         }
 
         /// <summary>What a debt stress bot did over <paramref name="seasons"/> seasons on each seed.</summary>
@@ -1160,6 +1162,8 @@ namespace Tools.Balancer
                 if (defaulted && c.Foreclosures == 0) a.DefaultedNotForeclosed++;
             }
             a.MedianScoreAtEnd = Median(runs.Select(r => (double)r.Sim.State.Credit.Score));
+            var low = runs.Where(r => r.Sim.State.Credit.History.Exists(h => h.Reason == "score.default")).Select(r => (double)r.Sim.State.Credit.Score).ToList();
+            a.DefaulterScoreAtEnd = low.Count == 0 ? 0 : Median(low);
             return a;
         }
 

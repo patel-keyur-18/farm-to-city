@@ -28,9 +28,9 @@ namespace Sim.View.Tests
             return ViewKit.NewGame(seed: seed, edit: (f, j) => f == "start.json" ? j.Replace("\"startingCash\": 20000", "\"startingCash\": 2000000") : j);
         }
 
-        private static void Ok(Simulation sim, Command c) { Assert.That(sim.Execute(c).Accepted, Is.True, c.GetType().Name + " " + sim.Preview(c).Reason); }
+        internal static void Ok(Simulation sim, Command c) { Assert.That(sim.Execute(c).Accepted, Is.True, c.GetType().Name + " " + sim.Preview(c).Reason); }
 
-        private static long T(Simulation sim) { return sim.State.Clock.SimTime; }
+        internal static long T(Simulation sim) { return sim.State.Clock.SimTime; }
 
         /// <summary>Potato on the well acres, a garden bed, a mango, a hut and a hand with an order.</summary>
         public static Simulation Growing()

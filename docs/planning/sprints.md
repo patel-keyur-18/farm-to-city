@@ -1468,7 +1468,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 42 · 30 Dec 2026 – 5 Jan 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** Started 2026-12-11; the plan check done (four gaps, ADR 0236); US-304 under way
+- **Status:** Started 2026-12-11; the plan check done (four gaps, ADR 0236); US-304 built and Editor-checked, waiting for the owner's review
 - **Branch:** `sprint/42-employers-and-roads`, from `main` after PR #55 (`499e1c96`)
 - **Goal:** The rice and oil mill (US-304) and the construction firm (US-305), the Township's employers; roads between areas, petitions, upkeep and wear (US-306).
 - **Points:** 27 (US-304 re-pointed from 8 to 11 by spec 038)
@@ -1478,7 +1478,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-304 | The rice and oil mill | [F12.8](features/F12.8-town-businesses.md) | 11 | Must | To do |
+| US-304 | The rice and oil mill | [F12.8](features/F12.8-town-businesses.md) | 11 | Must | Review |
 | US-305 | The construction firm | [F12.8](features/F12.8-town-businesses.md) | 8 | Must | To do |
 | US-306 | Roads between areas: petitions, upkeep, renewal and wear | [F15.5](features/F15.5-roads-highway-and-hills.md) | 8 | Must | To do |
 
