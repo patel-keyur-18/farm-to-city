@@ -59,7 +59,7 @@ namespace Sim.Content
                 JObject t = Object(tokens[i], p);
                 OnlyFields(t, p, "id", "nameKey", "era", "building", "equipment", "buildHours", "worker", "workerSkill", "wage", "kgPerHour", "powerPerKg", "repairsShare",
                     "openHour", "closeHour", "fee", "ownPerDay", "input", "outputs", "recipes", "shops", "takesMilk", "neighbourMilkPremium",
-                    "use", "needs", "kind", "pitchBuilding", "capacityPerHour", "goods", "cup", "good", "kiln", "tuition", "meals", "crew", "millTrade");
+                    "use", "needs", "kind", "pitchBuilding", "capacityPerHour", "goods", "cup", "good", "kiln", "tuition", "meals", "crew", "millTrade", "firm");
                 var x = new BusinessTypeDef { Id = UniqueId(t, p, types.ConvertAll(y => y.Id)), NameKey = String(Required(t, p, "nameKey"), p + ".nameKey") };
                 string era = String(Required(t, p, "era"), p + ".era");
                 x.Era = -1;
@@ -120,6 +120,22 @@ namespace Sim.Content
                     x.CloseHour = BoundedInt(t, p, "closeHour", x.OpenHour + 1, 24);
                     x.Fee = Fixed.One; // the villagers' fee as a share of the usual one
                     x.OwnPerDay = (Bounded(t, p, "ownPerDay", "0", "100000") * Fixed.FromInt(1000)).RoundToLong();
+                    types.Add(x);
+                    continue;
+                }
+                if (t["firm"] != null)
+                {
+                    if (t["recipes"] != null || t["input"] != null || t["outputs"] != null || t["kind"] != null || t["millTrade"] != null) throw new ContentException(p + ".firm", "the construction firm sells mason-days: no recipes, input, outputs, shop kind or mill");
+                    x.Crew = Crew(t, p, x);
+                    x.Firm = Firm(t, p);
+                    x.Input = -1;
+                    x.Outputs = new List<BusinessOutput>().AsReadOnly();
+                    x.GramsPerHour = 0;
+                    x.PowerPerKg = Fixed.Zero;
+                    x.RepairsShare = Bounded(t, p, "repairsShare", "0", "1");
+                    x.OpenHour = BoundedInt(t, p, "openHour", 0, 23);
+                    x.CloseHour = BoundedInt(t, p, "closeHour", x.OpenHour + 1, 24);
+                    x.Fee = Fixed.One;
                     types.Add(x);
                     continue;
                 }
@@ -206,6 +222,22 @@ namespace Sim.Content
             x.BuildingValue = sizes[0].BuildingValue;
             x.EquipmentValue = sizes[0].EquipmentValue;
             return new CrewDef { PostWage = Money(Required(c, cp, "postWage"), cp + ".postWage"), Sizes = sizes.AsReadOnly() };
+        }
+
+        private static FirmDef Firm(JObject t, string p)
+        {
+            string fp = p + ".firm";
+            JObject f = Object(t["firm"], fp);
+            OnlyFields(f, fp, "rates", "speed");
+            JObject r = Object(Required(f, fp, "rates"), fp + ".rates");
+            OnlyFields(r, fp + ".rates", "own", "builders", "outside");
+            return new FirmDef
+            {
+                RateOwn = Money(Required(r, fp + ".rates", "own"), fp + ".rates.own"),
+                RateBuilders = Money(Required(r, fp + ".rates", "builders"), fp + ".rates.builders"),
+                RateOutside = Money(Required(r, fp + ".rates", "outside"), fp + ".rates.outside"),
+                Speed = BoundedInt(f, fp, "speed", 1, 10),
+            };
         }
 
         private static MillTradeDef MillTrade(JObject t, string p, MarketDefs market)

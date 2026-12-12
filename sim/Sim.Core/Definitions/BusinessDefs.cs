@@ -144,10 +144,26 @@ namespace Sim.Core.Definitions
         public int DefaultShare { get; internal set; }
     }
 
+    /// <summary>The construction firm (spec 038 §3.4): what a mason-day earns it from your builds, the town's builders and outside contracts (1/100 coin, before the price index).</summary>
+    public sealed class FirmDef
+    {
+        public long RateOwn { get; internal set; }
+        public long RateBuilders { get; internal set; }
+        public long RateOutside { get; internal set; }
+
+        /// <summary>How many times faster than a mason's hours a build the firm takes goes (3).</summary>
+        public int Speed { get; internal set; }
+    }
+
     public sealed class BusinessTypeDef
     {
         public string Id { get; internal set; }
         public string NameKey { get; internal set; }
+
+        /// <summary>The construction firm's numbers (spec 038 §3.4), or null.</summary>
+        public FirmDef Firm { get; internal set; }
+
+        public bool IsFirm { get { return Firm != null; } }
 
         /// <summary>The era it unlocks in (an index into the eras).</summary>
         public int Era { get; internal set; }

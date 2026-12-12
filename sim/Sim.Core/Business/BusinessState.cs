@@ -412,6 +412,9 @@ namespace Sim.Core.Business
         /// <summary>A crewed business's size, crew and day (spec 038, save schema 31), or null.</summary>
         public CrewState Crewed { get; internal set; }
 
+        /// <summary>The construction firm's pool and season (spec 038 §3.4), or null.</summary>
+        public FirmState Firm { get; internal set; }
+
         private bool TuitionUsed { get { return Pupils.Count > 0 || CohortPupils != 0 || TuitionFees != 0; } }
 
         private bool KilnUsed { get { return Yard != 0 || YardCost != 0 || KilnMade != 0 || KilnToBuilds != 0 || KilnSold != 0 || KilnSeason != 0; } }
@@ -432,6 +435,7 @@ namespace Sim.Core.Business
             c.Stakes = Stakes.ConvertAll(x => x.Clone());
             c.Pupils = new List<long>(Pupils);
             c.Crewed = Crewed?.Clone();
+            c.Firm = Firm?.Clone();
             c.Credit = Credit.ConvertAll(x => x.Clone());
             return c;
         }
@@ -527,6 +531,11 @@ namespace Sim.Core.Business
             {
                 h.WriteBool(Crewed != null);
                 Crewed?.WriteTo(h);
+            }
+            if (h.Hashing ? Firm != null : !(h is SaveWriter f32 && f32.Schema < FirmState.Schema)) // schema 32; hashed once a firm exists
+            {
+                h.WriteBool(Firm != null);
+                Firm?.WriteTo(h);
             }
         }
 
@@ -633,6 +642,7 @@ namespace Sim.Core.Business
                 }
             }
             if (r.Schema >= CrewState.Schema && r.ReadBool()) b.Crewed = CrewState.ReadFrom(r);
+            if (r.Schema >= FirmState.Schema && r.ReadBool()) b.Firm = FirmState.ReadFrom(r);
             return b;
         }
     }

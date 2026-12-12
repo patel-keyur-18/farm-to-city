@@ -148,6 +148,19 @@
         { "input": "rice",    "outputs": { "rice_milled": 0.67, "bran": 0.08 },     "powerPerKg": 0.7, "fee": 2, "areaKgPerPersonPerDay": 0.3 },
         { "input": "mustard", "outputs": { "mustard_oil": 0.36, "oil_cake": 0.62 }, "powerPerKg": 1.0, "fee": 4, "areaKgPerPersonPerDay": 0.05 }
       ] }
+    },
+    {
+      "id": "construction_firm", "nameKey": "business.construction_firm", "era": "township", "use": "industrial", "needs": ["road", "water"],
+      "building": { "value": 120000, "lifeSeasons": 80 },
+      "equipment": { "value": 180000, "lifeSeasons": 40 },
+      "buildHours": 36, "worker": "foreman", "workerSkill": "crafting", "wage": 36000, "repairsShare": 0.02,
+      "openHour": 7, "closeHour": 17,
+      "crew": { "postWage": 27000, "sizes": [
+        { "posts": 6,  "masonDays": 240, "building": 120000, "equipment": 180000 },
+        { "posts": 12, "masonDays": 480, "building": 220000, "equipment": 330000 },
+        { "posts": 20, "masonDays": 800, "building": 360000, "equipment": 540000 }
+      ] },
+      "firm": { "speed": 3, "rates": { "own": 800, "builders": 1250, "outside": 850 } }
     }
   ]
 }

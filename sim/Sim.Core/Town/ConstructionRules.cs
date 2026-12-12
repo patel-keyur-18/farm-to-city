@@ -32,7 +32,12 @@ namespace Sim.Core.Town
         /// <summary>The masons' part: at 1,000 a mason-day, or the district's gang at one and a half times.</summary>
         public long MasonPay { get; internal set; }
         public List<long> Masons { get; internal set; } = new List<long>();
-        public bool Gang { get { return Masons.Count == 0; } }
+        public bool Gang { get { return Masons.Count == 0 && !Firm; } }
+
+        /// <summary>Your construction firm takes it (spec 038 §3.4): its mason-days from the pool, paid to the firm, a third of the hours. <see cref="FirmWhy"/> says why it does not.</summary>
+        public bool Firm { get; internal set; }
+        public Sim.Core.Business.FirmWhy FirmWhy { get; internal set; }
+        public long FirmLeft { get; internal set; }
         public int Hours { get; internal set; }
         public long Total { get { return Materials + MasonPay; } }
     }
@@ -144,7 +149,7 @@ namespace Sim.Core.Town
         // ---- the quote ----
 
         /// <summary>The price and time of starting <paramref name="kindId"/> now. Builders pay nothing to anyone's ledger and build in the gang's hours.</summary>
-        public static BuildQuote Quote(Simulation sim, string kindId, int owner, int units)
+        public static BuildQuote Quote(Simulation sim, string kindId, int owner, int units, bool firm = true)
         {
             ConstructionDef d = Def(sim);
             BuildKindDef k = d.Kind(kindId);
@@ -155,6 +160,19 @@ namespace Sim.Core.Town
                 q.KilnCost = KilnRules.CostOf(sim, q.KilnBricks);
             }
             q.Materials = MarketRules.Indexed(sim, (q.Bricks - q.KilnBricks) * d.BrickPrice + q.Cement * d.CementPrice + q.Timber * d.TimberPrice) + q.KilnCost;
+            if (firm && sim.State.Businesses != null)
+            {
+                Sim.Core.Business.FirmOffer offer = Sim.Core.Business.FirmRules.Offer(sim, owner, q.MasonDays);
+                q.FirmWhy = offer.Why;
+                q.FirmLeft = offer.PoolLeft;
+                if (offer.Why == Sim.Core.Business.FirmWhy.Takes)
+                {
+                    q.Firm = true;
+                    q.MasonPay = offer.Pay;
+                    q.Hours = (k.Hours + offer.Speed - 1) / offer.Speed;
+                    return q;
+                }
+            }
             if (owner == BuildProject.Builders)
             {
                 q.Hours = (int)(Fixed.FromInt(k.Hours) * d.GangHours).RoundToLong();
@@ -250,10 +268,11 @@ namespace Sim.Core.Town
             TownshipState s = sim.State.Township;
             var p = new BuildProject
             {
-                Id = ++s.NextProjectId, Kind = kindId, Owner = owner, Tile = tile, Parcel = parcel, Units = units, House = house, Paid = paid, MasonPay = q.Gang ? 0 : q.MasonPay,
+                Id = ++s.NextProjectId, Kind = kindId, Owner = owner, Tile = tile, Parcel = parcel, Units = units, House = house, Paid = paid, MasonPay = q.Gang || q.Firm ? 0 : q.MasonPay, ByFirm = q.Firm,
                 Masons = new List<long>(q.Masons), Hours = q.Hours, Layout = layout,
             };
             s.Projects.Add(p);
+            if (q.Firm) Sim.Core.Business.FirmRules.Serve(sim, p, q);
             if (q.KilnBricks > 0) // the bricks come from your yard now, and your kiln is paid what they cost it
             {
                 KilnRules.TakeForBuild(sim, q.KilnBricks);

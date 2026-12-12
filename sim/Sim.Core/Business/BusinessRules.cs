@@ -143,6 +143,7 @@ namespace Sim.Core.Business
             if (t.IsShop) return ShopRules.Projected(sim, t, runYourself, loan, pitch, tile);
             if (t.IsKiln) return KilnRules.Projected(sim, t, runYourself, loan);
             if (t.IsMillTrade) return MillTradeRules.Projected(sim, t, runYourself, loan, size);
+            if (t.IsFirm) return FirmRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsTuition) return TuitionRules.Projected(sim, t, runYourself, loan);
             if (t.ByRecipe) return ProjectedByRecipe(sim, t, runYourself, loan, mix ?? DefaultMix(sim, t), ownPerDay);
             int days = sim.Clock.DaysPerSeason;
@@ -477,6 +478,7 @@ namespace Sim.Core.Business
             string reference = "business:" + b.Id;
             sim.State.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.InvestmentInBusinesses, capital), new Posting(Account.Cash, -capital));
             b.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.Cash, capital), new Posting(Account.OwnersCapital, -capital));
+            if (t.IsFirm) b.Firm = new FirmState();
             if (t.Crew != null)
                 b.Crewed = new CrewState { Size = size, Share = t.MillTrade?.DefaultShare ?? 0, ShareToday = t.MillTrade?.DefaultShare ?? 0, OwnSecondPerDay = ownPerDay };
             if (first != null) ExitRules.StartAs(b, first); // its settings start as the first one's, its books and its manager its own
@@ -553,6 +555,7 @@ namespace Sim.Core.Business
                 if (b == null || b.Status != BusinessStatus.Building) return;
                 b.Status = BusinessStatus.Open;
                 if (b.Crewed != null) CrewRules.Fill(sim, b); // its crew at once (spec 038 §3.1)
+                FirmRules.Opened(sim, b); // a construction firm's season of mason-days
                 TuitionRules.Opened(sim, b); // a tuition centre's first pupils, at once
                 sim.Emit(new BusinessOpened(sim.State.Clock.SimTime, b.Id, b.Worker, b.WorkerCitizen));
             }
@@ -739,6 +742,7 @@ namespace Sim.Core.Business
                 BusinessBooks.Sweep(sim, b);
                 return;
             }
+            if (t.IsFirm) { BusinessBooks.Sweep(sim, b); return; } // its work is the builds' (ConstructionRules), paid when they start
             if (t.IsMillTrade)
             {
                 MillTradeRules.Work(sim, b, t, hour);
@@ -1299,6 +1303,7 @@ namespace Sim.Core.Business
                         HrRules.Repute(sim, sim.Config.Game.People.Reputation.Lapse);
                     }
                 }
+                FirmRules.Close(sim, b); // the firm's leftover mason-days go to outside contracts, then its pool refills (spec 038 §3.4)
                 if (b.Status == BusinessStatus.Open && b.Crewed != null) CrewRules.Renew(sim, b); // the crew's new season, upfront (spec 038 §3.1)
                 if (b.Status == BusinessStatus.Open)
                 {

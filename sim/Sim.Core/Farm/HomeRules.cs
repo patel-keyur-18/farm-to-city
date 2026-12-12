@@ -132,7 +132,7 @@ namespace Sim.Core.Farm
             var q = new HomeQuote { Step = step, Hours = step.BuildHours };
             if (step.IsProject)
             {
-                q.Build = ConstructionRules.Quote(sim, step.Project, BuildProject.Yours, 1);
+                q.Build = ConstructionRules.Quote(sim, step.Project, BuildProject.Yours, 1, firm: false); // the founder's home is not the firm's work (US-305)
                 q.Cost = q.Build.Total;
                 q.Hours = q.Build.Hours;
                 q.KilnBricks = q.Build.KilnBricks;
