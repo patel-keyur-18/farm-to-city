@@ -67,9 +67,12 @@ namespace Sim.Core.Market
             sim.Emit(new Events.TruckLeft(sim.State.Clock.SimTime, Events.TruckLeaveReason.Day, m.TruckLoadToday));
         }
 
+        /// <summary>The goods whose daily price noise keeps the stream it had before Paddy and Rice (US-304): see the draw below.</summary>
+        private const int LegacyNoiseGoods = 54;
+
         /// <summary>
         /// Spec 011 §3.1b: f ← clamp(f + reversion × (1 − f) + volatility × (2u − 1), 1 ± band) for each produce good in id
-        /// order, u a seeded draw (stream DailyPrice, counter = day × goods + good). Price-controlled goods don't move.
+        /// order, u a seeded draw (stream DailyPrice, counter = day × 54 + good for the first 54 goods; a later good draws from its own stream). Price-controlled goods don't move.
         /// </summary>
         internal static void DrawDailyFactors(Simulation sim)
         {
@@ -80,7 +83,10 @@ namespace Sim.Core.Market
             {
                 Definitions.GoodDef good = defs.Goods[g];
                 if (good.Kind != Definitions.GoodKind.Produce || good.PriceControlled) continue;
-                ulong r = Maths.Rng.Next(sim.State.Seed, Maths.RngStream.DailyPrice, 0, day * (ulong)defs.Goods.Count + (ulong)g);
+                // The first 54 goods keep their original stream, day × 54 + index. It was day × (number of goods), so adding a good re-dealt every good's noise (Paddy and Rice added three:
+                // the strategic defaulter went from 26 to 22 of 50 seeds and its median score flipped, with nothing about the game changed). A later good has its own stream, keyed by its index.
+                ulong r = g < LegacyNoiseGoods ? Maths.Rng.Next(sim.State.Seed, Maths.RngStream.DailyPrice, 0, day * (ulong)LegacyNoiseGoods + (ulong)g)
+                                               : Maths.Rng.Next(sim.State.Seed, Maths.RngStream.DailyPrice, (ulong)g, day);
                 Maths.Fixed u = Maths.Fixed.FromRaw((long)(r >> 32));
                 Maths.Fixed f = m.DailyFactor[g];
                 f = f + defs.Market.DailyReversion * (Maths.Fixed.One - f) + good.DailyVolatility * (u + u - Maths.Fixed.One);

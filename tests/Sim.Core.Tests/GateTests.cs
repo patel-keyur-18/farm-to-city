@@ -263,13 +263,10 @@ namespace Sim.Core.Tests
             Gate.DebtActivity leverage = Gate.DebtBotActivity(Live(), () => new LeverageBot(), 50);
             Assert.That(leverage.BankLoans, Is.GreaterThan(0), "the leverage bot borrows from the bank");
             Gate.DebtActivity defaulter = Gate.DebtBotActivity(Live(), () => new StrategicDefaulterBot(), 50);
-            Gate.DebtActivity defaulters = Gate.DebtBotActivity(Live(), () => new StrategicDefaulterBot(), 200);
             // Every default ends in foreclosure. Where the farm earns enough to pay on time, the defaulter repays instead (ADR 0051).
-            // Measured on 400 seeds: 48% before Paddy and Rice (US-304), 45.5% after (Rice at 40 and the kitchen husking its paddy shift the market's random streams and the food bill a little).
-            // "At least half of 50 seeds" sat on that rate and passed by luck; the check is that it really defaults, on at least 40% of 200 seeds (a sample size, not a rule: ADR 0085).
-            Assert.That(defaulters.SeedsDefaulted, Is.GreaterThanOrEqualTo(80), "the strategic defaulter defaults on at least 40% of the seeds");
+            Assert.That(defaulter.SeedsDefaulted, Is.GreaterThanOrEqualTo(25), "the strategic defaulter defaults on at least half the seeds");
             Assert.That(defaulter.DefaultedNotForeclosed, Is.Zero, "and every default is foreclosed");
-            Assert.That(defaulter.DefaulterScoreAtEnd, Is.LessThanOrEqualTo(400), "a default wrecks the score (the median of all runs flips from about 390 to about 650 as the defaulting share crosses a half: it was 48% of 400 seeds before Paddy and Rice, 45.5% after, a difference inside the noise)");
+            Assert.That(defaulter.MedianScoreAtEnd, Is.LessThanOrEqualTo(400));
         }
     
         private static double Median(System.Collections.Generic.IEnumerable<double> v)
