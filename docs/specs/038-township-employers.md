@@ -267,8 +267,8 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G12 Supermarket orders for Rice (2026-12-11, Sprint 42 plan check) | A: none. An order is filled from your store with that day's stock and sized from a crop's sowing; the mill sells its Rice itself, so such an order could never be filled. The wholesaler already takes all the mill's Rice |
 | G13 How much of your grain the mill takes (2026-12-11, Sprint 42 plan check) | A: the flour mill's setting, one for paddy and one for mustard (none, 500 kg, 2 t, all; default 500 kg), and neither mill ever takes grain a running forward contract still needs (the flour mill could today). Without a limit a small mill (20 t a day) empties your store on its first morning |
 | G14 Whole or part of a build from the firm's pool (2026-12-12, US-305 plan check) | A: a build takes **all** its mason-days from the pool or none; if the pool is short the build uses townspeople masons or the gang as today. One speed and one price a build; the card says how many mason-days the firm has left this season |
-
 | G15 A cancelled build the firm took (2026-12-12, US-305 plan check) | A: the firm keeps what it was paid and the pool days stay spent; it reserved the crew when the work started. No refund path, no postings pulled back from a business's books |
+
 **Settled by an earlier decision (not a gap):** the council gives your construction firm work **only by tender** (ADR 0226 §13: council contracts to your businesses only through a tender, disclosed; the treasury never buys from you outside one). Tenders are spec 041 (US-167, Sprint 45); until then council works use masons or the district's gang as today. G5's "the council hires the firm and pays a margin" is read this way.
 
 **Open (set when building):** the previews; the content figures where the bots miss a target.
