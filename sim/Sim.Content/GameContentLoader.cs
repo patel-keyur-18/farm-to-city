@@ -67,6 +67,7 @@ namespace Sim.Content
                 if (onboarding != null && System.Linq.Enumerable.Any(onboarding.Eras, e => e.Id == "township")) game.Treasury = LoadTreasury(read("treasury.json"), onboarding);
                 if (game.Treasury != null) CheckTaxGuard(game.Treasury.Taxes, buildings, population);
                 if (game.Treasury != null) game.Township = LoadTownship(read("township.json"), market.Region, map, buildings, onboarding, game.Treasury, market); // the Township's road comes with the treasury (spec 023 §4)
+                if (game.Township != null) game.Roads = LoadRoads(read("roads.json"), map, game.Treasury); // the six named roads (spec 039)
                 if (game.Township != null && game.Home != null) CheckHomeProjects(game.Home, game.Township);
                 if (game.Township != null) game.Town = LoadTown(read("town.json")); // land uses and the town plan from the Township (spec 036)
                 if (game.Township != null) game.Events = LoadEvents(read("events.json")); // events start at the Township (spec 027)

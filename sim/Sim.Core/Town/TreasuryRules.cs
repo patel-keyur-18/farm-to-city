@@ -174,6 +174,8 @@ namespace Sim.Core.Town
                 case Definitions.LineAmount.DoctorAllowance: baseAmount = d.DoctorAllowance; break;
                 case Definitions.LineAmount.SchoolUpkeep: return SchoolRules.Upkeep(sim);
                 case Definitions.LineAmount.Policy: return PolicyRules.Cost(sim, (PolicyId)line.Policy);
+                case Definitions.LineAmount.RoadUpkeep: return RoadWayRules.Upkeep(sim, RoadWayRules.WayOf(sim, line));
+                case Definitions.LineAmount.RoadRenewal: return RoadWayRules.RenewalCost(sim, RoadWayRules.WayOf(sim, line));
                 default: baseAmount = line.Amount; break;
             }
             long amount = MarketRules.Indexed(sim, baseAmount);
@@ -194,6 +196,8 @@ namespace Sim.Core.Town
                 case LineRequires.CivicBuilt: return CivicRules.Built(sim, line.Civic);
                 case LineRequires.UtilityBuilt: return UtilityRules.LineOn(sim, line.Utility);
                 case LineRequires.CivicStaffed: return CivicRules.Staffed(sim, line.Civic) && CivicRules.Post(sim, line.Civic).Status == PostStatus.InPost;
+                case LineRequires.RoadPaved: return RoadWayRules.UpkeepOn(sim, RoadWayRules.WayOf(sim, line));
+                case LineRequires.RoadRenewal: return RoadWayRules.RenewalOn(sim, RoadWayRules.WayOf(sim, line));
                 default: return true;
             }
         }
@@ -210,6 +214,7 @@ namespace Sim.Core.Town
             return sum;
         }
 
+        private const int RoadsDepartment = 3;
         private const int HealthDept = 1;
         private const int EducationDept = 2; // the third department, in payment order (spec 021 §3.4)
 
@@ -435,7 +440,9 @@ namespace Sim.Core.Town
                 for (int dept = 0; dept < TreasuryState.Departments; dept++)
                 {
                     long room = pass == 1 ? Math.Min(needs[dept], s.Budget[dept]) : long.MaxValue;
-                    foreach (int i in InPayOrder(d, dept))
+                    IEnumerable<int> order = InPayOrder(d, dept);
+                    if (dept == RoadsDepartment) order = RoadWayRules.InPayOrder(sim, d, order); // a renewal overdue longest is paid first (spec 039 §3.2)
+                    foreach (int i in order)
                     {
                         if (room <= 0 || ledger.Cash <= 0) break;
                         long want = amounts[i] - paid[i];
@@ -450,13 +457,14 @@ namespace Sim.Core.Town
 
             CivicRules.NotePaid(sim, amounts, paid); // spec 023 §3.7: the wages reach the old village; an unpaid post falls vacant
             UtilityRules.NotePaid(sim, paid); // spec 025 §3.1: the collector's wage
+            RoadWayRules.AtClose(sim, amounts, paid); // spec 039 §3.2: a road whose upkeep or renewal went unpaid wears a step; a paid renewal resurfaces it
 
             // The policies move on: paid ones start or go on, unpaid ones pause, repealed ones end (spec 022 §3.6); an ended one leaves its budget.
             var fullyPaid = new bool[PolicyState.Count];
             for (int i = 0; i < n; i++) if (d.Lines[i].Policy >= 0) fullyPaid[d.Lines[i].Policy] = LineActive(sim, d.Lines[i]) && paid[i] >= amounts[i];
             PolicyRules.AtClose(sim, fullyPaid);
             for (int i = 0; i < n; i++)
-                if ((d.Lines[i].Policy >= 0 || d.Lines[i].Utility >= 0) && s.Seen(d.Lines[i].Id) && !LineActive(sim, d.Lines[i]))
+                if ((d.Lines[i].Policy >= 0 || d.Lines[i].Utility >= 0 || d.Lines[i].RoadId != null) && s.Seen(d.Lines[i].Id) && !LineActive(sim, d.Lines[i]))
                 {
                     s.SetSeen(d.Lines[i].Id, false);
                     int dp = d.Lines[i].Department;
@@ -541,6 +549,7 @@ namespace Sim.Core.Town
         internal static void Hourly(Simulation sim)
         {
             if (!IsOpen(sim)) return;
+            RoadWayRules.Mend(sim); // the main road's clock starts when the link road is built, the estate road comes paved with the Town (spec 039 §3.1)
             TreasuryState s = State(sim);
             long season = sim.Clock.SecondsPerSeason;
             if (season - sim.State.Clock.SimTime % season > Definitions.ClockDef.SecondsPerDay) return;

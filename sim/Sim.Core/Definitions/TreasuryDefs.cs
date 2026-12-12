@@ -17,6 +17,12 @@ namespace Sim.Core.Definitions
 
         /// <summary>A policy's cost a season (spec 022 §3.5), from <see cref="LineDef.Policy"/>.</summary>
         Policy = 4,
+
+        /// <summary>A named road's routine upkeep a season (spec 039 §3.2), from <see cref="LineDef.RoadId"/>.</summary>
+        RoadUpkeep = 5,
+
+        /// <summary>A named road's renewal: its open acres × the renewal an acre.</summary>
+        RoadRenewal = 6,
     }
 
     /// <summary>When a line exists (spec 021 §3.4's "Opens with").</summary>
@@ -46,6 +52,12 @@ namespace Sim.Core.Definitions
 
         /// <summary>While a utility stands and works (spec 025 §3.1): its upkeep, fuel or collector's wage.</summary>
         UtilityBuilt = 8,
+
+        /// <summary>While a named road is paved (spec 039 §3.2): its upkeep.</summary>
+        RoadPaved = 9,
+
+        /// <summary>From the season before a named road's renewal falls due until it is paid (spec 039 §3.2).</summary>
+        RoadRenewal = 10,
     }
 
     /// <summary>One of the seven departments, in the order they are paid (spec 021 §3.4, spec 022 §3.5).</summary>
@@ -82,8 +94,12 @@ namespace Sim.Core.Definitions
         /// <summary>The utility a <see cref="LineRequires.UtilityBuilt"/> line belongs to (an index of <see cref="UtilityDef"/>), else -1.</summary>
         public int Utility { get; }
 
-        public LineDef(string id, int department, bool wage, LineAmount source, long amount, LineRequires requires, int policy = -1, int civic = -1, int utility = -1)
+        /// <summary>The named road (<c>roads.json</c>) a road line belongs to, or null.</summary>
+        public string RoadId { get; }
+
+        public LineDef(string id, int department, bool wage, LineAmount source, long amount, LineRequires requires, int policy = -1, int civic = -1, int utility = -1, string roadId = null)
         {
+            RoadId = roadId;
             Utility = utility;
             Civic = civic;
             Policy = policy;

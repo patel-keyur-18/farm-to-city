@@ -205,7 +205,7 @@ namespace Sim.Content
             {
                 string ip = Join(kp, i.ToString());
                 JObject k = Object(ka[i], ip);
-                OnlyFields(k, ip, "id", "work", "bricks", "cement", "timber", "masonDays", "hours");
+                OnlyFields(k, ip, "id", "work", "bricks", "cement", "timber", "masonDays", "hours", "hoursPerUnit");
                 string work = k["work"] == null ? null : String(k["work"], Join(ip, "work"));
                 if (work != null)
                 {
@@ -217,6 +217,7 @@ namespace Sim.Content
                 {
                     Id = String(Required(k, ip, "id"), Join(ip, "id")), Work = work, Bricks = BoundedInt(k, ip, "bricks", 0, 100000), Cement = BoundedInt(k, ip, "cement", 0, 10000),
                     Timber = BoundedInt(k, ip, "timber", 0, 10000), MasonDays = BoundedInt(k, ip, "masonDays", 1, 1000), Hours = BoundedInt(k, ip, "hours", 1, 24 * 30),
+                    HoursPerUnit = k["hoursPerUnit"] == null ? 0 : BoundedInt(k, ip, "hoursPerUnit", 1, 24 * 30),
                 });
             }
             return new ConstructionDef

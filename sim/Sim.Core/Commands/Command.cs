@@ -468,6 +468,12 @@ namespace Sim.Core.Commands
 
         /// <summary>More than one family lives in the house (spec 037 §3.3).</summary>
         HouseOccupied,
+
+        /// <summary>The road is not in a state to be repaired or paved now (spec 039 §5): being built, not worn, or already paved.</summary>
+        RoadBusy,
+
+        /// <summary>The road is not worn and no renewal is due: nothing to repair (spec 039 §5).</summary>
+        NotWorn,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

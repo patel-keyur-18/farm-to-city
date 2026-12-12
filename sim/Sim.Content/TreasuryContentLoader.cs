@@ -58,7 +58,7 @@ namespace Sim.Content
             {
                 string p = Index(Join(root, "lines"), i);
                 JObject l = Object(ls[i], p);
-                OnlyFields(l, p, "id", "department", "kind", "amount", "requires", "civic", "utility");
+                OnlyFields(l, p, "id", "department", "kind", "amount", "requires", "civic", "utility", "road");
                 string id = UniqueId(l, p, ids);
                 ids.Add(id);
                 string dep = String(Required(l, p, "department"), Join(p, "department"));
@@ -75,6 +75,8 @@ namespace Sim.Content
                     if (name == "clerkWage") source = LineAmount.ClerkWage;
                     else if (name == "doctorAllowance") source = LineAmount.DoctorAllowance;
                     else if (name == "schoolUpkeep") source = LineAmount.SchoolUpkeep;
+                    else if (name == "roadUpkeep") source = LineAmount.RoadUpkeep;
+                    else if (name == "roadRenewal") source = LineAmount.RoadRenewal;
                     else throw new ContentException(Join(p, "amount"), "unknown amount '" + name + "'");
                 }
                 else
@@ -93,7 +95,9 @@ namespace Sim.Content
                 else if (req == "civic") requires = LineRequires.CivicBuilt;
                 else if (req == "civicStaffed") requires = LineRequires.CivicStaffed;
                 else if (req == "utility") requires = LineRequires.UtilityBuilt;
-                else throw new ContentException(Join(p, "requires"), "must be treasury, school, clinic, clinicOpen, road, civic, civicStaffed or utility");
+                else if (req == "roadPaved") requires = LineRequires.RoadPaved;
+                else if (req == "roadRenewal") requires = LineRequires.RoadRenewal;
+                else throw new ContentException(Join(p, "requires"), "must be treasury, school, clinic, clinicOpen, road, civic, civicStaffed, utility, roadPaved or roadRenewal");
                 int civic = -1;
                 if (requires == LineRequires.CivicBuilt || requires == LineRequires.CivicStaffed)
                 {
@@ -109,7 +113,11 @@ namespace Sim.Content
                     if (utility < 0) throw new ContentException(Join(p, "utility"), "must be tower, generator, grid, drains or collection");
                 }
                 else if (l["utility"] != null) throw new ContentException(Join(p, "utility"), "only utility lines name a utility");
-                lines.Add(new LineDef(id, d, kind == "wage", source, amount, requires, -1, civic, utility));
+                string roadId = null;
+                bool roadLine = requires == LineRequires.RoadPaved || requires == LineRequires.RoadRenewal || source == LineAmount.RoadUpkeep || source == LineAmount.RoadRenewal;
+                if (roadLine) roadId = String(Required(l, p, "road"), Join(p, "road"));
+                else if (l["road"] != null) throw new ContentException(Join(p, "road"), "only road lines name a road");
+                lines.Add(new LineDef(id, d, kind == "wage", source, amount, requires, -1, civic, utility, roadId));
             }
 
             for (int i = 0; i < PolicyIds.Length; i++) // each policy's cost is a line in its department (spec 022 §3.5)

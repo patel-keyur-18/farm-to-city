@@ -650,6 +650,10 @@ namespace Sim.View.Views
                     case FamilyHouseBuilt b: rows.Add(Row(s.Get("away.town"), s.Get("away.houseBuilt", "home", TownWords.Home(ctx, b.BuildingId)), "family_house")); break;
                     case SchoolOpened _: rows.Add(Row(s.Get("away.town"), s.Get("away.schoolOpened"), "school")); break;
                     case RoadBuilt _: rows.Add(Row(s.Get("away.town"), s.Get("away.roadBuilt"), "place_council_hall")); break; // spec 023 §3.3
+                    case RoadSanctioned rs: rows.Add(Row(s.Get("away.town"), s.Get("away.roadSanctioned", "road", RoadWayViews.Name(ctx, rs.Road)), "place_council_hall")); break; // spec 039 §3.1
+                    case RoadPaved rp: rows.Add(Row(s.Get("away.town"), s.Get("away.roadPaved", "road", RoadWayViews.Name(ctx, rp.Road)), "place_council_hall")); break;
+                    case RoadRenewed rr: rows.Add(Row(s.Get("away.town"), s.Get("away.roadRenewed", "road", RoadWayViews.Name(ctx, rr.Road)), "place_council_hall")); break; // spec 039 §3.2
+                    case RoadWorn rw: rows.Add(Row(s.Get("away.town"), s.Get(rw.Why == 2 ? "away.roadWornRenewal" : "away.roadWornUpkeep", "road", RoadWayViews.Name(ctx, rw.Road), "state", s.Get("road.condition." + rw.Condition)), "place_council_hall")); break; // spec 039 G7: named, with why
                     case ClinicBuilt _: rows.Add(Row(s.Get("away.town"), s.Get("away.clinicBuilt"), "place_clinic_plot")); break; // spec 023 §3.1
                     case QuartersBuilt _: rows.Add(Row(s.Get("away.town"), s.Get("away.quartersBuilt"), "family_house")); break;
                     case DoctorArrived d: rows.Add(Row(s.Get("away.town"), s.Get(d.Returned ? "away.doctorReturned" : "away.doctorArrived"), "portrait_town_m")); break;
@@ -787,7 +791,7 @@ namespace Sim.View.Views
             // Spec 029 (the Chronicle).
             { "ChronicleWritten", Use.StateOnly }, { "AlmanacWritten", Use.StateOnly }, { "StoryStepped", Use.Away }, { "LoanCleared", Use.StateOnly }, { "FireRepaired", Use.StateOnly },
             // Spec 023 (the Township).
-            { "RoadPetitioned", Use.StateOnly }, { "RoadBuilt", Use.Away },
+            { "RoadPetitioned", Use.StateOnly }, { "RoadBuilt", Use.Away }, { "RoadSanctioned", Use.Away }, { "RoadPaved", Use.Away }, { "RoadRenewed", Use.Away }, { "RoadWorn", Use.Away },
             { "ClinicStarted", Use.Motion }, { "ClinicBuilt", Use.Away }, { "QuartersStarted", Use.Motion }, { "QuartersBuilt", Use.Away }, { "DoctorComing", Use.StateOnly },
             { "GateGoalMet", Use.StateOnly }, { "CohortJoined", Use.StateOnly }, { "ReputationRead", Use.StateOnly }, { "PetitionRaised", Use.StateOnly }, { "EventRaised", Use.Alert }, { "EventAnswered", Use.StateOnly }, { "EventDefaulted", Use.Away }, { "DisasterWarned", Use.Alert }, { "DisasterPassed", Use.Away }, { "FireStruck", Use.StateOnly }, { "EpidemicBegan", Use.StateOnly }, { "EpidemicEnded", Use.Away }, { "RegionalGrantPaid", Use.Away }, { "InsuranceStarted", Use.StateOnly }, { "InsuranceLapsed", Use.Away }, { "PremiumCharged", Use.StateOnly }, { "ClaimPaid", Use.Away }, { "CropNotInsured", Use.Away }, { "ContractOffered", Use.Away }, { "ContractAccepted", Use.StateOnly }, { "ContractFilled", Use.StateOnly }, { "ContractSettled", Use.Away }, { "PetitionEnded", Use.StateOnly }, { "ApprovalMoved", Use.StateOnly }, { "FestivalScheduled", Use.StateOnly }, { "FestivalHeld", Use.Away }, { "CohortHouseholdLeft", Use.Away },
             { "DoctorArrived", Use.Away }, { "DoctorUnpaid", Use.Away }, { "DoctorLeft", Use.Away },

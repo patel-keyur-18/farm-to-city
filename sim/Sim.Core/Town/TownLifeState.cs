@@ -98,7 +98,8 @@ namespace Sim.Core.Town
             h.WriteInt(NextPetitionId);
             h.WriteInt(Petitions.Count);
             foreach (TownPetition p in Petitions) p.WriteTo(h);
-            foreach (int q in QuietUntil) h.WriteInt(q);
+            for (int i = 0; i < Definitions.PetitionDef.OldTopics; i++) h.WriteInt(QuietUntil[i]);
+            if (h.Hashing ? QuietUntil[Definitions.PetitionDef.Road] != 0 : !(h is SaveWriter qw && qw.Schema < RoadsState.Schema)) h.WriteInt(QuietUntil[Definitions.PetitionDef.Road]); // schema 33: the road topic's quiet
             h.WriteLong(FestivalSeason);
             h.WriteBool(FestivalOn);
             h.WriteInt(FestivalKind);
@@ -132,7 +133,8 @@ namespace Sim.Core.Town
             s.NextPetitionId = r.ReadInt();
             n = r.ReadInt();
             for (int i = 0; i < n; i++) s.Petitions.Add(TownPetition.ReadFrom(r));
-            for (int i = 0; i < s.QuietUntil.Length; i++) s.QuietUntil[i] = r.ReadInt();
+            for (int i = 0; i < Definitions.PetitionDef.OldTopics; i++) s.QuietUntil[i] = r.ReadInt();
+            if (r.Schema >= RoadsState.Schema) s.QuietUntil[Definitions.PetitionDef.Road] = r.ReadInt();
             s.FestivalSeason = r.ReadLong();
             s.FestivalOn = r.ReadBool();
             s.FestivalKind = r.ReadInt();

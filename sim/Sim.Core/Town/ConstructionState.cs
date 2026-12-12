@@ -60,6 +60,9 @@ namespace Sim.Core.Town
         /// <summary>A house built to sell (spec 038 §3.5): its building waits for a family at the close.</summary>
         public bool ForSale { get; internal set; }
 
+        /// <summary>The named road this build paves, as an index into <c>roads.json</c> plus one (spec 039 §3.1); 0 for any other build.</summary>
+        public int Road { get; internal set; }
+
         internal BuildProject Clone()
         {
             var c = (BuildProject)MemberwiseClone();
@@ -91,6 +94,7 @@ namespace Sim.Core.Town
             h.WriteBool(Alerted);
             if (h.Hashing ? Layout != Sim.Core.Land.HouseLayout.OneFamily : !(h is SaveWriter w && w.Schema < 30)) h.WriteInt((int)Layout); // schema 30
             if (h.Hashing ? ByFirm || ForSale : !(h is SaveWriter w32 && w32.Schema < 32)) { h.WriteBool(ByFirm); h.WriteBool(ForSale); } // schema 32
+            if (h.Hashing ? Road != 0 : !(h is SaveWriter w33 && w33.Schema < RoadsState.Schema)) h.WriteInt(Road); // schema 33
         }
 
         internal static BuildProject ReadFrom(SaveReader r)
@@ -102,6 +106,7 @@ namespace Sim.Core.Town
             p.Hours = r.ReadInt(); p.Working = r.ReadBool(); p.StartedAt = r.ReadLong(); p.ReadyAt = r.ReadLong(); p.JobId = r.ReadLong(); p.Alerted = r.ReadBool();
             if (r.Schema >= 30) p.Layout = (Sim.Core.Land.HouseLayout)r.ReadInt();
             if (r.Schema >= 32) { p.ByFirm = r.ReadBool(); p.ForSale = r.ReadBool(); }
+            if (r.Schema >= RoadsState.Schema) p.Road = r.ReadInt();
             return p;
         }
     }

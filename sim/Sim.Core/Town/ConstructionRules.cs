@@ -184,6 +184,7 @@ namespace Sim.Core.Town
             long basePay = MarketRules.Indexed(sim, d.MasonDay * q.MasonDays);
             q.MasonPay = n == 0 ? Money.MulRate(basePay, d.GangPrice) : basePay;
             q.Hours = n == 0 ? (int)(Fixed.FromInt(k.Hours) * d.GangHours).RoundToLong() : (k.Hours + n - 1) / n;
+            if (k.HoursPerUnit > 0) q.Hours = Math.Max(k.Hours, k.HoursPerUnit * units); // a road: hours an acre, at least a day, whoever builds it (spec 039 §3.1)
             return q;
         }
 
@@ -405,6 +406,7 @@ namespace Sim.Core.Town
                     sim.Emit(new FamilyHouseBuilt(t, b.Id, c.TileId));
                 }
             }
+            else if (p.Owner == BuildProject.Town && p.Road > 0) Sim.Core.Town.RoadWayRules.OnBuilt(sim, p); // one of the six roads is paved (spec 039)
             else if (p.Owner == BuildProject.Town)
             {
                 string work = Def(sim).Kind(p.Kind).Work;

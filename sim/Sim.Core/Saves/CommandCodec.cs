@@ -78,6 +78,7 @@ namespace Sim.Core.Saves
             WidenTownPlan, NarrowTownPlan, BuyEstatePlot, LeaseEstatePlot, EndEstateLease,
             FoundSized, EnlargeBusiness, SetMillShare, SetBuyOnlyIfPays, SetMustardGrain, BuildToSell, BuildToSellPucca, LetToSell,
             SetHouseLayout, BuildPuccaHouse,
+            PaveRoad, RepairRoad,
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -213,6 +214,8 @@ namespace Sim.Core.Saves
                 case TakeBackSavingsCover c: At(c, Tag.TakeBackSavingsCover); break;
                 case RenewLease c: At(c, Tag.RenewLease); w.WriteLong(c.HouseholdId); w.WriteInt((int)c.Choice); break;
                 case UpgradeHouse c: At(c, Tag.UpgradeHouse); w.WriteLong(c.BuildingId); if (w.Schema >= 30) w.WriteInt((int)c.Layout); break;
+                case PaveRoad c: At(c, Tag.PaveRoad); w.WriteInt(c.Road); w.WriteBool(c.Full); w.WriteLong(c.Gift); break;
+                case RepairRoad c: At(c, Tag.RepairRoad); w.WriteInt(c.Road); w.WriteLong(c.Gift); break;
                 case SetHouseLayout c: At(c, Tag.SetHouseLayout); w.WriteLong(c.BuildingId); w.WriteInt((int)c.Layout); break;
                 case RentColdStore c: At(c, Tag.RentColdStore); w.WriteInt(c.Tonnes); break;
                 case SetKeepHeifers c: At(c, Tag.SetKeepHeifers); w.WriteBool(c.On); break;
@@ -451,6 +454,8 @@ namespace Sim.Core.Saves
                     long house = r.ReadLong();
                     return new UpgradeHouse(at, house, r.Schema >= 30 ? (Land.HouseLayout)r.ReadInt() : Land.HouseLayout.OneFamily); // before flats it made one family's house
                 }
+                case Tag.PaveRoad: return new PaveRoad(at, r.ReadInt(), r.ReadBool(), r.ReadLong());
+                case Tag.RepairRoad: return new RepairRoad(at, r.ReadInt(), r.ReadLong());
                 case Tag.SetHouseLayout: return new SetHouseLayout(at, r.ReadLong(), (Land.HouseLayout)r.ReadInt());
                 case Tag.BuildPuccaHouse:
                 {

@@ -55,6 +55,8 @@ namespace Sim.Core.Town
             int road = LeaseRules.RoadAccess(sim, tileId);
             if (road == 2 && d.RoadDistrict > Fixed.Zero) list.Add(new LandPart("district", d.RoadDistrict, 0));
             else if (road == 1 && d.RoadLane > Fixed.Zero) list.Add(new LandPart("lane", d.RoadLane, 0));
+            Fixed along = RoadWayRules.AlongGain(sim, tileId);
+            if (along > Fixed.Zero) list.Add(new LandPart("surface", along, 0)); // a paved named road beside it (spec 039 §3.3)
             SchoolDef school = SchoolRules.Def(sim);
             if (school != null && SchoolRules.IsOpen(sim) && CoverageRules.Within(sim, tileId, school.Tile, school.Reach)) list.Add(new LandPart("school", d.School, 0));
             ClinicDef clinic = ClinicRules.Def(sim);

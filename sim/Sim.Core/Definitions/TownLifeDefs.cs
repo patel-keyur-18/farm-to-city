@@ -89,8 +89,11 @@ namespace Sim.Core.Definitions
     /// </summary>
     public sealed class PetitionDef
     {
-        /// <summary>The eight topics: the clinic, the school, the community hall, the watchman, the playground, water, rent too high, no work.</summary>
-        public const int Clinic = 0, School = 1, Hall = 2, Watchman = 3, Playground = 4, Water = 5, Rent = 6, Work = 7, Topics = 8;
+        /// <summary>The nine topics: the clinic, the school, the community hall, the watchman, the playground, water, rent too high, no work, a road gone to potholes (spec 039 §3.3).</summary>
+        public const int Clinic = 0, School = 1, Hall = 2, Watchman = 3, Playground = 4, Water = 5, Rent = 6, Work = 7, Road = 8, Topics = 9;
+
+        /// <summary>The topics that existed before save schema 33.</summary>
+        public const int OldTopics = 8;
 
         /// <summary>A petition is raised when this many of your households (or <c>MinShare</c> of them, whichever is more) share the need.</summary>
         public int MinHouseholds { get; internal set; }

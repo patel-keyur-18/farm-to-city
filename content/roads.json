@@ -1,0 +1,21 @@
+{
+  "councilShare": 0.30,
+  "sanctionDays": 4,
+  "renewalSeasons": 8,
+  "repairHours": 24,
+  "lifeSeasons": 80,
+  "conditions": [
+    { "id": "paved",    "haulage": 1.00, "bus": 1.00, "landValue": 0.05, "trader": 1.00 },
+    { "id": "worn",     "haulage": 1.25, "bus": 0.85, "landValue": 0.03, "trader": 1.12 },
+    { "id": "potholed", "haulage": 1.50, "bus": 0.70, "landValue": 0.00, "trader": 1.25 },
+    { "id": "gravel",   "haulage": 2.00, "bus": 0.55, "landValue": 0.00, "trader": 1.40 }
+  ],
+  "roads": [
+    { "id": "main", "nameKey": "road.main", "tiles": [640, 641, 642, 643, 352, 353, 354, 355, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 356, 357, 358, 359, 644, 645, 646, 647, 371, 395], "renewalPerAcre": 800, "paved": "link" },
+    { "id": "village_lane", "nameKey": "road.village_lane", "tiles": [58, 74, 90, 106, 122, 138, 154, 170], "upkeep": 400, "renewalPerAcre": 800 },
+    { "id": "farm_road", "nameKey": "road.farm_road", "tiles": [135, 151, 167], "upkeep": 150, "renewalPerAcre": 800 },
+    { "id": "west_road", "nameKey": "road.west_road", "tiles": [290, 298, 306, 314, 322, 330, 338, 346], "upkeep": 400, "renewalPerAcre": 800, "lane": "lane_w" },
+    { "id": "east_road", "nameKey": "road.east_road", "tiles": [309, 317, 325, 333, 341, 349], "upkeep": 300, "renewalPerAcre": 800, "lane": "lane_e" },
+    { "id": "estate_road", "nameKey": "road.estate_road", "tiles": [614, 622, 630, 638, 654, 662], "upkeep": 300, "renewalPerAcre": 800, "paved": "town" }
+  ]
+}

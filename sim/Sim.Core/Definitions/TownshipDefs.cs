@@ -431,5 +431,8 @@ namespace Sim.Core.Definitions
         public long Timber { get; set; }
         public int MasonDays { get; set; }
         public int Hours { get; set; }
+
+        /// <summary>For a road (spec 039 §3.1): hours an acre, with <see cref="Hours"/> the least; 0 for a kind whose hours are its own.</summary>
+        public int HoursPerUnit { get; set; }
     }
 }

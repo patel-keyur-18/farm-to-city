@@ -82,6 +82,8 @@ namespace Sim.Core
                 handlers.Add(new Town.CivicRules.Arrive());
                 handlers.Add(new Town.FestivalRules.Held());
                 handlers.Add(new Town.ConstructionRules.Done());
+                handlers.Add(new Town.RoadWayRules.Sanction());
+                handlers.Add(new Town.RoadWayRules.Repaired());
             }
             handlers.AddRange(config.JobHandlers);
             foreach (IJobHandler h in handlers)
@@ -155,6 +157,7 @@ namespace Sim.Core
             if (state == null) throw new ArgumentNullException(nameof(state));
             var sim = new Simulation(config, state);
             sim.MendLostPasses();
+            Town.RoadWayRules.Mend(sim); // the six roads' state, and the main road's clock for a town whose link road was built before schema 33 (spec 039 AC-12)
             Town.LandUseRules.Mend(sim); // a town past the Township before schema 30 gets its plan at the load (spec 036 §3.3)
             History.ChronicleRules.Begin(sim); // an older save: "The Chronicle begins" (spec 029 §3.1)
             return sim;
@@ -366,6 +369,7 @@ namespace Sim.Core
             Emit(new AwayAdvanceCompleted(State.Clock.SimTime, from, State.Clock.SimTime, requested, applied, capped));
             _awayReport.Clear();
             for (int i = firstEvent; i < _events.Count; i++) _awayReport.Add(_events[i]);
+            Town.RoadWayRules.OnReturn(this); // a step held while you were away lands now (spec 039 G7)
             Town.EventRules.OnReturn(this); // today's roll, for a player who is now here (after the away report: its cards are new, not something that happened while away)
         }
 
