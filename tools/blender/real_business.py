@@ -461,9 +461,8 @@ def packed_crate(o, x, y, w, d, h):
         o.append(box("crateBatten", (0.008, d + 0.004, h + 0.002), (x + sx * (w / 2 - 0.012), y, h / 2), F.wood(0)))
 
 
-def shed_shell(o, rnd, w, d, cy, wall_m, band_hex, floor_m):
+def shed_shell(o, rnd, w, d, cy, wall_m, band_hex, floor_m, h=0.17):
     """Back and side walls, two front piers, the painted band, the rolled shutter and the corrugated roof."""
-    h = 0.17
     o.append(box("back", (w, 0.02, h), (0, cy + d / 2 - 0.01, 0.035 + h / 2), wall_m))
     for sx in (-1, 1):
         o.append(box("side", (0.0202, d - 0.002, h - 0.001), (sx * (w / 2 - 0.0098), cy, 0.035 + h / 2), wall_m))
@@ -776,6 +775,181 @@ def model_brick_kiln(stage):
     for dy in (-0.0175, 0.0175):
         o.append(box("mouldEnd", (0.072, 0.006, 0.014), (-0.12, cy - 0.17 + dy, 0.012), F.wood(2)))
     logs(o, 0.06, cy - 0.17)
+    return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+
+
+# ---------------------------------------------------------------- the rice and oil mill (US-304, spec 038 §12)
+
+# By size (small, medium, large): hall width, depth and wall height, the husk chimney's height, the drying floor, paddy sacks, drums, silos.
+RICE_SIZES = (
+    dict(w=0.30, d=0.20, h=0.15, chim=0.30, apron=(0.17, 0.085), sacks=3, drums=2, silos=0, bay=False),
+    dict(w=0.36, d=0.22, h=0.17, chim=0.37, apron=(0.20, 0.095), sacks=5, drums=3, silos=1, bay=True),
+    dict(w=0.42, d=0.25, h=0.21, chim=0.45, apron=(0.23, 0.105), sacks=7, drums=4, silos=2, bay=True),
+)
+RICE_CY = 0.08
+
+
+def rice_chimney_top(size):
+    """The husk chimney's mouth, in the model's own units: the smoke starts here (it stands at the hall's back right)."""
+    z = RICE_SIZES[size]
+    return (z["w"] / 2 - 0.035, RICE_CY + z["d"] / 2 + 0.035, z["chim"] + 0.01)
+
+
+def drum(o, x, y, hexv, z0=0.0):
+    """A 200-litre steel drum: a ribbed barrel with a lid."""
+    m = paint("drum%x" % hexv, hexv)
+    o.append(cyl("drum", 0.0125, 0.0125, 0.036, (x, y, z0 + 0.018), m, segs=20))
+    for dz in (0.009, 0.027):
+        o.append(cyl("drumRib", 0.0133, 0.0133, 0.0016, (x, y, z0 + dz), m, segs=20))
+    o.append(cyl("drumLid", 0.0108, 0.0108, 0.0012, (x, y, z0 + 0.0366), F.iron(), segs=20))
+
+
+def oil_tins(o, x, y, rows=2, cols=3):
+    """Square 15 kg tins of oil stacked on a pallet."""
+    o.append(box("pallet", (cols * 0.0185 + 0.004, rows * 0.0185 + 0.004, 0.005), (x, y, 0.0025), F.wood(2)))
+    tin_m = paint("oilTin", 0xD9A62E)
+    for i in range(cols):
+        for j in range(rows):
+            o.append(box("oilTin", (0.0165, 0.0165, 0.026), (x + (i - (cols - 1) / 2) * 0.0185, y + (j - (rows - 1) / 2) * 0.0185, 0.018), tin_m, bevel=0.0012))
+            o.append(box("oilTinCap", (0.005, 0.005, 0.003), (x + (i - (cols - 1) / 2) * 0.0185 + 0.004, y + (j - (rows - 1) / 2) * 0.0185, 0.0325), F.iron()))
+
+
+def silo(o, x, y, h):
+    """A steel storage bin for paddy: ribbed drum, a cone roof, a ladder up its side, a chute at the foot."""
+    m = mat("siloSteel", 0xB9C0C4, rough=0.45, grain=0.12, scale=120, metal=0.8)
+    o.append(cyl("siloBody", 0.036, 0.036, h, (x, y, 0.03 + h / 2), m, segs=28))
+    for k in range(1, 6):
+        o.append(cyl("siloRib", 0.0373, 0.0373, 0.0022, (x, y, 0.03 + h * k / 6), m, segs=28))
+    o.append(cyl("siloRoof", 0.041, 0.004, 0.03, (x, y, 0.03 + h + 0.015), m, segs=28))
+    o.append(cyl("siloCap", 0.007, 0.007, 0.008, (x, y, 0.03 + h + 0.034), m, segs=12))
+    o.append(cyl("siloPlinth", 0.039, 0.039, 0.03, (x, y, 0.015), F.concrete(1), segs=28))
+    lx = x + 0.026
+    for dx in (-0.004, 0.004):
+        o.append(F.rod("ladderRail", (lx + dx, y - 0.026, 0.03), (lx + dx, y - 0.026, 0.03 + h), 0.0013, F.iron(), segs=6))
+    for k in range(1, int(h / 0.014)):
+        o.append(F.rod("ladderRung", (lx - 0.005, y - 0.026, 0.03 + k * 0.014), (lx + 0.005, y - 0.026, 0.03 + k * 0.014), 0.0012, F.iron(), segs=6))
+    o.append(box("siloChute", (0.014, 0.02, 0.012), (x - 0.01, y - 0.04, 0.05), F.iron(), rot=Matrix.Rotation(math.radians(-24), 3, "X")))
+
+
+def rice_machines(o, size, w, cy, d):
+    """Seen through the open front: the rice huller (green iron, a hopper and a flywheel) and the oil expeller (a heavy grey press over
+    its drip tray), a blue motor between them with its belts."""
+    green = paint("hullerGreen", 0x2F6B45)
+    grey = mat("pressGrey", 0x7C8187, rough=0.5, grain=0.2, scale=140, metal=0.6)
+    hx, hy = -w * 0.2, cy - 0.025
+    o.append(box("hullerBody", (0.07, 0.052, 0.058), (hx, hy, 0.069), green, bevel=0.003))
+    tin = mat("hopperTin", 0xA7B0B5, rough=0.4, grain=0.18, scale=60, metal=0.75)
+    o.append(R.poly_mesh("hullerHopper", [(hx - 0.034, hy - 0.026, 0.162), (hx + 0.034, hy - 0.026, 0.162), (hx + 0.034, hy + 0.026, 0.162), (hx - 0.034, hy + 0.026, 0.162),
+                                          (hx - 0.011, hy - 0.011, 0.098), (hx + 0.011, hy - 0.011, 0.098), (hx + 0.011, hy + 0.011, 0.098), (hx - 0.011, hy + 0.011, 0.098)],
+                         [(4, 7, 6, 5), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], tin, outline=False))
+    b = R.Batch("paddyInHopper")
+    F.heap(b, rnd_for(size), [mat("paddyGrain", 0xC9A64A, rough=0.7, scale=300)], hx, hy, 0.152, 0.028, 0.022, 0.011, 200, 0.003, flat=0.7)
+    o += b.objects()
+    o.append(cyl("flywheel", 0.027, 0.027, 0.008, (hx + 0.043, hy + 0.012, 0.092), F.iron(), segs=28, rot=lie("x")))
+    o.append(cyl("flywheelHub", 0.008, 0.008, 0.011, (hx + 0.043, hy + 0.012, 0.092), steel(), segs=14, rot=lie("x")))
+    o.append(box("huskChute", (0.02, 0.03, 0.012), (hx - 0.012, hy + 0.04, 0.05), green, rot=Matrix.Rotation(math.radians(20), 3, "X")))
+    o.append(box("riceSpout", (0.016, 0.04, 0.01), (hx - 0.016, hy - 0.046, 0.058), tin, rot=Matrix.Rotation(math.radians(22), 3, "X")))
+    o += F.sack("riceBag", hx - 0.016, hy - 0.07, 0.039, hexv=0xE6DCC2)
+    ex, ey = w * 0.2, cy - 0.02
+    o.append(box("pressBase", (0.07, 0.07, 0.03), (ex, ey, 0.05), F.concrete(1), bevel=0.003))
+    o.append(cyl("pressBody", 0.026, 0.026, 0.07, (ex, ey, 0.1), grey, segs=28))
+    o.append(cyl("pressBand", 0.028, 0.028, 0.006, (ex, ey, 0.083), F.iron(), segs=28))
+    o.append(cyl("pressFeed", 0.028, 0.012, 0.028, (ex, ey, 0.149), tin, segs=24))
+    o.append(box("pressTray", (0.05, 0.03, 0.006), (ex, ey - 0.05, 0.047), steel(), bevel=0.001))
+    o.append(box("oilCan", (0.016, 0.016, 0.022), (ex, ey - 0.052, 0.059), paint("oilTin", 0xD9A62E), bevel=0.001))
+    o.append(box("cakeChute", (0.022, 0.028, 0.008), (ex + 0.035, ey + 0.004, 0.056), grey))
+    blue = paint("motorBlue", 0x25588C)
+    mx = (hx + ex) / 2 + 0.004
+    o.append(cyl("motor", 0.022, 0.022, 0.05, (mx, cy + 0.06, 0.062), blue, segs=24, rot=lie("x")))
+    o.append(box("motorFoot", (0.06, 0.04, 0.01), (mx, cy + 0.06, 0.044), F.iron(), bevel=0.002))
+    for z in (0.06, 0.1):
+        o.append(box("belt", (0.1, 0.006, 0.003), (mx, cy + 0.06, z), rubber()))
+
+
+def rnd_for(size):
+    return random.Random(2800 + size)
+
+
+def model_rice_mill(size, stage):
+    """A village rice and oil mill: a lime-washed hall with a maroon band and a yellow board, its shutter rolled up; inside, the green rice
+    huller and the oil expeller with a motor between; behind, a brick chimney for the husk fire (no smoke is part of the picture); before it a
+    drying floor spread with paddy, jute sacks, white rice bags, drums and tins of oil. The medium adds a side bay and a silo; the large a taller
+    hall, two silos and a loading step."""
+    z = RICE_SIZES[size]
+    w, d, h, cy = z["w"], z["d"], z["h"], RICE_CY
+    rnd = random.Random(2800 + size)
+    o = []
+    shed_site(o, rnd, w + 0.2, d, cy)
+    chx, chy = rice_chimney_top(size)[0], rice_chimney_top(size)[1]
+    if stage == "building":
+        shed_going_up(o, rnd, w, d, cy, -0.02, -w / 2 - 0.02)
+        for k in range(size + 1):
+            packed_crate(o, w / 2 - 0.05 - k * 0.075, -0.10 - k * 0.012, 0.07, 0.06, 0.06 + 0.012 * k)
+        b = R.Batch("chimneyRising")
+        for x0, y0, x1, y1 in ((-0.02, -0.018, 0.02, -0.018), (0.018, -0.02, 0.018, 0.02), (-0.02, 0.018, 0.02, 0.018), (-0.018, -0.02, -0.018, 0.02)):
+            F.brick_wall(b, rnd, chx + x0, chy + y0, chx + x1, chy + y1, 0.0, 0.08 + 0.03 * size, ragged=True, thick=0.008)
+        o += b.objects()
+        for k in range(z["silos"]):
+            o.append(cyl("siloPad", 0.039, 0.039, 0.014, (w / 2 + 0.065, cy + 0.075 - k * 0.1, 0.042), F.concrete(1), segs=28))
+        return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+    h = shed_shell(o, rnd, w, d, cy, lime("riceLime", 0xE6D2A6), 0x7E2A25, F.concrete(0), h=h)
+    signboard(o, 0.0, cy - d / 2 - 0.046, 0.035 + h - 0.004, w * 0.62, 0.05, 0xE3AE2E, 0x2F6B45, "sack")
+    rice_machines(o, size, w, cy, d)
+    # the husk chimney at the back right: laid brick round a core, a sooty cap
+    ch = z["chim"]
+    o.append(box("chimneyCore", (0.036, 0.036, ch), (chx, chy, ch / 2), F.mortar()))
+    b = R.Batch("chimney")
+    for x0, y0, x1, y1 in ((-0.02, -0.018, 0.02, -0.018), (0.018, -0.02, 0.018, 0.02), (-0.02, 0.018, 0.02, 0.018), (-0.018, -0.02, -0.018, 0.02)):
+        F.brick_wall(b, rnd, chx + x0, chy + y0, chx + x1, chy + y1, 0.0, ch, thick=0.008)
+    o += b.objects()
+    o.append(box("chimneyCap", (0.05, 0.05, 0.01), (chx, chy, ch + 0.003), mat("capSooty", 0x6A4234, rough=1.0, grain=0.4, scale=150), bevel=0.002))
+    o.append(box("chimneyMouth", (0.028, 0.028, 0.002), (chx, chy, ch + 0.0085), soot()))
+    # the husk heap by the hall's side, bran-brown
+    b = R.Batch("huskHeap")
+    F.heap(b, rnd, F.mats("husk", 0xC8A25C, 0xB48F48, 0xD6B672), -w / 2 - 0.045, cy + 0.04, 0.0, 0.032, 0.028, 0.026, 320, 0.0022, flat=0.75)
+    o += b.objects()
+    # the drying floor in the yard, spread and raked in rows
+    aw, ad = z["apron"]
+    ax, ay = -0.03 - 0.0 * w, cy - d / 2 - 0.085
+    o.append(box("dryingFloor", (aw, ad, 0.008), (ax, ay, 0.004), F.concrete(2), bevel=0.0008))
+    b = R.Batch("paddyOnFloor")
+    pm = F.mats("paddySpread", 0xC9A64A, 0xB89238, 0xD6B65C, rough=0.7, scale=320)
+    rows = 5
+    for r in range(rows):
+        yy = ay - ad / 2 + (r + 0.5) * ad / rows
+        F.heap(b, rnd, pm, ax, yy, 0.0078, aw * 0.46, ad / rows * 0.4, 0.0032, int(aw * ad / rows * 52000), 0.0019, flat=0.5)
+    o += b.objects()
+    o.append(F.rod("rakeHandle", (ax + aw / 2 + 0.012, ay + ad / 2 - 0.004, 0.0), (ax + aw / 2 - 0.016, ay + ad / 2 - 0.006, 0.07), 0.0016, F.wood(1), segs=6))
+    o.append(box("rakeHead", (0.003, 0.02, 0.004), (ax + aw / 2 - 0.016, ay + ad / 2 - 0.006, 0.07), F.wood(1)))
+    # paddy sacks to the left of the door, white rice bags to the right, drums and tins of oil
+    for i in range(z["sacks"]):
+        col, row = i % 4, i // 4
+        o += F.sack("paddySack%d" % i, -w / 2 - 0.02 - col * 0.034 - row * 0.017, cy - d / 2 - 0.045 - row * 0.012, 0.018 + (0.026 if row else 0.0), angle=0.2 * i)
+    for i in range(1 + size):
+        o += F.sack("riceSack%d" % i, w / 2 + 0.03 + (i % 2) * 0.03, cy - d / 2 - 0.03 - (i // 2) * 0.026, 0.018, angle=-0.3 * i, hexv=0xE6DCC2)
+    for i in range(z["drums"]):
+        drum(o, w / 2 - 0.02 - (i % 2) * 0.03, cy - d / 2 - 0.095 - (i // 2) * 0.03, (0x2A62A8, 0x3E7A3A, 0xA9362A, 0x2A62A8)[i])
+    oil_tins(o, w / 2 + 0.05, cy - d / 2 - 0.1, 2, 2 + size)
+    bench(o, -w / 2 + 0.03, cy - d / 2 - 0.15)
+    # medium and large: a side bay for the press, a loading step
+    if z["bay"]:
+        bw = 0.12 + 0.02 * size
+        bx = -w / 2 - bw / 2 + 0.002
+        bd, bh = d * 0.8, h * 0.8
+        o.append(box("bayBack", (bw, 0.02, bh), (bx, cy + bd / 2 - 0.01 + 0.02, 0.035 + bh / 2), lime("riceLime2", 0xDBC796)))
+        o.append(box("bayFront", (bw, 0.02, bh), (bx, cy - bd / 2 + 0.03, 0.035 + bh / 2), lime("riceLime2", 0xDBC796)))
+        o.append(box("bayEnd", (0.02, bd, bh), (bx - bw / 2 + 0.01, cy + 0.02, 0.035 + bh / 2), lime("riceLime2", 0xDBC796)))
+        o.append(F.tin_sheet("bayRoof", bw + 0.03, bd + 0.07, 0.035 + bh + 0.014, F.tin(), tilt=math.radians(9), ribs=10, cx=bx, cy=cy + 0.03))
+        o.append(box("bayDoor", (0.05, 0.006, bh * 0.7), (bx, cy - bd / 2 + 0.019, 0.035 + bh * 0.35), F.wood(1)))
+    if size == 2:
+        o.append(box("dock", (0.15, 0.05, 0.03), (w / 2 + 0.01, cy - d / 2 - 0.02, 0.05), F.concrete(0), bevel=0.002))
+    for k in range(z["silos"]):
+        silo(o, w / 2 + 0.065, cy + 0.075 - k * 0.1, 0.2 + 0.03 * size)
+    pole = F.concrete(1)
+    o.append(cyl("pole", 0.0078, 0.0062, 0.32, (-w / 2 - 0.12, cy - 0.02, 0.16), pole, segs=12))
+    o.append(box("crossarm", (0.074, 0.008, 0.008), (-w / 2 - 0.12, cy - 0.02, 0.305), F.iron()))
+    for dx in (-0.03, 0.03):
+        o.append(cyl("insulator", 0.0045, 0.0035, 0.012, (-w / 2 - 0.12 + dx, cy - 0.02, 0.315), paint("insulator", 0xE4E0D4)))
     return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
 
 
@@ -1434,9 +1608,18 @@ def install(render, samples, animals, ground, farm):
     for n, deg in R.PITCH_FACING.items():
         sprites["pitch_building_%d" % n] = (lambda n=n, deg=deg: lambda: R.refit(model_pitch_building(n), deg))()
         bases["pitch_building_%d" % n] = "tea_stall_pitch_%d" % n
+    for size in range(3):
+        suffix = "" if size == 0 else "_%d" % size
+        sprites["rice_oil_mill%s_s" % suffix] = (lambda size=size: lambda: R.refit(model_rice_mill(size, "done"), R.FACINGS["s"]))()
+        sprites["rice_oil_mill%s_building_s" % suffix] = (lambda size=size: lambda: R.refit(model_rice_mill(size, "building"), R.FACINGS["s"]))()
+        sprites["rice_mill_smoke%s" % suffix] = (lambda size=size: lambda: smoke("riceSmoke%d" % size, rice_chimney_top(size), R.BUILDING_SCALE * R.MILL_SCALE,
+                                                  ((0.0, 0.022, 0.02), (0.007, 0.058, 0.03), (0.022, 0.098, 0.04), (0.046, 0.14, 0.047)), 0.5, 170.0, 20 + size))()
+    own = [n for n in sprites if n.startswith("rice_")]
     sprites["kiln_smoke"] = lambda: smoke("kilnSmoke", KILN_CHIMNEY, R.BUILDING_SCALE * R.MILL_SCALE,
                                           ((0.0, 0.026, 0.026), (0.008, 0.07, 0.036), (0.026, 0.118, 0.047), (0.054, 0.166, 0.056), (0.09, 0.206, 0.06)), 0.42, 190.0, 7)
     sprites["kitchen_smoke"] = lambda: smoke("kitchenSmoke", RESTAURANT_CHIMNEY, R.BUILDING_SCALE * R.VILLAGE_SCALE,
                                              ((0.0, 0.018, 0.016), (0.007, 0.048, 0.023), (0.022, 0.08, 0.029), (0.043, 0.108, 0.032)), 0.78, 120.0, 11)
     bases["kiln_smoke"] = bases["kitchen_smoke"] = None
+    for n in own:
+        bases[n] = None   # the mill is new: no recorded frame, each is framed to itself (as the estate's pieces)
     return sprites, bases
