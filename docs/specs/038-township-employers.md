@@ -69,7 +69,7 @@ From the Township, on an **industrial** parcel that is **ready** (road, power, w
 - **Funding:** your cash and the business loan (spec 016 §3.8, 0.6 over 12 seasons). No stock to fund: see *Settlement*.
 - **Today's split:** the share of the day on paddy or mustard, set like the bakery's mix (0, 25, 50, 75, 100%). Default: 75% paddy.
 - **Yields:** 1 kg of paddy gives 0.67 kg of rice and 0.08 kg of bran (the husk is burnt); 1 kg of mustard gives 0.36 kg of mustard oil and 0.62 kg of oil cake. New goods `mustard_oil` (**140** a kg) and `oil_cake` (**24**).
-- **Costs:** power 0.8 a kg of paddy, 1.2 a kg of mustard; repairs 2% of building and machines a season.
+- **Costs:** power 0.7 a kg of paddy, 1.0 a kg of mustard (measured on 200 seeds, Sprint 42: at 0.8 and 1.2 a small mill's median season was 49,000 and its payback 12.1 seasons, over the 12); repairs 2% of building and machines a season.
 
 **Capacity each day, in this order (G2):**
 1. **Villagers' milling.** The area (375 people plus your town) brings 0.3 kg of paddy and 0.05 kg of mustard a person a day to be milled, takes everything home and pays the fee: **2 a kg** for paddy, **4** for mustard. You set the fee (the four presets); above the next village's mill they go there (spec 016 §3.5b's rule). A small, steady extra, about 3,000 a season.
@@ -84,7 +84,7 @@ From the Township, on an **industrial** parcel that is **ready** (road, power, w
 
 **Buy only while it pays** (on by default): if today's prices make a kg of a bought grain lose money, the mill buys none of it and says "Buying paddy would lose 0.40 a kg today". The crew is still paid.
 
-At base prices a bought kg of paddy leaves about **3.1** before wages (0.67 × 40 × 0.95 + 0.08 × 15 × 0.95 − 22 × 1.03 − 0.8), and a kg of mustard about the same.
+At base prices a bought kg of paddy leaves about **3.2** before wages (0.67 × 40 × 0.95 + 0.08 × 15 × 0.95 − 22 × 1.03 − 0.7), and a kg of mustard about the same.
 
 ### 3.4 The construction firm (G5, US-305)
 

@@ -16,18 +16,18 @@ namespace Sim.Core.Tests
     /// <summary>The kit the land-use tests share (US-302, spec 036 §3.2–§3.5).</summary>
     internal static class Uses
     {
-        public static Simulation Township()
+        public static Simulation Township(ulong seed = 42)
         {
-            Simulation sim = TownshipTests.Start(cohort: true);
+            Simulation sim = TownshipTests.Start(cohort: true, seed: seed);
             TownshipTests.Families(sim, 2);
             TreasuryTests.Township(sim);
             sim.DrainEvents();
             return sim;
         }
 
-        public static Simulation Town()
+        public static Simulation Town(ulong seed = 42)
         {
-            Simulation sim = Township();
+            Simulation sim = Township(seed);
             Ok(sim, new DebugNextEra());
             sim.DrainEvents();
             return sim;

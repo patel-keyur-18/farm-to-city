@@ -145,8 +145,8 @@
         { "posts": 20, "tonnesPerDay": 70, "building": 720000, "equipment": 1080000 }
       ] },
       "millTrade": { "wholesaleShare": 0.95, "commission": 0.03, "defaultShare": 75, "lines": [
-        { "input": "rice",    "outputs": { "rice_milled": 0.67, "bran": 0.08 },     "powerPerKg": 0.8, "fee": 2, "areaKgPerPersonPerDay": 0.3 },
-        { "input": "mustard", "outputs": { "mustard_oil": 0.36, "oil_cake": 0.62 }, "powerPerKg": 1.2, "fee": 4, "areaKgPerPersonPerDay": 0.05 }
+        { "input": "rice",    "outputs": { "rice_milled": 0.67, "bran": 0.08 },     "powerPerKg": 0.7, "fee": 2, "areaKgPerPersonPerDay": 0.3 },
+        { "input": "mustard", "outputs": { "mustard_oil": 0.36, "oil_cake": 0.62 }, "powerPerKg": 1.0, "fee": 4, "areaKgPerPersonPerDay": 0.05 }
       ] }
     }
   ]

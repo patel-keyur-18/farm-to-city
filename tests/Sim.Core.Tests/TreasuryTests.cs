@@ -25,9 +25,9 @@ namespace Sim.Core.Tests
             return file == "treasury.json" ? json.Replace("\"rate\": 0.016", "\"rate\": 0").Replace("\"rate\": 0.10", "\"rate\": 0").Replace("\"clerkWage\": 20000", "\"clerkWage\": 30000") : json; // these tests count the mechanics at the spec's old round 30,000 clerk; the real wage is TreasuryContentTests.Loads's
         }
 
-        internal static Simulation Start(System.Func<string, string, string> edit = null)
+        internal static Simulation Start(System.Func<string, string, string> edit = null, ulong seed = 42)
         {
-            Simulation sim = NewFarm(game: Game((f, j) => NoTaxes(f, edit == null ? j : edit(f, j))), options: new SimOptions { DevCommandsEnabled = true });
+            Simulation sim = NewFarm(seed: seed, game: Game((f, j) => NoTaxes(f, edit == null ? j : edit(f, j))), options: new SimOptions { DevCommandsEnabled = true });
             Era(sim, "village");
             return sim;
         }
