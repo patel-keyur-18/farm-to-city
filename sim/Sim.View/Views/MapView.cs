@@ -216,6 +216,9 @@ namespace Sim.View.Views
 
         /// <summary>A pucca house let by the floor (US-303): its own picture.</summary>
         public bool Flats { get; internal set; }
+
+        /// <summary>A house Build to sell is holding for a family (US-305): a For sale sign stands in front of it.</summary>
+        public bool ForSale { get; internal set; }
     }
 
     /// <summary>A burning building or business (spec 027 §3.4): the acre it stands on and which of the two it is, so the flames are drawn on it, for the days it is shut (US-154.T7).</summary>
@@ -711,7 +714,7 @@ namespace Sim.View.Views
             if (yards > 0) { map.HomeX /= yards; map.HomeY /= yards; }
 
             foreach (Building b in land.Buildings)
-                if (b.TileId >= 0 && !Sim.Core.Town.ClinicRules.IsQuarters(sim, b)) map.Buildings.Add(new BuildingVm { Id = b.Id, DefId = defs.Buildings[b.Def].Id, TileId = b.TileId, Pucca = b.Pucca, Flats = Sim.Core.Town.FlatRules.Divided(b), Upgrading = Sim.Core.Town.UpgradeRules.Underway(sim, b.Id) != null }); // the godown is in the mandi town (ADR 0087)
+                if (b.TileId >= 0 && !Sim.Core.Town.ClinicRules.IsQuarters(sim, b)) map.Buildings.Add(new BuildingVm { Id = b.Id, DefId = defs.Buildings[b.Def].Id, TileId = b.TileId, Pucca = b.Pucca, Flats = Sim.Core.Town.FlatRules.Divided(b), Upgrading = Sim.Core.Town.UpgradeRules.Underway(sim, b.Id) != null, ForSale = b.ForSale }); // the godown is in the mandi town (ADR 0087)
             foreach (Sim.Core.Town.EventEffect fx in Sim.Core.Town.EventRules.State(sim)?.Effects ?? new List<Sim.Core.Town.EventEffect>())
                 if (fx.Kind == Sim.Core.Town.EventEffect.Shut && fx.Code == Sim.Core.Town.EventEffect.ShutBuilding && fx.Until > sim.State.Clock.SimTime)
                 {

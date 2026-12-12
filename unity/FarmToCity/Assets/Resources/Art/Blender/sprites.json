@@ -466,6 +466,54 @@
    "ppu": 1056
   },
   {
+   "w": 870,
+   "h": 622,
+   "pivotX": 0.47516,
+   "pivotY": 0.3823,
+   "name": "construction_firm_1_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 870,
+   "h": 634,
+   "pivotX": 0.47516,
+   "pivotY": 0.3747,
+   "name": "construction_firm_1_s",
+   "ppu": 1056
+  },
+  {
+   "w": 896,
+   "h": 626,
+   "pivotX": 0.47532,
+   "pivotY": 0.39014,
+   "name": "construction_firm_2_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 896,
+   "h": 640,
+   "pivotX": 0.47532,
+   "pivotY": 0.38142,
+   "name": "construction_firm_2_s",
+   "ppu": 1056
+  },
+  {
+   "w": 844,
+   "h": 598,
+   "pivotX": 0.47592,
+   "pivotY": 0.38535,
+   "name": "construction_firm_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 844,
+   "h": 584,
+   "pivotX": 0.47592,
+   "pivotY": 0.39415,
+   "name": "construction_firm_s",
+   "ppu": 1056
+  },
+  {
    "w": 176,
    "h": 206,
    "pivotX": 0.5,
@@ -1711,6 +1759,14 @@
    "pivotX": 0.50189,
    "pivotY": 0.35358,
    "name": "home_pucca_building",
+   "ppu": 1056
+  },
+  {
+   "w": 200,
+   "h": 258,
+   "pivotX": 0.50153,
+   "pivotY": 0.29688,
+   "name": "house_for_sale_sign",
    "ppu": 1056
   },
   {
