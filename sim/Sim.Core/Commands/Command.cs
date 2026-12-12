@@ -365,6 +365,9 @@ namespace Sim.Core.Commands
         /// <summary>There is only ever one of this kind (spec 038 §2): enlarge it instead.</summary>
         AlreadyHaveOne,
 
+        /// <summary>No construction firm of yours is open (spec 038 §3.5).</summary>
+        NoFirm,
+
         // Spec 028 §3.4 (investors, partners and buy-outs, US-247)
         /// <summary>The business already has that kind of outside owner (one investor and one partner a business).</summary>
         HasStake,

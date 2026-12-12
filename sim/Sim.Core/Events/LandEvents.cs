@@ -96,6 +96,18 @@ namespace Sim.Core.Events
         protected override string Describe() { return "AcreSoldToBuilder(parcel=" + ParcelId + ", price=" + Price + ", yours=" + Yours + ")"; }
     }
 
+    /// <summary>A house you built to sell went to a waiting family at the close (spec 038 §3.5): the price you received.</summary>
+    public sealed class HouseSold : SimEvent
+    {
+        public long BuildingId { get; }
+        public int TileId { get; }
+        public long Price { get; }
+
+        public HouseSold(long simTime, long buildingId, int tileId, long price) : base(simTime) { BuildingId = buildingId; TileId = tileId; Price = price; }
+
+        protected override string Describe() { return "HouseSold(building=" + BuildingId + ", tile=" + TileId + ", price=" + Price + ")"; }
+    }
+
     /// <summary>The builders' homes stand on a parcel they bought.</summary>
     public sealed class HomesBuilt : SimEvent
     {

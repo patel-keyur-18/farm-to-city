@@ -199,15 +199,28 @@ namespace Sim.Core.Land
         }
 
         /// <summary>A crop on any tile, a tree in any slot, or a building on the parcel (not irrigation, which is sold with it).</summary>
+        /// <summary>A tile whose only buildings are houses sold to families (spec 038 §3.5): theirs, not yours, so they do not keep the parcel from being sold, leased or seized.</summary>
+        internal static bool SoldOnly(Simulation sim, int tileId)
+        {
+            bool any = false;
+            foreach (Building b in sim.State.Land.Buildings)
+            {
+                if (b.TileId != tileId) continue;
+                if (!b.Builders) return false;
+                any = true;
+            }
+            return any && !sim.State.Citizens.Constructions.Exists(c => c.TileId == tileId);
+        }
+
         internal static bool InUse(Simulation sim, int parcelId)
         {
             LandState land = sim.State.Land;
             foreach (Tile t in land.Tiles)
-                if (t.ParcelId == parcelId && t.Occupied) return true;
+                if (t.ParcelId == parcelId && t.Occupied && !SoldOnly(sim, t.Id)) return true;
             foreach (TreeSlot slot in land.Slots)
                 if (slot.TreeId != 0 && land.Tiles[slot.TileId].ParcelId == parcelId) return true;
             foreach (Building b in land.Buildings)
-                if (b.TileId >= 0 && land.Tiles[b.TileId].ParcelId == parcelId && !IrrigationRules.IsIrrigation(sim, b)) return true; // the godown in town has no tile (ADR 0087); channels, drip and a borewell go with the land
+                if (b.TileId >= 0 && !b.Builders && land.Tiles[b.TileId].ParcelId == parcelId && !IrrigationRules.IsIrrigation(sim, b)) return true; // the godown in town has no tile (ADR 0087); channels, drip and a borewell go with the land
             return false;
         }
 

@@ -136,6 +136,9 @@ namespace Sim.Core.Land
         /// <summary>An estate plot you rent from the district (§3.5): a <see cref="LeaseStatus"/> as an int, Active or Ending.</summary>
         public int EstateLease { get; internal set; }
 
+        /// <summary>Half acres of it sold with a house you built to sell (spec 038 §3.5): no longer yours, priced and booked without them.</summary>
+        public int SoldHalves { get; internal set; }
+
         /// <summary>Listed for sale: no sowing, building or second listing until it sells or is taken off.</summary>
         public bool Listed { get { return SlowSaleEnds != 0; } }
 
@@ -150,7 +153,7 @@ namespace Sim.Core.Land
 
         internal Parcel Clone()
         {
-            return new Parcel { Id = Id, Owned = Owned, Protected = Protected, CostBasis = CostBasis, AcquiredAt = AcquiredAt, SlowSaleEnds = SlowSaleEnds, SlowSalePrice = SlowSalePrice, SlowSaleJobId = SlowSaleJobId, Zone = Zone, BuilderOwned = BuilderOwned, Lease = Lease, InPlan = InPlan, EstateLease = EstateLease };
+            return new Parcel { Id = Id, Owned = Owned, Protected = Protected, CostBasis = CostBasis, AcquiredAt = AcquiredAt, SlowSaleEnds = SlowSaleEnds, SlowSalePrice = SlowSalePrice, SlowSaleJobId = SlowSaleJobId, Zone = Zone, BuilderOwned = BuilderOwned, Lease = Lease, InPlan = InPlan, EstateLease = EstateLease, SoldHalves = SoldHalves };
         }
 
         internal void WriteTo(IStateWriter h)
@@ -177,6 +180,7 @@ namespace Sim.Core.Land
                 h.WriteBool(InPlan);
                 h.WriteInt(EstateLease);
             }
+            if (h.Hashing ? SoldHalves != 0 : !(h is SaveWriter s32 && s32.Schema < 32)) h.WriteInt(SoldHalves); // schema 32; hashed once a house is sold
         }
 
         internal static Parcel ReadFrom(SaveReader r)
@@ -184,6 +188,7 @@ namespace Sim.Core.Land
             var p = new Parcel { Id = r.ReadRef(ContentTable.Parcel), Owned = r.ReadBool(), Protected = r.ReadBool(), CostBasis = r.ReadLong(), AcquiredAt = r.ReadLong() };
             if (r.Schema >= 20) { p.SlowSaleEnds = r.ReadLong(); p.SlowSalePrice = r.ReadLong(); p.SlowSaleJobId = r.ReadLong(); p.Zone = r.ReadInt(); p.BuilderOwned = r.ReadBool(); p.Lease = r.ReadInt(); }
             if (r.Schema >= 30) { p.InPlan = r.ReadBool(); p.EstateLease = r.ReadInt(); }
+            if (r.Schema >= 32) p.SoldHalves = r.ReadInt();
             return p;
         }
     }
@@ -210,6 +215,9 @@ namespace Sim.Core.Land
 
         public bool Builders { get { return Owner == 1; } }
 
+        /// <summary>A house you built to sell and no family has bought yet (spec 038 §3.5): it waits for the next close, or you let it instead.</summary>
+        public bool ForSale { get; internal set; }
+
         /// <summary>A family house made pucca (spec 024 §3.7, US-152): it lets at the pucca rent.</summary>
         public bool Pucca { get; internal set; }
 
@@ -218,7 +226,7 @@ namespace Sim.Core.Land
 
         internal Building Clone()
         {
-            return new Building { Id = Id, Def = Def, TileId = TileId, Cost = Cost, Depreciated = Depreciated, SeasonsDepreciated = SeasonsDepreciated, Owner = Owner, Pucca = Pucca, Layout = Layout };
+            return new Building { Id = Id, Def = Def, TileId = TileId, Cost = Cost, Depreciated = Depreciated, SeasonsDepreciated = SeasonsDepreciated, Owner = Owner, Pucca = Pucca, Layout = Layout, ForSale = ForSale };
         }
 
         internal void WriteTo(IStateWriter h)
@@ -232,6 +240,7 @@ namespace Sim.Core.Land
             if (h.Hashing ? Owner != 0 : !(h is SaveWriter w && w.Schema < 20)) h.WriteInt(Owner); // schema 20; hashed once a builder's
             if (h.Hashing ? Pucca : !(h is SaveWriter p && p.Schema < MapMigration.RingSchema)) h.WriteBool(Pucca); // schema 21; hashed once a house is pucca
             if (h.Hashing ? Layout != HouseLayout.OneFamily : !(h is SaveWriter f && f.Schema < 30)) h.WriteInt((int)Layout); // schema 30; hashed once divided
+            if (h.Hashing ? ForSale : !(h is SaveWriter s && s.Schema < 32)) h.WriteBool(ForSale); // schema 32; hashed once one is for sale
         }
 
         internal static Building ReadFrom(SaveReader r)
@@ -244,6 +253,7 @@ namespace Sim.Core.Land
             if (r.Schema >= 20) b.Owner = r.ReadInt();
             if (r.Schema >= MapMigration.RingSchema) b.Pucca = r.ReadBool();
             if (r.Schema >= 30) b.Layout = (HouseLayout)r.ReadInt();
+            if (r.Schema >= 32) b.ForSale = r.ReadBool();
             return b;
         }
     }

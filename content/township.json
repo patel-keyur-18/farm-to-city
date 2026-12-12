@@ -34,7 +34,7 @@
   "construction": {
     "daily": { "bricks": 2000, "cement": 30, "timber": 30 },
     "price": { "brick": 8, "cement": 400, "timber": 1200 },
-    "masonDay": 1000, "gangPrice": 1.5, "gangHours": 1.5, "maxMasons": 3, "restockHour": 6, "masonShare": 25,
+    "saleMargin": 0.10, "masonDay": 1000, "gangPrice": 1.5, "gangHours": 1.5, "maxMasons": 3, "restockHour": 6, "masonShare": 25,
     "kinds": [
       { "id": "family_house", "bricks": 2400, "cement": 16, "timber": 12, "masonDays": 20, "hours": 48 },
       { "id": "watchman_post", "work": "watchman_post", "bricks": 1200, "cement": 8, "timber": 7, "masonDays": 9, "hours": 48 },

@@ -57,6 +57,9 @@ namespace Sim.Core.Town
         /// <summary>Your construction firm builds it (spec 038 §3.4): its mason-days came from the pool, its hours are a third.</summary>
         public bool ByFirm { get; internal set; }
 
+        /// <summary>A house built to sell (spec 038 §3.5): its building waits for a family at the close.</summary>
+        public bool ForSale { get; internal set; }
+
         internal BuildProject Clone()
         {
             var c = (BuildProject)MemberwiseClone();
@@ -87,7 +90,7 @@ namespace Sim.Core.Town
             h.WriteLong(JobId);
             h.WriteBool(Alerted);
             if (h.Hashing ? Layout != Sim.Core.Land.HouseLayout.OneFamily : !(h is SaveWriter w && w.Schema < 30)) h.WriteInt((int)Layout); // schema 30
-            if (h.Hashing ? ByFirm : !(h is SaveWriter w32 && w32.Schema < 32)) h.WriteBool(ByFirm); // schema 32
+            if (h.Hashing ? ByFirm || ForSale : !(h is SaveWriter w32 && w32.Schema < 32)) { h.WriteBool(ByFirm); h.WriteBool(ForSale); } // schema 32
         }
 
         internal static BuildProject ReadFrom(SaveReader r)
@@ -98,7 +101,7 @@ namespace Sim.Core.Town
             p.Bricks = r.ReadLong(); p.Cement = r.ReadLong(); p.Timber = r.ReadLong();
             p.Hours = r.ReadInt(); p.Working = r.ReadBool(); p.StartedAt = r.ReadLong(); p.ReadyAt = r.ReadLong(); p.JobId = r.ReadLong(); p.Alerted = r.ReadBool();
             if (r.Schema >= 30) p.Layout = (Sim.Core.Land.HouseLayout)r.ReadInt();
-            if (r.Schema >= 32) p.ByFirm = r.ReadBool();
+            if (r.Schema >= 32) { p.ByFirm = r.ReadBool(); p.ForSale = r.ReadBool(); }
             return p;
         }
     }

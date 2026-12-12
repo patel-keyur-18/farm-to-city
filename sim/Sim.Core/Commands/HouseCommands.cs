@@ -29,7 +29,10 @@ namespace Sim.Core.Commands
             Layout = pucca ? layout : HouseLayout.OneFamily;
         }
 
-        protected override CommandResult ApplyAt(Simulation sim)
+        protected override CommandResult ApplyAt(Simulation sim) { return Run(sim, TileId, Financing, Pucca, Layout, false); }
+
+        /// <summary>The build itself; <paramref name="forSale"/> (spec 038 §3.5) makes it a house built to sell: the same cost and the same work, kept for a waiting family at the close.</summary>
+        internal static CommandResult Run(Simulation sim, int TileId, Financing Financing, bool Pucca, HouseLayout Layout, bool forSale)
         {
             RejectReason place = HouseRules.Place(sim, TileId);
             if (place != RejectReason.None) return CommandResult.Reject(place);
@@ -69,7 +72,42 @@ namespace Sim.Core.Commands
                 sim.State.People.Orders.RemoveAll(o => o.Kind == OrderTargetKind.Field && o.Target == TileId);
             }
             sim.Emit(new FamilyHouseStarted(t, c.Id, TileId, cost, c.ReadyAt));
-            if (made) Town.ConstructionRules.Start(sim, kind, Town.BuildProject.Yours, TileId, 1, -1, quote, cost, c.Id, Layout);
+            if (made) { Town.BuildProject built = Town.ConstructionRules.Start(sim, kind, Town.BuildProject.Yours, TileId, 1, -1, quote, cost, c.Id, Layout); built.ForSale = forSale; }
+            return CommandResult.Ok;
+        }
+    }
+
+    /// <summary>
+    /// Builds a house to sell (spec 038 §3.5, US-305): your construction firm builds a family house on a residential acre of yours (never the inherited land); at a close, before the builders
+    /// act, a family waiting for a home buys it with its half acre. Paid in cash, as any build; it waits, your money tied in it, until a family comes or you <see cref="LetToSell"/> let it.
+    /// </summary>
+    public sealed class BuildToSell : TimedCommand
+    {
+        public int TileId { get; }
+        public bool Pucca { get; }
+
+        public BuildToSell(long at, int tileId, bool pucca = false) : base(at) { TileId = tileId; Pucca = pucca; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = Town.BuildToSellRules.Check(sim, TileId);
+            if (r != RejectReason.None) return CommandResult.Reject(r);
+            return BuildFamilyHouse.Run(sim, TileId, null, Pucca, Pucca ? HouseLayout.OneFamily : HouseLayout.OneFamily, true);
+        }
+    }
+
+    /// <summary>Lets a house built to sell instead (spec 038 §3.5): it is your rental from now on, a house like any other of yours.</summary>
+    public sealed class LetToSell : TimedCommand
+    {
+        public long BuildingId { get; }
+
+        public LetToSell(long at, long buildingId) : base(at) { BuildingId = buildingId; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            Building b = sim.State.Land?.Buildings.Find(x => x.Id == BuildingId);
+            if (b == null || !b.ForSale) return CommandResult.Reject(RejectReason.UnknownBuilding);
+            b.ForSale = false;
             return CommandResult.Ok;
         }
     }

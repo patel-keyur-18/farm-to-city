@@ -385,6 +385,9 @@ namespace Sim.Core.Definitions
         public long CementPrice { get; set; }
         public long TimberPrice { get; set; }
 
+        /// <summary>What a house built to sell fetches over its cost (spec 038 §3.5): a share of (materials + mason-days at the market rate + half the acre).</summary>
+        public Fixed SaleMargin { get; set; }
+
         /// <summary>A mason's day, at the base index.</summary>
         public long MasonDay { get; set; }
         public Fixed GangPrice { get; set; }

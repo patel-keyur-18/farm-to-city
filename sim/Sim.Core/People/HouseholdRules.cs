@@ -229,6 +229,7 @@ namespace Sim.Core.People
             Town.LandValueRules.Read(sim); // spec 024 §3.9: land value is read once, before this season's leases renew
             Town.LandLeaseRules.Close(sim); // leases end or pay their rent upfront (spec 024 §3.6)
             Town.LandUseRules.Close(sim); // estate plots you lease end or pay the district (spec 036 §3.5)
+            Town.BuildToSellRules.Close(sim); // a family waiting buys a house you built to sell, before the builders act (spec 038 §3.5)
             Town.UpgradeRules.Close(sim); // builders go up before out: their homes become flats where families are waiting (spec 037 §3.4)
             Town.ZoningRules.Close(sim); // and only then buy a parcel, if families still wait (spec 024 §3.3)
             foreach (Household x in s.Households)

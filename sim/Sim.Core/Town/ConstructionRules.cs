@@ -399,7 +399,7 @@ namespace Sim.Core.Town
                 if (c != null)
                 {
                     LandState land = sim.State.Land;
-                    var b = new Building { Id = land.NextBuildingId++, Def = sim.Config.Game.Population.House, TileId = c.TileId, Cost = c.Cost, Pucca = c.Pucca, Layout = c.Layout };
+                    var b = new Building { Id = land.NextBuildingId++, Def = sim.Config.Game.Population.House, TileId = c.TileId, Cost = c.Cost, Pucca = c.Pucca, Layout = c.Layout, ForSale = p.ForSale };
                     land.Buildings.Add(b);
                     cs.Constructions.Remove(c);
                     sim.Emit(new FamilyHouseBuilt(t, b.Id, c.TileId));

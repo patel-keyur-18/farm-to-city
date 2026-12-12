@@ -76,7 +76,7 @@ namespace Sim.Core.Saves
             UpgradeHome,
             Marry, NotYet, SetWantChild, NameChild, SetFamilyWork, AnswerMatch,
             WidenTownPlan, NarrowTownPlan, BuyEstatePlot, LeaseEstatePlot, EndEstateLease,
-            FoundSized, EnlargeBusiness, SetMillShare, SetBuyOnlyIfPays, SetMustardGrain,
+            FoundSized, EnlargeBusiness, SetMillShare, SetBuyOnlyIfPays, SetMustardGrain, BuildToSell, BuildToSellPucca, LetToSell,
             SetHouseLayout, BuildPuccaHouse,
         }
 
@@ -192,6 +192,8 @@ namespace Sim.Core.Saves
                 case SetMillShare c: At(c, Tag.SetMillShare); w.WriteLong(c.BusinessId); w.WriteInt(c.Share); break;
                 case SetBuyOnlyIfPays c: At(c, Tag.SetBuyOnlyIfPays); w.WriteLong(c.BusinessId); w.WriteBool(c.On); break;
                 case SetMustardGrain c: At(c, Tag.SetMustardGrain); w.WriteLong(c.BusinessId); w.WriteLong(c.GramsPerDay); break;
+                case BuildToSell c: At(c, c.Pucca ? Tag.BuildToSellPucca : Tag.BuildToSell); w.WriteInt(c.TileId); break;
+                case LetToSell c: At(c, Tag.LetToSell); w.WriteLong(c.BuildingId); break;
                 case FoundBusiness c:
                     At(c, c.Pitch >= 0 ? Tag.FoundOnPitch : Tag.FoundBusiness); if (c.Pitch >= 0) w.WriteInt(c.Pitch); // a shop in the square (spec 017 §3.4)
                     w.WriteString(c.TypeId); w.WriteInt(c.TileId); w.WriteLong(c.Capital); w.WriteBool(c.RunYourself); w.WriteBool(c.Financing != null);
@@ -434,6 +436,9 @@ namespace Sim.Core.Saves
                 case Tag.SetMillShare: return new SetMillShare(at, r.ReadLong(), r.ReadInt());
                 case Tag.SetBuyOnlyIfPays: return new SetBuyOnlyIfPays(at, r.ReadLong(), r.ReadBool());
                 case Tag.SetMustardGrain: return new SetMustardGrain(at, r.ReadLong(), r.ReadLong());
+                case Tag.BuildToSell: return new BuildToSell(at, r.ReadInt());
+                case Tag.BuildToSellPucca: return new BuildToSell(at, r.ReadInt(), true);
+                case Tag.LetToSell: return new LetToSell(at, r.ReadLong());
                 case Tag.SetBusiness: return new SetBusiness(at, r.ReadLong(), r.ReadInt(), r.ReadInt(), r.ReadFixed(), r.ReadLong(), r.ReadBool());
                 case Tag.DepositSavings: return new DepositSavings(at, r.ReadLong());
                 case Tag.WithdrawSavings: return new WithdrawSavings(at, r.ReadLong());
