@@ -14,9 +14,9 @@ namespace Sim.View.Views
         /// <summary>The plan's type and who runs it, from <see cref="BusinessWords.PlanId"/>.</summary>
         private static BusinessRules.Projection PlanOf(ViewContext ctx, long id, out BusinessTypeDef t, out bool self)
         {
-            t = BusinessRules.Defs(ctx.Sim).Types[(int)(id / 4)];
+            t = BusinessRules.Defs(ctx.Sim).Types[(int)(id / 4 % 1000)];
             self = id % 2 == 1;
-            return BusinessRules.Projected(ctx.Sim, t, self, BusinessRules.DefaultOwnPerDay(ctx.Sim, t), t.Fee, BusinessWords.LoanFor(ctx.Sim, t, id % 4 >= 2));
+            return BusinessRules.Projected(ctx.Sim, t, self, BusinessRules.DefaultOwnPerDay(ctx.Sim, t), t.Fee, BusinessWords.LoanFor(ctx.Sim, t, id % 4 >= 2), null, -1, -1, (int)(id / 4 / 1000));
         }
 
         private static WhyVm BusinessArea(ViewContext ctx, long id)
@@ -167,7 +167,8 @@ namespace Sim.View.Views
             BusinessRules.Projection p = PlanOf(ctx, id, out BusinessTypeDef t, out bool self);
             Fixed index = ctx.Sim.State.Market.PriceIndex;
             int days = ctx.Sim.Clock.DaysPerSeason;
-            long value = line == "loan" ? (p.Loan > 0 ? p.Loan : BusinessBooks.MaxLoan(ctx.Sim, t)) : line == "interest" ? p.Interest : line == "cash" ? p.CashNeeded - p.Loan : line == "fees" ? p.Fees : line == "sales" ? p.Sales : line == "wheat" ? p.Wheat : line == "power" ? p.Power : line == "repairs" ? p.Repairs
+            int size = (int)(id / 4 / 1000);
+            long value = line == "crew" ? CrewRules.SeasonWage(ctx.Sim, t, size) : t.IsMillTrade && line == "wage" ? BusinessRules.Wage(ctx.Sim, t) : line == "loan" ? (p.Loan > 0 ? p.Loan : BusinessBooks.MaxLoan(ctx.Sim, t)) : line == "interest" ? p.Interest : line == "cash" ? p.CashNeeded - p.Loan : line == "fees" ? p.Fees : line == "sales" ? p.Sales : line == "wheat" ? p.Wheat : line == "power" ? p.Power : line == "repairs" ? p.Repairs
                 : line == "depreciation" ? p.Depreciation : line == "monsoon" ? p.Off : line == "wage" ? p.Wage : line == "rent" ? p.Rent : line == "profit" ? p.Profit : line == "cost" ? p.Cost : p.CashNeeded;
             RecipeDef first = t.ByRecipe ? BusinessRules.First(t, t.Products[0]) : null;
             string[] kl = ShopWords.KhataLoss(ctx);

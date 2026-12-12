@@ -164,6 +164,7 @@ namespace Sim.View.Views
             else if (c is WidenTownPlan wp) Widening(ctx, vm, wp);
             else if (c is LeaseOutLand || c is EndLease) Leasing(ctx, vm, c);
             else if (c is BuyEstatePlot || c is LeaseEstatePlot || c is EndEstateLease) Plot(ctx, vm, c, after);
+            else if (c is EnlargeBusiness enlarge) MillSheets.EnlargeCard(ctx, vm, sim, after, enlarge);
             else if (kind == ConfirmKind.Hold) Receive(ctx, vm, c, cash, repaid); else Spend(ctx, vm, cash, taken, after, newest);
             vm.Warning = s.Has("confirm." + name + ".warn") ? s.Get("confirm." + name + (c is BuyParcel && Sim.Core.Town.LandValueRules.On(sim) ? ".warnTownship" : ".warn"), "quick", ctx.Fmt.Percent(sim.Config.Game.Land.QuickSaleFactor), "time", ctx.Fmt.Duration(sim.Clock.SecondsPerSeason - sim.State.Clock.SimTime % sim.Clock.SecondsPerSeason)) : kind == ConfirmKind.Hold ? s.Get("confirm.cantUndo") : null;
             if (c is ScheduleFestival fw) vm.Warning = FestivalWarning(ctx, after, fw);

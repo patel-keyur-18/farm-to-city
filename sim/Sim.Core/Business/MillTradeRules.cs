@@ -69,20 +69,23 @@ namespace Sim.Core.Business
         }
 
         /// <summary>What a kilo of the line's bought grain leaves before wages at today's prices (coins): below 0 it loses.</summary>
-        public static Fixed MarginPerKg(Simulation sim, Business b, int line)
+        public static Fixed MarginPerKg(Simulation sim, Business b, int line) { return MarginPerKg(sim, BusinessRules.TypeOf(sim, b), line, b.Id); }
+
+        /// <summary>The same for a mill not yet founded (<paramref name="businessId"/> 0): the research sheet's figure.</summary>
+        public static Fixed MarginPerKg(Simulation sim, BusinessTypeDef t, int line, long businessId)
         {
-            MillTradeDef m = BusinessRules.TypeOf(sim, b).MillTrade;
+            MillTradeDef m = t.MillTrade;
             MillLine l = m.Lines[line];
-            Fixed margin = Fixed.Zero - BuyPrice(sim, b, m, l.Input) - l.PowerPerKg * sim.State.Market.PriceIndex;
+            Fixed margin = Fixed.Zero - BuyPrice(sim, businessId, m, l.Input) - l.PowerPerKg * sim.State.Market.PriceIndex;
             foreach (BusinessOutput o in l.Outputs) margin += o.Yield * MarketRules.RegionalPrice(sim, o.Good) * m.WholesaleShare;
             return margin;
         }
 
         public static bool Buys(Simulation sim, Business b, int line) { return !b.Crewed.BuyOnlyIfPays || MarginPerKg(sim, b, line) > Fixed.Zero; }
 
-        private static Fixed BuyPrice(Simulation sim, Business b, MillTradeDef m, int good)
+        private static Fixed BuyPrice(Simulation sim, long businessId, MillTradeDef m, int good)
         {
-            return MarketRules.RegionalPrice(sim, good) * (Fixed.One + m.Commission) * EventRules.CostFactor(sim, EventEffect.Inputs, b.Id); // a supplier's strike reaches the mill's grain too
+            return MarketRules.RegionalPrice(sim, good) * (Fixed.One + m.Commission) * EventRules.CostFactor(sim, EventEffect.Inputs, businessId); // a supplier's strike reaches the mill's grain too
         }
 
         /// <summary>What your store can give the mill of a grain now: its daily setting, less what a stall holds and a contract needs.</summary>
@@ -163,7 +166,7 @@ namespace Sim.Core.Business
                 long bought = Buys(sim, b, i) ? room - own : 0;
                 if (own + bought <= 0) continue;
                 long ownValue = MarketRules.Value(sim, l.Input, own, MarketRules.Floor(sim, l.Input));
-                long boughtValue = MarketRules.Value(sim, l.Input, bought, BuyPrice(sim, b, m, l.Input));
+                long boughtValue = MarketRules.Value(sim, l.Input, bought, BuyPrice(sim, b.Id, m, l.Input));
                 if (own > 0)
                 {
                     Store.Take(sim, l.Input, own);
