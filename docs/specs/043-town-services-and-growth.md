@@ -116,6 +116,20 @@ A new business, separate from your own two-shed herd (ADR 0136 §3: that herd's 
 | The bond | For 8 seasons the professional works only in town in that post; if the post goes unpaid for 2 closes or is not filled, the professional leaves and the money is not refunded. After the bond, the professional is an ordinary citizen of that trade | 8 seasons, 2 closes |
 | Shown | The scholarship card (the family and marks), a *Your students* section in the secondary school's sheet (who studies what, seasons left, what it costs, the bond), a Codex card; a *Why?* on each figure | |
 
+### 3.8 The tailor and the carpenter (G8, US-329)
+
+Two small shops from the Village, built like the sweet shop (spec 017): a rented square pitch (3,000 a season) or your own commercial acre, one hired shopkeeper, price presets, stars, customer choice against a rival that never closes ("the village tailor", "the village carpenter", as the grocer and tea stall).
+
+| Rule | Tailor | Carpenter |
+| --- | --- | --- |
+| Buys | **Cloth** (a new good the trader sells, about **70** a metre, 3 m a shirt) | **Timber** (the existing good, from the trader) |
+| Makes | Garments stitched to order, a fee of about **180** a piece | Furniture and repairs: a cot, a table, a mend |
+| Demand | The households' **clothing share** (`clothingShare` 8% of income, spec 014), spent in town when a tailor stands | A new **household goods** share, **3%** of a household's income: furniture when a family moves in, then repairs through the years |
+| Staff | One shopkeeper, 12,000 a season | One shopkeeper, 15,000 a season |
+| Presets | Three price levels around the reference | Three price levels around the reference |
+| Target | Hired, at the usual price: 4,000 to 12,000 a season | Same |
+| Cut first | Both are Could stories: first in line to go if 4A runs over (ADR 0226) | |
+
 ## 10. Gaps closed (owner, one per message)
 
 | Gap | Decision |
@@ -127,5 +141,6 @@ A new business, separate from your own two-shed herd (ADR 0136 §3: that herd's 
 | G5 The dairy farm (2026-12-13) | A: a separate business with its own aggregate herd of up to three sheds (12 animals), a herdsman and milkers, feed bought at market, milk to the co-op, your dairy or the trader; your own two-shed herd is untouched |
 | G6 The holding (2026-12-13) | A: a general manager who supervises up to four businesses that keep their own workers, applying a manager's style and target at 100%, 90%, 80%, 70%; paid 24,000 and 3% of the group's profit; one holding report |
 | G7 Scholarships (2026-12-13) | A: you sponsor up to 2 secondary graduates a close at 12,000 a season for 3 to 6 seasons (teacher, nurse, engineer, doctor); they study away and return bonded for 8 seasons, filling a teacher's post, a clinic's nurse capacity (100 people), a skilled engineer's job or the private clinic's doctor; a bond broken by an unpaid post is not refunded |
+| G8 The tailor and the carpenter (2026-12-13) | A: two sweet-shop-style shops with real inputs: the tailor buys cloth (a new good, 70 a metre) and takes the clothing share, the carpenter buys timber and takes a new 3% household goods share; hired shopkeepers, price presets, village rivals that never close; Could stories |
 
-**Open:** G8 the tailor and carpenter (US-329); G9 tractor hire and a cold store (US-333); G10 sharecropping and breed improvement (US-334); G11 pensions and strikes (US-335).
+**Open:** G9 tractor hire and a cold store (US-333); G10 sharecropping and breed improvement (US-334); G11 pensions and strikes (US-335).
