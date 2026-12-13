@@ -52,11 +52,22 @@ Two civic buildings from the Town, commissioned by the treasury on the usual car
 | Target | Hired doctor, at the usual fee: 8,000 to 25,000 a season; a poor town's clinic may lose money, which the plan shows | measured on 200 seeds |
 | Shown | The clinic's sheet (visits, fees, stars, doctor, its books); the founding card names the public clinic's queue and the town's income | |
 
-## 10. Gaps closed (owner, one per message)
+### 3.3 Floods, the embankment and recession (G3, US-318)
+
+Two events in spec 027's closed list, under its engine: one roll at 6:00, at most two cards waiting, the four mercy rules, a disaster warned `warningHours` (48) ahead and slid to your next live moment while you are away. Never applied while away.
+
+| Rule | Flood | Recession |
+| --- | --- | --- |
+| When | Only in the **Monsoon**; about a **3%** chance on a Monsoon morning (the engine's weights), a disaster, warned 48 hours ahead | about once in **3 game years** (a major, rolled in any season but not the Monsoon's first week), lasting **2 seasons** |
+| What it hits | The **flood plain**: acres within one acre of a river tile. **Ground-floor families** there lose **10% of their savings** (goods spoilt; first-floor families, and every household in a pucca house's upper floor, lose nothing); **shops and businesses** there lose their stock and shut 2 days; **sown fields** there lose **20%** of the standing crop (crop insurance pays, as it does for luck, spec 027 §3.6) | The trader's prices fall **8%** for every good; shops' customers spend **8% less**; your businesses' sales feel it; no job is lost by the event itself |
+| Your answers | Warned: **Prepare** (1,500 flat) halves each loss. Unanswered, the loss is taken in full | Warned a season ahead? No: it is announced when it starts; the card offers **Hold cash** (nothing to buy) and says how long it lasts and what to keep in reserve |
+| The embankment | A **treasury work** along the Town's bank: **5,00,000**, upkeep **3,000** a season, built with materials and masons (spec 025 §3.2) on a public plot; with it a flood's losses are **25%** of the above (12% with Prepare); it needs its upkeep line paid or it does not count | |
+| Shown | The event card (amber for the flood, its countdown), the embankment's sheet, the flood plain on the coverage overlay, a Codex card *Water comes back*; each figure has a *Why?* | | (owner, one per message)
 
 | Gap | Decision |
 | --- | --- |
 | G1 Police and the fire station (2026-12-13) | A: a police station replacing the watchman's post (reach 1,500 m, 800 people, crime gain 0.8, four constables) and a fire station (reach 1,000 m, three firefighters, a fire does 15% instead of 35%); built and staffed by the treasury; the watchman counts again when the station is not working |
 | G2 The private clinic (2026-12-13) | A: a commercial business with a hired doctor (48,000), capacity for 250 people and 1,500 m reach on top of the public clinic, households choose by fee, stars, distance and wait, three fee presets (100, 150, 250), the same health effect; target 8,000–25,000 a season |
+| G3 Floods, the embankment and recession (2026-12-13) | A: both events in the closed list; a Monsoon flood (about 3% a morning, warned 48 hours, never while away) hits ground-floor families (10% of savings), shops and businesses on the plain (stock, 2 days shut) and sown fields (20%), halved by Prepare, cut to 25% by a treasury-built embankment (5,00,000); a recession about every 3 years for 2 seasons (prices and shop spending −8%) |
 
-**Open:** G3 floods, the embankment and recession (US-318); G4 the hotel and tourism (US-319); G5 the dairy farm (US-320); G6 the holding (US-321); G7 scholarships (US-322); G8 the tailor and carpenter (US-329); G9 tractor hire and a cold store (US-333); G10 sharecropping and breed improvement (US-334); G11 pensions and strikes (US-335).
+**Open:** G4 the hotel and tourism (US-319); G5 the dairy farm (US-320); G6 the holding (US-321); G7 scholarships (US-322); G8 the tailor and carpenter (US-329); G9 tractor hire and a cold store (US-333); G10 sharecropping and breed improvement (US-334); G11 pensions and strikes (US-335).
