@@ -135,11 +135,11 @@ namespace Sim.Core.Tests
             ToHour(sim, 19); // a second day's firing: the yard holds what the first day made and the trader took none of it yet
             long yard = b.Yard;
             Assert.That(yard, Is.GreaterThan(0));
-            long cash = b.Ledger.Cash;
+            long cash = b.Ledger.Cash, hauled = b.Haul?.Paid ?? 0;
             ToHour(sim, 7); // the trader's morning (6:00)
             long sold = b.KilnSold;
             Assert.That(sold, Is.EqualTo(System.Math.Min(yard, 5_000)));
-            Assert.That(b.Ledger.Cash - cash, Is.EqualTo(KilnRules.PaysFor(sim, KilnRules.Def(sim, b), sold)).Within(2), "his price less a tenth");
+            Assert.That(b.Ledger.Cash - cash + b.Haul.Paid - hauled, Is.EqualTo(KilnRules.PaysFor(sim, KilnRules.Def(sim, b), sold)).Within(2), "his price less a tenth, and the lorry that carries the bricks (spec 039 §3.4)");
             Assert.That(ConstructionRules.KilnToday(sim), Is.EqualTo(sold));
             Assert.That(ConstructionRules.Left(sim, 0), Is.EqualTo(ConstructionRules.Def(sim).DailyBricks + sold - sim.State.Township.TakenBricks), "his stock is his own 2,000 and the kiln's");
             Assert.That(b.Ledger.Reconcile(), Is.Null);

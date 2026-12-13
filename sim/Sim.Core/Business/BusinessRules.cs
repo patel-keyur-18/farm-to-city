@@ -1304,6 +1304,7 @@ namespace Sim.Core.Business
                     }
                 }
                 FirmRules.Close(sim, b); // the firm's leftover mason-days go to outside contracts, then its pool refills (spec 038 §3.4)
+                b.Haul?.Close(); // the haulage season is kept for the sheet (after the firm's last carrying)
                 if (b.Status == BusinessStatus.Open && b.Crewed != null) CrewRules.Renew(sim, b); // the crew's new season, upfront (spec 038 §3.1)
                 if (b.Status == BusinessStatus.Open)
                 {

@@ -13,7 +13,7 @@ namespace Sim.Content
         {
             const string root = "businesses";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "area", "funding", "types", "supplySteps", "supplyLookbackDays");
+            OnlyFields(o, root, "area", "funding", "types", "supplySteps", "supplyLookbackDays", "haulage");
             var d = new BusinessDefs();
 
             string ap = root + ".area";
@@ -48,6 +48,17 @@ namespace Sim.Content
                     if (grams <= 0 || (d.SupplySteps.Count > 0 && grams <= d.SupplySteps[d.SupplySteps.Count - 1])) throw new ContentException(root + ".supplySteps", "must be above 0 and ascending");
                     d.SupplySteps.Add(grams);
                 }
+            }
+            if (o["haulage"] != null)
+            {
+                string hp = root + ".haulage";
+                JObject h = Object(o["haulage"], hp);
+                OnlyFields(h, hp, "ratePerKg", "ownShare", "brickKg", "perMasonDay");
+                d.Haulage = new HaulageDef
+                {
+                    RatePerKg = Bounded(h, hp, "ratePerKg", "0", "10"), OwnShare = Bounded(h, hp, "ownShare", "0", "1"),
+                    BrickGrams = BoundedInt(h, hp, "brickKg", 1, 20) * 1000L, PerMasonDay = Money(Required(h, hp, "perMasonDay"), hp + ".perMasonDay"),
+                };
             }
             if (o["supplyLookbackDays"] != null) d.SupplyLookbackDays = BoundedInt(o, root, "supplyLookbackDays", 1, 8);
 

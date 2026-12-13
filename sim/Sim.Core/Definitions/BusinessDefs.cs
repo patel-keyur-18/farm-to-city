@@ -158,6 +158,25 @@ namespace Sim.Core.Definitions
         public int UsualBuildersPercent { get; internal set; }
     }
 
+    /// <summary>
+    /// What moving goods costs a business that hires a lorry (spec 039 §3.4, US-161): coins a kg on a paved route (× the route's factor), the share your own truck charges, a
+    /// brick's weight and what a mason-day's tools and gang cost to carry to a site.
+    /// </summary>
+    public sealed class HaulageDef
+    {
+        /// <summary>Coins a kg at year-0 prices on a paved route.</summary>
+        public Fixed RatePerKg { get; internal set; }
+
+        /// <summary>The share of the hired rate your own truck charges your businesses (0.8).</summary>
+        public Fixed OwnShare { get; internal set; }
+
+        /// <summary>A brick's weight in grams (3,000).</summary>
+        public long BrickGrams { get; internal set; }
+
+        /// <summary>The firm's carrying a mason-day, 1/100 coin before the price index (10 a day).</summary>
+        public long PerMasonDay { get; internal set; }
+    }
+
     public sealed class BusinessTypeDef
     {
         public string Id { get; internal set; }
@@ -325,6 +344,9 @@ namespace Sim.Core.Definitions
 
         /// <summary>Days of a stall's market buying the order for your vegetable stall ranks by (spec 030 §3.6; optional in content: 2).</summary>
         public int SupplyLookbackDays { get; internal set; } = 2;
+
+        /// <summary>The haulage rates (spec 039 §3.4), or null in content without them.</summary>
+        public HaulageDef Haulage { get; internal set; }
 
         public Fixed BusinessLtv { get; internal set; }
         public int TermSeasons { get; internal set; }
