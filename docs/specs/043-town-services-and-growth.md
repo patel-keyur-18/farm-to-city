@@ -257,7 +257,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | AC-9 | A holding's span, effect steps, pay and report follow §3.6 | `HoldingTests.Span`, `Pay`, `Report` |
 | AC-10 | A scholarship's offer, study, return, post and bond follow §3.7; a broken bond is not refunded | `ScholarshipTests.Offer`, `Study`, `Bond` |
 | AC-11 | The tailor and carpenter buy cloth and timber and take the clothing and household goods shares | `BazaarTests.Tailor`, `Carpenter` |
-| AC-12 | Tractor hire and the cold store follow §3.9 and the business has first claim on the neighbours' acres | `TractorHireTests.Fleet`, `ColdStoreTests.Owned` |
+| AC-12 | Tractor hire and the cold store follow §3.9 and the business has first claim on the neighbours' acres | `TractorHireTests.Work`, `ColdStoreTests.Owned` |
 | AC-13 | A share of a field gives 40% of the crop, nothing on a failed one, and ends only at a close | `ShareTests.Crop`, `Ends` |
 | AC-14 | Insemination takes with a 55% chance and a kept heifer's breed step rises to 5, +8% milk a step | `BreedTests.Chance`, `Steps` |
 | AC-15 | The provident fund and the town-wide strike follow §3.11, under the mercy rules | `ProvidentTests.Fund`, `StrikeTests.Trigger`, `Answers` |
