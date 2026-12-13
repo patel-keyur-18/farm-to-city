@@ -39,10 +39,24 @@ Two civic buildings from the Town, commissioned by the treasury on the usual car
 | Without staff or funding | no effect; the Safety part falls back | no effect |
 | Shown | both on the coverage overlay, each with its sheet (staff, reach, what it does, *Why?*); a Codex card | |
 
+### 3.2 The private clinic (G2, US-317)
+
+| Rule | Behaviour | Default |
+| --- | --- | --- |
+| Kind | A business of the Town on a **commercial** parcel (spec 036 §3.2), its own books (spec 016), one doctor hired from the hiring board (a migrant now, a scholarship graduate once spec 043 §3.7 exists), or you if you are one: no | building 1,80,000, equipment 1,20,000, 48 hours to build |
+| Doctor | A worker of kind *doctor*, skill by the board's rules (spec 015) | wage 48,000 a season |
+| Capacity, reach | It adds capacity for **250 people** and reaches **1,500 m**; the sickness cut and the health-care need are the public clinic's (spec 023 §3.2), whichever clinic a family uses | 250, 1,500 m |
+| Customer choice | Households choose between the public clinic (free, capacity 400, a wait when full) and the private one by spec 017's rule: fee, stars, distance, the wait | |
+| Fees | Three presets a visit: 100, 150, 250 coins; a visit happens when a person is sick (the sickness chance, spec 023); the fee comes out of the household's health-care budget (the chemist's share first) | 150 |
+| Stars | Spec 017's stars (0–5, a tenth a day) by the fee against the reference, the wait and the doctor's skill | |
+| Target | Hired doctor, at the usual fee: 8,000 to 25,000 a season; a poor town's clinic may lose money, which the plan shows | measured on 200 seeds |
+| Shown | The clinic's sheet (visits, fees, stars, doctor, its books); the founding card names the public clinic's queue and the town's income | |
+
 ## 10. Gaps closed (owner, one per message)
 
 | Gap | Decision |
 | --- | --- |
 | G1 Police and the fire station (2026-12-13) | A: a police station replacing the watchman's post (reach 1,500 m, 800 people, crime gain 0.8, four constables) and a fire station (reach 1,000 m, three firefighters, a fire does 15% instead of 35%); built and staffed by the treasury; the watchman counts again when the station is not working |
+| G2 The private clinic (2026-12-13) | A: a commercial business with a hired doctor (48,000), capacity for 250 people and 1,500 m reach on top of the public clinic, households choose by fee, stars, distance and wait, three fee presets (100, 150, 250), the same health effect; target 8,000–25,000 a season |
 
-**Open:** G2 the private clinic (US-317); G3 floods, the embankment and recession (US-318); G4 the hotel and tourism (US-319); G5 the dairy farm (US-320); G6 the holding (US-321); G7 scholarships (US-322); G8 the tailor and carpenter (US-329); G9 tractor hire and a cold store (US-333); G10 sharecropping and breed improvement (US-334); G11 pensions and strikes (US-335).
+**Open:** G3 floods, the embankment and recession (US-318); G4 the hotel and tourism (US-319); G5 the dairy farm (US-320); G6 the holding (US-321); G7 scholarships (US-322); G8 the tailor and carpenter (US-329); G9 tractor hire and a cold store (US-333); G10 sharecropping and breed improvement (US-334); G11 pensions and strikes (US-335).
