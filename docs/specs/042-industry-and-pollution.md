@@ -45,6 +45,17 @@ From the Town, on an industrial parcel that is ready (road, power, water; spec 0
 | Cost | Electricity a kg of input, like the mill's (spec 038 §3.3), as a line in the plant's books | set by the economy model |
 | Why | The grid gets a reason beyond homes: without it the Town's first factory cannot open | |
 
+### 3.3 Smoke and noise: one rule for every source (G3, US-312)
+
+| Rule | Behaviour | Default |
+| --- | --- | --- |
+| Sources | Each source has a **reach** and two effects: **smoke** (lowers the land value of acres in reach and the health of homes there) and **noise** (lowers land value and a little happiness, never health). Kiln, generator and food plant: smoke and noise; rice and oil mill, truck depot: noise and some smoke; construction yard: noise only | numbers set by the economy model; the kiln's and generator's smoke keep spec 025's values |
+| Bands | An effect is full within **a third** of the reach, **60%** to two thirds, **30%** to the edge, so a plot farther from the homes costs less | 1, 0.6, 0.3 |
+| Caps | An acre never loses more than spec 025's cap in smoke (land value 0.10, health 0.08) and its own cap in noise (land value 0.05, happiness 3 points) | |
+| Overlay | One **Pollution** layer shows the worse of smoke and noise for each acre in five steps (one hue); a tap on an acre lists every source reaching it, which effect it has there and by how much; the buffer rule's refusal ("No: this acre touches homes") names the source | |
+| Where counted | Every acre in reach, yours or not; the homes counted are houses standing (yours, builders', the old village's, hands' huts) | |
+| Why | Each figure has a *Why?* in words: the sources, the band, the cap | |
+
 ## 4. Data
 
 *Filled when the gaps are closed.*
@@ -75,5 +86,6 @@ Previewed as artifacts that look exactly like the game before any UI code (ADR 0
 | --- | --- |
 | G1 What the plant makes (2026-12-13) | A: four lines (chips, cornflakes, fruit pulp, packed milk), each a recipe you switch on or off; the plant runs the lines that pay; sold like the mill's output; three sizes (10, 20, 30 posts) |
 | G2 Power (2026-12-13) | A: the plant needs the grid itself (the generator is too small for a factory); with no grid working it is idle that hour, the crew still paid; electricity a kg is a running cost |
+| G3 Smoke and noise (2026-12-13) | A: one rule, two effects per source (smoke: health and land value; noise: land value and a little happiness), three distance bands (1, 0.6, 0.3), caps kept and noise capped on its own, one Pollution overlay showing the worse of the two in five steps, a tap lists each source |
 
-**Open:** G3 smoke and noise as one rule; G4 the pollution limits policy; G5 treatment plant, sewage plant and recycling; G6 the river downstream.
+**Open:** G4 the pollution limits policy; G5 treatment plant, sewage plant and recycling; G6 the river downstream.
