@@ -1,6 +1,6 @@
 # 044. Who works the plough and the tractor
 
-- Status: In review (written 2026-12-13; G1 to G8 closed one per message with the owner)
+- Status: Approved (owner, 2026-12-13; G1 to G8 closed one per message)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Farming (the equipment ladder), People (hands and hiring)
