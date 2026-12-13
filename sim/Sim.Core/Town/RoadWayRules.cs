@@ -158,7 +158,6 @@ namespace Sim.Core.Town
         {
             if (!On(sim) || road <= 0 || road >= Count(sim)) return RejectReason.InvalidArgument; // the main road is paved by the link road's petition
             if (!TreasuryRules.IsOpen(sim)) return RejectReason.NoTreasury;
-            Mend(sim);
             WayStatus s = Of(sim, road).Status;
             if (s == WayStatus.Paved || s == WayStatus.Repairing) return RejectReason.AlreadyBuilt;
             return s == WayStatus.Unpaved ? RejectReason.None : RejectReason.RoadBusy;
@@ -166,6 +165,7 @@ namespace Sim.Core.Town
 
         internal static RejectReason Pave(Simulation sim, int road, bool full, long gift)
         {
+            Mend(sim); // the state is read, never changed, by CanPave
             RejectReason why = CanPave(sim, road);
             if (why != RejectReason.None) return why;
             TreasuryState t = TreasuryRules.State(sim);
@@ -258,7 +258,6 @@ namespace Sim.Core.Town
         {
             if (!On(sim) || road < 0 || road >= Count(sim)) return RejectReason.InvalidArgument;
             if (!TreasuryRules.IsOpen(sim)) return RejectReason.NoTreasury;
-            Mend(sim);
             RoadWayState w = Of(sim, road);
             if (w.Status == WayStatus.Repairing || w.Status == WayStatus.Building || w.Status == WayStatus.Sanctioning) return RejectReason.RoadBusy;
             if (w.Status != WayStatus.Paved) return RejectReason.NotWorn;
@@ -267,6 +266,7 @@ namespace Sim.Core.Town
 
         internal static RejectReason Repair(Simulation sim, int road, long gift)
         {
+            Mend(sim);
             RejectReason why = CanRepair(sim, road);
             if (why != RejectReason.None) return why;
             long now = sim.State.Clock.SimTime, cost = RenewalCost(sim, road);
@@ -425,9 +425,6 @@ namespace Sim.Core.Town
             return best;
         }
 
-        /// <summary>A road families are close to that has gone to potholes or worse (spec 039 §3.3): within <c>PetitionReach</c> acres of a paved road at Potholed or Gravel.</summary>
-        public const int PetitionReach = 2;
-
         /// <summary>Whether a household of yours lives within reach of a road in a bad state, so it joins the <i>Fix the road</i> petition (spec 026, spec 039 §3.3).</summary>
         public static bool NeedsFixing(Simulation sim, Household x)
         {
@@ -441,7 +438,7 @@ namespace Sim.Core.Town
                 RoadWayState w = Of(sim, road);
                 if (w.Status != WayStatus.Paved || w.Condition < (int)RoadCondition.Potholed) continue;
                 foreach (int t in d.Roads[road].Tiles)
-                    if (Math.Abs(map.X(t) - map.X(b.TileId)) <= PetitionReach && Math.Abs(map.Y(t) - map.Y(b.TileId)) <= PetitionReach) return true;
+                    if (Math.Abs(map.X(t) - map.X(b.TileId)) <= d.PetitionReach && Math.Abs(map.Y(t) - map.Y(b.TileId)) <= d.PetitionReach) return true;
             }
             return false;
         }

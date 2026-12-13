@@ -70,16 +70,20 @@ namespace Sim.Core.Definitions
         public int RenewalSeasons { get; }
         public int RepairHours { get; }
         public int LifeSeasons { get; }
+
+        /// <summary>How near (acres) a household must live to a potholed paved road to join the <i>Fix the road</i> petition (spec 039 §3.3).</summary>
+        public int PetitionReach { get; }
         public IReadOnlyList<RoadConditionDef> Conditions { get; }
         public IReadOnlyList<RoadWayDef> Roads { get; }
 
-        public RoadsDef(Fixed councilShare, int sanctionDays, int renewalSeasons, int repairHours, int lifeSeasons, IReadOnlyList<RoadConditionDef> conditions, IReadOnlyList<RoadWayDef> roads)
+        public RoadsDef(Fixed councilShare, int sanctionDays, int renewalSeasons, int repairHours, int lifeSeasons, int petitionReach, IReadOnlyList<RoadConditionDef> conditions, IReadOnlyList<RoadWayDef> roads)
         {
             CouncilShare = councilShare;
             SanctionDays = sanctionDays;
             RenewalSeasons = renewalSeasons;
             RepairHours = repairHours;
             LifeSeasons = lifeSeasons;
+            PetitionReach = petitionReach;
             Conditions = new List<RoadConditionDef>(conditions).AsReadOnly();
             Roads = new List<RoadWayDef>(roads).AsReadOnly();
         }

@@ -195,7 +195,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 3. The cornflakes and fruit pulp lines (potato and milk only).
 4. The Codex card.
 
-Never cut: the plant, the grid need, smoke and noise with the overlay, the sewage and treatment plants, the limits policy.
+Cut last: the plant, the grid need, smoke and noise with the overlay, the sewage and treatment plants, the limits policy.
 
 ## 12. Art budget (ADR 0226 §8, ADR 0230)
 

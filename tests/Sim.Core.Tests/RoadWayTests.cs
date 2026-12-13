@@ -5,6 +5,8 @@ using Sim.Core.Definitions;
 using Sim.Core.Events;
 using Sim.Core.Finance;
 using Sim.Core.Maths;
+using Sim.Core.Land;
+using Sim.Core.People;
 using Sim.Core.Town;
 using Sim.Core.Time;
 using static Sim.Core.Tests.PeopleKit;
@@ -44,6 +46,26 @@ namespace Sim.Core.Tests
         {
             for (int i = 0; i < 400 && RoadWayRules.Of(sim, road).Status != WayStatus.Paved; i++) sim.AdvanceTo(sim.State.Clock.SimTime + 6 * 3600);
             Assert.That(RoadWayRules.Of(sim, road).Status, Is.EqualTo(WayStatus.Paved));
+        }
+
+        // AC-7: a household within two acres of a paved road at Potholed or worse joins *Fix the road* (petition topic 8); Worn raises none, and a repair ends the need.
+        [Test]
+        public void Petitioned()
+        {
+            Simulation sim = Start();
+            RoadsDef d = RoadWayRules.Def(sim);
+            for (int i = 0; i < d.Roads.Count; i++) { RoadWayRules.Of(sim, i).Status = WayStatus.Paved; RoadWayRules.Of(sim, i).Condition = (int)RoadCondition.Worn; }
+            var house = new Building { Id = sim.State.Land.NextBuildingId++, Def = sim.Config.Game.Population.House, TileId = d.Roads[Lane].Tiles[0] };
+            sim.State.Land.Buildings.Add(house);
+            Household near = PeopleKit.AddFamily(sim, house.Id, 30, 28);
+            Assert.That(RoadWayRules.NeedsFixing(sim, near), Is.False, "worn is the renewal's business, not a petition");
+            for (int i = 0; i < d.Roads.Count; i++) RoadWayRules.Of(sim, i).Condition = (int)RoadCondition.Potholed;
+            Assert.That(RoadWayRules.NeedsFixing(sim, near), Is.True, "a household beside a potholed road");
+            Assert.That(PetitionRules.Needs(sim, PetitionRules.Def(sim), PetitionDef.Road, near), Is.True, "topic 8");
+            for (int i = 0; i < d.Roads.Count; i++) RoadWayRules.Of(sim, i).Condition = (int)RoadCondition.Paved;
+            Assert.That(RoadWayRules.NeedsFixing(sim, near), Is.False, "a repair ends the need");
+            for (int i = 0; i < d.Roads.Count; i++) { RoadWayRules.Of(sim, i).Status = WayStatus.Unpaved; RoadWayRules.Of(sim, i).Condition = (int)RoadCondition.Potholed; }
+            Assert.That(RoadWayRules.NeedsFixing(sim, near), Is.False, "a dirt road is not a paved road gone bad");
         }
 
         // AC-1: six roads with the spec's acres, none on the highway; the main road counts open acres only (26 before the Town, 34 after, G9).
@@ -258,6 +280,18 @@ namespace Sim.Core.Tests
             Assert.That(RoadWayRules.HaulageFactor(sim, Lane), Is.EqualTo(Fixed.Parse("1.25")));
             Assert.That(RoadWayRules.BusFactor(sim, Lane), Is.EqualTo(Fixed.Parse("0.85")));
             Assert.That(RoadWayRules.LandValueGain(sim, Lane), Is.EqualTo(Fixed.Parse("0.03")));
+
+            // The land value's "surface" part for an acre beside the lane follows the lane's condition.
+            MapDef map = sim.Config.Game.Map;
+            int lane = d.Roads[Lane].Tiles[0];
+            int beside = new[] { map.TileAt(map.X(lane) - 1, map.Y(lane)), map.TileAt(map.X(lane) + 1, map.Y(lane)), map.TileAt(map.X(lane), map.Y(lane) - 1), map.TileAt(map.X(lane), map.Y(lane) + 1) }
+                .First(t => t >= 0 && RoadWayRules.OfTile(sim, t) < 0);
+            Fixed Surface() { foreach (LandPart p in LandValueRules.Parts(sim, beside)) if (p.Key == "surface") return p.Value; return Fixed.Zero; }
+            Assert.That(Surface(), Is.EqualTo(Fixed.Parse("0.03")), "worn");
+            RoadWayRules.Of(sim, Lane).Condition = (int)RoadCondition.Potholed;
+            Assert.That(Surface(), Is.EqualTo(Fixed.Zero), "potholed adds nothing");
+            RoadWayRules.Of(sim, Lane).Condition = (int)RoadCondition.Paved;
+            Assert.That(Surface(), Is.EqualTo(Fixed.Parse("0.05")), "paved");
         }
 
         [Test]
@@ -267,7 +301,8 @@ namespace Sim.Core.Tests
             Assert.That(RoadWayRules.Paved(sim, Farm), Is.False);
             Assert.That(RoadWayRules.HaulageFactor(sim, Farm), Is.EqualTo(Fixed.FromInt(2)), "a road never paved reads as gravel, as today");
             Assert.That(RoadWayRules.LandValueGain(sim, Farm), Is.EqualTo(Fixed.Zero), "no gain, no loss");
-            Assert.That(RoadWayRules.TraderFactor(sim), Is.EqualTo(Fixed.One).Or.GreaterThan(Fixed.One));
+            Assert.That(RoadWayRules.TraderFactor(sim), Is.EqualTo(Fixed.One), "a track's own cost applies until the link road is built");
+            Assert.That(RoadRules.TransportPerKg(sim), Is.EqualTo(sim.Config.Game.Market.Region.TransportCostPerKg), "the trader's transport is today's");
         }
 
         // AC-12 (part): the estate road comes paved with the Town, the main road with the link road; both start their clocks.

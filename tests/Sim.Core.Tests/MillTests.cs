@@ -128,6 +128,21 @@ namespace Sim.Core.Tests
             Assert.That(b.Ledger.Reconcile(), Is.Null);
         }
 
+        // AC-4: the sales record (Your season) books what the mill paid you for each grain under its own good, not all as paddy.
+        [Test]
+        public void YourSalesByGood()
+        {
+            Simulation sim = Uses.Town();
+            Business.Business b = RiceMill.Open(sim);
+            RiceMill.Set(sim, b, 500_000, 300_000);
+            sim.State.Market.Stock[RiceMill.Good(sim, "rice")] = 600_000;
+            sim.State.Market.Stock[RiceMill.Good(sim, "mustard")] = 400_000;
+            RiceMill.Day(sim, b);
+            long Sold(string good) { return sim.State.Finance.Sales.This.Where(x => x.Good == good && x.To == SoldTo.Business).Sum(x => x.Amount); }
+            Assert.That(Sold("rice"), Is.GreaterThan(0), "paddy");
+            Assert.That(Sold("mustard"), Is.GreaterThan(0), "mustard is its own line, not paddy");
+        }
+
         // AC-6: with a losing price and the switch on, nothing of that grain is bought and the loss a kg is kept for the sheet.
         [Test]
         public void BuyOnlyWhilePays()

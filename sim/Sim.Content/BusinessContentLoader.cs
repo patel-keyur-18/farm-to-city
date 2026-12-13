@@ -228,7 +228,7 @@ namespace Sim.Content
         {
             string fp = p + ".firm";
             JObject f = Object(t["firm"], fp);
-            OnlyFields(f, fp, "rates", "speed");
+            OnlyFields(f, fp, "rates", "speed", "usualBuildersPercent");
             JObject r = Object(Required(f, fp, "rates"), fp + ".rates");
             OnlyFields(r, fp + ".rates", "own", "builders", "outside");
             return new FirmDef
@@ -237,6 +237,7 @@ namespace Sim.Content
                 RateBuilders = Money(Required(r, fp + ".rates", "builders"), fp + ".rates.builders"),
                 RateOutside = Money(Required(r, fp + ".rates", "outside"), fp + ".rates.outside"),
                 Speed = BoundedInt(f, fp, "speed", 1, 10),
+                UsualBuildersPercent = BoundedInt(f, fp, "usualBuildersPercent", 0, 100),
             };
         }
 

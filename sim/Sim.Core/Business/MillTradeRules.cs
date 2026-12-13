@@ -158,6 +158,7 @@ namespace Sim.Core.Business
             var day = new MillDay { AreaGrams = s.AreaPaddyToday + s.AreaSecondToday, AreaPaddyGrams = s.AreaPaddyToday, Power = s.PowerDue };
             long first = (long)((BigInteger)s.CapToday * s.ShareToday / HundredPercent);
             long yours = 0, agent = 0;
+            var yoursByLine = new long[m.Lines.Count];
             for (int i = 0; i < m.Lines.Count; i++)
             {
                 MillLine l = m.Lines[i];
@@ -174,6 +175,7 @@ namespace Sim.Core.Business
                 }
                 SupplyRules.Bought(sim, b, l.Input, bought);
                 yours += ownValue;
+                yoursByLine[i] = ownValue;
                 agent += boughtValue;
                 day.OwnGrams += own;
                 day.BoughtGrams += bought;
@@ -194,7 +196,14 @@ namespace Sim.Core.Business
             {
                 b.Ledger.Post(now, sim.Period, "ledger.boughtFromFarm", reference, new Posting(Account.TradePayable, mine), new Posting(Account.Cash, -mine));
                 sim.State.Ledger.Post(now, sim.Period, "ledger.soldToBusiness", reference, new Posting(Account.Cash, mine), new Posting(Account.CropSales, -mine));
-                for (int i = 0; i < m.Lines.Count; i++) if (i == 0) sim.State.Finance.Sales.Add(sim, m.Lines[i].Input, SoldTo.Business, mine);
+                // Each grain under its own good: what the mill paid you, shared by what each line's own grain was worth.
+                long left = mine;
+                for (int i = 0; i < m.Lines.Count; i++)
+                {
+                    long part = i == m.Lines.Count - 1 ? left : yours == 0 ? 0 : (long)((BigInteger)mine * yoursByLine[i] / yours);
+                    left -= part;
+                    sim.State.Finance.Sales.Add(sim, m.Lines[i].Input, SoldTo.Business, part);
+                }
             }
             long paid = System.Math.Min(agent, b.Ledger.Cash);
             if (paid > 0) b.Ledger.Post(now, sim.Period, "ledger.millGrainPaid", reference, new Posting(Account.TradePayable, paid), new Posting(Account.Cash, -paid));

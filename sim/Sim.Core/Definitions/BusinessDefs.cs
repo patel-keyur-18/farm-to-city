@@ -153,6 +153,9 @@ namespace Sim.Core.Definitions
 
         /// <summary>How many times faster than a mason's hours a build the firm takes goes (3).</summary>
         public int Speed { get; internal set; }
+
+        /// <summary>A usual season's builders' work as a percent of the pool (56: 135 of a small firm's 240 mason-days, spec 038 §3.4); the rest goes to outside contracts.</summary>
+        public int UsualBuildersPercent { get; internal set; }
     }
 
     public sealed class BusinessTypeDef

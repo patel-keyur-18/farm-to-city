@@ -160,7 +160,7 @@
         { "posts": 12, "masonDays": 480, "building": 220000, "equipment": 330000 },
         { "posts": 20, "masonDays": 800, "building": 360000, "equipment": 540000 }
       ] },
-      "firm": { "speed": 3, "rates": { "own": 800, "builders": 1250, "outside": 850 } }
+      "firm": { "speed": 3, "usualBuildersPercent": 56, "rates": { "own": 800, "builders": 1250, "outside": 850 } }
     }
   ]
 }

@@ -198,7 +198,6 @@ namespace Sim.Core.Land
             return false;
         }
 
-        /// <summary>A crop on any tile, a tree in any slot, or a building on the parcel (not irrigation, which is sold with it).</summary>
         /// <summary>A tile whose only buildings are houses sold to families (spec 038 §3.5): theirs, not yours, so they do not keep the parcel from being sold, leased or seized.</summary>
         internal static bool SoldOnly(Simulation sim, int tileId)
         {
@@ -212,6 +211,7 @@ namespace Sim.Core.Land
             return any && !sim.State.Citizens.Constructions.Exists(c => c.TileId == tileId);
         }
 
+        /// <summary>A crop on any tile, a tree in any slot, or a building on the parcel (not irrigation, which is sold with it).</summary>
         internal static bool InUse(Simulation sim, int parcelId)
         {
             LandState land = sim.State.Land;

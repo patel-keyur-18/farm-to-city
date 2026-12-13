@@ -102,7 +102,7 @@ food        = income × foodShare,  rent,  clothing 8%,  health 5%,  education 5
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | Engel curve | Points (income a person a season → food share): [[0, 0.65], [8,000, 0.55], [20,000, 0.40], [60,000, 0.25]] | |
-| Food need | `foodBasketPerPerson` × index × adult equivalents: what eating enough costs a season | 4,500 |
+| Food need | `foodBasketPerPerson` × index × adult equivalents: what eating enough costs a season | 5,500 (4,500 until spec 038) |
 | Food met | min(1, food budget ÷ food need). Below 1 the household eats less: survival partly unmet, health falls | |
 | Savings | What's left adds to the household's savings; a bad season draws on them before food is cut | |
 | Why | The household card shows the pie and "Food takes 55% because they earn 9,000 a person a season: poorer families spend more of their money on food (Engel's law)" | |

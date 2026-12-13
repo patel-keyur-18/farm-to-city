@@ -4,6 +4,7 @@
   "renewalSeasons": 8,
   "repairHours": 24,
   "lifeSeasons": 80,
+  "petitionReach": 2,
   "conditions": [
     { "id": "paved",    "haulage": 1.00, "bus": 1.00, "landValue": 0.05, "trader": 1.00 },
     { "id": "worn",     "haulage": 1.25, "bus": 0.85, "landValue": 0.03, "trader": 1.12 },

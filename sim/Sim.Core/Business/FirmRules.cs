@@ -116,14 +116,11 @@ namespace Sim.Core.Business
             else { People.Construction c = sim.State.Citizens.Constructions.Find(x => x.Id == p.House); if (c != null) c.Cost -= q.MasonPay; }
         }
 
-        /// <summary>A usual season's builders' work as a share of the pool (135 of a small firm's 240 mason-days, spec 038 §3.4); the rest goes to outside contracts.</summary>
-        public const int UsualBuildersPercent = 56;
-
         /// <summary>The season ahead as planned: a usual season's work at today's rates against the crew, repairs and wear (spec 038 §3.4).</summary>
         internal static BusinessRules.Projection Projected(Simulation sim, BusinessTypeDef t, bool runYourself, long loan, int size)
         {
             CrewSize s = t.Crew.Sizes[size];
-            long builders = s.Capacity * UsualBuildersPercent / 100, outside = s.Capacity - builders;
+            long builders = s.Capacity * t.Firm.UsualBuildersPercent / 100, outside = s.Capacity - builders;
             long sales = Rate(sim, t.Firm, FirmState.Builders, builders) + Rate(sim, t.Firm, FirmState.Outside, outside);
             long cost = BusinessRules.Cost(sim, t, -1, size);
             long repairs = Money.MulRate(cost, t.RepairsShare);

@@ -15,7 +15,7 @@ namespace Sim.Content
         {
             const string root = "roads";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "councilShare", "sanctionDays", "renewalSeasons", "repairHours", "lifeSeasons", "conditions", "roads");
+            OnlyFields(o, root, "councilShare", "sanctionDays", "renewalSeasons", "repairHours", "lifeSeasons", "petitionReach", "conditions", "roads");
             Fixed share = Number(Required(o, root, "councilShare"), Join(root, "councilShare"));
             Range(share, Fixed.Zero, Fixed.One, Join(root, "councilShare"));
             int sanction = Int(Required(o, root, "sanctionDays"), Join(root, "sanctionDays")), renewal = Int(Required(o, root, "renewalSeasons"), Join(root, "renewalSeasons"));
@@ -24,6 +24,8 @@ namespace Sim.Content
             Range(renewal, 1, 40, Join(root, "renewalSeasons"));
             Range(repair, 1, 240, Join(root, "repairHours"));
             Range(life, renewal, 400, Join(root, "lifeSeasons"));
+            int reach = Int(Required(o, root, "petitionReach"), Join(root, "petitionReach"));
+            Range(reach, 1, 6, Join(root, "petitionReach"));
 
             List<JToken> cs = NonEmptyArray(o, root, "conditions");
             if (cs.Count != RoadConditionIds.Length) throw new ContentException(Join(root, "conditions"), "must be paved, worn, potholed and gravel, in that order");
@@ -74,7 +76,7 @@ namespace Sim.Content
             if (treasury != null)
                 foreach (LineDef l in treasury.Lines)
                     if (l.RoadId != null && roads.FindIndex(x => x.Id == l.RoadId) < 0) throw new ContentException("treasury.lines." + l.Id + ".road", "unknown road '" + l.RoadId + "' (roads.json)");
-            return new RoadsDef(share, sanction, renewal, repair, life, conditions, roads);
+            return new RoadsDef(share, sanction, renewal, repair, life, reach, conditions, roads);
         }
     }
 }

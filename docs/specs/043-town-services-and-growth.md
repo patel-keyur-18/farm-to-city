@@ -58,8 +58,8 @@ Two events in spec 027's closed list, under its engine: one roll at 6:00, at mos
 
 | Rule | Flood | Recession |
 | --- | --- | --- |
-| When | Only in the **Monsoon**; about a **3%** chance on a Monsoon morning (the engine's weights), a disaster, warned 48 hours ahead | about once in **3 game years** (a major, rolled in any season but not the Monsoon's first week), lasting **2 seasons** |
-| What it hits | The **flood plain**: acres within one acre of a river tile. **Ground-floor families** there lose **10% of their savings** (goods spoilt; first-floor families, and every household in a pucca house's upper floor, lose nothing); **shops and businesses** there lose their stock and shut 2 days; **sown fields** there lose **20%** of the standing crop (crop insurance pays, as it does for luck, spec 027 §3.5) | The trader's prices fall **8%** for every good; shops' customers spend **8% less**; your businesses' sales feel it; no job is lost by the event itself |
+| When | Only in the **Monsoon**; about a **3%** chance on a Monsoon morning (the engine's weights), a disaster, warned 48 hours ahead | about once in **3 game years** (a major, rolled in any season but not on the Monsoon's first day), lasting **2 seasons** |
+| What it hits | The **flood plain**: acres within one acre of a river tile. **Ground-floor families** there lose **10% of their savings** (goods spoilt; first-floor families, and every household in a pucca house's upper floor, lose nothing); **shops and businesses** there lose their stock and shut 2 days; **sown fields** there lose **20%** of the standing crop (crop insurance pays only when a loss takes the yield below its 0.80 threshold, spec 027 §3.5, so a flood's 20% alone is at the edge: Prepare and the embankment are the answer) | The trader's prices fall **8%** for every good; shops' customers spend **8% less**; your businesses' sales feel it; no job is lost by the event itself |
 | Your answers | Warned: **Prepare** (1,500 flat) halves each loss. Unanswered, the loss is taken in full | Warned a season ahead? No: it is announced when it starts; the card offers **Hold cash** (nothing to buy) and says how long it lasts and what to keep in reserve |
 | The embankment | A **treasury work** along the Town's bank: **5,00,000**, upkeep **3,000** a season, built with materials and masons (spec 025 §3.2) on a public plot; with it a flood's losses are **25%** of the above (12% with Prepare); it needs its upkeep line paid or it does not count | |
 | Shown | The event card (amber for the flood, its countdown), the embankment's sheet, the flood plain on the coverage overlay, a Codex card *Water comes back*; each figure has a *Why?* | | 
@@ -69,7 +69,7 @@ Two events in spec 027's closed list, under its engine: one roll at 6:00, at mos
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | Hotel | A business of the Town on a **commercial** parcel, its own books, three sizes by enlarging: **8, 16, 24 rooms** with **4, 8, 12** posts (the crew rule, spec 038 §3.1) and a head (manager, or you) | building and equipment set by the economy model; the smallest about 3,60,000 together |
-| Guests | **Highway travellers who stop**: about **40 a day** while the main road is paved (× the road's condition factor, spec 039 §3.3), chosen by price, stars and the wait against the town's **dharamshala** (a fixed rival: 250 a night, no stars). A guest needs a room for a night | 40 a day |
+| Guests | **Highway travellers who stop**: about **40 a day** while the main road is paved (× the main road's bus factor: 1, 0.85, 0.7, 0.55, spec 039 §3.3), chosen by price, stars and the wait against the town's **dharamshala** (a fixed rival: 250 a night, no stars). A guest needs a room for a night | 40 a day |
 | Rates | Three presets a night: **400, 600, 900** | 600 |
 | Stars | Spec 017's stars by the rate against the reference, the wait and the head's skill | |
 | Spending | Each guest eats a meal at your restaurant if you have one (spec 028 §3.7) and spends a little in the shops | |
@@ -201,7 +201,7 @@ Two separate businesses, each with its own books; either can be cut alone.
 
 | Command | Parameters | Rejections | Effect |
 | --- | --- | --- | --- |
-| `CommissionWorks` | `police_station`, `fire_station`, `embankment` | the existing; the watchman missing (police first needs nothing: it replaces) | the work |
+| `CommissionWorks` | `police_station`, `fire_station`, `embankment` | the existing (the watchman's post may stand or not: the station replaces it) | the work |
 | `FoundBusiness`, `EnlargeBusiness` | the new kinds | the use or the Town; one a kind where the spec says | the business |
 | `SetHotelRate`, `SetClinicFee`, `SetShopPrice` | business, preset | not that kind | a preset |
 | `FormHolding`, `JoinHolding`, `LeaveHolding`, `HireGeneralManager` | members, manager | span; a business you run; not managed in the old way | the holding |
@@ -275,6 +275,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | Tractor hire, cold store | payback 12–20 and 15–25 seasons | |
 | A holding | pays above a group profit set by the pass | levers: pay, the span's steps |
 | Scholarships | a graduate's pay returns the cost in about 6 to 10 seasons for the household and the town | |
+| Police and fire | a town left alone pays both (about 1,73,000 a season with their staff and upkeep) from its grants, taxes and the departments' pay order, without going below zero | levers: upkeep, staff, the district grant |
 | Flood, recession | a town with no preparation loses about a season's profit of one place; with the embankment a quarter | levers: odds, shares |
 
 ## 10. Gaps closed (owner, one per message)
@@ -300,7 +301,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 1. US-335 (pensions and the strike), US-334 (sharecropping, breed), US-333 (tractor hire, the cold store), US-329 (the tailor and carpenter): the Coulds, each alone.
 2. Then, in ADR 0226's order: US-322 (scholarships), US-319 (the hotel and tourism), US-317 (the private clinic), US-320 (the dairy farm), US-321 (the holding).
 
-Never cut: police and the fire station (US-314), floods and the embankment (US-318).
+Cut last: police and the fire station (US-314), floods and the embankment (US-318) (Should in the plan, but a Town with fire and flood and no answer to either is unfinished).
 
 ## 12. Art budget (ADR 0226 §8, ADR 0230)
 

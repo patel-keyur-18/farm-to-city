@@ -25,9 +25,9 @@ namespace Sim.Core.Tests
 
         // AC-14: the mill's hired profit a season (§3.3's table) over four seasons on MillSeeds seeds. The band is the spec's; the median must sit inside it, and the payback (what it cost over a
         // median season's profit) must be 5 to 12 seasons.
-        [TestCase(0, 40_000, 120_000)]
-        [TestCase(1, 120_000, 300_000)]
-        [TestCase(2, 210_000, 500_000)]
+        [TestCase(0, 40_000, 80_000)]
+        [TestCase(1, 130_000, 190_000)]
+        [TestCase(2, 250_000, 320_000)]
         public void MillTargets(int size, long low, long high)
         {
             var profits = new double[MillSeeds];
@@ -49,7 +49,7 @@ namespace Sim.Core.Tests
             TestContext.Out.WriteLine("MILL size " + size + ": profit a season median " + median.ToString("0") + ", 10th " + ok[ok.Count / 10].ToString("0") + ", 90th " + ok[ok.Count * 9 / 10].ToString("0")
                 + " over " + ok.Count + " seeds; cost " + cost / Coin + ", payback " + (cost / Coin / median).ToString("0.0") + " seasons");
             Assert.That(median, Is.InRange((double)low, (double)high), "the median season's profit is inside the band");
-            Assert.That(cost / Coin / median, Is.InRange(3.0, 12.0), "payback in seasons");
+            Assert.That(cost / Coin / median, Is.InRange(5.0, 12.0), "payback in seasons");
         }
 
         // AC-14, no money loop: found a mill and close it at once, found and enlarge and close: each leaves the owner with less than he started, never more.

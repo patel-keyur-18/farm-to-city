@@ -47,6 +47,18 @@ namespace Sim.Core.Tests
             Assert.That(sim.State.Market.Stock[paddy], Is.GreaterThan(9_900), "only the day's spoilage");
         }
 
+        // AC-3: with neither Rice nor paddy in store nothing is eaten from it (the living cost buys the food, as before).
+        [Test]
+        public void NeitherEatsNothing()
+        {
+            Simulation sim = Farm();
+
+            sim.AdvanceTo(sim.State.Clock.SimTime + 86_400);
+
+            Assert.That(sim.State.Farm.Founder.HomeUseSeason, Is.Zero, "no home use with an empty store");
+            Assert.That(sim.State.Market.Stock[Good(sim, "rice")] + sim.State.Market.Stock[Good(sim, "rice_milled")], Is.Zero);
+        }
+
         // G11: Rice follows paddy's season and mustard oil follows mustard's; bran and oil cake stay flat.
         [Test]
         public void MilledPricesFollowTheirCrop()

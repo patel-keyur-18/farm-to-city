@@ -92,7 +92,7 @@ namespace Sim.Core.Commands
         {
             RejectReason r = Town.BuildToSellRules.Check(sim, TileId);
             if (r != RejectReason.None) return CommandResult.Reject(r);
-            return BuildFamilyHouse.Run(sim, TileId, null, Pucca, Pucca ? HouseLayout.OneFamily : HouseLayout.OneFamily, true);
+            return BuildFamilyHouse.Run(sim, TileId, null, Pucca, HouseLayout.OneFamily, true);
         }
     }
 

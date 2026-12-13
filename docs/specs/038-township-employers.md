@@ -222,23 +222,23 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | A small mill with 4 jobless adults in town has 6 posts: 4 townspeople by distance then id, the head and 1 neighbour; *Jobs in town* counts the townspeople only | `CrewTests.Fill`, `JobsInTownTests.Crew` |
+| AC-1 | A small mill with 4 jobless adults in town has 6 posts: 4 townspeople by distance then id, the head and 1 neighbour; *Jobs in town* counts the townspeople only | `CrewTests.Fill`, `CrewTests.JobsInTown` |
 | AC-2 | A crew member hired elsewhere leaves; the post is refilled at 6:00; wages are one line of posts × wage | `CrewTests.Leaving`, `CrewTests.Wage` |
-| AC-3 | An older save's `rice` shows as Paddy with the same quantity; the kitchen with 10 kg of paddy and no rice eats it at 0.67; with neither it buys Rice | `PaddyTests.Renamed`, `PaddyTests.KitchenHusks`, `MigrationTests.Schema31_Mill` |
+| AC-3 | An older save's `rice` shows as Paddy with the same quantity; the kitchen with 10 kg of paddy and no rice eats it at 0.67; with neither nothing is eaten from the store (the living cost buys the food, as before) | `MigrationTests.Schema31_Mill`, `PaddyTests.KitchenHusks`, `PaddyTests.RiceBeforePaddy`, `PaddyTests.NeitherEatsNothing` |
 | AC-4 | A small mill takes at most 20,000 kg a day: villagers' grain first, then yours, then the valley's; yields and fees as §3.3 | `MillTests.Order`, `MillTests.Yields`, `MillTests.Fee` |
 | AC-5 | Bought grain is paid at 18:00 from the day's sales; the mill needs no cash for stock | `MillTests.Settlement` |
 | AC-6 | With a losing price and the switch on, nothing is bought and the sheet says the loss a kg | `MillTests.BuyOnlyWhilePays` |
 | AC-7 | A fee above the next village's sends villagers there | `MillTests.FeeChoice` |
 | AC-8 | Enlarging charges the difference and adds the posts when ready | `MillTests.Enlarge` |
-| AC-9 | The firm's pool serves your builds at 800, builders at 1,250, then outside at 850 at the close; a firm build takes a third of the hours; with the pool empty, masons as today | `FirmTests.Pool`, `FirmTests.Rates`, `FirmTests.Speed` |
+| AC-9 | The firm's pool serves your builds at 800, builders at 1,250, then outside at 850 at the close; a firm build takes a third of the hours; with the pool empty, masons as today | `FirmTests.Rates`, `FirmTests.OwnBuildPaysTheFirm`, `FirmTests.ShortPoolFallsBack`, `FirmTests.BuildersAtTheClose` |
 | AC-10 | The council's works never pay your firm before tenders | `FirmTests.NoCouncilWork` |
 | AC-11 | A house built to sell goes to a waiting family at the close before builders act; you receive the price, the half acre leaves your books, the family is a resident and not your tenant; with nobody waiting it stays; *Let it instead* makes a rental; refused on inherited land | `BuildToSellTests.Sells`, `BuildToSellTests.Books`, `BuildToSellTests.Protected`, `BuildToSellTests.Unsold` |
 | AC-12 | Each pucca build with steel costs within 2% of its cost without it at base prices | `SteelTests.SameTotal` |
 | AC-13 | The store adds its stock to the day's supply; builders choose it or the trader by price and stars | `HardwareTests.Supply`, `HardwareTests.Choice` |
 | AC-14 | The mill's, firm's and store's targets on 200 seeds at base prices; no money loop (buying and selling with your own businesses, build to sell, zero-time pairs); the pace targets of every era hold with Rice at 40 | `GateTests.Employers` (Balance) |
 | AC-15 | Every sheet and card at 80, 100 and 125% text without clipping, every number with a *Why?* | `SheetLayoutCheck`, `WhyTests.EveryNumberHasWhy` |
-| AC-17 | The mill takes your paddy and mustard only up to each day's setting, never grain a running forward contract still needs; the flour mill the same for wheat | `MillTests.YourGrain`, `MillTests.ContractGrain` |
 | AC-16 | A parcel with a sold house is sold, leased or seized for the rest only, at a price without the half acre; the family's house and home are unchanged | `BuildToSellTests.RestOfParcel` |
+| AC-17 | The mill takes your paddy and mustard only up to each day's setting, never grain a running forward contract still needs; the flour mill the same for wheat | `MillTests.Order`, `MillTests.ContractGrain` |
 
 ## 9. Balancing hooks
 

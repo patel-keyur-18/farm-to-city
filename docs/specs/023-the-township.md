@@ -177,7 +177,7 @@ Systems `Population` and `Civic` (new, after Finance, before `Treasury`, spec 02
 | `quarters` | `cost` 90,000; `rent` 3,750 | | the house kind and its plot |
 | `road` | `petitionHouseholds` 10; `share` 25,000; `days` 4 | | |
 | `gate` | `households` 15; `businesses` 3; `literacy` 0.60 | | replaces `developerOnly` in `eras.json` |
-| `cohort` | `households` 30; `peoplePerHousehold` 5; `literacy` 0.65; `income` 36,000 (20,000 left 61% of them under-fed: measured in US-103); `leaveBelow` 35; `leaveCloses` 2 | | |
+| `cohort` | `households` 30; `peoplePerHousehold` 5; `literacy` 0.65; `income` 46,000 (36,000 until spec 038, 20,000 before US-103; the staple's price rose with Rice); `leaveBelow` 35; `leaveCloses` 2 | | |
 | `school` | `reach` 1,500 m | | `population.json` `school` |
 | `civic` | the three buildings of §3.7: cost, upkeep, staff wage, reach, capacity, effect, plot | | `treasury.json` `works` |
 | `treasury.json` `lines` | clinic upkeep, doctor's allowance, road upkeep, the civic lines | §3.8 | `LineRequires` gains Road, Quarters/Doctor, Post |

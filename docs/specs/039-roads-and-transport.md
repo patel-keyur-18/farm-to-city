@@ -160,7 +160,7 @@ Events: `RoadSanctioned`, `RoadPaved`, `RoadRenewed`, `RoadWorn` (road, step, wh
 
 ## 7. UI
 
-Previewed as artifacts that look exactly like the game before any UI code: **Preview 13** a road's sheet, the pave petition and *Repair now*, the budget's Roads rows; **Preview 14** the truck company's sheet and the Haulage line; **Preview 15** the bus company's sheet and routes.
+Previewed as artifacts that look exactly like the game before any UI code: **Preview 13** a road's sheet, the pave petition and *Repair now*, the budget's Roads rows; **Preview 26** the truck company's sheet and the Haulage line; **Preview 27** the bus company's sheet and routes (renumbered in Sprint 42: 14 and 15 were taken by the hardware store and the construction firm; 16 is the road tiles; 17–25 are specs 042 and 043's).
 
 ```
 +-- Village lane · Paved ---------------------------------+
@@ -177,19 +177,19 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | `roads.json` names six roads with these tiles, none on the highway | `RoadsTests.Six` |
-| AC-2 | A share petition charges 30% and builds after 4 days; paying in full starts at once; unbuilt lane sections are charged | `RoadsTests.Petition` |
-| AC-3 | Upkeep is paid each close and a renewal every 8 seasons, warned a season ahead | `RoadsTests.Renewal` |
-| AC-4 | Unpaid, a road drops one step a close, not below gravel, and a close while away holds one step that lands at the next live moment, cancelled if a later close paid | `RoadsTests.Wear`, `RoadsTests.HeldWhileAway` |
-| AC-5 | *Repair now* restores Paved and restarts the clock | `RoadsTests.Repair` |
-| AC-6 | Condition changes haulage, bus trips, land value and the trader's cost as §3.3; nothing is lower than before the spec on an unpaved road | `RoadsTests.Effects`, `RoadsTests.NothingLost` |
-| AC-7 | A potholed road raises *Fix the road* | `RoadsTests.Petitioned` |
+| AC-1 | `roads.json` names six roads with these tiles, none on the highway | `RoadWayTests.Six` |
+| AC-2 | A share petition charges 30% and builds after 4 days; paying in full starts at once; unbuilt lane sections are charged | `RoadWayTests.Petition` |
+| AC-3 | Upkeep is paid each close and a renewal every 8 seasons, warned a season ahead | `RoadWayTests.Renewal` |
+| AC-4 | Unpaid, a road drops one step a close, not below gravel, and a close while away holds one step that lands at the next live moment, cancelled if a later close paid | `RoadWayTests.Wear`, `RoadWayTests.HeldWhileAway` |
+| AC-5 | *Repair now* restores Paved and restarts the clock | `RoadWayTests.Repair` |
+| AC-6 | Condition changes haulage, bus trips, land value and the trader's cost as §3.3; nothing is lower than before the spec on an unpaved road | `RoadWayTests.Effects`, `RoadWayTests.NothingLost` |
+| AC-7 | A potholed road raises *Fix the road* | `RoadWayTests.Petitioned` |
 | AC-8 | Only the mill, kiln, store and firm pay haulage, by their route's factor; your truck charges 0.8 of the hired rate | `HaulageTests.Who`, `HaulageTests.Route`, `HaulageTests.OwnTruck` |
 | AC-9 | A truck takes your loads, then town hauls, then outside, at most 12 legs a day, its driver filled by the crew rule | `TruckTests.Order`, `TruckTests.Legs` |
 | AC-10 | Riders and fares as §3.6; capacity caps them; worn roads cut trips | `BusTests.Riders`, `BusTests.WornRoad` |
 | AC-11 | A home within 2 acres of a served road reads 100 m to the school, clinic, square and shops, and its acre gains 0.05; not otherwise | `BusTests.Reach`, `BusTests.LandValue` |
 | AC-12 | An older save loads with its roads as they were | `MigrationTests.Roads` |
-| AC-13 | On 200 seeds: a town left alone still breaks even; the mill, truck and bus targets; no money loop (your truck hauling for your own businesses, zero-time pairs); skipping road upkeep is never cheaper than doing it (ADR 0226 A7), with the bots away over every night | `GateTests.Roads` (Balance) |
+| AC-13 | On 16 seeds (ADR 0238): a town left alone still breaks even; the mill, truck and bus targets; no money loop (your truck hauling for your own businesses, zero-time pairs); skipping road upkeep is never cheaper than doing it (ADR 0226 A7), with the bots away over every night | `GateTests.Roads` (Balance) |
 | AC-14 | Every sheet at 80, 100 and 125% text, every number with a *Why?* | `SheetLayoutCheck`, `WhyTests.EveryNumberHasWhy` |
 
 ## 9. Balancing hooks
