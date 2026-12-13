@@ -1498,8 +1498,8 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 43 · 6–12 Jan 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** To do
-- **Branch:** `sprint/43-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Status:** In progress (started 2026-12-13). Spec 044 written, gaps G1 to G8 closed one per message; waiting for the owner's approval before any code
+- **Branch:** `sprint/43-trucks-bonds-tax` (from `main` after PR #56, `233750e6`)
 - **Goal:** Truck transport (US-161) and the bus company (US-307); bonds, municipal loans and the credit rating (US-166); sales tax and the tax ceiling (US-308).
 - **Points:** 23 (US-161 re-pointed from 5 to 7 by spec 039)
 - **Specs for the owner to review:** 044
