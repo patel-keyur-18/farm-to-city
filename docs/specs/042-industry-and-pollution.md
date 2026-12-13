@@ -1,0 +1,69 @@
+# 042. Industry and pollution: the food plant, power, smoke and noise, pollution limits, treatment and sewage plants, recycling
+
+- Status: Draft (gaps being closed one per message with the owner, from 2026-12-13)
+- Author: Claude
+- Reviewer: Keyur Patel
+- GDD sections: Businesses, City building, Governance and public finance, Roadmap (Phase 4A)
+- Related ADRs: 0226 (§9 the food plant, §10 land uses and the buffer, §13), 0230 (the art budget), 0236
+- Depends on specs: 025 (utilities, smoke), 036 (the estate, ready plots, the buffer), 038 (the crew, the mill), 039 (roads, haulage), 021/022 (the treasury, policies)
+- Stories: US-162 (the food processing plant and power need, 8, S45), US-312 (pollution and noise, limits, the overlay, 5, S45), US-315 (the treatment and sewage plants, 5, S46), US-330 (recycling, 3, S49)
+
+## 1. Goal
+
+The town gets its first factory: the farm's potatoes, maize, fruit and milk leave as packed goods and give the town jobs, and the factory's smoke and noise cost the people who live near it.
+
+**Lesson:** processing adds value and jobs; every factory has neighbours who pay for its smoke and noise; the town can make industry pay its way (limits, cleaner utilities) or accept the cost.
+
+## 2. Scope
+
+**In:** the food plant (§3.1); power (§3.2); smoke and noise (§3.3); the pollution limits policy (§3.4); the water, sanitation and waste ladders' next steps (§3.5); the river downstream (§3.6).
+
+**Out:** the textile mill and furniture factory (4B); traffic noise and the traffic overlay (4B, ADR 0231); power from waste, solar and wind (4B).
+
+## 3. Rules and formulas
+
+*Drafted gap by gap with the owner; a section is filled when its gap is closed (§10).*
+
+### 3.1 The food plant (G1, US-162)
+
+From the Town, on an industrial parcel that is ready (road, power, water; spec 036 §3.4). One plant, crewed like the mill (spec 038 §3.1), enlarged by size.
+
+| Rule | Behaviour | Default |
+| --- | --- | --- |
+| Lines | **Four**, each a recipe you switch on or off: potato → **chips** (4 kg a kg), maize → **cornflakes** (2 kg a kg), fruit → **fruit pulp** in cartons (1.5 kg a kg), milk → **packed milk** pouches (a litre a litre) | numbers set by the economy model |
+| Goods | Four new goods, each priced 2.2 to 3.5 times its raw good, which covers packing, power and wages | |
+| Buying | Your own crop and milk first at the market price, then the village's, then the trader's; a line runs only while it pays ("Buying potato would lose 0.40 a kg today") | |
+| Selling | Your kirana, restaurant and shops first at market price, then the village (a thin local market), then the wholesaler at 0.95 of market (0.963 once haulage arrives, spec 039) | |
+| Crew | Small 10, medium 20, large 30 posts, a head (foreman) hired or you; enlarging as the mill | |
+
+## 4. Data
+
+*Filled when the gaps are closed.*
+
+## 5. Commands and events
+
+*Filled when the gaps are closed.*
+
+## 6. Decision card
+
+*Filled when the gaps are closed.*
+
+## 7. UI
+
+Previewed as artifacts that look exactly like the game before any UI code (ADR 0019, owner rule).
+
+## 8. Acceptance criteria
+
+*Filled when the gaps are closed.*
+
+## 9. Balancing hooks
+
+*Filled when the gaps are closed.*
+
+## 10. Gaps closed (owner, one per message)
+
+| Gap | Decision |
+| --- | --- |
+| G1 What the plant makes (2026-12-13) | A: four lines (chips, cornflakes, fruit pulp, packed milk), each a recipe you switch on or off; the plant runs the lines that pay; sold like the mill's output; three sizes (10, 20, 30 posts) |
+
+**Open:** G2 power; G3 smoke and noise as one rule; G4 the pollution limits policy; G5 treatment plant, sewage plant and recycling; G6 the river downstream.
