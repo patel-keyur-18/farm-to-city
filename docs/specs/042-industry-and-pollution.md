@@ -36,6 +36,15 @@ From the Town, on an industrial parcel that is ready (road, power, water; spec 0
 | Selling | Your kirana, restaurant and shops first at market price, then the village (a thin local market), then the wholesaler at 0.95 of market (0.963 once haulage arrives, spec 039) | |
 | Crew | Small 10, medium 20, large 30 posts, a head (foreman) hired or you; enlarging as the mill | |
 
+### 3.2 Power (G2, US-162)
+
+| Rule | Behaviour | Default |
+| --- | --- | --- |
+| Which power | The food plant needs **the grid** (spec 025's grid connection, 2,40,000): the generator can light homes and run a mill, but a factory's load is too big for it. The plot checklist says "Power: the grid" for the plant; the mill keeps "the grid or the generator" | |
+| Each hour | While the grid works the plant runs its hours. If the grid stops (its upkeep went unpaid, so spec 025's utility is not working), the plant is **idle that hour**: the crew is still paid (spec 038 §3.1), the sheet says "No power: the plant is idle" and an alert is raised once | |
+| Cost | Electricity a kg of input, like the mill's (spec 038 §3.3), as a line in the plant's books | set by the economy model |
+| Why | The grid gets a reason beyond homes: without it the Town's first factory cannot open | |
+
 ## 4. Data
 
 *Filled when the gaps are closed.*
@@ -66,4 +75,6 @@ Previewed as artifacts that look exactly like the game before any UI code (ADR 0
 | --- | --- |
 | G1 What the plant makes (2026-12-13) | A: four lines (chips, cornflakes, fruit pulp, packed milk), each a recipe you switch on or off; the plant runs the lines that pay; sold like the mill's output; three sizes (10, 20, 30 posts) |
 
-**Open:** G2 power; G3 smoke and noise as one rule; G4 the pollution limits policy; G5 treatment plant, sewage plant and recycling; G6 the river downstream.
+| G2 Power (2026-12-13) | A: the plant needs the grid itself (the generator is too small for a factory); with no grid working it is idle that hour, the crew still paid; electricity a kg is a running cost |
+
+**Open:** G3 smoke and noise as one rule; G4 the pollution limits policy; G5 treatment plant, sewage plant and recycling; G6 the river downstream.
