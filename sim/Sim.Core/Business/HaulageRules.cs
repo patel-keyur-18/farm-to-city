@@ -98,11 +98,13 @@ namespace Sim.Core.Business
         {
             if (!On(sim) || grams <= 0) return 0;
             long hired = HiredCost(sim, b.TileId, grams), pay = hired, saved = 0;
-            long own = TruckRules.Carry(sim, b, grams, hired);
+            long own = TruckRules.Quote(sim, b, grams, hired, out int legs);
             if (own >= 0) { saved = hired - own; pay = own; }
             BusinessBooks.Draw(sim, b, pay);
             long paid = System.Math.Min(pay, b.Ledger.Cash);
-            if (paid > 0) b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.haulage", "business:" + b.Id, new Posting(Account.TransportAndSelling, paid), new Posting(Account.Cash, -paid));
+            if (own >= 0 && paid < own) saved = hired - paid;
+            if (paid > 0) b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, own >= 0 ? "ledger.haulageOwn" : "ledger.haulage", "business:" + b.Id, new Posting(Account.TransportAndSelling, paid), new Posting(Account.Cash, -paid));
+            if (own >= 0) TruckRules.Take(sim, legs, paid); // your truck is paid what the business paid
             HaulState h = b.Haul ?? (b.Haul = new HaulState());
             h.Grams += grams;
             h.Paid += paid;

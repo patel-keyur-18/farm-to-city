@@ -201,7 +201,7 @@ namespace Sim.Core.Commands
                 if (total[g] > MarketChecks.Free(sim, g)) return CommandResult.Reject(RejectReason.InsufficientStock);
                 weight += Store.WeightGrams(sim.Config.Game.Market.Goods[g], l.Quantity);
             }
-            if (weight > def.CartCapacityGrams) return CommandResult.Reject(RejectReason.OverCartCapacity);
+            if (weight > def.CartCapacityGrams && Business.TruckRules.MandiPrice(sim, weight) < 0) return CommandResult.Reject(RejectReason.OverCartCapacity); // your truck may take up to 4,000 kg (spec 039 G11)
             MarketState m = sim.State.Market;
             long t = sim.State.Clock.SimTime;
             if (m.Trip != null) return CommandResult.Reject(RejectReason.TripUnderway);
@@ -221,6 +221,7 @@ namespace Sim.Core.Commands
                 trip.Loads.Add(new KeyValuePair<int, long>(g, total[g]));
             }
             if (ride.Ride == Equipment.Ride.Tempo) Equipment.TempoRules.Depart(sim, Equipment.TempoRules.Of(sim), ride);
+            else if (ride.Ride == Equipment.Ride.Truck) Business.TruckRules.TakeMandi(sim, hire);
             else if (hire > 0)
                 sim.State.Ledger.Post(t, sim.Period, "ledger.cartHire", "mandi",
                     new Posting(Account.TransportAndSelling, hire), new Posting(Account.Cash, -hire));

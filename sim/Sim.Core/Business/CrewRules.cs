@@ -24,7 +24,10 @@ namespace Sim.Core.Business
         public static long PostWage(Simulation sim, BusinessTypeDef t) { return MarketRules.Indexed(sim, t.Crew.PostWage); }
 
         /// <summary>The crew's line a season: every post but the head's.</summary>
-        public static long SeasonWage(Simulation sim, BusinessTypeDef t, int size) { return (t.Crew.Sizes[size].Posts - 1) * PostWage(sim, t); }
+        /// <summary>Posts held by the crew: every post but the head's, or all of them when the business has no head.</summary>
+        public static int Drivers(BusinessTypeDef t, int size) { return t.Crew.Sizes[size].Posts - (t.Headless ? 0 : 1); }
+
+        public static long SeasonWage(Simulation sim, BusinessTypeDef t, int size) { return Drivers(t, size) * PostWage(sim, t); }
 
         /// <summary>The crew has been paid for this season: without it nothing runs.</summary>
         public static bool Paid(Simulation sim, Business b) { return b.Crewed.PaidPeriod >= sim.Period; }
@@ -79,7 +82,7 @@ namespace Sim.Core.Business
                 c.Story.Add(new StoryLine(StoryKind.Retired, sim.State.Clock.SimTime, 0));
                 changed.Add(c);
             }
-            int free = Posts(sim, b) - 1 - s.Members.Count;
+            int free = Drivers(BusinessRules.TypeOf(sim, b), s.Size) - s.Members.Count;
             if (free > 0)
                 foreach (Citizen c in Candidates(sim, b))
                 {

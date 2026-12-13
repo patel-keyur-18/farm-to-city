@@ -116,6 +116,9 @@ namespace Sim.Core.Business
         Citizen = 1,
         Neighbour = 2,
         Founder = 3,
+
+        /// <summary>No head: the business runs on its crew (the truck company, spec 039 G10).</summary>
+        Crew = 4,
     }
 
     /// <summary>What the founder planned when founding (spec 016 §3.3): a season's projected figures, line by line, compared after 4 seasons.</summary>
@@ -418,6 +421,9 @@ namespace Sim.Core.Business
         /// <summary>What it has paid to have its goods carried (spec 039 §3.4, schema 34), or null before its first haulage.</summary>
         public HaulState Haul { get; internal set; }
 
+        /// <summary>Your truck company's rate and work (spec 039 §3.5, schema 34), or null.</summary>
+        public TruckState Trucks { get; internal set; }
+
         private bool TuitionUsed { get { return Pupils.Count > 0 || CohortPupils != 0 || TuitionFees != 0; } }
 
         private bool KilnUsed { get { return Yard != 0 || YardCost != 0 || KilnMade != 0 || KilnToBuilds != 0 || KilnSold != 0 || KilnSeason != 0; } }
@@ -440,6 +446,7 @@ namespace Sim.Core.Business
             c.Crewed = Crewed?.Clone();
             c.Firm = Firm?.Clone();
             c.Haul = Haul?.Clone();
+            c.Trucks = Trucks?.Clone();
             c.Credit = Credit.ConvertAll(x => x.Clone());
             return c;
         }
@@ -545,6 +552,11 @@ namespace Sim.Core.Business
             {
                 h.WriteBool(Haul != null);
                 Haul?.WriteTo(h);
+            }
+            if (h.Hashing ? Trucks != null : !(h is SaveWriter t34 && t34.Schema < HaulState.Schema)) // schema 34; hashed once a truck company exists
+            {
+                h.WriteBool(Trucks != null);
+                Trucks?.WriteTo(h);
             }
         }
 
@@ -653,6 +665,7 @@ namespace Sim.Core.Business
             if (r.Schema >= CrewState.Schema && r.ReadBool()) b.Crewed = CrewState.ReadFrom(r);
             if (r.Schema >= FirmState.Schema && r.ReadBool()) b.Firm = FirmState.ReadFrom(r);
             if (r.Schema >= HaulState.Schema && r.ReadBool()) b.Haul = HaulState.ReadFrom(r);
+            if (r.Schema >= HaulState.Schema && r.ReadBool()) b.Trucks = TruckState.ReadFrom(r);
             return b;
         }
     }

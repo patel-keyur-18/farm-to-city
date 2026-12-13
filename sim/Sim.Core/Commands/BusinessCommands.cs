@@ -151,6 +151,23 @@ namespace Sim.Core.Commands
         protected override CommandResult ApplyAt(Simulation sim) { return BusinessRules.Enlarge(sim, BusinessId, Size); }
     }
 
+    /// <summary>Your truck company's rate for town hauls (spec 039 §3.5, G12): one of the four presets, from today's legs on; the town offers fewer legs at a dearer rate.</summary>
+    public sealed class SetTruckRate : TimedCommand
+    {
+        public int Rate { get; }
+
+        public SetTruckRate(long at, int rate) : base(at) { Rate = rate; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            Business.Business b = Business.TruckRules.Of(sim);
+            if (b == null) return CommandResult.Reject(RejectReason.UnknownBusiness);
+            if (Rate < 0 || Rate >= Business.TruckRules.Def(sim).Rates.Count) return CommandResult.Reject(RejectReason.InvalidArgument);
+            b.Trucks.Rate = Rate;
+            return CommandResult.Ok;
+        }
+    }
+
     /// <summary>The rice and oil mill's split from tomorrow (spec 038 §3.3): the share of the day on paddy.</summary>
     public sealed class SetMillShare : TimedCommand
     {

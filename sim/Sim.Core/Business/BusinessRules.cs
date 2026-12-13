@@ -144,6 +144,7 @@ namespace Sim.Core.Business
             if (t.IsKiln) return KilnRules.Projected(sim, t, runYourself, loan);
             if (t.IsMillTrade) return MillTradeRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsFirm) return FirmRules.Projected(sim, t, runYourself, loan, size);
+            if (t.IsTruck) return TruckRules.Projected(sim, t, runYourself, loan, size, tile);
             if (t.IsTuition) return TuitionRules.Projected(sim, t, runYourself, loan);
             if (t.ByRecipe) return ProjectedByRecipe(sim, t, runYourself, loan, mix ?? DefaultMix(sim, t), ownPerDay);
             int days = sim.Clock.DaysPerSeason;
@@ -428,6 +429,7 @@ namespace Sim.Core.Business
             if (type < 0) return CommandResult.Reject(RejectReason.UnknownBusiness);
             BusinessTypeDef t = d.Types[type];
             if (!Unlocked(sim, t)) return CommandResult.Reject(RejectReason.EraLocked);
+            if (runYourself && t.Headless) return CommandResult.Reject(RejectReason.InvalidArgument); // it runs on its drivers (spec 039 G10)
             if (runYourself && RunByYouNow(sim) != null) return CommandResult.Reject(RejectReason.AlreadyRunOne); // your day has room for one (spec 030 §3.1)
             if (t.Crew != null)
             {
@@ -469,7 +471,7 @@ namespace Sim.Core.Business
             var b = new Business
             {
                 Id = s.NextId++, Type = type, TileId = tileId, Status = BusinessStatus.Building, FoundedAt = now, ReadyAt = now + t.BuildHours * Hour,
-                OpenHour = t.OpenHour, CloseHour = t.CloseHour, Fee = t.Fee, OwnPerDay = ownPerDay, Worker = runYourself ? WorkerKind.Founder : WorkerKind.None,
+                OpenHour = t.OpenHour, CloseHour = t.CloseHour, Fee = t.Fee, OwnPerDay = ownPerDay, Worker = runYourself ? WorkerKind.Founder : t.Headless ? WorkerKind.Crew : WorkerKind.None,
                 Ledger = new Ledger(), Stock = new long[goods], StockCost = new long[goods], Plan = plan, Day = now / Day,
                 Mix = t.Kind == ShopKind.Sweets ? ShopRules.DefaultMix(sim, t, tileId) : DefaultMix(sim, t), MadeToday = new long[goods],
                 BuyFromMarket = !t.IsKiln && t.ByRecipe || t.TakesMilk || t.Kind == ShopKind.Veg || t.Kind == ShopKind.Grocery || t.IsMeals, // the bakery buys atta your mill can't give; the dairy and the tea stall, neighbours' milk; the stall, the mandi's vegetables
@@ -479,6 +481,7 @@ namespace Sim.Core.Business
             sim.State.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.InvestmentInBusinesses, capital), new Posting(Account.Cash, -capital));
             b.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.Cash, capital), new Posting(Account.OwnersCapital, -capital));
             if (t.IsFirm) b.Firm = new FirmState();
+            if (t.IsTruck) b.Trucks = new TruckState { Rate = t.Truck.DefaultRate };
             if (t.Crew != null)
                 b.Crewed = new CrewState { Size = size, Share = t.MillTrade?.DefaultShare ?? 0, ShareToday = t.MillTrade?.DefaultShare ?? 0, OwnSecondPerDay = ownPerDay };
             if (first != null) ExitRules.StartAs(b, first); // its settings start as the first one's, its books and its manager its own
@@ -645,6 +648,7 @@ namespace Sim.Core.Business
                         BusinessBooks.Sweep(sim, b);
                     }
                 }
+            TruckRules.Hourly(sim); // the truck company's day ends at its close, after every business's hour (your own loads came first)
             ShopRules.Hourly(sim); // the customers (spec 017 §3.8), after the businesses' hour
         }
 
@@ -742,6 +746,7 @@ namespace Sim.Core.Business
                 BusinessBooks.Sweep(sim, b);
                 return;
             }
+            if (t.IsTruck) { BusinessBooks.Sweep(sim, b); return; } // its legs are the loads' and the day's end (TruckRules)
             if (t.IsFirm) { BusinessBooks.Sweep(sim, b); return; } // its work is the builds' (ConstructionRules), paid when they start
             if (t.IsMillTrade)
             {
@@ -1304,6 +1309,7 @@ namespace Sim.Core.Business
                     }
                 }
                 FirmRules.Close(sim, b); // the firm's leftover mason-days go to outside contracts, then its pool refills (spec 038 §3.4)
+                b.Trucks?.Close();
                 b.Haul?.Close(); // the haulage season is kept for the sheet (after the firm's last carrying)
                 if (b.Status == BusinessStatus.Open && b.Crewed != null) CrewRules.Renew(sim, b); // the crew's new season, upfront (spec 038 §3.1)
                 if (b.Status == BusinessStatus.Open)

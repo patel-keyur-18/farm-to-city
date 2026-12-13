@@ -177,6 +177,35 @@ namespace Sim.Core.Definitions
         public long PerMasonDay { get; internal set; }
     }
 
+    /// <summary>
+    /// Your truck company (spec 039 §3.5, US-161): a truck's load and the diesel and wear of a leg (1/100 coin before the price index), what outside hauls pay a leg, and the town's legs
+    /// a day at each of the four rate presets.
+    /// </summary>
+    public sealed class TruckCompanyDef
+    {
+        /// <summary>Grams one leg carries (4,000 kg).</summary>
+        public long LoadGrams { get; internal set; }
+
+        /// <summary>Diesel and wear of a leg on a paved route, × the route's factor.</summary>
+        public long LegCost { get; internal set; }
+
+        /// <summary>What an outside haul pays a leg, whatever your rate.</summary>
+        public long OutsideRate { get; internal set; }
+
+        /// <summary>Your rate presets a town leg, and the legs the town offers a day at each (the dearer, the fewer).</summary>
+        public IReadOnlyList<long> Rates { get; internal set; }
+        public IReadOnlyList<int> TownLegs { get; internal set; }
+
+        /// <summary>The preset a new company starts at (the usual 1,400).</summary>
+        public int DefaultRate { get; internal set; }
+
+        /// <summary>The hours a truck works: it starts at the business's open hour and stops at its close, a leg an hour.</summary>
+        public int LegsPerTruckDay { get; internal set; }
+
+        /// <summary>The most one load of the farm's mandi trip may weigh with your truck, in grams (4,000 kg).</summary>
+        public long MandiLoadGrams { get; internal set; }
+    }
+
     public sealed class BusinessTypeDef
     {
         public string Id { get; internal set; }
@@ -251,6 +280,14 @@ namespace Sim.Core.Definitions
         public KilnDef Kiln { get; internal set; }
 
         public bool IsKiln { get { return Kiln != null; } }
+
+        /// <summary>The truck company's numbers (spec 039 §3.5), or null.</summary>
+        public TruckCompanyDef Truck { get; internal set; }
+
+        public bool IsTruck { get { return Truck != null; } }
+
+        /// <summary>It runs on its crew with no head hired (spec 039 G10): the truck company.</summary>
+        public bool Headless { get; internal set; }
 
         /// <summary>A business whose size sets its posts (spec 038 §3.1), or null.</summary>
         public CrewDef Crew { get; internal set; }
