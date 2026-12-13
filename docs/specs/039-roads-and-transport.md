@@ -94,12 +94,13 @@ From the Township, a depot on an **industrial** parcel that is ready (a road; sp
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Trucks | 1 to 5, each with a driver filled by the crew rule (spec 038 §3.1; no head hired) | price 1,60,000, 48 seasons, upkeep 1.5% a season; driver 27,000 |
+| Trucks | 1 to 5, each with a driver filled by the crew rule (spec 038 §3.1). **No head** (G10): the company runs on its drivers, a truck with no driver does not move, and the sheet reads "Runs on its drivers" | price 1,60,000, 48 seasons, upkeep 1.5% a season; driver 27,000 |
 | Legs | One load of **4,000 kg** an hour from **7:00 to 19:00**, so up to 12 legs a truck a day | |
 | Cost a leg | Diesel and wear × the route's factor | 400 |
-| Work, in order | 1. your own loads (the mill, kiln, store, firm; your mandi loads), at 0.8 of the hired rate, while that is cheaper than hiring (G3); 2. other town hauls; 3. outside hauls | automatic |
-| Pay | Town haul: your **rate** a leg (four presets around 1,400); your own loads 0.8 of it; outside: 1,200 | |
-| Town hauls a day | what the town's other haulers move | up to 4 legs |
+| Work, in order | 1. your own loads (the mill, kiln, store, firm; your mandi loads), at 0.8 of the hired rate per kg (0.28 a kg), while that is cheaper than hiring (G3); 2. other town hauls; 3. outside hauls | automatic |
+| Your mandi loads (G11) | A farm mandi trip may go by your truck: one load up to **4,000 kg** (the cart takes 2,000) for one leg's cost (400 × the main road's factor) instead of the cart hire (1,000 a load), one leg of that hour counted toward the 12. The trip still takes 6 hours, 0.5 h of the founder and the 3% commission. A truck busy or without a driver: the load goes by cart or hire as today | |
+| Pay | Town haul: your **rate** a leg (four presets 1,200, 1,400, 1,600, 1,800); outside: 1,200. Your own businesses pay 0.28 a kg whatever rate you set | |
+| Town hauls a day (G12) | what the town's other haulers move, **across all your trucks**: **5, 4, 3 or 2 legs** at the rate 1,200, 1,400, 1,600 or 1,800. Extra over outside work a day: legs × (rate − 1,200) = 0, 800, 1,200, 1,200. The sheet says "The town offers 3 legs a day at 1,600" with a *Why?* | usual 1,400 |
 | Shown | The company's sheet: today's legs by kind, what each earned, what the roads cost; each *Why?* | |
 | Target | Per truck a season, with a hired driver, at the usual rate: 5,000–9,000; a mill of your own also saves a fifth of its haulage (about 5,600 a season, small). Transport is a thin business: payback about 13 to 18 seasons | |
 
@@ -215,6 +216,12 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G7 Wear and midnight closes (2026-12-11, found by Sprint 40's independent review) | A: a season ends at midnight on the phone's clock, so a road that never wore at a close while away would almost never wear. The missed step lands when you next open the game, one step at most; still warned a season ahead |
 | G8 The truck's day and the targets (2026-12-11, found by Sprint 40's independent review) | A: trucks work 7:00 to 19:00 (the 8–18 day held 10 loads, not 12; real trucks start early). Prices and fares stay; the targets drop to what they allow: a truck 5,000–9,000 a season, a bus 5,000–12,000 (one full bus all day makes at most about 12,400) |
 | G9 The main road's locked acres (2026-12-11, Sprint 42 plan check) | A: a renewal counts open acres only: 26 (20,800) before the Town, 34 (27,200) after; the 8 acres at the map's ends are locked and unseen until the Town ring opens. Routine upkeep stays 1,500 |
+
+| G10 Who runs the truck company (2026-12-13, Sprint 43 plan check) | A: no head; it runs on its drivers (a dispatcher at 36,000 would make one truck lose about 30,000 a season) |
+| G11 Mandi loads (2026-12-13) | A: your truck takes your farm's mandi loads first, up to 4,000 kg, for one leg's cost instead of the cart hire; the trip is unchanged |
+| G12 What your rate does (2026-12-13) | A: four presets, the dearer the fewer town legs (5, 4, 3, 2 a day for all your trucks); outside work fills the rest; your own businesses pay 0.28 a kg whatever the rate |
+
+**Notes from the plan check (no owner decision):** the hardware store's haulage line comes with US-316 in Sprint 47 (the store is not built yet), so US-161 charges the mill, kiln and firm; the truck and bus pictures share spec 039's 20 MB with the roads' 14.7 MB, so the sprint's art may take its few extra MB from the 90 MB shared by specs 038 to 044 (ADR 0230 §4).
 
 **Open (set when building):** the previews; content figures where the bots miss a target.
 
