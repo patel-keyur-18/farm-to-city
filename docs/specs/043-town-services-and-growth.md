@@ -146,6 +146,17 @@ Two separate businesses, each with its own books; either can be cut alone.
 | Target | Payback **12 to 20 seasons** hired; a fleet kept busy is what pays, a single tractor never does (ADR 0137) | Payback **15 to 25 seasons**; saves your rent (20 t at 1.00 a kg = 20,000 a season) and earns letting |
 | Cut first | Both are Could stories | |
 
+### 3.10 Sharecropping and breed improvement (G10, US-334)
+
+| Rule | Sharecropping | Breed improvement |
+| --- | --- | --- |
+| What | You give a **field** of yours (a farm acre that is not the yard, the cattle acre or a hand's own field) to a **townsperson**: an adult of a household with no town job (the ones who raise the "no work" petition, spec 026) | **Artificial insemination** for your own herd's cows (spec 012) |
+| Terms | The tenant sows what pays best in season (a hand's own pick, spec 012's rule) and pays for seed and fertiliser at market; at harvest **40%** of the crop goes into your store and **60%** is theirs, and a failed crop pays you nothing | **600** a cow with a vet's visit; a cow due to calve takes with a **55%** chance (a miss costs the 600) |
+| Result | The tenant's household earns farm income (their budget, spec 014); **you need no hand** on that field; the crop's storage and sales are yours as ever | A heifer calf you keep (spec 025 §3.8's switch) inherits her mother's **breed step plus one**, up to **5**; each step adds **8%** to her milk (+40% at five steps); the step shows on the animal's card |
+| Ending | You take the field back at a close, never mid-crop; the tenant leaves if the crop failed twice in a row | none |
+| Differs from a lease | A flat lease (spec 023 §3.9) pays a steady 2.5% of land value; the share moves with the crop: it pays more in a good year and nothing in a bad one | |
+| Cut first | Both are Could stories; either can be cut alone | |
+
 ## 10. Gaps closed (owner, one per message)
 
 | Gap | Decision |
@@ -159,5 +170,6 @@ Two separate businesses, each with its own books; either can be cut alone.
 | G7 Scholarships (2026-12-13) | A: you sponsor up to 2 secondary graduates a close at 12,000 a season for 3 to 6 seasons (teacher, nurse, engineer, doctor); they study away and return bonded for 8 seasons, filling a teacher's post, a clinic's nurse capacity (100 people), a skilled engineer's job or the private clinic's doctor; a bond broken by an unpaid post is not refunded |
 | G8 The tailor and the carpenter (2026-12-13) | A: two sweet-shop-style shops with real inputs: the tailor buys cloth (a new good, 70 a metre) and takes the clothing share, the carpenter buys timber and takes a new 3% household goods share; hired shopkeepers, price presets, village rivals that never close; Could stories |
 | G9 Tractor hire and a cold store (2026-12-13) | A: two separate businesses with own books: tractor hire (1–3 tractors of 6,00,000, a driver each, a rate around 550 an acre, first claim on neighbours' acres) and a cold store in the mandi town (10, 20, 40 t, stored at cost for you, the spare let at 1.20 a kg a season); either can be cut |
+| G10 Sharecropping and breed improvement (2026-12-13) | A: both, small: a field given to a jobless townsperson on a 40% share (they pay inputs, a failed crop pays you nothing) and artificial insemination at 600 a cow with a 55% chance, a kept heifer inheriting her mother's breed step plus one up to five, +8% milk a step |
 
-**Open:** G10 sharecropping and breed improvement (US-334); G11 pensions and strikes (US-335).
+**Open:** G11 pensions and strikes (US-335).
