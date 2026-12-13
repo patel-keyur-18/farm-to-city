@@ -774,6 +774,7 @@ namespace Sim.View.Views
                 Household x = sim.State.Citizens.Households.Find(h => h.HomeId == b.Id);
                 var line = new LineVm(TownWords.Home(ctx, b.Id), x == null ? s.Get("town.houseEmpty") : TownWords.Household(ctx, x)) { Icon = "family_house" };
                 if (x != null) line.Action = ActionVm.Open("household:" + x.Id, s.Get("action.see"), new SheetRequest("Household", x.Id));
+                else if (b.ForSale) BuildToSellSheets.HouseRow(ctx, line, b); // built to sell: waiting for a family
                 else if (Sim.Core.Town.UpgradeRules.Underway(sim, b.Id) == null) line.Note = s.Get("town.houseEmptyNote"); // nobody moves into a home under works
                 if (x == null || !x.Away) vm.Lines.Add(line);
                 UpgradeSheet.Rows(ctx, vm, b); // pucca: the offer, why not, or the work under way (US-152)

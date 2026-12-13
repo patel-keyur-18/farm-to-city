@@ -1,6 +1,6 @@
 # 039. Roads and transport: petitions, upkeep and wear, haulage, trucks, the bus company
 
-- Status: Approved (owner, 2026-12-11; G1 to G8 closed one per message)
+- Status: Approved (owner, 2026-12-11; G1 to G9 closed one per message)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: City building, Businesses, Governance and public finance, Roadmap (Phase 4A)
@@ -49,7 +49,7 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed`; quantities are 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | Routine upkeep | A paved road's line in the Roads department each close | acres × 50 (main: 1,500 as today) |
-| Renewal | Every **8 seasons** (2 game years) from paving or the last renewal: resurfacing, a line in the Roads budget at that close | acres × **800** |
+| Renewal | Every **8 seasons** (2 game years) from paving or the last renewal: resurfacing, a line in the Roads budget at that close. Only **open** acres count: the main road is 26 acres before the Town and 34 after (G9) | acres × **800** |
 | Warning | A season ahead: the budget sheet and the road list it with its cost; the town planner says so | |
 | Paid | Automatically with the department (spec 021's order); within Roads, the longest overdue first, then the table's order | |
 | Wear | A road whose upkeep or due renewal is unpaid at a close drops **one step**: Paved, Worn, Potholed, Gravel. Never below gravel, never two steps a close | |
@@ -160,7 +160,7 @@ Events: `RoadSanctioned`, `RoadPaved`, `RoadRenewed`, `RoadWorn` (road, step, wh
 
 ## 7. UI
 
-Previewed as artifacts that look exactly like the game before any UI code: **Preview 13** a road's sheet, the pave petition and *Repair now*, the budget's Roads rows; **Preview 14** the truck company's sheet and the Haulage line; **Preview 15** the bus company's sheet and routes.
+Previewed as artifacts that look exactly like the game before any UI code: **Preview 13** a road's sheet, the pave petition and *Repair now*, the budget's Roads rows; **Preview 26** the truck company's sheet and the Haulage line; **Preview 27** the bus company's sheet and routes (renumbered in Sprint 42: 14 and 15 were taken by the hardware store and the construction firm; 16 is the road tiles; 17–25 are specs 042 and 043's).
 
 ```
 +-- Village lane · Paved ---------------------------------+
@@ -177,19 +177,19 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | `roads.json` names six roads with these tiles, none on the highway | `RoadsTests.Six` |
-| AC-2 | A share petition charges 30% and builds after 4 days; paying in full starts at once; unbuilt lane sections are charged | `RoadsTests.Petition` |
-| AC-3 | Upkeep is paid each close and a renewal every 8 seasons, warned a season ahead | `RoadsTests.Renewal` |
-| AC-4 | Unpaid, a road drops one step a close, not below gravel, and a close while away holds one step that lands at the next live moment, cancelled if a later close paid | `RoadsTests.Wear`, `RoadsTests.HeldWhileAway` |
-| AC-5 | *Repair now* restores Paved and restarts the clock | `RoadsTests.Repair` |
-| AC-6 | Condition changes haulage, bus trips, land value and the trader's cost as §3.3; nothing is lower than before the spec on an unpaved road | `RoadsTests.Effects`, `RoadsTests.NothingLost` |
-| AC-7 | A potholed road raises *Fix the road* | `RoadsTests.Petitioned` |
+| AC-1 | `roads.json` names six roads with these tiles, none on the highway | `RoadWayTests.Six` |
+| AC-2 | A share petition charges 30% and builds after 4 days; paying in full starts at once; unbuilt lane sections are charged | `RoadWayTests.Petition` |
+| AC-3 | Upkeep is paid each close and a renewal every 8 seasons, warned a season ahead | `RoadWayTests.Renewal` |
+| AC-4 | Unpaid, a road drops one step a close, not below gravel, and a close while away holds one step that lands at the next live moment, cancelled if a later close paid | `RoadWayTests.Wear`, `RoadWayTests.HeldWhileAway` |
+| AC-5 | *Repair now* restores Paved and restarts the clock | `RoadWayTests.Repair` |
+| AC-6 | Condition changes haulage, bus trips, land value and the trader's cost as §3.3; nothing is lower than before the spec on an unpaved road | `RoadWayTests.Effects`, `RoadWayTests.NothingLost` |
+| AC-7 | A potholed road raises *Fix the road* | `RoadWayTests.Petitioned` |
 | AC-8 | Only the mill, kiln, store and firm pay haulage, by their route's factor; your truck charges 0.8 of the hired rate | `HaulageTests.Who`, `HaulageTests.Route`, `HaulageTests.OwnTruck` |
 | AC-9 | A truck takes your loads, then town hauls, then outside, at most 12 legs a day, its driver filled by the crew rule | `TruckTests.Order`, `TruckTests.Legs` |
 | AC-10 | Riders and fares as §3.6; capacity caps them; worn roads cut trips | `BusTests.Riders`, `BusTests.WornRoad` |
 | AC-11 | A home within 2 acres of a served road reads 100 m to the school, clinic, square and shops, and its acre gains 0.05; not otherwise | `BusTests.Reach`, `BusTests.LandValue` |
 | AC-12 | An older save loads with its roads as they were | `MigrationTests.Roads` |
-| AC-13 | On 200 seeds: a town left alone still breaks even; the mill, truck and bus targets; no money loop (your truck hauling for your own businesses, zero-time pairs); skipping road upkeep is never cheaper than doing it (ADR 0226 A7), with the bots away over every night | `GateTests.Roads` (Balance) |
+| AC-13 | On 16 seeds (ADR 0238): a town left alone still breaks even; the mill, truck and bus targets; no money loop (your truck hauling for your own businesses, zero-time pairs); skipping road upkeep is never cheaper than doing it (ADR 0226 A7), with the bots away over every night | `GateTests.Roads` (Balance) |
 | AC-14 | Every sheet at 80, 100 and 125% text, every number with a *Why?* | `SheetLayoutCheck`, `WhyTests.EveryNumberHasWhy` |
 
 ## 9. Balancing hooks
@@ -214,6 +214,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G6 Traffic (2026-12-11) | A: **move traffic and its overlay (US-328) to the City half, 4B.** A town of about 500 with a few trucks and buses doesn't jam, and limits set low enough to make it happen would be unrealistic; roads already matter through wear and haulage. Frees 3 points in Sprint 49 |
 | G7 Wear and midnight closes (2026-12-11, found by Sprint 40's independent review) | A: a season ends at midnight on the phone's clock, so a road that never wore at a close while away would almost never wear. The missed step lands when you next open the game, one step at most; still warned a season ahead |
 | G8 The truck's day and the targets (2026-12-11, found by Sprint 40's independent review) | A: trucks work 7:00 to 19:00 (the 8–18 day held 10 loads, not 12; real trucks start early). Prices and fares stay; the targets drop to what they allow: a truck 5,000–9,000 a season, a bus 5,000–12,000 (one full bus all day makes at most about 12,400) |
+| G9 The main road's locked acres (2026-12-11, Sprint 42 plan check) | A: a renewal counts open acres only: 26 (20,800) before the Town, 34 (27,200) after; the 8 acres at the map's ends are locked and unseen until the Town ring opens. Routine upkeep stays 1,500 |
 
 **Open (set when building):** the previews; content figures where the bots miss a target.
 

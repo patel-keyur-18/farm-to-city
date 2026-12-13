@@ -773,6 +773,20 @@ namespace Sim.Core.Business
             b.StockedDay = sim.State.Clock.SimTime / Day;
         }
 
+        /// <summary>What your kirana puts out of a good a day, and your restaurant used of it: a mill keeps that back from the wholesaler (spec 038 §3.3).</summary>
+        internal static long YourShopsNeed(Simulation sim, int g)
+        {
+            long need = 0;
+            foreach (Business b in sim.State.Businesses.Businesses)
+            {
+                if (b.Status != BusinessStatus.Open) continue;
+                BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
+                if (t.Kind == ShopKind.Grocery) need += System.Math.Max(0, b.PutOut[g] - b.Stock[g]);
+                else if (t.IsMeals) need += SupplyRules.FromYouTodayOf(sim, b, g) + SupplyRules.BoughtTodayOf(sim, b, g);
+            }
+            return need;
+        }
+
         /// <summary>Produce from your store at today's market price (the trader's, as spec 016's own wheat): Cr the farm's sales, Dr the stall's stock.</summary>
         internal static long FromStore(Simulation sim, Business b, int g, long need)
         {

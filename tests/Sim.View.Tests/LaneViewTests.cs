@@ -52,7 +52,7 @@ namespace Sim.View.Tests
             ulong hash = sim.State.ComputeHash();
             ViewContext ctx = ViewKit2.Context(sim);
             SheetVm vm = FieldSheets.ForTile(ctx, Lane(sim));
-            Assert.That(vm.Lines.Where(l => l.WhyKey != null).Select(l => l.Label), Is.EqualTo(new[] { "Cost, from the town's money", "The town's cash", "Built on this lane" }));
+            Assert.That(vm.Lines.Where(l => l.WhyKey != null).Select(l => l.Label).Take(3), Is.EqualTo(new[] { "Cost, from the town's money", "The town's cash", "Built on this lane" })); // the lane's own part first; the road's part follows it (spec 039)
             Assert.That(vm.Lines.First(l => l.Label == "Built on this lane").Value, Is.EqualTo("0 of 4 sections"));
             long cost = Sim.Core.Market.MarketRules.Indexed(sim, 20_000 * 100);
             ActionVm go = vm.Actions.Single(a => a.Id == "buildLane");

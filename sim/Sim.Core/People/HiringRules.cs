@@ -135,7 +135,7 @@ namespace Sim.Core.People
             if (sim.State.Citizens == null || place == SupervisorPlace) return list; // a supervisor comes from outside the town
             PeopleState s = sim.State.People;
             foreach (Citizen c in sim.State.Citizens.Citizens)
-                if (HouseholdRules.WorksOutside(sim, c) && s.Applicants.Find(a => a.CitizenId == c.Id && a.Place == place) == null) list.Add(c);
+                if ((HouseholdRules.WorksOutside(sim, c) || Business.CrewRules.IsMember(sim, c)) && s.Applicants.Find(a => a.CitizenId == c.Id && a.Place == place) == null) list.Add(c);
             list.Sort((x, y) =>
             {
                 int k = SkillFor(sim, y, place).CompareTo(SkillFor(sim, x, place));

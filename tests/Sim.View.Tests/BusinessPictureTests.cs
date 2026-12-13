@@ -72,6 +72,23 @@ namespace Sim.View.Tests
             Assert.That(drawn.Keys, Does.Contain(building).And.Contain(finished), "both are pictures the game has: no fallback to the finished one");
         }
 
+        // US-304: the rice and oil mill's picture follows its size, half built while it grows or is founded, and it smokes only while open.
+        [Test]
+        public void RiceMillPictureFollowsItsSize()
+        {
+            Simulation sim = Situations.RiceMill();
+            Business b = sim.State.Businesses.Businesses.Last();
+            Assert.That(On(sim, b.Id).Picture, Is.EqualTo("rice_oil_mill_s"));
+            Assert.That(sim.Execute(new EnlargeBusiness(sim.State.Clock.SimTime, b.Id, 1)).Accepted, Is.True);
+            sim.AdvanceTo(sim.State.Clock.SimTime + 3600);
+            Assert.That(On(sim, b.Id).Picture, Is.EqualTo("rice_oil_mill_s"), "it keeps its old size while the new one is built");
+            sim.AdvanceTo(sim.State.Clock.SimTime + 3 * 86_400);
+            Assert.That(b.Crewed.Size, Is.EqualTo(1));
+            Assert.That(On(sim, b.Id).Picture, Is.EqualTo("rice_oil_mill_1_s"));
+            Dictionary<string, double> drawn = CropArtTests.PpuByName();
+            Assert.That(drawn.Keys, Does.Contain("rice_oil_mill_1_s").And.Contain("rice_mill_smoke_1"));
+        }
+
         // AC-26: the kiln smokes only while it can fire.
         [Test]
         public void KilnSmokesOnlyWhileItCanFire()

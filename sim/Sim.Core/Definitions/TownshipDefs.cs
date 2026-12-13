@@ -385,6 +385,9 @@ namespace Sim.Core.Definitions
         public long CementPrice { get; set; }
         public long TimberPrice { get; set; }
 
+        /// <summary>What a house built to sell fetches over its cost (spec 038 §3.5): a share of (materials + mason-days at the market rate + half the acre).</summary>
+        public Fixed SaleMargin { get; set; }
+
         /// <summary>A mason's day, at the base index.</summary>
         public long MasonDay { get; set; }
         public Fixed GangPrice { get; set; }
@@ -428,5 +431,8 @@ namespace Sim.Core.Definitions
         public long Timber { get; set; }
         public int MasonDays { get; set; }
         public int Hours { get; set; }
+
+        /// <summary>For a road (spec 039 §3.1): hours an acre, with <see cref="Hours"/> the least; 0 for a kind whose hours are its own.</summary>
+        public int HoursPerUnit { get; set; }
     }
 }

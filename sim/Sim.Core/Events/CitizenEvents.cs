@@ -312,6 +312,42 @@ namespace Sim.Core.Events
     }
 
     /// <summary>An hour's work at a business (spec 016 §3.4): the area's grain ground and the founder's own input, grams.</summary>
+    /// <summary>A crew's posts filled or emptied (spec 038 §3.1): the posts in all and your townspeople in them.</summary>
+    public sealed class CrewChanged : SimEvent
+    {
+        public long BusinessId { get; }
+        public int Posts { get; }
+        public int FromTown { get; }
+
+        public CrewChanged(long simTime, long businessId, int posts, int fromTown) : base(simTime)
+        {
+            BusinessId = businessId;
+            Posts = posts;
+            FromTown = fromTown;
+        }
+
+        protected override string Describe() { return "CrewChanged(id=" + BusinessId + ", posts=" + Posts + ", town=" + FromTown + ")"; }
+    }
+
+    /// <summary>The rice and oil mill's day, settled at 18:00 (spec 038 §3.3): bought grain in grams, the sales and what they left before wages.</summary>
+    public sealed class MillSettled : SimEvent
+    {
+        public long BusinessId { get; }
+        public long BoughtGrams { get; }
+        public long Sales { get; }
+        public long Margin { get; }
+
+        public MillSettled(long simTime, long businessId, long boughtGrams, long sales, long margin) : base(simTime)
+        {
+            BusinessId = businessId;
+            BoughtGrams = boughtGrams;
+            Sales = sales;
+            Margin = margin;
+        }
+
+        protected override string Describe() { return "MillSettled(id=" + BusinessId + ", bought=" + BoughtGrams + ", sales=" + Sales + ", margin=" + Margin + ")"; }
+    }
+
     public sealed class BusinessWorked : SimEvent
     {
         public long BusinessId { get; }

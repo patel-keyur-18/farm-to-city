@@ -197,7 +197,7 @@ namespace Sim.Core.Business
                 }
             }
             else if (t.IsTuition) TuitionRules.SetNearest(sim, b, style.PriceFactor);
-            else if (t.Input >= 0 && !t.ByRecipe && !t.IsKiln) b.Fee = t.Fee * style.PriceFactor;
+            else if (t.IsMillTrade || t.Input >= 0 && !t.ByRecipe && !t.IsKiln) b.Fee = t.Fee * style.PriceFactor;
             if (t.ByRecipe && !t.TakesMilk && b.BuyFromMarket) BuyAhead(sim, b, t, style.StockDays);
         }
 

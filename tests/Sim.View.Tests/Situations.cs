@@ -28,9 +28,9 @@ namespace Sim.View.Tests
             return ViewKit.NewGame(seed: seed, edit: (f, j) => f == "start.json" ? j.Replace("\"startingCash\": 20000", "\"startingCash\": 2000000") : j);
         }
 
-        private static void Ok(Simulation sim, Command c) { Assert.That(sim.Execute(c).Accepted, Is.True, c.GetType().Name + " " + sim.Preview(c).Reason); }
+        internal static void Ok(Simulation sim, Command c) { Assert.That(sim.Execute(c).Accepted, Is.True, c.GetType().Name + " " + sim.Preview(c).Reason); }
 
-        private static long T(Simulation sim) { return sim.State.Clock.SimTime; }
+        internal static long T(Simulation sim) { return sim.State.Clock.SimTime; }
 
         /// <summary>Potato on the well acres, a garden bed, a mango, a hut and a hand with an order.</summary>
         public static Simulation Growing()
@@ -622,8 +622,45 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>A Town with a small rice and oil mill on an estate plot, a head miller hired, and a few days milled (spec 038, US-304).</summary>
+        public static Simulation RiceMill()
+        {
+            Simulation sim = ViewKit.NewGame(landUses: true, options: new SimOptions { DevCommandsEnabled = true });
+            for (int i = 0; i < 4; i++) Ok(sim, new DebugNextEra());
+            SetCash(sim, 5_000_000_00);
+            Ok(sim, new BuyEstatePlot(T(sim), "est1"));
+            Ok(sim, new FoundBusiness(T(sim), "rice_oil_mill", sim.Config.Game.Map.Parcels[sim.Config.Game.Map.IndexOfParcel("est1")].Tiles[0], 3_000_000_00, false));
+            Sim.Core.Business.Business b = sim.State.Businesses.Businesses.Last();
+            Hire(sim);
+            for (int day = 0; day < 5; day++) // a calm week: no strike or fire from the town's events decides what the tests read
+            {
+                sim.AdvanceTo(b.ReadyAt + (day + 1) * 86_400);
+                sim.State.Township.Events.Effects.Clear();
+            }
+            return sim;
+        }
+
+        /// <summary>A Town with a small construction firm on an estate plot, a foreman hired, parcel e1 bought and zoned, and a house built to sell on it (spec 038, US-305).</summary>
+        public static Simulation Firm()
+        {
+            Simulation sim = ViewKit.NewGame(landUses: true, options: new SimOptions { DevCommandsEnabled = true });
+            for (int i = 0; i < 4; i++) Ok(sim, new DebugNextEra());
+            SetCash(sim, 5_000_000_00);
+            Ok(sim, new BuyEstatePlot(T(sim), "est1"));
+            Ok(sim, new FoundBusiness(T(sim), "construction_firm", sim.Config.Game.Map.Parcels[sim.Config.Game.Map.IndexOfParcel("est1")].Tiles[0], 3_000_000_00, false));
+            Sim.Core.Business.Business b = sim.State.Businesses.Businesses.Last();
+            Hire(sim);
+            sim.AdvanceTo(b.ReadyAt + 3600);
+            Ok(sim, new BuyParcel(T(sim), "e1"));
+            int tile = sim.Config.Game.Map.Parcels[sim.Config.Game.Map.IndexOfParcel("e1")].Tiles[0];
+            Ok(sim, new ZoneParcel(T(sim), "e1"));
+            return sim;
+        }
+
         public static IEnumerable<Simulation> All()
         {
+            yield return Firm();
+            yield return RiceMill();
             yield return Estate();
             yield return Rich();
             yield return Growing();

@@ -181,7 +181,7 @@ S.ROUGH.setdefault("earth", 1.0)
 PATCHES = ("path", "pat", "usarPatch", "scrubSand", "scrubDry", "scrubGreen", "worn", "squareEarth", "road", "rut")
 
 
-def model_road(links, paved=False):
+def model_road(links, paved=False, state=""):
     """render.py's road acre without overlapping coplanar boxes (the arms start at the centre square's edge): Cycles turns overlapping coplanar tops black."""
     R_toon = R.toon
     o = R.ground_block("road", R.GRASS, R.GRASS_EDGE)
@@ -189,6 +189,10 @@ def model_road(links, paved=False):
     dirt, rut = R_toon("road", R.ROAD), R_toon("rut", R.ROAD_RUT)
     if paved:
         dirt, rut = R_toon("asphalt", R.ASPHALT), R_toon("roadLine", R.ROAD_LINE)
+    if state == "worn":       # spec 039 §3.3: the tar gone grey and pale, the dashes faded, cracks and a patch
+        dirt, rut = R_toon("asphaltWorn", 0x9C9CA0), R_toon("roadLineWorn", 0xA9A592)
+    elif state == "potholed":  # the tar broken up to the dirt below, the dashes mostly gone
+        dirt, rut = R_toon("asphaltBroken", 0xA3A3A1), R_toon("roadLineBroken", 0x9C9887)
     half = 0.5 + R.SEAM
     w = 0.40
     b.box(dirt, (w, w, 0.004), R.Matrix.Translation((0, 0, 0.003)))
@@ -200,7 +204,7 @@ def model_road(links, paved=False):
         size = (length, w, 0.004) if dx else (w, length, 0.004)
         b.box(dirt, size, R.Matrix.Translation((cx, cy, 0.003)))
         if paved:
-            n = 3
+            n = 3 if not state else (3 if state == "worn" else 1)
             for i in range(n):
                 t = w / 2 + (i + 0.5) / n * length
                 ds = (0.11, 0.03, 0.002) if dx else (0.03, 0.11, 0.002)
@@ -209,6 +213,24 @@ def model_road(links, paved=False):
         for k in (-0.09, 0.09):
             rs = (length, 0.035, 0.002) if dx else (0.035, length, 0.002)
             b.box(rut, rs, R.Matrix.Translation((cx + (0 if dx else k), cy + (k if dx else 0), 0.0055)))
+    if state:
+        crack, hole, crumb = R_toon("crack", 0x3A3A3F), R_toon("hole", 0x2B2824), R_toon("crumb", 0xB4AE9F)
+        bare, patch = R_toon("bareDirt", R.ROAD), R_toon("patch", 0x626268)
+        if state == "worn":
+            for i, (x, y, ln, rot) in enumerate(((0.10, 0.07, 0.10, 0.4), (-0.12, -0.05, 0.13, -0.3), (0.04, -0.13, 0.08, 0.9), (-0.05, 0.12, 0.12, -0.6), (0.15, -0.02, 0.09, 0.1), (-0.17, 0.09, 0.07, 1.2))):
+                b.box(crack, (ln, 0.007, 0.0016), R.Matrix.Translation((x, y, 0.0062)) @ R.Matrix.Rotation(rot, 4, "Z"))
+            b.box(patch, (0.10, 0.07, 0.0014), R.Matrix.Translation((-0.06, 0.08, 0.0058)) @ R.Matrix.Rotation(0.3, 4, "Z"))
+            b.box(patch, (0.07, 0.09, 0.0014), R.Matrix.Translation((0.12, -0.09, 0.0058)) @ R.Matrix.Rotation(-0.2, 4, "Z"))
+        else:
+            for i, (x, y, w2, h2, rot) in enumerate(((0.10, 0.07, 0.14, 0.09, 0.4), (-0.12, -0.05, 0.12, 0.10, -0.5), (0.04, -0.13, 0.11, 0.07, 0.9), (-0.05, 0.12, 0.10, 0.08, -0.2), (0.17, -0.05, 0.07, 0.06, 0.1))):
+                b.box(bare, (w2 * 1.5, h2 * 1.5, 0.0006), R.Matrix.Translation((x, y, 0.0058 + 0.0008 * i)) @ R.Matrix.Rotation(rot, 4, "Z"))   # the tar gone, the dirt showing
+                b.sphere(hole, w2 * 0.5, R.Matrix.Translation((x, y, 0.0066 + 0.0008 * i)) @ R.Matrix.Rotation(rot, 4, "Z"), scale=(1.0, h2 / w2, 0.10), segs=10, rings=5)
+                for k in range(5):
+                    ang = rot + k * 1.2
+                    b.sphere(crumb, 0.007, R.Matrix.Translation((x + w2 * 0.85 * math.cos(ang), y + h2 * 0.85 * math.sin(ang), 0.0105)), scale=(1.2, 1, 0.6), segs=6, rings=4)
+            for x, y in ((0.2, 0.19), (-0.19, 0.2), (0.21, -0.18)):   # the edge crumbling onto the verge
+                for k in range(4):
+                    b.sphere(crumb, 0.009, R.Matrix.Translation((x + 0.018 * k, y - 0.012 * k, 0.0082)), scale=(1.2, 1, 0.6), segs=6, rings=4)
     stones = R_toon("vergeStone", 0xC9C2B4)
     for x, y in ((0.36, 0.36), (-0.36, -0.36), (0.36, -0.36)):
         b.sphere(stones, 0.02, R.Matrix.Translation((x, y, 0.008)), scale=(1.2, 1, 0.6), segs=8, rings=5)
@@ -218,6 +240,8 @@ def model_road(links, paved=False):
 for _m in (3, 12, 11, 4, 8):
     SPRITES["ground_road_%d" % _m] = (lambda m=_m: (lambda: model_road(m)))()
     SPRITES["ground_paved_%d" % _m] = (lambda m=_m: (lambda: model_road(m, True)))()
+    SPRITES["ground_worn_%d" % _m] = (lambda m=_m: (lambda: model_road(m, True, "worn")))()
+    SPRITES["ground_potholed_%d" % _m] = (lambda m=_m: (lambda: model_road(m, True, "potholed")))()
 
 def model_corner_stone():
     """The boundary stone a little larger: without the toon outline it would draw 6% smaller than today's (spec 032 AC-1: frames within 5%)."""

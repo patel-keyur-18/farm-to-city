@@ -348,6 +348,10 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0233 | Every pop-up has one line of buttons (more goes on a row with its own button); the field's Use, Lease out and Family house are rows; Family house on every bought field with its next step; Change use a sheet of rows; the Land use overlay a colour a kind, the chooser in two columns |
 | 0234 | The change-of-land-use fee is 4% of land value, not 10% (at 10% fees were 18–24% of the town's income; at 4% about 10%) |
 | 0235 | A pucca house is taxed on 2,40,000 whatever its layout (four bills as flats, one as one family); after a divide the sitting family's rent drops to its flat's, and a conversion never raises a rent |
+| 0236 | Sprint 42 plan check: Rice and mustard oil follow their crop's season; no supermarket orders for Rice; the mill takes your grain up to a daily setting and neither mill takes contracted grain; a main road renewal counts open acres only |
+| 0237 | US-305 as built: the construction firm (a build takes all its mason-days from the pool or none, a cancelled build keeps the firm's pay, one card line about the firm), builders served at the close from the closing season's pool, Build to sell's margin measured, 7 pictures (Preview 15), save schema 32 |
+| 0238 | US-306 as built: the six roads (petition by share and sanction or in full, upkeep and renewal lines in Roads, wear a step a close with a step held while away, *Repair now*, land value and the main road's carting by condition, *Fix the road* as a ninth petition, Preview 13's screens, worn and potholed tiles as ten pictures), save schema 33 |
+| 0239 | Sprint 42 independent review (Opus 5.5): 8 important and about 25 minor findings; the mill's sales record, the *Fix the road* test, state-changing checks, two numbers into content, the gate bands, a firm-and-roads fixture and stale docs fixed; spec 043's and 042's unreachable targets flagged to the owner |
 
 ## Current status
 

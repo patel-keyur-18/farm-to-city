@@ -34,6 +34,7 @@ namespace Sim.Core.Town
                         Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
                         return b != null && b.TileId >= 0 && !UtilityRules.HasWater(sim, b.TileId);
                     }
+                case PetitionDef.Road: return RoadWayRules.NeedsFixing(sim, x);
                 case PetitionDef.Rent: return x.Income > 0 && x.Rent > Money.MulRate(x.Income, d.RentShare);
                 case PetitionDef.Work:
                     {

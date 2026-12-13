@@ -21,8 +21,12 @@ namespace Sim.Core.Commands
         /// <summary>A shop's pitch in the village square (spec 017 §3.4, 0-based; <see cref="TileId"/> unused), or −1 for your acre.</summary>
         public int Pitch { get; }
 
-        public FoundBusiness(long at, string typeId, int tileId, long capital, bool runYourself, Financing financing = null, int pitch = -1) : base(at)
+        /// <summary>A crewed business's size (spec 038 §3.3): 0 small, 1 medium, 2 large.</summary>
+        public int Size { get; }
+
+        public FoundBusiness(long at, string typeId, int tileId, long capital, bool runYourself, Financing financing = null, int pitch = -1, int size = 0) : base(at)
         {
+            Size = size;
             TypeId = typeId;
             TileId = tileId;
             Capital = capital;
@@ -31,7 +35,7 @@ namespace Sim.Core.Commands
             Pitch = pitch;
         }
 
-        protected override CommandResult ApplyAt(Simulation sim) { return BusinessRules.Found(sim, TypeId, TileId, Capital, RunYourself, Financing, Pitch); }
+        protected override CommandResult ApplyAt(Simulation sim) { return BusinessRules.Found(sim, TypeId, TileId, Capital, RunYourself, Financing, Pitch, Size); }
     }
 
     /// <summary>A shop's price as a share of the reference (spec 017 §3.1): one of the presets (the reference, 10% below, 10% or 20% above).</summary>
@@ -128,6 +132,86 @@ namespace Sim.Core.Commands
             b.Fee = Fee;
             b.OwnPerDay = OwnPerDay;
             b.BuyFromMarket = BuyFromMarket;
+            return CommandResult.Ok;
+        }
+    }
+
+    /// <summary>Makes a crewed business larger (spec 038 §3.3): you put in the difference, it is built and the posts come; it runs meanwhile.</summary>
+    public sealed class EnlargeBusiness : TimedCommand
+    {
+        public long BusinessId { get; }
+        public int Size { get; }
+
+        public EnlargeBusiness(long at, long businessId, int size) : base(at)
+        {
+            BusinessId = businessId;
+            Size = size;
+        }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return BusinessRules.Enlarge(sim, BusinessId, Size); }
+    }
+
+    /// <summary>The rice and oil mill's split from tomorrow (spec 038 §3.3): the share of the day on paddy.</summary>
+    public sealed class SetMillShare : TimedCommand
+    {
+        public long BusinessId { get; }
+        public int Share { get; }
+
+        public SetMillShare(long at, long businessId, int share) : base(at)
+        {
+            BusinessId = businessId;
+            Share = share;
+        }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            Business.Business b = sim.State.Businesses?.Find(BusinessId);
+            if (b == null || !BusinessRules.TypeOf(sim, b).IsMillTrade) return CommandResult.Reject(RejectReason.UnknownBusiness);
+            if (Share < 0 || Share > 100 || Share % 25 != 0) return CommandResult.Reject(RejectReason.InvalidArgument);
+            b.Crewed.Share = Share;
+            return CommandResult.Ok;
+        }
+    }
+
+    /// <summary>Buy only while it pays (spec 038 §3.3), the mill's switch.</summary>
+    public sealed class SetBuyOnlyIfPays : TimedCommand
+    {
+        public long BusinessId { get; }
+        public bool On { get; }
+
+        public SetBuyOnlyIfPays(long at, long businessId, bool on) : base(at)
+        {
+            BusinessId = businessId;
+            On = on;
+        }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            Business.Business b = sim.State.Businesses?.Find(BusinessId);
+            if (b == null || !BusinessRules.TypeOf(sim, b).IsMillTrade) return CommandResult.Reject(RejectReason.UnknownBusiness);
+            b.Crewed.BuyOnlyIfPays = On;
+            return CommandResult.Ok;
+        }
+    }
+
+    /// <summary>Your mustard a day for the rice and oil mill (spec 038 G13); your paddy is <see cref="SetBusiness.OwnPerDay"/>.</summary>
+    public sealed class SetMustardGrain : TimedCommand
+    {
+        public long BusinessId { get; }
+        public long GramsPerDay { get; }
+
+        public SetMustardGrain(long at, long businessId, long gramsPerDay) : base(at)
+        {
+            BusinessId = businessId;
+            GramsPerDay = gramsPerDay;
+        }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            Business.Business b = sim.State.Businesses?.Find(BusinessId);
+            if (b == null || !BusinessRules.TypeOf(sim, b).IsMillTrade) return CommandResult.Reject(RejectReason.UnknownBusiness);
+            if (GramsPerDay < 0) return CommandResult.Reject(RejectReason.InvalidArgument);
+            b.Crewed.OwnSecondPerDay = GramsPerDay;
             return CommandResult.Ok;
         }
     }

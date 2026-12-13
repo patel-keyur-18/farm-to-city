@@ -19,13 +19,13 @@
     "healthShare": 0.05,
     "educationShare": 0.05,
     "leisureOfRest": 0.50,
-    "foodBasketPerPerson": 4500,
+    "foodBasketPerPerson": 5500,
     "childEquivalent": 0.6,
     "elderEquivalent": 0.8
   },
   "basket": {
     "realDaysPerGameDay": 22.8,
-    "kgPerRealDay": { "wheat": 0.20, "rice": 0.20, "lentils": 0.05, "potato": 0.10, "radish": 0.075, "spinach": 0.075 }
+    "kgPerRealDay": { "wheat": 0.20, "rice_milled": 0.20, "lentils": 0.05, "potato": 0.10, "radish": 0.075, "spinach": 0.075 }
   },
   "needs": {
     "survivalWeight": 0.40,

@@ -466,6 +466,54 @@
    "ppu": 1056
   },
   {
+   "w": 870,
+   "h": 622,
+   "pivotX": 0.47516,
+   "pivotY": 0.3823,
+   "name": "construction_firm_1_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 870,
+   "h": 634,
+   "pivotX": 0.47516,
+   "pivotY": 0.3747,
+   "name": "construction_firm_1_s",
+   "ppu": 1056
+  },
+  {
+   "w": 896,
+   "h": 626,
+   "pivotX": 0.47532,
+   "pivotY": 0.39014,
+   "name": "construction_firm_2_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 896,
+   "h": 640,
+   "pivotX": 0.47532,
+   "pivotY": 0.38142,
+   "name": "construction_firm_2_s",
+   "ppu": 1056
+  },
+  {
+   "w": 844,
+   "h": 598,
+   "pivotX": 0.47592,
+   "pivotY": 0.38535,
+   "name": "construction_firm_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 844,
+   "h": 584,
+   "pivotX": 0.47592,
+   "pivotY": 0.39415,
+   "name": "construction_firm_s",
+   "ppu": 1056
+  },
+  {
    "w": 176,
    "h": 206,
    "pivotX": 0.5,
@@ -1382,6 +1430,46 @@
    "h": 926,
    "pivotX": 0.5,
    "pivotY": 0.64316,
+   "name": "ground_potholed_11",
+   "ppu": 1056
+  },
+  {
+   "w": 1192,
+   "h": 926,
+   "pivotX": 0.5,
+   "pivotY": 0.64316,
+   "name": "ground_potholed_12",
+   "ppu": 1056
+  },
+  {
+   "w": 1192,
+   "h": 926,
+   "pivotX": 0.5,
+   "pivotY": 0.64316,
+   "name": "ground_potholed_3",
+   "ppu": 1056
+  },
+  {
+   "w": 1192,
+   "h": 926,
+   "pivotX": 0.5,
+   "pivotY": 0.64316,
+   "name": "ground_potholed_4",
+   "ppu": 1056
+  },
+  {
+   "w": 1192,
+   "h": 926,
+   "pivotX": 0.5,
+   "pivotY": 0.64316,
+   "name": "ground_potholed_8",
+   "ppu": 1056
+  },
+  {
+   "w": 1192,
+   "h": 926,
+   "pivotX": 0.5,
+   "pivotY": 0.64316,
    "name": "ground_road_11",
    "ppu": 1056
   },
@@ -1594,6 +1682,46 @@
    "ppu": 1056
   },
   {
+   "w": 1192,
+   "h": 926,
+   "pivotX": 0.5,
+   "pivotY": 0.64316,
+   "name": "ground_worn_11",
+   "ppu": 1056
+  },
+  {
+   "w": 1192,
+   "h": 926,
+   "pivotX": 0.5,
+   "pivotY": 0.64316,
+   "name": "ground_worn_12",
+   "ppu": 1056
+  },
+  {
+   "w": 1192,
+   "h": 926,
+   "pivotX": 0.5,
+   "pivotY": 0.64316,
+   "name": "ground_worn_3",
+   "ppu": 1056
+  },
+  {
+   "w": 1192,
+   "h": 926,
+   "pivotX": 0.5,
+   "pivotY": 0.64316,
+   "name": "ground_worn_4",
+   "ppu": 1056
+  },
+  {
+   "w": 1192,
+   "h": 926,
+   "pivotX": 0.5,
+   "pivotY": 0.64316,
+   "name": "ground_worn_8",
+   "ppu": 1056
+  },
+  {
    "w": 656,
    "h": 666,
    "pivotX": 0.50001,
@@ -1711,6 +1839,14 @@
    "pivotX": 0.50189,
    "pivotY": 0.35358,
    "name": "home_pucca_building",
+   "ppu": 1056
+  },
+  {
+   "w": 200,
+   "h": 258,
+   "pivotX": 0.50153,
+   "pivotY": 0.29688,
+   "name": "house_for_sale_sign",
    "ppu": 1056
   },
   {
@@ -2022,6 +2158,22 @@
    "h": 256,
    "pivotX": 0.5,
    "pivotY": 0.5,
+   "name": "icon_good_mustard_oil",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "name": "icon_good_oil_cake",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
    "name": "icon_good_okra",
    "look": "material"
   },
@@ -2087,6 +2239,14 @@
    "pivotX": 0.5,
    "pivotY": 0.5,
    "name": "icon_good_rice",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "name": "icon_good_rice_milled",
    "look": "material"
   },
   {
@@ -4047,6 +4207,78 @@
    "pivotX": 0.57541,
    "pivotY": 0.36501,
    "name": "restaurant_s",
+   "ppu": 1056
+  },
+  {
+   "w": 442,
+   "h": 582,
+   "pivotX": 0.14487,
+   "pivotY": 0.11101,
+   "name": "rice_mill_smoke",
+   "ppu": 1056
+  },
+  {
+   "w": 468,
+   "h": 636,
+   "pivotX": 0.13706,
+   "pivotY": 0.10116,
+   "name": "rice_mill_smoke_1",
+   "ppu": 1056
+  },
+  {
+   "w": 504,
+   "h": 698,
+   "pivotX": 0.12864,
+   "pivotY": 0.09198,
+   "name": "rice_mill_smoke_2",
+   "ppu": 1056
+  },
+  {
+   "w": 876,
+   "h": 658,
+   "pivotX": 0.52769,
+   "pivotY": 0.39876,
+   "name": "rice_oil_mill_1_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 876,
+   "h": 742,
+   "pivotX": 0.52769,
+   "pivotY": 0.35305,
+   "name": "rice_oil_mill_1_s",
+   "ppu": 1056
+  },
+  {
+   "w": 928,
+   "h": 688,
+   "pivotX": 0.52031,
+   "pivotY": 0.39524,
+   "name": "rice_oil_mill_2_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 928,
+   "h": 770,
+   "pivotX": 0.52031,
+   "pivotY": 0.35283,
+   "name": "rice_oil_mill_2_s",
+   "ppu": 1056
+  },
+  {
+   "w": 828,
+   "h": 636,
+   "pivotX": 0.53445,
+   "pivotY": 0.39637,
+   "name": "rice_oil_mill_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 828,
+   "h": 722,
+   "pivotX": 0.53445,
+   "pivotY": 0.34919,
+   "name": "rice_oil_mill_s",
    "ppu": 1056
   },
   {

@@ -49,6 +49,10 @@ namespace Sim.Core.Definitions
         /// <summary>The year-0 price in coins per kg, litre or unit; never edited for inflation (ADR 0012).</summary>
         public Fixed BasePrice { get; }
 
+        /// <summary>The good this one is eaten as once husked (paddy into Rice, spec 038 §3.2), or −1; and the kilos a kilo gives.</summary>
+        public int HusksTo { get; internal set; } = -1;
+        public Fixed HuskYield { get; internal set; }
+
         /// <summary>Price elasticity of demand (produce; the market in Sprint 3). Zero for inputs.</summary>
         public Fixed Elasticity { get; }
         public Fixed SpoilagePerDay { get; }

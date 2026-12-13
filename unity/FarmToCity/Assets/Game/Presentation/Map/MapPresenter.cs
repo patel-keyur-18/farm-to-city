@@ -414,7 +414,7 @@ namespace Game.Presentation.Map
                         NeighbourGround(tv, ground, detail);
                         break;
                     case TileKind.Road:
-                        ground.sprite = (tv.Paved ? SpriteBank.Rendered("ground_paved_" + tv.RoadLinks) : null) ?? SpriteBank.Rendered("ground_road_" + tv.RoadLinks) ?? SpriteBank.Rendered("ground_road_3");
+                        ground.sprite = (tv.Surface > 0 ? SpriteBank.Rendered(SurfacePicture(tv.Surface) + tv.RoadLinks) : tv.Paved ? SpriteBank.Rendered("ground_paved_" + tv.RoadLinks) : null) ?? SpriteBank.Rendered("ground_road_" + tv.RoadLinks) ?? SpriteBank.Rendered("ground_road_3");
                         ground.color = _tint;
                         detail.sprite = null;
                         break;
@@ -459,7 +459,7 @@ namespace Game.Presentation.Map
                         break;
                     case TileKind.Lane:
                         // A track until the town builds the section, then a dirt road along the lane (links down the column: y + 1 and y − 1).
-                        ground.sprite = tv.LaneBuilt ? SpriteBank.Rendered("ground_road_12") ?? SpriteBank.Rendered("ground_road_3") : SpriteBank.Rendered("ground_commons");
+                        ground.sprite = tv.Surface > 0 ? SpriteBank.Rendered(SurfacePicture(tv.Surface) + "12") ?? SpriteBank.Rendered("ground_road_12") : tv.LaneBuilt ? SpriteBank.Rendered("ground_road_12") ?? SpriteBank.Rendered("ground_road_3") : SpriteBank.Rendered("ground_commons");
                         ground.color = _tint;
                         detail.sprite = null;
                         break;
@@ -621,6 +621,9 @@ namespace Game.Presentation.Map
             if (inside && map.At(nx, ny).Kind != TileKind.Unowned) return; // open to your own land
             Prop(sprite, tile, edge, order);
         }
+
+        /// <summary>The picture of a named road's surface (spec 039 §3.3): paved, worn or potholed, each by its shape.</summary>
+        private static string SurfacePicture(int surface) { return surface == 1 ? "ground_paved_" : surface == 2 ? "ground_worn_" : "ground_potholed_"; }
 
         private Vector3 HandHutWorld(int tile, int place) { return TileCentre(tile) + (Vector3)QuartersPlaces[Mathf.Clamp(place, 0, QuartersPlaces.Length - 1)]; }
 

@@ -573,6 +573,9 @@ namespace Sim.Core.Definitions
         /// <summary>Valuing, selling and branching a business (spec 028 §3.3, <c>exit.json</c>), with the managers, or null.</summary>
         public ExitDef Exit { get; internal set; }
 
+        /// <summary>The town's six named roads (spec 039, <c>roads.json</c>), from the Township, or null.</summary>
+        public RoadsDef Roads { get; internal set; }
+
         /// <summary>Benefits and the night shift (spec 028 §3.8, <c>content/benefits.json</c>), from the Township's content, or null.</summary>
         public BenefitsDef Benefits { get; internal set; }
 

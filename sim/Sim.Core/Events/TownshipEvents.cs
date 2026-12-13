@@ -373,3 +373,49 @@ namespace Sim.Core.Events
         protected override string Describe() { return "FestivalHeld(kind " + Kind + ", venue " + Venue + ", payer " + Payer + ", day " + Day + ", cost " + Cost + ")"; }
     }
 }
+
+namespace Sim.Core.Events
+{
+    /// <summary>The district sanctioned a road's paving after its wait (spec 039 §3.1): <see cref="Road"/> is an index of <c>roads.json</c>.</summary>
+    public sealed class RoadSanctioned : SimEvent
+    {
+        public int Road { get; }
+
+        public RoadSanctioned(long simTime, int road) : base(simTime) { Road = road; }
+
+        protected override string Describe() { return "RoadSanctioned " + Road; }
+    }
+
+    /// <summary>One of the six roads was paved (spec 039 §3.1).</summary>
+    public sealed class RoadPaved : SimEvent
+    {
+        public int Road { get; }
+
+        public RoadPaved(long simTime, int road) : base(simTime) { Road = road; }
+
+        protected override string Describe() { return "RoadPaved " + Road; }
+    }
+
+    /// <summary>A road was resurfaced: its renewal paid at a close, or <i>Repair now</i> finished (spec 039 §3.2).</summary>
+    public sealed class RoadRenewed : SimEvent
+    {
+        public int Road { get; }
+
+        public RoadRenewed(long simTime, int road) : base(simTime) { Road = road; }
+
+        protected override string Describe() { return "RoadRenewed " + Road; }
+    }
+
+    /// <summary>A road dropped a step (spec 039 §3.2): <see cref="Condition"/> is the new <c>RoadCondition</c>, <see cref="Why"/> 1 for unpaid upkeep, 2 for an unpaid renewal; <see cref="Held"/> when the step was held while you were away.</summary>
+    public sealed class RoadWorn : SimEvent
+    {
+        public int Road { get; }
+        public int Condition { get; }
+        public int Why { get; }
+        public bool Held { get; }
+
+        public RoadWorn(long simTime, int road, int condition, int why, bool held) : base(simTime) { Road = road; Condition = condition; Why = why; Held = held; }
+
+        protected override string Describe() { return "RoadWorn " + Road + " " + Condition + " " + Why + (Held ? " held" : ""); }
+    }
+}

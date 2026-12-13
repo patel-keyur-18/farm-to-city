@@ -36,7 +36,7 @@ namespace Sim.Content
                 string p = Index(root + ".goods", i);
                 JObject g = Object(tokens[i], p);
                 OnlyFields(g, p, "id", "nameKey", "kind", "unit", "basePrice", "elasticity", "spoilagePerDay", "sales",
-                    "edible", "weightKg", "priceControlled", "dailyVolatility", "dailyBand", "place");
+                    "edible", "weightKg", "priceControlled", "dailyVolatility", "dailyBand", "place", "husksTo", "huskYield");
                 string id = UniqueId(g, p, list.ConvertAll(x => x.Id));
                 string kind = String(Required(g, p, "kind"), p + ".kind");
                 if (kind != "produce" && kind != "input") throw new ContentException(p + ".kind", "expected produce or input");
@@ -72,6 +72,17 @@ namespace Sim.Content
                 Fixed band = g["dailyBand"] == null ? Fixed.Zero : Bounded(g, p, "dailyBand", "0", "0.25");
                 list.Add(new GoodDef(id, String(Required(g, p, "nameKey"), p + ".nameKey"), produce ? GoodKind.Produce : GoodKind.Input,
                     u, price, elasticity, spoilage, sales, edible, weight, controlled, volatility, band, Place(g, p)));
+            }
+            // Spec 038 §3.2: paddy is eaten as the rice it husks into, once the goods are all known.
+            for (int i = 0; i < list.Count; i++)
+            {
+                JObject g = (JObject)tokens[i];
+                if (g["husksTo"] == null) continue;
+                string p = Index(root + ".goods", i), to = String(g["husksTo"], p + ".husksTo");
+                int into = list.FindIndex(x => x.Id == to);
+                if (into < 0 || !list[into].Edible) throw new ContentException(p + ".husksTo", "not an edible good");
+                list[i].HusksTo = into;
+                list[i].HuskYield = Bounded(g, p, "huskYield", "0.1", "1");
             }
             return list;
         }

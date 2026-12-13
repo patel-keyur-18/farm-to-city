@@ -537,7 +537,7 @@ namespace Game.Presentation
                 case BusinessHub.Kind: _sheet.Show(BusinessHub.Build(_ctx), refreshOnly); break;
                 case SupplySheet.CapKind: _sheet.Show(SupplySheet.Cap(_ctx, r.Id, r.Arg), refreshOnly); break;
                 case "BusinessResearch": _sheet.Show(BusinessResearchSheet.Build(_ctx, (int)r.Id), refreshOnly); break;
-                case "BusinessPlan": _sheet.Show(BusinessPlanSheet.Build(_ctx, (int)r.Id, BusinessWords.Self(r.Arg), BusinessWords.Loan(r.Arg)), refreshOnly); break;
+                case "BusinessPlan": _sheet.Show(BusinessPlanSheet.Build(_ctx, (int)r.Id, BusinessWords.Self(r.Arg), BusinessWords.Loan(r.Arg), BusinessWords.Size(r.Arg)), refreshOnly); break;
                 case "BusinessClose": _sheet.Show(BusinessCloseSheet.Build(_ctx, r.Id), refreshOnly); break;
                 case "Business": _sheet.Show(BusinessSheet.Build(_ctx, r.Id, r.Arg), refreshOnly); break;
                 case "BusinessReport": _sheet.Show(BusinessReportSheet.Build(_ctx, r.Id, r.Arg), refreshOnly); break;
@@ -717,7 +717,7 @@ namespace Game.Presentation
             _ghostTile = tile;
             if (_placing == PlaceKind.Business)
             {
-                _map.ShowBusinessGhost(tile, reason == null, Sim.Config.Game.Businesses.Types[_placeType].Id);
+                _map.ShowBusinessGhost(tile, reason == null, Sim.Config.Game.Businesses.Types[_placeType].Id + global::Sim.View.Views.MillSheets.PictureSuffix(BusinessWords.Size(_placeArg)));
                 _map.ShowSmoke(BusinessPlacement.SmokeTiles(_ctx, _placeType, tile)); // a kiln's red footprint (US-243); none for the others
             }
             else if (_placing == PlaceKind.Shed) _map.ShowShedGhost(tile, reason == null);
@@ -747,7 +747,7 @@ namespace Game.Presentation
             text.Add(UiKit.Text(hint, 28, reason == null ? UiKit.Wood : UiKit.Warn, UiKit.Body));
             _placeBar.Add(text);
             ActionVm build = _placingHouse ? HousePlacement.Confirm(_ctx, tile) : _placing == PlaceKind.Shed ? ShedPlacement.Confirm(_ctx, tile)
-                : _placing == PlaceKind.Business ? BusinessPlacement.Confirm(_ctx, tile, _placeType, BusinessWords.Self(_placeArg), BusinessWords.Loan(_placeArg)) : HutPlacement.Confirm(_ctx, tile);
+                : _placing == PlaceKind.Business ? BusinessPlacement.Confirm(_ctx, tile, _placeType, BusinessWords.Self(_placeArg), BusinessWords.Loan(_placeArg), BusinessWords.Size(_placeArg)) : HutPlacement.Confirm(_ctx, tile);
             void Build()
             {
                 Command c = build.Create(Sim.State.Clock.SimTime);

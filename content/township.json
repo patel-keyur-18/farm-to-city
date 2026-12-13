@@ -8,7 +8,7 @@
   "doctor": { "salary": 30000, "leaveCloses": 2, "returnCondition": 0.70 },
   "gate": { "households": 15, "businesses": 3, "literacy": 0.60 },
   "cohort": {
-    "households": 30, "peoplePerHousehold": 5, "literacy": 0.65, "income": 36000, "leaveBelow": 35, "leaveCloses": 2,
+    "households": 30, "peoplePerHousehold": 5, "literacy": 0.65, "income": 46000, "leaveBelow": 35, "leaveCloses": 2,
     "childShare": 0.30, "elderShare": 0.10, "pupilShare": 0.0667
   },
   "safetyBase": 0.5,
@@ -34,7 +34,7 @@
   "construction": {
     "daily": { "bricks": 2000, "cement": 30, "timber": 30 },
     "price": { "brick": 8, "cement": 400, "timber": 1200 },
-    "masonDay": 1000, "gangPrice": 1.5, "gangHours": 1.5, "maxMasons": 3, "restockHour": 6, "masonShare": 25,
+    "saleMargin": 0.10, "masonDay": 1000, "gangPrice": 1.5, "gangHours": 1.5, "maxMasons": 3, "restockHour": 6, "masonShare": 25,
     "kinds": [
       { "id": "family_house", "bricks": 2400, "cement": 16, "timber": 12, "masonDays": 20, "hours": 48 },
       { "id": "watchman_post", "work": "watchman_post", "bricks": 1200, "cement": 8, "timber": 7, "masonDays": 9, "hours": 48 },
@@ -46,6 +46,7 @@
       { "id": "pucca_upgrade", "bricks": 8000, "cement": 80, "timber": 24, "masonDays": 55, "hours": 48 },
       { "id": "pucca_new", "bricks": 10400, "cement": 96, "timber": 36, "masonDays": 75, "hours": 72 },
       { "id": "divide", "bricks": 1000, "cement": 20, "timber": 5, "masonDays": 8, "hours": 24 },
+      { "id": "pave_road", "bricks": 200, "cement": 8, "timber": 0, "masonDays": 3, "hours": 24, "hoursPerUnit": 6 },
       { "id": "founder_haveli", "bricks": 16000, "cement": 160, "timber": 48, "masonDays": 100, "hours": 96 }
     ]
   },

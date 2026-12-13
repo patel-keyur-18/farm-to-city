@@ -129,6 +129,9 @@ namespace Sim.View.Views
         /// <summary>The district road on the south edge is drawn paved once the link road is built (spec 023 §3.3); lanes stay dirt.</summary>
         public bool Paved { get; internal set; }
 
+        /// <summary>A named road's surface (spec 039 §3.3): 0 dirt or gravel, 1 paved, 2 worn, 3 potholed (a road or a lane acre).</summary>
+        public int Surface { get; internal set; }
+
         /// <summary>The place on a village tile (<c>house</c>, <c>temple</c>, …), else null (spec 010 §3.3).</summary>
         public string Place { get; internal set; }
 
@@ -216,6 +219,9 @@ namespace Sim.View.Views
 
         /// <summary>A pucca house let by the floor (US-303): its own picture.</summary>
         public bool Flats { get; internal set; }
+
+        /// <summary>A house Build to sell is holding for a family (US-305): a For sale sign stands in front of it.</summary>
+        public bool ForSale { get; internal set; }
     }
 
     /// <summary>A burning building or business (spec 027 §3.4): the acre it stands on and which of the two it is, so the flames are drawn on it, for the days it is shut (US-154.T7).</summary>
@@ -278,7 +284,10 @@ namespace Sim.View.Views
         /// Its picture (spec 032 §3.11): on your acre its front view, half built while it is being built; on the square that pitch's own,
         /// one set-up picture for any shop while it is being built. Nothing unfinished looks finished.
         /// </summary>
-        public string Picture { get { return Pitch >= 0 ? (Building ? "pitch_building_" : TypeId + "_pitch_") + (Pitch + 1) : TypeId + (Building ? "_building_s" : "_s"); } }
+        public string Picture { get { return Pitch >= 0 ? (Building ? "pitch_building_" : TypeId + "_pitch_") + (Pitch + 1) : TypeId + MillSheets.PictureSuffix(Size) + (Building ? "_building_s" : "_s"); } }
+
+        /// <summary>A crewed business's size (the mill's small, medium or large; 0 for the rest): the picture follows it.</summary>
+        public int Size { get; internal set; }
 
         /// <summary>The smoke drawn over its chimney now, or null (spec 032 §3.11): never part of the building's own picture.</summary>
         public string Smoke { get; internal set; }
@@ -608,7 +617,7 @@ namespace Sim.View.Views
                 // Every neighbour's parcel for sale shows its sign (spec 010 §3.7); a parcel not for sale grows the season's crop.
                 if (!parcel.Owned && !parcel.BuilderOwned && pdef.ForSale && !vm.Locked && pdef.Tiles[0] == t.Id) vm.ForSaleSign = true;
                 if (pdef.Estate && !vm.Locked && !parcel.Owned && parcel.EstateLease == 0 && pdef.Tiles[0] == t.Id) vm.PlotSign = true;
-                if (t.Terrain == Terrain.Lane) vm.LaneBuilt = Sim.Core.Town.LaneRules.BuiltLane(sim, t.Id);
+                if (t.Terrain == Terrain.Lane) { vm.LaneBuilt = Sim.Core.Town.LaneRules.BuiltLane(sim, t.Id); vm.Surface = Surface(sim, t.Id); vm.Paved = vm.Surface == 1; }
                 if (vm.Kind == TileKind.Unowned && vm.Locked) { vm.Draw = Draw(vm.Id); vm.Neighbour = NeighbourLand.Scrub; } // closed land is plain scrub (spec 025 §3.4)
                 else if (vm.Kind == TileKind.Unowned && pdef.Opens != null)
                 {
@@ -619,7 +628,7 @@ namespace Sim.View.Views
                 }
                 else if (vm.Kind == TileKind.Unowned) Neighbour(vm, defs.Map, t.ParcelId, !pdef.ForSale, map.Season);
                 if (parcel.BuilderOwned) { vm.Neighbour = NeighbourLand.Fallow; vm.NeighbourCrop = null; vm.TubeWell = false; vm.Haystack = false; } // builders' homes stand on bare ground (spec 024 §3.3)
-                if (vm.Kind == TileKind.Road) { vm.RoadLinks = RoadLinks(land, defs.Map, t.Id); vm.Paved = map.RoadPaved && Sim.Core.People.LeaseRules.IsDistrictRoad(sim, t.Id); }
+                if (vm.Kind == TileKind.Road) { vm.RoadLinks = RoadLinks(land, defs.Map, t.Id); vm.Surface = Surface(sim, t.Id); vm.Paved = vm.Surface == 1 || (vm.Surface == 0 && map.RoadPaved && Sim.Core.People.LeaseRules.IsDistrictRoad(sim, t.Id) && !Sim.Core.Town.RoadWayRules.On(sim)); }
                 if (places.TryGetValue(t.Id, out string place)) { vm.Place = place; vm.PlaceId = placeIds[t.Id]; vm.Variant = (vm.X + vm.Y) % 2; }
                 if (vm.Kind == TileKind.Yard) { map.HomeX += vm.X; map.HomeY += vm.Y; yards++; }
                 Crop crop = sim.State.Farm.CropOn(t.Id);
@@ -708,7 +717,7 @@ namespace Sim.View.Views
             if (yards > 0) { map.HomeX /= yards; map.HomeY /= yards; }
 
             foreach (Building b in land.Buildings)
-                if (b.TileId >= 0 && !Sim.Core.Town.ClinicRules.IsQuarters(sim, b)) map.Buildings.Add(new BuildingVm { Id = b.Id, DefId = defs.Buildings[b.Def].Id, TileId = b.TileId, Pucca = b.Pucca, Flats = Sim.Core.Town.FlatRules.Divided(b), Upgrading = Sim.Core.Town.UpgradeRules.Underway(sim, b.Id) != null }); // the godown is in the mandi town (ADR 0087)
+                if (b.TileId >= 0 && !Sim.Core.Town.ClinicRules.IsQuarters(sim, b)) map.Buildings.Add(new BuildingVm { Id = b.Id, DefId = defs.Buildings[b.Def].Id, TileId = b.TileId, Pucca = b.Pucca, Flats = Sim.Core.Town.FlatRules.Divided(b), Upgrading = Sim.Core.Town.UpgradeRules.Underway(sim, b.Id) != null, ForSale = b.ForSale }); // the godown is in the mandi town (ADR 0087)
             foreach (Sim.Core.Town.EventEffect fx in Sim.Core.Town.EventRules.State(sim)?.Effects ?? new List<Sim.Core.Town.EventEffect>())
                 if (fx.Kind == Sim.Core.Town.EventEffect.Shut && fx.Code == Sim.Core.Town.EventEffect.ShutBuilding && fx.Until > sim.State.Clock.SimTime)
                 {
@@ -941,6 +950,20 @@ namespace Sim.View.Views
             }
         }
 
+        /// <summary>How a named road's acre is drawn: 1 paved, 2 worn, 3 potholed, else 0 (dirt; a paved road worn all the way down is gravel, drawn as the dirt road).</summary>
+        private static int Surface(Simulation sim, int tile)
+        {
+            int road = Sim.Core.Town.RoadWayRules.OfTile(sim, tile);
+            if (road < 0 || !Sim.Core.Town.RoadWayRules.Paved(sim, road)) return 0;
+            switch (Sim.Core.Town.RoadWayRules.Condition(sim, road))
+            {
+                case Sim.Core.Definitions.RoadCondition.Paved: return 1;
+                case Sim.Core.Definitions.RoadCondition.Worn: return 2;
+                case Sim.Core.Definitions.RoadCondition.Potholed: return 3;
+                default: return 0;
+            }
+        }
+
         private static bool IsRoad(LandState land, int tile) { return land.Tiles[tile].Terrain == Terrain.Road; }
 
         /// <summary>A road acre's links (1 = x+1, 2 = x−1, 4 = y+1, 8 = y−1): to road acres beside it, and on through the map's edge.</summary>
@@ -979,7 +1002,7 @@ namespace Sim.View.Views
                 if (b.Status == Sim.Core.Business.BusinessStatus.Closed) continue;
                 var t = Sim.Core.Business.BusinessRules.TypeOf(sim, b);
                 bool working = b.Status == Sim.Core.Business.BusinessStatus.Open && Sim.Core.Business.BusinessRules.OpenAt(sim, b, hour);
-                map.Businesses.Add(new BusinessVm { Id = b.Id, TileId = b.TileId, TypeId = t.Id, Building = b.Status == Sim.Core.Business.BusinessStatus.Building, Working = working, Pitch = b.Pitch,
+                map.Businesses.Add(new BusinessVm { Id = b.Id, TileId = b.TileId, TypeId = t.Id, Building = b.Status == Sim.Core.Business.BusinessStatus.Building, Working = working, Pitch = b.Pitch, Size = t.Crew != null ? b.Crewed?.Size ?? 0 : 0,
                     Smoke = working ? Smoke(sim, b, t) : null });
                 if (b.Pitch < 0) map.Tiles[b.TileId].Business = true; // a pitch is the village's square, not your acre
                 // A storm, the heat's midday or a frost morning keeps them inside (spec 034 §3.4); an open shop keeps its people out at night.
@@ -994,7 +1017,7 @@ namespace Sim.View.Views
                             HomeTile = b.TileId, HomeHut = b.Id, TileId = b.TileId });
                     continue;
                 }
-                if (!working || t.ByRecipe || t.IsKiln || t.IsTuition || t.IsMeals || hour < t.OpenHour || hour >= t.CloseHour || Sim.Core.Business.ShopRules.MillShare(sim, b) < Sim.Core.Maths.Fixed.FromRatio(1, 2)) continue; // most of the area grinds at the chakki: nobody waits; only a mill has grain to wait with (not the kiln, US-299)
+                if (!working || t.ByRecipe || t.IsKiln || t.IsTuition || t.IsMeals || t.IsFirm || hour < t.OpenHour || hour >= t.CloseHour || Sim.Core.Business.ShopRules.MillShare(sim, b) < Sim.Core.Maths.Fixed.FromRatio(1, 2)) continue; // most of the area grinds at the chakki: nobody waits; only a mill has grain to wait with (not the kiln, US-299)
                 if (MapIndoors.Rain(map.Weather)) continue; // nobody waits in the rain with grain
                 string[] looks = { "town_m", "town_f", "elder_m" };
                 for (int i = 0; i < looks.Length; i++)
@@ -1010,6 +1033,7 @@ namespace Sim.View.Views
         private static string Smoke(Simulation sim, Sim.Core.Business.Business b, Sim.Core.Definitions.BusinessTypeDef t)
         {
             if (t.IsMeals) return b.Pitch < 0 ? "kitchen_smoke" : null;
+            if (t.IsMillTrade) return b.Pitch < 0 ? "rice_mill_smoke" + MillSheets.PictureSuffix(b.Crewed?.Size ?? 0) : null; // the husk fire runs while the mill is open
             if (!t.IsKiln || !Sim.Core.Business.KilnRules.Fires(sim)) return null;
             var k = Sim.Core.Business.KilnRules.Def(sim, b);
             if (b.Yard >= k.YardMax || Sim.Core.Business.KilnRules.FuelCost(sim, b, k, 1) > Sim.Core.Business.BusinessBooks.CanSpend(sim, b)) return null;

@@ -94,7 +94,8 @@ namespace Sim.Core.Land
             GameDefs defs = sim.Config.Game;
             long sum = 0;
             foreach (int tileId in defs.Map.Parcels[parcel.Id].Tiles) sum += TilePrice(sim, sim.State.Land.Tiles[tileId]);
-            return sum;
+            int halves = 2 * defs.Map.Parcels[parcel.Id].Tiles.Count;
+            return parcel.SoldHalves == 0 ? sum : sum * (halves - parcel.SoldHalves) / halves; // without the half acres sold with a house (spec 038 §3.5, AC-16)
         }
     }
 }

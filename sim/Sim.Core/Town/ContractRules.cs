@@ -73,6 +73,16 @@ namespace Sim.Core.Town
             return null;
         }
 
+        /// <summary>The grams of a good the contracts you accepted still need, this season's and next's: your mills leave them in the store (spec 038 G13).</summary>
+        public static long Held(Simulation sim, int good)
+        {
+            if (!Available(sim)) return 0;
+            string id = sim.Config.Game.Market.Goods[good].Id;
+            long held = 0;
+            foreach (Contract c in State(sim).Open) if (c.Good == id && c.Delivery >= sim.Period) held += c.Left;
+            return held;
+        }
+
         /// <summary>What a sale of <paramref name="quantity"/> to the trader pays beyond (or, if the market is dearer, below) the floor, because of the contract it would fill; 0 with none.</summary>
         public static long Extra(Simulation sim, int good, long quantity, Fixed floor)
         {

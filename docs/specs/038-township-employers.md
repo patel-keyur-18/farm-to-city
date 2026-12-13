@@ -1,12 +1,12 @@
 # 038. The Township's employers: the rice and oil mill, the construction firm, the hardware store
 
-- Status: Approved (owner, 2026-12-10; G1 to G10 closed one per message)
+- Status: Approved (owner, 2026-12-10; G1 to G13 closed one per message)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Businesses, City building, Player journey and eras (the Township and the Town), Roadmap (Phase 4A)
 - Related ADRs: 0226 (the Phase 4 plan: §5 *Jobs in town*, §9 the businesses 4A builds, §13 tenders), 0068 and 0069 (a business's books and hiring), 0129 (materials and the day's limit), 0163 (one hire and one wage for a crew), 0230 (4A's art budget)
 - Depends on specs: 016 (businesses), 015 (hiring), 017 (customer choice), 024 (builders, waiting families), 025 (construction, materials), 036 (land uses, ready plots, *Jobs in town*), 037 (flats, pucca new)
-- Amends: spec 025 §3.2 (steel; the firm as masons), spec 014 §3.5 (the food basket eats Rice), spec 011 and 017 (Rice on orders and shop shelves), spec 028 (the restaurant and kirana use Rice)
+- Amends: spec 025 §3.2 (steel; the firm as masons), spec 014 §3.5 (the food basket eats Rice), spec 017 (Rice on shop shelves), spec 016 §3.5c (neither mill takes grain a forward contract still needs), spec 028 (the restaurant and kirana use Rice)
 - Stories: US-304 (the rice and oil mill, 11, S42), US-305 (the construction firm, 8, S42), US-316 (the hardware store, 4, S47)
 
 ## 1. Goal
@@ -20,7 +20,7 @@ Your town gets employers: a mill that turns the valley's paddy and mustard into 
 **In:** the crew (§3.1); Paddy and Rice (§3.2); the rice and oil mill (§3.3); the construction firm (§3.4); Build to sell (§3.5); steel and the hardware store (§3.6).
 
 **Out** (and where it goes instead):
-- Council work for your firm: by tender only, spec 041 (US-167, Sprint 44; ADR 0226 §13). Until then the council hires masons as today.
+- Council work for your firm: by tender only, spec 041 (US-167, Sprint 45; ADR 0226 §13). Until then the council hires masons as today.
 - Trucks hauling the mill's grain: spec 039.
 - Smoke and effluent from the mill: spec 042.
 - Local cement and timber, apartment blocks, selling a flat, cotton ginning: 4B.
@@ -49,9 +49,10 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed`; quantities are 
 | --- | --- | --- |
 | Paddy | Today's harvest good (id `rice`, unchanged) is renamed **Paddy**, its seed **Paddy seed**; stores, orders, contracts, insurance and the crop calendar carry on | 22 a kg |
 | Rice | A new good `rice_milled`, shown as **Rice** | **40** a kg |
+| Season prices | Rice follows **paddy's** seasonal factor, mustard oil follows **mustard's** (G11); bran and oil cake stay flat | paddy 1.05, 1.05, 0.95, 0.95; mustard 0.95, 1.05, 1.05, 0.95 |
 | Who eats it | The food basket (spec 014), the founder's food plans, the grocer, the kirana and the restaurant use Rice | |
 | Your kitchen | Eats Rice from your store; with none, it **husks your paddy by itself** (0.67 kg of rice a kg); with neither, buys Rice. No tap, from the first day of the game | 0.67 |
-| Orders | Supermarket orders ask for Paddy as a crop as today, and for Rice once your mill is open | |
+| Orders | Supermarket orders ask for Paddy as a crop as today, never for Rice (G12) | |
 | The rebalance | A family's food bill rises about 23%. The balance pass keeps: families can afford their plan, town happiness within its earlier band, every era's pace target. Levers, in order: the basket's rice weight, family incomes | |
 
 ### 3.3 The rice and oil mill (G2, G3, US-304)
@@ -68,11 +69,11 @@ From the Township, on an **industrial** parcel that is **ready** (road, power, w
 - **Funding:** your cash and the business loan (spec 016 §3.8, 0.6 over 12 seasons). No stock to fund: see *Settlement*.
 - **Today's split:** the share of the day on paddy or mustard, set like the bakery's mix (0, 25, 50, 75, 100%). Default: 75% paddy.
 - **Yields:** 1 kg of paddy gives 0.67 kg of rice and 0.08 kg of bran (the husk is burnt); 1 kg of mustard gives 0.36 kg of mustard oil and 0.62 kg of oil cake. New goods `mustard_oil` (**140** a kg) and `oil_cake` (**24**).
-- **Costs:** power 0.8 a kg of paddy, 1.2 a kg of mustard; repairs 2% of building and machines a season.
+- **Costs:** power 0.7 a kg of paddy, 1.0 a kg of mustard (measured on 200 seeds, Sprint 42: at 0.8 and 1.2 a small mill's median season was 49,000 and its payback 12.1 seasons, over the 12); repairs 2% of building and machines a season.
 
 **Capacity each day, in this order (G2):**
 1. **Villagers' milling.** The area (375 people plus your town) brings 0.3 kg of paddy and 0.05 kg of mustard a person a day to be milled, takes everything home and pays the fee: **2 a kg** for paddy, **4** for mustard. You set the fee (the four presets); above the next village's mill they go there (spec 016 §3.5b's rule). A small, steady extra, about 3,000 a season.
-2. **Your paddy and mustard** from your store, which the mill buys at the market price.
+2. **Your paddy and mustard** from your store, up to **Your paddy a day** and **Your mustard a day** (none, 500 kg, 2 t or all; default 500 kg), paid at today's trader's price as the flour mill pays for wheat. The mill never takes grain a running forward contract still needs (G13); the flour mill neither, for wheat.
 3. **The valley's grain** through the mandi at market price plus its commission (3%), up to what is left. These purchases do not move the local price.
 
 **Selling:** your kirana and restaurant first (at market price), then the village (a thin local market, as the atta, spec 016 §3.5), then the **wholesaler** takes all the rest at **0.95** of the market price (spec 039 §3.4 raises it to 0.963 when haulage arrives in Sprint 43): the sale is booked at 18:00 and the lorry fetches the sacks next morning.
@@ -83,7 +84,7 @@ From the Township, on an **industrial** parcel that is **ready** (road, power, w
 
 **Buy only while it pays** (on by default): if today's prices make a kg of a bought grain lose money, the mill buys none of it and says "Buying paddy would lose 0.40 a kg today". The crew is still paid.
 
-At base prices a bought kg of paddy leaves about **3.1** before wages (0.67 × 40 × 0.95 + 0.08 × 15 × 0.95 − 22 × 1.03 − 0.8), and a kg of mustard about the same.
+At base prices a bought kg of paddy leaves about **3.2** before wages (0.67 × 40 × 0.95 + 0.08 × 15 × 0.95 − 22 × 1.03 − 0.7), and a kg of mustard about the same.
 
 ### 3.4 The construction firm (G5, US-305)
 
@@ -101,7 +102,7 @@ A post gives **40 mason-days** a season. The pool refills at each close. The fir
 | --- | --- | --- |
 | Your own builds | **800**, about its cost (a hired mason is 1,000, the district's gang 1,500): you save a fifth | automatic |
 | The town's builders (spec 024, 037) | **1,250** | automatic |
-| The council | by tender only (spec 041) | from Sprint 44 |
+| The council | by tender only (spec 041) | from Sprint 45 |
 | **Outside contracts** in nearby villages, with whatever is left at the close | **850**, paid at the close | automatic |
 
 - A build the firm takes goes at **3 masons' speed** (its hours ÷ 3). With the pool empty, builds use townspeople masons or the gang as today.
@@ -152,7 +153,9 @@ A post gives **40 mason-days** a season. The pool refills at each close. The fir
 | `businesses.json` | `hardware_store` | §3.6 | a shop |
 | `businesses.json` | `crew` (`headWage`, `postWage` per kind) | §3.1 | |
 | `goods.json` | `rice` renamed; `rice_milled`, `mustard_oil`, `oil_cake`, `steel` | §3.2, §3.3, §3.6 | |
-| `population.json` | basket `rice_milled`; `huskYield` 0.67 | §3.2 | |
+| `population.json` | basket `rice_milled`; `foodBasketPerPerson` 4,500 to 5,500 | §3.2 | |
+| `goods.json` | paddy's `husksTo`, `huskYield` 0.67 | §3.2 | |
+| `township.json` | the old village's household `income` 36,000 to 46,000, so it stays fed | §3.2 | the balance pass checks the rest |
 | `township.json` | `construction` steel in `kinds`, `price`, `daily`; `saleMargin` 0.10 | §3.5, §3.6 | |
 | strings | the goods, sizes, the crew, the mill, the firm, Build to sell, the store | | previewed first |
 
@@ -160,7 +163,7 @@ A post gives **40 mason-days** a season. The pool refills at each close. The fir
 
 | Entity | Field | Notes |
 | --- | --- | --- |
-| `Business` | `Size`, `Crew` (citizen ids), `MillShare`, `BuyOnlyIfPays`, `MasonDaysLeft` | |
+| `Business` | `Size`, `Crew` (citizen ids), `MillShare`, `BuyOnlyIfPays`, `MasonDaysLeft`, a second own-grain amount (mustard) | |
 | `Citizen` | `Job` Business with `BusinessId` (as today) | crew members |
 | `Building` | `Owner` gains 2, sold to its family; `ForSale` | §3.5 |
 
@@ -192,7 +195,7 @@ Events: `CrewChanged`, `MillSettled` (bought, sold, margin), `FirmSeasonClosed` 
 
 ## 7. UI
 
-Previewed as artifacts that look exactly like the game before any UI code: **Preview 9** the mill's founding card and sheet; **Preview 10** the firm's sheet; **Preview 11** the Build to sell card; **Preview 12** the hardware store.
+Previewed as artifacts that look exactly like the game before any UI code: **Preview 9** the mill's founding card and sheet; **Preview 10** the mill's pictures and goods icons (US-304.T5); **Preview 11** the firm's sheet; **Preview 12** the Build to sell card; **Preview 14** the hardware store (13 is the roads').
 
 ```
 +-- Rice and oil mill · medium --------------------------+
@@ -219,15 +222,15 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | A small mill with 4 jobless adults in town has 6 posts: 4 townspeople by distance then id, the head and 1 neighbour; *Jobs in town* counts the townspeople only | `CrewTests.Fill`, `JobsInTownTests.Crew` |
+| AC-1 | A small mill with 4 jobless adults in town has 6 posts: 4 townspeople by distance then id, the head and 1 neighbour; *Jobs in town* counts the townspeople only | `CrewTests.Fill`, `CrewTests.JobsInTown` |
 | AC-2 | A crew member hired elsewhere leaves; the post is refilled at 6:00; wages are one line of posts × wage | `CrewTests.Leaving`, `CrewTests.Wage` |
-| AC-3 | An older save's `rice` shows as Paddy with the same quantity; the kitchen with 10 kg of paddy and no rice eats it at 0.67; with neither it buys Rice | `PaddyTests.Renamed`, `PaddyTests.KitchenHusks`, `MigrationTests.Schema31_Mill` |
+| AC-3 | An older save's `rice` shows as Paddy with the same quantity; the kitchen with 10 kg of paddy and no rice eats it at 0.67; with neither nothing is eaten from the store (the living cost buys the food, as before) | `MigrationTests.Schema31_Mill`, `PaddyTests.KitchenHusks`, `PaddyTests.RiceBeforePaddy`, `PaddyTests.NeitherEatsNothing` |
 | AC-4 | A small mill takes at most 20,000 kg a day: villagers' grain first, then yours, then the valley's; yields and fees as §3.3 | `MillTests.Order`, `MillTests.Yields`, `MillTests.Fee` |
 | AC-5 | Bought grain is paid at 18:00 from the day's sales; the mill needs no cash for stock | `MillTests.Settlement` |
 | AC-6 | With a losing price and the switch on, nothing is bought and the sheet says the loss a kg | `MillTests.BuyOnlyWhilePays` |
 | AC-7 | A fee above the next village's sends villagers there | `MillTests.FeeChoice` |
 | AC-8 | Enlarging charges the difference and adds the posts when ready | `MillTests.Enlarge` |
-| AC-9 | The firm's pool serves your builds at 800, builders at 1,250, then outside at 850 at the close; a firm build takes a third of the hours; with the pool empty, masons as today | `FirmTests.Pool`, `FirmTests.Rates`, `FirmTests.Speed` |
+| AC-9 | The firm's pool serves your builds at 800, builders at 1,250, then outside at 850 at the close; a firm build takes a third of the hours; with the pool empty, masons as today | `FirmTests.Rates`, `FirmTests.OwnBuildPaysTheFirm`, `FirmTests.ShortPoolFallsBack`, `FirmTests.BuildersAtTheClose` |
 | AC-10 | The council's works never pay your firm before tenders | `FirmTests.NoCouncilWork` |
 | AC-11 | A house built to sell goes to a waiting family at the close before builders act; you receive the price, the half acre leaves your books, the family is a resident and not your tenant; with nobody waiting it stays; *Let it instead* makes a rental; refused on inherited land | `BuildToSellTests.Sells`, `BuildToSellTests.Books`, `BuildToSellTests.Protected`, `BuildToSellTests.Unsold` |
 | AC-12 | Each pucca build with steel costs within 2% of its cost without it at base prices | `SteelTests.SameTotal` |
@@ -235,6 +238,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | AC-14 | The mill's, firm's and store's targets on 200 seeds at base prices; no money loop (buying and selling with your own businesses, build to sell, zero-time pairs); the pace targets of every era hold with Rice at 40 | `GateTests.Employers` (Balance) |
 | AC-15 | Every sheet and card at 80, 100 and 125% text without clipping, every number with a *Why?* | `SheetLayoutCheck`, `WhyTests.EveryNumberHasWhy` |
 | AC-16 | A parcel with a sold house is sold, leased or seized for the rest only, at a price without the half acre; the family's house and home are unchanged | `BuildToSellTests.RestOfParcel` |
+| AC-17 | The mill takes your paddy and mustard only up to each day's setting, never grain a running forward contract still needs; the flour mill the same for wheat | `MillTests.Order`, `MillTests.ContractGrain` |
 
 ## 9. Balancing hooks
 
@@ -259,8 +263,14 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G8 The rice price (2026-12-10) | A: rice at **40** a kg against paddy's 22 (at 1.5 times, 33, a mill loses about 1.3 on every kg of paddy: 100 kg gives about 67 kg of rice); a family's food bill rises about 23%, and the town is rebalanced so families can still afford it and happiness holds (supersedes G4's "about 1.5 times") |
 | G9 How much is sold at a time (2026-12-10) | A: one house at a time. A waiting family buys the house with its half acre; the rest of the parcel stays yours; the sold half acre is no longer yours to farm, sell or build on |
 | G10 A parcel with a sold house (2026-12-11, found by Sprint 40's independent review) | A: you can still sell or lease it and the bank can still seize it; each acts on the rest only, priced without the sold half acre, and the family keeps their house (a parcel that couldn't be seized would let one cheap house shield it from the bank) |
+| G11 How Rice and oil prices move (2026-12-11, Sprint 42 plan check) | A: Rice follows paddy's seasonal factor and mustard oil follows mustard's. With flat output prices a small mill at 75% paddy loses about 69,000 in Summer and "Buy only while it pays" does not stop it (each kg still pays before wages); following the crop it earns about 74,000, 55,000, 38,000 and 57,000 over Spring to Winter at base prices |
+| G12 Supermarket orders for Rice (2026-12-11, Sprint 42 plan check) | A: none. An order is filled from your store with that day's stock and sized from a crop's sowing; the mill sells its Rice itself, so such an order could never be filled. The wholesaler already takes all the mill's Rice |
+| G13 How much of your grain the mill takes (2026-12-11, Sprint 42 plan check) | A: the flour mill's setting, one for paddy and one for mustard (none, 500 kg, 2 t, all; default 500 kg), and neither mill ever takes grain a running forward contract still needs (the flour mill could today). Without a limit a small mill (20 t a day) empties your store on its first morning |
+| G14 Whole or part of a build from the firm's pool (2026-12-12, US-305 plan check) | A: a build takes **all** its mason-days from the pool or none; if the pool is short the build uses townspeople masons or the gang as today. One speed and one price a build; the card says how many mason-days the firm has left this season |
+| G15 A cancelled build the firm took (2026-12-12, US-305 plan check) | A: the firm keeps what it was paid and the pool days stay spent; it reserved the crew when the work started. No refund path, no postings pulled back from a business's books |
+| G16 What the build card says about the firm (2026-12-12, US-305 plan check) | A: one line above the usual rows: "Your construction firm builds this: 800 a mason-day, a third of the hours, 120 mason-days left", or why it cannot ("no foreman", "closed", "30 of 55 mason-days left, so townspeople masons build it"); a *Why?* on the numbers, the buttons unchanged |
 
-**Settled by an earlier decision (not a gap):** the council gives your construction firm work **only by tender** (ADR 0226 §13: council contracts to your businesses only through a tender, disclosed; the treasury never buys from you outside one). Tenders are spec 041 (US-167, Sprint 44); until then council works use masons or the district's gang as today. G5's "the council hires the firm and pays a margin" is read this way.
+**Settled by an earlier decision (not a gap):** the council gives your construction firm work **only by tender** (ADR 0226 §13: council contracts to your businesses only through a tender, disclosed; the treasury never buys from you outside one). Tenders are spec 041 (US-167, Sprint 45); until then council works use masons or the district's gang as today. G5's "the council hires the firm and pays a margin" is read this way.
 
 **Open (set when building):** the previews; the content figures where the bots miss a target.
 

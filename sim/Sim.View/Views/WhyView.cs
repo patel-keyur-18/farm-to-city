@@ -100,7 +100,7 @@ namespace Sim.View.Views
             { "household.savings", HouseholdSavings }, { "household.rent", HouseholdRent }, { "household.lease", HouseholdRent }, { "household.happiness", HouseholdHappiness }, { "household.home", HouseholdHome },
             { "citizen.age", CitizenAge }, { "citizen.health", CitizenHealth }, { "citizen.job", CitizenWork }, { "hand.home", HandHome },
             // Businesses (spec 016 §7).
-            { "businessArea", BusinessArea }, { "businessFee", BusinessFee }, { "businessTrader", BusinessTrader }, { "businessWage", BusinessWage },
+            { MillSheets.Why, MillSheets.WhyOf }, { FirmSheets.Why, FirmSheets.WhyOf }, { BuildToSellSheets.Why, BuildToSellSheets.WhyOf }, { "planCrew", (c, i) => PlanLine(c, i, "crew") }, { "businessArea", BusinessArea }, { "businessFee", BusinessFee }, { "businessTrader", BusinessTrader }, { "businessWage", BusinessWage },
             { "businessOwn", BusinessOwn }, { "businessWorker", BusinessWorker }, { "businessHours", BusinessHours }, { "businessMarket", BusinessMarket },
             { "businessCash", BusinessCash }, { "hubProfit", HubProfit }, { "hubCash", HubCash }, { "supplyToday", SupplyToday }, { "supplyMode", SupplyModeWhy }, { "supplyCap", SupplyCapWhy }, { "supplyBusiness", SupplyBusiness }, { "stallPick", StallPick }, { "booksLine", BooksLine }, { "booksPlan", BooksPlan },
             { "businessWorth", BusinessWorthWhy }, { "businessHolds", BusinessHoldsWhy }, { "businessSale", BusinessSaleWhy }, { "businessBranch", BusinessBranchWhy }, // spec 028 §3.3
@@ -123,7 +123,7 @@ namespace Sim.View.Views
             { GrowthSheet.MarketingWhy, GrowthMarketing }, { GrowthSheet.MarketValueWhy, GrowthMarketValue }, { GrowthSheet.KhataWhy, GrowthKhata }, { GrowthSheet.LimitWhy, GrowthLimit }, { GrowthSheet.LossWhy, GrowthLoss }, { GrowthSheet.ValueWhy, GrowthValue }, { GrowthSheet.OwedWhy, GrowthOwed }, { GrowthSheet.HouseholdWhy, GrowthHousehold }, // spec 028 §3.10
             { "shopMilk", ShopMilk }, { "planRent", (c, i) => PlanLine(c, i, "rent") }, { "shopStars", ShopStars }, { "shopQuality", ShopQuality },
             // The school (spec 018).
-            { "road", RoadWhy }, { "clinic", ClinicWhy }, { "civic", CivicWhy }, { "utility", UtilityWhy }, { UpgradeSheet.Why, UpgradeHouseWhy }, { "utilityTown", UtilityTownWhy }, { "lane", LaneWhy }, { "build", BuildWhy }, { "cohort", CohortWhyView },
+            { "road", RoadWhy }, { "clinic", ClinicWhy }, { "civic", CivicWhy }, { "utility", UtilityWhy }, { UpgradeSheet.Why, UpgradeHouseWhy }, { "utilityTown", UtilityTownWhy }, { "lane", LaneWhy }, { RoadWayViews.Why, RoadWayWhy }, { "build", BuildWhy }, { "cohort", CohortWhyView },
             { "schoolCost", SchoolCost }, { "schoolUpkeep", SchoolUpkeep }, { "schoolPupils", SchoolPupils },
             { "adultClass", AdultClass }, { "literacy", Literacy }, { "citizen.school", CitizenSchool }, { "citizen.tuition", CitizenTuition }, { "codex", Codex }, { ChronicleSheet.Why, ChronicleLine }, { AlmanacSheet.Why, AlmanacWhy },
             // The town treasury (spec 021).

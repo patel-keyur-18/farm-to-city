@@ -132,7 +132,7 @@ namespace Sim.View.Tests
             Assert.That(NotificationText.For(ctx, N(NotifyKind.CropReady, 3, "wheat")).Title, Is.EqualTo("Wheat is ready in 3 fields"));
             Assert.That(NotificationText.For(ctx, N(NotifyKind.BedReady, 1, "garden_spinach")).Title, Is.EqualTo("Spinach is ready in the garden"));
             Assert.That(NotificationText.For(ctx, N(NotifyKind.FruitRipe, 2, "mango")).Title, Is.EqualTo("Mango is ripe on 2 trees"));
-            Assert.That(NotificationText.For(ctx, N(NotifyKind.HandsWork, 2, "rice")).Title, Is.EqualTo("Harvests in: Rice ×2"));
+            Assert.That(NotificationText.For(ctx, N(NotifyKind.HandsWork, 2, "rice")).Title, Is.EqualTo("Harvests in: Paddy ×2"));
             var mixed = NotificationPlanner.Group(new[] { new AbsenceItem(Wall0, NotifyKind.CropReady, "wheat"), new AbsenceItem(Wall0 + 60, NotifyKind.CropReady, "potato") }, Def(), 0)[0];
             Assert.That(NotificationText.For(ctx, mixed).Title, Is.EqualTo("2 fields are ready"));
             foreach (NotifyKind k in System.Enum.GetValues(typeof(NotifyKind)))

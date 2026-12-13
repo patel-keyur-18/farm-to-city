@@ -24,12 +24,12 @@ namespace Sim.Core.Tests
         }
 
         /// <summary>A Village town, rich; the old village in or out.</summary>
-        internal static Simulation Start(bool cohort = false, System.Func<string, string, string> edit = null)
+        internal static Simulation Start(bool cohort = false, System.Func<string, string, string> edit = null, ulong seed = 42)
         {
             TestContent.WithCohort = cohort;
             try
             {
-                Simulation sim = TreasuryTests.Start(edit);
+                Simulation sim = TreasuryTests.Start(edit, seed);
                 Gift(sim, 5_000_000 * Coin);
                 sim.DrainEvents();
                 return sim;

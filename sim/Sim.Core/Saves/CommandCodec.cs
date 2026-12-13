@@ -76,7 +76,9 @@ namespace Sim.Core.Saves
             UpgradeHome,
             Marry, NotYet, SetWantChild, NameChild, SetFamilyWork, AnswerMatch,
             WidenTownPlan, NarrowTownPlan, BuyEstatePlot, LeaseEstatePlot, EndEstateLease,
+            FoundSized, EnlargeBusiness, SetMillShare, SetBuyOnlyIfPays, SetMustardGrain, BuildToSell, BuildToSellPucca, LetToSell,
             SetHouseLayout, BuildPuccaHouse,
+            PaveRoad, RepairRoad,
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -183,6 +185,16 @@ namespace Sim.Core.Saves
                     w.WriteString(c.Financing.LenderId); w.WriteLong(c.Financing.Amount); w.WriteInt(c.Financing.TermSeasons);
                     break;
                 case AnswerFamilyRequest c: At(c, Tag.AnswerFamilyRequest); w.WriteLong(c.HandId); w.WriteBool(c.Yes); break;
+                case FoundBusiness c when c.Size > 0:
+                    At(c, Tag.FoundSized); w.WriteInt(c.Size); w.WriteString(c.TypeId); w.WriteInt(c.TileId); w.WriteLong(c.Capital); w.WriteBool(c.RunYourself);
+                    w.WriteBool(c.Financing != null); if (c.Financing != null) { w.WriteString(c.Financing.LenderId); w.WriteLong(c.Financing.Amount); w.WriteInt(c.Financing.TermSeasons); }
+                    break;
+                case EnlargeBusiness c: At(c, Tag.EnlargeBusiness); w.WriteLong(c.BusinessId); w.WriteInt(c.Size); break;
+                case SetMillShare c: At(c, Tag.SetMillShare); w.WriteLong(c.BusinessId); w.WriteInt(c.Share); break;
+                case SetBuyOnlyIfPays c: At(c, Tag.SetBuyOnlyIfPays); w.WriteLong(c.BusinessId); w.WriteBool(c.On); break;
+                case SetMustardGrain c: At(c, Tag.SetMustardGrain); w.WriteLong(c.BusinessId); w.WriteLong(c.GramsPerDay); break;
+                case BuildToSell c: At(c, c.Pucca ? Tag.BuildToSellPucca : Tag.BuildToSell); w.WriteInt(c.TileId); break;
+                case LetToSell c: At(c, Tag.LetToSell); w.WriteLong(c.BuildingId); break;
                 case FoundBusiness c:
                     At(c, c.Pitch >= 0 ? Tag.FoundOnPitch : Tag.FoundBusiness); if (c.Pitch >= 0) w.WriteInt(c.Pitch); // a shop in the square (spec 017 §3.4)
                     w.WriteString(c.TypeId); w.WriteInt(c.TileId); w.WriteLong(c.Capital); w.WriteBool(c.RunYourself); w.WriteBool(c.Financing != null);
@@ -202,6 +214,8 @@ namespace Sim.Core.Saves
                 case TakeBackSavingsCover c: At(c, Tag.TakeBackSavingsCover); break;
                 case RenewLease c: At(c, Tag.RenewLease); w.WriteLong(c.HouseholdId); w.WriteInt((int)c.Choice); break;
                 case UpgradeHouse c: At(c, Tag.UpgradeHouse); w.WriteLong(c.BuildingId); if (w.Schema >= 30) w.WriteInt((int)c.Layout); break;
+                case PaveRoad c: At(c, Tag.PaveRoad); w.WriteInt(c.Road); w.WriteBool(c.Full); w.WriteLong(c.Gift); break;
+                case RepairRoad c: At(c, Tag.RepairRoad); w.WriteInt(c.Road); w.WriteLong(c.Gift); break;
                 case SetHouseLayout c: At(c, Tag.SetHouseLayout); w.WriteLong(c.BuildingId); w.WriteInt((int)c.Layout); break;
                 case RentColdStore c: At(c, Tag.RentColdStore); w.WriteInt(c.Tonnes); break;
                 case SetKeepHeifers c: At(c, Tag.SetKeepHeifers); w.WriteBool(c.On); break;
@@ -412,6 +426,22 @@ namespace Sim.Core.Saves
                 case Tag.SetStallGoods: return new SetStallGoods(at, r.ReadLong(), r.ReadString(), r.ReadLong());
                 case Tag.CloseBusiness: return new CloseBusiness(at, r.ReadLong());
                 case Tag.SetMix: return new SetMix(at, r.ReadLong(), r.ReadString(), r.ReadLong());
+                case Tag.FoundSized:
+                {
+                    int size = r.ReadInt();
+                    string kind = r.ReadString();
+                    int at0 = r.ReadInt();
+                    long put = r.ReadLong();
+                    bool yourself = r.ReadBool();
+                    return new FoundBusiness(at, kind, at0, put, yourself, r.ReadBool() ? new Financing(r.ReadString(), r.ReadLong(), r.ReadInt()) : null, -1, size);
+                }
+                case Tag.EnlargeBusiness: return new EnlargeBusiness(at, r.ReadLong(), r.ReadInt());
+                case Tag.SetMillShare: return new SetMillShare(at, r.ReadLong(), r.ReadInt());
+                case Tag.SetBuyOnlyIfPays: return new SetBuyOnlyIfPays(at, r.ReadLong(), r.ReadBool());
+                case Tag.SetMustardGrain: return new SetMustardGrain(at, r.ReadLong(), r.ReadLong());
+                case Tag.BuildToSell: return new BuildToSell(at, r.ReadInt());
+                case Tag.BuildToSellPucca: return new BuildToSell(at, r.ReadInt(), true);
+                case Tag.LetToSell: return new LetToSell(at, r.ReadLong());
                 case Tag.SetBusiness: return new SetBusiness(at, r.ReadLong(), r.ReadInt(), r.ReadInt(), r.ReadFixed(), r.ReadLong(), r.ReadBool());
                 case Tag.DepositSavings: return new DepositSavings(at, r.ReadLong());
                 case Tag.WithdrawSavings: return new WithdrawSavings(at, r.ReadLong());
@@ -424,6 +454,8 @@ namespace Sim.Core.Saves
                     long house = r.ReadLong();
                     return new UpgradeHouse(at, house, r.Schema >= 30 ? (Land.HouseLayout)r.ReadInt() : Land.HouseLayout.OneFamily); // before flats it made one family's house
                 }
+                case Tag.PaveRoad: return new PaveRoad(at, r.ReadInt(), r.ReadBool(), r.ReadLong());
+                case Tag.RepairRoad: return new RepairRoad(at, r.ReadInt(), r.ReadLong());
                 case Tag.SetHouseLayout: return new SetHouseLayout(at, r.ReadLong(), (Land.HouseLayout)r.ReadInt());
                 case Tag.BuildPuccaHouse:
                 {

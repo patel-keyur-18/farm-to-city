@@ -27,7 +27,7 @@ namespace Sim.Core.Definitions
         public static readonly string[] NoteIds =
         {
             "missedPayment", "debt", "overdraft", "profitNotCash", "pests", "feed", "soil", "dry", "raise", "tired", "children", "adultClass",
-            "deptOver", "serviceLow", "policyPaused", "grantAtRisk", "thinBalance",
+            "deptOver", "serviceLow", "policyPaused", "grantAtRisk", "thinBalance", "roadDue",
         };
 
         /// <summary>Notes whose condition takes a threshold.</summary>

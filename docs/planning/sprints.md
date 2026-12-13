@@ -1440,7 +1440,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 41 · 23–29 Dec 2026 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** Started 2026-12-11; the plan check done (six gaps, ADR 0232)
+- **Status:** Done: merged (PR #55, 2026-12-11)
 - **Branch:** `sprint/41-land-uses-and-flats`, from `main` after PR #54 (`ffa8f315`)
 - **Goal:** Land uses, the town boundary, the CLU fee, the industrial estate and the buffer rule (US-302); the two-storey pucca house, floor rents and builders' floors (US-303).
 - **Points:** 26 (US-303 re-pointed from 8 to 13 by spec 037; US-302 from 8 to 10 by ADR 0232; US-339 added, ADR 0233)
@@ -1468,8 +1468,8 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 42 · 30 Dec 2026 – 5 Jan 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** To do
-- **Branch:** `sprint/42-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Status:** Started 2026-12-11; the plan check done (four gaps, ADR 0236); US-304 and US-305 done and approved; US-306 done and approved (2026-12-13); specs 042 and 043 written and approved (2026-12-13); the sprint's end (balance, review, pull request) in progress
+- **Branch:** `sprint/42-employers-and-roads`, from `main` after PR #55 (`499e1c96`)
 - **Goal:** The rice and oil mill (US-304) and the construction firm (US-305), the Township's employers; roads between areas, petitions, upkeep and wear (US-306).
 - **Points:** 27 (US-304 re-pointed from 8 to 11 by spec 038)
 - **Specs for the owner to review:** 042, 043
@@ -1478,11 +1478,13 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-304 | The rice and oil mill | [F12.8](features/F12.8-town-businesses.md) | 11 | Must | To do |
-| US-305 | The construction firm | [F12.8](features/F12.8-town-businesses.md) | 8 | Must | To do |
-| US-306 | Roads between areas: petitions, upkeep, renewal and wear | [F15.5](features/F15.5-roads-highway-and-hills.md) | 8 | Must | To do |
+| US-304 | The rice and oil mill | [F12.8](features/F12.8-town-businesses.md) | 11 | Must | Done |
+| US-305 | The construction firm | [F12.8](features/F12.8-town-businesses.md) | 8 | Must | Done |
+| US-306 | Roads between areas: petitions, upkeep, renewal and wear | [F15.5](features/F15.5-roads-highway-and-hills.md) | 8 | Must | Review |
 
 **Carried in:** profile the Town ring's off-screen sprites on the device build (ADR 0229); the rice and oil mill's part of spec 036 AC-8 with US-304 (ADR 0232).
+
+**Order of work:** US-304 (sim and tests, Preview 9, UI, art, Editor) → the owner's review → US-305 (Previews 11 and 12) → review → US-306 (Preview 13) → review → the balance pass, the device checklist, the independent review and pull request. Specs 042 and 043 are written alongside, their gaps closed one per message. US-306's haulage and bus parts close with US-161 and US-307 (ADR 0236).
 
 **Sprint end checklist**
 

@@ -36,6 +36,8 @@ namespace Game.Presentation.Map
 
         private readonly Dictionary<long, SpriteRenderer> _houses = new Dictionary<long, SpriteRenderer>();
         private readonly Dictionary<long, SpriteRenderer> _houseSites = new Dictionary<long, SpriteRenderer>();
+        private readonly Dictionary<long, SpriteRenderer> _houseSigns = new Dictionary<long, SpriteRenderer>();
+        private static readonly Vector2 SaleSignAt = new Vector2(0.13f, -0.15f);
 
         private void RefreshHouses(MapVm map, bool animate)
         {
@@ -49,6 +51,7 @@ namespace Game.Presentation.Map
                 PlaceHouse(map, _houses, b.Id, b.TileId, b.Flats ? "pucca_flats_" : b.Pucca ? "pucca_house_" : b.Upgrading ? "pucca_house_building_" : "family_house_", used, animate); // US-152: pucca, or the house in its scaffolding
             }
             foreach (long id in new List<long>(_houses.Keys)) if (!seen.Contains(id)) { Destroy(_houses[id].gameObject); _houses.Remove(id); }
+            RefreshSaleSigns(map);
             seen.Clear();
             foreach (ConstructionVm c in map.HouseSites)
             {
@@ -75,6 +78,25 @@ namespace Game.Presentation.Map
                 }
                 foreach (SpriteRenderer r in props) r.color = _tint;
             }
+        }
+
+        /// <summary>A For sale sign in front of each house Build to sell is holding; it goes when the family moves in (US-305).</summary>
+        private void RefreshSaleSigns(MapVm map)
+        {
+            var want = new HashSet<long>();
+            foreach (BuildingVm b in map.Buildings)
+            {
+                if (!b.ForSale || !_houses.TryGetValue(b.Id, out SpriteRenderer house)) continue;
+                want.Add(b.Id);
+                Sprite sign = SpriteBank.Rendered("house_for_sale_sign");
+                if (sign == null) continue;
+                if (!_houseSigns.TryGetValue(b.Id, out SpriteRenderer r))
+                    _houseSigns[b.Id] = r = NewRenderer("saleSign" + b.Id, sign, house.transform.position, house.sortingOrder + 1);
+                r.transform.position = house.transform.position + (Vector3)SaleSignAt;
+                r.sortingOrder = house.sortingOrder + 1;
+                r.color = _tint;
+            }
+            foreach (long id in new List<long>(_houseSigns.Keys)) if (!want.Contains(id)) { Destroy(_houseSigns[id].gameObject); _houseSigns.Remove(id); }
         }
 
         private readonly Dictionary<int, List<SpriteRenderer>> _homesteadProps = new Dictionary<int, List<SpriteRenderer>>();

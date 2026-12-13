@@ -153,7 +153,7 @@ namespace Sim.Core.Town
             for (int i = 0; i < defs.Map.Parcels.Count; i++)
             {
                 Parcel p = sim.State.Land.Parcels[i];
-                if (p.BuilderOwned || p.Protected || LandRules.Locked(sim, i)) continue;
+                if (p.BuilderOwned || p.Protected || p.SoldHalves > 0 || LandRules.Locked(sim, i)) continue; // a parcel with a house sold to a family is not a builder's to buy (spec 038 §3.5)
                 if (BuildTiles(sim, i).Count == 0 || !Serviced(sim, i)) continue;
                 if (LandUseRules.On(sim) && (!p.InPlan || (p.Zone != (int)Zone.Residential && (p.Zone != 0 || LandUseRules.BufferBlocker(sim, i, Zone.Residential) >= 0)))) continue; // builders only build inside the town's plan, away from industry (spec 036 §3.3, §3.4)
                 if (p.Owned)

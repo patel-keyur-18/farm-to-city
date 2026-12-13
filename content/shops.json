@@ -18,7 +18,7 @@
     "meals":  { "elasticity": 0.8 },
     "grocery": { "kgPerPerson": 0.13, "adultShare": 1.0, "elasticity": 0.5 }
   },
-  "groceryShares": { "atta": 0.35, "rice": 0.25, "lentils": 0.10, "ghee": 0.05, "rusk": 0.05, "pav": 0.10, "paneer": 0.05, "curd": 0.05 },
+  "groceryShares": { "atta": 0.35, "rice_milled": 0.25, "lentils": 0.10, "ghee": 0.05, "rusk": 0.05, "pav": 0.10, "paneer": 0.05, "curd": 0.05 },
   "marketing": { "budgets": [0, 2000, 4000, 8000], "scorePer1000": 0.019, "cap": 0.15, "fade": 0.2 },
   "khata": { "limits": [500, 1000, 2000], "score": 0.10, "kilos": 0.10, "lowIncome": 20000, "loss": [ { "under": 10000, "rate": 0.08 }, { "under": 20000, "rate": 0.04 }, { "under": 0, "rate": 0.01 } ], "late": 0.05 },
   "vegShares": {

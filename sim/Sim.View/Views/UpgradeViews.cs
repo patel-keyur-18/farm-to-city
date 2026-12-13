@@ -35,7 +35,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            if (!UpgradeRules.On(sim)) return;
+            if (!UpgradeRules.On(sim) || b.ForSale) return; // a house waiting for a family is not upgraded (spec 038 §3.5)
             UpgradeCheck c = UpgradeRules.Check(sim, b);
             BuildProject p = UpgradeRules.Underway(sim, b.Id);
             if (b.Builders && p == null && c.Why != UpgradeWhy.Pucca) return; // a builder's own business until it is pucca or being made so

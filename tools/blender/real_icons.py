@@ -398,6 +398,11 @@ def bowl_of(name, grain_hex, size, n, bowl="brass", flat=0.55, shape=(1.2, 1.0, 
 
 
 def good_rice():
+    """Paddy: the grain in its golden husk (the good is named Paddy since US-304)."""
+    return bowl_of("paddy", (0xD2AE52, 0xC49A3E, 0xDDBE6A), 0.0062, 520, shape=(2.0, 0.7, 0.55))
+
+
+def good_rice_milled():
     return bowl_of("rice", (0xF2EEE2, 0xE6E0CE), 0.0062, 520, shape=(1.9, 0.75, 0.6))
 
 
@@ -462,6 +467,29 @@ def good_atta():
 
 def good_bran():
     return sack_of("bran", 0xA8743E, 12)
+
+
+def good_mustard_oil():
+    """A 15 kg tin of mustard oil: yellow-painted tin, a screw cap, a wire handle, a painted band."""
+    tin = M("oilTinPaint", 0xD9A62E, 0.5, metal=0.35, grain=0.1, scale=200)
+    band = M("oilTinBand", 0x2F6B45, 0.55)
+    o = [box("tin", (0.13, 0.13, 0.17), (0, 0, 0.085), tin, bevel=0.008),
+         box("tinBand", (0.1325, 0.1325, 0.04), (0, 0, 0.085), band, bevel=0.006),
+         cyl("tinNeck", 0.018, 0.018, 0.016, (0.03, 0.03, 0.178), B.steel(), segs=20),
+         cyl("tinCap", 0.0195, 0.0195, 0.008, (0.03, 0.03, 0.19), F.iron(), segs=20)]
+    o.append(F.rod("tinHandleL", (-0.03, 0.0, 0.17), (-0.03, 0.0, 0.205), 0.0035, F.iron(), segs=8))
+    o.append(F.rod("tinHandleR", (-0.03 + 0.05, 0.0, 0.17), (-0.03 + 0.05, 0.0, 0.205), 0.0035, F.iron(), segs=8))
+    o.append(F.rod("tinHandleTop", (-0.03, 0.0, 0.205), (0.02, 0.0, 0.205), 0.0035, F.iron(), segs=8))
+    return o
+
+
+def good_oil_cake():
+    """Mustard cake: a jute sack of it, with two pressed cakes leaned in front."""
+    o = sack_of("cake", 0x8A6A3A, 14)
+    cake = M("pressCake", 0x4E3622, 0.95, grain=0.35, scale=300)
+    for k in range(2):
+        o.append(cyl("cake%d" % k, 0.05, 0.05, 0.014, (0.06 + k * 0.012, -0.075, 0.03 + k * 0.016), cake, segs=28, rot=Matrix.Rotation(math.radians(-70), 3, "X")))
+    return o
 
 
 def good_cattle_feed():
@@ -1024,6 +1052,7 @@ ICONS = {
     "icon_good_methi": good_methi, "icon_good_milk": good_milk, "icon_good_mustard": good_mustard, "icon_good_okra": good_okra,
     "icon_good_paneer": good_paneer, "icon_good_papaya": good_papaya, "icon_good_pav": good_pav, "icon_good_peas": good_peas,
     "icon_good_potato": good_potato, "icon_good_radish": good_radish, "icon_good_rasgulla": good_rasgulla, "icon_good_rice": good_rice,
+    "icon_good_rice_milled": good_rice_milled, "icon_good_mustard_oil": good_mustard_oil, "icon_good_oil_cake": good_oil_cake,
     "icon_good_rusk": good_rusk, "icon_good_sorghum": good_sorghum, "icon_good_spinach": good_spinach, "icon_good_straw": good_straw,
     "icon_good_wheat": good_wheat,
     # objects (28)

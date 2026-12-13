@@ -24,13 +24,13 @@ namespace Sim.View.Tests
                               e => (e.GetProperty("w").GetInt32(), e.GetProperty("h").GetInt32(), e.TryGetProperty("look", out JsonElement l) ? l.GetString() : null));
         }
 
-        // AC-4: the 78 icons are rendered (look "material"), 256 square (the business icon 224, gap 5), their PNGs match; the old art is gone:
+        // AC-4: the 81 icons are rendered (look "material"), 256 square (the business icon 224, gap 5), their PNGs match; the old art is gone:
         // no icon builder left in render.py, the Overlays picture no longer drawn in code; health is a green cross, not the Red Cross emblem.
         [Test]
         public void EveryIconIsMaterial()
         {
             var icons = Icons();
-            Assert.That(icons.Count, Is.EqualTo(78), "33 goods, 29 objects, 7 weather, 3 stars, 6 medallions");
+            Assert.That(icons.Count, Is.EqualTo(81), "36 goods (milled rice, mustard oil and oil cake added by US-304), 29 objects, 7 weather, 3 stars, 6 medallions");
             foreach (var kv in icons)
             {
                 Assert.That(kv.Value.Look, Is.EqualTo("material"), kv.Key + " is rendered by real_icons.py");

@@ -362,6 +362,12 @@ namespace Sim.Core.Commands
         /// <summary>The kind already has its first business and the most branches.</summary>
         TooManyBranches,
 
+        /// <summary>There is only ever one of this kind (spec 038 §2): enlarge it instead.</summary>
+        AlreadyHaveOne,
+
+        /// <summary>No construction firm of yours is open (spec 038 §3.5).</summary>
+        NoFirm,
+
         // Spec 028 §3.4 (investors, partners and buy-outs, US-247)
         /// <summary>The business already has that kind of outside owner (one investor and one partner a business).</summary>
         HasStake,
@@ -462,6 +468,12 @@ namespace Sim.Core.Commands
 
         /// <summary>More than one family lives in the house (spec 037 §3.3).</summary>
         HouseOccupied,
+
+        /// <summary>The road is not in a state to be repaired or paved now (spec 039 §5): being built, not worn, or already paved.</summary>
+        RoadBusy,
+
+        /// <summary>The road is not worn and no renewal is due: nothing to repair (spec 039 §5).</summary>
+        NotWorn,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

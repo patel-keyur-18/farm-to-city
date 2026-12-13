@@ -152,7 +152,7 @@ namespace Sim.View.Tests
             Simulation sim = Hamlet();
             Run(sim, Action(Sheet(sim), "rentMore"));
             sim.State.Market.Stock[Good(sim, "rice")] += 400 * Kg;
-            Assert.That(Row(Sheet(sim), "Rice").Value, Is.EqualTo("400 kg here"));
+            Assert.That(Row(Sheet(sim), "Paddy").Value, Is.EqualTo("400 kg here"));
         }
     }
 }

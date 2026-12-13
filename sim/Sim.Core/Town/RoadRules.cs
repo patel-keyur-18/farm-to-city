@@ -55,7 +55,7 @@ namespace Sim.Core.Town
         public static Fixed TransportPerKg(Simulation sim)
         {
             RegionDef region = sim.Config.Game.Market.Region;
-            return IsBuilt(sim) ? region.CostOfTier(Def(sim).Tier).Value : region.TransportCostPerKg;
+            return IsBuilt(sim) ? region.CostOfTier(Def(sim).Tier).Value * RoadWayRules.TraderFactor(sim) : region.TransportCostPerKg; // a worn road costs more (spec 039 §3.3)
         }
 
         /// <summary>What the road saves a kg: the old tier less the new (0 until it is built).</summary>
@@ -100,6 +100,7 @@ namespace Sim.Core.Town
                 s.JobId = 0;
                 sim.CompleteJob(job);
                 sim.Emit(new RoadBuilt(sim.State.Clock.SimTime));
+                RoadWayRules.Mend(sim); // the main road's renewal clock starts now (spec 039 §3.1)
                 EraRules.OnTown(sim); // a goal of the Township's gate (spec 023 §3.4)
             }
         }
