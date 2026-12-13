@@ -1,6 +1,6 @@
 # 0237. The construction firm and Build to sell as built (US-305)
 
-- Status: Accepted (owner approval of the stories' previews 11, 12 and 15, 2026-12-12; the story review follows)
+- Status: Accepted (owner approval of the stories' previews 11, 12 and 15, 2026-12-12; the story review passed 2026-12-12)
 - Date: 2026-12-12
 - Deciders: Keyur Patel (G14, G15, G16 and the previews), Claude
 - Related: spec 038 §3.4, §3.5, ADR 0226, ADR 0236, ADR 0230

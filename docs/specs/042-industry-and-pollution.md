@@ -186,7 +186,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G5 The ladders' next steps (2026-12-13) | A: each next step replaces the one before it (a treatment plant for the tower, a sewage plant for the drains, recycling for collection), whole-town reach, about 1,500 people, a small bonus beyond ending the penalty; the old step stays and counts again when the new one is not working |
 | G6 The river downstream (2026-12-13) | A: a river quality number 0 to 100 moving 10 points a close toward 100 minus the load (unserved sewage, the plants' effluent, halved under limits); clean, murky and foul; it takes a part of the environment reputation, land value on bank acres and 5% of yield on canal-irrigated fields when foul |
 
-**Open:** none; the whole waits for the owner's approval.
+**Open:** none. Approved by the owner (2026-12-13).
 
 ## 11. Cut first
 

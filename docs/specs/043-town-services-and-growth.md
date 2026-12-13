@@ -43,7 +43,7 @@ Two civic buildings from the Town, commissioned by the treasury on the usual car
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Kind | A business of the Town on a **commercial** parcel (spec 036 §3.2), its own books (spec 016), one doctor hired from the hiring board (a migrant now, a scholarship graduate once spec 043 §3.7 exists) (you cannot run it yourself) | building 1,80,000, equipment 1,20,000, 48 hours to build |
+| Kind | A business of the Town on a **commercial** parcel (spec 036 §3.2), its own books (spec 016), one doctor hired from the hiring board (a migrant now, a scholarship graduate once §3.7 exists) (you cannot run it yourself) | building 1,80,000, equipment 1,20,000, 48 hours to build |
 | Doctor | A worker of kind *doctor*, skill by the board's rules (spec 015) | wage 48,000 a season |
 | Capacity, reach | It adds capacity for **250 people** and reaches **1,500 m**; the sickness cut and the health-care need are the public clinic's (spec 023 §3.2), whichever clinic a family uses | 250, 1,500 m |
 | Customer choice | Households choose between the public clinic (free, capacity 400, a wait when full) and the private one by spec 017's rule: fee, stars, distance, the wait | |
@@ -59,10 +59,10 @@ Two events in spec 027's closed list, under its engine: one roll at 6:00, at mos
 | Rule | Flood | Recession |
 | --- | --- | --- |
 | When | Only in the **Monsoon**; about a **3%** chance on a Monsoon morning (the engine's weights), a disaster, warned 48 hours ahead | about once in **3 game years** (a major, rolled in any season but not the Monsoon's first week), lasting **2 seasons** |
-| What it hits | The **flood plain**: acres within one acre of a river tile. **Ground-floor families** there lose **10% of their savings** (goods spoilt; first-floor families, and every household in a pucca house's upper floor, lose nothing); **shops and businesses** there lose their stock and shut 2 days; **sown fields** there lose **20%** of the standing crop (crop insurance pays, as it does for luck, spec 027 §3.6) | The trader's prices fall **8%** for every good; shops' customers spend **8% less**; your businesses' sales feel it; no job is lost by the event itself |
+| What it hits | The **flood plain**: acres within one acre of a river tile. **Ground-floor families** there lose **10% of their savings** (goods spoilt; first-floor families, and every household in a pucca house's upper floor, lose nothing); **shops and businesses** there lose their stock and shut 2 days; **sown fields** there lose **20%** of the standing crop (crop insurance pays, as it does for luck, spec 027 §3.5) | The trader's prices fall **8%** for every good; shops' customers spend **8% less**; your businesses' sales feel it; no job is lost by the event itself |
 | Your answers | Warned: **Prepare** (1,500 flat) halves each loss. Unanswered, the loss is taken in full | Warned a season ahead? No: it is announced when it starts; the card offers **Hold cash** (nothing to buy) and says how long it lasts and what to keep in reserve |
 | The embankment | A **treasury work** along the Town's bank: **5,00,000**, upkeep **3,000** a season, built with materials and masons (spec 025 §3.2) on a public plot; with it a flood's losses are **25%** of the above (12% with Prepare); it needs its upkeep line paid or it does not count | |
-| Shown | The event card (amber for the flood, its countdown), the embankment's sheet, the flood plain on the coverage overlay, a Codex card *Water comes back*; each figure has a *Why?* | | (owner, one per message)
+| Shown | The event card (amber for the flood, its countdown), the embankment's sheet, the flood plain on the coverage overlay, a Codex card *Water comes back*; each figure has a *Why?* | | 
 
 ### 3.4 The hotel and the tourism promotion policy (G4, US-319)
 
@@ -137,9 +137,9 @@ Two separate businesses, each with its own books; either can be cut alone.
 | Rule | Tractor hire | Cold store |
 | --- | --- | --- |
 | Kind | `tractor_hire`, on an **agricultural** or industrial yard of yours, from the Town | `cold_store`, in the **mandi town** (off the map, like the godown, spec 013 §3.4), from the Town |
-| Size | **1, 2 or 3** tractors by enlarging (6,00,000 each, bought by the business, 60-season life, spec 013 §3.5's price and wear) | **10, 20 or 40 tonnes** (6,00,000 for 20 t) |
+| Size | **1, 2 or 3** tractors by enlarging (6,00,000 each, bought by the business, 60-season life, spec 013 §3.2's price and wear) | **10, 20 or 40 tonnes** (6,00,000 for 20 t) |
 | Staff | A hired **driver** a tractor (the crew rule): 24,000 a season | One **keeper**: 24,000 a season |
-| Running cost | Diesel and repairs as spec 013 §3.5 (a tractor's day) | Power **4,000** a season |
+| Running cost | Diesel and repairs as spec 013 §3.2 (a tractor's day) | Power **4,000** a season |
 | Work, price | **8 acres a day** a tractor for neighbours; a rate you set by three presets around **550** an acre (80% of the day's hire is your own tractor's rule, ADR 0137) | Your farm stores at **cost** (no rent); spare space is let to townspeople and traders at **1.20 a kg a season** with a tenant chance like the godown's |
 | Demand | The neighbours' acres to plough or sow each season, shared with your own tractor's hiring out (ADR 0137): the business has **first claim** | Tenants as the godown's (chance 0.8 of a full letting) |
 | Keeps | | As ADR 0134: potato a tenth of its spoilage, fruit a quarter |
@@ -151,10 +151,10 @@ Two separate businesses, each with its own books; either can be cut alone.
 | Rule | Sharecropping | Breed improvement |
 | --- | --- | --- |
 | What | You give a **field** of yours (a farm acre that is not the yard, the cattle acre or a hand's own field) to a **townsperson**: an adult of a household with no town job (the ones who raise the "no work" petition, spec 026) | **Artificial insemination** for your own herd's cows (spec 012) |
-| Terms | The tenant sows what pays best in season (a hand's own pick, spec 012's rule) and pays for seed and fertiliser at market; at harvest **40%** of the crop goes into your store and **60%** is theirs, and a failed crop pays you nothing | **600** a cow with a vet's visit; a cow due to calve takes with a **55%** chance (a miss costs the 600) |
+| Terms | The tenant sows what pays best in season (a hand's own pick, spec 006 §3.8 and ADRs 0048, 0050) and pays for seed and fertiliser at market; at harvest **40%** of the crop goes into your store and **60%** is theirs, and a failed crop pays you nothing | **600** a cow with a vet's visit; a cow due to calve takes with a **55%** chance (a miss costs the 600) |
 | Result | The tenant's household earns farm income (their budget, spec 014); **you need no hand** on that field; the crop's storage and sales are yours as ever | A heifer calf you keep (spec 025 §3.8's switch) inherits her mother's **breed step plus one**, up to **5**; each step adds **8%** to her milk (+40% at five steps); the step shows on the animal's card |
 | Ending | You take the field back at a close, never mid-crop; the tenant leaves if the crop failed twice in a row | none |
-| Differs from a lease | A flat lease (spec 023 §3.9) pays a steady 2.5% of land value; the share moves with the crop: it pays more in a good year and nothing in a bad one | |
+| Differs from a lease | A flat lease (spec 024 §3.6) pays a steady 2.5% of land value; the share moves with the crop: it pays more in a good year and nothing in a bad one | |
 | Cut first | Both are Could stories; either can be cut alone | |
 
 ### 3.11 Pensions, a provident fund and town-wide strikes (G11, US-335)
@@ -293,7 +293,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G10 Sharecropping and breed improvement (2026-12-13) | A: both, small: a field given to a jobless townsperson on a 40% share (they pay inputs, a failed crop pays you nothing) and artificial insemination at 600 a cow with a 55% chance, a kept heifer inheriting her mother's breed step plus one up to five, +8% milk a step |
 | G11 Pensions and strikes (2026-12-13) | A: the provident fund as the fifth benefit (6% of the wage into a fund growing 1.5% a season, motivation +0.05, loyalty ×0.8, a pension over 10 seasons at retirement) and a town-wide strike when two or more of your places have a refused association demand (2 days, Settle at +8% or Wait it out), under the mercy rules |
 
-**Open:** none; the whole waits for the owner's approval.
+**Open:** none. Approved by the owner (2026-12-13).
 
 ## 11. Cut first
 
