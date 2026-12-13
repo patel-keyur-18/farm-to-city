@@ -31,13 +31,13 @@ From the Town, on an industrial parcel that is ready (road, power, water; spec 0
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | Lines | **Four**, each a recipe you switch on or off: potato → **chips** (4 kg a kg), maize → **cornflakes** (2 kg a kg), fruit → **fruit pulp** in cartons (1.5 kg a kg), milk → **packed milk** pouches (a litre a litre) | numbers set by the economy model |
-| Goods | Four new goods, each priced 2.2 to 3.5 times its raw good, which covers packing, power and wages | |
-| Buying | Your own crop and milk first at the market price, then the village's, then the trader's; a line runs only while it pays ("Buying potato would lose 0.40 a kg today") | |
+| Goods | Four new goods, each priced about **2 times** what its inputs cost, which covers packing, power and wages (G7, 2026-12-13: it was 2.2 to 3.5, which paid a small plant 5–8 lakh a season against a target of 50,000–1,50,000) | |
+| Buying | **Your own crop:** potato, maize and fruit only up to a **daily setting** (none, 500 kg, 2 t, all; default 500 kg), never what a running forward contract still needs (the rule of the rice and flour mills, ADR 0236), at the market price; then the village's, then the trader's. **Your own milk** goes first to your tea stall (ADR 0091), then your own dairy (spec 016); the plant takes it only by its own daily setting (default none), the rest goes to the co-op as today. A line runs only while it pays ("Buying potato would lose 0.40 a kg today") | |
 | Selling | Your kirana, restaurant and shops first at market price, then the village (a thin local market), then the wholesaler at 0.95 of market (0.963 once haulage arrives, spec 039) | |
 | Crew | Small 10, medium 20, large 30 posts, a head (foreman) hired or you; enlarging as the mill | head 36,000, post 30,000 a season |
 | Size | Small 10 posts, 15 t of inputs a day; medium 20, 32 t; large 30, 50 t. Hours 7–19 | |
 | Building and machines | Small 3,60,000 + 5,40,000; medium 6,60,000 + 9,90,000; large 10,80,000 + 16,20,000 (80 and 40 seasons), 72 hours to build | |
-| Prices of the new goods | Chips 95 a kg, cornflakes 110, fruit pulp 150, packed milk 110 a litre (each 2.2 to 3.5 times what its inputs cost); each follows its raw good's season factor like the mill's rice (spec 038 G11) | indexed |
+| Prices of the new goods | Chips **64** a kg, cornflakes **76**, fruit pulp **114**, packed milk **75** a litre (each about 2 times what its inputs cost: 4 kg of potato at 8, 2 kg of maize at 20, 1.5 kg of fruit at about 50, a litre of buffalo milk at 57.5); a small plant with a hired head lands near 90,000 a season, tuned on 200 seeds; each follows its raw good's season factor like the mill's rice (spec 038 G11) | indexed |
 | Jobs in town | Each post held by a townsperson is a town job (spec 036 §3.7) | |
 | Targets | Hired, at base prices, a season: small 50,000–1,50,000, medium 1,20,000–3,00,000, large 2,00,000–4,50,000; payback 6–12 seasons; run by you more (spec 038 §3.3's rule) | measured on 200 seeds |
 
@@ -185,6 +185,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G4 Pollution limits (2026-12-13) | A: every source's smoke and noise cut to 50%; the town pays an inspector (2,000 a season); each of your polluting businesses pays 5% of its sales; no firm leaves in 4A (only yours exist) and the sheet says so |
 | G5 The ladders' next steps (2026-12-13) | A: each next step replaces the one before it (a treatment plant for the tower, a sewage plant for the drains, recycling for collection), whole-town reach, about 1,500 people, a small bonus beyond ending the penalty; the old step stays and counts again when the new one is not working |
 | G6 The river downstream (2026-12-13) | A: a river quality number 0 to 100 moving 10 points a close toward 100 minus the load (unserved sewage, the plants' effluent, halved under limits); clean, murky and foul; it takes a part of the environment reputation, land value on bank acres and 5% of yield on canal-irrigated fields when foul |
+| G7 The food plant's prices and buying (2026-12-13, from the sprint review, ADR 0239) | A: prices about 2 times the inputs (chips 64, cornflakes 76, fruit pulp 114, packed milk 75); your own crop only up to a daily setting and never contract-held; your milk to your tea stall, your dairy, then the plant by a setting, the rest to the co-op |
 
 **Open:** none. Approved by the owner (2026-12-13).
 
