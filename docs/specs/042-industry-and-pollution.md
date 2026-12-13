@@ -68,6 +68,20 @@ The sixth policy, after spec 022's five (meals, subsidy, grant, minimum wage, re
 | Firms leaving | None in Phase 4A: the only industrial firms are yours, and a policy never closes them. The policy's sheet says so ("no outside factory has opened yet"); outside factories bring it with the City | |
 | Shown | The policy's sheet: what it saves (the homes' health and the land value kept, in words and coins) against what it costs you (compliance, the inspector); a *Why?* on each | |
 
+### 3.5 The next steps of the three ladders (G5, US-315, US-330)
+
+Each next step **replaces** the one before it, as the grid replaces the generator (spec 025 §3.1): it is a utility commissioned by the treasury on a card, built with materials and masons (spec 025 §3.2), its upkeep and operator lines in the budget.
+
+| Step | Replaces | Cost, upkeep, staff | Reach, capacity | Gives, beyond ending the penalty |
+| --- | --- | --- | --- | --- |
+| **Water treatment plant** | the water tower | 3,00,000; 5,000 a season; an operator 20,000 | the whole town, 1,500 people; needs the grid | health +0.02, land value +0.03 in the town |
+| **Sewage plant** | the drains | 2,40,000; 4,000 a season; an operator 18,000 | the whole town, 1,500 people | land value +0.03; it keeps the river clean (§3.6) |
+| **Recycling** | waste collection | 1,20,000; 4,000 a season | the whole town, 1,000 people | Belonging +0.03; sorted waste earns the treasury 1,500 a season |
+
+- **The old step stays standing** and counts again whenever the new one is not working (its operator or the grid unpaid), so a service never falls below what the town had; while the new one works the old one counts for nothing and its upkeep stops.
+- Capacity counts people as the tower's does: past it, new homes stop (water) or the penalty returns (spec 025).
+- Numbers are starting values; the economy model tunes them.
+
 ## 4. Data
 
 *Filled when the gaps are closed.*
@@ -100,5 +114,6 @@ Previewed as artifacts that look exactly like the game before any UI code (ADR 0
 | G2 Power (2026-12-13) | A: the plant needs the grid itself (the generator is too small for a factory); with no grid working it is idle that hour, the crew still paid; electricity a kg is a running cost |
 | G3 Smoke and noise (2026-12-13) | A: one rule, two effects per source (smoke: health and land value; noise: land value and a little happiness), three distance bands (1, 0.6, 0.3), caps kept and noise capped on its own, one Pollution overlay showing the worse of the two in five steps, a tap lists each source |
 | G4 Pollution limits (2026-12-13) | A: every source's smoke and noise cut to 50%; the town pays an inspector (2,000 a season); each of your polluting businesses pays 5% of its sales; no firm leaves in 4A (only yours exist) and the sheet says so |
+| G5 The ladders' next steps (2026-12-13) | A: each next step replaces the one before it (a treatment plant for the tower, a sewage plant for the drains, recycling for collection), whole-town reach, about 1,500 people, a small bonus beyond ending the penalty; the old step stays and counts again when the new one is not working |
 
-**Open:** G5 treatment plant, sewage plant and recycling; G6 the river downstream.
+**Open:** G6 the river downstream.
