@@ -1,6 +1,6 @@
 # 043. Town services and growth: police and fire, the private clinic, floods and recession, the hotel, the dairy farm, the holding, scholarships, and the Could stories
 
-- Status: In review (G1 to G11 closed one per message with the owner, 2026-12-13; waiting for the owner's approval of the whole)
+- Status: Approved (owner, 2026-12-13; G1 to G11 closed one per message)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: People and the town, Businesses, Governance and public finance, Risk and events, Livestock, Roadmap (Phase 4A)
