@@ -1,6 +1,6 @@
 # 043. Town services and growth: police and fire, the private clinic, floods and recession, the hotel, the dairy farm, the holding, scholarships, and the Could stories
 
-- Status: Draft (gaps being closed one per message with the owner, from 2026-12-13)
+- Status: In review (G1 to G11 closed one per message with the owner, 2026-12-13; waiting for the owner's approval of the whole)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: People and the town, Businesses, Governance and public finance, Risk and events, Livestock, Roadmap (Phase 4A)
@@ -157,6 +157,126 @@ Two separate businesses, each with its own books; either can be cut alone.
 | Differs from a lease | A flat lease (spec 023 §3.9) pays a steady 2.5% of land value; the share moves with the crop: it pays more in a good year and nothing in a bad one | |
 | Cut first | Both are Could stories; either can be cut alone | |
 
+### 3.11 Pensions, a provident fund and town-wide strikes (G11, US-335)
+
+| Rule | Provident fund | Town-wide strike |
+| --- | --- | --- |
+| What | The **fifth benefit** (spec 028 §3.8), per employer, switched on its Settings tab or in People for your hands | A strike across **all your places** |
+| Cost | **6% of each worker's wage** a season, paid into the worker's fund at each close upfront with the wage; the fund grows **1.5%** a season | no wages for the strike days |
+| Effect | Motivation **+0.05**; the poaching and leaving-unhappy chances × **0.8** (the loyalty factor); employer reputation +1 once kept through a close. At retirement (an elder leaving work) the household receives the fund as a **pension over 10 seasons** | town happiness **−3** that season |
+| Trigger | | At a close **two or more of your places** have a refused or ignored association demand (spec 028 §3.9) |
+| Strike | | Every hired worker at every one of your places, and your hands, stops for **2 days** |
+| Your answers | | **Settle:** all wages **+8%**, none for 4 closes, the strike ends. **Wait it out:** 2 days, then motivation **−0.10** everywhere |
+| Mercy | | Never while you are away; never in the 2 seasons after a settlement; one strike a year at most |
+| Honest value | A "Does it pay?" line with your own numbers (it pays in keeping a skilled worker, not in output) | The card says what the strike will cost in lost output and what Settle costs in wages |
+| Cut first | A Could story | |
+
+## 4. Data
+
+| Definition | Field | Notes |
+| --- | --- | --- |
+| `township.json` | `civic`: `police` (replaces `watchman`), `fire`; `embankment` (a work and a plot); the flood plain's reach | §3.1, §3.3 |
+| `treasury.json` | the police and fire lines (upkeep, constables, firefighters) and the embankment's upkeep; works for the three; the seventh policy (`tourism`) | §3.1, §3.3, §3.4 |
+| `businesses.json` | `private_clinic`, `hotel`, `dairy_farm`, `tailor`, `carpenter`, `tractor_hire`, `cold_store` (era, use, needs, sizes, wages, rates, targets) | §3.2, §3.4, §3.5, §3.8, §3.9 |
+| `goods.json` | `cloth`; furniture as a shop product | §3.8 |
+| `events.json` | `flood` (a disaster, Monsoon weights), `recession` (a major, 2 seasons) with their effects | §3.3 |
+| `managers.json` | `holding` (span 4, the effect steps 1, 0.9, 0.8, 0.7, base 24,000, share 0.03) | §3.6 |
+| `scholarships.json` (new) | subjects, seasons, the cost 12,000, the bond 8 seasons, the nurse's and engineer's gains | §3.7 |
+| `benefits.json` | `provident` (share 0.06, growth 0.015, motivation 0.05, loyalty 0.8, pension seasons 10) | §3.11 |
+| `workplace.json` | `strike` (places 2, days 2, settle 0.08, happiness −3, quiet seasons 2) | §3.11 |
+| `livestock.json` | `breed` (cost 600, chance 0.55, step 0.08, steps 5); `dairyFarm` (shed size, milk, feed) | §3.5, §3.10 |
+| strings | every screen, previewed first | |
+
+**State** (the schemas current in Sprints 46 to 50; each hashed once used):
+
+| Entity | Field |
+| --- | --- |
+| `TownshipState` | the flood's and recession's running state in `EventsState`; the embankment, police and fire built bits |
+| `Business` | a hotel's rooms and nights, a dairy farm's herd count, a tractor fleet and day's acres, a cold store's let tonnes, a holding's members |
+| `CitizensState` | scholarship students (subject, seasons left, bond), a sharecropper's field, workers' provident funds |
+| `LivestockState` | an animal's breed step |
+| `PolicyState` | count 7 |
+
+## 5. Commands and events
+
+| Command | Parameters | Rejections | Effect |
+| --- | --- | --- | --- |
+| `CommissionWorks` | `police_station`, `fire_station`, `embankment` | the existing; the watchman missing (police first needs nothing: it replaces) | the work |
+| `FoundBusiness`, `EnlargeBusiness` | the new kinds | the use or the Town; one a kind where the spec says | the business |
+| `SetHotelRate`, `SetClinicFee`, `SetShopPrice` | business, preset | not that kind | a preset |
+| `FormHolding`, `JoinHolding`, `LeaveHolding`, `HireGeneralManager` | members, manager | span; a business you run; not managed in the old way | the holding |
+| `SponsorStudent` | citizen, subject | no secondary; not 18; cost; the doctor needs a clinic | a scholarship |
+| `GiveShare` / `TakeBackField` | field, tenant | not a farm acre; no jobless adult | sharecropping |
+| `Inseminate` | animal | not a cow due; cost | the 55% chance |
+| `SetProvidentFund` | employer, on | none | the fifth benefit |
+| `AnswerStrike` | settle or wait | no strike | the strike's end |
+| `EnactPolicy`, `AnswerEvent` | `Tourism`; `flood`, `recession` | the existing | |
+
+| Event | Payload | Emitted when | Consumers |
+| --- | --- | --- | --- |
+| `FloodWarned`, `FloodStruck`, `RecessionStarted`, `RecessionEnded` | the plain, the losses | the engine's roll and clock | cards, the away card, the Chronicle |
+| `StudentGraduated`, `BondBroken` | citizen, subject | the study ends; a post unpaid 2 closes | the card, the Chronicle |
+| `StrikeCalled`, `StrikeEnded` | places, how | a close | the card |
+| `HoldingReport` | the group's books | each close | the hub |
+
+## 6. Decision card
+
+| Decision | Immediate cost | Delayed effect | Side effects on other systems | Reversibility |
+| --- | --- | --- | --- | --- |
+| Police and fire | 4,00,000 and 3,00,000 and staff | crime and fire losses fall | the budget | none |
+| The private clinic | 3,00,000 and a doctor | capacity and a fee income | the public clinic's queue | close it |
+| The embankment | 5,00,000 and 3,000 a season | floods cost a quarter | none | none |
+| Prepare for a flood | 1,500 | half the loss | | per flood |
+| Hotel, tourism | the building, 8,000 a season | guests, spending | crowding, happiness −2 | repeal after a season's wait |
+| Dairy farm | sheds and animals | milk sales | feed at market | sell the business |
+| A holding | 24,000 + 3% of profit | the managed uplift on up to four businesses | the span's dilution | dismiss any time |
+| A scholarship | 12,000 a season | a bonded professional for 8 seasons | the household's income falls while studying | stop paying |
+| The tailor, the carpenter, tractor hire, a cold store | their costs | their incomes | shared demand | close or sell |
+| A share of a field | no hand needed | 40% of the crop | the tenant's household | take it back at a close |
+| Artificial insemination | 600 a cow | breed steps over generations | | none |
+| Provident fund | 6% of wages | loyalty, a pension | | switch off |
+| Settle or wait out a strike | +8% wages or lost days | | motivation | per strike |
+
+## 7. UI
+
+Previewed as artifacts that look exactly like the game before any UI code: **Preview 20** police and fire (the sheets, the placing, the overlay reach); **Preview 21** the private clinic and the hotel with the tourism policy; **Preview 22** the flood card, the embankment and the recession card; **Preview 23** the dairy farm, the holding and its report; **Preview 24** the scholarship card, *Your students* and the scholarship's graduates; **Preview 25** the Could stories (the tailor and carpenter, tractor hire and the cold store, sharecropping, breed, provident fund and the strike). Every number has a *Why?* in words.
+
+## 8. Acceptance criteria
+
+| ID | Given / When / Then | Test |
+| --- | --- | --- |
+| AC-1 | The police station replaces the watchman's post, its gain is 0.8 and the watchman counts again when it is not working | `PoliceTests.Replaces`, `Gain`, `Fallback` |
+| AC-2 | A fire on a building within the fire station's reach does 15% (the tower's halving on top); outside it, 35% | `FireStationTests.Reach`, `Damage` |
+| AC-3 | The private clinic adds capacity and households choose by fee, stars, distance and wait | `PrivateClinicTests.Capacity`, `Choice` |
+| AC-4 | A flood is rolled only in the Monsoon, warned 48 hours ahead, never while away; its losses and Prepare and the embankment's cut are as §3.3 | `FloodTests.Roll`, `Losses`, `Embankment` |
+| AC-5 | A recession lasts 2 seasons, prices and shop spending fall 8%, and the mercy rules hold | `RecessionTests.Effect`, `Mercy` |
+| AC-6 | The hotel's guests, rates, stars and nights sold follow §3.4; the dharamshala is the rival | `HotelTests.Guests`, `Rates` |
+| AC-7 | Tourism promotion costs 8,000, brings 60% more travellers, crowds the centre by 2 happiness points and works with no hotel | `TourismTests.Policy` |
+| AC-8 | The dairy farm's herd, milk, feed, staff and sales follow §3.5 | `DairyFarmTests.Herd`, `Milk`, `Sales` |
+| AC-9 | A holding's span, effect steps, pay and report follow §3.6 | `HoldingTests.Span`, `Pay`, `Report` |
+| AC-10 | A scholarship's offer, study, return, post and bond follow §3.7; a broken bond is not refunded | `ScholarshipTests.Offer`, `Study`, `Bond` |
+| AC-11 | The tailor and carpenter buy cloth and timber and take the clothing and household goods shares | `BazaarTests.Tailor`, `Carpenter` |
+| AC-12 | Tractor hire and the cold store follow §3.9 and the business has first claim on the neighbours' acres | `TractorHireTests.Fleet`, `ColdStoreTests.Owned` |
+| AC-13 | A share of a field gives 40% of the crop, nothing on a failed one, and ends only at a close | `ShareTests.Crop`, `Ends` |
+| AC-14 | Insemination takes with a 55% chance and a kept heifer's breed step rises to 5, +8% milk a step | `BreedTests.Chance`, `Steps` |
+| AC-15 | The provident fund and the town-wide strike follow §3.11, under the mercy rules | `ProvidentTests.Fund`, `StrikeTests.Trigger`, `Answers` |
+| AC-16 | An older save loads with none of these | `MigrationTests.Services` |
+| AC-17 | On 200 seeds: each business's targets; no money loop (a holding joined and left, scholarships, shares, insemination, a strike settled); the pace targets of every era hold | `GateTests.Services` (Balance) |
+| AC-18 | Every sheet at 80, 100 and 125% text, every number with a *Why?* | `SheetLayoutCheck`, `WhyTests.EveryNumberHasWhy` |
+
+## 9. Balancing hooks
+
+| Metric | Expected | Tolerance |
+| --- | --- | --- |
+| Private clinic, hired doctor | 8,000–25,000 a season | levers: fees, capacity |
+| Hotel, 8 rooms, hired head | 20,000–60,000 a season | levers: the travellers, the rates |
+| Dairy farm, 4 animals, hired herdsman | 25,000–70,000; payback 8–14 seasons | levers: feed, milk price |
+| Tailor, carpenter | 4,000–12,000 a season | levers: fees, shares |
+| Tractor hire, cold store | payback 12–20 and 15–25 seasons | |
+| A holding | pays above a group profit set by the pass | levers: pay, the span's steps |
+| Scholarships | a graduate's pay returns the cost in about 6 to 10 seasons for the household and the town | |
+| Flood, recession | a town with no preparation loses about a season's profit of one place; with the embankment a quarter | levers: odds, shares |
+
 ## 10. Gaps closed (owner, one per message)
 
 | Gap | Decision |
@@ -171,5 +291,25 @@ Two separate businesses, each with its own books; either can be cut alone.
 | G8 The tailor and the carpenter (2026-12-13) | A: two sweet-shop-style shops with real inputs: the tailor buys cloth (a new good, 70 a metre) and takes the clothing share, the carpenter buys timber and takes a new 3% household goods share; hired shopkeepers, price presets, village rivals that never close; Could stories |
 | G9 Tractor hire and a cold store (2026-12-13) | A: two separate businesses with own books: tractor hire (1–3 tractors of 6,00,000, a driver each, a rate around 550 an acre, first claim on neighbours' acres) and a cold store in the mandi town (10, 20, 40 t, stored at cost for you, the spare let at 1.20 a kg a season); either can be cut |
 | G10 Sharecropping and breed improvement (2026-12-13) | A: both, small: a field given to a jobless townsperson on a 40% share (they pay inputs, a failed crop pays you nothing) and artificial insemination at 600 a cow with a 55% chance, a kept heifer inheriting her mother's breed step plus one up to five, +8% milk a step |
+| G11 Pensions and strikes (2026-12-13) | A: the provident fund as the fifth benefit (6% of the wage into a fund growing 1.5% a season, motivation +0.05, loyalty ×0.8, a pension over 10 seasons at retirement) and a town-wide strike when two or more of your places have a refused association demand (2 days, Settle at +8% or Wait it out), under the mercy rules |
 
-**Open:** G11 pensions and strikes (US-335).
+**Open:** none; the whole waits for the owner's approval.
+
+## 11. Cut first
+
+1. US-335 (pensions and the strike), US-334 (sharecropping, breed), US-333 (tractor hire, the cold store), US-329 (the tailor and carpenter): the Coulds, each alone.
+2. Then, in ADR 0226's order: US-322 (scholarships), US-319 (the hotel and tourism), US-317 (the private clinic), US-320 (the dairy farm), US-321 (the holding).
+
+Never cut: police and the fire station (US-314), floods and the embankment (US-318).
+
+## 12. Art budget (ADR 0226 §8, ADR 0230)
+
+| Picture | States |
+| --- | --- |
+| Police station, fire station, the embankment | open and going up (6) |
+| The private clinic, the hotel (three sizes), the dairy farm (three sizes) | open and going up (16) |
+| The tailor, the carpenter, the tractor-hire yard | open and going up (6); the cold store is a sheet picture only (off the map) |
+| A flooded acre | water frames over an acre (2) |
+| Goods icons | cloth, furniture |
+
+About 32 pictures. **Budget: 30 MB computed** of 4A's 120 MB.
