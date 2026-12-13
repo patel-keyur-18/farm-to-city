@@ -56,6 +56,18 @@ From the Town, on an industrial parcel that is ready (road, power, water; spec 0
 | Where counted | Every acre in reach, yours or not; the homes counted are houses standing (yours, builders', the old village's, hands' huts) | |
 | Why | Each figure has a *Why?* in words: the sources, the band, the cap | |
 
+### 3.4 The pollution limits policy (G4, US-312)
+
+The sixth policy, after spec 022's five (meals, subsidy, grant, minimum wage, rent control); the same machinery: a line in a department, paid in full or paused, a lag of one season, a wait of a season after repeal, three policies at most.
+
+| Rule | Behaviour | Default |
+| --- | --- | --- |
+| Effect | Every source's smoke and noise (§3.3) are cut to **50%** | 0.5 |
+| Cost to the town | An **inspector**, a line in the Policies department | 2,000 a season |
+| Cost to industry | Each of **your** polluting businesses pays a **compliance cost** of **5%** of its season's sales (filters, a monitor), a line in its own books | 5% |
+| Firms leaving | None in Phase 4A: the only industrial firms are yours, and a policy never closes them. The policy's sheet says so ("no outside factory has opened yet"); outside factories bring it with the City | |
+| Shown | The policy's sheet: what it saves (the homes' health and the land value kept, in words and coins) against what it costs you (compliance, the inspector); a *Why?* on each | |
+
 ## 4. Data
 
 *Filled when the gaps are closed.*
@@ -87,5 +99,6 @@ Previewed as artifacts that look exactly like the game before any UI code (ADR 0
 | G1 What the plant makes (2026-12-13) | A: four lines (chips, cornflakes, fruit pulp, packed milk), each a recipe you switch on or off; the plant runs the lines that pay; sold like the mill's output; three sizes (10, 20, 30 posts) |
 | G2 Power (2026-12-13) | A: the plant needs the grid itself (the generator is too small for a factory); with no grid working it is idle that hour, the crew still paid; electricity a kg is a running cost |
 | G3 Smoke and noise (2026-12-13) | A: one rule, two effects per source (smoke: health and land value; noise: land value and a little happiness), three distance bands (1, 0.6, 0.3), caps kept and noise capped on its own, one Pollution overlay showing the worse of the two in five steps, a tap lists each source |
+| G4 Pollution limits (2026-12-13) | A: every source's smoke and noise cut to 50%; the town pays an inspector (2,000 a season); each of your polluting businesses pays 5% of its sales; no firm leaves in 4A (only yours exist) and the sheet says so |
 
-**Open:** G4 the pollution limits policy; G5 treatment plant, sewage plant and recycling; G6 the river downstream.
+**Open:** G5 treatment plant, sewage plant and recycling; G6 the river downstream.
