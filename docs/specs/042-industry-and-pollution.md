@@ -1,6 +1,6 @@
 # 042. Industry and pollution: the food plant, power, smoke and noise, pollution limits, treatment and sewage plants, recycling
 
-- Status: In review (G1 to G6 closed one per message with the owner, 2026-12-13; waiting for the owner's approval of the whole)
+- Status: Approved (owner, 2026-12-13; G1 to G6 closed one per message)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Businesses, City building, Governance and public finance, Roadmap (Phase 4A)
