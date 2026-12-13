@@ -24,9 +24,25 @@ The Town grows services and businesses beyond the first employers: it is kept sa
 
 *Each section is written when its gap is closed (§10).*
 
+### 3.1 Police and the fire station (G1, US-314)
+
+Two civic buildings from the Town, commissioned by the treasury on the usual card (materials and masons, spec 025 §3.2, the budget guard), staffed like the watchman's post (townspeople take the posts; a post unpaid for `leaveCloses` closes falls vacant).
+
+| Rule | Police station | Fire station |
+| --- | --- | --- |
+| Place | a public plot in the Town's centre, placed in Preview 20 | a public plot, placed in Preview 20 |
+| Replaces | **the watchman's post** (the next rung of the safety ladder); the watchman counts again whenever the station is not working | new, replaces nothing |
+| Cost, upkeep | 4,00,000; 6,000 a season | 3,00,000; 5,000 a season |
+| Staff | **4** constables at 27,000 a season | **3** firefighters at 18,000 a season |
+| Reach, capacity | 1,500 m, 800 people | 1,000 m (a building's own reach, not people) |
+| Effect | crime gain **0.8** (the watchman's 0.5) on the Safety part and `crimeAt` (spec 026 §3.5) | a fire on a building within reach does **15%** of its book value (35% now); the water tower's halving still applies on top (spec 027); a business building shut for 2 days stays shut 2 days |
+| Without staff or funding | no effect; the Safety part falls back | no effect |
+| Shown | both on the coverage overlay, each with its sheet (staff, reach, what it does, *Why?*); a Codex card | |
+
 ## 10. Gaps closed (owner, one per message)
 
 | Gap | Decision |
 | --- | --- |
+| G1 Police and the fire station (2026-12-13) | A: a police station replacing the watchman's post (reach 1,500 m, 800 people, crime gain 0.8, four constables) and a fire station (reach 1,000 m, three firefighters, a fire does 15% instead of 35%); built and staffed by the treasury; the watchman counts again when the station is not working |
 
-**Open:** G1 police and the fire station (US-314); G2 the private clinic (US-317); G3 floods, the embankment and recession (US-318); G4 the hotel and tourism (US-319); G5 the dairy farm (US-320); G6 the holding (US-321); G7 scholarships (US-322); G8 the tailor and carpenter (US-329); G9 tractor hire and a cold store (US-333); G10 sharecropping and breed improvement (US-334); G11 pensions and strikes (US-335).
+**Open:** G2 the private clinic (US-317); G3 floods, the embankment and recession (US-318); G4 the hotel and tourism (US-319); G5 the dairy farm (US-320); G6 the holding (US-321); G7 scholarships (US-322); G8 the tailor and carpenter (US-329); G9 tractor hire and a cold store (US-333); G10 sharecropping and breed improvement (US-334); G11 pensions and strikes (US-335).
