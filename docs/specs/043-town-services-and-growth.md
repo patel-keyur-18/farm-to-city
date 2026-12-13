@@ -43,7 +43,7 @@ Two civic buildings from the Town, commissioned by the treasury on the usual car
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Kind | A business of the Town on a **commercial** parcel (spec 036 §3.2), its own books (spec 016), one doctor hired from the hiring board (a migrant now, a scholarship graduate once spec 043 §3.7 exists), or you if you are one: no | building 1,80,000, equipment 1,20,000, 48 hours to build |
+| Kind | A business of the Town on a **commercial** parcel (spec 036 §3.2), its own books (spec 016), one doctor hired from the hiring board (a migrant now, a scholarship graduate once spec 043 §3.7 exists) (you cannot run it yourself) | building 1,80,000, equipment 1,20,000, 48 hours to build |
 | Doctor | A worker of kind *doctor*, skill by the board's rules (spec 015) | wage 48,000 a season |
 | Capacity, reach | It adds capacity for **250 people** and reaches **1,500 m**; the sickness cut and the health-care need are the public clinic's (spec 023 §3.2), whichever clinic a family uses | 250, 1,500 m |
 | Customer choice | Households choose between the public clinic (free, capacity 400, a wait when full) and the private one by spec 017's rule: fee, stars, distance, the wait | |
