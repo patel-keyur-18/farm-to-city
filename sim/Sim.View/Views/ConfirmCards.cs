@@ -166,11 +166,13 @@ namespace Sim.View.Views
             else if (c is BuyEstatePlot || c is LeaseEstatePlot || c is EndEstateLease) Plot(ctx, vm, c, after);
             else if (c is EnlargeBusiness enlarge) MillSheets.EnlargeCard(ctx, vm, sim, after, enlarge);
             else if (c is BuildToSell sell) BuildToSellSheets.Card(ctx, vm, sim, after, sell);
+            else if (c is PaveRoad || c is RepairRoad) RoadWayViews.Card(ctx, vm, sim, after, c); // spec 039, Preview 13
             else if (kind == ConfirmKind.Hold) Receive(ctx, vm, c, cash, repaid); else Spend(ctx, vm, cash, taken, after, newest);
             vm.Warning = s.Has("confirm." + name + ".warn") ? s.Get("confirm." + name + (c is BuyParcel && Sim.Core.Town.LandValueRules.On(sim) ? ".warnTownship" : ".warn"), "quick", ctx.Fmt.Percent(sim.Config.Game.Land.QuickSaleFactor), "time", ctx.Fmt.Duration(sim.Clock.SecondsPerSeason - sim.State.Clock.SimTime % sim.Clock.SecondsPerSeason)) : kind == ConfirmKind.Hold ? s.Get("confirm.cantUndo") : null;
             if (c is EnlargeBusiness eb) vm.Warning = s.Get("confirm.EnlargeBusiness.warnHours", "hours", ctx.Fmt.Integer(Sim.Core.Business.BusinessRules.TypeOf(sim, sim.State.Businesses.Find(eb.BusinessId)).BuildHours)); // its own build hours
             if (c is ScheduleFestival fw) vm.Warning = FestivalWarning(ctx, after, fw);
             if (c is AcceptContract ac) vm.Warning = ContractWarning(ctx, sim, ac);
+            if (c is PaveRoad || c is RepairRoad) LaneSheet.Guard(ctx, vm, after); // the budget guard: can the town still pay its bills
             if (c is CommissionWorks cw) { if (Sim.Core.Town.LaneRules.OfWork(sim, cw.WorkId) >= 0) LaneSheet.Guard(ctx, vm, after); else if (Sim.Core.Town.UtilityRules.OfWork(sim, cw.WorkId) >= 0) UtilitySheet.Guard(ctx, vm, after, cw.WorkId); else { CivicSheet.Guard(ctx, vm, cw.WorkId); if (Sim.Core.Town.ConstructionRules.On(sim) && Sim.Core.Town.ConstructionRules.Def(sim).KindOfWork(cw.WorkId) != null) vm.Warning = BuildingSheet.Timing(ctx, after, false) + " " + vm.Warning; } }
             if (c is FoundBusiness kiln && kiln.Pitch < 0 && sim.Config.Game.Businesses.IndexOfType(kiln.TypeId) >= 0 && sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(kiln.TypeId)].IsKiln)
                 vm.Warning = KilnSheet.Smoke(ctx, sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(kiln.TypeId)], kiln.TileId); // US-243: the smoke's footprint, counted
@@ -204,6 +206,7 @@ namespace Sim.View.Views
                 long paid = sim.State.Treasury.Cash - after.State.Treasury.Cash + uw.Gift;
                 vm.GoLabel = uw.Gift > 0 ? s.Get("utility.cardGoGift", "gift", ctx.Fmt.Coins(uw.Gift)) : s.Get("lane.cardGo", "amount", ctx.Fmt.Coins(paid));
             }
+            if (c is PaveRoad || c is RepairRoad) vm.GoLabel = s.Get(c is PaveRoad ? "roadway.cardGo" : "roadway.cardRepairGo", "amount", ctx.Fmt.Coins(sim.State.Treasury.Cash - after.State.Treasury.Cash));
             if (c is CommissionWorks lw && Sim.Core.Town.LaneRules.OfWork(sim, lw.WorkId) >= 0) vm.GoLabel = s.Get("lane.cardGo", "amount", ctx.Fmt.Coins(sim.State.Treasury.Cash - after.State.Treasury.Cash));
             return vm;
         }
