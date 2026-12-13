@@ -83,5 +83,26 @@ namespace Sim.View.Tests
             AdvisorVm line = AdvisorWords.Line(ctx, a, false);
             Assert.That((line.Portrait, line.Who), Is.EqualTo(("portrait_advisor_planner", "Meena Rao, the district's town planner")));
         }
+
+        // Spec 039 §3.2: the town planner speaks a season before a road's resurfacing falls due, with the road and the cost.
+        [Test]
+        public void RoadDue()
+        {
+            Simulation sim = Situations.Township();
+            sim.State.Treasury.HouseRate = Fixed.Zero; sim.State.Treasury.BusinessRate = Fixed.Zero;
+            sim.AdvanceTo((T(sim) / sim.Clock.SecondsPerSeason + 1) * sim.Clock.SecondsPerSeason + 2 * 3600);
+            sim.DrainEvents();
+            TreasuryState t = sim.State.Treasury;
+            for (int d = 0; d < TreasuryState.Departments; d++) { t.OverBudget[d] = 0; t.Unpaid[d] = 0; t.Condition[d] = Fixed.One; }
+            t.Ledger.Post(T(sim), sim.Period, "test", "test", new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Cash, 9_000_000_00), new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.GrantUntied, -9_000_000_00));
+            Assert.That(Said(sim), Is.Null);
+            Sim.Core.Town.RoadWayRules.Mend(sim);
+            var way = Sim.Core.Town.RoadWayRules.Of(sim, 2);
+            typeof(Sim.Core.Town.RoadWayState).GetProperty("Status").GetSetMethod(true).Invoke(way, new object[] { Sim.Core.Town.WayStatus.Paved });
+            typeof(Sim.Core.Town.RoadWayState).GetProperty("RenewalDue").GetSetMethod(true).Invoke(way, new object[] { sim.Period + 1 });
+            AdvisorNote a = Said(sim);
+            Assert.That((a.Id, a.Numbers[0]), Is.EqualTo(("roadDue", 2L)));
+            Assert.That(AdvisorWords.Text(ViewKit2.Context(sim), a), Does.Contain("farm road").And.Not.Contain("{"));
+        }
     }
 }

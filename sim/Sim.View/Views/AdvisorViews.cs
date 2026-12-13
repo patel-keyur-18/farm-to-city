@@ -191,6 +191,10 @@ namespace Sim.View.Views
                     return null;
                 case "grantAtRisk":
                     return last.Rows[Health].Needs > 0 && (t.Unpaid[Health] > 0 || t.Condition[Health] < n.Threshold) ? new long[] { Health } : null;
+                case "roadDue": // spec 039 §3.2: a season ahead, the road whose resurfacing is on the next close
+                    for (int road = 0; road < RoadWayRules.Count(sim); road++)
+                        if (RoadWayRules.RenewalOn(sim, road)) return new long[] { road, RoadWayRules.RenewalCost(sim, road) };
+                    return null;
                 case "thinBalance":
                 {
                     long due = TreasuryRules.Forecast(sim).Due;
@@ -285,6 +289,7 @@ namespace Sim.View.Views
                 case "policyPaused": return s.Get(key, "policy", PolicySheet.Name(ctx, (int)n[0]), "cost", f.Coins(n[1]));
                 case "grantAtRisk": return s.Get(key);
                 case "thinBalance": return s.Get(key, "cash", f.Coins(n[0]), "due", f.Coins(n[1]));
+                case "roadDue": return s.Get(key, "road", RoadWayViews.Name(ctx, (int)n[0]).ToLowerInvariant(), "cost", f.Coins(n[1]));
                 default: return s.Get(key);
             }
         }

@@ -350,6 +350,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0235 | A pucca house is taxed on 2,40,000 whatever its layout (four bills as flats, one as one family); after a divide the sitting family's rent drops to its flat's, and a conversion never raises a rent |
 | 0236 | Sprint 42 plan check: Rice and mustard oil follow their crop's season; no supermarket orders for Rice; the mill takes your grain up to a daily setting and neither mill takes contracted grain; a main road renewal counts open acres only |
 | 0237 | US-305 as built: the construction firm (a build takes all its mason-days from the pool or none, a cancelled build keeps the firm's pay, one card line about the firm), builders served at the close from the closing season's pool, Build to sell's margin measured, 7 pictures (Preview 15), save schema 32 |
+| 0238 | US-306 as built: the six roads (petition by share and sanction or in full, upkeep and renewal lines in Roads, wear a step a close with a step held while away, *Repair now*, land value and the main road's carting by condition, *Fix the road* as a ninth petition, Preview 13's screens, worn and potholed tiles as ten pictures), save schema 33 |
 
 ## Current status
 

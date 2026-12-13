@@ -129,6 +129,9 @@ namespace Sim.View.Views
         /// <summary>The district road on the south edge is drawn paved once the link road is built (spec 023 §3.3); lanes stay dirt.</summary>
         public bool Paved { get; internal set; }
 
+        /// <summary>A named road's surface (spec 039 §3.3): 0 dirt or gravel, 1 paved, 2 worn, 3 potholed (a road or a lane acre).</summary>
+        public int Surface { get; internal set; }
+
         /// <summary>The place on a village tile (<c>house</c>, <c>temple</c>, …), else null (spec 010 §3.3).</summary>
         public string Place { get; internal set; }
 
@@ -614,7 +617,7 @@ namespace Sim.View.Views
                 // Every neighbour's parcel for sale shows its sign (spec 010 §3.7); a parcel not for sale grows the season's crop.
                 if (!parcel.Owned && !parcel.BuilderOwned && pdef.ForSale && !vm.Locked && pdef.Tiles[0] == t.Id) vm.ForSaleSign = true;
                 if (pdef.Estate && !vm.Locked && !parcel.Owned && parcel.EstateLease == 0 && pdef.Tiles[0] == t.Id) vm.PlotSign = true;
-                if (t.Terrain == Terrain.Lane) vm.LaneBuilt = Sim.Core.Town.LaneRules.BuiltLane(sim, t.Id);
+                if (t.Terrain == Terrain.Lane) { vm.LaneBuilt = Sim.Core.Town.LaneRules.BuiltLane(sim, t.Id); vm.Surface = Surface(sim, t.Id); vm.Paved = vm.Surface == 1; }
                 if (vm.Kind == TileKind.Unowned && vm.Locked) { vm.Draw = Draw(vm.Id); vm.Neighbour = NeighbourLand.Scrub; } // closed land is plain scrub (spec 025 §3.4)
                 else if (vm.Kind == TileKind.Unowned && pdef.Opens != null)
                 {
@@ -625,7 +628,7 @@ namespace Sim.View.Views
                 }
                 else if (vm.Kind == TileKind.Unowned) Neighbour(vm, defs.Map, t.ParcelId, !pdef.ForSale, map.Season);
                 if (parcel.BuilderOwned) { vm.Neighbour = NeighbourLand.Fallow; vm.NeighbourCrop = null; vm.TubeWell = false; vm.Haystack = false; } // builders' homes stand on bare ground (spec 024 §3.3)
-                if (vm.Kind == TileKind.Road) { vm.RoadLinks = RoadLinks(land, defs.Map, t.Id); vm.Paved = map.RoadPaved && Sim.Core.People.LeaseRules.IsDistrictRoad(sim, t.Id); }
+                if (vm.Kind == TileKind.Road) { vm.RoadLinks = RoadLinks(land, defs.Map, t.Id); vm.Surface = Surface(sim, t.Id); vm.Paved = vm.Surface == 1 || (vm.Surface == 0 && map.RoadPaved && Sim.Core.People.LeaseRules.IsDistrictRoad(sim, t.Id) && !Sim.Core.Town.RoadWayRules.On(sim)); }
                 if (places.TryGetValue(t.Id, out string place)) { vm.Place = place; vm.PlaceId = placeIds[t.Id]; vm.Variant = (vm.X + vm.Y) % 2; }
                 if (vm.Kind == TileKind.Yard) { map.HomeX += vm.X; map.HomeY += vm.Y; yards++; }
                 Crop crop = sim.State.Farm.CropOn(t.Id);
@@ -944,6 +947,20 @@ namespace Sim.View.Views
                 case 1: return k == 0 ? "lentils" : null;
                 case 2: return soil == "sandy" ? "maize" : k != 2 ? "rice" : k6 == 2 ? "maize" : null;
                 default: return k == 1 ? "potato" : "wheat";
+            }
+        }
+
+        /// <summary>How a named road's acre is drawn: 1 paved, 2 worn, 3 potholed, else 0 (dirt; a paved road worn all the way down is gravel, drawn as the dirt road).</summary>
+        private static int Surface(Simulation sim, int tile)
+        {
+            int road = Sim.Core.Town.RoadWayRules.OfTile(sim, tile);
+            if (road < 0 || !Sim.Core.Town.RoadWayRules.Paved(sim, road)) return 0;
+            switch (Sim.Core.Town.RoadWayRules.Condition(sim, road))
+            {
+                case Sim.Core.Definitions.RoadCondition.Paved: return 1;
+                case Sim.Core.Definitions.RoadCondition.Worn: return 2;
+                case Sim.Core.Definitions.RoadCondition.Potholed: return 3;
+                default: return 0;
             }
         }
 

@@ -5131,6 +5131,7 @@
   "advisor.note.serviceLow": "{dept} is running at {service}. A service not paid for wears down, half the gap each season.",
   "advisor.note.policyPaused": "{policy} is paused: its department couldn't pay the {cost} at the last close. It starts again at the first close that pays it in full.",
   "advisor.note.grantAtRisk": "The doctor's pay is short, or Health is running low. If the doctor leaves, the clinic shuts and the district stops the tied grant.",
+  "advisor.note.roadDue": "The {road} needs resurfacing at the next close: {cost} is on the Roads budget. Left unpaid, it wears down a step.",
   "advisor.note.thinBalance": "The town holds {cash} and the next close needs {due}, with no tax or gift coming in to make up the gap.",
   "reject.UnknownAdvisorNote": "There is no such advisor note.",
   "event.FieldSeasonClosed": "A field's season came to an end.",

@@ -147,5 +147,46 @@ namespace Sim.View.Tests
             Assert.That(RoadWayViews.Name(ctx, Farm), Is.EqualTo("Farm road"));
             Assert.That(ctx.Strings.Get("away.roadWornRenewal", "road", "Farm road", "state", ctx.Strings.Get("road.condition.1")), Does.Contain("Farm road").And.Contain("renewal").And.Contain("worn"));
         }
+
+        // Spec 039 §12 (Preview 16, option A): the worn and potholed road tiles, five shapes each, are rendered at 8x and in the game's folder.
+        [Test]
+        public void RoadTilePicturesAreRendered()
+        {
+            var wanted = new System.Collections.Generic.List<string>();
+            foreach (string state in new[] { "worn", "potholed" })
+                foreach (int links in new[] { 3, 4, 8, 11, 12 }) wanted.Add("ground_" + state + "_" + links);
+            var ppu = CropArtTests.PpuByName();
+            Assert.That(wanted.Where(n => !ppu.ContainsKey(n)), Is.Empty, "rendered");
+            Assert.That(wanted.Where(n => ppu.ContainsKey(n) && ppu[n] < 1056), Is.Empty, "at 8x");
+            Assert.That(wanted.Where(n => !System.IO.File.Exists(System.IO.Path.Combine(ViewKit.RepoRoot, "unity", "FarmToCity", "Assets", "Resources", "Art", "Blender", n + ".png"))), Is.Empty, "its file is there");
+        }
+
+        // The map draws a road acre by its condition: paved, worn, potholed; a paved road worn down to gravel is the dirt road again.
+        [Test]
+        public void MapSurface()
+        {
+            Simulation sim = Start();
+            Paved(sim, Farm);
+            int tile = TileOf(sim, Farm);
+            TileVm Of() { return MapView.Build(ViewKit2.Context(sim)).Tiles[tile]; }
+            Assert.That(Of().Surface, Is.EqualTo(1));
+            RoadWayRules.Of(sim, Farm).Condition = (int)RoadCondition.Worn; Assert.That(Of().Surface, Is.EqualTo(2));
+            RoadWayRules.Of(sim, Farm).Condition = (int)RoadCondition.Potholed; Assert.That(Of().Surface, Is.EqualTo(3));
+            RoadWayRules.Of(sim, Farm).Condition = (int)RoadCondition.Gravel; Assert.That(Of().Surface, Is.EqualTo(0));
+            Assert.That(MapView.Build(ViewKit2.Context(sim)).Tiles[TileOf(sim, Village)].Surface, Is.EqualTo(0), "never paved: dirt");
+        }
+
+        // Spec 039 §3.2: a season ahead the town planner says which road is due.
+        [Test]
+        public void PlannerWarnsASeasonAhead()
+        {
+            Simulation sim = Start();
+            Paved(sim, Farm);
+            Assert.That(RoadWayRules.RenewalOn(sim, Farm), Is.False);
+            typeof(RoadWayState).GetProperty("RenewalDue").GetSetMethod(true).Invoke(RoadWayRules.Of(sim, Farm), new object[] { sim.Period + 1 });
+            ViewContext ctx = ViewKit2.Context(sim);
+            Assert.That(RoadWayRules.RenewalOn(sim, Farm), Is.True);
+            Assert.That(ctx.Strings.Get("advisor.note.roadDue", "road", "farm road", "cost", ctx.Fmt.Coins(RoadWayRules.RenewalCost(sim, Farm))), Does.Contain("farm road").And.Contain("next close"));
+        }
     }
 }
