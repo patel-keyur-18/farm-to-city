@@ -69,12 +69,13 @@ Two events in spec 027's closed list, under its engine: one roll at 6:00, at mos
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | Hotel | A business of the Town on a **commercial** parcel, its own books, three sizes by enlarging: **8, 16, 24 rooms** with **4, 8, 12** posts (the crew rule, spec 038 §3.1) and a head (manager, or you) | building and equipment set by the economy model; the smallest about 3,60,000 together |
-| Guests | **Highway travellers who stop**: about **40 a day** while the main road is paved (× the main road's bus factor: 1, 0.85, 0.7, 0.55, spec 039 §3.3), chosen by price, stars and the wait against the town's **dharamshala** (a fixed rival: 250 a night, no stars). A guest needs a room for a night | 40 a day |
+| Time scale (G12, owner 2026-12-13) | A season is 4 real days but pays 90 days of wages and costs, so **one game day stands for about 22 nights of stays**, as the rice mill's 20 t a day stands for 22 days of grinding (spec 038 §3.3). A room sells up to **22 nights a game day (90 a season)**; rates stay real. The sheet says *nights sold this season* and a *Why?* explains the scale | 90 nights a season |
+| Guests | **Highway travellers who stop**: about **40 a night** (so about 900 a game day) while the main road is paved (× the main road's bus factor: 1, 0.85, 0.7, 0.55, spec 039 §3.3), chosen by price, stars and the wait against the town's **dharamshala** (a fixed rival: 250 a night, no stars). A guest needs a room for a night | 40 a night |
 | Rates | Three presets a night: **400, 600, 900** | 600 |
 | Stars | Spec 017's stars by the rate against the reference, the wait and the head's skill | |
 | Spending | Each guest eats a meal at your restaurant if you have one (spec 028 §3.7) and spends a little in the shops | |
 | Tourism promotion | The **seventh policy**, a line in the Policies department: **8,000** a season; travellers **+60%**; while it runs, the acres within the centre's reach lose **2 happiness points** (crowding); it never pays your own businesses; works with no hotel too (the shops and the restaurant take the travellers) | lag 1 season, repeal wait as the others |
-| Target | Hired head, at the usual rate: 20,000 to 60,000 a season for 8 rooms | measured on 200 seeds |
+| Target | Hired head, at the usual rate: 20,000 to 60,000 a season for 8 rooms (720 room-nights a season at about 65% full, 600 a night: about 2.8 lakh a season in rooms against about 1.1 lakh in wages and 40,000 in other costs; the economy model sets the default rate and the dharamshala's share so the median lands in the band) | measured on 200 seeds |
 | Shown | The hotel's sheet (rooms, nights sold, rate, stars, guests, books); the policy's sheet with what it brings (travellers, spending) against what it costs (the line, the crowding) | |
 
 ### 3.5 The dairy farm (G5, US-320)
@@ -85,10 +86,10 @@ A new business, separate from your own two-shed herd (ADR 0136 §3: that herd's 
 | --- | --- | --- |
 | Kind | `dairy_farm`, on an **agricultural** field of yours (spec 036 §3.2), own books (spec 016), from the Town | |
 | Sheds | Sizes by enlarging: **1, 2 or 3 sheds** of 4 animals each (up to **12**), each shed built with materials and masons like any building | a shed set by the economy model, about 1,50,000 with its animals |
-| Animals | Buffaloes or cows, as spec 012: bought at the fair at the animal's price; milk a day by spec 012's average per lactation (a buffalo about 8 litres) | |
+| Animals | Buffaloes or cows, as spec 012: bought at the fair at the animal's price; milk by spec 012's average per lactation: a buffalo about 8 litres a real day, which is **182 litres a game day** (one game day stands for 22.8 real days of the animals, ADR 0060), so four buffaloes give about 730 litres a game day while lactating (13 of every 18 days) and about 1.2 lakh of milk a season at the co-op price | |
 | Staff | A **herdsman** as the head (hired from the board, or you) and **2, 3 or 4 milkers** (the crew rule, spec 038 §3.1) by size | head 30,000, post 18,000 |
 | Feed | Bought each day at market price (green fodder, straw, feed); no fields of the farm are tied to it | |
-| Sales | Milk to the **co-op by fat**, to **your own dairy** at the co-op price + 2, or to the trader, whichever pays most that day (as spec 016's dairy chooses its milk) | |
+| Sales | Each morning the farm's milk goes **first to your own tea stall** at the co-op price (ADR 0091), then to **your own dairy** at the co-op price + 2 up to what it processes (spec 016), and the rest to the **co-op by fat**; the trader buys no milk (`traderBuyPerDay` 0) | |
 | Targets | A hired herdsman, at the usual prices: 25,000 to 70,000 a season for four animals; payback 8 to 14 seasons | measured on 200 seeds |
 | Not here | Breed improvement is §3.10; your own herd keeps its two sheds | |
 
@@ -293,6 +294,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G9 Tractor hire and a cold store (2026-12-13) | A: two separate businesses with own books: tractor hire (1–3 tractors of 6,00,000, a driver each, a rate around 550 an acre, first claim on neighbours' acres) and a cold store in the mandi town (10, 20, 40 t, stored at cost for you, the spare let at 1.20 a kg a season); either can be cut |
 | G10 Sharecropping and breed improvement (2026-12-13) | A: both, small: a field given to a jobless townsperson on a 40% share (they pay inputs, a failed crop pays you nothing) and artificial insemination at 600 a cow with a 55% chance, a kept heifer inheriting her mother's breed step plus one up to five, +8% milk a step |
 | G11 Pensions and strikes (2026-12-13) | A: the provident fund as the fifth benefit (6% of the wage into a fund growing 1.5% a season, motivation +0.05, loyalty ×0.8, a pension over 10 seasons at retirement) and a town-wide strike when two or more of your places have a refused association demand (2 days, Settle at +8% or Wait it out), under the mercy rules |
+| G12 Time scale of the hotel and the dairy farm (2026-12-13, from the sprint review, ADR 0239) | A: one game day stands for about 22 nights of stays (a room sells up to 90 nights a season at real rates, travellers 40 a night); a buffalo gives 182 litres a game day (ADR 0060); the farm's milk goes to your tea stall, your dairy, then the co-op (the trader buys none) |
 
 **Open:** none. Approved by the owner (2026-12-13).
 
