@@ -138,13 +138,13 @@ Two separate businesses, each with its own books; either can be cut alone.
 | Rule | Tractor hire | Cold store |
 | --- | --- | --- |
 | Kind | `tractor_hire`, on an **agricultural** or industrial yard of yours, from the Town | `cold_store`, in the **mandi town** (off the map, like the godown, spec 013 §3.4), from the Town |
-| Size | **1, 2 or 3** tractors by enlarging (6,00,000 each, bought by the business, 60-season life, spec 013 §3.2's price and wear) | **10, 20 or 40 tonnes** (6,00,000 for 20 t) |
-| Staff | A hired **driver** a tractor (the crew rule): 24,000 a season | One **keeper**: 24,000 a season |
-| Running cost | Diesel and repairs as spec 013 §3.2 (a tractor's day) | Power **4,000** a season |
-| Work, price | **8 acres a day** a tractor for neighbours; a rate you set by three presets around **550** an acre (80% of the day's hire is your own tractor's rule, ADR 0137) | Your farm stores at **cost** (no rent); spare space is let to townspeople and traders at **1.20 a kg a season** with a tenant chance like the godown's |
-| Demand | The neighbours' acres to plough or sow each season, shared with your own tractor's hiring out (ADR 0137): the business has **first claim** | Tenants as the godown's (chance 0.8 of a full letting) |
+| Size | **One** tractor (6,00,000, bought by the business, 60-season life, spec 013 §3.2's price and wear): the valley's neighbour work keeps one busy and no more (G13) | **10, 20 or 40 tonnes** (6,00,000 for 20 t) |
+| Staff | A hired **driver** (the crew rule): 24,000 a season | **None**: the store is run by its power and a part-time attendant (in the running cost) |
+| Running cost | Diesel (about 60 an acre-pass) and repairs as spec 013 §3.2 | Power and the attendant **8,000** a season for 20 t (4,000 and 16,000 for 10 t and 40 t) |
+| Work, price | A rate you set by three presets around **900** an acre-pass (a real custom-hire rate; ADR 0137's 80% of a day's hire is the rule for your own spare-time tractor, not for this business); it does as many passes as the neighbours need in a season, at most **8 acres a real day (about 720 acre-passes a season, one game day standing for 22 days)**, so the work, not the machine, is the limit | Your farm stores at **cost** (no rent: it saves the 1.00 a kg you would pay); spare space is let to townspeople and traders at **1.00 a kg a season**, the town's own cold-store rate (ADR 0134), with a tenant chance like the godown's |
+| Demand | The neighbours' **farm acres** (the not-for-sale fields and farmsteads, counted at the Town as they are) × **2 passes** a season (about 120 passes in the first valley), shared with your own tractor's hiring out (ADR 0137): the business has **first claim**; the passes fall as builders buy neighbours' fields | Tenants as the godown's (chance 0.8 of a full letting) |
 | Keeps | | As ADR 0134: potato a tenth of its spoilage, fruit a quarter |
-| Target | Payback **12 to 20 seasons** hired; a fleet kept busy is what pays, a single tractor never does (ADR 0137) | Payback **15 to 25 seasons**; saves your rent (20 t at 1.00 a kg = 20,000 a season) and earns letting |
+| Target | Hired, profit about **55,000** a season (about 1 lakh of fees against the driver 24,000, wear 19,000, diesel about 7,000), payback **8 to 14 seasons**; measured on 200 seeds | Payback **15 to 25 seasons**; saves your rent (20 t at 1.00 a kg = 20,000 a season) and earns about 19,000 from letting, against 8,000 running cost |
 | Cut first | Both are Could stories | |
 
 ### 3.10 Sharecropping and breed improvement (G10, US-334)
@@ -193,7 +193,7 @@ Two separate businesses, each with its own books; either can be cut alone.
 | Entity | Field |
 | --- | --- |
 | `TownshipState` | the flood's and recession's running state in `EventsState`; the embankment, police and fire built bits |
-| `Business` | a hotel's rooms and nights, a dairy farm's herd count, a tractor fleet and day's acres, a cold store's let tonnes, a holding's members |
+| `Business` | a hotel's rooms and nights, a dairy farm's herd count, a tractor's passes this season, a cold store's let tonnes, a holding's members |
 | `CitizensState` | scholarship students (subject, seasons left, bond), a sharecropper's field, workers' provident funds |
 | `LivestockState` | an animal's breed step |
 | `PolicyState` | count 7 |
@@ -295,6 +295,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G10 Sharecropping and breed improvement (2026-12-13) | A: both, small: a field given to a jobless townsperson on a 40% share (they pay inputs, a failed crop pays you nothing) and artificial insemination at 600 a cow with a 55% chance, a kept heifer inheriting her mother's breed step plus one up to five, +8% milk a step |
 | G11 Pensions and strikes (2026-12-13) | A: the provident fund as the fifth benefit (6% of the wage into a fund growing 1.5% a season, motivation +0.05, loyalty ×0.8, a pension over 10 seasons at retirement) and a town-wide strike when two or more of your places have a refused association demand (2 days, Settle at +8% or Wait it out), under the mercy rules |
 | G12 Time scale of the hotel and the dairy farm (2026-12-13, from the sprint review, ADR 0239) | A: one game day stands for about 22 nights of stays (a room sells up to 90 nights a season at real rates, travellers 40 a night); a buffalo gives 182 litres a game day (ADR 0060); the farm's milk goes to your tea stall, your dairy, then the co-op (the trader buys none) |
+| G13 Tractor hire and the cold store, targets (2026-12-13, from the sprint review, ADR 0239) | A: one tractor at 900 an acre-pass over the neighbours' farm acres × 2 passes (profit about 55,000, payback 8–14); the cold store with no keeper, 8,000 running cost and spare space let at the town's 1.00 (payback 15–25) |
 
 **Open:** none. Approved by the owner (2026-12-13).
 
