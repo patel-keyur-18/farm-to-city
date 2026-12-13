@@ -435,6 +435,8 @@
 
 ## Next up
 
+**Spec 042 (industry and pollution) is written and waits for the owner's approval** (2026-12-13; G1 to G6 closed one per message: the plant's four lines, the grid need, one smoke-and-noise rule, the sixth policy, replacing ladders, the river's quality). `docs/specs/042-industry-and-pollution.md`. Spec 043 next.
+
 **US-306 (the six roads) is built and Editor-checked, and waits for the owner's review** (2026-12-13, ADR 0238; Previews 13 and 16 approved, tiles option A; save schema 33; US-305 approved 2026-12-12):
 - **Sim:** `RoadWayRules` (petition by the council's 30% share and a 4-day sanction or in full; the paving a council build of 200 bricks, 8 bags and 3 mason-days an acre; upkeep and renewal lines in Roads, the renewal on the budget a season ahead; wear a step a close, held while you are away and landing at your return; *Repair now*; land value, the main road's carting and the bus and haulage factors by condition; *Fix the road* as a ninth petition).
 - **Screens:** the council hall's list of six roads, a road's sheet (tap any acre of it), the petition and repair cards, Whys, the planner's `roadDue` note, the away rows; ten worn and potholed tiles (14.7 computed MB).
