@@ -130,6 +130,22 @@ Two small shops from the Village, built like the sweet shop (spec 017): a rented
 | Target | Hired, at the usual price: 4,000 to 12,000 a season | Same |
 | Cut first | Both are Could stories: first in line to go if 4A runs over (ADR 0226) | |
 
+### 3.9 Tractor hire and a cold store of your own (G9, US-333)
+
+Two separate businesses, each with its own books; either can be cut alone.
+
+| Rule | Tractor hire | Cold store |
+| --- | --- | --- |
+| Kind | `tractor_hire`, on an **agricultural** or industrial yard of yours, from the Town | `cold_store`, in the **mandi town** (off the map, like the godown, spec 013 §3.4), from the Town |
+| Size | **1, 2 or 3** tractors by enlarging (6,00,000 each, bought by the business, 60-season life, spec 013 §3.5's price and wear) | **10, 20 or 40 tonnes** (6,00,000 for 20 t) |
+| Staff | A hired **driver** a tractor (the crew rule): 24,000 a season | One **keeper**: 24,000 a season |
+| Running cost | Diesel and repairs as spec 013 §3.5 (a tractor's day) | Power **4,000** a season |
+| Work, price | **8 acres a day** a tractor for neighbours; a rate you set by three presets around **550** an acre (80% of the day's hire is your own tractor's rule, ADR 0137) | Your farm stores at **cost** (no rent); spare space is let to townspeople and traders at **1.20 a kg a season** with a tenant chance like the godown's |
+| Demand | The neighbours' acres to plough or sow each season, shared with your own tractor's hiring out (ADR 0137): the business has **first claim** | Tenants as the godown's (chance 0.8 of a full letting) |
+| Keeps | | As ADR 0134: potato a tenth of its spoilage, fruit a quarter |
+| Target | Payback **12 to 20 seasons** hired; a fleet kept busy is what pays, a single tractor never does (ADR 0137) | Payback **15 to 25 seasons**; saves your rent (20 t at 1.00 a kg = 20,000 a season) and earns letting |
+| Cut first | Both are Could stories | |
+
 ## 10. Gaps closed (owner, one per message)
 
 | Gap | Decision |
@@ -142,5 +158,6 @@ Two small shops from the Village, built like the sweet shop (spec 017): a rented
 | G6 The holding (2026-12-13) | A: a general manager who supervises up to four businesses that keep their own workers, applying a manager's style and target at 100%, 90%, 80%, 70%; paid 24,000 and 3% of the group's profit; one holding report |
 | G7 Scholarships (2026-12-13) | A: you sponsor up to 2 secondary graduates a close at 12,000 a season for 3 to 6 seasons (teacher, nurse, engineer, doctor); they study away and return bonded for 8 seasons, filling a teacher's post, a clinic's nurse capacity (100 people), a skilled engineer's job or the private clinic's doctor; a bond broken by an unpaid post is not refunded |
 | G8 The tailor and the carpenter (2026-12-13) | A: two sweet-shop-style shops with real inputs: the tailor buys cloth (a new good, 70 a metre) and takes the clothing share, the carpenter buys timber and takes a new 3% household goods share; hired shopkeepers, price presets, village rivals that never close; Could stories |
+| G9 Tractor hire and a cold store (2026-12-13) | A: two separate businesses with own books: tractor hire (1–3 tractors of 6,00,000, a driver each, a rate around 550 an acre, first claim on neighbours' acres) and a cold store in the mandi town (10, 20, 40 t, stored at cost for you, the spare let at 1.20 a kg a season); either can be cut |
 
-**Open:** G9 tractor hire and a cold store (US-333); G10 sharecropping and breed improvement (US-334); G11 pensions and strikes (US-335).
+**Open:** G10 sharecropping and breed improvement (US-334); G11 pensions and strikes (US-335).
