@@ -74,7 +74,6 @@ Previewed as artifacts that look exactly like the game before any UI code (ADR 0
 | Gap | Decision |
 | --- | --- |
 | G1 What the plant makes (2026-12-13) | A: four lines (chips, cornflakes, fruit pulp, packed milk), each a recipe you switch on or off; the plant runs the lines that pay; sold like the mill's output; three sizes (10, 20, 30 posts) |
-
 | G2 Power (2026-12-13) | A: the plant needs the grid itself (the generator is too small for a factory); with no grid working it is idle that hour, the crew still paid; electricity a kg is a running cost |
 
 **Open:** G3 smoke and noise as one rule; G4 the pollution limits policy; G5 treatment plant, sewage plant and recycling; G6 the river downstream.
