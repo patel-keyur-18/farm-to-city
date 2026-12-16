@@ -113,7 +113,7 @@ From the Town, an office on a **commercial** parcel; buses wait at the bus stand
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | Buses | 1 to 4, each with a driver (crew rule) | price 1,50,000, 48 seasons, upkeep 1.5% a season; driver 27,000 |
-| Routes | You choose which of the six roads the buses serve; each route runs from the bus stand by the main road | |
+| Routes | You tick which of the six roads the buses serve; each route runs from the bus stand by the main road. The fleet's trips are split equally among the ticked roads and each needs **at least 4 a day**: one bus covers up to 4 roads, two cover all 6 (G13). A road's trips are slowed by its own condition | 4 |
 | Trips | 16 a bus a day × §3.3's bus factor (the route's worst road); 40 seats | diesel 100 a trip |
 | Riders | A resident within 2 acres of a served road rides once a day; highway travellers at the stand add 300 a day; capacity caps both | |
 | Fare | Your choice, four presets around **20**; a dearer fare loses riders as shops do (spec 017's rule) | |
@@ -220,6 +220,8 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G10 Who runs the truck company (2026-12-13, Sprint 43 plan check) | A: no head; it runs on its drivers (a dispatcher at 36,000 would make one truck lose about 30,000 a season) |
 | G11 Mandi loads (2026-12-13) | A: your truck takes your farm's mandi loads first, up to 4,000 kg, for one leg's cost instead of the cart hire; the trip is unchanged |
 | G12 What your rate does (2026-12-13) | A: four presets, the dearer the fewer town legs (5, 4, 3, 2 a day for all your trucks); outside work fills the rest; your own businesses pay 0.28 a kg whatever the rate |
+
+| G13 How many roads a bus covers (2026-12-16) | B: you tick roads, each needs at least 4 trips a day, so one bus covers up to 4 and all six need a second bus (one bus on all six would hand every home the benefit for one driver) |
 
 **Notes from the plan check (no owner decision):** the hardware store's haulage line comes with US-316 in Sprint 47 (the store is not built yet), so US-161 charges the mill, kiln and firm; the truck and bus pictures share spec 039's 20 MB with the roads' 14.7 MB, so the sprint's art may take its few extra MB from the 90 MB shared by specs 038 to 044 (ADR 0230 §4).
 
