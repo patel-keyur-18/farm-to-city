@@ -46,6 +46,8 @@ namespace Sim.Core.Tests
             Assert.That(sim.Execute(new SetBusRoads(sim.State.Clock.SimTime, 0b11111)).Accepted, Is.False, "five roads need two buses");
             Assert.That(sim.Execute(new SetBusRoads(sim.State.Clock.SimTime, 0)).Accepted, Is.False);
             Ok(sim, new SetBusRoads(sim.State.Clock.SimTime, 0b1111));
+            TruckKit.PaveAll(sim);
+            Assert.That(BusRules.Trips(sim, 1, 0b0111), Is.EqualTo(16), "three roads share sixteen trips without losing one");
         }
 
         // AC-10: highway travellers and the old village on its lane ride; a day earns each rider the fare and pays each trip's diesel; a dearer fare loses riders; the seats cap them.

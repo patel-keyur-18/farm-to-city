@@ -1054,8 +1054,8 @@ def hoist(o, x, y, h=0.26):
     o.append(box("winch", (0.032, 0.022, 0.018), (x + 0.03, y + 0.01, 0.044), paint("winchRed", 0x9C3A2A), bevel=0.002))
 
 
-def model_truck_depot(stage):
-    """A truck depot on an industrial plot (spec 039 §3.5, US-161): a one-room office, a truck standing in the yard, diesel drums, a signboard with a wheel; being built it is rising walls and scaffolding, no truck."""
+def model_truck_depot(stage, bus=False):
+    """A truck depot on an industrial plot (spec 039 §3.5, US-161), or with bus=True the bus company's office (§3.6, US-307), a bus at its door and a bench: a one-room office, a truck standing in the yard, diesel drums, a signboard with a wheel; being built it is rising walls and scaffolding, no truck."""
     rnd = random.Random(2930)
     o = []
     cy = YARD_CY
@@ -1079,8 +1079,13 @@ def model_truck_depot(stage):
     signboard(o, -0.1, cy - 0.15, 0.06, 0.15, 0.045, 0xD9A62E, 0x2E6B8F, "wheel")
     for sx in (-1, 1):
         o.append(F.rod("signPost", (-0.1 + sx * 0.07, cy - 0.15, 0.03), (-0.1 + sx * 0.07, cy - 0.15, 0.1), 0.0025, F.wood(1), segs=8))
-    o += A.placed(A.model_truck("side"), 0.0, 0.85 / (R.BUILDING_SCALE * R.MILL_SCALE), shift=(0.14, cy - 0.015, 0.012))
-    for k, (dx, dy) in enumerate(((0.0, 0.0), (0.036, 0.006), (0.016, 0.034))):
+    o += A.placed(A.model_bus("side") if bus else A.model_truck("side"), 0.0, (0.78 if bus else 0.85) / (R.BUILDING_SCALE * R.MILL_SCALE), shift=(0.14, cy - 0.015, 0.012))
+    if bus:
+        o.append(box("bench", (0.09, 0.024, 0.008), (-0.21, cy - 0.11, 0.058), F.wood(1), bevel=0.002))
+        o.append(box("benchBack", (0.09, 0.006, 0.03), (-0.21, cy - 0.098, 0.082), F.wood(1), bevel=0.002))
+        for sx in (-1, 1):
+            o.append(box("benchLeg%d" % sx, (0.006, 0.02, 0.026), (-0.21 + sx * 0.038, cy - 0.11, 0.043), F.iron(), bevel=0.001))
+    for k, (dx, dy) in enumerate(() if bus else ((0.0, 0.0), (0.036, 0.006), (0.016, 0.034))):
         o.append(cyl("drum%d" % k, 0.017, 0.017, 0.048, (-0.29 + dx, cy - 0.11 + dy, 0.035 + 0.024), paint("drumRed", 0x9C3A2A), segs=20))
         o.append(cyl("drumRim%d" % k, 0.0175, 0.0175, 0.004, (-0.29 + dx, cy - 0.11 + dy, 0.035 + 0.04), F.iron(), segs=20))
     return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
@@ -1825,8 +1830,10 @@ def install(render, samples, animals, ground, farm):
         sprites["construction_firm%s_building_s" % suffix] = (lambda size=size: lambda: R.refit(model_construction_yard(size, "building"), R.FACINGS["s"]))()
     sprites["truck_company_s"] = lambda: R.refit(model_truck_depot("done"), R.FACINGS["s"])
     sprites["truck_company_building_s"] = lambda: R.refit(model_truck_depot("building"), R.FACINGS["s"])
+    sprites["bus_company_s"] = lambda: R.refit(model_truck_depot("done", True), R.FACINGS["s"])
+    sprites["bus_company_building_s"] = lambda: R.refit(model_truck_depot("building", True), R.FACINGS["s"])
     sprites["house_for_sale_sign"] = lambda: model_for_sale_sign()
-    own = [n for n in sprites if n.startswith("rice_") or n.startswith("construction_firm") or n.startswith("truck_company") or n == "house_for_sale_sign"]
+    own = [n for n in sprites if n.startswith("rice_") or n.startswith("construction_firm") or n.startswith("truck_company") or n.startswith("bus_company") or n == "house_for_sale_sign"]
     sprites["kiln_smoke"] = lambda: smoke("kilnSmoke", KILN_CHIMNEY, R.BUILDING_SCALE * R.MILL_SCALE,
                                           ((0.0, 0.026, 0.026), (0.008, 0.07, 0.036), (0.026, 0.118, 0.047), (0.054, 0.166, 0.056), (0.09, 0.206, 0.06)), 0.42, 190.0, 7)
     sprites["kitchen_smoke"] = lambda: smoke("kitchenSmoke", RESTAURANT_CHIMNEY, R.BUILDING_SCALE * R.VILLAGE_SCALE,

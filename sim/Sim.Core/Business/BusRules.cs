@@ -94,10 +94,10 @@ namespace Sim.Core.Business
         {
             int ticked = Ticked(roads);
             if (ticked == 0) return 0;
-            long each = buses * Def(sim).TripsPerBus / ticked, run = 0;
+            Fixed factors = Fixed.Zero;
             for (int i = 0; i < RoadWayRules.Count(sim); i++)
-                if (Has(roads, i)) run += (RoadWayRules.BusFactor(sim, i) * Fixed.FromInt((int)each)).FloorToLong();
-            return run;
+                if (Has(roads, i)) factors += RoadWayRules.BusFactor(sim, i);
+            return (factors * Fixed.FromInt(buses * Def(sim).TripsPerBus) / Fixed.FromInt(ticked)).FloorToLong(); // summed first: three roads lose no trip
         }
 
         private static int HomeTile(Simulation sim, Household x)

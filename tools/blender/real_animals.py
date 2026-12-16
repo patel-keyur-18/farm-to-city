@@ -600,6 +600,43 @@ def model_truck(facing):
     return placed(o, 0.0 if facing == "front" else -90.0, VEHICLE_SCALE)
 
 
+def model_bus(facing):
+    """The town bus (spec 039 §3.6, US-307): a red body with a cream window band, a roof rack of luggage, the door at the front left."""
+    red, cream = paint("busRed", 0xA8321E), paint("busCream", 0xE8DCB8)
+    dark, black = steel("truckFrame", 0x2B2826, 0.55), surface("truckBlack", 0x151414, rough=0.6)
+    chrome, lamp = steel("truckChrome", 0xC4C8CA, 0.25), surface("lampLens", 0xEDE6C0, rough=0.08, metal=0.2)
+    rim = steel("truckRim", 0xB4AC9C, 0.45)
+    o = [slab("chassis", (0.160, 0.560, 0.026), (0, 0.000, 0.066), dark, 0.004),
+         slab("skirt", (0.214, 0.556, 0.074), (0, 0.000, 0.106), red, 0.018),
+         slab("band", (0.210, 0.548, 0.078), (0, 0.000, 0.180), cream, 0.014),
+         slab("roof", (0.206, 0.540, 0.024), (0, 0.000, 0.228), red, 0.012),
+         slab("stripe", (0.217, 0.552, 0.008), (0, 0.000, 0.140), cream, 0.001),
+         slab("screen", (0.180, 0.006, 0.070), (0, -0.2755, 0.180), glass(), 0.005),
+         slab("screenPost", (0.008, 0.007, 0.072), (0, -0.2762, 0.180), cream, 0.001),
+         slab("rearWindow", (0.150, 0.006, 0.050), (0, 0.2755, 0.184), glass(), 0.005),
+         slab("grille", (0.110, 0.006, 0.030), (0, -0.2785, 0.108), black, 0.003),
+         slab("bumper", (0.218, 0.016, 0.020), (0, -0.281, 0.076), chrome, 0.006),
+         slab("bumperBack", (0.218, 0.014, 0.020), (0, 0.280, 0.076), chrome, 0.006),
+         slab("board", (0.090, 0.006, 0.022), (0, -0.2745, 0.231), black, 0.002)]
+    for s in (-1, 1):
+        for i in range(6):
+            o.append(slab("window%d_%d" % (s > 0, i), (0.004, 0.062, 0.052), (s * 0.1058, -0.165 + i * 0.076, 0.186), glass(), 0.006))
+        o.append(P.obj("lamp%d" % s, [P.ball((s * 0.078, -0.279, 0.108), 0.012, 0.007, 0.012)], lamp))
+        o.append(P.obj("tailLamp%d" % s, [P.ball((s * 0.082, 0.279, 0.112), 0.008, 0.004, 0.010)], paint("tailRed", 0xD83A1E)))
+        o.append(rod("mirrorArm%d" % s, [(s * 0.104, -0.262, 0.200), (s * 0.122, -0.276, 0.202)], 0.0022, black))
+        o.append(slab("mirror%d" % s, (0.008, 0.005, 0.030), (s * 0.124, -0.278, 0.196), black, 0.002))
+        o.append(rod("rail%d" % s, [(s * 0.088, -0.190, 0.256), (s * 0.088, 0.200, 0.256)], 0.003, chrome))
+        for j, y in enumerate((-0.180, 0.170)):
+            o += wheel("wheel%d%d" % (s > 0, j), s * 0.100, y, 0.044, 0.034, rim)
+            o.append(fender("guard%d%d" % (s > 0, j), s * 0.100, y, 0.044, 0.053, 0.036, 20, 160, red))
+        for y in (-0.190, 0.005, 0.200):
+            o.append(rod("post%d%.2f" % (s > 0, y), [(s * 0.088, y, 0.240), (s * 0.088, y, 0.256)], 0.0025, chrome))
+    o.append(slab("door", (0.004, 0.062, 0.138), (-0.1075, -0.232, 0.144), black, 0.002))
+    o.append(slab("doorGlass", (0.003, 0.048, 0.060), (-0.1095, -0.232, 0.182), glass(), 0.003))
+    o += sacks("busRoof", ((-0.035, -0.090, 0.262, 0.2), (0.038, -0.050, 0.262, -0.15), (-0.030, 0.070, 0.262, 1.5), (0.034, 0.110, 0.262, 0.1)), 0.86)
+    return placed(o, 0.0 if facing == "front" else -90.0, VEHICLE_SCALE)
+
+
 def model_van(facing):
     """The supermarket's small delivery van: white, a green stripe and a yellow crate sign."""
     body, green, yellow = paint("vanBody", 0xE4E1D8), paint("vanStripe", 0x1E7C46), paint("signYellow", 0xE3B02C)
@@ -660,5 +697,6 @@ def install(render, samples, people):
     sprites["tractor_trolley"] = lambda: model_tractor("trolley")
     for facing in ("front", "back"):
         sprites["truck_" + facing] = (lambda f=facing: (lambda: model_truck(f)))()
+        sprites["bus_" + facing] = (lambda f=facing: (lambda: model_bus(f)))()
         sprites["van_" + facing] = (lambda f=facing: (lambda: model_van(f)))()
     return sprites
