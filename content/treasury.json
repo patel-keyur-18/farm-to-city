@@ -14,8 +14,14 @@
   "giftMinimum": 1000,
   "retainSeasons": 8,
   "taxes": {
-    "house": { "rate": 0.016, "max": 0.024, "maxShareOfRent": 0.15 },
-    "business": { "rate": 0.10, "max": 0.20 },
+    "house": { "rate": 0.016, "maxShareOfRent": 0.15 },
+    "business": { "rate": 0.10 },
+    "market": { "era": "town", "rate": 0 },
+    "ceilings": {
+      "hostile":    { "house": 0.020, "business": 0.15, "market": 0.015 },
+      "neutral":    { "house": 0.024, "business": 0.20, "market": 0.020 },
+      "supportive": { "house": 0.030, "business": 0.25, "market": 0.025 }
+    },
     "referenceProfit": { "grocer": 15000, "village_tea": 7000, "newcomer": 5000 }
   },
   "policies": {

@@ -502,6 +502,9 @@ namespace Sim.Core.Business
                 weighted += attraction[i] * PriceFactor(open[i]);
             }
             Fixed mean = weighted / sum;
+            // The market fee is part of what a shopper pays, at every stall alike (spec 040 §3.6): it lowers what is bought, not who is picked. Daily staples are free of it.
+            Fixed fee = kind != ShopKind.Grocery && sim.State.Treasury != null ? sim.State.Treasury.MarketRate : Fixed.Zero;
+            if (fee > Fixed.Zero) mean *= Fixed.One + fee;
             long total = mean == Fixed.One ? demand : Fixed.Pow(Fixed.One / mean, Defs(sim).Kind(kind).Elasticity).MulRatio(demand, 1).RoundToLong();
 
             // Shares by attraction, the remainder to the first; a shop that can't take its share passes the rest to those still serving.
@@ -556,6 +559,7 @@ namespace Sim.Core.Business
                 {
                     long sold = Sell(sim, o.B, kind, good, got[i]);
                     o.Amount += sold;
+                    if (fee > Fixed.Zero) o.B.FeeHeld += Sim.Core.Finance.Money.MulRate(sold, fee); // paid on top of the price: never your sales
                     if (g == ShopGroup.Town) o.TownAmount += sold;
                     if (g == ShopGroup.Town && kind == ShopKind.Veg) s.TownToday[good] += got[i];
                 }

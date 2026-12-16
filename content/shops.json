@@ -34,5 +34,6 @@
   ],
   "newcomers": { "gap": 0.8, "chance": 0.5, "exitShare": 0.1, "exitSeasons": 2, "stars": 2.5, "quality": "standard", "cartPlace": "tea_stall", "cartMetres": 100 },
   "reaction": { "step": 0.05, "floor": 0.85, "change": 0.3333 },
+  "referenceSales": { "grocer": 180000, "village_tea": 90000, "newcomer": 70000 },
   "chakki": { "metres": 1500, "quality": "good", "stars": 3 }
 }

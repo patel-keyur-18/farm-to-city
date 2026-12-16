@@ -438,7 +438,7 @@ namespace Sim.View.Views
 
         private static readonly Account[] IncomeAccounts =
         {
-            Account.StartUpGrant, Account.GrantUntied, Account.GrantTied, Account.PitchRents, Account.HouseTaxIncome, Account.BusinessTaxIncome, Account.Fees, Account.LandUseFees, Account.GiftsFromFounder,
+            Account.StartUpGrant, Account.GrantUntied, Account.GrantTied, Account.PitchRents, Account.HouseTaxIncome, Account.BusinessTaxIncome, Account.MarketFeeIncome, Account.Fees, Account.LandUseFees, Account.GiftsFromFounder,
         };
 
         private static void CashRows(ViewContext ctx, SheetVm vm, TreasuryReport r, TreasuryReport last, string lastName)

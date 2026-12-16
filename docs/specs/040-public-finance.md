@@ -109,10 +109,10 @@ A fee on goods sold, as Indian market committees charge (towns levy no sales tax
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | Rate | On *Taxes and policies*, from the next season, as spec 022 §3.4 | **0%**, 0–2% (§3.8's ceilings) |
-| Base | Sales to households: your vegetable stall, tea stall, sweet shop, restaurant and kirana. Never sales to the trader, the mill or between businesses | |
+| Base | Sales to households at your vegetable stall, tea stall, sweet shop and restaurant. **Daily staples are free**: your kirana and the village grocer's groceries pay nothing. Never sales to the trader, the mill or between businesses | |
 | Who pays | The shopper: the price is your price × (1 + rate), and its *Why?* says so. Buyers answer it by each kind of shop's own price response (spec 017 §3.2), as to any dearer price; it is no part of your stars or of which shop they pick | 2% fee: about 1% fewer vegetables, 1.6% fewer cups, 2.4% fewer sweets |
-| Your books | The fee is never your sales: it is held as *Tax owed to the town* and paid at the close (carried if short, spec 022 §3.2) | |
-| The village's shops | They keep no books: each pays rate × its reference sales (as spec 022's reference profit) | `referenceSales` in `shops.json` |
+| Your books | The fee is never your sales and never your cash: it is counted beside each shop and reaches the town at its close, or when the shop is closed or sold, so it can't be short. The office collects its share, as of every tax | |
+| The village's shops | They keep no books: each pays rate × its reference sales a season (as spec 022's reference profit): the grocer's vegetables, the village tea stall, each newcomer's cart | grocer 1,80,000; tea stall 90,000; newcomer 70,000, indexed |
 | Treasury | *Market fees* income, one row a payer; own income in the rating | |
 
 ### 3.7 Town bonds for you (G7, US-163)
@@ -158,7 +158,7 @@ A fee on goods sold, as Indian market committees charge (towns levy no sales tax
 | | `ceilings` (by mood) | §3.8 |
 | `treasury.json` `works` | `highway_junction` (cost, life) | 4,80,000; 100 seasons |
 | `township.json` | `highway` (days, terminalFee) | 8; 12,000 |
-| `shops.json` | `referenceSales` | set by the bots |
+| `shops.json` | `referenceSales` | grocer 1,80,000; village_tea 90,000; newcomer 70,000 |
 
 **State** (the next free save schema, hashed once used; one migration and fixture):
 
@@ -260,6 +260,7 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | G10 A treasury that never needs to borrow (2026-12-16, Sprint 43 plan check) | A: grants wait while the town holds more than a year's income (a bot-played town had piled up about 16 lakh at year-zero prices, more than every work in the game together) |
 | G11 How high the market fee can go (2026-12-16, US-308 plan check) | A: 0–2% (ceilings: hostile 1.5%, neutral 2%, supportive 2.5%). Measured in a bot-played town, 4% raised about 52,000 a season on 13,00,000 of shopping, more than house and business tax together (about 32,000), against §9 |
 | G12 How much fewer is sold (2026-12-16) | A: the game's existing price response per kind of shop, not a flat share; `demandElasticity` is dropped |
+| G13 Daily staples (2026-12-16) | A: free of the fee for everyone (kirana and the grocer's groceries); a 2% fee then raises about 26,000 a season in a grown town, under house and business tax together |
 
 **Sprint 43 plan check (2026-12-16):** measured regular income about 97,000 a season at year-zero prices (grants about 77,000 of it), close to §9's 1,20,000, so the junction's cost, the fee and the limit stand. Loans in Sprint 43 are for the water tower, drains or the grid (the only works of 1,00,000 or more until US-309's junction in Sprint 44).
 

@@ -152,6 +152,8 @@ namespace Sim.Core.Finance
         PitchRents = 4630,
         HouseTaxIncome = 4640,
         BusinessTaxIncome = 4650,
+        /// <summary>The town's market fees on shop sales (spec 040 §3.6).</summary>
+        MarketFeeIncome = 4655,
 
         /// <summary>Permit fees (spec 024).</summary>
         Fees = 4660,
@@ -214,7 +216,7 @@ namespace Sim.Core.Finance
             Account.NameChanges, // spec 034 (save schema 26)
             Account.Weddings, // spec 035 (save schema 28)
             Account.LandUseFees, // spec 036 (save schema 30)
-            Account.TownBondReserve, Account.TownLoans, Account.TownBonds, Account.DistrictAdvance, Account.TownInterest, // spec 040 (save schema 34)
+            Account.TownBondReserve, Account.TownLoans, Account.TownBonds, Account.DistrictAdvance, Account.TownInterest, Account.MarketFeeIncome, // spec 040 (save schema 34)
         };
 
         /// <summary>
@@ -246,7 +248,7 @@ namespace Sim.Core.Finance
                 case Account.NameChanges: return 26;
                 case Account.Weddings: return 28;
                 case Account.LandUseFees: return 30;
-                case Account.TownBondReserve: case Account.TownLoans: case Account.TownBonds: case Account.DistrictAdvance: case Account.TownInterest: return 34;
+                case Account.TownBondReserve: case Account.TownLoans: case Account.TownBonds: case Account.DistrictAdvance: case Account.TownInterest: case Account.MarketFeeIncome: return 34;
                 default: return 0;
             }
         }

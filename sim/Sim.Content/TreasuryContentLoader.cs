@@ -44,7 +44,7 @@ namespace Sim.Content
             if (gift < 1) throw new ContentException(Join(root, "giftMinimum"), "must be at least 1 coin hundredth");
             int retain = BoundedInt(o, root, "retainSeasons", 4, 16);
 
-            TaxDef taxes = LoadTaxes(Object(Required(o, root, "taxes"), Join(root, "taxes")), Join(root, "taxes"));
+            TaxDef taxes = LoadTaxes(Object(Required(o, root, "taxes"), Join(root, "taxes")), Join(root, "taxes"), onboarding);
 
             PolicyDefs policies = LoadPolicies(Object(Required(o, root, "policies"), Join(root, "policies")), Join(root, "policies"));
 
@@ -224,22 +224,40 @@ namespace Sim.Content
                 Bounded(blocks[4], r, "cap", "0", "0.1"), Coins(blocks[4], r, "officer"));
         }
 
-        private static TaxDef LoadTaxes(JObject t, string p)
+        private static TaxDef LoadTaxes(JObject t, string p, OnboardingDefs onboarding)
         {
-            OnlyFields(t, p, "house", "business", "referenceProfit"); // your home is assessed at its step's value (buildings.founderHome, US-290)
+            OnlyFields(t, p, "house", "business", "market", "ceilings", "referenceProfit"); // your home is assessed at its step's value (buildings.founderHome, US-290)
             JObject h = Object(Required(t, p, "house"), Join(p, "house"));
-            OnlyFields(h, Join(p, "house"), "rate", "max", "maxShareOfRent");
+            OnlyFields(h, Join(p, "house"), "rate", "maxShareOfRent");
             JObject b = Object(Required(t, p, "business"), Join(p, "business"));
-            OnlyFields(b, Join(p, "business"), "rate", "max");
-            Fixed hMax = Bounded(h, Join(p, "house"), "max", "0", "0.1"), hRate = Bounded(h, Join(p, "house"), "rate", "0", "0.1");
-            if (hRate > hMax) throw new ContentException(Join(Join(p, "house"), "rate"), "the default rate is above the bound");
-            Fixed bMax = Bounded(b, Join(p, "business"), "max", "0", "0.5"), bRate = Bounded(b, Join(p, "business"), "rate", "0", "0.5");
-            if (bRate > bMax) throw new ContentException(Join(Join(p, "business"), "rate"), "the default rate is above the bound");
+            OnlyFields(b, Join(p, "business"), "rate");
+            string mp = Join(p, "market"), cp = Join(p, "ceilings");
+            JObject m = Object(Required(t, p, "market"), mp);
+            OnlyFields(m, mp, "era", "rate");
+            string marketEra = String(Required(m, mp, "era"), Join(mp, "era"));
+            int era = 0;
+            while (era < onboarding.Eras.Count && onboarding.Eras[era].Id != marketEra) era++;
+            if (era == onboarding.Eras.Count) throw new ContentException(Join(mp, "era"), "unknown era '" + marketEra + "'");
+            JObject c = Object(Required(t, p, "ceilings"), cp);
+            string[] moods = { "hostile", "neutral", "supportive" };
+            OnlyFields(c, cp, moods);
+            var ceilings = new Fixed[moods.Length][];
+            for (int i = 0; i < moods.Length; i++)
+            {
+                string ip = Join(cp, moods[i]);
+                JObject x = Object(Required(c, cp, moods[i]), ip);
+                OnlyFields(x, ip, "house", "business", "market");
+                ceilings[i] = new[] { Bounded(x, ip, "house", "0", "0.1"), Bounded(x, ip, "business", "0", "0.5"), Bounded(x, ip, "market", "0", "0.1") };
+            }
+            Fixed hRate = Bounded(h, Join(p, "house"), "rate", "0", "0.1"), bRate = Bounded(b, Join(p, "business"), "rate", "0", "0.5"), mRate = Bounded(m, mp, "rate", "0", "0.1");
+            if (hRate > ceilings[1][0]) throw new ContentException(Join(Join(p, "house"), "rate"), "the default rate is above the neutral ceiling");
+            if (bRate > ceilings[1][1]) throw new ContentException(Join(Join(p, "business"), "rate"), "the default rate is above the neutral ceiling");
+            if (mRate > ceilings[1][2]) throw new ContentException(Join(mp, "rate"), "the default rate is above the neutral ceiling");
             JObject rp = Object(Required(t, p, "referenceProfit"), Join(p, "referenceProfit"));
             var profits = new SortedDictionary<string, long>(System.StringComparer.Ordinal);
             foreach (JProperty prop in rp.Properties()) profits[prop.Name] = Money(prop.Value, Join(Join(p, "referenceProfit"), prop.Name));
             if (!profits.ContainsKey("newcomer")) throw new ContentException(Join(p, "referenceProfit"), "needs a newcomer's reference profit");
-            return new TaxDef(hRate, hMax, Bounded(h, Join(p, "house"), "maxShareOfRent", "0", "0.5"), bRate, bMax, profits);
+            return new TaxDef(hRate, Bounded(h, Join(p, "house"), "maxShareOfRent", "0", "0.5"), bRate, mRate, era, ceilings, profits);
         }
     }
 }

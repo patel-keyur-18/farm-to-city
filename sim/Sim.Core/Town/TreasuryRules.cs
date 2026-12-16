@@ -15,6 +15,9 @@ namespace Sim.Core.Town
     {
         House = 0,
         Business = 1,
+
+        /// <summary>The market fee on shop sales (spec 040 §3.6, from the Town).</summary>
+        Market = 2,
     }
 
     /// <summary>
@@ -54,7 +57,7 @@ namespace Sim.Core.Town
             s.SeasonOpeningCash = 0; // the grant is the first season's first income
             for (int i = 0; i < d.Lines.Count; i++)
                 if (LineActive(sim, d.Lines[i])) { s.SetSeen(d.Lines[i].Id, true); AddToBudget(sim, d.Lines[i]); } // the first year's budget is its needs (spec 021 §3.6)
-            s.HouseRate = d.Taxes.HouseRate; s.BusinessRate = d.Taxes.BusinessRate; // spec 022 §3.4: the defaults at the opening
+            s.HouseRate = d.Taxes.HouseRate; s.BusinessRate = d.Taxes.BusinessRate; s.MarketRate = d.Taxes.MarketRate; // spec 022 §3.4: the defaults at the opening
             s.Window = BudgetWindow.Set;
             s.WindowPeriod = sim.Period;
             s.YearBudgeted = (int)(sim.Period / ClockYear(sim));
@@ -246,7 +249,7 @@ namespace Sim.Core.Town
         {
             if (!IsOpen(sim) || amount <= 0) return;
             State(sim).Ledger.Post(sim.State.Clock.SimTime, sim.AccrualPeriod, "ledger.townTax", "tax:" + payer,
-                new Posting(Account.Cash, amount), new Posting(kind == TaxKind.House ? Account.HouseTaxIncome : Account.BusinessTaxIncome, -amount));
+                new Posting(Account.Cash, amount), new Posting(kind == TaxKind.House ? Account.HouseTaxIncome : kind == TaxKind.Business ? Account.BusinessTaxIncome : Account.MarketFeeIncome, -amount));
         }
 
         /// <summary>A permit fee (spec 021 §3.3, for spec 024): straight to Fees. The payer is a builder or a townsperson, never the treasury's own.</summary>

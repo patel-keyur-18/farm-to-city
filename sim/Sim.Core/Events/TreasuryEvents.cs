@@ -187,6 +187,23 @@ namespace Sim.Core.Events
         protected override string Describe() { return "TaxOwed(payer=" + Payer + ", amount=" + Amount + ")"; }
     }
 
+    /// <summary>A rate above the council's new ceiling was lowered to it from the next season (spec 040 §3.8).</summary>
+    public sealed class TaxRateCapped : SimEvent
+    {
+        public int Tax { get; }
+        public Fixed From { get; }
+        public Fixed To { get; }
+
+        public TaxRateCapped(long simTime, int tax, Fixed from, Fixed to) : base(simTime)
+        {
+            Tax = tax;
+            From = from;
+            To = to;
+        }
+
+        protected override string Describe() { return "TaxRateCapped tax=" + Tax + " from=" + From + " to=" + To; }
+    }
+
     /// <summary>A tax rate was set for the next season, or the pending one undone (spec 022 §3.4).</summary>
     public sealed class TaxRateSet : SimEvent
     {

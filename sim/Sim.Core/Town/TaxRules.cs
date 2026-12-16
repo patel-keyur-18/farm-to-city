@@ -26,12 +26,34 @@ namespace Sim.Core.Town
         public const string HomeBuildingId = "hut";
 
         /// <summary>The rate in force for the season now.</summary>
-        public static Fixed Rate(Simulation sim, TaxKind kind) { return kind == TaxKind.House ? State(sim).HouseRate : State(sim).BusinessRate; }
+        public static Fixed Rate(Simulation sim, TaxKind kind) { return kind == TaxKind.House ? State(sim).HouseRate : kind == TaxKind.Business ? State(sim).BusinessRate : State(sim).MarketRate; }
 
         /// <summary>The rate set for the next season, or −1 for none.</summary>
-        public static Fixed Pending(Simulation sim, TaxKind kind) { return kind == TaxKind.House ? State(sim).PendingHouse : State(sim).PendingBusiness; }
+        public static Fixed Pending(Simulation sim, TaxKind kind) { return kind == TaxKind.House ? State(sim).PendingHouse : kind == TaxKind.Business ? State(sim).PendingBusiness : State(sim).PendingMarket; }
 
-        public static Fixed Bound(Simulation sim, TaxKind kind) { return kind == TaxKind.House ? Def(sim).HouseMax : Def(sim).BusinessMax; }
+        /// <summary>The highest rate the council's mood allows (spec 040 §3.8); no market fee before the Town.</summary>
+        public static Fixed Bound(Simulation sim, TaxKind kind) { return kind == TaxKind.Market && sim.State.Era.Current < Def(sim).MarketEra ? Fixed.Zero : Def(sim).Ceiling(Mood(sim), kind); }
+
+        /// <summary>The council's mood: neutral until the first election (spec 041, US-164 supplies it).</summary>
+        public static CouncilMood Mood(Simulation sim) { return CouncilMood.Neutral; }
+
+        /// <summary>A rate above the mood's ceiling is lowered to it from the next season (spec 040 §3.8).</summary>
+        internal static void Cap(Simulation sim, CouncilMood mood)
+        {
+            foreach (TaxKind kind in new[] { TaxKind.House, TaxKind.Business, TaxKind.Market })
+            {
+                Fixed next = Next(sim, kind), ceiling = Def(sim).Ceiling(mood, kind);
+                if (next <= ceiling) continue;
+                Set(sim, kind, ceiling == Rate(sim, kind) ? Fixed.FromInt(-1) : ceiling);
+                sim.Emit(new TaxRateCapped(sim.State.Clock.SimTime, (int)kind, next, ceiling));
+            }
+        }
+
+        private static void Set(Simulation sim, TaxKind kind, Fixed pending)
+        {
+            TreasuryState s = State(sim);
+            if (kind == TaxKind.House) s.PendingHouse = pending; else if (kind == TaxKind.Business) s.PendingBusiness = pending; else s.PendingMarket = pending;
+        }
 
         /// <summary>The rate the next close's bills will use (the one in force), and the one after it (pending, else the same).</summary>
         public static Fixed Next(Simulation sim, TaxKind kind) { Fixed p = Pending(sim, kind); return p < Fixed.Zero ? Rate(sim, kind) : p; }
@@ -41,13 +63,10 @@ namespace Sim.Core.Town
         internal static RejectReason SetRate(Simulation sim, TaxKind kind, Fixed rate)
         {
             if (!TreasuryRules.IsOpen(sim)) return RejectReason.NoTreasury;
-            if (kind != TaxKind.House && kind != TaxKind.Business) return RejectReason.OutOfRange;
+            if (kind != TaxKind.House && kind != TaxKind.Business && kind != TaxKind.Market) return RejectReason.OutOfRange;
             if (rate < Fixed.Zero || rate > Bound(sim, kind)) return RejectReason.OutOfRange;
-            TreasuryState s = State(sim);
             Fixed from = Next(sim, kind);
-            Fixed inForce = Rate(sim, kind);
-            Fixed pending = rate == inForce ? Fixed.FromInt(-1) : rate; // back to the rate in force leaves nothing pending
-            if (kind == TaxKind.House) s.PendingHouse = pending; else s.PendingBusiness = pending;
+            Set(sim, kind, rate == Rate(sim, kind) ? Fixed.FromInt(-1) : rate); // back to the rate in force leaves nothing pending
             sim.Emit(new TaxRateSet(sim.State.Clock.SimTime, (int)kind, from, rate));
             return RejectReason.None;
         }
@@ -55,11 +74,10 @@ namespace Sim.Core.Town
         internal static RejectReason UndoRate(Simulation sim, TaxKind kind)
         {
             if (!TreasuryRules.IsOpen(sim)) return RejectReason.NoTreasury;
-            if (kind != TaxKind.House && kind != TaxKind.Business) return RejectReason.NothingPending;
-            TreasuryState s = State(sim);
+            if (kind != TaxKind.House && kind != TaxKind.Business && kind != TaxKind.Market) return RejectReason.NothingPending;
             if (Pending(sim, kind) < Fixed.Zero) return RejectReason.NothingPending;
             Fixed from = Next(sim, kind);
-            if (kind == TaxKind.House) s.PendingHouse = Fixed.FromInt(-1); else s.PendingBusiness = Fixed.FromInt(-1);
+            Set(sim, kind, Fixed.FromInt(-1));
             sim.Emit(new TaxRateSet(sim.State.Clock.SimTime, (int)kind, from, Rate(sim, kind)));
             return RejectReason.None;
         }
@@ -67,9 +85,11 @@ namespace Sim.Core.Town
         /// <summary>The close rolls a rate set for the next season into force (after this close's bills were made at the old one).</summary>
         internal static void RollRates(Simulation sim)
         {
+            Cap(sim, Mood(sim));
             TreasuryState s = State(sim);
             if (s.PendingHouse >= Fixed.Zero) { s.HouseRate = s.PendingHouse; s.PendingHouse = Fixed.FromInt(-1); }
             if (s.PendingBusiness >= Fixed.Zero) { s.BusinessRate = s.PendingBusiness; s.PendingBusiness = Fixed.FromInt(-1); }
+            if (s.PendingMarket >= Fixed.Zero) { s.MarketRate = s.PendingMarket; s.PendingMarket = Fixed.FromInt(-1); }
         }
 
         // ---- the house tax (§3.1) ----
@@ -153,20 +173,24 @@ namespace Sim.Core.Town
         // ---- the village's shops (§3.2) ----
 
         /// <summary>Each village shop's tax at a rate: its reference profit (indexed) × the rate; id order.</summary>
-        public static List<KeyValuePair<string, long>> ShopBills(Simulation sim, Fixed rate)
+        public static List<KeyValuePair<string, long>> ShopBills(Simulation sim, Fixed rate) { return Bills(sim, rate, Def(sim).ReferenceProfit); }
+
+        /// <summary>Each village shop's market fee a season: its reference sales (indexed) × the rate (spec 040 §3.6).</summary>
+        public static List<KeyValuePair<string, long>> MarketBills(Simulation sim, Fixed rate) { return Bills(sim, rate, sim.Config.Game.Shops?.ReferenceSales); }
+
+        private static List<KeyValuePair<string, long>> Bills(Simulation sim, Fixed rate, IReadOnlyDictionary<string, long> reference)
         {
             var list = new List<KeyValuePair<string, long>>();
             ShopsState shops = sim.State.Shops;
             ShopDefs sd = sim.Config.Game.Shops;
-            if (shops == null || sd == null) return list;
-            TaxDef d = Def(sim);
+            if (shops == null || sd == null || reference == null) return list;
             var all = new List<Rival>(shops.Rivals);
             all.AddRange(shops.Newcomers); // a newcomer pays on its own reference profit too
             foreach (Rival r in all)
             {
                 string key = r.Newcomer ? "newcomer" : r.Id;
-                if (!d.ReferenceProfit.TryGetValue(key, out long profit)) continue; // the town's halwai is not the village's
-                long tax = Money.MulRate(MarketRules.Indexed(sim, profit), rate);
+                if (!reference.TryGetValue(key, out long amount)) continue; // the town's halwai is not the village's
+                long tax = Money.MulRate(MarketRules.Indexed(sim, amount), rate);
                 if (tax > 0) list.Add(new KeyValuePair<string, long>(r.Newcomer ? "newcomer:" + r.OpenedAt : r.Id, tax));
             }
             return list;
@@ -236,6 +260,32 @@ namespace Sim.Core.Town
                 TreasuryRules.ReceiveTax(sim, TaxKind.Business, "shop:" + bill.Key, collected);
                 sim.Emit(new TaxBilled(now, (int)TaxKind.Business, "shop:" + bill.Key, bill.Value, collected));
             }
+            foreach (KeyValuePair<string, long> bill in MarketBills(sim, Rate(sim, TaxKind.Market)))
+                PayMarket(sim, "shop:" + bill.Key, bill.Value);
+        }
+
+        /// <summary>The market fee your shop's customers paid on top of its prices, handed to the town at its close or when it is closed or sold.</summary>
+        internal static void PayFee(Simulation sim, Business.Business b)
+        {
+            if (b.FeeHeld <= 0) return;
+            PayMarket(sim, "business:" + b.Id, b.FeeHeld);
+            b.FeeHeld = 0;
+        }
+
+        private static void PayMarket(Simulation sim, string payer, long billed)
+        {
+            long collected = TreasuryRules.CollectTax(sim, TaxKind.Market, payer, billed); // the office's share, as of every tax
+            if (collected > 0) sim.Emit(new TaxBilled(sim.State.Clock.SimTime, (int)TaxKind.Market, payer, billed, collected));
+        }
+
+        /// <summary>Your shops' fee still to reach the town, and the village shops' bills, at the rate in force.</summary>
+        private static long CertainFees(Simulation sim)
+        {
+            long sum = 0;
+            if (sim.State.Businesses != null)
+                foreach (Business.Business b in sim.State.Businesses.Businesses) sum += Collected(sim, b.FeeHeld);
+            foreach (KeyValuePair<string, long> bill in MarketBills(sim, Rate(sim, TaxKind.Market))) sum += Collected(sim, bill.Value);
+            return sum;
         }
 
         /// <summary>What a payer still owes the town is paid first, from cash (spec 022 §3.1); drawings before a close never reduce it.</summary>
@@ -288,7 +338,7 @@ namespace Sim.Core.Town
             if (!TreasuryRules.IsOpen(sim)) return 0;
             long shops = 0;
             foreach (KeyValuePair<string, long> bill in ShopBills(sim, Rate(sim, TaxKind.Business))) shops += Collected(sim, bill.Value);
-            return Collected(sim, YourHouseBill(sim, Rate(sim, TaxKind.House), out _)) + shops + CohortRules.TaxCollected(sim, Rate(sim, TaxKind.House));
+            return Collected(sim, YourHouseBill(sim, Rate(sim, TaxKind.House), out _)) + shops + CertainFees(sim) + CohortRules.TaxCollected(sim, Rate(sim, TaxKind.House));
         }
     }
 }

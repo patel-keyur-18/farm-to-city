@@ -83,14 +83,14 @@ namespace Sim.Content
         }
 
         /// <summary>
-        /// The owner's guard (spec 022 §3.1, owner 2026-11-13): at the highest rate a house's tax a season is no more than <c>maxShareOfRent</c> of its
+        /// The owner's guard (spec 022 §3.1, owner 2026-11-13): at the highest neutral rate (a friendlier council's ceiling is held by each bill's own cap) a house's tax a season is no more than <c>maxShareOfRent</c> of its
         /// kind's base rent, so a house always leaves its owner a profit. Content past it is refused.
         /// </summary>
         private static void CheckTaxGuard(TaxDef taxes, List<BuildingDef> buildings, PopulationDefs population)
         {
             BuildingDef house = buildings[population.House];
             long tax = Sim.Core.Finance.Money.MulRate(house.Value, taxes.HouseMax) / 4, cap = Sim.Core.Finance.Money.MulRate(population.BaseRent, taxes.MaxShareOfRent); // ADR 0117 §5: money rounds once, never by flooring a Fixed
-            if (tax > cap) throw new ContentException("treasury.taxes.house.max", "a house's tax at the top rate (" + tax + ") is above " + taxes.MaxShareOfRent + " of its rent (" + cap + ")");
+            if (tax > cap) throw new ContentException("treasury.taxes.ceilings.neutral.house", "a house's tax at the top rate (" + tax + ") is above " + taxes.MaxShareOfRent + " of its rent (" + cap + ")");
         }
 
         private static LandDef LoadLand(string json, WeatherSet weather, List<SoilDef> soils, List<DrainageDef> drainages)

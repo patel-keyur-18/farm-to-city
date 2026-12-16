@@ -421,6 +421,9 @@ namespace Sim.Core.Business
         /// <summary>What it has paid to have its goods carried (spec 039 §3.4, schema 34), or null before its first haulage.</summary>
         public HaulState Haul { get; internal set; }
 
+        /// <summary>The market fee this shop's customers have paid and the town hasn't had yet (spec 040 §3.6, schema 34).</summary>
+        public long FeeHeld { get; internal set; }
+
         /// <summary>Your truck company's rate and work (spec 039 §3.5, schema 34), or null.</summary>
         public TruckState Trucks { get; internal set; }
 
@@ -567,6 +570,8 @@ namespace Sim.Core.Business
                 h.WriteBool(Bus != null);
                 Bus?.WriteTo(h);
             }
+            if (h.Hashing ? FeeHeld != 0 : !(h is SaveWriter t34c && t34c.Schema < HaulState.Schema)) // schema 34; hashed once a fee is held
+                h.WriteLong(FeeHeld);
         }
 
         internal static Business ReadFrom(SaveReader r)
@@ -676,6 +681,7 @@ namespace Sim.Core.Business
             if (r.Schema >= HaulState.Schema && r.ReadBool()) b.Haul = HaulState.ReadFrom(r);
             if (r.Schema >= HaulState.Schema && r.ReadBool()) b.Trucks = TruckState.ReadFrom(r);
                 if (r.Schema >= HaulState.Schema && r.ReadBool()) b.Bus = BusState.ReadFrom(r);
+            if (r.Schema >= HaulState.Schema) b.FeeHeld = r.ReadLong();
             return b;
         }
     }

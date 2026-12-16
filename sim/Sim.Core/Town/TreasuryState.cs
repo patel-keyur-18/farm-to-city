@@ -226,6 +226,10 @@ namespace Sim.Core.Town
         public Fixed PendingHouse { get; internal set; } = Fixed.FromInt(-1);
         public Fixed PendingBusiness { get; internal set; } = Fixed.FromInt(-1);
 
+        /// <summary>The market fee in force and the one set for the next season, or −1 (spec 040 §3.6, schema 34).</summary>
+        public Fixed MarketRate { get; internal set; }
+        public Fixed PendingMarket { get; internal set; } = Fixed.FromInt(-1);
+
         /// <summary>The player has read the Taxes sheet's first-visit note (spec 022 §3.7).</summary>
         public bool TaxTourSeen { get; internal set; }
 
@@ -312,11 +316,12 @@ namespace Sim.Core.Town
             h.WriteBool(TaxTourSeen);
             foreach (PolicyState p in Policies) p.WriteTo(h);
             h.WriteBool(PolicyTourSeen);
-            if (h.Hashing ? Debts.Count > 0 || LowCloses > 0 || RatingPoints >= 0 : !(h is SaveWriter t34 && t34.Schema < Business.HaulState.Schema)) // schema 34
+            if (h.Hashing ? Debts.Count > 0 || LowCloses > 0 || RatingPoints >= 0 || MarketRate != Fixed.Zero || PendingMarket >= Fixed.Zero : !(h is SaveWriter t34 && t34.Schema < Business.HaulState.Schema)) // schema 34
             {
                 h.WriteInt(Debts.Count);
                 foreach (TownDebt debt in Debts) debt.WriteTo(h);
                 h.WriteLong(NextDebtId); h.WriteInt(LowCloses); h.WriteInt(RatingPoints);
+                h.WriteFixed(MarketRate); h.WriteFixed(PendingMarket);
             }
         }
 
@@ -353,6 +358,7 @@ namespace Sim.Core.Town
                 n = r.ReadCount();
                 for (int i = 0; i < n; i++) s.Debts.Add(TownDebt.ReadFrom(r));
                 s.NextDebtId = r.ReadLong(); s.LowCloses = r.ReadInt(); s.RatingPoints = r.ReadInt();
+                s.MarketRate = r.ReadFixed(); s.PendingMarket = r.ReadFixed();
             }
             return s;
         }
