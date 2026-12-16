@@ -356,6 +356,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0241 | US-307 the bus company as built: tick up to 4 roads a bus, the old village rides the village lane, far estate workers pay there and back and are happier, four fares, about 10,200 a season a bus; a small-mill town roughly breaking even on neglected roads accepted |
 | 0242 | US-166 the town borrows: loans and bonds as rows on a work's sheet, grants wait while the town holds over 4 seasons of income, the first close charges part of a season, debts on the town's books |
 | 0243 | US-308 the market fee 0 to 2% on stall sales (staples free), answered by each shop's price response, never your money, and tax ceilings by council mood |
+| 0244 | Sprint 43 independent review (Opus 5.5): no blocker; a day's own loads share a truck trip, screens no longer change the state, a missing bus *Why?* that crashed, the kirana takes your mill's atta, no bus on an unbuilt road; the strike, crew benefits and part borrowing left to the owner |
 
 ## Current status
 

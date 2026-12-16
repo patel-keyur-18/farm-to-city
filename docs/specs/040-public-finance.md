@@ -154,7 +154,7 @@ A fee on goods sold, as Indian market committees charge (towns levy no sales tax
 | | `partBounds` (the four pairs) | §3.3 |
 | | `advanceBbCloses` | 4 |
 | | `bondLot`, `bondYourShare`, `bondEarlySale` | 10,000; 0.25; 0.95 |
-| `treasury.json` `taxes` | `marketFee` (rate, max) | 0; 0.02 |
+| `treasury.json` `taxes` | `market` (era, rate), `ceilings` (by mood) | town, 0; §3.8 |
 | | `ceilings` (by mood) | §3.8 |
 | `treasury.json` `works` | `highway_junction` (cost, life) | 4,80,000; 100 seasons |
 | `township.json` | `highway` (days, terminalFee) | 8; 12,000 |

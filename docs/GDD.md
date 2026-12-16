@@ -512,9 +512,9 @@ From the Township era the player also runs the town treasury (ADR 0077). Public 
 
 - property tax, based on land value
 - business tax on profit
-- market fee on shop sales, as Indian market committees charge (Phase 4, spec 040; towns levy no sales tax since GST)
+- market fee on shop sales, as Indian market committees charge (Phase 4, spec 040; towns levy no sales tax since GST): 0 to 2%, daily staples free, the ceiling set by the council's mood
 - fees for market stalls, licences and building permits
-- regional grants, which come with conditions
+- regional grants, which come with conditions; from the Town the district holds them back while the treasury has more than a year's income
 - municipal bonds and loans (Phase 4, spec 040: a development loan or a town bond for a capital work)
 
 **Spending**

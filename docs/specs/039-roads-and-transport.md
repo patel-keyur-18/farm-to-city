@@ -1,6 +1,6 @@
 # 039. Roads and transport: petitions, upkeep and wear, haulage, trucks, the bus company
 
-- Status: Approved (owner, 2026-12-11; G1 to G9 closed one per message)
+- Status: Approved (owner, 2026-12-11; G1 to G16 closed one per message; amended by Sprint 43's review, ADR 0244)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: City building, Businesses, Governance and public finance, Roadmap (Phase 4A)
@@ -122,12 +122,14 @@ From the Town, an office on a **commercial** parcel; buses wait at the bus stand
 | Shown | The sheet: riders by route, empty seats, homes brought within reach; a bus on the map on its road | |
 | Target | One bus, hired, at the usual fare: 5,000–12,000 a season (payback about 10 to 18 seasons); its worth is as much what it does for the town | |
 
+**As built (ADR 0244):** your own businesses' loads of a day share your truck's legs (a second leg only when the day's kilos pass 4,000); a bus is given only roads whose sections are all built; a shop off the map is not brought near by a bus; a price asked of the truck changes nothing.
+
 ## 4. Data
 
 | Definition | Field | Notes |
 | --- | --- | --- |
 | `roads.json` (new) | `roads` (id, tiles, upkeepPerAcre, renewalPerAcre), `paveCostPerAcre`, `councilShare` 0.30, `sanctionDays` 4, `renewalSeasons` 8, the condition factors | §3.1–§3.3 |
-| `businesses.json` | `haulage` rates; `truck_company`; `bus_company`; `wholesaleShare` 0.963 | §3.4–§3.6 |
+| `businesses.json` | `haulage` rates; `truck_company`; `bus_company`; `wholesaleShare` 0.961 (ADR 0240) | §3.4–§3.6 |
 | `treasury.json` | the Roads department's per-road lines | §3.2 |
 | strings | road names, conditions, petitions, haulage, trucks, buses | previewed first |
 
@@ -146,10 +148,12 @@ From the Town, an office on a **commercial** parcel; buses wait at the bus stand
 | --- | --- | --- | --- |
 | `PaveRoad` | road, share or full, gift or treasury | before the Township; already paved; building; cash | the petition or the build |
 | `RepairRoad` | road, gift or treasury | not worn; building; cash | the repair |
-| `BuyTruck`, `SellTruck`, `SetTruckRate` | | none; five already; cash | |
-| `BuyBus`, `SellBus`, `SetBusRoads`, `SetFare` | | before the Town; four already; a road not built; cash | |
+| `EnlargeBusiness` (another truck or bus), `SetTruckRate` | | none; five already; cash | |
+| `EnlargeBusiness`, `SetBusRoads`, `SetBusFare` | | before the Town; four already; a road not built; cash | |
 
-Events: `RoadSanctioned`, `RoadPaved`, `RoadRenewed`, `RoadWorn` (road, step, why), `HaulagePaid`, `BusDay`. Consumers: the books, notifications, the Chronicle ("The village lane is paved"), the Codex (*Why upkeep never ends*), petitions.
+As built, one vehicle is not sold on its own (the whole company can be).
+
+Events: `RoadSanctioned`, `RoadPaved`, `RoadRenewed`, `RoadWorn` (road, step, why). Consumers: the books, notifications, the Chronicle ("The village lane is paved"), the Codex (*Why upkeep never ends*), petitions.
 
 ## 6. Decision card
 
