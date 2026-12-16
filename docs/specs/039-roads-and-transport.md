@@ -201,7 +201,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | Mill profit on paved roads | spec 038's targets | |
 | Skipping upkeep | costs more than it saves within 4 seasons for a town with a mill | never cheaper (A7) |
 | Truck, bus | §3.5, §3.6 | a miss comes to the owner |
-| Brick kiln and firm | haulage takes about 8,000 a season from a kiln selling 8,000 bricks and 2,400 from a small firm; their earlier targets are re-measured | levers: the kiln's share from the trader, the firm's rates; a miss comes to the owner |
+| Brick kiln and firm | haulage takes about 21,000 a season from a kiln selling 20,000 bricks on a paved road (double with no road) and 2,400 from a small firm; their earlier targets are re-measured | the trader pays the kiln 97% (was 90%): hired payback about 7.8 seasons, run by you 4.4 (owner, 2026-12-16) |
 
 ## 10. Gaps closed (owner, one per message)
 

@@ -97,16 +97,18 @@ namespace Sim.Core.Business
         }
 
         /// <summary>The acre the plan reckons a new mill's distance from (spec 017 §3.6, ADR 0091 §3): the nearest it may stand on to the middle of your land.</summary>
-        public static int PlanTile(Simulation sim)
+        public static int PlanTile(Simulation sim, bool byRoad = false)
         {
             int best = -1, metres = int.MaxValue;
+            Fixed road = Fixed.Zero;
             if (sim.Config.Game.Shops == null) return -1;
             int centre = ShopRules.LandCentre(sim);
             foreach (Tile t in sim.State.Land.Tiles)
             {
                 if (t.Terrain != Terrain.Farm || !sim.State.Land.Parcels[t.ParcelId].Owned || Place(sim, t.Id) != RejectReason.None) continue;
                 int m = ShopRules.Between(sim, centre, t.Id);
-                if (m < metres) { metres = m; best = t.Id; }
+                Fixed f = byRoad ? HaulageRules.RouteFactor(sim, t.Id) : Fixed.Zero; // a kiln: the best road first (spec 039 §3.4)
+                if (best < 0 || f < road || (f == road && m < metres)) { road = f; metres = m; best = t.Id; }
             }
             return best;
         }
@@ -141,17 +143,18 @@ namespace Sim.Core.Business
             // An industrial business (spec 036 §3.4) pays its plot's rent and its haulage (spec 039 §3.4): the plan counts both, as the books will.
             bool industrial = t.IsMillTrade || t.IsFirm || t.IsTruck || t.IsKiln;
             int picked = tile;
-            if (industrial && !t.IsKiln && tile < 0) tile = Town.LandUseRules.PlanPlot(sim); // before a plot is picked: an estate plot's road (a kiln usually stands on your land)
+            if (industrial && tile < 0) tile = Town.LandUseRules.PlanPlot(sim); // before a plot is picked: an estate plot and its road, once the estate is open
             Projection p = ByKind(sim, t, runYourself, ownPerDay, fee, loan, mix, pitch, tile, size);
             if (industrial)
             {
-                if (!t.IsKiln || picked >= 0) p.Rent = Town.LandUseRules.PlanRent(sim, picked);
-                int site = tile >= 0 ? tile : PlanTile(sim);
+                p.Rent = Town.LandUseRules.PlanRent(sim, picked);
+                int site = tile >= 0 ? tile : PlanTile(sim, true); // no estate yet: your free acre with the best road
                 long grams = t.IsMillTrade ? p.OwnGrams : t.IsKiln ? p.OwnGrams * (HaulageRules.Def(sim)?.BrickGrams ?? 0)
                     : t.IsFirm && HaulageRules.On(sim) ? (p.OwnGrams + p.AreaGrams) * Money.QuantityFor(HaulageRules.Def(sim).PerMasonDay, HaulageRules.Def(sim).RatePerKg, 1000) : 0;
                 p.Haulage = site < 0 ? 0 : HaulageRules.HiredCost(sim, site, grams);
                 p.Costs += p.Rent + p.Haulage;
                 p.Profit -= p.Rent + p.Haulage;
+                if (p.Off > 0) p.Off += p.Rent; // the kiln's Monsoon still pays its rent; nothing fired, nothing carried
             }
             return p;
         }

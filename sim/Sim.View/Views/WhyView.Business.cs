@@ -179,7 +179,7 @@ namespace Sim.View.Views
                 "pupils", t.IsTuition ? ctx.Fmt.Integer(p.OwnGrams) : "", "places", t.IsTuition ? ctx.Fmt.Integer(t.Tuition.Capacity) : "", "books", t.IsTuition ? ctx.Fmt.Coins(MarketRules.Indexed(ctx.Sim, t.Tuition.SuppliesPerPupil)) : "",
                 "cost", ctx.Fmt.Coins(p.Cost), "profit", ctx.Fmt.Coins(p.Profit), "role", ctx.Strings.Get("business.role." + t.Worker),
                 "loan", ctx.Fmt.Coins(p.Loan), "ltv", ctx.Fmt.Percent(BusinessRules.Defs(ctx.Sim).BusinessLtv), "seasons", ctx.Fmt.Integer(BusinessRules.Defs(ctx.Sim).TermSeasons),
-                "perKg", Sim.Core.Business.HaulageRules.Def(ctx.Sim) == null ? "" : ctx.Fmt.Decimal2(Sim.Core.Business.HaulageRules.Def(ctx.Sim).RatePerKg),
+                "kilnShare", t.IsKiln ? ctx.Fmt.Percent(t.Kiln.TraderShare) : "", "perKg", Sim.Core.Business.HaulageRules.Def(ctx.Sim) == null ? "" : ctx.Fmt.Decimal2(Sim.Core.Business.HaulageRules.Def(ctx.Sim).RatePerKg),
                 "rate", ctx.Fmt.Percent(p.Loan > 0 ? Fixed.FromRatio(p.Interest, p.Loan) : Fixed.Zero),
                 "batch", first == null ? "" : ctx.Fmt.Kg(first.OutputGrams), "fuel", first == null ? "" : ctx.Fmt.Coins(Sim.Core.Finance.Money.MulRate(100, first.Fuel * index)),
                 "supplies", first == null ? "" : ctx.Fmt.Coins(Sim.Core.Finance.Money.MulRate(100, first.Supplies * index)),
@@ -290,7 +290,8 @@ namespace Sim.View.Views
             BusinessDefs d = BusinessRules.Defs(sim);
             BusinessCloseSheet.Figures(sim, b, out long stock, out long sale, out long debts, out long net);
             WhyVm vm = New(ctx, net >= 0 ? "why.businessClose.toYou" : "why.businessClose.yourLoan", ctx.Fmt.Coins(System.Math.Abs(net)));
-            Text(vm, ctx, BusinessWords.Key(ctx, "why.businessClose.stock", BusinessRules.TypeOf(sim, b)));
+            BusinessTypeDef closing = BusinessRules.TypeOf(sim, b);
+            Text(vm, ctx, BusinessWords.Key(ctx, "why.businessClose.stock", closing), "share", closing.IsKiln ? ctx.Fmt.Percent(closing.Kiln.TraderShare) : "");
             Text(vm, ctx, "why.businessClose.sale", "pct", ctx.Fmt.Percent(d.ClosingSaleShare));
             Text(vm, ctx, "why.businessClose.debts", "seasons", ctx.Fmt.Integer(d.GuaranteeTermSeasons));
             Text(vm, ctx, "why.businessClose.worker");

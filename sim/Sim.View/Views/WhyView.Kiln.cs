@@ -37,7 +37,7 @@ namespace Sim.View.Views
                 case KilnSheet.Takes:
                 {
                     WhyVm vm = New(ctx, "why.kilnTakes.title", ctx.Fmt.Integer(k.TraderPerDay));
-                    Text(vm, ctx, "why.kilnTakes.text", "max", ctx.Fmt.Integer(k.TraderPerDay), "price", KilnSheet.PerBrick(ctx, KilnRules.PaysFor(sim, k, 1)));
+                    Text(vm, ctx, "why.kilnTakes.text", "max", ctx.Fmt.Integer(k.TraderPerDay), "price", KilnSheet.PerBrick(ctx, KilnRules.PaysFor(sim, k, 1)), "share", ctx.Fmt.Percent(k.TraderShare));
                     return vm;
                 }
                 case KilnSheet.Fuel:
@@ -73,7 +73,7 @@ namespace Sim.View.Views
                 case KilnSheet.Sold:
                 {
                     WhyVm vm = New(ctx, "why.kilnSold.title", ctx.Fmt.Integer(b == null ? 0 : b.KilnSold));
-                    Text(vm, ctx, "why.kilnSold.text", "max", ctx.Fmt.Integer(k.TraderPerDay), "price", KilnSheet.PerBrick(ctx, KilnRules.PaysFor(sim, k, 1)));
+                    Text(vm, ctx, "why.kilnSold.text", "max", ctx.Fmt.Integer(k.TraderPerDay), "price", KilnSheet.PerBrick(ctx, KilnRules.PaysFor(sim, k, 1)), "share", ctx.Fmt.Percent(k.TraderShare));
                     return vm;
                 }
                 default:

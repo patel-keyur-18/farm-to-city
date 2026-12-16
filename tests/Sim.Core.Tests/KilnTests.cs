@@ -80,11 +80,13 @@ namespace Sim.Core.Tests
         public void Plan_Payback_CountsTheMonsoon()
         {
             Simulation sim = Township();
+            TruckKit.PaveAll(sim); // the targets are on paved roads; the plan counts the haulage (spec 039 §3.4)
+            int roadside = sim.State.Land.Tiles.First(x => x.Terrain.ToString() == "Farm" && HaulageRules.Route(sim, x.Id).Count > 0 && HaulageRules.RouteFactor(sim, x.Id) == Fixed.One).Id;
             BusinessTypeDef t = BusinessRules.Defs(sim).Types.First(x => x.Id == "brick_kiln");
             foreach (bool you in new[] { false, true })
             {
-                BusinessRules.Projection p = BusinessRules.Projected(sim, t, you, 0, Fixed.Zero);
-                long dead = p.Wage + p.Repairs + p.Depreciation; // a Monsoon season
+                BusinessRules.Projection p = BusinessRules.Projected(sim, t, you, 0, Fixed.Zero, tile: roadside);
+                long dead = p.Off; // a Monsoon season
                 double average = (3.0 * p.Profit - dead) / 4.0 / Coin, payback = (p.Cost / (double)Coin) / average;
                 TestContext.Out.WriteLine((you ? "run by you" : "hired") + ": a firing season " + p.Profit / Coin + ", a year's average " + (long)average + ", payback " + payback.ToString("0.0") + " seasons");
                 if (you) Assert.That(payback, Is.InRange(2.0, 4.5), "run by you");
