@@ -102,7 +102,7 @@ From the Township, a depot on an **industrial** parcel that is ready (a road; sp
 | Pay | Town haul: your **rate** a leg (four presets 1,200, 1,400, 1,600, 1,800); outside: 1,200. Your own businesses pay 0.28 a kg whatever rate you set | |
 | Town hauls a day (G12) | what the town's other haulers move, **across all your trucks**: **5, 4, 3 or 2 legs** at the rate 1,200, 1,400, 1,600 or 1,800. Extra over outside work a day: legs × (rate − 1,200) = 0, 800, 1,200, 1,200. The sheet says "The town offers 3 legs a day at 1,600" with a *Why?* | usual 1,400 |
 | Shown | The company's sheet: today's legs by kind, what each earned, what the roads cost; each *Why?* | |
-| Target | Per truck a season, with a hired driver, at the usual rate: 5,000–9,000; a mill of your own also saves a fifth of its haulage (about 5,600 a season, small). Transport is a thin business: payback about 13 to 18 seasons | |
+| Target | Per truck a season, with a hired driver, at the usual rate: 5,000–9,000; a mill of your own also saves a fifth of its haulage (about 5,600 a season, small). Transport is a thin business: payback about 13 to 18 seasons. Counted on a **bought** plot (owner, 2026-12-16): a leased plot's rent comes on top (one truck then earns about 4,050), and the plan card shows it | |
 
 The tempo stays as it is (spec 028 §3.6).
 

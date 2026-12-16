@@ -16,11 +16,10 @@ Spec 039 gives bulk movers a Haulage line by road condition and adds a truck com
 - **Plan cards count what the books charge:** haulage, and the plot's rent on a leased estate plot (before a plot is picked: an estate plot once the estate is open, else your free acre with the best road). The kiln's Monsoon season keeps the rent.
 - **Mill:** the wholesaler pays 0.961 of the market price (0.963 in the spec); measured on paved roads over 200 seeds: 65,600, 1,78,800 and 3,10,400 a season, all inside spec 038's bands.
 - **Kiln (owner):** the trader pays 97% of his price (90% before), haulage stays. On a paved road and your own land: payback 7.8 seasons hired, 4.4 run by you. On a leased estate plot about 10 hired; with no road about 13.
-- **Truck:** on a bought plot 7,217 a truck a season (one) and 6,183 (three), inside 5,000 to 9,000.
+- **Truck:** on a bought plot 7,217 a truck a season (one) and 6,183 (three), inside 5,000 to 9,000. **Owner (2026-12-16):** the target counts a bought plot; one truck on a leased plot earns about 4,050 (the rent is about 3,100), three about 5,100 each, and the plan card shows the rent. Prices stay.
 
 ## Open
 
-- One truck on a **leased** plot earns about 4,050 (the rent is about 3,100), under spec 039 §3.5's 5,000. The owner's call.
 - AC-13's "skipping road upkeep is never cheaper than doing it" closes with US-307, once buses exist.
 
 ## Consequences
