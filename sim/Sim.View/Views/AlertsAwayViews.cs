@@ -703,6 +703,8 @@ namespace Sim.View.Views
                     case PolicyPaused pp: rows.Add(Row(s.Get("away.town"), s.Get("away.policyPaused", "policy", PolicySheet.Name(ctx, pp.Policy)), "place_council_hall")); break;
                     case GrantWasted _: rows.Add(Row(s.Get("away.town"), s.Get("away.grantWasted"), "place_council_hall")); break;
                     case GrantOpenedShop _: rows.Add(Row(s.Get("away.town"), s.Get("away.grantOpened"), "place_council_hall")); break;
+                    case DistrictAdvanced da: rows.Add(Row(s.Get("away.town"), s.Get("away.advanced", "amount", ctx.Fmt.Coins(da.Amount)), "place_council_hall")); break;
+                    case GrantWaited gw: rows.Add(Row(s.Get("away.town"), s.Get("away.grantWaited", "amount", ctx.Fmt.Coins(gw.Amount)), "place_council_hall")); break;
                     case DepartmentUnpaid u: rows.Add(Row(s.Get("away.town"), s.Get("away.townUnpaid", "dept", TreasurySheet.Department(ctx, u.Department), "amount", ctx.Fmt.Coins(u.Amount)), "place_council_hall")); break;
                     case CitizenLiterate l when l.How == LiterateHow.School: pupils.Add(TownWords.Name(ctx, l.CitizenId, l.Name)); break;
                     case CitizenLiterate _: adults++; break;
@@ -799,8 +801,8 @@ namespace Sim.View.Views
             // Spec 021 (the town treasury).
             { "TreasuryOpened", Use.Away }, { "GrantPaid", Use.StateOnly }, { "DepartmentPaid", Use.StateOnly }, { "DepartmentUnpaid", Use.Away }, { "ConditionChanged", Use.StateOnly },
             { "GiftGiven", Use.Motion }, { "WorksCommissioned", Use.Motion },
-            // Spec 040 §3.1 to §3.4 (town borrowing); their away rows come with the Debt tab (Preview 28).
-            { "TownBorrowed", Use.Motion }, { "TownDebtPaid", Use.StateOnly }, { "DistrictAdvanced", Use.StateOnly }, { "TownBondRedeemed", Use.StateOnly }, { "RatingChanged", Use.StateOnly }, { "GrantWaited", Use.StateOnly },
+            // Spec 040 §3.1 to §3.4 (town borrowing); the away card says when the district paid for the town or held its grant back.
+            { "TownBorrowed", Use.Motion }, { "TownDebtPaid", Use.StateOnly }, { "DistrictAdvanced", Use.Away }, { "TownBondRedeemed", Use.StateOnly }, { "RatingChanged", Use.StateOnly }, { "GrantWaited", Use.Away },
             { "BudgetWindowOpened", Use.Alert }, { "BudgetSet", Use.StateOnly }, { "BudgetAccepted", Use.StateOnly }, { "TreasuryShortAhead", Use.Alert },
             { "TaxBilled", Use.StateOnly }, { "TaxOwed", Use.StateOnly }, { "TaxRateSet", Use.StateOnly },
             { "PolicyEnacted", Use.StateOnly }, { "PolicyRepealed", Use.StateOnly }, { "PolicyStarted", Use.Away }, { "PolicyPaused", Use.Away }, { "GrantWasted", Use.Away }, { "GrantOpenedShop", Use.Away },

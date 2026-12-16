@@ -68,6 +68,12 @@ namespace Sim.View.Views
                 },
             });
             if (TownLifeRules.On(sim)) vm.Lines[vm.Lines.Count - 1].Tabs.Add(ActionVm.Open("tab:" + LifeTab, s.Get("treasury.tabLife"), new SheetRequest(Kind, 0, LifeTab))); // spec 026 §7: from the Township
+            if (TownDebtRules.On(sim)) vm.Lines[vm.Lines.Count - 1].Tabs.Add(ActionVm.Open("tab:" + DebtTab, s.Get("treasury.tabDebt"), new SheetRequest(Kind, 0, DebtTab))); // spec 040 §7: from the Town
+            if (tab == DebtTab)
+            {
+                DebtSheet.Tab(ctx, vm);
+                return vm;
+            }
             if (tab == LifeTab)
             {
                 TownLifeSheet.Rows(ctx, vm);
@@ -80,14 +86,17 @@ namespace Sim.View.Views
             }
 
             // Money in: the grants as the close will pay them, the rents and gifts already in.
+            DebtSheet.AddWaiting(ctx, vm);
             TreasuryRules.GrantsNow(sim, out long untied, out long tied, out long withheld);
+            bool waits = TownDebtRules.GrantsWait(sim); // held back while the town is rich (spec 040 G10)
+            if (waits) { untied = 0; tied = 0; }
             long rents = -st.Ledger.Balance(Account.PitchRents), gifts = -st.Ledger.Balance(Account.GiftsFromFounder);
             long totalIn = untied + tied + rents + gifts;
             vm.Lines.Add(LineVm.Header(s.Get("treasury.moneyIn", "total", ctx.Fmt.Coins(totalIn))));
             int residents = TreasuryRules.Residents(sim);
             TreasuryDef d = sim.Config.Game.Treasury;
-            vm.Lines.Add(new LineVm(s.Get("treasury.untied", "n", ctx.Fmt.Integer(residents), "each", ctx.Fmt.Amount(Sim.Core.Market.MarketRules.Indexed(sim, d.GrantUntied))), ctx.Fmt.Coins(untied), "treasuryUntied", 0));
-            vm.Lines.Add(new LineVm(s.Get("treasury.tied"), tied > 0 ? ctx.Fmt.Coins(tied) : s.Get("treasury.tiedWithheld"), "treasuryTied", 0) { Dim = tied == 0 });
+            vm.Lines.Add(new LineVm(s.Get("treasury.untied", "n", ctx.Fmt.Integer(residents), "each", ctx.Fmt.Amount(Sim.Core.Market.MarketRules.Indexed(sim, d.GrantUntied))), waits ? s.Get("debt.heldBack") : ctx.Fmt.Coins(untied), "treasuryUntied", 0));
+            vm.Lines.Add(new LineVm(s.Get("treasury.tied"), tied > 0 ? ctx.Fmt.Coins(tied) : s.Get(waits ? "debt.heldBack" : "treasury.tiedWithheld"), "treasuryTied", 0) { Dim = tied == 0 });
             vm.Lines.Add(new LineVm(s.Get("treasury.rents"), ctx.Fmt.Coins(rents), "treasuryRents", 0));
             vm.Lines.Add(new LineVm(s.Get("treasury.gifts"), ctx.Fmt.Coins(gifts), "treasuryGifts", 0) { Dim = gifts == 0 });
 
@@ -345,11 +354,14 @@ namespace Sim.View.Views
         public static long FundBalance(TreasuryReport r)
         {
             long assets = 0;
-            foreach (KeyValuePair<Account, long> kv in r.Balances) if (Accounts.GroupOf(kv.Key) == AccountGroup.Assets) assets += kv.Value;
+            foreach (KeyValuePair<Account, long> kv in r.Balances) if (Accounts.GroupOf(kv.Key) == AccountGroup.Assets || Accounts.GroupOf(kv.Key) == AccountGroup.Liabilities) assets += kv.Value; // what it has less what it owes
             return assets;
         }
 
         public const string InOut = "inout", CashFlow = "cash", Has = "has";
+
+        /// <summary>The treasury's Debt tab (spec 040 §7, from the Town).</summary>
+        public const string DebtTab = "debt";
 
         /// <summary>One closed season: <em>Money in and out</em>, <em>Cash flow</em> and <em>What the town has</em> on tabs (spec 021 §3.2).</summary>
         public static SheetVm Statement(ViewContext ctx, long period, string tab = null)
@@ -397,7 +409,7 @@ namespace Sim.View.Views
             foreach (KeyValuePair<Account, long> kv in r.Balances)
             {
                 if (Accounts.GroupOf(kv.Key) == AccountGroup.Income) inTotal -= kv.Value;
-                if ((kv.Key >= Account.DeptOffice && kv.Key <= Account.DeptPolicies) || kv.Key == Account.Festivals) outTotal += kv.Value; // the festivals the town paid are spending too (spec 026 §3.1)
+                if ((kv.Key >= Account.DeptOffice && kv.Key <= Account.DeptPolicies) || kv.Key == Account.Festivals || kv.Key == Account.TownInterest) outTotal += kv.Value; // the festivals the town paid are spending too (spec 026 §3.1)
             }
             long depreciation = r.Balance(Account.Depreciation);
             vm.Lines.Add(LineVm.Header(s.Get("treasury.moneyIn", "total", ctx.Fmt.Coins(inTotal))));
@@ -417,6 +429,8 @@ namespace Sim.View.Views
             }
             long festivals = r.Balance(Account.Festivals);
             if (festivals != 0 || Bal(last, Account.Festivals, 1) != 0) vm.Lines.Add(Row(ctx, s.Get("account.Festivals"), festivals, last == null ? (long?)null : last.Balance(Account.Festivals), lastName, "treasuryAccount", r.Period * 10000 + (int)Account.Festivals));
+            long interest = r.Balance(Account.TownInterest);
+            if (interest != 0 || Bal(last, Account.TownInterest, 1) != 0) vm.Lines.Add(Row(ctx, s.Get("account.TownInterest"), interest, last == null ? (long?)null : last.Balance(Account.TownInterest), lastName, "treasuryAccount", r.Period * 10000 + (int)Account.TownInterest));
             if (depreciation != 0) vm.Lines.Add(Row(ctx, s.Get("account.Depreciation"), depreciation, last == null ? (long?)null : last.Balance(Account.Depreciation), lastName, "treasuryAccount", r.Period * 10000 + (int)Account.Depreciation));
             vm.Lines.Add(LineVm.Header(s.Get("treasury.left", "total", ctx.Fmt.Coins(Surplus(r)))));
             vm.Lines.Add(Row(ctx, s.Get(Surplus(r) >= 0 ? "treasury.surplusLabel" : "treasury.shortfallLabel"), System.Math.Abs(Surplus(r)), last == null ? (long?)null : System.Math.Abs(Surplus(last)), lastName, "treasuryFund", r.Period));
@@ -433,11 +447,33 @@ namespace Sim.View.Views
             long gifts = -r.Balance(Account.GiftsFromFounder), works = 0;
             foreach (JournalEntry e in ctx.Sim.State.Treasury.Ledger.Entries) // the cash paid for works this season
                 if (e.Period == r.Period) foreach (Posting p in e.Postings) if (p.Account == Account.Buildings && p.Amount > 0) works += p.Amount;
-            long work = r.Inflows - r.Outflows + works; // every income and every department's spending, the gifts inside it
+            // Borrowing and repaying (spec 040 §7): the cash each debt entry moved, by what it moved it to or from.
+            var debtCash = new SortedDictionary<int, long>();
+            long borrowing = 0;
+            foreach (JournalEntry e in ctx.Sim.State.Treasury.Ledger.Entries)
+                if (e.Period == r.Period)
+                {
+                    long cash = 0;
+                    int debt = 0;
+                    foreach (Posting p in e.Postings)
+                        if (p.Account == Account.Cash) cash += p.Amount;
+                        else if (p.Account == Account.TownLoans || p.Account == Account.TownBonds || p.Account == Account.DistrictAdvance || p.Account == Account.TownInterest || p.Account == Account.TownBondReserve) debt = (int)p.Account;
+                    if (cash == 0 || debt == 0) continue;
+                    debtCash.TryGetValue(debt, out long v);
+                    debtCash[debt] = v + cash;
+                    borrowing += cash;
+                }
+            long work = r.Inflows - r.Outflows + works - borrowing; // every income and every department's spending, the gifts inside it
             vm.Lines.Add(LineVm.Header(s.Get("treasury.cashWork", "total", ctx.Fmt.Coins(work))));
             vm.Lines.Add(Row(ctx, s.Get("treasury.cashInOut"), work, null, lastName, "treasuryFund", r.Period));
             vm.Lines.Add(Row(ctx, s.Get("treasury.cashGifts"), gifts, null, lastName, "treasuryAccount", r.Period * 10000 + (int)Account.GiftsFromFounder));
             vm.Lines.Add(LineVm.Header(s.Get("treasury.cashWorks", "total", ctx.Fmt.Coins(works))));
+            if (debtCash.Count > 0)
+            {
+                vm.Lines.Add(LineVm.Header(s.Get("treasury.cashBorrowing")));
+                foreach (KeyValuePair<int, long> kv in debtCash)
+                    vm.Lines.Add(Row(ctx, s.Get("cash.row." + kv.Key + (kv.Value >= 0 ? ".in" : ".out")), kv.Value, null, lastName, "treasuryFund", r.Period));
+            }
             vm.Lines.Add(LineVm.Header(s.Get("treasury.cashCash")));
             vm.Lines.Add(Row(ctx, s.Get("treasury.cashOpening"), r.Opening, last == null ? (long?)null : last.Opening, lastName, "treasuryFund", r.Period));
             vm.Lines.Add(Row(ctx, s.Get("treasury.cashClosing"), r.Closing, last == null ? (long?)null : last.Closing, lastName, "treasuryFund", r.Period));
@@ -451,8 +487,13 @@ namespace Sim.View.Views
             vm.Lines.Add(Row(ctx, s.Get("treasury.hasCash"), r.Balance(Account.Cash), last == null ? (long?)null : last.Balance(Account.Cash), lastName, "treasuryFund", r.Period));
             long buildings = r.Balance(Account.Buildings) + r.Balance(Account.AccumulatedDepreciation);
             vm.Lines.Add(Row(ctx, s.Get("treasury.hasWorks"), buildings, last == null ? (long?)null : last.Balance(Account.Buildings) + last.Balance(Account.AccumulatedDepreciation), lastName, "treasuryFund", r.Period));
+            long reserve = r.Balance(Account.TownBondReserve);
+            if (reserve != 0) vm.Lines.Add(Row(ctx, s.Get("account.TownBondReserve"), reserve, last == null ? (long?)null : last.Balance(Account.TownBondReserve), lastName, "treasuryFund", r.Period));
+            bool owes = false;
+            foreach (Account a in new[] { Account.TownLoans, Account.TownBonds, Account.DistrictAdvance })
+                if (r.Balance(a) != 0) { owes = true; vm.Lines.Add(Row(ctx, s.Get("account." + a), r.Balance(a), last == null ? (long?)null : last.Balance(a), lastName, "treasuryFund", r.Period)); } // owed: shown negative
             vm.Lines.Add(Row(ctx, s.Get("treasury.fundBalanceLabel"), assets, last == null ? (long?)null : FundBalance(last), lastName, "treasuryFund", r.Period));
-            vm.Lines.Add(new LineVm(s.Get("treasury.noDebt"), null) { Dim = true });
+            if (!owes) vm.Lines.Add(new LineVm(s.Get("treasury.noDebt"), null) { Dim = true });
         }
     }
 }

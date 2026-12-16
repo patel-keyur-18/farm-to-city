@@ -178,7 +178,8 @@ namespace Sim.View.Views
             if (c is ScheduleFestival fw) vm.Warning = FestivalWarning(ctx, after, fw);
             if (c is AcceptContract ac) vm.Warning = ContractWarning(ctx, sim, ac);
             if (c is PaveRoad || c is RepairRoad) LaneSheet.Guard(ctx, vm, after); // the budget guard: can the town still pay its bills
-            if (c is CommissionWorks cw) { if (Sim.Core.Town.LaneRules.OfWork(sim, cw.WorkId) >= 0) LaneSheet.Guard(ctx, vm, after); else if (Sim.Core.Town.UtilityRules.OfWork(sim, cw.WorkId) >= 0) UtilitySheet.Guard(ctx, vm, after, cw.WorkId); else { CivicSheet.Guard(ctx, vm, cw.WorkId); if (Sim.Core.Town.ConstructionRules.On(sim) && Sim.Core.Town.ConstructionRules.Def(sim).KindOfWork(cw.WorkId) != null) vm.Warning = BuildingSheet.Timing(ctx, after, false) + " " + vm.Warning; } }
+            if (c is CommissionWorks cb && cb.Borrow != 0) vm.Warning = DebtSheet.Warning(ctx);
+            else if (c is CommissionWorks cw) { if (Sim.Core.Town.LaneRules.OfWork(sim, cw.WorkId) >= 0) LaneSheet.Guard(ctx, vm, after); else if (Sim.Core.Town.UtilityRules.OfWork(sim, cw.WorkId) >= 0) UtilitySheet.Guard(ctx, vm, after, cw.WorkId); else { CivicSheet.Guard(ctx, vm, cw.WorkId); if (Sim.Core.Town.ConstructionRules.On(sim) && Sim.Core.Town.ConstructionRules.Def(sim).KindOfWork(cw.WorkId) != null) vm.Warning = BuildingSheet.Timing(ctx, after, false) + " " + vm.Warning; } }
             if (c is FoundBusiness kiln && kiln.Pitch < 0 && sim.Config.Game.Businesses.IndexOfType(kiln.TypeId) >= 0 && sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(kiln.TypeId)].IsKiln)
                 vm.Warning = KilnSheet.Smoke(ctx, sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(kiln.TypeId)], kiln.TileId); // US-243: the smoke's footprint, counted
             if (c is BuildFamilyHouse bf && Sim.Core.Town.ConstructionRules.On(sim)) vm.Warning = BuildingSheet.Timing(ctx, after, true) + BuildingSheet.KilnSaving(ctx, HouseQuote(sim, bf)); // spec 023 §3.7: the budget guard replaces the generic line for a civic building
@@ -213,6 +214,7 @@ namespace Sim.View.Views
             }
             if (c is PaveRoad || c is RepairRoad) vm.GoLabel = s.Get(c is PaveRoad ? "roadway.cardGo" : "roadway.cardRepairGo", "amount", ctx.Fmt.Coins(sim.State.Treasury.Cash - after.State.Treasury.Cash));
             if (c is CommissionWorks lw && Sim.Core.Town.LaneRules.OfWork(sim, lw.WorkId) >= 0) vm.GoLabel = s.Get("lane.cardGo", "amount", ctx.Fmt.Coins(sim.State.Treasury.Cash - after.State.Treasury.Cash));
+            if (c is CommissionWorks bg && bg.Borrow != 0) vm.GoLabel = s.Get("debt.cardGo", "amount", ctx.Fmt.Coins(bg.Borrow));
             return vm;
         }
 
@@ -476,6 +478,7 @@ namespace Sim.View.Views
         private static void Works(ViewContext ctx, ConfirmCardVm vm, Simulation sim, Simulation after, CommissionWorks works)
         {
             var s = ctx.Strings;
+            if (works.Borrow != 0) { DebtSheet.Card(ctx, vm, sim, works); return; } // spec 040: the borrow card
             int lane = Sim.Core.Town.LaneRules.OfWork(sim, works.WorkId);
             if (lane >= 0) { LaneSheet.Card(ctx, vm, after, lane); return; }
             int utility = Sim.Core.Town.UtilityRules.OfWork(sim, works.WorkId);

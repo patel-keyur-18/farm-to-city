@@ -159,15 +159,22 @@ namespace Sim.Core.Town
             return DebtCost(sim) + NewCost(sim, bond, amount, seasons) > Limit(sim) ? RejectReason.OverDebtLimit : RejectReason.None;
         }
 
+        /// <summary>The part of this season left, by time: what the first close charges a new debt for (§3.4).</summary>
+        public static Fixed PartLeft(Simulation sim)
+        {
+            long length = sim.Clock.SecondsPerSeason;
+            return Fixed.FromRatio(length - sim.State.Clock.SimTime % length, length);
+        }
+
         /// <summary>The money comes in as a debt (the caller has checked); the work is then paid from the town's cash.</summary>
         internal static void Borrow(Simulation sim, string workId, bool bond, long amount, int seasons)
         {
             TreasuryState s = TreasuryRules.State(sim);
-            long now = sim.State.Clock.SimTime, length = sim.Clock.SecondsPerSeason;
+            long now = sim.State.Clock.SimTime;
             var debt = new TownDebt
             {
                 Id = s.NextDebtId++, Bond = bond, WorkId = workId, Borrowed = amount, Owed = amount, Rate = Rate(sim, bond), Seasons = seasons,
-                FirstShare = Fixed.FromRatio(length - now % length, length),
+                FirstShare = PartLeft(sim),
             };
             s.Debts.Add(debt);
             s.Ledger.Post(now, sim.Period, bond ? "ledger.townBond" : "ledger.townLoan", "works:" + workId, new Posting(Account.Cash, amount), new Posting(bond ? Account.TownBonds : Account.TownLoans, -amount));

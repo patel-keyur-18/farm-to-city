@@ -27,11 +27,11 @@ namespace Sim.Core.Definitions
         public static readonly string[] NoteIds =
         {
             "missedPayment", "debt", "overdraft", "profitNotCash", "pests", "feed", "soil", "dry", "raise", "tired", "children", "adultClass",
-            "deptOver", "serviceLow", "policyPaused", "grantAtRisk", "thinBalance", "roadDue",
+            "deptOver", "serviceLow", "policyPaused", "grantAtRisk", "thinBalance", "roadDue", "debtHeavy",
         };
 
         /// <summary>Notes whose condition takes a threshold.</summary>
-        public static readonly string[] WithThreshold = { "overdraft", "soil", "dry", "serviceLow", "grantAtRisk" };
+        public static readonly string[] WithThreshold = { "overdraft", "soil", "dry", "serviceLow", "grantAtRisk", "debtHeavy" };
 
         /// <summary>The town planner (spec 021 §3.12): her notes are about the town's money and show on the treasury sheet, not the founder's season report.</summary>
         public const string PlannerId = "planner";

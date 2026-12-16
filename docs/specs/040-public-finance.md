@@ -180,6 +180,8 @@ A fee on goods sold, as Indian market committees charge (towns levy no sales tax
 
 **Events:** `TownBorrowed`, `TownDebtPaid`, `DistrictAdvanced`, `TownBondRedeemed`, `RatingChanged`, `BondInterestPaid` (yours), `HighwayOpened`.
 
+The borrow card shows this close's charge (the part of the season left) and a full season's; the *Debt* tab shows the charge due this season (ADR 0242).
+
 ## 6. Decision card
 
 | Decision | Immediate cost | Delayed effect | Side effects | Reversibility |

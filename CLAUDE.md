@@ -354,6 +354,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0239 | Sprint 42 independent review (Opus 5.5): 8 important and about 25 minor findings; the mill's sales record, the *Fix the road* test, state-changing checks, two numbers into content, the gate bands, a firm-and-roads fixture and stale docs fixed; spec 043's and 042's unreachable targets flagged to the owner |
 | 0240 | US-161 as built: haulage for the mill, kiln and firm, the headless truck company, plan cards count haulage and the estate plot's rent, wholesaler 0.961, the kiln's trader price 97% (the owner's pick), a leased-plot truck under target left open |
 | 0241 | US-307 the bus company as built: tick up to 4 roads a bus, the old village rides the village lane, far estate workers pay there and back and are happier, four fares, about 10,200 a season a bus; a small-mill town roughly breaking even on neglected roads accepted |
+| 0242 | US-166 the town borrows: loans and bonds as rows on a work's sheet, grants wait while the town holds over 4 seasons of income, the first close charges part of a season, debts on the town's books (proposed, for the owner's review) |
 
 ## Current status
 

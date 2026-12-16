@@ -1510,7 +1510,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | --- | --- | --- | --- | --- | --- |
 | US-161 | Haulage and truck transport | [F17.2](features/F17.2-transport-and-logistics.md) | 7 | Must | Done |
 | US-307 | The bus company | [F17.2](features/F17.2-transport-and-logistics.md) | 5 | Must | Done |
-| US-166 | Bonds, municipal loans and the credit rating | [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md) | 8 | Must | To do |
+| US-166 | Bonds, municipal loans and the credit rating | [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md) | 8 | Must | For review |
 | US-308 | Sales tax and the tax ceiling | [F15.2](features/F15.2-taxes-and-policies.md) | 3 | Should | To do |
 
 **Sprint end checklist**
