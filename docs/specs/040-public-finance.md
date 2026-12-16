@@ -110,7 +110,7 @@ A fee on goods sold, as Indian market committees charge (towns levy no sales tax
 | --- | --- | --- |
 | Rate | On *Taxes and policies*, from the next season, as spec 022 §3.4 | **0%**, 0–2% (§3.8's ceilings) |
 | Base | Sales to households: your vegetable stall, tea stall, sweet shop, restaurant and kirana. Never sales to the trader, the mill or between businesses | |
-| Who pays | The shopper: the price is your price × (1 + rate), and its *Why?* says so. Units sold fall by `rate × demandElasticity` | elasticity 1.0 (2% fee, 2% fewer) |
+| Who pays | The shopper: the price is your price × (1 + rate), and its *Why?* says so. Buyers answer it by each kind of shop's own price response (spec 017 §3.2), as to any dearer price; it is no part of your stars or of which shop they pick | 2% fee: about 1% fewer vegetables, 1.6% fewer cups, 2.4% fewer sweets |
 | Your books | The fee is never your sales: it is held as *Tax owed to the town* and paid at the close (carried if short, spec 022 §3.2) | |
 | The village's shops | They keep no books: each pays rate × its reference sales (as spec 022's reference profit) | `referenceSales` in `shops.json` |
 | Treasury | *Market fees* income, one row a payer; own income in the rating | |
@@ -154,7 +154,7 @@ A fee on goods sold, as Indian market committees charge (towns levy no sales tax
 | | `partBounds` (the four pairs) | §3.3 |
 | | `advanceBbCloses` | 4 |
 | | `bondLot`, `bondYourShare`, `bondEarlySale` | 10,000; 0.25; 0.95 |
-| `treasury.json` `taxes` | `marketFee` (rate, max, demandElasticity) | 0; 0.02; 1.0 |
+| `treasury.json` `taxes` | `marketFee` (rate, max) | 0; 0.02 |
 | | `ceilings` (by mood) | §3.8 |
 | `treasury.json` `works` | `highway_junction` (cost, life) | 4,80,000; 100 seasons |
 | `township.json` | `highway` (days, terminalFee) | 8; 12,000 |
@@ -226,7 +226,7 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | AC-6 | Debt is paid before departments; the reserve can't be spent; a surplus counts after debt | `TownDebtTests.Order`, `TownTests.Surplus` |
 | AC-7 | Short of cash for debt: the district advances, cash stays at 0 or more, BB for 4 closes, no borrowing until the grants repay it | `TownDebtTests.Advance` |
 | AC-8 | The junction sets the transport cost to 0.50 × the main road's condition and pays terminal fees; refused unless the main road is paved | `HighwayTests.Junction` |
-| AC-9 | A market fee raises the shopper's price, cuts units by the elasticity, is never your sales, and reaches the treasury at the close; the village's shops pay on reference sales; at 0% nothing changes | `MarketFeeTests.Collects`, `MarketFeeTests.ZeroIsToday` |
+| AC-9 | A market fee raises the shopper's price, cuts units by the shop's price response, is never your sales, and reaches the treasury at the close; the village's shops pay on reference sales; at 0% nothing changes | `MarketFeeTests.Collects`, `MarketFeeTests.ZeroIsToday` |
 | AC-10 | Your lots: whole, at most 25%, only in the bond's first season, a rival's issue included; interest from the day bought and principal reach you; an early sale pays 95% and leaves the treasury unchanged | `YourBondTests.BuyHoldSell` |
 | AC-11 | The ceilings follow the mood; a rate above one is lowered from the next season | `CeilingTests.Mood` |
 | AC-12 | The treasury pays you nothing but your own lots' coupon and principal, and your firm nothing but a disclosed tender's price, on every bot's run | `TreasuryTests.NeverPaysYou` |
@@ -259,6 +259,7 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | G9 Buying in opposition (from the sprint review) | A: lots stay open for the bond's first season on the *Debt* tab, yours or the rival's |
 | G10 A treasury that never needs to borrow (2026-12-16, Sprint 43 plan check) | A: grants wait while the town holds more than a year's income (a bot-played town had piled up about 16 lakh at year-zero prices, more than every work in the game together) |
 | G11 How high the market fee can go (2026-12-16, US-308 plan check) | A: 0–2% (ceilings: hostile 1.5%, neutral 2%, supportive 2.5%). Measured in a bot-played town, 4% raised about 52,000 a season on 13,00,000 of shopping, more than house and business tax together (about 32,000), against §9 |
+| G12 How much fewer is sold (2026-12-16) | A: the game's existing price response per kind of shop, not a flat share; `demandElasticity` is dropped |
 
 **Sprint 43 plan check (2026-12-16):** measured regular income about 97,000 a season at year-zero prices (grants about 77,000 of it), close to §9's 1,20,000, so the junction's cost, the fee and the limit stand. Loans in Sprint 43 are for the water tower, drains or the grid (the only works of 1,00,000 or more until US-309's junction in Sprint 44).
 
