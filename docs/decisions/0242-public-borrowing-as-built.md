@@ -1,6 +1,6 @@
 # 0242. US-166 the town borrows, as built
 
-- Status: Proposed (waits for the owner's review of US-166)
+- Status: Accepted (approved by the owner, 2026-12-16)
 - Date: 2026-12-16
 - Deciders: the owner (spec 040 G10, Preview 28); Claude (as built)
 - Related: spec 040 (§3.1 to §3.4, §7, §9, AC-1 to AC-7, AC-13, AC-15), ADRs 0108, 0226, 0228
