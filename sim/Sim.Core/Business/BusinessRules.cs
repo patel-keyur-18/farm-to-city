@@ -169,6 +169,7 @@ namespace Sim.Core.Business
             if (t.IsFirm) return FirmRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsTruck) return TruckRules.Projected(sim, t, runYourself, loan, size, tile);
             if (t.IsTuition) return TuitionRules.Projected(sim, t, runYourself, loan);
+            if (t.IsBus) return BusRules.Projected(sim, t, loan, size);
             if (t.ByRecipe) return ProjectedByRecipe(sim, t, runYourself, loan, mix ?? DefaultMix(sim, t), ownPerDay);
             int days = sim.Clock.DaysPerSeason;
             Fixed index = sim.State.Market.PriceIndex;
@@ -505,6 +506,7 @@ namespace Sim.Core.Business
             b.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.Cash, capital), new Posting(Account.OwnersCapital, -capital));
             if (t.IsFirm) b.Firm = new FirmState();
             if (t.IsTruck) b.Trucks = new TruckState { Rate = t.Truck.DefaultRate };
+            if (t.IsBus) b.Bus = new BusState { Fare = t.Bus.DefaultFare, Roads = BusRules.DefaultRoads(sim, (int)t.Crew.Sizes[size].Capacity) };
             if (t.Crew != null)
                 b.Crewed = new CrewState { Size = size, Share = t.MillTrade?.DefaultShare ?? 0, ShareToday = t.MillTrade?.DefaultShare ?? 0, OwnSecondPerDay = ownPerDay };
             if (first != null) ExitRules.StartAs(b, first); // its settings start as the first one's, its books and its manager its own
@@ -671,6 +673,7 @@ namespace Sim.Core.Business
                         BusinessBooks.Sweep(sim, b);
                     }
                 }
+            BusRules.Hourly(sim); // the bus company's day ends at its close
             TruckRules.Hourly(sim); // the truck company's day ends at its close, after every business's hour (your own loads came first)
             ShopRules.Hourly(sim); // the customers (spec 017 §3.8), after the businesses' hour
         }
@@ -769,7 +772,7 @@ namespace Sim.Core.Business
                 BusinessBooks.Sweep(sim, b);
                 return;
             }
-            if (t.IsTruck) { BusinessBooks.Sweep(sim, b); return; } // its legs are the loads' and the day's end (TruckRules)
+            if (t.IsTruck || t.IsBus) { BusinessBooks.Sweep(sim, b); return; } // its legs are the loads' and the day's end (TruckRules)
             if (t.IsFirm) { BusinessBooks.Sweep(sim, b); return; } // its work is the builds' (ConstructionRules), paid when they start
             if (t.IsMillTrade)
             {
@@ -1333,6 +1336,7 @@ namespace Sim.Core.Business
                 }
                 FirmRules.Close(sim, b); // the firm's leftover mason-days go to outside contracts, then its pool refills (spec 038 §3.4)
                 b.Trucks?.Close();
+                b.Bus?.Close();
                 b.Haul?.Close(); // the haulage season is kept for the sheet (after the firm's last carrying)
                 if (b.Status == BusinessStatus.Open && b.Crewed != null) CrewRules.Renew(sim, b); // the crew's new season, upfront (spec 038 §3.1)
                 if (b.Status == BusinessStatus.Open)

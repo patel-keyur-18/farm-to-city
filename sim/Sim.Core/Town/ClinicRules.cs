@@ -114,7 +114,7 @@ namespace Sim.Core.Town
         }
 
         /// <summary>A home's tile is within the clinic's reach (spec 023 §3.6).</summary>
-        public static bool Covered(Simulation sim, int homeTile) { return CoverageRules.Within(sim, homeTile, Def(sim).Tile, Def(sim).Reach); }
+        public static bool Covered(Simulation sim, int homeTile) { return CoverageRules.Within(sim, homeTile, Def(sim).Tile, Def(sim).Reach) || Business.BusRules.Near(sim, homeTile); }
 
         /// <summary>
         /// A household's effect (spec 023 §3.2): <c>condition × covered × scale</c> with a doctor in post at an open clinic, else 0. Its home is

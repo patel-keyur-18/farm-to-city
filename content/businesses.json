@@ -176,6 +176,22 @@
         { "posts": 4, "trucks": 4, "building": 60000, "equipment": 640000 },
         { "posts": 5, "trucks": 5, "building": 60000, "equipment": 800000 } ] },
       "truck": { "loadKg": 4000, "legCost": 400, "outsideRate": 1200, "rates": [1200, 1400, 1600, 1800], "townLegs": [5, 4, 3, 2], "defaultRate": 1, "mandiLoadKg": 4000 }
+    },
+    {
+      "id": "bus_company", "nameKey": "business.bus_company", "era": "town", "use": "commercial",
+      "building": { "value": 40000, "lifeSeasons": 80 },
+      "equipment": { "value": 150000, "lifeSeasons": 48 },
+      "buildHours": 24, "worker": "driver", "workerSkill": "crafting", "wage": 27000, "headless": true,
+      "repairsShare": 0.015, "openHour": 6, "closeHour": 20,
+      "crew": { "postWage": 27000, "sizes": [
+        { "posts": 1, "buses": 1, "building": 40000, "equipment": 150000 },
+        { "posts": 2, "buses": 2, "building": 40000, "equipment": 300000 },
+        { "posts": 3, "buses": 3, "building": 40000, "equipment": 450000 },
+        { "posts": 4, "buses": 4, "building": 40000, "equipment": 600000 } ] },
+      "bus": { "seats": 40, "tripsPerBus": 16, "minTripsPerRoad": 4, "dieselPerTrip": 100, "highwayRiders": 300,
+        "fares": [15, 20, 25, 30], "riderShare": [1.41, 1.0, 0.77, 0.62], "defaultFare": 1,
+        "reachMetres": 200, "farMetres": 1000, "commuterHappiness": 3, "landValue": 0.05,
+        "oldVillageRoad": "village_lane", "estateRoad": "estate_road" }
     }
   ]
 }

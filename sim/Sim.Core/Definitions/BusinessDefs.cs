@@ -206,6 +206,37 @@ namespace Sim.Core.Definitions
         public long MandiLoadGrams { get; internal set; }
     }
 
+    /// <summary>The bus company (spec 039 §3.6, US-307): seats and trips, what a trip burns, who rides and what a served road does.</summary>
+    public sealed class BusCompanyDef
+    {
+        public int Seats { get; internal set; }
+        public int TripsPerBus { get; internal set; }
+        public int MinTripsPerRoad { get; internal set; }
+        public long DieselPerTrip { get; internal set; }
+
+        /// <summary>Highway travellers at the stand who would ride each day, at the usual fare.</summary>
+        public int HighwayRiders { get; internal set; }
+
+        /// <summary>The fare presets, and the share of riders who still come at each (1 at the usual fare).</summary>
+        public IReadOnlyList<long> Fares { get; internal set; }
+        public IReadOnlyList<Fixed> RiderShare { get; internal set; }
+        public int DefaultFare { get; internal set; }
+
+        /// <summary>A home this near a served road's acre rides, and reaches the school, clinic, square and shops as if 100 m away.</summary>
+        public int ReachMetres { get; internal set; }
+
+        /// <summary>A worker whose home is farther than this from an estate business rides there and back, and their family is this much happier.</summary>
+        public int FarMetres { get; internal set; }
+        public int CommuterHappiness { get; internal set; }
+
+        /// <summary>What an acre near a served road gains in land value.</summary>
+        public Fixed LandValue { get; internal set; }
+
+        /// <summary>The road the old village lives along, and the road to the estate (ids in roads.json).</summary>
+        public string OldVillageRoad { get; internal set; }
+        public string EstateRoad { get; internal set; }
+    }
+
     public sealed class BusinessTypeDef
     {
         public string Id { get; internal set; }
@@ -285,6 +316,10 @@ namespace Sim.Core.Definitions
         public TruckCompanyDef Truck { get; internal set; }
 
         public bool IsTruck { get { return Truck != null; } }
+
+        /// <summary>The bus company's numbers (spec 039 §3.6), or null.</summary>
+        public BusCompanyDef Bus { get; internal set; }
+        public bool IsBus { get { return Bus != null; } }
 
         /// <summary>It runs on its crew with no head hired (spec 039 G10): the truck company.</summary>
         public bool Headless { get; internal set; }

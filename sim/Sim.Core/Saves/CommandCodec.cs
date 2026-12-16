@@ -79,7 +79,7 @@ namespace Sim.Core.Saves
             FoundSized, EnlargeBusiness, SetMillShare, SetBuyOnlyIfPays, SetMustardGrain, BuildToSell, BuildToSellPucca, LetToSell,
             SetHouseLayout, BuildPuccaHouse,
             PaveRoad, RepairRoad,
-            SetTruckRate,
+            SetTruckRate, SetBusFare, SetBusRoads,
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -192,6 +192,8 @@ namespace Sim.Core.Saves
                     break;
                 case EnlargeBusiness c: At(c, Tag.EnlargeBusiness); w.WriteLong(c.BusinessId); w.WriteInt(c.Size); break;
                 case SetTruckRate c: At(c, Tag.SetTruckRate); w.WriteInt(c.Rate); break;
+                case SetBusFare c: At(c, Tag.SetBusFare); w.WriteInt(c.Fare); break;
+                case SetBusRoads c: At(c, Tag.SetBusRoads); w.WriteInt(c.Roads); break;
                 case SetMillShare c: At(c, Tag.SetMillShare); w.WriteLong(c.BusinessId); w.WriteInt(c.Share); break;
                 case SetBuyOnlyIfPays c: At(c, Tag.SetBuyOnlyIfPays); w.WriteLong(c.BusinessId); w.WriteBool(c.On); break;
                 case SetMustardGrain c: At(c, Tag.SetMustardGrain); w.WriteLong(c.BusinessId); w.WriteLong(c.GramsPerDay); break;
@@ -439,6 +441,8 @@ namespace Sim.Core.Saves
                 }
                 case Tag.EnlargeBusiness: return new EnlargeBusiness(at, r.ReadLong(), r.ReadInt());
                 case Tag.SetTruckRate: return new SetTruckRate(at, r.ReadInt());
+                case Tag.SetBusFare: return new SetBusFare(at, r.ReadInt());
+                case Tag.SetBusRoads: return new SetBusRoads(at, r.ReadInt());
                 case Tag.SetMillShare: return new SetMillShare(at, r.ReadLong(), r.ReadInt());
                 case Tag.SetBuyOnlyIfPays: return new SetBuyOnlyIfPays(at, r.ReadLong(), r.ReadBool());
                 case Tag.SetMustardGrain: return new SetMustardGrain(at, r.ReadLong(), r.ReadLong());

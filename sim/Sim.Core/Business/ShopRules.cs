@@ -208,7 +208,11 @@ namespace Sim.Core.Business
         /// <summary>Metres from a group's centre to a tile (an acre is 100 m, Manhattan), or to a place off the map past the square.</summary>
         public static int Metres(Simulation sim, ShopGroup g, int tile, int offMapMetres = 0)
         {
-            return Between(sim, Centre(sim, g), tile < 0 ? Defs(sim).SquareTile : tile) + (tile < 0 ? offMapMetres : 0);
+            int metres = Between(sim, Centre(sim, g), tile < 0 ? Defs(sim).SquareTile : tile) + (tile < 0 ? offMapMetres : 0);
+            // A group living near a bus road shops as if next door (spec 039 §3.6); the old village is along its lane (G14).
+            BusCompanyDef bus = BusRules.Def(sim);
+            bool rides = bus != null && (g == ShopGroup.Village ? BusRules.Served(sim, BusRules.Road(sim, bus.OldVillageRoad)) : BusRules.Near(sim, Centre(sim, g)));
+            return rides ? System.Math.Min(metres, 100) : metres;
         }
 
         /// <summary>Minutes in the queue (§3.3) from last hour's customers over what it could serve: 10 × max(0, load − 0.8) ÷ 0.2.</summary>

@@ -170,7 +170,7 @@ namespace Sim.Core.People
         {
             if (!Town.TownshipRules.Reached(sim)) return true;
             Land.Building home = x == null ? null : sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
-            return home == null || Town.CoverageRules.Within(sim, home.TileId, Def(sim).Tile, Def(sim).Reach);
+            return home == null || Town.CoverageRules.Within(sim, home.TileId, Def(sim).Tile, Def(sim).Reach) || Business.BusRules.Near(sim, home.TileId); // a bus road brings it near (spec 039 §3.6)
         }
 
         /// <summary>The district's teachers: one for every <c>seatsPerTeacher</c> pupils, at least one once open.</summary>
