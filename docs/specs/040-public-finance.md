@@ -108,9 +108,9 @@ A fee on goods sold, as Indian market committees charge (towns levy no sales tax
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Rate | On *Taxes and policies*, from the next season, as spec 022 §3.4 | **0%**, 0–4% (§3.8's ceilings) |
+| Rate | On *Taxes and policies*, from the next season, as spec 022 §3.4 | **0%**, 0–2% (§3.8's ceilings) |
 | Base | Sales to households: your vegetable stall, tea stall, sweet shop, restaurant and kirana. Never sales to the trader, the mill or between businesses | |
-| Who pays | The shopper: the price is your price × (1 + rate), and its *Why?* says so. Units sold fall by `rate × demandElasticity` | elasticity 1.0 (4% fee, 4% fewer) |
+| Who pays | The shopper: the price is your price × (1 + rate), and its *Why?* says so. Units sold fall by `rate × demandElasticity` | elasticity 1.0 (2% fee, 2% fewer) |
 | Your books | The fee is never your sales: it is held as *Tax owed to the town* and paid at the close (carried if short, spec 022 §3.2) | |
 | The village's shops | They keep no books: each pays rate × its reference sales (as spec 022's reference profit) | `referenceSales` in `shops.json` |
 | Treasury | *Market fees* income, one row a payer; own income in the rating | |
@@ -133,9 +133,9 @@ A fee on goods sold, as Indian market committees charge (towns levy no sales tax
 | --- | --- | --- | --- |
 | House tax, a year | 2.0% | 2.4% | 3.0% |
 | Business tax | 15% | 20% | 25% |
-| Market fee | 3% | 4% | 5% |
+| Market fee | 1.5% | 2% | 2.5% |
 
-- The mood's row bounds the slider (it replaces the single `max` of spec 022 and §3.6's 0–4%).
+- The mood's row bounds the slider (it replaces the single `max` of spec 022 and §3.6's 0–2%).
 - **Neutral** until the first election (spec 041), which is today's bounds. US-308 builds the table; US-164 supplies the mood.
 - A rate above a new ceiling is lowered to it from the next season, with a message that says why.
 - Spec 022's guard (house tax never over 15% of the rent) is unchanged.
@@ -154,7 +154,7 @@ A fee on goods sold, as Indian market committees charge (towns levy no sales tax
 | | `partBounds` (the four pairs) | §3.3 |
 | | `advanceBbCloses` | 4 |
 | | `bondLot`, `bondYourShare`, `bondEarlySale` | 10,000; 0.25; 0.95 |
-| `treasury.json` `taxes` | `marketFee` (rate, max, demandElasticity) | 0; 0.04; 1.0 |
+| `treasury.json` `taxes` | `marketFee` (rate, max, demandElasticity) | 0; 0.02; 1.0 |
 | | `ceilings` (by mood) | §3.8 |
 | `treasury.json` `works` | `highway_junction` (cost, life) | 4,80,000; 100 seasons |
 | `township.json` | `highway` (days, terminalFee) | 8; 12,000 |
@@ -241,7 +241,7 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | Regular income of a new Town | about 1,20,000 a season (an estimate; measured first, and the junction's cost, the fee and the limit set again if far off) |
 | The junction by a 24-season bond at A | about 31,000 a season, inside the 30% limit |
 | Terminal fees | cover about a third of that |
-| Market fee at 4% | visible but smaller than house and business tax together |
+| Market fee at 2% | visible but smaller than house and business tax together |
 | A competent town's rating | A or AA |
 
 ## 10. Gaps closed (owner, one per message, 2026-12-11)
@@ -253,11 +253,12 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | G3 The rating | A: four parts from the town's books, grades AA to BB |
 | G4 Can't pay | A: debt first, automatic set-aside, the district advances and takes it back from grants |
 | G5 The highway | A: a junction for 12,00,000, the council 40%; transport 0.50 a kg; terminal fees |
-| G6 Sales tax | A: called and shaped as a market fee, 0–4% |
+| G6 Sales tax | A: called and shaped as a market fee, 0–4% (the range lowered by G11) |
 | G7 Bonds for you | A: lots of 10,000, at most 25%, sell early at 95% |
 | G8 Ceilings | A: neutral is today's bounds; hostile lower, supportive higher |
 | G9 Buying in opposition (from the sprint review) | A: lots stay open for the bond's first season on the *Debt* tab, yours or the rival's |
 | G10 A treasury that never needs to borrow (2026-12-16, Sprint 43 plan check) | A: grants wait while the town holds more than a year's income (a bot-played town had piled up about 16 lakh at year-zero prices, more than every work in the game together) |
+| G11 How high the market fee can go (2026-12-16, US-308 plan check) | A: 0–2% (ceilings: hostile 1.5%, neutral 2%, supportive 2.5%). Measured in a bot-played town, 4% raised about 52,000 a season on 13,00,000 of shopping, more than house and business tax together (about 32,000), against §9 |
 
 **Sprint 43 plan check (2026-12-16):** measured regular income about 97,000 a season at year-zero prices (grants about 77,000 of it), close to §9's 1,20,000, so the junction's cost, the fee and the limit stand. Loans in Sprint 43 are for the water tower, drains or the grid (the only works of 1,00,000 or more until US-309's junction in Sprint 44).
 
