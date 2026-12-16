@@ -46,6 +46,8 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed` where it is a co
 - The first close charges interest and principal for the part of the season left, by time; each later close a full share; a last close takes whatever is left, so no payment is ever larger than a full share plus the rounding.
 - The rate is set by the rating on the day (§3.3) and never changes for that debt.
 
+**The district's grants wait while the town is rich (G10).** From the Town, at a close where the treasury holds more than **4 seasons of regular income** (a year's income), the district pays no grant that season, untied or tied. The paused grant still counts in the regular income, the limit, the rating and a surplus, so a rich town is not marked down for it. The town's books and the grant's *Why?* say so. The start-up grant is not affected.
+
 ### 3.2 How much (G2)
 
 - **A season's debt cost** = for every debt, principal ÷ seasons (a bond's set-aside counts the same) plus this season's interest.
@@ -145,6 +147,7 @@ A fee on goods sold, as Indian market committees charge (towns levy no sales tax
 | File | Field | Default |
 | --- | --- | --- |
 | `treasury.json` `borrowing` | `loanMinWork`, `bondMinWork` | 1,00,000; 3,00,000 |
+| | `grantWaitSeasons` (G10) | 4 |
 | | `loanSeasons`, `bondSeasons` | 4–16; 8–24 |
 | | `burdenLimit` | 0.30 |
 | | `grades` (points, loan rate, bond rate) | §3.3 |
@@ -252,6 +255,9 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | G7 Bonds for you | A: lots of 10,000, at most 25%, sell early at 95% |
 | G8 Ceilings | A: neutral is today's bounds; hostile lower, supportive higher |
 | G9 Buying in opposition (from the sprint review) | A: lots stay open for the bond's first season on the *Debt* tab, yours or the rival's |
+| G10 A treasury that never needs to borrow (2026-12-16, Sprint 43 plan check) | A: grants wait while the town holds more than a year's income (a bot-played town had piled up about 16 lakh at year-zero prices, more than every work in the game together) |
+
+**Sprint 43 plan check (2026-12-16):** measured regular income about 97,000 a season at year-zero prices (grants about 77,000 of it), close to §9's 1,20,000, so the junction's cost, the fee and the limit stand. Loans in Sprint 43 are for the water tower, drains or the grid (the only works of 1,00,000 or more until US-309's junction in Sprint 44).
 
 **Choices made while writing, for your review:**
 - A bond needs a work of 3,00,000 or more ("big works only" given a number). Today only the junction is that big.
