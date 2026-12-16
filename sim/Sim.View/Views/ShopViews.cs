@@ -249,6 +249,34 @@ namespace Sim.View.Views
                 }
             }
             GrowthSheet.AddToday(ctx, vm, b, t); // spec 028 §3.10: marketing and khata, a line each
+            if (t.Kind != ShopKind.Grocery && (Fee(sim) > Fixed.Zero || b.FeeHeld > 0))
+                vm.Lines.Add(new LineVm(s.Get("shop.fee"), ctx.Fmt.Coins(b.FeeHeld), "shopFee", b.Id) { Icon = "coin", Note = s.Get("shop.feeNote") });
+        }
+
+        /// <summary>The market fee in force, or zero before the town has a treasury.</summary>
+        internal static Fixed Fee(Simulation sim) { return sim.State.Treasury == null ? Fixed.Zero : sim.State.Treasury.MarketRate; }
+
+        /// <summary>What a shopper pays with the market fee on top (spec 040 §3.6, Preview 29): a cup's price for chai, else your price and the fee.</summary>
+        private static void AddShopperPrice(ViewContext ctx, SheetVm vm, Business b, BusinessTypeDef t)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            Fixed fee = Fee(sim);
+            if (fee <= Fixed.Zero || t.Kind == ShopKind.Grocery) return;
+            string value, note;
+            if (t.Kind == ShopKind.Chai)
+            {
+                long yours = Sim.Core.Finance.Money.Value(1, ShopRules.Price(sim, b, -1), 1), paid = Sim.Core.Finance.Money.Value(1, ShopRules.Price(sim, b, -1) * (Fixed.One + fee), 1);
+                value = ctx.Fmt.PaiseCoins(paid);
+                vm.Lines[vm.Lines.Count - 1].Value = s.Get("shop.perCup", "price", ctx.Fmt.Paise(yours)); // to the paisa, beside what the shopper pays
+                note = s.Get("shop.payCupNote", "yours", ctx.Fmt.Paise(yours), "fee", ctx.Fmt.Paise(paid - yours));
+            }
+            else
+            {
+                value = s.Get("shop.payPlus", "pct", ctx.Fmt.Percent(fee));
+                note = s.Get("shop.payNote", "pct", ctx.Fmt.Percent(fee));
+            }
+            vm.Lines.Add(new LineVm(s.Get("shop.pays"), value, "shopFee", b.Id) { Icon = "coin", Note = note });
         }
 
         /// <summary>Its stars (§3.5): the card's Today for a shop and the mill.</summary>
@@ -349,6 +377,7 @@ namespace Sim.View.Views
             int quality = b.Quality, nextQuality = 3 - b.Quality;
             price.Action = new ActionVm("price", s.Get("business.change"), ShopWords.Price(ctx, t.Kind, nextPrice), ActionKind.Secondary, true, null, at => new SetShop(at, id, nextPrice, quality));
             vm.Lines.Add(price);
+            AddShopperPrice(ctx, vm, b, t);
 
             // Quality (§3.5, ADR 0092): standard or good, and what good costs this kind of shop.
             Fixed factor = b.PriceFactor;

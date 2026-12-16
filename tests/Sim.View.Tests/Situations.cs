@@ -239,7 +239,7 @@ namespace Sim.View.Tests
         /// The newest business's worker from the board (spec 015): word sent, the most skilled townsperson hired at what they ask; with
         /// nobody in town, a commuter at skill 50 (as spec 016's stopgap took them).
         /// </summary>
-        private static void Hire(Simulation sim)
+        internal static void Hire(Simulation sim)
         {
             var b = sim.State.Businesses.Businesses.Last();
             Ok(sim, new PostJob(T(sim), b.Id, false));

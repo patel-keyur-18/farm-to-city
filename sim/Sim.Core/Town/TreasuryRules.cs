@@ -374,15 +374,16 @@ namespace Sim.Core.Town
 
         /// <summary>
         /// What the next close is expected to bring in, for the sheets' "At the close" line (not the warning, which uses only what is certain): the
-        /// grants, the pitch rents already paid this season, and the taxes at the rates that will bill it (your businesses' on last season's profit).
+        /// grants, the pitch rents already paid this season, the market fees and the taxes at the rates that will bill it (your businesses' on last season's profit).
         /// </summary>
-        public static long ExpectedIncome(Simulation sim, Fixed? houseRate = null, Fixed? businessRate = null)
+        public static long ExpectedIncome(Simulation sim, Fixed? houseRate = null, Fixed? businessRate = null, Fixed? marketRate = null)
         {
             TreasuryState s = State(sim);
             GrantsNow(sim, out long untied, out long tied, out _);
             long rents = -s.Ledger.Balance(Account.PitchRents);
             long taxes = TaxRules.Expected(sim, houseRate ?? s.HouseRate, businessRate ?? s.BusinessRate, out _, out _, out _, out _);
-            return (TownDebtRules.GrantsWait(sim) ? 0 : untied + tied) + rents + taxes;
+            TaxRules.ExpectedFees(sim, marketRate ?? s.MarketRate, out long feeYours, out long feeShops);
+            return (TownDebtRules.GrantsWait(sim) ? 0 : untied + tied) + rents + taxes + feeYours + feeShops;
         }
 
         // ---- the close (spec 021 §3.10) ----

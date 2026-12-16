@@ -332,6 +332,24 @@ namespace Sim.Core.Town
             return houseYou + businessYou + shops + CohortRules.TaxCollected(sim, houseRate); // the old village pays too (spec 023 §3.5)
         }
 
+        /// <summary>What the market fee would bring at a rate: your shops' share on last season's sales, the village shops' on their reference sales.</summary>
+        public static void ExpectedFees(Simulation sim, Fixed rate, out long yours, out long shops)
+        {
+            yours = shops = 0;
+            if (sim.State.Businesses != null)
+                foreach (Business.Business b in sim.State.Businesses.Businesses)
+                    if (b.Status != BusinessStatus.Closed && b.Reports.Count > 0 && ChargesFee(sim, b))
+                        yours += Collected(sim, Money.MulRate(-b.Reports[b.Reports.Count - 1].Balance(Account.Sales), rate));
+            foreach (KeyValuePair<string, long> bill in MarketBills(sim, rate)) shops += Collected(sim, bill.Value);
+        }
+
+        /// <summary>A shop of yours whose customers pay the fee: every shop but a grocery (daily staples are free, spec 040 §3.6).</summary>
+        public static bool ChargesFee(Simulation sim, Business.Business b)
+        {
+            BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
+            return t.IsShop && t.Kind != ShopKind.Grocery;
+        }
+
         /// <summary>The tax certain by the close: your houses (collected share) and the village's shops (spec 021 §3.11).</summary>
         public static long Certain(Simulation sim)
         {

@@ -355,6 +355,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0240 | US-161 as built: haulage for the mill, kiln and firm, the headless truck company, plan cards count haulage and the estate plot's rent, wholesaler 0.961, the kiln's trader price 97% (the owner's pick), a leased-plot truck under target left open |
 | 0241 | US-307 the bus company as built: tick up to 4 roads a bus, the old village rides the village lane, far estate workers pay there and back and are happier, four fares, about 10,200 a season a bus; a small-mill town roughly breaking even on neglected roads accepted |
 | 0242 | US-166 the town borrows: loans and bonds as rows on a work's sheet, grants wait while the town holds over 4 seasons of income, the first close charges part of a season, debts on the town's books |
+| 0243 | US-308 the market fee 0 to 2% on stall sales (staples free), answered by each shop's price response, never your money, and tax ceilings by council mood (proposed, for the owner's review) |
 
 ## Current status
 

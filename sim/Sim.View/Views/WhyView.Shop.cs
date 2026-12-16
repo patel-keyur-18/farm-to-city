@@ -160,6 +160,27 @@ namespace Sim.View.Views
             return vm;
         }
 
+        /// <summary>The market fee on a stall (Preview 29): your price, the fee on top, what you get and how much less sells.</summary>
+        private static WhyVm ShopFeeWhy(ViewContext ctx, long id)
+        {
+            Simulation sim = ctx.Sim;
+            Business b = BusinessOf(ctx, id);
+            BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
+            Fixed fee = ShopSheet.Fee(sim);
+            WhyVm vm = New(ctx, "why.shopFee.title", ctx.Fmt.Percent(fee));
+            if (t.Kind == ShopKind.Chai)
+            {
+                long yours = Sim.Core.Finance.Money.Value(1, ShopRules.Price(sim, b, -1), 1), paid = Sim.Core.Finance.Money.Value(1, ShopRules.Price(sim, b, -1) * (Fixed.One + fee), 1);
+                Row(vm, ctx, "why.shopFee.yours", ctx.Fmt.PaiseCoins(yours));
+                Row(vm, ctx, "why.shopFee.fee", ctx.Fmt.PaiseCoins(paid - yours));
+                Row(vm, ctx, "why.shopFee.pays", ctx.Fmt.PaiseCoins(paid));
+            }
+            Row(vm, ctx, "why.shopFee.held", Money(ctx, b.FeeHeld));
+            Text(vm, ctx, "why.shopFee.text");
+            if (fee > Fixed.Zero) Text(vm, ctx, "why.shopFee.fewer", "pct", TaxSheet.Fewer(ctx, t.Kind, fee));
+            return vm;
+        }
+
         /// <summary>The share a new shop on a pitch would get of the village (the plan's, §3.3): its attraction against the rivals'.</summary>
         private static WhyVm ShopExpected(ViewContext ctx, long type)
         {

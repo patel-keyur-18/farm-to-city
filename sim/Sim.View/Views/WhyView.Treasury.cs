@@ -46,11 +46,25 @@ namespace Sim.View.Views
                 case "line": return s.Get("treasury.line." + r.Substring(5).Replace(":2", ""));
                 case "business": return s.Get("why.treasury.fromShop", "n", r.Substring(9));
                 case "works": return s.Get("why.treasury.works", "name", r.Substring(6));
-                case "tax": return s.Get("why.treasury.tax", "who", r.Substring(4));
+                case "tax": return s.Get("why.treasury.tax", "who", Payer(ctx, r.Substring(4)));
                 case "fee": return s.Get("why.treasury.fee", "who", r.Substring(4));
                 case "founder": return s.Get("why.treasury.gift");
                 default: return s.Get(e.DescriptionKey.StartsWith("ledger.townGrantUntied") ? "account.GrantUntied" : e.DescriptionKey.StartsWith("ledger.townGrantTied") ? "account.GrantTied" : "account.StartUpGrant");
             }
+        }
+
+        /// <summary>A tax's or fee's payer in words: you, the old village, a business of yours or a village shop.</summary>
+        private static string Payer(ViewContext ctx, string payer)
+        {
+            Simulation sim = ctx.Sim;
+            if (payer == "you") return ctx.Strings.Get("why.treasury.payerYou");
+            if (payer == "cohort") return ctx.Strings.Get("why.treasury.payerCohort");
+            if (payer.StartsWith("business:") && long.TryParse(payer.Substring(9), out long id) && sim.State.Businesses?.Find(id) is Sim.Core.Business.Business b)
+                return BusinessWords.Name(ctx, Sim.Core.Business.BusinessRules.TypeOf(sim, b));
+            if (payer.StartsWith("shop:") && sim.State.Shops != null)
+                foreach (Sim.Core.Business.Rival r in sim.State.Shops.All())
+                    if ((r.Newcomer ? "shop:newcomer:" + r.OpenedAt : "shop:" + r.Id) == payer) return ShopWords.Rival(ctx, r);
+            return ctx.Strings.Get("why.treasury.payerShop");
         }
 
         private static WhyVm TreasuryUntied(ViewContext ctx, long id)
@@ -184,14 +198,33 @@ namespace Sim.View.Views
             return vm;
         }
 
+        private static WhyVm TaxMarketWhy(ViewContext ctx, long id)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            Fixed rate = TaxRules.Next(sim, TaxKind.Market);
+            TaxRules.ExpectedFees(sim, rate, out long yours, out long shops);
+            TaxDef d = TaxRules.Def(sim);
+            WhyVm vm = New(ctx, "why.tax.market.title", TaxSheet.Percent(ctx, TaxKind.Market, TaxSheet.Units(TaxKind.Market, rate)));
+            Row(vm, ctx, "why.tax.market.yours", Money(ctx, yours));
+            Row(vm, ctx, "why.tax.market.shops", Money(ctx, shops));
+            Row(vm, ctx, "why.tax.market.free", s.Get("why.tax.market.freeValue"));
+            Row(vm, ctx, "why.tax.market.limit", ctx.Fmt.Percent(TaxRules.Bound(sim, TaxKind.Market)));
+            Text(vm, ctx, "why.tax.market.text");
+            Text(vm, ctx, "why.tax.market.moods", "hostile", ctx.Fmt.Percent(d.Ceiling(CouncilMood.Hostile, TaxKind.Market)), "supportive", ctx.Fmt.Percent(d.Ceiling(CouncilMood.Supportive, TaxKind.Market)));
+            return vm;
+        }
+
         private static WhyVm TaxCollectedWhy(ViewContext ctx, long id)
         {
             TreasuryState st = Town(ctx);
             TreasuryReport last = st.Reports.Count == 0 ? null : st.Reports[st.Reports.Count - 1];
             long house = last == null ? 0 : -last.Balance(Account.HouseTaxIncome), biz = last == null ? 0 : -last.Balance(Account.BusinessTaxIncome);
-            WhyVm vm = New(ctx, "why.tax.collected.title", Money(ctx, house + biz));
+            long fees = last == null ? 0 : -last.Balance(Account.MarketFeeIncome);
+            WhyVm vm = New(ctx, "why.tax.collected.title", Money(ctx, house + biz + fees));
             Row(vm, ctx, "why.tax.collected.house", Money(ctx, house));
             Row(vm, ctx, "why.tax.collected.business", Money(ctx, biz));
+            if (fees != 0) Row(vm, ctx, "why.tax.collected.market", Money(ctx, fees));
             Text(vm, ctx, "why.tax.collected.text");
             return vm;
         }
