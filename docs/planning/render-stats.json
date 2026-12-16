@@ -215,5 +215,8 @@
   {"label":"Sprint 42 US-305 construction firm yard and a house for sale (Editor town)","view":"farm","date":"2026-12-12","drawCalls":192,"batches":181,"setPassCalls":7,"triangles":11616,"visibleSprites":186,"spritePixels":37148,"sprites":3380},
   {"label":"Sprint 42 US-306 the six roads: paved, worn and potholed tiles (Editor town)","view":"all","date":"2026-12-13","drawCalls":1164,"batches":1161,"setPassCalls":12,"triangles":44423,"visibleSprites":1405,"spritePixels":32780,"sprites":3361},
   {"label":"Sprint 42 US-306 the six roads: paved, worn and potholed tiles (Editor town)","view":"village","date":"2026-12-13","drawCalls":352,"batches":349,"setPassCalls":9,"triangles":13872,"visibleSprites":434,"spritePixels":27116,"sprites":3361},
-  {"label":"Sprint 42 US-306 the six roads: paved, worn and potholed tiles (Editor town)","view":"farm","date":"2026-12-13","drawCalls":181,"batches":178,"setPassCalls":8,"triangles":9041,"visibleSprites":179,"spritePixels":38639,"sprites":3361}
+  {"label":"Sprint 42 US-306 the six roads: paved, worn and potholed tiles (Editor town)","view":"farm","date":"2026-12-13","drawCalls":181,"batches":178,"setPassCalls":8,"triangles":9041,"visibleSprites":179,"spritePixels":38639,"sprites":3361},
+  {"label":"Sprint 43 US-161 truck company and depot (Editor town)","view":"all","date":"2026-12-16","drawCalls":734,"batches":734,"setPassCalls":9,"triangles":25439,"visibleSprites":934,"spritePixels":25923,"sprites":3319},
+  {"label":"Sprint 43 US-161 truck company and depot (Editor town)","view":"village","date":"2026-12-16","drawCalls":318,"batches":318,"setPassCalls":8,"triangles":8397,"visibleSprites":415,"spritePixels":26326,"sprites":3319},
+  {"label":"Sprint 43 US-161 truck company and depot (Editor town)","view":"farm","date":"2026-12-16","drawCalls":169,"batches":169,"setPassCalls":7,"triangles":6127,"visibleSprites":177,"spritePixels":37974,"sprites":3319}
 ]

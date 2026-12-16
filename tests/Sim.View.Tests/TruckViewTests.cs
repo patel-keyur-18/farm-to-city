@@ -65,6 +65,9 @@ namespace Sim.View.Tests
             SheetVm settings = BusinessSheet.Build(ctx, b.Id, "settings");
             LineVm presets = settings.Lines.Single(l => l.Buttons != null && l.Buttons.Count == 4);
             Assert.That(presets.Buttons.Select(a => a.Label), Is.EqualTo(new[] { "1,200 coins", "1,400 coins", "1,600 coins", "1,800 coins" }));
+            Assert.That(presets.Buttons.Count(a => a.Chosen), Is.EqualTo(1), "the rate you have is marked");
+            Assert.That(settings.Tabs.Select(a => a.Id), Has.None.EqualTo("tab:invoices"), "a truck company invoices nobody");
+            Assert.That(settings.Lines.Select(l => l.WhyKey), Has.None.EqualTo("benefit"), "and has no head to give benefits to");
             Assert.That(settings.Lines.Single(l => l.Label == "Buy another truck").Action.Label, Is.EqualTo("Buy"));
             WhysResolve(sim, settings);
         }

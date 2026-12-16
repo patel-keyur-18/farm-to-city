@@ -34,7 +34,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             TruckCompanyDef d = t.Truck;
             long id = type * 100L, usual = MarketRules.Indexed(sim, d.Rates[d.DefaultRate]);
-            vm.Lines.Add(new LineVm(s.Get("truck.price"), Coins(ctx, MarketRules.Indexed(sim, t.EquipmentValue)), Why, id + Price) { Icon = "tractor", Note = s.Get("truck.priceNote", "kg", ctx.Fmt.Kg(d.LoadGrams), "from", ctx.Fmt.Integer(t.OpenHour), "to", ctx.Fmt.Integer(t.CloseHour)) });
+            vm.Lines.Add(new LineVm(s.Get("truck.price"), Coins(ctx, MarketRules.Indexed(sim, t.EquipmentValue)), Why, id + Price) { Icon = "truck", Note = s.Get("truck.priceNote", "kg", ctx.Fmt.Kg(d.LoadGrams), "from", ctx.Fmt.Integer(t.OpenHour), "to", ctx.Fmt.Integer(t.CloseHour)) });
             vm.Lines.Add(new LineVm(s.Get("truck.driver"), s.Get("truck.season", "coins", Coins(ctx, CrewRules.PostWage(sim, t))), Why, id + Driver) { Icon = "person_hand_m", Note = s.Get("truck.driverNote") });
             vm.Lines.Add(new LineVm(s.Get("truck.outside"), s.Get("truck.aLeg", "coins", Coins(ctx, MarketRules.Indexed(sim, d.OutsideRate))), Why, id + Outside) { Icon = "coin", Note = s.Get("truck.outsideNote") });
             vm.Lines.Add(new LineVm(s.Get("truck.town"), s.Get("truck.upTo", "n", ctx.Fmt.Integer(d.TownLegs[0])), Why, id + Town) { Icon = "population", Note = s.Get("truck.townNote", "n", ctx.Fmt.Integer(d.TownLegs[d.DefaultRate]), "rate", Coins(ctx, usual)) });
@@ -72,7 +72,7 @@ namespace Sim.View.Views
             int trucks = TruckRules.Trucks(sim, b);
             bool open = b.Status == BusinessStatus.Open, paid = CrewRules.Paid(sim, b), building = b.Status == BusinessStatus.Building;
             vm.Lines.Add(new LineVm(s.Get("truck.trucks"), building ? s.Get("mill.workersOpens") : s.Get("truck.working", "n", ctx.Fmt.Integer(paid ? trucks : 0), "of", ctx.Fmt.Integer(trucks)), Why, id + Trucks)
-                { Icon = "tractor", Note = paid || building ? s.Get("truck.onDrivers") : s.Get("truck.unpaid"), NoteTone = paid || building ? Tone.Plain : Tone.Warn });
+                { Icon = "truck", Note = paid || building ? s.Get("truck.onDrivers") : s.Get("truck.unpaid"), NoteTone = paid || building ? Tone.Plain : Tone.Warn });
             int town = b.Crewed.Members.Count;
             vm.Lines.Add(new LineVm(s.Get("truck.drivers"), s.Get("truck.of", "n", ctx.Fmt.Integer(paid ? trucks : 0), "of", ctx.Fmt.Integer(trucks)), Why, id + Drivers)
                 { Icon = "population", Note = paid ? s.Get("truck.driversNote", "town", ctx.Fmt.Integer(town), "out", ctx.Fmt.Integer(trucks - town)) : null });
@@ -110,12 +110,13 @@ namespace Sim.View.Views
             for (int i = 0; i < d.Rates.Count; i++)
             {
                 int preset = i;
-                var a = ActionVm.Checked(ctx, "rate:" + i, Coins(ctx, MarketRules.Indexed(sim, d.Rates[i])), s.Get("truck.rateLegs", "n", ctx.Fmt.Integer(d.TownLegs[i])), i == rate ? ActionKind.Primary : ActionKind.Secondary, at => new SetTruckRate(at, preset));
+                var a = ActionVm.Checked(ctx, "rate:" + i, Coins(ctx, MarketRules.Indexed(sim, d.Rates[i])), s.Get("truck.rateLegs", "n", ctx.Fmt.Integer(d.TownLegs[i])), ActionKind.Secondary, at => new SetTruckRate(at, preset));
+                a.Chosen = i == rate;
                 buttons.Add(a);
             }
             vm.Lines.Add(new LineVm(null, null) { Buttons = buttons });
             vm.Lines.Add(LineVm.Header(s.Get("truck.fleet")));
-            var count = new LineVm(s.Get("truck.trucks"), s.Get("truck.of", "n", ctx.Fmt.Integer(TruckRules.Trucks(sim, b)), "of", ctx.Fmt.Integer(t.Crew.Sizes.Count)), Why, id + Trucks) { Icon = "tractor", Note = s.Get("truck.fleetNote", "hours", ctx.Fmt.Integer(t.BuildHours)) };
+            var count = new LineVm(s.Get("truck.trucks"), s.Get("truck.of", "n", ctx.Fmt.Integer(TruckRules.Trucks(sim, b)), "of", ctx.Fmt.Integer(t.Crew.Sizes.Count)), Why, id + Trucks) { Icon = "truck", Note = s.Get("truck.fleetNote", "hours", ctx.Fmt.Integer(t.BuildHours)) };
             if (b.Crewed.NextSize >= 0) count.Note = s.Get("truck.coming");
             vm.Lines.Add(count);
             int next = b.Crewed.Size + 1;
@@ -123,12 +124,12 @@ namespace Sim.View.Views
             {
                 long bid = b.Id;
                 var buy = new LineVm(s.Get("truck.buy"), null, Why, id + Buy)
-                    { Icon = "tractor", Note = s.Get("truck.buyNote", "price", Coins(ctx, MarketRules.Indexed(sim, t.EquipmentValue)), "wage", Coins(ctx, CrewRules.PostWage(sim, t))) };
+                    { Icon = "truck", Note = s.Get("truck.buyNote", "price", Coins(ctx, MarketRules.Indexed(sim, t.EquipmentValue)), "wage", Coins(ctx, CrewRules.PostWage(sim, t))) };
                 buy.Action = ActionVm.Checked(ctx, "buyTruck", s.Get("truck.buyIt"), null, ActionKind.Primary, at => new EnlargeBusiness(at, bid, next));
                 vm.Lines.Add(buy);
             }
             vm.Lines.Add(LineVm.Header(s.Get("truck.yourLoads")));
-            vm.Lines.Add(new LineVm(s.Get("truck.first"), s.Get("truck.firstValue"), Why, id + First) { Icon = "sack", Note = s.Get("truck.firstNote", "rate", ctx.Fmt.Decimal2(HaulageRules.Def(sim).RatePerKg * HaulageRules.Def(sim).OwnShare)) });
+            vm.Lines.Add(new LineVm(s.Get("truck.first"), s.Get("truck.firstValue", "pct", ctx.Fmt.Percent(HaulageRules.Def(sim).OwnShare)), Why, id + First) { Icon = "sack", Note = s.Get("truck.firstNote", "rate", ctx.Fmt.Decimal2(HaulageRules.Def(sim).RatePerKg * HaulageRules.Def(sim).OwnShare)) });
         }
 
         /// <summary>The one row a buy-a-truck card shows: what it costs and the wage it adds (ConfirmCards).</summary>
@@ -137,6 +138,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             Business b = sim.State.Businesses.Find(c.BusinessId);
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
+            vm.Title = s.Get("truck.buyTitle");
             vm.Subtitle = BusinessWords.Name(ctx, t);
             vm.Rows.Add(new ConfirmRowVm(s.Get("truck.buy"), ctx.Fmt.Coins(sim.State.Ledger.Cash - after.State.Ledger.Cash)));
             vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.cashAfter"), ctx.Fmt.Coins(after.State.Ledger.Cash)));
@@ -154,9 +156,9 @@ namespace Sim.View.Views
             long id = b.Id * 100;
             vm.Lines.Add(LineVm.Header(s.Get("haul.header")));
             vm.Lines.Add(new LineVm(s.Get("haul.season"), "−" + Coins(ctx, h == null ? 0 : h.Paid), Haul, id + HaulSeason)
-                { Icon = "tractor", Note = h == null || h.Grams == 0 ? s.Get("haul.none") : s.Get(h.Saved > 0 ? "haul.noteSaved" : "haul.note", "kg", ctx.Fmt.Kg(h.Grams), "saved", Coins(ctx, h.Saved)) });
-            vm.Lines.Add(new LineVm(s.Get("haul.route"), ctx.Fmt.Percent(HaulageRules.RouteFactor(sim, b.TileId)), Haul, id + HaulRoute) { Icon = "field", Note = RouteNames(ctx, b) });
-            if (h != null && h.LastGrams > 0) vm.Lines.Add(new LineVm(s.Get("haul.last"), "−" + Coins(ctx, h.LastPaid), Haul, id + HaulLast) { Icon = "tractor" });
+                { Icon = "truck", Note = h == null || h.Grams == 0 ? s.Get("haul.none") : s.Get(h.Saved > 0 ? "haul.noteSaved" : "haul.note", "kg", ctx.Fmt.Kg(h.Grams), "saved", Coins(ctx, h.Saved)) });
+            vm.Lines.Add(new LineVm(s.Get("haul.route"), ctx.Fmt.Percent(HaulageRules.RouteFactor(sim, b.TileId)), Haul, id + HaulRoute) { Icon = "road", Note = RouteNames(ctx, b) });
+            if (h != null && h.LastGrams > 0) vm.Lines.Add(new LineVm(s.Get("haul.last"), "−" + Coins(ctx, h.LastPaid), Haul, id + HaulLast) { Icon = "truck" });
         }
 
         private static string RouteNames(ViewContext ctx, Business b)

@@ -53,11 +53,11 @@ namespace Sim.View.Tests
         [Test]
         public void ConstructionFirmPicturesAreRendered()
         {
-            var wanted = new List<string> { "house_for_sale_sign" };
+            var wanted = new List<string> { "house_for_sale_sign", "truck_company_s", "truck_company_building_s" };
             foreach (string size in new[] { "", "_1", "_2" })
                 wanted.AddRange(new[] { "construction_firm" + size + "_s", "construction_firm" + size + "_building_s" });
             Dictionary<string, double> ppu = CropArtTests.PpuByName();
-            Assert.That(wanted.Count, Is.EqualTo(7));
+            Assert.That(wanted.Count, Is.EqualTo(9));
             Assert.That(wanted.Where(n => !ppu.ContainsKey(n)), Is.Empty, "rendered");
             Assert.That(wanted.Where(n => ppu.ContainsKey(n) && ppu[n] < 1056), Is.Empty, "at 8x");
             Assert.That(wanted.Where(n => !File.Exists(Art(n + ".png"))), Is.Empty, "its file is there");

@@ -4674,6 +4674,22 @@
    "ppu": 1056
   },
   {
+   "w": 686,
+   "h": 648,
+   "pivotX": 0.57883,
+   "pivotY": 0.35792,
+   "name": "truck_company_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 808,
+   "h": 626,
+   "pivotX": 0.49093,
+   "pivotY": 0.37021,
+   "name": "truck_company_s",
+   "ppu": 1056
+  },
+  {
    "w": 620,
    "h": 508,
    "pivotX": 0.5,
