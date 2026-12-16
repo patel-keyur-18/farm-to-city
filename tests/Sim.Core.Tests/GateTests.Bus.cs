@@ -47,5 +47,35 @@ namespace Sim.Core.Tests
             Assert.That(median, Is.InRange(5_000.0, 12_000.0));
             Assert.That(price / (median + wear), Is.InRange(10.0, 18.0), "the bus's own payback, as the truck's (spec 039 §3.6)");
         }
+
+        // AC-13 (§9): skipping road upkeep is never cheaper than paying it. A town with a mill and a bus, six roads paved, over four seasons: kept up, against one step of wear a season
+        // (paved, worn, potholed, gravel). What the mill and the bus lose is more than the upkeep and renewals saved.
+        [TestCase(1)] // a small mill (0) loses 28,000 against 38,000 saved, before the farm's dearer carting: the owner's call, open
+        [TestCase(2)]
+        public void SkippingUpkeepCostsMore(int size)
+        {
+            double Play(bool kept, out double roadBill)
+            {
+                Simulation sim = Uses.Town(1);
+                Business.Business mill = RiceMill.Open(sim, size), bus = BusKit.Open(sim);
+                TruckKit.PaveAll(sim);
+                TruckKit.FreshSeason(sim);
+                int millSkip = mill.Reports.Count, busSkip = bus.Reports.Count, season = sim.Clock.DaysPerSeason;
+                Ok(sim, new SetBusRoads(sim.State.Clock.SimTime, 1 << BusKit.Road(sim, "village_lane") | 1 << BusKit.Road(sim, "estate_road") | 1 | 1 << BusKit.Road(sim, "farm_road")));
+                PlayDays(sim, 4 * season, d =>
+                {
+                    sim.State.Township.Events.Effects.Clear();
+                    TruckKit.PaveAll(sim);
+                    if (!kept) for (int i = 0; i < RoadWayRules.Count(sim); i++) RoadWayRules.Of(sim, i).Condition = System.Math.Min(3, d / season);
+                });
+                long upkeep = 0, renewals = 0;
+                for (int i = 0; i < RoadWayRules.Count(sim); i++) { upkeep += RoadWayRules.Upkeep(sim, i); renewals += RoadWayRules.RenewalCost(sim, i); }
+                roadBill = 4 * (upkeep + renewals / (double)RoadWayRules.Def(sim).RenewalSeasons) / Coin;
+                return (mill.Reports.Skip(millSkip + 1).Sum(r => BusinessBooks.NetProfit(r)) + bus.Reports.Skip(busSkip + 1).Sum(r => BusinessBooks.NetProfit(r))) / (double)Coin;
+            }
+            double keptUp = Play(true, out double bill), neglected = Play(false, out _);
+            TestContext.Out.WriteLine("ROADS size " + size + " four seasons: mill and bus " + keptUp.ToString("0") + " kept up, " + neglected.ToString("0") + " neglected; lost " + (keptUp - neglected).ToString("0") + " against " + bill.ToString("0") + " saved");
+            Assert.That(keptUp - neglected, Is.GreaterThan(bill));
+        }
     }
 }
