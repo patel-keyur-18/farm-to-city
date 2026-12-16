@@ -50,7 +50,7 @@ namespace Sim.Core.Tests
 
         // AC-13 (§9): skipping road upkeep is never cheaper than paying it. A town with a mill and a bus, six roads paved, over four seasons: kept up, against one step of wear a season
         // (paved, worn, potholed, gravel). What the mill and the bus lose is more than the upkeep and renewals saved.
-        [TestCase(1)] // a small mill (0) loses 28,000 against 38,000 saved, before the farm's dearer carting: the owner's call, open
+        [TestCase(1)] // a small mill (0) loses 28,000 against 38,000 saved and about breaks even with the farm's dearer carting: accepted (owner, 2026-12-16, ADR 0241)
         [TestCase(2)]
         public void SkippingUpkeepCostsMore(int size)
         {

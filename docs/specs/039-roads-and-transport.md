@@ -200,7 +200,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | --- | --- | --- |
 | Roads' cost to the treasury | about 10,000 a season with all six paved | affordable at the Town's surplus goal |
 | Mill profit on paved roads | spec 038's targets | |
-| Skipping upkeep | costs more than it saves within 4 seasons for a town with a mill | never cheaper (A7) |
+| Skipping upkeep | costs more than it saves within 4 seasons for a town with a mill | never cheaper (A7); accepted for a small mill, which roughly breaks even once the dearer carting of its crops is counted (owner, 2026-12-16, ADR 0241) |
 | Truck, bus | §3.5, §3.6 | a miss comes to the owner |
 | Brick kiln and firm | haulage takes about 21,000 a season from a kiln selling 20,000 bricks on a paved road (double with no road) and 2,400 from a small firm; their earlier targets are re-measured | the trader pays the kiln 97% (was 90%): hired payback about 7.8 seasons, run by you 4.4 (owner, 2026-12-16) |
 
