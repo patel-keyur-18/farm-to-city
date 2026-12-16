@@ -96,6 +96,22 @@ namespace Sim.Core.Tests
             Assert.That(sim.DrainEvents().OfType<TaxRateCapped>().Count(), Is.EqualTo(2));
             TaxRules.Cap(sim, Definitions.CouncilMood.Hostile);
             Assert.That(sim.DrainEvents(), Is.Empty, "once");
+            TaxRules.RollRates(sim);
+            Assert.That((T(sim).HouseRate, T(sim).MarketRate), Is.EqualTo((Fixed.Parse("0.020"), Fixed.Parse("0.015"))), "from the next season");
+        }
+
+        // G13: daily staples are free: a grocery shop of yours holds no fee, and the grocer's staples are billed none.
+        [Test]
+        public void StaplesAreFree()
+        {
+            Simulation sim = InvoiceTests.Township();
+            Business.Business kirana = KiranaTests.Open(sim);
+            Assert.That(TaxRules.ChargesFee(sim, kirana), Is.False);
+            T(sim).MarketRate = Two;
+            sim.AdvanceTo(Now(sim) + 2 * 86_400);
+            Assert.That(kirana.ServedToday + kirana.SeasonServed, Is.GreaterThan(0), "it sold");
+            Assert.That(kirana.FeeHeld, Is.Zero);
+            Assert.That(TaxRules.MarketBills(sim, Two).Select(b => b.Key), Has.None.EqualTo("grocer_staples"));
         }
 
         // AC-13: a town with a fee and money held saves, loads and hashes the same.

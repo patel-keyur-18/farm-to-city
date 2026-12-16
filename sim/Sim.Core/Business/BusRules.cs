@@ -80,6 +80,9 @@ namespace Sim.Core.Business
             return false;
         }
 
+        /// <summary>A road the bus can run on: every section of its lane built (spec 039 §5).</summary>
+        public static bool Laid(Simulation sim, int road) { return RoadWayRules.UnbuiltSections(sim, road).Count == 0; }
+
         /// <summary>Whether an acre is near a road your buses serve now: its homes and shoppers count the school, clinic, square and shops as next door.</summary>
         public static bool Near(Simulation sim, int tile)
         {
@@ -172,7 +175,7 @@ namespace Sim.Core.Business
                 int pick = -1;
                 for (int i = 0; i < RoadWayRules.Count(sim); i++)
                 {
-                    if (Has(roads, i)) continue;
+                    if (Has(roads, i) || !Laid(sim, i)) continue;
                     Day(sim, buses, roads | 1 << i, d.DefaultFare, out _, out long riding, out _);
                     if (riding > best) { best = riding; pick = i; }
                 }

@@ -489,6 +489,8 @@ namespace Sim.Core.Commands
 
         /// <summary>The district's advance must be repaid first (spec 040 §3.4).</summary>
         DistrictOwed,
+        /// <summary>A road the bus is told to serve has a section still unbuilt.</summary>
+        RoadNotBuilt,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

@@ -1129,7 +1129,8 @@ namespace Sim.Core.Business
             string id = sim.Config.Game.Market.Goods[good].Id;
             if (!Defs(sim).VillageGoods.Contains(id)) return 0;
             // The rice and oil mill sells to a wholesaler at 18:00, not to the trader: nothing is held for him.
-            long reserve = t.IsMillTrade ? ShopRules.YourShopsNeed(sim, good) : MarketRules.TraderBuys(sim) ? MarketRules.TraderCapacityLeft(sim, good) : sim.Config.Game.Market.Region.TraderBuyPerDay(good);
+            long reserve = t.IsMillTrade ? 0 : MarketRules.TraderBuys(sim) ? MarketRules.TraderCapacityLeft(sim, good) : sim.Config.Game.Market.Region.TraderBuyPerDay(good);
+            reserve += ShopRules.YourShopsNeed(sim, good); // your kirana and kitchen come before the village (spec 028 §3.10)
             foreach (Business to in sim.State.Businesses.Businesses)
                 if (to != b && to.Status == BusinessStatus.Open) reserve += System.Math.Max(0, NeedOf(sim, to, good));
             return System.Math.Max(0, b.Stock[good] - reserve);

@@ -117,7 +117,7 @@ namespace Sim.View.Views
                 vm.Lines.Add(new LineVm(s.Get(debt.Bond ? "debt.rowBond" : "debt.rowLoan", "work", Work(ctx, debt.WorkId)), s.Get("debt.thisSeason", "amount", Coins(ctx, debt.Closes == 0 ? Sim.Core.Finance.Money.MulRate(TownDebtRules.SeasonCost(debt), debt.FirstShare) : TownDebtRules.SeasonCost(debt))), Why, debt.Id * 100 + Owed)
                 {
                     Icon = debt.Bond ? "scroll" : "coin",
-                    Note = s.Get("debt.rowNote", "owed", Coins(ctx, debt.Owed), "n", ctx.Fmt.Integer(System.Math.Max(0, debt.Seasons - debt.Closes)), "rate", ctx.Fmt.Percent(debt.Rate)),
+                    Note = s.Get("debt.rowNote", "owed", Coins(ctx, debt.Owed), "n", ctx.Fmt.Integer(System.Math.Max(1, debt.Seasons - debt.Closes)), "rate", ctx.Fmt.Percent(debt.Rate)),
                 });
             long bonds = 0;
             foreach (TownDebt debt in st.Debts) if (debt.Bond) bonds += debt.Borrowed;

@@ -21,6 +21,7 @@ namespace Sim.View.Tests
         private static (Simulation, Business) Open()
         {
             Simulation sim = Situations.Estate(); // the Town, with the estate open
+            sim.State.Township.LanesBuilt = -1; // every lane built: a bus runs only on built roads
             Situations.Ok(sim, new BuyParcel(sim.State.Clock.SimTime, "e1"));
             Situations.Ok(sim, new ZoneParcel(sim.State.Clock.SimTime, "e1", Zone.Commercial));
             int tile = sim.Config.Game.Map.Parcels[sim.Config.Game.Map.IndexOfParcel("e1")].Tiles[0];

@@ -112,7 +112,7 @@ namespace Sim.Core.Business
         /// <summary>Whether one of the business kinds you can found makes the good (atta, by the mill, for the bakery).</summary>
         private static bool MadeByYours(Simulation sim, int good)
         {
-            foreach (BusinessTypeDef x in BusinessRules.Defs(sim).Types) if (x.Makes(good) || (!x.IsShop && !x.ByRecipe && x.Outputs.Count > 0 && System.Linq.Enumerable.Any(x.Outputs, o => o.Good == good))) return true;
+            foreach (BusinessTypeDef x in BusinessRules.Defs(sim).Types) if (x.Supplies(good)) return true;
             return false;
         }
 

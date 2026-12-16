@@ -198,6 +198,8 @@ namespace Sim.Core.Commands
             if (b == null) return CommandResult.Reject(RejectReason.UnknownBusiness);
             int n = Business.BusRules.Ticked(Roads);
             if (Roads < 0 || Roads >= 1 << Town.RoadWayRules.Count(sim) || n == 0 || n > Business.BusRules.MaxRoads(sim, Business.BusRules.Buses(sim, b))) return CommandResult.Reject(RejectReason.InvalidArgument);
+            for (int i = 0; i < Town.RoadWayRules.Count(sim); i++)
+                if (Business.BusRules.Has(Roads, i) && !Business.BusRules.Laid(sim, i)) return CommandResult.Reject(RejectReason.RoadNotBuilt);
             b.Bus.Roads = Roads;
             return CommandResult.Ok;
         }

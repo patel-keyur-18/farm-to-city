@@ -97,6 +97,9 @@ namespace Sim.Core.Farm
         /// first (highest spoilage, then good id). The value is grocery money not spent: Dr Cash, Cr the sales account as
         /// home use (ADR 0032).
         /// </summary>
+        /// <summary>The stock the household may eat: what isn't promised under a forward contract.</summary>
+        private static long Free(Simulation sim, int good) { return sim.State.Market.Stock[good] - Town.ContractRules.Held(sim, good); }
+
         private static void EatFromStore(Simulation sim)
         {
             FounderState s = sim.State.Farm.Founder;
@@ -113,9 +116,9 @@ namespace Sim.Core.Farm
                 int g = -1;
                 for (int i = 0; i < goods.Count; i++)
                 {
-                    if (done[i] || !goods[i].Edible || sim.State.Market.Stock[i] == 0) continue;
+                    if (done[i] || !goods[i].Edible || Free(sim, i) <= 0) continue;
                     int husked = goods[i].HusksTo;
-                    if (husked >= 0 && !done[husked] && sim.State.Market.Stock[husked] > 0) continue; // stored Rice first, then paddy is husked (spec 038 §3.2)
+                    if (husked >= 0 && !done[husked] && Free(sim, husked) > 0) continue; // stored Rice first, then paddy is husked (spec 038 §3.2)
                     if (g < 0 || goods[i].SpoilagePerDay > goods[g].SpoilagePerDay) g = i;
                 }
                 if (g < 0) break;
@@ -123,7 +126,7 @@ namespace Sim.Core.Farm
                 // Paddy is eaten as the rice it husks into: its worth is that rice's, by the yield.
                 Fixed floor = goods[g].HusksTo < 0 ? MarketRules.Floor(sim, g) : MarketRules.Floor(sim, goods[g].HusksTo) * goods[g].HuskYield;
                 if (floor <= Fixed.Zero) continue;
-                long q = sim.State.Market.Stock[g];
+                long q = Free(sim, g);
                 long value = MarketRules.Value(sim, g, q, floor);
                 if (value > allowance)
                 {

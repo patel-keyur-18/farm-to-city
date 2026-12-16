@@ -405,6 +405,7 @@ namespace Sim.Core.People
                     h.PrepaymentId = 0;
                     h.LapsedAt = t;
                     h.LapsedLiveSeconds = 0;
+                    s.HrEvents.RemoveAll(x => x.Place == 0 && (x.WorkerId == h.Id || (x.Kind == HrEventKind.Conflict && x.OtherId == h.Id))); // no card can be answered for a hand who isn't working
                     sim.Emit(new ObligationUnpaid(t, "Wages", "hand:" + h.Id, wage));
                     sim.Emit(new ContractLapsed(t, h.Id, wage, sim.State.Ledger.Cash));
                     HrRules.Repute(sim, p.Reputation.Lapse);

@@ -53,12 +53,15 @@ namespace Sim.Core.Business
             return Money.MulRate(MarketRules.Indexed(sim, Def(sim).LegCost), HaulageRules.RouteFactor(sim, b.TileId));
         }
 
+        private static bool Today(Simulation sim, TruckState s) { return s.Day == sim.State.Clock.SimTime / 86_400; }
+
         private static void Roll(Simulation sim, TruckState s)
         {
             long day = sim.State.Clock.SimTime / 86_400;
             if (s.Day == day) return;
             s.Day = day;
             s.LegsToday = 0;
+            s.GramsToday = 0;
         }
 
         // ---- your own loads ----
@@ -74,17 +77,20 @@ namespace Sim.Core.Business
             if (!Working(sim, t) || t.Id == hirer.Id || grams <= 0) return -1;
             TruckCompanyDef d = Def(sim);
             if (MarketRules.HourOfDay(sim) >= BusinessRules.TypeOf(sim, t).CloseHour) return -1;
-            Roll(sim, t.Trucks);
-            legs = (int)((grams + d.LoadGrams - 1) / d.LoadGrams);
-            if (t.Trucks.LegsToday + legs > LegsADay(sim, t)) return -1;
+            bool today = Today(sim, t.Trucks); // a price asked changes nothing: the counters roll over only when a load is taken
+            long before = today ? t.Trucks.GramsToday : 0, load = d.LoadGrams;
+            legs = (int)((before + grams + load - 1) / load - (before + load - 1) / load); // the day's loads share trips: a lorry half full takes the next small one
+            if ((today ? t.Trucks.LegsToday : 0) + legs > LegsADay(sim, t)) return -1;
             return Money.MulRate(hired, HaulageRules.Def(sim).OwnShare);
         }
 
         /// <summary>Your truck carries it: the legs are used and the company is paid what the hirer paid.</summary>
-        internal static void Take(Simulation sim, int legs, long paid)
+        internal static void Take(Simulation sim, int legs, long grams, long paid)
         {
             Business t = Of(sim);
             TruckState s = t.Trucks;
+            Roll(sim, s);
+            s.GramsToday += grams;
             s.LegsToday += legs;
             s.Legs[TruckState.Own] += legs;
             s.Earned[TruckState.Own] += paid;
@@ -102,8 +108,7 @@ namespace Sim.Core.Business
             Business t = Of(sim);
             if (!Working(sim, t) || grams <= 0 || grams > Def(sim).MandiLoadGrams) return -1;
             if (MarketRules.HourOfDay(sim) >= BusinessRules.TypeOf(sim, t).CloseHour) return -1;
-            Roll(sim, t.Trucks);
-            if (t.Trucks.LegsToday + 1 > LegsADay(sim, t)) return -1;
+            if ((Today(sim, t.Trucks) ? t.Trucks.LegsToday : 0) + 1 > LegsADay(sim, t)) return -1;
             return Money.MulRate(MarketRules.Indexed(sim, Def(sim).LegCost), Town.RoadWayRules.HaulageFactor(sim, 0));
         }
 
@@ -120,6 +125,7 @@ namespace Sim.Core.Business
             Business t = Of(sim);
             TruckState s = t.Trucks;
             long now = sim.State.Clock.SimTime, trolley = MarketRules.Indexed(sim, sim.Config.Game.Market.Mandi.CartHirePerTrip);
+            Roll(sim, s);
             s.LegsToday++;
             s.Legs[TruckState.Own]++;
             s.Earned[TruckState.Own] += price;

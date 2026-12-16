@@ -119,7 +119,7 @@ namespace Sim.View.Views
                     NoteTone = paved ? Tone.Plain : Tone.Warn,
                 };
                 string label = s.Get(on ? "bus.stop" : "bus.serve");
-                string blocked = !on && ticked >= max ? s.Get("bus.full", "n", ctx.Fmt.Integer(max)) : on && ticked == 1 ? s.Get("bus.lastRoad") : null;
+                string blocked = !on && !BusRules.Laid(sim, i) ? ctx.Reject(Sim.Core.Commands.RejectReason.RoadNotBuilt) : !on && ticked >= max ? s.Get("bus.full", "n", ctx.Fmt.Integer(max)) : on && ticked == 1 ? s.Get("bus.lastRoad") : null;
                 line.Action = blocked != null
                     ? new ActionVm("road:" + i, label, null, on ? ActionKind.Secondary : ActionKind.Primary, false, blocked, null, null)
                     : ActionVm.Checked(ctx, "road:" + i, label, null, on ? ActionKind.Secondary : ActionKind.Primary, at => new SetBusRoads(at, next));

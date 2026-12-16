@@ -15,6 +15,7 @@ namespace Sim.Core.Tests
         internal static Business.Business Open(Simulation sim, int buses = 1)
         {
             CashTo(sim, 5_000_000 * Coin);
+            sim.State.Township.LanesBuilt = -1; // every lane built: a bus runs only on built roads
             int tile = KilnTests.FreeTile(sim, use: Zone.Commercial);
             Ok(sim, new FoundBusiness(sim.State.Clock.SimTime, "bus_company", tile, 3_000_000 * Coin, false, size: buses - 1));
             Business.Business b = sim.State.Businesses.Businesses.Last();
@@ -87,6 +88,10 @@ namespace Sim.Core.Tests
             Assert.That(BusRules.Trips(sim, 1, 1 << lane), Is.EqualTo(8), "16 x 0.55 on a gravel lane");
             TruckKit.PaveAll(sim);
             Assert.That(BusRules.Trips(sim, 1, 1 << lane), Is.EqualTo(16));
+            RoadWayRules.Of(sim, lane).Condition = (int)RoadCondition.Worn;
+            Assert.That(BusRules.Trips(sim, 1, 1 << lane), Is.EqualTo(13), "16 x 0.85 worn");
+            RoadWayRules.Of(sim, lane).Condition = (int)RoadCondition.Potholed;
+            Assert.That(BusRules.Trips(sim, 1, 1 << lane), Is.EqualTo(11), "16 x 0.70 potholed");
         }
 
         // AC-11: a home near a served road reaches the school and clinic and its acre gains 0.05; with the drivers unpaid, not.

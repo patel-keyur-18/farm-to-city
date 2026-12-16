@@ -212,7 +212,7 @@ namespace Sim.Core.Business
             // A group living near a bus road shops as if next door (spec 039 §3.6); the old village is along its lane (G14).
             BusCompanyDef bus = BusRules.Def(sim);
             bool rides = bus != null && (g == ShopGroup.Village ? BusRules.Served(sim, BusRules.Road(sim, bus.OldVillageRoad)) : BusRules.Near(sim, Centre(sim, g)));
-            return rides ? System.Math.Min(metres, 100) : metres;
+            return rides && !(tile < 0 && offMapMetres > 0) ? System.Math.Min(metres, 100) : metres; // a shop off the map is on none of your roads
         }
 
         /// <summary>Minutes in the queue (§3.3) from last hour's customers over what it could serve: 10 × max(0, load − 0.8) ÷ 0.2.</summary>
@@ -827,7 +827,7 @@ namespace Sim.Core.Business
             need = SupplyRules.Allowed(sim, to, g, need); // Manual: no more than its cap a day, with what your store gave it
             foreach (Business from in sim.State.Businesses.Businesses)
             {
-                if (from == to || from.Status != BusinessStatus.Open || from.Stock[g] <= 0 || !BusinessRules.TypeOf(sim, from).Makes(g) || InvoiceRules.Blocked(sim, from, to)) continue;
+                if (from == to || from.Status != BusinessStatus.Open || from.Stock[g] <= 0 || !BusinessRules.TypeOf(sim, from).Supplies(g) || InvoiceRules.Blocked(sim, from, to)) continue;
                 Fixed price = MarketRules.Floor(sim, g);
                 long q = System.Math.Min(System.Math.Min(need - got, from.Stock[g]), Money.QuantityFor(System.Math.Max(0, BusinessBooks.CanSpend(sim, to)), price, 1000));
                 if (q <= 0) continue;

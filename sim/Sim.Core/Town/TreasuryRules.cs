@@ -344,6 +344,13 @@ namespace Sim.Core.Town
             public long[] Paid { get; internal set; }
         }
 
+        /// <summary>The grants the town will really get: none while it is rich (spec 040 G10), less what the district first takes back of its advance.</summary>
+        private static long GrantsToCome(Simulation sim, long grants)
+        {
+            if (TownDebtRules.GrantsWait(sim)) return 0;
+            return TownDebtRules.On(sim) ? grants - Math.Min(TownDebtRules.Advance(sim), grants) : grants;
+        }
+
         /// <summary>The two passes of the close, run on the departments' needs and budgets with the cash and income the town will have.</summary>
         public static CloseForecast Forecast(Simulation sim)
         {
@@ -351,7 +358,7 @@ namespace Sim.Core.Town
             var f = new CloseForecast { Needs = new long[TreasuryState.Departments], Paid = new long[TreasuryState.Departments] };
             GrantsNow(sim, out long untied, out long tied, out _);
             f.Cash = s.Cash;
-            f.Income = (TownDebtRules.GrantsWait(sim) ? 0 : untied + tied) + TaxRules.Certain(sim); // spec 021 §3.11: the grants and the tax bills certain by the close
+            f.Income = GrantsToCome(sim, untied + tied) + TaxRules.Certain(sim); // spec 021 §3.11: the grants and the tax bills certain by the close
             long debts = TownDebtRules.On(sim) ? TownDebtRules.DebtCost(sim) : 0; // paid before the departments (spec 040 §3.4)
             f.Due += debts;
             long remaining = Math.Max(0, f.Cash + f.Income - debts);
@@ -383,7 +390,7 @@ namespace Sim.Core.Town
             long rents = -s.Ledger.Balance(Account.PitchRents);
             long taxes = TaxRules.Expected(sim, houseRate ?? s.HouseRate, businessRate ?? s.BusinessRate, out _, out _, out _, out _);
             TaxRules.ExpectedFees(sim, marketRate ?? s.MarketRate, out long feeYours, out long feeShops);
-            return (TownDebtRules.GrantsWait(sim) ? 0 : untied + tied) + rents + taxes + feeYours + feeShops;
+            return GrantsToCome(sim, untied + tied) + rents + taxes + feeYours + feeShops;
         }
 
         // ---- the close (spec 021 §3.10) ----

@@ -1,9 +1,9 @@
 {
   "Schema": 34,
-  "Hash": "0x7176BCDC1AE8DACF",
+  "Hash": "0xB762386163F8B97B",
   "Facts": {
     "buildings": 2,
-    "cash": 114414620,
+    "cash": 184162958,
     "chaptersSeen": 0,
     "crops": 0,
     "era": 4,
@@ -12,12 +12,12 @@
     "hands": 0,
     "loansOpen": 0,
     "orders": 0,
-    "parcelsOwned": 5,
+    "parcelsOwned": 4,
     "profitableSeasons": 1,
     "roster": 8,
-    "seasonReports": 1,
-    "simTime": 522000,
-    "storeTotal": 596709,
+    "seasonReports": 2,
+    "simTime": 867600,
+    "storeTotal": 45544167,
     "trees": 0
   }
 }

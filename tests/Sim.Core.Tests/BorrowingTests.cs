@@ -96,6 +96,31 @@ namespace Sim.Core.Tests
             Assert.That(TownDebtRules.PayDebts(sim, sim.Period), Is.EqualTo(37_500 * Coin + Money.MulRate(Money.MulRate(600_000 * Coin, Maths.Fixed.Parse("0.025")), Maths.Fixed.FromRatio(1, 2))));
         }
 
+        // AC-5: own income's boundaries: under 25% nothing, from 25% to 40% one point, over 40% two.
+        [TestCase(24, 0)]
+        [TestCase(25, 1)]
+        [TestCase(40, 1)]
+        [TestCase(41, 2)]
+        public void OwnIncomePoints(int own, int points)
+        {
+            Simulation sim = Town();
+            T(sim).Reports.Clear();
+            for (int i = 0; i < 4; i++)
+                T(sim).Reports.Add(new TreasuryReport { Period = i, Rows = new List<DepartmentRow>(), Balances = new List<KeyValuePair<Account, long>>
+                    { new KeyValuePair<Account, long>(Account.GrantUntied, -(100 - own) * 1_000 * Coin), new KeyValuePair<Account, long>(Account.HouseTaxIncome, -own * 1_000 * Coin) } });
+            Assert.That(TownDebtRules.Read(sim).OwnPoints, Is.EqualTo(points));
+        }
+
+        // The day-ahead warning counts the grants less what the district takes back of its advance first.
+        [Test]
+        public void ForecastTakesTheAdvance()
+        {
+            Simulation sim = Town();
+            long before = TreasuryRules.Forecast(sim).Income;
+            T(sim).Ledger.Post(Now(sim), sim.Period, "x", "x", new Posting(Account.Cash, 1_000 * Coin), new Posting(Account.DistrictAdvance, -1_000 * Coin));
+            Assert.That(before - TreasuryRules.Forecast(sim).Income, Is.EqualTo(1_000 * Coin));
+        }
+
         // AC-5: the four parts and their boundaries give the points and grade; a debt keeps its rate.
         [Test]
         public void RatingParts()
@@ -126,6 +151,7 @@ namespace Sim.Core.Tests
             Assert.That(T(sim).Cash, Is.GreaterThanOrEqualTo(0));
             TreasuryReport r = T(sim).Reports.Last();
             Assert.That(r.DebtService, Is.GreaterThan(0));
+            Assert.That(r.Rows.Sum(x => x.Paid), Is.Zero, "the debt came first: nothing is left for the departments");
             Assert.That(TownDebtRules.Points(sim), Is.Zero);
             Assert.That(T(sim).Ledger.Reconcile(), Is.Null);
         }

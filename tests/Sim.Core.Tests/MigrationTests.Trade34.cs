@@ -50,7 +50,7 @@ namespace Sim.Core.Tests
         [Test]
         public void Schema34_Trade()
         {
-            if (Update && SaveCodec.SchemaVersion == 34) WriteTrade34Fixture();
+            if (Update) WriteCurrentFixtures();
             SimConfig config = SaveTests.Config();
             LoadResult r = SaveCodec.Read(File.ReadAllBytes(Trade34Fixture), config, MinSchema);
             Assert.That(r.Error, Is.EqualTo(SaveError.None), r.Detail);

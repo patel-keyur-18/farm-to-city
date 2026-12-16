@@ -383,6 +383,14 @@ namespace Sim.Core.Definitions
             return false;
         }
 
+        /// <summary>Whether your shops and kitchens can take <paramref name="good"/> from it: what it makes by a recipe, or mills (the flour mill's atta, spec 028 §3.10).</summary>
+        public bool Supplies(int good)
+        {
+            if (Makes(good)) return true;
+            if (!IsShop && !ByRecipe) foreach (BusinessOutput o in Outputs) if (o.Good == good) return true;
+            return false;
+        }
+
         /// <summary>Whether it makes <paramref name="good"/> by a recipe.</summary>
         public bool Makes(int good)
         {

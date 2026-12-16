@@ -18,6 +18,9 @@ namespace Sim.Core.Business
         public long Day { get; internal set; }
         public int LegsToday { get; internal set; }
 
+        /// <summary>The kilos your own businesses' loads have sent by truck that day, in grams: small loads share a trip.</summary>
+        public long GramsToday { get; internal set; }
+
         /// <summary>This season's legs and coins earned by kind, and the diesel and wear paid.</summary>
         public long[] Legs { get; internal set; } = new long[Kinds];
         public long[] Earned { get; internal set; } = new long[Kinds];
@@ -50,7 +53,7 @@ namespace Sim.Core.Business
 
         internal void WriteTo(IStateWriter h)
         {
-            h.WriteInt(Rate); h.WriteLong(Day); h.WriteInt(LegsToday);
+            h.WriteInt(Rate); h.WriteLong(Day); h.WriteInt(LegsToday); h.WriteLong(GramsToday);
             foreach (long[] a in new[] { Legs, Earned, LastLegs, LastEarned }) foreach (long v in a) h.WriteLong(v);
             h.WriteLong(Cost); h.WriteLong(LastCost);
             h.WriteLong(MandiLoads); h.WriteLong(MandiSaved); h.WriteLong(LastMandiLoads); h.WriteLong(LastMandiSaved);
@@ -58,7 +61,7 @@ namespace Sim.Core.Business
 
         internal static TruckState ReadFrom(SaveReader r)
         {
-            var s = new TruckState { Rate = r.ReadInt(), Day = r.ReadLong(), LegsToday = r.ReadInt() };
+            var s = new TruckState { Rate = r.ReadInt(), Day = r.ReadLong(), LegsToday = r.ReadInt(), GramsToday = r.ReadLong() };
             foreach (long[] a in new[] { s.Legs, s.Earned, s.LastLegs, s.LastEarned }) for (int i = 0; i < Kinds; i++) a[i] = r.ReadLong();
             s.Cost = r.ReadLong(); s.LastCost = r.ReadLong();
             s.MandiLoads = r.ReadLong(); s.MandiSaved = r.ReadLong(); s.LastMandiLoads = r.ReadLong(); s.LastMandiSaved = r.ReadLong();
