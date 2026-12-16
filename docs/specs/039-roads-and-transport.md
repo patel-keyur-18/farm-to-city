@@ -115,7 +115,7 @@ From the Town, an office on a **commercial** parcel; buses wait at the bus stand
 | Buses | 1 to 4, each with a driver (crew rule) | price 1,50,000, 48 seasons, upkeep 1.5% a season; driver 27,000 |
 | Routes | You tick which of the six roads the buses serve; each route runs from the bus stand by the main road. The fleet's trips are split equally among the ticked roads and each needs **at least 4 a day**: one bus covers up to 4 roads, two cover all 6 (G13). A road's trips are slowed by its own condition | 4 |
 | Trips | 16 a bus a day × §3.3's bus factor (the route's worst road); 40 seats | diesel 100 a trip |
-| Riders | A resident within 2 acres of a served road rides once a day; highway travellers at the stand add 300 a day; capacity caps both | |
+| Riders | A resident within 2 acres of a served road rides once a day; the old village lives along the village lane (G14), so it rides and benefits when that road is served; highway travellers at the stand add 300 a day; capacity (the fleet's trips × seats, pooled over its roads) caps them | |
 | Fare | Your choice, four presets around **20**; a dearer fare loses riders as shops do (spec 017's rule) | |
 | **What it does** | For a home within 2 acres of a served road, the school, clinic, square and shops count as **100 m** away (reach, customer choice, the needs they meet); acres within 2 of a served road gain **+0.05** land value | |
 | Shown | The sheet: riders by route, empty seats, homes brought within reach; a bus on the map on its road | |
@@ -222,6 +222,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G12 What your rate does (2026-12-13) | A: four presets, the dearer the fewer town legs (5, 4, 3, 2 a day for all your trucks); outside work fills the rest; your own businesses pay 0.28 a kg whatever the rate |
 
 | G13 How many roads a bus covers (2026-12-16) | B: you tick roads, each needs at least 4 trips a day, so one bus covers up to 4 and all six need a second bus (one bus on all six would hand every home the benefit for one driver) |
+| G14 Does the old village ride (2026-12-16) | A: the old village lives along the village lane: it rides and gets the nearby benefit when that road is served |
 
 **Notes from the plan check (no owner decision):** the hardware store's haulage line comes with US-316 in Sprint 47 (the store is not built yet), so US-161 charges the mill, kiln and firm; the truck and bus pictures share spec 039's 20 MB with the roads' 14.7 MB, so the sprint's art may take its few extra MB from the 90 MB shared by specs 038 to 044 (ADR 0230 §4).
 
