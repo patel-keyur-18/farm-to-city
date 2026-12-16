@@ -43,7 +43,7 @@ namespace Sim.View.Views
             Add(ConfirmKind.Everyday, typeof(Sow), typeof(Harvest), typeof(Spray), typeof(PickFruit), typeof(PickGarden), typeof(SowGarden), typeof(PickOrchard),
                 typeof(SellToTrader), typeof(DeliverOrder), typeof(GoToMandi), typeof(Buy), typeof(BuyMedicine), typeof(HireLabourers), typeof(Offer), typeof(Withdraw),
                 typeof(SetBorewellAcres), typeof(SetBusiness), typeof(SetBuyGreenFodder), typeof(SetKeepHeifers), typeof(SetHireOut), typeof(SetDietPlan), typeof(SetEatFromStore), typeof(SetLabourSplit),
-                typeof(SetLongDays), typeof(SetMillShare), typeof(LetToSell), typeof(SetBuyOnlyIfPays), typeof(SetMustardGrain), typeof(SetMaintenance), typeof(SetMix), typeof(SetPumpAcres), typeof(SetShop), typeof(SetStallGoods), typeof(SetTerms), typeof(SetManagerTarget), typeof(CancelBusinessSale), typeof(AcceptDeal), typeof(DeclineDeal), typeof(SetBenefit), typeof(SetTuitionFee), typeof(SetDish), typeof(SetStandingOrder), typeof(SetKhata), typeof(SetKhataLimit), typeof(CutOffHousehold),
+                typeof(SetLongDays), typeof(SetMillShare), typeof(SetTruckRate), typeof(LetToSell), typeof(SetBuyOnlyIfPays), typeof(SetMustardGrain), typeof(SetMaintenance), typeof(SetMix), typeof(SetPumpAcres), typeof(SetShop), typeof(SetStallGoods), typeof(SetTerms), typeof(SetManagerTarget), typeof(CancelBusinessSale), typeof(AcceptDeal), typeof(DeclineDeal), typeof(SetBenefit), typeof(SetTuitionFee), typeof(SetDish), typeof(SetStandingOrder), typeof(SetKhata), typeof(SetKhataLimit), typeof(CutOffHousehold),
                 typeof(SetWorkHours), typeof(ClearStandingOrder), typeof(UnzoneParcel), typeof(PutCash), typeof(TakeCash), typeof(CheckReference), typeof(Interview), typeof(PostJob),
                 typeof(RepayLoan), typeof(DepositSavings), typeof(WithdrawSavings), typeof(CoverFromSavings), typeof(TakeBackSavingsCover), typeof(LetGodown), typeof(RunBusinessYourself), typeof(KeepRunningYourself), typeof(SetSupplyMode), typeof(SetSupplyCap), typeof(AnswerHrEvent), typeof(AnswerFamilyRequest), typeof(RenewLease), typeof(PostCivicJob), typeof(DismissStaff), typeof(SetBudget), typeof(AcceptBudget), typeof(SetTaxRate), typeof(UndoTaxRate), typeof(SeeTaxTour), typeof(SeePolicyTour), typeof(SeeChapter),
                 typeof(CompleteStep), typeof(SkipFirstSession), typeof(FindCodexCards), typeof(ReadCodexCard), typeof(HearAdvisors), typeof(SetCropInsurance), typeof(SetPropertyInsurance), typeof(SetBusinessInsurance),
@@ -164,7 +164,11 @@ namespace Sim.View.Views
             else if (c is WidenTownPlan wp) Widening(ctx, vm, wp);
             else if (c is LeaseOutLand || c is EndLease) Leasing(ctx, vm, c);
             else if (c is BuyEstatePlot || c is LeaseEstatePlot || c is EndEstateLease) Plot(ctx, vm, c, after);
-            else if (c is EnlargeBusiness enlarge) MillSheets.EnlargeCard(ctx, vm, sim, after, enlarge);
+            else if (c is EnlargeBusiness enlarge)
+            {
+                if (Sim.Core.Business.TruckRules.Of(sim)?.Id == enlarge.BusinessId) TruckSheets.BuyCard(ctx, vm, sim, after, enlarge);
+                else MillSheets.EnlargeCard(ctx, vm, sim, after, enlarge);
+            }
             else if (c is BuildToSell sell) BuildToSellSheets.Card(ctx, vm, sim, after, sell);
             else if (c is PaveRoad || c is RepairRoad) RoadWayViews.Card(ctx, vm, sim, after, c); // spec 039, Preview 13
             else if (kind == ConfirmKind.Hold) Receive(ctx, vm, c, cash, repaid); else Spend(ctx, vm, cash, taken, after, newest);

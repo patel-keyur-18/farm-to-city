@@ -284,7 +284,7 @@ namespace Sim.View.Views
         /// Its picture (spec 032 §3.11): on your acre its front view, half built while it is being built; on the square that pitch's own,
         /// one set-up picture for any shop while it is being built. Nothing unfinished looks finished.
         /// </summary>
-        public string Picture { get { return Pitch >= 0 ? (Building ? "pitch_building_" : TypeId + "_pitch_") + (Pitch + 1) : TypeId + MillSheets.PictureSuffix(Size) + (Building ? "_building_s" : "_s"); } }
+        public string Picture { get { return Pitch >= 0 ? (Building ? "pitch_building_" : TypeId + "_pitch_") + (Pitch + 1) : TypeId + (TypeId == "truck_company" ? "" : MillSheets.PictureSuffix(Size)) + (Building ? "_building_s" : "_s"); } }
 
         /// <summary>A crewed business's size (the mill's small, medium or large; 0 for the rest): the picture follows it.</summary>
         public int Size { get; internal set; }

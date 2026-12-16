@@ -107,6 +107,13 @@ namespace Sim.Core.Business
             return Money.MulRate(MarketRules.Indexed(sim, Def(sim).LegCost), Town.RoadWayRules.HaulageFactor(sim, 0));
         }
 
+        /// <summary>The most your truck takes for a mandi load now, in grams; 0 when it cannot take one.</summary>
+        public static long MandiCapacity(Simulation sim)
+        {
+            TruckCompanyDef d = Def(sim);
+            return d != null && MandiPrice(sim, d.MandiLoadGrams) >= 0 ? d.MandiLoadGrams : 0;
+        }
+
         /// <summary>The farm's load goes by your truck: the farm pays the leg, the company is paid it, and the cart hire it saved is kept for the sheet.</summary>
         internal static void TakeMandi(Simulation sim, long price)
         {
@@ -147,7 +154,6 @@ namespace Sim.Core.Business
             long paid = System.Math.Min(cost, b.Ledger.Cash);
             if (paid > 0) b.Ledger.Post(now, sim.Period, "ledger.legCost", reference, new Posting(Account.TransportAndSelling, paid), new Posting(Account.Cash, -paid));
             s.Cost += paid;
-            s.LegsToday = LegsADay(sim, b); // the day is done
             BusinessBooks.Sweep(sim, b);
         }
 
