@@ -147,6 +147,14 @@ namespace Sim.Core.Tests
                     Assert.That(r.State.Land.Buildings.Any(b => Land.IrrigationRules.IsIrrigation(Simulation.FromState(config, r.State.Clone()), b)), Is.False, name);
                 }
 
+                if (r.Header.Schema < 34)
+                {
+                    // Sprint 43 (specs 039 and 040, schema 34): no haulage, trucks or buses, no town debt, no market fee set or held.
+                    Assert.That(r.State.Businesses?.Businesses.All(b => b.Haul == null && b.Trucks == null && b.Bus == null && b.FeeHeld == 0) ?? true, Is.True, name);
+                    Town.TreasuryState t = r.State.Treasury;
+                    if (t != null) Assert.That((t.Debts.Count, t.LowCloses, t.RatingPoints, t.MarketRate, t.PendingMarket), Is.EqualTo((0, 0, -1, Maths.Fixed.Zero, Maths.Fixed.FromInt(-1))), name);
+                }
+
                 if (r.Header.Schema < 7)
                 {
                     // Spec 012 §4 (AC-16): no shed, no animals, buying green fodder on, no livestock money.

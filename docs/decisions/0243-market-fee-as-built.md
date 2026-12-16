@@ -1,6 +1,6 @@
 # 0243. US-308 the market fee and tax ceilings, as built
 
-- Status: Proposed (waits for the owner's review of US-308)
+- Status: Accepted (approved by the owner, 2026-12-16)
 - Date: 2026-12-16
 - Deciders: the owner (spec 040 G6, G8, G11 to G13, Preview 29); Claude (as built)
 - Related: spec 040 (§3.6, §3.8, AC-9, AC-11), spec 022, ADRs 0109, 0226
