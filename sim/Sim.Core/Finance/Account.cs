@@ -169,6 +169,13 @@ namespace Sim.Core.Finance
         DeptUtilities = 5960,
         DeptPolicies = 5970,
 
+        // The town's debts (spec 040 §3.4, US-166, save schema 34): what it owes, what it has set aside for a bond, and the interest.
+        TownBondReserve = 1060,
+        TownLoans = 2600,
+        TownBonds = 2610,
+        DistrictAdvance = 2620,
+        TownInterest = 5985,
+
         /// <summary>A festival the town paid for (spec 026 §3.1, schema 22): spent at once to suppliers outside the town, outside any department's budget.</summary>
         Festivals = 5980,
     }
@@ -207,6 +214,7 @@ namespace Sim.Core.Finance
             Account.NameChanges, // spec 034 (save schema 26)
             Account.Weddings, // spec 035 (save schema 28)
             Account.LandUseFees, // spec 036 (save schema 30)
+            Account.TownBondReserve, Account.TownLoans, Account.TownBonds, Account.DistrictAdvance, Account.TownInterest, // spec 040 (save schema 34)
         };
 
         /// <summary>
@@ -238,6 +246,7 @@ namespace Sim.Core.Finance
                 case Account.NameChanges: return 26;
                 case Account.Weddings: return 28;
                 case Account.LandUseFees: return 30;
+                case Account.TownBondReserve: case Account.TownLoans: case Account.TownBonds: case Account.DistrictAdvance: case Account.TownInterest: return 34;
                 default: return 0;
             }
         }

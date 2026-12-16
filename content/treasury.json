@@ -57,6 +57,17 @@
     { "id": "drains", "department": "utilities", "kind": "upkeep", "amount": 2000, "requires": "utility", "utility": "drains" },
     { "id": "collection", "department": "utilities", "kind": "upkeep", "amount": 6000, "requires": "utility", "utility": "collection" }
   ],
+  "borrowing": {
+    "era": "town", "loanMinWork": 100000, "bondMinWork": 300000, "grantWaitSeasons": 4,
+    "loanSeasons": [4, 16], "bondSeasons": [8, 24], "burdenLimit": 0.30, "advanceCloses": 4,
+    "grades": [
+      { "id": "aa", "points": 7, "loanRate": 0.02, "bondRate": 0.018 },
+      { "id": "a", "points": 5, "loanRate": 0.025, "bondRate": 0.023 },
+      { "id": "bbb", "points": 3, "loanRate": 0.03, "bondRate": 0.028 },
+      { "id": "bb", "points": 0, "loanRate": 0.04 }
+    ],
+    "parts": { "ownIncome": [0.25, 0.40], "surplusCloses": [2, 4], "cashSeasons": [0.5, 1.5], "burden": [0.10, 0.20] }
+  },
   "works": [
     { "id": "watchman_post", "cost": 30000, "lifeSeasons": 100 },
     { "id": "community_hall", "cost": 80000, "lifeSeasons": 100 },

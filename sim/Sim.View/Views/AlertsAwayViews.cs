@@ -799,6 +799,8 @@ namespace Sim.View.Views
             // Spec 021 (the town treasury).
             { "TreasuryOpened", Use.Away }, { "GrantPaid", Use.StateOnly }, { "DepartmentPaid", Use.StateOnly }, { "DepartmentUnpaid", Use.Away }, { "ConditionChanged", Use.StateOnly },
             { "GiftGiven", Use.Motion }, { "WorksCommissioned", Use.Motion },
+            // Spec 040 §3.1 to §3.4 (town borrowing); their away rows come with the Debt tab (Preview 28).
+            { "TownBorrowed", Use.Motion }, { "TownDebtPaid", Use.StateOnly }, { "DistrictAdvanced", Use.StateOnly }, { "TownBondRedeemed", Use.StateOnly }, { "RatingChanged", Use.StateOnly }, { "GrantWaited", Use.StateOnly },
             { "BudgetWindowOpened", Use.Alert }, { "BudgetSet", Use.StateOnly }, { "BudgetAccepted", Use.StateOnly }, { "TreasuryShortAhead", Use.Alert },
             { "TaxBilled", Use.StateOnly }, { "TaxOwed", Use.StateOnly }, { "TaxRateSet", Use.StateOnly },
             { "PolicyEnacted", Use.StateOnly }, { "PolicyRepealed", Use.StateOnly }, { "PolicyStarted", Use.Away }, { "PolicyPaused", Use.Away }, { "GrantWasted", Use.Away }, { "GrantOpenedShop", Use.Away },

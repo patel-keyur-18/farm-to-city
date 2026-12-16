@@ -79,7 +79,7 @@ namespace Sim.Core.Saves
             FoundSized, EnlargeBusiness, SetMillShare, SetBuyOnlyIfPays, SetMustardGrain, BuildToSell, BuildToSellPucca, LetToSell,
             SetHouseLayout, BuildPuccaHouse,
             PaveRoad, RepairRoad,
-            SetTruckRate, SetBusFare, SetBusRoads,
+            SetTruckRate, SetBusFare, SetBusRoads, CommissionWorksBorrow,
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -228,6 +228,7 @@ namespace Sim.Core.Saves
                 case BuildSilagePit c: At(c, Tag.BuildSilagePit); break;
                 case BuyChaffCutter c: At(c, Tag.BuyChaffCutter); break;
                 case GiveToTreasury c: At(c, Tag.GiveToTreasury); w.WriteLong(c.Amount); break;
+                case CommissionWorks c when c.Borrow != 0: At(c, Tag.CommissionWorksBorrow); w.WriteString(c.WorkId); w.WriteLong(c.Borrow); w.WriteBool(c.Bond); w.WriteInt(c.Seasons); break;
                 case CommissionWorks c when c.Gift > 0: At(c, Tag.CommissionWorksGift); w.WriteString(c.WorkId); w.WriteLong(c.Gift); break;
                 case CommissionWorks c: At(c, Tag.CommissionWorks); w.WriteString(c.WorkId); break;
                 case PostCivicJob c: At(c, Tag.PostCivicJob); w.WriteInt(c.Civic); break;
@@ -480,6 +481,7 @@ namespace Sim.Core.Saves
                 case Tag.GiveToTreasury: return new GiveToTreasury(at, r.ReadLong());
                 case Tag.CommissionWorks: return new CommissionWorks(at, r.ReadString());
                 case Tag.CommissionWorksGift: return new CommissionWorks(at, r.ReadString(), r.ReadLong());
+                case Tag.CommissionWorksBorrow: return new CommissionWorks(at, r.ReadString(), 0, r.ReadLong(), r.ReadBool(), r.ReadInt());
                 case Tag.PostCivicJob: return new PostCivicJob(at, r.ReadInt());
                 case Tag.DismissStaff: return new DismissStaff(at, r.ReadInt());
                 case Tag.ScheduleFestival: return new ScheduleFestival(at, r.ReadInt(), r.ReadInt(), r.ReadInt());

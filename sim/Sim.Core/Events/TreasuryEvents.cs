@@ -249,4 +249,60 @@ namespace Sim.Core.Events
         public GrantOpenedShop(long simTime) : base(simTime) { }
         protected override string Describe() { return "GrantOpenedShop()"; }
     }
+
+    /// <summary>The council borrowed for a work (spec 040 §3.1).</summary>
+    public sealed class TownBorrowed : SimEvent
+    {
+        public bool Bond { get; }
+        public long Amount { get; }
+        public TownBorrowed(long simTime, bool bond, long amount) : base(simTime) { Bond = bond; Amount = amount; }
+
+        protected override string Describe() { return "TownBorrowed " + (Bond ? "bond " : "loan ") + Amount; }
+    }
+
+    /// <summary>A close paid the town's debts: interest, loan principal and the bond's set-aside (spec 040 §3.4).</summary>
+    public sealed class TownDebtPaid : SimEvent
+    {
+        public long Amount { get; }
+        public TownDebtPaid(long simTime, long amount) : base(simTime) { Amount = amount; }
+
+        protected override string Describe() { return "TownDebtPaid " + Amount; }
+    }
+
+    /// <summary>The town could not pay its debts and the district paid the rest (spec 040 §3.4).</summary>
+    public sealed class DistrictAdvanced : SimEvent
+    {
+        public long Amount { get; }
+        public DistrictAdvanced(long simTime, long amount) : base(simTime) { Amount = amount; }
+
+        protected override string Describe() { return "DistrictAdvanced " + Amount; }
+    }
+
+    /// <summary>A bond fell due and was repaid from what was set aside (spec 040 §3.1).</summary>
+    public sealed class TownBondRedeemed : SimEvent
+    {
+        public long Amount { get; }
+        public TownBondRedeemed(long simTime, long amount) : base(simTime) { Amount = amount; }
+
+        protected override string Describe() { return "TownBondRedeemed " + Amount; }
+    }
+
+    /// <summary>The council's credit grade moved at a close (spec 040 §3.3).</summary>
+    public sealed class RatingChanged : SimEvent
+    {
+        public int From { get; }
+        public int To { get; }
+        public RatingChanged(long simTime, int from, int to) : base(simTime) { From = from; To = to; }
+
+        protected override string Describe() { return "RatingChanged " + From + " " + To; }
+    }
+
+    /// <summary>The district held its grant back: the town holds more than a year's income (spec 040 G10).</summary>
+    public sealed class GrantWaited : SimEvent
+    {
+        public long Amount { get; }
+        public GrantWaited(long simTime, long amount) : base(simTime) { Amount = amount; }
+
+        protected override string Describe() { return "GrantWaited " + Amount; }
+    }
 }

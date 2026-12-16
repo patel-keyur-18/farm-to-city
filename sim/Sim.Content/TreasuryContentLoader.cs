@@ -26,7 +26,7 @@ namespace Sim.Content
             const string root = "treasury";
             JObject o = Object(Parse(json, root), root);
             OnlyFields(o, root, "era", "startUpGrant", "grantUntied", "grantTied", "clerkWage", "doctorAllowance", "conditionStep", "officeBase", "officeWeight",
-                "healthLeaveBelow", "educationMinCondition", "budgetMaxOfNeeds", "giftMinimum", "retainSeasons", "taxes", "policies", "lines", "works");
+                "healthLeaveBelow", "educationMinCondition", "budgetMaxOfNeeds", "giftMinimum", "retainSeasons", "taxes", "policies", "lines", "works", "borrowing");
             string eraId = String(Required(o, root, "era"), Join(root, "era"));
             int era = onboarding.Eras.Count;
             for (int i = 0; i < onboarding.Eras.Count; i++) if (onboarding.Eras[i].Id == eraId) era = i;
@@ -140,7 +140,56 @@ namespace Sim.Content
                     works.Add(new TownWorkDef(id, cost, BoundedInt(w, p, "lifeSeasons", 1, 400)));
                 }
             }
-            return new TreasuryDef(era, startUp, untied, tied, clerk, doctor, departments.AsReadOnly(), lines.AsReadOnly(), works.AsReadOnly(), step, officeBase, officeWeight, leave, minEdu, maxBudget, gift, retain, taxes, policies);
+            var def = new TreasuryDef(era, startUp, untied, tied, clerk, doctor, departments.AsReadOnly(), lines.AsReadOnly(), works.AsReadOnly(), step, officeBase, officeWeight, leave, minEdu, maxBudget, gift, retain, taxes, policies);
+            if (o["borrowing"] != null) def.Borrowing = LoadBorrowing(Object(o["borrowing"], Join(root, "borrowing")), Join(root, "borrowing"), onboarding);
+            return def;
+        }
+
+        private static BorrowingDef LoadBorrowing(JObject t, string p, OnboardingDefs onboarding)
+        {
+            OnlyFields(t, p, "era", "loanMinWork", "bondMinWork", "grantWaitSeasons", "loanSeasons", "bondSeasons", "burdenLimit", "advanceCloses", "grades", "parts");
+            string eraId = String(Required(t, p, "era"), Join(p, "era"));
+            int era = -1;
+            for (int i = 0; i < onboarding.Eras.Count; i++) if (onboarding.Eras[i].Id == eraId) era = i;
+            if (era < 0) throw new ContentException(Join(p, "era"), "unknown era '" + eraId + "'");
+            Fixed[] Two(JObject o, string q, string name)
+            {
+                List<JToken> a = Array(Required(o, q, name), Join(q, name));
+                if (a.Count != 2) throw new ContentException(Join(q, name), "two boundaries");
+                var v = new[] { Number(a[0], Join(q, name)), Number(a[1], Join(q, name)) };
+                if (v[1] <= v[0]) throw new ContentException(Join(q, name), "ascending");
+                return v;
+            }
+            Fixed[] loan = Two(t, p, "loanSeasons"), bond = Two(t, p, "bondSeasons");
+            var grades = new List<CreditGradeDef>();
+            var ids = new List<string>();
+            List<JToken> gs = Array(Required(t, p, "grades"), Join(p, "grades"));
+            for (int i = 0; i < gs.Count; i++)
+            {
+                string q = Index(Join(p, "grades"), i);
+                JObject g = Object(gs[i], q);
+                OnlyFields(g, q, "id", "points", "loanRate", "bondRate");
+                string id = UniqueId(g, q, ids);
+                ids.Add(id);
+                grades.Add(new CreditGradeDef
+                {
+                    Id = id, Points = BoundedInt(g, q, "points", 0, 8), LoanRate = Bounded(g, q, "loanRate", "0", "1"),
+                    BondRate = g["bondRate"] != null ? Bounded(g, q, "bondRate", "0", "1") : Fixed.FromInt(-1),
+                });
+            }
+            for (int i = 1; i < grades.Count; i++) if (grades[i].Points >= grades[i - 1].Points) throw new ContentException(Join(p, "grades"), "best first");
+            if (grades.Count == 0 || grades[grades.Count - 1].Points != 0) throw new ContentException(Join(p, "grades"), "the last grade starts at 0 points");
+            JObject parts = Object(Required(t, p, "parts"), Join(p, "parts"));
+            string pp = Join(p, "parts");
+            OnlyFields(parts, pp, "ownIncome", "surplusCloses", "cashSeasons", "burden");
+            return new BorrowingDef
+            {
+                Era = era, LoanMinWork = Money(Required(t, p, "loanMinWork"), Join(p, "loanMinWork")), BondMinWork = Money(Required(t, p, "bondMinWork"), Join(p, "bondMinWork")),
+                GrantWaitSeasons = BoundedInt(t, p, "grantWaitSeasons", 1, 100), AdvanceCloses = BoundedInt(t, p, "advanceCloses", 0, 40),
+                LoanMinSeasons = (int)loan[0].RoundToLong(), LoanMaxSeasons = (int)loan[1].RoundToLong(), BondMinSeasons = (int)bond[0].RoundToLong(), BondMaxSeasons = (int)bond[1].RoundToLong(),
+                BurdenLimit = Bounded(t, p, "burdenLimit", "0", "1"), Grades = grades.AsReadOnly(),
+                OwnIncome = Two(parts, pp, "ownIncome"), SurplusCloses = Two(parts, pp, "surplusCloses"), CashSeasons = Two(parts, pp, "cashSeasons"), Burden = Two(parts, pp, "burden"),
+            };
         }
 
         private static readonly string[] PolicyIds = { "meals", "subsidy", "grant", "minWage", "rentControl" };
