@@ -121,7 +121,7 @@ namespace Sim.View.Views
             { "shopShare", ShopShare }, { "shopToday", ShopToday }, { "shopLost", ShopLost }, { "shopPeople", ShopPeople }, { "shopDemand", ShopDemand },
             { "shopReference", ShopReference }, { "shopPrice", ShopPrice }, { "shopExpected", ShopExpected }, { "pitchRent", PitchRent }, { "shopPutOut", ShopPutOut },
             { GrowthSheet.MarketingWhy, GrowthMarketing }, { GrowthSheet.MarketValueWhy, GrowthMarketValue }, { GrowthSheet.KhataWhy, GrowthKhata }, { GrowthSheet.LimitWhy, GrowthLimit }, { GrowthSheet.LossWhy, GrowthLoss }, { GrowthSheet.ValueWhy, GrowthValue }, { GrowthSheet.OwedWhy, GrowthOwed }, { GrowthSheet.HouseholdWhy, GrowthHousehold }, // spec 028 §3.10
-            { "shopMilk", ShopMilk }, { "planRent", (c, i) => PlanLine(c, i, "rent") }, { "shopStars", ShopStars }, { "shopQuality", ShopQuality },
+            { "shopMilk", ShopMilk }, { "planRent", (c, i) => PlanLine(c, i, "rent") }, { "planHaulage", (c, i) => PlanLine(c, i, "haulage") }, { "shopStars", ShopStars }, { "shopQuality", ShopQuality },
             // The school (spec 018).
             { "road", RoadWhy }, { "clinic", ClinicWhy }, { "civic", CivicWhy }, { "utility", UtilityWhy }, { UpgradeSheet.Why, UpgradeHouseWhy }, { "utilityTown", UtilityTownWhy }, { "lane", LaneWhy }, { RoadWayViews.Why, RoadWayWhy }, { "build", BuildWhy }, { "cohort", CohortWhyView },
             { "schoolCost", SchoolCost }, { "schoolUpkeep", SchoolUpkeep }, { "schoolPupils", SchoolPupils },

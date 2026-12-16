@@ -114,7 +114,7 @@ namespace Sim.Core.Business
         /// <summary>The plan's season, line by line (§3.3), for the plan screen and its *Why?*s.</summary>
         public sealed class Projection
         {
-            public long AreaGrams, OwnGrams, Fees, Sales, Wheat, Power, Repairs, Depreciation, Wage, Rent, Interest, Loan, Revenue, Costs, Profit, Cost, CashNeeded;
+            public long AreaGrams, OwnGrams, Fees, Sales, Wheat, Power, Repairs, Depreciation, Wage, Rent, Haulage, Interest, Loan, Revenue, Costs, Profit, Cost, CashNeeded;
 
             /// <summary>The costs a season with no work still brings (the kiln's Monsoon: wage, repairs, wear and interest, US-243), or 0.</summary>
             public long Off;
@@ -137,6 +137,26 @@ namespace Sim.Core.Business
         /// <param name="loan">A business loan taken (§3.8): its first season's interest is a cost, and it pays for that much of the cash needed.</param>
         /// <param name="pitch">A shop's pitch in the square (spec 017 §3.4), or −1 on <paramref name="tile"/> (−1: the plan's acre).</param>
         public static Projection Projected(Simulation sim, BusinessTypeDef t, bool runYourself, long ownPerDay, Fixed fee, long loan = 0, long[] mix = null, int pitch = -1, int tile = -1, int size = 0)
+        {
+            // An industrial business (spec 036 §3.4) pays its plot's rent and its haulage (spec 039 §3.4): the plan counts both, as the books will.
+            bool industrial = t.IsMillTrade || t.IsFirm || t.IsTruck || t.IsKiln;
+            int picked = tile;
+            if (industrial && !t.IsKiln && tile < 0) tile = Town.LandUseRules.PlanPlot(sim); // before a plot is picked: an estate plot's road (a kiln usually stands on your land)
+            Projection p = ByKind(sim, t, runYourself, ownPerDay, fee, loan, mix, pitch, tile, size);
+            if (industrial)
+            {
+                if (!t.IsKiln || picked >= 0) p.Rent = Town.LandUseRules.PlanRent(sim, picked);
+                int site = tile >= 0 ? tile : PlanTile(sim);
+                long grams = t.IsMillTrade ? p.OwnGrams : t.IsKiln ? p.OwnGrams * (HaulageRules.Def(sim)?.BrickGrams ?? 0)
+                    : t.IsFirm && HaulageRules.On(sim) ? (p.OwnGrams + p.AreaGrams) * Money.QuantityFor(HaulageRules.Def(sim).PerMasonDay, HaulageRules.Def(sim).RatePerKg, 1000) : 0;
+                p.Haulage = site < 0 ? 0 : HaulageRules.HiredCost(sim, site, grams);
+                p.Costs += p.Rent + p.Haulage;
+                p.Profit -= p.Rent + p.Haulage;
+            }
+            return p;
+        }
+
+        private static Projection ByKind(Simulation sim, BusinessTypeDef t, bool runYourself, long ownPerDay, Fixed fee, long loan, long[] mix, int pitch, int tile, int size)
         {
             if (tile < 0 && pitch < 0 && t.IsShop) pitch = 0; // a shop's plan reckons on a pitch in the square
             if (tile < 0 && pitch < 0) tile = PlanTile(sim);

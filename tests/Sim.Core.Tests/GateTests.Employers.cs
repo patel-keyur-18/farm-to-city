@@ -23,7 +23,7 @@ namespace Sim.Core.Tests
             return (sim, b);
         }
 
-        // AC-14: the mill's hired profit a season (§3.3's table) over four seasons on MillSeeds seeds. The band is the spec's; the median must sit inside it, and the payback (what it cost over a
+        // AC-14: the mill's hired profit a season (§3.3's table) over four seasons on MillSeeds seeds, on paved roads (spec 039: it pays haulage by its route). The band is the spec's; the median must sit inside it, and the payback (what it cost over a
         // median season's profit) must be 5 to 12 seasons.
         [TestCase(0, 40_000, 80_000)]
         [TestCase(1, 130_000, 190_000)]
@@ -36,7 +36,8 @@ namespace Sim.Core.Tests
             {
                 (Simulation sim, Business.Business b) = HiredMill((ulong)(i + 1), size);
                 long paid = b.Ledger.Balance(Account.Cash);
-                PlayDays(sim, 16, d => sim.State.Township.Events.Effects.Clear());
+                TruckKit.PaveAll(sim);
+                PlayDays(sim, 16, d => { sim.State.Township.Events.Effects.Clear(); TruckKit.PaveAll(sim); });
                 GrowthReconciles(sim);
                 long season = 0;
                 int n = 0;

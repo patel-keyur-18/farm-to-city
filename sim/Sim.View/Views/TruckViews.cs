@@ -43,7 +43,7 @@ namespace Sim.View.Views
             BusinessRules.Projection p = BusinessRules.Projected(sim, t, false, t.OwnPerDay, t.Fee, 0, null, -1, -1, 0);
             vm.Lines.Add(LineVm.Header(s.Get("truck.ahead")));
             vm.Lines.Add(new LineVm(s.Get("truck.takes"), Coins(ctx, p.Sales), Why, id + Takes) { Icon = "coin", Note = s.Get("truck.takesNote") });
-            vm.Lines.Add(new LineVm(s.Get("truck.costs"), "−" + Coins(ctx, p.Costs), Why, id + Costs) { Icon = "coin", Note = s.Get("truck.costsNote", "wage", Coins(ctx, p.Wage), "diesel", Coins(ctx, p.Power), "repairs", Coins(ctx, p.Repairs), "wear", Coins(ctx, p.Depreciation)) });
+            vm.Lines.Add(new LineVm(s.Get("truck.costs"), "−" + Coins(ctx, p.Costs), Why, id + Costs) { Icon = "coin", Note = s.Get(p.Rent > 0 ? "truck.costsNoteRent" : "truck.costsNote", "rent", Coins(ctx, p.Rent), "wage", Coins(ctx, p.Wage), "diesel", Coins(ctx, p.Power), "repairs", Coins(ctx, p.Repairs), "wear", Coins(ctx, p.Depreciation)) });
             vm.Lines.Add(new LineVm(s.Get("truck.profit"), Coins(ctx, p.Profit), Why, id + Profit) { Icon = "coin", Note = s.Get("truck.profitNote", "seasons", p.Profit > 0 ? ctx.Fmt.Integer((p.Cost + p.Profit - 1) / p.Profit) : "—"), NoteTone = p.Profit > 0 ? Tone.Good : Tone.Warn });
             vm.Lines.Add(new LineVm(s.Get("truck.putIn"), Coins(ctx, p.CashNeeded), Why, id + PutIn) { Icon = "coin", Note = s.Get("truck.putInNote", "depot", Coins(ctx, MarketRules.Indexed(sim, t.BuildingValue)), "truck", Coins(ctx, MarketRules.Indexed(sim, t.EquipmentValue)), "wage", Coins(ctx, p.Wage)) });
             vm.Actions.Add(ActionVm.Open("plan", s.Get("research.plan"), new SheetRequest("BusinessPlan", type, "hire")));

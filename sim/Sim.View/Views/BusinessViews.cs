@@ -237,7 +237,8 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("plan.depreciation"), "−" + ctx.Fmt.Coins(p.Depreciation), "planDepreciation", id));
             if (!self && !t.Headless) vm.Lines.Add(new LineVm(s.Get("plan.wage", "role", s.Get("business.role." + t.Worker)), "−" + ctx.Fmt.Coins(t.Crew != null ? BusinessRules.Wage(sim, t) : p.Wage), "planWage", id));
             if (t.Crew != null) vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.crew", t), "n", ctx.Fmt.Integer(CrewRules.Drivers(t, size))), "−" + ctx.Fmt.Coins(CrewRules.SeasonWage(sim, t, size)), "planCrew", id));
-            if (p.Rent > 0) vm.Lines.Add(new LineVm(s.Get("plan.rent"), "−" + ctx.Fmt.Coins(p.Rent), "planRent", id)); // a pitch in the square (spec 017 §3.4)
+            if (p.Rent > 0) vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.rent", t)), "−" + ctx.Fmt.Coins(p.Rent), "planRent", id)); // a pitch in the square (spec 017 §3.4) or an industrial plot (spec 036 §3.4)
+            if (p.Haulage > 0) vm.Lines.Add(new LineVm(s.Get("plan.haulage"), "−" + ctx.Fmt.Coins(p.Haulage), "planHaulage", id)); // by road (spec 039 §3.4)
             if (loan) vm.Lines.Add(new LineVm(s.Get("plan.interest"), "−" + ctx.Fmt.Coins(p.Interest), "planInterest", id));
             if (self)
             {
