@@ -218,5 +218,8 @@
   {"label":"Sprint 42 US-306 the six roads: paved, worn and potholed tiles (Editor town)","view":"farm","date":"2026-12-13","drawCalls":181,"batches":178,"setPassCalls":8,"triangles":9041,"visibleSprites":179,"spritePixels":38639,"sprites":3361},
   {"label":"Sprint 43 US-161 truck company and depot (Editor town)","view":"all","date":"2026-12-16","drawCalls":734,"batches":734,"setPassCalls":9,"triangles":25439,"visibleSprites":934,"spritePixels":25923,"sprites":3319},
   {"label":"Sprint 43 US-161 truck company and depot (Editor town)","view":"village","date":"2026-12-16","drawCalls":318,"batches":318,"setPassCalls":8,"triangles":8397,"visibleSprites":415,"spritePixels":26326,"sprites":3319},
-  {"label":"Sprint 43 US-161 truck company and depot (Editor town)","view":"farm","date":"2026-12-16","drawCalls":169,"batches":169,"setPassCalls":7,"triangles":6127,"visibleSprites":177,"spritePixels":37974,"sprites":3319}
+  {"label":"Sprint 43 US-161 truck company and depot (Editor town)","view":"farm","date":"2026-12-16","drawCalls":169,"batches":169,"setPassCalls":7,"triangles":6127,"visibleSprites":177,"spritePixels":37974,"sprites":3319},
+  {"label":"Sprint 43 US-307 bus company (Editor town)","view":"all","date":"2026-12-16","drawCalls":1127,"batches":1127,"setPassCalls":11,"triangles":38154,"visibleSprites":1368,"spritePixels":31287,"sprites":3339},
+  {"label":"Sprint 43 US-307 bus company (Editor town)","view":"village","date":"2026-12-16","drawCalls":321,"batches":321,"setPassCalls":8,"triangles":8198,"visibleSprites":418,"spritePixels":26472,"sprites":3339},
+  {"label":"Sprint 43 US-307 bus company (Editor town)","view":"farm","date":"2026-12-16","drawCalls":179,"batches":179,"setPassCalls":7,"triangles":6094,"visibleSprites":187,"spritePixels":37769,"sprites":3339}
 ]

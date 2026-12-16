@@ -284,7 +284,7 @@ namespace Sim.View.Views
         /// Its picture (spec 032 §3.11): on your acre its front view, half built while it is being built; on the square that pitch's own,
         /// one set-up picture for any shop while it is being built. Nothing unfinished looks finished.
         /// </summary>
-        public string Picture { get { return Pitch >= 0 ? (Building ? "pitch_building_" : TypeId + "_pitch_") + (Pitch + 1) : TypeId + (TypeId == "truck_company" ? "" : MillSheets.PictureSuffix(Size)) + (Building ? "_building_s" : "_s"); } }
+        public string Picture { get { return Pitch >= 0 ? (Building ? "pitch_building_" : TypeId + "_pitch_") + (Pitch + 1) : TypeId + (TypeId == "truck_company" || TypeId == "bus_company" ? "" : MillSheets.PictureSuffix(Size)) + (Building ? "_building_s" : "_s"); } }
 
         /// <summary>A crewed business's size (the mill's small, medium or large; 0 for the rest): the picture follows it.</summary>
         public int Size { get; internal set; }
@@ -519,6 +519,9 @@ namespace Sim.View.Views
         public bool TruckHere { get; internal set; }
         public bool VanHere { get; internal set; }
 
+        /// <summary>Your buses on the roads they serve (spec 039 §3.6): one a bus while it runs, halfway along its road, as a pair of acres that gives its heading.</summary>
+        public List<(int From, int To)> Buses { get; } = new List<(int From, int To)>();
+
         /// <summary>The cattle acre, or null when the map has none.</summary>
         public CattleAcreVm Cattle { get; internal set; }
 
@@ -650,6 +653,16 @@ namespace Sim.View.Views
                     }
                 }
                 map.Tiles.Add(vm);
+            }
+
+            Sim.Core.Business.Business bus = Sim.Core.Business.BusRules.Of(sim);
+            if (Sim.Core.Business.BusRules.Working(sim, bus))
+            {
+                var roads = Sim.Core.Town.RoadWayRules.Def(sim).Roads;
+                int buses = Sim.Core.Business.BusRules.Buses(sim, bus);
+                for (int i = 0; i < roads.Count && map.Buses.Count < buses; i++)
+                    if (Sim.Core.Business.BusRules.Has(bus.Bus.Roads, i) && roads[i].Tiles.Count > 1)
+                        map.Buses.Add((roads[i].Tiles[roads[i].Tiles.Count / 2 - 1], roads[i].Tiles[roads[i].Tiles.Count / 2]));
             }
 
             if (defs.Market.Truck != null)
