@@ -29,8 +29,8 @@ No blocker.
 ## Left to the owner
 
 - **Decided (owner, 2026-12-17, A):** an unanswered supplier strike hires a second supplier for a mill (1,000 coins, no extra price) instead of paying 30% more, which stopped a mill set to buy only while it pays. To be built after the full test run.
-- Worker benefits are charged and counted for the head of a crewed business only.
-- The sheets borrow a work's whole cost; spec 040 §3.1 allows any amount up to it, as Preview 28 did not show.
+- **Decided (owner, 2026-12-17, A):** benefits are charged for everyone you pay, a crew included (a small rice mill's four benefits cost 30,100 a season, not 4,300). To be built after the full test run.
+- **Decided (owner, 2026-12-17, A):** when a work's whole cost is over the limit, one extra row, *Borrow what the limit allows*, borrows the largest sum that fits over 16 seasons and the town adds the rest (Preview 30). To be built after the full test run and the preview's approval.
 
 ## Noted, not changed
 
