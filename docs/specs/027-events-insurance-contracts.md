@@ -63,7 +63,7 @@ An event is a row of data: a family, a gate, a weight (§3.3), 2–3 choices, a 
 | Economic | **Price boom** | you hold or grow a crop | one crop +20% at the trader for 3 days: **Hold** · Sell what you hold now |
 | | **Price slump** | same | one crop −15% for 3 days: **Hold** · Sell anyway |
 | | **Fuel spike** | you pay diesel or power | diesel and power +35% for the season: **Pay it** · Park your hired-out tractor (US-256) and save its diesel |
-| Business | **Supplier strike** | you run a business | its inputs +30% for 3 days: **Pay the extra** · Pause the line 3 days · Second supplier (1,000: no extra, and a strike next season costs half) |
+| Business | **Supplier strike** (unanswered, a mill takes **Second supplier**, ADR 0244) | you run a business | its inputs +30% for 3 days: **Pay the extra** · Pause the line 3 days · Second supplier (1,000: no extra, and a strike next season costs half) |
 | | **Health inspection** | a food business | **Pay the fine (1,000)** · Fix the kitchen (3,000, no fine for a year) |
 | | **Viral rush** | a shop | demand +40% for a day: **Carry on** (the stock you have serves about half of them: +20%) · Stock up (1,500 of ingredients, serve all: +40%) |
 | | **Breakdown** | a machine or a business's equipment | down 24 h: **Wait** · Rush repair (2,500, back in 6 h) |

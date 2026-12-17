@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Sim.Core;
 using Sim.Core.Business;
 using Sim.Core.People;
@@ -204,7 +205,7 @@ namespace Sim.View.Views
             if (row == BuildingSheet.FromKiln)
             {
                 vm = New(ctx, "why.build.kiln.title", ctx.Fmt.Integer(ConstructionRules.KilnToday(sim)));
-                Text(vm, ctx, "why.build.kiln.text");
+                Text(vm, ctx, "why.build.kiln.text", "share", ctx.Fmt.Percent(Sim.Core.Business.BusinessRules.Defs(sim).Types.First(x => x.IsKiln).Kiln.TraderShare));
                 return vm;
             }
             if (row == BuildingSheet.MasonsTown)

@@ -151,6 +151,60 @@ namespace Sim.Core.Commands
         protected override CommandResult ApplyAt(Simulation sim) { return BusinessRules.Enlarge(sim, BusinessId, Size); }
     }
 
+    /// <summary>Your truck company's rate for town hauls (spec 039 §3.5, G12): one of the four presets, from today's legs on; the town offers fewer legs at a dearer rate.</summary>
+    public sealed class SetTruckRate : TimedCommand
+    {
+        public int Rate { get; }
+
+        public SetTruckRate(long at, int rate) : base(at) { Rate = rate; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            Business.Business b = Business.TruckRules.Of(sim);
+            if (b == null) return CommandResult.Reject(RejectReason.UnknownBusiness);
+            if (Rate < 0 || Rate >= Business.TruckRules.Def(sim).Rates.Count) return CommandResult.Reject(RejectReason.InvalidArgument);
+            b.Trucks.Rate = Rate;
+            return CommandResult.Ok;
+        }
+    }
+
+    /// <summary>Your bus company's fare (spec 039 §3.6): one of the presets, from today's riders on.</summary>
+    public sealed class SetBusFare : TimedCommand
+    {
+        public int Fare { get; }
+
+        public SetBusFare(long at, int fare) : base(at) { Fare = fare; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            Business.Business b = Business.BusRules.Of(sim);
+            if (b == null) return CommandResult.Reject(RejectReason.UnknownBusiness);
+            if (Fare < 0 || Fare >= Business.BusRules.Def(sim).Fares.Count) return CommandResult.Reject(RejectReason.InvalidArgument);
+            b.Bus.Fare = Fare;
+            return CommandResult.Ok;
+        }
+    }
+
+    /// <summary>The roads your buses serve (spec 039 §3.6, G13): a bit each, at least one, no more than the fleet's trips cover.</summary>
+    public sealed class SetBusRoads : TimedCommand
+    {
+        public int Roads { get; }
+
+        public SetBusRoads(long at, int roads) : base(at) { Roads = roads; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            Business.Business b = Business.BusRules.Of(sim);
+            if (b == null) return CommandResult.Reject(RejectReason.UnknownBusiness);
+            int n = Business.BusRules.Ticked(Roads);
+            if (Roads < 0 || Roads >= 1 << Town.RoadWayRules.Count(sim) || n == 0 || n > Business.BusRules.MaxRoads(sim, Business.BusRules.Buses(sim, b))) return CommandResult.Reject(RejectReason.InvalidArgument);
+            for (int i = 0; i < Town.RoadWayRules.Count(sim); i++)
+                if (Business.BusRules.Has(Roads, i) && !Business.BusRules.Laid(sim, i)) return CommandResult.Reject(RejectReason.RoadNotBuilt);
+            b.Bus.Roads = Roads;
+            return CommandResult.Ok;
+        }
+    }
+
     /// <summary>The rice and oil mill's split from tomorrow (spec 038 §3.3): the share of the day on paddy.</summary>
     public sealed class SetMillShare : TimedCommand
     {

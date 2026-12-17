@@ -62,6 +62,10 @@ namespace Sim.Core.Town
         /// <summary>What the clinic's tied grant would have been but wasn't paid, in hundredths (0 when paid or when there is no clinic yet).</summary>
         public long TiedWithheld { get; internal set; }
 
+        /// <summary>The grant the district held back that season (spec 040 G10), still counted in the regular income; and the debts' interest, principal and set-aside.</summary>
+        public long PausedGrant { get; internal set; }
+        public long DebtService { get; internal set; }
+
         public long Balance(Account a)
         {
             foreach (KeyValuePair<Account, long> kv in Balances) if (kv.Key == a) return kv.Value;
@@ -76,6 +80,7 @@ namespace Sim.Core.Town
             h.WriteLong(Opening); h.WriteLong(Inflows); h.WriteLong(Outflows); h.WriteLong(TiedWithheld);
             h.WriteInt(Rows.Count);
             foreach (DepartmentRow row in Rows) row.WriteTo(h);
+            if (h.Hashing ? PausedGrant != 0 || DebtService != 0 : !(h is SaveWriter t34 && t34.Schema < Business.HaulState.Schema)) { h.WriteLong(PausedGrant); h.WriteLong(DebtService); } // schema 34
         }
 
         internal static TreasuryReport ReadFrom(SaveReader r)
@@ -93,7 +98,46 @@ namespace Sim.Core.Town
             n = r.ReadCount();
             for (int i = 0; i < n; i++) rows.Add(DepartmentRow.ReadFrom(r));
             report.Rows = rows.AsReadOnly();
+            if (r.Schema >= Business.HaulState.Schema) { report.PausedGrant = r.ReadLong(); report.DebtService = r.ReadLong(); }
             return report;
+        }
+    }
+
+    /// <summary>One of the town's debts (spec 040 §3.1): a development loan or a town bond. Its rate never changes.</summary>
+    public sealed class TownDebt
+    {
+        public long Id { get; internal set; }
+        public bool Bond { get; internal set; }
+        public string WorkId { get; internal set; }
+        public long Borrowed { get; internal set; }
+
+        /// <summary>A loan's principal still to pay; a bond owes the whole until its last close.</summary>
+        public long Owed { get; internal set; }
+        public Fixed Rate { get; internal set; }
+        public int Seasons { get; internal set; }
+        public int Closes { get; internal set; }
+
+        /// <summary>The part of the first season that was left when it was taken: the first close charges that part.</summary>
+        public Fixed FirstShare { get; internal set; }
+
+        /// <summary>What a bond has set aside toward its end.</summary>
+        public long SetAside { get; internal set; }
+
+        internal TownDebt Clone() { return (TownDebt)MemberwiseClone(); }
+
+        internal void WriteTo(IStateWriter h)
+        {
+            h.WriteLong(Id); h.WriteBool(Bond); h.WriteString(WorkId); h.WriteLong(Borrowed); h.WriteLong(Owed); h.WriteFixed(Rate);
+            h.WriteInt(Seasons); h.WriteInt(Closes); h.WriteFixed(FirstShare); h.WriteLong(SetAside);
+        }
+
+        internal static TownDebt ReadFrom(SaveReader r)
+        {
+            return new TownDebt
+            {
+                Id = r.ReadLong(), Bond = r.ReadBool(), WorkId = r.ReadString(), Borrowed = r.ReadLong(), Owed = r.ReadLong(), Rate = r.ReadFixed(),
+                Seasons = r.ReadInt(), Closes = r.ReadInt(), FirstShare = r.ReadFixed(), SetAside = r.ReadLong(),
+            };
         }
     }
 
@@ -182,6 +226,10 @@ namespace Sim.Core.Town
         public Fixed PendingHouse { get; internal set; } = Fixed.FromInt(-1);
         public Fixed PendingBusiness { get; internal set; } = Fixed.FromInt(-1);
 
+        /// <summary>The market fee in force and the one set for the next season, or −1 (spec 040 §3.6, schema 34).</summary>
+        public Fixed MarketRate { get; internal set; }
+        public Fixed PendingMarket { get; internal set; } = Fixed.FromInt(-1);
+
         /// <summary>The player has read the Taxes sheet's first-visit note (spec 022 §3.7).</summary>
         public bool TaxTourSeen { get; internal set; }
 
@@ -196,6 +244,12 @@ namespace Sim.Core.Town
             return p;
         }
         public List<WorkRecord> Works { get; internal set; } = new List<WorkRecord>();
+
+        /// <summary>The town's debts (spec 040), the closes its rating stays at the lowest after an advance, and the points read at the last close (−1 before the first).</summary>
+        public List<TownDebt> Debts { get; internal set; } = new List<TownDebt>();
+        public long NextDebtId { get; internal set; } = 1;
+        public int LowCloses { get; internal set; }
+        public int RatingPoints { get; internal set; } = -1;
         public List<TreasuryReport> Reports { get; internal set; } = new List<TreasuryReport>();
 
         public long Cash { get { return Ledger.Cash; } }
@@ -226,6 +280,7 @@ namespace Sim.Core.Town
             c.SeenLines = new List<string>(SeenLines);
             c.Policies = System.Array.ConvertAll(Policies, x => x.Clone());
             c.Works = Works.ConvertAll(x => x.Clone());
+            c.Debts = Debts.ConvertAll(x => x.Clone());
             c.PendingRents = new List<KeyValuePair<long, long>>(PendingRents);
             c.Reports = new List<TreasuryReport>(Reports); // reports are immutable
             return c;
@@ -261,6 +316,13 @@ namespace Sim.Core.Town
             h.WriteBool(TaxTourSeen);
             foreach (PolicyState p in Policies) p.WriteTo(h);
             h.WriteBool(PolicyTourSeen);
+            if (h.Hashing ? Debts.Count > 0 || LowCloses > 0 || RatingPoints >= 0 || MarketRate != Fixed.Zero || PendingMarket >= Fixed.Zero : !(h is SaveWriter t34 && t34.Schema < Business.HaulState.Schema)) // schema 34
+            {
+                h.WriteInt(Debts.Count);
+                foreach (TownDebt debt in Debts) debt.WriteTo(h);
+                h.WriteLong(NextDebtId); h.WriteInt(LowCloses); h.WriteInt(RatingPoints);
+                h.WriteFixed(MarketRate); h.WriteFixed(PendingMarket);
+            }
         }
 
         internal static TreasuryState ReadFrom(SaveReader r)
@@ -291,6 +353,13 @@ namespace Sim.Core.Town
             s.TaxTourSeen = r.ReadBool();
             for (int i = 0; i < PolicyState.Count; i++) s.Policies[i] = PolicyState.ReadFrom(r);
             s.PolicyTourSeen = r.ReadBool();
+            if (r.Schema >= Business.HaulState.Schema)
+            {
+                n = r.ReadCount();
+                for (int i = 0; i < n; i++) s.Debts.Add(TownDebt.ReadFrom(r));
+                s.NextDebtId = r.ReadLong(); s.LowCloses = r.ReadInt(); s.RatingPoints = r.ReadInt();
+                s.MarketRate = r.ReadFixed(); s.PendingMarket = r.ReadFixed();
+            }
             return s;
         }
     }

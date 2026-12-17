@@ -15,6 +15,9 @@ namespace Sim.Core.Town
     {
         House = 0,
         Business = 1,
+
+        /// <summary>The market fee on shop sales (spec 040 §3.6, from the Town).</summary>
+        Market = 2,
     }
 
     /// <summary>
@@ -54,7 +57,7 @@ namespace Sim.Core.Town
             s.SeasonOpeningCash = 0; // the grant is the first season's first income
             for (int i = 0; i < d.Lines.Count; i++)
                 if (LineActive(sim, d.Lines[i])) { s.SetSeen(d.Lines[i].Id, true); AddToBudget(sim, d.Lines[i]); } // the first year's budget is its needs (spec 021 §3.6)
-            s.HouseRate = d.Taxes.HouseRate; s.BusinessRate = d.Taxes.BusinessRate; // spec 022 §3.4: the defaults at the opening
+            s.HouseRate = d.Taxes.HouseRate; s.BusinessRate = d.Taxes.BusinessRate; s.MarketRate = d.Taxes.MarketRate; // spec 022 §3.4: the defaults at the opening
             s.Window = BudgetWindow.Set;
             s.WindowPeriod = sim.Period;
             s.YearBudgeted = (int)(sim.Period / ClockYear(sim));
@@ -246,7 +249,7 @@ namespace Sim.Core.Town
         {
             if (!IsOpen(sim) || amount <= 0) return;
             State(sim).Ledger.Post(sim.State.Clock.SimTime, sim.AccrualPeriod, "ledger.townTax", "tax:" + payer,
-                new Posting(Account.Cash, amount), new Posting(kind == TaxKind.House ? Account.HouseTaxIncome : Account.BusinessTaxIncome, -amount));
+                new Posting(Account.Cash, amount), new Posting(kind == TaxKind.House ? Account.HouseTaxIncome : kind == TaxKind.Business ? Account.BusinessTaxIncome : Account.MarketFeeIncome, -amount));
         }
 
         /// <summary>A permit fee (spec 021 §3.3, for spec 024): straight to Fees. The payer is a builder or a townsperson, never the treasury's own.</summary>
@@ -283,7 +286,7 @@ namespace Sim.Core.Town
         }
 
         /// <summary>Capital works (spec 021 §3.7): paid from the town's cash to a supplier, kept at cost at 1600 and depreciated at each close.</summary>
-        internal static Commands.RejectReason Commission(Simulation sim, string workId, long gift = 0)
+        internal static Commands.RejectReason Commission(Simulation sim, string workId, long gift = 0, bool bond = false, long borrow = 0, int seasons = 0)
         {
             if (!IsOpen(sim)) return Commands.RejectReason.NoTreasury;
             TownWorkDef work = null;
@@ -298,6 +301,14 @@ namespace Sim.Core.Town
             BuildQuote quote = made == null ? null : ConstructionRules.Quote(sim, made.Id, BuildProject.Town, 1);
             long cost = quote != null ? quote.Total : MarketRules.Indexed(sim, work.Cost), now = sim.State.Clock.SimTime;
             TreasuryState s = State(sim);
+            if (borrow != 0) // spec 040 §3.1: borrowed for this work, the rest from the town's cash
+            {
+                Commands.RejectReason why = TownDebtRules.Check(sim, cost, bond, borrow, seasons);
+                if (why != Commands.RejectReason.None) return why;
+                if (gift != 0 || borrow > cost) return Commands.RejectReason.InvalidArgument;
+                if (!s.Ledger.CanAfford(cost - borrow)) return Commands.RejectReason.InsufficientFunds;
+                TownDebtRules.Borrow(sim, workId, bond, borrow, seasons);
+            }
             if (gift > 0) // the one-tap top-up: no gift unless the work goes ahead
             {
                 if (gift < Def(sim).GiftMinimum) return Commands.RejectReason.BelowGiftMinimum;
@@ -333,6 +344,13 @@ namespace Sim.Core.Town
             public long[] Paid { get; internal set; }
         }
 
+        /// <summary>The grants the town will really get: none while it is rich (spec 040 G10), less what the district first takes back of its advance.</summary>
+        private static long GrantsToCome(Simulation sim, long grants)
+        {
+            if (TownDebtRules.GrantsWait(sim)) return 0;
+            return TownDebtRules.On(sim) ? grants - Math.Min(TownDebtRules.Advance(sim), grants) : grants;
+        }
+
         /// <summary>The two passes of the close, run on the departments' needs and budgets with the cash and income the town will have.</summary>
         public static CloseForecast Forecast(Simulation sim)
         {
@@ -340,8 +358,10 @@ namespace Sim.Core.Town
             var f = new CloseForecast { Needs = new long[TreasuryState.Departments], Paid = new long[TreasuryState.Departments] };
             GrantsNow(sim, out long untied, out long tied, out _);
             f.Cash = s.Cash;
-            f.Income = untied + tied + TaxRules.Certain(sim); // spec 021 §3.11: the grants and the tax bills certain by the close
-            long remaining = f.Cash + f.Income;
+            f.Income = GrantsToCome(sim, untied + tied) + TaxRules.Certain(sim); // spec 021 §3.11: the grants and the tax bills certain by the close
+            long debts = TownDebtRules.On(sim) ? TownDebtRules.DebtCost(sim) : 0; // paid before the departments (spec 040 §3.4)
+            f.Due += debts;
+            long remaining = Math.Max(0, f.Cash + f.Income - debts);
             for (int d = 0; d < f.Needs.Length; d++) { f.Needs[d] = Needs(sim, d); f.Due += f.Needs[d]; }
             for (int pass = 1; pass <= 2; pass++)
                 for (int d = 0; d < f.Needs.Length; d++)
@@ -361,15 +381,16 @@ namespace Sim.Core.Town
 
         /// <summary>
         /// What the next close is expected to bring in, for the sheets' "At the close" line (not the warning, which uses only what is certain): the
-        /// grants, the pitch rents already paid this season, and the taxes at the rates that will bill it (your businesses' on last season's profit).
+        /// grants, the pitch rents already paid this season, the market fees and the taxes at the rates that will bill it (your businesses' on last season's profit).
         /// </summary>
-        public static long ExpectedIncome(Simulation sim, Fixed? houseRate = null, Fixed? businessRate = null)
+        public static long ExpectedIncome(Simulation sim, Fixed? houseRate = null, Fixed? businessRate = null, Fixed? marketRate = null)
         {
             TreasuryState s = State(sim);
             GrantsNow(sim, out long untied, out long tied, out _);
             long rents = -s.Ledger.Balance(Account.PitchRents);
             long taxes = TaxRules.Expected(sim, houseRate ?? s.HouseRate, businessRate ?? s.BusinessRate, out _, out _, out _, out _);
-            return untied + tied + rents + taxes;
+            TaxRules.ExpectedFees(sim, marketRate ?? s.MarketRate, out long feeYours, out long feeShops);
+            return GrantsToCome(sim, untied + tied) + rents + taxes + feeYours + feeShops;
         }
 
         // ---- the close (spec 021 §3.10) ----
@@ -404,11 +425,15 @@ namespace Sim.Core.Town
             long opening = s.SeasonOpeningCash;
             TaxRules.RollRates(sim); // the bills were made at the rate in force; a rate set for the next season takes effect now (spec 022 §3.4)
 
-            // 1. Income: the grants (rents and taxes were posted as they were paid; gifts when given).
+            // 1. Income: the grants (rents and taxes were posted as they were paid; gifts when given). From the Town they wait while it is rich (spec 040 G10).
+            bool wait = TownDebtRules.GrantsWait(sim);
             GrantsNow(sim, out long untied, out long tied, out long withheld);
+            long paused = wait ? untied + tied : 0;
+            if (wait) { untied = 0; tied = 0; sim.Emit(new GrantWaited(now, paused)); }
             if (untied > 0) ledger.Post(now, closing, "ledger.townGrantUntied", "district", new Posting(Account.Cash, untied), new Posting(Account.GrantUntied, -untied));
             if (tied > 0) ledger.Post(now, closing, "ledger.townGrantTied", "district", new Posting(Account.Cash, tied), new Posting(Account.GrantTied, -tied));
             sim.Emit(new GrantPaid(now, untied, tied, withheld));
+            if (TownDebtRules.On(sim)) TownDebtRules.RepayAdvance(sim, closing, untied + tied);
 
             // 2. Depreciation of the works.
             foreach (WorkRecord w in s.Works)
@@ -421,7 +446,10 @@ namespace Sim.Core.Town
                 ledger.Post(now, closing, "ledger.townDepreciation", "works:" + w.WorkId, new Posting(Account.Depreciation, amount), new Posting(Account.AccumulatedDepreciation, -amount));
             }
 
-            // 3. Spending: a new line joins its department's budget at its needs, then the two passes.
+            // 3. The town's debts, before the departments (spec 040 §3.4).
+            long debtService = TownDebtRules.On(sim) ? TownDebtRules.PayDebts(sim, closing) : 0;
+
+            // 4. Spending: a new line joins its department's budget at its needs, then the two passes.
             var newLine = new bool[TreasuryState.Departments];
             for (int i = 0; i < d.Lines.Count; i++)
                 if (!s.Seen(d.Lines[i].Id) && LineActive(sim, d.Lines[i])) { s.SetSeen(d.Lines[i].Id, true); AddToBudget(sim, d.Lines[i]); newLine[d.Lines[i].Department] = true; }
@@ -473,7 +501,7 @@ namespace Sim.Core.Town
                     s.BudgetNeeds[dp] = Math.Max(0, s.BudgetNeeds[dp] - gone);
                 }
 
-            // 4. The conditions move halfway toward each department's funding; the report records the row.
+            // 5. The conditions move halfway toward each department's funding; the report records the row.
             var rows = new List<DepartmentRow>();
             for (int dept = 0; dept < TreasuryState.Departments; dept++)
             {
@@ -496,7 +524,7 @@ namespace Sim.Core.Town
                 if (to != from) sim.Emit(new ConditionChanged(now, dept, from, to));
             }
 
-            // 5. The report, then income and expenses to the Fund balance, checked.
+            // 6. The report, then income and expenses to the Fund balance, checked.
             var balances = new List<KeyValuePair<Account, long>>();
             foreach (Account a in Accounts.All)
                 if (ledger.Balance(a) != 0) balances.Add(new KeyValuePair<Account, long>(a, ledger.Balance(a)));
@@ -510,7 +538,7 @@ namespace Sim.Core.Town
                     if (p.Amount > 0) inflows += p.Amount; else outflows -= p.Amount;
                 }
             }
-            var report = new TreasuryReport { Period = closing, Balances = balances.AsReadOnly(), Opening = opening, Inflows = inflows, Outflows = outflows, TiedWithheld = withheld, Rows = rows.AsReadOnly() };
+            var report = new TreasuryReport { Period = closing, Balances = balances.AsReadOnly(), Opening = opening, Inflows = inflows, Outflows = outflows, TiedWithheld = withheld, Rows = rows.AsReadOnly(), PausedGrant = paused, DebtService = debtService };
             FinanceSystem.CloseToRetainedEarnings(ledger, now, closing);
             string failure = ledger.Reconcile();
             if (failure != null)
@@ -520,6 +548,7 @@ namespace Sim.Core.Town
             }
             s.Reports.Add(report);
             if (s.Reports.Count > d.RetainSeasons) s.Reports.RemoveAt(0);
+            if (TownDebtRules.On(sim)) TownDebtRules.ReadAtClose(sim); // the rating, on the season just shut (spec 040 §3.3)
             OpenWindows(sim);
             s.Closing = false;
             s.SeasonOpeningCash = ledger.Cash; // the new season opens with what the old one left; its pitch rents are its first income

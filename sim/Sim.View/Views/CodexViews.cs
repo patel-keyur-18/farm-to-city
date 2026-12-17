@@ -227,6 +227,10 @@ namespace Sim.View.Views
                     if (e is DepartmentUnpaid du) return new[] { du.Amount, last.Rows[du.Department].Needs };
                     return null;
                 }
+                case "borrowing": // the town's first debt (spec 040 §7)
+                    return e is TownBorrowed tb ? new[] { tb.Amount, Sim.Core.Town.TownDebtRules.Limit(sim) } : null;
+                case "creditRating": // the grade moved
+                    return e is RatingChanged ? new[] { (long)Sim.Core.Town.TownDebtRules.Points(sim) } : null;
                 case "tiedGrants": // the tied part of the district's grant withheld
                     return e is GrantPaid g && g.TiedWithheld > 0 ? new[] { g.TiedWithheld, g.Untied } : null;
                 default:

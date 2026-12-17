@@ -8,7 +8,7 @@ using Sim.Core.Maths;
 namespace Sim.Core.Equipment
 {
     /// <summary>What carries a mandi trip (US-245, spec 028 §3.6, ADR 0162): your own cart or tractor-trolley, the tempo, or the hired trolley.</summary>
-    public enum Ride { Own = 0, Tempo = 1, Hired = 2 }
+    public enum Ride { Own = 0, Tempo = 1, Hired = 2, Truck = 3 }
 
     /// <summary>The ride chosen for a load: who carries it, what it costs now, how long it takes, and the legs a tempo makes.</summary>
     public readonly struct MandiRide
@@ -77,14 +77,16 @@ namespace Sim.Core.Equipment
             MandiDef def = sim.Config.Game.Market.Mandi;
             if (grams <= EquipmentRules.CartGrams(sim)) return new MandiRide(Ride.Own, 0, def.TripHours, 0);
             Machine m = Of(sim);
+            MandiRide best = new MandiRide(Ride.Hired, Trolley(sim), def.TripHours, 0);
             if (m != null)
             {
                 TripDef t = Trip(sim, m);
                 long per = t.LoadKg * 1000;
                 int legs = (int)((grams + per - 1) / per);
-                if (legs >= 1 && legs <= LegsLeft(sim, m)) return new MandiRide(Ride.Tempo, legs * LegCost(sim, t), legs * t.Hours, legs);
+                if (legs >= 1 && legs <= LegsLeft(sim, m)) best = new MandiRide(Ride.Tempo, legs * LegCost(sim, t), legs * t.Hours, legs);
             }
-            return new MandiRide(Ride.Hired, Trolley(sim), def.TripHours, 0);
+            long truck = Business.TruckRules.MandiPrice(sim, grams); // your truck company's leg (spec 039 §3.5, G11), when it has one to spare
+            return truck >= 0 && (best.Ride == Ride.Hired || truck <= best.Cost) ? new MandiRide(Ride.Truck, truck, def.TripHours, 1) : best;
         }
 
         /// <summary>A tempo ride starts: its legs counted for today and this season, its diesel and wear paid now.</summary>

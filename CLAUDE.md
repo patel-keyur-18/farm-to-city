@@ -352,6 +352,11 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0237 | US-305 as built: the construction firm (a build takes all its mason-days from the pool or none, a cancelled build keeps the firm's pay, one card line about the firm), builders served at the close from the closing season's pool, Build to sell's margin measured, 7 pictures (Preview 15), save schema 32 |
 | 0238 | US-306 as built: the six roads (petition by share and sanction or in full, upkeep and renewal lines in Roads, wear a step a close with a step held while away, *Repair now*, land value and the main road's carting by condition, *Fix the road* as a ninth petition, Preview 13's screens, worn and potholed tiles as ten pictures), save schema 33 |
 | 0239 | Sprint 42 independent review (Opus 5.5): 8 important and about 25 minor findings; the mill's sales record, the *Fix the road* test, state-changing checks, two numbers into content, the gate bands, a firm-and-roads fixture and stale docs fixed; spec 043's and 042's unreachable targets flagged to the owner |
+| 0240 | US-161 as built: haulage for the mill, kiln and firm, the headless truck company, plan cards count haulage and the estate plot's rent, wholesaler 0.961, the kiln's trader price 97% (the owner's pick), a leased-plot truck under target left open |
+| 0241 | US-307 the bus company as built: tick up to 4 roads a bus, the old village rides the village lane, far estate workers pay there and back and are happier, four fares, about 10,200 a season a bus; a small-mill town roughly breaking even on neglected roads accepted |
+| 0242 | US-166 the town borrows: loans and bonds as rows on a work's sheet, grants wait while the town holds over 4 seasons of income, the first close charges part of a season, debts on the town's books |
+| 0243 | US-308 the market fee 0 to 2% on stall sales (staples free), answered by each shop's price response, never your money, and tax ceilings by council mood |
+| 0244 | Sprint 43 independent review (Opus 5.5): no blocker; a day's own loads share a truck trip, screens no longer change the state, a missing bus *Why?* that crashed, the kirana takes your mill's atta, no bus on an unbuilt road; the strike, crew benefits and part borrowing left to the owner |
 
 ## Current status
 

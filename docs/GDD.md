@@ -202,7 +202,7 @@ Care is the labour hours delivered divided by the hours needed, capped at 1.1. L
 - depreciation
 - a resale value
 
-Players can buy, lease, or hire a machine for a day from a neighbour. In Phase 2 (spec 013, ADR 0075): an ox plough with a pair of bullocks in a second cattle shed (Hamlet, ADR 0088) and a tractor (Village) cover a number of acres, cut their labour and raise the Tools factor of a crop sown with them; the combine harvester waits for Phase 3 (ADR 0089). Skipped maintenance raises the chance of a breakdown (24 h out and a repair). On the map machines are seen at work on your fields by day; at night the bullocks rest in their shed and the tractor parks on the farm lane (ADR 0088). **Your tractor for neighbours (Phase 3, US-256, ADR 0137):** a switch on a bought tractor sends it, with a hired hand driving, to plough up to 8 acres a morning for neighbours at 80% of the day's hire; the diesel and wear are yours, the income is farm income, and it helps with running costs but never pays for the tractor. **Solar panels (Phase 3, US-257, ADR 0138):** a panel for the pump and one for the borewell, 60,000 each, takes 80% off that source's power; at these prices it pays back in about 75 seasons against a pump that lasts 40, and the field's *Why?* says so.
+Players can buy, lease, or hire a machine for a day from a neighbour. In Phase 2 (spec 013, ADR 0075): an ox plough with a pair of bullocks in a second cattle shed (Hamlet, ADR 0088) and a tractor (Village) cover a number of acres, cut their labour and raise the Tools factor of a crop sown with them; the combine harvester waits for Phase 3 (ADR 0089). Skipped maintenance raises the chance of a breakdown (24 h out and a repair). On the map machines are seen at work on your fields by day; at night the bullocks rest in their shed and the tractor parks on the farm lane (ADR 0088). **Who works a machine (Phase 4A, spec 044, US-326):** the plough and the tractor each need one operator, a hired Ploughman or Driver (27,000 a season, no housing), one of your hands, or you; the machine takes 0.4 (plough) or 0.25 (tractor) hours an acre it works from his day, and with nobody it stands idle, parked on the map, with a bell note. Older towns get one season's grace. **Your tractor for neighbours (Phase 3, US-256, ADR 0137):** a switch on a bought tractor sends it, with a hired hand driving, to plough up to 8 acres a morning for neighbours at 80% of the day's hire; the diesel and wear are yours, the income is farm income, and it helps with running costs but never pays for the tractor. **Solar panels (Phase 3, US-257, ADR 0138):** a panel for the pump and one for the borewell, 60,000 each, takes 80% off that source's power; at these prices it pays back in about 75 seasons against a pump that lasts 40, and the field's *Why?* says so.
 
 **Storage and selling**
 
@@ -512,9 +512,9 @@ From the Township era the player also runs the town treasury (ADR 0077). Public 
 
 - property tax, based on land value
 - business tax on profit
-- market fee on shop sales, as Indian market committees charge (Phase 4, spec 040; towns levy no sales tax since GST)
+- market fee on shop sales, as Indian market committees charge (Phase 4, spec 040; towns levy no sales tax since GST): 0 to 2%, daily staples free, the ceiling set by the council's mood
 - fees for market stalls, licences and building permits
-- regional grants, which come with conditions
+- regional grants, which come with conditions; from the Town the district holds them back while the treasury has more than a year's income
 - municipal bonds and loans (Phase 4, spec 040: a development loan or a town bond for a capital work)
 
 **Spending**

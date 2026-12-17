@@ -80,11 +80,13 @@ namespace Sim.Core.Tests
         public void Plan_Payback_CountsTheMonsoon()
         {
             Simulation sim = Township();
+            TruckKit.PaveAll(sim); // the targets are on paved roads; the plan counts the haulage (spec 039 §3.4)
+            int roadside = sim.State.Land.Tiles.First(x => x.Terrain.ToString() == "Farm" && HaulageRules.Route(sim, x.Id).Count > 0 && HaulageRules.RouteFactor(sim, x.Id) == Fixed.One).Id;
             BusinessTypeDef t = BusinessRules.Defs(sim).Types.First(x => x.Id == "brick_kiln");
             foreach (bool you in new[] { false, true })
             {
-                BusinessRules.Projection p = BusinessRules.Projected(sim, t, you, 0, Fixed.Zero);
-                long dead = p.Wage + p.Repairs + p.Depreciation; // a Monsoon season
+                BusinessRules.Projection p = BusinessRules.Projected(sim, t, you, 0, Fixed.Zero, tile: roadside);
+                long dead = p.Off; // a Monsoon season
                 double average = (3.0 * p.Profit - dead) / 4.0 / Coin, payback = (p.Cost / (double)Coin) / average;
                 TestContext.Out.WriteLine((you ? "run by you" : "hired") + ": a firing season " + p.Profit / Coin + ", a year's average " + (long)average + ", payback " + payback.ToString("0.0") + " seasons");
                 if (you) Assert.That(payback, Is.InRange(2.0, 4.5), "run by you");
@@ -135,11 +137,11 @@ namespace Sim.Core.Tests
             ToHour(sim, 19); // a second day's firing: the yard holds what the first day made and the trader took none of it yet
             long yard = b.Yard;
             Assert.That(yard, Is.GreaterThan(0));
-            long cash = b.Ledger.Cash;
+            long cash = b.Ledger.Cash, hauled = b.Haul?.Paid ?? 0;
             ToHour(sim, 7); // the trader's morning (6:00)
             long sold = b.KilnSold;
             Assert.That(sold, Is.EqualTo(System.Math.Min(yard, 5_000)));
-            Assert.That(b.Ledger.Cash - cash, Is.EqualTo(KilnRules.PaysFor(sim, KilnRules.Def(sim, b), sold)).Within(2), "his price less a tenth");
+            Assert.That(b.Ledger.Cash - cash + b.Haul.Paid - hauled, Is.EqualTo(KilnRules.PaysFor(sim, KilnRules.Def(sim, b), sold)).Within(2), "his price less a tenth, and the lorry that carries the bricks (spec 039 §3.4)");
             Assert.That(ConstructionRules.KilnToday(sim), Is.EqualTo(sold));
             Assert.That(ConstructionRules.Left(sim, 0), Is.EqualTo(ConstructionRules.Def(sim).DailyBricks + sold - sim.State.Township.TakenBricks), "his stock is his own 2,000 and the kiln's");
             Assert.That(b.Ledger.Reconcile(), Is.Null);

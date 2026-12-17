@@ -18,6 +18,7 @@ namespace Game.Presentation.Map
         private float _truckAt = -1f, _truckGoal;
         private string _truckFacing = "_front";
         private bool _vanHere;
+        private readonly List<(SpriteRenderer Bus, SpriteRenderer Shadow)> _buses = new List<(SpriteRenderer, SpriteRenderer)>();
 
         /// <summary>Where the van stands (the supermarket's collection point at the truck stop).</summary>
         public Vector2 VanWorld { get { return _route.Count == 0 ? Vector2.zero : (Vector2)(_route[_route.Count - 1] + VanOffset()); } }
@@ -29,8 +30,37 @@ namespace Game.Presentation.Map
             return back * 0.9f;
         }
 
+        /// <summary>Your buses, parked halfway along the roads they serve (spec 039 §3.6), heading along them.</summary>
+        private void RefreshBuses(MapVm map)
+        {
+            while (_buses.Count < map.Buses.Count)
+            {
+                SpriteRenderer shadow = NewRenderer("busShadow", SpriteBank.ContactShadow, Vector3.zero, 0);
+                shadow.transform.localScale = new Vector3(0.46f, 0.46f, 1f);
+                _buses.Add((NewRenderer("bus", SpriteBank.Rendered("bus_front"), Vector3.zero, 0), shadow));
+            }
+            for (int i = 0; i < _buses.Count; i++)
+            {
+                (SpriteRenderer bus, SpriteRenderer shadow) = _buses[i];
+                bool shown = i < map.Buses.Count;
+                bus.gameObject.SetActive(shown);
+                shadow.gameObject.SetActive(shown);
+                if (!shown) continue;
+                Vector3 from = TileCentre(map.Buses[i].From), to = TileCentre(map.Buses[i].To), pos = (from + to) * 0.5f, d = to - from;
+                bus.sprite = SpriteBank.Rendered(d.y > 0 ? "bus_back" : "bus_front");
+                bus.flipX = d.x > 0;
+                bus.color = _tint;
+                bus.transform.position = pos;
+                shadow.transform.position = pos;
+                int order = Mathf.RoundToInt(-pos.y / _grid.HalfHeight * 100f) + 60;
+                bus.sortingOrder = order;
+                shadow.sortingOrder = order - 1;
+            }
+        }
+
         private void RefreshVehicles(MapVm map, bool animate)
         {
+            RefreshBuses(map);
             if (map.TruckRoute.Count == 0) return;
             if (_truck == null)
             {

@@ -242,6 +242,38 @@
    "ppu": 1056
   },
   {
+   "w": 682,
+   "h": 634,
+   "pivotX": 0.50001,
+   "pivotY": 0.27348,
+   "name": "bus_back",
+   "ppu": 1056
+  },
+  {
+   "w": 686,
+   "h": 648,
+   "pivotX": 0.57883,
+   "pivotY": 0.35792,
+   "name": "bus_company_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 814,
+   "h": 626,
+   "pivotX": 0.48715,
+   "pivotY": 0.37021,
+   "name": "bus_company_s",
+   "ppu": 1056
+  },
+  {
+   "w": 682,
+   "h": 602,
+   "pivotX": 0.50001,
+   "pivotY": 0.30353,
+   "name": "bus_front",
+   "ppu": 1056
+  },
+  {
    "w": 220,
    "h": 214,
    "pivotX": 0.50002,
@@ -4671,6 +4703,22 @@
    "pivotX": 0.5,
    "pivotY": 0.28637,
    "name": "truck_back",
+   "ppu": 1056
+  },
+  {
+   "w": 686,
+   "h": 648,
+   "pivotX": 0.57883,
+   "pivotY": 0.35792,
+   "name": "truck_company_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 808,
+   "h": 626,
+   "pivotX": 0.49093,
+   "pivotY": 0.37021,
+   "name": "truck_company_s",
    "ppu": 1056
   },
   {

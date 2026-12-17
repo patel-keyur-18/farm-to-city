@@ -100,7 +100,7 @@ namespace Sim.View.Views
             { "household.savings", HouseholdSavings }, { "household.rent", HouseholdRent }, { "household.lease", HouseholdRent }, { "household.happiness", HouseholdHappiness }, { "household.home", HouseholdHome },
             { "citizen.age", CitizenAge }, { "citizen.health", CitizenHealth }, { "citizen.job", CitizenWork }, { "hand.home", HandHome },
             // Businesses (spec 016 §7).
-            { MillSheets.Why, MillSheets.WhyOf }, { FirmSheets.Why, FirmSheets.WhyOf }, { BuildToSellSheets.Why, BuildToSellSheets.WhyOf }, { "planCrew", (c, i) => PlanLine(c, i, "crew") }, { "businessArea", BusinessArea }, { "businessFee", BusinessFee }, { "businessTrader", BusinessTrader }, { "businessWage", BusinessWage },
+            { MillSheets.Why, MillSheets.WhyOf }, { FirmSheets.Why, FirmSheets.WhyOf }, { TruckSheets.Why, TruckSheets.WhyOf }, { BusSheets.Why, BusSheets.WhyOf }, { DebtSheet.Why, DebtSheet.WhyOf }, { TruckSheets.Haul, TruckSheets.WhyHaul }, { BuildToSellSheets.Why, BuildToSellSheets.WhyOf }, { "planCrew", (c, i) => PlanLine(c, i, "crew") }, { "businessArea", BusinessArea }, { "businessFee", BusinessFee }, { "businessTrader", BusinessTrader }, { "businessWage", BusinessWage },
             { "businessOwn", BusinessOwn }, { "businessWorker", BusinessWorker }, { "businessHours", BusinessHours }, { "businessMarket", BusinessMarket },
             { "businessCash", BusinessCash }, { "hubProfit", HubProfit }, { "hubCash", HubCash }, { "supplyToday", SupplyToday }, { "supplyMode", SupplyModeWhy }, { "supplyCap", SupplyCapWhy }, { "supplyBusiness", SupplyBusiness }, { "stallPick", StallPick }, { "booksLine", BooksLine }, { "booksPlan", BooksPlan },
             { "businessWorth", BusinessWorthWhy }, { "businessHolds", BusinessHoldsWhy }, { "businessSale", BusinessSaleWhy }, { "businessBranch", BusinessBranchWhy }, // spec 028 §3.3
@@ -121,14 +121,14 @@ namespace Sim.View.Views
             { "shopShare", ShopShare }, { "shopToday", ShopToday }, { "shopLost", ShopLost }, { "shopPeople", ShopPeople }, { "shopDemand", ShopDemand },
             { "shopReference", ShopReference }, { "shopPrice", ShopPrice }, { "shopExpected", ShopExpected }, { "pitchRent", PitchRent }, { "shopPutOut", ShopPutOut },
             { GrowthSheet.MarketingWhy, GrowthMarketing }, { GrowthSheet.MarketValueWhy, GrowthMarketValue }, { GrowthSheet.KhataWhy, GrowthKhata }, { GrowthSheet.LimitWhy, GrowthLimit }, { GrowthSheet.LossWhy, GrowthLoss }, { GrowthSheet.ValueWhy, GrowthValue }, { GrowthSheet.OwedWhy, GrowthOwed }, { GrowthSheet.HouseholdWhy, GrowthHousehold }, // spec 028 §3.10
-            { "shopMilk", ShopMilk }, { "planRent", (c, i) => PlanLine(c, i, "rent") }, { "shopStars", ShopStars }, { "shopQuality", ShopQuality },
+            { "shopMilk", ShopMilk }, { "planRent", (c, i) => PlanLine(c, i, "rent") }, { "planHaulage", (c, i) => PlanLine(c, i, "haulage") }, { "shopStars", ShopStars }, { "shopQuality", ShopQuality },
             // The school (spec 018).
             { "road", RoadWhy }, { "clinic", ClinicWhy }, { "civic", CivicWhy }, { "utility", UtilityWhy }, { UpgradeSheet.Why, UpgradeHouseWhy }, { "utilityTown", UtilityTownWhy }, { "lane", LaneWhy }, { RoadWayViews.Why, RoadWayWhy }, { "build", BuildWhy }, { "cohort", CohortWhyView },
             { "schoolCost", SchoolCost }, { "schoolUpkeep", SchoolUpkeep }, { "schoolPupils", SchoolPupils },
             { "adultClass", AdultClass }, { "literacy", Literacy }, { "citizen.school", CitizenSchool }, { "citizen.tuition", CitizenTuition }, { "codex", Codex }, { ChronicleSheet.Why, ChronicleLine }, { AlmanacSheet.Why, AlmanacWhy },
             // The town treasury (spec 021).
             { "treasuryBalance", TreasuryBalance }, { "treasuryUntied", TreasuryUntied }, { "treasuryTied", TreasuryTied }, { "treasuryRents", TreasuryRents },
-            { "treasuryGifts", TreasuryGifts }, { "treasuryDept", TreasuryDept }, { "treasuryDue", TreasuryDue }, { "treasuryWindow", TreasuryWindow }, { "policy", PolicyWhy }, { "taxHouse", TaxHouseWhy }, { "taxBusiness", TaxBusinessWhy }, { "taxCollected", TaxCollectedWhy }, { "treasuryAccount", TreasuryAccount },
+            { "treasuryGifts", TreasuryGifts }, { "treasuryDept", TreasuryDept }, { "treasuryDue", TreasuryDue }, { "treasuryWindow", TreasuryWindow }, { "policy", PolicyWhy }, { "taxHouse", TaxHouseWhy }, { "taxBusiness", TaxBusinessWhy }, { "taxCollected", TaxCollectedWhy }, { "taxMarket", TaxMarketWhy }, { "shopFee", ShopFeeWhy }, { "treasuryAccount", TreasuryAccount },
             { "treasuryFund", TreasuryFund },
             // Town life (spec 026).
             { "event", EventWhy }, { "eventHist", EventHistWhy },

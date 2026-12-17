@@ -323,6 +323,27 @@ namespace Sim.Core.Town
             return Money.MulRate(LandRules.ParcelPrice(sim, sim.State.Land.Parcels[parcelId]), sim.Config.Game.Town.LeaseYield);
         }
 
+        /// <summary>
+        /// The plot rent a season a business's plan counts (spec 036 §3.4): none on a plot you own or on your own land, the plot's own on a
+        /// leased one, and before a plot is picked the estate's, as if leased.
+        /// </summary>
+        public static long PlanRent(Simulation sim, int tile)
+        {
+            if (tile < 0) tile = PlanPlot(sim);
+            if (tile < 0) return 0;
+            Parcel p = sim.State.Land.Parcels[sim.State.Land.Tiles[tile].ParcelId];
+            return !p.Owned && Def(sim, p.Id).Estate ? PlotRent(sim, p.Id) : 0;
+        }
+
+        /// <summary>The acre a plan reckons on before a plot is picked: the estate's first; -1 until the district opens the estate (the Town).</summary>
+        public static int PlanPlot(Simulation sim)
+        {
+            if (!On(sim)) return -1;
+            foreach (Parcel p in sim.State.Land.Parcels)
+                if (Def(sim, p.Id).Estate && !LandRules.Locked(sim, p.Id)) return Def(sim, p.Id).Tiles[0];
+            return -1;
+        }
+
         private static RejectReason Plot(Simulation sim, string parcelId, out int id)
         {
             id = sim.Config.Game == null ? -1 : sim.Config.Game.Map.IndexOfParcel(parcelId);

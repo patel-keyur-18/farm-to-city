@@ -14,8 +14,14 @@
   "giftMinimum": 1000,
   "retainSeasons": 8,
   "taxes": {
-    "house": { "rate": 0.016, "max": 0.024, "maxShareOfRent": 0.15 },
-    "business": { "rate": 0.10, "max": 0.20 },
+    "house": { "rate": 0.016, "maxShareOfRent": 0.15 },
+    "business": { "rate": 0.10 },
+    "market": { "era": "town", "rate": 0 },
+    "ceilings": {
+      "hostile":    { "house": 0.020, "business": 0.15, "market": 0.015 },
+      "neutral":    { "house": 0.024, "business": 0.20, "market": 0.020 },
+      "supportive": { "house": 0.030, "business": 0.25, "market": 0.025 }
+    },
     "referenceProfit": { "grocer": 15000, "village_tea": 7000, "newcomer": 5000 }
   },
   "policies": {
@@ -57,6 +63,17 @@
     { "id": "drains", "department": "utilities", "kind": "upkeep", "amount": 2000, "requires": "utility", "utility": "drains" },
     { "id": "collection", "department": "utilities", "kind": "upkeep", "amount": 6000, "requires": "utility", "utility": "collection" }
   ],
+  "borrowing": {
+    "era": "town", "loanMinWork": 100000, "bondMinWork": 300000, "grantWaitSeasons": 4,
+    "loanSeasons": [4, 16], "bondSeasons": [8, 24], "burdenLimit": 0.30, "advanceCloses": 4,
+    "grades": [
+      { "id": "aa", "points": 7, "loanRate": 0.02, "bondRate": 0.018 },
+      { "id": "a", "points": 5, "loanRate": 0.025, "bondRate": 0.023 },
+      { "id": "bbb", "points": 3, "loanRate": 0.03, "bondRate": 0.028 },
+      { "id": "bb", "points": 0, "loanRate": 0.04 }
+    ],
+    "parts": { "ownIncome": [0.25, 0.40], "surplusCloses": [2, 4], "cashSeasons": [0.5, 1.5], "burden": [0.10, 0.20] }
+  },
   "works": [
     { "id": "watchman_post", "cost": 30000, "lifeSeasons": 100 },
     { "id": "community_hall", "cost": 80000, "lifeSeasons": 100 },

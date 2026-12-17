@@ -158,6 +158,85 @@ namespace Sim.Core.Definitions
         public int UsualBuildersPercent { get; internal set; }
     }
 
+    /// <summary>
+    /// What moving goods costs a business that hires a lorry (spec 039 §3.4, US-161): coins a kg on a paved route (× the route's factor), the share your own truck charges, a
+    /// brick's weight and what a mason-day's tools and gang cost to carry to a site.
+    /// </summary>
+    public sealed class HaulageDef
+    {
+        /// <summary>Coins a kg at year-0 prices on a paved route.</summary>
+        public Fixed RatePerKg { get; internal set; }
+
+        /// <summary>The share of the hired rate your own truck charges your businesses (0.8).</summary>
+        public Fixed OwnShare { get; internal set; }
+
+        /// <summary>A brick's weight in grams (3,000).</summary>
+        public long BrickGrams { get; internal set; }
+
+        /// <summary>The firm's carrying a mason-day, 1/100 coin before the price index (10 a day).</summary>
+        public long PerMasonDay { get; internal set; }
+    }
+
+    /// <summary>
+    /// Your truck company (spec 039 §3.5, US-161): a truck's load and the diesel and wear of a leg (1/100 coin before the price index), what outside hauls pay a leg, and the town's legs
+    /// a day at each of the four rate presets.
+    /// </summary>
+    public sealed class TruckCompanyDef
+    {
+        /// <summary>Grams one leg carries (4,000 kg).</summary>
+        public long LoadGrams { get; internal set; }
+
+        /// <summary>Diesel and wear of a leg on a paved route, × the route's factor.</summary>
+        public long LegCost { get; internal set; }
+
+        /// <summary>What an outside haul pays a leg, whatever your rate.</summary>
+        public long OutsideRate { get; internal set; }
+
+        /// <summary>Your rate presets a town leg, and the legs the town offers a day at each (the dearer, the fewer).</summary>
+        public IReadOnlyList<long> Rates { get; internal set; }
+        public IReadOnlyList<int> TownLegs { get; internal set; }
+
+        /// <summary>The preset a new company starts at (the usual 1,400).</summary>
+        public int DefaultRate { get; internal set; }
+
+        /// <summary>The hours a truck works: it starts at the business's open hour and stops at its close, a leg an hour.</summary>
+        public int LegsPerTruckDay { get; internal set; }
+
+        /// <summary>The most one load of the farm's mandi trip may weigh with your truck, in grams (4,000 kg).</summary>
+        public long MandiLoadGrams { get; internal set; }
+    }
+
+    /// <summary>The bus company (spec 039 §3.6, US-307): seats and trips, what a trip burns, who rides and what a served road does.</summary>
+    public sealed class BusCompanyDef
+    {
+        public int Seats { get; internal set; }
+        public int TripsPerBus { get; internal set; }
+        public int MinTripsPerRoad { get; internal set; }
+        public long DieselPerTrip { get; internal set; }
+
+        /// <summary>Highway travellers at the stand who would ride each day, at the usual fare.</summary>
+        public int HighwayRiders { get; internal set; }
+
+        /// <summary>The fare presets, and the share of riders who still come at each (1 at the usual fare).</summary>
+        public IReadOnlyList<long> Fares { get; internal set; }
+        public IReadOnlyList<Fixed> RiderShare { get; internal set; }
+        public int DefaultFare { get; internal set; }
+
+        /// <summary>A home this near a served road's acre rides, and reaches the school, clinic, square and shops as if 100 m away.</summary>
+        public int ReachMetres { get; internal set; }
+
+        /// <summary>A worker whose home is farther than this from an estate business rides there and back, and their family is this much happier.</summary>
+        public int FarMetres { get; internal set; }
+        public int CommuterHappiness { get; internal set; }
+
+        /// <summary>What an acre near a served road gains in land value.</summary>
+        public Fixed LandValue { get; internal set; }
+
+        /// <summary>The road the old village lives along, and the road to the estate (ids in roads.json).</summary>
+        public string OldVillageRoad { get; internal set; }
+        public string EstateRoad { get; internal set; }
+    }
+
     public sealed class BusinessTypeDef
     {
         public string Id { get; internal set; }
@@ -233,6 +312,18 @@ namespace Sim.Core.Definitions
 
         public bool IsKiln { get { return Kiln != null; } }
 
+        /// <summary>The truck company's numbers (spec 039 §3.5), or null.</summary>
+        public TruckCompanyDef Truck { get; internal set; }
+
+        public bool IsTruck { get { return Truck != null; } }
+
+        /// <summary>The bus company's numbers (spec 039 §3.6), or null.</summary>
+        public BusCompanyDef Bus { get; internal set; }
+        public bool IsBus { get { return Bus != null; } }
+
+        /// <summary>It runs on its crew with no head hired (spec 039 G10): the truck company.</summary>
+        public bool Headless { get; internal set; }
+
         /// <summary>A business whose size sets its posts (spec 038 §3.1), or null.</summary>
         public CrewDef Crew { get; internal set; }
 
@@ -292,6 +383,14 @@ namespace Sim.Core.Definitions
             return false;
         }
 
+        /// <summary>Whether your shops and kitchens can take <paramref name="good"/> from it: what it makes by a recipe, or mills (the flour mill's atta, spec 028 §3.10).</summary>
+        public bool Supplies(int good)
+        {
+            if (Makes(good)) return true;
+            if (!IsShop && !ByRecipe) foreach (BusinessOutput o in Outputs) if (o.Good == good) return true;
+            return false;
+        }
+
         /// <summary>Whether it makes <paramref name="good"/> by a recipe.</summary>
         public bool Makes(int good)
         {
@@ -325,6 +424,9 @@ namespace Sim.Core.Definitions
 
         /// <summary>Days of a stall's market buying the order for your vegetable stall ranks by (spec 030 §3.6; optional in content: 2).</summary>
         public int SupplyLookbackDays { get; internal set; } = 2;
+
+        /// <summary>The haulage rates (spec 039 §3.4), or null in content without them.</summary>
+        public HaulageDef Haulage { get; internal set; }
 
         public Fixed BusinessLtv { get; internal set; }
         public int TermSeasons { get; internal set; }

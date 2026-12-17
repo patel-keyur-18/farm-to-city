@@ -107,6 +107,7 @@ namespace Sim.Core.Business
             b.Firm.Days[kind] += q.MasonDays;
             b.Firm.Earned[kind] += q.MasonPay;
             b.Ledger.Post(t, sim.Period, "ledger.firmWork", "build:" + p.Id, new Posting(Account.Cash, q.MasonPay), new Posting(Account.ServiceIncome, -q.MasonPay));
+            HaulageRules.ChargeDays(sim, b, q.MasonDays); // its tools and gang carried to the site (spec 039 §3.4)
             if (kind != FirmState.Own) return;
             // Your own build: the mason part of its cost is what you paid your firm, not an asset of the house (its labour is the firm's wages): it is moved out of Buildings into your investment in the firm.
             sim.State.Ledger.Post(t, sim.Period, "ledger.firmWork", "build:" + p.Id, new Posting(Account.InvestmentInBusinesses, q.MasonPay), new Posting(Account.Buildings, -q.MasonPay));
@@ -154,6 +155,7 @@ namespace Sim.Core.Business
                 s.Days[FirmState.Outside] += s.PoolLeft;
                 s.Earned[FirmState.Outside] += pay;
                 b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.firmOutside", "business:" + b.Id, new Posting(Account.Cash, pay), new Posting(Account.ServiceIncome, -pay));
+                HaulageRules.ChargeDays(sim, b, s.PoolLeft);
             }
             for (int k = 0; k < FirmState.Kinds; k++) { s.LastDays[k] = s.Days[k]; s.LastEarned[k] = s.Earned[k]; s.Days[k] = 0; s.Earned[k] = 0; }
             s.PoolLeft = SeasonDays(sim, b);

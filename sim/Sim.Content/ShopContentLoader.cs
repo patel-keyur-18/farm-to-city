@@ -14,7 +14,7 @@ namespace Sim.Content
             const string root = "shops";
             JObject o = Object(Parse(json, root), root);
             OnlyFields(o, root, "villagePeople", "openHour", "closeHour", "metresPerAcre", "square", "pitches", "pitchRent", "retailMarkup", "pricePresets", "weights",
-                "startStars", "reputation", "kinds", "vegShares", "groceryShares", "marketing", "khata", "rivals", "newcomers", "reaction", "chakki");
+                "startStars", "reputation", "kinds", "vegShares", "groceryShares", "marketing", "khata", "rivals", "newcomers", "reaction", "chakki", "referenceSales");
             var d = new ShopDefs
             {
                 VillagePeople = BoundedInt(o, root, "villagePeople", 0, 100000),
@@ -170,6 +170,12 @@ namespace Sim.Content
                 rivals.Add(x);
             }
             d.Rivals = rivals.AsReadOnly();
+
+            string sp = root + ".referenceSales";
+            var sales = new SortedDictionary<string, long>(System.StringComparer.Ordinal);
+            foreach (JProperty prop in Object(Required(o, root, "referenceSales"), sp).Properties()) sales[prop.Name] = Money(prop.Value, sp + "." + prop.Name);
+            if (!sales.ContainsKey("newcomer")) throw new ContentException(sp, "needs a newcomer's reference sales");
+            d.ReferenceSales = sales;
 
             string np = root + ".newcomers";
             JObject n = Object(Required(o, root, "newcomers"), np);

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Sim.Core;
+using Sim.Core.Business;
 using Sim.Core.Commands;
 using Sim.Core.Definitions;
 using Sim.Core.Maths;
@@ -18,12 +19,13 @@ namespace Sim.View.Views
         /// <summary>A house rate is set in tenths of a percent a year (16 = 1.6%), a business rate in whole percents (10 = 10%).</summary>
         public static Fixed HouseRate(long tenths) { return Fixed.FromRatio(tenths, 1000); }
         public static Fixed BusinessRate(long percent) { return Fixed.FromRatio(percent, 100); }
-        public static long Units(TaxKind kind, Fixed rate) { return kind == TaxKind.House ? (rate * Fixed.FromInt(1000)).RoundToLong() : (rate * Fixed.FromInt(100)).RoundToLong(); }
-        public static Fixed RateOf(TaxKind kind, long units) { return kind == TaxKind.House ? HouseRate(units) : BusinessRate(units); }
+        public static long Units(TaxKind kind, Fixed rate) { return kind == TaxKind.Business ? (rate * Fixed.FromInt(100)).RoundToLong() : (rate * Fixed.FromInt(1000)).RoundToLong(); } // the market fee in tenths, as the house tax
+        public static Fixed RateOf(TaxKind kind, long units) { return kind == TaxKind.Business ? BusinessRate(units) : HouseRate(units); }
 
         public static string Percent(ViewContext ctx, TaxKind kind, long units)
         {
-            return kind == TaxKind.House ? ctx.Strings.Get("tax.houseRate", "rate", ctx.Fmt.Decimal1(Fixed.FromRatio(units, 10))) : ctx.Strings.Get("tax.businessRate", "rate", ctx.Fmt.Integer(units));
+            if (kind == TaxKind.Business) return ctx.Strings.Get("tax.businessRate", "rate", ctx.Fmt.Integer(units));
+            return ctx.Strings.Get(kind == TaxKind.House ? "tax.houseRate" : "tax.marketRate", "rate", ctx.Fmt.Decimal1(Fixed.FromRatio(units, 10)));
         }
 
         public static SheetVm Build(ViewContext ctx)
@@ -45,12 +47,14 @@ namespace Sim.View.Views
 
             Row(ctx, vm, TaxKind.House, f);
             Row(ctx, vm, TaxKind.Business, f);
+            if (TaxRules.Bound(sim, TaxKind.Market) > Fixed.Zero) Row(ctx, vm, TaxKind.Market, f); // from the Town (spec 040 §3.6, Preview 29)
 
             TreasuryReport last = st.Reports.Count == 0 ? null : st.Reports[st.Reports.Count - 1];
             if (last != null)
             {
                 long billedHouse = -last.Balance(Sim.Core.Finance.Account.HouseTaxIncome), billedBiz = -last.Balance(Sim.Core.Finance.Account.BusinessTaxIncome);
-                vm.Lines.Add(new LineVm(s.Get("tax.collectedLast", "amount", ctx.Fmt.Coins(billedHouse + billedBiz)), null, "taxCollected", 0));
+                long fees = -last.Balance(Sim.Core.Finance.Account.MarketFeeIncome);
+                vm.Lines.Add(new LineVm(s.Get("tax.collectedLast", "amount", ctx.Fmt.Coins(billedHouse + billedBiz + fees)), null, "taxCollected", 0));
             }
             return vm;
         }
@@ -63,17 +67,18 @@ namespace Sim.View.Views
             bool house = kind == TaxKind.House;
             Fixed now = TaxRules.Rate(sim, kind), next = TaxRules.Next(sim, kind), bound = TaxRules.Bound(sim, kind);
             long max = Units(kind, bound), start = Units(kind, next);
-            Fixed other = TaxRules.Next(sim, house ? TaxKind.Business : TaxKind.House);
-            var amount = new AmountVm(house ? "tax:house" : "tax:business", 0, max, 1, start, units => Pick(ctx, kind, units, f), units => Percent(ctx, kind, units))
+            string name = kind == TaxKind.House ? "house" : kind == TaxKind.Business ? "business" : "market";
+            var amount = new AmountVm("tax:" + name, 0, max, 1, start, units => Pick(ctx, kind, units, f), units => Percent(ctx, kind, units))
             {
-                Scale = 1, // typed in tenths of a percent (house) or whole percents (business), not coins
+                Scale = 1, // typed in tenths of a percent (house, market fee) or whole percents (business), not coins
                 MinCaption = ctx.Fmt.Percent(Fixed.Zero),
-                MaxCaption = s.Get(house ? "tax.houseMax" : "tax.businessMax", "max", Percent(ctx, kind, max)),
+                MaxCaption = s.Get("tax." + name + "Max", "max", Percent(ctx, kind, max)),
                 Set = units => ActionVm.Checked(ctx, "tax:" + kind, s.Get("tax.set"), null, ActionKind.Primary, at => new SetTaxRate(at, kind, RateOf(kind, units))),
             };
             string caption = house ? s.Plural("tax.houseCaption", HousesYou(sim), "each", ctx.Fmt.Coins(TaxRules.StandardHouseTax(sim, now)))
-                : s.Get("tax.businessCaption");
-            vm.Lines.Add(new LineVm(s.Get(house ? "tax.house" : "tax.business"), null, house ? "taxHouse" : "taxBusiness", 0) { Amount = amount, Icon = house ? "place_house_1" : "place_grocery", Note = caption });
+                : s.Get("tax." + name + "Caption");
+            vm.Lines.Add(new LineVm(s.Get("tax." + name), null, kind == TaxKind.House ? "taxHouse" : kind == TaxKind.Business ? "taxBusiness" : "taxMarket", 0)
+                { Amount = amount, Icon = kind == TaxKind.House ? "place_house_1" : kind == TaxKind.Business ? "place_grocery" : "veg_stall", Note = caption });
             if (TaxRules.Pending(sim, kind) >= Fixed.Zero)
                 vm.Lines.Add(new LineVm(s.Get("tax.pending", "from", NextSeason(ctx), "to", Percent(ctx, kind, Units(kind, TaxRules.Pending(sim, kind))), "now", Percent(ctx, kind, Units(kind, now))), null)
                 {
@@ -92,6 +97,7 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             TreasuryState st = TreasuryRules.State(sim);
+            if (kind == TaxKind.Market) return PickFee(ctx, units, f);
             bool house = kind == TaxKind.House;
             Fixed rate = RateOf(kind, units);
             Fixed hr = house ? rate : TaxRules.Next(sim, TaxKind.House), br = house ? TaxRules.Next(sim, TaxKind.Business) : rate;
@@ -128,6 +134,34 @@ namespace Sim.View.Views
             string status = TreasurySheet.CloseStatus(ctx, income, f.Due, st.Cash, out Tone tone);
             bool shortOfCash = income + st.Cash < f.Due;
             return new AmountPick { Note = line1 + "\n" + (line2 == null ? "" : line2 + "\n") + s.Get("tax.atClose", "in", ctx.Fmt.Coins(income), "out", ctx.Fmt.Coins(f.Due), "status", status), Tone = shortOfCash ? Tone.Warn : Tone.Plain };
+        }
+
+        /// <summary>What a market fee would do (Preview 29): the season's money and whose customers pay it, a cup of chai, how much less sells, and the close.</summary>
+        private static AmountPick PickFee(ViewContext ctx, long units, TreasuryRules.CloseForecast f)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            TreasuryState st = TreasuryRules.State(sim);
+            Fixed rate = RateOf(TaxKind.Market, units), now = TaxRules.Rate(sim, TaxKind.Market);
+            TaxRules.ExpectedFees(sim, rate, out long yours, out long shops);
+            string note = rate == Fixed.Zero ? s.Get("tax.noMarket")
+                : s.Get(rate == now ? "tax.nowMarket" : "tax.changeMarket", "amount", ctx.Fmt.Coins(yours + shops), "you", ctx.Fmt.Coins(yours), "shops", ctx.Fmt.Coins(shops));
+            if (rate > Fixed.Zero)
+                note += "\n" + s.Get("tax.cup", "price", ctx.Fmt.Paise(CupPrice(sim, Fixed.Zero)), "with", ctx.Fmt.Paise(CupPrice(sim, rate)))
+                    + " " + s.Get("tax.fewer", "veg", Fewer(ctx, ShopKind.Veg, rate), "chai", Fewer(ctx, ShopKind.Chai, rate), "sweets", Fewer(ctx, ShopKind.Sweets, rate));
+            long income = TreasuryRules.ExpectedIncome(sim, null, null, rate);
+            string status = TreasurySheet.CloseStatus(ctx, income, f.Due, st.Cash, out Tone tone);
+            note += "\n" + s.Get("tax.atClose", "in", ctx.Fmt.Coins(income), "out", ctx.Fmt.Coins(f.Due), "status", status);
+            return new AmountPick { Note = note, Tone = income + st.Cash < f.Due ? Tone.Warn : Tone.Plain };
+        }
+
+        /// <summary>A cup of chai at the usual price with a fee on top, in 1/100 coin.</summary>
+        internal static long CupPrice(Simulation sim, Fixed fee) { return Sim.Core.Finance.Money.Value(1, ShopRules.Reference(sim, ShopKind.Chai, -1) * (Fixed.One + fee), 1); }
+
+        /// <summary>How much less a kind of shop sells with a fee on top, by its own price response (spec 017 §3.2).</summary>
+        internal static string Fewer(ViewContext ctx, ShopKind kind, Fixed fee)
+        {
+            return ctx.Fmt.Percent(Fixed.One - Fixed.Pow(Fixed.One / (Fixed.One + fee), ShopRules.Defs(ctx.Sim).Kind(kind).Elasticity));
         }
 
         /// <summary>What a house leaves you at the top rate, a season: the rent less its tax and its wear (spec 022 §3.1's example: 2,500 − 360 − 500).</summary>

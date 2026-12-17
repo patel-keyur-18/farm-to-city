@@ -73,7 +73,7 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             GameDefs g = sim.Config.Game;
             Assert.That(g.Advisors.Notes.Select(n => n.Id), Is.EqualTo(AdvisorDefs.NoteIds), "twelve notes in ADR 0095 §8's order, then the town planner's five"); // spec 021 §3.12
-            Assert.That(g.Advisors.Notes.Count(n => n.Report), Is.EqualTo(14));
+            Assert.That(g.Advisors.Notes.Count(n => n.Report), Is.EqualTo(15));
             long p = sim.Period, c = Money.Coin;
             int field = OwnedField(sim, rainFed: true);
             foreach (Hand h in sim.State.People.Hands) h.Fatigue = Fixed.Zero;
@@ -227,7 +227,7 @@ namespace Sim.View.Tests
         {
             string json = ViewKit.ReadContent("advisors.json");
             AdvisorDefs d = ContentLoader.LoadAdvisors(json);
-            Assert.That((d.Advisors.Count, d.Notes.Count, d.TopicHours), Is.EqualTo((4, 18, 24)));
+            Assert.That((d.Advisors.Count, d.Notes.Count, d.TopicHours), Is.EqualTo((4, 19, 24)));
             Assert.Throws<ContentException>(() => ContentLoader.LoadAdvisors(json.Replace("\"id\": \"raise\"", "\"id\": \"gossip\"")), "a note needs a condition");
             Assert.Throws<ContentException>(() => ContentLoader.LoadAdvisors(json.Replace("[\"PestWarning\"]", "[\"Rain\"]")), "known alerts only");
             Assert.Throws<ContentException>(() => ContentLoader.LoadAdvisors(json.Replace("\"report\": true, \"threshold\": 40", "\"report\": true")), "soil needs its threshold");

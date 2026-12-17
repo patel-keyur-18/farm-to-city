@@ -474,6 +474,23 @@ namespace Sim.Core.Commands
 
         /// <summary>The road is not worn and no renewal is due: nothing to repair (spec 039 §5).</summary>
         NotWorn,
+
+        /// <summary>The town can't borrow yet: before the Town, or no treasury (spec 040 §2).</summary>
+        NoBorrowing,
+
+        /// <summary>The work costs too little for this kind of borrowing (spec 040 §3.1).</summary>
+        WorkTooSmall,
+
+        /// <summary>The council's credit grade takes no bond (spec 040 §3.3).</summary>
+        RatingTooLow,
+
+        /// <summary>The debts would cost more than 30% of the regular income (spec 040 §3.2).</summary>
+        OverDebtLimit,
+
+        /// <summary>The district's advance must be repaid first (spec 040 §3.4).</summary>
+        DistrictOwed,
+        /// <summary>A road the bus is told to serve has a section still unbuilt.</summary>
+        RoadNotBuilt,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

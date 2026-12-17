@@ -116,6 +116,9 @@ namespace Sim.Core.Business
         Citizen = 1,
         Neighbour = 2,
         Founder = 3,
+
+        /// <summary>No head: the business runs on its crew (the truck company, spec 039 G10).</summary>
+        Crew = 4,
     }
 
     /// <summary>What the founder planned when founding (spec 016 §3.3): a season's projected figures, line by line, compared after 4 seasons.</summary>
@@ -415,6 +418,18 @@ namespace Sim.Core.Business
         /// <summary>The construction firm's pool and season (spec 038 §3.4), or null.</summary>
         public FirmState Firm { get; internal set; }
 
+        /// <summary>What it has paid to have its goods carried (spec 039 §3.4, schema 34), or null before its first haulage.</summary>
+        public HaulState Haul { get; internal set; }
+
+        /// <summary>The market fee this shop's customers have paid and the town hasn't had yet (spec 040 §3.6, schema 34).</summary>
+        public long FeeHeld { get; internal set; }
+
+        /// <summary>Your truck company's rate and work (spec 039 §3.5, schema 34), or null.</summary>
+        public TruckState Trucks { get; internal set; }
+
+        /// <summary>The bus company's fare, roads and season (spec 039 §3.6), or null.</summary>
+        public BusState Bus { get; internal set; }
+
         private bool TuitionUsed { get { return Pupils.Count > 0 || CohortPupils != 0 || TuitionFees != 0; } }
 
         private bool KilnUsed { get { return Yard != 0 || YardCost != 0 || KilnMade != 0 || KilnToBuilds != 0 || KilnSold != 0 || KilnSeason != 0; } }
@@ -436,6 +451,9 @@ namespace Sim.Core.Business
             c.Pupils = new List<long>(Pupils);
             c.Crewed = Crewed?.Clone();
             c.Firm = Firm?.Clone();
+            c.Haul = Haul?.Clone();
+            c.Trucks = Trucks?.Clone();
+            c.Bus = Bus?.Clone();
             c.Credit = Credit.ConvertAll(x => x.Clone());
             return c;
         }
@@ -537,6 +555,23 @@ namespace Sim.Core.Business
                 h.WriteBool(Firm != null);
                 Firm?.WriteTo(h);
             }
+            if (h.Hashing ? Haul != null : !(h is SaveWriter h34 && h34.Schema < HaulState.Schema)) // schema 34; hashed once a business has hauled
+            {
+                h.WriteBool(Haul != null);
+                Haul?.WriteTo(h);
+            }
+            if (h.Hashing ? Trucks != null : !(h is SaveWriter t34 && t34.Schema < HaulState.Schema)) // schema 34; hashed once a truck company exists
+            {
+                h.WriteBool(Trucks != null);
+                Trucks?.WriteTo(h);
+            }
+            if (h.Hashing ? Bus != null : !(h is SaveWriter t34b && t34b.Schema < HaulState.Schema)) // schema 34; hashed once a bus company exists
+            {
+                h.WriteBool(Bus != null);
+                Bus?.WriteTo(h);
+            }
+            if (h.Hashing ? FeeHeld != 0 : !(h is SaveWriter t34c && t34c.Schema < HaulState.Schema)) // schema 34; hashed once a fee is held
+                h.WriteLong(FeeHeld);
         }
 
         internal static Business ReadFrom(SaveReader r)
@@ -643,6 +678,10 @@ namespace Sim.Core.Business
             }
             if (r.Schema >= CrewState.Schema && r.ReadBool()) b.Crewed = CrewState.ReadFrom(r);
             if (r.Schema >= FirmState.Schema && r.ReadBool()) b.Firm = FirmState.ReadFrom(r);
+            if (r.Schema >= HaulState.Schema && r.ReadBool()) b.Haul = HaulState.ReadFrom(r);
+            if (r.Schema >= HaulState.Schema && r.ReadBool()) b.Trucks = TruckState.ReadFrom(r);
+                if (r.Schema >= HaulState.Schema && r.ReadBool()) b.Bus = BusState.ReadFrom(r);
+            if (r.Schema >= HaulState.Schema) b.FeeHeld = r.ReadLong();
             return b;
         }
     }

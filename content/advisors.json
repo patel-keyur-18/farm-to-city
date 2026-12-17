@@ -27,6 +27,7 @@
     { "id": "policyPaused", "advisor": "planner",    "report": true },
     { "id": "grantAtRisk",   "advisor": "planner",    "report": true, "threshold": 0.50 },
     { "id": "thinBalance",   "advisor": "planner",    "report": true },
-    { "id": "roadDue",       "advisor": "planner",    "report": true }
+    { "id": "roadDue",       "advisor": "planner",    "report": true },
+    { "id": "debtHeavy",     "advisor": "planner",    "report": true, "threshold": 0.20 }
   ]
 }

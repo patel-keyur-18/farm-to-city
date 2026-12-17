@@ -210,6 +210,7 @@ namespace Sim.Core.Business
             long power = System.Math.Min(day.Power, b.Ledger.Cash);
             if (power > 0) b.Ledger.Post(now, sim.Period, "ledger.power", reference, new Posting(Account.Power, power), new Posting(Account.Cash, -power));
 
+            HaulageRules.Charge(sim, b, day.OwnGrams + day.BoughtGrams); // the grain it brought in (spec 039 §3.4); the villagers' own comes free
             b.OwnSeason += day.OwnGrams + day.BoughtGrams;
             s.Last = day;
             s.CapToday = s.AreaPaddyToday = s.AreaSecondToday = s.PowerDue = 0;

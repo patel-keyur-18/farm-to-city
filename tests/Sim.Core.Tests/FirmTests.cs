@@ -134,10 +134,11 @@ namespace Sim.Core.Tests
             Assert.That(b.Firm.PoolLeft, Is.EqualTo(220));
             Assert.That(b.Firm.Days[FirmState.Own], Is.EqualTo(20));
             Assert.That(b.Firm.Earned[FirmState.Own], Is.EqualTo(q.MasonPay));
-            Assert.That(b.Ledger.Cash - cashBefore, Is.EqualTo(q.MasonPay), "the firm was paid");
+            Assert.That(b.Ledger.Cash - cashBefore, Is.EqualTo(q.MasonPay - b.Haul.Paid), "the firm was paid, less the carrying of its tools and gang (spec 039 §3.4)");
+            Assert.That(b.Haul.Paid, Is.GreaterThan(0));
             Assert.That(ConstructionRules.Projects(sim).Single().ByFirm, Is.True);
             Assert.That(ConstructionRules.Projects(sim).Single().Hours, Is.EqualTo(16));
-            Assert.That(Reporting.NetWorth(sim).Total, Is.EqualTo(worth), "your worth is unchanged: the materials are the house's book value, the masons' part is your firm's cash (no loop, no loss)");
+            Assert.That(Reporting.NetWorth(sim).Total, Is.EqualTo(worth - b.Haul.Paid), "your worth is unchanged but for the carrying: the materials are the house's book value, the masons' part is your firm's cash (no loop, no loss)");
             Assert.That(sim.State.Ledger.Reconcile(), Is.Null);
             Assert.That(b.Ledger.Reconcile(), Is.Null);
         }

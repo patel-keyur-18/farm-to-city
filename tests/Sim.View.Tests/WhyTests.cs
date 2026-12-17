@@ -84,6 +84,7 @@ namespace Sim.View.Tests
             {
                 yield return Named("treasury", TreasurySheet.Build(ctx));
                 yield return Named("treasury budget", TreasurySheet.Build(ctx, TreasurySheet.BudgetTab));
+                if (Sim.Core.Town.TownDebtRules.On(sim)) yield return Named("treasury debt", TreasurySheet.Build(ctx, TreasurySheet.DebtTab));
                 yield return Named("treasury budget set", TreasurySheet.BudgetSet(ctx, 0));
                 yield return Named("taxes", TaxSheet.Build(ctx));
                 yield return Named("policies", PolicySheet.Build(ctx));

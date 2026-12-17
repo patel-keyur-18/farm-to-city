@@ -1498,8 +1498,8 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 43 · 6–12 Jan 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** To do
-- **Branch:** `sprint/43-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Status:** In progress (started 2026-12-13). Spec 044 written and approved 2026-12-13 (gaps G1 to G8 closed one per message; its code is Sprint 49's)
+- **Branch:** `sprint/43-trucks-bonds-tax` (from `main` after PR #56, `233750e6`)
 - **Goal:** Truck transport (US-161) and the bus company (US-307); bonds, municipal loans and the credit rating (US-166); sales tax and the tax ceiling (US-308).
 - **Points:** 23 (US-161 re-pointed from 5 to 7 by spec 039)
 - **Specs for the owner to review:** 044
@@ -1508,10 +1508,10 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-161 | Haulage and truck transport | [F17.2](features/F17.2-transport-and-logistics.md) | 7 | Must | To do |
-| US-307 | The bus company | [F17.2](features/F17.2-transport-and-logistics.md) | 5 | Must | To do |
-| US-166 | Bonds, municipal loans and the credit rating | [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md) | 8 | Must | To do |
-| US-308 | Sales tax and the tax ceiling | [F15.2](features/F15.2-taxes-and-policies.md) | 3 | Should | To do |
+| US-161 | Haulage and truck transport | [F17.2](features/F17.2-transport-and-logistics.md) | 7 | Must | Done |
+| US-307 | The bus company | [F17.2](features/F17.2-transport-and-logistics.md) | 5 | Must | Done |
+| US-166 | Bonds, municipal loans and the credit rating | [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md) | 8 | Must | Done |
+| US-308 | Sales tax and the tax ceiling | [F15.2](features/F15.2-taxes-and-policies.md) | 3 | Should | Done |
 
 **Sprint end checklist**
 

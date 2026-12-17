@@ -28,11 +28,19 @@ namespace Sim.Core.Commands
         /// <summary>A gift to the town in the same tap (the card's one-tap top-up, spec 025 §3.1): given first, only if the work then goes ahead; 0 for none.</summary>
         public long Gift { get; }
 
-        public CommissionWorks(long at, string workId, long gift = 0) : base(at) { WorkId = workId; Gift = gift; }
+        /// <summary>Borrowed for this work (spec 040 §3.1): how much (0 for none), as a bond or a development loan, over how many seasons.</summary>
+        public long Borrow { get; }
+        public bool Bond { get; }
+        public int Seasons { get; }
+
+        public CommissionWorks(long at, string workId, long gift = 0, long borrow = 0, bool bond = false, int seasons = 0) : base(at)
+        {
+            WorkId = workId; Gift = gift; Borrow = borrow; Bond = bond; Seasons = seasons;
+        }
 
         protected override CommandResult ApplyAt(Simulation sim)
         {
-            RejectReason r = Town.TreasuryRules.Commission(sim, WorkId, Gift);
+            RejectReason r = Town.TreasuryRules.Commission(sim, WorkId, Gift, Bond, Borrow, Seasons);
             return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
         }
     }

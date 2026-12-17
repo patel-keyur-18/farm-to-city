@@ -62,6 +62,7 @@ namespace Sim.Core.Town
             ClinicDef clinic = ClinicRules.Def(sim);
             if (clinic != null && ClinicRules.IsOpen(sim) && CoverageRules.Within(sim, tileId, clinic.Tile, clinic.Reach)) list.Add(new LandPart("clinic", d.Clinic, 0));
             if (CoverageRules.Within(sim, tileId, d.SquareTile, d.SquareReach)) list.Add(new LandPart("square", d.Square, 0));
+            if (Business.BusRules.Near(sim, tileId)) list.Add(new LandPart("bus", Business.BusRules.Def(sim).LandValue, 0)); // a bus road near (spec 039 §3.6)
             if (HasWater(sim, tileId)) list.Add(new LandPart("water", d.Water, 0));
             if (LandUseRules.InPlan(sim, tileId) && sim.Config.Game.Town.InPlanValue > Fixed.Zero) list.Add(new LandPart("plan", sim.Config.Game.Town.InPlanValue, 0)); // it can be built on (spec 036 §3.3)
             int jobs = Jobs(sim, d, tileId);

@@ -1,257 +1,209 @@
 using System.Linq;
 using NUnit.Framework;
+using Sim.Core.Business;
 using Sim.Core.Commands;
 using Sim.Core.Definitions;
-using Sim.Core.Events;
-using Sim.Core.Farm;
 using Sim.Core.Finance;
+using Sim.Core.Land;
 using Sim.Core.Market;
 using Sim.Core.Maths;
-using Sim.Core.People;
+using Sim.Core.Town;
 using static Sim.Core.Tests.PeopleKit;
 using static Sim.Core.Tests.TestSim;
 
 namespace Sim.Core.Tests
 {
-    /// <summary>Spec 011 §3.1: the trader's truck, from 6:00 to midnight or till full (ADR 0054).</summary>
+    /// <summary>A truck company on an estate plot of a Town: built, its drivers come by the crew rule, no head hired (spec 039 G10).</summary>
+    internal static class TruckKit
+    {
+        internal static Business.Business Open(Simulation sim, int trucks = 1, string plot = "est2")
+        {
+            CashTo(sim, 5_000_000 * Coin);
+            Ok(sim, new LeaseEstatePlot(sim.State.Clock.SimTime, plot));
+            Ok(sim, new FoundBusiness(sim.State.Clock.SimTime, "truck_company", Uses.Tile(sim, plot), 3_000_000 * Coin, false, size: trucks - 1));
+            Business.Business b = sim.State.Businesses.Businesses.Last();
+            sim.AdvanceTo(b.ReadyAt + 60);
+            return b;
+        }
+
+        /// <summary>Every road paved and sound.</summary>
+        internal static void PaveAll(Simulation sim)
+        {
+            for (int i = 0; i < RoadWayRules.Def(sim).Roads.Count; i++) { RoadWayRules.Of(sim, i).Status = WayStatus.Paved; RoadWayRules.Of(sim, i).Condition = (int)RoadCondition.Paved; }
+        }
+
+        /// <summary>Starts a clean season: the clock just past a close, so the next days' counters are not cut by another.</summary>
+        internal static void FreshSeason(Simulation sim) { sim.AdvanceTo(TreasuryTests.NextClose(sim) + 3600); }
+
+        /// <summary>Runs to a minute past 19:00 (the truck company's day ends at its close).</summary>
+        internal static void ToEvening(Simulation sim)
+        {
+            long t = sim.State.Clock.SimTime, evening = t / 86_400 * 86_400 + 19 * 3600 + 60;
+            sim.AdvanceTo(evening > t ? evening : evening + 86_400);
+        }
+    }
+
+    /// <summary>The truck company (spec 039 §3.5, G10 to G12, AC-9).</summary>
     public class TruckTests
     {
-        /// <summary>A content edit setting the truck's load, in kg.</summary>
-        private static System.Func<string, string, string> Load(int kg, System.Func<string, string, string> edit = null)
-        {
-            return (f, j) =>
-            {
-                if (f == "market.json") j = j.Replace("\"loadKg\": 4000", "\"loadKg\": " + kg);
-                return edit == null ? j : edit(f, j);
-            };
-        }
-
-        /// <summary>A rich, quiet farm at <paramref name="localSeconds"/> with the first session skipped (no first-sale exception).</summary>
-        private static Simulation Farm(long localSeconds, System.Func<string, string, string> edit = null)
-        {
-            Simulation sim = NewFarm(localSeconds: localSeconds, game: Quiet((f, j) => NoSpoilage(f, edit == null ? j : edit(f, j))));
-            Ok(sim, new SkipFirstSession(localSeconds));
-            return sim;
-        }
-
-        private static int G(Simulation sim, string id) { return FarmTest.Good(sim, id); }
-
-        private static void AssertLoadIsCounts(Simulation sim)
-        {
-            Assert.That(sim.State.Market.TruckLoadToday, Is.EqualTo(sim.State.Market.TraderBoughtToday.Sum()), "every purchase counts on the load");
-        }
-
-        // Spec 011 AC-1.
+        // G10: it runs on its drivers: no head is hired, the crew fills every post, and it works as soon as it is built.
         [Test]
-        public void Day_ArrivesAndLeaves()
+        public void NoHead()
         {
-            Simulation sim = Farm(0);
-            int potato = G(sim, "potato");
-            Assert.That(sim.State.Market.TruckHere, Is.False, "a game started at midnight: the truck comes at 6:00");
-            sim.State.Market.TraderBoughtToday[potato] = 100_000;
-            sim.State.Market.TruckLoadToday = 100_000;
-
-            sim.AdvanceTo(6 * Hour - 1);
-            Assert.That(sim.PendingEvents.OfType<TruckArrived>(), Is.Empty);
-            sim.AdvanceTo(6 * Hour);
-            Assert.That(sim.DrainEvents().OfType<TruckArrived>().Count(), Is.EqualTo(1));
-            Assert.That(sim.State.Market.TruckHere, Is.True);
-            Assert.That(sim.State.Market.TraderBought(potato), Is.EqualTo(0));
-            Assert.That(sim.State.Market.TruckLoadToday, Is.EqualTo(0));
-
-            sim.AdvanceTo(Day - 1);
-            Assert.That(sim.PendingEvents.OfType<TruckLeft>(), Is.Empty);
-            sim.AdvanceTo(Day);
-            TruckLeft left = sim.DrainEvents().OfType<TruckLeft>().Single();
-            Assert.That(left.Reason, Is.EqualTo(TruckLeaveReason.Day));
-            Assert.That(sim.State.Market.TruckHere, Is.False);
-            Assert.That(Farm(9 * Hour).State.Market.TruckHere, Is.True, "a game started at 9:00: the truck is here");
+            Simulation sim = Uses.Town();
+            Business.Business b = TruckKit.Open(sim, 2);
+            Assert.That(b.Worker, Is.EqualTo(WorkerKind.Crew));
+            Assert.That(BusinessRules.Staffed(sim, b), Is.True);
+            Assert.That(TruckRules.Trucks(sim, b), Is.EqualTo(2));
+            Assert.That(TruckRules.Working(sim, b), Is.True);
+            Assert.That(CrewRules.Paid(sim, b), Is.True);
+            Assert.That(b.Crewed.Members.Count, Is.LessThanOrEqualTo(2), "a driver a truck, no head");
+            Assert.That(CrewRules.SeasonWage(sim, BusinessRules.TypeOf(sim, b), 1), Is.EqualTo(2 * CrewRules.PostWage(sim, BusinessRules.TypeOf(sim, b))), "two drivers, 27,000 each");
+            Assert.That(sim.Execute(new FoundBusiness(sim.State.Clock.SimTime, "truck_company", Uses.Tile(sim, "est3"), 3_000_000 * Coin, true)).Accepted, Is.False, "it cannot be run by you");
         }
 
-        // Spec 011 AC-2.
+        // AC-9: with no loads of yours, a truck's 12 legs go to the town's hauls (4 at the usual rate) then outside, and each costs diesel and wear by the depot's route.
         [Test]
-        public void Full_LeavesAndRefuses()
+        public void Legs()
         {
-            Simulation sim = Farm(9 * Hour, Load(500));
-            int potato = G(sim, "potato");
-            sim.State.Market.Stock[potato] = 1_000_000;
-            Ok(sim, new SellToTrader(9 * Hour, "potato", 400_000));
-            Assert.That(sim.PendingEvents.OfType<TruckLeft>(), Is.Empty);
-            Ok(sim, new SellToTrader(9 * Hour, "potato", 100_000));
-            TruckLeft left = sim.DrainEvents().OfType<TruckLeft>().Single();
-            Assert.That((left.Reason, left.LoadGrams), Is.EqualTo((TruckLeaveReason.Full, 500_000L)));
-            Assert.That(sim.State.Market.TruckHere, Is.False);
-
-            ulong hash = sim.State.ComputeHash();
-            Assert.That(sim.Execute(new SellToTrader(9 * Hour, "potato", 1_000)).Reason, Is.EqualTo(RejectReason.TraderAway));
-            Assert.That(sim.State.ComputeHash(), Is.EqualTo(hash), "nothing changes");
-            Assert.That(MarketRules.TraderCapacityLeft(sim, potato), Is.EqualTo(0));
-
-            sim.AdvanceTo(Day + 2 * Hour);
-            Assert.That(sim.Execute(new SellToTrader(Day + 2 * Hour, "potato", 1_000)).Reason, Is.EqualTo(RejectReason.TraderAway), "between midnight and 6:00");
-            sim.AdvanceTo(Day + 6 * Hour);
-            Ok(sim, new SellToTrader(Day + 6 * Hour, "potato", 1_000));
+            Simulation sim = Uses.Town();
+            Business.Business b = TruckKit.Open(sim);
+            TruckKit.PaveAll(sim);
+            TruckKit.FreshSeason(sim);
+            TruckKit.ToEvening(sim);
+            TruckState s = b.Trucks;
+            Assert.That(s.Legs, Is.EqualTo(new long[] { 0, 4, 8 }), "4 town legs at 1,400, the rest outside");
+            Assert.That(s.Earned[TruckState.Town], Is.EqualTo(4 * MarketRules.Indexed(sim, 1400 * Coin)).Within(4));
+            Assert.That(s.Earned[TruckState.Outside], Is.EqualTo(8 * MarketRules.Indexed(sim, 1200 * Coin)).Within(8));
+            Assert.That(s.Cost, Is.EqualTo(12 * TruckRules.LegCost(sim, b)).Within(12), "12 legs at 400 × the route's factor");
+            Assert.That(b.Ledger.Reconcile(), Is.Null);
         }
 
-        // Spec 011 AC-3.
-        [Test]
-        public void Capacity_SharedLoad()
+        // G12: the dearer the rate, the fewer the town's legs: 5, 4, 3, 2 at 1,200, 1,400, 1,600, 1,800.
+        [TestCase(0, 5), TestCase(1, 4), TestCase(2, 3), TestCase(3, 2)]
+        public void Rate(int rate, int townLegs)
         {
-            Simulation sim = Farm(9 * Hour, Load(1000));
-            int potato = G(sim, "potato"), wheat = G(sim, "wheat");
-            Assert.That(MarketRules.TraderCapacityLeft(sim, potato), Is.EqualTo(1_000_000), "the load's room, under potato's 3,000 kg");
-            sim.State.Market.Stock[potato] = 2_000_000;
-            sim.State.Market.Stock[wheat] = 2_000_000;
-
-            Ok(sim, new SellToTrader(9 * Hour, "potato", 300_000));
-            AssertLoadIsCounts(sim);
-            Assert.That(MarketRules.TraderCapacityLeft(sim, wheat), Is.EqualTo(700_000), "one load for every crop");
-
-            // Overflow: a harvest that doesn't fit the store sells the rest to the truck.
-            Assert.That(Store.Add(sim, potato, Store.Fits(sim, potato) + 100_000, Overflow.SellRestToTrader, "test"), Is.EqualTo(RejectReason.None));
-            Assert.That(sim.State.Market.TruckLoadToday, Is.EqualTo(400_000));
-            AssertLoadIsCounts(sim);
-            Assert.That(Store.Add(sim, potato, 600_001, Overflow.SellRestToTrader, "test"), Is.EqualTo(RejectReason.TraderFull), "more than the load's room");
-
-            // The trader holding the floor on the stall counts too.
-            Ok(sim, new Offer(9 * Hour, "wheat", 1_900_000));
-            sim.AdvanceTo(12 * Hour);
-            Assert.That(sim.State.Market.TraderBought(wheat), Is.GreaterThan(0));
-            AssertLoadIsCounts(sim);
-            Assert.That(sim.State.Market.TruckLoadToday, Is.LessThanOrEqualTo(1_000_000));
+            Simulation sim = Uses.Town();
+            Business.Business b = TruckKit.Open(sim);
+            TruckKit.PaveAll(sim);
+            Ok(sim, new SetTruckRate(sim.State.Clock.SimTime, rate));
+            TruckKit.FreshSeason(sim);
+            TruckKit.ToEvening(sim);
+            Assert.That(b.Trucks.Legs[TruckState.Town], Is.EqualTo(townLegs));
+            Assert.That(b.Trucks.Legs[TruckState.Outside], Is.EqualTo(12 - townLegs));
+            Assert.That(sim.Execute(new SetTruckRate(sim.State.Clock.SimTime, 4)).Accepted, Is.False);
         }
 
-        // Spec 011 AC-4.
+        // AC-9 order: your own loads take the legs first, at 0.8 of the hired price, and the town's hauls get what is left.
         [Test]
-        public void Price_HeldAllDay()
+        public void Order()
         {
-            Simulation sim = Farm(0);
-            int goods = sim.Config.Game.Market.Goods.Count;
-            foreach (long day in new[] { 0L, sim.Clock.SecondsPerSeason / Day }) // an ordinary day and the day a season starts
-            {
-                sim.AdvanceTo(day * Day + 6 * Hour);
-                var floor = new Fixed[goods];
-                for (int g = 0; g < goods; g++) floor[g] = MarketRules.Floor(sim, g);
-                for (long t = day * Day + 6 * Hour; t < (day + 1) * Day; t += 20 * 60)
-                {
-                    sim.AdvanceTo(t);
-                    for (int g = 0; g < goods; g++) Assert.That(MarketRules.Floor(sim, g), Is.EqualTo(floor[g]), "good " + g + " at " + t);
-                }
-            }
+            Simulation sim = Uses.Town();
+            Business.Business trucks = TruckKit.Open(sim);
+            TruckKit.PaveAll(sim);
+            HaulageDef d = HaulageRules.Def(sim);
+            Business.Business mill = RiceMill.Open(sim);
+            TruckKit.PaveAll(sim);
+            TruckKit.FreshSeason(sim);
+            long grams = 20_000_000; // a day's grain: 5 legs
+            long hired = HaulageRules.HiredCost(sim, mill.TileId, grams);
+            long paid = HaulageRules.Charge(sim, mill, grams);
+            int legs = 5;
+            Assert.That(paid, Is.EqualTo(Money.MulRate(hired, d.OwnShare)), "0.8 of the hired price");
+            Assert.That(mill.Haul.Saved, Is.EqualTo(hired - paid));
+            Assert.That(trucks.Trucks.LegsToday, Is.EqualTo(legs));
+            Assert.That(trucks.Trucks.Earned[TruckState.Own], Is.EqualTo(paid), "the company is paid what the mill paid");
+            TruckKit.ToEvening(sim);
+            long own = trucks.Trucks.Legs[TruckState.Own]; // the mill's own day at 18:00 took its legs too
+            Assert.That(own, Is.GreaterThanOrEqualTo(legs));
+            Assert.That(trucks.Trucks.Legs[TruckState.Town], Is.EqualTo(System.Math.Min(12 - own, 4)), "the town's hauls get what your loads left, up to its 4");
+            Assert.That(own + trucks.Trucks.Legs[TruckState.Town] + trucks.Trucks.Legs[TruckState.Outside], Is.EqualTo(12), "every leg of the day is used");
         }
 
-        // Spec 011 AC-5.
+        // AC-9: when your loads need more legs than the day has, the rest is hired at the hired price; a day's legs are never over 12 a truck.
         [Test]
-        public void Overflow_WaitsWhileAway()
+        public void OverTheDay()
         {
-            Simulation sim = FarmTest.Farm(FarmTest.AnySeason(NoSpoilage));
-            Ok(sim, new SkipFirstSession(0));
-            Ok(sim, new Sow(0, HomeTile, "radish", SeedSource.Certified, "none"));
-            Crop c = sim.State.Farm.CropOn(HomeTile);
-            long night = (c.ReadyAt / Day + 1) * Day + 2 * Hour;
-            sim.AdvanceTo(night);
-            Assert.That(sim.State.Market.TruckHere, Is.False);
-            int wheat = G(sim, "wheat");
-            sim.State.Market.Stock[wheat] += Store.Fits(sim, wheat); // a full store
-
-            Assert.That(sim.Execute(new Harvest(night, HomeTile, Overflow.SellRestToTrader)).Reason, Is.EqualTo(RejectReason.TraderAway));
-            Assert.That(sim.State.Farm.CropOn(HomeTile).State, Is.EqualTo(CropState.Ready), "it waits in the field");
+            Simulation sim = Uses.Town();
+            Business.Business trucks = TruckKit.Open(sim);
+            Business.Business mill = RiceMill.Open(sim);
+            TruckKit.PaveAll(sim);
+            long grams = 40_000_000; // 10 legs: fits, with 2 left
+            HaulageRules.Charge(sim, mill, grams);
+            Assert.That(trucks.Trucks.LegsToday, Is.EqualTo(10));
+            long hired = HaulageRules.HiredCost(sim, mill.TileId, grams);
+            long paid = HaulageRules.Charge(sim, mill, grams); // 10 more: 20 > 12
+            Assert.That(trucks.Trucks.LegsToday, Is.EqualTo(10), "no legs left for it");
+            Assert.That(paid, Is.EqualTo(hired), "hired at the full price");
         }
 
-        // Spec 011 AC-5b.
+        // A company with its drivers unpaid, or none at all, takes no loads: the business hires a lorry.
         [Test]
-        public void HandSellsHeldAtSix()
+        public void NoTruckNoLoads()
         {
-            Simulation sim = Start(Game((f, j) => Load(50)(f, NoOrders(f, NoSpoilage(f, j))))); // no orders: he'd fill one first
-            Ok(sim, new SkipFirstSession(0));
-            Hand h = HireHand(sim);
-            long t = sim.State.Clock.SimTime;
-            Ok(sim, new Sow(t, HomeTile, "wheat", SeedSource.Certified, "none"));
-            Ok(sim, new SetStandingOrder(t, h.Id, OrderSpec.KeepCrop(HomeTile, "wheat", SeedSource.Certified, "none", SellRule.Trader, Fixed.Zero)));
-            int wheat = G(sim, "wheat");
-            long ready = sim.State.Farm.CropOn(HomeTile).ReadyAt;
-            long harvestAt = (ready + Hour - 1) / Hour * Hour; // the first hourly pass once it's ready
-            // The truck is away when he harvests: what he stores is held.
-            sim.AdvanceTo(harvestAt - 1);
-            if (MarketRules.HourOfDay(sim) >= 6) sim.State.Market.TruckHere = false;
-            sim.DrainEvents();
-            sim.AdvanceTo(harvestAt);
-            OrderExecuted ex = sim.DrainEvents().OfType<OrderExecuted>().First(e => e.Action == OrderAction.Harvested);
-            Assert.That(sim.State.Market.HeldForTruckOf(wheat), Is.EqualTo(ex.Quantity), "all of it held");
-            Assert.That(ex.Amount, Is.EqualTo(0), "nothing sold");
-
-            // The player offers some of the stock first: the hold is cut to what's left off the stall.
-            long free = sim.State.Market.Stock[wheat] - sim.State.Market.Offered[wheat];
-            long held = sim.State.Market.HeldForTruckOf(wheat);
-            Ok(sim, new Offer(harvestAt, "wheat", free - held / 2, Fixed.FromInt(1000))); // priced off the market: it stays in store
-            Assert.That(sim.State.Market.HeldForTruckOf(wheat), Is.EqualTo(held / 2));
-
-            // At 6:00 he sells it to the truck, up to its 50 kg load; the rest stays held.
-            long six = (harvestAt / Day + (MarketRules.HourOfDay(sim) >= 6 ? 1 : 0)) * Day + 6 * Hour;
-            sim.AdvanceTo(six - 1);
-            held = sim.State.Market.HeldForTruckOf(wheat); // he may have harvested again overnight
-            sim.AdvanceTo(six);
-            HandSoldHeld sold = sim.DrainEvents().OfType<HandSoldHeld>().Single();
-            Assert.That((sold.GoodId, sold.Quantity), Is.EqualTo(("wheat", 50_000L)));
-            Assert.That(sold.Amount, Is.EqualTo(Money.Value(50_000, MarketRules.Floor(sim, wheat), 1000)), "the new day's price");
-            Assert.That(sim.State.Market.HeldForTruckOf(wheat), Is.EqualTo(held - 50_000));
-            Assert.That(sim.State.Market.TruckHere, Is.False, "the held wheat filled it");
+            Simulation sim = Uses.Town();
+            Business.Business mill = RiceMill.Open(sim);
+            TruckKit.PaveAll(sim);
+            long hired = HaulageRules.HiredCost(sim, mill.TileId, 8_000_000);
+            Assert.That(HaulageRules.Charge(sim, mill, 8_000_000), Is.EqualTo(hired), "no company: the hired price");
+            Business.Business trucks = TruckKit.Open(sim);
+            trucks.Crewed.PaidPeriod = -1; // the drivers' wage unpaid
+            Assert.That(TruckRules.Working(sim, trucks), Is.False);
+            Assert.That(HaulageRules.Charge(sim, mill, 8_000_000), Is.EqualTo(hired), "the drivers unpaid: the hired price");
+            Assert.That(mill.Haul.Saved, Is.EqualTo(0));
         }
 
-        // Spec 011 AC-16.
+        // The company is one only, and a second truck doubles the day's legs.
         [Test]
-        public void FirstSale_AnyHour()
+        public void OneCompanyManyTrucks()
         {
-            Simulation sim = NewFarm(localSeconds: 2 * Hour, game: RichGame());
-            int spinach = G(sim, "spinach");
-            sim.State.Market.Stock[spinach] = 4_000;
-            Assert.That(sim.State.Market.TruckHere, Is.False);
-            Ok(sim, new SellToTrader(2 * Hour, "spinach", 2_000));
-            Assert.That(sim.State.Market.TruckLoadToday, Is.EqualTo(2_000), "the load still counts");
-
-            int firstSale = sim.Config.Game.Onboarding.Steps.ToList().FindIndex(s => s.Id == "firstSale");
-            sim.State.Guidance.Step = firstSale + 1;
-            Assert.That(sim.Execute(new SellToTrader(2 * Hour, "spinach", 1_000)).Reason, Is.EqualTo(RejectReason.TraderAway));
+            Simulation sim = Uses.Town();
+            Business.Business b = TruckKit.Open(sim);
+            Assert.That(sim.Execute(new FoundBusiness(sim.State.Clock.SimTime, "truck_company", Uses.Tile(sim, "est3"), 3_000_000 * Coin, false)).Accepted, Is.False, "one company");
+            Assert.That(TruckRules.LegsADay(sim, b), Is.EqualTo(12));
+            Ok(sim, new EnlargeBusiness(sim.State.Clock.SimTime, b.Id, 1));
+            sim.AdvanceTo(sim.State.Clock.SimTime + 25 * 3600);
+            Assert.That(TruckRules.Trucks(sim, b), Is.EqualTo(2));
+            Assert.That(TruckRules.LegsADay(sim, b), Is.EqualTo(24));
         }
 
-        // Spec 011 AC-15: a year of the competent bot (the truck, daily prices, orders delivered) in one advance and in 500 chunks.
+        // G11: your truck takes the farm's mandi load, up to 4,000 kg, for one leg's cost instead of the cart hire; without it a load over the cart is refused.
         [Test]
-        public void ChunkingInvariance()
+        public void MandiLoad()
         {
-            const ulong seed = 3;
-            GameDefs game = TestContent.Game();
-            int delivered = 0, arrivals = 0;
-            ulong Run(bool chunked)
-            {
-                Simulation sim = NewFarm(seed, 8 * Hour, game);
-                Ok(sim, new SkipFirstSession(8 * Hour));
-                var bot = new Tools.Balancer.FarmerBot();
-                bot.Start(sim);
-                long start = sim.State.Clock.SimTime, end = start + sim.Clock.SecondsPerYear;
-                var chunks = new System.Collections.Generic.List<long>();
-                for (ulong i = 0; chunked && i < 500; i++) chunks.Add(start + 1 + (long)Rng.Below(Rng.Next(seed, (RngStream)905, i, 0), (ulong)(end - start - 1)));
-                chunks.Sort();
-                int next = 0;
-                for (long t = start + 600; t < end; t += Hour)
-                {
-                    while (next < chunks.Count && chunks[next] < t) sim.AdvanceTo(chunks[next++]);
-                    sim.AdvanceTo(t);
-                    bot.Play(sim, t);
-                    foreach (SimEvent e in sim.DrainEvents())
-                    {
-                        if (!chunked && e is OrderDelivered) delivered++;
-                        if (!chunked && e is TruckArrived) arrivals++;
-                    }
-                }
-                while (next < chunks.Count) sim.AdvanceTo(chunks[next++]);
-                sim.AdvanceTo(end);
-                return sim.State.ComputeHash();
-            }
+            Simulation sim = Uses.Town();
+            int potato = sim.Config.Game.Market.IndexOf("potato");
+            sim.State.Market.Stock[potato] += 6_000_000;
+            Assert.That(sim.Execute(new GoToMandi(sim.State.Clock.SimTime, new[] { new MandiLoad("potato", 3_000_000) })).Accepted, Is.False, "3 t is over the hired trolley's 2 t");
+            Business.Business b = TruckKit.Open(sim);
+            TruckKit.PaveAll(sim);
+            TruckKit.FreshSeason(sim);
+            sim.AdvanceTo(sim.State.Clock.SimTime + 7 * 3600); // 8:00
+            long price = TruckRules.MandiPrice(sim, 3_000_000);
+            Assert.That(price, Is.EqualTo(MarketRules.Indexed(sim, 400 * Coin)).Within(1), "one leg on a paved main road: 400");
+            Assert.That(TruckRules.MandiPrice(sim, 4_100_000), Is.EqualTo(-1), "over 4,000 kg");
+            long cash = sim.State.Ledger.Cash, truckCash = b.Ledger.Cash;
+            Ok(sim, new GoToMandi(sim.State.Clock.SimTime, new[] { new MandiLoad("potato", 3_000_000) }));
+            Assert.That(sim.State.Market.Trip.CartHire, Is.EqualTo(price));
+            Assert.That(cash - sim.State.Ledger.Cash, Is.EqualTo(price), "the farm paid the leg, not the 1,000 hire");
+            Assert.That(b.Ledger.Cash - truckCash, Is.EqualTo(price), "the company was paid it");
+            Assert.That(b.Trucks.LegsToday, Is.EqualTo(1));
+            Assert.That(b.Trucks.MandiLoads, Is.EqualTo(1));
+            Assert.That(b.Trucks.MandiSaved, Is.EqualTo(MarketRules.Indexed(sim, 1000 * Coin) - price));
+        }
 
-            ulong one = Run(false);
-            Assert.That(delivered, Is.GreaterThan(10), "the bot filled orders");
-            Assert.That(arrivals, Is.GreaterThan(10), "the truck came");
-            Assert.That(Run(true), Is.EqualTo(one));
+        // G11: with the truck's drivers unpaid, or past its day, the load goes by cart or hired trolley as today.
+        [Test]
+        public void MandiNoTruck()
+        {
+            Simulation sim = Uses.Town();
+            Business.Business b = TruckKit.Open(sim);
+            TruckKit.FreshSeason(sim);
+            sim.AdvanceTo(sim.State.Clock.SimTime + 19 * 3600); // 20:00
+            Assert.That(TruckRules.MandiPrice(sim, 1_000_000), Is.EqualTo(-1), "past its day");
+            sim.AdvanceTo(sim.State.Clock.SimTime + 12 * 3600); // 8:00
+            b.Crewed.PaidPeriod = -1;
+            Assert.That(TruckRules.MandiPrice(sim, 1_000_000), Is.EqualTo(-1), "no drivers paid");
         }
     }
 }

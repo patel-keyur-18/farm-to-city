@@ -275,6 +275,7 @@ namespace Sim.Core.Business
                 l.Post(now, sim.Period, sale == null ? "ledger.businessSold" : "ledger.buildingsToBuyer", reference, parts.ToArray());
             }
 
+            Town.TaxRules.PayFee(sim, b); // the town's market fee leaves with the shop (spec 040 §3.6)
             long overdraft = Overdrawn(b), owed = loan != null && loan.IsOpen ? CreditRules.OwedNow(sim, loan) : 0;
             long taxOwed = -l.Balance(Account.TaxOwed); // spec 022 §3.2: closing the business never wipes the tax it still owes
             long suppliers = InvoiceRules.Payables(b); // and what it owes other businesses on terms (spec 028 §3.1)

@@ -721,6 +721,9 @@ namespace Sim.View.Views
                 One(lines, ctx, "progress.open.taxes", "coin"); // spec 022
                 if (g.Township != null && g.Township.Cohort.Households > 0) lines.Add(new LineVm(s.Get("progress.open.cohort", "n", ctx.Fmt.Integer(g.Township.Cohort.Households), "people", ctx.Fmt.Integer(g.Township.Cohort.Households * g.Township.Cohort.PeoplePerHousehold)), null) { Icon = "population" }); // spec 023 §3.5
             }
+            if (g.Treasury?.Borrowing != null && g.Treasury.Borrowing.Era == era) One(lines, ctx, "progress.open.borrowing", "coin"); // spec 040
+            if (g.Treasury?.Taxes != null && g.Treasury.Taxes.MarketEra == era) One(lines, ctx, "progress.open.marketFee", "veg_stall");
+            if (g.Town != null && era > 0 && g.Onboarding.Eras[era].Id == "town") One(lines, ctx, "progress.open.townLand", "place_council_hall"); // spec 036: the estate, land uses, flats and the ring
             if (g.Credit != null && g.Onboarding != null)
                 foreach (LenderDef l in g.Credit.Lenders)
                     if (l.EraCaps.TryGetValue(g.Onboarding.Eras[era].Id, out long cap) && era > 0)

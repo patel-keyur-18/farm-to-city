@@ -133,26 +133,47 @@ namespace Sim.Core.Definitions
     /// <c>treasury.json</c> (spec 021 §4, ADR 0108): the town's second wallet. Optional content: without it there is no treasury, so
     /// the frozen golden content is unchanged. Every coin amount is year-0 coins, indexed when charged (ADR 0034).
     /// </summary>
-    /// <summary>The two taxes' defaults and bounds, and the village shops' reference profits (spec 022 §3.1, §3.2, §4).</summary>
+    /// <summary>The council's mood toward you, which sets the tax ceilings (spec 040 §3.8).</summary>
+    public enum CouncilMood
+    {
+        Hostile = 0,
+        Neutral = 1,
+        Supportive = 2,
+    }
+
+    /// <summary>The taxes' and the market fee's defaults and ceilings, and the village shops' reference profits (spec 022 §3.1, §3.2, §4; spec 040 §3.6, §3.8).</summary>
     public sealed class TaxDef
     {
-        /// <summary>A year's rate on a house's assessed value, its bound, and the most a house's tax may be of its rent.</summary>
+        /// <summary>A year's rate on a house's assessed value, and the most a house's tax may be of its rent.</summary>
         public Fixed HouseRate { get; }
-        public Fixed HouseMax { get; }
         public Fixed MaxShareOfRent { get; }
         public Fixed BusinessRate { get; }
-        public Fixed BusinessMax { get; }
+
+        /// <summary>The market fee's default, and the era it can first be set in (the Town).</summary>
+        public Fixed MarketRate { get; }
+        public int MarketEra { get; }
+
+        /// <summary>The highest rate of each tax by mood, indexed by <see cref="CouncilMood"/> then house, business, market.</summary>
+        private readonly Fixed[][] _ceilings;
+
+        /// <summary>The ceiling of a tax (its <c>TaxKind</c> as a number) under a mood.</summary>
+        public Fixed Ceiling(CouncilMood mood, Town.TaxKind kind) { return _ceilings[(int)mood][(int)kind]; }
+
+        /// <summary>The neutral ceilings: what a house's guard and the business climate are measured against.</summary>
+        public Fixed HouseMax { get { return Ceiling(CouncilMood.Neutral, Town.TaxKind.House); } }
+        public Fixed BusinessMax { get { return Ceiling(CouncilMood.Neutral, Town.TaxKind.Business); } }
 
         /// <summary>Each rival shop's reference profit by its id, and a newcomer's (indexed when billed).</summary>
         public IReadOnlyDictionary<string, long> ReferenceProfit { get; }
 
-        public TaxDef(Fixed houseRate, Fixed houseMax, Fixed maxShareOfRent, Fixed businessRate, Fixed businessMax, IReadOnlyDictionary<string, long> referenceProfit)
+        public TaxDef(Fixed houseRate, Fixed maxShareOfRent, Fixed businessRate, Fixed marketRate, int marketEra, Fixed[][] ceilings, IReadOnlyDictionary<string, long> referenceProfit)
         {
             HouseRate = houseRate;
-            HouseMax = houseMax;
             MaxShareOfRent = maxShareOfRent;
             BusinessRate = businessRate;
-            BusinessMax = businessMax;
+            MarketRate = marketRate;
+            MarketEra = marketEra;
+            _ceilings = ceilings;
             ReferenceProfit = referenceProfit;
         }
     }
@@ -199,6 +220,46 @@ namespace Sim.Core.Definitions
         }
     }
 
+    /// <summary>One credit grade (spec 040 §3.3): the points it starts at, the loan's rate a season and the bond's (below zero: no bond).</summary>
+    public sealed class CreditGradeDef
+    {
+        public string Id { get; internal set; }
+        public int Points { get; internal set; }
+        public Fixed LoanRate { get; internal set; }
+        public Fixed BondRate { get; internal set; }
+    }
+
+    /// <summary>The town's borrowing (spec 040 §3.1 to §3.4, US-166).</summary>
+    public sealed class BorrowingDef
+    {
+        /// <summary>Index of the era it opens in (the Town).</summary>
+        public int Era { get; internal set; }
+        public long LoanMinWork { get; internal set; }
+        public long BondMinWork { get; internal set; }
+
+        /// <summary>A town holding more than this many seasons of its regular income gets no grant that season (G10).</summary>
+        public int GrantWaitSeasons { get; internal set; }
+        public int LoanMinSeasons { get; internal set; }
+        public int LoanMaxSeasons { get; internal set; }
+        public int BondMinSeasons { get; internal set; }
+        public int BondMaxSeasons { get; internal set; }
+
+        /// <summary>The most a season's debt may cost as a share of the regular income (0.30).</summary>
+        public Fixed BurdenLimit { get; internal set; }
+
+        /// <summary>Closes the rating stays at the lowest after the district had to pay a debt for the town.</summary>
+        public int AdvanceCloses { get; internal set; }
+
+        /// <summary>Best grade first; the last starts at 0 points.</summary>
+        public IReadOnlyList<CreditGradeDef> Grades { get; internal set; }
+
+        /// <summary>Each part's two boundaries (a value on a boundary takes the middle): own income's share, surplus closes, cash in seasons of spending, debt's share.</summary>
+        public Fixed[] OwnIncome { get; internal set; }
+        public Fixed[] SurplusCloses { get; internal set; }
+        public Fixed[] CashSeasons { get; internal set; }
+        public Fixed[] Burden { get; internal set; }
+    }
+
     public sealed class TreasuryDef
     {
         /// <summary>Index of the era it opens in (the Township).</summary>
@@ -223,6 +284,9 @@ namespace Sim.Core.Definitions
         public int RetainSeasons { get; }
         public TaxDef Taxes { get; }
         public PolicyDefs Policies { get; }
+
+        /// <summary>The town's borrowing (spec 040), or null without it.</summary>
+        public BorrowingDef Borrowing { get; internal set; }
 
         public TreasuryDef(int era, long startUpGrant, long grantUntied, long grantTied, long clerkWage, long doctorAllowance, IReadOnlyList<DepartmentDef> departments,
             IReadOnlyList<LineDef> lines, IReadOnlyList<TownWorkDef> works, Fixed conditionStep, Fixed officeBase, Fixed officeWeight, Fixed healthLeaveBelow,

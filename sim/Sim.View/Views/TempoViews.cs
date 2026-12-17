@@ -33,7 +33,7 @@ namespace Sim.View.Views
         public static string RideText(ViewContext ctx, MandiRide ride)
         {
             var s = ctx.Strings;
-            return ride.Ride == Sim.Core.Equipment.Ride.Own ? s.Get("mandi.rideOwn") : ride.Ride == Sim.Core.Equipment.Ride.Tempo ? s.Plural("mandi.rideTempo", ride.Legs) : s.Get("mandi.rideHired");
+            return ride.Ride == Sim.Core.Equipment.Ride.Truck ? s.Get("mandi.truck") : ride.Ride == Sim.Core.Equipment.Ride.Own ? s.Get("mandi.rideOwn") : ride.Ride == Sim.Core.Equipment.Ride.Tempo ? s.Plural("mandi.rideTempo", ride.Legs) : s.Get("mandi.rideHired");
         }
 
         /// <summary>The block under the tempo: letting its idle legs out, this season's legs, and whether it pays.</summary>

@@ -113,6 +113,7 @@ namespace Sim.Core.Business
                 if (q <= 0) continue;
                 left -= q;
                 Sell(sim, b, q, BusinessRules.SalePrice(sim, b, PaysFor(sim, k, q)));
+                HaulageRules.Charge(sim, b, q * (HaulageRules.Def(sim)?.BrickGrams ?? 0)); // bricks carried to the trader (spec 039 §3.4)
                 b.KilnSold += q;
                 total += q;
             }

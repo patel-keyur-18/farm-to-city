@@ -103,13 +103,22 @@ namespace Sim.Core.Town
             s.LastHourAt = now;
         }
 
+        /// <summary>What an unanswered card takes: its default, but a supplier strike at a mill hires the second supplier (1,000 coins) rather than paying 30% more, which would stop a mill that buys only while it pays (ADR 0244).</summary>
+        public static int DefaultOf(Simulation sim, PendingEvent p)
+        {
+            EventDef ev = Def(sim).Events[p.Def];
+            if (ev.Id == "supplier_strike" && sim.State.Businesses?.Find(p.Target) is Business.Business b && Business.BusinessRules.TypeOf(sim, b).IsMillTrade)
+                for (int i = 0; i < ev.Choices.Count; i++) if (ev.Choices[i].Id == "second") return i;
+            return ev.Default;
+        }
+
         private static void ExpireCards(Simulation sim, EventsState s, long now)
         {
             for (int i = 0; i < s.Waiting.Count; i++)
             {
                 PendingEvent p = s.Waiting[i];
                 if (p.ExpiresAt > now) continue;
-                Answer(sim, p.Id, Def(sim).Events[p.Def].Default, true);
+                Answer(sim, p.Id, DefaultOf(sim, p), true);
                 i = -1; // the list changed: look again from the top
             }
         }
@@ -218,7 +227,7 @@ namespace Sim.Core.Town
             }
             s.Waiting.Add(p);
             sim.Emit(new EventRaised(now, p.Id, def, major));
-            if (sim.State.Clock.IsAway) Answer(sim, p.Id, ev.Default, true); // a minor while you are away takes its default at once, and goes on the away card
+            if (sim.State.Clock.IsAway) Answer(sim, p.Id, DefaultOf(sim, p), true); // a minor while you are away takes its default at once, and goes on the away card
         }
 
         // ---- gates and weights (§3.3) ----

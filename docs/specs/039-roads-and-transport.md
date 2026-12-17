@@ -1,6 +1,6 @@
 # 039. Roads and transport: petitions, upkeep and wear, haulage, trucks, the bus company
 
-- Status: Approved (owner, 2026-12-11; G1 to G9 closed one per message)
+- Status: Approved (owner, 2026-12-11; G1 to G16 closed one per message; amended by Sprint 43's review, ADR 0244)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: City building, Businesses, Governance and public finance, Roadmap (Phase 4A)
@@ -86,7 +86,7 @@ Only businesses that move bulk pay a **Haulage** line, daily:
 - A business's **route** is the acres from it to the highway by the named roads; its factor is the average of §3.3's haulage factor over them (an unnamed or highway acre counts 1.00).
 - The villagers' own grain at the mill pays no haulage.
 - **Your own truck** does a load at **0.8** of the hired rate: your business saves a fifth and the truck company earns the rest (§3.5).
-- **The mill's figures:** so that a mill on paved roads still earns spec 038's targets, the wholesaler pays **0.963** of the market price (spec 038 said 0.95). On gravel a small mill pays about 28,000 a season more.
+- **The mill's figures:** so that a mill on paved roads still earns spec 038's targets, the wholesaler pays **0.961** of the market price (spec 038 said 0.95; re-measured on paved roads over 200 seeds in US-161.T4: small 65,600, medium 1,78,800, large 3,10,400 a season). On gravel a small mill pays about 28,000 a season more.
 
 ### 3.5 Truck transport (G3, US-161)
 
@@ -94,14 +94,15 @@ From the Township, a depot on an **industrial** parcel that is ready (a road; sp
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Trucks | 1 to 5, each with a driver filled by the crew rule (spec 038 §3.1; no head hired) | price 1,60,000, 48 seasons, upkeep 1.5% a season; driver 27,000 |
+| Trucks | 1 to 5, each with a driver filled by the crew rule (spec 038 §3.1). **No head** (G10): the company runs on its drivers, a truck with no driver does not move, and the sheet reads "Runs on its drivers" | price 1,60,000, 48 seasons, upkeep 1.5% a season; driver 27,000 |
 | Legs | One load of **4,000 kg** an hour from **7:00 to 19:00**, so up to 12 legs a truck a day | |
 | Cost a leg | Diesel and wear × the route's factor | 400 |
-| Work, in order | 1. your own loads (the mill, kiln, store, firm; your mandi loads), at 0.8 of the hired rate, while that is cheaper than hiring (G3); 2. other town hauls; 3. outside hauls | automatic |
-| Pay | Town haul: your **rate** a leg (four presets around 1,400); your own loads 0.8 of it; outside: 1,200 | |
-| Town hauls a day | what the town's other haulers move | up to 4 legs |
+| Work, in order | 1. your own loads (the mill, kiln, store, firm; your mandi loads), at 0.8 of the hired rate per kg (0.28 a kg), while that is cheaper than hiring (G3); 2. other town hauls; 3. outside hauls | automatic |
+| Your mandi loads (G11) | A farm mandi trip may go by your truck: one load up to **4,000 kg** (the cart takes 2,000) for one leg's cost (400 × the main road's factor) instead of the cart hire (1,000 a load), one leg of that hour counted toward the 12. The trip still takes 6 hours, 0.5 h of the founder and the 3% commission. A truck busy or without a driver: the load goes by cart or hire as today | |
+| Pay | Town haul: your **rate** a leg (four presets 1,200, 1,400, 1,600, 1,800); outside: 1,200. Your own businesses pay 0.28 a kg whatever rate you set | |
+| Town hauls a day (G12) | what the town's other haulers move, **across all your trucks**: **5, 4, 3 or 2 legs** at the rate 1,200, 1,400, 1,600 or 1,800. Extra over outside work a day: legs × (rate − 1,200) = 0, 800, 1,200, 1,200. The sheet says "The town offers 3 legs a day at 1,600" with a *Why?* | usual 1,400 |
 | Shown | The company's sheet: today's legs by kind, what each earned, what the roads cost; each *Why?* | |
-| Target | Per truck a season, with a hired driver, at the usual rate: 5,000–9,000; a mill of your own also saves a fifth of its haulage (about 5,600 a season, small). Transport is a thin business: payback about 13 to 18 seasons | |
+| Target | Per truck a season, with a hired driver, at the usual rate: 5,000–9,000; a mill of your own also saves a fifth of its haulage (about 5,600 a season, small). Transport is a thin business: payback about 13 to 18 seasons. Counted on a **bought** plot (owner, 2026-12-16): a leased plot's rent comes on top (one truck then earns about 4,050), and the plan card shows it | |
 
 The tempo stays as it is (spec 028 §3.6).
 
@@ -112,20 +113,23 @@ From the Town, an office on a **commercial** parcel; buses wait at the bus stand
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | Buses | 1 to 4, each with a driver (crew rule) | price 1,50,000, 48 seasons, upkeep 1.5% a season; driver 27,000 |
-| Routes | You choose which of the six roads the buses serve; each route runs from the bus stand by the main road | |
+| Routes | You tick which of the six roads the buses serve; each route runs from the bus stand by the main road. The fleet's trips are split equally among the ticked roads and each needs **at least 4 a day**: one bus covers up to 4 roads, two cover all 6 (G13). A road's trips are slowed by its own condition | 4 |
 | Trips | 16 a bus a day × §3.3's bus factor (the route's worst road); 40 seats | diesel 100 a trip |
-| Riders | A resident within 2 acres of a served road rides once a day; highway travellers at the stand add 300 a day; capacity caps both | |
+| Riders | A resident within 2 acres of a served road rides once a day; the old village lives along the village lane (G14), so it rides and benefits when that road is served; highway travellers at the stand add 300 a day; capacity (the fleet's trips × seats, pooled over its roads) caps them | |
+| Commuters (G15) | A worker of one of your **estate** businesses whose home is **far** from it rides there and back (two fares instead of one) when the estate road is served and the home is within 2 acres of a served road; the family is a little happier. Workers who live near walk | **more than 1 km** (10 acres) between the home and the business (G16); the happiness it adds is content, starting at 3 points |
 | Fare | Your choice, four presets around **20**; a dearer fare loses riders as shops do (spec 017's rule) | |
 | **What it does** | For a home within 2 acres of a served road, the school, clinic, square and shops count as **100 m** away (reach, customer choice, the needs they meet); acres within 2 of a served road gain **+0.05** land value | |
 | Shown | The sheet: riders by route, empty seats, homes brought within reach; a bus on the map on its road | |
 | Target | One bus, hired, at the usual fare: 5,000–12,000 a season (payback about 10 to 18 seasons); its worth is as much what it does for the town | |
+
+**As built (ADR 0244):** your own businesses' loads of a day share your truck's legs (a second leg only when the day's kilos pass 4,000); a bus is given only roads whose sections are all built; a shop off the map is not brought near by a bus; a price asked of the truck changes nothing.
 
 ## 4. Data
 
 | Definition | Field | Notes |
 | --- | --- | --- |
 | `roads.json` (new) | `roads` (id, tiles, upkeepPerAcre, renewalPerAcre), `paveCostPerAcre`, `councilShare` 0.30, `sanctionDays` 4, `renewalSeasons` 8, the condition factors | §3.1–§3.3 |
-| `businesses.json` | `haulage` rates; `truck_company`; `bus_company`; `wholesaleShare` 0.963 | §3.4–§3.6 |
+| `businesses.json` | `haulage` rates; `truck_company`; `bus_company`; `wholesaleShare` 0.961 (ADR 0240) | §3.4–§3.6 |
 | `treasury.json` | the Roads department's per-road lines | §3.2 |
 | strings | road names, conditions, petitions, haulage, trucks, buses | previewed first |
 
@@ -144,10 +148,12 @@ From the Town, an office on a **commercial** parcel; buses wait at the bus stand
 | --- | --- | --- | --- |
 | `PaveRoad` | road, share or full, gift or treasury | before the Township; already paved; building; cash | the petition or the build |
 | `RepairRoad` | road, gift or treasury | not worn; building; cash | the repair |
-| `BuyTruck`, `SellTruck`, `SetTruckRate` | | none; five already; cash | |
-| `BuyBus`, `SellBus`, `SetBusRoads`, `SetFare` | | before the Town; four already; a road not built; cash | |
+| `EnlargeBusiness` (another truck or bus), `SetTruckRate` | | none; five already; cash | |
+| `EnlargeBusiness`, `SetBusRoads`, `SetBusFare` | | before the Town; four already; a road not built; cash | |
 
-Events: `RoadSanctioned`, `RoadPaved`, `RoadRenewed`, `RoadWorn` (road, step, why), `HaulagePaid`, `BusDay`. Consumers: the books, notifications, the Chronicle ("The village lane is paved"), the Codex (*Why upkeep never ends*), petitions.
+As built, one vehicle is not sold on its own (the whole company can be).
+
+Events: `RoadSanctioned`, `RoadPaved`, `RoadRenewed`, `RoadWorn` (road, step, why). Consumers: the books, notifications, the Chronicle ("The village lane is paved"), the Codex (*Why upkeep never ends*), petitions.
 
 ## 6. Decision card
 
@@ -198,9 +204,9 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | --- | --- | --- |
 | Roads' cost to the treasury | about 10,000 a season with all six paved | affordable at the Town's surplus goal |
 | Mill profit on paved roads | spec 038's targets | |
-| Skipping upkeep | costs more than it saves within 4 seasons for a town with a mill | never cheaper (A7) |
+| Skipping upkeep | costs more than it saves within 4 seasons for a town with a mill | never cheaper (A7); accepted for a small mill, which roughly breaks even once the dearer carting of its crops is counted (owner, 2026-12-16, ADR 0241) |
 | Truck, bus | §3.5, §3.6 | a miss comes to the owner |
-| Brick kiln and firm | haulage takes about 8,000 a season from a kiln selling 8,000 bricks and 2,400 from a small firm; their earlier targets are re-measured | levers: the kiln's share from the trader, the firm's rates; a miss comes to the owner |
+| Brick kiln and firm | haulage takes about 21,000 a season from a kiln selling 20,000 bricks on a paved road (double with no road) and 2,400 from a small firm; their earlier targets are re-measured | the trader pays the kiln 97% (was 90%): hired payback about 7.8 seasons, run by you 4.4 (owner, 2026-12-16) |
 
 ## 10. Gaps closed (owner, one per message)
 
@@ -215,6 +221,17 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G7 Wear and midnight closes (2026-12-11, found by Sprint 40's independent review) | A: a season ends at midnight on the phone's clock, so a road that never wore at a close while away would almost never wear. The missed step lands when you next open the game, one step at most; still warned a season ahead |
 | G8 The truck's day and the targets (2026-12-11, found by Sprint 40's independent review) | A: trucks work 7:00 to 19:00 (the 8–18 day held 10 loads, not 12; real trucks start early). Prices and fares stay; the targets drop to what they allow: a truck 5,000–9,000 a season, a bus 5,000–12,000 (one full bus all day makes at most about 12,400) |
 | G9 The main road's locked acres (2026-12-11, Sprint 42 plan check) | A: a renewal counts open acres only: 26 (20,800) before the Town, 34 (27,200) after; the 8 acres at the map's ends are locked and unseen until the Town ring opens. Routine upkeep stays 1,500 |
+
+| G10 Who runs the truck company (2026-12-13, Sprint 43 plan check) | A: no head; it runs on its drivers (a dispatcher at 36,000 would make one truck lose about 30,000 a season) |
+| G11 Mandi loads (2026-12-13) | A: your truck takes your farm's mandi loads first, up to 4,000 kg, for one leg's cost instead of the cart hire; the trip is unchanged |
+| G12 What your rate does (2026-12-13) | A: four presets, the dearer the fewer town legs (5, 4, 3, 2 a day for all your trucks); outside work fills the rest; your own businesses pay 0.28 a kg whatever the rate |
+
+| G13 How many roads a bus covers (2026-12-16) | B: you tick roads, each needs at least 4 trips a day, so one bus covers up to 4 and all six need a second bus (one bus on all six would hand every home the benefit for one driver) |
+| G14 Does the old village ride (2026-12-16) | A: the old village lives along the village lane: it rides and gets the nearby benefit when that road is served |
+| G15 Your estate workers on the bus (2026-12-16, the owner's idea) | B, far workers only: they pay the fare there and back and their families are a little happier; workers who live near walk; no change to business profits. The founder's family is left out (they never work on the estate) |
+| G16 What counts as far (2026-12-16) | A: more than 1 km from the worker's home to the business they work at |
+
+**Notes from the plan check (no owner decision):** the hardware store's haulage line comes with US-316 in Sprint 47 (the store is not built yet), so US-161 charges the mill, kiln and firm; the truck and bus pictures share spec 039's 20 MB with the roads' 14.7 MB, so the sprint's art may take its few extra MB from the 90 MB shared by specs 038 to 044 (ADR 0230 §4).
 
 **Open (set when building):** the previews; content figures where the bots miss a target.
 

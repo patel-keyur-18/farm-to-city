@@ -364,8 +364,10 @@ namespace Sim.View.Views
             MarketDefs defs = sim.Config.Game.Market;
             MarketState m = sim.State.Market;
             MandiDef md = defs.Mandi;
+            // Your truck takes up to 4,000 kg when it has a leg to spare (spec 039 G11).
+            long cap = System.Math.Max(md.CartCapacityGrams, Sim.Core.Business.TruckRules.MandiCapacity(sim));
             Dictionary<int, long> given = Parse(arg);
-            var vm = new SheetVm { Icon = "cart", Title = s.Get("mandi.title"), Subtitle = s.Get("mandi.subtitle", "kg", ctx.Fmt.Kg(md.CartCapacityGrams), "hours", ctx.Fmt.Integer(md.TripHours)) };
+            var vm = new SheetVm { Icon = "cart", Title = s.Get("mandi.title"), Subtitle = s.Get(Sim.Core.Business.TruckRules.MandiCapacity(sim) > 0 ? "mandi.subtitleTruck" : "mandi.subtitle", "kg", ctx.Fmt.Kg(cap), "hours", ctx.Fmt.Integer(md.TripHours)) };
 
             // The crops in the store, best gain first (ties by good), each load kept within what's free and the room the earlier rows leave.
             var rows = new List<Row>();
@@ -380,7 +382,7 @@ namespace Sim.View.Views
             foreach (Row r in rows)
             {
                 given.TryGetValue(r.G, out long want);
-                long room = md.CartCapacityGrams - weight;
+                long room = cap - weight;
                 r.Load = System.Math.Max(0, System.Math.Min(System.Math.Min(want, r.Free), FitsWeight(defs.Goods[r.G], room)));
                 weight += Store.WeightGrams(defs.Goods[r.G], r.Load);
             }
@@ -388,14 +390,14 @@ namespace Sim.View.Views
             foreach (Row r in rows) if (r.Load > 0) loads[r.G] = r.Load;
 
             // The trolley, and Fill (what pays best, until the trolley is full; a crop the trader pays as much for stays out).
-            vm.Lines.Add(new LineVm(s.Get("mandi.trolley"), s.Get("mandi.trolleyValue", "load", ctx.Fmt.Kg(weight), "cap", ctx.Fmt.Kg(md.CartCapacityGrams), "room", ctx.Fmt.Kg(md.CartCapacityGrams - weight)), "mandi", 2)
-            { Meter = (int)(weight * 100 / md.CartCapacityGrams) });
+            vm.Lines.Add(new LineVm(s.Get("mandi.trolley"), s.Get("mandi.trolleyValue", "load", ctx.Fmt.Kg(weight), "cap", ctx.Fmt.Kg(cap), "room", ctx.Fmt.Kg(cap - weight)), "mandi", 2)
+            { Meter = (int)(weight * 100 / cap) });
             var fill = new Dictionary<int, long>();
             long fillWeight = 0;
             foreach (Row r in rows)
             {
                 if (r.Gain.Raw <= 0) continue;
-                long q = System.Math.Min(r.Free, FitsWeight(defs.Goods[r.G], md.CartCapacityGrams - fillWeight));
+                long q = System.Math.Min(r.Free, FitsWeight(defs.Goods[r.G], cap - fillWeight));
                 if (q <= 0) continue;
                 fill[r.G] = q;
                 fillWeight += Store.WeightGrams(defs.Goods[r.G], q);
@@ -415,7 +417,7 @@ namespace Sim.View.Views
                 int g = r.G;
                 GoodDef good = defs.Goods[g];
                 Fixed mandiPrice = MarketRules.RegionalPrice(sim, g), floor = MarketRules.Floor(sim, g);
-                long roomLeft = md.CartCapacityGrams - (weight - Store.WeightGrams(good, r.Load)); // the cart's room if this crop were the only one moved
+                long roomLeft = cap - (weight - Store.WeightGrams(good, r.Load)); // the cart's room if this crop were the only one moved
                 long max = System.Math.Min(r.Free, FitsWeight(good, roomLeft));
                 string caption = r.Gain.Raw > 0
                     ? s.Get("mandi.rowCaption", "mandi", ctx.Fmt.Decimal2(mandiPrice * (Fixed.One - md.CommissionRate)), "trader", ctx.Fmt.Decimal2(floor), "gain", ctx.Fmt.Decimal2(r.Gain))
@@ -448,7 +450,10 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("mandi.atMandi"), ctx.Fmt.Coins(gross), "mandi", 0));
             vm.Lines.Add(new LineVm(s.Get("mandi.commission"), (commission > 0 ? "−" : "") + ctx.Fmt.Coins(commission), "mandi", 1));
             if (Sim.Core.Equipment.TempoRules.Of(sim) != null) vm.Lines.Add(new LineVm(s.Get("mandi.ride"), TempoSheet.RideText(ctx, ride), TempoSheet.Why, TempoSheet.Ride) { Icon = ride.Ride == Sim.Core.Equipment.Ride.Own ? "tractor" : ride.Ride == Sim.Core.Equipment.Ride.Tempo ? "tempo" : "cart" });
-            vm.Lines.Add(new LineVm(s.Get(ride.Ride == Sim.Core.Equipment.Ride.Tempo ? "mandi.tempoCost" : "mandi.hire"), "−" + ctx.Fmt.Coins(hire), ride.Ride == Sim.Core.Equipment.Ride.Tempo ? TempoSheet.Why : "mandi", ride.Ride == Sim.Core.Equipment.Ride.Tempo ? TempoSheet.Leg : 2));
+            if (ride.Ride == Sim.Core.Equipment.Ride.Truck)
+                vm.Lines.Add(new LineVm(s.Get("mandi.truck"), "−" + ctx.Fmt.Coins(hire), TruckSheets.Why, Sim.Core.Business.TruckRules.Of(sim).Id * 100 + TruckSheets.Mandi) { Icon = "truck", Note = s.Get("mandi.truckNote", "kg", ctx.Fmt.Kg(Sim.Core.Business.TruckRules.Def(sim).MandiLoadGrams)) });
+            else
+                vm.Lines.Add(new LineVm(s.Get(ride.Ride == Sim.Core.Equipment.Ride.Tempo ? "mandi.tempoCost" : "mandi.hire"), "−" + ctx.Fmt.Coins(hire), ride.Ride == Sim.Core.Equipment.Ride.Tempo ? TempoSheet.Why : "mandi", ride.Ride == Sim.Core.Equipment.Ride.Tempo ? TempoSheet.Leg : 2));
             vm.Lines.Add(new LineVm(s.Get("mandi.time"), ride.Legs > 1 ? s.Get("mandi.timeLegs", "hours", ctx.Fmt.Decimal1(Fixed.FromRatio(ride.Legs, 2)), "away", ctx.Fmt.Integer(ride.Hours)) : s.Get("mandi.timeValue"), "mandi", 3));
             vm.Lines.Add(new LineVm(s.Get("mandi.youGet"), ctx.Fmt.Coins(commands.Count == 0 ? 0 : net), "mandi", 0));
             if (MarketRules.TraderBuys(sim))

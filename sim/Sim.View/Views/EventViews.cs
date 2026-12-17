@@ -218,7 +218,7 @@ namespace Sim.View.Views
                 int choice = c;
                 string[] a = About(ctx, p, choice);
                 long cost = EventRules.ChoiceCost(sim, p.Def, choice, p);
-                bool def = choice == ev.Default;
+                bool def = choice == EventRules.DefaultOf(sim, p);
                 string label = ChoiceLabel(ctx, p, choice);
                 string hint = s.Get("event." + name + ".hint." + ev.Choices[choice].Id, a);
                 if (cost > 0) hint = s.Get("event.hintCost", "cost", ctx.Fmt.Coins(cost), "hint", hint);
@@ -232,7 +232,7 @@ namespace Sim.View.Views
             string prep = Prep(ctx, p);
             if (prep != null) vm.Lines.Add(new LineVm(prep, null) { Dim = true });
             long left = System.Math.Max(0, p.ExpiresAt - sim.State.Clock.SimTime);
-            vm.Lines.Add(new LineVm(ev.Disaster ? s.Get("event.timerStrike", "time", ctx.Fmt.Duration(left)) : s.Get("event.timer", "choice", ChoiceLabel(ctx, p, ev.Default), "time", ctx.Fmt.Duration(left)), null) { Dim = true });
+            vm.Lines.Add(new LineVm(ev.Disaster ? s.Get("event.timerStrike", "time", ctx.Fmt.Duration(left)) : s.Get("event.timer", "choice", ChoiceLabel(ctx, p, EventRules.DefaultOf(sim, p)), "time", ctx.Fmt.Duration(left)), null) { Dim = true });
             return vm;
         }
 
@@ -253,7 +253,7 @@ namespace Sim.View.Views
                 {
                     EventDef ev = Defs(ctx).Events[p.Def];
                     long left = System.Math.Max(0, p.ExpiresAt - sim.State.Clock.SimTime);
-                    string sub = ev.Disaster ? s.Get("event.timerStrike", "time", ctx.Fmt.Duration(left)) : s.Get("event.timer", "choice", ChoiceLabel(ctx, p, ev.Default), "time", ctx.Fmt.Duration(left));
+                    string sub = ev.Disaster ? s.Get("event.timerStrike", "time", ctx.Fmt.Duration(left)) : s.Get("event.timer", "choice", ChoiceLabel(ctx, p, EventRules.DefaultOf(sim, p)), "time", ctx.Fmt.Duration(left));
                     vm.Lines.Add(new LineVm(Title(ctx, p.Def), null, "event", p.Id) { Icon = Icon(ctx, p.Def), Note = sub, Tag = Tag(ctx, p.Def), Action = ActionVm.Open("eventOpen:" + p.Id, s.Get("action.open"), new SheetRequest(CardKind, p.Id)) });
                 }
             }

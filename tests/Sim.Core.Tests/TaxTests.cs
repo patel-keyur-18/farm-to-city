@@ -64,7 +64,7 @@ namespace Sim.Core.Tests
             Assert.That(TaxRules.HouseTax(sim, house, Fixed.Parse("0.024")), Is.EqualTo(150 * Coin), "15% of the actual rent, not 360");
             x.LeaseRent = 2_500 * Coin;
             Assert.That(TaxRules.HouseTax(sim, house, Fixed.Parse("0.024")), Is.EqualTo(360 * Coin), "the top rate is under the cap at the usual rent");
-            Assert.Throws<ContentException>(() => NewFarm(game: Game((f, j) => f == "treasury.json" ? j.Replace("\"max\": 0.024", "\"max\": 0.05").Replace("\"rate\": 0.016", "\"rate\": 0.04") : j)),
+            Assert.Throws<ContentException>(() => NewFarm(game: Game((f, j) => f == "treasury.json" ? j.Replace("\"neutral\":    { \"house\": 0.024", "\"neutral\":    { \"house\": 0.05").Replace("\"rate\": 0.016", "\"rate\": 0.04") : j)),
                 "content whose top rate would pass 15% of the base rent is refused");
         }
 

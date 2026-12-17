@@ -36,7 +36,7 @@ namespace Sim.Core.Tests
         [Test]
         public void SchemaHasFixture()
         {
-            if (Update) WriteBotFixture();
+            if (Update) WriteCurrentFixtures();
             Assert.That(File.Exists(BotFixture(SaveCodec.SchemaVersion)), Is.True,
                 "schema " + SaveCodec.SchemaVersion + " needs a frozen fixture and a migration step: run with FTC_UPDATE_SAVES=1");
         }
@@ -44,7 +44,7 @@ namespace Sim.Core.Tests
         [Test]
         public void EverySchemaLoads()
         {
-            if (Update) WriteBotFixture();
+            if (Update) WriteCurrentFixtures(); // all of them before any is pinned: a test run order can't leave a stale pin
             SimConfig config = SaveTests.Config();
             string[] files = Directory.GetFiles(Dir, "*.ftc").OrderBy(f => f, StringComparer.Ordinal).ToArray();
             Assert.That(files, Is.Not.Empty);
@@ -145,6 +145,14 @@ namespace Sim.Core.Tests
                     Assert.That(r.State.Irrigation, Is.Not.Null, name);
                     Assert.That(r.State.Irrigation.PumpAcres.Concat(r.State.Irrigation.BorewellAcres), Is.Empty, name);
                     Assert.That(r.State.Land.Buildings.Any(b => Land.IrrigationRules.IsIrrigation(Simulation.FromState(config, r.State.Clone()), b)), Is.False, name);
+                }
+
+                if (r.Header.Schema < 34)
+                {
+                    // Sprint 43 (specs 039 and 040, schema 34): no haulage, trucks or buses, no town debt, no market fee set or held.
+                    Assert.That(r.State.Businesses?.Businesses.All(b => b.Haul == null && b.Trucks == null && b.Bus == null && b.FeeHeld == 0) ?? true, Is.True, name);
+                    Town.TreasuryState t = r.State.Treasury;
+                    if (t != null) Assert.That((t.Debts.Count, t.LowCloses, t.RatingPoints, t.MarketRate, t.PendingMarket), Is.EqualTo((0, 0, -1, Maths.Fixed.Zero, Maths.Fixed.FromInt(-1))), name);
                 }
 
                 if (r.Header.Schema < 7)
@@ -504,6 +512,12 @@ namespace Sim.Core.Tests
         /// The bot fixture: the competent bot's town after 2 seasons (a hand and hut, orders, trees, the garden, the era's
         /// progress), with a seed that took a loan, and the letter's first steps seen and done.
         /// </summary>
+        private static void WriteCurrentFixtures()
+        {
+            WriteBotFixture();
+            if (SaveCodec.SchemaVersion == 34) WriteTrade34Fixture();
+        }
+
         private static void WriteBotFixture()
         {
             SimConfig config = SaveTests.Config();

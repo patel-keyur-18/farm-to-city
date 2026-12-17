@@ -114,6 +114,9 @@ namespace Sim.Core.Definitions
 
         public IReadOnlyList<RivalDef> Rivals { get; internal set; }
 
+        /// <summary>Each village shop's sales a season that its market fee is charged on, by id, and a newcomer's (indexed when billed; spec 040 §3.6).</summary>
+        public IReadOnlyDictionary<string, long> ReferenceSales { get; internal set; }
+
         // Marketing (spec 028 §3.10): a budget a season (year-0 coins) adds ScorePer1000 to the score for each 1,000, up to Cap, and fades by Fade each close once stopped.
         public IReadOnlyList<long> MarketBudgets { get; internal set; }
         public Fixed MarketPer1000 { get; internal set; }

@@ -239,7 +239,7 @@ namespace Sim.View.Tests
         /// The newest business's worker from the board (spec 015): word sent, the most skilled townsperson hired at what they ask; with
         /// nobody in town, a commuter at skill 50 (as spec 016's stopgap took them).
         /// </summary>
-        private static void Hire(Simulation sim)
+        internal static void Hire(Simulation sim)
         {
             var b = sim.State.Businesses.Businesses.Last();
             Ok(sim, new PostJob(T(sim), b.Id, false));
@@ -686,6 +686,34 @@ namespace Sim.View.Tests
             yield return Events();
             yield return Insured();
             yield return Contracted();
+            yield return Commerce();
+        }
+
+        /// <summary>Sprint 43's screens in one Town: a truck company, a bus, a tea stall, a town loan and a market fee in force.</summary>
+        public static Simulation Commerce()
+        {
+            Simulation sim = Estate();
+            sim.State.Township.LanesBuilt = -1;
+            SetCash(sim, 20_000_000_00);
+            Ok(sim, new BuyParcel(T(sim), "e1"));
+            Ok(sim, new ZoneParcel(T(sim), "e1", Sim.Core.Town.Zone.Commercial));
+            Ok(sim, new FoundBusiness(T(sim), "truck_company", sim.Config.Game.Map.Parcels[sim.Config.Game.Map.IndexOfParcel("est3")].Tiles[0], 3_000_000_00, false));
+            Ok(sim, new FoundBusiness(T(sim), "bus_company", sim.Config.Game.Map.Parcels[sim.Config.Game.Map.IndexOfParcel("e1")].Tiles[0], 3_000_000_00, false));
+            Ok(sim, new FoundBusiness(T(sim), "tea_stall", 0, 200_000_00, false, null, 0));
+            Hire(sim);
+            sim.AdvanceTo(T(sim) + 4 * 4 * 86_400); // four closed seasons: the books a rating is read from
+            sim.State.Treasury.Reports.Clear(); // a grown town's income: the debug town's is too small for any loan
+            for (int i = 0; i < 4; i++)
+                sim.State.Treasury.Reports.Add(new Sim.Core.Town.TreasuryReport
+                {
+                    Period = i, Balances = new List<KeyValuePair<Sim.Core.Finance.Account, long>> { new KeyValuePair<Sim.Core.Finance.Account, long>(Sim.Core.Finance.Account.GrantUntied, -300_000_00) },
+                    Rows = Enumerable.Range(0, Sim.Core.Town.TreasuryState.Departments).Select(d => new Sim.Core.Town.DepartmentRow()).ToList(),
+                });
+            Ok(sim, new CommissionWorks(T(sim), Sim.Core.Town.UtilityRules.Def(sim, Sim.Core.Definitions.UtilityDef.Tower).Work, borrow: 100_000_00, seasons: 16));
+            Ok(sim, new SetTaxRate(T(sim), Sim.Core.Town.TaxKind.Market, Sim.Core.Maths.Fixed.Parse("0.02")));
+            sim.State.Township.Events.Effects.Clear();
+            sim.AdvanceTo((T(sim) / sim.Clock.SecondsPerSeason + 1) * sim.Clock.SecondsPerSeason + 2 * 86_400);
+            return sim;
         }
     }
 }

@@ -195,6 +195,11 @@ namespace Sim.View.Views
                     for (int road = 0; road < RoadWayRules.Count(sim); road++)
                         if (RoadWayRules.RenewalOn(sim, road)) return new long[] { road, RoadWayRules.RenewalCost(sim, road) };
                     return null;
+                case "debtHeavy": // spec 040 §7: the debts cost over a fifth of the regular income
+                {
+                    long income = TownDebtRules.On(sim) ? TownDebtRules.RegularIncome(sim) : 0, cost = TownDebtRules.On(sim) ? TownDebtRules.DebtCost(sim) : 0;
+                    return income > 0 && cost > Sim.Core.Finance.Money.MulRate(income, n.Threshold) ? new long[] { cost, income } : null;
+                }
                 case "thinBalance":
                 {
                     long due = TreasuryRules.Forecast(sim).Due;
@@ -289,6 +294,7 @@ namespace Sim.View.Views
                 case "policyPaused": return s.Get(key, "policy", PolicySheet.Name(ctx, (int)n[0]), "cost", f.Coins(n[1]));
                 case "grantAtRisk": return s.Get(key);
                 case "thinBalance": return s.Get(key, "cash", f.Coins(n[0]), "due", f.Coins(n[1]));
+                case "debtHeavy": return s.Get(key, "cost", f.Coins(n[0]), "income", f.Coins(n[1]));
                 case "roadDue": return s.Get(key, "road", RoadWayViews.Name(ctx, (int)n[0]).ToLowerInvariant(), "cost", f.Coins(n[1]));
                 default: return s.Get(key);
             }
