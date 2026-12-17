@@ -55,7 +55,8 @@ namespace Sim.Core.Town
         public static Fixed TransportPerKg(Simulation sim)
         {
             RegionDef region = sim.Config.Game.Market.Region;
-            return IsBuilt(sim) ? region.CostOfTier(Def(sim).Tier).Value * RoadWayRules.TraderFactor(sim) : region.TransportCostPerKg; // a worn road costs more (spec 039 §3.3)
+            string tier = HighwayRules.IsBuilt(sim) ? sim.Config.Game.Township.Highway.Tier : Def(sim).Tier; // the junction brings the highway tier (spec 040 §3.5)
+            return IsBuilt(sim) ? region.CostOfTier(tier).Value * RoadWayRules.TraderFactor(sim) : region.TransportCostPerKg; // a worn road costs more (spec 039 §3.3)
         }
 
         /// <summary>What the road saves a kg: the old tier less the new (0 until it is built).</summary>

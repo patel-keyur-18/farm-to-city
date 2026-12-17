@@ -23,6 +23,14 @@ namespace Sim.Core.Events
         protected override string Describe() { return "RoadBuilt"; }
     }
 
+    /// <summary>The highway junction is finished: the trader's transport is the highway tier, and the town earns terminal fees (spec 040 §3.5).</summary>
+    public sealed class HighwayOpened : SimEvent
+    {
+        public HighwayOpened(long simTime) : base(simTime) { }
+
+        protected override string Describe() { return "HighwayOpened"; }
+    }
+
     /// <summary>You gave the district the clinic's share (spec 023 §3.1); it stands by <see cref="ReadyAt"/>.</summary>
     public sealed class ClinicStarted : SimEvent
     {

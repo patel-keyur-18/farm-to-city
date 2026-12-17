@@ -4777,6 +4777,7 @@
   "reject.WorkTooSmall": "Too small to borrow for: loans start at 1,00,000, bonds at 3,00,000.",
   "reject.RatingTooLow": "The town's rating is too weak for a bond.",
   "reject.OverDebtLimit": "Its debts would cost more than 30% of what the town earns a season.",
+  "reject.MainRoadNotPaved": "The main road must be paved before the highway can meet it.",
   "reject.DistrictOwed": "The district paid a debt for the town: repay it first.",
   "reject.RoadNotBuilt": "Build this road first.",
   "ledger.roadRepair": "Resurfacing a road (Repair now)",

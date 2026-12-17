@@ -154,6 +154,8 @@ namespace Sim.Core.Finance
         BusinessTaxIncome = 4650,
         /// <summary>The town's market fees on shop sales (spec 040 §3.6).</summary>
         MarketFeeIncome = 4655,
+        /// <summary>The truck terminal fees the highway junction brings the town each close (spec 040 §3.5).</summary>
+        TerminalFees = 4657,
 
         /// <summary>Permit fees (spec 024).</summary>
         Fees = 4660,
@@ -217,6 +219,7 @@ namespace Sim.Core.Finance
             Account.Weddings, // spec 035 (save schema 28)
             Account.LandUseFees, // spec 036 (save schema 30)
             Account.TownBondReserve, Account.TownLoans, Account.TownBonds, Account.DistrictAdvance, Account.TownInterest, Account.MarketFeeIncome, // spec 040 (save schema 34)
+            Account.TerminalFees, // spec 040 §3.5 (save schema 35)
         };
 
         /// <summary>
@@ -249,6 +252,7 @@ namespace Sim.Core.Finance
                 case Account.Weddings: return 28;
                 case Account.LandUseFees: return 30;
                 case Account.TownBondReserve: case Account.TownLoans: case Account.TownBonds: case Account.DistrictAdvance: case Account.TownInterest: case Account.MarketFeeIncome: return 34;
+                case Account.TerminalFees: return 35;
                 default: return 0;
             }
         }

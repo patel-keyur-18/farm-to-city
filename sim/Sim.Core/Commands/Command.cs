@@ -491,6 +491,8 @@ namespace Sim.Core.Commands
         DistrictOwed,
         /// <summary>A road the bus is told to serve has a section still unbuilt.</summary>
         RoadNotBuilt,
+        /// <summary>The highway junction needs the main road paved (spec 040 §3.5).</summary>
+        MainRoadNotPaved,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

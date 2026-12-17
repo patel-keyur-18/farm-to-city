@@ -515,7 +515,6 @@ namespace Sim.Core.Tests
         private static void WriteCurrentFixtures()
         {
             WriteBotFixture();
-            if (SaveCodec.SchemaVersion == 34) WriteTrade34Fixture();
         }
 
         private static void WriteBotFixture()

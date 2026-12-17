@@ -295,6 +295,7 @@ namespace Sim.Core.Town
             int lane = LaneRules.OfWork(sim, workId);
             if (lane >= 0) { Commands.RejectReason why = LaneRules.CanCommission(sim, lane); if (why != Commands.RejectReason.None) return why; }
             else if (UtilityRules.OfWork(sim, workId) >= 0) { Commands.RejectReason why = UtilityRules.CanCommission(sim, workId); if (why != Commands.RejectReason.None) return why; }
+            else if (HighwayRules.IsWork(sim, workId)) { Commands.RejectReason why = HighwayRules.CanCommission(sim); if (why != Commands.RejectReason.None) return why; }
             else if (CivicRules.CanCommission(sim, workId) != Commands.RejectReason.None) return Commands.RejectReason.PlotTaken;
             int utility = UtilityRules.OfWork(sim, workId);
             BuildKindDef made = lane < 0 && ConstructionRules.On(sim) ? ConstructionRules.Def(sim).KindOfWork(workId) : null; // from the Township a civic building takes materials and masons (spec 025 §3.2)
@@ -322,6 +323,7 @@ namespace Sim.Core.Town
             if (lane >= 0) LaneRules.OnCommissioned(sim, lane);
             else if (quote != null) ConstructionRules.Start(sim, made.Id, BuildProject.Town, utility >= 0 ? UtilityRules.Def(sim, utility).Tile : CivicRules.Def(sim, CivicRules.OfWork(sim, workId)).Tile, 1, -1, quote, cost, 0);
             else if (utility >= 0) UtilityRules.OnBuilt(sim, workId);
+            else if (HighwayRules.IsWork(sim, workId)) HighwayRules.OnCommissioned(sim, cost);
             else CivicRules.OnCommissioned(sim, workId, cost);
             return Commands.RejectReason.None;
         }
@@ -390,7 +392,7 @@ namespace Sim.Core.Town
             long rents = -s.Ledger.Balance(Account.PitchRents);
             long taxes = TaxRules.Expected(sim, houseRate ?? s.HouseRate, businessRate ?? s.BusinessRate, out _, out _, out _, out _);
             TaxRules.ExpectedFees(sim, marketRate ?? s.MarketRate, out long feeYours, out long feeShops);
-            return GrantsToCome(sim, untied + tied) + rents + taxes + feeYours + feeShops;
+            return GrantsToCome(sim, untied + tied) + rents + taxes + feeYours + feeShops + (HighwayRules.IsBuilt(sim) ? HighwayRules.Fee(sim) : 0);
         }
 
         // ---- the close (spec 021 §3.10) ----
@@ -433,6 +435,7 @@ namespace Sim.Core.Town
             if (untied > 0) ledger.Post(now, closing, "ledger.townGrantUntied", "district", new Posting(Account.Cash, untied), new Posting(Account.GrantUntied, -untied));
             if (tied > 0) ledger.Post(now, closing, "ledger.townGrantTied", "district", new Posting(Account.Cash, tied), new Posting(Account.GrantTied, -tied));
             sim.Emit(new GrantPaid(now, untied, tied, withheld));
+            HighwayRules.AtClose(sim, closing); // the junction's terminal fees (spec 040 §3.5)
             if (TownDebtRules.On(sim)) TownDebtRules.RepayAdvance(sim, closing, untied + tied);
 
             // 2. Depreciation of the works.

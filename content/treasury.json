@@ -83,6 +83,7 @@
     { "id": "grid_connection", "cost": 240000, "lifeSeasons": 100 },
     { "id": "drains", "cost": 120000, "lifeSeasons": 100 },
     { "id": "collection_post", "cost": 60000, "lifeSeasons": 80 },
+    { "id": "highway_junction", "cost": 360000, "lifeSeasons": 100 },
     { "id": "lane_w1", "cost": 20000, "lifeSeasons": 80 },
     { "id": "lane_w2", "cost": 20000, "lifeSeasons": 80 },
     { "id": "lane_w3", "cost": 20000, "lifeSeasons": 80 },

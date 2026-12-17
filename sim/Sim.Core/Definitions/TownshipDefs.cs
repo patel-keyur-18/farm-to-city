@@ -40,6 +40,9 @@ namespace Sim.Core.Definitions
         /// <summary>Town life (spec 026): reputation, approval, crime and inequality. Null in content without it.</summary>
         public TownLifeDef TownLife { get; set; }
 
+        /// <summary>The highway junction (spec 040 §3.5, US-309). Null in content without it.</summary>
+        public HighwayDef Highway { get; set; }
+
         public TownshipDef(RoadDef road, ClinicDef clinic, QuartersDef quarters, DoctorDef doctor, GateDef gate, CohortDef cohort,
             System.Collections.Generic.IReadOnlyList<CivicDef> civic, Fixed safetyBase, LandValueDef landValue, ZoningDef zoning)
         {
@@ -106,6 +109,22 @@ namespace Sim.Core.Definitions
 
         /// <summary>A new doctor comes when Health's condition is at least this again and the cash covers the allowance.</summary>
         public Fixed ReturnCondition { get; internal set; }
+    }
+
+    /// <summary>The highway junction (spec 040 §3.5, <c>township.json</c> <c>highway</c>): the work the treasury commissions, the days the district takes, the tier it brings and the terminal fees it pays the town each close.</summary>
+    public sealed class HighwayDef
+    {
+        /// <summary>The treasury work's id (<c>treasury.json</c> <c>works</c>).</summary>
+        public string Work { get; internal set; }
+
+        /// <summary>Days the district takes to build it.</summary>
+        public int Days { get; internal set; }
+
+        /// <summary>The trader's transport tier once it stands: a key of <c>region.json</c>'s <c>transportCostPerKg</c>.</summary>
+        public string Tier { get; internal set; }
+
+        /// <summary>The truck terminal fees the town earns each close (year-0 coins, indexed).</summary>
+        public long TerminalFee { get; internal set; }
     }
 
     /// <summary>The petition for the paved link road (spec 023 §3.3).</summary>
