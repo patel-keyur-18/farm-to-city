@@ -1802,6 +1802,22 @@
    "ppu": 1056
   },
   {
+   "w": 936,
+   "h": 686,
+   "pivotX": 0.40266,
+   "pivotY": 0.32095,
+   "name": "highway_gantry",
+   "ppu": 1056
+  },
+  {
+   "w": 780,
+   "h": 624,
+   "pivotX": 0.51718,
+   "pivotY": 0.35306,
+   "name": "highway_terminal",
+   "ppu": 1056
+  },
+  {
    "w": 1344,
    "h": 978,
    "pivotX": 0.5,

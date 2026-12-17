@@ -223,5 +223,11 @@
   {"label":"Sprint 43 US-307 bus company (Editor town)","view":"village","date":"2026-12-16","drawCalls":321,"batches":321,"setPassCalls":8,"triangles":8198,"visibleSprites":418,"spritePixels":26472,"sprites":3339},
   {"label":"Sprint 43 US-307 bus company (Editor town)","view":"farm","date":"2026-12-16","drawCalls":179,"batches":179,"setPassCalls":7,"triangles":6094,"visibleSprites":187,"spritePixels":37769,"sprites":3339},
   {"label":"Sprint 43 US-166 town borrows, no new art (Editor town advanced 7 seasons)","view":"all","date":"2026-12-16","drawCalls":1211,"batches":1197,"setPassCalls":11,"triangles":50350,"visibleSprites":1441,"spritePixels":32884,"sprites":3398},
-  {"label":"Sprint 43 US-308 market fee, no new art (Editor town advanced 9 seasons)","view":"all","date":"2026-12-16","drawCalls":1202,"batches":1185,"setPassCalls":11,"triangles":47895,"visibleSprites":1431,"spritePixels":32873,"sprites":3388}
+  {"label":"Sprint 43 US-308 market fee, no new art (Editor town advanced 9 seasons)","view":"all","date":"2026-12-16","drawCalls":1202,"batches":1185,"setPassCalls":11,"triangles":47895,"visibleSprites":1431,"spritePixels":32873,"sprites":3388},
+  {"label":"US-309 highway junction","view":"all","date":"2026-12-17","drawCalls":1194,"batches":1187,"setPassCalls":12,"triangles":42457,"visibleSprites":1434,"spritePixels":32725,"sprites":3391},
+  {"label":"US-309 highway junction","view":"village","date":"2026-12-17","drawCalls":347,"batches":340,"setPassCalls":9,"triangles":10962,"visibleSprites":429,"spritePixels":26910,"sprites":3391},
+  {"label":"US-309 highway junction","view":"farm","date":"2026-12-17","drawCalls":201,"batches":194,"setPassCalls":8,"triangles":7871,"visibleSprites":199,"spritePixels":39922,"sprites":3391},
+  {"label":"US-309 highway junction (quad)","view":"all","date":"2026-12-17","drawCalls":807,"batches":807,"setPassCalls":11,"triangles":23614,"visibleSprites":1024,"spritePixels":27261,"sprites":3391},
+  {"label":"US-309 highway junction (quad)","view":"village","date":"2026-12-17","drawCalls":337,"batches":337,"setPassCalls":9,"triangles":10166,"visibleSprites":429,"spritePixels":26910,"sprites":3391},
+  {"label":"US-309 highway junction (quad)","view":"farm","date":"2026-12-17","drawCalls":191,"batches":191,"setPassCalls":8,"triangles":6929,"visibleSprites":199,"spritePixels":39917,"sprites":3391}
 ]

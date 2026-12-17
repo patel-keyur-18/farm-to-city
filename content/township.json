@@ -1,6 +1,6 @@
 {
   "road": { "petitionHouseholds": 10, "share": 25000, "days": 4, "tier": "road" },
-  "highway": { "work": "highway_junction", "days": 8, "tier": "highway", "terminalFee": 12000 },
+  "highway": { "work": "highway_junction", "days": 8, "tier": "highway", "terminalFee": 12000, "tile": 419, "terminalTile": 395 },
   "clinic": {
     "unlockEra": "village", "place": "clinic_plot", "share": 48000, "buildHours": 48, "doctorArrivesHours": 24,
     "sickCut": 0.5, "lossCut": 0.5, "gainBoost": 0.5, "deathCut": 0.25, "reach": 2000, "capacity": 400

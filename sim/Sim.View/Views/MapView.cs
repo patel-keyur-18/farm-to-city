@@ -104,6 +104,9 @@ namespace Sim.View.Views
         /// <summary>A free estate plot's sign, on its first acre (spec 036 §3.5).</summary>
         public bool PlotSign { get; internal set; }
 
+        /// <summary>The picture of the highway junction that stands on this acre once it is built (spec 040 §3.5), or null.</summary>
+        public string Landmark { get; internal set; }
+
         /// <summary>The first tile of its parcel (an estate plot's sign stands there, spec 036 §3.1).</summary>
         public bool ParcelFirst { get; internal set; }
 
@@ -620,6 +623,7 @@ namespace Sim.View.Views
                 // Every neighbour's parcel for sale shows its sign (spec 010 §3.7); a parcel not for sale grows the season's crop.
                 if (!parcel.Owned && !parcel.BuilderOwned && pdef.ForSale && !vm.Locked && pdef.Tiles[0] == t.Id) vm.ForSaleSign = true;
                 if (pdef.Estate && !vm.Locked && !parcel.Owned && parcel.EstateLease == 0 && pdef.Tiles[0] == t.Id) vm.PlotSign = true;
+                if (Sim.Core.Town.HighwayRules.IsBuilt(sim)) vm.Landmark = t.Id == Sim.Core.Town.HighwayRules.Def(sim).Tile ? "highway_gantry" : t.Id == Sim.Core.Town.HighwayRules.Def(sim).TerminalTile ? "highway_terminal" : null;
                 if (t.Terrain == Terrain.Lane) { vm.LaneBuilt = Sim.Core.Town.LaneRules.BuiltLane(sim, t.Id); vm.Surface = Surface(sim, t.Id); vm.Paved = vm.Surface == 1; }
                 if (vm.Kind == TileKind.Unowned && vm.Locked) { vm.Draw = Draw(vm.Id); vm.Neighbour = NeighbourLand.Scrub; } // closed land is plain scrub (spec 025 §3.4)
                 else if (vm.Kind == TileKind.Unowned && pdef.Opens != null)

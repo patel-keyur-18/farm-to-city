@@ -650,6 +650,7 @@ namespace Sim.View.Views
                     case FamilyHouseBuilt b: rows.Add(Row(s.Get("away.town"), s.Get("away.houseBuilt", "home", TownWords.Home(ctx, b.BuildingId)), "family_house")); break;
                     case SchoolOpened _: rows.Add(Row(s.Get("away.town"), s.Get("away.schoolOpened"), "school")); break;
                     case RoadBuilt _: rows.Add(Row(s.Get("away.town"), s.Get("away.roadBuilt"), "place_council_hall")); break; // spec 023 §3.3
+                    case HighwayOpened _: rows.Add(Row(s.Get("away.town"), s.Get("away.highwayOpened", "to", ctx.Fmt.PricePerKg(Sim.Core.Town.RoadRules.TransportPerKg(ctx.Sim))), "highway_gantry")); break; // spec 040 §3.5
                     case RoadSanctioned rs: rows.Add(Row(s.Get("away.town"), s.Get("away.roadSanctioned", "road", RoadWayViews.Name(ctx, rs.Road)), "place_council_hall")); break; // spec 039 §3.1
                     case RoadPaved rp: rows.Add(Row(s.Get("away.town"), s.Get("away.roadPaved", "road", RoadWayViews.Name(ctx, rp.Road)), "place_council_hall")); break;
                     case RoadRenewed rr: rows.Add(Row(s.Get("away.town"), s.Get("away.roadRenewed", "road", RoadWayViews.Name(ctx, rr.Road)), "place_council_hall")); break; // spec 039 §3.2
@@ -794,7 +795,7 @@ namespace Sim.View.Views
             // Spec 029 (the Chronicle).
             { "ChronicleWritten", Use.StateOnly }, { "AlmanacWritten", Use.StateOnly }, { "StoryStepped", Use.Away }, { "LoanCleared", Use.StateOnly }, { "FireRepaired", Use.StateOnly },
             // Spec 023 (the Township).
-            { "RoadPetitioned", Use.StateOnly }, { "RoadBuilt", Use.Away }, { "RoadSanctioned", Use.Away }, { "RoadPaved", Use.Away }, { "RoadRenewed", Use.Away }, { "RoadWorn", Use.Away },
+            { "RoadPetitioned", Use.StateOnly }, { "RoadBuilt", Use.Away }, { "HighwayOpened", Use.Away }, { "RoadSanctioned", Use.Away }, { "RoadPaved", Use.Away }, { "RoadRenewed", Use.Away }, { "RoadWorn", Use.Away },
             { "ClinicStarted", Use.Motion }, { "ClinicBuilt", Use.Away }, { "QuartersStarted", Use.Motion }, { "QuartersBuilt", Use.Away }, { "DoctorComing", Use.StateOnly },
             { "GateGoalMet", Use.StateOnly }, { "CohortJoined", Use.StateOnly }, { "ReputationRead", Use.StateOnly }, { "PetitionRaised", Use.StateOnly }, { "EventRaised", Use.Alert }, { "EventAnswered", Use.StateOnly }, { "EventDefaulted", Use.Away }, { "DisasterWarned", Use.Alert }, { "DisasterPassed", Use.Away }, { "FireStruck", Use.StateOnly }, { "EpidemicBegan", Use.StateOnly }, { "EpidemicEnded", Use.Away }, { "RegionalGrantPaid", Use.Away }, { "InsuranceStarted", Use.StateOnly }, { "InsuranceLapsed", Use.Away }, { "PremiumCharged", Use.StateOnly }, { "ClaimPaid", Use.Away }, { "CropNotInsured", Use.Away }, { "ContractOffered", Use.Away }, { "ContractAccepted", Use.StateOnly }, { "ContractFilled", Use.StateOnly }, { "ContractSettled", Use.Away }, { "PetitionEnded", Use.StateOnly }, { "ApprovalMoved", Use.StateOnly }, { "FestivalScheduled", Use.StateOnly }, { "FestivalHeld", Use.Away }, { "CohortHouseholdLeft", Use.Away },
             { "DoctorArrived", Use.Away }, { "DoctorUnpaid", Use.Away }, { "DoctorLeft", Use.Away },

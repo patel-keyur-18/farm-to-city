@@ -125,6 +125,10 @@ namespace Sim.Core.Definitions
 
         /// <summary>The truck terminal fees the town earns each close (year-0 coins, indexed).</summary>
         public long TerminalFee { get; internal set; }
+
+        /// <summary>The highway acre the gantry stands on (it opens the junction's sheet) and the link road's last acre the terminal stands on.</summary>
+        public int Tile { get; internal set; }
+        public int TerminalTile { get; internal set; }
     }
 
     /// <summary>The petition for the paved link road (spec 023 §3.3).</summary>

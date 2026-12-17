@@ -79,7 +79,7 @@ namespace Game.Presentation.Map
         {
             foreach (TileVm tv in map.Tiles)
             {
-                string key = tv.Kind == TileKind.Hill || tv.Kind == TileKind.Scrub || tv.Kind == TileKind.Forest ? "ring" : tv.Kind == TileKind.Estate ? (tv.PlotSign ? "plotFree" : "estate") : tv.Meadow ? "meadow" : tv.Kind != TileKind.Unowned ? "" : tv.Locked ? "closed" : tv.Neighbour + ":" + tv.TubeWell + ":" + tv.Haystack;
+                string key = tv.Landmark != null ? tv.Landmark : tv.Kind == TileKind.Hill || tv.Kind == TileKind.Scrub || tv.Kind == TileKind.Forest ? "ring" : tv.Kind == TileKind.Estate ? (tv.PlotSign ? "plotFree" : "estate") : tv.Meadow ? "meadow" : tv.Kind != TileKind.Unowned ? "" : tv.Locked ? "closed" : tv.Neighbour + ":" + tv.TubeWell + ":" + tv.Haystack;
                 _valleyKey.TryGetValue(tv.Id, out string was);
                 if (key != (was ?? ""))
                 {
@@ -122,6 +122,7 @@ namespace Game.Presentation.Map
         {
             var list = new List<SpriteRenderer>();
             var pieces = new List<Piece>();
+            if (tv.Landmark != null) { list.Add(PieceOn(tv.Id, new Piece(tv.Landmark, 0f, 0f))); return list; } // the highway junction's gantry and terminal (spec 040 §3.5)
             // The ring's hills and scrub (spec 025 §3.4): a mound, or a bush and a tree; and closed land waiting for the Township is plain scrub.
             // A mound on one hill acre in three, as the valley's edge does: the render statistics showed a mound on every acre doubled the triangles.
             if (tv.Kind == TileKind.Forest)

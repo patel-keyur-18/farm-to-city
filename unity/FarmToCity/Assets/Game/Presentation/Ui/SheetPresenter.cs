@@ -125,7 +125,7 @@ namespace Game.Presentation.Ui
                 case "hut": return SpriteBank.Rendered("hut") ?? SpriteBank.Hut;
                 case "home_khaprail": case "home_khaprail_building": case "home_pucca": case "home_pucca_building": case "home_haveli": case "home_haveli_building": return SpriteBank.Rendered(icon) ?? SpriteBank.Hut; // your home's steps (US-290)
                 case "cattle_shed": return SpriteBank.Rendered("cattle_shed") ?? SpriteBank.Hut;
-                case "hand_hut": case "hand_hut_building": case "granary": case "cold_store": case "silage_pit": case "chaff_cutter": case "plot_sign": return SpriteBank.Rendered(icon) ?? SpriteBank.Hut;
+                case "hand_hut": case "hand_hut_building": case "granary": case "cold_store": case "silage_pit": case "chaff_cutter": case "plot_sign": case "highway_gantry": return SpriteBank.Rendered(icon) ?? SpriteBank.Hut;
                 case "solar_panel": return SpriteBank.Rendered("icon_solar_panel") ?? SpriteBank.Rendered(icon); // granary: your godown in town (ADR 0087)
                 case "family_house": case "family_house_building": case "flour_mill": case "flour_mill_building": case "bakery": case "bakery_building": case "dairy": case "dairy_building": case "brick_kiln": case "brick_kiln_building": case "tuition": case "tuition_building": case "restaurant": case "restaurant_building": case "kirana": case "kirana_building": return SpriteBank.Rendered(icon + "_s") ?? SpriteBank.Hut;
                 case "rice_oil_mill": case "rice_oil_mill_building": case "rice_oil_mill_1": case "rice_oil_mill_1_building": case "rice_oil_mill_2": case "rice_oil_mill_2_building":

@@ -94,6 +94,11 @@ namespace Sim.View.Tests
                     foreach (string tab in new[] { TreasurySheet.InOut, TreasurySheet.CashFlow, TreasurySheet.Has })
                         yield return Named("treasury " + r.Period + " " + tab, TreasurySheet.Statement(ctx, r.Period, tab));
             }
+            if (Sim.Core.Town.HighwayRules.Def(sim) != null && Sim.Core.Town.TownshipRules.TownReached(sim) && Sim.Core.Town.TreasuryRules.IsOpen(sim)) // the highway junction (spec 040 §3.5, US-309)
+            {
+                yield return Named("highway junction", FieldSheets.ForTile(ctx, Sim.Core.Town.HighwayRules.Def(sim).Tile));
+                yield return Named("highway terminal acre", FieldSheets.ForTile(ctx, Sim.Core.Town.HighwayRules.Def(sim).TerminalTile));
+            }
             yield return Named("forecast", ForecastView.Sheet(ctx));
             for (int i = 0; i < sim.Config.Game.Farm.Crops.Count; i++) yield return Named("crop page " + i, CropCalendar.Page(ctx, i)); // spec 020 §3.6b
             if (sim.State.People != null)
