@@ -28,7 +28,7 @@ No blocker.
 
 ## Left to the owner
 
-- An unanswered supplier strike defaults to paying 30% more, and a mill set to buy only while it pays then buys nothing: most of a season's profit.
+- **Decided (owner, 2026-12-17, A):** an unanswered supplier strike hires a second supplier for a mill (1,000 coins, no extra price) instead of paying 30% more, which stopped a mill set to buy only while it pays. To be built after the full test run.
 - Worker benefits are charged and counted for the head of a crewed business only.
 - The sheets borrow a work's whole cost; spec 040 §3.1 allows any amount up to it, as Preview 28 did not show.
 
