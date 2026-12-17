@@ -357,6 +357,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0242 | US-166 the town borrows: loans and bonds as rows on a work's sheet, grants wait while the town holds over 4 seasons of income, the first close charges part of a season, debts on the town's books |
 | 0243 | US-308 the market fee 0 to 2% on stall sales (staples free), answered by each shop's price response, never your money, and tax ceilings by council mood |
 | 0244 | Sprint 43 independent review (Opus 5.5): no blocker; a day's own loads share a truck trip, screens no longer change the state, a missing bus *Why?* that crashed, the kirana takes your mill's atta, no bus on an unbuilt road; the strike, crew benefits and part borrowing left to the owner |
+| 0245 | Sprint 44 plan check: the junction's council share 30% (3,60,000) so a bond fits the limit, *Jobs in town* built in US-164, an automatic regional grant on works of 1,00,000 or more, the vote balanced now with a stand-in competent bot, tax lines on the 4-close average, the rivals Harbans Lal, Mohan Reddy and Savitri Devi |
 
 ## Current status
 

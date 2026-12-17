@@ -1525,8 +1525,8 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 44 · 13–19 Jan 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** To do
-- **Branch:** `sprint/44-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Status:** In progress (started 2026-12-17; the plan check is done, ADR 0245: six gaps closed, option A each)
+- **Branch:** `sprint/44-highway-bonds-elections` (from `main` after PR #57, `62172d73`)
 - **Goal:** The highway tier (US-309); town bonds for you (US-163); elections and the council mood (US-164); losing, the rival chair and no-confidence (US-310).
 - **Points:** 22
 - **Specs for the owner to review:** —

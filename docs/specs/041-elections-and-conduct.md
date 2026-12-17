@@ -35,9 +35,9 @@ Approval, shares and scores are whole points, 0–100; money is `long` in 1/100 
 
 | Report card, over the last 4 closes | Points |
 | --- | --- |
-| Jobs in town (average) 85% or more / under 70% | +5 / −5 |
-| Each of house tax, business tax and market fee above its default | −3 each |
-| House and business tax both below default and no market fee | +3 |
+| *Jobs in town* (spec 036 §3.7), the average of the 4 closes, 85% or more / under 70% | +5 / −5 |
+| Each of house tax, business tax and market fee **averaging** above its default over the 4 closes (the rate each close billed at) | −3 each |
+| House and business tax both averaging below default and no market fee at any of the 4 closes | +3 |
 | Every department paid in full at all 4 closes / any one unpaid at 2 or more | +5 / −5 |
 | Each scandal this term | −8 |
 
@@ -68,7 +68,7 @@ The mood is **neutral** until the first poll and lasts until the next.
 | --- | --- | --- | --- |
 | Tax ceilings (spec 040 §3.8) | lower | today's | higher |
 | Policies at once | 2 | 3 | 4 |
-| Regional grant | | | **1,50,000** once a term, only for a capital work, lapsing at the next poll |
+| Regional grant | | | **1,50,000** once a term, paid automatically on the first town work costing 1,00,000 or more, the rest carried to the next such work, lapsing at the next poll (G14) |
 | Budget revision | a council vote (§3.10) | | |
 | Ignored petitions | become protests (§3.10) | | |
 
@@ -76,7 +76,7 @@ If more policies are running than the new mood allows, you choose which to end b
 
 ### 3.5 The rival chair (G5, US-310)
 
-Under 50, a named councillor takes the chair. **Your weakest line picks who:** the most negative of the report-card lines and approval's shortfall below 50. Ties go in the order of the table.
+Under 50, a named councillor takes the chair: **Harbans Lal** (tax-cutter, `portrait_elder_m`), **Mohan Reddy** (builder, `portrait_town_m`) or **Savitri Devi** (populist, `portrait_town_f`), one fixed person a style, in `elections.json` (G17). **Your weakest line picks who:** the most negative of the report-card lines and approval's shortfall below 50. Ties go in the order of the table.
 
 | Weakest line | Rival | Taxes (house, business, fee) | Policies | Works | Festivals |
 | --- | --- | --- | --- | --- | --- |
@@ -152,7 +152,7 @@ A reputation of 50 or below adds nothing and takes nothing. 50 or more and you h
 | `conflict` (points, fade, threshold, halve, inquiry, approval) | §3.9 |
 | `protest` (happiness, closes) | 3; 4 |
 
-**State** (next free save schema, hashed once the Town exists; one migration and fixture): next poll, the fixed share and swing awaiting a count, mood, who holds the chair and since when, the rival's last two shares, conflict score, scandals this term, regional grant left, a held grant, open protests, whether this window's revision was voted on.
+**State** (save schema 35, hashed once the Town exists; one migration and fixture; Sprint 45's conflict score, scandals, held grant and protests come with schema 36): the rates each of the last 4 closes billed at and each close's *Jobs in town* (G13, G16), next poll, the fixed share and swing awaiting a count, mood, who holds the chair and since when, the rival's last two shares, conflict score, scandals this term, regional grant left, a held grant, open protests, whether this window's revision was voted on.
 
 ## 5. Commands and events
 
@@ -242,6 +242,11 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | G10 Votes and protests | A: vote chance = approval; protests −3 happiness |
 | G11 Winning back | A: 100 − the rival's share, plus half your reputation above 50 |
 | G12 The rival's approval (from the sprint review) | A: 50 at every change of chair; under a rival it moves with happiness only |
+| G13 *Jobs in town* (2026-12-17, Sprint 44 plan check) | A: built now exactly as spec 036 §3.7 defines it, as one function; `JobsInTownTests.Counts` (spec 036 AC-14) moves from Sprint 46 to US-164, and US-104 uses it for the gate |
+| G14 The regional grant (2026-12-17) | A: automatic, on the first town work costing 1,00,000 or more (the loan's minimum), before cash and borrowing; a card line *Regional grant*; a remainder carries to the next such work; borrowing is of the cost after the grant, eligibility looks at the whole cost; lapses at the next poll; district money into the treasury, never to you |
+| G15 Balancing the vote with no Town bot yet (2026-12-17) | A: measure now with a stand-in competent bot (the Township bot forced to the Town era, with the rice mill and construction firm, answering petitions as promised) on 200 seeds, tune content if the loss rate is far over 1 in 10, and repeat with a real bot in Sprint 46. Measured first: 8 passive bot Townships, approval median 39 (17 to 83), jobs about 2%, 6 of 8 would lose |
+| G16 What a tax *above its default* means (2026-12-17) | A: the average of the rates the last 4 closes billed at, kept as a small history in the save |
+| G17 Who the rival is (2026-12-17) | A: one fixed name and existing portrait a style (§3.5) |
 
 **Choices made while writing, for your review:**
 - Approval's shortfall below 50 counts as a line when choosing the rival.

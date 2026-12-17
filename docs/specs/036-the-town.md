@@ -139,7 +139,7 @@ From the Township, every parcel has one **use**:
 | Without staff or funding | No teacher, no school (spec 023 §3.6); the Education condition scales it (spec 021) | |
 | Shown | The school's sheet: pupils, finishing this season, places left, its teachers; each with a *Why?*. A Codex card *Secondary school* | |
 
-### 3.7 Jobs in town (G6, US-104)
+### 3.7 Jobs in town (G6, US-104; built in Sprint 44 with US-164, spec 041 G13)
 
 Spec 014's employment rate becomes **Jobs in town**:
 
