@@ -184,6 +184,23 @@ namespace Sim.Core.Tests
             Assert.That(r.State.Treasury.Debts.Single().SetAside, Is.EqualTo(T(sim).Debts.Single().SetAside));
         }
 
+        // Preview 30: when the whole cost is over the limit, the largest sum the limit allows can be borrowed and the town adds the rest.
+        [Test]
+        public void BorrowWhatTheLimitAllows()
+        {
+            Simulation sim = Town(40_000); // a young town: 12,000 a season of debt at most
+            Fill(sim, 500_000);
+            long cost = UtilityRules.Cost(sim, Definitions.UtilityDef.Tower), max = TownDebtRules.MaxBorrow(sim, cost, 16);
+            Assert.That(TownDebtRules.Check(sim, cost, false, cost, 16), Is.EqualTo(RejectReason.OverDebtLimit), "the whole is over");
+            Assert.That(max, Is.GreaterThan(0).And.LessThan(cost));
+            Assert.That(TownDebtRules.Check(sim, cost, false, max, 16), Is.EqualTo(RejectReason.None));
+            Assert.That(TownDebtRules.Check(sim, cost, false, max + Coin, 16), Is.EqualTo(RejectReason.OverDebtLimit), "a coin more is over");
+            long cash = T(sim).Cash;
+            Ok(sim, new CommissionWorks(Now(sim), "water_tower", borrow: max, seasons: 16));
+            Assert.That(T(sim).Debts.Single().Borrowed, Is.EqualTo(max));
+            Assert.That(cash - T(sim).Cash, Is.EqualTo(cost - max), "the town adds the rest");
+        }
+
         // The command: borrow for the tower and pay it from the town's cash and the loan.
         [Test]
         public void Command()

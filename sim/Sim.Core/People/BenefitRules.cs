@@ -121,6 +121,14 @@ namespace Sim.Core.People
             return list;
         }
 
+        /// <summary>Everyone the employer pays: its workers and, on a crewed business, its crew (ADR 0244).</summary>
+        public static int Headcount(Simulation sim, long employer)
+        {
+            int n = Staff(sim, employer).Count;
+            if (employer != 0 && sim.State.Businesses?.Find(employer)?.Crewed is Business.CrewState crew) n += crew.Members.Count;
+            return n;
+        }
+
         /// <summary>What a season's benefits (festival bonus apart) cost the employer for each of its workers, from the flags.</summary>
         public static long SeasonCost(Simulation sim, int flags)
         {
@@ -172,7 +180,7 @@ namespace Sim.Core.People
             if (on && benefit != Benefit.Festival)
             {
                 long each = PeopleRules.RestOfSeason(sim, Cost(sim, benefit));
-                if (!Pay(sim, employer, each * Staff(sim, employer).Count, "ledger.benefits")) return CommandResult.Reject(RejectReason.InsufficientFunds);
+                if (!Pay(sim, employer, each * Headcount(sim, employer), "ledger.benefits")) return CommandResult.Reject(RejectReason.InsufficientFunds);
             }
             SetFlags(sim, employer, on ? flags | (int)benefit : flags & ~(int)benefit);
             sim.Emit(new BenefitChanged(sim.State.Clock.SimTime, employer, (int)benefit, on));
@@ -194,7 +202,7 @@ namespace Sim.Core.People
             if (Defs(sim) == null) return;
             int flags = FlagsOfEmployer(sim, employer);
             if (flags == 0) return;
-            long all = SeasonCost(sim, flags) * Staff(sim, employer).Count;
+            long all = SeasonCost(sim, flags) * Headcount(sim, employer);
             if (!Pay(sim, employer, all, "ledger.benefits"))
             {
                 SetFlags(sim, employer, flags & (int)Benefit.Festival);
@@ -224,7 +232,7 @@ namespace Sim.Core.People
             }
             if (sim.State.Businesses != null)
                 foreach (Business.Business b in sim.State.Businesses.Businesses)
-                    if (b.Status != BusinessStatus.Closed && (b.Benefits & (int)Benefit.Festival) != 0 && Pay(sim, b.Id, Cost(sim, Benefit.Festival) * Staff(sim, b.Id).Count, "ledger.festivalBonus"))
+                    if (b.Status != BusinessStatus.Closed && (b.Benefits & (int)Benefit.Festival) != 0 && Pay(sim, b.Id, Cost(sim, Benefit.Festival) * Headcount(sim, b.Id), "ledger.festivalBonus"))
                     {
                         b.FestivalPaid = sim.Period + 1;
                         paid = true;

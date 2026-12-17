@@ -90,6 +90,40 @@ namespace Sim.Core.Tests
             return sim.State.Market.Stock[wheat];
         }
 
+        // ADR 0244 (owner): an ignored supplier strike hires a mill's second supplier; any other business still pays the extra.
+        [Test]
+        public void IgnoredStrikeAtAMill()
+        {
+            Simulation sim = Uses.Town();
+            Business.Business mill = RiceMill.Open(sim);
+            PendingEvent p = EventEngineTests.Force(sim, "supplier_strike", mill.Id);
+            EventDef ev = sim.Config.Game.Events.Events[p.Def];
+            Assert.That(ev.Choices[EventRules.DefaultOf(sim, p)].Id, Is.EqualTo("second"));
+            long cash = mill.Ledger.Cash;
+            sim.AdvanceTo(p.ExpiresAt + 2 * 86_400);
+            Assert.That(sim.State.Township.Events.Waiting.Exists(x => x.Id == p.Id), Is.False, "it took its default");
+            Assert.That(EventRules.CostFactor(sim, EventEffect.Inputs, mill.Id), Is.EqualTo(Fixed.One), "no extra price");
+            Simulation other = Uses.Town();
+            Business.Business stall = ShopTests.Shop(other, "tea_stall");
+            PendingEvent q = EventEngineTests.Force(other, "supplier_strike", stall.Id);
+            Assert.That(EventRules.DefaultOf(other, q), Is.Zero, "pay the extra, as before");
+        }
+
+        // ADR 0244 (owner): benefits are charged for everyone you pay, a crew included.
+        [Test]
+        public void BenefitsCoverTheCrew()
+        {
+            Simulation sim = Uses.Town();
+            Business.Business mill = RiceMill.Open(sim);
+            int crew = mill.Crewed.Members.Count, workers = BenefitRules.Staff(sim, mill.Id).Count;
+            Assert.That(crew, Is.GreaterThan(1));
+            Assert.That(BenefitRules.Headcount(sim, mill.Id), Is.EqualTo(crew + workers));
+            long cash = mill.Ledger.Cash + mill.Ledger.Balance(Account.Overdraft);
+            Ok(sim, new SetBenefit(Now(sim), mill.Id, Benefit.Meal, true));
+            long paid = cash - (mill.Ledger.Cash + mill.Ledger.Balance(Account.Overdraft));
+            Assert.That(paid, Is.EqualTo(PeopleRules.RestOfSeason(sim, BenefitRules.Cost(sim, Benefit.Meal)) * (crew + workers)));
+        }
+
         // A hand who lapses takes their unanswered cards with them: nothing is left asking for "a former worker".
         [Test]
         public void NoCardForALapsedHand()

@@ -41,6 +41,7 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed` where it is a co
 | Each season | principal ÷ seasons, plus interest on what is still owed | interest on the whole sum; principal ÷ seasons set aside |
 | At the end | Nothing left | The whole sum paid from what was set aside |
 
+- When the whole cost is over the limit even over 16 seasons, the sheet offers one extra row, *Borrow what the limit allows*: the largest whole-coin sum that fits, over 16 seasons, the town paying the rest from its own money (ADR 0244, Preview 30).
 - Borrowing is chosen **when a work is commissioned** (`CommissionWorks`): at most the work's cost to the council; the rest from the treasury's cash. There is no borrowing without a work.
 - Principal ÷ seasons rounds down. Interest is `rate × amount owed`, rounded down, at each close.
 - The first close charges interest and principal for the part of the season left, by time; each later close a full share; a last close takes whatever is left, so no payment is ever larger than a full share plus the rounding.

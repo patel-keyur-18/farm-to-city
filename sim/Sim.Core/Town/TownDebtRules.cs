@@ -72,6 +72,20 @@ namespace Sim.Core.Town
             return rate < Fixed.Zero || seasons <= 0 ? 0 : amount / seasons + Money.MulRate(amount, rate);
         }
 
+        /// <summary>The most that can be borrowed by a loan over <paramref name="seasons"/> for a work of this cost, in whole coins: what the room under the limit allows (0 when none).</summary>
+        public static long MaxBorrow(Simulation sim, long cost, int seasons)
+        {
+            long room = Limit(sim) - DebtCost(sim);
+            if (room <= 0) return 0;
+            long lo = 0, hi = cost / Money.Coin;
+            while (lo < hi)
+            {
+                long mid = (lo + hi + 1) / 2;
+                if (NewCost(sim, false, mid * Money.Coin, seasons) <= room) lo = mid; else hi = mid - 1;
+            }
+            return lo * Money.Coin;
+        }
+
         /// <summary>The most a season's debt may cost: 30% of the regular income.</summary>
         public static long Limit(Simulation sim) { return Money.MulRate(RegularIncome(sim), Def(sim).BurdenLimit); }
 

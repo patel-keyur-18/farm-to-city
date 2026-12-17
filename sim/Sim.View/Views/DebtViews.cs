@@ -55,9 +55,36 @@ namespace Sim.View.Views
                 vm.Lines.Add(row);
             }
             foreach (int term in LoanTerms) vm.Lines.Add(Offer(ctx, workId, cost, false, term));
+            AddPartRow(ctx, vm, workId, cost, cash);
             if (cost < MarketRules.Indexed(sim, d.BondMinWork))
                 vm.Lines.Add(new LineVm(s.Get("debt.bond"), null, Why, Pay) { Icon = "scroll", Note = s.Get("debt.bondTooSmall", "min", Coins(ctx, MarketRules.Indexed(sim, d.BondMinWork))), Dim = true });
             else foreach (int term in BondTerms) vm.Lines.Add(Offer(ctx, workId, cost, true, term));
+        }
+
+        /// <summary>When the whole cost is over the limit even over the longest term: borrow what the limit allows, and the town adds the rest (Preview 30).</summary>
+        private static void AddPartRow(ViewContext ctx, SheetVm vm, string workId, long cost, long cash)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            const int seasons = 16;
+            if (TownDebtRules.Check(sim, cost, false, cost, seasons) != RejectReason.OverDebtLimit) return;
+            long part = TownDebtRules.MaxBorrow(sim, cost, seasons);
+            if (part <= 0 || TownDebtRules.Check(sim, cost, false, part, seasons) != RejectReason.None) return;
+            long rest = cost - part;
+            var line = new LineVm(s.Get("debt.partRow"), null, Why, Pay) { Icon = "coin" };
+            string label = s.Get("debt.borrow");
+            if (cash >= rest)
+            {
+                line.Note = s.Get("debt.partNote", "amount", Coins(ctx, part), "rest", Coins(ctx, rest), "cost", Coins(ctx, TownDebtRules.NewCost(sim, false, part, seasons)));
+                line.Action = ActionVm.Checked(ctx, "loan:part", label, null, ActionKind.Primary, at => new CommissionWorks(at, workId, 0, part, false, seasons));
+            }
+            else
+            {
+                line.Note = s.Get("debt.partShort", "rest", Coins(ctx, rest));
+                line.NoteTone = Tone.Warn;
+                line.Action = new ActionVm("loan:part", label, null, ActionKind.Primary, false, null, null, null);
+            }
+            vm.Lines.Add(line);
         }
 
         private static LineVm Offer(ViewContext ctx, string workId, long cost, bool bond, int term)
@@ -79,7 +106,7 @@ namespace Sim.View.Views
 
         // ---- the borrow card ----
 
-        internal static void Card(ViewContext ctx, ConfirmCardVm vm, Simulation sim, CommissionWorks c)
+        internal static void Card(ViewContext ctx, ConfirmCardVm vm, Simulation sim, Simulation after, CommissionWorks c)
         {
             var s = ctx.Strings;
             Fixed rate = TownDebtRules.Rate(sim, c.Bond);
@@ -90,6 +117,8 @@ namespace Sim.View.Views
             vm.Title = s.Get("debt.cardTitle", "work", Work(ctx, c.WorkId));
             vm.Subtitle = s.Get(c.Bond ? "debt.cardBondFrom" : "debt.cardLoanFrom");
             vm.Rows.Add(new ConfirmRowVm(s.Get("debt.cardBorrows"), Coins(ctx, c.Borrow)));
+            long adds = sim.State.Treasury.Cash - after.State.Treasury.Cash; // the work's cost less what is borrowed: from the town's own money
+            if (adds > 0) vm.Rows.Add(new ConfirmRowVm(s.Get("debt.cardAdds"), Coins(ctx, adds)));
             vm.Rows.Add(new ConfirmRowVm(s.Get("debt.cardTerm"), s.Get("debt.cardTermValue", "n", ctx.Fmt.Integer(c.Seasons), "rate", ctx.Fmt.Percent(rate), "grade", Grade(ctx, TownDebtRules.Grade(sim)))));
             if (part < Fixed.One) vm.Rows.Add(new ConfirmRowVm(s.Get("debt.cardNow"), Coins(ctx, Sim.Core.Finance.Money.MulRate(first, part))));
             vm.Rows.Add(new ConfirmRowVm(s.Get(c.Bond ? "debt.cardEach" : "debt.cardFirst"), Coins(ctx, first)));

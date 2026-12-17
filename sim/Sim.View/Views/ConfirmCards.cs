@@ -478,7 +478,7 @@ namespace Sim.View.Views
         private static void Works(ViewContext ctx, ConfirmCardVm vm, Simulation sim, Simulation after, CommissionWorks works)
         {
             var s = ctx.Strings;
-            if (works.Borrow != 0) { DebtSheet.Card(ctx, vm, sim, works); return; } // spec 040: the borrow card
+            if (works.Borrow != 0) { DebtSheet.Card(ctx, vm, sim, after, works); return; } // spec 040: the borrow card
             int lane = Sim.Core.Town.LaneRules.OfWork(sim, works.WorkId);
             if (lane >= 0) { LaneSheet.Card(ctx, vm, after, lane); return; }
             int utility = Sim.Core.Town.UtilityRules.OfWork(sim, works.WorkId);

@@ -75,6 +75,29 @@ namespace Sim.View.Tests
             Assert.That(cash.Lines.Single(l => l.Label == "Money in less money out").Value, Is.EqualTo(ViewKit2.Context(sim).Fmt.Coins(r.Closing - r.Opening + built - debts)), "the loan is not the town's earnings");
         }
 
+        // Preview 30: a young town whose whole loan is over the limit is offered what the limit allows, and the card says what the town adds.
+        [Test]
+        public void BorrowWhatTheLimitAllows()
+        {
+            Simulation sim = Town(0);
+            sim.State.Treasury.Reports.Clear();
+            for (int i = 0; i < 4; i++)
+                sim.State.Treasury.Reports.Add(new TreasuryReport { Period = i, Balances = new List<KeyValuePair<Account, long>> { new KeyValuePair<Account, long>(Account.GrantUntied, -40_000_00) }, Rows = new List<DepartmentRow>() });
+            sim.State.Treasury.Ledger.Post(Now(sim), sim.Period, "test", "test", new Posting(Account.Cash, 100_000_00), new Posting(Account.GiftsFromFounder, -100_000_00));
+            SheetVm plot = Plot(sim);
+            LineVm part = plot.Lines.Single(l => l.Label == "Borrow what the limit allows");
+            Assert.That(part.Note, Does.StartWith("borrow ").And.Contain("the town adds"));
+            ConfirmCardVm card = ConfirmCards.For(ViewKit2.Context(sim), part.Action.Create(Now(sim)));
+            Assert.That(card.Rows.Select(r => r.Label), Does.Contain("The town adds, from its own money"));
+            Assert.That(sim.Execute(part.Action.Create(Now(sim))).Accepted, Is.True);
+
+            Simulation rich = Town(0);
+            rich.State.Treasury.Reports.Clear();
+            for (int i = 0; i < 4; i++)
+                rich.State.Treasury.Reports.Add(new TreasuryReport { Period = i, Balances = new List<KeyValuePair<Account, long>> { new KeyValuePair<Account, long>(Account.GrantUntied, -400_000_00) }, Rows = new List<DepartmentRow>() });
+            Assert.That(Plot(rich).Lines.Select(l => l.Label), Has.None.EqualTo("Borrow what the limit allows"), "the whole fits: no part row");
+        }
+
         [Test]
         public void TheGrantThatWaits()
         {

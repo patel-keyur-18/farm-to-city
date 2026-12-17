@@ -1,6 +1,6 @@
 # 0244. Sprint 43 independent review
 
-- Status: Accepted (the fixes); three questions open with the owner
+- Status: Accepted (all fixes and the owner's three decisions built)
 - Date: 2026-12-16
 - Deciders: Claude (Opus 5.5 reviewer, read-only); the owner for the open questions
 - Related: specs 028, 039, 040, ADRs 0236, 0240 to 0243
@@ -26,11 +26,11 @@ No blocker.
 - **Tests:** a situation holding the sprint's screens for the every-number-has-a-*Why?* and read-only checks (it found the two faults above), and tests for each fix, the rating's boundaries, the ceiling taking effect next season, free staples and worn roads.
 - **Save fixtures:** a current-schema fixture was pinned before it was written; all are now written first.
 
-## Left to the owner
+## Decided by the owner
 
-- **Decided (owner, 2026-12-17, A):** an unanswered supplier strike hires a second supplier for a mill (1,000 coins, no extra price) instead of paying 30% more, which stopped a mill set to buy only while it pays. To be built after the full test run.
-- **Decided (owner, 2026-12-17, A):** benefits are charged for everyone you pay, a crew included (a small rice mill's four benefits cost 30,100 a season, not 4,300). To be built after the full test run.
-- **Decided (owner, 2026-12-17, A):** when a work's whole cost is over the limit, one extra row, *Borrow what the limit allows*, borrows the largest sum that fits over 16 seasons and the town adds the rest (Preview 30). To be built after the full test run and the preview's approval.
+- **Decided (owner, 2026-12-17, A):** an unanswered supplier strike hires a second supplier for a mill (1,000 coins, no extra price) instead of paying 30% more, which stopped a mill set to buy only while it pays. Built (`EventRules.DefaultOf`).
+- **Decided (owner, 2026-12-17, A):** benefits are charged for everyone you pay, a crew included (a small rice mill's four benefits cost 30,100 a season, not 4,300). Built (`EventRules.DefaultOf`).
+- **Decided (owner, 2026-12-17, A):** when a work's whole cost is over the limit, one extra row, *Borrow what the limit allows*, borrows the largest sum that fits over 16 seasons and the town adds the rest (Preview 30). Built after Preview 30's approval (`TownDebtRules.MaxBorrow`).
 
 ## Noted, not changed
 
