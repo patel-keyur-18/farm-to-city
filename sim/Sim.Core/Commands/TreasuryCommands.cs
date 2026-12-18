@@ -177,4 +177,16 @@ namespace Sim.Core.Commands
 
         protected override CommandResult ApplyAt(Simulation sim) { return Town.YourBondRules.Sell(sim, DebtId, Lots); }
     }
+
+    /// <summary>Sees the count of a poll that was held at a close: the result takes effect now (spec 041 §3.3).</summary>
+    public sealed class SeeCount : TimedCommand
+    {
+        public SeeCount(long at) : base(at) { }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = Town.ElectionRules.See(sim);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
 }

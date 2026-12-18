@@ -1,0 +1,17 @@
+{
+  "firstAfterSeasons": 1,
+  "everySeasons": 20,
+  "swing": 5,
+  "winAt": 50,
+  "neutralAt": 55,
+  "supportiveAt": 65,
+  "voteUntilHour": 13,
+  "history": 4,
+  "card": {
+    "jobsGood": 85, "jobsBad": 70, "jobsPoints": 5,
+    "taxPoints": 3, "taxBonusPoints": 3,
+    "deptsPoints": 5, "deptsBadCloses": 2,
+    "scandalPoints": 8
+  },
+  "moods": { "slots": [2, 3, 4], "grant": 150000 }
+}

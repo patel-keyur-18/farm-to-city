@@ -60,10 +60,10 @@ namespace Sim.Core.Town
             if (!TreasuryRules.IsOpen(sim)) return RejectReason.NoTreasury;
             if (!Enum.IsDefined(typeof(PolicyId), p)) return RejectReason.NotActive;
             PolicyState s = Of(sim, p);
-            if (s.Repealing && s.Status != PolicyStatus.None) return Used(sim) >= Def(sim).MaxActive ? RejectReason.SlotsFull : RejectReason.None; // changing your mind: keep it
+            if (s.Repealing && s.Status != PolicyStatus.None) return Used(sim) >= ElectionRules.Slots(sim) ? RejectReason.SlotsFull : RejectReason.None; // changing your mind: keep it
             if (Holds(s)) return RejectReason.AlreadyActive;
             if (Wait(sim, p) > 0) return RejectReason.WaitAfterRepeal;
-            if (Used(sim) >= Def(sim).MaxActive) return RejectReason.SlotsFull;
+            if (Used(sim) >= ElectionRules.Slots(sim)) return RejectReason.SlotsFull;
             if (p == PolicyId.Meals && !SchoolRules.IsOpen(sim)) return RejectReason.NeedsBuilding;
             return RejectReason.None;
         }

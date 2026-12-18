@@ -227,6 +227,12 @@ namespace Sim.Core.Commands
 
         /// <summary>More lots than a quarter of the issue (spec 040 §3.7).</summary>
         OverBondCap,
+
+        /// <summary>The code of conduct holds until the poll's close: no new works, policies, tax changes or town-paid festival (spec 041 §3.3).</summary>
+        CodeOfConduct,
+
+        /// <summary>No count waits to be seen (spec 041 §5).</summary>
+        NoCount,
         /// <summary>No such capital work in the content.</summary>
         UnknownWork,
         /// <summary>No budget window is open: the budget is set at the opening and each Spring close, revised once at Monsoon (spec 021 §3.6).</summary>
@@ -543,6 +549,8 @@ namespace Sim.Core.Commands
         {
             if (At < sim.State.Clock.SimTime) return CommandResult.Reject(RejectReason.TimeInPast);
             sim.AdvanceLive(At);
+            RejectReason conduct = Town.ElectionRules.Guard(sim, this);
+            if (conduct != RejectReason.None) return CommandResult.Reject(conduct);
             return ApplyAt(sim);
         }
 

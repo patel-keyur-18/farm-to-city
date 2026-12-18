@@ -332,4 +332,46 @@ namespace Sim.Core.Events
 
         protected override string Describe() { return "YourBondPaid " + Coupon + " " + Principal; }
     }
+
+    /// <summary>The code of conduct began: the poll is held at the close (spec 041 §3.3).</summary>
+    public sealed class ConductStarted : SimEvent
+    {
+        public long CloseAt { get; }
+        public ConductStarted(long simTime, long closeAt) : base(simTime) { CloseAt = closeAt; }
+
+        protected override string Describe() { return "ConductStarted " + CloseAt; }
+    }
+
+    /// <summary>A poll was held at the close: the share is fixed and waits to be seen (spec 041 §3.3).</summary>
+    public sealed class VoteCounted : SimEvent
+    {
+        public int Share { get; }
+        public int Result { get; }
+        public int Poll { get; }
+        public VoteCounted(long simTime, int share, int result, int poll) : base(simTime) { Share = share; Result = result; Poll = poll; }
+
+        protected override string Describe() { return "VoteCounted share=" + Share + " result=" + Result + " poll=" + Poll; }
+    }
+
+    /// <summary>The count was seen: the council's mood is set (spec 041 §3.2, §3.4).</summary>
+    public sealed class MoodSet : SimEvent
+    {
+        public int Mood { get; }
+        public int Result { get; }
+        public int Share { get; }
+        public int Ended { get; }
+        public MoodSet(long simTime, int mood, int result, int share, int ended) : base(simTime) { Mood = mood; Result = result; Share = share; Ended = ended; }
+
+        protected override string Describe() { return "MoodSet mood=" + Mood + " result=" + Result + " share=" + Share + " ended=" + Ended; }
+    }
+
+    /// <summary>The district's regional grant paid part of a work (spec 041 §3.4).</summary>
+    public sealed class WorksGrantPaid : SimEvent
+    {
+        public string WorkId { get; }
+        public long Amount { get; }
+        public WorksGrantPaid(long simTime, string workId, long amount) : base(simTime) { WorkId = workId; Amount = amount; }
+
+        protected override string Describe() { return "WorksGrantPaid " + WorkId + " " + Amount; }
+    }
 }

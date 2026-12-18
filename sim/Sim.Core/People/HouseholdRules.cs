@@ -273,6 +273,7 @@ namespace Sim.Core.People
         {
             long t = sim.State.Clock.SimTime, dayStart = t - ClockDef.SecondsPerDay, pay = OutsideDayPay(sim);
             if (Sim.Core.Town.FestivalRules.WasFestival(sim, (t - 1) / ClockDef.SecondsPerDay)) return; // the day that ended was a festival's: nobody went out to work (owner, 2026-11-20)
+            if (Sim.Core.Town.ElectionRules.IsPollDay(sim, (t - 1) / ClockDef.SecondsPerDay)) pay /= 2; // poll day: the morning went to the vote (spec 041 §3.3)
             foreach (Household x in sim.State.Citizens.Households)
                 foreach (long id in x.Members)
                 {

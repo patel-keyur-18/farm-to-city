@@ -302,12 +302,13 @@ namespace Sim.Core.Town
             BuildQuote quote = made == null ? null : ConstructionRules.Quote(sim, made.Id, BuildProject.Town, 1);
             long cost = quote != null ? quote.Total : MarketRules.Indexed(sim, work.Cost), now = sim.State.Clock.SimTime;
             TreasuryState s = State(sim);
+            long grant = ElectionRules.GrantFor(sim, cost); // spec 041 §3.4: a supportive council's regional grant pays first, before cash and borrowing
             if (borrow != 0) // spec 040 §3.1: borrowed for this work, the rest from the town's cash
             {
                 Commands.RejectReason why = TownDebtRules.Check(sim, cost, bond, borrow, seasons);
                 if (why != Commands.RejectReason.None) return why;
-                if (gift != 0 || borrow > cost) return Commands.RejectReason.InvalidArgument;
-                if (!s.Ledger.CanAfford(cost - borrow)) return Commands.RejectReason.InsufficientFunds;
+                if (gift != 0 || borrow > cost - grant) return Commands.RejectReason.InvalidArgument;
+                if (!s.Ledger.CanAfford(cost - grant - borrow)) return Commands.RejectReason.InsufficientFunds;
                 if (lots != 0) // your own lots in the same tap (spec 040 §3.7): all or nothing
                 {
                     if (!bond) return Commands.RejectReason.InvalidArgument;
@@ -321,10 +322,16 @@ namespace Sim.Core.Town
             if (gift > 0) // the one-tap top-up: no gift unless the work goes ahead
             {
                 if (gift < Def(sim).GiftMinimum) return Commands.RejectReason.BelowGiftMinimum;
-                if (!sim.State.Ledger.CanAfford(gift) || !s.Ledger.CanAfford(cost - gift)) return Commands.RejectReason.InsufficientFunds;
+                if (!sim.State.Ledger.CanAfford(gift) || !s.Ledger.CanAfford(cost - grant - gift)) return Commands.RejectReason.InsufficientFunds;
                 Give(sim, gift);
             }
-            if (!s.Ledger.CanAfford(cost)) return Commands.RejectReason.InsufficientFunds;
+            if (!s.Ledger.CanAfford(cost - grant)) return Commands.RejectReason.InsufficientFunds;
+            if (grant > 0)
+            {
+                s.Ledger.Post(now, sim.Period, "ledger.townRegionalGrant", "works:" + workId, new Posting(Account.Cash, grant), new Posting(Account.RegionalGrants, -grant));
+                ElectionRules.State(sim).GrantLeft -= grant;
+                sim.Emit(new WorksGrantPaid(now, workId, grant));
+            }
             s.Ledger.Post(now, sim.Period, "ledger.townWorks", "works:" + workId, new Posting(Account.Buildings, cost), new Posting(Account.Cash, -cost));
             s.Works.Add(new WorkRecord { WorkId = workId, Cost = cost, LifeSeasons = work.LifeSeasons, At = now });
             sim.Emit(new WorksCommissioned(now, workId, cost));
@@ -433,6 +440,7 @@ namespace Sim.Core.Town
             long now = sim.State.Clock.SimTime, closing = sim.Period - 1;
             Ledger ledger = s.Ledger;
             long opening = s.SeasonOpeningCash;
+            ElectionRules.RecordClose(sim); // spec 041 §3.1: the rates this close bills at and Jobs in town, for the report card
             TaxRules.RollRates(sim); // the bills were made at the rate in force; a rate set for the next season takes effect now (spec 022 §3.4)
 
             // 1. Income: the grants (rents and taxes were posted as they were paid; gifts when given). From the Town they wait while it is rich (spec 040 G10).
@@ -617,12 +625,13 @@ namespace Sim.Core.Town
 
         public void OnPass(Simulation sim, ItemClass pass)
         {
-            if (pass == ItemClass.Hourly) { TreasuryRules.Hourly(sim); ConstructionRules.Hourly(sim); }
+            if (pass == ItemClass.Hourly) { TreasuryRules.Hourly(sim); ConstructionRules.Hourly(sim); ElectionRules.Hourly(sim); }
             if (pass != ItemClass.Seasonal) return;
             TreasuryRules.Close(sim);
             ClinicRules.Close(sim); // spec 023 §3.10: after the treasury's close, the doctor's leaving and return
             CohortRules.AtClose(sim); // the old village's happiness and leaving
             TownLifeRules.AtClose(sim); // spec 026: the town read once (reputation, crime, inequality)
+            ElectionRules.AtClose(sim); // spec 041 §3.3: the poll, once approval is read; the share is fixed, the count waits to be seen
         }
     }
 }

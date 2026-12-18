@@ -81,6 +81,7 @@ namespace Sim.Core.Saves
             PaveRoad, RepairRoad,
             SetTruckRate, SetBusFare, SetBusRoads, CommissionWorksBorrow,
             CommissionWorksLots, BuyTownBond, SellTownBond, // spec 040 §3.7 (save schema 35)
+            SeeCount, // spec 041 §3.3 (save schema 35)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -232,6 +233,7 @@ namespace Sim.Core.Saves
                 case CommissionWorks c when c.Lots != 0: At(c, Tag.CommissionWorksLots); w.WriteString(c.WorkId); w.WriteLong(c.Borrow); w.WriteBool(c.Bond); w.WriteInt(c.Seasons); w.WriteInt(c.Lots); break;
                 case BuyTownBond c: At(c, Tag.BuyTownBond); w.WriteLong(c.DebtId); w.WriteInt(c.Lots); break;
                 case SellTownBond c: At(c, Tag.SellTownBond); w.WriteLong(c.DebtId); w.WriteInt(c.Lots); break;
+                case SeeCount c: At(c, Tag.SeeCount); break;
                 case CommissionWorks c when c.Borrow != 0: At(c, Tag.CommissionWorksBorrow); w.WriteString(c.WorkId); w.WriteLong(c.Borrow); w.WriteBool(c.Bond); w.WriteInt(c.Seasons); break;
                 case CommissionWorks c when c.Gift > 0: At(c, Tag.CommissionWorksGift); w.WriteString(c.WorkId); w.WriteLong(c.Gift); break;
                 case CommissionWorks c: At(c, Tag.CommissionWorks); w.WriteString(c.WorkId); break;
@@ -488,6 +490,7 @@ namespace Sim.Core.Saves
                 case Tag.CommissionWorksLots: return new CommissionWorks(at, r.ReadString(), 0, r.ReadLong(), r.ReadBool(), r.ReadInt(), r.ReadInt());
                 case Tag.BuyTownBond: return new BuyTownBond(at, r.ReadLong(), r.ReadInt());
                 case Tag.SellTownBond: return new SellTownBond(at, r.ReadLong(), r.ReadInt());
+                case Tag.SeeCount: return new SeeCount(at);
                 case Tag.CommissionWorksBorrow: return new CommissionWorks(at, r.ReadString(), 0, r.ReadLong(), r.ReadBool(), r.ReadInt());
                 case Tag.PostCivicJob: return new PostCivicJob(at, r.ReadInt());
                 case Tag.DismissStaff: return new DismissStaff(at, r.ReadInt());
