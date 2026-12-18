@@ -54,6 +54,8 @@ namespace Sim.Core.Tests
             Assert.That(P(sim).Pending, Is.Null);
             Assert.That(P(sim).Last.Share, Is.EqualTo(r.Share));
             Assert.That(sim.Execute(new SeeCount(Now(sim))).Reason, Is.EqualTo(RejectReason.NoCount));
+            Sim.Core.History.ChronicleEntry line = sim.State.Chronicle.Entries.Single(e => e.Kind == ChronicleKind.PollHeld);
+            Assert.That((line.A, line.B), Is.EqualTo(((long)r.Share, (long)r.Result)), "a Chronicle line for each count seen");
         }
 
         // AC-2: 49 loses the chair, 50 won (hostile), 55 neutral, 65 supportive.
@@ -110,6 +112,23 @@ namespace Sim.Core.Tests
             Assert.That(ElectionRules.Card(sim).Jobs, Is.EqualTo(-5), "average 69.75 floors to 69: under 70 costs 5");
             Closes(tax.HouseRate, tax.BusinessRate, tax.MarketRate, 70, 70, 70, 84);
             Assert.That(ElectionRules.Card(sim).Jobs, Is.EqualTo(0), "average 73.5: between the bars");
+        }
+
+        // Nobody of working age reads as no jobs line, not a perfect one; the approval before the first reading stands at its start.
+        [Test]
+        public void CardWithoutWorkers()
+        {
+            Simulation sim = Ready();
+            var s = P(sim);
+            s.History.Clear();
+            s.History.Add(new ClosePoint { House = Fixed.Zero, Business = Fixed.Zero, Market = Fixed.Zero, JobsPercent = -1 });
+            PollRecord c = ElectionRules.Card(sim);
+            Assert.That((c.JobsPercent, c.Jobs), Is.EqualTo((-1, 0)), "nothing to read, no points");
+            s.History.Add(new ClosePoint { House = Fixed.Zero, Business = Fixed.Zero, Market = Fixed.Zero, JobsPercent = 90 });
+            c = ElectionRules.Card(sim);
+            Assert.That((c.JobsPercent, c.Jobs), Is.EqualTo((90, 5)), "the closes with workers only");
+            Assert.That(TownLifeRules.Known(sim), Is.False);
+            Assert.That(c.Approval, Is.EqualTo(TownLifeRules.Def(sim).ApprovalStart), "before the first reading");
         }
 
         // The taxes: above the default on average costs 3 each; both under and no fee earns 3.
@@ -276,7 +295,10 @@ namespace Sim.Core.Tests
             P(sim).Pending = new PollRecord { Share = 52, Result = PollResult.Hostile, Close = Now(sim) };
             Ok(sim, new SeeCount(Now(sim)));
             Assert.That(P(sim).Mood, Is.EqualTo(CouncilMood.Hostile));
-            Assert.That(PolicyRules.Used(sim), Is.EqualTo(2), "the newest policy ended");
+            Assert.That(PolicyRules.Used(sim), Is.EqualTo(3), "a season to choose: nothing ends at the count");
+            Assert.That(sim.Execute(new EnactPolicy(Now(sim), PolicyId.RentControl)).Reason, Is.EqualTo(RejectReason.SlotsFull));
+            sim.AdvanceTo(TreasuryTests.NextClose(sim));
+            Assert.That(PolicyRules.Used(sim), Is.EqualTo(2), "at the close the newest ended");
             Assert.That(PolicyRules.Holds(PolicyRules.Of(sim, PolicyId.MinWage)), Is.False);
             Assert.That(PolicyRules.Holds(PolicyRules.Of(sim, PolicyId.Subsidy)), Is.True);
             Assert.That(sim.Execute(new EnactPolicy(Now(sim), PolicyId.RentControl)).Reason, Is.EqualTo(RejectReason.SlotsFull));

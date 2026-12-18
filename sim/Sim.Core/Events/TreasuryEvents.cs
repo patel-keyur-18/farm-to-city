@@ -359,10 +359,9 @@ namespace Sim.Core.Events
         public int Mood { get; }
         public int Result { get; }
         public int Share { get; }
-        public int Ended { get; }
-        public MoodSet(long simTime, int mood, int result, int share, int ended) : base(simTime) { Mood = mood; Result = result; Share = share; Ended = ended; }
+        public MoodSet(long simTime, int mood, int result, int share) : base(simTime) { Mood = mood; Result = result; Share = share; }
 
-        protected override string Describe() { return "MoodSet mood=" + Mood + " result=" + Result + " share=" + Share + " ended=" + Ended; }
+        protected override string Describe() { return "MoodSet mood=" + Mood + " result=" + Result + " share=" + Share; }
     }
 
     /// <summary>The district's regional grant paid part of a work (spec 041 §3.4).</summary>

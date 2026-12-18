@@ -28,7 +28,7 @@ namespace Sim.View.Views
             vm.Tabs = new List<ActionVm>
             {
                 ActionVm.Open("tab:taxes", s.Get("policy.tabTaxes"), new SheetRequest(TaxSheet.Kind, 0)),
-                ActionVm.Open("tab:policies", s.Get("policy.tabPolicies", "used", ctx.Fmt.Integer(PolicyRules.Used(ctx.Sim)), "max", ctx.Fmt.Integer(PolicyRules.Def(ctx.Sim).MaxActive)), new SheetRequest(Kind, 0)),
+                ActionVm.Open("tab:policies", s.Get("policy.tabPolicies", "used", ctx.Fmt.Integer(PolicyRules.Used(ctx.Sim)), "max", ctx.Fmt.Integer(ElectionRules.Slots(ctx.Sim))), new SheetRequest(Kind, 0)),
             };
         }
 
@@ -41,6 +41,8 @@ namespace Sim.View.Views
             TreasuryState st = TreasuryRules.State(sim);
             Tabs(ctx, vm, "tab:policies");
             vm.Lines.Add(new LineVm(s.Get("tax.notYours"), null) { Banner = true });
+            ElectionSheet.Conduct(ctx, vm);
+            ElectionSheet.Slots(ctx, vm);
             if (!st.PolicyTourSeen) // the first-visit note (spec 022 §3.7): once
                 vm.Lines.Add(new LineVm(s.Get("policy.tourTitle"), null) { Banner = true, Note = s.Get("policy.tour"), Action = ActionVm.Checked(ctx, "tour", s.Get("tax.tourGotIt"), null, ActionKind.Primary, at => new SeePolicyTour(at)) });
 

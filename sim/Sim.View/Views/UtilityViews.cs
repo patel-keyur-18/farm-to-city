@@ -92,9 +92,10 @@ namespace Sim.View.Views
                 vm.Actions.Add(ActionVm.Checked(ctx, "commission", s.Get(K(u, "commission")), s.Get("civic.fromTown", "amount", ctx.Fmt.Coins(cost)), ActionKind.Primary, at => new CommissionWorks(at, d.Work)));
                 return;
             }
-            long cash = sim.State.Treasury.Cash;
-            bool poor = cash < cost;
+            long cash = sim.State.Treasury.Cash, net = ElectionSheet.Net(sim, cost); // the regional grant pays first (spec 041 §3.4)
+            bool poor = cash < net;
             bool borrow = DebtSheet.Offers(sim, cost); // spec 040 §3.1: from the Town a big work offers its ways to pay
+            ElectionSheet.Conduct(ctx, vm);
             vm.Lines.Add(LineVm.Header(s.Get(K(u, "hdr"))));
             vm.Lines.Add(Row(ctx, u, "civic.cost", ctx.Fmt.Coins(cost), Cost));
             vm.Lines.Add(Row(ctx, u, "utility.upkeep", ctx.Fmt.Coins(UtilityRules.Upkeep(sim, u)), Upkeep));
@@ -113,9 +114,9 @@ namespace Sim.View.Views
             LineVm town = Row(ctx, u, "civic.cash", ctx.Fmt.Coins(cash), Cash);
             if (poor) town.NoteTone = Tone.Warn;
             vm.Lines.Add(town);
-            if (poor) vm.Lines.Add(new LineVm(s.Get("utility.poorNote", "short", ctx.Fmt.Coins(cost - cash)), null) { NoteTone = Tone.Warn });
+            if (poor) vm.Lines.Add(new LineVm(s.Get("utility.poorNote", "short", ctx.Fmt.Coins(net - cash)), null) { NoteTone = Tone.Warn });
             else vm.Lines.Add(new LineVm(s.Get("civic.townNote"), null));
-            if (borrow) DebtSheet.AddPayRows(ctx, vm, d.Work, cost, poor ? UtilityRules.TopUp(sim, cost) : 0);
+            if (borrow) DebtSheet.AddPayRows(ctx, vm, d.Work, cost, poor ? UtilityRules.TopUp(sim, net) : 0);
             else if (poor)
             {
                 long gift = UtilityRules.TopUp(sim, cost);

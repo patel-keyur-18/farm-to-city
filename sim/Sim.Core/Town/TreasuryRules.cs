@@ -509,6 +509,7 @@ namespace Sim.Core.Town
             // The policies move on: paid ones start or go on, unpaid ones pause, repealed ones end (spec 022 §3.6); an ended one leaves its budget.
             var fullyPaid = new bool[PolicyState.Count];
             for (int i = 0; i < n; i++) if (d.Lines[i].Policy >= 0) fullyPaid[d.Lines[i].Policy] = LineActive(sim, d.Lines[i]) && paid[i] >= amounts[i];
+            ElectionRules.EndExcessPolicies(sim); // spec 041 §3.4: a council that allows fewer policies ends the newest, a season after the count
             PolicyRules.AtClose(sim, fullyPaid);
             for (int i = 0; i < n; i++)
                 if ((d.Lines[i].Policy >= 0 || d.Lines[i].Utility >= 0 || d.Lines[i].RoadId != null) && s.Seen(d.Lines[i].Id) && !LineActive(sim, d.Lines[i]))

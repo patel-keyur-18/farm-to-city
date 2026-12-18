@@ -19,6 +19,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
+            ElectionSheet.Rows(ctx, vm); // spec 041: the next election, above approval
             if (!TownLifeRules.Known(sim))
             {
                 vm.Lines.Add(new LineVm(s.Get("life.notYet"), null) { Dim = true });

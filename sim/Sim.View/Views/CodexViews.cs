@@ -231,6 +231,8 @@ namespace Sim.View.Views
                     return e is TownBorrowed tb ? new[] { tb.Amount, Sim.Core.Town.TownDebtRules.Limit(sim) } : null;
                 case "creditRating": // the grade moved
                     return e is RatingChanged ? new[] { (long)Sim.Core.Town.TownDebtRules.Points(sim) } : null;
+                case "mandate": // a count seen: the share and the swing (spec 041 §3.3)
+                    return e is MoodSet ms ? new[] { (long)ms.Share, (long)Sim.Core.Town.ElectionRules.State(sim).Last.Swing } : null;
                 case "tiedGrants": // the tied part of the district's grant withheld
                     return e is GrantPaid g && g.TiedWithheld > 0 ? new[] { g.TiedWithheld, g.Untied } : null;
                 default:

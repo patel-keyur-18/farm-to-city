@@ -57,6 +57,12 @@ namespace Sim.Core.Saves
 
         /// <summary>The town's close would leave a department unpaid (spec 021 §3.11). Names no money. Needs you.</summary>
         TreasuryShort = 20,
+
+        /// <summary>The code of conduct begins: poll day (spec 041 §3.3). Information.</summary>
+        PollDay = 21,
+
+        /// <summary>A poll was held and its count waits to be seen (spec 041 §3.3). Information.</summary>
+        PollHeld = 22,
     }
 
     public enum NotifyImportance
@@ -107,7 +113,7 @@ namespace Sim.Core.Saves
         {
             if (kind <= NotifyKind.ContractLapsed) return NotifyImportance.Urgent;
             return kind == NotifyKind.HandsWork || kind == NotifyKind.AnimalSick || kind == NotifyKind.CalfBorn || kind == NotifyKind.HouseBuilt || kind == NotifyKind.HandRetired
-                || kind == NotifyKind.FamilyMovedIn || kind == NotifyKind.SchoolOpened
+                || kind == NotifyKind.FamilyMovedIn || kind == NotifyKind.SchoolOpened || kind == NotifyKind.PollDay || kind == NotifyKind.PollHeld
                 ? NotifyImportance.Information : NotifyImportance.NeedsYou;
         }
 
@@ -139,6 +145,8 @@ namespace Sim.Core.Saves
                 {
                     case CloseShortAhead _: items.Add(new AbsenceItem(at, NotifyKind.CloseShort, null)); break;
                     case TreasuryShortAhead _: items.Add(new AbsenceItem(at, NotifyKind.TreasuryShort, null)); break;
+                    case ConductStarted _: items.Add(new AbsenceItem(at, NotifyKind.PollDay, null)); break;
+                    case VoteCounted _: items.Add(new AbsenceItem(at, NotifyKind.PollHeld, null)); break;
                     case LoanPaymentMissed _: items.Add(new AbsenceItem(at, NotifyKind.LoanMissed, null)); break;
                     case FinalNotice _: items.Add(new AbsenceItem(at, NotifyKind.FinalNotice, null)); break;
                     case ContractLapsed _: items.Add(new AbsenceItem(at, NotifyKind.ContractLapsed, null)); break;

@@ -316,6 +316,7 @@ namespace Sim.View.Views
                     if (p.Status == Sim.Core.Town.PetitionStatus.Open)
                         list.Add(new AlertVm { Level = AlertLevel.Decision, Text = s.Get("alert.petition", "text", TownLifeSheet.Text(ctx, p)), Action = ActionVm.Open("petition:" + p.Id, s.Get("action.open"), new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.LifeTab)) });
             FestivalSheet.Alerts(ctx, list); // spec 026 §3.1
+            ElectionSheet.Alerts(ctx, list); // spec 041 §3.3: poll day tomorrow; the count is in
             EventSheet.Alerts(ctx, list); // spec 027: a card waits for an answer; a disaster's countdown
             ContractSheet.Alerts(ctx, list); // spec 027 §3.7: the trader has offers
             BuildingSheet.Alerts(ctx, list); // spec 025 §3.2: a build waiting for materials
@@ -808,7 +809,7 @@ namespace Sim.View.Views
             { "GiftGiven", Use.Motion }, { "WorksCommissioned", Use.Motion },
             // Spec 040 §3.1 to §3.4 (town borrowing); the away card says when the district paid for the town or held its grant back.
             { "TownBorrowed", Use.Motion }, { "TownDebtPaid", Use.StateOnly }, { "DistrictAdvanced", Use.Away }, { "TownBondRedeemed", Use.StateOnly }, { "RatingChanged", Use.StateOnly }, { "GrantWaited", Use.Away },
-            { "BudgetWindowOpened", Use.Alert }, { "BudgetSet", Use.StateOnly }, { "BudgetAccepted", Use.StateOnly }, { "TreasuryShortAhead", Use.Alert },
+            { "ConductStarted", Use.Alert }, { "VoteCounted", Use.Alert }, { "MoodSet", Use.StateOnly }, { "WorksGrantPaid", Use.StateOnly }, { "BudgetWindowOpened", Use.Alert }, { "BudgetSet", Use.StateOnly }, { "BudgetAccepted", Use.StateOnly }, { "TreasuryShortAhead", Use.Alert },
             { "TaxBilled", Use.StateOnly }, { "TaxOwed", Use.StateOnly }, { "TaxRateSet", Use.StateOnly }, { "TaxRateCapped", Use.Away },
             { "PolicyEnacted", Use.StateOnly }, { "PolicyRepealed", Use.StateOnly }, { "PolicyStarted", Use.Away }, { "PolicyPaused", Use.Away }, { "GrantWasted", Use.Away }, { "GrantOpenedShop", Use.Away },
             // Spec 019 §3.5 (the savings deposit).

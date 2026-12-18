@@ -126,7 +126,14 @@ namespace Sim.Core.Town
 
         private static ClosePoint Point(Simulation sim, long period)
         {
-            return new ClosePoint { Period = period, House = TaxRules.Rate(sim, TaxKind.House), Business = TaxRules.Rate(sim, TaxKind.Business), Market = TaxRules.Rate(sim, TaxKind.Market), JobsPercent = JobsInTownRules.Count(sim).Percent };
+            return new ClosePoint { Period = period, House = TaxRules.Rate(sim, TaxKind.House), Business = TaxRules.Rate(sim, TaxKind.Business), Market = TaxRules.Rate(sim, TaxKind.Market), JobsPercent = Jobs(sim) };
+        }
+
+        /// <summary><em>Jobs in town</em> in whole per cent, or −1 while nobody is of working age (nothing to read, so no points).</summary>
+        private static int Jobs(Simulation sim)
+        {
+            JobsCount c = JobsInTownRules.Count(sim);
+            return c.Force > 0 ? c.Percent : -1;
         }
 
         /// <summary>
@@ -140,13 +147,14 @@ namespace Sim.Core.Town
             if (points.Count == 0) points.Add(Point(sim, sim.Period));
             int n = points.Count;
             long jobs = 0;
+            int jobsN = 0;
             Fixed house = Fixed.Zero, business = Fixed.Zero, market = Fixed.Zero;
-            foreach (ClosePoint p in points) { jobs += p.JobsPercent; house += p.House; business += p.Business; market += p.Market; }
+            foreach (ClosePoint p in points) { if (p.JobsPercent >= 0) { jobs += p.JobsPercent; jobsN++; } house += p.House; business += p.Business; market += p.Market; }
             TaxDef tax = TaxRules.Def(sim);
-            var r = new PollRecord { Closes = n, JobsPercent = (int)(jobs / n), HouseAverage = house.MulRatio(1, n), BusinessAverage = business.MulRatio(1, n), MarketAverage = market.MulRatio(1, n) };
+            var r = new PollRecord { Closes = n, JobsPercent = jobsN == 0 ? -1 : (int)(jobs / jobsN), HouseAverage = house.MulRatio(1, n), BusinessAverage = business.MulRatio(1, n), MarketAverage = market.MulRatio(1, n) };
             TownLifeState life = TownLifeRules.State(sim);
-            r.Approval = life == null ? 50 : (int)life.Approval.RoundToLong();
-            r.Jobs = r.JobsPercent >= d.JobsGood ? d.JobsPoints : r.JobsPercent < d.JobsBad ? -d.JobsPoints : 0;
+            r.Approval = life == null ? 50 : TownLifeRules.Known(sim) ? (int)life.Approval.RoundToLong() : TownLifeRules.Def(sim).ApprovalStart; // before the first reading it stands at its start
+            r.Jobs = r.JobsPercent < 0 ? 0 : r.JobsPercent >= d.JobsGood ? d.JobsPoints : r.JobsPercent < d.JobsBad ? -d.JobsPoints : 0;
             r.House = house > tax.HouseRate.MulRatio(n, 1) ? -d.TaxPoints : 0;
             r.Business = business > tax.BusinessRate.MulRatio(n, 1) ? -d.TaxPoints : 0;
             r.Fee = market > tax.MarketRate.MulRatio(n, 1) ? -d.TaxPoints : 0;
@@ -219,22 +227,21 @@ namespace Sim.Core.Town
             PollRecord r = s.Pending;
             s.Pending = null;
             s.Last = r;
-            int ended = 0;
             if (r.Result != PollResult.Lost) // a lost poll hands the chair to a rival (US-310); the mood stands until then
             {
                 s.Mood = r.Result == PollResult.Hostile ? CouncilMood.Hostile : r.Result == PollResult.Neutral ? CouncilMood.Neutral : CouncilMood.Supportive;
                 s.GrantLeft = s.Mood == CouncilMood.Supportive ? MarketRules.Indexed(sim, Def(sim).Grant) : 0;
                 TaxRules.Cap(sim, s.Mood);
-                ended = EndExcessPolicies(sim);
             }
-            sim.Emit(new MoodSet(sim.State.Clock.SimTime, (int)s.Mood, (int)r.Result, r.Share, ended));
+            sim.Emit(new MoodSet(sim.State.Clock.SimTime, (int)s.Mood, (int)r.Result, r.Share));
             return RejectReason.None;
         }
 
-        /// <summary>Policies over the mood's slots end, the newest first (spec 041 §3.4); returns how many.</summary>
-        private static int EndExcessPolicies(Simulation sim)
+        /// <summary>
+        /// At the close, policies over the mood's slots end, the newest first (spec 041 §3.4, Preview 33): the count gave a season to end one yourself. A policy you repealed no longer counts.
+        /// </summary>
+        internal static void EndExcessPolicies(Simulation sim)
         {
-            int ended = 0;
             while (PolicyRules.Used(sim) > Slots(sim))
             {
                 PolicyId newest = PolicyId.Meals;
@@ -246,9 +253,7 @@ namespace Sim.Core.Town
                     if (p.EnactedPeriod >= best) { best = p.EnactedPeriod; newest = (PolicyId)i; }
                 }
                 PolicyRules.Repeal(sim, newest);
-                ended++;
             }
-            return ended;
         }
 
         // ---- the regional grant ----

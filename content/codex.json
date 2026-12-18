@@ -43,6 +43,7 @@
     { "id": "budgetPriority",     "group": "public",   "numbers": ["coins", "coins"] },
     { "id": "tiedGrants",         "group": "public",   "numbers": ["coins", "coins"] },
     { "id": "borrowing",          "group": "public",   "numbers": ["coins", "coins"] },
-    { "id": "creditRating",       "group": "public",   "numbers": ["count"] }
+    { "id": "creditRating",       "group": "public",   "numbers": ["count"] },
+    { "id": "mandate",            "group": "public",   "numbers": ["count", "count"] }
   ]
 }

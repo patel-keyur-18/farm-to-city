@@ -107,6 +107,7 @@ namespace Sim.View.Views
             }
             vm.Subtitle = s.Get("highway.subOffered", "days", ctx.Fmt.Integer(d.Days));
             long cost = HighwayRules.Cost(sim);
+            ElectionSheet.Conduct(ctx, vm);
             vm.Lines.Add(new LineVm(s.Get("highway.share"), ctx.Fmt.Coins(cost), Why, Cost));
             vm.Lines.Add(new LineVm(s.Get("highway.carting"), s.Get("highway.cartingValue", "from", now, "to", with), Why, Carting) { NoteTone = Tone.Good });
             vm.Lines.Add(new LineVm(s.Get("highway.gain"), s.Get("highway.gainValue", "amount", ctx.Fmt.Coins(HighwayRules.Gain(sim))), Why, Gain) { NoteTone = Tone.Good });
@@ -120,7 +121,7 @@ namespace Sim.View.Views
             }
             long cash = sim.State.Treasury.Cash;
             string work = d.Work;
-            if (DebtSheet.Offers(sim, cost)) DebtSheet.AddPayRows(ctx, vm, work, cost, cash < cost ? UtilityRules.TopUp(sim, cost) : 0, arg => new SheetRequest("Tile", tile, arg));
+            if (DebtSheet.Offers(sim, cost)) DebtSheet.AddPayRows(ctx, vm, work, cost, cash < ElectionSheet.Net(sim, cost) ? UtilityRules.TopUp(sim, ElectionSheet.Net(sim, cost)) : 0, arg => new SheetRequest("Tile", tile, arg));
             else vm.Actions.Add(ActionVm.Checked(ctx, "commission", s.Get("debt.build"), s.Get("civic.fromTown", "amount", ctx.Fmt.Coins(cost)), ActionKind.Primary, at => new CommissionWorks(at, work)));
             vm.Lines.Add(new LineVm(s.Get("highway.note"), null));
             return true;

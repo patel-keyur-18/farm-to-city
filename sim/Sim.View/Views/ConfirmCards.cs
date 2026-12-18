@@ -45,7 +45,7 @@ namespace Sim.View.Views
                 typeof(SetBorewellAcres), typeof(SetBusiness), typeof(SetBuyGreenFodder), typeof(SetKeepHeifers), typeof(SetHireOut), typeof(SetDietPlan), typeof(SetEatFromStore), typeof(SetLabourSplit),
                 typeof(SetLongDays), typeof(SetMillShare), typeof(SetTruckRate), typeof(SetBusFare), typeof(SetBusRoads), typeof(LetToSell), typeof(SetBuyOnlyIfPays), typeof(SetMustardGrain), typeof(SetMaintenance), typeof(SetMix), typeof(SetPumpAcres), typeof(SetShop), typeof(SetStallGoods), typeof(SetTerms), typeof(SetManagerTarget), typeof(CancelBusinessSale), typeof(AcceptDeal), typeof(DeclineDeal), typeof(SetBenefit), typeof(SetTuitionFee), typeof(SetDish), typeof(SetStandingOrder), typeof(SetKhata), typeof(SetKhataLimit), typeof(CutOffHousehold),
                 typeof(SetWorkHours), typeof(ClearStandingOrder), typeof(UnzoneParcel), typeof(PutCash), typeof(TakeCash), typeof(CheckReference), typeof(Interview), typeof(PostJob),
-                typeof(RepayLoan), typeof(DepositSavings), typeof(WithdrawSavings), typeof(CoverFromSavings), typeof(TakeBackSavingsCover), typeof(LetGodown), typeof(RunBusinessYourself), typeof(KeepRunningYourself), typeof(SetSupplyMode), typeof(SetSupplyCap), typeof(AnswerHrEvent), typeof(AnswerFamilyRequest), typeof(RenewLease), typeof(PostCivicJob), typeof(DismissStaff), typeof(SetBudget), typeof(AcceptBudget), typeof(SetTaxRate), typeof(UndoTaxRate), typeof(SeeTaxTour), typeof(SeePolicyTour), typeof(SeeChapter),
+                typeof(RepayLoan), typeof(DepositSavings), typeof(WithdrawSavings), typeof(CoverFromSavings), typeof(TakeBackSavingsCover), typeof(LetGodown), typeof(RunBusinessYourself), typeof(KeepRunningYourself), typeof(SetSupplyMode), typeof(SetSupplyCap), typeof(AnswerHrEvent), typeof(AnswerFamilyRequest), typeof(RenewLease), typeof(PostCivicJob), typeof(DismissStaff), typeof(SetBudget), typeof(AcceptBudget), typeof(SetTaxRate), typeof(UndoTaxRate), typeof(SeeCount), typeof(SeeTaxTour), typeof(SeePolicyTour), typeof(SeeChapter),
                 typeof(CompleteStep), typeof(SkipFirstSession), typeof(FindCodexCards), typeof(ReadCodexCard), typeof(HearAdvisors), typeof(SetCropInsurance), typeof(SetPropertyInsurance), typeof(SetBusinessInsurance),
                 typeof(NarrowTownPlan), // free and undone by widening again
                 typeof(NameTown), typeof(Rename), typeof(Marry), typeof(NotYet), typeof(SetWantChild), typeof(NameChild), typeof(SetFamilyWork), typeof(AnswerMatch)); // the naming card is its own confirm: a rename shows its price on its button (spec 034 §3.1), a wedding card its cost (spec 035 §3.2, §3.6); a switch or a work choice is undone by tapping again
@@ -148,7 +148,7 @@ namespace Sim.View.Views
             else if (c is SetHouseLayout convert) FlatViews.ConvertCard(ctx, vm, after, convert);
             else if (c is UpgradeHome && Sim.Core.Farm.HomeRules.Next(sim) is HomeStepDef haveli && haveli.IsProject) // the haveli: materials and masons like any build
                 BuildingSheet.CardRows(ctx, vm, Sim.Core.Farm.HomeRules.Quote(sim, haveli).Build, "build.cardNowYours", "build.cardAfterYours", sim.State.Ledger.Cash, after.State.Ledger.Cash);
-            else if (c is CommissionWorks works) Works(ctx, vm, sim, after, works);
+            else if (c is CommissionWorks works) { Works(ctx, vm, sim, after, works); GrantRow(ctx, vm, sim, works); }
             else if (c is EnactPolicy enact) Enacting(ctx, vm, sim, after, enact);
             else if (c is PetitionRoad || c is BuildClinic || c is BuildDoctorQuarters) Road(ctx, vm, cash, taken, after, newest, name);
             else if (c is AnswerPetition) Declining(ctx, vm);
@@ -221,6 +221,22 @@ namespace Sim.View.Views
             if (c is BuyTownBond gb) vm.GoLabel = s.Get("bond.buyGo", "lots", YourBondSheet.LotsText(ctx, gb.Lots), "amount", ctx.Fmt.Coins(-cash));
             if (c is SellTownBond) vm.GoLabel = s.Get("bond.sellGo", "amount", ctx.Fmt.Coins(cash));
             return vm;
+        }
+
+        /// <summary>The regional grant that pays part of a work (spec 041 §3.4): a row at the top of its card, before what the town's own money pays.</summary>
+        private static void GrantRow(ViewContext ctx, ConfirmCardVm vm, Simulation sim, CommissionWorks works)
+        {
+            long grant = Sim.Core.Town.ElectionRules.GrantFor(sim, WorkCost(sim, works.WorkId));
+            if (grant > 0) vm.Rows.Insert(0, new ConfirmRowVm(ctx.Strings.Get("confirm.CommissionWorks.grant"), "− " + ctx.Fmt.Coins(grant)));
+        }
+
+        /// <summary>What a work costs the town at today's prices, with the materials and masons of a build (spec 025 §3.2).</summary>
+        private static long WorkCost(Simulation sim, string workId)
+        {
+            Sim.Core.Definitions.BuildKindDef made = Sim.Core.Town.ConstructionRules.On(sim) && Sim.Core.Town.LaneRules.OfWork(sim, workId) < 0 ? Sim.Core.Town.ConstructionRules.Def(sim).KindOfWork(workId) : null;
+            if (made != null) return Sim.Core.Town.ConstructionRules.Quote(sim, made.Id, Sim.Core.Town.BuildProject.Town, 1).Total;
+            foreach (Sim.Core.Definitions.TownWorkDef w in Sim.Core.Town.TreasuryRules.Def(sim).Works) if (w.Id == workId) return Sim.Core.Market.MarketRules.Indexed(sim, w.Cost);
+            return 0;
         }
 
         /// <summary>A forward contract (spec 027 §3.7): the crop and quantity, the fixed price beside the expected one, when it is delivered. Nothing is paid now.</summary>

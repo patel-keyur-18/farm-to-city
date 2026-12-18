@@ -149,6 +149,7 @@ Spec 014's employment rate becomes **Jobs in town**:
 - **The labour force:** adults 18–59, less family members set to *At home* (spec 035) and pupils.
 - **A town job:** a hand; a worker or manager at any business in the town, yours or a newcomer's; the family on your fields (*Our fields*); a council post held by a citizen; a district post in the town (the doctor, the teachers).
 - **Not a town job:** outside work and day labour.
+- **As built in Sprint 44 (ADR 0250):** the function is `JobsInTownRules.Count`. Council and district posts (other than the doctor, when a citizen) are held by the old village's people, an aggregate, so they are shown and **not counted**. Builders' tenants are counted. While nobody is of working age there is no figure (the report card gives no points).
 - **Shown:** the Town sheet's row and *Becoming a Town*'s row; its *Why?* lists jobs by kind, the people still looking, and what would add jobs with the town's numbers ("A rice and oil mill would employ 6 to 20").
 
 ### 3.8 The Town gate (G6, US-104)

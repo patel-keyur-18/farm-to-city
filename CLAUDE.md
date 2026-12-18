@@ -362,6 +362,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0247 | US-163 plan check: a sale pays 95% of face plus the coupon earned since the last close; a *Your lots* choice on the issue row (`CommissionWorks.Lots`); the archetype bots never buy lots, a scripted buyer in `GateTests` covers them |
 | 0248 | US-163 your lots as built: `YourBondRules`, lots of 10,000 and at most 25% in a bond's first season, `TownBondsHeld` at face and `InterestOnTownBonds` (schema 35), `CommissionWorks.Lots`, a sale pays 95% plus the coupon earned, the lots sheet, cards and Whys, found in the Editor: a chip with debt id 0 |
 | 0249 | US-164 plan check: the report card averages the closes since the Town (up to 4); the election rows are a section on the treasury's *Town life* tab beside approval |
+| 0250 | US-164 as built: polls at the first close a season after the Town then every 20 seasons, the card and a seeded swing fixed at the close and applied when you see the count, the code of conduct on poll day, election day a half-holiday until 13:00 (owner), the mood's slots, ceilings and a regional grant paid first on a big work, *Jobs in town*, a Chronicle line and the Codex card *A mandate* |
 
 ## Current status
 

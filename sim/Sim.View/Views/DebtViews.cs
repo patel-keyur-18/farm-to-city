@@ -49,14 +49,15 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             BorrowingDef d = TownDebtRules.Def(sim);
-            long cash = sim.State.Treasury.Cash;
+            long cash = sim.State.Treasury.Cash, grant = ElectionRules.GrantFor(sim, cost), need = cost - grant; // the regional grant pays first (spec 041 §3.4)
             vm.Lines.Add(LineVm.Header(s.Get("debt.howToPay")));
-            var town = new LineVm(s.Get("debt.townMoney"), null) { Icon = "coin", Note = cash >= cost ? s.Get("debt.townHas", "cash", Coins(ctx, cash)) : s.Get("debt.townShort", "short", Coins(ctx, cost - cash)) };
-            town.Action = cash >= cost
+            if (grant > 0) vm.Lines.Add(new LineVm(s.Get("debt.grant"), Coins(ctx, grant), ElectionSheet.GrantWhy) { Icon = "coin", Note = s.Get("debt.grantNote") });
+            var town = new LineVm(s.Get("debt.townMoney"), null) { Icon = "coin", Note = cash >= need ? s.Get("debt.townHas", "cash", Coins(ctx, cash)) : s.Get("debt.townShort", "short", Coins(ctx, need - cash)) };
+            town.Action = cash >= need
                 ? ActionVm.Checked(ctx, "commission", s.Get("debt.build"), null, ActionKind.Primary, at => new CommissionWorks(at, workId))
                 : new ActionVm("commission", s.Get("debt.build"), null, ActionKind.Primary, false, null, null, null); // the note says by how much
             vm.Lines.Add(town);
-            if (cash < cost && gift > 0)
+            if (cash < need && gift > 0)
             {
                 var row = new LineVm(s.Get("debt.yourGift"), null) { Icon = "coin", Note = s.Get("utility.giveAndBuild", "gift", Coins(ctx, gift)) };
                 row.Action = ActionVm.Checked(ctx, "give", s.Get("debt.build"), null, ActionKind.Secondary, at => new CommissionWorks(at, workId, gift));
@@ -69,7 +70,7 @@ namespace Sim.View.Views
             else
             {
                 var chooser = new SheetVm(); // drawn under the bond rows (Preview 32), but the rows need what it chose
-                int lots = lotsAt == null ? 0 : YourBondSheet.IssueChoice(ctx, chooser, cost, lotsAt);
+                int lots = lotsAt == null ? 0 : YourBondSheet.IssueChoice(ctx, chooser, need, lotsAt);
                 foreach (int term in BondTerms) vm.Lines.Add(Offer(ctx, workId, cost, true, term, lots));
                 vm.Lines.AddRange(chooser.Lines);
             }
@@ -81,10 +82,11 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             const int seasons = 16;
-            if (TownDebtRules.Check(sim, cost, false, cost, seasons) != RejectReason.OverDebtLimit) return;
-            long part = TownDebtRules.MaxBorrow(sim, cost, seasons);
+            long need = cost - ElectionRules.GrantFor(sim, cost); // what the regional grant leaves (spec 041 §3.4)
+            if (TownDebtRules.Check(sim, cost, false, need, seasons) != RejectReason.OverDebtLimit) return;
+            long part = TownDebtRules.MaxBorrow(sim, need, seasons);
             if (part <= 0 || TownDebtRules.Check(sim, cost, false, part, seasons) != RejectReason.None) return;
-            long rest = cost - part;
+            long rest = need - part;
             var line = new LineVm(s.Get("debt.partRow"), null, Why, Pay) { Icon = "coin" };
             string label = s.Get("debt.borrow");
             if (cash >= rest)
@@ -105,15 +107,16 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            RejectReason why = TownDebtRules.Check(sim, cost, bond, cost, term);
-            long first = TownDebtRules.NewCost(sim, bond, cost, term);
+            long amount = cost - ElectionRules.GrantFor(sim, cost); // the regional grant pays first, and the rest is borrowed (spec 041 §3.4)
+            RejectReason why = TownDebtRules.Check(sim, cost, bond, amount, term);
+            long first = TownDebtRules.NewCost(sim, bond, amount, term);
             var line = new LineVm(s.Get(bond ? "debt.bondTerm" : "debt.loanTerm", "n", ctx.Fmt.Integer(term)), null, Why, Pay) { Icon = bond ? "scroll" : "coin" };
             line.Note = why == RejectReason.OverDebtLimit ? s.Get("debt.overLimit", "cost", Coins(ctx, first), "limit", Coins(ctx, TownDebtRules.Limit(sim)))
                 : why == RejectReason.None ? s.Get(bond ? "debt.bondCost" : "debt.loanCost", "cost", Coins(ctx, first)) : ctx.Reject(why);
             if (why != RejectReason.None) line.NoteTone = Tone.Warn;
             string label = s.Get(bond ? "debt.issue" : "debt.borrow");
             line.Action = why == RejectReason.None
-                ? ActionVm.Checked(ctx, (bond ? "bond:" : "loan:") + term, label, null, ActionKind.Primary, at => new CommissionWorks(at, workId, 0, cost, bond, term, bond ? lots : 0))
+                ? ActionVm.Checked(ctx, (bond ? "bond:" : "loan:") + term, label, null, ActionKind.Primary, at => new CommissionWorks(at, workId, 0, amount, bond, term, bond ? lots : 0))
                 : new ActionVm((bond ? "bond:" : "loan:") + term, label, null, ActionKind.Primary, false, null, null, null); // the note says why
             return line;
         }

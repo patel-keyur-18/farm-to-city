@@ -153,6 +153,9 @@ namespace Sim.Core.History
                 case HomeUpgraded x:
                     Add(sim, ChronicleKind.HomeBuilt, x.SimTime, x.Step);
                     break;
+                case MoodSet x:
+                    Add(sim, ChronicleKind.PollHeld, x.SimTime, x.Share, x.Result);
+                    break;
                 case FamilyMovedIn x:
                     if (YourFlats(sim, x.HouseId)) Add(sim, ChronicleKind.FirstFlats, x.SimTime);
                     break;

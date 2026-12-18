@@ -70,7 +70,7 @@ namespace Sim.View.Tests
             sim.State.Guidance.Skipped = true;
             GameDefs g = sim.Config.Game;
             long t = T(sim);
-            Assert.That(g.Codex.Cards.Count, Is.EqualTo(31));
+            Assert.That(g.Codex.Cards.Count, Is.EqualTo(32));
             Assert.That(CodexWatch.Observe(sim, new SimEvent[] { new HourStarted(t) }), Is.Empty, "nothing without its moment");
 
             // Farming.
@@ -167,8 +167,11 @@ namespace Sim.View.Tests
             Assert.That(CodexWatch.Observe(sim, new SimEvent[] { new GrantPaid(t, 10_400_00, 5_200_00, 0) }).Any(x => x.Id == "tiedGrants"), Is.False, "a tied grant that was paid teaches nothing");
             Sim.Core.Town.TreasuryReport last = sim.State.Treasury.Reports.Last();
             Finds(sim, "budgetPriority", new SimEvent[] { new DepartmentUnpaid(t, 0, 2_000_00) }, new[] { 2_000_00L, last.Rows[0].Needs });
+            sim.State.Township.Politics.Last = new Sim.Core.Town.PollRecord { Share = 58, Swing = 3 };
+            Finds(sim, "mandate", new SimEvent[] { new MoodSet(t, 1, 2, 58) }, new[] { 58L, 3L }); // the count seen: the share and the swing (spec 041)
+            Assert.That(CodexWatch.Observe(sim, new SimEvent[] { new HourStarted(t) }).Any(x => x.Id == "mandate"), Is.False);
             ViewContext ctx = ViewKit2.Context(sim);
-            foreach (string id in new[] { "publicMoney", "budgetPriority", "tiedGrants" })
+            foreach (string id in new[] { "publicMoney", "budgetPriority", "tiedGrants", "mandate" })
             {
                 WhyVm card = CodexSheet.Card(ctx, sim.Config.Game.Codex.IndexOf(id));
                 Assert.That(card.Rows.Select(r => r.Label), Has.None.Contains("{"), id);
@@ -199,7 +202,7 @@ namespace Sim.View.Tests
             Assert.That(sim.Execute(new FindCodexCards(t, new[] { new CodexFind("nope", new long[0]) })).Reason, Is.EqualTo(RejectReason.UnknownCodexCard));
 
             SheetVm codex = CodexSheet.Build(ctx);
-            Assert.That(codex.Subtitle, Is.EqualTo("3 of 31 ideas found"));
+            Assert.That(codex.Subtitle, Is.EqualTo("3 of 32 ideas found"));
             Assert.That(codex.Lines.Where(l => !l.IsHeader).Select(l => l.Label + "|" + l.Tag), Is.EqualTo(new[] { "Credit score|New", "Inflation|New", "Employer reputation|New" }));
             Assert.That(codex.Lines.Where(l => l.IsHeader).Select(l => l.Label), Is.EqualTo(new[] { "Money", "People" }), "unfound groups hidden");
             int inflation = sim.Config.Game.Codex.IndexOf("inflation");

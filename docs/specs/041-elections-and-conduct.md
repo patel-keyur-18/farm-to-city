@@ -63,6 +63,8 @@ The mood is **neutral** until the first poll and lasts until the next.
 - **Election day is a half-day holiday (owner, 2026-12-18, G20).** Poll day is the day the code of conduct holds, the last day of the season. Everyone who works takes the morning to vote: from 00:00 until **13:00** (work starts at 7:00, so 7:00 to 13:00 is lost) nothing is worked, then work resumes to its usual end (19:00). The stalls (the vegetable stall, the tea stall, the sweet shop) and the village grocer stay open all day, and the cattle are fed and milked, as on a festival (ADR 0147 §8). In the sim, the festival's rest hooks run for those hours (`FestivalRules.Resting`, `ClosedForFestival`): hands, hired labourers and your family on the fields take no order and pick nothing; your day labour and outside work earn half that day; every business that is not a stall makes nothing and its morning batch is not made. Wages and rents already due are not cut, ready crops wait. It does not touch the count. On the map people walk to the council hall from 7:00 and back to work after 13:00.
 - At the close the **share is fixed**. The count is a card at your next visit; the result takes effect when you see it. Nothing is applied while you are away.
 
+**As built (ADR 0250):** polls fall at the first season boundary at least one season after the Town forms; poll day is the season's last day; a policy over a hostile council's slots ends at the next close, newest first (a season to choose); a lost share is recorded and the mood stands until US-310's rival chair.
+
 ### 3.4 What a mood gives (G4)
 
 | | Hostile | Neutral | Supportive |

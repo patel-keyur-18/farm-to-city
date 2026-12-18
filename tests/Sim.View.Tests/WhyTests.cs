@@ -84,6 +84,8 @@ namespace Sim.View.Tests
             {
                 yield return Named("treasury", TreasurySheet.Build(ctx));
                 yield return Named("treasury budget", TreasurySheet.Build(ctx, TreasurySheet.BudgetTab));
+                yield return Named("treasury life", TreasurySheet.Build(ctx, TreasurySheet.LifeTab)); // spec 041: the next election, above approval
+                if (Sim.Core.Town.ElectionRules.State(sim)?.Pending != null) yield return Named("count", ElectionSheet.Count(ctx)); // the poll's count, line by line
                 if (Sim.Core.Town.TownDebtRules.On(sim)) yield return Named("treasury debt", TreasurySheet.Build(ctx, TreasurySheet.DebtTab));
                 yield return Named("treasury budget set", TreasurySheet.BudgetSet(ctx, 0));
                 yield return Named("taxes", TaxSheet.Build(ctx));

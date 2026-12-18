@@ -1142,7 +1142,7 @@ namespace Sim.View.Views
             Building home = sim.State.Land.Buildings.Find(b => b.Id == s.Family.HomeId);
             if (home == null) return;
             IndoorsDef indoors = ctx.Ui.Indoors;
-            bool fest = Crowd(ctx, map), festDay = Sim.Core.Town.FestivalRules.IsDay(sim);
+            bool fest = Crowd(ctx, map), festDay = Holiday(ctx, map);
             Sim.Core.People.Citizen grown = null, child = null;
             int k = 0;
             foreach (Sim.Core.People.Citizen c in Sim.Core.People.FamilyRules.Members(sim))
@@ -1224,7 +1224,19 @@ namespace Sim.View.Views
 
         private static bool FestivalHours(ViewContext ctx, MapVm map)
         {
-            return Sim.Core.Town.FestivalRules.IsDay(ctx.Sim) && map.SecondOfDay >= 7 * 3600 && map.SecondOfDay < 22 * 3600;
+            return (Sim.Core.Town.FestivalRules.IsDay(ctx.Sim) && map.SecondOfDay >= 7 * 3600 && map.SecondOfDay < 22 * 3600) || Voting(ctx, map);
+        }
+
+        /// <summary>Poll day's voting morning, 7:00 to 13:00 (spec 041 §3.3, G20): the people who work gather at the council hall to vote.</summary>
+        private static bool Voting(ViewContext ctx, MapVm map)
+        {
+            return Sim.Core.Town.ElectionRules.Conduct(ctx.Sim) && map.SecondOfDay >= 7 * 3600 && map.SecondOfDay < Sim.Core.Town.ElectionRules.Def(ctx.Sim).VoteUntilHour * 3600L;
+        }
+
+        /// <summary>A festival's day, or poll day's voting morning: nobody works the fields.</summary>
+        private static bool Holiday(ViewContext ctx, MapVm map)
+        {
+            return Sim.Core.Town.FestivalRules.IsDay(ctx.Sim) || (Sim.Core.Town.ElectionRules.Conduct(ctx.Sim) && map.SecondOfDay < Sim.Core.Town.ElectionRules.Def(ctx.Sim).VoteUntilHour * 3600L);
         }
 
         /// <summary>The citizen works a stall that is open now: he is drawn at it, not in the crowd.</summary>
@@ -1247,7 +1259,7 @@ namespace Sim.View.Views
         {
             if (!Crowd(ctx, map)) return;
             Simulation sim = ctx.Sim;
-            int venue = Sim.Core.Town.FestivalRules.Tile(sim, Sim.Core.Town.TownLifeRules.State(sim).FestivalVenue);
+            int venue = Sim.Core.Town.FestivalRules.IsDay(sim) ? Sim.Core.Town.FestivalRules.Tile(sim, Sim.Core.Town.TownLifeRules.State(sim).FestivalVenue) : Sim.Core.Town.CivicRules.Def(sim, Sim.Core.Definitions.CivicDef.Hall).Tile; // the vote is at the council hall
             var crowd = new List<PersonVm>();
             foreach (PersonVm p in map.People)
             {
@@ -1459,7 +1471,7 @@ namespace Sim.View.Views
             if (sim.State.Citizens != null)
                 foreach (Sim.Core.People.Citizen c in Sim.Core.People.PeopleRules.TownLabourers(sim))
                 {
-                    if (!c.Labouring(ctx.Now) || Sim.Core.Town.FestivalRules.IsDay(sim)) continue; // a festival's day: they rest, in the crowd as one of your people
+                    if (!c.Labouring(ctx.Now) || Holiday(ctx, map)) continue; // a festival's day: they rest, in the crowd as one of your people
                     if (workersIn) continue; // in their own house till it passes
                     Building house = HomeOfCitizen(sim, c);
                     if (house == null) continue;
@@ -1471,7 +1483,7 @@ namespace Sim.View.Views
                 }
             foreach (Sim.Core.People.Neighbour n in p.Roster)
             {
-                if (!n.Hired || Sim.Core.Town.FestivalRules.IsDay(sim)) continue; // a festival's day: the neighbours hired for the day rest too
+                if (!n.Hired || Holiday(ctx, map)) continue; // a festival's day: the neighbours hired for the day rest too
                 if (MapIndoors.FrostMorning(d, map.Weather, map.Hour)) break; // they come once the frost lifts
                 var vm = new PersonVm { Key = "labourer:" + n.Id, Kind = PersonKind.Labourer, Female = sim.Config.Game.People.Names[n.Name].Female, HomeTile = frontYard };
                 if (workersIn) // a storm or the heat: they shelter by the front of your home, beside its door (spec 034 §3.4, owner 2026-12-05)

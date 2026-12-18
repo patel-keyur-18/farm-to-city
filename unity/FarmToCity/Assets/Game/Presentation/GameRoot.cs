@@ -550,6 +550,7 @@ namespace Game.Presentation
                 case "Citizen": _sheet.Show(CitizenSheet.Build(_ctx, r.Id), refreshOnly); break;
                 case "Departed": _sheet.Show(CitizenSheet.Departed(_ctx, r.Id), refreshOnly); break;
                 case "Tile": _ctx.PayLots = YourBondSheet.LotsIn(r.Arg); _sheet.Show(FieldSheets.ForTile(_ctx, (int)r.Id), refreshOnly); break; // lots:N chosen on a bond's issue row (spec 040 §3.7)
+                case ElectionSheet.Kind: _sheet.Show(ElectionSheet.Count(_ctx), refreshOnly); break; // spec 041 §3.3: the count of a poll
                 case YourBondSheet.Kind:
                     if (global::Sim.Core.Town.YourBondRules.Find(Sim, r.Id) == null) { _sheet.Close(); break; } // the bond matured
                     _sheet.Show(YourBondSheet.Build(_ctx, r.Id, r.Arg), refreshOnly);

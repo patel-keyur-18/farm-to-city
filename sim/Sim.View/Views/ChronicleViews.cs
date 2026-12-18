@@ -55,6 +55,7 @@ namespace Sim.View.Views
                 case ChronicleKind.PetitionKept: return s.Get(key, "topic", s.Get("chronicle.topic." + e.B));
                 case ChronicleKind.Story: return StoryWords.Line(ctx, e.A, e.B, e.Id);
                 case ChronicleKind.HomeBuilt: return s.Get(key, "home", s.Get("home.short." + (int)e.A));
+                case ChronicleKind.PollHeld: return s.Get(key + "." + (Sim.Core.Town.PollResult)e.B, "share", ctx.Fmt.Integer(e.A));
                 case ChronicleKind.FounderWedding:
                 case ChronicleKind.FamilyBirth:
                 case ChronicleKind.FamilyWedding:
