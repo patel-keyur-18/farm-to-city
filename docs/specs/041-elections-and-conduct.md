@@ -60,6 +60,7 @@ The mood is **neutral** until the first poll and lasts until the next.
 - The **first poll** is the first close at least one season after the Town forms; then every **20 seasons** (5 game years). The date is always on the Town sheet.
 - From 00:00 of the day before, the **code of conduct** holds until the close: no new town works (paid or gifted), no policy enacted or repealed, no tax change, no town-paid festival. Each refused button says so. Your farm and businesses carry on.
 - An alert and a notification warn at its start.
+- **Election day is a half-day holiday (owner, 2026-12-18, G20).** Poll day is the day the code of conduct holds, the last day of the season. Everyone who works takes the morning to vote: from 00:00 until **13:00** (work starts at 7:00, so 7:00 to 13:00 is lost) nothing is worked, then work resumes to its usual end (19:00). The stalls (the vegetable stall, the tea stall, the sweet shop) and the village grocer stay open all day, and the cattle are fed and milked, as on a festival (ADR 0147 §8). In the sim, the festival's rest hooks run for those hours (`FestivalRules.Resting`, `ClosedForFestival`): hands, hired labourers and your family on the fields take no order and pick nothing; your day labour and outside work earn half that day; every business that is not a stall makes nothing and its morning batch is not made. Wages and rents already due are not cut, ready crops wait. It does not touch the count. On the map people walk to the council hall from 7:00 and back to work after 13:00.
 - At the close the **share is fixed**. The count is a card at your next visit; the result takes effect when you see it. Nothing is applied while you are away.
 
 ### 3.4 What a mood gives (G4)
@@ -195,7 +196,8 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 - **Greyed chair buttons** name the holder.
 - **Works and widening cards** show your share and the score added; the tender is rows of your bids.
 - **Chronicle:** polls won and lost, the chair regained, a scandal. **Codex:** *A mandate*, *In opposition*, *Conflict of interest*, *Tenders*.
-- **Map:** a protest is people standing at the council hall (existing pictures).
+- **Map:** a protest is people standing at the council hall (existing pictures); on poll day, from 7:00 to 13:00, people gather there to vote.
+
 - Every number has a *Why?*.
 
 ## 8. Acceptance criteria
@@ -216,6 +218,7 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | AC-12 | An old save loads with no poll set until its Town; a mid-term town saves, loads and replays to the same hash | `MigrationTests`, `PollTests.SaveRoundTrip` |
 | AC-13 | On 200 seeds: a competent bot loses at most about 1 poll in 10; a favour-myself bot loses more often and is at most 20% richer than a fair one; a bot that always loses still sees every plan work built; no money loop through tenders | `GateTests.Elections` (Balance) |
 | AC-14 | Every number has a *Why?*; every sheet and card is clean at 80, 100 and 125% text | `WhyTests`, `SheetLayoutCheck` |
+| AC-15 | On poll day nothing is worked before 13:00 except at the stalls (hands, labourers, your day labour, every other business) and work resumes at 13:00; wages and rents are not cut; a 72 h absence over poll day gives the same state | `PollTests.VotingMorning`, `PollTests.Away` |
 
 ## 9. Balancing hooks
 
@@ -248,6 +251,7 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | G16 What a tax *above its default* means (2026-12-17) | A: the average of the rates the last 4 closes billed at, kept as a small history in the save |
 | G17 Who the rival is (2026-12-17) | A: one fixed name and existing portrait a style (§3.5) |
 | G18 The card's window at the first poll (2026-12-18, US-164 plan check) | A: the closes since the Town, up to 4, for *Jobs in town* and the tax rates (the departments line reads the treasury's own reports); the card and its *Why?* say "since the Town, 1 close" |
+| G20 Election day (2026-12-18, owner's enhancement) | A: a half-day holiday: everyone who works votes until 13:00, the stalls stay open, then work resumes; the festival's rest hooks reused |
 | G19 Where the election rows live (2026-12-18) | A: a section at the top of the treasury's *Town life* tab, beside approval (not the Town people sheet; the §7 mock's "Town" is that tab) |
 
 **Choices made while writing, for your review:**
