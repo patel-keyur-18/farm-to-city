@@ -361,6 +361,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0246 | US-309 the highway junction as built: the main road paved first, the council's share 30%, 8 days, the `highway` tier on the trader's carting, terminal fees 12,000 a season into the treasury, `PoliticsState` in save schema 35 (fixtures at the sprint's end), two pictures as quads |
 | 0247 | US-163 plan check: a sale pays 95% of face plus the coupon earned since the last close; a *Your lots* choice on the issue row (`CommissionWorks.Lots`); the archetype bots never buy lots, a scripted buyer in `GateTests` covers them |
 | 0248 | US-163 your lots as built: `YourBondRules`, lots of 10,000 and at most 25% in a bond's first season, `TownBondsHeld` at face and `InterestOnTownBonds` (schema 35), `CommissionWorks.Lots`, a sale pays 95% plus the coupon earned, the lots sheet, cards and Whys, found in the Editor: a chip with debt id 0 |
+| 0249 | US-164 plan check: the report card averages the closes since the Town (up to 4); the election rows are a section on the treasury's *Town life* tab beside approval |
 
 ## Current status
 

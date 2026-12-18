@@ -247,6 +247,8 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | G15 Balancing the vote with no Town bot yet (2026-12-17) | A: measure now with a stand-in competent bot (the Township bot forced to the Town era, with the rice mill and construction firm, answering petitions as promised) on 200 seeds, tune content if the loss rate is far over 1 in 10, and repeat with a real bot in Sprint 46. Measured first: 8 passive bot Townships, approval median 39 (17 to 83), jobs about 2%, 6 of 8 would lose |
 | G16 What a tax *above its default* means (2026-12-17) | A: the average of the rates the last 4 closes billed at, kept as a small history in the save |
 | G17 Who the rival is (2026-12-17) | A: one fixed name and existing portrait a style (§3.5) |
+| G18 The card's window at the first poll (2026-12-18, US-164 plan check) | A: the closes since the Town, up to 4, for *Jobs in town* and the tax rates (the departments line reads the treasury's own reports); the card and its *Why?* say "since the Town, 1 close" |
+| G19 Where the election rows live (2026-12-18) | A: a section at the top of the treasury's *Town life* tab, beside approval (not the Town people sheet; the §7 mock's "Town" is that tab) |
 
 **Choices made while writing, for your review:**
 - Approval's shortfall below 50 counts as a line when choosing the rival.
