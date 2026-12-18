@@ -99,6 +99,12 @@ namespace Sim.View.Tests
                 yield return Named("highway junction", FieldSheets.ForTile(ctx, Sim.Core.Town.HighwayRules.Def(sim).Tile));
                 yield return Named("highway terminal acre", FieldSheets.ForTile(ctx, Sim.Core.Town.HighwayRules.Def(sim).TerminalTile));
             }
+            if (sim.State.Treasury != null) // your lots in the town's bonds (spec 040 §3.7, US-163)
+                foreach (var debt in sim.State.Treasury.Debts.Where(d => d.Bond))
+                {
+                    foreach (string arg in new[] { null, "1:1", "max:all" }) yield return Named("bond lots " + debt.Id + " " + arg, YourBondSheet.Build(ctx, debt.Id, arg));
+                    yield return Named("wealth with bonds " + debt.Id, MoneySheet.Build(ctx, MoneySheet.Wealth));
+                }
             yield return Named("forecast", ForecastView.Sheet(ctx));
             for (int i = 0; i < sim.Config.Game.Farm.Crops.Count; i++) yield return Named("crop page " + i, CropCalendar.Page(ctx, i)); // spec 020 §3.6b
             if (sim.State.People != null)

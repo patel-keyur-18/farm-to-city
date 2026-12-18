@@ -322,4 +322,14 @@ namespace Sim.Core.Events
 
         protected override string Describe() { return "GrantWaited " + Amount; }
     }
+
+    /// <summary>The coupon your lots of the town's bonds paid at a close, and the face value of any that matured (spec 040 §3.7).</summary>
+    public sealed class YourBondPaid : SimEvent
+    {
+        public long Coupon { get; }
+        public long Principal { get; }
+        public YourBondPaid(long simTime, long coupon, long principal) : base(simTime) { Coupon = coupon; Principal = principal; }
+
+        protected override string Describe() { return "YourBondPaid " + Coupon + " " + Principal; }
+    }
 }

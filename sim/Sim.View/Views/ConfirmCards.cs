@@ -34,11 +34,11 @@ namespace Sim.View.Views
         {
             var k = new Dictionary<Type, ConfirmKind>();
             void Add(ConfirmKind kind, params Type[] types) { foreach (Type t in types) k[t] = kind; }
-            Add(ConfirmKind.Tap, typeof(BuildToSell), typeof(EnlargeBusiness), typeof(BuyParcel), typeof(BuildFamilyHouse), typeof(UpgradeHouse), typeof(SetHouseLayout), typeof(UpgradeHome), typeof(BuildHandHut), typeof(BuildSchool), typeof(BuildShed), typeof(FoundBusiness),
+            Add(ConfirmKind.Tap, typeof(BuyTownBond), typeof(BuildToSell), typeof(EnlargeBusiness), typeof(BuyParcel), typeof(BuildFamilyHouse), typeof(UpgradeHouse), typeof(SetHouseLayout), typeof(UpgradeHome), typeof(BuildHandHut), typeof(BuildSchool), typeof(BuildShed), typeof(FoundBusiness),
                 typeof(BuyMachine), typeof(LeaseMachine), typeof(HireMachine), typeof(InstallPump), typeof(DrillBorewell), typeof(BuildChannel), typeof(LayDrip),
                 typeof(BuildSilagePit), typeof(BuyChaffCutter), typeof(FitSolarPanel), typeof(BuyGodown), typeof(RentWarehouse), typeof(RentColdStore), typeof(PlantOrchard), typeof(PlantTree), typeof(BuyAnimal), typeof(TakeLoan), typeof(RestructureLoan),
                 typeof(OfferContract), typeof(OfferTownsperson), typeof(HireManager), typeof(RenewContract), typeof(SendOnCourse), typeof(StartAdultClass), typeof(SetSavingsCover), typeof(GiveToTreasury), typeof(ListParcel), typeof(CancelSale), typeof(SetMarketing), typeof(ZoneParcel), typeof(WidenTownPlan), typeof(BuyEstatePlot), typeof(LeaseEstatePlot), typeof(LeaseOutLand), typeof(EndLease), typeof(CommissionWorks), typeof(AnswerEvent), typeof(AcceptContract), typeof(PetitionRoad), typeof(PaveRoad), typeof(RepairRoad), typeof(BuildClinic), typeof(BuildDoctorQuarters), typeof(EnactPolicy), typeof(AnswerPetition), typeof(ScheduleFestival), typeof(BuyBackShare), typeof(SetNightShift));
-            Add(ConfirmKind.Hold, typeof(SellParcel), typeof(SellMachine), typeof(SellAnimal), typeof(SellOrchardOnTrees), typeof(CloseBusiness), typeof(ClearField),
+            Add(ConfirmKind.Hold, typeof(SellTownBond), typeof(SellParcel), typeof(SellMachine), typeof(SellAnimal), typeof(SellOrchardOnTrees), typeof(CloseBusiness), typeof(ClearField),
                 typeof(ClearOrchard), typeof(RemoveTree), typeof(DismissHand), typeof(LetWorkerGo), typeof(DismissManager), typeof(DismissSupervisor), typeof(ListBusiness), typeof(RepealPolicy), typeof(AcceptBuyOut), typeof(EndEstateLease));
             Add(ConfirmKind.Everyday, typeof(Sow), typeof(Harvest), typeof(Spray), typeof(PickFruit), typeof(PickGarden), typeof(SowGarden), typeof(PickOrchard),
                 typeof(SellToTrader), typeof(DeliverOrder), typeof(GoToMandi), typeof(Buy), typeof(BuyMedicine), typeof(HireLabourers), typeof(Offer), typeof(Withdraw),
@@ -171,6 +171,8 @@ namespace Sim.View.Views
                 else MillSheets.EnlargeCard(ctx, vm, sim, after, enlarge);
             }
             else if (c is BuildToSell sell) BuildToSellSheets.Card(ctx, vm, sim, after, sell);
+            else if (c is BuyTownBond buyBond) YourBondSheet.BuyCard(ctx, vm, sim, after, buyBond); // spec 040 §3.7, Preview 32
+            else if (c is SellTownBond sellBond) YourBondSheet.SellCard(ctx, vm, sim, after, sellBond);
             else if (c is PaveRoad || c is RepairRoad) RoadWayViews.Card(ctx, vm, sim, after, c); // spec 039, Preview 13
             else if (kind == ConfirmKind.Hold) Receive(ctx, vm, c, cash, repaid); else Spend(ctx, vm, cash, taken, after, newest);
             vm.Warning = s.Has("confirm." + name + ".warn") ? s.Get("confirm." + name + (c is BuyParcel && Sim.Core.Town.LandValueRules.On(sim) ? ".warnTownship" : ".warn"), "quick", ctx.Fmt.Percent(sim.Config.Game.Land.QuickSaleFactor), "time", ctx.Fmt.Duration(sim.Clock.SecondsPerSeason - sim.State.Clock.SimTime % sim.Clock.SecondsPerSeason)) : kind == ConfirmKind.Hold ? s.Get("confirm.cantUndo") : null;
@@ -178,7 +180,7 @@ namespace Sim.View.Views
             if (c is ScheduleFestival fw) vm.Warning = FestivalWarning(ctx, after, fw);
             if (c is AcceptContract ac) vm.Warning = ContractWarning(ctx, sim, ac);
             if (c is PaveRoad || c is RepairRoad) LaneSheet.Guard(ctx, vm, after); // the budget guard: can the town still pay its bills
-            if (c is CommissionWorks cb && cb.Borrow != 0) vm.Warning = DebtSheet.Warning(ctx);
+            if (c is CommissionWorks cb && cb.Borrow != 0) vm.Warning = DebtSheet.Warning(ctx, cb.Lots > 0);
             else if (c is CommissionWorks cw) { if (Sim.Core.Town.HighwayRules.IsWork(sim, cw.WorkId)) vm.Warning = HighwaySheet.Warning(ctx); else if (Sim.Core.Town.LaneRules.OfWork(sim, cw.WorkId) >= 0) LaneSheet.Guard(ctx, vm, after); else if (Sim.Core.Town.UtilityRules.OfWork(sim, cw.WorkId) >= 0) UtilitySheet.Guard(ctx, vm, after, cw.WorkId); else { CivicSheet.Guard(ctx, vm, cw.WorkId); if (Sim.Core.Town.ConstructionRules.On(sim) && Sim.Core.Town.ConstructionRules.Def(sim).KindOfWork(cw.WorkId) != null) vm.Warning = BuildingSheet.Timing(ctx, after, false) + " " + vm.Warning; } }
             if (c is FoundBusiness kiln && kiln.Pitch < 0 && sim.Config.Game.Businesses.IndexOfType(kiln.TypeId) >= 0 && sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(kiln.TypeId)].IsKiln)
                 vm.Warning = KilnSheet.Smoke(ctx, sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(kiln.TypeId)], kiln.TileId); // US-243: the smoke's footprint, counted
@@ -215,7 +217,9 @@ namespace Sim.View.Views
             if (c is CommissionWorks hw && hw.Borrow == 0 && Sim.Core.Town.HighwayRules.IsWork(sim, hw.WorkId)) vm.GoLabel = s.Get("lane.cardGo", "amount", ctx.Fmt.Coins(sim.State.Treasury.Cash - after.State.Treasury.Cash + hw.Gift));
             if (c is PaveRoad || c is RepairRoad) vm.GoLabel = s.Get(c is PaveRoad ? "roadway.cardGo" : "roadway.cardRepairGo", "amount", ctx.Fmt.Coins(sim.State.Treasury.Cash - after.State.Treasury.Cash));
             if (c is CommissionWorks lw && Sim.Core.Town.LaneRules.OfWork(sim, lw.WorkId) >= 0) vm.GoLabel = s.Get("lane.cardGo", "amount", ctx.Fmt.Coins(sim.State.Treasury.Cash - after.State.Treasury.Cash));
-            if (c is CommissionWorks bg && bg.Borrow != 0) vm.GoLabel = s.Get("debt.cardGo", "amount", ctx.Fmt.Coins(bg.Borrow));
+            if (c is CommissionWorks bg && bg.Borrow != 0) vm.GoLabel = bg.Lots > 0 ? s.Get("debt.cardGoLots", "lots", YourBondSheet.LotsText(ctx, bg.Lots)) : s.Get("debt.cardGo", "amount", ctx.Fmt.Coins(bg.Borrow));
+            if (c is BuyTownBond gb) vm.GoLabel = s.Get("bond.buyGo", "lots", YourBondSheet.LotsText(ctx, gb.Lots), "amount", ctx.Fmt.Coins(-cash));
+            if (c is SellTownBond) vm.GoLabel = s.Get("bond.sellGo", "amount", ctx.Fmt.Coins(cash));
             return vm;
         }
 
@@ -594,6 +598,8 @@ namespace Sim.View.Views
             }
             if (c is EndEstateLease) return ctx.Strings.Get("estate.title");
             if (c is FitSolarPanel fs) return ctx.Strings.Get(fs.Source == 1 ? "water.pump" : "water.borewell"); // which source the panel is for
+            if (c is BuyTownBond bsub) return YourBondSheet.Subject(ctx, bsub.DebtId);
+            if (c is SellTownBond ssub) return YourBondSheet.Subject(ctx, ssub.DebtId);
             string id = c is BuyParcel b ? b.ParcelId : c is SellParcel sp ? sp.ParcelId : c is ListParcel lp ? lp.ParcelId : c is CancelSale cs ? cs.ParcelId : c is ZoneParcel zp2 ? zp2.ParcelId : c is WidenTownPlan wt ? wt.ParcelId : c is LeaseOutLand lo ? lo.ParcelId : c is EndLease el ? el.ParcelId : c is BuyEstatePlot bp ? bp.ParcelId : c is LeaseEstatePlot lp2 ? lp2.ParcelId : null;
             int p = id == null ? -1 : defs.Map.IndexOfParcel(id);
             if (p < 0) return null;

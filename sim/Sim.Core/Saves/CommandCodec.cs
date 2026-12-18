@@ -80,6 +80,7 @@ namespace Sim.Core.Saves
             SetHouseLayout, BuildPuccaHouse,
             PaveRoad, RepairRoad,
             SetTruckRate, SetBusFare, SetBusRoads, CommissionWorksBorrow,
+            CommissionWorksLots, BuyTownBond, SellTownBond, // spec 040 §3.7 (save schema 35)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -228,6 +229,9 @@ namespace Sim.Core.Saves
                 case BuildSilagePit c: At(c, Tag.BuildSilagePit); break;
                 case BuyChaffCutter c: At(c, Tag.BuyChaffCutter); break;
                 case GiveToTreasury c: At(c, Tag.GiveToTreasury); w.WriteLong(c.Amount); break;
+                case CommissionWorks c when c.Lots != 0: At(c, Tag.CommissionWorksLots); w.WriteString(c.WorkId); w.WriteLong(c.Borrow); w.WriteBool(c.Bond); w.WriteInt(c.Seasons); w.WriteInt(c.Lots); break;
+                case BuyTownBond c: At(c, Tag.BuyTownBond); w.WriteLong(c.DebtId); w.WriteInt(c.Lots); break;
+                case SellTownBond c: At(c, Tag.SellTownBond); w.WriteLong(c.DebtId); w.WriteInt(c.Lots); break;
                 case CommissionWorks c when c.Borrow != 0: At(c, Tag.CommissionWorksBorrow); w.WriteString(c.WorkId); w.WriteLong(c.Borrow); w.WriteBool(c.Bond); w.WriteInt(c.Seasons); break;
                 case CommissionWorks c when c.Gift > 0: At(c, Tag.CommissionWorksGift); w.WriteString(c.WorkId); w.WriteLong(c.Gift); break;
                 case CommissionWorks c: At(c, Tag.CommissionWorks); w.WriteString(c.WorkId); break;
@@ -481,6 +485,9 @@ namespace Sim.Core.Saves
                 case Tag.GiveToTreasury: return new GiveToTreasury(at, r.ReadLong());
                 case Tag.CommissionWorks: return new CommissionWorks(at, r.ReadString());
                 case Tag.CommissionWorksGift: return new CommissionWorks(at, r.ReadString(), r.ReadLong());
+                case Tag.CommissionWorksLots: return new CommissionWorks(at, r.ReadString(), 0, r.ReadLong(), r.ReadBool(), r.ReadInt(), r.ReadInt());
+                case Tag.BuyTownBond: return new BuyTownBond(at, r.ReadLong(), r.ReadInt());
+                case Tag.SellTownBond: return new SellTownBond(at, r.ReadLong(), r.ReadInt());
                 case Tag.CommissionWorksBorrow: return new CommissionWorks(at, r.ReadString(), 0, r.ReadLong(), r.ReadBool(), r.ReadInt());
                 case Tag.PostCivicJob: return new PostCivicJob(at, r.ReadInt());
                 case Tag.DismissStaff: return new DismissStaff(at, r.ReadInt());

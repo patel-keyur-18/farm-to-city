@@ -66,6 +66,9 @@ namespace Sim.Core.Finance
         /// <summary>The savings deposit (account 1020, spec 019 §3.5; save schema 16): never collateral, never seized.</summary>
         public long Deposit { get; internal set; }
 
+        /// <summary>Your lots of the town's bonds at face value (account 1030, spec 040 §3.7; save schema 35): never collateral, never seized.</summary>
+        public long TownBonds { get; internal set; }
+
         /// <summary>House tax you owe the town, carried from a close you couldn't pay (account 2400, spec 022 §3.1; save schema 20).</summary>
         public long TaxOwed { get; internal set; }
 
@@ -74,7 +77,7 @@ namespace Sim.Core.Finance
 
         public long Total
         {
-            get { return Cash + Prepaid + OwedByBuyers + LandAtMarket + BuildingsAtBook + TreesAtBook + LivestockAtBook + EquipmentAtBook + Deposit + Businesses + StoredGoods - LoanPrincipal - InterestPayable - TaxOwed; }
+            get { return Cash + Prepaid + OwedByBuyers + LandAtMarket + BuildingsAtBook + TreesAtBook + LivestockAtBook + EquipmentAtBook + Deposit + TownBonds + Businesses + StoredGoods - LoanPrincipal - InterestPayable - TaxOwed; }
         }
     }
 
@@ -181,6 +184,7 @@ namespace Sim.Core.Finance
             {
                 // Save-only, schema 16: derived at the close from the ledger and the people, so the hash leaves them out.
                 h.WriteLong(NetWorth.Deposit);
+                if (!(h is SaveWriter bw) || bw.Schema >= 35) h.WriteLong(NetWorth.TownBonds);
                 h.WriteBool(CashKept);
                 h.WriteLong(FirstEntry);
                 h.WriteLong(EndEntry);
@@ -231,6 +235,7 @@ namespace Sim.Core.Finance
             if (r.Schema >= 16)
             {
                 worth.Deposit = r.ReadLong();
+                if (r.Schema >= 35) worth.TownBonds = r.ReadLong();
                 report.CashKept = r.ReadBool();
                 report.FirstEntry = r.ReadLong();
                 report.EndEntry = r.ReadLong();

@@ -40,6 +40,9 @@ namespace Sim.View.Views
         /// <summary>The weather the map shows when the presentation's dev picker overrides it (spec 034 §3.4: people follow it), else null for the sim's.</summary>
         public string WeatherShown { get; set; }
 
+        /// <summary>The lots the open work's sheet has chosen to buy with its bond (spec 040 §3.7): 0 for none, <c>int.MaxValue</c> for the most. The presentation sets it from the sheet's <c>lots:N</c> argument.</summary>
+        public int PayLots { get; set; }
+
         private DateTime? _localNow;
 
         /// <summary>

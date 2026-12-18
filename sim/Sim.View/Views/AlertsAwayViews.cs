@@ -425,7 +425,7 @@ namespace Sim.View.Views
             var lapsed = new Dictionary<long, long>();
             var orderGood = new Dictionary<long, string>();
             long paid = 0, held = 0;
-            long milkMl = 0, milkPaid = 0, fodderBought = 0, fodderSold = 0, calves = 0, vet = 0, godownRent = 0, interest = 0, savingsPaid = 0;
+            long milkMl = 0, milkPaid = 0, fodderBought = 0, fodderSold = 0, calves = 0, vet = 0, godownRent = 0, interest = 0, savingsPaid = 0, bondCoupon = 0, bondMatured = 0;
             int calfCount = 0, vetCount = 0, keptCount = 0, noRoomCount = 0, grownCount = 0;
             long silagePut = 0, silageFed = 0, hiredFee = 0, hiredDiesel = 0;
             int hiredAcres = 0, tempoLegs = 0;
@@ -471,6 +471,7 @@ namespace Sim.View.Views
                     case GodownLet gl: godownRent += gl.Rent; break;
                     case InterestEarned ie: interest += ie.Amount; break;
                     case CoveredFromSavings cs: savingsPaid += cs.Amount; break;
+                    case YourBondPaid yb: bondCoupon += yb.Coupon; bondMatured += yb.Principal; break; // spec 040 §3.7: your coupon, and the face of a bond that matured
                     case HomeUseEaten h: vm.HomeUse += h.Value; break;
                     case GoodsSpoiled g: vm.SpoiledGrams += Store.WeightGrams(sim.Config.Game.Market.Goods[sim.Config.Game.Market.IndexOf(g.GoodId)], g.Quantity); break;
                     case PestWarning p: vm.Pests++; string fld = PeopleWords.Field(ctx, p.TileId); if (!pests.Contains(fld)) pests.Add(fld); break;
@@ -504,6 +505,8 @@ namespace Sim.View.Views
             Money(fodderSold, "away.fodderSold", AwayRow.Dairy, "green_fodder");
             Money(godownRent, "away.godownLet", AwayRow.Godown, "granary");
             Money(interest, "away.interest", AwayRow.Savings, "savings");
+            Money(bondCoupon, "away.bondPaid", AwayRow.Bonds, "scroll");
+            Money(bondMatured, "away.bondMatured", AwayRow.Bonds, "scroll");
             Money(savingsPaid, "away.savingsPaid", AwayRow.Savings, "savings"); // ADR 0101 §2: every movement the close makes by itself is on the card
             long rent = TownAway.Rent(events, out int payers);
             if (rent > 0) money.Add(new KeyValuePair<long, LineVm>(rent, new LineVm(s.Plural("away.rent", payers), ctx.Fmt.Coins(rent), "away", (long)AwayRow.Town) { Icon = "coin" }));
@@ -795,7 +798,7 @@ namespace Sim.View.Views
             // Spec 029 (the Chronicle).
             { "ChronicleWritten", Use.StateOnly }, { "AlmanacWritten", Use.StateOnly }, { "StoryStepped", Use.Away }, { "LoanCleared", Use.StateOnly }, { "FireRepaired", Use.StateOnly },
             // Spec 023 (the Township).
-            { "RoadPetitioned", Use.StateOnly }, { "RoadBuilt", Use.Away }, { "HighwayOpened", Use.Away }, { "RoadSanctioned", Use.Away }, { "RoadPaved", Use.Away }, { "RoadRenewed", Use.Away }, { "RoadWorn", Use.Away },
+            { "RoadPetitioned", Use.StateOnly }, { "RoadBuilt", Use.Away }, { "HighwayOpened", Use.Away }, { "YourBondPaid", Use.Away }, { "RoadSanctioned", Use.Away }, { "RoadPaved", Use.Away }, { "RoadRenewed", Use.Away }, { "RoadWorn", Use.Away },
             { "ClinicStarted", Use.Motion }, { "ClinicBuilt", Use.Away }, { "QuartersStarted", Use.Motion }, { "QuartersBuilt", Use.Away }, { "DoctorComing", Use.StateOnly },
             { "GateGoalMet", Use.StateOnly }, { "CohortJoined", Use.StateOnly }, { "ReputationRead", Use.StateOnly }, { "PetitionRaised", Use.StateOnly }, { "EventRaised", Use.Alert }, { "EventAnswered", Use.StateOnly }, { "EventDefaulted", Use.Away }, { "DisasterWarned", Use.Alert }, { "DisasterPassed", Use.Away }, { "FireStruck", Use.StateOnly }, { "EpidemicBegan", Use.StateOnly }, { "EpidemicEnded", Use.Away }, { "RegionalGrantPaid", Use.Away }, { "InsuranceStarted", Use.StateOnly }, { "InsuranceLapsed", Use.Away }, { "PremiumCharged", Use.StateOnly }, { "ClaimPaid", Use.Away }, { "CropNotInsured", Use.Away }, { "ContractOffered", Use.Away }, { "ContractAccepted", Use.StateOnly }, { "ContractFilled", Use.StateOnly }, { "ContractSettled", Use.Away }, { "PetitionEnded", Use.StateOnly }, { "ApprovalMoved", Use.StateOnly }, { "FestivalScheduled", Use.StateOnly }, { "FestivalHeld", Use.Away }, { "CohortHouseholdLeft", Use.Away },
             { "DoctorArrived", Use.Away }, { "DoctorUnpaid", Use.Away }, { "DoctorLeft", Use.Away },

@@ -120,7 +120,7 @@ namespace Sim.View.Views
             }
             long cash = sim.State.Treasury.Cash;
             string work = d.Work;
-            if (DebtSheet.Offers(sim, cost)) DebtSheet.AddPayRows(ctx, vm, work, cost, cash < cost ? UtilityRules.TopUp(sim, cost) : 0);
+            if (DebtSheet.Offers(sim, cost)) DebtSheet.AddPayRows(ctx, vm, work, cost, cash < cost ? UtilityRules.TopUp(sim, cost) : 0, arg => new SheetRequest("Tile", tile, arg));
             else vm.Actions.Add(ActionVm.Checked(ctx, "commission", s.Get("debt.build"), s.Get("civic.fromTown", "amount", ctx.Fmt.Coins(cost)), ActionKind.Primary, at => new CommissionWorks(at, work)));
             vm.Lines.Add(new LineVm(s.Get("highway.note"), null));
             return true;

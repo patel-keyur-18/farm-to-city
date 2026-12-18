@@ -51,7 +51,7 @@ namespace Sim.View.Tests
             ActionVm borrow = plot.Lines.Where(l => l.Action != null && l.Action.Id.StartsWith("loan:") && l.Action.Enabled).Select(l => l.Action).First();
             Command c = borrow.Create(Now(sim));
             ConfirmCardVm card = ConfirmCards.For(ViewKit2.Context(sim), c);
-            Assert.That(card.Title, Is.EqualTo("Borrow for the Water tower?"));
+            Assert.That(card.Title, Is.EqualTo("Borrow for the water tower?"));
             Assert.That(card.Rows.Count, Is.EqualTo(Sim.Core.Town.TownDebtRules.PartLeft(sim) < Sim.Core.Maths.Fixed.One ? 5 : 4), "part of a season, then a full one");
             Assert.That(card.Warning, Does.StartWith("Debts are paid before"));
             Assert.That(sim.Execute(c).Accepted, Is.True);

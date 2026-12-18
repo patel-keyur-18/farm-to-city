@@ -229,5 +229,8 @@
   {"label":"US-309 highway junction","view":"farm","date":"2026-12-17","drawCalls":201,"batches":194,"setPassCalls":8,"triangles":7871,"visibleSprites":199,"spritePixels":39922,"sprites":3391},
   {"label":"US-309 highway junction (quad)","view":"all","date":"2026-12-17","drawCalls":807,"batches":807,"setPassCalls":11,"triangles":23614,"visibleSprites":1024,"spritePixels":27261,"sprites":3391},
   {"label":"US-309 highway junction (quad)","view":"village","date":"2026-12-17","drawCalls":337,"batches":337,"setPassCalls":9,"triangles":10166,"visibleSprites":429,"spritePixels":26910,"sprites":3391},
-  {"label":"US-309 highway junction (quad)","view":"farm","date":"2026-12-17","drawCalls":191,"batches":191,"setPassCalls":8,"triangles":6929,"visibleSprites":199,"spritePixels":39917,"sprites":3391}
+  {"label":"US-309 highway junction (quad)","view":"farm","date":"2026-12-17","drawCalls":191,"batches":191,"setPassCalls":8,"triangles":6929,"visibleSprites":199,"spritePixels":39917,"sprites":3391},
+  {"label":"US-163 your lots (no new art)","view":"all","date":"2026-12-18","drawCalls":1182,"batches":1179,"setPassCalls":12,"triangles":44425,"visibleSprites":1427,"spritePixels":32956,"sprites":3383},
+  {"label":"US-163 your lots (no new art)","view":"village","date":"2026-12-18","drawCalls":350,"batches":347,"setPassCalls":9,"triangles":13039,"visibleSprites":435,"spritePixels":27116,"sprites":3383},
+  {"label":"US-163 your lots (no new art)","view":"farm","date":"2026-12-18","drawCalls":194,"batches":191,"setPassCalls":8,"triangles":8898,"visibleSprites":196,"spritePixels":40746,"sprites":3383}
 ]

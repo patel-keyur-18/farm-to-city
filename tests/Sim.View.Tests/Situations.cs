@@ -687,6 +687,29 @@ namespace Sim.View.Tests
             yield return Insured();
             yield return Contracted();
             yield return Commerce();
+            yield return Bonds();
+        }
+
+        /// <summary>Sprint 44's lots (spec 040 §3.7, US-163): a Town whose junction was issued as a bond with 4 of your lots in it, still in its first season.</summary>
+        public static Simulation Bonds()
+        {
+            Simulation sim = Estate();
+            sim.State.Township.Road.Status = Sim.Core.Town.RoadStatus.Built;
+            Sim.Core.Town.RoadWayRules.Mend(sim);
+            SetCash(sim, 20_000_000_00);
+            sim.State.Treasury.Ledger.Post(T(sim), sim.Period, "test", "test", new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Cash, 2_000_000_00), new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.GiftsFromFounder, -2_000_000_00));
+            sim.State.Treasury.Reports.Clear();
+            for (int i = 0; i < 4; i++)
+                sim.State.Treasury.Reports.Add(new Sim.Core.Town.TreasuryReport
+                {
+                    Period = i, Balances = new List<KeyValuePair<Sim.Core.Finance.Account, long>> { new KeyValuePair<Sim.Core.Finance.Account, long>(Sim.Core.Finance.Account.GrantUntied, -300_000_00) },
+                    Rows = Enumerable.Range(0, Sim.Core.Town.TreasuryState.Departments).Select(d => new Sim.Core.Town.DepartmentRow()).ToList(),
+                });
+            sim.State.Treasury.RatingPoints = 6;
+            Ok(sim, new CommissionWorks(T(sim), "highway_junction", 0, Sim.Core.Town.HighwayRules.Cost(sim), true, 24, 4));
+            sim.State.Township.Events.Effects.Clear();
+            sim.AdvanceTo(T(sim) + 86_400);
+            return sim;
         }
 
         /// <summary>Sprint 43's screens in one Town: a truck company, a bus, a tea stall, a town loan and a market fee in force.</summary>

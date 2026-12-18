@@ -230,7 +230,7 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | AC-9 | A market fee raises the shopper's price, cuts units by the shop's price response, is never your sales, and reaches the treasury at the close; the village's shops pay on reference sales; at 0% nothing changes | `MarketFeeTests.Collects`, `MarketFeeTests.ZeroIsToday` |
 | AC-10 | Your lots: whole, at most 25%, only in the bond's first season, a rival's issue included; interest from the day bought and principal reach you; an early sale pays 95% and leaves the treasury unchanged | `YourBondTests.BuyHoldSell` |
 | AC-11 | The ceilings follow the mood; a rate above one is lowered from the next season | `CeilingTests.Mood` |
-| AC-12 | The treasury pays you nothing but your own lots' coupon and principal, and your firm nothing but a disclosed tender's price, on every bot's run | `TreasuryTests.NeverPaysYou` |
+| AC-12 | The treasury pays you nothing but your own lots' coupon and principal, and your firm nothing but a disclosed tender's price, on every bot's run | `TreasuryTests.NeverPaysYou`, `YourBondTests.NeverPaysYou` |
 | AC-13 | An old save loads with no debt and a 0% fee; a town with debts saves, loads and replays to the same hash | `MigrationTests`, `BorrowingTests.SaveRoundTrip` |
 | AC-14 | On 200 seeds: no money loop (buy and sell a bond, borrow and gift, zero-time pairs); the junction by bond is affordable for the competent town; a town that never borrows is unchanged | `GateTests.PublicFinance` (Balance) |
 | AC-15 | Every number has a *Why?*; every sheet and card is clean at 80, 100 and 125% text | `WhyTests`, `SheetLayoutCheck` |

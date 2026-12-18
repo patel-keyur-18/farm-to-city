@@ -80,6 +80,7 @@ namespace Sim.Core.Finance
             Sim.Core.Equipment.EquipmentRules.Depreciate(sim, closing); // bought machines (spec 013 §3.2)
             if (sim.State.Credit != null) CreditSystem.AccrueAll(sim, closing); // step 2: interest to the boundary, in the closing season
             SavingsRules.AddInterest(sim, closing); // spec 019 §3.5: the deposit's interest, before the statements, so it compounds
+            Town.YourBondRules.AtClose(sim, closing); // spec 040 §3.7: the coupon on your lots, and a bond that matured, before the statements
             SeasonReport report = Reporting.Build(sim, closing);
             CloseToRetainedEarnings(ledger, sim.State.Clock.SimTime, closing);
             string failure = ledger.Reconcile();

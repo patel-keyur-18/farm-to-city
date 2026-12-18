@@ -221,6 +221,12 @@ namespace Sim.Core.Commands
         NoTreasury,
         /// <summary>A gift smaller than treasury.json's giftMinimum.</summary>
         BelowGiftMinimum,
+
+        /// <summary>Lots of a town bond can be bought only in its first season (spec 040 §3.7).</summary>
+        BondClosed,
+
+        /// <summary>More lots than a quarter of the issue (spec 040 §3.7).</summary>
+        OverBondCap,
         /// <summary>No such capital work in the content.</summary>
         UnknownWork,
         /// <summary>No budget window is open: the budget is set at the opening and each Spring close, revised once at Monsoon (spec 021 §3.6).</summary>

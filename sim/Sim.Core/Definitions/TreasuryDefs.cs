@@ -237,6 +237,11 @@ namespace Sim.Core.Definitions
         public long LoanMinWork { get; internal set; }
         public long BondMinWork { get; internal set; }
 
+        /// <summary>Your lots in a bond (spec 040 §3.7): a lot's face value, the most of an issue you may hold, and the share of face a lot sells for early.</summary>
+        public long Lot { get; internal set; }
+        public Fixed LotMaxShare { get; internal set; }
+        public Fixed LotSale { get; internal set; }
+
         /// <summary>A town holding more than this many seasons of its regular income gets no grant that season (G10).</summary>
         public int GrantWaitSeasons { get; internal set; }
         public int LoanMinSeasons { get; internal set; }

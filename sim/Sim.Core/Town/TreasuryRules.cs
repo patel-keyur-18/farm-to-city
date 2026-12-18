@@ -286,7 +286,7 @@ namespace Sim.Core.Town
         }
 
         /// <summary>Capital works (spec 021 §3.7): paid from the town's cash to a supplier, kept at cost at 1600 and depreciated at each close.</summary>
-        internal static Commands.RejectReason Commission(Simulation sim, string workId, long gift = 0, bool bond = false, long borrow = 0, int seasons = 0)
+        internal static Commands.RejectReason Commission(Simulation sim, string workId, long gift = 0, bool bond = false, long borrow = 0, int seasons = 0, int lots = 0)
         {
             if (!IsOpen(sim)) return Commands.RejectReason.NoTreasury;
             TownWorkDef work = null;
@@ -308,8 +308,16 @@ namespace Sim.Core.Town
                 if (why != Commands.RejectReason.None) return why;
                 if (gift != 0 || borrow > cost) return Commands.RejectReason.InvalidArgument;
                 if (!s.Ledger.CanAfford(cost - borrow)) return Commands.RejectReason.InsufficientFunds;
+                if (lots != 0) // your own lots in the same tap (spec 040 §3.7): all or nothing
+                {
+                    if (!bond) return Commands.RejectReason.InvalidArgument;
+                    why = YourBondRules.CheckBuy(sim, borrow, 0, lots, true);
+                    if (why != Commands.RejectReason.None) return why;
+                }
                 TownDebtRules.Borrow(sim, workId, bond, borrow, seasons);
+                if (lots != 0) YourBondRules.Take(sim, s.Debts[s.Debts.Count - 1], lots);
             }
+            if (lots != 0 && borrow == 0) return Commands.RejectReason.InvalidArgument;
             if (gift > 0) // the one-tap top-up: no gift unless the work goes ahead
             {
                 if (gift < Def(sim).GiftMinimum) return Commands.RejectReason.BelowGiftMinimum;

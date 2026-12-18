@@ -1535,8 +1535,8 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-309 | The highway tier | [F15.5](features/F15.5-roads-highway-and-hills.md) | 3 | Must | Review |
-| US-163 | Town bonds for you | [F18.1](features/F18.1-investments.md) | 3 | Should | To do |
+| US-309 | The highway tier | [F15.5](features/F15.5-roads-highway-and-hills.md) | 3 | Must | Done (approved 2026-12-18) |
+| US-163 | Town bonds for you | [F18.1](features/F18.1-investments.md) | 3 | Should | Review |
 | US-164 | Elections and the council mood | [F18.2](features/F18.2-elections-and-council-mood.md) | 8 | Must | To do |
 | US-310 | Losing: the rival chair, opposition and no-confidence | [F18.2](features/F18.2-elections-and-council-mood.md) | 8 | Must | To do |
 
