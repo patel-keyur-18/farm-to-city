@@ -359,6 +359,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0244 | Sprint 43 independent review (Opus 5.5): no blocker; a day's own loads share a truck trip, screens no longer change the state, a missing bus *Why?* that crashed, the kirana takes your mill's atta, no bus on an unbuilt road; the strike, crew benefits and part borrowing left to the owner |
 | 0245 | Sprint 44 plan check: the junction's council share 30% (3,60,000) so a bond fits the limit, *Jobs in town* built in US-164, an automatic regional grant on works of 1,00,000 or more, the vote balanced now with a stand-in competent bot, tax lines on the 4-close average, the rivals Harbans Lal, Mohan Reddy and Savitri Devi |
 | 0246 | US-309 the highway junction as built: the main road paved first, the council's share 30%, 8 days, the `highway` tier on the trader's carting, terminal fees 12,000 a season into the treasury, `PoliticsState` in save schema 35 (fixtures at the sprint's end), two pictures as quads |
+| 0247 | US-163 plan check: a sale pays 95% of face plus the coupon earned since the last close; a *Your lots* choice on the issue row (`CommissionWorks.Lots`); the archetype bots never buy lots, a scripted buyer in `GateTests` covers them |
 
 ## Current status
 

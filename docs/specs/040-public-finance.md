@@ -120,11 +120,11 @@ A fee on goods sold, as Indian market committees charge (towns levy no sales tax
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| When | During a bond's **first season** (G9): on the card that issues it, or later from its row on the *Debt* tab, whoever issued it. Interest counts from the day you buy | |
+| When | During a bond's **first season** (G9): on the issue row, where a *Your lots* choice (None, 2 lots, 4 lots, Most) is carried by `CommissionWorks` so one tap issues and buys (G16), or later from its row on the *Debt* tab, whoever issued it. Interest counts from the day you buy | |
 | Lots | Whole lots, from your cash | **10,000** a lot |
 | Most | A share of that issue | **25%** |
 | Pays | Interest at the bond's rate each close; the principal at the end | |
-| Sell early | Any time, whole lots, to other investors, at a share of face value. The treasury's cash does not change | **95%** |
+| Sell early | Any time, whole lots, to other investors, at a share of face value, **plus the coupon earned since the last close** (G15). The treasury's cash does not change | **95%** |
 | Yours | An asset on *Your wealth*; the interest is passive income (spec 019 §3.4). Never collateral | |
 | The wall | The coupon and principal on your own lots are the only money the treasury ever pays you (amends spec 021 §3.9); a disclosed tender pays your construction firm for work done (spec 041 §3.8). Not in the conflict score. Allowed in opposition | |
 
@@ -258,6 +258,9 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | G7 Bonds for you | A: lots of 10,000, at most 25%, sell early at 95% |
 | G8 Ceilings | A: neutral is today's bounds; hostile lower, supportive higher |
 | G9 Buying in opposition (from the sprint review) | A: lots stay open for the bond's first season on the *Debt* tab, yours or the rival's |
+| G15 The coupon when you sell (2026-12-18, Sprint 44 plan check) | A: the sale pays 95% of face plus the coupon earned since the last close (a lot keeps the date its coupon last paid) |
+| G16 Where you pick lots at issue (2026-12-18) | A: a *Your lots* choice on the issue row; `CommissionWorks` carries `Lots`; the issue card shows them; a bond you cannot afford the lots of is refused before anything happens |
+| G17 Do the bots buy lots (2026-12-18) | A: the archetype bots never buy (ADR 0016's 1.178 stands); a scripted buyer in `GateTests` covers buying, holding, selling early and maturity; AC-12 is checked on every bot's run and on that buyer's. A lot's net-worth value is its face; coupons are passive income; lots are never collateral or seized |
 | G10 A treasury that never needs to borrow (2026-12-16, Sprint 43 plan check) | A: grants wait while the town holds more than a year's income (a bot-played town had piled up about 16 lakh at year-zero prices, more than every work in the game together) |
 | G11 How high the market fee can go (2026-12-16, US-308 plan check) | A: 0–2% (ceilings: hostile 1.5%, neutral 2%, supportive 2.5%). Measured in a bot-played town, 4% raised about 52,000 a season on 13,00,000 of shopping, more than house and business tax together (about 32,000), against §9 |
 | G12 How much fewer is sold (2026-12-16) | A: the game's existing price response per kind of shop, not a flat share; `demandElasticity` is dropped |
