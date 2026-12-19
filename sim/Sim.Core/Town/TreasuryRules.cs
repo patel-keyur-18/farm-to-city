@@ -114,6 +114,7 @@ namespace Sim.Core.Town
             int seasons = Definitions.ClockDef.SeasonsPerYear;
             int season = (int)(sim.Period % seasons), year = (int)(sim.Period / seasons);
             s.Window = BudgetWindow.None;
+            CouncilRules.Clear(sim); // changes a window left unvoted don't carry into the next
             if (season == 0)
             {
                 for (int dept = 0; dept < TreasuryState.Departments; dept++)
@@ -145,6 +146,7 @@ namespace Sim.Core.Town
             TreasuryState s = State(sim);
             if (s.Window == BudgetWindow.None) return Commands.RejectReason.NoWindow;
             if (department < 0 || department >= TreasuryState.Departments || amount < 0 || amount > MaxBudget(sim, department)) return Commands.RejectReason.OutOfRange;
+            if (CouncilRules.NeedsVote(sim)) { CouncilRules.Stage(sim, department, amount); s.WindowSeen = true; return Commands.RejectReason.None; } // a hostile council votes on a revision (spec 041 §3.10)
             s.Budget[department] = amount;
             s.BudgetNeeds[department] = Needs(sim, department);
             s.WindowSeen = true;
@@ -158,6 +160,11 @@ namespace Sim.Core.Town
             if (!IsOpen(sim)) return Commands.RejectReason.NoTreasury;
             TreasuryState s = State(sim);
             if (s.Window == BudgetWindow.None) return Commands.RejectReason.NoWindow;
+            if (CouncilRules.StagedCount(sim) > 0) // changes wait for a vote: put them, or set them back; a council that turned friendly lets them stand
+            {
+                if (CouncilRules.NeedsVote(sim)) return Commands.RejectReason.VoteNeeded;
+                CouncilRules.Apply(sim);
+            }
             s.WindowSeen = true;
             s.Window = BudgetWindow.None;
             sim.Emit(new BudgetAccepted(sim.State.Clock.SimTime));

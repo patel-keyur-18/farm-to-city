@@ -11,7 +11,7 @@ namespace Sim.Content
         {
             const string root = "elections";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "firstAfterSeasons", "everySeasons", "swing", "winAt", "neutralAt", "supportiveAt", "voteUntilHour", "history", "card", "moods", "plan", "planEverySeasons", "borrowShare", "motion", "returnReputationDivisor", "tender", "conflict", "rivals");
+            OnlyFields(o, root, "firstAfterSeasons", "everySeasons", "swing", "winAt", "neutralAt", "supportiveAt", "voteUntilHour", "history", "card", "moods", "plan", "planEverySeasons", "borrowShare", "motion", "returnReputationDivisor", "tender", "conflict", "protest", "rivals");
             string cp = Join(root, "card"), mp = Join(root, "moods");
             JObject c = Object(Required(o, root, "card"), cp), m = Object(Required(o, root, "moods"), mp);
             OnlyFields(c, cp, "jobsGood", "jobsBad", "jobsPoints", "taxPoints", "taxBonusPoints", "deptsPoints", "deptsBadCloses", "scandalPoints");
@@ -47,6 +47,10 @@ namespace Sim.Content
             d.Fade = BoundedInt(kj, kp, "fade", 0, 100); d.Threshold = BoundedInt(kj, kp, "threshold", 0, 100); d.Cap = BoundedInt(kj, kp, "cap", 1, 100);
             d.ScandalApproval = BoundedInt(kj, kp, "approval", 0, 50); d.InquiryAbove = BoundedInt(kj, kp, "inquiryAbove", 0, 100);
             if (d.ShareMid > d.ShareHigh) throw new ContentException(kp, "shareMid may not be over shareHigh");
+            string pp = Join(root, "protest");
+            JObject pj = Object(Required(o, root, "protest"), pp);
+            OnlyFields(pj, pp, "happiness", "closes");
+            d.ProtestHappiness = BoundedInt(pj, pp, "happiness", 0, 20); d.ProtestCloses = BoundedInt(pj, pp, "closes", 1, 12);
             string mo = Join(root, "motion");
             JObject mj = Object(Required(o, root, "motion"), mo);
             OnlyFields(mj, mo, "afterSeasons", "under", "closes", "reputation");

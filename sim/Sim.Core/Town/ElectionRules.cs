@@ -100,7 +100,7 @@ namespace Sim.Core.Town
         /// <summary>The budget, taxes, policies, commissioning and borrowing, roads from the treasury, the town plan, public posts, a treasury-paid festival and answering a petition.</summary>
         private static bool IsChairCommand(Command c)
         {
-            return c is SetBudget || c is AcceptBudget || c is SetTaxRate || c is UndoTaxRate || c is EnactPolicy || c is RepealPolicy || c is CommissionWorks || c is PaveRoad || c is RepairRoad
+            return c is SetBudget || c is AcceptBudget || c is PutRevision || c is SetTaxRate || c is UndoTaxRate || c is EnactPolicy || c is RepealPolicy || c is CommissionWorks || c is PaveRoad || c is RepairRoad
                 || c is WidenTownPlan || c is NarrowTownPlan || c is PostCivicJob || c is DismissStaff || c is AnswerPetition || (c is ScheduleFestival f && f.Payer == 0);
         }
 

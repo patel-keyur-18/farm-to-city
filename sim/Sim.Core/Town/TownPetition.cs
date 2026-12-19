@@ -29,6 +29,10 @@ namespace Sim.Core.Town
 
         public PetitionStatus Status { get; internal set; }
 
+        /// <summary>It stands as a protest (spec 041 §3.10): under a hostile council it stays open instead of ending ignored; the close it began at (save schema 36).</summary>
+        public bool Protest { get; internal set; }
+        public int ProtestClose { get; internal set; }
+
         public bool Ended { get { return Status >= PetitionStatus.Done; } }
 
         internal TownPetition Clone() { return (TownPetition)MemberwiseClone(); }
@@ -44,15 +48,18 @@ namespace Sim.Core.Town
             h.WriteInt(RaisedClose);
             h.WriteInt(PromisedBy);
             h.WriteInt((int)Status);
+            if (h.Hashing ? Protest : !(h is SaveWriter w && w.Schema < PoliticsState.ConflictSchema)) { h.WriteBool(Protest); h.WriteInt(ProtestClose); }
         }
 
         internal static TownPetition ReadFrom(SaveReader r)
         {
-            return new TownPetition
+            var p = new TownPetition
             {
                 Id = r.ReadInt(), Topic = r.ReadInt(), Side = r.ReadInt(), Households = r.ReadInt(), RaisedAt = r.ReadLong(), ClosedAt = r.ReadLong(),
                 RaisedClose = r.ReadInt(), PromisedBy = r.ReadInt(), Status = (PetitionStatus)r.ReadInt(),
             };
+            if (r.Schema >= PoliticsState.ConflictSchema) { p.Protest = r.ReadBool(); p.ProtestClose = r.ReadInt(); }
+            return p;
         }
     }
 }

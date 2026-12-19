@@ -138,8 +138,8 @@ A reputation of 50 or below adds nothing and takes nothing. 50 or more and you h
 
 ### 3.10 Votes and protests (G10, US-311, hostile council only)
 
-- **Revision vote:** at the Monsoon revision, changes are put to the council once. They pass with a chance **equal to your approval as a percent**, shown before you ask. Failing, the budget stays.
-- **Protest:** a petition that would end *Ignored* stays open as a protest; people gather at the council hall on the map; town happiness **−3** while any protest runs, at most **4 closes**. A promise or the need being met ends it.
+- **Revision vote (G31):** at the Monsoon revision the changes are staged (the budget doesn't move) and put to the council once with *Put to the council*. They pass with a chance **equal to your approval as a percent**, shown before you ask, the draw made when you press. A pass applies them all; a failure drops them; the window closes either way. *Accept* with changes waiting is refused; with none it needs no vote.
+- **Protest (G32, G33):** a petition that would end *Ignored* stays open as a protest for at most **4 more closes**; every household's happiness is **−3** while any protest runs (once, not per protest). A promise, your decline or the need being met ends it; if nothing does it ends *Ignored* (−2). Up to 6 adults of the households that share the need stand at the council hall in daylight (a tap opens their household).
 
 ## 4. Data
 
@@ -268,6 +268,9 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | G28 Your share | A: only works that raise land value (tower, drains, lanes, paved roads, the junction); the rest add 0 |
 | G29 Roads | A: tendered like any building work; the firm is paid the council's and the district's parts, disclosed |
 | G30 The inquiry | A: the next close's grant is held and paid in full at the close after |
+| G31 The revision vote (2026-12-19, US-311 plan check) | A: changes staged, one vote at the approval chance, window closed either way |
+| G32 Who feels a protest | A: every household −3 while any protest runs, not stacked; the approval cost only if it ends Ignored |
+| G33 Who stands at the hall | A: up to 6 adults of the households with the need, in daylight, a tap opens their household |
 | G19 Where the election rows live (2026-12-18) | A: a section at the top of the treasury's *Town life* tab, beside approval (not the Town people sheet; the §7 mock's "Town" is that tab) |
 
 **Choices made while writing, for your review:**

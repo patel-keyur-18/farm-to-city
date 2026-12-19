@@ -160,7 +160,14 @@ namespace Sim.Core.Town
         public int ScandalScore { get; internal set; }
         public bool ScandalInquiry { get; internal set; }
 
-        internal bool ConflictDefault { get { return Conflict == 0 && TermScandals == 0 && ClosesToRoll == 0 && HeldGrant == 0 && !HoldNextGrant && !ScandalUnseen && ScandalScore == 0 && !ScandalInquiry; } }
+        /// <summary>The Monsoon revision's changes waiting for the council's vote (spec 041 §3.10), by department; −1 for no change (save schema 36).</summary>
+        public long[] Staged { get; internal set; } = NewStaged();
+
+        private static long[] NewStaged() { var a = new long[TreasuryState.Departments]; for (int i = 0; i < a.Length; i++) a[i] = -1; return a; }
+
+        public bool HasStaged { get { foreach (long v in Staged) if (v >= 0) return true; return false; } }
+
+        internal bool ConflictDefault { get { return !HasStaged && Conflict == 0 && TermScandals == 0 && ClosesToRoll == 0 && HeldGrant == 0 && !HoldNextGrant && !ScandalUnseen && ScandalScore == 0 && !ScandalInquiry; } }
 
         /// <summary>The count waiting to be seen, and the last count seen.</summary>
         public PollRecord Pending { get; internal set; }
@@ -180,6 +187,7 @@ namespace Sim.Core.Town
             c.Lots = Lots.ConvertAll(l => new BondLot { DebtId = l.DebtId, Lots = l.Lots, Since = l.Since });
             c.History = History.ConvertAll(x => new ClosePoint { Period = x.Period, House = x.House, Business = x.Business, Market = x.Market, JobsPercent = x.JobsPercent });
             c.Shares = new List<int>(Shares);
+            c.Staged = (long[])Staged.Clone();
             c.Pending = Pending?.Clone();
             c.Last = Last?.Clone();
             return c;
@@ -208,6 +216,7 @@ namespace Sim.Core.Town
             {
                 h.WriteInt(Conflict); h.WriteInt(TermScandals); h.WriteInt(ClosesToRoll); h.WriteLong(HeldGrant); h.WriteBool(HoldNextGrant);
                 h.WriteBool(ScandalUnseen); h.WriteInt(ScandalScore); h.WriteBool(ScandalInquiry);
+                foreach (long v in Staged) h.WriteLong(v);
             }
         }
 
@@ -225,6 +234,7 @@ namespace Sim.Core.Town
             {
                 p.Conflict = r.ReadInt(); p.TermScandals = r.ReadInt(); p.ClosesToRoll = r.ReadInt(); p.HeldGrant = r.ReadLong(); p.HoldNextGrant = r.ReadBool();
                 p.ScandalUnseen = r.ReadBool(); p.ScandalScore = r.ReadInt(); p.ScandalInquiry = r.ReadBool();
+                for (int i = 0; i < p.Staged.Length; i++) p.Staged[i] = r.ReadLong();
             }
             return p;
         }

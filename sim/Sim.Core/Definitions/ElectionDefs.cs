@@ -85,6 +85,10 @@ namespace Sim.Core.Definitions
         public int ScandalApproval { get; internal set; }
         public int InquiryAbove { get; internal set; }
 
+        /// <summary>A protest under a hostile council (spec 041 §3.10): every household's happiness is lower by this while any runs, for at most <see cref="ProtestCloses"/> closes.</summary>
+        public int ProtestHappiness { get; internal set; }
+        public int ProtestCloses { get; internal set; }
+
         /// <summary>The three rival styles, in the order of spec 041 §3.5's table.</summary>
         public IReadOnlyList<RivalChairDef> Rivals { get; internal set; }
     }

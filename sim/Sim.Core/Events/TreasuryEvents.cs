@@ -460,4 +460,36 @@ namespace Sim.Core.Events
 
         protected override string Describe() { return "GrantHeld " + Amount; }
     }
+
+    /// <summary>The council voted on the Monsoon revision (spec 041 §3.10): the chance it had, whether it passed and how many departments' changes were put.</summary>
+    public sealed class CouncilVoted : SimEvent
+    {
+        public int Chance { get; }
+        public bool Passed { get; }
+        public int Changes { get; }
+        public CouncilVoted(long simTime, int chance, bool passed, int changes) : base(simTime) { Chance = chance; Passed = passed; Changes = changes; }
+
+        protected override string Describe() { return "CouncilVoted " + Chance + (Passed ? " passed " : " failed ") + Changes; }
+    }
+
+    /// <summary>A petition nobody answered became a protest under a hostile council (spec 041 §3.10).</summary>
+    public sealed class ProtestStarted : SimEvent
+    {
+        public int Id { get; }
+        public int Topic { get; }
+        public ProtestStarted(long simTime, int id, int topic) : base(simTime) { Id = id; Topic = topic; }
+
+        protected override string Describe() { return "ProtestStarted(" + Id + ", topic " + Topic + ")"; }
+    }
+
+    /// <summary>A protest ended: its petition was answered, met, declined, or ran out its closes (spec 041 §3.10).</summary>
+    public sealed class ProtestEnded : SimEvent
+    {
+        public int Id { get; }
+        public int Topic { get; }
+        public Town.PetitionStatus How { get; }
+        public ProtestEnded(long simTime, int id, int topic, Town.PetitionStatus how) : base(simTime) { Id = id; Topic = topic; How = how; }
+
+        protected override string Describe() { return "ProtestEnded(" + Id + ", topic " + Topic + ", " + How + ")"; }
+    }
 }

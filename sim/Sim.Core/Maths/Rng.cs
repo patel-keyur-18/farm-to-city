@@ -59,6 +59,9 @@ namespace Sim.Core.Maths
 
         /// <summary>The scandal roll (spec 041 §3.9): key = the day, counter 1.</summary>
         Scandals = 27,
+
+        /// <summary>The council's vote on a revision (spec 041 §3.10): key = the sim second the command applies, counter 1.</summary>
+        Votes = 28,
     }
 
     /// <summary>

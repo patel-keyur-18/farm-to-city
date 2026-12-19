@@ -229,4 +229,16 @@ namespace Sim.Core.Commands
             return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
         }
     }
+
+    /// <summary>Puts the Monsoon revision's staged changes to a hostile council (spec 041 §3.10): one vote with the approval as its chance; the window closes either way.</summary>
+    public sealed class PutRevision : TimedCommand
+    {
+        public PutRevision(long at) : base(at) { }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = Town.CouncilRules.Put(sim);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
 }

@@ -19,6 +19,7 @@
   "borrowShare": 0.5,
   "motion": { "afterSeasons": 8, "under": 45, "closes": 2, "reputation": 55 },
   "returnReputationDivisor": 2,
+  "protest": { "happiness": 3, "closes": 4 },
   "tender": { "bids": [85, 90, 95], "outsideLow": 85, "outsideHigh": 115, "outsideStep": 5 },
   "conflict": {
     "shareHigh": 50, "shareMid": 25, "pointsHigh": 30, "pointsMid": 15, "widen": 20, "tenderWin": 10,

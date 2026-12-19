@@ -245,6 +245,12 @@ namespace Sim.Core.Commands
 
         /// <summary>No scandal waits to be seen (spec 041 §3.9).</summary>
         NoScandal,
+
+        /// <summary>Changes wait for the council's vote: put them to it, or set them back (spec 041 §3.10).</summary>
+        VoteNeeded,
+
+        /// <summary>There is nothing to put to the council: no hostile council, no revision window or no changes (spec 041 §3.10).</summary>
+        NoVote,
         /// <summary>No such capital work in the content.</summary>
         UnknownWork,
         /// <summary>No budget window is open: the budget is set at the opening and each Spring close, revised once at Monsoon (spec 021 §3.6).</summary>

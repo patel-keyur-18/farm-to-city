@@ -83,7 +83,7 @@ namespace Sim.Core.Saves
             CommissionWorksLots, BuyTownBond, SellTownBond, // spec 040 §3.7 (save schema 35)
             SeeCount, // spec 041 §3.3 (save schema 35)
             PayPlanShare, FileMotion, // spec 041 §3.6, §3.7 (save schema 35)
-            CommissionWorksTender, SeeScandal, PaveRoadTender, // spec 041 §3.8, §3.9 (save schema 36)
+            CommissionWorksTender, SeeScandal, PaveRoadTender, PutRevision, // spec 041 §3.8, §3.9 (save schema 36)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -235,6 +235,7 @@ namespace Sim.Core.Saves
                 case GiveToTreasury c: At(c, Tag.GiveToTreasury); w.WriteLong(c.Amount); break;
                 case CommissionWorks c when c.Tender != 0: At(c, Tag.CommissionWorksTender); w.WriteString(c.WorkId); w.WriteLong(c.Gift); w.WriteLong(c.Borrow); w.WriteBool(c.Bond); w.WriteInt(c.Seasons); w.WriteInt(c.Lots); w.WriteInt(c.Tender); break;
                 case SeeScandal c: At(c, Tag.SeeScandal); break;
+                case PutRevision c: At(c, Tag.PutRevision); break;
                 case CommissionWorks c when c.Lots != 0: At(c, Tag.CommissionWorksLots); w.WriteString(c.WorkId); w.WriteLong(c.Borrow); w.WriteBool(c.Bond); w.WriteInt(c.Seasons); w.WriteInt(c.Lots); break;
                 case BuyTownBond c: At(c, Tag.BuyTownBond); w.WriteLong(c.DebtId); w.WriteInt(c.Lots); break;
                 case SellTownBond c: At(c, Tag.SellTownBond); w.WriteLong(c.DebtId); w.WriteInt(c.Lots); break;
@@ -503,6 +504,7 @@ namespace Sim.Core.Saves
                 case Tag.FileMotion: return new FileMotion(at);
                 case Tag.CommissionWorksTender: return new CommissionWorks(at, r.ReadString(), r.ReadLong(), r.ReadLong(), r.ReadBool(), r.ReadInt(), r.ReadInt(), r.ReadInt());
                 case Tag.SeeScandal: return new SeeScandal(at);
+                case Tag.PutRevision: return new PutRevision(at);
                 case Tag.CommissionWorksBorrow: return new CommissionWorks(at, r.ReadString(), 0, r.ReadLong(), r.ReadBool(), r.ReadInt());
                 case Tag.PostCivicJob: return new PostCivicJob(at, r.ReadInt());
                 case Tag.DismissStaff: return new DismissStaff(at, r.ReadInt());
