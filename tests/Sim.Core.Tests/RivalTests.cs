@@ -287,6 +287,9 @@ namespace Sim.Core.Tests
             Assert.That(P(sim).Rival, Is.EqualTo(-1));
             Assert.That((P(sim).Mood, P(sim).Motion, P(sim).OutSince), Is.EqualTo((CouncilMood.Neutral, false, 0L)));
             Assert.That(sim.PendingEvents.OfType<ChairChanged>().Last().To, Is.EqualTo(-1));
+            Assert.That(sim.PendingEvents.OfType<MotionCarried>().Single().Rival, Is.EqualTo(0), "the motion carried");
+            Sim.Core.History.ChronicleEntry line = sim.State.Chronicle.Entries.Last(e => e.Kind == Sim.Core.Definitions.ChronicleKind.PollHeld);
+            Assert.That((line.B, line.Id), Is.EqualTo((Sim.Core.History.ChronicleRules.MotionResult, "taxCutter")), "the Chronicle keeps it");
         }
 
         private static void PeopleRep(Simulation sim, int n)

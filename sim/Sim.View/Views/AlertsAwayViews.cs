@@ -708,6 +708,7 @@ namespace Sim.View.Views
                     case PolicyPaused pp: rows.Add(Row(s.Get("away.town"), s.Get("away.policyPaused", "policy", PolicySheet.Name(ctx, pp.Policy)), "place_council_hall")); break;
                     case GrantWasted _: rows.Add(Row(s.Get("away.town"), s.Get("away.grantWasted"), "place_council_hall")); break;
                     case GrantOpenedShop _: rows.Add(Row(s.Get("away.town"), s.Get("away.grantOpened"), "place_council_hall")); break;
+                    case MotionCarried mc: rows.Add(Row(s.Get("away.town"), s.Get("rival.awayMotion", "rival", sim.Config.Game.Elections.Rivals[mc.Rival].Name), "place_council_hall")); break; // the motion carried at a close
                     case RivalActed ra: rows.Add(new LineVm(s.Get("rival.awayTitle", "rival", sim.Config.Game.Elections.Rivals[ra.Rival].Name), null, "away", (long)AwayRow.Town) { Icon = sim.Config.Game.Elections.Rivals[ra.Rival].Portrait, Note = RivalSheet.Acted(ctx, ra) }); break; // spec 041 §3.5: what the chair did while you were away
                     case TaxRateCapped tc: rows.Add(Row(s.Get("away.town"), s.Get("away.taxCapped." + tc.Tax, "rate", ctx.Fmt.Percent(tc.To)), "place_council_hall")); break;
                     case DistrictAdvanced da: rows.Add(Row(s.Get("away.town"), s.Get("away.advanced", "amount", ctx.Fmt.Coins(da.Amount)), "place_council_hall")); break;
@@ -810,7 +811,7 @@ namespace Sim.View.Views
             { "GiftGiven", Use.Motion }, { "WorksCommissioned", Use.Motion },
             // Spec 040 §3.1 to §3.4 (town borrowing); the away card says when the district paid for the town or held its grant back.
             { "TownBorrowed", Use.Motion }, { "TownDebtPaid", Use.StateOnly }, { "DistrictAdvanced", Use.Away }, { "TownBondRedeemed", Use.StateOnly }, { "RatingChanged", Use.StateOnly }, { "GrantWaited", Use.Away },
-            { "ChairChanged", Use.StateOnly }, { "RivalActed", Use.Away }, { "MotionFiled", Use.StateOnly }, { "ConductStarted", Use.Alert }, { "VoteCounted", Use.Alert }, { "MoodSet", Use.StateOnly }, { "WorksGrantPaid", Use.StateOnly }, { "BudgetWindowOpened", Use.Alert }, { "BudgetSet", Use.StateOnly }, { "BudgetAccepted", Use.StateOnly }, { "TreasuryShortAhead", Use.Alert },
+            { "ChairChanged", Use.StateOnly }, { "RivalActed", Use.Away }, { "MotionFiled", Use.StateOnly }, { "MotionCarried", Use.Away }, { "ConductStarted", Use.Alert }, { "VoteCounted", Use.Alert }, { "MoodSet", Use.StateOnly }, { "WorksGrantPaid", Use.StateOnly }, { "BudgetWindowOpened", Use.Alert }, { "BudgetSet", Use.StateOnly }, { "BudgetAccepted", Use.StateOnly }, { "TreasuryShortAhead", Use.Alert },
             { "TaxBilled", Use.StateOnly }, { "TaxOwed", Use.StateOnly }, { "TaxRateSet", Use.StateOnly }, { "TaxRateCapped", Use.Away },
             { "PolicyEnacted", Use.StateOnly }, { "PolicyRepealed", Use.StateOnly }, { "PolicyStarted", Use.Away }, { "PolicyPaused", Use.Away }, { "GrantWasted", Use.Away }, { "GrantOpenedShop", Use.Away },
             // Spec 019 §3.5 (the savings deposit).

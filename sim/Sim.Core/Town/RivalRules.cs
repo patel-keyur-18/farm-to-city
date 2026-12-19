@@ -87,7 +87,13 @@ namespace Sim.Core.Town
             if (!ElectionRules.On(sim)) return;
             PoliticsState s = ElectionRules.State(sim);
             if (s.Rival < 0) return;
-            if (s.Motion) { ElectionRules.SetChair(sim, -1, s.Shares.Count == 0 ? 0 : s.Shares[s.Shares.Count - 1]); return; }
+            if (s.Motion)
+            {
+                int was = s.Rival, share = s.Shares.Count == 0 ? 0 : s.Shares[s.Shares.Count - 1];
+                ElectionRules.SetChair(sim, -1, share);
+                sim.Emit(new MotionCarried(sim.State.Clock.SimTime, was, share));
+                return;
+            }
             RivalChairDef r = Def(sim).Rivals[s.Rival];
             long now = sim.State.Clock.SimTime;
             TreasuryState t = TreasuryRules.State(sim);

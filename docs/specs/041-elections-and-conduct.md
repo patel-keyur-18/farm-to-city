@@ -211,9 +211,9 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | AC-3 | Polls fall at the first close a season after the Town, then every 20; the share is fixed at the close; nothing applies until the count is seen | `PollTests.Dates`, `PollTests.Away` |
 | AC-4 | Under the code of conduct each listed command is refused and nothing else | `PollTests.Conduct` |
 | AC-5 | Each mood gives its slots, ceilings and grant; extra policies end; the grant pays only a capital work and lapses | `MoodTests.Gives` |
-| AC-6 | The weakest line picks the rival; each rival sets its taxes, policies, budget, works and festivals within the rules; the treasury never goes below zero | `RivalTests.Chosen`, `RivalTests.Governs` |
-| AC-7 | In opposition chair commands are refused; paying a share starts the item; the rival starts at most one item a game year | `OppositionTests.Powers`, `OppositionTests.Plan` |
-| AC-8 | Approval is 50 at each change of chair and petitions don't move it under a rival; the return formula and the motion's bar give back the chair exactly when met | `ReturnTests.Poll`, `ReturnTests.Motion` |
+| AC-6 | The weakest line picks the rival; each rival sets its taxes, policies, budget, works and festivals within the rules; the treasury never goes below zero | `RivalTests.Chosen`, `RivalTests.Governs`, `RivalTests.AlwaysLosing` |
+| AC-7 | In opposition chair commands are refused; paying a share starts the item; the rival starts at most one item a game year | `RivalTests.Powers`, `RivalTests.Plan`, `RivalTests.PayTheShare` |
+| AC-8 | Approval is 50 at each change of chair and petitions don't move it under a rival; the return formula and the motion's bar give back the chair exactly when met | `RivalTests.ApprovalUnderRival`, `RivalTests.ReturnPoll`, `RivalTests.Motion` |
 | AC-9 | A tender: lowest wins, ties outside, materials from the trader, a win disclosed in both books; *Don't bid* is today | `TenderTests.Award` |
 | AC-10 | The score adds, fades and caps; the scandal chance is (score − 40)%; its effects and the inquiry; never while away | `ConflictTests.Score`, `ConflictTests.Scandal` |
 | AC-11 | A hostile revision passes at the approval percent; a protest lowers happiness until answered or 4 closes | `CouncilTests.Vote`, `CouncilTests.Protest` |

@@ -28,7 +28,7 @@ namespace Sim.View.Views
             TownLifeState st = TownLifeRules.State(sim);
 
             vm.Lines.Add(LineVm.Header(s.Get("life.approvalHeader")));
-            vm.Lines.Add(new LineVm(s.Get("life.approval"), ctx.Fmt.Integer(st.Approval.RoundToLong()), "lifeApproval", 0) { Note = s.Get("life.approvalNote") });
+            vm.Lines.Add(new LineVm(s.Get("life.approval"), ctx.Fmt.Integer(st.Approval.RoundToLong()), "lifeApproval", 0) { Note = s.Get(ElectionRules.InOpposition(sim) ? "life.approvalNoteRival" : "life.approvalNote") });
             if (st.ApprovalHistory.Count >= 2)
             {
                 var trend = new TrendVm { FirstCaption = s.Get("life.trendFirst", "n", ctx.Fmt.Integer(st.ApprovalHistory.Count)), LastCaption = s.Get("life.trendNow") };

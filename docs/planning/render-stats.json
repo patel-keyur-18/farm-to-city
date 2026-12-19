@@ -233,5 +233,6 @@
   {"label":"US-163 your lots (no new art)","view":"all","date":"2026-12-18","drawCalls":1182,"batches":1179,"setPassCalls":12,"triangles":44425,"visibleSprites":1427,"spritePixels":32956,"sprites":3383},
   {"label":"US-163 your lots (no new art)","view":"village","date":"2026-12-18","drawCalls":350,"batches":347,"setPassCalls":9,"triangles":13039,"visibleSprites":435,"spritePixels":27116,"sprites":3383},
   {"label":"US-163 your lots (no new art)","view":"farm","date":"2026-12-18","drawCalls":194,"batches":191,"setPassCalls":8,"triangles":8898,"visibleSprites":196,"spritePixels":40746,"sprites":3383},
-  {"label":"US-164 elections (no new art)","view":"farm","date":"2026-12-18","drawCalls":173,"batches":173,"setPassCalls":5,"triangles":7282,"visibleSprites":178,"spritePixels":38373,"sprites":3354}
+  {"label":"US-164 elections (no new art)","view":"farm","date":"2026-12-18","drawCalls":173,"batches":173,"setPassCalls":5,"triangles":7282,"visibleSprites":178,"spritePixels":38373,"sprites":3354},
+  {"label":"US-310","view":"Town in opposition, farm framing","date":"2026-12-19","drawCalls":186,"batches":186,"setPassCalls":7,"triangles":7096,"visibleSprites":192,"spritePixels":39181,"sprites":3382}
 ]

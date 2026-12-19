@@ -7746,7 +7746,8 @@
   "life.notYet": "The town is read at each season's close. Come back after the next one to see how your town's name stands.",
   "life.approvalHeader": "Approval",
   "life.approval": "How content people are with you",
-  "life.approvalNote": "It starts at 50. In this phase it only draws families or turns them away: it changes no tax and no vote.",
+  "life.approvalNote": "It starts at 50 and moves with happiness and the petitions you answer. At a poll it is the first line of your report card.",
+  "life.approvalNoteRival": "It moves with happiness only while a rival holds the chair: petitions wait for your return.",
   "life.nameHeader": "Your town's name",
   "life.score.0": "Livability",
   "life.score.1": "Business climate",
@@ -7787,7 +7788,7 @@
   "why.life.approval.title": "Approval",
   "why.life.approval.start": "Approval starts at 50 when the town becomes a Township",
   "why.life.approval.happiness": "Town happiness today (70 is neutral)",
-  "why.life.approval.text": "Each season approval moves with happiness: a content town drifts up, a sour one down. It only draws or turns away families in this phase.",
+  "why.life.approval.text": "Each season approval moves with happiness: a content town drifts up, a sour one down. It draws or turns away families, and it is the first line of your report card at a poll.",
   "why.life.score.title": "{name}",
   "why.life.score.text.0": "A visitor notices first whether people are content, have water and a roof.",
   "why.life.score.text.1": "A low tax, shops that make money and a paved road make a good place to open one.",
@@ -10358,7 +10359,7 @@
   "event.VoteCounted": "The poll was held. The count waits for you.",
   "event.MoodSet": "The council has a mood until the next poll.",
   "event.WorksGrantPaid": "The district's regional grant paid part of a work.",
-  "reject.NotTheChair": "Not yours to set: {rival} holds the chair.",
+  "reject.NotTheChair": "Not yours while {rival} holds the chair.",
   "reject.MotionNotDue": "The motion isn't due yet.",
   "event.ChairChanged": "The chair changed hands.",
   "event.RivalActed": "The rival chair acted at the close.",
@@ -10474,5 +10475,8 @@
   "codex.opposition.title": "In opposition",
   "codex.opposition.text": "When a government loses an election the winner sets taxes and spending, and the loser watches, speaks, and can still help from outside. Opposition is not the end: the next vote judges whoever governs.",
   "codex.opposition.numbers": "Your town gave you {n0} of 100. A motion of no confidence can be filed after {n1} seasons in opposition.",
-  "codex.opposition.world": "In Indian councils a motion of no confidence can remove a chair before the term ends."
+  "codex.opposition.world": "In Indian councils a motion of no confidence can remove a chair before the term ends.",
+  "event.MotionCarried": "A motion of no confidence carried",
+  "rival.awayMotion": "Your motion carried at the close: you hold the chair again, with a neutral council. {rival}'s taxes and policies stand until you change them.",
+  "chronicle.pollHeld.motion": "The chair is won back by a motion of no confidence against {rival}. The council is neutral."
 }

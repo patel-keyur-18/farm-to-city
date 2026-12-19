@@ -26,6 +26,9 @@ namespace Sim.Core.History
         /// Adds a line. A once-only kind is written once; a repeating kind at most once a season, the bigger one (by <paramref name="a"/>) kept;
         /// when the Chronicle is full the oldest line that is not pinned goes.
         /// </summary>
+        /// <summary>A <see cref="ChronicleKind.PollHeld"/> entry's result when the chair was won back by a motion, not a poll (after <see cref="Town.PollResult"/>'s values).</summary>
+        public const long MotionResult = 4;
+
         internal static void Add(Simulation sim, ChronicleKind kind, long at, long a = 0, long b = 0, string id = "")
         {
             if (!On(sim)) return;
@@ -155,6 +158,9 @@ namespace Sim.Core.History
                     break;
                 case MoodSet x:
                     Add(sim, ChronicleKind.PollHeld, x.SimTime, x.Share, x.Result, Town.RivalRules.NamedBy(sim)); // a lost poll names the rival who holds the chair; one won back, the one you beat
+                    break;
+                case MotionCarried x:
+                    Add(sim, ChronicleKind.PollHeld, x.SimTime, x.Share, MotionResult, Town.RivalRules.Def(sim).Rivals[x.Rival].Id); // the chair won back by a motion (US-310)
                     break;
                 case FamilyMovedIn x:
                     if (YourFlats(sim, x.HouseId)) Add(sim, ChronicleKind.FirstFlats, x.SimTime);

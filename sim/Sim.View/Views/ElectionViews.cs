@@ -98,7 +98,7 @@ namespace Sim.View.Views
                 Row(s.Get("rival.row.rep", "rep", ctx.Fmt.Integer(sim.State.People?.Reputation ?? 0)), Signed(ctx, r.Reputation));
                 Row(s.Get("election.row.swing"), Signed(ctx, r.Swing));
                 Row(s.Get("election.row.share"), s.Get("election.row.shareValue", "share", ctx.Fmt.Integer(r.Share), "result", s.Get(r.Result == PollResult.Lost ? "election.lost" : "election.won")));
-                vm.Lines.Add(new LineVm(RivalCountText(ctx, r, d), null) { Banner = true });
+                vm.Lines.Add(new LineVm(RivalCountText(ctx, r, d), null) { Banner = true, NoteTone = r.Result == PollResult.Lost ? Tone.Warn : Tone.Plain });
                 vm.Actions.Add(ActionVm.Checked(ctx, "see", s.Get(r.Result == PollResult.Hostile || r.Result == PollResult.Lost ? "election.understood" : "election.thanks"), null, ActionKind.Primary, at => new SeeCount(at)));
                 return vm;
             }
@@ -123,7 +123,7 @@ namespace Sim.View.Views
                 case PollResult.Supportive: text = s.Get("election.give.supportive", "n", ctx.Fmt.Integer(d.Slots[(int)CouncilMood.Supportive]), "grant", ctx.Fmt.Coins(Sim.Core.Market.MarketRules.Indexed(sim, d.Grant))); break;
                 default: text = s.Get(r.Rival < 0 ? "election.give.lostNoRival" : "election.give.lost", "rival", r.Rival < 0 ? "" : d.Rivals[r.Rival].Name, "style", r.Rival < 0 ? "" : s.Get("rival.style." + d.Rivals[r.Rival].Id), "weak", r.Rival < 0 ? "" : s.Get("rival.weak." + d.Rivals[r.Rival].Id)); break;
             }
-            vm.Lines.Add(new LineVm(text, null) { Banner = true });
+            vm.Lines.Add(new LineVm(text, null) { Banner = true, NoteTone = r.Result == PollResult.Lost || r.Result == PollResult.Hostile ? Tone.Warn : Tone.Plain });
             vm.Actions.Add(ActionVm.Checked(ctx, "see", s.Get(r.Result == PollResult.Hostile || r.Result == PollResult.Lost ? "election.understood" : "election.thanks"), null, ActionKind.Primary, at => new SeeCount(at)));
             return vm;
         }

@@ -385,6 +385,16 @@ namespace Sim.Core.Events
         protected override string Describe() { return "ChairChanged " + From + " -> " + To + " share=" + Share; }
     }
 
+    /// <summary>A motion of no confidence carried at the close (spec 041 §3.7): you hold the chair again; <see cref="Rival"/> is who lost it and <see cref="Share"/> their last share.</summary>
+    public sealed class MotionCarried : SimEvent
+    {
+        public int Rival { get; }
+        public int Share { get; }
+        public MotionCarried(long simTime, int rival, int share) : base(simTime) { Rival = rival; Share = share; }
+
+        protected override string Describe() { return "MotionCarried rival=" + Rival + " share=" + Share; }
+    }
+
     /// <summary>What the rival chair did at a close (spec 041 §3.5): rates set, policies ended and added, a plan item started (its work id) and a festival paid.</summary>
     public sealed class RivalActed : SimEvent
     {

@@ -84,7 +84,7 @@ namespace Sim.View.Tests
             }
             ActionVm set = TaxSheet.Build(ctx).Lines.First(l => l.Amount != null).Amount.Set(1);
             Assert.That(set.Enabled, Is.False);
-            Assert.That(set.DisabledReason, Is.EqualTo("Not yours to set: Harbans Lal holds the chair."));
+            Assert.That(set.DisabledReason, Is.EqualTo("Not yours while Harbans Lal holds the chair."));
         }
 
         // Screen 5 and 6: the junction's ways to pay and the pay-the-share card.
@@ -165,6 +165,20 @@ namespace Sim.View.Tests
             string[] lines = sim.State.Chronicle.Entries.Where(e => e.Kind == Sim.Core.Definitions.ChronicleKind.PollHeld).Select(e => ChronicleWords.Line(ctx, e)).ToArray();
             Assert.That(lines.Last(), Does.StartWith("The chair is won back: 58 of 100 against Harbans Lal."));
             Assert.That(lines.Any(x => x.StartsWith("The chair is lost: 42 of 100. Harbans Lal, the tax-cutter, takes the chair.")), Is.True);
+        }
+
+        // A carried motion: the away row and the Chronicle's line.
+        [Test]
+        public void MotionCarriedWords()
+        {
+            Simulation sim = Situations.Opposed();
+            ViewContext ctx = ViewKit2.Context(sim);
+            Assert.That(TownAway.Rows(ctx, new SimEvent[] { new MotionCarried(Now(sim), 0, 41) }).Single().Value, Does.Contain("Your motion carried at the close"));
+            var entry = new Sim.Core.History.ChronicleEntry();
+            typeof(Sim.Core.History.ChronicleEntry).GetProperty("Kind").GetSetMethod(true).Invoke(entry, new object[] { Sim.Core.Definitions.ChronicleKind.PollHeld });
+            typeof(Sim.Core.History.ChronicleEntry).GetProperty("B").GetSetMethod(true).Invoke(entry, new object[] { Sim.Core.History.ChronicleRules.MotionResult });
+            typeof(Sim.Core.History.ChronicleEntry).GetProperty("Id").GetSetMethod(true).Invoke(entry, new object[] { "taxCutter" });
+            Assert.That(ChronicleWords.Line(ctx, entry), Is.EqualTo("The chair is won back by a motion of no confidence against Harbans Lal. The council is neutral."));
         }
 
         // Spec 041 §3.7: the day before a poll in opposition says the chair is yours to win.
