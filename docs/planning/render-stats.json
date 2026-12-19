@@ -234,5 +234,8 @@
   {"label":"US-163 your lots (no new art)","view":"village","date":"2026-12-18","drawCalls":350,"batches":347,"setPassCalls":9,"triangles":13039,"visibleSprites":435,"spritePixels":27116,"sprites":3383},
   {"label":"US-163 your lots (no new art)","view":"farm","date":"2026-12-18","drawCalls":194,"batches":191,"setPassCalls":8,"triangles":8898,"visibleSprites":196,"spritePixels":40746,"sprites":3383},
   {"label":"US-164 elections (no new art)","view":"farm","date":"2026-12-18","drawCalls":173,"batches":173,"setPassCalls":5,"triangles":7282,"visibleSprites":178,"spritePixels":38373,"sprites":3354},
-  {"label":"US-310","view":"Town in opposition, farm framing","date":"2026-12-19","drawCalls":186,"batches":186,"setPassCalls":7,"triangles":7096,"visibleSprites":192,"spritePixels":39181,"sprites":3382}
+  {"label":"US-310","view":"Town in opposition, farm framing","date":"2026-12-19","drawCalls":186,"batches":186,"setPassCalls":7,"triangles":7096,"visibleSprites":192,"spritePixels":39181,"sprites":3382},
+  {"label":"US-167 tenders","view":"all","date":"2026-12-19","drawCalls":1162,"batches":1159,"setPassCalls":12,"triangles":43748,"visibleSprites":1403,"spritePixels":32653,"sprites":3362},
+  {"label":"US-167 tenders","view":"village","date":"2026-12-19","drawCalls":346,"batches":343,"setPassCalls":9,"triangles":12553,"visibleSprites":430,"spritePixels":27315,"sprites":3362},
+  {"label":"US-167 tenders","view":"farm","date":"2026-12-19","drawCalls":181,"batches":178,"setPassCalls":8,"triangles":8312,"visibleSprites":181,"spritePixels":39090,"sprites":3362}
 ]

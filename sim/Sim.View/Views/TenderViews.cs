@@ -133,8 +133,6 @@ namespace Sim.View.Views
             vm.Subtitle = s.Get("tender.cardSub");
             vm.Rows.Add(new ConfirmRowVm(s.Get("tender.rowEstimate"), ctx.Fmt.Coins(o.Estimate)));
             vm.Rows.Add(new ConfirmRowVm(s.Get("tender.rowBid", "pct", ctx.Fmt.Integer(c.Tender)), ctx.Fmt.Coins(price)));
-            vm.Rows.Add(new ConfirmRowVm(s.Get("tender.rowMaterials"), ctx.Fmt.Coins(materials)));
-            vm.Rows.Add(new ConfirmRowVm(s.Get("tender.rowNow"), ctx.Fmt.Coins(cash)));
             vm.Rows.Add(new ConfirmRowVm(s.Get("tender.rowIfWin"), ctx.Fmt.Coins(cash - materials - price)));
             vm.Rows.Add(new ConfirmRowVm(s.Get("tender.rowIfLose"), ctx.Fmt.Coins(ifLose)));
             vm.Rows.Add(new ConfirmRowVm(s.Get("tender.rowChance"), s.Get("tender.rowChanceValue", "n", ctx.Fmt.Integer(at >= 0 ? o.Chances[at] : 0))));
@@ -196,7 +194,8 @@ namespace Sim.View.Views
             vm.Lines.Add(LineVm.Header(s.Get("conflict.header")));
             int chance = ConflictRules.Chance(sim);
             vm.Lines.Add(new LineVm(s.Get("conflict.score"), s.Get("conflict.scoreValue", "n", ctx.Fmt.Integer(st.Conflict), "band", Band(ctx, chance)), Why, Score) { Note = s.Get(ElectionRules.InOpposition(sim) ? "conflict.scoreOpposition" : "conflict.scoreNote", "fade", ctx.Fmt.Integer(d.Fade)) });
-            vm.Lines.Add(new LineVm(s.Get("conflict.scandals"), ctx.Fmt.Integer(st.TermScandals), Why, Scandals) { Note = s.Get("conflict.scandalsNote", "n", ctx.Fmt.Integer(d.ScandalPoints)) });
+            vm.Lines.Add(new LineVm(s.Get("conflict.scandals"), ctx.Fmt.Integer(st.TermScandals), Why, Scandals)
+                { Note = s.Get("conflict.scandalsNote", "n", ctx.Fmt.Integer(d.ScandalPoints)), Action = st.ScandalUnseen ? ActionVm.Open("news", s.Get("conflict.read"), new SheetRequest(Kind, 0)) : null });
             HeldRow(ctx, vm);
         }
 

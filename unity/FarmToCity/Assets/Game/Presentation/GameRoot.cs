@@ -341,6 +341,7 @@ namespace Game.Presentation
                     case FounderMarried m: Toast(FamilyView.Married(_ctx, m)); break; // spec 035 §3.2
                     case ApplicantArrived _: Toast(_strings.Get("toast.applicant")); break;
                     case HandHutBuilt _: Toast(_strings.Get("toast.hutBuilt")); break;
+                    case TenderDecided td: if (!away) Toast(TenderSheet.Toast(_ctx, td)); break; // spec 041 §3.8: how a tender came out, the outside bids now shown
                     case TreasuryOpened t: Toast(_strings.Get("toast.treasuryOpened", "grant", _ctx.Fmt.Coins(t.Grant))); break; // spec 021 §3.1: public money, not yours
                     case BudgetWindowOpened bw: if (!away && !bw.Revision && Sim.State.Treasury.Reports.Count == 0) ShowBudgetCard(); break; // the first window's card (ADR 0115)
                     case DepartmentUnpaid u: if (!away) Toast(_strings.Get("toast.townUnpaid", "dept", TreasurySheet.Department(_ctx, u.Department))); break;
@@ -551,6 +552,7 @@ namespace Game.Presentation
                 case "Departed": _sheet.Show(CitizenSheet.Departed(_ctx, r.Id), refreshOnly); break;
                 case "Tile": _ctx.PayLots = YourBondSheet.LotsIn(r.Arg); _sheet.Show(FieldSheets.ForTile(_ctx, (int)r.Id), refreshOnly); break; // lots:N chosen on a bond's issue row (spec 040 §3.7)
                 case ElectionSheet.Kind: _sheet.Show(ElectionSheet.Count(_ctx), refreshOnly); break; // spec 041 §3.3: the count of a poll
+                case ConflictSheet.Kind: _sheet.Show(ConflictSheet.Scandal(_ctx), refreshOnly); break; // spec 041 §3.9: the newspaper
                 case YourBondSheet.Kind:
                     if (global::Sim.Core.Town.YourBondRules.Find(Sim, r.Id) == null) { _sheet.Close(); break; } // the bond matured
                     _sheet.Show(YourBondSheet.Build(_ctx, r.Id, r.Arg), refreshOnly);

@@ -1552,8 +1552,8 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 45 · 20–26 Jan 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** To do
-- **Branch:** `sprint/45-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Status:** In progress (started 2026-12-19; US-167 built and waits for the owner's review)
+- **Branch:** `sprint/45-tenders-votes-plant` (from `main` after PR #58, `4980cc64`)
 - **Goal:** Tenders, the conflict score and scandal (US-167); protests and council votes (US-311); the food processing plant (US-162); pollution and noise (US-312).
 - **Points:** 21
 - **Specs for the owner to review:** —
@@ -1562,7 +1562,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-167 | Tenders, the conflict score and scandal | [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md) | 5 | Must | To do |
+| US-167 | Tenders, the conflict score and scandal | [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md) | 5 | Must | Built, waits for review (ADR 0254) |
 | US-311 | Protests and council votes | [F18.2](features/F18.2-elections-and-council-mood.md) | 3 | Should | To do |
 | US-162 | The food processing plant and power need | [F17.3](features/F17.3-industry-and-pollution.md) | 8 | Must | To do |
 | US-312 | Pollution and noise, pollution limits, the pollution overlay | [F17.3](features/F17.3-industry-and-pollution.md) | 5 | Must | To do |

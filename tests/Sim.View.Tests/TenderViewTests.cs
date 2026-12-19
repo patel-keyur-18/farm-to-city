@@ -69,7 +69,7 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             ConfirmCardVm card = ConfirmCards.For(ctx, new CommissionWorks(Now(sim), "community_hall", tender: 90));
             Assert.That(card.Title, Does.StartWith("Bid 90% on ").And.EndWith("?"));
-            Assert.That(card.Rows.Select(r => r.Label), Is.EqualTo(new[] { "The town's price for the masons", "Your firm's bid · 90%", "Materials, from the trader", "The town's cash now", "After, if you win", "After, if you lose", "Your chance to win", "Added to your conflict score" }));
+            Assert.That(card.Rows.Select(r => r.Label), Is.EqualTo(new[] { "The town's price for the masons", "Your firm's bid · 90%", "After, if you win", "After, if you lose", "Your chance to win", "Added to your conflict score" }));
             Assert.That(card.Rows.Single(r => r.Label == "Your chance to win").Value, Is.EqualTo("about 51 in 100"));
             Assert.That(card.Warning, Does.Contain("Related party").And.Contain("secret until it is decided"));
             Assert.That(card.GoLabel, Is.EqualTo("Bid 90%"));
