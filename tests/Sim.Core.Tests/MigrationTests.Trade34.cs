@@ -16,36 +16,7 @@ namespace Sim.Core.Tests
     {
         private static string Trade34Fixture { get { return Path.Combine(Dir, "schema34-trade.ftc"); } }
 
-        /// <summary>
-        /// Sprint 43 (US-161, US-307, US-166, US-308): every part schema 34 added, in one town: a truck company, a bus company, a rice mill that has paid
-        /// haulage, a loan and a bond, and a market fee with a shop's share still to reach the town. Written while schema 34 is current
-        /// (<c>FTC_UPDATE_SAVES=1</c>); once schema 35 exists it is frozen.
-        /// </summary>
-        private static void WriteTrade34Fixture()
-        {
-            Simulation sim = Uses.Town();
-            TruckKit.PaveAll(sim);
-            TruckKit.Open(sim);
-            BusKit.Open(sim);
-            Business.Business mill = RiceMill.Open(sim);
-            RiceMill.Set(sim, mill, 500_000, 0);
-            sim.State.Market.Stock[RiceMill.Good(sim, "rice")] = 50_000_000;
-            RiceMill.Day(sim, mill); // it brings your grain in: haulage paid
-            Ok(sim, new FoundBusiness(sim.State.Clock.SimTime, "tea_stall", HomeTile, 200_000 * Coin, false, null, 0));
-            BusinessTests.Staff(sim, sim.State.Businesses.Businesses.Last());
-            sim.State.Treasury.MarketRate = Fixed.Parse("0.02");
-            TruckKit.FreshSeason(sim);
-            for (int hour = 0; hour < 48; hour++) // two working days with no strike or fire deciding what the fixture holds
-            {
-                sim.State.Township.Events.Effects.Clear();
-                sim.AdvanceTo(sim.State.Clock.SimTime + 3600);
-            }
-            TownDebtRules.Borrow(sim, "water_tower", false, 150_000 * Coin, 16);
-            TownDebtRules.Borrow(sim, "highway_junction", true, 300_000 * Coin, 16);
-            sim.DrainEvents();
-            File.WriteAllBytes(Trade34Fixture, SaveCodec.Write(sim.State, SaveTests.Config(), Wall0, 0, 0));
-        }
-
+        /// <summary>Sprint 43 (US-161, US-307, US-166, US-308): the fixture holds a truck company, a bus company, haulage, a loan and a bond, and a market fee. Frozen since schema 35 exists.</summary>
         // Sprint 43: the companies, the haulage, the debts and the fee load as they were, and the town carries on through a close that pays them.
         [Test]
         public void Schema34_Trade()

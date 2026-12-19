@@ -23,7 +23,7 @@ namespace Sim.Core.Tests
         private static long Season(Simulation sim) { return sim.Clock.SecondsPerSeason; }
 
         /// <summary>A Town an hour on, 20,00,000 in the treasury, and a plan of two works the town can start (the test fixture has no paved main road for the junction).</summary>
-        private static Simulation Town(string plan = "[\"watchman_post\", \"community_hall\"]")
+        internal static Simulation Town(string plan = "[\"watchman_post\", \"community_hall\"]")
         {
             Simulation sim = TownshipTests.Start(cohort: true, edit: (f, j) => f == "elections.json" ? j.Replace("[\"watchman_post\", \"highway_junction\"]", plan) : j);
             TownshipTests.Families(sim, 2);
@@ -36,7 +36,7 @@ namespace Sim.Core.Tests
         }
 
         /// <summary>The same Town with a rival of this style in the chair, since now.</summary>
-        private static Simulation Opposed(int style, string plan = "[\"watchman_post\", \"community_hall\"]")
+        internal static Simulation Opposed(int style, string plan = "[\"watchman_post\", \"community_hall\"]")
         {
             Simulation sim = Town(plan);
             ElectionRules.SetChair(sim, style, 40);

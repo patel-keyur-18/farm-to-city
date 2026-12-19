@@ -515,6 +515,7 @@ namespace Sim.Core.Tests
         private static void WriteCurrentFixtures()
         {
             WriteBotFixture();
+            WritePolitics35Fixture();
         }
 
         private static void WriteBotFixture()
