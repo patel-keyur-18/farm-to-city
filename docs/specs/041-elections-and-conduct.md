@@ -107,29 +107,33 @@ A reputation of 50 or below adds nothing and takes nothing. 50 or more and you h
 
 **No-confidence**, any time after **8 seasons** out: when the rival's share (without swing) was **under 45 at 2 closes in a row** and your **employer reputation is 55 or more**, *File motion* appears. It carries; you take the chair at the next close, with a neutral council until the next poll.
 
-### 3.8 Tenders (G8, US-167)
+### 3.8 Tenders (G8, G26 to G29, US-167)
 
 | Rule | Behaviour |
 | --- | --- |
-| What | Building work the council pays for: town works and road paving. Never work the district builds |
-| When | The work is commissioned and your construction firm has free mason-days |
-| Your bid | A price a mason-day: **900, 1,100 or 1,300** (indexed), or *Don't bid* (masons or the gang as today) |
-| Others | Two outside contractors bid secretly, each **1,000–1,500** in hundreds |
-| Award | Lowest wins; a tie goes outside. Materials are bought at the trader's price whoever wins, never from your businesses |
-| Disclosure | A win reads **Related party: your construction firm** on the card, the town's books and your firm's |
+| What | Building work the council pays for that is built with masons or the gang: the watchman's post, playground, hall, water tower, drains, collection post and road paving. Never work the district builds, the grid, the generator, the lanes' own works or the junction (no masons) |
+| When | The work is commissioned by the chair and your construction firm has the mason-days left in its season's pool |
+| The estimate | The council's price today: the masons' 1,000 a mason-day, or the gang's 1,500 when no mason is free (spec 038 §3.2), indexed |
+| Your bid | **85%, 90% or 95%** of the estimate, or *Don't bid* (masons or the gang as today) |
+| Others | Two outside contractors bid secretly, each **85% to 115%** of the estimate in 5% steps |
+| Award | You win only when strictly below both outsiders and below the estimate; otherwise the work is built as today at the estimate (an outsider's win only means you lost) |
+| Materials | Bought at the trader's price whoever builds, never from your businesses |
+| Roads | Tendered the same way; the firm is paid the whole paving price, the council's and the district's parts |
+| Money | The firm is paid your bid price for the mason part, from the treasury (and the district's part for a shared road), at the commission; its mason-days leave the pool then |
+| Disclosure | A win reads **Related party: your construction firm** on the card, the town's books (*Works to your firm (tender)*) and your firm's (*Council contract*) |
 
 ### 3.9 The conflict score and scandal (G9)
 
 | Your decision as chair | Score |
 | --- | --- |
-| A town work where your share of the benefit is 50% or more / 25–50% | +30 / +15 |
+| A town work where your share of the benefit is 50% or more / 25–50% (only works that raise land value carry a share, G28) | +30 / +15 |
 | Widening the town plan onto your own land | +20 |
 | A tender your firm wins | +10 |
 
-- **Your share:** for land value, your acres' gain ÷ all acres' gain (spec 021 §3.7); for the highway junction, your gain a season ÷ (your gain + terminal fees).
+- **Your share (G28):** the tower, drains, lanes and paved roads: your acres' land-value gain ÷ all acres' gain (spec 021 §3.7), read on a copy with the work standing; the highway junction: your gain a season ÷ (your gain + terminal fees). The hall, playground, watchman's post and collection post serve people, not land: no share, adds 0.
 - The score is 0–100; every card shows what it will add. Nothing you do in opposition adds to it.
 - **At each close**, above 40, the chance of a scandal is **(score − 40)%**, then the score **fades 5**.
-- **A scandal:** a newspaper story; approval −8; −8 on this term's report card; the score halves. If it was above **70**, a district inquiry also delays the next grant by a season.
+- **A scandal:** a newspaper story; approval −8; −8 on this term's report card; the score halves. If it was above **70**, a district inquiry also holds the next close's district grant, paid in full at the close after (G30).
 - Rolled at your first live moment after a close, once however many closes you missed. The game states what happened and never lectures.
 
 ### 3.10 Votes and protests (G10, US-311, hostile council only)
@@ -151,7 +155,7 @@ A reputation of 50 or below adds nothing and takes nothing. 50 or more and you h
 | `plan` (work ids), `planEverySeasons` | §3.6; 4 |
 | `motion` (after, under, closes, reputation) | 8; 45; 2; 55 |
 | `returnReputationDivisor` | 2 |
-| `tender` (your prices, outside range) | §3.8 |
+| `tender` (your bids as % of the estimate, outside range and step) | §3.8 |
 | `conflict` (points, fade, threshold, halve, inquiry, approval) | §3.9 |
 | `protest` (happiness, closes) | 3; 4 |
 
@@ -214,7 +218,7 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | AC-6 | The weakest line picks the rival; each rival sets its taxes, policies, budget, works and festivals within the rules; the treasury never goes below zero | `RivalTests.Chosen`, `RivalTests.Governs`, `RivalTests.AlwaysLosing` |
 | AC-7 | In opposition chair commands are refused; paying a share starts the item; the rival starts at most one item a game year | `RivalTests.Powers`, `RivalTests.Plan`, `RivalTests.PayTheShare` |
 | AC-8 | Approval is 50 at each change of chair and petitions don't move it under a rival; the return formula and the motion's bar give back the chair exactly when met | `RivalTests.ApprovalUnderRival`, `RivalTests.ReturnPoll`, `RivalTests.Motion` |
-| AC-9 | A tender: lowest wins, ties outside, materials from the trader, a win disclosed in both books; *Don't bid* is today | `TenderTests.Award` |
+| AC-9 | A tender: you win only strictly below both outsiders and the estimate (a tie goes to the council), the council never pays above the estimate, materials from the trader, a win disclosed in both books, a card's preview doesn't reveal the outcome; *Don't bid* is today | `TenderTests.Award` |
 | AC-10 | The score adds, fades and caps; the scandal chance is (score − 40)%; its effects and the inquiry; never while away | `ConflictTests.Score`, `ConflictTests.Scandal` |
 | AC-11 | A hostile revision passes at the approval percent; a protest lowers happiness until answered or 4 closes | `CouncilTests.Vote`, `CouncilTests.Protest` |
 | AC-12 | An old save loads with no poll set until its Town; a mid-term town saves, loads and replays to the same hash | `MigrationTests`, `ElectionTests.SaveRoundTrip` |
@@ -259,6 +263,11 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | G23 The builder's borrowing | A: only while the debt cost after the loan stays at or under half the limit, a bond before a loan; the others never borrow |
 | G24 When the rival acts | A: at every close, away or not; a tax it sets applies from the close after; the away card lists what it did; the chair changes only when you see the count |
 | G25 What opposition refuses | A: the chair's powers and *Answer a petition*; allowed: gifts, bonds, the plan's share, a road petition, the clinic and quarters, a festival you pay for, your own land |
+| G26 The tender's ceiling (2026-12-19, US-167 plan check) | A: the council never pays above its own price today (the estimate); no bid under it and the work is built as today |
+| G27 The bid menu | A: yours 85/90/95% of the estimate, the outsiders 85–115% in 5% steps; strictly below both and the estimate to win |
+| G28 Your share | A: only works that raise land value (tower, drains, lanes, paved roads, the junction); the rest add 0 |
+| G29 Roads | A: tendered like any building work; the firm is paid the council's and the district's parts, disclosed |
+| G30 The inquiry | A: the next close's grant is held and paid in full at the close after |
 | G19 Where the election rows live (2026-12-18) | A: a section at the top of the treasury's *Town life* tab, beside approval (not the Town people sheet; the §7 mock's "Town" is that tab) |
 
 **Choices made while writing, for your review:**
