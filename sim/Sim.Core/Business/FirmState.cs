@@ -13,7 +13,10 @@ namespace Sim.Core.Business
         public const int Schema = 32;
 
         /// <summary>The kinds of work, in the order the pool serves them.</summary>
-        public const int Own = 0, Builders = 1, Outside = 2, Kinds = 3;
+        public const int Own = 0, Builders = 1, Outside = 2, Council = 3, Kinds = 4;
+
+        /// <summary>The kinds saved before schema 36 (the council's tenders, spec 041 §3.8, come after them).</summary>
+        private const int Older = 3;
 
         /// <summary>Mason-days left this season.</summary>
         public long PoolLeft { get; internal set; }
@@ -31,18 +34,28 @@ namespace Sim.Core.Business
             return new FirmState { PoolLeft = PoolLeft, Days = (long[])Days.Clone(), Earned = (long[])Earned.Clone(), LastDays = (long[])LastDays.Clone(), LastEarned = (long[])LastEarned.Clone() };
         }
 
+        /// <summary>Any council contract kept (this season's or last): only then does it count in the hash, so a firm that never tendered hashes as before.</summary>
+        private bool HasCouncil { get { return Days[Council] != 0 || Earned[Council] != 0 || LastDays[Council] != 0 || LastEarned[Council] != 0; } }
+
         internal void WriteTo(IStateWriter h)
         {
             h.WriteLong(PoolLeft);
             foreach (long[] a in new[] { Days, Earned, LastDays, LastEarned })
-                foreach (long v in a) h.WriteLong(v);
+                for (int i = 0; i < Older; i++) h.WriteLong(a[i]);
+            if (h.Hashing ? HasCouncil : !(h is SaveWriter w && w.Schema < CouncilSchema))
+                foreach (long[] a in new[] { Days, Earned, LastDays, LastEarned }) h.WriteLong(a[Council]);
         }
+
+        /// <summary>The save schema that added the council's kind.</summary>
+        public const int CouncilSchema = 36;
 
         internal static FirmState ReadFrom(SaveReader r)
         {
             var f = new FirmState { PoolLeft = r.ReadLong() };
             foreach (long[] a in new[] { f.Days, f.Earned, f.LastDays, f.LastEarned })
-                for (int i = 0; i < Kinds; i++) a[i] = r.ReadLong();
+                for (int i = 0; i < Older; i++) a[i] = r.ReadLong();
+            if (r.Schema >= CouncilSchema)
+                foreach (long[] a in new[] { f.Days, f.Earned, f.LastDays, f.LastEarned }) a[Council] = r.ReadLong();
             return f;
         }
     }

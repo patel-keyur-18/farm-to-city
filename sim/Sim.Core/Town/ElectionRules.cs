@@ -185,7 +185,7 @@ namespace Sim.Core.Town
                 if (unpaid) unpaidCloses++;
             }
             r.Depts = unpaidCloses >= d.DeptsBadCloses ? -d.DeptsPoints : unpaidCloses == 0 && seen > 0 ? d.DeptsPoints : 0;
-            r.Scandals = 0; // Sprint 45 brings scandals (US-167)
+            r.Scandals = -d.ScandalPoints * s.TermScandals; // each scandal this term costs the card (spec 041 §3.9)
             return r;
         }
 
@@ -245,6 +245,7 @@ namespace Sim.Core.Town
             r.Result = Band(d, r.Share);
             r.Rival = r.Result == PollResult.Lost ? RivalRules.Choose(sim, r) : -1;
             s.Pending = r;
+            s.TermScandals = 0; // a new term
             s.GrantLeft = 0; // a grant lapses at the next poll
             s.LastPollDay = s.NextPoll / Definitions.ClockDef.SecondsPerDay - 1;
             s.Polls++;

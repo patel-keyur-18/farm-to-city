@@ -36,6 +36,9 @@ namespace Sim.Core.Town
 
         /// <summary>Your construction firm takes it (spec 038 §3.4): its mason-days from the pool, paid to the firm, a third of the hours. <see cref="FirmWhy"/> says why it does not.</summary>
         public bool Firm { get; internal set; }
+
+        /// <summary>The firm was already paid and its mason-days taken when a road's tender was won (the build starts after the district's sanction, spec 041 §3.8, G29).</summary>
+        public bool Served { get; internal set; }
         public Sim.Core.Business.FirmWhy FirmWhy { get; internal set; }
         public long FirmLeft { get; internal set; }
         public int Hours { get; internal set; }
@@ -273,7 +276,7 @@ namespace Sim.Core.Town
                 Masons = new List<long>(q.Masons), Hours = q.Hours, Layout = layout,
             };
             s.Projects.Add(p);
-            if (q.Firm) Sim.Core.Business.FirmRules.Serve(sim, p, q);
+            if (q.Firm && !q.Served) Sim.Core.Business.FirmRules.Serve(sim, p, q);
             if (q.KilnBricks > 0) // the bricks come from your yard now, and your kiln is paid what they cost it
             {
                 KilnRules.TakeForBuild(sim, q.KilnBricks);

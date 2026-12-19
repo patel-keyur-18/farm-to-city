@@ -62,6 +62,29 @@ namespace Sim.Core.Definitions
         /// <summary>At the return poll your share adds your employer reputation above 50 divided by this.</summary>
         public int ReturnReputationDivisor { get; internal set; }
 
+        /// <summary>Tenders (spec 041 §3.8, ADR 0253): your bids as per cent of the council's estimate, and the two outsiders' range and step.</summary>
+        public IReadOnlyList<int> TenderBids { get; internal set; }
+        public int OutsideLow { get; internal set; }
+        public int OutsideHigh { get; internal set; }
+        public int OutsideStep { get; internal set; }
+
+        /// <summary>The conflict score (spec 041 §3.9): your share of a work's benefit at or over <see cref="ShareHigh"/> adds <see cref="PointsHigh"/>, over <see cref="ShareMid"/> adds <see cref="PointsMid"/>.</summary>
+        public int ShareHigh { get; internal set; }
+        public int ShareMid { get; internal set; }
+        public int PointsHigh { get; internal set; }
+        public int PointsMid { get; internal set; }
+
+        /// <summary>Widening the town plan onto your own parcel, and a tender your firm wins.</summary>
+        public int WidenPoints { get; internal set; }
+        public int TenderWinPoints { get; internal set; }
+
+        /// <summary>At each close the score fades this much; over <see cref="Threshold"/> a close can bring a scandal at (score − threshold) per cent; the score is capped; a scandal takes this off approval; over <see cref="InquiryAbove"/> a district inquiry holds the next grant.</summary>
+        public int Fade { get; internal set; }
+        public int Threshold { get; internal set; }
+        public int Cap { get; internal set; }
+        public int ScandalApproval { get; internal set; }
+        public int InquiryAbove { get; internal set; }
+
         /// <summary>The three rival styles, in the order of spec 041 §3.5's table.</summary>
         public IReadOnlyList<RivalChairDef> Rivals { get; internal set; }
     }

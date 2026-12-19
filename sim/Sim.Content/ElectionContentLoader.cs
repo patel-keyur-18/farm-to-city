@@ -11,7 +11,7 @@ namespace Sim.Content
         {
             const string root = "elections";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "firstAfterSeasons", "everySeasons", "swing", "winAt", "neutralAt", "supportiveAt", "voteUntilHour", "history", "card", "moods", "plan", "planEverySeasons", "borrowShare", "motion", "returnReputationDivisor", "rivals");
+            OnlyFields(o, root, "firstAfterSeasons", "everySeasons", "swing", "winAt", "neutralAt", "supportiveAt", "voteUntilHour", "history", "card", "moods", "plan", "planEverySeasons", "borrowShare", "motion", "returnReputationDivisor", "tender", "conflict", "rivals");
             string cp = Join(root, "card"), mp = Join(root, "moods");
             JObject c = Object(Required(o, root, "card"), cp), m = Object(Required(o, root, "moods"), mp);
             OnlyFields(c, cp, "jobsGood", "jobsBad", "jobsPoints", "taxPoints", "taxBonusPoints", "deptsPoints", "deptsBadCloses", "scandalPoints");
@@ -30,6 +30,23 @@ namespace Sim.Content
                 DeptsBadCloses = BoundedInt(c, cp, "deptsBadCloses", 1, 12), ScandalPoints = BoundedInt(c, cp, "scandalPoints", 0, 50),
                 Slots = slots.AsReadOnly(), Grant = Money(Required(m, mp, "grant"), Join(mp, "grant")),
             };
+            string tp = Join(root, "tender"), kp = Join(root, "conflict");
+            JObject tj = Object(Required(o, root, "tender"), tp), kj = Object(Required(o, root, "conflict"), kp);
+            OnlyFields(tj, tp, "bids", "outsideLow", "outsideHigh", "outsideStep");
+            OnlyFields(kj, kp, "shareHigh", "shareMid", "pointsHigh", "pointsMid", "widen", "tenderWin", "fade", "threshold", "cap", "approval", "inquiryAbove");
+            var bids = new System.Collections.Generic.List<int>();
+            foreach (JToken t in Array(Required(tj, tp, "bids"), Join(tp, "bids"))) bids.Add((int)Number(t, Join(tp, "bids")).RoundToLong());
+            if (bids.Count == 0) throw new ContentException(Join(tp, "bids"), "at least one bid");
+            foreach (int b in bids) if (b < 1 || b >= 100) throw new ContentException(Join(tp, "bids"), "a bid is a per cent of the estimate under 100");
+            d.TenderBids = bids.AsReadOnly();
+            d.OutsideLow = BoundedInt(tj, tp, "outsideLow", 1, 200); d.OutsideHigh = BoundedInt(tj, tp, "outsideHigh", 1, 300); d.OutsideStep = BoundedInt(tj, tp, "outsideStep", 1, 100);
+            if (d.OutsideLow > d.OutsideHigh) throw new ContentException(tp, "outsideLow may not be over outsideHigh");
+            d.ShareHigh = BoundedInt(kj, kp, "shareHigh", 1, 100); d.ShareMid = BoundedInt(kj, kp, "shareMid", 1, 100);
+            d.PointsHigh = BoundedInt(kj, kp, "pointsHigh", 0, 100); d.PointsMid = BoundedInt(kj, kp, "pointsMid", 0, 100);
+            d.WidenPoints = BoundedInt(kj, kp, "widen", 0, 100); d.TenderWinPoints = BoundedInt(kj, kp, "tenderWin", 0, 100);
+            d.Fade = BoundedInt(kj, kp, "fade", 0, 100); d.Threshold = BoundedInt(kj, kp, "threshold", 0, 100); d.Cap = BoundedInt(kj, kp, "cap", 1, 100);
+            d.ScandalApproval = BoundedInt(kj, kp, "approval", 0, 50); d.InquiryAbove = BoundedInt(kj, kp, "inquiryAbove", 0, 100);
+            if (d.ShareMid > d.ShareHigh) throw new ContentException(kp, "shareMid may not be over shareHigh");
             string mo = Join(root, "motion");
             JObject mj = Object(Required(o, root, "motion"), mo);
             OnlyFields(mj, mo, "afterSeasons", "under", "closes", "reputation");

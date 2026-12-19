@@ -515,7 +515,7 @@ namespace Sim.Core.Tests
         private static void WriteCurrentFixtures()
         {
             WriteBotFixture();
-            if (SaveCodec.SchemaVersion == 35) WritePolitics35Fixture(); // frozen once schema 36 exists
+            // the schema 35 fixture is frozen now schema 36 exists; schema 36's are written at Sprint 45's end, before any is pinned
         }
 
         private static void WriteBotFixture()

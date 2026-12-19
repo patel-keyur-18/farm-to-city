@@ -219,6 +219,9 @@ namespace Sim.Core
         /// </summary>
         public CommandResult Preview(Command command) { return Preview(command, out _); }
 
+        /// <summary>This simulation is a copy made by <see cref="Preview(Command, out Simulation)"/>: a chance the player must not see the result of (a tender's outside bids) is not drawn on it (spec 041 §3.8).</summary>
+        public bool Previewing { get; private set; }
+
         /// <summary>
         /// As <see cref="Preview(Command)"/>, also returning the copy the command ran on, so a confirm card can show what it would change
         /// (cash, loans) before the player says yes (spec 008 §3.15). The copy is the view's to read and drop.
@@ -226,7 +229,7 @@ namespace Sim.Core
         public CommandResult Preview(Command command, out Simulation after)
         {
             if (command == null) throw new ArgumentNullException(nameof(command));
-            after = new Simulation(Config, State.Clone(withCommandLog: false));
+            after = new Simulation(Config, State.Clone(withCommandLog: false)) { Previewing = true };
             return command.Apply(after);
         }
 
@@ -371,6 +374,7 @@ namespace Sim.Core
             _awayReport.Clear();
             for (int i = firstEvent; i < _events.Count; i++) _awayReport.Add(_events[i]);
             Town.RoadWayRules.OnReturn(this); // a step held while you were away lands now (spec 039 G7)
+            Town.ConflictRules.Hourly(this); // the one scandal roll owed since the last close, now you are here (spec 041 §3.9)
             Town.EventRules.OnReturn(this); // today's roll, for a player who is now here (after the away report: its cards are new, not something that happened while away)
         }
 

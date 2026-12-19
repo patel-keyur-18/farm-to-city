@@ -53,6 +53,12 @@ namespace Sim.Core.Maths
 
         /// <summary>The poll's swing (spec 041 §3.1): key = the poll's number, counter 1.</summary>
         Polls = 25,
+
+        /// <summary>The two outside bids of a tender (spec 041 §3.8): key = the sim second the command applies, counter = the work's index × 4 + which bidder.</summary>
+        Tenders = 26,
+
+        /// <summary>The scandal roll (spec 041 §3.9): key = the day, counter 1.</summary>
+        Scandals = 27,
     }
 
     /// <summary>

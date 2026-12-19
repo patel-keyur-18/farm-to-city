@@ -19,6 +19,11 @@
   "borrowShare": 0.5,
   "motion": { "afterSeasons": 8, "under": 45, "closes": 2, "reputation": 55 },
   "returnReputationDivisor": 2,
+  "tender": { "bids": [85, 90, 95], "outsideLow": 85, "outsideHigh": 115, "outsideStep": 5 },
+  "conflict": {
+    "shareHigh": 50, "shareMid": 25, "pointsHigh": 30, "pointsMid": 15, "widen": 20, "tenderWin": 10,
+    "fade": 5, "threshold": 40, "cap": 100, "approval": 8, "inquiryAbove": 70
+  },
   "rivals": [
     { "id": "taxCutter", "name": "Harbans Lal", "portrait": "portrait_elder_m",
       "house": 0.012, "business": 0.07, "fee": 0,

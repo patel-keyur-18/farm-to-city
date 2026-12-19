@@ -63,7 +63,7 @@ namespace Sim.Core.Town
             }
         }
 
-        private static void SetPaved(Simulation sim, int road, bool announce)
+        internal static void SetPaved(Simulation sim, int road, bool announce)
         {
             RoadWayState w = Of(sim, road);
             w.Status = WayStatus.Paved;
@@ -147,10 +147,10 @@ namespace Sim.Core.Town
         public static BuildQuote Quote(Simulation sim, int road) { return ConstructionRules.Quote(sim, Kind, BuildProject.Town, OpenAcres(sim, road), false); }
 
         /// <summary>What the treasury pays now: the unbuilt lane sections, and the paving in full or its share.</summary>
-        public static long Charge(Simulation sim, int road, bool full)
+        public static long Charge(Simulation sim, int road, bool full, long? paving = null)
         {
-            long paving = Quote(sim, road).Total;
-            return LaneCost(sim, road) + (full ? paving : Money.MulRate(paving, Def(sim).CouncilShare));
+            if (paving == null) paving = Quote(sim, road).Total;
+            return LaneCost(sim, road) + (full ? paving.Value : Money.MulRate(paving.Value, Def(sim).CouncilShare));
         }
 
         /// <summary>Why a road cannot be paved or repaired now (before the money), or None.</summary>
@@ -163,13 +163,22 @@ namespace Sim.Core.Town
             return s == WayStatus.Unpaved ? RejectReason.None : RejectReason.RoadBusy;
         }
 
-        internal static RejectReason Pave(Simulation sim, int road, bool full, long gift)
+        internal static RejectReason Pave(Simulation sim, int road, bool full, long gift, int tender = 0)
         {
             Mend(sim); // the state is read, never changed, by CanPave
             RejectReason why = CanPave(sim, road);
             if (why != RejectReason.None) return why;
             TreasuryState t = TreasuryRules.State(sim);
-            long now = sim.State.Clock.SimTime, charge = Charge(sim, road, full);
+            BuildQuote estimate = Quote(sim, road);
+            TenderResult tendered = null;
+            if (tender != 0) // spec 041 §3.8, G29: the firm bids on the paving; the district's part goes to it too
+            {
+                RejectReason bid = TenderRules.Check(sim, TenderRules.Offer(sim, estimate), tender);
+                if (bid != RejectReason.None) return bid;
+                tendered = TenderRules.Decide(sim, "road_" + Def(sim).Roads[road].Id, estimate, tender);
+            }
+            int conflict = ConflictRules.RoadPoints(sim, road);
+            long now = sim.State.Clock.SimTime, charge = Charge(sim, road, full, tendered != null ? tendered.Quote.Total : estimate.Total);
             RejectReason paid = Fund(sim, charge, gift);
             if (paid != RejectReason.None) return paid;
             RoadWayDef def = Def(sim).Roads[road];
@@ -194,6 +203,12 @@ namespace Sim.Core.Town
             RoadWayState w = Of(sim, road);
             w.Paid = paving;
             w.Shared = !full;
+            ConflictRules.Add(sim, conflict, "road_" + def.Id);
+            if (tendered != null)
+            {
+                if (tendered.Won) { w.TenderPay = tendered.Price; Business.FirmRules.PayCouncil(sim, estimate.MasonDays, tendered.Price, "road:" + def.Id); }
+                TenderRules.Announce(sim, "road_" + def.Id, tendered);
+            }
             if (full || Def(sim).SanctionDays == 0) StartBuild(sim, road);
             else
             {
@@ -220,6 +235,13 @@ namespace Sim.Core.Town
         {
             RoadWayState w = Of(sim, road);
             BuildQuote q = Quote(sim, road);
+            if (w.TenderPay > 0) // a won tender: your firm builds it at its price, paid and its days taken already (G29)
+            {
+                Business.FirmOffer f = Business.FirmRules.Offer(sim, BuildProject.Town, q.MasonDays, true);
+                q.Firm = true; q.Served = true; q.FirmWhy = Business.FirmWhy.Takes; q.MasonPay = w.TenderPay; q.Masons.Clear();
+                q.Hours = Math.Max((q.Kind.Hours + f.Speed - 1) / f.Speed, (q.Kind.HoursPerUnit * q.Units + f.Speed - 1) / f.Speed);
+                w.TenderPay = 0;
+            }
             int units = OpenAcres(sim, road);
             w.Status = WayStatus.Building;
             w.JobId = 0;

@@ -239,6 +239,12 @@ namespace Sim.Core.Commands
 
         /// <summary>The motion of no confidence isn't due: too soon, the rival's share not low enough, or your name as an employer too low (spec 041 §3.7).</summary>
         MotionNotDue,
+
+        /// <summary>No tender can be called for this work: it isn't built with masons, your firm can't take it, or the bid isn't on the menu (spec 041 §3.8).</summary>
+        NoTender,
+
+        /// <summary>No scandal waits to be seen (spec 041 §3.9).</summary>
+        NoScandal,
         /// <summary>No such capital work in the content.</summary>
         UnknownWork,
         /// <summary>No budget window is open: the budget is set at the opening and each Spring close, revised once at Monsoon (spec 021 §3.6).</summary>

@@ -284,6 +284,7 @@ namespace Sim.Core.Town
             if (id < 0) return RejectReason.UnknownParcel;
             RejectReason r = CanWiden(sim, id);
             if (r != RejectReason.None) return r;
+            if (sim.State.Land.Parcels[id].Owned) ConflictRules.Add(sim, sim.Config.Game.Elections?.WidenPoints ?? 0, "widen"); // onto your own land (spec 041 §3.9)
             long share = Move(sim, sim.State.Land.Parcels[id], true);
             sim.Emit(new TownPlanChanged(sim.State.Clock.SimTime, parcelId, true, share));
             return RejectReason.None;
