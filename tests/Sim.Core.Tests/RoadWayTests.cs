@@ -22,6 +22,7 @@ namespace Sim.Core.Tests
         private static Simulation Start(bool town = true, long treasuryCoins = 3_000_000)
         {
             Simulation sim = town ? Uses.Town() : Uses.Township();
+            if (town) sim.State.Township.Politics.NextPoll = long.MaxValue / 2; // these tests run many days: poll day's code of conduct is not what they test
             if (treasuryCoins > 0) Fund(sim, treasuryCoins * Coin);
             sim.AdvanceTo(sim.State.Clock.SimTime + 3600); // the first hour mends the roads' state
             sim.DrainEvents();

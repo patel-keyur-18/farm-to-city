@@ -285,6 +285,25 @@ namespace Sim.Core.Town
             return Commands.RejectReason.None;
         }
 
+        /// <summary>Whether the work can be commissioned at all now (its plot, its era, its road), apart from the money: spec 023 to 040's own rules.</summary>
+        public static Commands.RejectReason CanCommission(Simulation sim, string workId)
+        {
+            int lane = LaneRules.OfWork(sim, workId);
+            if (lane >= 0) return LaneRules.CanCommission(sim, lane);
+            if (UtilityRules.OfWork(sim, workId) >= 0) return UtilityRules.CanCommission(sim, workId);
+            if (HighwayRules.IsWork(sim, workId)) return HighwayRules.CanCommission(sim);
+            return CivicRules.CanCommission(sim, workId) != Commands.RejectReason.None ? Commands.RejectReason.PlotTaken : Commands.RejectReason.None;
+        }
+
+        /// <summary>What a work costs the town at today's prices: a civic building from the Township takes materials and masons (spec 025 §3.2), the rest the content's price indexed.</summary>
+        public static long WorkCost(Simulation sim, string workId)
+        {
+            BuildKindDef made = ConstructionRules.On(sim) && LaneRules.OfWork(sim, workId) < 0 ? ConstructionRules.Def(sim).KindOfWork(workId) : null;
+            if (made != null) return ConstructionRules.Quote(sim, made.Id, BuildProject.Town, 1).Total;
+            foreach (TownWorkDef w in Def(sim).Works) if (w.Id == workId) return MarketRules.Indexed(sim, w.Cost);
+            return 0;
+        }
+
         /// <summary>Capital works (spec 021 §3.7): paid from the town's cash to a supplier, kept at cost at 1600 and depreciated at each close.</summary>
         internal static Commands.RejectReason Commission(Simulation sim, string workId, long gift = 0, bool bond = false, long borrow = 0, int seasons = 0, int lots = 0)
         {
@@ -293,10 +312,8 @@ namespace Sim.Core.Town
             foreach (TownWorkDef w in Def(sim).Works) if (w.Id == workId) work = w;
             if (work == null) return Commands.RejectReason.UnknownWork;
             int lane = LaneRules.OfWork(sim, workId);
-            if (lane >= 0) { Commands.RejectReason why = LaneRules.CanCommission(sim, lane); if (why != Commands.RejectReason.None) return why; }
-            else if (UtilityRules.OfWork(sim, workId) >= 0) { Commands.RejectReason why = UtilityRules.CanCommission(sim, workId); if (why != Commands.RejectReason.None) return why; }
-            else if (HighwayRules.IsWork(sim, workId)) { Commands.RejectReason why = HighwayRules.CanCommission(sim); if (why != Commands.RejectReason.None) return why; }
-            else if (CivicRules.CanCommission(sim, workId) != Commands.RejectReason.None) return Commands.RejectReason.PlotTaken;
+            Commands.RejectReason structural = CanCommission(sim, workId);
+            if (structural != Commands.RejectReason.None) return structural;
             int utility = UtilityRules.OfWork(sim, workId);
             BuildKindDef made = lane < 0 && ConstructionRules.On(sim) ? ConstructionRules.Def(sim).KindOfWork(workId) : null; // from the Township a civic building takes materials and masons (spec 025 §3.2)
             BuildQuote quote = made == null ? null : ConstructionRules.Quote(sim, made.Id, BuildProject.Town, 1);
@@ -633,6 +650,7 @@ namespace Sim.Core.Town
             CohortRules.AtClose(sim); // the old village's happiness and leaving
             TownLifeRules.AtClose(sim); // spec 026: the town read once (reputation, crime, inequality)
             ElectionRules.AtClose(sim); // spec 041 §3.3: the poll, once approval is read; the share is fixed, the count waits to be seen
+            RivalRules.AtClose(sim); // spec 041 §3.5: the rival chair's close, or the motion taking the chair back
         }
     }
 }

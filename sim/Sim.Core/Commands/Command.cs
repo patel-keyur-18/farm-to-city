@@ -233,6 +233,12 @@ namespace Sim.Core.Commands
 
         /// <summary>No count waits to be seen (spec 041 §5).</summary>
         NoCount,
+
+        /// <summary>A rival holds the chair: the budget, taxes, policies, works, borrowing, the town plan, public appointments and petitions are theirs (spec 041 §3.6).</summary>
+        NotTheChair,
+
+        /// <summary>The motion of no confidence isn't due: too soon, the rival's share not low enough, or your name as an employer too low (spec 041 §3.7).</summary>
+        MotionNotDue,
         /// <summary>No such capital work in the content.</summary>
         UnknownWork,
         /// <summary>No budget window is open: the budget is set at the opening and each Spring close, revised once at Monsoon (spec 021 §3.6).</summary>

@@ -10358,5 +10358,14 @@
   "event.ConductStarted": "The code of conduct began: the poll is held at the close.",
   "event.VoteCounted": "The poll was held. The count waits for you.",
   "event.MoodSet": "The council has a mood until the next poll.",
-  "event.WorksGrantPaid": "The district's regional grant paid part of a work."
+  "event.WorksGrantPaid": "The district's regional grant paid part of a work.",
+  "reject.NotTheChair": "Not yours to do: a rival holds the chair.",
+  "reject.MotionNotDue": "The motion isn't due yet.",
+  "event.ChairChanged": "The chair changed hands.",
+  "event.RivalActed": "The rival chair acted at the close.",
+  "event.MotionFiled": "You filed a motion of no confidence.",
+  "confirm.PayPlanShare.title": "Pay the council's share?",
+  "confirm.PayPlanShare.verb": "Pay",
+  "confirm.FileMotion.title": "File a motion of no confidence?",
+  "confirm.FileMotion.verb": "File the motion"
 }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Sim.Core.Maths;
 
 namespace Sim.Core.Definitions
 {
@@ -44,5 +45,47 @@ namespace Sim.Core.Definitions
 
         /// <summary>A supportive council's regional grant for a term, paid on the first big work.</summary>
         public long Grant { get; internal set; }
+
+        /// <summary>The council plan (spec 041 §3.6): work ids in order; built ones are skipped. The rival starts at most one every <see cref="PlanEverySeasons"/>.</summary>
+        public IReadOnlyList<string> Plan { get; internal set; }
+        public int PlanEverySeasons { get; internal set; }
+
+        /// <summary>The rival builder borrows only while the town's debt cost after the loan stays at or under this share of the limit (ADR 0251 G23).</summary>
+        public Fixed BorrowShare { get; internal set; }
+
+        /// <summary>The no-confidence motion (spec 041 §3.7): after this many seasons out, the rival's share under <see cref="MotionUnder"/> at this many closes in a row, your employer reputation at least <see cref="MotionReputation"/>.</summary>
+        public int MotionAfterSeasons { get; internal set; }
+        public int MotionUnder { get; internal set; }
+        public int MotionCloses { get; internal set; }
+        public int MotionReputation { get; internal set; }
+
+        /// <summary>At the return poll your share adds your employer reputation above 50 divided by this.</summary>
+        public int ReturnReputationDivisor { get; internal set; }
+
+        /// <summary>The three rival styles, in the order of spec 041 §3.5's table.</summary>
+        public IReadOnlyList<RivalChairDef> Rivals { get; internal set; }
+    }
+
+    /// <summary>One rival chair (spec 041 §3.5): a fixed person for a style, with the taxes, policies and rules of their term.</summary>
+    public sealed class RivalChairDef
+    {
+        public string Id { get; internal set; }
+        public string Name { get; internal set; }
+        public string Portrait { get; internal set; }
+
+        /// <summary>The rates they set (house, business, market fee), or null to leave the defaults.</summary>
+        public bool HasRates { get; internal set; }
+        public Fixed House { get; internal set; }
+        public Fixed Business { get; internal set; }
+        public Fixed Fee { get; internal set; }
+
+        /// <summary>Policies ended at once, and policies added in free slots, as <see cref="Town.PolicyId"/> numbers.</summary>
+        public IReadOnlyList<int> EndPolicies { get; internal set; }
+        public IReadOnlyList<int> AddPolicies { get; internal set; }
+
+        /// <summary>Whether they borrow for a work, how many seasons of spending they keep in hand before building, and whether they pay for a festival each season.</summary>
+        public bool Borrows { get; internal set; }
+        public int ReserveSeasons { get; internal set; }
+        public bool Festivals { get; internal set; }
     }
 }

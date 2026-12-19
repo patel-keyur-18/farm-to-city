@@ -373,4 +373,37 @@ namespace Sim.Core.Events
 
         protected override string Describe() { return "WorksGrantPaid " + WorkId + " " + Amount; }
     }
+
+    /// <summary>The chair changed hands (spec 041 §3.5, §3.7): from and to are the rival's style, or −1 for you.</summary>
+    public sealed class ChairChanged : SimEvent
+    {
+        public int From { get; }
+        public int To { get; }
+        public int Share { get; }
+        public ChairChanged(long simTime, int from, int to, int share) : base(simTime) { From = from; To = to; Share = share; }
+
+        protected override string Describe() { return "ChairChanged " + From + " -> " + To + " share=" + Share; }
+    }
+
+    /// <summary>What the rival chair did at a close (spec 041 §3.5): rates set, policies ended and added, a plan item started (its work id) and a festival paid.</summary>
+    public sealed class RivalActed : SimEvent
+    {
+        public int Rival { get; }
+        public bool Rates { get; }
+        public int Ended { get; }
+        public int Added { get; }
+        public string Work { get; }
+        public bool Festival { get; }
+        public RivalActed(long simTime, int rival, bool rates, int ended, int added, string work, bool festival) : base(simTime) { Rival = rival; Rates = rates; Ended = ended; Added = added; Work = work; Festival = festival; }
+
+        protected override string Describe() { return "RivalActed rival=" + Rival + " rates=" + Rates + " ended=" + Ended + " added=" + Added + " work=" + Work + " festival=" + Festival; }
+    }
+
+    /// <summary>You filed the motion of no confidence: you take the chair at the next close (spec 041 §3.7).</summary>
+    public sealed class MotionFiled : SimEvent
+    {
+        public MotionFiled(long simTime) : base(simTime) { }
+
+        protected override string Describe() { return "MotionFiled"; }
+    }
 }

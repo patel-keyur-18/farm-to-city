@@ -68,6 +68,14 @@ namespace Sim.Core.Town
         public int Share { get; internal set; }
         public PollResult Result { get; internal set; }
 
+        /// <summary>Who held the chair at the poll (−1 you, else the rival's style) and who holds it after a lost poll (−1 you).</summary>
+        public int Chair { get; internal set; } = -1;
+        public int Rival { get; internal set; } = -1;
+
+        /// <summary>A poll held under a rival (spec 041 §3.7): the rival's share before the swing and what your employer reputation above 50 adds.</summary>
+        public int RivalShare { get; internal set; }
+        public int Reputation { get; internal set; }
+
         /// <summary>Approval and the card's lines, before the swing and the clamp.</summary>
         public int Before { get { return Approval + Jobs + House + Business + Fee + Bonus + Depts + Scandals; } }
 
@@ -77,6 +85,7 @@ namespace Sim.Core.Town
         {
             h.WriteLong(Close); h.WriteInt(Closes); h.WriteInt(Approval); h.WriteInt(JobsPercent); h.WriteFixed(HouseAverage); h.WriteFixed(BusinessAverage); h.WriteFixed(MarketAverage);
             h.WriteInt(Jobs); h.WriteInt(House); h.WriteInt(Business); h.WriteInt(Fee); h.WriteInt(Bonus); h.WriteInt(Depts); h.WriteInt(Scandals); h.WriteInt(Swing); h.WriteInt(Share); h.WriteInt((int)Result);
+            h.WriteInt(Chair); h.WriteInt(Rival); h.WriteInt(RivalShare); h.WriteInt(Reputation);
         }
 
         internal static PollRecord ReadFrom(SaveReader r)
@@ -85,6 +94,7 @@ namespace Sim.Core.Town
             {
                 Close = r.ReadLong(), Closes = r.ReadInt(), Approval = r.ReadInt(), JobsPercent = r.ReadInt(), HouseAverage = r.ReadFixed(), BusinessAverage = r.ReadFixed(), MarketAverage = r.ReadFixed(),
                 Jobs = r.ReadInt(), House = r.ReadInt(), Business = r.ReadInt(), Fee = r.ReadInt(), Bonus = r.ReadInt(), Depts = r.ReadInt(), Scandals = r.ReadInt(), Swing = r.ReadInt(), Share = r.ReadInt(), Result = (PollResult)r.ReadInt(),
+                Chair = r.ReadInt(), Rival = r.ReadInt(), RivalShare = r.ReadInt(), Reputation = r.ReadInt(),
             };
         }
     }
@@ -127,6 +137,13 @@ namespace Sim.Core.Town
         /// <summary>The closes the report card reads, oldest first.</summary>
         public List<ClosePoint> History { get; internal set; } = new List<ClosePoint>();
 
+        /// <summary>Who holds the chair: −1 you, else the rival's style (an index of the content's rivals); since when you lost it (sim time); the rival's shares at the last closes (without the swing); a motion filed, taking the chair at the next close; when the rival last started a plan item (−1 never).</summary>
+        public int Rival { get; internal set; } = -1;
+        public long OutSince { get; internal set; }
+        public List<int> Shares { get; internal set; } = new List<int>();
+        public bool Motion { get; internal set; }
+        public long LastStart { get; internal set; } = -1;
+
         /// <summary>The count waiting to be seen, and the last count seen.</summary>
         public PollRecord Pending { get; internal set; }
         public PollRecord Last { get; internal set; }
@@ -135,7 +152,7 @@ namespace Sim.Core.Town
         {
             get
             {
-                return Junction == JunctionStatus.None && Lots.Count == 0 && TownFormedAt < 0 && NextPoll == 0 && Polls == 0 && Mood == CouncilMood.Neutral && GrantLeft == 0 && History.Count == 0 && Pending == null && Last == null;
+                return Junction == JunctionStatus.None && Lots.Count == 0 && TownFormedAt < 0 && NextPoll == 0 && Polls == 0 && Mood == CouncilMood.Neutral && GrantLeft == 0 && History.Count == 0 && Pending == null && Last == null && Rival == -1 && OutSince == 0 && Shares.Count == 0 && !Motion && LastStart == -1;
             }
         }
 
@@ -144,6 +161,7 @@ namespace Sim.Core.Town
             var c = (PoliticsState)MemberwiseClone();
             c.Lots = Lots.ConvertAll(l => new BondLot { DebtId = l.DebtId, Lots = l.Lots, Since = l.Since });
             c.History = History.ConvertAll(x => new ClosePoint { Period = x.Period, House = x.House, Business = x.Business, Market = x.Market, JobsPercent = x.JobsPercent });
+            c.Shares = new List<int>(Shares);
             c.Pending = Pending?.Clone();
             c.Last = Last?.Clone();
             return c;
@@ -165,6 +183,9 @@ namespace Sim.Core.Town
             Pending?.WriteTo(h);
             h.WriteBool(Last != null);
             Last?.WriteTo(h);
+            h.WriteInt(Rival); h.WriteLong(OutSince); h.WriteBool(Motion); h.WriteLong(LastStart);
+            h.WriteInt(Shares.Count);
+            foreach (int x in Shares) h.WriteInt(x);
         }
 
         internal static PoliticsState ReadFrom(SaveReader r)
@@ -175,6 +196,8 @@ namespace Sim.Core.Town
             for (int i = 0, n = r.ReadCount(); i < n; i++) p.History.Add(ClosePoint.ReadFrom(r));
             if (r.ReadBool()) p.Pending = PollRecord.ReadFrom(r);
             if (r.ReadBool()) p.Last = PollRecord.ReadFrom(r);
+            p.Rival = r.ReadInt(); p.OutSince = r.ReadLong(); p.Motion = r.ReadBool(); p.LastStart = r.ReadLong();
+            for (int i = 0, n = r.ReadCount(); i < n; i++) p.Shares.Add(r.ReadInt());
             return p;
         }
     }

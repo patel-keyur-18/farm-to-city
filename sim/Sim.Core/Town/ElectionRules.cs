@@ -27,6 +27,12 @@ namespace Sim.Core.Town
             return Def(sim) != null && State(sim) != null && TownshipRules.TownReached(sim) && TreasuryRules.IsOpen(sim);
         }
 
+        /// <summary>Who holds the chair: −1 you, else the rival's style (an index of the content's rivals).</summary>
+        public static int Holder(Simulation sim) { return On(sim) ? State(sim).Rival : -1; }
+
+        /// <summary>A rival holds the chair: you play in opposition (spec 041 §3.6).</summary>
+        public static bool InOpposition(Simulation sim) { return Holder(sim) >= 0; }
+
         /// <summary>The council's mood: neutral until the first count is seen.</summary>
         public static CouncilMood Mood(Simulation sim) { return State(sim)?.Mood ?? CouncilMood.Neutral; }
 
@@ -84,10 +90,18 @@ namespace Sim.Core.Town
         /// <summary>The refusal under the code of conduct, or None: new works, policies, tax changes and a town-paid festival wait for the close.</summary>
         internal static RejectReason Guard(Simulation sim, Command command)
         {
+            if (InOpposition(sim) && IsChairCommand(command)) return RejectReason.NotTheChair; // the chair's powers are the rival's (spec 041 §3.6, ADR 0251 G25)
             if (!Conduct(sim)) return RejectReason.None;
-            if (command is CommissionWorks || command is PaveRoad || command is RepairRoad || command is EnactPolicy || command is RepealPolicy || command is SetTaxRate || command is UndoTaxRate) return RejectReason.CodeOfConduct;
+            if (command is PayPlanShare || command is CommissionWorks || command is PaveRoad || command is RepairRoad || command is EnactPolicy || command is RepealPolicy || command is SetTaxRate || command is UndoTaxRate) return RejectReason.CodeOfConduct;
             if (command is ScheduleFestival f && f.Payer == 0) return RejectReason.CodeOfConduct;
             return RejectReason.None;
+        }
+
+        /// <summary>The budget, taxes, policies, commissioning and borrowing, roads from the treasury, the town plan, public posts, a treasury-paid festival and answering a petition.</summary>
+        private static bool IsChairCommand(Command c)
+        {
+            return c is SetBudget || c is AcceptBudget || c is SetTaxRate || c is UndoTaxRate || c is EnactPolicy || c is RepealPolicy || c is CommissionWorks || c is PaveRoad || c is RepairRoad
+                || c is WidenTownPlan || c is NarrowTownPlan || c is PostCivicJob || c is DismissStaff || c is AnswerPetition || (c is ScheduleFestival f && f.Payer == 0);
         }
 
         // ---- the clock: the Town's date, the conduct's first hour ----
@@ -202,13 +216,26 @@ namespace Sim.Core.Town
             if (!On(sim)) return;
             PoliticsState s = State(sim);
             long now = sim.State.Clock.SimTime;
-            if (s.NextPoll == 0 || now < s.NextPoll) return;
             ElectionDef d = Def(sim);
+            if (s.Rival >= 0) // the rival's share at each close, for the motion (spec 041 §3.7)
+            {
+                s.Shares.Add(ShareOf(Card(sim), 0));
+                while (s.Shares.Count > d.MotionCloses) s.Shares.RemoveAt(0);
+            }
+            if (s.NextPoll == 0 || now < s.NextPoll) return;
             PollRecord r = Card(sim);
             r.Close = s.NextPoll;
             r.Swing = Swing(sim, s.Polls);
-            r.Share = ShareOf(r, r.Swing);
+            r.Chair = s.Rival;
+            if (s.Rival < 0) r.Share = ShareOf(r, r.Swing);
+            else // the town judges the rival: 100 − their share + half your employer reputation above 50 + the swing
+            {
+                r.RivalShare = ShareOf(r, 0);
+                r.Reputation = Math.Max(0, RivalRules.Reputation(sim) - 50) / d.ReturnReputationDivisor;
+                r.Share = Math.Max(0, Math.Min(100, 100 - r.RivalShare + r.Reputation + r.Swing));
+            }
             r.Result = Band(d, r.Share);
+            r.Rival = r.Result == PollResult.Lost ? RivalRules.Choose(sim, r) : -1;
             s.Pending = r;
             s.GrantLeft = 0; // a grant lapses at the next poll
             s.LastPollDay = s.NextPoll / Definitions.ClockDef.SecondsPerDay - 1;
@@ -227,14 +254,43 @@ namespace Sim.Core.Town
             PollRecord r = s.Pending;
             s.Pending = null;
             s.Last = r;
-            if (r.Result != PollResult.Lost) // a lost poll hands the chair to a rival (US-310); the mood stands until then
+            if (r.Result == PollResult.Lost) // you lose the chair, or a rival keeps it (maybe a different one: chosen again from their own weakest line)
             {
+                if (r.Rival != s.Rival) SetChair(sim, r.Rival, r.Share);
+            }
+            else
+            {
+                if (s.Rival >= 0) SetChair(sim, -1, r.Share); // the way back: the chair is yours again, with the mood of your share
                 s.Mood = r.Result == PollResult.Hostile ? CouncilMood.Hostile : r.Result == PollResult.Neutral ? CouncilMood.Neutral : CouncilMood.Supportive;
                 s.GrantLeft = s.Mood == CouncilMood.Supportive ? MarketRules.Indexed(sim, Def(sim).Grant) : 0;
                 TaxRules.Cap(sim, s.Mood);
             }
             sim.Emit(new MoodSet(sim.State.Clock.SimTime, (int)s.Mood, (int)r.Result, r.Share));
             return RejectReason.None;
+        }
+
+        /// <summary>
+        /// The chair changes hands (spec 041 §3.5, §3.7): to a rival's style, or back to you with −1. Approval resets to its start, the mood is neutral, the regional grant lapses, a motion and the rival's shares are cleared.
+        /// </summary>
+        internal static void SetChair(Simulation sim, int rival, int share)
+        {
+            PoliticsState s = State(sim);
+            int from = s.Rival;
+            if (from == rival) return;
+            long now = sim.State.Clock.SimTime;
+            s.Rival = rival;
+            if (from < 0) s.OutSince = now; else if (rival < 0) s.OutSince = 0;
+            s.Mood = CouncilMood.Neutral;
+            s.GrantLeft = 0;
+            s.Shares.Clear();
+            s.Motion = false;
+            TownLifeState life = TownLifeRules.State(sim);
+            if (life != null && life.Read)
+            {
+                life.Approval = Fixed.FromInt(TownLifeRules.Def(sim).ApprovalStart);
+                life.ApprovalHistory.Add(TownLifeRules.Def(sim).ApprovalStart);
+            }
+            sim.Emit(new ChairChanged(now, from, rival, share));
         }
 
         /// <summary>

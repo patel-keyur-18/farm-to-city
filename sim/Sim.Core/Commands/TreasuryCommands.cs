@@ -189,4 +189,29 @@ namespace Sim.Core.Commands
             return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
         }
     }
+
+    /// <summary>In opposition, you pay the council's share of a plan item yourself: the work starts at once (spec 041 §3.6, ADR 0251 G22).</summary>
+    public sealed class PayPlanShare : TimedCommand
+    {
+        public string WorkId { get; }
+        public PayPlanShare(long at, string workId) : base(at) { WorkId = workId; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = Town.RivalRules.PayShare(sim, WorkId);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>Files the motion of no confidence (spec 041 §3.7): you take the chair at the next close.</summary>
+    public sealed class FileMotion : TimedCommand
+    {
+        public FileMotion(long at) : base(at) { }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = Town.RivalRules.File(sim);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
 }

@@ -130,6 +130,7 @@ namespace Sim.Core.Town
                 else p.Households = count;
             }
 
+            if (ElectionRules.InOpposition(sim)) points = 0; // under a rival chair petitions neither add nor take (spec 041 §3.5); approval moves with happiness only
             Fixed from = s.Approval;
             s.Approval = Clamp100(Fixed.FromInt((int)Step(d, HappinessRules.Town(sim))) + s.Approval + Fixed.FromInt(points));
             s.ApprovalHistory.Add((int)s.Approval.RoundToLong());

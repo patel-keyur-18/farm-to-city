@@ -34,7 +34,7 @@ namespace Sim.View.Views
         {
             var k = new Dictionary<Type, ConfirmKind>();
             void Add(ConfirmKind kind, params Type[] types) { foreach (Type t in types) k[t] = kind; }
-            Add(ConfirmKind.Tap, typeof(BuyTownBond), typeof(BuildToSell), typeof(EnlargeBusiness), typeof(BuyParcel), typeof(BuildFamilyHouse), typeof(UpgradeHouse), typeof(SetHouseLayout), typeof(UpgradeHome), typeof(BuildHandHut), typeof(BuildSchool), typeof(BuildShed), typeof(FoundBusiness),
+            Add(ConfirmKind.Tap, typeof(PayPlanShare), typeof(FileMotion), typeof(BuyTownBond), typeof(BuildToSell), typeof(EnlargeBusiness), typeof(BuyParcel), typeof(BuildFamilyHouse), typeof(UpgradeHouse), typeof(SetHouseLayout), typeof(UpgradeHome), typeof(BuildHandHut), typeof(BuildSchool), typeof(BuildShed), typeof(FoundBusiness),
                 typeof(BuyMachine), typeof(LeaseMachine), typeof(HireMachine), typeof(InstallPump), typeof(DrillBorewell), typeof(BuildChannel), typeof(LayDrip),
                 typeof(BuildSilagePit), typeof(BuyChaffCutter), typeof(FitSolarPanel), typeof(BuyGodown), typeof(RentWarehouse), typeof(RentColdStore), typeof(PlantOrchard), typeof(PlantTree), typeof(BuyAnimal), typeof(TakeLoan), typeof(RestructureLoan),
                 typeof(OfferContract), typeof(OfferTownsperson), typeof(HireManager), typeof(RenewContract), typeof(SendOnCourse), typeof(StartAdultClass), typeof(SetSavingsCover), typeof(GiveToTreasury), typeof(ListParcel), typeof(CancelSale), typeof(SetMarketing), typeof(ZoneParcel), typeof(WidenTownPlan), typeof(BuyEstatePlot), typeof(LeaseEstatePlot), typeof(LeaseOutLand), typeof(EndLease), typeof(CommissionWorks), typeof(AnswerEvent), typeof(AcceptContract), typeof(PetitionRoad), typeof(PaveRoad), typeof(RepairRoad), typeof(BuildClinic), typeof(BuildDoctorQuarters), typeof(EnactPolicy), typeof(AnswerPetition), typeof(ScheduleFestival), typeof(BuyBackShare), typeof(SetNightShift));
@@ -226,17 +226,8 @@ namespace Sim.View.Views
         /// <summary>The regional grant that pays part of a work (spec 041 §3.4): a row at the top of its card, before what the town's own money pays.</summary>
         private static void GrantRow(ViewContext ctx, ConfirmCardVm vm, Simulation sim, CommissionWorks works)
         {
-            long grant = Sim.Core.Town.ElectionRules.GrantFor(sim, WorkCost(sim, works.WorkId));
+            long grant = Sim.Core.Town.ElectionRules.GrantFor(sim, Sim.Core.Town.TreasuryRules.WorkCost(sim, works.WorkId));
             if (grant > 0) vm.Rows.Insert(0, new ConfirmRowVm(ctx.Strings.Get("confirm.CommissionWorks.grant"), "− " + ctx.Fmt.Coins(grant)));
-        }
-
-        /// <summary>What a work costs the town at today's prices, with the materials and masons of a build (spec 025 §3.2).</summary>
-        private static long WorkCost(Simulation sim, string workId)
-        {
-            Sim.Core.Definitions.BuildKindDef made = Sim.Core.Town.ConstructionRules.On(sim) && Sim.Core.Town.LaneRules.OfWork(sim, workId) < 0 ? Sim.Core.Town.ConstructionRules.Def(sim).KindOfWork(workId) : null;
-            if (made != null) return Sim.Core.Town.ConstructionRules.Quote(sim, made.Id, Sim.Core.Town.BuildProject.Town, 1).Total;
-            foreach (Sim.Core.Definitions.TownWorkDef w in Sim.Core.Town.TreasuryRules.Def(sim).Works) if (w.Id == workId) return Sim.Core.Market.MarketRules.Indexed(sim, w.Cost);
-            return 0;
         }
 
         /// <summary>A forward contract (spec 027 §3.7): the crop and quantity, the fixed price beside the expected one, when it is delivered. Nothing is paid now.</summary>
