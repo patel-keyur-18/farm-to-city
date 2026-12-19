@@ -675,10 +675,41 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>
+        /// Sprint 45's hostile council (spec 041 §3.10, US-311): the tenders' Town with the Monsoon revision open, approval 55, and an ignored petition standing as a protest.
+        /// </summary>
+        public static Simulation Council()
+        {
+            Simulation sim = Tenders();
+            Sim.Core.Town.PoliticsState p = sim.State.Township.Politics;
+            typeof(Sim.Core.Town.PoliticsState).GetProperty("Mood").GetSetMethod(true).Invoke(p, new object[] { Sim.Core.Definitions.CouncilMood.Hostile });
+            sim.State.Treasury.Window = Sim.Core.Town.BudgetWindow.Revise;
+            sim.State.Treasury.WindowSeen = false;
+            for (int i = 0; i < 8; i++) // families with no community hall to go to: the protest's people
+            {
+                var house = new Sim.Core.Land.Building { Id = sim.State.Land.NextBuildingId++, Def = sim.Config.Game.Population.House, TileId = sim.Config.Game.Shops.SquareTile };
+                sim.State.Land.Buildings.Add(house);
+                var cs = sim.State.Citizens;
+                var family = new Sim.Core.People.Household { Id = cs.NextHouseholdId++, HomeId = house.Id, Savings = 5_000 * 100, Income = 8_000 * 100 };
+                foreach (int age in new[] { 32, 30, 6 })
+                {
+                    var c = new Sim.Core.People.Citizen { Id = cs.NextCitizenId++, Name = 0, BornSeason = Sim.Core.People.CitizenRules.BornFor(sim, age), HouseholdId = family.Id, Health = Sim.Core.Maths.Fixed.One };
+                    cs.Citizens.Add(c);
+                    family.Members.Add(c.Id);
+                }
+                cs.Households.Add(family);
+            }
+            Sim.Core.Town.TownLifeState life = Sim.Core.Town.TownLifeRules.State(sim);
+            life.Petitions.Add(new Sim.Core.Town.TownPetition { Id = 77, Topic = Sim.Core.Definitions.PetitionDef.Hall, Side = 1, Households = 5, RaisedClose = 0, Status = Sim.Core.Town.PetitionStatus.Open, Protest = true, ProtestClose = life.Closes });
+            sim.DrainEvents();
+            return sim;
+        }
+
         public static IEnumerable<Simulation> All()
         {
             yield return Firm();
             yield return Tenders();
+            yield return Council();
             yield return RiceMill();
             yield return Estate();
             yield return Rich();

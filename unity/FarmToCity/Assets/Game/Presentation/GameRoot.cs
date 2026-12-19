@@ -341,6 +341,7 @@ namespace Game.Presentation
                     case FounderMarried m: Toast(FamilyView.Married(_ctx, m)); break; // spec 035 §3.2
                     case ApplicantArrived _: Toast(_strings.Get("toast.applicant")); break;
                     case HandHutBuilt _: Toast(_strings.Get("toast.hutBuilt")); break;
+                    case CouncilVoted cv: if (!away) Toast(CouncilSheet.Toast(_ctx, cv)); break; // spec 041 §3.10: the revision vote
                     case TenderDecided td: if (!away) Toast(TenderSheet.Toast(_ctx, td)); break; // spec 041 §3.8: how a tender came out, the outside bids now shown
                     case TreasuryOpened t: Toast(_strings.Get("toast.treasuryOpened", "grant", _ctx.Fmt.Coins(t.Grant))); break; // spec 021 §3.1: public money, not yours
                     case BudgetWindowOpened bw: if (!away && !bw.Revision && Sim.State.Treasury.Reports.Count == 0) ShowBudgetCard(); break; // the first window's card (ADR 0115)

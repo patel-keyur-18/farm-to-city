@@ -15,6 +15,7 @@ namespace Sim.View.Views
             WhyVm vm = New(ctx, "why.townHappiness.title", Num(ctx, HappinessRules.Town(sim)));
             foreach (Household x in sim.State.Citizens.Households)
                 vm.Rows.Add(new WhyRowVm(ctx.Strings.Get("town.familyN", "name", TownWords.Household(ctx, x), "n", ctx.Fmt.Integer(x.Members.Count)), Num(ctx, x.Happiness)));
+            if (Sim.Core.Town.CouncilRules.Loss(sim) > 0) Row(vm, ctx, "why.townHappiness.protest", "−" + ctx.Fmt.Integer(Sim.Core.Town.CouncilRules.Loss(sim)), "n", ctx.Fmt.Integer(Sim.Core.Town.CouncilRules.Loss(sim))); // spec 041 §3.10: counted in every family's figure above
             Text(vm, ctx, "why.townHappiness.mean");
             vm.Footnote = ctx.Strings.Get("why.townHappiness.lesson");
             return vm;
@@ -126,6 +127,7 @@ namespace Sim.View.Views
             Row(vm, ctx, "needs.growth", Pct(ctx, x.Growth));
             Text(vm, ctx, "why.householdHappiness.weights", "a", Pct(ctx, p.SurvivalWeight), "b", Pct(ctx, p.SecurityWeight), "c", Pct(ctx, p.BelongingWeight), "d", Pct(ctx, p.GrowthWeight));
             Text(vm, ctx, "why.householdHappiness.gate", "gate", Pct(ctx, p.Gate));
+            if (Sim.Core.Town.CouncilRules.Loss(ctx.Sim) > 0) Row(vm, ctx, "why.householdHappiness.protest", "−" + ctx.Fmt.Integer(Sim.Core.Town.CouncilRules.Loss(ctx.Sim))); // a protest under a hostile council
             // Moving out (§3.10): what keeps a family here, and how close this one is to leaving.
             if (x.LowSeasons > 0) Row(vm, ctx, "why.householdHappiness.low", ctx.Strings.Get("why.householdHappiness.lowValue", "n", ctx.Fmt.Integer(x.LowSeasons), "of", ctx.Fmt.Integer(p.LeaveSeasons)), "below", ctx.Fmt.Integer(p.LeaveBelow));
             Text(vm, ctx, "why.householdHappiness.leave", "below", ctx.Fmt.Integer(p.LeaveBelow), "n", ctx.Fmt.Integer(p.LeaveSeasons));

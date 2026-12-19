@@ -149,8 +149,13 @@ namespace Sim.View.Views
             string text = !open ? s.Get("budget.winLocked", "next", NextWindow(ctx, st))
                 : revise ? s.Get(looked ? "budget.winRevise" : "budget.winReviseNew")
                 : s.Get(looked ? "budget.winOpen" : "budget.winProposed");
-            var strip = new LineVm(title + " · " + state, null, "treasuryWindow", 0) { Banner = true, Note = text, NoteTone = open ? Tone.Plain : Tone.Good, Dim = !open };
-            if (open) strip.Action = ActionVm.Checked(ctx, "accept", s.Get("budget.accept"), null, ActionKind.Primary, at => new AcceptBudget(at));
+            LineVm strip;
+            if (open && Sim.Core.Town.CouncilRules.NeedsVote(ctx.Sim)) strip = CouncilSheet.Strip(ctx, title + " · " + state); // a hostile council votes on the revision (spec 041 §3.10)
+            else
+            {
+                strip = new LineVm(title + " · " + state, null, "treasuryWindow", 0) { Banner = true, Note = text, NoteTone = open ? Tone.Plain : Tone.Good, Dim = !open };
+                if (open) strip.Action = ActionVm.Checked(ctx, "accept", s.Get("budget.accept"), null, ActionKind.Primary, at => new AcceptBudget(at));
+            }
             vm.Lines.Add(strip);
 
             long total = 0;
@@ -167,6 +172,7 @@ namespace Sim.View.Views
                 var row = new LineVm(Department(ctx, i), s.Get("budget.rowValue", "budget", ctx.Fmt.Coins(st.Budget[i]), "needs", ctx.Fmt.Coins(f.Needs[i])), "treasuryDept", i);
                 DepartmentRow r = last == null || i >= last.Rows.Count || last.Rows[i].Needs == 0 ? null : last.Rows[i];
                 if (r != null) { row.Note = Variance(ctx, r, out Tone tone); row.NoteTone = tone; }
+                if (CouncilSheet.RowNote(ctx, i) is string waits) { row.Note = waits; row.NoteTone = Tone.Warn; } // a change waiting for the council's vote
                 if (open && f.Needs[i] > 0) row.Action = ActionVm.Open("budget:" + i, s.Get("budget.change"), new SheetRequest(BudgetKind, i));
                 vm.Lines.Add(row);
             }
@@ -209,7 +215,7 @@ namespace Sim.View.Views
             }
             vm.Lines.Add(new LineVm(s.Get("budget.setNeeds", "needs", ctx.Fmt.Coins(needs)), null, "treasuryDept", dept));
             long step = Money.Coin; // a whole coin, so the slider can stand exactly on the department's needs
-            var amount = new AmountVm("budget:" + dept, 0, max, step, st.Budget[dept], a => BudgetPick(ctx, dept, a, needs, max), ctx.Fmt.Coins)
+            var amount = new AmountVm("budget:" + dept, 0, max, step, Sim.Core.Town.CouncilRules.Shown(sim, dept), a => BudgetPick(ctx, dept, a, needs, max), ctx.Fmt.Coins)
             {
                 Mark = needs, MarkCaption = s.Get("budget.setMark", "needs", ctx.Fmt.Amount(needs)),
                 MinCaption = ctx.Fmt.Amount(0),
@@ -230,7 +236,7 @@ namespace Sim.View.Views
             return new AmountPick
             {
                 Action = ActionVm.Checked(ctx, "budget", s.Get("budget.setAmount", "amount", ctx.Fmt.Amount(amount)), null, ActionKind.Primary, at => new SetBudget(at, dept, amount)),
-                Note = note, Tone = amount < needs ? Tone.Warn : Tone.Plain,
+                Note = CouncilSheet.PickNote(ctx, dept, amount) is string vote ? note + " " + vote : note, Tone = amount < needs ? Tone.Warn : Tone.Plain,
             };
         }
 

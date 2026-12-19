@@ -35,6 +35,7 @@ namespace Sim.View.Views
             Row(vm, ctx, "why.life.petition.needed", ctx.Fmt.Integer(PetitionRules.Needed(sim, d, TownLifeRules.Yours(sim).Count)));
             Row(vm, ctx, "why.life.petition.answer", ctx.Strings.Get("why.life.petition.answerValue"));
             Text(vm, ctx, "why.life.petition.text." + p.Topic);
+            if (p.Protest) Text(vm, ctx, "why.life.petition.protest", "n", ctx.Fmt.Integer(ElectionRules.Def(sim).ProtestHappiness), "closes", ctx.Fmt.Integer(ElectionRules.Def(sim).ProtestCloses));
             return vm;
         }
 
