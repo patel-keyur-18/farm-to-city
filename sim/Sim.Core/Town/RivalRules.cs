@@ -202,13 +202,13 @@ namespace Sim.Core.Town
         /// <summary>Your employer reputation, 0 to 100.</summary>
         public static int Reputation(Simulation sim) { return sim.State.People?.Reputation ?? 0; }
 
-        /// <summary>Why the motion can't be filed now, or None: 8 seasons out, the rival's share under 45 at 2 closes in a row, your name as an employer 55 or more.</summary>
+        /// <summary>Why the motion can't be filed now, or None: 8 seasons out, the rival's share under 45 at 2 closes in a row, your name as an employer 55 or more; never in the season of a poll (the poll decides then).</summary>
         public static RejectReason CanFile(Simulation sim)
         {
             if (!ElectionRules.InOpposition(sim)) return RejectReason.NotActive;
             PoliticsState s = ElectionRules.State(sim);
             ElectionDef d = Def(sim);
-            if (s.Motion || SeasonsUntilMotion(sim) > 0 || s.Shares.Count < d.MotionCloses || Reputation(sim) < d.MotionReputation) return RejectReason.MotionNotDue;
+            if (s.Motion || (s.NextPoll > 0 && s.NextPoll - sim.State.Clock.SimTime <= sim.Clock.SecondsPerSeason) || SeasonsUntilMotion(sim) > 0 || s.Shares.Count < d.MotionCloses || Reputation(sim) < d.MotionReputation) return RejectReason.MotionNotDue;
             for (int i = s.Shares.Count - d.MotionCloses; i < s.Shares.Count; i++) if (s.Shares[i] >= d.MotionUnder) return RejectReason.MotionNotDue;
             return RejectReason.None;
         }

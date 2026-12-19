@@ -109,6 +109,8 @@ namespace Sim.Core.Tests
                 Assert.That(T(sim).Ledger.Cash, Is.GreaterThanOrEqualTo(0));
                 Assert.That(P(sim).Rival, Is.EqualTo(style));
                 Assert.That(sim.PendingEvents.OfType<RivalActed>().Count(), Is.GreaterThanOrEqualTo(1), who);
+                Assert.That(FestivalRules.DoneThisSeason(sim), Is.EqualTo(r.Festivals), who + (r.Festivals ? " holds a festival" : " holds none"));
+                for (int post = 0; post < CivicDef.Count; post++) Assert.That(CivicRules.CanPost(sim, post), Is.Not.EqualTo(RejectReason.None), who + " keeps public post " + post + " filled or not postable");
             }
         }
 
@@ -216,6 +218,60 @@ namespace Sim.Core.Tests
                 Assert.That(RivalRules.Done(sim, "watchman_post"), Is.True, who + " builds the post");
                 Assert.That(RivalRules.Done(sim, "highway_junction"), Is.True, who + " builds the junction");
                 Assert.That(T(sim).Ledger.Reconcile(), Is.Null, who);
+            }
+        }
+
+        // Review B1: a count nobody opened is applied at the next poll at the latest, so ignoring the bell never dodges a loss.
+        [Test]
+        public void UnseenCountApplied()
+        {
+            Simulation sim = Town();
+            TownLifeState life = TownLifeRules.State(sim);
+            life.Read = true;
+            life.Approval = Fixed.FromInt(5);
+            sim.AdvanceTo(P(sim).NextPoll);
+            PollRecord first = P(sim).Pending;
+            Assert.That(first.Result, Is.EqualTo(PollResult.Lost));
+            Assert.That(P(sim).Rival, Is.EqualTo(-1), "unseen: nothing applied yet");
+            sim.AdvanceTo(P(sim).NextPoll);
+            Assert.That(P(sim).Last, Is.SameAs(first), "the first count was applied");
+            Assert.That(P(sim).Pending.Chair, Is.EqualTo(first.Rival), "the second poll judges the rival the first one chose");
+            Assert.That(P(sim).Rival, Is.EqualTo(first.Rival));
+        }
+
+        // Review minor 1: a motion is never filed in the season of a poll (the poll decides then).
+        [Test]
+        public void NoMotionInPollSeason()
+        {
+            Simulation sim = Opposed(0);
+            PeopleRep(sim, 60);
+            P(sim).OutSince = Now(sim) - 8 * Season(sim);
+            P(sim).Shares.Clear(); P(sim).Shares.AddRange(new[] { 40, 41 });
+            P(sim).NextPoll = Now(sim) + 2 * Season(sim);
+            Assert.That(RivalRules.CanFile(sim), Is.EqualTo(RejectReason.None));
+            P(sim).NextPoll = Now(sim) + Season(sim) - 1;
+            Assert.That(RivalRules.CanFile(sim), Is.EqualTo(RejectReason.MotionNotDue));
+        }
+
+        // Review I3: the same without the injected 20 lakh: the treasury starts with 1,00,000 and lives on its own income and the district's grants. The tax-cutter and the builder build the post;
+        // the populist spends her income on meals, subsidy and rent control and keeps two seasons in hand, so on a small town's income she never does (measured: cash stays under her 62,600 reserve):
+        // the way through is *Pay the share* (`PayTheShare`), and the owner is told (ADR 0252).
+        [Test]
+        public void AlwaysLosingOnItsOwnIncome()
+        {
+            for (int style = 0; style < 2; style++)
+            {
+                Simulation sim = Town("[\"watchman_post\", \"community_hall\"]");
+                long excess = T(sim).Cash - 100_000 * Coin;
+                T(sim).Ledger.Post(Now(sim), sim.Period, "test", "test", new Posting(Account.Cash, -excess), new Posting(Account.GiftsFromFounder, excess));
+                ElectionRules.SetChair(sim, style, 40);
+                for (int season = 0; season < 24; season++)
+                {
+                    sim.AdvanceTo(TreasuryTests.NextClose(sim));
+                    Assert.That(T(sim).Ledger.Cash, Is.GreaterThanOrEqualTo(0));
+                }
+                string who = sim.Config.Game.Elections.Rivals[style].Name;
+                Assert.That(RivalRules.Done(sim, "watchman_post"), Is.True, who + " builds the post on the town's own income");
             }
         }
 

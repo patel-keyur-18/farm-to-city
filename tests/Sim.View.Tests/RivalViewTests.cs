@@ -181,6 +181,31 @@ namespace Sim.View.Tests
             Assert.That(ChronicleWords.Line(ctx, entry), Is.EqualTo("The chair is won back by a motion of no confidence against Harbans Lal. The council is neutral."));
         }
 
+        // Review minor 3: a poll lost to the rival who already holds the chair reads "stays lost", not "takes the chair".
+        [Test]
+        public void KeptLine()
+        {
+            Simulation sim = Situations.Opposed();
+            ViewContext ctx = ViewKit2.Context(sim);
+            var entry = new Sim.Core.History.ChronicleEntry();
+            var t = typeof(Sim.Core.History.ChronicleEntry);
+            t.GetProperty("Kind").GetSetMethod(true).Invoke(entry, new object[] { Sim.Core.Definitions.ChronicleKind.PollHeld });
+            t.GetProperty("A").GetSetMethod(true).Invoke(entry, new object[] { 38L });
+            t.GetProperty("B").GetSetMethod(true).Invoke(entry, new object[] { Sim.Core.History.ChronicleRules.KeptResult });
+            t.GetProperty("Id").GetSetMethod(true).Invoke(entry, new object[] { "taxCutter" });
+            Assert.That(ChronicleWords.Line(ctx, entry), Is.EqualTo("The chair stays lost: 38 of 100. Harbans Lal keeps it."));
+        }
+
+        // Review I7: in opposition the bell leaves out the petitions and the planner's line (they ask for the chair's powers).
+        [Test]
+        public void NothingToDoInOpposition()
+        {
+            Simulation sim = Situations.Opposed();
+            ViewContext ctx = ViewKit2.Context(sim);
+            Assert.That(Alerts.Build(ctx).Select(a => a.Text), Has.None.Contain("petition").IgnoreCase);
+            Assert.That(AdvisorWords.Planner(ctx), Is.Null);
+        }
+
         // Spec 041 §3.7: the day before a poll in opposition says the chair is yours to win.
         [Test]
         public void TomorrowInOpposition()

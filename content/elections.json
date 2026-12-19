@@ -29,6 +29,7 @@
       "endPolicies": [], "addPolicies": [],
       "borrows": true, "reserveSeasons": 0, "festivals": false },
     { "id": "populist", "name": "Savitri Devi", "portrait": "portrait_town_f",
+      "house": 0.016, "business": 0.10, "fee": 0,
       "endPolicies": [], "addPolicies": ["meals", "subsidy", "rentControl"],
       "borrows": false, "reserveSeasons": 2, "festivals": true }
   ]

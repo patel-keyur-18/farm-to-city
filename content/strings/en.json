@@ -10430,7 +10430,7 @@
   "rival.motionIfValue": "you take the chair at the next close",
   "rival.motionWarn": "You get a neutral council until the next poll, and approval starts at {start}.",
   "rival.awayTitle": "The council under {rival}",
-  "rival.actRates": "set the house tax at {house} and the business tax at {business} from next season",
+  "rival.actRates": "set the house tax at {house}, the business tax at {business} and the market fee at {fee} from next season",
   "rival.actEnded.one": "ended {n} policy",
   "rival.actEnded.other": "ended {n} policies",
   "rival.actAdded.one": "started {n} policy",
@@ -10478,5 +10478,6 @@
   "codex.opposition.world": "In Indian councils a motion of no confidence can remove a chair before the term ends.",
   "event.MotionCarried": "A motion of no confidence carried",
   "rival.awayMotion": "Your motion carried at the close: you hold the chair again, with a neutral council. {rival}'s taxes and policies stand until you change them.",
-  "chronicle.pollHeld.motion": "The chair is won back by a motion of no confidence against {rival}. The council is neutral."
+  "chronicle.pollHeld.motion": "The chair is won back by a motion of no confidence against {rival}. The council is neutral.",
+  "chronicle.pollHeld.kept": "The chair stays lost: {share} of 100. {rival} keeps it."
 }

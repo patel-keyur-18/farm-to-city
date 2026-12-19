@@ -63,7 +63,7 @@ The mood is **neutral** until the first poll and lasts until the next.
 - **Election day is a half-day holiday (owner, 2026-12-18, G20).** Poll day is the day the code of conduct holds, the last day of the season. Everyone who works takes the morning to vote: from 00:00 until **13:00** (work starts at 7:00, so 7:00 to 13:00 is lost) nothing is worked, then work resumes to its usual end (19:00). The stalls (the vegetable stall, the tea stall, the sweet shop) and the village grocer stay open all day, and the cattle are fed and milked, as on a festival (ADR 0147 §8). In the sim, the festival's rest hooks run for those hours (`FestivalRules.Resting`, `ClosedForFestival`): hands, hired labourers and your family on the fields take no order and pick nothing; your day labour and outside work earn half that day; every business that is not a stall makes nothing and its morning batch is not made. Wages and rents already due are not cut, ready crops wait. It does not touch the count. On the map people walk to the council hall from 7:00 and back to work after 13:00.
 - At the close the **share is fixed**. The count is a card at your next visit; the result takes effect when you see it. Nothing is applied while you are away.
 
-**As built (ADR 0250):** polls fall at the first season boundary at least one season after the Town forms; poll day is the season's last day; a policy over a hostile council's slots ends at the next close, newest first (a season to choose); a lost share is recorded and the mood stands until US-310's rival chair.
+**As built (ADR 0250):** polls fall at the first season boundary at least one season after the Town forms; poll day is the season's last day; a policy over a hostile council's slots ends at the next close, newest first (a season to choose); a lost share names the rival who takes the chair when the count is seen (US-310, ADR 0252). **As built (ADR 0252):** the populist sets the default rates; an unseen count is applied at the next poll at the latest; a motion is never filed in the season of a poll; the events `PollAnnounced` and `MotionAvailable` were not built (the bell and the notification of the poll carry them).
 
 ### 3.4 What a mood gives (G4)
 
@@ -206,21 +206,21 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | The share is approval + each card line + a swing within ±5; the same seed and commands give the same share | `VoteTests.Card`, `VoteTests.Swing` |
-| AC-2 | The bands give lost, hostile, neutral, supportive at 49, 50, 55, 65 | `VoteTests.Bands` |
-| AC-3 | Polls fall at the first close a season after the Town, then every 20; the share is fixed at the close; nothing applies until the count is seen | `PollTests.Dates`, `PollTests.Away` |
-| AC-4 | Under the code of conduct each listed command is refused and nothing else | `PollTests.Conduct` |
-| AC-5 | Each mood gives its slots, ceilings and grant; extra policies end; the grant pays only a capital work and lapses | `MoodTests.Gives` |
+| AC-1 | The share is approval + each card line + a swing within ±5; the same seed and commands give the same share | `ElectionTests.Card`, `ElectionTests.Swing` |
+| AC-2 | The bands give lost, hostile, neutral, supportive at 49, 50, 55, 65 | `ElectionTests.Bands` |
+| AC-3 | Polls fall at the first close a season after the Town, then every 20; the share is fixed at the close; nothing applies until the count is seen | `ElectionTests.Dates`, `ElectionTests.Away` |
+| AC-4 | Under the code of conduct each listed command is refused and nothing else | `ElectionTests.Conduct` |
+| AC-5 | Each mood gives its slots, ceilings and grant; extra policies end; the grant pays only a capital work and lapses | `ElectionTests.MoodGives` |
 | AC-6 | The weakest line picks the rival; each rival sets its taxes, policies, budget, works and festivals within the rules; the treasury never goes below zero | `RivalTests.Chosen`, `RivalTests.Governs`, `RivalTests.AlwaysLosing` |
 | AC-7 | In opposition chair commands are refused; paying a share starts the item; the rival starts at most one item a game year | `RivalTests.Powers`, `RivalTests.Plan`, `RivalTests.PayTheShare` |
 | AC-8 | Approval is 50 at each change of chair and petitions don't move it under a rival; the return formula and the motion's bar give back the chair exactly when met | `RivalTests.ApprovalUnderRival`, `RivalTests.ReturnPoll`, `RivalTests.Motion` |
 | AC-9 | A tender: lowest wins, ties outside, materials from the trader, a win disclosed in both books; *Don't bid* is today | `TenderTests.Award` |
 | AC-10 | The score adds, fades and caps; the scandal chance is (score − 40)%; its effects and the inquiry; never while away | `ConflictTests.Score`, `ConflictTests.Scandal` |
 | AC-11 | A hostile revision passes at the approval percent; a protest lowers happiness until answered or 4 closes | `CouncilTests.Vote`, `CouncilTests.Protest` |
-| AC-12 | An old save loads with no poll set until its Town; a mid-term town saves, loads and replays to the same hash | `MigrationTests`, `PollTests.SaveRoundTrip` |
+| AC-12 | An old save loads with no poll set until its Town; a mid-term town saves, loads and replays to the same hash | `MigrationTests`, `ElectionTests.SaveRoundTrip` |
 | AC-13 | On 200 seeds: a competent bot loses at most about 1 poll in 10; a favour-myself bot loses more often and is at most 20% richer than a fair one; a bot that always loses still sees every plan work built; no money loop through tenders | `GateTests.Elections` (Balance) |
 | AC-14 | Every number has a *Why?*; every sheet and card is clean at 80, 100 and 125% text | `WhyTests`, `SheetLayoutCheck` |
-| AC-15 | On poll day nothing is worked before 13:00 except at the stalls (hands, labourers, your day labour, every other business) and work resumes at 13:00; wages and rents are not cut; a 72 h absence over poll day gives the same state | `PollTests.VotingMorning`, `PollTests.Away` |
+| AC-15 | On poll day nothing is worked before 13:00 except at the stalls (hands, labourers, your day labour, every other business) and work resumes at 13:00; wages and rents are not cut; a 72 h absence over poll day gives the same state | `ElectionTests.VotingMorning`, `PollTests.Away` |
 
 ## 9. Balancing hooks
 

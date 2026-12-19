@@ -18,10 +18,10 @@ namespace Sim.Core.Tests
     {
         private static int ElectionSeeds
         {
-            get { return int.TryParse(Environment.GetEnvironmentVariable("FTC_ELECTION_SEEDS"), out int n) && n > 0 ? n : 24; }
+            get { return int.TryParse(Environment.GetEnvironmentVariable("FTC_ELECTION_SEEDS"), out int n) && n > 0 ? n : 60; }
         }
 
-        private sealed class PollRead { public int Share, Approval, Jobs, JobsPercent, House, Business, Fee, Depts, Swing; public PollResult Result; public bool Reached; }
+        private sealed class PollRead { public int Share, Approval, Jobs, JobsPercent, House, Business, Fee, Depts, Swing; public PollResult Result; public bool Reached, Polled; }
 
         private static PollRead FirstPoll(ulong seed)
         {
@@ -44,7 +44,7 @@ namespace Sim.Core.Tests
             }
             if (p.Pending == null) return read;
             PollRecord r = p.Pending;
-            read.Share = r.Share; read.Approval = r.Approval; read.Jobs = r.Jobs; read.JobsPercent = r.JobsPercent; read.House = r.House; read.Business = r.Business; read.Fee = r.Fee; read.Depts = r.Depts; read.Swing = r.Swing; read.Result = r.Result;
+            read.Polled = true; read.Share = r.Share; read.Approval = r.Approval; read.Jobs = r.Jobs; read.JobsPercent = r.JobsPercent; read.House = r.House; read.Business = r.Business; read.Fee = r.Fee; read.Depts = r.Depts; read.Swing = r.Swing; read.Result = r.Result;
             return read;
         }
 
@@ -65,7 +65,7 @@ namespace Sim.Core.Tests
         {
             var reads = new List<PollRead>();
             for (int i = 0; i < ElectionSeeds; i++) reads.Add(FirstPoll((ulong)(i + 1)));
-            List<PollRead> polled = reads.Where(r => r.Reached && r.Share > 0 || r.Reached && r.Result != PollResult.Lost).ToList();
+            List<PollRead> polled = reads.Where(r => r.Polled).ToList();
             foreach (PollRead r in reads) TestContext.Out.WriteLine((r.Reached ? "share " + r.Share + " " + r.Result + " approval " + r.Approval + " jobs " + r.JobsPercent + "% (" + r.Jobs + ") house " + r.House + " business " + r.Business + " fee " + r.Fee + " depts " + r.Depts + " swing " + r.Swing : "Township not reached"));
             int lost = polled.Count(r => r.Result == PollResult.Lost);
             // A Town player has passed the Town gate, so *Jobs in town* is 85% or more and the jobs line is +5 (spec 036 §3.8); the stand-in's mill and firm leave its jobs near 15%, so its own line is −5.

@@ -22,13 +22,22 @@ namespace Sim.Core.History
 
         // ---- writing ----
 
+        /// <summary>A <see cref="ChronicleKind.PollHeld"/> entry's result when the chair was won back by a motion, not a poll (after <see cref="Town.PollResult"/>'s values).</summary>
+        public const long MotionResult = 4;
+
+        /// <summary>A <see cref="ChronicleKind.PollHeld"/> entry's result for a poll lost while the same rival already held the chair.</summary>
+        public const long KeptResult = 5;
+
+        private static long KeptLost(Simulation sim, int result)
+        {
+            Town.PollRecord last = Town.ElectionRules.State(sim)?.Last;
+            return result == (int)Town.PollResult.Lost && last != null && last.Chair >= 0 && last.Chair == last.Rival ? KeptResult : result;
+        }
+
         /// <summary>
         /// Adds a line. A once-only kind is written once; a repeating kind at most once a season, the bigger one (by <paramref name="a"/>) kept;
         /// when the Chronicle is full the oldest line that is not pinned goes.
         /// </summary>
-        /// <summary>A <see cref="ChronicleKind.PollHeld"/> entry's result when the chair was won back by a motion, not a poll (after <see cref="Town.PollResult"/>'s values).</summary>
-        public const long MotionResult = 4;
-
         internal static void Add(Simulation sim, ChronicleKind kind, long at, long a = 0, long b = 0, string id = "")
         {
             if (!On(sim)) return;
@@ -157,7 +166,7 @@ namespace Sim.Core.History
                     Add(sim, ChronicleKind.HomeBuilt, x.SimTime, x.Step);
                     break;
                 case MoodSet x:
-                    Add(sim, ChronicleKind.PollHeld, x.SimTime, x.Share, x.Result, Town.RivalRules.NamedBy(sim)); // a lost poll names the rival who holds the chair; one won back, the one you beat
+                    Add(sim, ChronicleKind.PollHeld, x.SimTime, x.Share, KeptLost(sim, x.Result), Town.RivalRules.NamedBy(sim)); // a lost poll names the rival who holds the chair; one won back, the one you beat
                     break;
                 case MotionCarried x:
                     Add(sim, ChronicleKind.PollHeld, x.SimTime, x.Share, MotionResult, Town.RivalRules.Def(sim).Rivals[x.Rival].Id); // the chair won back by a motion (US-310)

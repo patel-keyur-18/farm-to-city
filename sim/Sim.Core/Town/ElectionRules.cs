@@ -230,6 +230,7 @@ namespace Sim.Core.Town
                 while (s.Shares.Count > d.MotionCloses) s.Shares.RemoveAt(0);
             }
             if (s.NextPoll == 0 || now < s.NextPoll) return;
+            if (s.Pending != null) See(sim); // a count nobody opened is applied at the next poll at the latest: ignoring the bell never dodges a loss (review B1)
             PollRecord r = Card(sim);
             r.Close = s.NextPoll;
             r.Swing = Swing(sim, s.Polls);

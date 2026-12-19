@@ -159,7 +159,7 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             var parts = new List<string>();
-            if (e.Rates) parts.Add(s.Get("rival.actRates", "house", ctx.Fmt.Percent(TaxRules.Next(sim, TaxKind.House)), "business", ctx.Fmt.Percent(TaxRules.Next(sim, TaxKind.Business))));
+            if (e.Rates) parts.Add(s.Get("rival.actRates", "house", ctx.Fmt.Percent(TaxRules.Next(sim, TaxKind.House)), "business", ctx.Fmt.Percent(TaxRules.Next(sim, TaxKind.Business)), "fee", ctx.Fmt.Percent(TaxRules.Next(sim, TaxKind.Market))));
             if (e.Ended > 0) parts.Add(s.Plural("rival.actEnded", e.Ended, "n", ctx.Fmt.Integer(e.Ended)));
             if (e.Added > 0) parts.Add(s.Plural("rival.actAdded", e.Added, "n", ctx.Fmt.Integer(e.Added)));
             if (e.Work != null) parts.Add(s.Get("rival.actWork", "work", s.Get("build.kind." + e.Work).ToLowerInvariant(), "cost", ctx.Fmt.Coins(TreasuryRules.WorkCost(sim, e.Work))));

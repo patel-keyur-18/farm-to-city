@@ -1,6 +1,6 @@
 # 0248. US-163 your lots in the town's bonds as built
 
-- Status: Accepted (owner approval of the story pending; Preview 32 approved 2026-12-18)
+- Status: Accepted (story approved by the owner; Preview 32 approved 2026-12-18)
 - Date: 2026-12-18
 - Deciders: Claude; the owner (Preview 32)
 - Related: spec 040 §3.7, ADRs 0242, 0246, 0247

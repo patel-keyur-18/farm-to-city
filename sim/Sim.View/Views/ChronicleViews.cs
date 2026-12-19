@@ -58,6 +58,7 @@ namespace Sim.View.Views
                 case ChronicleKind.PollHeld:
                 {
                     if (e.B == Sim.Core.History.ChronicleRules.MotionResult) return s.Get(key + ".motion", "rival", System.Linq.Enumerable.First(ctx.Sim.Config.Game.Elections.Rivals, x => x.Id == e.Id).Name);
+                    if (e.B == Sim.Core.History.ChronicleRules.KeptResult) return s.Get(key + ".kept", "share", ctx.Fmt.Integer(e.A), "rival", System.Linq.Enumerable.First(ctx.Sim.Config.Game.Elections.Rivals, x => x.Id == e.Id).Name);
                     var res = (Sim.Core.Town.PollResult)e.B;
                     int ri = e.Id == "" ? -1 : System.Linq.Enumerable.ToList(ctx.Sim.Config.Game.Elections.Rivals).FindIndex(x => x.Id == e.Id); // a rival's chair: lost to them or won back from them (US-310)
                     if (ri < 0) return s.Get(key + "." + res, "share", ctx.Fmt.Integer(e.A));

@@ -311,7 +311,7 @@ namespace Sim.View.Views
                     Level = AlertLevel.Decision, Text = s.Get(st.Window == BudgetWindow.Revise ? "alert.budgetRevise" : "alert.budgetSet"),
                     Action = ActionVm.Open("budget", s.Get("action.open"), new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.BudgetTab)),
                 });
-            if (TownLifeRules.Known(sim)) // spec 026 §3.2: a petition waits for an answer
+            if (TownLifeRules.Known(sim) && !ElectionRules.InOpposition(sim)) // spec 026 §3.2: a petition waits for an answer (a rival chair answers them in opposition)
                 foreach (Sim.Core.Town.TownPetition p in TownLifeRules.State(sim).Petitions)
                     if (p.Status == Sim.Core.Town.PetitionStatus.Open)
                         list.Add(new AlertVm { Level = AlertLevel.Decision, Text = s.Get("alert.petition", "text", TownLifeSheet.Text(ctx, p)), Action = ActionVm.Open("petition:" + p.Id, s.Get("action.open"), new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.LifeTab)) });
