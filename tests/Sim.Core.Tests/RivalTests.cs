@@ -254,12 +254,12 @@ namespace Sim.Core.Tests
         }
 
         // Review I3: the same without the injected 20 lakh: the treasury starts with 1,00,000 and lives on its own income and the district's grants. The tax-cutter and the builder build the post;
-        // the populist spends her income on meals, subsidy and rent control and keeps two seasons in hand, so on a small town's income she never does (measured: cash stays under her 62,600 reserve):
-        // the way through is *Pay the share* (`PayTheShare`), and the owner is told (ADR 0252).
+        // the populist spends her income on meals, subsidy and rent control; a plan item needs only its cost in cash for every rival (the reserve is for festivals, ADR 0253),
+        // so all three styles build the post at once from a treasury that holds it; later items wait for cash or for you. *Pay the share* (`PayTheShare`) stays as the other way.
         [Test]
         public void AlwaysLosingOnItsOwnIncome()
         {
-            for (int style = 0; style < 2; style++)
+            for (int style = 0; style < 3; style++)
             {
                 Simulation sim = Town("[\"watchman_post\", \"community_hall\"]");
                 long excess = T(sim).Cash - 100_000 * Coin;

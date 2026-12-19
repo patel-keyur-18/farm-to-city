@@ -7,7 +7,7 @@
 
 ## Carry-ins from Sprint 44 (decided first)
 
-1. **The populist's reserve:** a plan item needs the treasury's cash above **one season's spending** for every rival; the populist keeps her two-season reserve for festivals only. `RivalTests.AlwaysLosingOnItsOwnIncome` is widened to all three styles; if it still fails the owner decides again before any other fix.
+1. **The populist's reserve** (first A, then A again after a measurement): the reserve was not the blocker. Her three policies cost about 72,000 in her first season against about 31,000 of grants, so her cash falls to 0 in 3 to 5 seasons. A plan item now needs only its cost in cash for every rival; the reserve is for festivals alone. All three build the watchman's post at their first close from a treasury of 1,00,000 (`RivalTests.AlwaysLosingOnItsOwnIncome`, three styles); later items wait for cash, for the builder's borrowing, or for you to *Pay the share*. ADR 0251 G23 stands (only the builder borrows).
 2. **The 200-seed money-loop sweep and the scripted lots buyer** (spec 040 AC-14, ADR 0247) are built in Sprint 45, at its end, with the favour-myself bot and the plant: one `GateTests` run. Sprint 46 repeats it with the real Town bot.
 3. **The count opens as a forced card** for every poll, win or loss: at the first live moment after the close, after the away card, one button *See the count* (like the naming and match cards); time is not held. The bell stays.
 4. **AC-12** (the treasury pays you only your lots' coupon and principal) and **AC-13** (the favour-myself bot, tenders) run in the same balance pass.

@@ -273,7 +273,7 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 **Choices made while writing, for your review:**
 - Approval's shortfall below 50 counts as a line when choosing the rival.
 - The rival never answers petitions and never widens the town plan.
-- The tax-cutter keeps one season's spending in hand before building, the populist two.
+- A plan item needs only its cost in cash (ADR 0253); the tax-cutter keeps one season's spending in hand before a festival, the populist two.
 - Nothing you do in opposition adds to the conflict score.
 - *Don't bid* leaves a work to masons or the gang, as today.
 
