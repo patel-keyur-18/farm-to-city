@@ -237,5 +237,8 @@
   {"label":"US-310","view":"Town in opposition, farm framing","date":"2026-12-19","drawCalls":186,"batches":186,"setPassCalls":7,"triangles":7096,"visibleSprites":192,"spritePixels":39181,"sprites":3382},
   {"label":"US-167 tenders","view":"all","date":"2026-12-19","drawCalls":1162,"batches":1159,"setPassCalls":12,"triangles":43748,"visibleSprites":1403,"spritePixels":32653,"sprites":3362},
   {"label":"US-167 tenders","view":"village","date":"2026-12-19","drawCalls":346,"batches":343,"setPassCalls":9,"triangles":12553,"visibleSprites":430,"spritePixels":27315,"sprites":3362},
-  {"label":"US-167 tenders","view":"farm","date":"2026-12-19","drawCalls":181,"batches":178,"setPassCalls":8,"triangles":8312,"visibleSprites":181,"spritePixels":39090,"sprites":3362}
+  {"label":"US-167 tenders","view":"farm","date":"2026-12-19","drawCalls":181,"batches":178,"setPassCalls":8,"triangles":8312,"visibleSprites":181,"spritePixels":39090,"sprites":3362},
+  {"label":"US-311","view":"all","date":"2026-12-19","drawCalls":1182,"batches":1172,"setPassCalls":12,"triangles":43023,"visibleSprites":1422,"spritePixels":32503,"sprites":3370},
+  {"label":"US-311","view":"village","date":"2026-12-19","drawCalls":348,"batches":338,"setPassCalls":9,"triangles":11684,"visibleSprites":428,"spritePixels":26793,"sprites":3370},
+  {"label":"US-311","view":"farm","date":"2026-12-19","drawCalls":189,"batches":179,"setPassCalls":8,"triangles":7433,"visibleSprites":186,"spritePixels":39083,"sprites":3370}
 ]

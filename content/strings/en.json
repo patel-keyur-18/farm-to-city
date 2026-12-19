@@ -10502,7 +10502,6 @@
   "confirm.PutRevision.title": "Put your changes to the council?",
   "confirm.PutRevision.verb": "Put to the council",
   "confirm.PutRevision.warn": "One vote. A pass makes every change. A no drops every change and the budget stays as it is. The window closes either way.",
-  "petition.protestTag": "Protest",
   "petition.closesLeft.one": "{n} close",
   "petition.closesLeft.other": "{n} closes",
   "petition.protest": "Protest at the hall · {left} left. Every household is {n} points less happy while any protest runs. Ignored at the end: {ignored}.",

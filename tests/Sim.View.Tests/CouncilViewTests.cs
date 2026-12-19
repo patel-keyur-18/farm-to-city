@@ -101,7 +101,7 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             SheetVm vm = TreasurySheet.Build(ctx, TreasurySheet.LifeTab);
             LineVm row = vm.Lines.Single(l => l.WhyKey == "lifePetition" && l.WhyId == 77);
-            Assert.That(row.Badge, Is.EqualTo("Protest"));
+            Assert.That(row.Badge, Is.Null, "a badge would take the place of Promise");
             Assert.That(row.Note, Does.StartWith("Protest at the hall · 4 closes left.").And.Contain("3 points less happy").And.Contain("Ignored at the end: −2"));
             Assert.That(row.Action.Label, Is.EqualTo("Promise"));
             Assert.That(row.Also.Label, Is.EqualTo("Decline"));

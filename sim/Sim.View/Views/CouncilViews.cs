@@ -45,7 +45,8 @@ namespace Sim.View.Views
         public static string PickNote(ViewContext ctx, int department, long amount)
         {
             if (!CouncilRules.NeedsVote(ctx.Sim)) return null;
-            return amount == TreasuryRules.State(ctx.Sim).Budget[department] ? ctx.Strings.Get("council.pickBack") : ctx.Strings.Get("council.pickWaits");
+            if (amount != TreasuryRules.State(ctx.Sim).Budget[department]) return ctx.Strings.Get("council.pickWaits");
+            return CouncilRules.Shown(ctx.Sim, department) != amount ? ctx.Strings.Get("council.pickBack") : null; // back to what is in force: a waiting change is dropped
         }
 
         /// <summary>The vote's confirm card: each change with what is in force beside it, your approval, and the chance. The result is never shown: the draw is made on the press.</summary>
