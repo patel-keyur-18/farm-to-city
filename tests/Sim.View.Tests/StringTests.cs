@@ -119,7 +119,7 @@ namespace Sim.View.Tests
             StringTable t = ViewKit.Strings(false);
             foreach (RejectReason r in Enum.GetValues(typeof(RejectReason)).Cast<RejectReason>().Where(r => r != RejectReason.None))
             {
-                string s = t.Get("reject." + r, "crop", "Wheat", "seasons", "Winter");
+                string s = t.Get("reject." + r, "crop", "Wheat", "seasons", "Winter", "rival", "Harbans Lal");
                 Assert.That(s, Does.Not.Contain("⟦").And.Not.Contain("{"), r.ToString());
                 Assert.That(s, Does.EndWith("."), r.ToString());
             }

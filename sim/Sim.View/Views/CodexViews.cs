@@ -233,6 +233,8 @@ namespace Sim.View.Views
                     return e is RatingChanged ? new[] { (long)Sim.Core.Town.TownDebtRules.Points(sim) } : null;
                 case "mandate": // a count seen: the share and the swing (spec 041 §3.3)
                     return e is MoodSet ms ? new[] { (long)ms.Share, (long)Sim.Core.Town.ElectionRules.State(sim).Last.Swing } : null;
+                case "opposition": // a rival takes the chair: your share and the seasons before a motion (spec 041 §3.7)
+                    return e is ChairChanged cc && cc.To >= 0 ? new[] { (long)cc.Share, (long)Sim.Core.Town.ElectionRules.Def(sim).MotionAfterSeasons } : null;
                 case "tiedGrants": // the tied part of the district's grant withheld
                     return e is GrantPaid g && g.TiedWithheld > 0 ? new[] { g.TiedWithheld, g.Untied } : null;
                 default:

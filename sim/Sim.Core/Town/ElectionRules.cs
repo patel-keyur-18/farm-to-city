@@ -199,7 +199,14 @@ namespace Sim.Core.Town
         }
 
         /// <summary>The share if the election were today, without the swing.</summary>
-        public static int ShareToday(Simulation sim) { return ShareOf(Card(sim), 0); }
+        public static int ShareToday(Simulation sim)
+        {
+            int own = ShareOf(Card(sim), 0);
+            return InOpposition(sim) ? Math.Max(0, Math.Min(100, 100 - own + EmployerPoints(sim))) : own; // in opposition the town judges the rival (spec 041 §3.7)
+        }
+
+        /// <summary>What your name as an employer adds to a way-back share: half the reputation above 50.</summary>
+        public static int EmployerPoints(Simulation sim) { return Math.Max(0, RivalRules.Reputation(sim) - 50) / Def(sim).ReturnReputationDivisor; }
 
         /// <summary>The swing drawn for poll number <paramref name="poll"/>: a pure function of the seed and the poll, so a reload draws the same.</summary>
         public static int Swing(Simulation sim, int poll)
@@ -231,7 +238,7 @@ namespace Sim.Core.Town
             else // the town judges the rival: 100 − their share + half your employer reputation above 50 + the swing
             {
                 r.RivalShare = ShareOf(r, 0);
-                r.Reputation = Math.Max(0, RivalRules.Reputation(sim) - 50) / d.ReturnReputationDivisor;
+                r.Reputation = EmployerPoints(sim);
                 r.Share = Math.Max(0, Math.Min(100, 100 - r.RivalShare + r.Reputation + r.Swing));
             }
             r.Result = Band(d, r.Share);

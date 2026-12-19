@@ -22,6 +22,15 @@ namespace Sim.Core.Town
             return i < 0 ? null : Def(sim).Rivals[i];
         }
 
+        /// <summary>The content id of the rival the last count was about: who took (or kept) the chair, or who you won it back from; empty when you held it and won.</summary>
+        public static string NamedBy(Simulation sim)
+        {
+            PollRecord last = ElectionRules.State(sim)?.Last;
+            if (last == null) return "";
+            int i = last.Result == PollResult.Lost ? last.Rival : last.Chair;
+            return i < 0 ? "" : Def(sim).Rivals[i].Id;
+        }
+
         // ---- who ----
 
         /// <summary>

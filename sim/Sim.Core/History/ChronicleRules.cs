@@ -154,7 +154,7 @@ namespace Sim.Core.History
                     Add(sim, ChronicleKind.HomeBuilt, x.SimTime, x.Step);
                     break;
                 case MoodSet x:
-                    Add(sim, ChronicleKind.PollHeld, x.SimTime, x.Share, x.Result);
+                    Add(sim, ChronicleKind.PollHeld, x.SimTime, x.Share, x.Result, Town.RivalRules.NamedBy(sim)); // a lost poll names the rival who holds the chair; one won back, the one you beat
                     break;
                 case FamilyMovedIn x:
                     if (YourFlats(sim, x.HouseId)) Add(sim, ChronicleKind.FirstFlats, x.SimTime);

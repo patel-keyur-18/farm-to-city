@@ -48,12 +48,14 @@ namespace Sim.View.Views
                 vm.Lines.Add(new LineVm(s.Get("election.countRow"), null) { Note = s.Get("election.countNote"), Action = ActionVm.Open("count", s.Get("election.see"), new SheetRequest(Kind, 0)) });
             int share = ElectionRules.ShareToday(sim);
             string swing = ctx.Fmt.Integer(d.Swing);
+            bool rival = ElectionRules.InOpposition(sim);
             vm.Lines.Add(new LineVm(s.Get("election.today"), s.Get("election.todayValue", "share", ctx.Fmt.Integer(share), "band", Band(ctx, share)), Why, Today)
-                { Note = st.History.Count == 0 ? s.Get("election.todayNone", "swing", swing) : s.Plural("election.todayNote", st.History.Count, "swing", swing) });
+                { Note = rival ? s.Get("rival.todayNote", "his", ctx.Fmt.Integer(ElectionRules.ShareOf(ElectionRules.Card(sim), 0)), "rep", ctx.Fmt.Integer(ElectionRules.EmployerPoints(sim))) : st.History.Count == 0 ? s.Get("election.todayNone", "swing", swing) : s.Plural("election.todayNote", st.History.Count, "swing", swing) });
             long left = st.NextPoll - ctx.Now;
             var poll = new LineVm(s.Get("election.next"), st.NextPoll == 0 ? s.Get("election.nextNone") : s.Get("election.nextValue", "season", SeasonOf(ctx, st.NextPoll)), Why, Today);
             if (st.NextPoll > 0) poll.Note = ElectionRules.Conduct(sim) ? s.Get("election.nextConduct", "time", ctx.Fmt.Duration(left)) : s.Get("election.nextNote", "time", ctx.Fmt.Duration(left));
             vm.Lines.Add(poll);
+            if (rival) { RivalSheet.Rows(ctx, vm); return; } // a rival holds the chair: their rows, not a council mood
             string tax = s.Get("election.tax." + ElectionRules.Mood(sim).ToString().ToLowerInvariant());
             string note = s.Get("election.councilNote", "n", ctx.Fmt.Integer(ElectionRules.Slots(sim)), "tax", tax);
             if (st.GrantLeft > 0) note += " · " + s.Get("election.grantLeft", "amount", ctx.Fmt.Coins(st.GrantLeft));
@@ -65,6 +67,7 @@ namespace Sim.View.Views
         /// <summary>A banner on the sheets whose buttons the code of conduct refuses, or nothing outside poll day.</summary>
         public static void Conduct(ViewContext ctx, SheetVm vm)
         {
+            RivalSheet.Banner(ctx, vm);
             if (ElectionRules.Conduct(ctx.Sim)) vm.Lines.Add(new LineVm(ctx.Strings.Get("election.conduct"), null) { Banner = true, NoteTone = Tone.Warn });
         }
 
@@ -89,6 +92,16 @@ namespace Sim.View.Views
             TaxDef tax = TaxRules.Def(sim);
             vm.Subtitle = s.Get("election.countSub", "season", SeasonOf(ctx, r.Close));
             void Row(string label, string value) { vm.Lines.Add(new LineVm(label, value, Why, TheCount)); } // each line is the count's *Why?*
+            if (r.Chair >= 0) // the town judged the rival: 100 − their share + your name as an employer (spec 041 §3.7)
+            {
+                Row(s.Get("rival.row.his", "his", ctx.Fmt.Integer(r.RivalShare)), ctx.Fmt.Integer(100 - r.RivalShare));
+                Row(s.Get("rival.row.rep", "rep", ctx.Fmt.Integer(sim.State.People?.Reputation ?? 0)), Signed(ctx, r.Reputation));
+                Row(s.Get("election.row.swing"), Signed(ctx, r.Swing));
+                Row(s.Get("election.row.share"), s.Get("election.row.shareValue", "share", ctx.Fmt.Integer(r.Share), "result", s.Get(r.Result == PollResult.Lost ? "election.lost" : "election.won")));
+                vm.Lines.Add(new LineVm(RivalCountText(ctx, r, d), null) { Banner = true });
+                vm.Actions.Add(ActionVm.Checked(ctx, "see", s.Get(r.Result == PollResult.Hostile || r.Result == PollResult.Lost ? "election.understood" : "election.thanks"), null, ActionKind.Primary, at => new SeeCount(at)));
+                return vm;
+            }
             Row(s.Get("election.row.approval"), ctx.Fmt.Integer(r.Approval));
             Row(r.JobsPercent < 0 ? s.Get("election.row.jobsNone") : s.Get("election.row.jobs", "pct", ctx.Fmt.Integer(r.JobsPercent)), Signed(ctx, r.Jobs));
             if (r.House != 0) Row(s.Get("election.row.house", "avg", ctx.Fmt.Percent(r.HouseAverage)), Signed(ctx, r.House));
@@ -108,11 +121,22 @@ namespace Sim.View.Views
                     break;
                 case PollResult.Neutral: text = s.Get("election.give.neutral", "n", ctx.Fmt.Integer(d.Slots[(int)CouncilMood.Neutral])); break;
                 case PollResult.Supportive: text = s.Get("election.give.supportive", "n", ctx.Fmt.Integer(d.Slots[(int)CouncilMood.Supportive]), "grant", ctx.Fmt.Coins(Sim.Core.Market.MarketRules.Indexed(sim, d.Grant))); break;
-                default: text = s.Get("election.give.lost"); break;
+                default: text = s.Get(r.Rival < 0 ? "election.give.lostNoRival" : "election.give.lost", "rival", r.Rival < 0 ? "" : d.Rivals[r.Rival].Name, "style", r.Rival < 0 ? "" : s.Get("rival.style." + d.Rivals[r.Rival].Id), "weak", r.Rival < 0 ? "" : s.Get("rival.weak." + d.Rivals[r.Rival].Id)); break;
             }
             vm.Lines.Add(new LineVm(text, null) { Banner = true });
             vm.Actions.Add(ActionVm.Checked(ctx, "see", s.Get(r.Result == PollResult.Hostile || r.Result == PollResult.Lost ? "election.understood" : "election.thanks"), null, ActionKind.Primary, at => new SeeCount(at)));
             return vm;
+        }
+
+        /// <summary>What a poll held under a rival says: you won the chair back (with the council's mood your share gives), or they keep it, or another takes it.</summary>
+        private static string RivalCountText(ViewContext ctx, PollRecord r, ElectionDef d)
+        {
+            var s = ctx.Strings;
+            string old = d.Rivals[r.Chair].Name;
+            if (r.Result == PollResult.Lost)
+                return r.Rival == r.Chair ? s.Get("rival.give.kept", "rival", old) : s.Get("election.give.lost", "rival", d.Rivals[r.Rival].Name, "style", s.Get("rival.style." + d.Rivals[r.Rival].Id), "weak", s.Get("rival.weak." + d.Rivals[r.Rival].Id));
+            string mood = s.Get("election.mood." + (r.Result == PollResult.Hostile ? "hostile" : r.Result == PollResult.Neutral ? "neutral" : "supportive")).ToLowerInvariant();
+            return s.Get("rival.give.back", "rival", old, "mood", mood, "start", ctx.Fmt.Integer(TownLifeRules.Def(ctx.Sim).ApprovalStart));
         }
 
         // ---- the bell ----
@@ -128,8 +152,9 @@ namespace Sim.View.Views
             if (st.NextPoll > 0 && ctx.Now >= st.NextPoll - 2 * day && ctx.Now < st.NextPoll - day)
             {
                 int share = ElectionRules.ShareToday(sim);
-                list.Add(new AlertVm { Level = AlertLevel.Info, Text = s.Get("election.alertTomorrow", "share", ctx.Fmt.Integer(share), "band", Band(ctx, share)), Action = ActionVm.Open("election", s.Get("action.open"), new SheetRequest(TreasurySheet.Kind, 0, TownLifeSheet.Tab)) });
+                list.Add(new AlertVm { Level = AlertLevel.Info, Text = s.Get(ElectionRules.InOpposition(sim) ? "rival.alertTomorrow" : "election.alertTomorrow", "share", ctx.Fmt.Integer(share), "band", Band(ctx, share)), Action = ActionVm.Open("election", s.Get("action.open"), new SheetRequest(TreasurySheet.Kind, 0, TownLifeSheet.Tab)) });
             }
+            RivalSheet.Alerts(ctx, list);
             if (st.Pending != null)
                 list.Add(new AlertVm { Level = AlertLevel.Decision, Text = s.Get("election.alertCount"), Action = ActionVm.Open("count", s.Get("election.see"), new SheetRequest(Kind, 0)) });
         }
@@ -146,7 +171,8 @@ namespace Sim.View.Views
             bool count = id == ElectionSheet.TheCount && (st.Pending ?? st.Last) != null; // the count waiting or the last one, else today
             PollRecord r = count ? st.Pending ?? st.Last : ElectionRules.Card(sim);
             TaxDef tax = TaxRules.Def(sim);
-            int share = count ? r.Share : ElectionRules.ShareOf(r, 0);
+            bool rival = count ? r.Chair >= 0 : ElectionRules.InOpposition(sim); // a poll under a rival: the town judges them (spec 041 §3.7)
+            int share = count ? r.Share : ElectionRules.ShareToday(sim);
             WhyVm vm = count ? New(ctx, "why.election.countTitle", ctx.Strings.Get("election.row.shareValue", "share", ctx.Fmt.Integer(share), "result", ctx.Strings.Get(r.Result == PollResult.Lost ? "election.lost" : "election.won")))
                 : New(ctx, "why.election.title", ctx.Strings.Get("election.todayValue", "share", ctx.Fmt.Integer(share), "band", ElectionSheet.Band(ctx, share)));
             string S(int n) { return ElectionSheet.Signed(ctx, n); }
@@ -158,8 +184,14 @@ namespace Sim.View.Views
             if (r.Bonus != 0) Row(vm, ctx, "why.election.bonus", S(r.Bonus));
             Row(vm, ctx, r.Depts > 0 ? "why.election.deptsPaid" : r.Depts < 0 ? "why.election.deptsUnpaid" : "why.election.depts", S(r.Depts), "closes", ctx.Fmt.Integer(r.Closes), "n", ctx.Fmt.Integer(d.DeptsBadCloses));
             Row(vm, ctx, "why.election.scandals", S(r.Scandals));
-            Row(vm, ctx, "why.election.before", ctx.Fmt.Integer(r.Before < 0 ? 0 : System.Math.Min(100, r.Before)));
+            Row(vm, ctx, rival ? "why.election.beforeRival" : "why.election.before", ctx.Fmt.Integer(r.Before < 0 ? 0 : System.Math.Min(100, r.Before)));
+            if (rival)
+            {
+                Row(vm, ctx, "why.election.rivalMinus", ctx.Fmt.Integer(100 - System.Math.Max(0, System.Math.Min(100, r.Before))));
+                Row(vm, ctx, "why.election.employer", S(count ? r.Reputation : ElectionRules.EmployerPoints(ctx.Sim)), "rep", ctx.Fmt.Integer(RivalRules.Reputation(ctx.Sim)), "divisor", ctx.Fmt.Integer(d.ReturnReputationDivisor));
+            }
             if (count) Row(vm, ctx, "why.election.swing", S(r.Swing), "swing", ctx.Fmt.Integer(d.Swing));
+            if (rival) { Text(vm, ctx, "why.election.rivalText", "swing", ctx.Fmt.Integer(d.Swing), "win", ctx.Fmt.Integer(d.WinAt), "neutral", ctx.Fmt.Integer(d.NeutralAt), "supportive", ctx.Fmt.Integer(d.SupportiveAt)); return vm; }
             Text(vm, ctx, "why.election.text", "closes", ctx.Fmt.Integer(r.Closes), "max", ctx.Fmt.Integer(d.History), "swing", ctx.Fmt.Integer(d.Swing), "win", ctx.Fmt.Integer(d.WinAt), "neutral", ctx.Fmt.Integer(d.NeutralAt), "supportive", ctx.Fmt.Integer(d.SupportiveAt));
             Text(vm, ctx, "why.election.raise");
             return vm;

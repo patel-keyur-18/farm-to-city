@@ -56,7 +56,11 @@ namespace Sim.View.Views
         }
 
         /// <summary>The text of a rejection as a sentence (spec 008 AC-13).</summary>
-        public string Reject(RejectReason r, params string[] args) { return Strings.Get("reject." + r, args); }
+        public string Reject(RejectReason r, params string[] args)
+        {
+            if (r == RejectReason.NotTheChair && args.Length == 0) args = new[] { "rival", global::Sim.Core.Town.RivalRules.Holder(Sim)?.Name ?? "" }; // names who holds the chair (spec 041 §3.7)
+            return Strings.Get("reject." + r, args);
+        }
 
         /// <summary>A yield factor (Care, Water, Weather) as a word a player reads at a glance: good, fair or poor (thresholds in ui.json).</summary>
         public string Rating(Fixed factor)

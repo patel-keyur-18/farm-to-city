@@ -690,6 +690,7 @@ namespace Sim.View.Tests
             yield return Bonds();
             yield return Elections();
             yield return Conducted();
+            yield return Opposed();
         }
 
         /// <summary>Sprint 44's lots (spec 040 §3.7, US-163): a Town whose junction was issued as a bond with 4 of your lots in it, still in its first season.</summary>
@@ -730,6 +731,22 @@ namespace Sim.View.Tests
             }
             sim.AdvanceTo(sim.State.Township.Politics.NextPoll);
             sim.State.Township.Politics.Mood = Sim.Core.Definitions.CouncilMood.Hostile; // after the poll: the close would have ended the newest policy at once
+            return sim;
+        }
+
+        /// <summary>Sprint 44's lost poll (spec 041 §3.5 to §3.7, US-310): the first count lost and seen, so the tax-cutter holds the chair; your name as an employer is 62, and his last two shares were 43 and 41.</summary>
+        public static Simulation Opposed()
+        {
+            Simulation sim = Elections();
+            Sim.Core.Town.PoliticsState p = sim.State.Township.Politics;
+            p.Pending.Share = 42;
+            p.Pending.Result = Sim.Core.Town.PollResult.Lost;
+            p.Pending.Rival = 0;
+            Ok(sim, new SeeCount(T(sim)));
+            sim.State.People.Reputation = 62;
+            p.Shares.Clear();
+            p.Shares.Add(43);
+            p.Shares.Add(41);
             return sim;
         }
 

@@ -48,6 +48,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
+            if (ElectionRules.InOpposition(sim)) { RivalSheet.PayRows(ctx, vm, workId, cost); return; } // the chair's powers are the rival's (spec 041 §3.6)
             BorrowingDef d = TownDebtRules.Def(sim);
             long cash = sim.State.Treasury.Cash, grant = ElectionRules.GrantFor(sim, cost), need = cost - grant; // the regional grant pays first (spec 041 §3.4)
             vm.Lines.Add(LineVm.Header(s.Get("debt.howToPay")));
