@@ -37,6 +37,7 @@ namespace Sim.View.Views
             TreasuryState st = TreasuryRules.State(sim);
             PolicySheet.Tabs(ctx, vm, "tab:taxes");
             vm.Lines.Add(new LineVm(s.Get("tax.notYours"), null) { Banner = true });
+            ElectionSheet.Conduct(ctx, vm);
             if (!st.TaxTourSeen) // the first-visit note (spec 022 §3.7): once
                 vm.Lines.Add(new LineVm(s.Get("tax.tourTitle"), null) { Banner = true, Note = s.Get("tax.tour"), Action = ActionVm.Checked(ctx, "tour", s.Get("tax.tourGotIt"), null, ActionKind.Primary, at => new SeeTaxTour(at)) });
 

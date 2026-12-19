@@ -49,6 +49,9 @@ namespace Sim.Core.Definitions
 
         /// <summary>The first family at home in a flat of yours (US-303, spec 037 §5), once.</summary>
         FirstFlats = 28,
+
+        /// <summary>A poll's count seen (spec 041 §3.3, US-164), each one: A the share, B the result (<see cref="Town.PollResult"/>).</summary>
+        PollHeld = 29,
     }
 
     /// <summary>One kind of moment: its id (the string table's key is <c>chronicle.&lt;id&gt;</c>) and the icon its line shows.</summary>
@@ -66,7 +69,7 @@ namespace Sim.Core.Definitions
             "founding", "hamlet", "village", "township", "firstSettler", "firstChild", "firstLiterateChild", "firstAdultReader", "firstFestival",
             "schoolOpened", "clinicBuilt", "roadBuilt", "firstOrchard", "firstProfit", "recordHarvest", "businessFounded", "businessSold",
             "businessClosed", "fireSurvived", "epidemicSurvived", "loanCleared", "petitionKept", "story", "begins", "homeBuilt", "founderWedding",
-            "familyBirth", "familyWedding", "firstFlats",
+            "familyBirth", "familyWedding", "firstFlats", "pollHeld",
         };
 
         /// <summary>Entries kept; the oldest repeating one goes first when full (the once-only kinds, the eras and the founding never go).</summary>

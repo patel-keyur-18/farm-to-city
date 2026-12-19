@@ -84,6 +84,8 @@ namespace Sim.View.Tests
             {
                 yield return Named("treasury", TreasurySheet.Build(ctx));
                 yield return Named("treasury budget", TreasurySheet.Build(ctx, TreasurySheet.BudgetTab));
+                yield return Named("treasury life", TreasurySheet.Build(ctx, TreasurySheet.LifeTab)); // spec 041: the next election, above approval
+                if (Sim.Core.Town.ElectionRules.State(sim)?.Pending != null) yield return Named("count", ElectionSheet.Count(ctx)); // the poll's count, line by line
                 if (Sim.Core.Town.TownDebtRules.On(sim)) yield return Named("treasury debt", TreasurySheet.Build(ctx, TreasurySheet.DebtTab));
                 yield return Named("treasury budget set", TreasurySheet.BudgetSet(ctx, 0));
                 yield return Named("taxes", TaxSheet.Build(ctx));
@@ -94,6 +96,17 @@ namespace Sim.View.Tests
                     foreach (string tab in new[] { TreasurySheet.InOut, TreasurySheet.CashFlow, TreasurySheet.Has })
                         yield return Named("treasury " + r.Period + " " + tab, TreasurySheet.Statement(ctx, r.Period, tab));
             }
+            if (Sim.Core.Town.HighwayRules.Def(sim) != null && Sim.Core.Town.TownshipRules.TownReached(sim) && Sim.Core.Town.TreasuryRules.IsOpen(sim)) // the highway junction (spec 040 §3.5, US-309)
+            {
+                yield return Named("highway junction", FieldSheets.ForTile(ctx, Sim.Core.Town.HighwayRules.Def(sim).Tile));
+                yield return Named("highway terminal acre", FieldSheets.ForTile(ctx, Sim.Core.Town.HighwayRules.Def(sim).TerminalTile));
+            }
+            if (sim.State.Treasury != null) // your lots in the town's bonds (spec 040 §3.7, US-163)
+                foreach (var debt in sim.State.Treasury.Debts.Where(d => d.Bond))
+                {
+                    foreach (string arg in new[] { null, "1:1", "max:all" }) yield return Named("bond lots " + debt.Id + " " + arg, YourBondSheet.Build(ctx, debt.Id, arg));
+                    yield return Named("wealth with bonds " + debt.Id, MoneySheet.Build(ctx, MoneySheet.Wealth));
+                }
             yield return Named("forecast", ForecastView.Sheet(ctx));
             for (int i = 0; i < sim.Config.Game.Farm.Crops.Count; i++) yield return Named("crop page " + i, CropCalendar.Page(ctx, i)); // spec 020 §3.6b
             if (sim.State.People != null)

@@ -55,6 +55,17 @@ namespace Sim.View.Views
                 case ChronicleKind.PetitionKept: return s.Get(key, "topic", s.Get("chronicle.topic." + e.B));
                 case ChronicleKind.Story: return StoryWords.Line(ctx, e.A, e.B, e.Id);
                 case ChronicleKind.HomeBuilt: return s.Get(key, "home", s.Get("home.short." + (int)e.A));
+                case ChronicleKind.PollHeld:
+                {
+                    if (e.B == Sim.Core.History.ChronicleRules.MotionResult) return s.Get(key + ".motion", "rival", System.Linq.Enumerable.First(ctx.Sim.Config.Game.Elections.Rivals, x => x.Id == e.Id).Name);
+                    if (e.B == Sim.Core.History.ChronicleRules.KeptResult) return s.Get(key + ".kept", "share", ctx.Fmt.Integer(e.A), "rival", System.Linq.Enumerable.First(ctx.Sim.Config.Game.Elections.Rivals, x => x.Id == e.Id).Name);
+                    var res = (Sim.Core.Town.PollResult)e.B;
+                    int ri = e.Id == "" ? -1 : System.Linq.Enumerable.ToList(ctx.Sim.Config.Game.Elections.Rivals).FindIndex(x => x.Id == e.Id); // a rival's chair: lost to them or won back from them (US-310)
+                    if (ri < 0) return s.Get(key + "." + res, "share", ctx.Fmt.Integer(e.A));
+                    Sim.Core.Definitions.RivalChairDef rv = ctx.Sim.Config.Game.Elections.Rivals[ri];
+                    return res == Sim.Core.Town.PollResult.Lost ? s.Get(key + ".lostRival", "share", ctx.Fmt.Integer(e.A), "rival", rv.Name, "style", RivalSheet.Style(ctx, rv))
+                        : s.Get(key + ".back", "share", ctx.Fmt.Integer(e.A), "rival", rv.Name, "mood", s.Get("election.mood." + (res == Sim.Core.Town.PollResult.Hostile ? "hostile" : res == Sim.Core.Town.PollResult.Neutral ? "neutral" : "supportive")).ToLowerInvariant());
+                }
                 case ChronicleKind.FounderWedding:
                 case ChronicleKind.FamilyBirth:
                 case ChronicleKind.FamilyWedding:

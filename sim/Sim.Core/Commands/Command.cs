@@ -221,6 +221,24 @@ namespace Sim.Core.Commands
         NoTreasury,
         /// <summary>A gift smaller than treasury.json's giftMinimum.</summary>
         BelowGiftMinimum,
+
+        /// <summary>Lots of a town bond can be bought only in its first season (spec 040 §3.7).</summary>
+        BondClosed,
+
+        /// <summary>More lots than a quarter of the issue (spec 040 §3.7).</summary>
+        OverBondCap,
+
+        /// <summary>The code of conduct holds until the poll's close: no new works, policies, tax changes or town-paid festival (spec 041 §3.3).</summary>
+        CodeOfConduct,
+
+        /// <summary>No count waits to be seen (spec 041 §5).</summary>
+        NoCount,
+
+        /// <summary>A rival holds the chair: the budget, taxes, policies, works, borrowing, the town plan, public appointments and petitions are theirs (spec 041 §3.6).</summary>
+        NotTheChair,
+
+        /// <summary>The motion of no confidence isn't due: too soon, the rival's share not low enough, or your name as an employer too low (spec 041 §3.7).</summary>
+        MotionNotDue,
         /// <summary>No such capital work in the content.</summary>
         UnknownWork,
         /// <summary>No budget window is open: the budget is set at the opening and each Spring close, revised once at Monsoon (spec 021 §3.6).</summary>
@@ -491,6 +509,8 @@ namespace Sim.Core.Commands
         DistrictOwed,
         /// <summary>A road the bus is told to serve has a section still unbuilt.</summary>
         RoadNotBuilt,
+        /// <summary>The highway junction needs the main road paved (spec 040 §3.5).</summary>
+        MainRoadNotPaved,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>
@@ -535,6 +555,8 @@ namespace Sim.Core.Commands
         {
             if (At < sim.State.Clock.SimTime) return CommandResult.Reject(RejectReason.TimeInPast);
             sim.AdvanceLive(At);
+            RejectReason conduct = Town.ElectionRules.Guard(sim, this);
+            if (conduct != RejectReason.None) return CommandResult.Reject(conduct);
             return ApplyAt(sim);
         }
 

@@ -33,14 +33,17 @@ namespace Sim.Core.Commands
         public bool Bond { get; }
         public int Seasons { get; }
 
-        public CommissionWorks(long at, string workId, long gift = 0, long borrow = 0, bool bond = false, int seasons = 0) : base(at)
+        /// <summary>Lots of the bond you buy yourself in the same tap (spec 040 §3.7, G16); 0 for none. Refused with the whole command if the bond or your cash can't take them.</summary>
+        public int Lots { get; }
+
+        public CommissionWorks(long at, string workId, long gift = 0, long borrow = 0, bool bond = false, int seasons = 0, int lots = 0) : base(at)
         {
-            WorkId = workId; Gift = gift; Borrow = borrow; Bond = bond; Seasons = seasons;
+            WorkId = workId; Gift = gift; Borrow = borrow; Bond = bond; Seasons = seasons; Lots = lots;
         }
 
         protected override CommandResult ApplyAt(Simulation sim)
         {
-            RejectReason r = Town.TreasuryRules.Commission(sim, WorkId, Gift, Bond, Borrow, Seasons);
+            RejectReason r = Town.TreasuryRules.Commission(sim, WorkId, Gift, Bond, Borrow, Seasons, Lots);
             return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
         }
     }
@@ -152,6 +155,63 @@ namespace Sim.Core.Commands
             if (!Town.TreasuryRules.IsOpen(sim)) return CommandResult.Reject(RejectReason.NoTreasury);
             sim.State.Treasury.PolicyTourSeen = true;
             return CommandResult.Ok;
+        }
+    }
+
+    /// <summary>Buys lots of a town bond from your cash, in its first season (spec 040 §3.7).</summary>
+    public sealed class BuyTownBond : TimedCommand
+    {
+        public long DebtId { get; }
+        public int Lots { get; }
+        public BuyTownBond(long at, long debtId, int lots) : base(at) { DebtId = debtId; Lots = lots; }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return Town.YourBondRules.Buy(sim, DebtId, Lots); }
+    }
+
+    /// <summary>Sells lots of a town bond early to other investors (spec 040 §3.7): 95% of face plus the coupon earned. The treasury is not touched.</summary>
+    public sealed class SellTownBond : TimedCommand
+    {
+        public long DebtId { get; }
+        public int Lots { get; }
+        public SellTownBond(long at, long debtId, int lots) : base(at) { DebtId = debtId; Lots = lots; }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return Town.YourBondRules.Sell(sim, DebtId, Lots); }
+    }
+
+    /// <summary>Sees the count of a poll that was held at a close: the result takes effect now (spec 041 §3.3).</summary>
+    public sealed class SeeCount : TimedCommand
+    {
+        public SeeCount(long at) : base(at) { }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = Town.ElectionRules.See(sim);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>In opposition, you pay the council's share of a plan item yourself: the work starts at once (spec 041 §3.6, ADR 0251 G22).</summary>
+    public sealed class PayPlanShare : TimedCommand
+    {
+        public string WorkId { get; }
+        public PayPlanShare(long at, string workId) : base(at) { WorkId = workId; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = Town.RivalRules.PayShare(sim, WorkId);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>Files the motion of no confidence (spec 041 §3.7): you take the chair at the next close.</summary>
+    public sealed class FileMotion : TimedCommand
+    {
+        public FileMotion(long at) : base(at) { }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = Town.RivalRules.File(sim);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
         }
     }
 }

@@ -40,6 +40,9 @@ namespace Sim.View.Views
         /// <summary>The weather the map shows when the presentation's dev picker overrides it (spec 034 §3.4: people follow it), else null for the sim's.</summary>
         public string WeatherShown { get; set; }
 
+        /// <summary>The lots the open work's sheet has chosen to buy with its bond (spec 040 §3.7): 0 for none, <c>int.MaxValue</c> for the most. The presentation sets it from the sheet's <c>lots:N</c> argument.</summary>
+        public int PayLots { get; set; }
+
         private DateTime? _localNow;
 
         /// <summary>
@@ -53,7 +56,11 @@ namespace Sim.View.Views
         }
 
         /// <summary>The text of a rejection as a sentence (spec 008 AC-13).</summary>
-        public string Reject(RejectReason r, params string[] args) { return Strings.Get("reject." + r, args); }
+        public string Reject(RejectReason r, params string[] args)
+        {
+            if (r == RejectReason.NotTheChair && args.Length == 0) args = new[] { "rival", global::Sim.Core.Town.RivalRules.Holder(Sim)?.Name ?? "" }; // names who holds the chair (spec 041 §3.7)
+            return Strings.Get("reject." + r, args);
+        }
 
         /// <summary>A yield factor (Care, Water, Weather) as a word a player reads at a glance: good, fair or poor (thresholds in ui.json).</summary>
         public string Rating(Fixed factor)

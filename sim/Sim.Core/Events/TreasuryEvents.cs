@@ -322,4 +322,98 @@ namespace Sim.Core.Events
 
         protected override string Describe() { return "GrantWaited " + Amount; }
     }
+
+    /// <summary>The coupon your lots of the town's bonds paid at a close, and the face value of any that matured (spec 040 §3.7).</summary>
+    public sealed class YourBondPaid : SimEvent
+    {
+        public long Coupon { get; }
+        public long Principal { get; }
+        public YourBondPaid(long simTime, long coupon, long principal) : base(simTime) { Coupon = coupon; Principal = principal; }
+
+        protected override string Describe() { return "YourBondPaid " + Coupon + " " + Principal; }
+    }
+
+    /// <summary>The code of conduct began: the poll is held at the close (spec 041 §3.3).</summary>
+    public sealed class ConductStarted : SimEvent
+    {
+        public long CloseAt { get; }
+        public ConductStarted(long simTime, long closeAt) : base(simTime) { CloseAt = closeAt; }
+
+        protected override string Describe() { return "ConductStarted " + CloseAt; }
+    }
+
+    /// <summary>A poll was held at the close: the share is fixed and waits to be seen (spec 041 §3.3).</summary>
+    public sealed class VoteCounted : SimEvent
+    {
+        public int Share { get; }
+        public int Result { get; }
+        public int Poll { get; }
+        public VoteCounted(long simTime, int share, int result, int poll) : base(simTime) { Share = share; Result = result; Poll = poll; }
+
+        protected override string Describe() { return "VoteCounted share=" + Share + " result=" + Result + " poll=" + Poll; }
+    }
+
+    /// <summary>The count was seen: the council's mood is set (spec 041 §3.2, §3.4).</summary>
+    public sealed class MoodSet : SimEvent
+    {
+        public int Mood { get; }
+        public int Result { get; }
+        public int Share { get; }
+        public MoodSet(long simTime, int mood, int result, int share) : base(simTime) { Mood = mood; Result = result; Share = share; }
+
+        protected override string Describe() { return "MoodSet mood=" + Mood + " result=" + Result + " share=" + Share; }
+    }
+
+    /// <summary>The district's regional grant paid part of a work (spec 041 §3.4).</summary>
+    public sealed class WorksGrantPaid : SimEvent
+    {
+        public string WorkId { get; }
+        public long Amount { get; }
+        public WorksGrantPaid(long simTime, string workId, long amount) : base(simTime) { WorkId = workId; Amount = amount; }
+
+        protected override string Describe() { return "WorksGrantPaid " + WorkId + " " + Amount; }
+    }
+
+    /// <summary>The chair changed hands (spec 041 §3.5, §3.7): from and to are the rival's style, or −1 for you.</summary>
+    public sealed class ChairChanged : SimEvent
+    {
+        public int From { get; }
+        public int To { get; }
+        public int Share { get; }
+        public ChairChanged(long simTime, int from, int to, int share) : base(simTime) { From = from; To = to; Share = share; }
+
+        protected override string Describe() { return "ChairChanged " + From + " -> " + To + " share=" + Share; }
+    }
+
+    /// <summary>A motion of no confidence carried at the close (spec 041 §3.7): you hold the chair again; <see cref="Rival"/> is who lost it and <see cref="Share"/> their last share.</summary>
+    public sealed class MotionCarried : SimEvent
+    {
+        public int Rival { get; }
+        public int Share { get; }
+        public MotionCarried(long simTime, int rival, int share) : base(simTime) { Rival = rival; Share = share; }
+
+        protected override string Describe() { return "MotionCarried rival=" + Rival + " share=" + Share; }
+    }
+
+    /// <summary>What the rival chair did at a close (spec 041 §3.5): rates set, policies ended and added, a plan item started (its work id) and a festival paid.</summary>
+    public sealed class RivalActed : SimEvent
+    {
+        public int Rival { get; }
+        public bool Rates { get; }
+        public int Ended { get; }
+        public int Added { get; }
+        public string Work { get; }
+        public bool Festival { get; }
+        public RivalActed(long simTime, int rival, bool rates, int ended, int added, string work, bool festival) : base(simTime) { Rival = rival; Rates = rates; Ended = ended; Added = added; Work = work; Festival = festival; }
+
+        protected override string Describe() { return "RivalActed rival=" + Rival + " rates=" + Rates + " ended=" + Ended + " added=" + Added + " work=" + Work + " festival=" + Festival; }
+    }
+
+    /// <summary>You filed the motion of no confidence: you take the chair at the next close (spec 041 §3.7).</summary>
+    public sealed class MotionFiled : SimEvent
+    {
+        public MotionFiled(long simTime) : base(simTime) { }
+
+        protected override string Describe() { return "MotionFiled"; }
+    }
 }

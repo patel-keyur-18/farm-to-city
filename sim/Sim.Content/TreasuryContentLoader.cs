@@ -147,7 +147,7 @@ namespace Sim.Content
 
         private static BorrowingDef LoadBorrowing(JObject t, string p, OnboardingDefs onboarding)
         {
-            OnlyFields(t, p, "era", "loanMinWork", "bondMinWork", "grantWaitSeasons", "loanSeasons", "bondSeasons", "burdenLimit", "advanceCloses", "grades", "parts");
+            OnlyFields(t, p, "era", "loanMinWork", "bondMinWork", "lot", "lotMaxShare", "lotSale", "grantWaitSeasons", "loanSeasons", "bondSeasons", "burdenLimit", "advanceCloses", "grades", "parts");
             string eraId = String(Required(t, p, "era"), Join(p, "era"));
             int era = -1;
             for (int i = 0; i < onboarding.Eras.Count; i++) if (onboarding.Eras[i].Id == eraId) era = i;
@@ -185,6 +185,7 @@ namespace Sim.Content
             return new BorrowingDef
             {
                 Era = era, LoanMinWork = Money(Required(t, p, "loanMinWork"), Join(p, "loanMinWork")), BondMinWork = Money(Required(t, p, "bondMinWork"), Join(p, "bondMinWork")),
+                Lot = Money(Required(t, p, "lot"), Join(p, "lot")), LotMaxShare = Bounded(t, p, "lotMaxShare", "0", "1"), LotSale = Bounded(t, p, "lotSale", "0", "1"),
                 GrantWaitSeasons = BoundedInt(t, p, "grantWaitSeasons", 1, 100), AdvanceCloses = BoundedInt(t, p, "advanceCloses", 0, 40),
                 LoanMinSeasons = (int)loan[0].RoundToLong(), LoanMaxSeasons = (int)loan[1].RoundToLong(), BondMinSeasons = (int)bond[0].RoundToLong(), BondMaxSeasons = (int)bond[1].RoundToLong(),
                 BurdenLimit = Bounded(t, p, "burdenLimit", "0", "1"), Grades = grades.AsReadOnly(),

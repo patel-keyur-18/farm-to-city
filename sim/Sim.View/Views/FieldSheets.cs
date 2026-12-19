@@ -200,7 +200,7 @@ namespace Sim.View.Views
             if (kind == "dealer") vm.Actions.Add(ActionVm.Open("buyInputs", ctx.Strings.Get("place.dealer.buy"), new SheetRequest("BuyInputs", 0)));
             if (kind == "dairy") Dairy(ctx, vm);
             if (kind == "school_plot") SchoolSheet.Fill(ctx, vm); // spec 018 §7
-            if (kind == "council_hall") { RoadSheet.Fill(ctx, vm); RoadWayViews.HallSection(ctx, vm); } // spec 023 §3.3, spec 039
+            if (kind == "council_hall") { RoadSheet.Fill(ctx, vm); RoadWayViews.HallSection(ctx, vm); HighwaySheet.HallSection(ctx, vm); RivalSheet.HallSection(ctx, vm); } // spec 023 §3.3, spec 039
             if (kind == "clinic_plot") ClinicSheet.Fill(ctx, vm); // spec 023 §3.1, US-148
             if (kind == "quarters_plot") ClinicSheet.FillQuarters(ctx, vm);
             if (Sim.Core.Town.UtilityRules.OfPlot(sim, kind) >= 0) UtilitySheet.Fill(ctx, vm, Sim.Core.Town.UtilityRules.OfPlot(sim, kind)); // spec 025 §3.1, US-144
@@ -264,6 +264,8 @@ namespace Sim.View.Views
             var vm = new SheetVm { Icon = key == "forest" ? "scrub" : key == "estate" ? "plot_sign" : key == "highway" ? "road" : key, Title = ctx.Strings.Get("village." + key), Subtitle = ctx.Strings.Get("village." + key + ".line") };
             if (key == "lane") LaneSheet.Fill(ctx, vm, tile.Id);
             RoadWayViews.Fill(ctx, vm, tile.Id); // one of the six roads: its name, condition and petition (spec 039), after a lane's own part
+            HighwaySheet.MainRoadRow(ctx, vm, tile.Id); // the junction's terminal stands on the main road's last acre (spec 040 §3.5)
+            HighwaySheet.Fill(ctx, vm, tile.Id); // the highway acre of the junction is its sheet (spec 040 §3.5)
             return vm;
         }
 

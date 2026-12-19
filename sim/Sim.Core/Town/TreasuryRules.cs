@@ -285,43 +285,77 @@ namespace Sim.Core.Town
             return Commands.RejectReason.None;
         }
 
+        /// <summary>Whether the work can be commissioned at all now (its plot, its era, its road), apart from the money: spec 023 to 040's own rules.</summary>
+        public static Commands.RejectReason CanCommission(Simulation sim, string workId)
+        {
+            int lane = LaneRules.OfWork(sim, workId);
+            if (lane >= 0) return LaneRules.CanCommission(sim, lane);
+            if (UtilityRules.OfWork(sim, workId) >= 0) return UtilityRules.CanCommission(sim, workId);
+            if (HighwayRules.IsWork(sim, workId)) return HighwayRules.CanCommission(sim);
+            return CivicRules.CanCommission(sim, workId) != Commands.RejectReason.None ? Commands.RejectReason.PlotTaken : Commands.RejectReason.None;
+        }
+
+        /// <summary>What a work costs the town at today's prices: a civic building from the Township takes materials and masons (spec 025 §3.2), the rest the content's price indexed.</summary>
+        public static long WorkCost(Simulation sim, string workId)
+        {
+            BuildKindDef made = ConstructionRules.On(sim) && LaneRules.OfWork(sim, workId) < 0 ? ConstructionRules.Def(sim).KindOfWork(workId) : null;
+            if (made != null) return ConstructionRules.Quote(sim, made.Id, BuildProject.Town, 1).Total;
+            foreach (TownWorkDef w in Def(sim).Works) if (w.Id == workId) return MarketRules.Indexed(sim, w.Cost);
+            return 0;
+        }
+
         /// <summary>Capital works (spec 021 §3.7): paid from the town's cash to a supplier, kept at cost at 1600 and depreciated at each close.</summary>
-        internal static Commands.RejectReason Commission(Simulation sim, string workId, long gift = 0, bool bond = false, long borrow = 0, int seasons = 0)
+        internal static Commands.RejectReason Commission(Simulation sim, string workId, long gift = 0, bool bond = false, long borrow = 0, int seasons = 0, int lots = 0)
         {
             if (!IsOpen(sim)) return Commands.RejectReason.NoTreasury;
             TownWorkDef work = null;
             foreach (TownWorkDef w in Def(sim).Works) if (w.Id == workId) work = w;
             if (work == null) return Commands.RejectReason.UnknownWork;
             int lane = LaneRules.OfWork(sim, workId);
-            if (lane >= 0) { Commands.RejectReason why = LaneRules.CanCommission(sim, lane); if (why != Commands.RejectReason.None) return why; }
-            else if (UtilityRules.OfWork(sim, workId) >= 0) { Commands.RejectReason why = UtilityRules.CanCommission(sim, workId); if (why != Commands.RejectReason.None) return why; }
-            else if (CivicRules.CanCommission(sim, workId) != Commands.RejectReason.None) return Commands.RejectReason.PlotTaken;
+            Commands.RejectReason structural = CanCommission(sim, workId);
+            if (structural != Commands.RejectReason.None) return structural;
             int utility = UtilityRules.OfWork(sim, workId);
             BuildKindDef made = lane < 0 && ConstructionRules.On(sim) ? ConstructionRules.Def(sim).KindOfWork(workId) : null; // from the Township a civic building takes materials and masons (spec 025 §3.2)
             BuildQuote quote = made == null ? null : ConstructionRules.Quote(sim, made.Id, BuildProject.Town, 1);
             long cost = quote != null ? quote.Total : MarketRules.Indexed(sim, work.Cost), now = sim.State.Clock.SimTime;
             TreasuryState s = State(sim);
+            long grant = ElectionRules.GrantFor(sim, cost); // spec 041 §3.4: a supportive council's regional grant pays first, before cash and borrowing
             if (borrow != 0) // spec 040 §3.1: borrowed for this work, the rest from the town's cash
             {
                 Commands.RejectReason why = TownDebtRules.Check(sim, cost, bond, borrow, seasons);
                 if (why != Commands.RejectReason.None) return why;
-                if (gift != 0 || borrow > cost) return Commands.RejectReason.InvalidArgument;
-                if (!s.Ledger.CanAfford(cost - borrow)) return Commands.RejectReason.InsufficientFunds;
+                if (gift != 0 || borrow > cost - grant) return Commands.RejectReason.InvalidArgument;
+                if (!s.Ledger.CanAfford(cost - grant - borrow)) return Commands.RejectReason.InsufficientFunds;
+                if (lots != 0) // your own lots in the same tap (spec 040 §3.7): all or nothing
+                {
+                    if (!bond) return Commands.RejectReason.InvalidArgument;
+                    why = YourBondRules.CheckBuy(sim, borrow, 0, lots, true);
+                    if (why != Commands.RejectReason.None) return why;
+                }
                 TownDebtRules.Borrow(sim, workId, bond, borrow, seasons);
+                if (lots != 0) YourBondRules.Take(sim, s.Debts[s.Debts.Count - 1], lots);
             }
+            if (lots != 0 && borrow == 0) return Commands.RejectReason.InvalidArgument;
             if (gift > 0) // the one-tap top-up: no gift unless the work goes ahead
             {
                 if (gift < Def(sim).GiftMinimum) return Commands.RejectReason.BelowGiftMinimum;
-                if (!sim.State.Ledger.CanAfford(gift) || !s.Ledger.CanAfford(cost - gift)) return Commands.RejectReason.InsufficientFunds;
+                if (!sim.State.Ledger.CanAfford(gift) || !s.Ledger.CanAfford(cost - grant - gift)) return Commands.RejectReason.InsufficientFunds;
                 Give(sim, gift);
             }
-            if (!s.Ledger.CanAfford(cost)) return Commands.RejectReason.InsufficientFunds;
+            if (!s.Ledger.CanAfford(cost - grant)) return Commands.RejectReason.InsufficientFunds;
+            if (grant > 0)
+            {
+                s.Ledger.Post(now, sim.Period, "ledger.townRegionalGrant", "works:" + workId, new Posting(Account.Cash, grant), new Posting(Account.RegionalGrants, -grant));
+                ElectionRules.State(sim).GrantLeft -= grant;
+                sim.Emit(new WorksGrantPaid(now, workId, grant));
+            }
             s.Ledger.Post(now, sim.Period, "ledger.townWorks", "works:" + workId, new Posting(Account.Buildings, cost), new Posting(Account.Cash, -cost));
             s.Works.Add(new WorkRecord { WorkId = workId, Cost = cost, LifeSeasons = work.LifeSeasons, At = now });
             sim.Emit(new WorksCommissioned(now, workId, cost));
             if (lane >= 0) LaneRules.OnCommissioned(sim, lane);
             else if (quote != null) ConstructionRules.Start(sim, made.Id, BuildProject.Town, utility >= 0 ? UtilityRules.Def(sim, utility).Tile : CivicRules.Def(sim, CivicRules.OfWork(sim, workId)).Tile, 1, -1, quote, cost, 0);
             else if (utility >= 0) UtilityRules.OnBuilt(sim, workId);
+            else if (HighwayRules.IsWork(sim, workId)) HighwayRules.OnCommissioned(sim, cost);
             else CivicRules.OnCommissioned(sim, workId, cost);
             return Commands.RejectReason.None;
         }
@@ -390,7 +424,7 @@ namespace Sim.Core.Town
             long rents = -s.Ledger.Balance(Account.PitchRents);
             long taxes = TaxRules.Expected(sim, houseRate ?? s.HouseRate, businessRate ?? s.BusinessRate, out _, out _, out _, out _);
             TaxRules.ExpectedFees(sim, marketRate ?? s.MarketRate, out long feeYours, out long feeShops);
-            return GrantsToCome(sim, untied + tied) + rents + taxes + feeYours + feeShops;
+            return GrantsToCome(sim, untied + tied) + rents + taxes + feeYours + feeShops + (HighwayRules.IsBuilt(sim) ? HighwayRules.Fee(sim) : 0);
         }
 
         // ---- the close (spec 021 §3.10) ----
@@ -423,6 +457,7 @@ namespace Sim.Core.Town
             long now = sim.State.Clock.SimTime, closing = sim.Period - 1;
             Ledger ledger = s.Ledger;
             long opening = s.SeasonOpeningCash;
+            ElectionRules.RecordClose(sim); // spec 041 §3.1: the rates this close bills at and Jobs in town, for the report card
             TaxRules.RollRates(sim); // the bills were made at the rate in force; a rate set for the next season takes effect now (spec 022 §3.4)
 
             // 1. Income: the grants (rents and taxes were posted as they were paid; gifts when given). From the Town they wait while it is rich (spec 040 G10).
@@ -433,6 +468,7 @@ namespace Sim.Core.Town
             if (untied > 0) ledger.Post(now, closing, "ledger.townGrantUntied", "district", new Posting(Account.Cash, untied), new Posting(Account.GrantUntied, -untied));
             if (tied > 0) ledger.Post(now, closing, "ledger.townGrantTied", "district", new Posting(Account.Cash, tied), new Posting(Account.GrantTied, -tied));
             sim.Emit(new GrantPaid(now, untied, tied, withheld));
+            HighwayRules.AtClose(sim, closing); // the junction's terminal fees (spec 040 §3.5)
             if (TownDebtRules.On(sim)) TownDebtRules.RepayAdvance(sim, closing, untied + tied);
 
             // 2. Depreciation of the works.
@@ -490,6 +526,7 @@ namespace Sim.Core.Town
             // The policies move on: paid ones start or go on, unpaid ones pause, repealed ones end (spec 022 §3.6); an ended one leaves its budget.
             var fullyPaid = new bool[PolicyState.Count];
             for (int i = 0; i < n; i++) if (d.Lines[i].Policy >= 0) fullyPaid[d.Lines[i].Policy] = LineActive(sim, d.Lines[i]) && paid[i] >= amounts[i];
+            ElectionRules.EndExcessPolicies(sim); // spec 041 §3.4: a council that allows fewer policies ends the newest, a season after the count
             PolicyRules.AtClose(sim, fullyPaid);
             for (int i = 0; i < n; i++)
                 if ((d.Lines[i].Policy >= 0 || d.Lines[i].Utility >= 0 || d.Lines[i].RoadId != null) && s.Seen(d.Lines[i].Id) && !LineActive(sim, d.Lines[i]))
@@ -606,12 +643,14 @@ namespace Sim.Core.Town
 
         public void OnPass(Simulation sim, ItemClass pass)
         {
-            if (pass == ItemClass.Hourly) { TreasuryRules.Hourly(sim); ConstructionRules.Hourly(sim); }
+            if (pass == ItemClass.Hourly) { TreasuryRules.Hourly(sim); ConstructionRules.Hourly(sim); ElectionRules.Hourly(sim); }
             if (pass != ItemClass.Seasonal) return;
             TreasuryRules.Close(sim);
             ClinicRules.Close(sim); // spec 023 §3.10: after the treasury's close, the doctor's leaving and return
             CohortRules.AtClose(sim); // the old village's happiness and leaving
             TownLifeRules.AtClose(sim); // spec 026: the town read once (reputation, crime, inequality)
+            ElectionRules.AtClose(sim); // spec 041 §3.3: the poll, once approval is read; the share is fixed, the count waits to be seen
+            RivalRules.AtClose(sim); // spec 041 §3.5: the rival chair's close, or the motion taking the chair back
         }
     }
 }

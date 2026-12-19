@@ -34,8 +34,8 @@ namespace Sim.Core.Town
         /// <summary>The highest rate the council's mood allows (spec 040 §3.8); no market fee before the Town.</summary>
         public static Fixed Bound(Simulation sim, TaxKind kind) { return kind == TaxKind.Market && sim.State.Era.Current < Def(sim).MarketEra ? Fixed.Zero : Def(sim).Ceiling(Mood(sim), kind); }
 
-        /// <summary>The council's mood: neutral until the first election (spec 041, US-164 supplies it).</summary>
-        public static CouncilMood Mood(Simulation sim) { return CouncilMood.Neutral; }
+        /// <summary>The council's mood: neutral until the first count is seen (spec 041, US-164).</summary>
+        public static CouncilMood Mood(Simulation sim) { return ElectionRules.Mood(sim); }
 
         /// <summary>A rate above the mood's ceiling is lowered to it from the next season (spec 040 §3.8).</summary>
         internal static void Cap(Simulation sim, CouncilMood mood)

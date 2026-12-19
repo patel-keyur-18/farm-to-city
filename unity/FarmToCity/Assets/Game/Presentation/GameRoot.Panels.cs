@@ -247,6 +247,7 @@ namespace Game.Presentation
                 case EventSheet.CardKind: if (_back.Count > 0) Back(); else _sheet.Close(); return; // answered: the card is gone; back to the Events list or the bell it came from
                 case "HrEvent": if (_back.Count > 0) Back(); else _sheet.Close(); return; // answered: back to the alerts it came from
                 case ExitSheet.Kind: return; // listed, rushed or cancelled: the sheet stays and shows it
+                case YourBondSheet.Kind: return; // lots bought or sold: the sheet stays and shows the lots now (spec 040 §3.7)
                 case OwnerSheet.OwnersKind: return; // a share bought back: the sheet stays and shows the owners now
                 case OwnerSheet.CardKind: if (_back.Count > 0) Back(); else _sheet.Close(); return; // answered: the card is gone; back to the owners or the bell it came from
                 case ManagerSheet.OfferKind: Return(new SheetRequest("Word", HiringRules.ManagerPlace)); return; // back to the manager's tab: hired, countered or gone

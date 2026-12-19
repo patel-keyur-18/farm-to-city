@@ -515,7 +515,7 @@ namespace Sim.Core.Tests
         private static void WriteCurrentFixtures()
         {
             WriteBotFixture();
-            if (SaveCodec.SchemaVersion == 34) WriteTrade34Fixture();
+            if (SaveCodec.SchemaVersion == 35) WritePolitics35Fixture(); // frozen once schema 36 exists
         }
 
         private static void WriteBotFixture()

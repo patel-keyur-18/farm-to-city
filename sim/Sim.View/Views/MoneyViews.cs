@@ -319,6 +319,7 @@ namespace Sim.View.Views
 
             HubSheet.Add(ctx, vm, worth);
             if (worth.OwedByBuyers > 0) vm.Lines.Add(new LineVm(s.Get("money.owed"), ctx.Fmt.Coins(worth.OwedByBuyers), "owed"));
+            YourBondSheet.AddWealthRows(ctx, vm); // your lots in the town's bonds (spec 040 §3.7)
 
             if (sim.State.Credit == null) { MilestonesSection.Add(ctx, vm); return vm; }
             vm.Lines.Add(LineVm.Header(s.Get("money.loans")));

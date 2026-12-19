@@ -270,7 +270,12 @@ namespace Sim.View.Views
             {
                 vm.Lines.Add(new LineVm(s.Get("town.happiness"), ctx.Fmt.Integer(HappinessRules.Town(sim).RoundToLong()), "townHappiness") { Icon = "happiness" });
                 HouseholdRules.Jobs(sim, out int inTown, out int adults); // with your family, as its Why? counts them
-                vm.Lines.Add(new LineVm(s.Get("town.work"), s.Get("town.workValue", "n", ctx.Fmt.Integer(inTown), "of", ctx.Fmt.Integer(adults)), "employment"));
+                if (Sim.Core.Town.TownshipRules.TownReached(sim) && Sim.Core.Town.ElectionRules.Def(sim) != null) // spec 036 §3.7: from the Town the employment rate is Jobs in town
+                {
+                    JobsCount jobs = JobsInTownRules.Count(sim);
+                    vm.Lines.Add(new LineVm(s.Get("town.jobs"), s.Get("election.pct", "n", ctx.Fmt.Integer(jobs.Percent)), ElectionSheet.JobsWhy) { Note = s.Get("town.jobsNote", "jobs", ctx.Fmt.Integer(jobs.Jobs), "force", ctx.Fmt.Integer(jobs.Force)) });
+                }
+                else vm.Lines.Add(new LineVm(s.Get("town.work"), s.Get("town.workValue", "n", ctx.Fmt.Integer(inTown), "of", ctx.Fmt.Integer(adults)), "employment"));
                 if (SchoolRules.On(sim))
                     vm.Lines.Add(new LineVm(s.Get("town.literacy"), s.Get("town.literacyValue", "pct", ctx.Fmt.Integer(SchoolRules.LiteracyRate(sim))), "literacy") { Icon = "school" });
             }

@@ -687,6 +687,90 @@ namespace Sim.View.Tests
             yield return Insured();
             yield return Contracted();
             yield return Commerce();
+            yield return Bonds();
+            yield return Elections();
+            yield return Conducted();
+            yield return Opposed();
+        }
+
+        /// <summary>Sprint 44's lots (spec 040 §3.7, US-163): a Town whose junction was issued as a bond with 4 of your lots in it, still in its first season.</summary>
+        public static Simulation Bonds()
+        {
+            Simulation sim = Estate();
+            sim.State.Township.Road.Status = Sim.Core.Town.RoadStatus.Built;
+            Sim.Core.Town.RoadWayRules.Mend(sim);
+            SetCash(sim, 20_000_000_00);
+            sim.State.Treasury.Ledger.Post(T(sim), sim.Period, "test", "test", new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Cash, 2_000_000_00), new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.GiftsFromFounder, -2_000_000_00));
+            sim.State.Treasury.Reports.Clear();
+            for (int i = 0; i < 4; i++)
+                sim.State.Treasury.Reports.Add(new Sim.Core.Town.TreasuryReport
+                {
+                    Period = i, Balances = new List<KeyValuePair<Sim.Core.Finance.Account, long>> { new KeyValuePair<Sim.Core.Finance.Account, long>(Sim.Core.Finance.Account.GrantUntied, -300_000_00) },
+                    Rows = Enumerable.Range(0, Sim.Core.Town.TreasuryState.Departments).Select(d => new Sim.Core.Town.DepartmentRow()).ToList(),
+                });
+            sim.State.Treasury.RatingPoints = 6;
+            Ok(sim, new CommissionWorks(T(sim), "highway_junction", 0, Sim.Core.Town.HighwayRules.Cost(sim), true, 24, 4));
+            sim.State.Township.Events.Effects.Clear();
+            sim.AdvanceTo(T(sim) + 86_400);
+            return sim;
+        }
+
+        /// <summary>Sprint 44's first election (spec 041, US-164): a hostile council with three policies running, and the first poll held and waiting to be seen.</summary>
+        public static Simulation Elections()
+        {
+            Simulation sim = Estate();
+            sim.State.Township.Road.Status = Sim.Core.Town.RoadStatus.Built;
+            Sim.Core.Town.RoadWayRules.Mend(sim);
+            SetCash(sim, 20_000_000_00);
+            sim.State.Treasury.Ledger.Post(T(sim), sim.Period, "test", "test", new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Cash, 2_000_000_00), new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.GiftsFromFounder, -2_000_000_00));
+            sim.AdvanceTo(T(sim) + 3600);
+            foreach (var p in new[] { Sim.Core.Town.PolicyId.Subsidy, Sim.Core.Town.PolicyId.Grant, Sim.Core.Town.PolicyId.MinWage })
+            {
+                Ok(sim, new EnactPolicy(T(sim), p));
+                sim.AdvanceTo(T(sim) + 3600);
+            }
+            sim.AdvanceTo(sim.State.Township.Politics.NextPoll);
+            sim.State.Township.Politics.Mood = Sim.Core.Definitions.CouncilMood.Hostile; // after the poll: the close would have ended the newest policy at once
+            return sim;
+        }
+
+        /// <summary>Sprint 44's lost poll (spec 041 §3.5 to §3.7, US-310): the first count lost and seen, so the tax-cutter holds the chair; your name as an employer is 62, and his last two shares were 43 and 41.</summary>
+        public static Simulation Opposed()
+        {
+            Simulation sim = Elections();
+            Sim.Core.Town.PoliticsState p = sim.State.Township.Politics;
+            p.Pending.Share = 42;
+            p.Pending.Result = Sim.Core.Town.PollResult.Lost;
+            p.Pending.Rival = 0;
+            Ok(sim, new SeeCount(T(sim)));
+            sim.State.People.Reputation = 62;
+            p.Shares.Clear();
+            p.Shares.Add(43);
+            p.Shares.Add(41);
+            return sim;
+        }
+
+        /// <summary>Poll day in a Town with a supportive council's grant and the main road paved: the code of conduct holds, and the junction's sheet has its ways to pay.</summary>
+        public static Simulation Conducted()
+        {
+            Simulation sim = Estate();
+            sim.State.Township.Road.Status = Sim.Core.Town.RoadStatus.Built;
+            Sim.Core.Town.RoadWayRules.Mend(sim);
+            SetCash(sim, 20_000_000_00);
+            sim.State.Treasury.Ledger.Post(T(sim), sim.Period, "test", "test", new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Cash, 2_000_000_00), new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.GiftsFromFounder, -2_000_000_00));
+            sim.State.Treasury.Reports.Clear();
+            for (int i = 0; i < 4; i++)
+                sim.State.Treasury.Reports.Add(new Sim.Core.Town.TreasuryReport
+                {
+                    Period = i, Balances = new List<KeyValuePair<Sim.Core.Finance.Account, long>> { new KeyValuePair<Sim.Core.Finance.Account, long>(Sim.Core.Finance.Account.GrantUntied, -300_000_00) },
+                    Rows = Enumerable.Range(0, Sim.Core.Town.TreasuryState.Departments).Select(d => new Sim.Core.Town.DepartmentRow()).ToList(),
+                });
+            sim.State.Treasury.RatingPoints = 6;
+            sim.AdvanceTo(T(sim) + 3600);
+            sim.State.Township.Politics.Mood = Sim.Core.Definitions.CouncilMood.Supportive;
+            sim.State.Township.Politics.GrantLeft = 150_000_00;
+            sim.AdvanceTo(sim.State.Township.Politics.NextPoll - 86_400 + 3 * 3600);
+            return sim;
         }
 
         /// <summary>Sprint 43's screens in one Town: a truck company, a bus, a tea stall, a town loan and a market fee in force.</summary>

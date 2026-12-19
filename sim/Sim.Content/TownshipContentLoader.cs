@@ -15,7 +15,7 @@ namespace Sim.Content
         {
             const string root = "township";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "road", "clinic", "quarters", "doctor", "gate", "cohort", "safetyBase", "civic", "landValue", "zoning", "construction", "smoke", "utilities", "upgrade", "coldStore", "townLife");
+            OnlyFields(o, root, "road", "clinic", "quarters", "doctor", "gate", "cohort", "safetyBase", "civic", "landValue", "zoning", "construction", "smoke", "utilities", "upgrade", "coldStore", "townLife", "highway");
             string rp = Join(root, "road");
             JObject r = Object(Required(o, root, "road"), rp);
             OnlyFields(r, rp, "petitionHouseholds", "share", "days", "tier");
@@ -114,7 +114,7 @@ namespace Sim.Content
                 };
                 civic.Add(def);
             }
-            return new TownshipDef(new RoadDef(households, share, days, tier), clinic, quarters, doctor, gate, cohort, civic, safetyBase, LoadLandValue(o, root, map), LoadZoning(o, root)) { Construction = LoadConstruction(o, root, treasury), Smoke = LoadSmoke(o, root), Utilities = LoadUtilities(o, root, treasury, map), Upgrade = LoadUpgrade(o, root), ColdStore = LoadColdStore(o, root, market), TownLife = o["townLife"] == null ? null : LoadTownLife(o, root) };
+            return new TownshipDef(new RoadDef(households, share, days, tier), clinic, quarters, doctor, gate, cohort, civic, safetyBase, LoadLandValue(o, root, map), LoadZoning(o, root)) { Construction = LoadConstruction(o, root, treasury), Smoke = LoadSmoke(o, root), Utilities = LoadUtilities(o, root, treasury, map), Upgrade = LoadUpgrade(o, root), ColdStore = LoadColdStore(o, root, market), TownLife = o["townLife"] == null ? null : LoadTownLife(o, root), Highway = o["highway"] == null ? null : LoadHighway(o, root, region, treasury, map) };
         }
 
         /// <summary>The utilities (spec 025 §3.1): each step's plot, work, lines, reach and capacity, and what going without costs.</summary>
@@ -332,6 +332,24 @@ namespace Sim.Content
         }
 
         /// <summary>The cold store (spec 025 §3.6): the rent, the cap and each kept good's share of its spoilage.</summary>
+        /// <summary>The highway junction (spec 040 §3.5): a treasury work, the district's days, the tier it brings and the terminal fees.</summary>
+        private static HighwayDef LoadHighway(JObject o, string root, RegionDef region, TreasuryDef treasury, MapDef map)
+        {
+            string p = Join(root, "highway");
+            JObject j = Object(Required(o, root, "highway"), p);
+            OnlyFields(j, p, "work", "days", "tier", "terminalFee", "tile", "terminalTile");
+            string work = String(Required(j, p, "work"), Join(p, "work"));
+            bool found = false;
+            if (treasury != null) foreach (TownWorkDef w in treasury.Works) if (w.Id == work) found = true;
+            if (!found) throw new ContentException(Join(p, "work"), "unknown treasury work '" + work + "'");
+            string tier = String(Required(j, p, "tier"), Join(p, "tier"));
+            if (region.CostOfTier(tier) == null) throw new ContentException(Join(p, "tier"), "unknown road tier '" + tier + "'");
+            int tile = BoundedInt(j, p, "tile", 0, 100000), terminal = BoundedInt(j, p, "terminalTile", 0, 100000);
+            if (map != null && (tile >= map.Tiles.Count || map.Tiles[tile].Terrain != Terrain.Highway)) throw new ContentException(Join(p, "tile"), "the junction's acre must be a highway acre");
+            if (map != null && (terminal >= map.Tiles.Count || map.Tiles[terminal].Terrain != Terrain.Road)) throw new ContentException(Join(p, "terminalTile"), "the terminal's acre must be a road acre");
+            return new HighwayDef { Work = work, Days = BoundedInt(j, p, "days", 1, 60), Tier = tier, TerminalFee = Money(Required(j, p, "terminalFee"), Join(p, "terminalFee")), Tile = tile, TerminalTile = terminal };
+        }
+
         private static ColdStoreDef LoadColdStore(JObject o, string root, MarketDefs market)
         {
             string p = Join(root, "coldStore");

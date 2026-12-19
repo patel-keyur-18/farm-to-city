@@ -64,7 +64,7 @@
     { "id": "collection", "department": "utilities", "kind": "upkeep", "amount": 6000, "requires": "utility", "utility": "collection" }
   ],
   "borrowing": {
-    "era": "town", "loanMinWork": 100000, "bondMinWork": 300000, "grantWaitSeasons": 4,
+    "era": "town", "loanMinWork": 100000, "bondMinWork": 300000, "lot": 10000, "lotMaxShare": 0.25, "lotSale": 0.95, "grantWaitSeasons": 4,
     "loanSeasons": [4, 16], "bondSeasons": [8, 24], "burdenLimit": 0.30, "advanceCloses": 4,
     "grades": [
       { "id": "aa", "points": 7, "loanRate": 0.02, "bondRate": 0.018 },
@@ -83,6 +83,7 @@
     { "id": "grid_connection", "cost": 240000, "lifeSeasons": 100 },
     { "id": "drains", "cost": 120000, "lifeSeasons": 100 },
     { "id": "collection_post", "cost": 60000, "lifeSeasons": 80 },
+    { "id": "highway_junction", "cost": 360000, "lifeSeasons": 100 },
     { "id": "lane_w1", "cost": 20000, "lifeSeasons": 80 },
     { "id": "lane_w2", "cost": 20000, "lifeSeasons": 80 },
     { "id": "lane_w3", "cost": 20000, "lifeSeasons": 80 },

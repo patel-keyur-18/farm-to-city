@@ -196,7 +196,8 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             if (!RoadRules.On(sim)) return;
-            if (RoadRules.IsBuilt(sim)) Text(vm, ctx, "why.price.roadBuilt", "paved", Price(ctx, RoadRules.TransportPerKg(sim)), "track", Price(ctx, sim.Config.Game.Market.Region.TransportCostPerKg));
+            if (HighwayRules.IsBuilt(sim)) Text(vm, ctx, "why.price.highway", "highway", Price(ctx, RoadRules.TransportPerKg(sim)), "paved", Price(ctx, sim.Config.Game.Market.Region.CostOfTier(RoadRules.Def(sim).Tier).Value * RoadWayRules.TraderFactor(sim)));
+            else if (RoadRules.IsBuilt(sim)) Text(vm, ctx, "why.price.roadBuilt", "paved", Price(ctx, RoadRules.TransportPerKg(sim)), "track", Price(ctx, sim.Config.Game.Market.Region.TransportCostPerKg));
             else if (RoadRules.Unlocked(sim)) Text(vm, ctx, "why.price.roadNot", "track", Price(ctx, sim.Config.Game.Market.Region.TransportCostPerKg));
         }
     }

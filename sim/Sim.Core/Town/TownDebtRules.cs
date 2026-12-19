@@ -26,7 +26,7 @@ namespace Sim.Core.Town
 
         private static long Own(TreasuryReport r)
         {
-            return -(r.Balance(Account.PitchRents) + r.Balance(Account.HouseTaxIncome) + r.Balance(Account.BusinessTaxIncome) + r.Balance(Account.MarketFeeIncome) + r.Balance(Account.Fees) + r.Balance(Account.LandUseFees));
+            return -(r.Balance(Account.PitchRents) + r.Balance(Account.HouseTaxIncome) + r.Balance(Account.BusinessTaxIncome) + r.Balance(Account.MarketFeeIncome) + r.Balance(Account.TerminalFees) + r.Balance(Account.Fees) + r.Balance(Account.LandUseFees));
         }
 
         private static long Regular(TreasuryReport r) { return Own(r) - r.Balance(Account.GrantUntied) - r.Balance(Account.GrantTied) + r.PausedGrant; }

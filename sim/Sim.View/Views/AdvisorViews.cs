@@ -305,7 +305,7 @@ namespace Sim.View.Views
         {
             AdvisorDefs d = ctx.Sim.Config.Game.Advisors;
             TreasuryState t = ctx.Sim.State.Treasury;
-            if (d == null || t == null || t.Reports.Count == 0) return null;
+            if (d == null || t == null || t.Reports.Count == 0 || ElectionRules.InOpposition(ctx.Sim)) return null; // the planner's levers are the chair's in opposition
             long period = t.Reports[t.Reports.Count - 1].Period;
             AdvisorNote a = ctx.Sim.State.Guidance?.Advice.Find(x => x.Report && x.Key == period && d.IndexOf(x.Id) >= 0 && d.IsPlanner(d.Notes[d.IndexOf(x.Id)]));
             return a == null ? null : Line(ctx, a, false);

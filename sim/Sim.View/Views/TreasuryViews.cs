@@ -38,6 +38,7 @@ namespace Sim.View.Views
             TreasuryRules.CloseForecast f = TreasuryRules.Forecast(sim);
 
             vm.Lines.Add(new LineVm(s.Get("treasury.notYours", "cash", ctx.Fmt.Coins(sim.State.Ledger.Cash)), null) { Banner = true });
+            ElectionSheet.Conduct(ctx, vm);
             if (f.Short > 0)
                 vm.Lines.Add(new LineVm(s.Get("treasury.shortBanner", "short", ctx.Fmt.Coins(f.Short), "dept", Department(ctx, f.FirstUnpaid)), null) { Banner = true, NoteTone = Tone.Warn });
 

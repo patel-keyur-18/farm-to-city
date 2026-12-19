@@ -116,7 +116,7 @@ namespace Sim.Core.Town
         /// A festival's day is a day of rest (owner, 2026-11-20): nobody works. Today is the festival day: hands, labourers and your own day labour stop, nobody earns outside
         /// wages, and businesses make nothing, except the stalls (the vegetable stall, the tea stall, the sweet shop), whose keepers sell to the crowd.
         /// </summary>
-        public static bool Resting(Simulation sim) { return IsDay(sim); }
+        public static bool Resting(Simulation sim) { return IsDay(sim) || ElectionRules.Voting(sim); }
 
         /// <summary>Whether the day with this index (a day count) was a festival's, whether or not its record has been written yet.</summary>
         public static bool WasFestival(Simulation sim, long day)
@@ -131,7 +131,7 @@ namespace Sim.Core.Town
         /// <summary>The business doesn't work in the hour that has just ended because it was a festival's day and it is not a stall.</summary>
         public static bool ClosedForFestival(Simulation sim, BusinessTypeDef type, long hourStart)
         {
-            return type.Kind == ShopKind.None && WasFestival(sim, hourStart / ClockDef.SecondsPerDay);
+            return type.Kind == ShopKind.None && (WasFestival(sim, hourStart / ClockDef.SecondsPerDay) || ElectionRules.ClosedForVote(sim, type, hourStart));
         }
 
         /// <summary>Happiness points a household gets today: inside the venue's reach, or elsewhere in the town (§3.1).</summary>

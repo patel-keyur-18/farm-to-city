@@ -35,9 +35,9 @@ Approval, shares and scores are whole points, 0–100; money is `long` in 1/100 
 
 | Report card, over the last 4 closes | Points |
 | --- | --- |
-| Jobs in town (average) 85% or more / under 70% | +5 / −5 |
-| Each of house tax, business tax and market fee above its default | −3 each |
-| House and business tax both below default and no market fee | +3 |
+| *Jobs in town* (spec 036 §3.7), the average of the 4 closes, 85% or more / under 70% | +5 / −5 |
+| Each of house tax, business tax and market fee **averaging** above its default over the 4 closes (the rate each close billed at) | −3 each |
+| House and business tax both averaging below default and no market fee at any of the 4 closes | +3 |
 | Every department paid in full at all 4 closes / any one unpaid at 2 or more | +5 / −5 |
 | Each scandal this term | −8 |
 
@@ -60,7 +60,10 @@ The mood is **neutral** until the first poll and lasts until the next.
 - The **first poll** is the first close at least one season after the Town forms; then every **20 seasons** (5 game years). The date is always on the Town sheet.
 - From 00:00 of the day before, the **code of conduct** holds until the close: no new town works (paid or gifted), no policy enacted or repealed, no tax change, no town-paid festival. Each refused button says so. Your farm and businesses carry on.
 - An alert and a notification warn at its start.
+- **Election day is a half-day holiday (owner, 2026-12-18, G20).** Poll day is the day the code of conduct holds, the last day of the season. Everyone who works takes the morning to vote: from 00:00 until **13:00** (work starts at 7:00, so 7:00 to 13:00 is lost) nothing is worked, then work resumes to its usual end (19:00). The stalls (the vegetable stall, the tea stall, the sweet shop) and the village grocer stay open all day, and the cattle are fed and milked, as on a festival (ADR 0147 §8). In the sim, the festival's rest hooks run for those hours (`FestivalRules.Resting`, `ClosedForFestival`): hands, hired labourers and your family on the fields take no order and pick nothing; your day labour and outside work earn half that day; every business that is not a stall makes nothing and its morning batch is not made. Wages and rents already due are not cut, ready crops wait. It does not touch the count. On the map people walk to the council hall from 7:00 and back to work after 13:00.
 - At the close the **share is fixed**. The count is a card at your next visit; the result takes effect when you see it. Nothing is applied while you are away.
+
+**As built (ADR 0250):** polls fall at the first season boundary at least one season after the Town forms; poll day is the season's last day; a policy over a hostile council's slots ends at the next close, newest first (a season to choose); a lost share names the rival who takes the chair when the count is seen (US-310, ADR 0252). **As built (ADR 0252):** the populist sets the default rates; an unseen count is applied at the next poll at the latest; a motion is never filed in the season of a poll; the events `PollAnnounced` and `MotionAvailable` were not built (the bell and the notification of the poll carry them).
 
 ### 3.4 What a mood gives (G4)
 
@@ -68,7 +71,7 @@ The mood is **neutral** until the first poll and lasts until the next.
 | --- | --- | --- | --- |
 | Tax ceilings (spec 040 §3.8) | lower | today's | higher |
 | Policies at once | 2 | 3 | 4 |
-| Regional grant | | | **1,50,000** once a term, only for a capital work, lapsing at the next poll |
+| Regional grant | | | **1,50,000** once a term, paid automatically on the first town work costing 1,00,000 or more, the rest carried to the next such work, lapsing at the next poll (G14) |
 | Budget revision | a council vote (§3.10) | | |
 | Ignored petitions | become protests (§3.10) | | |
 
@@ -76,7 +79,7 @@ If more policies are running than the new mood allows, you choose which to end b
 
 ### 3.5 The rival chair (G5, US-310)
 
-Under 50, a named councillor takes the chair. **Your weakest line picks who:** the most negative of the report-card lines and approval's shortfall below 50. Ties go in the order of the table.
+Under 50, a named councillor takes the chair: **Harbans Lal** (tax-cutter, `portrait_elder_m`), **Mohan Reddy** (builder, `portrait_town_m`) or **Savitri Devi** (populist, `portrait_town_f`), one fixed person a style, in `elections.json` (G17). **Your weakest line picks who:** the most negative of the report-card lines and approval's shortfall below 50. Ties go in the order of the table.
 
 | Weakest line | Rival | Taxes (house, business, fee) | Policies | Works | Festivals |
 | --- | --- | --- | --- | --- | --- |
@@ -152,7 +155,7 @@ A reputation of 50 or below adds nothing and takes nothing. 50 or more and you h
 | `conflict` (points, fade, threshold, halve, inquiry, approval) | §3.9 |
 | `protest` (happiness, closes) | 3; 4 |
 
-**State** (next free save schema, hashed once the Town exists; one migration and fixture): next poll, the fixed share and swing awaiting a count, mood, who holds the chair and since when, the rival's last two shares, conflict score, scandals this term, regional grant left, a held grant, open protests, whether this window's revision was voted on.
+**State** (save schema 35, hashed once the Town exists; one migration and fixture; Sprint 45's conflict score, scandals, held grant and protests come with schema 36): the rates each of the last 4 closes billed at and each close's *Jobs in town* (G13, G16), next poll, the fixed share and swing awaiting a count, mood, who holds the chair and since when, the rival's last two shares, conflict score, scandals this term, regional grant left, a held grant, open protests, whether this window's revision was voted on.
 
 ## 5. Commands and events
 
@@ -195,27 +198,29 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 - **Greyed chair buttons** name the holder.
 - **Works and widening cards** show your share and the score added; the tender is rows of your bids.
 - **Chronicle:** polls won and lost, the chair regained, a scandal. **Codex:** *A mandate*, *In opposition*, *Conflict of interest*, *Tenders*.
-- **Map:** a protest is people standing at the council hall (existing pictures).
+- **Map:** a protest is people standing at the council hall (existing pictures); on poll day, from 7:00 to 13:00, people gather there to vote.
+
 - Every number has a *Why?*.
 
 ## 8. Acceptance criteria
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | The share is approval + each card line + a swing within ±5; the same seed and commands give the same share | `VoteTests.Card`, `VoteTests.Swing` |
-| AC-2 | The bands give lost, hostile, neutral, supportive at 49, 50, 55, 65 | `VoteTests.Bands` |
-| AC-3 | Polls fall at the first close a season after the Town, then every 20; the share is fixed at the close; nothing applies until the count is seen | `PollTests.Dates`, `PollTests.Away` |
-| AC-4 | Under the code of conduct each listed command is refused and nothing else | `PollTests.Conduct` |
-| AC-5 | Each mood gives its slots, ceilings and grant; extra policies end; the grant pays only a capital work and lapses | `MoodTests.Gives` |
-| AC-6 | The weakest line picks the rival; each rival sets its taxes, policies, budget, works and festivals within the rules; the treasury never goes below zero | `RivalTests.Chosen`, `RivalTests.Governs` |
-| AC-7 | In opposition chair commands are refused; paying a share starts the item; the rival starts at most one item a game year | `OppositionTests.Powers`, `OppositionTests.Plan` |
-| AC-8 | Approval is 50 at each change of chair and petitions don't move it under a rival; the return formula and the motion's bar give back the chair exactly when met | `ReturnTests.Poll`, `ReturnTests.Motion` |
+| AC-1 | The share is approval + each card line + a swing within ±5; the same seed and commands give the same share | `ElectionTests.Card`, `ElectionTests.Swing` |
+| AC-2 | The bands give lost, hostile, neutral, supportive at 49, 50, 55, 65 | `ElectionTests.Bands` |
+| AC-3 | Polls fall at the first close a season after the Town, then every 20; the share is fixed at the close; nothing applies until the count is seen | `ElectionTests.Dates`, `ElectionTests.Away` |
+| AC-4 | Under the code of conduct each listed command is refused and nothing else | `ElectionTests.Conduct` |
+| AC-5 | Each mood gives its slots, ceilings and grant; extra policies end; the grant pays only a capital work and lapses | `ElectionTests.MoodGives` |
+| AC-6 | The weakest line picks the rival; each rival sets its taxes, policies, budget, works and festivals within the rules; the treasury never goes below zero | `RivalTests.Chosen`, `RivalTests.Governs`, `RivalTests.AlwaysLosing` |
+| AC-7 | In opposition chair commands are refused; paying a share starts the item; the rival starts at most one item a game year | `RivalTests.Powers`, `RivalTests.Plan`, `RivalTests.PayTheShare` |
+| AC-8 | Approval is 50 at each change of chair and petitions don't move it under a rival; the return formula and the motion's bar give back the chair exactly when met | `RivalTests.ApprovalUnderRival`, `RivalTests.ReturnPoll`, `RivalTests.Motion` |
 | AC-9 | A tender: lowest wins, ties outside, materials from the trader, a win disclosed in both books; *Don't bid* is today | `TenderTests.Award` |
 | AC-10 | The score adds, fades and caps; the scandal chance is (score − 40)%; its effects and the inquiry; never while away | `ConflictTests.Score`, `ConflictTests.Scandal` |
 | AC-11 | A hostile revision passes at the approval percent; a protest lowers happiness until answered or 4 closes | `CouncilTests.Vote`, `CouncilTests.Protest` |
-| AC-12 | An old save loads with no poll set until its Town; a mid-term town saves, loads and replays to the same hash | `MigrationTests`, `PollTests.SaveRoundTrip` |
+| AC-12 | An old save loads with no poll set until its Town; a mid-term town saves, loads and replays to the same hash | `MigrationTests`, `ElectionTests.SaveRoundTrip` |
 | AC-13 | On 200 seeds: a competent bot loses at most about 1 poll in 10; a favour-myself bot loses more often and is at most 20% richer than a fair one; a bot that always loses still sees every plan work built; no money loop through tenders | `GateTests.Elections` (Balance) |
 | AC-14 | Every number has a *Why?*; every sheet and card is clean at 80, 100 and 125% text | `WhyTests`, `SheetLayoutCheck` |
+| AC-15 | On poll day nothing is worked before 13:00 except at the stalls (hands, labourers, your day labour, every other business) and work resumes at 13:00; wages and rents are not cut; a 72 h absence over poll day gives the same state | `ElectionTests.VotingMorning`, `PollTests.Away` |
 
 ## 9. Balancing hooks
 
@@ -242,6 +247,19 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | G10 Votes and protests | A: vote chance = approval; protests −3 happiness |
 | G11 Winning back | A: 100 − the rival's share, plus half your reputation above 50 |
 | G12 The rival's approval (from the sprint review) | A: 50 at every change of chair; under a rival it moves with happiness only |
+| G13 *Jobs in town* (2026-12-17, Sprint 44 plan check) | A: built now exactly as spec 036 §3.7 defines it, as one function; `JobsInTownTests.Counts` (spec 036 AC-14) moves from Sprint 46 to US-164, and US-104 uses it for the gate |
+| G14 The regional grant (2026-12-17) | A: automatic, on the first town work costing 1,00,000 or more (the loan's minimum), before cash and borrowing; a card line *Regional grant*; a remainder carries to the next such work; borrowing is of the cost after the grant, eligibility looks at the whole cost; lapses at the next poll; district money into the treasury, never to you |
+| G15 Balancing the vote with no Town bot yet (2026-12-17) | A: measure now with a stand-in competent bot (the Township bot forced to the Town era, with the rice mill and construction firm, answering petitions as promised) on 200 seeds, tune content if the loss rate is far over 1 in 10, and repeat with a real bot in Sprint 46. Measured first: 8 passive bot Townships, approval median 39 (17 to 83), jobs about 2%, 6 of 8 would lose |
+| G16 What a tax *above its default* means (2026-12-17) | A: the average of the rates the last 4 closes billed at, kept as a small history in the save |
+| G17 Who the rival is (2026-12-17) | A: one fixed name and existing portrait a style (§3.5) |
+| G18 The card's window at the first poll (2026-12-18, US-164 plan check) | A: the closes since the Town, up to 4, for *Jobs in town* and the tax rates (the departments line reads the treasury's own reports); the card and its *Why?* say "since the Town, 1 close" |
+| G20 Election day (2026-12-18, owner's enhancement) | A: a half-day holiday: everyone who works votes until 13:00, the stalls stay open, then work resumes; the festival's rest hooks reused |
+| G21 The council plan today (2026-12-19, US-310 plan check) | A: a list of work ids in `elections.json` (the watchman's post, the highway junction), built ones skipped, later specs append; the rival starts one a game year from cash |
+| G22 Paying the share | A: it starts the item at once and does not use the rival's start for the year |
+| G23 The builder's borrowing | A: only while the debt cost after the loan stays at or under half the limit, a bond before a loan; the others never borrow |
+| G24 When the rival acts | A: at every close, away or not; a tax it sets applies from the close after; the away card lists what it did; the chair changes only when you see the count |
+| G25 What opposition refuses | A: the chair's powers and *Answer a petition*; allowed: gifts, bonds, the plan's share, a road petition, the clinic and quarters, a festival you pay for, your own land |
+| G19 Where the election rows live (2026-12-18) | A: a section at the top of the treasury's *Town life* tab, beside approval (not the Town people sheet; the §7 mock's "Town" is that tab) |
 
 **Choices made while writing, for your review:**
 - Approval's shortfall below 50 counts as a line when choosing the rival.

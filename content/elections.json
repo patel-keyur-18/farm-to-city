@@ -1,0 +1,36 @@
+{
+  "firstAfterSeasons": 1,
+  "everySeasons": 20,
+  "swing": 5,
+  "winAt": 50,
+  "neutralAt": 55,
+  "supportiveAt": 65,
+  "voteUntilHour": 13,
+  "history": 4,
+  "card": {
+    "jobsGood": 85, "jobsBad": 70, "jobsPoints": 5,
+    "taxPoints": 3, "taxBonusPoints": 3,
+    "deptsPoints": 5, "deptsBadCloses": 2,
+    "scandalPoints": 8
+  },
+  "moods": { "slots": [2, 3, 4], "grant": 150000 },
+  "plan": ["watchman_post", "highway_junction"],
+  "planEverySeasons": 4,
+  "borrowShare": 0.5,
+  "motion": { "afterSeasons": 8, "under": 45, "closes": 2, "reputation": 55 },
+  "returnReputationDivisor": 2,
+  "rivals": [
+    { "id": "taxCutter", "name": "Harbans Lal", "portrait": "portrait_elder_m",
+      "house": 0.012, "business": 0.07, "fee": 0,
+      "endPolicies": ["meals", "subsidy", "grant"], "addPolicies": [],
+      "borrows": false, "reserveSeasons": 1, "festivals": false },
+    { "id": "builder", "name": "Mohan Reddy", "portrait": "portrait_town_m",
+      "house": 0.02, "business": 0.13, "fee": 0.02,
+      "endPolicies": [], "addPolicies": [],
+      "borrows": true, "reserveSeasons": 0, "festivals": false },
+    { "id": "populist", "name": "Savitri Devi", "portrait": "portrait_town_f",
+      "house": 0.016, "business": 0.10, "fee": 0,
+      "endPolicies": [], "addPolicies": ["meals", "subsidy", "rentControl"],
+      "borrows": false, "reserveSeasons": 2, "festivals": true }
+  ]
+}

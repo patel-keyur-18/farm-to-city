@@ -42,6 +42,9 @@ namespace Sim.View.Views
 
         /// <summary>Your tractor worked neighbours' fields while you were away (US-256).</summary>
         Tractor = 18,
+
+        /// <summary>Your lots in the town's bonds: the coupon paid at a close, and a bond that matured (spec 040 §3.7).</summary>
+        Bonds = 19,
     }
 
     /// <summary>The time, founder, people and away sources (specs 001, 003, 006, 008 §3.9).</summary>

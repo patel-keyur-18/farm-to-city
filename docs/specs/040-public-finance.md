@@ -97,7 +97,7 @@ Order at the close (spec 021 §3.10 becomes):
 | --- | --- | --- |
 | What | The link road meets the highway as a junction with a service lane | |
 | Offered | At the council hall from the Town, while the main road is paved | |
-| Cost | The district builds it; the council pays 40%, by `CommissionWorks`, cash or borrowed, or your gift in its place | 12,00,000; share **4,80,000** |
+| Cost | The district builds it; the council pays 30%, by `CommissionWorks`, cash or borrowed, or your gift in its place (G14) | 12,00,000; share **3,60,000** |
 | Build | | 8 days |
 | Effect on trade | The trader's transport cost a kg goes from the `road` tier to `highway` (`region.json`): 1.00 → **0.50**, still × the main road's condition (spec 039 §3.3: 0.50, 0.56, 0.63, 0.70) | |
 | Effect on the town | **Truck terminal fees** to the treasury each close | 12,000 a season |
@@ -120,11 +120,11 @@ A fee on goods sold, as Indian market committees charge (towns levy no sales tax
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| When | During a bond's **first season** (G9): on the card that issues it, or later from its row on the *Debt* tab, whoever issued it. Interest counts from the day you buy | |
+| When | During a bond's **first season** (G9): on the issue row, where a *Your lots* choice (None, 2 lots, 4 lots, Most) is carried by `CommissionWorks` so one tap issues and buys (G16), or later from its row on the *Debt* tab, whoever issued it. Interest counts from the day you buy | |
 | Lots | Whole lots, from your cash | **10,000** a lot |
 | Most | A share of that issue | **25%** |
 | Pays | Interest at the bond's rate each close; the principal at the end | |
-| Sell early | Any time, whole lots, to other investors, at a share of face value. The treasury's cash does not change | **95%** |
+| Sell early | Any time, whole lots, to other investors, at a share of face value, **plus the coupon earned since the last close** (G15). The treasury's cash does not change | **95%** |
 | Yours | An asset on *Your wealth*; the interest is passive income (spec 019 §3.4). Never collateral | |
 | The wall | The coupon and principal on your own lots are the only money the treasury ever pays you (amends spec 021 §3.9); a disclosed tender pays your construction firm for work done (spec 041 §3.8). Not in the conflict score. Allowed in opposition | |
 
@@ -157,7 +157,7 @@ A fee on goods sold, as Indian market committees charge (towns levy no sales tax
 | | `bondLot`, `bondYourShare`, `bondEarlySale` | 10,000; 0.25; 0.95 |
 | `treasury.json` `taxes` | `market` (era, rate), `ceilings` (by mood) | town, 0; §3.8 |
 | | `ceilings` (by mood) | §3.8 |
-| `treasury.json` `works` | `highway_junction` (cost, life) | 4,80,000; 100 seasons |
+| `treasury.json` `works` | `highway_junction` (cost, life) | 3,60,000; 100 seasons |
 | `township.json` | `highway` (days, terminalFee) | 8; 12,000 |
 | `shops.json` | `referenceSales` | grocer 1,80,000; village_tea 90,000; newcomer 70,000 |
 
@@ -199,11 +199,11 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 
 ```
 + Build the highway junction ---------------------- X +
-| Council's share            4,80,000          [?]    |
+| Council's share            3,60,000          [?]    |
 | This also earns you        about +18,000 a season ? |
 | Pay from town money        cash 2,10,000    [short] |
-| Development loan, 16 s     42,000: over the limit   |
-| Town bond, 24 s            31,040 a season     [Choose] |
+| Development loan, 16 s     31,500: over the limit   |
+| Town bond, 24 s            23,280 a season     [Choose] |
 +-----------------------------------------------------+
 ```
 
@@ -229,10 +229,10 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | AC-8 | The junction sets the transport cost to 0.50 × the main road's condition and pays terminal fees; refused unless the main road is paved | `HighwayTests.Junction` |
 | AC-9 | A market fee raises the shopper's price, cuts units by the shop's price response, is never your sales, and reaches the treasury at the close; the village's shops pay on reference sales; at 0% nothing changes | `MarketFeeTests.Collects`, `MarketFeeTests.ZeroIsToday` |
 | AC-10 | Your lots: whole, at most 25%, only in the bond's first season, a rival's issue included; interest from the day bought and principal reach you; an early sale pays 95% and leaves the treasury unchanged | `YourBondTests.BuyHoldSell` |
-| AC-11 | The ceilings follow the mood; a rate above one is lowered from the next season | `CeilingTests.Mood` |
-| AC-12 | The treasury pays you nothing but your own lots' coupon and principal, and your firm nothing but a disclosed tender's price, on every bot's run | `TreasuryTests.NeverPaysYou` |
+| AC-11 | The ceilings follow the mood; a rate above one is lowered from the next season | `MarketFeeTests.Ceilings`, `ElectionTests.MoodGives` |
+| AC-12 | The treasury pays you nothing but your own lots' coupon and principal, and your firm nothing but a disclosed tender's price, on every bot's run | `TreasuryTests.NeverPaysYou`, `YourBondTests.NeverPaysYou` |
 | AC-13 | An old save loads with no debt and a 0% fee; a town with debts saves, loads and replays to the same hash | `MigrationTests`, `BorrowingTests.SaveRoundTrip` |
-| AC-14 | On 200 seeds: no money loop (buy and sell a bond, borrow and gift, zero-time pairs); the junction by bond is affordable for the competent town; a town that never borrows is unchanged | `GateTests.PublicFinance` (Balance) |
+| AC-14 | On 200 seeds: no money loop (buy and sell a bond, borrow and gift, zero-time pairs); the junction by bond is affordable for the competent town; a town that never borrows is unchanged | `GateTests.Elections` (the vote, 60 seeds); the 200-seed money-loop sweep and the scripted lots buyer are **not built yet**: they move to Sprint 46 with the Town bot (ADR 0252) |
 | AC-15 | Every number has a *Why?*; every sheet and card is clean at 80, 100 and 125% text | `WhyTests`, `SheetLayoutCheck` |
 
 ## 9. Balancing hooks
@@ -240,8 +240,8 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | Metric | Expected |
 | --- | --- |
 | Regular income of a new Town | about 1,20,000 a season (an estimate; measured first, and the junction's cost, the fee and the limit set again if far off) |
-| The junction by a 24-season bond at A | about 31,000 a season, inside the 30% limit |
-| Terminal fees | cover about a third of that |
+| The junction by a 24-season bond at A | about 23,000 a season (15,000 + 2.3% of 3,60,000), about a quarter of the regular income, inside the 30% limit (at 40% it was 31,040, over the limit for every bot-played Town measured) |
+| Terminal fees | cover about half of that |
 | Market fee at 2% | visible but smaller than house and business tax together |
 | A competent town's rating | A or AA |
 
@@ -253,15 +253,19 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | G2 What for, how much | A: capital works of 1,00,000 or more; debt cost at most 30% of regular income |
 | G3 The rating | A: four parts from the town's books, grades AA to BB |
 | G4 Can't pay | A: debt first, automatic set-aside, the district advances and takes it back from grants |
-| G5 The highway | A: a junction for 12,00,000, the council 40%; transport 0.50 a kg; terminal fees |
+| G5 The highway | A: a junction for 12,00,000, the council 40% (amended to 30% by G14); transport 0.50 a kg; terminal fees |
 | G6 Sales tax | A: called and shaped as a market fee, 0–4% (the range lowered by G11) |
 | G7 Bonds for you | A: lots of 10,000, at most 25%, sell early at 95% |
 | G8 Ceilings | A: neutral is today's bounds; hostile lower, supportive higher |
 | G9 Buying in opposition (from the sprint review) | A: lots stay open for the bond's first season on the *Debt* tab, yours or the rival's |
+| G15 The coupon when you sell (2026-12-18, Sprint 44 plan check) | A: the sale pays 95% of face plus the coupon earned since the last close (a lot keeps the date its coupon last paid) |
+| G16 Where you pick lots at issue (2026-12-18) | A: a *Your lots* choice on the issue row; `CommissionWorks` carries `Lots`; the issue card shows them; a bond you cannot afford the lots of is refused before anything happens |
+| G17 Do the bots buy lots (2026-12-18) | A: the archetype bots never buy (ADR 0016's 1.178 stands); a scripted buyer in `GateTests` covers buying, holding, selling early and maturity; AC-12 is checked on every bot's run and on that buyer's. A lot's net-worth value is its face; coupons are passive income; lots are never collateral or seized |
 | G10 A treasury that never needs to borrow (2026-12-16, Sprint 43 plan check) | A: grants wait while the town holds more than a year's income (a bot-played town had piled up about 16 lakh at year-zero prices, more than every work in the game together) |
 | G11 How high the market fee can go (2026-12-16, US-308 plan check) | A: 0–2% (ceilings: hostile 1.5%, neutral 2%, supportive 2.5%). Measured in a bot-played town, 4% raised about 52,000 a season on 13,00,000 of shopping, more than house and business tax together (about 32,000), against §9 |
 | G12 How much fewer is sold (2026-12-16) | A: the game's existing price response per kind of shop, not a flat share; `demandElasticity` is dropped |
 | G13 Daily staples (2026-12-16) | A: free of the fee for everyone (kirana and the grocer's groceries); a 2% fee then raises about 26,000 a season in a grown town, under house and business tax together |
+| G14 The junction by bond (2026-12-17, Sprint 44 plan check) | A: the council's share is 30% (3,60,000, was 4,80,000). Measured on 6 bot-played Townships, regular income was 89,000–98,000 a season in year-zero coins (the spec assumed 1,20,000), so the 30% limit was 27,000–29,000 and a bond at 40% cost 31,040 a season: over the limit in every seed. At 30% it costs 23,280 and fits. The work is still over the bond's 3,00,000 minimum |
 
 **Sprint 43 plan check (2026-12-16):** measured regular income about 97,000 a season at year-zero prices (grants about 77,000 of it), close to §9's 1,20,000, so the junction's cost, the fee and the limit stand. Loans in Sprint 43 are for the water tower, drains or the grid (the only works of 1,00,000 or more until US-309's junction in Sprint 44).
 

@@ -373,6 +373,15 @@ _ispec.loader.exec_module(I)
 SPRITES.update(I.install(R, S, A, G, F, B))
 
 
+# ---------------------------------------------------------------- the highway junction (US-309)
+
+_hspec = importlib.util.spec_from_file_location("real_highway", os.path.join(HERE, "real_highway.py"))
+H = importlib.util.module_from_spec(_hspec)
+sys.modules["real_highway"] = H
+_hspec.loader.exec_module(H)
+SPRITES.update(H.install(R, S, A, G, F, B))
+
+
 # ---------------------------------------------------------------- main
 
 def main():

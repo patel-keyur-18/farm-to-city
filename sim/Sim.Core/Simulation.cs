@@ -76,6 +76,7 @@ namespace Sim.Core
             if (config.Game?.Township != null)
             {
                 handlers.Add(new Town.RoadRules.Build());
+                handlers.Add(new Town.HighwayRules.Build());
                 handlers.Add(new Town.ClinicRules.Build());
                 handlers.Add(new Town.ClinicRules.BuildQuarters());
                 handlers.Add(new Town.ClinicRules.Arrive());

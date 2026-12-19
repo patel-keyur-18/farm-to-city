@@ -311,11 +311,12 @@ namespace Sim.View.Views
                     Level = AlertLevel.Decision, Text = s.Get(st.Window == BudgetWindow.Revise ? "alert.budgetRevise" : "alert.budgetSet"),
                     Action = ActionVm.Open("budget", s.Get("action.open"), new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.BudgetTab)),
                 });
-            if (TownLifeRules.Known(sim)) // spec 026 §3.2: a petition waits for an answer
+            if (TownLifeRules.Known(sim) && !ElectionRules.InOpposition(sim)) // spec 026 §3.2: a petition waits for an answer (a rival chair answers them in opposition)
                 foreach (Sim.Core.Town.TownPetition p in TownLifeRules.State(sim).Petitions)
                     if (p.Status == Sim.Core.Town.PetitionStatus.Open)
                         list.Add(new AlertVm { Level = AlertLevel.Decision, Text = s.Get("alert.petition", "text", TownLifeSheet.Text(ctx, p)), Action = ActionVm.Open("petition:" + p.Id, s.Get("action.open"), new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.LifeTab)) });
             FestivalSheet.Alerts(ctx, list); // spec 026 §3.1
+            ElectionSheet.Alerts(ctx, list); // spec 041 §3.3: poll day tomorrow; the count is in
             EventSheet.Alerts(ctx, list); // spec 027: a card waits for an answer; a disaster's countdown
             ContractSheet.Alerts(ctx, list); // spec 027 §3.7: the trader has offers
             BuildingSheet.Alerts(ctx, list); // spec 025 §3.2: a build waiting for materials
@@ -425,7 +426,7 @@ namespace Sim.View.Views
             var lapsed = new Dictionary<long, long>();
             var orderGood = new Dictionary<long, string>();
             long paid = 0, held = 0;
-            long milkMl = 0, milkPaid = 0, fodderBought = 0, fodderSold = 0, calves = 0, vet = 0, godownRent = 0, interest = 0, savingsPaid = 0;
+            long milkMl = 0, milkPaid = 0, fodderBought = 0, fodderSold = 0, calves = 0, vet = 0, godownRent = 0, interest = 0, savingsPaid = 0, bondCoupon = 0, bondMatured = 0;
             int calfCount = 0, vetCount = 0, keptCount = 0, noRoomCount = 0, grownCount = 0;
             long silagePut = 0, silageFed = 0, hiredFee = 0, hiredDiesel = 0;
             int hiredAcres = 0, tempoLegs = 0;
@@ -471,6 +472,7 @@ namespace Sim.View.Views
                     case GodownLet gl: godownRent += gl.Rent; break;
                     case InterestEarned ie: interest += ie.Amount; break;
                     case CoveredFromSavings cs: savingsPaid += cs.Amount; break;
+                    case YourBondPaid yb: bondCoupon += yb.Coupon; bondMatured += yb.Principal; break; // spec 040 §3.7: your coupon, and the face of a bond that matured
                     case HomeUseEaten h: vm.HomeUse += h.Value; break;
                     case GoodsSpoiled g: vm.SpoiledGrams += Store.WeightGrams(sim.Config.Game.Market.Goods[sim.Config.Game.Market.IndexOf(g.GoodId)], g.Quantity); break;
                     case PestWarning p: vm.Pests++; string fld = PeopleWords.Field(ctx, p.TileId); if (!pests.Contains(fld)) pests.Add(fld); break;
@@ -504,6 +506,8 @@ namespace Sim.View.Views
             Money(fodderSold, "away.fodderSold", AwayRow.Dairy, "green_fodder");
             Money(godownRent, "away.godownLet", AwayRow.Godown, "granary");
             Money(interest, "away.interest", AwayRow.Savings, "savings");
+            Money(bondCoupon, "away.bondPaid", AwayRow.Bonds, "scroll");
+            Money(bondMatured, "away.bondMatured", AwayRow.Bonds, "scroll");
             Money(savingsPaid, "away.savingsPaid", AwayRow.Savings, "savings"); // ADR 0101 §2: every movement the close makes by itself is on the card
             long rent = TownAway.Rent(events, out int payers);
             if (rent > 0) money.Add(new KeyValuePair<long, LineVm>(rent, new LineVm(s.Plural("away.rent", payers), ctx.Fmt.Coins(rent), "away", (long)AwayRow.Town) { Icon = "coin" }));
@@ -650,6 +654,7 @@ namespace Sim.View.Views
                     case FamilyHouseBuilt b: rows.Add(Row(s.Get("away.town"), s.Get("away.houseBuilt", "home", TownWords.Home(ctx, b.BuildingId)), "family_house")); break;
                     case SchoolOpened _: rows.Add(Row(s.Get("away.town"), s.Get("away.schoolOpened"), "school")); break;
                     case RoadBuilt _: rows.Add(Row(s.Get("away.town"), s.Get("away.roadBuilt"), "place_council_hall")); break; // spec 023 §3.3
+                    case HighwayOpened _: rows.Add(Row(s.Get("away.town"), s.Get("away.highwayOpened", "to", ctx.Fmt.PricePerKg(Sim.Core.Town.RoadRules.TransportPerKg(ctx.Sim))), "highway_gantry")); break; // spec 040 §3.5
                     case RoadSanctioned rs: rows.Add(Row(s.Get("away.town"), s.Get("away.roadSanctioned", "road", RoadWayViews.Name(ctx, rs.Road)), "place_council_hall")); break; // spec 039 §3.1
                     case RoadPaved rp: rows.Add(Row(s.Get("away.town"), s.Get("away.roadPaved", "road", RoadWayViews.Name(ctx, rp.Road)), "place_council_hall")); break;
                     case RoadRenewed rr: rows.Add(Row(s.Get("away.town"), s.Get("away.roadRenewed", "road", RoadWayViews.Name(ctx, rr.Road)), "place_council_hall")); break; // spec 039 §3.2
@@ -703,6 +708,8 @@ namespace Sim.View.Views
                     case PolicyPaused pp: rows.Add(Row(s.Get("away.town"), s.Get("away.policyPaused", "policy", PolicySheet.Name(ctx, pp.Policy)), "place_council_hall")); break;
                     case GrantWasted _: rows.Add(Row(s.Get("away.town"), s.Get("away.grantWasted"), "place_council_hall")); break;
                     case GrantOpenedShop _: rows.Add(Row(s.Get("away.town"), s.Get("away.grantOpened"), "place_council_hall")); break;
+                    case MotionCarried mc: rows.Add(Row(s.Get("away.town"), s.Get("rival.awayMotion", "rival", sim.Config.Game.Elections.Rivals[mc.Rival].Name), "place_council_hall")); break; // the motion carried at a close
+                    case RivalActed ra: rows.Add(new LineVm(s.Get("rival.awayTitle", "rival", sim.Config.Game.Elections.Rivals[ra.Rival].Name), null, "away", (long)AwayRow.Town) { Icon = sim.Config.Game.Elections.Rivals[ra.Rival].Portrait, Note = RivalSheet.Acted(ctx, ra) }); break; // spec 041 §3.5: what the chair did while you were away
                     case TaxRateCapped tc: rows.Add(Row(s.Get("away.town"), s.Get("away.taxCapped." + tc.Tax, "rate", ctx.Fmt.Percent(tc.To)), "place_council_hall")); break;
                     case DistrictAdvanced da: rows.Add(Row(s.Get("away.town"), s.Get("away.advanced", "amount", ctx.Fmt.Coins(da.Amount)), "place_council_hall")); break;
                     case GrantWaited gw: rows.Add(Row(s.Get("away.town"), s.Get("away.grantWaited", "amount", ctx.Fmt.Coins(gw.Amount)), "place_council_hall")); break;
@@ -794,7 +801,7 @@ namespace Sim.View.Views
             // Spec 029 (the Chronicle).
             { "ChronicleWritten", Use.StateOnly }, { "AlmanacWritten", Use.StateOnly }, { "StoryStepped", Use.Away }, { "LoanCleared", Use.StateOnly }, { "FireRepaired", Use.StateOnly },
             // Spec 023 (the Township).
-            { "RoadPetitioned", Use.StateOnly }, { "RoadBuilt", Use.Away }, { "RoadSanctioned", Use.Away }, { "RoadPaved", Use.Away }, { "RoadRenewed", Use.Away }, { "RoadWorn", Use.Away },
+            { "RoadPetitioned", Use.StateOnly }, { "RoadBuilt", Use.Away }, { "HighwayOpened", Use.Away }, { "YourBondPaid", Use.Away }, { "RoadSanctioned", Use.Away }, { "RoadPaved", Use.Away }, { "RoadRenewed", Use.Away }, { "RoadWorn", Use.Away },
             { "ClinicStarted", Use.Motion }, { "ClinicBuilt", Use.Away }, { "QuartersStarted", Use.Motion }, { "QuartersBuilt", Use.Away }, { "DoctorComing", Use.StateOnly },
             { "GateGoalMet", Use.StateOnly }, { "CohortJoined", Use.StateOnly }, { "ReputationRead", Use.StateOnly }, { "PetitionRaised", Use.StateOnly }, { "EventRaised", Use.Alert }, { "EventAnswered", Use.StateOnly }, { "EventDefaulted", Use.Away }, { "DisasterWarned", Use.Alert }, { "DisasterPassed", Use.Away }, { "FireStruck", Use.StateOnly }, { "EpidemicBegan", Use.StateOnly }, { "EpidemicEnded", Use.Away }, { "RegionalGrantPaid", Use.Away }, { "InsuranceStarted", Use.StateOnly }, { "InsuranceLapsed", Use.Away }, { "PremiumCharged", Use.StateOnly }, { "ClaimPaid", Use.Away }, { "CropNotInsured", Use.Away }, { "ContractOffered", Use.Away }, { "ContractAccepted", Use.StateOnly }, { "ContractFilled", Use.StateOnly }, { "ContractSettled", Use.Away }, { "PetitionEnded", Use.StateOnly }, { "ApprovalMoved", Use.StateOnly }, { "FestivalScheduled", Use.StateOnly }, { "FestivalHeld", Use.Away }, { "CohortHouseholdLeft", Use.Away },
             { "DoctorArrived", Use.Away }, { "DoctorUnpaid", Use.Away }, { "DoctorLeft", Use.Away },
@@ -804,7 +811,7 @@ namespace Sim.View.Views
             { "GiftGiven", Use.Motion }, { "WorksCommissioned", Use.Motion },
             // Spec 040 §3.1 to §3.4 (town borrowing); the away card says when the district paid for the town or held its grant back.
             { "TownBorrowed", Use.Motion }, { "TownDebtPaid", Use.StateOnly }, { "DistrictAdvanced", Use.Away }, { "TownBondRedeemed", Use.StateOnly }, { "RatingChanged", Use.StateOnly }, { "GrantWaited", Use.Away },
-            { "BudgetWindowOpened", Use.Alert }, { "BudgetSet", Use.StateOnly }, { "BudgetAccepted", Use.StateOnly }, { "TreasuryShortAhead", Use.Alert },
+            { "ChairChanged", Use.StateOnly }, { "RivalActed", Use.Away }, { "MotionFiled", Use.StateOnly }, { "MotionCarried", Use.Away }, { "ConductStarted", Use.Alert }, { "VoteCounted", Use.Alert }, { "MoodSet", Use.StateOnly }, { "WorksGrantPaid", Use.StateOnly }, { "BudgetWindowOpened", Use.Alert }, { "BudgetSet", Use.StateOnly }, { "BudgetAccepted", Use.StateOnly }, { "TreasuryShortAhead", Use.Alert },
             { "TaxBilled", Use.StateOnly }, { "TaxOwed", Use.StateOnly }, { "TaxRateSet", Use.StateOnly }, { "TaxRateCapped", Use.Away },
             { "PolicyEnacted", Use.StateOnly }, { "PolicyRepealed", Use.StateOnly }, { "PolicyStarted", Use.Away }, { "PolicyPaused", Use.Away }, { "GrantWasted", Use.Away }, { "GrantOpenedShop", Use.Away },
             // Spec 019 §3.5 (the savings deposit).

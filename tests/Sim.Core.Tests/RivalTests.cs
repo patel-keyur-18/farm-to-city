@@ -1,140 +1,394 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using Sim.Core.Business;
 using Sim.Core.Commands;
 using Sim.Core.Definitions;
 using Sim.Core.Events;
+using Sim.Core.Finance;
 using Sim.Core.Maths;
 using Sim.Core.Saves;
+using Sim.Core.Town;
 using static Sim.Core.Tests.PeopleKit;
-using static Sim.Core.Tests.TestSim;
 
 namespace Sim.Core.Tests
 {
-    /// <summary>Spec 017 §3.7 (US-122, ADR 0095 §1–3): newcomers coming and going, the cart by the square, the grocer's and tea stall's prices.</summary>
+    /// <summary>The rival chair, opposition and the way back (spec 041 §3.5 to §3.7, US-310, ADR 0251; AC-6 to AC-8, AC-12).</summary>
     public class RivalTests
     {
-        private static long NextClose(Simulation sim) { return (sim.State.Clock.SimTime / sim.Clock.SecondsPerSeason + 1) * sim.Clock.SecondsPerSeason; }
+        private static long Now(Simulation sim) { return sim.State.Clock.SimTime; }
+        private static PoliticsState P(Simulation sim) { return sim.State.Township.Politics; }
+        private static TreasuryState T(Simulation sim) { return sim.State.Treasury; }
+        private static long Day { get { return ClockDef.SecondsPerDay; } }
+        private static long Season(Simulation sim) { return sim.Clock.SecondsPerSeason; }
 
-        /// <summary>The content with a newcomer's chance (and its exit share) set, so a test needn't hunt for a seed.</summary>
-        private static Simulation Town(string chance, string exitShare = "0.1")
+        /// <summary>A Town an hour on, 20,00,000 in the treasury, and a plan of two works the town can start (the test fixture has no paved main road for the junction).</summary>
+        internal static Simulation Town(string plan = "[\"watchman_post\", \"community_hall\"]")
         {
-            return Start(Game((f, j) => f != "shops.json" ? j : j.Replace("\"chance\": 0.5", "\"chance\": " + chance).Replace("\"exitShare\": 0.1", "\"exitShare\": " + exitShare)));
-        }
-
-        private static Rival Newcomer(Simulation sim, ShopKind kind) { return sim.State.Shops.Newcomers.SingleOrDefault(r => r.Kind == kind); }
-
-        // AC-4: your shop at the usual price draws nobody; a season above it draws a newcomer (the seeded chance, here 1) on the first free
-        // pitch, at the usual price, standard, 2.5 stars; at most one of a kind; it keeps its place in a save; under the exit share two
-        // seasons running it packs up.
-        [Test]
-        public void Entry_Exit()
-        {
-            Simulation sim = Town("1");
-            Business.Business tea = ShopTests.Shop(sim, "tea_stall", 0);
-            sim.AdvanceTo(NextClose(sim));
-            Assert.That(sim.State.Shops.Newcomers, Is.Empty, "at the usual price, no gap: nobody comes");
-
-            Ok(sim, new SetShop(sim.State.Clock.SimTime, tea.Id, Fixed.Parse("1.1")));
-            sim.AdvanceTo(NextClose(sim) - 3600);
-            Assert.That(tea.SeasonAtPrice, Is.GreaterThan(tea.SeasonServed), "sold the season above the reference");
-            Assert.That(ShopRules.RichPrices(sim, ShopKind.Chai), Is.True);
+            Simulation sim = TownshipTests.Start(cohort: true, edit: (f, j) => f == "elections.json" ? j.Replace("[\"watchman_post\", \"highway_junction\"]", plan) : j);
+            TownshipTests.Families(sim, 2);
+            TreasuryTests.Township(sim);
+            Ok(sim, new DebugNextEra());
             sim.DrainEvents();
-            sim.AdvanceTo(NextClose(sim));
-            Rival n = Newcomer(sim, ShopKind.Chai);
-            Assert.That(n, Is.Not.Null, "your prices drew a newcomer");
-            Assert.That((n.Pitch, n.PriceFactor, n.Stars, ShopRules.RivalQuality(sim, n)), Is.EqualTo((1, Fixed.One, Fixed.FromRatio(5, 2), 1)), "pitch II, the usual price, standard, 2.5 stars");
-            RivalOpened e = sim.DrainEvents().OfType<RivalOpened>().Single();
-            Assert.That((e.Kind, e.Pitch, e.Gap), Is.EqualTo((ShopKind.Chai, 1, false)));
-            Assert.That(sim.Execute(new FoundBusiness(sim.State.Clock.SimTime, "veg_stall", 0, 200_000_00, false, null, 1)).Reason, Is.EqualTo(RejectReason.PitchTaken), "its pitch is taken");
-
-            sim.AdvanceTo(NextClose(sim) + 12 * 3600); // midday: the shops open from 8:00
-            Assert.That(sim.State.Shops.Newcomers.Count(r => r.Kind == ShopKind.Chai), Is.EqualTo(1), "at most one of a kind");
-            Assert.That(n.SeasonServed, Is.GreaterThan(0), "it serves customers");
-
-            LoadResult again = SaveCodec.Read(SaveCodec.Write(sim.State, sim.Config, Wall0, maxLogEntries: 0), sim.Config, 3); // no history: the test set its cash
-            Assert.That(again.Error, Is.EqualTo(SaveError.None), again.Detail);
-            Assert.That(again.State.ComputeHash(), Is.EqualTo(sim.State.ComputeHash()), "the newcomer round-trips");
-            Assert.That(again.State.Shops.Newcomers.Single().Pitch, Is.EqualTo(1));
-
-            // Under the exit share for two seasons running, it packs up.
-            Simulation quiet = Town("1", "0.99");
-            Business.Business dear = ShopTests.Shop(quiet, "tea_stall", 0);
-            Ok(quiet, new SetShop(quiet.State.Clock.SimTime, dear.Id, Fixed.Parse("1.2")));
-            quiet.AdvanceTo(NextClose(quiet));
-            Rival q = Newcomer(quiet, ShopKind.Chai);
-            Assert.That(q, Is.Not.Null);
-            Ok(quiet, new SetShop(quiet.State.Clock.SimTime, dear.Id, Fixed.One));
-            quiet.AdvanceTo(NextClose(quiet));
-            Assert.That(q.LowSeasons, Is.EqualTo(1), "one season under the exit share");
-            quiet.DrainEvents();
-            quiet.AdvanceTo(NextClose(quiet));
-            Assert.That(Newcomer(quiet, ShopKind.Chai), Is.Null, "two seasons: it packed up");
-            Assert.That(quiet.DrainEvents().OfType<RivalClosed>().Single().Kind, Is.EqualTo(ShopKind.Chai));
+            sim.AdvanceTo(Now(sim) + 3600);
+            T(sim).Ledger.Post(Now(sim), sim.Period, "ledger.townGift", "test", new Posting(Account.Cash, 2_000_000 * Coin), new Posting(Account.GiftsFromFounder, -2_000_000 * Coin));
+            return sim;
         }
 
-        // AC-4 (ADR 0095 §2): every pitch taken, the newcomer is the cart by the square, 100 m further for the village's customers.
-        [Test]
-        public void Cart()
+        /// <summary>The same Town with a rival of this style in the chair, since now.</summary>
+        internal static Simulation Opposed(int style, string plan = "[\"watchman_post\", \"community_hall\"]")
         {
-            Simulation sim = Town("1");
-            ShopTests.Shop(sim, "veg_stall", 0);
-            ShopTests.Shop(sim, "sweet_shop", 1, rich: false);
-            Business.Business tea = ShopTests.Shop(sim, "tea_stall", 2, rich: false);
-            Ok(sim, new SetShop(sim.State.Clock.SimTime, tea.Id, Fixed.Parse("1.1")));
-            sim.AdvanceTo(NextClose(sim));
-            sim.AdvanceTo(NextClose(sim));
-            Rival n = Newcomer(sim, ShopKind.Chai);
-            Assert.That(n, Is.Not.Null);
-            Assert.That(n.Pitch, Is.EqualTo(-1), "no pitch free: the cart");
-            Assert.That(ShopRules.RivalMetres(sim, n, ShopGroup.Village), Is.EqualTo(100), "100 m from the square");
-            Assert.That(ShopRules.RivalMetres(sim, n, ShopGroup.Village) - ShopRules.Metres(sim, ShopGroup.Village, sim.Config.Game.Shops.SquareTile), Is.EqualTo(100));
-            Assert.That(ShopRules.FreePitch(sim), Is.EqualTo(-1));
+            Simulation sim = Town(plan);
+            ElectionRules.SetChair(sim, style, 40);
+            sim.DrainEvents();
+            return sim;
         }
 
-        // AC-4 (ADR 0095 §3): the grocer and the tea stall cut a step (5% of the reference) when their share falls by more than a third,
-        // never under 0.85; they go back a step when it rises by more than a third, never above their own price; the halwai never moves.
-        [Test]
-        public void PriceCut()
+        private static PollRecord Card(int jobs = 0, int house = 0, int business = 0, int fee = 0, int depts = 0, int approval = 50, int scandals = 0)
         {
-            Simulation sim = Start();
-            Rival tea = sim.State.Shops.Rivals.Single(r => r.Id == "village_tea"), halwai = sim.State.Shops.Rivals.Single(r => r.Id == "town_halwai");
-            void Season(Rival r, Fixed last, long served, long lost)
+            return new PollRecord { Jobs = jobs, House = house, Business = business, Fee = fee, Depts = depts, Approval = approval, Scandals = scandals };
+        }
+
+        // AC-6: the weakest line picks the rival: taxes, services or jobs, approval or scandals; a tie goes in that order.
+        [Test]
+        public void Chosen()
+        {
+            Simulation sim = Town();
+            Assert.That(RivalRules.Choose(sim, Card(house: -3, business: -3, jobs: -5, depts: 5)), Is.EqualTo(0), "taxes −6 against services 0");
+            Assert.That(RivalRules.Choose(sim, Card(house: -3, jobs: -5)), Is.EqualTo(1), "services −5 against taxes −3");
+            Assert.That(RivalRules.Choose(sim, Card(house: -3, approval: 40)), Is.EqualTo(2), "approval 10 under the bar");
+            Assert.That(RivalRules.Choose(sim, Card(scandals: -8)), Is.EqualTo(2), "scandals");
+            Assert.That(RivalRules.Choose(sim, Card(house: -3, approval: 47)), Is.EqualTo(0), "a tie goes taxes first");
+            Assert.That(RivalRules.Choose(sim, Card(jobs: -5, approval: 45)), Is.EqualTo(1), "a tie goes services before approval");
+            Assert.That(RivalRules.Choose(sim, Card()), Is.EqualTo(0), "nothing wrong: taxes");
+        }
+
+        // A lost poll: the chair passes when the count is seen, not before; approval is 50, the council neutral, the rival named.
+        [Test]
+        public void LostPoll()
+        {
+            Simulation sim = Town();
+            TownLifeState life = TownLifeRules.State(sim);
+            life.Read = true;
+            life.Approval = Fixed.FromInt(5);
+            long poll = P(sim).NextPoll;
+            sim.AdvanceTo(poll);
+            PollRecord r = P(sim).Pending;
+            Assert.That(r.Result, Is.EqualTo(PollResult.Lost));
+            Assert.That(r.Rival, Is.InRange(0, 2));
+            Assert.That(P(sim).Rival, Is.EqualTo(-1), "nothing applies until the count is seen");
+            Ok(sim, new SeeCount(Now(sim)));
+            Assert.That(P(sim).Rival, Is.EqualTo(r.Rival));
+            Assert.That((P(sim).Mood, P(sim).OutSince), Is.EqualTo((CouncilMood.Neutral, Now(sim))));
+            Assert.That(life.Approval, Is.EqualTo(Fixed.FromInt(50)), "approval resets to 50");
+            ChairChanged e = sim.PendingEvents.OfType<ChairChanged>().Single();
+            Assert.That((e.From, e.To), Is.EqualTo((-1, r.Rival)));
+            Assert.That(ElectionRules.InOpposition(sim), Is.True);
+        }
+
+        // AC-6: each rival sets its taxes and policies within the rules at the first close, budgets at needs, keeps posts filled.
+        [Test]
+        public void Governs()
+        {
+            for (int style = 0; style < 3; style++)
             {
-                foreach (Rival x in sim.State.Shops.All()) x.SeasonServed = 0;
-                System.Array.Clear(sim.State.Shops.LostSeason, 0, 4);
-                r.LastShare = last;
-                r.SeasonServed = served;
-                sim.State.Shops.LostSeason[(int)r.Kind] = lost;
-                ShopRules.Rivals(sim);
+                Simulation sim = Town();
+                if (style == 0) { Ok(sim, new EnactPolicy(Now(sim), PolicyId.Subsidy)); Ok(sim, new EnactPolicy(Now(sim), PolicyId.Grant)); }
+                ElectionRules.SetChair(sim, style, 40);
+                RivalChairDef r = sim.Config.Game.Elections.Rivals[style];
+                sim.AdvanceTo(TreasuryTests.NextClose(sim));
+                string who = r.Name;
+                if (r.HasRates)
+                {
+                    Assert.That(TaxRules.Next(sim, TaxKind.House), Is.EqualTo(r.House), who);
+                    Assert.That(TaxRules.Next(sim, TaxKind.Business), Is.EqualTo(r.Business), who);
+                    Assert.That(TaxRules.Next(sim, TaxKind.Market), Is.EqualTo(r.Fee), who);
+                }
+                foreach (int p in r.EndPolicies) Assert.That(PolicyRules.Holds(PolicyRules.Of(sim, (PolicyId)p)), Is.False, who + " ends policy " + p);
+                foreach (int p in r.AddPolicies.Where(x => x != 0)) Assert.That(PolicyRules.Holds(PolicyRules.Of(sim, (PolicyId)p)), Is.True, who + " adds policy " + p);
+                Assert.That(T(sim).Ledger.Cash, Is.GreaterThanOrEqualTo(0));
+                Assert.That(P(sim).Rival, Is.EqualTo(style));
+                Assert.That(sim.PendingEvents.OfType<RivalActed>().Count(), Is.GreaterThanOrEqualTo(1), who);
+                Assert.That(FestivalRules.DoneThisSeason(sim), Is.EqualTo(r.Festivals), who + (r.Festivals ? " holds a festival" : " holds none"));
+                for (int post = 0; post < CivicDef.Count; post++) Assert.That(CivicRules.CanPost(sim, post), Is.Not.EqualTo(RejectReason.None), who + " keeps public post " + post + " filled or not postable");
             }
-            Fixed Pf(string v) { return Fixed.FromRatio((long)(decimal.Parse(v, System.Globalization.CultureInfo.InvariantCulture) * 100), 100); }
+        }
 
-            Season(tea, Fixed.Parse("0.9"), 700, 300);
-            Assert.That(tea.PriceFactor, Is.EqualTo(Fixed.One), "0.9 to 0.7: under a third, no cut");
-            Season(tea, Pf("0.9"), 500, 500);
-            Assert.That(tea.PriceFactor, Is.EqualTo(Pf("0.95")), "0.9 to 0.5: a third gone, 5% off");
-            RivalPriceCut cut = sim.DrainEvents().OfType<RivalPriceCut>().Single();
-            Assert.That((cut.RivalId, cut.PriceFactor, cut.Raised), Is.EqualTo(("village_tea", Pf("0.95"), false)));
-            Assert.That(tea.LastShare, Is.EqualTo(Fixed.FromRatio(1, 2)), "the season's share kept for the next close");
-            Season(tea, Pf("0.9"), 100, 900);
-            Season(tea, Pf("0.9"), 100, 900);
-            Season(tea, Pf("0.9"), 100, 900);
-            Assert.That(tea.PriceFactor, Is.EqualTo(Pf("0.85")), "never under the floor");
-            Season(tea, Pf("0.1"), 900, 100);
-            Assert.That(tea.PriceFactor, Is.EqualTo(Pf("0.90")), "customers back: a step up");
-            Assert.That(sim.DrainEvents().OfType<RivalPriceCut>().Last().Raised, Is.True);
-            Season(tea, Pf("0.1"), 900, 100);
-            Season(tea, Pf("0.1"), 900, 100);
-            Season(tea, Pf("0.1"), 900, 100);
-            Assert.That(tea.PriceFactor, Is.EqualTo(Fixed.One), "never above its own price");
-            Assert.That(tea.ChangedAt, Is.EqualTo(sim.State.Clock.SimTime));
+        // The tax-cutter keeps a season's spending in hand; the builder keeps none: a poor treasury shows the difference.
+        [Test]
+        public void ReserveAndBorrowing()
+        {
+            Simulation poor = Opposed(0);
+            TreasuryRules.State(poor).Ledger.Post(Now(poor), poor.Period, "test", "test", new Posting(Account.Cash, -(T(poor).Cash - 40_000 * Coin)), new Posting(Account.GiftsFromFounder, T(poor).Cash - 40_000 * Coin));
+            T(poor).Reports.Add(new TreasuryReport { Outflows = 30_000 * Coin, Rows = new DepartmentRow[0], Balances = new List<KeyValuePair<Account, long>>() });
+            Assert.That(RivalRules.Reserve(poor, poor.Config.Game.Elections.Rivals[0]), Is.EqualTo(30_000 * Coin), "one season of what the last close spent");
+            Assert.That(RivalRules.Reserve(poor, poor.Config.Game.Elections.Rivals[1]), Is.EqualTo(0), "the builder keeps nothing");
+            Assert.That(RivalRules.Reserve(poor, poor.Config.Game.Elections.Rivals[2]), Is.EqualTo(60_000 * Coin), "the populist two seasons");
+            Assert.That(sim_Borrows(poor, 0), Is.False);
+            Assert.That(sim_Borrows(poor, 1), Is.True);
+            Assert.That(sim_Borrows(poor, 2), Is.False);
+        }
 
-            Season(halwai, Pf("0.9"), 100, 900);
-            Assert.That(halwai.PriceFactor, Is.EqualTo(Fixed.One), "the town's halwai keeps its price");
-            Rival grocer = sim.State.Shops.Rivals.Single(r => r.Id == "grocer");
-            Season(grocer, Pf("0.9"), 100, 900);
-            Assert.That(grocer.PriceFactor, Is.EqualTo(Pf("0.95")), "the grocer reacts too");
+        private static bool sim_Borrows(Simulation sim, int style) { return sim.Config.Game.Elections.Rivals[style].Borrows; }
+
+        // AC-7: in opposition the chair's commands are refused with the holder's name; gifts, bonds and a festival you pay for are not.
+        [Test]
+        public void Powers()
+        {
+            Simulation sim = Opposed(0);
+            long t = Now(sim);
+            RejectReason Of(Command c) { return sim.Preview(c).Reason; }
+            foreach (Command c in new Command[]
+            {
+                new SetBudget(t, 0, 1), new AcceptBudget(t), new SetTaxRate(t, TaxKind.House, Fixed.Zero), new UndoTaxRate(t, TaxKind.House), new EnactPolicy(t, PolicyId.Subsidy), new RepealPolicy(t, PolicyId.Subsidy),
+                new CommissionWorks(t, "water_tower"), new CommissionWorks(t, "water_tower", 0, 100_000 * Coin, true, 8), new PaveRoad(t, 0, false), new RepairRoad(t, 0),
+                new WidenTownPlan(t, "e1"), new NarrowTownPlan(t, "e1"), new PostCivicJob(t, 0), new DismissStaff(t, 0), new AnswerPetition(t, 1, 0), new ScheduleFestival(t, 0, 0, 1),
+            })
+                Assert.That(Of(c), Is.EqualTo(RejectReason.NotTheChair), c.GetType().Name);
+            Assert.That(Of(new ScheduleFestival(t, 0, 1, 1)), Is.Not.EqualTo(RejectReason.NotTheChair), "a festival you pay for");
+            Assert.That(Of(new GiveToTreasury(t, 10_000 * Coin)), Is.Not.EqualTo(RejectReason.NotTheChair), "a gift");
+            Assert.That(Of(new SeeCount(t)), Is.EqualTo(RejectReason.NoCount));
+            Assert.That(Of(new PetitionRoad(t)), Is.Not.EqualTo(RejectReason.NotTheChair), "a road petition you pay a share of");
+            Ok(sim, new GiveToTreasury(t, 10_000 * Coin));
+            ElectionRules.SetChair(sim, -1, 60);
+            Assert.That(Of(new SetTaxRate(t, TaxKind.House, Fixed.Zero)), Is.Not.EqualTo(RejectReason.NotTheChair), "yours again");
+        }
+
+        // AC-7: the rival starts one plan item a game year from the treasury's cash; your share starts one at once and doesn't use his year.
+        [Test]
+        public void Plan()
+        {
+            Simulation sim = Opposed(1); // the builder keeps nothing in hand
+            long S = Season(sim);
+            sim.AdvanceTo(TreasuryTests.NextClose(sim));
+            Assert.That(RivalRules.Done(sim, "watchman_post"), Is.True, "the first item at the first close");
+            long first = P(sim).LastStart;
+            Assert.That(first, Is.GreaterThan(0));
+            Assert.That(RivalRules.Done(sim, "community_hall"), Is.False);
+            sim.AdvanceTo(Now(sim) + 3 * S);
+            Assert.That(RivalRules.Done(sim, "community_hall"), Is.False, "not twice in a game year");
+            sim.AdvanceTo(first + 4 * S);
+            sim.AdvanceTo(TreasuryTests.NextClose(sim));
+            Assert.That(RivalRules.Done(sim, "community_hall"), Is.True, "the next, a year on");
+        }
+
+        [Test]
+        public void PayTheShare()
+        {
+            Simulation sim = Opposed(0, "[\"watchman_post\", \"community_hall\"]");
+            long cost = TreasuryRules.WorkCost(sim, "watchman_post"), cash = sim.State.Ledger.Cash, town = T(sim).Cash;
+            Assert.That(sim.Execute(new PayPlanShare(Now(sim), "water_tower")).Reason, Is.EqualTo(RejectReason.UnknownWork), "only plan items");
+            Ok(sim, new PayPlanShare(Now(sim), "watchman_post"));
+            Assert.That(RivalRules.Done(sim, "watchman_post"), Is.True, "it starts at once");
+            Assert.That(sim.State.Ledger.Cash, Is.EqualTo(cash - cost), "your gift is the work's cost");
+            Assert.That(T(sim).Cash, Is.EqualTo(town), "the treasury paid it with your gift: unchanged");
+            Assert.That(P(sim).LastStart, Is.EqualTo(-1), "his start for the year is still his");
+            Assert.That(sim.Execute(new PayPlanShare(Now(sim), "watchman_post")).Reason, Is.EqualTo(RejectReason.AlreadyBuilt));
+            Ok(sim, new PayPlanShare(Now(sim), "community_hall"));
+            Assert.That(RivalRules.NextItem(sim), Is.Null, "the plan is built");
+            ElectionRules.SetChair(sim, -1, 60);
+            Assert.That(sim.Execute(new PayPlanShare(Now(sim), "watchman_post")).Reason, Is.EqualTo(RejectReason.NotActive), "only in opposition");
+        }
+
+        // AC-7: under the code of conduct paying a share waits too (no new works, paid or gifted).
+        [Test]
+        public void PayTheShareConduct()
+        {
+            Simulation sim = Opposed(0);
+            sim.AdvanceTo(P(sim).NextPoll - Day);
+            Assert.That(sim.Preview(new PayPlanShare(Now(sim), "watchman_post")).Reason, Is.EqualTo(RejectReason.CodeOfConduct));
+        }
+
+        // AC-13: a town that loses every poll still sees every plan work built, whoever holds the chair, with the treasury never below zero (the City is never blocked, ADR 0227).
+        [Test]
+        public void AlwaysLosing()
+        {
+            for (int style = 0; style < 3; style++)
+            {
+                Simulation sim = Town("[\"watchman_post\", \"highway_junction\"]");
+                sim.State.Township.Road.Status = RoadStatus.Built;
+                RoadWayRules.Mend(sim);
+                ElectionRules.SetChair(sim, style, 40);
+                for (int season = 0; season < 16; season++)
+                {
+                    sim.AdvanceTo(TreasuryTests.NextClose(sim));
+                    Assert.That(T(sim).Ledger.Cash, Is.GreaterThanOrEqualTo(0));
+                }
+                string who = sim.Config.Game.Elections.Rivals[style].Name;
+                Assert.That(RivalRules.Done(sim, "watchman_post"), Is.True, who + " builds the post");
+                Assert.That(RivalRules.Done(sim, "highway_junction"), Is.True, who + " builds the junction");
+                Assert.That(T(sim).Ledger.Reconcile(), Is.Null, who);
+            }
+        }
+
+        // Review B1: a count nobody opened is applied at the next poll at the latest, so ignoring the bell never dodges a loss.
+        [Test]
+        public void UnseenCountApplied()
+        {
+            Simulation sim = Town();
+            TownLifeState life = TownLifeRules.State(sim);
+            life.Read = true;
+            life.Approval = Fixed.FromInt(5);
+            sim.AdvanceTo(P(sim).NextPoll);
+            PollRecord first = P(sim).Pending;
+            Assert.That(first.Result, Is.EqualTo(PollResult.Lost));
+            Assert.That(P(sim).Rival, Is.EqualTo(-1), "unseen: nothing applied yet");
+            sim.AdvanceTo(P(sim).NextPoll);
+            Assert.That(P(sim).Last, Is.SameAs(first), "the first count was applied");
+            Assert.That(P(sim).Pending.Chair, Is.EqualTo(first.Rival), "the second poll judges the rival the first one chose");
+            Assert.That(P(sim).Rival, Is.EqualTo(first.Rival));
+        }
+
+        // Review minor 1: a motion is never filed in the season of a poll (the poll decides then).
+        [Test]
+        public void NoMotionInPollSeason()
+        {
+            Simulation sim = Opposed(0);
+            PeopleRep(sim, 60);
+            P(sim).OutSince = Now(sim) - 8 * Season(sim);
+            P(sim).Shares.Clear(); P(sim).Shares.AddRange(new[] { 40, 41 });
+            P(sim).NextPoll = Now(sim) + 2 * Season(sim);
+            Assert.That(RivalRules.CanFile(sim), Is.EqualTo(RejectReason.None));
+            P(sim).NextPoll = Now(sim) + Season(sim) - 1;
+            Assert.That(RivalRules.CanFile(sim), Is.EqualTo(RejectReason.MotionNotDue));
+        }
+
+        // Review I3: the same without the injected 20 lakh: the treasury starts with 1,00,000 and lives on its own income and the district's grants. The tax-cutter and the builder build the post;
+        // the populist spends her income on meals, subsidy and rent control and keeps two seasons in hand, so on a small town's income she never does (measured: cash stays under her 62,600 reserve):
+        // the way through is *Pay the share* (`PayTheShare`), and the owner is told (ADR 0252).
+        [Test]
+        public void AlwaysLosingOnItsOwnIncome()
+        {
+            for (int style = 0; style < 2; style++)
+            {
+                Simulation sim = Town("[\"watchman_post\", \"community_hall\"]");
+                long excess = T(sim).Cash - 100_000 * Coin;
+                T(sim).Ledger.Post(Now(sim), sim.Period, "test", "test", new Posting(Account.Cash, -excess), new Posting(Account.GiftsFromFounder, excess));
+                ElectionRules.SetChair(sim, style, 40);
+                for (int season = 0; season < 24; season++)
+                {
+                    sim.AdvanceTo(TreasuryTests.NextClose(sim));
+                    Assert.That(T(sim).Ledger.Cash, Is.GreaterThanOrEqualTo(0));
+                }
+                string who = sim.Config.Game.Elections.Rivals[style].Name;
+                Assert.That(RivalRules.Done(sim, "watchman_post"), Is.True, who + " builds the post on the town's own income");
+            }
+        }
+
+        // AC-8: at the poll the town judges the rival: your share = 100 − his + half your employer reputation above 50 + the swing; 50 or more and you have the chair, with the mood of your share.
+        [Test]
+        public void ReturnPoll()
+        {
+            Simulation sim = Opposed(0);
+            sim.State.People.GetType().GetProperty("Reputation").GetSetMethod(true).Invoke(sim.State.People, new object[] { 62 });
+            sim.AdvanceTo(P(sim).NextPoll);
+            PollRecord r = P(sim).Pending;
+            Assert.That(r.Chair, Is.EqualTo(0));
+            Assert.That(r.Reputation, Is.EqualTo(6), "half of 12 above 50");
+            Assert.That(r.Share, Is.EqualTo(Math.Max(0, Math.Min(100, 100 - r.RivalShare + 6 + r.Swing))));
+            if (r.Result != PollResult.Lost)
+            {
+                Assert.That(r.Rival, Is.EqualTo(-1));
+                Ok(sim, new SeeCount(Now(sim)));
+                Assert.That(P(sim).Rival, Is.EqualTo(-1));
+                Assert.That(P(sim).Mood, Is.EqualTo(r.Result == PollResult.Supportive ? CouncilMood.Supportive : r.Result == PollResult.Neutral ? CouncilMood.Neutral : CouncilMood.Hostile));
+                Assert.That(P(sim).OutSince, Is.EqualTo(0));
+            }
+            else
+            {
+                Ok(sim, new SeeCount(Now(sim)));
+                Assert.That(P(sim).Rival, Is.EqualTo(r.Rival), "the rival (chosen again from their own weakest line) stays");
+            }
+        }
+
+        // The way back by a formula that can be forced both ways.
+        [Test]
+        public void ReturnPollBothWays()
+        {
+            foreach (bool win in new[] { true, false })
+            {
+                Simulation sim = Opposed(0);
+                TownLifeState life = TownLifeRules.State(sim);
+                life.Read = true;
+                life.Approval = Fixed.FromInt(win ? 5 : 100); // the rival's own approval: low means he is judged badly
+                sim.AdvanceTo(P(sim).NextPoll);
+                PollRecord r = P(sim).Pending;
+                Assert.That(r.Result == PollResult.Lost, Is.EqualTo(!win), "rival share " + r.RivalShare + ", yours " + r.Share);
+                Ok(sim, new SeeCount(Now(sim)));
+                Assert.That(P(sim).Rival == -1, Is.EqualTo(win));
+            }
+        }
+
+        // AC-8: the motion: 8 seasons out, the rival's share under 45 at 2 closes in a row, your name as an employer 55 or more; you take the chair at the next close.
+        [Test]
+        public void Motion()
+        {
+            Simulation sim = Opposed(0);
+            PeopleRep(sim, 60);
+            Assert.That(sim.Execute(new FileMotion(Now(sim))).Reason, Is.EqualTo(RejectReason.MotionNotDue), "too soon");
+            P(sim).OutSince = Now(sim) - 8 * Season(sim);
+            Assert.That(RivalRules.SeasonsUntilMotion(sim), Is.EqualTo(0));
+            Assert.That(sim.Execute(new FileMotion(Now(sim))).Reason, Is.EqualTo(RejectReason.MotionNotDue), "no shares read yet");
+            P(sim).Shares.AddRange(new[] { 44, 46 });
+            Assert.That(sim.Execute(new FileMotion(Now(sim))).Reason, Is.EqualTo(RejectReason.MotionNotDue), "one close under 45 is not two in a row");
+            P(sim).Shares.Clear(); P(sim).Shares.AddRange(new[] { 50, 44, 41 });
+            PeopleRep(sim, 54);
+            Assert.That(sim.Execute(new FileMotion(Now(sim))).Reason, Is.EqualTo(RejectReason.MotionNotDue), "reputation 54");
+            PeopleRep(sim, 55);
+            Ok(sim, new FileMotion(Now(sim)));
+            Assert.That(P(sim).Motion, Is.True);
+            Assert.That(sim.Execute(new FileMotion(Now(sim))).Reason, Is.EqualTo(RejectReason.MotionNotDue), "once");
+            Assert.That(P(sim).Rival, Is.EqualTo(0), "not before the close");
+            sim.AdvanceTo(TreasuryTests.NextClose(sim));
+            Assert.That(P(sim).Rival, Is.EqualTo(-1));
+            Assert.That((P(sim).Mood, P(sim).Motion, P(sim).OutSince), Is.EqualTo((CouncilMood.Neutral, false, 0L)));
+            Assert.That(sim.PendingEvents.OfType<ChairChanged>().Last().To, Is.EqualTo(-1));
+            Assert.That(sim.PendingEvents.OfType<MotionCarried>().Single().Rival, Is.EqualTo(0), "the motion carried");
+            Sim.Core.History.ChronicleEntry line = sim.State.Chronicle.Entries.Last(e => e.Kind == Sim.Core.Definitions.ChronicleKind.PollHeld);
+            Assert.That((line.B, line.Id), Is.EqualTo((Sim.Core.History.ChronicleRules.MotionResult, "taxCutter")), "the Chronicle keeps it");
+        }
+
+        private static void PeopleRep(Simulation sim, int n)
+        {
+            sim.State.People.GetType().GetProperty("Reputation").GetSetMethod(true).Invoke(sim.State.People, new object[] { n });
+        }
+
+        // The rival's shares are kept at each close (the last two).
+        [Test]
+        public void SharesKept()
+        {
+            Simulation sim = Opposed(0);
+            for (int i = 0; i < 3; i++) sim.AdvanceTo(TreasuryTests.NextClose(sim));
+            Assert.That(P(sim).Shares.Count, Is.EqualTo(2), "the content's closes");
+        }
+
+        // A town in opposition saves, loads and replays to the same hash; an absence over a close changes nothing a stepped run wouldn't.
+        [Test]
+        public void SaveAndAway()
+        {
+            Simulation a = Opposed(2), b = Opposed(2);
+            long target = TreasuryTests.NextClose(a) + 2 * Day;
+            a.AdvanceTo(target);
+            for (long t = Now(b) + 3600; t <= target; t += 3600) b.AdvanceTo(t);
+            Assert.That(b.State.ComputeHash(), Is.EqualTo(a.State.ComputeHash()));
+            LoadResult loaded = SaveCodec.Read(SaveCodec.Write(a.State, a.Config, TestSim.Wall0), a.Config);
+            Assert.That(loaded.Error, Is.EqualTo(SaveError.None), loaded.Detail);
+            Assert.That(loaded.State.ComputeHash(), Is.EqualTo(a.State.ComputeHash()));
+            PoliticsState p = loaded.State.Township.Politics;
+            Assert.That((p.Rival, p.OutSince), Is.EqualTo((2, P(a).OutSince)));
+        }
+
+        // Approval under a rival moves with happiness only: petitions neither add nor take.
+        [Test]
+        public void ApprovalUnderRival()
+        {
+            Simulation sim = Opposed(0);
+            TownLifeState life = TownLifeRules.State(sim);
+            life.Read = true;
+            Assert.That(ElectionRules.InOpposition(sim), Is.True);
+            long before = life.Approval.RoundToLong();
+            sim.AdvanceTo(TreasuryTests.NextClose(sim));
+            Assert.That(Math.Abs(life.Approval.RoundToLong() - before), Is.LessThanOrEqualTo(TownLifeRules.Def(sim).Petition.StepMax), "only the happiness step");
         }
     }
 }

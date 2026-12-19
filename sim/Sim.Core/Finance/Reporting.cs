@@ -12,7 +12,7 @@ namespace Sim.Core.Finance
             Account.SeedsAndPlanting, Account.FertiliserAndSpraying, Account.AnimalFeed, Account.VetAndBreeding, Account.HiredLabour, Account.Rent,
             Account.Depreciation, Account.TransportAndSelling, Account.Power, Account.Repairs, Account.CropInsurancePremiums, Account.ContractSettlement, // power and upkeep: irrigation (spec 013 §3.1)
         };
-        private static readonly Account[] OtherIncome = { Account.DayLabourEarnings, Account.RentReceived, Account.LandRentReceived, Account.GainOnAssetSales, Account.HerdGrowth, Account.DebtWrittenOff, Account.BusinessDrawingsIncome, Account.InterestOnSavings, Account.RegionalGrants, Account.InsuranceClaimsReceived }; // rent: not farming (spec 014)
+        private static readonly Account[] OtherIncome = { Account.DayLabourEarnings, Account.RentReceived, Account.LandRentReceived, Account.GainOnAssetSales, Account.HerdGrowth, Account.DebtWrittenOff, Account.BusinessDrawingsIncome, Account.InterestOnTownBonds, Account.InterestOnSavings, Account.RegionalGrants, Account.InsuranceClaimsReceived }; // rent: not farming (spec 014)
         private static readonly Account[] Household = { Account.LivingCosts, Account.HealthCosts, Account.NameChanges, Account.Weddings }; // a rename (spec 034): the household's own spending
         private static readonly Account[] Gifts = { Account.GiftsToVillage }; // the school and its classes (ADR 0095 §5): never farm profit
         private static readonly Account[] Taxes = { Account.HouseTax }; // spec 022 §3.1: the owner's house tax, outside farm profit
@@ -30,6 +30,7 @@ namespace Sim.Core.Finance
             {
                 Cash = l.Cash,
                 Deposit = l.Balance(Account.BankDeposit),
+                TownBonds = l.Balance(Account.TownBondsHeld),
                 Prepaid = l.Balance(Account.PrepaidLivingCosts) + l.Balance(Account.PrepaidWages) + l.Balance(Account.PrepaidRent),
                 OwedByBuyers = l.Balance(Account.OwedByBuyers),
                 LandAtMarket = land,

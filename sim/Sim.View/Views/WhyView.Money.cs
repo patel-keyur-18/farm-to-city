@@ -315,6 +315,7 @@ namespace Sim.View.Views
                 if (n.LoanPrincipal + n.InterestPayable != 0) Row(vm, ctx, "why.netWorth.loans", "−" + Money(ctx, n.LoanPrincipal + n.InterestPayable));
                 if (n.TaxOwed != 0) Row(vm, ctx, "why.netWorth.taxOwed", "−" + Money(ctx, n.TaxOwed));
                 if (n.Deposit != 0) Row(vm, ctx, "why.netWorth.deposit", Money(ctx, n.Deposit));
+                if (n.TownBonds != 0) Row(vm, ctx, "why.netWorth.townBonds", Money(ctx, n.TownBonds));
                 BiggestChange(vm, ctx, r, "worth");
                 vm.Footnote = ctx.Strings.Get("why.netWorth.lesson");
                 return vm;
