@@ -254,6 +254,11 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | G17 Who the rival is (2026-12-17) | A: one fixed name and existing portrait a style (§3.5) |
 | G18 The card's window at the first poll (2026-12-18, US-164 plan check) | A: the closes since the Town, up to 4, for *Jobs in town* and the tax rates (the departments line reads the treasury's own reports); the card and its *Why?* say "since the Town, 1 close" |
 | G20 Election day (2026-12-18, owner's enhancement) | A: a half-day holiday: everyone who works votes until 13:00, the stalls stay open, then work resumes; the festival's rest hooks reused |
+| G21 The council plan today (2026-12-19, US-310 plan check) | A: a list of work ids in `elections.json` (the watchman's post, the highway junction), built ones skipped, later specs append; the rival starts one a game year from cash |
+| G22 Paying the share | A: it starts the item at once and does not use the rival's start for the year |
+| G23 The builder's borrowing | A: only while the debt cost after the loan stays at or under half the limit, a bond before a loan; the others never borrow |
+| G24 When the rival acts | A: at every close, away or not; a tax it sets applies from the close after; the away card lists what it did; the chair changes only when you see the count |
+| G25 What opposition refuses | A: the chair's powers and *Answer a petition*; allowed: gifts, bonds, the plan's share, a road petition, the clinic and quarters, a festival you pay for, your own land |
 | G19 Where the election rows live (2026-12-18) | A: a section at the top of the treasury's *Town life* tab, beside approval (not the Town people sheet; the §7 mock's "Town" is that tab) |
 
 **Choices made while writing, for your review:**
