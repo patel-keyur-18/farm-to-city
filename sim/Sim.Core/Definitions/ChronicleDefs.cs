@@ -52,6 +52,12 @@ namespace Sim.Core.Definitions
 
         /// <summary>A poll's count seen (spec 041 §3.3, US-164), each one: A the share, B the result (<see cref="Town.PollResult"/>).</summary>
         PollHeld = 29,
+
+        /// <summary>A tender your firm won (spec 041 §3.8, US-167), each one: A your bid in per cent of the estimate, B your price, the id the work.</summary>
+        TenderWon = 30,
+
+        /// <summary>A scandal broke (spec 041 §3.9, US-167), each one: A the score it broke at.</summary>
+        ScandalBroke = 31,
     }
 
     /// <summary>One kind of moment: its id (the string table's key is <c>chronicle.&lt;id&gt;</c>) and the icon its line shows.</summary>
@@ -69,7 +75,7 @@ namespace Sim.Core.Definitions
             "founding", "hamlet", "village", "township", "firstSettler", "firstChild", "firstLiterateChild", "firstAdultReader", "firstFestival",
             "schoolOpened", "clinicBuilt", "roadBuilt", "firstOrchard", "firstProfit", "recordHarvest", "businessFounded", "businessSold",
             "businessClosed", "fireSurvived", "epidemicSurvived", "loanCleared", "petitionKept", "story", "begins", "homeBuilt", "founderWedding",
-            "familyBirth", "familyWedding", "firstFlats", "pollHeld",
+            "familyBirth", "familyWedding", "firstFlats", "pollHeld", "tenderWon", "scandalBroke",
         };
 
         /// <summary>Entries kept; the oldest repeating one goes first when full (the once-only kinds, the eras and the founding never go).</summary>

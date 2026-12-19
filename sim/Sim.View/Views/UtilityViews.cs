@@ -117,13 +117,16 @@ namespace Sim.View.Views
             if (poor) vm.Lines.Add(new LineVm(s.Get("utility.poorNote", "short", ctx.Fmt.Coins(net - cash)), null) { NoteTone = Tone.Warn });
             else vm.Lines.Add(new LineVm(s.Get("civic.townNote"), null));
             if (borrow) DebtSheet.AddPayRows(ctx, vm, d.Work, cost, poor ? UtilityRules.TopUp(sim, net) : 0);
+            bool masons = TenderSheet.Rows(ctx, vm, d.Work, !borrow && !poor); // spec 041 §3.8: your firm's bids; the plain Build is a row of its own when nothing else has one
+            ConflictSheet.ShareRows(ctx, vm, d.Work); // §3.9
+            if (borrow) { }
             else if (poor)
             {
                 long gift = UtilityRules.TopUp(sim, cost);
                 vm.Actions.Add(ActionVm.Checked(ctx, "commission", s.Get(K(u, "commission")), s.Get("utility.giveAndBuild", "gift", ctx.Fmt.Coins(gift)), ActionKind.Primary, at => new CommissionWorks(at, d.Work, gift)));
                 vm.Actions.Add(ActionVm.Open("give", s.Get("clinic.give"), new SheetRequest(TreasurySheet.GiveKind, 0), s.Get("treasury.giveDetail")));
             }
-            else vm.Actions.Add(ActionVm.Checked(ctx, "commission", s.Get(K(u, "commission")), s.Get("civic.fromTown", "amount", ctx.Fmt.Coins(cost)), ActionKind.Primary, at => new CommissionWorks(at, d.Work)));
+            else if (!masons) vm.Actions.Add(ActionVm.Checked(ctx, "commission", s.Get(K(u, "commission")), s.Get("civic.fromTown", "amount", ctx.Fmt.Coins(cost)), ActionKind.Primary, at => new CommissionWorks(at, d.Work)));
         }
 
         // ---- a standing utility ----

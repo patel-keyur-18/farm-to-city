@@ -91,18 +91,24 @@ namespace Sim.View.Views
             TreasuryRules.GrantsNow(sim, out long untied, out long tied, out long withheld);
             bool waits = TownDebtRules.GrantsWait(sim); // held back while the town is rich (spec 040 G10)
             if (waits) { untied = 0; tied = 0; }
+            Sim.Core.Town.PoliticsState pol = Sim.Core.Town.ElectionRules.State(sim);
+            bool held = !waits && pol != null && pol.HoldNextGrant; // an inquiry holds this close's grant (spec 041 §3.9)
+            if (held) { untied = 0; tied = 0; }
+            else if (!waits && pol != null) untied += pol.HeldGrant; // and pays what it held
             long rents = -st.Ledger.Balance(Account.PitchRents), gifts = -st.Ledger.Balance(Account.GiftsFromFounder);
             long totalIn = untied + tied + rents + gifts;
             vm.Lines.Add(LineVm.Header(s.Get("treasury.moneyIn", "total", ctx.Fmt.Coins(totalIn))));
             int residents = TreasuryRules.Residents(sim);
             TreasuryDef d = sim.Config.Game.Treasury;
-            vm.Lines.Add(new LineVm(s.Get("treasury.untied", "n", ctx.Fmt.Integer(residents), "each", ctx.Fmt.Amount(Sim.Core.Market.MarketRules.Indexed(sim, d.GrantUntied))), waits ? s.Get("debt.heldBack") : ctx.Fmt.Coins(untied), "treasuryUntied", 0));
-            vm.Lines.Add(new LineVm(s.Get("treasury.tied"), tied > 0 ? ctx.Fmt.Coins(tied) : s.Get(waits ? "debt.heldBack" : "treasury.tiedWithheld"), "treasuryTied", 0) { Dim = tied == 0 });
+            vm.Lines.Add(new LineVm(s.Get("treasury.untied", "n", ctx.Fmt.Integer(residents), "each", ctx.Fmt.Amount(Sim.Core.Market.MarketRules.Indexed(sim, d.GrantUntied))), waits || held ? s.Get("debt.heldBack") : ctx.Fmt.Coins(untied), "treasuryUntied", 0));
+            vm.Lines.Add(new LineVm(s.Get("treasury.tied"), tied > 0 ? ctx.Fmt.Coins(tied) : s.Get(waits || held ? "debt.heldBack" : "treasury.tiedWithheld"), "treasuryTied", 0) { Dim = tied == 0 });
+            ConflictSheet.HeldRow(ctx, vm); // spec 041 §3.9: the inquiry's held grant
             vm.Lines.Add(new LineVm(s.Get("treasury.rents"), ctx.Fmt.Coins(rents), "treasuryRents", 0));
             vm.Lines.Add(new LineVm(s.Get("treasury.gifts"), ctx.Fmt.Coins(gifts), "treasuryGifts", 0) { Dim = gifts == 0 });
 
             // Money out, a row for each department with its service.
             vm.Lines.Add(LineVm.Header(s.Get("treasury.moneyOut", "total", ctx.Fmt.Coins(f.Due))));
+            TenderSheet.BooksRow(ctx, vm); // spec 041 §3.8: works your firm built by tender, disclosed
             for (int i = 0; i < TreasuryState.Departments; i++)
             {
                 if (f.Needs[i] == 0)

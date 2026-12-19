@@ -173,10 +173,12 @@ namespace Sim.View.Views
             if (poor) town.NoteTone = Tone.Warn;
             vm.Lines.Add(town);
             vm.Lines.Add(new LineVm(s.Get(poor ? "civic.poorNote" : "civic.townNote"), null));
+            bool masons = TenderSheet.Rows(ctx, vm, work, true); // spec 041 §3.8: with a firm, the town's masons are a row beside your bids
+            ConflictSheet.ShareRows(ctx, vm, work); // §3.9: your share of what it does for land
             if (poor)
                 vm.Actions.Add(new ActionVm("commission", s.Get(K(i, "commission")), s.Get("civic.fromTown", "amount", ctx.Fmt.Coins(cost)), ActionKind.Primary, false,
                     s.Get("civic.poorReason", "cash", ctx.Fmt.Coins(cash), "cost", ctx.Fmt.Coins(cost)), at => new CommissionWorks(at, work)));
-            else
+            else if (!masons)
                 vm.Actions.Add(ActionVm.Checked(ctx, "commission", s.Get(K(i, "commission")), s.Get("civic.fromTown", "amount", ctx.Fmt.Coins(cost)), ActionKind.Primary, at => new CommissionWorks(at, work)));
             if (poor) vm.Actions.Add(ActionVm.Open("give", s.Get("clinic.give"), new SheetRequest(TreasurySheet.GiveKind, 0), s.Get("treasury.giveDetail")));
         }

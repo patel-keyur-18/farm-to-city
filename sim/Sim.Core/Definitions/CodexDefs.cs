@@ -39,7 +39,7 @@ namespace Sim.Core.Definitions
             "depreciation", "appreciation", "yield", "buildingUp",
             "hiringUncertainty", "marketWage", "retention", "trainingRoi", "employerReputation",
             "publicGoods", "longTermInvestment",
-            "publicMoney", "budgetPriority", "tiedGrants", "borrowing", "creditRating", "mandate", "opposition",
+            "publicMoney", "budgetPriority", "tiedGrants", "borrowing", "creditRating", "mandate", "opposition", "tenders", "conflictOfInterest",
         };
 
         /// <summary>Kinds that take a threshold.</summary>

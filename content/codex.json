@@ -45,6 +45,8 @@
     { "id": "borrowing",          "group": "public",   "numbers": ["coins", "coins"] },
     { "id": "creditRating",       "group": "public",   "numbers": ["count"] },
     { "id": "mandate",            "group": "public",   "numbers": ["count", "count"] },
-    { "id": "opposition",         "group": "public",   "numbers": ["count", "count"] }
+    { "id": "opposition",         "group": "public",   "numbers": ["count", "count"] },
+    { "id": "tenders",            "group": "public",   "numbers": ["count", "coins"] },
+    { "id": "conflictOfInterest", "group": "public",   "numbers": ["count", "count"] }
   ]
 }

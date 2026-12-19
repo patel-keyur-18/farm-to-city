@@ -235,6 +235,10 @@ namespace Sim.View.Views
                     return e is MoodSet ms && ms.Result != (int)Sim.Core.Town.PollResult.Lost ? new[] { (long)ms.Share, (long)Sim.Core.Town.ElectionRules.State(sim).Last.Swing } : null;
                 case "opposition": // a rival takes the chair: your share and the seasons before a motion (spec 041 §3.7)
                     return e is ChairChanged cc && cc.To >= 0 ? new[] { (long)cc.Share, (long)Sim.Core.Town.ElectionRules.Def(sim).MotionAfterSeasons } : null;
+                case "tenders": // your firm won a council tender: your bid and the price (spec 041 §3.8)
+                    return e is TenderDecided td && td.Won ? new[] { (long)td.Percent, td.Price } : null;
+                case "conflictOfInterest": // a scandal: the score it broke at and the scandals this term (spec 041 §3.9)
+                    return e is Scandal sc ? new[] { (long)sc.ScoreBefore, (long)Sim.Core.Town.ElectionRules.State(sim).TermScandals } : null;
                 case "tiedGrants": // the tied part of the district's grant withheld
                     return e is GrantPaid g && g.TiedWithheld > 0 ? new[] { g.TiedWithheld, g.Untied } : null;
                 default:

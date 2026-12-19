@@ -45,7 +45,7 @@ namespace Sim.View.Views
                 typeof(SetBorewellAcres), typeof(SetBusiness), typeof(SetBuyGreenFodder), typeof(SetKeepHeifers), typeof(SetHireOut), typeof(SetDietPlan), typeof(SetEatFromStore), typeof(SetLabourSplit),
                 typeof(SetLongDays), typeof(SetMillShare), typeof(SetTruckRate), typeof(SetBusFare), typeof(SetBusRoads), typeof(LetToSell), typeof(SetBuyOnlyIfPays), typeof(SetMustardGrain), typeof(SetMaintenance), typeof(SetMix), typeof(SetPumpAcres), typeof(SetShop), typeof(SetStallGoods), typeof(SetTerms), typeof(SetManagerTarget), typeof(CancelBusinessSale), typeof(AcceptDeal), typeof(DeclineDeal), typeof(SetBenefit), typeof(SetTuitionFee), typeof(SetDish), typeof(SetStandingOrder), typeof(SetKhata), typeof(SetKhataLimit), typeof(CutOffHousehold),
                 typeof(SetWorkHours), typeof(ClearStandingOrder), typeof(UnzoneParcel), typeof(PutCash), typeof(TakeCash), typeof(CheckReference), typeof(Interview), typeof(PostJob),
-                typeof(RepayLoan), typeof(DepositSavings), typeof(WithdrawSavings), typeof(CoverFromSavings), typeof(TakeBackSavingsCover), typeof(LetGodown), typeof(RunBusinessYourself), typeof(KeepRunningYourself), typeof(SetSupplyMode), typeof(SetSupplyCap), typeof(AnswerHrEvent), typeof(AnswerFamilyRequest), typeof(RenewLease), typeof(PostCivicJob), typeof(DismissStaff), typeof(SetBudget), typeof(AcceptBudget), typeof(SetTaxRate), typeof(UndoTaxRate), typeof(SeeCount), typeof(SeeTaxTour), typeof(SeePolicyTour), typeof(SeeChapter),
+                typeof(RepayLoan), typeof(DepositSavings), typeof(WithdrawSavings), typeof(CoverFromSavings), typeof(TakeBackSavingsCover), typeof(LetGodown), typeof(RunBusinessYourself), typeof(KeepRunningYourself), typeof(SetSupplyMode), typeof(SetSupplyCap), typeof(AnswerHrEvent), typeof(AnswerFamilyRequest), typeof(RenewLease), typeof(PostCivicJob), typeof(DismissStaff), typeof(SetBudget), typeof(AcceptBudget), typeof(SetTaxRate), typeof(UndoTaxRate), typeof(SeeCount), typeof(SeeScandal), typeof(SeeTaxTour), typeof(SeePolicyTour), typeof(SeeChapter),
                 typeof(CompleteStep), typeof(SkipFirstSession), typeof(FindCodexCards), typeof(ReadCodexCard), typeof(HearAdvisors), typeof(SetCropInsurance), typeof(SetPropertyInsurance), typeof(SetBusinessInsurance),
                 typeof(NarrowTownPlan), // free and undone by widening again
                 typeof(NameTown), typeof(Rename), typeof(Marry), typeof(NotYet), typeof(SetWantChild), typeof(NameChild), typeof(SetFamilyWork), typeof(AnswerMatch)); // the naming card is its own confirm: a rename shows its price on its button (spec 034 §3.1), a wedding card its cost (spec 035 §3.2, §3.6); a switch or a work choice is undone by tapping again
@@ -148,7 +148,7 @@ namespace Sim.View.Views
             else if (c is SetHouseLayout convert) FlatViews.ConvertCard(ctx, vm, after, convert);
             else if (c is UpgradeHome && Sim.Core.Farm.HomeRules.Next(sim) is HomeStepDef haveli && haveli.IsProject) // the haveli: materials and masons like any build
                 BuildingSheet.CardRows(ctx, vm, Sim.Core.Farm.HomeRules.Quote(sim, haveli).Build, "build.cardNowYours", "build.cardAfterYours", sim.State.Ledger.Cash, after.State.Ledger.Cash);
-            else if (c is CommissionWorks works) { Works(ctx, vm, sim, after, works); GrantRow(ctx, vm, sim, works); }
+            else if (c is CommissionWorks works) { if (works.Tender != 0) TenderSheet.Card(ctx, vm, sim, after, works); else { Works(ctx, vm, sim, after, works); GrantRow(ctx, vm, sim, works); ConflictSheet.CardRow(ctx, vm, works.WorkId); } }
             else if (c is EnactPolicy enact) Enacting(ctx, vm, sim, after, enact);
             else if (c is PetitionRoad || c is BuildClinic || c is BuildDoctorQuarters) Road(ctx, vm, cash, taken, after, newest, name);
             else if (c is AnswerPetition) Declining(ctx, vm);
@@ -223,6 +223,8 @@ namespace Sim.View.Views
             if (c is BuyTownBond gb) vm.GoLabel = s.Get("bond.buyGo", "lots", YourBondSheet.LotsText(ctx, gb.Lots), "amount", ctx.Fmt.Coins(-cash));
             if (c is SellTownBond) vm.GoLabel = s.Get("bond.sellGo", "amount", ctx.Fmt.Coins(cash));
             if (c is PayPlanShare ps) { vm.Warning = s.Get("rival.cardWarn", "rival", Sim.Core.Town.RivalRules.Holder(sim).Name); vm.GoLabel = s.Get("rival.cardGo", "amount", ctx.Fmt.Coins(Sim.Core.Town.TreasuryRules.WorkCost(sim, ps.WorkId))); }
+            if (c is CommissionWorks tw && tw.Tender != 0) { vm.Warning = s.Get("tender.cardWarn"); vm.GoLabel = s.Get("tender.cardGo", "pct", ctx.Fmt.Integer(tw.Tender)); }
+            if (c is PaveRoad bp && bp.Tender != 0) { vm.Warning = s.Get("tender.cardWarn"); vm.GoLabel = s.Get("tender.cardGo", "pct", ctx.Fmt.Integer(bp.Tender)); }
             if (c is FileMotion) vm.Warning = s.Get("rival.motionWarn", "start", ctx.Fmt.Integer(Sim.Core.Town.TownLifeRules.Def(sim).ApprovalStart));
             return vm;
         }

@@ -23,7 +23,7 @@ namespace Sim.View.Views
 
         private static string Coins(ViewContext ctx, long amount) { return ctx.Fmt.Coins(amount); }
 
-        private static string Work(ViewContext ctx, string workId)
+        internal static string Work(ViewContext ctx, string workId)
         {
             int u = UtilityRules.OfWork(ctx.Sim, workId);
             return u >= 0 ? UtilitySheet.Name(ctx, u) : ctx.Strings.Get("build.kind." + workId);

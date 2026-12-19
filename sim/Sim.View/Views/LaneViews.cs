@@ -32,6 +32,7 @@ namespace Sim.View.Views
             vm.Lines.Add(LineVm.Header(s.Get("civic.hdrDoes")));
             vm.Lines.Add(new LineVm(s.Get("lane.does"), null));
             string detail = s.Get("lane.buttonDetail", "amount", ctx.Fmt.Coins(cost));
+            if (open) ConflictSheet.ShareRows(ctx, vm, work); // spec 041 §3.9
             if (!open)
                 vm.Actions.Add(new ActionVm("buildLane", s.Get("lane.build"), s.Get("lane.opensWith"), ActionKind.Primary, false, ctx.Reject(RejectReason.NoTownship), at => new CommissionWorks(at, work)));
             else if (cash < cost)

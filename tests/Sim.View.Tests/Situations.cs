@@ -657,9 +657,28 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>
+        /// Sprint 45's Town (spec 041 §3.8, §3.9, US-167): the firm open, the town's cash in the treasury, a conflict score of 55 with one scandal this term unseen and an inquiry's held grant,
+        /// and a poll's count waiting.
+        /// </summary>
+        public static Simulation Tenders()
+        {
+            Simulation sim = Firm();
+            sim.State.Treasury.Ledger.Post(T(sim), sim.Period, "test", "test", new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Cash, 2_000_000_00), new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.GiftsFromFounder, -2_000_000_00));
+            sim.AdvanceTo(T(sim) + 3600);
+            Sim.Core.Town.PoliticsState p = sim.State.Township.Politics;
+            void Set(string name, object value) { typeof(Sim.Core.Town.PoliticsState).GetProperty(name).GetSetMethod(true).Invoke(p, new[] { value }); }
+            Set("Conflict", 72); Set("TermScandals", 1); Set("ScandalUnseen", true); Set("ScandalScore", 72); Set("ScandalInquiry", true); Set("HoldNextGrant", true);
+            Sim.Core.Town.TownLifeRules.State(sim).Read = true;
+            Sim.Core.Town.TownLifeRules.State(sim).Approval = Fixed.FromInt(55);
+            sim.DrainEvents();
+            return sim;
+        }
+
         public static IEnumerable<Simulation> All()
         {
             yield return Firm();
+            yield return Tenders();
             yield return RiceMill();
             yield return Estate();
             yield return Rich();

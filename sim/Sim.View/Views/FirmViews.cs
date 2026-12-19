@@ -14,7 +14,7 @@ namespace Sim.View.Views
     {
         public const string Why = "firm";
 
-        public const int Pool = 1, Mine = 2, Theirs = 3, Outside = 4, LastMine = 5, LastTheirs = 6, LastOutside = 7, Crew = 8, Size = 9,
+        public const int Pool = 1, Mine = 2, Theirs = 3, Outside = 4, LastMine = 5, LastTheirs = 6, LastOutside = 7, Crew = 8, Size = 9, Council = 10, LastCouncil = 11,
             RateOwn = 30, RateBuilders = 31, RateOutside = 32, Speed = 33, Plot = 34, SizeRow = 35;
 
         /// <summary>"Small: 6 workers, 240 mason-days a season".</summary>
@@ -69,11 +69,13 @@ namespace Sim.View.Views
             vm.Lines.Add(LineVm.Header(s.Get("firm.thisSeason")));
             vm.Lines.Add(new LineVm(s.Get("firm.own"), DaysCoins(ctx, f.Days[FirmState.Own], f.Earned[FirmState.Own]), Why, id + Mine) { Icon = "coin" });
             vm.Lines.Add(new LineVm(s.Get("firm.theirs"), DaysCoins(ctx, f.Days[FirmState.Builders], f.Earned[FirmState.Builders]), Why, id + Theirs) { Icon = "coin" });
+            vm.Lines.Add(new LineVm(s.Get("firm.council"), DaysCoins(ctx, f.Days[FirmState.Council], f.Earned[FirmState.Council]), Why, id + Council) { Icon = "coin" }); // spec 041 §3.8: tenders you won
             long rest = FirmRules.Rate(sim, t.Firm, FirmState.Outside, f.PoolLeft);
             vm.Lines.Add(new LineVm(s.Get("firm.outside"), s.Get("firm.outsideNow", "days", ctx.Fmt.Integer(f.PoolLeft), "coins", ctx.Fmt.Coins(rest)), Why, id + Outside) { Icon = "coin" });
             vm.Lines.Add(LineVm.Header(s.Get("firm.lastSeason")));
             vm.Lines.Add(new LineVm(s.Get("firm.own"), DaysCoins(ctx, f.LastDays[FirmState.Own], f.LastEarned[FirmState.Own]), Why, id + LastMine) { Icon = "coin" });
             vm.Lines.Add(new LineVm(s.Get("firm.theirs"), DaysCoins(ctx, f.LastDays[FirmState.Builders], f.LastEarned[FirmState.Builders]), Why, id + LastTheirs) { Icon = "coin" });
+            vm.Lines.Add(new LineVm(s.Get("firm.council"), DaysCoins(ctx, f.LastDays[FirmState.Council], f.LastEarned[FirmState.Council]), Why, id + LastCouncil) { Icon = "coin" });
             vm.Lines.Add(new LineVm(s.Get("firm.outside"), DaysCoins(ctx, f.LastDays[FirmState.Outside], f.LastEarned[FirmState.Outside]), Why, id + LastOutside) { Icon = "coin" });
         }
 
@@ -147,6 +149,11 @@ namespace Sim.View.Views
                 case LastTheirs:
                     vm = New(ctx, "why.firm.builders.title", b == null ? "" : ctx.Fmt.Coins(row == Theirs ? b.Firm.Earned[FirmState.Builders] : b.Firm.LastEarned[FirmState.Builders]));
                     Text(vm, ctx, "why.firm.builders.text", "rate", ctx.Fmt.Coins(MarketRules.Indexed(sim, f.RateBuilders)));
+                    return vm;
+                case Council:
+                case LastCouncil:
+                    vm = New(ctx, "why.firm.council.title", b == null ? "" : ctx.Fmt.Coins(row == Council ? b.Firm.Earned[FirmState.Council] : b.Firm.LastEarned[FirmState.Council]));
+                    Text(vm, ctx, "why.firm.council.text");
                     return vm;
                 case Outside:
                 case LastOutside:
