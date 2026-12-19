@@ -1488,11 +1488,11 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 **Sprint end checklist**
 
-- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
-- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
-- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
-- [ ] Test checklist with device-only rows marked (when there is a build)
-- [ ] `STATUS.md`, feature files and this file updated
+- [x] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [x] Every test project run (Sim.Core.Tests in the background, 1,280 pass in 57 min; Sim.View.Tests 642; Game.Services.Tests 9); no failure left
+- [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence (ADR 0252)
+- [x] Test checklist with device-only rows marked (`docs/test-checklists/s44-highway-bonds-elections.md`; the device build waits for the end of Phase 4A)
+- [x] `STATUS.md`, feature files and this file updated
 - [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
 
 
@@ -1525,7 +1525,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 44 · 13–19 Jan 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** In progress (started 2026-12-17; the plan check is done, ADR 0245: six gaps closed, option A each)
+- **Status:** Built, reviewed and ready to merge (started 2026-12-17; ended 2026-12-19; pull request open)
 - **Branch:** `sprint/44-highway-bonds-elections` (from `main` after PR #57, `62172d73`)
 - **Goal:** The highway tier (US-309); town bonds for you (US-163); elections and the council mood (US-164); losing, the rival chair and no-confidence (US-310).
 - **Points:** 22
