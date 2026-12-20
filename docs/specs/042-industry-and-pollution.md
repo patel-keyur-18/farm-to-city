@@ -61,6 +61,9 @@ From the Town, on an industrial parcel that is ready (road, power, water; spec 0
 | Overlay | One **Pollution** layer shows the worse of smoke and noise for each acre in five steps (one hue); a tap on an acre lists every source reaching it, which effect it has there and by how much; the buffer rule's refusal ("No: this acre touches homes") names the source | |
 | Starting values | Reach, smoke (land value, health), noise (land value, happiness points): kiln 150 m (0.04, 0.03; 0.02, 1); generator 250 m (0.06, 0.05; 0.03, 1); food plant 300 m (0.06, 0.04; 0.04, 1); rice and oil mill 150 m (0.01, 0.01; 0.03, 1); truck depot 200 m (0.01, 0.01; 0.03, 1); construction yard 120 m (0; 0.03, 1) | economy model tunes |
 | Where counted | Every acre in reach, yours or not; the homes counted are houses standing (yours, builders', the old village's, hands' huts) | |
+| While open (G15) | A source pollutes while it stands **open**: a kiln or plant that is closed, unbuilt or shut for the Monsoon, or a generator the grid has replaced, takes nothing from its acres; it is not read from its work that day | |
+| The old sources (G19) | The bands apply to every source, the kiln's and generator's too; spec 025's values are their **centre** values (an acre far from the kiln loses less than today's flat figure, about half over the whole footprint); the caps stay; the old tests take new numbers and the balance pass re-checks the kiln | |
+| Overlay layer (G17) | **Pollution** is a layer of its own in the chooser; the smoke hatch inside Coverage is removed, so Coverage is about services only; the layer is locked until the first source stands; a tap card lists each source reaching the acre with its smoke and noise there and whether the limits halve it | |
 | Why | Each figure has a *Why?* in words: the sources, the band, the cap | |
 
 ### 3.4 The pollution limits policy (G4, US-312)
@@ -71,9 +74,9 @@ The sixth policy, after spec 022's five (meals, subsidy, grant, minimum wage, re
 | --- | --- | --- |
 | Effect | Every source's smoke and noise (§3.3) are cut to **50%** | 0.5 |
 | Cost to the town | An **inspector**, a line in the Policies department | 2,000 a season |
-| Cost to industry | Each of **your** polluting businesses pays a **compliance cost** of **5%** of its season's sales (filters, a monitor), a line in its own books | 5% |
+| Cost to industry | Each of **your** polluting businesses (kiln, food plant, rice and oil mill, truck depot, construction yard) pays a **compliance cost** of **5%** of its season's sales (filters, a monitor), taken at each close from its own cash (overdraft allowed, a firm never closed by it) as the new expense line **Compliance** in its own books (G16; a new account, save schema 36); none when it sold nothing | 5% |
 | Firms leaving | None in Phase 4A: the only industrial firms are yours, and a policy never closes them. The policy's sheet says so ("no outside factory has opened yet"); outside factories bring it with the City | |
-| Shown | The policy's sheet: what it saves (the homes' health and the land value kept, in words and coins) against what it costs you (compliance, the inspector); a *Why?* on each | |
+| Shown | The policy's sheet: what it saves (the land value kept on the acres you own near a source, and the homes spared a health loss, in words and coins) against what it costs (the inspector, and your compliance listed by business); a *Why?* on each; worked out live from today's sources; with no source standing it says "No factory has opened yet. Nothing to limit." and warns that adopting it would only cost money (G18) | |
 
 ### 3.5 The next steps of the three ladders (G5, US-315, US-330)
 
@@ -195,8 +198,13 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G12 The grid on an estate plot | A: the plant needs the town's grid on any plot, the estate's included; a new plot need |
 | G13 The pictures | A: a new Blender model in `real_business.py`; the medium plant shown to the owner before the other five and the four icons |
 | G14 How much it can buy and make | A: bought input a day limited per line to the region's daily trade volume (potato 3 t, maize 2 t, fruit 0.8 t, milk 500 L); your own crop is not limited by it; T4 tunes the prices so a small hired plant lands in its band |
+| G15 Sprint 45 plan check, US-312 (2026-12-20, ADR 0259) When a source pollutes | A: while it is open (standing and working-season), not by the day's output |
+| G16 Compliance cost | A: 5% of each polluting business's season sales, at the close from its own cash, a new expense account *Compliance*, overdraft allowed, never closes a firm |
+| G17 The map | A: a Pollution layer of its own (worse of smoke and noise, five steps, one hue), the hatch removed from Coverage, a tap card per source, locked until the first source |
+| G18 The policy's sheet | A: the saving (land value kept, homes spared) and the cost (inspector, compliance by business) as two lines each with a *Why?*, live; a warning when no source stands |
+| G19 Bands for the old sources | A: the bands apply to every source; the kiln's and generator's values become centre values; their tests and the balance re-checked |
 
-**Open:** none. Approved by the owner (2026-12-13); G8 to G14 added at Sprint 45's plan check (2026-12-20).
+**Open:** none. Approved by the owner (2026-12-13); G8 to G19 added at Sprint 45's plan checks (2026-12-20).
 
 ## 11. Cut first
 
