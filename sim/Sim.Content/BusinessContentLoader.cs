@@ -70,7 +70,7 @@ namespace Sim.Content
                 JObject t = Object(tokens[i], p);
                 OnlyFields(t, p, "id", "nameKey", "era", "building", "equipment", "buildHours", "worker", "workerSkill", "wage", "kgPerHour", "powerPerKg", "repairsShare",
                     "openHour", "closeHour", "fee", "ownPerDay", "input", "outputs", "recipes", "shops", "takesMilk", "neighbourMilkPremium",
-                    "use", "needs", "kind", "pitchBuilding", "capacityPerHour", "goods", "cup", "good", "kiln", "tuition", "meals", "crew", "millTrade", "firm", "truck", "bus", "headless");
+                    "use", "needs", "kind", "pitchBuilding", "capacityPerHour", "goods", "cup", "good", "kiln", "tuition", "meals", "crew", "millTrade", "plant", "firm", "truck", "bus", "headless");
                 var x = new BusinessTypeDef { Id = UniqueId(t, p, types.ConvertAll(y => y.Id)), NameKey = String(Required(t, p, "nameKey"), p + ".nameKey") };
                 string era = String(Required(t, p, "era"), p + ".era");
                 x.Era = -1;
@@ -85,8 +85,8 @@ namespace Sim.Content
                 if (t["needs"] != null)
                     foreach (JToken n in Array(t["needs"], p + ".needs"))
                     {
-                        int need = System.Array.IndexOf(new[] { "road", "power", "water" }, String(n, p + ".needs"));
-                        if (need < 0) throw new ContentException(p + ".needs", "expected road, power or water");
+                        int need = System.Array.IndexOf(new[] { "road", "power", "water", "grid" }, String(n, p + ".needs"));
+                        if (need < 0) throw new ContentException(p + ".needs", "expected road, power, water or grid");
                         x.Needs |= 1 << need;
                     }
                 JObject b = Object(Required(t, p, "building"), p + ".building"), q = Object(Required(t, p, "equipment"), p + ".equipment");
@@ -112,6 +112,26 @@ namespace Sim.Content
                     x.OpenHour = BoundedInt(t, p, "openHour", 0, 23);
                     x.CloseHour = BoundedInt(t, p, "closeHour", x.OpenHour + 1, 24);
                     if ((x.CloseHour - x.OpenHour) % x.Tuition.Batches != 0) throw new ContentException(p + ".tuition.batches", "the open hours must split into whole batches");
+                    types.Add(x);
+                    continue;
+                }
+                if (t["plant"] != null)
+                {
+                    if (t["recipes"] != null || t["input"] != null || t["outputs"] != null || t["kind"] != null || t["millTrade"] != null) throw new ContentException(p + ".plant", "the food plant has its lines: no recipes, input, outputs, mill lines or shop kind");
+                    x.Crew = Crew(t, p, x);
+                    x.Plant = Plant(t, p, market);
+                    x.Input = -1;
+                    var made = new List<BusinessOutput>();
+                    foreach (PlantLine l in x.Plant.Lines) made.Add(new BusinessOutput(l.Output, Fixed.One));
+                    x.Outputs = made.AsReadOnly();
+                    x.GramsPerHour = 0;
+                    x.PowerPerKg = Fixed.Zero;
+                    x.RepairsShare = Bounded(t, p, "repairsShare", "0", "1");
+                    x.OpenHour = BoundedInt(t, p, "openHour", 0, 23);
+                    x.CloseHour = BoundedInt(t, p, "closeHour", x.OpenHour + 1, 24);
+                    x.Fee = Fixed.One;
+                    x.OwnPerDay = 0;
+                    x.NeighbourMilkPremium = t["neighbourMilkPremium"] == null ? Fixed.Zero : Bounded(t, p, "neighbourMilkPremium", "0", "100");
                     types.Add(x);
                     continue;
                 }
@@ -318,6 +338,35 @@ namespace Sim.Content
                 Speed = BoundedInt(f, fp, "speed", 1, 10),
                 UsualBuildersPercent = BoundedInt(f, fp, "usualBuildersPercent", 0, 100),
             };
+        }
+
+        private static PlantDef Plant(JObject t, string p, MarketDefs market)
+        {
+            string pp = p + ".plant";
+            JObject m = Object(t["plant"], pp);
+            OnlyFields(m, pp, "wholesaleShare", "commission", "lines");
+            var lines = new List<PlantLine>();
+            List<JToken> list = NonEmptyArray(m, pp, "lines");
+            for (int i = 0; i < list.Count; i++)
+            {
+                string lp = Index(pp + ".lines", i);
+                JObject l = Object(list[i], lp);
+                OnlyFields(l, lp, "inputs", "output", "yield", "powerPerKg", "valleyKg", "neighbours", "ownKg");
+                var inputs = new List<int>();
+                foreach (JToken g in NonEmptyArray(l, lp, "inputs"))
+                {
+                    int good = market.IndexOf(String(g, lp + ".inputs"));
+                    if (good < 0) throw new ContentException(lp + ".inputs", "unknown good '" + String(g, lp + ".inputs") + "'");
+                    inputs.Add(good);
+                }
+                lines.Add(new PlantLine
+                {
+                    Inputs = inputs.AsReadOnly(), Output = Good(market, l, lp, "output"), Yield = Bounded(l, lp, "yield", "0.01", "1"), PowerPerKg = Bounded(l, lp, "powerPerKg", "0", "100"),
+                    ValleyGrams = (Bounded(l, lp, "valleyKg", "0", "1000000") * Fixed.FromInt(1000)).RoundToLong(), Neighbours = l["neighbours"] != null && (bool)l["neighbours"],
+                    DefaultOwnGrams = l["ownKg"] == null ? 0 : (Bounded(l, lp, "ownKg", "0", "100000") * Fixed.FromInt(1000)).RoundToLong(),
+                });
+            }
+            return new PlantDef { Lines = lines.AsReadOnly(), WholesaleShare = Bounded(m, pp, "wholesaleShare", "0.5", "1"), Commission = Bounded(m, pp, "commission", "0", "0.2") };
         }
 
         private static MillTradeDef MillTrade(JObject t, string p, MarketDefs market)

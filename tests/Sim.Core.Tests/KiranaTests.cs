@@ -52,12 +52,12 @@ namespace Sim.Core.Tests
         {
             Simulation sim = Town(0, out Business.Business shop, staff: false);
             BusinessTypeDef t = BusinessRules.TypeOf(sim, shop);
-            Assert.That((t.Kind, t.IsShop, t.BuildingValue, t.EquipmentValue, t.Wage, t.OpenHour, t.CloseHour, t.Goods.Count), Is.EqualTo((ShopKind.Grocery, true, 20_000L * Coin, 8_000L * Coin, 12_000L * Coin, 7, 21, 8)));
+            Assert.That((t.Kind, t.IsShop, t.BuildingValue, t.EquipmentValue, t.Wage, t.OpenHour, t.CloseHour, t.Goods.Count), Is.EqualTo((ShopKind.Grocery, true, 20_000L * Coin, 8_000L * Coin, 12_000L * Coin, 7, 21, 11)));
             Fixed total = Fixed.Zero;
             foreach (var kv in ShopRules.Defs(sim).GroceryShares) total += kv.Value;
             Assert.That(total > Fixed.FromRatio(999, 1000) && total < Fixed.FromRatio(1001, 1000), Is.True, "the staples' shares add up to 1");
             Assert.That(ShopRules.Defs(sim).Rivals.Any(r => r.Id == "grocer_staples" && r.Kind == ShopKind.Grocery && r.Reacts), Is.True, "the village grocer's staples");
-            Assert.Throws<Sim.Content.ContentException>(() => Game((f, j) => f == "shops.json" ? j.Replace("\"rice_milled\": 0.25", "\"rice_milled\": 0.30") : j), "shares must add up to 1");
+            Assert.Throws<Sim.Content.ContentException>(() => Game((f, j) => f == "shops.json" ? j.Replace("\"rice_milled\": 0.22", "\"rice_milled\": 0.30") : j), "shares must add up to 1");
             Assert.Throws<Sim.Content.ContentException>(() => Game((f, j) => f == "shops.json" ? j.Replace("\"kind\": \"grocery\", \"place\"", "\"kind\": \"cheese\", \"place\"") : j), "an unknown kind");
             Assert.Throws<Sim.Content.ContentException>(() => Game((f, j) => f == "shops.json" ? j.Replace("\"limits\": [500, 1000, 2000]", "\"limits\": [1000, 500]") : j), "limits go up");
         }
@@ -70,7 +70,7 @@ namespace Sim.Core.Tests
             int atta = sim.Config.Game.Market.IndexOf("atta"), ghee = sim.Config.Game.Market.IndexOf("ghee");
             long all = 0;
             foreach (int g in ShopRules.KindGoods(sim, ShopKind.Grocery)) all += ShopRules.DemandPerDay(sim, ShopKind.Grocery, g, ShopGroup.Village);
-            Assert.That(ShopRules.DemandPerDay(sim, ShopKind.Grocery, atta, ShopGroup.Village) * 100 / all, Is.EqualTo(35).Within(1), "atta is 35% of the groceries");
+            Assert.That(ShopRules.DemandPerDay(sim, ShopKind.Grocery, atta, ShopGroup.Village) * 100 / all, Is.EqualTo(32).Within(1), "atta is 32% of the groceries");
             Assert.That(ShopRules.DemandPerDay(sim, ShopKind.Grocery, ghee, ShopGroup.Village) * 100 / all, Is.EqualTo(5).Within(1), "ghee 5%");
             sim.AdvanceTo(sim.State.Clock.SimTime + 2 * 86400);
             Assert.That(sim.State.Shops.Rivals.Single(r => r.Kind == ShopKind.Grocery).SeasonServed, Is.Zero, "no kirana: the staples serve nobody yet");

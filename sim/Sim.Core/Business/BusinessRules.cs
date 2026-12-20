@@ -141,7 +141,7 @@ namespace Sim.Core.Business
         public static Projection Projected(Simulation sim, BusinessTypeDef t, bool runYourself, long ownPerDay, Fixed fee, long loan = 0, long[] mix = null, int pitch = -1, int tile = -1, int size = 0)
         {
             // An industrial business (spec 036 §3.4) pays its plot's rent and its haulage (spec 039 §3.4): the plan counts both, as the books will.
-            bool industrial = t.IsMillTrade || t.IsFirm || t.IsTruck || t.IsKiln;
+            bool industrial = t.IsMillTrade || t.IsPlant || t.IsFirm || t.IsTruck || t.IsKiln;
             int picked = tile;
             if (industrial && tile < 0) tile = Town.LandUseRules.PlanPlot(sim); // before a plot is picked: an estate plot and its road, once the estate is open
             Projection p = ByKind(sim, t, runYourself, ownPerDay, fee, loan, mix, pitch, tile, size);
@@ -149,7 +149,7 @@ namespace Sim.Core.Business
             {
                 p.Rent = Town.LandUseRules.PlanRent(sim, picked);
                 int site = tile >= 0 ? tile : PlanTile(sim, true); // no estate yet: your free acre with the best road
-                long grams = t.IsMillTrade ? p.OwnGrams : t.IsKiln ? p.OwnGrams * (HaulageRules.Def(sim)?.BrickGrams ?? 0)
+                long grams = t.IsMillTrade || t.IsPlant ? p.OwnGrams : t.IsKiln ? p.OwnGrams * (HaulageRules.Def(sim)?.BrickGrams ?? 0)
                     : t.IsFirm && HaulageRules.On(sim) ? (p.OwnGrams + p.AreaGrams) * Money.QuantityFor(HaulageRules.Def(sim).PerMasonDay, HaulageRules.Def(sim).RatePerKg, 1000) : 0;
                 p.Haulage = site < 0 ? 0 : HaulageRules.HiredCost(sim, site, grams);
                 p.Costs += p.Rent + p.Haulage;
@@ -166,6 +166,7 @@ namespace Sim.Core.Business
             if (t.IsShop) return ShopRules.Projected(sim, t, runYourself, loan, pitch, tile);
             if (t.IsKiln) return KilnRules.Projected(sim, t, runYourself, loan);
             if (t.IsMillTrade) return MillTradeRules.Projected(sim, t, runYourself, loan, size);
+            if (t.IsPlant) return PlantRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsFirm) return FirmRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsTruck) return TruckRules.Projected(sim, t, runYourself, loan, size, tile);
             if (t.IsTuition) return TuitionRules.Projected(sim, t, runYourself, loan);
@@ -281,6 +282,9 @@ namespace Sim.Core.Business
             for (int k = 1; k < kinds.Count; k++) if (Livestock.LivestockRules.MilkPrice(sim, k) > Livestock.LivestockRules.MilkPrice(sim, best)) best = k;
             return best;
         }
+
+        /// <summary>The good the neighbours sell (buffalo milk).</summary>
+        public static int NeighbourMilkGood(Simulation sim) { return sim.Config.Game.Market.IndexOf("milk_" + sim.Config.Game.Livestock.Animals[NeighbourMilkKind(sim)].Id); }
 
         /// <summary>A litre of neighbours' milk: the co-op's price that morning and the dairy's premium (§3.9b).</summary>
         public static Fixed NeighbourMilkPrice(Simulation sim, BusinessTypeDef t)
@@ -509,6 +513,11 @@ namespace Sim.Core.Business
             if (t.IsBus) b.Bus = new BusState { Fare = t.Bus.DefaultFare, Roads = BusRules.DefaultRoads(sim, (int)t.Crew.Sizes[size].Capacity) };
             if (t.Crew != null)
                 b.Crewed = new CrewState { Size = size, Share = t.MillTrade?.DefaultShare ?? 0, ShareToday = t.MillTrade?.DefaultShare ?? 0, OwnSecondPerDay = ownPerDay };
+            if (t.IsPlant)
+            {
+                b.Plant = new PlantState(t.Plant.Lines.Count);
+                for (int i = 0; i < t.Plant.Lines.Count; i++) b.Plant.Own[i] = b.Plant.NextOwn[i] = t.Plant.Lines[i].DefaultOwnGrams;
+            }
             if (first != null) ExitRules.StartAs(b, first); // its settings start as the first one's, its books and its manager its own
             s.Businesses.Add(b);
             if (financing != null) b.LoanId = CreditSystem.Create(sim, lender, loan, financing.TermSeasons, b.Id).Id; // to the business, your guarantee (§3.8)
@@ -672,6 +681,11 @@ namespace Sim.Core.Business
                         MillTradeRules.Settle(sim, b, TypeOf(sim, b));
                         BusinessBooks.Sweep(sim, b);
                     }
+                    if (TypeOf(sim, b).IsPlant && MarketRules.HourOfDay(sim) == TypeOf(sim, b).CloseHour) // 19:00: the plant's day settles
+                    {
+                        PlantRules.Settle(sim, b, TypeOf(sim, b));
+                        BusinessBooks.Sweep(sim, b);
+                    }
                 }
             BusRules.Hourly(sim); // the bus company's day ends at its close
             TruckRules.Hourly(sim); // the truck company's day ends at its close, after every business's hour (your own loads came first)
@@ -777,6 +791,12 @@ namespace Sim.Core.Business
             if (t.IsMillTrade)
             {
                 MillTradeRules.Work(sim, b, t, hour);
+                BusinessBooks.Sweep(sim, b);
+                return;
+            }
+            if (t.IsPlant)
+            {
+                PlantRules.Work(sim, b, t, hour);
                 BusinessBooks.Sweep(sim, b);
                 return;
             }
@@ -1122,14 +1142,14 @@ namespace Sim.Core.Business
         {
             if (b.Status != BusinessStatus.Open || b.Stock[good] <= 0) return 0;
             BusinessTypeDef t = TypeOf(sim, b);
-            if (t.IsShop || t.ByRecipe || t.IsKiln || t.IsTuition || (t.Crew != null && !t.IsMillTrade)) return 0;
+            if (t.IsShop || t.ByRecipe || t.IsKiln || t.IsTuition || (t.Crew != null && !t.IsMillTrade && !t.IsPlant)) return 0;
             bool makes = false;
             foreach (BusinessOutput o in t.Outputs) if (o.Good == good) makes = true;
             if (!makes) return 0;
             string id = sim.Config.Game.Market.Goods[good].Id;
             if (!Defs(sim).VillageGoods.Contains(id)) return 0;
             // The rice and oil mill sells to a wholesaler at 18:00, not to the trader: nothing is held for him.
-            long reserve = t.IsMillTrade ? 0 : MarketRules.TraderBuys(sim) ? MarketRules.TraderCapacityLeft(sim, good) : sim.Config.Game.Market.Region.TraderBuyPerDay(good);
+            long reserve = t.IsMillTrade || t.IsPlant ? 0 : MarketRules.TraderBuys(sim) ? MarketRules.TraderCapacityLeft(sim, good) : sim.Config.Game.Market.Region.TraderBuyPerDay(good);
             reserve += ShopRules.YourShopsNeed(sim, good); // your kirana and kitchen come before the village (spec 028 §3.10)
             foreach (Business to in sim.State.Businesses.Businesses)
                 if (to != b && to.Status == BusinessStatus.Open) reserve += System.Math.Max(0, NeedOf(sim, to, good));
@@ -1187,8 +1207,9 @@ namespace Sim.Core.Business
             order.AddRange(sim.State.Businesses.Businesses.FindAll(x => !TypeOf(sim, x).IsShop));
             foreach (Business b in order)
             {
-                if (b.Status != BusinessStatus.Open || !TypeOf(sim, b).TakesMilk || !Staffed(sim, b)) continue; // nobody to work it today: the co-op takes it
-                long room = b.OwnPerDay;
+                BusinessTypeDef mt = TypeOf(sim, b);
+                if (b.Status != BusinessStatus.Open || !(mt.TakesMilk || mt.IsPlant) || !Staffed(sim, b)) continue; // nobody to work it today: the co-op takes it
+                long room = mt.IsPlant ? PlantMilkOwn(sim, b) : b.OwnPerDay;
                 for (int k = 0; k < kinds.Count; k++)
                 {
                     int good = sim.Config.Game.Market.IndexOf("milk_" + kinds[k].Id);
@@ -1208,9 +1229,18 @@ namespace Sim.Core.Business
                     taken[k] += q;
                     room -= q;
                 }
-                if (b.BuyFromMarket && room > 0) Neighbours(sim, b, room);
+                if (!mt.IsPlant && b.BuyFromMarket && room > 0) Neighbours(sim, b, room);
             }
             return taken;
+        }
+
+        /// <summary>Your own milk a day the plant takes at the milking (spec 042 §3.1): its milk line's setting while the line is on, millilitres (the line's <c>Own</c>).</summary>
+        private static long PlantMilkOwn(Simulation sim, Business b)
+        {
+            PlantDef d = TypeOf(sim, b).Plant;
+            for (int i = 0; i < d.Lines.Count; i++)
+                if (d.Lines[i].Neighbours && b.Plant.NextOn[i]) return b.Plant.NextOwn[i];
+            return 0;
         }
 
         /// <summary>Neighbours' milk to fill the day's amount (§3.9b), at the co-op's price and the premium, as far as its cash goes.</summary>

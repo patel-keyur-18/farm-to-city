@@ -415,6 +415,9 @@ namespace Sim.Core.Business
         /// <summary>A crewed business's size, crew and day (spec 038, save schema 31), or null.</summary>
         public CrewState Crewed { get; internal set; }
 
+        /// <summary>The food plant's lines and day (spec 042 §3.1, schema 36), or null.</summary>
+        public PlantState Plant { get; internal set; }
+
         /// <summary>The construction firm's pool and season (spec 038 §3.4), or null.</summary>
         public FirmState Firm { get; internal set; }
 
@@ -450,6 +453,7 @@ namespace Sim.Core.Business
             c.Stakes = Stakes.ConvertAll(x => x.Clone());
             c.Pupils = new List<long>(Pupils);
             c.Crewed = Crewed?.Clone();
+            c.Plant = Plant?.Clone();
             c.Firm = Firm?.Clone();
             c.Haul = Haul?.Clone();
             c.Trucks = Trucks?.Clone();
@@ -572,6 +576,11 @@ namespace Sim.Core.Business
             }
             if (h.Hashing ? FeeHeld != 0 : !(h is SaveWriter t34c && t34c.Schema < HaulState.Schema)) // schema 34; hashed once a fee is held
                 h.WriteLong(FeeHeld);
+            if (h.Hashing ? Plant != null : !(h is SaveWriter p36 && p36.Schema < PlantState.Schema)) // schema 36; hashed once a food plant exists
+            {
+                h.WriteBool(Plant != null);
+                Plant?.WriteTo(h);
+            }
         }
 
         internal static Business ReadFrom(SaveReader r)
@@ -682,6 +691,7 @@ namespace Sim.Core.Business
             if (r.Schema >= HaulState.Schema && r.ReadBool()) b.Trucks = TruckState.ReadFrom(r);
                 if (r.Schema >= HaulState.Schema && r.ReadBool()) b.Bus = BusState.ReadFrom(r);
             if (r.Schema >= HaulState.Schema) b.FeeHeld = r.ReadLong();
+            if (r.Schema >= PlantState.Schema && r.ReadBool()) b.Plant = PlantState.ReadFrom(r);
             return b;
         }
     }
