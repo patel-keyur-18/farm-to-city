@@ -59,10 +59,10 @@ namespace Sim.View.Views
                 if (m < lo) lo = m;
                 if (m > hi) hi = m;
             }
-            return lo == hi ? Signed(ctx, lo) : Signed(ctx, lo) + " … " + Signed(ctx, hi);
+            return lo == hi ? Signed(ctx, lo, l.Neighbours) : Signed(ctx, lo) + " … " + Signed(ctx, hi);
         }
 
-        private static string Signed(ViewContext ctx, Fixed v) { return (v >= Fixed.Zero ? "+" : "−") + ctx.Fmt.Decimal1(v >= Fixed.Zero ? v : Fixed.Zero - v) + " " + ctx.Strings.Get("mill.coinsAKg"); }
+        private static string Signed(ViewContext ctx, Fixed v, bool litre = false) { return (v >= Fixed.Zero ? "+" : "−") + ctx.Fmt.Decimal1(v >= Fixed.Zero ? v : Fixed.Zero - v) + " " + ctx.Strings.Get(litre ? "plant.coinsALitre" : "mill.coinsAKg"); }
 
         // ---- before you spend ----
 
@@ -131,7 +131,7 @@ namespace Sim.View.Views
             if (any)
             {
                 long used = d.OwnTotal + d.BoughtTotal;
-                vm.Lines.Add(new LineVm(s.Get("plant.used", "cap", ctx.Fmt.Kg(CrewRules.SizeOf(sim, b).Capacity)), s.Get("plant.usedValue", "kg", ctx.Fmt.Kg(used), "own", ctx.Fmt.Kg(d.OwnTotal), "bought", ctx.Fmt.Kg(d.BoughtTotal)), Why, id + Used) { Icon = "sack" });
+                vm.Lines.Add(new LineVm(s.Get("plant.used", "cap", ctx.Fmt.Kg(CrewRules.SizeOf(sim, b).Capacity)), ctx.Fmt.Kg(used), Why, id + Used) { Icon = "sack", Note = s.Get("plant.usedValue", "own", ctx.Fmt.Kg(d.OwnTotal), "bought", ctx.Fmt.Kg(d.BoughtTotal)) });
                 var made = new List<string>();
                 for (int i = 0; i < m.Lines.Count; i++) if (d.Made[i] > 0) made.Add(sim.Config.Game.Market.Goods[m.Lines[i].Output].Id == "packed_milk" ? ctx.Fmt.Litres(d.Made[i]) + " " + s.Get(sim.Config.Game.Market.Goods[m.Lines[i].Output].NameKey).ToLowerInvariant() : ctx.Fmt.Kg(d.Made[i]) + " " + s.Get(sim.Config.Game.Market.Goods[m.Lines[i].Output].NameKey).ToLowerInvariant());
                 vm.Lines.Add(new LineVm(s.Get("plant.made"), string.Join(" · ", made), Why, id + Made) { Icon = sim.Config.Game.Market.Goods[m.Lines[0].Output].Id });
@@ -140,7 +140,7 @@ namespace Sim.View.Views
                 vm.Lines.Add(new LineVm(s.Get("mill.margin"), s.Get(left >= 0 ? "mill.plus" : "mill.minus", "amount", ctx.Fmt.Coins(System.Math.Abs(left))), Why, id + Margin) { Icon = "coin", NoteTone = left >= 0 ? Tone.Good : Tone.Warn });
                 var kept = new List<string>();
                 for (int i = 0; i < m.Lines.Count; i++) if (b.Stock[m.Lines[i].Output] > 0) kept.Add(Amount(ctx, m.Lines[i], b.Stock[m.Lines[i].Output]) + " " + s.Get(sim.Config.Game.Market.Goods[m.Lines[i].Output].NameKey).ToLowerInvariant());
-                if (kept.Count > 0) vm.Lines.Add(new LineVm(s.Get("plant.kept"), string.Join(" · ", kept), Why, id + Kept) { Icon = sim.Config.Game.Market.Goods[m.Lines[1].Output].Id });
+                if (kept.Count > 0) vm.Lines.Add(new LineVm(s.Get("plant.kept"), null, Why, id + Kept) { Icon = sim.Config.Game.Market.Goods[m.Lines[1].Output].Id, Note = string.Join(" · ", kept) });
             }
             vm.Lines.Add(LineVm.Header(s.Get("plant.lines")));
             for (int i = 0; i < m.Lines.Count; i++)
@@ -149,7 +149,7 @@ namespace Sim.View.Views
                 PlantLine l = m.Lines[i];
                 bool on = p.NextOn[i];
                 var row = new LineVm(LineName(ctx, l), s.Get(on ? "plant.on" : "plant.off"), Why, (b.Id * 10L + i) * 100 + LineRow) { Icon = sim.Config.Game.Market.Goods[l.Output].Id };
-                row.Note = s.Get("plant.lineNote", "own", OwnText(ctx, l, p.NextOwn[i]), "valley", Amount(ctx, l, l.ValleyGrams), "margin", MarginText(ctx, t, i, b.Id));
+                row.Note = s.Get("plant.lineNote", "own", OwnText(ctx, l, p.NextOwn[i]).ToLowerInvariant(), "valley", Amount(ctx, l, l.ValleyGrams), "margin", MarginText(ctx, t, i, b.Id));
                 if (b.Status == BusinessStatus.Open) row.Action = ActionVm.Open("line:" + i, s.Get("plant.set"), new SheetRequest(LineKind, b.Id, i.ToString()));
                 vm.Lines.Add(row);
             }

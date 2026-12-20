@@ -69,7 +69,7 @@ namespace Sim.View.Tests
             var rows = vm.Lines.Skip(lines + 1).Take(4).ToList();
             Assert.That(rows.Select(r => r.Label), Is.EqualTo(new[] { "Chips from potato", "Cornflakes from maize", "Fruit pulp from fruit", "Packed milk from milk" }));
             Assert.That(rows.All(r => r.Action != null && r.Action.Label == "Set" && r.Action.Opens.HasValue && r.Action.Opens.Value.Kind == PlantSheets.LineKind), Is.True);
-            Assert.That(rows[0].Note, Does.Contain("Your crop 500 kg a day").And.Contain("the valley up to 3,000 kg"));
+            Assert.That(rows[0].Note, Does.Contain("Your crop: 500 kg a day").And.Contain("the valley up to 3,000 kg"));
             Assert.That(vm.Lines.Any(l => l.Label == "Made"), Is.True, "yesterday's settlement shows");
             Words(ctx, vm);
         }
