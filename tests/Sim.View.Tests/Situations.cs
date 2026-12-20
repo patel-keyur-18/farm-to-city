@@ -705,9 +705,28 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>The Town with the grid built and a small food plant open, a head hired and two days settled (spec 042, US-162).</summary>
+        public static Simulation Plant()
+        {
+            Simulation sim = ViewKit.NewGame(landUses: true, options: new SimOptions { DevCommandsEnabled = true });
+            for (int i = 0; i < 4; i++) Ok(sim, new DebugNextEra());
+            SetCash(sim, 5_000_000_00);
+            var ts = sim.State.Township;
+            typeof(Sim.Core.Town.TownshipState).GetProperty("UtilitiesBuilt").GetSetMethod(true).Invoke(ts, new object[] { ts.UtilitiesBuilt | (1 << Sim.Core.Definitions.UtilityDef.Grid) });
+            Ok(sim, new BuyEstatePlot(T(sim), "est1"));
+            Ok(sim, new FoundBusiness(T(sim), "food_plant", sim.Config.Game.Map.Parcels[sim.Config.Game.Map.IndexOfParcel("est1")].Tiles[0], 4_000_000_00, false));
+            Sim.Core.Business.Business b = sim.State.Businesses.Businesses.Last();
+            Hire(sim);
+            sim.AdvanceTo(b.ReadyAt + 3600);
+            for (int day = 0; day < 10 && b.Plant.Last.OwnTotal + b.Plant.Last.BoughtTotal == 0; day++) sim.AdvanceTo((T(sim) / 86_400 + 1) * 86_400 + 19 * 3600 + 60); // a day the town's events shut it settles nothing
+            sim.DrainEvents();
+            return sim;
+        }
+
         public static IEnumerable<Simulation> All()
         {
             yield return Firm();
+            yield return Plant();
             yield return Tenders();
             yield return Council();
             yield return RiceMill();

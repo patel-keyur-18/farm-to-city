@@ -1306,6 +1306,54 @@
    "ppu": 1056
   },
   {
+   "w": 1020,
+   "h": 706,
+   "pivotX": 0.5185,
+   "pivotY": 0.42038,
+   "name": "food_plant_1_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1020,
+   "h": 820,
+   "pivotX": 0.5185,
+   "pivotY": 0.36235,
+   "name": "food_plant_1_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1086,
+   "h": 738,
+   "pivotX": 0.51148,
+   "pivotY": 0.42049,
+   "name": "food_plant_2_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1086,
+   "h": 848,
+   "pivotX": 0.51148,
+   "pivotY": 0.36683,
+   "name": "food_plant_2_s",
+   "ppu": 1056
+  },
+  {
+   "w": 956,
+   "h": 670,
+   "pivotX": 0.52307,
+   "pivotY": 0.42029,
+   "name": "food_plant_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 956,
+   "h": 790,
+   "pivotX": 0.52307,
+   "pivotY": 0.35629,
+   "name": "food_plant_s",
+   "ppu": 1056
+  },
+  {
    "w": 458,
    "h": 426,
    "pivotX": 0.50533,
@@ -2118,6 +2166,14 @@
    "h": 256,
    "pivotX": 0.5,
    "pivotY": 0.5,
+   "name": "icon_good_chips",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
    "name": "icon_good_coriander",
    "look": "material"
   },
@@ -2126,7 +2182,23 @@
    "h": 256,
    "pivotX": 0.5,
    "pivotY": 0.5,
+   "name": "icon_good_cornflakes",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
    "name": "icon_good_curd",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "name": "icon_good_fruit_pulp",
    "look": "material"
   },
   {
@@ -2223,6 +2295,14 @@
    "pivotX": 0.5,
    "pivotY": 0.5,
    "name": "icon_good_okra",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "name": "icon_good_packed_milk",
    "look": "material"
   },
   {
