@@ -20,9 +20,9 @@ namespace Sim.Core.Tests
         private static TreasuryState T(Simulation sim) { return sim.State.Treasury; }
 
         /// <summary>A Town with the construction firm open and staffed, an hour on, and 20,00,000 in the treasury.</summary>
-        internal static Simulation Town(out Business.Business firm)
+        internal static Simulation Town(out Business.Business firm, ulong seed = 1)
         {
-            Simulation sim = Uses.Town();
+            Simulation sim = Uses.Town(seed);
             firm = FirmKit.Open(sim);
             sim.AdvanceTo(Now(sim) + 3600);
             T(sim).Ledger.Post(Now(sim), sim.Period, "ledger.townGift", "test", new Posting(Account.Cash, 2_000_000 * Coin), new Posting(Account.GiftsFromFounder, -2_000_000 * Coin));

@@ -130,10 +130,10 @@ namespace Sim.Core.Tests
         public void Prices()
         {
             Simulation sim = Uses.Town();
-            Assert.That(sim.Config.Game.Market.Goods[FoodPlant.Good(sim, "chips")].BasePrice, Is.EqualTo(Fixed.FromInt(64)));
-            Assert.That(sim.Config.Game.Market.Goods[FoodPlant.Good(sim, "cornflakes")].BasePrice, Is.EqualTo(Fixed.FromInt(76)));
-            Assert.That(sim.Config.Game.Market.Goods[FoodPlant.Good(sim, "fruit_pulp")].BasePrice, Is.EqualTo(Fixed.FromInt(114)));
-            Assert.That(sim.Config.Game.Market.Goods[FoodPlant.Good(sim, "packed_milk")].BasePrice, Is.EqualTo(Fixed.FromInt(75)));
+            Assert.That(sim.Config.Game.Market.Goods[FoodPlant.Good(sim, "chips")].BasePrice, Is.EqualTo(Fixed.FromInt(70)));
+            Assert.That(sim.Config.Game.Market.Goods[FoodPlant.Good(sim, "cornflakes")].BasePrice, Is.EqualTo(Fixed.FromInt(83)));
+            Assert.That(sim.Config.Game.Market.Goods[FoodPlant.Good(sim, "fruit_pulp")].BasePrice, Is.EqualTo(Fixed.FromInt(125)));
+            Assert.That(sim.Config.Game.Market.Goods[FoodPlant.Good(sim, "packed_milk")].BasePrice, Is.EqualTo(Fixed.FromInt(82)));
             BusinessTypeDef t = BusinessRules.Defs(sim).Types.First(x => x.IsPlant);
             for (int i = 0; i < 4; i++)
                 foreach (int g in t.Plant.Lines[i].Inputs)

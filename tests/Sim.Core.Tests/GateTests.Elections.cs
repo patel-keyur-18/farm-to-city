@@ -21,9 +21,32 @@ namespace Sim.Core.Tests
             get { return int.TryParse(Environment.GetEnvironmentVariable("FTC_ELECTION_SEEDS"), out int n) && n > 0 ? n : 60; }
         }
 
-        private sealed class PollRead { public int Share, Approval, Jobs, JobsPercent, House, Business, Fee, Depts, Swing; public PollResult Result; public bool Reached, Polled; }
+        private sealed class PollRead { public int Share, Approval, Jobs, JobsPercent, House, Business, Fee, Depts, Swing, Conflict, Favoured, Bought; public string Why; public long WorthGain, WorthEnd; public PollResult Result; public bool Reached, Polled; }
 
-        private static PollRead FirstPoll(ulong seed)
+        /// <summary>The favour-myself bot (spec 041 AC-13): every 6 hours it commissions each work that raises its own land (the ones with a conflict score), bidding 85% for its own firm.</summary>
+        private static void Favour(Simulation sim, PollRead read)
+        {
+            if (read.Favoured == 0 && read.Bought == 0) // first it buys the acres the water tower will serve (up to 3), so the works raise its own land
+            {
+                UtilityDef tower = UtilityRules.Def(sim, UtilityDef.Tower);
+                MapDef map = sim.Config.Game.Map;
+                var nearest = Enumerable.Range(0, map.Parcels.Count).OrderBy(i => map.Parcels[i].Tiles.Min(t => CoverageRules.Metres(sim, t, tower.Tile))).ThenBy(i => i).ToList();
+                foreach (int i in nearest)
+                {
+                    if (read.Bought >= 3) break;
+                    CommandResult r = sim.Execute(new BuyParcel(sim.State.Clock.SimTime, map.Parcels[i].Id));
+                    if (r.Accepted) { read.Bought++; if (sim.Execute(new WidenTownPlan(sim.State.Clock.SimTime, map.Parcels[i].Id)).Accepted) read.Favoured++; } // and takes it into the town plan (+20 when the parcel is yours)
+                }
+            }
+            foreach (TownWorkDef w in sim.Config.Game.Treasury.Works)
+            {
+                if (ConflictRules.WorkPoints(sim, w.Id) <= 0) continue;
+                CommandResult r = sim.Execute(new CommissionWorks(sim.State.Clock.SimTime, w.Id, tender: 85));
+                if (r.Accepted) read.Favoured++; else read.Why = w.Id + ":" + r.Reason;
+            }
+        }
+
+        private static PollRead FirstPoll(ulong seed, bool favour = false)
         {
             Simulation sim = null;
             Economy.RunBot(LiveTownship(), new TownshipBot(false), 36, seed, s => sim = s);
@@ -33,17 +56,21 @@ namespace Sim.Core.Tests
             sim.AdvanceTo(sim.State.Clock.SimTime + 3600);
             RiceMill.Open(sim, 1);
             Business.Business firm = FirmOnEst2(sim);
+            CashTo(sim, 5_000_000 * Coin); // the same for the fair bot and the favouring one
+            long worth0 = Worth(sim);
             PoliticsState p = sim.State.Township.Politics;
             long end = p.NextPoll + 3600;
             while (sim.State.Clock.SimTime < end && p.Pending == null)
             {
                 sim.AdvanceTo(sim.State.Clock.SimTime + 6 * 3600);
                 sim.State.Township.Events.Effects.Clear();
+                if (favour) Favour(sim, read);
                 foreach (TownPetition t in TownLifeRules.State(sim).Petitions.ToList())
                     if (t.Status == PetitionStatus.Open) sim.Execute(new AnswerPetition(sim.State.Clock.SimTime, t.Id, 4));
             }
             if (p.Pending == null) return read;
             PollRecord r = p.Pending;
+            read.WorthGain = Worth(sim) - worth0; read.WorthEnd = Worth(sim); read.Conflict = ConflictRules.Score(sim);
             read.Polled = true; read.Share = r.Share; read.Approval = r.Approval; read.Jobs = r.Jobs; read.JobsPercent = r.JobsPercent; read.House = r.House; read.Business = r.Business; read.Fee = r.Fee; read.Depts = r.Depts; read.Swing = r.Swing; read.Result = r.Result;
             return read;
         }
@@ -76,5 +103,27 @@ namespace Sim.Core.Tests
             Assert.That(polled.Count, Is.GreaterThan(reads.Count / 2), "most seeds reach a poll");
             Assert.That(lostAtGate / (double)polled.Count, Is.LessThanOrEqualTo(0.15), "a competent town at the Town gate loses at most about 1 poll in 10");
         }
+
+        // AC-13 (spec 041): the favour-myself bot against the fair one on the same seeds: it loses at least as often, its conflict score is higher, and it ends at most 20% richer.
+        [Test, Category("Balance")]
+        public void FavourMyself()
+        {
+            var fair = new List<PollRead>();
+            var favour = new List<PollRead>();
+            for (int i = 0; i < ElectionSeeds; i++) { fair.Add(FirstPoll((ulong)(i + 1))); favour.Add(FirstPoll((ulong)(i + 1), true)); }
+            var pairs = fair.Zip(favour, (a, b) => (a, b)).Where(x => x.a.Polled && x.b.Polled).ToList();
+            ElectionDef d = LiveTownship().Game.Elections;
+            int lostFair = pairs.Count(x => x.a.Result == PollResult.Lost), lostFavour = pairs.Count(x => x.b.Result == PollResult.Lost);
+            double gainFair = pairs.Average(x => x.a.WorthGain / (double)Coin), gainFavour = pairs.Average(x => x.b.WorthGain / (double)Coin);
+            TestContext.Out.WriteLine("FAVOUR pairs " + pairs.Count + ": lost fair " + lostFair + ", favouring " + lostFavour + "; conflict score fair " + pairs.Average(x => x.a.Conflict).ToString("0.0") + ", favouring " + pairs.Average(x => x.b.Conflict).ToString("0.0")
+                + "; works commissioned " + pairs.Average(x => x.b.Favoured).ToString("0.0") + " (acres bought " + pairs.Average(x => x.b.Bought).ToString("0.0") + ", last refusal " + pairs.Select(x => x.b.Why).FirstOrDefault(w => w != null) + ")" + "; worth gained fair " + gainFair.ToString("0") + ", favouring " + gainFavour.ToString("0"));
+            Assert.That(pairs.Count, Is.GreaterThan(ElectionSeeds / 2));
+            Assert.That(lostFavour, Is.GreaterThanOrEqualTo(lostFair), "favouring yourself loses at least as many polls");
+            Assert.That(pairs.Average(x => x.b.Conflict), Is.GreaterThan(pairs.Average(x => x.a.Conflict)), "and builds a conflict score");
+            double endFair = pairs.Average(x => x.a.WorthEnd / (double)Coin), endFavour = pairs.Average(x => x.b.WorthEnd / (double)Coin);
+            TestContext.Out.WriteLine("FAVOUR net worth at the poll: fair " + endFair.ToString("0") + ", favouring " + endFavour.ToString("0") + " (" + ((endFavour / endFair - 1) * 100).ToString("0.0") + "%)");
+            Assert.That(endFavour, Is.LessThanOrEqualTo(endFair * 1.20), "at most 20% richer than a fair bot");
+        }
+
     }
 }

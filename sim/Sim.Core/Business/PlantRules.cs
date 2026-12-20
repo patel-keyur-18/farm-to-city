@@ -128,7 +128,7 @@ namespace Sim.Core.Business
             foreach (int i in order)
             {
                 PlantLine l = m.Lines[i];
-                long q = System.Math.Min(room, l.ValleyGrams);
+                long q = System.Math.Min(room, Valley(l, size));
                 int g = Order(sim, t, i).Find(x => InSeason(sim, x));
                 if (q <= 0 || g < 0 || MarginPerKg(sim, t, i, g, 0) <= Fixed.Zero) continue;
                 room -= q;
@@ -153,6 +153,9 @@ namespace Sim.Core.Business
             };
         }
 
+        /// <summary>The most of an input the valley sends a plant of this size in a day: the region's trade volume, once for a small plant, twice for a medium, three times for a large (spec 042 §3.1, owner 2026-12-20).</summary>
+        public static long Valley(PlantLine l, int size) { return l.ValleyGrams * (size + 1); }
+
         // ---- the settlement ----
 
         /// <summary>19:00: the day's input in, made, sold and paid.</summary>
@@ -173,7 +176,7 @@ namespace Sim.Core.Business
             {
                 PlantLine l = m.Lines[i];
                 if (!s.On[i]) continue;
-                long ownLeft = s.Own[i], boughtLeft = l.ValleyGrams, lineIn = 0, lineValue = 0, heldCost = 0;
+                long ownLeft = s.Own[i], boughtLeft = Valley(l, b.Crewed == null ? 0 : b.Crewed.Size), lineIn = 0, lineValue = 0, heldCost = 0;
                 foreach (int g in Order(sim, t, i))
                 {
                     if (room <= 0) break;

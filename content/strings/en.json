@@ -10727,7 +10727,7 @@
   "why.plant.grid.title": "The grid",
   "why.plant.grid.text": "The grid connection costs {cost} and is built by the treasury from the council hall. Without it no plant can open, and one that has opened stops when the grid does.",
   "why.plant.valley.title": "What the valley sends",
-  "why.plant.valley.text": "The most the plant can buy of an input in a day is what the valley's trade moves: potato 3,000 kg, maize 2,000 kg, fruit 800 kg, neighbours' milk 500 L. A fruit comes only in its own season (mango in summer, guava in the monsoon and winter, banana and papaya all year). Your own crop is not counted against it.",
+  "why.plant.valley.text": "The most a small plant can buy of an input in a day is what the valley's trade moves: potato 3,000 kg, maize 2,000 kg, fruit 800 kg, neighbours' milk 500 L. A medium plant reaches twice as much and a large one three times, a wider catchment. A fruit comes only in its own season (mango in summer, guava in the monsoon and winter, banana and papaya all year). Your own crop is not counted against it.",
   "why.plant.valley.limit": "Today's limit",
   "why.plant.line.title": "A line",
   "why.plant.line.text": "A line takes your own crop by its setting, then the valley's while buying pays. A change counts from the next settlement.",
@@ -10814,5 +10814,6 @@
   "why.pollution.healthPoints": "{n} points of health a season",
   "why.pollution.happinessPoints": "{n} points of happiness",
   "books.sales.food_plant": "Chips, cornflakes, pulp and milk sold",
-  "books.goods.food_plant": "Cost of the input sold"
+  "books.goods.food_plant": "Cost of the input sold",
+  "plant.valleyBySize": "For a small one. A medium draws twice as much and a large one three times: a bigger plant reaches a wider catchment"
 }

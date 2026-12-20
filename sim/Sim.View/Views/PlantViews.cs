@@ -86,7 +86,7 @@ namespace Sim.View.Views
             vm.Lines.Add(LineVm.Header(s.Get("plant.leaves")));
             for (int i = 0; i < m.Lines.Count; i++)
                 vm.Lines.Add(new LineVm(LineName(ctx, m.Lines[i]), MarginText(ctx, t, i, 0), Why, (type * 10L + i) * 100 + MarginsType) { Icon = sim.Config.Game.Market.Goods[m.Lines[i].Output].Id });
-            vm.Lines.Add(new LineVm(s.Get("plant.valley"), ValleyText(ctx, t), Why, type * 100L + ValleyType) { Icon = "wheat" });
+            vm.Lines.Add(new LineVm(s.Get("plant.valley"), ValleyText(ctx, t), Why, type * 100L + ValleyType) { Icon = "wheat", Note = s.Get("plant.valleyBySize") });
             vm.Lines.Add(LineVm.Header(s.Get("mill.chooseSize")));
             for (int z = 0; z < t.Crew.Sizes.Count; z++)
             {
@@ -150,7 +150,7 @@ namespace Sim.View.Views
                 PlantLine l = m.Lines[i];
                 bool on = p.NextOn[i];
                 var row = new LineVm(LineName(ctx, l), s.Get(on ? "plant.on" : "plant.off"), Why, (b.Id * 10L + i) * 100 + LineRow) { Icon = sim.Config.Game.Market.Goods[l.Output].Id };
-                row.Note = s.Get("plant.lineNote", "own", OwnText(ctx, l, p.NextOwn[i]).ToLowerInvariant(), "valley", Amount(ctx, l, l.ValleyGrams), "margin", MarginText(ctx, t, i, b.Id));
+                row.Note = s.Get("plant.lineNote", "own", OwnText(ctx, l, p.NextOwn[i]).ToLowerInvariant(), "valley", Amount(ctx, l, PlantRules.Valley(l, b.Crewed == null ? 0 : b.Crewed.Size)), "margin", MarginText(ctx, t, i, b.Id));
                 if (b.Status == BusinessStatus.Open) row.Action = ActionVm.Open("line:" + i, s.Get("plant.set"), new SheetRequest(LineKind, b.Id, i.ToString()));
                 vm.Lines.Add(row);
             }
@@ -183,7 +183,7 @@ namespace Sim.View.Views
                 vm.Lines.Add(row);
             }
             vm.Lines.Add(LineVm.Header(s.Get("plant.boughtHeader")));
-            vm.Lines.Add(new LineVm(s.Get("plant.valleyToday", "input", InputsName(ctx, l)), s.Get("plant.valleyValue", "limit", Amount(ctx, l, l.ValleyGrams)), Why, (id * 10L + line) * 100 + ValleyLine));
+            vm.Lines.Add(new LineVm(s.Get("plant.valleyToday", "input", InputsName(ctx, l)), s.Get("plant.valleyValue", "limit", Amount(ctx, l, PlantRules.Valley(l, b.Crewed == null ? 0 : b.Crewed.Size))), Why, (id * 10L + line) * 100 + ValleyLine));
             foreach (int g in PlantRules.Order(sim, t, line))
             {
                 if (l.Neighbours && g != BusinessRules.NeighbourMilkGood(sim)) continue;
@@ -310,7 +310,7 @@ namespace Sim.View.Views
                 case ValleyLine:
                     vm = New(ctx, "why.plant.valley.title", "");
                     Text(vm, ctx, "why.plant.valley.text");
-                    if (line >= 0) Row(vm, ctx, "why.plant.valley.limit", Amount(ctx, m.Lines[line], m.Lines[line].ValleyGrams));
+                    if (line >= 0) Row(vm, ctx, "why.plant.valley.limit", Amount(ctx, m.Lines[line], PlantRules.Valley(m.Lines[line], b?.Crewed == null ? 0 : b.Crewed.Size)));
                     return vm;
                 case LineRow:
                     vm = New(ctx, "why.plant.line.title", b?.Plant == null ? "" : s.Get(b.Plant.NextOn[line] ? "plant.on" : "plant.off"));
