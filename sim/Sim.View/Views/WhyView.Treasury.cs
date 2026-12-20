@@ -167,6 +167,29 @@ namespace Sim.View.Views
             return vm;
         }
 
+        /// <summary>The pollution limits' two lines on the Policies tab (spec 042 §3.4, G18): what they keep and what they cost you, from the sources standing.</summary>
+        private static WhyVm WhyPollutionLimits(ViewContext ctx, long id)
+        {
+            var s = ctx.Strings;
+            SmokeRules.LimitsEffect e = SmokeRules.Limits(ctx.Sim);
+            bool saves = id == PolicySheet.Saves;
+            WhyVm vm = New(ctx, saves ? "why.pollutionLimits.savesTitle" : "why.pollutionLimits.costsTitle", saves ? Money(ctx, e.LandKept) : Money(ctx, e.ComplianceTotal));
+            if (saves)
+            {
+                Row(vm, ctx, "why.pollutionLimits.acres", s.Plural("land.acres", e.YourAcres));
+                Row(vm, ctx, "why.pollutionLimits.homes", ctx.Fmt.Integer(e.Homes));
+                Row(vm, ctx, "why.pollutionLimits.cut", ctx.Fmt.Percent(ctx.Sim.Config.Game.Treasury.Policies.PollutionCut));
+                Text(vm, ctx, "why.pollutionLimits.savesText");
+            }
+            else
+            {
+                foreach (var c in e.Compliance) Row(vm, ctx, "why.pollutionLimits.firm", Money(ctx, c.Value), "name", BusinessWords.Name(ctx, Sim.Core.Business.BusinessRules.TypeOf(ctx.Sim, c.Key)));
+                Row(vm, ctx, "why.pollutionLimits.inspector", Money(ctx, e.Inspector));
+                Text(vm, ctx, "why.pollutionLimits.costsText", "share", ctx.Fmt.Percent(ctx.Sim.Config.Game.Treasury.Policies.PollutionCompliance));
+            }
+            return vm;
+        }
+
         /// <summary>What a policy's cost is counted on: pupils, neighbours' acres, residents, or nothing.</summary>
         private static long HowMany(Simulation sim, PolicyId p)
         {

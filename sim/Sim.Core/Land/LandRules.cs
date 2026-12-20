@@ -78,6 +78,9 @@ namespace Sim.Core.Land
         /// </summary>
         public static long TilePrice(Simulation sim, Tile tile) { return TilePrice(sim, tile, Town.LandValueRules.Of(sim, tile.Id)); }
 
+        /// <summary>An acre's price at a land value given (for the views: what the pollution limits would keep).</summary>
+        public static long PriceAt(Simulation sim, Tile tile, Fixed landValue) { return TilePrice(sim, tile, landValue); }
+
         /// <summary>The same at a land value given: what a change would make the acre worth.</summary>
         internal static long TilePrice(Simulation sim, Tile tile, Fixed landValue)
         {

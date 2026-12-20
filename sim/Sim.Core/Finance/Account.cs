@@ -145,6 +145,9 @@ namespace Sim.Core.Finance
         /// <summary>What khata customers never paid, written off at the close (spec 028 §3.10, ADR 0167, schema 24), on the shop's own books.</summary>
         BadDebt = 5845,
 
+        /// <summary>What a polluting business pays at the close while the pollution limits work: filters and a monitor, on its own books (spec 042 §3.4, G16, schema 36).</summary>
+        Compliance = 5850,
+
         /// <summary>A business's tax on its season profit (spec 022 §3.2), on its own books.</summary>
         BusinessTax = 5830,
 
@@ -227,6 +230,7 @@ namespace Sim.Core.Finance
             Account.TownBondReserve, Account.TownLoans, Account.TownBonds, Account.DistrictAdvance, Account.TownInterest, Account.MarketFeeIncome, // spec 040 (save schema 34)
             Account.TerminalFees, // spec 040 §3.5 (save schema 35)
             Account.TownBondsHeld, Account.InterestOnTownBonds, // spec 040 §3.7 (save schema 35)
+            Account.Compliance, // spec 042 §3.4 (save schema 36)
         };
 
         /// <summary>
@@ -260,6 +264,7 @@ namespace Sim.Core.Finance
                 case Account.LandUseFees: return 30;
                 case Account.TownBondReserve: case Account.TownLoans: case Account.TownBonds: case Account.DistrictAdvance: case Account.TownInterest: case Account.MarketFeeIncome: return 34;
                 case Account.TerminalFees: case Account.TownBondsHeld: case Account.InterestOnTownBonds: return 35;
+                case Account.Compliance: return 36;
                 default: return 0;
             }
         }

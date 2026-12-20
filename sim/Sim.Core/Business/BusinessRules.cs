@@ -1310,6 +1310,13 @@ namespace Sim.Core.Business
                     BusinessBooks.Draw(sim, b, repairs, closing);
                     repairs = System.Math.Min(repairs, b.Ledger.Cash);
                     if (repairs > 0) b.Ledger.Post(now, closing, "ledger.repairs", reference, new Posting(Account.Repairs, repairs), new Posting(Account.Cash, -repairs));
+                    long compliance = Town.SmokeRules.Compliance(sim, b); // spec 042 §3.4: the pollution limits' filters and monitor, from its own cash
+                    if (compliance > 0)
+                    {
+                        BusinessBooks.Draw(sim, b, compliance, closing);
+                        compliance = System.Math.Min(compliance, b.Ledger.Cash);
+                        if (compliance > 0) b.Ledger.Post(now, closing, "ledger.compliance", reference, new Posting(Account.Compliance, compliance), new Posting(Account.Cash, -compliance));
+                    }
                     long building = b.Ledger.Balance(Account.Buildings), equipment = b.Ledger.Balance(Account.Equipment);
                     long depreciation = System.Math.Min(building / ShopRules.BuildingLife(t, b.Pitch) + equipment / t.EquipmentLifeSeasons,
                         building + equipment + b.Ledger.Balance(Account.AccumulatedDepreciation));

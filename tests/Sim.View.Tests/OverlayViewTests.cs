@@ -12,7 +12,7 @@ using Sim.View.Views;
 
 namespace Sim.View.Tests
 {
-    /// <summary>US-153 (spec 024 §3.8, AC-11, Preview 6): the overlays change nothing, every acre's number is the sim's, every number has a Why?, the smoke is hatched, crime is grey.</summary>
+    /// <summary>US-153 (spec 024 §3.8, AC-11, Preview 6): the overlays change nothing, every acre's number is the sim's, every number has a Why?, pollution has a layer of its own, crime is grey.</summary>
     public class OverlayViewTests
     {
         private const long Hour = 3600;
@@ -37,13 +37,13 @@ namespace Sim.View.Tests
         }
 
         [Test]
-        public void Chooser_HasSixAndCrimeIsMuted()
+        public void Chooser_HasSevenAndCrimeAndPollutionAreMuted()
         {
             Simulation sim = Situations.Township();
             sim.State.Township.TownLife = new Sim.Core.Town.TownLifeState(); // the town not yet read
             var c = OverlayView.Choices(ViewKit2.Context(sim));
-            Assert.That(c.Select(x => x.Kind), Is.EqualTo(All.Append(OverlayKind.LandUse)));
-            Assert.That(c.Where(x => x.Muted).Select(x => x.Kind), Is.EqualTo(new[] { OverlayKind.Crime }), "before the first reading crime is drawn grey; it still opens, saying it is read at the first close");
+            Assert.That(c.Select(x => x.Kind), Is.EqualTo(All.Append(OverlayKind.LandUse).Append(OverlayKind.Pollution)));
+            Assert.That(c.Where(x => x.Muted).Select(x => x.Kind), Is.EqualTo(new[] { OverlayKind.Crime, OverlayKind.Pollution }), "before the first reading crime is drawn grey, and pollution until a source stands; both still open, saying why");
             Assert.That(c.All(x => x.Name.Length > 0 && x.Sub.Length > 0), Is.True);
         }
 
@@ -158,33 +158,17 @@ namespace Sim.View.Tests
             if (here.Count > 1) Assert.That(OverlayView.Card(ctx, OverlayKind.Happiness, tile).Value, Is.Not.EqualTo("63"), "the mean moves with each household");
         }
 
-        // The smoke hatch (spec 024 §3.8, G7): the footprint of every smoking building, and nothing else.
+        // Coverage is about services only (spec 042 §3.3, G17): the smoke left it for the Pollution layer.
         [Test]
-        public void Smoke_IsTheFootprintOfEverySource()
+        public void Coverage_HasNoSmoke()
         {
             Simulation sim = WithGenerator();
             ViewContext ctx = ViewKit2.Context(sim);
-            OverlayVm cov = OverlayView.Build(ctx, OverlayKind.Coverage);
-            var expect = new System.Collections.Generic.HashSet<int>();
-            foreach (SmokeRules.Source s in SmokeRules.Sources(sim)) foreach (int t in SmokeRules.Footprint(sim, s.Tile, s.Def)) expect.Add(t);
-            Assert.That(expect.Count, Is.GreaterThan(1), "the generator reaches more than its own acre");
-            for (int t = 0; t < cov.Smoke.Length; t++) Assert.That(cov.Smoke[t], Is.EqualTo(expect.Contains(t)), "acre " + t);
-            Assert.That(OverlayView.Build(ctx, OverlayKind.LandValue).Smoke.Any(b => b), Is.False, "only the coverage overlay hatches smoke");
-            int smoky = expect.First(t => OverlayView.IsLand(sim, sim.State.Land.Tiles[t]));
+            Assert.That(OverlayView.Build(ctx, OverlayKind.Coverage).Note, Does.Not.Contain("moke"));
+            int smoky = SmokeRules.Footprint(sim, SmokeRules.Sources(sim)[0].Tile, SmokeRules.Sources(sim)[0].Def).First(t => OverlayView.IsLand(sim, sim.State.Land.Tiles[t]));
             OverlayCardVm card = OverlayView.Card(ctx, OverlayKind.Coverage, smoky);
-            Assert.That(card.Line, Does.Contain("Smoke reaches here"));
-            WhyVm why = WhyView.Build(ctx, card.WhyKey, card.WhyId);
-            Assert.That(why.Rows.Select(r => r.Label), Does.Contain("The smoke"));
-        }
-
-        [Test]
-        public void Smoke_StopsWhenTheGridReplacesTheGenerator()
-        {
-            Simulation sim = WithGenerator();
-            sim.State.Treasury.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Posting(Account.Cash, 3_000_000 * 100L), new Posting(Account.GiftsFromFounder, -3_000_000 * 100L));
-            Assert.That(sim.Execute(new CommissionWorks(sim.State.Clock.SimTime, UtilityRules.Def(sim, UtilityDef.Grid).Work)).Accepted, Is.True);
-            sim.AdvanceTo(sim.State.Clock.SimTime + 6 * Hour);
-            Assert.That(OverlayView.Build(ViewKit2.Context(sim), OverlayKind.Coverage).Smoke.Any(b => b), Is.False);
+            Assert.That(card.Line, Does.Not.Contain("moke"));
+            Assert.That(WhyView.Build(ctx, card.WhyKey, card.WhyId).Rows.Select(r => r.Label), Does.Not.Contain("The smoke"));
         }
 
         [Test]
@@ -208,7 +192,7 @@ namespace Sim.View.Tests
             Simulation sim = WithGenerator();
             ViewContext ctx = ViewKit2.Context(sim);
             int withWhy = 0;
-            foreach (OverlayKind k in All)
+            foreach (OverlayKind k in All.Append(OverlayKind.Pollution))
                 foreach (Tile t in sim.State.Land.Tiles)
                 {
                     OverlayCardVm card = OverlayView.Card(ctx, k, t.Id);

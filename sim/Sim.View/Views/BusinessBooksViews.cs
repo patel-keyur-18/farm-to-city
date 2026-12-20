@@ -20,13 +20,14 @@ namespace Sim.View.Views
             Tax = 22, Before = 23, Owed = 24, // spec 022 §3.2: the business tax, profit before it, tax owed to the town
             Receivable = 25, Payable = 26, // spec 028 §3.1: what customers owe it, what it owes suppliers on terms
             BridgeProfit = 27, BridgeWear = 28, BridgeCustomers = 29, BridgeSuppliers = 30, BridgeStock = 31, BridgeTax = 32, BridgeRunning = 33, BridgeOther = 34, // why cash moved, from profit
-            Marketing = 35, BadDebt = 36; // spec 028 §3.10: a shop's marketing and what khata never paid
+            Marketing = 35, BadDebt = 36, // spec 028 §3.10: a shop's marketing and what khata never paid
+            Compliance = 37; // spec 042 §3.4: the pollution limits' filters and monitor
 
         internal static readonly string[] Names =
         {
             "fees", "sales", "goods", "margin", "wages", "power", "repairs", "depreciation", "interest", "profit",
             "cashStart", "cashIn", "cashOut", "cashEnd", "cash", "stock", "fixed", "debts", "capital", "kept", "worth", "rent", "tax", "before", "owed",
-            "receivable", "payable", "bridgeProfit", "bridgeWear", "bridgeCustomers", "bridgeSuppliers", "bridgeStock", "bridgeTax", "bridgeRunning", "bridgeOther", "marketing", "badDebt",
+            "receivable", "payable", "bridgeProfit", "bridgeWear", "bridgeCustomers", "bridgeSuppliers", "bridgeStock", "bridgeTax", "bridgeRunning", "bridgeOther", "marketing", "badDebt", "compliance",
         };
 
         private static readonly int[] PlanLines = { Fees, Sales, Goods, Wages, Power, Repairs, Depreciation, Interest, Profit };
@@ -80,6 +81,7 @@ namespace Sim.View.Views
                 case Payable: return -r.Balance(Account.TradePayable);
                 case Marketing: return r.Balance(Account.Marketing);
                 case BadDebt: return r.Balance(Account.BadDebt);
+                case Compliance: return r.Balance(Account.Compliance);
                 default: return Total(r, AccountGroup.Assets) - Total(r, AccountGroup.Liabilities);
             }
         }
@@ -131,7 +133,7 @@ namespace Sim.View.Views
             return ctx.Strings.Get(BusinessWords.Key(ctx, "books." + Names[line], t), "good", t.ByRecipe || t.IsKiln || t.IsTuition || t.Input < 0 ? "" : BusinessWords.Good(ctx, t.Input));
         }
 
-        private static bool IsCost(int line) { return line == Goods || line == Tax || (line >= Wages && line <= Interest) || line == CashOut || line == Debts || line == Payable || line == Marketing || line == BadDebt; }
+        private static bool IsCost(int line) { return line == Goods || line == Tax || (line >= Wages && line <= Interest) || line == CashOut || line == Debts || line == Payable || line == Marketing || line == BadDebt || line == Compliance; }
 
         private static string Value(ViewContext ctx, int line, long amount) { return (IsCost(line) && amount != 0 ? "−" : line >= BridgeWear && line <= BridgeTax && amount > 0 ? "+" : "") + ctx.Fmt.Coins(amount); }
 
@@ -156,6 +158,7 @@ namespace Sim.View.Views
             if (Amount(r, Rent) != 0) Add(ctx, vm, b, r, back, Rent);
             if (Amount(r, Marketing) != 0) Add(ctx, vm, b, r, back, Marketing);
             if (Amount(r, BadDebt) != 0) Add(ctx, vm, b, r, back, BadDebt);
+            if (Amount(r, Compliance) != 0) Add(ctx, vm, b, r, back, Compliance);
             foreach (int line in new[] { Power, Repairs, Depreciation })
                 Add(ctx, vm, b, r, back, line);
             if (Amount(r, Interest) != 0) Add(ctx, vm, b, r, back, Interest);

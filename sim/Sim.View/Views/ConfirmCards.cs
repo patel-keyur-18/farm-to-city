@@ -185,8 +185,12 @@ namespace Sim.View.Views
             if (c is PaveRoad || c is RepairRoad) LaneSheet.Guard(ctx, vm, after); // the budget guard: can the town still pay its bills
             if (c is CommissionWorks cb && cb.Borrow != 0) vm.Warning = DebtSheet.Warning(ctx, cb.Lots > 0);
             else if (c is CommissionWorks cw) { if (Sim.Core.Town.HighwayRules.IsWork(sim, cw.WorkId)) vm.Warning = HighwaySheet.Warning(ctx); else if (Sim.Core.Town.LaneRules.OfWork(sim, cw.WorkId) >= 0) LaneSheet.Guard(ctx, vm, after); else if (Sim.Core.Town.UtilityRules.OfWork(sim, cw.WorkId) >= 0) UtilitySheet.Guard(ctx, vm, after, cw.WorkId); else { CivicSheet.Guard(ctx, vm, cw.WorkId); if (Sim.Core.Town.ConstructionRules.On(sim) && Sim.Core.Town.ConstructionRules.Def(sim).KindOfWork(cw.WorkId) != null) vm.Warning = BuildingSheet.Timing(ctx, after, false) + " " + vm.Warning; } }
-            if (c is FoundBusiness kiln && kiln.Pitch < 0 && sim.Config.Game.Businesses.IndexOfType(kiln.TypeId) >= 0 && sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(kiln.TypeId)].IsKiln)
-                vm.Warning = KilnSheet.Smoke(ctx, sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(kiln.TypeId)], kiln.TileId); // US-243: the smoke's footprint, counted
+            if (c is FoundBusiness kiln && kiln.Pitch < 0 && sim.Config.Game.Businesses.IndexOfType(kiln.TypeId) >= 0 && KilnSheet.Source(sim, sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(kiln.TypeId)]) != null)
+            {
+                BusinessTypeDef emitter = sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(kiln.TypeId)];
+                string smoke = KilnSheet.Smoke(ctx, emitter, kiln.TileId); // US-243, US-312: the smoke's and noise's footprint, counted
+                vm.Warning = emitter.IsKiln || string.IsNullOrEmpty(vm.Warning) ? smoke : smoke + " " + vm.Warning;
+            }
             if (c is BuildFamilyHouse bf && Sim.Core.Town.ConstructionRules.On(sim)) vm.Warning = BuildingSheet.Timing(ctx, after, true) + BuildingSheet.KilnSaving(ctx, HouseQuote(sim, bf)); // spec 023 §3.7: the budget guard replaces the generic line for a civic building
             if (c is ZoneParcel zw) vm.Warning = s.Get("confirm.ZoneParcel.warn." + (int)zw.Zone);
             if (c is WidenTownPlan ww) vm.Warning = s.Get(sim.State.Land.Parcels[sim.Config.Game.Map.IndexOfParcel(ww.ParcelId)].Owned ? "confirm.WidenTownPlan.yours" : "confirm.WidenTownPlan.theirs");

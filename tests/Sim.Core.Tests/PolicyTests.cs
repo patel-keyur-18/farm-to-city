@@ -77,6 +77,29 @@ namespace Sim.Core.Tests
             Assert.That(PolicyRules.WageFloor(sim, 1, 30_000 * Coin), Is.GreaterThan(30_000 * Coin), "never below the floor");
         }
 
+        // AC-7 (spec 042 §3.4): the sixth policy costs the town its inspector from the Policies department, starts after its lag, cuts every source's smoke and noise to
+        // half, takes a slot, and waits a season after repeal. Nothing here closes a firm.
+        [Test]
+        public void PollutionLimits()
+        {
+            Simulation sim = Start();
+            Assert.That(PolicyState.Count, Is.EqualTo(6));
+            Assert.That(SmokeRules.Cut(sim), Is.EqualTo(Fixed.One));
+            Enact(sim, PolicyId.Pollution);
+            Assert.That(PolicyRules.Used(sim), Is.EqualTo(1), "it takes one of the three slots");
+            Assert.That(PolicyRules.Cost(sim, PolicyId.Pollution), Is.EqualTo(Market.MarketRules.Indexed(sim, 2_000 * Coin)), "the inspector");
+            Close(sim);
+            Assert.That(PolicyRules.Of(sim, PolicyId.Pollution).Status, Is.EqualTo(PolicyStatus.Active));
+            Assert.That(T(sim).Reports.Last().Rows[(int)Dept.Policies].Paid, Is.EqualTo(PolicyRules.Cost(sim, PolicyId.Pollution)), "a line in the Policies department");
+            Assert.That(SmokeRules.Cut(sim), Is.EqualTo(Fixed.One), "setting up: a close after the first payment");
+            Close(sim);
+            Assert.That(SmokeRules.Cut(sim), Is.EqualTo(Fixed.Parse("0.5")));
+            Ok(sim, new RepealPolicy(sim.State.Clock.SimTime, PolicyId.Pollution));
+            Close(sim);
+            Assert.That(SmokeRules.Cut(sim), Is.EqualTo(Fixed.One), "repealed: smoke and noise at full");
+            Assert.That(Try(sim, new EnactPolicy(sim.State.Clock.SimTime, PolicyId.Pollution)), Is.EqualTo(RejectReason.WaitAfterRepeal), "a season's wait");
+        }
+
         // AC-9 (rent control): a renewal's rise is capped at 3% instead of 10%; nothing else changes.
         [Test]
         public void RentControl()

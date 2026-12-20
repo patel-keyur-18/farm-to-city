@@ -189,7 +189,7 @@ namespace Sim.Core.Definitions
         /// <summary>A repealed policy can be enacted again after this many full seasons.</summary>
         public int ReenactAfterSeasons { get; }
 
-        /// <summary>By policy (meals, subsidy, grant, minimum wage, rent control): the closes after the first payment before the effect starts, and the department that pays.</summary>
+        /// <summary>By policy (meals, subsidy, grant, minimum wage, rent control, pollution limits): the closes after the first payment before the effect starts, and the department that pays.</summary>
         public IReadOnlyList<int> Lag { get; }
         public IReadOnlyList<int> Department { get; }
         public long MealPerPupil { get; }
@@ -207,16 +207,21 @@ namespace Sim.Core.Definitions
         public long InspectorCost { get; }
         public Fixed RentControlCap { get; }
         public long RentOfficerCost { get; }
+        /// <summary>The pollution limits (spec 042 §3.4): every source's smoke and noise are cut to this share; your polluting businesses pay this share of their sales; the town's inspector a season.</summary>
+        public Fixed PollutionCut { get; }
+        public Fixed PollutionCompliance { get; }
+        public long PollutionInspector { get; }
 
         public PolicyDefs(int maxActive, int reenactAfterSeasons, IReadOnlyList<int> lag, IReadOnlyList<int> department, long mealPerPupil, Fixed mealShare, Fixed mealHealth,
             long subsidyPerAcre, Fixed subsidySupply, Fixed subsidyHangover, int subsidyHangoverSeasons, long grantAmount, Fixed grantWasted, Fixed grantNewcomerChance,
-            Fixed minWageAbove, Fixed minWageNewcomerChance, long inspectorCost, Fixed rentControlCap, long rentOfficerCost)
+            Fixed minWageAbove, Fixed minWageNewcomerChance, long inspectorCost, Fixed rentControlCap, long rentOfficerCost, Fixed pollutionCut, Fixed pollutionCompliance, long pollutionInspector)
         {
             MaxActive = maxActive; ReenactAfterSeasons = reenactAfterSeasons; Lag = lag; Department = department;
             MealPerPupil = mealPerPupil; MealShare = mealShare; MealHealth = mealHealth;
             SubsidyPerAcre = subsidyPerAcre; SubsidySupply = subsidySupply; SubsidyHangover = subsidyHangover; SubsidyHangoverSeasons = subsidyHangoverSeasons;
             GrantAmount = grantAmount; GrantWasted = grantWasted; GrantNewcomerChance = grantNewcomerChance;
             MinWageAbove = minWageAbove; MinWageNewcomerChance = minWageNewcomerChance; InspectorCost = inspectorCost; RentControlCap = rentControlCap; RentOfficerCost = rentOfficerCost;
+            PollutionCut = pollutionCut; PollutionCompliance = pollutionCompliance; PollutionInspector = pollutionInspector;
         }
     }
 

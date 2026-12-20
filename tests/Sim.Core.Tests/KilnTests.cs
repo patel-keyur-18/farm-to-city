@@ -165,7 +165,8 @@ namespace Sim.Core.Tests
             Assert.That(ConstructionRules.KilnToday(sim), Is.EqualTo(5_000));
         }
 
-        // ADR 0143: smoke stacks from kilns, but the health it takes from a home is held at the cap (0.08), as land value is.
+        // ADR 0143: smoke stacks from kilns, but the health it takes from a home is held at the cap, as land value is. With the bands (spec 042 §3.3) three
+        // kilns an acre away take 0.054, so the test lowers the cap to 0.04 to see it hold.
         [Test]
         public void Smoke_Health_Is_Capped()
         {
@@ -188,7 +189,9 @@ namespace Sim.Core.Tests
                 made++;
             }
             Assert.That(SmokeRules.Sources(sim).Count, Is.EqualTo(3));
-            Assert.That(SmokeRules.Health(sim, home), Is.EqualTo(Fixed.Parse("0.08")), "three kilns would take 0.09; the cap holds it at 0.08");
+            Assert.That((SmokeRules.Health(sim, home) * Fixed.FromInt(1000)).RoundToLong(), Is.EqualTo(54), "three kilns an acre away, each at 0.6 of 0.03");
+            sim.Config.Game.Township.Smoke.HealthCap = Fixed.Parse("0.04");
+            Assert.That(SmokeRules.Health(sim, home), Is.EqualTo(Fixed.Parse("0.04")), "the cap holds it");
         }
 
         // AC-7: your own build takes bricks from your yard first, at what they cost the kiln: cheaper than the trader's, no profit for the kiln.
@@ -233,10 +236,10 @@ namespace Sim.Core.Tests
             }
             Assert.That(SmokeRules.LandValue(sim, b.TileId, out int n), Is.EqualTo(Fixed.Parse("0.04")));
             Assert.That(n, Is.EqualTo(1));
-            Assert.That(SmokeRules.LandValue(sim, beside, out _), Is.EqualTo(Fixed.Parse("0.04")));
+            Assert.That(SmokeRules.LandValue(sim, beside, out _), Is.EqualTo(Fixed.Parse("0.024")), "100 m of 150 is the middle band: 0.6 of 0.04");
             Assert.That(SmokeRules.LandValue(sim, far, out int none), Is.EqualTo(Fixed.Zero));
             Assert.That(none, Is.EqualTo(0));
-            Assert.That(LandValueRules.Parts(sim, beside).Any(p => p.Key == "smoke" && p.Value == Fixed.Parse("-0.04")), Is.True);
+            Assert.That(LandValueRules.Parts(sim, beside).Any(p => p.Key == "smoke" && p.Value == Fixed.Parse("-0.024")), Is.True);
             Assert.That(LandValueRules.Parts(sim, far).Any(p => p.Key == "smoke"), Is.False);
         }
 
