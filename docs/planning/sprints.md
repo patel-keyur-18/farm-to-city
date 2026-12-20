@@ -1565,7 +1565,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | US-167 | Tenders, the conflict score and scandal | [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md) | 5 | Must | Built, waits for review (ADR 0254) |
 | US-311 | Protests and council votes | [F18.2](features/F18.2-elections-and-council-mood.md) | 3 | Should | Done (ADR 0256) |
 | US-162 | The food processing plant and power need | [F17.3](features/F17.3-industry-and-pollution.md) | 8 | Must | Built, waits for review (ADR 0258) |
-| US-312 | Pollution and noise, pollution limits, the pollution overlay | [F17.3](features/F17.3-industry-and-pollution.md) | 5 | Must | To do |
+| US-312 | Pollution and noise, pollution limits, the pollution overlay | [F17.3](features/F17.3-industry-and-pollution.md) | 5 | Must | Built, waits for review (ADR 0260) |
 
 **Sprint end checklist**
 

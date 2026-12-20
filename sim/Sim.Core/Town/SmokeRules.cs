@@ -211,8 +211,9 @@ namespace Sim.Core.Town
             if (sim.State.Businesses != null)
                 foreach (Business.Business b in sim.State.Businesses.Businesses)
                 {
+                    Definitions.BusinessTypeDef bt = Business.BusinessRules.TypeOf(sim, b);
+                    if (b.Status != Business.BusinessStatus.Open || Def(sim)?.Source(bt.IsKiln ? "kiln" : bt.Id) == null) continue; // yours and polluting, even with nothing sold yet
                     long c = ComplianceEstimate(sim, b);
-                    if (c <= 0) continue;
                     e.Compliance.Add(new KeyValuePair<Business.Business, long>(b, c));
                     e.ComplianceTotal += c;
                 }

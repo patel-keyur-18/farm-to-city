@@ -133,6 +133,9 @@ namespace Sim.View.Views
             return ctx.Strings.Get(BusinessWords.Key(ctx, "books." + Names[line], t), "good", t.ByRecipe || t.IsKiln || t.IsTuition || t.Input < 0 ? "" : BusinessWords.Good(ctx, t.Input));
         }
 
+        /// <summary>A business that sells what it makes and charges no grinding fees: the bakery, dairy, shops, kiln, tuition centre and the food plant.</summary>
+        internal static bool NoFees(BusinessTypeDef t) { return t.ByRecipe || t.IsShop || t.IsKiln || t.IsTuition || t.IsPlant; }
+
         private static bool IsCost(int line) { return line == Goods || line == Tax || (line >= Wages && line <= Interest) || line == CashOut || line == Debts || line == Payable || line == Marketing || line == BadDebt || line == Compliance; }
 
         private static string Value(ViewContext ctx, int line, long amount) { return (IsCost(line) && amount != 0 ? "−" : line >= BridgeWear && line <= BridgeTax && amount > 0 ? "+" : "") + ctx.Fmt.Coins(amount); }
@@ -151,7 +154,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             vm.Lines.Add(LineVm.Header(s.Get(back == 0 ? "books.pnlNow" : "books.pnl")));
             BusinessTypeDef type = BusinessRules.TypeOf(ctx.Sim, b);
-            bool recipe = type.ByRecipe || type.IsShop || type.IsKiln || type.IsTuition; // a bakery, dairy, shop or kiln charges no fees
+            bool recipe = NoFees(type); // a bakery, dairy, shop, kiln or plant charges no fees
             foreach (int line in new[] { Fees, Sales, Goods, Margin })
                 if (line != Fees || !recipe) Add(ctx, vm, b, r, back, line);
             if (Amount(r, Wages) != 0 || b.Worker != WorkerKind.Founder) Add(ctx, vm, b, r, back, Wages);
@@ -232,7 +235,7 @@ namespace Sim.View.Views
                     s.Get("books.pvaSoFar", "n", ctx.Fmt.Integer(full), "of", ctx.Fmt.Integer(BusinessBooks.KeptReports)), "booksPlan", WhyId(b, 0, Profit)));
                 return;
             }
-            bool recipe = BusinessRules.TypeOf(ctx.Sim, b).ByRecipe || BusinessRules.TypeOf(ctx.Sim, b).IsShop || BusinessRules.TypeOf(ctx.Sim, b).IsKiln || BusinessRules.TypeOf(ctx.Sim, b).IsTuition;
+            bool recipe = NoFees(BusinessRules.TypeOf(ctx.Sim, b));
             foreach (int line in PlanLines)
             {
                 if (line == Fees && recipe) continue;
@@ -309,11 +312,11 @@ namespace Sim.View.Views
                 case Profit:
                     if (Near(actual, plan)) return s.Get("books.why.asPlanned");
                     // The line that moved profit most the same way: income above plan or costs below it raise it.
-                    int most = t.ByRecipe || t.IsKiln || t.IsTuition ? Sales : Fees;
+                    int most = NoFees(t) ? Sales : Fees;
                     long biggest = 0;
                     foreach (int l in PlanLines)
                     {
-                        if (l == Profit || (l == Fees && (t.ByRecipe || t.IsKiln || t.IsTuition))) continue;
+                        if (l == Profit || (l == Fees && NoFees(t))) continue;
                         long effect = (Average(b, l) - Planned(p, l)) * (IsCost(l) ? -1 : 1);
                         if ((effect > 0) == (actual > plan) && System.Math.Abs(effect) > biggest) { biggest = System.Math.Abs(effect); most = l; }
                     }

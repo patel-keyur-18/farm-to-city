@@ -64,7 +64,7 @@ namespace Sim.View.Tests
             Assert.That(card.WhyKey, Is.EqualTo(OverlayView.PollutionWhyKey));
             WhyVm why = WhyView.Build(ctx, card.WhyKey, card.WhyId);
             WhyTests.AssertWords(card.Title, why);
-            Assert.That(why.Rows.Select(r => r.Label), Does.Contain("Food processing plant").And.Contain("The most one acre or home loses"));
+            Assert.That(why.Rows.Select(r => r.Label), Does.Contain("Food processing plant").And.Contain("Smoke takes at most, from an acre"));
 
             Limits(sim);
             OverlayCardVm halved = OverlayView.Card(ctx, OverlayKind.Pollution, plant);
@@ -144,7 +144,7 @@ namespace Sim.View.Tests
             LineVm saves = vm.Lines.Single(l => l.Label == "Saves, today"), costs = vm.Lines.Single(l => l.Label == "Costs you, today");
             Assert.That((saves.WhyKey, costs.WhyKey), Is.EqualTo((PolicySheet.PollutionWhyKey, PolicySheet.PollutionWhyKey)));
             Assert.That(costs.Value, Does.EndWith("a season"));
-            Assert.That(costs.Note, Does.Contain("The town pays the inspector"));
+            Assert.That(costs.Note, Does.Contain("Food processing plant ").And.Contain("The town pays the inspector"), "the plant is listed with its estimate");
             foreach (LineVm l in new[] { saves, costs }) WhyTests.AssertWords(l.Label, WhyView.Build(ctx, l.WhyKey, l.WhyId));
             Assert.That(vm.Lines.Count(l => l.WhyKey == "policy"), Is.EqualTo(6));
         }
@@ -163,6 +163,7 @@ namespace Sim.View.Tests
             plant.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.compliance", "business:" + plant.Id, new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Compliance, fee), new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Cash, -fee));
             ViewContext ctx = ViewKit2.Context(sim);
             SheetVm vm = BusinessSheet.Build(ctx, plant.Id, BusinessSheet.Books);
+            Assert.That(vm.Lines.Select(l => l.Label), Does.Not.Contain("Grinding fees").And.Contain("Chips, cornflakes, pulp and milk sold"), "the plant's books speak of the plant, not the mill");
             LineVm line = vm.Lines.Single(l => l.Label == "Compliance");
             Assert.That(line.Value, Does.Contain("−").Or.Contain("-").Or.Contain(ctx.Fmt.Coins(fee)));
             WhyTests.AssertWords(line.Label, WhyView.Build(ctx, line.WhyKey, line.WhyId));

@@ -10772,8 +10772,6 @@
   "overlay.pollution.halved": " The pollution limits halved every figure.",
   "why.pollution.title": "Pollution at an acre",
   "why.pollution.row": "{m} m away, reach {reach} m: {share} of its effect here",
-  "why.pollution.caps": "The most one acre or home loses",
-  "why.pollution.capsValue": "land value {smoke} points from smoke and {noise} from noise; health {health} points; happiness {happy} points",
   "why.pollution.limits": "The pollution limits",
   "why.pollution.limitsValue": "every source is cut to {cut}",
   "why.pollution.lesson": "An effect is full within a third of a source's reach ({first}), {second} to two thirds and {third} to the edge, so a plot farther from the homes costs less. The worse of the smoke and the noise sets the colour.",
@@ -10807,5 +10805,14 @@
   "ledger.compliance": "Compliance (filters and a monitor)",
   "cash.row.5850.out": "Compliance: filters and a monitor",
   "cash.row.5850.in": "Compliance, refunded",
-  "account.Compliance": "Compliance"
+  "account.Compliance": "Compliance",
+  "why.pollution.capSmokeAcre": "Smoke takes at most, from an acre",
+  "why.pollution.capNoiseAcre": "Noise takes at most, from an acre",
+  "why.pollution.capHealth": "Smoke takes at most, from a home",
+  "why.pollution.capHappiness": "Noise takes at most, from a home",
+  "why.pollution.landValuePoints": "{n} points of land value",
+  "why.pollution.healthPoints": "{n} points of health a season",
+  "why.pollution.happinessPoints": "{n} points of happiness",
+  "books.sales.food_plant": "Chips, cornflakes, pulp and milk sold",
+  "books.goods.food_plant": "Cost of the input sold"
 }

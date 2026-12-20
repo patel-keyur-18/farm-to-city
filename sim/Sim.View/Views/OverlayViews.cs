@@ -438,7 +438,10 @@ namespace Sim.View.Views
             var vm = new WhyVm { Title = s.Get("why.pollution.title"), Value = s.Get(PollutionLevels[SmokeRules.Step(sim, tile)]) };
             foreach (SmokeRules.Source src in SmokeRules.Reaching(sim, tile))
                 vm.Rows.Add(new WhyRowVm(SourceName(ctx, src), s.Get("why.pollution.row", "m", ctx.Fmt.Integer(CoverageRules.Metres(sim, tile, src.Tile)), "reach", ctx.Fmt.Integer(src.Def.Reach), "share", ctx.Fmt.Percent(SmokeRules.Band(sim, src, tile)))));
-            vm.Rows.Add(new WhyRowVm(s.Get("why.pollution.caps"), s.Get("why.pollution.capsValue", "smoke", WholePoints(ctx, d.LandValueCap), "noise", WholePoints(ctx, d.NoiseLandValueCap), "health", WholePoints(ctx, d.HealthCap), "happy", ctx.Fmt.Integer(d.HappinessCap.RoundToLong()))));
+            vm.Rows.Add(new WhyRowVm(s.Get("why.pollution.capSmokeAcre"), s.Get("why.pollution.landValuePoints", "n", WholePoints(ctx, d.LandValueCap))));
+            vm.Rows.Add(new WhyRowVm(s.Get("why.pollution.capNoiseAcre"), s.Get("why.pollution.landValuePoints", "n", WholePoints(ctx, d.NoiseLandValueCap))));
+            vm.Rows.Add(new WhyRowVm(s.Get("why.pollution.capHealth"), s.Get("why.pollution.healthPoints", "n", WholePoints(ctx, d.HealthCap))));
+            vm.Rows.Add(new WhyRowVm(s.Get("why.pollution.capHappiness"), s.Get("why.pollution.happinessPoints", "n", ctx.Fmt.Integer(d.HappinessCap.RoundToLong()))));
             if (SmokeRules.Cut(sim) < Fixed.One) vm.Rows.Add(new WhyRowVm(s.Get("why.pollution.limits"), s.Get("why.pollution.limitsValue", "cut", ctx.Fmt.Percent(SmokeRules.Cut(sim)))));
             vm.Footnote = s.Get("why.pollution.lesson", "first", ctx.Fmt.Percent(d.Bands[0]), "second", ctx.Fmt.Percent(d.Bands[1]), "third", ctx.Fmt.Percent(d.Bands[2]));
             return vm;
