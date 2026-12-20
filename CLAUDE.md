@@ -373,6 +373,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0258 | US-162 as built: the food processing plant (three sizes, four lines, 7:00 to 19:00 settled at 19:00, idle with no grid), four goods, `PlotNeed.Grid`, schema 36's `PlantState`, `PlantSheets`, three pictures and four icons; bought fruit follows its own season |
 | 0259 | US-312 plan check: a source pollutes while it stands open, compliance 5% of each polluting business's season sales from its own cash as a new account, a Pollution layer of its own (the hatch leaves Coverage), the policy's live saves and costs lines, the bands for every source (the old kiln and generator at half on average) |
 | 0260 | US-312 as built: `SmokeRules` for six sources (smoke and noise, bands, caps, the limits' cut), the sixth policy (`pollutionLimits`), the *Compliance* account (5850), the Pollution layer, tap card and *Why?*, the policy row's two lines, the plant's own books wording; `food_plant` moved to the end of `businesses.json` (types are saved by index) |
+| 0261 | Sprint 45 balance and the independent review: the plant's valley limit grows with size (×1, ×2, ×3) and its four goods cost about 9% more (a hired plant 88,817, 1,95,504 and 2,90,373 a season on 200 seeds); the lots buyer, tender, plant-and-policy sweeps and the favour-myself bot pass; 22 review findings fixed or flagged |
 
 ## Current status
 
