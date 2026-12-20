@@ -179,7 +179,7 @@ namespace Sim.Content
             var bands = new Fixed[3];
             for (int i = 0; i < 3; i++)
             {
-                bands[i] = Fixed.Parse(bandList[i].ToString());
+                bands[i] = Number(bandList[i], Join(p, "bands")); // never the device's culture
                 if (bands[i] < Fixed.Zero || bands[i] > Fixed.One || (i > 0 && bands[i] > bands[i - 1])) throw new ContentException(Join(p, "bands"), "three shares from 1 down to 0");
             }
             JObject src = Object(Required(j, p, "sources"), Join(p, "sources"));

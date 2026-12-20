@@ -85,7 +85,7 @@ namespace Sim.Core.Definitions
         public long Amount { get; }
         public LineRequires Requires { get; }
 
-        /// <summary>The policy a <see cref="LineAmount.Policy"/> line pays for (an index into the five), else -1.</summary>
+        /// <summary>The policy a <see cref="LineAmount.Policy"/> line pays for (an index into the six), else -1.</summary>
         public int Policy { get; }
 
         /// <summary>The civic building a <see cref="LineRequires.CivicBuilt"/> or <see cref="LineRequires.CivicStaffed"/> line belongs to (an index of <see cref="CivicDef"/>), else -1.</summary>
@@ -179,7 +179,7 @@ namespace Sim.Core.Definitions
     }
 
     /// <summary>
-    /// The five launch policies' numbers (spec 022 §3.5, §4). Their effects are code; their costs, lags and sizes are content. Money is year-0 coins,
+    /// The six policies' numbers (spec 022 §3.5, §4). Their effects are code; their costs, lags and sizes are content. Money is year-0 coins,
     /// indexed when charged.
     /// </summary>
     public sealed class PolicyDefs

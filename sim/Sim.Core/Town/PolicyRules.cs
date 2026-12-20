@@ -10,7 +10,7 @@ using Sim.Core.People;
 namespace Sim.Core.Town
 {
     /// <summary>
-    /// The five launch policies (spec 022 §3.5, §3.6, ADR 0109, ADR 0118): each costs a line in a department, starts after its lag, and has one
+    /// The six policies (spec 022; the sixth, spec 042 §3.5, §3.6, ADR 0109, ADR 0118): each costs a line in a department, starts after its lag, and has one
     /// effect. At most <c>maxActive</c> at a time; enacting waits for the next close to be paid; a policy the close can't pay in full is paused
     /// (no effect, nothing charged), never repealed by itself; a repealed one waits a season. None of the money goes to you.
     /// </summary>

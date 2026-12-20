@@ -255,7 +255,7 @@ namespace Sim.View.Views
             long cash = p.CashNeeded - borrow;
             vm.Lines.Add(new LineVm(s.Get("plan.cash"), ctx.Fmt.Coins(cash), "planCash", id));
             vm.Lines.Add(new LineVm(s.Get("plan.payback"), Payback(ctx, p), "planPayback", id));
-            if (t.IsMillTrade || t.IsPlant) vm.Lines.Add(new LineVm(s.Get("plan.grainNote"), s.Get("plan.grainNoteValue")));
+            if (t.IsMillTrade || t.IsPlant) vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.grainNote", t)), s.Get("plan.grainNoteValue")));
             bool can = sim.State.Ledger.CanAfford(cash);
             vm.Actions.Add(new ActionVm("place", s.Get(BusinessWords.Key(ctx, "plan.place", t)), s.Get("plan.placeDetail", "cash", ctx.Fmt.Coins(cash)), ActionKind.Open, can,
                 can ? null : s.Get("plan.short", "cash", ctx.Fmt.Coins(cash)), null, new SheetRequest(t.IsShop ? ShopPlaceSheet.Kind : "BusinessPlacement", type, BusinessWords.PlanArg(self, loan, size))));

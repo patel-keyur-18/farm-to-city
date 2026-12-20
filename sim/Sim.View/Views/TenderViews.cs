@@ -221,6 +221,15 @@ namespace Sim.View.Views
             AddShare(ctx, vm, workId, ConflictRules.Share(sim, workId), WorkIndex(sim, workId), HighwayRules.IsWork(sim, workId));
         }
 
+        /// <summary>A road's share, as <see cref="RoadRows"/> reads it: your acres' gain with the paving standing (−1 when you have no say).</summary>
+        internal static int RoadShare(Simulation sim, int road)
+        {
+            if (!ConflictRules.Counts(sim) || !LandValueRules.On(sim)) return -1;
+            Simulation copy = Simulation.FromState(sim.Config, sim.State.Clone(withCommandLog: false));
+            RoadWayRules.SetPaved(copy, road, false);
+            return ConflictRules.LandShare(sim, copy);
+        }
+
         /// <summary>The same for a road's paving.</summary>
         public static void RoadRows(ViewContext ctx, SheetVm vm, int road)
         {
@@ -253,7 +262,12 @@ namespace Sim.View.Views
         /// <summary>A row at the foot of a commission card when the work adds to your score, and the plain words about it.</summary>
         internal static void CardRow(ViewContext ctx, ConfirmCardVm vm, string workId)
         {
-            int points = ConflictRules.WorkPoints(ctx.Sim, workId);
+            CardPoints(ctx, vm, ConflictRules.WorkPoints(ctx.Sim, workId));
+        }
+
+        /// <summary>The same for any action that adds points (widening onto your own parcel, paving a road): what it adds, before you confirm (spec 041 §3.9).</summary>
+        internal static void CardPoints(ViewContext ctx, ConfirmCardVm vm, int points)
+        {
             if (points <= 0) return;
             vm.Rows.Add(new ConfirmRowVm(ctx.Strings.Get("conflict.cardRow"), "+" + ctx.Fmt.Integer(points)));
             vm.Warning = (vm.Warning == null ? "" : vm.Warning + " ") + ctx.Strings.Get("conflict.cardWarn");
@@ -310,7 +324,7 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             ElectionDef d = ElectionRules.Def(sim);
             string work = id >= 1000 ? null : sim.Config.Game.Treasury.Works[(int)id].Id;
-            int share = work == null ? -1 : ConflictRules.Share(sim, work);
+            int share = work != null ? ConflictRules.Share(sim, work) : ConflictSheet.RoadShare(sim, (int)id - 1000); // a road's is read as its row does
             var vm = New(ctx, "why.conflictShare.title", share < 0 ? ctx.Strings.Get("conflict.shareNone") : ctx.Fmt.Integer(share) + "%");
             if (work != null && HighwayRules.IsWork(sim, work)) Text(vm, ctx, "why.conflictShare.junction");
             else if (share < 0) Text(vm, ctx, "why.conflictShare.none");

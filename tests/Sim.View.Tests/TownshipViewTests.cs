@@ -45,7 +45,7 @@ namespace Sim.View.Tests
             Assert.That(vm.Lines[4].Value, Does.EndWith("% of 60%"));
             Assert.That(vm.Lines.Take(5).All(l => l.Badge == null), Is.True, "nothing done yet");
             Assert.That(vm.Lines.Any(l => l.Label.StartsWith("The usual order")), Is.True);
-            Assert.That(vm.Lines.Select(l => l.Label), Does.Contain("House and business taxes, and five policies"));
+            Assert.That(vm.Lines.Select(l => l.Label), Does.Contain("House and business taxes, and six policies"));
             AssertWhys(sim, vm);
             sim.State.Township.GetType().GetProperty("GateMet").GetSetMethod(true).Invoke(sim.State.Township, new object[] { TownshipGoal.Road });
             Assert.That(ProgressSheet.Build(ctx).Lines[2].Badge, Is.EqualTo("Done"), "a goal met for good");

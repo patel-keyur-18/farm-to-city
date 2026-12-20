@@ -1,6 +1,6 @@
 # 0260. US-312 as built: pollution and noise, the Pollution layer and the pollution limits
 
-- Status: Accepted (waits for the owner's review of the story)
+- Status: Accepted (approved by the owner, 2026-12-20)
 - Date: 2026-12-20
 - Deciders: the owner (Preview 38); Claude
 - Related: spec 042 §3.3, §3.4, §7, AC-5 to AC-7, AC-13; ADRs 0259 (plan check), 0258, 0143, 0130, 0129

@@ -13,7 +13,7 @@ namespace Sim.View.Tests
     {
         private static void Ok(Simulation sim, Command c) { Assert.That(sim.Execute(c).Accepted, Is.True, c.GetType().Name); }
 
-        // The tab: the town's money line, a row for each of the five policies with its cost, where it stands, who it helps and who pays, and Enact.
+        // The tab: the town's money line, a row for each of the six policies with its cost, where it stands, who it helps and who pays, and Enact.
         [Test]
         public void Sheet()
         {

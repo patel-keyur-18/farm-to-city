@@ -32,13 +32,13 @@ From the Town, on an industrial parcel that is ready (road, power, water; spec 0
 | --- | --- | --- |
 | Machine (G8) | A new `PlantRules` and `PlantState` beside the mill's, reusing the crew and wage code, the power bill, haulage and the settlement pattern; the mill's own code and saves are untouched. Per line: an on/off switch and its own daily setting | |
 | Lines | **Four**, each a recipe you switch on or off: potato → **chips** (4 kg a kg), maize → **cornflakes** (2 kg a kg), fruit → **fruit pulp** in cartons (1.5 kg a kg), milk → **packed milk** pouches (a litre a litre). **Fruit** is one line that takes all four fruits (banana, papaya, guava, mango): your own first by the setting, cheapest first, then the valley's cheapest first (G9); each fruit only while it pays and, for the valley's, only in its own season (owner, 2026-12-20: mango in summer, guava in the monsoon and winter, banana and papaya all year). **Milk** is bought from the neighbours like the dairy does, at the co-op's price that morning + 2, after your stall and dairy have had theirs, only while it pays (G10) | numbers set by the economy model |
-| Goods | Four new goods, each priced about **2 times** what its inputs cost, which covers packing, power and wages (G7, 2026-12-13: it was 2.2 to 3.5, which paid a small plant 5–8 lakh a season against a target of 50,000–1,50,000) | |
+| Goods | Four new goods, priced at 2.2 times (chips), 2.1 (cornflakes), 1.7 (fruit pulp) and 1.4 (packed milk) what their inputs cost, which covers packing, power and wages (G7, 2026-12-13: it was 2.2 to 3.5, which paid a small plant 5–8 lakh a season against a target of 50,000–1,50,000; G20, 2026-12-20: with the valley limit by size, tuned on 200 seeds) | |
 | Buying | **Your own crop:** potato, maize and fruit only up to a **daily setting** (none, 500 kg, 2 t, all; default 500 kg), never what a running forward contract still needs (the rule of the rice and flour mills, ADR 0236), at the market price; then the valley's, at the regional price + 3% commission, **up to the valley's daily trade volume for that good** (`traderBuyPerDay`: potato 3 t, maize 2 t, the four fruits 0.8 t together; milk 500 L, G14; **once for a small plant, twice for a medium, three times for a large**: a wider catchment, owner 2026-12-20, G20), which your own crop is not counted against. **Your own milk** goes first to your tea stall (ADR 0091), then your own dairy (spec 016); the plant takes it only by its own daily setting (default none), the rest goes to the co-op as today. A line runs only while it pays ("Buying potato would lose 0.40 a kg today") | |
 | Selling | Your kirana first at market price (it stocks chips, cornflakes and packed milk, not pulp; the restaurant has no use for packets), then the village (a thin local market: chips 40 kg, cornflakes 20 kg, fruit pulp 10 kg, packed milk 30 L a day, placeholders tuned in T4), then the wholesaler at 0.95 of market (0.963 once haulage arrives, spec 039) (G11) | |
 | Crew | Small 10, medium 20, large 30 posts, a head (foreman) hired or you; enlarging as the mill | head 36,000, post 30,000 a season |
 | Size | Small 10 posts, 15 t of inputs a day; medium 20, 32 t; large 30, 50 t. Hours 7–19 | |
 | Building and machines | Small 3,60,000 + 5,40,000; medium 6,60,000 + 9,90,000; large 10,80,000 + 16,20,000 (80 and 40 seasons), 72 hours to build | |
-| Prices of the new goods | Chips **70** a kg, cornflakes **83**, fruit pulp **125**, packed milk **82** a litre (G20; were 64, 76, 114 and 75; each about 2.2 times what its inputs cost: 4 kg of potato at 8, 2 kg of maize at 20, 1.5 kg of fruit at about 50, a litre of buffalo milk at 57.5); a hired plant lands at 88,800 (small), 1,95,500 (medium) and 2,90,400 (large) a season, paybacks 10.1, 8.4 and 9.3, measured on 200 seeds; each follows its raw good's season factor like the mill's rice (spec 038 G11) | indexed |
+| Prices of the new goods | Chips **70** a kg, cornflakes **83**, fruit pulp **125**, packed milk **82** a litre (G20; were 64, 76, 114 and 75; 4 kg of potato at 8, 2 kg of maize at 20, 1.5 kg of fruit at about 50, a litre of buffalo milk at 57.5); a hired plant lands at 88,800 (small), 1,95,500 (medium) and 2,90,400 (large) a season, paybacks 10.1, 8.4 and 9.3, measured on 200 seeds; each follows its raw good's season factor like the mill's rice (spec 038 G11) | indexed |
 | Jobs in town | Each post held by a townsperson is a town job (spec 036 §3.7) | |
 | Targets | Hired, at base prices, a season: small 50,000–1,50,000, medium 1,20,000–3,00,000, large 2,00,000–4,50,000; payback 6–12 seasons; run by you more (spec 038 §3.3's rule) | measured on 200 seeds |
 
@@ -150,7 +150,7 @@ Each next step **replaces** the one before it, as the grid replaces the generato
 
 ## 7. UI
 
-Previewed as artifacts that look exactly like the game before any UI code: **Preview 17** the plant (research and plan, the founding card, its sheet with the four lines, the idle state); **Preview 18** the pollution overlay, a tap on an acre, the buffer refusal, the policy's sheet; **Preview 19** the Town sheet's *River* row and the ladders' new steps. Every number has a *Why?* in words.
+Previewed as artifacts that look exactly like the game before any UI code: **Preview 37** the plant (research and plan, the founding card, its sheet with the four lines, the idle state); **Preview 38** the pollution overlay, a tap on an acre, the buffer refusal, the policy's sheet; **Preview 19** the Town sheet's *River* row and the ladders' new steps. Every number has a *Why?* in words.
 
 ## 8. Acceptance criteria
 
@@ -160,13 +160,13 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | AC-2 | Four lines run on their recipes and ratios, each only while it pays, and the packed goods are priced as §3.1 | `PlantTests.Lines`, `PlantTests.Prices` |
 | AC-3 | With the grid stopped the plant is idle, the crew paid, an alert raised once | `PlantTests.NoPower` |
 | AC-4 | Sales go to your shops, then the village, then the wholesaler at 0.95 | `PlantTests.Selling` |
-| AC-5 | An acre's smoke and noise fall in three bands, are capped, and the pollution limits halve them | `EmissionTests.Bands`, `Caps`, `Limits` |
+| AC-5 | An acre's smoke and noise fall in three bands, are capped, and the pollution limits halve them | `EmissionTests.Bands`, `Caps`, `LimitsHalveEverySource` |
 | AC-6 | The overlay shows the worse of the two in five steps; a tap lists the sources; the buffer's refusal names one | `EmissionViewTests.Overlay`, `Tap`, `BufferReason` |
 | AC-7 | The sixth policy costs the inspector and 5% of your plants' sales and never closes a firm; a firm gone is not modelled | `PolicyTests.PollutionLimits` |
 | AC-8 | Each next step replaces the old one, the old one counts again when the new is not working, capacity lifts the growth cap | `LadderTests.Replace`, `Fallback`, `Capacity` |
 | AC-9 | Recycling gives Belonging and 1,500 a season; the plants need their operators and the grid | `LadderTests.Recycling`, `Operators` |
 | AC-10 | The river moves 10 points a close toward its load; its states, the environment part, the bank acres' land value and the canal fields' yield are as §3.6 | `RiverTests.Load`, `States`, `Effects` |
-| AC-11 | An older save loads with the river clean and no plant | `MigrationTests.Industry` |
+| AC-11 | An older save loads with the river clean and no plant | `MigrationTests.Schema36_Industry` |
 | AC-12 | On 200 seeds: the plant's targets; no money loop (the policy flipped each season, a line switched, a plant closed and refounded); the pace targets of every era hold; the river never goes foul in a town that built the sewage plant | `GateTests.Industry` (Balance) |
 | AC-13 | Every sheet at 80, 100 and 125% text, every number with a *Why?* | `SheetLayoutCheck`, `WhyTests.EveryNumberHasWhy` |
 
@@ -198,7 +198,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G12 The grid on an estate plot | A: the plant needs the town's grid on any plot, the estate's included; a new plot need |
 | G13 The pictures | A: a new Blender model in `real_business.py`; the medium plant shown to the owner before the other five and the four icons |
 | G14 How much it can buy and make | A: bought input a day limited per line to the region's daily trade volume (potato 3 t, maize 2 t, fruit 0.8 t, milk 500 L); your own crop is not limited by it; T4 tunes the prices so a small hired plant lands in its band |
-| G15 Sprint 45 plan check, US-312 (2026-12-20, ADR 0259) When a source pollutes | A: while it is open (standing and working-season), not by the day's output |
+| G15 Sprint 45 plan check, US-312 (2026-12-20, ADR 0259) When a source pollutes | A: while it stands open (a kiln open in the Monsoon still counts), not by the day's output |
 | G16 Compliance cost | A: 5% of each polluting business's season sales, at the close from its own cash, a new expense account *Compliance*, overdraft allowed, never closes a firm |
 | G17 The map | A: a Pollution layer of its own (worse of smoke and noise, five steps, one hue), the hatch removed from Coverage, a tap card per source, locked until the first source |
 | G18 The policy's sheet | A: the saving (land value kept, homes spared) and the cost (inspector, compliance by business) as two lines each with a *Why?*, live; a warning when no source stands |

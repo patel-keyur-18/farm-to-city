@@ -232,7 +232,7 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | AC-11 | The ceilings follow the mood; a rate above one is lowered from the next season | `MarketFeeTests.Ceilings`, `ElectionTests.MoodGives` |
 | AC-12 | The treasury pays you nothing but your own lots' coupon and principal, and your firm nothing but a disclosed tender's price, on every bot's run | `TreasuryTests.NeverPaysYou`, `YourBondTests.NeverPaysYou` |
 | AC-13 | An old save loads with no debt and a 0% fee; a town with debts saves, loads and replays to the same hash | `MigrationTests`, `BorrowingTests.SaveRoundTrip` |
-| AC-14 | On 200 seeds: no money loop (buy and sell a bond, borrow and gift, zero-time pairs); the junction by bond is affordable for the competent town; a town that never borrows is unchanged | `GateTests.Elections` (the vote, 60 seeds); the 200-seed money-loop sweep and the scripted lots buyer are **not built yet**: they move to Sprint 46 with the Town bot (ADR 0252) |
+| AC-14 | On 200 seeds: no money loop (buy and sell a bond, borrow and gift, zero-time pairs); the junction by bond is affordable for the competent town; a town that never borrows is unchanged | `GateTests.Elections` (the vote, 60 seeds); the 200-seed money-loop sweeps and the scripted lots buyer are built (Sprint 45, ADR 0261: `GateTests.LotsBuyer`, `TenderLoop`); a "borrow and gift" pair is the town's own act and pays you nothing, so it is covered by `TreasuryTests.NeverPaysYou`; the real Town bot repeats them in Sprint 46 (ADR 0252) |
 | AC-15 | Every number has a *Why?*; every sheet and card is clean at 80, 100 and 125% text | `WhyTests`, `SheetLayoutCheck` |
 
 ## 9. Balancing hooks

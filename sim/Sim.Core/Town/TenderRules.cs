@@ -144,6 +144,9 @@ namespace Sim.Core.Town
         {
             var works = sim.Config.Game.Treasury.Works;
             for (int i = 0; i < works.Count; i++) if (works[i].Id == workId) return i;
+            var roads = sim.Config.Game.Roads?.Roads;
+            if (roads != null && workId.StartsWith("road_", System.StringComparison.Ordinal))
+                for (int i = 0; i < roads.Count; i++) if ("road_" + roads[i].Id == workId) return 1000 + i; // each road its own draws
             return 0;
         }
 

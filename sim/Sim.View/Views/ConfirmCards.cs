@@ -193,7 +193,12 @@ namespace Sim.View.Views
             }
             if (c is BuildFamilyHouse bf && Sim.Core.Town.ConstructionRules.On(sim)) vm.Warning = BuildingSheet.Timing(ctx, after, true) + BuildingSheet.KilnSaving(ctx, HouseQuote(sim, bf)); // spec 023 §3.7: the budget guard replaces the generic line for a civic building
             if (c is ZoneParcel zw) vm.Warning = s.Get("confirm.ZoneParcel.warn." + (int)zw.Zone);
-            if (c is WidenTownPlan ww) vm.Warning = s.Get(sim.State.Land.Parcels[sim.Config.Game.Map.IndexOfParcel(ww.ParcelId)].Owned ? "confirm.WidenTownPlan.yours" : "confirm.WidenTownPlan.theirs");
+            if (c is WidenTownPlan ww)
+            {
+                bool yours = sim.State.Land.Parcels[sim.Config.Game.Map.IndexOfParcel(ww.ParcelId)].Owned;
+                vm.Warning = s.Get(yours ? "confirm.WidenTownPlan.yours" : "confirm.WidenTownPlan.theirs");
+                if (yours && Sim.Core.Town.ConflictRules.Counts(sim)) ConflictSheet.CardPoints(ctx, vm, ElectionRulesWiden(sim)); // +20 on your own parcel
+            }
             if (c is SetHouseLayout sl) vm.Warning = FlatViews.ConvertWarning(ctx, sl);
             if (c is UpgradeHouse uh) vm.Warning = UpgradeSheet.Warning(ctx, sim, after, uh); // US-152: when it is ready and what the rent does
             string verb = s.Get(c is EnlargeBusiness bt && (Sim.Core.Business.TruckRules.Of(sim)?.Id == bt.BusinessId || Sim.Core.Business.BusRules.Of(sim)?.Id == bt.BusinessId) ? "truck.buyIt" : "confirm." + name + ".verb");
@@ -423,6 +428,8 @@ namespace Sim.View.Views
         }
 
         /// <summary>Widening the town plan (spec 036 §3.3): free to the town; your own gain is shown when the land is yours.</summary>
+        private static int ElectionRulesWiden(Simulation sim) { return Sim.Core.Town.ElectionRules.Def(sim)?.WidenPoints ?? 0; }
+
         private static void Widening(ViewContext ctx, ConfirmCardVm vm, WidenTownPlan c)
         {
             var s = ctx.Strings;

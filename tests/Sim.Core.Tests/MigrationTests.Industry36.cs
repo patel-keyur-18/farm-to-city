@@ -40,6 +40,16 @@ namespace Sim.Core.Tests
                 sim.AdvanceTo(TreasuryTests.NextClose(sim) + 3600);
                 sim.State.Township.Events.Effects.Clear();
             }
+            foreach (string work in new[] { "playground", "watchman_post", "collection_post", "drains" }) // a tender won now, so its score has not yet faded at a close
+            {
+                for (int i = 0; i < 12 && sim.State.Township.Politics.Conflict == 0; i++)
+                {
+                    sim.Execute(new CommissionWorks(sim.State.Clock.SimTime + i, work, tender: 85));
+                    if (sim.State.Township.Politics.Conflict == 0) sim.AdvanceTo(sim.State.Clock.SimTime + 3600);
+                }
+                if (sim.State.Township.Politics.Conflict > 0) break;
+            }
+            Assert.That(sim.State.Township.Politics.Conflict, Is.GreaterThan(0), "the fixture holds a conflict score");
             sim.DrainEvents();
             File.WriteAllBytes(Industry36Fixture, SaveCodec.Write(sim.State, SaveTests.Config(), Wall0, 0, 0));
         }
@@ -60,7 +70,7 @@ namespace Sim.Core.Tests
             Assert.That(PolicyRules.Effective(sim, PolicyId.Pollution), Is.True, "working");
             Assert.That(SmokeRules.Cut(sim), Is.EqualTo(Maths.Fixed.Parse("0.5")));
             Assert.That(plant.Reports.Sum(x => x.Balance(Account.Compliance)), Is.GreaterThan(0), "a season's compliance in its books");
-            Assert.That(sim.State.Township.Politics, Is.Not.Null);
+            Assert.That(sim.State.Township.Politics.Conflict, Is.GreaterThan(0), "the tender win's score");
             ulong hash = sim.State.ComputeHash();
             Assert.That(SaveCodec.Read(SaveCodec.Write(sim.State, config, Wall0, 0, 0), config, MinSchema).State.ComputeHash(), Is.EqualTo(hash), "round trip");
 

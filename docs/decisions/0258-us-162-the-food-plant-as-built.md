@@ -1,6 +1,6 @@
 # 0258. US-162 the food processing plant as built
 
-- Status: Accepted (waits for the owner's review of the story)
+- Status: Accepted (approved by the owner, 2026-12-20)
 - Date: 2026-12-20
 - Deciders: the owner (Preview 37); Claude
 - Related: spec 042 §3.1, §3.2, §7, AC-1 to AC-4, AC-11, AC-13; ADRs 0257, 0236, 0238, 0239

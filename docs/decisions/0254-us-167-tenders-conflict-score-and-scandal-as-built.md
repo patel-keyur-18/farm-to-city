@@ -1,6 +1,6 @@
 # 0254. US-167 tenders, the conflict score and scandal as built
 
-- Status: Accepted (waits for the owner's review of the story)
+- Status: Accepted (approved by the owner, 2026-12-20)
 - Date: 2026-12-19
 - Deciders: the owner (Preview 35); Claude
 - Related: spec 041 §3.8, §3.9, §7, AC-9, AC-10; ADRs 0253, 0252, 0250, 0108

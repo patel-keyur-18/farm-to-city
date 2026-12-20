@@ -196,7 +196,8 @@ namespace Sim.Core.Town
             long paving = charge - lanes;
             if (paving > 0)
             {
-                t.Ledger.Post(now, sim.Period, "ledger.townWorks", "works:road_" + def.Id, new Posting(Account.Buildings, paving), new Posting(Account.Cash, -paving));
+                bool won = tendered != null && tendered.Won; // a won tender is disclosed in the town's books as related party, like a building's (spec 041 G29)
+                t.Ledger.Post(now, sim.Period, won ? "ledger.townWorksTender" : "ledger.townWorks", (won ? "tender:road_" : "works:road_") + def.Id, new Posting(Account.Buildings, paving), new Posting(Account.Cash, -paving));
                 t.Works.Add(new WorkRecord { WorkId = "road_" + def.Id, Cost = paving, LifeSeasons = Def(sim).LifeSeasons, At = now });
                 sim.Emit(new WorksCommissioned(now, "road_" + def.Id, paving));
             }

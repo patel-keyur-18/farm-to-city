@@ -1,6 +1,6 @@
 {
   "Schema": 36,
-  "Hash": "0x406707ED2C0F8A6D",
+  "Hash": "0x47D7460626B521B6",
   "Facts": {
     "buildings": 10,
     "cash": 190297600,
@@ -16,7 +16,7 @@
     "profitableSeasons": 0,
     "roster": 8,
     "seasonReports": 5,
-    "simTime": 1731600,
+    "simTime": 1774866,
     "storeTotal": 588414,
     "trees": 0
   }

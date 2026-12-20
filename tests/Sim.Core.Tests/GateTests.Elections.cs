@@ -119,9 +119,12 @@ namespace Sim.Core.Tests
                 + "; works commissioned " + pairs.Average(x => x.b.Favoured).ToString("0.0") + " (acres bought " + pairs.Average(x => x.b.Bought).ToString("0.0") + ", last refusal " + pairs.Select(x => x.b.Why).FirstOrDefault(w => w != null) + ")" + "; worth gained fair " + gainFair.ToString("0") + ", favouring " + gainFavour.ToString("0"));
             Assert.That(pairs.Count, Is.GreaterThan(ElectionSeeds / 2));
             Assert.That(lostFavour, Is.GreaterThanOrEqualTo(lostFair), "favouring yourself loses at least as many polls");
+            Assert.That(pairs.Average(x => x.b.Favoured), Is.GreaterThan(0), "the bot really favoured itself");
             Assert.That(pairs.Average(x => x.b.Conflict), Is.GreaterThan(pairs.Average(x => x.a.Conflict)), "and builds a conflict score");
-            double endFair = pairs.Average(x => x.a.WorthEnd / (double)Coin), endFavour = pairs.Average(x => x.b.WorthEnd / (double)Coin);
+            double injected = 5_000_000; // the cash both bots were given: left out, so "20% richer" is about what they own
+            double endFair = pairs.Average(x => x.a.WorthEnd / (double)Coin - injected), endFavour = pairs.Average(x => x.b.WorthEnd / (double)Coin - injected);
             TestContext.Out.WriteLine("FAVOUR net worth at the poll: fair " + endFair.ToString("0") + ", favouring " + endFavour.ToString("0") + " (" + ((endFavour / endFair - 1) * 100).ToString("0.0") + "%)");
+            Assert.That(gainFavour - gainFair, Is.LessThanOrEqualTo(0.20 * Math.Abs(gainFair) + 0.01 * endFair), "its gain over the period is at most 20% more than a fair bot's");
             Assert.That(endFavour, Is.LessThanOrEqualTo(endFair * 1.20), "at most 20% richer than a fair bot");
         }
 

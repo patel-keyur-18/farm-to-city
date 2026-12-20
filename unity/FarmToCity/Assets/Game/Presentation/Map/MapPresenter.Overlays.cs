@@ -32,7 +32,7 @@ namespace Game.Presentation.Map
     /// <summary>
     /// The overlay on the map (US-153): every acre it tints gets its step's colour over the ground and every other acre is dimmed, drawn as ONE
     /// mesh of 432 coloured diamonds (vertex colours). The map's sprites do not
-    /// batch (a draw call each), so 432 tint sprites would have cost 430 draw calls; the mesh costs one. Both are made once and recoloured.
+    /// batch (a draw call each), so 432 tint sprites would have cost 430 draw calls; the mesh costs one. It is made once and recoloured.
     /// </summary>
     public sealed partial class MapPresenter
     {

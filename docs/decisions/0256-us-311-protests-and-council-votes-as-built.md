@@ -1,6 +1,6 @@
 # 0256. US-311 protests and council votes as built
 
-- Status: Accepted (waits for the owner's review of the story)
+- Status: Accepted (approved by the owner, 2026-12-20)
 - Date: 2026-12-19
 - Deciders: the owner (Preview 36); Claude
 - Related: spec 041 §3.10, AC-11; ADRs 0255, 0227, 0004, 0108

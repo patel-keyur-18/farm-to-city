@@ -30,7 +30,7 @@ namespace Sim.Core.Tests
                 long p0 = Worth(pair);
                 TownDebt flip = YourBondTests.Issue(pair, 4);
                 CommandResult sold = pair.Execute(new SellTownBond(pair.State.Clock.SimTime, flip.Id, 4)); // bought and sold in the same moment
-                if (i == 0) TestContext.Out.WriteLine("LOTS a same-moment sale: " + sold.Accepted + " " + sold.Reason);
+                Assert.That(sold.Accepted, Is.True, "seed " + (i + 1) + ": the same-moment sale goes through " + sold.Reason);
                 Assert.That(Worth(pair), Is.LessThanOrEqualTo(p0), "seed " + (i + 1) + ": a zero-time pair loses 5% of face, never gains");
                 loss += (p0 - Worth(pair)) / (double)Coin;
                 Simulation sim = YourBondTests.Ready(seed: (ulong)(i + 1));
@@ -52,8 +52,9 @@ namespace Sim.Core.Tests
             TestContext.Out.WriteLine("LOTS " + SweepSeeds + " seeds: a zero-time pair costs " + (loss / SweepSeeds).ToString("0") + " on average; the held bond leaves " + (gain / SweepSeeds).ToString("0") + " in cash over the principal (its coupons less the early sale)");
         }
 
-        // Spec 041 AC-13: no money loop through tenders. Three works tendered at 85% in turn by the town with your firm, against the same works built with no bid: your net worth never rises
-        // by more than what the council pays your firm (the price and the materials; the firm pays its masons and buys the materials from it) and the treasury never pays more than its own estimate.
+        // Spec 041 AC-13: no money loop through tenders. Three works tendered at 85% in turn by the town with your firm, against the same works built with no bid. Each win is strictly
+        // below the council's own price; your firm is paid exactly the winning prices; the treasury's entries to it are the prices and the materials, no more; the treasury paid
+        // less than its own price for the same works; and your net worth never rises by more than what the council paid your firm.
         [Test]
         public void TenderLoop()
         {
@@ -62,51 +63,81 @@ namespace Sim.Core.Tests
             for (int i = 0; i < SweepSeeds; i++)
             {
                 Simulation sim = TenderTests.Town(out Business.Business firm, (ulong)(i + 1)), control = TenderTests.Town(out _, (ulong)(i + 1));
-                long prices = 0, estimates = 0;
+                long prices = 0, paid = 0, ceiling = 0;
                 foreach (string work in works)
                 {
                     BuildQuote q = ConstructionRules.Quote(sim, work, BuildProject.Town, 1, false);
                     control.Execute(new CommissionWorks(control.State.Clock.SimTime, work)); // the same works with no bid: built as today
+                    long before = sim.State.Businesses.Businesses.Single(x => x.Id == firm.Id).Firm.Earned[FirmState.Council];
                     if (sim.Execute(new CommissionWorks(sim.State.Clock.SimTime, work, tender: 85)).Accepted)
-                        foreach (TenderDecided d in sim.DrainEvents().OfType<TenderDecided>()) { if (d.Won) { won++; prices += d.Price + q.Materials; } estimates += q.MasonPay + (d.Won ? q.Materials : 0); }
+                        foreach (TenderDecided d in sim.DrainEvents().OfType<TenderDecided>())
+                            if (d.Won)
+                            {
+                                won++; prices += d.Price; paid += d.Price + q.Materials; ceiling += q.Total;
+                                Assert.That(d.Price, Is.LessThan(q.MasonPay), "seed " + (i + 1) + ": strictly below the council's own price");
+                                Assert.That(sim.State.Businesses.Businesses.Single(x => x.Id == firm.Id).Firm.Earned[FirmState.Council] - before, Is.EqualTo(d.Price), "seed " + (i + 1) + ": your firm is paid exactly the winning price");
+                            }
                     sim.AdvanceTo(sim.State.Clock.SimTime + 4 * 86_400);
                     control.AdvanceTo(control.State.Clock.SimTime + 4 * 86_400);
                     sim.State.Township.Events.Effects.Clear(); control.State.Township.Events.Effects.Clear();
                 }
                 GrowthReconciles(sim);
                 Assert.That(sim.State.Treasury.Ledger.Reconcile(), Is.Null);
-                Assert.That(prices, Is.LessThanOrEqualTo(estimates), "seed " + (i + 1) + ": the council never pays more than its own price");
-                Assert.That(Worth(sim) - Worth(control), Is.LessThanOrEqualTo(prices), "seed " + (i + 1) + ": a tender adds to your worth no more than the council paid your firm");
+                long entries = sim.State.Treasury.Ledger.Entries.Where(e => e.DescriptionKey == "ledger.townWorksTender").Sum(e => e.Postings.Where(p => p.Account == Account.Cash).Sum(p => -p.Amount));
+                Assert.That(entries, Is.EqualTo(paid), "seed " + (i + 1) + ": the treasury's tender entries are the prices and the materials");
+                Assert.That(entries, Is.LessThan(ceiling == 0 ? 1 : ceiling), "seed " + (i + 1) + ": the council paid your firm less than its own price for the same works");
+                Assert.That(Worth(sim) - Worth(control), Is.LessThanOrEqualTo(paid), "seed " + (i + 1) + ": your worth rises by no more than the council paid your firm");
             }
+            Assert.That(won, Is.GreaterThan(SweepSeeds), "tenders are won (" + won + " of " + SweepSeeds * works.Length + ")");
             TestContext.Out.WriteLine("TENDER LOOP " + SweepSeeds + " seeds, " + won + " works won of " + SweepSeeds * works.Length);
         }
 
-        // Spec 042 AC-12, no money loop: a plant founded and closed at once, its lines switched each day, the pollution limits enacted and repealed each season: never richer than
-        // leaving it alone by more than a sliver of its worth (the policy's own savings are real: land value kept on the plot's acres).
+        // Spec 042 AC-12, no money loop: a plant whose lines are switched every day, the pollution limits enacted and repealed at the closes (so they really work and cost for a while), and the
+        // plant closed and founded again at the end: never richer than leaving it alone by more than a sliver of its worth (the policy's own savings are real: land value kept on its acres).
         [Test]
         public void PlantAndPolicyLoops()
         {
             double worst = 0;
+            int effectiveSeeds = 0, complianceSeeds = 0;
             for (int i = 0; i < SweepSeeds; i++)
             {
                 ulong seed = (ulong)(i + 1);
                 Simulation calm = Uses.Town(seed), busy = Uses.Town(seed);
                 Business.Business a = FoodPlant.Open(calm), b = FoodPlant.Open(busy);
-                for (int day = 0; day < 12; day++)
+                bool effective = false;
+                for (int season = 0; season < 6; season++)
                 {
-                    calm.AdvanceTo(calm.State.Clock.SimTime + 86_400); Calm(calm);
-                    for (int line = 0; line < 4; line++) busy.Execute(new SetPlantLine(busy.State.Clock.SimTime, b.Id, line, (day + line) % 2 == 0)); // a switch each day
-                    if (day % 4 == 0) busy.Execute(new EnactPolicy(busy.State.Clock.SimTime, PolicyId.Pollution));
-                    else if (day % 4 == 2) busy.Execute(new RepealPolicy(busy.State.Clock.SimTime, PolicyId.Pollution));
-                    busy.AdvanceTo(busy.State.Clock.SimTime + 86_400); Calm(busy);
+                    foreach (Simulation sim in new[] { calm, busy })
+                    {
+                        Business.Business p = sim == calm ? a : b;
+                        sim.State.Treasury.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Posting(Account.Cash, 1_000_000 * Coin), new Posting(Account.GiftsFromFounder, -1_000_000 * Coin));
+                        p.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Posting(Account.Cash, 100_000 * Coin), new Posting(Account.Sales, -100_000 * Coin)); // the same sales for both
+                    }
+                    if (PolicyRules.Holds(PolicyRules.Of(busy, PolicyId.Pollution))) busy.Execute(new RepealPolicy(busy.State.Clock.SimTime, PolicyId.Pollution));
+                    else busy.Execute(new EnactPolicy(busy.State.Clock.SimTime, PolicyId.Pollution));
+                    for (int day = 0; day < busy.Clock.DaysPerSeason; day++)
+                    {
+                        calm.AdvanceTo(calm.State.Clock.SimTime + 86_400); Calm(calm);
+                        for (int line = 0; line < 4; line++) busy.Execute(new SetPlantLine(busy.State.Clock.SimTime, b.Id, line, (day + line + season) % 2 == 0)); // a switch each day
+                        busy.AdvanceTo(busy.State.Clock.SimTime + 86_400); Calm(busy);
+                        effective |= PolicyRules.Effective(busy, PolicyId.Pollution);
+                    }
                 }
+                busy.Execute(new RepealPolicy(busy.State.Clock.SimTime, PolicyId.Pollution));
+                Ok(busy, new CloseBusiness(busy.State.Clock.SimTime, b.Id));
+                busy.AdvanceTo(busy.State.Clock.SimTime + 3600);
+                Ok(busy, new FoundBusiness(busy.State.Clock.SimTime, "food_plant", Uses.Tile(busy, "est1"), 4_000_000 * Coin, false, size: 0)); // and founded again on the same plot
                 GrowthReconciles(calm); GrowthReconciles(busy);
                 Assert.That(busy.State.Treasury.Ledger.Reconcile(), Is.Null);
+                if (effective) effectiveSeeds++;
+                if (busy.State.Businesses.Businesses.Any(x => x.Reports.Any(r => r.Balance(Account.Compliance) != 0))) complianceSeeds++;
                 double edge = (Worth(busy) - Worth(calm)) / (double)System.Math.Max(1L, Worth(calm));
                 worst = System.Math.Max(worst, edge);
-                Assert.That(edge, Is.LessThanOrEqualTo(0.01), "seed " + seed + ": switching and flipping gains at most 1% of net worth");
+                Assert.That(edge, Is.LessThanOrEqualTo(0.01), "seed " + seed + ": switching, flipping and refounding gains at most 1% of net worth");
             }
-            TestContext.Out.WriteLine("PLANT LOOPS " + SweepSeeds + " seeds: the best seed was " + (worst * 100).ToString("0.00") + "% richer than leaving it alone");
+            Assert.That(effectiveSeeds, Is.GreaterThan(SweepSeeds / 2), "the limits were really in force on most seeds");
+            Assert.That(complianceSeeds, Is.GreaterThan(SweepSeeds / 2), "and compliance was really charged");
+            TestContext.Out.WriteLine("PLANT LOOPS " + SweepSeeds + " seeds: limits in force on " + effectiveSeeds + ", compliance charged on " + complianceSeeds + "; the best seed was " + (worst * 100).ToString("0.00") + "% richer than leaving it alone");
         }
 
         // Spec 042 AC-12: a plant founded and closed at once never returns more than it cost.

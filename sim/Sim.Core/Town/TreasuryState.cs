@@ -233,7 +233,7 @@ namespace Sim.Core.Town
         /// <summary>The player has read the Taxes sheet's first-visit note (spec 022 §3.7).</summary>
         public bool TaxTourSeen { get; internal set; }
 
-        /// <summary>The five policies' states (spec 022 §4), and whether the player has read the Policies tab's first-visit note.</summary>
+        /// <summary>The six policies' states (spec 022 §4; the sixth from schema 36), and whether the player has read the Policies tab's first-visit note.</summary>
         public PolicyState[] Policies { get; internal set; } = NewPolicies();
         public bool PolicyTourSeen { get; internal set; }
 
@@ -365,7 +365,7 @@ namespace Sim.Core.Town
         }
     }
 
-    /// <summary>The five launch policies, in the order of <c>treasury.json</c>'s <c>policies</c> block (spec 022 §3.5).</summary>
+    /// <summary>The six policies (the first five from schema 19), in the order of <c>treasury.json</c>'s <c>policies</c> block (spec 022 §3.5).</summary>
     public enum PolicyId
     {
         Meals = 0,

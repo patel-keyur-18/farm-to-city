@@ -12,7 +12,7 @@ using static Sim.Core.Tests.TestSim;
 
 namespace Sim.Core.Tests
 {
-    /// <summary>US-141 (spec 022 §3.5, §3.6, ADR 0118): the five policies, their slots, lags, pauses and effects.</summary>
+    /// <summary>US-141 (spec 022 §3.5, §3.6, ADR 0118): the six policies, their slots, lags, pauses and effects.</summary>
     public class PolicyTests
     {
         private static TreasuryState T(Simulation sim) { return sim.State.Treasury; }

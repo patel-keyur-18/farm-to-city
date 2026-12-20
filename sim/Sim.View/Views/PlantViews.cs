@@ -277,12 +277,12 @@ namespace Sim.View.Views
                     Text(vm, ctx, "why.plant.sold.text", "share", ctx.Fmt.Percent(m.WholesaleShare));
                     return vm;
                 case Margin:
-                    vm = New(ctx, "why.mill.margin.title", d == null ? "" : ctx.Fmt.Coins(d.Sales - d.Grain - d.Power));
+                    vm = New(ctx, "why.plant.margin.title", d == null ? "" : ctx.Fmt.Coins(d.Sales - d.Grain - d.Power));
                     if (d != null)
                     {
-                        Row(vm, ctx, "why.mill.margin.sold", ctx.Fmt.Coins(d.Sales));
-                        Row(vm, ctx, "why.mill.margin.grain", "−" + ctx.Fmt.Coins(d.Grain));
-                        Row(vm, ctx, "why.mill.margin.power", "−" + ctx.Fmt.Coins(d.Power));
+                        Row(vm, ctx, "why.plant.margin.sold", ctx.Fmt.Coins(d.Sales));
+                        Row(vm, ctx, "why.plant.margin.input", "−" + ctx.Fmt.Coins(d.Grain));
+                        Row(vm, ctx, "why.plant.margin.power", "−" + ctx.Fmt.Coins(d.Power));
                     }
                     Text(vm, ctx, "why.plant.margin.text");
                     return vm;
@@ -295,8 +295,8 @@ namespace Sim.View.Views
                     Text(vm, ctx, "why.plant.idle.text");
                     return vm;
                 case Size:
-                    vm = New(ctx, "why.mill.size.title", b == null ? "" : MillSheets.SizeName(ctx, b.Crewed.Size));
-                    Text(vm, ctx, "why.mill.size.text");
+                    vm = New(ctx, "why.plant.size.title", b == null ? "" : MillSheets.SizeName(ctx, b.Crewed.Size));
+                    Text(vm, ctx, "why.plant.size.text");
                     return vm;
                 case Plot:
                     vm = New(ctx, "why.plant.plot.title", "");
@@ -309,7 +309,7 @@ namespace Sim.View.Views
                 case ValleyType:
                 case ValleyLine:
                     vm = New(ctx, "why.plant.valley.title", "");
-                    Text(vm, ctx, "why.plant.valley.text");
+                    Text(vm, ctx, "why.plant.valley.text", "potato", Amount(ctx, m.Lines[0], m.Lines[0].ValleyGrams), "maize", Amount(ctx, m.Lines[1], m.Lines[1].ValleyGrams), "fruit", Amount(ctx, m.Lines[2], m.Lines[2].ValleyGrams), "milk", Amount(ctx, m.Lines[3], m.Lines[3].ValleyGrams));
                     if (line >= 0) Row(vm, ctx, "why.plant.valley.limit", Amount(ctx, m.Lines[line], PlantRules.Valley(m.Lines[line], b?.Crewed == null ? 0 : b.Crewed.Size)));
                     return vm;
                 case LineRow:
@@ -325,15 +325,15 @@ namespace Sim.View.Views
                     Text(vm, ctx, "why.plant.own.text");
                     return vm;
                 case Loss:
-                    vm = New(ctx, "why.mill.loss.title", "");
-                    Text(vm, ctx, "why.mill.loss.text");
+                    vm = New(ctx, "why.plant.loss.title", "");
+                    Text(vm, ctx, "why.plant.loss.text");
                     return vm;
                 default: // SizeRow: the size is in the id's tens
                 {
                     int size = (int)(param % 10);
                     CrewSize z = t.Crew.Sizes[size];
-                    vm = New(ctx, "why.mill.sizeRow.title", MillSheets.SizeName(ctx, size), "size", MillSheets.SizeName(ctx, size));
-                    Text(vm, ctx, "why.mill.sizeRow.text", "posts", ctx.Fmt.Integer(z.Posts), "tonnes", ctx.Fmt.Integer(z.Capacity / 1_000_000), "wage", ctx.Fmt.Coins(CrewRules.SeasonWage(sim, t, size)));
+                    vm = New(ctx, "why.plant.sizeRow.title", MillSheets.SizeName(ctx, size), "size", MillSheets.SizeName(ctx, size));
+                    Text(vm, ctx, "why.plant.sizeRow.text", "posts", ctx.Fmt.Integer(z.Posts), "tonnes", ctx.Fmt.Integer(z.Capacity / 1_000_000), "wage", ctx.Fmt.Coins(CrewRules.SeasonWage(sim, t, size)));
                     return vm;
                 }
                 case MarginsType:

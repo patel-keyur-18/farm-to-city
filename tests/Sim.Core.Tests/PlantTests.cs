@@ -201,8 +201,39 @@ namespace Sim.Core.Tests
             Assert.That(made, Is.GreaterThan(0));
             Assert.That(b.Stock[chips], Is.EqualTo(sim.Config.Game.Market.Region.DemandPerDay(chips)).Within(1), "the village's day is kept back, the rest sold");
             Assert.That(b.Plant.Last.Sales, Is.GreaterThan(0));
-            long perKg = b.Plant.Last.Sales / ((b.Plant.Last.Made[0] + b.Plant.Last.Made[1] + b.Plant.Last.Made[2] + b.Plant.Last.Made[3]) / 1000);
-            Assert.That(perKg, Is.GreaterThan(0));
+            // The rest goes to the wholesaler at 0.95 of the regional price: what a day sold is what came out of the stock beyond the village's day.
+            long[] before = (long[])b.Stock.Clone();
+            FoodPlant.Day(sim, b);
+            long expected = 0;
+            for (int i = 0; i < b.Plant.Last.Made.Length; i++)
+            {
+                int good = sim.Config.Game.Businesses.Types[b.Type].Plant.Lines[i].Output;
+                long sold = before[good] + b.Plant.Last.Made[i] - b.Stock[good];
+                Assert.That(sold, Is.GreaterThanOrEqualTo(0));
+                if (sold > 0) expected += BusinessRules.SalePrice(sim, b, MarketRules.Value(sim, good, sold, MarketRules.RegionalPrice(sim, good) * sim.Config.Game.Businesses.Types[b.Type].Plant.WholesaleShare));
+            }
+            Assert.That(sim.Config.Game.Businesses.Types[b.Type].Plant.WholesaleShare, Is.EqualTo(Fixed.Parse("0.95")));
+            Assert.That(b.Plant.Last.Sales, Is.EqualTo(expected).Within(expected / 20), "the day's sales are the wholesaler's 0.95 on what left the stock");
+        }
+
+        // AC-4: with your own kirana open, the plant keeps back what the kirana puts out before it sells the rest to the wholesaler.
+        [Test]
+        public void SellingKeepsYourShopsFirst()
+        {
+            Simulation sim = Uses.Town();
+            Business.Business b = FoodPlant.Open(sim);
+            int chips = FoodPlant.Good(sim, "chips");
+            long village = sim.Config.Game.Market.Region.DemandPerDay(chips);
+            FoodPlant.Day(sim, b);
+            Assert.That(ShopRules.YourShopsNeed(sim, chips), Is.EqualTo(0), "no shop yet");
+            Assert.That(b.Stock[chips], Is.EqualTo(village).Within(1), "only the village's day is kept");
+            CashTo(sim, 5_000_000 * Coin);
+            Ok(sim, new FoundBusiness(sim.State.Clock.SimTime, "kirana", InvoiceTests.FreeTile(sim), 200_000 * Coin, false));
+            Business.Business shop = sim.State.Businesses.Businesses.Last();
+            BusinessTests.Staff(sim, shop);
+            sim.AdvanceTo(shop.ReadyAt + 3600);
+            for (int d = 0; d < 3; d++) FoodPlant.Day(sim, b);
+            Assert.That(b.Stock[chips], Is.GreaterThanOrEqualTo(village + ShopRules.YourShopsNeed(sim, chips) - 1), "the village's day and your kirana's are kept back before the wholesaler");
         }
 
         // AC-11: the plant's state round-trips through a save and the hash.

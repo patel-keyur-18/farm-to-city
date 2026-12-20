@@ -119,7 +119,8 @@ namespace Sim.View.Views
             if (borrow) DebtSheet.AddPayRows(ctx, vm, d.Work, cost, poor ? UtilityRules.TopUp(sim, net) : 0);
             bool masons = TenderSheet.Rows(ctx, vm, d.Work, !borrow && !poor); // spec 041 §3.8: your firm's bids; the plain Build is a row of its own when nothing else has one
             ConflictSheet.ShareRows(ctx, vm, d.Work); // §3.9
-            if (borrow) { }
+            if (borrow) { } // the borrowing rows above are the whole of it
+
             else if (poor)
             {
                 long gift = UtilityRules.TopUp(sim, cost);
@@ -382,6 +383,10 @@ namespace Sim.View.Views
                     Row(vm, ctx, "why.utility.smoke.health", ctx.Fmt.Integer((src.Health * Fixed.FromInt(100)).RoundToLong()));
                     Row(vm, ctx, "why.utility.smoke.cap", ctx.Fmt.Integer((SmokeRules.Def(sim).LandValueCap * Fixed.FromInt(100)).RoundToLong()));
                     Row(vm, ctx, "why.utility.smoke.healthCap", ctx.Fmt.Integer((SmokeRules.Def(sim).HealthCap * Fixed.FromInt(100)).RoundToLong()));
+                    Row(vm, ctx, "why.utility.smoke.noiseLv", ctx.Fmt.Integer((src.NoiseLandValue * Fixed.FromInt(100)).RoundToLong()));
+                    Row(vm, ctx, "why.utility.smoke.noiseHappy", ctx.Fmt.Integer(src.NoiseHappiness.RoundToLong()));
+                    Row(vm, ctx, "why.utility.smoke.bands", ctx.Strings.Get("why.utility.smoke.bandsValue", "a", ctx.Fmt.Percent(SmokeRules.Def(sim).Bands[0]), "b", ctx.Fmt.Percent(SmokeRules.Def(sim).Bands[1]), "c", ctx.Fmt.Percent(SmokeRules.Def(sim).Bands[2])));
+                    if (SmokeRules.Cut(sim) < Fixed.One) Row(vm, ctx, "why.utility.smoke.limits", ctx.Fmt.Percent(SmokeRules.Cut(sim)));
                     Text(vm, ctx, "why.utility.smoke.text");
                     return vm;
                 case UtilitySheet.Who:

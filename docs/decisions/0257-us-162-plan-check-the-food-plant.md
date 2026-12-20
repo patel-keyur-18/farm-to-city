@@ -21,4 +21,4 @@ Spec 042 was approved before any of its code. Reading §3.1 and §3.2 against th
 
 ## Consequences
 
-Spec 042 §3.1, §3.2 and §10 are amended in the same commit (no GDD change). Plant size mostly buys capacity for your own crop, not more valley volume. New goods are appended to `goods.json` (saves are migrated the way the Township's goods were); the plant's state is hashed once a plant exists; schema 36 carries it.
+Spec 042 §3.1, §3.2 and §10 are amended in the same commit (no GDD change). Plant size mostly buys capacity for your own crop, not more valley volume (changed at Sprint 45's balance pass: the valley's limit now grows with size, ADR 0261). New goods are appended to `goods.json` (saves are migrated the way the Township's goods were); the plant's state is hashed once a plant exists; schema 36 carries it.

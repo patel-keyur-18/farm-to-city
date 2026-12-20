@@ -173,6 +173,7 @@ namespace Sim.View.Views
                 vm.Rows.Add(new ConfirmRowVm(s.Get(pave.Full ? "roadway.cardPaysFull" : "roadway.cardPays", "pct", Pct(ctx, d.CouncilShare), "cost", ctx.Fmt.Coins(q.Total)), ctx.Fmt.Coins(paid)));
                 vm.Rows.Add(new ConfirmRowVm(s.Get(pave.Full ? "roadway.cardNoWait" : "roadway.cardWait"), pave.Full ? "" : s.Plural("roadway.days", d.SanctionDays)));
                 vm.Rows.Add(new ConfirmRowVm(s.Get("roadway.cardBuild"), ctx.Fmt.Duration(q.Hours * 3600L)));
+                if (pave.Tender == 0) ConflictSheet.CardPoints(ctx, vm, ConflictRules.RoadPoints(sim, road)); // what paving adds to your conflict score (spec 041 §3.9)
                 if (pave.Tender != 0) vm.Rows.Add(new ConfirmRowVm(s.Get("tender.rowBid", "pct", ctx.Fmt.Integer(pave.Tender)), s.Get("tender.rowChanceValue", "n", ctx.Fmt.Integer(TenderRules.Chance(sim, pave.Tender)))));
             }
             else

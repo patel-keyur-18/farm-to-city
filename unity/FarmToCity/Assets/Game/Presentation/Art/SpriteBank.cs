@@ -163,8 +163,6 @@ namespace Game.Presentation.Art
         /// <summary>An acre the kiln's smoke would reach, while placing a kiln (US-243): a grey veil and a red edge, never tinted.</summary>
         public static Sprite KilnSmoke { get { return Rendered("mark_smoke"); } }
 
-        /// <summary>The overlay's smoke hatch (spec 024 §3.8): a smoky red veil on an acre, drawn over an overlay's tint.</summary>
-
         /// <summary>The selection ring: a thin feathered cream line on the acre's edge, pulsed and tinted by the map.</summary>
         public static Sprite SelectionRing { get { return Rendered("mark_ring"); } }
     }

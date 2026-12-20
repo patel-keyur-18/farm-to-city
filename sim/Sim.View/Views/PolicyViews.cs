@@ -7,7 +7,7 @@ using Sim.Core.Town;
 namespace Sim.View.Views
 {
     /// <summary>
-    /// <em>Taxes and policies</em>, the Policies tab (spec 022 §7, US-141): the five policies, each with what it costs a season, where it stands,
+    /// <em>Taxes and policies</em>, the Policies tab (spec 022 §7, US-141): the six policies, each with what it costs a season, where it stands,
     /// who it helps and who pays, and <em>Enact</em> or <em>Repeal</em>. At most three at a time. Nothing here is needed to keep the town running.
     /// </summary>
     public static class PolicySheet
