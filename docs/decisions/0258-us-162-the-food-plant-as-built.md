@@ -27,5 +27,5 @@
 ## Flagged
 
 - **Balance is T4's.** At the valley's limits a hired small plant's margin is about 95,000 a day (3.8 lakh a season) against about 3.7 lakh of wages: it breaks even on the valley alone and earns by your own crop. The spec's band (50,000 to 1,50,000) needs the T4 pass on 200 seeds.
-- Bought fruit follows the market's season in price only, not in availability (the valley "has" mango all year): offered to the owner.
+- Bought fruit follows each fruit's own season in availability as well as in price (owner, 2026-12-20: `PlantRules.InSeason`; a line's sheet says "out of season: none is sent"); your own stored fruit is not subject to it.
 - A tap on the plant's picture opens the business's card as the mill's does; its smoke arrives with US-312.

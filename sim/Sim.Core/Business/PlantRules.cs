@@ -6,6 +6,7 @@ using Sim.Core.Events;
 using Sim.Core.Finance;
 using Sim.Core.Market;
 using Sim.Core.Maths;
+using Sim.Core.Time;
 using Sim.Core.Town;
 
 namespace Sim.Core.Business
@@ -75,6 +76,17 @@ namespace Sim.Core.Business
 
         public static Fixed MarginPerKg(Simulation sim, Business b, int line, int good) { return MarginPerKg(sim, BusinessRules.TypeOf(sim, b), line, good, b.Id); }
 
+        /// <summary>
+        /// The valley sends a fruit only in its own season (owner, 2026-12-20): a tree fruit is bought only while its tree fruits (<c>trees.json</c>: mango in summer, guava in
+        /// the monsoon and winter, banana and papaya all year). Every other good is always there; your own store is not subject to it.
+        /// </summary>
+        public static bool InSeason(Simulation sim, int good)
+        {
+            foreach (var tree in sim.Config.Game.Farm.Trees)
+                if (tree.FruitGood == good) return tree.FruitingSeasons[(int)Calendar.SeasonAt(sim.State.Clock.SimTime, sim.Clock)];
+            return true;
+        }
+
         /// <summary>A line's inputs, cheapest first (by today's price).</summary>
         public static List<int> Order(Simulation sim, BusinessTypeDef t, int line)
         {
@@ -87,7 +99,7 @@ namespace Sim.Core.Business
         public static Fixed BestMargin(Simulation sim, BusinessTypeDef t, int line, long businessId)
         {
             Fixed best = Fixed.FromInt(-1_000_000);
-            foreach (int g in t.Plant.Lines[line].Inputs) { Fixed m = MarginPerKg(sim, t, line, g, businessId); if (m > best) best = m; }
+            foreach (int g in t.Plant.Lines[line].Inputs) { if (!InSeason(sim, g)) continue; Fixed m = MarginPerKg(sim, t, line, g, businessId); if (m > best) best = m; }
             return best;
         }
 
@@ -117,8 +129,8 @@ namespace Sim.Core.Business
             {
                 PlantLine l = m.Lines[i];
                 long q = System.Math.Min(room, l.ValleyGrams);
-                int g = Order(sim, t, i)[0];
-                if (q <= 0 || MarginPerKg(sim, t, i, g, 0) <= Fixed.Zero) continue;
+                int g = Order(sim, t, i).Find(x => InSeason(sim, x));
+                if (q <= 0 || g < 0 || MarginPerKg(sim, t, i, g, 0) <= Fixed.Zero) continue;
                 room -= q;
                 bought += q;
                 grain += MarketRules.Value(sim, g, q, BuyPrice(sim, t, i, g, 0));
@@ -198,6 +210,7 @@ namespace Sim.Core.Business
                 {
                     if (room <= 0 || boughtLeft <= 0) break;
                     if (l.Neighbours && g != BusinessRules.NeighbourMilkGood(sim)) continue; // the neighbours sell buffalo milk; a cow's comes only from your own herd
+                    if (!InSeason(sim, g)) continue; // the valley has no mango in the monsoon
                     if (MarginPerKg(sim, b, i, g) <= Fixed.Zero) continue; // a line runs only while it pays
                     long q = System.Math.Min(room, boughtLeft);
                     long value = MarketRules.Value(sim, g, q, BuyPrice(sim, b, i, g));

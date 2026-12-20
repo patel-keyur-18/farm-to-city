@@ -141,6 +141,26 @@ namespace Sim.Core.Tests
                         Assert.That(PlantRules.MarginPerKg(sim, t, i, g, 0), Is.GreaterThan(Fixed.Zero), "line " + i + " input " + g);
         }
 
+        // Owner, 2026-12-20: the valley sends a fruit only in its own season; potato and the like come all year.
+        [Test]
+        public void FruitSeason()
+        {
+            Simulation sim = Uses.Town();
+            int mango = FoodPlant.Good(sim, "mango"), guava = FoodPlant.Good(sim, "guava"), banana = FoodPlant.Good(sim, "banana"), potato = FoodPlant.Good(sim, "potato");
+            var seen = new System.Collections.Generic.HashSet<(bool, bool)>();
+            for (int i = 0; i < 4; i++)
+            {
+                var season = (int)Time.Calendar.SeasonAt(sim.State.Clock.SimTime, sim.Clock);
+                Assert.That(PlantRules.InSeason(sim, mango), Is.EqualTo(sim.Config.Game.Farm.Trees[sim.Config.Game.Farm.IndexOfTree("mango")].FruitingSeasons[season]));
+                Assert.That(PlantRules.InSeason(sim, guava), Is.EqualTo(sim.Config.Game.Farm.Trees[sim.Config.Game.Farm.IndexOfTree("guava")].FruitingSeasons[season]));
+                Assert.That(PlantRules.InSeason(sim, banana), Is.True, "banana all year");
+                Assert.That(PlantRules.InSeason(sim, potato), Is.True, "a crop is always there");
+                seen.Add((PlantRules.InSeason(sim, mango), PlantRules.InSeason(sim, guava)));
+                sim.AdvanceTo(sim.State.Clock.SimTime + sim.Clock.SecondsPerSeason);
+            }
+            Assert.That(seen.Count, Is.GreaterThan(1), "the seasons differ");
+        }
+
         // AC-3: with the grid stopped the plant makes nothing, the crew is still paid, an alert is raised once.
         [Test]
         public void NoPower()

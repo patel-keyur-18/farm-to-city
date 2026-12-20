@@ -54,11 +54,12 @@ namespace Sim.View.Views
             Fixed lo = Fixed.FromInt(1_000_000), hi = Fixed.FromInt(-1_000_000);
             foreach (int g in l.Inputs)
             {
-                if (l.Neighbours && g != BusinessRules.NeighbourMilkGood(sim)) continue;
+                if (l.Neighbours && g != BusinessRules.NeighbourMilkGood(sim) || !PlantRules.InSeason(sim, g)) continue;
                 Fixed m = PlantRules.MarginPerKg(sim, t, line, g, businessId);
                 if (m < lo) lo = m;
                 if (m > hi) hi = m;
             }
+            if (lo > hi) return ctx.Strings.Get("plant.noneInSeason");
             return lo == hi ? Signed(ctx, lo, l.Neighbours) : Signed(ctx, lo) + " … " + Signed(ctx, hi);
         }
 
@@ -186,6 +187,12 @@ namespace Sim.View.Views
             foreach (int g in PlantRules.Order(sim, t, line))
             {
                 if (l.Neighbours && g != BusinessRules.NeighbourMilkGood(sim)) continue;
+                if (!PlantRules.InSeason(sim, g))
+                {
+                    vm.Lines.Add(new LineVm(s.Get("plant.outOfSeason", "good", s.Get(sim.Config.Game.Market.Goods[g].NameKey).ToLowerInvariant()), s.Get("plant.outOfSeasonValue"),
+                        Why, (id * 10L + line) * 100 + Loss) { Icon = sim.Config.Game.Market.Goods[g].Id, Dim = true });
+                    continue;
+                }
                 Fixed margin = PlantRules.MarginPerKg(sim, b, line, g);
                 if (margin > Fixed.Zero) continue;
                 vm.Lines.Add(new LineVm(s.Get("mill.losing", "good", s.Get(sim.Config.Game.Market.Goods[g].NameKey).ToLowerInvariant()), s.Get("mill.losingValue", "loss", ctx.Fmt.Decimal1(Fixed.Zero - margin)),
