@@ -30,10 +30,11 @@ From the Town, on an industrial parcel that is ready (road, power, water; spec 0
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Lines | **Four**, each a recipe you switch on or off: potato → **chips** (4 kg a kg), maize → **cornflakes** (2 kg a kg), fruit → **fruit pulp** in cartons (1.5 kg a kg), milk → **packed milk** pouches (a litre a litre) | numbers set by the economy model |
+| Machine (G8) | A new `PlantRules` and `PlantState` beside the mill's, reusing the crew and wage code, the power bill, haulage and the settlement pattern; the mill's own code and saves are untouched. Per line: an on/off switch and its own daily setting | |
+| Lines | **Four**, each a recipe you switch on or off: potato → **chips** (4 kg a kg), maize → **cornflakes** (2 kg a kg), fruit → **fruit pulp** in cartons (1.5 kg a kg), milk → **packed milk** pouches (a litre a litre). **Fruit** is one line that takes all four fruits (banana, papaya, guava, mango): your own first by the setting, cheapest first, then the valley's cheapest first (G9); each fruit only while it pays. **Milk** is bought from the neighbours like the dairy does, at the co-op's price that morning + 2, after your stall and dairy have had theirs, only while it pays (G10) | numbers set by the economy model |
 | Goods | Four new goods, each priced about **2 times** what its inputs cost, which covers packing, power and wages (G7, 2026-12-13: it was 2.2 to 3.5, which paid a small plant 5–8 lakh a season against a target of 50,000–1,50,000) | |
-| Buying | **Your own crop:** potato, maize and fruit only up to a **daily setting** (none, 500 kg, 2 t, all; default 500 kg), never what a running forward contract still needs (the rule of the rice and flour mills, ADR 0236), at the market price; then the village's, then the trader's. **Your own milk** goes first to your tea stall (ADR 0091), then your own dairy (spec 016); the plant takes it only by its own daily setting (default none), the rest goes to the co-op as today. A line runs only while it pays ("Buying potato would lose 0.40 a kg today") | |
-| Selling | Your kirana, restaurant and shops first at market price, then the village (a thin local market), then the wholesaler at 0.95 of market (0.963 once haulage arrives, spec 039) | |
+| Buying | **Your own crop:** potato, maize and fruit only up to a **daily setting** (none, 500 kg, 2 t, all; default 500 kg), never what a running forward contract still needs (the rule of the rice and flour mills, ADR 0236), at the market price; then the valley's, at the regional price + 3% commission, **up to the valley's daily trade volume for that good** (`traderBuyPerDay`: potato 3 t, maize 2 t, the four fruits 0.8 t together; milk 500 L, G14), which your own crop is not counted against. **Your own milk** goes first to your tea stall (ADR 0091), then your own dairy (spec 016); the plant takes it only by its own daily setting (default none), the rest goes to the co-op as today. A line runs only while it pays ("Buying potato would lose 0.40 a kg today") | |
+| Selling | Your kirana first at market price (it stocks chips, cornflakes and packed milk, not pulp; the restaurant has no use for packets), then the village (a thin local market: chips 40 kg, cornflakes 20 kg, fruit pulp 10 kg, packed milk 30 L a day, placeholders tuned in T4), then the wholesaler at 0.95 of market (0.963 once haulage arrives, spec 039) (G11) | |
 | Crew | Small 10, medium 20, large 30 posts, a head (foreman) hired or you; enlarging as the mill | head 36,000, post 30,000 a season |
 | Size | Small 10 posts, 15 t of inputs a day; medium 20, 32 t; large 30, 50 t. Hours 7–19 | |
 | Building and machines | Small 3,60,000 + 5,40,000; medium 6,60,000 + 9,90,000; large 10,80,000 + 16,20,000 (80 and 40 seasons), 72 hours to build | |
@@ -45,7 +46,7 @@ From the Town, on an industrial parcel that is ready (road, power, water; spec 0
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Which power | The food plant needs **the grid** (spec 025's grid connection, 2,40,000): the generator can light homes and run a mill, but a factory's load is too big for it. The plot checklist says "Power: the grid" for the plant; the mill keeps "the grid or the generator" | |
+| Which power | The food plant needs **the grid** (spec 025's grid connection, 2,40,000): the generator can light homes and run a mill, but a factory's load is too big for it. The plot checklist says "Power: the grid" for the plant; the mill keeps "the grid or the generator". **On any plot, the estate's included** (G12): a new plot need, *the grid*, beside road, power and water, satisfied when the grid work is built and not switched off; the founding card refuses with its reason and the way to build it | |
 | Each hour | While the grid works the plant runs its hours. If the grid stops (its upkeep went unpaid, so spec 025's utility is not working), the plant is **idle that hour**: the crew is still paid (spec 038 §3.1), the sheet says "No power: the plant is idle" and an alert is raised once | |
 | Cost | Electricity a kg of input, like the mill's (spec 038 §3.3), as a line in the plant's books | set by the economy model |
 | Why | The grid gets a reason beyond homes: without it the Town's first factory cannot open | |
@@ -187,7 +188,15 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G6 The river downstream (2026-12-13) | A: a river quality number 0 to 100 moving 10 points a close toward 100 minus the load (unserved sewage, the plants' effluent, halved under limits); clean, murky and foul; it takes a part of the environment reputation, land value on bank acres and 5% of yield on canal-irrigated fields when foul |
 | G7 The food plant's prices and buying (2026-12-13, from the sprint review, ADR 0239) | A: prices about 2 times the inputs (chips 64, cornflakes 76, fruit pulp 114, packed milk 75); your own crop only up to a daily setting and never contract-held; your milk to your tea stall, your dairy, then the plant by a setting, the rest to the co-op |
 
-**Open:** none. Approved by the owner (2026-12-13).
+| G8 The plant's machine (Sprint 45 plan check, 2026-12-20, ADR 0257) | A: a new `PlantRules`/`PlantState` reusing the mill's pieces; the mill is untouched |
+| G9 Which fruit | A: one fruit line taking all four fruits, own first then cheapest first, each only while it pays |
+| G10 Where the milk comes from | A: the neighbours' milk at co-op + 2 like the dairy, after your stall and dairy, only while it pays |
+| G11 Who buys the packed goods | A: your kirana (chips, cornflakes, packed milk), then the village's small demand (40, 20, 10 kg, 30 L), then the wholesaler at 0.95; numbers tuned in T4 |
+| G12 The grid on an estate plot | A: the plant needs the town's grid on any plot, the estate's included; a new plot need |
+| G13 The pictures | A: a new Blender model in `real_business.py`; the medium plant shown to the owner before the other five and the four icons |
+| G14 How much it can buy and make | A: bought input a day limited per line to the region's daily trade volume (potato 3 t, maize 2 t, fruit 0.8 t, milk 500 L); your own crop is not limited by it; T4 tunes the prices so a small hired plant lands in its band |
+
+**Open:** none. Approved by the owner (2026-12-13); G8 to G14 added at Sprint 45's plan check (2026-12-20).
 
 ## 11. Cut first
 
