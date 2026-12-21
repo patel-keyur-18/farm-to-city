@@ -128,7 +128,7 @@ From the Township, every parcel has one **use**:
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | When | From the Township; one of the Town's goals | |
-| Where | A new public plot on today's map near the centre (it must stand before the ring opens), placed in Preview 1 | |
+| Where | The map's `spare_plot` at (24, 11), tile 308 (G11, ADR 0262) | |
 | Build | The district builds it for **2,40,000**; the council's share is **40%: 96,000**, by `CommissionWorks` from the treasury with spec 023 §3.7's budget guard, **or** your gift in its place (Gifts to the village, outside farm profit) | 96 h |
 | Teachers | The district's, paid by the district: one per 30 pupils, **at least 2** | |
 | Upkeep | Education department | 4,000 a season |
@@ -311,6 +311,17 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 | G5 The secondary school | A: built like the clinic, 2,40,000 with a 40% council share (or your gift), 96 h, district teachers (at least 2), 4,000 upkeep, 3,000 m, 120 pupils aged 14–17, secondary after 4 seasons: +20% outside pay, scholarships, land value +0.06 |
 | G6 Who counts in *Jobs in town* | A: citizens and the family, not the cohort; the labour force less *At home* and pupils; town jobs as §3.7 |
 | G7 The unlock | A: the ring, the estate, the first election at the close one season later, the Mayor's title in the chair, the letter, celebration, Codex and Chronicle; nothing torn down, no price change |
+
+**US-313 plan check (owner, 2026-12-21, ADR 0262, one per message, A each):**
+
+| Gap | Decision |
+| --- | --- |
+| G8 Secondary pay | A: +20% on top of the literate pay (4,500 → 4,950 → 5,940) |
+| G9 Pupils too old to finish | A: as primary: they attend free, the sheet says "too old to finish", only those who can finish 4 seasons before 18 get *Secondary* |
+| G10 Who finished primary | A: anyone who can read (`Literate`), so an adult-class graduate aged 14–17 enrols |
+| G11 The plot | A: the map's `spare_plot` (24, 11), tile 308; no map or save change; the Editor checks the generator's smoke on it |
+| G12 The Education need | A: unchanged (already met by the primary school for any household with someone under 18); §3.6's "Education need met for its teenagers" gets no code |
+| G13 The old village's teenagers | A: `cohort.teenShare` 0.05 (7 of 150) take places and count for teachers, no certificate |
 
 **Sprint 41 plan check (owner, 2026-12-11, ADR 0232):** the `town` era from US-302 (developer panel only); the plan by whole parcels; the estate's wall, gate and plot signs drawn by US-302, the bus stand and truck stop by spec 039.
 
