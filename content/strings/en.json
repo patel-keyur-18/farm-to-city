@@ -487,6 +487,7 @@
   "place.quarters_plot.line": "Build the doctor's house here: it stays yours, let to him at a fair rent.",
   "building.doctorQuarters": "The doctor's quarters",
   "ledger.buildClinic": "Community share for the clinic",
+  "ledger.giftSecondarySchool": "Your gift: the council's share of the secondary school",
   "ledger.buildQuarters": "The doctor's quarters",
   "event.ClinicStarted": "The district began the clinic.",
   "event.ClinicBuilt": "The clinic stands.",

@@ -70,7 +70,7 @@ namespace Sim.Content
                 if (game.Township != null) game.Roads = LoadRoads(read("roads.json"), map, game.Treasury); // the six named roads (spec 039)
                 if (game.Township != null) game.Elections = LoadElections(read("elections.json")); // the Town's polls and the council's mood (spec 041)
                 if (game.Township != null && game.Home != null) CheckHomeProjects(game.Home, game.Township);
-                if (game.Township != null) game.Town = LoadTown(read("town.json")); // land uses and the town plan from the Township (spec 036)
+                if (game.Township != null) game.Town = LoadTown(read("town.json"), map, game.Treasury); // land uses and the town plan from the Township (spec 036)
                 if (game.Township != null) game.Events = LoadEvents(read("events.json")); // events start at the Township (spec 027)
                 if (game.Events != null) game.Insurance = LoadInsurance(read("insurance.json")); // and so does insurance (spec 027 §3.5)
                 if (game.Events != null) game.Contracts = LoadContracts(read("contracts.json"), market); // and the trader's forward contracts (spec 027 §3.7)

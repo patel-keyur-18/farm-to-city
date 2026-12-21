@@ -6,11 +6,11 @@ namespace Sim.Content
 {
     public static partial class ContentLoader
     {
-        private static TownDefs LoadTown(string json)
+        private static TownDefs LoadTown(string json, MapDef map, TreasuryDef treasury)
         {
             const string root = "town";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "landUse", "homes", "estate");
+            OnlyFields(o, root, "landUse", "homes", "estate", "secondary");
             const string lp = root + ".landUse", ep = root + ".estate", hp = root + ".homes";
             JObject h = Object(Required(o, root, "homes"), hp);
             OnlyFields(h, hp, "flatBaseRent", "firstFloorPremium", "terraceBelonging", "moveOutBelonging", "buildersUpgradesPerClose", "puccaValue", "oneFamilyHappiness");
@@ -18,8 +18,33 @@ namespace Sim.Content
             OnlyFields(l, lp, "feeRate", "inPlanValue");
             JObject e = Object(Required(o, root, "estate"), ep);
             OnlyFields(e, ep, "leaseYield");
+            const string sp = root + ".secondary";
+            JObject sc = Object(Required(o, root, "secondary"), sp);
+            OnlyFields(sc, sp, "place", "work", "cost", "share", "buildHours", "upkeep", "reach", "capacity", "pupilsPerTeacher", "minTeachers", "years", "ageMin", "ageMax", "outsideBoost", "landValue");
+            string work = String(Required(sc, sp, "work"), Join(sp, "work"));
+            long cost = Money(Required(sc, sp, "cost"), Join(sp, "cost"));
+            Sim.Core.Maths.Fixed share = Bounded(sc, sp, "share", "0.05", "1");
+            if (treasury != null)
+            {
+                TownWorkDef found = null;
+                foreach (TownWorkDef w in treasury.Works) if (w.Id == work) found = w;
+                if (found == null) throw new ContentException(Join(sp, "work"), "unknown treasury work '" + work + "'");
+                if (found.Cost != Sim.Core.Finance.Money.MulRate(cost, share)) throw new ContentException(Join(sp, "share"), "cost times share must equal the work's price (" + found.Cost + ")");
+            }
+            int ageMin = BoundedInt(sc, sp, "ageMin", 10, 17), ageMax = BoundedInt(sc, sp, "ageMax", 11, 17);
+            if (ageMax < ageMin) throw new ContentException(Join(sp, "ageMax"), "must not be under ageMin");
+            var secondary = new SecondaryDef
+            {
+                Tile = map == null ? 0 : PlotTile(sc, sp, "spare_plot", map), Work = work, Cost = cost, Share = share,
+                BuildHours = BoundedInt(sc, sp, "buildHours", 1, 24 * 30), Upkeep = Money(Required(sc, sp, "upkeep"), Join(sp, "upkeep")),
+                Reach = BoundedInt(sc, sp, "reach", 100, 10000), Capacity = BoundedInt(sc, sp, "capacity", 1, 1000),
+                PupilsPerTeacher = BoundedInt(sc, sp, "pupilsPerTeacher", 1, 100), MinTeachers = BoundedInt(sc, sp, "minTeachers", 1, 10),
+                Years = BoundedInt(sc, sp, "years", 1, 8), AgeMin = ageMin, AgeMax = ageMax,
+                OutsideBoost = Bounded(sc, sp, "outsideBoost", "0", "1"), LandValue = Bounded(sc, sp, "landValue", "0", "0.3"),
+            };
             return new TownDefs
             {
+                Secondary = secondary,
                 FeeRate = Bounded(l, lp, "feeRate", "0", "0.25"),
                 InPlanValue = Bounded(l, lp, "inPlanValue", "0", "0.30"),
                 LeaseYield = Bounded(e, ep, "leaseYield", "0.01", "0.05"),

@@ -59,6 +59,8 @@ namespace Sim.Core.Town
             if (along > Fixed.Zero) list.Add(new LandPart("surface", along, 0)); // a paved named road beside it (spec 039 §3.3)
             SchoolDef school = SchoolRules.Def(sim);
             if (school != null && SchoolRules.IsOpen(sim) && CoverageRules.Within(sim, tileId, school.Tile, school.Reach)) list.Add(new LandPart("school", d.School, 0));
+            SecondaryDef secondary = SecondarySchoolRules.Def(sim);
+            if (secondary != null && SecondarySchoolRules.IsOpen(sim) && CoverageRules.Within(sim, tileId, secondary.Tile, secondary.Reach) && secondary.LandValue > Fixed.Zero) list.Add(new LandPart("secondary", secondary.LandValue, 0));
             ClinicDef clinic = ClinicRules.Def(sim);
             if (clinic != null && ClinicRules.IsOpen(sim) && CoverageRules.Within(sim, tileId, clinic.Tile, clinic.Reach)) list.Add(new LandPart("clinic", d.Clinic, 0));
             if (CoverageRules.Within(sim, tileId, d.SquareTile, d.SquareReach)) list.Add(new LandPart("square", d.Square, 0));

@@ -58,6 +58,9 @@ namespace Sim.Core.Definitions
 
         /// <summary>From the season before a named road's renewal falls due until it is paid (spec 039 §3.2).</summary>
         RoadRenewal = 10,
+
+        /// <summary>While the secondary school stands open (spec 036 §3.6): its upkeep.</summary>
+        Secondary = 11,
     }
 
     /// <summary>One of the seven departments, in the order they are paid (spec 021 §3.4, spec 022 §3.5).</summary>

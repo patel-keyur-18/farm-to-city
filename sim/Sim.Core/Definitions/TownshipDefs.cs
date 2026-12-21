@@ -185,6 +185,9 @@ namespace Sim.Core.Definitions
         public Fixed ChildShare { get; internal set; }
         public Fixed ElderShare { get; internal set; }
         public Fixed PupilShare { get; internal set; }
+
+        /// <summary>The share aged 14 to 17 who can read and join the secondary school as a count (spec 036 §3.6, ADR 0262).</summary>
+        public Fixed TeenShare { get; internal set; }
     }
 
     /// <summary>

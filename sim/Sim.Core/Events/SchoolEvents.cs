@@ -23,6 +23,29 @@ namespace Sim.Core.Events
         protected override string Describe() { return "SchoolOpened"; }
     }
 
+    /// <summary>The secondary school is open and the district has posted its teachers (spec 036 §3.6).</summary>
+    public sealed class SecondarySchoolOpened : SimEvent
+    {
+        public SecondarySchoolOpened(long simTime) : base(simTime) { }
+
+        protected override string Describe() { return "SecondarySchoolOpened"; }
+    }
+
+    /// <summary>A pupil finished the secondary course and holds Secondary (spec 036 §3.6).</summary>
+    public sealed class PupilFinishedSecondary : SimEvent
+    {
+        public long CitizenId { get; }
+        public int Name { get; }
+
+        public PupilFinishedSecondary(long simTime, long citizenId, int name) : base(simTime)
+        {
+            CitizenId = citizenId;
+            Name = name;
+        }
+
+        protected override string Describe() { return "PupilFinishedSecondary(" + CitizenId + ")"; }
+    }
+
     /// <summary>How a citizen learned to read (spec 018 §5).</summary>
     public enum LiterateHow
     {

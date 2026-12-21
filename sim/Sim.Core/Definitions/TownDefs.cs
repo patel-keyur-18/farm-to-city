@@ -16,6 +16,40 @@ namespace Sim.Core.Definitions
 
         /// <summary>Flats in the pucca house (spec 037 §3).</summary>
         public HomesDef Homes { get; internal set; }
+
+        /// <summary>The secondary school (spec 036 §3.6, US-313).</summary>
+        public SecondaryDef Secondary { get; internal set; }
+    }
+
+    /// <summary>
+    /// The secondary school (spec 036 §3.6, ADR 0262): the district builds it for <see cref="Cost"/>, the council's <see cref="Share"/> of it is the treasury's work
+    /// <see cref="Work"/> (or your gift); the district's teachers, at least <see cref="MinTeachers"/>; pupils <see cref="AgeMin"/> to <see cref="AgeMax"/> who can read.
+    /// </summary>
+    public sealed class SecondaryDef
+    {
+        /// <summary>The map's plot tile (<c>spare_plot</c>) and the treasury work that pays the share.</summary>
+        public int Tile { get; internal set; }
+        public string Work { get; internal set; }
+
+        /// <summary>What the district builds it for (year-0 coins, indexed) and the council's share of it; the share is the work's price.</summary>
+        public long Cost { get; internal set; }
+        public Fixed Share { get; internal set; }
+        public int BuildHours { get; internal set; }
+        public long Upkeep { get; internal set; }
+
+        public int Reach { get; internal set; }
+        public int Capacity { get; internal set; }
+        public int PupilsPerTeacher { get; internal set; }
+        public int MinTeachers { get; internal set; }
+
+        /// <summary>Seasons (life-years) at the school until a pupil holds Secondary, and the pupils' ages.</summary>
+        public int Years { get; internal set; }
+        public int AgeMin { get; internal set; }
+        public int AgeMax { get; internal set; }
+
+        /// <summary>What Secondary adds to a literate adult's outside pay, on top (0.20), and the land value within reach.</summary>
+        public Fixed OutsideBoost { get; internal set; }
+        public Fixed LandValue { get; internal set; }
     }
 
     /// <summary>The pucca building's flats (spec 037 §3.1–§3.4, <c>town.json</c> <c>homes</c>). Money at the base index, 1/100 coin.</summary>
