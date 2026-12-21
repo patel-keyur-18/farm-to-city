@@ -100,7 +100,7 @@ namespace Sim.Core.Town
         /// <summary>The budget, taxes, policies, commissioning and borrowing, roads from the treasury, the town plan, public posts, a treasury-paid festival and answering a petition.</summary>
         private static bool IsChairCommand(Command c)
         {
-            return c is SetBudget || c is AcceptBudget || c is SetTaxRate || c is UndoTaxRate || c is EnactPolicy || c is RepealPolicy || c is CommissionWorks || c is PaveRoad || c is RepairRoad
+            return c is SetBudget || c is AcceptBudget || c is PutRevision || c is SetTaxRate || c is UndoTaxRate || c is EnactPolicy || c is RepealPolicy || c is CommissionWorks || c is PaveRoad || c is RepairRoad
                 || c is WidenTownPlan || c is NarrowTownPlan || c is PostCivicJob || c is DismissStaff || c is AnswerPetition || (c is ScheduleFestival f && f.Payer == 0);
         }
 
@@ -185,7 +185,7 @@ namespace Sim.Core.Town
                 if (unpaid) unpaidCloses++;
             }
             r.Depts = unpaidCloses >= d.DeptsBadCloses ? -d.DeptsPoints : unpaidCloses == 0 && seen > 0 ? d.DeptsPoints : 0;
-            r.Scandals = 0; // Sprint 45 brings scandals (US-167)
+            r.Scandals = -d.ScandalPoints * s.TermScandals; // each scandal this term costs the card (spec 041 §3.9)
             return r;
         }
 
@@ -245,6 +245,7 @@ namespace Sim.Core.Town
             r.Result = Band(d, r.Share);
             r.Rival = r.Result == PollResult.Lost ? RivalRules.Choose(sim, r) : -1;
             s.Pending = r;
+            s.TermScandals = 0; // a new term
             s.GrantLeft = 0; // a grant lapses at the next poll
             s.LastPollDay = s.NextPoll / Definitions.ClockDef.SecondsPerDay - 1;
             s.Polls++;

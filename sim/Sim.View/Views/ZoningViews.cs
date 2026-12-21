@@ -129,7 +129,9 @@ namespace Sim.View.Views
                 case RejectReason.NotInPlan: return s.Get("use.blocked.plan");
                 case RejectReason.BufferTouches:
                     int by = LandUseRules.BufferBlocker(sim, parcelId, use);
-                    return s.Get("use.blocked.touches", "what", Touching(ctx, by));
+                    Sim.Core.Business.Business emitter = sim.State.Businesses?.On(by);
+                    SmokeSource src = emitter == null ? null : KilnSheet.Source(sim, Sim.Core.Business.BusinessRules.TypeOf(sim, emitter));
+                    return src == null ? s.Get("use.blocked.touches", "what", Touching(ctx, by)) : s.Get("use.blocked.touchesEmits", "what", Touching(ctx, by), "reach", ctx.Fmt.Integer(src.Reach)); // spec 042 §3.3: the reason it is a buffer
                 default: return null;
             }
         }

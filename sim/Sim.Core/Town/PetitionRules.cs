@@ -122,7 +122,16 @@ namespace Sim.Core.Town
                 if (p.Status == PetitionStatus.Open)
                 {
                     if (gone) points += End(sim, d, s, p, PetitionStatus.Done, d.Done, d.QuietCloses, now);
-                    else if (s.Closes - p.RaisedClose >= d.IgnoredAfter) points += End(sim, d, s, p, PetitionStatus.Ignored, d.Ignored, d.QuietCloses, now);
+                    else if (p.Protest) // a protest runs its closes, or ends ignored when the council is no longer hostile (spec 041 §3.10)
+                    {
+                        if (!CouncilRules.Hostile(sim) || s.Closes - p.ProtestClose >= ElectionRules.Def(sim).ProtestCloses) points += End(sim, d, s, p, PetitionStatus.Ignored, d.Ignored, d.QuietCloses, now);
+                        else p.Households = count;
+                    }
+                    else if (s.Closes - p.RaisedClose >= d.IgnoredAfter)
+                    {
+                        if (CouncilRules.Hostile(sim)) { p.Protest = true; p.ProtestClose = s.Closes; p.Households = count; sim.Emit(new ProtestStarted(now, p.Id, p.Topic)); } // a hostile council: it stays open as a protest
+                        else points += End(sim, d, s, p, PetitionStatus.Ignored, d.Ignored, d.QuietCloses, now);
+                    }
                     else p.Households = count;
                 }
                 else if (s.Closes >= p.PromisedBy)
@@ -160,6 +169,7 @@ namespace Sim.Core.Town
         {
             p.Status = how;
             p.ClosedAt = now;
+            if (p.Protest) { p.Protest = false; sim.Emit(new ProtestEnded(now, p.Id, p.Topic, how)); }
             s.QuietUntil[p.Topic] = s.Closes + quiet;
             sim.Emit(new PetitionEnded(now, p.Id, p.Topic, how, points));
             return points;
@@ -206,6 +216,7 @@ namespace Sim.Core.Town
             if (!Contains(d.PromiseCloses, closes)) return RejectReason.InvalidArgument;
             p.Status = PetitionStatus.Promised;
             p.PromisedBy = s.Closes + closes;
+            if (p.Protest) { p.Protest = false; sim.Emit(new ProtestEnded(now, p.Id, p.Topic, PetitionStatus.Promised)); }
             return RejectReason.None;
         }
 

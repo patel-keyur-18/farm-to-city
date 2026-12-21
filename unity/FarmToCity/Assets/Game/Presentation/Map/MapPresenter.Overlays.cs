@@ -15,6 +15,7 @@ namespace Game.Presentation.Map
             new[] { 0xF0E8F7, 0xD9C6EC, 0xB996D8, 0x8F5CBF, 0x5E2D95 }, // happiness: violet
             new[] { 0xF9E3DA, 0xF1C0AD, 0xE59470, 0xCB5E3C, 0x93321D }, // crime: terracotta red, once the town is read (spec 026)
             new[] { 0xCDE5A0, 0x5FA23A, 0xEFBD4C, 0x4F84C0, 0x8F5CBF }, // land use: kinds, not amounts (farmland, in the plan, homes, shops, industry; ADR 0233)
+            new[] { 0xE7D3A6, 0xD2AE72, 0xB98748, 0x8F5E2E, 0x5F3817 }, // pollution: soot brown, one hue (spec 042 §3.3, Preview 38)
         };
 
         private const int CrimeGrey = 0xCFCFC8;
@@ -30,16 +31,16 @@ namespace Game.Presentation.Map
 
     /// <summary>
     /// The overlay on the map (US-153): every acre it tints gets its step's colour over the ground and every other acre is dimmed, drawn as ONE
-    /// mesh of 432 coloured diamonds (vertex colours), with the coverage overlay's smoke hatch as a second small mesh. The map's sprites do not
-    /// batch (a draw call each), so 432 tint sprites would have cost 430 draw calls; the mesh costs two. Both are made once and recoloured.
+    /// mesh of 432 coloured diamonds (vertex colours). The map's sprites do not
+    /// batch (a draw call each), so 432 tint sprites would have cost 430 draw calls; the mesh costs one. It is made once and recoloured.
     /// </summary>
     public sealed partial class MapPresenter
     {
-        private const int OverlayOrder = 8980, HatchOrder = 8990;
+        private const int OverlayOrder = 8980;
         private static readonly Color32 Dimmed = new Color32(26, 31, 15, 92);
         private const float TintAlpha = 0.86f, Inset = 0.965f;
-        private Mesh _tintMesh, _hatchMesh;
-        private MeshRenderer _tintRenderer, _hatchRenderer;
+        private Mesh _tintMesh;
+        private MeshRenderer _tintRenderer;
         private Color32[] _tintColours;
 
         public bool OverlayShown { get; private set; }
@@ -81,8 +82,6 @@ namespace Game.Presentation.Map
             _tintMesh.RecalculateBounds();
             _tintColours = new Color32[n * 4];
             _tintRenderer = NewMesh("overlayTint", _tintMesh, Texture2D.whiteTexture, OverlayOrder);
-            _hatchMesh = new Mesh { name = "smokeHatch" };
-            _hatchRenderer = NewMesh("smokeHatch", _hatchMesh, SpriteBank.OverlayHatch.texture, HatchOrder);
         }
 
         public void ShowOverlay(OverlayVm vm)
@@ -99,37 +98,6 @@ namespace Game.Presentation.Map
             }
             _tintMesh.colors32 = _tintColours;
             _tintRenderer.enabled = true;
-            ShowHatch(vm);
-        }
-
-        /// <summary>The smoke's hatch: the acre's diamond textured with the smoky red veil (`mark_hatch`, US-281), for each acre the smoke reaches.</summary>
-        private void ShowHatch(OverlayVm vm)
-        {
-            var smoke = new System.Collections.Generic.List<int>();
-            for (int t = 0; t < vm.Smoke.Length && t < _width * _height; t++) if (vm.Smoke[t]) smoke.Add(t);
-            _hatchMesh.Clear();
-            _hatchRenderer.enabled = smoke.Count > 0;
-            if (smoke.Count == 0) return;
-            float hw = _grid.HalfWidth, hh = _grid.HalfHeight;
-            var verts = new Vector3[smoke.Count * 4];
-            var uvs = new Vector2[smoke.Count * 4];
-            var tris = new int[smoke.Count * 6];
-            for (int j = 0; j < smoke.Count; j++)
-            {
-                Vector3 c = TileCentre(smoke[j]);
-                int v = j * 4;
-                verts[v] = new Vector3(c.x, c.y + hh, 0); verts[v + 1] = new Vector3(c.x + hw, c.y, 0);
-                verts[v + 2] = new Vector3(c.x, c.y - hh, 0); verts[v + 3] = new Vector3(c.x - hw, c.y, 0);
-                // The sprite is 140 × 74 with its diamond between x 4–136 and y 4–70: the diamond's corners in the texture.
-                uvs[v] = new Vector2(70f / 140f, 70f / 74f); uvs[v + 1] = new Vector2(136f / 140f, 37f / 74f);
-                uvs[v + 2] = new Vector2(70f / 140f, 4f / 74f); uvs[v + 3] = new Vector2(4f / 140f, 37f / 74f);
-                int i = j * 6;
-                tris[i] = v; tris[i + 1] = v + 1; tris[i + 2] = v + 2; tris[i + 3] = v; tris[i + 4] = v + 2; tris[i + 5] = v + 3;
-            }
-            _hatchMesh.vertices = verts;
-            _hatchMesh.uv = uvs;
-            _hatchMesh.triangles = tris;
-            _hatchMesh.RecalculateBounds();
         }
 
         public void HideOverlay()
@@ -137,7 +105,6 @@ namespace Game.Presentation.Map
             OverlayShown = false;
             if (_tintRenderer == null) return;
             _tintRenderer.enabled = false;
-            _hatchRenderer.enabled = false;
         }
 
         /// <summary>The tile under a world point, or -1 (an acre's own sheet is not what an overlay's tap opens).</summary>

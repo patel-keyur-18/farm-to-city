@@ -171,6 +171,12 @@ namespace Sim.Core.History
                 case MotionCarried x:
                     Add(sim, ChronicleKind.PollHeld, x.SimTime, x.Share, MotionResult, Town.RivalRules.Def(sim).Rivals[x.Rival].Id); // the chair won back by a motion (US-310)
                     break;
+                case TenderDecided x:
+                    if (x.Won) Add(sim, ChronicleKind.TenderWon, x.SimTime, x.Percent, x.Price, x.WorkId);
+                    break;
+                case Scandal x:
+                    Add(sim, ChronicleKind.ScandalBroke, x.SimTime, x.ScoreBefore);
+                    break;
                 case FamilyMovedIn x:
                     if (YourFlats(sim, x.HouseId)) Add(sim, ChronicleKind.FirstFlats, x.SimTime);
                     break;

@@ -34,6 +34,8 @@
     { "id": "familyBirth", "icon": "family_house" },
     { "id": "familyWedding", "icon": "family_house" },
     { "id": "firstFlats", "icon": "family_house" },
-    { "id": "pollHeld", "icon": "place_council_hall" }
+    { "id": "pollHeld", "icon": "place_council_hall" },
+    { "id": "tenderWon", "icon": "place_council_hall" },
+    { "id": "scandalBroke", "icon": "sign" }
   ]
 }

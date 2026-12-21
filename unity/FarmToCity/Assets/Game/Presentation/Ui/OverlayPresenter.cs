@@ -173,6 +173,19 @@ namespace Game.Presentation.Ui
             }
             _card.Add(top);
             if (vm.Value != null) _card.Add(UiKit.Text(vm.Value, 68, UiKit.WoodBar, UiKit.Heading));
+            foreach (var row in vm.Rows) // the pollution card: each source's smoke and noise there (Preview 38 screen 3)
+            {
+                var line1 = new VisualElement { pickingMode = PickingMode.Ignore };
+                line1.style.flexDirection = FlexDirection.Row;
+                line1.style.justifyContent = Justify.SpaceBetween;
+                line1.style.marginTop = 4;
+                Label name = UiKit.Text(row.Key, 26, UiKit.Ink, UiKit.Body);
+                name.style.whiteSpace = WhiteSpace.Normal; name.style.flexShrink = 1; name.style.marginRight = 12;
+                Label what = UiKit.Text(row.Value, 26, UiKit.Ink, UiKit.Heading);
+                what.style.whiteSpace = WhiteSpace.Normal; what.style.flexShrink = 0; what.style.maxWidth = 360;
+                line1.Add(name); line1.Add(what);
+                _card.Add(line1);
+            }
             Label line = UiKit.Text(vm.Line, 30, UiKit.Ink, UiKit.Body);
             line.style.whiteSpace = WhiteSpace.Normal;
             line.style.marginTop = 2; line.style.marginBottom = 8;

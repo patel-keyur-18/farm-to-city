@@ -444,6 +444,56 @@ def good_ghee():
     return o
 
 
+def good_chips():
+    """A foil packet of chips: a puffed bag in red, crimped yellow at top and foot, a clear window, a few chips beside it."""
+    o = []
+    red, gold = M("chipsRed", 0xC8402F, 0.35, metal=0.25, coat=0.4), M("chipsGold", 0xE6B422, 0.4, metal=0.3)
+    o.append(R.sphere("bag", 0.06, (0, 0, 0.085), red, scale=(1.0, 0.62, 1.4), segs=36, rings=16, outline=False))
+    for z in (0.168, 0.002):
+        o.append(box("crimp", (0.1, 0.016, 0.016), (0, 0, z + 0.008), gold, bevel=0.003))
+    o.append(R.sphere("window", 0.03, (0, -0.034, 0.095), M("chipsWindow", 0xF3E3A0, 0.3, coat=0.6), scale=(1.0, 0.12, 1.15), segs=24, rings=10, outline=False))
+    chip = M("chip", 0xE0B24A, 0.55)
+    for k, (x, y, rot) in enumerate(((0.095, -0.03, 0.3), (0.115, 0.01, -0.5), (0.085, 0.03, 0.9))):
+        o.append(cyl("chip%d" % k, 0.022, 0.022, 0.004, (x, y, 0.004 + 0.0045 * k), chip, segs=20, rot=Matrix.Rotation(rot * 0.2, 3, "X")))
+    return o
+
+
+def good_cornflakes():
+    """A cereal box: yellow carton with a red band and a bowl of flakes pictured on it, flakes spilled in front."""
+    o = []
+    o.append(box("carton", (0.11, 0.045, 0.16), (0, 0, 0.08), M("flakesBox", 0xE6B422, 0.55), bevel=0.004))
+    o.append(box("band", (0.112, 0.047, 0.026), (0, 0, 0.145), M("flakesBand", 0xC8402F, 0.5), bevel=0.002))
+    o.append(R.sphere("pictBowl", 0.026, (0, -0.0235, 0.075), M("flakesBowl", 0xF3EBD6, 0.4), scale=(1.4, 0.08, 0.8), segs=24, rings=10, outline=False))
+    o.append(R.sphere("pictFlakes", 0.021, (0, -0.0262, 0.086), M("flakesFlake", 0xD9A24A, 0.6), scale=(1.3, 0.08, 0.55), segs=24, rings=8, outline=False))
+    flake = M("flake", 0xD9A24A, 0.6)
+    for k, (x, y) in enumerate(((0.10, -0.045), (0.12, -0.02), (0.085, -0.015), (0.105, 0.012), (0.13, -0.045))):
+        o.append(cyl("flake%d" % k, 0.011, 0.011, 0.003, (x, y, 0.0035), flake, segs=12, rot=Matrix.Rotation(0.4 * k, 3, "X")))
+    return o
+
+
+def good_fruit_pulp():
+    """A carton of fruit pulp: a squared orange carton with a green leaf band and the fruit pictured; a half fruit in front."""
+    o = []
+    o.append(box("carton", (0.075, 0.05, 0.13), (0, 0, 0.065), M("pulpBox", 0xE8782A, 0.45, coat=0.3), bevel=0.003))
+    o.append(box("gable", (0.075, 0.05, 0.012), (0, 0, 0.136), M("pulpTop", 0xF3E3A0, 0.4), bevel=0.002))
+    o.append(box("leafBand", (0.077, 0.052, 0.022), (0, 0, 0.032), M("pulpLeaf", 0x4E8A38, 0.5), bevel=0.002))
+    o.append(R.sphere("pictFruit", 0.024, (0, -0.0262, 0.085), M("pulpFruit", 0xF2B134, 0.4), scale=(1.0, 0.09, 1.0), segs=24, rings=10, outline=False))
+    o.append(R.sphere("fruit", 0.03, (0.085, -0.02, 0.03), M("fruitSkin", 0xE6A22C, 0.5, coat=0.3), segs=24, rings=12, outline=False))
+    o.append(R.sphere("fruitCut", 0.0285, (0.085, -0.0505, 0.03), M("fruitFlesh", 0xF28C28, 0.35, coat=0.5), scale=(0.97, 0.08, 0.97), segs=24, rings=8, outline=False))
+    return o
+
+
+def good_packed_milk():
+    """A pouch of packed milk: a blue pillow bag with a white drop and band, crimped at the top."""
+    o = []
+    blue = M("pouchBlue", 0x3A6FB0, 0.3, coat=0.5)
+    o.append(R.sphere("pouch", 0.06, (0, 0, 0.075), blue, scale=(1.1, 0.4, 1.2), segs=36, rings=16, outline=False))
+    o.append(box("crimp", (0.11, 0.014, 0.014), (0, 0, 0.152), M("pouchCrimp", 0xDCE3E6, 0.4), bevel=0.002))
+    o.append(R.sphere("drop", 0.026, (0, -0.0225, 0.078), M("pouchDrop", 0xF4F2EA, 0.3), scale=(0.8, 0.12, 1.15), segs=24, rings=10, outline=False))
+    o.append(R.sphere("band", 0.05, (0, -0.0175, 0.03), M("pouchBand", 0xF4F2EA, 0.3), scale=(1.05, 0.1, 0.16), segs=24, rings=8, outline=False))
+    return o
+
+
 def plate(name, r):
     return lathe(name, [(0.0, 0.0), (r * 0.8, 0.0), (r, 0.006), (r * 1.02, 0.009), (r * 0.98, 0.009), (r * 0.78, 0.003), (0.0, 0.003)], B.steel(), n=48, cap=False)
 
@@ -1052,6 +1102,7 @@ ICONS = {
     "icon_good_methi": good_methi, "icon_good_milk": good_milk, "icon_good_mustard": good_mustard, "icon_good_okra": good_okra,
     "icon_good_paneer": good_paneer, "icon_good_papaya": good_papaya, "icon_good_pav": good_pav, "icon_good_peas": good_peas,
     "icon_good_potato": good_potato, "icon_good_radish": good_radish, "icon_good_rasgulla": good_rasgulla, "icon_good_rice": good_rice,
+    "icon_good_chips": good_chips, "icon_good_cornflakes": good_cornflakes, "icon_good_fruit_pulp": good_fruit_pulp, "icon_good_packed_milk": good_packed_milk,
     "icon_good_rice_milled": good_rice_milled, "icon_good_mustard_oil": good_mustard_oil, "icon_good_oil_cake": good_oil_cake,
     "icon_good_rusk": good_rusk, "icon_good_sorghum": good_sorghum, "icon_good_spinach": good_spinach, "icon_good_straw": good_straw,
     "icon_good_wheat": good_wheat,

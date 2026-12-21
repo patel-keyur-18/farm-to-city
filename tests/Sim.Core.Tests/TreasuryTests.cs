@@ -267,7 +267,7 @@ namespace Sim.Core.Tests
             {
                 if (!e.Postings.Any(p => p.Account == Account.Cash && p.Amount < 0)) continue; // not a payment out
                 Account other = e.Postings.Single(p => p.Account != Account.Cash).Account;
-                Assert.That(e.Reference.StartsWith("line:") || e.Reference.StartsWith("works:"), Is.True, e.DescriptionKey + " " + e.Reference);
+                Assert.That(e.Reference.StartsWith("line:") || e.Reference.StartsWith("works:") || e.Reference.StartsWith("tender:"), Is.True, e.DescriptionKey + " " + e.Reference); // a tender your firm wins is the one disclosed way (spec 041 §3.8)
                 bool toDepartment = (int)other >= 5910 && (int)other <= 5970;
                 Assert.That(toDepartment || other == Account.Buildings, Is.True, "cash out to " + other);
                 Assert.That(e.Reference, Does.Not.StartWith("business:"));

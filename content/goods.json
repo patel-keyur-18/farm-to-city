@@ -58,6 +58,10 @@
     { "id": "sapling_apple",  "nameKey": "good.sapling_apple",  "kind": "input", "unit": "each", "basePrice": 250, "weightKg": 2 },
     { "id": "rice_milled", "nameKey": "good.rice_milled", "kind": "produce", "unit": "kg", "basePrice": 40,  "elasticity": 0.4, "spoilagePerDay": 0.005, "sales": "processed", "dailyVolatility": 0.01, "dailyBand": 0.04 },
     { "id": "mustard_oil", "nameKey": "good.mustard_oil", "kind": "produce", "unit": "kg", "basePrice": 140, "elasticity": 0.5, "spoilagePerDay": 0.003, "sales": "processed", "dailyVolatility": 0.01, "dailyBand": 0.04 },
-    { "id": "oil_cake",    "nameKey": "good.oil_cake",    "kind": "produce", "unit": "kg", "basePrice": 24,  "elasticity": 0.6, "spoilagePerDay": 0.005, "sales": "processed", "edible": false, "dailyVolatility": 0.01, "dailyBand": 0.04 }
+    { "id": "oil_cake",    "nameKey": "good.oil_cake",    "kind": "produce", "unit": "kg", "basePrice": 24,  "elasticity": 0.6, "spoilagePerDay": 0.005, "sales": "processed", "edible": false, "dailyVolatility": 0.01, "dailyBand": 0.04 },
+    { "id": "chips",       "nameKey": "good.chips",       "kind": "produce", "unit": "kg",    "basePrice": 70,  "elasticity": 0.6, "spoilagePerDay": 0.004, "sales": "processed", "dailyVolatility": 0.01, "dailyBand": 0.04 },
+    { "id": "cornflakes",  "nameKey": "good.cornflakes",  "kind": "produce", "unit": "kg",    "basePrice": 83,  "elasticity": 0.6, "spoilagePerDay": 0.003, "sales": "processed", "dailyVolatility": 0.01, "dailyBand": 0.04 },
+    { "id": "fruit_pulp",  "nameKey": "good.fruit_pulp",  "kind": "produce", "unit": "kg",    "basePrice": 125, "elasticity": 0.5, "spoilagePerDay": 0.01,  "sales": "processed", "dailyVolatility": 0.01, "dailyBand": 0.04 },
+    { "id": "packed_milk", "nameKey": "good.packed_milk", "kind": "produce", "unit": "litre", "basePrice": 82,  "elasticity": 0.4, "spoilagePerDay": 0.1,   "sales": "processed", "dailyVolatility": 0.01, "dailyBand": 0.04 }
   ]
 }

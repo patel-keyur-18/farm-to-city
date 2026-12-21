@@ -22,6 +22,9 @@ namespace Sim.View.Views
 
         /// <summary>Each acre's land use and the town plan (spec 036, ADR 0233): kinds, not amounts, so a colour each.</summary>
         LandUse = 6,
+
+        /// <summary>The worse of the smoke and the noise on each acre, from the first source (spec 042 §3.3, US-312).</summary>
+        Pollution = 7,
     }
 
     /// <summary>One line of the chooser: the overlay's name and what it shows.</summary>
@@ -37,7 +40,7 @@ namespace Sim.View.Views
 
     /// <summary>
     /// An overlay as the map draws it: for every acre a step 0..4 of one hue (the presentation picks the hue), or <see cref="NoStep"/> for an acre
-    /// the overlay does not tint, and the smoke's footprint. <see cref="Labels"/> are the key's five numbers.
+    /// the overlay does not tint. <see cref="Labels"/> are the key's five numbers.
     /// </summary>
     public sealed class OverlayVm
     {
@@ -52,9 +55,6 @@ namespace Sim.View.Views
 
         /// <summary>By tile id: 0..4 or <see cref="NoStep"/>.</summary>
         public int[] Steps { get; internal set; }
-
-        /// <summary>By tile id: a kiln's or the generator's smoke reaches the acre (the coverage overlay hatches these red).</summary>
-        public bool[] Smoke { get; internal set; }
     }
 
     /// <summary>The small card a tap opens while an overlay is up (spec 024 §3.8): the acre's number, a ? for its Why?, <b>Open the acre</b>.</summary>
@@ -65,6 +65,9 @@ namespace Sim.View.Views
         public string Value { get; internal set; }
         public string Line { get; internal set; }
         public string OpenLabel { get; internal set; }
+
+        /// <summary>Rows between the value and the line: the pollution card's source by source (label, what it takes there).</summary>
+        public List<KeyValuePair<string, string>> Rows { get; } = new List<KeyValuePair<string, string>>();
 
         /// <summary>The Why? source and id behind the ?, or null when the acre has no number (not tinted, or no crime yet).</summary>
         public string WhyKey { get; internal set; }
@@ -85,10 +88,12 @@ namespace Sim.View.Views
 
     public static class OverlayView
     {
-        public const string CoverageWhyKey = "overlayCoverage", HappinessWhyKey = "overlayHappiness"; // Why? sources, not string rows
+        public const string CoverageWhyKey = "overlayCoverage", HappinessWhyKey = "overlayHappiness", PollutionWhyKey = "overlayPollution"; // Why? sources, not string rows
 
         // The key's edges are display scales, not balance: the land value's fourth step starts where a pucca house is offered (ADR 0131).
         private static readonly string[] CoverageSteps = { "overlay.coverage.step0", "overlay.coverage.step1", "overlay.coverage.step2", "overlay.coverage.step3", "overlay.coverage.step4" };
+        private static readonly string[] PollutionSteps = { "overlay.pollution.step0", "overlay.pollution.step1", "overlay.pollution.step2", "overlay.pollution.step3", "overlay.pollution.step4" };
+        private static readonly string[] PollutionLevels = { "overlay.pollution.level0", "overlay.pollution.level1", "overlay.pollution.level2", "overlay.pollution.level3", "overlay.pollution.level4", "overlay.pollution.level5" };
         private static readonly string[] LandUseSteps = { "overlay.landUse.step0", "overlay.landUse.step1", "overlay.landUse.step2", "overlay.landUse.step3", "overlay.landUse.step4" };
         private static readonly Fixed[] FertilityEdges = { Fixed.FromInt(20), Fixed.FromInt(40), Fixed.FromInt(60), Fixed.FromInt(80) };
         private static readonly Fixed[] HappinessEdges = { Fixed.FromInt(50), Fixed.FromInt(60), Fixed.FromInt(70), Fixed.FromInt(80) };
@@ -106,6 +111,7 @@ namespace Sim.View.Views
                 case OverlayKind.Coverage: return "coverage";
                 case OverlayKind.Happiness: return "happiness";
                 case OverlayKind.LandUse: return "landUse";
+                case OverlayKind.Pollution: return "pollution";
                 default: return "crime";
             }
         }
@@ -116,6 +122,11 @@ namespace Sim.View.Views
             foreach (OverlayKind k in new[] { OverlayKind.Fertility, OverlayKind.LandValue, OverlayKind.Coverage, OverlayKind.Happiness, OverlayKind.Crime })
                 list.Add(new OverlayChoiceVm { Kind = k, Name = ctx.Strings.Get("overlay." + Key(k) + ".name"), Sub = ctx.Strings.Get(k == OverlayKind.Crime && TownLifeRules.Known(ctx.Sim) ? "overlay.crime.subLive" : "overlay." + Key(k) + ".sub"), Muted = k == OverlayKind.Crime && !TownLifeRules.Known(ctx.Sim) });
             if (LandUseRules.On(ctx.Sim)) list.Add(new OverlayChoiceVm { Kind = OverlayKind.LandUse, Name = ctx.Strings.Get("overlay.landUse.name"), Sub = ctx.Strings.Get("overlay.landUse.sub") });
+            if (SmokeRules.Def(ctx.Sim) != null) // locked (greyed, it still opens and says why) until the first source stands (spec 042 §3.3, G17)
+            {
+                bool any = SmokeRules.Sources(ctx.Sim).Count > 0;
+                list.Add(new OverlayChoiceVm { Kind = OverlayKind.Pollution, Name = ctx.Strings.Get("overlay.pollution.name"), Sub = ctx.Strings.Get(any ? "overlay.pollution.sub" : "overlay.pollution.subNone"), Muted = !any });
+            }
             return list;
         }
 
@@ -158,7 +169,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             LandState land = sim.State.Land;
             int n = land.Tiles.Count;
-            var vm = new OverlayVm { Kind = kind, Title = s.Get("overlay." + Key(kind) + ".title"), Note = kind == OverlayKind.LandValue ? null : s.Get("overlay." + Key(kind) + ".note"), Steps = new int[n], Smoke = new bool[n] };
+            var vm = new OverlayVm { Kind = kind, Title = s.Get("overlay." + Key(kind) + ".title"), Note = kind == OverlayKind.LandValue ? null : s.Get("overlay." + Key(kind) + ".note"), Steps = new int[n] };
             for (int i = 0; i < n; i++) vm.Steps[i] = OverlayVm.NoStep;
             switch (kind)
             {
@@ -177,8 +188,16 @@ namespace Sim.View.Views
                 case OverlayKind.Coverage:
                     foreach (Tile t in land.Tiles) if (IsLand(sim, t)) vm.Steps[t.Id] = Services(sim, t.Id).Count;
                     foreach (string step in CoverageSteps) vm.Labels.Add(s.Get(step));
-                    foreach (SmokeRules.Source src in SmokeRules.Sources(sim))
-                        foreach (int t in SmokeRules.Footprint(sim, src.Tile, src.Def)) vm.Smoke[t] = true;
+                    break;
+                case OverlayKind.Pollution: // 0..4 of the worse of smoke and noise; a clean acre is not tinted (spec 042 §3.3)
+                    if (SmokeRules.Sources(sim).Count == 0) { vm.Note = s.Get("overlay.pollution.noteNone"); break; }
+                    foreach (Tile t in land.Tiles)
+                    {
+                        bool shown = IsLand(sim, t) || (t.Terrain == Terrain.Estate && !LandRules.Locked(sim, t.ParcelId));
+                        int step = shown ? SmokeRules.Step(sim, t.Id) : 0;
+                        if (step > 0) vm.Steps[t.Id] = step - 1;
+                    }
+                    foreach (string step in PollutionSteps) vm.Labels.Add(s.Get(step));
                     break;
                 case OverlayKind.Crime: // from the first reading: crime at each acre (the watchman's reach is lower); before it one grey step, no number yet
                     bool known = TownLifeRules.Known(sim);
@@ -317,6 +336,10 @@ namespace Sim.View.Views
                     card.Line = CoverageLine(ctx, c, tile);
                     card.WhyKey = CoverageWhyKey; card.WhyId = tile;
                     break;
+                case OverlayKind.Pollution:
+                    if (!IsLand(sim, t) && !(t.Terrain == Terrain.Estate && !LandRules.Locked(sim, t.ParcelId))) break;
+                    PollutionCard(ctx, card, tile);
+                    break;
                 case OverlayKind.Happiness:
                     List<Household> hh = HouseholdsOn(sim, tile);
                     if (hh.Count == 0) break;
@@ -338,26 +361,53 @@ namespace Sim.View.Views
             (c.Watchman ? yes : no).Add(s.Get("overlay.coverage.watchman"));
             (c.Water ? yes : no).Add(s.Get("overlay.coverage.water"));
             string line = yes.Count == 0 ? s.Get("overlay.coverage.lineNone") : no.Count == 0 ? s.Get("overlay.coverage.lineAll") : s.Get("overlay.coverage.line", "yes", string.Join(", ", yes), "no", string.Join(", ", no));
-            SmokeLine(ctx, tile, out string smoke);
-            return smoke == null ? line : line + " " + smoke;
+            return line;
         }
 
-        private static void SmokeLine(ViewContext ctx, int tile, out string line)
+        private static string WholePoints(ViewContext ctx, Fixed share) { return ctx.Fmt.Integer((share * Fixed.FromInt(100)).RoundToLong()); }
+
+        /// <summary>A share as points of one decimal: 0.036 is "3.6".</summary>
+        private static string Points(ViewContext ctx, Fixed share) { return ctx.Fmt.Decimal1(share * Fixed.FromInt(100)); }
+
+        /// <summary>
+        /// The pollution card (spec 042 §3.3, Preview 38 screen 3): one row for each source's smoke and each source's noise at the acre, as the bands and the
+        /// limits' cut leave them; the line is the acre's total after the caps.
+        /// </summary>
+        private static void PollutionCard(ViewContext ctx, OverlayCardVm card, int tile)
         {
-            line = null;
-            Fixed lv = SmokeRules.LandValue(ctx.Sim, tile, out int count);
-            if (count == 0) return;
-            line = ctx.Strings.Get("overlay.coverage.smoke", "lv", Points(ctx, lv), "health", Points(ctx, SmokeHealth(ctx.Sim, tile)));
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            SmokeDef d = SmokeRules.Def(sim);
+            Fixed cut = SmokeRules.Cut(sim);
+            int step = SmokeRules.Step(sim, tile);
+            card.Value = s.Get(PollutionLevels[step]);
+            card.WhyKey = PollutionWhyKey; card.WhyId = tile;
+            List<SmokeRules.Source> hit = SmokeRules.Reaching(sim, tile);
+            if (hit.Count == 0) { card.Line = s.Get("overlay.pollution.clean"); return; }
+            foreach (SmokeRules.Source src in hit)
+            {
+                Fixed band = SmokeRules.Band(sim, src, tile) * cut;
+                string name = SourceName(ctx, src);
+                if (src.Def.LandValue > Fixed.Zero || src.Def.Health > Fixed.Zero)
+                    card.Rows.Add(new KeyValuePair<string, string>(s.Get("overlay.pollution.smokeRow", "name", name), s.Get("overlay.pollution.smokeValue", "lv", Points(ctx, src.Def.LandValue * band), "health", Points(ctx, src.Def.Health * band))));
+                if (src.Def.NoiseLandValue > Fixed.Zero || src.Def.NoiseHappiness > Fixed.Zero)
+                    card.Rows.Add(new KeyValuePair<string, string>(s.Get("overlay.pollution.noiseRow", "name", name), s.Get("overlay.pollution.noiseValue", "lv", Points(ctx, src.Def.NoiseLandValue * band), "happy", ctx.Fmt.Decimal1(src.Def.NoiseHappiness * band))));
+            }
+            Fixed lv = SmokeRules.LandValue(sim, tile, out _) + SmokeRules.NoiseLandValue(sim, tile, out _);
+            Fixed health = Fixed.Zero, happy = Fixed.Zero;
+            foreach (SmokeRules.Source src in hit) { Fixed b = SmokeRules.Band(sim, src, tile) * cut; health += src.Def.Health * b; happy += src.Def.NoiseHappiness * b; }
+            health = health > d.HealthCap ? d.HealthCap : health;
+            happy = happy > d.HappinessCap ? d.HappinessCap : happy;
+            card.Line = s.Get("overlay.pollution.total", "lv", Points(ctx, lv), "health", Points(ctx, health), "happy", ctx.Fmt.Decimal1(happy), "cut", cut < Fixed.One ? s.Get("overlay.pollution.halved") : "");
         }
 
-        private static Fixed SmokeHealth(Simulation sim, int tile)
+        /// <summary>"Your brick kiln", "The food plant", "The diesel generator".</summary>
+        internal static string SourceName(ViewContext ctx, SmokeRules.Source src)
         {
-            Fixed total = Fixed.Zero;
-            foreach (SmokeRules.Source src in SmokeRules.Reaching(sim, tile)) total += src.Def.Health;
-            return total;
+            if (src.BusinessId < 0) return ctx.Strings.Get("overlay.pollution.generator");
+            Sim.Core.Business.Business b = ctx.Sim.State.Businesses.Find(src.BusinessId);
+            return BusinessWords.Name(ctx, Sim.Core.Business.BusinessRules.TypeOf(ctx.Sim, b));
         }
-
-        private static string Points(ViewContext ctx, Fixed share) { return ctx.Fmt.Integer((share * Fixed.FromInt(100)).RoundToLong()); }
 
         // ---- the Why? of a card's number ----
 
@@ -373,10 +423,27 @@ namespace Sim.View.Views
             vm.Rows.Add(new WhyRowVm(s.Get("overlay.coverage.clinic"), Reach(ctx, c.Clinic, c.ClinicM, c.ClinicReach, ClinicRules.Def(sim) != null && ClinicRules.IsOpen(sim))));
             vm.Rows.Add(new WhyRowVm(s.Get("overlay.coverage.watchman"), Reach(ctx, c.Watchman, c.WatchmanM, c.WatchmanReach, CivicRules.Staffed(sim, CivicDef.Watchman))));
             vm.Rows.Add(new WhyRowVm(s.Get("overlay.coverage.water"), c.Water ? s.Get("why.coverage.waterYes", "from", s.Get("why.coverage.from." + c.WaterFrom)) : s.Get("why.coverage.waterNo")));
-            Fixed lv = SmokeRules.LandValue(sim, tile, out int smokers);
-            if (smokers > 0) vm.Rows.Add(new WhyRowVm(s.Get("why.coverage.smoke"), s.Get("why.coverage.smokeValue", "lv", Points(ctx, lv), "health", Points(ctx, SmokeHealth(sim, tile)))));
             vm.Rows.Add(new WhyRowVm(s.Get("why.coverage.how"), null));
             vm.Footnote = s.Get("why.coverage.lesson");
+            return vm;
+        }
+
+        /// <summary>Why? of an acre's pollution: each source reaching it with its distance and band, the caps and what the limits do (words, never a factor: ADR 0043).</summary>
+        internal static WhyVm PollutionWhy(ViewContext ctx, long id)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            int tile = (int)id;
+            SmokeDef d = SmokeRules.Def(sim);
+            var vm = new WhyVm { Title = s.Get("why.pollution.title"), Value = s.Get(PollutionLevels[SmokeRules.Step(sim, tile)]) };
+            foreach (SmokeRules.Source src in SmokeRules.Reaching(sim, tile))
+                vm.Rows.Add(new WhyRowVm(SourceName(ctx, src), s.Get("why.pollution.row", "m", ctx.Fmt.Integer(CoverageRules.Metres(sim, tile, src.Tile)), "reach", ctx.Fmt.Integer(src.Def.Reach), "share", ctx.Fmt.Percent(SmokeRules.Band(sim, src, tile)))));
+            vm.Rows.Add(new WhyRowVm(s.Get("why.pollution.capSmokeAcre"), s.Get("why.pollution.landValuePoints", "n", WholePoints(ctx, d.LandValueCap))));
+            vm.Rows.Add(new WhyRowVm(s.Get("why.pollution.capNoiseAcre"), s.Get("why.pollution.landValuePoints", "n", WholePoints(ctx, d.NoiseLandValueCap))));
+            vm.Rows.Add(new WhyRowVm(s.Get("why.pollution.capHealth"), s.Get("why.pollution.healthPoints", "n", WholePoints(ctx, d.HealthCap))));
+            vm.Rows.Add(new WhyRowVm(s.Get("why.pollution.capHappiness"), s.Get("why.pollution.happinessPoints", "n", ctx.Fmt.Integer(d.HappinessCap.RoundToLong()))));
+            if (SmokeRules.Cut(sim) < Fixed.One) vm.Rows.Add(new WhyRowVm(s.Get("why.pollution.limits"), s.Get("why.pollution.limitsValue", "cut", ctx.Fmt.Percent(SmokeRules.Cut(sim)))));
+            vm.Footnote = s.Get("why.pollution.lesson", "first", ctx.Fmt.Percent(d.Bands[0]), "second", ctx.Fmt.Percent(d.Bands[1]), "third", ctx.Fmt.Percent(d.Bands[2]));
             return vm;
         }
 

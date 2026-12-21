@@ -114,6 +114,7 @@ namespace Sim.Core.Town
             int seasons = Definitions.ClockDef.SeasonsPerYear;
             int season = (int)(sim.Period % seasons), year = (int)(sim.Period / seasons);
             s.Window = BudgetWindow.None;
+            CouncilRules.Clear(sim); // changes a window left unvoted don't carry into the next
             if (season == 0)
             {
                 for (int dept = 0; dept < TreasuryState.Departments; dept++)
@@ -145,6 +146,7 @@ namespace Sim.Core.Town
             TreasuryState s = State(sim);
             if (s.Window == BudgetWindow.None) return Commands.RejectReason.NoWindow;
             if (department < 0 || department >= TreasuryState.Departments || amount < 0 || amount > MaxBudget(sim, department)) return Commands.RejectReason.OutOfRange;
+            if (CouncilRules.NeedsVote(sim)) { CouncilRules.Stage(sim, department, amount); s.WindowSeen = true; return Commands.RejectReason.None; } // a hostile council votes on a revision (spec 041 §3.10)
             s.Budget[department] = amount;
             s.BudgetNeeds[department] = Needs(sim, department);
             s.WindowSeen = true;
@@ -158,6 +160,11 @@ namespace Sim.Core.Town
             if (!IsOpen(sim)) return Commands.RejectReason.NoTreasury;
             TreasuryState s = State(sim);
             if (s.Window == BudgetWindow.None) return Commands.RejectReason.NoWindow;
+            if (CouncilRules.StagedCount(sim) > 0) // changes wait for a vote: put them, or set them back; a council that turned friendly lets them stand
+            {
+                if (CouncilRules.NeedsVote(sim)) return Commands.RejectReason.VoteNeeded;
+                CouncilRules.Apply(sim);
+            }
             s.WindowSeen = true;
             s.Window = BudgetWindow.None;
             sim.Emit(new BudgetAccepted(sim.State.Clock.SimTime));
@@ -305,7 +312,7 @@ namespace Sim.Core.Town
         }
 
         /// <summary>Capital works (spec 021 §3.7): paid from the town's cash to a supplier, kept at cost at 1600 and depreciated at each close.</summary>
-        internal static Commands.RejectReason Commission(Simulation sim, string workId, long gift = 0, bool bond = false, long borrow = 0, int seasons = 0, int lots = 0)
+        internal static Commands.RejectReason Commission(Simulation sim, string workId, long gift = 0, bool bond = false, long borrow = 0, int seasons = 0, int lots = 0, int tender = 0)
         {
             if (!IsOpen(sim)) return Commands.RejectReason.NoTreasury;
             TownWorkDef work = null;
@@ -317,6 +324,16 @@ namespace Sim.Core.Town
             int utility = UtilityRules.OfWork(sim, workId);
             BuildKindDef made = lane < 0 && ConstructionRules.On(sim) ? ConstructionRules.Def(sim).KindOfWork(workId) : null; // from the Township a civic building takes materials and masons (spec 025 §3.2)
             BuildQuote quote = made == null ? null : ConstructionRules.Quote(sim, made.Id, BuildProject.Town, 1);
+            TenderResult tendered = null;
+            if (tender != 0) // spec 041 §3.8: your firm bids; the draw is made here, once, when the command applies
+            {
+                if (quote == null) return Commands.RejectReason.NoTender;
+                Commands.RejectReason bid = TenderRules.Check(sim, TenderRules.Offer(sim, workId), tender);
+                if (bid != Commands.RejectReason.None) return bid;
+                tendered = TenderRules.Decide(sim, workId, quote, tender);
+                quote = tendered.Quote;
+            }
+            int conflict = ConflictRules.WorkPoints(sim, workId); // spec 041 §3.9: read before the work stands
             long cost = quote != null ? quote.Total : MarketRules.Indexed(sim, work.Cost), now = sim.State.Clock.SimTime;
             TreasuryState s = State(sim);
             long grant = ElectionRules.GrantFor(sim, cost); // spec 041 §3.4: a supportive council's regional grant pays first, before cash and borrowing
@@ -349,9 +366,12 @@ namespace Sim.Core.Town
                 ElectionRules.State(sim).GrantLeft -= grant;
                 sim.Emit(new WorksGrantPaid(now, workId, grant));
             }
-            s.Ledger.Post(now, sim.Period, "ledger.townWorks", "works:" + workId, new Posting(Account.Buildings, cost), new Posting(Account.Cash, -cost));
+            bool won = tendered != null && tendered.Won;
+            s.Ledger.Post(now, sim.Period, won ? "ledger.townWorksTender" : "ledger.townWorks", (won ? "tender:" : "works:") + workId, new Posting(Account.Buildings, cost), new Posting(Account.Cash, -cost));
             s.Works.Add(new WorkRecord { WorkId = workId, Cost = cost, LifeSeasons = work.LifeSeasons, At = now });
             sim.Emit(new WorksCommissioned(now, workId, cost));
+            ConflictRules.Add(sim, conflict, workId);
+            if (tendered != null) TenderRules.Announce(sim, workId, tendered);
             if (lane >= 0) LaneRules.OnCommissioned(sim, lane);
             else if (quote != null) ConstructionRules.Start(sim, made.Id, BuildProject.Town, utility >= 0 ? UtilityRules.Def(sim, utility).Tile : CivicRules.Def(sim, CivicRules.OfWork(sim, workId)).Tile, 1, -1, quote, cost, 0);
             else if (utility >= 0) UtilityRules.OnBuilt(sim, workId);
@@ -382,6 +402,9 @@ namespace Sim.Core.Town
         private static long GrantsToCome(Simulation sim, long grants)
         {
             if (TownDebtRules.GrantsWait(sim)) return 0;
+            PoliticsState pol = ElectionRules.State(sim);
+            if (pol != null && pol.HoldNextGrant) return 0; // an inquiry holds this close's grant (spec 041 §3.9, ADR 0253)
+            if (pol != null) grants += pol.HeldGrant; // and pays what it held before
             return TownDebtRules.On(sim) ? grants - Math.Min(TownDebtRules.Advance(sim), grants) : grants;
         }
 
@@ -465,6 +488,17 @@ namespace Sim.Core.Town
             GrantsNow(sim, out long untied, out long tied, out long withheld);
             long paused = wait ? untied + tied : 0;
             if (wait) { untied = 0; tied = 0; sim.Emit(new GrantWaited(now, paused)); }
+            PoliticsState pol = ElectionRules.State(sim);
+            if (pol != null) // spec 041 §3.9, ADR 0253: an inquiry holds this close's grant and pays it at the close after; a rich town's grant already waits (nothing to hold)
+            {
+                if (pol.HoldNextGrant)
+                {
+                    pol.HoldNextGrant = false;
+                    long hold = untied + tied;
+                    if (hold > 0) { pol.HeldGrant += hold; untied = 0; tied = 0; sim.Emit(new GrantHeld(now, hold)); }
+                }
+                else if (pol.HeldGrant > 0 && !wait) { untied += pol.HeldGrant; pol.HeldGrant = 0; }
+            }
             if (untied > 0) ledger.Post(now, closing, "ledger.townGrantUntied", "district", new Posting(Account.Cash, untied), new Posting(Account.GrantUntied, -untied));
             if (tied > 0) ledger.Post(now, closing, "ledger.townGrantTied", "district", new Posting(Account.Cash, tied), new Posting(Account.GrantTied, -tied));
             sim.Emit(new GrantPaid(now, untied, tied, withheld));
@@ -643,12 +677,13 @@ namespace Sim.Core.Town
 
         public void OnPass(Simulation sim, ItemClass pass)
         {
-            if (pass == ItemClass.Hourly) { TreasuryRules.Hourly(sim); ConstructionRules.Hourly(sim); ElectionRules.Hourly(sim); }
+            if (pass == ItemClass.Hourly) { TreasuryRules.Hourly(sim); ConstructionRules.Hourly(sim); ElectionRules.Hourly(sim); ConflictRules.Hourly(sim); }
             if (pass != ItemClass.Seasonal) return;
             TreasuryRules.Close(sim);
             ClinicRules.Close(sim); // spec 023 §3.10: after the treasury's close, the doctor's leaving and return
             CohortRules.AtClose(sim); // the old village's happiness and leaving
             TownLifeRules.AtClose(sim); // spec 026: the town read once (reputation, crime, inequality)
+            ConflictRules.AtClose(sim); // spec 041 §3.9: a roll is owed at your first live moment
             ElectionRules.AtClose(sim); // spec 041 §3.3: the poll, once approval is read; the share is fixed, the count waits to be seen
             RivalRules.AtClose(sim); // spec 041 §3.5: the rival chair's close, or the motion taking the chair back
         }

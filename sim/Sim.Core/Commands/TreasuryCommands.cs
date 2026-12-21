@@ -36,14 +36,17 @@ namespace Sim.Core.Commands
         /// <summary>Lots of the bond you buy yourself in the same tap (spec 040 §3.7, G16); 0 for none. Refused with the whole command if the bond or your cash can't take them.</summary>
         public int Lots { get; }
 
-        public CommissionWorks(long at, string workId, long gift = 0, long borrow = 0, bool bond = false, int seasons = 0, int lots = 0) : base(at)
+        /// <summary>Your construction firm's bid as per cent of the council's estimate (spec 041 §3.8); 0 for no bid (masons or the gang as today).</summary>
+        public int Tender { get; }
+
+        public CommissionWorks(long at, string workId, long gift = 0, long borrow = 0, bool bond = false, int seasons = 0, int lots = 0, int tender = 0) : base(at)
         {
-            WorkId = workId; Gift = gift; Borrow = borrow; Bond = bond; Seasons = seasons; Lots = lots;
+            WorkId = workId; Gift = gift; Borrow = borrow; Bond = bond; Seasons = seasons; Lots = lots; Tender = tender;
         }
 
         protected override CommandResult ApplyAt(Simulation sim)
         {
-            RejectReason r = Town.TreasuryRules.Commission(sim, WorkId, Gift, Bond, Borrow, Seasons, Lots);
+            RejectReason r = Town.TreasuryRules.Commission(sim, WorkId, Gift, Bond, Borrow, Seasons, Lots, Tender);
             return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
         }
     }
@@ -211,6 +214,30 @@ namespace Sim.Core.Commands
         protected override CommandResult ApplyAt(Simulation sim)
         {
             RejectReason r = Town.RivalRules.File(sim);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>Sees the newspaper card of a scandal: it doesn't show again (spec 041 §3.9).</summary>
+    public sealed class SeeScandal : TimedCommand
+    {
+        public SeeScandal(long at) : base(at) { }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = Town.ConflictRules.See(sim);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>Puts the Monsoon revision's staged changes to a hostile council (spec 041 §3.10): one vote with the approval as its chance; the window closes either way.</summary>
+    public sealed class PutRevision : TimedCommand
+    {
+        public PutRevision(long at) : base(at) { }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = Town.CouncilRules.Put(sim);
             return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
         }
     }

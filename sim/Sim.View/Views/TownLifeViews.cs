@@ -20,6 +20,7 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             ElectionSheet.Rows(ctx, vm); // spec 041: the next election, above approval
+            ConflictSheet.Rows(ctx, vm); // spec 041 §3.9: the conflict score
             if (!TownLifeRules.Known(sim))
             {
                 vm.Lines.Add(new LineVm(s.Get("life.notYet"), null) { Dim = true });
@@ -98,6 +99,7 @@ namespace Sim.View.Views
                 if (p.Status == PetitionStatus.Open)
                 {
                     line.Note = s.Get("petition.raised", "n", s.Plural("petition.families", p.Households));
+                    if (p.Protest) { line.Note = CouncilSheet.ProtestNote(ctx, p); line.NoteTone = Tone.Warn; } // spec 041 §3.10: ignored under a hostile council
                     line.Action = ActionVm.Open("promise:" + id, s.Get("petition.promise"), new SheetRequest(PromiseKind, id));
                     line.Also = ActionVm.Checked(ctx, "decline:" + id, s.Get("petition.decline"), null, ActionKind.Secondary, at => new AnswerPetition(at, id, 0));
                 }

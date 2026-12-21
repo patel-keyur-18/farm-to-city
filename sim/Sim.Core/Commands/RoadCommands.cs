@@ -12,11 +12,14 @@ namespace Sim.Core.Commands
         public bool Full { get; }
         public long Gift { get; }
 
-        public PaveRoad(long at, int road, bool full, long gift = 0) : base(at) { Road = road; Full = full; Gift = gift; }
+        /// <summary>Your construction firm's bid as per cent of the council's estimate (spec 041 §3.8); 0 for none.</summary>
+        public int Tender { get; }
+
+        public PaveRoad(long at, int road, bool full, long gift = 0, int tender = 0) : base(at) { Road = road; Full = full; Gift = gift; Tender = tender; }
 
         protected override CommandResult ApplyAt(Simulation sim)
         {
-            RejectReason r = Town.RoadWayRules.Pave(sim, Road, Full, Gift);
+            RejectReason r = Town.RoadWayRules.Pave(sim, Road, Full, Gift, Tender);
             return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
         }
     }

@@ -270,6 +270,38 @@ namespace Sim.Core.Commands
         }
     }
 
+    /// <summary>Switches one of the food plant's lines on or off (spec 042 §5); it counts from the next settlement.</summary>
+    public sealed class SetPlantLine : TimedCommand
+    {
+        public long BusinessId { get; }
+        public int Line { get; }
+        public bool On { get; }
+
+        public SetPlantLine(long at, long businessId, int line, bool on) : base(at) { BusinessId = businessId; Line = line; On = on; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = PlantRules.SetLine(sim, BusinessId, Line, On);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>Your own input a day for one of the food plant's lines, grams (millilitres of milk); it counts from the next settlement.</summary>
+    public sealed class SetPlantOwn : TimedCommand
+    {
+        public long BusinessId { get; }
+        public int Line { get; }
+        public long GramsPerDay { get; }
+
+        public SetPlantOwn(long at, long businessId, int line, long gramsPerDay) : base(at) { BusinessId = businessId; Line = line; GramsPerDay = gramsPerDay; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = PlantRules.SetOwn(sim, BusinessId, Line, GramsPerDay);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
     /// <summary>The day's mix (spec 016 §3.9c): grams a day to make of one of a bakery's or dairy's products.</summary>
     public sealed class SetMix : TimedCommand
     {

@@ -46,11 +46,27 @@ namespace Game.Presentation
         private void MaybeOpenLetter()
         {
             if (_letterOpen || _celebrating || _naming || _matching || _sheet.IsOpen || _sheet.OverlayOpen || _placeBar != null) return; // the naming card comes before Dadi's letter (spec 034 §3.1)
+            if (MaybeOpenPolitics()) return; // a scandal's newspaper or a poll's count, at your first live moment after the close (spec 041 §3.3, §3.9)
             if (FamilyRules.Unnamed(Sim) != null) { AskChildName(); return; } // a newborn's card first (spec 035 §3.5), also after the away card
             if (FamilyRules.PendingMatch(Sim) != null) { AskChildMatch(); return; } // then a grown child's match (§3.6)
             string id = _guide.Next(Sim);
             if (id != null) ShowLetter(id, reading: false);
             else MaybeMatchLetter(); // spec 035 §3.2: Dadi's match once the guide has nothing due
+        }
+
+        /// <summary>The last politics card opened by itself (a scandal's or a count's key), so closing it doesn't open it again; a new one does.</summary>
+        private string _politicsKey = "";
+
+        /// <summary>Opens the unseen scandal's newspaper, else the waiting count, once each: after the away card and at a load until seen (spec 041 §3.3, §3.9; the owner's pick, 2026-12-19).</summary>
+        private bool MaybeOpenPolitics()
+        {
+            if (!global::Sim.Core.Town.ElectionRules.On(Sim)) return false;
+            global::Sim.Core.Town.PoliticsState p = global::Sim.Core.Town.ElectionRules.State(Sim);
+            string key = p.ScandalUnseen ? "s" + p.TermScandals + ":" + p.ScandalScore : p.Pending != null ? "c" + p.Pending.Close : null;
+            if (key == null || key == _politicsKey) return false;
+            _politicsKey = key;
+            OpenSheet(new SheetRequest(p.ScandalUnseen ? ConflictSheet.Kind : ElectionSheet.Kind, 0));
+            return true;
         }
 
         private void ShowLetter(string chapterId, bool reading)

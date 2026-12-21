@@ -44,7 +44,10 @@ namespace Sim.Core.Town
         /// <summary>Season of the last step down (kept for the sheet's "worn since").</summary>
         public long WornAt { get; internal set; }
 
-        internal bool IsDefault { get { return Status == WayStatus.Unpaved && Condition == 0 && RenewalDue == 0 && JobId == 0 && ProjectId == 0 && Paid == 0 && !Shared && !Held && HeldWhy == 0 && WornAt == 0; } }
+        /// <summary>A won tender (spec 041 §3.8, G29): the firm's price for the paving's masons, or 0 for none. The firm was paid at the commission; the build starts with it (save schema 36).</summary>
+        public long TenderPay { get; internal set; }
+
+        internal bool IsDefault { get { return TenderPay == 0 && Status == WayStatus.Unpaved && Condition == 0 && RenewalDue == 0 && JobId == 0 && ProjectId == 0 && Paid == 0 && !Shared && !Held && HeldWhy == 0 && WornAt == 0; } }
 
         internal RoadWayState Clone() { return (RoadWayState)MemberwiseClone(); }
 
@@ -60,11 +63,14 @@ namespace Sim.Core.Town
             h.WriteBool(Held);
             h.WriteInt(HeldWhy);
             h.WriteLong(WornAt);
+            if (h.Hashing ? TenderPay != 0 : !(h is SaveWriter w && w.Schema < PoliticsState.ConflictSchema)) h.WriteLong(TenderPay);
         }
 
         internal static RoadWayState ReadFrom(SaveReader r)
         {
-            return new RoadWayState { Status = (WayStatus)r.ReadInt(), Condition = r.ReadInt(), RenewalDue = r.ReadLong(), JobId = r.ReadLong(), ProjectId = r.ReadLong(), Paid = r.ReadLong(), Shared = r.ReadBool(), Held = r.ReadBool(), HeldWhy = r.ReadInt(), WornAt = r.ReadLong() };
+            var w = new RoadWayState { Status = (WayStatus)r.ReadInt(), Condition = r.ReadInt(), RenewalDue = r.ReadLong(), JobId = r.ReadLong(), ProjectId = r.ReadLong(), Paid = r.ReadLong(), Shared = r.ReadBool(), Held = r.ReadBool(), HeldWhy = r.ReadInt(), WornAt = r.ReadLong() };
+            if (r.Schema >= PoliticsState.ConflictSchema) w.TenderPay = r.ReadLong();
+            return w;
         }
     }
 

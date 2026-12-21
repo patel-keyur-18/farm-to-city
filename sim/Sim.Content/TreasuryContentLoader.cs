@@ -193,11 +193,11 @@ namespace Sim.Content
             };
         }
 
-        private static readonly string[] PolicyIds = { "meals", "subsidy", "grant", "minWage", "rentControl" };
+        private static readonly string[] PolicyIds = { "meals", "subsidy", "grant", "minWage", "rentControl", "pollutionLimits" };
 
         private static PolicyDefs LoadPolicies(JObject t, string p)
         {
-            OnlyFields(t, p, "maxActive", "reenactAfterSeasons", "meals", "subsidy", "grant", "minWage", "rentControl");
+            OnlyFields(t, p, "maxActive", "reenactAfterSeasons", "meals", "subsidy", "grant", "minWage", "rentControl", "pollutionLimits");
             var lag = new int[PolicyIds.Length];
             var dept = new int[PolicyIds.Length];
             var blocks = new JObject[PolicyIds.Length];
@@ -210,19 +210,21 @@ namespace Sim.Content
                 dept[i] = System.Array.IndexOf(DepartmentIds, dep);
                 if (dept[i] < 0) throw new ContentException(Join(q, "department"), "unknown department '" + dep + "'");
             }
-            string m = Join(p, "meals"), s = Join(p, "subsidy"), g = Join(p, "grant"), w = Join(p, "minWage"), r = Join(p, "rentControl");
+            string m = Join(p, "meals"), s = Join(p, "subsidy"), g = Join(p, "grant"), w = Join(p, "minWage"), r = Join(p, "rentControl"), pl = Join(p, "pollutionLimits");
             OnlyFields(blocks[0], m, "lag", "department", "perPupil", "share", "health");
             OnlyFields(blocks[1], s, "lag", "department", "perAcre", "supply", "hangover", "hangoverSeasons");
             OnlyFields(blocks[2], g, "lag", "department", "amount", "wasted", "newcomerChance");
             OnlyFields(blocks[3], w, "lag", "department", "above", "newcomerChance", "inspector");
             OnlyFields(blocks[4], r, "lag", "department", "cap", "officer");
+            OnlyFields(blocks[5], pl, "lag", "department", "cut", "compliance", "inspector");
             long Coins(JObject b, string q, string name) { long v = Money(Required(b, q, name), Join(q, name)); if (v <= 0) throw new ContentException(Join(q, name), "must be above 0"); return v; }
             return new PolicyDefs(BoundedInt(t, p, "maxActive", 1, 5), BoundedInt(t, p, "reenactAfterSeasons", 0, 8), lag, dept,
                 Coins(blocks[0], m, "perPupil"), Bounded(blocks[0], m, "share", "0", "1"), Bounded(blocks[0], m, "health", "0", "1"),
                 Coins(blocks[1], s, "perAcre"), Bounded(blocks[1], s, "supply", "1", "2"), Bounded(blocks[1], s, "hangover", "0.5", "1"), BoundedInt(blocks[1], s, "hangoverSeasons", 0, 8),
                 Coins(blocks[2], g, "amount"), Bounded(blocks[2], g, "wasted", "0", "1"), Bounded(blocks[2], g, "newcomerChance", "1", "3"),
                 Bounded(blocks[3], w, "above", "0", "1"), Bounded(blocks[3], w, "newcomerChance", "0", "1"), Coins(blocks[3], w, "inspector"),
-                Bounded(blocks[4], r, "cap", "0", "0.1"), Coins(blocks[4], r, "officer"));
+                Bounded(blocks[4], r, "cap", "0", "0.1"), Coins(blocks[4], r, "officer"),
+                Bounded(blocks[5], pl, "cut", "0", "1"), Bounded(blocks[5], pl, "compliance", "0", "0.5"), Coins(blocks[5], pl, "inspector"));
         }
 
         private static TaxDef LoadTaxes(JObject t, string p, OnboardingDefs onboarding)

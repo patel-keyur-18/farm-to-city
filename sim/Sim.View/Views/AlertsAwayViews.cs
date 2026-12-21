@@ -314,7 +314,8 @@ namespace Sim.View.Views
             if (TownLifeRules.Known(sim) && !ElectionRules.InOpposition(sim)) // spec 026 §3.2: a petition waits for an answer (a rival chair answers them in opposition)
                 foreach (Sim.Core.Town.TownPetition p in TownLifeRules.State(sim).Petitions)
                     if (p.Status == Sim.Core.Town.PetitionStatus.Open)
-                        list.Add(new AlertVm { Level = AlertLevel.Decision, Text = s.Get("alert.petition", "text", TownLifeSheet.Text(ctx, p)), Action = ActionVm.Open("petition:" + p.Id, s.Get("action.open"), new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.LifeTab)) });
+                        list.Add(new AlertVm { Level = p.Protest ? AlertLevel.Urgent : AlertLevel.Decision, Text = s.Get(p.Protest ? "alert.protest" : "alert.petition", "text", TownLifeSheet.Text(ctx, p), "n", ctx.Fmt.Integer(ElectionRules.Def(sim).ProtestHappiness)), Action = ActionVm.Open("petition:" + p.Id, s.Get("action.open"), new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.LifeTab)) });
+            PlantSheets.Alerts(ctx, list); // spec 042 §3.2: a plant idle for want of the grid
             FestivalSheet.Alerts(ctx, list); // spec 026 §3.1
             ElectionSheet.Alerts(ctx, list); // spec 041 §3.3: poll day tomorrow; the count is in
             EventSheet.Alerts(ctx, list); // spec 027: a card waits for an answer; a disaster's countdown
@@ -709,6 +710,8 @@ namespace Sim.View.Views
                     case GrantWasted _: rows.Add(Row(s.Get("away.town"), s.Get("away.grantWasted"), "place_council_hall")); break;
                     case GrantOpenedShop _: rows.Add(Row(s.Get("away.town"), s.Get("away.grantOpened"), "place_council_hall")); break;
                     case MotionCarried mc: rows.Add(Row(s.Get("away.town"), s.Get("rival.awayMotion", "rival", sim.Config.Game.Elections.Rivals[mc.Rival].Name), "place_council_hall")); break; // the motion carried at a close
+                    case ProtestStarted ps: rows.Add(Row(s.Get("away.town"), s.Get("council.awayProtest", "text", CouncilSheet.PetitionText(ctx, ps.Id)), "place_council_hall")); break; // spec 041 §3.10
+                    case ProtestEnded pe: rows.Add(Row(s.Get("away.town"), s.Get("council.awayProtestEnded", "text", CouncilSheet.PetitionText(ctx, pe.Id)), "place_council_hall")); break;
                     case RivalActed ra: rows.Add(new LineVm(s.Get("rival.awayTitle", "rival", sim.Config.Game.Elections.Rivals[ra.Rival].Name), null, "away", (long)AwayRow.Town) { Icon = sim.Config.Game.Elections.Rivals[ra.Rival].Portrait, Note = RivalSheet.Acted(ctx, ra) }); break; // spec 041 §3.5: what the chair did while you were away
                     case TaxRateCapped tc: rows.Add(Row(s.Get("away.town"), s.Get("away.taxCapped." + tc.Tax, "rate", ctx.Fmt.Percent(tc.To)), "place_council_hall")); break;
                     case DistrictAdvanced da: rows.Add(Row(s.Get("away.town"), s.Get("away.advanced", "amount", ctx.Fmt.Coins(da.Amount)), "place_council_hall")); break;
@@ -789,7 +792,7 @@ namespace Sim.View.Views
             { "CourseFinished", Use.Away }, { "LongDaysStopped", Use.Away },
             { "HrEventRaised", Use.Alert }, { "HrEventAnswered", Use.StateOnly }, { "HrEventDefaulted", Use.Away }, { "HrOutcome", Use.StateOnly }, { "SupervisorHired", Use.Motion }, { "SupervisorLeft", Use.Away }, { "AccidentHappened", Use.StateOnly }, { "ConflictRaised", Use.StateOnly }, { "AssociationFormed", Use.StateOnly }, { "ReputationChanged", Use.StateOnly },
             { "ContractRenewed", Use.Away }, { "ContractLapsed", Use.Away }, { "HandLeft", Use.Away }, { "CitizenRetired", Use.Away }, { "CitizenBorn", Use.Away }, { "CitizenMarried", Use.Away }, { "CitizenDied", Use.Away }, { "FamilyRequest", Use.Alert }, { "LeasesOffered", Use.Alert }, { "LeaseRenewed", Use.Away }, { "FamilyMovedIn", Use.Away },
-            { "BusinessFounded", Use.Motion }, { "BusinessOpened", Use.Away }, { "WagesMissed", Use.Alert }, { "BusinessClosed", Use.Motion }, { "BusinessWorked", Use.StateOnly }, { "CrewChanged", Use.StateOnly }, { "MillSettled", Use.StateOnly }, { "ShopSales", Use.StateOnly }, { "FamilyHouseStarted", Use.Motion }, { "FamilyHouseBuilt", Use.Away }, { "HouseSold", Use.Away }, { "RentPaid", Use.Away }, { "RentMissed", Use.Away }, { "HouseholdLeft", Use.Away }, { "HandDismissed", Use.StateOnly },
+            { "BusinessFounded", Use.Motion }, { "BusinessOpened", Use.Away }, { "WagesMissed", Use.Alert }, { "BusinessClosed", Use.Motion }, { "BusinessWorked", Use.StateOnly }, { "CrewChanged", Use.StateOnly }, { "MillSettled", Use.StateOnly }, { "PlantIdle", Use.Alert }, { "ShopSales", Use.StateOnly }, { "FamilyHouseStarted", Use.Motion }, { "FamilyHouseBuilt", Use.Away }, { "HouseSold", Use.Away }, { "RentPaid", Use.Away }, { "RentMissed", Use.Away }, { "HouseholdLeft", Use.Away }, { "HandDismissed", Use.StateOnly },
             { "HandSkillGrew", Use.StateOnly }, { "StandingOrderSet", Use.StateOnly }, { "StandingOrderCleared", Use.StateOnly }, { "OrderExecuted", Use.Away },
             { "OrderWaiting", Use.Away }, { "OrderCompleted", Use.StateOnly },
             // Spec 009.
@@ -811,7 +814,7 @@ namespace Sim.View.Views
             { "GiftGiven", Use.Motion }, { "WorksCommissioned", Use.Motion },
             // Spec 040 §3.1 to §3.4 (town borrowing); the away card says when the district paid for the town or held its grant back.
             { "TownBorrowed", Use.Motion }, { "TownDebtPaid", Use.StateOnly }, { "DistrictAdvanced", Use.Away }, { "TownBondRedeemed", Use.StateOnly }, { "RatingChanged", Use.StateOnly }, { "GrantWaited", Use.Away },
-            { "ChairChanged", Use.StateOnly }, { "RivalActed", Use.Away }, { "MotionFiled", Use.StateOnly }, { "MotionCarried", Use.Away }, { "ConductStarted", Use.Alert }, { "VoteCounted", Use.Alert }, { "MoodSet", Use.StateOnly }, { "WorksGrantPaid", Use.StateOnly }, { "BudgetWindowOpened", Use.Alert }, { "BudgetSet", Use.StateOnly }, { "BudgetAccepted", Use.StateOnly }, { "TreasuryShortAhead", Use.Alert },
+            { "TenderDecided", Use.Motion }, { "CouncilVoted", Use.Motion }, { "ProtestStarted", Use.Away }, { "ProtestEnded", Use.Away }, { "ConflictChanged", Use.StateOnly }, { "Scandal", Use.StateOnly }, { "GrantHeld", Use.StateOnly }, { "ChairChanged", Use.StateOnly }, { "RivalActed", Use.Away }, { "MotionFiled", Use.StateOnly }, { "MotionCarried", Use.Away }, { "ConductStarted", Use.Alert }, { "VoteCounted", Use.Alert }, { "MoodSet", Use.StateOnly }, { "WorksGrantPaid", Use.StateOnly }, { "BudgetWindowOpened", Use.Alert }, { "BudgetSet", Use.StateOnly }, { "BudgetAccepted", Use.StateOnly }, { "TreasuryShortAhead", Use.Alert },
             { "TaxBilled", Use.StateOnly }, { "TaxOwed", Use.StateOnly }, { "TaxRateSet", Use.StateOnly }, { "TaxRateCapped", Use.Away },
             { "PolicyEnacted", Use.StateOnly }, { "PolicyRepealed", Use.StateOnly }, { "PolicyStarted", Use.Away }, { "PolicyPaused", Use.Away }, { "GrantWasted", Use.Away }, { "GrantOpenedShop", Use.Away },
             // Spec 019 §3.5 (the savings deposit).

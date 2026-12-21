@@ -66,6 +66,8 @@ namespace Sim.View.Views
                     return res == Sim.Core.Town.PollResult.Lost ? s.Get(key + ".lostRival", "share", ctx.Fmt.Integer(e.A), "rival", rv.Name, "style", RivalSheet.Style(ctx, rv))
                         : s.Get(key + ".back", "share", ctx.Fmt.Integer(e.A), "rival", rv.Name, "mood", s.Get("election.mood." + (res == Sim.Core.Town.PollResult.Hostile ? "hostile" : res == Sim.Core.Town.PollResult.Neutral ? "neutral" : "supportive")).ToLowerInvariant());
                 }
+                case ChronicleKind.TenderWon:
+                    return s.Get(key, "work", TenderSheet.WorkName(ctx, e.Id).ToLowerInvariant(), "pct", ctx.Fmt.Integer(e.A), "price", ctx.Fmt.Coins(e.B));
                 case ChronicleKind.FounderWedding:
                 case ChronicleKind.FamilyBirth:
                 case ChronicleKind.FamilyWedding:

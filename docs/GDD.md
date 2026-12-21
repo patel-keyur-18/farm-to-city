@@ -540,7 +540,7 @@ From the Township era the player also runs the town treasury (ADR 0077). Public 
 | Small business grant | New businesses | Treasury; some grants wasted |
 | Minimum wage | Worker income, fairness | Higher business costs, fewer jobs at the margin |
 | Rent control | Affordability | Less new housing built |
-| Pollution limits | Health, land value | Industry costs; some firms leave |
+| Pollution limits | Health, land value | Your polluting businesses pay 5% of their sales and the town an inspector; no firm leaves in Phase 4A (spec 042) |
 | Tourism promotion | Visitors, hotels, restaurants | Marketing spend; crowding |
 | Night market | Retail, nightlife | Noise; police cost |
 
@@ -558,7 +558,7 @@ The thresholds live in data. The mood lasts until the next election, so recoveri
 
 **Public debt (spec 040).** Development loans and town bonds fund big works such as a power plant or the highway junction; each season's debt cost is at most 30% of the town's regular income and is paid before the departments. The player may buy up to a quarter of a bond, in lots of 10,000 during its first season, and sell them early at 95% of face plus the coupon earned; the coupon and principal on those lots are the one case where the treasury pays them (ADR 0248). The town has a credit rating that sets its interest rate. Too much debt crowds out services, which is a direct lesson in leverage at public scale.
 
-**Conflicts of interest.** Treasury money can build a road to the player's own factory. Doing it repeatedly creates a scandal risk that hits approval and reputation. The game never preaches about this. It simply has consequences. As decided (ADR 0226 §13): the council may do works that also benefit you, each card showing your share; it buys from your businesses only by a disclosed tender at the lowest bid; it never pays you cash or subsidies. A conflict score builds and fades; a scandal (a story, an approval drop, at worst a grant held back a season) feeds the next election.
+**Conflicts of interest.** Treasury money can build a road to the player's own factory. Doing it repeatedly creates a scandal risk that hits approval and the election's report card. The game never preaches about this. It simply has consequences. As decided (ADR 0226 §13): the council may do works that also benefit you, each card showing your share; it buys from your businesses only by a disclosed tender at the lowest bid; it never pays you cash or subsidies. A conflict score builds and fades; a scandal (a story, an approval drop, at worst a grant held back a season) feeds the next election.
 
 ## Assets and wealth
 

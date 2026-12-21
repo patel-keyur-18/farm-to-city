@@ -24,12 +24,19 @@
     "slowSaleSeconds": 172800,
     "leaseYield": 0.025
   },
-  "smoke": {
+  "emissions": {
     "landValueCap": 0.10,
     "healthCap": 0.08,
+    "noiseLandValueCap": 0.05,
+    "happinessCap": 3,
+    "bands": [1, 0.6, 0.3],
     "sources": {
-      "generator": { "reach": 250, "landValue": 0.06, "health": 0.05 },
-      "kiln": { "reach": 150, "landValue": 0.04, "health": 0.03 }
+      "generator": { "reach": 250, "landValue": 0.06, "health": 0.05, "noiseLandValue": 0.03, "noiseHappiness": 1 },
+      "kiln": { "reach": 150, "landValue": 0.04, "health": 0.03, "noiseLandValue": 0.02, "noiseHappiness": 1 },
+      "food_plant": { "reach": 300, "landValue": 0.06, "health": 0.04, "noiseLandValue": 0.04, "noiseHappiness": 1 },
+      "rice_oil_mill": { "reach": 150, "landValue": 0.01, "health": 0.01, "noiseLandValue": 0.03, "noiseHappiness": 1 },
+      "truck_company": { "reach": 200, "landValue": 0.01, "health": 0.01, "noiseLandValue": 0.03, "noiseHappiness": 1 },
+      "construction_firm": { "reach": 120, "landValue": 0, "health": 0, "noiseLandValue": 0.03, "noiseHappiness": 1 }
     }
   },
   "construction": {

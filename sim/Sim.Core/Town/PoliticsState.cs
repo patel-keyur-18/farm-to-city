@@ -108,6 +108,9 @@ namespace Sim.Core.Town
         /// <summary>The save schema that added it.</summary>
         public const int Schema = 35;
 
+        /// <summary>The save schema that added the conflict score, scandals, the held grant and the unseen scandal (spec 041 §3.9, Sprint 45).</summary>
+        public const int ConflictSchema = 36;
+
         public JunctionStatus Junction { get; internal set; }
         public long JunctionJobId { get; internal set; }
         public long JunctionStartedAt { get; internal set; }
@@ -144,6 +147,28 @@ namespace Sim.Core.Town
         public bool Motion { get; internal set; }
         public long LastStart { get; internal set; } = -1;
 
+        /// <summary>
+        /// The conflict score 0–100 (spec 041 §3.9); the scandals this term (each costs the report card); closes passed since the scandal was last rolled; the grant held by an inquiry, and whether
+        /// the next close's grant is to be held; and a scandal's newspaper card waiting to be seen (the score it broke at, whether an inquiry followed).
+        /// </summary>
+        public int Conflict { get; internal set; }
+        public int TermScandals { get; internal set; }
+        public int ClosesToRoll { get; internal set; }
+        public long HeldGrant { get; internal set; }
+        public bool HoldNextGrant { get; internal set; }
+        public bool ScandalUnseen { get; internal set; }
+        public int ScandalScore { get; internal set; }
+        public bool ScandalInquiry { get; internal set; }
+
+        /// <summary>The Monsoon revision's changes waiting for the council's vote (spec 041 §3.10), by department; −1 for no change (save schema 36).</summary>
+        public long[] Staged { get; internal set; } = NewStaged();
+
+        private static long[] NewStaged() { var a = new long[TreasuryState.Departments]; for (int i = 0; i < a.Length; i++) a[i] = -1; return a; }
+
+        public bool HasStaged { get { foreach (long v in Staged) if (v >= 0) return true; return false; } }
+
+        internal bool ConflictDefault { get { return !HasStaged && Conflict == 0 && TermScandals == 0 && ClosesToRoll == 0 && HeldGrant == 0 && !HoldNextGrant && !ScandalUnseen && ScandalScore == 0 && !ScandalInquiry; } }
+
         /// <summary>The count waiting to be seen, and the last count seen.</summary>
         public PollRecord Pending { get; internal set; }
         public PollRecord Last { get; internal set; }
@@ -152,7 +177,7 @@ namespace Sim.Core.Town
         {
             get
             {
-                return Junction == JunctionStatus.None && Lots.Count == 0 && TownFormedAt < 0 && NextPoll == 0 && Polls == 0 && Mood == CouncilMood.Neutral && GrantLeft == 0 && History.Count == 0 && Pending == null && Last == null && Rival == -1 && OutSince == 0 && Shares.Count == 0 && !Motion && LastStart == -1;
+                return Junction == JunctionStatus.None && Lots.Count == 0 && TownFormedAt < 0 && NextPoll == 0 && Polls == 0 && Mood == CouncilMood.Neutral && GrantLeft == 0 && History.Count == 0 && Pending == null && Last == null && Rival == -1 && OutSince == 0 && Shares.Count == 0 && !Motion && LastStart == -1 && ConflictDefault;
             }
         }
 
@@ -162,6 +187,7 @@ namespace Sim.Core.Town
             c.Lots = Lots.ConvertAll(l => new BondLot { DebtId = l.DebtId, Lots = l.Lots, Since = l.Since });
             c.History = History.ConvertAll(x => new ClosePoint { Period = x.Period, House = x.House, Business = x.Business, Market = x.Market, JobsPercent = x.JobsPercent });
             c.Shares = new List<int>(Shares);
+            c.Staged = (long[])Staged.Clone();
             c.Pending = Pending?.Clone();
             c.Last = Last?.Clone();
             return c;
@@ -186,6 +212,12 @@ namespace Sim.Core.Town
             h.WriteInt(Rival); h.WriteLong(OutSince); h.WriteBool(Motion); h.WriteLong(LastStart);
             h.WriteInt(Shares.Count);
             foreach (int x in Shares) h.WriteInt(x);
+            if (h.Hashing ? !ConflictDefault : !(h is SaveWriter w && w.Schema < ConflictSchema)) // schema 36: hashed once a score, a scandal or a held grant exists
+            {
+                h.WriteInt(Conflict); h.WriteInt(TermScandals); h.WriteInt(ClosesToRoll); h.WriteLong(HeldGrant); h.WriteBool(HoldNextGrant);
+                h.WriteBool(ScandalUnseen); h.WriteInt(ScandalScore); h.WriteBool(ScandalInquiry);
+                foreach (long v in Staged) h.WriteLong(v);
+            }
         }
 
         internal static PoliticsState ReadFrom(SaveReader r)
@@ -198,6 +230,12 @@ namespace Sim.Core.Town
             if (r.ReadBool()) p.Last = PollRecord.ReadFrom(r);
             p.Rival = r.ReadInt(); p.OutSince = r.ReadLong(); p.Motion = r.ReadBool(); p.LastStart = r.ReadLong();
             for (int i = 0, n = r.ReadCount(); i < n; i++) p.Shares.Add(r.ReadInt());
+            if (r.Schema >= ConflictSchema)
+            {
+                p.Conflict = r.ReadInt(); p.TermScandals = r.ReadInt(); p.ClosesToRoll = r.ReadInt(); p.HeldGrant = r.ReadLong(); p.HoldNextGrant = r.ReadBool();
+                p.ScandalUnseen = r.ReadBool(); p.ScandalScore = r.ReadInt(); p.ScandalInquiry = r.ReadBool();
+                for (int i = 0; i < p.Staged.Length; i++) p.Staged[i] = r.ReadLong();
+            }
             return p;
         }
     }

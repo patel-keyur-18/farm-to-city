@@ -753,6 +753,7 @@ namespace Sim.View.Views
             AddBusinesses(ctx, map);
             AddPeople(ctx, map);
             FestivalCrowd(ctx, map);
+            ProtestCrowd(ctx, map);
             bool animalsIn = MapIndoors.AnimalsIn(ctx.Ui.Indoors, map.Weather, map.Hour);
             map.Cattle = CattleAcre(sim, map.SecondOfDay, animalsIn);
             // Nobody works on a festival's day, nor in a storm, the heat's midday or a frost morning: the machines stay parked (spec 034 §3.4).
@@ -1277,6 +1278,51 @@ namespace Sim.View.Views
                 p.Patrol.Clear();
                 p.TileId = venue;
                 p.Spot = spot++;
+            }
+        }
+
+        /// <summary>The most protesters drawn at the council hall (spec 041 §3.10, G33).</summary>
+        public const int ProtestDrawn = 6;
+
+        /// <summary>
+        /// While a protest runs under a hostile council, up to 6 adults of the households that share its need stand before the council hall in daylight (7:00 to 19:00, not in rain or
+        /// the day's worst heat), each need in turn. A tap opens their household. Presentation only; a festival's or poll day's crowd comes first.
+        /// </summary>
+        private static void ProtestCrowd(ViewContext ctx, MapVm map)
+        {
+            Simulation sim = ctx.Sim;
+            if (!Sim.Core.Town.CouncilRules.ProtestRunning(sim) || Crowd(ctx, map) || map.WeatherKeepsIn || map.SecondOfDay < 7 * 3600 || map.SecondOfDay >= 19 * 3600) return;
+            if (!Sim.Core.Town.CivicRules.On(sim)) return;
+            int hall = Sim.Core.Town.CivicRules.Def(sim, Sim.Core.Definitions.CivicDef.Hall).Tile;
+            Sim.Core.Definitions.PetitionDef d = Sim.Core.Town.PetitionRules.Def(sim);
+            int spot = 0;
+            Sim.Core.People.CitizensState s = sim.State.Citizens;
+            foreach (Sim.Core.Town.TownPetition t in Sim.Core.Town.TownLifeRules.State(sim).Petitions)
+            {
+                if (!t.Protest || t.Ended) continue;
+                foreach (Sim.Core.People.Household x in Sim.Core.Town.TownLifeRules.Yours(sim))
+                {
+                    if (spot >= ProtestDrawn) return;
+                    if (!Sim.Core.Town.PetitionRules.Needs(sim, d, t.Topic, x)) continue;
+                    Building home = HomeNow(sim, x);
+                    if (home == null) continue;
+                    Sim.Core.People.Citizen c = null; // one adult of the family: not at his own post, not a child
+                    foreach (long id in x.Members)
+                    {
+                        Sim.Core.People.Citizen m = s.Citizen(id);
+                        if (m.Job == Sim.Core.People.CitizenJob.Hand || StallKeeper(sim, m, map) || Sim.Core.People.HouseholdRules.IsChild(sim, m)) continue;
+                        c = m;
+                        break;
+                    }
+                    if (c == null) continue;
+                    PersonVm p = map.People.Find(q => q.Key == "citizen:" + c.Id);
+                    if (p == null) { p = new PersonVm { Key = "citizen:" + c.Id, Kind = PersonKind.Citizen, Female = c.Female, HomeTile = home.TileId, HomeHut = home.Id, Look = Look(sim, c) }; map.People.Add(p); }
+                    p.Festival = true; // stands in the venue's ring, as a festival's crowd does
+                    p.Working = false;
+                    p.Patrol.Clear();
+                    p.TileId = hall;
+                    p.Spot = spot++;
+                }
             }
         }
 

@@ -204,7 +204,7 @@ namespace Sim.View.Views
                 "fee", ctx.Fmt.PricePerKg(b.Fee * index), "power", ctx.Fmt.PricePerKg(t.PowerPerKg * index), "share", ctx.Fmt.Percent(t.RepairsShare),
                 "building", Money(ctx, MarketRules.Indexed(sim, ShopRules.BuildingValue(t, b.Pitch))), "buildingLife", ctx.Fmt.Integer(ShopRules.BuildingLife(t, b.Pitch)),
                 "equipment", Money(ctx, MarketRules.Indexed(sim, t.EquipmentValue)), "equipmentLife", ctx.Fmt.Integer(t.EquipmentLifeSeasons),
-                "role", ctx.Strings.Get("business.role." + t.Worker), "shares", ShopWords.GroceryShares(ctx), kl[0], kl[1], kl[2], kl[3], kl[4], kl[5], kl[6], kl[7], kl[8], kl[9]);
+                "role", ctx.Strings.Get("business.role." + t.Worker), "compliance", ctx.Fmt.Percent(sim.Config.Game.Treasury.Policies.PollutionCompliance), "shares", ShopWords.GroceryShares(ctx), kl[0], kl[1], kl[2], kl[3], kl[4], kl[5], kl[6], kl[7], kl[8], kl[9]);
             if (line == BusinessBooksSheet.Margin || line == BusinessBooksSheet.Profit)
             {
                 Row(vm, ctx, BusinessWords.Key(ctx, "why.books.rowIncome", t), Money(ctx, Amount(BusinessBooksSheet.Fees) + Amount(BusinessBooksSheet.Sales)));
@@ -212,7 +212,7 @@ namespace Sim.View.Views
                 if (line == BusinessBooksSheet.Profit)
                 {
                     long running = Amount(BusinessBooksSheet.Wages) + Amount(BusinessBooksSheet.Power) + Amount(BusinessBooksSheet.Repairs)
-                        + Amount(BusinessBooksSheet.Depreciation) + Amount(BusinessBooksSheet.Interest) + Amount(BusinessBooksSheet.Rent);
+                        + Amount(BusinessBooksSheet.Depreciation) + Amount(BusinessBooksSheet.Interest) + Amount(BusinessBooksSheet.Rent) + Amount(BusinessBooksSheet.Compliance);
                     Row(vm, ctx, "why.books.rowRunning", "−" + Money(ctx, running));
                     // Marketing, bad debt, tax and losses on sales are in the profit too (review, 2026-11-26): one more row so the rows add up.
                     long other = Amount(BusinessBooksSheet.Fees) + Amount(BusinessBooksSheet.Sales) - Amount(BusinessBooksSheet.Goods) - running - Amount(BusinessBooksSheet.Profit);
@@ -232,7 +232,7 @@ namespace Sim.View.Views
                 Row(vm, ctx, "why.books.rowOut", "−" + Money(ctx, r.Outflows));
                 vm.Footnote = ctx.Strings.Get("why.books.cashLesson");
             }
-            else if (line >= BusinessBooksSheet.Cash && line != BusinessBooksSheet.Rent && line != BusinessBooksSheet.Tax && line != BusinessBooksSheet.Before)
+            else if (line >= BusinessBooksSheet.Cash && line != BusinessBooksSheet.Rent && line != BusinessBooksSheet.Tax && line != BusinessBooksSheet.Before && line != BusinessBooksSheet.Compliance)
             {
                 Row(vm, ctx, "why.books.rowOwns", Money(ctx, Amount(BusinessBooksSheet.Cash) + Amount(BusinessBooksSheet.Stock) + Amount(BusinessBooksSheet.Fixed)));
                 Row(vm, ctx, "why.books.rowOwes", "−" + Money(ctx, Amount(BusinessBooksSheet.Debts)));

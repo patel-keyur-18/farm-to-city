@@ -168,7 +168,7 @@ namespace Sim.Core.Tests
             int far = sim.State.Land.Tiles.First(t => t.Terrain != Terrain.River && CoverageRules.Metres(sim, t.Id, g.Tile) == 300).Id;
             Assert.That(SmokeRules.LandValue(sim, far, out _), Is.EqualTo(Fixed.Zero), "300 m is out of reach");
             int near = sim.State.Land.Tiles.First(t => t.Terrain != Terrain.River && CoverageRules.Metres(sim, t.Id, g.Tile) == 200).Id;
-            Assert.That(SmokeRules.LandValue(sim, near, out _), Is.EqualTo(Fixed.Parse("0.06")), "200 m is in");
+            Assert.That(SmokeRules.LandValue(sim, near, out _), Is.EqualTo(Fixed.Parse("0.018")), "200 m of 250 is the outer band: 0.3 of 0.06");
             Assert.That(LandValueRules.Parts(sim, near).Exists(p => p.Key == "smoke"), Is.True);
 
             Build(sim, Grid);

@@ -83,6 +83,7 @@ namespace Sim.Core.Saves
             CommissionWorksLots, BuyTownBond, SellTownBond, // spec 040 §3.7 (save schema 35)
             SeeCount, // spec 041 §3.3 (save schema 35)
             PayPlanShare, FileMotion, // spec 041 §3.6, §3.7 (save schema 35)
+            CommissionWorksTender, SeeScandal, PaveRoadTender, PutRevision, SetPlantLine, SetPlantOwn, // spec 041 §3.8, §3.9 (save schema 36)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -221,6 +222,7 @@ namespace Sim.Core.Saves
                 case TakeBackSavingsCover c: At(c, Tag.TakeBackSavingsCover); break;
                 case RenewLease c: At(c, Tag.RenewLease); w.WriteLong(c.HouseholdId); w.WriteInt((int)c.Choice); break;
                 case UpgradeHouse c: At(c, Tag.UpgradeHouse); w.WriteLong(c.BuildingId); if (w.Schema >= 30) w.WriteInt((int)c.Layout); break;
+                case PaveRoad c when c.Tender != 0: At(c, Tag.PaveRoadTender); w.WriteInt(c.Road); w.WriteBool(c.Full); w.WriteLong(c.Gift); w.WriteInt(c.Tender); break;
                 case PaveRoad c: At(c, Tag.PaveRoad); w.WriteInt(c.Road); w.WriteBool(c.Full); w.WriteLong(c.Gift); break;
                 case RepairRoad c: At(c, Tag.RepairRoad); w.WriteInt(c.Road); w.WriteLong(c.Gift); break;
                 case SetHouseLayout c: At(c, Tag.SetHouseLayout); w.WriteLong(c.BuildingId); w.WriteInt((int)c.Layout); break;
@@ -231,6 +233,11 @@ namespace Sim.Core.Saves
                 case BuildSilagePit c: At(c, Tag.BuildSilagePit); break;
                 case BuyChaffCutter c: At(c, Tag.BuyChaffCutter); break;
                 case GiveToTreasury c: At(c, Tag.GiveToTreasury); w.WriteLong(c.Amount); break;
+                case CommissionWorks c when c.Tender != 0: At(c, Tag.CommissionWorksTender); w.WriteString(c.WorkId); w.WriteLong(c.Gift); w.WriteLong(c.Borrow); w.WriteBool(c.Bond); w.WriteInt(c.Seasons); w.WriteInt(c.Lots); w.WriteInt(c.Tender); break;
+                case SeeScandal c: At(c, Tag.SeeScandal); break;
+                case PutRevision c: At(c, Tag.PutRevision); break;
+                case SetPlantLine c: At(c, Tag.SetPlantLine); w.WriteLong(c.BusinessId); w.WriteInt(c.Line); w.WriteBool(c.On); break;
+                case SetPlantOwn c: At(c, Tag.SetPlantOwn); w.WriteLong(c.BusinessId); w.WriteInt(c.Line); w.WriteLong(c.GramsPerDay); break;
                 case CommissionWorks c when c.Lots != 0: At(c, Tag.CommissionWorksLots); w.WriteString(c.WorkId); w.WriteLong(c.Borrow); w.WriteBool(c.Bond); w.WriteInt(c.Seasons); w.WriteInt(c.Lots); break;
                 case BuyTownBond c: At(c, Tag.BuyTownBond); w.WriteLong(c.DebtId); w.WriteInt(c.Lots); break;
                 case SellTownBond c: At(c, Tag.SellTownBond); w.WriteLong(c.DebtId); w.WriteInt(c.Lots); break;
@@ -471,6 +478,7 @@ namespace Sim.Core.Saves
                     long house = r.ReadLong();
                     return new UpgradeHouse(at, house, r.Schema >= 30 ? (Land.HouseLayout)r.ReadInt() : Land.HouseLayout.OneFamily); // before flats it made one family's house
                 }
+                case Tag.PaveRoadTender: return new PaveRoad(at, r.ReadInt(), r.ReadBool(), r.ReadLong(), r.ReadInt());
                 case Tag.PaveRoad: return new PaveRoad(at, r.ReadInt(), r.ReadBool(), r.ReadLong());
                 case Tag.RepairRoad: return new RepairRoad(at, r.ReadInt(), r.ReadLong());
                 case Tag.SetHouseLayout: return new SetHouseLayout(at, r.ReadLong(), (Land.HouseLayout)r.ReadInt());
@@ -496,6 +504,11 @@ namespace Sim.Core.Saves
                 case Tag.SeeCount: return new SeeCount(at);
                 case Tag.PayPlanShare: return new PayPlanShare(at, r.ReadString());
                 case Tag.FileMotion: return new FileMotion(at);
+                case Tag.CommissionWorksTender: return new CommissionWorks(at, r.ReadString(), r.ReadLong(), r.ReadLong(), r.ReadBool(), r.ReadInt(), r.ReadInt(), r.ReadInt());
+                case Tag.SeeScandal: return new SeeScandal(at);
+                case Tag.PutRevision: return new PutRevision(at);
+                case Tag.SetPlantLine: return new SetPlantLine(at, r.ReadLong(), r.ReadInt(), r.ReadBool());
+                case Tag.SetPlantOwn: return new SetPlantOwn(at, r.ReadLong(), r.ReadInt(), r.ReadLong());
                 case Tag.CommissionWorksBorrow: return new CommissionWorks(at, r.ReadString(), 0, r.ReadLong(), r.ReadBool(), r.ReadInt());
                 case Tag.PostCivicJob: return new PostCivicJob(at, r.ReadInt());
                 case Tag.DismissStaff: return new DismissStaff(at, r.ReadInt());

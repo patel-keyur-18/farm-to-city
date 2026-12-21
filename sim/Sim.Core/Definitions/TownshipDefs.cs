@@ -319,13 +319,18 @@ namespace Sim.Core.Definitions
 
 namespace Sim.Core.Definitions
 {
-    /// <summary>One smoking building's reach (metres, an acre is 100), the land value it takes from each acre within it and the health it takes from each home.</summary>
+    /// <summary>
+    /// One polluting building's reach (metres, an acre is 100) and, at its centre, what its smoke takes from each acre within it (land value) and each home
+    /// (health), and what its noise takes (land value, and happiness in points). Spec 042 §3.3: the id is the business type's, or "kiln" or "generator".
+    /// </summary>
     public sealed class SmokeSource
     {
         public string Id { get; internal set; }
         public int Reach { get; internal set; }
         public Fixed LandValue { get; internal set; }
         public Fixed Health { get; internal set; }
+        public Fixed NoiseLandValue { get; internal set; }
+        public Fixed NoiseHappiness { get; internal set; }
     }
 
     /// <summary>
@@ -384,6 +389,11 @@ namespace Sim.Core.Definitions
         public Fixed LandValueCap { get; internal set; }
         /// <summary>The most health smoke takes from one home in all (ADR 0143): kilns stack, the total does not.</summary>
         public Fixed HealthCap { get; internal set; }
+        /// <summary>Noise has its own cap on an acre's land value and on a home's happiness points (spec 042 §3.3).</summary>
+        public Fixed NoiseLandValueCap { get; internal set; }
+        public Fixed HappinessCap { get; internal set; }
+        /// <summary>The share of an effect felt within a third of the reach, to two thirds, and to the edge.</summary>
+        public Fixed[] Bands { get; internal set; }
 
         public SmokeSource Source(string id)
         {

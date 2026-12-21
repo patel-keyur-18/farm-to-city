@@ -216,6 +216,10 @@ def signboard(o, x, y, z, w, h, ground, stripe, emblem):
     elif emblem == "brick":
         for r_, (dx, dz) in enumerate(((-0.4, 0.0), (0.4, 0.0), (0.0, 0.14))):
             o.append(box("emBrick%d" % r_, (h * 0.36, 0.003, h * 0.2), (ex + dx * h, f, z + h * (0.0 + dz) + h * 0.05), paint("emBrickRed", 0xB5502F)))
+    elif emblem == "packet":
+        o.append(box("emPacket", (h * 0.3, 0.003, h * 0.46), (ex, f, z + h * 0.09), paint("emPacketRed", 0xC8402F), bevel=0.002))
+        o.append(box("emWindow", (h * 0.16, 0.0032, h * 0.14), (ex, f - 0.0004, z + h * 0.14), paint("emPacketWin", 0xF3E3A0)))
+        o.append(box("emCrimp", (h * 0.32, 0.0034, h * 0.04), (ex, f - 0.0006, z + h * 0.31), paint("emPacketCrimp", 0xE6B422)))
     elif emblem == "sack":
         o.append(ball("emSack", h * 0.24, (ex, f, z + h * 0.08), paint("emJute", 0xC9A46A), scale=(1.1, 0.14, 1.0)))
         o.append(box("emTie", (h * 0.2, 0.003, h * 0.1), (ex, f - 0.0036, z + h * 0.32), paint("emJute2", 0xA07F4A)))
@@ -957,6 +961,141 @@ def model_rice_mill(size, stage):
     o.append(box("crossarm", (0.074, 0.008, 0.008), (-w / 2 - 0.12, cy - 0.02, 0.305), F.iron()))
     for dx in (-0.03, 0.03):
         o.append(cyl("insulator", 0.0045, 0.0035, 0.012, (-w / 2 - 0.12 + dx, cy - 0.02, 0.315), paint("insulator", 0xE4E0D4)))
+    return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+
+
+# ---------------------------------------------------------------- the food processing plant (US-162, spec 042 §3.1, §12)
+
+# By size (small, medium, large): the packing hall, its stainless tanks, the boiler stack, the pallets of cartons in the yard, a second dock bay.
+FOOD_SIZES = (
+    dict(w=0.34, d=0.22, h=0.15, tanks=1, stack=0.30, pallets=3, bay=False),
+    dict(w=0.42, d=0.24, h=0.17, tanks=2, stack=0.36, pallets=5, bay=False),
+    dict(w=0.50, d=0.27, h=0.20, tanks=3, stack=0.43, pallets=7, bay=False),
+)
+FOOD_CY = 0.08
+FOOD_BAND = 0x2F7F86
+CARTON_LABELS = (0xC8402F, 0xE6B422, 0xE07B2A, 0x3A6FB0)   # chips, cornflakes, fruit pulp, packed milk
+
+
+def food_stack_top(size):
+    """The boiler stack's mouth, in the model's own units: the smoke starts here (it stands at the hall's back right)."""
+    z = FOOD_SIZES[size]
+    return (z["w"] / 2 - 0.045, FOOD_CY + z["d"] / 2 + 0.04, z["stack"] + 0.01)
+
+
+def stainless_tank(o, x, y, h, r):
+    """A vertical stainless tank on four legs: a ribbed drum, a dished top with a hatch, a gauge ladder, an outlet valve at the foot."""
+    m = steel()
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            o.append(F.rod("tankLeg", (x + sx * r * 0.7, y + sy * r * 0.7, 0.0), (x + sx * r * 0.7, y + sy * r * 0.7, 0.03), 0.0034, F.iron(), segs=8))
+    o.append(cyl("tankBody", r, r, h, (x, y, 0.03 + h / 2), m, segs=28))
+    for k in range(1, 4):
+        o.append(cyl("tankBand", r * 1.03, r * 1.03, 0.0022, (x, y, 0.03 + h * k / 4), m, segs=28))
+    o.append(cyl("tankTop", r, r * 0.55, 0.024, (x, y, 0.03 + h + 0.012), m, segs=28))
+    o.append(cyl("tankHatch", r * 0.22, r * 0.22, 0.008, (x, y, 0.03 + h + 0.028), F.iron(), segs=14))
+    o.append(F.rod("gauge", (x + r * 1.02, y, 0.05), (x + r * 1.02, y, 0.03 + h - 0.01), 0.0018, F.iron(), segs=6))
+    o.append(cyl("valve", 0.006, 0.006, 0.014, (x, y - r - 0.006, 0.05), paint("valveRed", 0xB5372A), segs=12, rot=lie("y")))
+
+
+def carton_pallet(o, x, y, cols, rows, layers, label):
+    """Kraft cartons stacked on a pallet, each with a coloured label for what is inside, a wrap of film round the top."""
+    cw, cd, ch = 0.021, 0.017, 0.015
+    o.append(box("palletBoards", (cols * cw + 0.006, rows * cd + 0.006, 0.006), (x, y, 0.003), F.wood(2)))
+    carton = paint("carton", 0xC9A46A)
+    lab = paint("label%x" % label, label)
+    for k in range(layers):
+        for i in range(cols):
+            for j in range(rows):
+                cx, cy_, z = x + (i - (cols - 1) / 2) * cw, y + (j - (rows - 1) / 2) * cd, 0.006 + ch * (k + 0.5)
+                o.append(box("carton", (cw - 0.0014, cd - 0.0014, ch - 0.0012), (cx, cy_, z), carton, bevel=0.0008))
+                if j == 0:
+                    o.append(box("cartonLabel", (cw * 0.55, 0.0012, ch * 0.5), (cx, cy_ - cd / 2 - 0.0002, z), lab))
+
+
+def food_loading_dock(o, w, d, cy, h):
+    """The dock annex on the hall's left: a low block with a roller door on the front, a raised concrete apron before it and a steel canopy over the apron."""
+    dx = -w / 2 - 0.095
+    ah = h * 0.82
+    wall = paint("dockWall", 0xCFD8D8)
+    o.append(box("annex", (0.16, d * 0.7, ah), (dx, cy + d * 0.05, 0.035 + ah / 2), wall))
+    fy = cy + d * 0.05 - d * 0.35
+    o.append(F.tin_sheet("annexRoof", 0.19, d * 0.7 + 0.05, 0.035 + ah + 0.012, F.tin(), tilt=math.radians(5), ribs=12, cx=dx, cy=cy + d * 0.05))
+    o.append(box("rollerDoor", (0.1, 0.005, ah * 0.7), (dx, fy - 0.0025, 0.035 + ah * 0.35), mat("rollerSteel", 0x9AA3A8, rough=0.45, metal=0.7)))
+    for k in range(7):
+        o.append(box("rollerRib", (0.1, 0.0012, 0.0016), (dx, fy - 0.0055, 0.045 + k * ah * 0.09), F.iron()))
+    o.append(box("dockApron", (0.18, 0.07, 0.016), (dx, fy - 0.04, 0.043), F.concrete(0), bevel=0.002))
+    o.append(F.tin_sheet("dockCanopy", 0.19, 0.08, 0.035 + ah * 0.94, F.tin(), tilt=math.radians(6), ribs=12, cx=dx, cy=fy - 0.04))
+    for sx in (-1, 1):
+        o.append(F.rod("canopyPost", (dx + sx * 0.085, fy - 0.075, 0.05), (dx + sx * 0.085, fy - 0.075, 0.035 + ah * 0.94), 0.003, F.iron(), segs=8))
+
+
+def model_food_plant(size, stage):
+    """A small food processing plant: a cream hall with a teal band, a steel roof, a loading dock with a roller door and canopy on the left;
+    stainless tanks with a pipe run to the hall's right wall; a boiler stack at the back; pallets of coloured cartons in the yard. The
+    medium adds a second tank and a side bay; the large a taller hall and a third tank. No smoke is part of the picture."""
+    z = FOOD_SIZES[size]
+    w, d, h, cy = z["w"], z["d"], z["h"], FOOD_CY
+    rnd = random.Random(3100 + size)
+    o = []
+    shed_site(o, rnd, w + 0.34, d, cy)
+    sx_, sy_, sz_ = food_stack_top(size)
+    if stage == "building":
+        shed_going_up(o, rnd, w, d, cy, -0.02, -w / 2 - 0.02)
+        for k in range(size + 1):
+            packed_crate(o, w / 2 - 0.06 - k * 0.08, -0.10 - k * 0.012, 0.075, 0.062, 0.07 + 0.012 * k)
+        b = R.Batch("stackRising")
+        for x0, y0, x1, y1 in ((-0.016, -0.014, 0.016, -0.014), (0.014, -0.016, 0.014, 0.016), (-0.016, 0.014, 0.016, 0.014), (-0.014, -0.016, -0.014, 0.016)):
+            F.brick_wall(b, rnd, sx_ + x0, sy_ + y0, sx_ + x1, sy_ + y1, 0.0, 0.07 + 0.03 * size, ragged=True, thick=0.007)
+        o += b.objects()
+        for k in range(z["tanks"]):
+            o.append(cyl("tankPad", 0.034, 0.034, 0.014, (w / 2 + 0.07, cy + 0.075 - k * 0.095, 0.042), F.concrete(1), segs=28))
+        return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+    h = shed_shell(o, rnd, w, d, cy, paint("plantWall", 0xDCE3E3), FOOD_BAND, F.concrete(0), h=h)
+    signboard(o, 0.0, cy - d / 2 - 0.046, 0.035 + h - 0.004, w * 0.62, 0.05, 0xF1D9A8, FOOD_BAND, "packet")
+    # inside the open front: a packing line, a conveyor with cartons and a sealing machine
+    belt_m = paint("beltGrey", 0x5A6168)
+    o.append(box("conveyor", (w * 0.62, 0.03, 0.012), (0.0, cy - 0.02, 0.07), belt_m, bevel=0.001))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            o.append(F.rod("conveyorLeg", (sx * w * 0.29, cy - 0.02 + sy * 0.012, 0.04), (sx * w * 0.29, cy - 0.02 + sy * 0.012, 0.066), 0.0022, F.iron(), segs=6))
+    o.append(box("sealer", (0.06, 0.05, 0.07), (w * 0.12, cy - 0.02, 0.105), paint("sealerBlue", 0x2A62A8), bevel=0.003))
+    o.append(box("sealerHood", (0.07, 0.056, 0.012), (w * 0.12, cy - 0.02, 0.146), steel(), bevel=0.002))
+    for k in range(4):
+        o.append(box("beltCarton", (0.02, 0.016, 0.014), (-w * 0.28 + k * 0.045, cy - 0.02, 0.083), paint("carton", 0xC9A46A), bevel=0.0008))
+    # the boiler stack at the back right: a steel flue with bands and a stay wire
+    st = z["stack"]
+    o.append(cyl("stackFlue", 0.011, 0.011, st, (sx_, sy_, st / 2), mat("stackSteel", 0x8E979C, rough=0.5, grain=0.14, scale=120, metal=0.7), segs=20))
+    for k in range(1, 4):
+        o.append(cyl("stackBand", 0.0118, 0.0118, 0.002, (sx_, sy_, st * k / 4), F.iron(), segs=20))
+    o.append(cyl("stackCap", 0.0145, 0.0115, 0.008, (sx_, sy_, st + 0.003), F.iron(), segs=20))
+    o.append(cyl("stackMouth", 0.0095, 0.0095, 0.002, (sx_, sy_, st + 0.0085), soot(), segs=20))
+    o.append(box("boilerHouse", (0.07, 0.05, 0.075), (sx_ - 0.045, sy_ - 0.02, 0.035 + 0.0375), paint("boilerWall", 0xC4CCCC), bevel=0.002))
+    # tanks on the right with a pipe run into the wall
+    for k in range(z["tanks"]):
+        stainless_tank(o, w / 2 + 0.07, cy + 0.07 - k * 0.088, 0.15 + 0.012 * size, 0.032)
+    o.append(F.rod("pipeRun", (w / 2 + 0.07, cy + 0.07, 0.12), (w / 2 + 0.007, cy + 0.07, 0.12), 0.0034, steel(), segs=10))
+    o.append(F.rod("pipeRun2", (w / 2 + 0.07, cy - 0.018, 0.09), (w / 2 + 0.007, cy - 0.018, 0.09), 0.0034, steel(), segs=10))
+    # the dock, with a van backed up to it
+    food_loading_dock(o, w, d, cy, h)
+    # pallets of cartons in the front yard, each colour a product
+    for i in range(z["pallets"]):
+        col, row = i % 4, i // 4
+        carton_pallet(o, -w / 2 + 0.03 + col * 0.075, cy - d / 2 - 0.1 - row * 0.062, 2, 2, 2 + (i % 2), CARTON_LABELS[i % 4])
+    if z["bay"]:
+        bw = 0.13 + 0.02 * size
+        bx = w / 2 + bw / 2 - 0.002 + 0.12
+        bd, bh = d * 0.62, h * 0.78
+        wall = paint("plantWall2", 0xCFD8D8)
+        o.append(box("bayBack", (bw, 0.02, bh), (bx, cy + bd / 2 - 0.01 + 0.02, 0.035 + bh / 2), wall))
+        o.append(box("bayEnd", (0.02, bd, bh), (bx + bw / 2 - 0.01, cy + 0.02, 0.035 + bh / 2), wall))
+        o.append(box("bayFront", (bw, 0.02, bh), (bx, cy - bd / 2 + 0.03, 0.035 + bh / 2), wall))
+        o.append(F.tin_sheet("bayRoof", bw + 0.03, bd + 0.07, 0.035 + bh + 0.014, F.tin(), tilt=math.radians(8), ribs=10, cx=bx, cy=cy + 0.03))
+    pole = F.concrete(1)
+    o.append(cyl("pole", 0.0078, 0.0062, 0.34, (-w / 2 - 0.2, cy - 0.06, 0.17), pole, segs=12))
+    o.append(box("crossarm", (0.074, 0.008, 0.008), (-w / 2 - 0.2, cy - 0.06, 0.325), F.iron()))
+    for dx in (-0.03, 0.03):
+        o.append(cyl("insulator", 0.0045, 0.0035, 0.012, (-w / 2 - 0.2 + dx, cy - 0.06, 0.335), paint("insulator", 0xE4E0D4)))
     return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
 
 
@@ -1828,12 +1967,16 @@ def install(render, samples, animals, ground, farm):
         suffix = "" if size == 0 else "_%d" % size
         sprites["construction_firm%s_s" % suffix] = (lambda size=size: lambda: R.refit(model_construction_yard(size, "done"), R.FACINGS["s"]))()
         sprites["construction_firm%s_building_s" % suffix] = (lambda size=size: lambda: R.refit(model_construction_yard(size, "building"), R.FACINGS["s"]))()
+    for size in range(3):
+        suffix = "" if size == 0 else "_%d" % size
+        sprites["food_plant%s_s" % suffix] = (lambda size=size: lambda: R.refit(model_food_plant(size, "done"), R.FACINGS["s"]))()
+        sprites["food_plant%s_building_s" % suffix] = (lambda size=size: lambda: R.refit(model_food_plant(size, "building"), R.FACINGS["s"]))()
     sprites["truck_company_s"] = lambda: R.refit(model_truck_depot("done"), R.FACINGS["s"])
     sprites["truck_company_building_s"] = lambda: R.refit(model_truck_depot("building"), R.FACINGS["s"])
     sprites["bus_company_s"] = lambda: R.refit(model_truck_depot("done", True), R.FACINGS["s"])
     sprites["bus_company_building_s"] = lambda: R.refit(model_truck_depot("building", True), R.FACINGS["s"])
     sprites["house_for_sale_sign"] = lambda: model_for_sale_sign()
-    own = [n for n in sprites if n.startswith("rice_") or n.startswith("construction_firm") or n.startswith("truck_company") or n.startswith("bus_company") or n == "house_for_sale_sign"]
+    own = [n for n in sprites if n.startswith("rice_") or n.startswith("food_plant") or n.startswith("construction_firm") or n.startswith("truck_company") or n.startswith("bus_company") or n == "house_for_sale_sign"]
     sprites["kiln_smoke"] = lambda: smoke("kilnSmoke", KILN_CHIMNEY, R.BUILDING_SCALE * R.MILL_SCALE,
                                           ((0.0, 0.026, 0.026), (0.008, 0.07, 0.036), (0.026, 0.118, 0.047), (0.054, 0.166, 0.056), (0.09, 0.206, 0.06)), 0.42, 190.0, 7)
     sprites["kitchen_smoke"] = lambda: smoke("kitchenSmoke", RESTAURANT_CHIMNEY, R.BUILDING_SCALE * R.VILLAGE_SCALE,

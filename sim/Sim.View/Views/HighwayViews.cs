@@ -121,6 +121,7 @@ namespace Sim.View.Views
             }
             long cash = sim.State.Treasury.Cash;
             string work = d.Work;
+            ConflictSheet.ShareRows(ctx, vm, work); // spec 041 §3.9: your gain a season ÷ (your gain + the terminal fees)
             if (DebtSheet.Offers(sim, cost) || ElectionRules.InOpposition(sim)) DebtSheet.AddPayRows(ctx, vm, work, cost, cash < ElectionSheet.Net(sim, cost) ? UtilityRules.TopUp(sim, ElectionSheet.Net(sim, cost)) : 0, arg => new SheetRequest("Tile", tile, arg));
             else vm.Actions.Add(ActionVm.Checked(ctx, "commission", s.Get("debt.build"), s.Get("civic.fromTown", "amount", ctx.Fmt.Coins(cost)), ActionKind.Primary, at => new CommissionWorks(at, work)));
             vm.Lines.Add(new LineVm(s.Get("highway.note"), null));

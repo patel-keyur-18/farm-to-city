@@ -73,7 +73,9 @@ namespace Sim.Core.Town
             if (size > d.SizeMax) size = d.SizeMax;
             if (size > Fixed.Zero) list.Add(new LandPart("size", size, hh));
             Fixed smoke = SmokeRules.LandValue(sim, tileId, out int smokers);
-            if (smoke > Fixed.Zero) list.Add(new LandPart("smoke", Fixed.Zero - smoke, smokers)); // a kiln or a generator's smoke (spec 025)
+            if (smoke > Fixed.Zero) list.Add(new LandPart("smoke", Fixed.Zero - smoke, smokers)); // a kiln, a generator or a factory's smoke (spec 025, spec 042)
+            Fixed noise = SmokeRules.NoiseLandValue(sim, tileId, out int noisy);
+            if (noise > Fixed.Zero) list.Add(new LandPart("noise", Fixed.Zero - noise, noisy)); // its noise (spec 042 §3.3)
             if (UtilityRules.DrainsMissing(sim, tileId)) list.Add(new LandPart("drains", Fixed.Zero - UtilityRules.Defs(sim).DrainsLandValue, 0)); // a home with no drains (spec 025 §3.1)
             Fixed crime = TownLifeRules.LandValueTerm(sim, tileId);
             if (crime != Fixed.Zero) list.Add(new LandPart("crime", crime, 0)); // spec 026 §3.5: safe acres are worth more, unsafe ones less

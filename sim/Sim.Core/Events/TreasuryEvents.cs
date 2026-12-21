@@ -416,4 +416,80 @@ namespace Sim.Core.Events
 
         protected override string Describe() { return "MotionFiled"; }
     }
+
+    /// <summary>A council work was tendered and your firm bid (spec 041 §3.8): the estimate, your price and the two outside bids (per cent of the estimate), and whether you won.</summary>
+    public sealed class TenderDecided : SimEvent
+    {
+        public string WorkId { get; }
+        public int Percent { get; }
+        public int Outside1 { get; }
+        public int Outside2 { get; }
+        public bool Won { get; }
+        public long Price { get; }
+        public TenderDecided(long simTime, string workId, int percent, int outside1, int outside2, bool won, long price) : base(simTime) { WorkId = workId; Percent = percent; Outside1 = outside1; Outside2 = outside2; Won = won; Price = price; }
+
+        protected override string Describe() { return "TenderDecided " + WorkId + " bid=" + Percent + " outside=" + Outside1 + "," + Outside2 + (Won ? " won " : " lost ") + Price; }
+    }
+
+    /// <summary>The conflict score moved (spec 041 §3.9): by how much, what for and where it stands.</summary>
+    public sealed class ConflictChanged : SimEvent
+    {
+        public int Added { get; }
+        public int Score { get; }
+        public string Why { get; }
+        public ConflictChanged(long simTime, int added, int score, string why) : base(simTime) { Added = added; Score = score; Why = why; }
+
+        protected override string Describe() { return "ConflictChanged +" + Added + " = " + Score + " " + Why; }
+    }
+
+    /// <summary>A scandal broke at the first live moment after a close (spec 041 §3.9); an inquiry holds the next grant when the score was over the bar.</summary>
+    public sealed class Scandal : SimEvent
+    {
+        public int ScoreBefore { get; }
+        public bool Inquiry { get; }
+        public Scandal(long simTime, int scoreBefore, bool inquiry) : base(simTime) { ScoreBefore = scoreBefore; Inquiry = inquiry; }
+
+        protected override string Describe() { return "Scandal score=" + ScoreBefore + (Inquiry ? " inquiry" : ""); }
+    }
+
+    /// <summary>The district held a close's grant back, to pay it at the close after (spec 041 §3.9, ADR 0253).</summary>
+    public sealed class GrantHeld : SimEvent
+    {
+        public long Amount { get; }
+        public GrantHeld(long simTime, long amount) : base(simTime) { Amount = amount; }
+
+        protected override string Describe() { return "GrantHeld " + Amount; }
+    }
+
+    /// <summary>The council voted on the Monsoon revision (spec 041 §3.10): the chance it had, whether it passed and how many departments' changes were put.</summary>
+    public sealed class CouncilVoted : SimEvent
+    {
+        public int Chance { get; }
+        public bool Passed { get; }
+        public int Changes { get; }
+        public CouncilVoted(long simTime, int chance, bool passed, int changes) : base(simTime) { Chance = chance; Passed = passed; Changes = changes; }
+
+        protected override string Describe() { return "CouncilVoted " + Chance + (Passed ? " passed " : " failed ") + Changes; }
+    }
+
+    /// <summary>A petition nobody answered became a protest under a hostile council (spec 041 §3.10).</summary>
+    public sealed class ProtestStarted : SimEvent
+    {
+        public int Id { get; }
+        public int Topic { get; }
+        public ProtestStarted(long simTime, int id, int topic) : base(simTime) { Id = id; Topic = topic; }
+
+        protected override string Describe() { return "ProtestStarted(" + Id + ", topic " + Topic + ")"; }
+    }
+
+    /// <summary>A protest ended: its petition was answered, met, declined, or ran out its closes (spec 041 §3.10).</summary>
+    public sealed class ProtestEnded : SimEvent
+    {
+        public int Id { get; }
+        public int Topic { get; }
+        public Town.PetitionStatus How { get; }
+        public ProtestEnded(long simTime, int id, int topic, Town.PetitionStatus how) : base(simTime) { Id = id; Topic = topic; How = how; }
+
+        protected override string Describe() { return "ProtestEnded(" + Id + ", topic " + Topic + ", " + How + ")"; }
+    }
 }

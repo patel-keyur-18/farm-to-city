@@ -18,6 +18,9 @@ namespace Sim.Core.Town
         Road = 1,
         Power = 2,
         Water = 4,
+
+        /// <summary>The town's grid connection works (spec 042 §3.2, G12): on any plot, the estate's included.</summary>
+        Grid = 8,
     }
 
     /// <summary>
@@ -147,8 +150,10 @@ namespace Sim.Core.Town
         /// <summary>What a parcel lacks of <paramref name="needs"/> (spec 036 §3.4). An estate plot lacks nothing: the district brought it.</summary>
         public static PlotNeed Missing(Simulation sim, int parcelId, PlotNeed needs)
         {
-            if (Def(sim, parcelId).Estate) return PlotNeed.None;
-            PlotNeed missing = needs;
+            PlotNeed grid = (needs & PlotNeed.Grid) != 0 && !(UtilityRules.On(sim) && UtilityRules.Working(sim, UtilityDef.Grid)) ? PlotNeed.Grid : PlotNeed.None; // the plant's own need: even the district's estate does not bring the town's grid
+            needs &= ~PlotNeed.Grid;
+            if (Def(sim, parcelId).Estate) return grid;
+            PlotNeed missing = needs | grid;
             MapDef map = sim.Config.Game.Map;
             foreach (int t in Def(sim, parcelId).Tiles)
             {
@@ -284,6 +289,7 @@ namespace Sim.Core.Town
             if (id < 0) return RejectReason.UnknownParcel;
             RejectReason r = CanWiden(sim, id);
             if (r != RejectReason.None) return r;
+            if (sim.State.Land.Parcels[id].Owned) ConflictRules.Add(sim, sim.Config.Game.Elections?.WidenPoints ?? 0, "widen"); // onto your own land (spec 041 §3.9)
             long share = Move(sim, sim.State.Land.Parcels[id], true);
             sim.Emit(new TownPlanChanged(sim.State.Clock.SimTime, parcelId, true, share));
             return RejectReason.None;

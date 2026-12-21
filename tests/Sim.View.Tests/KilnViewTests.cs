@@ -93,7 +93,7 @@ namespace Sim.View.Tests
             Assert.That(foot.Count, Is.InRange(1, 5), "the acre and the four beside it");
             ConfirmCardVm card = ConfirmCards.For(ctx, new FoundBusiness(ctx.Now, "brick_kiln", tile, 400_000_00, false));
             Assert.That(card, Is.Not.Null);
-            Assert.That(card.Warning, Does.StartWith("Its smoke lowers land value on " + foot.Count + " acre"));
+            Assert.That(card.Warning, Does.StartWith("Its smoke and noise lower land value on " + foot.Count + " acre"));
             Assert.That(BusinessPlacement.SmokeTiles(ctx, sim.Config.Game.Businesses.IndexOfType("flour_mill"), tile), Is.Empty, "no other business smokes");
         }
 

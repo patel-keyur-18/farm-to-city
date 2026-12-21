@@ -329,6 +329,16 @@ namespace Sim.Core.Events
         protected override string Describe() { return "CrewChanged(id=" + BusinessId + ", posts=" + Posts + ", town=" + FromTown + ")"; }
     }
 
+    /// <summary>The food plant stopped for want of the grid (spec 042 §3.2): the first idle hour after a working one. The crew is paid all the same.</summary>
+    public sealed class PlantIdle : SimEvent
+    {
+        public long BusinessId { get; }
+
+        public PlantIdle(long simTime, long businessId) : base(simTime) { BusinessId = businessId; }
+
+        protected override string Describe() { return "PlantIdle(" + BusinessId + ")"; }
+    }
+
     /// <summary>The rice and oil mill's day, settled at 18:00 (spec 038 §3.3): bought grain in grams, the sales and what they left before wages.</summary>
     public sealed class MillSettled : SimEvent
     {

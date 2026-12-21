@@ -233,7 +233,7 @@ namespace Sim.Core.Town
         /// <summary>The player has read the Taxes sheet's first-visit note (spec 022 §3.7).</summary>
         public bool TaxTourSeen { get; internal set; }
 
-        /// <summary>The five policies' states (spec 022 §4), and whether the player has read the Policies tab's first-visit note.</summary>
+        /// <summary>The six policies' states (spec 022 §4; the sixth from schema 36), and whether the player has read the Policies tab's first-visit note.</summary>
         public PolicyState[] Policies { get; internal set; } = NewPolicies();
         public bool PolicyTourSeen { get; internal set; }
 
@@ -314,7 +314,8 @@ namespace Sim.Core.Town
             foreach (TreasuryReport r in Reports) r.WriteTo(h);
             h.WriteFixed(HouseRate); h.WriteFixed(BusinessRate); h.WriteFixed(PendingHouse); h.WriteFixed(PendingBusiness);
             h.WriteBool(TaxTourSeen);
-            foreach (PolicyState p in Policies) p.WriteTo(h);
+            for (int i = 0; i < PolicyState.Launch; i++) Policies[i].WriteTo(h);
+            if (h.Hashing ? Policies[PolicyState.Launch].Used : !(h is SaveWriter t36 && t36.Schema < Business.PlantState.Schema)) Policies[PolicyState.Launch].WriteTo(h); // schema 36
             h.WriteBool(PolicyTourSeen);
             if (h.Hashing ? Debts.Count > 0 || LowCloses > 0 || RatingPoints >= 0 || MarketRate != Fixed.Zero || PendingMarket >= Fixed.Zero : !(h is SaveWriter t34 && t34.Schema < Business.HaulState.Schema)) // schema 34
             {
@@ -351,7 +352,7 @@ namespace Sim.Core.Town
             for (int i = 0; i < n; i++) s.Reports.Add(TreasuryReport.ReadFrom(r));
             s.HouseRate = r.ReadFixed(); s.BusinessRate = r.ReadFixed(); s.PendingHouse = r.ReadFixed(); s.PendingBusiness = r.ReadFixed();
             s.TaxTourSeen = r.ReadBool();
-            for (int i = 0; i < PolicyState.Count; i++) s.Policies[i] = PolicyState.ReadFrom(r);
+            for (int i = 0; i < (r.Schema >= Business.PlantState.Schema ? PolicyState.Count : PolicyState.Launch); i++) s.Policies[i] = PolicyState.ReadFrom(r);
             s.PolicyTourSeen = r.ReadBool();
             if (r.Schema >= Business.HaulState.Schema)
             {
@@ -364,7 +365,7 @@ namespace Sim.Core.Town
         }
     }
 
-    /// <summary>The five launch policies, in the order of <c>treasury.json</c>'s <c>policies</c> block (spec 022 §3.5).</summary>
+    /// <summary>The six policies (the first five from schema 19), in the order of <c>treasury.json</c>'s <c>policies</c> block (spec 022 §3.5).</summary>
     public enum PolicyId
     {
         Meals = 0,
@@ -372,6 +373,9 @@ namespace Sim.Core.Town
         Grant = 2,
         MinWage = 3,
         RentControl = 4,
+
+        /// <summary>The sixth, from spec 042 (US-312, save schema 36): every source's smoke and noise halved.</summary>
+        Pollution = 5,
     }
 
     /// <summary>Where a policy stands (spec 022 §3.6). A repealed policy is <see cref="None"/> with a repeal period, and waits a season.</summary>
@@ -392,7 +396,9 @@ namespace Sim.Core.Town
     /// <summary>One policy's state (spec 022 §4).</summary>
     public sealed class PolicyState
     {
-        public const int Count = 5;
+        public const int Count = 6;
+        /// <summary>The five of schema 35 and earlier: the sixth is written only once used and read from schema 36.</summary>
+        public const int Launch = 5;
         public PolicyStatus Status { get; internal set; }
 
         /// <summary>The season it was enacted in, or -1.</summary>
@@ -412,6 +418,9 @@ namespace Sim.Core.Town
 
         /// <summary>The grant paid last close and opened a door: the next newcomer's chance is higher.</summary>
         public bool Boost { get; internal set; }
+
+        /// <summary>Anything but the default: it hashes once it has been enacted or repealed.</summary>
+        internal bool Used { get { return Status != PolicyStatus.None || RepealedPeriod >= 0 || Hangover != 0 || Boost || Repealing || PaidCloses != 0 || EnactedPeriod >= 0; } }
 
         internal PolicyState Clone() { return (PolicyState)MemberwiseClone(); }
 

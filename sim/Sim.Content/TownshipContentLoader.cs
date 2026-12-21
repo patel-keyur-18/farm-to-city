@@ -15,7 +15,7 @@ namespace Sim.Content
         {
             const string root = "township";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "road", "clinic", "quarters", "doctor", "gate", "cohort", "safetyBase", "civic", "landValue", "zoning", "construction", "smoke", "utilities", "upgrade", "coldStore", "townLife", "highway");
+            OnlyFields(o, root, "road", "clinic", "quarters", "doctor", "gate", "cohort", "safetyBase", "civic", "landValue", "zoning", "construction", "emissions", "utilities", "upgrade", "coldStore", "townLife", "highway");
             string rp = Join(root, "road");
             JObject r = Object(Required(o, root, "road"), rp);
             OnlyFields(r, rp, "petitionHouseholds", "share", "days", "tier");
@@ -168,22 +168,38 @@ namespace Sim.Content
             throw new ContentException(Join(path, field), "unknown line '" + id + "'");
         }
 
-        /// <summary>Smoke (spec 025 §3.3, §3.4): each source's reach, land value and health, and the cap on an acre's total.</summary>
+        /// <summary>Smoke and noise (spec 025 §3.3, §3.4; spec 042 §3.3): each source's reach and what it takes at its centre, the bands, and the caps on an acre's total.</summary>
         private static SmokeDef LoadSmoke(JObject o, string root)
         {
-            string p = Join(root, "smoke");
-            JObject j = Object(Required(o, root, "smoke"), p);
-            OnlyFields(j, p, "landValueCap", "healthCap", "sources");
+            string p = Join(root, "emissions");
+            JObject j = Object(Required(o, root, "emissions"), p);
+            OnlyFields(j, p, "landValueCap", "healthCap", "noiseLandValueCap", "happinessCap", "bands", "sources");
+            JArray bandList = Required(j, p, "bands") as JArray;
+            if (bandList == null || bandList.Count != 3) throw new ContentException(Join(p, "bands"), "must be three numbers");
+            var bands = new Fixed[3];
+            for (int i = 0; i < 3; i++)
+            {
+                bands[i] = Number(bandList[i], Join(p, "bands")); // never the device's culture
+                if (bands[i] < Fixed.Zero || bands[i] > Fixed.One || (i > 0 && bands[i] > bands[i - 1])) throw new ContentException(Join(p, "bands"), "three shares from 1 down to 0");
+            }
             JObject src = Object(Required(j, p, "sources"), Join(p, "sources"));
             var list = new System.Collections.Generic.List<SmokeSource>();
             foreach (JProperty prop in src.Properties())
             {
                 string sp = Join(Join(p, "sources"), prop.Name);
                 JObject x = Object(prop.Value, sp);
-                OnlyFields(x, sp, "reach", "landValue", "health");
-                list.Add(new SmokeSource { Id = prop.Name, Reach = BoundedInt(x, sp, "reach", 0, 5000), LandValue = Bounded(x, sp, "landValue", "0", "1"), Health = Bounded(x, sp, "health", "0", "1") });
+                OnlyFields(x, sp, "reach", "landValue", "health", "noiseLandValue", "noiseHappiness");
+                list.Add(new SmokeSource
+                {
+                    Id = prop.Name, Reach = BoundedInt(x, sp, "reach", 0, 5000), LandValue = Bounded(x, sp, "landValue", "0", "1"), Health = Bounded(x, sp, "health", "0", "1"),
+                    NoiseLandValue = Bounded(x, sp, "noiseLandValue", "0", "1"), NoiseHappiness = Bounded(x, sp, "noiseHappiness", "0", "10"),
+                });
             }
-            return new SmokeDef { Sources = list.AsReadOnly(), LandValueCap = Bounded(j, p, "landValueCap", "0", "1"), HealthCap = Bounded(j, p, "healthCap", "0", "1") };
+            return new SmokeDef
+            {
+                Sources = list.AsReadOnly(), Bands = bands, LandValueCap = Bounded(j, p, "landValueCap", "0", "1"), HealthCap = Bounded(j, p, "healthCap", "0", "1"),
+                NoiseLandValueCap = Bounded(j, p, "noiseLandValueCap", "0", "1"), HappinessCap = Bounded(j, p, "happinessCap", "0", "20"),
+            };
         }
 
         /// <summary>Construction from the Township (spec 025 §3.2): daily limits, prices, masons and the buildings' materials, mason-days and hours.</summary>

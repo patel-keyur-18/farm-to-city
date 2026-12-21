@@ -144,6 +144,34 @@ namespace Sim.Core.Definitions
         public int DefaultShare { get; internal set; }
     }
 
+    /// <summary>One line of the food plant (spec 042 §3.1): the goods it takes (a fruit line takes four), what a kilo of input makes, its power, and the most the valley sends it a day.</summary>
+    public sealed class PlantLine
+    {
+        public IReadOnlyList<int> Inputs { get; internal set; }
+        public int Output { get; internal set; }
+
+        /// <summary>Kilos of output a kilo of input makes (1/4 for chips).</summary>
+        public Fixed Yield { get; internal set; }
+        public Fixed PowerPerKg { get; internal set; }
+
+        /// <summary>The most it buys of the line's input in a day, grams (G14): the region's daily trade volume for it.</summary>
+        public long ValleyGrams { get; internal set; }
+
+        /// <summary>The line takes the neighbours' milk (the dairy's price and premium) rather than the market's.</summary>
+        public bool Neighbours { get; internal set; }
+
+        /// <summary>Your own input a day by default, grams.</summary>
+        public long DefaultOwnGrams { get; internal set; }
+    }
+
+    /// <summary>The food plant (spec 042 §3.1): its four lines, the wholesaler's share of the market price and the mandi's commission.</summary>
+    public sealed class PlantDef
+    {
+        public IReadOnlyList<PlantLine> Lines { get; internal set; }
+        public Fixed WholesaleShare { get; internal set; }
+        public Fixed Commission { get; internal set; }
+    }
+
     /// <summary>The construction firm (spec 038 §3.4): what a mason-day earns it from your builds, the town's builders and outside contracts (1/100 coin, before the price index).</summary>
     public sealed class FirmDef
     {
@@ -332,6 +360,11 @@ namespace Sim.Core.Definitions
 
         public bool IsMillTrade { get { return MillTrade != null; } }
 
+        /// <summary>The food plant's numbers (spec 042 §3.1), or null.</summary>
+        public PlantDef Plant { get; internal set; }
+
+        public bool IsPlant { get { return Plant != null; } }
+
         /// <summary>The tuition centre's numbers (US-244), or null: it teaches pupils for a fee, not goods.</summary>
         public TuitionDef Tuition { get; internal set; }
 
@@ -394,7 +427,7 @@ namespace Sim.Core.Definitions
         /// <summary>Whether it makes <paramref name="good"/> by a recipe.</summary>
         public bool Makes(int good)
         {
-            if (IsMillTrade) foreach (BusinessOutput o in Outputs) if (o.Good == good) return true; // your kirana and kitchen take its Rice and oil
+            if (IsMillTrade || IsPlant) foreach (BusinessOutput o in Outputs) if (o.Good == good) return true; // your kirana and kitchen take its Rice and oil
             foreach (int p in Products) if (p == good) return true;
             return false;
         }

@@ -18,9 +18,9 @@ namespace Sim.Core.Tests
         private static long Cash(Simulation sim) { return sim.State.Ledger.Cash; }
 
         /// <summary>A Town with the main road paved, a full treasury, four seasons of grants (so a bond fits the limit) and 80,000 coins of your own cash.</summary>
-        private static Simulation Ready(long income = 400_000, long yours = 80_000)
+        internal static Simulation Ready(long income = 400_000, long yours = 80_000, ulong seed = 1)
         {
-            Simulation sim = Uses.Town();
+            Simulation sim = Uses.Town(seed);
             sim.State.Township.Road.Status = RoadStatus.Built;
             RoadWayRules.Mend(sim);
             sim.AdvanceTo(TreasuryTests.NextClose(sim));
@@ -34,7 +34,7 @@ namespace Sim.Core.Tests
             return sim;
         }
 
-        private static TownDebt Issue(Simulation sim, int lots)
+        internal static TownDebt Issue(Simulation sim, int lots)
         {
             Ok(sim, new CommissionWorks(Now(sim), "highway_junction", 0, 300_000 * Coin, true, 8, lots));
             T(sim).Reports.Clear(); // the stand-in seasons did their work (the limit); the closes to come write their own

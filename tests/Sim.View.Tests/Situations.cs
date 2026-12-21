@@ -657,9 +657,78 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>
+        /// Sprint 45's Town (spec 041 §3.8, §3.9, US-167): the firm open, the town's cash in the treasury, a conflict score of 55 with one scandal this term unseen and an inquiry's held grant,
+        /// and a poll's count waiting.
+        /// </summary>
+        public static Simulation Tenders()
+        {
+            Simulation sim = Firm();
+            sim.State.Treasury.Ledger.Post(T(sim), sim.Period, "test", "test", new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Cash, 2_000_000_00), new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.GiftsFromFounder, -2_000_000_00));
+            sim.AdvanceTo(T(sim) + 3600);
+            Sim.Core.Town.PoliticsState p = sim.State.Township.Politics;
+            void Set(string name, object value) { typeof(Sim.Core.Town.PoliticsState).GetProperty(name).GetSetMethod(true).Invoke(p, new[] { value }); }
+            Set("Conflict", 72); Set("TermScandals", 1); Set("ScandalUnseen", true); Set("ScandalScore", 72); Set("ScandalInquiry", true); Set("HoldNextGrant", true);
+            Sim.Core.Town.TownLifeRules.State(sim).Read = true;
+            Sim.Core.Town.TownLifeRules.State(sim).Approval = Fixed.FromInt(55);
+            sim.DrainEvents();
+            return sim;
+        }
+
+        /// <summary>
+        /// Sprint 45's hostile council (spec 041 §3.10, US-311): the tenders' Town with the Monsoon revision open, approval 55, and an ignored petition standing as a protest.
+        /// </summary>
+        public static Simulation Council()
+        {
+            Simulation sim = Tenders();
+            Sim.Core.Town.PoliticsState p = sim.State.Township.Politics;
+            typeof(Sim.Core.Town.PoliticsState).GetProperty("Mood").GetSetMethod(true).Invoke(p, new object[] { Sim.Core.Definitions.CouncilMood.Hostile });
+            sim.State.Treasury.Window = Sim.Core.Town.BudgetWindow.Revise;
+            sim.State.Treasury.WindowSeen = false;
+            for (int i = 0; i < 8; i++) // families with no community hall to go to: the protest's people
+            {
+                var house = new Sim.Core.Land.Building { Id = sim.State.Land.NextBuildingId++, Def = sim.Config.Game.Population.House, TileId = sim.Config.Game.Shops.SquareTile };
+                sim.State.Land.Buildings.Add(house);
+                var cs = sim.State.Citizens;
+                var family = new Sim.Core.People.Household { Id = cs.NextHouseholdId++, HomeId = house.Id, Savings = 5_000 * 100, Income = 8_000 * 100 };
+                foreach (int age in new[] { 32, 30, 6 })
+                {
+                    var c = new Sim.Core.People.Citizen { Id = cs.NextCitizenId++, Name = 0, BornSeason = Sim.Core.People.CitizenRules.BornFor(sim, age), HouseholdId = family.Id, Health = Sim.Core.Maths.Fixed.One };
+                    cs.Citizens.Add(c);
+                    family.Members.Add(c.Id);
+                }
+                cs.Households.Add(family);
+            }
+            Sim.Core.Town.TownLifeState life = Sim.Core.Town.TownLifeRules.State(sim);
+            life.Petitions.Add(new Sim.Core.Town.TownPetition { Id = 77, Topic = Sim.Core.Definitions.PetitionDef.Hall, Side = 1, Households = 5, RaisedClose = 0, Status = Sim.Core.Town.PetitionStatus.Open, Protest = true, ProtestClose = life.Closes });
+            sim.DrainEvents();
+            return sim;
+        }
+
+        /// <summary>The Town with the grid built and a small food plant open, a head hired and two days settled (spec 042, US-162).</summary>
+        public static Simulation Plant()
+        {
+            Simulation sim = ViewKit.NewGame(landUses: true, options: new SimOptions { DevCommandsEnabled = true });
+            for (int i = 0; i < 4; i++) Ok(sim, new DebugNextEra());
+            SetCash(sim, 5_000_000_00);
+            var ts = sim.State.Township;
+            typeof(Sim.Core.Town.TownshipState).GetProperty("UtilitiesBuilt").GetSetMethod(true).Invoke(ts, new object[] { ts.UtilitiesBuilt | (1 << Sim.Core.Definitions.UtilityDef.Grid) });
+            Ok(sim, new BuyEstatePlot(T(sim), "est1"));
+            Ok(sim, new FoundBusiness(T(sim), "food_plant", sim.Config.Game.Map.Parcels[sim.Config.Game.Map.IndexOfParcel("est1")].Tiles[0], 4_000_000_00, false));
+            Sim.Core.Business.Business b = sim.State.Businesses.Businesses.Last();
+            Hire(sim);
+            sim.AdvanceTo(b.ReadyAt + 3600);
+            for (int day = 0; day < 10 && b.Plant.Last.OwnTotal + b.Plant.Last.BoughtTotal == 0; day++) sim.AdvanceTo((T(sim) / 86_400 + 1) * 86_400 + 19 * 3600 + 60); // a day the town's events shut it settles nothing
+            sim.DrainEvents();
+            return sim;
+        }
+
         public static IEnumerable<Simulation> All()
         {
             yield return Firm();
+            yield return Plant();
+            yield return Tenders();
+            yield return Council();
             yield return RiceMill();
             yield return Estate();
             yield return Rich();

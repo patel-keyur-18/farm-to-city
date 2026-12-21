@@ -72,7 +72,7 @@ namespace Sim.Core.Town
             return s.LastStart < 0 || sim.State.Clock.SimTime - s.LastStart >= Def(sim).PlanEverySeasons * sim.Clock.SecondsPerSeason;
         }
 
-        /// <summary>What the rival keeps in hand before building: their style's seasons of what the last close spent.</summary>
+        /// <summary>What the rival keeps in hand before a festival: their style's seasons of what the last close spent (a plan item needs only its cost, ADR 0253).</summary>
         public static long Reserve(Simulation sim, RivalChairDef r)
         {
             var reports = TreasuryRules.State(sim).Reports;
@@ -136,15 +136,14 @@ namespace Sim.Core.Town
             return TaxRules.SetRate(sim, kind, rate) == RejectReason.None && TaxRules.Next(sim, kind) == rate;
         }
 
-        /// <summary>Starts the first startable plan item the treasury can pay, keeping the style's reserve; the builder may borrow up to half the debt limit (ADR 0251 G23).</summary>
+        /// <summary>Starts the first startable plan item the treasury can pay (no reserve: ADR 0253, the reserve is for festivals); the builder may borrow up to half the debt limit (ADR 0251 G23).</summary>
         private static string StartItem(Simulation sim, RivalChairDef r)
         {
             TreasuryState t = TreasuryRules.State(sim);
-            long reserve = Reserve(sim, r);
-            foreach (string id in Def(sim).Plan)
+                        foreach (string id in Def(sim).Plan)
             {
                 if (Done(sim, id) || TreasuryRules.CanCommission(sim, id) != RejectReason.None) continue;
-                long cost = TreasuryRules.WorkCost(sim, id), spare = Math.Max(0, t.Cash - reserve);
+                long cost = TreasuryRules.WorkCost(sim, id), spare = Math.Max(0, t.Cash);
                 if (spare >= cost) return TreasuryRules.Commission(sim, id) == RejectReason.None ? id : null;
                 if (!r.Borrows || !TownDebtRules.On(sim)) return null; // waiting for cash
                 long amount = cost - spare;

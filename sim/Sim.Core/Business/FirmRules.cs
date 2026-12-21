@@ -77,10 +77,10 @@ namespace Sim.Core.Business
         }
 
         /// <summary>The firm's answer for a build of <paramref name="owner"/> needing <paramref name="days"/> mason-days.</summary>
-        public static FirmOffer Offer(Simulation sim, int owner, long days)
+        public static FirmOffer Offer(Simulation sim, int owner, long days, bool tender = false)
         {
             var o = new FirmOffer { Days = days };
-            if (owner == BuildProject.Town) { o.Why = FirmWhy.NotForCouncil; return o; }
+            if (owner == BuildProject.Town && !tender) { o.Why = FirmWhy.NotForCouncil; return o; } // council work goes to the firm only by a tender (spec 041 §3.8)
             Business b = Of(sim);
             if (b == null) { o.Why = FirmWhy.NoFirm; return o; }
             o.Firm = b;
@@ -96,18 +96,32 @@ namespace Sim.Core.Business
             return o;
         }
 
+        /// <summary>The firm takes <paramref name="days"/> from its pool and is paid <paramref name="pay"/> for them, in its own books by the kind of work.</summary>
+        private static void Pay(Simulation sim, Business b, int kind, long days, long pay, string reference)
+        {
+            long t = sim.State.Clock.SimTime;
+            b.Firm.PoolLeft -= days;
+            b.Firm.Days[kind] += days;
+            b.Firm.Earned[kind] += pay;
+            b.Ledger.Post(t, sim.Period, kind == FirmState.Council ? "ledger.firmCouncil" : "ledger.firmWork", reference, new Posting(Account.Cash, pay), new Posting(Account.ServiceIncome, -pay));
+            HaulageRules.ChargeDays(sim, b, days); // its tools and gang carried to the site (spec 039 §3.4)
+        }
+
+        /// <summary>A won road tender: the firm's days and pay are taken when the road is commissioned, though the paving starts after the sanction (spec 041 §3.8, G29).</summary>
+        internal static void PayCouncil(Simulation sim, long days, long pay, string reference)
+        {
+            Business b = Of(sim);
+            if (b != null) Pay(sim, b, FirmState.Council, days, pay, reference);
+        }
+
         /// <summary>The build starts with the firm: its mason-days leave the pool and the firm is paid (your own: from your cash, as capital in the firm).</summary>
         internal static void Serve(Simulation sim, BuildProject p, BuildQuote q)
         {
             Business b = Of(sim);
             if (b == null) return;
             long t = sim.State.Clock.SimTime;
-            int kind = p.Owner == BuildProject.Yours ? FirmState.Own : FirmState.Builders;
-            b.Firm.PoolLeft -= q.MasonDays;
-            b.Firm.Days[kind] += q.MasonDays;
-            b.Firm.Earned[kind] += q.MasonPay;
-            b.Ledger.Post(t, sim.Period, "ledger.firmWork", "build:" + p.Id, new Posting(Account.Cash, q.MasonPay), new Posting(Account.ServiceIncome, -q.MasonPay));
-            HaulageRules.ChargeDays(sim, b, q.MasonDays); // its tools and gang carried to the site (spec 039 §3.4)
+            int kind = p.Owner == BuildProject.Yours ? FirmState.Own : p.Owner == BuildProject.Town ? FirmState.Council : FirmState.Builders;
+            Pay(sim, b, kind, q.MasonDays, q.MasonPay, "build:" + p.Id);
             if (kind != FirmState.Own) return;
             // Your own build: the mason part of its cost is what you paid your firm, not an asset of the house (its labour is the firm's wages): it is moved out of Buildings into your investment in the firm.
             sim.State.Ledger.Post(t, sim.Period, "ledger.firmWork", "build:" + p.Id, new Posting(Account.InvestmentInBusinesses, q.MasonPay), new Posting(Account.Buildings, -q.MasonPay));
