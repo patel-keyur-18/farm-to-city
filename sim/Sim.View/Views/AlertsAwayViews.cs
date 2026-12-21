@@ -621,6 +621,7 @@ namespace Sim.View.Views
             if (sim.State.Citizens == null) return rows;
             LineVm Row(string label, string value, string icon) { return new LineVm(label, value, "away", (long)AwayRow.Town) { Icon = icon }; }
             var pupils = new List<string>();
+            var graduates = new List<string>();
             int adults = 0;
             bool eventLines = false;
             foreach (SimEvent e in events)
@@ -719,6 +720,8 @@ namespace Sim.View.Views
                     case DepartmentUnpaid u: rows.Add(Row(s.Get("away.town"), s.Get("away.townUnpaid", "dept", TreasurySheet.Department(ctx, u.Department), "amount", ctx.Fmt.Coins(u.Amount)), "place_council_hall")); break;
                     case CitizenLiterate l when l.How == LiterateHow.School: pupils.Add(TownWords.Name(ctx, l.CitizenId, l.Name)); break;
                     case CitizenLiterate _: adults++; break;
+                    case SecondarySchoolOpened _: rows.Add(Row(s.Get("away.town"), s.Get("away.secondaryOpened"), "school")); break; // spec 036 §3.6
+                    case PupilFinishedSecondary pf: graduates.Add(TownWords.Name(ctx, pf.CitizenId, pf.Name)); break;
                     case LeaseRenewed lr:
                     {
                         Sim.Core.People.Household lh = sim.State.Citizens.Household(lr.HouseholdId);
@@ -741,6 +744,8 @@ namespace Sim.View.Views
             if (pupils.Count == 1) rows.Add(Row(s.Get("away.town"), s.Get("away.literatePupil", "name", pupils[0]), "school"));
             else if (pupils.Count > 1) rows.Add(Row(s.Get("away.town"), s.Plural("away.literatePupils", pupils.Count), "school"));
             if (adults > 0) rows.Add(Row(s.Get("away.town"), s.Plural("away.literateClass", adults), "school"));
+            if (graduates.Count == 1) rows.Add(Row(s.Get("away.town"), s.Get("away.secondaryPupil", "name", graduates[0]), "school"));
+            else if (graduates.Count > 1) rows.Add(Row(s.Get("away.town"), s.Plural("away.secondaryPupils", graduates.Count), "school"));
             if (eventLines) rows.Add(new LineVm(s.Get("away.eventsNote"), null) { Dim = true }); // ADR 0002: nothing big starts in a town nobody is watching
             return rows;
         }
@@ -800,7 +805,7 @@ namespace Sim.View.Views
             // Spec 012.
             { "ShedStarted", Use.Motion }, { "ShedBuilt", Use.Motion }, { "AnimalBought", Use.Motion }, { "AnimalSold", Use.Motion },
             // Spec 013 §3.4 (ADR 0087).
-            { "BenefitChanged", Use.StateOnly }, { "NightShiftChanged", Use.StateOnly }, { "DealOffered", Use.StateOnly }, { "DealAnswered", Use.StateOnly }, { "ShareBoughtBack", Use.StateOnly }, { "BusinessListed", Use.StateOnly }, { "BusinessSaleCancelled", Use.StateOnly }, { "BusinessSold", Use.StateOnly }, { "ManagerHired", Use.StateOnly }, { "ManagerLeft", Use.StateOnly }, { "ManagerReported", Use.StateOnly }, { "InvoiceIssued", Use.StateOnly }, { "InvoicePaid", Use.StateOnly }, { "InvoiceOverdue", Use.StateOnly }, { "SupplyStopped", Use.StateOnly }, { "KhataGranted", Use.StateOnly }, { "KhataWrittenOff", Use.StateOnly }, { "RivalOpened", Use.Alert }, { "RivalClosed", Use.Away }, { "RivalPriceCut", Use.Alert }, { "SchoolStarted", Use.Motion }, { "SchoolOpened", Use.Away }, { "AdultClassStarted", Use.Motion }, { "CitizenLiterate", Use.Away }, { "CodexCardFound", Use.Motion }, { "MilestoneReached", Use.Motion }, { "GodownBought", Use.Motion }, { "WarehouseRented", Use.Motion }, { "ColdStoreRented", Use.Motion }, { "GodownLet", Use.Away }, { "GodownNotLet", Use.Alert },
+            { "BenefitChanged", Use.StateOnly }, { "NightShiftChanged", Use.StateOnly }, { "DealOffered", Use.StateOnly }, { "DealAnswered", Use.StateOnly }, { "ShareBoughtBack", Use.StateOnly }, { "BusinessListed", Use.StateOnly }, { "BusinessSaleCancelled", Use.StateOnly }, { "BusinessSold", Use.StateOnly }, { "ManagerHired", Use.StateOnly }, { "ManagerLeft", Use.StateOnly }, { "ManagerReported", Use.StateOnly }, { "InvoiceIssued", Use.StateOnly }, { "InvoicePaid", Use.StateOnly }, { "InvoiceOverdue", Use.StateOnly }, { "SupplyStopped", Use.StateOnly }, { "KhataGranted", Use.StateOnly }, { "KhataWrittenOff", Use.StateOnly }, { "RivalOpened", Use.Alert }, { "RivalClosed", Use.Away }, { "RivalPriceCut", Use.Alert }, { "SchoolStarted", Use.Motion }, { "SchoolOpened", Use.Away }, { "SecondarySchoolOpened", Use.Away }, { "PupilFinishedSecondary", Use.Away }, { "AdultClassStarted", Use.Motion }, { "CitizenLiterate", Use.Away }, { "CodexCardFound", Use.Motion }, { "MilestoneReached", Use.Motion }, { "GodownBought", Use.Motion }, { "WarehouseRented", Use.Motion }, { "ColdStoreRented", Use.Motion }, { "GodownLet", Use.Away }, { "GodownNotLet", Use.Alert },
             // Spec 029 (the Chronicle).
             { "ChronicleWritten", Use.StateOnly }, { "AlmanacWritten", Use.StateOnly }, { "StoryStepped", Use.Away }, { "LoanCleared", Use.StateOnly }, { "FireRepaired", Use.StateOnly },
             // Spec 023 (the Township).

@@ -284,5 +284,14 @@ namespace Sim.Core.Tests
             GameDefs none = TestContent.Game((f, j) => f == "buildings.json" ? System.Text.RegularExpressions.Regex.Replace(j, ",\\s*\\{ \"id\": \"family_house\"[^}]*\\}", "") : j);
             Assert.That(none.Population, Is.Null, "the golden replays' frozen content has no family house");
         }
+
+        // ADR 0262 §4: an emission source must be the generator, a kiln or a business type's id; a typo would silently never pollute.
+        [Test]
+        public void EmissionSourcesExist()
+        {
+            Assert.That(TestContent.Game().Township.Smoke.Sources.Count, Is.GreaterThan(0));
+            ContentException e = Assert.Throws<ContentException>(() => TestContent.Game((f, j) => f == "township.json" ? j.Replace("\"food_plant\": { \"reach\"", "\"food_plantt\": { \"reach\"") : j));
+            Assert.That(e.Message, Does.Contain("food_plantt"));
+        }
     }
 }

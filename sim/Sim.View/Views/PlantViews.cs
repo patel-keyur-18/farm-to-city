@@ -151,6 +151,7 @@ namespace Sim.View.Views
                 bool on = p.NextOn[i];
                 var row = new LineVm(LineName(ctx, l), s.Get(on ? "plant.on" : "plant.off"), Why, (b.Id * 10L + i) * 100 + LineRow) { Icon = sim.Config.Game.Market.Goods[l.Output].Id };
                 row.Note = s.Get("plant.lineNote", "own", OwnText(ctx, l, p.NextOwn[i]).ToLowerInvariant(), "valley", Amount(ctx, l, PlantRules.Valley(l, b.Crewed == null ? 0 : b.Crewed.Size)), "margin", MarginText(ctx, t, i, b.Id));
+                if (on && p.NextOwn[i] > 0 && PlantRules.BestMargin(sim, t, i, b.Id) < Fixed.Zero) { row.NoteTone = Tone.Warn; row.Note += " " + s.Get("plant.losing"); } // your own crop still goes in as you set it (ADR 0262 §3)
                 if (b.Status == BusinessStatus.Open) row.Action = ActionVm.Open("line:" + i, s.Get("plant.set"), new SheetRequest(LineKind, b.Id, i.ToString()));
                 vm.Lines.Add(row);
             }

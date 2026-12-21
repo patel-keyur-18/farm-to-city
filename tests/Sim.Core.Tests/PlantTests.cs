@@ -53,6 +53,20 @@ namespace Sim.Core.Tests
     /// <summary>The food processing plant (spec 042 §3.1, §3.2, US-162; AC-1 to AC-4, AC-11).</summary>
     public class PlantTests
     {
+        // Carry-in (ADR 0262 §2, spec 042 G7): your herd's milk is offered to your tea stalls, then your dairies, then the plant, whichever was founded first.
+        [Test]
+        public void MilkOrder()
+        {
+            Simulation sim = Uses.Town();
+            Business.Business plant = FoodPlant.Open(sim);
+            int dairyType = sim.Config.Game.Businesses.IndexOfType("dairy"), teaType = sim.Config.Game.Businesses.IndexOfType("tea_stall");
+            var dairy = new Business.Business { Id = plant.Id + 1, Type = dairyType };
+            var tea = new Business.Business { Id = plant.Id + 2, Type = teaType };
+            sim.State.Businesses.Businesses.Add(dairy); // founded after the plant
+            sim.State.Businesses.Businesses.Add(tea);
+            Assert.That(BusinessRules.MilkOrder(sim).Select(b => b.Id), Is.EqualTo(new[] { tea.Id, dairy.Id, plant.Id }), "the tea stall, then the dairy, then the plant");
+        }
+
         // AC-1: only on a ready industrial plot with the grid: the estate's plots lack nothing but the grid; a town with only the generator is refused.
         [Test]
         public void Ready()

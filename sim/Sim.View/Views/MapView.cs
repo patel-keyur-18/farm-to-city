@@ -475,6 +475,10 @@ namespace Sim.View.Views
         public int QuartersTile { get; internal set; } = -1;
         public int QuartersStage { get; internal set; }
 
+        /// <summary>The secondary school on the spare plot (spec 036 §3.6, from the Township), or −1; its stage: 0 the plot with its sign, 1 being built, 2 open.</summary>
+        public int SecondaryTile { get; internal set; } = -1;
+        public int SecondaryStage { get; internal set; }
+
         /// <summary>The civic plots' tiles (watchman's post, hall, playground; spec 023 §3.7) and whether each stands (0 the empty plot, 2 built), in <c>CivicDef</c> order.</summary>
         public int[] CivicTile { get; internal set; } = { -1, -1, -1 };
         public int[] CivicStage { get; internal set; } = { 0, 0, 0 };
@@ -1344,6 +1348,12 @@ namespace Sim.View.Views
             map.ClinicStage = st.Status == Sim.Core.Town.ClinicStatus.Open ? 2 : st.Status == Sim.Core.Town.ClinicStatus.Building ? 1 : 0;
             map.QuartersTile = Sim.Core.Town.ClinicRules.QuartersDef(sim).Tile;
             map.QuartersStage = st.Quarters == Sim.Core.Town.QuartersStatus.Built ? 2 : st.Quarters == Sim.Core.Town.QuartersStatus.Building ? 1 : 0;
+            if (Sim.Core.Town.SecondarySchoolRules.On(sim) && Sim.Core.Town.TownshipRules.Reached(sim))
+            {
+                Sim.Core.Town.SecondaryStatus ss = Sim.Core.Town.SecondarySchoolRules.Status(sim);
+                map.SecondaryTile = Sim.Core.Town.SecondarySchoolRules.Def(sim).Tile;
+                map.SecondaryStage = ss == Sim.Core.Town.SecondaryStatus.Open ? 2 : ss == Sim.Core.Town.SecondaryStatus.Building ? 1 : 0;
+            }
             if (!Sim.Core.Town.CivicRules.On(sim)) return;
             for (int i = 0; i < Sim.Core.Definitions.CivicDef.Count; i++)
             {

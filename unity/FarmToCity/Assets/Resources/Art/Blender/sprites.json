@@ -4110,6 +4110,14 @@
    "h": 576,
    "pivotX": 0.50001,
    "pivotY": 0.47288,
+   "name": "place_secondary_plot",
+   "ppu": 1056
+  },
+  {
+   "w": 940,
+   "h": 576,
+   "pivotX": 0.50001,
+   "pivotY": 0.47288,
    "name": "place_tower_plot",
    "ppu": 1056
   },
@@ -5151,6 +5159,22 @@
    "pivotX": 0.50359,
    "pivotY": 0.38638,
    "name": "village_school_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 636,
+   "pivotX": 0.50359,
+   "pivotY": 0.39026,
+   "name": "village_secondary_building_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 866,
+   "pivotX": 0.50359,
+   "pivotY": 0.28559,
+   "name": "village_secondary_e",
    "ppu": 1056
   },
   {

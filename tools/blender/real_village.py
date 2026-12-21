@@ -592,7 +592,7 @@ def glyph_bin(o):
     gbox(o, "lidG", (0.046, 0.0064, 0.009), 0.22, 0.19, 0x3A2416)
 
 
-PLOTS = {"school": glyph_school, "clinic": glyph_cross, "quarters": glyph_house, "watchman": glyph_lamp, "hall": glyph_hall,
+PLOTS = {"school": glyph_school, "secondary": glyph_school, "clinic": glyph_cross, "quarters": glyph_house, "watchman": glyph_lamp, "hall": glyph_hall,
          "playground": glyph_swing, "tower": glyph_tank, "generator": glyph_generator, "grid": glyph_grid, "drains": glyph_drains,
          "collection": glyph_bin}
 
@@ -656,6 +656,41 @@ def model_school(stage):
     o.append(ball("flagTop", 0.0055, (fx, fy, 0.303), B.brass()))
     flag_cloth(o, fx, fy + 0.004, 0.296, w=0.064, h=0.044, along="y")
     B.bench(o, 0.12, front - 0.135, w=0.12, z=0.035)
+    return o
+
+
+def model_secondary(stage):
+    """The secondary school (US-313, spec 036 §3.6): a longer two-storey block in the primary school's cream lime with a deep blue dado, two
+    rows of windows, a pillared veranda along its front, the green name board, the flag on its stepped platform and a bench for waiting parents;
+    being built, the same plinth and ragged walls as the others' sites."""
+    rnd = random.Random(2846)
+    o = []
+    w, d, cy, h = 0.50, 0.17, 0.17, 0.24
+    ground(o, rnd, 0.54, 0.30, -0.10)
+    if stage == "building":
+        boundary(o, rnd, 0.045, plastered=False)
+        going_up(o, rnd, w, d, cy)
+        return o
+    boundary(o, rnd, 0.045, wall_hex=0xD9C494)
+    gate_posts(o, 0.075, 0xEADDB4)
+    wall = lime(0xEBDCB2)
+    long_block(o, wall, 0x2E5C86, w, d, h, cy, 0xD9C690, 0x2E5C86, (-0.22, -0.11, 0.0, 0.11, 0.22))
+    front = cy - d / 2
+    o.append(box("storeyBand", (w + 0.012, d + 0.012, 0.012), (0, cy, 0.035 + h * 0.5), lime(0x2E5C86), bevel=0.0012))
+    for x in (-0.19, -0.095, 0.095, 0.19):
+        window(o, x, front, 0.062, 0.046, 0.040, name="low%d" % round(x * 100))
+    door(o, 0, front, 0.035, 0.058, 0.096, 0x2A4E6E, name="mainDoor")
+    for x in (-0.19, -0.095, 0.0, 0.095, 0.19):
+        window(o, x, front, 0.158, 0.044, 0.044, name="up%d" % round(x * 100))
+    B.signboard(o, 0.0, front - 0.022, 0.035 + h + 0.027, 0.32, 0.032, 0x2F5D3A, 0xE6DCC0, "book")
+    fx, fy = -0.15, -0.14
+    for i, r in enumerate((0.05, 0.036, 0.024)):
+        o.append(box("flagStep%d" % i, (r * 2, r * 2, 0.014), (fx, fy, 0.007 + i * 0.014), stone_m() if i % 2 == 0 else lime(0xE9DCB8), bevel=0.002))
+    o.append(rod("flagpole", (fx, fy, 0.04), (fx, fy, 0.34), 0.0036, B.steel(), segs=10))
+    o.append(ball("flagTop", 0.0055, (fx, fy, 0.343), B.brass()))
+    flag_cloth(o, fx, fy + 0.004, 0.336, w=0.064, h=0.044, along="y")
+    B.bench(o, 0.14, front - 0.135, w=0.12, z=0.035)
+    shade_tree(o, 0.25, -0.02, k=0.95, seed=2847)
     return o
 
 
@@ -1071,6 +1106,8 @@ def install(render, samples, animals, ground_mod, farm, business):
     for kind, fn in (("school", model_school), ("clinic", model_clinic), ("quarters", model_quarters)):
         put("village_%s_e" % kind, lambda fn=fn: fn("done"), facing="e")
         put("village_%s_building_e" % kind, lambda fn=fn: fn("building"), facing="e")
+    put("village_secondary_e", lambda: model_secondary("done"), facing="e")
+    put("village_secondary_building_e", lambda: model_secondary("building"), facing="e")
     for name, fn in (("watchman", model_watchman), ("hall", model_hall), ("playground", model_playground), ("tower", model_tower),
                      ("grid", model_grid), ("drains", model_drains), ("collection", model_collection)):
         put("village_%s_e" % name, fn, facing="e")

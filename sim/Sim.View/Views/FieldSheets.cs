@@ -200,6 +200,7 @@ namespace Sim.View.Views
             if (kind == "dealer") vm.Actions.Add(ActionVm.Open("buyInputs", ctx.Strings.Get("place.dealer.buy"), new SheetRequest("BuyInputs", 0)));
             if (kind == "dairy") Dairy(ctx, vm);
             if (kind == "school_plot") SchoolSheet.Fill(ctx, vm); // spec 018 §7
+            if (kind == "spare_plot") SecondarySheet.Fill(ctx, vm); // spec 036 §3.6, US-313
             if (kind == "council_hall") { RoadSheet.Fill(ctx, vm); RoadWayViews.HallSection(ctx, vm); HighwaySheet.HallSection(ctx, vm); RivalSheet.HallSection(ctx, vm); } // spec 023 §3.3, spec 039
             if (kind == "clinic_plot") ClinicSheet.Fill(ctx, vm); // spec 023 §3.1, US-148
             if (kind == "quarters_plot") ClinicSheet.FillQuarters(ctx, vm);

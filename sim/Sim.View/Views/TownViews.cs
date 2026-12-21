@@ -512,6 +512,8 @@ namespace Sim.View.Views
         public static string SchoolingKey(Simulation sim, Citizen c)
         {
             bool school = SchoolRules.On(sim);
+            if (c.Education == Sim.Core.Town.SecondarySchoolRules.Level) return "secondary";
+            if (Sim.Core.Town.SecondarySchoolRules.On(sim) && Sim.Core.Town.SecondarySchoolRules.IsPupil(sim, c)) return "secondaryPupil";
             if (c.Education == 2) return "adultClass";
             if (c.Literate) return school && c.SchoolYears >= SchoolRules.Def(sim).PrimaryYears ? "villagePrimary" : "primary";
             if (!school || !c.Living) return "none";
@@ -526,6 +528,7 @@ namespace Sim.View.Views
         public static string Schooling(ViewContext ctx, Citizen c)
         {
             string key = SchoolingKey(ctx.Sim, c);
+            if (key == "secondaryPupil") return ctx.Strings.Get("citizen.school.secondaryPupil", "year", ctx.Fmt.Integer(c.SecondaryYears + 1), "years", ctx.Fmt.Integer(Sim.Core.Town.SecondarySchoolRules.Def(ctx.Sim).Years));
             return key == "pupil" ? ctx.Strings.Get("citizen.schoolPupil", "year", ctx.Fmt.Integer(c.SchoolYears + 1), "years", ctx.Fmt.Integer(SchoolRules.Def(ctx.Sim).PrimaryYears))
                 : ctx.Strings.Get("citizen.school." + key);
         }

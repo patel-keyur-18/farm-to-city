@@ -71,6 +71,7 @@ namespace Sim.Content
                 if (game.Township != null) game.Elections = LoadElections(read("elections.json")); // the Town's polls and the council's mood (spec 041)
                 if (game.Township != null && game.Home != null) CheckHomeProjects(game.Home, game.Township);
                 if (game.Township != null) game.Town = LoadTown(read("town.json"), map, game.Treasury); // land uses and the town plan from the Township (spec 036)
+                if (game.Township != null && game.Businesses != null) CheckEmissionSources(game.Township, game.Businesses); // a source that names no business never pollutes (ADR 0262 §4)
                 if (game.Township != null) game.Events = LoadEvents(read("events.json")); // events start at the Township (spec 027)
                 if (game.Events != null) game.Insurance = LoadInsurance(read("insurance.json")); // and so does insurance (spec 027 §3.5)
                 if (game.Events != null) game.Contracts = LoadContracts(read("contracts.json"), market); // and the trader's forward contracts (spec 027 §3.7)
@@ -418,6 +419,20 @@ namespace Sim.Content
         }
 
         /// <summary>A project step names a construction kind of the Township (the haveli's <c>founder_haveli</c>).</summary>
+        /// <summary>Every emission source is the diesel generator, a kiln, or the id of a business type (ADR 0262 §4): a typo would silently never pollute.</summary>
+        private static void CheckEmissionSources(TownshipDef township, BusinessDefs businesses)
+        {
+            if (township.Smoke == null) return;
+            foreach (SmokeSource src in township.Smoke.Sources)
+            {
+                if (src.Id == "generator") continue;
+                bool kiln = false;
+                foreach (BusinessTypeDef t in businesses.Types) if (t.IsKiln) kiln = true;
+                if (src.Id == "kiln" ? kiln : businesses.IndexOfType(src.Id) >= 0) continue;
+                throw new ContentException("township.emissions.sources." + src.Id, "no business of this kind: use the generator, kiln or a business type id");
+            }
+        }
+
         private static void CheckHomeProjects(HomeDefs home, TownshipDef township)
         {
             for (int i = 0; i < home.Steps.Count; i++)

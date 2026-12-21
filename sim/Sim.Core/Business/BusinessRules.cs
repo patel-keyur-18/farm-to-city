@@ -1193,6 +1193,15 @@ namespace Sim.Core.Business
             }
         }
 
+        /// <summary>Who is offered your herd's milk, in order: your tea stalls, then your dairies, then the plant, each group in the order founded (spec 042 G7, ADR 0262).</summary>
+        internal static List<Business> MilkOrder(Simulation sim)
+        {
+            var order = sim.State.Businesses.Businesses.FindAll(x => TypeOf(sim, x).IsShop);
+            order.AddRange(sim.State.Businesses.Businesses.FindAll(x => !TypeOf(sim, x).IsShop && !TypeOf(sim, x).IsPlant));
+            order.AddRange(sim.State.Businesses.Businesses.FindAll(x => !TypeOf(sim, x).IsShop && TypeOf(sim, x).IsPlant));
+            return order;
+        }
+
         /// <summary>
         /// The dairy keeps your milk (§3.9b) at the 6:00 milking, before the co-op: yesterday's milk not made up spoils, then each
         /// kind in order up to its milk a day, at the co-op's price (your farm's milk sales either way; the dairy pays from its cash).
@@ -1203,8 +1212,7 @@ namespace Sim.Core.Business
             var taken = new long[available.Length];
             if (sim.State.Businesses == null) return taken;
             var kinds = sim.Config.Game.Livestock.Animals;
-            var order = sim.State.Businesses.Businesses.FindAll(x => TypeOf(sim, x).IsShop); // your tea stalls first, then your dairies (ADR 0091 §1)
-            order.AddRange(sim.State.Businesses.Businesses.FindAll(x => !TypeOf(sim, x).IsShop));
+            List<Business> order = MilkOrder(sim);
             foreach (Business b in order)
             {
                 BusinessTypeDef mt = TypeOf(sim, b);
