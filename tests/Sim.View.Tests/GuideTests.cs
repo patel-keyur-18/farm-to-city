@@ -521,9 +521,14 @@ namespace Sim.View.Tests
             Assert.That((vm.Title, vm.Subtitle), Is.EqualTo(("Becoming a Township", "What your village needs to become a Township")));
             Assert.That(vm.Lines.Select(l => l.Label), Does.Contain("The town treasury: the town's own money"));
 
-            Set(sim.State.Era, "Current", 3);
+            Set(sim.State.Era, "Current", 3); // the Town has its own gate now (US-104): four goals
             vm = ProgressSheet.Build(ctx);
-            Assert.That((vm.Title, vm.Subtitle, vm.Lines[0].Label), Is.EqualTo(("Your Township", "Your Village is a Township.", "Now open to you")));
+            Assert.That((vm.Title, vm.Subtitle), Is.EqualTo(("Becoming a Town", "What your township needs to become a Town")));
+            Assert.That(vm.Lines.Select(l => l.Label), Does.Contain("People living in the town").And.Contain("The secondary school").And.Contain("Jobs in town").And.Contain("A budget in surplus"));
+
+            Set(sim.State.Era, "Current", 4);
+            vm = ProgressSheet.Build(ctx);
+            Assert.That((vm.Title, vm.Subtitle, vm.Lines[0].Label), Is.EqualTo(("Your Town", "Your Township is a Town.", "Now open to you")));
         }
     }
 }

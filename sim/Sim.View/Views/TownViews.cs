@@ -262,7 +262,7 @@ namespace Sim.View.Views
             CitizensState town = sim.State.Citizens;
             var s = ctx.Strings;
             sort = sort ?? ByHappiness;
-            var vm = new SheetVm { Icon = "population", Title = s.Get("people.title") };
+            var vm = new SheetVm { Icon = "population", Title = Mayor.On(sim) ? Mayor.Heading(ctx) : s.Get("people.title") };
             Tabs(ctx, vm, "tab:town");
             int households = town.Households.Count;
             vm.Subtitle = s.Get(town.Family != null ? "town.subtitleFamily" : "town.subtitle", "people", s.Plural("town.people", town.Population), "households", s.Plural("town.households", households));

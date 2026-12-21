@@ -20,6 +20,9 @@ namespace Game.Presentation.Art
         /// <summary>The Overlays button's picture (US-153): an enamel medallion with two layers (spec 033 §3.4, the 77th icon).</summary>
         public static Sprite Overlays { get { return SpriteBank.Rendered("icon_overlays"); } }
 
+        /// <summary>The council button's picture (ADR 0264 G16): the council hall as the map draws it, no new art.</summary>
+        public static Sprite Council { get { return SpriteBank.Rendered(Sim.View.Views.VillagePictures.Screen("place_council_hall")); } }
+
         /// <summary>The Businesses button's picture (US-267): a little shopfront (spec 033 §3.4, the owner's B1; 224 px, the 78th icon).</summary>
         public static Sprite Business { get { return SpriteBank.Rendered("icon_business"); } }
 

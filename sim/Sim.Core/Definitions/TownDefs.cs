@@ -19,6 +19,17 @@ namespace Sim.Core.Definitions
 
         /// <summary>The secondary school (spec 036 §3.6, US-313).</summary>
         public SecondaryDef Secondary { get; internal set; }
+
+        /// <summary>The Town's gate (spec 036 §3.8).</summary>
+        public TownGateDef Gate { get; internal set; }
+    }
+
+    /// <summary>The Town's goals (spec 036 §3.8, ADR 0264): residents, <i>Jobs in town</i> (a share of the labour force) and closes in a row with a surplus; the secondary school is a goal with no number.</summary>
+    public sealed class TownGateDef
+    {
+        public int Population { get; internal set; }
+        public Fixed Jobs { get; internal set; }
+        public int SurplusCloses { get; internal set; }
     }
 
     /// <summary>

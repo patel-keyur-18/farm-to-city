@@ -139,11 +139,15 @@ namespace Sim.Core.Definitions
         /// <summary>The Township's gate (spec 023 §3.4): fifteen households, the clinic and its doctor, the paved road, three businesses with a profitable season, literacy; its numbers are in <c>township.json</c>.</summary>
         public bool TownshipGate { get; }
 
+        /// <summary>The Town's gate (spec 036 §3.8): 500 residents, the secondary school, <i>Jobs in town</i> and a surplus run; its numbers are in <c>town.json</c> <c>gate</c>.</summary>
+        public bool TownGate { get; }
+
         public EraDef(string id, int acresHarvestedInSeason, Fixed meanCareAtLeast, int handHutsAtLeast, int profitableSeasonsAtLeast,
-            int householdsAtLeast = 0, int businessSeasonsAtLeast = 0, bool school = false, bool developerOnly = false, bool townshipGate = false)
+            int householdsAtLeast = 0, int businessSeasonsAtLeast = 0, bool school = false, bool developerOnly = false, bool townshipGate = false, bool townGate = false)
         {
             DeveloperOnly = developerOnly;
             TownshipGate = townshipGate;
+            TownGate = townGate;
             Id = id;
             AcresHarvestedInSeason = acresHarvestedInSeason;
             MeanCareAtLeast = meanCareAtLeast;

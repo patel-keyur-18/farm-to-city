@@ -204,6 +204,7 @@ namespace Sim.Core.Town
                 s.Status = SecondaryStatus.Open;
                 s.JobId = 0;
                 sim.Emit(new SecondarySchoolOpened(sim.State.Clock.SimTime));
+                Progress.EraRules.OnTown(sim); // the Town's school goal (spec 036 §3.8)
             }
         }
     }

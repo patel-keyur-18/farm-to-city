@@ -66,6 +66,7 @@ namespace Sim.Core.Progress
             if (e.Current + 1 >= eras.Count) return;
             EraDef next = eras[e.Current + 1];
             if (next.TownshipGate) Town.TownshipRules.Latch(sim); // spec 023 §3.4: a goal once met stays met
+            if (next.TownGate) Town.TownGateRules.Latch(sim); // spec 036 §3.8: and the Town's
             if (!Met(sim, next, period)) return;
             Unlock(sim);
         }
@@ -90,6 +91,7 @@ namespace Sim.Core.Progress
             EraState e = sim.State.Era;
             if (era.DeveloperOnly) return false;
             if (era.TownshipGate) return Town.TownshipRules.Met(sim);
+            if (era.TownGate) return Town.TownGateRules.Met(sim);
             if (era.AcresHarvestedInSeason > 0)
             {
                 if (Acres(sim, period) < era.AcresHarvestedInSeason) return false;

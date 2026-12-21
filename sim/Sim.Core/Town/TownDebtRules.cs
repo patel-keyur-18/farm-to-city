@@ -29,7 +29,24 @@ namespace Sim.Core.Town
             return -(r.Balance(Account.PitchRents) + r.Balance(Account.HouseTaxIncome) + r.Balance(Account.BusinessTaxIncome) + r.Balance(Account.MarketFeeIncome) + r.Balance(Account.TerminalFees) + r.Balance(Account.Fees) + r.Balance(Account.LandUseFees));
         }
 
-        private static long Regular(TreasuryReport r) { return Own(r) - r.Balance(Account.GrantUntied) - r.Balance(Account.GrantTied) + r.PausedGrant; }
+        /// <summary>A season with a surplus (spec 036 §3.8, ADR 0264): its regular income above what the departments needed plus the debt payments, nothing unpaid. Gifts and borrowing never count.</summary>
+        public static bool IsSurplus(TreasuryReport r)
+        {
+            long needs = Needs(r), unpaid = 0;
+            foreach (DepartmentRow row in r.Rows) unpaid += row.Unpaid;
+            return unpaid == 0 && Regular(r) > needs + r.DebtService;
+        }
+
+        /// <summary>What the departments needed in the season.</summary>
+        public static long Needs(TreasuryReport r)
+        {
+            long needs = 0;
+            foreach (DepartmentRow row in r.Rows) needs += row.Needs;
+            return needs;
+        }
+
+        /// <summary>The season's regular income: grants, taxes, rents and fees (never gifts, the start-up grant or borrowing).</summary>
+        public static long Regular(TreasuryReport r) { return Own(r) - r.Balance(Account.GrantUntied) - r.Balance(Account.GrantTied) + r.PausedGrant; }
 
         private const int Closes = 4;
 

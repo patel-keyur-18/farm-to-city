@@ -50,13 +50,13 @@ namespace Sim.View.Tests
 
             string hud = File.ReadAllText(Path.Combine(ViewKit.RepoRoot, "unity", "FarmToCity", "Assets", "Game", "Presentation", "Ui", "HudPresenter.cs"));
             string aside = Between(hud, "private void ShowRoundButtons()", "\n        }");
-            foreach (string b in new[] { "_people", "_orders", "_businesses" })
+            foreach (string b in new[] { "_people", "_orders", "_businesses", "_council" })
                 Assert.That(aside, Does.Contain(b + ".style.display = _has"), b + " shown by ShowRoundButtons");
-            Assert.That(Regex.Matches(aside, "&& !_overlayOpen").Count, Is.EqualTo(3), "all three step aside while an overlay is up");
+            Assert.That(Regex.Matches(aside, "&& !_overlayOpen").Count, Is.EqualTo(4), "all four step aside while an overlay is up (the council button too, US-104)");
             string setOpen = Between(hud, "public void SetOverlayOpen(bool open)", "\n        }");
             Assert.That(setOpen, Does.Contain("_overlayOpen = open;"));
             Assert.That(setOpen, Does.Contain("ShowRoundButtons();"));
-            Assert.That(Regex.Matches(hud, @"_(people|orders|businesses)\.style\.display = hud\.").Count, Is.Zero, "no other line shows them from the HUD's model");
+            Assert.That(Regex.Matches(hud, @"_(people|orders|businesses|council)\.style\.display = hud\.").Count, Is.Zero, "no other line shows them from the HUD's model");
 
             float collectRight = Num(hud, @"_collectHolder\.style\.left = ([\d.]+);") + Num(hud, @"_collect\.style\.minWidth = ([\d.]+);");
             float menuRight = Num(hud, @"menu\.style\.right = ([\d.]+);") + Num(hud, @"VisualElement menu = RoundButton\(([\d.]+),");

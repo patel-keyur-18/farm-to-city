@@ -10,7 +10,7 @@ namespace Sim.Content
         {
             const string root = "town";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "landUse", "homes", "estate", "secondary");
+            OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate");
             const string lp = root + ".landUse", ep = root + ".estate", hp = root + ".homes";
             JObject h = Object(Required(o, root, "homes"), hp);
             OnlyFields(h, hp, "flatBaseRent", "firstFloorPremium", "terraceBelonging", "moveOutBelonging", "buildersUpgradesPerClose", "puccaValue", "oneFamilyHappiness");
@@ -42,9 +42,13 @@ namespace Sim.Content
                 Years = BoundedInt(sc, sp, "years", 1, 8), AgeMin = ageMin, AgeMax = ageMax,
                 OutsideBoost = Bounded(sc, sp, "outsideBoost", "0", "1"), LandValue = Bounded(sc, sp, "landValue", "0", "0.3"),
             };
+            const string gp = root + ".gate";
+            JObject gj = Object(Required(o, root, "gate"), gp);
+            OnlyFields(gj, gp, "population", "jobs", "surplusCloses");
             return new TownDefs
             {
                 Secondary = secondary,
+                Gate = new TownGateDef { Population = BoundedInt(gj, gp, "population", 50, 5000), Jobs = Bounded(gj, gp, "jobs", "0.1", "1"), SurplusCloses = BoundedInt(gj, gp, "surplusCloses", 1, 8) },
                 FeeRate = Bounded(l, lp, "feeRate", "0", "0.25"),
                 InPlanValue = Bounded(l, lp, "inPlanValue", "0", "0.30"),
                 LeaseYield = Bounded(e, ep, "leaseYield", "0.01", "0.05"),

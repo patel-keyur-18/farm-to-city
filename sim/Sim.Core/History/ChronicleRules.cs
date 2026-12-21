@@ -114,6 +114,7 @@ namespace Sim.Core.History
                 case "hamlet": kind = ChronicleKind.Hamlet; break;
                 case "village": kind = ChronicleKind.Village; break;
                 case "township": kind = ChronicleKind.Township; break;
+                case "town": Add(sim, ChronicleKind.Town, at, Town.TownGateRules.Residents(sim), 0, eraId); return; // its line counts people: the gate is by residents
                 default: return;
             }
             Add(sim, kind, at, Progress.EraRules.Households(sim), 0, eraId);

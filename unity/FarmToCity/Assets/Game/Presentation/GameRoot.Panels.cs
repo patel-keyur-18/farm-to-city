@@ -97,6 +97,7 @@ namespace Game.Presentation
                 OnAlerts = () => OpenSheet(new SheetRequest("Alerts", 0)),
                 OnOrders = () => OpenSheet(new SheetRequest("Orders", 0)),
                 OnBusinesses = () => OpenSheet(new SheetRequest(BusinessHub.Kind, 0)),
+                OnCouncil = () => OpenSheet(Mayor.Open(Sim)),
                 OnOverlays = OnOverlaysButton,
                 OnUrgent = () => _sounds.Play("urgent"),
             };

@@ -630,6 +630,7 @@ namespace Sim.Core.Town
                 ledger.Post(now, sim.Period, "ledger.townPitchRent", "business:" + r.Key, new Posting(Account.Cash, r.Value), new Posting(Account.PitchRents, -r.Value));
             s.PendingRents.Clear();
             ledger.DropEntriesBefore(closing - d.RetainSeasons + 1);
+            TownGateRules.AtClose(sim); // spec 036 §3.10: the Town's gate, on the season just shut
         }
 
         /// <summary>
