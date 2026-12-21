@@ -323,6 +323,14 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 | G12 The Education need | A: unchanged (already met by the primary school for any household with someone under 18); §3.6's "Education need met for its teenagers" gets no code |
 | G13 The old village's teenagers | A: `cohort.teenShare` 0.05 (7 of 150) take places and count for teachers, no certificate |
 
+**US-104 plan check (owner, 2026-12-21, ADR 0264, one per message):**
+
+| Gap | Decision |
+| --- | --- |
+| G14 The budget surplus | A: the credit rating's test: regular income (never gifts, the start-up grant or borrowed money) above what the departments needed plus debt payments, nothing unpaid; works don't count against it; two closes in a row (`SurplusRun`) |
+| G15 Do goals latch | A: yes, as the Township's do; the Town unlocks when the last is met |
+| G16 Where the Mayor title shows | A + B: on the Town sheet's heading, the Founder sheet's subtitle, the council hall's sheet **and** the HUD pill's third line; "Founder" in opposition; a *Why?* on it |
+
 **Sprint 41 plan check (owner, 2026-12-11, ADR 0232):** the `town` era from US-302 (developer panel only); the plan by whole parcels; the estate's wall, gate and plot signs drawn by US-302, the bus stand and truck stop by spec 039.
 
 **Open (set when building):** ~~the layout (Preview 1)~~ (approved 2026-12-09, §3.1); ~~the estate's plot count within 6–8~~ (six);  the secondary school's plot; ~~the art budget~~ (ADR 0230, §12).
