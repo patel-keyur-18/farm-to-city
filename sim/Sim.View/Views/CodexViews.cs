@@ -216,6 +216,10 @@ namespace Sim.View.Views
                 case "longTermInvestment":
                     return e is CitizenLiterate cl && cl.How == LiterateHow.School && SchoolRules.On(sim)
                         ? new[] { (long)sim.Config.Game.School.PrimaryYears, SchoolRules.State(sim).Cost } : null;
+                case "secondarySchool": // the first pupil to finish the course: its years, and what a day's outside pay gains from it (spec 036 §3.6)
+                    if (!(e is PupilFinishedSecondary) || !SecondarySchoolRules.On(sim)) return null;
+                    long day = HouseholdRules.OutsideDayPay(sim), literate = day + Money.MulRate(day, SchoolRules.Def(sim).LiteratePremium);
+                    return new[] { (long)SecondarySchoolRules.Def(sim).Years, Money.MulRate(literate, SecondarySchoolRules.Def(sim).OutsideBoost) };
                 case "publicMoney": // the treasury opened
                     return e is TreasuryOpened to ? new[] { to.Grant } : null;
                 case "budgetPriority": // a department paid after the others' budgets, or left unpaid: the budget is the order

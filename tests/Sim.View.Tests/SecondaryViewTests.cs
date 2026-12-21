@@ -10,6 +10,8 @@ namespace Sim.View.Tests
     /// <summary>US-313 (spec 036 §3.6, Preview 39, ADR 0262): the spare plot's sheet in each of its three states, its cards, its *Why?* rows and the lines elsewhere.</summary>
     public class SecondaryViewTests
     {
+        private static void Ok(Simulation sim, Command c) { Assert.That(sim.Execute(c).Accepted, Is.True, c.GetType().Name); }
+
         private const long Hour = 3600;
 
         private static SheetVm Plot(Simulation sim) { return FieldSheets.ForTile(ViewKit2.Context(sim), SecondarySchoolRules.Def(sim).Tile); }
@@ -129,6 +131,22 @@ namespace Sim.View.Tests
             var rows = TownAway.Rows(ctx, new Sim.Core.Events.SimEvent[] { new Sim.Core.Events.SecondarySchoolOpened(1), new Sim.Core.Events.PupilFinishedSecondary(2, 5, 0) });
             Assert.That(rows.Select(r => r.Value ?? r.Label), Has.Some.Contain("secondary school opened"));
             Assert.That(rows.Select(r => r.Value ?? r.Label), Has.Some.Contain("finished secondary school"));
+        }
+            // The Codex card Secondary school (spec 036 §3.6): found when the first pupil finishes, with the years and the pay's gain; never for anything else.
+        [Test]
+        public void CodexCard()
+        {
+            Simulation sim = Situations.Secondary();
+            Ok(sim, new SkipFirstSession(sim.State.Clock.SimTime));
+            Assert.That(Sim.View.Views.CodexWatch.Observe(sim, new Sim.Core.Events.SimEvent[] { new Sim.Core.Events.SecondarySchoolOpened(sim.State.Clock.SimTime) }).Any(x => x.Id == "secondarySchool"), Is.False);
+            var found = Sim.View.Views.CodexWatch.Observe(sim, new Sim.Core.Events.SimEvent[] { new Sim.Core.Events.PupilFinishedSecondary(sim.State.Clock.SimTime, 1, 0) });
+            var card = found.Single(x => x.Id == "secondarySchool");
+            long day = Sim.Core.People.HouseholdRules.OutsideDayPay(sim), lit = day + Sim.Core.Finance.Money.MulRate(day, sim.Config.Game.School.LiteratePremium);
+            Assert.That(card.Numbers, Is.EqualTo(new[] { 4L, Sim.Core.Finance.Money.MulRate(lit, sim.Config.Game.Town.Secondary.OutsideBoost) }));
+            Ok(sim, Sim.View.Views.CodexWatch.Command(sim.State.Clock.SimTime, found));
+            WhyVm view = CodexSheet.Card(ViewKit2.Context(sim), sim.Config.Game.Codex.IndexOf("secondarySchool"));
+            Assert.That(view.Rows.Count, Is.EqualTo(5));
+            Assert.That(view.Rows.Select(r => r.Label), Has.None.Contains("{"));
         }
     }
 }

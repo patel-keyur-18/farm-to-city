@@ -10969,5 +10969,9 @@
   "event.PupilFinishedSecondary": "A young person finished secondary school.",
   "why.citizenSchool.secondary": "{name} finished {years} seasons at the secondary school. Outside work pays more for it.",
   "why.citizenSchool.secondaryPupil": "{name} goes to the secondary school. After {years} whole seasons they hold Secondary, unless they turn 18 first.",
-  "plant.losing": "This line loses money on each kilo now. Your own crop still goes in as you set it."
+  "plant.losing": "This line loses money on each kilo now. Your own crop still goes in as you set it.",
+  "codex.secondarySchool.title": "Secondary school",
+  "codex.secondarySchool.text": "Each year of schooling past reading and counting makes a person worth more to an employer, and to the town. A secondary school costs a lot and pays back slowly, in better work for those who finish it.",
+  "codex.secondarySchool.numbers": "Your first pupil finished {n0} years at the secondary school. A day's pay outside the town is now {n1} more for them than for someone who can only read.",
+  "codex.secondarySchool.world": "In India, a person who finishes secondary school earns on average a third or more above someone with only primary schooling."
 }

@@ -26,6 +26,6 @@
 - **A losing plant line** shows a warning in words on its row (`plant.losing`); your own crop still goes in as you set it.
 - **Emission source ids** are checked at load (`ContentTests.EmissionSourcesExist`).
 
-## Not done
+## The Codex card (added at the owner's word, 2026-12-21)
 
-- The Codex card *Secondary school* (spec 036 §3.6) is left for US-104's Codex pass with *A town council*, to build the two together.
+*Secondary school* (`secondarySchool`, group Public, the 36th card), found when the first pupil finishes the course: its years and what a day's outside pay gains from Secondary (`CodexViews`, `SecondaryViewTests.CodexCard`). Not driven separately in the Editor: the Codex sheet is generic and `CodexSheet.Card` is tested.
