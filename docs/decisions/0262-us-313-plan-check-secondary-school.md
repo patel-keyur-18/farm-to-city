@@ -24,3 +24,12 @@
 - **Level:** `Citizen.Education` 3 is *Secondary*; `Literate` stays `Education > 0`. A citizen gains `SecondaryYears`.
 - **Schema:** the new fields are written and hashed only once used (schema 37, fixtures at the sprint's end).
 - **Teenagers do not work:** everyone under 18 is a child (`adultFrom` 18), so enrolling takes no income and no labour from a household.
+
+## Carry-ins from Sprint 45 (ADR 0261), decided with the owner first (A each)
+
+1. **The device build:** none this sprint. `sprints.md` says "Device build: No"; the checklist's device rows wait for the Phase 4A build.
+2. **Milk order:** your herd's milk goes tea stall, then dairy, then the plant, by kind and not by founding date (spec 042 G7 stands; `PlantTests.MilkOrder`).
+3. **Your own crop in the plant:** unchanged (the setting is the choice, no margin check); a line whose margin is below zero shows a warning in words.
+4. **Emission source ids:** the loader fails a source that is neither `generator` nor a business type id (`ContentTests.EmissionSourcesExist`).
+5. **Share rows clone the town on every sheet build:** measured at the Phase 4A device build, not changed now.
+6. **The real Town bot** comes with US-104 (its own plan check); the money-loop sweeps and a harsher favour-myself bot rerun with it.

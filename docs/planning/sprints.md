@@ -1584,7 +1584,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - **Goal:** The secondary school (US-313); the Town unlock (US-104); police and the fire station (US-314); the treatment and sewage plants (US-315).
 - **Points:** 23
 - **Specs for the owner to review:** —
-- **Device build:** Yes
+- **Device build:** No (owner, 2026-12-21: waits for the end of Phase 4A)
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
 
 | Story | Title | Feature | Points | Priority | Status |
