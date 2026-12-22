@@ -1002,6 +1002,54 @@
    "ppu": 1056
   },
   {
+   "w": 820,
+   "h": 608,
+   "pivotX": 0.54959,
+   "pivotY": 0.42481,
+   "name": "dairy_farm_1_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 832,
+   "h": 630,
+   "pivotX": 0.54101,
+   "pivotY": 0.41079,
+   "name": "dairy_farm_1_s",
+   "ppu": 1056
+  },
+  {
+   "w": 990,
+   "h": 694,
+   "pivotX": 0.53809,
+   "pivotY": 0.43295,
+   "name": "dairy_farm_2_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1002,
+   "h": 716,
+   "pivotX": 0.53098,
+   "pivotY": 0.42037,
+   "name": "dairy_farm_2_s",
+   "ppu": 1056
+  },
+  {
+   "w": 650,
+   "h": 524,
+   "pivotX": 0.56808,
+   "pivotY": 0.41528,
+   "name": "dairy_farm_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 664,
+   "h": 544,
+   "pivotX": 0.55671,
+   "pivotY": 0.39913,
+   "name": "dairy_farm_s",
+   "ppu": 1056
+  },
+  {
    "w": 772,
    "h": 668,
    "pivotX": 0.55017,

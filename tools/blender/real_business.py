@@ -1966,6 +1966,63 @@ def smoke(name, mouth, scale, puffs, grey, density, seed):
     return R.group(o, scale=scale)
 
 
+# ---------------------------------------------------------------- the dairy farm (US-320, spec 043 §3.5, ADR 0280)
+
+# One, two or three open sheds side by side (the farm's size), each with three cattle at a manger under the back of a tin roof; the middle one of three holds
+# buffaloes, as does the second of two. In the yard: a water trough, milk churns and the dung heap. A shed is half built while the farm is.
+DAIRY_SHED, DAIRY_CY = 0.25, 0.08
+
+
+def dairy_churn(o, x, y):
+    """A tall steel milk churn with its lid."""
+    o.append(cyl("churn", 0.017, 0.017, 0.042, (x, y, 0.021), steel(), segs=20))
+    o.append(cyl("churnNeck", 0.017, 0.009, 0.010, (x, y, 0.047), steel(), segs=20))
+    o.append(cyl("churnLid", 0.011, 0.011, 0.006, (x, y, 0.055), steel(), segs=16))
+
+
+def dairy_shed(o, rnd, x, kind, stage):
+    """One shed: a concrete floor, a brick back wall, a manger, posts and a tin roof over the back; its cattle with their heads to the wall."""
+    w = DAIRY_SHED - 0.012
+    o.append(box("shedFloor", (w, 0.22, 0.016), (x, DAIRY_CY, 0.008), F.concrete(0), bevel=0.003))
+    b = R.Batch("dairyShed")
+    F.brick_wall(b, rnd, x - w / 2, DAIRY_CY + 0.10, x + w / 2, DAIRY_CY + 0.10, 0.016, 0.055 if stage == "building" else 0.095, thick=0.018, ragged=stage == "building")
+    o += b.objects()
+    for sx in (-1, 1):
+        for yy, h in ((0.095, 0.16), (-0.005, 0.135)):
+            o.append(F.rod("shedPost", (x + sx * (w / 2 - 0.008), DAIRY_CY + yy, 0.016), (x + sx * (w / 2 - 0.008), DAIRY_CY + yy, h), 0.0055, F.wood(1), segs=8))
+    if stage == "building":
+        for i in range(3):
+            o.append(F.tin_sheet("waiting%d" % i, 0.11, 0.08, 0.020 + i * 0.008, F.tin(), ribs=8, amp=0.0035, cx=x, cy=DAIRY_CY - 0.07, rot_z=math.radians(3 * i - 3)))
+        return
+    o.append(box("manger", (w - 0.02, 0.03, 0.024), (x, DAIRY_CY + 0.072, 0.028), F.concrete(1), bevel=0.003))
+    o.append(box("mangerFodder", (w - 0.035, 0.018, 0.008), (x, DAIRY_CY + 0.072, 0.043), paint("fodderGreen", 0x6E8F3A)))
+    o.append(F.tin_sheet("shedRoof", w + 0.012, 0.12, 0.160, F.tin(), tilt=math.radians(9), ribs=10, amp=0.0042, cx=x, cy=DAIRY_CY + 0.062))
+    for i in (-1, 0, 1):
+        o += A.placed(A.animal(kind, "eat"), 180.0 + rnd.uniform(-6, 6), 0.62, (x + i * 0.072, DAIRY_CY - 0.012 + rnd.uniform(-0.008, 0.008), 0.016))
+
+
+def model_dairy_farm(size, stage):
+    rnd = random.Random(3200 + size)
+    o = []
+    sheds = size + 1
+    wide = sheds * DAIRY_SHED
+    yard(o, rnd, wide + 0.20, 0.20, -0.15)
+    for i in range(sheds):
+        dairy_shed(o, rnd, (i - (sheds - 1) / 2) * DAIRY_SHED, "buffalo" if i % 2 else "cow", stage)
+    if stage == "building":
+        packed_crate(o, wide / 2 - 0.05, -0.13, 0.075, 0.062, 0.07)
+    else:
+        for k in range(size + 3):
+            dairy_churn(o, -wide / 2 + 0.01 + k * 0.042, -0.14 - (k % 2) * 0.012)
+        o.append(box("trough", (0.11, 0.045, 0.028), (wide / 2 - 0.08, -0.13, 0.016), F.concrete(1), bevel=0.004))
+        o.append(box("troughWater", (0.096, 0.031, 0.004), (wide / 2 - 0.08, -0.13, 0.030), paint("troughWater", 0x4F7F8A)))
+        heap = paint("dung", 0x4A3724)
+        for k in range(26):
+            r = rnd.uniform(0.010, 0.020)
+            o.append(cyl("dungClod", r, r * 0.4, r * 1.2, (wide / 2 + 0.07 + rnd.uniform(-0.03, 0.03), -0.04 + rnd.uniform(-0.03, 0.03), rnd.uniform(0.004, 0.018)), heap, segs=9))
+    return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+
+
 def install(render, samples, animals, ground, farm):
     """Returns (sprites, bases): the builders by name, and for each the recorded picture whose frame it is held to (None: its own)."""
     global R, S, A, G, F
@@ -2020,8 +2077,12 @@ def install(render, samples, animals, ground, farm):
     sprites["truck_company_building_s"] = lambda: R.refit(model_truck_depot("building"), R.FACINGS["s"])
     sprites["bus_company_s"] = lambda: R.refit(model_truck_depot("done", True), R.FACINGS["s"])
     sprites["bus_company_building_s"] = lambda: R.refit(model_truck_depot("building", True), R.FACINGS["s"])
+    for size in range(3):
+        suffix = "" if size == 0 else "_%d" % size
+        sprites["dairy_farm%s_s" % suffix] = (lambda size=size: lambda: R.refit(model_dairy_farm(size, "done"), R.FACINGS["s"]))()
+        sprites["dairy_farm%s_building_s" % suffix] = (lambda size=size: lambda: R.refit(model_dairy_farm(size, "building"), R.FACINGS["s"]))()
     sprites["house_for_sale_sign"] = lambda: model_for_sale_sign()
-    own = [n for n in sprites if n.startswith("rice_") or n.startswith("food_plant") or n.startswith("construction_firm") or n.startswith("truck_company") or n.startswith("bus_company") or n.startswith("hardware_store") or n == "house_for_sale_sign"]
+    own = [n for n in sprites if n.startswith("rice_") or n.startswith("food_plant") or n.startswith("construction_firm") or n.startswith("truck_company") or n.startswith("bus_company") or n.startswith("hardware_store") or n.startswith("dairy_farm") or n == "house_for_sale_sign"]
     sprites["kiln_smoke"] = lambda: smoke("kilnSmoke", KILN_CHIMNEY, R.BUILDING_SCALE * R.MILL_SCALE,
                                           ((0.0, 0.026, 0.026), (0.008, 0.07, 0.036), (0.026, 0.118, 0.047), (0.054, 0.166, 0.056), (0.09, 0.206, 0.06)), 0.42, 190.0, 7)
     sprites["kitchen_smoke"] = lambda: smoke("kitchenSmoke", RESTAURANT_CHIMNEY, R.BUILDING_SCALE * R.VILLAGE_SCALE,

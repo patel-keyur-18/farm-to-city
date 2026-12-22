@@ -78,10 +78,12 @@ namespace Sim.View.Views
             DairyFarmState f = b.Dairy;
             long id = b.Id * 100;
             bool building = b.Status == BusinessStatus.Building, paid = CrewRules.Paid(sim, b);
-            if (b.Status == BusinessStatus.Open && !BusinessRules.Staffed(sim, b))
-                vm.Lines.Add(new LineVm(s.Get("dairyFarm.nobody"), null, Why, id + Nobody) { Banner = true, Note = s.Get("dairyFarm.nobodyNote"), NoteTone = Tone.Warn });
+            bool staffed = BusinessRules.Staffed(sim, b);
+            if (b.Status == BusinessStatus.Open && !staffed) // amber: a warn banner carries no note
+                vm.Lines.Add(new LineVm(s.Get("dairyFarm.nobody"), null, Why, id + Nobody) { Banner = true, NoteTone = Tone.Warn,
+                    Action = ActionVm.Open("hireHead", s.Get("business.workerHire"), new SheetRequest("Word", b.Id)) });
             int posts = CrewRules.Posts(sim, b);
-            vm.Lines.Add(new LineVm(s.Get("mill.workers"), building ? s.Get("mill.workersOpens") : paid ? s.Get("mill.workersValue", "posts", ctx.Fmt.Integer(posts), "town", ctx.Fmt.Integer(b.Crewed.Members.Count)) : s.Get("mill.workersNone"), Why, id + Workers)
+            vm.Lines.Add(new LineVm(s.Get("mill.workers"), building ? s.Get("mill.workersOpens") : paid && staffed ? s.Get("mill.workersValue", "posts", ctx.Fmt.Integer(posts), "town", ctx.Fmt.Integer(b.Crewed.Members.Count)) : s.Get("mill.workersNone"), Why, id + Workers)
                 { Icon = "population", Note = paid || building ? null : s.Get("mill.workersUnpaid"), NoteTone = paid || building ? Tone.Plain : Tone.Warn });
             vm.Lines.Add(LineVm.Header(s.Get("dairyFarm.herd")));
             Season season = Calendar.SeasonAt(ctx.Now, sim.Clock);
