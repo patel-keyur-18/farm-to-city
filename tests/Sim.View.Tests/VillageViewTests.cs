@@ -128,7 +128,7 @@ namespace Sim.View.Tests
             Assert.That(map.Tiles.Where(t => t.ForSaleSign).All(t => sim.Config.Game.Map.Parcels[t.ParcelId].ForSale), Is.True, "signs only on land for sale");
             Assert.That(map.Tiles.Count(t => t.ForSaleSign), Is.EqualTo(sim.Config.Game.Map.Parcels.Count(p => p.ForSale && p.Opens == null) - 4), "one sign a parcel for sale (not the inherited four, not the closed ring)");
             Assert.That(map.Tiles.Where(t => t.Kind == TileKind.Unowned).All(t => t.NeighbourCrop == null || t.NeighbourCrop == "potato" || t.NeighbourCrop == "radish" || t.NeighbourCrop == "maize" || t.NeighbourCrop == "sugarcane"), Is.True, "Spring: potato, radish or maize (sugarcane all year)");
-            Assert.That(map.Tiles.Where(t => t.Kind == TileKind.Village).Count(t => t.Place != null), Is.EqualTo(33), "the village's 16 places, the ring's 15 (the public plots, the old village's houses and wells) and the Town ring's bus stand and truck stop");
+            Assert.That(map.Tiles.Where(t => t.Kind == TileKind.Village).Count(t => t.Place != null), Is.EqualTo(35), "the village's 16 places, the ring's 17 (the public plots, the old village's houses and wells) and the Town ring's bus stand and truck stop");
             Assert.That(map.Tiles.Single(t => t.Id == 176).RoadLinks, Is.EqualTo(2 | 1), "the district road's west end runs on off the map");
         }
 

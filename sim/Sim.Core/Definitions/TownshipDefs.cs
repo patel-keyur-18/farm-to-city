@@ -342,7 +342,7 @@ namespace Sim.Core.Definitions
     /// </summary>
     public sealed class UtilityDef
     {
-        public const int Tower = 0, Generator = 1, Grid = 2, Drains = 3, Collection = 4, Count = 5;
+        public const int Tower = 0, Generator = 1, Grid = 2, Drains = 3, Collection = 4, Treatment = 5, Sewage = 6, Count = 7;
 
         public int Index { get; internal set; }
         public string Id { get; internal set; }

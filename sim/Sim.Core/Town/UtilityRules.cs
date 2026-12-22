@@ -32,14 +32,24 @@ namespace Sim.Core.Town
         /// <summary>The generator stands but the grid has replaced it: it is switched off.</summary>
         public static bool SwitchedOff(Simulation sim, int i) { return i == UtilityDef.Generator && Built(sim, i) && Built(sim, UtilityDef.Grid); }
 
-        /// <summary>Built and not switched off: its lines are due and (the generator) it smokes.</summary>
-        public static bool Active(Simulation sim, int i) { return Built(sim, i) && !SwitchedOff(sim, i); }
+        /// <summary>A water tower or drains standing by while the treatment or sewage plant works (ADR 0273): no upkeep, and it counts for nothing.</summary>
+        public static bool StandingBy(Simulation sim, int i)
+        {
+            return Built(sim, i) && ((i == UtilityDef.Tower && Working(sim, UtilityDef.Treatment)) || (i == UtilityDef.Drains && Working(sim, UtilityDef.Sewage)));
+        }
+
+        /// <summary>Built and not switched off or standing by: its lines are due and (the generator) it smokes.</summary>
+        public static bool Active(Simulation sim, int i) { return Built(sim, i) && !SwitchedOff(sim, i) && !StandingBy(sim, i); }
 
         /// <summary>The Utilities department's condition (1 with no treasury).</summary>
         public static Fixed Condition(Simulation sim) { return TreasuryRules.IsOpen(sim) ? TreasuryRules.State(sim).Condition[UtilitiesDept] : Fixed.One; }
 
         /// <summary>Active, and the department's condition is at or over the floor.</summary>
-        public static bool Working(Simulation sim, int i) { return On(sim) && Active(sim, i) && Condition(sim) >= Defs(sim).MinCondition; }
+        public static bool Working(Simulation sim, int i)
+        {
+            if (!On(sim) || !Active(sim, i) || Condition(sim) < Defs(sim).MinCondition) return false;
+            return i != UtilityDef.Treatment || Working(sim, UtilityDef.Grid); // the plant's pumps need the grid (spec 042 §3.5)
+        }
 
         /// <summary>The utility whose work this is, or -1.</summary>
         public static int OfWork(Simulation sim, string workId)
@@ -122,10 +132,19 @@ namespace Sim.Core.Town
         // ---- water ----
 
         /// <summary>Clean water at a tile: 1 within reach of the pond or a well, else the tower's effect.</summary>
-        public static Fixed Water(Simulation sim, int tile) { return LandValueRules.PondOrWell(sim, tile) ? Fixed.One : Protection(sim, UtilityDef.Tower, tile); }
+        public static Fixed Water(Simulation sim, int tile)
+        {
+            return LandValueRules.PondOrWell(sim, tile) ? Fixed.One : Max(Protection(sim, UtilityDef.Tower, tile), Protection(sim, UtilityDef.Treatment, tile));
+        }
 
         /// <summary>The tile has the pond, a well or a working tower in reach (what builders and land value ask).</summary>
-        public static bool HasWater(Simulation sim, int tile) { return LandValueRules.PondOrWell(sim, tile) || Covers(sim, UtilityDef.Tower, tile); }
+        public static bool HasWater(Simulation sim, int tile) { return LandValueRules.PondOrWell(sim, tile) || Covers(sim, UtilityDef.Tower, tile) || Covers(sim, UtilityDef.Treatment, tile); }
+
+        /// <summary>The acre's drainage: a working sewage plant drains it as the drains would.</summary>
+        public static bool Drained(Simulation sim, int tile) { return Covers(sim, UtilityDef.Drains, tile) || Covers(sim, UtilityDef.Sewage, tile); }
+
+        /// <summary>The health every home gains a season from a working treatment plant (spec 042 §3.5).</summary>
+        public static Fixed PlantHealth(Simulation sim) { return Working(sim, UtilityDef.Treatment) ? sim.Config.Game.Town.TreatmentHealth : Fixed.Zero; }
 
         // ---- what going without costs ----
 
@@ -137,20 +156,20 @@ namespace Sim.Core.Town
             if (home == null || home.TileId < 0) return Fixed.Zero;
             UtilitiesDef d = Defs(sim);
             Fixed loss = d.WaterHealth * (Fixed.One - Water(sim, home.TileId));
-            if (Big(sim)) loss += d.DrainsHealth * (Fixed.One - Protection(sim, UtilityDef.Drains, home.TileId));
+            if (Big(sim)) loss += d.DrainsHealth * (Fixed.One - Max(Protection(sim, UtilityDef.Drains, home.TileId), Protection(sim, UtilityDef.Sewage, home.TileId)));
             return loss;
         }
 
         /// <summary>Health's condition can't pass this: <c>drainsHealthCap</c> in a big town with no working drains, else 1.</summary>
         public static Fixed HealthCap(Simulation sim)
         {
-            return Big(sim) && !Working(sim, UtilityDef.Drains) ? Defs(sim).DrainsHealthCap : Fixed.One;
+            return Big(sim) && !Working(sim, UtilityDef.Drains) && !Working(sim, UtilityDef.Sewage) ? Defs(sim).DrainsHealthCap : Fixed.One;
         }
 
         /// <summary>An acre with a home standing, in a big town, beyond working drains: its land value is lower (spec 025 §3.1).</summary>
         public static bool DrainsMissing(Simulation sim, int tile)
         {
-            if (!Big(sim) || Covers(sim, UtilityDef.Drains, tile)) return false;
+            if (!Big(sim) || Drained(sim, tile)) return false;
             foreach (Building b in sim.State.Land.Buildings) if (b.TileId == tile && HouseRules.IsHouse(sim, b)) return true;
             return false;
         }
@@ -216,6 +235,8 @@ namespace Sim.Core.Town
             int i = OfWork(sim, workId);
             if (i < 0) return Commands.RejectReason.None;
             if (!TownshipRules.Reached(sim)) return Commands.RejectReason.NoTownship;
+            if ((i == UtilityDef.Treatment || i == UtilityDef.Sewage) && !TownshipRules.TownReached(sim)) return Commands.RejectReason.EraLocked;
+            if (i == UtilityDef.Treatment && !Working(sim, UtilityDef.Grid)) return Commands.RejectReason.NoGrid;
             if (Built(sim, i)) return Commands.RejectReason.AlreadyBuilt;
             return ConstructionRules.Pending(sim, workId) ? Commands.RejectReason.PlotTaken : Commands.RejectReason.None;
         }

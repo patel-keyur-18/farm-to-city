@@ -47,6 +47,7 @@ namespace Sim.View.Views
             }
             vm.Lines.Add(new LineVm(PullLine(ctx), null, "lifePull", 0) { Dim = true });
 
+            RiverSheet.Rows(ctx, vm); // spec 042 §3.6, US-315
             vm.Lines.Add(LineVm.Header(s.Get("life.fairHeader")));
             vm.Lines.Add(new LineVm(s.Get("life.crime"), ctx.Fmt.Integer(st.Crime.RoundToLong()), "lifeCrime", 0) { Note = s.Get("life.crimeNote") });
             if (st.RatioKnown) vm.Lines.Add(new LineVm(s.Get("life.ratio", "n", ctx.Fmt.Decimal1(st.Ratio)), null, "lifeRatio", 0) { Note = s.Get("life.ratioNote") });

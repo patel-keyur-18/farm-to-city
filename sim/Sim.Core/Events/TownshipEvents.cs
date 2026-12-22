@@ -447,4 +447,14 @@ namespace Sim.Core.Events
 
         protected override string Describe() { return "StationOpened(" + Station + ")"; }
     }
+
+    /// <summary>The river turned: 0 clean, 1 murky, 2 foul (spec 042 §3.6).</summary>
+    public sealed class RiverTurned : SimEvent
+    {
+        public int State { get; }
+
+        public RiverTurned(long simTime, int state) : base(simTime) { State = state; }
+
+        protected override string Describe() { return "RiverTurned(" + State + ")"; }
+    }
 }

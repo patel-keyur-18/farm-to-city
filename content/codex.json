@@ -50,6 +50,7 @@
     { "id": "conflictOfInterest", "group": "public",   "numbers": ["count", "count"] },
     { "id": "secondarySchool",    "group": "public",   "numbers": ["count", "coins"] },
     { "id": "policeFire",         "group": "public",   "numbers": ["count", "coins"] },
+    { "id": "riverDownstream",    "group": "public",   "numbers": ["count", "count"] },
     { "id": "townCouncil",        "group": "public",   "numbers": ["count", "count"] }
   ]
 }

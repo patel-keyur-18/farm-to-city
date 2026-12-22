@@ -79,6 +79,13 @@ namespace Sim.Core.Town
             Fixed noise = SmokeRules.NoiseLandValue(sim, tileId, out int noisy);
             if (noise > Fixed.Zero) list.Add(new LandPart("noise", Fixed.Zero - noise, noisy)); // its noise (spec 042 §3.3)
             if (UtilityRules.DrainsMissing(sim, tileId)) list.Add(new LandPart("drains", Fixed.Zero - UtilityRules.Defs(sim).DrainsLandValue, 0)); // a home with no drains (spec 025 §3.1)
+            if (sim.Config.Game.Town?.River != null)
+            {
+                if (UtilityRules.On(sim) && UtilityRules.Working(sim, UtilityDef.Treatment)) list.Add(new LandPart("treatment", sim.Config.Game.Town.TreatmentLandValue, 0));
+                if (UtilityRules.On(sim) && UtilityRules.Working(sim, UtilityDef.Sewage)) list.Add(new LandPart("sewage", sim.Config.Game.Town.SewageLandValue, 0));
+                Fixed river = RiverRules.BankLandValue(sim, tileId);
+                if (river > Fixed.Zero) list.Add(new LandPart("river", Fixed.Zero - river, 0)); // a dirty river by the acre (spec 042 §3.6)
+            }
             Fixed crime = TownLifeRules.LandValueTerm(sim, tileId);
             if (crime != Fixed.Zero) list.Add(new LandPart("crime", crime, 0)); // spec 026 §3.5: safe acres are worth more, unsafe ones less
             return list;

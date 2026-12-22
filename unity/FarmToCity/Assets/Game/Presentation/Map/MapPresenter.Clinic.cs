@@ -14,8 +14,8 @@ namespace Game.Presentation.Map
         private readonly int[] _stationStage = { -1, -1 };
         private readonly int[] _civicStage = { -1, -1, -1 };
         private static readonly string[] CivicBuilt = { "village_watchman_e", "village_hall_e", "village_playground_e" };
-        private readonly int[] _utilityStage = { -1, -1, -1, -1, -1 };
-        private static readonly string[] UtilityIds = { "tower", "generator", "grid", "drains", "collection" };
+        private readonly int[] _utilityStage = { -1, -1, -1, -1, -1, -1, -1 };
+        private static readonly string[] UtilityIds = { "tower", "generator", "grid", "drains", "collection", "treatment", "sewage" };
         private static readonly string[] CivicPlot = { "place_watchman_plot", "place_hall_plot", "place_playground_plot" };
 
         private void RefreshClinic(MapVm map)
@@ -56,10 +56,13 @@ namespace Game.Presentation.Map
                     p.sprite = SpriteBank.Rendered(map.CivicStage[i] == 2 ? CivicBuilt[i] : CivicPlot[i]);
                 }
             for (int u = 0; u < _utilityStage.Length; u++) // the utilities (spec 025 §3.1): the plot, then what stands; the generator without smoke once the grid came
-                if (map.UtilityTile[u] >= 0 && map.UtilityStage[u] != _utilityStage[u] && _places.TryGetValue(map.UtilityTile[u], out SpriteRenderer w))
+                if (map.UtilityTile[u] >= 0 && map.UtilityStage[u] != _utilityStage[u])
                 {
                     _utilityStage[u] = map.UtilityStage[u];
-                    w.sprite = SpriteBank.Rendered(map.UtilityStage[u] == 3 ? "village_generator_off_e" : map.UtilityStage[u] == 2 ? "village_" + UtilityIds[u] + "_e" : "place_" + UtilityIds[u] + "_plot");
+                    string name = map.UtilityStage[u] == 3 ? "village_generator_off_e" : map.UtilityStage[u] == 2 ? "village_" + UtilityIds[u] + "_e"
+                        : map.UtilityStage[u] == 1 ? "village_" + UtilityIds[u] + "_building_e" : "place_" + UtilityIds[u] + "_plot";
+                    if (_places.TryGetValue(map.UtilityTile[u], out SpriteRenderer w)) w.sprite = SpriteBank.Rendered(name);
+                    else _places[map.UtilityTile[u]] = NewRenderer(name, SpriteBank.Rendered(name), TileCentre(map.UtilityTile[u]), Order(map.UtilityTile[u], _width, 45, 0f)); // the plants' plots show from the Town
                 }
         }
     }

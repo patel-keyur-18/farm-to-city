@@ -222,6 +222,8 @@ namespace Sim.View.Views
                     return new[] { (long)SecondarySchoolRules.Def(sim).Years, Money.MulRate(literate, SecondarySchoolRules.Def(sim).OutsideBoost) };
                 case "policeFire": // the first station opened: its staff and the town's upkeep (spec 043 §3.1)
                     return e is StationOpened so && StationRules.On(sim) ? new[] { (long)StationRules.Def(sim, so.Station).Staff, StationRules.Upkeep(sim, so.Station) } : null;
+                case "riverDownstream": // the river first turned murky or foul: its quality and where it is heading (spec 042 §3.6)
+                    return e is RiverTurned rv && rv.State > 0 && RiverRules.On(sim) ? new[] { (long)RiverRules.State(sim).Quality, RiverRules.Target(RiverRules.State(sim).Sewage, RiverRules.State(sim).Effluent) } : null;
                 case "publicMoney": // the treasury opened
                     return e is TreasuryOpened to ? new[] { to.Grant } : null;
                 case "budgetPriority": // a department paid after the others' budgets, or left unpaid: the budget is the order

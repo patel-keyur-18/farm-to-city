@@ -690,6 +690,7 @@ namespace Sim.Core.Town
             TreasuryRules.Close(sim);
             ClinicRules.Close(sim); // spec 023 §3.10: after the treasury's close, the doctor's leaving and return
             CohortRules.AtClose(sim); // the old village's happiness and leaving
+            RiverRules.AtClose(sim); // spec 042 §3.6: the river moves before the town is read
             TownLifeRules.AtClose(sim); // spec 026: the town read once (reputation, crime, inequality)
             ConflictRules.AtClose(sim); // spec 041 §3.9: a roll is owed at your first live moment
             ElectionRules.AtClose(sim); // spec 041 §3.3: the poll, once approval is read; the share is fixed, the count waits to be seen

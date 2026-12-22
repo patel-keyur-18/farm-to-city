@@ -28,6 +28,14 @@ namespace Sim.Core.Definitions
         public int CrimeSizePer { get; internal set; }
         public int CrimeSizeMax { get; internal set; }
 
+        /// <summary>The river downstream (spec 042 §3.6, US-315).</summary>
+        public RiverDef River { get; internal set; }
+
+        /// <summary>What a working treatment plant and sewage plant give every home (spec 042 §3.5): health and land value, and land value.</summary>
+        public Fixed TreatmentHealth { get; internal set; }
+        public Fixed TreatmentLandValue { get; internal set; }
+        public Fixed SewageLandValue { get; internal set; }
+
         /// <summary>The Town's gate (spec 036 §3.8).</summary>
         public TownGateDef Gate { get; internal set; }
     }
@@ -39,6 +47,37 @@ namespace Sim.Core.Definitions
         /// <summary>Town jobs the gate asks for, a count so it never grows with the town (ADR 0267).</summary>
         public int Jobs { get; internal set; }
         public int SurplusCloses { get; internal set; }
+    }
+
+    /// <summary>The river (spec 042 §3.6): what goes in, how fast it moves, its states and what a dirty one costs.</summary>
+    public sealed class RiverDef
+    {
+        /// <summary>Points it moves towards its target each close.</summary>
+        public int Step { get; internal set; }
+
+        /// <summary>The sewage load with no sewer at all, and the share of it the drains still carry to the river.</summary>
+        public int SewageLoad { get; internal set; }
+        public Fixed DrainsShare { get; internal set; }
+
+        /// <summary>A polluting business type's load by size (small, medium, large), or null.</summary>
+        public System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string, int[]>> Effluents { get; internal set; }
+
+        public int[] Effluent(string typeId)
+        {
+            foreach (var e in Effluents) if (e.Key == typeId) return e.Value;
+            return null;
+        }
+
+        /// <summary>Clean at or above <see cref="MurkyBelow"/>, foul under <see cref="FoulBelow"/>.</summary>
+        public int MurkyBelow { get; internal set; }
+        public int FoulBelow { get; internal set; }
+
+        /// <summary>By state (clean, murky, foul): points off the environment score, and land value off a bank acre.</summary>
+        public int[] Environment { get; internal set; }
+        public Fixed[] BankLandValue { get; internal set; }
+
+        /// <summary>The share of yield a canal-watered field loses when the river is foul.</summary>
+        public Fixed CanalYield { get; internal set; }
     }
 
     /// <summary>A police or fire station (spec 043 §3.1, ADR 0270): the district builds and staffs it, the town pays <see cref="Share"/> of <see cref="Cost"/> and the upkeep.</summary>

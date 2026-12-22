@@ -137,6 +137,7 @@ namespace Sim.Core.Town
                     score += parts[i * TownLifeDef.PartsEach + k].MulRatio(d.Weights[i][k], 100);
                 }
                 if (i == TownLifeDef.Livability) score += Fixed.FromInt(Farm.HomeRules.Livability(sim)); // the founder's home (spec 034 §3.3: the haveli's +5)
+                if (i == TownLifeDef.Scores - 1) score -= RiverRules.EnvironmentPenalty(sim); // spec 042 §3.6: a dirty river is part of the environment (the last score)
                 s.Reputation[i] = Clamp100(score);
             }
         }
@@ -164,7 +165,7 @@ namespace Sim.Core.Town
                 if (SchoolRules.IsOpen(sim) && SchoolRules.HomeCovered(sim, x)) school++;
                 if (b == null || b.TileId < 0) continue;
                 if (UtilityRules.HasWater(sim, b.TileId)) water++;
-                if (UtilityRules.Covers(sim, UtilityDef.Drains, b.TileId)) drains++;
+                if (UtilityRules.Drained(sim, b.TileId)) drains++;
                 if (UtilityRules.Covers(sim, UtilityDef.Collection, b.TileId)) collection++;
             }
 

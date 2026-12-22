@@ -60,7 +60,7 @@ namespace Sim.View.Views
         public static IReadOnlyList<VillagePiece> Pieces(string placeId, string kind)
         {
             if (Layout.TryGetValue(placeId ?? "", out VillagePiece[] pieces)) return pieces;
-            return kind == "spare_plot" || kind == "police_plot" || kind == "fire_plot" ? new VillagePiece[0] : P(At("place_" + kind, 0f, 0f));
+            return kind == "spare_plot" || kind == "police_plot" || kind == "fire_plot" || kind == "treatment_plot" || kind == "sewage_plot" ? new VillagePiece[0] : P(At("place_" + kind, 0f, 0f));
         }
 
         /// <summary>

@@ -145,9 +145,14 @@ namespace Tools.Balancer
         protected override bool KeepsClear(Simulation sim, int tile) { return _industry.Contains(sim.State.Land.Tiles[tile].ParcelId) || base.KeepsClear(sim, tile); }
 
         /// <summary>The school's share from the treasury, once it holds it (the treasury pays: a gift of the bot's own money is not needed).</summary>
-        /// <summary>From the Town: the police station and the fire station, as soon as the treasury holds each share (spec 043 §3.1).</summary>
+        /// <summary>From the Town: the police and fire stations (spec 043 §3.1), the grid and the treatment and sewage plants (spec 042 §3.5), as soon as the treasury can pay each.</summary>
         private static void Stations(Simulation sim, long t)
         {
+            foreach (int u in new[] { UtilityDef.Grid, UtilityDef.Treatment, UtilityDef.Sewage })
+            {
+                string work = UtilityRules.Def(sim, u).Work;
+                if (!UtilityRules.Built(sim, u) && UtilityRules.CanCommission(sim, work) == RejectReason.None && sim.State.Treasury.Cash >= UtilityRules.Cost(sim, u)) Ok(sim, new CommissionWorks(t, work));
+            }
             for (int i = 0; i < StationRules.Count; i++)
                 if (StationRules.CanCommission(sim, i) == RejectReason.None && sim.State.Treasury.Cash >= StationRules.Share(sim, i)) Ok(sim, new CommissionWorks(t, StationRules.Def(sim, i).Work));
         }

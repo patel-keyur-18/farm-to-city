@@ -69,7 +69,7 @@ namespace Sim.Core.Tests
         public void Ladders()
         {
             Simulation sim = Township();
-            Assert.That(UtilityRules.Defs(sim).Steps.Select(d => d.Tile).ToArray(), Is.EqualTo(new[] { 316, 300, 396, 324, 332 }), "the plots approved from the ring's preview");
+            Assert.That(UtilityRules.Defs(sim).Steps.Select(d => d.Tile).ToArray(), Is.EqualTo(new[] { 316, 300, 396, 324, 332, 279, 295 }), "the plots approved from the ring's preview, and the plants' by the river (Preview 43)");
             Assert.That(UtilityRules.Defs(sim).Steps.Select(d => (d.Reach, d.Capacity)).Take(2).ToArray(), Is.EqualTo(new[] { (400, 400), (600, 300) }));
             foreach (int u in new[] { Tower, Drains, Collection }) Assert.That(UtilityRules.TakesMaterials(sim, u), Is.True, "materials and masons");
             foreach (int u in new[] { Generator, Grid }) Assert.That(UtilityRules.TakesMaterials(sim, u), Is.False, "fitted the same day");

@@ -604,7 +604,18 @@ def glyph_fire(o):
     gdisc(o, "flameCore", 0.012, 0.22, 0.155, 0xE88428, depth=0.0076)
 
 
-PLOTS = {"police": glyph_police, "fire": glyph_fire, "school": glyph_school, "secondary": glyph_school, "clinic": glyph_cross, "quarters": glyph_house, "watchman": glyph_lamp, "hall": glyph_hall,
+def glyph_treatment(o):
+    gdisc(o, "drop", 0.024, 0.22, 0.158, 0x2C78B8)
+    gbox(o, "dropTip", (0.028, 0.0064, 0.028), 0.22, 0.175, 0x2C78B8, rot=Matrix.Rotation(0.785, 3, "Y"))
+
+
+def glyph_sewage(o):
+    gbox(o, "pipeFlat", (0.064, 0.006, 0.018), 0.213, 0.18, 0x6A5236)
+    gbox(o, "pipeDown", (0.018, 0.0064, 0.04), 0.238, 0.163, 0x6A5236)
+    gdisc(o, "drip", 0.009, 0.238, 0.133, 0x2C78B8, depth=0.0076)
+
+
+PLOTS = {"treatment": glyph_treatment, "sewage": glyph_sewage, "police": glyph_police, "fire": glyph_fire, "school": glyph_school, "secondary": glyph_school, "clinic": glyph_cross, "quarters": glyph_house, "watchman": glyph_lamp, "hall": glyph_hall,
          "playground": glyph_swing, "tower": glyph_tank, "generator": glyph_generator, "grid": glyph_grid, "drains": glyph_drains,
          "collection": glyph_bin}
 
@@ -789,6 +800,90 @@ def model_fire(stage):
     o.append(rod("bellPole", (-0.22, -0.12, 0.0), (-0.22, -0.12, 0.13), 0.0045, F.wood(0), segs=8))
     o.append(ball("bell", 0.016, (-0.20, -0.12, 0.11), B.brass(), scale=(1, 1, 1.1)))
     o.append(rod("bellArm", (-0.222, -0.12, 0.128), (-0.198, -0.12, 0.128), 0.0035, F.wood(0), segs=8))
+    return o
+
+
+def plant_house(o, x, y, w, d, h, band_hex, name):
+    """A plant's small lime-washed pump or blower house: a flat roof, a door and a window."""
+    wall = lime(0xE9E6D6)
+    o.append(box(name + "Walls", (w, d, h), (x, y, h / 2), wall))
+    o.append(box(name + "Band", (w + 0.006, d + 0.006, 0.022), (x, y, h - 0.016), lime(band_hex), bevel=0.001))
+    roof = []
+    flat_roof(roof, w, d, h, y, wall, lip_m=lime(0xD9D4BE), lip=0.018, over=0.008, name=name + "Roof")
+    o += F.moved(roof, x, 0, 0)
+    front = y - d / 2
+    door(o, x - w * 0.22, front, 0.0, 0.04, h * 0.62, 0x2A4E6E, name=name + "Door")
+    window(o, x + w * 0.22, front, h * 0.45, 0.042, 0.036, name=name + "Win")
+
+
+def railing(o, pts, z, name):
+    for i, (a, b) in enumerate(zip(pts, pts[1:])):
+        o.append(rod("%sTop%d" % (name, i), (a[0], a[1], z + 0.028), (b[0], b[1], z + 0.028), 0.0022, F.iron(), segs=6))
+        o.append(rod("%sPost%d" % (name, i), (a[0], a[1], z), (a[0], a[1], z + 0.03), 0.0026, F.iron(), segs=6))
+
+
+def model_treatment(stage):
+    """The water treatment plant (US-315, spec 042 §3.5): two open settling tanks with clear water, the pipe that feeds them, a pump house with a
+    blue band and a high tap stand; the same bare walls while it is being built."""
+    rnd = random.Random(2850)
+    o = []
+    ground(o, rnd, 0.54, 0.30, -0.10)
+    if stage == "building":
+        boundary(o, rnd, 0.045, plastered=False)
+        going_up(o, rnd, 0.46, 0.17, 0.17)
+        return o
+    boundary(o, rnd, 0.04, wall_hex=0xD6D2BC)
+    water = B.mat("tankWater", 0x2E7FA6, rough=0.12)
+    for k, x in enumerate((-0.13, 0.05)):
+        w, d, h, y = 0.155, 0.20, 0.055, 0.03
+        o.append(box("tankFloor%d" % k, (w, d, 0.012), (x, y, 0.006), F.concrete(1)))
+        for dx, dy, sx, sy in ((0, d / 2, w + 0.016, 0.016), (0, -d / 2, w + 0.016, 0.016), (w / 2, 0, 0.016, d), (-w / 2, 0, 0.016, d)):
+            o.append(box("tankWall%d" % k, (sx, sy, h), (x + dx, y + dy, h / 2), lime(0xC9CCC4), bevel=0.0016))
+        o.append(box("water%d" % k, (w - 0.014, d - 0.014, 0.006), (x, y, h - 0.014), water))
+        o.append(box("baffle%d" % k, (w - 0.02, 0.006, 0.012), (x, y + 0.02, h - 0.008), lime(0xC9CCC4)))
+    o.append(rod("mainPipe", (-0.21, 0.165, 0.05), (0.13, 0.165, 0.05), 0.011, F.iron(), segs=12))
+    for x in (-0.13, 0.05):
+        o.append(rod("feed%d" % round(x * 100), (x, 0.165, 0.05), (x, 0.128, 0.05), 0.008, F.iron(), segs=10))
+    plant_house(o, 0.195, 0.12, 0.13, 0.13, 0.12, 0x2C6AA6, "pump")
+    B.signboard(o, 0.195, 0.12 - 0.082, 0.145, 0.11, 0.024, 0x2C6AA6, 0xE6DCC0, "book")
+    for dx in (-0.016, 0.016):
+        for dy in (-0.016, 0.016):
+            o.append(rod("standLeg", (0.19 + dx, -0.10 + dy, 0.0), (0.19 + dx * 0.6, -0.10 + dy * 0.6, 0.13), 0.0038, F.iron(), segs=6))
+    o.append(cyl("standTank", 0.036, 0.036, 0.05, (0.19, -0.10, 0.155), paint(0x1F2A36), segs=20))
+    o.append(cyl("standCap", 0.038, 0.01, 0.012, (0.19, -0.10, 0.186), paint(0x1F2A36), segs=20))
+    railing(o, ((-0.22, -0.085), (-0.13, -0.085), (-0.04, -0.085), (0.05, -0.085), (0.135, -0.085)), 0.0, "tankRail")
+    return o
+
+
+def model_sewage(stage):
+    """The sewage plant (US-315, spec 042 §3.5): a round settling tank with its walkway bridge, two shallow drying beds, the inlet pipe and a blower
+    house with a brown band; the same bare walls while it is being built."""
+    rnd = random.Random(2851)
+    o = []
+    ground(o, rnd, 0.54, 0.30, -0.10)
+    if stage == "building":
+        boundary(o, rnd, 0.045, plastered=False)
+        going_up(o, rnd, 0.46, 0.17, 0.17)
+        return o
+    boundary(o, rnd, 0.04, wall_hex=0xCFC8B2)
+    cx, cy, r, h = -0.09, 0.04, 0.125, 0.052
+    o.append(cyl("clarifierBase", r + 0.014, r + 0.014, h - 0.014, (cx, cy, (h - 0.014) / 2), lime(0xC9CCC4), segs=40))
+    o.append(cyl("sludgeWater", r, r, 0.006, (cx, cy, h - 0.012), B.mat("sewageWater", 0x5E6B3A, rough=0.2), segs=40))
+    for i in range(40):
+        a, b = math.tau * i / 40, math.tau * (i + 1) / 40
+        o.append(rod("rim%d" % i, (cx + math.cos(a) * (r + 0.008), cy + math.sin(a) * (r + 0.008), h - 0.004), (cx + math.cos(b) * (r + 0.008), cy + math.sin(b) * (r + 0.008), h - 0.004), 0.008, lime(0xC9CCC4), segs=8))
+    o.append(box("bridge", (2 * r + 0.05, 0.032, 0.008), (cx, cy, h + 0.012), F.wood(0), bevel=0.0012))
+    o.append(cyl("hub", 0.022, 0.022, 0.035, (cx, cy, h + 0.012), F.iron(), segs=16))
+    railing(o, [(cx - r - 0.02 + i * (2 * r + 0.04) / 4, cy + 0.016) for i in range(5)], h + 0.014, "bridgeRail")
+    for k, y in enumerate((-0.035, -0.105)):
+        x, w, d = 0.14, 0.17, 0.055
+        for dx, dy, sx, sy in ((0, d / 2, w + 0.012, 0.012), (0, -d / 2, w + 0.012, 0.012), (w / 2, 0, 0.012, d), (-w / 2, 0, 0.012, d)):
+            o.append(box("bedWall%d" % k, (sx, sy, 0.026), (x + dx, y + dy, 0.013), F.concrete(1), bevel=0.001))
+        o.append(box("sludge%d" % k, (w - 0.012, d - 0.012, 0.012), (x, y, 0.01), B.mat("sludge", 0x4A3A28, rough=0.95)))
+    o.append(rod("inlet", (-0.23, 0.165, 0.045), (cx - 0.02, 0.165, 0.045), 0.013, paint(0x5A4632), segs=12))
+    o.append(rod("inletDrop", (cx - 0.02, 0.165, 0.045), (cx - 0.02, cy + r, 0.045), 0.011, paint(0x5A4632), segs=10))
+    plant_house(o, 0.175, 0.11, 0.14, 0.12, 0.11, 0x7A5A36, "blower")
+    B.signboard(o, 0.175, 0.11 - 0.078, 0.133, 0.115, 0.024, 0x2F5D3A, 0xE6DCC0, "book")
     return o
 
 
@@ -1199,6 +1294,9 @@ def install(render, samples, animals, ground_mod, farm, business):
         put("village_%s_e" % kind, lambda fn=fn: fn("done"), facing="e")
         put("village_%s_building_e" % kind, lambda fn=fn: fn("building"), facing="e")
     for kind, fn in (("police", model_police), ("fire", model_fire)):
+        put("village_%s_e" % kind, lambda fn=fn: fn("done"), facing="e")
+        put("village_%s_building_e" % kind, lambda fn=fn: fn("building"), facing="e")
+    for kind, fn in (("treatment", model_treatment), ("sewage", model_sewage)):
         put("village_%s_e" % kind, lambda fn=fn: fn("done"), facing="e")
         put("village_%s_building_e" % kind, lambda fn=fn: fn("building"), facing="e")
     put("village_secondary_e", lambda: model_secondary("done"), facing="e")

@@ -488,8 +488,8 @@ namespace Sim.View.Views
         public int[] CivicStage { get; internal set; } = { 0, 0, 0 };
 
         /// <summary>The five utilities' plots (spec 025 §3.1) and their stage: 0 the plot, 2 standing, 3 the generator switched off by the grid.</summary>
-        public int[] UtilityTile { get; internal set; } = { -1, -1, -1, -1, -1 };
-        public int[] UtilityStage { get; internal set; } = { 0, 0, 0, 0, 0 };
+        public int[] UtilityTile { get; internal set; } = { -1, -1, -1, -1, -1, -1, -1 };
+        public int[] UtilityStage { get; internal set; } = new int[Sim.Core.Definitions.UtilityDef.Count];
 
         /// <summary>The square's tile and its pitches (spec 017 §3.4): −1 and 0 in content without shops.</summary>
         public int SquareTile { get; internal set; } = -1;
@@ -1376,6 +1376,11 @@ namespace Sim.View.Views
             {
                 map.UtilityTile[u] = Sim.Core.Town.UtilityRules.Def(sim, u).Tile;
                 map.UtilityStage[u] = Sim.Core.Town.UtilityRules.SwitchedOff(sim, u) ? 3 : Sim.Core.Town.UtilityRules.Built(sim, u) ? 2 : 0;
+                if (u == Sim.Core.Definitions.UtilityDef.Treatment || u == Sim.Core.Definitions.UtilityDef.Sewage)
+                {
+                    if (!Sim.Core.Town.TownshipRules.TownReached(sim)) map.UtilityTile[u] = -1; // the plants' plots show from the Town (spec 042 §3.5)
+                    else if (map.UtilityStage[u] == 0 && Sim.Core.Town.ConstructionRules.OfWork(sim, Sim.Core.Town.UtilityRules.Def(sim, u).Work) != null) map.UtilityStage[u] = 1;
+                }
             }
         }
 

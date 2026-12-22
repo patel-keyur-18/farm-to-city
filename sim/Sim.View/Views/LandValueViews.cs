@@ -43,7 +43,7 @@ namespace Sim.View.Views
             string[] keys = { "district", "lane", "school", "secondary", "clinic", "square", "water", "jobs", "size" };
             var parts = LandValueRules.Parts(sim, tileId);
             foreach (LandPart p in parts)
-                vm.Rows.Add(new WhyRowVm(s.Get("why.landValue." + p.Key, "m", ctx.Fmt.Integer(Metres(d, p.Key, sim)), "n", ctx.Fmt.Integer(p.Count)), "+" + ctx.Fmt.Integer((p.Value * Fixed.FromInt(100)).RoundToLong()) + "%"));
+                vm.Rows.Add(new WhyRowVm(s.Get("why.landValue." + p.Key, "m", ctx.Fmt.Integer(Metres(d, p.Key, sim)), "n", ctx.Fmt.Integer(p.Count)), Signed(ctx, p.Value)));
             foreach (string k in new[] { "school", "secondary", "clinic", "square", "water", "jobs" })
                 if (!parts.Exists(p => p.Key == k)) missing.Add(s.Get("why.landValue.not." + k));
             vm.Rows.Add(new WhyRowVm(s.Get("why.landValue.bounds"), s.Get("why.landValue.boundsValue", "low", WhyView.Effect(ctx, d.Floor), "high", WhyView.Effect(ctx, d.Ceiling))));
@@ -51,6 +51,13 @@ namespace Sim.View.Views
             vm.Rows.Add(new WhyRowVm(s.Get("why.landValue.read"), null));
             vm.Footnote = s.Get("why.landValue.lesson");
             return vm;
+        }
+
+        /// <summary>"+5%" or "−4%": a part that adds or takes.</summary>
+        private static string Signed(ViewContext ctx, Fixed part)
+        {
+            long n = (part * Fixed.FromInt(100)).RoundToLong();
+            return (n < 0 ? "−" : "+") + ctx.Fmt.Integer(System.Math.Abs(n)) + "%";
         }
 
         private static int Metres(LandValueDef d, string key, Simulation sim)

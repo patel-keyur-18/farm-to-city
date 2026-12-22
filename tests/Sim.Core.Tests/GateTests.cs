@@ -347,18 +347,18 @@ namespace Sim.Core.Tests
             }
         }
 
-        // Spec 043 §9 (US-314, ADR 0270): a town that builds the police and fire stations pays both upkeeps and its treasury stays sound (FTC_SEEDS, default 4;
-        // 200 at the sprint's end). Happiness and approval are printed beside the same runs without stations.
+        // Spec 043 §9 (US-314, ADR 0270) and spec 042 AC-12 (US-315): a town that builds the stations and the treatment and sewage plants pays their upkeeps, its
+        // treasury stays sound and its river never turns foul once the sewage plant works (FTC_SEEDS, default 4; 200 at the sprint's end). Printed beside the same runs without.
         [Test]
         public void Services()
         {
             string env = System.Environment.GetEnvironmentVariable("FTC_SEEDS");
             int seeds = env == null ? 4 : int.Parse(env);
-            var rows = new (bool Open, long Cash, long Unpaid, int Broken, double Happiness, double Approval)[seeds * 2];
+            var rows = new (bool Open, long Cash, long Unpaid, int Broken, double Happiness, double Approval, int River, int Foul)[seeds * 2];
             System.Threading.Tasks.Parallel.For(0, seeds * 2, k =>
             {
                 bool stations = k % 2 == 0;
-                int broken = 0;
+                int broken = 0, foul = 0;
                 long unpaid = 0;
                 Simulation last = null;
                 Economy.RunBot(LiveTownship(), new TownBot(false, stations), 90, (ulong)(k / 2 + 1), sim =>
@@ -367,19 +367,22 @@ namespace Sim.Core.Tests
                     var tr = sim.State.Treasury;
                     if (tr == null || !tr.Opened) return;
                     if (tr.Cash < 0 || tr.Ledger.Reconcile() != null) broken++;
+                    if (Sim.Core.Town.UtilityRules.Built(sim, Sim.Core.Definitions.UtilityDef.Sewage) && Sim.Core.Town.RiverRules.StateNow(sim) == Sim.Core.Town.RiverRules.Foul) foul++;
                     foreach (Sim.Core.Events.SimEvent e in sim.PendingEvents)
                         if (e is Sim.Core.Events.DepartmentUnpaid u && Sim.Core.Town.StationRules.IsOpen(sim, Sim.Core.Town.StationRules.Police)) unpaid += u.Amount;
                 });
-                bool open = Sim.Core.Town.StationRules.IsOpen(last, Sim.Core.Town.StationRules.Police) && Sim.Core.Town.StationRules.IsOpen(last, Sim.Core.Town.StationRules.Fire);
+                bool open = Sim.Core.Town.StationRules.IsOpen(last, Sim.Core.Town.StationRules.Police) && Sim.Core.Town.StationRules.IsOpen(last, Sim.Core.Town.StationRules.Fire)
+                    && Sim.Core.Town.UtilityRules.Built(last, Sim.Core.Definitions.UtilityDef.Treatment) && Sim.Core.Town.UtilityRules.Built(last, Sim.Core.Definitions.UtilityDef.Sewage);
                 var life = Sim.Core.Town.TownLifeRules.State(last);
-                rows[k] = (open, last.State.Treasury.Cash / 100, unpaid / 100, broken, Sim.Core.People.HappinessRules.Town(last).RoundToLong(), life.Approval.RoundToLong());
+                rows[k] = (open, last.State.Treasury.Cash / 100, unpaid / 100, broken, Sim.Core.People.HappinessRules.Town(last).RoundToLong(), life.Approval.RoundToLong(), Sim.Core.Town.RiverRules.Known(last) ? Sim.Core.Town.RiverRules.State(last).Quality : 100, foul);
             });
             for (int k = 0; k < rows.Length; k++)
                 TestContext.Out.WriteLine("seed " + (k / 2 + 1) + (k % 2 == 0 ? " with" : " without") + ": stations open " + rows[k].Open + ", treasury " + rows[k].Cash + ", unpaid " + rows[k].Unpaid
-                    + ", happiness " + rows[k].Happiness.ToString("0.0") + ", approval " + rows[k].Approval.ToString("0.0"));
+                    + ", happiness " + rows[k].Happiness + ", approval " + rows[k].Approval + ", river " + rows[k].River);
             for (int k = 0; k < rows.Length; k += 2)
             {
-                Assert.That(rows[k].Open, Is.True, "both stations get built");
+                Assert.That(rows[k].Open, Is.True, "both stations and both plants get built");
+                Assert.That(rows[k].Foul, Is.Zero, "never foul with the sewage plant");
                 Assert.That(rows[k].Broken, Is.Zero, "the treasury never goes below zero and reconciles");
                 Assert.That(rows[k].Unpaid, Is.Zero, "no department goes unpaid with the stations open");
                 Assert.That(rows[k].Happiness, Is.GreaterThanOrEqualTo(rows[k + 1].Happiness - 3.0), "the size term does not push happiness down");

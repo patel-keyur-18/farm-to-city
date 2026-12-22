@@ -25,7 +25,7 @@ namespace Sim.View.Tests
             var checkedIds = new List<string>();
             foreach (PlaceDef p in Places(sim))
             {
-                if (p.Kind == "spare_plot" || p.Kind == "police_plot" || p.Kind == "fire_plot" || p.Kind == "banyan" || p.Kind == "dairy") continue; // bare until their era; its own new panel picture; the co-op's milk can
+                if (p.Kind == "spare_plot" || p.Kind == "police_plot" || p.Kind == "fire_plot" || p.Kind == "treatment_plot" || p.Kind == "sewage_plot" || p.Kind == "banyan" || p.Kind == "dairy") continue; // bare until their era; its own new panel picture; the co-op's milk can
                 string shown = VillagePictures.Screen(FieldSheets.ForTile(ctx, p.Tile).Icon);
                 Assert.That(shown, Is.EqualTo(VillagePictures.Pieces(p.Id, p.Kind)[0].Sprite), p.Id);
                 Assert.That(Rendered(shown), Is.True, p.Id + " " + shown);
@@ -38,7 +38,8 @@ namespace Sim.View.Tests
             Assert.That(VillagePictures.Screen("place_tea_stall"), Is.EqualTo("village_tea_stall_s"));
             Assert.That(VillagePictures.Screen("place_council_hall"), Is.EqualTo("village_council_hall_s"));
             Assert.That(VillagePictures.Screen("place_halwai"), Is.EqualTo("sweet_shop_s"), "the town's halwai, off the map");
-            foreach (string name in new[] { "place_police_plot", "place_fire_plot", "village_police_e", "village_police_building_e", "village_fire_e", "village_fire_building_e" }) Assert.That(Rendered(name), Is.True, name);
+            foreach (string name in new[] { "place_police_plot", "place_fire_plot", "village_police_e", "village_police_building_e", "village_fire_e", "village_fire_building_e",
+                "place_treatment_plot", "place_sewage_plot", "village_treatment_e", "village_treatment_building_e", "village_sewage_e", "village_sewage_building_e" }) Assert.That(Rendered(name), Is.True, name);
             var written = Directory.GetFiles(Path.Combine(ViewKit.RepoRoot, "sim", "Sim.View", "Views"), "*.cs")
                 .SelectMany(f => Regex.Matches(File.ReadAllText(f), "\"(place_[a-z_0-9]*[a-z0-9])\"").Cast<Match>().Select(m => m.Groups[1].Value))
                 .Distinct().ToList();
@@ -57,7 +58,7 @@ namespace Sim.View.Tests
             foreach (TileVm t in places)
             {
                 IReadOnlyList<VillagePiece> pieces = VillagePictures.Pieces(t.PlaceId, t.Place);
-                if (t.Place == "spare_plot" || t.Place == "police_plot" || t.Place == "fire_plot") { Assert.That(pieces, Is.Empty, "bare"); continue; }
+                if (t.Place == "spare_plot" || t.Place == "police_plot" || t.Place == "fire_plot" || t.Place == "treatment_plot" || t.Place == "sewage_plot") { Assert.That(pieces, Is.Empty, "bare"); continue; }
                 Assert.That(pieces, Is.Not.Empty, t.PlaceId);
                 Assert.That(pieces.Where(q => !Rendered(q.Sprite)).Select(q => q.Sprite), Is.Empty, t.PlaceId);
             }

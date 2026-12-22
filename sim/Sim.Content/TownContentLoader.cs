@@ -10,7 +10,7 @@ namespace Sim.Content
         {
             const string root = "town";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate", "police", "fire", "crimeSize");
+            OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate", "police", "fire", "crimeSize", "river", "plants");
             const string lp = root + ".landUse", ep = root + ".estate", hp = root + ".homes";
             JObject h = Object(Required(o, root, "homes"), hp);
             OnlyFields(h, hp, "flatBaseRent", "firstFloorPremium", "terraceBelonging", "moveOutBelonging", "buildersUpgradesPerClose", "puccaValue", "oneFamilyHappiness");
@@ -46,6 +46,10 @@ namespace Sim.Content
             const string xp = root + ".crimeSize";
             JObject x = Object(Required(o, root, "crimeSize"), xp);
             OnlyFields(x, xp, "above", "perResidents", "max");
+            RiverDef river = River(o, root);
+            const string qp = root + ".plants";
+            JObject q = Object(Required(o, root, "plants"), qp);
+            OnlyFields(q, qp, "treatmentHealth", "treatmentLandValue", "sewageLandValue");
             const string gp = root + ".gate";
             JObject gj = Object(Required(o, root, "gate"), gp);
             OnlyFields(gj, gp, "population", "jobs", "surplusCloses");
@@ -53,6 +57,8 @@ namespace Sim.Content
             {
                 Secondary = secondary,
                 Stations = stations,
+                River = river,
+                TreatmentHealth = Bounded(q, qp, "treatmentHealth", "0", "0.1"), TreatmentLandValue = Bounded(q, qp, "treatmentLandValue", "0", "0.1"), SewageLandValue = Bounded(q, qp, "sewageLandValue", "0", "0.1"),
                 CrimeSizeAbove = BoundedInt(x, xp, "above", 0, 100000), CrimeSizePer = BoundedInt(x, xp, "perResidents", 1, 1000), CrimeSizeMax = BoundedInt(x, xp, "max", 0, 100),
                 Gate = new TownGateDef { Population = BoundedInt(gj, gp, "population", 50, 5000), Jobs = BoundedInt(gj, gp, "jobs", 1, 200), SurplusCloses = BoundedInt(gj, gp, "surplusCloses", 1, 8) },
                 FeeRate = Bounded(l, lp, "feeRate", "0", "0.25"),
@@ -69,6 +75,43 @@ namespace Sim.Content
                     OneFamilyHappiness = BoundedInt(h, hp, "oneFamilyHappiness", 0, 5),
                 },
             };
+        }
+
+        private static RiverDef River(JObject o, string root)
+        {
+            string p = root + ".river";
+            JObject j = Object(Required(o, root, "river"), p);
+            OnlyFields(j, p, "step", "sewageLoad", "drainsShare", "effluent", "murkyBelow", "foulBelow", "environment", "bankLandValue", "canalYield");
+            string ep = p + ".effluent";
+            JObject e = Object(Required(j, p, "effluent"), ep);
+            var loads = new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string, int[]>>();
+            foreach (var x in e.Properties())
+                loads.Add(new System.Collections.Generic.KeyValuePair<string, int[]>(x.Name, Ints(e, ep, x.Name, 0, 100, 3)));
+            int murky = BoundedInt(j, p, "murkyBelow", 1, 100), foul = BoundedInt(j, p, "foulBelow", 0, 100);
+            if (foul >= murky) throw new ContentException(Join(p, "foulBelow"), "must be under murkyBelow");
+            var bank = new Sim.Core.Maths.Fixed[3];
+            var b = Array(Required(j, p, "bankLandValue"), Join(p, "bankLandValue"));
+            if (b.Count != 3) throw new ContentException(Join(p, "bankLandValue"), "needs clean, murky and foul");
+            for (int i = 0; i < 3; i++) bank[i] = Sim.Core.Maths.Fixed.Parse((string)b[i]);
+            return new RiverDef
+            {
+                Step = BoundedInt(j, p, "step", 1, 100), SewageLoad = BoundedInt(j, p, "sewageLoad", 0, 100), DrainsShare = Bounded(j, p, "drainsShare", "0", "1"),
+                Effluents = loads.AsReadOnly(), MurkyBelow = murky, FoulBelow = foul, Environment = Ints(j, p, "environment", 0, 100, 3), BankLandValue = bank,
+                CanalYield = Bounded(j, p, "canalYield", "0", "0.5"),
+            };
+        }
+
+        private static int[] Ints(JObject o, string path, string field, int min, int max, int count)
+        {
+            var a = Array(Required(o, path, field), Join(path, field));
+            if (a.Count != count) throw new ContentException(Join(path, field), "needs " + count + " values");
+            var r = new int[count];
+            for (int i = 0; i < count; i++)
+            {
+                r[i] = (int)a[i];
+                if (r[i] < min || r[i] > max) throw new ContentException(Index(Join(path, field), i), "must be " + min + " to " + max);
+            }
+            return r;
         }
 
         private static StationDef Station(JObject o, string root, string kind, TreasuryDef treasury, MapDef map)
