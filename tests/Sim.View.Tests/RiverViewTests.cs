@@ -63,10 +63,14 @@ namespace Sim.View.Tests
             AssertWhys(sim, open);
             Assert.That(open.Actions.Select(a => a.Id), Is.EqualTo(new[] { "budget" }));
             SheetVm tower = Plot(sim, UtilityDef.Tower);
+            Assert.That(tower.Title, Is.EqualTo("Water tower"));
             Assert.That(tower.Subtitle, Does.Contain("Standing by"));
             AssertWhys(sim, tower);
 
             Build(sim, "sewage_plant");
+            SheetVm before = new SheetVm();
+            TownLifeSheet.Rows(ViewKit2.Context(sim), before);
+            if (RiverRules.Known(sim)) Assert.That(before.Lines.Single(l => l.Label == "Sewage going in").Value, Does.StartWith("0 "), "what goes in today, not at the last close");
             sim.AdvanceTo((Now(sim) / sim.Clock.SecondsPerSeason + 1) * sim.Clock.SecondsPerSeason);
             SheetVm sewage = Plot(sim, UtilityDef.Sewage);
             AssertWhys(sim, sewage);

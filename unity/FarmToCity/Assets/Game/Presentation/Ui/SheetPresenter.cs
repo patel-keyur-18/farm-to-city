@@ -1774,6 +1774,14 @@ namespace Game.Presentation.Ui
             Show(sheet, refresh);
         }
 
+        /// <summary>Brings the section headed <paramref name="header"/> to the top of the open sheet, once it is laid out.</summary>
+        public void ScrollToHeader(string header)
+        {
+            ScrollView scroll = _sheet?.Q<ScrollView>(SheetScroll);
+            Label found = scroll?.contentContainer.Query<Label>().Where(l => l.text == header).First();
+            if (found != null) scroll.schedule.Execute(() => scroll.scrollOffset = new Vector2(0, scroll.contentContainer.WorldToLocal(found.worldBound.position).y)).ExecuteLater(50);
+        }
+
         /// <summary>
         /// The crop calendar (spec 020 §3.6b): a column per season (this one tinted, with "now"), a row per rung of the ladder and
         /// fodder, each crop as its picture and name; a tap opens the crop's page. No money on the grid.

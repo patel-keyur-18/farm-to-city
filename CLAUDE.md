@@ -386,6 +386,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0271 | The fire station reaches 1,500 m (not 1,000) and stands on the acre east of the village: by the highway it covered no farm building |
 | 0272 | US-314 as built: `StationRules`, district-built and staffed stations, the watchman stood down, crime by town size, five services on the Coverage overlay, *Show the reach*, the Codex card *Police and fire* (the 38th) |
 | 0273 | US-315 plan check: the district runs the treatment and sewage plants and pays their operators; they are built directly, a tower or drains standing by as backup |
+| 0274 | US-315 as built: treatment and sewage plants (the tower and drains stand by), the river on Town life with its costs, the Codex card *A river is downstream of everyone* (the 39th); the foul-river target is open with the owner |
 
 ## Current status
 

@@ -35,6 +35,7 @@ namespace Sim.Core.Tests
             Assert.That(township.Execute(new CommissionWorks(township.State.Clock.SimTime, "sewage_plant")).Reason, Is.EqualTo(RejectReason.EraLocked));
             Simulation sim = PoliceTests.Start();
             Assert.That(sim.Execute(new CommissionWorks(sim.State.Clock.SimTime, "water_treatment")).Reason, Is.EqualTo(RejectReason.NoGrid));
+            Assert.That(ConflictRules.Share(sim, "sewage_plant"), Is.GreaterThanOrEqualTo(0), "it lifts your land too (spec 041 §3.9)");
             Build(sim, "sewage_plant");
             Assert.That(UtilityRules.Working(sim, Sewage), Is.True, "with no drains first");
             Assert.That(UtilityRules.HealthCap(sim), Is.EqualTo(Fixed.One), "it drains the town");

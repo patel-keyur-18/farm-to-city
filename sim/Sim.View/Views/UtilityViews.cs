@@ -208,7 +208,7 @@ namespace Sim.View.Views
             if (u == UtilityDef.Treatment || u == UtilityDef.Sewage)
             {
                 vm.Actions.Add(ActionVm.Open("budget", s.Get("civic.openBudget"), new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.BudgetTab)));
-                if (u == UtilityDef.Sewage) vm.Actions.Add(ActionVm.Open("river", s.Get("utility.seeRiver"), new SheetRequest(TreasurySheet.Kind, 0, TownLifeSheet.Tab)));
+                if (u == UtilityDef.Sewage) vm.Actions.Add(ActionVm.Open("river", s.Get("utility.seeRiver"), new SheetRequest(TreasurySheet.Kind, 1, TownLifeSheet.Tab)));
             }
             if (u == UtilityDef.Generator && !UtilityRules.Built(sim, UtilityDef.Grid))
             {
@@ -223,6 +223,8 @@ namespace Sim.View.Views
         private static void StandingBy(ViewContext ctx, SheetVm vm, int u)
         {
             var s = ctx.Strings;
+            vm.Icon = "utility_" + Ids[u];
+            vm.Title = Name(ctx, u);
             vm.Subtitle = s.Get(K(u, "standingBy"));
             vm.Lines.Add(Row(ctx, u, "utility.status", s.Get("utility.standingByValue"), Who));
             vm.Lines.Add(Row(ctx, u, "utility.upkeep", s.Get("utility.noUpkeep"), Upkeep));
