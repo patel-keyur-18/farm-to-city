@@ -1,6 +1,6 @@
 # ADR 0272: US-314 as built, the police station and the fire station
 
-Date: 2026-12-22. Status: accepted (built; owner's review of the story pending). Plan check: ADR 0270. Reach and place: ADR 0271. Preview 42.
+Date: 2026-12-22. Status: accepted (the owner approved the story, 2026-12-22). Plan check: ADR 0270. Reach and place: ADR 0271. Preview 42.
 
 ## As built
 
