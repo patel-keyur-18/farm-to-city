@@ -79,19 +79,21 @@ Two events in spec 027's closed list, under its engine: one roll at 6:00, at mos
 | Target | Hired head, at the usual rate: 20,000 to 60,000 a season for 8 rooms (720 room-nights a season at about 65% full, 600 a night: about 2.8 lakh a season in rooms against about 1.1 lakh in wages and 40,000 in other costs; the economy model sets the default rate and the dharamshala's share so the median lands in the band) | measured on 200 seeds |
 | Shown | The hotel's sheet (rooms, nights sold, rate, stars, guests, books); the policy's sheet with what it brings (travellers, spending) against what it costs (the line, the crowding) | |
 
-### 3.5 The dairy farm (G5, US-320)
+### 3.5 The dairy farm (G5, US-320; amended by ADR 0280)
 
 A new business, separate from your own two-shed herd (ADR 0136 §3: that herd's two-shed limit stays); its herd is counted in aggregate, not as individual animals.
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | Kind | `dairy_farm`, on an **agricultural** field of yours (spec 036 §3.2), own books (spec 016), from the Town | |
-| Sheds | Sizes by enlarging: **1, 2 or 3 sheds** of 4 animals each (up to **12**), each shed built with materials and masons like any building | a shed set by the economy model, about 1,50,000 with its animals |
-| Animals | Buffaloes or cows, as spec 012: bought at the fair at the animal's price; milk by spec 012's average per lactation: a buffalo about 8 litres a real day, which is **182 litres a game day** (one game day stands for 22.8 real days of the animals, ADR 0060), so four buffaloes give about 730 litres a game day while lactating (13 of every 18 days) and about 1.2 lakh of milk a season at the co-op price | |
-| Staff | A **herdsman** as the head (hired from the board, or you) and **2, 3 or 4 milkers** (the crew rule, spec 038 §3.1) by size | head 30,000, post 18,000 |
-| Feed | Bought each day at market price (green fodder, straw, feed); no fields of the farm are tied to it | |
-| Sales | Each morning the farm's milk goes **first to your own tea stall** at the co-op price (ADR 0091), then to **your own dairy** at the co-op price + 2 up to what it processes (spec 016), and the rest to the **co-op by fat**; the trader buys no milk (`traderBuyPerDay` 0) | |
-| Targets | A hired herdsman, at the usual prices: 25,000 to 70,000 a season for four animals; payback 8 to 14 seasons | measured on 200 seeds |
+| Sheds | Sizes by enlarging: **1, 2 or 3 sheds** of **8 animals** each (up to **24**). Cows or buffaloes are chosen when a shed is built and it **arrives full**, one price; sheds may differ | about 1,00,000 a shed, plus its animals at spec 012's prices |
+| Milk | A **steady average**: each animal gives its lactation's average every game day (dry spells spread across the herd): a cow about 200 litres, a buffalo about 129 | from spec 012 |
+| Staff | A **herdsman** as the head (hired from the board, or you) and **1, 2 or 3 milkers** (the crew rule, spec 038 §3.1) by size | head 30,000, post 18,000 |
+| Feed | Bought each morning at market price (green fodder, straw, feed, averaged over dry spells); no fields of the farm are tied to it | |
+| Vet | One **vet and vaccine** line a season at your own herd's average cost; no random sickness | about 360 an animal |
+| Sales | Milk goes where your herd's goes: your **tea stall**, your **dairy**, your **food plant**, then the **co-op**, all at the co-op price; your herd's milk goes first and the farm fills what is still needed; the trader buys no milk | |
+| Dung | Sold each morning to neighbouring farmers at the compost price, farm income | about 1,700 an animal a season |
+| Targets | One shed of cows, hired herdsman, usual prices: 30,000 to 55,000 a season; payback 12 to 20 seasons | measured on 200 seeds |
 | Not here | Breed improvement is §3.10; your own herd keeps its two sheds | |
 
 ### 3.6 The holding (G6, US-321)
@@ -273,7 +275,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | --- | --- | --- |
 | Private clinic, hired doctor | 8,000–25,000 a season | levers: fees, capacity |
 | Hotel, 8 rooms, hired head | 20,000–60,000 a season | levers: the travellers, the rates |
-| Dairy farm, 4 animals, hired herdsman | 25,000–70,000; payback 8–14 seasons | levers: feed, milk price |
+| Dairy farm, one shed of 8 cows, hired herdsman | 30,000–55,000; payback 12–20 seasons (ADR 0280) | levers: feed, milk price |
 | Tailor, carpenter | 4,000–12,000 a season | levers: fees, shares |
 | Tractor hire, cold store | payback 12–20 and 15–25 seasons | |
 | A holding | pays above a group profit set by the pass | levers: pay, the span's steps |
@@ -291,14 +293,14 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G2 The private clinic (2026-12-13) | A: a commercial business with a hired doctor (48,000), capacity for 250 people and 1,500 m reach on top of the public clinic, households choose by fee, stars, distance and wait, three fee presets (100, 150, 250), the same health effect; target 8,000–25,000 a season |
 | G3 Floods, the embankment and recession (2026-12-13) | A: both events in the closed list; a Monsoon flood (about 3% a morning, warned 48 hours, never while away) hits ground-floor families (10% of savings), shops and businesses on the plain (stock, 2 days shut) and sown fields (20%), halved by Prepare, cut to 25% by a treasury-built embankment (5,00,000); a recession about every 3 years for 2 seasons (prices and shop spending −8%) |
 | G4 The hotel and tourism (2026-12-13) | A: a hotel (8, 16, 24 rooms, three nightly rates) fed by about 40 highway travellers a day against the dharamshala, plus the seventh policy, tourism promotion (8,000 a season, travellers +60%, 2 happiness points of crowding at the centre), which works even with no hotel |
-| G5 The dairy farm (2026-12-13) | A: a separate business with its own aggregate herd of up to three sheds (12 animals), a herdsman and milkers, feed bought at market, milk to the co-op, your dairy or the trader; your own two-shed herd is untouched |
+| G5 The dairy farm (2026-12-13) | A: a separate business with its own aggregate herd of up to three sheds (24 animals, ADR 0280), a herdsman and milkers, feed bought at market, milk where your herd's goes; your own two-shed herd is untouched |
 | G6 The holding (2026-12-13) | A: a general manager who supervises up to four businesses that keep their own workers, applying a manager's style and target at 100%, 90%, 80%, 70%; paid 24,000 and 3% of the group's profit; one holding report |
 | G7 Scholarships (2026-12-13) | A: you sponsor up to 2 secondary graduates a close at 12,000 a season for 3 to 6 seasons (teacher, nurse, engineer, doctor); they study away and return bonded for 8 seasons, filling a teacher's post, a clinic's nurse capacity (100 people), a skilled engineer's job or the private clinic's doctor; a bond broken by an unpaid post is not refunded |
 | G8 The tailor and the carpenter (2026-12-13) | A: two sweet-shop-style shops with real inputs: the tailor buys cloth (a new good, 70 a metre) and takes the clothing share, the carpenter buys timber and takes a new 3% household goods share; hired shopkeepers, price presets, village rivals that never close; Could stories |
 | G9 Tractor hire and a cold store (2026-12-13) | A: two separate businesses with own books: tractor hire (1–3 tractors of 6,00,000, a driver each, a rate around 550 an acre, first claim on neighbours' acres) and a cold store in the mandi town (10, 20, 40 t, stored at cost for you, the spare let at 1.20 a kg a season); either can be cut |
 | G10 Sharecropping and breed improvement (2026-12-13) | A: both, small: a field given to a jobless townsperson on a 40% share (they pay inputs, a failed crop pays you nothing) and artificial insemination at 600 a cow with a 55% chance, a kept heifer inheriting her mother's breed step plus one up to five, +8% milk a step |
 | G11 Pensions and strikes (2026-12-13) | A: the provident fund as the fifth benefit (6% of the wage into a fund growing 1.5% a season, motivation +0.05, loyalty ×0.8, a pension over 10 seasons at retirement) and a town-wide strike when two or more of your places have a refused association demand (2 days, Settle at +8% or Wait it out), under the mercy rules |
-| G12 Time scale of the hotel and the dairy farm (2026-12-13, from the sprint review, ADR 0239) | A: one game day stands for about 22 nights of stays (a room sells up to 90 nights a season at real rates, travellers 40 a night); a buffalo gives 182 litres a game day (ADR 0060); the farm's milk goes to your tea stall, your dairy, then the co-op (the trader buys none) |
+| G12 Time scale of the hotel and the dairy farm (2026-12-13, from the sprint review, ADR 0239) | A: one game day stands for about 22 nights of stays (a room sells up to 90 nights a season at real rates, travellers 40 a night); a buffalo gives 182 litres a game day (ADR 0060); the farm's milk goes to your tea stall, your dairy, your food plant, then the co-op (the trader buys none; ADR 0280) |
 | G13 Tractor hire and the cold store, targets (2026-12-13, from the sprint review, ADR 0239) | A: one tractor at 900 an acre-pass over the neighbours' farm acres × 2 passes (profit about 55,000, payback 8–14); the cold store with no keeper, 8,000 running cost and spare space let at the town's 1.00 (payback 15–25) |
 | G14 Who can get a scholarship (2026-12-13, from the sprint review, ADR 0239) | A: your own households' 18-year-old secondary graduates only (0 to 2 a close, rare early); builders' homes and the old village's cohort have no individual people; posts stay open to migrants |
 
