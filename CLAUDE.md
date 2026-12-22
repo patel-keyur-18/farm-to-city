@@ -385,6 +385,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0270 | US-314 plan check: police and fire staff are the district's, the town pays 40% and the upkeep; crime grows with the town (+1 per 10 residents above 350, at most +30); the police station stands down the watchman |
 | 0271 | The fire station reaches 1,500 m (not 1,000) and stands on the acre east of the village: by the highway it covered no farm building |
 | 0272 | US-314 as built: `StationRules`, district-built and staffed stations, the watchman stood down, crime by town size, five services on the Coverage overlay, *Show the reach*, the Codex card *Police and fire* (the 38th) |
+| 0273 | US-315 plan check: the district runs the treatment and sewage plants and pays their operators; they are built directly, a tower or drains standing by as backup |
 
 ## Current status
 

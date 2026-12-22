@@ -84,11 +84,11 @@ Each next step **replaces** the one before it, as the grid replaces the generato
 
 | Step | Replaces | Cost, upkeep, staff | Reach, capacity | Gives, beyond ending the penalty |
 | --- | --- | --- | --- | --- |
-| **Water treatment plant** | the water tower | 3,00,000; 5,000 a season; an operator 20,000 | the whole town, 1,500 people; needs the grid | health +0.02, land value +0.03 in the town |
-| **Sewage plant** | the drains | 2,40,000; 4,000 a season; an operator 18,000 | the whole town, 1,500 people | land value +0.03; it keeps the river clean (§3.6) |
+| **Water treatment plant** | the water tower | 3,00,000; 5,000 a season; the district's operators (ADR 0273) | the whole town, 1,500 people; needs the grid | health +0.02, land value +0.03 in the town |
+| **Sewage plant** | the drains | 2,40,000; 4,000 a season; the district's operators (ADR 0273) | the whole town, 1,500 people | land value +0.03; it keeps the river clean (§3.6) |
 | **Recycling** | waste collection | 1,20,000; 4,000 a season | the whole town, 1,000 people | Belonging +0.03; sorted waste earns the treasury 1,500 a season |
 
-- **The old step stays standing** and counts again whenever the new one is not working (its operator or the grid unpaid), so a service never falls below what the town had; while the new one works the old one counts for nothing and its upkeep stops.
+- **The plants need no old step** (ADR 0273): they can be built directly. **An old step that stands stays** and counts again whenever the new one is not working (its upkeep or the grid unpaid), so a service never falls below what the town had; while the new one works the old one counts for nothing and its upkeep stops.
 - Capacity counts people as the tower's does: past it, new homes stop (water) or the penalty returns (spec 025).
 - Numbers are starting values; the economy model tunes them.
 
@@ -129,7 +129,7 @@ Each next step **replaces** the one before it, as the grid replaces the generato
 | `FoundBusiness`, `EnlargeBusiness` | the existing commands with `food_plant` | not the Town; not a ready plot (no grid); one already | the plant |
 | `SetPlantLine` | business, line, on or off | none; not a plant | switches a line |
 | `EnactPolicy`, `RepealPolicy` | `PollutionLimits` | the existing rejections | the sixth policy |
-| `CommissionWorks` | `water_treatment`, `sewage_plant`, `recycling_centre` | the existing rejections; the old step not built; the grid missing (water) | the next step |
+| `CommissionWorks` | `water_treatment`, `sewage_plant`, `recycling_centre` | the existing rejections; the grid missing (water) | the next step |
 
 | Event | Payload | Emitted when | Consumers |
 | --- | --- | --- | --- |
@@ -188,6 +188,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G3 Smoke and noise (2026-12-13) | A: one rule, two effects per source (smoke: health and land value; noise: land value and a little happiness), three distance bands (1, 0.6, 0.3), caps kept and noise capped on its own, one Pollution overlay showing the worse of the two in five steps, a tap lists each source |
 | G4 Pollution limits (2026-12-13) | A: every source's smoke and noise cut to 50%; the town pays an inspector (2,000 a season); each of your polluting businesses pays 5% of its sales; no firm leaves in 4A (only yours exist) and the sheet says so |
 | G5 The ladders' next steps (2026-12-13) | A: each next step replaces the one before it (a treatment plant for the tower, a sewage plant for the drains, recycling for collection), whole-town reach, about 1,500 people, a small bonus beyond ending the penalty; the old step stays and counts again when the new one is not working |
+| G5 amended (2026-12-22, ADR 0273) | the district runs the treatment and sewage plants and pays their operators; the plants are built directly, the tower and drains a backup if built |
 | G6 The river downstream (2026-12-13) | A: a river quality number 0 to 100 moving 10 points a close toward 100 minus the load (unserved sewage, the plants' effluent, halved under limits); clean, murky and foul; it takes a part of the environment reputation, land value on bank acres and 5% of yield on canal-irrigated fields when foul |
 | G7 The food plant's prices and buying (2026-12-13, from the sprint review, ADR 0239) | A: prices about 2 times the inputs (chips 64, cornflakes 76, fruit pulp 114, packed milk 75); your own crop only up to a daily setting and never contract-held; your milk to your tea stall, your dairy, then the plant by a setting, the rest to the co-op |
 
