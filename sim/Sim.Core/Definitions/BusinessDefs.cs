@@ -133,6 +133,22 @@ namespace Sim.Core.Definitions
         public Fixed TraderStars { get; internal set; }
     }
 
+    /// <summary>
+    /// The private clinic (spec 043 §3.2, ADR 0282): the people of capacity it adds, its reach, its fees a visit (the usual one first in <see cref="Usual"/>),
+    /// the share of visits that go private, how each fee shifts it and each star, and what a fee does to its stars.
+    /// </summary>
+    public sealed class ClinicBusinessDef
+    {
+        public int Capacity { get; internal set; }
+        public int Reach { get; internal set; }
+        public IReadOnlyList<long> Fees { get; internal set; }
+        public int Usual { get; internal set; }
+        public Fixed Share { get; internal set; }
+        public IReadOnlyList<Fixed> FeeShift { get; internal set; }
+        public Fixed StarShift { get; internal set; }
+        public IReadOnlyList<Fixed> FeeStars { get; internal set; }
+    }
+
     /// <summary>The dairy farm (spec 043 §3.5, ADR 0280): how many animals a shed holds. A crew size's capacity is its sheds.</summary>
     public sealed class DairyFarmDef
     {
@@ -301,8 +317,13 @@ namespace Sim.Core.Definitions
 
         public bool IsDairyFarm { get { return DairyFarm != null; } }
 
+        /// <summary>The private clinic's numbers, or null. You cannot run it: a doctor does.</summary>
+        public ClinicBusinessDef Clinic { get; internal set; }
+
+        public bool IsClinic { get { return Clinic != null; } }
+
         /// <summary>You can own only one of it: a crewed business grows by enlarging (spec 038 §2) and the hardware store is one (ADR 0276).</summary>
-        public bool OneOnly { get { return Crew != null || IsHardware; } }
+        public bool OneOnly { get { return Crew != null || IsHardware || IsClinic; } }
 
         /// <summary>The construction firm's numbers (spec 038 §3.4), or null.</summary>
         public FirmDef Firm { get; internal set; }

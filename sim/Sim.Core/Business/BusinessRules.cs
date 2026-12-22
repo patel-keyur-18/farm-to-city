@@ -169,6 +169,7 @@ namespace Sim.Core.Business
             if (t.IsMillTrade) return MillTradeRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsPlant) return PlantRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsDairyFarm) return DairyFarmRules.Projected(sim, t, runYourself, loan, size);
+            if (t.IsClinic) return PrivateClinicRules.Projected(sim, t, loan);
             if (t.IsFirm) return FirmRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsTruck) return TruckRules.Projected(sim, t, runYourself, loan, size, tile);
             if (t.IsTuition) return TuitionRules.Projected(sim, t, runYourself, loan);
@@ -459,7 +460,7 @@ namespace Sim.Core.Business
             if (type < 0) return CommandResult.Reject(RejectReason.UnknownBusiness);
             BusinessTypeDef t = d.Types[type];
             if (!Unlocked(sim, t)) return CommandResult.Reject(RejectReason.EraLocked);
-            if (runYourself && t.Headless) return CommandResult.Reject(RejectReason.InvalidArgument); // it runs on its drivers (spec 039 G10)
+            if (runYourself && (t.Headless || t.IsClinic)) return CommandResult.Reject(RejectReason.InvalidArgument); // it runs on its drivers (spec 039 G10)
             if (runYourself && RunByYouNow(sim) != null) return CommandResult.Reject(RejectReason.AlreadyRunOne); // your day has room for one (spec 030 §3.1)
             if (t.Crew != null && (size < 0 || size >= t.Crew.Sizes.Count)) return CommandResult.Reject(RejectReason.InvalidArgument);
             if (t.OneOnly)
@@ -683,6 +684,7 @@ namespace Sim.Core.Business
             if (morning)
             {
                 TuitionRules.Morning(sim); // a tuition centre's stars move a tenth toward their target
+                PrivateClinicRules.Morning(sim);
                 KilnRules.Morning(sim); // the trader's stock, with what your kiln sells him, is set first: a build draws on it all day
                 // A new day's batches for every maker first (so what your shops still need is counted), then the stalls fill up from your
                 // store and businesses before the village shops buy what's left (spec 017 §5, ADR 0091 §2).
@@ -807,6 +809,7 @@ namespace Sim.Core.Business
             Worker hired = night ? NightRules.Of(sim, b) : HiredWorker(sim, b);
             if (!night && hired != null && Overtime(sim, b, hour) && !WorkRules.Pay(sim, hired, WorkRules.OvertimeHour(sim, hired), "ledger.overtime")) return; // past the overdraft: no overtime (a night worker's wage is the whole of it)
             if (ShopRules.Stocked(t) || t.IsMeals) return; // a stall and a kitchen sell in the shops' hour (spec 017 §3.8)
+            if (t.IsClinic) { if (hour == t.CloseHour - 1) PrivateClinicRules.Day(sim, b); return; } // the day's patients pay at closing
             if (t.IsDairyFarm) return; // the farm's day is the morning's milking (DairyFarmRules, MilkIn)
             if (t.IsHardware) return; // the store's sales are the builds' and the villages' (HardwareRules)
             if (t.IsTuition)

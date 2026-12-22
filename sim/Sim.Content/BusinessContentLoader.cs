@@ -70,7 +70,7 @@ namespace Sim.Content
                 JObject t = Object(tokens[i], p);
                 OnlyFields(t, p, "id", "nameKey", "era", "building", "equipment", "buildHours", "worker", "workerSkill", "wage", "kgPerHour", "powerPerKg", "repairsShare",
                     "openHour", "closeHour", "fee", "ownPerDay", "input", "outputs", "recipes", "shops", "takesMilk", "neighbourMilkPremium",
-                    "use", "needs", "kind", "pitchBuilding", "capacityPerHour", "goods", "cup", "good", "kiln", "tuition", "meals", "crew", "millTrade", "plant", "firm", "truck", "bus", "headless", "hardware", "dairyFarm");
+                    "use", "needs", "kind", "pitchBuilding", "capacityPerHour", "goods", "cup", "good", "kiln", "tuition", "meals", "crew", "millTrade", "plant", "firm", "truck", "bus", "headless", "hardware", "dairyFarm", "clinic");
                 var x = new BusinessTypeDef { Id = UniqueId(t, p, types.ConvertAll(y => y.Id)), NameKey = String(Required(t, p, "nameKey"), p + ".nameKey") };
                 string era = String(Required(t, p, "era"), p + ".era");
                 x.Era = -1;
@@ -130,6 +130,36 @@ namespace Sim.Content
                     x.OpenHour = BoundedInt(t, p, "openHour", 0, 23);
                     x.CloseHour = BoundedInt(t, p, "closeHour", x.OpenHour + 1, 24);
                     x.Fee = Fixed.One;
+                    x.OwnPerDay = 0;
+                    types.Add(x);
+                    continue;
+                }
+                if (t["clinic"] != null)
+                {
+                    if (t["recipes"] != null || t["input"] != null || t["outputs"] != null || t["kind"] != null) throw new ContentException(p + ".clinic", "a clinic sees patients: no recipes, input, outputs or shop kind");
+                    string cp = p + ".clinic";
+                    JObject c = Object(t["clinic"], cp);
+                    OnlyFields(c, cp, "capacity", "reach", "fees", "usual", "share", "feeShift", "starShift", "feeStars");
+                    var fees = new List<long>();
+                    foreach (JToken v in NonEmptyArray(c, cp, "fees")) fees.Add(Money(v, cp + ".fees"));
+                    var shift = new List<Fixed>();
+                    foreach (JToken v in NonEmptyArray(c, cp, "feeShift")) shift.Add(Bounded(new JObject { ["v"] = v }, cp + ".feeShift", "v", "-1", "1"));
+                    var stars = new List<Fixed>();
+                    foreach (JToken v in NonEmptyArray(c, cp, "feeStars")) stars.Add(Bounded(new JObject { ["v"] = v }, cp + ".feeStars", "v", "-5", "5"));
+                    if (shift.Count != fees.Count || stars.Count != fees.Count) throw new ContentException(cp, "a shift and a star change for each fee");
+                    x.Clinic = new ClinicBusinessDef
+                    {
+                        Capacity = BoundedInt(c, cp, "capacity", 1, 10_000), Reach = BoundedInt(c, cp, "reach", 100, 10_000), Fees = fees.AsReadOnly(), Usual = BoundedInt(c, cp, "usual", 0, fees.Count - 1),
+                        Share = Bounded(c, cp, "share", "0", "1"), FeeShift = shift.AsReadOnly(), StarShift = Bounded(c, cp, "starShift", "0", "1"), FeeStars = stars.AsReadOnly(),
+                    };
+                    x.Input = -1;
+                    x.Outputs = new List<BusinessOutput>().AsReadOnly();
+                    x.GramsPerHour = 0;
+                    x.PowerPerKg = Fixed.Zero;
+                    x.RepairsShare = Bounded(t, p, "repairsShare", "0", "1");
+                    x.OpenHour = BoundedInt(t, p, "openHour", 0, 23);
+                    x.CloseHour = BoundedInt(t, p, "closeHour", x.OpenHour + 1, 24);
+                    x.Fee = Fixed.FromInt(x.Clinic.Usual); // the business's fee is the preset chosen
                     x.OwnPerDay = 0;
                     types.Add(x);
                     continue;

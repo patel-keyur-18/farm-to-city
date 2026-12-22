@@ -10650,6 +10650,8 @@
   "good.packed_milk": "Packed milk",
   "business.food_plant": "Food processing plant",
   "business.dairy_farm": "Dairy farm",
+  "business.private_clinic": "Private clinic",
+  "business.role.doctor": "doctor",
   "business.hardware_store": "Hardware store",
   "business.role.plant_head": "plant head",
   "business.role.herdsman": "herdsman",

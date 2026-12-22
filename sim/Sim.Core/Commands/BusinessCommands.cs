@@ -530,6 +530,7 @@ namespace Sim.Core.Commands
             Business.Business b = sim.State.Businesses?.Find(BusinessId);
             if (b == null || b.Status == BusinessStatus.Closed) return CommandResult.Reject(RejectReason.UnknownBusiness);
             if (b.Worker != WorkerKind.None) return CommandResult.Reject(RejectReason.AlreadyStaffed);
+            if (BusinessRules.TypeOf(sim, b).IsClinic) return CommandResult.Reject(RejectReason.InvalidArgument); // a doctor runs a clinic
             if (sim.State.People?.ManagerAt(b.Id) != null) return CommandResult.Reject(RejectReason.HasManager); // his to run: let him go first
             if (BusinessRules.RunByYouNow(sim) != null) return CommandResult.Reject(RejectReason.AlreadyRunOne); // your day has room for one (spec 030 §3.1)
             Farm.FarmSystem.Accrue(sim);
@@ -724,6 +725,20 @@ namespace Sim.Core.Commands
     }
 
     /// <summary>Sets a tuition centre's fee preset for the next enrolment (spec 028 §3.5): the pupils already in keep the fee they came at.</summary>
+    public sealed class SetClinicFee : TimedCommand
+    {
+        public long BusinessId { get; }
+        public int Preset { get; }
+
+        public SetClinicFee(long at, long businessId, int preset) : base(at)
+        {
+            BusinessId = businessId;
+            Preset = preset;
+        }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return PrivateClinicRules.SetFee(sim, BusinessId, Preset); }
+    }
+
     public sealed class SetTuitionFee : TimedCommand
     {
         public long BusinessId { get; }
