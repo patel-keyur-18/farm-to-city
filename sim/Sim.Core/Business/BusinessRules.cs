@@ -460,13 +460,10 @@ namespace Sim.Core.Business
             if (!Unlocked(sim, t)) return CommandResult.Reject(RejectReason.EraLocked);
             if (runYourself && t.Headless) return CommandResult.Reject(RejectReason.InvalidArgument); // it runs on its drivers (spec 039 G10)
             if (runYourself && RunByYouNow(sim) != null) return CommandResult.Reject(RejectReason.AlreadyRunOne); // your day has room for one (spec 030 §3.1)
-            if (t.Crew != null)
-            {
-                if (size < 0 || size >= t.Crew.Sizes.Count) return CommandResult.Reject(RejectReason.InvalidArgument);
+            if (t.Crew != null && (size < 0 || size >= t.Crew.Sizes.Count)) return CommandResult.Reject(RejectReason.InvalidArgument);
+            if (t.OneOnly)
                 foreach (Business other in sim.State.Businesses.Businesses)
                     if (other.Type == type && other.Status != BusinessStatus.Closed) return CommandResult.Reject(RejectReason.AlreadyHaveOne); // you enlarge it instead
-            }
-            if (t.IsHardware && HardwareRules.Of(sim) != null) return CommandResult.Reject(RejectReason.AlreadyHaveOne);
             RejectReason tooMany = ExitRules.Branch(sim, type, out Business first); // spec 028 §3.3: a second of a kind is a branch of the first, up to the most
             if (tooMany != RejectReason.None) return CommandResult.Reject(tooMany);
             if (pitch >= 0)

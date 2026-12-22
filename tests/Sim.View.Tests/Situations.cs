@@ -746,8 +746,33 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>A Town with a hardware store that has been open a day (spec 038 §3.6).</summary>
+        public static Simulation Hardware()
+        {
+            Simulation sim = ViewKit.NewGame(landUses: true, options: new SimOptions { DevCommandsEnabled = true });
+            for (int i = 0; i < 4; i++) Ok(sim, new DebugNextEra());
+            SetCash(sim, 5_000_000_00);
+            int tile = -1;
+            foreach (Tile t in sim.State.Land.Tiles)
+            {
+                Parcel p = sim.State.Land.Parcels[t.ParcelId];
+                if (!p.Owned || t.Terrain != Sim.Core.Definitions.Terrain.Farm || sim.State.Farm.CropOn(t.Id) != null) continue;
+                p.InPlan = true;
+                p.Zone = (int)Sim.Core.Town.Zone.Commercial;
+                if (Sim.Core.Business.BusinessRules.Place(sim, t.Id) == RejectReason.None) { tile = t.Id; break; }
+            }
+            Ok(sim, new FoundBusiness(T(sim), "hardware_store", tile, 500_000_00, false));
+            Sim.Core.Business.Business b = sim.State.Businesses.Businesses.Last();
+            Hire(sim);
+            sim.AdvanceTo(b.ReadyAt + 3600);
+            sim.AdvanceTo((T(sim) / 86_400 + 1) * 86_400 + 19 * 3600);
+            sim.DrainEvents();
+            return sim;
+        }
+
         public static IEnumerable<Simulation> All()
         {
+            yield return Hardware();
             yield return Firm();
             yield return Plant();
             yield return Tenders();

@@ -79,7 +79,7 @@ namespace Sim.View.Views
             {
                 BuildKindDef k = ConstructionRules.Def(sim)?.Kind(next.Project);
                 if (k != null) nextNote = Join(ctx, s.Get("home.materials", "bricks", ctx.Fmt.Integer(k.Bricks), "cement", ctx.Fmt.Integer(k.Cement),
-                    "timber", ctx.Fmt.Integer(k.Timber), "days", ctx.Fmt.Integer(k.MasonDays)), nextNote);
+                    "timber", ctx.Fmt.Integer(k.Timber), "days", ctx.Fmt.Integer(k.MasonDays)) + (k.Steel > 0 ? " " + s.Get("home.steel", "steel", BuildingSheet.Amount(ctx, 3, k.Steel)) : ""), nextNote);
             }
             else if (next.Bricks > 0)
                 nextNote = Join(ctx, q != null && q.KilnBricks > 0

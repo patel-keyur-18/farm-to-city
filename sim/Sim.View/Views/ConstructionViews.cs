@@ -15,22 +15,26 @@ namespace Sim.View.Views
     public static class BuildingSheet
     {
         public const string Kind = "Building";
-        public const int Bricks = 1, Cement = 2, Timber = 3, Masons = 4, Ready = 5, Status = 6, StockBricks = 7, StockCement = 8, StockTimber = 9, MasonsTown = 10, BuildersHomes = 11, FromKiln = 12;
+        public const int Bricks = 1, Cement = 2, Timber = 3, Masons = 4, Ready = 5, Status = 6, StockBricks = 7, StockCement = 8, StockTimber = 9, MasonsTown = 10, BuildersHomes = 11, FromKiln = 12, Steel = 13, StockSteel = 14, Store = 15;
         private const string Why = "build";
 
         public static string Good(ViewContext ctx, int g) { return ctx.Strings.Get("build.good." + g); }
 
-        /// <summary>An amount of a good: bricks, bags of cement, timber in cubic metres (the sim keeps tenths).</summary>
+        /// <summary>A good's name as a row's label: "Steel".</summary>
+        public static string GoodName(ViewContext ctx, int g) { string n = Good(ctx, g); return n.Substring(0, 1).ToUpperInvariant() + n.Substring(1); }
+
+        /// <summary>An amount of a good: bricks, bags of cement, timber in cubic metres (the sim keeps tenths), steel in kilos (grams).</summary>
         public static string Amount(ViewContext ctx, int g, long qty)
         {
             if (g < 2) return ctx.Strings.Get("build.amount." + g, "n", ctx.Fmt.Integer(qty));
+            if (g == 3) return ctx.Strings.Get("build.amount.3", "n", ctx.Fmt.Integer(qty / 1000));
             return ctx.Strings.Get("build.amount.2", "n", qty % 10 == 0 ? ctx.Fmt.Integer(qty / 10) : ctx.Fmt.Integer(qty / 10) + "." + (qty % 10));
         }
 
         /// <summary>An amount without its unit (the unit follows the other figure): "2,000 of 2,400 bricks".</summary>
         public static string Plain(ViewContext ctx, int g, long qty)
         {
-            return g < 2 ? ctx.Fmt.Integer(qty) : qty % 10 == 0 ? ctx.Fmt.Integer(qty / 10) : ctx.Fmt.Integer(qty / 10) + "." + (qty % 10);
+            return g == 3 ? ctx.Fmt.Integer(qty / 1000) : g < 2 ? ctx.Fmt.Integer(qty) : qty % 10 == 0 ? ctx.Fmt.Integer(qty / 10) : ctx.Fmt.Integer(qty / 10) + "." + (qty % 10);
         }
 
         private static string Name(ViewContext ctx, BuildProject p) { return ctx.Strings.Get("build.kind." + p.Kind); }
@@ -47,8 +51,11 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("build.status"), p.Working ? s.Get("build.building") : s.Get("build.waitingFor", "good", Good(ctx, missing)), Why, id + Status));
             if (p.Working) vm.Lines.Add(new LineVm(s.Get("build.materials"), s.Get("build.allIn"), Why, id + Bricks));
             else
-                for (int g = 0; g < 3; g++)
-                    vm.Lines.Add(new LineVm(Good(ctx, g).Substring(0, 1).ToUpperInvariant() + Good(ctx, g).Substring(1), s.Get("build.of", "got", Plain(ctx, g, ConstructionRules.Got(p, g)), "need", Amount(ctx, g, ConstructionRules.Need(sim, p, g))), Why, id + 1 + g));
+                for (int g = 0; g < ConstructionRules.Goods; g++)
+                {
+                    if (ConstructionRules.Need(sim, p, g) <= 0) continue; // only steel builds show steel
+                    vm.Lines.Add(new LineVm(GoodName(ctx, g), s.Get("build.of", "got", Plain(ctx, g, ConstructionRules.Got(p, g)), "need", Amount(ctx, g, ConstructionRules.Need(sim, p, g))), Why, id + (g == 3 ? Steel : 1 + g)));
+                }
             vm.Lines.Add(new LineVm(s.Get(p.Working ? "build.mastersAt" : "build.mastersKept"), p.Gang ? s.Get("build.gang") : s.Get("build.masonsN", "n", ctx.Fmt.Integer(p.Masons.Count)), Why, id + Masons));
             vm.Lines.Add(new LineVm(s.Get("build.readyIn"), s.Get("build.about", "time", ctx.Fmt.Duration(ConstructionRules.EstimateReady(sim, p))), Why, id + Ready));
             vm.Actions.Add(ActionVm.Open("materials", s.Get("build.materialsToday"), new SheetRequest(Kind, 0), s.Get("build.materialsDetail")));
@@ -76,11 +83,18 @@ namespace Sim.View.Views
             var vm = new SheetVm { Icon = "brick", Title = s.Get("build.title"), Subtitle = s.Get("build.subtitle") };
             if (!ConstructionRules.On(sim)) { vm.Subtitle = s.Get("build.notYet"); return vm; }
             vm.Lines.Add(LineVm.Header(s.Get("build.hdrTrader")));
-            for (int g = 0; g < 3; g++)
-                vm.Lines.Add(new LineVm(Good(ctx, g).Substring(0, 1).ToUpperInvariant() + Good(ctx, g).Substring(1),
-                    s.Get("build.left", "left", Plain(ctx, g, ConstructionRules.Left(sim, g)), "limit", Amount(ctx, g, ConstructionRules.Limit(sim, g))), Why, StockBricks + g));
+            for (int g = 0; g < ConstructionRules.Goods; g++)
+                vm.Lines.Add(new LineVm(GoodName(ctx, g),
+                    s.Get("build.left", "left", Plain(ctx, g, ConstructionRules.Left(sim, g)), "limit", Amount(ctx, g, ConstructionRules.Limit(sim, g))), Why, g == 3 ? StockSteel : StockBricks + g));
             long fromKiln = ConstructionRules.KilnToday(sim);
             if (fromKiln > 0) vm.Lines.Add(new LineVm(s.Get("build.fromKiln"), Plain(ctx, 0, fromKiln), Why, FromKiln));
+            if (HardwareRules.Working(sim) != null) // your store's day is added to the trader's (spec 038 §3.6)
+            {
+                vm.Lines.Add(LineVm.Header(s.Get("build.hdrStore")));
+                var adds = new List<string>();
+                for (int g = 0; g < ConstructionRules.Goods; g++) if (HardwareRules.Left(sim, g) > 0) adds.Add(Amount(ctx, g, HardwareRules.Left(sim, g)));
+                vm.Lines.Add(new LineVm(s.Get("build.store"), adds.Count == 0 ? s.Get("build.storeEmpty") : string.Join(" · ", adds), Why, Store) { Icon = "brick" });
+            }
             var kilns = KilnRules.Open(sim);
             if (kilns.Count > 0)
             {
@@ -138,7 +152,15 @@ namespace Sim.View.Views
                 vm.Rows.Add(new ConfirmRowVm(s.Get("build.cardKilnBricks", "n", ctx.Fmt.Integer(q.KilnBricks)), "− " + ctx.Fmt.Coins(q.KilnCost)));
                 vm.Rows.Add(new ConfirmRowVm(s.Get(q.KilnBricks == q.Bricks ? "build.cardKilnRest" : "build.cardKilnRestAll"), "− " + ctx.Fmt.Coins(q.Materials - q.KilnCost)));
             }
-            else vm.Rows.Add(new ConfirmRowVm(s.Get("build.cardMaterials"), "− " + ctx.Fmt.Coins(q.Materials)));
+            else vm.Rows.Add(new ConfirmRowVm(s.Get(q.Steel > 0 ? "build.cardMaterialsSteel" : "build.cardMaterials"), "− " + ctx.Fmt.Coins(q.Materials)));
+            if (q.StoreCost > 0) // your store's share of it, at its cost (ADR 0276 G18)
+            {
+                var got = new List<string>();
+                long value = 0;
+                for (int g = 0; g < ConstructionRules.Goods; g++)
+                    if (q.Store[g] > 0) { got.Add(Amount(ctx, g, q.Store[g])); value += ConstructionRules.Value(ConstructionRules.Def(ctx.Sim), g, q.Store[g]); }
+                vm.Rows.Add(new ConfirmRowVm(s.Get("build.cardStore", "goods", string.Join(", ", got), "saved", ctx.Fmt.Coins(Sim.Core.Market.MarketRules.Indexed(ctx.Sim, value) - q.StoreCost)), ""));
+            }
             vm.Rows.Add(new ConfirmRowVm(q.Firm ? s.Get("build.cardFirm", "days", ctx.Fmt.Integer(q.MasonDays)) : q.Gang ? s.Get("build.cardGang", "days", ctx.Fmt.Integer(q.MasonDays)) : s.Get("build.cardMasons", "days", ctx.Fmt.Integer(q.MasonDays), "n", ctx.Fmt.Integer(q.Masons.Count)), "− " + ctx.Fmt.Coins(q.MasonPay)));
             vm.Rows.Add(new ConfirmRowVm(s.Get(afterKey), ctx.Fmt.Coins(after), total: true));
         }
@@ -193,13 +215,19 @@ namespace Sim.View.Views
             long projectId = id / 100;
             BuildProject p = projectId == 0 ? null : sim.State.Township.Projects.Find(x => x.Id == projectId);
             WhyVm vm;
-            if (row >= BuildingSheet.StockBricks && row <= BuildingSheet.StockTimber)
+            if (row >= BuildingSheet.StockBricks && row <= BuildingSheet.StockTimber || row == BuildingSheet.StockSteel)
             {
-                int g = row - BuildingSheet.StockBricks;
+                int g = row == BuildingSheet.StockSteel ? 3 : row - BuildingSheet.StockBricks;
                 vm = New(ctx, "why.build.stock.title", BuildingSheet.Amount(ctx, g, ConstructionRules.Left(sim, g)));
                 Row(vm, ctx, "why.build.stock.limit", BuildingSheet.Amount(ctx, g, ConstructionRules.Limit(sim, g)));
                 Row(vm, ctx, "why.build.stock.taken", BuildingSheet.Amount(ctx, g, ConstructionRules.Limit(sim, g) - ConstructionRules.Left(sim, g)));
                 Text(vm, ctx, "why.build.stock.text", "hour", ctx.Fmt.Integer(d.RestockHour));
+                return vm;
+            }
+            if (row == BuildingSheet.Store)
+            {
+                vm = New(ctx, "why.build.store.title", ctx.Fmt.Percent(Sim.Core.Business.HardwareRules.Def(sim).CostShare));
+                Text(vm, ctx, "why.build.store.text");
                 return vm;
             }
             if (row == BuildingSheet.FromKiln)
@@ -228,8 +256,8 @@ namespace Sim.View.Views
             Sim.Core.Definitions.BuildKindDef k = d.Kind(p.Kind);
             switch (row)
             {
-                case BuildingSheet.Bricks: case BuildingSheet.Cement: case BuildingSheet.Timber:
-                    int g = row - 1;
+                case BuildingSheet.Bricks: case BuildingSheet.Cement: case BuildingSheet.Timber: case BuildingSheet.Steel:
+                    int g = row == BuildingSheet.Steel ? 3 : row - 1;
                     vm = New(ctx, "why.build.good.title", BuildingSheet.Amount(ctx, g, ConstructionRules.Need(sim, p, g)), "good", BuildingSheet.Good(ctx, g));
                     Row(vm, ctx, "why.build.good.got", BuildingSheet.Amount(ctx, g, ConstructionRules.Got(p, g)));
                     Row(vm, ctx, "why.build.good.limit", BuildingSheet.Amount(ctx, g, ConstructionRules.Limit(sim, g)));

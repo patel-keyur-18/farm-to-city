@@ -1818,6 +1818,22 @@
    "ppu": 1056
   },
   {
+   "w": 700,
+   "h": 570,
+   "pivotX": 0.53919,
+   "pivotY": 0.39372,
+   "name": "hardware_store_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 694,
+   "h": 570,
+   "pivotX": 0.54441,
+   "pivotY": 0.39347,
+   "name": "hardware_store_s",
+   "ppu": 1056
+  },
+  {
    "w": 664,
    "h": 422,
    "pivotX": 0.5,

@@ -290,6 +290,9 @@ namespace Sim.Core.Definitions
 
         public bool IsHardware { get { return Hardware != null; } }
 
+        /// <summary>You can own only one of it: a crewed business grows by enlarging (spec 038 §2) and the hardware store is one (ADR 0276).</summary>
+        public bool OneOnly { get { return Crew != null || IsHardware; } }
+
         /// <summary>The construction firm's numbers (spec 038 §3.4), or null.</summary>
         public FirmDef Firm { get; internal set; }
 

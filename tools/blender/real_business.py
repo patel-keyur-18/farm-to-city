@@ -1497,6 +1497,50 @@ def model_kirana(stage):
     return R.group(o, scale=R.BUILDING_SCALE * R.VILLAGE_SCALE)
 
 
+def model_hardware_store(stage):
+    """A building-materials shop: ochre walls under a tiled roof, a wide open front, a maroon name board with a sack; out front,
+    stacked cement bags, a brick stack, a bundle of steel rods and timber planks on two sleepers."""
+    rnd = random.Random(3161)
+    o = []
+    w, d, h, cy = 0.38, 0.20, 0.155, 0.075
+    yard(o, rnd, 0.56, 0.38, -0.12)
+    if stage == "building":
+        house_going_up(o, rnd, w, d, cy, -0.11)
+        return R.group(o, scale=R.BUILDING_SCALE * R.VILLAGE_SCALE)
+    tiled_house(o, rnd, w, d, h, cy, lime("hardwareOchre", 0xD9B36A), 0x7A2E24)
+    front = cy - d / 2 - 0.004
+    o.append(box("shopDark", (0.22, 0.008, 0.095), (-0.04, front + 0.001, 0.106), mat("hardwareInside", 0x2E2016, rough=1.0)))
+    for x in (-0.152, 0.072):
+        o.append(box("frontJamb", (0.008, 0.012, 0.098), (x, front - 0.002, 0.106), F.wood(0)))
+    o += F.plank_door("hardwareDoor", 0.135, front + 0.002, 0.08, 0.046, 0.10, 0x5E3A1E)
+    signboard(o, -0.02, front - 0.026, 0.03 + h + 0.001, 0.22, 0.028, 0x6E2A22, 0xE9C46A, "sack")
+    # cement bags, three courses
+    grey = mat("cementBag", 0xA9A79D, rough=1.0, grain=0.3, scale=300.0)
+    for row, n in enumerate((3, 2, 1)):
+        for i in range(n):
+            x = -0.20 + i * 0.047 + row * 0.0235
+            o.append(box("cementBag", (0.044, 0.03, 0.018), (x, -0.095, 0.012 + row * 0.019), grey, bevel=0.006))
+            o.append(box("bagBand", (0.012, 0.0305, 0.0182), (x, -0.095, 0.012 + row * 0.019), paint("bagBand", 0xB5402C)))
+    # a neat brick stack
+    b = R.Batch("hardwareBricks")
+    for k in range(4):
+        F.brick_wall(b, rnd, -0.052, -0.118 + k * 0.014, 0.018, -0.118 + k * 0.014, 0.004, 0.058, thick=0.012, course=0.0095, length=0.022)
+    o += b.objects()
+    # steel rods in a bundle, on two blocks
+    for x in (0.035, 0.105):
+        o.append(box("rodBlock", (0.012, 0.03, 0.014), (x, -0.105, 0.011), F.concrete(1), bevel=0.002))
+    for i in range(9):
+        dy, dz = (i % 3) * 0.0065, (i // 3) * 0.0058
+        o.append(F.rod("steelRod", (0.015, -0.112 + dy, 0.022 + dz), (0.205, -0.108 + dy, 0.022 + dz), 0.0026, steel(), segs=8))
+    # timber planks leaning on two sleepers
+    for x in (0.13, 0.19):
+        o.append(box("sleeper", (0.01, 0.06, 0.01), (x, -0.062, 0.009), F.wood(1)))
+    for i in range(4):
+        o.append(box("plank", (0.11, 0.012, 0.007), (0.165, -0.084 + i * 0.015, 0.018 + (i % 2) * 0.008), F.wood(2 if i % 2 else 1), bevel=0.001))
+    side_windows(o, w, d, cy, 0.11)
+    return R.group(o, scale=R.BUILDING_SCALE * R.VILLAGE_SCALE)
+
+
 # ---------------------------------------------------------------- the square: pitches and your shops
 
 def pitch_base(o, number=1):
@@ -1932,7 +1976,8 @@ def install(render, samples, animals, ground, farm):
         return lambda: R.refit(fn(), R.FACINGS["s"])
 
     for kind, fn in (("flour_mill", model_mill), ("bakery", model_bakery), ("dairy", model_dairy), ("brick_kiln", model_brick_kiln),
-                     ("tuition", model_tuition), ("restaurant", model_restaurant), ("kirana", model_kirana)):
+                     ("tuition", model_tuition), ("restaurant", model_restaurant), ("kirana", model_kirana),
+                     ("hardware_store", model_hardware_store)):
         sprites[kind + "_s"] = facing_s(lambda fn=fn: fn("done"))
         sprites[kind + "_building_s"] = facing_s(lambda fn=fn: fn("building"))
     sprites["veg_stall_s"] = lambda: model_veg_shed()
@@ -1976,7 +2021,7 @@ def install(render, samples, animals, ground, farm):
     sprites["bus_company_s"] = lambda: R.refit(model_truck_depot("done", True), R.FACINGS["s"])
     sprites["bus_company_building_s"] = lambda: R.refit(model_truck_depot("building", True), R.FACINGS["s"])
     sprites["house_for_sale_sign"] = lambda: model_for_sale_sign()
-    own = [n for n in sprites if n.startswith("rice_") or n.startswith("food_plant") or n.startswith("construction_firm") or n.startswith("truck_company") or n.startswith("bus_company") or n == "house_for_sale_sign"]
+    own = [n for n in sprites if n.startswith("rice_") or n.startswith("food_plant") or n.startswith("construction_firm") or n.startswith("truck_company") or n.startswith("bus_company") or n.startswith("hardware_store") or n == "house_for_sale_sign"]
     sprites["kiln_smoke"] = lambda: smoke("kilnSmoke", KILN_CHIMNEY, R.BUILDING_SCALE * R.MILL_SCALE,
                                           ((0.0, 0.026, 0.026), (0.008, 0.07, 0.036), (0.026, 0.118, 0.047), (0.054, 0.166, 0.056), (0.09, 0.206, 0.06)), 0.42, 190.0, 7)
     sprites["kitchen_smoke"] = lambda: smoke("kitchenSmoke", RESTAURANT_CHIMNEY, R.BUILDING_SCALE * R.VILLAGE_SCALE,
