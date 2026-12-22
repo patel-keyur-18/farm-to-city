@@ -1,6 +1,6 @@
 # ADR 0277: US-316 as built, the hardware store and steel
 
-Date: 2026-12-22. Status: proposed (awaiting the owner's review). Plan check: ADR 0276. Preview 45 (approved; the plan counts villages only).
+Date: 2026-12-22. Status: accepted (the owner approved the story, 2026-12-22). Plan check: ADR 0276. Preview 45 (approved; the plan counts villages only).
 
 ## As built
 
