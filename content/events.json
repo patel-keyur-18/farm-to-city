@@ -33,7 +33,7 @@
     "closeDays": 3,
     "closeShopsDemand": 0.3
   },
-  "flood": { "chance": 0.10, "reach": 3, "savings": 0.10, "crop": 0.20, "shutDays": 2, "plantDays": 2, "prepare": 0.5, "embankment": 0.25 },
+  "flood": { "chance": 0.10, "reach": 3, "savings": 0.10, "stock": 0.50, "crop": 0.20, "shutDays": 2, "plantDays": 2, "prepare": 0.5, "embankment": 0.25 },
   "recession": { "chance": 0.03, "cut": 0.08, "seasons": 2 },
   "events": [
     {

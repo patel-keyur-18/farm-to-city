@@ -53,10 +53,10 @@ namespace Sim.Content
 
             string flp = Join(root, "flood");
             JObject fl = Object(Required(o, root, "flood"), flp);
-            OnlyFields(fl, flp, "chance", "reach", "savings", "crop", "shutDays", "plantDays", "prepare", "embankment");
+            OnlyFields(fl, flp, "chance", "reach", "savings", "stock", "crop", "shutDays", "plantDays", "prepare", "embankment");
             var flood = new FloodDef
             {
-                Chance = Bounded(fl, flp, "chance", "0", "1"), Reach = BoundedInt(fl, flp, "reach", 1, 10), SavingsShare = Bounded(fl, flp, "savings", "0", "1"), CropShare = Bounded(fl, flp, "crop", "0", "1"),
+                Chance = Bounded(fl, flp, "chance", "0", "1"), Reach = BoundedInt(fl, flp, "reach", 1, 10), SavingsShare = Bounded(fl, flp, "savings", "0", "1"), CropShare = Bounded(fl, flp, "crop", "0", "1"), StockShare = Bounded(fl, flp, "stock", "0", "1"),
                 ShutDays = BoundedInt(fl, flp, "shutDays", 0, 30), PlantDays = BoundedInt(fl, flp, "plantDays", 0, 30), PrepareFactor = Bounded(fl, flp, "prepare", "0", "1"), EmbankmentFactor = Bounded(fl, flp, "embankment", "0", "1"),
             };
             string rcp = Join(root, "recession");

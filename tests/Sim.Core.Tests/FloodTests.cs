@@ -73,9 +73,9 @@ namespace Sim.Core.Tests
             Assert.That(dry.Savings, Is.EqualTo(100_000));
         }
 
-        // A business on the plain (the square's stall among them) loses its stock and shuts 2 days; with Prepare, half of each.
-        [TestCase(false, 0, 2)]
-        [TestCase(true, 48_500, 1)] // the morning's spoilage (3% of potato) comes first, then half
+        // A business on the plain (the square's stall among them) loses half its stock and shuts 2 days; with Prepare, half of each (ADR 0279).
+        [TestCase(false, 48_500, 2)] // the morning's spoilage (3% of potato) comes first, then half
+        [TestCase(true, 72_750, 1)] // prepared: a quarter
         public void BusinessesShutAndLoseStock(bool prepare, long stockLeft, int days)
         {
             Simulation sim = Uses.Town();

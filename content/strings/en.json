@@ -11372,7 +11372,7 @@
   "event.flood.why.0": "It is the Monsoon, and about one morning in ten the river rises. It reaches only the low ground within three acres of it, never your inherited fields.",
   "event.flood.choice.nothing": "Do nothing",
   "event.flood.button.nothing": "Do nothing",
-  "event.flood.hint.nothing": "Families lose a tenth of their savings, businesses their stock and {shut} days, fields a fifth of the crop",
+  "event.flood.hint.nothing": "Families lose a tenth of their savings, businesses half their stock and {shut} days, fields a fifth of the crop",
   "event.flood.choice.prepare": "Sandbag and carry goods up",
   "event.flood.button.prepare": "Prepare",
   "event.flood.hint.prepare": "Halves every loss",

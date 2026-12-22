@@ -123,6 +123,7 @@ namespace Sim.Core.Definitions
         public Fixed Chance { get; internal set; }
         public int Reach { get; internal set; }
         public Fixed SavingsShare { get; internal set; }
+        public Fixed StockShare { get; internal set; }
         public Fixed CropShare { get; internal set; }
         public int ShutDays { get; internal set; }
         public int PlantDays { get; internal set; }

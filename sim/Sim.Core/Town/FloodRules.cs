@@ -136,8 +136,8 @@ namespace Sim.Core.Town
                 {
                     if (b.Status != BusinessStatus.Open || b.TileId < 0 || !OnPlain(sim, b.TileId)) continue;
                     for (int g = 0; g < b.Stock.Length; g++)
-                        if (b.Stock[g] > 0) BusinessRules.Spoil(sim, b, g, factor.MulRatio(b.Stock[g], 1).RoundToLong());
-                    if (b.Yard > 0) KilnRules.Lose(sim, b, factor.MulRatio(b.Yard, 1).RoundToLong());
+                        if (b.Stock[g] > 0) BusinessRules.Spoil(sim, b, g, (factor * d.StockShare).MulRatio(b.Stock[g], 1).RoundToLong());
+                    if (b.Yard > 0) KilnRules.Lose(sim, b, (factor * d.StockShare).MulRatio(b.Yard, 1).RoundToLong());
                     long hours = factor.MulRatio(d.ShutDays * 24, 1).RoundToLong();
                     s.Effects.Add(new EventEffect { Kind = EventEffect.Shut, Code = EventEffect.ShutBusiness, Target = b.Id, Until = now + hours * 3600, Def = def });
                     businesses++;
