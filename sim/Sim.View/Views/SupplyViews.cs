@@ -20,7 +20,7 @@ namespace Sim.View.Views
         public static bool Applies(ViewContext ctx, Business b)
         {
             BusinessTypeDef t = BusinessRules.TypeOf(ctx.Sim, b);
-            if (b.Status == BusinessStatus.Closed || t.IsKiln || t.IsTuition || t.IsMillTrade || t.IsPlant || t.IsFirm || t.Headless) return false; // the rice and oil mill has its own grain settings
+            if (b.Status == BusinessStatus.Closed || t.IsKiln || t.IsTuition || t.IsMillTrade || t.IsPlant || t.IsFirm || t.IsDairyFarm || t.Headless) return false; // the rice and oil mill has its own grain settings
             return SupplyRules.Counted(ctx.Sim, b).Count > 0;
         }
 

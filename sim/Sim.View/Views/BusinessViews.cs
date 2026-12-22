@@ -47,10 +47,17 @@ namespace Sim.View.Views
         public static long GoodId(long owner, int good) { return owner * 1000 + good; }
 
         /// <summary>The plan's id for a *Why?*: the type, whether you run it, whether it borrows.</summary>
-        public static long PlanId(int type, bool self, bool loan = false, int size = 0) { return (size * 1000L + type) * 4 + (self ? 1 : 0) + (loan ? 2 : 0); }
+        public static long PlanId(int type, bool self, bool loan = false, int size = 0, int animal = -1) { return ((animal + 1) * 1_000_000L + size * 1000L + type) * 4 + (self ? 1 : 0) + (loan ? 2 : 0); }
 
         /// <summary>A plan's sheet argument: "hire" or "self", then ":s1" for a crewed business's size, then ":loan" when it takes a business loan.</summary>
-        public static string PlanArg(bool self, bool loan, int size = 0) { return (self ? "self" : "hire") + (size > 0 ? ":s" + size : "") + (loan ? ":loan" : ""); }
+        public static string PlanArg(bool self, bool loan, int size = 0, int animal = -1) { return (self ? "self" : "hire") + (size > 0 ? ":s" + size : "") + (animal >= 0 ? ":a" + animal : "") + (loan ? ":loan" : ""); }
+
+        /// <summary>The dairy farm's animal a plan's argument names, or −1.</summary>
+        public static int Animal(string arg)
+        {
+            int at = arg == null ? -1 : arg.IndexOf(":a", System.StringComparison.Ordinal);
+            return at >= 0 && at + 2 < arg.Length && char.IsDigit(arg[at + 2]) ? arg[at + 2] - '0' : -1;
+        }
 
         /// <summary>The size a plan's argument names (0 when none).</summary>
         public static int Size(string arg)
@@ -121,6 +128,7 @@ namespace Sim.View.Views
             if (t.IsFirm) return FirmSheets.Research(ctx, vm, t, type); // the same shape: sizes are rows with their own buttons (Preview 11)
             if (t.IsMillTrade) return MillSheets.Research(ctx, vm, t, type); // its sizes are rows with their own buttons: no bottom button (Preview 9)
             if (t.IsPlant) return PlantSheets.Research(ctx, vm, t, type); // the food plant: the same shape (Preview 37)
+            if (t.IsDairyFarm) return DairyFarmSheets.Research(ctx, vm, t, type); // a row for each herd (Preview 47)
             if (t.IsShop) ShopResearch.Add(ctx, vm, t, type); // spec 017: who buys, the rivals, your share
             else if (t.ByRecipe) AddRecipeResearch(ctx, vm, t, type);
             else if (t.IsKiln) KilnSheet.AddResearch(ctx, vm, t, type);
@@ -203,7 +211,7 @@ namespace Sim.View.Views
     /// </summary>
     public static class BusinessPlanSheet
     {
-        public static SheetVm Build(ViewContext ctx, int type, bool self, bool loan = false, int size = 0)
+        public static SheetVm Build(ViewContext ctx, int type, bool self, bool loan = false, int size = 0, int animal = -1)
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
@@ -211,31 +219,32 @@ namespace Sim.View.Views
             if (runBlocked != null) self = false;
             BusinessTypeDef t = BusinessRules.Defs(sim).Types[type];
             long borrow = BusinessWords.LoanFor(sim, t, loan);
-            BusinessRules.Projection p = BusinessRules.Projected(sim, t, self, BusinessRules.DefaultOwnPerDay(sim, t), t.Fee, borrow, null, -1, -1, size);
-            long id = BusinessWords.PlanId(type, self, loan, size);
+            BusinessRules.Projection p = t.IsDairyFarm ? DairyFarmRules.Projected(sim, t, self, borrow, size, animal) : BusinessRules.Projected(sim, t, self, BusinessRules.DefaultOwnPerDay(sim, t), t.Fee, borrow, null, -1, -1, size);
+            long id = BusinessWords.PlanId(type, self, loan, size, animal);
             var vm = new SheetVm { Icon = t.Id, Title = s.Get("plan.title", "name", t.Crew != null ? MillSheets.SizeName(ctx, size).ToLowerInvariant() + " " + BusinessWords.InSentence(ctx, t) : BusinessWords.InSentence(ctx, t)), Subtitle = s.Get("plan.subtitle") };
             var who = new LineVm(s.Get("plan.who"), s.Get(self ? "plan.whoYou" : "plan.whoHire", "role", s.Get("business.role." + t.Worker)));
             who.Action = runBlocked != null
-                ? new ActionVm("who", s.Get("plan.change"), null, ActionKind.Open, false, runBlocked, null, new SheetRequest("BusinessPlan", type, BusinessWords.PlanArg(true, loan, size)))
-                : ActionVm.Open("who", s.Get("plan.change"), new SheetRequest("BusinessPlan", type, BusinessWords.PlanArg(!self, loan, size)));
+                ? new ActionVm("who", s.Get("plan.change"), null, ActionKind.Open, false, runBlocked, null, new SheetRequest("BusinessPlan", type, BusinessWords.PlanArg(true, loan, size, animal)))
+                : ActionVm.Open("who", s.Get("plan.change"), new SheetRequest("BusinessPlan", type, BusinessWords.PlanArg(!self, loan, size, animal)));
             if (!t.Headless) vm.Lines.Add(who); // the truck company has no head and cannot be run by you (spec 039 G10)
             // How it's paid for (§3.8): your cash, or a co-op bank business loan for 60% of the building and equipment.
             var funding = new LineVm(s.Get("plan.funding"), loan ? s.Get("plan.fundingLoan", "amount", ctx.Fmt.Coins(borrow)) : s.Get("plan.fundingCash"), "planLoan", id);
             string refused = loan ? null : LoanRefused(ctx, t);
             funding.Action = new ActionVm("funding", s.Get("plan.change"), null, ActionKind.Open, refused == null, refused, null,
-                new SheetRequest("BusinessPlan", type, BusinessWords.PlanArg(self, !loan, size)));
+                new SheetRequest("BusinessPlan", type, BusinessWords.PlanArg(self, !loan, size, animal)));
             vm.Lines.Add(funding);
             vm.Lines.Add(LineVm.Header(s.Get(BusinessWords.Key(ctx, "plan.season", t))));
-            if (!t.ByRecipe && !t.IsShop && !t.IsKiln && !t.IsTuition && !t.IsFirm && !t.IsPlant && !t.Headless && !t.IsHardware) vm.Lines.Add(new LineVm(s.Get("plan.fees"), ctx.Fmt.Coins(p.Fees), "planFees", id));
+            if (!t.ByRecipe && !t.IsShop && !t.IsKiln && !t.IsTuition && !t.IsFirm && !t.IsPlant && !t.Headless && !t.IsHardware && !t.IsDairyFarm) vm.Lines.Add(new LineVm(s.Get("plan.fees"), ctx.Fmt.Coins(p.Fees), "planFees", id));
             if (t.IsFirm)
             {
                 vm.Lines.Add(new LineVm(s.Get("plan.firmBuilders", "days", ctx.Fmt.Integer(p.OwnGrams)), ctx.Fmt.Coins(FirmRules.Rate(sim, t.Firm, FirmState.Builders, p.OwnGrams)), FirmSheets.Why, type * 100L + FirmSheets.RateBuilders));
                 vm.Lines.Add(new LineVm(s.Get("plan.firmOutside", "days", ctx.Fmt.Integer(p.AreaGrams)), ctx.Fmt.Coins(FirmRules.Rate(sim, t.Firm, FirmState.Outside, p.AreaGrams)), FirmSheets.Why, type * 100L + FirmSheets.RateOutside));
             }
-            else vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.sales", t)), ctx.Fmt.Coins(p.Sales), "planSales", id));
-            if (!t.IsKiln && !t.IsTuition && !t.IsFirm && !t.Headless) vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.wheat", t), "kg", t.TakesMilk ? ctx.Fmt.Litres(BusinessRules.DefaultOwnPerDay(sim, t)) : ctx.Fmt.Kg(t.OwnPerDay)),
+            else if (!t.IsDairyFarm) vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.sales", t)), ctx.Fmt.Coins(p.Sales), "planSales", id));
+            if (t.IsDairyFarm) DairyFarmSheets.AddPlanLines(ctx, vm, p, id);
+            if (!t.IsKiln && !t.IsTuition && !t.IsFirm && !t.Headless && !t.IsDairyFarm) vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.wheat", t), "kg", t.TakesMilk ? ctx.Fmt.Litres(BusinessRules.DefaultOwnPerDay(sim, t)) : ctx.Fmt.Kg(t.OwnPerDay)),
                 "−" + ctx.Fmt.Coins(p.Wheat), "planWheat", id));
-            if (!t.IsFirm && !t.IsHardware && (!t.IsShop || p.Power > 0)) vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.power", t)), "−" + ctx.Fmt.Coins(p.Power), "planPower", id));
+            if (!t.IsFirm && !t.IsHardware && !t.IsDairyFarm && (!t.IsShop || p.Power > 0)) vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.power", t)), "−" + ctx.Fmt.Coins(p.Power), "planPower", id));
             if (!t.IsShop || p.Repairs > 0) vm.Lines.Add(new LineVm(s.Get("plan.repairs"), "−" + ctx.Fmt.Coins(p.Repairs), "planRepairs", id)); // a handcart needs none
             vm.Lines.Add(new LineVm(s.Get("plan.depreciation"), "−" + ctx.Fmt.Coins(p.Depreciation), "planDepreciation", id));
             if (!self && !t.Headless) vm.Lines.Add(new LineVm(s.Get("plan.wage", "role", s.Get("business.role." + t.Worker)), "−" + ctx.Fmt.Coins(t.Crew != null ? BusinessRules.Wage(sim, t) : p.Wage), "planWage", id));
@@ -259,7 +268,7 @@ namespace Sim.View.Views
             if (t.IsMillTrade || t.IsPlant) vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.grainNote", t)), s.Get("plan.grainNoteValue")));
             bool can = sim.State.Ledger.CanAfford(cash);
             vm.Actions.Add(new ActionVm("place", s.Get(BusinessWords.Key(ctx, "plan.place", t)), s.Get("plan.placeDetail", "cash", ctx.Fmt.Coins(cash)), ActionKind.Open, can,
-                can ? null : s.Get("plan.short", "cash", ctx.Fmt.Coins(cash)), null, new SheetRequest(t.IsShop ? ShopPlaceSheet.Kind : "BusinessPlacement", type, BusinessWords.PlanArg(self, loan, size))));
+                can ? null : s.Get("plan.short", "cash", ctx.Fmt.Coins(cash)), null, new SheetRequest(t.IsShop ? ShopPlaceSheet.Kind : "BusinessPlacement", type, BusinessWords.PlanArg(self, loan, size, animal))));
             return vm;
         }
 
@@ -344,17 +353,17 @@ namespace Sim.View.Views
         }
 
         /// <summary>Build here: founds the business with the plan's cash put in, and its business loan if the plan takes one.</summary>
-        public static ActionVm Confirm(ViewContext ctx, int tileId, int type, bool self, bool loan = false, int size = 0)
+        public static ActionVm Confirm(ViewContext ctx, int tileId, int type, bool self, bool loan = false, int size = 0, int animal = -1)
         {
             Simulation sim = ctx.Sim;
             BusinessTypeDef t = BusinessRules.Defs(sim).Types[type];
             BusinessDefs d = BusinessRules.Defs(sim);
             long borrow = BusinessWords.LoanFor(sim, t, loan);
-            long capital = BusinessRules.Projected(sim, t, self, BusinessRules.DefaultOwnPerDay(sim, t, tileId), t.Fee, borrow, null, -1, tileId, size).CashNeeded - borrow;
+            long capital = (t.IsDairyFarm ? DairyFarmRules.Projected(sim, t, self, borrow, size, animal) : BusinessRules.Projected(sim, t, self, BusinessRules.DefaultOwnPerDay(sim, t, tileId), t.Fee, borrow, null, -1, tileId, size)).CashNeeded - borrow;
             string id = t.Id, lender = d.LenderId;
             int term = d.TermSeasons;
             return ActionVm.Checked(ctx, "buildHere", ctx.Strings.Get("action.buildHere"), ctx.Fmt.Coins(capital), ActionKind.Primary,
-                at => new FoundBusiness(at, id, tileId, capital, self, loan ? new Financing(lender, borrow, term) : null, -1, size));
+                at => new FoundBusiness(at, id, tileId, capital, self, loan ? new Financing(lender, borrow, term) : null, -1, size, animal));
         }
     }
 
@@ -415,6 +424,7 @@ namespace Sim.View.Views
             else if (t.IsTuition) TuitionSheet.AddToday(ctx, vm, b, t);
             else if (t.IsMillTrade) MillSheets.AddToday(ctx, vm, b, t);
             else if (t.IsPlant) PlantSheets.AddToday(ctx, vm, b, t);
+            else if (t.IsDairyFarm) DairyFarmSheets.AddToday(ctx, vm, b, t);
             else if (t.IsFirm) FirmSheets.AddToday(ctx, vm, b, t);
             else if (t.IsTruck) TruckSheets.AddToday(ctx, vm, b, t);
             else if (t.IsBus) BusSheets.AddToday(ctx, vm, b, t);
@@ -572,6 +582,7 @@ namespace Sim.View.Views
             if (t.IsBus) { BusSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); return; } // its roads, fare and fleet
             if (t.IsFirm) { FirmSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); return; } // no daily choices: its work comes by itself
             if (t.IsPlant) { PlantSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); return; } // its lines are on the Today tab; here only its size
+            if (t.IsDairyFarm) { AddCash(ctx, vm, b, t); return; } // its sheds are added on the Today tab
             if (t.IsMillTrade) { MillSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); return; } // its day is fixed (8 to 18): the choices are its split, grain, fee and size
             int hi = 0;
             for (int i = 0; i < HourPresets.Length; i++) if (HourPresets[i][0] == b.OpenHour && HourPresets[i][1] == b.CloseHour) hi = i;

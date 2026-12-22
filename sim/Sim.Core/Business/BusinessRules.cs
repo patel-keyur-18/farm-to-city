@@ -116,7 +116,7 @@ namespace Sim.Core.Business
         /// <summary>The plan's season, line by line (§3.3), for the plan screen and its *Why?*s.</summary>
         public sealed class Projection
         {
-            public long AreaGrams, OwnGrams, Fees, Sales, Wheat, Power, Repairs, Depreciation, Wage, Rent, Haulage, Interest, Loan, Revenue, Costs, Profit, Cost, CashNeeded;
+            public long AreaGrams, OwnGrams, Fees, Sales, Wheat, Dung, Vet, Power, Repairs, Depreciation, Wage, Rent, Haulage, Interest, Loan, Revenue, Costs, Profit, Cost, CashNeeded;
 
             /// <summary>The costs a season with no work still brings (the kiln's Monsoon: wage, repairs, wear and interest, US-243), or 0.</summary>
             public long Off;
@@ -1260,7 +1260,7 @@ namespace Sim.Core.Business
                     taken[k] += q;
                     room -= q;
                     long f = TakeMilk(sim, b, good, price, System.Math.Min(room, farmed[k]));
-                    if (f > 0) DairyFarmRules.Sell(sim, farm, Money.Value(f, price, 1000));
+                    if (f > 0) { DairyFarmRules.Sell(sim, farm, Money.Value(f, price, 1000)); farm.Dairy.YoursMl += f; }
                     farmed[k] -= f;
                     room -= f;
                 }

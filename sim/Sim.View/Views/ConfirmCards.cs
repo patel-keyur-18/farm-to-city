@@ -171,8 +171,10 @@ namespace Sim.View.Views
             {
                 if (Sim.Core.Business.TruckRules.Of(sim)?.Id == enlarge.BusinessId) TruckSheets.BuyCard(ctx, vm, sim, after, enlarge);
                 else if (Sim.Core.Business.BusRules.Of(sim)?.Id == enlarge.BusinessId) BusSheets.BuyCard(ctx, vm, sim, after, enlarge);
+                else if (sim.State.Businesses.Find(enlarge.BusinessId) is Sim.Core.Business.Business herd && herd.Dairy != null) DairyFarmSheets.EnlargeCard(ctx, vm, after, enlarge, herd, Sim.Core.Business.BusinessRules.TypeOf(sim, herd));
                 else MillSheets.EnlargeCard(ctx, vm, sim, after, enlarge);
             }
+            else if (c is FoundBusiness herdNew && herdNew.Animal >= 0) DairyFarmSheets.FoundCard(ctx, vm, after, herdNew, sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(herdNew.TypeId)]);
             else if (c is BuildToSell sell) BuildToSellSheets.Card(ctx, vm, sim, after, sell);
             else if (c is BuyTownBond buyBond) YourBondSheet.BuyCard(ctx, vm, sim, after, buyBond); // spec 040 §3.7, Preview 32
             else if (c is SellTownBond sellBond) YourBondSheet.SellCard(ctx, vm, sim, after, sellBond);

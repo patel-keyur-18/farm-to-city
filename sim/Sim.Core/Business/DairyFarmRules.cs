@@ -78,6 +78,7 @@ namespace Sim.Core.Business
             DairyFarmState s = b.Dairy;
             s.MilkMl = 0;
             s.DungGrams = 0;
+            s.YoursMl = s.MilkAmount = s.DungAmount = s.FeedAmount = 0;
             if (!BusinessRules.Staffed(sim, b) || !CrewRules.Paid(sim, b)) return milk;
             long now = sim.State.Clock.SimTime, animals = (long)s.Sheds.Count * PerShed(t), want = 0;
             string reference = "business:" + b.Id;
@@ -85,6 +86,7 @@ namespace Sim.Core.Business
                 Spend(sim, b, Account.VetAndBreeding, "ledger.vaccine", animals * VetPerAnimal(sim));
             foreach (int kind in s.Sheds) want += PerShed(t) * FeedCost(sim, kind);
             long paid = Spend(sim, b, Account.AnimalFeed, "ledger.greenFodder", want);
+            s.FeedAmount = paid;
             s.Fed = want <= 0 ? Fixed.One : Fixed.FromRatio(paid, want);
             if (EventRules.Shut(sim, b)) return milk;
 
@@ -98,6 +100,7 @@ namespace Sim.Core.Business
                 s.DungGrams += PerShed(t) * DungGramsPerAnimal(sim, kind);
             }
             long dung = Money.Value(s.DungGrams, MarketRules.RegionalPrice(sim, sim.Config.Game.Livestock.Compost), 1000);
+            s.DungAmount = dung;
             if (dung > 0) b.Ledger.Post(now, sim.AccrualPeriod, "ledger.sales", reference, new Posting(Account.Cash, dung), new Posting(Account.Sales, -dung));
             return milk;
         }
@@ -115,6 +118,7 @@ namespace Sim.Core.Business
         /// <summary>Milk sold (to your buyer or the co-op) at the co-op's price, into the farm's books.</summary>
         internal static void Sell(Simulation sim, Business b, long value)
         {
+            b.Dairy.MilkAmount += value;
             if (value > 0) b.Ledger.Post(sim.State.Clock.SimTime, sim.AccrualPeriod, "ledger.milk", "business:" + b.Id, new Posting(Account.Cash, value), new Posting(Account.MilkSales, -value));
         }
 
@@ -138,7 +142,7 @@ namespace Sim.Core.Business
             long revenue = milk + dung, costs = feed + repairs + depreciation + wage + interest;
             return new BusinessRules.Projection
             {
-                Sales = revenue, Wheat = feed, Repairs = repairs, Depreciation = depreciation, Wage = wage, Interest = interest, Loan = loan,
+                Sales = milk, Dung = dung, Vet = animals * VetPerAnimal(sim), Wheat = feed - animals * VetPerAnimal(sim), Repairs = repairs, Depreciation = depreciation, Wage = wage, Interest = interest, Loan = loan,
                 Revenue = revenue, Costs = costs, Profit = revenue - costs, Cost = cost + shedsCost,
                 CashNeeded = cost + shedsCost + wage + animals * FeedCost(sim, kind), // the first morning's feed comes before its milk money
             };

@@ -19,6 +19,12 @@ namespace Sim.Core.Business
 
         public long MilkMl { get; internal set; }
         public long DungGrams { get; internal set; }
+
+        /// <summary>The morning's milk your own businesses took, and what the milk, dung and feed came to.</summary>
+        public long YoursMl { get; internal set; }
+        public long MilkAmount { get; internal set; }
+        public long DungAmount { get; internal set; }
+        public long FeedAmount { get; internal set; }
         public Fixed Fed { get; internal set; } = Fixed.One;
 
         internal DairyFarmState Clone()
@@ -35,6 +41,10 @@ namespace Sim.Core.Business
             h.WriteInt(NextAnimal);
             h.WriteLong(MilkMl);
             h.WriteLong(DungGrams);
+            h.WriteLong(YoursMl);
+            h.WriteLong(MilkAmount);
+            h.WriteLong(DungAmount);
+            h.WriteLong(FeedAmount);
             h.WriteFixed(Fed);
         }
 
@@ -46,6 +56,10 @@ namespace Sim.Core.Business
             s.NextAnimal = r.ReadInt();
             s.MilkMl = r.ReadLong();
             s.DungGrams = r.ReadLong();
+            s.YoursMl = r.ReadLong();
+            s.MilkAmount = r.ReadLong();
+            s.DungAmount = r.ReadLong();
+            s.FeedAmount = r.ReadLong();
             s.Fed = r.ReadFixed();
             return s;
         }

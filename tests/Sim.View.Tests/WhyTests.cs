@@ -65,6 +65,7 @@ namespace Sim.View.Tests
                     yield return Named("business customers " + b.Id, BusinessSheet.Build(ctx, b.Id, ShopSheet.Customers));
                     yield return Named("business orders " + b.Id, BusinessSheet.Build(ctx, b.Id, InvoiceSheet.Tab));
                     yield return Named("business supply " + b.Id, BusinessSheet.Build(ctx, b.Id, SupplySheet.Tab)); // spec 030 §3.4, §3.5 (AC-17)
+                    if (b.Dairy != null) yield return Named("add shed " + b.Id, DairyFarmSheets.AddShed(ctx, b.Id)); // US-320, Preview 47
                     if (Sim.Core.Business.SupplyRules.HasMode(sim, Sim.Core.Business.BusinessRules.TypeOf(sim, b)))
                         foreach (int g in Sim.Core.Business.SupplyRules.CappedInputs(sim, Sim.Core.Business.BusinessRules.TypeOf(sim, b)))
                             yield return Named("business cap " + b.Id + " " + g, SupplySheet.Cap(ctx, b.Id, BusinessWords.GoodId(b.Id, g).ToString(System.Globalization.CultureInfo.InvariantCulture)));

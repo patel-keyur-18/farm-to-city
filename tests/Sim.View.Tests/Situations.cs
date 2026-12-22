@@ -785,8 +785,31 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>A dairy farm of one shed of cows with its herdsman, after a morning's milking (US-320).</summary>
+        public static Simulation DairyFarm()
+        {
+            Simulation sim = ViewKit.NewGame(landUses: true, options: new SimOptions { DevCommandsEnabled = true });
+            for (int i = 0; i < 4; i++) Ok(sim, new DebugNextEra());
+            SetCash(sim, 50_000_000_00L);
+            int tile = -1;
+            foreach (Tile t in sim.State.Land.Tiles)
+            {
+                Parcel p = sim.State.Land.Parcels[t.ParcelId];
+                if (p.Owned && t.Terrain == Sim.Core.Definitions.Terrain.Farm && sim.State.Farm.CropOn(t.Id) == null && Sim.Core.Business.BusinessRules.Place(sim, t.Id) == RejectReason.None) { tile = t.Id; break; }
+            }
+            int cow = sim.Config.Game.Livestock.Animals.ToList().FindIndex(a => a.Id == "cow");
+            Ok(sim, new FoundBusiness(T(sim), "dairy_farm", tile, 4_000_000_00L, false, animal: cow));
+            Sim.Core.Business.Business b = sim.State.Businesses.Businesses.Last();
+            int steady = sim.Config.Game.People.IndexOfTrait("steady");
+            var head = new Sim.Core.People.Applicant { Id = sim.State.People.NextApplicantId++, Skill = 50, Trait1 = steady, Trait2 = steady, Place = b.Id };
+            Sim.Core.People.HiringRules.HireWorker(sim, head, Sim.Core.People.HiringRules.OfferWage(sim, head, Sim.Core.People.OfferLevel.Asked), 0);
+            sim.AdvanceTo(b.ReadyAt + 2 * 86_400);
+            return sim;
+        }
+
         public static IEnumerable<Simulation> All()
         {
+            yield return DairyFarm();
             yield return Flood();
             yield return Hardware();
             yield return Firm();
