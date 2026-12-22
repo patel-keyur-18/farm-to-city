@@ -1606,7 +1606,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 47 · 3–9 Feb 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** In progress (US-316, US-318 done 2026-12-22)
+- **Status:** In progress (US-316, US-318, US-320 done 2026-12-22)
 - **Branch:** `sprint/47-hardware-clinic-floods-hotel-dairy` (from `main` after PR #60)
 - **Goal:** The hardware store (US-316); the private clinic (US-317); river floods, the embankment and recession (US-318); the hotel and tourism (US-319); the dairy farm and the third shed (US-320).
 - **Points:** 24 (US-316 re-pointed from 3 to 4 by spec 038)
@@ -1620,7 +1620,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | US-317 | The private clinic | [F12.8](features/F12.8-town-businesses.md) | 5 | Should | To do |
 | US-318 | River floods, the embankment, recession | [F16.1](features/F16.1-event-engine.md) | 5 | Should | Done |
 | US-319 | The hotel and tourism promotion | [F12.8](features/F12.8-town-businesses.md) | 5 | Should | To do |
-| US-320 | The dairy farm and the third shed | [F13.1](features/F13.1-livestock.md) | 5 | Should | To do |
+| US-320 | The dairy farm and the third shed | [F13.1](features/F13.1-livestock.md) | 5 | Should | Done |
 
 **Sprint end checklist**
 
