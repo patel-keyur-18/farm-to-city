@@ -118,6 +118,7 @@ namespace Sim.Core.Business
                 total += q;
             }
             if (town != null && total > 0) ConstructionRules.KilnDelivered(sim, total);
+            HardwareRules.KilnLeftovers(sim);
         }
 
         /// <summary>Bricks in the yards in all.</summary>
@@ -140,6 +141,22 @@ namespace Sim.Core.Business
                 bricks -= q;
             }
             return cost;
+        }
+
+        /// <summary>Your hardware store takes leftover bricks from the yards for <paramref name="amount"/> in all (ADR 0276 G21), the yards in id order.</summary>
+        internal static void SellToStore(Simulation sim, long bricks, long amount)
+        {
+            long left = bricks, paid = 0;
+            foreach (Business b in Open(sim))
+            {
+                long q = System.Math.Min(left, b.Yard);
+                if (q <= 0) continue;
+                left -= q;
+                long share = left <= 0 ? amount - paid : (long)((System.Numerics.BigInteger)amount * q / bricks);
+                paid += share;
+                Sell(sim, b, q, share);
+                b.KilnSold += q;
+            }
         }
 
         /// <summary>Your own build takes bricks from the yards at what they cost: the kilns sell them to you at cost (no profit, no loss).</summary>

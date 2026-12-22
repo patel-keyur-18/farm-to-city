@@ -210,10 +210,10 @@ namespace Sim.Content
             OnlyFields(j, p, "daily", "price", "masonDay", "gangPrice", "gangHours", "maxMasons", "restockHour", "masonShare", "saleMargin", "kinds");
             string dp = Join(p, "daily");
             JObject d = Object(Required(j, p, "daily"), dp);
-            OnlyFields(d, dp, "bricks", "cement", "timber");
+            OnlyFields(d, dp, "bricks", "cement", "timber", "steel");
             string pp = Join(p, "price");
             JObject pr = Object(Required(j, p, "price"), pp);
-            OnlyFields(pr, pp, "brick", "cement", "timber");
+            OnlyFields(pr, pp, "brick", "cement", "timber", "steel");
             var kinds = new System.Collections.Generic.List<BuildKindDef>();
             string kp = Join(p, "kinds");
             var ka = Array(Required(j, p, "kinds"), kp);
@@ -221,7 +221,7 @@ namespace Sim.Content
             {
                 string ip = Join(kp, i.ToString());
                 JObject k = Object(ka[i], ip);
-                OnlyFields(k, ip, "id", "work", "bricks", "cement", "timber", "masonDays", "hours", "hoursPerUnit");
+                OnlyFields(k, ip, "id", "work", "bricks", "cement", "timber", "steel", "masonDays", "hours", "hoursPerUnit");
                 string work = k["work"] == null ? null : String(k["work"], Join(ip, "work"));
                 if (work != null)
                 {
@@ -232,14 +232,14 @@ namespace Sim.Content
                 kinds.Add(new BuildKindDef
                 {
                     Id = String(Required(k, ip, "id"), Join(ip, "id")), Work = work, Bricks = BoundedInt(k, ip, "bricks", 0, 100000), Cement = BoundedInt(k, ip, "cement", 0, 10000),
-                    Timber = BoundedInt(k, ip, "timber", 0, 10000), MasonDays = BoundedInt(k, ip, "masonDays", 1, 1000), Hours = BoundedInt(k, ip, "hours", 1, 24 * 30),
+                    Timber = BoundedInt(k, ip, "timber", 0, 10000), Steel = k["steel"] == null ? 0 : BoundedInt(k, ip, "steel", 0, 10000) * 1000L, MasonDays = BoundedInt(k, ip, "masonDays", 1, 1000), Hours = BoundedInt(k, ip, "hours", 1, 24 * 30),
                     HoursPerUnit = k["hoursPerUnit"] == null ? 0 : BoundedInt(k, ip, "hoursPerUnit", 1, 24 * 30),
                 });
             }
             return new ConstructionDef
             {
-                DailyBricks = BoundedInt(d, dp, "bricks", 1, 1000000), DailyCement = BoundedInt(d, dp, "cement", 1, 100000), DailyTimber = BoundedInt(d, dp, "timber", 1, 100000),
-                BrickPrice = Money(Required(pr, pp, "brick"), Join(pp, "brick")), CementPrice = Money(Required(pr, pp, "cement"), Join(pp, "cement")), TimberPrice = Money(Required(pr, pp, "timber"), Join(pp, "timber")),
+                DailyBricks = BoundedInt(d, dp, "bricks", 1, 1000000), DailyCement = BoundedInt(d, dp, "cement", 1, 100000), DailyTimber = BoundedInt(d, dp, "timber", 1, 100000), DailySteel = BoundedInt(d, dp, "steel", 1, 100000) * 1000L,
+                BrickPrice = Money(Required(pr, pp, "brick"), Join(pp, "brick")), CementPrice = Money(Required(pr, pp, "cement"), Join(pp, "cement")), TimberPrice = Money(Required(pr, pp, "timber"), Join(pp, "timber")), SteelPrice = Money(Required(pr, pp, "steel"), Join(pp, "steel")),
                 SaleMargin = Bounded(j, p, "saleMargin", "0", "1"), MasonDay = Money(Required(j, p, "masonDay"), Join(p, "masonDay")), GangPrice = Bounded(j, p, "gangPrice", "1", "3"), GangHours = Bounded(j, p, "gangHours", "1", "3"),
                 MaxMasons = BoundedInt(j, p, "maxMasons", 1, 10), RestockHour = BoundedInt(j, p, "restockHour", 0, 23), MasonShare = BoundedInt(j, p, "masonShare", 0, 100), Kinds = kinds,
             };

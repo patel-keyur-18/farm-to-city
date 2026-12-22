@@ -667,7 +667,8 @@ namespace Sim.Core.Business
         /// <summary>Its price as a share of the reference: a shop's setting, the mill's fee over the chakki's.</summary>
         public static Fixed PriceShare(Simulation sim, Business b)
         {
-            if (BusinessRules.TypeOf(sim, b).IsShop) return b.PriceFactor;
+            BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
+            if (t.IsShop || t.IsHardware) return b.PriceFactor;
             Fixed chakki = BusinessRules.Defs(sim).NextVillageFee;
             return chakki == Fixed.Zero ? Fixed.One : b.Fee / chakki;
         }

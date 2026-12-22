@@ -70,7 +70,7 @@ namespace Sim.Content
                 JObject t = Object(tokens[i], p);
                 OnlyFields(t, p, "id", "nameKey", "era", "building", "equipment", "buildHours", "worker", "workerSkill", "wage", "kgPerHour", "powerPerKg", "repairsShare",
                     "openHour", "closeHour", "fee", "ownPerDay", "input", "outputs", "recipes", "shops", "takesMilk", "neighbourMilkPremium",
-                    "use", "needs", "kind", "pitchBuilding", "capacityPerHour", "goods", "cup", "good", "kiln", "tuition", "meals", "crew", "millTrade", "plant", "firm", "truck", "bus", "headless");
+                    "use", "needs", "kind", "pitchBuilding", "capacityPerHour", "goods", "cup", "good", "kiln", "tuition", "meals", "crew", "millTrade", "plant", "firm", "truck", "bus", "headless", "hardware");
                 var x = new BusinessTypeDef { Id = UniqueId(t, p, types.ConvertAll(y => y.Id)), NameKey = String(Required(t, p, "nameKey"), p + ".nameKey") };
                 string era = String(Required(t, p, "era"), p + ".era");
                 x.Era = -1;
@@ -188,6 +188,21 @@ namespace Sim.Content
                     types.Add(x);
                     continue;
                 }
+                if (t["hardware"] != null)
+                {
+                    if (t["recipes"] != null || t["input"] != null || t["outputs"] != null || t["kind"] != null) throw new ContentException(p + ".hardware", "a hardware store sells materials: no recipes, input, outputs or shop kind");
+                    x.Hardware = Hardware(t, p);
+                    x.Input = -1;
+                    x.Outputs = new List<BusinessOutput>().AsReadOnly();
+                    x.GramsPerHour = 0;
+                    x.PowerPerKg = Fixed.Zero;
+                    x.RepairsShare = Bounded(t, p, "repairsShare", "0", "1");
+                    x.OpenHour = BoundedInt(t, p, "openHour", 0, 23);
+                    x.CloseHour = BoundedInt(t, p, "closeHour", x.OpenHour + 1, 24);
+                    x.Fee = Fixed.One;
+                    types.Add(x);
+                    continue;
+                }
                 if (t["kiln"] != null)
                 {
                     if (t["recipes"] != null || t["input"] != null || t["outputs"] != null || t["kind"] != null) throw new ContentException(p + ".kiln", "a kiln fires bricks: no recipes, input, outputs or shop kind");
@@ -244,6 +259,29 @@ namespace Sim.Content
             }
             d.Types = types.AsReadOnly();
             return d;
+        }
+
+        /// <summary>The hardware store's numbers (spec 038 §3.6, ADR 0276).</summary>
+        private static HardwareDef Hardware(JObject t, string p)
+        {
+            string hp = p + ".hardware";
+            JObject o = Object(t["hardware"], hp);
+            OnlyFields(o, hp, "costShare", "daily", "villageDaily", "presets", "priceWeight", "traderStars");
+            string dp = hp + ".daily";
+            JObject d = Object(Required(o, hp, "daily"), dp);
+            OnlyFields(d, dp, "bricks", "cement", "timber", "steel");
+            var presets = new List<Fixed>();
+            foreach (JToken f in Array(Required(o, hp, "presets"), hp + ".presets")) presets.Add(Number(f, hp + ".presets"));
+            var x = new HardwareDef
+            {
+                CostShare = Bounded(o, hp, "costShare", "0", "0.95"), // never above the dearest discount: the store can't lose on a sale
+                Daily = new long[] { BoundedInt(d, dp, "bricks", 0, 1000000), BoundedInt(d, dp, "cement", 0, 100000), BoundedInt(d, dp, "timber", 0, 100000), BoundedInt(d, dp, "steel", 0, 100000) * 1000L },
+                VillageDaily = Money(Required(o, hp, "villageDaily"), hp + ".villageDaily"), Presets = presets.AsReadOnly(),
+                PriceWeight = Bounded(o, hp, "priceWeight", "0", "20"), TraderStars = Bounded(o, hp, "traderStars", "0", "5"),
+            };
+            foreach (Fixed f in presets) if (f <= x.CostShare) throw new ContentException(hp + ".presets", "a price level must be above the district's share");
+            if (presets.Count == 0 || presets[0] != Fixed.One) throw new ContentException(hp + ".presets", "the usual price (1) comes first");
+            return x;
         }
 
         /// <summary>A crew's post wage and sizes (spec 038 §3.1, §3.3), smallest first.</summary>

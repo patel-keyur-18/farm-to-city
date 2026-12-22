@@ -10645,6 +10645,7 @@
   "good.fruit_pulp": "Fruit pulp",
   "good.packed_milk": "Packed milk",
   "business.food_plant": "Food processing plant",
+  "business.hardware_store": "Hardware store",
   "business.role.plant_head": "plant head",
   "unlock.food_plant": "a food processing plant",
   "event.PlantIdle": "The food plant stopped: no grid",

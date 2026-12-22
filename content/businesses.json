@@ -210,6 +210,15 @@
         { "inputs": ["banana", "papaya", "guava", "mango"], "output": "fruit_pulp", "yield": 0.6667, "powerPerKg": 0.9, "valleyKg": 800, "ownKg": 500 },
         { "inputs": ["milk_buffalo", "milk_cow"], "output": "packed_milk", "yield": 1.0, "powerPerKg": 0.6, "valleyKg": 500, "neighbours": true, "ownKg": 0 }
       ] }
+    },
+    {
+      "id": "hardware_store", "nameKey": "business.hardware_store", "era": "town", "use": "commercial",
+      "building": { "value": 80000, "lifeSeasons": 80 },
+      "equipment": { "value": 40000, "lifeSeasons": 40 },
+      "buildHours": 36, "worker": "shopkeeper", "workerSkill": "crafting", "wage": 12000, "repairsShare": 0.02,
+      "openHour": 8, "closeHour": 18,
+      "hardware": { "costShare": 0.87, "daily": { "bricks": 4000, "cement": 40, "timber": 40, "steel": 800 }, "villageDaily": 40000,
+        "presets": [1.0, 0.95, 1.05, 1.1], "priceWeight": 6, "traderStars": 3 }
     }
   ]
 }

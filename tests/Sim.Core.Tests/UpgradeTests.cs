@@ -109,7 +109,8 @@ namespace Sim.Core.Tests
             Household x = Family(sim, b, 1_000_000 * Coin);
             long cash = sim.State.Ledger.Cash, book = b.Cost;
             BuildQuote q = UpgradeRules.Quote(sim, BuildProject.Yours);
-            Assert.That((q.Bricks, q.Cement, q.Timber, q.MasonDays), Is.EqualTo((8_000L, 80L, 24L, 55)));
+            Assert.That((q.Bricks, q.Cement, q.Timber, q.MasonDays), Is.EqualTo((8_000L, 74L, 16L, 55)));
+            Assert.That(q.Steel, Is.EqualTo(200_000L), "grams");
             Ok(sim, new UpgradeHouse(sim.State.Clock.SimTime, b.Id));
             Assert.That(sim.State.Ledger.Cash, Is.EqualTo(cash - q.Total), "paid at the start");
             Assert.That(b.Cost, Is.EqualTo(book + q.Total), "capitalised");

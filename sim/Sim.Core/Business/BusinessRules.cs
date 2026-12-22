@@ -165,6 +165,7 @@ namespace Sim.Core.Business
             if (tile < 0 && pitch < 0) tile = PlanTile(sim);
             if (t.IsShop) return ShopRules.Projected(sim, t, runYourself, loan, pitch, tile);
             if (t.IsKiln) return KilnRules.Projected(sim, t, runYourself, loan);
+            if (t.IsHardware) return HardwareRules.Projected(sim, t, runYourself, loan);
             if (t.IsMillTrade) return MillTradeRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsPlant) return PlantRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsFirm) return FirmRules.Projected(sim, t, runYourself, loan, size);
@@ -465,6 +466,7 @@ namespace Sim.Core.Business
                 foreach (Business other in sim.State.Businesses.Businesses)
                     if (other.Type == type && other.Status != BusinessStatus.Closed) return CommandResult.Reject(RejectReason.AlreadyHaveOne); // you enlarge it instead
             }
+            if (t.IsHardware && HardwareRules.Of(sim) != null) return CommandResult.Reject(RejectReason.AlreadyHaveOne);
             RejectReason tooMany = ExitRules.Branch(sim, type, out Business first); // spec 028 §3.3: a second of a kind is a branch of the first, up to the most
             if (tooMany != RejectReason.None) return CommandResult.Reject(tooMany);
             if (pitch >= 0)
@@ -509,6 +511,7 @@ namespace Sim.Core.Business
             sim.State.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.InvestmentInBusinesses, capital), new Posting(Account.Cash, -capital));
             b.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.Cash, capital), new Posting(Account.OwnersCapital, -capital));
             if (t.IsFirm) b.Firm = new FirmState();
+            if (t.IsHardware) b.Hardware = new HardwareState();
             if (t.IsTruck) b.Trucks = new TruckState { Rate = t.Truck.DefaultRate };
             if (t.IsBus) b.Bus = new BusState { Fare = t.Bus.DefaultFare, Roads = BusRules.DefaultRoads(sim, (int)t.Crew.Sizes[size].Capacity) };
             if (t.Crew != null)
@@ -681,6 +684,11 @@ namespace Sim.Core.Business
                         MillTradeRules.Settle(sim, b, TypeOf(sim, b));
                         BusinessBooks.Sweep(sim, b);
                     }
+                    if (TypeOf(sim, b).IsHardware && MarketRules.HourOfDay(sim) == TypeOf(sim, b).CloseHour) // 18:00: the villages have bought their day's goods
+                    {
+                        HardwareRules.Villages(sim, b);
+                        BusinessBooks.Sweep(sim, b);
+                    }
                     if (TypeOf(sim, b).IsPlant && MarketRules.HourOfDay(sim) == TypeOf(sim, b).CloseHour) // 19:00: the plant's day settles
                     {
                         PlantRules.Settle(sim, b, TypeOf(sim, b));
@@ -780,6 +788,7 @@ namespace Sim.Core.Business
             Worker hired = night ? NightRules.Of(sim, b) : HiredWorker(sim, b);
             if (!night && hired != null && Overtime(sim, b, hour) && !WorkRules.Pay(sim, hired, WorkRules.OvertimeHour(sim, hired), "ledger.overtime")) return; // past the overdraft: no overtime (a night worker's wage is the whole of it)
             if (ShopRules.Stocked(t) || t.IsMeals) return; // a stall and a kitchen sell in the shops' hour (spec 017 §3.8)
+            if (t.IsHardware) return; // the store's sales are the builds' and the villages' (HardwareRules)
             if (t.IsTuition)
             {
                 TuitionRules.Teach(sim, b, hour);

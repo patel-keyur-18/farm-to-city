@@ -118,6 +118,21 @@ namespace Sim.Core.Definitions
         public long EquipmentValue { get; internal set; }
     }
 
+    /// <summary>
+    /// The hardware store's numbers (spec 038 §3.6, ADR 0276): what the district charges as a share of market, the most it hands out a day of each material
+    /// (bricks, cement bags, timber in 0.1 m³, steel in grams), what the villages buy a day (year-0 coins), its price levels (the usual first), how much more price
+    /// counts than at the other shops, and the trader's stars.
+    /// </summary>
+    public sealed class HardwareDef
+    {
+        public Fixed CostShare { get; internal set; }
+        public long[] Daily { get; internal set; }
+        public long VillageDaily { get; internal set; }
+        public IReadOnlyList<Fixed> Presets { get; internal set; }
+        public Fixed PriceWeight { get; internal set; }
+        public Fixed TraderStars { get; internal set; }
+    }
+
     /// <summary>A crew (spec 038 §3.1): the wage of a post and the sizes, smallest first.</summary>
     public sealed class CrewDef
     {
@@ -269,6 +284,11 @@ namespace Sim.Core.Definitions
     {
         public string Id { get; internal set; }
         public string NameKey { get; internal set; }
+
+        /// <summary>The hardware store's numbers (spec 038 §3.6), or null.</summary>
+        public HardwareDef Hardware { get; internal set; }
+
+        public bool IsHardware { get { return Hardware != null; } }
 
         /// <summary>The construction firm's numbers (spec 038 §3.4), or null.</summary>
         public FirmDef Firm { get; internal set; }

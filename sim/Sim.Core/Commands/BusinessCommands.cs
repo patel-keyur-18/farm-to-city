@@ -1,4 +1,5 @@
 using Sim.Core.Business;
+using Sim.Core.Definitions;
 
 using System.Collections.Generic;
 
@@ -57,11 +58,12 @@ namespace Sim.Core.Commands
         protected override CommandResult ApplyAt(Simulation sim)
         {
             Business.Business b = sim.State.Businesses?.Find(BusinessId);
-            if (b == null || !BusinessRules.TypeOf(sim, b).IsShop) return CommandResult.Reject(RejectReason.UnknownBusiness);
+            BusinessTypeDef t = b == null ? null : BusinessRules.TypeOf(sim, b);
+            if (t == null || !t.IsShop && !t.IsHardware) return CommandResult.Reject(RejectReason.UnknownBusiness);
             if (b.Status == BusinessStatus.Closed) return CommandResult.Reject(RejectReason.BusinessClosed);
             bool preset = false;
-            foreach (Maths.Fixed f in sim.Config.Game.Shops.PricePresets) if (f == PriceFactor) preset = true;
-            if (!preset || Quality < 1 || Quality > 2) return CommandResult.Reject(RejectReason.InvalidArgument);
+            foreach (Maths.Fixed f in t.IsHardware ? t.Hardware.Presets : sim.Config.Game.Shops.PricePresets) if (f == PriceFactor) preset = true;
+            if (!preset || Quality < 1 || Quality > (t.IsHardware ? 1 : 2)) return CommandResult.Reject(RejectReason.InvalidArgument);
             ShopRules.SetLook(sim, b, PriceFactor, Quality);
             return CommandResult.Ok;
         }
