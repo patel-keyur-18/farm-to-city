@@ -355,13 +355,14 @@ namespace Sim.Core.Tests
             string env = System.Environment.GetEnvironmentVariable("FTC_SEEDS");
             int seeds = env == null ? 4 : int.Parse(env);
             var rows = new (bool Open, long Cash, long Unpaid, int Broken, double Happiness, double Approval, int River, int Foul)[seeds * 2];
-            System.Threading.Tasks.Parallel.For(0, seeds * 2, k =>
+            SimConfig config = LiveTownship(); // loaded once: a load flips a shared test flag, so never from the parallel loop
+            Runs.Each(seeds * 2, k =>
             {
                 bool stations = k % 2 == 0;
                 int broken = 0, foul = 0;
                 long unpaid = 0;
                 Simulation last = null;
-                Economy.RunBot(LiveTownship(), new TownBot(false, stations), 90, (ulong)(k / 2 + 1), sim =>
+                Economy.RunBot(config, new TownBot(false, stations), 90, (ulong)(k / 2 + 1), sim =>
                 {
                     last = sim;
                     var tr = sim.State.Treasury;
@@ -440,7 +441,7 @@ namespace Sim.Core.Tests
             {
                 var worth = new double[16];
                 var extra = new int[16]; // parcels beyond the inherited six that the bot ended up owning or sold to builders: a stress bot that does nothing proves nothing
-                System.Threading.Tasks.Parallel.For(0, 16, i =>
+                Runs.Each(16, i =>
                 {
                     var bot = new TownshipBot(false) { Land = use };
                     Economy.Run run = Economy.RunBot(config, bot, 60, (ulong)(i + 1), null);
@@ -472,7 +473,7 @@ namespace Sim.Core.Tests
             {
                 var worth = new double[16];
                 var payout = new double[16]; // claims received ÷ premiums paid (spec 027 §9: 0.7 to 0.95, measured for `eventPart`)
-                System.Threading.Tasks.Parallel.For(0, 16, i =>
+                Runs.Each(16, i =>
                 {
                     var bot = new TownshipBot(false) { Risk = use };
                     var prem = new long[3]; var claim = new long[3]; // crop, property, business
@@ -510,7 +511,7 @@ namespace Sim.Core.Tests
             SimConfig config = LiveTownship();
             const int Seeds = 48;
             var prem = new long[Seeds, 3]; var claim = new long[Seeds, 3];
-            System.Threading.Tasks.Parallel.For(0, Seeds, i =>
+            Runs.Each(Seeds, i =>
             {
                 Economy.RunBot(config, new TownshipBot(false) { Risk = TownshipBot.RiskUse.Insure }, 60, (ulong)(i + 1), sim =>
                 {
@@ -712,7 +713,7 @@ namespace Sim.Core.Tests
         {
             var config = LiveWith(Gate.ShopsInHamlet);
             var counts = new System.Collections.Concurrent.ConcurrentBag<int[]>();
-            System.Threading.Tasks.Parallel.For(0, 8, i =>
+            Runs.Each(8, i =>
             {
                 var opened = new int[4];
                 Economy.RunBot(config, new FarmerBot(), 12, (ulong)(i + 1), sim =>

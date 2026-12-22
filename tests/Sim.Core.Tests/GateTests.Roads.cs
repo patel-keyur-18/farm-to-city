@@ -49,7 +49,7 @@ namespace Sim.Core.Tests
             SimConfig config = LiveTownship();
             int seeds = 16, unpaidCloses = 0, closes = 0, worn = 0, renewed = 0, broken = 0;
             var lock_ = new object();
-            System.Threading.Tasks.Parallel.For(0, seeds, i =>
+            Runs.Each(seeds, i =>
             {
                 long lastPeriod = -1; int myUnpaid = 0, myCloses = 0, myRenewed = 0, myBroken = 0;
                 RoadCondition end = RoadCondition.Paved;

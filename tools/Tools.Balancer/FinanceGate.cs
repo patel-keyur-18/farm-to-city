@@ -31,7 +31,7 @@ namespace Tools.Balancer
         {
             var rows = new FinanceResult[seeds];
             string name = make().Name;
-            Parallel.For(0, seeds, i =>
+            Runs.Each(seeds, i =>
             {
                 double village = double.NaN;
                 int debt = -1, passive = -1;

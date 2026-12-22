@@ -15,9 +15,9 @@ An independent review (Opus, high effort, read-only) checked Sprint 46 (US-313, 
 5. **The station sheets** lacked the grant, borrow and top-up rows the other works have, and *Show the reach*; added. The budget's Infrastructure rows point at the plant once it is the next step.
 6. **Docs:** test names, stale plant and Mayor text, the GDD's ladders and safety, status and sprint files brought in line; weak tests strengthened (gate unlock, surplus reset, canal yield).
 
-## Left open
-
-Spec 036 §3.7's jobs *Why?* (jobs by kind, people looking, what would add jobs) is not built (already noted in ADR 0268). It needs a preview first.
+7. **Spec 036 §3.7's jobs *Why?* was not built** (noted in ADR 0268). Built after Preview 44 (owner): jobs by kind, who is still looking, and each crewed business of the current era you don't own with its smallest to biggest crew; the same pop-up on *Becoming a Town* and the Town sheet.
+8. **The 200-seed balance pass found one stuck run** (seed 174 of the competent Town bot: 8 of 35 jobs for good). The bot let a shop take the plot it had bought for industry, then never bought another because its second plot had no water. A bot fault, not a game one (a player can buy another plot or build the water tower). The bot now keeps its industrial plots for industry and doesn't count a dry one once the borewell is used.
+9. **The 200-seed checks ran out of memory** (173 threads, 18 GB on an 8 GB Mac): the parallel runs had no limit. `Runs.Each` now runs one town a core for every gate check.
 
 ## Consequences
 

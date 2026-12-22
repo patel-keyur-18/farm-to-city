@@ -98,6 +98,33 @@ namespace Sim.View.Tests
             Assert.That(vm.Lines.Select(l => l.Label), Does.Contain("The council's first election, a season after the Town; your title is Mayor while you hold the chair"));
         }
 
+        // Spec 036 §3.7, Preview 44: the Jobs Why? lists jobs by kind, who is still looking, and what an employer not yet open would add.
+        [Test]
+        public void JobsWhyNamesWhatWouldAddJobs()
+        {
+            Simulation sim = Situations.Township();
+            Set(sim.State.Era, "Current", sim.Config.Game.Onboarding.Eras.ToList().FindIndex(e => e.Id == "township"));
+            ViewContext ctx = ViewKit2.Context(sim);
+            LineVm goal = ProgressSheet.Build(ctx).Lines.Single(l => l.Label == "Jobs in town");
+            WhyVm why = WhyView.Build(ctx, goal.WhyKey, goal.WhyId);
+            WhyTests.AssertWords("jobs gate", why);
+            Assert.That(why.Title, Is.EqualTo("Jobs in town"));
+            Assert.That(why.Value, Is.EqualTo(TownGateRules.JobsNow(sim) + " of 35"));
+            Assert.That(why.Rows.Select(r => r.Label), Does.Contain("Farm hands").And.Contain("Still looking"));
+            Assert.That(why.Rows.Single(r => r.Label == "A rice and oil mill would employ").Value, Is.EqualTo("6 to 20"));
+            Assert.That(why.Rows.Single(r => r.Label == "A construction firm would employ").Value, Is.EqualTo("6 to 20"));
+            Assert.That(why.Rows.Any(r => r.Label.Contains("food processing plant")), Is.False, "a Town business is not named before the Town");
+            Assert.That(why.Footnote, Is.EqualTo("The Town needs 35 of them. Found or grow a business, or hire hands."));
+
+            // Once the Town has come the Town sheet's row says the same, and names the Town's own employers.
+            Set(sim.State.Era, "Current", sim.Config.Game.Onboarding.Eras.ToList().FindIndex(e => e.Id == "town"));
+            ctx = ViewKit2.Context(sim);
+            LineVm row = TownSheet.Build(ctx, TownSheet.ByHappiness).Lines.Single(l => l.Label == "Jobs in town");
+            why = WhyView.Build(ctx, row.WhyKey, row.WhyId);
+            Assert.That(why.Rows.Single(r => r.Label == "A food processing plant would employ").Value, Is.EqualTo("10 to 30"));
+            Assert.That(why.Footnote, Is.Null, "the goal is behind you");
+        }
+
         [Test]
         public void ChronicleAndCodex()
         {

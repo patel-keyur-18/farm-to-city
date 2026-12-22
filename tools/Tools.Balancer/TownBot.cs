@@ -61,7 +61,9 @@ namespace Tools.Balancer
             }
             if (((PlotNeed)type.Needs & PlotNeed.Power) != 0 && UtilityRules.CanCommission(sim, UtilityRules.Def(sim, UtilityDef.Grid).Work) == RejectReason.None)
                 Ok(sim, new CommissionWorks(t, UtilityRules.Def(sim, UtilityDef.Grid).Work));
-            int acre = Plots.Find(sim, t, (Zone)type.Use, a => BusinessRules.Place(sim, a) == RejectReason.None && LandUseRules.CanFound(sim, type, a) == RejectReason.None);
+            // Only industry takes the acres bought for it: a shop on one leaves the firm and the mill nowhere to go.
+            int acre = Plots.Find(sim, t, (Zone)type.Use, a => BusinessRules.Place(sim, a) == RejectReason.None && LandUseRules.CanFound(sim, type, a) == RejectReason.None,
+                (Zone)type.Use == Zone.Industrial ? (Func<int, bool>)null : _industry.Contains);
             if (acre < 0) { Prepare(sim, t, type); return false; }
             // With the bank's loan when it will lend, else from your own cash.
             long max = Saver ? 0 : BusinessBooks.MaxLoan(sim, type);
@@ -93,7 +95,9 @@ namespace Tools.Balancer
         {
             foreach (int parcel in _industry)
                 if (LandUseRules.Missing(sim, parcel, PlotNeed.Water) != PlotNeed.None) Ok(sim, new DrillBorewell(t, sim.Config.Game.Map.Parcels[parcel].Tiles[0]));
-            if (_industry.Count >= 2) return;
+            // There is one borewell: once it is drilled, a dry plot no longer counts and another must have water already.
+            bool drilled = IrrigationRules.Borewell(sim) != null;
+            if (_industry.Count(p => !drilled || LandUseRules.Missing(sim, p, PlotNeed.Water) == PlotNeed.None) >= 2) return;
             MapDef map = sim.Config.Game.Map;
             var clear = new List<Parcel>(); // ready for industry but for water: by a road and away from every home
             foreach (Parcel p in sim.State.Land.Parcels)
@@ -102,6 +106,7 @@ namespace Tools.Balancer
                 if (p.Owned || !def.ForSale || LandRules.Locked(sim, p.Id)) continue;
                 if (def.Tiles.Any(x => map.Tiles[x].Terrain != Terrain.Farm)) continue;
                 if (LandUseRules.BufferBlocker(sim, p.Id, Zone.Industrial) >= 0 || LandUseRules.Missing(sim, p.Id, PlotNeed.Road) != PlotNeed.None) continue;
+                if (drilled && LandUseRules.Missing(sim, p.Id, PlotNeed.Water) != PlotNeed.None) continue;
                 clear.Add(p);
             }
             // Land is bought next to yours, so buy along the shortest run of parcels to a clear one (breadth first; roads are not for sale and break it).

@@ -58,7 +58,7 @@ namespace Sim.Core.Tests
             var failures = new System.Collections.Concurrent.ConcurrentBag<string>();
             int entries = 0, reports = 0;
             Func<Bot>[] bots = FinanceGate.EveryBot();
-            System.Threading.Tasks.Parallel.For(0, bots.Length * 2, n =>
+            Runs.Each(bots.Length * 2, n =>
             {
                 Simulation sim = FinanceGate.Play(Live(), bots[n / 2], (ulong)(n % 2 + 1), 12);
                 string who = bots[n / 2]().Name + " seed " + (n % 2 + 1) + ": ";

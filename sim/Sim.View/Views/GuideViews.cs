@@ -808,9 +808,18 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             Sim.Core.Definitions.TownGateDef g = Sim.Core.Town.TownGateRules.Def(sim);
-            string key = id == 13 ? "people" : id == 14 ? "secondary" : id == 15 ? "jobs" : "surplus";
+            if (id == 15) // the Town sheet's jobs Why?, against the gate's number (spec 036 §3.7)
+            {
+                WhyVm jobs = JobsWhy(ctx, 0);
+                jobs.Value = ctx.Strings.Get("why.town.jobs.value", "jobs", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.JobsNow(sim)), "need", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.JobsNeed(sim)));
+                if (!Sim.Core.Town.TownGateRules.IsMet(sim, Sim.Core.Town.TownGateRules.Population))
+                    Text(jobs, ctx, "why.town.jobs.wait", "people", ctx.Fmt.Integer(g.Population));
+                jobs.Footnote = ctx.Strings.Get("why.town.jobs.next", "need", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.JobsNeed(sim)));
+                return jobs;
+            }
+            string key = id == 13 ? "people" : id == 14 ? "secondary" : "surplus";
             WhyVm vm = New(ctx, "why.town." + key + ".title", null);
-            Text(vm, ctx, "why.town." + key + ".text", "need", ctx.Fmt.Integer(id == 13 ? g.Population : Sim.Core.Town.TownGateRules.JobsNeed(sim)), "closes", ctx.Fmt.Integer(g.SurplusCloses));
+            Text(vm, ctx, "why.town." + key + ".text", "need", ctx.Fmt.Integer(g.Population), "closes", ctx.Fmt.Integer(g.SurplusCloses));
             if (id == 13)
                 Row(vm, ctx, "why.town.people.row", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.Residents(sim)), "old", ctx.Fmt.Integer(Sim.Core.Town.CohortRules.People(sim)));
             if (id == 16)
@@ -824,8 +833,6 @@ namespace Sim.View.Views
                         "result", ctx.Strings.Get(Sim.Core.Town.TownDebtRules.IsSurplus(r) ? "why.town.surplus.yes" : "why.town.surplus.no", "gap", ctx.Fmt.Coins(Math.Abs(income - needs - r.DebtService))));
                 }
             }
-            if (id == 15 && !Sim.Core.Town.TownGateRules.IsMet(sim, Sim.Core.Town.TownGateRules.Population))
-                Text(vm, ctx, "why.town.jobs.wait", "people", ctx.Fmt.Integer(g.Population));
             Text(vm, ctx, "why.town." + key + ".next");
             return vm;
         }

@@ -42,7 +42,7 @@ namespace Sim.Core.Tests
             long accepted = 0, flipped = 0, stallOrders = 0;
             long gainSum = 0, towns = 0;
             object gate = new object();
-            System.Threading.Tasks.Parallel.For(0, seeds, i =>
+            Runs.Each(seeds, i =>
             {
                 ulong seed = (ulong)(i + 1);
                 Simulation sim = Economy.RunBot(config, new TownshipBot(false), 28 + i % 4, seed, null).Sim;

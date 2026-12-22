@@ -1439,12 +1439,12 @@ namespace Tools.Balancer
         }
 
         /// <summary>The first acre of yours that can take the use and passes <paramref name="fits"/> after it, or −1.</summary>
-        public static int Find(Simulation sim, long t, Sim.Core.Town.Zone use, System.Func<int, bool> fits)
+        public static int Find(Simulation sim, long t, Sim.Core.Town.Zone use, System.Func<int, bool> fits, System.Func<int, bool> keep = null)
         {
             foreach (Sim.Core.Land.Tile tile in sim.State.Land.Tiles)
             {
                 Sim.Core.Land.Parcel p = sim.State.Land.Parcels[tile.ParcelId];
-                if (!p.Owned || p.Protected || Sim.Core.Town.ZoningRules.CanZone(sim, p.Id, use) != RejectReason.None) continue;
+                if (!p.Owned || p.Protected || (keep != null && keep(p.Id)) || Sim.Core.Town.ZoningRules.CanZone(sim, p.Id, use) != RejectReason.None) continue;
                 if (Use(sim, t, tile.Id, use) && fits(tile.Id)) return tile.Id;
             }
             return -1;

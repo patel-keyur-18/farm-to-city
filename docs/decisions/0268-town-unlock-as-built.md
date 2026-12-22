@@ -13,7 +13,7 @@ Date: 2026-12-22. Status: accepted (the owner approved the story, 2026-12-22). P
 
 - The Council button opens the town's treasury, not the Town sheet.
 - The Mayor's *Why?* is on the council hall's "The chair" row.
-- Spec 036 §3.7's jobs *Why?* does not list jobs by kind or the people still looking. To be added with the next preview.
+- Spec 036 §3.7's jobs *Why?* does not list jobs by kind or the people still looking. To be added with the next preview. *Built at the sprint's end (Preview 44, ADR 0275).*
 - The gate asks a number of jobs, not a share (ADR 0267).
 
 ## Measured
