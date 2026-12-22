@@ -59,11 +59,11 @@ Two events in spec 027's closed list, under its engine: one roll at 6:00, at mos
 
 | Rule | Flood | Recession |
 | --- | --- | --- |
-| When | Only in the **Monsoon**; about a **3%** chance on a Monsoon morning (the engine's weights), a disaster, warned 48 hours ahead | about once in **3 game years** (a major, rolled in any season but not on the Monsoon's first day), lasting **2 seasons** |
-| What it hits | The **flood plain**: acres within one acre of a river tile. **Ground-floor families** there lose **10% of their savings** (goods spoilt; first-floor families, and every household in a pucca house's upper floor, lose nothing); **shops and businesses** there lose their stock and shut 2 days; **sown fields** there lose **20%** of the standing crop (crop insurance pays only when a loss takes the yield below its 0.80 threshold, spec 027 §3.5, so a flood's 20% alone is at the edge: Prepare and the embankment are the answer) | The trader's prices fall **8%** for every good; shops' customers spend **8% less**; your businesses' sales feel it; no job is lost by the event itself |
-| Your answers | Warned: **Prepare** (1,500 flat) halves each loss. Unanswered, the loss is taken in full | Warned a season ahead? No: it is announced when it starts; the card offers **Hold cash** (nothing to buy) and says how long it lasts and what to keep in reserve |
-| The embankment | A **treasury work** along the Town's bank: **5,00,000**, upkeep **3,000** a season, built with materials and masons (spec 025 §3.2) on a public plot; with it a flood's losses are **25%** of the above (12% with Prepare); it needs its upkeep line paid or it does not count | |
-| Shown | The event card (amber for the flood, its countdown), the embankment's sheet, the flood plain on the coverage overlay, a Codex card *Water comes back*; each figure has a *Why?* | | 
+| When | Only in the **Monsoon**; **10%** each Monsoon morning, rolled on its own (G19), a disaster, warned 48 hours ahead | **2%** a morning (about one in 3 game years), any season but the Monsoon's first day, lasting **2 seasons** |
+| What it hits | The **flood plain**: land within **3 acres** of a river tile, not hill or forest (G15). **Ground-floor families** there lose **10% of their savings** (a flat above the ground floor loses nothing); **shops and businesses** there, the square's stalls among them, lose their stock and shut 2 days; **sown fields** lose **20%** of the standing crop (insurance pays only below its 0.80 threshold, spec 027 §3.5); the **treatment and sewage plants** stop 2 days, the old tower and drains standing in (G16); other public buildings are unharmed | What you sell for: the trader's and the mandi's prices and shoppers' spending fall **8%**; seeds, materials, wages, rent and loans stay (G17); no job is lost by the event itself |
+| Your answers | Warned: **Prepare** (1,500 flat) halves each loss. Unanswered, the loss is taken in full | Announced when it starts: the card says **Hold cash** (nothing to buy), how long it lasts and what to keep in reserve |
+| The embankment | A district-built work on a river-bank plot: **5,00,000**, your town's share **40% (2,00,000)** (G18), upkeep **3,000** a season, ready in 4 days; with it each loss is **25%** of the above (12.5% with Prepare) and the plants keep working; its upkeep line must be paid or it does not count | |
+| Shown | The event card (amber for the flood, its countdown), the embankment's sheet, the flood plain on the coverage overlay, a Codex card *Water comes back*; each figure has a *Why?* | |
 
 ### 3.4 The hotel and the tourism promotion policy (G4, US-319)
 
@@ -301,6 +301,8 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G12 Time scale of the hotel and the dairy farm (2026-12-13, from the sprint review, ADR 0239) | A: one game day stands for about 22 nights of stays (a room sells up to 90 nights a season at real rates, travellers 40 a night); a buffalo gives 182 litres a game day (ADR 0060); the farm's milk goes to your tea stall, your dairy, then the co-op (the trader buys none) |
 | G13 Tractor hire and the cold store, targets (2026-12-13, from the sprint review, ADR 0239) | A: one tractor at 900 an acre-pass over the neighbours' farm acres × 2 passes (profit about 55,000, payback 8–14); the cold store with no keeper, 8,000 running cost and spare space let at the town's 1.00 (payback 15–25) |
 | G14 Who can get a scholarship (2026-12-13, from the sprint review, ADR 0239) | A: your own households' 18-year-old secondary graduates only (0 to 2 a close, rare early); builders' homes and the old village's cohort have no individual people; posts stay open to migrants |
+
+| G15 to G19 The flood's reach, the plants, the recession's prices, the embankment's payer and the flood's frequency (2026-12-22, US-318 plan check, ADR 0278) | A each: low ground within 3 acres; the plants stop 2 days; only selling prices fall; district-built, town 40%; 10% a Monsoon morning |
 
 **Open:** none. Approved by the owner (2026-12-13).
 
