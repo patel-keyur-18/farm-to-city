@@ -73,6 +73,12 @@ namespace Sim.Core.Town
             }
         }
 
+        /// <summary>Spec 036 §3.8: a job filled or lost counts within the hour, not only at the close.</summary>
+        internal static void Hourly(Simulation sim)
+        {
+            if (On(sim) && TownshipRules.Reached(sim) && !TownshipRules.TownReached(sim)) EraRules.OnTown(sim);
+        }
+
         /// <summary>
         /// The end of the treasury's close (spec 036 §3.10): the season just shut counts toward the surplus run (any close without a surplus resets it), then the gate is checked.
         /// Nothing is read before the Township, nor after the Town has come.

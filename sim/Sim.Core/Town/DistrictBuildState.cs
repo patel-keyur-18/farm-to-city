@@ -6,8 +6,8 @@ namespace Sim.Core.Town
     public enum DistrictBuildStatus { None = 0, Building = 1, Open = 2 }
 
     /// <summary>
-    /// The secondary school (spec 036 §3.6, ADR 0262, save schema 37): built by the district on the council's share (the treasury's, or your gift). Hashed once used,
-    /// so a town that never builds it hashes as before.
+    /// One of the district's builds on the council's share (the treasury's, or your gift): the secondary school (spec 036 §3.6, ADR 0262), the police station and the
+    /// fire station (spec 043, ADR 0272). Save schema 37; hashed once used, so a town that never commissions one hashes as before.
     /// </summary>
     public sealed class DistrictBuildState
     {

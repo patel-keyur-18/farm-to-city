@@ -122,7 +122,7 @@ namespace Sim.Content
         {
             string p = Join(root, "utilities");
             JObject j = Object(Required(o, root, "utilities"), p);
-            var fields = new System.Collections.Generic.List<string>(UtilityIds) { "minCondition", "townSize", "giftRound", "waterHealth", "drainsHealth", "drainsHealthCap", "drainsLandValue", "wasteBelonging", "powerLeisure", "eveningHours" };
+            var fields = new System.Collections.Generic.List<string>(UtilityIds) { "minCondition", "plantMinCondition", "townSize", "giftRound", "waterHealth", "drainsHealth", "drainsHealthCap", "drainsLandValue", "wasteBelonging", "powerLeisure", "eveningHours" };
             OnlyFields(j, p, fields.ToArray());
             var steps = new System.Collections.Generic.List<UtilityDef>();
             for (int i = 0; i < UtilityIds.Length; i++)
@@ -143,7 +143,7 @@ namespace Sim.Content
             }
             return new UtilitiesDef
             {
-                Steps = steps.AsReadOnly(), MinCondition = Bounded(j, p, "minCondition", "0", "1"), TownSize = BoundedInt(j, p, "townSize", 0, 100000), GiftRound = Money(Required(j, p, "giftRound"), Join(p, "giftRound")),
+                Steps = steps.AsReadOnly(), MinCondition = Bounded(j, p, "minCondition", "0", "1"), PlantMinCondition = Bounded(j, p, "plantMinCondition", "0", "1"), TownSize = BoundedInt(j, p, "townSize", 0, 100000), GiftRound = Money(Required(j, p, "giftRound"), Join(p, "giftRound")),
                 WaterHealth = Bounded(j, p, "waterHealth", "0", "1"), DrainsHealth = Bounded(j, p, "drainsHealth", "0", "1"), DrainsHealthCap = Bounded(j, p, "drainsHealthCap", "0", "1"),
                 DrainsLandValue = Bounded(j, p, "drainsLandValue", "0", "1"), WasteBelonging = Bounded(j, p, "wasteBelonging", "0", "1"), PowerLeisure = Bounded(j, p, "powerLeisure", "0", "1"),
                 EveningHours = BoundedInt(j, p, "eveningHours", 0, 6),

@@ -40,7 +40,7 @@ namespace Sim.Core.Definitions
         public TownGateDef Gate { get; internal set; }
     }
 
-    /// <summary>The Town's goals (spec 036 §3.8, ADR 0264): residents, <i>Jobs in town</i> (a share of the labour force) and closes in a row with a surplus; the secondary school is a goal with no number.</summary>
+    /// <summary>The Town's goals (spec 036 §3.8, ADR 0264): residents, <i>Jobs in town</i> (a number of town jobs, ADR 0267) and closes in a row with a surplus; the secondary school is a goal with no number.</summary>
     public sealed class TownGateDef
     {
         public int Population { get; internal set; }

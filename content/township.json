@@ -61,7 +61,7 @@
     ]
   },
   "utilities": {
-    "minCondition": 0.50, "townSize": 40, "giftRound": 10000,
+    "minCondition": 0.50, "plantMinCondition": 0.75, "townSize": 40, "giftRound": 10000,
     "waterHealth": 0.04, "drainsHealth": 0.02, "drainsHealthCap": 0.85, "drainsLandValue": 0.04,
     "wasteBelonging": 0.05, "powerLeisure": 0.10, "eveningHours": 2,
     "tower": { "place": "tower_plot", "work": "water_tower", "upkeepLine": "tower", "reach": 400, "capacity": 400 },

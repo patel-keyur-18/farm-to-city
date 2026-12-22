@@ -100,7 +100,7 @@ namespace Sim.View.Views
             {
                 if (b.Owner != 0 || b.TileId < 0 || b.Cost <= 0) continue;
                 n++;
-                if (UtilityRules.Covers(sim, UtilityDef.Tower, b.TileId)) tower++;
+                if (UtilityRules.FireWater(sim, b.TileId)) tower++;
             }
             return n;
         }

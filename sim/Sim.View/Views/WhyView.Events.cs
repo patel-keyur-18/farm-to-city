@@ -46,7 +46,7 @@ namespace Sim.View.Views
             WhyVm vm = New(ctx, "why.fire.title", Money(ctx, p.Param));
             if (tile >= 0)
             {
-                bool tower = UtilityRules.Covers(sim, UtilityDef.Tower, tile);
+                bool tower = UtilityRules.FireWater(sim, tile);
                 Row(vm, ctx, "why.fire.worth", Money(ctx, book));
                 Sim.Core.Maths.Fixed damage = EventSheet.StationCame(ctx, p) ? StationRules.FireDamage(sim, tile, f.DamageShare) : f.DamageShare;
                 Row(vm, ctx, "why.fire.share", Money(ctx, Sim.Core.Finance.Money.MulRate(book, damage)), "pct", Pct(ctx, damage));

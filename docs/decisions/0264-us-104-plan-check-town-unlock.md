@@ -9,7 +9,7 @@
 
 1. **G14 What counts as a budget surplus.** The credit rating's own test (`TownDebtRules.Read`): the season's regular income (grants, taxes, rents and fees; never gifts, the start-up grant or borrowed money) was above what the departments needed plus the debt payments, and no line went unpaid. Works the town built are capital and do not count against it. A town that is gifted into a surplus gets nothing for it. The gate's goal is two closes in a row (`SurplusRun`, reset by any close that fails the test).
 2. **G15 Goals latch.** As the Township's do (ADR 0116): population, the school, *Jobs in town* and the surplus run each stay met once reached; the Town unlocks when the last is met, once.
-3. **G16 The Mayor's title** shows on the sheets and on the HUD's town pill: the Town sheet's heading ("Mayor Sanjay · Chandanwadi"), the Founder sheet's subtitle, the council hall's sheet and the pill's third line, "Mayor" while you hold the chair and "Founder" in opposition; a *Why?* on the title says what the chair can do. The owner asked for both (A and B); the pill's height at 125% text is checked in the Editor.
+3. **G16 The Mayor's title** shows on the sheets and on the HUD's town pill: the Town sheet's heading ("Mayor Sanjay · Chandanwadi"), the Founder sheet's subtitle, the council hall's sheet and the pill's third line, "Mayor" while you hold the chair and "Founder" in opposition; a *Why?* on the title says what the chair can do. The owner asked for both (A and B); the pill's height at 125% text is checked in the Editor. *As built: the owner replaced the pill's line with a Council button in the bottom row (ADR 0268).*
 
 ## Set in the story without a question
 

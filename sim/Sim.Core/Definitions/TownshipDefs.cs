@@ -365,6 +365,9 @@ namespace Sim.Core.Definitions
         /// <summary>Under this condition of the Utilities department a utility covers nobody.</summary>
         public Fixed MinCondition { get; internal set; }
 
+        /// <summary>The treatment and sewage plants' own, higher floor (ADR 0275).</summary>
+        public Fixed PlantMinCondition { get; internal set; }
+
         /// <summary>Residents from which drains and collection are missed.</summary>
         public int TownSize { get; internal set; }
 

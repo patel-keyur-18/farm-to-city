@@ -65,6 +65,9 @@ namespace Sim.Core.Tests
             Simulation poor = Start(PoorGrants);
             Close(poor);
             Assert.That(TownGateRules.State(poor).SurplusRun, Is.EqualTo(0), "needs above the regular income: no surplus");
+            TownGateRules.State(poor).SurplusRun = 1;
+            Close(poor);
+            Assert.That(TownGateRules.State(poor).SurplusRun, Is.EqualTo(0), "a bad close after a good one starts again (AC-16)");
         }
 
         // AC-15 and ADR 0264 G15: each goal on its own; once met it stays met.
@@ -98,6 +101,7 @@ namespace Sim.Core.Tests
             Assert.That(SecondarySchoolRules.IsOpen(sim), Is.True);
             Assert.That(TownshipRules.TownReached(sim), Is.True, "every goal met: the Town");
             Assert.That(sim.State.Era.Current, Is.EqualTo(sim.Config.Game.Onboarding.Eras.ToList().FindIndex(e => e.Id == "town")));
+            Assert.That(Sim.Core.Land.LandRules.Locked(sim, sim.Config.Game.Map.IndexOfParcel("est2")), Is.False, "the estate opens");
             var unlocked = sim.PendingEvents.OfType<EraUnlocked>().Where(e => e.EraId == "town").ToList();
             Assert.That(unlocked.Count, Is.EqualTo(1), "once");
             Assert.That(sim.PendingEvents.OfType<TownGoalMet>().Select(e => e.Goal).OrderBy(g => g), Is.EqualTo(TownGateRules.Goals.OrderBy(g => g)), "each goal announced once");
@@ -107,6 +111,18 @@ namespace Sim.Core.Tests
             Close(sim);
             Assert.That(sim.PendingEvents.OfType<EraUnlocked>().Count(e => e.EraId == "town"), Is.EqualTo(1), "never again");
             Assert.That(sim.Execute(new DebugNextEra()).Accepted, Is.False, "the last era");
+        }
+
+        // Spec 036 §3.8: a job filled counts within the hour, so a worker lost before the close doesn't undo the goal.
+        [Test]
+        public void JobsLatchBetweenCloses()
+        {
+            Simulation sim = Start(RichGrants);
+            foreach (Citizen c in sim.State.Citizens.Citizens) if (!HouseholdRules.IsChild(sim, c)) c.Job = CitizenJob.Hand;
+            Assert.That(TownGateRules.State(sim).Met & TownGateRules.Jobs, Is.EqualTo(0));
+            sim.AdvanceTo(sim.State.Clock.SimTime + 3600);
+            Assert.That(sim.State.Clock.SimTime, Is.LessThan(NextClose(sim)), "no close yet");
+            Assert.That(TownGateRules.State(sim).Met & TownGateRules.Jobs, Is.Not.EqualTo(0));
         }
 
         // ADR 0265: a tiny town's few jobs never meet the goal; it counts only once the population goal is met.

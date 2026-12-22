@@ -263,7 +263,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | AC-13 | A share of a field gives 40% of the crop, nothing on a failed one, and ends only at a close | `ShareTests.Crop`, `Ends` |
 | AC-14 | Insemination takes with a 55% chance and a kept heifer's breed step rises to 5, +8% milk a step | `BreedTests.Chance`, `Steps` |
 | AC-15 | The provident fund and the town-wide strike follow §3.11, under the mercy rules | `ProvidentTests.Fund`, `StrikeTests.Trigger`, `Answers` |
-| AC-16 | An older save loads with none of these | `MigrationTests.Services` |
+| AC-16 | An older save loads with none of these | `MigrationTests.Schema37_Town`, `OlderSave_TakesTheMapsGround` (Sprint 46; later stories add theirs) |
 | AC-17 | On 200 seeds: each business's targets; no money loop (a holding joined and left, scholarships, shares, insemination, a strike settled); the pace targets of every era hold | `GateTests.Services` (Balance) |
 | AC-18 | Every sheet at 80, 100 and 125% text, every number with a *Why?* | `SheetLayoutCheck`, `WhyTests.EveryNumberHasWhy` |
 

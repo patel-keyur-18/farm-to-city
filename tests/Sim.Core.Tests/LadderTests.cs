@@ -59,7 +59,7 @@ namespace Sim.Core.Tests
             Assert.That(LandValueRules.Parts(sim, Dry(sim)).Single(p => p.Key == "treatment").Value, Is.EqualTo(Fixed.Parse("0.03")));
         }
 
-        // The tower counts again when the plant can't work, and the plant gives nothing then.
+        // Short of money the plant stops first (75%), and a tower that stands takes over down to 50% (ADR 0275). Below that nothing works.
         [Test]
         public void Fallback()
         {
@@ -67,11 +67,34 @@ namespace Sim.Core.Tests
             Build(sim, "water_tower");
             Build(sim, "grid_connection");
             Build(sim, "water_treatment");
-            sim.State.Township.UtilitiesBuilt &= ~(1 << Grid); // the grid gone, as if unpaid
-            Assert.That(UtilityRules.Working(sim, Treatment), Is.False);
-            Assert.That(UtilityRules.Working(sim, Tower), Is.True);
+            Utilities(sim, "0.6");
+            Assert.That(UtilityRules.Working(sim, Treatment), Is.False, "the plant needs 75%");
+            Assert.That(UtilityRules.Working(sim, Tower), Is.True, "the tower takes over");
             Assert.That(Active(sim, "tower"), Is.True);
             Assert.That(UtilityRules.PlantHealth(sim), Is.EqualTo(Fixed.Zero));
+            Utilities(sim, "0.4");
+            Assert.That(UtilityRules.Working(sim, Tower), Is.False);
+            Utilities(sim, "0.75");
+            Assert.That(UtilityRules.Working(sim, Treatment), Is.True);
+        }
+
+        private static void Utilities(Simulation sim, string condition) { sim.State.Treasury.Condition[5] = Fixed.Parse(condition); }
+
+        // The plant waters a plot as the tower did, and the tower's halving of a fire stays while it stands by (spec 043 §3.1).
+        [Test]
+        public void PlantKeepsWaterAndFire()
+        {
+            Simulation sim = PoliceTests.Start();
+            Build(sim, "water_tower");
+            Build(sim, "grid_connection");
+            UtilityDef tower = UtilityRules.Def(sim, Tower);
+            int parcel = sim.State.Land.Tiles[tower.Tile].ParcelId;
+            int near = Enumerable.Range(0, sim.State.Land.Tiles.Count).First(t => CoverageRules.Within(sim, t, tower.Tile, tower.Reach) && !LandValueRules.PondOrWell(sim, t));
+            Assert.That(UtilityRules.FireWater(sim, near), Is.True);
+            Assert.That(LandUseRules.Missing(sim, parcel, PlotNeed.Water) & PlotNeed.Water, Is.EqualTo((PlotNeed)0));
+            Build(sim, "water_treatment");
+            Assert.That(UtilityRules.FireWater(sim, near), Is.True, "standing by, still a hydrant");
+            Assert.That(LandUseRules.Missing(sim, parcel, PlotNeed.Water) & PlotNeed.Water, Is.EqualTo((PlotNeed)0), "piped water from the plant");
         }
 
         // Past 400 residents the tower waters each home less; the plant reaches 1,500.
@@ -147,6 +170,15 @@ namespace Sim.Core.Tests
             Assert.That(RiverRules.BankLandValue(sim, bank), Is.EqualTo(Fixed.Parse("0.02")));
             Assert.That(RiverRules.EnvironmentPenalty(sim), Is.EqualTo(Fixed.FromInt(8)));
             Assert.That(score, Is.EqualTo(4), "the environment score is the last one");
+
+            // A foul river takes 5% off a field on the flowing canal's water, and nothing off others.
+            var canal = sim.Config.Game.Irrigation.Canal;
+            int field = Enumerable.Range(0, sim.State.Land.Tiles.Count).First(t => IrrigationRules.BordersCanal(sim, t));
+            sim.State.Land.Buildings.Add(new Sim.Core.Land.Building { Id = sim.State.Land.NextBuildingId++, Def = canal.Building, TileId = field });
+            for (int i = 0; i < 4 && !IrrigationRules.CanalFlowing(sim); i++) Close(sim);
+            RiverRules.State(sim).Quality = 30;
+            Assert.That(RiverRules.CanalFactor(sim, field), Is.EqualTo(Fixed.Parse("0.95")));
+            Assert.That(RiverRules.CanalFactor(sim, bank), Is.EqualTo(Fixed.One), "not on the canal");
         }
     }
 }

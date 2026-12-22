@@ -172,7 +172,7 @@ At `EraUnlocked(town)`, in order:
 1. **The Town ring opens** (§3.1): its acres buyable and simulated; the camera may pan to them.
 2. **The district opens the industrial estate** (§3.5).
 3. **The first election is announced** for **the close one full season after the unlock** (4–8 days), with a countdown on the Town sheet; never held or applied while you're away (ADR 0227). Spec 041 runs it; until spec 041 is built, the date is stored and nothing happens on it.
-4. **Your title becomes Mayor** while you hold the chair (the HUD's town pill and the Town sheet); in opposition it reads Founder (spec 041).
+4. **Your title becomes Mayor** while you hold the chair (the Town sheet's heading, the Founder sheet's subtitle and the council hall's *The chair* row; as built a Council button in the bottom row stands where the HUD pill's line was planned, ADR 0268); in opposition it reads Founder (spec 041).
 5. **The `town` letter chapter** in Dadi's voice (its text previewed first) and the celebration listing what opens, read from content (`unlockEra: "town"`).
 6. **A Codex card** *A town council* and a Chronicle entry.
 
@@ -281,7 +281,7 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 | AC-12 | Given the secondary school's share paid, when 96 h pass, then it opens with at least 2 district teachers; pupils aged 14–17 who finished primary enrol up to 120 by distance then id; after 4 seasons each holds Secondary | `SecondarySchoolTests.Build`, `SecondarySchoolTests.Pupils`, `SecondarySchoolTests.Finish` |
 | AC-13 | Given a citizen with Secondary, then outside pay is 20% over a literate citizen's and land value within 3,000 m gains 0.06 | `SecondarySchoolTests.Effects` |
 | AC-14 | Given households of yours, builders' tenants, the family with a member *At home*, and the cohort, then *Jobs in town* counts town jobs over adults 18–59 less *At home* and pupils, leaves the cohort out, and outside work isn't a job | `JobsInTownTests.Counts` |
-| AC-15 | Given every goal met, when the close runs, then `EraUnlocked(town)` fires once, the ring opens, the estate opens, the first election is set one season later, the title reads Mayor, the letter and celebration list what opens from content; nothing moves or changes price | `TownTests.Unlock`, `TownTests.UnlockOrder` |
+| AC-15 | Given every goal met, when the close runs, then `EraUnlocked(town)` fires once, the ring opens, the estate opens, the first election is set one season later, the title reads Mayor, the letter and celebration list what opens from content; nothing moves or changes price | `TownGateTests.Unlock` |
 | AC-16 | Given a surplus at one close and an unpaid department at the next, then the surplus goal is not met; two closes in surplus with all paid meet it | `TownGateTests.Surplus` |
 | AC-17 | Given `TownBot` and its saver on 200 seeds, then the Town at a median of day 230–290 for each, every order of the goals reachable, never stuck | `GateTests.TownGate` (category Balance) |
 | AC-18 | Given every sheet and card of this spec at 80, 100 and 125% text, then none clips, and every number has a *Why?* | `SheetLayoutCheck`, `WhyTests.EveryNumberHasWhy` |
@@ -329,7 +329,7 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 | --- | --- |
 | G14 The budget surplus | A: the credit rating's test: regular income (never gifts, the start-up grant or borrowed money) above what the departments needed plus debt payments, nothing unpaid; works don't count against it; two closes in a row (`SurplusRun`) |
 | G15 Do goals latch | A: yes, as the Township's do; the Town unlocks when the last is met |
-| G16 Where the Mayor title shows | A + B: on the Town sheet's heading, the Founder sheet's subtitle, the council hall's sheet **and** the HUD pill's third line; "Founder" in opposition; a *Why?* on it |
+| G16 Where the Mayor title shows | A + B: on the Town sheet's heading, the Founder sheet's subtitle, the council hall's sheet **and** the HUD pill's third line (as built a Council button, ADR 0268); "Founder" in opposition; a *Why?* on it |
 
 **Sprint 41 plan check (owner, 2026-12-11, ADR 0232):** the `town` era from US-302 (developer panel only); the plan by whole parcels; the estate's wall, gate and plot signs drawn by US-302, the bus stand and truck stop by spec 039.
 

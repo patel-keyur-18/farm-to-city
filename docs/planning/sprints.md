@@ -1579,8 +1579,8 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 46 · 27 Jan – 2 Feb 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** To do
-- **Branch:** `sprint/46-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Status:** Built; all four stories approved (2026-12-22); sprint end: review fixes (ADR 0275), final run and the pull request
+- **Branch:** `sprint/46-secondary-school-town-unlock`, from `main` after PR #59
 - **Goal:** The secondary school (US-313); the Town unlock (US-104); police and the fire station (US-314); the treatment and sewage plants (US-315).
 - **Points:** 23
 - **Specs for the owner to review:** —

@@ -224,7 +224,7 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | AC-3 | The first close charges the part of the season left | `BorrowingTests.FirstClose` |
 | AC-4 | Borrowing that takes the debt cost over 30% of the regular income is refused; gifts and borrowed money don't raise the room | `BorrowingTests.Limit` |
 | AC-5 | The rating's four parts and boundaries give the points, grade and rates of §3.3; a debt's rate never changes | `RatingTests.Parts`, `RatingTests.RateFixed` |
-| AC-6 | Debt is paid before departments; the reserve can't be spent; a surplus counts after debt | `TownDebtTests.Order`, `TownTests.Surplus` |
+| AC-6 | Debt is paid before departments; the reserve can't be spent; a surplus counts after debt | `TownDebtTests.Order`, `TownGateTests.Surplus` |
 | AC-7 | Short of cash for debt: the district advances, cash stays at 0 or more, BB for 4 closes, no borrowing until the grants repay it | `TownDebtTests.Advance` |
 | AC-8 | The junction sets the transport cost to 0.50 × the main road's condition and pays terminal fees; refused unless the main road is paved | `HighwayTests.Junction` |
 | AC-9 | A market fee raises the shopper's price, cuts units by the shop's price response, is never your sales, and reaches the treasury at the close; the village's shops pay on reference sales; at 0% nothing changes | `MarketFeeTests.Collects`, `MarketFeeTests.ZeroIsToday` |

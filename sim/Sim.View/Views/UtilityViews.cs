@@ -10,7 +10,7 @@ using Sim.Core.Town;
 namespace Sim.View.Views
 {
     /// <summary>
-    /// The five utilities' plot sheets, the commission card and the Town tab's Infrastructure section (spec 025 §3.1, US-144), as previewed to the
+    /// The utilities' plot sheets, the commission card and the Town tab's Infrastructure section (spec 025 §3.1, US-144), as previewed to the
     /// owner (Preview 4): before it is built, the cost, upkeep, reach, capacity and what it does, with the town's cash and the one-tap top-up; once built,
     /// its service, who it reaches and what it costs. Every row has a *Why?* (the <c>utility</c> source, id = utility × 100 + row).
     /// </summary>
@@ -293,9 +293,12 @@ namespace Sim.View.Views
                 int[] steps = Ladders[l];
                 int shown = -1; // the highest step standing
                 foreach (int u in steps) if (UtilityRules.Built(sim, u)) shown = u;
-                int target = shown;
-                foreach (int u in steps)
-                    if (!UtilityRules.Built(sim, u) && (TownshipRules.TownReached(sim) || (u != UtilityDef.Treatment && u != UtilityDef.Sewage))) { target = u; break; }
+                int top = steps[steps.Length - 1], target = shown;
+                // From the Town a plant is built directly (ADR 0273): never send the player to a step below the one standing, or to the tower first.
+                bool plant = top == UtilityDef.Treatment || top == UtilityDef.Sewage;
+                if (plant && TownshipRules.TownReached(sim)) target = top;
+                else foreach (int u in steps)
+                    if (u > shown && !UtilityRules.Built(sim, u) && u != UtilityDef.Treatment && u != UtilityDef.Sewage) { target = u; break; }
                 string value = shown < 0 ? s.Get("utility.ladder." + l + ".none") : s.Get("utility.ladder." + l + ".is", "name", Name(ctx, shown), "pct", ctx.Fmt.Percent(UtilityRules.Condition(sim)));
                 var row = new LineVm(s.Get("utility.ladder." + l), value, "utilityTown", l);
                 bool all = shown == target;

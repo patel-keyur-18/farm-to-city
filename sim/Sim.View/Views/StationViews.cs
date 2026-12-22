@@ -97,13 +97,22 @@ namespace Sim.View.Views
             {
                 Fixed full = sim.Config.Game.Events.FireDef.DamageShare;
                 vm.Lines.Add(Row(ctx, i, K(i, "effect"), s.Get(K(i, "effectValue"), "with", Damage(ctx, d.DamageShare), "without", Damage(ctx, full)), Effect));
-                vm.Lines.Add(Row(ctx, i, "station.tower", Damage(ctx, WithTower(sim, d.DamageShare)), Tower));
+                if (UtilityRules.Built(sim, UtilityDef.Tower)) vm.Lines.Add(Row(ctx, i, "station.tower", Damage(ctx, WithTower(sim, d.DamageShare)), Tower));
                 Buildings(sim, out int reached, out int all);
                 vm.Lines.Add(Row(ctx, i, "station.reach", s.Get(K(i, "reachValue"), "m", ctx.Fmt.Integer(d.Reach), "in", ctx.Fmt.Integer(reached), "of", ctx.Fmt.Integer(all)), Reach));
             }
-            long cash = TreasuryRules.IsOpen(sim) ? sim.State.Treasury.Cash : 0;
-            bool poor = cash < share;
+            long cash = TreasuryRules.IsOpen(sim) ? sim.State.Treasury.Cash : 0, net = ElectionSheet.Net(sim, share); // a regional grant pays first (spec 041 §3.4)
+            bool poor = cash < net;
             string work = d.Work;
+            ElectionSheet.Conduct(ctx, vm);
+            if (DebtSheet.Offers(sim, share)) // a big work offers its ways to pay (spec 040 §3.1), the town's own cash among them
+            {
+                LineVm town = Row(ctx, i, "civic.cash", ctx.Fmt.Coins(cash), Cash);
+                if (poor) town.NoteTone = Tone.Warn;
+                vm.Lines.Add(town);
+                DebtSheet.AddPayRows(ctx, vm, work, share, poor ? UtilityRules.TopUp(sim, net) : 0);
+                return;
+            }
             if (poor)
             {
                 LineVm town = Row(ctx, i, "civic.cash", ctx.Fmt.Coins(cash), Cash);
@@ -163,11 +172,11 @@ namespace Sim.View.Views
                 vm.Lines.Add(Row(ctx, i, "station.reach", s.Get(K(i, "reachValue"), "m", ctx.Fmt.Integer(d.Reach), "in", ctx.Fmt.Integer(reached), "of", ctx.Fmt.Integer(all)), Reach));
                 vm.Lines.Add(LineVm.Header(s.Get("station.hdrDoes")));
                 vm.Lines.Add(Row(ctx, i, K(i, "effect"), s.Get(K(i, "effectValue"), "with", Damage(ctx, near), "without", Damage(ctx, full)), Effect));
-                vm.Lines.Add(Row(ctx, i, "station.tower", Damage(ctx, WithTower(sim, near)), Tower));
+                if (UtilityRules.Built(sim, UtilityDef.Tower)) vm.Lines.Add(Row(ctx, i, "station.tower", Damage(ctx, WithTower(sim, near)), Tower));
                 if (all > reached) vm.Lines.Add(Row(ctx, i, "station.out", s.Plural("station.outValue", all - reached, "pct", Damage(ctx, full)), Out));
             }
             vm.Actions.Add(ActionVm.Open("budget", s.Get("civic.openBudget"), new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.BudgetTab)));
-            if (i == StationRules.Fire) vm.Actions.Add(ActionVm.Open("reach", s.Get("station.showReach"), new SheetRequest("Overlay", (long)OverlayKind.Coverage)));
+            vm.Actions.Add(ActionVm.Open("reach", s.Get("station.showReach"), new SheetRequest("Overlay", (long)OverlayKind.Coverage)));
         }
 
         /// <summary>The commission card: the town's cash now and after, what the district does, and the budget guard.</summary>

@@ -934,7 +934,7 @@ namespace Sim.Core.Town
                 if (b == null || b.TileId < 0) return; // sold or gone: nothing to burn
                 id = b.Id; tile = b.TileId; book = b.BookValue;
             }
-            bool tower = UtilityRules.Covers(sim, UtilityDef.Tower, tile);
+            bool tower = UtilityRules.FireWater(sim, tile);
             bool prepared = s.DisasterChoice == 1;
             bool station = StationRules.IsOpen(sim, StationRules.Fire) && StationRules.Covered(sim, StationRules.Fire, tile);
             Fixed share = StationRules.FireDamage(sim, tile, f.DamageShare) * (tower ? f.TowerFactor : Fixed.One) * (prepared ? f.PrepareFactor : Fixed.One);

@@ -213,7 +213,7 @@ namespace Sim.View.Views
                 case OverlayKind.Crime: // from the first reading: crime at each acre (the watchman's reach is lower); before it one grey step, no number yet
                     bool known = TownLifeRules.Known(sim);
                     foreach (Tile t in land.Tiles) if (IsLand(sim, t)) vm.Steps[t.Id] = known ? StepOf(TownLifeRules.CrimeAtTile(sim, t.Id), CrimeEdges) : 0;
-                    if (known) { Ranges(ctx, vm, CrimeEdges); vm.Note = s.Get("overlay.crime.noteLive"); }
+                    if (known) { Ranges(ctx, vm, CrimeEdges); vm.Note = s.Get(StationRules.IsOpen(sim, StationRules.Police) ? "overlay.crime.notePolice" : "overlay.crime.noteLive"); }
                     break;
                 case OverlayKind.LandUse: // 0 farmland outside the plan, 1 farmland inside it, 2 homes, 3 shops, 4 industry
                     bool[] lived = HomeAcres(sim);
@@ -296,7 +296,8 @@ namespace Sim.View.Views
             LandValueDef d = LandValueRules.Def(sim);
             if (CoverageRules.Within(sim, tile, d.WaterTile, d.WaterReach)) c.WaterFrom = "pond";
             else if (LandValueRules.PondOrWell(sim, tile)) c.WaterFrom = "well";
-            else if (UtilityRules.HasWater(sim, tile)) c.WaterFrom = "tower";
+            else if (UtilityRules.Covers(sim, UtilityDef.Tower, tile)) c.WaterFrom = "tower";
+            else if (UtilityRules.HasWater(sim, tile)) c.WaterFrom = "plant";
             c.Water = c.WaterFrom != null;
             return c;
         }
@@ -334,7 +335,7 @@ namespace Sim.View.Views
                     if (!IsLand(sim, t)) break;
                     Fixed here = TownLifeRules.CrimeAtTile(sim, tile), town = TownLifeRules.State(sim).Crime;
                     card.Value = ctx.Fmt.Integer(here.RoundToLong());
-                    card.Line = s.Get(here < town ? "overlay.crime.lineWatched" : "overlay.crime.line", "town", ctx.Fmt.Integer(town.RoundToLong()), "less", ctx.Fmt.Integer((town - here).RoundToLong()));
+                    card.Line = s.Get(here >= town ? "overlay.crime.line" : StationRules.IsOpen(sim, StationRules.Police) ? "overlay.crime.linePolice" : "overlay.crime.lineWatched", "town", ctx.Fmt.Integer(town.RoundToLong()), "less", ctx.Fmt.Integer((town - here).RoundToLong()));
                     card.WhyKey = "lifeCrimeAcre"; card.WhyId = tile;
                     break;
                 case OverlayKind.Fertility:

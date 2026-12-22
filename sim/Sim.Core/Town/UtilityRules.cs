@@ -10,7 +10,7 @@ using Sim.Core.People;
 namespace Sim.Core.Town
 {
     /// <summary>
-    /// The five utilities (spec 025 §3.1, US-144, ADR 0130): a water tower, a diesel generator, the grid, drains and a collection post, each a work
+    /// The utilities (spec 025 §3.1, US-144, ADR 0130; the plants spec 042 §3.5): a water tower, a diesel generator, the grid, drains, a collection post and the treatment and sewage plants, each a work
     /// the treasury commissions on a fixed plot. They share the Utilities department's condition and the one coverage rule: <c>e = condition × covered
     /// × scale</c>, and under <c>minCondition</c> a utility covers nobody. What each does is what its absence costs: no water takes health from the homes
     /// beyond it and stops builders there, no drains (once the town has <c>townSize</c> residents) caps Health, health and land value, no collection takes
@@ -44,10 +44,20 @@ namespace Sim.Core.Town
         /// <summary>The Utilities department's condition (1 with no treasury).</summary>
         public static Fixed Condition(Simulation sim) { return TreasuryRules.IsOpen(sim) ? TreasuryRules.State(sim).Condition[UtilitiesDept] : Fixed.One; }
 
+        /// <summary>The condition a utility needs to work: the plants' higher floor, so a tower or drains that stand take over first (ADR 0275).</summary>
+        public static Fixed MinConditionOf(Simulation sim, int i) { return i == UtilityDef.Treatment || i == UtilityDef.Sewage ? Defs(sim).PlantMinCondition : Defs(sim).MinCondition; }
+
+        /// <summary>Water for a fire at a tile: a built tower in reach, supplying the town or standing by while the plant does (spec 043 §3.1).</summary>
+        public static bool FireWater(Simulation sim, int tile)
+        {
+            return On(sim) && Built(sim, UtilityDef.Tower) && CoverageRules.Within(sim, tile, Def(sim, UtilityDef.Tower).Tile, Def(sim, UtilityDef.Tower).Reach)
+                && (Working(sim, UtilityDef.Tower) || Working(sim, UtilityDef.Treatment));
+        }
+
         /// <summary>Active, and the department's condition is at or over the floor.</summary>
         public static bool Working(Simulation sim, int i)
         {
-            if (!On(sim) || !Active(sim, i) || Condition(sim) < Defs(sim).MinCondition) return false;
+            if (!On(sim) || !Active(sim, i) || Condition(sim) < MinConditionOf(sim, i)) return false;
             return i != UtilityDef.Treatment || Working(sim, UtilityDef.Grid); // the plant's pumps need the grid (spec 042 §3.5)
         }
 
@@ -259,7 +269,8 @@ namespace Sim.Core.Town
         public static void Guard(Simulation sim, string workId, out long added, out long shortBy)
         {
             int i = OfWork(sim, workId);
-            added = i < 0 ? 0 : Runs(sim, i) - (i == UtilityDef.Grid && Active(sim, UtilityDef.Generator) ? Runs(sim, UtilityDef.Generator) : 0);
+            int replaced = i == UtilityDef.Grid ? UtilityDef.Generator : i == UtilityDef.Treatment ? UtilityDef.Tower : i == UtilityDef.Sewage ? UtilityDef.Drains : -1; // its upkeep stops
+            added = i < 0 ? 0 : Runs(sim, i) - (replaced >= 0 && Active(sim, replaced) ? Runs(sim, replaced) : 0);
             long needs = 0;
             for (int d = 0; d < TreasuryState.Departments; d++) needs += TreasuryRules.Needs(sim, d);
             shortBy = Math.Max(0, needs + added - TreasuryRules.ExpectedIncome(sim));

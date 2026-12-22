@@ -803,7 +803,6 @@ namespace Sim.View.Views
 
     public static partial class WhyView
     {
-        /// <summary>A row of the progress sheet: 1 acres, 2 Care, 3 the hut, 4 the profitable season; the Village's 5 households, 6 a business, 7 the school.</summary>
         /// <summary>The Town's goals (<c>era</c> 13 to 16): what each counts, with today's numbers, and the next step.</summary>
         private static WhyVm TownGoalWhy(ViewContext ctx, int id)
         {
@@ -831,6 +830,7 @@ namespace Sim.View.Views
             return vm;
         }
 
+        /// <summary>A row of the progress sheet: 1 acres, 2 Care, 3 the hut, 4 the profitable season; the Village's 5 households, 6 a business, 7 the school.</summary>
         private static WhyVm EraWhy(ViewContext ctx, long id)
         {
             if (id >= 13) return TownGoalWhy(ctx, (int)id);

@@ -80,6 +80,18 @@ namespace Sim.Core.Tests
             Assert.That(sim.State.Township.Civic[Watchman].UnpaidCloses, Is.Zero, "standing down is not going unpaid");
         }
 
+        // With the police station open nobody petitions for the stood-down watchman in its reach (review I1).
+        [Test]
+        public void Petition()
+        {
+            Simulation sim = Start();
+            var home = TownLifeRules.Yours(sim)[0];
+            PetitionDef d = PetitionRules.Def(sim);
+            Assert.That(PetitionRules.Needs(sim, d, PetitionDef.Watchman, home), Is.True, "no watchman yet");
+            Open(sim, "police_station");
+            Assert.That(PetitionRules.Needs(sim, d, PetitionDef.Watchman, TownLifeRules.Yours(sim)[0]), Is.False);
+        }
+
         // The gain is 0.8 where it reaches, floored at no crime; the watchman's 0.5 is gone.
         [Test]
         public void Gain()

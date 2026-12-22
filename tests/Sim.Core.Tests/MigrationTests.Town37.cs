@@ -64,5 +64,21 @@ namespace Sim.Core.Tests
             Assert.That(sim.State.Treasury.Ledger.Reconcile(), Is.Null);
             Assert.That(sim.State.Ledger.Reconcile(), Is.Null);
         }
+
+        // Review B1: the plots Sprint 46 put on former scrub acres must be village land in an older save too, or their sheets can't open.
+        [Test]
+        public void OlderSave_TakesTheMapsGround()
+        {
+            SimConfig config = SaveTests.Config();
+            LoadResult r = SaveCodec.Read(File.ReadAllBytes(Industry36Fixture), config, MinSchema);
+            Assert.That(r.Error, Is.EqualTo(SaveError.None), r.Detail);
+            MapDef map = config.Game.Map;
+            foreach (PlaceDef place in map.Places)
+            {
+                Land.Tile t = r.State.Land.Tiles[place.Tile];
+                Assert.That(t.Terrain, Is.EqualTo(map.Tiles[place.Tile].Terrain), place.Id);
+                Assert.That(map.Parcels[t.ParcelId].Tiles, Does.Contain(place.Tile), place.Id);
+            }
+        }
     }
 }

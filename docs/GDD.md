@@ -432,7 +432,7 @@ In Phase 2 the weights are 40, 30, 20 and 10%, each layer counting fully only wh
 | Water | Well | Water tower, treatment plant | Engineers | Health, growth limit |
 | Education | Primary school | Secondary school, college, library | Teachers | Skills, literacy, era unlocks |
 | Health | Clinic | Hospital | Doctors, nurses | Life expectancy, fewer sick days |
-| Safety | Watchman | Police station, fire station | Officers | Crime and fire risk |
+| Safety | Watchman | Police station, fire station | District staff (Township and Town) | Crime and fire risk |
 | Community | Banyan-tree square | Community hall, stadium | Caretakers | Belonging, festivals |
 | Leisure | Playground | Park, cinema, museum | Staff | Happiness, tourism |
 
@@ -451,7 +451,7 @@ The first primary school is funded by the founder, from the personal wallet or a
 
 **Health.** Clean water, sanitation, nutrition and healthcare raise life expectancy and cut sick days, which feeds straight back into productivity.
 
-**Safety and fairness.** Crime rises with unemployment and inequality. Police lower crime, but jobs and fair wages lower it more cheaply. An inequality indicator tracks the gap between the richest and poorest tenth of the town. High inequality causes unrest and out-migration.
+**Safety and fairness.** Crime rises with unemployment and inequality. Police lower crime, but jobs and fair wages lower it more cheaply. From the Town, crime also grows with the town's size; the police station and fire station are built and staffed by the district, the town paying a share and the upkeep, and the police station stands the watchman down (ADR 0270, 0272). An inequality indicator tracks the gap between the richest and poorest tenth of the town. High inequality causes unrest and out-migration.
 
 **Festivals.** The player schedules festivals at a cost. They bring a happiness spike, visitors and trade, and they become memorable entries in the Chronicle.
 
@@ -495,6 +495,8 @@ The player can buy materials, produce them, or own the construction company. A s
 | Power | None → diesel generator → grid plant → solar or wind | No factories, no night shifts |
 | Sanitation | Pit → drains → sewage plant | Disease, lower land value |
 | Waste | None → collection → recycling | Pollution, unhappiness |
+
+In the Town the district runs the treatment and sewage plants (ADR 0273): either can be built directly, and a tower or drains already standing take over whenever the plant is not working. Untreated sewage and factory effluent dirty the river downstream; a foul river cuts canal-field yields and the value of land on the bank (spec 042 §3.6).
 
 **Land value** rises with nearby services, parks, roads and jobs, and falls with pollution, noise and crime. It drives rents, property tax and what private builders choose to put up. An overlay shows it at any time.
 

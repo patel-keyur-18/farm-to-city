@@ -47,7 +47,9 @@ namespace Sim.View.Tests
             foreach (int i in new[] { StationRules.Police, StationRules.Fire })
             {
                 SheetVm plot = Plot(sim, i);
-                Assert.That(plot.Actions.Select(a => a.Id), Is.EqualTo(new[] { "commission" }), "one line of buttons");
+                // A share over 1,00,000 offers its ways to pay as rows (spec 040 §3.1); the town's own money is one of them.
+                Assert.That(plot.Actions, Is.Empty);
+                Assert.That(plot.Lines.Count(l => l.Action != null && l.Action.Id == "commission"), Is.EqualTo(1));
                 AssertWhys(sim, plot);
                 string work = StationRules.Def(sim, i).Work;
                 ViewContext ctx = ViewKit2.Context(sim);
@@ -64,6 +66,7 @@ namespace Sim.View.Tests
             Assert.That(police.Title, Is.EqualTo("The police station"));
             Assert.That(fire.Title, Is.EqualTo("The fire station"));
             Assert.That(fire.Actions.Select(a => a.Id), Is.EqualTo(new[] { "budget", "reach" }));
+            Assert.That(police.Actions.Select(a => a.Id), Is.EqualTo(new[] { "budget", "reach" }));
             Assert.That(fire.Lines.Single(l => l.Label == "A fire in reach").Value, Does.Contain("15%"));
             AssertWhys(sim, police);
             AssertWhys(sim, fire);

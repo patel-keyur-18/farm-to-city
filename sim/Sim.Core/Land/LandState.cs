@@ -355,9 +355,15 @@ namespace Sim.Core.Land
                 if (r.OldMap) t.Terrain = map.Tiles[t.Id].Terrain; // the farm lane's acre becomes a road acre
                 tiles[t.Id] = t;
             }
+            // Nothing changes the ground in play, so a save takes the map's (Sprint 46 made scrub acres into public plots). Saves before the cattle acre keep theirs:
+            // its migration reads the old ground to clear what stood there.
+            bool mapsGround = !r.OldMap && r.Schema >= Saves.CattleAcreMigration.Schema;
             for (int p = 0; p < map.Parcels.Count; p++)
                 foreach (int i in map.Parcels[p].Tiles)
+                {
                     if (tiles[i] == null) { tiles[i] = LandSystem.NewTile(map, i); tiles[i].ParcelId = p; }
+                    else if (mapsGround) { tiles[i].Terrain = map.Tiles[i].Terrain; tiles[i].ParcelId = p; }
+                }
             s.Tiles.AddRange(tiles);
             n = r.ReadCount();
             // Schema 8 (ADR 0064) added the cattle acre's parcel: an older save has fewer, and the new one starts unowned.

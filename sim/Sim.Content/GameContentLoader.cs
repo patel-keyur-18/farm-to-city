@@ -418,7 +418,6 @@ namespace Sim.Content
             return new HomeDefs(steps, hut);
         }
 
-        /// <summary>A project step names a construction kind of the Township (the haveli's <c>founder_haveli</c>).</summary>
         /// <summary>Every emission source is the diesel generator, a kiln, or the id of a business type (ADR 0262 §4): a typo would silently never pollute.</summary>
         private static void CheckEmissionSources(TownshipDef township, BusinessDefs businesses)
         {
@@ -433,6 +432,7 @@ namespace Sim.Content
             }
         }
 
+        /// <summary>A project step names a construction kind of the Township (the haveli's <c>founder_haveli</c>).</summary>
         private static void CheckHomeProjects(HomeDefs home, TownshipDef township)
         {
             for (int i = 0; i < home.Steps.Count; i++)
