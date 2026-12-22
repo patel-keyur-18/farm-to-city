@@ -48,7 +48,7 @@ namespace Sim.Content
             return new TownDefs
             {
                 Secondary = secondary,
-                Gate = new TownGateDef { Population = BoundedInt(gj, gp, "population", 50, 5000), Jobs = Bounded(gj, gp, "jobs", "0.1", "1"), SurplusCloses = BoundedInt(gj, gp, "surplusCloses", 1, 8) },
+                Gate = new TownGateDef { Population = BoundedInt(gj, gp, "population", 50, 5000), Jobs = BoundedInt(gj, gp, "jobs", 1, 200), SurplusCloses = BoundedInt(gj, gp, "surplusCloses", 1, 8) },
                 FeeRate = Bounded(l, lp, "feeRate", "0", "0.25"),
                 InPlanValue = Bounded(l, lp, "inPlanValue", "0", "0.30"),
                 LeaseYield = Bounded(e, ep, "leaseYield", "0.01", "0.05"),

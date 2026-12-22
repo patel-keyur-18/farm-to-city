@@ -28,7 +28,8 @@ namespace Sim.Core.Definitions
     public sealed class TownGateDef
     {
         public int Population { get; internal set; }
-        public Fixed Jobs { get; internal set; }
+        /// <summary>Town jobs the gate asks for, a count so it never grows with the town (ADR 0267).</summary>
+        public int Jobs { get; internal set; }
         public int SurplusCloses { get; internal set; }
     }
 

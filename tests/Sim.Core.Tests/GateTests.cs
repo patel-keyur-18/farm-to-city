@@ -347,6 +347,25 @@ namespace Sim.Core.Tests
             }
         }
 
+        // Spec 036 §3.8, AC-17 (US-104, ADR 0267): the Town is reachable and never stuck, for the competent bot and the cautious saver (FTC_SEEDS, default 8; 200
+        // at the sprint's end); the day each goal was met is printed. The pace target is with the owner: measured at about day 260, so only a ceiling is held.
+        [Test]
+        public void TownGate()
+        {
+            string env = System.Environment.GetEnvironmentVariable("FTC_SEEDS");
+            int seeds = env == null ? 8 : int.Parse(env);
+            foreach (bool saver in new[] { false, true })
+            {
+                Gate.TownUnlockResult r = Gate.TownUnlock(LiveTownship(), () => new TownBot(saver), seeds);
+                double median = r.Town.OrderBy(d => d).ElementAt(r.Town.Count / 2);
+                TestContext.Out.WriteLine(r.Bot + ": median Town day " + median.ToString("0") + "; Township day " + Days(r.Township) + "; Town " + Days(r.Town) + "; people " + Days(r.Population) + "; school " + Days(r.School) + "; jobs " + Days(r.Jobs) + "; surplus " + Days(r.Surplus)
+                    + "; residents at the end " + string.Join(" ", r.Residents) + "; jobs held " + string.Join(" ", r.JobsHeld) + "; surplus run " + string.Join(" ", r.SurplusRun) + "; broken " + r.Broken);
+                Assert.That(r.Broken, Is.Zero, r.Bot + ": the treasury never goes below zero and its books reconcile");
+                Assert.That(r.Town.Count(double.IsNaN), Is.Zero, r.Bot + ": every run gets there");
+                Assert.That(median, Is.LessThanOrEqualTo(300.0), r.Bot + ": the Town's day");
+            }
+        }
+
         // US-263 item 8 (spec 022 §9, decided with the numbers): can a default Township carry each policy on its own? The Township bot enacts one policy as
         // soon as it can; the treasury never goes below zero, every book reconciles, and the median town ends two years on still holding cash, though a policy
         // may be paused at a close it can't pay (that is the rule, not a failure: a policy is paid in full or paused, ADR 0118). Printed: the treasury and the

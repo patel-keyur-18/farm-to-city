@@ -1219,7 +1219,7 @@ namespace Tools.Balancer
             }
         }
 
-        private void Manage(Simulation sim, long t, Sim.Core.Business.Business b)
+        protected void Manage(Simulation sim, long t, Sim.Core.Business.Business b)
         {
             // The day's mix: what the shops buy, and for what keeps, what the trader takes as well when it pays (rusk does; ghee from whole milk doesn't).
             var bt = Sim.Core.Business.BusinessRules.TypeOf(sim, b);
@@ -1299,7 +1299,7 @@ namespace Tools.Balancer
         /// Nobody working (spec 015): word sent at the usual wage; a townsperson hired at once at what they ask, the most skilled;
         /// else the best migrant by what they seem, once two ask or one has waited a day.
         /// </summary>
-        private static void Hire(Simulation sim, long t, Sim.Core.Business.Business b)
+        protected static void Hire(Simulation sim, long t, Sim.Core.Business.Business b)
         {
             if (b.Status == Sim.Core.Business.BusinessStatus.Closed || HiringRules.BusinessPlace(sim, b.Id) != RejectReason.None) return;
             PeopleState p = sim.State.People;

@@ -527,6 +527,65 @@ namespace Tools.Balancer
             return all;
         }
 
+        /// <summary>US-104 (spec 036 §3.8, AC-17): the day the Township arrived, each of the Town gate's goals was met and the Town came, per run (NaN when never), and the town at the end.</summary>
+        public sealed class TownUnlockResult
+        {
+            public string Bot;
+            public int Seeds;
+            public List<double> Township = new List<double>(), Town = new List<double>(), Population = new List<double>(), School = new List<double>(), Jobs = new List<double>(), Surplus = new List<double>();
+            public List<int> Residents = new List<int>(), JobsHeld = new List<int>(), SurplusRun = new List<int>();
+            public int Broken;
+        }
+
+        public static TownUnlockResult TownUnlock(SimConfig config, Func<Bot> make, int seeds, int seasons = 90)
+        {
+            var rows = new TownUnlockResult[seeds];
+            string name = make().Name;
+            Parallel.For(0, seeds, i =>
+            {
+                double township = double.NaN, town = double.NaN, pop = double.NaN, school = double.NaN, jobs = double.NaN, surplus = double.NaN;
+                int broken = 0, residents = 0, jobsHeld = 0, run = 0;
+                Economy.RunBot(config, make(), seasons, (ulong)(i + 1), sim =>
+                {
+                    foreach (Sim.Core.Events.SimEvent e in sim.PendingEvents)
+                    {
+                        double day = e.SimTime / 86400.0;
+                        if (e is Sim.Core.Events.EraUnlocked u)
+                        {
+                            if (u.EraId == "township") township = day;
+                            if (u.EraId == "town") town = day;
+                        }
+                        if (e is Sim.Core.Events.TownGoalMet g)
+                        {
+                            if (g.Goal == Sim.Core.Town.TownGateRules.Population) pop = day;
+                            if (g.Goal == Sim.Core.Town.TownGateRules.School) school = day;
+                            if (g.Goal == Sim.Core.Town.TownGateRules.Jobs) jobs = day;
+                            if (g.Goal == Sim.Core.Town.TownGateRules.Surplus) surplus = day;
+                        }
+                    }
+                    if (sim.State.Treasury != null && sim.State.Treasury.Opened)
+                    {
+                        if (sim.State.Treasury.Cash < 0 || sim.State.Treasury.Ledger.Reconcile() != null) broken++;
+                        if (Sim.Core.Town.TownGateRules.On(sim) && double.IsNaN(town))
+                        {
+                            residents = Sim.Core.Town.TownGateRules.Residents(sim); jobsHeld = Sim.Core.Town.TownGateRules.JobsNow(sim); run = Sim.Core.Town.TownGateRules.State(sim).SurplusRun;
+                        }
+                    }
+                });
+                var r = new TownUnlockResult();
+                r.Township.Add(township); r.Town.Add(town); r.Population.Add(pop); r.School.Add(school); r.Jobs.Add(jobs); r.Surplus.Add(surplus);
+                r.Residents.Add(residents); r.JobsHeld.Add(jobsHeld); r.SurplusRun.Add(run); r.Broken = broken;
+                rows[i] = r;
+            });
+            var all = new TownUnlockResult { Bot = name, Seeds = seeds };
+            foreach (TownUnlockResult r in rows)
+            {
+                all.Township.AddRange(r.Township); all.Town.AddRange(r.Town); all.Population.AddRange(r.Population); all.School.AddRange(r.School); all.Jobs.AddRange(r.Jobs); all.Surplus.AddRange(r.Surplus);
+                all.Residents.AddRange(r.Residents); all.JobsHeld.AddRange(r.JobsHeld); all.SurplusRun.AddRange(r.SurplusRun); all.Broken += r.Broken;
+            }
+            return all;
+        }
+
         // ---- Spec 016 §9 (US-117, ADR 0072): the flour mill a bot founds ----
 
         public sealed class MillResult

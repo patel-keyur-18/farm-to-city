@@ -20,7 +20,7 @@ namespace Tools.Balancer
     /// households and runs the school's adult class whenever there are learners. The saver variant borrows nothing. It never touches taxes,
     /// policies or civic buildings: a town left alone must reach the Township.
     /// </summary>
-    public sealed class TownshipBot : VillageBot
+    public class TownshipBot : VillageBot
     {
         /// <summary>Homes wanted: 15 households and the doctor's.</summary>
         public const int Homes = 16;

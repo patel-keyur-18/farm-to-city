@@ -1,6 +1,5 @@
 using Sim.Core.Definitions;
 using Sim.Core.Events;
-using Sim.Core.Maths;
 using Sim.Core.People;
 using Sim.Core.Progress;
 
@@ -8,7 +7,7 @@ namespace Sim.Core.Town
 {
     /// <summary>
     /// The Town's gate (spec 036 §3.8, US-104, ADR 0264): 350 residents (ADR 0266: every citizen, the family and builders' tenants, and the old village's cohort), the
-    /// secondary school open with a teacher, <i>Jobs in town</i> at 20% once the population goal is met (ADR 0265) and the treasury closed two seasons in a row with a surplus (the credit rating's test,
+    /// secondary school open with a teacher, 35 <i>jobs in town</i> once the population goal is met (ADR 0265, ADR 0267) and the treasury closed two seasons in a row with a surplus (the credit rating's test,
     /// <see cref="TownDebtRules.IsSurplus"/>). Checked at the end of the treasury's close, when the school opens and when a household forms; a goal once met
     /// stays met (as the Township's do), and the era unlocks once.
     /// </summary>
@@ -28,15 +27,11 @@ namespace Sim.Core.Town
         /// <summary>Every resident: your people, the family, builders' tenants and the old village's cohort.</summary>
         public static int Residents(Simulation sim) { return TreasuryRules.Residents(sim); }
 
-        /// <summary>Whole per cent of the labour force in a town job, or −1 while nobody is of working age (no figure, so the goal isn't met).</summary>
-        public static int JobsPercent(Simulation sim)
-        {
-            JobsCount c = JobsInTownRules.Count(sim);
-            return c.Force <= 0 ? -1 : c.Percent;
-        }
+        /// <summary>Town jobs held now (spec 036 §3.7).</summary>
+        public static int JobsNow(Simulation sim) { return JobsInTownRules.Count(sim).Jobs; }
 
-        /// <summary>The share the jobs goal asks, in whole per cent.</summary>
-        public static int JobsNeed(Simulation sim) { return (int)(Def(sim).Jobs * Fixed.FromInt(100)).FloorToLong(); }
+        /// <summary>The town jobs the gate asks for.</summary>
+        public static int JobsNeed(Simulation sim) { return Def(sim).Jobs; }
 
         public static bool Holds(Simulation sim, int goal)
         {
@@ -49,8 +44,7 @@ namespace Sim.Core.Town
                 {
                     // Counted only once the town has its people (ADR 0265): a tiny town's few jobs never latch it.
                     if (!IsMet(sim, Population)) return false;
-                    int p = JobsPercent(sim);
-                    return p >= 0 && p >= JobsNeed(sim);
+                    return JobsNow(sim) >= JobsNeed(sim);
                 }
                 case Surplus: return State(sim).SurplusRun >= d.SurplusCloses;
                 default: return false;

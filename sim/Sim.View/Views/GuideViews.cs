@@ -668,10 +668,8 @@ namespace Sim.View.Views
                 : st == Sim.Core.Town.SecondaryStatus.Building ? s.Get("progress.hutBuilding", "time", ctx.Fmt.Duration(Math.Max(0, Sim.Core.Town.SecondarySchoolRules.State(sim).ReadyAt - ctx.Now)))
                 : s.Get("progress.hutNone");
             vm.Lines.Add(Goal(Sim.Core.Town.TownGateRules.School, "progress.secondary", school, 14, "school"));
-            int jobs = Sim.Core.Town.TownGateRules.JobsPercent(sim);
-            string jobsText = jobs < 0 ? s.Get("progress.jobsNone")
-                : s.Get(Sim.Core.Town.TownGateRules.IsMet(sim, Sim.Core.Town.TownGateRules.Population) ? "progress.jobsValue" : "progress.jobsWait", // counted only once the town has its people (ADR 0265)
-                    "n", ctx.Fmt.Integer(jobs), "need", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.JobsNeed(sim)), "people", ctx.Fmt.Integer(g.Population));
+            string jobsText = s.Get(Sim.Core.Town.TownGateRules.IsMet(sim, Sim.Core.Town.TownGateRules.Population) ? "progress.jobsValue" : "progress.jobsWait", // counted only once the town has its people (ADR 0265)
+                "n", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.JobsNow(sim)), "need", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.JobsNeed(sim)), "people", ctx.Fmt.Integer(g.Population));
             vm.Lines.Add(Goal(Sim.Core.Town.TownGateRules.Jobs, "town.jobs", jobsText, 15, "business"));
             vm.Lines.Add(Goal(Sim.Core.Town.TownGateRules.Surplus, "progress.surplus", s.Get("progress.surplusValue", "n", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.State(sim).SurplusRun), "need", ctx.Fmt.Integer(g.SurplusCloses)), 16, "coin"));
             vm.Lines.Add(new LineVm(s.Get("progress.townOrder"), null));

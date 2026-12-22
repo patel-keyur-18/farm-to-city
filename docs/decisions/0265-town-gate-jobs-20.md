@@ -1,6 +1,6 @@
 # ADR 0265: the Town's jobs goal is 20%, counted once the town has its people
 
-Date: 2026-12-22. Status: accepted (owner). Amends ADR 0226 §5, ADR 0264 (goals latch) and spec 036 §3.8.
+Date: 2026-12-22. Status: accepted (owner); the 20% share superseded by ADR 0267 (35 jobs). Its timing rule stands. Amends ADR 0226 §5, ADR 0264 (goals latch) and spec 036 §3.8.
 
 ## Context
 
