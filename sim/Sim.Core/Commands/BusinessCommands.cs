@@ -586,6 +586,7 @@ namespace Sim.Core.Commands
             Business.Business b = sim.State.Businesses.Find(BusinessId);
             if (b == null || b.Status == BusinessStatus.Closed) return CommandResult.Reject(RejectReason.UnknownBusiness);
             if (sim.State.People.ManagerAt(b.Id) != null) return CommandResult.Reject(RejectReason.HasManager);
+            if (Business.BusinessRules.TypeOf(sim, b).IsClinic) return CommandResult.Reject(RejectReason.InvalidArgument); // a manager works it himself: a clinic needs a doctor
             if (b.Worker == WorkerKind.Citizen || b.Worker == WorkerKind.Neighbour) return CommandResult.Reject(RejectReason.AlreadyStaffed); // he works it himself: let your worker go first
             long wage = People.HiringRules.OfferWage(sim, a, Level, b.Id);
             if (BusinessBooks.CanSpend(sim, b) < People.PeopleRules.RestOfSeason(sim, wage)) return CommandResult.Reject(RejectReason.InsufficientFunds);

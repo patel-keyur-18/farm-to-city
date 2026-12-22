@@ -807,8 +807,36 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>A private clinic with its doctor, open a day, beside the public one (US-317).</summary>
+        public static Simulation PrivateClinic()
+        {
+            Simulation sim = ViewKit.NewGame(landUses: true, options: new SimOptions { DevCommandsEnabled = true });
+            for (int i = 0; i < 4; i++) Ok(sim, new DebugNextEra());
+            SetCash(sim, 50_000_000_00L);
+            var clinic = Sim.Core.Town.ClinicRules.State(sim);
+            typeof(Sim.Core.Town.ClinicState).GetProperty("Status").GetSetMethod(true).Invoke(clinic, new object[] { Sim.Core.Town.ClinicStatus.Open });
+            typeof(Sim.Core.Town.ClinicState).GetProperty("Doctor").GetSetMethod(true).Invoke(clinic, new object[] { Sim.Core.Town.DoctorStatus.InPost });
+            int tile = -1;
+            foreach (Tile t in sim.State.Land.Tiles)
+            {
+                Parcel p = sim.State.Land.Parcels[t.ParcelId];
+                if (!p.Owned || t.Terrain != Sim.Core.Definitions.Terrain.Farm || sim.State.Farm.CropOn(t.Id) != null) continue;
+                p.InPlan = true;
+                p.Zone = (int)Sim.Core.Town.Zone.Commercial;
+                if (Sim.Core.Business.BusinessRules.Place(sim, t.Id) == RejectReason.None) { tile = t.Id; break; }
+            }
+            Ok(sim, new FoundBusiness(T(sim), "private_clinic", tile, 1_000_000_00L, false));
+            Sim.Core.Business.Business b = sim.State.Businesses.Businesses.Last();
+            int steady = sim.Config.Game.People.IndexOfTrait("steady");
+            var doctor = new Sim.Core.People.Applicant { Id = sim.State.People.NextApplicantId++, Skill = 50, Trait1 = steady, Trait2 = steady, Place = b.Id };
+            Sim.Core.People.HiringRules.HireWorker(sim, doctor, Sim.Core.People.HiringRules.OfferWage(sim, doctor, Sim.Core.People.OfferLevel.Asked), 0);
+            sim.AdvanceTo(b.ReadyAt + 86_400);
+            return sim;
+        }
+
         public static IEnumerable<Simulation> All()
         {
+            yield return PrivateClinic();
             yield return DairyFarm();
             yield return Flood();
             yield return Hardware();

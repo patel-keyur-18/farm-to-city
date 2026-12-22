@@ -136,6 +136,18 @@ namespace Sim.Core.Tests
             Assert.That(b.Ledger.Balance(Account.AnimalFeed), Is.Zero);
         }
 
+        // A farm has no customers to please: it is never scored like a shop.
+        [Test]
+        public void EarnsNoShopStars()
+        {
+            Simulation sim = Uses.Town();
+            Business.Business b = DairyFarmKit.Open(sim);
+            var stars = b.Stars;
+            DairyFarmKit.NextMorning(sim);
+            DairyFarmKit.NextMorning(sim);
+            Assert.That(b.Stars, Is.EqualTo(stars));
+        }
+
         // Closing sells the animals at their sell share.
         [Test]
         public void CloseSellsTheAnimals()

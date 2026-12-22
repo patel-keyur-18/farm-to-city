@@ -86,6 +86,18 @@ namespace Sim.Core.Tests
             Assert.That(empty.Ledger.Balance(Account.Sales), Is.Zero);
         }
 
+        // Stars follow the doctor, the fee and the queue (not the shops' score): a day moves them up toward a fair doctor's three.
+        [Test]
+        public void Stars_FollowTheDoctor()
+        {
+            Simulation sim = PrivateClinicKit.Town(20);
+            Business.Business b = PrivateClinicKit.Open(sim);
+            Fixed before = b.Stars, target = PrivateClinicRules.Target(sim, b);
+            Assert.That(target, Is.GreaterThan(before));
+            sim.AdvanceTo(sim.State.Clock.SimTime + 86_400);
+            Assert.That(b.Stars, Is.GreaterThan(before).And.LessThan(target));
+        }
+
         [Test]
         public void YouCannotRunIt_AndThereIsOne()
         {

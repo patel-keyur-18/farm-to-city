@@ -4378,6 +4378,22 @@
    "ppu": 528
   },
   {
+   "w": 686,
+   "h": 560,
+   "pivotX": 0.51967,
+   "pivotY": 0.37586,
+   "name": "private_clinic_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 666,
+   "h": 564,
+   "pivotX": 0.53448,
+   "pivotY": 0.37298,
+   "name": "private_clinic_s",
+   "ppu": 1056
+  },
+  {
    "w": 520,
    "h": 560,
    "pivotX": 0.49576,

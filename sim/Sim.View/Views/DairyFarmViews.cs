@@ -217,7 +217,7 @@ namespace Sim.View.Views
                 case Size: value = ctx.Fmt.Coins(DairyFarmRules.Projected(sim, t, false, 0, size, kind).Profit); break;
                 default: value = Count(ctx, t.DairyFarm.AnimalsPerShed, shown); break;
             }
-            WhyVm vm = WhyView.Dairy(ctx, "why.dairyFarm.title." + row, value, "why.dairyFarm." + row,
+            WhyVm vm = WhyView.Words(ctx, "why.dairyFarm.title." + row, value, "why.dairyFarm." + row,
                 "kind", Animal(ctx, shown), "litres", ctx.Fmt.Litres((sim.Config.Game.Livestock.Animals[shown].MilkPerDay * Fixed.FromInt(1000)).RoundToLong()),
                 "each", ctx.Fmt.Litres(DairyFarmRules.MilkPerAnimal(sim, shown, season)), "dry", ctx.Fmt.Integer(sim.Config.Game.Livestock.Animals[shown].DryDays),
                 "span", ctx.Fmt.Integer(sim.Config.Game.Livestock.Livestock.RealDaysPerGameDay.RoundToLong()),
@@ -229,7 +229,8 @@ namespace Sim.View.Views
 
     public static partial class WhyView
     {
-        internal static WhyVm Dairy(ViewContext ctx, string title, string value, string text, params string[] args)
+        /// <summary>A titled value with one line of words: the newer businesses' <em>Why?</em>.</summary>
+        internal static WhyVm Words(ViewContext ctx, string title, string value, string text, params string[] args)
         {
             WhyVm vm = New(ctx, title, value);
             Text(vm, ctx, text, args);

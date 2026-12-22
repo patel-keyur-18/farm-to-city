@@ -1541,6 +1541,52 @@ def model_hardware_store(stage):
     return R.group(o, scale=R.BUILDING_SCALE * R.VILLAGE_SCALE)
 
 
+def model_private_clinic(stage):
+    """A doctor's private practice (US-317): a white two-room building with a teal band and a flat roof with a parapet and a water tank, a tin
+    awning over the door, a white board with a red cross, a waiting bench and two pots out front."""
+    rnd = random.Random(3171)
+    o = []
+    w, d, h, cy = 0.38, 0.21, 0.165, 0.08
+    yard(o, rnd, 0.52, 0.34, -0.11)
+    if stage == "building":
+        house_going_up(o, rnd, w, d, cy, -0.11)
+        return R.group(o, scale=R.BUILDING_SCALE * R.VILLAGE_SCALE)
+    white, teal, red = paint("clinicWhite", 0xE9E6DC), paint("clinicTeal", 0x2F7F86), paint("clinicRed", 0xB0281C)
+    o.append(box("plinth", (w + 0.03, d + 0.03, 0.028), (0, cy, 0.014), F.concrete(1), bevel=0.004))
+    o.append(box("walls", (w, d, h), (0, cy, 0.028 + h / 2), white, bevel=0.003))
+    o.append(box("band", (w + 0.004, d + 0.004, 0.028), (0, cy, 0.028 + 0.022), teal))
+    o.append(box("roofSlab", (w + 0.022, d + 0.022, 0.012), (0, cy, 0.028 + h + 0.006), F.concrete(0), bevel=0.002))
+    top = 0.028 + h + 0.012
+    for sx in (-1, 1):
+        o.append(box("parapetSide", (0.012, d + 0.012, 0.022), (sx * w / 2, cy, top + 0.011), white))
+    for sy in (-1, 1):
+        o.append(box("parapetFront", (w, 0.012, 0.022), (0, cy + sy * d / 2, top + 0.011), white))
+    o.append(cyl("tank", 0.038, 0.038, 0.05, (w / 2 - 0.07, cy + 0.04, top + 0.035), paint("tankBlack", 0x2A2C2E), segs=20))
+    front = cy - d / 2 - 0.003
+    o += F.plank_door("clinicDoor", -0.02, front + 0.002, 0.08, 0.05, 0.105, 0x2F7F86)
+    dark = mat("clinicGlass", 0x2A3A42, rough=0.3)
+    for x in (-0.13, 0.11):
+        o.append(box("windowFrame", (0.064, 0.008, 0.056), (x, front, 0.125), teal))
+        o.append(box("window", (0.052, 0.008, 0.044), (x, front - 0.002, 0.125), dark))
+        o.append(box("windowBar", (0.004, 0.01, 0.044), (x, front - 0.002, 0.125), white))
+    o.append(F.tin_sheet("awning", 0.13, 0.055, 0.162, F.tin(), tilt=math.radians(12), ribs=9, amp=0.0032, cx=-0.02, cy=front - 0.027))
+    board_y, board_z = front - 0.012, 0.028 + h + 0.028
+    o.append(box("boardFrame", (0.11, 0.008, 0.068), (-0.02, board_y + 0.001, board_z), F.wood(1)))
+    o.append(box("board", (0.1, 0.008, 0.058), (-0.02, board_y - 0.002, board_z), white))
+    o.append(box("crossA", (0.044, 0.01, 0.014), (-0.02, board_y - 0.003, board_z), red))
+    o.append(box("crossB", (0.014, 0.0104, 0.044), (-0.02, board_y - 0.003, board_z), red))
+    seat = F.wood(2)
+    o.append(box("bench", (0.11, 0.032, 0.008), (0.13, -0.07, 0.036), seat, bevel=0.0015))
+    o.append(box("benchBack", (0.11, 0.006, 0.028), (0.13, -0.055, 0.058), seat, bevel=0.0015))
+    for sx in (-1, 1):
+        o.append(box("benchLeg", (0.008, 0.028, 0.034), (0.13 + sx * 0.048, -0.07, 0.017), F.iron()))
+    for x in (-0.19, -0.155):
+        o.append(cyl("pot", 0.012, 0.016, 0.026, (x, -0.055, 0.013), paint("potClay", 0xA4552F), segs=14))
+        o.append(cyl("leaves", 0.02, 0.008, 0.03, (x, -0.055, 0.04), paint("potLeaf", 0x3F7D2A), segs=9))
+    side_windows(o, w, d, cy, 0.12)
+    return R.group(o, scale=R.BUILDING_SCALE * R.VILLAGE_SCALE)
+
+
 # ---------------------------------------------------------------- the square: pitches and your shops
 
 def pitch_base(o, number=1):
@@ -2081,8 +2127,10 @@ def install(render, samples, animals, ground, farm):
         suffix = "" if size == 0 else "_%d" % size
         sprites["dairy_farm%s_s" % suffix] = (lambda size=size: lambda: R.refit(model_dairy_farm(size, "done"), R.FACINGS["s"]))()
         sprites["dairy_farm%s_building_s" % suffix] = (lambda size=size: lambda: R.refit(model_dairy_farm(size, "building"), R.FACINGS["s"]))()
+    sprites["private_clinic_s"] = lambda: R.refit(model_private_clinic("done"), R.FACINGS["s"])
+    sprites["private_clinic_building_s"] = lambda: R.refit(model_private_clinic("building"), R.FACINGS["s"])
     sprites["house_for_sale_sign"] = lambda: model_for_sale_sign()
-    own = [n for n in sprites if n.startswith("rice_") or n.startswith("food_plant") or n.startswith("construction_firm") or n.startswith("truck_company") or n.startswith("bus_company") or n.startswith("hardware_store") or n.startswith("dairy_farm") or n == "house_for_sale_sign"]
+    own = [n for n in sprites if n.startswith("rice_") or n.startswith("food_plant") or n.startswith("construction_firm") or n.startswith("truck_company") or n.startswith("bus_company") or n.startswith("hardware_store") or n.startswith("dairy_farm") or n.startswith("private_clinic") or n == "house_for_sale_sign"]
     sprites["kiln_smoke"] = lambda: smoke("kilnSmoke", KILN_CHIMNEY, R.BUILDING_SCALE * R.MILL_SCALE,
                                           ((0.0, 0.026, 0.026), (0.008, 0.07, 0.036), (0.026, 0.118, 0.047), (0.054, 0.166, 0.056), (0.09, 0.206, 0.06)), 0.42, 190.0, 7)
     sprites["kitchen_smoke"] = lambda: smoke("kitchenSmoke", RESTAURANT_CHIMNEY, R.BUILDING_SCALE * R.VILLAGE_SCALE,

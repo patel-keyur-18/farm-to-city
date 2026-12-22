@@ -134,7 +134,7 @@ namespace Sim.View.Views
         }
 
         /// <summary>A business that sells what it makes and charges no grinding fees: the bakery, dairy, shops, kiln, tuition centre and the food plant.</summary>
-        internal static bool NoFees(BusinessTypeDef t) { return t.ByRecipe || t.IsShop || t.IsKiln || t.IsTuition || t.IsPlant || t.IsDairyFarm; }
+        internal static bool NoFees(BusinessTypeDef t) { return t.ByRecipe || t.IsShop || t.IsKiln || t.IsTuition || t.IsPlant || t.IsDairyFarm || t.IsClinic; }
 
         private static bool IsCost(int line) { return line == Goods || line == Tax || (line >= Wages && line <= Interest) || line == CashOut || line == Debts || line == Payable || line == Marketing || line == BadDebt || line == Compliance; }
 
