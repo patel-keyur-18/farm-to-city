@@ -219,6 +219,19 @@
       "openHour": 8, "closeHour": 18,
       "hardware": { "costShare": 0.87, "daily": { "bricks": 4000, "cement": 40, "timber": 40, "steel": 800 }, "villageDaily": 40000,
         "presets": [1.0, 0.95, 1.05, 1.1], "priceWeight": 6, "traderStars": 3 }
+    },
+    {
+      "id": "dairy_farm", "nameKey": "business.dairy_farm", "era": "town", "use": "agricultural",
+      "building": { "value": 80000, "lifeSeasons": 80 },
+      "equipment": { "value": 20000, "lifeSeasons": 40 },
+      "buildHours": 48, "worker": "herdsman", "workerSkill": "farming", "wage": 30000, "repairsShare": 0.02,
+      "openHour": 6, "closeHour": 18,
+      "crew": { "postWage": 18000, "sizes": [
+        { "posts": 2, "sheds": 1, "building": 80000,  "equipment": 20000 },
+        { "posts": 3, "sheds": 2, "building": 160000, "equipment": 40000 },
+        { "posts": 4, "sheds": 3, "building": 240000, "equipment": 60000 }
+      ] },
+      "dairyFarm": { "animalsPerShed": 8 }
     }
   ]
 }

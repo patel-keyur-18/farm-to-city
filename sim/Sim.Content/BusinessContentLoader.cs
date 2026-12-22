@@ -70,7 +70,7 @@ namespace Sim.Content
                 JObject t = Object(tokens[i], p);
                 OnlyFields(t, p, "id", "nameKey", "era", "building", "equipment", "buildHours", "worker", "workerSkill", "wage", "kgPerHour", "powerPerKg", "repairsShare",
                     "openHour", "closeHour", "fee", "ownPerDay", "input", "outputs", "recipes", "shops", "takesMilk", "neighbourMilkPremium",
-                    "use", "needs", "kind", "pitchBuilding", "capacityPerHour", "goods", "cup", "good", "kiln", "tuition", "meals", "crew", "millTrade", "plant", "firm", "truck", "bus", "headless", "hardware");
+                    "use", "needs", "kind", "pitchBuilding", "capacityPerHour", "goods", "cup", "good", "kiln", "tuition", "meals", "crew", "millTrade", "plant", "firm", "truck", "bus", "headless", "hardware", "dairyFarm");
                 var x = new BusinessTypeDef { Id = UniqueId(t, p, types.ConvertAll(y => y.Id)), NameKey = String(Required(t, p, "nameKey"), p + ".nameKey") };
                 string era = String(Required(t, p, "era"), p + ".era");
                 x.Era = -1;
@@ -112,6 +112,25 @@ namespace Sim.Content
                     x.OpenHour = BoundedInt(t, p, "openHour", 0, 23);
                     x.CloseHour = BoundedInt(t, p, "closeHour", x.OpenHour + 1, 24);
                     if ((x.CloseHour - x.OpenHour) % x.Tuition.Batches != 0) throw new ContentException(p + ".tuition.batches", "the open hours must split into whole batches");
+                    types.Add(x);
+                    continue;
+                }
+                if (t["dairyFarm"] != null)
+                {
+                    if (t["recipes"] != null || t["input"] != null || t["outputs"] != null || t["kind"] != null || t["plant"] != null) throw new ContentException(p + ".dairyFarm", "a dairy farm keeps animals: no recipes, input, outputs, plant lines or shop kind");
+                    x.Crew = Crew(t, p, x);
+                    JObject farm = Object(t["dairyFarm"], p + ".dairyFarm");
+                    OnlyFields(farm, p + ".dairyFarm", "animalsPerShed");
+                    x.DairyFarm = new DairyFarmDef { AnimalsPerShed = BoundedInt(farm, p + ".dairyFarm", "animalsPerShed", 1, 40) };
+                    x.Input = -1;
+                    x.Outputs = new List<BusinessOutput>().AsReadOnly();
+                    x.GramsPerHour = 0;
+                    x.PowerPerKg = Fixed.Zero;
+                    x.RepairsShare = Bounded(t, p, "repairsShare", "0", "1");
+                    x.OpenHour = BoundedInt(t, p, "openHour", 0, 23);
+                    x.CloseHour = BoundedInt(t, p, "closeHour", x.OpenHour + 1, 24);
+                    x.Fee = Fixed.One;
+                    x.OwnPerDay = 0;
                     types.Add(x);
                     continue;
                 }
@@ -296,11 +315,11 @@ namespace Sim.Content
             {
                 string sp = Index(cp + ".sizes", i);
                 JObject s = Object(list[i], sp);
-                OnlyFields(s, sp, "posts", "tonnesPerDay", "masonDays", "trucks", "buses", "building", "equipment");
+                OnlyFields(s, sp, "posts", "tonnesPerDay", "masonDays", "trucks", "buses", "sheds", "building", "equipment");
                 sizes.Add(new CrewSize
                 {
                     Posts = BoundedInt(s, sp, "posts", 1, 100),
-                    Capacity = s["tonnesPerDay"] != null ? BoundedInt(s, sp, "tonnesPerDay", 1, 1000) * 1_000_000L : s["buses"] != null ? BoundedInt(s, sp, "buses", 1, 20) : s["trucks"] != null ? BoundedInt(s, sp, "trucks", 1, 20) : BoundedInt(s, sp, "masonDays", 1, 100_000),
+                    Capacity = s["sheds"] != null ? BoundedInt(s, sp, "sheds", 1, 10) : s["tonnesPerDay"] != null ? BoundedInt(s, sp, "tonnesPerDay", 1, 1000) * 1_000_000L : s["buses"] != null ? BoundedInt(s, sp, "buses", 1, 20) : s["trucks"] != null ? BoundedInt(s, sp, "trucks", 1, 20) : BoundedInt(s, sp, "masonDays", 1, 100_000),
                     BuildingValue = Money(Required(s, sp, "building"), sp + ".building"),
                     EquipmentValue = Money(Required(s, sp, "equipment"), sp + ".equipment"),
                 });

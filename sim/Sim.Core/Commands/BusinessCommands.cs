@@ -25,8 +25,12 @@ namespace Sim.Core.Commands
         /// <summary>A crewed business's size (spec 038 §3.3): 0 small, 1 medium, 2 large.</summary>
         public int Size { get; }
 
-        public FoundBusiness(long at, string typeId, int tileId, long capital, bool runYourself, Financing financing = null, int pitch = -1, int size = 0) : base(at)
+        /// <summary>A dairy farm's animal for the sheds it starts with (spec 043 §3.5): a livestock kind, or −1.</summary>
+        public int Animal { get; }
+
+        public FoundBusiness(long at, string typeId, int tileId, long capital, bool runYourself, Financing financing = null, int pitch = -1, int size = 0, int animal = -1) : base(at)
         {
+            Animal = animal;
             Size = size;
             TypeId = typeId;
             TileId = tileId;
@@ -36,7 +40,7 @@ namespace Sim.Core.Commands
             Pitch = pitch;
         }
 
-        protected override CommandResult ApplyAt(Simulation sim) { return BusinessRules.Found(sim, TypeId, TileId, Capital, RunYourself, Financing, Pitch, Size); }
+        protected override CommandResult ApplyAt(Simulation sim) { return BusinessRules.Found(sim, TypeId, TileId, Capital, RunYourself, Financing, Pitch, Size, Animal); }
     }
 
     /// <summary>A shop's price as a share of the reference (spec 017 §3.1): one of the presets (the reference, 10% below, 10% or 20% above).</summary>
@@ -144,13 +148,17 @@ namespace Sim.Core.Commands
         public long BusinessId { get; }
         public int Size { get; }
 
-        public EnlargeBusiness(long at, long businessId, int size) : base(at)
+        /// <summary>A dairy farm's animal for the new sheds (spec 043 §3.5), or −1.</summary>
+        public int Animal { get; }
+
+        public EnlargeBusiness(long at, long businessId, int size, int animal = -1) : base(at)
         {
+            Animal = animal;
             BusinessId = businessId;
             Size = size;
         }
 
-        protected override CommandResult ApplyAt(Simulation sim) { return BusinessRules.Enlarge(sim, BusinessId, Size); }
+        protected override CommandResult ApplyAt(Simulation sim) { return BusinessRules.Enlarge(sim, BusinessId, Size, Animal); }
     }
 
     /// <summary>Your truck company's rate for town hauls (spec 039 §3.5, G12): one of the four presets, from today's legs on; the town offers fewer legs at a dearer rate.</summary>

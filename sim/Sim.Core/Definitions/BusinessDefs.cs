@@ -133,6 +133,12 @@ namespace Sim.Core.Definitions
         public Fixed TraderStars { get; internal set; }
     }
 
+    /// <summary>The dairy farm (spec 043 §3.5, ADR 0280): how many animals a shed holds. A crew size's capacity is its sheds.</summary>
+    public sealed class DairyFarmDef
+    {
+        public int AnimalsPerShed { get; internal set; }
+    }
+
     /// <summary>A crew (spec 038 §3.1): the wage of a post and the sizes, smallest first.</summary>
     public sealed class CrewDef
     {
@@ -289,6 +295,11 @@ namespace Sim.Core.Definitions
         public HardwareDef Hardware { get; internal set; }
 
         public bool IsHardware { get { return Hardware != null; } }
+
+        /// <summary>The dairy farm's numbers, or null.</summary>
+        public DairyFarmDef DairyFarm { get; internal set; }
+
+        public bool IsDairyFarm { get { return DairyFarm != null; } }
 
         /// <summary>You can own only one of it: a crewed business grows by enlarging (spec 038 §2) and the hardware store is one (ADR 0276).</summary>
         public bool OneOnly { get { return Crew != null || IsHardware; } }

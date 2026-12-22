@@ -421,6 +421,9 @@ namespace Sim.Core.Business
         /// <summary>A hardware store's own state (spec 038 §3.6), or null.</summary>
         public HardwareState Hardware { get; internal set; }
 
+        /// <summary>A dairy farm's sheds and last morning, or null.</summary>
+        public DairyFarmState Dairy { get; internal set; }
+
         /// <summary>The construction firm's pool and season (spec 038 §3.4), or null.</summary>
         public FirmState Firm { get; internal set; }
 
@@ -458,6 +461,7 @@ namespace Sim.Core.Business
             c.Crewed = Crewed?.Clone();
             c.Plant = Plant?.Clone();
             c.Hardware = Hardware?.Clone();
+            c.Dairy = Dairy?.Clone();
             c.Firm = Firm?.Clone();
             c.Haul = Haul?.Clone();
             c.Trucks = Trucks?.Clone();
@@ -590,6 +594,11 @@ namespace Sim.Core.Business
                 h.WriteBool(Hardware != null);
                 Hardware?.WriteTo(h);
             }
+            if (h.Hashing ? Dairy != null : !(h is SaveWriter df && df.Schema < DairyFarmState.Schema)) // schema 38; hashed once a dairy farm exists
+            {
+                h.WriteBool(Dairy != null);
+                Dairy?.WriteTo(h);
+            }
         }
 
         internal static Business ReadFrom(SaveReader r)
@@ -702,6 +711,7 @@ namespace Sim.Core.Business
             if (r.Schema >= HaulState.Schema) b.FeeHeld = r.ReadLong();
             if (r.Schema >= PlantState.Schema && r.ReadBool()) b.Plant = PlantState.ReadFrom(r);
             if (r.Schema >= HardwareState.Schema && r.ReadBool()) b.Hardware = HardwareState.ReadFrom(r);
+            if (r.Schema >= DairyFarmState.Schema && r.ReadBool()) b.Dairy = DairyFarmState.ReadFrom(r);
             return b;
         }
     }

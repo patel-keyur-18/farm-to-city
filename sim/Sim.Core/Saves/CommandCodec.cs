@@ -85,6 +85,7 @@ namespace Sim.Core.Saves
             PayPlanShare, FileMotion, // spec 041 §3.6, §3.7 (save schema 35)
             CommissionWorksTender, SeeScandal, PaveRoadTender, PutRevision, SetPlantLine, SetPlantOwn, // spec 041 §3.8, §3.9 (save schema 36)
             GiftSecondarySchool, // spec 036 §3.6 (save schema 37)
+            FoundDairy, EnlargeDairy, // spec 043 §3.5 (save schema 38)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -191,6 +192,11 @@ namespace Sim.Core.Saves
                     w.WriteString(c.Financing.LenderId); w.WriteLong(c.Financing.Amount); w.WriteInt(c.Financing.TermSeasons);
                     break;
                 case AnswerFamilyRequest c: At(c, Tag.AnswerFamilyRequest); w.WriteLong(c.HandId); w.WriteBool(c.Yes); break;
+                case FoundBusiness c when c.Animal >= 0:
+                    At(c, Tag.FoundDairy); w.WriteInt(c.Animal); w.WriteInt(c.Size); w.WriteString(c.TypeId); w.WriteInt(c.TileId); w.WriteLong(c.Capital); w.WriteBool(c.RunYourself);
+                    w.WriteBool(c.Financing != null); if (c.Financing != null) { w.WriteString(c.Financing.LenderId); w.WriteLong(c.Financing.Amount); w.WriteInt(c.Financing.TermSeasons); }
+                    break;
+                case EnlargeBusiness c when c.Animal >= 0: At(c, Tag.EnlargeDairy); w.WriteLong(c.BusinessId); w.WriteInt(c.Size); w.WriteInt(c.Animal); break;
                 case FoundBusiness c when c.Size > 0:
                     At(c, Tag.FoundSized); w.WriteInt(c.Size); w.WriteString(c.TypeId); w.WriteInt(c.TileId); w.WriteLong(c.Capital); w.WriteBool(c.RunYourself);
                     w.WriteBool(c.Financing != null); if (c.Financing != null) { w.WriteString(c.Financing.LenderId); w.WriteLong(c.Financing.Amount); w.WriteInt(c.Financing.TermSeasons); }
@@ -449,6 +455,17 @@ namespace Sim.Core.Saves
                 case Tag.SetStallGoods: return new SetStallGoods(at, r.ReadLong(), r.ReadString(), r.ReadLong());
                 case Tag.CloseBusiness: return new CloseBusiness(at, r.ReadLong());
                 case Tag.SetMix: return new SetMix(at, r.ReadLong(), r.ReadString(), r.ReadLong());
+                case Tag.EnlargeDairy: return new EnlargeBusiness(at, r.ReadLong(), r.ReadInt(), r.ReadInt());
+                case Tag.FoundDairy:
+                {
+                    int animal = r.ReadInt();
+                    int size = r.ReadInt();
+                    string kind = r.ReadString();
+                    int at0 = r.ReadInt();
+                    long put = r.ReadLong();
+                    bool yourself = r.ReadBool();
+                    return new FoundBusiness(at, kind, at0, put, yourself, r.ReadBool() ? new Financing(r.ReadString(), r.ReadLong(), r.ReadInt()) : null, -1, size, animal);
+                }
                 case Tag.FoundSized:
                 {
                     int size = r.ReadInt();
