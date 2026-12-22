@@ -26,17 +26,18 @@ The Town grows services and businesses beyond the first employers: it is kept sa
 
 ### 3.1 Police and the fire station (G1, US-314)
 
-Two civic buildings from the Town, commissioned by the treasury on the usual card (materials and masons, spec 025 §3.2, the budget guard), staffed like the watchman's post (townspeople take the posts; a post unpaid for `leaveCloses` closes falls vacant).
+Two civic buildings from the Town. The treasury pays a **40% share** and the district builds in 96 hours and **posts and pays the staff**, as for the secondary school (spec 036 §3.6): no hiring, no vacancy, and the staff are not counted as town jobs (ADR 0270).
 
 | Rule | Police station | Fire station |
 | --- | --- | --- |
-| Place | a public plot in the Town's centre, placed in Preview 20 | a public plot, placed in Preview 20 |
-| Replaces | **the watchman's post** (the next rung of the safety ladder); the watchman counts again whenever the station is not working | new, replaces nothing |
-| Cost, upkeep | 4,00,000; 6,000 a season | 3,00,000; 5,000 a season |
-| Staff | **4** constables at 27,000 a season | **3** firefighters at 18,000 a season |
+| Place | a public plot in the Town's centre, placed in Preview 42 | a public plot, placed in Preview 42 |
+| Replaces | **the watchman's post** (the next rung of the safety ladder): while the station is open the post is stood down, not paid and not counted | new, replaces nothing |
+| District price, your town's share | 4,00,000; **1,60,000** | 3,00,000; **1,20,000** |
+| Upkeep (the town's) | 6,000 a season | 5,000 a season |
+| Staff, the district's | **4** constables | **3** firefighters |
 | Reach, capacity | 1,500 m, 800 people | 1,000 m (a building's own reach, not people) |
 | Effect | crime gain **0.8** (the watchman's 0.5) on the Safety part and `crimeAt` (spec 026 §3.5) | a fire on a building within reach does **15%** of its book value (35% now); the water tower's halving still applies on top (spec 027); a business building shut for 2 days stays shut 2 days |
-| Without staff or funding | no effect; the Safety part falls back | no effect |
+| Without funding | the upkeep unpaid lowers the Safety condition, and the effect with it | as the police station |
 | Shown | both on the coverage overlay, each with its sheet (staff, reach, what it does, *Why?*); a Codex card | |
 
 ### 3.2 The private clinic (G2, US-317)
@@ -177,7 +178,7 @@ Two separate businesses, each with its own books; either can be cut alone.
 | Definition | Field | Notes |
 | --- | --- | --- |
 | `township.json` | `civic`: `police` (replaces `watchman`), `fire`; `embankment` (a work and a plot); the flood plain's reach | §3.1, §3.3 |
-| `treasury.json` | the police and fire lines (upkeep, constables, firefighters) and the embankment's upkeep; works for the three; the seventh policy (`tourism`) | §3.1, §3.3, §3.4 |
+| `treasury.json` | the police and fire lines (upkeep only) and the embankment's upkeep; works for the three; the seventh policy (`tourism`) | §3.1, §3.3, §3.4 |
 | `businesses.json` | `private_clinic`, `hotel`, `dairy_farm`, `tailor`, `carpenter`, `tractor_hire`, `cold_store` (era, use, needs, sizes, wages, rates, targets) | §3.2, §3.4, §3.5, §3.8, §3.9 |
 | `goods.json` | `cloth`; furniture as a shop product | §3.8 |
 | `events.json` | `flood` (a disaster, Monsoon weights), `recession` (a major, 2 seasons) with their effects | §3.3 |
@@ -224,7 +225,7 @@ Two separate businesses, each with its own books; either can be cut alone.
 
 | Decision | Immediate cost | Delayed effect | Side effects on other systems | Reversibility |
 | --- | --- | --- | --- | --- |
-| Police and fire | 4,00,000 and 3,00,000 and staff | crime and fire losses fall | the budget | none |
+| Police and fire | the town's shares (1,60,000 and 1,20,000) and 11,000 a season | crime and fire losses fall | the budget | none |
 | The private clinic | 3,00,000 and a doctor | capacity and a fee income | the public clinic's queue | close it |
 | The embankment | 5,00,000 and 3,000 a season | floods cost a quarter | none | none |
 | Prepare for a flood | 1,500 | half the loss | | per flood |
@@ -240,13 +241,13 @@ Two separate businesses, each with its own books; either can be cut alone.
 
 ## 7. UI
 
-Previewed as artifacts that look exactly like the game before any UI code: **Preview 20** police and fire (the sheets, the placing, the overlay reach); **Preview 21** the private clinic and the hotel with the tourism policy; **Preview 22** the flood card, the embankment and the recession card; **Preview 23** the dairy farm, the holding and its report; **Preview 24** the scholarship card, *Your students* and the scholarship's graduates; **Preview 25** the Could stories (the tailor and carpenter, tractor hire and the cold store, sharecropping, breed, provident fund and the strike). Every number has a *Why?* in words.
+Previewed as artifacts that look exactly like the game before any UI code: **Preview 42** police and fire (the sheets, the placing, the overlay reach); **Preview 21** the private clinic and the hotel with the tourism policy; **Preview 22** the flood card, the embankment and the recession card; **Preview 23** the dairy farm, the holding and its report; **Preview 24** the scholarship card, *Your students* and the scholarship's graduates; **Preview 25** the Could stories (the tailor and carpenter, tractor hire and the cold store, sharecropping, breed, provident fund and the strike). Every number has a *Why?* in words.
 
 ## 8. Acceptance criteria
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | The police station replaces the watchman's post, its gain is 0.8 and the watchman counts again when it is not working | `PoliceTests.Replaces`, `Gain`, `Fallback` |
+| AC-1 | The police station stands down the watchman's post (no wage, no effect) and its gain is 0.8; from the Town crime gets +1 per 10 residents above 350, at most +30 | `PoliceTests.Replaces`, `Gain`, `CrimeBySize` |
 | AC-2 | A fire on a building within the fire station's reach does 15% (the tower's halving on top); outside it, 35% | `FireStationTests.Reach`, `Damage` |
 | AC-3 | The private clinic adds capacity and households choose by fee, stars, distance and wait | `PrivateClinicTests.Capacity`, `Choice` |
 | AC-4 | A flood is rolled only in the Monsoon, warned 48 hours ahead, never while away; its losses and Prepare and the embankment's cut are as §3.3 | `FloodTests.Roll`, `Losses`, `Embankment` |
@@ -276,7 +277,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | Tractor hire, cold store | payback 12–20 and 15–25 seasons | |
 | A holding | pays above a group profit set by the pass | levers: pay, the span's steps |
 | Scholarships | a graduate's pay returns the cost in about 6 to 10 seasons for the household and the town | |
-| Police and fire | a town left alone pays both (about 1,73,000 a season with their staff and upkeep) from its grants, taxes and the departments' pay order, without going below zero | levers: upkeep, staff, the district grant |
+| Police and fire | a town left alone pays both upkeeps (11,000 a season) without going below zero; the size term keeps happiness and approval in their bands | levers: upkeep, shares, the size term |
 | Flood, recession | a town with no preparation loses about a season's profit of one place; with the embankment a quarter | levers: odds, shares |
 
 ## 10. Gaps closed (owner, one per message)
@@ -284,6 +285,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | Gap | Decision |
 | --- | --- |
 | G1 Police and the fire station (2026-12-13) | A: a police station replacing the watchman's post (reach 1,500 m, 800 people, crime gain 0.8, four constables) and a fire station (reach 1,000 m, three firefighters, a fire does 15% instead of 35%); built and staffed by the treasury; the watchman counts again when the station is not working |
+| G1 amended (2026-12-22, ADR 0270) | the district posts and pays the staff, the town pays 40% and the upkeep; crime grows with the town (+1 per 10 residents above 350, at most +30); the watchman stands down |
 | G2 The private clinic (2026-12-13) | A: a commercial business with a hired doctor (48,000), capacity for 250 people and 1,500 m reach on top of the public clinic, households choose by fee, stars, distance and wait, three fee presets (100, 150, 250), the same health effect; target 8,000–25,000 a season |
 | G3 Floods, the embankment and recession (2026-12-13) | A: both events in the closed list; a Monsoon flood (about 3% a morning, warned 48 hours, never while away) hits ground-floor families (10% of savings), shops and businesses on the plain (stock, 2 days shut) and sown fields (20%), halved by Prepare, cut to 25% by a treasury-built embankment (5,00,000); a recession about every 3 years for 2 seasons (prices and shop spending −8%) |
 | G4 The hotel and tourism (2026-12-13) | A: a hotel (8, 16, 24 rooms, three nightly rates) fed by about 40 highway travellers a day against the dharamshala, plus the seventh policy, tourism promotion (8,000 a season, travellers +60%, 2 happiness points of crowding at the centre), which works even with no hotel |

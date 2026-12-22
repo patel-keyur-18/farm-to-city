@@ -382,6 +382,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0267 | The Town asks for 35 jobs held by your people, a count and not a share |
 | 0268 | US-104 as built: `TownGateRules`, *Becoming a Town*, the Council button, the Mayor title, `TownBot`; measured Town at about day 263 (target moved by 0269) |
 | 0269 | The Town's pace target is about day 260, not 150 to 180; the City's day is set when 4B is planned (amends 0226 §4) |
+| 0270 | US-314 plan check: police and fire staff are the district's, the town pays 40% and the upkeep; crime grows with the town (+1 per 10 residents above 350, at most +30); the police station stands down the watchman |
 
 ## Current status
 
