@@ -246,7 +246,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | --- | --- | --- |
 | Mill profit a season, hired | §3.3's table | the bots' median inside the band; payback 5–12 seasons |
 | Firm profit | about 1,00,000 (town busy), about 10,000 (outside only), small | |
-| *Jobs in town* with a mill and a firm | the Town's 85% reachable | with spec 036 AC-17 |
+| *Jobs in town* with a mill and a firm | the Town's 20% reachable (ADR 0265) | with spec 036 AC-17 |
 | Food bill, happiness, pace | +23% on food; happiness and pace in their earlier bands | a miss comes to the owner |
 
 ## 10. Gaps closed (owner, one per message)

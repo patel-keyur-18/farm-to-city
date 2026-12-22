@@ -158,7 +158,7 @@ Spec 014's employment rate becomes **Jobs in town**:
 | --- | --- |
 | Population | **500** residents: every citizen (your people, the family, builders' tenants) and the old village's cohort |
 | The secondary school | Built and open, at least one teacher |
-| Jobs in town | **85%** or more (§3.7) |
+| Jobs in town | **20%** or more, counted only once the population goal is met (§3.7, ADR 0265) |
 | A budget surplus | The treasury closed **2 seasons in a row with a surplus** and **every department paid in full** (no unpaid line, spec 021 §3.5), counted after debt payments once bonds exist (spec 040) |
 
 - **Checked** at each close and when a goal changes (the school opening, a household forming or leaving, a job filled or lost). **Unlocks once:** `EraUnlocked(town)`; goals never un-meet after the unlock.
@@ -196,7 +196,7 @@ Nothing is torn down or moved; no tax, rent or grant changes at the unlock (spec
 | `town.json` | `secondary.cost`, `share`, `buildHours`, `upkeep` | long, Fixed, int, long | 2,40,000; 0.40; 96; 4,000 | | §3.6 |
 | `town.json` | `secondary.reach`, `capacity`, `pupilsPerTeacher`, `minTeachers`, `years`, `ageMin`, `ageMax` | | 3,000 m; 120; 30; 2; 4; 14; 17 | | §3.6 |
 | `town.json` | `secondary.outsideBoost`, `landValue` | Fixed | 0.20; 0.06 | | §3.6 |
-| `town.json` | `gate.population`, `gate.jobs`, `gate.surplusCloses` | int, Fixed, int | 500; 0.85; 2 | | §3.8 |
+| `town.json` | `gate.population`, `gate.jobs`, `gate.surplusCloses` | int, Fixed, int | 500; 0.20; 2 | | §3.8 |
 | `town.json` | `election.firstAfterSeasons` | int | 1 | 1–2 | §3.9 |
 | `businesses.json` | `use`, `needs` per kind | string, [string] | per §3.2, §3.4 | | |
 | `eras.json` | `town` | era | `{ "townGate": true }` | | |
@@ -255,7 +255,7 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 +-- Becoming a Town -------------------------------------+
 | Population          412 of 500   (?)  homes upward, builders |
 | Secondary school    being built, ready Thu 14:00  (?)  |
-| Jobs in town        72% of 85%   (?)  a rice mill: 6-20 jobs   |
+| Jobs in town        12% of 20%   (?)  a rice mill: 6-20 jobs   |
 | Budget surplus      1 of 2 closes, all paid  (?)       |
 | Quickest: the school and jobs first, homes alongside   |
 +--------------------------------------------------------+
@@ -293,7 +293,7 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 | --- | --- | --- |
 | The Town's pace (competent, with credit) | median day 150–180 | a miss to the owner with numbers |
 | The saver | about day 200–220 | as above |
-| *Jobs in town* at the Township unlock | 40–60%, rising with the Township's employers (spec 038) | reachable by 85% without the food plant |
+| *Jobs in town* at the Town gate | 20% reachable with the rice mill, construction firm and a few shops (ADR 0265) | about 59 jobs is the most before the unlock |
 | Population at the gate's other goals | 500 reached by builders and floors (spec 037), not only your households | |
 | Land-use fees | a visible but minor treasury income (about 5–10%); measured at 4%: 8–11%, median 10% (12 seeds, 16 closes, ADR 0234) | never a money loop (US-331: no route back to your wallet) |
 | The secondary school's share | affordable by a default treasury within 2 seasons of saving, or a gift | |

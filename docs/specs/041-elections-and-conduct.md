@@ -35,7 +35,7 @@ Approval, shares and scores are whole points, 0–100; money is `long` in 1/100 
 
 | Report card, over the last 4 closes | Points |
 | --- | --- |
-| *Jobs in town* (spec 036 §3.7), the average of the 4 closes, 85% or more / under 70% | +5 / −5 |
+| *Jobs in town* (spec 036 §3.7), the average of the 4 closes, 35% or more / under 20% (ADR 0265) | +5 / −5 |
 | Each of house tax, business tax and market fee **averaging** above its default over the 4 closes (the rate each close billed at) | −3 each |
 | House and business tax both averaging below default and no market fee at any of the 4 closes | +3 |
 | Every department paid in full at all 4 closes / any one unpaid at 2 or more | +5 / −5 |

@@ -95,7 +95,7 @@ namespace Sim.Core.Tests
             List<PollRead> polled = reads.Where(r => r.Polled).ToList();
             foreach (PollRead r in reads) TestContext.Out.WriteLine((r.Reached ? "share " + r.Share + " " + r.Result + " approval " + r.Approval + " jobs " + r.JobsPercent + "% (" + r.Jobs + ") house " + r.House + " business " + r.Business + " fee " + r.Fee + " depts " + r.Depts + " swing " + r.Swing : "Township not reached"));
             int lost = polled.Count(r => r.Result == PollResult.Lost);
-            // A Town player has passed the Town gate, so *Jobs in town* is 85% or more and the jobs line is +5 (spec 036 §3.8); the stand-in's mill and firm leave its jobs near 15%, so its own line is −5.
+            // A Town player has passed the Town gate, so *Jobs in town* was 20% or more and can reach +5 at 35% with the food plant and bus (ADR 0265); the stand-in's mill and firm leave its jobs near 15%, so its own line is −5.
             // The second reading puts the gate's line in: what a town at the gate would have been judged at.
             ElectionDef d = LiveTownship().Game.Elections;
             int lostAtGate = polled.Count(r => Math.Max(0, Math.Min(100, r.Share + d.JobsPoints - r.Jobs)) < d.WinAt);

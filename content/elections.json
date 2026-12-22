@@ -8,7 +8,7 @@
   "voteUntilHour": 13,
   "history": 4,
   "card": {
-    "jobsGood": 85, "jobsBad": 70, "jobsPoints": 5,
+    "jobsGood": 35, "jobsBad": 20, "jobsPoints": 5,
     "taxPoints": 3, "taxBonusPoints": 3,
     "deptsPoints": 5, "deptsBadCloses": 2,
     "scandalPoints": 8
