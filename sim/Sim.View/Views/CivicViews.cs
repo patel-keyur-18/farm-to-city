@@ -19,7 +19,7 @@ namespace Sim.View.Views
         public static readonly string[] Ids = { "watchman", "hall", "playground" };
 
         /// <summary>A row's *Why?* id within a building (<see cref="LineVm.WhyId"/> = building × 100 + this).</summary>
-        public const int Status = 0, Cost = 1, Upkeep = 2, Wage = 3, Who = 4, Reach = 5, Capacity = 6, Effect = 7, Pays = 8, Service = 9, Cash = 10, Keeper = 11;
+        public const int Status = 0, Cost = 1, Upkeep = 2, Wage = 3, Who = 4, Reach = 5, Capacity = 6, Effect = 7, Pays = 8, Service = 9, Cash = 10, Keeper = 11, StoodDown = 12;
 
         private const string Why = "civic";
 
@@ -49,6 +49,15 @@ namespace Sim.View.Views
                 vm.Title = s.Get(K(i, "title"));
                 vm.Subtitle = s.Get("build.civicSub");
                 BuildingSheet.Site(ctx, vm, site);
+                return;
+            }
+            if (p.Built && CivicRules.StoodDown(sim, i)) // the police station covers the town (spec 043 §3.1)
+            {
+                vm.Icon = "watchman_post";
+                vm.Title = s.Get(K(i, "title"));
+                vm.Subtitle = s.Get("civic.watchman.stoodDown");
+                vm.Lines.Add(Row(ctx, i, "civic.status", s.Get("civic.watchman.stoodStatus"), StoodDown));
+                vm.Lines.Add(Row(ctx, i, "civic.hisWage", s.Get("civic.watchman.notPaid"), StoodDown));
                 return;
             }
             if (!p.Built) { Plot(ctx, vm, i, d); return; }

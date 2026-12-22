@@ -7,5 +7,8 @@
     "place": "spare_plot", "work": "secondary_school", "cost": 240000, "share": 0.40, "buildHours": 96, "upkeep": 4000,
     "reach": 3000, "capacity": 120, "pupilsPerTeacher": 30, "minTeachers": 2,
     "years": 4, "ageMin": 14, "ageMax": 17, "outsideBoost": 0.20, "landValue": 0.06
-  }
+  },
+  "police": { "place": "police_plot", "work": "police_station", "cost": 400000, "share": 0.40, "buildHours": 96, "upkeep": 6000, "staff": 4, "reach": 1500, "capacity": 800, "gain": 0.8 },
+  "fire": { "place": "fire_plot", "work": "fire_station", "cost": 300000, "share": 0.40, "buildHours": 96, "upkeep": 5000, "staff": 3, "reach": 1000, "damageShare": 0.15 },
+  "crimeSize": { "above": 350, "perResidents": 10, "max": 30 }
 }

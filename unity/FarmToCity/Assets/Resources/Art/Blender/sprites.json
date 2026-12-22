@@ -4062,6 +4062,14 @@
    "h": 576,
    "pivotX": 0.50001,
    "pivotY": 0.47288,
+   "name": "place_fire_plot",
+   "ppu": 1056
+  },
+  {
+   "w": 940,
+   "h": 576,
+   "pivotX": 0.50001,
+   "pivotY": 0.47288,
    "name": "place_generator_plot",
    "ppu": 1056
   },
@@ -4087,6 +4095,14 @@
    "pivotX": 0.50001,
    "pivotY": 0.47288,
    "name": "place_playground_plot",
+   "ppu": 1056
+  },
+  {
+   "w": 940,
+   "h": 576,
+   "pivotX": 0.50001,
+   "pivotY": 0.47288,
+   "name": "place_police_plot",
    "ppu": 1056
   },
   {
@@ -5019,6 +5035,22 @@
   },
   {
    "w": 854,
+   "h": 636,
+   "pivotX": 0.50359,
+   "pivotY": 0.39094,
+   "name": "village_fire_building_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 866,
+   "pivotX": 0.50359,
+   "pivotY": 0.28559,
+   "name": "village_fire_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
    "h": 838,
    "pivotX": 0.50359,
    "pivotY": 0.29625,
@@ -5119,6 +5151,22 @@
    "pivotX": 0.50359,
    "pivotY": 0.46576,
    "name": "village_playground_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 634,
+   "pivotX": 0.50359,
+   "pivotY": 0.3919,
+   "name": "village_police_building_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 866,
+   "pivotX": 0.50359,
+   "pivotY": 0.28559,
+   "name": "village_police_e",
    "ppu": 1056
   },
   {

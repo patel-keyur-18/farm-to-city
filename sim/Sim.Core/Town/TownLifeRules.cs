@@ -111,7 +111,15 @@ namespace Sim.Core.Town
             }
             s.UnemployedPermille = adults == 0 ? 0 : (int)((long)(adults - inTown) * 1000 / adults);
             Fixed crime = Fixed.FromInt(d.CrimeBase) + d.CrimePerUnemployed * Fixed.FromRatio(s.UnemployedPermille, 10) + d.CrimeInequalityShare * s.Score;
-            s.Crime = Clamp100(crime);
+            s.Crime = Clamp100(crime + Fixed.FromInt(CrimeOfSize(sim)));
+        }
+
+        /// <summary>From the Town a bigger town has more crime: +1 for every <c>perResidents</c> above <c>above</c>, at most <c>max</c> (ADR 0270).</summary>
+        public static int CrimeOfSize(Simulation sim)
+        {
+            TownDefs t = sim.Config.Game.Town;
+            if (t?.Stations == null || !TownshipRules.TownReached(sim)) return 0;
+            return Math.Min(t.CrimeSizeMax, Math.Max(0, TreasuryRules.Residents(sim) - t.CrimeSizeAbove) / t.CrimeSizePer);
         }
 
         private static Fixed Clamp100(Fixed v) { return v < Fixed.Zero ? Fixed.Zero : v > Fixed.FromInt(100) ? Fixed.FromInt(100) : v; }
@@ -238,27 +246,36 @@ namespace Sim.Core.Town
             return over <= Fixed.Zero ? Fixed.One : Fixed.One + over.MulRatio(1, Def(sim).GrantBonusDivisor * 100);
         }
 
-        /// <summary>Crime at an acre (§3.5): the town's, less the watchman's gain in his reach, never under 0.</summary>
+        /// <summary>Crime at an acre (§3.5): the town's, less the watchman's gain (or the police station's, spec 043 §3.1) in reach, never under 0.</summary>
         public static Fixed CrimeAtTile(Simulation sim, int tile)
         {
             TownLifeState s = State(sim);
+            if (StationRules.IsOpen(sim, StationRules.Police))
+                return Policed(sim, StationRules.Covered(sim, StationRules.Police, tile) ? CivicRules.Condition(sim) * StationRules.Scale(sim, StationRules.Police) : Fixed.Zero);
             Fixed e = CivicRules.Staffed(sim, CivicDef.Watchman) && CivicRules.Covered(sim, CivicDef.Watchman, tile)
                 ? CivicRules.Condition(sim) * CivicRules.Scale(sim, CivicDef.Watchman) : Fixed.Zero;
             return Floor0(s.Crime - CivicRules.Def(sim, CivicDef.Watchman).Gain * e * Fixed.FromInt(100));
         }
 
-        /// <summary>Crime a household's home has (§3.5); the watchman's effect for the household.</summary>
+        /// <summary>The town's crime less the police station's gain at strength <paramref name="e"/>.</summary>
+        private static Fixed Policed(Simulation sim, Fixed e) { return Floor0(State(sim).Crime - StationRules.Def(sim, StationRules.Police).Gain * e * Fixed.FromInt(100)); }
+
+        /// <summary>Crime a household's home has (§3.5); the watchman's or the police station's effect for the household.</summary>
         public static Fixed CrimeAt(Simulation sim, Household x)
         {
-            TownLifeState s = State(sim);
-            return Floor0(s.Crime - CivicRules.Def(sim, CivicDef.Watchman).Gain * CivicRules.Effect(sim, CivicDef.Watchman, x) * Fixed.FromInt(100));
+            if (StationRules.IsOpen(sim, StationRules.Police))
+            {
+                Land.Building b = x == null ? null : sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+                return b != null ? CrimeAtTile(sim, b.TileId) : x == null ? State(sim).Crime : CrimeTown(sim);
+            }
+            return Floor0(State(sim).Crime - CivicRules.Def(sim, CivicDef.Watchman).Gain * CivicRules.Effect(sim, CivicDef.Watchman, x) * Fixed.FromInt(100));
         }
 
-        /// <summary>Crime for the old village and the town's centre, where the watchman's reach always lies.</summary>
+        /// <summary>Crime for the old village and the town's centre, where the watchman's and the station's reach always lie.</summary>
         public static Fixed CrimeTown(Simulation sim)
         {
-            TownLifeState s = State(sim);
-            return Floor0(s.Crime - CivicRules.Def(sim, CivicDef.Watchman).Gain * CivicRules.EffectTown(sim, CivicDef.Watchman) * Fixed.FromInt(100));
+            if (StationRules.IsOpen(sim, StationRules.Police)) return Policed(sim, CivicRules.Condition(sim) * StationRules.Scale(sim, StationRules.Police));
+            return Floor0(State(sim).Crime - CivicRules.Def(sim, CivicDef.Watchman).Gain * CivicRules.EffectTown(sim, CivicDef.Watchman) * Fixed.FromInt(100));
         }
 
         private static Fixed Floor0(Fixed v) { return v < Fixed.Zero ? Fixed.Zero : v; }

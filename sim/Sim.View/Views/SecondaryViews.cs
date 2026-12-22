@@ -29,11 +29,11 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             if (!SecondarySchoolRules.On(sim) || !TownshipRules.Reached(sim)) return; // before the Township it is the spare plot it always was
             var s = ctx.Strings;
-            SecondaryStatus status = SecondarySchoolRules.Status(sim);
+            DistrictBuildStatus status = SecondarySchoolRules.Status(sim);
             vm.Icon = "school";
-            if (status == SecondaryStatus.None) { Plot(ctx, vm); return; }
+            if (status == DistrictBuildStatus.None) { Plot(ctx, vm); return; }
             vm.Title = s.Get("secondary.title");
-            if (status == SecondaryStatus.Building) { Building(ctx, vm); return; }
+            if (status == DistrictBuildStatus.Building) { Building(ctx, vm); return; }
             Open(ctx, vm);
         }
 
@@ -90,7 +90,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            SecondaryState st = SecondarySchoolRules.State(sim);
+            DistrictBuildState st = SecondarySchoolRules.State(sim);
             vm.Subtitle = s.Get("secondary.buildingLine");
             vm.Lines.Add(LineVm.Header(s.Get("secondary.hdrBuilding")));
             vm.Lines.Add(Row(ctx, "secondary.readyIn", ctx.Fmt.Duration(st.ReadyAt - ctx.Now), Ready));

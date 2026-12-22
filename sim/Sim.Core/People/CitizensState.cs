@@ -203,7 +203,7 @@ namespace Sim.Core.People
                 h.WriteInt((int)FamilyWork);
                 h.WriteLong(Match);
             }
-            if (h.Hashing ? SecondaryYears != 0 : !(h is SaveWriter sw37 && sw37.Schema < Town.SecondaryState.Schema)) h.WriteInt(SecondaryYears); // schema 37; hashed once used
+            if (h.Hashing ? SecondaryYears != 0 : !(h is SaveWriter sw37 && sw37.Schema < Town.DistrictBuildState.Schema)) h.WriteInt(SecondaryYears); // schema 37; hashed once used
         }
 
         internal static Citizen ReadFrom(SaveReader r)
@@ -229,7 +229,7 @@ namespace Sim.Core.People
                 c.FamilyWork = (FamilyWork)r.ReadInt();
                 c.Match = r.ReadLong();
             }
-            if (r.Schema >= Town.SecondaryState.Schema) c.SecondaryYears = r.ReadInt();
+            if (r.Schema >= Town.DistrictBuildState.Schema) c.SecondaryYears = r.ReadInt();
             return c;
         }
     }

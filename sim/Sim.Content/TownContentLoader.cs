@@ -10,7 +10,7 @@ namespace Sim.Content
         {
             const string root = "town";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate");
+            OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate", "police", "fire", "crimeSize");
             const string lp = root + ".landUse", ep = root + ".estate", hp = root + ".homes";
             JObject h = Object(Required(o, root, "homes"), hp);
             OnlyFields(h, hp, "flatBaseRent", "firstFloorPremium", "terraceBelonging", "moveOutBelonging", "buildersUpgradesPerClose", "puccaValue", "oneFamilyHappiness");
@@ -42,12 +42,18 @@ namespace Sim.Content
                 Years = BoundedInt(sc, sp, "years", 1, 8), AgeMin = ageMin, AgeMax = ageMax,
                 OutsideBoost = Bounded(sc, sp, "outsideBoost", "0", "1"), LandValue = Bounded(sc, sp, "landValue", "0", "0.3"),
             };
+            var stations = new[] { Station(o, root, "police", treasury, map), Station(o, root, "fire", treasury, map) };
+            const string xp = root + ".crimeSize";
+            JObject x = Object(Required(o, root, "crimeSize"), xp);
+            OnlyFields(x, xp, "above", "perResidents", "max");
             const string gp = root + ".gate";
             JObject gj = Object(Required(o, root, "gate"), gp);
             OnlyFields(gj, gp, "population", "jobs", "surplusCloses");
             return new TownDefs
             {
                 Secondary = secondary,
+                Stations = stations,
+                CrimeSizeAbove = BoundedInt(x, xp, "above", 0, 100000), CrimeSizePer = BoundedInt(x, xp, "perResidents", 1, 1000), CrimeSizeMax = BoundedInt(x, xp, "max", 0, 100),
                 Gate = new TownGateDef { Population = BoundedInt(gj, gp, "population", 50, 5000), Jobs = BoundedInt(gj, gp, "jobs", 1, 200), SurplusCloses = BoundedInt(gj, gp, "surplusCloses", 1, 8) },
                 FeeRate = Bounded(l, lp, "feeRate", "0", "0.25"),
                 InPlanValue = Bounded(l, lp, "inPlanValue", "0", "0.30"),
@@ -62,6 +68,34 @@ namespace Sim.Content
                     PuccaValue = Money(Required(h, hp, "puccaValue"), Join(hp, "puccaValue")),
                     OneFamilyHappiness = BoundedInt(h, hp, "oneFamilyHappiness", 0, 5),
                 },
+            };
+        }
+
+        private static StationDef Station(JObject o, string root, string kind, TreasuryDef treasury, MapDef map)
+        {
+            string p = root + "." + kind;
+            bool police = kind == "police";
+            JObject s = Object(Required(o, root, kind), p);
+            OnlyFields(s, p, police ? new[] { "place", "work", "cost", "share", "buildHours", "upkeep", "staff", "reach", "capacity", "gain" }
+                : new[] { "place", "work", "cost", "share", "buildHours", "upkeep", "staff", "reach", "damageShare" });
+            string work = String(Required(s, p, "work"), Join(p, "work"));
+            long cost = Money(Required(s, p, "cost"), Join(p, "cost"));
+            Sim.Core.Maths.Fixed share = Bounded(s, p, "share", "0.05", "1");
+            if (treasury != null)
+            {
+                TownWorkDef found = null;
+                foreach (TownWorkDef w in treasury.Works) if (w.Id == work) found = w;
+                if (found == null) throw new ContentException(Join(p, "work"), "unknown treasury work '" + work + "'");
+                if (found.Cost != Sim.Core.Finance.Money.MulRate(cost, share)) throw new ContentException(Join(p, "share"), "cost times share must equal the work's price (" + found.Cost + ")");
+            }
+            return new StationDef
+            {
+                Tile = map == null ? 0 : PlotTile(s, p, kind + "_plot", map), Work = work, Cost = cost, Share = share,
+                BuildHours = BoundedInt(s, p, "buildHours", 1, 24 * 30), Upkeep = Money(Required(s, p, "upkeep"), Join(p, "upkeep")),
+                Staff = BoundedInt(s, p, "staff", 1, 50), Reach = BoundedInt(s, p, "reach", 100, 10000),
+                Capacity = police ? BoundedInt(s, p, "capacity", 1, 100000) : 0,
+                Gain = police ? Bounded(s, p, "gain", "0", "1") : Sim.Core.Maths.Fixed.Zero,
+                DamageShare = police ? Sim.Core.Maths.Fixed.Zero : Bounded(s, p, "damageShare", "0", "1"),
             };
         }
     }

@@ -479,6 +479,10 @@ namespace Sim.View.Views
         public int SecondaryTile { get; internal set; } = -1;
         public int SecondaryStage { get; internal set; }
 
+        /// <summary>The police and fire stations' acres from the Town (else -1): 0 the empty plot, 1 the site, 2 the station.</summary>
+        public int[] StationTile { get; } = { -1, -1 };
+        public int[] StationStage { get; } = new int[2];
+
         /// <summary>The civic plots' tiles (watchman's post, hall, playground; spec 023 §3.7) and whether each stands (0 the empty plot, 2 built), in <c>CivicDef</c> order.</summary>
         public int[] CivicTile { get; internal set; } = { -1, -1, -1 };
         public int[] CivicStage { get; internal set; } = { 0, 0, 0 };
@@ -1350,10 +1354,17 @@ namespace Sim.View.Views
             map.QuartersStage = st.Quarters == Sim.Core.Town.QuartersStatus.Built ? 2 : st.Quarters == Sim.Core.Town.QuartersStatus.Building ? 1 : 0;
             if (Sim.Core.Town.SecondarySchoolRules.On(sim) && Sim.Core.Town.TownshipRules.Reached(sim))
             {
-                Sim.Core.Town.SecondaryStatus ss = Sim.Core.Town.SecondarySchoolRules.Status(sim);
+                Sim.Core.Town.DistrictBuildStatus ss = Sim.Core.Town.SecondarySchoolRules.Status(sim);
                 map.SecondaryTile = Sim.Core.Town.SecondarySchoolRules.Def(sim).Tile;
-                map.SecondaryStage = ss == Sim.Core.Town.SecondaryStatus.Open ? 2 : ss == Sim.Core.Town.SecondaryStatus.Building ? 1 : 0;
+                map.SecondaryStage = ss == Sim.Core.Town.DistrictBuildStatus.Open ? 2 : ss == Sim.Core.Town.DistrictBuildStatus.Building ? 1 : 0;
             }
+            if (Sim.Core.Town.StationRules.On(sim) && Sim.Core.Town.TownshipRules.TownReached(sim))
+                for (int i = 0; i < Sim.Core.Town.StationRules.Count; i++)
+                {
+                    Sim.Core.Town.DistrictBuildStatus st2 = Sim.Core.Town.StationRules.Status(sim, i);
+                    map.StationTile[i] = Sim.Core.Town.StationRules.Def(sim, i).Tile;
+                    map.StationStage[i] = st2 == Sim.Core.Town.DistrictBuildStatus.Open ? 2 : st2 == Sim.Core.Town.DistrictBuildStatus.Building ? 1 : 0;
+                }
             if (!Sim.Core.Town.CivicRules.On(sim)) return;
             for (int i = 0; i < Sim.Core.Definitions.CivicDef.Count; i++)
             {

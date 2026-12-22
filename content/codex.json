@@ -49,6 +49,7 @@
     { "id": "tenders",            "group": "public",   "numbers": ["count", "coins"] },
     { "id": "conflictOfInterest", "group": "public",   "numbers": ["count", "count"] },
     { "id": "secondarySchool",    "group": "public",   "numbers": ["count", "coins"] },
+    { "id": "policeFire",         "group": "public",   "numbers": ["count", "coins"] },
     { "id": "townCouncil",        "group": "public",   "numbers": ["count", "count"] }
   ]
 }

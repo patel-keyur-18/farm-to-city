@@ -74,7 +74,7 @@ namespace Sim.Core.Tests
             Assert.That(SecondarySchoolRules.Cost(sim), Is.EqualTo(Sim.Core.Market.MarketRules.Indexed(sim, 240_000 * Coin)));
             Ok(sim, new CommissionWorks(t, "secondary_school"));
             Assert.That(treasury - sim.State.Treasury.Cash, Is.EqualTo(share), "the treasury pays the council's share");
-            Assert.That(SecondarySchoolRules.Status(sim), Is.EqualTo(SecondaryStatus.Building));
+            Assert.That(SecondarySchoolRules.Status(sim), Is.EqualTo(DistrictBuildStatus.Building));
             Assert.That(SecondarySchoolRules.State(sim).ReadyAt, Is.EqualTo(t + 96 * Hour));
             Assert.That(sim.Execute(new CommissionWorks(t, "secondary_school")).Reason, Is.EqualTo(RejectReason.AlreadyBuilt));
             Assert.That(sim.Execute(new GiftSecondarySchool(t)).Reason, Is.EqualTo(RejectReason.AlreadyBuilt));
@@ -107,7 +107,7 @@ namespace Sim.Core.Tests
             long left = poor.State.Ledger.Cash - 100 * Coin;
             poor.State.Ledger.Post(poor.State.Clock.SimTime, poor.Period, "test", "test", new Posting(Account.LivingCosts, left), new Posting(Account.Cash, -left));
             Assert.That(poor.Execute(new GiftSecondarySchool(poor.State.Clock.SimTime)).Reason, Is.EqualTo(RejectReason.InsufficientFunds));
-            Assert.That(SecondarySchoolRules.Status(poor), Is.EqualTo(SecondaryStatus.None), "nothing started");
+            Assert.That(SecondarySchoolRules.Status(poor), Is.EqualTo(DistrictBuildStatus.None), "nothing started");
         }
 
         // AC-12 (ADR 0262 G10): pupils are 14 to 17 and can read (primary or an adult class), nearest first then by id up to the places.
@@ -216,7 +216,7 @@ namespace Sim.Core.Tests
             LoadResult again = SaveCodec.Read(SaveCodec.Write(sim.State, config, TestSim.Wall0), config);
             Assert.That(again.Error, Is.EqualTo(SaveError.None));
             Assert.That(again.State.ComputeHash(), Is.EqualTo(sim.State.ComputeHash()));
-            Assert.That(again.State.Township.Secondary.Status, Is.EqualTo(SecondaryStatus.Open));
+            Assert.That(again.State.Township.Secondary.Status, Is.EqualTo(DistrictBuildStatus.Open));
             Assert.That(again.State.Citizens.Citizen(c.Id).SecondaryYears, Is.EqualTo(c.SecondaryYears));
 
             Simulation fresh = Start();

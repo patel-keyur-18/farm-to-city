@@ -134,6 +134,7 @@ namespace Game.Presentation.Ui
                 case "veg_stall": case "veg_stall_building": case "tea_stall": case "tea_stall_building": case "sweet_shop": case "sweet_shop_building": return SpriteBank.Rendered(icon + "_s") ?? SpriteBank.Hut; // shops (spec 017), half built while being built (spec 032 §3.11)
                 case "school": case "school_building": return IconBank.Good(icon); // spec 018
                 case "watchman_post": case "community_hall": case "playground": return IconBank.Good(icon); // spec 023 §3.7
+                case "village_police_e": case "village_police_building_e": case "village_fire_e": case "village_fire_building_e": return IconBank.Good(icon); // the stations (spec 043 §3.1)
                 case "clinic": case "clinic_building": case "doctor_quarters": case "doctor_quarters_building": return IconBank.Good(icon); // spec 023 §3.1
                 case "newcomer_veg": case "newcomer_chai": case "newcomer_sweets": case "newcomer_meals": return IconBank.Good(icon); // spec 017 §3.7
                 case "pitch": return SpriteBank.Rendered("pitch_empty_1");
@@ -299,6 +300,16 @@ namespace Game.Presentation.Ui
                 v.style.whiteSpace = WhiteSpace.NoWrap; v.style.marginLeft = 20;
                 r.Add(l); r.Add(v);
                 body.Add(r);
+            }
+            if (!string.IsNullOrEmpty(vm.Note))
+            {
+                var good = new VisualElement { pickingMode = PickingMode.Ignore };
+                good.style.backgroundColor = UiKit.C("reassureBg");
+                UiKit.Radius(good, 18); UiKit.Padding(good, 8, 18); good.style.marginTop = 14;
+                Label g = UiKit.Text(vm.Note, 30, UiKit.C("goodInk"), UiKit.Heading);
+                g.style.whiteSpace = WhiteSpace.Normal; g.style.unityTextAlign = TextAnchor.MiddleCenter;
+                good.Add(g);
+                body.Add(good);
             }
             if (!string.IsNullOrEmpty(vm.Warning))
             {

@@ -48,7 +48,9 @@ namespace Sim.View.Views
             {
                 bool tower = UtilityRules.Covers(sim, UtilityDef.Tower, tile);
                 Row(vm, ctx, "why.fire.worth", Money(ctx, book));
-                Row(vm, ctx, "why.fire.share", Money(ctx, Sim.Core.Finance.Money.MulRate(book, f.DamageShare)), "pct", Pct(ctx, f.DamageShare));
+                Sim.Core.Maths.Fixed damage = EventSheet.StationCame(ctx, p) ? StationRules.FireDamage(sim, tile, f.DamageShare) : f.DamageShare;
+                Row(vm, ctx, "why.fire.share", Money(ctx, Sim.Core.Finance.Money.MulRate(book, damage)), "pct", Pct(ctx, damage));
+                if (damage < f.DamageShare) Row(vm, ctx, "why.fire.station", s.Get("why.fire.stationYes", "pct", Pct(ctx, f.DamageShare)));
                 Row(vm, ctx, "why.fire.tower", s.Get(tower ? "why.fire.towerYes" : "why.fire.towerNo"));
                 Row(vm, ctx, "why.fire.prepared", s.Get(st.DisasterChoice == 1 ? "why.fire.preparedYes" : "why.fire.preparedNo"));
             }

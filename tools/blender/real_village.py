@@ -592,7 +592,19 @@ def glyph_bin(o):
     gbox(o, "lidG", (0.046, 0.0064, 0.009), 0.22, 0.19, 0x3A2416)
 
 
-PLOTS = {"school": glyph_school, "secondary": glyph_school, "clinic": glyph_cross, "quarters": glyph_house, "watchman": glyph_lamp, "hall": glyph_hall,
+def glyph_police(o):
+    gdisc(o, "badge", 0.034, 0.22, 0.17, 0x1E3A6E)
+    gdisc(o, "badgeRim", 0.022, 0.22, 0.17, 0xD9981F, depth=0.0074)
+    gdisc(o, "badgeHub", 0.009, 0.22, 0.17, 0xB0281C, depth=0.0078)
+
+
+def glyph_fire(o):
+    gdisc(o, "flameBase", 0.026, 0.22, 0.16, 0xB0281C)
+    gbox(o, "flameTip", (0.028, 0.0064, 0.028), 0.223, 0.182, 0xB0281C, rot=Matrix.Rotation(0.78, 3, "Y"))
+    gdisc(o, "flameCore", 0.012, 0.22, 0.155, 0xE88428, depth=0.0076)
+
+
+PLOTS = {"police": glyph_police, "fire": glyph_fire, "school": glyph_school, "secondary": glyph_school, "clinic": glyph_cross, "quarters": glyph_house, "watchman": glyph_lamp, "hall": glyph_hall,
          "playground": glyph_swing, "tower": glyph_tank, "generator": glyph_generator, "grid": glyph_grid, "drains": glyph_drains,
          "collection": glyph_bin}
 
@@ -698,6 +710,86 @@ def red_cross(o, x, y, z, size, name="cross"):
     o.append(box(name + "Board", (size, 0.008, size), (x, y, z), paint(0xE9E6DA), bevel=0.001))
     o.append(box(name + "A", (size * 0.64, 0.004, size * 0.20), (x, y - 0.0055, z), paint(0xB0281C)))
     o.append(box(name + "B", (size * 0.20, 0.0044, size * 0.64), (x, y - 0.0056, z), paint(0xB0281C)))
+
+
+def model_police(stage):
+    """The police station (US-314, spec 043 §3.1): a cream block with a red dado and a navy band, a barred lock-up window, the navy name
+    board, the blue lamp on its post, the flag on its stepped platform and a bench for those who come to complain."""
+    rnd = random.Random(2848)
+    o = []
+    w, d, cy, h = 0.46, 0.17, 0.17, 0.17
+    ground(o, rnd, 0.54, 0.30, -0.10)
+    if stage == "building":
+        boundary(o, rnd, 0.045, plastered=False)
+        going_up(o, rnd, w, d, cy)
+        return o
+    boundary(o, rnd, 0.05, wall_hex=0xD9C494)
+    gate_posts(o, 0.085, 0x8A2A22)
+    wall = lime(0xEADDB6)
+    long_block(o, wall, 0x8A2A22, w, d, h, cy, 0xD9C690, 0x1E3A6E, (-0.20, -0.07, 0.07, 0.20))
+    front = cy - d / 2
+    door(o, 0, front, 0.035, 0.056, 0.10, 0x1E3A6E, name="mainDoor")
+    window(o, -0.14, front, 0.115, 0.05, 0.046, name="office")
+    o.append(box("lockup", (0.066, 0.006, 0.052), (0.14, front - 0.003, 0.11), B.mat("lockupDark", 0x1A1712, rough=0.9), bevel=0.001))
+    for i in range(6):
+        x = 0.14 - 0.027 + i * 0.0108
+        o.append(rod("bar%d" % i, (x, front - 0.008, 0.086), (x, front - 0.008, 0.134), 0.0016, F.iron(), segs=6))
+    B.signboard(o, 0.0, front - 0.022, 0.035 + h + 0.03, 0.30, 0.036, 0x1E3A6E, 0xE6DCC0, "book")
+    lx, ly = 0.20, -0.14
+    o.append(rod("lampPole", (lx, ly, 0.0), (lx, ly, 0.17), 0.0058, F.iron(), segs=10))
+    o.append(ball("blueLamp", 0.018, (lx, ly, 0.185), B.mat("blueGlass", 0x2A62C8, rough=0.2)))
+    fx, fy = -0.16, -0.14
+    for i, r in enumerate((0.05, 0.036, 0.024)):
+        o.append(box("flagStep%d" % i, (r * 2, r * 2, 0.014), (fx, fy, 0.007 + i * 0.014), stone_m() if i % 2 == 0 else lime(0xE9DCB8), bevel=0.002))
+    o.append(rod("flagpole", (fx, fy, 0.04), (fx, fy, 0.32), 0.0036, B.steel(), segs=10))
+    o.append(ball("flagTop", 0.0055, (fx, fy, 0.323), B.brass()))
+    flag_cloth(o, fx, fy + 0.004, 0.316, w=0.064, h=0.044, along="y")
+    B.bench(o, 0.09, front - 0.135, w=0.11, z=0.035)
+    return o
+
+
+def model_fire(stage):
+    """The fire station (US-314, spec 043 §3.1): two wide red bay doors in a white-washed shed, a tall hose tower with its red cap, the red
+    sand buckets on their rail and a brass bell."""
+    rnd = random.Random(2849)
+    o = []
+    w, d, cy, h = 0.36, 0.19, 0.17, 0.16
+    ox = -0.06
+    ground(o, rnd, 0.54, 0.30, -0.10)
+    if stage == "building":
+        boundary(o, rnd, 0.045, plastered=False)
+        going_up(o, rnd, w + 0.10, d, cy)
+        return o
+    boundary(o, rnd, 0.04, wall_hex=0xD6D2BC)
+    wall = lime(0xE9E6D6)
+    front = cy - d / 2
+    o.append(box("apron", (w + 0.03, 0.12, 0.012), (ox, front - 0.06, 0.006), F.concrete(1), bevel=0.002))
+    o.append(box("walls", (w, d, h), (ox, cy, h / 2), wall))
+    o.append(box("redBand", (w + 0.006, d + 0.006, 0.03), (ox, cy, h - 0.019), lime(0xA8261A), bevel=0.001))
+    roof = []
+    flat_roof(roof, w, d, h, cy, wall, lip_m=lime(0xD9D4BE), lip=0.022, over=0.01)
+    o += F.moved(roof, ox, 0, 0)
+    for k, x in enumerate((ox - 0.09, ox + 0.09)):
+        o.append(box("bay%d" % k, (0.14, 0.008, 0.112), (x, front - 0.003, 0.056), paint(0xB0281C), bevel=0.001))
+        for dx in (-0.035, 0.0, 0.035):
+            o.append(box("bayRib%d_%d" % (k, round(dx * 1000)), (0.004, 0.003, 0.108), (x + dx, front - 0.009, 0.056), paint(0x7E1C12)))
+        o.append(box("bayGlass%d" % k, (0.11, 0.003, 0.018), (x, front - 0.0095, 0.092), B.mat("bayGlass", 0x9FB8C0, rough=0.25)))
+    B.signboard(o, ox, front - 0.022, h + 0.03, 0.22, 0.032, 0xA8261A, 0xEFE6CC, "book")
+    tx, ty, th = 0.19, 0.19, 0.38
+    o.append(box("tower", (0.085, 0.085, th), (tx, ty, th / 2), wall, bevel=0.002))
+    for z in (0.15, 0.24, 0.33):
+        o.append(box("towerSlit%d" % round(z * 100), (0.022, 0.004, 0.04), (tx, ty - 0.044, z), B.mat("slitDark", 0x1A1712, rough=0.9)))
+    o.append(box("towerBand", (0.092, 0.092, 0.016), (tx, ty, th - 0.008), lime(0xA8261A), bevel=0.001))
+    o.append(cyl("towerCap", 0.07, 0.004, 0.06, (tx, ty, th + 0.03), paint(0xA8261A), segs=4))
+    for x in (0.12, 0.24):
+        o.append(rod("railPost", (x, -0.08, 0.0), (x, -0.08, 0.085), 0.004, F.wood(0), segs=8))
+    o.append(rod("rail", (0.115, -0.08, 0.082), (0.245, -0.08, 0.082), 0.0035, F.wood(0), segs=8))
+    for i, x in enumerate((0.14, 0.18, 0.22)):
+        o.append(cyl("bucket%d" % i, 0.014, 0.019, 0.032, (x, -0.08, 0.052), paint(0xB0281C), segs=14))
+    o.append(rod("bellPole", (-0.22, -0.12, 0.0), (-0.22, -0.12, 0.13), 0.0045, F.wood(0), segs=8))
+    o.append(ball("bell", 0.016, (-0.20, -0.12, 0.11), B.brass(), scale=(1, 1, 1.1)))
+    o.append(rod("bellArm", (-0.222, -0.12, 0.128), (-0.198, -0.12, 0.128), 0.0035, F.wood(0), segs=8))
+    return o
 
 
 def model_clinic(stage):
@@ -1104,6 +1196,9 @@ def install(render, samples, animals, ground_mod, farm, business):
                         ("dairy", model_dairy, "e")):
         put("village_%s_%s" % (name, f), fn, facing=f)
     for kind, fn in (("school", model_school), ("clinic", model_clinic), ("quarters", model_quarters)):
+        put("village_%s_e" % kind, lambda fn=fn: fn("done"), facing="e")
+        put("village_%s_building_e" % kind, lambda fn=fn: fn("building"), facing="e")
+    for kind, fn in (("police", model_police), ("fire", model_fire)):
         put("village_%s_e" % kind, lambda fn=fn: fn("done"), facing="e")
         put("village_%s_building_e" % kind, lambda fn=fn: fn("building"), facing="e")
     put("village_secondary_e", lambda: model_secondary("done"), facing="e")

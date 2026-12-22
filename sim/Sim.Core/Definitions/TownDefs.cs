@@ -20,6 +20,14 @@ namespace Sim.Core.Definitions
         /// <summary>The secondary school (spec 036 §3.6, US-313).</summary>
         public SecondaryDef Secondary { get; internal set; }
 
+        /// <summary>The police station and the fire station (spec 043 §3.1, US-314), by <c>StationRules.Police</c> and <c>Fire</c>.</summary>
+        public System.Collections.Generic.IReadOnlyList<StationDef> Stations { get; internal set; }
+
+        /// <summary>From the Town, crime gets +1 for every <see cref="CrimeSizePer"/> residents above <see cref="CrimeSizeAbove"/>, at most <see cref="CrimeSizeMax"/> (ADR 0270).</summary>
+        public int CrimeSizeAbove { get; internal set; }
+        public int CrimeSizePer { get; internal set; }
+        public int CrimeSizeMax { get; internal set; }
+
         /// <summary>The Town's gate (spec 036 §3.8).</summary>
         public TownGateDef Gate { get; internal set; }
     }
@@ -31,6 +39,28 @@ namespace Sim.Core.Definitions
         /// <summary>Town jobs the gate asks for, a count so it never grows with the town (ADR 0267).</summary>
         public int Jobs { get; internal set; }
         public int SurplusCloses { get; internal set; }
+    }
+
+    /// <summary>A police or fire station (spec 043 §3.1, ADR 0270): the district builds and staffs it, the town pays <see cref="Share"/> of <see cref="Cost"/> and the upkeep.</summary>
+    public sealed class StationDef
+    {
+        public int Tile { get; internal set; }
+        public string Work { get; internal set; }
+        public long Cost { get; internal set; }
+        public Fixed Share { get; internal set; }
+        public int BuildHours { get; internal set; }
+        public long Upkeep { get; internal set; }
+
+        /// <summary>The district's constables or firefighters, shown on the sheet.</summary>
+        public int Staff { get; internal set; }
+        public int Reach { get; internal set; }
+
+        /// <summary>The police station: people served and what it takes off crime, as a share of 100 points. Zero for the fire station.</summary>
+        public int Capacity { get; internal set; }
+        public Fixed Gain { get; internal set; }
+
+        /// <summary>The fire station: a fire's damage within its reach. Zero for the police station.</summary>
+        public Fixed DamageShare { get; internal set; }
     }
 
     /// <summary>

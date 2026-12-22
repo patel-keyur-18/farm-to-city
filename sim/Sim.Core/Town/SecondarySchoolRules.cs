@@ -25,15 +25,15 @@ namespace Sim.Core.Town
 
         public static SecondaryDef Def(Simulation sim) { return sim.Config.Game?.Town?.Secondary; }
 
-        public static SecondaryState State(Simulation sim) { return sim.State.Township?.Secondary; }
+        public static DistrictBuildState State(Simulation sim) { return sim.State.Township?.Secondary; }
 
         public static bool On(Simulation sim) { return Def(sim) != null && State(sim) != null && sim.State.Citizens != null; }
 
         public static bool IsWork(Simulation sim, string workId) { return Def(sim) != null && Def(sim).Work == workId; }
 
-        public static bool IsOpen(Simulation sim) { return On(sim) && State(sim).Status == SecondaryStatus.Open; }
+        public static bool IsOpen(Simulation sim) { return On(sim) && State(sim).Status == DistrictBuildStatus.Open; }
 
-        public static SecondaryStatus Status(Simulation sim) { return State(sim)?.Status ?? SecondaryStatus.None; }
+        public static DistrictBuildStatus Status(Simulation sim) { return State(sim)?.Status ?? DistrictBuildStatus.None; }
 
         /// <summary>The council's share at today's prices (the treasury's work, or your gift).</summary>
         public static long Share(Simulation sim) { return TreasuryRules.WorkCost(sim, Def(sim).Work); }
@@ -48,15 +48,15 @@ namespace Sim.Core.Town
         {
             if (!On(sim)) return RejectReason.InvalidArgument;
             if (!TownshipRules.Reached(sim)) return RejectReason.EraLocked;
-            return Status(sim) != SecondaryStatus.None ? RejectReason.AlreadyBuilt : RejectReason.None;
+            return Status(sim) != DistrictBuildStatus.None ? RejectReason.AlreadyBuilt : RejectReason.None;
         }
 
         /// <summary>The share is paid (by the treasury or as your gift): the district starts building.</summary>
         internal static void OnCommissioned(Simulation sim, long share, bool gifted)
         {
-            SecondaryState s = State(sim);
+            DistrictBuildState s = State(sim);
             long now = sim.State.Clock.SimTime;
-            s.Status = SecondaryStatus.Building;
+            s.Status = DistrictBuildStatus.Building;
             s.StartedAt = now;
             s.ReadyAt = now + Def(sim).BuildHours * 3600L;
             s.Share = share;
@@ -198,10 +198,10 @@ namespace Sim.Core.Town
 
             public void OnDue(Simulation sim, Scheduling.Job job)
             {
-                SecondaryState s = State(sim);
+                DistrictBuildState s = State(sim);
                 sim.CompleteJob(job);
-                if (s == null || s.Status != SecondaryStatus.Building) return;
-                s.Status = SecondaryStatus.Open;
+                if (s == null || s.Status != DistrictBuildStatus.Building) return;
+                s.Status = DistrictBuildStatus.Open;
                 s.JobId = 0;
                 sim.Emit(new SecondarySchoolOpened(sim.State.Clock.SimTime));
                 Progress.EraRules.OnTown(sim); // the Town's school goal (spec 036 §3.8)

@@ -11,6 +11,7 @@ namespace Game.Presentation.Map
     public sealed partial class MapPresenter
     {
         private int _clinicStage = -1, _quartersStage = -1, _secondaryStage = -1;
+        private readonly int[] _stationStage = { -1, -1 };
         private readonly int[] _civicStage = { -1, -1, -1 };
         private static readonly string[] CivicBuilt = { "village_watchman_e", "village_hall_e", "village_playground_e" };
         private readonly int[] _utilityStage = { -1, -1, -1, -1, -1 };
@@ -40,6 +41,14 @@ namespace Game.Presentation.Map
                     _places[map.SecondaryTile] = NewRenderer(name, SpriteBank.Rendered(name), pos, Order(map.SecondaryTile, _width, 45, 0f));
                 }
             }
+            for (int i = 0; i < 2; i++) // the police and fire stations (spec 043 §3.1): from the Town the plot, the site, the station
+                if (map.StationTile[i] >= 0 && map.StationStage[i] != _stationStage[i])
+                {
+                    _stationStage[i] = map.StationStage[i];
+                    string id = i == 0 ? "police" : "fire", name = map.StationStage[i] == 2 ? "village_" + id + "_e" : map.StationStage[i] == 1 ? "village_" + id + "_building_e" : "place_" + id + "_plot";
+                    if (_places.TryGetValue(map.StationTile[i], out SpriteRenderer st)) st.sprite = SpriteBank.Rendered(name);
+                    else _places[map.StationTile[i]] = NewRenderer(name, SpriteBank.Rendered(name), TileCentre(map.StationTile[i]), Order(map.StationTile[i], _width, 45, 0f));
+                }
             for (int i = 0; i < _civicStage.Length; i++) // the civic buildings (spec 023 §3.7): the plot, then the building
                 if (map.CivicTile[i] >= 0 && map.CivicStage[i] != _civicStage[i] && _places.TryGetValue(map.CivicTile[i], out SpriteRenderer p))
                 {

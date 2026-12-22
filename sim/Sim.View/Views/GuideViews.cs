@@ -662,10 +662,10 @@ namespace Sim.View.Views
             }
             string n(int have, int need) { return s.Get("progress.acresValue", "n", ctx.Fmt.Integer(have), "need", ctx.Fmt.Integer(need)); }
             vm.Lines.Add(Goal(Sim.Core.Town.TownGateRules.Population, "progress.townPeople", n(Sim.Core.Town.TownGateRules.Residents(sim), g.Population), 13, "population"));
-            Sim.Core.Town.SecondaryStatus st = Sim.Core.Town.SecondarySchoolRules.Status(sim);
-            string school = st == Sim.Core.Town.SecondaryStatus.Open
+            Sim.Core.Town.DistrictBuildStatus st = Sim.Core.Town.SecondarySchoolRules.Status(sim);
+            string school = st == Sim.Core.Town.DistrictBuildStatus.Open
                 ? (Sim.Core.Town.SecondarySchoolRules.Teachers(sim) >= 1 ? s.Plural("progress.secondaryOpen", Sim.Core.Town.SecondarySchoolRules.Teachers(sim)) : s.Get("progress.secondaryNoTeacher"))
-                : st == Sim.Core.Town.SecondaryStatus.Building ? s.Get("progress.hutBuilding", "time", ctx.Fmt.Duration(Math.Max(0, Sim.Core.Town.SecondarySchoolRules.State(sim).ReadyAt - ctx.Now)))
+                : st == Sim.Core.Town.DistrictBuildStatus.Building ? s.Get("progress.hutBuilding", "time", ctx.Fmt.Duration(Math.Max(0, Sim.Core.Town.SecondarySchoolRules.State(sim).ReadyAt - ctx.Now)))
                 : s.Get("progress.hutNone");
             vm.Lines.Add(Goal(Sim.Core.Town.TownGateRules.School, "progress.secondary", school, 14, "school"));
             string jobsText = s.Get(Sim.Core.Town.TownGateRules.IsMet(sim, Sim.Core.Town.TownGateRules.Population) ? "progress.jobsValue" : "progress.jobsWait", // counted only once the town has its people (ADR 0265)

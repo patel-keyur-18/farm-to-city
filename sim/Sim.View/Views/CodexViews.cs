@@ -220,6 +220,8 @@ namespace Sim.View.Views
                     if (!(e is PupilFinishedSecondary) || !SecondarySchoolRules.On(sim)) return null;
                     long day = HouseholdRules.OutsideDayPay(sim), literate = day + Money.MulRate(day, SchoolRules.Def(sim).LiteratePremium);
                     return new[] { (long)SecondarySchoolRules.Def(sim).Years, Money.MulRate(literate, SecondarySchoolRules.Def(sim).OutsideBoost) };
+                case "policeFire": // the first station opened: its staff and the town's upkeep (spec 043 §3.1)
+                    return e is StationOpened so && StationRules.On(sim) ? new[] { (long)StationRules.Def(sim, so.Station).Staff, StationRules.Upkeep(sim, so.Station) } : null;
                 case "publicMoney": // the treasury opened
                     return e is TreasuryOpened to ? new[] { to.Grant } : null;
                 case "budgetPriority": // a department paid after the others' budgets, or left unpaid: the budget is the order

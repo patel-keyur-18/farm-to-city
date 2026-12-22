@@ -437,4 +437,14 @@ namespace Sim.Core.Events
 
         protected override string Describe() { return "RoadWorn " + Road + " " + Condition + " " + Why + (Held ? " held" : ""); }
     }
+
+    /// <summary>The district's police station (0) or fire station (1) opened with its staff (spec 043 §3.1).</summary>
+    public sealed class StationOpened : SimEvent
+    {
+        public int Station { get; }
+
+        public StationOpened(long simTime, int station) : base(simTime) { Station = station; }
+
+        protected override string Describe() { return "StationOpened(" + Station + ")"; }
+    }
 }

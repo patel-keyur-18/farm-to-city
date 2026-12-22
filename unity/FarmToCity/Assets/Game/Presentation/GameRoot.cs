@@ -659,6 +659,7 @@ namespace Game.Presentation
                 if (action.Id.StartsWith("replace:", StringComparison.Ordinal)) { ReplaceSheet(action.Opens.Value); return; }
                 // A tab or a sort changes the sheet in place: nothing new to go back to.
                 if (action.Id.StartsWith("tab:", StringComparison.Ordinal) || action.Id.StartsWith("switch:", StringComparison.Ordinal) || action.Id.StartsWith("sort:", StringComparison.Ordinal)) { Display(action.Opens.Value); return; }
+                if (action.Opens.Value.Kind == "Overlay") { _sheet.Close(); ShowOverlay((OverlayKind)action.Opens.Value.Id); return; } // a sheet's Show the reach (spec 043 §3.1)
                 Push(action.Opens.Value);
                 return;
             }

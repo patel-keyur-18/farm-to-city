@@ -200,11 +200,13 @@ namespace Sim.Core.Town
             {
                 case LineRequires.School: return SchoolRules.IsOpen(sim);
                 case LineRequires.Secondary: return SecondarySchoolRules.IsOpen(sim);
+                case LineRequires.Police: return StationRules.IsOpen(sim, StationRules.Police);
+                case LineRequires.Fire: return StationRules.IsOpen(sim, StationRules.Fire);
                 case LineRequires.Clinic: return ClinicStaffed(sim);
                 case LineRequires.ClinicOpen: return ClinicRules.IsOpen(sim);
                 case LineRequires.Road: return RoadRules.IsBuilt(sim);
                 case LineRequires.Policy: return PolicyRules.LineActive(sim, line.Policy);
-                case LineRequires.CivicBuilt: return CivicRules.Built(sim, line.Civic);
+                case LineRequires.CivicBuilt: return CivicRules.Built(sim, line.Civic) && !CivicRules.StoodDown(sim, line.Civic);
                 case LineRequires.UtilityBuilt: return UtilityRules.LineOn(sim, line.Utility);
                 case LineRequires.CivicStaffed: return CivicRules.Staffed(sim, line.Civic) && CivicRules.Post(sim, line.Civic).Status == PostStatus.InPost;
                 case LineRequires.RoadPaved: return RoadWayRules.UpkeepOn(sim, RoadWayRules.WayOf(sim, line));
@@ -301,6 +303,7 @@ namespace Sim.Core.Town
             if (UtilityRules.OfWork(sim, workId) >= 0) return UtilityRules.CanCommission(sim, workId);
             if (HighwayRules.IsWork(sim, workId)) return HighwayRules.CanCommission(sim);
             if (SecondarySchoolRules.IsWork(sim, workId)) return SecondarySchoolRules.CanCommission(sim);
+            if (StationRules.OfWork(sim, workId) >= 0) return StationRules.CanCommission(sim, StationRules.OfWork(sim, workId));
             return CivicRules.CanCommission(sim, workId) != Commands.RejectReason.None ? Commands.RejectReason.PlotTaken : Commands.RejectReason.None;
         }
 
@@ -379,6 +382,7 @@ namespace Sim.Core.Town
             else if (utility >= 0) UtilityRules.OnBuilt(sim, workId);
             else if (HighwayRules.IsWork(sim, workId)) HighwayRules.OnCommissioned(sim, cost);
             else if (SecondarySchoolRules.IsWork(sim, workId)) SecondarySchoolRules.OnCommissioned(sim, cost, false);
+            else if (StationRules.OfWork(sim, workId) >= 0) StationRules.OnCommissioned(sim, StationRules.OfWork(sim, workId), cost);
             else CivicRules.OnCommissioned(sim, workId, cost);
             return Commands.RejectReason.None;
         }
