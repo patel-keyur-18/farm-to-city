@@ -143,6 +143,17 @@ namespace Sim.Core.Business
             return cost;
         }
 
+        /// <summary>A flood spoils bricks in the yard (spec 043 §3.3): their cost is written off.</summary>
+        internal static void Lose(Simulation sim, Business b, long bricks)
+        {
+            bricks = System.Math.Min(bricks, b.Yard);
+            if (bricks <= 0) return;
+            long cost = (long)((System.Numerics.BigInteger)b.YardCost * bricks / b.Yard);
+            b.Yard -= bricks;
+            b.YardCost -= cost;
+            if (cost > 0) b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.spoiled", "business:" + b.Id, new Posting(Account.CostOfGoodsSold, cost), new Posting(Account.BusinessStock, -cost));
+        }
+
         /// <summary>Your hardware store takes leftover bricks from the yards for <paramref name="amount"/> in all (ADR 0276 G21), the yards in id order.</summary>
         internal static void SellToStore(Simulation sim, long bricks, long amount)
         {

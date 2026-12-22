@@ -202,6 +202,7 @@ namespace Sim.Core.Town
                 case LineRequires.Secondary: return SecondarySchoolRules.IsOpen(sim);
                 case LineRequires.Police: return StationRules.IsOpen(sim, StationRules.Police);
                 case LineRequires.Fire: return StationRules.IsOpen(sim, StationRules.Fire);
+                case LineRequires.Embankment: return FloodRules.IsOpen(sim);
                 case LineRequires.Clinic: return ClinicStaffed(sim);
                 case LineRequires.ClinicOpen: return ClinicRules.IsOpen(sim);
                 case LineRequires.Road: return RoadRules.IsBuilt(sim);
@@ -304,6 +305,7 @@ namespace Sim.Core.Town
             if (HighwayRules.IsWork(sim, workId)) return HighwayRules.CanCommission(sim);
             if (SecondarySchoolRules.IsWork(sim, workId)) return SecondarySchoolRules.CanCommission(sim);
             if (StationRules.OfWork(sim, workId) >= 0) return StationRules.CanCommission(sim, StationRules.OfWork(sim, workId));
+            if (FloodRules.On(sim) && workId == FloodRules.Embankment(sim).Work) return FloodRules.CanCommission(sim);
             return CivicRules.CanCommission(sim, workId) != Commands.RejectReason.None ? Commands.RejectReason.PlotTaken : Commands.RejectReason.None;
         }
 
@@ -383,6 +385,7 @@ namespace Sim.Core.Town
             else if (HighwayRules.IsWork(sim, workId)) HighwayRules.OnCommissioned(sim, cost);
             else if (SecondarySchoolRules.IsWork(sim, workId)) SecondarySchoolRules.OnCommissioned(sim, cost, false);
             else if (StationRules.OfWork(sim, workId) >= 0) StationRules.OnCommissioned(sim, StationRules.OfWork(sim, workId), cost);
+            else if (FloodRules.On(sim) && workId == FloodRules.Embankment(sim).Work) FloodRules.OnCommissioned(sim, cost);
             else CivicRules.OnCommissioned(sim, workId, cost);
             return Commands.RejectReason.None;
         }

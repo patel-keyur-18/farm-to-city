@@ -52,7 +52,7 @@ namespace Sim.Core.Tests
             Assert.That(defs.Start.InheritedParcels.SelectMany(p => map.Parcels[p].Tiles).OrderBy(t => t),
                 Is.EqualTo(new[] { 84, 85, 86, 87, 100, 101, 102, 103, 104, 119 }), "with the cattle acre (ADR 0064)");
             Assert.That(defs.Land.WellTiles, Is.EqualTo(new[] { 86, 102 }));
-            Assert.That(map.Places.Count, Is.EqualTo(35), "the village's 16, the ring's 17 (the police, fire, treatment and sewage plots too) and the Town ring's bus stand and truck stop");
+            Assert.That(map.Places.Count, Is.EqualTo(36), "the village's 16, the ring's 17 (the police, fire, treatment and sewage plots too), the Town ring's bus stand and truck stop and the embankment plot on the bank (ADR 0278)");
             Assert.That(map.Places.All(p => map.Tiles[p.Tile].Terrain == Terrain.Village), Is.True);
             Assert.That(map.Places.Select(p => p.Kind).Distinct(), Is.EquivalentTo(new[]
                 { "house", "grocery", "tea_stall", "chemist", "dealer", "temple", "council_hall", "school_plot", "banyan", "pond", "dairy", "clinic_plot", "quarters_plot", "watchman_plot", "hall_plot", "playground_plot",

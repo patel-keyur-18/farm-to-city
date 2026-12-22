@@ -79,6 +79,7 @@ namespace Sim.Core
                 handlers.Add(new Town.HighwayRules.Build());
                 handlers.Add(new Town.SecondarySchoolRules.Build());
                 handlers.Add(new Town.StationRules.Build());
+                handlers.Add(new Town.FloodRules.Build());
                 handlers.Add(new Town.ClinicRules.Build());
                 handlers.Add(new Town.ClinicRules.BuildQuarters());
                 handlers.Add(new Town.ClinicRules.Arrive());

@@ -23,7 +23,7 @@ namespace Sim.Core.Town
     public static class EventRules
     {
         /// <summary>The flags an event can leave running, by code.</summary>
-        public const int TractorParked = 1, SecondSupplier = 2, KitchenFixed = 3, Rush = 4, RushStocked = 5, CloseShops = 6, GrantDue = 7;
+        public const int TractorParked = 1, SecondSupplier = 2, KitchenFixed = 3, Rush = 4, RushStocked = 5, CloseShops = 6, GrantDue = 7, PlantsFlooded = 8;
 
         public static EventsDef Def(Simulation sim) { return sim.Config.Game?.Events; }
 
@@ -131,6 +131,7 @@ namespace Sim.Core.Town
                 if (e.Until > now) continue;
                 s.Effects.RemoveAt(i);
                 if (e.Kind == EventEffect.Epidemic) sim.Emit(new EpidemicEnded(now, e.Percent));
+                if (e.Kind == EventEffect.Recession) sim.Emit(new RecessionEnded(now));
             }
         }
 
@@ -145,9 +146,50 @@ namespace Sim.Core.Town
             if (PromiseDay(sim)) return;
             long day = now / Day;
             ulong seed = sim.State.Seed;
+            if (majors && RollRiver(sim, s, day, now)) return; // a flood or a recession came: no other card today
             if (majors && Rng.Chance(Rng.Next(seed, RngStream.Events, (ulong)day, 1), d.Engine.MajorChance))
                 if (Draw(sim, s, true, day, now)) return; // a major came: no minor today
             if (minors && Rng.Chance(Rng.Next(seed, RngStream.Events, (ulong)day, 2), d.Engine.MinorChance)) Draw(sim, s, false, day, now);
+        }
+
+        /// <summary>
+        /// The flood and the recession (spec 043 §3.3, ADR 0278): each on its own roll from the Town, so their pace is the content's and not the other majors'. Under the same
+        /// mercy rules: one disaster at a time, one major a season, never while you are away.
+        /// </summary>
+        private static bool RollRiver(Simulation sim, EventsState s, long day, long now)
+        {
+            EventsDef d = Def(sim);
+            if (!TownshipRules.TownReached(sim) || s.MajorSeason == SeasonNow(sim)) return false;
+            Season season = Calendar.SeasonAt(now, sim.Clock);
+            ulong seed = sim.State.Seed;
+            int flood = d.IndexOf(EventsDef.Flood), recession = d.IndexOf(EventsDef.Recession);
+            if (flood >= 0 && season == Season.Monsoon && s.DisasterDef < 0 && Rng.Chance(Rng.Next(seed, RngStream.Events, (ulong)day, 5), d.FloodDef.Chance))
+            {
+                Raise(sim, s, flood, 0, 0, 0, now, true);
+                return true;
+            }
+            bool firstMonsoonDay = season == Season.Monsoon && now % sim.Clock.SecondsPerSeason < Day;
+            if (recession >= 0 && !firstMonsoonDay && !RecessionOn(sim) && Rng.Chance(Rng.Next(seed, RngStream.Events, (ulong)day, 6), d.RecessionDef.Chance))
+            {
+                Raise(sim, s, recession, 0, 0, 0, now, true);
+                StartRecession(sim, s, now);
+                return true;
+            }
+            return false;
+        }
+
+        internal static void StartRecession(Simulation sim, EventsState s, long now)
+        {
+            RecessionDef r = Def(sim).RecessionDef;
+            s.Effects.Add(new EventEffect { Kind = EventEffect.Recession, Until = now + r.Seasons * sim.Clock.SecondsPerSeason, Def = Def(sim).IndexOf(EventsDef.Recession) });
+        }
+
+        public static bool RecessionOn(Simulation sim)
+        {
+            EventsState s = State(sim);
+            if (s == null) return false;
+            long now = sim.State.Clock.SimTime;
+            return s.Effects.Exists(e => e.Kind == EventEffect.Recession && e.Until > now);
         }
 
         /// <summary>The day a promise was judged at the close (kept or broken in the last day): no event on it, so the town's verdict is the one thing that day (§3.1 mercy rule 3).</summary>
@@ -818,6 +860,7 @@ namespace Sim.Core.Town
             long now = sim.State.Clock.SimTime;
             Fixed f = Fixed.One;
             foreach (EventEffect e in s.Effects) if (e.Kind == EventEffect.Price && e.Code == good && e.Until > now) f = f * (Fixed.One + Fixed.FromRatio(e.Percent, 100));
+            if (sim.Config.Game.Market.Goods[good].Kind == GoodKind.Produce && RecessionOn(sim)) f = f * (Fixed.One - Def(sim).RecessionDef.Cut); // what you sell falls; what you pay doesn't (ADR 0278)
             return f;
         }
 
@@ -870,6 +913,7 @@ namespace Sim.Core.Town
             if (AnyFlag(sim, RushStocked)) r += rush.Mod("stockedRise"); // stocked up: everyone who comes is served
             else if (AnyFlag(sim, Rush)) r += rush.Mod("carryRise"); // carrying on: the stock you have serves about half of them
             if (AnyFlag(sim, CloseShops)) r -= Def(sim).EpidemicDef.CloseShopsDemand;
+            if (RecessionOn(sim)) r -= Def(sim).RecessionDef.Cut;
             return r;
         }
 
@@ -911,6 +955,7 @@ namespace Sim.Core.Town
             }
             EventDef ev = d.Events[s.DisasterDef];
             if (ev.Id == EventsDef.Fire) FireStrikes(sim, s, now);
+            else if (ev.Id == EventsDef.Flood) FloodRules.Strikes(sim, s, now, s.DisasterChoice == 1);
             else EpidemicStrikes(sim, s, now);
             s.DisasterDef = -1;
         }

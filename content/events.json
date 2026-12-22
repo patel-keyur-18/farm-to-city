@@ -33,6 +33,8 @@
     "closeDays": 3,
     "closeShopsDemand": 0.3
   },
+  "flood": { "chance": 0.10, "reach": 3, "savings": 0.10, "crop": 0.20, "shutDays": 2, "plantDays": 2, "prepare": 0.5, "embankment": 0.25 },
+  "recession": { "chance": 0.02, "cut": 0.08, "seasons": 2 },
   "events": [
     {
       "id": "drought", "family": "weather", "major": true, "mods": { "dry3": 2, "dry6": 1.5 },
@@ -177,6 +179,19 @@
         { "id": "slow", "effects": [ { "kind": "cash", "unit": "halfBill", "amount": 1 } ] }
       ],
       "default": 1
+    },
+    {
+      "id": "flood", "family": "disaster", "major": true, "disaster": true, "rolled": false,
+      "choices": [
+        { "id": "nothing", "effects": [] },
+        { "id": "prepare", "effects": [ { "kind": "cash", "unit": "flat", "amount": 1500 } ] }
+      ]
+    },
+    {
+      "id": "recession", "family": "economic", "major": true, "rolled": false,
+      "choices": [
+        { "id": "hold", "effects": [] }
+      ]
     }
   ]
 }

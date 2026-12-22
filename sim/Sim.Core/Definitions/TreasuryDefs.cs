@@ -67,6 +67,9 @@ namespace Sim.Core.Definitions
 
         /// <summary>While the fire station stands open: its upkeep.</summary>
         Fire,
+
+        /// <summary>Once the embankment stands (spec 043 §3.3): its upkeep.</summary>
+        Embankment,
     }
 
     /// <summary>One of the seven departments, in the order they are paid (spec 021 §3.4, spec 022 §3.5).</summary>

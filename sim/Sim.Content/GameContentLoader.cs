@@ -304,7 +304,9 @@ namespace Sim.Content
                 string id = UniqueId(pl, p, places.ConvertAll(x => x.Id));
                 int tile = Int(Required(pl, p, "tile"), p + ".tile");
                 Range(tile, 0, tiles.Count - 1, p + ".tile");
-                if (tiles[tile].Terrain != Terrain.Village) throw new ContentException(p + ".tile", "places stand on village tiles");
+                string kind = String(Required(pl, p, "kind"), p + ".kind");
+                Terrain ground = kind == "embankment_plot" ? Terrain.Bank : Terrain.Village; // the embankment stands on the river bank (spec 043 §3.3)
+                if (tiles[tile].Terrain != ground) throw new ContentException(p + ".tile", "places stand on village tiles (the embankment on the river bank)");
                 places.Add(new PlaceDef(id, String(Required(pl, p, "kind"), p + ".kind"), tile));
             }
 

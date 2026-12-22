@@ -55,7 +55,7 @@ namespace Sim.Core.Town
     /// <summary>What an event leaves running for a while: a price or cost shift, a happiness lift, a flag, a building or machine shut (spec 027 §3.2).</summary>
     public sealed class EventEffect
     {
-        public const int Price = 0, Cost = 1, Lift = 2, Flag = 3, Shut = 4, Epidemic = 5;
+        public const int Price = 0, Cost = 1, Lift = 2, Flag = 3, Shut = 4, Epidemic = 5, Recession = 6;
 
         /// <summary>The cost shifts' targets and the shut kinds.</summary>
         public const int Fuel = 0, Inputs = 1, ShutBusiness = 0, ShutMachine = 1, ShutBuilding = 2;

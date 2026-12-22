@@ -970,6 +970,7 @@
     { "id": "fire_plot", "kind": "fire_plot", "tile": 301 },
     { "id": "treatment_plot", "kind": "treatment_plot", "tile": 279 },
     { "id": "sewage_plot", "kind": "sewage_plot", "tile": 295 },
+    { "id": "embankment_plot", "kind": "embankment_plot", "tile": 12 },
     { "id": "tower_plot", "kind": "tower_plot", "tile": 316 },
     { "id": "drains_plot", "kind": "drains_plot", "tile": 324 },
     { "id": "collection_plot", "kind": "collection_plot", "tile": 332 },

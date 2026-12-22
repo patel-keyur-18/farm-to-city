@@ -136,6 +136,7 @@ namespace Sim.Core.Business
             HardwareDef d = Def(sim);
             Fixed usual = Share(sim, Fixed.One, sim.Config.Game.Shops.StartStars);
             long value = (Share(sim, b) / usual).MulRatio(MarketRules.Indexed(sim, d.VillageDaily), 1).RoundToLong();
+            if (EventRules.RecessionOn(sim)) value = Money.MulRate(value, Fixed.One - EventRules.Def(sim).RecessionDef.Cut); // shoppers spend less
             if (value <= 0) return;
             b.CustomersToday += value;
             b.ServedToday += value;

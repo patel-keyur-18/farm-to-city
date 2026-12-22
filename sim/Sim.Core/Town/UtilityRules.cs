@@ -58,6 +58,7 @@ namespace Sim.Core.Town
         public static bool Working(Simulation sim, int i)
         {
             if (!On(sim) || !Active(sim, i) || Condition(sim) < MinConditionOf(sim, i)) return false;
+            if ((i == UtilityDef.Treatment || i == UtilityDef.Sewage) && EventRules.AnyFlag(sim, EventRules.PlantsFlooded)) return false; // the river plants stand in the water (ADR 0278)
             return i != UtilityDef.Treatment || Working(sim, UtilityDef.Grid); // the plant's pumps need the grid (spec 042 §3.5)
         }
 

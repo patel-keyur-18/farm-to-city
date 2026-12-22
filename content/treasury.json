@@ -66,6 +66,7 @@
     { "id": "collection", "department": "utilities", "kind": "upkeep", "amount": 6000, "requires": "utility", "utility": "collection" },
     { "id": "police", "department": "safety", "kind": "upkeep", "amount": 6000, "requires": "police" },
     { "id": "fire", "department": "safety", "kind": "upkeep", "amount": 5000, "requires": "fire" },
+    { "id": "embankment", "department": "utilities", "kind": "upkeep", "amount": 3000, "requires": "embankment" },
     { "id": "treatment", "department": "utilities", "kind": "upkeep", "amount": 5000, "requires": "utility", "utility": "treatment" },
     { "id": "sewage", "department": "utilities", "kind": "upkeep", "amount": 4000, "requires": "utility", "utility": "sewage" }
   ],
@@ -92,6 +93,7 @@
     { "id": "secondary_school", "cost": 96000, "lifeSeasons": 100 },
     { "id": "police_station", "cost": 160000, "lifeSeasons": 100 },
     { "id": "fire_station", "cost": 120000, "lifeSeasons": 100 },
+    { "id": "embankment", "cost": 200000, "lifeSeasons": 100 },
     { "id": "water_treatment", "cost": 300000, "lifeSeasons": 100 },
     { "id": "sewage_plant", "cost": 240000, "lifeSeasons": 100 },
     { "id": "highway_junction", "cost": 360000, "lifeSeasons": 100 },
