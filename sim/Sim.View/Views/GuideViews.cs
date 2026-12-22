@@ -669,7 +669,10 @@ namespace Sim.View.Views
                 : s.Get("progress.hutNone");
             vm.Lines.Add(Goal(Sim.Core.Town.TownGateRules.School, "progress.secondary", school, 14, "school"));
             int jobs = Sim.Core.Town.TownGateRules.JobsPercent(sim);
-            vm.Lines.Add(Goal(Sim.Core.Town.TownGateRules.Jobs, "town.jobs", jobs < 0 ? s.Get("progress.jobsNone") : s.Get("progress.jobsValue", "n", ctx.Fmt.Integer(jobs), "need", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.JobsNeed(sim))), 15, "business"));
+            string jobsText = jobs < 0 ? s.Get("progress.jobsNone")
+                : s.Get(Sim.Core.Town.TownGateRules.IsMet(sim, Sim.Core.Town.TownGateRules.Population) ? "progress.jobsValue" : "progress.jobsWait", // counted only once the town has its people (ADR 0265)
+                    "n", ctx.Fmt.Integer(jobs), "need", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.JobsNeed(sim)), "people", ctx.Fmt.Integer(g.Population));
+            vm.Lines.Add(Goal(Sim.Core.Town.TownGateRules.Jobs, "town.jobs", jobsText, 15, "business"));
             vm.Lines.Add(Goal(Sim.Core.Town.TownGateRules.Surplus, "progress.surplus", s.Get("progress.surplusValue", "n", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.State(sim).SurplusRun), "need", ctx.Fmt.Integer(g.SurplusCloses)), 16, "coin"));
             vm.Lines.Add(new LineVm(s.Get("progress.townOrder"), null));
         }
@@ -824,6 +827,8 @@ namespace Sim.View.Views
                         "result", ctx.Strings.Get(Sim.Core.Town.TownDebtRules.IsSurplus(r) ? "why.town.surplus.yes" : "why.town.surplus.no", "gap", ctx.Fmt.Coins(Math.Abs(income - needs - r.DebtService))));
                 }
             }
+            if (id == 15 && !Sim.Core.Town.TownGateRules.IsMet(sim, Sim.Core.Town.TownGateRules.Population))
+                Text(vm, ctx, "why.town.jobs.wait", "people", ctx.Fmt.Integer(g.Population));
             Text(vm, ctx, "why.town." + key + ".next");
             return vm;
         }

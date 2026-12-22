@@ -81,6 +81,10 @@ namespace Sim.View.Tests
             LineVm[] goals = vm.Lines.Where(l => l.WhyKey == "era" && l.WhyId >= 13).ToArray();
             Assert.That(goals.Select(g => g.Label), Is.EqualTo(new[] { "People living in the town", "The secondary school", "Jobs in town", "A budget in surplus" }));
             Assert.That(goals[3].Value, Does.Match(@"^\d of 2 seasons in a row$"));
+            // Before 350 people the jobs row says when it counts (ADR 0265), and its Why says why.
+            Assert.That(goals[2].Value, Does.EndWith("counts from 350 people"));
+            Assert.That(goals[2].Badge, Is.Null);
+            Assert.That(WhyView.Build(ctx, goals[2].WhyKey, goals[2].WhyId).Rows.Any(x => (x.Label + x.Value + x.Note).Contains("350 people")), Is.True);
             foreach (LineVm g in goals)
             {
                 WhyVm why = WhyView.Build(ctx, g.WhyKey, g.WhyId);
