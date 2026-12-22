@@ -1,6 +1,6 @@
 # ADR 0274: US-315 as built, the treatment and sewage plants and the river
 
-Date: 2026-12-22. Status: accepted (built; owner's review of the story pending). Plan check: ADR 0273. Preview 43.
+Date: 2026-12-22. Status: accepted (the owner approved the story, 2026-12-22). Plan check: ADR 0273. Preview 43.
 
 ## As built
 
@@ -23,7 +23,6 @@ Date: 2026-12-22. Status: accepted (built; owner's review of the story pending).
 - `SheetLayoutCheck` 104 sheets at 80, 100 and 125%: 0 problems.
 - Render statistics: village view triangles +38%, farm view +14%; the recorded town also has 22 more days of building. Not isolated.
 
-## Open with the owner
+## Decided at review
 
-- Spec 042 §9 aims for a foul river only in a town of 500 or more with no sewage plant. The formula (§3.6) does not scale with the town's size: a town of 420
-  with no drains and a rice mill goes foul.
+- The formula (spec 042 §3.6) stays and §9's "foul only in a town of 500 or more" is dropped: untreated sewage and mill effluent can foul a small river, and the player has a fix (in the bot's case drains alone keep it murky; a sewage plant cleans it).

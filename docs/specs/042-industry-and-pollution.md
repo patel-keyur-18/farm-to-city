@@ -177,7 +177,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | Food plant, hired, a season | §3.1's bands; payback 6–12 seasons | levers: the goods' prices, the fees, power a kg |
 | The grid's worth | a town that wants the plant builds it | |
 | Limits | cost to a plant 5% of sales, saving visible in land value | |
-| River | foul only in a town of 500 or more with no sewage plant and a plant running | levers: the load weights |
+| River | foul needs untreated sewage and factory effluent together, at any town size; drains or the sewage plant are the fix (ADR 0274) | levers: the load weights |
 
 ## 10. Gaps closed (owner, one per message)
 
