@@ -1590,7 +1590,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
 | US-313 | The secondary school | [F15.6](features/F15.6-civic-services-and-coverage.md) | 5 | Must | Built; awaiting the owner's review |
-| US-104 | The Town unlock | [F09.4](features/F09.4-era-unlocks-village-to-city.md) | 8 | Must | To do |
+| US-104 | The Town unlock | [F09.4](features/F09.4-era-unlocks-village-to-city.md) | 8 | Must | Built; awaiting the owner's review |
 | US-314 | Police and the fire station | [F15.6](features/F15.6-civic-services-and-coverage.md) | 5 | Must | To do |
 | US-315 | The treatment and sewage plants | [F15.4](features/F15.4-utilities-and-construction.md) | 5 | Should | To do |
 

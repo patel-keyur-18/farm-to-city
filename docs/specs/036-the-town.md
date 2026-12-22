@@ -141,7 +141,7 @@ From the Township, every parcel has one **use**:
 
 ### 3.7 Jobs in town (G6, US-104; built in Sprint 44 with US-164, spec 041 G13)
 
-Spec 014's employment rate becomes **Jobs in town**:
+Spec 014's employment rate becomes **Jobs in town**. The Town gate asks for a number of town jobs (35, ADR 0267); the share below is what the Town sheet and the election report card show:
 
 `Jobs in town = town jobs ÷ the labour force` (rounded down to a whole per cent for display).
 
@@ -282,8 +282,8 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 | AC-13 | Given a citizen with Secondary, then outside pay is 20% over a literate citizen's and land value within 3,000 m gains 0.06 | `SecondarySchoolTests.Effects` |
 | AC-14 | Given households of yours, builders' tenants, the family with a member *At home*, and the cohort, then *Jobs in town* counts town jobs over adults 18–59 less *At home* and pupils, leaves the cohort out, and outside work isn't a job | `JobsInTownTests.Counts` |
 | AC-15 | Given every goal met, when the close runs, then `EraUnlocked(town)` fires once, the ring opens, the estate opens, the first election is set one season later, the title reads Mayor, the letter and celebration list what opens from content; nothing moves or changes price | `TownTests.Unlock`, `TownTests.UnlockOrder` |
-| AC-16 | Given a surplus at one close and an unpaid department at the next, then the surplus goal is not met; two closes in surplus with all paid meet it | `TownTests.Surplus` |
-| AC-17 | Given `TownBot` and its saver on 200 seeds, then the Town at a median of day 150–180 and about 200–220, every order of the goals reachable, never stuck | `GateTests.Town` (category Balance) |
+| AC-16 | Given a surplus at one close and an unpaid department at the next, then the surplus goal is not met; two closes in surplus with all paid meet it | `TownGateTests.Surplus` |
+| AC-17 | Given `TownBot` and its saver on 200 seeds, then the Town at a median of day 150–180 and about 200–220, every order of the goals reachable, never stuck | `GateTests.TownGate` (category Balance) |
 | AC-18 | Given every sheet and card of this spec at 80, 100 and 125% text, then none clips, and every number has a *Why?* | `SheetLayoutCheck`, `WhyTests.EveryNumberHasWhy` |
 | AC-19 | Given the most crowded view after the Town ring opens, then the render statistics grow by at most 10% against the last reading | `RenderStats` (US-101), recorded |
 

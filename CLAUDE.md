@@ -376,6 +376,11 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0261 | Sprint 45 balance and the independent review: the plant's valley limit grows with size (×1, ×2, ×3) and its four goods cost about 9% more (a hired plant 88,817, 1,95,504 and 2,90,373 a season on 200 seeds); the lots buyer, tender, plant-and-policy sweeps and the favour-myself bot pass; 22 review findings fixed or flagged |
 | 0262 | US-313 plan check (the secondary school) and Sprint 46's carry-ins: 20% on top of the literate pay; pupils who cannot finish still attend; anyone who can read may go; the spare plot at (24, 11); the Education need unchanged; the old village's teenagers a count (`teenShare` 0.05); no device build this sprint; milk to tea stall, dairy, then plant; a losing plant line warned in words; emission source ids checked at load |
 | 0263 | US-313 as built: `SecondarySchoolRules` and `SecondaryState` (schema 37, hashed once used), the share by `CommissionWorks` or `GiftSecondarySchool`, 96 h, 2 teachers or more, pupils 14 to 17 who can read, *Secondary* after 4 seasons, three Blender pictures, Preview 39's screens; the first graduates come 5 seasons after it opens; the Codex card *Secondary school* (the 36th) |
+| 0264 | US-104 plan check: a surplus is regular income above needs and debt payments with no unpaid line, goals latch, the Mayor title on the Town sheet, founder, hall and HUD |
+| 0265 | The Town's jobs goal counts only once the population goal is met (its 20% share superseded by 0267) |
+| 0266 | The Town gate asks for 350 residents, not 500 (500 was day 222 to 350) |
+| 0267 | The Town asks for 35 jobs held by your people, a count and not a share |
+| 0268 | US-104 as built: `TownGateRules`, *Becoming a Town*, the Council button, the Mayor title, `TownBot`; measured Town at about day 263 against a target of 150 to 180 (open with the owner) |
 
 ## Current status
 
