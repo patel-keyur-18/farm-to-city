@@ -98,6 +98,22 @@ namespace Sim.Core.Town
             return (prepared ? d.PrepareFactor : Fixed.One) * (Protects(sim) ? d.EmbankmentFactor : Fixed.One);
         }
 
+        /// <summary>What a flood could reach today: families on the ground floor of the plain, your open businesses there and your sown acres.</summary>
+        public static void AtRisk(Simulation sim, out int families, out int businesses, out int acres)
+        {
+            families = businesses = acres = 0;
+            if (sim.State.Citizens != null)
+                foreach (Household x in sim.State.Citizens.Households)
+                {
+                    Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+                    if (home != null && home.TileId >= 0 && OnPlain(sim, home.TileId) && !Upstairs(home, x)) families++;
+                }
+            if (sim.State.Businesses != null)
+                foreach (Business.Business b in sim.State.Businesses.Businesses)
+                    if (b.Status == BusinessStatus.Open && b.TileId >= 0 && OnPlain(sim, b.TileId)) businesses++;
+            foreach (Crop c in EventRules.Standing(sim)) if (OnPlain(sim, c.TileId)) acres++;
+        }
+
         private static bool Upstairs(Building b, Household x) { return b.Layout != HouseLayout.OneFamily && x.Flat >= 3; }
 
         internal static void Strikes(Simulation sim, EventsState s, long now, bool prepared)

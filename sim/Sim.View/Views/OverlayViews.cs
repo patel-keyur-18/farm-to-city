@@ -55,6 +55,9 @@ namespace Sim.View.Views
 
         /// <summary>By tile id: 0..4 or <see cref="NoStep"/>.</summary>
         public int[] Steps { get; internal set; }
+
+        /// <summary>Acres the coverage overlay marks as the flood plain (spec 043 §3.3), from the Town.</summary>
+        public HashSet<int> Plain { get; } = new HashSet<int>();
     }
 
     /// <summary>The small card a tap opens while an overlay is up (spec 024 §3.8): the acre's number, a ? for its Why?, <b>Open the acre</b>.</summary>
@@ -198,6 +201,11 @@ namespace Sim.View.Views
                     foreach (Tile t in land.Tiles) if (IsLand(sim, t)) vm.Steps[t.Id] = Services(sim, t.Id).Step;
                     bool town = TownshipRules.TownReached(sim);
                     if (town) vm.Note = s.Get("overlay.coverage.noteTown");
+                    if (town && sim.Config.Game.Events?.FloodDef != null)
+                    {
+                        foreach (Tile t in land.Tiles) if (IsLand(sim, t) && FloodRules.OnPlain(sim, t.Id)) vm.Plain.Add(t.Id);
+                        vm.Note += " " + s.Get("overlay.coverage.plainKey");
+                    }
                     foreach (string step in town ? TownCoverageSteps : CoverageSteps) vm.Labels.Add(s.Get(step));
                     break;
                 case OverlayKind.Pollution: // 0..4 of the worse of smoke and noise; a clean acre is not tinted (spec 042 §3.3)
@@ -362,6 +370,7 @@ namespace Sim.View.Views
                     CoverageAt c = Services(sim, tile);
                     card.Value = s.Get("overlay.coverage.value", "n", ctx.Fmt.Integer(c.Count), "max", ctx.Fmt.Integer(c.Max));
                     card.Line = CoverageLine(ctx, c, tile);
+                    if (TownshipRules.TownReached(sim) && sim.Config.Game.Events?.FloodDef != null && FloodRules.OnPlain(sim, tile)) card.Line += " " + s.Get(FloodRules.Protects(sim) ? "overlay.coverage.plainBank" : "overlay.coverage.plain");
                     card.WhyKey = CoverageWhyKey; card.WhyId = tile;
                     break;
                 case OverlayKind.Pollution:

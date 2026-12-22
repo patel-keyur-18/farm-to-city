@@ -4074,6 +4074,14 @@
    "ppu": 1056
   },
   {
+   "w": 914,
+   "h": 552,
+   "pivotX": 0.50002,
+   "pivotY": 0.47029,
+   "name": "place_embankment_plot",
+   "ppu": 1056
+  },
+  {
    "w": 940,
    "h": 576,
    "pivotX": 0.50001,
@@ -5063,6 +5071,22 @@
    "pivotX": 0.50359,
    "pivotY": 0.47543,
    "name": "village_drains_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1204,
+   "h": 676,
+   "pivotX": 0.5,
+   "pivotY": 0.49214,
+   "name": "village_embankment_building_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1204,
+   "h": 722,
+   "pivotX": 0.5,
+   "pivotY": 0.4617,
+   "name": "village_embankment_e",
    "ppu": 1056
   },
   {

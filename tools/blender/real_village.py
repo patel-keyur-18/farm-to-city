@@ -615,7 +615,65 @@ def glyph_sewage(o):
     gdisc(o, "drip", 0.009, 0.238, 0.133, 0x2C78B8, depth=0.0076)
 
 
-PLOTS = {"treatment": glyph_treatment, "sewage": glyph_sewage, "police": glyph_police, "fire": glyph_fire, "school": glyph_school, "secondary": glyph_school, "clinic": glyph_cross, "quarters": glyph_house, "watchman": glyph_lamp, "hall": glyph_hall,
+def glyph_bank(o):
+    """The embankment plot's board: a low earth bank with water behind it."""
+    y = -0.237
+    o.append(box("bankWater", (0.09, 0.0016, 0.018), (0.22, y, 0.188), paint(0x2E6B8F)))
+    o.append(box("bankEarth", (0.07, 0.0016, 0.022), (0.22, y - 0.001, 0.164), paint(0x8A5A2C)))
+    o.append(box("bankTop", (0.052, 0.0016, 0.008), (0.22, y - 0.001, 0.179), paint(0x4F7A32)))
+
+
+def model_embankment(stage):
+    """The embankment (spec 043 §3.3): a long earth bank across the tile, stone pitching on the river side, grass on top, a path along its crest. Being built it is half
+    height and bare, with a heap of soil, a basket and a stack of stones."""
+    rnd = random.Random(2861)
+    o = []
+    half, h, top = 0.707, (0.055 if stage == "building" else 0.11), 0.07  # half a tile side (1.414), so neighbours meet
+    base = 0.17
+    earth = B.mat("bankEarthM", 0x8C6A42, rough=1.0, grain=0.25, scale=110.0)
+    pts = []
+    for x in (-half, half):
+        pts += [(x, -base, 0.0), (x, -top, h), (x, top, h), (x, base, 0.0)]
+    faces = [(0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (0, 1, 2, 3), (4, 7, 6, 5)]
+    o.append(R.poly_mesh("bank", pts, faces, earth, outline=False))
+    if stage == "building":
+        heap = R.Batch("bankSpoil")
+        for i in range(46):
+            x, y = rnd.uniform(-0.3, -0.12), rnd.uniform(-0.26, -0.18)
+            o.append(ball("clod%d" % i, rnd.uniform(0.007, 0.014), (x, y, rnd.uniform(0.004, 0.02)), earth, segs=8, rings=6))
+        o += stone_row(rnd, 0.05, 0.26, -0.22, 0.0, 14, 0.015)
+        o.append(cyl("basket", 0.022, 0.03, 0.024, (0.0, -0.22, 0.014), F.wood(2), segs=14))
+        return along_river(o)
+    o.append(box("crest", (2 * half - 0.01, 0.075, 0.006), (0, 0, h + 0.002), B.mat("bankPath", 0xB8965E, rough=1.0, grain=0.2, scale=140.0)))
+    for side in (-1, 1):
+        o.append(box("turf%d" % side, (2 * half - 0.004, 0.028, 0.006), (0, side * 0.052, h + 0.004), B.mat("bankGrass", 0x4F7A32, rough=1.0, grain=0.3, scale=160.0)))
+    for k, (yy, zz) in enumerate(((0.15, 0.018), (0.128, 0.045), (0.106, 0.072), (0.084, 0.096))):
+        o += stone_row(rnd, -half + 0.02, half - 0.02, yy, zz, 33, 0.019)
+    o += stone_row(rnd, -half + 0.02, half - 0.02, -0.175, 0.008, 29, 0.012)
+    return along_river(o)
+
+
+def along_river(o):
+    """Turns the bank a quarter turn: built along x, it must run along the river's row with its stone pitching to the water."""
+    import bpy
+    bpy.context.view_layer.update()
+    turn = Matrix.Rotation(-math.pi / 2, 4, "Z")
+    for ob in o:
+        ob.matrix_world = turn @ ob.matrix_world
+    return o
+
+
+def stone_row(rnd, x0, x1, y, z, n, r):
+    """A course of rounded grey stones."""
+    out = []
+    for i in range(n):
+        x = x0 + (x1 - x0) * i / max(1, n - 1) + rnd.uniform(-0.006, 0.006)
+        out.append(ball("stone", r * rnd.uniform(0.8, 1.15), (x, y + rnd.uniform(-0.004, 0.004), z), B.mat("bankStone%d" % (i % 3), (0x8D8578, 0x9A9184, 0x7D766B)[i % 3], rough=1.0, grain=0.25, scale=200.0),
+                        scale=(1.0, 0.8, 0.7), segs=10, rings=7))
+    return out
+
+
+PLOTS = {"embankment": glyph_bank, "treatment": glyph_treatment, "sewage": glyph_sewage, "police": glyph_police, "fire": glyph_fire, "school": glyph_school, "secondary": glyph_school, "clinic": glyph_cross, "quarters": glyph_house, "watchman": glyph_lamp, "hall": glyph_hall,
          "playground": glyph_swing, "tower": glyph_tank, "generator": glyph_generator, "grid": glyph_grid, "drains": glyph_drains,
          "collection": glyph_bin}
 
@@ -1299,6 +1357,8 @@ def install(render, samples, animals, ground_mod, farm, business):
     for kind, fn in (("treatment", model_treatment), ("sewage", model_sewage)):
         put("village_%s_e" % kind, lambda fn=fn: fn("done"), facing="e")
         put("village_%s_building_e" % kind, lambda fn=fn: fn("building"), facing="e")
+    put("village_embankment_e", lambda: model_embankment("done"), facing="e")
+    put("village_embankment_building_e", lambda: model_embankment("building"), facing="e")
     put("village_secondary_e", lambda: model_secondary("done"), facing="e")
     put("village_secondary_building_e", lambda: model_secondary("building"), facing="e")
     for name, fn in (("watchman", model_watchman), ("hall", model_hall), ("playground", model_playground), ("tower", model_tower),
@@ -1310,4 +1370,4 @@ def install(render, samples, animals, ground_mod, farm, business):
     put("village_handpump", model_handpump, scale=1.3)
     for kind, glyph in PLOTS.items():
         put("place_%s_plot" % kind, lambda glyph=glyph: glyph_board([], glyph), scale=R.BUILDING_SCALE / 1.2)
-    return sprites, {name: name for name in sprites}
+    return sprites, {name: (None if name.startswith("village_embankment") or name == "place_embankment_plot" else name) for name in sprites}

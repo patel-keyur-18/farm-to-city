@@ -770,8 +770,24 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>A Town with the embankment open, a family on the low ground, a flood warned and a recession running (spec 043 §3.3).</summary>
+        public static Simulation Flood()
+        {
+            Simulation sim = Hardware();
+            sim.State.Treasury.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Cash, 1_000_000_00L), new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.GiftsFromFounder, -1_000_000_00L));
+            Ok(sim, new CommissionWorks(T(sim), "embankment"));
+            sim.AdvanceTo(T(sim) + 4 * 86_400 + 3600);
+            sim.State.Township.Events.Effects.Clear();
+            Sim.Core.Town.EventsState s = Sim.Core.Town.EventRules.State(sim);
+            Sim.Core.Town.EventRules.Raise(sim, s, sim.Config.Game.Events.IndexOf("flood"), 0, 0, 0, T(sim), true);
+            Sim.Core.Town.EventRules.Raise(sim, s, sim.Config.Game.Events.IndexOf("recession"), 0, 0, 0, T(sim), true);
+            Sim.Core.Town.EventRules.StartRecession(sim, s, T(sim));
+            return sim;
+        }
+
         public static IEnumerable<Simulation> All()
         {
+            yield return Flood();
             yield return Hardware();
             yield return Firm();
             yield return Plant();

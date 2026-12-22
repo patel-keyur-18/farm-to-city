@@ -184,6 +184,16 @@ namespace Sim.Core.Town
             s.Effects.Add(new EventEffect { Kind = EventEffect.Recession, Until = now + r.Seasons * sim.Clock.SecondsPerSeason, Def = Def(sim).IndexOf(EventsDef.Recession) });
         }
 
+        /// <summary>Until when the river plants stand in flood water (ADR 0278), or 0.</summary>
+        public static long PlantsFloodedUntil(Simulation sim)
+        {
+            EventsState s = State(sim);
+            if (s == null) return 0;
+            long now = sim.State.Clock.SimTime, until = 0;
+            foreach (EventEffect e in s.Effects) if (e.Kind == EventEffect.Flag && e.Code == PlantsFlooded && e.Until > now && e.Until > until) until = e.Until;
+            return until;
+        }
+
         public static bool RecessionOn(Simulation sim)
         {
             EventsState s = State(sim);
