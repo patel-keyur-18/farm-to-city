@@ -40,5 +40,20 @@ namespace Sim.Core.Tests
                 + ", 90th " + ok[ok.Count * 9 / 10].ToString("0") + " over " + ok.Count + " seeds; cost " + cost / Coin);
             Assert.That(median, Is.InRange((double)low, (double)high), "the median season's profit is inside the band");
         }
+
+        // No money loop: build and close at once and you are poorer by the building's and equipment's discount.
+        [Test]
+        public void ClinicBuildAndClose()
+        {
+            Simulation sim = PrivateClinicKit.Town(20);
+            Business.Business b = PrivateClinicKit.Open(sim);
+            long before = Worth(sim);
+            Ok(sim, new CloseBusiness(sim.State.Clock.SimTime, b.Id));
+            sim.AdvanceTo(sim.State.Clock.SimTime + 3600);
+            GrowthReconciles(sim);
+            long lost = before - Worth(sim);
+            TestContext.Out.WriteLine("CLINIC close: net worth " + -lost / Coin);
+            Assert.That(lost, Is.GreaterThan(BusinessRules.Cost(sim, BusinessRules.TypeOf(sim, b)) / 10));
+        }
     }
 }
