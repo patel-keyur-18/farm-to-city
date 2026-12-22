@@ -12,7 +12,7 @@
 
 ## 1. Goal
 
-The player's township earns the Town: a secondary school stands, most people who want work find it in the town, the council's books close in surplus with every service paid, and 500 people live there. On the way the town gets a plan: fields stay fields, homes go where the council has drawn them, and industry sits apart, downstream and downwind, on plots that have a road, power and water. Then the map grows, the industrial estate opens and the town's first council election is called.
+The player's township earns the Town: a secondary school stands, most people who want work find it in the town, the council's books close in surplus with every service paid, and 350 people live there. On the way the town gets a plan: fields stay fields, homes go where the council has drawn them, and industry sits apart, downstream and downwind, on plots that have a road, power and water. Then the map grows, the industrial estate opens and the town's first council election is called.
 
 **Lesson:** a town is planned, not just built; turning a field into houses has a price and a public record; industry belongs where its smoke and effluent harm least; education past primary school and jobs at home are what make a township a town.
 
@@ -156,7 +156,7 @@ Spec 014's employment rate becomes **Jobs in town**:
 
 | Goal | Gate |
 | --- | --- |
-| Population | **500** residents: every citizen (your people, the family, builders' tenants) and the old village's cohort |
+| Population | **350** residents (ADR 0266): every citizen (your people, the family, builders' tenants) and the old village's cohort |
 | The secondary school | Built and open, at least one teacher |
 | Jobs in town | **20%** or more, counted only once the population goal is met (§3.7, ADR 0265) |
 | A budget surplus | The treasury closed **2 seasons in a row with a surplus** and **every department paid in full** (no unpaid line, spec 021 §3.5), counted after debt payments once bonds exist (spec 040) |
@@ -196,7 +196,7 @@ Nothing is torn down or moved; no tax, rent or grant changes at the unlock (spec
 | `town.json` | `secondary.cost`, `share`, `buildHours`, `upkeep` | long, Fixed, int, long | 2,40,000; 0.40; 96; 4,000 | | §3.6 |
 | `town.json` | `secondary.reach`, `capacity`, `pupilsPerTeacher`, `minTeachers`, `years`, `ageMin`, `ageMax` | | 3,000 m; 120; 30; 2; 4; 14; 17 | | §3.6 |
 | `town.json` | `secondary.outsideBoost`, `landValue` | Fixed | 0.20; 0.06 | | §3.6 |
-| `town.json` | `gate.population`, `gate.jobs`, `gate.surplusCloses` | int, Fixed, int | 500; 0.20; 2 | | §3.8 |
+| `town.json` | `gate.population`, `gate.jobs`, `gate.surplusCloses` | int, Fixed, int | 350; 0.20; 2 | | §3.8 |
 | `town.json` | `election.firstAfterSeasons` | int | 1 | 1–2 | §3.9 |
 | `businesses.json` | `use`, `needs` per kind | string, [string] | per §3.2, §3.4 | | |
 | `eras.json` | `town` | era | `{ "townGate": true }` | | |
@@ -253,7 +253,7 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 |   Fee 4,960 (4% of land value), added to its book value  |
 +--------------------------------------------------------+
 +-- Becoming a Town -------------------------------------+
-| Population          412 of 500   (?)  homes upward, builders |
+| Population          287 of 350   (?)  homes upward, builders |
 | Secondary school    being built, ready Thu 14:00  (?)  |
 | Jobs in town        12% of 20%   (?)  a rice mill: 6-20 jobs   |
 | Budget surplus      1 of 2 closes, all paid  (?)       |
@@ -294,7 +294,7 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 | The Town's pace (competent, with credit) | median day 150–180 | a miss to the owner with numbers |
 | The saver | about day 200–220 | as above |
 | *Jobs in town* at the Town gate | 20% reachable with the rice mill, construction firm and a few shops (ADR 0265) | about 59 jobs is the most before the unlock |
-| Population at the gate's other goals | 500 reached by builders and floors (spec 037), not only your households | |
+| Population at the gate's other goals | 350 reached by builders and floors (spec 037), not only your households (ADR 0266) | |
 | Land-use fees | a visible but minor treasury income (about 5–10%); measured at 4%: 8–11%, median 10% (12 seeds, 16 closes, ADR 0234) | never a money loop (US-331: no route back to your wallet) |
 | The secondary school's share | affordable by a default treasury within 2 seasons of saving, or a gift | |
 | A town left alone | still grows (inside the plan, then floors); still solvent | spec 024 AC-7 |

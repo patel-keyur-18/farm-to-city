@@ -7,7 +7,7 @@ using Sim.Core.Progress;
 namespace Sim.Core.Town
 {
     /// <summary>
-    /// The Town's gate (spec 036 §3.8, US-104, ADR 0264): 500 residents (every citizen, the family and builders' tenants, and the old village's cohort), the
+    /// The Town's gate (spec 036 §3.8, US-104, ADR 0264): 350 residents (ADR 0266: every citizen, the family and builders' tenants, and the old village's cohort), the
     /// secondary school open with a teacher, <i>Jobs in town</i> at 20% once the population goal is met (ADR 0265) and the treasury closed two seasons in a row with a surplus (the credit rating's test,
     /// <see cref="TownDebtRules.IsSurplus"/>). Checked at the end of the treasury's close, when the school opens and when a household forms; a goal once met
     /// stays met (as the Township's do), and the era unlocks once.

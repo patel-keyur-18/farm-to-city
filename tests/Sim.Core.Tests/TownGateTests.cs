@@ -24,7 +24,7 @@ namespace Sim.Core.Tests
             {
                 sim = TreasuryTests.Start((f, j) =>
                 {
-                    if (f == "town.json") j = j.Replace("\"population\": 500", "\"population\": 100").Replace("\"jobs\": 0.20", "\"jobs\": 0.1");
+                    if (f == "town.json") j = j.Replace("\"population\": 350", "\"population\": 100").Replace("\"jobs\": 0.20", "\"jobs\": 0.1");
                     return edit == null ? j : edit(f, j);
                 });
             }
@@ -113,7 +113,7 @@ namespace Sim.Core.Tests
         [Test]
         public void JobsCountOnlyWithThePeople()
         {
-            Simulation sim = TreasuryTests.Start((f, j) => f == "town.json" ? j.Replace("\"population\": 500", "\"population\": 5000").Replace("\"jobs\": 0.20", "\"jobs\": 0.1") : j);
+            Simulation sim = TreasuryTests.Start((f, j) => f == "town.json" ? j.Replace("\"population\": 350", "\"population\": 5000").Replace("\"jobs\": 0.20", "\"jobs\": 0.1") : j);
             TreasuryTests.Family(sim);
             TreasuryTests.Township(sim);
             foreach (Citizen c in sim.State.Citizens.Citizens) if (!HouseholdRules.IsChild(sim, c)) c.Job = CitizenJob.Hand;
@@ -125,7 +125,7 @@ namespace Sim.Core.Tests
         [Test]
         public void NotBeforeTheTownship()
         {
-            Simulation sim = TreasuryTests.Start((f, j) => f == "town.json" ? j.Replace("\"population\": 500", "\"population\": 50").Replace("\"jobs\": 0.20", "\"jobs\": 0.1") : j);
+            Simulation sim = TreasuryTests.Start((f, j) => f == "town.json" ? j.Replace("\"population\": 350", "\"population\": 50").Replace("\"jobs\": 0.20", "\"jobs\": 0.1") : j);
             sim.AdvanceTo(NextClose(sim) + 3600);
             Assert.That(TownshipRules.TownReached(sim), Is.False);
             Assert.That(sim.State.Township == null || sim.State.Township.TownGate.IsDefault, Is.True, "nothing is kept before the Township");
