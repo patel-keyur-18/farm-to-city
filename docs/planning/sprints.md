@@ -1579,7 +1579,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 46 · 27 Jan – 2 Feb 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** Built; all four stories approved (2026-12-22); sprint end: review fixes (ADR 0275), final run and the pull request
+- **Status:** Built; all four stories approved (2026-12-22); review fixes (ADR 0275), the 200-seed balance pass and every test project done; the pull request is open for the owner to merge
 - **Branch:** `sprint/46-secondary-school-town-unlock`, from `main` after PR #59
 - **Goal:** The secondary school (US-313); the Town unlock (US-104); police and the fire station (US-314); the treatment and sewage plants (US-315).
 - **Points:** 23
@@ -1596,12 +1596,12 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 **Sprint end checklist**
 
-- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
-- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
-- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
-- [ ] Test checklist with device-only rows marked (when there is a build)
-- [ ] `STATUS.md`, feature files and this file updated
-- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+- [x] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [x] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [x] The independent review (Opus 5.6, high effort; ADR 0275) against this plan; its findings fixed or flagged with evidence
+- [x] Test checklist with device-only rows marked (when there is a build)
+- [x] `STATUS.md`, feature files and this file updated
+- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
 
 
 ## Sprint 47 · 3–9 Feb 2027 · Phase 4 · Town & City (4A: Phase 4A)

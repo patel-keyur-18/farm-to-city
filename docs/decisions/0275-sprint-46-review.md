@@ -16,8 +16,12 @@ An independent review (Opus, high effort, read-only) checked Sprint 46 (US-313, 
 6. **Docs:** test names, stale plant and Mayor text, the GDD's ladders and safety, status and sprint files brought in line; weak tests strengthened (gate unlock, surplus reset, canal yield).
 
 7. **Spec 036 §3.7's jobs *Why?* was not built** (noted in ADR 0268). Built after Preview 44 (owner): jobs by kind, who is still looking, and each crewed business of the current era you don't own with its smallest to biggest crew; the same pop-up on *Becoming a Town* and the Town sheet.
-8. **The 200-seed balance pass found one stuck run** (seed 174 of the competent Town bot: 8 of 35 jobs for good). The bot let a shop take the plot it had bought for industry, then never bought another because its second plot had no water. A bot fault, not a game one (a player can buy another plot or build the water tower). The bot now keeps its industrial plots for industry and doesn't count a dry one once the borewell is used.
+8. **The 200-seed balance pass found one stuck run** (seed 174 of the competent Town bot: 8 of 35 jobs for good). The bot let a shop take the plot it had bought for industry, then never bought another because its second plot had no water. A bot fault, not a game one (a player can buy another plot or build the water tower). The bot now keeps its industrial plots for industry and doesn't count a dry one once the borewell is used. Measured again on 200 seeds: every run reaches the Town, median day 260 (the saver 261).
 9. **The 200-seed checks ran out of memory** (173 threads, 18 GB on an 8 GB Mac): the parallel runs had no limit. `Runs.Each` now runs one town a core for every gate check.
+
+## Measured
+
+`GateTests.Services` on 200 seeds: both stations and both plants built in every run, no department unpaid, the treasury never below zero; happiness 82 with them and 78 without (medians), the river 85 to 95 with the plants and 25 to 35 without.
 
 ## Consequences
 

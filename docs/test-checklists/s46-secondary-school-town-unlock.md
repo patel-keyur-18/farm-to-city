@@ -28,8 +28,10 @@
 | 1 | Open the app with your town | It loads as it was, nothing lost | | |
 | 2 | Township: tap the spare public plot east of the village | The secondary school plan with *Commission* and *Give the share* | | |
 | 3 | Menu → Letter → *Becoming a Town* | Four rows with "n of target"; jobs says "counts from 350 people" before then; each ? in words | | |
+| 3b | *Becoming a Town*: tap the ? on *Jobs in town*, scroll down | "n of 35", jobs by kind, who is still looking, and what a business you don't own would employ (a rice and oil mill: 6 to 20) | | |
 | 4 | Become a Town (developer panel, *Next era*) | The letter *A Town*, the title Mayor, the Council button in the bottom row | | |
 | 5 | Town: tap the two station plots | Police by the village, fire station east of it; each sheet's numbers have a ? | | |
+| 5b | A station plot when the town is short of money | Rows below for your gift, loans and a bond | | |
 | 6 | Commission the police station | A confirm card with the town's cash, the district's 4 days and the Safety budget line; a building site on the map | | |
 | 7 | Open police station | Constables, reach, people served, crime now and without police; the watchman's sheet says *stood down* | | |
 | 8 | Open fire station, *Show the reach* | "n of n buildings"; the Coverage overlay with five services (none, 1 or 2, 3, 4, all 5) | | |
@@ -42,7 +44,6 @@
 
 ## Known
 
-- The jobs ? on *Becoming a Town* does not list jobs by kind yet (spec 036 §3.7): to come with a preview.
 - The Town's pace: the bots reach it at about day 260 (ADR 0269); the Town playtest starts from a town at about day 245.
 - Village-view triangles rose by 38% at the last Editor reading (that town also had 22 more days of building); compare frame times on the phone at the next build.
 
