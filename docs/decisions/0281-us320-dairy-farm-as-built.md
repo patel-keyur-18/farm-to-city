@@ -1,7 +1,7 @@
 # 0281. US-320 as built: the dairy farm
 
 - Date: 2026-12-22
-- Status: Waiting for the owner's review
+- Status: Accepted (the owner, 2026-12-22)
 - Deciders: Claude (as built); the owner (Preview 47)
 - Related: spec 043 §3.5, ADR 0280 (plan check), spec 038 §3.1 (crews)
 
