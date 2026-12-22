@@ -22,14 +22,17 @@ namespace Tools.Balancer
         private static readonly string[] Shops = { "kirana", "sweet_shop", "bakery", "dairy" };
         private static readonly string[] Crews = { "construction_firm", "rice_oil_mill" };
 
-        public TownBot(bool saver = false) : base(saver) { }
+        private readonly bool _stations;
+
+        public TownBot(bool saver = false, bool stations = false) : base(saver) { _stations = stations; }
 
         public override string Name { get { return Saver ? "town-saver" : "town"; } }
 
         public override void Play(Simulation sim, long t)
         {
             base.Play(sim, t);
-            if (sim.State.Township == null || !TownshipRules.Reached(sim) || TownshipRules.TownReached(sim)) return;
+            if (sim.State.Township == null || !TownshipRules.Reached(sim)) return;
+            if (TownshipRules.TownReached(sim)) { if (_stations) Stations(sim, t); return; }
             School(sim, t);
             foreach (string id in Shops) { Business b = Standing(sim, id); if (b != null) Manage(sim, t, b); }
             foreach (string id in Crews) { Business b = Standing(sim, id); if (b != null) Run(sim, t, b); }
@@ -142,6 +145,13 @@ namespace Tools.Balancer
         protected override bool KeepsClear(Simulation sim, int tile) { return _industry.Contains(sim.State.Land.Tiles[tile].ParcelId) || base.KeepsClear(sim, tile); }
 
         /// <summary>The school's share from the treasury, once it holds it (the treasury pays: a gift of the bot's own money is not needed).</summary>
+        /// <summary>From the Town: the police station and the fire station, as soon as the treasury holds each share (spec 043 §3.1).</summary>
+        private static void Stations(Simulation sim, long t)
+        {
+            for (int i = 0; i < StationRules.Count; i++)
+                if (StationRules.CanCommission(sim, i) == RejectReason.None && sim.State.Treasury.Cash >= StationRules.Share(sim, i)) Ok(sim, new CommissionWorks(t, StationRules.Def(sim, i).Work));
+        }
+
         private void School(Simulation sim, long t)
         {
             if (SecondarySchoolRules.CanCommission(sim) != RejectReason.None) return;

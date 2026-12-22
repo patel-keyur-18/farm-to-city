@@ -30,12 +30,12 @@ Two civic buildings from the Town. The treasury pays a **40% share** and the dis
 
 | Rule | Police station | Fire station |
 | --- | --- | --- |
-| Place | a public plot in the Town's centre, placed in Preview 42 | a public plot, placed in Preview 42 |
+| Place | a public plot in the Town's centre, placed in Preview 42 | the public acre east of the village (tile 301, ADR 0271) |
 | Replaces | **the watchman's post** (the next rung of the safety ladder): while the station is open the post is stood down, not paid and not counted | new, replaces nothing |
 | District price, your town's share | 4,00,000; **1,60,000** | 3,00,000; **1,20,000** |
 | Upkeep (the town's) | 6,000 a season | 5,000 a season |
 | Staff, the district's | **4** constables | **3** firefighters |
-| Reach, capacity | 1,500 m, 800 people | 1,000 m (a building's own reach, not people) |
+| Reach, capacity | 1,500 m, 800 people | **1,500 m** (a building's own reach, not people; ADR 0271) |
 | Effect | crime gain **0.8** (the watchman's 0.5) on the Safety part and `crimeAt` (spec 026 §3.5) | a fire on a building within reach does **15%** of its book value (35% now); the water tower's halving still applies on top (spec 027); a business building shut for 2 days stays shut 2 days |
 | Without funding | the upkeep unpaid lowers the Safety condition, and the effect with it | as the police station |
 | Shown | both on the coverage overlay, each with its sheet (staff, reach, what it does, *Why?*); a Codex card | |
@@ -177,7 +177,8 @@ Two separate businesses, each with its own books; either can be cut alone.
 
 | Definition | Field | Notes |
 | --- | --- | --- |
-| `township.json` | `civic`: `police` (replaces `watchman`), `fire`; `embankment` (a work and a plot); the flood plain's reach | §3.1, §3.3 |
+| `town.json` | `police`, `fire`, `crimeSize` (ADR 0270) | §3.1 |
+| `township.json` | `embankment` (a work and a plot); the flood plain's reach | §3.3 |
 | `treasury.json` | the police and fire lines (upkeep only) and the embankment's upkeep; works for the three; the seventh policy (`tourism`) | §3.1, §3.3, §3.4 |
 | `businesses.json` | `private_clinic`, `hotel`, `dairy_farm`, `tailor`, `carpenter`, `tractor_hire`, `cold_store` (era, use, needs, sizes, wages, rates, targets) | §3.2, §3.4, §3.5, §3.8, §3.9 |
 | `goods.json` | `cloth`; furniture as a shop product | §3.8 |
@@ -286,6 +287,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | --- | --- |
 | G1 Police and the fire station (2026-12-13) | A: a police station replacing the watchman's post (reach 1,500 m, 800 people, crime gain 0.8, four constables) and a fire station (reach 1,000 m, three firefighters, a fire does 15% instead of 35%); built and staffed by the treasury; the watchman counts again when the station is not working |
 | G1 amended (2026-12-22, ADR 0270) | the district posts and pays the staff, the town pays 40% and the upkeep; crime grows with the town (+1 per 10 residents above 350, at most +30); the watchman stands down |
+| G1 amended again (2026-12-22, ADR 0271) | the fire station reaches 1,500 m and stands east of the village |
 | G2 The private clinic (2026-12-13) | A: a commercial business with a hired doctor (48,000), capacity for 250 people and 1,500 m reach on top of the public clinic, households choose by fee, stars, distance and wait, three fee presets (100, 150, 250), the same health effect; target 8,000–25,000 a season |
 | G3 Floods, the embankment and recession (2026-12-13) | A: both events in the closed list; a Monsoon flood (about 3% a morning, warned 48 hours, never while away) hits ground-floor families (10% of savings), shops and businesses on the plain (stock, 2 days shut) and sown fields (20%), halved by Prepare, cut to 25% by a treasury-built embankment (5,00,000); a recession about every 3 years for 2 seasons (prices and shop spending −8%) |
 | G4 The hotel and tourism (2026-12-13) | A: a hotel (8, 16, 24 rooms, three nightly rates) fed by about 40 highway travellers a day against the dharamshala, plus the seventh policy, tourism promotion (8,000 a season, travellers +60%, 2 happiness points of crowding at the centre), which works even with no hotel |

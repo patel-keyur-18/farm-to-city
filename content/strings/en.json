@@ -5884,7 +5884,7 @@
   "debt.cardEach": "Each full season",
   "debt.cardBack": "Paid back in all",
   "debt.cardBackValue": "{total} (interest {interest})",
-  "debt.partRow": "Borrow what the limit allows",
+  "debt.partRow": "Borrow up to the limit",
   "debt.partNote": "borrow {amount} · the town adds {rest} · {cost} a season, falling",
   "debt.partShort": "the town needs {rest} of its own money for the rest",
   "debt.cardAdds": "The town adds, from its own money",

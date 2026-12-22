@@ -347,6 +347,46 @@ namespace Sim.Core.Tests
             }
         }
 
+        // Spec 043 §9 (US-314, ADR 0270): a town that builds the police and fire stations pays both upkeeps and its treasury stays sound (FTC_SEEDS, default 4;
+        // 200 at the sprint's end). Happiness and approval are printed beside the same runs without stations.
+        [Test]
+        public void Services()
+        {
+            string env = System.Environment.GetEnvironmentVariable("FTC_SEEDS");
+            int seeds = env == null ? 4 : int.Parse(env);
+            var rows = new (bool Open, long Cash, long Unpaid, int Broken, double Happiness, double Approval)[seeds * 2];
+            System.Threading.Tasks.Parallel.For(0, seeds * 2, k =>
+            {
+                bool stations = k % 2 == 0;
+                int broken = 0;
+                long unpaid = 0;
+                Simulation last = null;
+                Economy.RunBot(LiveTownship(), new TownBot(false, stations), 90, (ulong)(k / 2 + 1), sim =>
+                {
+                    last = sim;
+                    var tr = sim.State.Treasury;
+                    if (tr == null || !tr.Opened) return;
+                    if (tr.Cash < 0 || tr.Ledger.Reconcile() != null) broken++;
+                    foreach (Sim.Core.Events.SimEvent e in sim.PendingEvents)
+                        if (e is Sim.Core.Events.DepartmentUnpaid u && Sim.Core.Town.StationRules.IsOpen(sim, Sim.Core.Town.StationRules.Police)) unpaid += u.Amount;
+                });
+                bool open = Sim.Core.Town.StationRules.IsOpen(last, Sim.Core.Town.StationRules.Police) && Sim.Core.Town.StationRules.IsOpen(last, Sim.Core.Town.StationRules.Fire);
+                var life = Sim.Core.Town.TownLifeRules.State(last);
+                rows[k] = (open, last.State.Treasury.Cash / 100, unpaid / 100, broken, Sim.Core.People.HappinessRules.Town(last).RoundToLong(), life.Approval.RoundToLong());
+            });
+            for (int k = 0; k < rows.Length; k++)
+                TestContext.Out.WriteLine("seed " + (k / 2 + 1) + (k % 2 == 0 ? " with" : " without") + ": stations open " + rows[k].Open + ", treasury " + rows[k].Cash + ", unpaid " + rows[k].Unpaid
+                    + ", happiness " + rows[k].Happiness.ToString("0.0") + ", approval " + rows[k].Approval.ToString("0.0"));
+            for (int k = 0; k < rows.Length; k += 2)
+            {
+                Assert.That(rows[k].Open, Is.True, "both stations get built");
+                Assert.That(rows[k].Broken, Is.Zero, "the treasury never goes below zero and reconciles");
+                Assert.That(rows[k].Unpaid, Is.Zero, "no department goes unpaid with the stations open");
+                Assert.That(rows[k].Happiness, Is.GreaterThanOrEqualTo(rows[k + 1].Happiness - 3.0), "the size term does not push happiness down");
+                Assert.That(rows[k].Approval, Is.GreaterThanOrEqualTo(rows[k + 1].Approval - 10.0), "nor approval");
+            }
+        }
+
         // Spec 036 §3.8, AC-17 (US-104, ADR 0267): the Town is reachable and never stuck, for the competent bot and the cautious saver (FTC_SEEDS, default 8; 200
         // at the sprint's end); the day each goal was met is printed. Pace: a median of about day 260 (ADR 0269).
         [Test]
