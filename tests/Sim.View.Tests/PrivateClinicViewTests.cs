@@ -35,6 +35,9 @@ namespace Sim.View.Tests
             Assert.That(vm.Lines.Select(l => l.Label), Has.None.Contain("manager").IgnoreCase);
             Assert.That(vm.Tabs.Select(t => t.Id), Does.Not.Contain("tab:orders"));
             SheetVm settings = BusinessSheet.Build(ctx, b.Id, BusinessSheet.Settings);
+            Assert.That(settings.Lines.Select(l => l.Label), Has.None.Contain("manager").IgnoreCase, "a clinic needs its doctor");
+            LineVm queue = vm.Lines.Single(l => l.Label == "The public clinic");
+            Assert.That(queue.Note, Is.Null, "a queue is only shortened when there is one");
             Assert.That(settings.Lines.Count(l => l.Action != null && l.Action.Id.StartsWith("fee:")), Is.EqualTo(2), "the chosen fee has no button");
         }
 

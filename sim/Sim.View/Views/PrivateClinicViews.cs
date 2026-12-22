@@ -73,7 +73,7 @@ namespace Sim.View.Views
             long served = ClinicRules.Served(sim), capacity = PublicCapacity(sim), eased = PrivateClinicRules.Capacity(sim);
             var queue = Row(ctx, "privateClinic.public", served <= capacity ? s.Get("privateClinic.publicFine") : served <= capacity + eased ? s.Get("privateClinic.publicEased") : s.Get("privateClinic.publicFull", "n", ctx.Fmt.Integer(served - capacity - eased)), b.Id, Public);
             queue.Icon = "clinic";
-            if (working) queue.Note = s.Get("privateClinic.publicNote", "n", ctx.Fmt.Integer(eased));
+            if (working && served > capacity) queue.Note = s.Get("privateClinic.publicNote", "n", ctx.Fmt.Integer(eased));
             vm.Lines.Add(queue);
         }
 

@@ -563,7 +563,7 @@ namespace Sim.View.Views
 
         private static void AddSettings(ViewContext ctx, SheetVm vm, Business b, BusinessTypeDef t)
         {
-            if (!t.Headless) ManagerSheet.AddSettings(ctx, vm, b); // spec 028 §3.2: his section first
+            if (!t.Headless && !t.IsClinic) ManagerSheet.AddSettings(ctx, vm, b); // spec 028 §3.2: his section first
             ExitSheet.AddSettings(ctx, vm, b); // spec 028 §3.3: what it is worth, and selling it
             AddSettingsCore(ctx, vm, b, t);
             if (!t.Headless) BenefitSheet.AddSection(ctx, vm, b.Id); // spec 028 §3.8: what it gives its workers; a truck company has no head to give them to
