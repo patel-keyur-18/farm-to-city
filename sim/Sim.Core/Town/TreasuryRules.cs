@@ -199,11 +199,14 @@ namespace Sim.Core.Town
             switch (line.Requires)
             {
                 case LineRequires.School: return SchoolRules.IsOpen(sim);
+                case LineRequires.Secondary: return SecondarySchoolRules.IsOpen(sim);
+                case LineRequires.Police: return StationRules.IsOpen(sim, StationRules.Police);
+                case LineRequires.Fire: return StationRules.IsOpen(sim, StationRules.Fire);
                 case LineRequires.Clinic: return ClinicStaffed(sim);
                 case LineRequires.ClinicOpen: return ClinicRules.IsOpen(sim);
                 case LineRequires.Road: return RoadRules.IsBuilt(sim);
                 case LineRequires.Policy: return PolicyRules.LineActive(sim, line.Policy);
-                case LineRequires.CivicBuilt: return CivicRules.Built(sim, line.Civic);
+                case LineRequires.CivicBuilt: return CivicRules.Built(sim, line.Civic) && !CivicRules.StoodDown(sim, line.Civic);
                 case LineRequires.UtilityBuilt: return UtilityRules.LineOn(sim, line.Utility);
                 case LineRequires.CivicStaffed: return CivicRules.Staffed(sim, line.Civic) && CivicRules.Post(sim, line.Civic).Status == PostStatus.InPost;
                 case LineRequires.RoadPaved: return RoadWayRules.UpkeepOn(sim, RoadWayRules.WayOf(sim, line));
@@ -299,6 +302,8 @@ namespace Sim.Core.Town
             if (lane >= 0) return LaneRules.CanCommission(sim, lane);
             if (UtilityRules.OfWork(sim, workId) >= 0) return UtilityRules.CanCommission(sim, workId);
             if (HighwayRules.IsWork(sim, workId)) return HighwayRules.CanCommission(sim);
+            if (SecondarySchoolRules.IsWork(sim, workId)) return SecondarySchoolRules.CanCommission(sim);
+            if (StationRules.OfWork(sim, workId) >= 0) return StationRules.CanCommission(sim, StationRules.OfWork(sim, workId));
             return CivicRules.CanCommission(sim, workId) != Commands.RejectReason.None ? Commands.RejectReason.PlotTaken : Commands.RejectReason.None;
         }
 
@@ -376,6 +381,8 @@ namespace Sim.Core.Town
             else if (quote != null) ConstructionRules.Start(sim, made.Id, BuildProject.Town, utility >= 0 ? UtilityRules.Def(sim, utility).Tile : CivicRules.Def(sim, CivicRules.OfWork(sim, workId)).Tile, 1, -1, quote, cost, 0);
             else if (utility >= 0) UtilityRules.OnBuilt(sim, workId);
             else if (HighwayRules.IsWork(sim, workId)) HighwayRules.OnCommissioned(sim, cost);
+            else if (SecondarySchoolRules.IsWork(sim, workId)) SecondarySchoolRules.OnCommissioned(sim, cost, false);
+            else if (StationRules.OfWork(sim, workId) >= 0) StationRules.OnCommissioned(sim, StationRules.OfWork(sim, workId), cost);
             else CivicRules.OnCommissioned(sim, workId, cost);
             return Commands.RejectReason.None;
         }
@@ -627,6 +634,7 @@ namespace Sim.Core.Town
                 ledger.Post(now, sim.Period, "ledger.townPitchRent", "business:" + r.Key, new Posting(Account.Cash, r.Value), new Posting(Account.PitchRents, -r.Value));
             s.PendingRents.Clear();
             ledger.DropEntriesBefore(closing - d.RetainSeasons + 1);
+            TownGateRules.AtClose(sim); // spec 036 §3.10: the Town's gate, on the season just shut
         }
 
         /// <summary>
@@ -677,11 +685,12 @@ namespace Sim.Core.Town
 
         public void OnPass(Simulation sim, ItemClass pass)
         {
-            if (pass == ItemClass.Hourly) { TreasuryRules.Hourly(sim); ConstructionRules.Hourly(sim); ElectionRules.Hourly(sim); ConflictRules.Hourly(sim); }
+            if (pass == ItemClass.Hourly) { TreasuryRules.Hourly(sim); ConstructionRules.Hourly(sim); ElectionRules.Hourly(sim); ConflictRules.Hourly(sim); TownGateRules.Hourly(sim); }
             if (pass != ItemClass.Seasonal) return;
             TreasuryRules.Close(sim);
             ClinicRules.Close(sim); // spec 023 §3.10: after the treasury's close, the doctor's leaving and return
             CohortRules.AtClose(sim); // the old village's happiness and leaving
+            RiverRules.AtClose(sim); // spec 042 §3.6: the river moves before the town is read
             TownLifeRules.AtClose(sim); // spec 026: the town read once (reputation, crime, inequality)
             ConflictRules.AtClose(sim); // spec 041 §3.9: a roll is owed at your first live moment
             ElectionRules.AtClose(sim); // spec 041 §3.3: the poll, once approval is read; the share is fixed, the count waits to be seen

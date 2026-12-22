@@ -42,7 +42,7 @@ namespace Sim.Core.Land
         public static Fixed SoilFactor(Simulation sim, Tile tile)
         {
             GameDefs defs = sim.Config.Game;
-            return defs.Soils[tile.Soil].YieldFactor * FertilityFactor(defs.Land, tile.Fertility) * ShadeFactor(sim, tile);
+            return defs.Soils[tile.Soil].YieldFactor * FertilityFactor(defs.Land, tile.Fertility) * ShadeFactor(sim, tile) * Town.RiverRules.CanalFactor(sim, tile.Id);
         }
 
         /// <summary>max(minShadeFactor, 1 − Σ shade of the mature trees in the tile's field-edge slots and the bearing orchards beside it) (ADR 0037, 0090).</summary>

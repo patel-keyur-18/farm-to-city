@@ -179,7 +179,7 @@ namespace Tools.Balancer
             var worth = new double[seeds];
             var happy = new double[seeds];
             string name = make().Name;
-            Parallel.For(0, seeds, i =>
+            Runs.Each(seeds, i =>
             {
                 Simulation sim = Economy.RunBot(config, make(), seasons, (ulong)(i + 1), null).Sim;
                 worth[i] = (double)Reporting.NetWorth(sim).Total / 100.0 / ((double)sim.State.Market.PriceIndex.Raw / 4294967296.0);

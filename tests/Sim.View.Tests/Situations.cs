@@ -577,6 +577,29 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>
+        /// The secondary school open on its plot with three teenagers at it (spec 036 §3.6, US-313): one aged to finish, one too old, one in the old
+        /// village's count; the treasury paid its share.
+        /// </summary>
+        public static Simulation Secondary()
+        {
+            Simulation sim = Township();
+            Ok(sim, new SetCashForTest(T(sim), 600_000_000_00));
+            Ok(sim, new GiveToTreasury(T(sim), 2_000_000 * 100));
+            Sim.Core.People.Household x = sim.State.Citizens.Households[0];
+            foreach (int age in new[] { 13, 15, 17 })
+            {
+                var c = new Sim.Core.People.Citizen { Id = sim.State.Citizens.NextCitizenId++, Name = 0, BornSeason = Sim.Core.People.CitizenRules.BornFor(sim, age), HouseholdId = x.Id, Health = Sim.Core.Maths.Fixed.One, Education = 1 };
+                sim.State.Citizens.Citizens.Add(c);
+                x.Members.Add(c.Id);
+            }
+            Ok(sim, new CommissionWorks(T(sim), "secondary_school"));
+            sim.AdvanceTo(T(sim) + 4 * 24 * Hour);
+            sim.DrainEvents();
+            Assert.That(Sim.Core.Town.SecondarySchoolRules.IsOpen(sim), Is.True);
+            return sim;
+        }
+
         public static Simulation TownshipBuilt()
         {
             Simulation sim = Township();
@@ -750,6 +773,7 @@ namespace Sim.View.Tests
             yield return Managed();
             yield return Owned();
             yield return TownshipBuilt();
+            yield return Secondary();
             yield return Kiln();
             yield return Promises();
             yield return Events();

@@ -56,7 +56,7 @@ namespace Sim.Core.Town
             }
             if (!LandValueRules.On(sim)) return -1;
             int lane = LaneRules.OfWork(sim, workId), utility = UtilityRules.OfWork(sim, workId);
-            if (lane < 0 && utility != UtilityDef.Tower && utility != UtilityDef.Drains) return -1; // it serves people, not land
+            if (lane < 0 && utility != UtilityDef.Tower && utility != UtilityDef.Drains && utility != UtilityDef.Treatment && utility != UtilityDef.Sewage) return -1; // it serves people, not land
             Simulation copy = Simulation.FromState(sim.Config, sim.State.Clone(withCommandLog: false));
             if (lane >= 0) LaneRules.OnCommissioned(copy, lane);
             else UtilityRules.OnBuilt(copy, workId);

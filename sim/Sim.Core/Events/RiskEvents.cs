@@ -71,9 +71,12 @@ namespace Sim.Core.Events
         /// <summary>True when the burning place is a business (<see cref="Building"/> is then its id).</summary>
         public bool Business { get; }
 
-        public FireStruck(long simTime, long building, long bill, bool tower, bool prepared, bool business = false) : base(simTime) { Building = building; Bill = bill; Tower = tower; Prepared = prepared; Business = business; }
+        /// <summary>True when the fire station reached it (spec 043 §3.1).</summary>
+        public bool Station { get; }
 
-        protected override string Describe() { return "FireStruck(building " + Building + ", bill " + Bill + ", tower " + Tower + ", prepared " + Prepared + ")"; }
+        public FireStruck(long simTime, long building, long bill, bool tower, bool prepared, bool business = false, bool station = false) : base(simTime) { Building = building; Bill = bill; Tower = tower; Prepared = prepared; Business = business; Station = station; }
+
+        protected override string Describe() { return "FireStruck(building " + Building + ", bill " + Bill + ", tower " + Tower + ", prepared " + Prepared + (Station ? ", station" : "") + ")"; }
     }
 
     /// <summary>The epidemic began (its sick-day factor in hundredths and its last day) and ended.</summary>

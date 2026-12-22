@@ -56,11 +56,11 @@ namespace Sim.View.Views
             { "truck_stop", P(At("truck_front", 0f, 0f), At("woodpile", -0.24f, 0.12f)) },
         };
 
-        /// <summary>What stands on a place's acre: its layout, else its empty plot's picture; the spare plot is bare.</summary>
+        /// <summary>What stands on a place's acre: its layout, else its empty plot's picture; the spare plot and the stations' plots are bare until their era.</summary>
         public static IReadOnlyList<VillagePiece> Pieces(string placeId, string kind)
         {
             if (Layout.TryGetValue(placeId ?? "", out VillagePiece[] pieces)) return pieces;
-            return kind == "spare_plot" ? new VillagePiece[0] : P(At("place_" + kind, 0f, 0f));
+            return kind == "spare_plot" || kind == "police_plot" || kind == "fire_plot" || kind == "treatment_plot" || kind == "sewage_plot" ? new VillagePiece[0] : P(At("place_" + kind, 0f, 0f));
         }
 
         /// <summary>

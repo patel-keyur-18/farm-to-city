@@ -16,6 +16,121 @@ namespace Sim.Core.Definitions
 
         /// <summary>Flats in the pucca house (spec 037 §3).</summary>
         public HomesDef Homes { get; internal set; }
+
+        /// <summary>The secondary school (spec 036 §3.6, US-313).</summary>
+        public SecondaryDef Secondary { get; internal set; }
+
+        /// <summary>The police station and the fire station (spec 043 §3.1, US-314), by <c>StationRules.Police</c> and <c>Fire</c>.</summary>
+        public System.Collections.Generic.IReadOnlyList<StationDef> Stations { get; internal set; }
+
+        /// <summary>From the Town, crime gets +1 for every <see cref="CrimeSizePer"/> residents above <see cref="CrimeSizeAbove"/>, at most <see cref="CrimeSizeMax"/> (ADR 0270).</summary>
+        public int CrimeSizeAbove { get; internal set; }
+        public int CrimeSizePer { get; internal set; }
+        public int CrimeSizeMax { get; internal set; }
+
+        /// <summary>The river downstream (spec 042 §3.6, US-315).</summary>
+        public RiverDef River { get; internal set; }
+
+        /// <summary>What a working treatment plant and sewage plant give every home (spec 042 §3.5): health and land value, and land value.</summary>
+        public Fixed TreatmentHealth { get; internal set; }
+        public Fixed TreatmentLandValue { get; internal set; }
+        public Fixed SewageLandValue { get; internal set; }
+
+        /// <summary>The Town's gate (spec 036 §3.8).</summary>
+        public TownGateDef Gate { get; internal set; }
+    }
+
+    /// <summary>The Town's goals (spec 036 §3.8, ADR 0264): residents, <i>Jobs in town</i> (a number of town jobs, ADR 0267) and closes in a row with a surplus; the secondary school is a goal with no number.</summary>
+    public sealed class TownGateDef
+    {
+        public int Population { get; internal set; }
+        /// <summary>Town jobs the gate asks for, a count so it never grows with the town (ADR 0267).</summary>
+        public int Jobs { get; internal set; }
+        public int SurplusCloses { get; internal set; }
+    }
+
+    /// <summary>The river (spec 042 §3.6): what goes in, how fast it moves, its states and what a dirty one costs.</summary>
+    public sealed class RiverDef
+    {
+        /// <summary>Points it moves towards its target each close.</summary>
+        public int Step { get; internal set; }
+
+        /// <summary>The sewage load with no sewer at all, and the share of it the drains still carry to the river.</summary>
+        public int SewageLoad { get; internal set; }
+        public Fixed DrainsShare { get; internal set; }
+
+        /// <summary>A polluting business type's load by size (small, medium, large), or null.</summary>
+        public System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string, int[]>> Effluents { get; internal set; }
+
+        public int[] Effluent(string typeId)
+        {
+            foreach (var e in Effluents) if (e.Key == typeId) return e.Value;
+            return null;
+        }
+
+        /// <summary>Clean at or above <see cref="MurkyBelow"/>, foul under <see cref="FoulBelow"/>.</summary>
+        public int MurkyBelow { get; internal set; }
+        public int FoulBelow { get; internal set; }
+
+        /// <summary>By state (clean, murky, foul): points off the environment score, and land value off a bank acre.</summary>
+        public int[] Environment { get; internal set; }
+        public Fixed[] BankLandValue { get; internal set; }
+
+        /// <summary>The share of yield a canal-watered field loses when the river is foul.</summary>
+        public Fixed CanalYield { get; internal set; }
+    }
+
+    /// <summary>A police or fire station (spec 043 §3.1, ADR 0270): the district builds and staffs it, the town pays <see cref="Share"/> of <see cref="Cost"/> and the upkeep.</summary>
+    public sealed class StationDef
+    {
+        public int Tile { get; internal set; }
+        public string Work { get; internal set; }
+        public long Cost { get; internal set; }
+        public Fixed Share { get; internal set; }
+        public int BuildHours { get; internal set; }
+        public long Upkeep { get; internal set; }
+
+        /// <summary>The district's constables or firefighters, shown on the sheet.</summary>
+        public int Staff { get; internal set; }
+        public int Reach { get; internal set; }
+
+        /// <summary>The police station: people served and what it takes off crime, as a share of 100 points. Zero for the fire station.</summary>
+        public int Capacity { get; internal set; }
+        public Fixed Gain { get; internal set; }
+
+        /// <summary>The fire station: a fire's damage within its reach. Zero for the police station.</summary>
+        public Fixed DamageShare { get; internal set; }
+    }
+
+    /// <summary>
+    /// The secondary school (spec 036 §3.6, ADR 0262): the district builds it for <see cref="Cost"/>, the council's <see cref="Share"/> of it is the treasury's work
+    /// <see cref="Work"/> (or your gift); the district's teachers, at least <see cref="MinTeachers"/>; pupils <see cref="AgeMin"/> to <see cref="AgeMax"/> who can read.
+    /// </summary>
+    public sealed class SecondaryDef
+    {
+        /// <summary>The map's plot tile (<c>spare_plot</c>) and the treasury work that pays the share.</summary>
+        public int Tile { get; internal set; }
+        public string Work { get; internal set; }
+
+        /// <summary>What the district builds it for (year-0 coins, indexed) and the council's share of it; the share is the work's price.</summary>
+        public long Cost { get; internal set; }
+        public Fixed Share { get; internal set; }
+        public int BuildHours { get; internal set; }
+        public long Upkeep { get; internal set; }
+
+        public int Reach { get; internal set; }
+        public int Capacity { get; internal set; }
+        public int PupilsPerTeacher { get; internal set; }
+        public int MinTeachers { get; internal set; }
+
+        /// <summary>Seasons (life-years) at the school until a pupil holds Secondary, and the pupils' ages.</summary>
+        public int Years { get; internal set; }
+        public int AgeMin { get; internal set; }
+        public int AgeMax { get; internal set; }
+
+        /// <summary>What Secondary adds to a literate adult's outside pay, on top (0.20), and the land value within reach.</summary>
+        public Fixed OutsideBoost { get; internal set; }
+        public Fixed LandValue { get; internal set; }
     }
 
     /// <summary>The pucca building's flats (spec 037 §3.1–§3.4, <c>town.json</c> <c>homes</c>). Money at the base index, 1/100 coin.</summary>

@@ -22,7 +22,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             FarmDefs farm = sim.Config.Game.Farm;
             FounderState f = sim.State.Farm.Founder;
-            var vm = new SheetVm { Icon = "person_founder", Title = s.Get("founder.title"), Subtitle = s.Get("founder.subtitle") };
+            var vm = new SheetVm { Icon = "person_founder", Title = s.Get("founder.title"), Subtitle = Mayor.On(ctx.Sim) ? Mayor.Subtitle(ctx) : s.Get("founder.subtitle") };
 
             if (f.Name != null) // spec 034 §3.1: the founder's name, and its one paid change
                 vm.Lines.Add(new LineVm(s.Get("founder.name"), f.Name) { Action = NamingCard.RenameAction(ctx, false) });

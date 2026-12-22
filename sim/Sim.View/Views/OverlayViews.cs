@@ -74,16 +74,24 @@ namespace Sim.View.Views
         public long WhyId { get; internal set; }
     }
 
-    /// <summary>Which of the four services reach an acre, and how far each is (metres), for the coverage overlay and its Why?.</summary>
+    /// <summary>Which services reach an acre, and how far each is (metres): four, and from the Town the fire station makes five (spec 043 §3.1).</summary>
     public sealed class CoverageAt
     {
         public bool School, Clinic, Watchman, Water;
         public int SchoolM, SchoolReach, ClinicM, ClinicReach, WatchmanM, WatchmanReach;
 
+        /// <summary>From the Town: the fire station counts, and the watchman's place is the police station's once it is open.</summary>
+        public bool Town, Police, Fire;
+        public int FireM, FireReach;
+        public int Max { get { return Town ? 5 : 4; } }
+
+        /// <summary>The map's shade, 0 to 4: from the Town none, 1 or 2, 3, 4, all 5.</summary>
+        public int Step { get { return !Town ? Count : Count == 0 ? 0 : Count <= 2 ? 1 : Count - 1; } }
+
         /// <summary>What gives the water: <c>pond</c>, <c>well</c>, <c>tower</c>, or null.</summary>
         public string WaterFrom;
 
-        public int Count { get { return (School ? 1 : 0) + (Clinic ? 1 : 0) + (Watchman ? 1 : 0) + (Water ? 1 : 0); } }
+        public int Count { get { return (School ? 1 : 0) + (Clinic ? 1 : 0) + (Watchman ? 1 : 0) + (Water ? 1 : 0) + (Fire ? 1 : 0); } }
     }
 
     public static class OverlayView
@@ -92,6 +100,7 @@ namespace Sim.View.Views
 
         // The key's edges are display scales, not balance: the land value's fourth step starts where a pucca house is offered (ADR 0131).
         private static readonly string[] CoverageSteps = { "overlay.coverage.step0", "overlay.coverage.step1", "overlay.coverage.step2", "overlay.coverage.step3", "overlay.coverage.step4" };
+        private static readonly string[] TownCoverageSteps = { "overlay.coverage.step0", "overlay.coverage.town1", "overlay.coverage.town2", "overlay.coverage.town3", "overlay.coverage.town4" };
         private static readonly string[] PollutionSteps = { "overlay.pollution.step0", "overlay.pollution.step1", "overlay.pollution.step2", "overlay.pollution.step3", "overlay.pollution.step4" };
         private static readonly string[] PollutionLevels = { "overlay.pollution.level0", "overlay.pollution.level1", "overlay.pollution.level2", "overlay.pollution.level3", "overlay.pollution.level4", "overlay.pollution.level5" };
         private static readonly string[] LandUseSteps = { "overlay.landUse.step0", "overlay.landUse.step1", "overlay.landUse.step2", "overlay.landUse.step3", "overlay.landUse.step4" };
@@ -120,7 +129,7 @@ namespace Sim.View.Views
         {
             var list = new List<OverlayChoiceVm>();
             foreach (OverlayKind k in new[] { OverlayKind.Fertility, OverlayKind.LandValue, OverlayKind.Coverage, OverlayKind.Happiness, OverlayKind.Crime })
-                list.Add(new OverlayChoiceVm { Kind = k, Name = ctx.Strings.Get("overlay." + Key(k) + ".name"), Sub = ctx.Strings.Get(k == OverlayKind.Crime && TownLifeRules.Known(ctx.Sim) ? "overlay.crime.subLive" : "overlay." + Key(k) + ".sub"), Muted = k == OverlayKind.Crime && !TownLifeRules.Known(ctx.Sim) });
+                list.Add(new OverlayChoiceVm { Kind = k, Name = ctx.Strings.Get("overlay." + Key(k) + ".name"), Sub = ctx.Strings.Get(k == OverlayKind.Crime && TownLifeRules.Known(ctx.Sim) ? "overlay.crime.subLive" : k == OverlayKind.Coverage && TownshipRules.TownReached(ctx.Sim) ? "overlay.coverage.subTown" : "overlay." + Key(k) + ".sub"), Muted = k == OverlayKind.Crime && !TownLifeRules.Known(ctx.Sim) });
             if (LandUseRules.On(ctx.Sim)) list.Add(new OverlayChoiceVm { Kind = OverlayKind.LandUse, Name = ctx.Strings.Get("overlay.landUse.name"), Sub = ctx.Strings.Get("overlay.landUse.sub") });
             if (SmokeRules.Def(ctx.Sim) != null) // locked (greyed, it still opens and says why) until the first source stands (spec 042 §3.3, G17)
             {
@@ -186,8 +195,10 @@ namespace Sim.View.Views
                     vm.Note = s.Get("overlay.landValue.note", "edge", ctx.Fmt.Decimal2(lv[2]));
                     break;
                 case OverlayKind.Coverage:
-                    foreach (Tile t in land.Tiles) if (IsLand(sim, t)) vm.Steps[t.Id] = Services(sim, t.Id).Count;
-                    foreach (string step in CoverageSteps) vm.Labels.Add(s.Get(step));
+                    foreach (Tile t in land.Tiles) if (IsLand(sim, t)) vm.Steps[t.Id] = Services(sim, t.Id).Step;
+                    bool town = TownshipRules.TownReached(sim);
+                    if (town) vm.Note = s.Get("overlay.coverage.noteTown");
+                    foreach (string step in town ? TownCoverageSteps : CoverageSteps) vm.Labels.Add(s.Get(step));
                     break;
                 case OverlayKind.Pollution: // 0..4 of the worse of smoke and noise; a clean acre is not tinted (spec 042 §3.3)
                     if (SmokeRules.Sources(sim).Count == 0) { vm.Note = s.Get("overlay.pollution.noteNone"); break; }
@@ -202,7 +213,7 @@ namespace Sim.View.Views
                 case OverlayKind.Crime: // from the first reading: crime at each acre (the watchman's reach is lower); before it one grey step, no number yet
                     bool known = TownLifeRules.Known(sim);
                     foreach (Tile t in land.Tiles) if (IsLand(sim, t)) vm.Steps[t.Id] = known ? StepOf(TownLifeRules.CrimeAtTile(sim, t.Id), CrimeEdges) : 0;
-                    if (known) { Ranges(ctx, vm, CrimeEdges); vm.Note = s.Get("overlay.crime.noteLive"); }
+                    if (known) { Ranges(ctx, vm, CrimeEdges); vm.Note = s.Get(StationRules.IsOpen(sim, StationRules.Police) ? "overlay.crime.notePolice" : "overlay.crime.noteLive"); }
                     break;
                 case OverlayKind.LandUse: // 0 farmland outside the plan, 1 farmland inside it, 2 homes, 3 shops, 4 industry
                     bool[] lived = HomeAcres(sim);
@@ -259,7 +270,23 @@ namespace Sim.View.Views
                 c.ClinicReach = clinic.Reach;
                 c.Clinic = ClinicRules.IsOpen(sim) && c.ClinicM <= clinic.Reach;
             }
-            if (CivicRules.On(sim))
+            c.Town = StationRules.On(sim) && TownshipRules.TownReached(sim);
+            if (c.Town)
+            {
+                StationDef f = StationRules.Def(sim, StationRules.Fire);
+                c.FireM = CoverageRules.Metres(sim, tile, f.Tile);
+                c.FireReach = f.Reach;
+                c.Fire = StationRules.IsOpen(sim, StationRules.Fire) && c.FireM <= f.Reach;
+            }
+            if (StationRules.IsOpen(sim, StationRules.Police))
+            {
+                StationDef police = StationRules.Def(sim, StationRules.Police);
+                c.Police = true;
+                c.WatchmanM = CoverageRules.Metres(sim, tile, police.Tile);
+                c.WatchmanReach = police.Reach;
+                c.Watchman = c.WatchmanM <= police.Reach;
+            }
+            else if (CivicRules.On(sim))
             {
                 CivicDef w = CivicRules.Def(sim, CivicDef.Watchman);
                 c.WatchmanM = CoverageRules.Metres(sim, tile, w.Tile);
@@ -269,7 +296,8 @@ namespace Sim.View.Views
             LandValueDef d = LandValueRules.Def(sim);
             if (CoverageRules.Within(sim, tile, d.WaterTile, d.WaterReach)) c.WaterFrom = "pond";
             else if (LandValueRules.PondOrWell(sim, tile)) c.WaterFrom = "well";
-            else if (UtilityRules.HasWater(sim, tile)) c.WaterFrom = "tower";
+            else if (UtilityRules.Covers(sim, UtilityDef.Tower, tile)) c.WaterFrom = "tower";
+            else if (UtilityRules.HasWater(sim, tile)) c.WaterFrom = "plant";
             c.Water = c.WaterFrom != null;
             return c;
         }
@@ -307,7 +335,7 @@ namespace Sim.View.Views
                     if (!IsLand(sim, t)) break;
                     Fixed here = TownLifeRules.CrimeAtTile(sim, tile), town = TownLifeRules.State(sim).Crime;
                     card.Value = ctx.Fmt.Integer(here.RoundToLong());
-                    card.Line = s.Get(here < town ? "overlay.crime.lineWatched" : "overlay.crime.line", "town", ctx.Fmt.Integer(town.RoundToLong()), "less", ctx.Fmt.Integer((town - here).RoundToLong()));
+                    card.Line = s.Get(here >= town ? "overlay.crime.line" : StationRules.IsOpen(sim, StationRules.Police) ? "overlay.crime.linePolice" : "overlay.crime.lineWatched", "town", ctx.Fmt.Integer(town.RoundToLong()), "less", ctx.Fmt.Integer((town - here).RoundToLong()));
                     card.WhyKey = "lifeCrimeAcre"; card.WhyId = tile;
                     break;
                 case OverlayKind.Fertility:
@@ -332,7 +360,7 @@ namespace Sim.View.Views
                 case OverlayKind.Coverage:
                     if (!IsLand(sim, t)) break;
                     CoverageAt c = Services(sim, tile);
-                    card.Value = s.Get("overlay.coverage.value", "n", ctx.Fmt.Integer(c.Count));
+                    card.Value = s.Get("overlay.coverage.value", "n", ctx.Fmt.Integer(c.Count), "max", ctx.Fmt.Integer(c.Max));
                     card.Line = CoverageLine(ctx, c, tile);
                     card.WhyKey = CoverageWhyKey; card.WhyId = tile;
                     break;
@@ -358,9 +386,10 @@ namespace Sim.View.Views
             var no = new List<string>();
             (c.School ? yes : no).Add(s.Get("overlay.coverage.school"));
             (c.Clinic ? yes : no).Add(s.Get("overlay.coverage.clinic"));
-            (c.Watchman ? yes : no).Add(s.Get("overlay.coverage.watchman"));
+            (c.Watchman ? yes : no).Add(s.Get(c.Police ? "overlay.coverage.police" : "overlay.coverage.watchman"));
+            if (c.Town) (c.Fire ? yes : no).Add(s.Get("overlay.coverage.fire"));
             (c.Water ? yes : no).Add(s.Get("overlay.coverage.water"));
-            string line = yes.Count == 0 ? s.Get("overlay.coverage.lineNone") : no.Count == 0 ? s.Get("overlay.coverage.lineAll") : s.Get("overlay.coverage.line", "yes", string.Join(", ", yes), "no", string.Join(", ", no));
+            string line = yes.Count == 0 ? s.Get("overlay.coverage.lineNone") : no.Count == 0 ? s.Get(c.Town ? "overlay.coverage.lineAllTown" : "overlay.coverage.lineAll") : s.Get("overlay.coverage.line", "yes", string.Join(", ", yes), "no", string.Join(", ", no));
             return line;
         }
 
@@ -418,10 +447,11 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             int tile = (int)id;
             CoverageAt c = Services(sim, tile);
-            var vm = new WhyVm { Title = s.Get("why.coverage.title"), Value = s.Get("overlay.coverage.value", "n", ctx.Fmt.Integer(c.Count)) };
+            var vm = new WhyVm { Title = s.Get("why.coverage.title"), Value = s.Get("overlay.coverage.value", "n", ctx.Fmt.Integer(c.Count), "max", ctx.Fmt.Integer(c.Max)) };
             vm.Rows.Add(new WhyRowVm(s.Get("overlay.coverage.school"), Reach(ctx, c.School, c.SchoolM, c.SchoolReach, SchoolRules.Def(sim) != null && SchoolRules.IsOpen(sim))));
             vm.Rows.Add(new WhyRowVm(s.Get("overlay.coverage.clinic"), Reach(ctx, c.Clinic, c.ClinicM, c.ClinicReach, ClinicRules.Def(sim) != null && ClinicRules.IsOpen(sim))));
-            vm.Rows.Add(new WhyRowVm(s.Get("overlay.coverage.watchman"), Reach(ctx, c.Watchman, c.WatchmanM, c.WatchmanReach, CivicRules.Staffed(sim, CivicDef.Watchman))));
+            vm.Rows.Add(new WhyRowVm(s.Get(c.Police ? "overlay.coverage.police" : "overlay.coverage.watchman"), Reach(ctx, c.Watchman, c.WatchmanM, c.WatchmanReach, c.Police || CivicRules.Staffed(sim, CivicDef.Watchman))));
+            if (c.Town) vm.Rows.Add(new WhyRowVm(s.Get("overlay.coverage.fire"), Reach(ctx, c.Fire, c.FireM, c.FireReach, StationRules.IsOpen(sim, StationRules.Fire))));
             vm.Rows.Add(new WhyRowVm(s.Get("overlay.coverage.water"), c.Water ? s.Get("why.coverage.waterYes", "from", s.Get("why.coverage.from." + c.WaterFrom)) : s.Get("why.coverage.waterNo")));
             vm.Rows.Add(new WhyRowVm(s.Get("why.coverage.how"), null));
             vm.Footnote = s.Get("why.coverage.lesson");

@@ -608,6 +608,7 @@ namespace Sim.View.Views
             if (next.BusinessSeasonsAtLeast > 0) vm.Lines.Add(BusinessLine(ctx, next));
             if (next.School) vm.Lines.Add(new LineVm(s.Get("progress.school"), SchoolText(ctx), "era", 7) { Icon = "school" });
             if (next.TownshipGate && Sim.Core.Town.TownshipRules.On(sim)) TownshipGoals(ctx, vm);
+            if (next.TownGate && Sim.Core.Town.TownGateRules.On(sim)) TownGoals(ctx, vm);
             Rewards(ctx, vm, e.Current + 1);
             return vm;
         }
@@ -642,6 +643,36 @@ namespace Sim.View.Views
             vm.Lines.Add(Goal(Sim.Core.Town.TownshipGoal.Businesses, "progress.businesses", n(Sim.Core.Town.TownshipRules.Businesses(sim), g.Businesses), 11, "business"));
             vm.Lines.Add(Goal(Sim.Core.Town.TownshipGoal.Literacy, "progress.literacy", s.Get("progress.literacyValue", "n", ctx.Fmt.Integer(Sim.Core.Town.TownshipRules.Literacy(sim)), "need", ctx.Fmt.Integer(Sim.Core.Town.TownshipRules.LiteracyNeed(sim))), 12, "school"));
             vm.Lines.Add(new LineVm(s.Get("progress.townshipOrder"), null));
+        }
+
+        /// <summary>
+        /// The Town's four goals (spec 036 §3.8, ADR 0264): residents, the secondary school, <i>Jobs in town</i> and a budget in surplus two closes in a row,
+        /// each with a green Done once met for good (<c>era</c> ids 13 to 16).
+        /// </summary>
+        private static void TownGoals(ViewContext ctx, SheetVm vm)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            Sim.Core.Definitions.TownGateDef g = Sim.Core.Town.TownGateRules.Def(sim);
+            LineVm Goal(int bit, string key, string value, int why, string icon)
+            {
+                var line = new LineVm(s.Get(key), value, "era", why) { Icon = icon };
+                if (Sim.Core.Town.TownGateRules.IsMet(sim, bit)) line.Badge = s.Get("progress.doneTag");
+                return line;
+            }
+            string n(int have, int need) { return s.Get("progress.acresValue", "n", ctx.Fmt.Integer(have), "need", ctx.Fmt.Integer(need)); }
+            vm.Lines.Add(Goal(Sim.Core.Town.TownGateRules.Population, "progress.townPeople", n(Sim.Core.Town.TownGateRules.Residents(sim), g.Population), 13, "population"));
+            Sim.Core.Town.DistrictBuildStatus st = Sim.Core.Town.SecondarySchoolRules.Status(sim);
+            string school = st == Sim.Core.Town.DistrictBuildStatus.Open
+                ? (Sim.Core.Town.SecondarySchoolRules.Teachers(sim) >= 1 ? s.Plural("progress.secondaryOpen", Sim.Core.Town.SecondarySchoolRules.Teachers(sim)) : s.Get("progress.secondaryNoTeacher"))
+                : st == Sim.Core.Town.DistrictBuildStatus.Building ? s.Get("progress.hutBuilding", "time", ctx.Fmt.Duration(Math.Max(0, Sim.Core.Town.SecondarySchoolRules.State(sim).ReadyAt - ctx.Now)))
+                : s.Get("progress.hutNone");
+            vm.Lines.Add(Goal(Sim.Core.Town.TownGateRules.School, "progress.secondary", school, 14, "school"));
+            string jobsText = s.Get(Sim.Core.Town.TownGateRules.IsMet(sim, Sim.Core.Town.TownGateRules.Population) ? "progress.jobsValue" : "progress.jobsWait", // counted only once the town has its people (ADR 0265)
+                "n", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.JobsNow(sim)), "need", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.JobsNeed(sim)), "people", ctx.Fmt.Integer(g.Population));
+            vm.Lines.Add(Goal(Sim.Core.Town.TownGateRules.Jobs, "town.jobs", jobsText, 15, "business"));
+            vm.Lines.Add(Goal(Sim.Core.Town.TownGateRules.Surplus, "progress.surplus", s.Get("progress.surplusValue", "n", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.State(sim).SurplusRun), "need", ctx.Fmt.Integer(g.SurplusCloses)), 16, "coin"));
+            vm.Lines.Add(new LineVm(s.Get("progress.townOrder"), null));
         }
 
         private static LineVm BusinessLine(ViewContext ctx, EraDef next)
@@ -723,7 +754,7 @@ namespace Sim.View.Views
             }
             if (g.Treasury?.Borrowing != null && g.Treasury.Borrowing.Era == era) One(lines, ctx, "progress.open.borrowing", "coin"); // spec 040
             if (g.Treasury?.Taxes != null && g.Treasury.Taxes.MarketEra == era) One(lines, ctx, "progress.open.marketFee", "veg_stall");
-            if (g.Town != null && era > 0 && g.Onboarding.Eras[era].Id == "town") One(lines, ctx, "progress.open.townLand", "place_council_hall"); // spec 036: the estate, land uses, flats and the ring
+            if (g.Town != null && era > 0 && g.Onboarding.Eras[era].Id == "town") { One(lines, ctx, "progress.open.townLand", "place_council_hall"); One(lines, ctx, "progress.open.townVote", "place_council_hall"); } // spec 036: the estate, land uses, flats and the ring; the first poll and the title
             if (g.Credit != null && g.Onboarding != null)
                 foreach (LenderDef l in g.Credit.Lenders)
                     if (l.EraCaps.TryGetValue(g.Onboarding.Eras[era].Id, out long cap) && era > 0)
@@ -772,9 +803,44 @@ namespace Sim.View.Views
 
     public static partial class WhyView
     {
+        /// <summary>The Town's goals (<c>era</c> 13 to 16): what each counts, with today's numbers, and the next step.</summary>
+        private static WhyVm TownGoalWhy(ViewContext ctx, int id)
+        {
+            Simulation sim = ctx.Sim;
+            Sim.Core.Definitions.TownGateDef g = Sim.Core.Town.TownGateRules.Def(sim);
+            if (id == 15) // the Town sheet's jobs Why?, against the gate's number (spec 036 §3.7)
+            {
+                WhyVm jobs = JobsWhy(ctx, 0);
+                jobs.Value = ctx.Strings.Get("why.town.jobs.value", "jobs", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.JobsNow(sim)), "need", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.JobsNeed(sim)));
+                if (!Sim.Core.Town.TownGateRules.IsMet(sim, Sim.Core.Town.TownGateRules.Population))
+                    Text(jobs, ctx, "why.town.jobs.wait", "people", ctx.Fmt.Integer(g.Population));
+                jobs.Footnote = ctx.Strings.Get("why.town.jobs.next", "need", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.JobsNeed(sim)));
+                return jobs;
+            }
+            string key = id == 13 ? "people" : id == 14 ? "secondary" : "surplus";
+            WhyVm vm = New(ctx, "why.town." + key + ".title", null);
+            Text(vm, ctx, "why.town." + key + ".text", "need", ctx.Fmt.Integer(g.Population), "closes", ctx.Fmt.Integer(g.SurplusCloses));
+            if (id == 13)
+                Row(vm, ctx, "why.town.people.row", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.Residents(sim)), "old", ctx.Fmt.Integer(Sim.Core.Town.CohortRules.People(sim)));
+            if (id == 16)
+            {
+                var reports = Sim.Core.Town.TreasuryRules.State(sim).Reports;
+                if (reports.Count > 0)
+                {
+                    Sim.Core.Town.TreasuryReport r = reports[reports.Count - 1];
+                    long income = Sim.Core.Town.TownDebtRules.Regular(r), needs = Sim.Core.Town.TownDebtRules.Needs(r);
+                    Text(vm, ctx, "why.town.surplus.last", "income", ctx.Fmt.Coins(income), "needs", ctx.Fmt.Coins(needs), "debt", ctx.Fmt.Coins(r.DebtService),
+                        "result", ctx.Strings.Get(Sim.Core.Town.TownDebtRules.IsSurplus(r) ? "why.town.surplus.yes" : "why.town.surplus.no", "gap", ctx.Fmt.Coins(Math.Abs(income - needs - r.DebtService))));
+                }
+            }
+            Text(vm, ctx, "why.town." + key + ".next");
+            return vm;
+        }
+
         /// <summary>A row of the progress sheet: 1 acres, 2 Care, 3 the hut, 4 the profitable season; the Village's 5 households, 6 a business, 7 the school.</summary>
         private static WhyVm EraWhy(ViewContext ctx, long id)
         {
+            if (id >= 13) return TownGoalWhy(ctx, (int)id);
             if (id >= 8) // the Township's goals (spec 023 §3.4)
             {
                 string key = id == 8 ? "households" : id == 9 ? "clinic" : id == 10 ? "road" : id == 11 ? "businesses" : "literacy";

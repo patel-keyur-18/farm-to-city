@@ -127,6 +127,17 @@ namespace Sim.Core.Events
         protected override string Describe() { return "DoctorLeft"; }
     }
 
+    /// <summary>One of the Town's gate goals is met for good (spec 036 §3.8).</summary>
+    public sealed class TownGoalMet : SimEvent
+    {
+        /// <summary>A <c>TownGateRules</c> goal bit.</summary>
+        public int Goal { get; }
+
+        public TownGoalMet(long simTime, int goal) : base(simTime) { Goal = goal; }
+
+        protected override string Describe() { return "TownGoalMet(" + Goal + ")"; }
+    }
+
     /// <summary>One of the Township's gate goals is met for good (spec 023 §3.4): <see cref="Goal"/> is a <c>TownshipGoal</c> bit.</summary>
     public sealed class GateGoalMet : SimEvent
     {
@@ -425,5 +436,25 @@ namespace Sim.Core.Events
         public RoadWorn(long simTime, int road, int condition, int why, bool held) : base(simTime) { Road = road; Condition = condition; Why = why; Held = held; }
 
         protected override string Describe() { return "RoadWorn " + Road + " " + Condition + " " + Why + (Held ? " held" : ""); }
+    }
+
+    /// <summary>The district's police station (0) or fire station (1) opened with its staff (spec 043 §3.1).</summary>
+    public sealed class StationOpened : SimEvent
+    {
+        public int Station { get; }
+
+        public StationOpened(long simTime, int station) : base(simTime) { Station = station; }
+
+        protected override string Describe() { return "StationOpened(" + Station + ")"; }
+    }
+
+    /// <summary>The river turned: 0 clean, 1 murky, 2 foul (spec 042 §3.6).</summary>
+    public sealed class RiverTurned : SimEvent
+    {
+        public int State { get; }
+
+        public RiverTurned(long simTime, int state) : base(simTime) { State = state; }
+
+        protected override string Describe() { return "RiverTurned(" + State + ")"; }
     }
 }

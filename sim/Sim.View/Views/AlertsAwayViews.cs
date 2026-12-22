@@ -621,6 +621,7 @@ namespace Sim.View.Views
             if (sim.State.Citizens == null) return rows;
             LineVm Row(string label, string value, string icon) { return new LineVm(label, value, "away", (long)AwayRow.Town) { Icon = icon }; }
             var pupils = new List<string>();
+            var graduates = new List<string>();
             int adults = 0;
             bool eventLines = false;
             foreach (SimEvent e in events)
@@ -676,6 +677,7 @@ namespace Sim.View.Views
                     case HouseUpgraded hu when hu.Owner != 0:
                         rows.Add(Row(s.Get("away.town"), s.Get("away.buildersFloors"), "family_house")); break;
                     case HouseUpgraded hu when hu.Owner == 0: rows.Add(Row(s.Get("away.town"), s.Get("away.houseUpgraded", "home", TownWords.Home(ctx, hu.BuildingId)), "family_house")); break; // US-152
+                    case RiverTurned rt: rows.Add(Row(s.Get("away.town"), s.Get("away.river." + rt.State), "place_council_hall")); break; // spec 042 §3.6
                     case UtilityBuilt ub: rows.Add(Row(s.Get("away.town"), s.Get("away.utilityBuilt", "name", UtilitySheet.Name(ctx, ub.Utility)), "place_" + UtilitySheet.Ids[ub.Utility] + "_plot")); break; // spec 025 §3.1
                     case GridConnected _: rows.Add(Row(s.Get("away.town"), s.Get("away.gridConnected"), "place_grid_plot")); break;
                     case FestivalHeld fh: rows.Add(Row(s.Get("away.town"), s.Get("away.festival", "name", s.Get("festival." + FestivalRules.Def(sim).Kinds[fh.Kind].Id), "venue", FestivalSheet.VenueName(ctx, fh.Venue)), "place_council_hall")); break; // spec 026 §3.1
@@ -719,6 +721,9 @@ namespace Sim.View.Views
                     case DepartmentUnpaid u: rows.Add(Row(s.Get("away.town"), s.Get("away.townUnpaid", "dept", TreasurySheet.Department(ctx, u.Department), "amount", ctx.Fmt.Coins(u.Amount)), "place_council_hall")); break;
                     case CitizenLiterate l when l.How == LiterateHow.School: pupils.Add(TownWords.Name(ctx, l.CitizenId, l.Name)); break;
                     case CitizenLiterate _: adults++; break;
+                    case SecondarySchoolOpened _: rows.Add(Row(s.Get("away.town"), s.Get("away.secondaryOpened"), "school")); break; // spec 036 §3.6
+                    case StationOpened so: rows.Add(Row(s.Get("away.town"), s.Get(so.Station == Sim.Core.Town.StationRules.Fire ? "away.fireOpened" : Sim.Core.Town.CivicRules.Built(sim, Sim.Core.Definitions.CivicDef.Watchman) ? "away.policeOpenedStood" : "away.policeOpened"), so.Station == Sim.Core.Town.StationRules.Fire ? "village_fire_e" : "village_police_e")); break;
+                    case PupilFinishedSecondary pf: graduates.Add(TownWords.Name(ctx, pf.CitizenId, pf.Name)); break;
                     case LeaseRenewed lr:
                     {
                         Sim.Core.People.Household lh = sim.State.Citizens.Household(lr.HouseholdId);
@@ -741,6 +746,8 @@ namespace Sim.View.Views
             if (pupils.Count == 1) rows.Add(Row(s.Get("away.town"), s.Get("away.literatePupil", "name", pupils[0]), "school"));
             else if (pupils.Count > 1) rows.Add(Row(s.Get("away.town"), s.Plural("away.literatePupils", pupils.Count), "school"));
             if (adults > 0) rows.Add(Row(s.Get("away.town"), s.Plural("away.literateClass", adults), "school"));
+            if (graduates.Count == 1) rows.Add(Row(s.Get("away.town"), s.Get("away.secondaryPupil", "name", graduates[0]), "school"));
+            else if (graduates.Count > 1) rows.Add(Row(s.Get("away.town"), s.Plural("away.secondaryPupils", graduates.Count), "school"));
             if (eventLines) rows.Add(new LineVm(s.Get("away.eventsNote"), null) { Dim = true }); // ADR 0002: nothing big starts in a town nobody is watching
             return rows;
         }
@@ -800,13 +807,13 @@ namespace Sim.View.Views
             // Spec 012.
             { "ShedStarted", Use.Motion }, { "ShedBuilt", Use.Motion }, { "AnimalBought", Use.Motion }, { "AnimalSold", Use.Motion },
             // Spec 013 §3.4 (ADR 0087).
-            { "BenefitChanged", Use.StateOnly }, { "NightShiftChanged", Use.StateOnly }, { "DealOffered", Use.StateOnly }, { "DealAnswered", Use.StateOnly }, { "ShareBoughtBack", Use.StateOnly }, { "BusinessListed", Use.StateOnly }, { "BusinessSaleCancelled", Use.StateOnly }, { "BusinessSold", Use.StateOnly }, { "ManagerHired", Use.StateOnly }, { "ManagerLeft", Use.StateOnly }, { "ManagerReported", Use.StateOnly }, { "InvoiceIssued", Use.StateOnly }, { "InvoicePaid", Use.StateOnly }, { "InvoiceOverdue", Use.StateOnly }, { "SupplyStopped", Use.StateOnly }, { "KhataGranted", Use.StateOnly }, { "KhataWrittenOff", Use.StateOnly }, { "RivalOpened", Use.Alert }, { "RivalClosed", Use.Away }, { "RivalPriceCut", Use.Alert }, { "SchoolStarted", Use.Motion }, { "SchoolOpened", Use.Away }, { "AdultClassStarted", Use.Motion }, { "CitizenLiterate", Use.Away }, { "CodexCardFound", Use.Motion }, { "MilestoneReached", Use.Motion }, { "GodownBought", Use.Motion }, { "WarehouseRented", Use.Motion }, { "ColdStoreRented", Use.Motion }, { "GodownLet", Use.Away }, { "GodownNotLet", Use.Alert },
+            { "BenefitChanged", Use.StateOnly }, { "NightShiftChanged", Use.StateOnly }, { "DealOffered", Use.StateOnly }, { "DealAnswered", Use.StateOnly }, { "ShareBoughtBack", Use.StateOnly }, { "BusinessListed", Use.StateOnly }, { "BusinessSaleCancelled", Use.StateOnly }, { "BusinessSold", Use.StateOnly }, { "ManagerHired", Use.StateOnly }, { "ManagerLeft", Use.StateOnly }, { "ManagerReported", Use.StateOnly }, { "InvoiceIssued", Use.StateOnly }, { "InvoicePaid", Use.StateOnly }, { "InvoiceOverdue", Use.StateOnly }, { "SupplyStopped", Use.StateOnly }, { "KhataGranted", Use.StateOnly }, { "KhataWrittenOff", Use.StateOnly }, { "RivalOpened", Use.Alert }, { "RivalClosed", Use.Away }, { "RivalPriceCut", Use.Alert }, { "SchoolStarted", Use.Motion }, { "SchoolOpened", Use.Away }, { "SecondarySchoolOpened", Use.Away }, { "StationOpened", Use.Away }, { "RiverTurned", Use.Away }, { "PupilFinishedSecondary", Use.Away }, { "AdultClassStarted", Use.Motion }, { "CitizenLiterate", Use.Away }, { "CodexCardFound", Use.Motion }, { "MilestoneReached", Use.Motion }, { "GodownBought", Use.Motion }, { "WarehouseRented", Use.Motion }, { "ColdStoreRented", Use.Motion }, { "GodownLet", Use.Away }, { "GodownNotLet", Use.Alert },
             // Spec 029 (the Chronicle).
             { "ChronicleWritten", Use.StateOnly }, { "AlmanacWritten", Use.StateOnly }, { "StoryStepped", Use.Away }, { "LoanCleared", Use.StateOnly }, { "FireRepaired", Use.StateOnly },
             // Spec 023 (the Township).
             { "RoadPetitioned", Use.StateOnly }, { "RoadBuilt", Use.Away }, { "HighwayOpened", Use.Away }, { "YourBondPaid", Use.Away }, { "RoadSanctioned", Use.Away }, { "RoadPaved", Use.Away }, { "RoadRenewed", Use.Away }, { "RoadWorn", Use.Away },
             { "ClinicStarted", Use.Motion }, { "ClinicBuilt", Use.Away }, { "QuartersStarted", Use.Motion }, { "QuartersBuilt", Use.Away }, { "DoctorComing", Use.StateOnly },
-            { "GateGoalMet", Use.StateOnly }, { "CohortJoined", Use.StateOnly }, { "ReputationRead", Use.StateOnly }, { "PetitionRaised", Use.StateOnly }, { "EventRaised", Use.Alert }, { "EventAnswered", Use.StateOnly }, { "EventDefaulted", Use.Away }, { "DisasterWarned", Use.Alert }, { "DisasterPassed", Use.Away }, { "FireStruck", Use.StateOnly }, { "EpidemicBegan", Use.StateOnly }, { "EpidemicEnded", Use.Away }, { "RegionalGrantPaid", Use.Away }, { "InsuranceStarted", Use.StateOnly }, { "InsuranceLapsed", Use.Away }, { "PremiumCharged", Use.StateOnly }, { "ClaimPaid", Use.Away }, { "CropNotInsured", Use.Away }, { "ContractOffered", Use.Away }, { "ContractAccepted", Use.StateOnly }, { "ContractFilled", Use.StateOnly }, { "ContractSettled", Use.Away }, { "PetitionEnded", Use.StateOnly }, { "ApprovalMoved", Use.StateOnly }, { "FestivalScheduled", Use.StateOnly }, { "FestivalHeld", Use.Away }, { "CohortHouseholdLeft", Use.Away },
+            { "GateGoalMet", Use.StateOnly }, { "TownGoalMet", Use.StateOnly }, { "CohortJoined", Use.StateOnly }, { "ReputationRead", Use.StateOnly }, { "PetitionRaised", Use.StateOnly }, { "EventRaised", Use.Alert }, { "EventAnswered", Use.StateOnly }, { "EventDefaulted", Use.Away }, { "DisasterWarned", Use.Alert }, { "DisasterPassed", Use.Away }, { "FireStruck", Use.StateOnly }, { "EpidemicBegan", Use.StateOnly }, { "EpidemicEnded", Use.Away }, { "RegionalGrantPaid", Use.Away }, { "InsuranceStarted", Use.StateOnly }, { "InsuranceLapsed", Use.Away }, { "PremiumCharged", Use.StateOnly }, { "ClaimPaid", Use.Away }, { "CropNotInsured", Use.Away }, { "ContractOffered", Use.Away }, { "ContractAccepted", Use.StateOnly }, { "ContractFilled", Use.StateOnly }, { "ContractSettled", Use.Away }, { "PetitionEnded", Use.StateOnly }, { "ApprovalMoved", Use.StateOnly }, { "FestivalScheduled", Use.StateOnly }, { "FestivalHeld", Use.Away }, { "CohortHouseholdLeft", Use.Away },
             { "DoctorArrived", Use.Away }, { "DoctorUnpaid", Use.Away }, { "DoctorLeft", Use.Away },
             { "HouseUpgradeStarted", Use.Motion }, { "HouseLayoutSet", Use.Away }, { "HouseholdMovedOut", Use.Away }, { "HouseholdMovedBack", Use.Away }, { "HouseUpgraded", Use.Away }, { "HomeUpgradeStarted", Use.Motion }, { "FounderMarried", Use.Motion }, { "MatchOffered", Use.Away }, { "HomeUpgraded", Use.Away }, { "CivicBuilt", Use.Away }, { "UtilityBuilt", Use.Away }, { "GridConnected", Use.Away }, { "BuildStarted", Use.StateOnly }, { "BuildHeld", Use.Away }, { "BuildFinished", Use.StateOnly }, { "LaneBuilt", Use.StateOnly }, { "RingOpened", Use.StateOnly }, { "PostAdvertised", Use.StateOnly }, { "PostFilled", Use.Away }, { "PostUnpaid", Use.Away }, { "PostVacated", Use.Away },
             // Spec 021 (the town treasury).

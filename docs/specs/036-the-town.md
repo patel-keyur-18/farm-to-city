@@ -12,7 +12,7 @@
 
 ## 1. Goal
 
-The player's township earns the Town: a secondary school stands, most people who want work find it in the town, the council's books close in surplus with every service paid, and 500 people live there. On the way the town gets a plan: fields stay fields, homes go where the council has drawn them, and industry sits apart, downstream and downwind, on plots that have a road, power and water. Then the map grows, the industrial estate opens and the town's first council election is called.
+The player's township earns the Town: a secondary school stands, most people who want work find it in the town, the council's books close in surplus with every service paid, and 350 people live there. On the way the town gets a plan: fields stay fields, homes go where the council has drawn them, and industry sits apart, downstream and downwind, on plots that have a road, power and water. Then the map grows, the industrial estate opens and the town's first council election is called.
 
 **Lesson:** a town is planned, not just built; turning a field into houses has a price and a public record; industry belongs where its smoke and effluent harm least; education past primary school and jobs at home are what make a township a town.
 
@@ -128,7 +128,7 @@ From the Township, every parcel has one **use**:
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | When | From the Township; one of the Town's goals | |
-| Where | A new public plot on today's map near the centre (it must stand before the ring opens), placed in Preview 1 | |
+| Where | The map's `spare_plot` at (24, 11), tile 308 (G11, ADR 0262) | |
 | Build | The district builds it for **2,40,000**; the council's share is **40%: 96,000**, by `CommissionWorks` from the treasury with spec 023 §3.7's budget guard, **or** your gift in its place (Gifts to the village, outside farm profit) | 96 h |
 | Teachers | The district's, paid by the district: one per 30 pupils, **at least 2** | |
 | Upkeep | Education department | 4,000 a season |
@@ -141,7 +141,7 @@ From the Township, every parcel has one **use**:
 
 ### 3.7 Jobs in town (G6, US-104; built in Sprint 44 with US-164, spec 041 G13)
 
-Spec 014's employment rate becomes **Jobs in town**:
+Spec 014's employment rate becomes **Jobs in town**. The Town gate asks for a number of town jobs (35, ADR 0267); the share below is what the Town sheet and the election report card show:
 
 `Jobs in town = town jobs ÷ the labour force` (rounded down to a whole per cent for display).
 
@@ -156,14 +156,14 @@ Spec 014's employment rate becomes **Jobs in town**:
 
 | Goal | Gate |
 | --- | --- |
-| Population | **500** residents: every citizen (your people, the family, builders' tenants) and the old village's cohort |
+| Population | **350** residents (ADR 0266): every citizen (your people, the family, builders' tenants) and the old village's cohort |
 | The secondary school | Built and open, at least one teacher |
-| Jobs in town | **85%** or more (§3.7) |
+| Jobs in town | **35** town jobs (§3.7), counted only once the population goal is met (ADR 0265, ADR 0267) |
 | A budget surplus | The treasury closed **2 seasons in a row with a surplus** and **every department paid in full** (no unpaid line, spec 021 §3.5), counted after debt payments once bonds exist (spec 040) |
 
 - **Checked** at each close and when a goal changes (the school opening, a household forming or leaving, a job filled or lost). **Unlocks once:** `EraUnlocked(town)`; goals never un-meet after the unlock.
 - **Progress:** *Becoming a Town* (Menu → Letter), the *Becoming a Township* sheet made general: a row each, "n of target", with a *Why?* naming the next step; a last line names the quickest order (the school and jobs first, homes upward alongside).
-- **Target (ADR 0226 §4):** the competent bot at a median of **day 150–180**, the saver about **30 weeks** (day 200–220); every order of the goals reachable, never stuck (§9). A miss comes to the owner with its numbers.
+- **Target (ADR 0269):** the competent bot and the saver at a median of about **day 260** (measured 265 and 262); every order of the goals reachable, never stuck (§9). A miss comes to the owner with its numbers.
 
 ### 3.9 The Town unlock (G7, US-104)
 
@@ -172,7 +172,7 @@ At `EraUnlocked(town)`, in order:
 1. **The Town ring opens** (§3.1): its acres buyable and simulated; the camera may pan to them.
 2. **The district opens the industrial estate** (§3.5).
 3. **The first election is announced** for **the close one full season after the unlock** (4–8 days), with a countdown on the Town sheet; never held or applied while you're away (ADR 0227). Spec 041 runs it; until spec 041 is built, the date is stored and nothing happens on it.
-4. **Your title becomes Mayor** while you hold the chair (the HUD's town pill and the Town sheet); in opposition it reads Founder (spec 041).
+4. **Your title becomes Mayor** while you hold the chair (the Town sheet's heading, the Founder sheet's subtitle and the council hall's *The chair* row; as built a Council button in the bottom row stands where the HUD pill's line was planned, ADR 0268); in opposition it reads Founder (spec 041).
 5. **The `town` letter chapter** in Dadi's voice (its text previewed first) and the celebration listing what opens, read from content (`unlockEra: "town"`).
 6. **A Codex card** *A town council* and a Chronicle entry.
 
@@ -196,7 +196,7 @@ Nothing is torn down or moved; no tax, rent or grant changes at the unlock (spec
 | `town.json` | `secondary.cost`, `share`, `buildHours`, `upkeep` | long, Fixed, int, long | 2,40,000; 0.40; 96; 4,000 | | §3.6 |
 | `town.json` | `secondary.reach`, `capacity`, `pupilsPerTeacher`, `minTeachers`, `years`, `ageMin`, `ageMax` | | 3,000 m; 120; 30; 2; 4; 14; 17 | | §3.6 |
 | `town.json` | `secondary.outsideBoost`, `landValue` | Fixed | 0.20; 0.06 | | §3.6 |
-| `town.json` | `gate.population`, `gate.jobs`, `gate.surplusCloses` | int, Fixed, int | 500; 0.85; 2 | | §3.8 |
+| `town.json` | `gate.population`, `gate.jobs`, `gate.surplusCloses` | int, int, int | 350; 35; 2 | | §3.8 |
 | `town.json` | `election.firstAfterSeasons` | int | 1 | 1–2 | §3.9 |
 | `businesses.json` | `use`, `needs` per kind | string, [string] | per §3.2, §3.4 | | |
 | `eras.json` | `town` | era | `{ "townGate": true }` | | |
@@ -253,9 +253,9 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 |   Fee 4,960 (4% of land value), added to its book value  |
 +--------------------------------------------------------+
 +-- Becoming a Town -------------------------------------+
-| Population          412 of 500   (?)  homes upward, builders |
+| Population          287 of 350   (?)  homes upward, builders |
 | Secondary school    being built, ready Thu 14:00  (?)  |
-| Jobs in town        72% of 85%   (?)  a rice mill: 6-20 jobs   |
+| Jobs in town        22 of 35 jobs (?)  a rice mill: 6-20 jobs   |
 | Budget surplus      1 of 2 closes, all paid  (?)       |
 | Quickest: the school and jobs first, homes alongside   |
 +--------------------------------------------------------+
@@ -281,9 +281,9 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 | AC-12 | Given the secondary school's share paid, when 96 h pass, then it opens with at least 2 district teachers; pupils aged 14–17 who finished primary enrol up to 120 by distance then id; after 4 seasons each holds Secondary | `SecondarySchoolTests.Build`, `SecondarySchoolTests.Pupils`, `SecondarySchoolTests.Finish` |
 | AC-13 | Given a citizen with Secondary, then outside pay is 20% over a literate citizen's and land value within 3,000 m gains 0.06 | `SecondarySchoolTests.Effects` |
 | AC-14 | Given households of yours, builders' tenants, the family with a member *At home*, and the cohort, then *Jobs in town* counts town jobs over adults 18–59 less *At home* and pupils, leaves the cohort out, and outside work isn't a job | `JobsInTownTests.Counts` |
-| AC-15 | Given every goal met, when the close runs, then `EraUnlocked(town)` fires once, the ring opens, the estate opens, the first election is set one season later, the title reads Mayor, the letter and celebration list what opens from content; nothing moves or changes price | `TownTests.Unlock`, `TownTests.UnlockOrder` |
-| AC-16 | Given a surplus at one close and an unpaid department at the next, then the surplus goal is not met; two closes in surplus with all paid meet it | `TownTests.Surplus` |
-| AC-17 | Given `TownBot` and its saver on 200 seeds, then the Town at a median of day 150–180 and about 200–220, every order of the goals reachable, never stuck | `GateTests.Town` (category Balance) |
+| AC-15 | Given every goal met, when the close runs, then `EraUnlocked(town)` fires once, the ring opens, the estate opens, the first election is set one season later, the title reads Mayor, the letter and celebration list what opens from content; nothing moves or changes price | `TownGateTests.Unlock` |
+| AC-16 | Given a surplus at one close and an unpaid department at the next, then the surplus goal is not met; two closes in surplus with all paid meet it | `TownGateTests.Surplus` |
+| AC-17 | Given `TownBot` and its saver on 200 seeds, then the Town at a median of day 230–290 for each, every order of the goals reachable, never stuck | `GateTests.TownGate` (category Balance) |
 | AC-18 | Given every sheet and card of this spec at 80, 100 and 125% text, then none clips, and every number has a *Why?* | `SheetLayoutCheck`, `WhyTests.EveryNumberHasWhy` |
 | AC-19 | Given the most crowded view after the Town ring opens, then the render statistics grow by at most 10% against the last reading | `RenderStats` (US-101), recorded |
 
@@ -291,10 +291,10 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 
 | Metric | Expected | Tolerance |
 | --- | --- | --- |
-| The Town's pace (competent, with credit) | median day 150–180 | a miss to the owner with numbers |
-| The saver | about day 200–220 | as above |
-| *Jobs in town* at the Township unlock | 40–60%, rising with the Township's employers (spec 038) | reachable by 85% without the food plant |
-| Population at the gate's other goals | 500 reached by builders and floors (spec 037), not only your households | |
+| The Town's pace (competent, with credit) | median about day 260 (230–290) | a miss to the owner with numbers |
+| The saver | the same | as above |
+| Town jobs at the gate | 35, reachable with the construction firm, the rice mill and a few shops (ADR 0267) | every bot run reaches it |
+| Population at the gate's other goals | 350 reached by builders and floors (spec 037), not only your households (ADR 0266) | |
 | Land-use fees | a visible but minor treasury income (about 5–10%); measured at 4%: 8–11%, median 10% (12 seeds, 16 closes, ADR 0234) | never a money loop (US-331: no route back to your wallet) |
 | The secondary school's share | affordable by a default treasury within 2 seasons of saving, or a gift | |
 | A town left alone | still grows (inside the plan, then floors); still solvent | spec 024 AC-7 |
@@ -311,6 +311,25 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 | G5 The secondary school | A: built like the clinic, 2,40,000 with a 40% council share (or your gift), 96 h, district teachers (at least 2), 4,000 upkeep, 3,000 m, 120 pupils aged 14–17, secondary after 4 seasons: +20% outside pay, scholarships, land value +0.06 |
 | G6 Who counts in *Jobs in town* | A: citizens and the family, not the cohort; the labour force less *At home* and pupils; town jobs as §3.7 |
 | G7 The unlock | A: the ring, the estate, the first election at the close one season later, the Mayor's title in the chair, the letter, celebration, Codex and Chronicle; nothing torn down, no price change |
+
+**US-313 plan check (owner, 2026-12-21, ADR 0262, one per message, A each):**
+
+| Gap | Decision |
+| --- | --- |
+| G8 Secondary pay | A: +20% on top of the literate pay (4,500 → 4,950 → 5,940) |
+| G9 Pupils too old to finish | A: as primary: they attend free, the sheet says "too old to finish", only those who can finish 4 seasons before 18 get *Secondary* |
+| G10 Who finished primary | A: anyone who can read (`Literate`), so an adult-class graduate aged 14–17 enrols |
+| G11 The plot | A: the map's `spare_plot` (24, 11), tile 308; no map or save change; the Editor checks the generator's smoke on it |
+| G12 The Education need | A: unchanged (already met by the primary school for any household with someone under 18); §3.6's "Education need met for its teenagers" gets no code |
+| G13 The old village's teenagers | A: `cohort.teenShare` 0.05 (7 of 150) take places and count for teachers, no certificate |
+
+**US-104 plan check (owner, 2026-12-21, ADR 0264, one per message):**
+
+| Gap | Decision |
+| --- | --- |
+| G14 The budget surplus | A: the credit rating's test: regular income (never gifts, the start-up grant or borrowed money) above what the departments needed plus debt payments, nothing unpaid; works don't count against it; two closes in a row (`SurplusRun`) |
+| G15 Do goals latch | A: yes, as the Township's do; the Town unlocks when the last is met |
+| G16 Where the Mayor title shows | A + B: on the Town sheet's heading, the Founder sheet's subtitle, the council hall's sheet **and** the HUD pill's third line (as built a Council button, ADR 0268); "Founder" in opposition; a *Why?* on it |
 
 **Sprint 41 plan check (owner, 2026-12-11, ADR 0232):** the `town` era from US-302 (developer panel only); the plan by whole parcels; the estate's wall, gate and plot signs drawn by US-302, the bus stand and truck stop by spec 039.
 

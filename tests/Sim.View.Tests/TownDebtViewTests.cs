@@ -85,7 +85,7 @@ namespace Sim.View.Tests
                 sim.State.Treasury.Reports.Add(new TreasuryReport { Period = i, Balances = new List<KeyValuePair<Account, long>> { new KeyValuePair<Account, long>(Account.GrantUntied, -40_000_00) }, Rows = new List<DepartmentRow>() });
             sim.State.Treasury.Ledger.Post(Now(sim), sim.Period, "test", "test", new Posting(Account.Cash, 100_000_00), new Posting(Account.GiftsFromFounder, -100_000_00));
             SheetVm plot = Plot(sim);
-            LineVm part = plot.Lines.Single(l => l.Label == "Borrow what the limit allows");
+            LineVm part = plot.Lines.Single(l => l.Label == "Borrow up to the limit");
             Assert.That(part.Note, Does.StartWith("borrow ").And.Contain("the town adds"));
             ConfirmCardVm card = ConfirmCards.For(ViewKit2.Context(sim), part.Action.Create(Now(sim)));
             Assert.That(card.Rows.Select(r => r.Label), Does.Contain("The town adds, from its own money"));
@@ -95,7 +95,7 @@ namespace Sim.View.Tests
             rich.State.Treasury.Reports.Clear();
             for (int i = 0; i < 4; i++)
                 rich.State.Treasury.Reports.Add(new TreasuryReport { Period = i, Balances = new List<KeyValuePair<Account, long>> { new KeyValuePair<Account, long>(Account.GrantUntied, -400_000_00) }, Rows = new List<DepartmentRow>() });
-            Assert.That(Plot(rich).Lines.Select(l => l.Label), Has.None.EqualTo("Borrow what the limit allows"), "the whole fits: no part row");
+            Assert.That(Plot(rich).Lines.Select(l => l.Label), Has.None.EqualTo("Borrow up to the limit"), "the whole fits: no part row");
         }
 
         [Test]

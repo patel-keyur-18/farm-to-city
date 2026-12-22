@@ -39,6 +39,7 @@
     { "id": "doctor", "department": "health", "kind": "wage", "amount": "doctorAllowance", "requires": "clinic" },
     { "id": "clinic", "department": "health", "kind": "upkeep", "amount": 1500, "requires": "clinicOpen" },
     { "id": "school", "department": "education", "kind": "upkeep", "amount": "schoolUpkeep", "requires": "school" },
+    { "id": "secondary", "department": "education", "kind": "upkeep", "amount": 4000, "requires": "secondary" },
     { "id": "road", "department": "roads", "kind": "upkeep", "amount": 1500, "requires": "road" },
     { "id": "road_village_lane", "department": "roads", "kind": "upkeep", "amount": "roadUpkeep", "requires": "roadPaved", "road": "village_lane" },
     { "id": "road_farm_road", "department": "roads", "kind": "upkeep", "amount": "roadUpkeep", "requires": "roadPaved", "road": "farm_road" },
@@ -62,7 +63,11 @@
     { "id": "generatorFuel", "department": "utilities", "kind": "upkeep", "amount": 8000, "requires": "utility", "utility": "generator" },
     { "id": "grid", "department": "utilities", "kind": "upkeep", "amount": 1500, "requires": "utility", "utility": "grid" },
     { "id": "drains", "department": "utilities", "kind": "upkeep", "amount": 2000, "requires": "utility", "utility": "drains" },
-    { "id": "collection", "department": "utilities", "kind": "upkeep", "amount": 6000, "requires": "utility", "utility": "collection" }
+    { "id": "collection", "department": "utilities", "kind": "upkeep", "amount": 6000, "requires": "utility", "utility": "collection" },
+    { "id": "police", "department": "safety", "kind": "upkeep", "amount": 6000, "requires": "police" },
+    { "id": "fire", "department": "safety", "kind": "upkeep", "amount": 5000, "requires": "fire" },
+    { "id": "treatment", "department": "utilities", "kind": "upkeep", "amount": 5000, "requires": "utility", "utility": "treatment" },
+    { "id": "sewage", "department": "utilities", "kind": "upkeep", "amount": 4000, "requires": "utility", "utility": "sewage" }
   ],
   "borrowing": {
     "era": "town", "loanMinWork": 100000, "bondMinWork": 300000, "lot": 10000, "lotMaxShare": 0.25, "lotSale": 0.95, "grantWaitSeasons": 4,
@@ -84,6 +89,11 @@
     { "id": "grid_connection", "cost": 240000, "lifeSeasons": 100 },
     { "id": "drains", "cost": 120000, "lifeSeasons": 100 },
     { "id": "collection_post", "cost": 60000, "lifeSeasons": 80 },
+    { "id": "secondary_school", "cost": 96000, "lifeSeasons": 100 },
+    { "id": "police_station", "cost": 160000, "lifeSeasons": 100 },
+    { "id": "fire_station", "cost": 120000, "lifeSeasons": 100 },
+    { "id": "water_treatment", "cost": 300000, "lifeSeasons": 100 },
+    { "id": "sewage_plant", "cost": 240000, "lifeSeasons": 100 },
     { "id": "highway_junction", "cost": 360000, "lifeSeasons": 100 },
     { "id": "lane_w1", "cost": 20000, "lifeSeasons": 80 },
     { "id": "lane_w2", "cost": 20000, "lifeSeasons": 80 },

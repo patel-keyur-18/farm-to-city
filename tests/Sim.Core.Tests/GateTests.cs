@@ -347,6 +347,69 @@ namespace Sim.Core.Tests
             }
         }
 
+        // Spec 043 §9 (US-314, ADR 0270) and spec 042 AC-12 (US-315): a town that builds the stations and the treatment and sewage plants pays their upkeeps, its
+        // treasury stays sound and its river never turns foul once the sewage plant works (FTC_SEEDS, default 4; 200 at the sprint's end). Printed beside the same runs without.
+        [Test]
+        public void Services()
+        {
+            string env = System.Environment.GetEnvironmentVariable("FTC_SEEDS");
+            int seeds = env == null ? 4 : int.Parse(env);
+            var rows = new (bool Open, long Cash, long Unpaid, int Broken, double Happiness, double Approval, int River, int Foul)[seeds * 2];
+            SimConfig config = LiveTownship(); // loaded once: a load flips a shared test flag, so never from the parallel loop
+            Runs.Each(seeds * 2, k =>
+            {
+                bool stations = k % 2 == 0;
+                int broken = 0, foul = 0;
+                long unpaid = 0;
+                Simulation last = null;
+                Economy.RunBot(config, new TownBot(false, stations), 90, (ulong)(k / 2 + 1), sim =>
+                {
+                    last = sim;
+                    var tr = sim.State.Treasury;
+                    if (tr == null || !tr.Opened) return;
+                    if (tr.Cash < 0 || tr.Ledger.Reconcile() != null) broken++;
+                    if (Sim.Core.Town.UtilityRules.Built(sim, Sim.Core.Definitions.UtilityDef.Sewage) && Sim.Core.Town.RiverRules.StateNow(sim) == Sim.Core.Town.RiverRules.Foul) foul++;
+                    foreach (Sim.Core.Events.SimEvent e in sim.PendingEvents)
+                        if (e is Sim.Core.Events.DepartmentUnpaid u && Sim.Core.Town.StationRules.IsOpen(sim, Sim.Core.Town.StationRules.Police)) unpaid += u.Amount;
+                });
+                bool open = Sim.Core.Town.StationRules.IsOpen(last, Sim.Core.Town.StationRules.Police) && Sim.Core.Town.StationRules.IsOpen(last, Sim.Core.Town.StationRules.Fire)
+                    && Sim.Core.Town.UtilityRules.Built(last, Sim.Core.Definitions.UtilityDef.Treatment) && Sim.Core.Town.UtilityRules.Built(last, Sim.Core.Definitions.UtilityDef.Sewage);
+                var life = Sim.Core.Town.TownLifeRules.State(last);
+                rows[k] = (open, last.State.Treasury.Cash / 100, unpaid / 100, broken, Sim.Core.People.HappinessRules.Town(last).RoundToLong(), life.Approval.RoundToLong(), Sim.Core.Town.RiverRules.Known(last) ? Sim.Core.Town.RiverRules.State(last).Quality : 100, foul);
+            });
+            for (int k = 0; k < rows.Length; k++)
+                TestContext.Out.WriteLine("seed " + (k / 2 + 1) + (k % 2 == 0 ? " with" : " without") + ": stations open " + rows[k].Open + ", treasury " + rows[k].Cash + ", unpaid " + rows[k].Unpaid
+                    + ", happiness " + rows[k].Happiness + ", approval " + rows[k].Approval + ", river " + rows[k].River);
+            for (int k = 0; k < rows.Length; k += 2)
+            {
+                Assert.That(rows[k].Open, Is.True, "both stations and both plants get built");
+                Assert.That(rows[k].Foul, Is.Zero, "never foul with the sewage plant");
+                Assert.That(rows[k].Broken, Is.Zero, "the treasury never goes below zero and reconciles");
+                Assert.That(rows[k].Unpaid, Is.Zero, "no department goes unpaid with the stations open");
+                Assert.That(rows[k].Happiness, Is.GreaterThanOrEqualTo(rows[k + 1].Happiness - 3.0), "the size term does not push happiness down");
+                Assert.That(rows[k].Approval, Is.GreaterThanOrEqualTo(rows[k + 1].Approval - 10.0), "nor approval");
+            }
+        }
+
+        // Spec 036 §3.8, AC-17 (US-104, ADR 0267): the Town is reachable and never stuck, for the competent bot and the cautious saver (FTC_SEEDS, default 8; 200
+        // at the sprint's end); the day each goal was met is printed. Pace: a median of about day 260 (ADR 0269).
+        [Test]
+        public void TownGate()
+        {
+            string env = System.Environment.GetEnvironmentVariable("FTC_SEEDS");
+            int seeds = env == null ? 8 : int.Parse(env);
+            foreach (bool saver in new[] { false, true })
+            {
+                Gate.TownUnlockResult r = Gate.TownUnlock(LiveTownship(), () => new TownBot(saver), seeds);
+                double median = r.Town.OrderBy(d => d).ElementAt(r.Town.Count / 2);
+                TestContext.Out.WriteLine(r.Bot + ": median Town day " + median.ToString("0") + "; Township day " + Days(r.Township) + "; Town " + Days(r.Town) + "; people " + Days(r.Population) + "; school " + Days(r.School) + "; jobs " + Days(r.Jobs) + "; surplus " + Days(r.Surplus)
+                    + "; residents at the end " + string.Join(" ", r.Residents) + "; jobs held " + string.Join(" ", r.JobsHeld) + "; surplus run " + string.Join(" ", r.SurplusRun) + "; broken " + r.Broken);
+                Assert.That(r.Broken, Is.Zero, r.Bot + ": the treasury never goes below zero and its books reconcile");
+                Assert.That(r.Town.Count(double.IsNaN), Is.Zero, r.Bot + ": every run gets there");
+                Assert.That(median, Is.InRange(230.0, 290.0), r.Bot + ": the Town's day");
+            }
+        }
+
         // US-263 item 8 (spec 022 §9, decided with the numbers): can a default Township carry each policy on its own? The Township bot enacts one policy as
         // soon as it can; the treasury never goes below zero, every book reconciles, and the median town ends two years on still holding cash, though a policy
         // may be paused at a close it can't pay (that is the rule, not a failure: a policy is paid in full or paused, ADR 0118). Printed: the treasury and the
@@ -378,7 +441,7 @@ namespace Sim.Core.Tests
             {
                 var worth = new double[16];
                 var extra = new int[16]; // parcels beyond the inherited six that the bot ended up owning or sold to builders: a stress bot that does nothing proves nothing
-                System.Threading.Tasks.Parallel.For(0, 16, i =>
+                Runs.Each(16, i =>
                 {
                     var bot = new TownshipBot(false) { Land = use };
                     Economy.Run run = Economy.RunBot(config, bot, 60, (ulong)(i + 1), null);
@@ -410,7 +473,7 @@ namespace Sim.Core.Tests
             {
                 var worth = new double[16];
                 var payout = new double[16]; // claims received ÷ premiums paid (spec 027 §9: 0.7 to 0.95, measured for `eventPart`)
-                System.Threading.Tasks.Parallel.For(0, 16, i =>
+                Runs.Each(16, i =>
                 {
                     var bot = new TownshipBot(false) { Risk = use };
                     var prem = new long[3]; var claim = new long[3]; // crop, property, business
@@ -448,7 +511,7 @@ namespace Sim.Core.Tests
             SimConfig config = LiveTownship();
             const int Seeds = 48;
             var prem = new long[Seeds, 3]; var claim = new long[Seeds, 3];
-            System.Threading.Tasks.Parallel.For(0, Seeds, i =>
+            Runs.Each(Seeds, i =>
             {
                 Economy.RunBot(config, new TownshipBot(false) { Risk = TownshipBot.RiskUse.Insure }, 60, (ulong)(i + 1), sim =>
                 {
@@ -650,7 +713,7 @@ namespace Sim.Core.Tests
         {
             var config = LiveWith(Gate.ShopsInHamlet);
             var counts = new System.Collections.Concurrent.ConcurrentBag<int[]>();
-            System.Threading.Tasks.Parallel.For(0, 8, i =>
+            Runs.Each(8, i =>
             {
                 var opened = new int[4];
                 Economy.RunBot(config, new FarmerBot(), 12, (ulong)(i + 1), sim =>

@@ -4062,6 +4062,14 @@
    "h": 576,
    "pivotX": 0.50001,
    "pivotY": 0.47288,
+   "name": "place_fire_plot",
+   "ppu": 1056
+  },
+  {
+   "w": 940,
+   "h": 576,
+   "pivotX": 0.50001,
+   "pivotY": 0.47288,
    "name": "place_generator_plot",
    "ppu": 1056
   },
@@ -4094,6 +4102,14 @@
    "h": 576,
    "pivotX": 0.50001,
    "pivotY": 0.47288,
+   "name": "place_police_plot",
+   "ppu": 1056
+  },
+  {
+   "w": 940,
+   "h": 576,
+   "pivotX": 0.50001,
+   "pivotY": 0.47288,
    "name": "place_quarters_plot",
    "ppu": 1056
   },
@@ -4110,7 +4126,31 @@
    "h": 576,
    "pivotX": 0.50001,
    "pivotY": 0.47288,
+   "name": "place_secondary_plot",
+   "ppu": 1056
+  },
+  {
+   "w": 940,
+   "h": 576,
+   "pivotX": 0.50001,
+   "pivotY": 0.47288,
+   "name": "place_sewage_plot",
+   "ppu": 1056
+  },
+  {
+   "w": 940,
+   "h": 576,
+   "pivotX": 0.50001,
+   "pivotY": 0.47288,
    "name": "place_tower_plot",
+   "ppu": 1056
+  },
+  {
+   "w": 940,
+   "h": 576,
+   "pivotX": 0.50001,
+   "pivotY": 0.47288,
+   "name": "place_treatment_plot",
    "ppu": 1056
   },
   {
@@ -5011,6 +5051,22 @@
   },
   {
    "w": 854,
+   "h": 636,
+   "pivotX": 0.50359,
+   "pivotY": 0.39094,
+   "name": "village_fire_building_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 866,
+   "pivotX": 0.50359,
+   "pivotY": 0.28559,
+   "name": "village_fire_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
    "h": 838,
    "pivotX": 0.50359,
    "pivotY": 0.29625,
@@ -5114,6 +5170,22 @@
    "ppu": 1056
   },
   {
+   "w": 854,
+   "h": 634,
+   "pivotX": 0.50359,
+   "pivotY": 0.3919,
+   "name": "village_police_building_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 866,
+   "pivotX": 0.50359,
+   "pivotY": 0.28559,
+   "name": "village_police_e",
+   "ppu": 1056
+  },
+  {
    "w": 798,
    "h": 482,
    "pivotX": 0.49999,
@@ -5154,6 +5226,38 @@
    "ppu": 1056
   },
   {
+   "w": 854,
+   "h": 636,
+   "pivotX": 0.50359,
+   "pivotY": 0.39026,
+   "name": "village_secondary_building_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 866,
+   "pivotX": 0.50359,
+   "pivotY": 0.28559,
+   "name": "village_secondary_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 634,
+   "pivotX": 0.50359,
+   "pivotY": 0.39264,
+   "name": "village_sewage_building_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 866,
+   "pivotX": 0.50359,
+   "pivotY": 0.28559,
+   "name": "village_sewage_e",
+   "ppu": 1056
+  },
+  {
    "w": 466,
    "h": 448,
    "pivotX": 0.50213,
@@ -5175,6 +5279,22 @@
    "pivotX": 0.50359,
    "pivotY": 0.342,
    "name": "village_tower_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 634,
+   "pivotX": 0.50359,
+   "pivotY": 0.39123,
+   "name": "village_treatment_building_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 866,
+   "pivotX": 0.50359,
+   "pivotY": 0.28559,
+   "name": "village_treatment_e",
    "ppu": 1056
   },
   {

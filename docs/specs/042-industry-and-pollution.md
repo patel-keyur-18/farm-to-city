@@ -84,11 +84,12 @@ Each next step **replaces** the one before it, as the grid replaces the generato
 
 | Step | Replaces | Cost, upkeep, staff | Reach, capacity | Gives, beyond ending the penalty |
 | --- | --- | --- | --- | --- |
-| **Water treatment plant** | the water tower | 3,00,000; 5,000 a season; an operator 20,000 | the whole town, 1,500 people; needs the grid | health +0.02, land value +0.03 in the town |
-| **Sewage plant** | the drains | 2,40,000; 4,000 a season; an operator 18,000 | the whole town, 1,500 people | land value +0.03; it keeps the river clean (§3.6) |
+| **Water treatment plant** | the water tower | 3,00,000; 5,000 a season; the district's operators (ADR 0273) | the whole town, 1,500 people; needs the grid | health +0.02, land value +0.03 in the town |
+| **Sewage plant** | the drains | 2,40,000; 4,000 a season; the district's operators (ADR 0273) | the whole town, 1,500 people | land value +0.03; it keeps the river clean (§3.6) |
 | **Recycling** | waste collection | 1,20,000; 4,000 a season | the whole town, 1,000 people | Belonging +0.03; sorted waste earns the treasury 1,500 a season |
 
-- **The old step stays standing** and counts again whenever the new one is not working (its operator or the grid unpaid), so a service never falls below what the town had; while the new one works the old one counts for nothing and its upkeep stops.
+- **The plants need no old step** (ADR 0273): they can be built directly. **An old step that stands stays** and counts again whenever the new one is not working (its upkeep or the grid unpaid), so a service never falls below what the town had; while the new one works the old one counts for nothing and its upkeep stops.
+- **Short of money** (ADR 0275): a plant works while the Utilities department's condition is at least 75%, so it stops before the old step, which keeps working down to 50%. Below 50% neither works.
 - Capacity counts people as the tower's does: past it, new homes stop (water) or the penalty returns (spec 025).
 - Numbers are starting values; the economy model tunes them.
 
@@ -108,7 +109,7 @@ Each next step **replaces** the one before it, as the grid replaces the generato
 | --- | --- | --- |
 | `businesses.json` | `food_plant`: era `town`, use `industrial`, `needs` road, **grid**, water; `crew` sizes (posts, tonnes a day, building, equipment), `plant` lines (input, output, ratio, power a kg, fee), wholesale share | §3.1 |
 | `goods.json` | `chips`, `cornflakes`, `fruit_pulp`, `packed_milk` (base price, season factors, spoilage) | the economy model sets the numbers |
-| `township.json` | `smoke.sources` become `emissions.sources` (reach, smoke, noise per source; bands, caps); `utilities`: `treatment`, `sewage`, `recycling` (place, work, upkeep line, operator line, reach, capacity, what they give) | §3.3, §3.5 |
+| `township.json` | `smoke.sources` become `emissions.sources` (reach, smoke, noise per source; bands, caps); `utilities`: `treatment`, `sewage`, `recycling` (place, work, upkeep line, reach, capacity, what they give; no operator line for the plants, the district pays them, ADR 0273) | §3.3, §3.5 |
 | `township.json` | `river` (the load's weights, 10 points a close, the states, the effects) | §3.6 |
 | `treasury.json` | the lines of the three plants and the inspector; `policies.pollutionLimits` (cut 0.5, compliance 0.05, inspector 2,000, lag 1) and its line; works `water_treatment`, `sewage_plant`, `recycling_centre` | §3.4, §3.5 |
 | strings | the plant, the lines, the overlay, the policy, the river, the Codex card | previewed first |
@@ -129,7 +130,7 @@ Each next step **replaces** the one before it, as the grid replaces the generato
 | `FoundBusiness`, `EnlargeBusiness` | the existing commands with `food_plant` | not the Town; not a ready plot (no grid); one already | the plant |
 | `SetPlantLine` | business, line, on or off | none; not a plant | switches a line |
 | `EnactPolicy`, `RepealPolicy` | `PollutionLimits` | the existing rejections | the sixth policy |
-| `CommissionWorks` | `water_treatment`, `sewage_plant`, `recycling_centre` | the existing rejections; the old step not built; the grid missing (water) | the next step |
+| `CommissionWorks` | `water_treatment`, `sewage_plant`, `recycling_centre` | the existing rejections; the grid missing (water) | the next step |
 
 | Event | Payload | Emitted when | Consumers |
 | --- | --- | --- | --- |
@@ -145,12 +146,12 @@ Each next step **replaces** the one before it, as the grid replaces the generato
 | Pick the plot | the buffer rule's reach | farther from homes, less pollution | a plot far from the road costs the trucks (spec 039) | lease or sell |
 | Switch a line off | the margin of that line | none | that crop goes to the trader | any day |
 | Pollution limits | 2,000 and 5% of your plants' sales | half the smoke and noise | the Policies slot | repeal; a season's wait |
-| Build the treatment and sewage plants | 3,00,000 and 2,40,000, operators | growth past 400 people, a clean river | the grid and the budget | none |
+| Build the treatment and sewage plants | 3,00,000 and 2,40,000, upkeep | growth past 400 people, a clean river | the grid and the budget | none |
 | Recycling | 1,20,000 | Belonging, 1,500 a season back | the budget | none |
 
 ## 7. UI
 
-Previewed as artifacts that look exactly like the game before any UI code: **Preview 37** the plant (research and plan, the founding card, its sheet with the four lines, the idle state); **Preview 38** the pollution overlay, a tap on an acre, the buffer refusal, the policy's sheet; **Preview 19** the Town sheet's *River* row and the ladders' new steps. Every number has a *Why?* in words.
+Previewed as artifacts that look exactly like the game before any UI code: **Preview 37** the plant (research and plan, the founding card, its sheet with the four lines, the idle state); **Preview 38** the pollution overlay, a tap on an acre, the buffer refusal, the policy's sheet; **Preview 43** (planned as 19) the Town sheet's *River* row and the ladders' new steps. Every number has a *Why?* in words.
 
 ## 8. Acceptance criteria
 
@@ -163,11 +164,11 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | AC-5 | An acre's smoke and noise fall in three bands, are capped, and the pollution limits halve them | `EmissionTests.Bands`, `Caps`, `LimitsHalveEverySource` |
 | AC-6 | The overlay shows the worse of the two in five steps; a tap lists the sources; the buffer's refusal names one | `EmissionViewTests.Overlay`, `Tap`, `BufferReason` |
 | AC-7 | The sixth policy costs the inspector and 5% of your plants' sales and never closes a firm; a firm gone is not modelled | `PolicyTests.PollutionLimits` |
-| AC-8 | Each next step replaces the old one, the old one counts again when the new is not working, capacity lifts the growth cap | `LadderTests.Replace`, `Fallback`, `Capacity` |
-| AC-9 | Recycling gives Belonging and 1,500 a season; the plants need their operators and the grid | `LadderTests.Recycling`, `Operators` |
+| AC-8 | Each next step replaces the old one, the old one counts again when the new is not working, capacity lifts the growth cap | `LadderTests.Replace`, `Fallback`, `PlantKeepsWaterAndFire`, `Capacity` |
+| AC-9 | The treatment plant needs the grid; recycling gives Belonging and 1,500 a season (with US-330) | `LadderTests.Gates`; `LadderTests.Recycling` (US-330) |
 | AC-10 | The river moves 10 points a close toward its load; its states, the environment part, the bank acres' land value and the canal fields' yield are as §3.6 | `RiverTests.Load`, `States`, `Effects` |
 | AC-11 | An older save loads with the river clean and no plant | `MigrationTests.Schema36_Industry` |
-| AC-12 | On 200 seeds: the plant's targets; no money loop (the policy flipped each season, a line switched, a plant closed and refounded); the pace targets of every era hold; the river never goes foul in a town that built the sewage plant | `GateTests.Industry` (Balance) |
+| AC-12 | On 200 seeds: the plant's targets; no money loop (the policy flipped each season, a line switched, a plant closed and refounded); the pace targets of every era hold; the river never goes foul in a town that built the sewage plant | `GateTests.PlantTargets`, `PlantAndPolicyLoops`, `PlantFoundAndClose`, `Services` (Balance) |
 | AC-13 | Every sheet at 80, 100 and 125% text, every number with a *Why?* | `SheetLayoutCheck`, `WhyTests.EveryNumberHasWhy` |
 
 ## 9. Balancing hooks
@@ -177,7 +178,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | Food plant, hired, a season | §3.1's bands; payback 6–12 seasons | levers: the goods' prices, the fees, power a kg |
 | The grid's worth | a town that wants the plant builds it | |
 | Limits | cost to a plant 5% of sales, saving visible in land value | |
-| River | foul only in a town of 500 or more with no sewage plant and a plant running | levers: the load weights |
+| River | foul needs untreated sewage and factory effluent together, at any town size; drains or the sewage plant are the fix (ADR 0274) | levers: the load weights |
 
 ## 10. Gaps closed (owner, one per message)
 
@@ -188,6 +189,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G3 Smoke and noise (2026-12-13) | A: one rule, two effects per source (smoke: health and land value; noise: land value and a little happiness), three distance bands (1, 0.6, 0.3), caps kept and noise capped on its own, one Pollution overlay showing the worse of the two in five steps, a tap lists each source |
 | G4 Pollution limits (2026-12-13) | A: every source's smoke and noise cut to 50%; the town pays an inspector (2,000 a season); each of your polluting businesses pays 5% of its sales; no firm leaves in 4A (only yours exist) and the sheet says so |
 | G5 The ladders' next steps (2026-12-13) | A: each next step replaces the one before it (a treatment plant for the tower, a sewage plant for the drains, recycling for collection), whole-town reach, about 1,500 people, a small bonus beyond ending the penalty; the old step stays and counts again when the new one is not working |
+| G5 amended (2026-12-22, ADR 0273) | the district runs the treatment and sewage plants and pays their operators; the plants are built directly, the tower and drains a backup if built |
 | G6 The river downstream (2026-12-13) | A: a river quality number 0 to 100 moving 10 points a close toward 100 minus the load (unserved sewage, the plants' effluent, halved under limits); clean, murky and foul; it takes a part of the environment reputation, land value on bank acres and 5% of yield on canal-irrigated fields when foul |
 | G7 The food plant's prices and buying (2026-12-13, from the sprint review, ADR 0239) | A: prices about 2 times the inputs (chips 64, cornflakes 76, fruit pulp 114, packed milk 75); your own crop only up to a daily setting and never contract-held; your milk to your tea stall, your dairy, then the plant by a setting, the rest to the co-op |
 

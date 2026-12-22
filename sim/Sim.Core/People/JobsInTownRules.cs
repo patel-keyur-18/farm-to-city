@@ -48,6 +48,7 @@ namespace Sim.Core.People
             foreach (long id in x.Members)
             {
                 Citizen m = sim.State.Citizens.Citizen(id);
+                if (m == null) continue; // a member who has gone
                 if (HouseholdRules.IsChild(sim, m) || HouseholdRules.IsElder(sim, m) || SchoolRules.IsPupil(sim, m)) continue;
                 bool inFamily = sim.State.Citizens.InFamily(m);
                 if (inFamily && m.FamilyWork == FamilyWork.Home) continue; // at home: not in the labour force

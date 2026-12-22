@@ -1219,7 +1219,7 @@ namespace Tools.Balancer
             }
         }
 
-        private void Manage(Simulation sim, long t, Sim.Core.Business.Business b)
+        protected void Manage(Simulation sim, long t, Sim.Core.Business.Business b)
         {
             // The day's mix: what the shops buy, and for what keeps, what the trader takes as well when it pays (rusk does; ghee from whole milk doesn't).
             var bt = Sim.Core.Business.BusinessRules.TypeOf(sim, b);
@@ -1299,7 +1299,7 @@ namespace Tools.Balancer
         /// Nobody working (spec 015): word sent at the usual wage; a townsperson hired at once at what they ask, the most skilled;
         /// else the best migrant by what they seem, once two ask or one has waited a day.
         /// </summary>
-        private static void Hire(Simulation sim, long t, Sim.Core.Business.Business b)
+        protected static void Hire(Simulation sim, long t, Sim.Core.Business.Business b)
         {
             if (b.Status == Sim.Core.Business.BusinessStatus.Closed || HiringRules.BusinessPlace(sim, b.Id) != RejectReason.None) return;
             PeopleState p = sim.State.People;
@@ -1439,12 +1439,12 @@ namespace Tools.Balancer
         }
 
         /// <summary>The first acre of yours that can take the use and passes <paramref name="fits"/> after it, or −1.</summary>
-        public static int Find(Simulation sim, long t, Sim.Core.Town.Zone use, System.Func<int, bool> fits)
+        public static int Find(Simulation sim, long t, Sim.Core.Town.Zone use, System.Func<int, bool> fits, System.Func<int, bool> keep = null)
         {
             foreach (Sim.Core.Land.Tile tile in sim.State.Land.Tiles)
             {
                 Sim.Core.Land.Parcel p = sim.State.Land.Parcels[tile.ParcelId];
-                if (!p.Owned || p.Protected || Sim.Core.Town.ZoningRules.CanZone(sim, p.Id, use) != RejectReason.None) continue;
+                if (!p.Owned || p.Protected || (keep != null && keep(p.Id)) || Sim.Core.Town.ZoningRules.CanZone(sim, p.Id, use) != RejectReason.None) continue;
                 if (Use(sim, t, tile.Id, use) && fits(tile.Id)) return tile.Id;
             }
             return -1;

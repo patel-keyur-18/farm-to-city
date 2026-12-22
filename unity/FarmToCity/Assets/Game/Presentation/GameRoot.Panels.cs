@@ -97,6 +97,7 @@ namespace Game.Presentation
                 OnAlerts = () => OpenSheet(new SheetRequest("Alerts", 0)),
                 OnOrders = () => OpenSheet(new SheetRequest("Orders", 0)),
                 OnBusinesses = () => OpenSheet(new SheetRequest(BusinessHub.Kind, 0)),
+                OnCouncil = () => OpenSheet(Mayor.Open(Sim)),
                 OnOverlays = OnOverlaysButton,
                 OnUrgent = () => _sounds.Play("urgent"),
             };
@@ -168,7 +169,10 @@ namespace Game.Presentation
                 case "Lenders": _sheet.Show(LendersSheet.Build(_ctx), refreshOnly); break;
                 case SavingsSheet.Kind: _sheet.Show(SavingsSheet.Build(_ctx), refreshOnly); break;
                 case "Books": _sheet.Show(BooksSheet.Build(_ctx), refreshOnly); break;
-                case TreasurySheet.Kind: _sheet.Show(TreasurySheet.Build(_ctx, r.Arg), refreshOnly); break; // spec 021 §7
+                case TreasurySheet.Kind: // spec 021 §7
+                    _sheet.Show(TreasurySheet.Build(_ctx, r.Arg), refreshOnly);
+                    if (r.Id == 1 && !refreshOnly) _sheet.ScrollToHeader(_ctx.Strings.Get("river.header")); // See the river (spec 042 §3.6): the section sits low on the tab
+                    break;
                 case BuildingSheet.Kind: _sheet.Show(BuildingSheet.Build(_ctx), refreshOnly); break; // spec 025 §3.2: building materials
                 case TreasurySheet.BudgetKind: _sheet.Show(TreasurySheet.BudgetSet(_ctx, (int)r.Id), refreshOnly); break; // US-139
                 case TaxSheet.Kind: _sheet.Show(TaxSheet.Build(_ctx), refreshOnly); break; // spec 022 §7, US-140

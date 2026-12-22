@@ -107,7 +107,7 @@ namespace Sim.Core.Tests
             var tally = new ConcurrentDictionary<string, int>();
             long worst = long.MinValue;
             object gate = new object();
-            System.Threading.Tasks.Parallel.For(0, states, i =>
+            Runs.Each(states, i =>
             {
                 ulong seed = (ulong)(i + 1);
                 Simulation sim = Economy.RunBot(config, new TownshipBot(false), 28 + i % 4, seed, null).Sim;
@@ -146,7 +146,7 @@ namespace Sim.Core.Tests
             int seeds = P3Seeds;
             var worth = new double[seeds];
             var sales = new int[seeds];
-            System.Threading.Tasks.Parallel.For(0, seeds, i =>
+            Runs.Each(seeds, i =>
             {
                 Simulation sim = Economy.RunBot(config, make(), YearEight, (ulong)(i + 1), null).Sim;
                 worth[i] = RealWorth(sim);
@@ -221,7 +221,7 @@ namespace Sim.Core.Tests
             var reached = new bool[seeds]; var village = new bool[seeds];
             var hits = new long[seeds]; var hours = new long[seeds];
             var cash = new long[seeds]; var worth = new long[seeds];
-            System.Threading.Tasks.Parallel.For(0, seeds, i =>
+            Runs.Each(seeds, i =>
             {
                 try
                 {
@@ -261,7 +261,7 @@ namespace Sim.Core.Tests
             TestContext.Out.WriteLine("S26 pace: Township reached in " + days.Count + " of " + seeds + ", day 10th/median/90th " + days[days.Count / 10].ToString("0.0") + " / " + days[days.Count / 2].ToString("0.0") + " / " + days[days.Count * 9 / 10].ToString("0.0")
                 + "; businesses goal day median " + MidOf(r.Businesses.Where(d => !double.IsNaN(d))).ToString("0.0") + ", never " + r.Businesses.Count(double.IsNaN));
             var entries = new int[seeds]; var bytes = new int[seeds]; var stalls = new int[seeds]; var gone = new int[seeds]; var arcs = new int[seeds];
-            System.Threading.Tasks.Parallel.For(0, seeds, i =>
+            Runs.Each(seeds, i =>
             {
                 Simulation sim = Economy.RunBot(config, new TownshipBot(false), 60, (ulong)(i + 1), null).Sim;
                 entries[i] = sim.State.Chronicle?.Entries.Count ?? 0;
@@ -317,7 +317,7 @@ namespace Sim.Core.Tests
             SimConfig live = LiveTownship();
             const int Seasons = 24, N = 24;
             var with = new double[N]; var without = new double[N]; var hands = new int[N]; var stars = new int[N]; var hired = new int[N]; var seasonsWith = new double[N];
-            System.Threading.Tasks.Parallel.For(0, N, i =>
+            Runs.Each(N, i =>
             {
                 Simulation a = Economy.RunBot(free, new SupervisedBot(), Seasons, (ulong)(i + 1), null).Sim;
                 Simulation b = Economy.RunBot(live, new FarmerBot(), Seasons, (ulong)(i + 1), null).Sim;
@@ -340,7 +340,7 @@ namespace Sim.Core.Tests
             SimConfig live = LiveTownship();
             const int Seasons = 16, N = 24;
             var hand = new double[N]; var solo = new double[N]; var wages = new double[N];
-            System.Threading.Tasks.Parallel.For(0, N, i =>
+            Runs.Each(N, i =>
             {
                 Simulation a = Economy.RunBot(live, new FarmerBot(), Seasons, (ulong)(i + 1), null).Sim;
                 Simulation b = Economy.RunBot(live, new SoloBot(), Seasons, (ulong)(i + 1), null).Sim;
@@ -359,7 +359,7 @@ namespace Sim.Core.Tests
             SimConfig config = LiveTownship();
             const int N = 24, Seasons = 44;
             var hh = new int[2, N]; var happy = new double[2, N]; var profit = new double[N]; var cash = new double[2, N]; var worth = new double[2, N];
-            System.Threading.Tasks.Parallel.For(0, N * 2, k =>
+            Runs.Each(N * 2, k =>
             {
                 int with = k % 2, i = k / 2;
                 Simulation sim = Economy.RunBot(config, new TownshipBot(false, with == 1), Seasons, (ulong)(i + 1), null).Sim;

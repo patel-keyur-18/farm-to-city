@@ -69,7 +69,8 @@ namespace Sim.View.Tests
             Simulation sim = Situations.Township();
             ViewContext ctx = ViewKit2.Context(sim);
             Assert.That(Sim.View.Views.Letter.Page(ctx, "township", false, GuideKit.Info(sim), 0).Text, Does.StartWith("Beta, a village feeds itself"));
-            Assert.That(Sim.View.Views.Letter.List(ctx).Lines.Select(l => l.Label), Does.Contain("Your Township"), "the era's letter, titled as its sheet is");
+            Assert.That(Sim.View.Views.Letter.List(ctx).Lines.Select(l => l.Label), Does.Contain("Becoming a Town"), "the last line of the letter list is the next era's sheet");
+            Assert.That(Sim.View.Views.Letter.Page(ctx, "town", false, GuideKit.Info(sim), 0).Text, Does.StartWith("Beta, a township looks after itself; a town looks after others."));
         }
 
         // The old village: one section on the Town sheet, from the unlock, each row with a Why?.

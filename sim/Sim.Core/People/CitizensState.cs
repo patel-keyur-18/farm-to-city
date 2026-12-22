@@ -84,11 +84,14 @@ namespace Sim.Core.People
         public long BornSeason { get; internal set; }
         public long HouseholdId { get; internal set; }
 
-        /// <summary>0 none, 1 primary (§3.3), 2 an adult class (spec 018 §3.2): literate when above 0.</summary>
+        /// <summary>0 none, 1 primary (§3.3), 2 an adult class (spec 018 §3.2), 3 secondary (spec 036 §3.6): literate when above 0.</summary>
         public int Education { get; internal set; }
 
         /// <summary>Seasons at the village's school (spec 018 §3.2, schema 15): literate after <c>primaryYears</c>.</summary>
         public int SchoolYears { get; internal set; }
+
+        /// <summary>Seasons at the secondary school (spec 036 §3.6, schema 37): <c>Education</c> 3 after <c>years</c> of them.</summary>
+        public int SecondaryYears { get; internal set; }
 
         public bool Literate { get { return Education > 0; } }
 
@@ -200,6 +203,7 @@ namespace Sim.Core.People
                 h.WriteInt((int)FamilyWork);
                 h.WriteLong(Match);
             }
+            if (h.Hashing ? SecondaryYears != 0 : !(h is SaveWriter sw37 && sw37.Schema < Town.DistrictBuildState.Schema)) h.WriteInt(SecondaryYears); // schema 37; hashed once used
         }
 
         internal static Citizen ReadFrom(SaveReader r)
@@ -225,6 +229,7 @@ namespace Sim.Core.People
                 c.FamilyWork = (FamilyWork)r.ReadInt();
                 c.Match = r.ReadLong();
             }
+            if (r.Schema >= Town.DistrictBuildState.Schema) c.SecondaryYears = r.ReadInt();
             return c;
         }
     }

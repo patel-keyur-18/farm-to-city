@@ -240,7 +240,7 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 
 | Metric | Expected | Tolerance |
 | --- | --- | --- |
-| Population toward the Town gate | about half of 500 from floors (yours and builders') | spec 036's pace held (day 150–180) |
+| Population toward the Town gate | about half of 350 from floors (yours and builders') | spec 036's pace held (about day 260) |
 | Builders' acres a game year | fewer than before flats (half or less) | a left-alone town still grows |
 | Four flats payback (upgrade) | about 20 seasons | 15–25 |
 | A let shop's rent | 1.5× the two ground flats it replaces (8,250 against 5,500): a shop-house lets for 14,190 against 11,440, and adds 2 town jobs | |

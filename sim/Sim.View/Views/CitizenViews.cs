@@ -73,10 +73,11 @@ namespace Sim.View.Views
             bool pond = Sim.Core.Town.LandValueRules.PondOrWell(sim, home.TileId);
             Fixed water = UtilityRules.Water(sim, home.TileId);
             if (pond) rows.Add(Row(ctx, x.Id, "needs.water", Fixed.One, s.Get("needs.waterMet")));
-            else if (water > Fixed.Zero) rows.Add(Row(ctx, x.Id, "needs.water", Fixed.One, s.Get("needs.waterTower", "m", ctx.Fmt.Integer(CoverageRules.Metres(sim, home.TileId, UtilityRules.Def(sim, UtilityDef.Tower).Tile)))));
+            else if (water > Fixed.Zero) rows.Add(Row(ctx, x.Id, "needs.water", Fixed.One, UtilityRules.Covers(sim, UtilityDef.Tower, home.TileId)
+                ? s.Get("needs.waterTower", "m", ctx.Fmt.Integer(CoverageRules.Metres(sim, home.TileId, UtilityRules.Def(sim, UtilityDef.Tower).Tile))) : s.Get("needs.waterPlant")));
             else rows.Add(new LineVm(s.Get("needs.water"), s.Get("needs.waterNone"), "household.happiness", x.Id)
                 { Note = s.Get("needs.waterFar", "n", ctx.Fmt.Integer((d.WaterHealth * Fixed.FromInt(100)).RoundToLong()), "m", ctx.Fmt.Integer(UtilityRules.Def(sim, UtilityDef.Tower).Reach)), NoteTone = Tone.Warn });
-            if (UtilityRules.Big(sim) && UtilityRules.Protection(sim, UtilityDef.Drains, home.TileId) <= Fixed.Zero)
+            if (UtilityRules.Big(sim) && UtilityRules.Protection(sim, UtilityDef.Drains, home.TileId) <= Fixed.Zero && UtilityRules.Protection(sim, UtilityDef.Sewage, home.TileId) <= Fixed.Zero)
                 rows.Add(new LineVm(s.Get("needs.drains"), s.Get("needs.drainsNone"), "household.happiness", x.Id) { Note = s.Get("needs.drainsFar", "n", ctx.Fmt.Integer((d.DrainsHealth * Fixed.FromInt(100)).RoundToLong())), NoteTone = Tone.Warn });
         }
 
@@ -103,11 +104,25 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             string id = CivicSheet.Ids[civic];
+            if (civic == CivicDef.Watchman && StationRules.IsOpen(sim, StationRules.Police)) return PoliceNote(ctx, x);
             if (!CivicRules.Staffed(sim, civic)) return s.Get("needs." + id + "NoPost");
             Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
             if (home != null && !CivicRules.Covered(sim, civic, home.TileId))
                 return s.Get("needs.civicFar", "what", s.Get("civic." + id + ".name"), "m", ctx.Fmt.Integer(CoverageRules.Metres(sim, home.TileId, CivicRules.Def(sim, civic).Tile)), "reach", ctx.Fmt.Integer(CivicRules.Def(sim, civic).Reach));
             return CivicRules.Condition(sim) < Fixed.One ? s.Get("needs.civicSlipped", "what", s.Get("civic." + id + ".name"), "pct", ctx.Fmt.Percent(CivicRules.Condition(sim))) : s.Get("needs." + id + "Works");
+        }
+
+        /// <summary>The Safety row once the police station stands the watchman down (spec 043 §3.1).</summary>
+        private static string PoliceNote(ViewContext ctx, Household x)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            StationDef d = StationRules.Def(sim, StationRules.Police);
+            string what = s.Get("station.police.title");
+            Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            if (home != null && home.TileId >= 0 && !StationRules.Covered(sim, StationRules.Police, home.TileId))
+                return s.Get("needs.civicFar", "what", what, "m", ctx.Fmt.Integer(CoverageRules.Metres(sim, home.TileId, d.Tile)), "reach", ctx.Fmt.Integer(d.Reach));
+            return CivicRules.Condition(sim) < Fixed.One ? s.Get("needs.civicSlipped", "what", what, "pct", ctx.Fmt.Percent(CivicRules.Condition(sim))) : s.Get("needs.policeWorks");
         }
 
         /// <summary>The Health care row's words (spec 023 §3.6): the chemist alone, the clinic with no doctor, the clinic out of reach, or the clinic at work.</summary>

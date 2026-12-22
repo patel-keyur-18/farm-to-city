@@ -934,16 +934,17 @@ namespace Sim.Core.Town
                 if (b == null || b.TileId < 0) return; // sold or gone: nothing to burn
                 id = b.Id; tile = b.TileId; book = b.BookValue;
             }
-            bool tower = UtilityRules.Covers(sim, UtilityDef.Tower, tile);
+            bool tower = UtilityRules.FireWater(sim, tile);
             bool prepared = s.DisasterChoice == 1;
-            Fixed share = f.DamageShare * (tower ? f.TowerFactor : Fixed.One) * (prepared ? f.PrepareFactor : Fixed.One);
+            bool station = StationRules.IsOpen(sim, StationRules.Fire) && StationRules.Covered(sim, StationRules.Fire, tile);
+            Fixed share = StationRules.FireDamage(sim, tile, f.DamageShare) * (tower ? f.TowerFactor : Fixed.One) * (prepared ? f.PrepareFactor : Fixed.One);
             long bill = Money.MulRate(book, share);
             s.FireTarget = id;
             s.FireBill = bill;
             s.FireAt = now;
             s.FireInsured = InsuranceRules.CoversFire(sim, business, id, s.DisasterWarnedAt);
             s.Effects.Add(new EventEffect { Kind = EventEffect.Shut, Code = business ? EventEffect.ShutBusiness : EventEffect.ShutBuilding, Target = id, Until = now + f.DowntimeDays * Day, Def = d.IndexOf(EventsDef.Fire) });
-            sim.Emit(new FireStruck(now, id, bill, tower, prepared, business));
+            sim.Emit(new FireStruck(now, id, bill, tower, prepared, business, station));
             int repair = d.IndexOf(EventsDef.FireRepair);
             s.Waiting.Add(new PendingEvent { Id = s.NextId++, Def = repair, RaisedAt = now, ExpiresAt = now + d.Engine.RepairHours * Hour, Target = id, Target2 = business ? 1 : 0, Param = bill });
             sim.Emit(new EventRaised(now, s.Waiting[s.Waiting.Count - 1].Id, repair, false));

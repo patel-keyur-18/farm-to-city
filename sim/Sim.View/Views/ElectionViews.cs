@@ -230,7 +230,7 @@ namespace Sim.View.Views
             return vm;
         }
 
-        /// <summary><em>Jobs in town</em>: jobs by kind, the labour force and who is still looking (spec 036 §3.7).</summary>
+        /// <summary><em>Jobs in town</em>: jobs by kind, the labour force, who is still looking and what an employer not yet open would add (spec 036 §3.7).</summary>
         private static WhyVm JobsWhy(ViewContext ctx, long id)
         {
             JobsCount c = JobsInTownRules.Count(ctx.Sim);
@@ -242,6 +242,13 @@ namespace Sim.View.Views
             Row(vm, ctx, "why.jobs.jobs", ctx.Fmt.Integer(c.Jobs));
             Row(vm, ctx, "why.jobs.force", ctx.Fmt.Integer(c.Force));
             Row(vm, ctx, "why.jobs.looking", ctx.Fmt.Integer(System.Math.Max(0, c.Force - c.Jobs)));
+            Simulation sim = ctx.Sim;
+            if (sim.State.Businesses != null)
+                foreach (Sim.Core.Definitions.BusinessTypeDef t in Sim.Core.Business.BusinessRules.Defs(sim).Types)
+                    if (t.Crew != null && t.Era <= sim.State.Era.Current
+                        && !sim.State.Businesses.Businesses.Exists(b => b.Status != Sim.Core.Business.BusinessStatus.Closed && Sim.Core.Business.BusinessRules.TypeOf(sim, b).Id == t.Id))
+                        Row(vm, ctx, "why.jobs.would", ctx.Strings.Get("why.jobs.range", "min", ctx.Fmt.Integer(t.Crew.Sizes[0].Posts), "max", ctx.Fmt.Integer(t.Crew.Sizes[t.Crew.Sizes.Count - 1].Posts)),
+                            "name", ctx.Strings.Get(t.NameKey).ToLowerInvariant());
             Text(vm, ctx, "why.jobs.text");
             return vm;
         }

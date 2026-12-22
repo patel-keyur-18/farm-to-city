@@ -98,6 +98,8 @@ Five scores, each 0–100, read at every close from named parts (a part is 0–1
 
 `crime = clamp(crimeBase + 2 × unemployed% + inequalityScore × 3 ÷ 10, 0, 100)` read at each close, where `crimeBase` is **20**, `unemployed%` is the working-age adults of your households without a town job (the cohort counted as employed), and `inequalityScore` is from 3.6. A neutral town (10% unemployed, a ratio of 3, a score of 22) has a crime of about 47, which is the 50 the existing `safetyBase` of 0.5 stands for.
 
+**From the Town (spec 043 §3.1, ADR 0270):** `+ min(30, max(0, residents − 350) ÷ 10)` is added before the clamp: a bigger town has more crime, which the police station answers.
+
 | Rule | Behaviour | Bounds |
 | --- | --- | --- |
 | **The Safety part** | The Township's Safety part (spec 023 §3.7) becomes `1 − crimeAt(home) ÷ 100`, where `crimeAt(home) = crime − watchmanGain × 100 × effect(home)` (floor 0). With crime 50 this is today's 0.5, rising to 1.0 in reach of a staffed watchman, so a town of no change plays as before. Before the watchman's post is built the part is not counted (as today). | 0–1 |

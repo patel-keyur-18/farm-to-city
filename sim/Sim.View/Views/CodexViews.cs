@@ -216,6 +216,14 @@ namespace Sim.View.Views
                 case "longTermInvestment":
                     return e is CitizenLiterate cl && cl.How == LiterateHow.School && SchoolRules.On(sim)
                         ? new[] { (long)sim.Config.Game.School.PrimaryYears, SchoolRules.State(sim).Cost } : null;
+                case "secondarySchool": // the first pupil to finish the course: its years, and what a day's outside pay gains from it (spec 036 §3.6)
+                    if (!(e is PupilFinishedSecondary) || !SecondarySchoolRules.On(sim)) return null;
+                    long day = HouseholdRules.OutsideDayPay(sim), literate = day + Money.MulRate(day, SchoolRules.Def(sim).LiteratePremium);
+                    return new[] { (long)SecondarySchoolRules.Def(sim).Years, Money.MulRate(literate, SecondarySchoolRules.Def(sim).OutsideBoost) };
+                case "policeFire": // the first station opened: its staff and the town's upkeep (spec 043 §3.1)
+                    return e is StationOpened so && StationRules.On(sim) ? new[] { (long)StationRules.Def(sim, so.Station).Staff, StationRules.Upkeep(sim, so.Station) } : null;
+                case "riverDownstream": // the river first turned murky or foul: its quality and where it is heading (spec 042 §3.6)
+                    return e is RiverTurned rv && rv.State > 0 && RiverRules.On(sim) ? new[] { (long)RiverRules.State(sim).Quality, RiverRules.Target(RiverRules.State(sim).Sewage, RiverRules.State(sim).Effluent) } : null;
                 case "publicMoney": // the treasury opened
                     return e is TreasuryOpened to ? new[] { to.Grant } : null;
                 case "budgetPriority": // a department paid after the others' budgets, or left unpaid: the budget is the order
@@ -231,6 +239,8 @@ namespace Sim.View.Views
                     return e is TownBorrowed tb ? new[] { tb.Amount, Sim.Core.Town.TownDebtRules.Limit(sim) } : null;
                 case "creditRating": // the grade moved
                     return e is RatingChanged ? new[] { (long)Sim.Core.Town.TownDebtRules.Points(sim) } : null;
+                case "townCouncil": // the Town unlocked: its people and the seasons to the first poll (spec 036 §3.9)
+                    return e is EraUnlocked eu && eu.EraId == "town" ? new[] { (long)Sim.Core.Town.TownGateRules.Residents(sim), (long)Sim.Core.Town.ElectionRules.Def(sim).FirstAfterSeasons } : null;
                 case "mandate": // a count seen: the share and the swing (spec 041 §3.3)
                     return e is MoodSet ms && ms.Result != (int)Sim.Core.Town.PollResult.Lost ? new[] { (long)ms.Share, (long)Sim.Core.Town.ElectionRules.State(sim).Last.Swing } : null;
                 case "opposition": // a rival takes the chair: your share and the seasons before a motion (spec 041 §3.7)

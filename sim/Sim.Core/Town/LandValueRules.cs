@@ -59,6 +59,8 @@ namespace Sim.Core.Town
             if (along > Fixed.Zero) list.Add(new LandPart("surface", along, 0)); // a paved named road beside it (spec 039 §3.3)
             SchoolDef school = SchoolRules.Def(sim);
             if (school != null && SchoolRules.IsOpen(sim) && CoverageRules.Within(sim, tileId, school.Tile, school.Reach)) list.Add(new LandPart("school", d.School, 0));
+            SecondaryDef secondary = SecondarySchoolRules.Def(sim);
+            if (secondary != null && SecondarySchoolRules.IsOpen(sim) && CoverageRules.Within(sim, tileId, secondary.Tile, secondary.Reach) && secondary.LandValue > Fixed.Zero) list.Add(new LandPart("secondary", secondary.LandValue, 0));
             ClinicDef clinic = ClinicRules.Def(sim);
             if (clinic != null && ClinicRules.IsOpen(sim) && CoverageRules.Within(sim, tileId, clinic.Tile, clinic.Reach)) list.Add(new LandPart("clinic", d.Clinic, 0));
             if (CoverageRules.Within(sim, tileId, d.SquareTile, d.SquareReach)) list.Add(new LandPart("square", d.Square, 0));
@@ -77,6 +79,13 @@ namespace Sim.Core.Town
             Fixed noise = SmokeRules.NoiseLandValue(sim, tileId, out int noisy);
             if (noise > Fixed.Zero) list.Add(new LandPart("noise", Fixed.Zero - noise, noisy)); // its noise (spec 042 §3.3)
             if (UtilityRules.DrainsMissing(sim, tileId)) list.Add(new LandPart("drains", Fixed.Zero - UtilityRules.Defs(sim).DrainsLandValue, 0)); // a home with no drains (spec 025 §3.1)
+            if (sim.Config.Game.Town?.River != null)
+            {
+                if (UtilityRules.On(sim) && UtilityRules.Working(sim, UtilityDef.Treatment)) list.Add(new LandPart("treatment", sim.Config.Game.Town.TreatmentLandValue, 0));
+                if (UtilityRules.On(sim) && UtilityRules.Working(sim, UtilityDef.Sewage)) list.Add(new LandPart("sewage", sim.Config.Game.Town.SewageLandValue, 0));
+                Fixed river = RiverRules.BankLandValue(sim, tileId);
+                if (river > Fixed.Zero) list.Add(new LandPart("river", Fixed.Zero - river, 0)); // a dirty river by the acre (spec 042 §3.6)
+            }
             Fixed crime = TownLifeRules.LandValueTerm(sim, tileId);
             if (crime != Fixed.Zero) list.Add(new LandPart("crime", crime, 0)); // spec 026 §3.5: safe acres are worth more, unsafe ones less
             return list;

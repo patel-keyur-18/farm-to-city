@@ -140,6 +140,7 @@ namespace Sim.View.Views
             Row(vm, ctx, "why.soil.type", Effect(ctx, defs.Soils[t.Soil].YieldFactor), "soil", ctx.Strings.Get(defs.Soils[t.Soil].NameKey));
             Row(vm, ctx, "why.soil.fertility", Effect(ctx, LandRules.FertilityFactor(defs.Land, t.Fertility)), "n", ctx.Fmt.Decimal1(t.Fertility));
             Row(vm, ctx, "why.soil.shade", Effect(ctx, LandRules.ShadeFactor(sim, t)));
+            if (Sim.Core.Town.RiverRules.CanalFactor(sim, t.Id) < Sim.Core.Maths.Fixed.One) Row(vm, ctx, "why.soil.river", Effect(ctx, Sim.Core.Town.RiverRules.CanalFactor(sim, t.Id)));
             Row(vm, ctx, "why.soil.all", Effect(ctx, LandRules.SoilFactor(sim, t)));
             vm.Footnote = ctx.Strings.Get("why.soil.lesson");
             return vm;

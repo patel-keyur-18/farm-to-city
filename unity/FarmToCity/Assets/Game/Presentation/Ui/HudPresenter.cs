@@ -27,17 +27,17 @@ namespace Game.Presentation.Ui
         private bool _urgentShown, _held;
         private readonly VisualElement _weatherIcon, _storeFill, _timeCard, _cashPill, _storePill, _collectHolder;
         private Button _collect;
-        private readonly VisualElement _people, _badge, _orders, _ordersBadge, _businesses, _businessesBadge, _townPill, _overlays;
+        private readonly VisualElement _people, _badge, _orders, _ordersBadge, _businesses, _businessesBadge, _council, _councilBadge, _townPill, _overlays;
         private readonly Label _overlaysWord;
         private readonly Label _population, _happiness;
         private readonly VisualElement _happyIcon;
-        private readonly Label _badgeText, _ordersBadgeText, _businessesBadgeText;
-        private int _badgeShown = -1, _ordersShown = -1, _businessesShown = -1;
+        private readonly Label _badgeText, _ordersBadgeText, _businessesBadgeText, _councilBadgeText;
+        private int _badgeShown = -1, _ordersShown = -1, _businessesShown = -1, _councilShown = -1;
         private string _weatherId;
         private long _shownCash = long.MinValue, _targetCash;
         private int _readyShown = -1;
         private bool _collectEnabled;
-        private bool _overlayOpen, _hasPeople, _hasOrders, _hasBusinesses;
+        private bool _overlayOpen, _hasPeople, _hasOrders, _hasBusinesses, _hasCouncil;
 
         public Action OnStore { get; set; }
         public Action OnPeople { get; set; }
@@ -51,6 +51,9 @@ namespace Game.Presentation.Ui
         public Action OnAlerts { get; set; }
         public Action OnOrders { get; set; }
         public Action OnBusinesses { get; set; }
+
+        /// <summary>The council button (ADR 0264 G16): the treasury, on the tab of what waits for you.</summary>
+        public Action OnCouncil { get; set; }
 
         /// <summary>The Overlays button (US-153): opens the chooser, or ends the overlay that is up.</summary>
         public Action OnOverlays { get; set; }
@@ -296,6 +299,32 @@ namespace Game.Presentation.Ui
             _businesses.style.display = DisplayStyle.None;
             _layer.Add(_businesses);
 
+            // Beside Businesses, from the Town: the council (ADR 0264 G16), the hall's picture on a gold-ringed disc; the badge counts petitions and a vote waiting.
+            _council = RoundButton(150, IconBank.Council, 96);
+            _council.name = "Council";
+            _council.style.position = Position.Absolute;
+            _council.style.right = 708; _council.style.bottom = 28;
+            _council.style.borderTopColor = _council.style.borderRightColor = _council.style.borderBottomColor = _council.style.borderLeftColor = UiKit.Gold;
+            _council[0].style.marginTop = -8;
+            _council.Add(UiKit.WordTag(strings.Get("hud.council"), 20));
+            _councilBadge = new VisualElement { pickingMode = PickingMode.Ignore };
+            _councilBadge.style.position = Position.Absolute;
+            _councilBadge.style.right = -6; _councilBadge.style.top = -6;
+            _councilBadge.style.width = 54; _councilBadge.style.height = 54;
+            _councilBadge.style.backgroundColor = UiKit.Red;
+            UiKit.Radius(_councilBadge, 27);
+            UiKit.Border(_councilBadge, 4, UiKit.RedDark);
+            _councilBadge.style.alignItems = Align.Center;
+            _councilBadge.style.justifyContent = Justify.Center;
+            _councilBadgeText = UiKit.Text("", 32, UiKit.White, UiKit.Heading);
+            _councilBadge.Add(_councilBadgeText);
+            UiKit.FitBadge(_councilBadge, _councilBadgeText, 54);
+            _councilBadge.style.display = DisplayStyle.None;
+            _council.Add(_councilBadge);
+            _council.RegisterCallback<ClickEvent>(_ => { if (OnCouncil != null) OnCouncil(); });
+            _council.style.display = DisplayStyle.None;
+            _layer.Add(_council);
+
             // A festival's day (spec 026 §3.1): a green strip at the top centre, "Mango Mela today · the banyan square".
             _festival = new VisualElement { pickingMode = PickingMode.Ignore };
             _festival.style.position = Position.Absolute;
@@ -355,6 +384,8 @@ namespace Game.Presentation.Ui
             _people.style.display = _hasPeople && !_overlayOpen ? DisplayStyle.Flex : DisplayStyle.None;
             _orders.style.display = _hasOrders && !_overlayOpen ? DisplayStyle.Flex : DisplayStyle.None;
             _businesses.style.display = _hasBusinesses && !_overlayOpen ? DisplayStyle.Flex : DisplayStyle.None;
+            _council.style.display = _hasCouncil && !_overlayOpen ? DisplayStyle.Flex : DisplayStyle.None;
+            _council.style.right = _hasBusinesses ? 708 : 538; // the next free slot after Businesses
         }
 
         private static VisualElement RoundButton(float size, Sprite icon, float iconSize)
@@ -457,7 +488,7 @@ namespace Game.Presentation.Ui
                 }, () => { _shownCash = to; _cash.text = _fmt.ShortCoins(to); });
             }
 
-            _hasPeople = hud.HasPeople; _hasOrders = hud.HasOrders; _hasBusinesses = hud.HasBusinesses;
+            _hasPeople = hud.HasPeople; _hasOrders = hud.HasOrders; _hasBusinesses = hud.HasBusinesses; _hasCouncil = hud.HasCouncil;
             ShowRoundButtons();
             _townPill.style.display = hud.HasTown ? DisplayStyle.Flex : DisplayStyle.None;
             _population.text = hud.Population.ToString();
@@ -488,6 +519,15 @@ namespace Game.Presentation.Ui
                 _businessesBadgeText.text = HudVm.BadgeText(hud.BusinessesBadge);
                 _businessesBadge.style.display = hud.BusinessesBadge > 0 ? DisplayStyle.Flex : DisplayStyle.None;
                 if (popped) Bounce(_businesses);
+            }
+
+            if (_councilShown != hud.CouncilBadge)
+            {
+                bool popped = hud.CouncilBadge > _councilShown && _councilShown >= 0 && animate;
+                _councilShown = hud.CouncilBadge;
+                _councilBadgeText.text = HudVm.BadgeText(hud.CouncilBadge);
+                _councilBadge.style.display = hud.CouncilBadge > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+                if (popped) Bounce(_council);
             }
 
             bool enabled = hud.ShowCollect;

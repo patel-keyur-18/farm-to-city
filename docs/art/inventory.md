@@ -13,7 +13,7 @@ Everything the game draws, from the code at `main` (`5e5a4301`) and `sprint/28-b
 | E. Animals, vehicles and machines | 20 |
 | F. Your farm: houses, sheds, stores, water | 49 (current to US-278) |
 | G. Your businesses and stalls | 59 (current to US-279) |
-| H. The village and town | 45 (current to US-280) |
+| H. The village and town | 48 (current to US-313) |
 | I. Icons | 78 (current to US-285) |
 | J. Effects, markers, marks and weather textures | 22 (current to US-282) |
 | K. Drawn in code | 5 kinds (below, current to US-285) |
@@ -156,15 +156,15 @@ Current to US-279. All realistic at 8× (`tools/blender/real_business.py`). Ever
 
 Deleted at US-279 (never drawn): the e, n and w views of the mill, bakery, dairy, kiln, tuition centre, restaurant and kirana, open and being built (42).
 
-## H. The village and town (45)
+## H. The village and town (48)
 
-Current to US-280. All realistic at 8× (`tools/blender/real_village.py`; the trees `real_trees.py`, the haystack and charpai `real_farm.py`). Every one is drawn. The tethered `village_cow` and `village_buffalo` are in section E. The old village's two wells use the farm's `well` (section F).
+Current to US-313 (the secondary school, three pictures). All realistic at 8× (`tools/blender/real_village.py`; the trees `real_trees.py`, the haystack and charpai `real_farm.py`). Every one is drawn. The tethered `village_cow` and `village_buffalo` are in section E. The old village's two wells use the farm's `well` (section F).
 
 - **the village's shops and public buildings (a building's screen shows the same picture)** (7): `village_grocery_s`, `village_chemist_e`, `village_dealer_e`, `village_tea_stall_s`, `village_temple_e`, `village_council_hall_s`, `village_dairy_e`
 - **house views (the village house, the old village and the neighbours' farmsteads)** (4): `village_house_0_s`, `village_house_0_e`, `village_house_1_e`, `village_house_2_s`
-- **school, clinic, doctor's quarters and civic buildings** (9): `village_school_e`, `village_school_building_e`, `village_clinic_e`, `village_clinic_building_e`, `village_quarters_e`, `village_quarters_building_e`, `village_watchman_e`, `village_hall_e`, `village_playground_e`
+- **school, secondary school, clinic, doctor's quarters and civic buildings** (11): `village_school_e`, `village_school_building_e`, `village_secondary_e`, `village_secondary_building_e`, `village_clinic_e`, `village_clinic_building_e`, `village_quarters_e`, `village_quarters_building_e`, `village_watchman_e`, `village_hall_e`, `village_playground_e`
 - **the town's works (the generator without smoke once the grid came)** (6): `village_tower_e`, `village_generator_e`, `village_generator_off_e`, `village_grid_e`, `village_drains_e`, `village_collection_e`
-- **empty plots (map and screens)** (11): `place_school_plot`, `place_clinic_plot`, `place_quarters_plot`, `place_watchman_plot`, `place_hall_plot`, `place_playground_plot`, `place_tower_plot`, `place_generator_plot`, `place_grid_plot`, `place_drains_plot`, `place_collection_plot`
+- **empty plots (map and screens)** (12): `place_school_plot`, `place_secondary_plot`, `place_clinic_plot`, `place_quarters_plot`, `place_watchman_plot`, `place_hall_plot`, `place_playground_plot`, `place_tower_plot`, `place_generator_plot`, `place_grid_plot`, `place_drains_plot`, `place_collection_plot`
 - **pond, hand pump, trees and yard things (the trees from US-275, the haystack and charpai from US-278)** (7): `village_pond`, `village_handpump`, `village_banyan`, `village_peepal`, `village_tree`, `village_haystack`, `village_charpai`
 - **the banyan's panel picture (US-275)** (1): `place_banyan`
 

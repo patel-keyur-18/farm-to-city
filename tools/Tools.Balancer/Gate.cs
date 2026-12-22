@@ -38,7 +38,7 @@ namespace Tools.Balancer
         public static FreshStartResult FreshStart(SimConfig config, int seeds, int seasons = 4)
         {
             var runs = new Economy.Run[seeds];
-            Parallel.For(0, seeds, i => runs[i] = Economy.RunBot(config, new FarmerBot(), seasons, (ulong)(i + 1), null));
+            Runs.Each(seeds, i => runs[i] = Economy.RunBot(config, new FarmerBot(), seasons, (ulong)(i + 1), null));
             var r = new FreshStartResult { Seeds = seeds };
             foreach (Economy.Run run in runs)
             {
@@ -66,7 +66,7 @@ namespace Tools.Balancer
                     j.Replace("\"startingCash\": 20000", "\"startingCash\": 0"), "\"store\": \\[[^\\]]*\\]", "\"store\": []") : j);
             var basic = new bool[seeds];
             var held = new bool[seeds];
-            Parallel.For(0, seeds, i =>
+            Runs.Each(seeds, i =>
             {
                 long S = config.Clock.SecondsPerSeason;
                 Economy.RunBot(config, new FarmerBot(), 2, (ulong)(i + 1), sim =>
@@ -118,7 +118,7 @@ namespace Tools.Balancer
             var failures = new List<string>();
             long worst = long.MinValue;
             object gate = new object();
-            Parallel.For(0, states, i =>
+            Runs.Each(states, i =>
             {
                 ulong seed = (ulong)(i + 1);
                 int seasons = 1 + i % 6;
@@ -204,7 +204,7 @@ namespace Tools.Balancer
                 var worth = new double[seeds];
                 names[b] = makers[b]().Name;
                 Func<Bot> make = makers[b];
-                Parallel.For(0, seeds, i => worth[i] = Economy.RunBot(config, make(), seasons, (ulong)(i + 1), null).Seasons.Last().RealNetWorth);
+                Runs.Each(seeds, i => worth[i] = Economy.RunBot(config, make(), seasons, (ulong)(i + 1), null).Seasons.Last().RealNetWorth);
                 medians[b] = Median(worth);
             }
             var list = new List<StressResult>();
@@ -225,7 +225,7 @@ namespace Tools.Balancer
         public static TradeResult Trade(SimConfig config, int seeds, int seasons = 8)
         {
             var runs = new Economy.Run[seeds];
-            Parallel.For(0, seeds, i => runs[i] = Economy.RunBot(config, new FarmerBot(), seasons, (ulong)(i + 1), null));
+            Runs.Each(seeds, i => runs[i] = Economy.RunBot(config, new FarmerBot(), seasons, (ulong)(i + 1), null));
             var r = new TradeResult();
             foreach (Economy.Run run in runs)
                 foreach (Economy.SeasonRow s in run.Seasons)
@@ -244,7 +244,7 @@ namespace Tools.Balancer
         public static List<double> HamletDays(SimConfig config, int seeds, int seasons = 6)
         {
             var days = new double[seeds];
-            Parallel.For(0, seeds, i =>
+            Runs.Each(seeds, i =>
             {
                 double day = double.NaN;
                 Economy.RunBot(config, new FarmerBot(), seasons, (ulong)(i + 1), sim =>
@@ -280,7 +280,7 @@ namespace Tools.Balancer
         {
             var rows = new TownResult[seeds];
             string name = make().Name;
-            Parallel.For(0, seeds, i =>
+            Runs.Each(seeds, i =>
             {
                 var r = new TownResult();
                 bool hamlet = false;
@@ -360,7 +360,7 @@ namespace Tools.Balancer
         {
             var rows = new VillageResult[seeds];
             string name = make().Name;
-            Parallel.For(0, seeds, i =>
+            Runs.Each(seeds, i =>
             {
                 double village = double.NaN, hamlet = double.NaN, homes = double.NaN, business = double.NaN, school = double.NaN;
                 int literacy = -1;
@@ -447,7 +447,7 @@ namespace Tools.Balancer
         {
             var rows = new TownshipResult[seeds];
             string name = make().Name;
-            Parallel.For(0, seeds, i =>
+            Runs.Each(seeds, i =>
             {
                 double township = double.NaN, village = double.NaN, hh = double.NaN, clinic = double.NaN, road = double.NaN, biz = double.NaN, lit = double.NaN;
                 int households = 0, broken = 0;
@@ -527,6 +527,65 @@ namespace Tools.Balancer
             return all;
         }
 
+        /// <summary>US-104 (spec 036 §3.8, AC-17): the day the Township arrived, each of the Town gate's goals was met and the Town came, per run (NaN when never), and the town at the end.</summary>
+        public sealed class TownUnlockResult
+        {
+            public string Bot;
+            public int Seeds;
+            public List<double> Township = new List<double>(), Town = new List<double>(), Population = new List<double>(), School = new List<double>(), Jobs = new List<double>(), Surplus = new List<double>();
+            public List<int> Residents = new List<int>(), JobsHeld = new List<int>(), SurplusRun = new List<int>();
+            public int Broken;
+        }
+
+        public static TownUnlockResult TownUnlock(SimConfig config, Func<Bot> make, int seeds, int seasons = 90)
+        {
+            var rows = new TownUnlockResult[seeds];
+            string name = make().Name;
+            Runs.Each(seeds, i =>
+            {
+                double township = double.NaN, town = double.NaN, pop = double.NaN, school = double.NaN, jobs = double.NaN, surplus = double.NaN;
+                int broken = 0, residents = 0, jobsHeld = 0, run = 0;
+                Economy.RunBot(config, make(), seasons, (ulong)(i + 1), sim =>
+                {
+                    foreach (Sim.Core.Events.SimEvent e in sim.PendingEvents)
+                    {
+                        double day = e.SimTime / 86400.0;
+                        if (e is Sim.Core.Events.EraUnlocked u)
+                        {
+                            if (u.EraId == "township") township = day;
+                            if (u.EraId == "town") town = day;
+                        }
+                        if (e is Sim.Core.Events.TownGoalMet g)
+                        {
+                            if (g.Goal == Sim.Core.Town.TownGateRules.Population) pop = day;
+                            if (g.Goal == Sim.Core.Town.TownGateRules.School) school = day;
+                            if (g.Goal == Sim.Core.Town.TownGateRules.Jobs) jobs = day;
+                            if (g.Goal == Sim.Core.Town.TownGateRules.Surplus) surplus = day;
+                        }
+                    }
+                    if (sim.State.Treasury != null && sim.State.Treasury.Opened)
+                    {
+                        if (sim.State.Treasury.Cash < 0 || sim.State.Treasury.Ledger.Reconcile() != null) broken++;
+                        if (Sim.Core.Town.TownGateRules.On(sim) && double.IsNaN(town))
+                        {
+                            residents = Sim.Core.Town.TownGateRules.Residents(sim); jobsHeld = Sim.Core.Town.TownGateRules.JobsNow(sim); run = Sim.Core.Town.TownGateRules.State(sim).SurplusRun;
+                        }
+                    }
+                });
+                var r = new TownUnlockResult();
+                r.Township.Add(township); r.Town.Add(town); r.Population.Add(pop); r.School.Add(school); r.Jobs.Add(jobs); r.Surplus.Add(surplus);
+                r.Residents.Add(residents); r.JobsHeld.Add(jobsHeld); r.SurplusRun.Add(run); r.Broken = broken;
+                rows[i] = r;
+            });
+            var all = new TownUnlockResult { Bot = name, Seeds = seeds };
+            foreach (TownUnlockResult r in rows)
+            {
+                all.Township.AddRange(r.Township); all.Town.AddRange(r.Town); all.Population.AddRange(r.Population); all.School.AddRange(r.School); all.Jobs.AddRange(r.Jobs); all.Surplus.AddRange(r.Surplus);
+                all.Residents.AddRange(r.Residents); all.JobsHeld.AddRange(r.JobsHeld); all.SurplusRun.AddRange(r.SurplusRun); all.Broken += r.Broken;
+            }
+            return all;
+        }
+
         // ---- Spec 016 §9 (US-117, ADR 0072): the flour mill a bot founds ----
 
         public sealed class MillResult
@@ -571,7 +630,7 @@ namespace Tools.Balancer
         public static MillResult Business(SimConfig config, Func<Bot> make, int seeds, string type, int seasons = 12)
         {
             var all = new MillResult { Bot = make().Name, Seeds = seeds };
-            Parallel.For(0, seeds, i =>
+            Runs.Each(seeds, i =>
             {
                 int run = 0, worst = 0, foreclosed = 0;
                 Economy.Run r = Economy.RunBot(config, make(), seasons, (ulong)(i + 1), sim =>
@@ -833,7 +892,7 @@ namespace Tools.Balancer
                 f == "start.json" ? System.Text.RegularExpressions.Regex.Replace(
                     j.Replace("\"startingCash\": 20000", "\"startingCash\": 0"), "\"store\": \\[[^\\]]*\\]", "\"store\": []") : j);
             var first = new int[seeds];
-            Parallel.For(0, seeds, i =>
+            Runs.Each(seeds, i =>
             {
                 Economy.Run run = Economy.RunBot(config, new CautiousSaverBot(), seasons, (ulong)(i + 1), null);
                 if (run.Sim.State.Credit.Loans.Count > 0) throw new InvalidOperationException("the never-stuck bot borrowed");
@@ -858,7 +917,7 @@ namespace Tools.Balancer
             var profit = new int[seeds];
             var hamlet = new double[seeds];
             var foreclosed = new bool[seeds];
-            Parallel.For(0, seeds, i =>
+            Runs.Each(seeds, i =>
             {
                 var bot = new RecoveringBot();
                 double met = double.NaN;
@@ -906,7 +965,7 @@ namespace Tools.Balancer
             var makers = new Func<Bot>[] { () => new FarmerBot(), () => new CautiousSaverBot(), () => new LeverageBot(), () => new RandomBot(), () => new RecoveringBot() };
             var failures = new System.Collections.Concurrent.ConcurrentBag<string>();
             foreach (Func<Bot> make in makers)
-                Parallel.For(0, seeds, i =>
+                Runs.Each(seeds, i =>
                 {
                     Bot bot = make();
                     try
@@ -1011,7 +1070,7 @@ namespace Tools.Balancer
         {
             var counts = new Dictionary<string, long>[4];
             for (int s = 0; s < 4; s++) counts[s] = new Dictionary<string, long>();
-            Parallel.For(0, seeds, i => Economy.RunBot(config, new FarmerBot(), seasons, (ulong)(i + 1), sim =>
+            Runs.Each(seeds, i => Economy.RunBot(config, new FarmerBot(), seasons, (ulong)(i + 1), sim =>
             {
                 long t = sim.State.Clock.SimTime;
                 if (t % ClockDef.SecondsPerDay / 3600 != 7) return;
@@ -1048,7 +1107,7 @@ namespace Tools.Balancer
         public static int CropLadderOverCap(SimConfig config, int seeds, int seasons = 8)
         {
             int over = 0;
-            Parallel.For(0, seeds, i =>
+            Runs.Each(seeds, i =>
             {
                 if (Economy.RunBot(config, new LadderBot(), seasons, (ulong)(i + 1), null).Seasons.Any(s => s.OverCap > 0)) Interlocked.Increment(ref over);
             });
@@ -1065,7 +1124,7 @@ namespace Tools.Balancer
             FarmDefs farm = config.Game.Farm;
             var failures = new System.Collections.Concurrent.ConcurrentBag<string>();
             foreach (CropDef crop in farm.Crops.Where(c => !c.Fodder && !ExistingCrops.Contains(c.Id)))
-                Parallel.For(0, seeds, i =>
+                Runs.Each(seeds, i =>
                 {
                     string[] bySeason = Enumerable.Range(0, 4).Select(s => crop.SowSeasons[s] ? crop.Id : null).ToArray();
                     string who = crop.Id + " seed " + (i + 1) + ": ";
@@ -1121,7 +1180,7 @@ namespace Tools.Balancer
         {
             var hits = new long[seeds];
             var hours = new long[seeds];
-            Parallel.For(0, seeds, i =>
+            Runs.Each(seeds, i =>
             {
                 Simulation sim = Economy.RunBot(config, new FarmerBot(), seasons, (ulong)(i + 1), null).Sim;
                 var goods = sim.Config.Game.Market.Goods;
@@ -1146,7 +1205,7 @@ namespace Tools.Balancer
         public static DebtActivity DebtBotActivity(SimConfig config, Func<Bot> make, int seeds, int seasons = 8)
         {
             var runs = new Economy.Run[seeds];
-            Parallel.For(0, seeds, i => runs[i] = Economy.RunBot(config, make(), seasons, (ulong)(i + 1), null));
+            Runs.Each(seeds, i => runs[i] = Economy.RunBot(config, make(), seasons, (ulong)(i + 1), null));
             var a = new DebtActivity { Bot = make().Name, Seeds = seeds };
             foreach (Economy.Run run in runs)
             {
@@ -1182,7 +1241,7 @@ namespace Tools.Balancer
         public static HrResult Hr(SimConfig config, Func<Bot> make, int seeds, int seasons = 12)
         {
             var all = new HrResult { Bot = make().Name };
-            Parallel.For(0, seeds, i =>
+            Runs.Each(seeds, i =>
             {
                 double m = 0, c = 0, hours = 0, fair = 0, home = 0, mood = 0, tired = 0;
                 int events = 0, hands = 0;

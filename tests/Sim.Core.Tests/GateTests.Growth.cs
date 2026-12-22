@@ -342,7 +342,7 @@ namespace Sim.Core.Tests
             {
                 types.Clear();
                 var worth = new double[12]; var profit = new double[12];
-                System.Threading.Tasks.Parallel.For(0, 12, i =>
+                Runs.Each(12, i =>
                 {
                     Economy.Run run = Economy.RunBot(config, new Tools.Balancer.TownshipBot(false) { ManagerStyle = style }, 60, (ulong)(i + 1), null);
                     worth[i] = (double)Reporting.NetWorth(run.Sim).Total / 100.0 / ((double)run.Sim.State.Market.PriceIndex.Raw / 4294967296.0);

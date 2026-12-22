@@ -247,7 +247,7 @@ namespace Sim.View.Views
             Citizen c = sim.State.Citizens.Citizen(id);
             WhyVm vm = New(ctx, "why.citizenSchool.title", CitizenSheet.Schooling(ctx, c));
             Text(vm, ctx, "why.citizenSchool." + CitizenSheet.SchoolingKey(sim, c), "name", TownWords.Name(ctx, c),
-                "years", ctx.Fmt.Integer(SchoolRules.On(sim) ? SchoolRules.Def(sim).PrimaryYears : 0));
+                "years", ctx.Fmt.Integer(CitizenSheet.SchoolingKey(sim, c).StartsWith("secondary") ? Sim.Core.Town.SecondarySchoolRules.Def(sim).Years : SchoolRules.On(sim) ? SchoolRules.Def(sim).PrimaryYears : 0));
             if (CitizenSheet.SchoolingKey(sim, c) == "pupil")
             {
                 int k = SchoolRules.SeasonsToFinish(sim, c);

@@ -134,7 +134,8 @@ namespace Sim.Core.People
         /// <summary>A literate citizen's outside work pays <c>literatePremium</c> more (spec 018 §3.2).</summary>
         public static long WithPremium(Simulation sim, Citizen c, long pay)
         {
-            return c != null && c.Literate && Def(sim) != null ? pay + Money.MulRate(pay, Def(sim).LiteratePremium) : pay;
+            long literate = c != null && c.Literate && Def(sim) != null ? pay + Money.MulRate(pay, Def(sim).LiteratePremium) : pay;
+            return Town.SecondarySchoolRules.WithBoost(sim, c, literate); // spec 036 §3.6: Secondary adds its boost on top (ADR 0262 G8)
         }
 
         /// <summary>

@@ -475,13 +475,21 @@ namespace Sim.View.Views
         public int QuartersTile { get; internal set; } = -1;
         public int QuartersStage { get; internal set; }
 
+        /// <summary>The secondary school on the spare plot (spec 036 §3.6, from the Township), or −1; its stage: 0 the plot with its sign, 1 being built, 2 open.</summary>
+        public int SecondaryTile { get; internal set; } = -1;
+        public int SecondaryStage { get; internal set; }
+
+        /// <summary>The police and fire stations' acres from the Town (else -1): 0 the empty plot, 1 the site, 2 the station.</summary>
+        public int[] StationTile { get; } = { -1, -1 };
+        public int[] StationStage { get; } = new int[2];
+
         /// <summary>The civic plots' tiles (watchman's post, hall, playground; spec 023 §3.7) and whether each stands (0 the empty plot, 2 built), in <c>CivicDef</c> order.</summary>
         public int[] CivicTile { get; internal set; } = { -1, -1, -1 };
         public int[] CivicStage { get; internal set; } = { 0, 0, 0 };
 
-        /// <summary>The five utilities' plots (spec 025 §3.1) and their stage: 0 the plot, 2 standing, 3 the generator switched off by the grid.</summary>
-        public int[] UtilityTile { get; internal set; } = { -1, -1, -1, -1, -1 };
-        public int[] UtilityStage { get; internal set; } = { 0, 0, 0, 0, 0 };
+        /// <summary>The utilities' plots (spec 025 §3.1, spec 042 §3.5) and their stage: 0 the plot, 2 standing, 3 switched off (the generator once the grid is in).</summary>
+        public int[] UtilityTile { get; internal set; } = { -1, -1, -1, -1, -1, -1, -1 };
+        public int[] UtilityStage { get; internal set; } = new int[Sim.Core.Definitions.UtilityDef.Count];
 
         /// <summary>The square's tile and its pitches (spec 017 §3.4): −1 and 0 in content without shops.</summary>
         public int SquareTile { get; internal set; } = -1;
@@ -1344,6 +1352,19 @@ namespace Sim.View.Views
             map.ClinicStage = st.Status == Sim.Core.Town.ClinicStatus.Open ? 2 : st.Status == Sim.Core.Town.ClinicStatus.Building ? 1 : 0;
             map.QuartersTile = Sim.Core.Town.ClinicRules.QuartersDef(sim).Tile;
             map.QuartersStage = st.Quarters == Sim.Core.Town.QuartersStatus.Built ? 2 : st.Quarters == Sim.Core.Town.QuartersStatus.Building ? 1 : 0;
+            if (Sim.Core.Town.SecondarySchoolRules.On(sim) && Sim.Core.Town.TownshipRules.Reached(sim))
+            {
+                Sim.Core.Town.DistrictBuildStatus ss = Sim.Core.Town.SecondarySchoolRules.Status(sim);
+                map.SecondaryTile = Sim.Core.Town.SecondarySchoolRules.Def(sim).Tile;
+                map.SecondaryStage = ss == Sim.Core.Town.DistrictBuildStatus.Open ? 2 : ss == Sim.Core.Town.DistrictBuildStatus.Building ? 1 : 0;
+            }
+            if (Sim.Core.Town.StationRules.On(sim) && Sim.Core.Town.TownshipRules.TownReached(sim))
+                for (int i = 0; i < Sim.Core.Town.StationRules.Count; i++)
+                {
+                    Sim.Core.Town.DistrictBuildStatus st2 = Sim.Core.Town.StationRules.Status(sim, i);
+                    map.StationTile[i] = Sim.Core.Town.StationRules.Def(sim, i).Tile;
+                    map.StationStage[i] = st2 == Sim.Core.Town.DistrictBuildStatus.Open ? 2 : st2 == Sim.Core.Town.DistrictBuildStatus.Building ? 1 : 0;
+                }
             if (!Sim.Core.Town.CivicRules.On(sim)) return;
             for (int i = 0; i < Sim.Core.Definitions.CivicDef.Count; i++)
             {
@@ -1355,6 +1376,11 @@ namespace Sim.View.Views
             {
                 map.UtilityTile[u] = Sim.Core.Town.UtilityRules.Def(sim, u).Tile;
                 map.UtilityStage[u] = Sim.Core.Town.UtilityRules.SwitchedOff(sim, u) ? 3 : Sim.Core.Town.UtilityRules.Built(sim, u) ? 2 : 0;
+                if (u == Sim.Core.Definitions.UtilityDef.Treatment || u == Sim.Core.Definitions.UtilityDef.Sewage)
+                {
+                    if (!Sim.Core.Town.TownshipRules.TownReached(sim)) map.UtilityTile[u] = -1; // the plants' plots show from the Town (spec 042 §3.5)
+                    else if (map.UtilityStage[u] == 0 && Sim.Core.Town.ConstructionRules.OfWork(sim, Sim.Core.Town.UtilityRules.Def(sim, u).Work) != null) map.UtilityStage[u] = 1;
+                }
             }
         }
 

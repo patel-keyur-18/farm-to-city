@@ -17,6 +17,17 @@ namespace Sim.View.Views
     {
         public const string CardKind = "EventCard", ListKind = "Events";
 
+        /// <summary>The fire station had opened and reached the burnt place when the fire struck (spec 043 §3.1).</summary>
+        internal static bool StationCame(ViewContext ctx, PendingEvent p)
+        {
+            Simulation sim = ctx.Sim;
+            if (!StationRules.IsOpen(sim, StationRules.Fire) || StationRules.State(sim, StationRules.Fire).ReadyAt > EventRules.State(sim).FireAt) return false;
+            Sim.Core.Business.Business shop = p.Target2 == 1 ? sim.State.Businesses?.Find(p.Target) : null;
+            Sim.Core.Land.Building b = p.Target2 == 1 ? null : sim.State.Land.Buildings.Find(x => x.Id == p.Target);
+            int tile = shop != null ? shop.TileId : b != null ? b.TileId : -1;
+            return tile >= 0 && StationRules.Covered(sim, StationRules.Fire, tile);
+        }
+
         private static EventsDef Defs(ViewContext ctx) { return ctx.Sim.Config.Game.Events; }
 
         public static string IdOf(ViewContext ctx, int def) { return Defs(ctx).Events[def].Id; }
@@ -89,7 +100,7 @@ namespace Sim.View.Views
             {
                 if (b.Owner != 0 || b.TileId < 0 || b.Cost <= 0) continue;
                 n++;
-                if (UtilityRules.Covers(sim, UtilityDef.Tower, b.TileId)) tower++;
+                if (UtilityRules.FireWater(sim, b.TileId)) tower++;
             }
             return n;
         }
@@ -137,7 +148,7 @@ namespace Sim.View.Views
                     Add("building", p.Target2 == 1 ? BusinessName(ctx, p.Target) : Building(ctx, p.Target)); // a business burns by its own id, which can equal a building's
                     break;
                 }
-                case EventsDef.FireRepair: Add("building", p.Target2 == 1 ? BusinessName(ctx, p.Target) : Building(ctx, p.Target)); Add("bill", ctx.Fmt.Coins(p.Param)); break;
+                case EventsDef.FireRepair: Add("building", p.Target2 == 1 ? BusinessName(ctx, p.Target) : Building(ctx, p.Target)); Add("bill", ctx.Fmt.Coins(p.Param)); Add("station", StationCame(ctx, p) ? " " + ctx.Strings.Get("event.fire.stationCame") : ""); break;
             }
             {
                 foreach (EffectDef e in ev.Choices[choice >= 0 ? choice : 0].Effects)

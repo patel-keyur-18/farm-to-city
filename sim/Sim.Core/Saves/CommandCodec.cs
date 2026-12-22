@@ -84,6 +84,7 @@ namespace Sim.Core.Saves
             SeeCount, // spec 041 §3.3 (save schema 35)
             PayPlanShare, FileMotion, // spec 041 §3.6, §3.7 (save schema 35)
             CommissionWorksTender, SeeScandal, PaveRoadTender, PutRevision, SetPlantLine, SetPlantOwn, // spec 041 §3.8, §3.9 (save schema 36)
+            GiftSecondarySchool, // spec 036 §3.6 (save schema 37)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -237,6 +238,7 @@ namespace Sim.Core.Saves
                 case SeeScandal c: At(c, Tag.SeeScandal); break;
                 case PutRevision c: At(c, Tag.PutRevision); break;
                 case SetPlantLine c: At(c, Tag.SetPlantLine); w.WriteLong(c.BusinessId); w.WriteInt(c.Line); w.WriteBool(c.On); break;
+                case GiftSecondarySchool c: At(c, Tag.GiftSecondarySchool); break;
                 case SetPlantOwn c: At(c, Tag.SetPlantOwn); w.WriteLong(c.BusinessId); w.WriteInt(c.Line); w.WriteLong(c.GramsPerDay); break;
                 case CommissionWorks c when c.Lots != 0: At(c, Tag.CommissionWorksLots); w.WriteString(c.WorkId); w.WriteLong(c.Borrow); w.WriteBool(c.Bond); w.WriteInt(c.Seasons); w.WriteInt(c.Lots); break;
                 case BuyTownBond c: At(c, Tag.BuyTownBond); w.WriteLong(c.DebtId); w.WriteInt(c.Lots); break;
@@ -508,6 +510,7 @@ namespace Sim.Core.Saves
                 case Tag.SeeScandal: return new SeeScandal(at);
                 case Tag.PutRevision: return new PutRevision(at);
                 case Tag.SetPlantLine: return new SetPlantLine(at, r.ReadLong(), r.ReadInt(), r.ReadBool());
+                case Tag.GiftSecondarySchool: return new GiftSecondarySchool(at);
                 case Tag.SetPlantOwn: return new SetPlantOwn(at, r.ReadLong(), r.ReadInt(), r.ReadLong());
                 case Tag.CommissionWorksBorrow: return new CommissionWorks(at, r.ReadString(), 0, r.ReadLong(), r.ReadBool(), r.ReadInt());
                 case Tag.PostCivicJob: return new PostCivicJob(at, r.ReadInt());

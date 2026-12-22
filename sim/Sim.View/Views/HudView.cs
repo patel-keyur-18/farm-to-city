@@ -72,6 +72,10 @@ namespace Sim.View.Views
         public bool HasBusinesses { get; internal set; }
         public int BusinessesBadge { get; internal set; }
 
+        /// <summary>The council button (ADR 0264 G16): shown from the Town; the badge counts petitions waiting for you and a staged budget change put to the council's vote.</summary>
+        public bool HasCouncil { get; internal set; }
+        public int CouncilBadge { get; internal set; }
+
         public bool HasOrders { get; internal set; }
         public int OrdersBadge { get; internal set; }
     }
@@ -117,6 +121,8 @@ namespace Sim.View.Views
                 OverlaysAvailable = OverlayView.Available(sim),
                 HasBusinesses = BusinessHub.Shown(sim),
                 BusinessesBadge = BusinessHub.NeedsCount(sim),
+                HasCouncil = Mayor.On(sim),
+                CouncilBadge = Mayor.Waiting(sim),
                 HasOrders = Supermarket.Started(sim) || sim.State.Market.SupermarketOrders.Count > 0,
                 OrdersBadge = OrdersSheet.OpenCount(sim),
             };

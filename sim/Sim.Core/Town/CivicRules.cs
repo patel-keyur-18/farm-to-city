@@ -33,8 +33,11 @@ namespace Sim.Core.Town
         /// <summary>Built, and its post filled if it has one (the playground has none).</summary>
         public static bool Staffed(Simulation sim, int i)
         {
-            return Built(sim, i) && (!Def(sim, i).HasPost || Post(sim, i).Status == PostStatus.InPost);
+            return Built(sim, i) && !StoodDown(sim, i) && (!Def(sim, i).HasPost || Post(sim, i).Status == PostStatus.InPost);
         }
+
+        /// <summary>The watchman's post while the police station stands open (ADR 0270): not paid and not counted.</summary>
+        public static bool StoodDown(Simulation sim, int i) { return i == CivicDef.Watchman && StationRules.IsOpen(sim, StationRules.Police); }
 
         /// <summary>The building commissioned as this work, or -1.</summary>
         public static int OfWork(Simulation sim, string workId)
@@ -107,7 +110,7 @@ namespace Sim.Core.Town
         /// Whether the security layer has a fourth part (spec 023 §3.7): from the day a watchman's post stands. Before it, security is the mean of
         /// job, health care and rent as it always was, so a town that builds nothing is not made worse by the Township.
         /// </summary>
-        public static bool SafetyCounts(Simulation sim) { return Built(sim, CivicDef.Watchman); }
+        public static bool SafetyCounts(Simulation sim) { return Built(sim, CivicDef.Watchman) || StationRules.IsOpen(sim, StationRules.Police); }
 
         /// <summary>The <i>Safety</i> part: <c>safetyBase</c> (0.5) with a post built, rising to 1.0 with a watchman in reach.</summary>
         public static Fixed Safety(Simulation sim, Household x)
@@ -148,7 +151,7 @@ namespace Sim.Core.Town
         public static Commands.RejectReason CanCommission(Simulation sim, string workId)
         {
             int i = OfWork(sim, workId);
-            return i >= 0 && (Post(sim, i).Built || ConstructionRules.Pending(sim, workId)) ? Commands.RejectReason.PlotTaken : Commands.RejectReason.None;
+            return i >= 0 && (Post(sim, i).Built || ConstructionRules.Pending(sim, workId) || StoodDown(sim, i)) ? Commands.RejectReason.PlotTaken : Commands.RejectReason.None;
         }
 
         internal static void OnCommissioned(Simulation sim, string workId, long cost)
@@ -183,7 +186,7 @@ namespace Sim.Core.Town
             if (!On(sim) || i < 0 || i >= CivicDef.Count || !Def(sim, i).HasPost) return Commands.RejectReason.NoBuilding;
             CivicPost p = Post(sim, i);
             if (!p.Built) return Commands.RejectReason.NoBuilding;
-            return p.Status != PostStatus.Vacant ? Commands.RejectReason.AlreadyFilled : Commands.RejectReason.None;
+            return p.Status != PostStatus.Vacant || StoodDown(sim, i) ? Commands.RejectReason.AlreadyFilled : Commands.RejectReason.None;
         }
 
         internal static Commands.RejectReason PostJob(Simulation sim, int i)

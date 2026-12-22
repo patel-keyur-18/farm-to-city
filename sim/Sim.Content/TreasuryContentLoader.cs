@@ -11,7 +11,7 @@ namespace Sim.Content
     {
         /// <summary>The seven departments in the order they are paid (spec 021 §3.4; spec 022 §3.5's seventh, Policies).</summary>
         internal static readonly string[] CivicIds = { "watchman", "hall", "playground" };
-        internal static readonly string[] UtilityIds = { "tower", "generator", "grid", "drains", "collection" };
+        internal static readonly string[] UtilityIds = { "tower", "generator", "grid", "drains", "collection", "treatment", "sewage" };
         private static readonly string[] DepartmentIds = { "office", "health", "education", "roads", "safety", "utilities", "policies" };
 
         private static readonly Account[] DepartmentAccounts =
@@ -97,7 +97,10 @@ namespace Sim.Content
                 else if (req == "utility") requires = LineRequires.UtilityBuilt;
                 else if (req == "roadPaved") requires = LineRequires.RoadPaved;
                 else if (req == "roadRenewal") requires = LineRequires.RoadRenewal;
-                else throw new ContentException(Join(p, "requires"), "must be treasury, school, clinic, clinicOpen, road, civic, civicStaffed, utility, roadPaved or roadRenewal");
+                else if (req == "secondary") requires = LineRequires.Secondary;
+                else if (req == "police") requires = LineRequires.Police;
+                else if (req == "fire") requires = LineRequires.Fire;
+                else throw new ContentException(Join(p, "requires"), "must be treasury, school, clinic, clinicOpen, road, civic, civicStaffed, utility, roadPaved, roadRenewal, secondary, police or fire");
                 int civic = -1;
                 if (requires == LineRequires.CivicBuilt || requires == LineRequires.CivicStaffed)
                 {
@@ -110,7 +113,7 @@ namespace Sim.Content
                 if (requires == LineRequires.UtilityBuilt)
                 {
                     utility = System.Array.IndexOf(UtilityIds, String(Required(l, p, "utility"), Join(p, "utility")));
-                    if (utility < 0) throw new ContentException(Join(p, "utility"), "must be tower, generator, grid, drains or collection");
+                    if (utility < 0) throw new ContentException(Join(p, "utility"), "must be tower, generator, grid, drains, collection, treatment or sewage");
                 }
                 else if (l["utility"] != null) throw new ContentException(Join(p, "utility"), "only utility lines name a utility");
                 string roadId = null;

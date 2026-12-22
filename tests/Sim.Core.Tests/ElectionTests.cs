@@ -104,14 +104,14 @@ namespace Sim.Core.Tests
                 foreach (int j in jobs) s.History.Add(new ClosePoint { House = house, Business = business, Market = market, JobsPercent = j });
             }
 
-            Closes(tax.HouseRate, tax.BusinessRate, tax.MarketRate, 85, 85, 85, 85);
+            Closes(tax.HouseRate, tax.BusinessRate, tax.MarketRate, 35, 35, 35, 35);
             PollRecord c = ElectionRules.Card(sim);
-            Assert.That((c.Jobs, c.House, c.Business, c.Fee, c.Bonus), Is.EqualTo((5, 0, 0, 0, 0)), "85% and the usual rates");
+            Assert.That((c.Jobs, c.House, c.Business, c.Fee, c.Bonus), Is.EqualTo((5, 0, 0, 0, 0)), "35% and the usual rates");
 
-            Closes(tax.HouseRate, tax.BusinessRate, tax.MarketRate, 70, 70, 69, 70);
-            Assert.That(ElectionRules.Card(sim).Jobs, Is.EqualTo(-5), "average 69.75 floors to 69: under 70 costs 5");
-            Closes(tax.HouseRate, tax.BusinessRate, tax.MarketRate, 70, 70, 70, 84);
-            Assert.That(ElectionRules.Card(sim).Jobs, Is.EqualTo(0), "average 73.5: between the bars");
+            Closes(tax.HouseRate, tax.BusinessRate, tax.MarketRate, 20, 20, 19, 20);
+            Assert.That(ElectionRules.Card(sim).Jobs, Is.EqualTo(-5), "average 19.75 floors to 19: under 20 costs 5");
+            Closes(tax.HouseRate, tax.BusinessRate, tax.MarketRate, 20, 20, 20, 34);
+            Assert.That(ElectionRules.Card(sim).Jobs, Is.EqualTo(0), "average 23.5: between the bars");
         }
 
         // Nobody of working age reads as no jobs line, not a perfect one; the approval before the first reading stands at its start.

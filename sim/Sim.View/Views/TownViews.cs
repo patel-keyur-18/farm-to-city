@@ -262,7 +262,7 @@ namespace Sim.View.Views
             CitizensState town = sim.State.Citizens;
             var s = ctx.Strings;
             sort = sort ?? ByHappiness;
-            var vm = new SheetVm { Icon = "population", Title = s.Get("people.title") };
+            var vm = new SheetVm { Icon = "population", Title = Mayor.On(sim) ? Mayor.Heading(ctx) : s.Get("people.title") };
             Tabs(ctx, vm, "tab:town");
             int households = town.Households.Count;
             vm.Subtitle = s.Get(town.Family != null ? "town.subtitleFamily" : "town.subtitle", "people", s.Plural("town.people", town.Population), "households", s.Plural("town.households", households));
@@ -512,6 +512,8 @@ namespace Sim.View.Views
         public static string SchoolingKey(Simulation sim, Citizen c)
         {
             bool school = SchoolRules.On(sim);
+            if (c.Education == Sim.Core.Town.SecondarySchoolRules.Level) return "secondary";
+            if (Sim.Core.Town.SecondarySchoolRules.On(sim) && Sim.Core.Town.SecondarySchoolRules.IsPupil(sim, c)) return "secondaryPupil";
             if (c.Education == 2) return "adultClass";
             if (c.Literate) return school && c.SchoolYears >= SchoolRules.Def(sim).PrimaryYears ? "villagePrimary" : "primary";
             if (!school || !c.Living) return "none";
@@ -526,6 +528,7 @@ namespace Sim.View.Views
         public static string Schooling(ViewContext ctx, Citizen c)
         {
             string key = SchoolingKey(ctx.Sim, c);
+            if (key == "secondaryPupil") return ctx.Strings.Get("citizen.school.secondaryPupil", "year", ctx.Fmt.Integer(c.SecondaryYears + 1), "years", ctx.Fmt.Integer(Sim.Core.Town.SecondarySchoolRules.Def(ctx.Sim).Years));
             return key == "pupil" ? ctx.Strings.Get("citizen.schoolPupil", "year", ctx.Fmt.Integer(c.SchoolYears + 1), "years", ctx.Fmt.Integer(SchoolRules.Def(ctx.Sim).PrimaryYears))
                 : ctx.Strings.Get("citizen.school." + key);
         }

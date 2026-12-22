@@ -27,7 +27,13 @@ namespace Sim.Core.Town
                 case PetitionDef.Clinic: return ClinicRules.Effect(sim, x) <= Fixed.Zero;
                 case PetitionDef.School: return HasUnschooledChild(sim, x);
                 case PetitionDef.Hall: return CivicRules.Effect(sim, CivicDef.Hall, x) <= Fixed.Zero;
-                case PetitionDef.Watchman: return CivicRules.Effect(sim, CivicDef.Watchman, x) <= Fixed.Zero;
+                case PetitionDef.Watchman:
+                    if (StationRules.IsOpen(sim, StationRules.Police)) // the station stands the watchman down: it answers for the homes in its reach (spec 043 §3.1)
+                    {
+                        Building h = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+                        return h != null && h.TileId >= 0 && !StationRules.Covered(sim, StationRules.Police, h.TileId);
+                    }
+                    return CivicRules.Effect(sim, CivicDef.Watchman, x) <= Fixed.Zero;
                 case PetitionDef.Playground: return HasChild(sim, x) && CivicRules.Effect(sim, CivicDef.Playground, x) <= Fixed.Zero;
                 case PetitionDef.Water:
                     {

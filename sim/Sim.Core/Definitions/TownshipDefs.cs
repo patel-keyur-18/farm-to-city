@@ -185,6 +185,9 @@ namespace Sim.Core.Definitions
         public Fixed ChildShare { get; internal set; }
         public Fixed ElderShare { get; internal set; }
         public Fixed PupilShare { get; internal set; }
+
+        /// <summary>The share aged 14 to 17 who can read and join the secondary school as a count (spec 036 §3.6, ADR 0262).</summary>
+        public Fixed TeenShare { get; internal set; }
     }
 
     /// <summary>
@@ -339,7 +342,7 @@ namespace Sim.Core.Definitions
     /// </summary>
     public sealed class UtilityDef
     {
-        public const int Tower = 0, Generator = 1, Grid = 2, Drains = 3, Collection = 4, Count = 5;
+        public const int Tower = 0, Generator = 1, Grid = 2, Drains = 3, Collection = 4, Treatment = 5, Sewage = 6, Count = 7;
 
         public int Index { get; internal set; }
         public string Id { get; internal set; }
@@ -361,6 +364,9 @@ namespace Sim.Core.Definitions
 
         /// <summary>Under this condition of the Utilities department a utility covers nobody.</summary>
         public Fixed MinCondition { get; internal set; }
+
+        /// <summary>The treatment and sewage plants' own, higher floor (ADR 0275).</summary>
+        public Fixed PlantMinCondition { get; internal set; }
 
         /// <summary>Residents from which drains and collection are missed.</summary>
         public int TownSize { get; internal set; }

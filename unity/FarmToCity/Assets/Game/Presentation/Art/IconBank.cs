@@ -20,6 +20,9 @@ namespace Game.Presentation.Art
         /// <summary>The Overlays button's picture (US-153): an enamel medallion with two layers (spec 033 §3.4, the 77th icon).</summary>
         public static Sprite Overlays { get { return SpriteBank.Rendered("icon_overlays"); } }
 
+        /// <summary>The council button's picture (ADR 0264 G16): the council hall as the map draws it, no new art.</summary>
+        public static Sprite Council { get { return SpriteBank.Rendered(Sim.View.Views.VillagePictures.Screen("place_council_hall")); } }
+
         /// <summary>The Businesses button's picture (US-267): a little shopfront (spec 033 §3.4, the owner's B1; 224 px, the 78th icon).</summary>
         public static Sprite Business { get { return SpriteBank.Rendered("icon_business"); } }
 
@@ -54,6 +57,7 @@ namespace Game.Presentation.Art
             if (goodId.StartsWith("newcomer_", System.StringComparison.Ordinal)) return SpriteBank.Rendered(goodId + "_cart_s") ?? Basket; // a newcomer's cart (spec 017 §3.7)
             if (goodId == "star") return Star(2) ?? Basket; // a shop's stars (spec 017 §3.5)
             if (goodId == "field") return SpriteBank.SoilTile;
+            if (goodId.StartsWith("village_", System.StringComparison.Ordinal)) return SpriteBank.Rendered(goodId) ?? Basket; // a station's picture (spec 043 §3.1)
             if (goodId.StartsWith("place_", System.StringComparison.Ordinal)) return SpriteBank.Rendered(Sim.View.Views.VillagePictures.Screen(goodId)) ?? Basket; // the map's picture of it (spec 032 §3.12)
             if (goodId.StartsWith("portrait_", System.StringComparison.Ordinal)) return SpriteBank.Rendered(goodId) ?? Basket;
             if (goodId.StartsWith("seed_", System.StringComparison.Ordinal)) return SpriteBank.Rendered("icon_seed");

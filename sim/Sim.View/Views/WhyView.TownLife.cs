@@ -78,6 +78,9 @@ namespace Sim.View.Views
                 for (int j = step; j > 0; j--) if (Fixed.FromInt(steps[j].Livability) == home) { step = j; break; } // the step lived in at the reading (a score capped at 100: the current one)
                 vm.Rows.Add(new WhyRowVm(ctx.Strings.Get("why.life.home", "home", ctx.Strings.Get("home.short." + step)), ctx.Strings.Get("why.life.contrib", "n", ctx.Fmt.Decimal1(home))));
             }
+            // The environment score's shortfall against its parts is the dirty river, as at the reading (spec 042 §3.6).
+            if (i == TownLifeDef.Scores - 1 && parts - st.Reputation[i] >= Fixed.One)
+                vm.Rows.Add(new WhyRowVm(ctx.Strings.Get("why.life.river"), ctx.Strings.Get("why.life.riverLess", "n", ctx.Fmt.Integer((parts - st.Reputation[i]).RoundToLong()))));
             vm.Footnote = ctx.Strings.Get("why.life.score.text." + i);
             return vm;
         }
@@ -106,8 +109,11 @@ namespace Sim.View.Views
             Row(vm, ctx, "why.life.crime.base", ctx.Fmt.Integer(d.CrimeBase));
             Row(vm, ctx, "why.life.crime.unemployed", Num(ctx, d.CrimePerUnemployed * Fixed.FromRatio(st.UnemployedPermille, 10)), "n", ctx.Fmt.Decimal1(Fixed.FromRatio(st.UnemployedPermille, 10)));
             Row(vm, ctx, "why.life.crime.inequality", Num(ctx, d.CrimeInequalityShare * st.Score), "n", Num(ctx, st.Score));
+            // The reading's rest beyond these three is the town's size (spec 043 §3.1).
+            Fixed size = st.Crime - (Fixed.FromInt(d.CrimeBase) + d.CrimePerUnemployed * Fixed.FromRatio(st.UnemployedPermille, 10) + d.CrimeInequalityShare * st.Score);
+            if (size >= Fixed.One) Row(vm, ctx, "why.life.crime.size", "+" + Num(ctx, size));
             Fixed watch = st.Crime - TownLifeRules.CrimeTown(sim);
-            if (watch > Fixed.Zero) Row(vm, ctx, "why.life.crime.watchman", ctx.Strings.Get("why.life.less", "n", Num(ctx, watch)));
+            if (watch > Fixed.Zero) Row(vm, ctx, StationRules.IsOpen(sim, StationRules.Police) ? "why.life.crime.police" : "why.life.crime.watchman", ctx.Strings.Get("why.life.less", "n", Num(ctx, watch)));
             Text(vm, ctx, "why.life.crime.text");
             return vm;
         }
@@ -138,7 +144,7 @@ namespace Sim.View.Views
             Fixed here = TownLifeRules.CrimeAtTile(sim, (int)id);
             WhyVm vm = New(ctx, "why.life.acre.title", Num(ctx, here));
             Row(vm, ctx, "why.life.acre.town", Num(ctx, st.Crime));
-            Row(vm, ctx, "why.life.acre.watchman", ctx.Strings.Get("why.life.less", "n", Num(ctx, st.Crime - here)));
+            Row(vm, ctx, StationRules.IsOpen(sim, StationRules.Police) ? "why.life.acre.police" : "why.life.acre.watchman", ctx.Strings.Get("why.life.less", "n", Num(ctx, st.Crime - here)));
             Row(vm, ctx, "why.life.acre.value", ctx.Fmt.Decimal2(TownLifeRules.LandValueTerm(sim, (int)id)));
             Text(vm, ctx, "why.life.acre.text");
             return vm;

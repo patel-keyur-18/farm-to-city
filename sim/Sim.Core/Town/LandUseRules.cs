@@ -159,7 +159,7 @@ namespace Sim.Core.Town
             {
                 if (TouchesRoad(sim, t)) missing &= ~PlotNeed.Road;
                 if (UtilityRules.Power(sim, t) > Fixed.Zero) missing &= ~PlotNeed.Power;
-                if (UtilityRules.On(sim) && UtilityRules.Covers(sim, UtilityDef.Tower, t)) missing &= ~PlotNeed.Water;
+                if (UtilityRules.On(sim) && (UtilityRules.Covers(sim, UtilityDef.Tower, t) || UtilityRules.Covers(sim, UtilityDef.Treatment, t))) missing &= ~PlotNeed.Water;
                 foreach (Building b in sim.State.Land.Buildings)
                     if (b.TileId == t && (sim.Config.Game.Buildings[b.Def].Id == BuildingDef.WellId || sim.Config.Game.Buildings[b.Def].Id == "borewell")) missing &= ~PlotNeed.Water; // a borewell is the plot's own well
             }
