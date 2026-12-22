@@ -20,4 +20,5 @@ A, for the competent bot and the saver alike. The check allows a median of day 2
 
 - About 9 months of play to the Town, about 5 of them after the Township. The bots play well; an average player is likely slower.
 - ADR 0226 §4's City at day 250–300 can no longer follow. It is set again when the City half (4B) is planned.
-- GDD, specs 036 and 037, F09.4, F20.1 and `GateTests.TownGate` updated. 200 seeds at Sprint 46's end.
+- The Town playtest (ADR 0226 A2: a town a few weeks before the Town, then 4 weeks of play, reaching the Town and its first election) starts at about day 245, not 140. From day 140 the Town would be out of reach.
+- GDD, specs 036 and 037, F09.4, F10.4, F20.1, sprints.md and `GateTests.TownGate` updated. 200 seeds at Sprint 46's end.
