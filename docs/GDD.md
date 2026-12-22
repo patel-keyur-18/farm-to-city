@@ -34,7 +34,7 @@ The town moves through six eras, and each one changes the player's role, not jus
 | 3. Village | Village head | 5 households, a business with 2 profitable seasons, the primary school built and open (funded by the founder from the Hamlet; ADR 0011, 0077) | 15–80 | The bakery and the dairy, shops on the pitches, drip, the borewell and the tractor, larger cooperative-bank loans (ADR 0077) |
 | 4. Township | Council chair | 15 of your own households, the clinic open with its migrant doctor, the paved link road to the highway, 3 businesses each with a profitable season, literacy at 60% or more; at about 14 weeks (day 101) using credit, about 19 weeks (day 135) saving (ADR 0120). At the unlock the old village joins the town and the map grows a ring | 80–350 | The treasury, zoning, taxes, water and power, land value, rentals by land value, the pucca house, cold storage |
 | 5. Town | Mayor | Population 350 (ADR 0266; every resident: your people, the old village, builders' households), the secondary school (built by the district for a council share), 35 jobs in town held by your people, counted once the town has its 350 (ADR 0265, ADR 0267), a budget surplus (2 closes in a row, every department paid in full); at about day 150–180 using credit (ADR 0226). At the unlock the map grows a ring with an industrial estate, and the first council election follows about a season later | 350–3,000 | Public services, transport (trucks, buses, roads you petition for and maintain), industry and pollution, bonds, investments, elections you can lose (ADR 0227) |
-| 6. City | Mayor and tycoon | Population 3,000, a college, a hospital, a power plant; at about day 250–300 (ADR 0226; set in Phase 4's second half) | 3,000–20,000 | Districts, trade with other cities, shares in businesses, specialisation |
+| 6. City | Mayor and tycoon | Population 3,000, a college, a hospital, a power plant; the day is set in Phase 4's second half (ADR 0269) | 3,000–20,000 | Districts, trade with other cities, shares in businesses, specialisation |
 
 **The founder.** The player is the town's founder: a named household that owns the personal wallet. The player names the founder (a man) and the town on one card when the town starts; each name can be changed once more, for coins, and is then set for good (spec 034, ADR 0207). The founder does not age and is not part of the citizen simulation, but the household has personal living costs every season. Citizens around the founder are born, age and retire. See ADR 0003. **His family (spec 035, ADR 0213):** from the Hamlet, Dadi arranges a match (a wedding of 30,000, held only when the player taps; *Not yet* brings it back a game year later). His wife is ageless like him and works 4 hours a day on his fields or keeps to the home, as the player picks. Their children (at most 3, by a *We'd like a child* switch, within the home's family room) are real citizens: named by the player, they age, go to the village school, then work on the fields or outside and marry (a son's bride moves in, a daughter marries away). Living costs grow on the OECD-modified scale (the founder 1, each other adult 0.5, each child 0.3). The family counts in the population and literacy, never in the era gates' households. The wife can read or not, drawn as a bride's schooling is; when the fields already have all the hands they need, a member's card says their hours there add little (ADR 0220).
 
@@ -53,7 +53,7 @@ The town moves through six eras, and each one changes the player's role, not jus
 
 **Town identity.** Cumulative choices give the town tags such as Agri-hub, Merchant town, Industrial town, Education town or Green town. Each tag unlocks unique buildings and small bonuses, so two playthroughs end in different cities.
 
-**Span of play.** The game runs on real time. One game year is 16 real days, and reaching the City takes about 8–10 months of real time (about 16–19 game years: the Township near day 101, the Town near day 150–180, the City near day 250–300; ADR 0120, 0226). Citizens age on a faster life clock (1 life-year per season), so they are born, grow up, work and retire within one playthrough. See ADR 0002.
+**Span of play.** The game runs on real time. One game year is 16 real days, and the Town takes about 9 months of real time (the Township near day 101, the Town near day 260; ADR 0120, 0269). The City comes later; its day is set when Phase 4's second half is planned. Citizens age on a faster life clock (1 life-year per season), so they are born, grow up, work and retire within one playthrough. See ADR 0002.
 
 ## Time and world simulation
 
@@ -1057,8 +1057,8 @@ Each runs 1,000 seeds over 19 game years (about 10 months of real time, to the e
 | Hamlet | End of the first week (about 2 seasons) |
 | Village | 4–6 weeks using credit, about 10 saving (ADR 0097; both slower after the lower rents, ADR 0110) |
 | Township | About 14 weeks (day 101) using credit, about 19 saving (ADR 0120) |
-| Town | About day 150–180 using credit, about 30 weeks saving (ADR 0226) |
-| City | About day 250–300, game year 16–19 (ADR 0226; set in Phase 4's second half) |
+| Town | About day 260, using credit or saving (ADR 0269) |
+| City | After the Town; the day is set in Phase 4's second half (ADR 0269) |
 
 The Village target was measured (ADR 0097): homes, a business and the school cost about 5,50,000, which a Hamlet farm earns and borrows over 7–8 seasons. Any order of the three gets there, homes first quickest. The Township target is provisional, and the reachable-eras check confirms it (ADR 0028).
 

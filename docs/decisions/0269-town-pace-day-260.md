@@ -1,0 +1,23 @@
+# ADR 0269: the Town's pace target is about day 260
+
+Date: 2026-12-22. Status: accepted (owner). Supersedes the Town pace of ADR 0226 §4 (day 150–180 using credit, about 30 weeks saving).
+
+## Context
+
+With the gate of ADRs 0265 to 0267, `GateTests.TownGate` measures the Town at a median of day 265 (competent) and 262 (saver) over 12 seeds. Every run reaches it.
+
+## Options
+
+- A: keep 35 jobs and move the target to about day 260.
+- B: 25 jobs: about day 240, still far from 150–180.
+- C: cheaper big employers: unmeasured, and changes approved business balance.
+
+## Decision
+
+A, for the competent bot and the saver alike. The check allows a median of day 230 to 290.
+
+## Consequences
+
+- About 9 months of play to the Town, about 5 of them after the Township. The bots play well; an average player is likely slower.
+- ADR 0226 §4's City at day 250–300 can no longer follow. It is set again when the City half (4B) is planned.
+- GDD, specs 036 and 037, F09.4, F20.1 and `GateTests.TownGate` updated. 200 seeds at Sprint 46's end.

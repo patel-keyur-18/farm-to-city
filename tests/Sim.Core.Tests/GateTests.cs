@@ -348,7 +348,7 @@ namespace Sim.Core.Tests
         }
 
         // Spec 036 §3.8, AC-17 (US-104, ADR 0267): the Town is reachable and never stuck, for the competent bot and the cautious saver (FTC_SEEDS, default 8; 200
-        // at the sprint's end); the day each goal was met is printed. The pace target is with the owner: measured at about day 260, so only a ceiling is held.
+        // at the sprint's end); the day each goal was met is printed. Pace: a median of about day 260 (ADR 0269).
         [Test]
         public void TownGate()
         {
@@ -362,7 +362,7 @@ namespace Sim.Core.Tests
                     + "; residents at the end " + string.Join(" ", r.Residents) + "; jobs held " + string.Join(" ", r.JobsHeld) + "; surplus run " + string.Join(" ", r.SurplusRun) + "; broken " + r.Broken);
                 Assert.That(r.Broken, Is.Zero, r.Bot + ": the treasury never goes below zero and its books reconcile");
                 Assert.That(r.Town.Count(double.IsNaN), Is.Zero, r.Bot + ": every run gets there");
-                Assert.That(median, Is.LessThanOrEqualTo(300.0), r.Bot + ": the Town's day");
+                Assert.That(median, Is.InRange(230.0, 290.0), r.Bot + ": the Town's day");
             }
         }
 

@@ -163,7 +163,7 @@ Spec 014's employment rate becomes **Jobs in town**. The Town gate asks for a nu
 
 - **Checked** at each close and when a goal changes (the school opening, a household forming or leaving, a job filled or lost). **Unlocks once:** `EraUnlocked(town)`; goals never un-meet after the unlock.
 - **Progress:** *Becoming a Town* (Menu → Letter), the *Becoming a Township* sheet made general: a row each, "n of target", with a *Why?* naming the next step; a last line names the quickest order (the school and jobs first, homes upward alongside).
-- **Target (ADR 0226 §4):** the competent bot at a median of **day 150–180**, the saver about **30 weeks** (day 200–220); every order of the goals reachable, never stuck (§9). A miss comes to the owner with its numbers.
+- **Target (ADR 0269):** the competent bot and the saver at a median of about **day 260** (measured 265 and 262); every order of the goals reachable, never stuck (§9). A miss comes to the owner with its numbers.
 
 ### 3.9 The Town unlock (G7, US-104)
 
@@ -283,7 +283,7 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 | AC-14 | Given households of yours, builders' tenants, the family with a member *At home*, and the cohort, then *Jobs in town* counts town jobs over adults 18–59 less *At home* and pupils, leaves the cohort out, and outside work isn't a job | `JobsInTownTests.Counts` |
 | AC-15 | Given every goal met, when the close runs, then `EraUnlocked(town)` fires once, the ring opens, the estate opens, the first election is set one season later, the title reads Mayor, the letter and celebration list what opens from content; nothing moves or changes price | `TownTests.Unlock`, `TownTests.UnlockOrder` |
 | AC-16 | Given a surplus at one close and an unpaid department at the next, then the surplus goal is not met; two closes in surplus with all paid meet it | `TownGateTests.Surplus` |
-| AC-17 | Given `TownBot` and its saver on 200 seeds, then the Town at a median of day 150–180 and about 200–220, every order of the goals reachable, never stuck | `GateTests.TownGate` (category Balance) |
+| AC-17 | Given `TownBot` and its saver on 200 seeds, then the Town at a median of day 230–290 for each, every order of the goals reachable, never stuck | `GateTests.TownGate` (category Balance) |
 | AC-18 | Given every sheet and card of this spec at 80, 100 and 125% text, then none clips, and every number has a *Why?* | `SheetLayoutCheck`, `WhyTests.EveryNumberHasWhy` |
 | AC-19 | Given the most crowded view after the Town ring opens, then the render statistics grow by at most 10% against the last reading | `RenderStats` (US-101), recorded |
 
@@ -291,8 +291,8 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 
 | Metric | Expected | Tolerance |
 | --- | --- | --- |
-| The Town's pace (competent, with credit) | median day 150–180 | a miss to the owner with numbers |
-| The saver | about day 200–220 | as above |
+| The Town's pace (competent, with credit) | median about day 260 (230–290) | a miss to the owner with numbers |
+| The saver | the same | as above |
 | Town jobs at the gate | 35, reachable with the construction firm, the rice mill and a few shops (ADR 0267) | every bot run reaches it |
 | Population at the gate's other goals | 350 reached by builders and floors (spec 037), not only your households (ADR 0266) | |
 | Land-use fees | a visible but minor treasury income (about 5–10%); measured at 4%: 8–11%, median 10% (12 seeds, 16 closes, ADR 0234) | never a money loop (US-331: no route back to your wallet) |

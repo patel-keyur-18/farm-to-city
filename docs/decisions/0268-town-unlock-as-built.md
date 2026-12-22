@@ -18,6 +18,6 @@ Date: 2026-12-22. Status: accepted (built; owner's review of the story pending).
 
 ## Measured
 
-- Town at a median of about day 263 (competent) and 261 (saver), 12 seeds; every run gets there. The target was day 150–180 (ADR 0226 §4): open with the owner. 200 seeds at the sprint's end.
+- Town at a median of about day 263 (competent) and 261 (saver), 12 seeds; every run gets there. The target moved from day 150–180 to about day 260 (ADR 0269). 200 seeds at the sprint's end.
 - Render statistics: the whole map 1,116 draw calls against 936 at US-313 (+19%, flagged), but 1,100 to 1,182 in the three readings before that, so it follows the town's state.
 - `SheetLayoutCheck` 110 sheets at 80, 100 and 125%: 0 problems.

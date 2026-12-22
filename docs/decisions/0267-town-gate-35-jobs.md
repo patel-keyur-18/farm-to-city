@@ -21,7 +21,7 @@ A.
 - Every run reaches the Town. Median Town day about 263 (competent) and 261 (saver); 25 jobs would be about 240, 30 about 258.
 - The other goals come earlier: the school about day 105, 350 residents about day 185, the surplus about day 105.
 - Opening the estate at the Township did not shorten it (median about 262), so the delay is money, not land.
-- The pace target (ADR 0226 §4, day 150–180) is not met; it is with the owner.
+- The pace target of ADR 0226 §4 (day 150–180) was not met; moved to about day 260 (ADR 0269).
 
 ## Consequences
 
