@@ -1,6 +1,6 @@
 # ADR 0268: US-104 as built, the Town unlock
 
-Date: 2026-12-22. Status: accepted (built; owner's review of the story pending). Plan check: ADR 0264. Gate numbers: ADRs 0265, 0266, 0267.
+Date: 2026-12-22. Status: accepted (the owner approved the story, 2026-12-22). Plan check: ADR 0264. Gate numbers: ADRs 0265, 0266, 0267.
 
 ## As built
 
