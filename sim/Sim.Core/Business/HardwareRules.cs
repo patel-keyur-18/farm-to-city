@@ -135,7 +135,7 @@ namespace Sim.Core.Business
             if (!b.OpenToday) return;
             HardwareDef d = Def(sim);
             Fixed usual = Share(sim, Fixed.One, sim.Config.Game.Shops.StartStars);
-            long value = (Share(sim, b) / usual).MulRatio(MarketRules.Indexed(sim, d.VillageDaily), 1).RoundToLong();
+            long value = Money.MulRate(MarketRules.Indexed(sim, d.VillageDaily), Share(sim, b) / usual);
             if (EventRules.RecessionOn(sim)) value = Money.MulRate(value, Fixed.One - EventRules.Def(sim).RecessionDef.Cut); // shoppers spend less
             if (value <= 0) return;
             b.CustomersToday += value;
@@ -150,6 +150,13 @@ namespace Sim.Core.Business
         {
             Business b = Of(sim);
             if (b != null) b.Hardware.KilnLeft = KilnRules.Yards(sim);
+        }
+
+        /// <summary>Your build took bricks from the yard: what the store may still take of the leftovers is no more than what is there.</summary>
+        internal static void KilnTaken(Simulation sim)
+        {
+            Business b = Of(sim);
+            if (b != null) b.Hardware.KilnLeft = Math.Min(b.Hardware.KilnLeft, KilnRules.Yards(sim));
         }
 
         /// <summary>A season ahead as planned (spec 038 §3.6): the villages' custom at the usual price; the town's builds add to it.</summary>

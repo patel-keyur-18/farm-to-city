@@ -295,6 +295,7 @@ namespace Sim.View.Views
             BusinessTypeDef closing = BusinessRules.TypeOf(sim, b);
             Text(vm, ctx, BusinessWords.Key(ctx, "why.businessClose.stock", closing), "share", closing.IsKiln ? ctx.Fmt.Percent(closing.Kiln.TraderShare) : "");
             Text(vm, ctx, "why.businessClose.sale", "pct", ctx.Fmt.Percent(d.ClosingSaleShare));
+            if (BusinessCloseSheet.Herd(sim, b) > 0) Text(vm, ctx, "why.businessClose.animals", "share", ctx.Fmt.Percent(sim.Config.Game.Livestock.Animals[b.Dairy.Sheds[0]].SellShare));
             Text(vm, ctx, "why.businessClose.debts", "seasons", ctx.Fmt.Integer(d.GuaranteeTermSeasons));
             Text(vm, ctx, "why.businessClose.worker");
             vm.Footnote = ctx.Strings.Get("why.businessClose.lesson");

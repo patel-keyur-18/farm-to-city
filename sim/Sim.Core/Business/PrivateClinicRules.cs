@@ -82,13 +82,22 @@ namespace Sim.Core.Business
         public static long DayVisits(Simulation sim, Business b) { return SeasonVisits(sim, b) / sim.Clock.DaysPerSeason; }
 
         /// <summary>Closing time: the day's patients have paid.</summary>
-        internal static void Day(Simulation sim, Business b)
+        internal static void Day(Simulation sim, Business b, bool open)
         {
-            if (Working(sim) != b) return;
-            long takings = SeasonVisits(sim, b) * FeeNow(sim, b) / sim.Clock.DaysPerSeason;
-            if (takings > 0) b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.patientFees", "business:" + b.Id, new Posting(Account.Cash, takings), new Posting(Account.Sales, -takings));
-            BusinessBooks.Sweep(sim, b);
+            if (open && Working(sim) == b)
+            {
+                long takings = SeasonVisits(sim, b) * FeeNow(sim, b) / sim.Clock.DaysPerSeason;
+                if (takings > 0) b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.patientFees", "business:" + b.Id, new Posting(Account.Cash, takings), new Posting(Account.Sales, -takings));
+                BusinessBooks.Sweep(sim, b);
+            }
+            if (Working(sim) == b) b.Stars += (Target(sim, b) - b.Stars).MulRatio(1, 10); // on the fee today's patients paid
+            if (b.NextFee == 0) return;
+            b.Fee = Fixed.FromInt(b.NextFee - 1); // a new fee applies from tomorrow (ADR 0282)
+            b.NextFee = 0;
         }
+
+        /// <summary>The fee level chosen: tomorrow's when one is waiting.</summary>
+        public static int ChosenPreset(Business b) { return b.NextFee > 0 ? b.NextFee - 1 : Preset(b); }
 
         /// <summary>The stars it is heading for: from the doctor's skill, the fee, and a full waiting room.</summary>
         public static Fixed Target(Simulation sim, Business b)
@@ -98,13 +107,6 @@ namespace Sim.Core.Business
             Fixed skill = w == null ? Fixed.Zero : w.Skill;
             Fixed full = SeasonVisits(sim, b) >= 2L * d.Capacity ? Fixed.One : Fixed.Zero;
             return Clamp(Fixed.One + skill * Fixed.FromRatio(4, 100) + d.FeeStars[Preset(b)] - full, Fixed.Zero, Fixed.FromInt(5));
-        }
-
-        /// <summary>A day's stars move a tenth of the way to the target.</summary>
-        internal static void Morning(Simulation sim)
-        {
-            Business b = Working(sim);
-            if (b != null) b.Stars += (Target(sim, b) - b.Stars).MulRatio(1, 10);
         }
 
         /// <summary>A season as planned: the visits at the usual fee and a new clinic's stars, against the doctor, repairs, wear and interest.</summary>

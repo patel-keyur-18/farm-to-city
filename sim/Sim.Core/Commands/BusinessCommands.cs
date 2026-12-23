@@ -130,6 +130,7 @@ namespace Sim.Core.Commands
             if (b == null) return CommandResult.Reject(RejectReason.UnknownBusiness);
             if (b.Status == BusinessStatus.Closed) return CommandResult.Reject(RejectReason.BusinessClosed);
             var t = BusinessRules.TypeOf(sim, b);
+            if (t.IsHotel || t.IsClinic) return CommandResult.Reject(RejectReason.InvalidArgument); // their days are fixed and their fee is a preset (SetFeePreset)
             if (OpenHour < 0 || CloseHour > 24 || OpenHour >= CloseHour || Fee < Maths.Fixed.Zero || Fee > Maths.Fixed.FromInt(100) || OwnPerDay < 0
                 || CloseHour - OpenHour > t.CloseHour - t.OpenHour + sim.Config.Game.People.Work.LongDayHours) // a long day at most (spec 015 §3.4)
                 return CommandResult.Reject(RejectReason.InvalidArgument);
@@ -725,7 +726,10 @@ namespace Sim.Core.Commands
         protected override CommandResult ApplyAt(Simulation sim) { return On ? NightRules.Start(sim, BusinessId) : NightRules.Stop(sim, BusinessId); }
     }
 
-    /// <summary>The private clinic's fee a visit or the hotel's rate a night (spec 043 §3.2, §3.4), one of its presets; the next day's guests pay it.</summary>
+    /// <summary>
+    /// The private clinic's fee a visit or the hotel's rate a night (spec 043 §3.2, §3.4), one of its presets. A clinic's applies from tomorrow (today's
+    /// patients pay the fee they came for); a hotel's from the next checkout.
+    /// </summary>
     public sealed class SetFeePreset : TimedCommand
     {
         public long BusinessId { get; }
@@ -745,7 +749,13 @@ namespace Sim.Core.Commands
             int count = t.IsClinic ? t.Clinic.Fees.Count : t.IsHotel ? t.Hotel.Rates.Count : 0;
             if (count == 0) return CommandResult.Reject(RejectReason.UnknownBusiness);
             if (Preset < 0 || Preset >= count) return CommandResult.Reject(RejectReason.InvalidArgument);
-            b.Fee = Maths.Fixed.FromInt(Preset);
+            bool before = sim.State.Clock.SimTime % 86_400 / 3600 < b.CloseHour; // today's takings are still to come
+            if (t.IsClinic && before) b.NextFee = Preset == Business.PrivateClinicRules.Preset(b) ? 0 : Preset + 1;
+            else
+            {
+                b.Fee = Maths.Fixed.FromInt(Preset);
+                b.NextFee = 0;
+            }
             return CommandResult.Ok;
         }
     }

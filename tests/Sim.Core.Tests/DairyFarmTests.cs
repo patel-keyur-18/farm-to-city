@@ -40,6 +40,19 @@ namespace Sim.Core.Tests
     {
         private static long Price(Simulation sim, int animal) { return MarketRules.Indexed(sim, sim.Config.Game.Livestock.Animals[animal].Price); }
 
+        // Plan vs actual and a manager's first goal read the plan kept at founding: it must be for the animals chosen.
+        [Test]
+        public void ThePlanKept_IsForTheAnimalsChosen()
+        {
+            Simulation sim = Uses.Town();
+            CashTo(sim, 20_000_000 * Coin);
+            var t = sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType("dairy_farm")];
+            var cows = DairyFarmRules.Projected(sim, t, false, 0, 0, DairyFarmKit.Cow(sim));
+            Ok(sim, new FoundBusiness(sim.State.Clock.SimTime, "dairy_farm", HardwareKit.FreeTile(sim, Zone.Agricultural), 4_000_000 * Coin, false, size: 0, animal: DairyFarmKit.Cow(sim)));
+            BusinessPlan plan = sim.State.Businesses.Businesses.Last().Plan;
+            Assert.That((plan.Sales, plan.Revenue, plan.Profit), Is.EqualTo((cows.Sales, cows.Revenue, cows.Profit)));
+        }
+
         // A shed arrives full: 8 of the chosen animal, kept at cost in the farm's books; the next shed can be the other kind.
         [Test]
         public void ArrivesFull_AndEnlargesByKind()

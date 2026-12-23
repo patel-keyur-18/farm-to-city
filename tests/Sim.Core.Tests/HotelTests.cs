@@ -77,8 +77,43 @@ namespace Sim.Core.Tests
             do sim.AdvanceTo(sim.State.Clock.SimTime + 3600); while (sim.State.Clock.SimTime % 86_400 / 3600 != 12); // just after checkout
             Assert.That(b.Hotel.NightsYesterday, Is.GreaterThan(0));
             Assert.That(-b.Ledger.Balance(Account.Sales), Is.GreaterThanOrEqualTo(b.Hotel.NightsYesterday * HotelRules.RateNow(sim, b)));
-            Assert.That(b.Ledger.Balance(Account.CostOfGoodsSold), Is.GreaterThan(0), "linen, water and power");
+            Assert.That(b.Ledger.Balance(Account.Power), Is.GreaterThan(0), "linen, water and power");
             Assert.That(b.Hotel.TakingsYesterday, Is.EqualTo(b.Hotel.NightsYesterday * HotelRules.RateNow(sim, b)));
+        }
+
+        // A day with the head away sells nothing, and the sheet must not repeat yesterday's figures.
+        [Test]
+        public void ADayShut_ShowsNoNights()
+        {
+            Simulation sim = HotelKit.Town();
+            Business.Business b = HotelKit.Open(sim);
+            ToAfternoon(sim);
+            Assert.That(b.Hotel.NightsYesterday, Is.GreaterThan(0));
+            Ok(sim, new SendOnCourse(sim.State.Clock.SimTime, b.Id, sim.State.People.StaffAt(b.Id).Id));
+            ToAfternoon(sim);
+            Assert.That(b.Hotel.NightsYesterday, Is.Zero);
+            Assert.That(b.Hotel.TakingsYesterday, Is.Zero);
+        }
+
+        // The stars follow the rate the night was sold at, not one set for a moment before the morning.
+        [Test]
+        public void StarsFollowTheRateCharged()
+        {
+            Simulation played = HotelKit.Town(), honest = HotelKit.Town();
+            Business.Business a = HotelKit.Open(played), h = HotelKit.Open(honest);
+            long five = (played.State.Clock.SimTime / 86_400 + 1) * 86_400 + 5 * 3600;
+            played.AdvanceTo(five);
+            Ok(played, new SetFeePreset(five, a.Id, 0));
+            played.AdvanceTo(five + 2 * 3600);
+            Ok(played, new SetFeePreset(five + 2 * 3600, a.Id, 1));
+            ToAfternoon(played);
+            honest.AdvanceTo(played.State.Clock.SimTime);
+            Assert.That(a.Stars, Is.EqualTo(h.Stars));
+        }
+
+        private static void ToAfternoon(Simulation sim)
+        {
+            do sim.AdvanceTo(sim.State.Clock.SimTime + 3600); while (sim.State.Clock.SimTime % 86_400 / 3600 != 13);
         }
 
         // Every traveller eats one meal and drinks one tea, shared as townspeople are (ADR 0284).

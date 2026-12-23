@@ -187,6 +187,32 @@ namespace Sim.Core.Tests
             Assert.That(Sales(kiln) - kilnSales, Is.EqualTo(Money.MulRate(MarketRules.Indexed(sim, ConstructionRules.Value(ConstructionRules.Def(sim), 0, taken)), Fixed.FromRatio(87, 100))).Within(2), "at the district's price");
         }
 
+        // Sprint review: your build's kiln bricks left the yard twice (the store's leftover share first), so some came from nowhere.
+        [Test]
+        public void YourBuild_TakesEachKilnBrickOnce()
+        {
+            Simulation sim = Uses.Town();
+            CashTo(sim, 5_000_000 * Coin);
+            Ok(sim, new LeaseEstatePlot(sim.State.Clock.SimTime, "est1"));
+            Ok(sim, new FoundBusiness(sim.State.Clock.SimTime, "brick_kiln", Uses.Tile(sim, "est1"), 1_000_000 * Coin, false));
+            Business.Business kiln = sim.State.Businesses.Businesses.Last();
+            BusinessTests.Staff(sim, kiln);
+            Business.Business b = HardwareKit.Open(sim);
+            sim.AdvanceTo(System.Math.Max(kiln.ReadyAt, b.ReadyAt) + 3600);
+            kiln.Yard = 6000;
+            kiln.YardCost = 6000 * 300;
+            long day = sim.State.Clock.SimTime / 86400 + 1;
+            sim.AdvanceTo(day * 86400 + 6 * 3600 + 60); // 6:00: the trader takes his, the rest is left over
+            long yard = kiln.Yard, ours = kiln.KilnToBuilds, sales = Sales(kiln);
+            BuildQuote q = ConstructionRules.Quote(sim, "family_house", BuildProject.Yours, 1);
+            Assert.That(q.Bricks, Is.GreaterThan(yard), "the build needs more than the yard");
+            Ok(sim, new BuildFamilyHouse(sim.State.Clock.SimTime, HardwareKit.FreeTile(sim, Zone.Residential)));
+            Assert.That(kiln.Yard, Is.Zero);
+            Assert.That(kiln.KilnToBuilds - ours, Is.EqualTo(yard), "your build took the yard's bricks");
+            Assert.That(Sales(kiln) - sales, Is.EqualTo(q.KilnCost), "and your kiln was paid for them once");
+            Assert.That(b.Hardware.KilnLeft, Is.Zero);
+        }
+
         [Test]
         public void OnlyOne()
         {

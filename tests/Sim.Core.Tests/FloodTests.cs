@@ -186,6 +186,24 @@ namespace Sim.Core.Tests
             Assert.That(EventRules.RecessionOn(sim), Is.False);
         }
 
+        // "Only what you sell falls, costs stay the same" (the owner, ADR 0278 G17): your own businesses' buying is a cost.
+        [Test]
+        public void YourBusinessesBuyAtTheUsualPrices()
+        {
+            Simulation usual = Uses.Town(), slump = Uses.Town();
+            int wheat = usual.Config.Game.Market.IndexOf("wheat"), potato = usual.Config.Game.Market.IndexOf("potato");
+            EventRules.StartRecession(slump, EventRules.State(slump), slump.State.Clock.SimTime);
+            long next = (usual.State.Clock.SimTime / 86_400 + 1) * 86_400 + 7 * 3600;
+            usual.AdvanceTo(next);
+            slump.AdvanceTo(next);
+            Assert.That(MarketRules.Floor(slump, wheat), Is.LessThan(MarketRules.Floor(usual, wheat)), "what you sell falls");
+            Assert.That(MarketRules.Ceiling(slump, wheat).MulRatio(1000, 1).RoundToLong(), Is.EqualTo(MarketRules.Ceiling(usual, wheat).MulRatio(1000, 1).RoundToLong()).Within(1), "what your mill pays");
+            Assert.That(MarketRules.Uncut(slump, slump.State.Market.Price[potato], potato).MulRatio(1000, 1).RoundToLong(),
+                Is.EqualTo(usual.State.Market.Price[potato].MulRatio(1000, 1).RoundToLong()).Within(2), "what your stall pays at the mandi");
+            Assert.That(ShopRules.Reference(slump, ShopKind.Veg, potato).MulRatio(1000, 1).RoundToLong(),
+                Is.EqualTo(ShopRules.Reference(usual, ShopKind.Veg, potato).MulRatio(1000, 1).RoundToLong()).Within(2), "shoppers spend less; the price on your stall holds");
+        }
+
         [Test]
         public void NeverTwoAtOnce_AndItComesNowAndThen()
         {

@@ -128,7 +128,11 @@ namespace Sim.Core.Business
         /// </summary>
         public static BusinessPlan Project(Simulation sim, BusinessTypeDef t, bool runYourself, long ownPerDay, Fixed fee, long loan = 0, int pitch = -1, int tile = -1, int size = 0)
         {
-            Projection p = Projected(sim, t, runYourself, ownPerDay, fee, loan, null, pitch, tile, size);
+            return ToPlan(sim, Projected(sim, t, runYourself, ownPerDay, fee, loan, null, pitch, tile, size));
+        }
+
+        private static BusinessPlan ToPlan(Simulation sim, Projection p)
+        {
             return new BusinessPlan
             {
                 Revenue = p.Revenue, Costs = p.Costs, Profit = p.Profit, CashNeeded = p.CashNeeded, MadeAt = sim.State.Clock.SimTime, AreaGrams = p.AreaGrams, OwnGrams = p.OwnGrams,
@@ -485,16 +489,16 @@ namespace Sim.Core.Business
             }
             long loan = financing == null ? 0 : financing.Amount;
             long ownPerDay = DefaultOwnPerDay(sim, t, tileId);
-            BusinessPlan plan = Project(sim, t, runYourself, ownPerDay, t.Fee, loan, pitch, tileId, size);
+            if (t.IsDairyFarm && !DairyFarmRules.MilkAnimal(sim, animal)) return CommandResult.Reject(RejectReason.InvalidArgument);
+            BusinessPlan plan = t.IsDairyFarm ? ToPlan(sim, DairyFarmRules.Projected(sim, t, runYourself, loan, size, animal)) // for the animals chosen
+                : Project(sim, t, runYourself, ownPerDay, t.Fee, loan, pitch, tileId, size);
             int lender = -1;
             if (financing != null)
             {
                 RejectReason r = BusinessBooks.CheckLoan(sim, t, financing, out lender);
                 if (r != RejectReason.None) return CommandResult.Reject(r);
             }
-            if (t.IsDairyFarm && !DairyFarmRules.MilkAnimal(sim, animal)) return CommandResult.Reject(RejectReason.InvalidArgument);
-            long needed = t.IsDairyFarm ? DairyFarmRules.Projected(sim, t, runYourself, loan, size, animal).CashNeeded : plan.CashNeeded;
-            if (capital + loan < needed) return CommandResult.Reject(RejectReason.CapitalTooLow);
+            if (capital + loan < plan.CashNeeded) return CommandResult.Reject(RejectReason.CapitalTooLow);
             if (!sim.State.Ledger.CanAfford(capital)) return CommandResult.Reject(RejectReason.InsufficientFunds);
 
             long now = sim.State.Clock.SimTime;
@@ -686,8 +690,6 @@ namespace Sim.Core.Business
             if (morning)
             {
                 TuitionRules.Morning(sim); // a tuition centre's stars move a tenth toward their target
-                PrivateClinicRules.Morning(sim);
-                HotelRules.Morning(sim);
                 KilnRules.Morning(sim); // the trader's stock, with what your kiln sells him, is set first: a build draws on it all day
                 // A new day's batches for every maker first (so what your shops still need is counted), then the stalls fill up from your
                 // store and businesses before the village shops buy what's left (spec 017 §5, ADR 0091 §2).
@@ -806,14 +808,15 @@ namespace Sim.Core.Business
             int hour = (int)(start % Day / Hour);
             KeepStaffed(sim, b);
             if (hour == t.CloseHour && b.Worker != WorkerKind.None) NightRules.EndOfDay(sim, b, t, start / Day); // spec 028 §3.8: did the day shift keep up with the day's plan?
+            // The hotel's checkout and the clinic's takings run at their hour open or shut, so a shut day shows nothing instead of yesterday's figures.
+            if (t.IsHotel) { if (hour == t.CloseHour - 1) { HotelRules.Day(sim, b, b.OpenToday = OpenAt(sim, b, hour)); BusinessBooks.Sweep(sim, b); } return; }
+            if (t.IsClinic) { if (hour == t.CloseHour - 1) PrivateClinicRules.Day(sim, b, b.OpenToday = OpenAt(sim, b, hour)); return; }
             if (!OpenAt(sim, b, hour)) return;
             b.OpenToday = true;
             bool night = NightRules.Active(sim, b) && NightRules.NightHour(sim, hour);
             Worker hired = night ? NightRules.Of(sim, b) : HiredWorker(sim, b);
             if (!night && hired != null && Overtime(sim, b, hour) && !WorkRules.Pay(sim, hired, WorkRules.OvertimeHour(sim, hired), "ledger.overtime")) return; // past the overdraft: no overtime (a night worker's wage is the whole of it)
             if (ShopRules.Stocked(t) || t.IsMeals) return; // a stall and a kitchen sell in the shops' hour (spec 017 §3.8)
-            if (t.IsHotel) { if (hour == t.CloseHour - 1) { HotelRules.Day(sim, b); BusinessBooks.Sweep(sim, b); } return; } // checkout pays last night's rooms
-            if (t.IsClinic) { if (hour == t.CloseHour - 1) PrivateClinicRules.Day(sim, b); return; } // the day's patients pay at closing
             if (t.IsDairyFarm) return; // the farm's day is the morning's milking (DairyFarmRules, MilkIn)
             if (t.IsHardware) return; // the store's sales are the builds' and the villages' (HardwareRules)
             if (t.IsTuition)

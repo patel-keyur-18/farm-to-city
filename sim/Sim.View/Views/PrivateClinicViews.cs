@@ -91,7 +91,7 @@ namespace Sim.View.Views
                 int preset = k;
                 long visits = PrivateClinicRules.Visits(sim, d, k, b.Stars), fee = PrivateClinicRules.Fee(sim, d, k);
                 var row = new LineVm(ctx.Fmt.Coins(fee), s.Get("privateClinic.seasonValue", "n", ctx.Fmt.Integer(visits), "amount", ctx.Fmt.Coins(visits * fee)), Why, id * 100 + Fee) { Icon = "coin" };
-                if (PrivateClinicRules.Preset(b) == k) row.Note = s.Get("privateClinic.chosen");
+                if (PrivateClinicRules.ChosenPreset(b) == k) row.Note = s.Get("privateClinic.chosen");
                 else row.Action = ActionVm.Checked(ctx, "fee:" + k, s.Get("privateClinic.choose"), null, ActionKind.Secondary, at => new SetFeePreset(at, id, preset));
                 vm.Lines.Add(row);
             }
@@ -143,6 +143,7 @@ namespace Sim.View.Views
                 default: value = s.Get("privateClinic.nobodyShort"); break;
             }
             return WhyView.Words(ctx, "why.privateClinic.title." + row, value, "why.privateClinic." + row,
+                "cheapStars", ShopWords.StarStep(ctx, d.FeeStars[0]), "dearStars", ShopWords.StarStep(ctx, d.FeeStars[d.FeeStars.Count - 1]),
                 "public", ctx.Fmt.Integer(PublicCapacity(sim)), "own", ctx.Fmt.Integer(d.Capacity), "usual", ctx.Fmt.Coins(PrivateClinicRules.Fee(sim, d, d.Usual)));
         }
     }

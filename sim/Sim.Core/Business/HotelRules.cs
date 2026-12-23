@@ -51,13 +51,19 @@ namespace Sim.Core.Business
 
         private static bool Working(Simulation sim, Business b) { return BusinessRules.Staffed(sim, b) && CrewRules.Paid(sim, b) && !EventRules.Shut(sim, b); }
 
-        /// <summary>Checkout: last night's rooms are paid and their linen, water and power bought.</summary>
-        internal static void Day(Simulation sim, Business b)
+        /// <summary>Checkout: last night's rooms are paid and their linen, water and power bought; then the stars move, on the rate those rooms paid.</summary>
+        internal static void Day(Simulation sim, Business b, bool open)
         {
             HotelState s = b.Hotel;
             if (s.Period != sim.Period) { s.Period = sim.Period; s.NightsSeason = 0; }
             s.NightsYesterday = s.TakingsYesterday = 0;
-            if (!Working(sim, b)) return;
+            if (open && Working(sim, b)) Sell(sim, b);
+            if (BusinessRules.Staffed(sim, b)) b.Stars += (Target(sim, b) - b.Stars).MulRatio(1, 10);
+        }
+
+        private static void Sell(Simulation sim, Business b)
+        {
+            HotelState s = b.Hotel;
             long nights = NightsPerDay(sim, b), now = sim.State.Clock.SimTime;
             if (nights <= 0) return;
             string reference = "business:" + b.Id;
@@ -67,7 +73,7 @@ namespace Sim.Core.Business
             if (supplies > 0)
             {
                 BusinessBooks.Draw(sim, b, supplies);
-                b.Ledger.Post(now, sim.Period, "ledger.roomSupplies", reference, new Posting(Account.CostOfGoodsSold, supplies), new Posting(Account.Cash, -supplies));
+                b.Ledger.Post(now, sim.Period, "ledger.roomSupplies", reference, new Posting(Account.Power, supplies), new Posting(Account.Cash, -supplies));
             }
             s.NightsSeason += nights;
             s.NightsYesterday = nights;
@@ -82,12 +88,6 @@ namespace Sim.Core.Business
             Fixed skill = w == null ? Fixed.FromInt(50) : w.Skill;
             Fixed full = Occupancy(sim, b) >= d.FullOccupancy ? Fixed.One : Fixed.Zero;
             return Clamp(Fixed.One + skill * Fixed.FromRatio(4, 100) + d.RateStars[Preset(b)] - full, Fixed.FromInt(5));
-        }
-
-        internal static void Morning(Simulation sim)
-        {
-            foreach (Business b in sim.State.Businesses.Businesses)
-                if (b.Status == BusinessStatus.Open && b.Hotel != null && BusinessRules.Staffed(sim, b)) b.Stars += (Target(sim, b) - b.Stars).MulRatio(1, 10);
         }
 
         /// <summary>A season as planned: the nights at the usual rate and a new hotel's stars with today's travellers, against wages, linen, repairs, wear and interest.</summary>

@@ -41,7 +41,7 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("dairyFarm.milk"), string.Join(" · ", prices), Why, id + Milk) { Icon = "milk", Note = s.Get("dairyFarm.milkNote") });
             vm.Lines.Add(new LineVm(s.Get("dairyFarm.dung"), ctx.Fmt.PricePerKg(MarketRules.RegionalPrice(sim, sim.Config.Game.Livestock.Compost)), Why, id + Dung) { Icon = "compost", Note = s.Get("dairyFarm.dungNote") });
             vm.Lines.Add(new LineVm(s.Get("research.wage", "role", s.Get("business.role." + t.Worker)), s.Get("research.wageValue", "wage", ctx.Fmt.Coins(BusinessRules.Wage(sim, t))), "businessWage", type)
-                { Icon = "person_hand_m", Note = s.Get("dairyFarm.crewNote", "wage", ctx.Fmt.Coins(CrewRules.PostWage(sim, t))) });
+                { Icon = "person_hand_m", Note = s.Get("dairyFarm.crewNote", "min", ctx.Fmt.Integer(CrewRules.Drivers(t, 0)), "max", ctx.Fmt.Integer(CrewRules.Drivers(t, t.Crew.Sizes.Count - 1)), "wage", ctx.Fmt.Coins(CrewRules.PostWage(sim, t))) });
             for (int k = 0; k < sim.Config.Game.Livestock.Animals.Count; k++)
             {
                 if (!DairyFarmRules.MilkAnimal(sim, k)) continue;

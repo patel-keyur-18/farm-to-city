@@ -423,6 +423,8 @@ namespace Sim.Core.Business
 
         /// <summary>A hotel's nights sold, or null.</summary>
         public HotelState Hotel { get; internal set; }
+        /// <summary>The clinic's fee level from tomorrow, plus one; 0 when none is waiting (spec 043 §3.2, schema 38).</summary>
+        public int NextFee { get; internal set; }
 
         /// <summary>A dairy farm's sheds and last morning, or null.</summary>
         public DairyFarmState Dairy { get; internal set; }
@@ -608,6 +610,7 @@ namespace Sim.Core.Business
                 h.WriteBool(Hotel != null);
                 Hotel?.WriteTo(h);
             }
+            if (h.Hashing ? NextFee != 0 : !(h is SaveWriter nf && nf.Schema < HotelState.Schema)) h.WriteInt(NextFee); // schema 38; hashed while a fee waits
         }
 
         internal static Business ReadFrom(SaveReader r)
@@ -722,6 +725,7 @@ namespace Sim.Core.Business
             if (r.Schema >= HardwareState.Schema && r.ReadBool()) b.Hardware = HardwareState.ReadFrom(r);
             if (r.Schema >= DairyFarmState.Schema && r.ReadBool()) b.Dairy = DairyFarmState.ReadFrom(r);
             if (r.Schema >= HotelState.Schema && r.ReadBool()) b.Hotel = HotelState.ReadFrom(r);
+            if (r.Schema >= HotelState.Schema) b.NextFee = r.ReadInt();
             return b;
         }
     }

@@ -138,8 +138,8 @@ namespace Sim.Core.Business
             if (kind == ShopKind.Meals) return MealsRules.Average(sim, MealsRules.Type(sim).Meals);
             if (kind == ShopKind.Sweets)
                 foreach (KeyValuePair<int, Fixed> kv in d.Kind(kind).References) if (kv.Key == good) return kv.Value * index;
-            if (kind == ShopKind.Veg && VegShare(sim, good) > Fixed.Zero) return sim.State.Market.Price[good] * d.RetailMarkup;
-            return MarketRules.Floor(sim, good) * d.RetailMarkup;
+            if (kind == ShopKind.Veg && VegShare(sim, good) > Fixed.Zero) return MarketRules.Uncut(sim, sim.State.Market.Price[good], good) * d.RetailMarkup; // in a recession shoppers buy less; your price holds
+            return (MarketRules.BuyRegional(sim, good) - MarketRules.TransportCost(sim, good)) * d.RetailMarkup;
         }
 
         /// <summary>A shop's price for a good: the reference × its price setting.</summary>
@@ -778,7 +778,7 @@ namespace Sim.Core.Business
                     continue;
                 }
                 need -= produce ? FromStore(sim, b, g, need) : FromYours(sim, b, g, need, took);
-                if (need > 0 && b.BuyFromMarket) FromMarket(sim, b, g, need, produce ? sim.State.Market.Price[g] : MarketRules.Ceiling(sim, g)); // the mandi's produce, else the import price
+                if (need > 0 && b.BuyFromMarket) FromMarket(sim, b, g, need, produce ? MarketRules.Uncut(sim, sim.State.Market.Price[g], g) : MarketRules.Ceiling(sim, g)); // the mandi's produce, else the import price
             }
             BusinessBooks.Sweep(sim, b);
             b.StockedDay = sim.State.Clock.SimTime / Day;
@@ -1107,7 +1107,7 @@ namespace Sim.Core.Business
                 {
                     // Your store's produce at the trader's price, the rest bought at the local market's (ADR 0093).
                     long held = System.Math.Min(q, System.Math.Max(0, sim.State.Market.Stock[good] - sim.State.Market.Offered[good]));
-                    inputs += MarketRules.Value(sim, good, held, MarketRules.Floor(sim, good)) + MarketRules.Value(sim, good, q - held, sim.State.Market.Price[good]);
+                    inputs += MarketRules.Value(sim, good, held, MarketRules.Floor(sim, good)) + MarketRules.Value(sim, good, q - held, MarketRules.Uncut(sim, sim.State.Market.Price[good], good));
                 }
                 else inputs += MarketRules.Value(sim, good, q, MarketRules.Floor(sim, good));
             }

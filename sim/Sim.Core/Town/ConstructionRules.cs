@@ -307,15 +307,16 @@ namespace Sim.Core.Town
             };
             s.Projects.Add(p);
             if (q.Firm && !q.Served) Sim.Core.Business.FirmRules.Serve(sim, p, q);
+            if (q.KilnBricks > 0) // the bricks come from your yard now, and your kiln is paid what they cost it; before your store takes the yard's leftovers
+            {
+                KilnRules.TakeForBuild(sim, q.KilnBricks);
+                p.Bricks += q.KilnBricks;
+                Sim.Core.Business.HardwareRules.KilnTaken(sim);
+            }
             if (owner == BuildProject.Yours && q.StoreCost > 0) // your store's goods come now, at its cost (ADR 0276 G18)
             {
                 Sim.Core.Business.HardwareRules.SellToYou(sim, q.Store);
                 for (int g = 0; g < Goods; g++) Add(p, g, q.Store[g]);
-            }
-            if (q.KilnBricks > 0) // the bricks come from your yard now, and your kiln is paid what they cost it
-            {
-                KilnRules.TakeForBuild(sim, q.KilnBricks);
-                p.Bricks += q.KilnBricks;
             }
             sim.Emit(new BuildStarted(sim.State.Clock.SimTime, p.Id, kindId, owner, tile));
             Draw(sim);

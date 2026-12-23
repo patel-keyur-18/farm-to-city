@@ -55,7 +55,7 @@ namespace Sim.Core.Business
             var n = FeedPerAnimal(sim, kind);
             LivestockDefs d = sim.Config.Game.Livestock;
             return Money.Value(n.Green, d.Livestock.GreenFodderBuyPrice * sim.State.Market.PriceIndex, 1000)
-                + Money.Value(n.Straw, MarketRules.RegionalPrice(sim, d.Straw), 1000) + Money.Value(n.Feed, MarketRules.RegionalPrice(sim, d.Feed), 1000);
+                + Money.Value(n.Straw, MarketRules.BuyRegional(sim, d.Straw), 1000) + Money.Value(n.Feed, MarketRules.BuyRegional(sim, d.Feed), 1000);
         }
 
         /// <summary>A season's vet and vaccine for one animal: your own herd's vaccine and its average sick visits, vaccinated.</summary>
@@ -85,7 +85,7 @@ namespace Sim.Core.Business
             if (now % sim.Clock.SecondsPerSeason < ClockDef.SecondsPerDay)
                 Spend(sim, b, Account.VetAndBreeding, "ledger.vaccine", animals * VetPerAnimal(sim));
             foreach (int kind in s.Sheds) want += PerShed(t) * FeedCost(sim, kind);
-            long paid = Spend(sim, b, Account.AnimalFeed, "ledger.greenFodder", want);
+            long paid = Spend(sim, b, Account.AnimalFeed, "ledger.farmFeed", want);
             s.FeedAmount = paid;
             s.Fed = want <= 0 ? Fixed.One : Fixed.FromRatio(paid, want);
             if (EventRules.Shut(sim, b)) return milk;

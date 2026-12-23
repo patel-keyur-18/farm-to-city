@@ -157,7 +157,7 @@ namespace Sim.View.Views
                 if (HotelRules.Preset(b) == k) row.Note = s.Get("hotel.chosen");
                 else
                 {
-                    if (stars != Fixed.Zero) row.Note = s.Get(stars > Fixed.Zero ? "hotel.addsStars" : "hotel.costsStars");
+                    if (stars != Fixed.Zero) row.Note = s.Get(stars > Fixed.Zero ? "hotel.addsStars" : "hotel.costsStars", "stars", ShopWords.StarStep(ctx, stars));
                     row.Action = ActionVm.Checked(ctx, "fee:" + k, s.Get("hotel.choose"), null, ActionKind.Secondary, at => new SetFeePreset(at, id, preset));
                 }
                 vm.Lines.Add(row);
@@ -254,7 +254,8 @@ namespace Sim.View.Views
                 "night", Int(ctx, d.TravellersPerNight), "span", Int(ctx, sim.Config.Game.Population.RealDaysPerGameDay.RoundToLong()), "usual", Int(ctx, TravellerRules.Usual(sim)),
                 "rooms", Int(ctx, rooms), "open", Int(ctx, (Fixed.FromInt(rooms) * nightsEach).RoundToLong()), "full", InHundred(ctx, HotelRules.OccupancyAt(sim, d, d.Usual, Fixed.FromInt(3))),
                 "now", InHundred(ctx, HotelRules.OccupancyAt(sim, d, b == null ? d.Usual : HotelRules.Preset(b), stars)), "dear", InHundred(ctx, HotelRules.OccupancyAt(sim, d, d.Rates.Count - 1, Fixed.FromInt(3))),
-                "crowd", CrowdNote(ctx));
+                "crowd", CrowdNote(ctx), "cheapStars", ShopWords.StarStep(ctx, d.RateStars[0]), "dearStars", ShopWords.StarStep(ctx, d.RateStars[d.RateStars.Count - 1]),
+                "worn", InHundred(ctx, RoadWayRules.ConditionDef(sim, RoadCondition.Worn).Bus), "holed", InHundred(ctx, RoadWayRules.ConditionDef(sim, RoadCondition.Potholed).Bus));
         }
     }
 }

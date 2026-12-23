@@ -1,6 +1,7 @@
 using Sim.Core;
 using Sim.Core.Commands;
 using Sim.Core.Definitions;
+using Sim.Core.Maths;
 using Sim.Core.Town;
 
 namespace Sim.View.Views
@@ -13,6 +14,33 @@ namespace Sim.View.Views
     {
         public const string Why = "embankment";
         public const int Whole = 1, Share = 2, Upkeep = 3, Ready = 4, Plain = 5, Takes = 6, Plants = 7, Cash = 8, Status = 9, Paid = 10;
+
+        /// <summary>The flood's and the embankment's figures the words name, from the content.</summary>
+        internal static string[] Figures(ViewContext ctx)
+        {
+            Simulation sim = ctx.Sim;
+            FloodDef f = sim.Config.Game.Events.FloodDef;
+            EmbankmentDef d = FloodRules.Embankment(sim);
+            Fixed left = f.EmbankmentFactor;
+            return new[]
+            {
+                "odds", ctx.Fmt.Integer((Fixed.One / f.Chance).RoundToLong()), "reach", ctx.Fmt.Integer(f.Reach),
+                "savings", InWords(ctx, f.SavingsShare), "stock", InWords(ctx, f.StockShare), "crop", InWords(ctx, f.CropShare),
+                "left", InWords(ctx, left), "kept", InWords(ctx, Fixed.One - left), "both", InWords(ctx, left * f.PrepareFactor),
+                "share", d == null ? "" : InWords(ctx, d.Share), "days", d == null ? "" : ctx.Fmt.Integer((d.BuildHours + 23) / 24),
+                "warn", ctx.Fmt.Integer(sim.Config.Game.Events.Engine.WarningHours / 24),
+            };
+        }
+
+        private static readonly int[][] Named = { new[] { 1, 2 }, new[] { 1, 4 }, new[] { 3, 4 }, new[] { 1, 8 }, new[] { 1, 5 }, new[] { 2, 5 }, new[] { 1, 10 } };
+
+        /// <summary>A share in plain words ("a quarter"), or as a percentage when it has no short name.</summary>
+        private static string InWords(ViewContext ctx, Fixed share)
+        {
+            foreach (int[] f in Named)
+                if (share == Fixed.FromRatio(f[0], f[1])) return ctx.Strings.Get("share." + f[0] + "of" + f[1]);
+            return ctx.Fmt.Percent(share);
+        }
 
         public static bool IsWork(Simulation sim, string workId) { return FloodRules.On(sim) && workId == FloodRules.Embankment(sim).Work; }
 
@@ -34,7 +62,7 @@ namespace Sim.View.Views
             EmbankmentDef d = FloodRules.Embankment(sim);
             DistrictBuildStatus status = FloodRules.State(sim).Status;
             vm.Title = s.Get(status == DistrictBuildStatus.None ? "embankment.plotTitle" : "embankment.title");
-            vm.Subtitle = s.Get(status == DistrictBuildStatus.None ? "embankment.plotLine" : status == DistrictBuildStatus.Building ? "embankment.buildingLine" : FloodRules.Protects(sim) ? "embankment.openLine" : "embankment.unpaidLine");
+            vm.Subtitle = s.Get(status == DistrictBuildStatus.None ? "embankment.plotLine" : status == DistrictBuildStatus.Building ? "embankment.buildingLine" : FloodRules.Protects(sim) ? "embankment.openLine" : "embankment.unpaidLine", Figures(ctx));
             vm.Icon = status == DistrictBuildStatus.None ? "place_embankment_plot" : status == DistrictBuildStatus.Building ? "village_embankment_building_e" : "village_embankment_e";
             if (status == DistrictBuildStatus.Building)
             {
@@ -58,7 +86,7 @@ namespace Sim.View.Views
             }
             vm.Lines.Add(LineVm.Header(s.Get("embankment.hdrProtects")));
             vm.Lines.Add(Row(ctx, "embankment.plain", AtRisk(ctx), Plain));
-            vm.Lines.Add(Row(ctx, "embankment.takes", s.Get("embankment.takesValue"), Takes));
+            vm.Lines.Add(Row(ctx, "embankment.takes", s.Get("embankment.takesValue", Figures(ctx)), Takes));
             vm.Lines.Add(Row(ctx, "embankment.plants", s.Get("embankment.plantsValue"), Plants));
             if (status == DistrictBuildStatus.Open)
             {
@@ -123,12 +151,12 @@ namespace Sim.View.Views
                 case EmbankmentSheet.Paid: value = Money(ctx, FloodRules.State(sim).Share); break;
                 case EmbankmentSheet.Cash: value = Money(ctx, TreasuryRules.IsOpen(sim) ? sim.State.Treasury.Cash : 0); break;
                 case EmbankmentSheet.Plain: value = EmbankmentSheet.AtRisk(ctx); break;
-                case EmbankmentSheet.Takes: value = s.Get("embankment.takesValue"); break;
+                case EmbankmentSheet.Takes: value = s.Get("embankment.takesValue", EmbankmentSheet.Figures(ctx)); break;
                 case EmbankmentSheet.Plants: value = s.Get("embankment.plantsValue"); break;
                 default: value = s.Get(FloodRules.Protects(sim) ? "embankment.holding" : "embankment.weak"); break;
             }
             WhyVm vm = New(ctx, "why.embankment.title", value);
-            Text(vm, ctx, key);
+            Text(vm, ctx, key, EmbankmentSheet.Figures(ctx));
             return vm;
         }
     }

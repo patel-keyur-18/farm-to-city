@@ -263,7 +263,7 @@ namespace Sim.View.Views
                 HoursOff(sim, t, out int hours, out long value);
                 vm.Lines.Add(new LineVm(s.Get("plan.hours"), s.Get("plan.hoursValue", "hours", ctx.Fmt.Integer(hours), "value", ctx.Fmt.Coins(value)), "planHours", id));
             }
-            vm.Lines.Add(new LineVm(s.Get("plan.profit"), ctx.Fmt.Coins(p.Profit), "planProfit", id) { NoteTone = p.Profit > 0 ? Tone.Good : Tone.Warn, Note = t.IsHotel ? s.Get("hotel.planStars") : null });
+            vm.Lines.Add(new LineVm(s.Get("plan.profit"), ctx.Fmt.Coins(p.Profit), "planProfit", id) { NoteTone = p.Profit > 0 ? Tone.Good : Tone.Warn, Note = t.IsHotel ? s.Get("hotel.planStars", "stars", ShopWords.Stars(ctx, sim.Config.Game.Shops.StartStars)) : null });
             if (p.Off > 0) vm.Lines.Add(new LineVm(s.Get("plan.monsoon"), "−" + ctx.Fmt.Coins(p.Off), "planMonsoon", id)); // the kiln's season with nothing fired
             vm.Lines.Add(LineVm.Header(s.Get("plan.money")));
             if (loan) vm.Lines.Add(new LineVm(s.Get("plan.loan"), s.Get("plan.loanValue", "amount", ctx.Fmt.Coins(borrow), "seasons", ctx.Fmt.Integer(BusinessRules.Defs(sim).TermSeasons)), "planLoan", id));

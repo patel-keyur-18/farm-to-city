@@ -107,7 +107,7 @@ namespace Sim.View.Views
         }
 
         /// <summary>Name/value pairs for the event's strings: what it is about and the numbers its text states.</summary>
-        private static string[] About(ViewContext ctx, PendingEvent p, int choice)
+        internal static string[] About(ViewContext ctx, PendingEvent p, int choice)
         {
             Simulation sim = ctx.Sim;
             EventsState st = EventRules.State(sim);
@@ -123,6 +123,7 @@ namespace Sim.View.Views
             Add("acres", ctx.Strings.Plural("land.acres", EventRules.RainFedAcres(sim)));
             Add("fields", ctx.Fmt.Integer(EventRules.Standing(sim).Count)); // the fields a heatwave cost counts: the standing crops, not the fodder
             Add("hit", ctx.Fmt.Integer(p.Param));
+            if (ev.Id == EventsDef.Flood) a.AddRange(EmbankmentSheet.Figures(ctx));
             switch (ev.Id)
             {
                 case "price_boom": case "price_slump": Add("crop", GoodName(ctx, p.Target)); break;
@@ -203,7 +204,7 @@ namespace Sim.View.Views
                     return watered == 0 ? null : s.Get("event.drought.prep", "n", ctx.Fmt.Integer(watered));
                 }
                 case EventsDef.Flood:
-                    return s.Get(FloodRules.Protects(sim) ? "event.flood.prepBank" : "event.flood.prepNone");
+                    return s.Get(FloodRules.Protects(sim) ? "event.flood.prepBank" : "event.flood.prepNone", EmbankmentSheet.Figures(ctx));
                 case "fire":
                 {
                     int total = Buildings(sim, out int tower);

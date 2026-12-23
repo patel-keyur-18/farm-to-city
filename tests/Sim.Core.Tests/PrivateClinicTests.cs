@@ -40,6 +40,34 @@ namespace Sim.Core.Tests
     {
         private static long Season(Simulation sim, Business.Business b) { return PrivateClinicRules.SeasonVisits(sim, b); }
 
+        // ADR 0282: a new fee applies from the next day; today's patients pay the fee they came for.
+        [Test]
+        public void ANewFee_AppliesFromTomorrow()
+        {
+            Simulation sim = PrivateClinicKit.Town(20);
+            Business.Business b = PrivateClinicKit.Open(sim);
+            long day = sim.State.Clock.SimTime / 86_400 + 1;
+            sim.AdvanceTo(day * 86_400 + 10 * 3600);
+            long usual = PrivateClinicRules.FeeNow(sim, b);
+            Ok(sim, new SetFeePreset(sim.State.Clock.SimTime, b.Id, 2));
+            Assert.That(PrivateClinicRules.FeeNow(sim, b), Is.EqualTo(usual), "still today's");
+            sim.AdvanceTo((day + 1) * 86_400 + 3600);
+            Assert.That(PrivateClinicRules.FeeNow(sim, b), Is.GreaterThan(usual));
+        }
+
+        // Its day is fixed and its fee is a preset: the general setting command would break both (and a fee past the list threw every hour).
+        [Test]
+        public void SetBusiness_IsRefused()
+        {
+            Simulation sim = PrivateClinicKit.Town(20);
+            Business.Business b = PrivateClinicKit.Open(sim);
+            CommandResult r = sim.Execute(new SetBusiness(sim.State.Clock.SimTime, b.Id, 8, 18, Fixed.FromInt(50), 0, false));
+            Assert.That(r.Accepted, Is.False);
+            Simulation inn = HotelKit.Town();
+            Business.Business h = HotelKit.Open(inn);
+            Assert.That(inn.Execute(new SetBusiness(inn.State.Clock.SimTime, h.Id, 8, 18, Fixed.FromInt(2), 0, false)).Accepted, Is.False);
+        }
+
         // About half of one visit a person goes private; a cheaper fee draws more, a dearer one fewer.
         [Test]
         public void Choice_HalfAtTheUsualFee()
@@ -49,6 +77,7 @@ namespace Sim.Core.Tests
             b.Stars = Fixed.FromInt(3);
             int people = ClinicRules.Served(sim);
             Assert.That(people, Is.LessThanOrEqualTo(400), "no overflow yet");
+            sim.AdvanceTo((sim.State.Clock.SimTime / 86_400 + 1) * 86_400 + 21 * 3600); // after closing a new fee applies at once
             long usual = Season(sim, b);
             Assert.That(usual, Is.InRange(people * 40 / 100, people * 65 / 100), "about half of about one visit a person");
             Ok(sim, new SetFeePreset(sim.State.Clock.SimTime, b.Id, 2));
