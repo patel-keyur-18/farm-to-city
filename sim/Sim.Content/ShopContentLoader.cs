@@ -179,7 +179,7 @@ namespace Sim.Content
 
             string np = root + ".newcomers";
             JObject n = Object(Required(o, root, "newcomers"), np);
-            OnlyFields(n, np, "gap", "chance", "exitShare", "exitSeasons", "stars", "quality", "cartPlace", "cartMetres");
+            OnlyFields(n, np, "gap", "chance", "exitShare", "exitSeasons", "stars", "quality", "cartPlace", "cartMetres", "mealsPerHour");
             d.NewcomerGap = Bounded(n, np, "gap", "0", "1");
             d.NewcomerChance = Bounded(n, np, "chance", "0", "1");
             d.NewcomerExitShare = Bounded(n, np, "exitShare", "0", "1");
@@ -188,6 +188,7 @@ namespace Sim.Content
             d.NewcomerQuality = Quality(n, np);
             d.CartTile = PlaceTile(n, np, "cartPlace", map);
             d.CartMetres = BoundedInt(n, np, "cartMetres", 0, 10000);
+            d.NewcomerMealsPerHour = BoundedInt(n, np, "mealsPerHour", 1, 1000);
 
             string ap = root + ".reaction";
             JObject a = Object(Required(o, root, "reaction"), ap);

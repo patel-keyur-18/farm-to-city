@@ -273,8 +273,8 @@ namespace Sim.Core.Business
 
         public static int RivalQuality(Simulation sim, Rival r) { return r.Newcomer ? Defs(sim).NewcomerQuality : Defs(sim).Rivals[r.Def].Quality; }
 
-        /// <summary>A rival's customers a real hour (cups or grams), 0 for no limit: a newcomer's cart serves whoever comes.</summary>
-        public static long RivalCapacity(Simulation sim, Rival r) { return r.Newcomer ? 0 : Defs(sim).Rivals[r.Def].CapacityPerHour; }
+        /// <summary>A rival's customers a real hour (cups or grams), 0 for no limit: a newcomer's tea or vegetable cart serves whoever comes, its food cart so many meals (ADR 0284).</summary>
+        public static long RivalCapacity(Simulation sim, Rival r) { return !r.Newcomer ? Defs(sim).Rivals[r.Def].CapacityPerHour : r.Kind == ShopKind.Meals ? Defs(sim).NewcomerMealsPerHour : 0; }
 
         /// <summary>Metres from a group to a rival: a newcomer on a pitch stands in the square, its cart <c>cartMetres</c> beyond it.</summary>
         public static int RivalMetres(Simulation sim, Rival r, ShopGroup g)

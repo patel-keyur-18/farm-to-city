@@ -300,6 +300,7 @@ namespace Sim.Core.Tests
             sim.AdvanceTo((sim.State.Clock.SimTime / sim.Clock.SecondsPerSeason + 1) * sim.Clock.SecondsPerSeason - 3600);
             sim.AdvanceTo(sim.State.Clock.SimTime + 2 * 3600);
             Assert.That(sim.State.Shops.Newcomers.Any(n => n.Kind == ShopKind.Meals), Is.True, "a food cart opened beside it");
+            Assert.That(ShopRules.RivalCapacity(sim, sim.State.Shops.Newcomers.First(n => n.Kind == ShopKind.Meals)), Is.EqualTo(30), "a street cart cooks for so many (ADR 0284)");
         }
     }
 }
