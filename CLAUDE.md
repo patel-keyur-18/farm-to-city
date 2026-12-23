@@ -398,7 +398,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0283 | US-317 as built: the private clinic (one, no manager), 250 more capacity while the doctor is in post, about 12,500 a season at 494 served and a loss at 194 |
 | 0284 | US-319 plan check: every traveller eats one meal and drinks one tea, each size fills about the same share (45% at 600), a newcomer's food cart cooks at most 30 meals an hour (amends 0095) |
 | 0285 | US-319 as built: the hotel (8, 16 or 24 rooms) and tourism promotion as the seventh policy; `SetFeePreset`; 8 rooms about 53,000 a season, 24 about 2,36,000; found in the Editor: the opening line on founding cards, the leaving warning, the Town era's name |
-| 0286 | Sprint 47 balance and the independent review: the five stories' targets hold on 200 seeds; 18 findings fixed (kiln bricks created from nothing, the new businesses' books, closing and plan lines, a recession cutting your own buying, a clinic fee applying at once, numbers in words); the Township bot's foreclosure predates the sprint |
+| 0286 | Sprint 47 balance and the independent review: the five stories' targets hold on 200 seeds; 18 findings fixed (kiln bricks created from nothing, the new businesses' books, closing and plan lines, a recession cutting your own buying, a clinic fee applying at once, numbers in words); the Township bot's foreclosure predates the sprint; the owner: the hotel stays open on festival and poll days |
 
 ## Current status
 

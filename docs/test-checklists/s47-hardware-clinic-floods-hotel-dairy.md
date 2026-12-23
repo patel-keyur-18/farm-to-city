@@ -45,6 +45,7 @@
 | 17 | Town hall → Policies → Tourism promotion: *Enact*, then *Repeal* | The card shows cost and dates; while held, *What it brings* and *What it costs* | | |
 | 18 | A restaurant and tea stall with the hotel's road paved | Both serve more; a newcomer food cart may open and takes at most 30 meals an hour | | |
 | 19 | Away for a day with these open | The away card and the books agree; nothing is lost | | |
+| 19b | A festival day or a poll morning with your hotel open | The hotel still sells its nights; your mill and shops rest | | |
 | 20 | Text size 125% in Settings, then the new sheets | Nothing cut off | *Device only* | |
 | 21 | The new map pictures, zoomed out over the whole town | Smooth, about 60 fps | *Device only* | |
 

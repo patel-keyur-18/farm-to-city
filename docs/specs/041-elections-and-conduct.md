@@ -257,7 +257,7 @@ Previewed as an artifact exactly like the game before any UI code. One line of b
 | G16 What a tax *above its default* means (2026-12-17) | A: the average of the rates the last 4 closes billed at, kept as a small history in the save |
 | G17 Who the rival is (2026-12-17) | A: one fixed name and existing portrait a style (§3.5) |
 | G18 The card's window at the first poll (2026-12-18, US-164 plan check) | A: the closes since the Town, up to 4, for *Jobs in town* and the tax rates (the departments line reads the treasury's own reports); the card and its *Why?* say "since the Town, 1 close" |
-| G20 Election day (2026-12-18, owner's enhancement) | A: a half-day holiday: everyone who works votes until 13:00, the stalls stay open, then work resumes; the festival's rest hooks reused |
+| G20 Election day (2026-12-18, owner's enhancement) | A: a half-day holiday: everyone who works votes until 13:00, the stalls stay open (and a hotel, ADR 0286), then work resumes; the festival's rest hooks reused |
 | G21 The council plan today (2026-12-19, US-310 plan check) | A: a list of work ids in `elections.json` (the watchman's post, the highway junction), built ones skipped, later specs append; the rival starts one a game year from cash |
 | G22 Paying the share | A: it starts the item at once and does not use the rival's start for the year |
 | G23 The builder's borrowing | A: only while the debt cost after the loan stays at or under half the limit, a bond before a loan; the others never borrow |

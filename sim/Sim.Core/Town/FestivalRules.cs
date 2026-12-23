@@ -128,10 +128,10 @@ namespace Sim.Core.Town
             return false;
         }
 
-        /// <summary>The business doesn't work in the hour that has just ended because it was a festival's day and it is not a stall.</summary>
+        /// <summary>The business doesn't work in the hour that has just ended because it was a festival's day or a poll morning, and it is not a stall or a hotel (ADR 0286).</summary>
         public static bool ClosedForFestival(Simulation sim, BusinessTypeDef type, long hourStart)
         {
-            return type.Kind == ShopKind.None && (WasFestival(sim, hourStart / ClockDef.SecondsPerDay) || ElectionRules.ClosedForVote(sim, type, hourStart));
+            return type.Kind == ShopKind.None && !type.IsHotel && (WasFestival(sim, hourStart / ClockDef.SecondsPerDay) || ElectionRules.ClosedForVote(sim, type, hourStart));
         }
 
         /// <summary>Happiness points a household gets today: inside the venue's reach, or elsewhere in the town (§3.1).</summary>

@@ -1,7 +1,7 @@
 # 0286. Sprint 47 balance pass and independent review
 
 - Date: 2026-12-23
-- Status: Accepted (the sprint-end routine, ADR 0025); the open point below is with the owner
+- Status: Accepted (the sprint-end routine, ADR 0025; the open point decided by the owner, 2026-12-23)
 - Deciders: Claude; an independent Opus reviewer (high effort, read-only)
 - Related: ADRs 0276 to 0285, spec 038 §3.6, spec 043 §3.2 to §3.5
 
@@ -22,6 +22,6 @@ The Township bot is foreclosed about 11 days after the Township on every seed fr
 
 Changes of behaviour: hotel linen, water and power are booked as *Power*, as the plan counts them; a clinic's new fee waits in `Business.NextFee` (schema 38); hotel and clinic stars move after the day's takings, not at 6:00.
 
-## Open, with the owner
+## The hotel on festival and poll days (the owner, 2026-12-23)
 
-A hotel takes no nights on a festival's day or a poll morning, as other businesses are shut (ADR 0147, ADR 0250). Travellers already asleep would pay in a real town.
+**The hotel stays open**: its guests sleep there whatever the town is doing, so it sells its nights on a festival's day and a poll morning. Amends ADR 0147 and ADR 0250, where only the stalls stayed open; every other business still rests.
