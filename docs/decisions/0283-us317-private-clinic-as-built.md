@@ -1,7 +1,7 @@
 # 0283. US-317 as built: the private clinic
 
 - Date: 2026-12-22
-- Status: Waiting for the owner's review
+- Status: Accepted (the owner, 2026-12-23)
 - Deciders: Claude (as built); the owner (Preview 48)
 - Related: spec 043 §3.2, ADR 0282 (plan check), spec 023 (the public clinic), ADR 0281
 
