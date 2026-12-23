@@ -96,7 +96,7 @@ namespace Sim.Core.Business
             CrewSize s = t.Crew.Sizes[size];
             long nights = Nights(sim, d, (int)s.Capacity, d.Usual, sim.Config.Game.Shops?.StartStars ?? Fixed.FromRatio(5, 2)) * sim.Clock.DaysPerSeason;
             long sales = nights * Rate(sim, d, d.Usual), supplies = nights * Supplies(sim, d), cost = BusinessRules.Cost(sim, t, -1, size);
-            long repairs = Money.MulRate(MarketRules.Indexed(sim, s.EquipmentValue), t.RepairsShare);
+            long repairs = Money.MulRate(cost, t.RepairsShare); // as a crewed business's books
             long depreciation = MarketRules.Indexed(sim, s.BuildingValue) / t.BuildingLifeSeasons + MarketRules.Indexed(sim, s.EquipmentValue) / t.EquipmentLifeSeasons;
             long wage = (runYourself ? 0 : BusinessRules.Wage(sim, t)) + CrewRules.SeasonWage(sim, t, size);
             long interest = loan <= 0 || sim.State.Credit == null ? 0
