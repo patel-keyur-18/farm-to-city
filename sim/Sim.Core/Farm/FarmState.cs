@@ -100,6 +100,9 @@ namespace Sim.Core.Farm
         /// <summary>Grams already taken into the store by part-harvests while the crop stood ready (ADR 0105, save schema 17).</summary>
         public long TakenGrams { get; internal set; }
 
+        /// <summary>Seed, fertiliser and spray put into this crop (spec 037 §3.6), counted against its field when it is taken or lost.</summary>
+        public long Spent { get; internal set; }
+
         /// <summary>What events did to the standing crop (spec 027 §3.2): a multiplier on its health, 1 untouched. Save schema 22.</summary>
         public Fixed EventHealth { get; internal set; } = Fixed.One;
 
@@ -158,6 +161,7 @@ namespace Sim.Core.Farm
                 h.WriteBool(Insured); // schema 22: a crop that was insured at sowing only
                 if (Insured) { h.WriteLong(SumInsured); h.WriteLong(Premium); }
             }
+            if (h.Hashing ? Spent != 0 : !(h is SaveWriter sp && sp.Schema < Saves.SaveCodec.FarmlandSchema)) h.WriteLong(Spent); // schema 39
         }
 
         internal static Crop ReadFrom(SaveReader r)
@@ -188,6 +192,7 @@ namespace Sim.Core.Farm
                 c.Insured = r.ReadBool();
                 if (c.Insured) { c.SumInsured = r.ReadLong(); c.Premium = r.ReadLong(); }
             }
+            if (r.Schema >= Saves.SaveCodec.FarmlandSchema) c.Spent = r.ReadLong();
             return c;
         }
     }
@@ -316,6 +321,9 @@ namespace Sim.Core.Farm
 
         public List<GardenBed> Beds { get; } = new List<GardenBed>();
 
+        /// <summary>What each field took in a season less its seed and fertiliser, this season's and last's only (spec 037 §3.6, schema 39).</summary>
+        public List<FieldSeason> Fields { get; } = new List<FieldSeason>();
+
         /// <summary>Per tile: the crop of the current run of harvests (−1 none) and its length (spec 003 §3.8).</summary>
         internal int[] TileRunCrop;
         internal int[] TileRun;
@@ -341,6 +349,7 @@ namespace Sim.Core.Farm
                 Founder = Founder.Clone(),
             };
             foreach (Crop x in Crops) c.Crops.Add(x.Clone());
+            foreach (FieldSeason x in Fields) c.Fields.Add(x);
             foreach (GardenBed b in Beds) c.Beds.Add(b.Clone());
             foreach (Tree t in Trees) c.Trees.Add(t.Clone());
             return c;
@@ -365,6 +374,11 @@ namespace Sim.Core.Farm
             h.WriteInt(Trees.Count);
             foreach (Tree t in Trees) t.WriteTo(h);
             Founder.WriteTo(h);
+            if (h.Hashing ? Fields.Count > 0 : !(h is SaveWriter fw && fw.Schema < Saves.SaveCodec.FarmlandSchema)) // schema 39; hashed once a field has a season's takings
+            {
+                h.WriteInt(Fields.Count);
+                foreach (FieldSeason x in Fields) { h.WriteInt(x.Tile); h.WriteLong(x.Period); h.WriteLong(x.Net); }
+            }
         }
 
         internal static FarmState ReadFrom(SaveReader r, int tiles)
@@ -399,6 +413,11 @@ namespace Sim.Core.Farm
             n = r.ReadCount();
             for (int i = 0; i < n; i++) s.Trees.Add(Tree.ReadFrom(r));
             s.Founder = FounderState.ReadFrom(r);
+            if (r.Schema >= Saves.SaveCodec.FarmlandSchema)
+            {
+                n = r.ReadCount();
+                for (int i = 0; i < n; i++) s.Fields.Add(new FieldSeason(r.ReadTile(), r.ReadLong(), r.ReadLong()));
+            }
             return s;
         }
     }

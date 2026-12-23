@@ -2,6 +2,7 @@
   "villagePeople": 250,
   "openHour": 8,
   "closeHour": 20,
+  "eveningRoundHour": 16,
   "metresPerAcre": 100,
   "square": "banyan",
   "pitches": 3,

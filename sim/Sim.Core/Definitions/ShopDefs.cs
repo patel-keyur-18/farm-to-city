@@ -67,6 +67,9 @@ namespace Sim.Core.Definitions
         /// <summary>The village's old families (ADR 0061), not simulated one by one.</summary>
         public int VillagePeople { get; internal set; }
 
+        /// <summary>The hour a vegetable stall tops up for the evening (spec 037 §3.6); 0: no evening round.</summary>
+        public int EveningRoundHour { get; internal set; }
+
         /// <summary>The hours customers come (§3.2): a day's demand is shared over them.</summary>
         public int OpenHour { get; internal set; }
         public int CloseHour { get; internal set; }

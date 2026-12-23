@@ -299,9 +299,35 @@ namespace Sim.Core.People
             PopulationDefs p = sim.Config.Game.Population;
             Fixed kg = Fixed.Zero;
             foreach (BasketItem b in p.Basket) if (b.Good == good) kg = b.KgPerRealDay;
+            if (kg == Fixed.Zero) kg = VegetableKg(sim, good);
             if (kg == Fixed.Zero) return 0;
             Fixed eaters = eatersKnown ?? Eaters(sim);
             return (kg * p.RealDaysPerGameDay * eaters).MulRatio(1000, 1).RoundToLong();
+        }
+
+        /// <summary>A green vegetable's part of a person's vegetables a real day: the total, split over those in season by the stall's shares (spec 037 §3.6, ADR 0287).</summary>
+        private static Fixed VegetableKg(Simulation sim, int good)
+        {
+            PopulationDefs p = sim.Config.Game.Population;
+            if (sim.Config.Game.Shops == null || !Contains(p.Vegetables, good) || !InSeason(sim, good)) return Fixed.Zero;
+            Fixed sum = Fixed.Zero;
+            foreach (int g in p.Vegetables) if (InSeason(sim, g)) sum += Business.ShopRules.VegShare(sim, g);
+            return sum == Fixed.Zero ? Fixed.Zero : p.VegetablesKgPerRealDay * Business.ShopRules.VegShare(sim, good) / sum;
+        }
+
+        private static bool Contains(System.Collections.Generic.IReadOnlyList<int> list, int good)
+        {
+            foreach (int g in list) if (g == good) return true;
+            return false;
+        }
+
+        /// <summary>A vegetable is in season while its field crop can be sown; a garden green is in season all year.</summary>
+        private static bool InSeason(Simulation sim, int good)
+        {
+            foreach (GardenCropDef g in sim.Config.Game.Farm.GardenCrops) if (g.Good == good) return true;
+            int season = (int)Time.Calendar.SeasonAt(sim.State.Clock.SimTime, sim.Clock);
+            foreach (CropDef c in sim.Config.Game.Farm.Crops) if (c.OutputGood == good && c.SowSeasons[season]) return true;
+            return false;
         }
 
         /// <summary>The town's adult equivalents who are fed: each household's, by how much of its food is met.</summary>

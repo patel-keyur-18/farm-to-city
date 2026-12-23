@@ -724,6 +724,7 @@ namespace Sim.Core.Business
             BusRules.Hourly(sim); // the bus company's day ends at its close
             TruckRules.Hourly(sim); // the truck company's day ends at its close, after every business's hour (your own loads came first)
             ShopRules.Hourly(sim); // the customers (spec 017 §3.8), after the businesses' hour
+            if (sim.State.Shops != null && MarketRules.HourOfDay(sim) == sim.Config.Game.Shops.EveningRoundHour) ShopRules.Evening(sim); // with the hour's customers gone (spec 037 §3.6)
         }
 
         /// <summary>Whether the business works in the hour of day <paramref name="hour"/>: open then and staffed (its worker not away on a course).</summary>

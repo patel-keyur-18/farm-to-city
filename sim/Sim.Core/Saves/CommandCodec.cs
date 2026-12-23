@@ -87,6 +87,7 @@ namespace Sim.Core.Saves
             GiftSecondarySchool, // spec 036 §3.6 (save schema 37)
             FoundDairy, EnlargeDairy, // spec 043 §3.5 (save schema 38)
             SetFeePreset, // spec 043 §3.2 (save schema 38)
+            SetMilkRound, // spec 037 §3.6 (save schema 39)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -236,6 +237,7 @@ namespace Sim.Core.Saves
                 case SetHouseLayout c: At(c, Tag.SetHouseLayout); w.WriteLong(c.BuildingId); w.WriteInt((int)c.Layout); break;
                 case RentColdStore c: At(c, Tag.RentColdStore); w.WriteInt(c.Tonnes); break;
                 case SetKeepHeifers c: At(c, Tag.SetKeepHeifers); w.WriteBool(c.On); break;
+                case SetMilkRound c: At(c, Tag.SetMilkRound); w.WriteBool(c.On); break;
                 case SetHireOut c: At(c, Tag.SetHireOut); w.WriteLong(c.MachineId); w.WriteBool(c.On); break;
                 case FitSolarPanel c: At(c, Tag.FitSolarPanel); w.WriteInt(c.Source); break;
                 case BuildSilagePit c: At(c, Tag.BuildSilagePit); break;
@@ -512,6 +514,7 @@ namespace Sim.Core.Saves
                 }
                 case Tag.RentColdStore: return new RentColdStore(at, r.ReadInt());
                 case Tag.SetKeepHeifers: return new SetKeepHeifers(at, r.ReadBool());
+                case Tag.SetMilkRound: return new SetMilkRound(at, r.ReadBool());
                 case Tag.SetHireOut: return new SetHireOut(at, r.ReadLong(), r.ReadBool());
                 case Tag.FitSolarPanel: return new FitSolarPanel(at, r.ReadInt());
                 case Tag.BuildSilagePit: return new BuildSilagePit(at);

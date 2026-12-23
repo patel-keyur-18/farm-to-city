@@ -782,6 +782,46 @@ namespace Sim.Core.Business
             }
             BusinessBooks.Sweep(sim, b);
             b.StockedDay = sim.State.Clock.SimTime / Day;
+            if (t.Kind == ShopKind.Veg && Defs(sim).EveningRoundHour > 0) b.Round = StallRound.After(sim, b);
+        }
+
+        /// <summary>
+        /// The evening round (spec 037 §3.6): a vegetable stall still open tops up each good that will run out before it shuts (sold since it
+        /// opened ÷ hours open × hours left), from your store or businesses first, then the market at this hour's price; never past what you
+        /// put out, and a Manual cap counts both rounds.
+        /// </summary>
+        internal static void Evening(Simulation sim)
+        {
+            ShopDefs d = Defs(sim);
+            int hour = MarketRules.HourOfDay(sim);
+            long now = sim.State.Clock.SimTime;
+            var took = new long[sim.Config.Game.Market.Goods.Count];
+            foreach (Business b in sim.State.Businesses.Businesses)
+            {
+                BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
+                int left = System.Math.Min(b.CloseHour, d.CloseHour) - hour, open = hour - d.OpenHour;
+                if (b.Status != BusinessStatus.Open || t.Kind != ShopKind.Veg || b.Round == null || b.StockedDay != now / Day
+                    || left <= 0 || open <= 0 || !BusinessRules.Staffed(sim, b) || Town.EventRules.Shut(sim, b)) continue;
+                foreach (int g in t.Goods)
+                {
+                    long sold = b.Round.Filled[g] - b.Stock[g];
+                    if (sold <= 0) continue;
+                    long need = System.Math.Min(sold * left / open, b.PutOut[g]) - b.Stock[g];
+                    if (need <= 0) continue;
+                    bool produce = VegShare(sim, g) > Fixed.Zero;
+                    long fromStore = produce ? FromStore(sim, b, g, need) : FromYours(sim, b, g, need, took);
+                    Fixed price = produce ? MarketRules.Uncut(sim, sim.State.Market.Price[g], g) : MarketRules.Ceiling(sim, g);
+                    long had = b.Stock[g];
+                    if (need > fromStore && b.BuyFromMarket) FromMarket(sim, b, g, need - fromStore, price);
+                    long bought = b.Stock[g] - had;
+                    if (fromStore + bought == 0) continue;
+                    b.Round.FromStore[g] += fromStore;
+                    b.Round.FromMarket[g] += bought;
+                    b.Round.Price[g] = price;
+                    sim.Emit(new Events.StallEveningBuy(now, b.Id, sim.Config.Game.Market.Goods[g].Id, fromStore, bought, price));
+                }
+                BusinessBooks.Sweep(sim, b);
+            }
         }
 
         /// <summary>What your kirana puts out of a good a day, and your restaurant used of it: a mill keeps that back from the wholesaler (spec 038 §3.3).</summary>

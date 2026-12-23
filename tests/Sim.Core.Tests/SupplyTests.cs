@@ -43,8 +43,8 @@ namespace Sim.Core.Tests
             Assert.That(SupplyRules.BoughtTodayOf(sim, b, potato), Is.EqualTo(3_000), "bought at the mandi");
             sim.AdvanceTo(NextDayAt(sim, 6) + 1);
             Assert.That(SupplyRules.BoughtTodayOf(sim, b, potato), Is.EqualTo(3_000));
-            Assert.That(b.BoughtDays[0][potato], Is.EqualTo(3_000), "yesterday's buying is kept for the stall order");
-            Assert.That(SupplyRules.BoughtOver(sim, b, potato), Is.EqualTo(6_000), "today and yesterday: the two days the lookback keeps");
+            Assert.That(b.BoughtDays[0][potato], Is.EqualTo(4_500), "yesterday's buying, the morning's and the evening round's, is kept for the stall order");
+            Assert.That(SupplyRules.BoughtOver(sim, b, potato), Is.EqualTo(7_500), "today and yesterday: the two days the lookback keeps");
             // A quiet morning (nothing counted yet today): yesterday's counters are still the last day's buying.
             b.BoughtToday[potato] = 3_000; b.BoughtDays.Clear(); b.SupplyDay = SupplyRules.DayIndex(sim) - 1;
             Assert.That(SupplyRules.BoughtOver(sim, b, potato), Is.EqualTo(3_000), "counters of the day before are still inside the lookback");

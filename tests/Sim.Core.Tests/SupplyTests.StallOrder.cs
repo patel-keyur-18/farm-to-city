@@ -60,6 +60,7 @@ namespace Sim.Core.Tests
             CashTo(sim, 2_000_000_00);
             Business.Business stall = TwoVegStall(sim, 10_000, 30_000, out CropDef small, out CropDef big);
             Hand h = StallHand(sim);
+            foreach (int g in BusinessRules.TypeOf(sim, stall).Goods) { sim.State.Market.Stock[g] = sim.State.Market.Offered[g]; stall.Stock[g] = 0; } // hiring took hours: the stall sold and topped up meanwhile
             List<int> fields = FreeFields(sim);
             Assert.That(fields.Count, Is.GreaterThanOrEqualTo(2));
             Assert.That(StallOrderRules.Preorder(sim, stall, big.OutputGood), Is.EqualTo(30_000), "nothing in stock, nothing in store, nothing growing");

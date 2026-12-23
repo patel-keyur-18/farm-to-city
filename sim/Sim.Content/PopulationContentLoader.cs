@@ -68,7 +68,7 @@ namespace Sim.Content
 
             string kp = root + ".basket";
             JObject k = Object(Required(o, root, "basket"), kp);
-            OnlyFields(k, kp, "realDaysPerGameDay", "kgPerRealDay");
+            OnlyFields(k, kp, "realDaysPerGameDay", "kgPerRealDay", "vegetablesKgPerRealDay", "vegetables", "milkLitresPerRealDay");
             d.RealDaysPerGameDay = Bounded(k, kp, "realDaysPerGameDay", "1", "60");
             string gp = Join(kp, "kgPerRealDay");
             JObject goods = Object(Required(k, kp, "kgPerRealDay"), gp);
@@ -83,6 +83,21 @@ namespace Sim.Content
             foreach (JProperty p in goods.Properties())
                 if (market.IndexOf(p.Name) < 0) throw new ContentException(Join(gp, p.Name), "unknown good '" + p.Name + "'");
             d.Basket = basket.AsReadOnly();
+            var vegetables = new List<int>();
+            if (k["vegetables"] != null)
+            {
+                string vegetablePath = Join(kp, "vegetables");
+                foreach (JToken v in (JArray)k["vegetables"])
+                {
+                    int g = market.IndexOf((string)v);
+                    if (g < 0 || market.Goods[g].Kind != GoodKind.Produce) throw new ContentException(vegetablePath, "unknown vegetable '" + (string)v + "'");
+                    if (basket.Exists(x => x.Good == g)) throw new ContentException(vegetablePath, "'" + (string)v + "' has its own basket row");
+                    vegetables.Add(g);
+                }
+                d.VegetablesKgPerRealDay = Bounded(k, kp, "vegetablesKgPerRealDay", "0", "2");
+                d.MilkLitresPerRealDay = Bounded(k, kp, "milkLitresPerRealDay", "0", "2");
+            }
+            d.Vegetables = vegetables.AsReadOnly();
 
             string np = root + ".needs";
             JObject n = Object(Required(o, root, "needs"), np);

@@ -212,6 +212,26 @@ namespace Sim.Core.Commands
         }
     }
 
+    /// <summary>Sell loose milk door to door each morning, or not (spec 037 §3.6; off by default).</summary>
+    public sealed class SetMilkRound : TimedCommand
+    {
+        public bool On { get; }
+
+        public SetMilkRound(long at, bool on) : base(at) { On = on; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            if (sim.State.Livestock == null || LivestockRules.Shed(sim) == null) return CommandResult.Reject(RejectReason.NoShed);
+            sim.State.Livestock.MilkRound = On;
+            if (!On)
+            {
+                sim.State.Livestock.RoundHours = Maths.Fixed.Zero; // nobody walks it from now
+                Farm.FarmSystem.Refresh(sim);
+            }
+            return CommandResult.Ok;
+        }
+    }
+
     /// <summary>Buy the green fodder shortfall from neighbours every morning, or not (spec 012 §3.7; on by default).</summary>
     public sealed class SetBuyGreenFodder : TimedCommand
     {

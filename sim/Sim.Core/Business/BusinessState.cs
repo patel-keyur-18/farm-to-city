@@ -426,6 +426,9 @@ namespace Sim.Core.Business
         /// <summary>The clinic's fee level from tomorrow, plus one; 0 when none is waiting (spec 043 §3.2, schema 38).</summary>
         public int NextFee { get; internal set; }
 
+        /// <summary>A vegetable stall's morning and evening rounds today, or null (spec 037 §3.6, schema 39).</summary>
+        public StallRound Round { get; internal set; }
+
         /// <summary>A dairy farm's sheds and last morning, or null.</summary>
         public DairyFarmState Dairy { get; internal set; }
 
@@ -457,6 +460,7 @@ namespace Sim.Core.Business
             c.Mix = (long[])Mix.Clone();
             c.MadeToday = (long[])MadeToday.Clone();
             c.PutOut = (long[])PutOut.Clone();
+            c.Round = Round?.Clone();
             if (FromYouToday != null) { c.FromYouToday = (long[])FromYouToday.Clone(); c.BoughtToday = (long[])BoughtToday.Clone(); c.CapGrams = (long[])CapGrams.Clone(); c.CapShare = (int[])CapShare.Clone(); }
             c.BoughtDays = BoughtDays.ConvertAll(x => (long[])x.Clone());
             c.Plan = Plan.Clone();
@@ -611,6 +615,11 @@ namespace Sim.Core.Business
                 Hotel?.WriteTo(h);
             }
             if (h.Hashing ? NextFee != 0 : !(h is SaveWriter nf && nf.Schema < HotelState.Schema)) h.WriteInt(NextFee); // schema 38; hashed while a fee waits
+            if (h.Hashing ? Round != null : !(h is SaveWriter rd && rd.Schema < Saves.SaveCodec.FarmlandSchema)) // schema 39; hashed once a vegetable stall has a round
+            {
+                h.WriteBool(Round != null);
+                Round?.WriteTo(h);
+            }
         }
 
         internal static Business ReadFrom(SaveReader r)
@@ -726,6 +735,7 @@ namespace Sim.Core.Business
             if (r.Schema >= DairyFarmState.Schema && r.ReadBool()) b.Dairy = DairyFarmState.ReadFrom(r);
             if (r.Schema >= HotelState.Schema && r.ReadBool()) b.Hotel = HotelState.ReadFrom(r);
             if (r.Schema >= HotelState.Schema) b.NextFee = r.ReadInt();
+            if (r.Schema >= Saves.SaveCodec.FarmlandSchema && r.ReadBool()) b.Round = StallRound.ReadFrom(r, goods);
             return b;
         }
     }
