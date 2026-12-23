@@ -150,6 +150,22 @@ namespace Sim.Core.Tests
             Assert.That(loaded.State.Farm.Beds.Count, Is.EqualTo(2));
         }
 
+        // Spec 037 §3.7: a balance bot builds the bungalow only with 10,00,000 left over, not the 1,50,000 it keeps for the other steps.
+        [Test]
+        public void BotsKeepTenLakhBeforeTheBungalow()
+        {
+            Simulation sim = Uses.Town();
+            sim.State.Farm.Founder.HomeStep = 3;
+            sim.AdvanceTo((Now(sim) / 86_400 + 1) * 86_400 + 10 * Hour);
+            long price = HomeRules.Quote(sim, StepDef(sim, 4)).Cost;
+            Burn(sim, price + 5_00_000 * Coin);
+            Tools.Balancer.FounderHome.Upgrade(sim, Now(sim));
+            Assert.That(HomeRules.Building(sim), Is.False, "5,00,000 spare is not enough");
+            CreditKit.AddCash(sim, 5_00_000);
+            Tools.Balancer.FounderHome.Upgrade(sim, Now(sim));
+            Assert.That(HomeRules.Building(sim), Is.True);
+        }
+
         // Spec 037 AC-16 (US-323, ADR 0291): after the haveli, from the Town. Materials come straight from the district when you pay (the town
         // trader's day is untouched), steel is its own material, and the finished home is store 5,000, rest 1.00, room 16, Livability +8.
         [Test]

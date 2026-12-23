@@ -71,10 +71,13 @@ namespace Tools.Balancer
     {
         public const long Reserve = 1_50_000 * Money.Coin;
 
+        /// <summary>What a bot keeps before the bungalow, which earns nothing (spec 037 §3.7).</summary>
+        public const long BungalowReserve = 10_00_000 * Money.Coin;
+
         public static void Upgrade(Simulation sim, long t)
         {
             if (t % 86_400 / 3600 != 10 || HomeRules.Check(sim, out HomeQuote q) != HomeWhy.Offered) return;
-            if (sim.State.Ledger.Cash - q.Cost >= Reserve) sim.Execute(new UpgradeHome(t));
+            if (sim.State.Ledger.Cash - q.Cost >= (q.Step.Id == "bungalow" ? BungalowReserve : Reserve)) sim.Execute(new UpgradeHome(t));
         }
     }
 
