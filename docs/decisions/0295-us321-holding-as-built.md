@@ -1,7 +1,7 @@
 # 0295. US-321 as built: the holding
 
 - Date: 2026-12-23
-- Status: Proposed (waits for the owner's approval of US-321)
+- Status: Accepted (the owner, 2026-12-23)
 - Deciders: Claude (as built); the owner (Preview 53)
 - Related: spec 043 §3.6, ADR 0294 (plan check)
 
