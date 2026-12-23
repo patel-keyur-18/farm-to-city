@@ -834,8 +834,42 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>A Town with its main road paved, and a hotel with its head after a night's checkout (US-319).</summary>
+        public static Simulation Hotel(bool paved = true)
+        {
+            Simulation sim = ViewKit.NewGame(landUses: true, options: new SimOptions { DevCommandsEnabled = true });
+            for (int i = 0; i < 4; i++) Ok(sim, new DebugNextEra());
+            SetCash(sim, 50_000_000_00L);
+            Sim.Core.Town.RoadWayRules.Mend(sim);
+            if (paved)
+            {
+                var main = Sim.Core.Town.RoadWayRules.Of(sim, Sim.Core.Town.TravellerRules.MainRoad(sim));
+                typeof(Sim.Core.Town.RoadWayState).GetProperty("Status").GetSetMethod(true).Invoke(main, new object[] { Sim.Core.Town.WayStatus.Paved });
+                typeof(Sim.Core.Town.RoadWayState).GetProperty("Condition").GetSetMethod(true).Invoke(main, new object[] { (int)Sim.Core.Definitions.RoadCondition.Paved });
+            }
+            int tile = -1;
+            foreach (Tile t in sim.State.Land.Tiles)
+            {
+                Parcel p = sim.State.Land.Parcels[t.ParcelId];
+                if (!p.Owned || t.Terrain != Sim.Core.Definitions.Terrain.Farm || sim.State.Farm.CropOn(t.Id) != null) continue;
+                p.InPlan = true;
+                p.Zone = (int)Sim.Core.Town.Zone.Commercial;
+                if (Sim.Core.Business.BusinessRules.Place(sim, t.Id) == RejectReason.None) { tile = t.Id; break; }
+            }
+            Ok(sim, new FoundBusiness(T(sim), "hotel", tile, 4_000_000_00L, false));
+            Sim.Core.Business.Business b = sim.State.Businesses.Businesses.Last();
+            int steady = sim.Config.Game.People.IndexOfTrait("steady");
+            var head = new Sim.Core.People.Applicant { Id = sim.State.People.NextApplicantId++, Skill = 50, Trait1 = steady, Trait2 = steady, Place = b.Id };
+            Sim.Core.People.HiringRules.HireWorker(sim, head, Sim.Core.People.HiringRules.OfferWage(sim, head, Sim.Core.People.OfferLevel.Asked), 0);
+            while (sim.State.Clock.SimTime < b.ReadyAt + 86_400) { sim.State.Township.Events.Effects.Clear(); sim.AdvanceTo(System.Math.Min(b.ReadyAt + 86_400, sim.State.Clock.SimTime + 3600)); }
+            while (sim.State.Clock.SimTime % 86_400 / 3600 != 13) { sim.State.Township.Events.Effects.Clear(); sim.AdvanceTo(sim.State.Clock.SimTime + 3600); }
+            return sim;
+        }
+
         public static IEnumerable<Simulation> All()
         {
+            yield return Hotel();
+            yield return Hotel(paved: false);
             yield return PrivateClinic();
             yield return DairyFarm();
             yield return Flood();

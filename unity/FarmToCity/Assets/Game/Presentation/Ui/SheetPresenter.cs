@@ -131,6 +131,7 @@ namespace Game.Presentation.Ui
                 case "rice_oil_mill": case "rice_oil_mill_building": case "rice_oil_mill_1": case "rice_oil_mill_1_building": case "rice_oil_mill_2": case "rice_oil_mill_2_building":
                 case "food_plant": case "food_plant_building": case "food_plant_1": case "food_plant_1_building": case "food_plant_2": case "food_plant_2_building":
                 case "private_clinic": case "private_clinic_building":
+                case "hotel": case "hotel_building": case "hotel_1": case "hotel_1_building": case "hotel_2": case "hotel_2_building":
                 case "dairy_farm": case "dairy_farm_building": case "dairy_farm_1": case "dairy_farm_1_building": case "dairy_farm_2": case "dairy_farm_2_building":
                 case "truck_company": case "truck_company_building": case "bus_company": case "bus_company_building": case "construction_firm": case "construction_firm_building": case "construction_firm_1": case "construction_firm_1_building": case "construction_firm_2": case "construction_firm_2_building": return SpriteBank.Rendered(icon + "_s") ?? SpriteBank.Hut; // the rice and oil mill by size (US-304)
                 case "veg_stall": case "veg_stall_building": case "tea_stall": case "tea_stall_building": case "sweet_shop": case "sweet_shop_building": return SpriteBank.Rendered(icon + "_s") ?? SpriteBank.Hut; // shops (spec 017), half built while being built (spec 032 §3.11)

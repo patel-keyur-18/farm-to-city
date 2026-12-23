@@ -220,6 +220,12 @@ def signboard(o, x, y, z, w, h, ground, stripe, emblem):
         o.append(box("emPacket", (h * 0.3, 0.003, h * 0.46), (ex, f, z + h * 0.09), paint("emPacketRed", 0xC8402F), bevel=0.002))
         o.append(box("emWindow", (h * 0.16, 0.0032, h * 0.14), (ex, f - 0.0004, z + h * 0.14), paint("emPacketWin", 0xF3E3A0)))
         o.append(box("emCrimp", (h * 0.32, 0.0034, h * 0.04), (ex, f - 0.0006, z + h * 0.31), paint("emPacketCrimp", 0xE6B422)))
+    elif emblem == "bed":
+        o.append(box("emFrame", (h * 0.56, 0.003, h * 0.07), (ex, f, z + h * 0.02), paint("emBedWood", 0x7A4A24)))
+        o.append(box("emMattress", (h * 0.5, 0.0032, h * 0.12), (ex, f - 0.0004, z + h * 0.11), paint("emBedCloth", 0xE9E2D0)))
+        o.append(box("emPillow", (h * 0.14, 0.0034, h * 0.09), (ex - h * 0.17, f - 0.0006, z + h * 0.2), paint("emBedRed", 0xB0402C)))
+        for sx, tall in ((-1, 0.36), (1, 0.22)):
+            o.append(box("emPost", (h * 0.07, 0.0036, h * tall), (ex + sx * h * 0.29, f - 0.0008, z + h * (tall / 2 - 0.12)), paint("emBedWood", 0x7A4A24)))
     elif emblem == "sack":
         o.append(ball("emSack", h * 0.24, (ex, f, z + h * 0.08), paint("emJute", 0xC9A46A), scale=(1.1, 0.14, 1.0)))
         o.append(box("emTie", (h * 0.2, 0.003, h * 0.1), (ex, f - 0.0036, z + h * 0.32), paint("emJute2", 0xA07F4A)))
@@ -1587,6 +1593,66 @@ def model_private_clinic(stage):
     return R.group(o, scale=R.BUILDING_SCALE * R.VILLAGE_SCALE)
 
 
+def model_hotel(size, stage):
+    """A highway hotel (US-319): an ochre block with a maroon band, rooms in rows behind a railed gallery on each upper floor (8, 16 or 24
+    rooms: two floors of four, two of eight, three of eight), a reception door under a tin awning, a name board with a painted bed, a water tank,
+    a bench, pots and a traveller's trunks out front."""
+    rnd = random.Random(3191 + size)
+    o = []
+    floors, bays = (2, 2, 3)[size], (4, 8, 8)[size]
+    bay, storey, d, cy = 0.062, 0.098, 0.17, 0.08
+    w, h = bays * bay + 0.024, floors * storey
+    yard(o, rnd, w + 0.14, 0.34, -0.11)
+    if stage == "building":
+        house_going_up(o, rnd, w, d, cy, -0.11)
+        return R.group(o, scale=R.BUILDING_SCALE * R.VILLAGE_SCALE)
+    ochre, maroon = paint("hotelOchre", 0xD9A75A), paint("hotelMaroon", 0x8A3326)
+    rail, dark = paint("hotelRail", 0xE9E6DC), mat("hotelGlass", 0x2A3A42, rough=0.3)
+    base, front = 0.026, cy - d / 2
+    o.append(box("plinth", (w + 0.03, d + 0.03, base), (0, cy, base / 2), F.concrete(1), bevel=0.004))
+    o.append(box("walls", (w, d, h), (0, cy, base + h / 2), ochre, bevel=0.003))
+    for k in range(floors):
+        z0 = base + k * storey
+        for i in range(bays):
+            x = -w / 2 + 0.012 + bay * (i + 0.5)
+            if k == 0 and i == bays // 2:
+                continue  # the reception door
+            o.append(box("roomDoor", (0.026, 0.008, 0.062), (x - 0.008, front - 0.002, z0 + 0.033), paint("hotelDoor", 0x2F6A5A)))
+            o.append(box("roomWindow", (0.018, 0.008, 0.028), (x + 0.017, front - 0.002, z0 + 0.05), dark))
+        if k > 0:  # the gallery: a slab, its rail and posts
+            o.append(box("gallery", (w + 0.008, 0.042, 0.008), (0, front - 0.021, z0), F.concrete(0), bevel=0.0015))
+            o.append(box("handrail", (w + 0.008, 0.005, 0.005), (0, front - 0.04, z0 + 0.036), rail))
+            for i in range(bays * 4 + 1):
+                o.append(box("baluster", (0.0035, 0.0035, 0.032), (-w / 2 + i * w / (bays * 4), front - 0.04, z0 + 0.019), rail))
+    for i in range(bays + 1):
+        o.append(box("post", (0.009, 0.009, h - storey), (-w / 2 + 0.012 + bay * i if 0 < i < bays else (i and 1 or -1) * w / 2, front - 0.038, base + (h - storey) / 2), rail))
+    door_x = -w / 2 + 0.012 + bay * (bays // 2 + 0.5)
+    o += F.plank_door("hotelEntry", door_x, front - 0.001, 0.05, 0.026, 0.075, 0x8A3326)
+    o.append(F.tin_sheet("awning", 0.11, 0.06, base + 0.088, F.tin(), tilt=math.radians(12), ribs=9, amp=0.0032, cx=door_x, cy=front - 0.066))
+    top = base + h
+    o.append(box("band", (w + 0.006, d + 0.006, 0.016), (0, cy, top + 0.008), maroon))
+    for sx in (-1, 1):
+        o.append(box("parapetSide", (0.012, d + 0.012, 0.022), (sx * w / 2, cy, top + 0.027), ochre))
+    for sy in (-1, 1):
+        o.append(box("parapetFront", (w, 0.012, 0.022), (0, cy + sy * d / 2, top + 0.027), ochre))
+    o.append(cyl("tank", 0.036, 0.036, 0.048, (w / 2 - 0.06, cy + 0.03, top + 0.05), paint("tankBlack", 0x2A2C2E), segs=20))
+    signboard(o, door_x if bays > 4 else 0.0, front - 0.012, top + 0.062, 0.15, 0.062, 0x8A3326, 0xD9A75A, "bed")
+    seat = F.wood(2)
+    bx = w / 2 - 0.05
+    o.append(box("bench", (0.1, 0.03, 0.008), (bx, -0.085, 0.034), seat, bevel=0.0015))
+    for sx in (-1, 1):
+        o.append(box("benchLeg", (0.008, 0.026, 0.03), (bx + sx * 0.044, -0.085, 0.015), F.iron()))
+    for i, (sw, sh, c) in enumerate(((0.046, 0.03, 0x2F4F7F), (0.036, 0.022, 0x7A4A24), (0.026, 0.038, 0xB0402C))):
+        x = -w / 2 + 0.05 + i * 0.044
+        o.append(box("trunk", (sw, 0.024, sh), (x, -0.075, 0.006 + sh / 2), paint("trunk%x" % c, c), bevel=0.003))
+        o.append(box("strap", (sw * 0.14, 0.025, sh + 0.001), (x, -0.075, 0.0065 + sh / 2), paint("strapTan", 0xC9A46A)))
+    for x in (door_x - 0.055, door_x + 0.055):
+        o.append(cyl("pot", 0.011, 0.015, 0.024, (x, -0.04, 0.012), paint("potClay", 0xA4552F), segs=14))
+        o.append(cyl("leaves", 0.019, 0.007, 0.03, (x, -0.04, 0.038), paint("potLeaf", 0x3F7D2A), segs=9))
+    side_windows(o, w, d, cy, 0.09)
+    return R.group(o, scale=R.BUILDING_SCALE * R.VILLAGE_SCALE)
+
+
 # ---------------------------------------------------------------- the square: pitches and your shops
 
 def pitch_base(o, number=1):
@@ -2129,8 +2195,12 @@ def install(render, samples, animals, ground, farm):
         sprites["dairy_farm%s_building_s" % suffix] = (lambda size=size: lambda: R.refit(model_dairy_farm(size, "building"), R.FACINGS["s"]))()
     sprites["private_clinic_s"] = lambda: R.refit(model_private_clinic("done"), R.FACINGS["s"])
     sprites["private_clinic_building_s"] = lambda: R.refit(model_private_clinic("building"), R.FACINGS["s"])
+    for size in range(3):
+        suffix = "" if size == 0 else "_%d" % size
+        sprites["hotel%s_s" % suffix] = (lambda size=size: lambda: R.refit(model_hotel(size, "done"), R.FACINGS["s"]))()
+        sprites["hotel%s_building_s" % suffix] = (lambda size=size: lambda: R.refit(model_hotel(size, "building"), R.FACINGS["s"]))()
     sprites["house_for_sale_sign"] = lambda: model_for_sale_sign()
-    own = [n for n in sprites if n.startswith("rice_") or n.startswith("food_plant") or n.startswith("construction_firm") or n.startswith("truck_company") or n.startswith("bus_company") or n.startswith("hardware_store") or n.startswith("dairy_farm") or n.startswith("private_clinic") or n == "house_for_sale_sign"]
+    own = [n for n in sprites if n.startswith("rice_") or n.startswith("food_plant") or n.startswith("construction_firm") or n.startswith("truck_company") or n.startswith("bus_company") or n.startswith("hardware_store") or n.startswith("dairy_farm") or n.startswith("private_clinic") or n.startswith("hotel") or n == "house_for_sale_sign"]
     sprites["kiln_smoke"] = lambda: smoke("kilnSmoke", KILN_CHIMNEY, R.BUILDING_SCALE * R.MILL_SCALE,
                                           ((0.0, 0.026, 0.026), (0.008, 0.07, 0.036), (0.026, 0.118, 0.047), (0.054, 0.166, 0.056), (0.09, 0.206, 0.06)), 0.42, 190.0, 7)
     sprites["kitchen_smoke"] = lambda: smoke("kitchenSmoke", RESTAURANT_CHIMNEY, R.BUILDING_SCALE * R.VILLAGE_SCALE,

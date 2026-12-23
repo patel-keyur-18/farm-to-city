@@ -78,6 +78,7 @@ namespace Sim.Core.Tests
             Assert.That(b.Hotel.NightsYesterday, Is.GreaterThan(0));
             Assert.That(-b.Ledger.Balance(Account.Sales), Is.GreaterThanOrEqualTo(b.Hotel.NightsYesterday * HotelRules.RateNow(sim, b)));
             Assert.That(b.Ledger.Balance(Account.CostOfGoodsSold), Is.GreaterThan(0), "linen, water and power");
+            Assert.That(b.Hotel.TakingsYesterday, Is.EqualTo(b.Hotel.NightsYesterday * HotelRules.RateNow(sim, b)));
         }
 
         // Every traveller eats one meal and drinks one tea, shared as townspeople are (ADR 0284).

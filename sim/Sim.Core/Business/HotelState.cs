@@ -12,6 +12,8 @@ namespace Sim.Core.Business
         public long Period { get; internal set; }
         public long NightsSeason { get; internal set; }
         public long NightsYesterday { get; internal set; }
+        /// <summary>What last night's rooms paid, at the rate of that checkout.</summary>
+        public long TakingsYesterday { get; internal set; }
 
         internal HotelState Clone() { return (HotelState)MemberwiseClone(); }
 
@@ -20,11 +22,12 @@ namespace Sim.Core.Business
             h.WriteLong(Period);
             h.WriteLong(NightsSeason);
             h.WriteLong(NightsYesterday);
+            h.WriteLong(TakingsYesterday);
         }
 
         internal static HotelState ReadFrom(SaveReader r)
         {
-            return new HotelState { Period = r.ReadLong(), NightsSeason = r.ReadLong(), NightsYesterday = r.ReadLong() };
+            return new HotelState { Period = r.ReadLong(), NightsSeason = r.ReadLong(), NightsYesterday = r.ReadLong(), TakingsYesterday = r.ReadLong() };
         }
     }
 }

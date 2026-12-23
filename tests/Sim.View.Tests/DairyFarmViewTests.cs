@@ -46,5 +46,17 @@ namespace Sim.View.Tests
             Assert.That(card.Title, Is.EqualTo("Add a shed?"));
             Assert.That(card.Rows.First().Label, Is.EqualTo("Shed with 8 buffaloes"));
         }
+
+        [Test]
+        public void TheFoundingCardSaysWhenItOpens()
+        {
+            Simulation sim = Situations.DairyFarm();
+            var b = sim.State.Businesses.Businesses.Last();
+            long now = sim.State.Clock.SimTime;
+            int cow = sim.Config.Game.Livestock.Animals.ToList().FindIndex(x => x.Id == "cow");
+            Assert.That(sim.Execute(new CloseBusiness(now, b.Id)).Accepted, Is.True);
+            ConfirmCardVm card = ConfirmCards.For(ViewKit2.Context(sim), new FoundBusiness(now, "dairy_farm", b.TileId, 4_000_000_00L, false, animal: cow));
+            Assert.That((card.Warning, card.Reassure), Is.EqualTo(("Ready in 2 days. The cows come with it.", true)));
+        }
     }
 }

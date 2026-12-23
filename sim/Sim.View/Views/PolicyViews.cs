@@ -14,10 +14,17 @@ namespace Sim.View.Views
     {
         public const string Kind = "Policies";
 
-        private static readonly string[] Keys = { "meals", "subsidy", "grant", "minWage", "rentControl", "pollutionLimits" };
-        private static readonly string[] Icons = { "basket", "fertiliser", "savings", "population", "deed", "brick_kiln" };
+        private static readonly string[] Keys = { "meals", "subsidy", "grant", "minWage", "rentControl", "pollutionLimits", "tourism" };
+        private static readonly string[] Icons = { "basket", "fertiliser", "savings", "population", "deed", "brick_kiln", "hotel" };
 
         public static string Key(int policy) { return Keys[policy]; }
+
+        /// <summary>The figures a policy's words may name (tourism promotion's, spec 043 §3.4).</summary>
+        internal static string[] Figures(ViewContext ctx)
+        {
+            var d = PolicyRules.Def(ctx.Sim);
+            return new[] { "travellers", ctx.Fmt.Percent(d.TourismTravellers), "points", ctx.Fmt.Integer(d.TourismCrowding), "cost", ctx.Fmt.Coins(PolicyRules.Cost(ctx.Sim, PolicyId.Tourism)) };
+        }
         public static string Name(ViewContext ctx, int policy) { return ctx.Strings.Get("policy." + Keys[policy] + ".name"); }
 
         /// <summary>Taxes and Policies, over both sheets (the Policies tab says how many of the slots are taken).</summary>
@@ -55,6 +62,7 @@ namespace Sim.View.Views
             {
                 vm.Lines.Add(Row(ctx, i));
                 if (i == (int)PolicyId.Pollution) PollutionLines(ctx, vm);
+                if (i == (int)PolicyId.Tourism && PolicyRules.Holds(PolicyRules.Of(sim, PolicyId.Tourism))) HotelSheets.TourismLines(ctx, vm);
             }
             vm.Lines.Add(new LineVm(s.Get("policy.leftAlone"), null) { Banner = true });
             return vm;
@@ -68,7 +76,7 @@ namespace Sim.View.Views
             PolicyState st = PolicyRules.Of(sim, p);
             long cost = PolicyRules.Cost(sim, p);
             string state = State(ctx, p, st, out Tone tone);
-            string note = (state == null ? "" : state + "\n") + s.Get("policy.helps", "text", s.Get("policy." + Keys[i] + ".helps")) + "\n" + s.Get("policy.costs", "text", s.Get("policy." + Keys[i] + ".costs"));
+            string note = (state == null ? "" : state + "\n") + s.Get("policy.helps", "text", s.Get("policy." + Keys[i] + ".helps", Figures(ctx))) + "\n" + s.Get("policy.costs", "text", s.Get("policy." + Keys[i] + ".costs", Figures(ctx)));
             ActionVm action = PolicyRules.Holds(st)
                 ? ActionVm.Checked(ctx, "repeal:" + Keys[i], s.Get("policy.repeal"), null, ActionKind.Secondary, at => new RepealPolicy(at, p))
                 : st.Repealing && st.Status != PolicyStatus.None

@@ -56,7 +56,7 @@ namespace Sim.Core.Business
         {
             HotelState s = b.Hotel;
             if (s.Period != sim.Period) { s.Period = sim.Period; s.NightsSeason = 0; }
-            s.NightsYesterday = 0;
+            s.NightsYesterday = s.TakingsYesterday = 0;
             if (!Working(sim, b)) return;
             long nights = NightsPerDay(sim, b), now = sim.State.Clock.SimTime;
             if (nights <= 0) return;
@@ -71,6 +71,7 @@ namespace Sim.Core.Business
             }
             s.NightsSeason += nights;
             s.NightsYesterday = nights;
+            s.TakingsYesterday = takings;
         }
 
         /// <summary>The stars it is heading for: from the head's skill (yours as a middling head's), the rate and a full house.</summary>

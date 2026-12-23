@@ -172,10 +172,12 @@ namespace Sim.View.Views
                 if (Sim.Core.Business.TruckRules.Of(sim)?.Id == enlarge.BusinessId) TruckSheets.BuyCard(ctx, vm, sim, after, enlarge);
                 else if (Sim.Core.Business.BusRules.Of(sim)?.Id == enlarge.BusinessId) BusSheets.BuyCard(ctx, vm, sim, after, enlarge);
                 else if (sim.State.Businesses.Find(enlarge.BusinessId) is Sim.Core.Business.Business herd && herd.Dairy != null) DairyFarmSheets.EnlargeCard(ctx, vm, after, enlarge, herd, Sim.Core.Business.BusinessRules.TypeOf(sim, herd));
+                else if (sim.State.Businesses.Find(enlarge.BusinessId) is Sim.Core.Business.Business inn && inn.Hotel != null) HotelSheets.EnlargeCard(ctx, vm, after, enlarge, inn, Sim.Core.Business.BusinessRules.TypeOf(sim, inn));
                 else MillSheets.EnlargeCard(ctx, vm, sim, after, enlarge);
             }
             else if (c is FoundBusiness herdNew && herdNew.Animal >= 0) DairyFarmSheets.FoundCard(ctx, vm, after, herdNew, sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(herdNew.TypeId)]);
             else if (c is FoundBusiness clinic && sim.Config.Game.Businesses.IndexOfType(clinic.TypeId) is int at && at >= 0 && sim.Config.Game.Businesses.Types[at].IsClinic) PrivateClinicSheets.FoundCard(ctx, vm, after, clinic, sim.Config.Game.Businesses.Types[at]);
+            else if (c is FoundBusiness stay && sim.Config.Game.Businesses.IndexOfType(stay.TypeId) is int hat && hat >= 0 && sim.Config.Game.Businesses.Types[hat].IsHotel) HotelSheets.FoundCard(ctx, vm, after, stay, sim.Config.Game.Businesses.Types[hat]);
             else if (c is BuildToSell sell) BuildToSellSheets.Card(ctx, vm, sim, after, sell);
             else if (c is BuyTownBond buyBond) YourBondSheet.BuyCard(ctx, vm, sim, after, buyBond); // spec 040 §3.7, Preview 32
             else if (c is SellTownBond sellBond) YourBondSheet.SellCard(ctx, vm, sim, after, sellBond);
@@ -196,6 +198,12 @@ namespace Sim.View.Views
                 BusinessTypeDef emitter = sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(kiln.TypeId)];
                 string smoke = KilnSheet.Smoke(ctx, emitter, kiln.TileId); // US-243, US-312: the smoke's and noise's footprint, counted
                 vm.Warning = emitter.IsKiln || string.IsNullOrEmpty(vm.Warning) ? smoke : smoke + " " + vm.Warning;
+            }
+            // When a hotel, clinic or dairy farm opens (Previews 47 to 49).
+            if (c is FoundBusiness opening && sim.Config.Game.Businesses.IndexOfType(opening.TypeId) is int oi && oi >= 0 && sim.Config.Game.Businesses.Types[oi] is BusinessTypeDef ot && (ot.IsHotel || ot.IsClinic || ot.IsDairyFarm))
+            {
+                vm.Warning = s.Plural("confirm.readyDays", ot.BuildHours / 24) + (opening.Animal >= 0 ? " " + s.Get("dairyFarm.comes." + sim.Config.Game.Livestock.Animals[opening.Animal].Id) : "");
+                vm.Reassure = true;
             }
             if (c is BuildFamilyHouse bf && Sim.Core.Town.ConstructionRules.On(sim)) vm.Warning = BuildingSheet.Timing(ctx, after, true) + BuildingSheet.KilnSaving(ctx, HouseQuote(sim, bf)); // spec 023 §3.7: the budget guard replaces the generic line for a civic building
             if (c is ZoneParcel zw) vm.Warning = s.Get("confirm.ZoneParcel.warn." + (int)zw.Zone);

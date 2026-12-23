@@ -31,13 +31,16 @@ namespace Sim.Core.Town
         }
 
         /// <summary>Who stops today: 0 before the Town or without a paved main road; times its bus factor by condition; +60% with tourism promotion.</summary>
-        public static long PerGameDay(Simulation sim)
+        public static long PerGameDay(Simulation sim) { return Stopping(sim, Promoted(sim)); }
+
+        /// <summary>Who would stop today with tourism promotion or without it.</summary>
+        public static long Stopping(Simulation sim, bool promoted)
         {
             if (sim.State.Township == null || !TownshipRules.TownReached(sim) || !RoadWayRules.On(sim)) return 0;
             int main = MainRoad(sim);
             if (main < 0 || !RoadWayRules.Paved(sim, main)) return 0;
             Fixed n = Fixed.FromInt((int)Usual(sim)) * RoadWayRules.BusFactor(sim, main);
-            if (Promoted(sim)) n *= Fixed.One + PolicyRules.Def(sim).TourismTravellers;
+            if (promoted) n *= Fixed.One + PolicyRules.Def(sim).TourismTravellers;
             return n.RoundToLong();
         }
 

@@ -2002,6 +2002,54 @@
    "ppu": 1056
   },
   {
+   "w": 756,
+   "h": 584,
+   "pivotX": 0.5237,
+   "pivotY": 0.39311,
+   "name": "hotel_1_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 736,
+   "h": 622,
+   "pivotX": 0.53721,
+   "pivotY": 0.36816,
+   "name": "hotel_1_s",
+   "ppu": 1056
+  },
+  {
+   "w": 756,
+   "h": 584,
+   "pivotX": 0.52384,
+   "pivotY": 0.39286,
+   "name": "hotel_2_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 736,
+   "h": 696,
+   "pivotX": 0.53735,
+   "pivotY": 0.32951,
+   "name": "hotel_2_s",
+   "ppu": 1056
+  },
+  {
+   "w": 612,
+   "h": 520,
+   "pivotX": 0.5356,
+   "pivotY": 0.37678,
+   "name": "hotel_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 592,
+   "h": 552,
+   "pivotX": 0.5528,
+   "pivotY": 0.35575,
+   "name": "hotel_s",
+   "ppu": 1056
+  },
+  {
    "w": 200,
    "h": 258,
    "pivotX": 0.50153,

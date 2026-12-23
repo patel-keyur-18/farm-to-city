@@ -51,6 +51,7 @@ namespace Sim.View.Tests
             var c = new FoundBusiness(ctx.Now, "private_clinic", b.TileId, 1_000_000_00L, false);
             ConfirmCardVm card = ConfirmCards.For(ViewKit2.Context(sim), c);
             Assert.That(card.Rows.Select(r => r.Label), Does.Contain("The public clinic today").And.Contain("Money for the doctor's first season"));
+            Assert.That((card.Warning, card.Reassure), Is.EqualTo(("Ready in 2 days.", true)));
         }
     }
 }
