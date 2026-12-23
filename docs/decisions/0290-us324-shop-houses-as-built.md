@@ -1,7 +1,7 @@
 # 0290. US-324 as built: shop-houses
 
 - Date: 2026-12-23
-- Status: Proposed (waits for the owner's approval of US-324)
+- Status: Accepted (the owner, 2026-12-23)
 - Deciders: Claude (as built); the owner (Preview 51)
 - Related: spec 037 §3.5, ADR 0289 (plan check), ADR 0232
 
