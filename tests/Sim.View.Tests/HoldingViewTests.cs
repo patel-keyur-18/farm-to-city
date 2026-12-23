@@ -62,11 +62,13 @@ namespace Sim.View.Tests
             Assert.That(row.Note, Does.StartWith("Would save your businesses"));
             Assert.That(row.Action.Opens.Value.Kind, Is.EqualTo(HoldingSheet.OfferKind));
             Whys(sim, board);
+            Assert.That(WhyView.Build(ViewKit2.Context(sim), row.WhyKey, row.WhyId).Rows[0].Label, Is.EqualTo("1 star"));
 
             SheetVm offer = HoldingSheet.Offer(ViewKit2.Context(sim), a.Id);
             Assert.That(offer.Subtitle, Is.EqualTo("General manager, paid from your own cash"));
             var offers = offer.Lines.Where(l => l.Action != null).ToList();
             Assert.That(offers.Count, Is.EqualTo(3));
+            Assert.That(offer.Lines.Where(l => l.Note != null).Select(l => l.Note), Has.None.Contains("gladly").And.None.Contains("glad of it"), "a general manager has no mood to remember it by");
             ConfirmCardVm hire = ConfirmCards.For(ViewKit2.Context(sim), offers[2].Action.Create(T(sim)));
             Assert.That(hire.Title, Is.EqualTo("Offer this person the job of general manager?"));
             Ok(sim, offers[2].Action.Create(T(sim)));

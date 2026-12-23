@@ -66,7 +66,7 @@ namespace Sim.View.Views
                 OfferLevel l = level;
                 long wage = HiringRules.OfferWage(sim, a, level);
                 string at = level == OfferLevel.Asked ? "hold.atAsked" : level == OfferLevel.Low ? "hold.atLow" : "hold.atHigh";
-                string note = level == OfferLevel.Asked ? s.Get("hold.noteAsked", "pct", ctx.Fmt.Percent(Def(ctx).ProfitShare)) : s.Get(level == OfferLevel.Low ? "board.noteLow" : "board.noteHigh");
+                string note = level == OfferLevel.Asked ? s.Get("hold.noteAsked", "pct", ctx.Fmt.Percent(Def(ctx).ProfitShare)) : s.Get(level == OfferLevel.Low ? "hold.noteLow" : "hold.noteHigh");
                 var line = new LineVm(s.Get(at, "wage", ctx.Fmt.Coins(wage)), ManagerSheet.ChanceWord(ctx, HiringRules.AcceptChance(sim, a, level)), "holdingWage", 0) { Note = note };
                 line.Action = ActionVm.Checked(ctx, "offerGm" + level + ":" + a.Id, s.Get("action.offer"), s.Get("hold.now", "amount", ctx.Fmt.Coins(PeopleRules.RestOfSeason(sim, wage))),
                     level == OfferLevel.Asked ? ActionKind.Primary : ActionKind.Secondary, t => new HireGeneralManager(t, applicantId, l));
@@ -290,7 +290,7 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             HoldingDef d = sim.Config.Game.Managers.Holding;
             WhyVm vm = New(ctx, "why.holdingApplicant.title", ctx.Strings.Get("why.holdingApplicant.value", "lo", Pct(ctx, d.Discount[0]), "hi", Pct(ctx, d.Discount[d.Discount.Count - 1])));
-            for (int i = 0; i < d.Discount.Count; i++) Row(vm, ctx, "why.holdingApplicant.row", Pct(ctx, d.Discount[i]), "n", ctx.Fmt.Integer(i + 1));
+            for (int i = 0; i < d.Discount.Count; i++) vm.Rows.Add(new WhyRowVm(ctx.Strings.Plural("why.holdingApplicant.row", i + 1), Pct(ctx, d.Discount[i])));
             Text(vm, ctx, "why.holdingSave.text");
             Applicant a = id > 0 ? sim.State.People.Applicant(id) : null;
             if (a != null) Text(vm, ctx, "manager.styleLine." + sim.Config.Game.Managers.Styles[ManagerRules.StyleOf(sim, a)].Id);
