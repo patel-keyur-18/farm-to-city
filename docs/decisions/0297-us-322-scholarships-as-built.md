@@ -1,7 +1,7 @@
 # 0297. US-322 as built: scholarships and locally trained professionals
 
 - Date: 2026-12-23
-- Status: Proposed (waiting for the owner's review)
+- Status: Accepted (the owner, 2026-12-23)
 - Deciders: Claude (as built); the owner (Preview 54)
 - Related: spec 043 §3.7, ADR 0296 (plan check)
 
