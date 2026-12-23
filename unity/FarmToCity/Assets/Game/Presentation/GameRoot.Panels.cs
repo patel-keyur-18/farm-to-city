@@ -259,6 +259,14 @@ namespace Game.Presentation
                 case "TownOffer": Return(new SheetRequest("Citizen", r.Id)); return; // back to their card: hired, countered or not
                 case "JobOffer": Return(new SheetRequest("Word", r.Arg == null ? 0 : long.Parse(r.Arg, System.Globalization.CultureInfo.InvariantCulture))); return; // back to the job's tab: hired, countered or gone
             }
+            Command done = commands[commands.Length - 1];
+            if (done is MoveShop) { if (_back.Count > 0) Back(); else _sheet.Close(); return; } // moved: back to where you chose (spec 037 §3.5)
+            if (done is LetShop || done is EndShopLease || done is RenewShopLease) return; // the house sheet stays: see the shop's row change
+            if (done is FoundBusiness inHouse && inHouse.House > 0)
+            {
+                Return(new SheetRequest("Tile", Sim.State.Land.Buildings.Find(x => x.Id == inHouse.House).TileId)); // opened in your shop-house: see it there
+                return;
+            }
             // The shed sheet stays open: building, buying from neighbours on or off, the hand's animals order (spec 012 §7).
             if (r.Kind == "Tile" && Sim.Config.Game.Livestock != null && r.Id == Sim.Config.Game.Livestock.Livestock.ShedTile) return;
             if (r.Kind == "Tile" && Sim.State.Businesses != null && Sim.State.Businesses.Businesses.Exists(x => x.TileId == r.Id)) return; // a business's card stays: its worker, its settings

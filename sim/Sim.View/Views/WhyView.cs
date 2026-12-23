@@ -94,7 +94,7 @@ namespace Sim.View.Views
             // The dairy co-op (spec 012, ADR 0061).
             { "milkPrice", MilkPrice }, { "milkToday", MilkToday }, { "shedCost", ShedCost }, { "animalMilk", AnimalMilk }, { "animalFed", AnimalFed },
             { "animalHealth", AnimalHealth }, { "animalMoney", AnimalMoney }, { "animalSell", AnimalSell }, { "animalBuy", AnimalBuy }, { "heiferKeep", HeiferKeep }, { "heiferRaise", HeiferRaise }, { "silagePit", SilagePit }, { "shedLimit", ShedLimit }, { "chaffCutter", ChaffCutter }, { "heiferGrowing", HeiferGrowing }, { "heiferWorth", HeiferWorth }, { "greenFodder", GreenFodder },
-            { "feedStock", FeedStock }, { "animalWork", AnimalWork }, { "milkRound", MilkRound }, { "fodderCut", FodderCut },
+            { "feedStock", FeedStock }, { "animalWork", AnimalWork }, { "milkRound", MilkRound }, { ShopHouseRows.RentWhy, ShopHouseRows.Why }, { ShopHouseRows.LetWhy, ShopHouseRows.Choice }, { "fodderCut", FodderCut },
             // Your people (spec 014 §7).
             { "townHappiness", TownHappiness }, { "employment", Employment }, { "household.income", HouseholdIncome }, { "household.budget", HouseholdBudget },
             { "household.savings", HouseholdSavings }, { "household.rent", HouseholdRent }, { "household.lease", HouseholdRent }, { "household.happiness", HouseholdHappiness }, { "household.home", HouseholdHome },

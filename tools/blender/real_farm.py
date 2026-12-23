@@ -789,9 +789,11 @@ def model_family_building():
     return R.group(o, scale=R.BUILDING_SCALE * R.HOUSE_SCALE)
 
 
-def model_pucca(flats=False):
+def model_pucca(flats=False, shop=None):
     """A pucca house: brick and concrete, a floor higher. A lime-washed ground floor with its ochre dado, a slab and front balcony with an
-    iron railing, a pale blue upper floor with glazed windows under sunshades, a coped parapet and the water tank; the courtyard as before."""
+    iron railing, a pale blue upper floor with glazed windows under sunshades, a coped parapet and the water tank; the courtyard as before.
+    shop ("open" or "shut", spec 037): a shop-house, its ground floor a shop on the road: no courtyard wall, a signboard, the shutter up
+    over a counter of goods or rolled down."""
     rnd = random.Random(284)
     toon, box, cyl = R.toon, R.box, R.cylinder
     w, d, cy = 0.31, 0.18, 0.06
@@ -805,14 +807,14 @@ def model_pucca(flats=False):
     o = [box("yard", (w + 0.04, ay1 - ay0, 0.006), (0, (ay0 + ay1) / 2, 0.003), toon("aangan", 0xD8BF92), outline=False),
          box("plinth", (w + 0.03, d + 0.03, 0.035), (0, cy, 0.0175), toon("plinth", R.PLINTH), bevel=0.005, outline=False)]
     wall = toon("yardWall", 0xE6D6B6)
-    for sx in (-1, 1):
+    for sx in (-1, 1) if not shop else ():
         o.append(box("sideWall%d" % sx, (0.018, ay1 - ay0, 0.05), (sx * (w / 2 + 0.01), (ay0 + ay1) / 2, 0.025), wall, outline=False))
         o.append(box("frontWall%d" % sx, (w / 2 - 0.045, 0.018, 0.05), (sx * (w / 4 + 0.032), ay0, 0.025), wall, outline=False))
         o.append(box("cap%d" % sx, (w / 2 - 0.04, 0.024, 0.008), (sx * (w / 4 + 0.032), ay0, 0.054), toon("wallCap", 0xB98A55), outline=False))
         o.append(box("gatePost%d" % sx, (0.022, 0.022, 0.075), (sx * 0.045, ay0, 0.0375), lime, outline=False))
     o.append(box("walls", (w, d, 0.15), (0, cy, 0.11), lime, outline=False))
     o.append(box("dado", (w + 0.004, d + 0.004, 0.04), (0, cy, 0.055), dado, outline=False))
-    for k, x in enumerate((-0.085, 0.085)):
+    for k, x in enumerate((-0.085, 0.085) if not shop else ()):
         o += plank_door("doorG%d" % k, x, fy, 0.087, 0.048, 0.098, 0x2F66A0)
         o.append(box("lintel%d" % k, (0.068, 0.012, 0.009), (x, fy - 0.006, 0.145), slab, outline=False))
 
@@ -825,7 +827,8 @@ def model_pucca(flats=False):
         for k in range(1, 6):
             o.append(rod(name + "bar", (x - ww / 2 + k * ww / 6, y - 0.009, z - hh / 2), (x - ww / 2 + k * ww / 6, y - 0.009, z + hh / 2), 0.0011, iron(), segs=5))
 
-    window("windowG", 0.0, fy, 0.128, 0.05, 0.044)
+    if not shop:
+        window("windowG", 0.0, fy, 0.128, 0.05, 0.044)
     o.append(box("slab", (w + 0.014, d + 0.014, 0.016), (0, cy, 0.193), slab, bevel=0.002, outline=False))
     o.append(box("balcony", (w - 0.02, 0.07, 0.012), (0, fy - 0.035, 0.193), slab, bevel=0.002, outline=False))
     ry = fy - 0.068
@@ -860,10 +863,43 @@ def model_pucca(flats=False):
     o.append(rod("downPipe", (w / 2 + 0.006, cy - 0.05, 0.345), (w / 2 + 0.006, cy - 0.05, 0.04), 0.0042, mat("pvc", 0x7D858C, rough=0.5), segs=10))
     for i, (x, z, sx, sz) in enumerate(((0.14, 0.066, 0.034, 0.03), (-0.13, 0.062, 0.04, 0.022))):
         o.append(box("stain%d" % i, (sx, 0.0022, sz), (x, fy - 0.0012, z), toon("brick", 0xB5653E), outline=False))
-    courtyard_extras(o, rnd, lime)
-    if flats:
+    if shop:
+        shop_front(o, fy, shop == "open")
+    else:
+        courtyard_extras(o, rnd, lime)
+    if flats or shop:
         o += flats_extras(w, d, cy, slab)
     return R.group(o, scale=R.BUILDING_SCALE * R.HOUSE_SCALE)
+
+
+def shop_front(o, fy, opened):
+    """A shop on the road below the flats (spec 037 3.5): a wide shutter bay under a painted signboard; open, the rolled shutter at the top,
+    a dim inside with shelves, a counter and baskets of goods; shut, the ribbed shutter down to the floor."""
+    box, toon, cyl = R.box, R.toon, R.cylinder
+    w, z0, h = 0.22, 0.035, 0.11
+    steel = mat("shutter", 0x8A949C, rough=0.45, grain=0.05, scale=50.0, metal=0.6)
+    o.append(box("bayFrame", (w + 0.016, 0.008, h + 0.014), (0, fy - 0.001, z0 + h / 2 + 0.004), wood(1), outline=False))
+    o.append(box("sign", (w, 0.01, 0.034), (0, fy - 0.076, 0.183), toon("signRed", 0x9E3526), outline=False))   # hung on the balcony edge, in sight
+    for k in range(9):
+        o.append(box("letter%d" % k, (0.011, 0.002, 0.016), (-0.08 + k * 0.02, fy - 0.0822, 0.183), toon("signCream", 0xF4E6C0), outline=False))
+    if opened:
+        o.append(box("inside", (w, 0.004, h), (0, fy - 0.006, z0 + h / 2), mat("shopDim", 0x2A2019, rough=0.9), outline=False))
+        for k, z in enumerate((0.085, 0.115)):
+            o.append(box("shelf%d" % k, (w - 0.02, 0.008, 0.004), (0, fy - 0.010, z), wood(2), outline=False))
+            for j in range(10):
+                o.append(box("jar%d_%d" % (k, j), (0.012, 0.008, 0.016), (-0.09 + j * 0.02, fy - 0.011, z + 0.01),
+                             toon("jar%d" % ((j + k) % 3), (0xD8A33A, 0x5E8B3C, 0xC65B3A)[(j + k) % 3]), outline=False))
+        o.append(cyl("roll", 0.011, 0.011, w + 0.004, (0, fy - 0.012, z0 + h - 0.006), steel, segs=16, rot=Matrix.Rotation(math.radians(90), 3, "Y"), outline=False))
+        o.append(box("counter", (w - 0.04, 0.035, 0.04), (0, fy - 0.035, z0 - 0.015 + 0.02), wood(0), bevel=0.002, outline=False))
+        for j, c in enumerate((0x6E9A3A, 0xC8502F, 0xD9B23E)):
+            x = -0.055 + j * 0.055
+            o.append(cyl("basket%d" % j, 0.02, 0.024, 0.012, (x, fy - 0.035, z0 + 0.031), toon("cane", 0xB58A52), segs=16, outline=False))
+            o.append(R.sphere("goods%d" % j, 0.018, (x, fy - 0.035, z0 + 0.038), toon("good%d" % j, c), segs=14, rings=8, scale=(1.0, 1.0, 0.55), outline=False))
+    else:
+        o.append(box("down", (w, 0.006, h), (0, fy - 0.006, z0 + h / 2), steel, outline=False))
+        for k in range(12):
+            o.append(box("rib%d" % k, (w, 0.004, 0.0028), (0, fy - 0.0102, z0 + 0.006 + k * h / 12), steel, outline=False))
+        o.append(box("lock", (0.014, 0.006, 0.01), (0, fy - 0.012, z0 + 0.012), iron(), outline=False))
 
 
 def flats_extras(w, d, cy, slab):
@@ -1724,6 +1760,8 @@ def install(render, samples, animals, ground):
         "family_house_building_s": lambda: R.refit(model_family_building(), R.FACINGS["s"]),
         "pucca_house_s": lambda: R.refit(model_pucca(), R.FACINGS["s"]),
         "pucca_flats_s": lambda: R.refit(model_pucca(flats=True), R.FACINGS["s"]),
+        "pucca_shop_s": lambda: R.refit(model_pucca(shop="open"), R.FACINGS["s"]),
+        "pucca_shop_shut_s": lambda: R.refit(model_pucca(shop="shut"), R.FACINGS["s"]),
         "pucca_house_building_s": lambda: R.refit(model_pucca_building(), R.FACINGS["s"]),
         "tulsi": model_tulsi, "woodpile": model_woodpile, "chhappar": model_chhappar,
         "granary": model_granary, "cold_store": model_cold_store,
@@ -1742,6 +1780,7 @@ def install(render, samples, animals, ground):
         sprites["compost_pit_%d" % level] = (lambda l=level: (lambda: model_compost_pit(l)))()
     bases = {name: name for name in sprites}
     bases["pucca_flats_s"] = "pucca_house_s"   # the same house let by the floor: the same frame and anchor
+    bases["pucca_shop_s"] = bases["pucca_shop_shut_s"] = "pucca_house_s"   # a shop below, flats above (spec 037): its frame too
     bases["cattle_shed_front"] = "cattle_shed"   # the same frame and anchor, so it lies exactly over the whole shed
     for name in sprites:
         if name.startswith("home_"):

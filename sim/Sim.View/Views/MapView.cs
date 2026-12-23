@@ -210,6 +210,9 @@ namespace Sim.View.Views
         public bool Rested { get; internal set; }
     }
 
+    /// <summary>A shop-house's ground floor (spec 037 §3.5): not one, or its shutter down or up.</summary>
+    public enum ShopShutter { None = 0, Shut = 1, Open = 2 }
+
     public sealed class BuildingVm
     {
         public long Id { get; internal set; }
@@ -222,6 +225,9 @@ namespace Sim.View.Views
 
         /// <summary>A pucca house let by the floor (US-303): its own picture.</summary>
         public bool Flats { get; internal set; }
+
+        /// <summary>A shop-house: its own picture, the shutter up while its shop trades (your shop's hours, or a let shop's 8:00 to 20:00).</summary>
+        public ShopShutter Shop { get; internal set; }
 
         /// <summary>A house Build to sell is holding for a family (US-305): a For sale sign stands in front of it.</summary>
         public bool ForSale { get; internal set; }
@@ -599,6 +605,16 @@ namespace Sim.View.Views
             for (int c = entry; c >= 0; c = parent[c]) map.TruckRoute.Add(map.At(c % w, c / w).Id); // grid places here, tile ids in the list
         }
 
+        private static ShopShutter Shutter(Simulation sim, Building b)
+        {
+            if (!b.Pucca || b.Layout != HouseLayout.ShopHouse) return ShopShutter.None;
+            int hour = (int)(sim.State.Clock.SimTime % 86_400 / 3600);
+            Sim.Core.Business.Business mine = Sim.Core.Town.ShopHouseRules.ShopOf(sim, b);
+            bool open = mine != null ? mine.Status == Sim.Core.Business.BusinessStatus.Open && hour >= mine.OpenHour && hour < mine.CloseHour
+                : Sim.Core.Town.ShopHouseRules.IsLet(b) && hour >= 8 && hour < 20;
+            return open ? ShopShutter.Open : ShopShutter.Shut;
+        }
+
         public static MapVm Build(ViewContext ctx)
         {
             Simulation sim = ctx.Sim;
@@ -748,7 +764,7 @@ namespace Sim.View.Views
             if (yards > 0) { map.HomeX /= yards; map.HomeY /= yards; }
 
             foreach (Building b in land.Buildings)
-                if (b.TileId >= 0 && !Sim.Core.Town.ClinicRules.IsQuarters(sim, b)) map.Buildings.Add(new BuildingVm { Id = b.Id, DefId = defs.Buildings[b.Def].Id, TileId = b.TileId, Pucca = b.Pucca, Flats = Sim.Core.Town.FlatRules.Divided(b), Upgrading = Sim.Core.Town.UpgradeRules.Underway(sim, b.Id) != null, ForSale = b.ForSale }); // the godown is in the mandi town (ADR 0087)
+                if (b.TileId >= 0 && !Sim.Core.Town.ClinicRules.IsQuarters(sim, b)) map.Buildings.Add(new BuildingVm { Id = b.Id, DefId = defs.Buildings[b.Def].Id, TileId = b.TileId, Pucca = b.Pucca, Flats = Sim.Core.Town.FlatRules.Divided(b), Shop = Shutter(sim, b), Upgrading = Sim.Core.Town.UpgradeRules.Underway(sim, b.Id) != null, ForSale = b.ForSale }); // the godown is in the mandi town (ADR 0087)
             foreach (Sim.Core.Town.EventEffect fx in Sim.Core.Town.EventRules.State(sim)?.Effects ?? new List<Sim.Core.Town.EventEffect>())
                 if (fx.Kind == Sim.Core.Town.EventEffect.Shut && fx.Code == Sim.Core.Town.EventEffect.ShutBuilding && fx.Until > sim.State.Clock.SimTime)
                 {
