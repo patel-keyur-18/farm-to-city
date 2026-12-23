@@ -128,10 +128,55 @@ namespace Sim.Core.Tests
             Assert.That(ready - working, Is.EqualTo((gang ? 144 : 96) * Hour));
             Assert.That(q.Hours, Is.EqualTo(gang ? 144 : 96));
             Assert.That(HomeRules.Building(sim), Is.False);
-            Assert.That(HomeRules.Check(sim, out _), Is.EqualTo(HomeWhy.TopStep));
-            Assert.That(sim.Execute(new UpgradeHome(Now(sim))).Reason, Is.EqualTo(RejectReason.HomeTopStep));
+            Assert.That(HomeRules.Check(sim, out _), Is.EqualTo(HomeWhy.NotOpenYet), "the bungalow waits for the Town");
+            Assert.That(sim.Execute(new UpgradeHome(Now(sim))).Reason, Is.EqualTo(RejectReason.EraLocked));
             Assert.That(HomeRules.Livability(sim), Is.EqualTo(haveli.Livability));
             Assert.That(sim.State.Ledger.Reconcile(), Is.Null);
+        }
+
+        // Spec 037 AC-16 (US-323, ADR 0291): after the haveli, from the Town. Materials come straight from the district when you pay (the town
+        // trader's day is untouched), steel is its own material, and the finished home is store 5,000, rest 1.00, room 16, Livability +8.
+        [Test]
+        public void Bungalow()
+        {
+            Simulation sim = Uses.Town();
+            CreditKit.AddCash(sim, 50_00_000);
+            sim.State.Farm.Founder.HomeStep = 3;
+            EquipmentTests.Era(sim, "township");
+            Assert.That(HomeRules.Check(sim, out _), Is.EqualTo(HomeWhy.NotOpenYet), "before the Town");
+            Assert.That(sim.Execute(new UpgradeHome(Now(sim))).Reason, Is.EqualTo(RejectReason.EraLocked));
+            EquipmentTests.Era(sim, "town");
+            Assert.That(HomeRules.Check(sim, out HomeQuote q), Is.EqualTo(HomeWhy.Offered));
+            Assert.That((q.Build.Bricks, q.Build.Cement, q.Build.Timber, q.Build.Steel), Is.EqualTo((14_000L, 600L, 20L, 2_000_000L)));
+            Assert.That(q.Build.Fittings, Is.EqualTo(MarketRules.Indexed(sim, 2_55_000 * Coin)));
+            Assert.That(q.Cost, Is.EqualTo(q.Build.Materials + q.Build.MasonPay + q.Build.Fittings));
+            long cement = ConstructionRules.Left(sim, 1), cash = sim.State.Ledger.Cash;
+            Ok(sim, new UpgradeHome(Now(sim)));
+            Assert.That(sim.State.Ledger.Cash, Is.EqualTo(cash - q.Cost));
+            BuildProject p = HomeRules.Project(sim);
+            Assert.That(p.Working, Is.True, "all of it arrives at once: no waiting on the trader");
+            Assert.That(ConstructionRules.Left(sim, 1), Is.EqualTo(cement), "the town's cement is left for the town");
+            sim.AdvanceTo(p.ReadyAt + 60);
+            Assert.That(HomeRules.StepIndex(sim), Is.EqualTo(4));
+            Building hut = HomeRules.Hut(sim);
+            HomeStepDef now = HomeRules.Step(sim);
+            Assert.That((now.StoreCapacityKg, now.RestRecovery, now.FamilyRoom, now.Livability, now.UsefulLifeSeasons), Is.EqualTo((5_000L, Fixed.One, 16, 8, 200)));
+            Assert.That(HomeRules.TaxValue(sim, sim.Config.Game.Buildings[hut.Def]), Is.EqualTo(14_75_000 * Coin));
+            Assert.That(HomeRules.Check(sim, out _), Is.EqualTo(HomeWhy.TopStep));
+            Assert.That(sim.State.Ledger.Reconcile(), Is.Null);
+        }
+
+        // ADR 0291: your open hardware store makes the fittings cheaper by its own margin; shut, they are full price.
+        [Test]
+        public void BungalowFittings_YourStore()
+        {
+            Simulation sim = Uses.Town();
+            Business.Business store = HardwareKit.Open(sim);
+            sim.State.Farm.Founder.HomeStep = 3;
+            long full = MarketRules.Indexed(sim, 2_55_000 * Coin);
+            Assert.That(HomeRules.Quote(sim, StepDef(sim, 4)).Build.Fittings, Is.EqualTo(HardwareRules.Cost(sim, full)).And.LessThan(full));
+            store.Status = BusinessStatus.Closed;
+            Assert.That(HomeRules.Quote(sim, StepDef(sim, 4)).Build.Fittings, Is.EqualTo(full));
         }
 
         // AC-13: the home's book value adds each step's cost (account 1600), and it is spread over the step's life from its completion.

@@ -29,6 +29,7 @@
     { "id": "hut", "era": "homestead", "storeCapacityKg": 2000, "restRecovery": 0.8, "gardenBeds": 2, "familyRoom": 4, "livability": 0, "usefulLifeSeasons": 80, "value": 40000 },
     { "id": "khaprail", "era": "hamlet", "cost": 45000, "buildHours": 24, "storeCapacityKg": 2500, "restRecovery": 0.85, "gardenBeds": 2, "familyRoom": 6, "livability": 0, "usefulLifeSeasons": 100, "value": 85000 },
     { "id": "pucca", "era": "village", "cost": 140000, "buildHours": 48, "bricks": 8000, "storeCapacityKg": 3000, "restRecovery": 0.9, "gardenBeds": 4, "familyRoom": 8, "livability": 2, "usefulLifeSeasons": 120, "value": 225000 },
-    { "id": "haveli", "era": "township", "project": "founder_haveli", "storeCapacityKg": 4000, "restRecovery": 0.95, "gardenBeds": 4, "familyRoom": 12, "livability": 5, "usefulLifeSeasons": 160, "value": 575000 }
+    { "id": "haveli", "era": "township", "project": "founder_haveli", "storeCapacityKg": 4000, "restRecovery": 0.95, "gardenBeds": 4, "familyRoom": 12, "livability": 5, "usefulLifeSeasons": 160, "value": 575000 },
+    { "id": "bungalow", "era": "town", "project": "founder_bungalow", "storeCapacityKg": 5000, "restRecovery": 1.0, "gardenBeds": 4, "familyRoom": 16, "livability": 8, "usefulLifeSeasons": 200, "value": 1475000 }
   ]
 }

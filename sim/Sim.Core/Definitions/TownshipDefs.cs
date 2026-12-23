@@ -482,5 +482,11 @@ namespace Sim.Core.Definitions
 
         /// <summary>For a road (spec 039 §3.1): hours an acre, with <see cref="Hours"/> the least; 0 for a kind whose hours are its own.</summary>
         public int HoursPerUnit { get; set; }
+
+        /// <summary>Money (1/100 coin) at index 1.00 for fittings that are not building goods (the bungalow's, ADR 0291); 0: none.</summary>
+        public long Fittings { get; set; }
+
+        /// <summary>A big order straight from the district: every material arrives at the start, none from the town trader's day (ADR 0291).</summary>
+        public bool Direct { get; set; }
     }
 }

@@ -65,9 +65,14 @@ namespace Sim.View.Tests
 
             sim.State.Farm.Founder.HomeStep = 3;
             rows = Home(ctx);
+            Assert.That(rows[1].Label, Is.EqualTo("Bungalow with a porch and lawn"));
+            Assert.That(rows[1].Action.DisabledReason, Is.EqualTo("Opens with the Town"));
+
+            sim.State.Farm.Founder.HomeStep = 4;
+            rows = Home(ctx);
             Assert.That(rows.Length, Is.EqualTo(1), "the top: no next row");
-            Assert.That(rows[0].Note, Is.EqualTo("Livability +5 · The top of the ladder"));
-            Assert.That(HomeView.Picture(sim), Is.EqualTo("home_haveli"));
+            Assert.That(rows[0].Note, Is.EqualTo("Livability +8 · The top of the ladder"));
+            Assert.That(HomeView.Picture(sim), Is.EqualTo("home_bungalow"));
         }
 
         // Every step's Why? names what it gives; the next one's price is made of the builder's price, less your kiln's bricks.

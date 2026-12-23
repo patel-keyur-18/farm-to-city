@@ -55,7 +55,7 @@ namespace Sim.View.Tests
             var steps = ViewKit.Config().Game.Home.Steps;
             var names = new List<string>();
             foreach (var step in steps.Skip(1)) names.AddRange(new[] { Sim.View.Views.HomeView.StepPicture(step), Sim.View.Views.HomeView.StepPicture(step) + "_building" });
-            Assert.That(names, Is.EqualTo(new[] { "home_khaprail", "home_khaprail_building", "home_pucca", "home_pucca_building", "home_haveli", "home_haveli_building" }));
+            Assert.That(names, Is.EqualTo(new[] { "home_khaprail", "home_khaprail_building", "home_pucca", "home_pucca_building", "home_haveli", "home_haveli_building", "home_bungalow", "home_bungalow_building" }));
             Assert.That(Sim.View.Views.HomeView.StepPicture(steps[0]), Is.EqualTo("hut"));
             Dictionary<string, double> ppu = CropArtTests.PpuByName();
             Assert.That(names.Where(n => !ppu.ContainsKey(n)), Is.Empty, "rendered");

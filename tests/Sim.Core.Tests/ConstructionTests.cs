@@ -49,16 +49,17 @@ namespace Sim.Core.Tests
             ConstructionDef d = ConstructionRules.Def(sim);
             foreach (BuildKindDef k in d.Kinds)
             {
-                long materials = ConstructionRules.Value(d, 0, k.Bricks) + ConstructionRules.Value(d, 1, k.Cement) + ConstructionRules.Value(d, 2, k.Timber) + ConstructionRules.Value(d, 3, k.Steel), masons = k.MasonDays * d.MasonDay;
+                long materials = ConstructionRules.Value(d, 0, k.Bricks) + ConstructionRules.Value(d, 1, k.Cement) + ConstructionRules.Value(d, 2, k.Timber) + ConstructionRules.Value(d, 3, k.Steel), masons = k.MasonDays * d.MasonDay, fittings = k.Fittings;
                 long house = sim.Config.Game.Buildings[sim.Config.Game.Population.House].Value;
                 var home = sim.Config.Game.Home.Steps;
                 long expected = k.Id == UpgradeDef.Kind ? 240_000_00L - house // the pucca upgrade is spec 024 §3.7's 2,40,000 pucca house less the kutcha one
                     : k.Id == UpgradeDef.New ? 240_000_00L // a pucca house built new (spec 037 §3.4)
                     : k.Id == UpgradeDef.Divide ? 30_000_00L // a divide or a join (spec 037 §3.3)
+                    : k.Id == "founder_bungalow" ? 9_01_000_00L // spec 037 §3.7, steel its own line (ADR 0291)
                     : k.Id == "pave_road" ? 7_800_00L // an acre of one of the six roads: 200 bricks, 8 bags and 3 mason-days (spec 039 §3.1)
                     : k.Id == "founder_haveli" ? home[3].Value - home[2].Value // the haveli is its value less the pucca home's (spec 034 §3.3)
                     : k.Work == null ? house : sim.Config.Game.Treasury.Works.First(w => w.Id == k.Work).Cost;
-                Assert.That(materials + masons, Is.EqualTo(expected).Within(expected / 50), k.Id + " at the base prices");
+                Assert.That(materials + masons + fittings, Is.EqualTo(expected).Within(expected / 50), k.Id + " at the base prices");
             }
             BuildQuote q = ConstructionRules.Quote(sim, "family_house", BuildProject.Yours, 1);
             Assert.That(q.Bricks, Is.EqualTo(2400));

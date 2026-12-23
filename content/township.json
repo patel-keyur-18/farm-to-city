@@ -57,7 +57,8 @@
       { "id": "pucca_new", "bricks": 10400, "cement": 90, "timber": 28, "steel": 200, "masonDays": 75, "hours": 72 },
       { "id": "divide", "bricks": 1000, "cement": 20, "timber": 5, "masonDays": 8, "hours": 24 },
       { "id": "pave_road", "bricks": 200, "cement": 8, "timber": 0, "masonDays": 3, "hours": 24, "hoursPerUnit": 6 },
-      { "id": "founder_haveli", "bricks": 16000, "cement": 148, "timber": 32, "steel": 400, "masonDays": 100, "hours": 96 }
+      { "id": "founder_haveli", "bricks": 16000, "cement": 148, "timber": 32, "steel": 400, "masonDays": 100, "hours": 96 },
+      { "id": "founder_bungalow", "bricks": 14000, "cement": 600, "timber": 20, "steel": 2000, "masonDays": 150, "hours": 120, "fittings": 255000, "direct": true }
     ]
   },
   "utilities": {

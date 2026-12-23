@@ -118,7 +118,7 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed` unless marked fi
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | The step | After the haveli, from the **Town**: a modern RCC two-storey house (a kothi) with a car porch, a lawn and a boundary wall, on the yard (spec 034's home ladder) | `founderHome.bungalow` |
-| A project | Like the haveli (ADR 0210): 14,000 bricks (1,12,000), 600 bags of cement (2,40,000), 20 timber, 2 m³ (24,000), 150 mason-days (1,50,000), **120 h**, at `construction.price` today; and **fittings** 3,75,000 (the RCC frame's steel, marble floors, sanitary and electrical; a coin cost in the project, `fittings`, bought from your town's hardware store if one is open, spec 038, else the trader); about **9,00,000** in all | |
+| A project | Like the haveli (ADR 0210): 14,000 bricks (1,12,000), 600 bags of cement (2,40,000), timber 2 m³ (24,000), 2,000 kg of steel (1,20,000), 150 mason-days (1,50,000), at `construction.price` today, and **fittings** 2,55,000 (marble floors, sanitary and electrical; `fittings`, cheaper by your open hardware store's margin); about **9,00,000** in all with your own masons, about 9,76,000 with the district's gang. **120 h** for one mason (40 h with three, 180 h with a gang). The materials come **direct from the district** when you pay (`direct`): the town trader's day is untouched (ADR 0291) | |
 | What it gives | Store 5,000 kg, rest 1.00, garden beds 4, family room 16, Livability +8, useful life 200 seasons; book value the haveli's plus the project | |
 | Rules kept | Taxed by its step, can burn and be insured, the books on the remainder, the family at home during the works (spec 034); bots build it with 10,00,000 spare | |
 | Home, not investment | The card and its *Why?*: "It earns nothing. 9,00,000 in pucca buildings of flats would let for about 43,000 a season." (9,00,000 ÷ 2,40,000 × 11,440) | |
@@ -186,7 +186,7 @@ At each close: the builders (upgrades, then buying) run where they run today, in
 | Build pucca new on your acre | 2,40,000, 72 h | 4 homes, no farmland lost | the acre's use must be residential | none |
 | Your shop or a let shop below | none, or no rent paid | road-front custom, or 8,250 a season and 2 jobs | a let shop never competes | let or move your shop |
 | The milk round | a hand's hour a day for every 30 households your milk reaches | about 30% more for the milk the town drinks | milk sold in town is milk your dairy or tea stall doesn't get from you | off any time |
-| The bungalow | about 9,00,000, 120 h | rest 1.00, room 16, Livability +8 | tax by its step; nothing earned | none |
+| The bungalow | about 9,00,000, 120 h for one mason | rest 1.00, room 16, Livability +8 | tax by its step; nothing earned | none |
 
 ## 7. UI
 
@@ -288,7 +288,7 @@ Rendered in the realistic style (ADR 0180), previewed first, sizes checked again
 | --- | --- | --- | --- |
 | The pucca house with four flats | 1 (the realistic art draws one facing) | being built (shared) | `pucca_flats_s`: today's pucca house with a second door upstairs, an outside stair and washing on the terrace; 0.39 MB |
 | The shop-house | 4 | shutter open, shut; being built | a shutter shop below, a balcony above |
-| The bungalow | 4 | being built | a car porch, a lawn, a boundary wall |
+| The bungalow | 1 (the realistic art draws one facing) | being built | a car porch, a lawn, a boundary wall |
 | The milk round | 1 walk set | | a hand with a can on a bicycle, reusing the people's rig |
 
 About 14–18 new pictures. **Budget: 20 MB computed** of 4A's 120 MB (ADR 0230).
