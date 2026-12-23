@@ -83,7 +83,7 @@ namespace Sim.View.Tests
             Ok(sim, millRow.Action.Create(T(sim)));
             millRow = BusinessHub.Build(ViewKit2.Context(sim)).Lines.First(l => l.WhyKey == "holdingSave" && l.WhyId == Of(sim, "flour_mill").Id);
             Assert.That(millRow.Label, Does.Contain("nothing back until a second"));
-            Assert.That(millRow.Action.Label, Is.EqualTo("Take out"));
+            Assert.That(millRow.Action.Label, Is.EqualTo("Remove"), "not the cash button's words");
             Ok(sim, new DismissManager(T(sim), Of(sim, "bakery").Id));
             Situations.Hire(sim, Of(sim, "bakery").Id);
             Ok(sim, new JoinHolding(T(sim), Of(sim, "bakery").Id));
@@ -100,6 +100,7 @@ namespace Sim.View.Tests
             LineVm who = hub.Lines.First(l => l.WhyKey == "holdingWage");
             Assert.That(who.Note, Does.Contain("on the first business").And.Contain("from your cash"));
             Assert.That(who.Action.Opens.Value.Kind, Is.EqualTo(HoldingSheet.ReportKind));
+            Ok(sim, new LetWorkerGo(T(sim), Of(sim, "flour_mill").Id)); // one who leaves after the close stays in that close's report
             SheetVm report = HoldingSheet.Report(ViewKit2.Context(sim));
             Assert.That(report.Title, Does.EndWith("'s report"));
             Assert.That(report.Lines.Count(l => l.WhyKey == "holdingTarget"), Is.EqualTo(2), "a line for each business");

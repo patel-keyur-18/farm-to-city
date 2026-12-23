@@ -8797,7 +8797,7 @@
   "hold.idle": "In {name}'s group · nothing back while nobody works it",
   "hold.notIn": "Not in {name}'s group",
   "hold.add": "Add",
-  "hold.takeOut": "Take out",
+  "hold.takeOut": "Remove",
   "hold.todayNote": "{style} · buys with the group",
   "hold.reportNone": "No report yet",
   "hold.reportTitle": "{name}'s report",

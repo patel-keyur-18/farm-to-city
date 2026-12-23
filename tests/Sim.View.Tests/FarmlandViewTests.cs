@@ -34,6 +34,8 @@ namespace Sim.View.Tests
 
             b.Round.FromMarket[potato] = 0;
             Assert.That(Row(ctx, b, "Potato").Note, Is.EqualTo("Topped up at 16:00: +5.0 kg from your store"));
+            b.Round.FromStore[potato] = 0; b.Round.FromMarket[potato] = 30;
+            Assert.That(Row(ctx, b, "Potato").Note, Is.Null, "a few grams would read +0.0 kg");
         }
 
         private static LineVm Row(ViewContext ctx, Business b, string good)

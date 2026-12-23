@@ -260,10 +260,13 @@ namespace Sim.View.Views
                 vm.Lines.Add(new LineVm(s.Get("shop.fee"), ctx.Fmt.Coins(b.FeeHeld), "shopFee", b.Id) { Icon = "coin", Note = s.Get("shop.feeNote") });
         }
 
+        // Grams that read as at least 0.1 kg: less than this would say "+0.0 kg".
+        private const long Shown = 50;
+
         /// <summary>Whether the good was topped up this evening (spec 037 §3.6): the round is today's and brought some.</summary>
         internal static bool ToppedUp(Simulation sim, Business b, int g)
         {
-            return b.Round != null && b.StockedDay == sim.State.Clock.SimTime / 86_400 && b.Round.FromStore[g] + b.Round.FromMarket[g] > 0;
+            return b.Round != null && b.StockedDay == sim.State.Clock.SimTime / 86_400 && b.Round.FromStore[g] + b.Round.FromMarket[g] >= Shown;
         }
 
         // "Topped up at 16:00: +10 kg (5 kg from your store, 5 kg from the mandi)"; your products say your businesses and bought in.
@@ -272,7 +275,7 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             if (!ToppedUp(sim, b, g)) return null;
             long mine = b.Round.FromStore[g], bought = b.Round.FromMarket[g];
-            string key = (mine > 0 && bought > 0 ? "shop.eveningBoth" : mine > 0 ? "shop.eveningStore" : "shop.eveningMarket") + (ShopRules.VegShare(sim, g) > Fixed.Zero ? "" : "Yours");
+            string key = (mine >= Shown && bought >= Shown ? "shop.eveningBoth" : mine >= Shown ? "shop.eveningStore" : "shop.eveningMarket") + (ShopRules.VegShare(sim, g) > Fixed.Zero ? "" : "Yours");
             return ctx.Strings.Get(key, "h", ctx.Fmt.Integer(ShopRules.Defs(sim).EveningRoundHour), "kg", ctx.Fmt.Kg(mine + bought), "store", ctx.Fmt.Kg(mine), "market", ctx.Fmt.Kg(bought));
         }
 

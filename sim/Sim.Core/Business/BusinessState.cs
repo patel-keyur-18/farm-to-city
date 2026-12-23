@@ -437,6 +437,9 @@ namespace Sim.Core.Business
         public long HoldingResult { get; internal set; }
         public bool HoldingMet { get; internal set; }
 
+        /// <summary>The close (period + 1) whose holding report lists it, or 0: it stays in that report even if it leaves the group or loses its worker.</summary>
+        public long HoldingReported { get; internal set; }
+
         /// <summary>A vegetable stall's morning and evening rounds today, or null (spec 037 §3.6, schema 39).</summary>
         public StallRound Round { get; internal set; }
 
@@ -632,9 +635,9 @@ namespace Sim.Core.Business
                 Round?.WriteTo(h);
             }
             if (h.Hashing ? House != 0 : !(h is SaveWriter hs && hs.Schema < Saves.SaveCodec.FarmlandSchema)) h.WriteLong(House); // schema 39; hashed once in a shop-house
-            if (h.Hashing ? HoldingSince != 0 : !(h is SaveWriter hg && hg.Schema < Saves.SaveCodec.FarmlandSchema)) // schema 39; hashed while in a group
+            if (h.Hashing ? HoldingSince != 0 || HoldingReported != 0 : !(h is SaveWriter hg && hg.Schema < Saves.SaveCodec.FarmlandSchema)) // schema 39; hashed while in a group
             {
-                h.WriteLong(HoldingSince); h.WriteLong(HoldingPurchases); h.WriteLong(HoldingSaved); h.WriteLong(HoldingGoal); h.WriteLong(HoldingResult); h.WriteBool(HoldingMet);
+                h.WriteLong(HoldingSince); h.WriteLong(HoldingPurchases); h.WriteLong(HoldingSaved); h.WriteLong(HoldingGoal); h.WriteLong(HoldingResult); h.WriteBool(HoldingMet); h.WriteLong(HoldingReported);
             }
         }
 
@@ -755,7 +758,7 @@ namespace Sim.Core.Business
             if (r.Schema >= Saves.SaveCodec.FarmlandSchema) b.House = r.ReadLong();
             if (r.Schema >= Saves.SaveCodec.FarmlandSchema)
             {
-                b.HoldingSince = r.ReadLong(); b.HoldingPurchases = r.ReadLong(); b.HoldingSaved = r.ReadLong(); b.HoldingGoal = r.ReadLong(); b.HoldingResult = r.ReadLong(); b.HoldingMet = r.ReadBool();
+                b.HoldingSince = r.ReadLong(); b.HoldingPurchases = r.ReadLong(); b.HoldingSaved = r.ReadLong(); b.HoldingGoal = r.ReadLong(); b.HoldingResult = r.ReadLong(); b.HoldingMet = r.ReadBool(); b.HoldingReported = r.ReadLong();
             }
             return b;
         }

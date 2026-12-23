@@ -91,13 +91,13 @@ namespace Sim.Core.Business
         {
             Business b = sim.State.Businesses?.Find(businessId);
             if (b == null || b.HoldingSince == 0) return CommandResult.Reject(RejectReason.UnknownBusiness);
-            Forget(b);
+            b.HoldingSince = 0; // its line in the last report stays
             return CommandResult.Ok;
         }
 
         private static void Forget(Business b)
         {
-            b.HoldingSince = b.HoldingSaved = b.HoldingPurchases = b.HoldingGoal = b.HoldingResult = 0;
+            b.HoldingSince = b.HoldingSaved = b.HoldingPurchases = b.HoldingGoal = b.HoldingResult = b.HoldingReported = 0;
             b.HoldingMet = false;
         }
 
@@ -137,7 +137,7 @@ namespace Sim.Core.Business
         private static void Remove(Simulation sim, long severance)
         {
             Holding h = Of(sim);
-            foreach (Business b in sim.State.Businesses.Businesses) if (b.HoldingSince > 0) Forget(b);
+            foreach (Business b in sim.State.Businesses.Businesses) if (b.HoldingSince > 0 || b.HoldingReported > 0) Forget(b);
             sim.State.Businesses.Holding = null;
             Citizen c = h.CitizenId == 0 ? null : sim.State.Citizens?.Citizen(h.CitizenId);
             if (c != null)
@@ -229,6 +229,7 @@ namespace Sim.Core.Business
                 b.HoldingGoal = before > 0 ? Money.MulRate(before, growth ? d.GrowthGoalRise : d.ProfitGoalRise) : 0;
                 b.HoldingResult = result;
                 b.HoldingMet = result >= b.HoldingGoal;
+                b.HoldingReported = closing + 1;
                 profit += BusinessBooks.NetProfit(now);
                 saved += b.HoldingSaved;
             }

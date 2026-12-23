@@ -184,8 +184,9 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("hold.profit"), ctx.Fmt.Coins(h.ReportProfit), "holdingReport", 0));
             vm.Lines.Add(LineVm.Header(s.Get("hold.each")));
             bool growth = h.Target == ManagerTarget.Growth;
-            foreach (Business b in HoldingRules.Members(sim))
+            foreach (Business b in sim.State.Businesses.Businesses)
             {
+                if (b.HoldingReported != h.ReportPeriod) continue; // those the close counted, whatever has changed since
                 BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
                 vm.Lines.Add(new LineVm(BusinessWords.Name(ctx, t), s.Get(b.HoldingMet ? "manager.met" : "manager.missed"), "holdingTarget", b.Id)
                 {
