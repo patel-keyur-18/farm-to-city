@@ -1,7 +1,7 @@
 # 0293. US-323 as built: the founder's bungalow
 
 - Date: 2026-12-23
-- Status: Proposed (waits for the owner's approval of US-323)
+- Status: Accepted (the owner, 2026-12-23)
 - Deciders: Claude (as built); the owner (Preview 52, ADR 0292)
 - Related: spec 037 §3.7, ADR 0291 (plan check), ADR 0292 (two garden beds), ADR 0210
 
