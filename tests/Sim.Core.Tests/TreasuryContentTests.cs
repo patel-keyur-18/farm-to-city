@@ -23,7 +23,7 @@ namespace Sim.Core.Tests
             Assert.That(d.Departments.Count, Is.EqualTo(7));
             Assert.That(d.Departments[0].Id, Is.EqualTo("office"));
             Assert.That(d.Departments[6].Id, Is.EqualTo("policies"));
-            Assert.That(d.Lines.Count, Is.EqualTo(10 + 7 + 6 + 11 + 1 + 2 + 2 + 1), "the embankment's upkeep (spec 043 §3.3), the treatment and sewage plants' upkeeps (spec 042 §3.5), the police and fire upkeeps (spec 043 §3.1), the secondary school's upkeep (spec 036 §3.6), the seven utility lines (US-144), the clerk, the doctor, the clinic, the school and the road, the watchman and caretaker, the three civic upkeeps, one line for each policy (spec 022 §3.5, spec 023 §3.8), and the six roads' upkeep and renewal lines but the main road's upkeep (spec 039)");
+            Assert.That(d.Lines.Count, Is.EqualTo(10 + 7 + 7 + 11 + 1 + 2 + 2 + 1), "the embankment's upkeep (spec 043 §3.3), the treatment and sewage plants' upkeeps (spec 042 §3.5), the police and fire upkeeps (spec 043 §3.1), the secondary school's upkeep (spec 036 §3.6), the seven utility lines (US-144), the clerk, the doctor, the clinic, the school and the road, the watchman and caretaker, the three civic upkeeps, one line for each policy (spec 022 §3.5, spec 023 §3.8), and the six roads' upkeep and renewal lines but the main road's upkeep (spec 039)");
             Assert.That((d.Policies.MaxActive, d.Policies.ReenactAfterSeasons, d.Policies.Lag[(int)Sim.Core.Town.PolicyId.Subsidy]), Is.EqualTo((3, 1, 1)));
             Assert.That(d.StartUpGrant, Is.EqualTo(100_000_00L));
             Assert.That(d.ClerkWage, Is.EqualTo(20_000_00L));

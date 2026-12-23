@@ -725,21 +725,32 @@ namespace Sim.Core.Commands
         protected override CommandResult ApplyAt(Simulation sim) { return On ? NightRules.Start(sim, BusinessId) : NightRules.Stop(sim, BusinessId); }
     }
 
-    /// <summary>Sets a tuition centre's fee preset for the next enrolment (spec 028 §3.5): the pupils already in keep the fee they came at.</summary>
-    public sealed class SetClinicFee : TimedCommand
+    /// <summary>The private clinic's fee a visit or the hotel's rate a night (spec 043 §3.2, §3.4), one of its presets; the next day's guests pay it.</summary>
+    public sealed class SetFeePreset : TimedCommand
     {
         public long BusinessId { get; }
         public int Preset { get; }
 
-        public SetClinicFee(long at, long businessId, int preset) : base(at)
+        public SetFeePreset(long at, long businessId, int preset) : base(at)
         {
             BusinessId = businessId;
             Preset = preset;
         }
 
-        protected override CommandResult ApplyAt(Simulation sim) { return PrivateClinicRules.SetFee(sim, BusinessId, Preset); }
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            Business.Business b = sim.State.Businesses?.Find(BusinessId);
+            if (b == null || b.Status == Business.BusinessStatus.Closed) return CommandResult.Reject(RejectReason.UnknownBusiness);
+            Definitions.BusinessTypeDef t = Business.BusinessRules.TypeOf(sim, b);
+            int count = t.IsClinic ? t.Clinic.Fees.Count : t.IsHotel ? t.Hotel.Rates.Count : 0;
+            if (count == 0) return CommandResult.Reject(RejectReason.UnknownBusiness);
+            if (Preset < 0 || Preset >= count) return CommandResult.Reject(RejectReason.InvalidArgument);
+            b.Fee = Maths.Fixed.FromInt(Preset);
+            return CommandResult.Ok;
+        }
     }
 
+    /// <summary>Sets a tuition centre's fee preset for the next enrolment (spec 028 §3.5): the pupils already in keep the fee they came at.</summary>
     public sealed class SetTuitionFee : TimedCommand
     {
         public long BusinessId { get; }

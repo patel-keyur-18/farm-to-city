@@ -134,6 +134,24 @@ namespace Sim.Core.Definitions
     }
 
     /// <summary>
+    /// The hotel (spec 043 §3.4, ADR 0284): the travellers who stop a real night, its rates, the nights a room sells a season, the share of rooms sold at the usual
+    /// rate and three stars, how rate and stars shift it, the most it can be, and what a night uses. A crew size's capacity is its rooms.
+    /// </summary>
+    public sealed class HotelDef
+    {
+        public int TravellersPerNight { get; internal set; }
+        public IReadOnlyList<long> Rates { get; internal set; }
+        public int Usual { get; internal set; }
+        public int NightsPerRoom { get; internal set; }
+        public Fixed Occupancy { get; internal set; }
+        public Fixed FullOccupancy { get; internal set; }
+        public IReadOnlyList<Fixed> RateShift { get; internal set; }
+        public Fixed StarShift { get; internal set; }
+        public IReadOnlyList<Fixed> RateStars { get; internal set; }
+        public long SuppliesPerNight { get; internal set; }
+    }
+
+    /// <summary>
     /// The private clinic (spec 043 §3.2, ADR 0282): the people of capacity it adds, its reach, its fees a visit (the usual one first in <see cref="Usual"/>),
     /// the share of visits that go private, how each fee shifts it and each star, and what a fee does to its stars.
     /// </summary>
@@ -321,6 +339,11 @@ namespace Sim.Core.Definitions
         public ClinicBusinessDef Clinic { get; internal set; }
 
         public bool IsClinic { get { return Clinic != null; } }
+
+        /// <summary>The hotel's numbers, or null.</summary>
+        public HotelDef Hotel { get; internal set; }
+
+        public bool IsHotel { get { return Hotel != null; } }
 
         /// <summary>You can own only one of it: a crewed business grows by enlarging (spec 038 §2) and the hardware store is one (ADR 0276).</summary>
         public bool OneOnly { get { return Crew != null || IsHardware || IsClinic; } }

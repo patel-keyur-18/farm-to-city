@@ -70,7 +70,7 @@ namespace Sim.Content
                 JObject t = Object(tokens[i], p);
                 OnlyFields(t, p, "id", "nameKey", "era", "building", "equipment", "buildHours", "worker", "workerSkill", "wage", "kgPerHour", "powerPerKg", "repairsShare",
                     "openHour", "closeHour", "fee", "ownPerDay", "input", "outputs", "recipes", "shops", "takesMilk", "neighbourMilkPremium",
-                    "use", "needs", "kind", "pitchBuilding", "capacityPerHour", "goods", "cup", "good", "kiln", "tuition", "meals", "crew", "millTrade", "plant", "firm", "truck", "bus", "headless", "hardware", "dairyFarm", "clinic");
+                    "use", "needs", "kind", "pitchBuilding", "capacityPerHour", "goods", "cup", "good", "kiln", "tuition", "meals", "crew", "millTrade", "plant", "firm", "truck", "bus", "headless", "hardware", "dairyFarm", "clinic", "hotel");
                 var x = new BusinessTypeDef { Id = UniqueId(t, p, types.ConvertAll(y => y.Id)), NameKey = String(Required(t, p, "nameKey"), p + ".nameKey") };
                 string era = String(Required(t, p, "era"), p + ".era");
                 x.Era = -1;
@@ -130,6 +130,38 @@ namespace Sim.Content
                     x.OpenHour = BoundedInt(t, p, "openHour", 0, 23);
                     x.CloseHour = BoundedInt(t, p, "closeHour", x.OpenHour + 1, 24);
                     x.Fee = Fixed.One;
+                    x.OwnPerDay = 0;
+                    types.Add(x);
+                    continue;
+                }
+                if (t["hotel"] != null)
+                {
+                    if (t["recipes"] != null || t["input"] != null || t["outputs"] != null || t["kind"] != null) throw new ContentException(p + ".hotel", "a hotel lets rooms: no recipes, input, outputs or shop kind");
+                    x.Crew = Crew(t, p, x);
+                    string hp = p + ".hotel";
+                    JObject h = Object(t["hotel"], hp);
+                    OnlyFields(h, hp, "travellersPerNight", "rates", "usual", "nightsPerRoom", "occupancy", "fullOccupancy", "rateShift", "starShift", "rateStars", "suppliesPerNight");
+                    var rates = new List<long>();
+                    foreach (JToken v in NonEmptyArray(h, hp, "rates")) rates.Add(Money(v, hp + ".rates"));
+                    var shift = new List<Fixed>();
+                    foreach (JToken v in NonEmptyArray(h, hp, "rateShift")) shift.Add(Bounded(new JObject { ["v"] = v }, hp + ".rateShift", "v", "-1", "1"));
+                    var stars = new List<Fixed>();
+                    foreach (JToken v in NonEmptyArray(h, hp, "rateStars")) stars.Add(Bounded(new JObject { ["v"] = v }, hp + ".rateStars", "v", "-5", "5"));
+                    if (shift.Count != rates.Count || stars.Count != rates.Count) throw new ContentException(hp, "a shift and a star change for each rate");
+                    x.Hotel = new HotelDef
+                    {
+                        TravellersPerNight = BoundedInt(h, hp, "travellersPerNight", 0, 10_000), Rates = rates.AsReadOnly(), Usual = BoundedInt(h, hp, "usual", 0, rates.Count - 1),
+                        NightsPerRoom = BoundedInt(h, hp, "nightsPerRoom", 1, 400), Occupancy = Bounded(h, hp, "occupancy", "0", "1"), FullOccupancy = Bounded(h, hp, "fullOccupancy", "0.01", "1"),
+                        RateShift = shift.AsReadOnly(), StarShift = Bounded(h, hp, "starShift", "0", "1"), RateStars = stars.AsReadOnly(), SuppliesPerNight = Money(Required(h, hp, "suppliesPerNight"), hp + ".suppliesPerNight"),
+                    };
+                    x.Input = -1;
+                    x.Outputs = new List<BusinessOutput>().AsReadOnly();
+                    x.GramsPerHour = 0;
+                    x.PowerPerKg = Fixed.Zero;
+                    x.RepairsShare = Bounded(t, p, "repairsShare", "0", "1");
+                    x.OpenHour = BoundedInt(t, p, "openHour", 0, 23);
+                    x.CloseHour = BoundedInt(t, p, "closeHour", x.OpenHour + 1, 24);
+                    x.Fee = Fixed.FromInt(x.Hotel.Usual); // the business's fee is the rate chosen
                     x.OwnPerDay = 0;
                     types.Add(x);
                     continue;
@@ -345,11 +377,11 @@ namespace Sim.Content
             {
                 string sp = Index(cp + ".sizes", i);
                 JObject s = Object(list[i], sp);
-                OnlyFields(s, sp, "posts", "tonnesPerDay", "masonDays", "trucks", "buses", "sheds", "building", "equipment");
+                OnlyFields(s, sp, "posts", "tonnesPerDay", "masonDays", "trucks", "buses", "sheds", "rooms", "building", "equipment");
                 sizes.Add(new CrewSize
                 {
                     Posts = BoundedInt(s, sp, "posts", 1, 100),
-                    Capacity = s["sheds"] != null ? BoundedInt(s, sp, "sheds", 1, 10) : s["tonnesPerDay"] != null ? BoundedInt(s, sp, "tonnesPerDay", 1, 1000) * 1_000_000L : s["buses"] != null ? BoundedInt(s, sp, "buses", 1, 20) : s["trucks"] != null ? BoundedInt(s, sp, "trucks", 1, 20) : BoundedInt(s, sp, "masonDays", 1, 100_000),
+                    Capacity = s["rooms"] != null ? BoundedInt(s, sp, "rooms", 1, 100) : s["sheds"] != null ? BoundedInt(s, sp, "sheds", 1, 10) : s["tonnesPerDay"] != null ? BoundedInt(s, sp, "tonnesPerDay", 1, 1000) * 1_000_000L : s["buses"] != null ? BoundedInt(s, sp, "buses", 1, 20) : s["trucks"] != null ? BoundedInt(s, sp, "trucks", 1, 20) : BoundedInt(s, sp, "masonDays", 1, 100_000),
                     BuildingValue = Money(Required(s, sp, "building"), sp + ".building"),
                     EquipmentValue = Money(Required(s, sp, "equipment"), sp + ".equipment"),
                 });

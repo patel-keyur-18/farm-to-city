@@ -92,7 +92,7 @@ namespace Sim.View.Views
                 long visits = PrivateClinicRules.Visits(sim, d, k, b.Stars), fee = PrivateClinicRules.Fee(sim, d, k);
                 var row = new LineVm(ctx.Fmt.Coins(fee), s.Get("privateClinic.seasonValue", "n", ctx.Fmt.Integer(visits), "amount", ctx.Fmt.Coins(visits * fee)), Why, id * 100 + Fee) { Icon = "coin" };
                 if (PrivateClinicRules.Preset(b) == k) row.Note = s.Get("privateClinic.chosen");
-                else row.Action = ActionVm.Checked(ctx, "fee:" + k, s.Get("privateClinic.choose"), null, ActionKind.Secondary, at => new SetClinicFee(at, id, preset));
+                else row.Action = ActionVm.Checked(ctx, "fee:" + k, s.Get("privateClinic.choose"), null, ActionKind.Secondary, at => new SetFeePreset(at, id, preset));
                 vm.Lines.Add(row);
             }
             vm.Lines.Add(new LineVm(s.Get("privateClinic.tomorrow"), null));

@@ -32,7 +32,8 @@
     "grant": { "lag": 1, "department": "policies", "amount": 10000, "wasted": 0.40, "newcomerChance": 1.5 },
     "minWage": { "lag": 0, "department": "office", "above": 0.10, "newcomerChance": 0.8, "inspector": 2000 },
     "rentControl": { "lag": 0, "department": "office", "cap": 0.03, "officer": 1000 },
-    "pollutionLimits": { "lag": 1, "department": "policies", "cut": 0.5, "compliance": 0.05, "inspector": 2000 }
+    "pollutionLimits": { "lag": 1, "department": "policies", "cut": 0.5, "compliance": 0.05, "inspector": 2000 },
+    "tourism": { "lag": 1, "department": "policies", "cost": 8000, "travellers": 0.6, "crowding": 2 }
   },
   "lines": [
     { "id": "clerk", "department": "office", "kind": "wage", "amount": "clerkWage", "requires": "treasury" },

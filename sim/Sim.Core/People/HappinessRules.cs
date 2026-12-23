@@ -85,6 +85,7 @@ namespace Sim.Core.People
             happiness -= Fixed.FromInt(Sim.Core.Town.CouncilRules.Loss(sim)); // spec 041 §3.10: a protest under a hostile council, once for every household
             happiness -= Sim.Core.Town.SmokeRules.Happiness(sim, x); // spec 042 §3.3: the noise of a factory, a kiln or the generator (never health)
             happiness += Fixed.FromInt(Sim.Core.Business.BusRules.Happiness(sim, x)); // spec 039 G15: the bus takes the long walk out of the day
+            if (home != null && !x.Away) happiness -= Fixed.FromInt(Sim.Core.Town.TravellerRules.Crowding(sim, home.TileId)); // spec 043 §3.4: tourists crowd the centre
             if (happiness > Fixed.FromInt(100)) happiness = Fixed.FromInt(100);
             if (x.MourningSeason >= CitizenRules.SeasonOf(sim, sim.State.Clock.SimTime)) happiness -= Fixed.FromInt(p.Mourning);
             x.Happiness = happiness < Fixed.Zero ? Fixed.Zero : happiness;

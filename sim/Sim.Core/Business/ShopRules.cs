@@ -98,13 +98,15 @@ namespace Sim.Core.Business
         /// </summary>
         public static long DemandPerDay(Simulation sim, ShopKind kind, int good, ShopGroup g)
         {
-            if (kind == ShopKind.Meals) return MealsRules.PerDay(sim, g); // from the households' leisure (spec 028 §3.7)
+            // Highway travellers eat one meal and drink one tea, shared as townspeople are (spec 043 §3.4, ADR 0284).
+            long stopping = g == ShopGroup.Village && (kind == ShopKind.Meals || kind == ShopKind.Chai) ? Town.TravellerRules.PerGameDay(sim) : 0;
+            if (kind == ShopKind.Meals) return MealsRules.PerDay(sim, g) + stopping; // from the households' leisure (spec 028 §3.7)
             ShopKindDef k = Defs(sim).Kind(kind);
             bool product = kind == ShopKind.Veg && IsProduct(sim, good);
             Fixed people = Fixed.FromInt(PeopleIn(sim, g, product)) * k.AdultShare * sim.Config.Game.Population.RealDaysPerGameDay;
             switch (kind)
             {
-                case ShopKind.Chai: return (k.PerPerson * people).RoundToLong();
+                case ShopKind.Chai: return (k.PerPerson * people).RoundToLong() + stopping;
                 case ShopKind.Sweets: return (k.PerPerson * people).MulRatio(1000, k.References.Count).RoundToLong();
                 case ShopKind.Grocery: return (k.PerPerson * GroceryShare(sim, good) * people).MulRatio(1000, 1).RoundToLong(); // the staples' shares of a person's groceries (§3.10)
                 default: return ((product ? ProductKg(sim, good) : k.PerPerson * VegShare(sim, good)) * people).MulRatio(1000, 1).RoundToLong();
@@ -659,7 +661,7 @@ namespace Sim.Core.Business
         // ---- quality and stars (§3.5, ADR 0092) ----
 
         /// <summary>Whether a business earns stars: the shops and the mill (the bakery and dairy sell at the morning round, chosen by nobody).</summary>
-        public static bool Rated(BusinessTypeDef t) { return !t.IsKiln && !t.IsTuition && !t.IsDairyFarm && !t.IsClinic && (t.IsShop || !t.ByRecipe); }
+        public static bool Rated(BusinessTypeDef t) { return !t.IsKiln && !t.IsTuition && !t.IsDairyFarm && !t.IsClinic && !t.IsHotel && (t.IsShop || !t.ByRecipe); }
 
         /// <summary>Whether it keeps nothing overnight: good quality at the vegetable stall and the sweet shop.</summary>
         public static bool Fresh(BusinessTypeDef t, Business b) { return b.Quality == 2 && t.GoodFresh; }

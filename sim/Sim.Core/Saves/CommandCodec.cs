@@ -86,7 +86,7 @@ namespace Sim.Core.Saves
             CommissionWorksTender, SeeScandal, PaveRoadTender, PutRevision, SetPlantLine, SetPlantOwn, // spec 041 §3.8, §3.9 (save schema 36)
             GiftSecondarySchool, // spec 036 §3.6 (save schema 37)
             FoundDairy, EnlargeDairy, // spec 043 §3.5 (save schema 38)
-            SetClinicFee, // spec 043 §3.2 (save schema 38)
+            SetFeePreset, // spec 043 §3.2 (save schema 38)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -268,7 +268,7 @@ namespace Sim.Core.Saves
                 case CancelBusinessSale c: At(c, Tag.CancelBusinessSale); w.WriteLong(c.BusinessId); break;
                 case SetBenefit c: At(c, Tag.SetBenefit); w.WriteLong(c.Employer); w.WriteInt((int)c.Benefit); w.WriteBool(c.On); break;
                 case SetNightShift c: At(c, Tag.SetNightShift); w.WriteLong(c.BusinessId); w.WriteBool(c.On); break;
-                case SetClinicFee c: At(c, Tag.SetClinicFee); w.WriteLong(c.BusinessId); w.WriteInt(c.Preset); break;
+                case SetFeePreset c: At(c, Tag.SetFeePreset); w.WriteLong(c.BusinessId); w.WriteInt(c.Preset); break;
                 case SetTuitionFee c: At(c, Tag.SetTuitionFee); w.WriteLong(c.BusinessId); w.WriteInt(c.Preset); break;
                 case DismissSupervisor c: At(c, Tag.DismissSupervisor); break;
                 case KeepRunningYourself c: At(c, Tag.KeepRunningYourself); w.WriteLong(c.BusinessId); break;
@@ -544,7 +544,7 @@ namespace Sim.Core.Saves
                 case Tag.CancelBusinessSale: return new CancelBusinessSale(at, r.ReadLong());
                 case Tag.SetBenefit: return new SetBenefit(at, r.ReadLong(), (People.Benefit)r.ReadInt(), r.ReadBool());
                 case Tag.SetNightShift: return new SetNightShift(at, r.ReadLong(), r.ReadBool());
-                case Tag.SetClinicFee: return new SetClinicFee(at, r.ReadLong(), r.ReadInt());
+                case Tag.SetFeePreset: return new SetFeePreset(at, r.ReadLong(), r.ReadInt());
                 case Tag.SetTuitionFee: return new SetTuitionFee(at, r.ReadLong(), r.ReadInt());
                 case Tag.DismissSupervisor: return new DismissSupervisor(at);
                 case Tag.KeepRunningYourself: return new KeepRunningYourself(at, r.ReadLong());

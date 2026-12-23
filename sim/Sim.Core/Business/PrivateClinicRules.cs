@@ -107,15 +107,6 @@ namespace Sim.Core.Business
             if (b != null) b.Stars += (Target(sim, b) - b.Stars).MulRatio(1, 10);
         }
 
-        internal static Commands.CommandResult SetFee(Simulation sim, long businessId, int preset)
-        {
-            Business b = sim.State.Businesses?.Find(businessId);
-            if (b == null || b.Status == BusinessStatus.Closed || !BusinessRules.TypeOf(sim, b).IsClinic) return Commands.CommandResult.Reject(Commands.RejectReason.UnknownBusiness);
-            if (preset < 0 || preset >= Def(sim, b).Fees.Count) return Commands.CommandResult.Reject(Commands.RejectReason.InvalidArgument);
-            b.Fee = Fixed.FromInt(preset);
-            return Commands.CommandResult.Ok;
-        }
-
         /// <summary>A season as planned: the visits at the usual fee and a new clinic's stars, against the doctor, repairs, wear and interest.</summary>
         public static BusinessRules.Projection Projected(Simulation sim, BusinessTypeDef t, long loan)
         {

@@ -51,9 +51,9 @@ namespace Sim.Core.Tests
             Assert.That(people, Is.LessThanOrEqualTo(400), "no overflow yet");
             long usual = Season(sim, b);
             Assert.That(usual, Is.InRange(people * 40 / 100, people * 65 / 100), "about half of about one visit a person");
-            Ok(sim, new SetClinicFee(sim.State.Clock.SimTime, b.Id, 2));
+            Ok(sim, new SetFeePreset(sim.State.Clock.SimTime, b.Id, 2));
             long dear = Season(sim, b);
-            Ok(sim, new SetClinicFee(sim.State.Clock.SimTime, b.Id, 0));
+            Ok(sim, new SetFeePreset(sim.State.Clock.SimTime, b.Id, 0));
             Assert.That(Season(sim, b), Is.GreaterThan(usual));
             Assert.That(dear, Is.LessThan(usual));
         }

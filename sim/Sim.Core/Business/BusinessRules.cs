@@ -170,6 +170,7 @@ namespace Sim.Core.Business
             if (t.IsPlant) return PlantRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsDairyFarm) return DairyFarmRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsClinic) return PrivateClinicRules.Projected(sim, t, loan);
+            if (t.IsHotel) return HotelRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsFirm) return FirmRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsTruck) return TruckRules.Projected(sim, t, runYourself, loan, size, tile);
             if (t.IsTuition) return TuitionRules.Projected(sim, t, runYourself, loan);
@@ -513,6 +514,7 @@ namespace Sim.Core.Business
             b.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.Cash, capital), new Posting(Account.OwnersCapital, -capital));
             if (t.IsFirm) b.Firm = new FirmState();
             if (t.IsHardware) b.Hardware = new HardwareState();
+            if (t.IsHotel) b.Hotel = new HotelState { Period = sim.Period };
             if (t.IsTruck) b.Trucks = new TruckState { Rate = t.Truck.DefaultRate };
             if (t.IsBus) b.Bus = new BusState { Fare = t.Bus.DefaultFare, Roads = BusRules.DefaultRoads(sim, (int)t.Crew.Sizes[size].Capacity) };
             if (t.Crew != null)
@@ -685,6 +687,7 @@ namespace Sim.Core.Business
             {
                 TuitionRules.Morning(sim); // a tuition centre's stars move a tenth toward their target
                 PrivateClinicRules.Morning(sim);
+                HotelRules.Morning(sim);
                 KilnRules.Morning(sim); // the trader's stock, with what your kiln sells him, is set first: a build draws on it all day
                 // A new day's batches for every maker first (so what your shops still need is counted), then the stalls fill up from your
                 // store and businesses before the village shops buy what's left (spec 017 §5, ADR 0091 §2).
@@ -809,6 +812,7 @@ namespace Sim.Core.Business
             Worker hired = night ? NightRules.Of(sim, b) : HiredWorker(sim, b);
             if (!night && hired != null && Overtime(sim, b, hour) && !WorkRules.Pay(sim, hired, WorkRules.OvertimeHour(sim, hired), "ledger.overtime")) return; // past the overdraft: no overtime (a night worker's wage is the whole of it)
             if (ShopRules.Stocked(t) || t.IsMeals) return; // a stall and a kitchen sell in the shops' hour (spec 017 §3.8)
+            if (t.IsHotel) { if (hour == t.CloseHour - 1) { HotelRules.Day(sim, b); BusinessBooks.Sweep(sim, b); } return; } // checkout pays last night's rooms
             if (t.IsClinic) { if (hour == t.CloseHour - 1) PrivateClinicRules.Day(sim, b); return; } // the day's patients pay at closing
             if (t.IsDairyFarm) return; // the farm's day is the morning's milking (DairyFarmRules, MilkIn)
             if (t.IsHardware) return; // the store's sales are the builds' and the villages' (HardwareRules)

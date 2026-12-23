@@ -10651,6 +10651,8 @@
   "business.food_plant": "Food processing plant",
   "business.dairy_farm": "Dairy farm",
   "business.private_clinic": "Private clinic",
+  "business.hotel": "Hotel",
+  "business.role.hotelier": "hotel manager",
   "business.role.doctor": "doctor",
   "business.hardware_store": "Hardware store",
   "business.role.plant_head": "plant head",

@@ -240,6 +240,20 @@
       "buildHours": 48, "worker": "doctor", "workerSkill": "crafting", "wage": 48000, "repairsShare": 0.02,
       "openHour": 8, "closeHour": 20,
       "clinic": { "capacity": 250, "reach": 1500, "fees": [200, 300, 450], "usual": 1, "share": 0.5, "feeShift": [0.15, 0, -0.25], "starShift": 0.05, "feeStars": [0.5, 0, -0.5] }
+    },
+    {
+      "id": "hotel", "nameKey": "business.hotel", "era": "town", "use": "commercial",
+      "building": { "value": 240000, "lifeSeasons": 80 },
+      "equipment": { "value": 120000, "lifeSeasons": 40 },
+      "buildHours": 72, "worker": "hotelier", "workerSkill": "crafting", "wage": 36000, "repairsShare": 0.02,
+      "openHour": 6, "closeHour": 12,
+      "crew": { "postWage": 18000, "sizes": [
+        { "posts": 5,  "rooms": 8,  "building": 240000, "equipment": 120000 },
+        { "posts": 9,  "rooms": 16, "building": 440000, "equipment": 220000 },
+        { "posts": 13, "rooms": 24, "building": 620000, "equipment": 320000 }
+      ] },
+      "hotel": { "travellersPerNight": 40, "rates": [400, 600, 900], "usual": 1, "nightsPerRoom": 90, "occupancy": 0.45, "fullOccupancy": 0.95,
+        "rateShift": [0.15, 0, -0.2], "starShift": 0.06, "rateStars": [0.5, 0, -0.5], "suppliesPerNight": 80 }
     }
   ]
 }
