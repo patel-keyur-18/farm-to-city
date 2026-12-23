@@ -131,6 +131,7 @@ namespace Sim.Core.Tests
             Assert.That((b.Stars, b.ProfitableSeasons), Is.EqualTo((Fixed.Parse("4.1"), 3)));
             Assert.That(b.Status, Is.EqualTo(BusinessStatus.Building), "shut while it is fitted out");
             Assert.That(b.Ledger.Reconcile(), Is.Null);
+            Assert.That(LandUseRules.BeforePlan(sim, b), Is.False, "a shop-house's shop is at home on residential land");
             sim.AdvanceTo(b.ReadyAt + Hour);
             Assert.That(b.Status, Is.EqualTo(BusinessStatus.Open));
             Ok(sim, new MoveShop(Now(sim), b.Id, 0, 1));

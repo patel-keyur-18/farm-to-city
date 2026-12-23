@@ -105,7 +105,7 @@ namespace Sim.Core.Town
                     if (land.Tiles[c.TileId].ParcelId == parcelId) return true;
             if (sim.State.Businesses != null)
                 foreach (Business.Business b in sim.State.Businesses.Businesses)
-                    if (b.TileId >= 0 && b.Pitch < 0 && land.Tiles[b.TileId].ParcelId == parcelId && b.Status != Business.BusinessStatus.Closed
+                    if (b.TileId >= 0 && b.Pitch < 0 && b.House == 0 && land.Tiles[b.TileId].ParcelId == parcelId && b.Status != Business.BusinessStatus.Closed
                         && sim.Config.Game.Businesses.Types[b.Type].Use != (int)use) return true;
             return false;
         }
@@ -113,7 +113,7 @@ namespace Sim.Core.Town
         /// <summary>A business standing on land of another use: it was there before the town plan, and stays (spec 036 §3.2). Derived: nothing new can be founded so.</summary>
         public static bool BeforePlan(Simulation sim, Business.Business b)
         {
-            return On(sim) && b.TileId >= 0 && b.Pitch < 0 && sim.Config.Game.Businesses.Types[b.Type].Use != (int)UseOf(sim, sim.State.Land.Tiles[b.TileId].ParcelId);
+            return On(sim) && b.TileId >= 0 && b.Pitch < 0 && b.House == 0 && sim.Config.Game.Businesses.Types[b.Type].Use != (int)UseOf(sim, sim.State.Land.Tiles[b.TileId].ParcelId);
         }
 
         // ---- the buffer ----
