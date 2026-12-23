@@ -255,6 +255,8 @@ namespace Game.Presentation
                 case YourBondSheet.Kind: return; // lots bought or sold: the sheet stays and shows the lots now (spec 040 §3.7)
                 case OwnerSheet.OwnersKind: return; // a share bought back: the sheet stays and shows the owners now
                 case OwnerSheet.CardKind: if (_back.Count > 0) Back(); else _sheet.Close(); return; // answered: the card is gone; back to the owners or the bell it came from
+                case BusinessHub.Kind: return; // added, taken out or changed: the sheet stays and shows it
+                case HoldingSheet.OfferKind: Return(new SheetRequest("Word", HiringRules.HoldingPlace)); return; // back to the general manager's tab
                 case ManagerSheet.OfferKind: Return(new SheetRequest("Word", HiringRules.ManagerPlace)); return; // back to the manager's tab: hired, countered or gone
                 case "TownOffer": Return(new SheetRequest("Citizen", r.Id)); return; // back to their card: hired, countered or not
                 case "JobOffer": Return(new SheetRequest("Word", r.Arg == null ? 0 : long.Parse(r.Arg, System.Globalization.CultureInfo.InvariantCulture))); return; // back to the job's tab: hired, countered or gone

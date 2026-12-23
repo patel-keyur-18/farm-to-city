@@ -18,6 +18,7 @@ namespace Sim.View.Views
         public static string Role(ViewContext ctx, long place)
         {
             if (place == HiringRules.ManagerPlace) return ctx.Strings.Get("board.manager");
+            if (place == HiringRules.HoldingPlace) return ctx.Strings.Get("board.generalManager");
             if (place == HiringRules.SupervisorPlace) return ctx.Strings.Get("board.supervisor");
             if (place < 0) return ctx.Strings.Get("board.masons");
             if (place == 0) return ctx.Strings.Get("board.hand");
@@ -33,6 +34,7 @@ namespace Sim.View.Views
             if (sim.State.Businesses == null) { if (Sim.Core.Town.ConstructionRules.On(sim)) list.Add(-1); return list; }
             foreach (Business b in sim.State.Businesses.Businesses) if (b.Status != BusinessStatus.Closed) list.Add(b.Id);
             if (ManagerRules.On(sim) && sim.State.Businesses.Businesses.Exists(b => b.Status != BusinessStatus.Closed)) list.Add(HiringRules.ManagerPlace); // spec 028 §3.2: one post for the town's managers
+            if (HoldingRules.On(sim) && sim.State.Businesses.Businesses.Exists(b => b.Status != BusinessStatus.Closed)) list.Add(HiringRules.HoldingPlace); // spec 043 §3.6
             if (WorkplaceRules.On(sim)) list.Add(HiringRules.SupervisorPlace); // spec 028 §3.9: the farm's supervisor
             if (Sim.Core.Town.ConstructionRules.On(sim)) list.Add(-1); // the town's masons (spec 025 §3.2)
             return list;
@@ -52,6 +54,7 @@ namespace Sim.View.Views
                 foreach (long x in places) vm.Tabs.Add(ActionVm.Open("tab:" + x, Role(ctx, x), new SheetRequest("Word", x)));
             }
             if (place == HiringRules.ManagerPlace) ManagerSheet.AddJob(ctx, vm);
+            else if (place == HiringRules.HoldingPlace) HoldingSheet.AddJob(ctx, vm);
             else if (place == HiringRules.SupervisorPlace) { WorkplaceSheet.AddJob(ctx, vm); WorkplaceSheet.AddGreyPost(ctx, vm); }
             else if (place < 0) { BuildingSheet.MasonList(ctx, vm); return vm; }
             else AddJob(ctx, vm, place);
@@ -129,16 +132,18 @@ namespace Sim.View.Views
                 Applicant ap = a;
                 PeopleRules.SkillRange(sim, a, out int lo, out int hi);
                 string traits = PeopleWords.Trait(ctx, a.Trait1) + " · " + (a.SecondTraitKnown ? PeopleWords.Trait(ctx, a.Trait2) : "?");
-                bool boss = place == HiringRules.ManagerPlace;
-                if (boss) traits = ManagerWords.Style(ctx, ManagerRules.StyleOf(sim, a)) + " · " + traits;
-                var line = new LineVm(PeopleWords.Name(ctx, a.Name), PeopleWords.Range(ctx, lo, hi) + " · " + traits, boss ? "managerApplicant" : "applicant", a.Id)
+                bool boss = place == HiringRules.ManagerPlace, general = place == HiringRules.HoldingPlace;
+                if (boss || general) traits = ManagerWords.Style(ctx, ManagerRules.StyleOf(sim, a)) + " · " + traits;
+                var line = new LineVm(PeopleWords.Name(ctx, a.Name), PeopleWords.Range(ctx, lo, hi) + " · " + traits, boss ? "managerApplicant" : general ? "holdingApplicant" : "applicant", a.Id)
                     { Stars = PeopleWords.Stars(ctx, lo, hi), Icon = PeopleWords.Female(ctx, a.Name) ? "person_hand_f" : "person_hand_m", Note = From(ctx, a) };
+                if (general) line.Note = HoldingSheet.ApplicantSaves(ctx, lo, hi) + ". " + line.Note;
                 if (a.Countered)
                 {
-                    line.Note = boss ? s.Get("board.counteredManager") : s.Get("board.countered", "wage", ctx.Fmt.Coins(HiringRules.OfferWage(sim, a, OfferLevel.Asked)));
+                    line.Note = boss || general ? s.Get("board.counteredManager") : s.Get("board.countered", "wage", ctx.Fmt.Coins(HiringRules.OfferWage(sim, a, OfferLevel.Asked)));
                     line.NoteTone = Tone.Warn;
                 }
-                line.Action = boss ? ActionVm.Open("offer:" + a.Id, s.Get("board.offer"), new SheetRequest(ManagerSheet.OfferKind, a.Id))
+                line.Action = general ? ActionVm.Open("offer:" + a.Id, s.Get("board.offer"), new SheetRequest(HoldingSheet.OfferKind, a.Id))
+                    : boss ? ActionVm.Open("offer:" + a.Id, s.Get("board.offer"), new SheetRequest(ManagerSheet.OfferKind, a.Id))
                     : ActionVm.Open("offer:" + a.Id, s.Get("board.offer"), new SheetRequest("JobOffer", a.Id, place.ToString(System.Globalization.CultureInfo.InvariantCulture)));
                 vm.Lines.Add(line);
                 if (!a.SecondTraitKnown)

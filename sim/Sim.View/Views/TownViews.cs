@@ -80,6 +80,7 @@ namespace Sim.View.Views
         public static string Employment(ViewContext ctx, Citizen c)
         {
             Simulation sim = ctx.Sim;
+            if (c.Employer == HiringRules.HoldingPlace) return ctx.Strings.Get("town.job.generalManager"); // spec 043 §3.6
             Sim.Core.Business.Business b = sim.State.Businesses?.Find(c.Employer);
             if (b == null) return ctx.Strings.Get("town.job.business", "business", ctx.Strings.Get("town.job.aBusiness"));
             Worker w = sim.State.People.Workers.Find(x => x.CitizenId == c.Id && x.Place == b.Id);

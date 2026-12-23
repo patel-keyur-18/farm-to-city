@@ -506,6 +506,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
+            HoldingSheet.AddToday(ctx, vm, b); // spec 043 §3.6: in your general manager's group
             if (!t.IsClinic) ManagerSheet.AddToday(ctx, vm, b); // spec 028 §3.2: who runs it, above who works here (a clinic needs its doctor)
             if (!t.Headless)
             {

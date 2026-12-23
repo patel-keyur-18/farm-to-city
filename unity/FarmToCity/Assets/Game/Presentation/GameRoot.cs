@@ -504,6 +504,11 @@ namespace Game.Presentation
                     if (Sim.State.People.Applicant(r.Id) == null) { _sheet.Close(); break; } // hired, or gone while it was open
                     _sheet.Show(ManagerSheet.Offer(_ctx, r.Id, r.Arg), refreshOnly);
                     break;
+                case HoldingSheet.OfferKind:
+                    if (Sim.State.People.Applicant(r.Id) == null) { _sheet.Close(); break; } // hired, or gone while it was open
+                    _sheet.Show(HoldingSheet.Offer(_ctx, r.Id), refreshOnly);
+                    break;
+                case HoldingSheet.ReportKind: _sheet.Show(HoldingSheet.Report(_ctx), refreshOnly); break; // your general manager's report (spec 043 §3.6)
                 case ExitSheet.Kind: _sheet.Show(ExitSheet.Build(_ctx, r.Id), refreshOnly); break; // sell or expand (spec 028 §3.3)
                 case OwnerSheet.OwnersKind: _sheet.Show(OwnerSheet.Owners(_ctx, r.Id), refreshOnly); break; // who owns it (spec 028 §3.4)
                 case OwnerSheet.CardKind:

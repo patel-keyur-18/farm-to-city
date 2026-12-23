@@ -186,16 +186,23 @@ namespace Sim.Core.Business
         internal static void Rebate(Simulation sim, Business b, long closing)
         {
             if (Of(sim) == null || b.HoldingSince == 0) return;
-            long bought = 0;
-            foreach (JournalEntry e in b.Ledger.Entries)
-            {
-                if (e.Period != closing || e.SimTime < b.HoldingSince || !Contains(e.DescriptionKey)) continue;
-                foreach (Posting p in e.Postings) if (p.Account == Account.Cash && p.Amount < 0) bought -= p.Amount;
-            }
+            long bought = BoughtSince(sim, b, closing, b.HoldingSince);
             long saved = Money.RoundToCoin(Money.MulRate(bought, Share(sim, b)));
             b.HoldingPurchases = bought;
             b.HoldingSaved = saved;
             if (saved > 0) b.Ledger.Post(sim.State.Clock.SimTime, closing, "ledger.bulkBuying", "business:" + b.Id, new Posting(Account.Cash, saved), new Posting(Account.CostOfGoodsSold, -saved));
+        }
+
+        /// <summary>What a business paid to outsiders in <paramref name="period"/> from <paramref name="since"/> on.</summary>
+        public static long BoughtSince(Simulation sim, Business b, long period, long since)
+        {
+            long bought = 0;
+            foreach (JournalEntry e in b.Ledger.Entries)
+            {
+                if (e.Period != period || e.SimTime < since || !Contains(e.DescriptionKey)) continue;
+                foreach (Posting p in e.Postings) if (p.Account == Account.Cash && p.Amount < 0) bought -= p.Amount;
+            }
+            return bought;
         }
 
         private static bool Contains(string key)

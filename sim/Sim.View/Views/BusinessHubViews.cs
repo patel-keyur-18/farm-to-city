@@ -63,6 +63,7 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("bhub.profit"), ctx.Fmt.Coins(TotalProfit(sim)), "hubProfit", 0));
             vm.Lines.Add(new LineVm(s.Get("bhub.cash"), ctx.Fmt.Coins(TotalCash(sim)), "hubCash", 0));
             vm.Lines.Add(new LineVm(s.Get("bhub.start"), null) { Note = s.Get("bhub.startNote"), Action = ActionVm.Open("start", s.Get("bhub.startButton"), new SheetRequest("Businesses", 0)) });
+            HoldingSheet.AddHub(ctx, vm); // spec 043 §3.6: your general manager, above the businesses
             vm.Lines.Add(LineVm.Header(s.Get("bhub.yours")));
             if (rows.Count == 0) vm.Lines.Add(new LineVm(s.Get("bhub.none"), s.Get("bhub.noneNote")));
             foreach (Business b in rows) AddBusiness(ctx, vm, b);
@@ -93,6 +94,7 @@ namespace Sim.View.Views
                 ? ActionVm.Open("take:" + b.Id, s.Get("business.takeCash"), new SheetRequest("BusinessCash", b.Id, BusinessCashSheet.Take))
                 : new ActionVm("take:" + b.Id, s.Get("business.takeCash"), null, ActionKind.Open, false, s.Get("bhub.nothingOut"), null, new SheetRequest("BusinessCash", b.Id, BusinessCashSheet.Take));
             vm.Lines.Add(new LineVm(s.Get("bhub.rowCash", "name", BusinessWords.InSentence(ctx, t)), ctx.Fmt.Coins(b.Ledger.Cash), "businessCash", b.Id) { Action = take });
+            HoldingSheet.AddBusiness(ctx, vm, b);
         }
 
         /// <summary>Today's supply in one line (spec 030 §3.3, §3.4): what it took from you and bought, all its goods together (milk in litres when that is all it takes).</summary>

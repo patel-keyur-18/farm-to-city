@@ -46,6 +46,8 @@ namespace Sim.View.Views
                     Row(vm, ctx, "why.householdIncome.wage", Money(ctx, h.Wage), "name", TownWords.Name(ctx, c));
                     if (hut) Row(vm, ctx, "why.householdIncome.remit", "−" + Money(ctx, Sim.Core.Finance.Money.MulRate(h.Wage, sim.Config.Game.Population.RemitShare)));
                 }
+                else if (c.Job == CitizenJob.Business && c.Employer == HiringRules.HoldingPlace && sim.State.Businesses?.Holding is Sim.Core.Business.Holding boss)
+                    Row(vm, ctx, "why.householdIncome.general", Money(ctx, boss.Wage), "name", TownWords.Name(ctx, c));
                 else if (c.Job == CitizenJob.Business && sim.State.Businesses?.Find(c.Employer) is Sim.Core.Business.Business b)
                 {
                     Sim.Core.Definitions.BusinessTypeDef t = Sim.Core.Business.BusinessRules.TypeOf(sim, b);
@@ -167,6 +169,7 @@ namespace Sim.View.Views
                 Sim.Core.Business.Business b = sim.State.Businesses?.Find(c.Employer);
                 Worker w = b == null ? null : sim.State.People.Workers.Find(x => x.CitizenId == c.Id && x.Place == b.Id);
                 if (w != null) Row(vm, ctx, "why.citizenJob.wage", Money(ctx, w.Wage));
+                else if (c.Employer == HiringRules.HoldingPlace && sim.State.Businesses?.Holding is Sim.Core.Business.Holding head) Row(vm, ctx, "why.citizenJob.wage", Money(ctx, head.Wage));
                 Text(vm, ctx, "why.citizenJob.business");
             }
             else if (HouseholdRules.WorksOutside(sim, c))
