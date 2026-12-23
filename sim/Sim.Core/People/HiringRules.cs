@@ -36,6 +36,9 @@ namespace Sim.Core.People
         /// <summary>The place of the supervisor's post (spec 028 §3.9): one post for the farm; -1 is the masons' tab and -2 the manager's.</summary>
         public const long SupervisorPlace = -3;
 
+        /// <summary>The general manager's post (spec 043 §3.6): one for the town.</summary>
+        public const long HoldingPlace = -4;
+
         /// <summary>What a worker's role asks at skill 50: a manager's is the post's, any other the business's.</summary>
         public static long MarketWageOf(Simulation sim, Worker w) { return w.Mgr != null ? Business.ManagerRules.MarketWage(sim, w.Place) : MarketWage(sim, w.Place); }
 
@@ -59,6 +62,7 @@ namespace Sim.Core.People
         {
             if (place == ManagerPlace) return Business.ManagerRules.MarketWage(sim, 0);
             if (place == SupervisorPlace) return sim.Config.Game.Workplace.SupervisorWage;
+            if (place == HoldingPlace) return sim.Config.Game.Managers.Holding.BaseWage;
             return place == 0 ? sim.Config.Game.People.Hand.MarketWage : BusinessRules.TypeOf(sim, sim.State.Businesses.Find(place)).Wage;
         }
 
@@ -115,6 +119,11 @@ namespace Sim.Core.People
         /// <summary>A business can take a hire: yours, not closed, with nobody hired there (you may be running it).</summary>
         public static RejectReason BusinessPlace(Simulation sim, long place)
         {
+            if (place == HoldingPlace)
+            {
+                if (!Business.HoldingRules.On(sim)) return RejectReason.EraLocked;
+                return Business.HoldingRules.Of(sim) != null ? RejectReason.HasGeneralManager : RejectReason.None;
+            }
             if (place == ManagerPlace) return Business.ManagerRules.On(sim) ? RejectReason.None : RejectReason.NoTownship;
             if (place == SupervisorPlace)
             {
@@ -260,6 +269,11 @@ namespace Sim.Core.People
             if (manages != null)
             {
                 Business.ManagerRules.Hire(sim, a, wage, fairness, manages);
+                return;
+            }
+            if (a.Place == HoldingPlace)
+            {
+                Business.HoldingRules.Hire(sim, a, wage);
                 return;
             }
             if (a.Place == SupervisorPlace)

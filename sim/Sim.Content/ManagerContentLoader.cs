@@ -13,7 +13,7 @@ namespace Sim.Content
         {
             const string root = "managers";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "wageOfRole", "wageProfitShare", "starPoints", "missDay", "missOutput", "profitGoalRise", "growthGoalRise", "missedMood", "styles");
+            OnlyFields(o, root, "wageOfRole", "wageProfitShare", "starPoints", "missDay", "missOutput", "profitGoalRise", "growthGoalRise", "missedMood", "holding", "styles");
             var def = new ManagersDef
             {
                 WageOfRole = Number(Required(o, root, "wageOfRole"), Join(root, "wageOfRole")),
@@ -63,7 +63,40 @@ namespace Sim.Content
                 styles.Add(style);
             }
             def.Styles = styles;
+            if (o["holding"] != null) def.Holding = LoadHolding(o["holding"], Join(root, "holding"));
             return def;
+        }
+
+        private static HoldingDef LoadHolding(JToken token, string path)
+        {
+            JObject h = Object(token, path);
+            OnlyFields(h, path, "span", "minimum", "effect", "baseWage", "profitShare", "discount");
+            var def = new HoldingDef
+            {
+                Span = Int(Required(h, path, "span"), Join(path, "span")), Minimum = Int(Required(h, path, "minimum"), Join(path, "minimum")),
+                BaseWage = Money(Required(h, path, "baseWage"), Join(path, "baseWage")),
+                ProfitShare = Number(Required(h, path, "profitShare"), Join(path, "profitShare")),
+            };
+            Range(def.Span, 2, 8, Join(path, "span"));
+            Range(def.Minimum, 1, def.Span, Join(path, "minimum"));
+            Range(def.ProfitShare, Fixed.Zero, Fixed.One, Join(path, "profitShare"));
+            def.Effect = Shares(h, path, "effect", def.Span);
+            def.Discount = Shares(h, path, "discount", 5);
+            return def;
+        }
+
+        private static List<Fixed> Shares(JObject o, string path, string field, int count)
+        {
+            var list = new List<Fixed>();
+            var a = Array(Required(o, path, field), Join(path, field));
+            if (a.Count != count) throw new ContentException(Join(path, field), count + " values");
+            for (int i = 0; i < count; i++)
+            {
+                Fixed f = Number(a[i], Index(Join(path, field), i));
+                Range(f, Fixed.Zero, Fixed.One, Index(Join(path, field), i));
+                list.Add(f);
+            }
+            return list;
         }
     }
 }

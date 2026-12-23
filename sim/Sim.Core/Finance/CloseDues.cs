@@ -8,7 +8,7 @@ using Sim.Core.People;
 
 namespace Sim.Core.Finance
 {
-    public enum DueKind { Loan, Living, Hand, Warehouse, Water, School, Machine, HouseTax, ColdStore, Insurance, Contract }
+    public enum DueKind { Loan, Living, Hand, Warehouse, Water, School, Machine, HouseTax, ColdStore, Insurance, Contract, GeneralManager }
 
     /// <summary>One charge the next season close takes from the founder's cash (ADR 0101 §1).</summary>
     public sealed class CloseDue
@@ -99,6 +99,8 @@ namespace Sim.Core.Finance
                         Wage = wage + housing, Housing = housing, Advance = h.Hr.Advance,
                     });
                 }
+            Business.Holding boss = Business.HoldingRules.Of(sim);
+            if (boss != null) list.Add(new CloseDue { Key = "generalManager", Kind = DueKind.GeneralManager, Amount = System.Math.Max(boss.Wage, Business.HoldingRules.Asked(sim, boss.Skill)) });
             long rent = GodownRules.NextCloseRent(sim, atClose);
             if (rent > 0) list.Add(new CloseDue { Key = "warehouse", Kind = DueKind.Warehouse, Amount = rent });
             long cold = ColdStoreRules.NextCloseRent(sim);

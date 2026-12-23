@@ -527,6 +527,13 @@ namespace Sim.Core.Commands
         NotRoadFront,
         /// <summary>The shop-house's shop is yours, let or offered (spec 037 §3.5).</summary>
         ShopThere,
+
+        /// <summary>The general manager and his group (spec 043 §3.6).</summary>
+        NoGeneralManager,
+        HasGeneralManager,
+        HoldingFull,
+        CannotJoinHolding,
+        AlreadyInHolding,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

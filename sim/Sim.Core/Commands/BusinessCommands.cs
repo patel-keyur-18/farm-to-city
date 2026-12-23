@@ -601,6 +601,76 @@ namespace Sim.Core.Commands
         }
     }
 
+    /// <summary>Offers the general manager's post to an applicant (spec 043 §3.6): the asked wage, 10% less or 10% more, the rest of the season paid from your cash.</summary>
+    public sealed class HireGeneralManager : TimedCommand
+    {
+        public long ApplicantId { get; }
+        public People.OfferLevel Level { get; }
+
+        public HireGeneralManager(long at, long applicantId, People.OfferLevel level = People.OfferLevel.Asked) : base(at)
+        {
+            ApplicantId = applicantId;
+            Level = level;
+        }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            if (!HoldingRules.On(sim)) return CommandResult.Reject(RejectReason.EraLocked);
+            People.Applicant a = sim.State.People.Applicant(ApplicantId);
+            if (a == null || a.Place != People.HiringRules.HoldingPlace) return CommandResult.Reject(RejectReason.UnknownApplicant);
+            if (HoldingRules.Of(sim) != null) return CommandResult.Reject(RejectReason.HasGeneralManager);
+            long wage = People.HiringRules.OfferWage(sim, a, Level);
+            if (!sim.State.Ledger.CanAfford(People.PeopleRules.RestOfSeason(sim, wage))) return CommandResult.Reject(RejectReason.InsufficientFunds);
+            if (a.CitizenId != 0 && !People.HouseholdRules.WorksOutside(sim, sim.State.Citizens.Citizen(a.CitizenId))) return CommandResult.Reject(RejectReason.UnknownApplicant);
+            People.HiringRules.Offer(sim, a, Level, wage);
+            return CommandResult.Ok;
+        }
+    }
+
+    /// <summary>Lets your general manager go; the group is broken up.</summary>
+    public sealed class DismissGeneralManager : TimedCommand
+    {
+        public DismissGeneralManager(long at) : base(at) { }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return HoldingRules.Dismiss(sim); }
+    }
+
+    /// <summary>Puts a business in your general manager's group (spec 043 §3.6): two to four, with their own workers.</summary>
+    public sealed class JoinHolding : TimedCommand
+    {
+        public long BusinessId { get; }
+
+        public JoinHolding(long at, long businessId) : base(at) { BusinessId = businessId; }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return HoldingRules.Join(sim, BusinessId); }
+    }
+
+    /// <summary>Takes a business out of the group.</summary>
+    public sealed class LeaveHolding : TimedCommand
+    {
+        public long BusinessId { get; }
+
+        public LeaveHolding(long at, long businessId) : base(at) { BusinessId = businessId; }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return HoldingRules.Leave(sim, BusinessId); }
+    }
+
+    /// <summary>What you judge your general manager's businesses on at each close: each one's profit, or its sales.</summary>
+    public sealed class SetHoldingTarget : TimedCommand
+    {
+        public People.ManagerTarget Target { get; }
+
+        public SetHoldingTarget(long at, People.ManagerTarget target) : base(at) { Target = target; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            Holding h = HoldingRules.Of(sim);
+            if (h == null) return CommandResult.Reject(RejectReason.NoGeneralManager);
+            h.Target = Target;
+            return CommandResult.Ok;
+        }
+    }
+
     /// <summary>Lets a business's manager go (spec 028 §3.2): he keeps the season's pay; after his first season, severance of 10% of his wage; you can run it yourself or hire another.</summary>
     public sealed class DismissManager : TimedCommand
     {

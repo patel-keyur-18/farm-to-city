@@ -99,6 +99,8 @@ namespace Sim.Core.People
                     if (h == null || h.Contract != ContractState.Active) continue; // unpaid: nothing this season
                     income += hut ? h.Wage - Money.MulRate(h.Wage, p.RemitShare) : h.Wage;
                 }
+                else if (c.Job == CitizenJob.Business && c.Employer == HiringRules.HoldingPlace)
+                    income += sim.State.Businesses?.Holding?.Wage ?? 0; // your general manager (spec 043 §3.6)
                 else if (c.Job == CitizenJob.Business)
                 {
                     Business.Business b = sim.State.Businesses?.Find(c.Employer);

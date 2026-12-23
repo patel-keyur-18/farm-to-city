@@ -89,6 +89,7 @@ namespace Sim.Core.Saves
             SetFeePreset, // spec 043 §3.2 (save schema 38)
             SetMilkRound, // spec 037 §3.6 (save schema 39)
             FoundInHouse, LetShop, EndShopLease, RenewShopLease, MoveShop, // spec 037 §3.5 (save schema 39)
+            HireGeneralManager, DismissGeneralManager, JoinHolding, LeaveHolding, SetHoldingTarget, // spec 043 §3.6 (save schema 39)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -243,6 +244,11 @@ namespace Sim.Core.Saves
                 case LetShop c: At(c, Tag.LetShop); w.WriteLong(c.BuildingId); break;
                 case EndShopLease c: At(c, Tag.EndShopLease); w.WriteLong(c.BuildingId); break;
                 case RenewShopLease c: At(c, Tag.RenewShopLease); w.WriteLong(c.BuildingId); w.WriteInt((int)c.Choice); break;
+                case HireGeneralManager c: At(c, Tag.HireGeneralManager); w.WriteLong(c.ApplicantId); w.WriteInt((int)c.Level); break;
+                case DismissGeneralManager c: At(c, Tag.DismissGeneralManager); break;
+                case JoinHolding c: At(c, Tag.JoinHolding); w.WriteLong(c.BusinessId); break;
+                case LeaveHolding c: At(c, Tag.LeaveHolding); w.WriteLong(c.BusinessId); break;
+                case SetHoldingTarget c: At(c, Tag.SetHoldingTarget); w.WriteInt((int)c.Target); break;
                 case MoveShop c: At(c, Tag.MoveShop); w.WriteLong(c.BusinessId); w.WriteLong(c.House); w.WriteInt(c.Pitch); break;
                 case SetHireOut c: At(c, Tag.SetHireOut); w.WriteLong(c.MachineId); w.WriteBool(c.On); break;
                 case FitSolarPanel c: At(c, Tag.FitSolarPanel); w.WriteInt(c.Source); break;
@@ -526,6 +532,11 @@ namespace Sim.Core.Saves
                 case Tag.LetShop: return new LetShop(at, r.ReadLong());
                 case Tag.EndShopLease: return new EndShopLease(at, r.ReadLong());
                 case Tag.RenewShopLease: return new RenewShopLease(at, r.ReadLong(), (People.LeaseChoice)r.ReadInt());
+                case Tag.HireGeneralManager: return new HireGeneralManager(at, r.ReadLong(), (OfferLevel)r.ReadInt());
+                case Tag.DismissGeneralManager: return new DismissGeneralManager(at);
+                case Tag.JoinHolding: return new JoinHolding(at, r.ReadLong());
+                case Tag.LeaveHolding: return new LeaveHolding(at, r.ReadLong());
+                case Tag.SetHoldingTarget: return new SetHoldingTarget(at, (ManagerTarget)r.ReadInt());
                 case Tag.MoveShop: return new MoveShop(at, r.ReadLong(), r.ReadLong(), r.ReadInt());
                 case Tag.SetHireOut: return new SetHireOut(at, r.ReadLong(), r.ReadBool());
                 case Tag.FitSolarPanel: return new FitSolarPanel(at, r.ReadInt());

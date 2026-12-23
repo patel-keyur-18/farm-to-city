@@ -429,6 +429,14 @@ namespace Sim.Core.Business
         /// <summary>The shop-house it is in (spec 037 §3.5, schema 39), or 0.</summary>
         public long House { get; internal set; }
 
+        /// <summary>When it joined your general manager's group (spec 043 §3.6, schema 39), or 0; what it bought from outside last season and got back; and that season against the target.</summary>
+        public long HoldingSince { get; internal set; }
+        public long HoldingPurchases { get; internal set; }
+        public long HoldingSaved { get; internal set; }
+        public long HoldingGoal { get; internal set; }
+        public long HoldingResult { get; internal set; }
+        public bool HoldingMet { get; internal set; }
+
         /// <summary>A vegetable stall's morning and evening rounds today, or null (spec 037 §3.6, schema 39).</summary>
         public StallRound Round { get; internal set; }
 
@@ -624,6 +632,10 @@ namespace Sim.Core.Business
                 Round?.WriteTo(h);
             }
             if (h.Hashing ? House != 0 : !(h is SaveWriter hs && hs.Schema < Saves.SaveCodec.FarmlandSchema)) h.WriteLong(House); // schema 39; hashed once in a shop-house
+            if (h.Hashing ? HoldingSince != 0 : !(h is SaveWriter hg && hg.Schema < Saves.SaveCodec.FarmlandSchema)) // schema 39; hashed while in a group
+            {
+                h.WriteLong(HoldingSince); h.WriteLong(HoldingPurchases); h.WriteLong(HoldingSaved); h.WriteLong(HoldingGoal); h.WriteLong(HoldingResult); h.WriteBool(HoldingMet);
+            }
         }
 
         internal static Business ReadFrom(SaveReader r)
@@ -741,6 +753,10 @@ namespace Sim.Core.Business
             if (r.Schema >= HotelState.Schema) b.NextFee = r.ReadInt();
             if (r.Schema >= Saves.SaveCodec.FarmlandSchema && r.ReadBool()) b.Round = StallRound.ReadFrom(r, goods);
             if (r.Schema >= Saves.SaveCodec.FarmlandSchema) b.House = r.ReadLong();
+            if (r.Schema >= Saves.SaveCodec.FarmlandSchema)
+            {
+                b.HoldingSince = r.ReadLong(); b.HoldingPurchases = r.ReadLong(); b.HoldingSaved = r.ReadLong(); b.HoldingGoal = r.ReadLong(); b.HoldingResult = r.ReadLong(); b.HoldingMet = r.ReadBool();
+            }
             return b;
         }
     }
@@ -777,6 +793,9 @@ namespace Sim.Core.Business
         public List<Business> Businesses { get; internal set; } = new List<Business>();
         public long NextId { get; internal set; } = 1;
 
+        /// <summary>Your general manager and his group (spec 043 §3.6, schema 39), or null.</summary>
+        public Holding Holding { get; internal set; }
+
         public Business Find(long id) { return Businesses.Find(b => b.Id == id); }
 
         /// <summary>The business standing on a tile (building or open), or null. A shop on a pitch in the square isn't on its acre.</summary>
@@ -789,6 +808,7 @@ namespace Sim.Core.Business
         {
             var c = (BusinessesState)MemberwiseClone();
             c.Businesses = Businesses.ConvertAll(b => b.Clone());
+            c.Holding = Holding?.Clone();
             return c;
         }
 
@@ -797,6 +817,11 @@ namespace Sim.Core.Business
             h.WriteInt(Businesses.Count);
             foreach (Business b in Businesses) b.WriteTo(h);
             h.WriteLong(NextId);
+            if (h.Hashing ? Holding != null : !(h is SaveWriter g && g.Schema < Saves.SaveCodec.FarmlandSchema)) // schema 39; hashed once a general manager is hired
+            {
+                h.WriteBool(Holding != null);
+                Holding?.WriteTo(h);
+            }
         }
 
         internal static BusinessesState ReadFrom(SaveReader r)
@@ -805,6 +830,7 @@ namespace Sim.Core.Business
             int n = r.ReadCount();
             for (int i = 0; i < n; i++) s.Businesses.Add(Business.ReadFrom(r));
             s.NextId = r.ReadLong();
+            if (r.Schema >= Saves.SaveCodec.FarmlandSchema && r.ReadBool()) s.Holding = Holding.ReadFrom(r);
             return s;
         }
     }

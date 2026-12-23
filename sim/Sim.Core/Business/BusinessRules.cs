@@ -747,7 +747,7 @@ namespace Sim.Core.Business
             long[] took = null;
             InvoiceRules.Hourly(sim); // spec 028 §3.1: invoices at their term's end are paid before the hour's work
             ExitRules.Hourly(sim); // spec 028 §3.3: a buyer whose day has come completes, before the hour's work
-            if (morning) ManagerRules.Morning(sim); // spec 028 §3.2: each manager sets his business first, before the stalls fill and the makers start
+            if (morning) { ManagerRules.Morning(sim); HoldingRules.Morning(sim); } // spec 028 §3.2: each manager sets his business first, before the stalls fill and the makers start
             if (sim.State.Shops != null) ShopRules.NewDay(sim, (sim.State.Clock.SimTime - Hour) / Day); // yesterday's stars, then today's counts
             if (morning)
             {
@@ -1454,6 +1454,7 @@ namespace Sim.Core.Business
                 long interest = Money.MulRate(BusinessBooks.Overdrawn(b), Defs(sim).OverdraftRate);
                 if (interest > 0) b.Ledger.Post(now, closing, "ledger.overdraftInterest", reference, new Posting(Account.Interest, interest), new Posting(Account.Overdraft, -interest));
                 KhataRules.AtClose(sim, b, closing); // spec 028 §3.10: what khata customers owe is collected, the never-paid written off as bad debt
+                HoldingRules.Rebate(sim, b, closing); // spec 043 §3.6: what buying together saved, before anyone takes a share
                 ManagerRules.PayShare(sim, b, closing); // spec 028 §3.2: a tenth of the profit to his manager, before the tax
                 Town.TaxRules.PayFee(sim, b); // spec 040 §3.6: the season's market fee reaches the town
                 Town.TaxRules.BillBusiness(sim, b, closing); // spec 022 §3.2: tax on the season's profit, from its own cash
@@ -1461,6 +1462,7 @@ namespace Sim.Core.Business
                 ManagerRules.Report(sim, b, closing); // and his report against the target, on the profit as the books show it
                 BusinessBooks.CloseSeason(sim, b, closing);
             }
+            HoldingRules.AtClose(sim, closing); // the general manager: his share of the group's profit, and its report
             ShopRules.CloseSeason(sim);
             TuitionRules.AtClose(sim); // spec 028 §3.5: a season of tuition adds its skill, then the new season's pupils are enrolled
             OwnerRules.AtClose(sim); // spec 028 §3.4: what a profitable business is offered now
@@ -1473,6 +1475,7 @@ namespace Sim.Core.Business
         internal static void PayUpfront(Simulation sim, long closing)
         {
             if (sim.State.Businesses == null) return;
+            HoldingRules.Renew(sim); // his new season's base from your own cash, or he goes
             foreach (Business b in sim.State.Businesses.Businesses)
             {
                 if (b.Status == BusinessStatus.Closed) continue;
