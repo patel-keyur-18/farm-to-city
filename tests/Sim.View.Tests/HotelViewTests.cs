@@ -36,6 +36,8 @@ namespace Sim.View.Tests
             Assert.That(vm.Lines.Any(l => l.Action != null), Is.False);
             SheetVm today = BusinessSheet.Build(ctx, sim.State.Businesses.Businesses.Last().Id);
             Assert.That(today.Lines.Any(l => l.Banner && l.Label.StartsWith("No travellers")), Is.True);
+            Assert.That(vm.Lines.Single(l => l.Label == "Travellers stopping").Value, Is.EqualTo("0 a day"), "not \"about 0\"");
+            Assert.That(today.Lines.Single(l => l.Label == "Travellers stopping").Value, Is.EqualTo("0"));
         }
 
         [Test]

@@ -1,7 +1,7 @@
 # 0285. US-319 as built: the hotel and tourism promotion
 
 - Date: 2026-12-23
-- Status: Proposed (awaiting the owner's review of US-319)
+- Status: Accepted (the owner, 2026-12-23)
 - Deciders: Claude (as built); the owner (Preview 49)
 - Related: spec 043 §3.4, ADR 0284 (plan check), spec 017 (shops and newcomers), spec 028 §3.7 (the restaurant), spec 039 (the roads)
 
@@ -29,4 +29,10 @@ A season's profit, median: 8 rooms 53,000 (payback 6.8 seasons), 16 rooms 1,44,2
 
 ## Render and layout
 
-Hotel pictures: three sizes and each being built. The hotel costs no measurable triangles (18,099 with it, 18,146 without, the village view). The readings' rise over US-317 (+40 to +88% triangles, draw calls +5%) is the test town's crops and season. `SheetLayoutCheck`: 115 sheets at 80, 100 and 125%, no problems.
+Hotel pictures: three sizes and each being built. The hotel costs no measurable triangles (18,099 with it, 18,146 without, the village view). The readings' rise over US-317 (+40 to +88% triangles, draw calls +5%) is the test town's crops and season. `SheetLayoutCheck`: 116 sheets at 80, 100 and 125% of text size, no problems; the hotel's research, plan, today, books and settings and the policies sheet checked one by one (the crawl opens three of a kind, so it never reaches the hotel's own), with its *Why?*, founding, enact and add-rooms cards. The founding card scrolls 9 px at 125%.
+
+**Correction:** the first pass recorded 80% as checked; the tap had missed and it ran at normal size. It was rerun.
+
+## Second Editor pass (by touch)
+
+The no-road and no-hotelier warnings, *Hire* to the board, the dear rate chosen, tourism enacted and repealed, rooms added twice (16 and 24 on the map), and the building-site picture. One fix: with no road the sheets read "about 0"; now "0 a day" and "0".

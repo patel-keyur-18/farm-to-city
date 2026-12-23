@@ -11621,6 +11621,7 @@
   "hotel.needsValue": "a commercial plot of yours",
   "hotel.travellers": "Travellers stopping",
   "hotel.aDay": "about {n} a day",
+  "hotel.noneADay": "0 a day",
   "hotel.about": "about {n}",
   "hotel.travellersNote": "By the paved main road. A tired road brings fewer",
   "hotel.crewNote": "and {min} to {max} workers at {wage} each, or run it yourself",

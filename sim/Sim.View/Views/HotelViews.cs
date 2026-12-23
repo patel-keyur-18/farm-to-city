@@ -51,7 +51,7 @@ namespace Sim.View.Views
             var needs = Row(ctx, "hotel.needs", s.Get("hotel.needsValue"), type, Needs);
             needs.Icon = "field";
             vm.Lines.Add(needs);
-            var travellers = Row(ctx, "hotel.travellers", s.Get("hotel.aDay", "n", Int(ctx, TravellerRules.PerGameDay(sim))), type, Travellers);
+            var travellers = Row(ctx, "hotel.travellers", noRoad ? s.Get("hotel.noneADay") : s.Get("hotel.aDay", "n", Int(ctx, TravellerRules.PerGameDay(sim))), type, Travellers);
             travellers.Icon = "population";
             if (!noRoad) travellers.Note = s.Get("hotel.travellersNote");
             vm.Lines.Add(travellers);
@@ -101,7 +101,8 @@ namespace Sim.View.Views
             vm.Lines.Add(workers);
             if (building) return;
             vm.Lines.Add(LineVm.Header(s.Get("hotel.morning")));
-            var travellers = Row(ctx, "hotel.travellers", s.Get("hotel.about", "n", Int(ctx, TravellerRules.PerGameDay(sim))), id, Travellers);
+            long stopping = TravellerRules.PerGameDay(sim);
+            var travellers = Row(ctx, "hotel.travellers", stopping > 0 ? s.Get("hotel.about", "n", Int(ctx, stopping)) : Int(ctx, 0), id, Travellers);
             travellers.Icon = "population";
             vm.Lines.Add(travellers);
             if (h.NightsYesterday <= 0)
