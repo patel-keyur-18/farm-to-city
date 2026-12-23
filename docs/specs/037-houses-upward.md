@@ -143,10 +143,11 @@ At each close: the builders (upgrades, then buying) run where they run today, in
 | | `roadFrontScore` | Fixed | 0.10 | 0–0.20 | §3.5 |
 | `population.json` | `basket.vegetablesKgPerRealDay` | Fixed | 0.15 | | §3.6; replaces radish and spinach rows |
 | `market.json` `orders` | `perResidents`, `maxPerDay`, `greensPerResidents`, `greensMax` | int | 100; 8; 250; 2 | | §3.6 |
+| `town.json` `homes` | `shopFitOutShare` (a third of the own-acre building to fit a shop-house) | Fixed | 1/3 | | §3.5 |
 | `shops.json` | `eveningRoundHour` | int | 16 | 14–18 | §3.6 |
 | `livestock.json` | `milkRound` (`priceFactor`, `householdsPerHour`) | Fixed, int | 1.30; 30 | 1.1–1.5; 20–60 | §3.6; the litres are spec 014's basket |
 | `buildings.json` | `founderHome` `bungalow` | step | §3.7 | | era town, project `founder_bungalow` |
-| `township.json` `construction.kinds` | `founder_bungalow` (with `fittings` 3,75,000), `pucca_new`, `divide` (30,000 of materials and masons, 24 h) | | §3.3, §3.4, §3.7 | | |
+| `township.json` `construction.kinds` | `founder_bungalow` (with `fittings` 2,55,000 and `direct`: materials straight from the district, ADR 0291), `pucca_new`, `divide` (30,000 of materials and masons, 24 h) | | §3.3, §3.4, §3.7 | | |
 | strings | layouts, flats, floors, the terrace, the move out, shop-houses, the evening round, the milk round, the bungalow | | | | previewed first |
 
 **New or changed state** (save schema **30** in Sprint 41 for US-303, with spec 036's US-302 fields, a migration and a fixture `schema30-flats`; US-323 to US-325's fields join the schema current in Sprint 48, each hashed once used; every older schema loads):
@@ -171,8 +172,8 @@ At each close: the builders (upgrades, then buying) run where they run today, in
 | `BuildFamilyHouse` (changed) | parcel, kind (kutcha, pucca), layout | not yours; `WrongUse`; two already; pucca before the Township; `NotOffered` (land value, water, names it); `NotRoadFront`; cash short | the build |
 | `SetHouseLayout` | house, layout | not yours; not pucca; `HouseOccupied` (more than one household); `NotRoadFront` | the conversion build, the household moved out |
 | `LetShop`, `EndShopLease` | house | no shop-house; your shop there; already let | the shop offered for a tenant at the close; the lease ends at its close |
-| `MoveShop` | business, house or pitch | not a shop kind; the place taken | closed and founded there, books carried |
-| `SetMilkRound` | on/off | no herd | the switch |
+| `MoveShop` | business, house or pitch | not a shop kind; the place taken | the same business moves: books, stars, stock and worker kept; the old building sold at the closing share (ADR 0289) |
+| `SetMilkRound` | on/off | no shed | the switch |
 | `UpgradeHome` (changed) | step `bungalow` | before the Town; not haveli; cash short | spec 034's project |
 
 **Domain events:** `HouseLayoutSet` (house, layout), `HouseholdMovedOut` / `MovedBack` (household, where), `BuildersRaisedFloor` (house), `ShopLet` / `ShopLeaseEnded` (house, trade, rent), `StallEveningBuy` (business, good, kg, from store, from market), `MilkRoundSold` (litres, amount), `HomeUpgraded(bungalow)`. Consumers: the treasury (tax), the Chronicle ("The first flats are let"), the Codex ("Building up"), notifications, the books.
