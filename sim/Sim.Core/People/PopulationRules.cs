@@ -144,7 +144,7 @@ namespace Sim.Core.People
                 {
                     Citizen c = s.Citizen(id);
                     int age = CitizenRules.Age(sim, c);
-                    if (c.Spouse != 0 || c.Job == CitizenJob.Hand || Town.ScholarshipRules.Bound(sim, c) || age < p.MarriageAgeMin || age > p.MarriageAgeMax) continue;
+                    if (c.Spouse != 0 || c.Job == CitizenJob.Hand || Town.ScholarshipRules.HeldFromMarriage(sim, c) || age < p.MarriageAgeMin || age > p.MarriageAgeMax) continue;
                     if (!x.Members.Contains(c.Father) && !x.Members.Contains(c.Mother)) continue;
                     if (!Rng.Chance(Roll(sim, RngStream.Births, c.Id, MarriageRoll, season), p.MarriageChance)) continue;
                     int village = (int)Rng.Below(Roll(sim, RngStream.Births, c.Id, VillageKey, season), (ulong)p.Villages.Count);

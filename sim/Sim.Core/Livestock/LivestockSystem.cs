@@ -283,7 +283,11 @@ namespace Sim.Core.Livestock
             if (animals.Count == 0)
             {
                 ResetCare(s);
-                if (household) Business.BusinessRules.MilkIn(sim, new long[defs.Animals.Count]); // no herd: your dairy still buys neighbours' milk
+                if (household)
+                {
+                    Business.BusinessRules.MilkIn(sim, new long[defs.Animals.Count]); // no herd: your dairy still buys neighbours' milk
+                    MilkRound(sim, new long[defs.Animals.Count]); // and the round has nothing to carry: no litres, no hours
+                }
                 return;
             }
             FarmSystem.Accrue(sim);

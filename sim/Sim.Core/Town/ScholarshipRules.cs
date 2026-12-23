@@ -79,7 +79,7 @@ namespace Sim.Core.Town
         public static bool IsNurse(Simulation sim, Citizen c)
         {
             Scholarship x = Of(sim, c.Id);
-            return c.Living && x != null && x.Subject == ScholarSubject.Nurse && x.StudyLeft == 0;
+            return c.Living && x != null && x.Subject == ScholarSubject.Nurse && x.StudyLeft == 0 && !HouseholdRules.IsElder(sim, c);
         }
 
         /// <summary>Away studying, still bonded, or the clinic's nurse: not free for other work.</summary>
@@ -87,6 +87,13 @@ namespace Sim.Core.Town
         {
             Scholarship x = Of(sim, c.Id);
             return x != null && (x.StudyLeft > 0 || x.BondLeft > 0 || x.Subject == ScholarSubject.Nurse);
+        }
+
+        /// <summary>Away or still bonded: no marriage until the bond is served, then as anyone (spec 043 §3.7).</summary>
+        public static bool HeldFromMarriage(Simulation sim, Citizen c)
+        {
+            Scholarship x = Of(sim, c.Id);
+            return x != null && (x.StudyLeft > 0 || x.BondLeft > 0);
         }
 
         public static int StudyingNow(Simulation sim)
@@ -155,6 +162,12 @@ namespace Sim.Core.Town
             return Holds(sim, b, ScholarSubject.Engineer) ? masonDays + Money.MulRate(masonDays, Def(sim).MasonDaysBoost) : masonDays;
         }
 
+        /// <summary>What <paramref name="c"/> is paid as your trained engineer (more than the trade's wage), or 0.</summary>
+        public static long EngineerPay(Simulation sim, Citizen c, Business.Business b)
+        {
+            return c.Id == b.WorkerCitizen && Holds(sim, b, ScholarSubject.Engineer) ? sim.State.People.WorkerAt(b.Id)?.Wage ?? 0 : 0;
+        }
+
         /// <summary>The visits' share a trained doctor adds at your clinic.</summary>
         public static Fixed DoctorShare(Simulation sim, Business.Business b) { return b != null && Holds(sim, b, ScholarSubject.Doctor) ? Def(sim).DoctorShareBoost : Fixed.Zero; }
 
@@ -173,11 +186,22 @@ namespace Sim.Core.Town
             if (Def(sim) == null || sim.State.Citizens == null) return 0;
             int n = 0;
             foreach (Scholarship x in sim.State.Citizens.Scholars)
-                if (x.Subject == ScholarSubject.Nurse && x.StudyLeft == 0 && sim.State.Citizens.Citizen(x.CitizenId)?.Living == true) n++;
+                if (sim.State.Citizens.Citizen(x.CitizenId) is Citizen c && IsNurse(sim, c)) n++;
             return n * Def(sim).NurseCapacity;
         }
 
         public static long NurseWage(Simulation sim) { return MarketRules.Indexed(sim, Def(sim).NurseWage); }
+
+        /// <summary>Still free to go: one hired since the card was drawn is not (they may answer the board or a crew's call all season).</summary>
+        private static bool Free(Citizen c) { return c != null && c.Living && c.Job == CitizenJob.None; }
+
+        /// <summary>The graduates on this close's card who are still free.</summary>
+        public static List<long> Offers(Simulation sim)
+        {
+            var list = new List<long>();
+            if (sim.State.Citizens != null) foreach (long id in sim.State.Citizens.ScholarOffers) if (Free(sim.State.Citizens.Citizen(id))) list.Add(id);
+            return list;
+        }
 
         /// <summary>The town's secondary graduates of the offer age with no job of yours and no scholarship, the highest marks first (the founder's family is not asked).</summary>
         private static List<Citizen> Graduates(Simulation sim)
@@ -211,7 +235,7 @@ namespace Sim.Core.Town
             if (!On(sim)) return RejectReason.EraLocked;
             CitizensState s = sim.State.Citizens;
             Citizen c = s.Citizen(citizenId);
-            if (c == null || !c.Living || !s.ScholarOffers.Contains(citizenId)) return RejectReason.NoScholarship;
+            if (!Free(c) || !s.ScholarOffers.Contains(citizenId)) return RejectReason.NoScholarship;
             if (subject < ScholarSubject.Teacher || subject > ScholarSubject.Doctor) return RejectReason.InvalidArgument;
             RejectReason r = CanSubject(sim, subject);
             if (r != RejectReason.None) return r;
@@ -271,6 +295,15 @@ namespace Sim.Core.Town
             return RejectReason.None;
         }
 
+        /// <summary>A student or bonded professional whose family moves away goes with them: what was paid is gone, and you are told.</summary>
+        internal static void FamilyLeft(Simulation sim, Citizen c)
+        {
+            Scholarship x = Of(sim, c.Id);
+            if (x == null) return;
+            sim.State.Citizens.Scholars.Remove(x);
+            if (x.StudyLeft > 0 || x.BondLeft > 0) sim.Emit(new ScholarGone(sim.State.Clock.SimTime, c.Id, c.Name, x.Subject));
+        }
+
         // ---- the close ----
 
         /// <summary>At each close: a season of study is over (and the next one paid), the bonded are checked for their post, and new graduates are offered.</summary>
@@ -282,7 +315,12 @@ namespace Sim.Core.Town
             foreach (Scholarship x in new List<Scholarship>(s.Scholars))
             {
                 Citizen c = s.Citizen(x.CitizenId);
-                if (c == null || !c.Living) { s.Scholars.Remove(x); continue; }
+                if (c == null || !c.Living)
+                {
+                    s.Scholars.Remove(x);
+                    if (c != null && (x.StudyLeft > 0 || x.BondLeft > 0)) sim.Emit(new ScholarGone(t, c.Id, c.Name, x.Subject)); // the family left or they died: what was paid is gone
+                    continue;
+                }
                 if (x.StudyLeft > 0)
                 {
                     if (--x.StudyLeft > 0)
@@ -323,6 +361,7 @@ namespace Sim.Core.Town
             if (x == null) return;
             x.Members.Remove(c.Id);
             if (x.Members.Count == 0) s.Households.Remove(x);
+            else HouseholdRules.SetBudget(sim, x, keepRent: true); // one mouth fewer for the season
         }
     }
 }

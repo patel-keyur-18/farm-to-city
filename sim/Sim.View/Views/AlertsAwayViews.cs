@@ -590,11 +590,21 @@ namespace Sim.View.Views
                     case RivalClosed c: rows.Add(Row(s.Get("away.newcomerClosed", "name", s.Get("shop.newcomerKind." + ShopWords.KindKey(c.Kind))), "newcomer_" + ShopWords.KindKey(c.Kind))); break;
                     case ScholarReturned r: rows.Add(Scholar(ctx, "away.scholarBack", r.Name)); break;
                     case ScholarLeft l: rows.Add(Scholar(ctx, "away.scholarLeft", l.Name)); break;
+                    case ScholarGone g: rows.Add(Scholar(ctx, "away.scholarGone", g.Name)); break;
+                    case ShopLet let: rows.Add(ShopHouse(ctx, s.Get("away.shopLet", "trade", Trade(ctx, let.Trade), "rent", ctx.Fmt.Coins(let.Rent)))); break;
+                    case ShopLeaseEnded end: rows.Add(ShopHouse(ctx, s.Get("away.shopLeft", "trade", Trade(ctx, end.Trade)))); break;
                     case ScholarshipStopped x: rows.Add(Scholar(ctx, x.CouldNotPay ? "away.scholarUnpaid" : "away.scholarStopped", x.Name)); break;
                     case GeneralManagerLeft _: rows.Add(Row(s.Get("away.generalManagerLeft"), "person_hand_m")); break;
                     case RivalPriceCut p: rows.Add(Row(PriceChanged(ctx, p.RivalId, p.Kind, p.PriceFactor, p.Raised), p.Kind == ShopKind.Veg || p.Kind == ShopKind.Grocery ? "place_grocery" : "place_tea_stall")); break;
                 }
             return rows;
+        }
+
+        private static string Trade(ViewContext ctx, int trade) { return ctx.Strings.Get("shop.trade." + ctx.Sim.Config.Game.Town.Homes.ShopTrades[trade]); }
+
+        private static LineVm ShopHouse(ViewContext ctx, string value)
+        {
+            return new LineVm(ctx.Strings.Get("away.shophouse"), value, "away", (long)AwayRow.Town) { Icon = "place_grocery" };
         }
 
         private static LineVm Scholar(ViewContext ctx, string key, int name)
@@ -820,7 +830,7 @@ namespace Sim.View.Views
             // Spec 012.
             { "ShedStarted", Use.Motion }, { "ShedBuilt", Use.Motion }, { "AnimalBought", Use.Motion }, { "AnimalSold", Use.Motion },
             // Spec 013 §3.4 (ADR 0087).
-            { "BenefitChanged", Use.StateOnly }, { "NightShiftChanged", Use.StateOnly }, { "DealOffered", Use.StateOnly }, { "DealAnswered", Use.StateOnly }, { "ShareBoughtBack", Use.StateOnly }, { "BusinessListed", Use.StateOnly }, { "BusinessSaleCancelled", Use.StateOnly }, { "BusinessSold", Use.StateOnly }, { "ManagerHired", Use.StateOnly }, { "ManagerLeft", Use.StateOnly }, { "ManagerReported", Use.StateOnly }, { "ScholarshipsOffered", Use.StateOnly }, { "ScholarshipStarted", Use.StateOnly }, { "ScholarshipStopped", Use.Away }, { "ScholarReturned", Use.Away }, { "ScholarLeft", Use.Away }, { "GeneralManagerHired", Use.StateOnly }, { "GeneralManagerLeft", Use.Away }, { "HoldingReported", Use.StateOnly }, { "InvoiceIssued", Use.StateOnly }, { "InvoicePaid", Use.StateOnly }, { "InvoiceOverdue", Use.StateOnly }, { "SupplyStopped", Use.StateOnly }, { "KhataGranted", Use.StateOnly }, { "KhataWrittenOff", Use.StateOnly }, { "RivalOpened", Use.Alert }, { "RivalClosed", Use.Away }, { "RivalPriceCut", Use.Alert }, { "SchoolStarted", Use.Motion }, { "SchoolOpened", Use.Away }, { "SecondarySchoolOpened", Use.Away }, { "StationOpened", Use.Away }, { "FloodStruck", Use.Away }, { "EmbankmentOpened", Use.Away }, { "RecessionEnded", Use.Away }, { "RiverTurned", Use.Away }, { "PupilFinishedSecondary", Use.Away }, { "AdultClassStarted", Use.Motion }, { "CitizenLiterate", Use.Away }, { "CodexCardFound", Use.Motion }, { "MilestoneReached", Use.Motion }, { "GodownBought", Use.Motion }, { "WarehouseRented", Use.Motion }, { "ColdStoreRented", Use.Motion }, { "GodownLet", Use.Away }, { "GodownNotLet", Use.Alert },
+            { "BenefitChanged", Use.StateOnly }, { "NightShiftChanged", Use.StateOnly }, { "DealOffered", Use.StateOnly }, { "DealAnswered", Use.StateOnly }, { "ShareBoughtBack", Use.StateOnly }, { "BusinessListed", Use.StateOnly }, { "BusinessSaleCancelled", Use.StateOnly }, { "BusinessSold", Use.StateOnly }, { "ManagerHired", Use.StateOnly }, { "ManagerLeft", Use.StateOnly }, { "ManagerReported", Use.StateOnly }, { "ScholarshipsOffered", Use.StateOnly }, { "ScholarshipStarted", Use.StateOnly }, { "ScholarshipStopped", Use.Away }, { "ScholarReturned", Use.Away }, { "ScholarLeft", Use.Away }, { "ScholarGone", Use.Away }, { "GeneralManagerHired", Use.StateOnly }, { "GeneralManagerLeft", Use.Away }, { "HoldingReported", Use.StateOnly }, { "InvoiceIssued", Use.StateOnly }, { "InvoicePaid", Use.StateOnly }, { "InvoiceOverdue", Use.StateOnly }, { "SupplyStopped", Use.StateOnly }, { "KhataGranted", Use.StateOnly }, { "KhataWrittenOff", Use.StateOnly }, { "RivalOpened", Use.Alert }, { "RivalClosed", Use.Away }, { "RivalPriceCut", Use.Alert }, { "SchoolStarted", Use.Motion }, { "SchoolOpened", Use.Away }, { "SecondarySchoolOpened", Use.Away }, { "StationOpened", Use.Away }, { "FloodStruck", Use.Away }, { "EmbankmentOpened", Use.Away }, { "RecessionEnded", Use.Away }, { "RiverTurned", Use.Away }, { "PupilFinishedSecondary", Use.Away }, { "AdultClassStarted", Use.Motion }, { "CitizenLiterate", Use.Away }, { "CodexCardFound", Use.Motion }, { "MilestoneReached", Use.Motion }, { "GodownBought", Use.Motion }, { "WarehouseRented", Use.Motion }, { "ColdStoreRented", Use.Motion }, { "GodownLet", Use.Away }, { "GodownNotLet", Use.Alert },
             // Spec 029 (the Chronicle).
             { "ChronicleWritten", Use.StateOnly }, { "AlmanacWritten", Use.StateOnly }, { "StoryStepped", Use.Away }, { "LoanCleared", Use.StateOnly }, { "FireRepaired", Use.StateOnly },
             // Spec 023 (the Township).

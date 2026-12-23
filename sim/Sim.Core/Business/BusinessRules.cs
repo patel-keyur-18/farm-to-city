@@ -609,8 +609,10 @@ namespace Sim.Core.Business
             if (cost > 0) l.Post(now, sim.Period, "ledger.businessBuilt", reference, new Posting(Account.Buildings, cost), new Posting(Account.Cash, -cost));
 
             if (b.Pitch < 0 && b.House == 0) LandSystem.SetOccupied(sim, b.TileId, false);
+            bool newPitch = house <= 0 && b.Pitch < 0; // from a pitch to a pitch the season is already paid
             b.House = house;
             b.Pitch = house > 0 ? -1 : pitch;
+            if (newPitch) ShopRules.PayRent(sim, b, sim.Period);
             b.TileId = house > 0 ? sim.State.Land.Buildings.Find(x => x.Id == house).TileId : sim.Config.Game.Shops.SquareTile;
             b.Status = BusinessStatus.Building;
             b.ReadyAt = now + t.BuildHours * Hour;

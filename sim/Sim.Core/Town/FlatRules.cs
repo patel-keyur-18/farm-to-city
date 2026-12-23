@@ -195,6 +195,7 @@ namespace Sim.Core.Town
             if (b.Layout == HouseLayout.ShopHouse && (b.ShopOffered || ShopHouseRules.IsLet(b) || ShopHouseRules.ShopOf(sim, b) != null)) return RejectReason.ShopThere;
             Parcel p = sim.State.Land.Parcels[sim.State.Land.Tiles[b.TileId].ParcelId];
             if (p.Locked) return p.LockReason;
+            if (layout != HouseLayout.ShopHouse && LandUseRules.On(sim) && LandUseRules.UseOf(sim, p.Id) == Zone.Commercial) return RejectReason.WrongUse; // as a new home there (spec 037 §3.5)
             int households = 0;
             foreach (Household x in sim.State.Citizens.Households) if (x.HomeId == b.Id) households++;
             return households > 1 ? RejectReason.HouseOccupied : RejectReason.None;

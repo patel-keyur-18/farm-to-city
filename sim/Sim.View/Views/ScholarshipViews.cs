@@ -33,8 +33,8 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            var offers = sim.State.Citizens?.ScholarOffers;
-            if (offers == null || offers.Count == 0) return null;
+            var offers = ScholarshipRules.Offers(sim); // one hired since the card was drawn is off it
+            if (offers.Count == 0) return null;
             var vm = new SheetVm { Icon = "school", Title = s.Plural("scholar.offerTitle", offers.Count), Subtitle = s.Get("scholar.offerSubtitle") };
             foreach (long id in offers)
             {
@@ -57,7 +57,7 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             Citizen c = Person(ctx, citizenId);
-            if (c == null || !sim.State.Citizens.ScholarOffers.Contains(citizenId)) return null;
+            if (c == null || !ScholarshipRules.Offers(sim).Contains(citizenId)) return null;
             long cost = ScholarshipRules.Cost(sim);
             var vm = new SheetVm { Icon = TownWords.Portrait(ctx, c), Title = s.Get("scholar.studyTitle", "name", TownWords.Name(ctx, c)), Subtitle = s.Get("scholar.studySubtitle", "cost", ctx.Fmt.Coins(cost)) };
             foreach (ScholarSubject subject in new[] { ScholarSubject.Teacher, ScholarSubject.Nurse, ScholarSubject.Engineer, ScholarSubject.Doctor })
@@ -102,7 +102,7 @@ namespace Sim.View.Views
             if (!ScholarshipRules.On(sim)) return;
             var s = ctx.Strings;
             var students = sim.State.Citizens.Scholars;
-            int offers = sim.State.Citizens.ScholarOffers.Count;
+            int offers = ScholarshipRules.Offers(sim).Count;
             if (students.Count == 0 && offers == 0) return;
             vm.Lines.Add(LineVm.Header(s.Get("scholar.students")));
             if (offers > 0)
@@ -131,7 +131,7 @@ namespace Sim.View.Views
                 }
                 else
                 {
-                    bool has = ScholarshipRules.PostBusiness(sim, x.Subject) != null;
+                    bool has = ScholarshipRules.PostBusiness(sim, x.Subject) != null && c.Job == CitizenJob.None; // one working elsewhere is asked nothing
                     line = new LineVm(s.Get("scholar.rowBack", "name", name, "subject", Subject(ctx, x.Subject)), null, Why, id)
                     {
                         Note = x.BondLeft > 0 ? s.Plural("scholar.waitWarn", System.Math.Max(1, Def(ctx).UnfilledCloses - x.Unfilled), "job", s.Get("scholar.job." + (int)x.Subject)) : s.Get("scholar.served"),
@@ -154,7 +154,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             Scholarship x = ScholarshipRules.Of(sim, citizenId);
             Citizen c = Person(ctx, citizenId);
-            if (x == null || c == null || x.StudyLeft > 0 || x.Subject == ScholarSubject.Nurse || ScholarshipRules.InPost(sim, x)) return null;
+            if (x == null || c == null || c.Job != CitizenJob.None || x.StudyLeft > 0 || x.Subject == ScholarSubject.Nurse || ScholarshipRules.InPost(sim, x)) return null;
             ScholarshipDef d = Def(ctx);
             var vm = new SheetVm
             {

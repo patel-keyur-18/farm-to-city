@@ -239,6 +239,7 @@ namespace Sim.View.Views
             Row(vm, ctx, "why.jobs.fields", ctx.Fmt.Integer(c.Fields));
             Row(vm, ctx, "why.jobs.business", ctx.Fmt.Integer(c.Business));
             Row(vm, ctx, "why.jobs.doctor", ctx.Fmt.Integer(c.Doctor));
+            if (c.Nurses > 0) Row(vm, ctx, "why.jobs.nurses", ctx.Fmt.Integer(c.Nurses));
             Row(vm, ctx, "why.jobs.jobs", ctx.Fmt.Integer(c.Jobs));
             Row(vm, ctx, "why.jobs.force", ctx.Fmt.Integer(c.Force));
             Row(vm, ctx, "why.jobs.looking", ctx.Fmt.Integer(System.Math.Max(0, c.Force - c.Jobs)));

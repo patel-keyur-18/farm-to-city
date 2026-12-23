@@ -51,7 +51,7 @@ namespace Sim.Core.Maths
         /// <summary>A hand or worker giving notice to start a stall (spec 029 §3.6): key = the citizen, counter = the season that opens.</summary>
         Stories = 24,
         /// <summary>A let shop's tenant and trade (spec 037 §3.5).</summary>
-        ShopTenants = 25,
+        ShopTenants = 29,
 
         /// <summary>The poll's swing (spec 041 §3.1): key = the poll's number, counter 1.</summary>
         Polls = 25,

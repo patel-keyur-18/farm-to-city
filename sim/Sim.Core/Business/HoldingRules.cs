@@ -24,7 +24,7 @@ namespace Sim.Core.Business
         {
             "ledger.boughtAtMarket", "ledger.boughtFromNeighbours", "ledger.millGrainPaid", "ledger.fuel", "ledger.busDiesel", "ledger.power",
             "ledger.supplies", "ledger.roomSupplies", "ledger.repairs", "ledger.truckLoad", "ledger.legCost", "ledger.costOfGoods",
-            "ledger.farmFeed", "ledger.vaccine",
+            "ledger.farmFeed", "ledger.vaccine", "ledger.tuitionSupplies",
         };
 
         private static HoldingDef Def(Simulation sim) { return sim.Config.Game?.Managers?.Holding; }

@@ -84,7 +84,7 @@ namespace Game.Presentation
                     OpenSheet(new SheetRequest(ScholarSheet.BackKind, x.CitizenId));
                     return true;
                 }
-            var offers = Sim.State.Citizens.ScholarOffers;
+            var offers = global::Sim.Core.Town.ScholarshipRules.Offers(Sim);
             if (offers.Count == 0 || !_scholarShown.Add("offer:" + Sim.Period)) return false;
             OpenSheet(new SheetRequest(ScholarSheet.Kind, 0));
             return true;

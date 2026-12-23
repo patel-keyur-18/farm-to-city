@@ -70,6 +70,7 @@ namespace Sim.Core.Town
             Building b = sim.State.Land?.Buildings.Find(x => x.Id == buildingId);
             if (b == null || b.Builders || !b.Pucca || b.Layout != HouseLayout.ShopHouse) return CommandResult.Reject(RejectReason.UnknownBuilding);
             if (b.ShopOffered || IsLet(b) || ShopOf(sim, b) != null) return CommandResult.Reject(RejectReason.ShopThere);
+            if (UpgradeRules.Underway(sim, b.Id) != null) return CommandResult.Reject(RejectReason.NotOffered); // being made into something else
             b.ShopOffered = true;
             return CommandResult.Ok;
         }
