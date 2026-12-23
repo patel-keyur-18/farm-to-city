@@ -45,9 +45,10 @@ namespace Sim.Core.Business
         /// <summary>The share of visits that come private at a fee and stars, the public clinic's overflow among the rest included.</summary>
         public static Fixed Share(Simulation sim, ClinicBusinessDef d, int preset, Fixed stars)
         {
-            Fixed share = Clamp(d.Share + d.FeeShift[preset] + d.StarShift * (stars - Fixed.FromInt(3)), Fixed.Zero, Fixed.One);
+            Fixed share = Clamp(d.Share + d.FeeShift[preset] + d.StarShift * (stars - Fixed.FromInt(3)) + Town.ScholarshipRules.DoctorShare(sim, Working(sim)), Fixed.Zero, Fixed.One); // the town trusts its own doctor
             int served = ClinicRules.On(sim) ? ClinicRules.Served(sim) : 0;
-            Fixed overflow = !ClinicRules.InPost(sim) ? Fixed.One : served <= ClinicRules.Def(sim).Capacity ? Fixed.Zero : Fixed.FromRatio(served - ClinicRules.Def(sim).Capacity, served);
+            int own = ClinicRules.On(sim) ? ClinicRules.Def(sim).Capacity + Town.ScholarshipRules.NurseCapacity(sim) : 0; // the public clinic with its trained nurses
+            Fixed overflow = !ClinicRules.InPost(sim) ? Fixed.One : served <= own ? Fixed.Zero : Fixed.FromRatio(served - own, served);
             return share + (Fixed.One - share) * overflow;
         }
 

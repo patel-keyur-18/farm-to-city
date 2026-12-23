@@ -104,12 +104,15 @@ namespace Sim.Core.Town
         }
 
         /// <summary>People the clinic serves: every citizen of your households (the old village's cohort joins them by spec 023 §3.5).</summary>
-        public static int Served(Simulation sim) { return (sim.State.Citizens?.Population ?? 0) + CohortRules.People(sim); }
+        public static int Served(Simulation sim) { return TreasuryRules.Residents(sim); }
+
+        /// <summary>The people the town's clinics can serve: the public one with any trained nurses, and yours.</summary>
+        public static int Capacity(Simulation sim) { return Def(sim).Capacity + ScholarshipRules.NurseCapacity(sim) + Business.PrivateClinicRules.Capacity(sim); }
 
         /// <summary><c>min(1, capacity ÷ people served)</c>: a slow decline, never a cliff (spec 023 §3.6).</summary>
         public static Fixed Scale(Simulation sim)
         {
-            int served = Served(sim), capacity = Def(sim).Capacity + Business.PrivateClinicRules.Capacity(sim); // a private clinic takes its share of the queue (spec 043 §3.2)
+            int served = Served(sim), capacity = Capacity(sim); // a private clinic takes its share of the queue (spec 043 §3.2)
             return served <= capacity ? Fixed.One : Fixed.FromRatio(capacity, served);
         }
 

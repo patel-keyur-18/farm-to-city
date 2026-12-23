@@ -407,22 +407,7 @@ namespace Sim.Core.Commands
             if (b == null || b.Status == BusinessStatus.Closed) return CommandResult.Reject(RejectReason.UnknownBusiness);
             if (b.Worker == WorkerKind.None) return CommandResult.Reject(RejectReason.NoWorker);
             if (sim.State.People?.ManagerAt(b.Id) != null) return CommandResult.Reject(RejectReason.HasManager); // he works it: let him go instead
-            People.Worker w = sim.State.People?.WorkerAt(b.Id);
-            long severance = 0;
-            if (w != null && w.SeasonsWorked > 0)
-            {
-                severance = System.Math.Min(Finance.Money.MulRate(w.Wage, sim.Config.Game.People.Hand.SeveranceShare), BusinessBooks.CanSpend(sim, b));
-                if (severance > 0 && BusinessBooks.Draw(sim, b, severance))
-                    b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.severance", "business:" + b.Id,
-                        new Finance.Posting(Finance.Account.HiredLabour, severance), new Finance.Posting(Finance.Account.Cash, -severance));
-            }
-            if (w != null)
-                People.HrRules.Repute(sim, w.SeasonsWorked == 0 ? sim.Config.Game.People.Reputation.ProbationLetGo : severance > 0 ? sim.Config.Game.People.Reputation.Severance : 0);
-            Farm.FarmSystem.Accrue(sim);
-            BusinessRules.LoseWorker(sim, b);
-            b.Worker = WorkerKind.None;
-            Farm.FarmSystem.Refresh(sim); // your hours back on the farm
-            if (w != null) sim.Emit(new Events.WorkerLeft(sim.State.Clock.SimTime, b.Id, w.Id, severance));
+            BusinessRules.LetWorkerGo(sim, b);
             return CommandResult.Ok;
         }
     }

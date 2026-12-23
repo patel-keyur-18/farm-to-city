@@ -67,7 +67,7 @@ namespace Sim.Core.Business
         }
 
         /// <summary>A season's mason-days for a firm of its size.</summary>
-        public static long SeasonDays(Simulation sim, Business b) { return BusinessRules.TypeOf(sim, b).Crew.Sizes[b.Crewed.Size].Capacity; }
+        public static long SeasonDays(Simulation sim, Business b) { return Town.ScholarshipRules.WithEngineer(sim, b, BusinessRules.TypeOf(sim, b).Crew.Sizes[b.Crewed.Size].Capacity); }
 
         /// <summary>What the firm earns for <paramref name="days"/> of one kind of work, at today's prices (1/100 coin).</summary>
         public static long Rate(Simulation sim, FirmDef f, int kind, long days)

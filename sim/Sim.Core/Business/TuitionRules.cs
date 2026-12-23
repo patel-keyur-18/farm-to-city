@@ -155,7 +155,7 @@ namespace Sim.Core.Business
                     {
                         Citizen c = sim.State.Citizens?.Citizen(id);
                         if (c == null || !c.Living || c.TuitionSeasons >= d.GainMax) continue;
-                        Fixed gain = Fixed.FromInt(d.GainPerSeason), max = Fixed.FromInt(100);
+                        Fixed gain = Fixed.FromInt(Town.ScholarshipRules.TuitionGain(sim, b)), max = Fixed.FromInt(100);
                         c.Skill = c.Skill + gain > max ? max : c.Skill + gain;
                         c.Crafting = c.Crafting + gain > max ? max : c.Crafting + gain;
                         c.TuitionSeasons++;

@@ -534,6 +534,13 @@ namespace Sim.Core.Commands
         HoldingFull,
         CannotJoinHolding,
         AlreadyInHolding,
+
+        // Spec 043 §3.7 (scholarships, US-322)
+        /// <summary>That graduate isn't on the card, or has no scholarship.</summary>
+        NoScholarship,
+
+        /// <summary>The subject needs its business, and nobody else on the way to that post.</summary>
+        SubjectUnavailable,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

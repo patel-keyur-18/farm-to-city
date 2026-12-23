@@ -76,7 +76,7 @@ namespace Sim.Core.People
         public static long OfferWage(Simulation sim, Applicant a, OfferLevel level, long business = 0)
         {
             long market = a.Place == ManagerPlace && business > 0 ? Business.ManagerRules.MarketWage(sim, business) : MarketWage(sim, a.Place); // a manager's base follows the business he will work
-            long asked = PeopleRules.AskedWage(sim, market, Fixed.FromInt(a.Skill), a.AboveMarket);
+            long asked = Town.ScholarshipRules.WithWageBoost(sim, a.CitizenId, a.Place, PeopleRules.AskedWage(sim, market, Fixed.FromInt(a.Skill), a.AboveMarket)); // a trained engineer asks more
             HiringDef h = sim.Config.Game.People.Hiring;
             if (level == OfferLevel.Asked) return asked;
             return Town.PolicyRules.WageFloor(sim, Money.RoundToCoin(Money.MulRate(asked, level == OfferLevel.Low ? h.LowFactor : h.HighFactor)), market); // the minimum wage binds a low offer too
@@ -144,9 +144,11 @@ namespace Sim.Core.People
             if (sim.State.Citizens == null || place == SupervisorPlace) return list; // a supervisor comes from outside the town
             PeopleState s = sim.State.People;
             foreach (Citizen c in sim.State.Citizens.Citizens)
-                if ((HouseholdRules.WorksOutside(sim, c) || Business.CrewRules.IsMember(sim, c)) && s.Applicants.Find(a => a.CitizenId == c.Id && a.Place == place) == null) list.Add(c);
+                if ((HouseholdRules.WorksOutside(sim, c) || Business.CrewRules.IsMember(sim, c) || Town.ScholarshipRules.CanTake(sim, c, place)) && s.Applicants.Find(a => a.CitizenId == c.Id && a.Place == place) == null) list.Add(c);
             list.Sort((x, y) =>
             {
+                int trained = Town.ScholarshipRules.CanTake(sim, y, place).CompareTo(Town.ScholarshipRules.CanTake(sim, x, place)); // your scholar is never cut off the board
+                if (trained != 0) return trained;
                 int k = SkillFor(sim, y, place).CompareTo(SkillFor(sim, x, place));
                 return k != 0 ? k : x.Id.CompareTo(y.Id);
             });

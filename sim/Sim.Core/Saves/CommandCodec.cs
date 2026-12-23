@@ -90,6 +90,7 @@ namespace Sim.Core.Saves
             SetMilkRound, // spec 037 §3.6 (save schema 39)
             FoundInHouse, LetShop, EndShopLease, RenewShopLease, MoveShop, // spec 037 §3.5 (save schema 39)
             HireGeneralManager, DismissGeneralManager, JoinHolding, LeaveHolding, SetHoldingTarget, // spec 043 §3.6 (save schema 39)
+            SponsorStudent, DeclineScholarship, StopScholarship, AnswerScholarPost, // spec 043 §3.7 (save schema 39)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -249,6 +250,10 @@ namespace Sim.Core.Saves
                 case JoinHolding c: At(c, Tag.JoinHolding); w.WriteLong(c.BusinessId); break;
                 case LeaveHolding c: At(c, Tag.LeaveHolding); w.WriteLong(c.BusinessId); break;
                 case SetHoldingTarget c: At(c, Tag.SetHoldingTarget); w.WriteInt((int)c.Target); break;
+                case SponsorStudent c: At(c, Tag.SponsorStudent); w.WriteLong(c.CitizenId); w.WriteInt((int)c.Subject); break;
+                case DeclineScholarship c: At(c, Tag.DeclineScholarship); w.WriteLong(c.CitizenId); break;
+                case StopScholarship c: At(c, Tag.StopScholarship); w.WriteLong(c.CitizenId); break;
+                case AnswerScholarPost c: At(c, Tag.AnswerScholarPost); w.WriteLong(c.CitizenId); w.WriteBool(c.Give); break;
                 case MoveShop c: At(c, Tag.MoveShop); w.WriteLong(c.BusinessId); w.WriteLong(c.House); w.WriteInt(c.Pitch); break;
                 case SetHireOut c: At(c, Tag.SetHireOut); w.WriteLong(c.MachineId); w.WriteBool(c.On); break;
                 case FitSolarPanel c: At(c, Tag.FitSolarPanel); w.WriteInt(c.Source); break;
@@ -537,6 +542,10 @@ namespace Sim.Core.Saves
                 case Tag.JoinHolding: return new JoinHolding(at, r.ReadLong());
                 case Tag.LeaveHolding: return new LeaveHolding(at, r.ReadLong());
                 case Tag.SetHoldingTarget: return new SetHoldingTarget(at, (ManagerTarget)r.ReadInt());
+                case Tag.SponsorStudent: return new SponsorStudent(at, r.ReadLong(), (Town.ScholarSubject)r.ReadInt());
+                case Tag.DeclineScholarship: return new DeclineScholarship(at, r.ReadLong());
+                case Tag.StopScholarship: return new StopScholarship(at, r.ReadLong());
+                case Tag.AnswerScholarPost: return new AnswerScholarPost(at, r.ReadLong(), r.ReadBool());
                 case Tag.MoveShop: return new MoveShop(at, r.ReadLong(), r.ReadLong(), r.ReadInt());
                 case Tag.SetHireOut: return new SetHireOut(at, r.ReadLong(), r.ReadBool());
                 case Tag.FitSolarPanel: return new FitSolarPanel(at, r.ReadInt());

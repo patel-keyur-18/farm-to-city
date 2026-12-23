@@ -239,7 +239,7 @@ namespace Sim.Core.Town
         }
 
         /// <summary>The treasury's residents: your citizens, and the old village's cohort once it has joined (spec 023).</summary>
-        public static int Residents(Simulation sim) { return (sim.State.Citizens?.Population ?? 0) + CohortRules.People(sim); }
+        public static int Residents(Simulation sim) { return (sim.State.Citizens?.Population ?? 0) + CohortRules.People(sim) - ScholarshipRules.StudyingNow(sim); } // a student away is not a resident (spec 043 §3.7)
 
         // ---- income ----
 

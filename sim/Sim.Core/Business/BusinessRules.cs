@@ -1468,6 +1468,27 @@ namespace Sim.Core.Business
             OwnerRules.AtClose(sim); // spec 028 §3.4: what a profitable business is offered now
         }
 
+        /// <summary>The worker is let go (spec 015 §3.9): they keep the season's pay, with severance after their first season; you stop if it was you.</summary>
+        internal static void LetWorkerGo(Simulation sim, Business b)
+        {
+            People.Worker w = sim.State.People?.WorkerAt(b.Id);
+            long severance = 0;
+            if (w != null && w.SeasonsWorked > 0)
+            {
+                severance = System.Math.Min(Money.MulRate(w.Wage, sim.Config.Game.People.Hand.SeveranceShare), BusinessBooks.CanSpend(sim, b));
+                if (severance > 0 && BusinessBooks.Draw(sim, b, severance))
+                    b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.severance", "business:" + b.Id,
+                        new Posting(Account.HiredLabour, severance), new Posting(Account.Cash, -severance));
+            }
+            if (w != null)
+                HrRules.Repute(sim, w.SeasonsWorked == 0 ? sim.Config.Game.People.Reputation.ProbationLetGo : severance > 0 ? sim.Config.Game.People.Reputation.Severance : 0);
+            Farm.FarmSystem.Accrue(sim);
+            LoseWorker(sim, b);
+            b.Worker = WorkerKind.None;
+            Farm.FarmSystem.Refresh(sim); // your hours back on the farm
+            if (w != null) sim.Emit(new WorkerLeft(sim.State.Clock.SimTime, b.Id, w.Id, severance));
+        }
+
         /// <summary>
         /// After the loans are settled: each open business pays its worker the new season's wage upfront, on its overdraft if need be;
         /// past the limit the wage goes unpaid and the worker leaves (§3.10). Cash left pays the overdraft off.

@@ -22,7 +22,7 @@ namespace Sim.Core.People
         /// <summary>An adult of working age with no job in town: works outside as a day labourer (§3.6).</summary>
         public static bool WorksOutside(Simulation sim, Citizen c)
         {
-            return c.Living && !sim.State.Citizens.InFamily(c) && c.Job != CitizenJob.Hand && c.Job != CitizenJob.Business && c.Job != CitizenJob.Retired && !IsChild(sim, c) && !IsElder(sim, c);
+            return c.Living && !sim.State.Citizens.InFamily(c) && c.Job != CitizenJob.Hand && c.Job != CitizenJob.Business && c.Job != CitizenJob.Retired && !IsChild(sim, c) && !IsElder(sim, c) && !Town.ScholarshipRules.Bound(sim, c);
         }
 
         /// <summary>Adult equivalents (§3.5): adult 1.0, child 0.6, elder 0.8.</summary>
@@ -33,6 +33,7 @@ namespace Sim.Core.People
             foreach (long id in x.Members)
             {
                 Citizen c = sim.State.Citizens.Citizen(id);
+                if (Town.ScholarshipRules.Studying(sim, c)) continue; // away: you pay their keep (spec 043 §3.7)
                 ae += IsChild(sim, c) ? p.ChildEquivalent : IsElder(sim, c) ? p.ElderEquivalent : Fixed.One;
             }
             return ae;
@@ -108,6 +109,7 @@ namespace Sim.Core.People
                         income += b.Crewed != null && b.Crewed.Members.Contains(c.Id) ? Business.CrewRules.PostWage(sim, Business.BusinessRules.TypeOf(sim, b))
                             : Business.BusinessRules.Wage(sim, Business.BusinessRules.TypeOf(sim, b));
                 }
+                else if (Town.ScholarshipRules.IsNurse(sim, c)) income += Town.ScholarshipRules.NurseWage(sim); // the district's nurse (spec 043 §3.7)
                 else if (WorksOutside(sim, c)) outside += SchoolRules.WithPremium(sim, c, OutsideSeasonPay(sim)); // literate: 10% more (spec 018 §3.2)
             }
             return income + outside;

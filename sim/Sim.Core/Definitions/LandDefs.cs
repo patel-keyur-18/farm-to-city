@@ -558,6 +558,9 @@ namespace Sim.Core.Definitions
         /// <summary>Land uses, the town plan and the estate (spec 036), or null.</summary>
         public TownDefs Town { get; internal set; }
 
+        /// <summary>Scholarships (spec 043 §3.7, <c>scholarships.json</c>), with the town's uses, or null.</summary>
+        public ScholarshipDef Scholarships { get; internal set; }
+
         /// <summary>Events (spec 027, <c>events.json</c>), from the Township's content, or null.</summary>
         public EventsDef Events { get; internal set; }
 
