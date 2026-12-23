@@ -21,6 +21,4 @@ Art: one facing, as for the flats (spec 037 §12 asks four; the camera never tur
 
 ## Checked
 
-`ShopHouseTests` (AC-9, AC-10), `ShopHouseViewTests`, `UpgradeViewTests.ShopHouse_Card`. Editor by scripted touch: house sheet and *Why?*s, *Your shop here*, plan and founding, move card and move, let, take back, raise or keep, end lease, *Convert* and its card, *Make pucca* to a shop-house and the site sheet, the refused row off the road, shutter up by day and down at night. `SheetLayoutCheck` clean at 80, 100 and 125%. Render reading flags set-pass calls 9 to 11, the same as US-319's.
-
-Not seen by touch: the *Build a shop-house?* new-building card (view test and layout check only).
+`ShopHouseTests` (AC-9, AC-10), `ShopHouseViewTests`, `UpgradeViewTests.ShopHouse_Card`. Editor by scripted touch: house sheet and *Why?*s, *Your shop here*, plan and founding, move card and move, let, take back, raise or keep, end lease, *Convert* and its card, *Make pucca* to a shop-house and the site sheet, the refused row off the road, the *Build a shop-house?* card, shutter up by day and down at night. `SheetLayoutCheck` clean at 80, 100 and 125%. Render reading flags set-pass calls 9 to 11, the same as US-319's.
