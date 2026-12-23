@@ -1145,6 +1145,8 @@ namespace Sim.View.Views
                 foreach (long id in x.Members)
                 {
                     Sim.Core.People.Citizen c = s.Citizen(id);
+                    if (Sim.Core.Town.ScholarshipRules.Studying(sim, c)) continue; // away studying (spec 043 §3.7)
+                    if (!fest && Sim.Core.Town.ScholarshipRules.IsNurse(sim, c)) continue; // at the clinic
                     if (!fest && (c.Job == Sim.Core.People.CitizenJob.Hand || c.Job == Sim.Core.People.CitizenJob.Business || c.Labouring(ctx.Now))) continue; // at work
                     if (fest && (c.Job == Sim.Core.People.CitizenJob.Hand || StallKeeper(sim, c, map))) continue; // the hand is drawn as himself; a stall's keeper stays at his stall
                     if (map.People.Exists(p => p.Key == "pupil:" + c.Id)) continue; // at school
@@ -1359,7 +1361,7 @@ namespace Sim.View.Views
                     foreach (long id in x.Members)
                     {
                         Sim.Core.People.Citizen m = s.Citizen(id);
-                        if (m.Job == Sim.Core.People.CitizenJob.Hand || StallKeeper(sim, m, map) || Sim.Core.People.HouseholdRules.IsChild(sim, m)) continue;
+                        if (m.Job == Sim.Core.People.CitizenJob.Hand || StallKeeper(sim, m, map) || Sim.Core.People.HouseholdRules.IsChild(sim, m) || Sim.Core.Town.ScholarshipRules.Studying(sim, m)) continue;
                         c = m;
                         break;
                     }

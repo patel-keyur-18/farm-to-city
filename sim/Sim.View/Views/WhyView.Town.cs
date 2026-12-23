@@ -172,6 +172,7 @@ namespace Sim.View.Views
                 else if (c.Employer == HiringRules.HoldingPlace && sim.State.Businesses?.Holding is Sim.Core.Business.Holding head) Row(vm, ctx, "why.citizenJob.wage", Money(ctx, head.Wage));
                 Text(vm, ctx, "why.citizenJob.business");
             }
+            else if (Sim.Core.Town.ScholarshipRules.Of(sim, c.Id) != null) Text(vm, ctx, "why.citizenJob.scholar");
             else if (HouseholdRules.WorksOutside(sim, c))
             {
                 Row(vm, ctx, "why.citizenJob.outside", Money(ctx, SchoolRules.WithPremium(sim, c, HouseholdRules.OutsideDayPay(sim))));

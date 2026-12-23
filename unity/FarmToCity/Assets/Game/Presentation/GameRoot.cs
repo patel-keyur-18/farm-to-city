@@ -484,6 +484,13 @@ namespace Game.Presentation
             if (_selected.Kind != HitKind.None) _input.Reveal(_map.WorldOf(_selected));
         }
 
+        /// <summary>Shows a card that may have nothing left to say (answered or lapsed while it was open): then it closes.</summary>
+        private void ShowOrClose(SheetVm vm, bool refreshOnly)
+        {
+            if (vm == null) _sheet.Close();
+            else _sheet.Show(vm, refreshOnly);
+        }
+
         private void ShowCurrentSheet(bool refreshOnly)
         {
             SheetRequest r = _open.Value;
@@ -508,6 +515,9 @@ namespace Game.Presentation
                     if (Sim.State.People.Applicant(r.Id) == null) { _sheet.Close(); break; } // hired, or gone while it was open
                     _sheet.Show(HoldingSheet.Offer(_ctx, r.Id), refreshOnly);
                     break;
+                case ScholarSheet.Kind: ShowOrClose(ScholarSheet.Offer(_ctx), refreshOnly); break; // spec 043 §3.7: the scholarship card
+                case ScholarSheet.SubjectKind: ShowOrClose(ScholarSheet.Subjects(_ctx, r.Id), refreshOnly); break;
+                case ScholarSheet.BackKind: ShowOrClose(ScholarSheet.Back(_ctx, r.Id), refreshOnly); break; // a graduate is back
                 case HoldingSheet.ReportKind: _sheet.Show(HoldingSheet.Report(_ctx), refreshOnly); break; // your general manager's report (spec 043 §3.6)
                 case ExitSheet.Kind: _sheet.Show(ExitSheet.Build(_ctx, r.Id), refreshOnly); break; // sell or expand (spec 028 §3.3)
                 case OwnerSheet.OwnersKind: _sheet.Show(OwnerSheet.Owners(_ctx, r.Id), refreshOnly); break; // who owns it (spec 028 §3.4)

@@ -47,6 +47,7 @@ namespace Game.Presentation
         {
             if (_letterOpen || _celebrating || _naming || _matching || _sheet.IsOpen || _sheet.OverlayOpen || _placeBar != null) return; // the naming card comes before Dadi's letter (spec 034 §3.1)
             if (MaybeOpenPolitics()) return; // a scandal's newspaper or a poll's count, at your first live moment after the close (spec 041 §3.3, §3.9)
+            if (MaybeOpenScholarship()) return; // a graduate back, or the season's scholarship card (spec 043 §3.7)
             if (FamilyRules.Unnamed(Sim) != null) { AskChildName(); return; } // a newborn's card first (spec 035 §3.5), also after the away card
             if (FamilyRules.PendingMatch(Sim) != null) { AskChildMatch(); return; } // then a grown child's match (§3.6)
             string id = _guide.Next(Sim);
@@ -66,6 +67,26 @@ namespace Game.Presentation
             if (key == null || key == _politicsKey) return false;
             _politicsKey = key;
             OpenSheet(new SheetRequest(p.ScandalUnseen ? ConflictSheet.Kind : ElectionSheet.Kind, 0));
+            return true;
+        }
+
+        /// <summary>Scholarship cards already opened by themselves (a return by citizen, an offer by season), so closing one doesn't open it again.</summary>
+        private readonly System.Collections.Generic.HashSet<string> _scholarShown = new System.Collections.Generic.HashSet<string>();
+
+        /// <summary>Opens a graduate's return card, else the season's scholarship card, once each (also at a load until answered).</summary>
+        private bool MaybeOpenScholarship()
+        {
+            if (!global::Sim.Core.Town.ScholarshipRules.On(Sim)) return false;
+            foreach (global::Sim.Core.Town.Scholarship x in Sim.State.Citizens.Scholars)
+                if (!x.Answered && x.BondLeft > 0 && ScholarSheet.Back(_ctx, x.CitizenId) != null && global::Sim.Core.Town.ScholarshipRules.PostBusiness(Sim, x.Subject) != null
+                    && _scholarShown.Add("back:" + x.CitizenId))
+                {
+                    OpenSheet(new SheetRequest(ScholarSheet.BackKind, x.CitizenId));
+                    return true;
+                }
+            var offers = Sim.State.Citizens.ScholarOffers;
+            if (offers.Count == 0 || !_scholarShown.Add("offer:" + Sim.Period)) return false;
+            OpenSheet(new SheetRequest(ScholarSheet.Kind, 0));
             return true;
         }
 

@@ -187,6 +187,8 @@ namespace Sim.View.Views
             else if (c is FileMotion) RivalSheet.MotionCard(ctx, vm, sim);
             else if (c is PutRevision) CouncilSheet.VoteCard(ctx, vm); // spec 041 §3.10, Preview 36
             else if (c is DismissGeneralManager) HoldingSheet.DismissCard(ctx, vm, cash);
+            else if (c is SponsorStudent sponsor) ScholarSheet.SponsorCard(ctx, vm, sponsor); // spec 043 §3.7, Preview 54
+            else if (c is StopScholarship stopped) ScholarSheet.StopCard(ctx, vm, stopped.CitizenId);
             else if (kind == ConfirmKind.Hold) Receive(ctx, vm, c, cash, repaid); else Spend(ctx, vm, cash, taken, after, newest);
             vm.Warning = s.Has("confirm." + name + ".warn") ? s.Get("confirm." + name + (c is BuyParcel && Sim.Core.Town.LandValueRules.On(sim) ? ".warnTownship" : ".warn"), "quick", ctx.Fmt.Percent(sim.Config.Game.Land.QuickSaleFactor), "time", ctx.Fmt.Duration(sim.Clock.SecondsPerSeason - sim.State.Clock.SimTime % sim.Clock.SecondsPerSeason)) : kind == ConfirmKind.Hold ? s.Get("confirm.cantUndo") : null;
             if (c is EnlargeBusiness eb) vm.Warning = s.Get(Sim.Core.Business.TruckRules.Of(sim)?.Id == eb.BusinessId ? "truck.buyWarn" : Sim.Core.Business.BusRules.Of(sim)?.Id == eb.BusinessId ? "bus.buyWarn" : "confirm.EnlargeBusiness.warnHours", "hours", ctx.Fmt.Integer(Sim.Core.Business.BusinessRules.TypeOf(sim, sim.State.Businesses.Find(eb.BusinessId)).BuildHours)); // its own build hours
@@ -628,6 +630,8 @@ namespace Sim.View.Views
             GameDefs defs = ctx.Sim.Config.Game;
             if (c is UpgradeHome && Sim.Core.Farm.HomeRules.Next(ctx.Sim) != null) // spec 034 §3.3: the step being built
                 return ctx.Strings.Get("home.step." + (Sim.Core.Farm.HomeRules.StepIndex(ctx.Sim) + 1));
+            if (c is SponsorStudent ss) return ScholarSheet.CardSubject(ctx, ss.CitizenId, ss.Subject);
+            if (c is StopScholarship st) return ScholarSheet.CardSubject(ctx, st.CitizenId, null);
             if (c is DismissGeneralManager && ctx.Sim.State.Businesses?.Holding != null) return Sim.View.Views.PeopleWords.Name(ctx, ctx.Sim.State.Businesses.Holding.Name);
             if (c is HireGeneralManager hg && ctx.Sim.State.People?.Applicant(hg.ApplicantId) is Sim.Core.People.Applicant applicant) return Sim.View.Views.PeopleWords.Name(ctx, applicant.Name);
             if (c is DismissHand dh)

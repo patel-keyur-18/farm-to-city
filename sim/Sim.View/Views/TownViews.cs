@@ -69,6 +69,13 @@ namespace Sim.View.Views
             if (c.Job == CitizenJob.Hand) return ctx.Strings.Get("town.job.hand");
             if (c.Job == CitizenJob.Retired) return ctx.Strings.Get("town.job.retired");
             if (c.Job == CitizenJob.Business) return Employment(ctx, c);
+            if (c.Living && Sim.Core.Town.ScholarshipRules.Of(sim, c.Id) is Sim.Core.Town.Scholarship sch) // spec 043 §3.7: away, the clinic's nurse, or waiting
+            {
+                string subject = ctx.Strings.Get("scholar.subject." + (int)sch.Subject);
+                if (sch.StudyLeft > 0) return ctx.Strings.Get("town.job.studying", "subject", subject);
+                if (sch.Subject == Sim.Core.Town.ScholarSubject.Nurse) return ctx.Strings.Get("town.job.nurse");
+                if (sch.BondLeft > 0) return ctx.Strings.Get("town.job.waiting", "subject", subject);
+            }
             if (HouseholdRules.WorksOutside(sim, c)) return ctx.Strings.Get(c.Labouring(ctx.Now) ? "town.job.labouring" : "town.job.outside");
             return ctx.Strings.Get(HouseholdRules.IsChild(sim, c) ? "town.job.child" : "town.job.home");
         }
@@ -557,6 +564,7 @@ namespace Sim.View.Views
                     var job = new LineVm(s.Get("citizen.job"), TownWords.Job(ctx, c), c.Job == CitizenJob.Hand ? null : "citizen.job", c.Id);
                     if (c.Job == CitizenJob.Hand) job.Action = ActionVm.Open("hand:" + c.HandId, s.Get("action.see"), new SheetRequest("Hand", c.HandId));
                     else job.Action = OfferWork(ctx, c);
+                    if (Sim.Core.Town.ScholarshipRules.Of(sim, c.Id) is Sim.Core.Town.Scholarship gone && gone.StudyLeft > 0) job.Note = s.Plural("town.job.awayBack", gone.StudyLeft);
                     vm.Lines.Add(job);
                 }
             }

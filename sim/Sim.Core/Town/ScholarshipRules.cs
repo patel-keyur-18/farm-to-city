@@ -261,7 +261,9 @@ namespace Sim.Core.Town
             if (b == null || c == null || c.Job != CitizenJob.None) return RejectReason.UnknownBusiness;
             Applicant a = HiringRules.TownApplicant(sim, c, b.Id);
             long wage = HiringRules.OfferWage(sim, a, OfferLevel.Asked);
-            if (BusinessBooks.CanSpend(sim, b) < PeopleRules.RestOfSeason(sim, wage)) return RejectReason.InsufficientFunds;
+            Worker old = sim.State.People.ManagerAt(b.Id) ?? sim.State.People.WorkerAt(b.Id);
+            long severance = old == null || old.SeasonsWorked == 0 ? 0 : Money.MulRate(old.Wage, sim.Config.Game.People.Hand.SeveranceShare);
+            if (BusinessBooks.CanSpend(sim, b) < PeopleRules.RestOfSeason(sim, wage) + severance) return RejectReason.InsufficientFunds;
             if (sim.State.People.ManagerAt(b.Id) != null) ManagerRules.Dismiss(sim, b.Id);
             if (b.Worker != WorkerKind.None) BusinessRules.LetWorkerGo(sim, b);
             x.Answered = true;

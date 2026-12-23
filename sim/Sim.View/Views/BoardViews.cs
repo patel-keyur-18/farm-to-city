@@ -137,6 +137,8 @@ namespace Sim.View.Views
                 var line = new LineVm(PeopleWords.Name(ctx, a.Name), PeopleWords.Range(ctx, lo, hi) + " · " + traits, boss ? "managerApplicant" : general ? "holdingApplicant" : "applicant", a.Id)
                     { Stars = PeopleWords.Stars(ctx, lo, hi), Icon = PeopleWords.Female(ctx, a.Name) ? "person_hand_f" : "person_hand_m", Note = From(ctx, a) };
                 if (general) line.Note = HoldingSheet.ApplicantSaves(ctx, lo, hi) + ". " + line.Note;
+                if (a.CitizenId != 0 && Sim.Core.Town.ScholarshipRules.CanTake(sim, sim.State.Citizens.Citizen(a.CitizenId), place)) // spec 043 §3.7: your scholar, and what they ask
+                    line.Note = s.Get("scholar.board." + (int)Sim.Core.Town.ScholarshipRules.Of(sim, a.CitizenId).Subject, "wage", ctx.Fmt.Coins(HiringRules.OfferWage(sim, a, OfferLevel.Asked)));
                 if (a.Countered)
                 {
                     line.Note = boss || general ? s.Get("board.counteredManager") : s.Get("board.countered", "wage", ctx.Fmt.Coins(HiringRules.OfferWage(sim, a, OfferLevel.Asked)));

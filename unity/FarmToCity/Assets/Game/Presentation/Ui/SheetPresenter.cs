@@ -1730,6 +1730,7 @@ namespace Game.Presentation.Ui
             }
             foreach (ActionVm a in vm.Actions) key.Append('|').Append(a.Label).Append(a.Detail).Append(a.Enabled).Append(a.DisabledReason);
             if (refresh && _typing && IsOpen) return; // the number pad is up: don't rebuild under the player's thumb
+            if (refresh && _closing) return; // on its way out: a refresh would bring it back, and the old slide would then forget the new one
             if (!refresh) _amounts.Clear();
             if (Unchanged(key.ToString(), refresh)) return;
             VisualElement sheet = NewSheet(vm.Title, vm.Subtitle, vm.Icon, Close);
