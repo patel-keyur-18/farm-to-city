@@ -162,6 +162,8 @@ namespace Sim.Core.Tests
             Assert.That(s.RoundHours, Is.EqualTo(Fixed.FromInt(2)));
             long coop = Money.Value(570_000, Livestock.LivestockRules.MilkPrice(sim, s.Animals[0].Kind), 1000);
             Assert.That(s.RoundAmount, Is.EqualTo(coop + Money.MulRate(coop, Fixed.Parse("0.3"))).Within(2), "1.30 × the co-op's price");
+            long all = Money.Value(s.LastMilkMl - s.LastHomeMl, Livestock.LivestockRules.MilkPrice(sim, s.Animals[0].Kind), 1000);
+            Assert.That(s.LastMilkAmount, Is.EqualTo(all - coop).Within(4), "the co-op's figure is what the co-op bought: not the round's litres");
         }
 
         [Test]

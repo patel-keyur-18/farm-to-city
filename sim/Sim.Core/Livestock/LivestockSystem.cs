@@ -300,7 +300,7 @@ namespace Sim.Core.Livestock
 
             // The household's milk (§3.5): buffalo first (the dearest milk), then id; never more than its food allowance.
             var home = new long[animals.Count];
-            long homeValue = 0, homeMl = 0;
+            long homeValue = 0, homeMl = 0, roundAtCoop = 0; // the round's litres at the co-op's price: paid for below with the rest, but not the co-op's
             if (household) homeValue = HouseholdMilk(sim, animals, ml, home, System.Math.Min(ClockDef.SecondsPerDay, t - since), out homeMl);
             if (household) // your dairy keeps its milk a day before the co-op (spec 016 §3.9b): still your milk sales
             {
@@ -308,7 +308,7 @@ namespace Sim.Core.Livestock
                 for (int i = 0; i < animals.Count; i++) left[animals[i].Kind] += ml[i] - home[i];
                 long[] taken = Business.BusinessRules.MilkIn(sim, left);
                 for (int k = 0; k < left.Length; k++) left[k] -= taken[k];
-                MilkRound(sim, left); // what is left after your home and businesses, door to door before the co-op (spec 037 §3.6)
+                roundAtCoop = MilkRound(sim, left); // what is left after your home and businesses, door to door before the co-op (spec 037 §3.6)
             }
 
             long total = 0, totalMl = 0;
@@ -332,7 +332,7 @@ namespace Sim.Core.Livestock
             if (household)
             {
                 s.LastMilkMl = totalMl;
-                s.LastMilkAmount = total - homeValue;
+                s.LastMilkAmount = total - homeValue - roundAtCoop;
                 s.LastHomeMl = homeMl;
                 ResetCare(s);
             }
@@ -344,7 +344,7 @@ namespace Sim.Core.Livestock
         /// co-op's price; an hour of work for each householdsPerHour households the milk reaches. The co-op's pay already counts these litres,
         /// so only the extra is added.
         /// </summary>
-        private static void MilkRound(Simulation sim, long[] spare)
+        private static long MilkRound(Simulation sim, long[] spare)
         {
             LivestockState s = sim.State.Livestock;
             long ml = 0, amount = 0, extra = 0;
@@ -384,7 +384,8 @@ namespace Sim.Core.Livestock
             s.RoundHouseholds = households;
             s.RoundHours = hours;
             if (changed) Farm.FarmSystem.Refresh(sim);
-            if (ml > 0) sim.Emit(new MilkRoundSold(t, ml, amount));
+            if (ml > 0) sim.Emit(new MilkRoundSold(t, ml, amount, extra));
+            return amount - extra;
         }
 
         private static void ResetCare(LivestockState s)

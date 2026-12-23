@@ -461,6 +461,7 @@ namespace Sim.View.Views
                         break;
                     case MandiTripReturned r: vm.MandiSales += r.Net; break;
                     case MilkCollected mc: milkMl += mc.Millilitres - mc.HomeMillilitres; milkPaid += mc.Amount; break;
+                    case MilkRoundSold mr: milkPaid += mr.Extra; break;
                     case TempoLetOut tl: tempoLegs += tl.Legs; tempoNet += tl.Pay - tl.Cost; break;
                     case MachineHiredOut mh: hiredAcres += mh.Acres; hiredFee += mh.Fee; hiredDiesel += mh.Diesel; break;
                     case AnimalsFed af: fodderBought += af.GreenBoughtAmount; fodderSold += af.GreenSoldAmount; silagePut += af.SilagePut; silageFed += af.SilageFed; break;

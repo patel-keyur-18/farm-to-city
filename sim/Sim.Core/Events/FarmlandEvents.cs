@@ -30,10 +30,14 @@ namespace Sim.Core.Events
         public long Millilitres { get; }
         public long Amount { get; }
 
-        public MilkRoundSold(long at, long millilitres, long amount) : base(at)
+        /// <summary>What it brought over the co-op's price.</summary>
+        public long Extra { get; }
+
+        public MilkRoundSold(long at, long millilitres, long amount, long extra) : base(at)
         {
             Millilitres = millilitres;
             Amount = amount;
+            Extra = extra;
         }
 
         protected override string Describe()
