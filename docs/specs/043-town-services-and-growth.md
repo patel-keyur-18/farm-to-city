@@ -118,8 +118,8 @@ As amended by ADR 0296 (the plan check).
 | Subjects | **Teacher** 3 seasons; **nurse** 3; **engineer** 4; **doctor** 6. Teacher, engineer and doctor only while you own the business they work in, one student or bonded professional for each at a time; a nurse needs the public clinic | |
 | Cost | **12,000 a season** (indexed) while the student studies, paid by you (Gifts to the village, outside farm profit), upfront at each close; stop paying (or be unable to) and the student comes home with nothing finished | 12,000 |
 | Study | The student is away (not a resident; the household's income falls and there is one mouth fewer), then returns **bonded for 8 seasons**, with a crafting skill of at least 50 | |
-| Teacher | Your **tuition centre's tutor**, at a hired tutor's wage; each child gains **2** points of farming and crafting a season instead of 1 (the cap of 10 seasons of tuition stands) | |
-| Nurse | Adds capacity for **100 people** to the public clinic; the district pays 20,000 a season into the family | |
+| Teacher | Your **tuition centre's tutor**, at a hired tutor's wage, and the district tops the family up to **30,000** a season (ADR 0298); each child gains **2** points of farming and crafting a season instead of 1 (the cap of 10 seasons of tuition stands) | |
+| Nurse | Adds capacity for **100 people** to the public clinic; the district pays 30,000 a season into the family (ADR 0298) | |
 | Engineer | Your **construction firm's foreman** (not the food plant: it is almost never full), at **40%** more wage; the firm has **10%** more mason-days from the next season | |
 | Doctor | Your **private clinic's doctor**, at a hired doctor's wage; **10 points** more of the town's visits come to you (5 in 10 to 6 in 10 at the usual fee) | |
 | Back | A card: **Give the job** (the holder, worker or manager, is let go; or you stop running it) or **Not now** (they wait on the hiring board) | |
@@ -285,7 +285,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | Tailor, carpenter | 4,000–12,000 a season | levers: fees, shares |
 | Tractor hire, cold store | payback 12–20 and 15–25 seasons | |
 | A holding | pays above a group profit set by the pass | levers: pay, the span's steps |
-| Scholarships | a graduate's pay returns the cost in about 6 to 10 seasons for the household and the town | |
+| Scholarships | a graduate's pay above day work returns the cost within 10 seasons for the household (measured: teacher and nurse 5.8, engineer 1.8, doctor 3.0; ADR 0298) | |
 | Police and fire | a town left alone pays both upkeeps (11,000 a season) without going below zero; the size term keeps happiness and approval in their bands | levers: upkeep, shares, the size term |
 | Flood, recession | a town with no preparation loses about a season's profit of one place; with the embankment a quarter | levers: odds, shares |
 

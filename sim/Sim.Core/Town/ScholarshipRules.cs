@@ -162,10 +162,23 @@ namespace Sim.Core.Town
             return Holds(sim, b, ScholarSubject.Engineer) ? masonDays + Money.MulRate(masonDays, Def(sim).MasonDaysBoost) : masonDays;
         }
 
-        /// <summary>What <paramref name="c"/> is paid as your trained engineer (more than the trade's wage), or 0.</summary>
-        public static long EngineerPay(Simulation sim, Citizen c, Business.Business b)
+        /// <summary>
+        /// What <paramref name="c"/>'s family takes home from your <paramref name="b"/> as your scholar, or 0 for the trade's usual wage: an engineer what
+        /// you pay them, a teacher at least what the district tops them up to (ADR 0298).
+        /// </summary>
+        public static long ScholarPay(Simulation sim, Citizen c, Business.Business b)
         {
-            return c.Id == b.WorkerCitizen && Holds(sim, b, ScholarSubject.Engineer) ? sim.State.People.WorkerAt(b.Id)?.Wage ?? 0 : 0;
+            if (c.Id != b.WorkerCitizen) return 0;
+            long paid = sim.State.People?.WorkerAt(b.Id)?.Wage ?? 0;
+            if (Holds(sim, b, ScholarSubject.Engineer)) return paid;
+            return Holds(sim, b, ScholarSubject.Teacher) ? Math.Max(paid, MarketRules.Indexed(sim, Def(sim).TeacherFamilyPay)) : 0;
+        }
+
+        /// <summary>The district's part of that for a trained teacher: what tops your wage up.</summary>
+        public static long TopUp(Simulation sim, Citizen c, Business.Business b)
+        {
+            long pay = ScholarPay(sim, c, b), paid = sim.State.People?.WorkerAt(b.Id)?.Wage ?? 0;
+            return pay > paid ? pay - paid : 0;
         }
 
         /// <summary>The visits' share a trained doctor adds at your clinic.</summary>

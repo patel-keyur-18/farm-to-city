@@ -22,6 +22,9 @@ namespace Sim.Core.Definitions
         public int[] Seasons { get; internal set; }
 
         public int TuitionGain { get; internal set; }
+
+        /// <summary>What the district tops a trained teacher's family up to, a season (ADR 0298).</summary>
+        public long TeacherFamilyPay { get; internal set; }
         public int NurseCapacity { get; internal set; }
         public long NurseWage { get; internal set; }
         public Fixed EngineerWageBoost { get; internal set; }

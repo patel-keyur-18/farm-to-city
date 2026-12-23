@@ -399,6 +399,18 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0284 | US-319 plan check: every traveller eats one meal and drinks one tea, each size fills about the same share (45% at 600), a newcomer's food cart cooks at most 30 meals an hour (amends 0095) |
 | 0285 | US-319 as built: the hotel (8, 16 or 24 rooms) and tourism promotion as the seventh policy; `SetFeePreset`; 8 rooms about 53,000 a season, 24 about 2,36,000; found in the Editor: the opening line on founding cards, the leaving warning, the Town era's name |
 | 0286 | Sprint 47 balance and the independent review: the five stories' targets hold on 200 seeds; 18 findings fixed (kiln bricks created from nothing, the new businesses' books, closing and plan lines, a recession cutting your own buying, a clinic fee applying at once, numbers in words); the Township bot's foreclosure predates the sprint; the owner: the hotel stays open on festival and poll days |
+| 0287 | US-325 plan check: the town eats every green vegetable in season, a second round of supermarket orders, a field's takings are harvest less seed, fertiliser and spray, the milk round's hour counts the homes the milk reaches |
+| 0288 | US-325 as built: the vegetable basket split, orders 4 to 8 and greens 1 to 2, the stall's 16:00 evening round, the milk round at 1.30× the co-op, field takings in the land value *Why?*, save schema 39 |
+| 0289 | US-324 plan check: fit-out a third of an own-acre building, moving keeps the same business, a road in front includes the village street, house tax in three thirds |
+| 0290 | US-324 as built: `ShopHouseRules`, your shop or a let one with rent set when the tenant comes, 2 town jobs, one facing of art |
+| 0291 | US-323 plan check: the bungalow's materials come direct from the district, 2,000 kg of steel its own line, fittings 2,55,000 |
+| 0292 | Every home keeps two garden beds at each step; a town with four keeps the first two (amends spec 034) |
+| 0293 | US-323 as built: the `bungalow` step after the haveli, the card says it earns nothing, bots build it with 10,00,000 spare |
+| 0294 | US-321 plan check: the general manager buys for all together and pays back 1% to 3% of what each bought from outside, paid from your cash |
+| 0295 | US-321 as built: `HoldingRules`, the board's post, the report at the close, save schema 39 |
+| 0296 | US-322 plan check: scholarships for every family in the town; a teacher takes your tuition centre (+2 a season), an engineer your firm only, a doctor your clinic (+10 points of visits), a card when they return |
+| 0297 | US-322 as built: the scholarship card, *Your students*, the return card; a refresh no longer brings back a sheet that is closing |
+| 0298 | Sprint 48 balance and the independent review: the district tops a teacher's and nurse's family up to 30,000, the holding pays for big buyers only, 19 review findings fixed or flagged, the Township bot's foreclosure carried |
 
 ## Current status
 

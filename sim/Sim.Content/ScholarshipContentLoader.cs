@@ -23,7 +23,7 @@ namespace Sim.Content
                 Range(seasons[i], 1, 16, Join(Join(root, ids[i]), "seasons"));
             }
             string t = Join(root, "teacher"), n = Join(root, "nurse"), e = Join(root, "engineer"), d = Join(root, "doctor");
-            OnlyFields(subject[0], t, "seasons", "tuitionGain");
+            OnlyFields(subject[0], t, "seasons", "tuitionGain", "familyPay");
             OnlyFields(subject[1], n, "seasons", "capacity", "wage");
             OnlyFields(subject[2], e, "seasons", "wageBoost", "masonDaysBoost");
             OnlyFields(subject[3], d, "seasons", "shareBoost");
@@ -37,6 +37,7 @@ namespace Sim.Content
                 TrainedSkill = Int(Required(o, root, "trainedSkill"), Join(root, "trainedSkill")),
                 Seasons = seasons,
                 TuitionGain = Int(Required(subject[0], t, "tuitionGain"), Join(t, "tuitionGain")),
+                TeacherFamilyPay = Money(Required(subject[0], t, "familyPay"), Join(t, "familyPay")),
                 NurseCapacity = Int(Required(subject[1], n, "capacity"), Join(n, "capacity")),
                 NurseWage = Money(Required(subject[1], n, "wage"), Join(n, "wage")),
                 EngineerWageBoost = Number(Required(subject[2], e, "wageBoost"), Join(e, "wageBoost")),

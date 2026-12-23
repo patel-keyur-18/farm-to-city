@@ -162,6 +162,25 @@ namespace Sim.Core.Tests
             Reconciles(sim);
         }
 
+        // ADR 0298: the district tops a trained teacher's family up to 30,000 (you pay the tutor's wage), and pays the nurse 30,000.
+        [Test]
+        public void DistrictTopsUp()
+        {
+            Simulation sim = Offered(out Citizen g, "tuition");
+            Business.Business t = Of(sim, "tuition");
+            long floor = MarketRules.Indexed(sim, 30_000 * Coin);
+            Assert.That(ScholarshipRules.NurseWage(sim), Is.EqualTo(floor));
+            Sponsor(sim, g, ScholarSubject.Teacher);
+            Study(sim, ScholarSubject.Teacher);
+            Ok(sim, new AnswerScholarPost(Now(sim), g.Id, true));
+            long paid = sim.State.People.WorkerAt(t.Id).Wage, earns = MarketRules.Indexed(sim, 30_000 * Coin);
+            Assert.That(paid, Is.LessThan(earns), "you pay the tutor's wage");
+            Household x = sim.State.Citizens.Household(g.HouseholdId);
+            long with = HouseholdRules.Income(sim, x);
+            sim.State.Citizens.Scholars.Clear(); // the same family with a hired tutor's pay
+            Assert.That(with - HouseholdRules.Income(sim, x), Is.EqualTo(earns - BusinessRules.Wage(sim, BusinessRules.TypeOf(sim, t))));
+        }
+
         // AC-10: an engineer takes only the firm's foreman post, at 40% more, and the pool is 10% larger from the next season.
         [Test]
         public void Engineer()

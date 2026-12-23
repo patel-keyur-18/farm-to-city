@@ -51,9 +51,11 @@ namespace Sim.View.Views
                 else if (c.Job == CitizenJob.Business && sim.State.Businesses?.Find(c.Employer) is Sim.Core.Business.Business b)
                 {
                     Sim.Core.Definitions.BusinessTypeDef t = Sim.Core.Business.BusinessRules.TypeOf(sim, b);
-                    long trained = Sim.Core.Town.ScholarshipRules.EngineerPay(sim, c, b);
+                    long topUp = Sim.Core.Town.ScholarshipRules.TopUp(sim, c, b);
+                    long trained = Sim.Core.Town.ScholarshipRules.ScholarPay(sim, c, b) - topUp;
                     Row(vm, ctx, "why.householdIncome.business", Money(ctx, trained > 0 ? trained : Sim.Core.Business.BusinessRules.Wage(sim, t)), "name", TownWords.Name(ctx, c),
                         "business", BusinessWords.InSentence(ctx, t));
+                    if (topUp > 0) Row(vm, ctx, "why.householdIncome.topUp", Money(ctx, topUp), "name", TownWords.Name(ctx, c));
                 }
                 else if (Sim.Core.Town.ScholarshipRules.IsNurse(sim, c))
                     Row(vm, ctx, "why.householdIncome.nurse", Money(ctx, Sim.Core.Town.ScholarshipRules.NurseWage(sim)), "name", TownWords.Name(ctx, c));

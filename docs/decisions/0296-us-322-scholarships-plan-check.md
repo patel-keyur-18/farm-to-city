@@ -3,7 +3,7 @@
 - Date: 2026-12-23
 - Status: Accepted (the owner, 2026-12-23)
 - Deciders: the owner (five gaps); Claude (the small calls, shown to the owner)
-- Related: spec 043 §3.7, ADR 0226, ADR 0239 (G14), ADR 0262
+- Related: spec 043 §3.7, ADR 0226, ADR 0239 (G14), ADR 0262; pay amended by ADR 0298
 
 ## Context
 

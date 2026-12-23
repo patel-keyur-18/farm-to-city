@@ -107,7 +107,7 @@ namespace Sim.Core.People
                     Business.Business b = sim.State.Businesses?.Find(c.Employer);
                     if (b != null) // spec 016 §3.6; a crew member earns a post's wage (spec 038 §3.1)
                         income += b.Crewed != null && b.Crewed.Members.Contains(c.Id) ? Business.CrewRules.PostWage(sim, Business.BusinessRules.TypeOf(sim, b))
-                            : Town.ScholarshipRules.EngineerPay(sim, c, b) is long trained && trained > 0 ? trained : Business.BusinessRules.Wage(sim, Business.BusinessRules.TypeOf(sim, b));
+                            : Town.ScholarshipRules.ScholarPay(sim, c, b) is long trained && trained > 0 ? trained : Business.BusinessRules.Wage(sim, Business.BusinessRules.TypeOf(sim, b));
                 }
                 else if (Town.ScholarshipRules.IsNurse(sim, c)) income += Town.ScholarshipRules.NurseWage(sim); // the district's nurse (spec 043 §3.7)
                 else if (WorksOutside(sim, c)) outside += SchoolRules.WithPremium(sim, c, OutsideSeasonPay(sim)); // literate: 10% more (spec 018 §3.2)

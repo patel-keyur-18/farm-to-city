@@ -7,12 +7,13 @@
   "trainedSkill": 50,
   "teacher": {
     "seasons": 3,
-    "tuitionGain": 2
+    "tuitionGain": 2,
+    "familyPay": 30000
   },
   "nurse": {
     "seasons": 3,
     "capacity": 100,
-    "wage": 20000
+    "wage": 30000
   },
   "engineer": {
     "seasons": 4,

@@ -87,7 +87,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             switch (sub)
             {
-                case ScholarSubject.Teacher: return s.Get("scholar.becomes.0", "gain", ctx.Fmt.Integer(d.TuitionGain));
+                case ScholarSubject.Teacher: return s.Get("scholar.becomes.0", "gain", ctx.Fmt.Integer(d.TuitionGain), "pay", ctx.Fmt.Coins(Sim.Core.Market.MarketRules.Indexed(ctx.Sim, d.TeacherFamilyPay)));
                 case ScholarSubject.Nurse: return s.Get("scholar.becomes.1", "n", ctx.Fmt.Integer(d.NurseCapacity));
                 case ScholarSubject.Engineer: return s.Get("scholar.becomes.2", "work", ctx.Fmt.Percent(d.MasonDaysBoost), "wage", ctx.Fmt.Percent(d.EngineerWageBoost));
                 default: return s.Get("scholar.becomes.3", "pct", ctx.Fmt.Percent(d.DoctorShareBoost));
@@ -300,7 +300,7 @@ namespace Sim.View.Views
             Row(vm, ctx, "why.price.index", Effect(ctx, sim.State.Market.PriceIndex));
             switch (subject)
             {
-                case ScholarSubject.Teacher: Text(vm, ctx, "why.scholarSubject.text.0", "gain", ctx.Fmt.Integer(d.TuitionGain)); break;
+                case ScholarSubject.Teacher: Text(vm, ctx, "why.scholarSubject.text.0", "gain", ctx.Fmt.Integer(d.TuitionGain), "pay", Money(ctx, Sim.Core.Market.MarketRules.Indexed(sim, d.TeacherFamilyPay))); break;
                 case ScholarSubject.Nurse: Text(vm, ctx, "why.scholarSubject.text.1", "n", ctx.Fmt.Integer(d.NurseCapacity), "wage", Money(ctx, ScholarshipRules.NurseWage(sim))); break;
                 case ScholarSubject.Engineer: Text(vm, ctx, "why.scholarSubject.text.2", "work", Pct(ctx, d.MasonDaysBoost), "wage", Pct(ctx, d.EngineerWageBoost)); break;
                 default: Text(vm, ctx, "why.scholarSubject.text.3", "pct", Pct(ctx, d.DoctorShareBoost)); break;
