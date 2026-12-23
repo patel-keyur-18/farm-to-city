@@ -323,7 +323,7 @@ namespace Sim.View.Views
             foreach (Business x in sim.State.Businesses.Businesses)
             {
                 if (x.Status != BusinessStatus.Open || BusinessRules.TypeOf(sim, x).Kind != t.Kind) continue;
-                string name = x == b ? s.Get("shop.you") : s.Get("shop.yourOther", "name", x.Pitch >= 0 ? ShopWords.Pitch(ctx, x.Pitch) : s.Get("shop.yourAcre"));
+                string name = x == b ? s.Get("shop.you") : s.Get("shop.yourOther", "name", ShopMoveSheet.Where(ctx, x)); // its pitch, shop-house or your acre
                 vm.Lines.Add(new LineVm(name, ctx.Fmt.Percent(Share(x.CustomersToday, all + lost)), "shopShare", ShopWords.ShareId(x))
                     { Icon = t.Id, Note = ShopWords.Terms(ctx, t.Kind, x.PriceFactor, x.Quality, x.Stars, ShopRules.WaitMinutes(x.LastArrivals, x.LastCapacity)) });
                 if (x == b) GrowthSheet.AddCustomers(ctx, vm, b, t); // its own parts of the score: marketing, khata

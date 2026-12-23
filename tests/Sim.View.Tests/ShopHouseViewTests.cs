@@ -118,6 +118,7 @@ namespace Sim.View.Tests
             Assert.That(Row(Sheet(sim, h), "Vegetable stall").Action.Label, Is.EqualTo("See"));
             sim.AdvanceTo(b.ReadyAt + 60);
             Assert.That(WhyView.Build(ViewKit2.Context(sim), "shopShare", b.Id).Rows.Select(r => r.Label), Does.Contain("Road front: people passing stop"));
+            Assert.That(ShopMoveSheet.Where(ViewKit2.Context(sim), b), Is.EqualTo(TownWords.Home(ViewKit2.Context(sim), h.Id)));
 
             LineVm move = BusinessSheet.Build(ViewKit2.Context(sim), b.Id, BusinessSheet.Settings).Lines.Single(l => l.Label == "Move it");
             Assert.That(move.Action.Opens.Value.Kind, Is.EqualTo(ShopMoveSheet.Kind));

@@ -154,7 +154,7 @@ namespace Sim.View.Views
         public const string Kind = "ShopMove";
 
         /// <summary>A shop's place in words: its pitch, its shop-house or your acre.</summary>
-        internal static string Where(ViewContext ctx, Business b)
+        public static string Where(ViewContext ctx, Business b)
         {
             return b.House > 0 ? TownWords.Home(ctx, b.House) : b.Pitch >= 0 ? ShopWords.Pitch(ctx, b.Pitch) : ctx.Strings.Get("shop.yourAcre");
         }

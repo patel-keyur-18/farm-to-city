@@ -7542,7 +7542,7 @@
   "upgrade.state.water": "No clean water near",
   "upgrade.state.rent": "Rent is over what they can pay",
   "upgrade.state.locked": "The acre is listed or leased out",
-  "upgrade.note": "A pucca house is brick and concrete, two floors: four flats, or one family's house. The family moves out while it is built.",
+  "upgrade.note": "A pucca house is brick and concrete, two floors: four flats, one family's house, or on a road a shop below two flats. The family moves out while it is built.",
   "upgrade.subEmpty": "{home} · empty",
   "upgrade.warnEmpty": "Nothing comes back in rent: the house is empty now.",
   "upgrade.warnHand": "Nothing comes back in rent: a hand's house is part of his pay.",
