@@ -787,6 +787,8 @@ namespace Sim.View.Views
                 if (x == null || !x.Away) vm.Lines.Add(line);
                 UpgradeSheet.Rows(ctx, vm, b); // pucca: the offer, why not, or the work under way (US-152)
                 FlatViews.AwayRows(ctx, vm, b); // who is away from it while it is worked on, or lodging in it
+                if (!b.Builders && !b.ForSale && Sim.Core.Town.UpgradeRules.Underway(sim, b.Id) == null)
+                    ShopHouseRows.Convert(ctx, vm, b); // straight to a shop-house, no need to divide first (spec 037 §3.3)
             }
             foreach (Construction c in sim.State.Citizens.Constructions)
                 if (c.TileId == tileId)

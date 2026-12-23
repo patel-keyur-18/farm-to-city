@@ -99,6 +99,22 @@ namespace Sim.View.Tests
             Assert.That(-card.CashChange, Is.EqualTo(UpgradeRules.Quote(sim, BuildProject.Yours).Total));
         }
 
+        // A shop-house's card is its own: not "one family", and the rent comes back with the shop let.
+        [Test]
+        public void ShopHouse_Card()
+        {
+            Simulation sim = Township();
+            Building b = TheHouse(sim, "1.20", out Household x, out int _);
+            Tile t = sim.State.Land.Tiles.First(y => y.Terrain == Terrain.Farm && ShopHouseRules.RoadFront(sim, y.Id) && LandValueRules.HasWater(sim, y.Id));
+            sim.State.Land.Parcels[t.ParcelId].GetType().GetProperty("Owned").SetValue(sim.State.Land.Parcels[t.ParcelId], true);
+            sim.State.Township.LandValues[t.Id] = Fixed.Parse("1.20");
+            b.TileId = t.Id;
+            ViewContext ctx = ViewKit2.Context(sim);
+            ConfirmCardVm card = ConfirmCards.For(ctx, new UpgradeHouse(ctx.Now, b.Id, HouseLayout.ShopHouse));
+            Assert.That(card.Title, Is.EqualTo("Make it a shop-house?"));
+            Assert.That(card.Warning, Does.Contain("With both flats and the shop let, it pays back"));
+        }
+
         // An empty house or a hand's: the card says nothing comes back in rent.
         [Test]
         public void Empty_House_Card_Says_Nothing_Comes_Back()

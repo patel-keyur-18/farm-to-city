@@ -236,12 +236,13 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             Building b = sim.State.Land.Buildings.Find(y => y.Id == c.BuildingId);
             bool divide = c.Layout == HouseLayout.Flats;
+            bool shop = c.Layout == HouseLayout.ShopHouse;
             Household x = FlatRules.In(sim, b, 0);
             BuildQuote q = FlatRules.DivideQuote(sim);
-            vm.Title = s.Get(c.Layout == HouseLayout.ShopHouse ? "convert.shopTitle" : divide ? "convert.divideTitle" : "convert.joinTitle");
+            vm.Title = s.Get(shop ? "convert.shopTitle" : divide ? "convert.divideTitle" : "convert.joinTitle");
             vm.Subtitle = s.Get("make.subtitle", "home", TownWords.Home(ctx, b.Id), "who", x == null ? s.Get("town.houseEmpty").ToLowerInvariant() : TownWords.Household(ctx, x));
-            vm.Rows.Add(new ConfirmRowVm(s.Get(divide ? "convert.divideCost" : "convert.joinCost"), ctx.Fmt.Coins(sim.State.Ledger.Cash - after.State.Ledger.Cash)));
-            vm.Rows.Add(new ConfirmRowVm(s.Get("convert.rent"), s.Get("convert.rentValue", "from", ctx.Fmt.Coins(Yield(ctx, b.TileId, b.Layout)), "to", ctx.Fmt.Coins(Yield(ctx, b.TileId, c.Layout)))));
+            vm.Rows.Add(new ConfirmRowVm(s.Get(shop ? "convert.shopCost" : divide ? "convert.divideCost" : "convert.joinCost"), ctx.Fmt.Coins(sim.State.Ledger.Cash - after.State.Ledger.Cash)));
+            vm.Rows.Add(new ConfirmRowVm(s.Get(shop ? "convert.shopRent" : "convert.rent"), s.Get("convert.rentValue", "from", ctx.Fmt.Coins(Yield(ctx, b.TileId, b.Layout)), "to", ctx.Fmt.Coins(Yield(ctx, b.TileId, c.Layout)))));
             vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.cashAfter"), ctx.Fmt.Coins(after.State.Ledger.Cash), true));
             vm.Reassure = true;
         }

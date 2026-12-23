@@ -71,7 +71,7 @@ namespace Sim.View.Views
             BuildingSheet.CardRows(ctx, vm, q, "build.cardNowYours", "build.cardAfterYours", sim.State.Ledger.Cash, after.State.Ledger.Cash);
             UpgradeCheck c = UpgradeRules.Check(sim, b, cmd.Layout);
             string home = TownWords.Home(ctx, b.Id);
-            vm.Title = s.Get(cmd.Layout == HouseLayout.Flats ? "make.cardFlats" : "make.cardOne");
+            vm.Title = s.Get(cmd.Layout == HouseLayout.Flats ? "make.cardFlats" : cmd.Layout == HouseLayout.ShopHouse ? "convert.shopTitle" : "make.cardOne");
             vm.Subtitle = c.Family == null ? s.Get("upgrade.subEmpty", "home", home) : s.Get("make.subtitle", "home", home, "who", TownWords.Household(ctx, c.Family));
         }
 
@@ -93,7 +93,7 @@ namespace Sim.View.Views
             LeaseOptions o = LeaseRules.Options(sim, c.Family, c.PuccaRent);
             long left = LeaseRules.SeasonsLeft(sim, c.Family), back = UpgradeRules.PaybackSeasons(sim, c, cost);
             string pct = ctx.Fmt.Integer(sim.Config.Game.Population.BurdenLimit.MulRatio(100, 1).RoundToLong());
-            return s.Plural(c.Layout == HouseLayout.Flats ? "upgrade.warnFlats" : "upgrade.warnRent", left, "rent", ctx.Fmt.Coins(c.Family.LeaseRent), "most", ctx.Fmt.Coins(o.Allowed), "pucca", ctx.Fmt.Coins(c.PuccaRent), "pct", pct, "seasons", ctx.Fmt.Integer(back));
+            return s.Plural(c.Layout == HouseLayout.Flats ? "upgrade.warnFlats" : c.Layout == HouseLayout.ShopHouse ? "upgrade.warnShop" : "upgrade.warnRent", left, "rent", ctx.Fmt.Coins(c.Family.LeaseRent), "most", ctx.Fmt.Coins(o.Allowed), "pucca", ctx.Fmt.Coins(c.PuccaRent), "pct", pct, "seasons", ctx.Fmt.Integer(back));
         }
 
         /// <summary>The Builders section's pucca count.</summary>

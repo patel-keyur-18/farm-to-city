@@ -96,6 +96,19 @@ namespace Sim.View.Tests
         }
 
         [Test]
+        public void OneFamilyPuccaOnARoad_ConvertsStraightToAShopHouse()
+        {
+            Simulation sim = Township();
+            Building h = House(sim, true);
+            LineVm row = Sheet(sim, h).Lines.Single(l => l.Action != null && l.Action.Id == "shopify:" + h.Id);
+            Assert.That(row.Action.Label, Is.EqualTo("Convert"));
+            ConfirmCardVm card = ConfirmCards.For(ViewKit2.Context(sim), row.Action.Create(sim.State.Clock.SimTime));
+            Assert.That(card.Rows.Select(r => r.Label), Does.Contain("Fitting out the shop, stair and door").And.Contain("Rent, shop and flats let"), "no partitions to take down in a one-family house");
+            Ok(sim, row.Action.Create(sim.State.Clock.SimTime));
+            Assert.That(Sheet(sim, h).Lines.Any(l => l.Action != null && l.Action.Id == "shopify:" + h.Id), Is.False, "not while it is being built");
+        }
+
+        [Test]
         public void ShopHere_PlanAndFound_InTheHouse_ThenMove()
         {
             Simulation sim = Township();
