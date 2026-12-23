@@ -9291,6 +9291,7 @@
   "why.shopDemand.how.grocery": "Shared between the staples by their shares: {shares}. The village grocer's staples and your kirana share it by their score.",
   "why.shopReference.grocery": "The trader's price for each staple + {pct}: what a kirana charges in the village.",
   "why.shopShare.rival.grocer_staples": "The grocer's second shelf: the same staples, at the village's usual price, 3 stars. It cuts its price 5% when you take a third of its share.",
+  "why.shopShare.front": "Road front: people passing stop",
   "why.shopShare.marketing": "Marketing: your budget adds to the score",
   "why.shopShare.khata": "Khata: households under the line buy more from a shop that lets them pay later",
   "event.KhataGranted": "A household took goods on khata.",

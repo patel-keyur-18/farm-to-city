@@ -37,6 +37,7 @@ namespace Sim.View.Views
             Row(vm, ctx, "why.shopShare.wait", Part(ctx, a.Wait), "min", ctx.Fmt.Integer(a.WaitMinutes.RoundToLong()));
             if (a.Marketing != Fixed.Zero) Row(vm, ctx, "why.shopShare.marketing", Part(ctx, a.Marketing)); // spec 028 §3.10
             if (a.Khata != Fixed.Zero) Row(vm, ctx, "why.shopShare.khata", Part(ctx, a.Khata));
+            if (a.Front != Fixed.Zero) Row(vm, ctx, "why.shopShare.front", Part(ctx, a.Front)); // your shop-house's road (spec 037 §3.5)
             Row(vm, ctx, "why.shopShare.total", Pull(ctx, a.Total));
         }
 

@@ -112,8 +112,12 @@ namespace Sim.View.Tests
             Ok(sim, open.Create(sim.State.Clock.SimTime));
             Business b = sim.State.Businesses.Businesses.Last();
             Assert.That(b.House, Is.EqualTo(h.Id));
+            MapVm map = MapView.Build(ViewKit2.Context(sim));
+            Assert.That(map.Businesses.Single(x => x.Id == b.Id).InShopHouse, Is.True, "the house's picture is the shop's: no stall drawn beside it");
+            Assert.That(map.Tiles[h.TileId].Business, Is.False);
             Assert.That(Row(Sheet(sim, h), "Vegetable stall").Action.Label, Is.EqualTo("See"));
             sim.AdvanceTo(b.ReadyAt + 60);
+            Assert.That(WhyView.Build(ViewKit2.Context(sim), "shopShare", b.Id).Rows.Select(r => r.Label), Does.Contain("Road front: people passing stop"));
 
             LineVm move = BusinessSheet.Build(ViewKit2.Context(sim), b.Id, BusinessSheet.Settings).Lines.Single(l => l.Label == "Move it");
             Assert.That(move.Action.Opens.Value.Kind, Is.EqualTo(ShopMoveSheet.Kind));

@@ -36,6 +36,7 @@ namespace Game.Presentation.Map
             foreach (BusinessVm b in map.Businesses)
             {
                 if (b.Pitch >= 0) continue; // a shop on a pitch is drawn with the square (MapPresenter.Shops)
+                if (b.InShopHouse) { _businessTile[b.Id] = b.TileId; continue; } // drawn as its house (spec 037 §3.5); its keeper and customers stand there
                 seen.Add(b.Id);
                 _businessTile[b.Id] = b.TileId;
                 _businessTiles.Add(b.TileId);
