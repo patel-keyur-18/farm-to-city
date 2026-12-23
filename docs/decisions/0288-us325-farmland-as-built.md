@@ -1,7 +1,7 @@
 # 0288. US-325 as built: farmland that pays
 
 - Date: 2026-12-23
-- Status: Proposed (waits for the owner's review of US-325)
+- Status: Accepted (the owner, 2026-12-23)
 - Deciders: Claude (as built); the owner (Preview 50)
 - Related: spec 037 §3.6, ADR 0287 (plan check)
 
