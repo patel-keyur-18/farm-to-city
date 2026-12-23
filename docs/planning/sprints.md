@@ -1649,7 +1649,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | US-322 | Scholarships and locally trained professionals | [F14.1](features/F14.1-school-and-literacy.md) | 5 | Should | To do |
 | US-323 | The founder's bungalow | [F15.8](features/F15.8-building-upgrades-and-overlays.md) | 3 | Should | To do |
 | US-324 | Shop-houses | [F15.3](features/F15.3-zoning-and-land-value.md) | 5 | Should | To do |
-| US-325 | Farmland that pays | [F15.3](features/F15.3-zoning-and-land-value.md) | 8 | Should | To do |
+| US-325 | Farmland that pays | [F15.3](features/F15.3-zoning-and-land-value.md) | 8 | Should | In review |
 
 **Sprint end checklist**
 
