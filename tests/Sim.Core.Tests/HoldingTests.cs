@@ -65,6 +65,20 @@ namespace Sim.Core.Tests
             Reconciles(sim);
         }
 
+        // A mill's crew are at work: they don't answer the board, so nobody on it is refused (a Sprint 42 fault, found at Sprint 48's end).
+        [Test]
+        public void CrewDoNotApply()
+        {
+            Simulation sim = Uses.Town();
+            Business.Business mill = RiceMill.Open(sim);
+            Assert.That(mill.Crewed.Members, Is.Not.Empty, "townspeople in the crew");
+            foreach (long place in new[] { HiringRules.HoldingPlace, 0L })
+            {
+                if (place == HiringRules.HoldingPlace) Ok(sim, new PostJob(Now(sim), place, false));
+                Assert.That(HiringRules.TownCandidates(sim, place).Select(c => c.Id).Intersect(mill.Crewed.Members), Is.Empty, "place " + place);
+            }
+        }
+
         // AC-9: the base is paid for the rest of the season from your cash; at the close 3% of the group's profit, and the next season's base.
         [Test]
         public void Pay()

@@ -32,13 +32,6 @@ namespace Sim.Core.Business
         /// <summary>The crew has been paid for this season: without it nothing runs.</summary>
         public static bool Paid(Simulation sim, Business b) { return b.Crewed.PaidPeriod >= sim.Period; }
 
-        public static bool IsMember(Simulation sim, Citizen c)
-        {
-            if (c.Job != CitizenJob.Business) return false;
-            Business b = sim.State.Businesses?.Find(c.Employer);
-            return b?.Crewed != null && b.Crewed.Members.Contains(c.Id);
-        }
-
         /// <summary>The season's crew wage from its cash or overdraft; false when neither reaches.</summary>
         internal static bool Pay(Simulation sim, Business b, long amount)
         {
