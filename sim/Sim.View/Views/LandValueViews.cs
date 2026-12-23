@@ -1,3 +1,4 @@
+using Sim.Core.Farm;
 using System.Collections.Generic;
 using Sim.Core;
 using Sim.Core.Commands;
@@ -49,8 +50,29 @@ namespace Sim.View.Views
             vm.Rows.Add(new WhyRowVm(s.Get("why.landValue.bounds"), s.Get("why.landValue.boundsValue", "low", WhyView.Effect(ctx, d.Floor), "high", WhyView.Effect(ctx, d.Ceiling))));
             if (missing.Count > 0) vm.Rows.Add(new WhyRowVm(s.Get("why.landValue.missing", "list", string.Join(", ", missing)), null));
             vm.Rows.Add(new WhyRowVm(s.Get("why.landValue.read"), null));
+            FieldRows(ctx, vm, tileId);
             vm.Footnote = s.Get("why.landValue.lesson");
             return vm;
+        }
+
+        // A field of yours (spec 037 §3.6, AC-15): last season's takings less seed and fertiliser beside what it would fetch once as a plot.
+        private static void FieldRows(ViewContext ctx, WhyVm vm, int tileId)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            Tile tile = sim.State.Land.Tiles[tileId];
+            Parcel parcel = sim.State.Land.Parcels[tile.ParcelId];
+            if (!parcel.Owned || parcel.Leased || !LandRules.Tillable(tile.Terrain) || sim.State.Orchards?.Orchards.Exists(o => o.TileId == tileId) == true) return;
+            long? earned = FieldIncome.LastSeason(sim, tileId);
+            vm.Rows.Add(new WhyRowVm(s.Get(earned < 0 ? "why.landValue.lost" : "why.landValue.earned"),
+                earned == null ? s.Get("why.landValue.noHarvest") : ctx.Fmt.Coins(System.Math.Abs(earned.Value))));
+            if (!parcel.Protected)
+            {
+                long price = LandRules.ParcelPrice(sim, parcel) / sim.Config.Game.Map.Parcels[parcel.Id].Tiles.Count;
+                if (ZoningRules.ZoneOf(parcel) == Zone.Agricultural && sim.Config.Game.Town != null) price -= Money.MulRate(price, sim.Config.Game.Town.FeeRate);
+                vm.Rows.Add(new WhyRowVm(s.Get("why.landValue.plot"), s.Get("why.landValue.about", "coins", ctx.Fmt.Coins(price))));
+            }
+            vm.Rows.Add(new WhyRowVm(s.Get(parcel.Protected ? "why.landValue.takingsInherited" : "why.landValue.takings"), null));
         }
 
         /// <summary>"+5%" or "−4%": a part that adds or takes.</summary>

@@ -815,6 +815,8 @@ namespace Sim.Core.Business
                     if (need > fromStore && b.BuyFromMarket) FromMarket(sim, b, g, need - fromStore, price);
                     long bought = b.Stock[g] - had;
                     if (fromStore + bought == 0) continue;
+                    b.Round.Sold[g] = sold;
+                    b.Round.Had[g] = had - fromStore;
                     b.Round.FromStore[g] += fromStore;
                     b.Round.FromMarket[g] += bought;
                     b.Round.Price[g] = price;

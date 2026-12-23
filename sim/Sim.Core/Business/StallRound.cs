@@ -10,6 +10,10 @@ namespace Sim.Core.Business
         public long[] Filled { get; internal set; }
         public Fixed[] MorningPrice { get; internal set; }
 
+        /// <summary>At the evening round: grams sold since the morning round and grams still on the stall, for the goods it topped up.</summary>
+        public long[] Sold { get; internal set; }
+        public long[] Had { get; internal set; }
+
         /// <summary>Grams the evening round brought, and the price it paid at the market or would have.</summary>
         public long[] FromStore { get; internal set; }
         public long[] FromMarket { get; internal set; }
@@ -17,7 +21,7 @@ namespace Sim.Core.Business
 
         private static StallRound Empty(int goods)
         {
-            return new StallRound { Filled = new long[goods], MorningPrice = new Fixed[goods], FromStore = new long[goods], FromMarket = new long[goods], Price = new Fixed[goods] };
+            return new StallRound { Filled = new long[goods], MorningPrice = new Fixed[goods], Sold = new long[goods], Had = new long[goods], FromStore = new long[goods], FromMarket = new long[goods], Price = new Fixed[goods] };
         }
 
         internal static StallRound After(Simulation sim, Business b)
@@ -35,7 +39,7 @@ namespace Sim.Core.Business
         {
             return new StallRound
             {
-                Filled = (long[])Filled.Clone(), MorningPrice = (Fixed[])MorningPrice.Clone(), FromStore = (long[])FromStore.Clone(),
+                Filled = (long[])Filled.Clone(), MorningPrice = (Fixed[])MorningPrice.Clone(), Sold = (long[])Sold.Clone(), Had = (long[])Had.Clone(), FromStore = (long[])FromStore.Clone(),
                 FromMarket = (long[])FromMarket.Clone(), Price = (Fixed[])Price.Clone()
             };
         }
@@ -50,6 +54,8 @@ namespace Sim.Core.Business
                 h.WriteLong(FromStore[g]);
                 h.WriteLong(FromMarket[g]);
                 h.WriteFixed(Price[g]);
+                h.WriteLong(Sold[g]);
+                h.WriteLong(Had[g]);
             }
         }
 
@@ -65,6 +71,8 @@ namespace Sim.Core.Business
                 s.FromStore[at] = r.ReadLong();
                 s.FromMarket[at] = r.ReadLong();
                 s.Price[at] = r.ReadFixed();
+                s.Sold[at] = r.ReadLong();
+                s.Had[at] = r.ReadLong();
             }
             return s;
         }

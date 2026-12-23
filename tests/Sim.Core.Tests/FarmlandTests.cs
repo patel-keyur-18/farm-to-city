@@ -105,6 +105,7 @@ namespace Sim.Core.Tests
             ShopRules.Evening(sim);
             StallEveningBuy buy = sim.DrainEvents().OfType<StallEveningBuy>().Single(e => e.Good == "okra");
             Assert.That((buy.FromStore, buy.FromMarket), Is.EqualTo((5_000L, 0L)));
+            Assert.That((b.Round.Sold[okra], b.Round.Had[okra]), Is.EqualTo((30_000L, 10_000L)), "what it had to go on, for the Why?");
             Assert.That(b.Stock[okra], Is.EqualTo(15_000));
             Assert.That(sim.State.Market.Stock[okra], Is.EqualTo(95_000));
         }
@@ -162,6 +163,7 @@ namespace Sim.Core.Tests
             Assert.That(s.RoundHours, Is.EqualTo(Fixed.FromInt(2)));
             long coop = Money.Value(570_000, Livestock.LivestockRules.MilkPrice(sim, s.Animals[0].Kind), 1000);
             Assert.That(s.RoundAmount, Is.EqualTo(coop + Money.MulRate(coop, Fixed.Parse("0.3"))).Within(2), "1.30 × the co-op's price");
+            Assert.That(s.RoundExtra, Is.EqualTo(Money.MulRate(coop, Fixed.Parse("0.3"))).Within(2));
             long all = Money.Value(s.LastMilkMl - s.LastHomeMl, Livestock.LivestockRules.MilkPrice(sim, s.Animals[0].Kind), 1000);
             Assert.That(s.LastMilkAmount, Is.EqualTo(all - coop).Within(4), "the co-op's figure is what the co-op bought: not the round's litres");
         }

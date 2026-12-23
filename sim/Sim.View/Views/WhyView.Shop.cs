@@ -218,7 +218,24 @@ namespace Sim.View.Views
             Row(vm, ctx, "why.shopPutOut.price", ctx.Fmt.PricePerKg(ShopRules.Price(sim, b, g)));
             Text(vm, ctx, ShopRules.VegShare(sim, g) > Fixed.Zero ? "why.shopPutOut.store" : "why.shopPutOut.yours");
             Text(vm, ctx, "why.shopPutOut.spoils", "pct", ctx.Fmt.Percent(sim.Config.Game.Market.Goods[g].SpoilagePerDay));
+            if (ShopSheet.ToppedUp(sim, b, g)) EveningWhy(ctx, vm, b, g);
             return vm;
+        }
+
+        // What the evening round did and why (spec 037 §3.6): what had sold, what was lacking, where it came from and at what price.
+        private static void EveningWhy(ViewContext ctx, WhyVm vm, Business b, int g)
+        {
+            Simulation sim = ctx.Sim;
+            ShopDefs d = ShopRules.Defs(sim);
+            StallRound r = b.Round;
+            int hour = d.EveningRoundHour, close = System.Math.Min(b.CloseHour, d.CloseHour), open = hour - d.OpenHour;
+            bool produce = ShopRules.VegShare(sim, g) > Fixed.Zero;
+            Text(vm, ctx, "why.shopPutOut.eveningSold", "h", ctx.Fmt.Integer(hour), "sold", ctx.Fmt.Kg(r.Sold[g]), "open", ctx.Fmt.Integer(open),
+                "want", ctx.Fmt.Kg(r.Sold[g] * (close - hour) / open), "close", ctx.Fmt.Integer(close), "had", ctx.Fmt.Kg(r.Had[g]), "took", ctx.Fmt.Kg(r.FromStore[g] + r.FromMarket[g]));
+            if (r.FromStore[g] > 0) Text(vm, ctx, produce ? "why.shopPutOut.eveningStore" : "why.shopPutOut.eveningYours", "kg", ctx.Fmt.Kg(r.FromStore[g]));
+            if (r.FromMarket[g] > 0)
+                Text(vm, ctx, !produce ? "why.shopPutOut.eveningImport" : r.Price[g] > r.MorningPrice[g] ? "why.shopPutOut.eveningDearer" : "why.shopPutOut.eveningMarket",
+                    "kg", ctx.Fmt.Kg(r.FromMarket[g]), "price", ctx.Fmt.PricePerKg(r.Price[g]), "morning", ctx.Fmt.PricePerKg(r.MorningPrice[g]));
         }
 
         /// <summary>The tea stall's milk (§3.1, ADR 0091 §1): your herd's first at the 6:00 milking, then neighbours'.</summary>

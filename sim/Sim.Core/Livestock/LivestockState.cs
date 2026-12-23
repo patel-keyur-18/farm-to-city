@@ -209,6 +209,10 @@ namespace Sim.Core.Livestock
         public bool MilkRound { get; internal set; }
         public long RoundMl { get; internal set; }
         public long RoundAmount { get; internal set; }
+
+        /// <summary>What the round brought over the co-op's price.</summary>
+        public long RoundExtra { get; internal set; }
+
         public int RoundHouseholds { get; internal set; }
         public Maths.Fixed RoundHours { get; internal set; }
 
@@ -243,6 +247,7 @@ namespace Sim.Core.Livestock
                 h.WriteBool(MilkRound);
                 h.WriteLong(RoundMl);
                 h.WriteLong(RoundAmount);
+                h.WriteLong(RoundExtra);
                 h.WriteInt(RoundHouseholds);
                 h.WriteFixed(RoundHours);
             }
@@ -268,7 +273,7 @@ namespace Sim.Core.Livestock
             s.LastFeeding = FeedingReport.ReadFrom(r);
             if (r.Schema >= 14) s.ShedTile = r.ReadInt();
             if (r.Schema >= MapMigration.RingSchema) { s.KeepHeifers = r.ReadBool(); s.SilagePit = r.ReadBool(); s.SilageGrams = r.ReadLong(); s.ChaffCutter = r.ReadBool(); }
-            if (r.Schema >= Saves.SaveCodec.FarmlandSchema) { s.MilkRound = r.ReadBool(); s.RoundMl = r.ReadLong(); s.RoundAmount = r.ReadLong(); s.RoundHouseholds = r.ReadInt(); s.RoundHours = r.ReadFixed(); }
+            if (r.Schema >= Saves.SaveCodec.FarmlandSchema) { s.MilkRound = r.ReadBool(); s.RoundMl = r.ReadLong(); s.RoundAmount = r.ReadLong(); s.RoundExtra = r.ReadLong(); s.RoundHouseholds = r.ReadInt(); s.RoundHours = r.ReadFixed(); }
             if (s.SilageGrams < 0) throw new SaveContentException("negative silage");
             if (s.ShedTile < -1) throw new SaveContentException("a shed on tile " + s.ShedTile);
             return s;

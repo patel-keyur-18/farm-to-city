@@ -252,12 +252,28 @@ namespace Sim.View.Views
                 {
                     if (b.PutOut[g] <= 0 && b.Stock[g] <= 0) continue;
                     vm.Lines.Add(new LineVm(s.Get(sim.Config.Game.Market.Goods[g].NameKey), s.Get("shop.outValue", "kg", ctx.Fmt.Kg(b.Stock[g]), "of", ctx.Fmt.Kg(b.PutOut[g])), "shopPutOut",
-                        BusinessWords.GoodId(b.Id, g)) { Icon = sim.Config.Game.Market.Goods[g].Id });
+                        BusinessWords.GoodId(b.Id, g)) { Icon = sim.Config.Game.Market.Goods[g].Id, Note = EveningNote(ctx, b, g) });
                 }
             }
             GrowthSheet.AddToday(ctx, vm, b, t); // spec 028 §3.10: marketing and khata, a line each
             if (t.Kind != ShopKind.Grocery && (Fee(sim) > Fixed.Zero || b.FeeHeld > 0))
                 vm.Lines.Add(new LineVm(s.Get("shop.fee"), ctx.Fmt.Coins(b.FeeHeld), "shopFee", b.Id) { Icon = "coin", Note = s.Get("shop.feeNote") });
+        }
+
+        /// <summary>Whether the good was topped up this evening (spec 037 §3.6): the round is today's and brought some.</summary>
+        internal static bool ToppedUp(Simulation sim, Business b, int g)
+        {
+            return b.Round != null && b.StockedDay == sim.State.Clock.SimTime / 86_400 && b.Round.FromStore[g] + b.Round.FromMarket[g] > 0;
+        }
+
+        // "Topped up at 16:00: +10 kg (5 kg from your store, 5 kg from the mandi)"; your products say your businesses and bought in.
+        private static string EveningNote(ViewContext ctx, Business b, int g)
+        {
+            Simulation sim = ctx.Sim;
+            if (!ToppedUp(sim, b, g)) return null;
+            long mine = b.Round.FromStore[g], bought = b.Round.FromMarket[g];
+            string key = (mine > 0 && bought > 0 ? "shop.eveningBoth" : mine > 0 ? "shop.eveningStore" : "shop.eveningMarket") + (ShopRules.VegShare(sim, g) > Fixed.Zero ? "" : "Yours");
+            return ctx.Strings.Get(key, "h", ctx.Fmt.Integer(ShopRules.Defs(sim).EveningRoundHour), "kg", ctx.Fmt.Kg(mine + bought), "store", ctx.Fmt.Kg(mine), "market", ctx.Fmt.Kg(bought));
         }
 
         /// <summary>The market fee in force, or zero before the town has a treasury.</summary>

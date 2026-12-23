@@ -381,6 +381,7 @@ namespace Sim.Core.Livestock
             bool changed = s.RoundHours != hours;
             s.RoundMl = ml;
             s.RoundAmount = amount;
+            s.RoundExtra = extra;
             s.RoundHouseholds = households;
             s.RoundHours = hours;
             if (changed) Farm.FarmSystem.Refresh(sim);
