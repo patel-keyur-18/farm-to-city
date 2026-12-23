@@ -49,7 +49,7 @@ namespace Sim.Core.Tests
             ConstructionDef d = ConstructionRules.Def(sim);
             foreach (BuildKindDef k in d.Kinds)
             {
-                long materials = k.Bricks * d.BrickPrice + k.Cement * d.CementPrice + k.Timber * d.TimberPrice, masons = k.MasonDays * d.MasonDay;
+                long materials = ConstructionRules.Value(d, 0, k.Bricks) + ConstructionRules.Value(d, 1, k.Cement) + ConstructionRules.Value(d, 2, k.Timber) + ConstructionRules.Value(d, 3, k.Steel), masons = k.MasonDays * d.MasonDay;
                 long house = sim.Config.Game.Buildings[sim.Config.Game.Population.House].Value;
                 var home = sim.Config.Game.Home.Steps;
                 long expected = k.Id == UpgradeDef.Kind ? 240_000_00L - house // the pucca upgrade is spec 024 §3.7's 2,40,000 pucca house less the kutcha one

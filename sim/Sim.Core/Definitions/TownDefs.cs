@@ -23,6 +23,9 @@ namespace Sim.Core.Definitions
         /// <summary>The police station and the fire station (spec 043 §3.1, US-314), by <c>StationRules.Police</c> and <c>Fire</c>.</summary>
         public System.Collections.Generic.IReadOnlyList<StationDef> Stations { get; internal set; }
 
+        /// <summary>The embankment (spec 043 §3.3, US-318).</summary>
+        public EmbankmentDef Embankment { get; internal set; }
+
         /// <summary>From the Town, crime gets +1 for every <see cref="CrimeSizePer"/> residents above <see cref="CrimeSizeAbove"/>, at most <see cref="CrimeSizeMax"/> (ADR 0270).</summary>
         public int CrimeSizeAbove { get; internal set; }
         public int CrimeSizePer { get; internal set; }
@@ -100,6 +103,17 @@ namespace Sim.Core.Definitions
 
         /// <summary>The fire station: a fire's damage within its reach. Zero for the police station.</summary>
         public Fixed DamageShare { get; internal set; }
+    }
+
+    /// <summary>The embankment (spec 043 §3.3, ADR 0278): the district builds it for <see cref="Cost"/>, the town pays <see cref="Share"/> of it as the treasury's work <see cref="Work"/>.</summary>
+    public sealed class EmbankmentDef
+    {
+        public int Tile { get; internal set; }
+        public string Work { get; internal set; }
+        public long Cost { get; internal set; }
+        public Fixed Share { get; internal set; }
+        public int BuildHours { get; internal set; }
+        public long Upkeep { get; internal set; }
     }
 
     /// <summary>

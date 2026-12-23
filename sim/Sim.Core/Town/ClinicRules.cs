@@ -109,12 +109,12 @@ namespace Sim.Core.Town
         /// <summary><c>min(1, capacity ÷ people served)</c>: a slow decline, never a cliff (spec 023 §3.6).</summary>
         public static Fixed Scale(Simulation sim)
         {
-            int served = Served(sim), capacity = Def(sim).Capacity;
+            int served = Served(sim), capacity = Def(sim).Capacity + Business.PrivateClinicRules.Capacity(sim); // a private clinic takes its share of the queue (spec 043 §3.2)
             return served <= capacity ? Fixed.One : Fixed.FromRatio(capacity, served);
         }
 
         /// <summary>A home's tile is within the clinic's reach (spec 023 §3.6).</summary>
-        public static bool Covered(Simulation sim, int homeTile) { return CoverageRules.Within(sim, homeTile, Def(sim).Tile, Def(sim).Reach) || Business.BusRules.Near(sim, homeTile); }
+        public static bool Covered(Simulation sim, int homeTile) { return CoverageRules.Within(sim, homeTile, Def(sim).Tile, Def(sim).Reach) || Business.BusRules.Near(sim, homeTile) || Business.PrivateClinicRules.Near(sim, homeTile); }
 
         /// <summary>
         /// A household's effect (spec 023 §3.2): <c>condition × covered × scale</c> with a doctor in post at an open clinic, else 0. Its home is

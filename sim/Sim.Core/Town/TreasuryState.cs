@@ -316,6 +316,7 @@ namespace Sim.Core.Town
             h.WriteBool(TaxTourSeen);
             for (int i = 0; i < PolicyState.Launch; i++) Policies[i].WriteTo(h);
             if (h.Hashing ? Policies[PolicyState.Launch].Used : !(h is SaveWriter t36 && t36.Schema < Business.PlantState.Schema)) Policies[PolicyState.Launch].WriteTo(h); // schema 36
+            if (h.Hashing ? Policies[(int)PolicyId.Tourism].Used : !(h is SaveWriter t38 && t38.Schema < Business.HotelState.Schema)) Policies[(int)PolicyId.Tourism].WriteTo(h); // schema 38
             h.WriteBool(PolicyTourSeen);
             if (h.Hashing ? Debts.Count > 0 || LowCloses > 0 || RatingPoints >= 0 || MarketRate != Fixed.Zero || PendingMarket >= Fixed.Zero : !(h is SaveWriter t34 && t34.Schema < Business.HaulState.Schema)) // schema 34
             {
@@ -352,7 +353,7 @@ namespace Sim.Core.Town
             for (int i = 0; i < n; i++) s.Reports.Add(TreasuryReport.ReadFrom(r));
             s.HouseRate = r.ReadFixed(); s.BusinessRate = r.ReadFixed(); s.PendingHouse = r.ReadFixed(); s.PendingBusiness = r.ReadFixed();
             s.TaxTourSeen = r.ReadBool();
-            for (int i = 0; i < (r.Schema >= Business.PlantState.Schema ? PolicyState.Count : PolicyState.Launch); i++) s.Policies[i] = PolicyState.ReadFrom(r);
+            for (int i = 0; i < (r.Schema >= Business.HotelState.Schema ? PolicyState.Count : r.Schema >= Business.PlantState.Schema ? PolicyState.Launch + 1 : PolicyState.Launch); i++) s.Policies[i] = PolicyState.ReadFrom(r);
             s.PolicyTourSeen = r.ReadBool();
             if (r.Schema >= Business.HaulState.Schema)
             {
@@ -376,6 +377,9 @@ namespace Sim.Core.Town
 
         /// <summary>The sixth, from spec 042 (US-312, save schema 36): every source's smoke and noise halved.</summary>
         Pollution = 5,
+
+        /// <summary>The seventh, from spec 043 §3.4 (US-319, save schema 38): highway travellers 60% up, the centre crowded.</summary>
+        Tourism = 6,
     }
 
     /// <summary>Where a policy stands (spec 022 §3.6). A repealed policy is <see cref="None"/> with a repeal period, and waits a season.</summary>
@@ -396,7 +400,8 @@ namespace Sim.Core.Town
     /// <summary>One policy's state (spec 022 §4).</summary>
     public sealed class PolicyState
     {
-        public const int Count = 6;
+        public const int Count = 7;
+        /// <summary>The sixth came with schema 36, the seventh with 38: each written only once used.</summary>
         /// <summary>The five of schema 35 and earlier: the sixth is written only once used and read from schema 36.</summary>
         public const int Launch = 5;
         public PolicyStatus Status { get; internal set; }

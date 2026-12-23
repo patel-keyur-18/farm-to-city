@@ -483,6 +483,12 @@ namespace Sim.View.Views
         public int[] StationTile { get; } = { -1, -1 };
         public int[] StationStage { get; } = new int[2];
 
+        /// <summary>The embankment from the Town (spec 043 §3.3): its plot (else -1), 0 the plot, 1 being built, 2 standing along <see cref="Banks"/>; the acres flood water stands on now.</summary>
+        public int EmbankmentTile { get; internal set; } = -1;
+        public int EmbankmentStage { get; internal set; }
+        public List<int> Banks { get; } = new List<int>();
+        public List<int> Flooded { get; } = new List<int>();
+
         /// <summary>The civic plots' tiles (watchman's post, hall, playground; spec 023 §3.7) and whether each stands (0 the empty plot, 2 built), in <c>CivicDef</c> order.</summary>
         public int[] CivicTile { get; internal set; } = { -1, -1, -1 };
         public int[] CivicStage { get; internal set; } = { 0, 0, 0 };
@@ -757,6 +763,7 @@ namespace Sim.View.Views
             map.WeatherKeepsIn = MapIndoors.Rain(map.Weather) || MapIndoors.WorkersIn(ctx.Ui.Indoors, map.Weather, map.Hour);
             AddSchool(ctx, map);
             AddClinic(ctx, map);
+            AddEmbankment(ctx, map);
             AddHouses(ctx, map);
             AddBusinesses(ctx, map);
             AddPeople(ctx, map);
@@ -1043,7 +1050,7 @@ namespace Sim.View.Views
                             HomeTile = b.TileId, HomeHut = b.Id, TileId = b.TileId });
                     continue;
                 }
-                if (!working || t.ByRecipe || t.IsKiln || t.IsTuition || t.IsMeals || t.IsFirm || hour < t.OpenHour || hour >= t.CloseHour || Sim.Core.Business.ShopRules.MillShare(sim, b) < Sim.Core.Maths.Fixed.FromRatio(1, 2)) continue; // most of the area grinds at the chakki: nobody waits; only a mill has grain to wait with (not the kiln, US-299)
+                if (!working || t.ByRecipe || t.IsHotel || t.IsClinic || t.IsDairyFarm || t.IsHardware || t.IsKiln || t.IsTuition || t.IsMeals || t.IsFirm || hour < t.OpenHour || hour >= t.CloseHour || Sim.Core.Business.ShopRules.MillShare(sim, b) < Sim.Core.Maths.Fixed.FromRatio(1, 2)) continue; // most of the area grinds at the chakki: nobody waits; only a mill has grain to wait with (not the kiln, US-299)
                 if (MapIndoors.Rain(map.Weather)) continue; // nobody waits in the rain with grain
                 string[] looks = { "town_m", "town_f", "elder_m" };
                 for (int i = 0; i < looks.Length; i++)
@@ -1286,6 +1293,21 @@ namespace Sim.View.Views
                 p.Patrol.Clear();
                 p.TileId = venue;
                 p.Spot = spot++;
+            }
+        }
+
+        /// <summary>The embankment's plot from the Town and the water a flood leaves on the plain (spec 043 §3.3, US-318).</summary>
+        private static void AddEmbankment(ViewContext ctx, MapVm map)
+        {
+            Simulation sim = ctx.Sim;
+            if (Sim.Core.Town.FloodRules.On(sim) && Sim.Core.Town.TownshipRules.TownReached(sim))
+            {
+                Sim.Core.Town.DistrictBuildStatus em = Sim.Core.Town.FloodRules.State(sim).Status;
+                map.EmbankmentTile = Sim.Core.Town.FloodRules.Embankment(sim).Tile;
+                map.EmbankmentStage = em == Sim.Core.Town.DistrictBuildStatus.Open ? 2 : em == Sim.Core.Town.DistrictBuildStatus.Building ? 1 : 0;
+                foreach (Sim.Core.Land.Tile bank in sim.State.Land.Tiles) if (bank.Terrain == Sim.Core.Definitions.Terrain.Bank) map.Banks.Add(bank.Id);
+                if (Sim.Core.Town.EventRules.PlantsFloodedUntil(sim) > 0) // water stands on the plain while a flood has the plants stopped
+                    foreach (Sim.Core.Land.Tile low in sim.State.Land.Tiles) if (low.Terrain != Sim.Core.Definitions.Terrain.River && Sim.Core.Town.FloodRules.OnPlain(sim, low.Id)) map.Flooded.Add(low.Id);
             }
         }
 

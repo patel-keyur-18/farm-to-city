@@ -100,6 +100,7 @@ namespace Sim.Content
                 else if (req == "secondary") requires = LineRequires.Secondary;
                 else if (req == "police") requires = LineRequires.Police;
                 else if (req == "fire") requires = LineRequires.Fire;
+                else if (req == "embankment") requires = LineRequires.Embankment;
                 else throw new ContentException(Join(p, "requires"), "must be treasury, school, clinic, clinicOpen, road, civic, civicStaffed, utility, roadPaved, roadRenewal, secondary, police or fire");
                 int civic = -1;
                 if (requires == LineRequires.CivicBuilt || requires == LineRequires.CivicStaffed)
@@ -196,11 +197,11 @@ namespace Sim.Content
             };
         }
 
-        private static readonly string[] PolicyIds = { "meals", "subsidy", "grant", "minWage", "rentControl", "pollutionLimits" };
+        private static readonly string[] PolicyIds = { "meals", "subsidy", "grant", "minWage", "rentControl", "pollutionLimits", "tourism" };
 
         private static PolicyDefs LoadPolicies(JObject t, string p)
         {
-            OnlyFields(t, p, "maxActive", "reenactAfterSeasons", "meals", "subsidy", "grant", "minWage", "rentControl", "pollutionLimits");
+            OnlyFields(t, p, "maxActive", "reenactAfterSeasons", "meals", "subsidy", "grant", "minWage", "rentControl", "pollutionLimits", "tourism");
             var lag = new int[PolicyIds.Length];
             var dept = new int[PolicyIds.Length];
             var blocks = new JObject[PolicyIds.Length];
@@ -213,13 +214,14 @@ namespace Sim.Content
                 dept[i] = System.Array.IndexOf(DepartmentIds, dep);
                 if (dept[i] < 0) throw new ContentException(Join(q, "department"), "unknown department '" + dep + "'");
             }
-            string m = Join(p, "meals"), s = Join(p, "subsidy"), g = Join(p, "grant"), w = Join(p, "minWage"), r = Join(p, "rentControl"), pl = Join(p, "pollutionLimits");
+            string m = Join(p, "meals"), s = Join(p, "subsidy"), g = Join(p, "grant"), w = Join(p, "minWage"), r = Join(p, "rentControl"), pl = Join(p, "pollutionLimits"), tm = Join(p, "tourism");
             OnlyFields(blocks[0], m, "lag", "department", "perPupil", "share", "health");
             OnlyFields(blocks[1], s, "lag", "department", "perAcre", "supply", "hangover", "hangoverSeasons");
             OnlyFields(blocks[2], g, "lag", "department", "amount", "wasted", "newcomerChance");
             OnlyFields(blocks[3], w, "lag", "department", "above", "newcomerChance", "inspector");
             OnlyFields(blocks[4], r, "lag", "department", "cap", "officer");
             OnlyFields(blocks[5], pl, "lag", "department", "cut", "compliance", "inspector");
+            OnlyFields(blocks[6], tm, "lag", "department", "cost", "travellers", "crowding");
             long Coins(JObject b, string q, string name) { long v = Money(Required(b, q, name), Join(q, name)); if (v <= 0) throw new ContentException(Join(q, name), "must be above 0"); return v; }
             return new PolicyDefs(BoundedInt(t, p, "maxActive", 1, 5), BoundedInt(t, p, "reenactAfterSeasons", 0, 8), lag, dept,
                 Coins(blocks[0], m, "perPupil"), Bounded(blocks[0], m, "share", "0", "1"), Bounded(blocks[0], m, "health", "0", "1"),
@@ -227,7 +229,8 @@ namespace Sim.Content
                 Coins(blocks[2], g, "amount"), Bounded(blocks[2], g, "wasted", "0", "1"), Bounded(blocks[2], g, "newcomerChance", "1", "3"),
                 Bounded(blocks[3], w, "above", "0", "1"), Bounded(blocks[3], w, "newcomerChance", "0", "1"), Coins(blocks[3], w, "inspector"),
                 Bounded(blocks[4], r, "cap", "0", "0.1"), Coins(blocks[4], r, "officer"),
-                Bounded(blocks[5], pl, "cut", "0", "1"), Bounded(blocks[5], pl, "compliance", "0", "0.5"), Coins(blocks[5], pl, "inspector"));
+                Bounded(blocks[5], pl, "cut", "0", "1"), Bounded(blocks[5], pl, "compliance", "0", "0.5"), Coins(blocks[5], pl, "inspector"),
+                Coins(blocks[6], tm, "cost"), Bounded(blocks[6], tm, "travellers", "0", "3"), BoundedInt(blocks[6], tm, "crowding", 0, 20));
         }
 
         private static TaxDef LoadTaxes(JObject t, string p, OnboardingDefs onboarding)

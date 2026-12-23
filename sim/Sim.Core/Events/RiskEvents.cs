@@ -170,4 +170,33 @@ namespace Sim.Core.Events
 
         protected override string Describe() { return "CropNotInsured(tile " + TileId + ", crop " + Crop + ", premium " + Premium + ")"; }
     }
+
+    /// <summary>A flood came over the plain (spec 043 §3.3): the families, businesses and fields it reached.</summary>
+    public sealed class FloodStruck : SimEvent
+    {
+        public int Families { get; }
+        public int Businesses { get; }
+        public int Fields { get; }
+        public bool Prepared { get; }
+        public bool Embankment { get; }
+
+        public FloodStruck(long simTime, int families, int businesses, int fields, bool prepared, bool embankment) : base(simTime)
+        { Families = families; Businesses = businesses; Fields = fields; Prepared = prepared; Embankment = embankment; }
+
+        protected override string Describe() { return "FloodStruck(families " + Families + ", businesses " + Businesses + ", fields " + Fields + ")"; }
+    }
+
+    /// <summary>The district's embankment stands (spec 043 §3.3).</summary>
+    public sealed class EmbankmentOpened : SimEvent
+    {
+        public EmbankmentOpened(long simTime) : base(simTime) { }
+        protected override string Describe() { return "EmbankmentOpened"; }
+    }
+
+    /// <summary>A recession passed (spec 043 §3.3).</summary>
+    public sealed class RecessionEnded : SimEvent
+    {
+        public RecessionEnded(long simTime) : base(simTime) { }
+        protected override string Describe() { return "RecessionEnded"; }
+    }
 }

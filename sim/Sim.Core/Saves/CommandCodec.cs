@@ -85,6 +85,8 @@ namespace Sim.Core.Saves
             PayPlanShare, FileMotion, // spec 041 §3.6, §3.7 (save schema 35)
             CommissionWorksTender, SeeScandal, PaveRoadTender, PutRevision, SetPlantLine, SetPlantOwn, // spec 041 §3.8, §3.9 (save schema 36)
             GiftSecondarySchool, // spec 036 §3.6 (save schema 37)
+            FoundDairy, EnlargeDairy, // spec 043 §3.5 (save schema 38)
+            SetFeePreset, // spec 043 §3.2 (save schema 38)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -191,6 +193,11 @@ namespace Sim.Core.Saves
                     w.WriteString(c.Financing.LenderId); w.WriteLong(c.Financing.Amount); w.WriteInt(c.Financing.TermSeasons);
                     break;
                 case AnswerFamilyRequest c: At(c, Tag.AnswerFamilyRequest); w.WriteLong(c.HandId); w.WriteBool(c.Yes); break;
+                case FoundBusiness c when c.Animal >= 0:
+                    At(c, Tag.FoundDairy); w.WriteInt(c.Animal); w.WriteInt(c.Size); w.WriteString(c.TypeId); w.WriteInt(c.TileId); w.WriteLong(c.Capital); w.WriteBool(c.RunYourself);
+                    w.WriteBool(c.Financing != null); if (c.Financing != null) { w.WriteString(c.Financing.LenderId); w.WriteLong(c.Financing.Amount); w.WriteInt(c.Financing.TermSeasons); }
+                    break;
+                case EnlargeBusiness c when c.Animal >= 0: At(c, Tag.EnlargeDairy); w.WriteLong(c.BusinessId); w.WriteInt(c.Size); w.WriteInt(c.Animal); break;
                 case FoundBusiness c when c.Size > 0:
                     At(c, Tag.FoundSized); w.WriteInt(c.Size); w.WriteString(c.TypeId); w.WriteInt(c.TileId); w.WriteLong(c.Capital); w.WriteBool(c.RunYourself);
                     w.WriteBool(c.Financing != null); if (c.Financing != null) { w.WriteString(c.Financing.LenderId); w.WriteLong(c.Financing.Amount); w.WriteInt(c.Financing.TermSeasons); }
@@ -261,6 +268,7 @@ namespace Sim.Core.Saves
                 case CancelBusinessSale c: At(c, Tag.CancelBusinessSale); w.WriteLong(c.BusinessId); break;
                 case SetBenefit c: At(c, Tag.SetBenefit); w.WriteLong(c.Employer); w.WriteInt((int)c.Benefit); w.WriteBool(c.On); break;
                 case SetNightShift c: At(c, Tag.SetNightShift); w.WriteLong(c.BusinessId); w.WriteBool(c.On); break;
+                case SetFeePreset c: At(c, Tag.SetFeePreset); w.WriteLong(c.BusinessId); w.WriteInt(c.Preset); break;
                 case SetTuitionFee c: At(c, Tag.SetTuitionFee); w.WriteLong(c.BusinessId); w.WriteInt(c.Preset); break;
                 case DismissSupervisor c: At(c, Tag.DismissSupervisor); break;
                 case KeepRunningYourself c: At(c, Tag.KeepRunningYourself); w.WriteLong(c.BusinessId); break;
@@ -449,6 +457,17 @@ namespace Sim.Core.Saves
                 case Tag.SetStallGoods: return new SetStallGoods(at, r.ReadLong(), r.ReadString(), r.ReadLong());
                 case Tag.CloseBusiness: return new CloseBusiness(at, r.ReadLong());
                 case Tag.SetMix: return new SetMix(at, r.ReadLong(), r.ReadString(), r.ReadLong());
+                case Tag.EnlargeDairy: return new EnlargeBusiness(at, r.ReadLong(), r.ReadInt(), r.ReadInt());
+                case Tag.FoundDairy:
+                {
+                    int animal = r.ReadInt();
+                    int size = r.ReadInt();
+                    string kind = r.ReadString();
+                    int at0 = r.ReadInt();
+                    long put = r.ReadLong();
+                    bool yourself = r.ReadBool();
+                    return new FoundBusiness(at, kind, at0, put, yourself, r.ReadBool() ? new Financing(r.ReadString(), r.ReadLong(), r.ReadInt()) : null, -1, size, animal);
+                }
                 case Tag.FoundSized:
                 {
                     int size = r.ReadInt();
@@ -525,6 +544,7 @@ namespace Sim.Core.Saves
                 case Tag.CancelBusinessSale: return new CancelBusinessSale(at, r.ReadLong());
                 case Tag.SetBenefit: return new SetBenefit(at, r.ReadLong(), (People.Benefit)r.ReadInt(), r.ReadBool());
                 case Tag.SetNightShift: return new SetNightShift(at, r.ReadLong(), r.ReadBool());
+                case Tag.SetFeePreset: return new SetFeePreset(at, r.ReadLong(), r.ReadInt());
                 case Tag.SetTuitionFee: return new SetTuitionFee(at, r.ReadLong(), r.ReadInt());
                 case Tag.DismissSupervisor: return new DismissSupervisor(at);
                 case Tag.KeepRunningYourself: return new KeepRunningYourself(at, r.ReadLong());

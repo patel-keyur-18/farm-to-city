@@ -25,7 +25,7 @@ namespace Sim.View.Tests
             Assert.That(vm.Tabs.Select(t => t.Label), Is.EqualTo(new[] { "Taxes", "Policies · 0 of 3" }));
             Assert.That(vm.Tab, Is.EqualTo("tab:policies"));
             LineVm[] rows = vm.Lines.Where(l => l.WhyKey == "policy").ToArray();
-            Assert.That(rows.Select(r => r.Label), Is.EqualTo(new[] { "Free school meals", "Farm input subsidy", "Small business grant", "Minimum wage", "Rent control", "Pollution limits" }));
+            Assert.That(rows.Select(r => r.Label), Is.EqualTo(new[] { "Free school meals", "Farm input subsidy", "Small business grant", "Minimum wage", "Rent control", "Pollution limits", "Tourism promotion" }));
             LineVm subsidy = rows[1];
             Assert.That(subsidy.Action.Label, Is.EqualTo("Enact"));
             Assert.That(subsidy.Note, Does.Contain("Helps:").And.Contain("Costs:"));

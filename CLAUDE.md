@@ -388,6 +388,17 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0273 | US-315 plan check: the district runs the treatment and sewage plants and pays their operators; they are built directly, a tower or drains standing by as backup |
 | 0274 | US-315 as built: treatment and sewage plants (the tower and drains stand by), the river on Town life with its costs, the Codex card *A river is downstream of everyone* (the 39th); the foul-river formula stays and the 500-resident target is dropped |
 | 0275 | Sprint 46 independent review: an older save takes the map's ground (new station and plant plots open), a plant needs Utilities at 75% so a standing tower or drains take over down to 50% (amends 0273), the Town gate checked every hour, fire water, watchman petition, safety notes and *Why?*s corrected |
+| 0276 | US-316 plan check: the hardware store buys on the district's credit at 0.87 and pays at 18:00 for what it sold, your builds take its stock at the start, price weighs four times as much (levels 0.95 to 1.10), the shopkeeper 12,000, only the kiln's leftover bricks |
+| 0277 | US-316 as built: the store (one only, the villages' buying), steel in pucca work, the haveli and the water tower at about the same total, save schema 38, a growing town about 21,000 a season |
+| 0278 | US-318 plan check: a flood reaches the low ground within 3 acres of the river, the two plants stop 2 days, a recession lowers only what you sell (8%), the embankment with the town's share 40% and a quarter of each loss, a flood 10% a Monsoon morning |
+| 0279 | US-318 as built: a flood takes half a business's stock, a recession 3% a morning (measured 0.32 a year), the embankment drawn along the bank, the flood plain on the coverage overlay |
+| 0280 | US-320 plan check: a farm shed holds 8 animals (8, 16 or 24, a herdsman and 1 to 3 milkers), dung sold, milk to your own businesses then the co-op, two sheds stay your herd's most, steady average milk, one vet line, a shed arrives full |
+| 0281 | US-320 as built: the dairy farm on an agricultural field, fed from the market, save schema 38; 8 cows about 52,000 a season, 24 about 2,17,000; no money loop |
+| 0282 | US-317 plan check: about one visit a person a season, fees 200, 300 or 450, about half go private and the public overflow comes too, a hired doctor, paid from the family's health money |
+| 0283 | US-317 as built: the private clinic (one, no manager), 250 more capacity while the doctor is in post, about 12,500 a season at 494 served and a loss at 194 |
+| 0284 | US-319 plan check: every traveller eats one meal and drinks one tea, each size fills about the same share (45% at 600), a newcomer's food cart cooks at most 30 meals an hour (amends 0095) |
+| 0285 | US-319 as built: the hotel (8, 16 or 24 rooms) and tourism promotion as the seventh policy; `SetFeePreset`; 8 rooms about 53,000 a season, 24 about 2,36,000; found in the Editor: the opening line on founding cards, the leaving warning, the Town era's name |
+| 0286 | Sprint 47 balance and the independent review: the five stories' targets hold on 200 seeds; 18 findings fixed (kiln bricks created from nothing, the new businesses' books, closing and plan lines, a recession cutting your own buying, a clinic fee applying at once, numbers in words); the Township bot's foreclosure predates the sprint; the owner: the hotel stays open on festival and poll days |
 
 ## Current status
 

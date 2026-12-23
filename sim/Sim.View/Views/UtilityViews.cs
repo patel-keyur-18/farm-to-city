@@ -144,6 +144,8 @@ namespace Sim.View.Views
             UtilityDef d = UtilityRules.Def(sim, u);
             bool off = UtilityRules.SwitchedOff(sim, u), working = UtilityRules.Working(sim, u);
             if (UtilityRules.StandingBy(sim, u)) { StandingBy(ctx, vm, u); return; }
+            long flooded = u == UtilityDef.Treatment || u == UtilityDef.Sewage ? EventRules.PlantsFloodedUntil(sim) : 0;
+            if (flooded > 0 && UtilityRules.Built(sim, u)) { Flooded(ctx, vm, u, flooded); return; }
             Fixed condition = UtilityRules.Condition(sim);
             vm.Icon = "utility_" + Ids[u];
             vm.Title = Name(ctx, u);
@@ -220,6 +222,21 @@ namespace Sim.View.Views
         }
 
         /// <summary>The tower or the drains while the plant does their work (ADR 0273).</summary>
+        /// <summary>The river plant while a flood has it stopped (spec 043 §3.3, Preview 46).</summary>
+        private static void Flooded(ViewContext ctx, SheetVm vm, int u, long until)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            vm.Icon = "utility_" + Ids[u];
+            vm.Title = Name(ctx, u);
+            vm.Subtitle = s.Get("utility.flooded");
+            vm.Lines.Add(Row(ctx, u, "utility.status", s.Get("utility.floodedValue"), Who));
+            vm.Lines.Add(Row(ctx, u, "utility.backIn", ctx.Fmt.Duration(until - ctx.Now), Effect));
+            int backup = u == UtilityDef.Treatment ? UtilityDef.Tower : UtilityDef.Drains;
+            vm.Lines.Add(Row(ctx, u, "utility.meanwhile", s.Get(UtilityRules.Built(sim, backup) ? u == UtilityDef.Treatment ? "utility.meanwhileTower" : "utility.meanwhileDrains" : "utility.meanwhileNone"), Effect));
+            vm.Lines.Add(Row(ctx, u, "utility.repair", s.Get("utility.repairNone"), Who));
+        }
+
         private static void StandingBy(ViewContext ctx, SheetVm vm, int u)
         {
             var s = ctx.Strings;

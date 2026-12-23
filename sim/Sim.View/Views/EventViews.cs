@@ -43,6 +43,7 @@ namespace Sim.View.Views
                 case "heatwave": return "weather_heatwave";
                 case "hailstorm": return "weather_storm";
                 case "waterlogging": return "weather_heavy_rain";
+                case "flood": return "weather_heavy_rain";
                 case "fire": case "fire_repair": return "flame";
                 case "epidemic": return "health";
             }
@@ -106,7 +107,7 @@ namespace Sim.View.Views
         }
 
         /// <summary>Name/value pairs for the event's strings: what it is about and the numbers its text states.</summary>
-        private static string[] About(ViewContext ctx, PendingEvent p, int choice)
+        internal static string[] About(ViewContext ctx, PendingEvent p, int choice)
         {
             Simulation sim = ctx.Sim;
             EventsState st = EventRules.State(sim);
@@ -122,6 +123,7 @@ namespace Sim.View.Views
             Add("acres", ctx.Strings.Plural("land.acres", EventRules.RainFedAcres(sim)));
             Add("fields", ctx.Fmt.Integer(EventRules.Standing(sim).Count)); // the fields a heatwave cost counts: the standing crops, not the fodder
             Add("hit", ctx.Fmt.Integer(p.Param));
+            if (ev.Id == EventsDef.Flood) a.AddRange(EmbankmentSheet.Figures(ctx));
             switch (ev.Id)
             {
                 case "price_boom": case "price_slump": Add("crop", GoodName(ctx, p.Target)); break;
@@ -139,6 +141,15 @@ namespace Sim.View.Views
                 case "land_auction":
                     Add("price", ctx.Fmt.Coins(EventRules.BidPrice(sim, (int)p.Target)));
                     Add("size", ctx.Strings.Plural("land.acres", Defs(ctx) == null ? 1 : sim.Config.Game.Map.Parcels[(int)p.Target].Tiles.Count));
+                    break;
+                case EventsDef.Flood:
+                    Add("at", EmbankmentSheet.AtRisk(ctx));
+                    Add("shut", ctx.Fmt.Integer(Defs(ctx).FloodDef.ShutDays));
+                    break;
+                case EventsDef.Recession:
+                    Add("pct", ctx.Fmt.Integer((Defs(ctx).RecessionDef.Cut * Fixed.FromInt(100)).RoundToLong()) + "%");
+                    Add("seasons", ctx.Fmt.Integer(Defs(ctx).RecessionDef.Seasons));
+                    Add("days", ctx.Fmt.Integer(Defs(ctx).RecessionDef.Seasons * sim.Clock.DaysPerSeason));
                     break;
                 case "fire":
                 {
@@ -192,6 +203,8 @@ namespace Sim.View.Views
                     foreach (Sim.Core.Farm.Crop c in sim.State.Farm.Crops) if (!sim.Config.Game.Farm.Crops[c.Def].Fodder && !EventRules.RainFed(sim, c.TileId)) watered++;
                     return watered == 0 ? null : s.Get("event.drought.prep", "n", ctx.Fmt.Integer(watered));
                 }
+                case EventsDef.Flood:
+                    return s.Get(FloodRules.Protects(sim) ? "event.flood.prepBank" : "event.flood.prepNone", EmbankmentSheet.Figures(ctx));
                 case "fire":
                 {
                     int total = Buildings(sim, out int tower);

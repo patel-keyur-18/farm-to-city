@@ -138,10 +138,10 @@ A post gives **40 mason-days** a season. The pool refills at each close. The fir
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Costs | Building and fittings; one wage | 80,000 + 40,000, 36 h; 30,000 |
-| Stock | Bricks (your kiln's first, else bought), cement, timber, steel; bought from the district at 0.87 of the market price | |
-| Supply | What it holds is **added** to the trader's daily limit for the town's builds, so fewer builds wait | up to 4,000 bricks, 40 bags, 40 timber, 800 kg steel a day |
-| Customers | You (at cost), the town's builders, your firm's jobs; they choose store or trader by price and stars (spec 017). Villages around also buy | the villages: up to 40,000 coins of goods a day, on top of the town's |
+| Costs | Building and fittings; one wage (G20) | 80,000 + 40,000, 36 h; 12,000 |
+| Stock | Bricks, cement, timber, steel from the district at 0.87 of the market price, on credit until 18:00: it pays only for what sold (G17). Your kiln's leftover bricks (unsold that morning) at the same 0.87 (G21) | |
+| Supply | What it holds is **added** to the trader's daily limit, so fewer builds wait. Your build takes what it has left today at its cost, at the start, after your kiln's yard (G18) | up to 4,000 bricks, 40 bags, 40 timber, 800 kg steel a day |
+| Customers | You (at cost), the town's builders (they take the store's share of each draw), your firm's jobs with them; never the council (ADR 0226 §13). Store or trader by price and stars: spec 017's rule with the price weight four times as big; levels 0.95, 1.00, 1.05, 1.10 of market; the trader a 3-star rival at market price (G19). The villages around buy too | the villages: 40,000 coins a game day at market price and 2.5 stars, moved by your share |
 | Target | Hired, at the usual price | 15,000–35,000 a season |
 
 ## 4. Data
@@ -150,7 +150,7 @@ A post gives **40 mason-days** a season. The pool refills at each close. The fir
 | --- | --- | --- | --- |
 | `businesses.json` | `rice_oil_mill` (`sizes` posts, capacity, building, equipment; `use`, `needs`, hours, yields, power, fees, `wholesaleShare` 0.95, `areaKgPerPersonPerDay`) | §3.3 | new kind `mill_trade` |
 | `businesses.json` | `construction_firm` (`sizes` posts, yard, equipment; `masonDaysPerPost` 40; `rates` own, builders, outside) | §3.4 | new kind `firm` |
-| `businesses.json` | `hardware_store` | §3.6 | a shop |
+| `businesses.json` | `hardware_store` (`costShare` 0.87, `daily` per good, `villageDaily`, `presets`, `priceWeight` 6, `traderStars` 3) | §3.6 | a shop |
 | `businesses.json` | `crew` (`headWage`, `postWage` per kind) | §3.1 | |
 | `goods.json` | `rice` renamed; `rice_milled`, `mustard_oil`, `oil_cake`, `steel` | §3.2, §3.3, §3.6 | |
 | `population.json` | basket `rice_milled`; `foodBasketPerPerson` 4,500 to 5,500 | §3.2 | |
@@ -234,7 +234,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | AC-10 | The council's works never pay your firm before tenders | `FirmTests.NoCouncilWork` |
 | AC-11 | A house built to sell goes to a waiting family at the close before builders act; you receive the price, the half acre leaves your books, the family is a resident and not your tenant; with nobody waiting it stays; *Let it instead* makes a rental; refused on inherited land | `BuildToSellTests.Sells`, `BuildToSellTests.Books`, `BuildToSellTests.Protected`, `BuildToSellTests.Unsold` |
 | AC-12 | Each pucca build with steel costs within 2% of its cost without it at base prices | `SteelTests.SameTotal` |
-| AC-13 | The store adds its stock to the day's supply; builders choose it or the trader by price and stars | `HardwareTests.Supply`, `HardwareTests.Choice` |
+| AC-13 | The store adds its stock to the day's supply; builders choose it or the trader by price and stars | `HardwareTests.TheStoreAddsToTheDay`, `Share`, `BuildersTakeTheStoresShare` |
 | AC-14 | The mill's, firm's and store's targets on 200 seeds at base prices; no money loop (buying and selling with your own businesses, build to sell, zero-time pairs); the pace targets of every era hold with Rice at 40 | `GateTests.Employers` (Balance) |
 | AC-15 | Every sheet and card at 80, 100 and 125% text without clipping, every number with a *Why?* | `SheetLayoutCheck`, `WhyTests.EveryNumberHasWhy` |
 | AC-16 | A parcel with a sold house is sold, leased or seized for the rest only, at a price without the half acre; the family's house and home are unchanged | `BuildToSellTests.RestOfParcel` |
@@ -269,6 +269,11 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G14 Whole or part of a build from the firm's pool (2026-12-12, US-305 plan check) | A: a build takes **all** its mason-days from the pool or none; if the pool is short the build uses townspeople masons or the gang as today. One speed and one price a build; the card says how many mason-days the firm has left this season |
 | G15 A cancelled build the firm took (2026-12-12, US-305 plan check) | A: the firm keeps what it was paid and the pool days stay spent; it reserved the crew when the work started. No refund path, no postings pulled back from a business's books |
 | G16 What the build card says about the firm (2026-12-12, US-305 plan check) | A: one line above the usual rows: "Your construction firm builds this: 800 a mason-day, a third of the hours, 120 mason-days left", or why it cannot ("no foreman", "closed", "30 of 55 mason-days left, so townspeople masons build it"); a *Why?* on the numbers, the buttons unchanged |
+| G17 Paying for the store's stock (2026-12-22, US-316 plan check, ADR 0276) | A: district credit until 18:00, for what sold |
+| G18 When your build takes from the store (2026-12-22) | A: at the start, at cost, like the kiln's bricks |
+| G19 Choosing the store or the trader (2026-12-22) | A: spec 017's rule with price counting four times as much; 0.95, 1.00, 1.05, 1.10 |
+| G20 The wage and the target (2026-12-22) | A: the shopkeeper 12,000; buying stays at 0.87 |
+| G21 Your kiln's bricks (2026-12-22) | A: only the leftovers, at 0.87 |
 
 **Settled by an earlier decision (not a gap):** the council gives your construction firm work **only by tender** (ADR 0226 §13: council contracts to your businesses only through a tender, disclosed; the treasury never buys from you outside one). Tenders are spec 041 (US-167, Sprint 45); until then council works use masons or the district's gang as today. G5's "the council hires the firm and pays a margin" is read this way.
 

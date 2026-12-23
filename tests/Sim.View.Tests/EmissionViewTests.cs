@@ -146,7 +146,7 @@ namespace Sim.View.Tests
             Assert.That(costs.Value, Does.EndWith("a season"));
             Assert.That(costs.Note, Does.Contain("Food processing plant ").And.Contain("The town pays the inspector"), "the plant is listed with its estimate");
             foreach (LineVm l in new[] { saves, costs }) WhyTests.AssertWords(l.Label, WhyView.Build(ctx, l.WhyKey, l.WhyId));
-            Assert.That(vm.Lines.Count(l => l.WhyKey == "policy"), Is.EqualTo(6));
+            Assert.That(vm.Lines.Count(l => l.WhyKey == "policy"), Is.EqualTo(7));
         }
 
         // Screen 8: the compliance line on the plant's books, once it has been charged.

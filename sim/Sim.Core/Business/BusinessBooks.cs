@@ -266,6 +266,15 @@ namespace Sim.Core.Business
                 }
             }
 
+            long herd = l.Balance(Account.Livestock);
+            if (herd > 0) // a dairy farm's animals: at their sell share to the market, at book to a buyer (spec 043 §3.5)
+            {
+                long got = sale == null ? Money.RoundToCoin(Money.MulRate(herd, sim.Config.Game.Livestock.Animals[b.Dairy.Sheds[0]].SellShare)) : herd;
+                var parts = new List<Posting> { new Posting(Account.Cash, got), new Posting(Account.Livestock, -herd) };
+                if (got != herd) parts.Add(new Posting(Account.LossOnAssetSales, herd - got));
+                l.Post(now, sim.Period, "ledger.animalSold", reference, parts.ToArray());
+            }
+
             long building = l.Balance(Account.Buildings), equipment = l.Balance(Account.Equipment), worn = l.Balance(Account.AccumulatedDepreciation);
             long book = building + equipment + worn, proceeds = sale == null ? Money.RoundToCoin(Money.MulRate(book, d.ClosingSaleShare)) : book;
             if (building + equipment > 0)

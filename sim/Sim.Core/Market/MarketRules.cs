@@ -20,6 +20,16 @@ namespace Sim.Core.Market
             return g.Kind == GoodKind.Produce && !g.PriceControlled ? p * sim.State.Market.DailyFactor[good] : p;
         }
 
+        /// <summary>A price with a recession's fall taken back out: what your businesses pay, and what a stall of yours asks (only what you sell falls, ADR 0278).</summary>
+        public static Fixed Uncut(Simulation sim, Fixed price, int good)
+        {
+            if (sim.Config.Game.Market.Goods[good].Kind != GoodKind.Produce || !Town.EventRules.RecessionOn(sim)) return price;
+            return price / (Fixed.One - Town.EventRules.Def(sim).RecessionDef.Cut);
+        }
+
+        /// <summary>The regional price a buyer of yours pays.</summary>
+        public static Fixed BuyRegional(Simulation sim, int good) { return Uncut(sim, RegionalPrice(sim, good), good); }
+
         /// <summary>
         /// What the cart now at the mandi will pay when it is back, at the prices of this moment (the sale itself is made at the price when
         /// it arrives, so this is a close estimate): the loads' value less the commission (the cart's hire was paid at departure). 0 with no trip.
@@ -44,10 +54,10 @@ namespace Sim.Core.Market
         public static Fixed Floor(Simulation sim, int good) { return RegionalPrice(sim, good) - TransportCost(sim, good); }
 
         /// <summary>The import price: P_regional + TransportCost.</summary>
-        public static Fixed Ceiling(Simulation sim, int good) { return RegionalPrice(sim, good) + TransportCost(sim, good); }
+        public static Fixed Ceiling(Simulation sim, int good) { return BuyRegional(sim, good) + TransportCost(sim, good); }
 
         /// <summary>The village dealer's price for an input: its P_regional, delivery included (spec 004 §3.1).</summary>
-        public static Fixed InputPrice(Simulation sim, int good) { return RegionalPrice(sim, good); }
+        public static Fixed InputPrice(Simulation sim, int good) { return BuyRegional(sim, good); }
 
         /// <summary>Value(q, P) for this good's unit size.</summary>
         public static long Value(Simulation sim, int good, long quantity, Fixed price)

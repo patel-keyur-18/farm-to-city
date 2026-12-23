@@ -20,7 +20,7 @@ namespace Sim.View.Views
             if (ev.Id == EventsDef.FireRepair) return FireDamage(ctx, p);
             var s = ctx.Strings;
             WhyVm vm = New(ctx, "why.event.title", EventSheet.Title(ctx, p.Def));
-            Row(vm, ctx, "why.event.came", s.Get(s.Has("event." + ev.Id + ".why." + p.Why) ? "event." + ev.Id + ".why." + p.Why : "event." + ev.Id + ".why.0")); // a code with no sentence of its own reads as the event's general one
+            Row(vm, ctx, "why.event.came", s.Get(s.Has("event." + ev.Id + ".why." + p.Why) ? "event." + ev.Id + ".why." + p.Why : "event." + ev.Id + ".why.0", EventSheet.About(ctx, p, -1))); // a code with no sentence of its own reads as the event's general one
             for (int c = 0; c < ev.Choices.Count; c++)
             {
                 long cost = EventRules.ChoiceCost(sim, p.Def, c, p);

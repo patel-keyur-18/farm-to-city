@@ -118,6 +118,61 @@ namespace Sim.Core.Definitions
         public long EquipmentValue { get; internal set; }
     }
 
+    /// <summary>
+    /// The hardware store's numbers (spec 038 §3.6, ADR 0276): what the district charges as a share of market, the most it hands out a day of each material
+    /// (bricks, cement bags, timber in 0.1 m³, steel in grams), what the villages buy a day (year-0 coins), its price levels (the usual first), how much more price
+    /// counts than at the other shops, and the trader's stars.
+    /// </summary>
+    public sealed class HardwareDef
+    {
+        public Fixed CostShare { get; internal set; }
+        public long[] Daily { get; internal set; }
+        public long VillageDaily { get; internal set; }
+        public IReadOnlyList<Fixed> Presets { get; internal set; }
+        public Fixed PriceWeight { get; internal set; }
+        public Fixed TraderStars { get; internal set; }
+    }
+
+    /// <summary>
+    /// The hotel (spec 043 §3.4, ADR 0284): the travellers who stop a real night, its rates, the nights a room sells a season, the share of rooms sold at the usual
+    /// rate and three stars, how rate and stars shift it, the most it can be, and what a night uses. A crew size's capacity is its rooms.
+    /// </summary>
+    public sealed class HotelDef
+    {
+        public int TravellersPerNight { get; internal set; }
+        public IReadOnlyList<long> Rates { get; internal set; }
+        public int Usual { get; internal set; }
+        public int NightsPerRoom { get; internal set; }
+        public Fixed Occupancy { get; internal set; }
+        public Fixed FullOccupancy { get; internal set; }
+        public IReadOnlyList<Fixed> RateShift { get; internal set; }
+        public Fixed StarShift { get; internal set; }
+        public IReadOnlyList<Fixed> RateStars { get; internal set; }
+        public long SuppliesPerNight { get; internal set; }
+    }
+
+    /// <summary>
+    /// The private clinic (spec 043 §3.2, ADR 0282): the people of capacity it adds, its reach, its fees a visit (the usual one first in <see cref="Usual"/>),
+    /// the share of visits that go private, how each fee shifts it and each star, and what a fee does to its stars.
+    /// </summary>
+    public sealed class ClinicBusinessDef
+    {
+        public int Capacity { get; internal set; }
+        public int Reach { get; internal set; }
+        public IReadOnlyList<long> Fees { get; internal set; }
+        public int Usual { get; internal set; }
+        public Fixed Share { get; internal set; }
+        public IReadOnlyList<Fixed> FeeShift { get; internal set; }
+        public Fixed StarShift { get; internal set; }
+        public IReadOnlyList<Fixed> FeeStars { get; internal set; }
+    }
+
+    /// <summary>The dairy farm (spec 043 §3.5, ADR 0280): how many animals a shed holds. A crew size's capacity is its sheds.</summary>
+    public sealed class DairyFarmDef
+    {
+        public int AnimalsPerShed { get; internal set; }
+    }
+
     /// <summary>A crew (spec 038 §3.1): the wage of a post and the sizes, smallest first.</summary>
     public sealed class CrewDef
     {
@@ -269,6 +324,29 @@ namespace Sim.Core.Definitions
     {
         public string Id { get; internal set; }
         public string NameKey { get; internal set; }
+
+        /// <summary>The hardware store's numbers (spec 038 §3.6), or null.</summary>
+        public HardwareDef Hardware { get; internal set; }
+
+        public bool IsHardware { get { return Hardware != null; } }
+
+        /// <summary>The dairy farm's numbers, or null.</summary>
+        public DairyFarmDef DairyFarm { get; internal set; }
+
+        public bool IsDairyFarm { get { return DairyFarm != null; } }
+
+        /// <summary>The private clinic's numbers, or null. You cannot run it: a doctor does.</summary>
+        public ClinicBusinessDef Clinic { get; internal set; }
+
+        public bool IsClinic { get { return Clinic != null; } }
+
+        /// <summary>The hotel's numbers, or null.</summary>
+        public HotelDef Hotel { get; internal set; }
+
+        public bool IsHotel { get { return Hotel != null; } }
+
+        /// <summary>You can own only one of it: a crewed business grows by enlarging (spec 038 §2) and the hardware store is one (ADR 0276).</summary>
+        public bool OneOnly { get { return Crew != null || IsHardware || IsClinic; } }
 
         /// <summary>The construction firm's numbers (spec 038 §3.4), or null.</summary>
         public FirmDef Firm { get; internal set; }

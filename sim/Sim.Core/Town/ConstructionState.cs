@@ -43,6 +43,9 @@ namespace Sim.Core.Town
         public long Cement { get; internal set; }
         public long Timber { get; internal set; }
 
+        /// <summary>Grams of steel got.</summary>
+        public long Steel { get; internal set; }
+
         /// <summary>The build's hours, fixed at the start by its masons.</summary>
         public int Hours { get; internal set; }
 
@@ -95,6 +98,7 @@ namespace Sim.Core.Town
             if (h.Hashing ? Layout != Sim.Core.Land.HouseLayout.OneFamily : !(h is SaveWriter w && w.Schema < 30)) h.WriteInt((int)Layout); // schema 30
             if (h.Hashing ? ByFirm || ForSale : !(h is SaveWriter w32 && w32.Schema < 32)) { h.WriteBool(ByFirm); h.WriteBool(ForSale); } // schema 32
             if (h.Hashing ? Road != 0 : !(h is SaveWriter w33 && w33.Schema < RoadsState.Schema)) h.WriteInt(Road); // schema 33
+            if (h.Hashing ? Steel != 0 : !(h is SaveWriter w38 && w38.Schema < Business.HardwareState.Schema)) h.WriteLong(Steel); // schema 38
         }
 
         internal static BuildProject ReadFrom(SaveReader r)
@@ -107,6 +111,7 @@ namespace Sim.Core.Town
             if (r.Schema >= 30) p.Layout = (Sim.Core.Land.HouseLayout)r.ReadInt();
             if (r.Schema >= 32) { p.ByFirm = r.ReadBool(); p.ForSale = r.ReadBool(); }
             if (r.Schema >= RoadsState.Schema) p.Road = r.ReadInt();
+            if (r.Schema >= Business.HardwareState.Schema) p.Steel = r.ReadLong();
             return p;
         }
     }

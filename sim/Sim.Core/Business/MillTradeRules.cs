@@ -85,7 +85,7 @@ namespace Sim.Core.Business
 
         private static Fixed BuyPrice(Simulation sim, long businessId, MillTradeDef m, int good)
         {
-            return MarketRules.RegionalPrice(sim, good) * (Fixed.One + m.Commission) * EventRules.CostFactor(sim, EventEffect.Inputs, businessId); // a supplier's strike reaches the mill's grain too
+            return MarketRules.BuyRegional(sim, good) * (Fixed.One + m.Commission) * EventRules.CostFactor(sim, EventEffect.Inputs, businessId); // a supplier's strike reaches the mill's grain too
         }
 
         /// <summary>What your store can give the mill of a grain now: its daily setting, less what a stall holds and a contract needs.</summary>
@@ -127,7 +127,7 @@ namespace Sim.Core.Business
                 area += villagers;
                 bought += q;
                 fees += Money.Value(villagers, l.Fee * index, 1000);
-                grain += MarketRules.Value(sim, l.Input, q, MarketRules.RegionalPrice(sim, l.Input) * (Fixed.One + m.Commission));
+                grain += MarketRules.Value(sim, l.Input, q, MarketRules.BuyRegional(sim, l.Input) * (Fixed.One + m.Commission));
                 power += Money.Value(q + villagers, l.PowerPerKg * index, 1000);
                 foreach (BusinessOutput o in l.Outputs)
                     sales += MarketRules.Value(sim, o.Good, o.Yield.MulRatio(q, 1).RoundToLong(), MarketRules.RegionalPrice(sim, o.Good) * m.WholesaleShare);

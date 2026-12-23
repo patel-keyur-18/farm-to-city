@@ -67,6 +67,9 @@ namespace Sim.Core.Definitions
 
         /// <summary>While the fire station stands open: its upkeep.</summary>
         Fire,
+
+        /// <summary>Once the embankment stands (spec 043 §3.3): its upkeep.</summary>
+        Embankment,
     }
 
     /// <summary>One of the seven departments, in the order they are paid (spec 021 §3.4, spec 022 §3.5).</summary>
@@ -221,9 +224,15 @@ namespace Sim.Core.Definitions
         public Fixed PollutionCompliance { get; }
         public long PollutionInspector { get; }
 
+        /// <summary>Tourism promotion (spec 043 §3.4): its cost a season, the share more travellers and the happiness the centre loses.</summary>
+        public long TourismCost { get; }
+        public Fixed TourismTravellers { get; }
+        public int TourismCrowding { get; }
+
         public PolicyDefs(int maxActive, int reenactAfterSeasons, IReadOnlyList<int> lag, IReadOnlyList<int> department, long mealPerPupil, Fixed mealShare, Fixed mealHealth,
             long subsidyPerAcre, Fixed subsidySupply, Fixed subsidyHangover, int subsidyHangoverSeasons, long grantAmount, Fixed grantWasted, Fixed grantNewcomerChance,
-            Fixed minWageAbove, Fixed minWageNewcomerChance, long inspectorCost, Fixed rentControlCap, long rentOfficerCost, Fixed pollutionCut, Fixed pollutionCompliance, long pollutionInspector)
+            Fixed minWageAbove, Fixed minWageNewcomerChance, long inspectorCost, Fixed rentControlCap, long rentOfficerCost, Fixed pollutionCut, Fixed pollutionCompliance, long pollutionInspector,
+            long tourismCost, Fixed tourismTravellers, int tourismCrowding)
         {
             MaxActive = maxActive; ReenactAfterSeasons = reenactAfterSeasons; Lag = lag; Department = department;
             MealPerPupil = mealPerPupil; MealShare = mealShare; MealHealth = mealHealth;
@@ -231,6 +240,7 @@ namespace Sim.Core.Definitions
             GrantAmount = grantAmount; GrantWasted = grantWasted; GrantNewcomerChance = grantNewcomerChance;
             MinWageAbove = minWageAbove; MinWageNewcomerChance = minWageNewcomerChance; InspectorCost = inspectorCost; RentControlCap = rentControlCap; RentOfficerCost = rentOfficerCost;
             PollutionCut = pollutionCut; PollutionCompliance = pollutionCompliance; PollutionInspector = pollutionInspector;
+            TourismCost = tourismCost; TourismTravellers = tourismTravellers; TourismCrowding = tourismCrowding;
         }
     }
 

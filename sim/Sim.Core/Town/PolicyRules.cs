@@ -121,6 +121,7 @@ namespace Sim.Core.Town
                 case PolicyId.Grant: return Residents(sim) > 0 ? MarketRules.Indexed(sim, d.GrantAmount) : 0;
                 case PolicyId.MinWage: return MarketRules.Indexed(sim, d.InspectorCost);
                 case PolicyId.Pollution: return MarketRules.Indexed(sim, d.PollutionInspector);
+                case PolicyId.Tourism: return MarketRules.Indexed(sim, d.TourismCost);
                 default: return MarketRules.Indexed(sim, d.RentOfficerCost);
             }
         }

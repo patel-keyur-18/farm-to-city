@@ -116,7 +116,7 @@ namespace Sim.Core.Business
         /// <summary>The plan's season, line by line (§3.3), for the plan screen and its *Why?*s.</summary>
         public sealed class Projection
         {
-            public long AreaGrams, OwnGrams, Fees, Sales, Wheat, Power, Repairs, Depreciation, Wage, Rent, Haulage, Interest, Loan, Revenue, Costs, Profit, Cost, CashNeeded;
+            public long AreaGrams, OwnGrams, Fees, Sales, Wheat, Dung, Vet, Power, Repairs, Depreciation, Wage, Rent, Haulage, Interest, Loan, Revenue, Costs, Profit, Cost, CashNeeded;
 
             /// <summary>The costs a season with no work still brings (the kiln's Monsoon: wage, repairs, wear and interest, US-243), or 0.</summary>
             public long Off;
@@ -128,7 +128,11 @@ namespace Sim.Core.Business
         /// </summary>
         public static BusinessPlan Project(Simulation sim, BusinessTypeDef t, bool runYourself, long ownPerDay, Fixed fee, long loan = 0, int pitch = -1, int tile = -1, int size = 0)
         {
-            Projection p = Projected(sim, t, runYourself, ownPerDay, fee, loan, null, pitch, tile, size);
+            return ToPlan(sim, Projected(sim, t, runYourself, ownPerDay, fee, loan, null, pitch, tile, size));
+        }
+
+        private static BusinessPlan ToPlan(Simulation sim, Projection p)
+        {
             return new BusinessPlan
             {
                 Revenue = p.Revenue, Costs = p.Costs, Profit = p.Profit, CashNeeded = p.CashNeeded, MadeAt = sim.State.Clock.SimTime, AreaGrams = p.AreaGrams, OwnGrams = p.OwnGrams,
@@ -165,8 +169,12 @@ namespace Sim.Core.Business
             if (tile < 0 && pitch < 0) tile = PlanTile(sim);
             if (t.IsShop) return ShopRules.Projected(sim, t, runYourself, loan, pitch, tile);
             if (t.IsKiln) return KilnRules.Projected(sim, t, runYourself, loan);
+            if (t.IsHardware) return HardwareRules.Projected(sim, t, runYourself, loan);
             if (t.IsMillTrade) return MillTradeRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsPlant) return PlantRules.Projected(sim, t, runYourself, loan, size);
+            if (t.IsDairyFarm) return DairyFarmRules.Projected(sim, t, runYourself, loan, size);
+            if (t.IsClinic) return PrivateClinicRules.Projected(sim, t, loan);
+            if (t.IsHotel) return HotelRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsFirm) return FirmRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsTruck) return TruckRules.Projected(sim, t, runYourself, loan, size, tile);
             if (t.IsTuition) return TuitionRules.Projected(sim, t, runYourself, loan);
@@ -450,21 +458,19 @@ namespace Sim.Core.Business
 
         // ---- founding (§3.3) ----
 
-        internal static CommandResult Found(Simulation sim, string typeId, int tileId, long capital, bool runYourself, Financing financing = null, int pitch = -1, int size = 0)
+        internal static CommandResult Found(Simulation sim, string typeId, int tileId, long capital, bool runYourself, Financing financing = null, int pitch = -1, int size = 0, int animal = -1)
         {
             BusinessDefs d = Defs(sim);
             int type = d == null ? -1 : d.IndexOfType(typeId);
             if (type < 0) return CommandResult.Reject(RejectReason.UnknownBusiness);
             BusinessTypeDef t = d.Types[type];
             if (!Unlocked(sim, t)) return CommandResult.Reject(RejectReason.EraLocked);
-            if (runYourself && t.Headless) return CommandResult.Reject(RejectReason.InvalidArgument); // it runs on its drivers (spec 039 G10)
+            if (runYourself && (t.Headless || t.IsClinic)) return CommandResult.Reject(RejectReason.InvalidArgument); // it runs on its drivers (spec 039 G10)
             if (runYourself && RunByYouNow(sim) != null) return CommandResult.Reject(RejectReason.AlreadyRunOne); // your day has room for one (spec 030 §3.1)
-            if (t.Crew != null)
-            {
-                if (size < 0 || size >= t.Crew.Sizes.Count) return CommandResult.Reject(RejectReason.InvalidArgument);
+            if (t.Crew != null && (size < 0 || size >= t.Crew.Sizes.Count)) return CommandResult.Reject(RejectReason.InvalidArgument);
+            if (t.OneOnly)
                 foreach (Business other in sim.State.Businesses.Businesses)
                     if (other.Type == type && other.Status != BusinessStatus.Closed) return CommandResult.Reject(RejectReason.AlreadyHaveOne); // you enlarge it instead
-            }
             RejectReason tooMany = ExitRules.Branch(sim, type, out Business first); // spec 028 §3.3: a second of a kind is a branch of the first, up to the most
             if (tooMany != RejectReason.None) return CommandResult.Reject(tooMany);
             if (pitch >= 0)
@@ -483,7 +489,9 @@ namespace Sim.Core.Business
             }
             long loan = financing == null ? 0 : financing.Amount;
             long ownPerDay = DefaultOwnPerDay(sim, t, tileId);
-            BusinessPlan plan = Project(sim, t, runYourself, ownPerDay, t.Fee, loan, pitch, tileId, size);
+            if (t.IsDairyFarm && !DairyFarmRules.MilkAnimal(sim, animal)) return CommandResult.Reject(RejectReason.InvalidArgument);
+            BusinessPlan plan = t.IsDairyFarm ? ToPlan(sim, DairyFarmRules.Projected(sim, t, runYourself, loan, size, animal)) // for the animals chosen
+                : Project(sim, t, runYourself, ownPerDay, t.Fee, loan, pitch, tileId, size);
             int lender = -1;
             if (financing != null)
             {
@@ -509,6 +517,8 @@ namespace Sim.Core.Business
             sim.State.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.InvestmentInBusinesses, capital), new Posting(Account.Cash, -capital));
             b.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.Cash, capital), new Posting(Account.OwnersCapital, -capital));
             if (t.IsFirm) b.Firm = new FirmState();
+            if (t.IsHardware) b.Hardware = new HardwareState();
+            if (t.IsHotel) b.Hotel = new HotelState { Period = sim.Period };
             if (t.IsTruck) b.Trucks = new TruckState { Rate = t.Truck.DefaultRate };
             if (t.IsBus) b.Bus = new BusState { Fare = t.Bus.DefaultFare, Roads = BusRules.DefaultRoads(sim, (int)t.Crew.Sizes[size].Capacity) };
             if (t.Crew != null)
@@ -524,6 +534,12 @@ namespace Sim.Core.Business
             long building = MarketRules.Indexed(sim, t.Crew != null ? t.Crew.Sizes[size].BuildingValue : ShopRules.BuildingValue(t, pitch)), equipment = MarketRules.Indexed(sim, t.Crew != null ? t.Crew.Sizes[size].EquipmentValue : t.EquipmentValue);
             b.Ledger.Post(now, sim.Period, "ledger.businessBuilt", reference,
                 new Posting(Account.Buildings, building), new Posting(Account.Equipment, equipment), new Posting(Account.Cash, -building - equipment));
+            if (t.IsDairyFarm)
+            {
+                b.Dairy = new DairyFarmState();
+                for (int i = 0; i < t.Crew.Sizes[size].Capacity; i++) b.Dairy.Sheds.Add(animal); // each shed arrives full (ADR 0280)
+                BuyAnimals(sim, b, b.Dairy.Sheds.Count * DairyFarmRules.ShedAnimalsCost(sim, t, animal));
+            }
             ShopRules.PayRent(sim, b, sim.Period); // the first season's pitch rent, upfront
             if (pitch < 0)
             {
@@ -535,10 +551,15 @@ namespace Sim.Core.Business
             return CommandResult.Ok;
         }
 
+        private static void BuyAnimals(Simulation sim, Business b, long cost)
+        {
+            b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.animalsBought", "business:" + b.Id, new Posting(Account.Livestock, cost), new Posting(Account.Cash, -cost));
+        }
+
         public const string EnlargeJob = "business.enlarge";
 
         /// <summary>Makes a crewed business larger (spec 038 §3.3): the difference in building and machines, ready after its build hours.</summary>
-        internal static CommandResult Enlarge(Simulation sim, long businessId, int size)
+        internal static CommandResult Enlarge(Simulation sim, long businessId, int size, int animal = -1)
         {
             Business b = sim.State.Businesses?.Find(businessId);
             if (b?.Crewed == null) return CommandResult.Reject(RejectReason.UnknownBusiness);
@@ -547,12 +568,15 @@ namespace Sim.Core.Business
             if (b.Crewed.NextSize >= 0 || size <= b.Crewed.Size || size >= t.Crew.Sizes.Count) return CommandResult.Reject(RejectReason.InvalidArgument);
             CrewSize from = t.Crew.Sizes[b.Crewed.Size], to = t.Crew.Sizes[size];
             long building = MarketRules.Indexed(sim, to.BuildingValue - from.BuildingValue), equipment = MarketRules.Indexed(sim, to.EquipmentValue - from.EquipmentValue);
-            long cost = building + equipment, now = sim.State.Clock.SimTime;
+            if (t.IsDairyFarm && !DairyFarmRules.MilkAnimal(sim, animal)) return CommandResult.Reject(RejectReason.InvalidArgument);
+            long herd = t.IsDairyFarm ? (to.Capacity - from.Capacity) * DairyFarmRules.ShedAnimalsCost(sim, t, animal) : 0;
+            long cost = building + equipment + herd, now = sim.State.Clock.SimTime;
             if (!sim.State.Ledger.CanAfford(cost)) return CommandResult.Reject(RejectReason.InsufficientFunds);
             string reference = "business:" + b.Id;
             sim.State.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.InvestmentInBusinesses, cost), new Posting(Account.Cash, -cost));
             b.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.Cash, cost), new Posting(Account.OwnersCapital, -cost));
-            b.Ledger.Post(now, sim.Period, "ledger.businessBuilt", reference, new Posting(Account.Buildings, building), new Posting(Account.Equipment, equipment), new Posting(Account.Cash, -cost));
+            b.Ledger.Post(now, sim.Period, "ledger.businessBuilt", reference, new Posting(Account.Buildings, building), new Posting(Account.Equipment, equipment), new Posting(Account.Cash, -building - equipment));
+            if (t.IsDairyFarm) { BuyAnimals(sim, b, herd); b.Dairy.NextAnimal = animal; }
             b.Crewed.NextSize = size;
             sim.ScheduleJob(EnlargeJob, b.Id, now + t.BuildHours * Hour);
             return CommandResult.Ok;
@@ -571,6 +595,11 @@ namespace Sim.Core.Business
                 int more = CrewRules.Paid(sim, b) ? CrewRules.Posts(sim, b) : 0;
                 b.Crewed.Size = b.Crewed.NextSize;
                 b.Crewed.NextSize = -1;
+                if (b.Dairy != null)
+                {
+                    while (b.Dairy.Sheds.Count < CrewRules.SizeOf(sim, b).Capacity) b.Dairy.Sheds.Add(b.Dairy.NextAnimal);
+                    b.Dairy.NextAnimal = -1;
+                }
                 if (more == 0) return;
                 // The new posts' wage for what is left of the season, then they are filled at once.
                 long extra = People.PeopleRules.RestOfSeason(sim, (CrewRules.Posts(sim, b) - more) * CrewRules.PostWage(sim, TypeOf(sim, b)));
@@ -681,6 +710,11 @@ namespace Sim.Core.Business
                         MillTradeRules.Settle(sim, b, TypeOf(sim, b));
                         BusinessBooks.Sweep(sim, b);
                     }
+                    if (TypeOf(sim, b).IsHardware && MarketRules.HourOfDay(sim) == TypeOf(sim, b).CloseHour) // 18:00: the villages have bought their day's goods
+                    {
+                        HardwareRules.Villages(sim, b);
+                        BusinessBooks.Sweep(sim, b);
+                    }
                     if (TypeOf(sim, b).IsPlant && MarketRules.HourOfDay(sim) == TypeOf(sim, b).CloseHour) // 19:00: the plant's day settles
                     {
                         PlantRules.Settle(sim, b, TypeOf(sim, b));
@@ -774,12 +808,17 @@ namespace Sim.Core.Business
             int hour = (int)(start % Day / Hour);
             KeepStaffed(sim, b);
             if (hour == t.CloseHour && b.Worker != WorkerKind.None) NightRules.EndOfDay(sim, b, t, start / Day); // spec 028 §3.8: did the day shift keep up with the day's plan?
+            // The hotel's checkout and the clinic's takings run at their hour open or shut, so a shut day shows nothing instead of yesterday's figures.
+            if (t.IsHotel) { if (hour == t.CloseHour - 1) { HotelRules.Day(sim, b, b.OpenToday = OpenAt(sim, b, hour)); BusinessBooks.Sweep(sim, b); } return; }
+            if (t.IsClinic) { if (hour == t.CloseHour - 1) PrivateClinicRules.Day(sim, b, b.OpenToday = OpenAt(sim, b, hour)); return; }
             if (!OpenAt(sim, b, hour)) return;
             b.OpenToday = true;
             bool night = NightRules.Active(sim, b) && NightRules.NightHour(sim, hour);
             Worker hired = night ? NightRules.Of(sim, b) : HiredWorker(sim, b);
             if (!night && hired != null && Overtime(sim, b, hour) && !WorkRules.Pay(sim, hired, WorkRules.OvertimeHour(sim, hired), "ledger.overtime")) return; // past the overdraft: no overtime (a night worker's wage is the whole of it)
             if (ShopRules.Stocked(t) || t.IsMeals) return; // a stall and a kitchen sell in the shops' hour (spec 017 §3.8)
+            if (t.IsDairyFarm) return; // the farm's day is the morning's milking (DairyFarmRules, MilkIn)
+            if (t.IsHardware) return; // the store's sales are the builds' and the villages' (HardwareRules)
             if (t.IsTuition)
             {
                 TuitionRules.Teach(sim, b, hour);
@@ -1212,6 +1251,9 @@ namespace Sim.Core.Business
             var taken = new long[available.Length];
             if (sim.State.Businesses == null) return taken;
             var kinds = sim.Config.Game.Livestock.Animals;
+            // A dairy farm's morning first: its milk goes where your herd's does, after your herd's (ADR 0280).
+            Business farm = sim.State.Businesses.Businesses.Find(x => x.Status == BusinessStatus.Open && x.Dairy != null);
+            long[] farmed = farm == null ? new long[available.Length] : DairyFarmRules.Morning(sim, farm);
             List<Business> order = MilkOrder(sim);
             foreach (Business b in order)
             {
@@ -1224,22 +1266,37 @@ namespace Sim.Core.Business
                     if (good < 0) continue;
                     Spoil(sim, b, good, b.Stock[good]);
                     Fixed price = Livestock.LivestockRules.MilkPrice(sim, k);
-                    long q = System.Math.Min(room, available[k] - taken[k]);
-                    long value = Money.Value(q, price, 1000);
-                    if (q > 0 && value > BusinessBooks.CanSpend(sim, b)) q = Money.QuantityFor(System.Math.Max(0, BusinessBooks.CanSpend(sim, b)), price, 1000); // as far as its cash goes; the co-op takes the rest
-                    if (q <= 0) continue;
-                    value = Money.Value(q, price, 1000);
-                    BusinessBooks.Draw(sim, b, value);
-                    b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.boughtFromFarm", "business:" + b.Id, new Posting(Account.BusinessStock, value), new Posting(Account.Cash, -value));
-                    b.Stock[good] += q;
-                    b.StockCost[good] += value;
-                    SupplyRules.FromYou(sim, b, good, q);
+                    long q = TakeMilk(sim, b, good, price, System.Math.Min(room, available[k] - taken[k]));
                     taken[k] += q;
                     room -= q;
+                    long f = TakeMilk(sim, b, good, price, System.Math.Min(room, farmed[k]));
+                    if (f > 0) { DairyFarmRules.Sell(sim, farm, Money.Value(f, price, 1000)); farm.Dairy.YoursMl += f; }
+                    farmed[k] -= f;
+                    room -= f;
                 }
                 if (!mt.IsPlant && b.BuyFromMarket && room > 0) Neighbours(sim, b, room);
             }
+            if (farm != null)
+            {
+                for (int k = 0; k < kinds.Count; k++) DairyFarmRules.Sell(sim, farm, Money.Value(farmed[k], Livestock.LivestockRules.MilkPrice(sim, k), 1000)); // the rest to the co-op
+                BusinessBooks.Sweep(sim, farm);
+            }
             return taken;
+        }
+
+        // A buyer takes up to ml of a kind's milk at the co-op's price, as far as its cash goes; what it took.
+        private static long TakeMilk(Simulation sim, Business b, int good, Fixed price, long ml)
+        {
+            long value = Money.Value(ml, price, 1000);
+            if (ml > 0 && value > BusinessBooks.CanSpend(sim, b)) ml = Money.QuantityFor(System.Math.Max(0, BusinessBooks.CanSpend(sim, b)), price, 1000);
+            if (ml <= 0) return 0;
+            value = Money.Value(ml, price, 1000);
+            BusinessBooks.Draw(sim, b, value);
+            b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.boughtFromFarm", "business:" + b.Id, new Posting(Account.BusinessStock, value), new Posting(Account.Cash, -value));
+            b.Stock[good] += ml;
+            b.StockCost[good] += value;
+            SupplyRules.FromYou(sim, b, good, ml);
+            return ml;
         }
 
         /// <summary>Your own milk a day the plant takes at the milking (spec 042 §3.1): its milk line's setting while the line is on, millilitres (the line's <c>Own</c>).</summary>

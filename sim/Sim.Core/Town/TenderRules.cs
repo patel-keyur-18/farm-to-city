@@ -132,7 +132,7 @@ namespace Sim.Core.Town
             FirmOffer f = FirmRules.Offer(sim, BuildProject.Town, estimate.MasonDays, true);
             var q = new BuildQuote
             {
-                Kind = estimate.Kind, Units = estimate.Units, Bricks = estimate.Bricks, Cement = estimate.Cement, Timber = estimate.Timber, Materials = estimate.Materials,
+                Kind = estimate.Kind, Units = estimate.Units, Bricks = estimate.Bricks, Cement = estimate.Cement, Timber = estimate.Timber, Steel = estimate.Steel, Materials = estimate.Materials,
                 MasonDays = estimate.MasonDays, MasonPay = r.Price, Firm = true, FirmWhy = FirmWhy.Takes, FirmLeft = f.PoolLeft, Hours = estimate.Kind.HoursPerUnit > 0
                     ? Math.Max((estimate.Kind.Hours + f.Speed - 1) / f.Speed, (estimate.Kind.HoursPerUnit * estimate.Units + f.Speed - 1) / f.Speed) : (estimate.Kind.Hours + f.Speed - 1) / f.Speed,
             };

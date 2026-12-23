@@ -746,8 +746,134 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>A Town with a hardware store that has been open a day (spec 038 §3.6).</summary>
+        public static Simulation Hardware()
+        {
+            Simulation sim = ViewKit.NewGame(landUses: true, options: new SimOptions { DevCommandsEnabled = true });
+            for (int i = 0; i < 4; i++) Ok(sim, new DebugNextEra());
+            SetCash(sim, 5_000_000_00);
+            int tile = -1;
+            foreach (Tile t in sim.State.Land.Tiles)
+            {
+                Parcel p = sim.State.Land.Parcels[t.ParcelId];
+                if (!p.Owned || t.Terrain != Sim.Core.Definitions.Terrain.Farm || sim.State.Farm.CropOn(t.Id) != null) continue;
+                p.InPlan = true;
+                p.Zone = (int)Sim.Core.Town.Zone.Commercial;
+                if (Sim.Core.Business.BusinessRules.Place(sim, t.Id) == RejectReason.None) { tile = t.Id; break; }
+            }
+            Ok(sim, new FoundBusiness(T(sim), "hardware_store", tile, 500_000_00, false));
+            Sim.Core.Business.Business b = sim.State.Businesses.Businesses.Last();
+            Hire(sim);
+            sim.AdvanceTo(b.ReadyAt + 3600);
+            sim.AdvanceTo((T(sim) / 86_400 + 1) * 86_400 + 19 * 3600);
+            sim.DrainEvents();
+            return sim;
+        }
+
+        /// <summary>A Town with the embankment open, a family on the low ground, a flood warned and a recession running (spec 043 §3.3).</summary>
+        public static Simulation Flood()
+        {
+            Simulation sim = Hardware();
+            sim.State.Treasury.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Cash, 1_000_000_00L), new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.GiftsFromFounder, -1_000_000_00L));
+            Ok(sim, new CommissionWorks(T(sim), "embankment"));
+            sim.AdvanceTo(T(sim) + 4 * 86_400 + 3600);
+            sim.State.Township.Events.Effects.Clear();
+            Sim.Core.Town.EventsState s = Sim.Core.Town.EventRules.State(sim);
+            Sim.Core.Town.EventRules.Raise(sim, s, sim.Config.Game.Events.IndexOf("flood"), 0, 0, 0, T(sim), true);
+            Sim.Core.Town.EventRules.Raise(sim, s, sim.Config.Game.Events.IndexOf("recession"), 0, 0, 0, T(sim), true);
+            Sim.Core.Town.EventRules.StartRecession(sim, s, T(sim));
+            return sim;
+        }
+
+        /// <summary>A dairy farm of one shed of cows with its herdsman, after a morning's milking (US-320).</summary>
+        public static Simulation DairyFarm()
+        {
+            Simulation sim = ViewKit.NewGame(landUses: true, options: new SimOptions { DevCommandsEnabled = true });
+            for (int i = 0; i < 4; i++) Ok(sim, new DebugNextEra());
+            SetCash(sim, 50_000_000_00L);
+            int tile = -1;
+            foreach (Tile t in sim.State.Land.Tiles)
+            {
+                Parcel p = sim.State.Land.Parcels[t.ParcelId];
+                if (p.Owned && t.Terrain == Sim.Core.Definitions.Terrain.Farm && sim.State.Farm.CropOn(t.Id) == null && Sim.Core.Business.BusinessRules.Place(sim, t.Id) == RejectReason.None) { tile = t.Id; break; }
+            }
+            int cow = sim.Config.Game.Livestock.Animals.ToList().FindIndex(a => a.Id == "cow");
+            Ok(sim, new FoundBusiness(T(sim), "dairy_farm", tile, 4_000_000_00L, false, animal: cow));
+            Sim.Core.Business.Business b = sim.State.Businesses.Businesses.Last();
+            int steady = sim.Config.Game.People.IndexOfTrait("steady");
+            var head = new Sim.Core.People.Applicant { Id = sim.State.People.NextApplicantId++, Skill = 50, Trait1 = steady, Trait2 = steady, Place = b.Id };
+            Sim.Core.People.HiringRules.HireWorker(sim, head, Sim.Core.People.HiringRules.OfferWage(sim, head, Sim.Core.People.OfferLevel.Asked), 0);
+            sim.AdvanceTo(b.ReadyAt + 2 * 86_400);
+            return sim;
+        }
+
+        /// <summary>A private clinic with its doctor, open a day, beside the public one (US-317).</summary>
+        public static Simulation PrivateClinic()
+        {
+            Simulation sim = ViewKit.NewGame(landUses: true, options: new SimOptions { DevCommandsEnabled = true });
+            for (int i = 0; i < 4; i++) Ok(sim, new DebugNextEra());
+            SetCash(sim, 50_000_000_00L);
+            var clinic = Sim.Core.Town.ClinicRules.State(sim);
+            typeof(Sim.Core.Town.ClinicState).GetProperty("Status").GetSetMethod(true).Invoke(clinic, new object[] { Sim.Core.Town.ClinicStatus.Open });
+            typeof(Sim.Core.Town.ClinicState).GetProperty("Doctor").GetSetMethod(true).Invoke(clinic, new object[] { Sim.Core.Town.DoctorStatus.InPost });
+            int tile = -1;
+            foreach (Tile t in sim.State.Land.Tiles)
+            {
+                Parcel p = sim.State.Land.Parcels[t.ParcelId];
+                if (!p.Owned || t.Terrain != Sim.Core.Definitions.Terrain.Farm || sim.State.Farm.CropOn(t.Id) != null) continue;
+                p.InPlan = true;
+                p.Zone = (int)Sim.Core.Town.Zone.Commercial;
+                if (Sim.Core.Business.BusinessRules.Place(sim, t.Id) == RejectReason.None) { tile = t.Id; break; }
+            }
+            Ok(sim, new FoundBusiness(T(sim), "private_clinic", tile, 1_000_000_00L, false));
+            Sim.Core.Business.Business b = sim.State.Businesses.Businesses.Last();
+            int steady = sim.Config.Game.People.IndexOfTrait("steady");
+            var doctor = new Sim.Core.People.Applicant { Id = sim.State.People.NextApplicantId++, Skill = 50, Trait1 = steady, Trait2 = steady, Place = b.Id };
+            Sim.Core.People.HiringRules.HireWorker(sim, doctor, Sim.Core.People.HiringRules.OfferWage(sim, doctor, Sim.Core.People.OfferLevel.Asked), 0);
+            sim.AdvanceTo(b.ReadyAt + 86_400);
+            return sim;
+        }
+
+        /// <summary>A Town with its main road paved, and a hotel with its head after a night's checkout (US-319).</summary>
+        public static Simulation Hotel(bool paved = true)
+        {
+            Simulation sim = ViewKit.NewGame(landUses: true, options: new SimOptions { DevCommandsEnabled = true });
+            for (int i = 0; i < 4; i++) Ok(sim, new DebugNextEra());
+            SetCash(sim, 50_000_000_00L);
+            Sim.Core.Town.RoadWayRules.Mend(sim);
+            if (paved)
+            {
+                var main = Sim.Core.Town.RoadWayRules.Of(sim, Sim.Core.Town.TravellerRules.MainRoad(sim));
+                typeof(Sim.Core.Town.RoadWayState).GetProperty("Status").GetSetMethod(true).Invoke(main, new object[] { Sim.Core.Town.WayStatus.Paved });
+                typeof(Sim.Core.Town.RoadWayState).GetProperty("Condition").GetSetMethod(true).Invoke(main, new object[] { (int)Sim.Core.Definitions.RoadCondition.Paved });
+            }
+            int tile = -1;
+            foreach (Tile t in sim.State.Land.Tiles)
+            {
+                Parcel p = sim.State.Land.Parcels[t.ParcelId];
+                if (!p.Owned || t.Terrain != Sim.Core.Definitions.Terrain.Farm || sim.State.Farm.CropOn(t.Id) != null) continue;
+                p.InPlan = true;
+                p.Zone = (int)Sim.Core.Town.Zone.Commercial;
+                if (Sim.Core.Business.BusinessRules.Place(sim, t.Id) == RejectReason.None) { tile = t.Id; break; }
+            }
+            Ok(sim, new FoundBusiness(T(sim), "hotel", tile, 4_000_000_00L, false));
+            Sim.Core.Business.Business b = sim.State.Businesses.Businesses.Last();
+            int steady = sim.Config.Game.People.IndexOfTrait("steady");
+            var head = new Sim.Core.People.Applicant { Id = sim.State.People.NextApplicantId++, Skill = 50, Trait1 = steady, Trait2 = steady, Place = b.Id };
+            Sim.Core.People.HiringRules.HireWorker(sim, head, Sim.Core.People.HiringRules.OfferWage(sim, head, Sim.Core.People.OfferLevel.Asked), 0);
+            while (sim.State.Clock.SimTime < b.ReadyAt + 86_400) { sim.State.Township.Events.Effects.Clear(); sim.AdvanceTo(System.Math.Min(b.ReadyAt + 86_400, sim.State.Clock.SimTime + 3600)); }
+            while (sim.State.Clock.SimTime % 86_400 / 3600 != 13) { sim.State.Township.Events.Effects.Clear(); sim.AdvanceTo(sim.State.Clock.SimTime + 3600); }
+            return sim;
+        }
+
         public static IEnumerable<Simulation> All()
         {
+            yield return Hotel();
+            yield return Hotel(paved: false);
+            yield return PrivateClinic();
+            yield return DairyFarm();
+            yield return Flood();
+            yield return Hardware();
             yield return Firm();
             yield return Plant();
             yield return Tenders();

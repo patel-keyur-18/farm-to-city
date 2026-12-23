@@ -34,7 +34,8 @@ namespace Sim.View.Views
             vm.Lines.Add(LineVm.Header(s.Get("exit.section")));
             vm.Lines.Add(new LineVm(s.Get("exit.worth"), ctx.Fmt.Coins(w.Value), "businessWorth", b.Id) { Icon = "coin", Note = b.Listed ? s.Get("exit.listedNote") : Basis(ctx, w) });
             OwnerSheet.AddSettings(ctx, vm, b);
-            vm.Lines.Add(new LineVm(s.Get("exit.sellRow"), s.Get("exit.sellRowWhy")) { Icon = "coin", Action = ActionVm.Open("sellExpand", s.Get("exit.sell"), new SheetRequest(Kind, b.Id)) });
+            bool only = Sim.Core.Business.BusinessRules.TypeOf(ctx.Sim, b).OneOnly; // no second one to open: it can only be sold
+            vm.Lines.Add(new LineVm(s.Get(only ? "exit.sellOnly" : "exit.sellRow"), s.Get(only ? "exit.sellOnlyWhy" : "exit.sellRowWhy")) { Icon = "coin", Action = ActionVm.Open("sellExpand", s.Get(only ? "exit.sellOnly" : "exit.sell"), new SheetRequest(Kind, b.Id)) });
         }
 
         public static SheetVm Build(ViewContext ctx, long id)
@@ -46,7 +47,7 @@ namespace Sim.View.Views
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
             ExitDef d = ExitRules.Defs(sim);
             Worth w = ExitRules.Valuation(sim, b);
-            var vm = new SheetVm { Icon = t.Id, Title = s.Get("exit.title"), Subtitle = BusinessWords.Name(ctx, t) };
+            var vm = new SheetVm { Icon = t.Id, Title = s.Get(t.OneOnly ? "exit.sellOnly" : "exit.title"), Subtitle = BusinessWords.Name(ctx, t) };
             vm.Lines.Add(LineVm.Header(s.Get("exit.worthHeader")));
             vm.Lines.Add(new LineVm(s.Get("exit.worth"), ctx.Fmt.Coins(w.Value), "businessWorth", id) { Icon = "coin", Note = Basis(ctx, w) });
             vm.Lines.Add(new LineVm(s.Get("exit.holds"), ctx.Fmt.Coins(w.Book), "businessHolds", id) { Icon = "coin", Note = s.Get("exit.holdsNote") });
@@ -73,6 +74,7 @@ namespace Sim.View.Views
                 rush.Action = ActionVm.Checked(ctx, "rush", s.Get("exit.rushButton"), null, ActionKind.Secondary, at => new ListBusiness(at, idc, true));
                 vm.Lines.Add(rush);
             }
+            if (t.OneOnly) return vm; // no second one to open (you enlarge it)
             vm.Lines.Add(LineVm.Header(s.Get("exit.branchHeader")));
             int branches = ExitRules.Branches(sim, b.Type);
             RejectReason full = branches >= d.MaxBranches ? RejectReason.TooManyBranches : RejectReason.None;

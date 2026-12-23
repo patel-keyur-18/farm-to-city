@@ -98,13 +98,15 @@ namespace Sim.Core.Business
         /// </summary>
         public static long DemandPerDay(Simulation sim, ShopKind kind, int good, ShopGroup g)
         {
-            if (kind == ShopKind.Meals) return MealsRules.PerDay(sim, g); // from the households' leisure (spec 028 §3.7)
+            // Highway travellers eat one meal and drink one tea, shared as townspeople are (spec 043 §3.4, ADR 0284).
+            long stopping = g == ShopGroup.Village && (kind == ShopKind.Meals || kind == ShopKind.Chai) ? Town.TravellerRules.PerGameDay(sim) : 0;
+            if (kind == ShopKind.Meals) return MealsRules.PerDay(sim, g) + stopping; // from the households' leisure (spec 028 §3.7)
             ShopKindDef k = Defs(sim).Kind(kind);
             bool product = kind == ShopKind.Veg && IsProduct(sim, good);
             Fixed people = Fixed.FromInt(PeopleIn(sim, g, product)) * k.AdultShare * sim.Config.Game.Population.RealDaysPerGameDay;
             switch (kind)
             {
-                case ShopKind.Chai: return (k.PerPerson * people).RoundToLong();
+                case ShopKind.Chai: return (k.PerPerson * people).RoundToLong() + stopping;
                 case ShopKind.Sweets: return (k.PerPerson * people).MulRatio(1000, k.References.Count).RoundToLong();
                 case ShopKind.Grocery: return (k.PerPerson * GroceryShare(sim, good) * people).MulRatio(1000, 1).RoundToLong(); // the staples' shares of a person's groceries (§3.10)
                 default: return ((product ? ProductKg(sim, good) : k.PerPerson * VegShare(sim, good)) * people).MulRatio(1000, 1).RoundToLong();
@@ -136,8 +138,8 @@ namespace Sim.Core.Business
             if (kind == ShopKind.Meals) return MealsRules.Average(sim, MealsRules.Type(sim).Meals);
             if (kind == ShopKind.Sweets)
                 foreach (KeyValuePair<int, Fixed> kv in d.Kind(kind).References) if (kv.Key == good) return kv.Value * index;
-            if (kind == ShopKind.Veg && VegShare(sim, good) > Fixed.Zero) return sim.State.Market.Price[good] * d.RetailMarkup;
-            return MarketRules.Floor(sim, good) * d.RetailMarkup;
+            if (kind == ShopKind.Veg && VegShare(sim, good) > Fixed.Zero) return MarketRules.Uncut(sim, sim.State.Market.Price[good], good) * d.RetailMarkup; // in a recession shoppers buy less; your price holds
+            return (MarketRules.BuyRegional(sim, good) - MarketRules.TransportCost(sim, good)) * d.RetailMarkup;
         }
 
         /// <summary>A shop's price for a good: the reference × its price setting.</summary>
@@ -271,8 +273,8 @@ namespace Sim.Core.Business
 
         public static int RivalQuality(Simulation sim, Rival r) { return r.Newcomer ? Defs(sim).NewcomerQuality : Defs(sim).Rivals[r.Def].Quality; }
 
-        /// <summary>A rival's customers a real hour (cups or grams), 0 for no limit: a newcomer's cart serves whoever comes.</summary>
-        public static long RivalCapacity(Simulation sim, Rival r) { return r.Newcomer ? 0 : Defs(sim).Rivals[r.Def].CapacityPerHour; }
+        /// <summary>A rival's customers a real hour (cups or grams), 0 for no limit: a newcomer's tea or vegetable cart serves whoever comes, its food cart so many meals (ADR 0284).</summary>
+        public static long RivalCapacity(Simulation sim, Rival r) { return !r.Newcomer ? Defs(sim).Rivals[r.Def].CapacityPerHour : r.Kind == ShopKind.Meals ? Defs(sim).NewcomerMealsPerHour : 0; }
 
         /// <summary>Metres from a group to a rival: a newcomer on a pitch stands in the square, its cart <c>cartMetres</c> beyond it.</summary>
         public static int RivalMetres(Simulation sim, Rival r, ShopGroup g)
@@ -659,7 +661,7 @@ namespace Sim.Core.Business
         // ---- quality and stars (§3.5, ADR 0092) ----
 
         /// <summary>Whether a business earns stars: the shops and the mill (the bakery and dairy sell at the morning round, chosen by nobody).</summary>
-        public static bool Rated(BusinessTypeDef t) { return !t.IsKiln && !t.IsTuition && (t.IsShop || !t.ByRecipe); }
+        public static bool Rated(BusinessTypeDef t) { return !t.IsKiln && !t.IsTuition && !t.IsDairyFarm && !t.IsClinic && !t.IsHotel && (t.IsShop || !t.ByRecipe); }
 
         /// <summary>Whether it keeps nothing overnight: good quality at the vegetable stall and the sweet shop.</summary>
         public static bool Fresh(BusinessTypeDef t, Business b) { return b.Quality == 2 && t.GoodFresh; }
@@ -667,7 +669,8 @@ namespace Sim.Core.Business
         /// <summary>Its price as a share of the reference: a shop's setting, the mill's fee over the chakki's.</summary>
         public static Fixed PriceShare(Simulation sim, Business b)
         {
-            if (BusinessRules.TypeOf(sim, b).IsShop) return b.PriceFactor;
+            BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
+            if (t.IsShop || t.IsHardware) return b.PriceFactor;
             Fixed chakki = BusinessRules.Defs(sim).NextVillageFee;
             return chakki == Fixed.Zero ? Fixed.One : b.Fee / chakki;
         }
@@ -775,7 +778,7 @@ namespace Sim.Core.Business
                     continue;
                 }
                 need -= produce ? FromStore(sim, b, g, need) : FromYours(sim, b, g, need, took);
-                if (need > 0 && b.BuyFromMarket) FromMarket(sim, b, g, need, produce ? sim.State.Market.Price[g] : MarketRules.Ceiling(sim, g)); // the mandi's produce, else the import price
+                if (need > 0 && b.BuyFromMarket) FromMarket(sim, b, g, need, produce ? MarketRules.Uncut(sim, sim.State.Market.Price[g], g) : MarketRules.Ceiling(sim, g)); // the mandi's produce, else the import price
             }
             BusinessBooks.Sweep(sim, b);
             b.StockedDay = sim.State.Clock.SimTime / Day;
@@ -1104,7 +1107,7 @@ namespace Sim.Core.Business
                 {
                     // Your store's produce at the trader's price, the rest bought at the local market's (ADR 0093).
                     long held = System.Math.Min(q, System.Math.Max(0, sim.State.Market.Stock[good] - sim.State.Market.Offered[good]));
-                    inputs += MarketRules.Value(sim, good, held, MarketRules.Floor(sim, good)) + MarketRules.Value(sim, good, q - held, sim.State.Market.Price[good]);
+                    inputs += MarketRules.Value(sim, good, held, MarketRules.Floor(sim, good)) + MarketRules.Value(sim, good, q - held, MarketRules.Uncut(sim, sim.State.Market.Price[good], good));
                 }
                 else inputs += MarketRules.Value(sim, good, q, MarketRules.Floor(sim, good));
             }

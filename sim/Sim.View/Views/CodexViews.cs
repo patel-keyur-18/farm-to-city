@@ -220,6 +220,8 @@ namespace Sim.View.Views
                     if (!(e is PupilFinishedSecondary) || !SecondarySchoolRules.On(sim)) return null;
                     long day = HouseholdRules.OutsideDayPay(sim), literate = day + Money.MulRate(day, SchoolRules.Def(sim).LiteratePremium);
                     return new[] { (long)SecondarySchoolRules.Def(sim).Years, Money.MulRate(literate, SecondarySchoolRules.Def(sim).OutsideBoost) };
+                case "riverFlood": // the first flood: who and what it reached
+                    return e is FloodStruck fs ? new[] { (long)fs.Families, (long)fs.Fields } : null;
                 case "policeFire": // the first station opened: its staff and the town's upkeep (spec 043 §3.1)
                     return e is StationOpened so && StationRules.On(sim) ? new[] { (long)StationRules.Def(sim, so.Station).Staff, StationRules.Upkeep(sim, so.Station) } : null;
                 case "riverDownstream": // the river first turned murky or foul: its quality and where it is heading (spec 042 §3.6)

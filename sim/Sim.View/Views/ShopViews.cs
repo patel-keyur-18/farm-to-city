@@ -92,6 +92,13 @@ namespace Sim.View.Views
         /// <summary>Stars to one decimal: "2.5 stars".</summary>
         public static string Stars(ViewContext ctx, Fixed stars) { return ctx.Strings.Get("shop.stars", "n", ctx.Fmt.Decimal1(stars)); }
 
+        /// <summary>A step in stars, its sign dropped: "half a star" or "0.3 stars".</summary>
+        public static string StarStep(ViewContext ctx, Fixed stars)
+        {
+            Fixed v = stars < Fixed.Zero ? Fixed.Zero - stars : stars;
+            return v == Fixed.FromRatio(1, 2) ? ctx.Strings.Get("shop.halfStar") : Stars(ctx, v);
+        }
+
         public static string Quality(ViewContext ctx, int quality, bool capital = false)
         {
             string q = ctx.Strings.Get(quality >= 2 ? "shop.qualityGood" : "shop.qualityStandard");

@@ -161,9 +161,9 @@ namespace Sim.View.Views
             Row(vm, ctx, "why.policy.cost", PolicySheet.CostText(ctx, p, PolicyRules.Cost(sim, p)));
             Row(vm, ctx, "why.policy.how", s.Get("policy." + key + ".how", "n", ctx.Fmt.Integer(HowMany(sim, p))));
             Row(vm, ctx, "why.policy.lag", s.Plural("why.policy.lagValue", sim.Config.Game.Treasury.Policies.Lag[(int)id] + 1));
-            Row(vm, ctx, "why.policy.helps", s.Get("policy." + key + ".helps"));
-            Row(vm, ctx, "why.policy.costs", s.Get("policy." + key + ".costs"));
-            Text(vm, ctx, "policy." + key + ".why");
+            Row(vm, ctx, "why.policy.helps", s.Get("policy." + key + ".helps", PolicySheet.Figures(ctx)));
+            Row(vm, ctx, "why.policy.costs", s.Get("policy." + key + ".costs", PolicySheet.Figures(ctx)));
+            Text(vm, ctx, "policy." + key + ".why", PolicySheet.Figures(ctx));
             return vm;
         }
 

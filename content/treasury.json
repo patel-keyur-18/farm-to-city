@@ -32,7 +32,8 @@
     "grant": { "lag": 1, "department": "policies", "amount": 10000, "wasted": 0.40, "newcomerChance": 1.5 },
     "minWage": { "lag": 0, "department": "office", "above": 0.10, "newcomerChance": 0.8, "inspector": 2000 },
     "rentControl": { "lag": 0, "department": "office", "cap": 0.03, "officer": 1000 },
-    "pollutionLimits": { "lag": 1, "department": "policies", "cut": 0.5, "compliance": 0.05, "inspector": 2000 }
+    "pollutionLimits": { "lag": 1, "department": "policies", "cut": 0.5, "compliance": 0.05, "inspector": 2000 },
+    "tourism": { "lag": 1, "department": "policies", "cost": 8000, "travellers": 0.6, "crowding": 2 }
   },
   "lines": [
     { "id": "clerk", "department": "office", "kind": "wage", "amount": "clerkWage", "requires": "treasury" },
@@ -66,6 +67,7 @@
     { "id": "collection", "department": "utilities", "kind": "upkeep", "amount": 6000, "requires": "utility", "utility": "collection" },
     { "id": "police", "department": "safety", "kind": "upkeep", "amount": 6000, "requires": "police" },
     { "id": "fire", "department": "safety", "kind": "upkeep", "amount": 5000, "requires": "fire" },
+    { "id": "embankment", "department": "utilities", "kind": "upkeep", "amount": 3000, "requires": "embankment" },
     { "id": "treatment", "department": "utilities", "kind": "upkeep", "amount": 5000, "requires": "utility", "utility": "treatment" },
     { "id": "sewage", "department": "utilities", "kind": "upkeep", "amount": 4000, "requires": "utility", "utility": "sewage" }
   ],
@@ -92,6 +94,7 @@
     { "id": "secondary_school", "cost": 96000, "lifeSeasons": 100 },
     { "id": "police_station", "cost": 160000, "lifeSeasons": 100 },
     { "id": "fire_station", "cost": 120000, "lifeSeasons": 100 },
+    { "id": "embankment", "cost": 200000, "lifeSeasons": 100 },
     { "id": "water_treatment", "cost": 300000, "lifeSeasons": 100 },
     { "id": "sewage_plant", "cost": 240000, "lifeSeasons": 100 },
     { "id": "highway_junction", "cost": 360000, "lifeSeasons": 100 },

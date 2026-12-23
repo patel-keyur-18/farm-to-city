@@ -147,6 +147,9 @@ namespace Sim.Core.Definitions
         public Fixed NewcomerStars { get; internal set; }
         public int NewcomerQuality { get; internal set; }
 
+        /// <summary>Meals an hour a newcomer's food cart can cook (ADR 0284); its tea and vegetable carts have no limit.</summary>
+        public int NewcomerMealsPerHour { get; internal set; }
+
         /// <summary>The acre whose verge the cart stands on (drawn there), and its distance from the square that customers count.</summary>
         public int CartTile { get; internal set; }
         public int CartMetres { get; internal set; }

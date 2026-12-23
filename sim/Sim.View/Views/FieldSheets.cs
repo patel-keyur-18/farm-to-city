@@ -28,6 +28,7 @@ namespace Sim.View.Views
             switch (tile.Terrain)
             {
                 case Terrain.Village: return Place(ctx, tile);
+                case Terrain.Bank when Sim.Core.Town.FloodRules.On(sim) && Sim.Core.Town.TownshipRules.TownReached(sim) && tile.Id == Sim.Core.Town.FloodRules.Embankment(sim).Tile: return Place(ctx, tile); // the embankment's plot (spec 043 §3.3)
                 case Terrain.Road: case Terrain.Commons: case Terrain.Bank: case Terrain.River: case Terrain.Scrub: case Terrain.Lane: case Terrain.Highway: case Terrain.Forest: return VillageLand(ctx, tile);
                 case Terrain.Estate: // your business on a plot opens itself; else the estate's list once the district opens it (spec 036 §3.5)
                     if (Sim.Core.Business.BusinessRules.On(sim, tileId) is Sim.Core.Business.Business works) return BusinessSheet.Build(ctx, works.Id);
@@ -202,6 +203,7 @@ namespace Sim.View.Views
             if (kind == "school_plot") SchoolSheet.Fill(ctx, vm); // spec 018 §7
             if (kind == "spare_plot") SecondarySheet.Fill(ctx, vm); // spec 036 §3.6, US-313
             if (StationSheet.OfPlot(kind) >= 0) StationSheet.Fill(ctx, vm, StationSheet.OfPlot(kind)); // spec 043 §3.1, US-314
+            if (kind == "embankment_plot") EmbankmentSheet.Fill(ctx, vm); // spec 043 §3.3, US-318
             if (kind == "council_hall") { Mayor.HallRow(ctx, vm); RoadSheet.Fill(ctx, vm); RoadWayViews.HallSection(ctx, vm); HighwaySheet.HallSection(ctx, vm); RivalSheet.HallSection(ctx, vm); } // spec 023 §3.3, spec 039
             if (kind == "clinic_plot") ClinicSheet.Fill(ctx, vm); // spec 023 §3.1, US-148
             if (kind == "quarters_plot") ClinicSheet.FillQuarters(ctx, vm);

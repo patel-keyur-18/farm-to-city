@@ -21,12 +21,19 @@ namespace Sim.Core.Town
         public long Cement { get; internal set; }
         public long Timber { get; internal set; }
 
+        /// <summary>Grams of steel.</summary>
+        public long Steel { get; internal set; }
+
         /// <summary>The materials at today's trader's prices (1/100 coin).</summary>
         public long Materials { get; internal set; }
 
         /// <summary>Of the bricks, those your kiln gives at what they cost it (your own build only), and what that is (1/100 coin; part of <see cref="Materials"/>).</summary>
         public long KilnBricks { get; internal set; }
         public long KilnCost { get; internal set; }
+
+        /// <summary>Your hardware store's share of this build, by good, and what it costs you (part of <see cref="Materials"/>), at the start (ADR 0276 G18).</summary>
+        public long[] Store { get; internal set; } = new long[4];
+        public long StoreCost { get; internal set; }
         public int MasonDays { get; internal set; }
 
         /// <summary>The masons' part: at 1,000 a mason-day, or the district's gang at one and a half times.</summary>
@@ -156,13 +163,25 @@ namespace Sim.Core.Town
         {
             ConstructionDef d = Def(sim);
             BuildKindDef k = d.Kind(kindId);
-            var q = new BuildQuote { Kind = k, Units = units, Bricks = k.Bricks * units, Cement = k.Cement * units, Timber = k.Timber * units, MasonDays = k.MasonDays * units };
+            var q = new BuildQuote { Kind = k, Units = units, Bricks = k.Bricks * units, Cement = k.Cement * units, Timber = k.Timber * units, Steel = k.Steel * units, MasonDays = k.MasonDays * units };
             if (owner == BuildProject.Yours && sim.State.Businesses != null)
             {
                 q.KilnBricks = Math.Min(q.Bricks, KilnRules.Yards(sim)); // your own kiln's bricks first, at what they cost it (US-243)
                 q.KilnCost = KilnRules.CostOf(sim, q.KilnBricks);
             }
-            q.Materials = MarketRules.Indexed(sim, (q.Bricks - q.KilnBricks) * d.BrickPrice + q.Cement * d.CementPrice + q.Timber * d.TimberPrice) + q.KilnCost;
+            long[] rest = { q.Bricks - q.KilnBricks, q.Cement, q.Timber, q.Steel };
+            if (owner == BuildProject.Yours)
+            {
+                long stored = 0;
+                for (int g = 0; g < Goods; g++)
+                {
+                    q.Store[g] = Math.Min(rest[g], Sim.Core.Business.HardwareRules.Left(sim, g));
+                    rest[g] -= q.Store[g];
+                    stored += Value(d, g, q.Store[g]);
+                }
+                if (stored > 0) q.StoreCost = Sim.Core.Business.HardwareRules.Cost(sim, MarketRules.Indexed(sim, stored));
+            }
+            q.Materials = MarketRules.Indexed(sim, Value(d, 0, rest[0]) + Value(d, 1, rest[1]) + Value(d, 2, rest[2]) + Value(d, 3, rest[3])) + q.KilnCost + q.StoreCost;
             if (firm && sim.State.Businesses != null)
             {
                 Sim.Core.Business.FirmOffer offer = Sim.Core.Business.FirmRules.Offer(sim, owner, q.MasonDays);
@@ -191,6 +210,16 @@ namespace Sim.Core.Town
             return q;
         }
 
+        // ---- goods: 0 bricks, 1 cement, 2 timber, 3 steel ----
+
+        public const int Goods = 4;
+
+        /// <summary>What <paramref name="qty"/> of a good costs at the base index (steel is in grams and priced a kilogram).</summary>
+        public static long Value(ConstructionDef d, int good, long qty)
+        {
+            return good == 0 ? qty * d.BrickPrice : good == 1 ? qty * d.CementPrice : good == 2 ? qty * d.TimberPrice : qty * d.SteelPrice / 1000;
+        }
+
         // ---- the trader's day ----
 
         private static long DayOf(Simulation sim)
@@ -205,7 +234,7 @@ namespace Sim.Core.Town
             long day = DayOf(sim);
             if (s.StockDay == day) return;
             s.StockDay = day;
-            s.TakenBricks = s.TakenCement = s.TakenTimber = 0;
+            s.TakenBricks = s.TakenCement = s.TakenTimber = s.TakenSteel = 0;
         }
 
         /// <summary>The trader's day (from his hour): the key his stock and your kiln's sales to him are kept by.</summary>
@@ -225,28 +254,29 @@ namespace Sim.Core.Town
             s.KilnDay = DayOf(sim);
         }
 
-        /// <summary>What the trader still sells today of a good (0 bricks, 1 cement, 2 timber).</summary>
+        /// <summary>What the trader still sells today of a good (0 bricks, 1 cement, 2 timber, 3 steel).</summary>
         public static long Left(Simulation sim, int good)
         {
             ConstructionDef d = Def(sim);
             TownshipState s = sim.State.Township;
             bool today = s.StockDay == DayOf(sim); // read only: a sheet asks too, and what was taken on an earlier day no longer counts
-            return good == 0 ? d.DailyBricks + KilnToday(sim) - (today ? s.TakenBricks : 0) : good == 1 ? d.DailyCement - (today ? s.TakenCement : 0) : d.DailyTimber - (today ? s.TakenTimber : 0);
+            return good == 0 ? d.DailyBricks + KilnToday(sim) - (today ? s.TakenBricks : 0) : good == 1 ? d.DailyCement - (today ? s.TakenCement : 0)
+                : good == 2 ? d.DailyTimber - (today ? s.TakenTimber : 0) : d.DailySteel - (today ? s.TakenSteel : 0);
         }
 
         public static long Limit(Simulation sim, int good)
         {
             ConstructionDef d = Def(sim);
-            return good == 0 ? d.DailyBricks + KilnToday(sim) : good == 1 ? d.DailyCement : d.DailyTimber;
+            return good == 0 ? d.DailyBricks + KilnToday(sim) : good == 1 ? d.DailyCement : good == 2 ? d.DailyTimber : d.DailySteel;
         }
 
         public static long Need(Simulation sim, BuildProject p, int good)
         {
             BuildKindDef k = Def(sim).Kind(p.Kind);
-            return (good == 0 ? k.Bricks : good == 1 ? k.Cement : k.Timber) * p.Units;
+            return (good == 0 ? k.Bricks : good == 1 ? k.Cement : good == 2 ? k.Timber : k.Steel) * p.Units;
         }
 
-        public static long Got(BuildProject p, int good) { return good == 0 ? p.Bricks : good == 1 ? p.Cement : p.Timber; }
+        public static long Got(BuildProject p, int good) { return good == 0 ? p.Bricks : good == 1 ? p.Cement : good == 2 ? p.Timber : p.Steel; }
 
         /// <summary>Seconds until the trader's stock fills again.</summary>
         public static long SecondsToRestock(Simulation sim)
@@ -277,10 +307,16 @@ namespace Sim.Core.Town
             };
             s.Projects.Add(p);
             if (q.Firm && !q.Served) Sim.Core.Business.FirmRules.Serve(sim, p, q);
-            if (q.KilnBricks > 0) // the bricks come from your yard now, and your kiln is paid what they cost it
+            if (q.KilnBricks > 0) // the bricks come from your yard now, and your kiln is paid what they cost it; before your store takes the yard's leftovers
             {
                 KilnRules.TakeForBuild(sim, q.KilnBricks);
                 p.Bricks += q.KilnBricks;
+                Sim.Core.Business.HardwareRules.KilnTaken(sim);
+            }
+            if (owner == BuildProject.Yours && q.StoreCost > 0) // your store's goods come now, at its cost (ADR 0276 G18)
+            {
+                Sim.Core.Business.HardwareRules.SellToYou(sim, q.Store);
+                for (int g = 0; g < Goods; g++) Add(p, g, q.Store[g]);
             }
             sim.Emit(new BuildStarted(sim.State.Clock.SimTime, p.Id, kindId, owner, tile));
             Draw(sim);
@@ -294,16 +330,19 @@ namespace Sim.Core.Town
             TownshipState s = sim.State.Township;
             foreach (BuildProject p in Queue(sim))
             {
-                for (int g = 0; g < 3; g++)
+                for (int g = 0; g < Goods; g++)
                 {
-                    long take = Math.Min(Need(sim, p, g) - Got(p, g), Left(sim, g));
+                    long need = Need(sim, p, g) - Got(p, g);
+                    if (need <= 0) continue;
+                    long take = p.Owner == BuildProject.Builders ? FromStoreThenTrader(sim, p, g, need) : Math.Min(need, Left(sim, g));
                     if (take <= 0) continue;
-                    if (g == 0) { p.Bricks += take; s.TakenBricks += take; }
-                    else if (g == 1) { p.Cement += take; s.TakenCement += take; }
-                    else { p.Timber += take; s.TakenTimber += take; }
+                    Add(p, g, take);
+                    if (g == 0) s.TakenBricks += take;
+                    else if (g == 1) s.TakenCement += take;
+                    else if (g == 2) s.TakenTimber += take;
+                    else s.TakenSteel += take;
                 }
-                int missing = -1;
-                for (int g = 2; g >= 0; g--) if (Got(p, g) < Need(sim, p, g)) missing = g;
+                int missing = Missing(sim, p);
                 if (missing < 0) { Begin(sim, p); continue; }
                 if (!p.Alerted && p.Owner != BuildProject.Builders)
                 {
@@ -311,6 +350,34 @@ namespace Sim.Core.Town
                     sim.Emit(new BuildHeld(sim.State.Clock.SimTime, p.Id, p.Kind, p.Owner, p.Tile, missing));
                 }
             }
+        }
+
+        /// <summary>
+        /// A builders' draw (ADR 0276 G19): your store's share of it by price and stars, the rest from the trader; either covers what the other is short of.
+        /// Returns what the trader gives; the store's part is added to the project here.
+        /// </summary>
+        private static long FromStoreThenTrader(Simulation sim, BuildProject p, int good, long need)
+        {
+            long trader = Math.Max(0, Left(sim, good)), store = Sim.Core.Business.HardwareRules.Left(sim, good);
+            if (store <= 0) return Math.Min(need, trader);
+            long want = Math.Min(need, trader + store);
+            long mine = Sim.Core.Business.HardwareRules.Share(sim, Sim.Core.Business.HardwareRules.Working(sim)).MulRatio(want, 1).FloorToLong();
+            long fromStore = Math.Min(mine, store), fromTrader = Math.Min(want - fromStore, trader);
+            fromStore = Math.Min(store, want - fromTrader);
+            if (fromStore > 0)
+            {
+                Sim.Core.Business.HardwareRules.SellToBuilders(sim, good, fromStore, mine);
+                Add(p, good, fromStore);
+            }
+            return fromTrader;
+        }
+
+        private static void Add(BuildProject p, int good, long qty)
+        {
+            if (good == 0) p.Bricks += qty;
+            else if (good == 1) p.Cement += qty;
+            else if (good == 2) p.Timber += qty;
+            else p.Steel += qty;
         }
 
         private static void Begin(Simulation sim, BuildProject p)
@@ -341,7 +408,7 @@ namespace Sim.Core.Town
             long t = sim.State.Clock.SimTime;
             if (p.Working) return Math.Max(0, p.ReadyAt - t);
             long start = 0;
-            for (int g = 0; g < 3; g++)
+            for (int g = 0; g < Goods; g++)
             {
                 long remaining = Need(sim, p, g) - Got(p, g);
                 if (remaining <= 0) continue;
@@ -358,10 +425,10 @@ namespace Sim.Core.Town
             return start + p.Hours * 3600L;
         }
 
-        /// <summary>The good a waiting build still lacks first (0 bricks, 1 cement, 2 timber), or −1.</summary>
+        /// <summary>The good a waiting build still lacks first (0 bricks, 1 cement, 2 timber, 3 steel), or −1.</summary>
         public static int Missing(Simulation sim, BuildProject p)
         {
-            for (int g = 0; g < 3; g++) if (Got(p, g) < Need(sim, p, g)) return g;
+            for (int g = 0; g < Goods; g++) if (Got(p, g) < Need(sim, p, g)) return g;
             return -1;
         }
 

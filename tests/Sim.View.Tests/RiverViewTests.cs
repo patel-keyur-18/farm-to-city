@@ -59,6 +59,7 @@ namespace Sim.View.Tests
             Build(sim, "water_tower");
             Build(sim, "grid_connection");
             Build(sim, "water_treatment");
+            sim.State.Township.Events.Effects.Clear(); // a flood may have stopped the river plants while these were built (spec 043 §3.3)
             SheetVm open = Plot(sim, UtilityDef.Treatment);
             AssertWhys(sim, open);
             Assert.That(open.Actions.Select(a => a.Id), Is.EqualTo(new[] { "budget" }));

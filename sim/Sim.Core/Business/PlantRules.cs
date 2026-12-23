@@ -64,7 +64,7 @@ namespace Sim.Core.Business
         {
             PlantLine l = t.Plant.Lines[line];
             if (l.Neighbours) return BusinessRules.NeighbourMilkPrice(sim, t);
-            return MarketRules.RegionalPrice(sim, good) * (Fixed.One + t.Plant.Commission) * EventRules.CostFactor(sim, EventEffect.Inputs, businessId);
+            return MarketRules.BuyRegional(sim, good) * (Fixed.One + t.Plant.Commission) * EventRules.CostFactor(sim, EventEffect.Inputs, businessId);
         }
 
         /// <summary>What a kilo of input leaves before wages at today's prices (coins): the output's wholesale price × the yield, less its price and the power.</summary>

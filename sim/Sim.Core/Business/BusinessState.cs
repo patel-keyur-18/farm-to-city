@@ -418,6 +418,17 @@ namespace Sim.Core.Business
         /// <summary>The food plant's lines and day (spec 042 §3.1, schema 36), or null.</summary>
         public PlantState Plant { get; internal set; }
 
+        /// <summary>A hardware store's own state (spec 038 §3.6), or null.</summary>
+        public HardwareState Hardware { get; internal set; }
+
+        /// <summary>A hotel's nights sold, or null.</summary>
+        public HotelState Hotel { get; internal set; }
+        /// <summary>The clinic's fee level from tomorrow, plus one; 0 when none is waiting (spec 043 §3.2, schema 38).</summary>
+        public int NextFee { get; internal set; }
+
+        /// <summary>A dairy farm's sheds and last morning, or null.</summary>
+        public DairyFarmState Dairy { get; internal set; }
+
         /// <summary>The construction firm's pool and season (spec 038 §3.4), or null.</summary>
         public FirmState Firm { get; internal set; }
 
@@ -454,6 +465,9 @@ namespace Sim.Core.Business
             c.Pupils = new List<long>(Pupils);
             c.Crewed = Crewed?.Clone();
             c.Plant = Plant?.Clone();
+            c.Hardware = Hardware?.Clone();
+            c.Dairy = Dairy?.Clone();
+            c.Hotel = Hotel?.Clone();
             c.Firm = Firm?.Clone();
             c.Haul = Haul?.Clone();
             c.Trucks = Trucks?.Clone();
@@ -581,6 +595,22 @@ namespace Sim.Core.Business
                 h.WriteBool(Plant != null);
                 Plant?.WriteTo(h);
             }
+            if (h.Hashing ? Hardware != null : !(h is SaveWriter hw && hw.Schema < HardwareState.Schema)) // schema 38; hashed once a store exists
+            {
+                h.WriteBool(Hardware != null);
+                Hardware?.WriteTo(h);
+            }
+            if (h.Hashing ? Dairy != null : !(h is SaveWriter df && df.Schema < DairyFarmState.Schema)) // schema 38; hashed once a dairy farm exists
+            {
+                h.WriteBool(Dairy != null);
+                Dairy?.WriteTo(h);
+            }
+            if (h.Hashing ? Hotel != null : !(h is SaveWriter ho && ho.Schema < HotelState.Schema)) // schema 38; hashed once a hotel exists
+            {
+                h.WriteBool(Hotel != null);
+                Hotel?.WriteTo(h);
+            }
+            if (h.Hashing ? NextFee != 0 : !(h is SaveWriter nf && nf.Schema < HotelState.Schema)) h.WriteInt(NextFee); // schema 38; hashed while a fee waits
         }
 
         internal static Business ReadFrom(SaveReader r)
@@ -692,6 +722,10 @@ namespace Sim.Core.Business
                 if (r.Schema >= HaulState.Schema && r.ReadBool()) b.Bus = BusState.ReadFrom(r);
             if (r.Schema >= HaulState.Schema) b.FeeHeld = r.ReadLong();
             if (r.Schema >= PlantState.Schema && r.ReadBool()) b.Plant = PlantState.ReadFrom(r);
+            if (r.Schema >= HardwareState.Schema && r.ReadBool()) b.Hardware = HardwareState.ReadFrom(r);
+            if (r.Schema >= DairyFarmState.Schema && r.ReadBool()) b.Dairy = DairyFarmState.ReadFrom(r);
+            if (r.Schema >= HotelState.Schema && r.ReadBool()) b.Hotel = HotelState.ReadFrom(r);
+            if (r.Schema >= HotelState.Schema) b.NextFee = r.ReadInt();
             return b;
         }
     }

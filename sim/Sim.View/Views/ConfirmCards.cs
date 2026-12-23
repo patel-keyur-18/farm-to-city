@@ -43,7 +43,7 @@ namespace Sim.View.Views
             Add(ConfirmKind.Everyday, typeof(Sow), typeof(Harvest), typeof(Spray), typeof(PickFruit), typeof(PickGarden), typeof(SowGarden), typeof(PickOrchard),
                 typeof(SellToTrader), typeof(DeliverOrder), typeof(GoToMandi), typeof(Buy), typeof(BuyMedicine), typeof(HireLabourers), typeof(Offer), typeof(Withdraw),
                 typeof(SetBorewellAcres), typeof(SetBusiness), typeof(SetBuyGreenFodder), typeof(SetKeepHeifers), typeof(SetHireOut), typeof(SetDietPlan), typeof(SetEatFromStore), typeof(SetLabourSplit),
-                typeof(SetLongDays), typeof(SetMillShare), typeof(SetTruckRate), typeof(SetBusFare), typeof(SetBusRoads), typeof(LetToSell), typeof(SetBuyOnlyIfPays), typeof(SetMustardGrain), typeof(SetMaintenance), typeof(SetMix), typeof(SetPumpAcres), typeof(SetShop), typeof(SetStallGoods), typeof(SetTerms), typeof(SetManagerTarget), typeof(CancelBusinessSale), typeof(AcceptDeal), typeof(DeclineDeal), typeof(SetBenefit), typeof(SetTuitionFee), typeof(SetDish), typeof(SetStandingOrder), typeof(SetKhata), typeof(SetKhataLimit), typeof(CutOffHousehold),
+                typeof(SetLongDays), typeof(SetMillShare), typeof(SetTruckRate), typeof(SetBusFare), typeof(SetBusRoads), typeof(LetToSell), typeof(SetBuyOnlyIfPays), typeof(SetMustardGrain), typeof(SetMaintenance), typeof(SetMix), typeof(SetPumpAcres), typeof(SetShop), typeof(SetStallGoods), typeof(SetTerms), typeof(SetManagerTarget), typeof(CancelBusinessSale), typeof(AcceptDeal), typeof(DeclineDeal), typeof(SetBenefit), typeof(SetTuitionFee), typeof(SetFeePreset), typeof(SetDish), typeof(SetStandingOrder), typeof(SetKhata), typeof(SetKhataLimit), typeof(CutOffHousehold),
                 typeof(SetWorkHours), typeof(ClearStandingOrder), typeof(UnzoneParcel), typeof(PutCash), typeof(TakeCash), typeof(CheckReference), typeof(Interview), typeof(PostJob),
                 typeof(RepayLoan), typeof(DepositSavings), typeof(WithdrawSavings), typeof(CoverFromSavings), typeof(TakeBackSavingsCover), typeof(LetGodown), typeof(RunBusinessYourself), typeof(KeepRunningYourself), typeof(SetSupplyMode), typeof(SetSupplyCap), typeof(AnswerHrEvent), typeof(AnswerFamilyRequest), typeof(RenewLease), typeof(PostCivicJob), typeof(DismissStaff), typeof(SetBudget), typeof(AcceptBudget), typeof(SetTaxRate), typeof(UndoTaxRate), typeof(SeeCount), typeof(SeeScandal), typeof(SetPlantLine), typeof(SetPlantOwn), typeof(SeeTaxTour), typeof(SeePolicyTour), typeof(SeeChapter),
                 typeof(CompleteStep), typeof(SkipFirstSession), typeof(FindCodexCards), typeof(ReadCodexCard), typeof(HearAdvisors), typeof(SetCropInsurance), typeof(SetPropertyInsurance), typeof(SetBusinessInsurance),
@@ -171,8 +171,13 @@ namespace Sim.View.Views
             {
                 if (Sim.Core.Business.TruckRules.Of(sim)?.Id == enlarge.BusinessId) TruckSheets.BuyCard(ctx, vm, sim, after, enlarge);
                 else if (Sim.Core.Business.BusRules.Of(sim)?.Id == enlarge.BusinessId) BusSheets.BuyCard(ctx, vm, sim, after, enlarge);
+                else if (sim.State.Businesses.Find(enlarge.BusinessId) is Sim.Core.Business.Business herd && herd.Dairy != null) DairyFarmSheets.EnlargeCard(ctx, vm, after, enlarge, herd, Sim.Core.Business.BusinessRules.TypeOf(sim, herd));
+                else if (sim.State.Businesses.Find(enlarge.BusinessId) is Sim.Core.Business.Business inn && inn.Hotel != null) HotelSheets.EnlargeCard(ctx, vm, after, enlarge, inn, Sim.Core.Business.BusinessRules.TypeOf(sim, inn));
                 else MillSheets.EnlargeCard(ctx, vm, sim, after, enlarge);
             }
+            else if (c is FoundBusiness herdNew && herdNew.Animal >= 0) DairyFarmSheets.FoundCard(ctx, vm, after, herdNew, sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(herdNew.TypeId)]);
+            else if (c is FoundBusiness clinic && sim.Config.Game.Businesses.IndexOfType(clinic.TypeId) is int at && at >= 0 && sim.Config.Game.Businesses.Types[at].IsClinic) PrivateClinicSheets.FoundCard(ctx, vm, after, clinic, sim.Config.Game.Businesses.Types[at]);
+            else if (c is FoundBusiness stay && sim.Config.Game.Businesses.IndexOfType(stay.TypeId) is int hat && hat >= 0 && sim.Config.Game.Businesses.Types[hat].IsHotel) HotelSheets.FoundCard(ctx, vm, after, stay, sim.Config.Game.Businesses.Types[hat]);
             else if (c is BuildToSell sell) BuildToSellSheets.Card(ctx, vm, sim, after, sell);
             else if (c is BuyTownBond buyBond) YourBondSheet.BuyCard(ctx, vm, sim, after, buyBond); // spec 040 §3.7, Preview 32
             else if (c is SellTownBond sellBond) YourBondSheet.SellCard(ctx, vm, sim, after, sellBond);
@@ -187,12 +192,18 @@ namespace Sim.View.Views
             if (c is AcceptContract ac) vm.Warning = ContractWarning(ctx, sim, ac);
             if (c is PaveRoad || c is RepairRoad) LaneSheet.Guard(ctx, vm, after); // the budget guard: can the town still pay its bills
             if (c is CommissionWorks cb && cb.Borrow != 0) vm.Warning = DebtSheet.Warning(ctx, cb.Lots > 0);
-            else if (c is CommissionWorks cw) { if (Sim.Core.Town.HighwayRules.IsWork(sim, cw.WorkId)) vm.Warning = HighwaySheet.Warning(ctx); else if (Sim.Core.Town.LaneRules.OfWork(sim, cw.WorkId) >= 0) LaneSheet.Guard(ctx, vm, after); else if (Sim.Core.Town.UtilityRules.OfWork(sim, cw.WorkId) >= 0) UtilitySheet.Guard(ctx, vm, after, cw.WorkId); else if (Sim.Core.Town.SecondarySchoolRules.IsWork(sim, cw.WorkId)) SecondarySheet.Guard(ctx, vm); else if (Sim.Core.Town.StationRules.OfWork(sim, cw.WorkId) >= 0) StationSheet.Guard(ctx, vm, Sim.Core.Town.StationRules.OfWork(sim, cw.WorkId)); else { CivicSheet.Guard(ctx, vm, cw.WorkId); if (Sim.Core.Town.ConstructionRules.On(sim) && Sim.Core.Town.ConstructionRules.Def(sim).KindOfWork(cw.WorkId) != null) vm.Warning = BuildingSheet.Timing(ctx, after, false) + " " + vm.Warning; } }
+            else if (c is CommissionWorks cw) { if (Sim.Core.Town.HighwayRules.IsWork(sim, cw.WorkId)) vm.Warning = HighwaySheet.Warning(ctx); else if (Sim.Core.Town.LaneRules.OfWork(sim, cw.WorkId) >= 0) LaneSheet.Guard(ctx, vm, after); else if (Sim.Core.Town.UtilityRules.OfWork(sim, cw.WorkId) >= 0) UtilitySheet.Guard(ctx, vm, after, cw.WorkId); else if (Sim.Core.Town.SecondarySchoolRules.IsWork(sim, cw.WorkId)) SecondarySheet.Guard(ctx, vm); else if (EmbankmentSheet.IsWork(sim, cw.WorkId)) EmbankmentSheet.Guard(ctx, vm); else if (Sim.Core.Town.StationRules.OfWork(sim, cw.WorkId) >= 0) StationSheet.Guard(ctx, vm, Sim.Core.Town.StationRules.OfWork(sim, cw.WorkId)); else { CivicSheet.Guard(ctx, vm, cw.WorkId); if (Sim.Core.Town.ConstructionRules.On(sim) && Sim.Core.Town.ConstructionRules.Def(sim).KindOfWork(cw.WorkId) != null) vm.Warning = BuildingSheet.Timing(ctx, after, false) + " " + vm.Warning; } }
             if (c is FoundBusiness kiln && kiln.Pitch < 0 && sim.Config.Game.Businesses.IndexOfType(kiln.TypeId) >= 0 && KilnSheet.Source(sim, sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(kiln.TypeId)]) != null)
             {
                 BusinessTypeDef emitter = sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(kiln.TypeId)];
                 string smoke = KilnSheet.Smoke(ctx, emitter, kiln.TileId); // US-243, US-312: the smoke's and noise's footprint, counted
                 vm.Warning = emitter.IsKiln || string.IsNullOrEmpty(vm.Warning) ? smoke : smoke + " " + vm.Warning;
+            }
+            // When a hotel, clinic or dairy farm opens (Previews 47 to 49).
+            if (c is FoundBusiness opening && sim.Config.Game.Businesses.IndexOfType(opening.TypeId) is int oi && oi >= 0 && sim.Config.Game.Businesses.Types[oi] is BusinessTypeDef ot && (ot.IsHotel || ot.IsClinic || ot.IsDairyFarm))
+            {
+                vm.Warning = s.Plural("confirm.readyDays", ot.BuildHours / 24) + (opening.Animal >= 0 ? " " + s.Get("dairyFarm.comes." + sim.Config.Game.Livestock.Animals[opening.Animal].Id) : "");
+                vm.Reassure = true;
             }
             if (c is BuildFamilyHouse bf && Sim.Core.Town.ConstructionRules.On(sim)) vm.Warning = BuildingSheet.Timing(ctx, after, true) + BuildingSheet.KilnSaving(ctx, HouseQuote(sim, bf)); // spec 023 §3.7: the budget guard replaces the generic line for a civic building
             if (c is ZoneParcel zw) vm.Warning = s.Get("confirm.ZoneParcel.warn." + (int)zw.Zone);
@@ -519,6 +530,7 @@ namespace Sim.View.Views
             if (utility >= 0) { UtilitySheet.Card(ctx, vm, sim, after, works, utility); return; } // spec 025 §3.1
             if (Sim.Core.Town.HighwayRules.IsWork(sim, works.WorkId)) { HighwaySheet.Card(ctx, vm, sim, after, works); return; } // spec 040 §3.5
             if (Sim.Core.Town.SecondarySchoolRules.IsWork(sim, works.WorkId)) { SecondarySheet.Card(ctx, vm, sim, after); return; } // spec 036 §3.6
+            if (EmbankmentSheet.IsWork(sim, works.WorkId)) { EmbankmentSheet.Card(ctx, vm, sim, after); return; } // spec 043 §3.3
             if (Sim.Core.Town.StationRules.OfWork(sim, works.WorkId) >= 0) { StationSheet.Card(ctx, vm, sim, after, Sim.Core.Town.StationRules.OfWork(sim, works.WorkId)); return; } // spec 043 §3.1
             int civic = Sim.Core.Town.CivicRules.OfWork(sim, works.WorkId);
             Sim.Core.Definitions.BuildKindDef made = civic >= 0 && Sim.Core.Town.ConstructionRules.On(sim) ? Sim.Core.Town.ConstructionRules.Def(sim).KindOfWork(works.WorkId) : null;

@@ -1,4 +1,5 @@
 using Sim.Core.Business;
+using Sim.Core.Definitions;
 
 using System.Collections.Generic;
 
@@ -24,8 +25,12 @@ namespace Sim.Core.Commands
         /// <summary>A crewed business's size (spec 038 §3.3): 0 small, 1 medium, 2 large.</summary>
         public int Size { get; }
 
-        public FoundBusiness(long at, string typeId, int tileId, long capital, bool runYourself, Financing financing = null, int pitch = -1, int size = 0) : base(at)
+        /// <summary>A dairy farm's animal for the sheds it starts with (spec 043 §3.5): a livestock kind, or −1.</summary>
+        public int Animal { get; }
+
+        public FoundBusiness(long at, string typeId, int tileId, long capital, bool runYourself, Financing financing = null, int pitch = -1, int size = 0, int animal = -1) : base(at)
         {
+            Animal = animal;
             Size = size;
             TypeId = typeId;
             TileId = tileId;
@@ -35,7 +40,7 @@ namespace Sim.Core.Commands
             Pitch = pitch;
         }
 
-        protected override CommandResult ApplyAt(Simulation sim) { return BusinessRules.Found(sim, TypeId, TileId, Capital, RunYourself, Financing, Pitch, Size); }
+        protected override CommandResult ApplyAt(Simulation sim) { return BusinessRules.Found(sim, TypeId, TileId, Capital, RunYourself, Financing, Pitch, Size, Animal); }
     }
 
     /// <summary>A shop's price as a share of the reference (spec 017 §3.1): one of the presets (the reference, 10% below, 10% or 20% above).</summary>
@@ -57,11 +62,12 @@ namespace Sim.Core.Commands
         protected override CommandResult ApplyAt(Simulation sim)
         {
             Business.Business b = sim.State.Businesses?.Find(BusinessId);
-            if (b == null || !BusinessRules.TypeOf(sim, b).IsShop) return CommandResult.Reject(RejectReason.UnknownBusiness);
+            BusinessTypeDef t = b == null ? null : BusinessRules.TypeOf(sim, b);
+            if (t == null || !t.IsShop && !t.IsHardware) return CommandResult.Reject(RejectReason.UnknownBusiness);
             if (b.Status == BusinessStatus.Closed) return CommandResult.Reject(RejectReason.BusinessClosed);
             bool preset = false;
-            foreach (Maths.Fixed f in sim.Config.Game.Shops.PricePresets) if (f == PriceFactor) preset = true;
-            if (!preset || Quality < 1 || Quality > 2) return CommandResult.Reject(RejectReason.InvalidArgument);
+            foreach (Maths.Fixed f in t.IsHardware ? t.Hardware.Presets : sim.Config.Game.Shops.PricePresets) if (f == PriceFactor) preset = true;
+            if (!preset || Quality < 1 || Quality > (t.IsHardware ? 1 : 2)) return CommandResult.Reject(RejectReason.InvalidArgument);
             ShopRules.SetLook(sim, b, PriceFactor, Quality);
             return CommandResult.Ok;
         }
@@ -124,6 +130,7 @@ namespace Sim.Core.Commands
             if (b == null) return CommandResult.Reject(RejectReason.UnknownBusiness);
             if (b.Status == BusinessStatus.Closed) return CommandResult.Reject(RejectReason.BusinessClosed);
             var t = BusinessRules.TypeOf(sim, b);
+            if (t.IsHotel || t.IsClinic) return CommandResult.Reject(RejectReason.InvalidArgument); // their days are fixed and their fee is a preset (SetFeePreset)
             if (OpenHour < 0 || CloseHour > 24 || OpenHour >= CloseHour || Fee < Maths.Fixed.Zero || Fee > Maths.Fixed.FromInt(100) || OwnPerDay < 0
                 || CloseHour - OpenHour > t.CloseHour - t.OpenHour + sim.Config.Game.People.Work.LongDayHours) // a long day at most (spec 015 §3.4)
                 return CommandResult.Reject(RejectReason.InvalidArgument);
@@ -142,13 +149,17 @@ namespace Sim.Core.Commands
         public long BusinessId { get; }
         public int Size { get; }
 
-        public EnlargeBusiness(long at, long businessId, int size) : base(at)
+        /// <summary>A dairy farm's animal for the new sheds (spec 043 §3.5), or −1.</summary>
+        public int Animal { get; }
+
+        public EnlargeBusiness(long at, long businessId, int size, int animal = -1) : base(at)
         {
+            Animal = animal;
             BusinessId = businessId;
             Size = size;
         }
 
-        protected override CommandResult ApplyAt(Simulation sim) { return BusinessRules.Enlarge(sim, BusinessId, Size); }
+        protected override CommandResult ApplyAt(Simulation sim) { return BusinessRules.Enlarge(sim, BusinessId, Size, Animal); }
     }
 
     /// <summary>Your truck company's rate for town hauls (spec 039 §3.5, G12): one of the four presets, from today's legs on; the town offers fewer legs at a dearer rate.</summary>
@@ -520,6 +531,7 @@ namespace Sim.Core.Commands
             Business.Business b = sim.State.Businesses?.Find(BusinessId);
             if (b == null || b.Status == BusinessStatus.Closed) return CommandResult.Reject(RejectReason.UnknownBusiness);
             if (b.Worker != WorkerKind.None) return CommandResult.Reject(RejectReason.AlreadyStaffed);
+            if (BusinessRules.TypeOf(sim, b).IsClinic) return CommandResult.Reject(RejectReason.InvalidArgument); // a doctor runs a clinic
             if (sim.State.People?.ManagerAt(b.Id) != null) return CommandResult.Reject(RejectReason.HasManager); // his to run: let him go first
             if (BusinessRules.RunByYouNow(sim) != null) return CommandResult.Reject(RejectReason.AlreadyRunOne); // your day has room for one (spec 030 §3.1)
             Farm.FarmSystem.Accrue(sim);
@@ -575,6 +587,7 @@ namespace Sim.Core.Commands
             Business.Business b = sim.State.Businesses.Find(BusinessId);
             if (b == null || b.Status == BusinessStatus.Closed) return CommandResult.Reject(RejectReason.UnknownBusiness);
             if (sim.State.People.ManagerAt(b.Id) != null) return CommandResult.Reject(RejectReason.HasManager);
+            if (Business.BusinessRules.TypeOf(sim, b).IsClinic) return CommandResult.Reject(RejectReason.InvalidArgument); // a manager works it himself: a clinic needs a doctor
             if (b.Worker == WorkerKind.Citizen || b.Worker == WorkerKind.Neighbour) return CommandResult.Reject(RejectReason.AlreadyStaffed); // he works it himself: let your worker go first
             long wage = People.HiringRules.OfferWage(sim, a, Level, b.Id);
             if (BusinessBooks.CanSpend(sim, b) < People.PeopleRules.RestOfSeason(sim, wage)) return CommandResult.Reject(RejectReason.InsufficientFunds);
@@ -711,6 +724,40 @@ namespace Sim.Core.Commands
         }
 
         protected override CommandResult ApplyAt(Simulation sim) { return On ? NightRules.Start(sim, BusinessId) : NightRules.Stop(sim, BusinessId); }
+    }
+
+    /// <summary>
+    /// The private clinic's fee a visit or the hotel's rate a night (spec 043 §3.2, §3.4), one of its presets. A clinic's applies from tomorrow (today's
+    /// patients pay the fee they came for); a hotel's from the next checkout.
+    /// </summary>
+    public sealed class SetFeePreset : TimedCommand
+    {
+        public long BusinessId { get; }
+        public int Preset { get; }
+
+        public SetFeePreset(long at, long businessId, int preset) : base(at)
+        {
+            BusinessId = businessId;
+            Preset = preset;
+        }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            Business.Business b = sim.State.Businesses?.Find(BusinessId);
+            if (b == null || b.Status == Business.BusinessStatus.Closed) return CommandResult.Reject(RejectReason.UnknownBusiness);
+            Definitions.BusinessTypeDef t = Business.BusinessRules.TypeOf(sim, b);
+            int count = t.IsClinic ? t.Clinic.Fees.Count : t.IsHotel ? t.Hotel.Rates.Count : 0;
+            if (count == 0) return CommandResult.Reject(RejectReason.UnknownBusiness);
+            if (Preset < 0 || Preset >= count) return CommandResult.Reject(RejectReason.InvalidArgument);
+            bool before = sim.State.Clock.SimTime % 86_400 / 3600 < b.CloseHour; // today's takings are still to come
+            if (t.IsClinic && before) b.NextFee = Preset == Business.PrivateClinicRules.Preset(b) ? 0 : Preset + 1;
+            else
+            {
+                b.Fee = Maths.Fixed.FromInt(Preset);
+                b.NextFee = 0;
+            }
+            return CommandResult.Ok;
+        }
     }
 
     /// <summary>Sets a tuition centre's fee preset for the next enrolment (spec 028 §3.5): the pupils already in keep the fee they came at.</summary>

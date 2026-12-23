@@ -83,7 +83,7 @@ namespace Sim.Core.Tests
         public void PollutionLimits()
         {
             Simulation sim = Start();
-            Assert.That(PolicyState.Count, Is.EqualTo(6));
+            Assert.That(PolicyState.Count, Is.EqualTo(7));
             Assert.That(SmokeRules.Cut(sim), Is.EqualTo(Fixed.One));
             Enact(sim, PolicyId.Pollution);
             Assert.That(PolicyRules.Used(sim), Is.EqualTo(1), "it takes one of the three slots");

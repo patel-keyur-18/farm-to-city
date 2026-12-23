@@ -419,10 +419,16 @@ namespace Sim.Core.Definitions
         public long DailyCement { get; set; }
         public long DailyTimber { get; set; }
 
+        /// <summary>Steel the trader brings a day, in grams (spec 038 §3.6).</summary>
+        public long DailySteel { get; set; }
+
         /// <summary>The price of one brick, one bag of cement and a tenth of a cubic metre of timber, at the base index (1/100 coin).</summary>
         public long BrickPrice { get; set; }
         public long CementPrice { get; set; }
         public long TimberPrice { get; set; }
+
+        /// <summary>A kilogram of steel at the base index (1/100 coin); steel is counted in grams.</summary>
+        public long SteelPrice { get; set; }
 
         /// <summary>What a house built to sell fetches over its cost (spec 038 §3.5): a share of (materials + mason-days at the market rate + half the acre).</summary>
         public Fixed SaleMargin { get; set; }
@@ -468,6 +474,9 @@ namespace Sim.Core.Definitions
         public long Bricks { get; set; }
         public long Cement { get; set; }
         public long Timber { get; set; }
+
+        /// <summary>Grams of steel (0: none).</summary>
+        public long Steel { get; set; }
         public int MasonDays { get; set; }
         public int Hours { get; set; }
 

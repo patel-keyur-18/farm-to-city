@@ -117,14 +117,38 @@ namespace Sim.Core.Definitions
         public Fixed CloseShopsDemand { get; internal set; }
     }
 
+    /// <summary>A river flood (spec 043 §3.3, ADR 0278): the chance on a Monsoon morning, how far from the river, and what it takes.</summary>
+    public sealed class FloodDef
+    {
+        public Fixed Chance { get; internal set; }
+        public int Reach { get; internal set; }
+        public Fixed SavingsShare { get; internal set; }
+        public Fixed StockShare { get; internal set; }
+        public Fixed CropShare { get; internal set; }
+        public int ShutDays { get; internal set; }
+        public int PlantDays { get; internal set; }
+        public Fixed PrepareFactor { get; internal set; }
+        public Fixed EmbankmentFactor { get; internal set; }
+    }
+
+    /// <summary>A recession (spec 043 §3.3, ADR 0278 G17): the chance a morning, the fall in what you sell and how many seasons.</summary>
+    public sealed class RecessionDef
+    {
+        public Fixed Chance { get; internal set; }
+        public Fixed Cut { get; internal set; }
+        public int Seasons { get; internal set; }
+    }
+
     /// <summary>Events (spec 027, <c>content/events.json</c>): the engine, its 19 events (the investor's offer comes with spec 028), the fire and the epidemic.</summary>
     public sealed class EventsDef
     {
-        public const string Fire = "fire", Epidemic = "epidemic", FireRepair = "fire_repair";
+        public const string Fire = "fire", Epidemic = "epidemic", FireRepair = "fire_repair", Flood = "flood", Recession = "recession";
 
         public EventEngineDef Engine { get; internal set; }
         public FireDef FireDef { get; internal set; }
         public EpidemicDef EpidemicDef { get; internal set; }
+        public FloodDef FloodDef { get; internal set; }
+        public RecessionDef RecessionDef { get; internal set; }
         public IReadOnlyList<EventDef> Events { get; internal set; }
 
         public int IndexOf(string id)

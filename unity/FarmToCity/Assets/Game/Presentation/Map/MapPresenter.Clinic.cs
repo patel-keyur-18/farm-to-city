@@ -12,6 +12,8 @@ namespace Game.Presentation.Map
     {
         private int _clinicStage = -1, _quartersStage = -1, _secondaryStage = -1;
         private readonly int[] _stationStage = { -1, -1 };
+        private int _embankmentStage = -1;
+        private readonly System.Collections.Generic.List<SpriteRenderer> _bankPieces = new System.Collections.Generic.List<SpriteRenderer>(), _water = new System.Collections.Generic.List<SpriteRenderer>();
         private readonly int[] _civicStage = { -1, -1, -1 };
         private static readonly string[] CivicBuilt = { "village_watchman_e", "village_hall_e", "village_playground_e" };
         private readonly int[] _utilityStage = { -1, -1, -1, -1, -1, -1, -1 };
@@ -49,6 +51,30 @@ namespace Game.Presentation.Map
                     if (_places.TryGetValue(map.StationTile[i], out SpriteRenderer st)) st.sprite = SpriteBank.Rendered(name);
                     else _places[map.StationTile[i]] = NewRenderer(name, SpriteBank.Rendered(name), TileCentre(map.StationTile[i]), Order(map.StationTile[i], _width, 45, 0f));
                 }
+            if (map.EmbankmentTile >= 0 && map.EmbankmentStage != _embankmentStage) // the embankment (spec 043 §3.3): the plot's sign, the site, then the bank along the river
+            {
+                _embankmentStage = map.EmbankmentStage;
+                string name = map.EmbankmentStage == 2 ? "village_embankment_e" : map.EmbankmentStage == 1 ? "village_embankment_building_e" : "place_embankment_plot";
+                if (_places.TryGetValue(map.EmbankmentTile, out SpriteRenderer em)) em.sprite = SpriteBank.Rendered(name);
+                else _places[map.EmbankmentTile] = NewRenderer(name, SpriteBank.Rendered(name), TileCentre(map.EmbankmentTile), Order(map.EmbankmentTile, _width, 45, 0f));
+                foreach (SpriteRenderer r in _bankPieces) Destroy(r.gameObject);
+                _bankPieces.Clear();
+                if (map.EmbankmentStage == 2)
+                    foreach (int t in map.Banks)
+                        if (t != map.EmbankmentTile) _bankPieces.Add(NewRenderer("bank" + t, SpriteBank.Rendered("village_embankment_e"), TileCentre(t), Order(t, _width, 45, 0f)));
+            }
+            foreach (SpriteRenderer r in _bankPieces) r.color = _tint;
+            if (map.Flooded.Count != _water.Count) // flood water over the low ground (the river's own picture, see-through)
+            {
+                foreach (SpriteRenderer r in _water) Destroy(r.gameObject);
+                _water.Clear();
+                foreach (int t in map.Flooded)
+                {
+                    SpriteRenderer w = NewRenderer("flood" + t, SpriteBank.Rendered("edge_water"), TileCentre(t), Order(t, _width, 30, 0f));
+                    _water.Add(w);
+                }
+            }
+            foreach (SpriteRenderer r in _water) r.color = new Color(_tint.r, _tint.g, _tint.b, 0.55f);
             for (int i = 0; i < _civicStage.Length; i++) // the civic buildings (spec 023 §3.7): the plot, then the building
                 if (map.CivicTile[i] >= 0 && map.CivicStage[i] != _civicStage[i] && _places.TryGetValue(map.CivicTile[i], out SpriteRenderer p))
                 {

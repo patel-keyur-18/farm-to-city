@@ -180,6 +180,7 @@ namespace Sim.Core.Tests
             BusinessDefs defs = BusinessRules.Defs(sim);
             BusinessTypeDef stall = defs.Types.First(t => t.Kind != ShopKind.None), maker = defs.Types.First(t => t.Kind == ShopKind.None);
             Assert.That(FestivalRules.ClosedForFestival(sim, stall, day * Day + 10 * Hour), Is.False, "a stall sells to the crowd");
+            Assert.That(FestivalRules.ClosedForFestival(sim, defs.Types.First(t => t.IsHotel), day * Day + 10 * Hour), Is.False, "a hotel's guests sleep there whatever the day (ADR 0286)");
             Assert.That(FestivalRules.ClosedForFestival(sim, maker, day * Day + 10 * Hour), Is.True, "a mill, bakery, dairy or kiln rests");
             Assert.That(FestivalRules.ClosedForFestival(sim, maker, (day + 1) * Day + 10 * Hour), Is.False, "the next day it works");
             Assert.That(FestivalRules.ClosedForFestival(sim, maker, (day - 1) * Day + 10 * Hour), Is.False);

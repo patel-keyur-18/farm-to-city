@@ -10,7 +10,7 @@ namespace Sim.Content
         {
             const string root = "town";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate", "police", "fire", "crimeSize", "river", "plants");
+            OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate", "police", "fire", "embankment", "crimeSize", "river", "plants");
             const string lp = root + ".landUse", ep = root + ".estate", hp = root + ".homes";
             JObject h = Object(Required(o, root, "homes"), hp);
             OnlyFields(h, hp, "flatBaseRent", "firstFloorPremium", "terraceBelonging", "moveOutBelonging", "buildersUpgradesPerClose", "puccaValue", "oneFamilyHappiness");
@@ -57,6 +57,7 @@ namespace Sim.Content
             {
                 Secondary = secondary,
                 Stations = stations,
+                Embankment = Embankment(o, root, treasury, map),
                 River = river,
                 TreatmentHealth = Bounded(q, qp, "treatmentHealth", "0", "0.1"), TreatmentLandValue = Bounded(q, qp, "treatmentLandValue", "0", "0.1"), SewageLandValue = Bounded(q, qp, "sewageLandValue", "0", "0.1"),
                 CrimeSizeAbove = BoundedInt(x, xp, "above", 0, 100000), CrimeSizePer = BoundedInt(x, xp, "perResidents", 1, 1000), CrimeSizeMax = BoundedInt(x, xp, "max", 0, 100),
@@ -112,6 +113,28 @@ namespace Sim.Content
                 if (r[i] < min || r[i] > max) throw new ContentException(Index(Join(path, field), i), "must be " + min + " to " + max);
             }
             return r;
+        }
+
+        private static EmbankmentDef Embankment(JObject o, string root, TreasuryDef treasury, MapDef map)
+        {
+            string p = root + ".embankment";
+            JObject s = Object(Required(o, root, "embankment"), p);
+            OnlyFields(s, p, "place", "work", "cost", "share", "buildHours", "upkeep");
+            string work = String(Required(s, p, "work"), Join(p, "work"));
+            long cost = Money(Required(s, p, "cost"), Join(p, "cost"));
+            Sim.Core.Maths.Fixed share = Bounded(s, p, "share", "0.05", "1");
+            if (treasury != null)
+            {
+                TownWorkDef found = null;
+                foreach (TownWorkDef w in treasury.Works) if (w.Id == work) found = w;
+                if (found == null) throw new ContentException(Join(p, "work"), "unknown treasury work '" + work + "'");
+                if (found.Cost != Sim.Core.Finance.Money.MulRate(cost, share)) throw new ContentException(Join(p, "share"), "cost times share must equal the work's price (" + found.Cost + ")");
+            }
+            return new EmbankmentDef
+            {
+                Tile = map == null ? 0 : PlotTile(s, p, "embankment_plot", map), Work = work, Cost = cost, Share = share,
+                BuildHours = BoundedInt(s, p, "buildHours", 1, 24 * 30), Upkeep = Money(Required(s, p, "upkeep"), Join(p, "upkeep")),
+            };
         }
 
         private static StationDef Station(JObject o, string root, string kind, TreasuryDef treasury, MapDef map)

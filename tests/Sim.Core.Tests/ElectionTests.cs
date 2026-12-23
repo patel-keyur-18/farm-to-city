@@ -230,6 +230,7 @@ namespace Sim.Core.Tests
             Assert.That(ElectionRules.IsPollDay(sim, pollDay), Is.True);
             Assert.That(FestivalRules.ClosedForFestival(sim, mill, Now(sim) - 3600), Is.True, "a mill makes nothing");
             Assert.That(FestivalRules.ClosedForFestival(sim, stall, Now(sim) - 3600), Is.False, "a stall stays open");
+            Assert.That(FestivalRules.ClosedForFestival(sim, Sim.Core.Business.BusinessRules.Defs(sim).Types.First(x => x.IsHotel), Now(sim) - 3600), Is.False, "so does a hotel");
             sim.AdvanceTo(poll - Day + 3600 * 13);
             Assert.That(FestivalRules.Resting(sim), Is.True, "the pass at 13:00 covers 12:00 to 13:00");
             sim.AdvanceTo(poll - Day + 3600 * 14);

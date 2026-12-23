@@ -1002,6 +1002,54 @@
    "ppu": 1056
   },
   {
+   "w": 820,
+   "h": 608,
+   "pivotX": 0.54959,
+   "pivotY": 0.42481,
+   "name": "dairy_farm_1_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 832,
+   "h": 630,
+   "pivotX": 0.54101,
+   "pivotY": 0.41079,
+   "name": "dairy_farm_1_s",
+   "ppu": 1056
+  },
+  {
+   "w": 990,
+   "h": 694,
+   "pivotX": 0.53809,
+   "pivotY": 0.43295,
+   "name": "dairy_farm_2_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1002,
+   "h": 716,
+   "pivotX": 0.53098,
+   "pivotY": 0.42037,
+   "name": "dairy_farm_2_s",
+   "ppu": 1056
+  },
+  {
+   "w": 650,
+   "h": 524,
+   "pivotX": 0.56808,
+   "pivotY": 0.41528,
+   "name": "dairy_farm_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 664,
+   "h": 544,
+   "pivotX": 0.55671,
+   "pivotY": 0.39913,
+   "name": "dairy_farm_s",
+   "ppu": 1056
+  },
+  {
    "w": 772,
    "h": 668,
    "pivotX": 0.55017,
@@ -1818,6 +1866,22 @@
    "ppu": 1056
   },
   {
+   "w": 700,
+   "h": 570,
+   "pivotX": 0.53919,
+   "pivotY": 0.39372,
+   "name": "hardware_store_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 694,
+   "h": 570,
+   "pivotX": 0.54441,
+   "pivotY": 0.39347,
+   "name": "hardware_store_s",
+   "ppu": 1056
+  },
+  {
    "w": 664,
    "h": 422,
    "pivotX": 0.5,
@@ -1935,6 +1999,54 @@
    "pivotX": 0.50189,
    "pivotY": 0.35358,
    "name": "home_pucca_building",
+   "ppu": 1056
+  },
+  {
+   "w": 756,
+   "h": 584,
+   "pivotX": 0.5237,
+   "pivotY": 0.39311,
+   "name": "hotel_1_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 736,
+   "h": 622,
+   "pivotX": 0.53721,
+   "pivotY": 0.36816,
+   "name": "hotel_1_s",
+   "ppu": 1056
+  },
+  {
+   "w": 756,
+   "h": 584,
+   "pivotX": 0.52384,
+   "pivotY": 0.39286,
+   "name": "hotel_2_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 736,
+   "h": 696,
+   "pivotX": 0.53735,
+   "pivotY": 0.32951,
+   "name": "hotel_2_s",
+   "ppu": 1056
+  },
+  {
+   "w": 612,
+   "h": 520,
+   "pivotX": 0.5356,
+   "pivotY": 0.37678,
+   "name": "hotel_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 592,
+   "h": 552,
+   "pivotX": 0.5528,
+   "pivotY": 0.35575,
+   "name": "hotel_s",
    "ppu": 1056
   },
   {
@@ -4058,6 +4170,14 @@
    "ppu": 1056
   },
   {
+   "w": 914,
+   "h": 552,
+   "pivotX": 0.50002,
+   "pivotY": 0.47029,
+   "name": "place_embankment_plot",
+   "ppu": 1056
+  },
+  {
    "w": 940,
    "h": 576,
    "pivotX": 0.50001,
@@ -4304,6 +4424,22 @@
    "pivotY": 0.5,
    "name": "portrait_wife",
    "ppu": 528
+  },
+  {
+   "w": 686,
+   "h": 560,
+   "pivotX": 0.51967,
+   "pivotY": 0.37586,
+   "name": "private_clinic_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 666,
+   "h": 564,
+   "pivotX": 0.53448,
+   "pivotY": 0.37298,
+   "name": "private_clinic_s",
+   "ppu": 1056
   },
   {
    "w": 520,
@@ -5047,6 +5183,22 @@
    "pivotX": 0.50359,
    "pivotY": 0.47543,
    "name": "village_drains_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1204,
+   "h": 676,
+   "pivotX": 0.5,
+   "pivotY": 0.49214,
+   "name": "village_embankment_building_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1204,
+   "h": 722,
+   "pivotX": 0.5,
+   "pivotY": 0.4617,
+   "name": "village_embankment_e",
    "ppu": 1056
   },
   {

@@ -47,7 +47,7 @@ namespace Sim.Core.Town
         {
             ConstructionDef d = ConstructionRules.Def(sim);
             BuildKindDef k = d.Kind(pucca ? UpgradeDef.New : "family_house");
-            long materials = MarketRules.Indexed(sim, k.Bricks * d.BrickPrice + k.Cement * d.CementPrice + k.Timber * d.TimberPrice);
+            long materials = MarketRules.Indexed(sim, ConstructionRules.Value(d, 0, k.Bricks) + ConstructionRules.Value(d, 1, k.Cement) + ConstructionRules.Value(d, 2, k.Timber) + ConstructionRules.Value(d, 3, k.Steel));
             long masons = MarketRules.Indexed(sim, d.MasonDay * k.MasonDays);
             Parcel p = sim.State.Land.Parcels[sim.State.Land.Tiles[tileId].ParcelId];
             long cost = materials + masons + HalfAcre(sim, p);

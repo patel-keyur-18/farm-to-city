@@ -16,7 +16,7 @@ namespace Sim.Content
         {
             const string root = "events";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "engine", "fire", "epidemic", "events");
+            OnlyFields(o, root, "engine", "fire", "epidemic", "flood", "recession", "events");
 
             string ep = Join(root, "engine");
             JObject e = Object(Required(o, root, "engine"), ep);
@@ -51,6 +51,19 @@ namespace Sim.Content
                 CloseDays = BoundedInt(p, pp, "closeDays", 1, 30), CloseShopsDemand = Bounded(p, pp, "closeShopsDemand", "0", "1")
             };
 
+            string flp = Join(root, "flood");
+            JObject fl = Object(Required(o, root, "flood"), flp);
+            OnlyFields(fl, flp, "chance", "reach", "savings", "stock", "crop", "shutDays", "plantDays", "prepare", "embankment");
+            var flood = new FloodDef
+            {
+                Chance = Bounded(fl, flp, "chance", "0", "1"), Reach = BoundedInt(fl, flp, "reach", 1, 10), SavingsShare = Bounded(fl, flp, "savings", "0", "1"), CropShare = Bounded(fl, flp, "crop", "0", "1"), StockShare = Bounded(fl, flp, "stock", "0", "1"),
+                ShutDays = BoundedInt(fl, flp, "shutDays", 0, 30), PlantDays = BoundedInt(fl, flp, "plantDays", 0, 30), PrepareFactor = Bounded(fl, flp, "prepare", "0", "1"), EmbankmentFactor = Bounded(fl, flp, "embankment", "0", "1"),
+            };
+            string rcp = Join(root, "recession");
+            JObject rc = Object(Required(o, root, "recession"), rcp);
+            OnlyFields(rc, rcp, "chance", "cut", "seasons");
+            var recession = new RecessionDef { Chance = Bounded(rc, rcp, "chance", "0", "1"), Cut = Bounded(rc, rcp, "cut", "0", "0.5"), Seasons = BoundedInt(rc, rcp, "seasons", 1, 8) };
+
             string lp = Join(root, "events");
             var arr = Array(Required(o, root, "events"), lp);
             var events = new List<EventDef>();
@@ -72,7 +85,8 @@ namespace Sim.Content
                 }
                 string cp = Join(ip, "choices");
                 var carr = Array(Required(j, ip, "choices"), cp);
-                if (carr.Count < 2 || carr.Count > 3) throw new ContentException(cp, "two or three choices");
+                bool rolled = j["rolled"] == null || Bool(j["rolled"], Join(ip, "rolled"));
+                if (carr.Count < (rolled ? 2 : 1) || carr.Count > 3) throw new ContentException(cp, "two or three choices (a card the engine raises may have one)");
                 var choices = new List<EventChoiceDef>();
                 for (int c = 0; c < carr.Count; c++)
                 {
@@ -90,11 +104,12 @@ namespace Sim.Content
                 events.Add(new EventDef
                 {
                     Id = id, Family = family, Major = j["major"] != null && Bool(j["major"], Join(ip, "major")), Disaster = j["disaster"] != null && Bool(j["disaster"], Join(ip, "disaster")),
-                    Rolled = j["rolled"] == null || Bool(j["rolled"], Join(ip, "rolled")), Choices = choices.AsReadOnly(), Default = def, Mods = mods,
+                    Rolled = rolled, Choices = choices.AsReadOnly(), Default = def, Mods = mods,
                 });
             }
-            var d = new EventsDef { Engine = engine, FireDef = fire, EpidemicDef = epidemic, Events = events.AsReadOnly() };
-            if (d.IndexOf(EventsDef.Fire) < 0 || d.IndexOf(EventsDef.Epidemic) < 0 || d.IndexOf(EventsDef.FireRepair) < 0) throw new ContentException(lp, "the fire, the epidemic and the fire's repair card are required");
+            var d = new EventsDef { Engine = engine, FireDef = fire, EpidemicDef = epidemic, FloodDef = flood, RecessionDef = recession, Events = events.AsReadOnly() };
+            if (d.IndexOf(EventsDef.Fire) < 0 || d.IndexOf(EventsDef.Epidemic) < 0 || d.IndexOf(EventsDef.FireRepair) < 0 || d.IndexOf(EventsDef.Flood) < 0 || d.IndexOf(EventsDef.Recession) < 0)
+                throw new ContentException(lp, "the fire, the epidemic, the fire's repair card, the flood and the recession are required");
             return d;
         }
 
