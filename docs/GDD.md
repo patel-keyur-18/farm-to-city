@@ -193,7 +193,7 @@ Care is the labour hours delivered divided by the hours needed, capped at 1.1. L
 - **Feed** is eaten automatically every morning at 6:00, also while away: green fodder (the grazing commons cover a share, most in the Monsoon; then berseem, sown in Winter and cut through Spring, or sorghum, sown in Summer and cut through the Monsoon; then bought from neighbours); straw, a by-product of wheat and rice, on a straw stack; and bought cattle feed in the shed's feed room. Green fodder is never stored; what the animals don't eat sells standing to neighbours cheaply.
 - **A shortfall** cuts milk, and several hungry days lower health. No animal dies in Phase 2. A notification comes 2 days before straw or feed runs out; the hand's "animals" order keeps them stocked.
 - **Dung becomes compost** in the yard's compost pit, about 3.5 t an animal a year. About 13 game days in milk and 3–5 dry, then a calf (sold at the fair for now). A vaccination each season, a seeded disease risk and the vet. 1.5 labour hours a day per animal from the Care pool.
-- Goats and poultry come later; no pigs. Raising calves (a switch that keeps heifer calves, ADR 0135) and silage with a chaff cutter (ADR 0136) are built; a third shed is Phase 4.
+- Goats and poultry come later; no pigs. Raising calves (a switch that keeps heifer calves, ADR 0135) and silage with a chaff cutter (ADR 0136) are built; a third shed became the dairy farm (spec 043 §3.5, ADR 0280): from the Town, a field with 8, 16 or 24 cows or buffaloes, fed from the market, its milk to your tea stall, dairy and food plant first and then the co-op, its dung sold.
 
 **Equipment ladder.** Hand tools, then an ox plough, then a tractor, then a harvester. Each machine has:
 
@@ -273,8 +273,8 @@ Every business is a small company with its own books, staff and customers. The p
 | --- | --- |
 | Hamlet | Flour mill (atta chakki), farm stall; the cattle shed is part of the farm (spec 012) |
 | Village | Bakery, dairy (paneer, curd, ghee), vegetable stall, tea stall, sweet shop (built in Phase 2; the grocer is the village's own, spec 017); the brick kiln (built in Phase 3, ADR 0143); tailor, carpenter (Phase 4A, a Could, US-329, ADR 0226) |
-| Township | Phase 3 (ADR 0107): tuition centre, tempo transport, restaurant; builders are townspeople with a mason trade. Phase 4 (ADR 0226): the rice and oil mill (agro-processing) and the construction firm open at the Township; the private clinic, truck transport (and the Village's tailor and carpenter, Could). Spec 038: each employs a crew of 6, 12 or 20 that your jobless townspeople fill (neighbours take the rest); the harvest is Paddy and the mill makes Rice, which families eat; the firm can build a house to sell to a waiting family |
-| Town | Food processing plant (the first factory, on the industrial estate), bus company, hotel (with tourism promotion), the dairy farm; the hardware store, which brings steel (spec 038). The textile mill (with cotton) and the furniture factory come with the City's half of Phase 4 (ADR 0226) |
+| Township | Phase 3 (ADR 0107): tuition centre, tempo transport, restaurant; builders are townspeople with a mason trade. Phase 4 (ADR 0226): the rice and oil mill (agro-processing) and the construction firm open at the Township, as does truck transport (and the Village's tailor and carpenter, Could). Spec 038: each employs a crew of 6, 12 or 20 that your jobless townspeople fill (neighbours take the rest); the harvest is Paddy and the mill makes Rice, which families eat; the firm can build a house to sell to a waiting family |
+| Town | Food processing plant (the first factory, on the industrial estate), bus company, hotel (with tourism promotion), the dairy farm; the hardware store, which brings steel (spec 038), and the private clinic (ADR 0282). The textile mill (with cotton) and the furniture factory come with the City's half of Phase 4 (ADR 0226) |
 | City | Bank, mall, IT services firm, hospital chain, logistics hub, export house |
 
 **The first businesses (spec 016, ADR 0068).**
@@ -545,7 +545,7 @@ From the Township era the player also runs the town treasury (ADR 0077). Public 
 | Minimum wage | Worker income, fairness | Higher business costs, fewer jobs at the margin |
 | Rent control | Affordability | Less new housing built |
 | Pollution limits | Health, land value | Your polluting businesses pay 5% of their sales and the town an inspector; no firm leaves in Phase 4A (spec 042) |
-| Tourism promotion | Visitors, hotels, restaurants | Marketing spend; crowding |
+| Tourism promotion | 60% more highway travellers, who each eat a meal and drink a tea in town and fill your hotel | 8,000 a season; homes near the square lose 2 happiness points (ADR 0284) |
 | Night market | Retail, nightlife | Noise; police cost |
 
 **Approval and elections.** Approval comes from happiness, jobs, tax levels and fulfilled petitions. From the Town era there is an election every 5 game years (80 real days). Low approval limits how much tax citizens accept and slows migration into the town. The first council election is held about a season after the Town forms, then every 5 game years; approval shows live as "If the election were today" (ADR 0226 §11). **The player can lose (ADR 0227, superseding ADR 0004):** under half the vote, a named rival chair (a tax-cutter, a builder or a populist) runs the treasury for the term by the same rules and a published council plan, so the City is never blocked; the founder keeps everything personal and plays on in opposition, and comes back at the next election or by a no-confidence motion after 2 game years. A win sets the **council mood** for the next term:
@@ -657,6 +657,7 @@ Events test the player's preparation and always offer a choice. The Chronicle tu
 
 - Every event offers 2–3 choices with visible short-term costs and hinted long-term effects.
 - What the player prepared changes the impact. This shows the value of insurance and reserves.
+- Floods and recessions (Phase 4, ADR 0278, 0279): a Monsoon flood, warned 48 hours ahead and never while you are away, takes savings, half of an open business's stock and part of a sown field on the low ground within 3 acres of the river; the district builds an embankment the town pays 40% of, which keeps three quarters of each loss away. A recession lowers only what you sell, 8% for 2 seasons.
 - Phase 3 builds every family but river floods and recessions (Phase 4); a minor event while the player is away takes its named, safest default (ADR 0107). As specified (spec 027, ADR 0141): events start at the Township; one roll a day at 6:00 (a minor about 9 days in 10, a major about 1 in 16); at most 2 cards wait, each with a named free default taken after 24 hours (a minor) or 48 hours (a major); every event's effect comes from a closed list of kinds; four mercy rules (no repeat in a season, one major a season, no event on a petition's promise day, no major over 40% of your cash).
 - Frequency: about one minor event a real day and one major event a game year (16 real days). Disasters are rare and signalled days ahead, and never fire while the player is away.
 - Events are weighted by the town's state. A drought is more likely after a dry season, and a strike more likely after wage cuts.

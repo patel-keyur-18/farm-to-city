@@ -180,7 +180,7 @@ Two separate businesses, each with its own books; either can be cut alone.
 | Definition | Field | Notes |
 | --- | --- | --- |
 | `town.json` | `police`, `fire`, `crimeSize` (ADR 0270) | §3.1 |
-| `township.json` | `embankment` (a work and a plot); the flood plain's reach | §3.3 |
+| `town.json` | `embankment` (a work and a plot, the town's share); the flood plain's reach is in `events.json` | §3.3 |
 | `treasury.json` | the police and fire lines (upkeep only) and the embankment's upkeep; works for the three; the seventh policy (`tourism`) | §3.1, §3.3, §3.4 |
 | `businesses.json` | `private_clinic`, `hotel`, `dairy_farm`, `tailor`, `carpenter`, `tractor_hire`, `cold_store` (era, use, needs, sizes, wages, rates, targets) | §3.2, §3.4, §3.5, §3.8, §3.9 |
 | `goods.json` | `cloth`; furniture as a shop product | §3.8 |
@@ -208,7 +208,7 @@ Two separate businesses, each with its own books; either can be cut alone.
 | --- | --- | --- | --- |
 | `CommissionWorks` | `police_station`, `fire_station`, `embankment` | the existing (the watchman's post may stand or not: the station replaces it) | the work |
 | `FoundBusiness`, `EnlargeBusiness` | the new kinds | the use or the Town; one a kind where the spec says | the business |
-| `SetHotelRate`, `SetClinicFee`, `SetShopPrice` | business, preset | not that kind | a preset |
+| `SetFeePreset` (the hotel's rate, the clinic's fee), `SetShopPrice` | business, preset | not that kind | a preset (a clinic's from tomorrow) |
 | `FormHolding`, `JoinHolding`, `LeaveHolding`, `HireGeneralManager` | members, manager | span; a business you run; not managed in the old way | the holding |
 | `SponsorStudent` | citizen, subject | no secondary; not 18; cost; the doctor needs a clinic | a scholarship |
 | `GiveShare` / `TakeBackField` | field, tenant | not a farm acre; no jobless adult | sharecropping |
@@ -219,7 +219,7 @@ Two separate businesses, each with its own books; either can be cut alone.
 
 | Event | Payload | Emitted when | Consumers |
 | --- | --- | --- | --- |
-| `FloodWarned`, `FloodStruck`, `RecessionStarted`, `RecessionEnded` | the plain, the losses | the engine's roll and clock | cards, the away card, the Chronicle |
+| `DisasterWarned`, `FloodStruck`, `EventRaised` (recession), `RecessionEnded` | the plain, the losses | the engine's roll and clock | cards, the away card |
 | `StudentGraduated`, `BondBroken` | citizen, subject | the study ends; a post unpaid 2 closes | the card, the Chronicle |
 | `StrikeCalled`, `StrikeEnded` | places, how | a close | the card |
 | `HoldingReport` | the group's books | each close | the hub |
@@ -230,7 +230,7 @@ Two separate businesses, each with its own books; either can be cut alone.
 | --- | --- | --- | --- | --- |
 | Police and fire | the town's shares (1,60,000 and 1,20,000) and 11,000 a season | crime and fire losses fall | the budget | none |
 | The private clinic | 3,00,000 and a doctor | capacity and a fee income | the public clinic's queue | close it |
-| The embankment | 5,00,000 and 3,000 a season | floods cost a quarter | none | none |
+| The embankment | the town's 2,00,000 share and 3,000 a season | floods cost a quarter | none | none |
 | Prepare for a flood | 1,500 | half the loss | | per flood |
 | Hotel, tourism | the building, 8,000 a season | guests, spending | crowding, happiness −2 | repeal after a season's wait |
 | Dairy farm | sheds and animals | milk sales | feed at market | sell the business |
@@ -252,12 +252,12 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | --- | --- | --- |
 | AC-1 | The police station stands down the watchman's post (no wage, no effect) and its gain is 0.8; from the Town crime gets +1 per 10 residents above 350, at most +30 | `PoliceTests.Replaces`, `Gain`, `CrimeBySize` |
 | AC-2 | A fire on a building within the fire station's reach does 15% (the tower's halving on top); outside it, 35% | `FireStationTests.Reach`, `Damage` |
-| AC-3 | The private clinic adds capacity and households choose by fee, stars, distance and wait | `PrivateClinicTests.Capacity`, `Choice` |
-| AC-4 | A flood is rolled only in the Monsoon, warned 48 hours ahead, never while away; its losses and Prepare and the embankment's cut are as §3.3 | `FloodTests.Roll`, `Losses`, `Embankment` |
-| AC-5 | A recession lasts 2 seasons, prices and shop spending fall 8%, and the mercy rules hold | `RecessionTests.Effect`, `Mercy` |
-| AC-6 | The hotel's guests, rates, stars and nights sold follow §3.4; the dharamshala is the rival | `HotelTests.Guests`, `Rates` |
-| AC-7 | Tourism promotion costs 8,000, brings 60% more travellers, crowds the centre by 2 happiness points and works with no hotel | `TourismTests.Policy` |
-| AC-8 | The dairy farm's herd, milk, feed, staff and sales follow §3.5 | `DairyFarmTests.Herd`, `Milk`, `Sales` |
+| AC-3 | The private clinic adds capacity and households choose by fee, stars, distance and wait | `PrivateClinicTests.Capacity_OverflowComes_AndThePublicQueueShortens`, `Choice_HalfAtTheUsualFee` |
+| AC-4 | A flood is rolled only in the Monsoon, warned 48 hours ahead, never while away; its losses and Prepare and the embankment's cut are as §3.3 | `FloodTests.OnlyInTheMonsoon`, `NeverWhileAway`, `GroundFloorFamilies`, `BusinessesShutAndLoseStock`, `SownFields`, `Embankment`, `PlantsStop` |
+| AC-5 | A recession lasts 2 seasons, prices and shop spending fall 8%, and the mercy rules hold | `RecessionTests.Effect`, `YourBusinessesBuyAtTheUsualPrices`, `NeverTwoAtOnce_AndItComesNowAndThen`, `FloodTests.MercyRules` |
+| AC-6 | The hotel's guests, rates, stars and nights sold follow §3.4; the dharamshala is the rival | `HotelTests.Travellers_ComeByThePavedRoad`, `Rooms_FillByRateAndStars`, `ADaysNightsArePaid_AndCounted` |
+| AC-7 | Tourism promotion costs 8,000, brings 60% more travellers, crowds the centre by 2 happiness points and works with no hotel | `TourismTests.Policy_BringsTravellersAndCrowdsTheCentre`, `Policy_PaidThenRepealed` |
+| AC-8 | The dairy farm's herd, milk, feed, staff and sales follow §3.5 | `DairyFarmTests.ArrivesFull_AndEnlargesByKind`, `MilkIsASteadyAverage`, `AMorning`, `CloseSellsTheAnimals` |
 | AC-9 | A holding's span, effect steps, pay and report follow §3.6 | `HoldingTests.Span`, `Pay`, `Report` |
 | AC-10 | A scholarship's offer, study, return, post and bond follow §3.7; a broken bond is not refunded | `ScholarshipTests.Offer`, `Study`, `Bond` |
 | AC-11 | The tailor and carpenter buy cloth and timber and take the clothing and household goods shares | `BazaarTests.Tailor`, `Carpenter` |
@@ -266,7 +266,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | AC-14 | Insemination takes with a 55% chance and a kept heifer's breed step rises to 5, +8% milk a step | `BreedTests.Chance`, `Steps` |
 | AC-15 | The provident fund and the town-wide strike follow §3.11, under the mercy rules | `ProvidentTests.Fund`, `StrikeTests.Trigger`, `Answers` |
 | AC-16 | An older save loads with none of these | `MigrationTests.Schema37_Town`, `OlderSave_TakesTheMapsGround` (Sprint 46; later stories add theirs) |
-| AC-17 | On 200 seeds: each business's targets; no money loop (a holding joined and left, scholarships, shares, insemination, a strike settled); the pace targets of every era hold | `GateTests.Services` (Balance) |
+| AC-17 | On 200 seeds: each business's targets; no money loop (a holding joined and left, scholarships, shares, insemination, a strike settled); the pace targets of every era hold | `GateTests.Hardware`, `Clinic`, `Flood`, `DairyFarm`, `Hotel` (Sprint 47; later stories add theirs) |
 | AC-18 | Every sheet at 80, 100 and 125% text, every number with a *Why?* | `SheetLayoutCheck`, `WhyTests.EveryNumberHasWhy` |
 
 ## 9. Balancing hooks

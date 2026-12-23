@@ -234,7 +234,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | AC-10 | The council's works never pay your firm before tenders | `FirmTests.NoCouncilWork` |
 | AC-11 | A house built to sell goes to a waiting family at the close before builders act; you receive the price, the half acre leaves your books, the family is a resident and not your tenant; with nobody waiting it stays; *Let it instead* makes a rental; refused on inherited land | `BuildToSellTests.Sells`, `BuildToSellTests.Books`, `BuildToSellTests.Protected`, `BuildToSellTests.Unsold` |
 | AC-12 | Each pucca build with steel costs within 2% of its cost without it at base prices | `SteelTests.SameTotal` |
-| AC-13 | The store adds its stock to the day's supply; builders choose it or the trader by price and stars | `HardwareTests.Supply`, `HardwareTests.Choice` |
+| AC-13 | The store adds its stock to the day's supply; builders choose it or the trader by price and stars | `HardwareTests.TheStoreAddsToTheDay`, `Share`, `BuildersTakeTheStoresShare` |
 | AC-14 | The mill's, firm's and store's targets on 200 seeds at base prices; no money loop (buying and selling with your own businesses, build to sell, zero-time pairs); the pace targets of every era hold with Rice at 40 | `GateTests.Employers` (Balance) |
 | AC-15 | Every sheet and card at 80, 100 and 125% text without clipping, every number with a *Why?* | `SheetLayoutCheck`, `WhyTests.EveryNumberHasWhy` |
 | AC-16 | A parcel with a sold house is sold, leased or seized for the rest only, at a price without the half acre; the family's house and home are unchanged | `BuildToSellTests.RestOfParcel` |

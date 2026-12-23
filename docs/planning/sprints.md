@@ -1606,7 +1606,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 47 · 3–9 Feb 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** All five stories done and approved (2026-12-23); sprint end in progress
+- **Status:** Done (2026-12-23): all five stories approved, the balance pass and the independent review (ADR 0286) done; pull request open
 - **Branch:** `sprint/47-hardware-clinic-floods-hotel-dairy` (from `main` after PR #60)
 - **Goal:** The hardware store (US-316); the private clinic (US-317); river floods, the embankment and recession (US-318); the hotel and tourism (US-319); the dairy farm and the third shed (US-320).
 - **Points:** 24 (US-316 re-pointed from 3 to 4 by spec 038)

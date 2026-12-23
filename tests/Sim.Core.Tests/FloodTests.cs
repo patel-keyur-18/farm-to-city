@@ -138,13 +138,68 @@ namespace Sim.Core.Tests
         {
             Simulation sim = Uses.Town();
             typeof(TownshipState).GetProperty("UtilitiesBuilt").GetSetMethod(true).Invoke(sim.State.Township,
-                new object[] { (1 << UtilityDef.Grid) | (1 << UtilityDef.Sewage) });
+                new object[] { (1 << UtilityDef.Grid) | (1 << UtilityDef.Sewage) | (1 << UtilityDef.Drains) });
             Assert.That(UtilityRules.Working(sim, UtilityDef.Sewage), Is.True);
+            Assert.That(UtilityRules.StandingBy(sim, UtilityDef.Drains), Is.True);
             PendingEvent p = Warn(sim);
             sim.AdvanceTo(p.ExpiresAt + 60);
             Assert.That(UtilityRules.Working(sim, UtilityDef.Sewage), Is.False);
+            Assert.That(UtilityRules.StandingBy(sim, UtilityDef.Drains), Is.False, "the drains take over (ADR 0275)");
             sim.AdvanceTo(p.ExpiresAt + 2 * Day + 3600);
             Assert.That(UtilityRules.Working(sim, UtilityDef.Sewage), Is.True);
+        }
+
+        /// <summary>A Town where a flood comes every Monsoon morning and a recession every other morning they may.</summary>
+        internal static Simulation Certain()
+        {
+            Simulation sim = EventEngineTests.Town(minor: "0", major: "0", edit: (f, j) => f == "events.json" ? j.Replace("\"chance\": 0.10", "\"chance\": 1").Replace("\"chance\": 0.03", "\"chance\": 1") : j);
+            Ok(sim, new DebugNextEra());
+            sim.DrainEvents();
+            return sim;
+        }
+
+        private static bool River(Simulation sim, SimEvent e)
+        {
+            return e is DisasterWarned w && w.Def == Def(sim, "flood") || e is EventRaised r && r.Def == Def(sim, "recession");
+        }
+
+        // AC-4: never while you are away; the roll comes on your return (ADR 0154).
+        [Test]
+        public void NeverWhileAway()
+        {
+            Simulation sim = Certain();
+            var backs = new System.Collections.Generic.List<long>();
+            int came = 0;
+            for (int i = 0; i < 20; i++)
+            {
+                long back = sim.State.Clock.SimTime + 2 * Day + 5 * 3600;
+                Ok(sim, new AdvanceTo(back, AdvanceMode.Away));
+                backs.Add(back);
+                foreach (SimEvent e in sim.DrainEvents())
+                    if (River(sim, e)) { came++; Assert.That(backs, Does.Contain(e.SimTime), "only at a return"); }
+            }
+            Assert.That(came, Is.GreaterThan(0));
+        }
+
+        // AC-5, the mercy rules: one major a season, and no flood while another disaster is warned.
+        [Test]
+        public void MercyRules()
+        {
+            Simulation sim = Certain();
+            var seasons = new System.Collections.Generic.List<long>();
+            for (int day = 0; day < 48; day++)
+            {
+                sim.AdvanceTo(sim.State.Clock.SimTime + Day);
+                seasons.AddRange(sim.DrainEvents().Where(e => River(sim, e)).Select(e => e.SimTime / sim.Clock.SecondsPerSeason));
+            }
+            Assert.That(seasons, Is.Not.Empty);
+            Assert.That(seasons, Is.Unique, "one a season");
+
+            Simulation busy = Certain();
+            EventRules.State(busy).DisasterDef = Def(busy, "fire");
+            EventRules.State(busy).DisasterStrikeAt = long.MaxValue;
+            for (int day = 0; day < 32; day++) busy.AdvanceTo(busy.State.Clock.SimTime + Day);
+            Assert.That(busy.DrainEvents().OfType<DisasterWarned>().Where(w => w.Def == Def(busy, "flood")), Is.Empty, "one disaster at a time");
         }
 
         // G19: floods come only in the Monsoon, warned 48 hours ahead; some come over ten years.

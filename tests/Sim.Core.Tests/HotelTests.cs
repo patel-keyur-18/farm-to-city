@@ -143,6 +143,24 @@ namespace Sim.Core.Tests
     /// <summary>Tourism promotion (spec 043 §3.4, ADR 0284; AC-7).</summary>
     public class TourismTests
     {
+        // Enacted by command, paid at the close, working a season later; repealed, the travellers stop coming.
+        [Test]
+        public void Policy_PaidThenRepealed()
+        {
+            Simulation sim = HotelKit.Town();
+            Ok(sim, new EnactPolicy(sim.State.Clock.SimTime, PolicyId.Tourism));
+            Assert.That(TravellerRules.PerGameDay(sim), Is.EqualTo(912), "setting up");
+            sim.AdvanceTo(TreasuryTests.NextClose(sim) + 3600);
+            Assert.That(sim.State.Treasury.Reports.Last().Rows[(int)Dept.Policies].Paid, Is.GreaterThanOrEqualTo(PolicyRules.Cost(sim, PolicyId.Tourism)), "the town pays it");
+            sim.AdvanceTo(TreasuryTests.NextClose(sim) + 3600);
+            HotelKit.Paved(sim, RoadCondition.Paved);
+            Assert.That(TravellerRules.PerGameDay(sim), Is.EqualTo(1459));
+            Ok(sim, new RepealPolicy(sim.State.Clock.SimTime, PolicyId.Tourism));
+            sim.AdvanceTo(TreasuryTests.NextClose(sim) + 3600);
+            HotelKit.Paved(sim, RoadCondition.Paved);
+            Assert.That(TravellerRules.PerGameDay(sim), Is.EqualTo(912));
+        }
+
         [Test]
         public void Policy_BringsTravellersAndCrowdsTheCentre()
         {
