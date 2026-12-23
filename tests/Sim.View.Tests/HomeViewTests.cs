@@ -89,6 +89,8 @@ namespace Sim.View.Tests
             Assert.That(card.Subtitle, Is.EqualTo("Bungalow with a porch and lawn"));
             Assert.That(card.Rows.Select(r => r.Label), Does.Contain("Fittings: marble, bathrooms, wiring").And.No.Member("Your firm"), "your firm never builds your home");
             Assert.That(card.Warning, Does.Contain("straight from the district").And.Contain("ready in about").And.Contain("It earns nothing: the same money in pucca flats would let for about"));
+            string value = FounderSheet.Build(ctx).Lines.Single(l => l.WhyKey == "home" && l.WhyId == 4).Value;
+            Assert.That(value, Does.Not.Contain("About").And.Not.Contain("materials are in").And.Contain("builds in"), "its materials come at once, so the price is the price");
             WhyVm why = WhyView.Build(ctx, "home", 4);
             Assert.That(why.Rows.Select(r => r.Label), Does.Contain("Fittings: marble, bathrooms, wiring"));
             string words = string.Join(" ", why.Rows.Select(r => r.Label));

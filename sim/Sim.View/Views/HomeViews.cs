@@ -88,7 +88,7 @@ namespace Sim.View.Views
                 BuildProject p = HomeRules.Project(sim);
                 value = p == null ? s.Get("home.paid") : p.Working ? s.Get("home.masons") : s.Get("home.waiting");
             }
-            else value = next.IsProject ? s.Get("home.projectValue", "cost", ctx.Fmt.Coins(cost), "hours", ctx.Fmt.Integer(hours))
+            else value = next.IsProject && ConstructionRules.Def(sim)?.Kind(next.Project)?.Direct != true ? s.Get("home.projectValue", "cost", ctx.Fmt.Coins(cost), "hours", ctx.Fmt.Integer(hours))
                 : s.Get("home.costValue", "cost", ctx.Fmt.Coins(cost), "hours", ctx.Fmt.Integer(hours));
 
             string nextNote = Numbers(ctx, next);
