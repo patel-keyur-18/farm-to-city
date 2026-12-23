@@ -91,7 +91,7 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed` unless marked fi
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Where | A pucca building with the **Shop-house** layout on a Residential or Commercial acre that **fronts a road** (one of its tiles beside a district road, bazaar or lane tile); the build sheet says "needs a road in front" | |
+| Where | A pucca building with the **Shop-house** layout on a Residential or Commercial acre that **fronts a road** (one of its four sides a district road, a laid lane, the highway or the village centre, ADR 0289); the build sheet says "needs a road in front" | |
 | Floors | The shop on the ground floor; **2 flats** on the first floor (first-floor rent, §3.1) | |
 | The shop: yours | A vegetable stall, tea stall, sweet shop or kirana of yours moves in or is founded there (spec 017, 028): **no pitch rent** (your premises), its distance term is spec 017 §3.3's as for any shop, and the road front adds `roadFrontScore` to its additive score (a passing trade, the same for every road-front shop-house) | |
 | The shop: let | Let to a shopkeeper at `shopRent` × place × prices a season, in a 4-season lease with the cap and renewal card of a home. The tenant's trade is a seeded roll of kinds you don't run (tailor, mobile repair, cloth, footwear; never the kinds in `businesses.json`), so it never competes with your shops | 8,250 |
@@ -99,7 +99,8 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed` unless marked fi
 | Jobs | A let shop gives `shopJobs` town jobs (spec 036 §3.7) | 2 |
 | Empty | A shop not yet let rolls each close for a tenant (`shopTenantChance`) | 0.6 |
 | Floods | Hit the shop: your stock, or the tenant's repair taken off the next rent | |
-| Moving your shop | Moving a shop of yours between a pitch and a shop-house is a close-and-found (its books carry over as spec 016's) | |
+| Moving your shop | The same business moves to a shop-house (or back to a pitch): stars, books, stock, worker and record kept; the old building sold at the closing share; a third of the own-acre building for the fit-out (`shopFitOutShare`, also for founding there); shut for its build hours (ADR 0289) | 0.33 |
+| House tax | Three thirds of 2,40,000: two flats and the shop, the shop's bill paid by you (ADR 0289) | |
 
 ### 3.6 Farmland that pays (G5, G5b, US-325)
 
