@@ -142,6 +142,7 @@ namespace Sim.Core.Town
                     s.Effects.Add(new EventEffect { Kind = EventEffect.Shut, Code = EventEffect.ShutBusiness, Target = b.Id, Until = now + hours * 3600, Def = def });
                     businesses++;
                 }
+            ShopHouseRules.Flooded(sim, factor, d.StockShare);
             Fixed keep = Fixed.One - d.CropShare * factor;
             foreach (Crop c in EventRules.Standing(sim))
             {

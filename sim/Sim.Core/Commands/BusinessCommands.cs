@@ -28,8 +28,12 @@ namespace Sim.Core.Commands
         /// <summary>A dairy farm's animal for the sheds it starts with (spec 043 §3.5): a livestock kind, or −1.</summary>
         public int Animal { get; }
 
-        public FoundBusiness(long at, string typeId, int tileId, long capital, bool runYourself, Financing financing = null, int pitch = -1, int size = 0, int animal = -1) : base(at)
+        /// <summary>A shop-house of yours to open in (spec 037 §3.5), or 0.</summary>
+        public long House { get; }
+
+        public FoundBusiness(long at, string typeId, int tileId, long capital, bool runYourself, Financing financing = null, int pitch = -1, int size = 0, int animal = -1, long house = 0) : base(at)
         {
+            House = house;
             Animal = animal;
             Size = size;
             TypeId = typeId;
@@ -40,7 +44,7 @@ namespace Sim.Core.Commands
             Pitch = pitch;
         }
 
-        protected override CommandResult ApplyAt(Simulation sim) { return BusinessRules.Found(sim, TypeId, TileId, Capital, RunYourself, Financing, Pitch, Size, Animal); }
+        protected override CommandResult ApplyAt(Simulation sim) { return BusinessRules.Found(sim, TypeId, TileId, Capital, RunYourself, Financing, Pitch, Size, Animal, House); }
     }
 
     /// <summary>A shop's price as a share of the reference (spec 017 §3.1): one of the presets (the reference, 10% below, 10% or 20% above).</summary>

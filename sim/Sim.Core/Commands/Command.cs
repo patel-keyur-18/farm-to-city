@@ -523,6 +523,10 @@ namespace Sim.Core.Commands
         RoadNotBuilt,
         /// <summary>The highway junction needs the main road paved (spec 040 §3.5).</summary>
         MainRoadNotPaved,
+        /// <summary>A shop-house needs an acre that fronts a road (spec 037 §3.5).</summary>
+        NotRoadFront,
+        /// <summary>The shop-house's shop is yours, let or offered (spec 037 §3.5).</summary>
+        ShopThere,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

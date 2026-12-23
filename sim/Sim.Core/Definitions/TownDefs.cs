@@ -165,5 +165,14 @@ namespace Sim.Core.Definitions
 
         /// <summary>Happiness points a family has in a pucca house to itself.</summary>
         public int OneFamilyHappiness { get; internal set; }
+
+        // Shop-houses (spec 037 §3.5, ADR 0289): a let shop's rent, jobs, chance of a tenant and trades; the road front's pull on your shop
+        // and the part of the own-acre building your fit-out costs.
+        public long ShopRent { get; internal set; }
+        public int ShopJobs { get; internal set; }
+        public Fixed ShopTenantChance { get; internal set; }
+        public System.Collections.Generic.IReadOnlyList<string> ShopTrades { get; internal set; }
+        public Fixed RoadFrontScore { get; internal set; }
+        public Fixed ShopFitOutShare { get; internal set; }
     }
 }

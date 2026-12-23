@@ -13,7 +13,7 @@ namespace Sim.Content
             OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate", "police", "fire", "embankment", "crimeSize", "river", "plants");
             const string lp = root + ".landUse", ep = root + ".estate", hp = root + ".homes";
             JObject h = Object(Required(o, root, "homes"), hp);
-            OnlyFields(h, hp, "flatBaseRent", "firstFloorPremium", "terraceBelonging", "moveOutBelonging", "buildersUpgradesPerClose", "puccaValue", "oneFamilyHappiness");
+            OnlyFields(h, hp, "flatBaseRent", "firstFloorPremium", "terraceBelonging", "moveOutBelonging", "buildersUpgradesPerClose", "puccaValue", "oneFamilyHappiness", "shopRent", "shopJobs", "shopTenantChance", "shopTrades", "roadFrontScore", "shopFitOutShare");
             JObject l = Object(Required(o, root, "landUse"), lp);
             OnlyFields(l, lp, "feeRate", "inPlanValue");
             JObject e = Object(Required(o, root, "estate"), ep);
@@ -74,6 +74,12 @@ namespace Sim.Content
                     BuildersUpgradesPerClose = BoundedInt(h, hp, "buildersUpgradesPerClose", 1, 4),
                     PuccaValue = Money(Required(h, hp, "puccaValue"), Join(hp, "puccaValue")),
                     OneFamilyHappiness = BoundedInt(h, hp, "oneFamilyHappiness", 0, 5),
+                    ShopRent = Money(Required(h, hp, "shopRent"), Join(hp, "shopRent")),
+                    ShopJobs = BoundedInt(h, hp, "shopJobs", 0, 10),
+                    ShopTenantChance = Bounded(h, hp, "shopTenantChance", "0", "1"),
+                    ShopTrades = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(NonEmptyArray(h, hp, "shopTrades"), x => (string)x)),
+                    RoadFrontScore = Bounded(h, hp, "roadFrontScore", "0", "0.20"),
+                    ShopFitOutShare = Bounded(h, hp, "shopFitOutShare", "0", "1"),
                 },
             };
         }

@@ -837,7 +837,7 @@ namespace Sim.View.Views
             { "OrchardSoldOnTrees", Use.Motion }, { "OrchardGone", Use.StateOnly },
             { "MachineBought", Use.Motion }, { "MachineLeased", Use.Motion }, { "MachineHired", Use.Motion }, { "MachineSold", Use.Motion }, { "MachineReturned", Use.Away },
             { "MachineBroke", Use.Alert }, { "MachineHiredOut", Use.Away }, { "TempoLetOut", Use.Away }, { "MachineRepaired", Use.Away }, { "MachineSeized", Use.Alert },
-            { "MilkCollected", Use.Motion }, { "MilkRoundSold", Use.Motion }, { "StallEveningBuy", Use.Motion }, { "AnimalDry", Use.Away }, { "CalfBorn", Use.Away }, { "SilagePitBuilt", Use.Motion }, { "ChaffCutterBought", Use.Motion }, { "CalfKept", Use.Away }, { "CalfNoRoom", Use.Away }, { "HeiferGrown", Use.Away }, { "FeedLow", Use.Alert }, { "AnimalsFed", Use.Away }, { "FodderEnded", Use.Away }, { "VaccinationMissed", Use.Alert }, { "AnimalSick", Use.Away }, { "AnimalSeized", Use.Alert },
+            { "MilkCollected", Use.Motion }, { "MilkRoundSold", Use.Motion }, { "ShopLet", Use.Away }, { "ShopLeaseEnded", Use.Away }, { "ShopRentPaid", Use.Motion }, { "StallEveningBuy", Use.Motion }, { "AnimalDry", Use.Away }, { "CalfBorn", Use.Away }, { "SilagePitBuilt", Use.Motion }, { "ChaffCutterBought", Use.Motion }, { "CalfKept", Use.Away }, { "CalfNoRoom", Use.Away }, { "HeiferGrown", Use.Away }, { "FeedLow", Use.Alert }, { "AnimalsFed", Use.Away }, { "FodderEnded", Use.Away }, { "VaccinationMissed", Use.Alert }, { "AnimalSick", Use.Away }, { "AnimalSeized", Use.Alert },
         };
     }
 }

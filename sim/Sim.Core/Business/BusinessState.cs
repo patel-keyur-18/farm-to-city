@@ -426,6 +426,9 @@ namespace Sim.Core.Business
         /// <summary>The clinic's fee level from tomorrow, plus one; 0 when none is waiting (spec 043 §3.2, schema 38).</summary>
         public int NextFee { get; internal set; }
 
+        /// <summary>The shop-house it is in (spec 037 §3.5, schema 39), or 0.</summary>
+        public long House { get; internal set; }
+
         /// <summary>A vegetable stall's morning and evening rounds today, or null (spec 037 §3.6, schema 39).</summary>
         public StallRound Round { get; internal set; }
 
@@ -620,6 +623,7 @@ namespace Sim.Core.Business
                 h.WriteBool(Round != null);
                 Round?.WriteTo(h);
             }
+            if (h.Hashing ? House != 0 : !(h is SaveWriter hs && hs.Schema < Saves.SaveCodec.FarmlandSchema)) h.WriteLong(House); // schema 39; hashed once in a shop-house
         }
 
         internal static Business ReadFrom(SaveReader r)
@@ -736,6 +740,7 @@ namespace Sim.Core.Business
             if (r.Schema >= HotelState.Schema && r.ReadBool()) b.Hotel = HotelState.ReadFrom(r);
             if (r.Schema >= HotelState.Schema) b.NextFee = r.ReadInt();
             if (r.Schema >= Saves.SaveCodec.FarmlandSchema && r.ReadBool()) b.Round = StallRound.ReadFrom(r, goods);
+            if (r.Schema >= Saves.SaveCodec.FarmlandSchema) b.House = r.ReadLong();
             return b;
         }
     }
@@ -775,7 +780,7 @@ namespace Sim.Core.Business
         public Business Find(long id) { return Businesses.Find(b => b.Id == id); }
 
         /// <summary>The business standing on a tile (building or open), or null. A shop on a pitch in the square isn't on its acre.</summary>
-        public Business On(int tileId) { return Businesses.Find(b => b.TileId == tileId && b.Pitch < 0 && b.Status != BusinessStatus.Closed); }
+        public Business On(int tileId) { return Businesses.Find(b => b.TileId == tileId && b.Pitch < 0 && b.House == 0 && b.Status != BusinessStatus.Closed); } // a shop-house's shop belongs to the house
 
         /// <summary>Your shop on the square's pitch (building or open), or null.</summary>
         public Business OnPitch(int pitch) { return Businesses.Find(b => b.Pitch == pitch && b.Status != BusinessStatus.Closed); }

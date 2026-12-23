@@ -129,8 +129,8 @@ namespace Sim.Core.Town
         /// </summary>
         private static long PuccaTax(Simulation sim, Building b, Fixed rate, HomesDef homes)
         {
-            int n = FlatRules.Homes(b);
-            long value = Money.MulRate(MarketRules.Indexed(sim, homes.PuccaValue / n), LandValueRules.Of(sim, b.TileId));
+            int n = FlatRules.Homes(b), bills = Bills(b);
+            long value = Money.MulRate(MarketRules.Indexed(sim, homes.PuccaValue / bills), LandValueRules.Of(sim, b.TileId));
             long baseRent = MarketRules.Indexed(sim, FlatRules.Divided(b) ? homes.FlatBaseRent : sim.Config.Game.Township.Upgrade.PuccaRent), sum = 0;
             for (int i = 0; i < n; i++)
             {
@@ -138,8 +138,13 @@ namespace Sim.Core.Town
                 long rent = x != null && x.LeaseRent > 0 ? x.LeaseRent : baseRent;
                 sum += Math.Min(Money.MulRate(value, rate) / 4, Money.MulRate(rent, Def(sim).MaxShareOfRent));
             }
+            if (bills > n) // the shop floor's bill, capped on a let shop's rent or what one would pay (ADR 0289)
+                sum += Math.Min(Money.MulRate(value, rate) / 4, Money.MulRate(ShopHouseRules.IsLet(b) ? b.ShopRent : ShopHouseRules.MarketRent(sim, b.TileId), Def(sim).MaxShareOfRent));
             return sum;
         }
+
+        // A shop-house is billed for its two flats and its shop (ADR 0289).
+        private static int Bills(Building b) { return FlatRules.Homes(b) + (b.Layout == HouseLayout.ShopHouse ? 1 : 0); }
 
         /// <summary>What you would be billed for your houses at a rate: the houses counted and the tax (§3.1).</summary>
         public static long YourHouseBill(Simulation sim, Fixed rate, out int houses)
@@ -150,7 +155,7 @@ namespace Sim.Core.Town
             {
                 long t = HouseTax(sim, b, rate);
                 if (!IsTaxed(sim, b)) continue;
-                houses += HouseRules.IsHouse(sim, b) ? FlatRules.Homes(b) : 1; // each flat has its own bill
+                houses += HouseRules.IsHouse(sim, b) ? Bills(b) : 1; // each flat has its own bill, and a shop-house's shop
                 sum += t;
             }
             return sum;

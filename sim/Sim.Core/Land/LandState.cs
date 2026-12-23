@@ -224,9 +224,22 @@ namespace Sim.Core.Land
         /// <summary>How a pucca house is let (spec 037 §3.1). Every kutcha house, and every pucca house from before flats, is one family's.</summary>
         public HouseLayout Layout { get; internal set; }
 
+        // A shop-house's let shop (spec 037 §3.5, schema 39): offered to a tenant, or let at a rent with a trade and a lease like a home's.
+        public bool ShopOffered { get; internal set; }
+        public long ShopRent { get; internal set; }
+        public int ShopTrade { get; internal set; }
+        public long ShopLeaseStart { get; internal set; }
+        public int ShopRenewal { get; internal set; }
+        public bool ShopEnding { get; internal set; }
+
+        /// <summary>A flood's repair still to come off the tenant's rent.</summary>
+        public long ShopRepair { get; internal set; }
+
+        private bool ShopUsed { get { return ShopOffered || ShopRent != 0; } }
+
         internal Building Clone()
         {
-            return new Building { Id = Id, Def = Def, TileId = TileId, Cost = Cost, Depreciated = Depreciated, SeasonsDepreciated = SeasonsDepreciated, Owner = Owner, Pucca = Pucca, Layout = Layout, ForSale = ForSale };
+            return (Building)MemberwiseClone();
         }
 
         internal void WriteTo(IStateWriter h)
@@ -241,6 +254,16 @@ namespace Sim.Core.Land
             if (h.Hashing ? Pucca : !(h is SaveWriter p && p.Schema < MapMigration.RingSchema)) h.WriteBool(Pucca); // schema 21; hashed once a house is pucca
             if (h.Hashing ? Layout != HouseLayout.OneFamily : !(h is SaveWriter f && f.Schema < 30)) h.WriteInt((int)Layout); // schema 30; hashed once divided
             if (h.Hashing ? ForSale : !(h is SaveWriter s && s.Schema < 32)) h.WriteBool(ForSale); // schema 32; hashed once one is for sale
+            if (h.Hashing ? ShopUsed : !(h is SaveWriter sh && sh.Schema < Saves.SaveCodec.FarmlandSchema)) // schema 39; hashed once a shop is offered or let
+            {
+                h.WriteBool(ShopOffered);
+                h.WriteLong(ShopRent);
+                h.WriteInt(ShopTrade);
+                h.WriteLong(ShopLeaseStart);
+                h.WriteInt(ShopRenewal);
+                h.WriteBool(ShopEnding);
+                h.WriteLong(ShopRepair);
+            }
         }
 
         internal static Building ReadFrom(SaveReader r)
@@ -254,6 +277,11 @@ namespace Sim.Core.Land
             if (r.Schema >= MapMigration.RingSchema) b.Pucca = r.ReadBool();
             if (r.Schema >= 30) b.Layout = (HouseLayout)r.ReadInt();
             if (r.Schema >= 32) b.ForSale = r.ReadBool();
+            if (r.Schema >= Saves.SaveCodec.FarmlandSchema)
+            {
+                b.ShopOffered = r.ReadBool(); b.ShopRent = r.ReadLong(); b.ShopTrade = r.ReadInt(); b.ShopLeaseStart = r.ReadLong();
+                b.ShopRenewal = r.ReadInt(); b.ShopEnding = r.ReadBool(); b.ShopRepair = r.ReadLong();
+            }
             return b;
         }
     }

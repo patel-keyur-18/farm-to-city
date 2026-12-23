@@ -34,14 +34,16 @@ namespace Sim.Core.Commands
         /// <summary>The build itself; <paramref name="forSale"/> (spec 038 §3.5) makes it a house built to sell: the same cost and the same work, kept for a waiting family at the close.</summary>
         internal static CommandResult Run(Simulation sim, int TileId, Financing Financing, bool Pucca, HouseLayout Layout, bool forSale)
         {
-            RejectReason place = HouseRules.Place(sim, TileId);
+            bool shopHouse = Pucca && Layout == HouseLayout.ShopHouse;
+            RejectReason place = HouseRules.Place(sim, TileId, shopHouse);
             if (place != RejectReason.None) return CommandResult.Reject(place);
+            if (shopHouse && !Town.ShopHouseRules.RoadFront(sim, TileId)) return CommandResult.Reject(RejectReason.NotRoadFront);
             Definitions.BuildingDef def = sim.Config.Game.Buildings[sim.Config.Game.Population.House];
             if (Pucca)
             {
                 Town.UpgradeWhy why = Town.UpgradeRules.CanBuildNew(sim, TileId);
                 if (why == Town.UpgradeWhy.Closed) return CommandResult.Reject(RejectReason.NoTownship);
-                if (why != Town.UpgradeWhy.Offered || Layout == HouseLayout.ShopHouse) return CommandResult.Reject(RejectReason.NotOffered);
+                if (why != Town.UpgradeWhy.Offered) return CommandResult.Reject(RejectReason.NotOffered);
             }
             bool made = Town.ConstructionRules.On(sim); // from the Township a house takes materials and masons (spec 025 §3.2)
             string kind = Pucca ? Definitions.UpgradeDef.New : "family_house";

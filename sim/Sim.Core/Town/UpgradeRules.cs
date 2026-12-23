@@ -101,6 +101,11 @@ namespace Sim.Core.Town
                 c.PuccaRent = FlatRules.Rent(sim, b.TileId, 1);
                 c.Yield = 2 * (c.PuccaRent + FlatRules.Rent(sim, b.TileId, 3));
             }
+            else if (layout == HouseLayout.ShopHouse)
+            {
+                c.PuccaRent = FlatRules.Rent(sim, b.TileId, 3); // a staying family takes a first-floor flat
+                c.Yield = 2 * c.PuccaRent + ShopHouseRules.MarketRent(sim, b.TileId);
+            }
             else c.Yield = c.PuccaRent = PuccaRent(sim, b.TileId);
             c.KutchaRent = LeaseRules.MarketRent(sim, b.TileId);
             c.Family = FamilyIn(sim, b);
@@ -135,7 +140,8 @@ namespace Sim.Core.Town
             if (!On(sim)) return CommandResult.Reject(RejectReason.NoTownship);
             Building b = sim.State.Land.Buildings.Find(x => x.Id == buildingId);
             if (b == null) return CommandResult.Reject(RejectReason.UnknownBuilding);
-            if (layout == HouseLayout.ShopHouse || b.Builders || b.ForSale || !Check(sim, b, layout).Offered) return CommandResult.Reject(RejectReason.NotOffered);
+            if (b.Builders || b.ForSale || !Check(sim, b, layout).Offered) return CommandResult.Reject(RejectReason.NotOffered);
+            if (layout == HouseLayout.ShopHouse && !ShopHouseRules.RoadFront(sim, b.TileId)) return CommandResult.Reject(RejectReason.NotRoadFront);
             BuildQuote q = Quote(sim, BuildProject.Yours);
             long cost = q.Total;
             if (!sim.State.Ledger.CanAfford(cost)) return CommandResult.Reject(RejectReason.InsufficientFunds);

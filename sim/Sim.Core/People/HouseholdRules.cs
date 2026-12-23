@@ -228,6 +228,7 @@ namespace Sim.Core.People
             foreach (Household x in s.Households) HouseRules.CollectRent(sim, x); // first, for the season that ended (§3.12)
             Town.CohortRules.EnsureJoined(sim); // a Township reached before the old village could join (an older save)
             Town.LandValueRules.Read(sim); // spec 024 §3.9: land value is read once, before this season's leases renew
+            Town.ShopHouseRules.Close(sim); // your let shops with the homes' rents (spec 037 §3.8): at this season's place
             Town.LandLeaseRules.Close(sim); // leases end or pay their rent upfront (spec 024 §3.6)
             Town.LandUseRules.Close(sim); // estate plots you lease end or pay the district (spec 036 §3.5)
             Town.BuildToSellRules.Close(sim); // a family waiting buys a house you built to sell, before the builders act (spec 038 §3.5)

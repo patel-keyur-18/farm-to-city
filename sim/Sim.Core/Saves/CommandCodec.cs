@@ -88,6 +88,7 @@ namespace Sim.Core.Saves
             FoundDairy, EnlargeDairy, // spec 043 §3.5 (save schema 38)
             SetFeePreset, // spec 043 §3.2 (save schema 38)
             SetMilkRound, // spec 037 §3.6 (save schema 39)
+            FoundInHouse, LetShop, EndShopLease, RenewShopLease, MoveShop, // spec 037 §3.5 (save schema 39)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -213,7 +214,8 @@ namespace Sim.Core.Saves
                 case BuildToSell c: At(c, c.Pucca ? Tag.BuildToSellPucca : Tag.BuildToSell); w.WriteInt(c.TileId); break;
                 case LetToSell c: At(c, Tag.LetToSell); w.WriteLong(c.BuildingId); break;
                 case FoundBusiness c:
-                    At(c, c.Pitch >= 0 ? Tag.FoundOnPitch : Tag.FoundBusiness); if (c.Pitch >= 0) w.WriteInt(c.Pitch); // a shop in the square (spec 017 §3.4)
+                    At(c, c.House > 0 ? Tag.FoundInHouse : c.Pitch >= 0 ? Tag.FoundOnPitch : Tag.FoundBusiness); if (c.Pitch >= 0) w.WriteInt(c.Pitch); // a shop in the square (spec 017 §3.4)
+                    if (c.House > 0) w.WriteLong(c.House); // or in a shop-house (spec 037 §3.5)
                     w.WriteString(c.TypeId); w.WriteInt(c.TileId); w.WriteLong(c.Capital); w.WriteBool(c.RunYourself); w.WriteBool(c.Financing != null);
                     if (c.Financing != null) { w.WriteString(c.Financing.LenderId); w.WriteLong(c.Financing.Amount); w.WriteInt(c.Financing.TermSeasons); }
                     break;
@@ -238,6 +240,10 @@ namespace Sim.Core.Saves
                 case RentColdStore c: At(c, Tag.RentColdStore); w.WriteInt(c.Tonnes); break;
                 case SetKeepHeifers c: At(c, Tag.SetKeepHeifers); w.WriteBool(c.On); break;
                 case SetMilkRound c: At(c, Tag.SetMilkRound); w.WriteBool(c.On); break;
+                case LetShop c: At(c, Tag.LetShop); w.WriteLong(c.BuildingId); break;
+                case EndShopLease c: At(c, Tag.EndShopLease); w.WriteLong(c.BuildingId); break;
+                case RenewShopLease c: At(c, Tag.RenewShopLease); w.WriteLong(c.BuildingId); w.WriteInt((int)c.Choice); break;
+                case MoveShop c: At(c, Tag.MoveShop); w.WriteLong(c.BusinessId); w.WriteLong(c.House); w.WriteInt(c.Pitch); break;
                 case SetHireOut c: At(c, Tag.SetHireOut); w.WriteLong(c.MachineId); w.WriteBool(c.On); break;
                 case FitSolarPanel c: At(c, Tag.FitSolarPanel); w.WriteInt(c.Source); break;
                 case BuildSilagePit c: At(c, Tag.BuildSilagePit); break;
@@ -447,13 +453,15 @@ namespace Sim.Core.Saves
                 case Tag.AnswerFamilyRequest: return new AnswerFamilyRequest(at, r.ReadLong(), r.ReadBool());
                 case Tag.FoundBusiness:
                 case Tag.FoundOnPitch:
+                case Tag.FoundInHouse:
                 {
                     int pitch = tag == Tag.FoundOnPitch ? r.ReadInt() : -1;
+                    long house = tag == Tag.FoundInHouse ? r.ReadLong() : 0;
                     string type = r.ReadString();
                     int tile = r.ReadInt();
                     long capital = r.ReadLong();
                     bool self = r.ReadBool();
-                    return new FoundBusiness(at, type, tile, capital, self, r.ReadBool() ? new Financing(r.ReadString(), r.ReadLong(), r.ReadInt()) : null, pitch);
+                    return new FoundBusiness(at, type, tile, capital, self, r.ReadBool() ? new Financing(r.ReadString(), r.ReadLong(), r.ReadInt()) : null, pitch, house: house);
                 }
                 case Tag.SetShop: return new SetShop(at, r.ReadLong(), r.ReadFixed(), r.ReadInt());
                 case Tag.SetStallGoods: return new SetStallGoods(at, r.ReadLong(), r.ReadString(), r.ReadLong());
@@ -515,6 +523,10 @@ namespace Sim.Core.Saves
                 case Tag.RentColdStore: return new RentColdStore(at, r.ReadInt());
                 case Tag.SetKeepHeifers: return new SetKeepHeifers(at, r.ReadBool());
                 case Tag.SetMilkRound: return new SetMilkRound(at, r.ReadBool());
+                case Tag.LetShop: return new LetShop(at, r.ReadLong());
+                case Tag.EndShopLease: return new EndShopLease(at, r.ReadLong());
+                case Tag.RenewShopLease: return new RenewShopLease(at, r.ReadLong(), (People.LeaseChoice)r.ReadInt());
+                case Tag.MoveShop: return new MoveShop(at, r.ReadLong(), r.ReadLong(), r.ReadInt());
                 case Tag.SetHireOut: return new SetHireOut(at, r.ReadLong(), r.ReadBool());
                 case Tag.FitSolarPanel: return new FitSolarPanel(at, r.ReadInt());
                 case Tag.BuildSilagePit: return new BuildSilagePit(at);
