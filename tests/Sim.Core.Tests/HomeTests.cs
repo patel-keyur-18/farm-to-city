@@ -87,7 +87,7 @@ namespace Sim.Core.Tests
             Assert.That(kiln.Ledger.Cash - kilnCash, Is.EqualTo(kilnCost), "your kiln is paid what the bricks cost it");
             sim.AdvanceTo(sim.State.Farm.Founder.HomeBuildReadyAt + 60);
             Assert.That(HomeRules.StepIndex(sim), Is.EqualTo(2));
-            Assert.That(sim.State.Farm.Beds.Count, Is.EqualTo(4), "two more garden beds");
+            Assert.That(sim.State.Farm.Beds.Count, Is.EqualTo(2), "the yard keeps its two beds (ADR 0292)");
             Assert.That(kiln.Ledger.Reconcile(), Is.Null);
             Assert.That(sim.State.Ledger.Reconcile(), Is.Null);
         }
@@ -132,6 +132,22 @@ namespace Sim.Core.Tests
             Assert.That(sim.Execute(new UpgradeHome(Now(sim))).Reason, Is.EqualTo(RejectReason.EraLocked));
             Assert.That(HomeRules.Livability(sim), Is.EqualTo(haveli.Livability));
             Assert.That(sim.State.Ledger.Reconcile(), Is.Null);
+        }
+
+        // ADR 0292: a town saved while its home had four beds loads with the first two, even with something growing in the third.
+        [Test]
+        public void FourBedTownLoadsWithTwo()
+        {
+            Simulation sim = Start();
+            EquipmentTests.Era(sim, "village");
+            sim.State.Farm.Founder.HomeStep = 2;
+            foreach (long id in new long[] { 3, 4 })
+                sim.State.Farm.Beds.Add(new GardenBed { Id = id, RemainingGrams = sim.Config.Game.Farm.Farm.GardenSeasonOutputGrams });
+            Ok(sim, new SowGarden(Now(sim), 3, sim.Config.Game.Farm.GardenCrops[0].Id));
+            Simulation loaded = Simulation.FromState(sim.Config, sim.State.Clone());
+            Assert.That(loaded.State.Farm.Beds.Select(b => b.Id).ToArray(), Is.EqualTo(new long[] { 1, 2 }));
+            loaded.AdvanceTo(Now(loaded) + 48 * Hour); // the dropped bed's growing is cancelled with it
+            Assert.That(loaded.State.Farm.Beds.Count, Is.EqualTo(2));
         }
 
         // Spec 037 AC-16 (US-323, ADR 0291): after the haveli, from the Town. Materials come straight from the district when you pay (the town

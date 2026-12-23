@@ -75,6 +75,26 @@ namespace Sim.View.Tests
             Assert.That(HomeView.Picture(sim), Is.EqualTo("home_bungalow"));
         }
 
+        // Preview 52 (US-323, ADR 0291): the bungalow's card has a fittings row, says everything comes from the district and that it earns nothing;
+        // its Why? says the same.
+        [Test]
+        public void Bungalow_Card_And_Why()
+        {
+            Simulation sim = Situations.Township();
+            Situations.SetCash(sim, 30_00_000_00);
+            Era(sim, "town");
+            sim.State.Farm.Founder.HomeStep = 3;
+            ViewContext ctx = ViewKit2.Context(sim);
+            ConfirmCardVm card = ConfirmCards.For(ctx, new UpgradeHome(ctx.Now));
+            Assert.That(card.Subtitle, Is.EqualTo("Bungalow with a porch and lawn"));
+            Assert.That(card.Rows.Select(r => r.Label), Does.Contain("Fittings: marble, bathrooms, wiring").And.No.Member("Your firm"), "your firm never builds your home");
+            Assert.That(card.Warning, Does.Contain("straight from the district").And.Contain("ready in about").And.Contain("It earns nothing: the same money in pucca flats would let for about"));
+            WhyVm why = WhyView.Build(ctx, "home", 4);
+            Assert.That(why.Rows.Select(r => r.Label), Does.Contain("Fittings: marble, bathrooms, wiring"));
+            string words = string.Join(" ", why.Rows.Select(r => r.Label));
+            Assert.That(words, Does.Contain("straight from the district").And.Contain("You live in your haveli").And.Contain("It earns nothing."));
+        }
+
         // Every step's Why? names what it gives; the next one's price is made of the builder's price, less your kiln's bricks.
         [Test]
         public void Whys()

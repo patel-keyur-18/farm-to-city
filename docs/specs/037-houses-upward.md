@@ -119,7 +119,7 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed` unless marked fi
 | --- | --- | --- |
 | The step | After the haveli, from the **Town**: a modern RCC two-storey house (a kothi) with a car porch, a lawn and a boundary wall, on the yard (spec 034's home ladder) | `founderHome.bungalow` |
 | A project | Like the haveli (ADR 0210): 14,000 bricks (1,12,000), 600 bags of cement (2,40,000), timber 2 m³ (24,000), 2,000 kg of steel (1,20,000), 150 mason-days (1,50,000), at `construction.price` today, and **fittings** 2,55,000 (marble floors, sanitary and electrical; `fittings`, cheaper by your open hardware store's margin); about **9,00,000** in all with your own masons, about 9,76,000 with the district's gang. **120 h** for one mason (40 h with three, 180 h with a gang). The materials come **direct from the district** when you pay (`direct`): the town trader's day is untouched (ADR 0291) | |
-| What it gives | Store 5,000 kg, rest 1.00, garden beds 4, family room 16, Livability +8, useful life 200 seasons; book value the haveli's plus the project | |
+| What it gives | Store 5,000 kg, rest 1.00, two garden beds (ADR 0292), family room 16, Livability +8, useful life 200 seasons; book value the haveli's plus the project | |
 | Rules kept | Taxed by its step, can burn and be insured, the books on the remainder, the family at home during the works (spec 034); bots build it with 10,00,000 spare | |
 | Home, not investment | The card and its *Why?*: "It earns nothing. 9,00,000 in pucca buildings of flats would let for about 43,000 a season." (9,00,000 ÷ 2,40,000 × 11,440) | |
 

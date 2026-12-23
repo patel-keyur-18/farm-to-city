@@ -104,6 +104,18 @@ namespace Sim.Core.Farm
             return On(sim) && (sim.State.Farm.Founder.HomeBuildReadyAt > 0 || Project(sim) != null);
         }
 
+        /// <summary>Beds past what the home gives go, with whatever grew in them (ADR 0292: every home keeps two).</summary>
+        internal static void Mend(Simulation sim)
+        {
+            if (!On(sim)) return;
+            var beds = sim.State.Farm.Beds;
+            for (int i = beds.Count - 1; i >= Step(sim).GardenBeds; i--)
+            {
+                if (beds[i].JobId != 0) sim.CancelJob(beds[i].JobId);
+                beds.RemoveAt(i);
+            }
+        }
+
         // ---- what the home gives ----
 
         public static long StoreCapacityKg(Simulation sim, BuildingDef hut) { return On(sim) ? Step(sim).StoreCapacityKg : hut.StoreCapacityKg; }

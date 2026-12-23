@@ -57,9 +57,8 @@ namespace Game.Presentation.Map
         // The house acre: its left corner, and in front of the house beside the well (never behind the roof). The front acre: its
         // left corner, and its bottom corner clear of the beds and the woodpile.
         private static readonly Vector2[] YardSlots = { new Vector2(-0.42f, -0.04f), new Vector2(0.22f, -0.15f), new Vector2(-0.40f, 0.02f), new Vector2(-0.10f, -0.21f) };
-        // The pucca home's two more beds make a 2 × 2 block with the first two (spec 034 §3.3, US-290), and the tulsi steps to the acre's top corner for them.
-        private static readonly Vector2[] BedSpots = { new Vector2(-0.16f, 0.06f), new Vector2(0.06f, -0.05f), new Vector2(0.30f, 0.04f), new Vector2(0.10f, 0.14f) };
-        private static readonly Vector2 TulsiSpot = new Vector2(0.10f, 0.15f), TulsiBesideBeds = new Vector2(-0.16f, 0.14f), WoodpileSpot = new Vector2(0.20f, -0.14f);
+        private static readonly Vector2[] BedSpots = { new Vector2(-0.16f, 0.06f), new Vector2(0.06f, -0.05f) }; // every home keeps two (ADR 0292)
+        private static readonly Vector2 TulsiSpot = new Vector2(0.10f, 0.15f), WoodpileSpot = new Vector2(0.20f, -0.14f);
 
         /// <summary>The two hut places of the labour quarters (ADR 0040).</summary>
         // A hand's hut is a one-room hut: drawn at 75% so it reads smaller than the founder's house, and the two places sit apart along
@@ -305,7 +304,7 @@ namespace Game.Presentation.Map
             _built = true;
         }
 
-        /// <summary>A garden bed's spot on the front yard acre, beside the hut: at the start, and the pucca home's two more (spec 034 §3.3).</summary>
+        /// <summary>A garden bed's spot on the front yard acre, beside the hut.</summary>
         private Spot NewBed(BedVm b)
         {
             int yard = _yardTiles[_yardTiles.Count - 1]; // the front yard acre
@@ -316,9 +315,6 @@ namespace Game.Presentation.Map
             spot.Marker = NewRenderer("bedMark" + b.Id, null, pos + new Vector3(0, 0.3f, 0), Order(yard, _width, 93, off.y)); // nearer markers in front
             _beds[b.Id] = spot;
             _bedWorld[b.Id] = pos;
-            if (_beds.Count == 3) // the third bed takes the tulsi's place: it steps aside (built after the yard's dressing, so it moves here)
-                foreach (SpriteRenderer r in _props)
-                    if (r.name == "tulsi") { r.transform.position = TileCentre(yard) + (Vector3)TulsiBesideBeds; r.sortingOrder = Order(yard, _width, 46, TulsiBesideBeds.y); }
             return spot;
         }
 
@@ -533,7 +529,7 @@ namespace Game.Presentation.Map
                 Apply(spot.Marker, spot, ms, "m:" + ms?.name, animate, markerOnly: true);
             }
 
-            // A town switch, New game or import can bring fewer beds (a hut's 2 after a pucca's 4): the extra ones go, and the tulsi steps back.
+            // A town switch, New game or import can bring beds with other ids: the gone ones are destroyed.
             var bedIds = new HashSet<long>();
             foreach (BedVm b in map.Beds) bedIds.Add(b.Id);
             var goneBeds = new List<long>();
@@ -545,12 +541,9 @@ namespace Game.Presentation.Map
                 _beds.Remove(id);
                 _bedWorld.Remove(id);
             }
-            if (goneBeds.Count > 0 && _beds.Count <= 2)
-                foreach (SpriteRenderer r in _props)
-                    if (r.name == "tulsi") { int yard = _yardTiles[_yardTiles.Count - 1]; r.transform.position = TileCentre(yard) + (Vector3)TulsiSpot; r.sortingOrder = Order(yard, _width, 46, TulsiSpot.y); }
             foreach (BedVm b in map.Beds)
             {
-                if (!_beds.TryGetValue(b.Id, out Spot spot)) spot = NewBed(b); // the pucca home's two more beds (spec 034 §3.3)
+                if (!_beds.TryGetValue(b.Id, out Spot spot)) spot = NewBed(b);
                 Sprite bs = SpriteBank.Bed(b.CropId, b.Stage);
                 if (spot.Renderer.sprite != bs)
                 {
@@ -592,7 +585,7 @@ namespace Game.Presentation.Map
         {
             if (_yardTiles.Count == 0) return;
             int front = _yardTiles[_yardTiles.Count - 1];
-            Prop("tulsi", front, _beds.Count > 2 ? TulsiBesideBeds : TulsiSpot, 46);
+            Prop("tulsi", front, TulsiSpot, 46);
             Prop("woodpile", front, WoodpileSpot, 46);
             foreach (TileVm t in map.Tiles)
             {

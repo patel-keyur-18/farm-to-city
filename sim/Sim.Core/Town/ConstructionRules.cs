@@ -166,7 +166,7 @@ namespace Sim.Core.Town
         {
             ConstructionDef d = Def(sim);
             BuildKindDef k = d.Kind(kindId);
-            var q = new BuildQuote { Kind = k, Units = units, Bricks = k.Bricks * units, Cement = k.Cement * units, Timber = k.Timber * units, Steel = k.Steel * units, MasonDays = k.MasonDays * units };
+            var q = new BuildQuote { FirmWhy = Sim.Core.Business.FirmWhy.NoFirm, Kind = k, Units = units, Bricks = k.Bricks * units, Cement = k.Cement * units, Timber = k.Timber * units, Steel = k.Steel * units, MasonDays = k.MasonDays * units };
             if (owner == BuildProject.Yours && sim.State.Businesses != null)
             {
                 q.KilnBricks = Math.Min(q.Bricks, KilnRules.Yards(sim)); // your own kiln's bricks first, at what they cost it (US-243)

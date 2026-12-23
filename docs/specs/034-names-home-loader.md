@@ -16,7 +16,7 @@ The town feels like the player's own from the first second: they name the founde
 **In:**
 - **Names (US-288):** a naming card for the founder and the town; one paid rename of each, then locked; the town's name everywhere "Town 1" shows today; save schema 26.
 - **The loader (US-289):** "Made with Unity" off; a still iOS launch image; our own loading screen (a farm-to-city panorama, a cart along a road-bar, one smoke wisp, honest step words, a tip); the boot split over frames and the away catch-up in slices.
-- **The founder's home (US-290):** the mud hut, then a khaprail house (Hamlet), a pucca house (Village) and a haveli (Township), each built once, in order, for money and building time, each giving more store, rest and beds.
+- **The founder's home (US-290):** the mud hut, then a khaprail house (Hamlet), a pucca house (Village) and a haveli (Township), each built once, in order, for money and building time, each giving more store and rest.
 - **People indoors (US-291):** a daily rhythm and weather for who is drawn outside.
 
 **Out** (and where it goes):
@@ -62,8 +62,8 @@ The town feels like the player's own from the first second: they name the founde
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | start | Mud hut, thatch (today's `hut`) | inherited (book 40,000) | — | 2,000 kg | 0.80 | 2 | 4 | — |
 | 1 | Hamlet | Khaprail: mud walls, a clay-tile roof | 45,000 coins | 24 h | 2,500 kg | 0.85 | 2 | 6 | — |
-| 2 | Village | Pucca brick house, lime mortar | 1,40,000 coins (see the bricks) | 48 h | 3,000 kg | 0.90 | 4 | 8 | +2 |
-| 3 | Township | Haveli: two storeys round a courtyard | materials and masons, 3,50,000 at index 1.00 | 96 h (144 h by a hired gang) | 4,000 kg | 0.95 | 4 | 12 | +5 |
+| 2 | Village | Pucca brick house, lime mortar | 1,40,000 coins (see the bricks) | 48 h | 3,000 kg | 0.90 | 2 (ADR 0292) | 8 | +2 |
+| 3 | Township | Haveli: two storeys round a courtyard | materials and masons, 3,50,000 at index 1.00 | 96 h (144 h by a hired gang) | 4,000 kg | 0.95 | 2 (ADR 0292) | 12 | +5 |
 
 | Rule | Behaviour |
 | --- | --- |
@@ -143,7 +143,7 @@ The weather is the one the map shows (the dev weather picker moves people too; w
 | Decision | Immediate cost | Delayed effect | Side effects | Reversibility |
 | --- | --- | --- | --- | --- |
 | Rename | 5,000 / 20,000 | none | the name everywhere | none: once, then locked |
-| Upgrade the home | 45,000 / 1,40,000 / about 3,50,000 | more store, rest (less fatigue), beds, room for family, Livability | cash spent instead of land, animals or a business | none |
+| Upgrade the home | 45,000 / 1,40,000 / about 3,50,000 | more store, rest (less fatigue), room for family, Livability | cash spent instead of land, animals or a business | none |
 
 ## 7. UI
 
@@ -207,7 +207,7 @@ Previews before code: 44 the naming card (new town; rename with a price), 45 the
 6. Unity's splash off by one approved ProjectSettings commit with a test (ADR 0206).
 7. The loader: a farm-to-city panorama, a cart on the road-bar, one smoke wisp, step words and a tip; little motion.
 8. The home ladder: khaprail (Hamlet), pucca (Village), haveli (Township).
-9. Store 2,000 / 2,500 / 3,000 / 4,000 and beds 2 / 2 / 4 / 4, included in each step's price; rest, family room and Livability as §3.3; taxed by its step and can burn, insurable (amended at US-290, ADR 0210).
+9. Store 2,000 / 2,500 / 3,000 / 4,000, two garden beds at every step (ADR 0292), included in each step's price; rest, family room and Livability as §3.3; taxed by its step and can burn, insurable (amended at US-290, ADR 0210).
 10. People indoors by the rhythm and weather of §3.4.
 11. Sprint 36 is this spec; Sprint 37 spec 035; Sprint 38 the Phase 3.5 Development build.
 12. US-291's plan check (owner, 2026-12-05): open shops and a festival keep their people out after 19:00; labourers from outside shelter by the front of your home; the animals go into their shed, one seen in each bay; the walks to the well and the shop are built.
