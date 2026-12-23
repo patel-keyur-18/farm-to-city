@@ -101,7 +101,7 @@ A new business, separate from your own two-shed herd (ADR 0136 §3: that herd's 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | What it is | A **general manager** over **2 to 4** of your businesses. Each keeps its own hired worker or crew (ADR 0164's "a manager is the business's one worker" holds for an ordinary manager; a holding's businesses are not managed in that way) | |
-| What he does | **Buys for all of them together** (ADR 0294): what each business buys from outside since it joined (market and neighbours' goods, the commission agent's grain, fuel, power, supplies, repairs; never what your own farm or businesses sell it) comes back at the close by **4%** (1 star) to **10%** (5 stars). His **style** (spec 028 §3.2) sets price, quality and stock each morning where the kind has them; no mis-set days | `holding.discount` |
+| What he does | **Buys for all of them together** (ADR 0294): what each business buys from outside since it joined (market and neighbours' goods, the commission agent's grain, fuel, power, supplies, repairs; never what your own farm or businesses sell it) comes back at the close by **1%** (1 star) to **3%** (5 stars). His **style** (spec 028 §3.2) sets price, quality and stock each morning where the kind has them; no mis-set days | `holding.discount` |
 | Span | The saving is **100%, 90%, 80%, 70%** for the first, second, third and fourth business, in the order they joined; nothing for one alone; a fifth can't join | 2 to 4 |
 | Pay | A base of **24,000** a season (at skill 50, following his skill and prices) upfront plus **3%** of the group's positive profit at the close, **from your own cash**; the base rises with his skill at renewal; you can't pay it and he leaves | |
 | Report | One **holding report** at each close: a line for each business with what it bought and got back, and its profit or sales against the target; his share; a *Why?* on each | |
@@ -185,7 +185,7 @@ Two separate businesses, each with its own books; either can be cut alone.
 | `businesses.json` | `private_clinic`, `hotel`, `dairy_farm`, `tailor`, `carpenter`, `tractor_hire`, `cold_store` (era, use, needs, sizes, wages, rates, targets) | §3.2, §3.4, §3.5, §3.8, §3.9 |
 | `goods.json` | `cloth`; furniture as a shop product | §3.8 |
 | `events.json` | `flood` (a disaster, Monsoon weights), `recession` (a major, 2 seasons) with their effects | §3.3 |
-| `managers.json` | `holding` (span 4, minimum 2, the effect steps 1, 0.9, 0.8, 0.7, base 24,000, share 0.03, discount 0.04 to 0.10 by stars) | §3.6 |
+| `managers.json` | `holding` (span 4, minimum 2, the effect steps 1, 0.9, 0.8, 0.7, base 24,000, share 0.03, discount 0.01 to 0.03 by stars) | §3.6 |
 | `scholarships.json` (new) | subjects, seasons, the cost 12,000, the bond 8 seasons, the nurse's and engineer's gains | §3.7 |
 | `benefits.json` | `provident` (share 0.06, growth 0.015, motivation 0.05, loyalty 0.8, pension seasons 10) | §3.11 |
 | `workplace.json` | `strike` (places 2, days 2, settle 0.08, happiness −3, quiet seasons 2) | §3.11 |
