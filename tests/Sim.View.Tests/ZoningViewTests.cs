@@ -65,6 +65,36 @@ namespace Sim.View.Tests
             Assert.That(family.Lines.Any(l => l.Label == "Use" || l.Label == "Family house"), Is.False, "inherited land never changes use");
         }
 
+        // Preview 59 (ADR 0310): widening onto your own field shows the betterment charge as the total and its button names it; taking the field out again is a
+        // hold card that says nothing is refunded.
+        [Test]
+        public void PlanCards()
+        {
+            Simulation sim = Township();
+            sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Cash, 500_000_000), new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Sales, -500_000_000));
+            int parcel = Enumerable.Range(0, sim.State.Land.Parcels.Count).First(i => LandUseRules.CanWiden(sim, i) == RejectReason.None && !sim.State.Land.Parcels[i].Owned
+                && sim.Config.Game.Map.Parcels[i].ForSale && sim.Execute(new BuyParcel(sim.State.Clock.SimTime, sim.Config.Game.Map.Parcels[i].Id)).Accepted);
+            string id = sim.Config.Game.Map.Parcels[parcel].Id;
+            ViewContext ctx = ViewKit2.Context(sim);
+            long share = LandUseRules.YourShare(sim, parcel);
+
+            ConfirmCardVm widen = ConfirmCards.For(ctx, new WidenTownPlan(sim.State.Clock.SimTime, id));
+            Assert.That(widen.Rows.Select(r => r.Label), Is.EqualTo(new[] { "Cost to the town", "Its land value today", "Land value after", "Betterment charge, paid to the town" }));
+            Assert.That(widen.Rows[3].Value, Is.EqualTo(ctx.Fmt.Coins(share)));
+            Assert.That(widen.Rows[3].Total, Is.True);
+            Assert.That(widen.GoLabel, Is.EqualTo("Widen for " + ctx.Fmt.Coins(share)));
+            Assert.That(widen.Warning, Is.EqualTo("This is your own land: its value rises, and you pay that rise to the town once. Taking it out later does not refund it."));
+
+            Ok(sim, new WidenTownPlan(sim.State.Clock.SimTime, id));
+            ConfirmCardVm takeOut = ConfirmCards.For(ctx, new NarrowTownPlan(sim.State.Clock.SimTime, id));
+            Assert.That(takeOut.Hold, Is.True);
+            Assert.That(takeOut.Title, Is.EqualTo("Take it out of the plan?"));
+            Assert.That(takeOut.Rows.Select(r => r.Label), Is.EqualTo(new[] { "Its land value today", "Land value after" }));
+            Assert.That(takeOut.SafeLabel, Is.EqualTo("Keep it"));
+            Assert.That(takeOut.GoLabel, Is.EqualTo("Hold to take it out"));
+            Assert.That(takeOut.Warning, Is.EqualTo("Any charge you paid is not refunded. Putting it back costs you the rise again."));
+        }
+
         // The Change use sheet (a row a use, nothing at the bottom), the fee card, the Homes sheet with the families waiting, and taking it back.
         [Test]
         public void ZoneCardAndSheet()
