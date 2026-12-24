@@ -419,6 +419,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0304 | US-330 plan check: recycling is added to waste collection (the post and collector stay), on the post's acre; it raises the people served to 1,000 and earns 1,500 a season |
 | 0305 | US-330 as built: the yard is a section on the collection post's sheet, paid from the usual pay rows, the guard counts its earnings, two pictures on the post's acre; the map view's utility arrays were one short |
 | 0306 | Sprint 49 balance and the independent review: the 20% rule 1.179 on 200 seeds, the tailor and carpenter tuned to about 8,000 a season, 10 important and 14 minor findings fixed or flagged (no archetype bot owns a machine) |
+| 0307 | Sprint 50 plan: order Development build, US-331, US-332; the Coulds (US-333 to US-335) cut to the backlog; ADR 0306's flags accepted, one machine-owner check added; the Township bot's borrowing fixed in US-331 |
 
 ## Current status
 

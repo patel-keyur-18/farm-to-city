@@ -1,7 +1,7 @@
 # 0306. Sprint 49 balance pass and independent review
 
 - Date: 2026-12-24
-- Status: Proposed (for the owner's review of the pull request)
+- Status: Accepted (owner; the flags accepted in ADR 0307)
 - Deciders: Claude; the flags below are the owner's
 - Related: specs 042, 043 and 044, ADRs 0299 to 0305
 
