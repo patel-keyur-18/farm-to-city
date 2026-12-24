@@ -56,7 +56,12 @@ namespace Sim.Core.People
             PeopleState s = sim.State.People;
             if (s == null) return Fixed.Zero;
             Fixed hours = DayLabourHours(sim);
-            foreach (Hand h in s.Hands) if (h.Contract == ContractState.Active) hours += HandHours(sim, h);
+            foreach (Hand h in s.Hands)
+            {
+                if (h.Contract != ContractState.Active) continue;
+                Fixed left = HandHours(sim, h) - Equipment.OperatorRules.Taken(sim, Equipment.OperatorKind.Hand, h.Id); // his machine first (spec 044 §3.3)
+                if (left > Fixed.Zero) hours += left;
+            }
             return hours;
         }
 

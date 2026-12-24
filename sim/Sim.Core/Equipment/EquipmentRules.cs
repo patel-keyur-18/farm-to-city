@@ -40,11 +40,11 @@ namespace Sim.Core.Equipment
 
         public static bool Broken(Simulation sim, Machine m) { return m.RepairDue > 0 || m.BrokenUntil > sim.State.Clock.SimTime; }
 
-        /// <summary>Working now: not broken, its diesel or lease paid, and its bullocks there to pull it.</summary>
+        /// <summary>Working now: not broken, its diesel or lease paid, its bullocks there to pull it, and someone to work it (spec 044).</summary>
         public static bool Running(Simulation sim, Machine m)
         {
             MachineDef d = Defs(sim).Machines[m.Kind];
-            return !Broken(sim, m) && !m.Unpaid && (d.Bullocks == 0 || Bullocks(sim) >= d.Bullocks);
+            return !Broken(sim, m) && !m.Unpaid && (d.Bullocks == 0 || Bullocks(sim) >= d.Bullocks) && OperatorRules.Manned(sim, m);
         }
 
         /// <summary>
@@ -86,16 +86,30 @@ namespace Sim.Core.Equipment
             for (int i = 0; i < cover.Length; i++) cover[i] = -1;
             if (!On(sim)) return cover;
             List<int> fields = Fields(sim);
+            HashSet<int> growing = null; // looked up only for a machine whose operator's hours cap it
             foreach (int k in BestFirst(Defs(sim)))
             {
                 if (hires && Hired(sim, k)) { foreach (int t in fields) if (cover[t] < 0) cover[t] = k; continue; }
                 Machine m = OfKind(sim, k);
-                if (m == null || running && !Running(sim, m)) continue;
-                int left = Defs(sim).Machines[k].Acres;
+                if (m == null || running && !Running(sim, m) || !OperatorRules.Manned(sim, m)) continue;
+                MachineDef d = Defs(sim).Machines[k];
+                int left = d.Acres;
+                bool capped = d.NeedsOperator && OperatorRules.Of(sim, m) != OperatorKind.None; // the grace takes nobody's hours
+                Fixed hours = capped ? OperatorRules.AvailableHours(sim, m) : Fixed.Zero;
+                if (capped && growing == null)
+                {
+                    growing = new HashSet<int>();
+                    foreach (Crop c in sim.State.Farm.Crops) if (c.State == CropState.Growing) growing.Add(c.TileId);
+                }
                 foreach (int t in fields)
                 {
                     if (left == 0) break;
                     if (cover[t] >= 0) continue;
+                    if (capped && growing.Contains(t))
+                    {
+                        if (hours < d.OperatorHoursPerAcre) continue; // no hours left: hand tools for this one (spec 044 §3.3)
+                        hours -= d.OperatorHoursPerAcre;
+                    }
                     cover[t] = k;
                     left--;
                 }
@@ -223,17 +237,20 @@ namespace Sim.Core.Equipment
             return false;
         }
 
-        /// <summary>Working for neighbours on the coming mornings: the switch on, yours (not leased), running, with a hand to drive it.</summary>
-        public static bool HiringOut(Simulation sim, Machine m) { return m.HireOut && !m.Leased && Running(sim, m) && HasDriver(sim) && !Town.EventRules.AnyFlag(sim, Town.EventRules.TractorParked); } // a fuel spike's parked tractor (spec 027 §3.2)
+        /// <summary>Working for neighbours on the coming mornings: the switch on, yours (not leased), running, its operator with hours left.</summary>
+        public static bool HiringOut(Simulation sim, Machine m) { return m.HireOut && NeighbourAcres(sim, m) > 0; }
+
+        private static int NeighbourAcres(Simulation sim, Machine m) { return m.HireOut ? OperatorRules.NeighbourAcres(sim, m, Cover(sim)) : 0; }
 
         /// <summary>What neighbours pay for a day at the cap: the share of the day's hire for the acres they want (spec 025 §3.8).</summary>
-        public static long HireFee(Simulation sim, MachineDef d)
-        {
-            return Money.RoundToCoin(Money.MulRate(Hire(sim, d) * d.CustomAcresPerDay / d.Acres, Defs(sim).CustomFeeShare));
-        }
+        public static long HireFee(Simulation sim, MachineDef d) { return HireFee(sim, d, d.CustomAcresPerDay); }
+
+        public static long HireFee(Simulation sim, MachineDef d, int acres) { return Money.RoundToCoin(Money.MulRate(Hire(sim, d) * acres / d.Acres, Defs(sim).CustomFeeShare)); }
 
         /// <summary>The diesel those acres burn, at a season's diesel an acre spread over the days it works (yours to pay).</summary>
-        public static long HireDiesel(Simulation sim, MachineDef d) { return Money.RoundToCoin(Diesel(sim, d, 1) * d.CustomAcresPerDay / d.Acres); }
+        public static long HireDiesel(Simulation sim, MachineDef d) { return HireDiesel(sim, d, d.CustomAcresPerDay); }
+
+        public static long HireDiesel(Simulation sim, MachineDef d, int acres) { return Money.RoundToCoin(Diesel(sim, d, 1) * acres / d.Acres); }
 
         /// <summary>The fee for one acre, and what a day's work costs in repairs on average (its extra chance of breaking × a repair).</summary>
         public static long HireFeePerAcre(Simulation sim, MachineDef d) { return Money.MulRate(Hire(sim, d) / d.Acres, Defs(sim).CustomFeeShare); }
@@ -259,11 +276,11 @@ namespace Sim.Core.Equipment
         {
             acres = 0; fees = 0; diesel = 0;
             long from = sim.State.Finance.SeasonStartEntry;
-            string reference = "machine:" + m.Id;
+            string reference = "machine:" + m.Id + ":acres:";
             foreach (JournalEntry e in sim.State.Ledger.Entries)
             {
-                if (e.Id < from || e.DescriptionKey != "ledger.machineHireOut" || e.Reference != reference) continue;
-                acres += Defs(sim).Machines[m.Kind].CustomAcresPerDay;
+                if (e.Id < from || e.DescriptionKey != "ledger.machineHireOut" || !e.Reference.StartsWith(reference, System.StringComparison.Ordinal)) continue;
+                acres += int.Parse(e.Reference.Substring(reference.Length), System.Globalization.CultureInfo.InvariantCulture);
                 foreach (Posting p in e.Postings)
                 {
                     if (p.Account == Account.MachineHire) fees -= p.Amount;
@@ -288,7 +305,8 @@ namespace Sim.Core.Equipment
             {
                 MachineDef d = Defs(sim).Machines[m.Kind];
                 if (d.IsTempo) TempoRules.CloseSeason(m);
-                long diesel = Diesel(sim, d, Acres(sim, m.Kind));
+                long diesel = Diesel(sim, d, Acres(sim, m.Kind)); // nothing with nobody to work it
+                if (d.NeedsOperator && diesel > 0) m.FuelledSeason = t / sim.Clock.SecondsPerSeason + 1;
                 if (m.Leased)
                 {
                     long lease = Lease(sim, d);
@@ -297,6 +315,7 @@ namespace Sim.Core.Equipment
                         sim.Emit(new ObligationUnpaid(t, "Equipment", d.Id, lease + diesel));
                         sim.State.Equipment.Machines.Remove(m);
                         sim.Emit(new MachineReturned(t, m.Id, d.Id));
+                        OperatorRules.Sweep(sim);
                         continue;
                     }
                     Post(sim, "ledger.machineLease", m, new Posting(Account.Rent, lease), new Posting(Account.Power, diesel));
@@ -373,17 +392,18 @@ namespace Sim.Core.Equipment
                     sim.Emit(new MachineBroke(t, m.Id, d.Id, tcost, tpaid));
                     continue;
                 }
-                bool hiring = HiringOut(sim, m);
-                long fee = hiring ? HireFee(sim, d) : 0, fuel = hiring ? HireDiesel(sim, d) : 0;
+                int hired = NeighbourAcres(sim, m);
+                bool hiring = hired > 0;
+                long fee = hiring ? HireFee(sim, d, hired) : 0, fuel = hiring ? HireDiesel(sim, d, hired) : 0;
                 if (hiring && sim.State.Ledger.Cash + fee - fuel >= 0) // a day's diesel with no cash to pay it is not driven (the books never go below 0)
                 {
                     if (!changed) FarmSystem.Accrue(sim);
                     changed = true;
                     var postings = new List<Posting> { new Posting(Account.Cash, fee - fuel), new Posting(Account.MachineHire, -fee) };
                     if (fuel != 0) postings.Add(new Posting(Account.Power, fuel));
-                    sim.State.Ledger.Post(t, sim.Period, "ledger.machineHireOut", "machine:" + m.Id, postings.ToArray());
-                    sim.Emit(new MachineHiredOut(t, m.Id, d.Id, d.CustomAcresPerDay, fee, fuel));
-                    chance = chance * Fixed.FromInt(Defs(sim).CustomWear); // a day's work for neighbours wears it
+                    sim.State.Ledger.Post(t, sim.Period, "ledger.machineHireOut", "machine:" + m.Id + ":acres:" + hired, postings.ToArray());
+                    sim.Emit(new MachineHiredOut(t, m.Id, d.Id, hired, fee, fuel));
+                    chance += (chance * Fixed.FromInt(Defs(sim).CustomWear - 1)).MulRatio(hired, d.CustomAcresPerDay); // wear by the acre done
                 }
                 Fixed u = Fixed.FromRaw((long)(Rng.Next(sim.State.Seed, RngStream.Equipment, (ulong)m.Id, day) >> 32));
                 if (u >= chance) continue;
@@ -440,6 +460,7 @@ namespace Sim.Core.Equipment
                 raised += value;
             }
             sim.State.Equipment.Machines.Remove(m);
+            OperatorRules.Sweep(sim); // its hired operator goes, without further cost (spec 044 §3.6)
             FarmSystem.Refresh(sim);
             return raised;
         }

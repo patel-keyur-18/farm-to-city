@@ -123,7 +123,7 @@ namespace Sim.Core.Town
                 {
                     Citizen c = cs.Citizen(id);
                     if (HouseholdRules.IsChild(sim, c) || HouseholdRules.IsElder(sim, c)) continue;
-                    if (c.Job == CitizenJob.Hand || c.Job == CitizenJob.Business) continue;
+                    if (c.Job == CitizenJob.Hand || c.Job == CitizenJob.Business || c.Job == CitizenJob.Machine) continue;
                     if (Kept(sim, id) || !IsMason(sim, id)) continue;
                     free.Add(id);
                 }
@@ -153,7 +153,7 @@ namespace Sim.Core.Town
                 {
                     Citizen c = cs.Citizen(id);
                     if (HouseholdRules.IsChild(sim, c) || HouseholdRules.IsElder(sim, c)) continue;
-                    if (c.Job == CitizenJob.Hand || c.Job == CitizenJob.Business) continue;
+                    if (c.Job == CitizenJob.Hand || c.Job == CitizenJob.Business || c.Job == CitizenJob.Machine) continue;
                     if (IsMason(sim, id)) all.Add(id);
                 }
             return all;

@@ -42,6 +42,12 @@ namespace Sim.Core.Tests
             return sim;
         }
 
+        /// <summary>You work the machine (spec 044): without an operator it stands idle.</summary>
+        internal static void Drive(Simulation sim, string id)
+        {
+            Ok(sim, new SetMachineOperator(sim.State.Clock.SimTime, EquipmentRules.OfKind(sim, Kind(sim, id)).Id, OperatorKind.Founder));
+        }
+
         private static int Kind(Simulation sim, string id) { return sim.Config.Game.Equipment.IndexOf(id); }
 
         // AC-3: a machine cuts labour and raises Tools on the fields it covers, the best one applying; the ox plough needs room in the
@@ -64,6 +70,7 @@ namespace Sim.Core.Tests
 
             long cash = sim.State.Ledger.Cash;
             Ok(sim, new BuyMachine(t, "ox_plough"));
+            Drive(sim, "ox_plough");
             Assert.That(cash - sim.State.Ledger.Cash, Is.EqualTo(Money(70_000)), "the plough and cart 10,000, the pair 60,000");
             Animal[] pair = LivestockKit.L(sim).Animals.Where(a => a.Kind == sim.Config.Game.Equipment.Bullock).ToArray();
             Assert.That(pair.Select(a => a.Shed), Is.EqualTo(new[] { 1, 1 }), "the bullocks live in the second shed");
@@ -90,12 +97,15 @@ namespace Sim.Core.Tests
             Era(sim, "village");
             t = sim.State.Clock.SimTime;
             Ok(sim, new LeaseMachine(t, "tractor"));
+            Drive(sim, "tractor");
             cover = EquipmentRules.Cover(sim);
             Assert.That(cover[86], Is.EqualTo(Kind(sim, "tractor")));
             Ok(sim, new Sow(t, 100, "radish", Farm.SeedSource.Certified, "none"));
             Assert.That(EquipmentRules.ToolsOf(sim, sim.State.Farm.CropOn(100)), Is.EqualTo(Fixed.Parse("1.06")));
             Assert.That(sim.Execute(new HireMachine(t, "tractor")).Reason, Is.EqualTo(RejectReason.AlreadyBuilt), "you have one");
             Ok(sim, new SellMachine(t, EquipmentRules.OfKind(sim, Kind(sim, "tractor")).Id));
+            Assert.That(EquipmentRules.Cover(sim)[86], Is.EqualTo(-1), "you left the plough to drive the tractor: it stands idle");
+            Drive(sim, "ox_plough");
             Assert.That(EquipmentRules.Cover(sim)[86], Is.EqualTo(Kind(sim, "ox_plough")));
 
             // A day's hire covers every field until midnight.
@@ -119,6 +129,7 @@ namespace Sim.Core.Tests
             int potato = sim.Config.Game.Market.IndexOf("potato");
             sim.State.Market.Stock[potato] += 3_000_000;
             Ok(sim, new BuyMachine(sim.State.Clock.SimTime, "ox_plough"));
+            Drive(sim, "ox_plough");
             long cash = sim.State.Ledger.Cash;
             Ok(sim, new GoToMandi(sim.State.Clock.SimTime, new[] { new MandiLoad("potato", 400_000) }));
             Assert.That(sim.State.Market.Trip.CartHire, Is.EqualTo(0), "400 kg fits the bullock cart");
@@ -137,6 +148,7 @@ namespace Sim.Core.Tests
                 Era(sim, "village");
                 Give(sim, 1_00_00_000);
                 Ok(sim, new BuyMachine(sim.State.Clock.SimTime, "tractor"));
+                Drive(sim, "tractor");
                 Machine m = EquipmentRules.OfKind(sim, Kind(sim, "tractor"));
                 if (!maintain) { Ok(sim, new SetMaintenance(sim.State.Clock.SimTime, m.Id, false)); m.Maintained = false; }
                 sim.DrainEvents();
@@ -151,6 +163,7 @@ namespace Sim.Core.Tests
             Simulation one = WithSheds();
             Era(one, "village");
             Ok(one, new BuyMachine(one.State.Clock.SimTime, "tractor"));
+            Drive(one, "tractor");
             Machine tractor = EquipmentRules.OfKind(one, Kind(one, "tractor"));
             Ok(one, new SetMaintenance(one.State.Clock.SimTime, tractor.Id, false));
             tractor.Maintained = false;
@@ -173,6 +186,7 @@ namespace Sim.Core.Tests
             Era(lease, "village");
             Give(lease, 10_00_000);
             Ok(lease, new LeaseMachine(lease.State.Clock.SimTime, "tractor"));
+            Drive(lease, "tractor");
             lease.DrainEvents();
             lease.AdvanceTo(lease.State.Clock.SimTime + 60 * Day);
             Assert.That(lease.DrainEvents().OfType<MachineBroke>(), Is.Empty);
@@ -187,6 +201,7 @@ namespace Sim.Core.Tests
             Era(sim, "village");
             long t = sim.State.Clock.SimTime, equipment = sim.State.Ledger.Balance(Account.Equipment);
             Ok(sim, new BuyMachine(t, "tractor", new Financing("coop_bank", Money(2_00_000), 8)));
+            Drive(sim, "tractor");
             Machine m = EquipmentRules.OfKind(sim, Kind(sim, "tractor"));
             Assert.That(sim.State.Ledger.Balance(Account.Equipment) - equipment, Is.EqualTo(Money(6_00_000)));
             Assert.That(Reporting.NetWorth(sim).EquipmentAtBook, Is.EqualTo(Money(6_00_000)));
@@ -214,6 +229,7 @@ namespace Sim.Core.Tests
             t = sim.State.Clock.SimTime;
             long rent = sim.State.Ledger.Balance(Account.Rent);
             Ok(sim, new LeaseMachine(t, "tractor"));
+            Drive(sim, "tractor");
             long first = sim.State.Ledger.Balance(Account.Rent) - rent;
             Assert.That(first, Is.EqualTo(EquipmentRules.RestOfSeason(sim, Money(30_000))).Or.LessThanOrEqualTo(Money(30_000)));
             sim.AdvanceTo((t / sim.Clock.SecondsPerSeason + 1) * sim.Clock.SecondsPerSeason);
@@ -222,6 +238,7 @@ namespace Sim.Core.Tests
 
             // Foreclosure: the plough (bought) goes with its bullocks after the animals; the leased tractor stays leased.
             Ok(sim, new BuyMachine(sim.State.Clock.SimTime, "ox_plough"));
+            Drive(sim, "ox_plough");
             sim.DrainEvents();
             Ok(sim, new TakeLoan(sim.State.Clock.SimTime, "moneylender", Money(20_000), 2));
             CreditSystem.Foreclose(sim);
@@ -239,9 +256,11 @@ namespace Sim.Core.Tests
                 Era(sim, "village");
                 long t = sim.State.Clock.SimTime;
                 Ok(sim, new BuyMachine(t, "ox_plough"));
+                Drive(sim, "ox_plough");
                 Ok(sim, new LeaseMachine(t, "tractor"));
                 Ok(sim, new SellMachine(t, EquipmentRules.OfKind(sim, Kind(sim, "tractor")).Id));
                 Ok(sim, new BuyMachine(t, "tractor"));
+                Drive(sim, "tractor");
                 Ok(sim, new SetMaintenance(t, EquipmentRules.OfKind(sim, Kind(sim, "tractor")).Id, false));
                 Ok(sim, new Sow(t, 84, "wheat", Farm.SeedSource.Certified, "none"));
                 Ok(sim, new Sow(t, 85, "radish", Farm.SeedSource.Certified, "none"));

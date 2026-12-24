@@ -75,6 +75,7 @@ namespace Sim.Core.People
             HiringRules.References(sim);
             WorkRules.Courses(sim);
             HrRules.Recover(sim);
+            Equipment.OperatorRules.Sweep(sim);
             Release(sim);
             Orders.Run(sim);
         }
@@ -424,6 +425,7 @@ namespace Sim.Core.People
             BenefitRules.AtClose(sim); // and two or more kept through the close raise your name
             foreach (Hand h in s.Hands) if (h.Contract == ContractState.Active) HrRules.Draw(sim, h);
             WorkplaceRules.AtClose(sim); // spec 028 §3.9: the supervisor's wage, and whether your hands form an association
+            Equipment.OperatorRules.AtClose(sim); // spec 044 §3.10: ploughmen and drivers paid, then a grace that has run out
             FarmSystem.Refresh(sim);
         }
 

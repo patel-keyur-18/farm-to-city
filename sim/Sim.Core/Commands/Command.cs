@@ -541,6 +541,10 @@ namespace Sim.Core.Commands
 
         /// <summary>The subject needs its business, and nobody else on the way to that post.</summary>
         SubjectUnavailable,
+
+        /// <summary>A machine's operator (spec 044): none named to take off it, and a hand whose contract has lapsed.</summary>
+        NoOperator,
+        HandLapsed,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

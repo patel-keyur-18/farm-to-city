@@ -126,4 +126,29 @@ namespace Sim.Core.Events
 
         protected override string Describe() { return "MachineSeized(id=" + MachineId + ", kind=" + Kind + ", amount=" + Amount + ")"; }
     }
+
+    /// <summary>A machine's operator is named (spec 044 §5).</summary>
+    public sealed class MachineOperatorSet : SimEvent
+    {
+        public long MachineId { get; }
+        public string Kind { get; }
+        public Equipment.OperatorKind Operator { get; }
+        public long OperatorId { get; }
+
+        public MachineOperatorSet(long simTime, long machineId, string kind, Equipment.OperatorKind who, long operatorId) : base(simTime) { MachineId = machineId; Kind = kind; Operator = who; OperatorId = operatorId; }
+
+        protected override string Describe() { return "MachineOperatorSet(id=" + MachineId + ", kind=" + Kind + ", by=" + Operator + " " + OperatorId + ")"; }
+    }
+
+    /// <summary>A machine stops for want of an operator (spec 044 §3.7, §3.8).</summary>
+    public sealed class MachineIdle : SimEvent
+    {
+        public long MachineId { get; }
+        public string Kind { get; }
+        public Equipment.IdleReason Reason { get; }
+
+        public MachineIdle(long simTime, long machineId, string kind, Equipment.IdleReason reason) : base(simTime) { MachineId = machineId; Kind = kind; Reason = reason; }
+
+        protected override string Describe() { return "MachineIdle(id=" + MachineId + ", kind=" + Kind + ", reason=" + Reason + ")"; }
+    }
 }

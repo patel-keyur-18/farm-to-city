@@ -48,6 +48,18 @@ namespace Sim.Core.Equipment
         /// <summary>The day (sim day index) it last ran legs for neighbours at midnight: that day's daily pass doubles its chance of breaking.</summary>
         public long LetDay { get; internal set; }
 
+        /// <summary>Who works it (spec 044, schema 40): the founder, a hand (<see cref="OperatorId"/>) or a hired worker (his place is this machine's).</summary>
+        public OperatorKind Operator { get; internal set; }
+        public long OperatorId { get; internal set; }
+
+        /// <summary>An older town's machine keeps working unnamed until this sim time (spec 044 §3.8), else 0.</summary>
+        public long GraceUntil { get; internal set; }
+
+        /// <summary>The season (1-based, 0 none) whose diesel has been paid since it was bought: naming an operator pays it once.</summary>
+        public long FuelledSeason { get; internal set; }
+
+        private bool Manned { get { return Operator != OperatorKind.None || OperatorId != 0 || GraceUntil != 0 || FuelledSeason != 0; } }
+
         private bool TempoUsed { get { return LegsDay != 0 || LegsUsed != 0 || OwnLegs != 0 || LetOutLegs != 0 || LetDay != 0; } }
 
         internal Machine Clone() { return (Machine)MemberwiseClone(); }
@@ -69,6 +81,7 @@ namespace Sim.Core.Equipment
             h.WriteLong(LoanId);
             if (h.Hashing ? HireOut : !(h is SaveWriter hw && hw.Schema < MapMigration.RingSchema)) h.WriteBool(HireOut); // schema 21; hashed once it is on
             if (h.Hashing ? TempoUsed : !(h is SaveWriter t23 && t23.Schema < Town.TownshipState.GrowthSchema)) { h.WriteLong(LegsDay); h.WriteInt(LegsUsed); h.WriteInt(OwnLegs); h.WriteInt(LetOutLegs); h.WriteLong(LetDay); } // schema 23; hashed once a tempo has made a leg
+            if (h.Hashing ? Manned : !(h is SaveWriter o40 && o40.Schema < SaveCodec.OperatorSchema)) { h.WriteInt((int)Operator); h.WriteLong(OperatorId); h.WriteLong(GraceUntil); h.WriteLong(FuelledSeason); } // schema 40; hashed once used
         }
 
         internal static Machine ReadFrom(SaveReader r)
@@ -81,6 +94,7 @@ namespace Sim.Core.Equipment
             };
             if (r.Schema >= MapMigration.RingSchema) m.HireOut = r.ReadBool();
             if (r.Schema >= Town.TownshipState.GrowthSchema) { m.LegsDay = r.ReadLong(); m.LegsUsed = r.ReadInt(); m.OwnLegs = r.ReadInt(); m.LetOutLegs = r.ReadInt(); m.LetDay = r.ReadLong(); }
+            if (r.Schema >= SaveCodec.OperatorSchema) { m.Operator = (OperatorKind)r.ReadInt(); m.OperatorId = r.ReadLong(); m.GraceUntil = r.ReadLong(); m.FuelledSeason = r.ReadLong(); }
             if (m.Cost < 0 || m.Depreciated < 0 || m.Depreciated > m.Cost || m.RepairDue < 0) throw new SaveContentException("machine " + m.Id);
             return m;
         }

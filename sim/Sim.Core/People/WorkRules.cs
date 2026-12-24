@@ -114,7 +114,7 @@ namespace Sim.Core.People
         }
 
         /// <summary>The business a worker works at, or null for a farm hand.</summary>
-        private static Business.Business PlaceOf(Simulation sim, IStaff w) { return w is Worker k ? sim.State.Businesses.Find(k.Place) : null; }
+        private static Business.Business PlaceOf(Simulation sim, IStaff w) { return w is Worker k ? sim.State.Businesses?.Find(k.Place) : null; }
 
         /// <summary>A hand's long day's overtime (spec 015 §3.4): longDayHours at overtimeFactor × their hourly wage, in whole coins.</summary>
         public static long OvertimeDay(Simulation sim, Hand h)
@@ -171,8 +171,8 @@ namespace Sim.Core.People
         /// <summary>Whether a business's worker works long days: its hours run past the village's usual day.</summary>
         public static bool LongDays(Simulation sim, Worker w)
         {
-            Business.Business b = sim.State.Businesses.Find(w.Place);
-            return b.Status == Business.BusinessStatus.Open && Business.BusinessRules.LongHours(sim, b) > 0; // a manager works the business himself, so long days tire him too
+            Business.Business b = sim.State.Businesses?.Find(w.Place); // a machine's operator has no business
+            return b != null && b.Status == Business.BusinessStatus.Open && Business.BusinessRules.LongHours(sim, b) > 0; // a manager works the business himself, so long days tire him too
         }
 
         /// <summary>

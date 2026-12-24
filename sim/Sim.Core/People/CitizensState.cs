@@ -29,6 +29,9 @@ namespace Sim.Core.People
 
         /// <summary>Works at one of the founder's businesses: <see cref="Citizen.Employer"/> (spec 016 §3.6). A town job.</summary>
         Business = 4,
+
+        /// <summary>Works your plough or tractor (spec 044 §3.2). A town job.</summary>
+        Machine = 5,
     }
 
     /// <summary>Living in town, or kept in the family tree after leaving it (§3.3).</summary>

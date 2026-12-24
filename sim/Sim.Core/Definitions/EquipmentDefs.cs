@@ -99,6 +99,13 @@ namespace Sim.Core.Definitions
         /// <summary>The tempo's trips (US-245), or null: it works no field and is never hired for a day, it carries goods to the mandi.</summary>
         public TripDef Trip { get; set; }
 
+        /// <summary>It needs one person to work it (spec 044 §3.1), and what an acre it works takes from their day, hours.</summary>
+        public bool NeedsOperator { get; set; }
+        public Fixed OperatorHoursPerAcre { get; set; }
+
+        /// <summary>Money (× PriceIndex) a season a hired ploughman or driver asks at skill 50.</summary>
+        public long OperatorWage { get; set; }
+
         public bool IsTempo { get { return Trip != null; } }
     }
 

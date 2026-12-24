@@ -91,6 +91,7 @@ namespace Sim.Core.Saves
             FoundInHouse, LetShop, EndShopLease, RenewShopLease, MoveShop, // spec 037 §3.5 (save schema 39)
             HireGeneralManager, DismissGeneralManager, JoinHolding, LeaveHolding, SetHoldingTarget, // spec 043 §3.6 (save schema 39)
             SponsorStudent, DeclineScholarship, StopScholarship, AnswerScholarPost, // spec 043 §3.7 (save schema 39)
+            SetMachineOperator, ClearMachineOperator, // spec 044 (save schema 40)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -256,6 +257,8 @@ namespace Sim.Core.Saves
                 case AnswerScholarPost c: At(c, Tag.AnswerScholarPost); w.WriteLong(c.CitizenId); w.WriteBool(c.Give); break;
                 case MoveShop c: At(c, Tag.MoveShop); w.WriteLong(c.BusinessId); w.WriteLong(c.House); w.WriteInt(c.Pitch); break;
                 case SetHireOut c: At(c, Tag.SetHireOut); w.WriteLong(c.MachineId); w.WriteBool(c.On); break;
+                case SetMachineOperator c: At(c, Tag.SetMachineOperator); w.WriteLong(c.MachineId); w.WriteInt((int)c.Who); w.WriteLong(c.HandId); break;
+                case ClearMachineOperator c: At(c, Tag.ClearMachineOperator); w.WriteLong(c.MachineId); break;
                 case FitSolarPanel c: At(c, Tag.FitSolarPanel); w.WriteInt(c.Source); break;
                 case BuildSilagePit c: At(c, Tag.BuildSilagePit); break;
                 case BuyChaffCutter c: At(c, Tag.BuyChaffCutter); break;
@@ -548,6 +551,8 @@ namespace Sim.Core.Saves
                 case Tag.AnswerScholarPost: return new AnswerScholarPost(at, r.ReadLong(), r.ReadBool());
                 case Tag.MoveShop: return new MoveShop(at, r.ReadLong(), r.ReadLong(), r.ReadInt());
                 case Tag.SetHireOut: return new SetHireOut(at, r.ReadLong(), r.ReadBool());
+                case Tag.SetMachineOperator: return new SetMachineOperator(at, r.ReadLong(), (Equipment.OperatorKind)r.ReadInt(), r.ReadLong());
+                case Tag.ClearMachineOperator: return new ClearMachineOperator(at, r.ReadLong());
                 case Tag.FitSolarPanel: return new FitSolarPanel(at, r.ReadInt());
                 case Tag.BuildSilagePit: return new BuildSilagePit(at);
                 case Tag.BuyChaffCutter: return new BuyChaffCutter(at);
