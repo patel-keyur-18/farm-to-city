@@ -61,6 +61,16 @@ namespace Sim.View.Tests
         }
 
         [Test]
+        public void TheFamilysBudget_ShowsHouseholdGoods()
+        {
+            Simulation sim = Situations.Bazaar();
+            Sim.Core.People.Household x = sim.State.Citizens.Households.First(h => h.Income > 0);
+            SheetVm vm = HouseholdSheet.Build(ViewKit2.Context(sim), x.Id);
+            PieSliceVm goods = vm.Lines.Where(l => l.Pie != null).SelectMany(l => l.Pie).Single(p => p.Label == "Household goods");
+            Assert.That(goods.Percent, Is.InRange(2, 4), "3% of income");
+        }
+
+        [Test]
         public void Settings_HasNoQuality_AndThereIsNoOrdersOrSupplyTab()
         {
             Simulation sim = Situations.Bazaar();

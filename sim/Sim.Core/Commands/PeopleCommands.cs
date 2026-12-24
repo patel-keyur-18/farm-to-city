@@ -240,7 +240,8 @@ namespace Sim.Core.Commands
             {
                 RejectReason sr = HiringRules.BusinessPlace(sim, a.Place);
                 if (sr != RejectReason.None) return CommandResult.Reject(sr);
-                if (!sim.State.Ledger.CanAfford(prepay)) return CommandResult.Reject(RejectReason.InsufficientFunds);
+                long diesel = Equipment.OperatorRules.IsPlace(a.Place) ? Equipment.OperatorRules.DieselDue(sim, Equipment.EquipmentRules.OfKind(sim, Equipment.OperatorRules.KindOf(a.Place))) : 0;
+                if (!sim.State.Ledger.CanAfford(prepay + diesel)) return CommandResult.Reject(RejectReason.InsufficientFunds);
             }
             else if (a.Place == 0)
             {

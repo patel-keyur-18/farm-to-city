@@ -269,16 +269,35 @@ namespace Sim.View.Views
                 {
                     if (h.Contract != Sim.Core.People.ContractState.Active) continue;
                     string away = h.CourseUntil != 0 ? ctx.Strings.Get("staff.awayOnCourse") : h.Hr.SickUntil != 0 ? ctx.Strings.Get("staff.offSick") : null;
-                    Row(vm, ctx, "why.care.hand", Hours(ctx, Sim.Core.People.PeopleRules.HandHours(sim, h)) + (away == null ? "" : " · " + away), "name", PeopleWords.Name(ctx, h.Name));
+                    Row(vm, ctx, "why.care.hand", Hours(ctx, Sim.Core.People.PeopleRules.FieldHoursOf(sim, h)) + (away == null ? "" : " · " + away), "name", PeopleWords.Name(ctx, h.Name));
                 }
                 Fixed labourers = Sim.Core.People.PeopleRules.DayLabourHours(sim);
                 if (labourers > Fixed.Zero) Row(vm, ctx, "why.care.hired", Hours(ctx, labourers));
             }
+            MachineTime(vm, ctx); // where a driver's missing hours went (spec 044 §3.4)
             Row(vm, ctx, "why.care.effect", Effect(ctx, sim.State.Farm.CareRatio));
             if (supply > demand) Text(vm, ctx, "why.care.cap");
             Text(vm, ctx, "why.care.pool");
             vm.Footnote = ctx.Strings.Get("why.care.lesson");
             return vm;
+        }
+
+        /// <summary>A line for each machine you or a hand work: the hours it takes from that day.</summary>
+        private static void MachineTime(WhyVm vm, ViewContext ctx)
+        {
+            Simulation sim = ctx.Sim;
+            if (!Sim.Core.Equipment.EquipmentRules.On(sim)) return;
+            int[] cover = Sim.Core.Equipment.EquipmentRules.Cover(sim);
+            foreach (Sim.Core.Equipment.Machine m in sim.State.Equipment.Machines)
+            {
+                bool you = m.Operator == Sim.Core.Equipment.OperatorKind.Founder;
+                if (!you && m.Operator != Sim.Core.Equipment.OperatorKind.Hand) continue;
+                Fixed h = Sim.Core.Equipment.OperatorRules.Hours(sim, m, cover);
+                if (h <= Fixed.Zero) continue;
+                string machine = OperatorSheet.MachineName(ctx, Sim.Core.Equipment.EquipmentRules.Defs(sim).Machines[m.Kind]);
+                if (you) Text(vm, ctx, "why.care.youMachine", "machine", machine, "hours", Hours(ctx, h));
+                else Text(vm, ctx, "why.care.handMachine", "name", PeopleWords.Name(ctx, sim.State.People.Hand(m.OperatorId).Name), "machine", machine, "hours", Hours(ctx, h));
+            }
         }
 
         /// <summary>What the well waters, and the bucket hours it takes from you today (spec 003 §3.8).</summary>

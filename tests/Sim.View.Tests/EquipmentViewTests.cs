@@ -200,6 +200,30 @@ namespace Sim.View.Tests
             }
         }
 
+        // Sprint 49 review: the sheet says what each choice costs before the press, and a lease's button says lease.
+        [Test]
+        public void Choices_SayWhatTheyCost()
+        {
+            Simulation sim = ViewKit.NewGame(edit: (f, j) => f == "start.json" ? j.Replace("\"startingCash\": 20000", "\"startingCash\": 2000000") : j);
+            Era(sim, "village");
+            SheetVm hire = OperatorSheet.Build(ViewKit2.Context(sim), 1, "lease|hire");
+            Assert.That(hire.Actions.Last().Label, Is.EqualTo("Lease and post for a driver"));
+            Assert.That(hire.Subtitle, Does.Contain("Sending word costs"));
+            Assert.That(sim.Execute(new BuyMachine(sim.State.Clock.SimTime, "tractor")).Accepted, Is.True);
+            SheetVm change = OperatorSheet.Build(ViewKit2.Context(sim), 1, "change|founder");
+            Assert.That(change.Subtitle, Does.Match("buys [0-9,]+ coins of diesel"));
+        }
+
+        // Spec 044 §3.4: Care's Why? says where the machine's hours went, and a family's needs are not short of a line for them.
+        [Test]
+        public void CareWhy_NamesTheMachine()
+        {
+            Simulation sim = Situations.Equipped();
+            MapByDay(sim);
+            WhyVm why = WhyView.Build(ViewKit2.Context(sim), "care", 0);
+            Assert.That(why.Rows.Any(r => r.Label.StartsWith("You drive the tractor: ", System.StringComparison.Ordinal)), Is.True, string.Join(" | ", why.Rows.Select(r => r.Label)));
+        }
+
         // Spec 044 AC-12: a manned tractor is drawn at work by day; with nobody it is parked on the farm lane with its trolley.
         [Test]
         public void MapWorking()

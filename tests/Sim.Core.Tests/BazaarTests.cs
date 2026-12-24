@@ -76,6 +76,7 @@ namespace Sim.Core.Tests
             long with = BazaarRules.GoodsBudget(sim, x.Income);
             Assert.That(with, Is.EqualTo(x.Income * 3 / 100).Within(Coin));
             Assert.That(BazaarRules.GoodsBudget(Start(), x.Income), Is.EqualTo(0), "no carpenter before the Village");
+            Assert.That(x.Food + x.Rent + x.Clothing + x.HealthCare + x.Schooling + x.Leisure + x.Saved, Is.EqualTo(x.Income - with), "leisure and savings split what is left after goods");
         }
 
         [Test]
@@ -100,8 +101,40 @@ namespace Sim.Core.Tests
             Assert.That(read.State.Shops.MoveInPieces, Is.EqualTo(pieces));
         }
 
+        // AC-11: the town's pieces come from its households' money: the stitched part of clothing, and 3% of income on household goods.
+        [TestCase(ShopKind.Tailor, "tailor")]
+        [TestCase(ShopKind.Carpenter, "carpenter")]
+        public void TownDemand_FromTheHouseholdsMoney(ShopKind kind, string type)
+        {
+            Simulation sim = Start();
+            ShopTests.Shop(sim, type);
+            for (int i = 0; i < 80; i++) HouseholdRules.SetBudget(sim, AddFamily(sim, 0, 30, 30));
+            foreach (Household h in sim.State.Citizens.Households) { h.Income = 40_000 * Coin; h.Clothing = 3_200 * Coin; }
+            long money = sim.State.Citizens.Households.Count * (kind == ShopKind.Tailor ? 3_200 * Coin * 2 / 10 : 40_000 * Coin * 3 / 100);
+            long price = Sim.Core.Finance.Money.Value(1, BazaarRules.Reference(sim, kind), 1) * sim.Clock.DaysPerSeason;
+            Assert.That(BazaarRules.TownPiecesPerDay(sim, kind), Is.EqualTo((money + price / 2) / price).And.GreaterThan(0));
+        }
+
         [Test]
-        public void NoQuality_AndAShopHouseIsFine()
+        public void OrderedPieces_AreSold_AndAnArrivalWantsFurniture()
+        {
+            Simulation sim = Start();
+            Business.Business b = ShopTests.Shop(sim, "carpenter");
+            sim.State.Shops.MoveInPieces = 5;
+            sim.DrainEvents();
+            sim.AdvanceTo(sim.State.Clock.SimTime + Day);
+            Assert.That(sim.State.Shops.MoveInPieces, Is.EqualTo(0), "taken into the town's demand");
+            Assert.That(sim.DrainEvents().OfType<ShopSales>().Where(e => e.BusinessId == b.Id).Sum(e => e.Served), Is.GreaterThan(0));
+
+            UpgradeTests.House(sim, HomeTile);
+            int before = sim.State.Citizens.Households.Count;
+            Assert.That(MigrationRules.ArriveNow(sim), Is.True);
+            Assert.That(sim.State.Citizens.Households.Count, Is.GreaterThan(before));
+            Assert.That(sim.State.Citizens.Households[sim.State.Citizens.Households.Count - 1].WantsFurniture, Is.True);
+        }
+
+        [Test]
+        public void NoQuality()
         {
             Simulation sim = Start();
             Business.Business b = ShopTests.Shop(sim, "tailor");

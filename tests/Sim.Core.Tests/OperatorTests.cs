@@ -265,6 +265,103 @@ namespace Sim.Core.Tests
         }
 
         [Test]
+        public void GraceEnds()
+        {
+            Simulation sim = Farm();
+            OperatorRules.Migrate(sim.State, sim.Config);
+            Drive(sim);
+            Assert.That(Of(sim, "tractor").GraceUntil, Is.EqualTo(0), "naming someone ends it");
+            Close(sim);
+            Assert.That(EquipmentRules.Running(sim, Of(sim, "tractor")), Is.True);
+        }
+
+        [Test]
+        public void TempoUnchanged()
+        {
+            Simulation sim = EquipmentTests.WithSheds();
+            EquipmentTests.Era(sim, "township");
+            EquipmentTests.Give(sim, 1_00_00_000);
+            Ok(sim, new BuyMachine(Now(sim), "tempo"));
+            Assert.That(EquipmentRules.Running(sim, Of(sim, "tempo")), Is.True, "nobody to name");
+            Assert.That(sim.Execute(new SetMachineOperator(Now(sim), Of(sim, "tempo").Id, OperatorKind.Founder)).Reason, Is.EqualTo(RejectReason.UnknownMachine));
+        }
+
+        // AC-2: the plough takes 0.4 h an acre it works.
+        [Test]
+        public void PloughHours()
+        {
+            Simulation sim = EquipmentTests.WithSheds();
+            Ok(sim, new BuyMachine(Now(sim), "ox_plough"));
+            Sown(sim, 6);
+            Drive(sim, "ox_plough");
+            int acres = OperatorRules.AcresToday(sim, Of(sim, "ox_plough"), EquipmentRules.Cover(sim));
+            Assert.That(acres, Is.GreaterThanOrEqualTo(5));
+            Near(Taken(sim, "ox_plough"), Fixed.Parse("0.4") * Fixed.FromInt(acres));
+        }
+
+        // A lease given back and taken again in the same hour: the driver of the first goes with it, not left on the wage bill.
+        [Test]
+        public void LeaseGivenBack_LeavesNoDriverBehind()
+        {
+            Simulation sim = Farm();
+            Ok(sim, new SellMachine(Now(sim), Of(sim, "tractor").Id));
+            Ok(sim, new LeaseMachine(Now(sim), "tractor"));
+            Hire(sim, "tractor");
+            Ok(sim, new SellMachine(Now(sim), Of(sim, "tractor").Id));
+            Assert.That(OperatorRules.HiredFor(sim, Kind(sim, "tractor")), Is.Null);
+            Ok(sim, new LeaseMachine(Now(sim), "tractor"));
+            Assert.That(Of(sim, "tractor").Operator, Is.EqualTo(OperatorKind.None));
+            Assert.That(P(sim).Workers.Count(w => OperatorRules.IsPlace(w.Place)), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void NoDieselMoney_RefusesTheName()
+        {
+            Simulation sim = Farm();
+            CashTo(sim, 0);
+            Assert.That(sim.Execute(new SetMachineOperator(Now(sim), Of(sim, "tractor").Id, OperatorKind.Founder)).Reason, Is.EqualTo(RejectReason.InsufficientFunds));
+            CashTo(sim, 1_00_000 * Coin);
+            Drive(sim);
+            Assert.That((Of(sim, "tractor").Unpaid, EquipmentRules.Running(sim, Of(sim, "tractor"))), Is.EqualTo((false, true)));
+        }
+
+        // AC-9: an operator who dies or grows old leaves the machine idle, and so does a hand whose contract lapses.
+        [TestCase(true)]
+        [TestCase(false)]
+        public void TownOperatorGone(bool dies)
+        {
+            Simulation sim = Start();
+            Household x = HiringTests.Townsfolk(sim);
+            EquipmentTests.Era(sim, "village");
+            EquipmentTests.Give(sim, 1_00_00_000);
+            Ok(sim, new BuyMachine(Now(sim), "tractor"));
+            long place = OperatorRules.Place(Kind(sim, "tractor"));
+            Ok(sim, new PostJob(Now(sim), place, false));
+            Ok(sim, new OfferContract(Now(sim), P(sim).ApplicantsFor(place).First(y => y.CitizenId == x.Members[1]).Id, OfferLevel.High));
+            Citizen c = sim.State.Citizens.Citizen(x.Members[1]);
+            sim.DrainEvents();
+            if (dies) c.Gone = CitizenGone.Died;
+            else c.BornSeason -= 100;
+            OperatorRules.Sweep(sim);
+            Assert.That(OperatorRules.HiredFor(sim, Kind(sim, "tractor")), Is.Null);
+            Assert.That(Of(sim, "tractor").Operator, Is.EqualTo(OperatorKind.None));
+            Assert.That(sim.DrainEvents().OfType<MachineIdle>().Single().Reason, Is.EqualTo(IdleReason.Gone));
+            if (!dies) Assert.That(c.Job, Is.EqualTo(CitizenJob.Retired));
+        }
+
+        [Test]
+        public void LapsedHandLeavesIt()
+        {
+            Simulation sim = Farm();
+            Hand h = HireHand(sim);
+            Give(sim, h);
+            sim.DrainEvents();
+            h.Contract = ContractState.Lapsed;
+            OperatorRules.Sweep(sim);
+            Assert.That(sim.DrainEvents().OfType<MachineIdle>().Single().Reason, Is.EqualTo(IdleReason.Gone));
+        }
+
+        [Test]
         public void SaveFixture()
         {
             Simulation sim = Farm();
@@ -309,8 +406,10 @@ namespace Sim.Core.Tests
             Citizen c = sim.State.Citizens.Citizen(x.Members[1]);
             Assert.That(c.Job, Is.EqualTo(CitizenJob.Machine));
             Assert.That(HouseholdRules.WorksOutside(sim, c), Is.False, "a town job");
+            int jobs = JobsInTownRules.Count(sim).Jobs;
             Ok(sim, new ClearMachineOperator(Now(sim), Of(sim, "tractor").Id));
             Assert.That(c.Job, Is.EqualTo(CitizenJob.None));
+            Assert.That(JobsInTownRules.Count(sim).Jobs, Is.EqualTo(jobs - 1), "it counted as a job in town");
         }
 
         [Test]

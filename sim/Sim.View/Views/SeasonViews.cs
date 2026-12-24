@@ -95,7 +95,7 @@ namespace Sim.View.Views
             // The season's entries: income and costs by account (a hand's wage by its reference), and the rest of each cash move.
             var income = new long[Accounts.All.Length];
             var wages = new SortedDictionary<long, long>();
-            long labourers = 0;
+            long labourers = 0, operators = 0;
             var moved = new Dictionary<string, long>();
             foreach (JournalEntry e in sim.State.Ledger.Entries)
             {
@@ -115,6 +115,7 @@ namespace Sim.View.Views
                             long id = long.Parse(e.Reference.Substring(5), System.Globalization.CultureInfo.InvariantCulture);
                             wages[id] = (wages.TryGetValue(id, out long w) ? w : 0) + p.Amount;
                         }
+                        else if (e.Reference != null && e.Reference.StartsWith("worker:", System.StringComparison.Ordinal)) operators += p.Amount; // ploughmen and drivers (spec 044 §3.2)
                         else labourers += p.Amount;
                     }
                     else if (p.Account != Account.Cash)
@@ -125,7 +126,7 @@ namespace Sim.View.Views
 
             Earned(ctx, vm, last ? f.Sales.Last : f.Sales.This, Of, last ? report.HomeUse : sim.State.Farm.Founder.HomeUseSeason,
                 last ? report.GardenHomeUse : sim.State.Farm.Founder.GardenHomeUseSeason);
-            Spent(ctx, vm, Of, wages, labourers);
+            Spent(ctx, vm, Of, wages, labourers, operators);
             foreach (Account a in FarmAccounts) vm.FarmProfit += Of(a);
             foreach (string key in MovedOrder)
                 if (moved.TryGetValue(key, out long v) && v != 0) vm.Moved.Add(MovedLine(ctx, key, v));
@@ -212,7 +213,7 @@ namespace Sim.View.Views
             foreach (SeasonLineVm l in vm.Earned) vm.EarnedTotal += l.Amount;
         }
 
-        private static void Spent(ViewContext ctx, SeasonVm vm, System.Func<Account, long> of, SortedDictionary<long, long> wages, long labourers)
+        private static void Spent(ViewContext ctx, SeasonVm vm, System.Func<Account, long> of, SortedDictionary<long, long> wages, long labourers, long operators)
         {
             var s = ctx.Strings;
             foreach (Account a in Accounts.All)
@@ -229,6 +230,7 @@ namespace Sim.View.Views
                         WhyText = s.Get("season.wage.why"),
                     });
                 }
+                if (operators != 0) vm.Spent.Add(AccountLine(ctx, "operators", s.Get("season.operators"), operators, "person_hand_m"));
                 if (labourers != 0) vm.Spent.Add(AccountLine(ctx, "labourers", s.Get("season.labourers"), labourers, "person_labourer_m"));
             }
             foreach (SeasonLineVm l in vm.Spent) vm.SpentTotal += l.Amount;

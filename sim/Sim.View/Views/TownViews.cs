@@ -448,6 +448,9 @@ namespace Sim.View.Views
         {
             var slices = new List<PieSliceVm>();
             long total = x.Food + x.Rent + x.Clothing + x.HealthCare + x.Schooling + x.Leisure + x.Saved;
+            // Household goods (spec 043 §3.8): what the split set aside for them, never more than the income has left.
+            long goods = System.Math.Max(0, System.Math.Min(Sim.Core.Business.BazaarRules.GoodsBudget(ctx.Sim, x.Income), x.Income - total));
+            total += goods;
             void Add(string key, long amount)
             {
                 if (amount <= 0 || total <= 0) return;
@@ -458,6 +461,7 @@ namespace Sim.View.Views
             Add("clothing", x.Clothing);
             Add("health", x.HealthCare);
             Add("schooling", x.Schooling);
+            Add("household", goods);
             Add("leisure", x.Leisure);
             Add("saved", x.Saved);
             return slices;

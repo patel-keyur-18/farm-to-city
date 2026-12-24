@@ -255,6 +255,9 @@ namespace Sim.Core.Equipment
         /// <summary>The fee for one acre, and what a day's work costs in repairs on average (its extra chance of breaking × a repair).</summary>
         public static long HireFeePerAcre(Simulation sim, MachineDef d) { return Money.MulRate(Hire(sim, d) / d.Acres, Defs(sim).CustomFeeShare); }
 
+        /// <summary>The wear of a day with <paramref name="acres"/> done: by the acre, as the day itself charges it.</summary>
+        public static long HireWear(Simulation sim, Machine m, int acres) { return HireWear(sim, m) * acres / Defs(sim).Machines[m.Kind].CustomAcresPerDay; }
+
         public static long HireWear(Simulation sim, Machine m)
         {
             Fixed chance = m.Maintained ? Defs(sim).BreakdownMaintained : Defs(sim).BreakdownSkipped;
@@ -265,7 +268,8 @@ namespace Sim.Core.Equipment
         public static long HireNetPerSeason(Simulation sim, Machine m)
         {
             MachineDef d = Defs(sim).Machines[m.Kind];
-            return (HireFee(sim, d) - HireDiesel(sim, d) - HireWear(sim, m)) * sim.Clock.DaysPerSeason;
+            int acres = OperatorRules.HireAcres(sim, m);
+            return (HireFee(sim, d, acres) - HireDiesel(sim, d, acres) - HireWear(sim, m, acres)) * sim.Clock.DaysPerSeason;
         }
 
         /// <summary>The machine's own cost of standing there a season: its depreciation and its maintenance.</summary>
@@ -279,8 +283,10 @@ namespace Sim.Core.Equipment
             string reference = "machine:" + m.Id + ":acres:";
             foreach (JournalEntry e in sim.State.Ledger.Entries)
             {
-                if (e.Id < from || e.DescriptionKey != "ledger.machineHireOut" || !e.Reference.StartsWith(reference, System.StringComparison.Ordinal)) continue;
-                acres += int.Parse(e.Reference.Substring(reference.Length), System.Globalization.CultureInfo.InvariantCulture);
+                if (e.Id < from || e.DescriptionKey != "ledger.machineHireOut") continue;
+                if (e.Reference == "machine:" + m.Id) acres += Defs(sim).Machines[m.Kind].CustomAcresPerDay; // a morning driven before schema 40 was always the full day
+                else if (e.Reference.StartsWith(reference, System.StringComparison.Ordinal)) acres += int.Parse(e.Reference.Substring(reference.Length), System.Globalization.CultureInfo.InvariantCulture);
+                else continue;
                 foreach (Posting p in e.Postings)
                 {
                     if (p.Account == Account.MachineHire) fees -= p.Amount;

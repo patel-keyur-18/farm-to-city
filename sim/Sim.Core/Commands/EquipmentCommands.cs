@@ -179,6 +179,7 @@ namespace Sim.Core.Commands
             {
                 FarmSystem.Accrue(sim);
                 sim.State.Equipment.Machines.Remove(m);
+                OperatorRules.Sweep(sim);
                 FarmSystem.Refresh(sim);
                 sim.Emit(new MachineReturned(t, m.Id, kind));
                 return CommandResult.Ok;
@@ -237,7 +238,9 @@ namespace Sim.Core.Commands
             MachineDef d = EquipmentRules.Defs(sim).Machines[m.Kind];
             if (On && d.IsTempo && !EquipmentRules.HasDriver(sim)) return CommandResult.Reject(RejectReason.NoHandToDrive);
             if (On && d.NeedsOperator && !OperatorRules.Manned(sim, m)) return CommandResult.Reject(RejectReason.NoOperator); // its operator drives for them (ADR 0299)
+            FarmSystem.Accrue(sim); // the neighbours' acres are hours of the operator's day (spec 044 §3.3)
             m.HireOut = On;
+            FarmSystem.Refresh(sim);
             return CommandResult.Ok;
         }
     }
@@ -270,6 +273,8 @@ namespace Sim.Core.Commands
                 if (h == null) return CommandResult.Reject(RejectReason.NoHand);
                 if (h.Contract != People.ContractState.Active) return CommandResult.Reject(RejectReason.HandLapsed);
             }
+            long diesel = OperatorRules.DieselDue(sim, m); // naming them buys the rest of the season's diesel
+            if (diesel > 0 && !sim.State.Ledger.CanAfford(diesel)) return CommandResult.Reject(RejectReason.InsufficientFunds);
             OperatorRules.Set(sim, m, Who, Who == OperatorKind.Hand ? HandId : 0);
             return CommandResult.Ok;
         }

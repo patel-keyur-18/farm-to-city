@@ -168,7 +168,7 @@ namespace Sim.Content
                 x.Stars = Bounded(r, p, "stars", "0", "5");
                 x.OpenHour = BoundedInt(r, p, "openHour", 0, 23);
                 x.CloseHour = BoundedInt(r, p, "closeHour", x.OpenHour + 1, 24);
-                x.CapacityPerHour = r["capacityPerHour"] == null ? 0 : BoundedInt(r, p, "capacityPerHour", 1, 100000) * (x.Kind == ShopKind.Chai || x.Kind == ShopKind.Meals ? 1L : 1000L);
+                x.CapacityPerHour = r["capacityPerHour"] == null ? 0 : BoundedInt(r, p, "capacityPerHour", 1, 100000) * (x.Kind == ShopKind.Chai || x.Kind == ShopKind.Meals || x.Kind == ShopKind.Tailor || x.Kind == ShopKind.Carpenter ? 1L : 1000L);
                 x.Reacts = r["reacts"] != null && Bool(r["reacts"], p + ".reacts");
                 rivals.Add(x);
             }

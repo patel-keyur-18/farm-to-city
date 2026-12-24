@@ -128,6 +128,18 @@ namespace Sim.Core.Equipment
             MachineDef d = Def(sim, m);
             if (!m.HireOut || m.Leased || d.CustomAcresPerDay == 0 || !EquipmentRules.Running(sim, m) || Town.EventRules.AnyFlag(sim, Town.EventRules.TractorParked)) return 0;
             if (!d.NeedsOperator || Of(sim, m) == OperatorKind.None) return EquipmentRules.HasDriver(sim) ? d.CustomAcresPerDay : 0; // the grace keeps the old rule
+            return SpareAcres(sim, m, cover);
+        }
+
+        /// <summary>The neighbours' acres the hiring-out figures reckon on: what the operator's spare hours allow now, else the cap.</summary>
+        public static int HireAcres(Simulation sim, Machine m)
+        {
+            return Def(sim, m).NeedsOperator && Of(sim, m) != OperatorKind.None ? SpareAcres(sim, m, EquipmentRules.Cover(sim)) : Def(sim, m).CustomAcresPerDay;
+        }
+
+        private static int SpareAcres(Simulation sim, Machine m, int[] cover)
+        {
+            MachineDef d = Def(sim, m);
             if (d.OperatorHoursPerAcre == Fixed.Zero) return d.CustomAcresPerDay;
             Fixed left = AvailableHours(sim, m) - d.OperatorHoursPerAcre.MulRatio(AcresToday(sim, m, cover), 1);
             int n = 0;
@@ -209,6 +221,7 @@ namespace Sim.Core.Equipment
             {
                 sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.machineDiesel", "machine:" + m.Id, new Posting(Account.Power, diesel), new Posting(Account.Cash, -diesel));
                 m.FuelledSeason = season;
+                m.Unpaid = false;
             }
         }
 
@@ -251,6 +264,12 @@ namespace Sim.Core.Equipment
         }
 
         /// <summary>He goes: with severance when you let him go after his first season (spec 015 §3.9), a townsperson back to outside work.</summary>
+        /// <summary>What letting a hired operator go now would cost: nothing in his first season (spec 015 §3.9).</summary>
+        public static long Severance(Simulation sim, Worker w)
+        {
+            return w.SeasonsWorked > 0 ? System.Math.Min(Money.MulRate(w.Wage, sim.Config.Game.People.Hand.SeveranceShare), sim.State.Ledger.Cash) : 0;
+        }
+
         private static void Dismiss(Simulation sim, int kind, long workerId, bool letGo)
         {
             PeopleState s = sim.State.People;
@@ -258,8 +277,7 @@ namespace Sim.Core.Equipment
             if (w == null) return;
             if (letGo)
             {
-                long severance = 0;
-                if (w.SeasonsWorked > 0) severance = System.Math.Min(Money.MulRate(w.Wage, sim.Config.Game.People.Hand.SeveranceShare), sim.State.Ledger.Cash);
+                long severance = Severance(sim, w);
                 if (severance > 0)
                     sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.severance", "worker:" + w.Id, new Posting(Account.HiredLabour, severance), new Posting(Account.Cash, -severance));
                 HrRules.Repute(sim, w.SeasonsWorked == 0 ? sim.Config.Game.People.Reputation.ProbationLetGo : severance > 0 ? sim.Config.Game.People.Reputation.Severance : 0);
@@ -292,7 +310,8 @@ namespace Sim.Core.Equipment
                 Citizen c = w.CitizenId == 0 ? null : sim.State.Citizens?.Citizen(w.CitizenId);
                 bool left = c != null && (!c.Living || c.Job != CitizenJob.Machine);
                 bool retired = c != null && !left && HouseholdRules.IsElder(sim, c);
-                if (!left && !retired && EquipmentRules.OfKind(sim, KindOf(w.Place)) != null) continue;
+                Machine theirs = EquipmentRules.OfKind(sim, KindOf(w.Place)); // a lease given back and taken again is a new machine
+                if (!left && !retired && theirs != null && theirs.Operator == OperatorKind.Hired && theirs.OperatorId == w.Id) continue;
                 Remove(sim, w);
                 if (retired)
                 {
@@ -304,7 +323,13 @@ namespace Sim.Core.Equipment
             }
             foreach (Machine m in sim.State.Equipment.Machines)
                 if (m.Operator != OperatorKind.None && Of(sim, m) == OperatorKind.None) Clear(sim, m, IdleReason.Gone);
+            // Word sent out for a machine that is gone goes with it.
+            sim.State.People.Posts.RemoveAll(x => IsPlace(x.Place) && EquipmentRules.OfKind(sim, KindOf(x.Place)) == null);
+            sim.State.People.Applicants.RemoveAll(x => IsPlace(x.Place) && EquipmentRules.OfKind(sim, KindOf(x.Place)) == null);
         }
+
+        /// <summary>The ledger reference of someone on your own books: an operator is a worker, so their id is not a hand's.</summary>
+        internal static string StaffRef(IStaff w) { return (w is Worker k && IsPlace(k.Place) ? "worker:" : "hand:") + w.Id; }
 
         /// <summary>
         /// The close (spec 044 §3.5, §3.10): each hired operator's season paid upfront; one you can't pay leaves at once (ADR 0299, G10),

@@ -203,7 +203,7 @@ namespace Sim.Core.History
                 foreach (StoryLine s in c.Story)
                 {
                     if (s.Kind == StoryKind.Born && s.At >= yearStart && (baby == null || s.At > babyAt)) { baby = c; babyAt = s.At; }
-                    if (s.Kind == StoryKind.Hired && (c.Job == CitizenJob.Hand || c.Job == CitizenJob.Business) && (worker == null || s.At < workerAt)) { worker = c; workerAt = s.At; }
+                    if (s.Kind == StoryKind.Hired && (c.Job == CitizenJob.Hand || c.Job == CitizenJob.Business || c.Job == CitizenJob.Machine) && (worker == null || s.At < workerAt)) { worker = c; workerAt = s.At; }
                 }
                 int age = CitizenRules.Age(sim, c);
                 if (age >= sim.Config.Game.Population.RetireAge && age > elderAge) { elder = c; elderAge = age; }

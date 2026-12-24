@@ -107,6 +107,7 @@ namespace Sim.View.Views
             string note = on && broken ? s.Get(m.RepairDue > 0 ? "equipment.hireOutWaitsRepair" : "equipment.hireOutBroken", "time", ctx.Fmt.Duration(m.BrokenUntil - ctx.Now))
                 : s.Get("equipment.hireOutNote", "acres", ctx.Fmt.Integer(d.CustomAcresPerDay), "fee", ctx.Fmt.Paise(EquipmentRules.HireFeePerAcre(sim, d)));
             long net = EquipmentRules.HireNetPerSeason(sim, m);
+            int room = OperatorRules.HireAcres(sim, m); // what the operator's day has room for
             vm.Lines.Add(new LineVm(s.Get("equipment.hireOut"), state, "hireFee", id)
             {
                 Icon = Icon(d), Note = note, NoteTone = on && (broken || m.Unpaid || !manned) ? Tone.Warn : Tone.Plain,
@@ -119,8 +120,8 @@ namespace Sim.View.Views
                     { Note = s.Get("equipment.hireSeasonNote", "diesel", ctx.Fmt.Coins(diesel)) });
             long standing = EquipmentRules.StandingCostPerSeason(sim, m);
             vm.Lines.Add(new LineVm(s.Get("equipment.hirePays"), on ? s.Get(net >= 0 ? "equipment.hirePaysAbout" : "equipment.hirePaysLoses", "net", ctx.Fmt.Coins(System.Math.Abs(net))) : s.Get("equipment.hirePaysNot"), "hirePays", id)
-                { Note = on ? s.Get("equipment.hirePaysSum", "fee", ctx.Fmt.Coins(EquipmentRules.HireFee(sim, d) * sim.Clock.DaysPerSeason), "diesel", ctx.Fmt.Coins(EquipmentRules.HireDiesel(sim, d) * sim.Clock.DaysPerSeason),
-                        "wear", ctx.Fmt.Coins(EquipmentRules.HireWear(sim, m) * sim.Clock.DaysPerSeason), "standing", ctx.Fmt.Coins(standing))
+                { Note = on ? s.Get("equipment.hirePaysSum", "fee", ctx.Fmt.Coins(EquipmentRules.HireFee(sim, d, room) * sim.Clock.DaysPerSeason), "diesel", ctx.Fmt.Coins(EquipmentRules.HireDiesel(sim, d, room) * sim.Clock.DaysPerSeason),
+                        "wear", ctx.Fmt.Coins(EquipmentRules.HireWear(sim, m, room) * sim.Clock.DaysPerSeason), "standing", ctx.Fmt.Coins(standing))
                     : s.Get("equipment.hirePaysNote", "standing", ctx.Fmt.Coins(standing)) });
         }
 

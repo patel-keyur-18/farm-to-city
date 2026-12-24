@@ -147,7 +147,7 @@ namespace Sim.Core.People
             if (b == null)
             {
                 if (!sim.State.Ledger.CanAfford(amount)) return false;
-                sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, memo, "hand:" + w.Id, new Posting(Account.HiredLabour, amount), new Posting(Account.Cash, -amount));
+                sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, memo, Equipment.OperatorRules.StaffRef(w), new Posting(Account.HiredLabour, amount), new Posting(Account.Cash, -amount));
                 return true;
             }
             if (!Business.BusinessBooks.Draw(sim, b, amount)) return false;
@@ -229,8 +229,10 @@ namespace Sim.Core.People
             foreach (Worker w in s.Workers)
             {
                 if (w.CourseUntil == 0 || t < w.CourseUntil) continue;
+                FarmSystem.Accrue(sim); // an operator back on their machine changes the day's hours
                 w.Skill = w.Skill + gain > max ? max : w.Skill + gain;
                 w.CourseUntil = 0;
+                FarmSystem.Refresh(sim);
                 sim.Emit(new CourseFinished(t, w.Place, w.Id, w.Skill));
             }
         }

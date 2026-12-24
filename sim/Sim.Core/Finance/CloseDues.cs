@@ -135,6 +135,7 @@ namespace Sim.Core.Finance
                 {
                     MachineDef d = EquipmentRules.Defs(sim).Machines[m.Kind];
                     long diesel = EquipmentRules.Diesel(sim, d, EquipmentRules.Acres(sim, m.Kind));
+                    if (m.Operator == OperatorKind.None && m.GraceUntil != 0 && m.GraceUntil <= Market.GodownRules.SeasonEnd(sim)) diesel = 0; // the grace ends at that close
                     if (m.Leased)
                     {
                         long lease = EquipmentRules.Lease(sim, d) + diesel; // the close takes both or hands the machine back

@@ -273,7 +273,13 @@ namespace Sim.Core.People
                 h.Hr.SickUntil = 0;
                 FarmSystem.Refresh(sim);
             }
-            foreach (Worker w in s.Workers) if (w.Hr.SickUntil != 0 && t >= w.Hr.SickUntil) w.Hr.SickUntil = 0;
+            foreach (Worker w in s.Workers)
+            {
+                if (w.Hr.SickUntil == 0 || t < w.Hr.SickUntil) continue;
+                FarmSystem.Accrue(sim); // an operator back on their machine changes the day's hours
+                w.Hr.SickUntil = 0;
+                FarmSystem.Refresh(sim);
+            }
         }
 
         /// <summary>
@@ -291,7 +297,7 @@ namespace Sim.Core.People
             if (w.Hr.Advance <= 0) return;
             Business.Business b = w is Worker k ? sim.State.Businesses?.Find(k.Place) : null;
             Ledger books = b == null ? sim.State.Ledger : b.Ledger;
-            books.Post(sim.State.Clock.SimTime, sim.Period, "ledger.advanceWrittenOff", b == null ? "hand:" + w.Id : "business:" + b.Id,
+            books.Post(sim.State.Clock.SimTime, sim.Period, "ledger.advanceWrittenOff", b == null ? Equipment.OperatorRules.StaffRef(w) : "business:" + b.Id,
                 new Posting(Account.HiredLabour, w.Hr.Advance), new Posting(Account.PrepaidWages, -w.Hr.Advance));
             w.Hr.Advance = 0;
         }
@@ -454,7 +460,7 @@ namespace Sim.Core.People
             Business.Business b = w is Worker k ? sim.State.Businesses?.Find(k.Place) : null;
             if (b != null) BusinessBooks.Draw(sim, b, amount);
             Ledger books = b == null ? sim.State.Ledger : b.Ledger;
-            books.Post(sim.State.Clock.SimTime, sim.Period, "ledger.advance", b == null ? "hand:" + w.Id : "business:" + b.Id,
+            books.Post(sim.State.Clock.SimTime, sim.Period, "ledger.advance", b == null ? Equipment.OperatorRules.StaffRef(w) : "business:" + b.Id,
                 new Posting(Account.PrepaidWages, amount), new Posting(Account.Cash, -amount));
             w.Hr.Advance += amount;
         }

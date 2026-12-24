@@ -202,7 +202,7 @@ namespace Sim.Core.History
                 Citizen c = cs.Citizen(a.Citizen);
                 if (c == null || !c.Living) { a.Done = true; continue; }
                 if (a.Step == 1 && c.Literate) list.Add(new Cand { Priority = 1, Citizen = c.Id, Step = 2, Arc = a });
-                else if (a.Step == 2 && CitizenRules.Age(sim, c) >= d.ReaderAdultAge && (c.Job == CitizenJob.Hand || c.Job == CitizenJob.Business))
+                else if (a.Step == 2 && CitizenRules.Age(sim, c) >= d.ReaderAdultAge && (c.Job == CitizenJob.Hand || c.Job == CitizenJob.Business || c.Job == CitizenJob.Machine))
                     list.Add(new Cand { Priority = 1, Citizen = c.Id, Step = 3, Arc = a });
             }
             foreach (Citizen c in cs.Citizens)

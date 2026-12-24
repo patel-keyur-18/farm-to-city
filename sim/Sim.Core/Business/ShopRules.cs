@@ -320,6 +320,7 @@ namespace Sim.Core.Business
         {
             b.PriceFactor = priceFactor;
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
+            if (BazaarRules.Is(t.Kind)) quality = 1; // one grade (ADR 0303), whatever a manager's style says
             if (quality != b.Quality && t.TakesMilk) b.OwnPerDay = b.OwnPerDay * t.CupMl(quality) / t.CupMl(b.Quality);
             b.Quality = quality;
         }
