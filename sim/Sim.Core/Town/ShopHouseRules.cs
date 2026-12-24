@@ -56,7 +56,7 @@ namespace Sim.Core.Town
         {
             Building b = sim.State.Land?.Buildings.Find(x => x.Id == buildingId);
             if (b == null || Def(sim) == null) return RejectReason.UnknownBuilding;
-            if (t.Kind != ShopKind.Veg && t.Kind != ShopKind.Chai && t.Kind != ShopKind.Sweets && t.Kind != ShopKind.Grocery || !t.IsShop) return RejectReason.InvalidArgument;
+            if (t.Kind != ShopKind.Veg && t.Kind != ShopKind.Chai && t.Kind != ShopKind.Sweets && t.Kind != ShopKind.Grocery && !Business.BazaarRules.Is(t.Kind) || !t.IsShop) return RejectReason.InvalidArgument;
             if (b.Builders || b.ForSale) return RejectReason.NotOwned;
             if (!b.Pucca || b.Layout != HouseLayout.ShopHouse || UpgradeRules.Underway(sim, b.Id) != null) return RejectReason.NotOffered;
             Parcel p = sim.State.Land.Parcels[sim.State.Land.Tiles[b.TileId].ParcelId];

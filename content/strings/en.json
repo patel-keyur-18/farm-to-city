@@ -12233,5 +12233,10 @@
   "yard.pick": "Pick {kg}",
   "why.yardWell.title": "The well",
   "why.yardWell.hours": "Carrying water takes you today",
-  "why.yardWell.lesson": "A bucket waters only the fields next to the well. A pump waters four, without your time."
+  "why.yardWell.lesson": "A bucket waters only the fields next to the well. A pump waters four, without your time.",
+  "good.cloth": "Cloth",
+  "business.tailor": "Tailor",
+  "business.carpenter": "Carpenter",
+  "ledger.cloth": "Cloth bought",
+  "ledger.timber": "Timber for furniture"
 }

@@ -14,6 +14,10 @@ namespace Sim.Core.Definitions
 
         /// <summary>The kirana's kind (spec 028 §3.10, schema 24): eight staples, the village grocer's staples as the rival.</summary>
         Grocery = 5,
+
+        /// <summary>The bazaar's two shops (spec 043 §3.8, ADR 0302): pieces made to order, demand from the households' clothing money and household goods share.</summary>
+        Tailor = 6,
+        Carpenter = 7,
     }
 
     /// <summary>What people want of a kind of shop a real day (spec 017 §3.2), and how much less they buy as prices rise.</summary>
@@ -29,6 +33,19 @@ namespace Sim.Core.Definitions
         /// <summary>Chai's reference price a cup (year-0 coins) and the share of cups sold with a snack.</summary>
         public Fixed Reference { get; internal set; }
         public Fixed SnackShare { get; internal set; }
+
+        /// <summary>A bazaar shop's share of a household's clothing money that is stitched (tailor), or of its income spent on household goods (carpenter).</summary>
+        public Fixed Share { get; internal set; }
+
+        /// <summary>The tailor's cloth: its good and the metres a piece.</summary>
+        public int ClothGood { get; internal set; } = -1;
+        public int ClothMetres { get; internal set; }
+
+        /// <summary>The carpenter's timber a piece, in the building trader's units (0.1 m³).</summary>
+        public int TimberUnits { get; internal set; }
+
+        /// <summary>The seasons' worth of household goods a newly arrived family orders once it has saved for it (ADR 0302).</summary>
+        public int MoveInSeasons { get; internal set; }
 
         /// <summary>The sweets' reference prices a kg (year-0 coins), by good.</summary>
         public IReadOnlyList<KeyValuePair<int, Fixed>> References { get; internal set; } = new KeyValuePair<int, Fixed>[0];

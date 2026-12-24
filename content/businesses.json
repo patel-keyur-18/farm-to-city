@@ -254,6 +254,8 @@
       ] },
       "hotel": { "travellersPerNight": 40, "rates": [400, 600, 900], "usual": 1, "nightsPerRoom": 90, "occupancy": 0.45, "fullOccupancy": 0.95,
         "rateShift": [0.15, 0, -0.2], "starShift": 0.06, "rateStars": [0.5, 0, -0.5], "suppliesPerNight": 80 }
-    }
+    },
+    {"id": "tailor", "nameKey": "business.tailor", "era": "village", "use": "commercial", "kind": "tailor", "building": {"value": 25000, "lifeSeasons": 40}, "equipment": {"value": 12000, "lifeSeasons": 20}, "buildHours": 24, "worker": "tailor", "workerSkill": "crafting", "wage": 12000, "capacityPerHour": 4, "repairsShare": 0.02, "openHour": 8, "closeHour": 20, "good": {}},
+    {"id": "carpenter", "nameKey": "business.carpenter", "era": "village", "use": "commercial", "kind": "carpenter", "building": {"value": 25000, "lifeSeasons": 40}, "equipment": {"value": 15000, "lifeSeasons": 20}, "buildHours": 24, "worker": "carpenter", "workerSkill": "crafting", "wage": 15000, "capacityPerHour": 4, "repairsShare": 0.02, "openHour": 8, "closeHour": 20, "good": {}}
   ]
 }

@@ -74,7 +74,7 @@ namespace Sim.Core.Business
         public static List<int> KindGoods(Simulation sim, ShopKind kind)
         {
             var list = new List<int>();
-            if (kind == ShopKind.Chai || kind == ShopKind.Meals) { list.Add(-1); return list; } // cups, portions
+            if (kind == ShopKind.Chai || kind == ShopKind.Meals || BazaarRules.Is(kind)) { list.Add(-1); return list; } // cups, portions, pieces
             if (kind == ShopKind.Sweets)
             {
                 foreach (KeyValuePair<int, Fixed> kv in Defs(sim).Kind(kind).References) list.Add(kv.Key);
@@ -104,12 +104,15 @@ namespace Sim.Core.Business
             // Highway travellers eat one meal and drink one tea, shared as townspeople are (spec 043 §3.4, ADR 0284).
             long stopping = g == ShopGroup.Village && (kind == ShopKind.Meals || kind == ShopKind.Chai) ? Town.TravellerRules.PerGameDay(sim) : 0;
             if (kind == ShopKind.Meals) return MealsRules.PerDay(sim, g) + stopping; // from the households' leisure (spec 028 §3.7)
+            if (BazaarRules.Is(kind) && (g == ShopGroup.Town || !BazaarRules.On(sim, kind))) return BazaarRules.TownPiecesPerDay(sim, kind); // from the households' money (spec 043 §3.8)
             ShopKindDef k = Defs(sim).Kind(kind);
             bool product = kind == ShopKind.Veg && IsProduct(sim, good);
             Fixed people = Fixed.FromInt(PeopleIn(sim, g, product)) * k.AdultShare * sim.Config.Game.Population.RealDaysPerGameDay;
             switch (kind)
             {
                 case ShopKind.Chai: return (k.PerPerson * people).RoundToLong() + stopping;
+                case ShopKind.Tailor:
+                case ShopKind.Carpenter: return (k.PerPerson * people).RoundToLong();
                 case ShopKind.Sweets: return (k.PerPerson * people).MulRatio(1000, k.References.Count).RoundToLong();
                 case ShopKind.Grocery: return (k.PerPerson * GroceryShare(sim, good) * people).MulRatio(1000, 1).RoundToLong(); // the staples' shares of a person's groceries (§3.10)
                 default: return ((product ? ProductKg(sim, good) : k.PerPerson * VegShare(sim, good)) * people).MulRatio(1000, 1).RoundToLong();
@@ -123,6 +126,11 @@ namespace Sim.Core.Business
             BusinessTypeDef meals = kind == ShopKind.Meals ? MealsRules.Type(sim) : null;
             if (kind == ShopKind.Meals ? !MealsRules.Sitting(meals, hour) : hour < d.OpenHour || hour >= d.CloseHour) return 0; // diners come at the two sittings
             long hourly = DemandPerDay(sim, kind, good, g) / (kind == ShopKind.Meals ? MealsRules.SittingHours(meals) : d.CloseHour - d.OpenHour);
+            if (BazaarRules.Is(kind)) // a few pieces a day: spread so they add up to the day's (an hourly floor would lose them all)
+            {
+                long a = DemandPerDay(sim, kind, good, g), span = d.CloseHour - d.OpenHour, h = hour - d.OpenHour;
+                hourly = a * (h + 1) / span - a * h / span;
+            }
             Fixed rise = Town.FestivalRules.ShopRise(sim, kind) + Town.EventRules.ShopRise(sim); // spec 026 §3.1: a festival's day brings the crowd; spec 027: a viral rush, a closure
             return rise == Fixed.Zero ? hourly : System.Math.Max(0, hourly + (Fixed.FromInt((int)hourly) * rise).RoundToLong());
         }
@@ -139,6 +147,7 @@ namespace Sim.Core.Business
             Fixed index = sim.State.Market.PriceIndex;
             if (kind == ShopKind.Chai && good < 0) return d.Kind(kind).Reference * index;
             if (kind == ShopKind.Meals) return MealsRules.Average(sim, MealsRules.Type(sim).Meals);
+            if (BazaarRules.Is(kind)) return BazaarRules.Reference(sim, kind);
             if (kind == ShopKind.Sweets)
                 foreach (KeyValuePair<int, Fixed> kv in d.Kind(kind).References) if (kv.Key == good) return kv.Value * index;
             if (kind == ShopKind.Veg && VegShare(sim, good) > Fixed.Zero) return MarketRules.Uncut(sim, sim.State.Market.Price[good], good) * d.RetailMarkup; // in a recession shoppers buy less; your price holds
@@ -303,7 +312,7 @@ namespace Sim.Core.Business
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
             People.Worker w = BusinessRules.HiredWorker(sim, b);
             long rate = w == null ? t.CapacityPerHour : People.WorkRules.RelativeOutput(sim, w).MulRatio(t.CapacityPerHour, 1).RoundToLong();
-            return Stocked(t) || t.IsMeals ? ManagerRules.Scale(sim, b, rate) : rate; // a stall's or a kitchen's mis-set day is a stock-out (spec 028 §3.2); a maker's is cut where it makes
+            return Stocked(t) || t.IsMeals || BazaarRules.Is(t.Kind) ? ManagerRules.Scale(sim, b, rate) : rate; // a stall's or a kitchen's mis-set day is a stock-out (spec 028 §3.2); a maker's is cut where it makes
         }
 
         /// <summary>A shop's price as a share of the reference and its quality (US-121), as <c>SetShop</c> and a manager's style set them: the same cups a day when the tea stall changes quality.</summary>
@@ -380,14 +389,16 @@ namespace Sim.Core.Business
             long start = sim.State.Clock.SimTime - Hour;
             NewDay(sim, start / Day);
             int hour = (int)(start % Day / Hour);
-            foreach (ShopKind kind in new[] { ShopKind.Veg, ShopKind.Chai, ShopKind.Sweets, ShopKind.Meals, ShopKind.Grocery })
+            foreach (ShopKind kind in new[] { ShopKind.Veg, ShopKind.Chai, ShopKind.Sweets, ShopKind.Meals, ShopKind.Grocery, ShopKind.Tailor, ShopKind.Carpenter })
             {
+                if (BazaarRules.Is(kind) && !BazaarRules.On(sim, kind)) continue;
                 if (kind == ShopKind.Meals && !MealsRules.Running(sim)) continue; // diners are worked out once a restaurant of yours is open
                 if (kind == ShopKind.Grocery && !Kirana(sim)) continue; // and the village grocer's staples compete once a kirana of yours is open
                 var outlets = new List<Outlet>();
                 foreach (Business b in sim.State.Businesses.Businesses)
                     if (b.Status == BusinessStatus.Open && BusinessRules.TypeOf(sim, b).Kind == kind && BusinessRules.OpenAt(sim, b, hour))
                     {
+                        if (BazaarRules.Is(kind)) BazaarRules.Stock(sim, b, BusinessRules.TypeOf(sim, b));
                         long cap = Capacity(sim, b);
                         outlets.Add(new Outlet { B = b, CapLeft = cap, Capacity = cap });
                     }
@@ -405,6 +416,11 @@ namespace Sim.Core.Business
                         foreach (ShopGroup g in new[] { ShopGroup.Town, ShopGroup.Village })
                         {
                             long demand = DemandThisHour(sim, kind, good, g, hour);
+                            if (g == ShopGroup.Town && kind == ShopKind.Carpenter && hour >= Defs(sim).OpenHour && hour < Defs(sim).CloseHour)
+                            {
+                                demand += s.MoveInPieces; // families' orders (ADR 0302)
+                                s.MoveInPieces = 0;
+                            }
                             if (g == ShopGroup.Town && cover > Fixed.Zero) demand += (Defs(sim).KhataKilos * cover).MulRatio(demand, 1).RoundToLong(); // low-income regulars on khata buy a tenth more
                             Share(sim, s, kind, good, g, demand, outlets);
                         }
@@ -464,6 +480,7 @@ namespace Sim.Core.Business
             if (o.R != null) return o.CapLeft;
             if (kind == ShopKind.Meals) return System.Math.Min(o.CapLeft, MealsRules.Afford(sim, o.B)); // the kitchen cooks what its cash can pay for
             BusinessTypeDef t = BusinessRules.TypeOf(sim, o.B);
+            if (BazaarRules.Is(kind)) return System.Math.Min(o.CapLeft, BazaarRules.CanMake(sim, o.B, t));
             long stock = kind == ShopKind.Chai ? Milk(sim, o.B) / t.CupMl(o.B.Quality) : o.B.Stock[good];
             return System.Math.Min(o.CapLeft, stock);
         }
@@ -605,6 +622,7 @@ namespace Sim.Core.Business
         {
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
             if (kind == ShopKind.Meals) return MealsRules.Sell(sim, b, t, q);
+            if (BazaarRules.Is(kind)) return BazaarRules.Sell(sim, b, t, q);
             if (kind != ShopKind.Chai)
             {
                 long amount = BusinessRules.SalePrice(sim, b, MarketRules.Value(sim, good, q, Price(sim, b, good)));
@@ -727,7 +745,7 @@ namespace Sim.Core.Business
         }
 
         /// <summary>Whether a business is a stall that's stocked each morning (the vegetable stall, the tea stall's snacks), not one that makes its goods.</summary>
-        public static bool Stocked(BusinessTypeDef t) { return t.IsShop && !t.ByRecipe && !t.IsMeals; }
+        public static bool Stocked(BusinessTypeDef t) { return t.IsShop && !t.ByRecipe && !t.IsMeals && !BazaarRules.Is(t.Kind); }
 
         /// <summary>
         /// The stalls' 6:00 round, before your bakery and dairy sell to the village shops (§5, ADR 0091 §2): what's left from yesterday
@@ -990,7 +1008,7 @@ namespace Sim.Core.Business
             if (s == null || sim.State.Businesses == null) return;
             ShopDefs d = Defs(sim);
             long t = sim.State.Clock.SimTime, season = t / sim.Clock.SecondsPerSeason;
-            foreach (ShopKind kind in new[] { ShopKind.Veg, ShopKind.Chai, ShopKind.Sweets, ShopKind.Meals, ShopKind.Grocery })
+            foreach (ShopKind kind in new[] { ShopKind.Veg, ShopKind.Chai, ShopKind.Sweets, ShopKind.Meals, ShopKind.Grocery }) // no newcomer tailor or carpenter
             {
                 SeasonOf(sim, kind, out long served, out long demand);
                 if (demand <= 0) continue;
@@ -1139,6 +1157,12 @@ namespace Sim.Core.Business
                     continue;
                 }
                 long q = ExpectedPerDay(sim, t.Kind, good, at) * days;
+                if (BazaarRules.Is(t.Kind))
+                {
+                    sales += Money.Value(q, Reference(sim, t.Kind, -1), 1);
+                    inputs += q * BazaarRules.PieceCost(sim, t.Kind);
+                    continue;
+                }
                 if (t.Kind == ShopKind.Chai)
                 {
                     sales += Money.Value(q, Reference(sim, t.Kind, -1), 1);

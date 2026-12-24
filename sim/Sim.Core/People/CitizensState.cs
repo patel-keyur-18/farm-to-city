@@ -270,6 +270,9 @@ namespace Sim.Core.People
 
         public long Savings { get; internal set; }
 
+        /// <summary>It moved in and will order furniture once its savings cover it (ADR 0302, schema 40).</summary>
+        public bool WantsFurniture { get; internal set; }
+
         // The season's budget (§3.5), set at each close.
         public long Income { get; internal set; }
         public long Food { get; internal set; }
@@ -370,6 +373,7 @@ namespace Sim.Core.People
                 h.WriteLong(MovedSeason);
                 h.WriteLong(RentCut);
             }
+            if (h.Hashing ? WantsFurniture : !(h is SaveWriter f40 && f40.Schema < SaveCodec.OperatorSchema)) h.WriteBool(WantsFurniture); // schema 40; hashed while it waits
         }
 
         internal static Household ReadFrom(SaveReader r)
@@ -417,6 +421,7 @@ namespace Sim.Core.People
                 x.MovedSeason = r.ReadLong();
                 x.RentCut = r.ReadLong();
             }
+            if (r.Schema >= SaveCodec.OperatorSchema) x.WantsFurniture = r.ReadBool();
             return x;
         }
     }

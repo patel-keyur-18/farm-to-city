@@ -65,12 +65,14 @@ namespace Sim.Content
 
             string kp = root + ".kinds";
             JObject k = Object(Required(o, root, "kinds"), kp);
-            OnlyFields(k, kp, "veg", "chai", "sweets", "meals", "grocery");
-            var kinds = new ShopKindDef[6];
+            OnlyFields(k, kp, "veg", "chai", "sweets", "meals", "grocery", "tailor", "carpenter");
+            var kinds = new ShopKindDef[8];
             kinds[(int)ShopKind.Veg] = Kind(k, kp, "veg", "kgPerPerson", market);
             kinds[(int)ShopKind.Chai] = Kind(k, kp, "chai", "cupsPerPerson", market);
             kinds[(int)ShopKind.Sweets] = Kind(k, kp, "sweets", "kgPerPerson", market);
             kinds[(int)ShopKind.Grocery] = Kind(k, kp, "grocery", "kgPerPerson", market);
+            foreach (string id in new[] { "tailor", "carpenter" }) // the bazaar (spec 043 §3.8)
+                if (k[id] != null) kinds[(int)(id == "tailor" ? ShopKind.Tailor : ShopKind.Carpenter)] = Bazaar(k, kp, id, market);
             if (k["meals"] != null) // the restaurant's diners (spec 028 §3.7): how fast they stay home as prices rise; how many comes from the leisure budget
             {
                 string mp = Join(kp, "meals");
@@ -207,6 +209,31 @@ namespace Sim.Content
             return d;
         }
 
+        private static ShopKindDef Bazaar(JObject k, string kp, string id, MarketDefs market)
+        {
+            string p = Join(kp, id);
+            JObject o = Object(k[id], p);
+            bool tailor = id == "tailor";
+            OnlyFields(o, p, "piecesPerPerson", "elasticity", "reference", "share", tailor ? "cloth" : "timber", tailor ? "metres" : "moveInSeasons");
+            var x = new ShopKindDef
+            {
+                PerPerson = Bounded(o, p, "piecesPerPerson", "0", "1"), AdultShare = Fixed.One, Elasticity = Bounded(o, p, "elasticity", "0", "5"),
+                Reference = Bounded(o, p, "reference", "0.01", "100000"), Share = Bounded(o, p, "share", "0", "1"),
+            };
+            if (tailor)
+            {
+                x.ClothGood = market.IndexOf(String(Required(o, p, "cloth"), p + ".cloth"));
+                if (x.ClothGood < 0) throw new ContentException(p + ".cloth", "unknown good");
+                x.ClothMetres = BoundedInt(o, p, "metres", 1, 20);
+            }
+            else
+            {
+                x.TimberUnits = BoundedInt(o, p, "timber", 1, 100);
+                x.MoveInSeasons = BoundedInt(o, p, "moveInSeasons", 0, 20);
+            }
+            return x;
+        }
+
         private static ShopKindDef Kind(JObject k, string kp, string id, string perPerson, MarketDefs market)
         {
             string p = Join(kp, id);
@@ -249,7 +276,9 @@ namespace Sim.Content
                 case "sweets": return ShopKind.Sweets;
                 case "meals": return ShopKind.Meals;
                 case "grocery": return ShopKind.Grocery;
-                default: throw new ContentException(path, "expected veg, chai, sweets, meals or grocery");
+                case "tailor": return ShopKind.Tailor;
+                case "carpenter": return ShopKind.Carpenter;
+                default: throw new ContentException(path, "expected veg, chai, sweets, meals, grocery, tailor or carpenter");
             }
         }
 

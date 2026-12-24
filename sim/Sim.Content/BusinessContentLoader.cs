@@ -575,11 +575,12 @@ namespace Sim.Content
             }
             string kind = String(t["kind"], p + ".kind");
             x.Kind = kind == "veg" ? ShopKind.Veg : kind == "chai" ? ShopKind.Chai : kind == "sweets" ? ShopKind.Sweets : kind == "meals" ? ShopKind.Meals
-                : kind == "grocery" ? ShopKind.Grocery : throw new ContentException(p + ".kind", "expected veg, chai, sweets, meals or grocery");
+                : kind == "grocery" ? ShopKind.Grocery : kind == "tailor" ? ShopKind.Tailor : kind == "carpenter" ? ShopKind.Carpenter
+                : throw new ContentException(p + ".kind", "expected veg, chai, sweets, meals, grocery, tailor or carpenter");
             if ((x.Kind == ShopKind.Meals) != (t["meals"] != null)) throw new ContentException(p + ".meals", "the restaurant, and only it, has a menu");
             if (x.Kind == ShopKind.Meals) x.Meals = Meals(t, p, market);
             if ((x.Kind == ShopKind.Sweets) != (t["recipes"] != null)) throw new ContentException(p + ".recipes", "the sweet shop, and only it, makes by recipes");
-            x.CapacityPerHour = BoundedInt(t, p, "capacityPerHour", 1, 100000) * (x.Kind == ShopKind.Chai || x.Kind == ShopKind.Meals ? 1L : 1000L);
+            x.CapacityPerHour = BoundedInt(t, p, "capacityPerHour", 1, 100000) * (x.Kind == ShopKind.Chai || x.Kind == ShopKind.Meals || x.Kind == ShopKind.Tailor || x.Kind == ShopKind.Carpenter ? 1L : 1000L); // cups, portions, pieces
             if (t["pitchBuilding"] != null)
             {
                 JObject b = Object(t["pitchBuilding"], p + ".pitchBuilding");

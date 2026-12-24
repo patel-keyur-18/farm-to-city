@@ -170,7 +170,7 @@ namespace Sim.Core.People
             x.Clothing = Money.MulRate(income, p.ClothingShare);
             x.HealthCare = Money.MulRate(income, p.HealthShare);
             x.Schooling = Money.MulRate(income, p.EducationShare);
-            long rest = income - x.Food - x.Rent - x.Clothing - x.HealthCare - x.Schooling;
+            long rest = income - x.Food - x.Rent - x.Clothing - x.HealthCare - x.Schooling - Business.BazaarRules.GoodsBudget(sim, income); // household goods (spec 043 §3.8)
             if (rest < 0) rest = 0;
             x.Leisure = Money.MulRate(rest, p.LeisureOfRest);
             if (SavesLeisure(sim, x)) x.Leisure /= 2; // a frugal member (spec 015 §3.6): half the leisure saved
@@ -254,6 +254,7 @@ namespace Sim.Core.People
                 x.Savings = System.Math.Max(0, x.Savings + x.Saved + x.Earned - x.OutsideExpected);
                 x.Earned = 0;
             }
+            Business.BazaarRules.Orders(sim); // a family that has saved enough orders its furniture (ADR 0302)
             if (s.Family != null) // the founder's family: health follows his food plan (spec 035 §3.4)
             {
                 s.Family.FoodMet = FamilyRules.FoodMet(sim);

@@ -224,6 +224,7 @@ namespace Sim.Core.People
                 }
             }
             HouseholdRules.SetBudget(sim, x);
+            Business.BazaarRules.MovedIn(sim, x);
             sim.Emit(new FamilyMovedIn(t, x.Id, x.HomeId, x.Members.Count, husband.Name, 0));
             Progress.EraRules.OnTown(sim); // a household moved in: the Village's gate (spec 018 §3.6)
         }
@@ -288,6 +289,7 @@ namespace Sim.Core.People
             Marry(me, spouse);
             Children(sim, x, me.Female ? spouse : me, me.Female ? me : spouse, Between(sim, me.Id, ChildrenKey, ForAnswer, 0, 2), village);
             HouseholdRules.SetBudget(sim, x); // nothing sent home now: his family is here (§3.13)
+            Business.BazaarRules.MovedIn(sim, x);
             s.NextFamilyAt = 0;
             sim.Emit(new FamilyMovedIn(t, x.Id, houseId, x.Members.Count, me.Name, handId));
             return Commands.CommandResult.Ok;
