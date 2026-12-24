@@ -13,8 +13,8 @@
   "startStars": 2.5,
   "reputation": { "served": 2, "standard": 1, "good": 1.5, "value": 1, "valueGoneAbove": 0.30, "step": 0.1, "forgivenShutDays": 1 },
   "kinds": {
-    "tailor": { "piecesPerPerson": 0.004, "elasticity": 1.0, "reference": 180, "share": 0.2, "cloth": "cloth", "metres": 3 },
-    "carpenter": { "piecesPerPerson": 0.001, "elasticity": 1.0, "reference": 1900, "share": 0.03, "timber": 1, "moveInSeasons": 4 },
+    "tailor": { "piecesPerPerson": 0.0083, "elasticity": 1.0, "reference": 180, "share": 0.2, "cloth": "cloth", "metres": 3 },
+    "carpenter": { "piecesPerPerson": 0.0015, "elasticity": 1.0, "reference": 1900, "share": 0.03, "timber": 1, "moveInSeasons": 4 },
     "veg":    { "kgPerPerson": 0.20,  "adultShare": 1.0, "elasticity": 0.5 },
     "chai":   { "cupsPerPerson": 0.4, "adultShare": 0.7, "elasticity": 0.8, "reference": 12, "snackShare": 0.5 },
     "sweets": { "kgPerPerson": 0.015, "adultShare": 1.0, "elasticity": 1.2, "references": { "rasgulla": 300, "atta_laddoo": 360 } },

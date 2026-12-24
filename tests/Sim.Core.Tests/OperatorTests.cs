@@ -22,7 +22,7 @@ namespace Sim.Core.Tests
         private static long Now(Simulation sim) { return sim.State.Clock.SimTime; }
 
         /// <summary>A Village farm at the start of a season with a bought tractor nobody works yet.</summary>
-        private static Simulation Farm()
+        internal static Simulation Farm()
         {
             Simulation sim = EquipmentTests.WithSheds();
             EquipmentTests.Era(sim, "village");
@@ -32,12 +32,12 @@ namespace Sim.Core.Tests
             return sim;
         }
 
-        private static void Drive(Simulation sim, string id = "tractor") { Ok(sim, new SetMachineOperator(Now(sim), Of(sim, id).Id, OperatorKind.Founder)); }
+        internal static void Drive(Simulation sim, string id = "tractor") { Ok(sim, new SetMachineOperator(Now(sim), Of(sim, id).Id, OperatorKind.Founder)); }
 
-        private static void Give(Simulation sim, Hand h, string id = "tractor") { Ok(sim, new SetMachineOperator(Now(sim), Of(sim, id).Id, OperatorKind.Hand, h.Id)); }
+        internal static void Give(Simulation sim, Hand h, string id = "tractor") { Ok(sim, new SetMachineOperator(Now(sim), Of(sim, id).Id, OperatorKind.Hand, h.Id)); }
 
         /// <summary>Sows radish on <paramref name="n"/> of your fields, from the machine's first.</summary>
-        private static void Sown(Simulation sim, int n)
+        internal static void Sown(Simulation sim, int n)
         {
             foreach (int t in EquipmentRules.Fields(sim).Where(t => sim.State.Farm.Crops.All(c => c.TileId != t)).Take(n).ToList())
                 Ok(sim, new Sow(Now(sim), t, "radish", SeedSource.Certified, "none"));
@@ -45,7 +45,7 @@ namespace Sim.Core.Tests
 
         private static Fixed Taken(Simulation sim, string id) { return OperatorRules.Hours(sim, Of(sim, id), EquipmentRules.Cover(sim)); }
 
-        private static Applicant Hire(Simulation sim, string id)
+        internal static Applicant Hire(Simulation sim, string id)
         {
             long place = OperatorRules.Place(Kind(sim, id));
             Ok(sim, new PostJob(Now(sim), place, false));
