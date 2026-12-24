@@ -20,7 +20,7 @@ namespace Tools.Balancer
     /// <item><c>economy [years] [seed]</c>: the seasonal farm cash-flow model (US-013), 15 years by default.</item>
     /// <item><c>gate [seeds]</c>: the Phase 0 gate checks (US-015, US-016, ADR 0034 §7), 1,000 seeds by default.</item>
     /// <item><c>shops [seeds] [seasons]</c>: the shops' bots (spec 017 §9).</item>
-    /// <item><c>playtest-save [seed] [path] [commit] [hamlet|village|town]</c>: the playtest town (US-237, US-249): the Village bot to the close after its third household (the Phase 2 town) or after the Village unlock (the Phase 3 town), written as a save.</item>
+    /// <item><c>playtest-save [seed] [path] [commit] [hamlet|village|town]</c>: the playtest town (US-237, US-249): the Village bot to the close after its third household (the Phase 2 town) or after the Village unlock (the Phase 3 town), or the Town bot to about day 228, short of the Town (US-332), written as a save.</item>
     /// <item><c>bakery [seeds] [pav kg a person a day]</c>: the bakery's bots (spec 016 §9, US-119), with the shops' pav amount tried.</item>
     /// </list>
     /// Usage: dotnet run --project tools/Tools.Balancer -- [mode] [years] [seed]

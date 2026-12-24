@@ -19,6 +19,9 @@ namespace Sim.Core.Tests
     {
         private const int Town4aCommands = 44;
 
+        /// <summary>Commands the random sequences don't reach a state for. MoveShop only spends; the others move none of your money.</summary>
+        private static readonly string[] NotReached = { "AnswerScholarPost", "FileMotion", "LetToSell", "MoveShop", "RenewShopLease", "SeeCount" };
+
         private static T AnyOf<T>(int pick) where T : struct, Enum
         {
             T[] all = (T[])Enum.GetValues(typeof(T));
@@ -102,6 +105,23 @@ namespace Sim.Core.Tests
             }
         }
 
+        /// <summary>4A's new forms of older commands: a work borrowed, bonded or tendered, a road tendered, a sized business founded.</summary>
+        private static Command Town4aVariant(Simulation sim, long t, ulong r)
+        {
+            int Pick(int k, int n) { return n <= 0 ? 0 : (int)Rng.Below(Rng.Next(r, (RngStream)(1010 + k), 0, 0), (ulong)n); }
+            var works = sim.Config.Game.Treasury.Works;
+            var types = sim.Config.Game.Businesses.Types;
+            long money = (Pick(1, 200) + 1) * 1000 * Money.Coin;
+            switch (Pick(0, 3))
+            {
+                case 0: return new CommissionWorks(t, works[Pick(2, works.Count)].Id, borrow: Pick(3, 2) == 0 ? money : 0, bond: Pick(4, 2) == 0, seasons: 8, lots: Pick(5, 3), tender: Pick(6, 2) == 0 ? 85 : 0);
+                case 1: return new PaveRoad(t, Pick(2, 6), Pick(3, 2) == 0, 0, 85);
+                default:
+                    var mine = sim.State.Land.Tiles.Where(x => sim.State.Land.Parcels[x.ParcelId].Owned).Select(x => x.Id).ToList();
+                    return new FoundBusiness(t, types[Pick(2, types.Count)].Id, mine.Count == 0 ? 0 : mine[Pick(3, mine.Count)], money, Pick(4, 2) == 0, size: Pick(5, 3));
+            }
+        }
+
         /// <summary>Towns the Town bot doesn't reach: a bond with lots, a shop-house with a stall, the bus company and food plant, and graduates waiting on a scholarship.</summary>
         private static Simulation[] Town4aKitTowns()
         {
@@ -144,7 +164,7 @@ namespace Sim.Core.Tests
             return new[] { bond, shop, works, scholars, holding, hotel, trucks, machines, firm, flats, out_, council, scandal };
         }
 
-        // ADR 0226 §15 A7: from the Town bot's town, 20 sequences of 200 random 4A commands at one instant: net worth never rises by more than a coin a command
+        // ADR 0226 §15 A7: from the Town bot's town, 20 long sequences of random commands at one instant: net worth never rises by more than a coin a command
         // accepted (rounding), and every ledger still reconciles. FTC_SEEDS towns (default 3). The accepted commands are tallied, so a command never reached shows.
         [Test, Category("Balance")]
         public void Town4aZeroTime()
@@ -165,14 +185,17 @@ namespace Sim.Core.Tests
                     long before = Reporting.NetWorth(sim).Total;
                     int accepted = 0;
                     var ran = new System.Collections.Generic.List<string>();
-                    for (int c = 0; c < 200; c++)
+                    for (int c = 0; c < 600; c++)
                     {
-                        Command cmd = Town4aCommand(sim, t, Rng.Next(seed, (RngStream)976, (ulong)q, (ulong)c));
+                        ulong r = Rng.Next(seed, (RngStream)976, (ulong)q, (ulong)c);
+                        // Ten sequences of 4A's commands alone, then ten half mixed with what they could loop with: buying, selling, zoning, founding and the town's works (ADR 0226 §15 A7).
+                        bool town = sim.State.Treasury != null && sim.State.Businesses != null;
+                        Command cmd = q < 10 || !town || r % 2 == 0 ? Town4aCommand(sim, t, r / 2) : r % 8 == 1 ? Town4aVariant(sim, t, r / 8) : TownshipCommand(sim, t, r / 8);
                         long was = Reporting.NetWorth(sim).Total;
                         if (sim.Execute(cmd).Accepted) { accepted++; ran.Add(cmd.GetType().Name + " " + (Reporting.NetWorth(sim).Total - was)); tally.AddOrUpdate(cmd.GetType().Name, 1, (k, v) => v + 1); }
                     }
                     long gain = Reporting.NetWorth(sim).Total - before;
-                    if (gain > accepted) failures.Add("town " + seed + " sequence " + q + ": net worth +" + gain + " with " + string.Join(", ", ran));
+                    if (gain > accepted) failures.Add("town " + seed + " sequence " + q + ": net worth +" + gain + " with " + ran.Count + " accepted: " + string.Join(", ", ran.Where(x => !x.EndsWith(" 0")).Take(12)));
                 }
                 Assert.That(sim.State.Ledger.Reconcile(), Is.Null, "town " + seed);
                 foreach (Sim.Core.Business.Business b in sim.State.Businesses.Businesses) Assert.That(b.Ledger.Reconcile(), Is.Null, "town " + seed + " business " + b.Id);
@@ -180,10 +203,16 @@ namespace Sim.Core.Tests
             });
             TestContext.Out.WriteLine("ZEROTIME4A " + (states + kits.Length) + " towns; accepted by kind (" + tally.Count + " of " + Town4aCommands + "): "
                 + string.Join(", ", tally.OrderBy(k => k.Key, StringComparer.Ordinal).Select(k => k.Key + " " + k.Value)));
-            // The ten not reached move none of your money, or only spend it, and have their own tests: AnswerScholarPost, SponsorStudent, StopScholarship
-            // (ScholarshipOnlySpends), LeaveHolding and SetHoldingTarget (HoldingChurn), MoveShop, RenewShopLease, LetToSell, PayPlanShare, FileMotion.
-            Assert.That(tally.Count, Is.GreaterThanOrEqualTo(34), "the check really ran them");
             Assert.That(failures.OrderBy(f => f, StringComparer.Ordinal).ToList(), Is.Empty);
+            // Every one of the 44 is accepted somewhere, except those named here: each has its own test, and none pays you anything at the instant it is run.
+            string[] all = { "LetShop", "EndShopLease", "RenewShopLease", "MoveShop", "SetMachineOperator", "ClearMachineOperator", "EnlargeBusiness", "SetTruckRate", "SetBusFare", "SetBusRoads", "SetMillShare",
+                "SetBuyOnlyIfPays", "SetMustardGrain", "SetPlantLine", "SetPlantOwn", "HireGeneralManager", "DismissGeneralManager", "JoinHolding", "LeaveHolding", "SetHoldingTarget", "SetFeePreset", "SetMilkRound",
+                "WidenTownPlan", "NarrowTownPlan", "BuyEstatePlot", "LeaseEstatePlot", "EndEstateLease", "PaveRoad", "RepairRoad", "BuyTownBond", "SellTownBond", "SeeCount", "PayPlanShare", "FileMotion", "SeeScandal",
+                "PutRevision", "SponsorStudent", "DeclineScholarship", "StopScholarship", "AnswerScholarPost", "BuildToSell", "LetToSell", "SetHouseLayout", "GiftSecondarySchool" };
+            Assert.That(all.Length, Is.EqualTo(Town4aCommands));
+            string[] unreached = all.Where(n => !tally.ContainsKey(n)).OrderBy(n => n, StringComparer.Ordinal).ToArray();
+            TestContext.Out.WriteLine("ZEROTIME4A not reached: " + string.Join(", ", unreached));
+            Assert.That(unreached, Is.SubsetOf(NotReached), "a command dropped out of the check");
         }
 
         // ADR 0226 §15 A7: buy a field, widen the town plan onto it, sell it slowly, narrow the plan, buy it back: six rounds make no money over doing nothing.

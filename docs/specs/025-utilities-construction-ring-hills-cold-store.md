@@ -39,7 +39,7 @@ Each utility is a *work* the treasury commissions (spec 021 `CommissionWorks`, t
 | Ladder | Step | Cost | Reach | Capacity | Upkeep a season | Plot |
 | --- | --- | --- | --- | --- | --- | --- |
 | Water | Wells (a pond or a well: spec 024's water test, no cost) | 0 | 300 | the old rule | 0 | existing |
-| Water | **Water tower** | 1,50,000 | 400 (its own reach everywhere: coverage, sickness, builders and land value; the pond and wells stay 300) | 400 people | 3,000 | a village plot |
+| Water | **Water tower** | 1,50,000 | 1,500, ADR 0312; 400 before (its own reach everywhere: coverage, sickness, builders and land value; the pond and wells stay 300) | 400 people | 3,000 | a village plot |
 | Power | None | | | | | |
 | Power | **Diesel generator** | 90,000 | 600 | 300 people | 2,000 + fuel 8,000 | an edge plot |
 | Power | **Grid connection** (the district's line; your share) | 2,40,000 | the whole town | no limit | 1,500 | the highway side |

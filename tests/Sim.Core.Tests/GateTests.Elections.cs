@@ -11,14 +11,15 @@ using static Sim.Core.Tests.PeopleKit;
 namespace Sim.Core.Tests
 {
     /// <summary>
-    /// Elections on the bots (spec 041 §9, AC-13, ADR 0245 G15, ADR 0251): a competent bot played to the Township, forced to the Town with a rice and oil mill and a construction firm, promising every
+    /// Elections on the bots (spec 041 §9, AC-13, ADR 0245 G15, ADR 0251). The older two tests use a stand-in that promises every petition and is polled before any promise falls due, so they
+    /// check the vote's arithmetic, not whether a town can win; TownBotElections and TownBotFavourMyself play it (ADR 0311). A competent bot played to the Township, forced to the Town with a rice and oil mill and a construction firm, promising every
     /// petition, then judged at its first poll. Measured on many seeds; a competent town loses at most about 1 poll in 10. And a town that loses every poll still sees every plan work built.
     /// </summary>
     public partial class GateTests
     {
         private static int ElectionSeeds
         {
-            get { return int.TryParse(Environment.GetEnvironmentVariable("FTC_ELECTION_SEEDS"), out int n) && n > 0 ? n : 60; }
+            get { return int.TryParse(Environment.GetEnvironmentVariable("FTC_ELECTION_SEEDS") ?? Environment.GetEnvironmentVariable("FTC_SEEDS"), out int n) && n > 0 ? n : 60; }
         }
 
         private sealed class PollRead { public int Share, Approval, Jobs, JobsPercent, House, Business, Fee, Depts, Swing, Conflict, Favoured, Bought; public string Why; public long WorthGain, WorthEnd; public PollResult Result; public bool Reached, Polled; }
@@ -158,7 +159,7 @@ namespace Sim.Core.Tests
         {
             string env = Environment.GetEnvironmentVariable("FTC_SEEDS");
             int seeds = env == null ? 4 : int.Parse(env);
-            var runs = new (int Polls, int Lost, int Scandals, double Worth, double Score)[seeds * 2];
+            var runs = new (int Polls, int Lost, int Scandals, double Worth, double Score, int Widened, int Tendered)[seeds * 2];
             SimConfig config = LiveTownship();
             Runs.Each(seeds * 2, k =>
             {
@@ -166,7 +167,8 @@ namespace Sim.Core.Tests
                 int lost = 0, scandals = 0;
                 double score = 0;
                 Simulation last = null;
-                Economy.RunBot(config, new TownBot(false) { FavourSelf = k % 2 == 1 }, 146, (ulong)(k / 2 + 1), sim =>
+                var bot = new TownBot(false) { FavourSelf = k % 2 == 1 };
+                Economy.RunBot(config, bot, 146, (ulong)(k / 2 + 1), sim =>
                 {
                     last = sim;
                     PoliticsState p = sim.State.Township?.Politics;
@@ -175,16 +177,17 @@ namespace Sim.Core.Tests
                     scandals += sim.PendingEvents.Count(e => e is Sim.Core.Events.Scandal);
                     score = Math.Max(score, ConflictRules.Score(sim));
                 });
-                runs[k] = (seen.Count, lost, scandals, Sim.Core.Finance.Reporting.NetWorth(last).Total / (double)Coin, score);
+                runs[k] = (seen.Count, lost, scandals, Sim.Core.Finance.Reporting.NetWorth(last).Total / (double)Coin, score, bot.Widened, bot.Tendered);
             });
             var fair = runs.Where((r, k) => k % 2 == 0).ToList();
             var favour = runs.Where((r, k) => k % 2 == 1).ToList();
             double Mid(IEnumerable<double> v) { var l = v.OrderBy(x => x).ToList(); return l[l.Count / 2]; }
             double fairWorth = Mid(fair.Select(r => r.Worth)), favourWorth = Mid(favour.Select(r => r.Worth));
             TestContext.Out.WriteLine("FAVOURTOWN polls fair " + fair.Sum(r => r.Polls) + " lost " + fair.Sum(r => r.Lost) + ", favouring " + favour.Sum(r => r.Polls) + " lost " + favour.Sum(r => r.Lost)
-                + "; scandals " + fair.Sum(r => r.Scandals) + " / " + favour.Sum(r => r.Scandals) + "; highest score " + favour.Max(r => r.Score).ToString("0")
+                + "; widened " + favour.Sum(r => r.Widened) + ", tendered " + favour.Sum(r => r.Tendered) + "; scandals " + fair.Sum(r => r.Scandals) + " / " + favour.Sum(r => r.Scandals) + "; highest score " + favour.Max(r => r.Score).ToString("0")
                 + "; net worth median " + fairWorth.ToString("0") + " / " + favourWorth.ToString("0") + " (" + ((favourWorth / fairWorth - 1) * 100).ToString("0.0") + "%)");
-            Assert.That(favour.Max(r => r.Score), Is.GreaterThan(0), "it really favoured itself");
+            Assert.That(favour.All(r => r.Widened + r.Tendered > 0 && r.Score > 0), Is.True, "every run really favoured itself");
+            Assert.That(favour.Sum(r => r.Tendered), Is.GreaterThan(0), "and its firm won work");
             Assert.That(favour.Sum(r => r.Lost), Is.GreaterThanOrEqualTo(fair.Sum(r => r.Lost)), "favouring yourself loses at least as many polls");
             Assert.That(favourWorth, Is.LessThanOrEqualTo(fairWorth * 1.20), "at most 20% richer than a fair town");
         }

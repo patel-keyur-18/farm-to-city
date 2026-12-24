@@ -71,8 +71,12 @@ namespace Sim.Core.Tests
                 Assert.That(r.State.Credit.Foreclosures, Is.Zero);
                 Simulation sim = Simulation.FromState(config, r.State);
                 Assert.That(sim.State.Clock.SimTime / 86400, Is.InRange(224L, 232L));
+                // The checklist promises one goal left: residents, the school and the surplus are met; jobs are not.
+                var gate = sim.Config.Game.Town.Gate;
+                Assert.That(Sim.Core.Town.TownGateRules.Residents(sim), Is.GreaterThanOrEqualTo(gate.Population));
                 Assert.That(Sim.Core.Town.SecondarySchoolRules.IsOpen(sim), Is.True);
-                Assert.That(Sim.Core.Town.TownGateRules.JobsNow(sim), Is.InRange(20, 34), "jobs are the goal left for the player");
+                Assert.That(Sim.Core.Town.TownGateRules.State(sim).SurplusRun, Is.GreaterThanOrEqualTo(gate.SurplusCloses));
+                Assert.That(Sim.Core.Town.TownGateRules.JobsNow(sim), Is.InRange(20, gate.Jobs - 1), "jobs are the goal left for the player");
                 ulong before = sim.State.ComputeHash();
                 sim.AdvanceTo(sim.State.Clock.SimTime + 4 * 86400);
                 Assert.That(sim.State.ComputeHash(), Is.Not.EqualTo(before));

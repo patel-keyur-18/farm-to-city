@@ -131,7 +131,7 @@ namespace Sim.View.Tests
             LineVm total = cash.Lines.Single(l => l.Label == "Money in less money out");
             Assert.That(cash.Lines.First(l => l.IsHeader).Label, Is.EqualTo("The town's work · " + total.Value));
             Assert.That(total.Value, Is.EqualTo(ctx.Fmt.Coins(r.Closing - r.Opening)), "no works built: the work is all the cash that moved");
-            Assert.That(cash.Lines.Any(l => l.Label == "Of which gifts from you"), Is.True);
+            Assert.That(cash.Lines.Any(l => l.Label == "Of which gifts and charges from you"), Is.True);
             // Itemised: the start-up grant's Why? lists the one movement behind it, once (the close's sweep to the fund balance isn't one).
             LineVm grant = inOut.Lines.First(l => l.Label == "District start-up grant");
             WhyVm gw = WhyView.Build(ctx, grant.WhyKey, grant.WhyId);

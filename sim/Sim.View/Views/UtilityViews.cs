@@ -394,7 +394,8 @@ namespace Sim.View.Views
                 var vm0 = New(ctx, "why.utility.ladder." + id + ".title", s.Get("utility.ladder." + id));
                 Row(vm0, ctx, "why.utility.condition", Pct(ctx, UtilityRules.Condition(sim)));
                 Row(vm0, ctx, "why.utility.floor", Pct(ctx, d.MinCondition));
-                Text(vm0, ctx, "why.utility.ladder." + id + ".text");
+                UtilityDef rung = UtilityRules.Def(sim, id == 0 ? UtilityDef.Tower : id == 1 ? UtilityDef.Generator : id == 2 ? UtilityDef.Drains : UtilityDef.Collection);
+                Text(vm0, ctx, "why.utility.ladder." + id + ".text", "reach", ctx.Fmt.Integer(rung.Reach), "cap", ctx.Fmt.Integer(rung.Capacity)); // read from content, never typed into the words
                 return vm0;
             }
             WhyVm vm;

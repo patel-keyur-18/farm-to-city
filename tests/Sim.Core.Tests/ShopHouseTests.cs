@@ -104,6 +104,24 @@ namespace Sim.Core.Tests
             Assert.That(received - sim.State.Ledger.Balance(Account.RentReceived), Is.GreaterThanOrEqualTo(h.ShopRent), "the season's rent came in");
         }
 
+        // Spec 037 §3.6: a let shop's lease is renewed only in its last season, at the rent kept or the market's.
+        [Test]
+        public void Renew()
+        {
+            Simulation sim = Town();
+            Building h = ShopHouse(sim);
+            Ok(sim, new LetShop(Now(sim), h.Id));
+            for (int i = 0; i < 12 && !ShopHouseRules.IsLet(h); i++) sim.AdvanceTo(TreasuryTests.NextClose(sim) + Hour);
+            Assert.That(sim.Execute(new RenewShopLease(Now(sim), h.Id, LeaseChoice.Keep)).Reason, Is.EqualTo(RejectReason.LeaseNotDue));
+            for (int i = 0; i < 12 && !ShopHouseRules.InLastSeason(sim, h); i++) sim.AdvanceTo(TreasuryTests.NextClose(sim) + Hour);
+            long rent = h.ShopRent, cash = sim.State.Ledger.Cash, worth = Reporting.NetWorth(sim).Total;
+            Ok(sim, new RenewShopLease(Now(sim), h.Id, LeaseChoice.Keep));
+            Assert.That(sim.State.Ledger.Cash, Is.EqualTo(cash), "renewing moves no money");
+            Assert.That(Reporting.NetWorth(sim).Total, Is.EqualTo(worth));
+            sim.AdvanceTo(TreasuryTests.NextClose(sim) + Hour);
+            Assert.That(h.ShopRent, Is.LessThanOrEqualTo(rent), "kept, or lower if the market fell");
+        }
+
         // ADR 0289: three bills of a third each, the shop's too.
         [Test]
         public void ThreeTaxBills()

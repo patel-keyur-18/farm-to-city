@@ -9,8 +9,8 @@ namespace Sim.Core.Tests
 {
     public partial class GateTests
     {
-        // ADR 0306 and 0308: no archetype bot owns a machine, so the operator rules are scripted here. The competent bot buys a tractor once it can spare twice its
-        // price and hires its driver, over 40 seasons: the books stay exact, the machine is driven, and owning it makes the town no more than 20% richer
+        // ADR 0306 and 0308: no archetype bot owns a machine, so the operator rules are scripted here. The competent bot buys a tractor once it has 10,00,000 coins (it costs
+        // 6,00,000), hires its driver and lets it work for neighbours after your fields (ADR 0299), over 40 seasons: the books stay exact, the machine is driven, and owning it makes the town no more than 20% richer
         // (FTC_SEEDS, default 4).
         [Test, Category("Balance")]
         public void MachineOwnerWithADriver()
@@ -36,7 +36,7 @@ namespace Sim.Core.Tests
                         return;
                     }
                     int kind = sim.Config.Game.Equipment.IndexOf("tractor");
-                    if (OperatorRules.HiredFor(sim, kind) != null) { driven[k / 2]++; return; } // days with a driver on the wage bill
+                    if (OperatorRules.HiredFor(sim, kind) != null) { driven[k / 2]++; if (!m.HireOut) sim.Execute(new SetHireOut(t, m.Id, true)); return; } // days with a driver on the wage bill
                     long place = OperatorRules.Place(kind);
                     var a = sim.State.People.ApplicantsFor(place).FirstOrDefault();
                     if (a != null) sim.Execute(new OfferContract(t, a.Id));
@@ -48,7 +48,7 @@ namespace Sim.Core.Tests
             for (int i = 0; i < seeds; i++)
             {
                 TestContext.Out.WriteLine("MACHINE seed " + (i + 1) + ": net worth " + worth[i * 2] / Money.Coin + " without, " + worth[i * 2 + 1] / Money.Coin + " with a tractor; days with a driver " + driven[i]);
-                Assert.That(driven[i], Is.GreaterThan(0), "seed " + (i + 1) + ": a driver was hired and stayed");
+                Assert.That(driven[i], Is.GreaterThanOrEqualTo(12), "seed " + (i + 1) + ": a driver was on the wage bill for at least three seasons");
                 Assert.That(worth[i * 2 + 1], Is.LessThanOrEqualTo(worth[i * 2] * 12 / 10), "seed " + (i + 1) + ": no more than 20% richer");
             }
         }

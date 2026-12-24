@@ -129,7 +129,7 @@ namespace Sim.View.Tests
             Assert.That(vm.Lines.Any(l => l.IsHeader && l.Label.Contains("waiting")), Is.True);
             Assert.That(row.Action.Opens, Is.EqualTo(new SheetRequest(TownLifeSheet.PromiseKind, p.Id)), "Promise opens the choice");
             Assert.That(row.Also.Enabled, Is.True);
-            Assert.That(row.Note, Does.EndWith("Unanswered, it costs 2 approval."), "Preview 60: the row says what leaving it costs");
+            Assert.That(row.Note, Does.EndWith("Unanswered after 2 closes, it costs 2 approval."), "Preview 60: the row says what leaving it costs");
 
             // The choice sheet: one Promise button for each of 1, 2 and 4 closes.
             SheetVm promise = TownLifeSheet.Promise(ctx, p.Id);

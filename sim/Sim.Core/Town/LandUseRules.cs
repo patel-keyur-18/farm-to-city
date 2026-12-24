@@ -299,7 +299,7 @@ namespace Sim.Core.Town
             {
                 sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.bettermentCharge", "parcel:" + parcelId, new Posting(Account.Land, charge), new Posting(Account.Cash, -charge));
                 p.CostBasis += charge;
-                TreasuryRules.CollectFee(sim, "landUse", charge, Account.LandUseFees);
+                TreasuryRules.CollectFee(sim, "betterment", charge, Account.GiftsFromFounder); // yours, like a gift: never regular income, so it buys no surplus
             }
             sim.Emit(new TownPlanChanged(sim.State.Clock.SimTime, parcelId, true, share));
             return RejectReason.None;

@@ -50,8 +50,8 @@
 | S47 | 3–9 Feb 2027 | 4A | The hardware store (US-316); the private clinic (US-317); river floods, the embankment and recession (US-318); the hotel and tourism (US-319); the dairy farm and the third shed (US-320). | 23 | — | No |
 | S48 | 10–16 Feb 2027 | 4A | The holding (US-321); scholarships (US-322); the founder's bungalow (US-323); shop-houses (US-324); farmland that pays (US-325). | 26 | — | Yes |
 | S49 | 17–23 Feb 2027 | 4A | Who works the plough and the tractor (US-326); the yard sheet and polish (US-327); the tailor and the carpenter (US-329, Could); recycling (US-330, Could). | 16 | — | No (moved to S50) |
-| S50 | 24 Feb – 2 Mar 2027 | 4A | The 4A exploit checks and balance (US-331); the Town playtest town and the Release build (US-332); the Coulds (cut, ADR 0308): tractor hire and own cold store (US-333), sharecropping and breed improvement (US-334), pensions and strikes (US-335). | 23 | — | Yes: Release (the playtest) |
-| S51–S54 | 3–30 Mar 2027 (4 weeks) | 4A | The Town playtest from a town at about day 245, tuning and the Town gate decision (US-336, US-337). | 6 + fixes | 4B's, if the gate allows | Fixes only |
+| S50 | 24 Feb – 2 Mar 2027 | 4A | The 4A exploit checks and balance (US-331); the Town playtest town and the Release build (US-332); the Coulds (cut, ADR 0308): tractor hire and own cold store (US-333), sharecropping and breed improvement (US-334), pensions and strikes (US-335). | 8 | — | Yes: Release (the playtest) |
+| S51–S54 | 3–30 Mar 2027 (4 weeks) | 4A | The Town playtest from a town at about day 228, tuning and the Town gate decision (US-336, US-337). | 6 + fixes | 4B's, if the gate allows | Fixes only |
 
 ## Sprint 0 · 19–25 Oct 2026 · Phase 0
 
@@ -1723,7 +1723,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 - **Status:** To do
 - **Branch:** `sprint/51-…`, made fresh from `main` after the previous sprint's pull request is merged
-- **Goal:** The Town playtest from a town at about day 245, tuning and the Town gate decision (US-336, US-337).
+- **Goal:** The Town playtest from a town at about day 228, tuning and the Town gate decision (US-336, US-337).
 - **Points:** 6 + fixes
 - **Specs for the owner to review:** 4B's, if the gate allows
 - **Device build:** Fixes only

@@ -19,4 +19,4 @@ A. Watchman's post 700 to 1,000 m, playground 600 to 1,000 m, water tower 400 to
 
 ## Consequences
 
-More homes gain what these buildings give (safety, leisure, clean water and the land value that follows), so the pace and election checks were run again.
+More homes gain what these buildings give (safety, leisure, clean water and the land value that follows), so the pace and election checks were run again. The tower's reach also halves fire damage over that wider area (spec 027) and spreads the water part of land value, which feeds your share of a work's benefit (the conflict score); ADR 0130 §5's 400 m is amended too.

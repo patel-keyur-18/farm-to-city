@@ -115,7 +115,7 @@ Both are ★ majors in the same draw (weight 4 against 10), under the four mercy
 
 **Fire.**
 - **Gate:** you own at least one building. **Which:** seeded among your buildings (family houses, huts, the shed, the godown, business buildings, solar panels), weighted by book value. Civic buildings are the treasury's and are never picked.
-- **Damage:** **35% of the building's book value**; ×0.5 if the **water tower** reaches it (400 m); ×0.5 if you took the prepare choice. There is no fire station until the Town.
+- **Damage:** **35% of the building's book value**; ×0.5 if the **water tower** reaches it (1,500 m since ADR 0312); ×0.5 if you took the prepare choice. There is no fire station until the Town.
 - **Downtime:** a business building shuts for **2 days**; a house, hut or shed has none.
 - **Warning choices:** **Do nothing** · *Clear dry straw, keep buckets ready* (800: halves the damage).
 - **When it strikes**, a second card: **Repair at once** (the bill, back in 2 days) or **Repair slowly** (half the bill, 6 days out). If you cannot pay the bill the first is greyed with a reason. **Unanswered for 24 hours the card takes *Repair slowly* (owner, 2026-11-20, Preview 12 question 2)**, paying what cash allows if even half is short.

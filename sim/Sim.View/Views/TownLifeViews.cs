@@ -99,7 +99,10 @@ namespace Sim.View.Views
                 var line = new LineVm(Text(ctx, p), null, "lifePetition", id);
                 if (p.Status == PetitionStatus.Open)
                 {
-                    line.Note = s.Get("petition.raised", "n", s.Plural("petition.families", p.Households), "cost", ctx.Fmt.Integer(-PetitionRules.Def(ctx.Sim).Ignored));
+                    PetitionDef rules = PetitionRules.Def(ctx.Sim);
+                    // Under a rival chair petitions neither add nor take (spec 041 §3.5): no cost to name.
+                    line.Note = ElectionRules.InOpposition(ctx.Sim) ? s.Get("petition.raisedQuiet", "n", s.Plural("petition.families", p.Households))
+                        : s.Get("petition.raised", "n", s.Plural("petition.families", p.Households), "closes", ctx.Fmt.Integer(rules.IgnoredAfter), "cost", ctx.Fmt.Integer(-rules.Ignored));
                     if (p.Protest) { line.Note = CouncilSheet.ProtestNote(ctx, p); line.NoteTone = Tone.Warn; } // spec 041 §3.10: ignored under a hostile council
                     line.Action = ActionVm.Open("promise:" + id, s.Get("petition.promise"), new SheetRequest(PromiseKind, id));
                     line.Also = ActionVm.Checked(ctx, "decline:" + id, s.Get("petition.decline"), null, ActionKind.Secondary, at => new AnswerPetition(at, id, 0));
@@ -152,7 +155,9 @@ namespace Sim.View.Views
             var yours = TownLifeRules.Yours(sim);
             var asking = yours.FindAll(x => PetitionRules.Needs(sim, d, topic, x));
             if (asking.Count < PetitionRules.Needed(sim, d, yours.Count)) return null; // too few now: it ends by itself at the close
-            if (water ? UtilityRules.Built(sim, UtilityDef.Tower) : CivicRules.Staffed(sim, civic)) return ctx.Strings.Get("petition.reach.stands");
+            if (water ? UtilityRules.Built(sim, UtilityDef.Tower) : CivicRules.Staffed(sim, civic))
+                // Standing but underfunded serves nobody, near or far: say so instead of "outside its reach".
+                return ctx.Strings.Get((water ? UtilityRules.Working(sim, UtilityDef.Tower) : CivicRules.Condition(sim) > Sim.Core.Maths.Fixed.Zero) ? "petition.reach.stands" : "petition.reach.idle");
             int near = 0;
             foreach (var x in asking)
             {

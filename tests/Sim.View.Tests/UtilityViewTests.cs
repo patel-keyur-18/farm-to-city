@@ -51,6 +51,16 @@ namespace Sim.View.Tests
         }
 
         // Before the Township the plot says why the button is grey.
+        // Review finding: the rung texts read their reaches from content (ADR 0312 changed the tower's).
+        [Test]
+        public void LadderTextsReadContent()
+        {
+            Simulation sim = Situations.TownshipBuilt();
+            ViewContext ctx = ViewKit2.Context(sim);
+            var water = WhyView.Build(ctx, "utilityTown", 0);
+            Assert.That(water.Rows.Last().Label, Does.EndWith("A water tower reaches 1,500 metres and serves up to 400 people."));
+        }
+
         [Test]
         public void Locked()
         {

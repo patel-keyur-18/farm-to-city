@@ -221,6 +221,8 @@ namespace Sim.View.Views
                 vm.Warning = s.Get(yours ? "confirm.WidenTownPlan.yours" : "confirm.WidenTownPlan.theirs");
                 if (yours && Sim.Core.Town.ConflictRules.Counts(sim)) ConflictSheet.CardPoints(ctx, vm, ElectionRulesWiden(sim)); // +20 on your own parcel
             }
+            if (c is NarrowTownPlan zoned && sim.State.Land.Parcels[sim.Config.Game.Map.IndexOfParcel(zoned.ParcelId)].Zone != (int)Sim.Core.Town.Zone.Agricultural)
+                vm.Warning += " " + s.Get("confirm.NarrowTownPlan.zoned"); // taking it out turns it back into farmland
             if (c is UpgradeHome && Sim.Core.Farm.HomeRules.Next(sim) is HomeStepDef big && big.IsProject && Sim.Core.Town.ConstructionRules.Def(sim).Kind(big.Project).Direct) // Preview 52
                 vm.Warning = BuildingSheet.Timing(ctx, after, true) + HomeView.EarnsNothing(ctx, "home.earnsNothingCard", -vm.CashChange);
             if (c is SetHouseLayout sl) vm.Warning = FlatViews.ConvertWarning(ctx, sl);
@@ -451,9 +453,9 @@ namespace Sim.View.Views
             vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.cashAfter"), ctx.Fmt.Coins(after.State.Ledger.Cash), total: true));
         }
 
-        /// <summary>Widening the town plan (spec 036 §3.3): free to the town; your own gain is shown when the land is yours.</summary>
         private static int ElectionRulesWiden(Simulation sim) { return Sim.Core.Town.ElectionRules.Def(sim)?.WidenPoints ?? 0; }
 
+        /// <summary>Widening the town plan (spec 036 §3.3): free to the town; on your own land, the betterment charge equal to the rise (ADR 0310).</summary>
         private static void Widening(ViewContext ctx, ConfirmCardVm vm, WidenTownPlan c)
         {
             var s = ctx.Strings;

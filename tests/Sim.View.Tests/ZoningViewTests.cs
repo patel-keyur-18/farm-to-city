@@ -93,6 +93,11 @@ namespace Sim.View.Tests
             Assert.That(takeOut.SafeLabel, Is.EqualTo("Keep it"));
             Assert.That(takeOut.GoLabel, Is.EqualTo("Hold to take it out"));
             Assert.That(takeOut.Warning, Is.EqualTo("Any charge you paid is not refunded. Putting it back costs you the rise again."));
+
+            // A field with a town use loses it too: the card says so.
+            Ok(sim, new ZoneParcel(sim.State.Clock.SimTime, id));
+            ConfirmCardVm zoned = ConfirmCards.For(ctx, new NarrowTownPlan(sim.State.Clock.SimTime, id));
+            Assert.That(zoned.Warning, Does.EndWith("It becomes farmland again: choosing a use later costs the fee again."));
         }
 
         // The Change use sheet (a row a use, nothing at the bottom), the fee card, the Homes sheet with the families waiting, and taking it back.
