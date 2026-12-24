@@ -1,6 +1,6 @@
 # 0305. The recycling yard as built
 
-- Status: Proposed (for the owner's review)
+- Status: Accepted (owner, 2026-12-24)
 - Date: 2026-12-24
 - Deciders: Keyur Patel
 - Related: ADR 0304; spec 042 §3.5; US-330; Preview 58

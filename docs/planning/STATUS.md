@@ -435,7 +435,7 @@
 
 ## Next up
 
-**US-330 (recycling) is built and waits for the owner's review** (2026-12-24, ADRs 0304, 0305; Preview 58; save schema 40 as before). Editor checked by scripted touch; layout clean at 80, 100 and 125% (123 sheets); no render metric grew over 10%. Tests: Sim.View 746/746, Game.Services 9/9, Sim.Core all but `SchemaHasFixture` (fixtures at the sprint's end). Next: the sprint's end (balance on 200 seeds, schema 40 fixtures, the independent review, PR). Next ADR 0306, next preview 59.
+**US-330 (recycling) is done and approved** (2026-12-24, ADRs 0304, 0305; Preview 58; save schema 40 as before). Editor checked by scripted touch; layout clean at 80, 100 and 125% (123 sheets); no render metric grew over 10%. Tests: Sim.View 746/746, Game.Services 9/9, Sim.Core all but `SchemaHasFixture` (fixtures at the sprint's end). Next: the sprint's end (balance on 200 seeds, schema 40 fixtures, the independent review, PR). Next ADR 0306, next preview 59.
 Editor note: `DebugAdvance` takes only 3,600, 86,400, a season or 72 h; any other step is rejected, so cap every scripted loop and check the result (an uncapped one froze the Editor).
 
 **US-329 (the tailor and the carpenter) is done and approved** (2026-12-24, ADRs 0302, 0303; Preview 57; save schema 40). Balance not tuned (a hired shop loses money in a small town): sprint end. Next: US-330 (recycling) plan check. Next ADR 0304, next preview 58.
