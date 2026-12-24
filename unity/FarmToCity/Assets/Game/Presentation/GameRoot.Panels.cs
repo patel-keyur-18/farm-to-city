@@ -279,6 +279,7 @@ namespace Game.Presentation
                 Return(new SheetRequest("Tile", Sim.State.Land.Buildings.Find(x => x.Id == inHouse.House).TileId)); // opened in your shop-house: see it there
                 return;
             }
+            if (done is PickGarden && r.Kind == "Tile") return; // the yard's list stays: pick the next bed (US-327)
             // The shed sheet stays open: building, buying from neighbours on or off, the hand's animals order (spec 012 §7).
             if (r.Kind == "Tile" && Sim.Config.Game.Livestock != null && r.Id == Sim.Config.Game.Livestock.Livestock.ShedTile) return;
             if (r.Kind == "Tile" && Sim.State.Businesses != null && Sim.State.Businesses.Businesses.Exists(x => x.TileId == r.Id)) return; // a business's card stays: its worker, its settings

@@ -435,6 +435,8 @@
 
 ## Next up
 
+**US-327 (the yard sheet, the nudge, a greyed button's reason) is built and Editor-checked, and waits for the owner's review** (2026-12-24, ADR 0301; Preview 56; no save change). Next: US-329 (the tailor and the carpenter) plan check. Next ADR 0302, next preview 57.
+
 **US-326 (who works the plough and the tractor) is done and approved** (2026-12-24, ADR 0299, 0300; Preview 55; save schema 40, fixtures at the sprint's end, so `MigrationTests.SchemaHasFixture` fails until then). Left for the sprint's end: the schema 40 fixtures (T3) and the bots and balance (T6). Next: US-327. Next ADR 0301, next preview 56.
 
 **Sprint 49 (2026-12-24):** PR #62 is merged (`0ca6d752`). Order US-326, 327, 329, 330, no device build (owner). US-326's plan check in progress (spec 044, approved). Next ADR 0299, next preview 55, save schema 39.

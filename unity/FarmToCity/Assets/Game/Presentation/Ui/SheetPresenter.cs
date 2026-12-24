@@ -1444,7 +1444,7 @@ namespace Game.Presentation.Ui
                 title.style.whiteSpace = WhiteSpace.Normal;
                 title.style.unityTextAlign = TextAnchor.MiddleLeft; // a Button centres its text by default
                 words.Add(title);
-                string under = a.Enabled || a.DisabledReason == null ? a.Detail : a.DisabledReason;
+                string under = a.Enabled || a.DisabledReason == null ? a.Detail : NoOrphan(a.DisabledReason);
                 Label detail = null;
                 if (!string.IsNullOrEmpty(under))
                 {
@@ -1700,12 +1700,19 @@ namespace Game.Presentation.Ui
             col.Add(button);
             if (!a.Enabled && !string.IsNullOrEmpty(a.DisabledReason))
             {
-                Label why = UiKit.Text(a.DisabledReason, 27, UiKit.Warn, UiKit.Body);
+                Label why = UiKit.Text(NoOrphan(a.DisabledReason), 27, UiKit.Warn, UiKit.Body);
                 why.style.marginTop = 6;
                 why.style.maxWidth = 420;
                 col.Add(why);
             }
             return col;
+        }
+
+        /// <summary>A greyed button's reason, or the nudge, never leaves one word alone on its last line (US-327): its last two words stay together.</summary>
+        internal static string NoOrphan(string text)
+        {
+            int at = text == null ? -1 : text.LastIndexOf(' ');
+            return at < 0 ? text : text.Substring(0, at) + '\u00A0' + text.Substring(at + 1);
         }
 
         /// <summary>The open sheet's root element and the model it was built from, for the Editor's layout check (US-265, <c>Game.Editor.SheetLayoutCheck</c>).</summary>

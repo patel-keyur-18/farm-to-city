@@ -302,8 +302,58 @@ namespace Sim.View.Views
         private static SheetVm Yard(ViewContext ctx)
         {
             var vm = new SheetVm { Icon = HomeView.Picture(ctx.Sim), Title = ctx.Strings.Get("yard.title"), Subtitle = ctx.Strings.Get("yard.subtitle") }; // your home as it stands (US-290)
-            vm.Actions.Add(ActionVm.Open("store", ctx.Strings.Get("action.openStore"), new SheetRequest("Store", 0)));
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+
+            long used = Store.UsedGrams(sim), capacity = Store.CapacityGrams(sim);
+            var store = new LineVm(s.Get("yard.store"), s.Get("store.fill", "used", ctx.Fmt.Kg(used), "capacity", ctx.Fmt.Kg(capacity)), "store")
+                { Icon = "hut", Action = ActionVm.Open("store", s.Get("action.open"), new SheetRequest("Store", 0)) };
+            if (used >= capacity) { store.Note = s.Get("yard.storeFull"); store.NoteTone = Tone.Warn; }
+            vm.Lines.Add(store);
+
+            int pumped = IrrigationRules.Running(sim, 1) ? sim.State.Irrigation.PumpAcres.Count : 0;
+            int well = pumped > 0 ? sim.State.Irrigation.PumpAcres[0] : sim.Config.Game.Land.WellTiles[0];
+            vm.Lines.Add(new LineVm(s.Get("yard.well"), Watered(ctx), "yardWell")
+                { Icon = "well", Action = ActionVm.Open("well", s.Get("yard.seeField"), new SheetRequest("ShowTile", well)) });
+
+            foreach (GardenBed bed in sim.State.Farm.Beds) vm.Lines.Add(BedRow(ctx, bed));
             return vm;
+        }
+
+        /// <summary>"Waters 2 fields by bucket", or "Its pump waters 4 fields" while the pump runs.</summary>
+        internal static string Watered(ViewContext ctx)
+        {
+            Simulation sim = ctx.Sim;
+            if (IrrigationRules.Running(sim, 1) && sim.State.Irrigation.PumpAcres.Count > 0) return ctx.Strings.Plural("yard.wellPump", sim.State.Irrigation.PumpAcres.Count);
+            int n = 0;
+            foreach (int t in sim.Config.Game.Land.WellTiles)
+                if (sim.State.Land.Parcels[sim.State.Land.Tiles[t].ParcelId].Owned && !IrrigationRules.Pumped(sim, t)) n++;
+            return ctx.Strings.Plural("yard.wellBucket", n);
+        }
+
+        /// <summary>One bed on the yard's sheet: what it is doing and the one thing to do there (a ready bed is picked at once).</summary>
+        private static LineVm BedRow(ViewContext ctx, GardenBed bed)
+        {
+            var s = ctx.Strings;
+            var open = new SheetRequest("Bed", bed.Id);
+            string id = "bed:" + bed.Id, label = s.Get("yard.bed", "n", bed.Id.ToString());
+            if (bed.State == BedState.Empty)
+            {
+                bool rested = bed.RemainingGrams <= 0;
+                return new LineVm(label, s.Get(rested ? "yard.bedRested" : "yard.bedEmpty"), "gardenSeason", bed.Id)
+                    { Icon = "bed_empty", Action = ActionVm.Open(id, s.Get(rested ? "action.see" : "action.sow"), open) };
+            }
+            GardenCropDef crop = ctx.Sim.Config.Game.Farm.GardenCrops[bed.Crop];
+            string name = s.Get(crop.NameKey), picture = ctx.Sim.Config.Game.Market.Goods[crop.Good].Id;
+            if (bed.State == BedState.Growing)
+                return new LineVm(label, s.Get("yard.bedGrowing", "crop", name, "time", ctx.Fmt.Duration(System.Math.Max(0, bed.ReadyAt - ctx.Now))), "gardenSeason", bed.Id)
+                    { Icon = picture, Action = ActionVm.Open(id, s.Get("action.see"), open) };
+            long bedId = bed.Id, grams = System.Math.Min(crop.HarvestGrams, bed.RemainingGrams);
+            return new LineVm(label, s.Get("yard.bedReady", "crop", name), "gardenSeason", bed.Id)
+            {
+                Icon = picture,
+                Action = ActionVm.Checked(ctx, id, s.Get("yard.pick", "kg", ctx.Fmt.Kg(grams)), null, ActionKind.Primary, at => new PickGarden(at, bedId, Overflow.StoreOnly)),
+            };
         }
 
         /// <summary>The kitchen-garden bed sheet (spec 003 §3.13).</summary>

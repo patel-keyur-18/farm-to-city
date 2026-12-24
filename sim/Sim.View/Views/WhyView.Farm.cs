@@ -281,6 +281,20 @@ namespace Sim.View.Views
             return vm;
         }
 
+        /// <summary>What the well waters, and the bucket hours it takes from you today (spec 003 §3.8).</summary>
+        private static WhyVm YardWell(ViewContext ctx, long id)
+        {
+            Simulation sim = ctx.Sim;
+            Fixed hours = Fixed.Zero;
+            foreach (Crop c in sim.State.Farm.Crops)
+                if (c.State == CropState.Growing)
+                    hours += sim.State.Land.Tiles[c.TileId].WellLift.MulRatio(24, 1) * sim.Config.Game.Farm.Farm.BucketHoursPerMoisturePoint;
+            WhyVm vm = New(ctx, "why.yardWell.title", FieldSheets.Watered(ctx));
+            Row(vm, ctx, "why.yardWell.hours", Hours(ctx, hours));
+            vm.Footnote = ctx.Strings.Get("why.yardWell.lesson");
+            return vm;
+        }
+
         internal static string Hours(ViewContext ctx, Fixed h) { return ctx.Strings.Get("why.hoursADay", "n", ctx.Fmt.Decimal1(h)); }
 
         private static WhyVm Water(ViewContext ctx, long id)

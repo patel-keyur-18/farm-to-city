@@ -413,6 +413,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0298 | Sprint 48 balance and the independent review: the district tops a teacher's and nurse's family up to 30,000, the holding pays for big buyers only, 19 review findings fixed or flagged, the Township bot's foreclosure carried |
 | 0299 | US-326 plan check: the tractor's operator drives for neighbours too, after your fields; a hired operator you cannot pay leaves at that close |
 | 0300 | US-326 as built: diesel is paid with the naming, you drive before day labour, one "Who works it?" sheet, an offer card shows its cost and no longer gives the answer away, save schema 40 |
+| 0301 | US-327 as built: the yard sheet's store, well and bed rows each with one button, no word left alone in a greyed button's reason, the nudge wraps between the bottom buttons |
 
 ## Current status
 

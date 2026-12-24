@@ -12216,5 +12216,22 @@
   "season.due.operator.why": "A ploughman or driver is paid for the season ahead at each close. If you can't pay, they leave at once.",
   "ledger.operatorWage": "Ploughman's or driver's wages",
   "reject.NoOperator": "Nobody works it yet: name someone first.",
-  "reject.HandLapsed": "Their contract has lapsed."
+  "reject.HandLapsed": "Their contract has lapsed.",
+  "yard.store": "Your store",
+  "yard.storeFull": "No room: a harvest waits where it is.",
+  "yard.well": "The well",
+  "yard.seeField": "See field",
+  "yard.wellBucket.one": "Waters {n} field by bucket",
+  "yard.wellBucket.other": "Waters {n} fields by bucket",
+  "yard.wellPump.one": "Its pump waters {n} field",
+  "yard.wellPump.other": "Its pump waters {n} fields",
+  "yard.bed": "Bed {n}",
+  "yard.bedEmpty": "Empty",
+  "yard.bedRested": "Done for this season",
+  "yard.bedGrowing": "{crop} · ready in {time}",
+  "yard.bedReady": "{crop} · ready",
+  "yard.pick": "Pick {kg}",
+  "why.yardWell.title": "The well",
+  "why.yardWell.hours": "Carrying water takes you today",
+  "why.yardWell.lesson": "A bucket waters only the fields next to the well. A pump waters four, without your time."
 }

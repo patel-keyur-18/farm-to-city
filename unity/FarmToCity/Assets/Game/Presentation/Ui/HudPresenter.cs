@@ -388,6 +388,16 @@ namespace Game.Presentation.Ui
             _council.style.right = _hasBusinesses ? 708 : 538; // the next free slot after Businesses
         }
 
+        /// <summary>How wide something centred at the bottom can be without covering Collect all or a round button (US-327).</summary>
+        public float CentreRoom(VisualElement around)
+        {
+            float mid = around.worldBound.center.x, room = around.worldBound.width;
+            if (_collect != null && _collectHolder.resolvedStyle.display != DisplayStyle.None) room = Mathf.Min(room, 2f * (mid - _collect.worldBound.xMax));
+            foreach (VisualElement b in new[] { _layer.Q("Menu"), _people, _orders, _businesses })
+                if (b != null && b.resolvedStyle.display != DisplayStyle.None && b.worldBound.width > 0) room = Mathf.Min(room, 2f * (b.worldBound.xMin - mid));
+            return room - 24f;
+        }
+
         private static VisualElement RoundButton(float size, Sprite icon, float iconSize)
         {
             var b = new VisualElement();

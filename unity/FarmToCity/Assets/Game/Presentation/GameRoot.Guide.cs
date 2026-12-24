@@ -143,7 +143,9 @@ namespace Game.Presentation
             _nudgeVm = vm;
             if (fresh) { _nudgeLine = 0; _nudgeShownAt = Time.unscaledTime; }
             else if (vm.Lines.Count > 1 && Time.unscaledTime - _nudgeShownAt >= 6f) { _nudgeLine = (_nudgeLine + 1) % vm.Lines.Count; _nudgeShownAt = Time.unscaledTime; }
-            _nudgeText.text = vm.Lines[_nudgeLine];
+            _nudgeText.text = SheetPresenter.NoOrphan(vm.Lines[_nudgeLine]);
+            float room = _hud.CentreRoom(_safeRoot); // large text: it wraps between Collect all and the round buttons (US-327)
+            if (room > 0) _nudge.style.maxWidth = room;
             if (_nudge.style.display != DisplayStyle.Flex)
             {
                 _nudge.style.display = DisplayStyle.Flex;
@@ -162,7 +164,9 @@ namespace Game.Presentation
             UiKit.Border(_nudge, 3, UiKit.Gold);
             UiKit.Padding(_nudge, 12, 30);
             _nudgeText = UiKit.Text("", 32, UiKit.Ink, UiKit.BodyBold);
-            _nudgeText.style.whiteSpace = WhiteSpace.NoWrap;
+            _nudgeText.style.whiteSpace = WhiteSpace.Normal;
+            _nudgeText.style.unityTextAlign = TextAnchor.MiddleCenter;
+            _nudgeText.style.flexShrink = 1;
             _nudge.Add(_nudgeText);
             _nudge.RegisterCallback<ClickEvent>(_ => OnNudgeTap());
             _nudge.style.display = DisplayStyle.None;
