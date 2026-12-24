@@ -435,6 +435,8 @@
 
 ## Next up
 
+**US-326 (who works the plough and the tractor) is built and Editor-checked, and waits for the owner's review** (2026-12-24, ADR 0299, 0300; Preview 55; save schema 40, fixtures at the sprint's end, so `MigrationTests.SchemaHasFixture` fails until then). Left for the sprint's end: the schema 40 fixtures (T3) and the bots and balance (T6). Next: US-327. Next ADR 0301, next preview 56.
+
 **Sprint 49 (2026-12-24):** PR #62 is merged (`0ca6d752`). Order US-326, 327, 329, 330, no device build (owner). US-326's plan check in progress (spec 044, approved). Next ADR 0299, next preview 55, save schema 39.
 
 **Sprint 47 (2026-12-22, branch `sprint/47-hardware-clinic-floods-hotel-dairy`): US-316 (hardware store, steel) is done and approved (ADRs 0276, 0277; Preview 45; save schema 38, its fixtures written at the sprint's end; `MigrationTests.SchemaHasFixture` fails until then).** Order: 316, 318, 320, 317, 319. **US-318 (floods, the embankment, recession) done and approved (ADRs 0278, 0279; Preview 46; option B: a flood takes half a business's stock).** **US-320 (the dairy farm) done and approved (ADRs 0280, 0281; Preview 47; a shed holds 8, sizes 8/16/24; milk as the herd's; dung sold). **US-317 (the private clinic) done and approved (ADRs 0282, 0283; Preview 48; about half of visits go private at 200/300/450). Next: US-319 (hotel and tourism) plan check, the sprint's last story. Next ADR 0284, next preview 49.** Open for the balance pass: the store's quiet town earns about 2,000 a season (a festival day shuts it); TownshipBot seed 1's foreclosure.

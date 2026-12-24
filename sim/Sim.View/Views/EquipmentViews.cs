@@ -56,7 +56,9 @@ namespace Sim.View.Views
                 : m.Unpaid ? s.Get(m.Leased ? "equipment.unpaidLease" : "equipment.unpaid")
                 : d.IsTempo ? TempoSheet.State(ctx, m)
                 : d.Bullocks > 0 && EquipmentRules.Bullocks(sim) < d.Bullocks ? s.Get("equipment.noBullocks")
+                : !OperatorRules.Manned(sim, m) ? s.Get("equipment.idle")
                 : s.Plural("equipment.working", acres);
+            if (d.NeedsOperator) OperatorSheet.Row(ctx, vm, m, d);
             vm.Lines.Add(new LineVm(s.Get(m.Leased ? "equipment.leased" : "equipment.bought"), state, "machine", m.Kind) { Icon = Icon(d) });
             if (!m.Leased)
             {
@@ -98,15 +100,16 @@ namespace Sim.View.Views
                 return;
             }
             long id = m.Id;
-            bool on = m.HireOut, broken = EquipmentRules.Broken(sim, m);
+            bool on = m.HireOut, broken = EquipmentRules.Broken(sim, m), manned = OperatorRules.Manned(sim, m);
+            int today = on && !broken && !m.Unpaid ? OperatorRules.NeighbourAcres(sim, m, EquipmentRules.Cover(sim)) : 0;
             string state = !on ? s.Get("equipment.hireOutOff") : broken ? s.Get("equipment.hireOutResting") : m.Unpaid ? s.Get("equipment.hireOutIdle")
-                : !EquipmentRules.HasDriver(sim) ? s.Get("equipment.hireOutNoHand") : s.Get("equipment.hireOutOn", "acres", ctx.Fmt.Integer(d.CustomAcresPerDay));
+                : !manned ? s.Get("equipment.hireOutNoOne") : today == 0 ? s.Get("equipment.hireOutNoHours") : s.Get("equipment.hireOutOn", "acres", ctx.Fmt.Integer(today));
             string note = on && broken ? s.Get(m.RepairDue > 0 ? "equipment.hireOutWaitsRepair" : "equipment.hireOutBroken", "time", ctx.Fmt.Duration(m.BrokenUntil - ctx.Now))
                 : s.Get("equipment.hireOutNote", "acres", ctx.Fmt.Integer(d.CustomAcresPerDay), "fee", ctx.Fmt.Paise(EquipmentRules.HireFeePerAcre(sim, d)));
             long net = EquipmentRules.HireNetPerSeason(sim, m);
             vm.Lines.Add(new LineVm(s.Get("equipment.hireOut"), state, "hireFee", id)
             {
-                Icon = Icon(d), Note = note, NoteTone = on && (broken || m.Unpaid || !EquipmentRules.HasDriver(sim)) ? Tone.Warn : Tone.Plain,
+                Icon = Icon(d), Note = note, NoteTone = on && (broken || m.Unpaid || !manned) ? Tone.Warn : Tone.Plain,
                 Action = ActionVm.Checked(ctx, "hireOut:" + id, s.Get(on ? "equipment.hireOutStop" : "equipment.hireOutStart"), on || net <= 0 ? null : s.Get("equipment.hireOutAbout", "net", ctx.Fmt.Coins(net)),
                     ActionKind.Secondary, at => new SetHireOut(at, id, !on)),
             });
@@ -127,7 +130,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             string id = d.Id;
             var buttons = new List<ActionVm>();
-            long diesel = DieselNow(sim, k, d), price = EquipmentRules.Price(sim, d) + EquipmentRules.BullocksPrice(sim, d) + diesel;
+            long diesel = d.NeedsOperator ? 0 : DieselNow(sim, k, d), price = EquipmentRules.Price(sim, d) + EquipmentRules.BullocksPrice(sim, d) + diesel; // the diesel comes with the naming
             buttons.Add(Act(ctx, "buy:" + id, s.Get("equipment.buy"), d.Bullocks > 0 ? s.Get("equipment.withPair", "price", ctx.Fmt.Coins(price)) : ctx.Fmt.Coins(price), Icon(d), d,
                 at => new BuyMachine(at, id)));
             int bank = LandLoanSheet.Bank(sim);
@@ -146,11 +149,19 @@ namespace Sim.View.Views
             bool hired = EquipmentRules.Hired(sim, k);
             if (!d.IsTempo) buttons.Add(Act(ctx, "hire:" + id, s.Get(hired ? "equipment.hiredToday" : "equipment.hire"), s.Get("equipment.hireValue", "cost", ctx.Fmt.Coins(EquipmentRules.Hire(sim, d))),
                 Icon(d), d, at => new HireMachine(at, id)));
+            if (d.NeedsOperator) // buying or leasing asks who works it first (spec 044 §3.6)
+                for (int i = 0; i < buttons.Count; i++)
+                {
+                    ActionVm a = buttons[i];
+                    string mode = a.Id.StartsWith("buy:", System.StringComparison.Ordinal) ? "buy" : a.Id.StartsWith("lease:", System.StringComparison.Ordinal) ? "lease" : null;
+                    if (mode != null)
+                        buttons[i] = new ActionVm(a.Id, a.Label, a.Detail, ActionKind.Open, a.Enabled, a.DisabledReason, null, OperatorSheet.Request(k, mode)) { Icon = a.Icon };
+                }
             for (int i = 0; i < buttons.Count; i += 2) vm.Lines.Add(new LineVm(null, null) { Buttons = buttons.GetRange(i, System.Math.Min(2, buttons.Count - i)) }); // two a row: four were cramped
         }
 
-        /// <summary>The rest of this season's diesel a new machine of this kind would be charged now (0 for the ox plough).</summary>
-        internal static long DieselNow(Simulation sim, int kind, MachineDef d) { return Machines.DieselNow(sim, kind, d, new Machine { Kind = kind }); }
+        /// <summary>The rest of this season's diesel a new machine of this kind costs once someone works it (0 for the ox plough).</summary>
+        internal static long DieselNow(Simulation sim, int kind, MachineDef d) { return Machines.DieselNow(sim, kind, d, new Machine { Kind = kind, GraceUntil = long.MaxValue }); }
 
         /// <summary>A picture button checked against the sim, its refusal in words ("Comes once you're a Village", "Hired until midnight").</summary>
         private static ActionVm Act(ViewContext ctx, string id, string label, string detail, string icon, MachineDef d, System.Func<long, Command> make)
@@ -209,12 +220,12 @@ namespace Sim.View.Views
             {
                 int tm = term;
                 LoanPlanVm plan = BorrowSheet.Plan(sim, bank, loan, term);
+                ActionVm buy = ActionVm.Checked(ctx, "buyLoan:" + term, s.Get("equipment.buy"), ctx.Fmt.Coins(price - loan + (d.NeedsOperator ? 0 : diesel)), ActionKind.Primary,
+                    at => new BuyMachine(at, id, new Financing(l.Id, loan, tm)));
+                if (d.NeedsOperator)
+                    buy = new ActionVm(buy.Id, buy.Label, buy.Detail, ActionKind.Open, buy.Enabled, buy.DisabledReason, null, OperatorSheet.Request(kind, "loan:" + tm));
                 vm.Lines.Add(new LineVm(s.Plural("borrow.over", term), s.Get("borrow.termValue", "first", ctx.Fmt.Coins(plan.Payments[0]),
-                    "last", ctx.Fmt.Coins(plan.Payments[plan.Payments.Count - 1]), "interest", ctx.Fmt.Coins(plan.TotalInterest)), "borrow", bank * 1000 + term)
-                {
-                    Action = ActionVm.Checked(ctx, "buyLoan:" + term, s.Get("equipment.buy"), ctx.Fmt.Coins(price - loan + diesel), ActionKind.Primary,
-                        at => new BuyMachine(at, id, new Financing(l.Id, loan, tm))),
-                });
+                    "last", ctx.Fmt.Coins(plan.Payments[plan.Payments.Count - 1]), "interest", ctx.Fmt.Coins(plan.TotalInterest)), "borrow", bank * 1000 + term) { Action = buy });
             }
             return vm;
         }

@@ -93,7 +93,7 @@ namespace Sim.View.Views
         /// <summary>"Saying yes costs 2,780 coins now, from your cash" (or the business's).</summary>
         private static string PayNow(ViewContext ctx, HrEvent e, IStaff w)
         {
-            string from = w is Worker k ? ctx.Strings.Get("hr.fromBusiness", "business", BusinessWords.InSentence(ctx, BusinessRules.TypeOf(ctx.Sim, ctx.Sim.State.Businesses.Find(k.Place))))
+            string from = w is Worker k && k.Place > 0 ? ctx.Strings.Get("hr.fromBusiness", "business", BusinessWords.InSentence(ctx, BusinessRules.TypeOf(ctx.Sim, ctx.Sim.State.Businesses.Find(k.Place))))
                 : ctx.Strings.Get("hr.fromYou");
             return ctx.Strings.Get("hr.payNow", "amount", ctx.Fmt.Coins(HrRules.CostNow(ctx.Sim, e)), "from", from);
         }

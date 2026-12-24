@@ -99,6 +99,29 @@ namespace Sim.Core.Equipment
             return n;
         }
 
+        /// <summary>Your growing fields it would work if its operator had all the hours.</summary>
+        public static int AcresWanted(Simulation sim, Machine m, int[] cover)
+        {
+            int slots = Def(sim, m).Acres, n = 0;
+            foreach (int t in EquipmentRules.Fields(sim))
+            {
+                if (cover[t] >= 0 && cover[t] != m.Kind) continue; // another machine's
+                if (slots-- == 0) break;
+                if (sim.State.Farm.CropOn(t)?.State == CropState.Growing) n++;
+            }
+            return n;
+        }
+
+        /// <summary>The hours a day it saves on your growing fields under it.</summary>
+        public static Fixed SavedHours(Simulation sim, Machine m, int[] cover)
+        {
+            Fixed saved = Fixed.Zero;
+            foreach (Crop c in sim.State.Farm.Crops)
+                if (c.State == CropState.Growing && cover[c.TileId] == m.Kind)
+                    saved += sim.Config.Game.Farm.Crops[c.Def].LabourPerAcrePerDay * OrchardRules.CropShare(sim, c.TileId) * Def(sim, m).LabourCut;
+            return saved;
+        }
+
         /// <summary>The neighbours' acres it works a day (ADR 0137, ADR 0299): what its operator's hours left after your fields allow, to the cap.</summary>
         public static int NeighbourAcres(Simulation sim, Machine m, int[] cover)
         {
@@ -157,6 +180,17 @@ namespace Sim.Core.Equipment
             m.GraceUntil = 0;
             FarmSystem.Refresh(sim);
             sim.Emit(new MachineIdle(sim.State.Clock.SimTime, m.Id, Def(sim, m).Id, reason));
+        }
+
+        /// <summary>The diesel that naming someone on it now would buy (0 once paid this season).</summary>
+        public static long DieselDue(Simulation sim, Machine m)
+        {
+            if (m.FuelledSeason == Season(sim)) return 0;
+            long grace = m.GraceUntil;
+            m.GraceUntil = long.MaxValue; // counted as worked, then put back
+            long diesel = EquipmentRules.RestOfSeason(sim, EquipmentRules.Diesel(sim, Def(sim, m), EquipmentRules.Acres(sim, m.Kind)));
+            m.GraceUntil = grace;
+            return diesel;
         }
 
         /// <summary>The season's diesel, when naming someone is the first time it can work this season (a purchase with nobody named buys none).</summary>

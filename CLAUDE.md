@@ -411,6 +411,8 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0296 | US-322 plan check: scholarships for every family in the town; a teacher takes your tuition centre (+2 a season), an engineer your firm only, a doctor your clinic (+10 points of visits), a card when they return |
 | 0297 | US-322 as built: the scholarship card, *Your students*, the return card; a refresh no longer brings back a sheet that is closing |
 | 0298 | Sprint 48 balance and the independent review: the district tops a teacher's and nurse's family up to 30,000, the holding pays for big buyers only, 19 review findings fixed or flagged, the Township bot's foreclosure carried |
+| 0299 | US-326 plan check: the tractor's operator drives for neighbours too, after your fields; a hired operator you cannot pay leaves at that close |
+| 0300 | US-326 as built: diesel is paid with the naming, you drive before day labour, one "Who works it?" sheet, an offer card shows its cost and no longer gives the answer away, save schema 40 |
 
 ## Current status
 

@@ -43,7 +43,7 @@ namespace Sim.Core.Tests
                 Ok(sim, new Sow(Now(sim), t, "radish", SeedSource.Certified, "none"));
         }
 
-        private static Fixed Hours(Simulation sim, string id) { return OperatorRules.Hours(sim, Of(sim, id), EquipmentRules.Cover(sim)); }
+        private static Fixed Taken(Simulation sim, string id) { return OperatorRules.Hours(sim, Of(sim, id), EquipmentRules.Cover(sim)); }
 
         private static Applicant Hire(Simulation sim, string id)
         {
@@ -102,22 +102,22 @@ namespace Sim.Core.Tests
         }
 
         [Test]
-        public void Hours_AreTakenByTheAcre()
+        public void Hours()
         {
             Simulation sim = Farm();
             Drive(sim);
             Sown(sim, 4);
-            Near(Hours(sim, "tractor"), Fixed.FromInt(1));
+            Near(Taken(sim, "tractor"), Fixed.FromInt(1));
         }
 
         [Test]
-        public void FounderDrives_AndHisFieldHoursFall()
+        public void FounderDrives()
         {
             Simulation sim = Farm();
             Fixed before = FounderRules.FieldHours(sim);
             Drive(sim);
             Sown(sim, 4);
-            Fixed taken = Hours(sim, "tractor");
+            Fixed taken = Taken(sim, "tractor");
             Near(FounderRules.FieldHours(sim), before - taken);
             Assert.That(FounderRules.Breakdown(sim).Machines, Is.EqualTo(taken));
             Ok(sim, new SetLabourSplit(Now(sim), 100));
@@ -126,7 +126,7 @@ namespace Sim.Core.Tests
         }
 
         [Test]
-        public void HandGivenMachine_KeepsHisWage_AndGivesItHisHours()
+        public void HandGivenMachine()
         {
             Simulation sim = Farm();
             Hand h = HireHand(sim);
@@ -135,12 +135,12 @@ namespace Sim.Core.Tests
             Fixed hired = PeopleRules.HiredHours(sim);
             Give(sim, h);
             Assert.That(h.Wage, Is.EqualTo(wage));
-            Near(PeopleRules.HiredHours(sim), hired - Hours(sim, "tractor"));
+            Near(PeopleRules.HiredHours(sim), hired - Taken(sim, "tractor"));
             Assert.That(sim.Execute(new SetMachineOperator(Now(sim), Of(sim, "tractor").Id, OperatorKind.Hand, 999)).Reason, Is.EqualTo(RejectReason.NoHand));
         }
 
         [Test]
-        public void Cap_LeavesTheLastFieldsOnHandTools()
+        public void Cap()
         {
             Simulation sim = Farm();
             Drive(sim);
@@ -155,7 +155,7 @@ namespace Sim.Core.Tests
         }
 
         [Test]
-        public void OneEach_NamingMovesHim()
+        public void OneEach()
         {
             Simulation sim = Farm();
             Ok(sim, new BuyMachine(Now(sim), "ox_plough"));
@@ -167,7 +167,7 @@ namespace Sim.Core.Tests
         }
 
         [Test]
-        public void HiredOperator_FromTheBoard_WorksOnlyTheMachine()
+        public void HiredOperator()
         {
             Simulation sim = Farm();
             Fixed care = PeopleRules.CareSupply(sim);
@@ -181,7 +181,7 @@ namespace Sim.Core.Tests
         }
 
         [Test]
-        public void Unpaid_HeLeavesAtThatClose()
+        public void Unpaid()
         {
             Simulation sim = Farm();
             Hire(sim, "tractor");
@@ -194,7 +194,7 @@ namespace Sim.Core.Tests
         }
 
         [Test]
-        public void Leaves_WhenTheHandIsLetGo_OrTheOperatorIsCleared()
+        public void Leaves()
         {
             Simulation sim = Farm();
             Hand h = HireHand(sim);
@@ -211,7 +211,7 @@ namespace Sim.Core.Tests
         }
 
         [Test]
-        public void NeighboursCount_TheOperatorsLeftoverHours()
+        public void NeighboursCount()
         {
             Simulation sim = Farm();
             Drive(sim);
@@ -226,7 +226,7 @@ namespace Sim.Core.Tests
         }
 
         [Test]
-        public void DayHireUnchanged_AndTempoNeedsNobody()
+        public void DayHireUnchanged()
         {
             Simulation sim = EquipmentTests.WithSheds();
             EquipmentTests.Era(sim, "village");
@@ -237,7 +237,7 @@ namespace Sim.Core.Tests
         }
 
         [Test]
-        public void FounderAlone_CanWorkAPlough()
+        public void FounderAlone()
         {
             Simulation sim = EquipmentTests.WithSheds();
             Ok(sim, new BuyMachine(Now(sim), "ox_plough"));
@@ -245,18 +245,18 @@ namespace Sim.Core.Tests
             Fixed before = FarmSystem.LabourDemand(sim);
             Drive(sim, "ox_plough");
             Fixed saved = before - FarmSystem.LabourDemand(sim);
-            Assert.That(saved, Is.GreaterThan(Hours(sim, "ox_plough")), "saves more than it takes");
+            Assert.That(saved, Is.GreaterThan(Taken(sim, "ox_plough")), "saves more than it takes");
         }
 
         // AC-10: an older town's machine works on unnamed to the season's end, then stands idle; naming ends the grace.
         [Test]
-        public void Grace_KeepsItWorking_ThenEnds()
+        public void Grace()
         {
             Simulation sim = Farm();
             OperatorRules.Migrate(sim.State, sim.Config);
             Machine m = Of(sim, "tractor");
             Assert.That(EquipmentRules.Running(sim, m), Is.True);
-            Assert.That(Hours(sim, "tractor"), Is.EqualTo(Fixed.Zero), "nobody's time yet");
+            Assert.That(Taken(sim, "tractor"), Is.EqualTo(Fixed.Zero), "nobody's time yet");
             Assert.That(m.GraceUntil, Is.EqualTo(Market.GodownRules.SeasonEnd(sim)));
             sim.DrainEvents();
             Close(sim);
@@ -265,13 +265,101 @@ namespace Sim.Core.Tests
         }
 
         [Test]
-        public void SaveFixture_KeepsTheOperator()
+        public void SaveFixture()
         {
             Simulation sim = Farm();
             Drive(sim);
             byte[] bytes = Saves.SaveCodec.Write(sim.State, sim.Config, 0);
             var loaded = Saves.SaveCodec.Read(bytes, sim.Config, 3);
             Assert.That(loaded.State.Equipment.Machines.Single().Operator, Is.EqualTo(OperatorKind.Founder));
+        }
+
+        [Test]
+        public void FounderFatigue()
+        {
+            Simulation sim = Farm();
+            Drive(sim);
+            Fixed rested = OperatorRules.AvailableHours(sim, Of(sim, "tractor"));
+            sim.State.Farm.Founder.Fatigue = Fixed.Parse("0.3");
+            sim.AdvanceTo((Now(sim) / Day + 1) * Day + Hour); // the day's hours are set from how tired you are
+            Assert.That(OperatorRules.AvailableHours(sim, Of(sim, "tractor")) < rested, Is.True, "a tired founder gives the machine less");
+        }
+
+        [Test]
+        public void NoHousing()
+        {
+            Simulation sim = Farm();
+            Assert.That(PeopleRules.EmptyHut(sim), Is.Null, "no hut anywhere");
+            Hire(sim, "tractor");
+            Assert.That(OperatorRules.HiredFor(sim, Kind(sim, "tractor")), Is.Not.Null);
+        }
+
+        [Test]
+        public void TownJob()
+        {
+            Simulation sim = Start();
+            Household x = HiringTests.Townsfolk(sim);
+            EquipmentTests.Era(sim, "village");
+            EquipmentTests.Give(sim, 1_00_00_000);
+            Ok(sim, new BuyMachine(Now(sim), "tractor"));
+            long place = OperatorRules.Place(Kind(sim, "tractor"));
+            Ok(sim, new PostJob(Now(sim), place, false));
+            Applicant a = P(sim).ApplicantsFor(place).First(y => y.CitizenId == x.Members[1]);
+            Ok(sim, new OfferContract(Now(sim), a.Id, OfferLevel.High));
+            Citizen c = sim.State.Citizens.Citizen(x.Members[1]);
+            Assert.That(c.Job, Is.EqualTo(CitizenJob.Machine));
+            Assert.That(HouseholdRules.WorksOutside(sim, c), Is.False, "a town job");
+            Ok(sim, new ClearMachineOperator(Now(sim), Of(sim, "tractor").Id));
+            Assert.That(c.Job, Is.EqualTo(CitizenJob.None));
+        }
+
+        [Test]
+        public void BuyWithOperator()
+        {
+            Simulation sim = EquipmentTests.WithSheds();
+            EquipmentTests.Era(sim, "village");
+            EquipmentTests.Give(sim, 1_00_00_000);
+            long next = sim.State.Equipment.NextMachineId;
+            Ok(sim, new BuyMachine(Now(sim), "tractor"));
+            Ok(sim, new SetMachineOperator(Now(sim), next, OperatorKind.Founder));
+            Assert.That(EquipmentRules.Running(sim, Of(sim, "tractor")), Is.True);
+        }
+
+        [Test]
+        public void DecideLater()
+        {
+            Simulation sim = EquipmentTests.WithSheds();
+            EquipmentTests.Era(sim, "village");
+            EquipmentTests.Give(sim, 1_00_00_000);
+            Ok(sim, new BuyMachine(Now(sim), "tractor"));
+            Assert.That(EquipmentRules.Running(sim, Of(sim, "tractor")), Is.False);
+        }
+
+        [Test]
+        public void AwayLine()
+        {
+            Simulation sim = Farm();
+            OperatorRules.Migrate(sim.State, sim.Config);
+            sim.DrainEvents();
+            sim.AdvanceAway(sim.Clock.SecondsPerSeason, sim.Clock.SecondsPerSeason, false);
+            Assert.That(sim.DrainEvents().OfType<MachineIdle>().Count(), Is.EqualTo(1), "told on the return");
+        }
+
+        // AC-15: naming someone never adds hours to the fields, and hiring out can't pay a driver's wage (no money or hours loop).
+        [Test]
+        public void NoLoop()
+        {
+            Simulation sim = Farm();
+            Hand h = HireHand(sim);
+            Sown(sim, 4);
+            Fixed before = PeopleRules.CareSupply(sim);
+            Give(sim, h);
+            Assert.That(PeopleRules.CareSupply(sim) <= before, Is.True);
+            Drive(sim);
+            Assert.That(PeopleRules.CareSupply(sim) <= before, Is.True);
+            Hire(sim, "tractor");
+            Ok(sim, new SetHireOut(Now(sim), Of(sim, "tractor").Id, true));
+            Assert.That(EquipmentRules.HireNetPerSeason(sim, Of(sim, "tractor")), Is.LessThan(OperatorRules.HiredFor(sim, Kind(sim, "tractor")).Wage));
         }
     }
 }

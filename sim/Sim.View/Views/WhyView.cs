@@ -137,7 +137,7 @@ namespace Sim.View.Views
             { ContractSheet.OfferWhy, ContractOfferWhy }, { ContractSheet.OpenWhy, ContractOpenWhy }, { ContractSheet.DoneWhy, ContractDoneWhy }, { ContractSheet.DueWhy, ContractDueWhy },
             { CouncilSheet.Why, CouncilChance }, { ConflictSheet.Why, ConflictScoreWhy }, { ConflictSheet.ShareWhy, ConflictShareWhy }, { ConflictSheet.HeldWhy, HeldGrantWhy }, { TenderSheet.Why, TenderWhy }, { ElectionSheet.Why, ElectionWhy }, { RivalSheet.Why, ChairWhy }, { Mayor.Why, Mayor.WhyOf }, { ElectionSheet.CouncilWhy, CouncilWhy }, { ElectionSheet.JobsWhy, JobsWhy }, { ElectionSheet.GrantWhy, GrantWhy }, { "lifeApproval", LifeApproval }, { "lifePetition", LifePetition }, { "festival", Festival }, { "lifeScore", LifeScore }, { "lifePull", LifePull }, { "lifeCrime", LifeCrime }, { "lifeRatio", LifeRatio }, { "lifeCrimeAcre", LifeCrimeAcre },
             // Equipment (spec 013 §3.2).
-            { "machine", Machine }, { "machineValue", MachineValue }, { "hireFee", HireFee }, { "hireCost", HireCost }, { "hirePays", HirePays }, { "fieldTools", FieldTools },
+            { "machine", Machine }, { "operatorHours", OperatorHours }, { "machineValue", MachineValue }, { "hireFee", HireFee }, { "hireCost", HireCost }, { "hirePays", HirePays }, { "fieldTools", FieldTools },
         };
 
         /// <summary>True when <paramref name="key"/> has a Why? source (report lines are "report.&lt;line&gt;").</summary>

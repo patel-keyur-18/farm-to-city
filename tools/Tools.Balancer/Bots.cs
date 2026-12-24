@@ -1060,7 +1060,15 @@ namespace Tools.Balancer
                     if (sim.State.Farm.CropOn(last) == null) Spend(sim, new PlantOrchard(t, last, "mango"));
                     break;
                 case "tractor":
-                    if (Sim.Core.Equipment.EquipmentRules.OfKind(sim, 1) != null) break; // whenever the cash and the bank's 70% allow
+                    if (Sim.Core.Equipment.EquipmentRules.OfKind(sim, 1) is Sim.Core.Equipment.Machine own)
+                    {
+                        if (Sim.Core.Equipment.OperatorRules.Of(sim, own) == Sim.Core.Equipment.OperatorKind.None) // a hand if there is one, else you (spec 044)
+                        {
+                            Sim.Core.People.Hand driver = sim.State.People?.Hands.FirstOrDefault(h => h.Contract == Sim.Core.People.ContractState.Active);
+                            Spend(sim, new SetMachineOperator(t, own.Id, driver == null ? Sim.Core.Equipment.OperatorKind.Founder : Sim.Core.Equipment.OperatorKind.Hand, driver?.Id ?? 0));
+                        }
+                        break;
+                    } // whenever the cash and the bank's 70% allow
                     long price = Sim.Core.Equipment.EquipmentRules.Price(sim, Sim.Core.Equipment.EquipmentRules.Defs(sim).Machines[1]);
                     Spend(sim, new BuyMachine(t, "tractor", new Financing("coop_bank", price * 7 / 10 / Money.Coin * Money.Coin, 16)));
                     break;

@@ -69,6 +69,8 @@ namespace Sim.View.Views
             if (c.Job == CitizenJob.Hand) return ctx.Strings.Get("town.job.hand");
             if (c.Job == CitizenJob.Retired) return ctx.Strings.Get("town.job.retired");
             if (c.Job == CitizenJob.Business) return Employment(ctx, c);
+            if (c.Job == CitizenJob.Machine && sim.State.People.Workers.Find(x => x.CitizenId == c.Id && Sim.Core.Equipment.OperatorRules.IsPlace(x.Place)) is Worker op) // spec 044 §3.2
+                return ctx.Strings.Get("town.job.machine." + sim.Config.Game.Equipment.Machines[Sim.Core.Equipment.OperatorRules.KindOf(op.Place)].Id);
             if (c.Living && Sim.Core.Town.ScholarshipRules.Of(sim, c.Id) is Sim.Core.Town.Scholarship sch) // spec 043 §3.7: away, the clinic's nurse, or waiting
             {
                 string subject = ctx.Strings.Get("scholar.subject." + (int)sch.Subject);
@@ -565,6 +567,10 @@ namespace Sim.View.Views
                     if (c.Job == CitizenJob.Hand) job.Action = ActionVm.Open("hand:" + c.HandId, s.Get("action.see"), new SheetRequest("Hand", c.HandId));
                     else job.Action = OfferWork(ctx, c);
                     if (Sim.Core.Town.ScholarshipRules.Of(sim, c.Id) is Sim.Core.Town.Scholarship gone && gone.StudyLeft > 0) job.Note = s.Plural("town.job.awayBack", gone.StudyLeft);
+                    if (c.Job == CitizenJob.Machine && sim.State.People.Workers.Find(x => x.CitizenId == c.Id && Sim.Core.Equipment.OperatorRules.IsPlace(x.Place)) is Worker op
+                        && Sim.Core.Equipment.EquipmentRules.OfKind(sim, Sim.Core.Equipment.OperatorRules.KindOf(op.Place)) is Sim.Core.Equipment.Machine worked) // spec 044 §3.9
+                        job.Note = s.Get("town.job.machinePay", "wage", ctx.Fmt.Coins(op.Wage),
+                            "saves", WhyView.Hours(ctx, Sim.Core.Equipment.OperatorRules.SavedHours(sim, worked, Sim.Core.Equipment.EquipmentRules.Cover(sim))));
                     vm.Lines.Add(job);
                 }
             }

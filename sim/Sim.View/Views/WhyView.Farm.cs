@@ -281,7 +281,7 @@ namespace Sim.View.Views
             return vm;
         }
 
-        private static string Hours(ViewContext ctx, Fixed h) { return ctx.Strings.Get("why.hoursADay", "n", ctx.Fmt.Decimal1(h)); }
+        internal static string Hours(ViewContext ctx, Fixed h) { return ctx.Strings.Get("why.hoursADay", "n", ctx.Fmt.Decimal1(h)); }
 
         private static WhyVm Water(ViewContext ctx, long id)
         {

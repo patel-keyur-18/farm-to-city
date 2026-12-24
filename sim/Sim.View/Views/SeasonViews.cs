@@ -319,6 +319,15 @@ namespace Sim.View.Views
                         Owe(line, s.Get("season.short.renewal", "name", name));
                         break;
                     }
+                    case DueKind.Operator:
+                    {
+                        Worker w = sim.State.People.Workers.Find(x => x.Id == due.Id);
+                        string name = PeopleWords.Name(ctx, w.Name);
+                        var line = new SeasonLineVm { Key = due.Key, Label = s.Get("season.due.operator." + due.What, "name", name), Icon = "person_hand_m", Amount = due.Amount, WhyText = s.Get("season.due.operator.why") };
+                        line.Why.Add(new WhyRowVm(s.Get("season.due.wage"), ctx.Fmt.Coins(w.Wage)));
+                        Owe(line, s.Get("season.short.renewal", "name", name));
+                        break;
+                    }
                     case DueKind.Warehouse:
                         Owe(new SeasonLineVm { Key = due.Key, Label = s.Get("season.due.warehouse"), Icon = "sack", Amount = due.Amount, WhyText = s.Get("season.due.warehouse.why") }, s.Get("season.short.warehouse"));
                         break;

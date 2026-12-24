@@ -229,6 +229,20 @@ namespace Sim.View.Views
                 }
             }
 
+            // A plough or tractor with nobody to work it (spec 044 §3.7, §3.8): until someone is named.
+            if (Sim.Core.Equipment.EquipmentRules.On(sim))
+                foreach (Sim.Core.Equipment.Machine m in sim.State.Equipment.Machines)
+                {
+                    var md = sim.Config.Game.Equipment.Machines[m.Kind];
+                    if (!md.NeedsOperator || Sim.Core.Equipment.OperatorRules.Of(sim, m) != Sim.Core.Equipment.OperatorKind.None) continue;
+                    list.Add(new AlertVm
+                    {
+                        Level = AlertLevel.Decision,
+                        Text = s.Get(Sim.Core.Equipment.OperatorRules.Graced(sim, m) ? "alert.operatorGrace" : "alert.operatorNobody", "machine", OperatorSheet.MachineName(ctx, md)),
+                        Action = ActionVm.Open("operator:" + m.Kind, s.Get("operator.choose"), OperatorSheet.Request(m.Kind, "change")),
+                    });
+                }
+
             // The village's shops this season (spec 017 §3.7): a newcomer set up, the grocer or tea stall changed its price; your shop of that kind opens.
             if (sim.State.Shops != null && sim.State.Businesses != null)
             {
@@ -431,6 +445,7 @@ namespace Sim.View.Views
             int calfCount = 0, vetCount = 0, keptCount = 0, noRoomCount = 0, grownCount = 0;
             long silagePut = 0, silageFed = 0, hiredFee = 0, hiredDiesel = 0;
             int hiredAcres = 0, tempoLegs = 0;
+            var stood = new SortedDictionary<string, Sim.Core.Equipment.IdleReason>(System.StringComparer.Ordinal);
             long tempoNet = 0;
             foreach (SimEvent e in events)
             {
@@ -464,6 +479,9 @@ namespace Sim.View.Views
                     case MilkRoundSold mr: milkPaid += mr.Extra; break;
                     case TempoLetOut tl: tempoLegs += tl.Legs; tempoNet += tl.Pay - tl.Cost; break;
                     case MachineHiredOut mh: hiredAcres += mh.Acres; hiredFee += mh.Fee; hiredDiesel += mh.Diesel; break;
+                    case Sim.Core.Events.MachineIdle mi:
+                        if (mi.Reason != Sim.Core.Equipment.IdleReason.Cleared && mi.Reason != Sim.Core.Equipment.IdleReason.Moved) stood[mi.Kind] = mi.Reason;
+                        break;
                     case AnimalsFed af: fodderBought += af.GreenBoughtAmount; fodderSold += af.GreenSoldAmount; silagePut += af.SilagePut; silageFed += af.SilageFed; break;
                     case CalfBorn cb: calves += cb.Amount; calfCount++; break;
                     case CalfNoRoom nr: calves += nr.Amount; calfCount++; noRoomCount++; break;
@@ -550,6 +568,9 @@ namespace Sim.View.Views
             rows.AddRange(TownAway.Rows(ctx, events));
             rows.AddRange(ShopAway.Rows(ctx, events));
 
+            foreach (var x in stood) // spec 044 §3.7: in the machines' own order
+                rows.Add(new LineVm(s.Get("machine." + x.Key), s.Get("away.operatorIdle"), "away", (long)AwayRow.Tractor)
+                    { Icon = x.Key == "ox_plough" ? "plough_team" : x.Key, Note = s.Get("away.operatorIdle." + x.Value), NoteTone = Tone.Warn });
             if (hiredAcres > 0)
                 rows.Add(new LineVm(s.Get("away.tractor"), s.Get("away.tractorValue", "acres", ctx.Fmt.Integer(hiredAcres), "fees", ctx.Fmt.Coins(hiredFee)), "away", (long)AwayRow.Tractor)
                     { Icon = "tractor", Note = s.Get("away.tractorNote", "diesel", ctx.Fmt.Coins(hiredDiesel)) });
@@ -855,7 +876,7 @@ namespace Sim.View.Views
             { "OrchardPlanted", Use.Motion }, { "OrchardBearing", Use.Motion }, { "OrchardRipe", Use.Motion }, { "OrchardPicked", Use.Motion },
             { "OrchardSoldOnTrees", Use.Motion }, { "OrchardGone", Use.StateOnly },
             { "MachineBought", Use.Motion }, { "MachineLeased", Use.Motion }, { "MachineHired", Use.Motion }, { "MachineSold", Use.Motion }, { "MachineReturned", Use.Away },
-            { "MachineBroke", Use.Alert }, { "MachineHiredOut", Use.Away }, { "TempoLetOut", Use.Away }, { "MachineRepaired", Use.Away }, { "MachineSeized", Use.Alert },
+            { "MachineBroke", Use.Alert }, { "MachineOperatorSet", Use.Motion }, { "MachineIdle", Use.Away }, { "MachineHiredOut", Use.Away }, { "TempoLetOut", Use.Away }, { "MachineRepaired", Use.Away }, { "MachineSeized", Use.Alert },
             { "MilkCollected", Use.Motion }, { "MilkRoundSold", Use.Motion }, { "ShopLet", Use.Away }, { "ShopLeaseEnded", Use.Away }, { "ShopRentPaid", Use.Motion }, { "StallEveningBuy", Use.Motion }, { "AnimalDry", Use.Away }, { "CalfBorn", Use.Away }, { "SilagePitBuilt", Use.Motion }, { "ChaffCutterBought", Use.Motion }, { "CalfKept", Use.Away }, { "CalfNoRoom", Use.Away }, { "HeiferGrown", Use.Away }, { "FeedLow", Use.Alert }, { "AnimalsFed", Use.Away }, { "FodderEnded", Use.Away }, { "VaccinationMissed", Use.Alert }, { "AnimalSick", Use.Away }, { "AnimalSeized", Use.Alert },
         };
     }

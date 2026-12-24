@@ -212,6 +212,7 @@ namespace Game.Presentation
                 case TownLifeSheet.PromiseKind: _sheet.Show(TownLifeSheet.Promise(_ctx, r.Id), refreshOnly); break; // spec 026 §3.2: when to keep a petition by
                 case EquipmentSheet.Kind: _sheet.Show(EquipmentSheet.Build(_ctx), refreshOnly); break; // spec 013 §7
                 case MachineLoanSheet.Kind: _sheet.Show(MachineLoanSheet.Build(_ctx, (int)r.Id), refreshOnly); break;
+                case OperatorSheet.Kind: _sheet.Show(OperatorSheet.Build(_ctx, (int)r.Id, r.Arg), refreshOnly); break; // spec 044 §3.6
                 case "Animal":
                     if (global::Sim.Core.Livestock.LivestockRules.Find(Sim, r.Id) == null) { Return(ShedSheetRequest()); break; } // sold
                     _sheet.Show(AnimalSheet.Build(_ctx, r.Id), refreshOnly);
@@ -246,6 +247,10 @@ namespace Game.Presentation
                     return;
                 case "BuyAnimal": case "AnimalLoan": case "Animal": Return(ShedSheetRequest()); return;
                 case MachineLoanSheet.Kind: Return(new SheetRequest(EquipmentSheet.Kind, 0)); return; // bought: see it among yours
+                case OperatorSheet.Kind: // posted for: the board with the applicants; otherwise the machine among yours
+                    if (commands[commands.Length - 1] is PostJob posted) Return(new SheetRequest("Word", posted.Place));
+                    else Return(new SheetRequest(EquipmentSheet.Kind, 0));
+                    return;
                 case "Hire": if (_back.Count > 0) Back(); else Return(new SheetRequest("People", 0)); return; // back to People: who's working
                 case "Word": return; // the board stays: the post, a reference asked, a talk
                 case EventSheet.CardKind: if (_back.Count > 0) Back(); else _sheet.Close(); return; // answered: the card is gone; back to the Events list or the bell it came from
@@ -260,7 +265,11 @@ namespace Game.Presentation
                 case HoldingSheet.OfferKind: Return(new SheetRequest("Word", HiringRules.HoldingPlace)); return; // back to the general manager's tab
                 case ManagerSheet.OfferKind: Return(new SheetRequest("Word", HiringRules.ManagerPlace)); return; // back to the manager's tab: hired, countered or gone
                 case "TownOffer": Return(new SheetRequest("Citizen", r.Id)); return; // back to their card: hired, countered or not
-                case "JobOffer": Return(new SheetRequest("Word", r.Arg == null ? 0 : long.Parse(r.Arg, System.Globalization.CultureInfo.InvariantCulture))); return; // back to the job's tab: hired, countered or gone
+                case "JobOffer":
+                    long place = r.Arg == null ? 0 : long.Parse(r.Arg, System.Globalization.CultureInfo.InvariantCulture);
+                    if (global::Sim.Core.Equipment.OperatorRules.IsPlace(place) && Sim.State.People.Workers.Exists(w => w.Place == place)) Return(new SheetRequest(EquipmentSheet.Kind, 0)); // hired: see them on the machine
+                    else Return(new SheetRequest("Word", place)); // back to the job's tab: countered or gone
+                    return;
             }
             Command done = commands[commands.Length - 1];
             if (done is MoveShop) { if (_back.Count > 0) Back(); else _sheet.Close(); return; } // moved: back to where you chose (spec 037 §3.5)

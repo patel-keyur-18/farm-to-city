@@ -177,6 +177,8 @@ namespace Sim.View.Tests
             sim.AdvanceTo(T(sim) + 25 * Hour);
             Ok(sim, new BuyMachine(T(sim), "ox_plough"));
             Ok(sim, new BuyMachine(T(sim), "tractor"));
+            sim.State.Equipment.Machines[0].GraceUntil = long.MaxValue; // the plough as an older town's, unnamed (spec 044 §3.8)
+            Ok(sim, new SetMachineOperator(T(sim), sim.State.Equipment.Machines[1].Id, Sim.Core.Equipment.OperatorKind.Founder)); // you drive the tractor
             Ok(sim, new SetMaintenance(T(sim), sim.State.Equipment.Machines[1].Id, false));
             sim.AdvanceTo((T(sim) / sim.Clock.SecondsPerSeason + 1) * sim.Clock.SecondsPerSeason + Hour);
             return sim;

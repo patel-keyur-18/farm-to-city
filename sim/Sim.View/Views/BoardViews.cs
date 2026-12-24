@@ -20,6 +20,8 @@ namespace Sim.View.Views
             if (place == HiringRules.ManagerPlace) return ctx.Strings.Get("board.manager");
             if (place == HiringRules.HoldingPlace) return ctx.Strings.Get("board.generalManager");
             if (place == HiringRules.SupervisorPlace) return ctx.Strings.Get("board.supervisor");
+            if (Sim.Core.Equipment.OperatorRules.IsPlace(place))
+                return ctx.Strings.Get("board.operator." + ctx.Sim.Config.Game.Equipment.Machines[Sim.Core.Equipment.OperatorRules.KindOf(place)].Id);
             if (place < 0) return ctx.Strings.Get("board.masons");
             if (place == 0) return ctx.Strings.Get("board.hand");
             Business b = ctx.Sim.State.Businesses.Find(place);
@@ -31,6 +33,10 @@ namespace Sim.View.Views
         public static List<long> Places(Simulation sim)
         {
             var list = new List<long> { 0 };
+            if (Sim.Core.Equipment.EquipmentRules.On(sim) && sim.State.People != null) // a ploughman or a driver (spec 044 §3.2): a machine of yours with no hired one
+                foreach (Sim.Core.Equipment.Machine m in sim.State.Equipment.Machines)
+                    if (sim.Config.Game.Equipment.Machines[m.Kind].NeedsOperator && Sim.Core.Equipment.OperatorRules.Of(sim, m) != Sim.Core.Equipment.OperatorKind.Hired)
+                        list.Add(Sim.Core.Equipment.OperatorRules.Place(m.Kind));
             if (sim.State.Businesses == null) { if (Sim.Core.Town.ConstructionRules.On(sim)) list.Add(-1); return list; }
             foreach (Business b in sim.State.Businesses.Businesses) if (b.Status != BusinessStatus.Closed) list.Add(b.Id);
             if (ManagerRules.On(sim) && sim.State.Businesses.Businesses.Exists(b => b.Status != BusinessStatus.Closed)) list.Add(HiringRules.ManagerPlace); // spec 028 §3.2: one post for the town's managers
@@ -56,6 +62,9 @@ namespace Sim.View.Views
             if (place == HiringRules.ManagerPlace) ManagerSheet.AddJob(ctx, vm);
             else if (place == HiringRules.HoldingPlace) HoldingSheet.AddJob(ctx, vm);
             else if (place == HiringRules.SupervisorPlace) { WorkplaceSheet.AddJob(ctx, vm); WorkplaceSheet.AddGreyPost(ctx, vm); }
+            else if (Sim.Core.Equipment.OperatorRules.IsPlace(place))
+                vm.Lines.Add(new LineVm(Role(ctx, place), s.Get("board.usual", "wage", ctx.Fmt.Coins(HiringRules.AskedWage(sim, place, Fixed.FromInt(50), false))), "jobUsual", place)
+                    { Icon = "person_hand_m", Note = s.Get("board.operatorWhere." + sim.Config.Game.Equipment.Machines[Sim.Core.Equipment.OperatorRules.KindOf(place)].Id) });
             else if (place < 0) { BuildingSheet.MasonList(ctx, vm); return vm; }
             else AddJob(ctx, vm, place);
             AddPost(ctx, vm, place);
@@ -211,7 +220,7 @@ namespace Sim.View.Views
             };
             if (a.Countered)
                 vm.Lines.Add(new LineVm(s.Get("board.counterLine"), ctx.Fmt.Coins(HiringRules.OfferWage(sim, a, OfferLevel.Asked)), "jobWage", a.Id) { Note = s.Get("board.counterNote"), NoteTone = Tone.Warn });
-            bool business = a.Place > 0;
+            bool business = a.Place > 0; // a ploughman or driver is paid from your cash, like a hand
             foreach (OfferLevel level in new[] { OfferLevel.Asked, OfferLevel.Low, OfferLevel.High })
             {
                 OfferLevel l = level;
@@ -220,12 +229,25 @@ namespace Sim.View.Views
                 string note = level == OfferLevel.Asked ? "board.noteAsked" : level == OfferLevel.Low ? "board.noteLow" : "board.noteHigh";
                 var line = new LineVm(s.Get(at, "wage", ctx.Fmt.Coins(wage)), Chance(ctx, HiringRules.AcceptChance(sim, a, level)), "jobWage", a.Id) { Note = s.Get(note) };
                 if (house != null) line.Note += ". " + (house.Length == 0 ? HouseInPay(ctx, wage) : house);
+                long now = PayNow(sim, a.Place, wage);
                 line.Action = ActionVm.Checked(ctx, "offer" + level + ":" + a.Id, s.Get("action.offer"),
-                    s.Get(business ? "board.nowBusiness" : "board.now", "now", ctx.Fmt.Coins(PeopleRules.RestOfSeason(sim, wage))), level == OfferLevel.Asked ? ActionKind.Primary : ActionKind.Secondary,
+                    s.Get(business ? "board.nowBusiness" : "board.now", "now", ctx.Fmt.Coins(now)), level == OfferLevel.Asked ? ActionKind.Primary : ActionKind.Secondary,
                     t => send(t, l));
                 vm.Lines.Add(line);
             }
             return vm;
+        }
+
+        /// <summary>
+        /// What an accepted offer takes now: the rest of the season's wage and, for a machine's operator, the diesel their naming buys.
+        /// Worked out here, not previewed: a preview would roll the applicant's answer and give it away.
+        /// </summary>
+        internal static long PayNow(Simulation sim, long place, long wage)
+        {
+            long now = PeopleRules.RestOfSeason(sim, wage);
+            if (Sim.Core.Equipment.OperatorRules.IsPlace(place))
+                now += Sim.Core.Equipment.OperatorRules.DieselDue(sim, Sim.Core.Equipment.EquipmentRules.OfKind(sim, Sim.Core.Equipment.OperatorRules.KindOf(place)));
+            return now;
         }
 
         /// <summary>

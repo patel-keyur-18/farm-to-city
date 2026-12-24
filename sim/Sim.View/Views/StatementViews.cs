@@ -140,6 +140,7 @@ namespace Sim.View.Views
 
         internal static string PlaceName(ViewContext ctx, long place)
         {
+            if (Sim.Core.Equipment.OperatorRules.IsPlace(place)) return ctx.Strings.Get(ctx.Sim.Config.Game.Equipment.Machines[Sim.Core.Equipment.OperatorRules.KindOf(place)].NameKey);
             Sim.Core.Business.Business b = ctx.Sim.State.Businesses?.Find(place);
             return b == null ? ctx.Strings.Get("stmt.people.closedBusiness") : BusinessWords.Name(ctx, Sim.Core.Business.BusinessRules.TypeOf(ctx.Sim, b));
         }

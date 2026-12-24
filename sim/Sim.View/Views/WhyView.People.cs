@@ -120,6 +120,25 @@ namespace Sim.View.Views
 
         // ---- The founder ------------------------------------------------------------------------------------------------------
 
+        /// <summary>What a machine takes from its operator's day, and saves (spec 044 §3.3).</summary>
+        private static WhyVm OperatorHours(ViewContext ctx, long id)
+        {
+            Simulation sim = ctx.Sim;
+            Sim.Core.Equipment.Machine m = Sim.Core.Equipment.EquipmentRules.Find(sim, id);
+            int[] cover = Sim.Core.Equipment.EquipmentRules.Cover(sim);
+            var d = sim.Config.Game.Equipment.Machines[m.Kind];
+            WhyVm vm = New(ctx, "why.operator.title", Hours(ctx, Sim.Core.Equipment.OperatorRules.Hours(sim, m, cover)));
+            Row(vm, ctx, "why.operator.saved", Hours(ctx, Sim.Core.Equipment.OperatorRules.SavedHours(sim, m, cover)));
+            Row(vm, ctx, "why.operator.fields", ctx.Fmt.Integer(Sim.Core.Equipment.OperatorRules.AcresToday(sim, m, cover)));
+            int neighbours = Sim.Core.Equipment.OperatorRules.NeighbourAcres(sim, m, cover);
+            if (neighbours > 0) Row(vm, ctx, "why.operator.neighbours", ctx.Fmt.Integer(neighbours));
+            Row(vm, ctx, "why.operator.takes", ctx.Fmt.Duration((d.OperatorHoursPerAcre * Fixed.FromInt(3600)).RoundToLong()));
+            Row(vm, ctx, "why.operator.saves", ctx.Fmt.Percent(d.LabourCut));
+            Row(vm, ctx, "why.operator.has", Hours(ctx, Sim.Core.Equipment.OperatorRules.AvailableHours(sim, m)));
+            vm.Footnote = ctx.Strings.Get("why.operator.lesson");
+            return vm;
+        }
+
         private static WhyVm Labour(ViewContext ctx, long id)
         {
             Simulation sim = ctx.Sim;
@@ -131,6 +150,7 @@ namespace Sim.View.Views
             Row(vm, ctx, "why.labour.health", Effect(ctx, b.Health));
             if (b.Sick) Text(vm, ctx, "why.labour.sick");
             if (b.MandiCut > Fixed.Zero) Row(vm, ctx, "why.labour.mandi", "−" + Hours(ctx, b.MandiCut));
+            if (b.Machines > Fixed.Zero) Row(vm, ctx, "why.labour.machine", Hours(ctx, b.Machines));
             Row(vm, ctx, "why.labour.own", Hours(ctx, b.OwnFields));
             if (b.DayLabour > Fixed.Zero) Row(vm, ctx, "why.labour.neighbours", Hours(ctx, b.DayLabour));
             vm.Footnote = ctx.Strings.Get("why.labour.lesson");
