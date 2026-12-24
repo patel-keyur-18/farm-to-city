@@ -88,7 +88,7 @@ namespace Sim.View.Views
             switch (sub)
             {
                 case ScholarSubject.Teacher: return s.Get("scholar.becomes.0", "gain", ctx.Fmt.Integer(d.TuitionGain), "pay", ctx.Fmt.Coins(Sim.Core.Market.MarketRules.Indexed(ctx.Sim, d.TeacherFamilyPay)));
-                case ScholarSubject.Nurse: return s.Get("scholar.becomes.1", "n", ctx.Fmt.Integer(d.NurseCapacity));
+                case ScholarSubject.Nurse: return s.Get("scholar.becomes.1", "n", ctx.Fmt.Integer(d.NurseCapacity), "pay", ctx.Fmt.Coins(ScholarshipRules.NurseWage(ctx.Sim)));
                 case ScholarSubject.Engineer: return s.Get("scholar.becomes.2", "work", ctx.Fmt.Percent(d.MasonDaysBoost), "wage", ctx.Fmt.Percent(d.EngineerWageBoost));
                 default: return s.Get("scholar.becomes.3", "pct", ctx.Fmt.Percent(d.DoctorShareBoost));
             }
@@ -284,7 +284,7 @@ namespace Sim.View.Views
             Row(vm, ctx, "why.scholarPost.skill", ctx.Fmt.Integer(HiringRules.SkillFor(sim, c, b.Id)));
             if (x.Subject == ScholarSubject.Engineer) Row(vm, ctx, "why.scholarPost.boost", "+" + Pct(ctx, d.EngineerWageBoost));
             Text(vm, ctx, "why.scholarPost.wage");
-            Text(vm, ctx, "why.scholarPost.effect." + (int)x.Subject);
+            Text(vm, ctx, "why.scholarPost.effect." + (int)x.Subject, "pay", ctx.Fmt.Coins(Sim.Core.Market.MarketRules.Indexed(sim, d.TeacherFamilyPay))); // only the teacher's line names it
             Text(vm, ctx, "why.scholar.text", "bond", ctx.Fmt.Integer(d.BondSeasons), "wait", ctx.Fmt.Integer(d.UnfilledCloses));
             return vm;
         }

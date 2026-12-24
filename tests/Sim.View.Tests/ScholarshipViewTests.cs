@@ -66,6 +66,8 @@ namespace Sim.View.Tests
             Assert.That(study.Lines[2].Action.Enabled, Is.False);
             Assert.That(study.Lines[2].Action.DisabledReason, Is.EqualTo("You need your own construction firm."));
             Whys(sim, study);
+            Assert.That(study.Lines[0].Note, Does.Contain("tops their family up to").And.EndsWith(" a season."));
+            Assert.That(study.Lines[1].Note, Does.Contain("The district pays them " + Ctx(sim).Fmt.Coins(ScholarshipRules.NurseWage(sim)) + " a season."));
 
             ConfirmCardVm confirm = ConfirmCards.For(Ctx(sim), study.Lines[0].Action.Create(T(sim)));
             Assert.That(confirm.Title, Is.EqualTo("Sponsor this student?"));
@@ -93,6 +95,7 @@ namespace Sim.View.Tests
             Assert.That(back.Lines.Select(l => l.Value), Does.Contain("+1 → +2 points").And.Contain("is let go"));
             Assert.That(back.Actions.Select(a => a.Label), Is.EqualTo(new[] { "Not now", "Give the job" }));
             Whys(sim, back);
+            Assert.That(WhyView.Build(Ctx(sim), ScholarSheet.PostWhy, id).Rows.Select(r => r.Label), Has.Some.Contains("district tops their family up to"));
             Ok(sim, back.Actions[0].Create(T(sim)));
             Assert.That(TownWords.Job(Ctx(sim), sim.State.Citizens.Citizen(id)), Is.EqualTo("Teacher, waiting for a job"));
             vm = new SheetVm();
