@@ -1,6 +1,6 @@
 # 044. Who works the plough and the tractor
 
-- Status: Approved (owner, 2026-12-13; G1 to G8 closed one per message)
+- Status: Approved (owner, 2026-12-13; G1 to G8 closed one per message; amended at the plan check, G9 and G10, 2026-12-24, ADR 0299)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Farming (the equipment ladder), People (hands and hiring)
@@ -77,7 +77,7 @@ availableHours(operator) = the operator's HandHours (hand, spec 006 §3.2), or t
 - **A hired Ploughman or Driver:** works only the machine; the rest of his paid day does nothing for the fields.
 - **The cap:** a machine works acres only while `operatorHours ≤ availableHours`. If the operator has fewer hours than the fields need, the machine works its first fields in order until they run out and says "works 17 of 20 acres: Ramu has no more hours". The fields it does not work get hand tools that day.
 - **Accrual points** (spec 003 §3.7): the machine's hours change when the fields it works change (a sowing, a harvest, a field cleared, an operator named or removed). Each is an accrual point so no hours are gained or lost in between.
-- **Neighbours' acres** (ADR 0137) count in `acresWorkedToday` after yours, at the same rate; nothing else of ADR 0137 changes.
+- **Neighbours' acres** (ADR 0137) count in `acresWorkedToday` after yours, at the same rate. **The tractor's operator drives for neighbours** (G9): the old "needs a hired hand who can drive it" test goes for the tractor (the tempo keeps it). Neighbours get as many whole acres as the operator's hours left after your fields allow, up to 8, and the fee, diesel and extra wear follow the acres done. Nothing else of ADR 0137 changes.
 - The values `operatorHoursPerAcre` are balancing data in `content/farming.json` (ADR 0027); the economy model may tune them without re-approval, the rule above may not.
 
 ### 3.4 You can drive (G4)
@@ -89,7 +89,7 @@ availableHours(operator) = the operator's HandHours (hand, spec 006 §3.2), or t
 
 ### 3.5 Pay and housing (G5)
 
-Set in §3.2. A hired operator needs no housing. His contract, lapse, renewal, letting go and reputation follow spec 015 §3.3, §3.8 and §3.9; unpaid at a close, he leaves at the next (spec 015's rule for a worker underpaid and refused a raise).
+Set in §3.2. A hired operator needs no housing. His contract, renewal, raise, letting go and reputation follow spec 015 §3.3, §3.8 and §3.9. **Unpaid at a close, he leaves at that close** (G10): the machine is idle at once and no wage is owed. A raise refused and still underpaid, he leaves at the next close (ADR 0082).
 
 ### 3.6 Buying and leasing: "Who works it?" (G6)
 
@@ -237,6 +237,8 @@ None for the owner (G1 to G8 closed). Left to the story's plan check, each a bui
 | G6 Buying with nobody named | **A:** always allowed; "Who works it?" rows; "Decide later" leaves it idle with a bell note; the same note when the operator goes |
 | G7 Older towns | **A:** one season's grace, then idle |
 | G8 Map and sheet | **A:** a working machine drawn at work, an idle one parked, no new picture; the operator on the sheet |
+| G9 Who drives for neighbours (2026-12-24) | **A:** the tractor's operator, after your own fields; the old "needs a hand" rule goes |
+| G10 A hired operator you cannot pay (2026-12-24) | **A:** he leaves at that close and the machine stops at once |
 
 ## 11. Cut first
 
