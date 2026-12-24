@@ -195,6 +195,7 @@ namespace Sim.View.Tests
                 ConfirmCardVm card = ConfirmCards.For(ctx, new OfferContract(sim.State.Clock.SimTime, a.Id, level));
                 long wage = Sim.Core.People.HiringRules.OfferWage(sim, a, level);
                 Assert.That(card.CashChange, Is.LessThan(-Sim.Core.People.PeopleRules.RestOfSeason(sim, wage)), "wage and the season's diesel");
+                Assert.That(card.Rows.Last().Value, Is.EqualTo(ctx.Fmt.Coins(sim.State.Ledger.Cash + card.CashChange)), "cash after acceptance, whatever the answer");
                 Assert.That(HiringBoard.Offer(ctx, a.Id).Lines.Count, Is.GreaterThanOrEqualTo(3));
             }
         }

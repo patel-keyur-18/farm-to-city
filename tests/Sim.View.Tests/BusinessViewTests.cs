@@ -89,6 +89,16 @@ namespace Sim.View.Tests
             Assert.That(a, Is.Not.Null, "a townsperson applied for the manager's post");
             if (sim.State.Businesses.Find(bakery).WorkerCitizen != 0 || sim.State.People.Workers.Any(w => w.Place == bakery && !w.IsManager))
                 Ok(sim, new LetWorkerGo(sim.State.Clock.SimTime, bakery));
+            // The offer card reads the same whatever the answer will be: the cost, and the business's own cash after it.
+            Sim.Core.Business.Business shop = sim.State.Businesses.Find(bakery);
+            ViewContext before = ViewKit2.Context(sim);
+            foreach (OfferLevel level in new[] { OfferLevel.Low, OfferLevel.Asked, OfferLevel.High })
+            {
+                ConfirmCardVm card = ConfirmCards.For(before, new HireManager(sim.State.Clock.SimTime, a.Id, bakery, level));
+                long cost = PeopleRules.RestOfSeason(sim, HiringRules.OfferWage(sim, a, level, bakery));
+                Assert.That(card.CashChange, Is.EqualTo(-cost));
+                Assert.That(card.Rows.Last().Value, Is.EqualTo(before.Fmt.Coins(System.Math.Max(0, shop.Ledger.Cash - cost))));
+            }
             Ok(sim, new HireManager(sim.State.Clock.SimTime, a.Id, bakery, OfferLevel.High));
             Citizen c = sim.State.Citizens.Citizen(a.CitizenId);
             Assert.That(c.Job, Is.EqualTo(CitizenJob.Business));

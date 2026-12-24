@@ -16,7 +16,7 @@ Spec 044 was built as ADR 0299 sets out. Building and checking it on screen sett
 3. **An idle tractor's trolley does not go to the mandi:** it is not running.
 4. **The row on Menu → Equipment** weighs your own fields' hours against what they save; neighbours' hours are shown apart.
 5. **"Who works it?" is one sheet** for buying (cash or loan), leasing and changing, with rows and two bottom buttons; no second confirm card. With word already out for an operator, its button opens the hiring board.
-6. **An offer's confirm card shows what acceptance costs** (wage, and for an operator the diesel), never a preview of the command: a preview rolled the applicant's answer, and a refusal showed as "0 coins". This was wrong for farm hand offers too.
+6. **An offer's confirm card is worked out, never read off a preview** of the command: a preview rolls the applicant's answer, and a refusal showed as "0 coins". It shows the cost (wage, and for an operator the diesel) and the cash after it: yours, or the business's own (with any overdraft) for a business's worker or manager. This was wrong for every offer of work.
 7. A commuting operator has no citizen card, as a commuter at a business: the Equipment sheet is where you see and change them.
 
 ## Consequences
