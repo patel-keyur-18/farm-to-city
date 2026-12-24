@@ -284,5 +284,8 @@
   {"label":"US-326","view":"farm","date":"2026-12-24","drawCalls":176,"batches":176,"setPassCalls":8,"triangles":7879,"visibleSprites":188,"spritePixels":50805,"sprites":3517},
   {"label":"US-327","view":"all","date":"2026-12-24","drawCalls":1424,"batches":1424,"setPassCalls":13,"triangles":50440,"visibleSprites":1872,"spritePixels":40614,"sprites":3517},
   {"label":"US-327","view":"village","date":"2026-12-24","drawCalls":418,"batches":418,"setPassCalls":9,"triangles":14274,"visibleSprites":531,"spritePixels":40191,"sprites":3517},
-  {"label":"US-327","view":"farm","date":"2026-12-24","drawCalls":176,"batches":176,"setPassCalls":8,"triangles":7879,"visibleSprites":188,"spritePixels":50805,"sprites":3517}
+  {"label":"US-327","view":"farm","date":"2026-12-24","drawCalls":176,"batches":176,"setPassCalls":8,"triangles":7879,"visibleSprites":188,"spritePixels":50805,"sprites":3517},
+  {"label":"US-329","view":"all","date":"2026-12-24","drawCalls":1368,"batches":1368,"setPassCalls":13,"triangles":46511,"visibleSprites":1786,"spritePixels":39008,"sprites":3471},
+  {"label":"US-329","view":"village","date":"2026-12-24","drawCalls":401,"batches":401,"setPassCalls":9,"triangles":13089,"visibleSprites":511,"spritePixels":38921,"sprites":3471},
+  {"label":"US-329","view":"farm","date":"2026-12-24","drawCalls":173,"batches":173,"setPassCalls":8,"triangles":7575,"visibleSprites":182,"spritePixels":51370,"sprites":3471}
 ]

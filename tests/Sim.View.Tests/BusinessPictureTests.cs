@@ -59,6 +59,10 @@ namespace Sim.View.Tests
         [TestCase("sweet_shop", 2, "pitch_building_3", "sweet_shop_pitch_3")]
         [TestCase("restaurant", 1, "pitch_building_2", "restaurant_pitch_2")]
         [TestCase("kirana", 2, "pitch_building_3", "kirana_pitch_3")]
+        [TestCase("tailor", -1, "tailor_building_s", "tailor_s")]
+        [TestCase("carpenter", -1, "carpenter_building_s", "carpenter_s")]
+        [TestCase("tailor", 0, "pitch_building_1", "tailor_pitch_1")]
+        [TestCase("carpenter", 2, "pitch_building_3", "carpenter_pitch_3")]
         public void NothingBeingBuiltLooksFinished(string type, int pitch, string building, string finished)
         {
             Simulation sim = Situations.Township();

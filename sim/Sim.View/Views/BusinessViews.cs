@@ -95,7 +95,11 @@ namespace Sim.View.Views
             BusinessDefs d = BusinessRules.Defs(sim);
             if (d == null || sim.State.Businesses == null) return vm;
             var buttons = new List<ActionVm>();
-            for (int i = 0; i < d.Types.Count; i++)
+            // By era, so a kind added later sits with its era's (types are saved by index: new ones go last in content).
+            var order = new List<int>();
+            for (int era = 0; order.Count < d.Types.Count; era++)
+                for (int i = 0; i < d.Types.Count; i++) if (d.Types[i].Era == era) order.Add(i);
+            foreach (int i in order)
             {
                 BusinessTypeDef t = d.Types[i];
                 bool open = BusinessRules.Unlocked(sim, t);

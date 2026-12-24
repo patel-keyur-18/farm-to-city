@@ -74,6 +74,18 @@ namespace Sim.View.Tests
             Assert.That(wanted.Where(n => !File.Exists(Art(n + ".png"))), Is.Empty, "its file is there");
         }
 
+        // US-329 (spec 043 §3.8): the tailor's and carpenter's pictures (acre, going up, three pitches) and the cloth are rendered.
+        [Test]
+        public void TailorAndCarpenterPicturesAreRendered()
+        {
+            var wanted = new List<string> { "icon_good_cloth" };
+            foreach (string s in new[] { "tailor", "carpenter" })
+                wanted.AddRange(new[] { s + "_s", s + "_building_s", s + "_pitch_1", s + "_pitch_2", s + "_pitch_3" });
+            Dictionary<string, double> ppu = CropArtTests.PpuByName();
+            Assert.That(wanted.Where(n => n != "icon_good_cloth" && (!ppu.ContainsKey(n) || ppu[n] < 1056)), Is.Empty, "rendered at 8x");
+            Assert.That(wanted.Where(n => !File.Exists(Art(n + ".png"))), Is.Empty, "its file is there");
+        }
+
         // AC-25: the 42 views nothing draws are gone, from the manifest, the files and the size table.
         [Test]
         public void NeverDrawnPicturesAreGone()

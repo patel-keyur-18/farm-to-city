@@ -30,7 +30,7 @@ namespace Sim.View.Tests
         public void EveryIconIsMaterial()
         {
             var icons = Icons();
-            Assert.That(icons.Count, Is.EqualTo(85), "40 goods (milled rice, mustard oil and oil cake added by US-304; chips, cornflakes, fruit pulp and packed milk by US-162), 29 objects, 7 weather, 3 stars, 6 medallions");
+            Assert.That(icons.Count, Is.EqualTo(86), "41 goods (milled rice, mustard oil and oil cake added by US-304; chips, cornflakes, fruit pulp and packed milk by US-162; cloth by US-329), 29 objects, 7 weather, 3 stars, 6 medallions");
             foreach (var kv in icons)
             {
                 Assert.That(kv.Value.Look, Is.EqualTo("material"), kv.Key + " is rendered by real_icons.py");

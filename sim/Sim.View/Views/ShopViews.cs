@@ -51,6 +51,7 @@ namespace Sim.View.Views
             if (r.Newcomer) return "newcomer_" + KindKey(r.Kind);
             RivalDef d = ShopRules.Defs(ctx.Sim).Rivals[r.Def];
             if (d.Kind == ShopKind.Meals) return "restaurant"; // the town dhaba, off the map
+            if (BazaarRules.Is(d.Kind)) return KindKey(d.Kind); // the village's tailor and carpenter: their own picture
             return "place_" + (d.Tile >= 0 ? ShopResearch.PlaceKind(ctx.Sim, d.Tile) : "halwai");
         }
 
@@ -68,6 +69,7 @@ namespace Sim.View.Views
         public static string Price(ViewContext ctx, ShopKind kind, Fixed factor)
         {
             Simulation sim = ctx.Sim;
+            if (BazaarRules.Is(kind)) return ctx.Strings.Get("shop.perPiece", "price", Piece(ctx, BazaarRules.Reference(sim, kind) * factor));
             if (kind == ShopKind.Chai) return ctx.Strings.Get("shop.perCup", "price", ctx.Fmt.Coins(Sim.Core.Finance.Money.Value(1, ShopRules.Reference(sim, kind, -1) * factor, 1)));
             if (kind == ShopKind.Sweets)
             {
@@ -77,15 +79,32 @@ namespace Sim.View.Views
             return PriceSetting(ctx, factor);
         }
 
+        /// <summary>A piece's price in coins.</summary>
+        internal static string Piece(ViewContext ctx, Fixed price) { return ctx.Fmt.Coins(Sim.Core.Finance.Money.Value(1, price, 1)); }
+
+        /// <summary>A tailor's piece in whole coins, so its parts add up to it: a metre of cloth, all its cloth, and the stitching that is left.</summary>
+        internal static void TailorPiece(ViewContext ctx, Business b, out long piece, out long metre, out long stitch)
+        {
+            Simulation sim = ctx.Sim;
+            ShopKindDef d = BazaarRules.Def(sim, ShopKind.Tailor);
+            long coin = Sim.Core.Finance.Money.Coin;
+            long Whole(long x) { return (x + coin / 2) / coin * coin; }
+            piece = Whole(Sim.Core.Finance.Money.Value(1, ShopRules.Price(sim, b, -1), 1));
+            metre = Whole(Sim.Core.Finance.Money.Value(1, BusinessRules.InputPrice(sim, d.ClothGood), 1));
+            stitch = piece - d.ClothMetres * metre;
+        }
+
         /// <summary>A share's *Why?* id: a business, or a rival (1,000,000 + its index).</summary>
         public static long ShareId(Business b) { return b.Id; }
         public static long ShareId(int rival) { return RivalBase + rival; }
         public const long RivalBase = 1_000_000;
 
-        /// <summary>"cups" or "kg" figures for a kind.</summary>
-        public static string Amount(ViewContext ctx, ShopKind kind, long n) { return kind == ShopKind.Chai ? Cups(ctx, n) : kind == ShopKind.Meals ? Portions(ctx, n) : ctx.Fmt.Kg(n); }
+        /// <summary>"cups", "portions", "pieces" or "kg" figures for a kind.</summary>
+        public static string Amount(ViewContext ctx, ShopKind kind, long n) { return BazaarRules.Is(kind) ? Pieces(ctx, n) : kind == ShopKind.Chai ? Cups(ctx, n) : kind == ShopKind.Meals ? Portions(ctx, n) : ctx.Fmt.Kg(n); }
 
         public static string Portions(ViewContext ctx, long n) { return ctx.Strings.Get(n == 1 ? "shop.portions.one" : "shop.portions.other", "n", ctx.Fmt.Integer(n)); }
+
+        public static string Pieces(ViewContext ctx, long n) { return ctx.Strings.Get(n == 1 ? "shop.pieces.one" : "shop.pieces.other", "n", ctx.Fmt.Integer(n)); }
 
         public static string Cups(ViewContext ctx, long n) { return ctx.Strings.Get(n == 1 ? "shop.cups.one" : "shop.cups.other", "n", ctx.Fmt.Integer(n)); }
 
@@ -133,6 +152,8 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("research.shopDemand." + t.Kind.ToString().ToLowerInvariant()), ShopWords.Amount(ctx, t.Kind, demand), "shopDemand", type) { Icon = t.Id });
             if (t.Kind == ShopKind.Veg || t.Kind == ShopKind.Grocery)
                 vm.Lines.Add(new LineVm(s.Get("research.shopReference." + t.Kind.ToString().ToLowerInvariant()), s.Get("research.shopMarkup", "pct", ctx.Fmt.Percent(d.RetailMarkup - Fixed.One)), "shopReference", type) { Icon = "coin" });
+            else if (BazaarRules.Is(t.Kind))
+                vm.Lines.Add(new LineVm(s.Get("research.shopReference.piece"), ShopWords.Price(ctx, t.Kind, Fixed.One), "shopReference", type) { Icon = "coin" });
             else
                 foreach (int g in ShopRules.KindGoods(sim, t.Kind))
                     vm.Lines.Add(new LineVm(s.Get("research.shopReference", "good", g < 0 ? s.Get("shop.chai") : s.Get(sim.Config.Game.Market.Goods[g].NameKey)),
@@ -246,6 +267,7 @@ namespace Sim.View.Views
                     vm.Lines.Add(new LineVm(s.Get("business.stock", "good", s.Get(sim.Config.Game.Market.Goods[g].NameKey)), ctx.Fmt.Kg(b.Stock[g]), "shopPutOut", BusinessWords.GoodId(b.Id, g))
                         { Icon = sim.Config.Game.Market.Goods[g].Id });
             }
+            else if (BazaarRules.Is(t.Kind)) AddPieceToday(ctx, vm, b, t);
             else if (t.Kind == ShopKind.Veg || t.Kind == ShopKind.Grocery)
             {
                 foreach (int g in t.Goods)
@@ -258,6 +280,32 @@ namespace Sim.View.Views
             GrowthSheet.AddToday(ctx, vm, b, t); // spec 028 §3.10: marketing and khata, a line each
             if (t.Kind != ShopKind.Grocery && (Fee(sim) > Fixed.Zero || b.FeeHeld > 0))
                 vm.Lines.Add(new LineVm(s.Get("shop.fee"), ctx.Fmt.Coins(b.FeeHeld), "shopFee", b.Id) { Icon = "coin", Note = s.Get("shop.feeNote") });
+        }
+
+        // The tailor's cloth, a piece's price and what goes into it, and the families yet to order (spec 043 §3.8, Preview 57).
+        private static void AddPieceToday(ViewContext ctx, SheetVm vm, Business b, BusinessTypeDef t)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            ShopKindDef d = BazaarRules.Def(sim, t.Kind);
+            bool tailor = t.Kind == ShopKind.Tailor;
+            if (tailor)
+                vm.Lines.Add(new LineVm(s.Get("shop.cloth"), s.Get(b.Stock[d.ClothGood] / d.ClothMetres == 1 ? "shop.clothValue.one" : "shop.clothValue.other",
+                    "m", ctx.Fmt.Integer(b.Stock[d.ClothGood]), "n", ctx.Fmt.Integer(b.Stock[d.ClothGood] / d.ClothMetres)), "shopCloth", b.Id) { Icon = "cloth" });
+            string note;
+            if (tailor)
+            {
+                ShopWords.TailorPiece(ctx, b, out _, out long metre, out long stitch);
+                note = s.Get("shop.pieceNote.tailor", "stitch", ctx.Fmt.Coins(stitch), "m", ctx.Fmt.Integer(d.ClothMetres), "metre", ctx.Fmt.Coins(metre));
+            }
+            else note = s.Get("shop.pieceNote.carpenter", "cost", ctx.Fmt.Coins(BazaarRules.PieceCost(sim, t.Kind)));
+            vm.Lines.Add(new LineVm(s.Get("shop.piece"), ShopWords.Piece(ctx, ShopRules.Price(sim, b, -1)), "shopPiece", b.Id) { Icon = "coin", Note = note });
+            if (!tailor && sim.State.Citizens != null)
+            {
+                int waiting = 0;
+                foreach (var h in sim.State.Citizens.Households) if (h.WantsFurniture) waiting++;
+                vm.Lines.Add(new LineVm(s.Get("shop.furniture"), ctx.Fmt.Integer(waiting), "shopFurniture", b.Id) { Icon = "population", Note = s.Get("shop.furnitureNote") });
+            }
         }
 
         // Grams that read as at least 0.1 kg: less than this would say "+0.0 kg".
@@ -406,11 +454,14 @@ namespace Sim.View.Views
             AddShopperPrice(ctx, vm, b, t);
 
             // Quality (§3.5, ADR 0092): standard or good, and what good costs this kind of shop.
-            Fixed factor = b.PriceFactor;
-            var q = new LineVm(s.Get("shop.quality"), ShopWords.Quality(ctx, quality, true), "shopQuality", id)
-                { Icon = "star", Note = s.Get("shop.qualityNote." + t.Kind.ToString().ToLowerInvariant()) };
-            q.Action = new ActionVm("quality", s.Get("business.change"), ShopWords.Quality(ctx, nextQuality, true), ActionKind.Secondary, true, null, at => new SetShop(at, id, factor, nextQuality));
-            if (t.Kind != ShopKind.Grocery) vm.Lines.Add(q); // a kirana sells one grade: staples
+            if (t.Kind != ShopKind.Grocery && !BazaarRules.Is(t.Kind)) // one grade: a kirana, a tailor, a carpenter
+            {
+                Fixed factor = b.PriceFactor;
+                var q = new LineVm(s.Get("shop.quality"), ShopWords.Quality(ctx, quality, true), "shopQuality", id)
+                    { Icon = "star", Note = s.Get("shop.qualityNote." + t.Kind.ToString().ToLowerInvariant()) };
+                q.Action = new ActionVm("quality", s.Get("business.change"), ShopWords.Quality(ctx, nextQuality, true), ActionKind.Secondary, true, null, at => new SetShop(at, id, factor, nextQuality));
+                vm.Lines.Add(q);
+            }
 
             if (t.Kind == ShopKind.Sweets) BusinessSheet.AddMixFor(ctx, vm, b, t);
             // The tea stall's milk a day and every shop's buying at the market are on its Supply tab (spec 030 §3.5, US-268).

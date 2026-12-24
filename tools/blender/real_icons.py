@@ -406,6 +406,23 @@ def good_rice_milled():
     return bowl_of("rice", (0xF2EEE2, 0xE6E0CE), 0.0062, 520, shape=(1.9, 0.75, 0.6))
 
 
+def good_cloth():
+    """Three lengths of folded cloth, stacked a little askew: indigo, madder and turmeric, each with its border."""
+    o = []
+    gold = M("clothBorder", 0xD9A93C, 0.6, grain=0.1, scale=500)
+    for i, (hexv, turn) in enumerate(((0x2E4E86, 0.10), (0xA83A2C, -0.12), (0xD98A1E, 0.06))):
+        m = M("cloth%d" % i, hexv, 0.92, grain=0.22, scale=520)
+        rot = Matrix.Rotation(turn, 3, "Z")
+        z = 0.019 + i * 0.036
+        for k, dz in enumerate((-0.008, 0.008)):     # the two halves of the fold
+            o.append(R.box("layer%d%d" % (i, k), (0.17, 0.12, 0.015), rot @ Vector((0.004 * k, 0, z + dz)), m, bevel=0.005, rot_z=turn))
+        o.append(R.cylinder("fold%d" % i, 0.0155, 0.0155, 0.17, rot @ Vector((0, -0.056, z)), m, segs=20,
+                            rot=rot @ Matrix.Rotation(math.radians(90), 3, "Y"), smooth=True))
+        for x in (0.052, 0.066):                     # the border's two bands, over the top
+            o.append(R.box("band%d%d" % (i, int(x * 1000)), (0.007, 0.114, 0.0025), rot @ Vector((x, 0.002, z + 0.0158)), gold, rot_z=turn))
+    return o
+
+
 def good_lentils():
     return bowl_of("lentils", (0xD8692E, 0xC85A24), 0.0075, 360, shape=(1.0, 1.0, 0.45))
 
@@ -1097,7 +1114,7 @@ ICONS = {
     # goods (33)
     "icon_good_amaranth": good_amaranth, "icon_good_apple": good_apple, "icon_good_atta": good_atta, "icon_good_atta_laddoo": good_atta_laddoo,
     "icon_good_banana": good_banana, "icon_good_berseem": good_berseem, "icon_good_bran": good_bran, "icon_good_cattle_feed": good_cattle_feed,
-    "icon_good_coriander": good_coriander, "icon_good_curd": good_curd, "icon_good_ghee": good_ghee, "icon_good_green_fodder": good_green_fodder,
+    "icon_good_cloth": good_cloth, "icon_good_coriander": good_coriander, "icon_good_curd": good_curd, "icon_good_ghee": good_ghee, "icon_good_green_fodder": good_green_fodder,
     "icon_good_guava": good_guava, "icon_good_lentils": good_lentils, "icon_good_maize": good_maize, "icon_good_mango": good_mango,
     "icon_good_methi": good_methi, "icon_good_milk": good_milk, "icon_good_mustard": good_mustard, "icon_good_okra": good_okra,
     "icon_good_paneer": good_paneer, "icon_good_papaya": good_papaya, "icon_good_pav": good_pav, "icon_good_peas": good_peas,
