@@ -124,6 +124,33 @@ namespace Sim.Core.Tests
             Assert.That(lost / (double)polled, Is.LessThanOrEqualTo(0.15), "a competent town loses at most about 1 poll in 10");
         }
 
+        // ADR 0312: each building that answers a petition reaches enough of your homes to answer it: the families left outside its reach are fewer than it takes
+        // to raise the petition. From the Town bot's towns (FTC_SEEDS, default 8).
+        [Test, Category("Balance")]
+        public void PetitionsCanBeMet()
+        {
+            string env = Environment.GetEnvironmentVariable("FTC_SEEDS");
+            int seeds = env == null ? 8 : int.Parse(env);
+            var left = new string[seeds];
+            SimConfig config = LiveTownship();
+            Runs.Each(seeds, i =>
+            {
+                Simulation sim = Economy.RunBot(config, new TownBot(false), 62, (ulong)(i + 1), null).Sim;
+                var homes = TownLifeRules.Yours(sim).Select(x => sim.State.Land.Buildings.Find(b => b.Id == x.HomeId)).Where(b => b != null && b.TileId >= 0).ToList();
+                int needed = PetitionRules.Needed(sim, PetitionRules.Def(sim), TownLifeRules.Yours(sim).Count);
+                UtilityDef tower = UtilityRules.Def(sim, UtilityDef.Tower);
+                var outside = new (string What, int Count)[]
+                {
+                    ("hall", homes.Count(h => !CivicRules.Covered(sim, CivicDef.Hall, h.TileId))),
+                    ("watchman", homes.Count(h => !CivicRules.Covered(sim, CivicDef.Watchman, h.TileId))),
+                    ("playground", homes.Count(h => !CivicRules.Covered(sim, CivicDef.Playground, h.TileId))),
+                    ("tower", homes.Count(h => !CoverageRules.Within(sim, h.TileId, tower.Tile, tower.Reach))),
+                };
+                left[i] = string.Join(", ", outside.Where(o => o.Count >= needed).Select(o => "seed " + (i + 1) + " " + o.What + " leaves " + o.Count + " (" + needed + " raise it)"));
+            });
+            Assert.That(left.Where(x => x.Length > 0), Is.Empty);
+        }
+
         // AC-13 (spec 041): the favour-myself bot against the fair one on the same seeds: it loses at least as often, its conflict score is higher, and it ends at most 20% richer.
         [Test, Category("Balance")]
         public void FavourMyself()

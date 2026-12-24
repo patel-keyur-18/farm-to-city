@@ -54,12 +54,12 @@ namespace Sim.Core.Tests
             return b;
         }
 
-        /// <summary>The first acre with no pond or well in reach and a working tower's reach over it.</summary>
+        /// <summary>The first acre with no pond or well in reach, under the tower's reach and the drains' (so drains can help it).</summary>
         private static int TowerOnlyTile(Simulation sim)
         {
-            UtilityDef t = UtilityRules.Def(sim, Tower);
+            UtilityDef t = UtilityRules.Def(sim, Tower), drains = UtilityRules.Def(sim, Drains);
             foreach (Tile x in sim.State.Land.Tiles)
-                if (x.Terrain != Terrain.River && !LandValueRules.PondOrWell(sim, x.Id) && CoverageRules.Within(sim, x.Id, t.Tile, t.Reach)) return x.Id;
+                if (x.Terrain != Terrain.River && !LandValueRules.PondOrWell(sim, x.Id) && CoverageRules.Within(sim, x.Id, t.Tile, t.Reach) && CoverageRules.Within(sim, x.Id, drains.Tile, drains.Reach)) return x.Id;
             Assert.Fail("no acre only the tower reaches");
             return -1;
         }
@@ -70,7 +70,7 @@ namespace Sim.Core.Tests
         {
             Simulation sim = Township();
             Assert.That(UtilityRules.Defs(sim).Steps.Select(d => d.Tile).ToArray(), Is.EqualTo(new[] { 316, 300, 396, 324, 332, 279, 295, 332 }), "the plots approved from the ring's preview, the plants' by the river (Preview 43), and recycling on the post's acre (ADR 0304)");
-            Assert.That(UtilityRules.Defs(sim).Steps.Select(d => (d.Reach, d.Capacity)).Take(2).ToArray(), Is.EqualTo(new[] { (400, 400), (600, 300) }));
+            Assert.That(UtilityRules.Defs(sim).Steps.Select(d => (d.Reach, d.Capacity)).Take(2).ToArray(), Is.EqualTo(new[] { (1500, 400), (600, 300) }));
             foreach (int u in new[] { Tower, Drains, Collection }) Assert.That(UtilityRules.TakesMaterials(sim, u), Is.True, "materials and masons");
             foreach (int u in new[] { Generator, Grid }) Assert.That(UtilityRules.TakesMaterials(sim, u), Is.False, "fitted the same day");
 

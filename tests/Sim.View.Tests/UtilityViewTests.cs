@@ -80,7 +80,7 @@ namespace Sim.View.Tests
             }
             Assert.That(Plot(sim, Grid).Lines.Single(l => l.Label == "Capacity").Value, Is.EqualTo("No limit"));
             Assert.That(Plot(sim, Grid).Lines.Single(l => l.Label == "Reach").Value, Is.EqualTo("The whole town"));
-            Assert.That(Plot(sim, Tower).Lines.Single(l => l.Label == "Reach").Value, Is.EqualTo("400 m"));
+            Assert.That(Plot(sim, Tower).Lines.Single(l => l.Label == "Reach").Value, Is.EqualTo("1,500 m"));
             Assert.That(Plot(sim, Generator).Lines.Select(l => l.Label), Does.Contain("Its smoke"), "the generator says what its smoke reaches");
             Assert.That(Plot(sim, Collection).Lines.Select(l => l.Label), Does.Contain("The collector's wage a season, from Utilities"));
         }
@@ -150,7 +150,7 @@ namespace Sim.View.Tests
             var labels = vm.Lines.Select(l => l.Label).ToList();
             Assert.That(labels, Does.Contain("Utilities service"));
             Assert.That(labels, Does.Contain("Health those homes keep"));
-            Assert.That(vm.Lines.Single(l => l.Label == "Reach").Value, Does.StartWith("400 m · "));
+            Assert.That(vm.Lines.Single(l => l.Label == "Reach").Value, Does.StartWith("1,500 m · "));
             Assert.That(vm.Lines.Single(l => l.Label == "Health those homes keep").Value, Is.EqualTo("4 points a season"));
             AssertWhys(sim, vm);
         }
