@@ -1,12 +1,12 @@
-# 0308. The Township's pace target is about day 125
+# 0309. The Township's pace target is about day 125
 
 - Date: 2026-12-24
 - Status: Accepted (owner). Supersedes the Township pace of ADR 0120 (competent day 101)
-- Related: ADR 0307 (the bot's borrowing), ADR 0269, spec 023 AC-15
+- Related: ADR 0308 (the bot's borrowing), ADR 0269, spec 023 AC-15
 
 ## Context
 
-ADR 0120 measured the Township at a median of day 101 with a bot that borrowed up to the bank's collateral limit. It was then foreclosed about 11 days after the Township (ADR 0286). Held to what it can repay (ADR 0307), the same bot arrives at a median of day 125; the saver is unchanged at 135; the Town comes at day 246.
+ADR 0120 measured the Township at a median of day 101 with a bot that borrowed up to the bank's collateral limit. It was then foreclosed about 11 days after the Township (ADR 0286). Held to what it can repay (ADR 0308), the same bot arrives at a median of day 125; the saver is unchanged at 135; the Town comes at day 246.
 
 ## Options
 

@@ -1,6 +1,6 @@
 # 043. Town services and growth: police and fire, the private clinic, floods and recession, the hotel, the dairy farm, the holding, scholarships, and the Could stories
 
-- Status: Approved (owner, 2026-12-13; G1 to G11 closed one per message). §3.9 to §3.11 (US-333 to US-335) are unbuilt: cut from Sprint 50 to the backlog (ADR 0307)
+- Status: Approved (owner, 2026-12-13; G1 to G11 closed one per message). §3.9 to §3.11 (US-333 to US-335) are unbuilt: cut from Sprint 50 to the backlog (ADR 0308)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: People and the town, Businesses, Governance and public finance, Risk and events, Livestock, Roadmap (Phase 4A)

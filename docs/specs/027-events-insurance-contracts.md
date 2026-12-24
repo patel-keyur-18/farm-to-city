@@ -307,7 +307,7 @@ Both previews are exact artifacts that look like the game, approved before any U
 | Crop insurance | premium about 0.1–0.3% of the sum insured; expected payout below the premium (loading 1.30) | measured payout ÷ premium within 0.7–0.95 (0.85 crop, 0.73 property measured in Sprint 24; business 0.11 on one claim in 48 seeds) |
 | Property and business insurance | expected payout below the premium; a fire year pays more than it cost | measured |
 | Forward contracts | the contract price 3% below the expected; the hedged median no better than the unhedged | ±1% |
-| The Township's pace (day 125 competent, ADR 0308; 101 when this was measured) | unchanged within 2 days: events start at the Township | ±2 days |
+| The Township's pace (day 125 competent, ADR 0309; 101 when this was measured) | unchanged within 2 days: events start at the Township | ±2 days |
 | Archetype bots (ADR 0016) | within 20% on net worth and happiness | 1.13 holds |
 | A town left alone | solvent and levelled after a year of defaults | none short |
 | `eventPart` (0.04%) | set from the measured hail, drought and waterlogging claims | ±0.05 points |

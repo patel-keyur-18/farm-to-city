@@ -186,7 +186,7 @@ namespace Tools.Balancer
         }
 
         /// <summary>
-        /// The co-op's loan for this price: within its limit and within what the bot can repay (ADR 0307). The limit is collateral alone and
+        /// The co-op's loan for this price: within its limit and within what the bot can repay (ADR 0308). The limit is collateral alone and
         /// rises with land value, so every season's payments, this loan's included, are held to half the last season's net result.
         /// </summary>
         private static long Loan(Simulation sim, long price, int term = 8)

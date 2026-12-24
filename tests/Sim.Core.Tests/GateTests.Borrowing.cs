@@ -5,7 +5,7 @@ namespace Sim.Core.Tests
 {
     public partial class GateTests
     {
-        // ADR 0307: the Township and Town bots borrow only what they can repay (the playtest town must not carry a foreclosure).
+        // ADR 0308: the Township and Town bots borrow only what they can repay (the playtest town must not carry a foreclosure).
         // FTC_SEEDS, default 3; 200 at the sprint's end.
         [Test, Category("Balance")]
         public void TownBotKeepsItsLand()

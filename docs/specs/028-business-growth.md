@@ -300,7 +300,7 @@ Tests are named for the story that builds them; the sprint's tests file under `t
 | Tempo | **as built (ADR 0162, rescaled to a 4-day season): a leg you use saves 700, the let-out nets 300 a leg and never pays the standing cost on its own: it is a way to earn from idle legs, not a business; no payback figure is promised** | as built |
 | Benefits | each costs more than the output it adds; poaching 5% to about 2.6% with all four | ±1 point |
 | Accidents | about 1.8% a season a worker | ±0.5 points |
-| The Township's pace (day 125 competent, ADR 0308; 101 when this was measured) | unchanged within 2 days: nothing here starts before the Township | ±2 days |
+| The Township's pace (day 125 competent, ADR 0309; 101 when this was measured) | unchanged within 2 days: nothing here starts before the Township | ±2 days |
 | Archetype bots (ADR 0016) | within 20% on net worth and happiness | 1.13 holds |
 | A town left alone | solvent after a year of defaults | none short |
 
