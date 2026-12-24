@@ -151,6 +151,44 @@ namespace Sim.Core.Tests
             Assert.That(left.Where(x => x.Length > 0), Is.Empty);
         }
 
+        // ADR 0226 §15 A7 (US-331): the Town bot that favours itself against the fair one on the same seeds, over several elections: it loses at least as many, builds a
+        // conflict score, and ends at most 20% richer. FTC_SEEDS, default 4.
+        [Test, Category("Balance")]
+        public void TownBotFavourMyself()
+        {
+            string env = Environment.GetEnvironmentVariable("FTC_SEEDS");
+            int seeds = env == null ? 4 : int.Parse(env);
+            var runs = new (int Polls, int Lost, int Scandals, double Worth, double Score)[seeds * 2];
+            SimConfig config = LiveTownship();
+            Runs.Each(seeds * 2, k =>
+            {
+                var seen = new HashSet<long>();
+                int lost = 0, scandals = 0;
+                double score = 0;
+                Simulation last = null;
+                Economy.RunBot(config, new TownBot(false) { FavourSelf = k % 2 == 1 }, 146, (ulong)(k / 2 + 1), sim =>
+                {
+                    last = sim;
+                    PoliticsState p = sim.State.Township?.Politics;
+                    if (p == null) return;
+                    if (p.Pending != null && seen.Add(p.NextPoll) && p.Pending.Result == PollResult.Lost) lost++;
+                    scandals += sim.PendingEvents.Count(e => e is Sim.Core.Events.Scandal);
+                    score = Math.Max(score, ConflictRules.Score(sim));
+                });
+                runs[k] = (seen.Count, lost, scandals, Sim.Core.Finance.Reporting.NetWorth(last).Total / (double)Coin, score);
+            });
+            var fair = runs.Where((r, k) => k % 2 == 0).ToList();
+            var favour = runs.Where((r, k) => k % 2 == 1).ToList();
+            double Mid(IEnumerable<double> v) { var l = v.OrderBy(x => x).ToList(); return l[l.Count / 2]; }
+            double fairWorth = Mid(fair.Select(r => r.Worth)), favourWorth = Mid(favour.Select(r => r.Worth));
+            TestContext.Out.WriteLine("FAVOURTOWN polls fair " + fair.Sum(r => r.Polls) + " lost " + fair.Sum(r => r.Lost) + ", favouring " + favour.Sum(r => r.Polls) + " lost " + favour.Sum(r => r.Lost)
+                + "; scandals " + fair.Sum(r => r.Scandals) + " / " + favour.Sum(r => r.Scandals) + "; highest score " + favour.Max(r => r.Score).ToString("0")
+                + "; net worth median " + fairWorth.ToString("0") + " / " + favourWorth.ToString("0") + " (" + ((favourWorth / fairWorth - 1) * 100).ToString("0.0") + "%)");
+            Assert.That(favour.Max(r => r.Score), Is.GreaterThan(0), "it really favoured itself");
+            Assert.That(favour.Sum(r => r.Lost), Is.GreaterThanOrEqualTo(fair.Sum(r => r.Lost)), "favouring yourself loses at least as many polls");
+            Assert.That(favourWorth, Is.LessThanOrEqualTo(fairWorth * 1.20), "at most 20% richer than a fair town");
+        }
+
         // AC-13 (spec 041): the favour-myself bot against the fair one on the same seeds: it loses at least as often, its conflict score is higher, and it ends at most 20% richer.
         [Test, Category("Balance")]
         public void FavourMyself()

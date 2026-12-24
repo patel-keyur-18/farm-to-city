@@ -33,6 +33,7 @@ namespace Tools.Balancer
             base.Play(sim, t);
             if (sim.State.Township == null || !TownshipRules.Reached(sim)) return;
             Petitions(sim, t);
+            if (FavourSelf) Favour(sim, t);
             if (TownshipRules.TownReached(sim)) { if (_stations) Stations(sim, t); return; }
             School(sim, t);
             foreach (string id in Shops) { Business b = Standing(sim, id); if (b != null) Manage(sim, t, b); }
@@ -56,6 +57,20 @@ namespace Tools.Balancer
                 else if (p.Topic != PetitionDef.Hall) Ok(sim, new AnswerPetition(t, p.Id, 0));
             }
             if (CivicRules.CanPost(sim, CivicDef.Hall) == RejectReason.None) Ok(sim, new PostCivicJob(t, CivicDef.Hall));
+        }
+
+        /// <summary>Spec 041 §9: favour yourself. Once a day your own fields beside the plan go into it, and every work or road that lifts your own land is let to your own firm.</summary>
+        public bool FavourSelf { get; set; }
+
+        private static void Favour(Simulation sim, long t)
+        {
+            if (t % 86_400 / 3600 != 11) return;
+            MapDef map = sim.Config.Game.Map;
+            foreach (Parcel p in sim.State.Land.Parcels)
+                if (p.Owned && LandUseRules.CanWiden(sim, p.Id) == RejectReason.None) Ok(sim, new WidenTownPlan(t, map.Parcels[p.Id].Id));
+            foreach (TownWorkDef w in sim.Config.Game.Treasury.Works)
+                if (ConflictRules.WorkPoints(sim, w.Id) > 0) Ok(sim, new CommissionWorks(t, w.Id, tender: 85));
+            for (int road = 0; road < 6; road++) Ok(sim, new PaveRoad(t, road, false, 0, 85));
         }
 
         private static Business Standing(Simulation sim, string id)

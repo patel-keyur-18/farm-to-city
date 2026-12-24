@@ -33,15 +33,23 @@ namespace Sim.Core.Tests
             var bs = sim.State.Businesses.Businesses;
             long bid = bs.Count == 0 ? 1 : bs[Pick(1, bs.Count)].Id;
             string pid = map.Parcels[Pick(2, map.Parcels.Count)].Id;
-            int tile = Pick(3, sim.State.Land.Tiles.Count);
+            var mine = sim.State.Land.Tiles.Where(x => sim.State.Land.Parcels[x.ParcelId].Owned).Select(x => x.Id).ToList();
+            int tile = mine.Count == 0 ? Pick(3, sim.State.Land.Tiles.Count) : mine[Pick(3, mine.Count)];
             var houses = sim.State.Land.Buildings;
             long house = houses.Count == 0 ? 1 : houses[Pick(4, houses.Count)].Id;
             var people = sim.State.Citizens.Households.SelectMany(h => h.Members).ToList();
+            var offered = ScholarshipRules.Offers(sim);
+            if (offered.Count > 0 && Pick(19, 2) == 0) people = offered;
             long citizen = people.Count == 0 ? 1 : people[Pick(5, people.Count)];
             var works = sim.Config.Game.Treasury.Works;
             string work = works[Pick(6, works.Count)].Id;
             long grams = Pick(7, 500) * 1000L;
             long id = Pick(8, 8) + 1;
+            // Real ids where the town has the thing, so a command can be accepted: a machine of yours, an applicant waiting.
+            var machines = sim.State.Equipment?.Machines;
+            long machine = machines == null || machines.Count == 0 ? id : machines[Pick(17, machines.Count)].Id;
+            var waiting = sim.State.People?.Applicants;
+            long applicant = waiting == null || waiting.Count == 0 ? id : waiting[Pick(18, waiting.Count)].Id;
             bool on = Pick(9, 2) == 0;
             int n = Pick(10, 6);
             long money = (Pick(11, 200) + 1) * 1000 * Money.Coin;
@@ -51,8 +59,8 @@ namespace Sim.Core.Tests
                 case 1: return new EndShopLease(t, house);
                 case 2: return new RenewShopLease(t, house, AnyOf<LeaseChoice>(n));
                 case 3: return new MoveShop(t, bid, house);
-                case 4: return new SetMachineOperator(t, id, AnyOf<OperatorKind>(n));
-                case 5: return new ClearMachineOperator(t, id);
+                case 4: return new SetMachineOperator(t, machine, AnyOf<OperatorKind>(n), sim.State.People?.Hands.Count > 0 ? sim.State.People.Hands[0].Id : 0);
+                case 5: return new ClearMachineOperator(t, machine);
                 case 6: return new EnlargeBusiness(t, bid, Pick(12, 3));
                 case 7: return new SetTruckRate(t, Pick(13, 3));
                 case 8: return new SetBusFare(t, Pick(13, 4));
@@ -62,7 +70,7 @@ namespace Sim.Core.Tests
                 case 12: return new SetMustardGrain(t, bid, grams);
                 case 13: return new SetPlantLine(t, bid, n, on);
                 case 14: return new SetPlantOwn(t, bid, n, grams);
-                case 15: return new HireGeneralManager(t, id);
+                case 15: return new HireGeneralManager(t, applicant);
                 case 16: return new DismissGeneralManager(t);
                 case 17: return new JoinHolding(t, bid);
                 case 18: return new LeaveHolding(t, bid);
@@ -106,7 +114,34 @@ namespace Sim.Core.Tests
             FoodPlant.Open(works);
             Simulation scholars = ScholarshipTests.Offered(out _, "construction_firm");
             CashTo(scholars, 5_000_000 * Money.Coin);
-            return new[] { bond, shop, works, scholars };
+            Simulation holding = Uses.Town(3);
+            CashTo(holding, 5_000_000 * Money.Coin);
+            HoldingTests.Open(holding, "bakery", "dairy");
+            HoldingTests.Posted(holding);
+            Simulation hotel = HotelKit.Town();
+            HotelKit.Open(hotel);
+            HotelKit.Paved(hotel, Sim.Core.Definitions.RoadCondition.Potholed);
+            Simulation trucks = Uses.Town(4);
+            CashTo(trucks, 5_000_000 * Money.Coin);
+            TruckKit.PaveAll(trucks);
+            TruckKit.Open(trucks);
+            Simulation machines = EquipmentTests.WithSheds();
+            EquipmentTests.Era(machines, "town");
+            Ok(machines, new BuyMachine(machines.State.Clock.SimTime, "tractor"));
+            Simulation firm = TenderTests.Town(out _);
+            CashTo(firm, 5_000_000 * Money.Coin);
+            Simulation flats = Flats.Township();
+            CashTo(flats, 5_000_000 * Money.Coin);
+            Flats.Pucca(flats, Uses.Tile(flats, Uses.Own(flats, Uses.Farm(flats, i => true))), HouseLayout.OneFamily);
+            Simulation out_ = ElectionTests.Ready();
+            typeof(PoliticsState).GetProperty("Rival").GetSetMethod(true).Invoke(out_.State.Township.Politics, new object[] { 0 });
+            ShopHouseTests.ShopHouse(shop); // a second, empty shop-house: one to let
+            Simulation council = CouncilTests.Revision(40);
+            Ok(council, new SetBudget(council.State.Clock.SimTime, 0, council.State.Treasury.Budget[0] + 1_000 * Money.Coin)); // a staged change, to put to the vote
+            Simulation scandal = ElectionTests.Ready();
+            typeof(PoliticsState).GetProperty("ScandalUnseen").GetSetMethod(true).Invoke(scandal.State.Township.Politics, new object[] { true });
+            typeof(PoliticsState).GetProperty("OutSince").GetSetMethod(true).Invoke(out_.State.Township.Politics, new object[] { out_.State.Clock.SimTime - 40 * out_.Clock.SecondsPerSeason });
+            return new[] { bond, shop, works, scholars, holding, hotel, trucks, machines, firm, flats, out_, council, scandal };
         }
 
         // ADR 0226 §15 A7: from the Town bot's town, 20 sequences of 200 random 4A commands at one instant: net worth never rises by more than a coin a command
@@ -145,6 +180,9 @@ namespace Sim.Core.Tests
             });
             TestContext.Out.WriteLine("ZEROTIME4A " + (states + kits.Length) + " towns; accepted by kind (" + tally.Count + " of " + Town4aCommands + "): "
                 + string.Join(", ", tally.OrderBy(k => k.Key, StringComparer.Ordinal).Select(k => k.Key + " " + k.Value)));
+            // The ten not reached move none of your money, or only spend it, and have their own tests: AnswerScholarPost, SponsorStudent, StopScholarship
+            // (ScholarshipOnlySpends), LeaveHolding and SetHoldingTarget (HoldingChurn), MoveShop, RenewShopLease, LetToSell, PayPlanShare, FileMotion.
+            Assert.That(tally.Count, Is.GreaterThanOrEqualTo(34), "the check really ran them");
             Assert.That(failures.OrderBy(f => f, StringComparer.Ordinal).ToList(), Is.Empty);
         }
 

@@ -20,7 +20,7 @@ namespace Sim.Core.Tests
         private static long Day { get { return ClockDef.SecondsPerDay; } }
 
         /// <summary>A Town, an hour on, so the first poll's date is set.</summary>
-        private static Simulation Ready()
+        internal static Simulation Ready()
         {
             Simulation sim = Uses.Town();
             sim.AdvanceTo(Now(sim) + 3600);
