@@ -17,7 +17,7 @@ namespace Sim.Core.Tests
     /// <summary>US-324 (spec 037 §3.5, ADR 0289): the shop below and two flats above, on an acre that fronts a road.</summary>
     public class ShopHouseTests
     {
-        private static Simulation Town()
+        internal static Simulation Town()
         {
             Simulation sim = UpgradeTests.Township();
             sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Posting(Account.Cash, 20_000_000 * Coin), new Posting(Account.OpeningEquity, -20_000_000 * Coin));
@@ -42,7 +42,7 @@ namespace Sim.Core.Tests
             return -1;
         }
 
-        private static Building ShopHouse(Simulation sim)
+        internal static Building ShopHouse(Simulation sim)
         {
             Building b = UpgradeTests.House(sim, Acre(sim, true));
             b.Pucca = true;
@@ -50,7 +50,7 @@ namespace Sim.Core.Tests
             return b;
         }
 
-        private static Business.Business Stall(Simulation sim, long house = 0, int pitch = -1)
+        internal static Business.Business Stall(Simulation sim, long house = 0, int pitch = -1)
         {
             Ok(sim, new FoundBusiness(Now(sim), "veg_stall", 0, 100_000_00, false, null, pitch, house: house));
             return sim.State.Businesses.Businesses.Last();

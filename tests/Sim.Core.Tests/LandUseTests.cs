@@ -164,7 +164,17 @@ namespace Sim.Core.Tests
             Fixed lv = LandValueRules.Of(sim, Uses.Tile(sim, id));
             Assert.That(share, Is.GreaterThan(0));
 
+            // ADR 0310: the gain on your own land is paid to the town as a betterment charge, so planning it makes no money.
+            CashTo(sim, share - 1);
+            Assert.That(sim.Execute(new WidenTownPlan(Uses.T(sim), id)).Reason, Is.EqualTo(RejectReason.InsufficientFunds));
+            CashTo(sim, share + 1_000 * Money.Coin);
+            long cash = sim.State.Ledger.Cash, book = Uses.P(sim, id).CostBasis, fees = sim.State.Treasury.Ledger.Balance(Account.LandUseFees);
+
             Ok(sim, new WidenTownPlan(Uses.T(sim), id));
+            Assert.That(cash - sim.State.Ledger.Cash, Is.EqualTo(share), "you pay the gain");
+            Assert.That(Uses.P(sim, id).CostBasis - book, Is.EqualTo(share), "part of what the land cost");
+            Assert.That(System.Math.Abs(sim.State.Treasury.Ledger.Balance(Account.LandUseFees) - fees), Is.EqualTo(share), "the town is paid");
+            Assert.That(sim.State.Ledger.Reconcile(), Is.Null);
             Assert.That(LandValueRules.Of(sim, Uses.Tile(sim, id)), Is.EqualTo(lv + sim.Config.Game.Town.InPlanValue), "at once");
             Assert.That(LandRules.ParcelPrice(sim, Uses.P(sim, id)) - value, Is.EqualTo(share), "the card's share is the gain");
             Assert.That(sim.DrainEvents().OfType<TownPlanChanged>().Single().YourShare, Is.EqualTo(share));

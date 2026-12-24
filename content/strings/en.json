@@ -9960,6 +9960,7 @@
   "cash.row.4665.in": "Land-use fees",
   "cash.row.4665.out": "Land-use fees refunded",
   "ledger.landUseFee": "Changed a field's use",
+  "ledger.bettermentCharge": "Betterment charge",
   "ledger.plotRent": "Rent of an estate plot",
   "progress.reached.town": "Your Town",
   "progress.done.town": "Your Township is a Town.",

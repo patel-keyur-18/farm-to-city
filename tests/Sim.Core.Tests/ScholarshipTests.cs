@@ -21,7 +21,7 @@ namespace Sim.Core.Tests
         private static long Cost(Simulation sim) { return MarketRules.Indexed(sim, sim.Config.Game.Scholarships.Cost); }
 
         /// <summary>A Town whose public clinic is open with its doctor, as its gate leaves it.</summary>
-        private static Simulation Town()
+        internal static Simulation Town()
         {
             Simulation sim = Uses.Town();
             ClinicState s = ClinicRules.State(sim);
@@ -41,7 +41,7 @@ namespace Sim.Core.Tests
         }
 
         /// <summary>A Town with the named businesses open, cash in hand, and one graduate on offer.</summary>
-        private static Simulation Offered(out Citizen g, params string[] types)
+        internal static Simulation Offered(out Citizen g, params string[] types)
         {
             Simulation sim = Town();
             var tiles = new System.Collections.Generic.List<int>();
