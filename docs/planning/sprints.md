@@ -1682,7 +1682,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 **Sprint end checklist**
 
 - [x] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
-- [x] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
 - [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
 - [x] Test checklist with device-only rows marked (`s49-machines-crafts-recycling.md`; no build this sprint)
 - [x] `STATUS.md`, feature files and this file updated
@@ -1691,7 +1691,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 50 · 24 Feb – 2 Mar 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** In progress (started 2026-12-24). Order: the Development build, US-331, US-332; the Coulds cut (ADR 0308)
+- **Status:** Built (2026-12-24; pull request next; the owner's builds open). Order: the Development build, US-331, US-332; the Coulds cut (ADR 0308)
 - **Branch:** `sprint/50-exploits-playtest-release`, from `main` after PR #63 (`9e4d8bf5`)
 - **Goal:** The 4A exploit checks and balance (US-331); the Town playtest town and the Release build (US-332).
 - **Points:** 8 (US-333 to US-335 cut, ADR 0308)
@@ -1701,8 +1701,8 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-331 | The 4A exploit checks and balance | [F20.1](features/F20.1-balancer-and-health-checks.md) | 5 | Must | To do |
-| US-332 | The Town playtest town and the Release build | [F10.4](features/F10.4-town-playtest-and-gate.md) | 3 | Must | To do |
+| US-331 | The 4A exploit checks and balance | [F20.1](features/F20.1-balancer-and-health-checks.md) | 5 | Must | Done |
+| US-332 | The Town playtest town and the Release build | [F10.4](features/F10.4-town-playtest-and-gate.md) | 3 | Must | Town agreed; builds with the owner |
 | US-333 | Tractor hire as a business, owning a cold store | [F13.2](features/F13.2-irrigation-and-equipment.md) | 5 | Could | Cut (ADR 0308) |
 | US-334 | Sharecropping and breed improvement | [F15.3](features/F15.3-zoning-and-land-value.md) | 5 | Could | Cut (ADR 0308) |
 | US-335 | Pensions and provident fund, town-wide strikes | [F11.4](features/F11.4-full-hiring-and-hr.md) | 5 | Could | Cut (ADR 0308) |
@@ -1711,11 +1711,11 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 **Sprint end checklist**
 
-- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
-- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
-- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
-- [ ] Test checklist with device-only rows marked (when there is a build)
-- [ ] `STATUS.md`, feature files and this file updated
+- [x] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [x] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
+- [x] Test checklist with device-only rows marked (when there is a build)
+- [x] `STATUS.md`, feature files and this file updated
 - [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
 
 
