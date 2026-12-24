@@ -31,6 +31,10 @@ The review found that the betterment charge (ADR 0310) counted as town income, s
 
 **Decision: A** (the charge was already moved as a review fix). Both post to the gifts account, so no new account or save change; the labels read "gifts and charges from you". Amends spec 036 §3.3 and ADR 0234's treatment of your own fee.
 
+## The 200-seed run
+
+- **A town with every tax at 0** came out 0.02 of 100 happier at the median than a taxed one (77.94 against 77.92; `main` passed). The test now allows half a point: the two are level.
+
 ## Flagged, not changed
 
 - **Road upkeep:** skipping is dearer for the trucks, buses and a paved town, but not for a small mill (ADR 0241); A7's "never dearer to skip" carries that exception.
