@@ -22,5 +22,5 @@ US-329 built the two shops on the sweet shop's rails.
 
 ## Consequences
 
-- Balance is not tuned. A hired tailor or carpenter loses money until the town has households; the 4,000 to 12,000 target is checked at the sprint's end (`GateTests.Services`, 200 seeds).
+- Tuned at the sprint's end (`GateTests.Bazaar`, 200 seeds): the village's pieces a person are 0.0083 (tailor) and 0.0015 (carpenter); hired, they earn about 8,200 and 8,400 a season.
 - The game now has 86 icons and 21 business kinds.

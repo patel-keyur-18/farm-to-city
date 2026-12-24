@@ -137,8 +137,7 @@ Unchanged from spec 013 §3.5, with these additions: at 6:00 posts are filled an
 | --- | --- | --- | --- | --- | --- |
 | `farming.json` machines[] | `needsOperator` | bool | plough true, tractor true, tempo false | | |
 | | `operatorHoursPerAcre` | Fixed | plough 0.4, tractor 0.25 | 0–2 | |
-| | `operatorRole` | string | `ploughman`, `driver` | | |
-| `hiring.json` roles | `ploughman`, `driver` | role | wage 27,000 at skill 50, skill used Farming, no housing, 8 h | | |
+| | `operatorWage` | long (coins) | 27,000 | | the role's wage at skill 50 (as built: no `operatorRole` and nothing in `hiring.json`; ADR 0299) |
 | strings | the new roles, the rows, the card, the bell note | | | | |
 
 **New or changed state** (the next free save schema at the time of the story; one migration and fixture; hashed only once used, so a town without a plough or tractor hashes exactly as before):
@@ -147,8 +146,8 @@ Unchanged from spec 013 §3.5, with these additions: at 6:00 posts are filled an
 | --- | --- | --- | --- |
 | `Machine` | `OperatorKind` (none, founder, hand, worker) | byte | |
 | `Machine` | `OperatorId` | long | the hand's or worker's id |
-| `Machine` | `GraceUntilSeason` | int | 0 when none (§3.8) |
-| `Machine` | `OperatorHoursToday`, `OperatorAcresToday` | Fixed, int | the day's hours and acres worked, for the *Why?* |
+| `Machine` | `GraceUntil` | long (sim seconds) | 0 when none (§3.8) |
+| `Machine` | `FuelledSeason` | long | the season whose diesel is paid; the day's hours and acres are worked out when asked, not saved (ADR 0299) |
 | A worker | the workplace is a machine | | a `CitizenJob` of a new kind **Machine** with the machine id, like Business (the plan check decides how a commuter worker is kept, §10) |
 
 ## 5. Commands and events
@@ -160,7 +159,7 @@ Unchanged from spec 013 §3.5, with these additions: at 6:00 posts are filled an
 | `SetMachineOperator` | machine id, kind, id | `NoSuchMachine`, `NotYourHand`, `HandLapsed`, `AlreadyWorksAMachine` (confirmed on the card, which takes him off the first), `Broke` for a lease the founder can't pay (as `LeaseMachine`) | names the operator; an accrual point |
 | `ClearMachineOperator` | machine id | `NoSuchMachine`, `NoOperator` | the machine goes idle; a hired operator is let go as spec 015 §3.9 |
 | `PostJob` (extended) | role `ploughman` or `driver`, machine id, wage | the board's reasons (spec 015), `NoSuchMachine`, `AlreadyHasOperator` | a post for the machine |
-| `BuyMachine`, `LeaseMachine` (extended) | + the operator choice (none, founder, hand id) | as today, `NotYourHand` | the machine is bought and named in one action |
+| `BuyMachine`, `LeaseMachine` | unchanged | as today | as built, naming is a second command sent with the same press (ADR 0299) |
 
 **Domain events:**
 
@@ -168,7 +167,6 @@ Unchanged from spec 013 §3.5, with these additions: at 6:00 posts are filled an
 | --- | --- | --- | --- |
 | `MachineOperatorSet` | machine, kind, id | an operator is named | the sheet, the chronicle (no), the play log |
 | `MachineIdle` | machine, reason (none named, left, died, retired, lapsed, unpaid, grace ended, sold animals) | the machine stops working for want of an operator | the bell, the away card |
-| `MachineGraceStarted` | machine, until season | an older town is loaded (§3.8) | the bell |
 
 ## 6. Decision card
 

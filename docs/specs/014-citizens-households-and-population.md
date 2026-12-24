@@ -97,6 +97,7 @@ income      = Σ members' wages for the season (paid upfront, spec 006) + expect
 perPerson   = income ÷ adultEquivalents          (adult 1.0, child 0.6, elder 0.8)
 foodShare   = EngelCurve(perPerson)              (piecewise linear, content)
 food        = income × foodShare,  rent,  clothing 8%,  health 5%,  education 5%,  leisure the rest's half,  savings the rest
+# From the Town's carpenter (spec 043 §3.8): 3% of income goes on household goods before the rest is split.
 ```
 
 | Rule | Behaviour | Default |
