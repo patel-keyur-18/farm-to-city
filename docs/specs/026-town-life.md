@@ -64,6 +64,8 @@ Everything is Fixed-point (ADR 0018). Money is in 1/100 coin and indexed by the 
 
 *Why these numbers:* three families is about a tenth of a Township's first households, so a few neighbours can be heard; being ignored costs half of what keeping a promise earns, and breaking one costs more than doing nothing, because a broken promise is worse than silence.
 
+**On screen (ADR 0311, Preview 60).** A waiting petition's row says what leaving it unanswered costs. The Promise sheet says how many of the asking families a hall, watchman's post, playground or water tower would reach from its plot.
+
 ### 3.3 Approval (US-150)
 
 | Rule | Behaviour | Bounds |

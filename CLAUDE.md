@@ -422,6 +422,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0308 | Sprint 50 plan: order Development build, US-331, US-332; the Coulds (US-333 to US-335) cut to the backlog; ADR 0306's flags accepted, one machine-owner check added; the Township bot's borrowing fixed in US-331 |
 | 0309 | The Township's pace target is about day 125 (100 to 150), not 101: the old bot got there on loans it could not repay (supersedes ADR 0120's pace) |
 | 0310 | Widening the town plan onto your own land costs its gain in value, paid to the town (a betterment charge): the plan could be milked for 1,43,381 coins in 12 days (amends spec 036) |
+| 0311 | The first election is winnable by an average player (the community hall built and staffed: 0 of 24 lost); the screens now say what a petition left unanswered costs and whether a building would reach the families asking |
 
 ## Current status
 

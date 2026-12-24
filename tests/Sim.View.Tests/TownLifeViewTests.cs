@@ -129,6 +129,7 @@ namespace Sim.View.Tests
             Assert.That(vm.Lines.Any(l => l.IsHeader && l.Label.Contains("waiting")), Is.True);
             Assert.That(row.Action.Opens, Is.EqualTo(new SheetRequest(TownLifeSheet.PromiseKind, p.Id)), "Promise opens the choice");
             Assert.That(row.Also.Enabled, Is.True);
+            Assert.That(row.Note, Does.EndWith("Unanswered, it costs 2 approval."), "Preview 60: the row says what leaving it costs");
 
             // The choice sheet: one Promise button for each of 1, 2 and 4 closes.
             SheetVm promise = TownLifeSheet.Promise(ctx, p.Id);
@@ -161,6 +162,50 @@ namespace Sim.View.Tests
             Assert.That(sim.Execute(new AnswerPetition(ctx.Now, q.Id, 0)).Accepted, Is.True);
             SheetVm after = TreasurySheet.Build(ViewKit2.Context(sim), TreasurySheet.LifeTab);
             Assert.That(Row(after, "lifePetition", q.Id).Dim, Is.True);
+        }
+
+        // Preview 60 (US-331): the promise sheet says how many of the asking families the building would reach, so a player doesn't promise what can't be kept;
+        // the explanations name petitions.
+        [Test]
+        public void PromiseSaysItsReach()
+        {
+            Simulation sim = Read();
+            ViewContext ctx = ViewKit2.Context(sim);
+            foreach (var (topic, thing) in new[] { (PetitionDef.Hall, "A community hall with a caretaker"), (PetitionDef.Watchman, "A watchman's post"), (PetitionDef.Playground, "A playground"), (PetitionDef.Water, "A water tower") })
+            {
+                var yours = TownLifeRules.Yours(sim);
+                var asking = yours.Where(x => PetitionRules.Needs(sim, PetitionRules.Def(sim), topic, x)).ToList();
+                string line = TownLifeSheet.Reach(ctx, topic);
+                if (asking.Count < PetitionRules.Needed(sim, PetitionRules.Def(sim), yours.Count)) { Assert.That(line, Is.Null, thing); continue; }
+                if (topic == PetitionDef.Water ? UtilityRules.Built(sim, UtilityDef.Tower) : CivicRules.Staffed(sim, topic == PetitionDef.Hall ? CivicDef.Hall : topic == PetitionDef.Watchman ? CivicDef.Watchman : CivicDef.Playground))
+                {
+                    Assert.That(line, Is.EqualTo("It already stands, and these families live outside its reach."), thing);
+                    continue;
+                }
+                int near = asking.Count(x =>
+                {
+                    Building h = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+                    if (topic == PetitionDef.Water) return h != null && h.TileId >= 0 && CoverageRules.Within(sim, h.TileId, UtilityRules.Def(sim, UtilityDef.Tower).Tile, UtilityRules.Def(sim, UtilityDef.Tower).Reach);
+                    int civic = topic == PetitionDef.Hall ? CivicDef.Hall : topic == PetitionDef.Watchman ? CivicDef.Watchman : CivicDef.Playground;
+                    return h == null || CivicRules.Covered(sim, civic, h.TileId);
+                });
+                bool enough = asking.Count - near < PetitionRules.Needed(sim, PetitionRules.Def(sim), yours.Count);
+                Assert.That(line, Is.EqualTo(near == asking.Count ? thing + " would reach all " + asking.Count + " of these families."
+                    : enough ? thing + " would reach " + near + " of these " + asking.Count + " families, enough to keep a promise."
+                    : near == 0 ? thing + " would reach none of these " + asking.Count + " families, so a promise could not be kept that way."
+                    : thing + " would reach only " + near + " of these " + asking.Count + " families. That may not be enough to keep a promise."));
+            }
+            Assert.That(TownLifeSheet.Reach(ctx, PetitionDef.Work), Is.Null, "nothing built answers a want of work");
+
+            TownPetition hall = TownLifeRules.State(sim).Petitions.First(x => !x.Ended);
+            SheetVm promise = TownLifeSheet.Promise(ctx, hall.Id);
+            string reach = TownLifeSheet.Reach(ctx, hall.Topic);
+            Assert.That(promise.Lines[0].Label, reach == null ? Is.Not.EqualTo(reach) : Is.EqualTo(reach), "first on the promise sheet");
+
+            WhyVm approval = WhyView.Build(ctx, "lifeApproval", 0);
+            Assert.That(approval.Rows.Select(r => r.Label), Has.Some.EqualTo("Town happiness today (65 is neutral)"));
+            Assert.That(approval.Rows.Last().Label, Does.StartWith("Approval moves with happiness and with petitions"));
+            Assert.That(ctx.Strings.Get("why.election.raise"), Is.EqualTo("To raise it: meet what families petition for (approval), more jobs in town, taxes back to the usual, and every department paid in full."));
         }
     }
 }
