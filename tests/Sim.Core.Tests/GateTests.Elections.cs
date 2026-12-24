@@ -104,6 +104,26 @@ namespace Sim.Core.Tests
             Assert.That(lostAtGate / (double)polled.Count, Is.LessThanOrEqualTo(0.15), "a competent town at the Town gate loses at most about 1 poll in 10");
         }
 
+        // ADR 0226 §15 A7 (US-331): the real Town bot's first poll, not the stand-in's: a competent town loses at most about 1 poll in 10. FTC_SEEDS, default 8.
+        [Test, Category("Balance")]
+        public void TownBotElections()
+        {
+            string env = Environment.GetEnvironmentVariable("FTC_SEEDS");
+            int seeds = env == null ? 8 : int.Parse(env);
+            var polls = new PollRecord[seeds];
+            SimConfig config = LiveTownship();
+            Runs.Each(seeds, i => Economy.RunBot(config, new TownBot(false), 80, (ulong)(i + 1), sim =>
+            {
+                if (polls[i] == null) polls[i] = sim.State.Township?.Politics?.Pending;
+            }));
+            foreach (PollRecord r in polls)
+                TestContext.Out.WriteLine(r == null ? "no poll" : "share " + r.Share + " " + r.Result + " approval " + r.Approval + " jobs " + r.JobsPercent + "% (" + r.Jobs + ") house " + r.House + " business " + r.Business + " fee " + r.Fee + " depts " + r.Depts + " swing " + r.Swing);
+            int polled = polls.Count(r => r != null), lost = polls.Count(r => r != null && r.Result == PollResult.Lost);
+            TestContext.Out.WriteLine("TOWNBOT POLLS " + polled + " of " + seeds + ", lost " + lost);
+            Assert.That(polled, Is.GreaterThan(seeds / 2), "most seeds reach a poll");
+            Assert.That(lost / (double)polled, Is.LessThanOrEqualTo(0.15), "a competent town loses at most about 1 poll in 10");
+        }
+
         // AC-13 (spec 041): the favour-myself bot against the fair one on the same seeds: it loses at least as often, its conflict score is higher, and it ends at most 20% richer.
         [Test, Category("Balance")]
         public void FavourMyself()
