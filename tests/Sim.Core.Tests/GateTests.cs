@@ -339,7 +339,7 @@ namespace Sim.Core.Tests
                 for (int k = 0; k < Gate.HouseholdSteps.Length; k++) TestContext.Out.WriteLine(r.Bot + ": " + Gate.HouseholdSteps[k] + " households on day " + Days(r.DaysAt[k]));
                 Assert.That(r.Township.Count(double.IsNaN), Is.Zero, r.Bot + ": every run gets there (the 15 households are the last goal)");
                 double median = r.Township.OrderBy(d => d).ElementAt(r.Township.Count / 2);
-                Assert.That(median, saver ? Is.InRange(115.0, 160.0) : Is.InRange(85.0, 125.0), r.Bot + ": the Township's day (owner-approved 2026-11-18: ADR 0107's day 63–77 and 100–110 were out of reach: 20 households cost about 1.8 million)");
+                Assert.That(median, saver ? Is.InRange(115.0, 160.0) : Is.InRange(100.0, 150.0), r.Bot + ": the Township's day (ADR 0308: about 125 for a bot that borrows only what it can repay; 15 households are the last goal)");
                 // Counted after the unlock's own close. A bot that borrowed for every house (seed 3 of 16 after US-147 moved the draws: 24 loans, 8 lakh owed, in arrears for weeks) can be
                 // foreclosed in that very close, after the gate counted its 15 households, and lose some of them; so all but one of the runs must show 15, and none may be padded (TownshipExploits).
                 Assert.That(r.HouseholdsAtUnlock.Count(n => n >= 15), Is.GreaterThanOrEqualTo(r.HouseholdsAtUnlock.Count - 1), r.Bot);

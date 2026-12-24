@@ -32,7 +32,7 @@ The town moves through six eras, and each one changes the player's role, not jus
 | 1. Homestead | Farmer | Start: an inherited, protected 6-acre farm with a hut and a well, 20,000 coins, and a store of seed potato, grain and garden seed (ADR 0030) | 0–3 (the founder isn't counted) | Crops, livestock (built in Phase 2), selling to a travelling trader, cash ledger, small loans (moneylender, cooperative bank farm loans), day labour, hiring day labourers and the first resident hand (ADR 0022) |
 | 2. Hamlet | Landowner | 6 different acres harvested in one season with average Care of at least 0.9 (more than the founder can tend alone), a house for a hired hand, one season with a farm profit (ADR 0030, 0032) | 4–15 | More roles, storage, cattle (buffalo and cows, ADR 0060), first processing (flour mill) |
 | 3. Village | Village head | 5 households, a business with 2 profitable seasons, the primary school built and open (funded by the founder from the Hamlet; ADR 0011, 0077) | 15–80 | The bakery and the dairy, shops on the pitches, drip, the borewell and the tractor, larger cooperative-bank loans (ADR 0077) |
-| 4. Township | Council chair | 15 of your own households, the clinic open with its migrant doctor, the paved link road to the highway, 3 businesses each with a profitable season, literacy at 60% or more; at about 14 weeks (day 101) using credit, about 19 weeks (day 135) saving (ADR 0120). At the unlock the old village joins the town and the map grows a ring | 80–350 | The treasury, zoning, taxes, water and power, land value, rentals by land value, the pucca house, cold storage |
+| 4. Township | Council chair | 15 of your own households, the clinic open with its migrant doctor, the paved link road to the highway, 3 businesses each with a profitable season, literacy at 60% or more; at about 18 weeks (day 125) using credit, about 19 weeks (day 135) saving (ADR 0120). At the unlock the old village joins the town and the map grows a ring | 80–350 | The treasury, zoning, taxes, water and power, land value, rentals by land value, the pucca house, cold storage |
 | 5. Town | Mayor | Population 350 (ADR 0266; every resident: your people, the old village, builders' households), the secondary school (built by the district for a council share), 35 jobs in town held by your people, counted once the town has its 350 (ADR 0265, ADR 0267), a budget surplus (2 closes in a row, every department paid in full); at about day 260, using credit or saving (ADR 0269). At the unlock the map grows a ring with an industrial estate, and the first council election follows about a season later | 350–3,000 | Public services, transport (trucks, buses, roads you petition for and maintain), industry and pollution, bonds, investments, elections you can lose (ADR 0227) |
 | 6. City | Mayor and tycoon | Population 3,000, a college, a hospital, a power plant; the day is set in Phase 4's second half (ADR 0269) | 3,000–20,000 | Districts, trade with other cities, shares in businesses, specialisation |
 
@@ -53,7 +53,7 @@ The town moves through six eras, and each one changes the player's role, not jus
 
 **Town identity.** Cumulative choices give the town tags such as Agri-hub, Merchant town, Industrial town, Education town or Green town. Each tag unlocks unique buildings and small bonuses, so two playthroughs end in different cities.
 
-**Span of play.** The game runs on real time. One game year is 16 real days, and the Town takes about 9 months of real time (the Township near day 101, the Town near day 260; ADR 0120, 0269). The City comes later; its day is set when Phase 4's second half is planned. Citizens age on a faster life clock (1 life-year per season), so they are born, grow up, work and retire within one playthrough. See ADR 0002.
+**Span of play.** The game runs on real time. One game year is 16 real days, and the Town takes about 9 months of real time (the Township near day 125, the Town near day 260; ADR 0308, 0269). The City comes later; its day is set when Phase 4's second half is planned. Citizens age on a faster life clock (1 life-year per season), so they are born, grow up, work and retire within one playthrough. See ADR 0002.
 
 ## Time and world simulation
 
@@ -1061,7 +1061,7 @@ Each runs 1,000 seeds over 19 game years (about 10 months of real time, to the e
 | --- | --- |
 | Hamlet | End of the first week (about 2 seasons) |
 | Village | 4–6 weeks using credit, about 10 saving (ADR 0097; both slower after the lower rents, ADR 0110) |
-| Township | About 14 weeks (day 101) using credit, about 19 saving (ADR 0120) |
+| Township | About 18 weeks (day 125) using credit, about 19 saving (ADR 0308) |
 | Town | About day 260, using credit or saving (ADR 0269) |
 | City | After the Town; the day is set in Phase 4's second half (ADR 0269) |
 
@@ -1148,7 +1148,7 @@ flowchart TB
     P0 -->|"Gate: no money loops; 2,000 agents at 60 fps; replays match on iPhone"| P1
     P1 -->|"Gate: a reason to return each day, the Hamlet in about a week, nothing broke (ADR 0047)"| P2
     P2 -->|"Gate: the Village in 4–6 weeks; players can explain profit versus cash"| P3
-    P3 -->|"Gate: 4 weeks of play from a town past the Village; the Township in about 14 weeks (ADR 0120); no exploits"| P4
+    P3 -->|"Gate: 4 weeks of play from a town past the Village; the Township in about 18 weeks (ADR 0308); no exploits"| P4
     P4 -->|"Gate: the Town gate (4A) then 20,000 population at 60 fps on reference phones (4B)"| P5
 ```
 

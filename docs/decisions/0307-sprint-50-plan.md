@@ -23,4 +23,4 @@ Sprint 50 is 8 points. Spec 043 AC-12 to AC-15 have no tests until their stories
 
 The co-op's loan is now held so that a season's payments stay within half the last season's net result. Foreclosures went from one in each of seeds 1 to 3 to none in 24 (`GateTests.TownBotKeepsItsLand`). A looser cap forecloses again: 3 of 24 at three quarters, 11 of 24 at the whole result.
 
-Median days, old bot to fixed bot: Township, competent 101 to 125 (ADR 0120's 101 came partly from borrowing that ended in foreclosure); Town, competent 256 to 246; both savers unchanged (135 and 257); Village unchanged (41). The Township's target is for the owner to set.
+Median days, old bot to fixed bot: Township, competent 101 to 125 (ADR 0120's 101 came partly from borrowing that ended in foreclosure); Town, competent 256 to 246; both savers unchanged (135 and 257); Village unchanged (41). The Township's target is set at about day 125 (ADR 0308).
