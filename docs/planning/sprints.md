@@ -1676,7 +1676,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 | US-326 | Who works the plough and the tractor | [F13.2](features/F13.2-irrigation-and-equipment.md) | 5 | Should | Done, approved 2026-12-24 |
 | US-327 | The yard sheet, the nudges' and toasts' pass, a disabled button's reason | [F21.4](features/F21.4-graphics-redesign.md) | 3 | Should | Done, approved 2026-12-24 |
 | US-328 | Traffic and the traffic overlay | [F17.2](features/F17.2-transport-and-logistics.md) | 3 | Should | Moved to 4B (ADR 0231) |
-| US-329 | The tailor and the carpenter | [F12.8](features/F12.8-town-businesses.md) | 5 | Could | To do |
+| US-329 | The tailor and the carpenter | [F12.8](features/F12.8-town-businesses.md) | 5 | Could | Done |
 | US-330 | Recycling | [F15.4](features/F15.4-utilities-and-construction.md) | 3 | Could | To do |
 
 **Sprint end checklist**
