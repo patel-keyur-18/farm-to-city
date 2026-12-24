@@ -4,6 +4,7 @@ using Sim.Core.Commands;
 using Sim.Core.Definitions;
 using Sim.Core.Land;
 using Sim.Core.Maths;
+using Sim.Core.Market;
 using Sim.Core.People;
 using Sim.Core.Town;
 
@@ -16,10 +17,10 @@ namespace Sim.View.Views
     /// </summary>
     public static class UtilitySheet
     {
-        public static readonly string[] Ids = { "tower", "generator", "grid", "drains", "collection", "treatment", "sewage" };
+        public static readonly string[] Ids = { "tower", "generator", "grid", "drains", "collection", "treatment", "sewage", "recycling" };
 
         /// <summary>A row's *Why?* id within a utility (<see cref="LineVm.WhyId"/> = utility × 100 + this).</summary>
-        public const int Status = 0, Cost = 1, Upkeep = 2, Extra = 3, Reach = 4, Capacity = 5, Effect = 6, Service = 7, Cash = 8, Smoke = 9, Who = 10, Homes = 11, Saves = 12, Gift = 13, Both = 14;
+        public const int Status = 0, Cost = 1, Upkeep = 2, Extra = 3, Reach = 4, Capacity = 5, Effect = 6, Service = 7, Cash = 8, Smoke = 9, Who = 10, Homes = 11, Saves = 12, Gift = 13, Both = 14, Earns = 15;
 
         private const string Why = "utility";
 
@@ -40,9 +41,11 @@ namespace Sim.View.Views
 
         internal static string CapacityText(ViewContext ctx, int u)
         {
-            UtilityDef d = UtilityRules.Def(ctx.Sim, u);
-            return d.Capacity >= UtilityDef.Whole ? ctx.Strings.Get("utility.capacityNone")
-                : ctx.Strings.Get("utility.capacityValue", "cap", ctx.Fmt.Integer(d.Capacity), "n", ctx.Fmt.Integer(UtilityRules.Served(ctx.Sim)));
+            if (u == UtilityDef.Recycling)
+                return ctx.Strings.Get("utility.recycling.capacityValue", "cap", ctx.Fmt.Integer(UtilityRules.Def(ctx.Sim, u).Capacity), "old", ctx.Fmt.Integer(UtilityRules.Def(ctx.Sim, UtilityDef.Collection).Capacity));
+            int capacity = UtilityRules.Capacity(ctx.Sim, u);
+            return capacity >= UtilityDef.Whole ? ctx.Strings.Get("utility.capacityNone")
+                : ctx.Strings.Get("utility.capacityValue", "cap", ctx.Fmt.Integer(capacity), "n", ctx.Fmt.Integer(UtilityRules.Served(ctx.Sim)));
         }
 
         internal static string HomesText(ViewContext ctx, int homes) { return homes == 0 ? ctx.Strings.Get("confirm.kilnHomes.none") : ctx.Strings.Plural("confirm.kilnHomes", homes); }
@@ -65,7 +68,12 @@ namespace Sim.View.Views
             UtilityDef d = UtilityRules.Def(sim, u);
             bool plant = u == UtilityDef.Treatment || u == UtilityDef.Sewage;
             if (plant && !TownshipRules.TownReached(sim)) return; // before the Town it is a kept plot (spec 042 §3.5)
-            if (UtilityRules.Built(sim, u)) { Built(ctx, vm, u); return; }
+            if (UtilityRules.Built(sim, u))
+            {
+                Built(ctx, vm, u);
+                if (u == UtilityDef.Collection && TownshipRules.TownReached(sim)) Recycling(ctx, vm); // on the post's sheet (ADR 0304)
+                return;
+            }
             if (ConstructionRules.On(sim) && ConstructionRules.OfWork(sim, d.Work) is BuildProject site) // being built (spec 025 §3.2)
             {
                 vm.Icon = plant ? "village_" + Ids[u] + "_building_e" : "place_" + Ids[u] + "_plot";
@@ -94,9 +102,6 @@ namespace Sim.View.Views
                 vm.Actions.Add(ActionVm.Checked(ctx, "commission", s.Get(K(u, "commission")), s.Get("civic.fromTown", "amount", ctx.Fmt.Coins(cost)), ActionKind.Primary, at => new CommissionWorks(at, d.Work)));
                 return;
             }
-            long cash = sim.State.Treasury.Cash, net = ElectionSheet.Net(sim, cost); // the regional grant pays first (spec 041 §3.4)
-            bool poor = cash < net;
-            bool borrow = DebtSheet.Offers(sim, cost); // spec 040 §3.1: from the Town a big work offers its ways to pay
             ElectionSheet.Conduct(ctx, vm);
             vm.Lines.Add(LineVm.Header(s.Get(K(u, "hdr"))));
             vm.Lines.Add(Row(ctx, u, "civic.cost", ctx.Fmt.Coins(cost), Cost));
@@ -116,6 +121,18 @@ namespace Sim.View.Views
                 SmokeCounts(ctx, out int acres, out int yours, out int homes);
                 vm.Lines.Add(Row(ctx, u, "utility.smoke", s.Get("utility.smokeWill", "acres", s.Plural("land.acres", acres), "yours", ctx.Fmt.Integer(yours), "homes", HomesText(ctx, homes)), Smoke));
             }
+            Pay(ctx, vm, u, cost);
+        }
+
+        /// <summary>The town's cash, what else can pay (bank, bonds, your firm, your share) and the one button.</summary>
+        private static void Pay(ViewContext ctx, SheetVm vm, int u, long cost)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            UtilityDef d = UtilityRules.Def(sim, u);
+            long cash = sim.State.Treasury.Cash, net = ElectionSheet.Net(sim, cost); // the regional grant pays first (spec 041 §3.4)
+            bool poor = cash < net;
+            bool borrow = DebtSheet.Offers(sim, cost); // spec 040 §3.1: from the Town a big work offers its ways to pay
             LineVm town = Row(ctx, u, "civic.cash", ctx.Fmt.Coins(cash), Cash);
             if (poor) town.NoteTone = Tone.Warn;
             vm.Lines.Add(town);
@@ -133,6 +150,40 @@ namespace Sim.View.Views
                 vm.Actions.Add(ActionVm.Open("give", s.Get("clinic.give"), new SheetRequest(TreasurySheet.GiveKind, 0), s.Get("treasury.giveDetail")));
             }
             else if (!masons) vm.Actions.Add(ActionVm.Checked(ctx, "commission", s.Get(K(u, "commission")), s.Get("civic.fromTown", "amount", ctx.Fmt.Coins(cost)), ActionKind.Primary, at => new CommissionWorks(at, d.Work)));
+        }
+
+        /// <summary>The recycling yard on the collection post's sheet (US-330, Preview 58): offered, being built or working.</summary>
+        private static void Recycling(ViewContext ctx, SheetVm vm)
+        {
+            const int u = UtilityDef.Recycling;
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            UtilityDef d = UtilityRules.Def(sim, u);
+            bool built = UtilityRules.Built(sim, u);
+            BuildProject site = !built && ConstructionRules.On(sim) ? ConstructionRules.OfWork(sim, d.Work) : null;
+            if (!built && site == null) ElectionSheet.Conduct(ctx, vm);
+            vm.Lines.Add(LineVm.Header(s.Get("utility.recycling.hdr")));
+            if (site != null) { BuildingSheet.Site(ctx, vm, site); return; }
+            long earns = built ? UtilityRules.SortedWaste(sim) : MarketRules.Indexed(sim, UtilityRules.Defs(sim).RecyclingIncome);
+            Fixed belonging = built ? UtilityRules.Recycled(sim) : UtilityRules.Defs(sim).RecyclingBelonging;
+            var earnsRow = Row(ctx, u, "utility.recycling.earns", s.Get("utility.recycling.earnsValue", "amount", ctx.Fmt.Coins(earns)), Earns);
+            var effect = Row(ctx, u, "utility.recycling.effect", s.Get("utility.recycling.points", "n", ctx.Fmt.Integer((belonging * Fixed.FromInt(100)).RoundToLong())), Effect);
+            if (built)
+            {
+                vm.Lines.Add(Row(ctx, u, "utility.recycling.who", s.Get(UtilityRules.Working(sim, u) ? "utility.recycling.whoValue" : "utility.recycling.stopped"), Who));
+                vm.Lines.Add(earnsRow);
+                vm.Lines.Add(Row(ctx, u, "utility.pays", ctx.Fmt.Coins(UtilityRules.Runs(sim, u)), Upkeep));
+                vm.Lines.Add(effect);
+                return;
+            }
+            long cost = UtilityRules.Cost(sim, u);
+            vm.Lines.Add(Row(ctx, u, "civic.cost", ctx.Fmt.Coins(cost), Cost));
+            vm.Lines.Add(Row(ctx, u, "utility.upkeep", ctx.Fmt.Coins(UtilityRules.Upkeep(sim, u)), Upkeep));
+            vm.Lines.Add(earnsRow);
+            vm.Lines.Add(Row(ctx, u, "utility.recycling.capacity", CapacityText(ctx, u), Capacity));
+            vm.Lines.Add(effect);
+            vm.Lines.Add(new LineVm(s.Get("utility.recycling.note"), null));
+            Pay(ctx, vm, u, cost);
         }
 
         // ---- a standing utility ----
@@ -276,7 +327,9 @@ namespace Sim.View.Views
             if (u < 0) return;
             UtilityRules.Guard(sim, workId, out long added, out long shortBy);
             string head;
-            if (u == UtilityDef.Grid && UtilityRules.Active(sim, UtilityDef.Generator))
+            if (u == UtilityDef.Recycling)
+                head = s.Get("utility.guardEarns", "amount", ctx.Fmt.Coins(added), "earns", ctx.Fmt.Coins(MarketRules.Indexed(sim, UtilityRules.Defs(sim).RecyclingIncome)));
+            else if (u == UtilityDef.Grid && UtilityRules.Active(sim, UtilityDef.Generator))
                 head = s.Get("utility.guardGrid", "saves", ctx.Fmt.Coins(UtilityRules.GridSaves(sim)), "extra", ctx.Fmt.Coins(UtilityRules.Cost(sim, UtilityDef.Grid) - UtilityRules.Cost(sim, UtilityDef.Generator)),
                     "n", ctx.Fmt.Integer(UtilityRules.GridPaybackSeasons(sim)));
             else head = s.Get("utility.guardAdds", "amount", ctx.Fmt.Coins(added));
@@ -294,7 +347,7 @@ namespace Sim.View.Views
 
         // ---- the Town tab's Infrastructure section ----
 
-        private static readonly int[][] Ladders = { new[] { UtilityDef.Tower, UtilityDef.Treatment }, new[] { UtilityDef.Generator, UtilityDef.Grid }, new[] { UtilityDef.Drains, UtilityDef.Sewage }, new[] { UtilityDef.Collection } };
+        private static readonly int[][] Ladders = { new[] { UtilityDef.Tower, UtilityDef.Treatment }, new[] { UtilityDef.Generator, UtilityDef.Grid }, new[] { UtilityDef.Drains, UtilityDef.Sewage }, new[] { UtilityDef.Collection, UtilityDef.Recycling } };
 
         /// <summary>Row ids of the Town section's *Why?* (<c>utilityTown</c> source): the four ladders, then the two counts.</summary>
         public const int TownHomes = 4, TownCost = 5;
@@ -315,7 +368,7 @@ namespace Sim.View.Views
                 bool plant = top == UtilityDef.Treatment || top == UtilityDef.Sewage;
                 if (plant && TownshipRules.TownReached(sim)) target = top;
                 else foreach (int u in steps)
-                    if (u > shown && !UtilityRules.Built(sim, u) && u != UtilityDef.Treatment && u != UtilityDef.Sewage) { target = u; break; }
+                    if (u > shown && !UtilityRules.Built(sim, u) && u != UtilityDef.Treatment && u != UtilityDef.Sewage && (u != UtilityDef.Recycling || TownshipRules.TownReached(sim))) { target = u; break; }
                 string value = shown < 0 ? s.Get("utility.ladder." + l + ".none") : s.Get("utility.ladder." + l + ".is", "name", Name(ctx, shown), "pct", ctx.Fmt.Percent(UtilityRules.Condition(sim)));
                 var row = new LineVm(s.Get("utility.ladder." + l), value, "utilityTown", l);
                 bool all = shown == target;
@@ -417,6 +470,8 @@ namespace Sim.View.Views
                     if (u == UtilityDef.Treatment) { Row(vm, ctx, "why.utility.treatment.health", ctx.Fmt.Integer((sim.Config.Game.Town.TreatmentHealth * Fixed.FromInt(100)).RoundToLong())); Row(vm, ctx, "why.utility.plant.land", ctx.Fmt.Percent(sim.Config.Game.Town.TreatmentLandValue)); }
                     if (u == UtilityDef.Sewage) Row(vm, ctx, "why.utility.plant.land", ctx.Fmt.Percent(sim.Config.Game.Town.SewageLandValue));
                     if (u == UtilityDef.Collection) Row(vm, ctx, "why.utility.collection.belonging", ctx.Fmt.Integer((defs.WasteBelonging * Fixed.FromInt(100)).RoundToLong()));
+                    if (u == UtilityDef.Recycling || (u == UtilityDef.Collection && UtilityRules.Built(sim, UtilityDef.Recycling)))
+                        Row(vm, ctx, "why.utility.recycling.belonging", ctx.Fmt.Integer((defs.RecyclingBelonging * Fixed.FromInt(100)).RoundToLong()));
                     if (u == UtilityDef.Generator || u == UtilityDef.Grid) Row(vm, ctx, "why.utility.power.leisure", Pct(ctx, defs.PowerLeisure));
                     if (u == UtilityDef.Drains || u == UtilityDef.Collection) Row(vm, ctx, "why.utility.townSize", ctx.Fmt.Integer(defs.TownSize));
                     Text(vm, ctx, "why.utility." + n + ".effect.text");
@@ -457,9 +512,15 @@ namespace Sim.View.Views
                     if (SmokeRules.Cut(sim) < Fixed.One) Row(vm, ctx, "why.utility.smoke.limits", ctx.Fmt.Percent(SmokeRules.Cut(sim)));
                     Text(vm, ctx, "why.utility.smoke.text");
                     return vm;
+                case UtilitySheet.Earns:
+                    vm = New(ctx, "why.utility.recycling.earns.title", Money(ctx, MarketRules.Indexed(sim, defs.RecyclingIncome)));
+                    Row(vm, ctx, "why.utility.recycling.earns.base", Money(ctx, defs.RecyclingIncome));
+                    Row(vm, ctx, "why.price.index", Effect(ctx, sim.State.Market.PriceIndex));
+                    Text(vm, ctx, "why.utility.recycling.earns.text");
+                    return vm;
                 case UtilitySheet.Who:
                     vm = New(ctx, "why.utility.who.title", s.Get("utility." + n + ".whoValue"));
-                    Text(vm, ctx, u == UtilityDef.Collection ? "why.utility.who.collector" : u == UtilityDef.Treatment || u == UtilityDef.Sewage ? "why.utility.who.district" : "why.utility.who.none");
+                    Text(vm, ctx, u == UtilityDef.Recycling ? "why.utility.who.recycling" : u == UtilityDef.Collection ? "why.utility.who.collector" : u == UtilityDef.Treatment || u == UtilityDef.Sewage ? "why.utility.who.district" : "why.utility.who.none");
                     return vm;
                 case UtilitySheet.Cash:
                     vm = New(ctx, "why.civic.cash.title", Money(ctx, sim.State.Treasury.Cash));

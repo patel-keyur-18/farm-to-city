@@ -12,15 +12,15 @@ namespace Sim.View.Tests
 
         private static string Art(string file) => Path.Combine(ViewKit.RepoRoot, "unity", "FarmToCity", "Assets", "Resources", "Art", "Blender", file);
 
-        // AC-29: every village picture the game draws (39) is rendered at 8x.
+        // AC-29: every village picture the game draws (39, and the recycling yard's two, US-330) is rendered at 8x.
         [Test]
         public void EveryVillagePictureIsRenderedAt8x()
         {
             var wanted = new List<string>();
             wanted.AddRange(new[] { "house_0_s", "house_0_e", "house_1_e", "house_2_s", "grocery_s", "chemist_e", "dealer_e", "tea_stall_s", "temple_e", "council_hall_s", "dairy_e", "pond", "handpump" }.Select(n => "village_" + n));
-            wanted.AddRange(new[] { "school", "school_building", "clinic", "clinic_building", "quarters", "quarters_building", "watchman", "hall", "playground", "tower", "generator", "generator_off", "grid", "drains", "collection" }.Select(n => "village_" + n + "_e"));
+            wanted.AddRange(new[] { "school", "school_building", "clinic", "clinic_building", "quarters", "quarters_building", "watchman", "hall", "playground", "tower", "generator", "generator_off", "grid", "drains", "collection", "recycling", "recycling_building" }.Select(n => "village_" + n + "_e"));
             wanted.AddRange(Plots.Select(p => "place_" + p + "_plot"));
-            Assert.That(wanted.Distinct().Count(), Is.EqualTo(39));
+            Assert.That(wanted.Distinct().Count(), Is.EqualTo(41));
             Dictionary<string, double> ppu = CropArtTests.PpuByName();
             Assert.That(wanted.Where(n => !ppu.ContainsKey(n)), Is.Empty, "rendered");
             Assert.That(wanted.Where(n => ppu.ContainsKey(n) && ppu[n] < 1056), Is.Empty, "at 8x (1,056 px a unit)");

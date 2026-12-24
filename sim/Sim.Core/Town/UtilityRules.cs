@@ -121,11 +121,16 @@ namespace Sim.Core.Town
         /// <summary>People the utilities serve: the town's residents.</summary>
         public static int Served(Simulation sim) { return TreasuryRules.Residents(sim); }
 
+        /// <summary>The people a utility serves at full strength; a working recycling yard takes the collection post further.</summary>
+        public static int Capacity(Simulation sim, int i)
+        {
+            return Def(sim, i == UtilityDef.Collection && Working(sim, UtilityDef.Recycling) ? UtilityDef.Recycling : i).Capacity;
+        }
+
         /// <summary><c>min(1, capacity ÷ people served)</c>.</summary>
         public static Fixed Scale(Simulation sim, int i)
         {
-            int served = Served(sim), capacity = Def(sim, i).Capacity;
-            if (i == UtilityDef.Collection && Working(sim, UtilityDef.Recycling)) capacity = Def(sim, UtilityDef.Recycling).Capacity; // the yard takes the post further
+            int served = Served(sim), capacity = Capacity(sim, i);
             return served <= capacity ? Fixed.One : Fixed.FromRatio(capacity, served);
         }
 
@@ -302,7 +307,8 @@ namespace Sim.Core.Town
             added = i < 0 ? 0 : Runs(sim, i) - (replaced >= 0 && Active(sim, replaced) ? Runs(sim, replaced) : 0);
             long needs = 0;
             for (int d = 0; d < TreasuryState.Departments; d++) needs += TreasuryRules.Needs(sim, d);
-            shortBy = Math.Max(0, needs + added - TreasuryRules.ExpectedIncome(sim));
+            long earns = i == UtilityDef.Recycling ? Market.MarketRules.Indexed(sim, Defs(sim).RecyclingIncome) : 0; // what the yard will bring in
+            shortBy = Math.Max(0, needs + added - TreasuryRules.ExpectedIncome(sim) - earns);
         }
 
         /// <summary>What the grid saves a season over the running generator (0 with none), and the seasons its extra cost takes to come back (0 with none).</summary>

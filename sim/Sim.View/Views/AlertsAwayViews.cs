@@ -719,7 +719,7 @@ namespace Sim.View.Views
                         rows.Add(Row(s.Get("away.town"), s.Get("away.buildersFloors"), "family_house")); break;
                     case HouseUpgraded hu when hu.Owner == 0: rows.Add(Row(s.Get("away.town"), s.Get("away.houseUpgraded", "home", TownWords.Home(ctx, hu.BuildingId)), "family_house")); break; // US-152
                     case RiverTurned rt: rows.Add(Row(s.Get("away.town"), s.Get("away.river." + rt.State), "place_council_hall")); break; // spec 042 §3.6
-                    case UtilityBuilt ub: rows.Add(Row(s.Get("away.town"), s.Get("away.utilityBuilt", "name", UtilitySheet.Name(ctx, ub.Utility)), "place_" + UtilitySheet.Ids[ub.Utility] + "_plot")); break; // spec 025 §3.1
+                    case UtilityBuilt ub: rows.Add(Row(s.Get("away.town"), s.Get("away.utilityBuilt", "name", UtilitySheet.Name(ctx, ub.Utility)), ub.Utility == Sim.Core.Definitions.UtilityDef.Recycling ? "utility_recycling" : "place_" + UtilitySheet.Ids[ub.Utility] + "_plot")); break; // spec 025 §3.1
                     case GridConnected _: rows.Add(Row(s.Get("away.town"), s.Get("away.gridConnected"), "place_grid_plot")); break;
                     case FestivalHeld fh: rows.Add(Row(s.Get("away.town"), s.Get("away.festival", "name", s.Get("festival." + FestivalRules.Def(sim).Kinds[fh.Kind].Id), "venue", FestivalSheet.VenueName(ctx, fh.Venue)), "place_council_hall")); break; // spec 026 §3.1
                     case EventDefaulted ed:

@@ -216,6 +216,66 @@ namespace Sim.View.Tests
             Assert.That(vm.Lines.Select(l => l.Label), Does.Not.Contain("Waste taken away"));
         }
 
+        private const int Recycling = UtilityDef.Recycling;
+
+        private static Simulation TownEra()
+        {
+            Simulation sim = Township();
+            sim.State.Era.Current = sim.Config.Game.Onboarding.Eras.ToList().FindIndex(e => e.Id == "town");
+            return sim;
+        }
+
+        // US-330 (Preview 58): the post's sheet offers the recycling yard from the Town only.
+        [Test]
+        public void Recycling_Offered_On_The_Post_Sheet()
+        {
+            Simulation sim = Township();
+            Build(sim, Collection);
+            Assert.That(Plot(sim, Collection).Lines.Select(l => l.Label), Does.Not.Contain("Recycling yard"), "not before the Town");
+
+            sim = TownEra();
+            Assert.That(Plot(sim, Collection).Lines.Select(l => l.Label), Does.Not.Contain("Recycling yard"), "no post yet");
+            Build(sim, Collection);
+            SheetVm vm = Plot(sim, Collection);
+            var labels = vm.Lines.Select(l => l.Label).ToList();
+            Assert.That(labels, Does.Contain("Recycling yard").And.Contain("Sorted waste earns the town"));
+            Assert.That(vm.Lines.Single(l => l.Label == "Capacity of collection").Value, Is.EqualTo("1,000 people, not 400"));
+            Assert.That(vm.Lines.Last(l => l.Label == "Every household").Value, Is.EqualTo("Belonging +3 points"));
+            // From the Town a big work is paid from its own rows (spec 040 §3.1): the town's money, a loan or a bond.
+            ActionVm build = vm.Lines.Single(l => l.Action?.Id == "commission").Action;
+            Assert.That(build.Enabled, Is.True);
+            AssertWhys(sim, vm);
+            ConfirmCardVm card = ConfirmCards.For(ViewKit2.Context(sim), build.Create(sim.State.Clock.SimTime));
+            Assert.That(card.Title, Is.EqualTo("Build the recycling yard?"));
+            Assert.That(card.Warning, Does.Contain("earns"));
+        }
+
+        [Test]
+        public void Recycling_Built()
+        {
+            Simulation sim = TownEra();
+            Build(sim, Collection);
+            Assert.That(sim.Execute(new CommissionWorks(sim.State.Clock.SimTime, UtilityRules.Def(sim, Recycling).Work)).Accepted, Is.True);
+            SheetVm site = Plot(sim, Collection);
+            Assert.That(site.Lines.Select(l => l.Label), Does.Contain("Recycling yard"));
+            Assert.That(site.Actions.Concat(site.Lines.Where(l => l.Action != null).Select(l => l.Action)).Any(a => a.Id == "commission"), Is.False);
+            AssertWhys(sim, site);
+            for (int i = 0; i < 400 && !UtilityRules.Built(sim, Recycling); i++) sim.AdvanceTo(sim.State.Clock.SimTime + 6 * Hour);
+
+            SheetVm vm = Plot(sim, Collection);
+            Assert.That(vm.Lines.Single(l => l.Label == "Capacity").Value, Does.StartWith("1,000 people"));
+            Assert.That(vm.Lines.Single(l => l.Label == "Sorting").Value, Is.EqualTo("What the collector brings in"));
+            Assert.That(vm.Lines.Any(l => l.Action?.Id == "commission"), Is.False);
+            AssertWhys(sim, vm);
+            SheetVm town = TownSheet.Build(ViewKit2.Context(sim));
+            Assert.That(town.Lines.Single(l => l.Label == "Waste").Value, Does.StartWith("Recycling yard"));
+            foreach (LineVm l in town.Lines.Where(l => l.WhyKey == "utilityTown"))
+                Assert.That(WhyView.Build(ViewKit2.Context(sim), l.WhyKey, l.WhyId).Rows.Count, Is.GreaterThanOrEqualTo(0));
+            MapVm map = MapView.Build(ViewKit2.Context(sim));
+            Assert.That(map.UtilityStage[Recycling], Is.EqualTo(2));
+            Assert.That(map.UtilityTile[Recycling], Is.EqualTo(map.UtilityTile[Collection]), "the yard stands on the post's acre");
+        }
+
         // The Town tab: a section under Builders with the four ladders, a button to the next step's plot, who has no water and what it all costs.
         [Test]
         public void Town_Infrastructure()

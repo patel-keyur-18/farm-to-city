@@ -5483,6 +5483,22 @@
   },
   {
    "w": 854,
+   "h": 530,
+   "pivotX": 0.50359,
+   "pivotY": 0.4688,
+   "name": "village_recycling_building_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 530,
+   "pivotX": 0.50359,
+   "pivotY": 0.4688,
+   "name": "village_recycling_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
    "h": 632,
    "pivotX": 0.50359,
    "pivotY": 0.39241,

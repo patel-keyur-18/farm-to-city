@@ -1286,8 +1286,9 @@ def model_drains():
     return o
 
 
-def model_collection():
-    """The collection post: a tiled shed with a counter, green and blue bins, the collector's handcart and the sorted heap behind a screen."""
+def model_collection(yard=None):
+    """The collection post: a tiled shed with a counter, green and blue bins, the collector's handcart and the sorted heap behind a screen.
+    With the recycling yard (US-330) three sorting bays take the screen's place along the front: "building" half up, "done" heaped, with bales."""
     rnd = random.Random(2855)
     o = []
     utility_ground(o, rnd)
@@ -1316,14 +1317,45 @@ def model_collection():
         o.append(rod("cartShaft", (0.072, -0.10 + s * 0.024, 0.056), (0.0, -0.10 + s * 0.016, 0.004), 0.0034, F.wood(0), segs=8))
     b = R.Batch("cartLoad")
     F.heap(b, rnd, F.mats("sorted", 0x8A7A52, 0x5E6A4A, 0x9A8A6A, 0x6A5A3E, rough=1.0, scale=200), 0.14, -0.10, 0.058, 0.056, 0.026, 0.026, 220, 0.006)
-    F.heap(b, rnd, F.mats("sorted", 0x8A7A52, 0x5E6A4A, 0x9A8A6A, 0x6A5A3E, rough=1.0, scale=200), -0.12, -0.215, 0.004, 0.072, 0.032, 0.03, 420, 0.0065)
+    if not yard:
+        F.heap(b, rnd, F.mats("sorted", 0x8A7A52, 0x5E6A4A, 0x9A8A6A, 0x6A5A3E, rough=1.0, scale=200), -0.12, -0.215, 0.004, 0.072, 0.032, 0.03, 420, 0.0065)
     o += b.objects()
+    if yard:
+        sorting_bays(o, rnd, yard == "done")
+        return o
     for k in range(15):
         x = -0.215 + k * 0.0136
         o.append(rod("screenPole", (x, -0.178, 0.0), (x, -0.178, 0.052 + (k % 3) * 0.003), 0.0044, F.bamboo(), segs=8))
     for z in (0.016, 0.04):
         o.append(rod("screenRail", (-0.222, -0.1835, z), (-0.018, -0.1835, z), 0.0028, F.bamboo(), segs=8))
     return o
+
+
+def sorting_bays(o, rnd, done):
+    """Three brick bays, open to the front: paper, metal and glass; bales stacked beside the shed once it works."""
+    edges = (-0.232, -0.137, -0.042, 0.053)
+    h = 0.05 if done else 0.026
+    bricks(o, rnd, ((edges[0], -0.135, edges[-1], -0.135),), 0.0, h, thick=0.016, name="bayBack")
+    for i, x in enumerate(edges):
+        bricks(o, rnd, ((x, -0.235, x, -0.148),), 0.0, h * (1.0 if done else (0.5, 1.0, 0.75, 0.5)[i]), thick=0.016, name="bayWall%d" % i)
+    if not done:
+        bricks(o, rnd, ((0.095, -0.215, 0.195, -0.215), (0.095, -0.193, 0.195, -0.193)), 0.0, 0.034, thick=0.018, name="stack")
+        for k in range(5):
+            o.append(rod("timber", (-0.04, -0.075 + k * 0.014, 0.008), (0.05, -0.075 + k * 0.014, 0.008), 0.0065, F.wood(k % 3), segs=8))
+        b = R.Batch("sand")
+        F.heap(b, rnd, F.mats("yardSand", 0xD2B478, 0xC4A46A, 0xDCC28A, rough=1.0, scale=220), 0.02, 0.0, 0.004, 0.05, 0.04, 0.038, 500, 0.0055)
+        o += b.objects()
+        return
+    b = R.Batch("bays")
+    for i, cols in enumerate(((0xD8CCAA, 0xB49868, 0xE8E0CC, 0x8E7048), (0x8C9296, 0x6A6E70, 0x9A5A38, 0xB6BCC0), (0x3E7A4A, 0x2E6A62, 0x6AA474, 0x8A6A2A))):
+        F.heap(b, rnd, F.mats("bay%d" % i, *cols, rough=0.55 if i else 1.0, scale=180), (edges[i] + edges[i + 1]) / 2, -0.19, 0.004, 0.036, 0.036, 0.038, 260, 0.0085)
+    o += b.objects()
+    cord = F.wood(0)
+    for i, (x, y, z, hexv) in enumerate(((0.105, -0.205, 0.022, 0xB49868), (0.172, -0.205, 0.022, 0xD8CCAA), (0.205, -0.15, 0.022, 0x8C9296), (0.138, -0.205, 0.066, 0xC4AA7A))):
+        m = B.mat("bale%x" % hexv, hexv, rough=0.95, grain=0.35, scale=160)
+        o.append(box("bale%d" % i, (0.056, 0.042, 0.044), (x, y, z), m, bevel=0.008, rot_z=(i % 2 - 0.5) * 0.08))
+        for dx in (-0.014, 0.014):
+            o.append(box("cord%d" % i, (0.0035, 0.0445, 0.0465), (x + dx, y, z), cord, rot_z=(i % 2 - 0.5) * 0.08))
 
 
 # ---------------------------------------------------------------- install
@@ -1366,8 +1398,12 @@ def install(render, samples, animals, ground_mod, farm, business):
         put("village_%s_e" % name, fn, facing="e")
     put("village_generator_e", lambda: model_generator(True), facing="e")
     put("village_generator_off_e", lambda: model_generator(False), facing="e")
+    put("village_recycling_e", lambda: model_collection("done"), facing="e")
+    put("village_recycling_building_e", lambda: model_collection("building"), facing="e")
     put("village_pond", model_pond, scale=1.0)
     put("village_handpump", model_handpump, scale=1.3)
     for kind, glyph in PLOTS.items():
         put("place_%s_plot" % kind, lambda glyph=glyph: glyph_board([], glyph), scale=R.BUILDING_SCALE / 1.2)
-    return sprites, {name: (None if name.startswith("village_embankment") or name == "place_embankment_plot" else name) for name in sprites}
+    bases = {name: (None if name.startswith("village_embankment") or name == "place_embankment_plot" else name) for name in sprites}
+    bases.update({"village_recycling_e": "village_collection_e", "village_recycling_building_e": "village_collection_e"})  # on the post's acre
+    return sprites, bases

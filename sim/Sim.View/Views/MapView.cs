@@ -502,8 +502,8 @@ namespace Sim.View.Views
         public int[] CivicTile { get; internal set; } = { -1, -1, -1 };
         public int[] CivicStage { get; internal set; } = { 0, 0, 0 };
 
-        /// <summary>The utilities' plots (spec 025 §3.1, spec 042 §3.5) and their stage: 0 the plot, 2 standing, 3 switched off (the generator once the grid is in).</summary>
-        public int[] UtilityTile { get; internal set; } = { -1, -1, -1, -1, -1, -1, -1 };
+        /// <summary>The utilities' plots (spec 025 §3.1, spec 042 §3.5) and their stage: 0 the plot, 1 being built, 2 standing, 3 switched off (the generator once the grid is in). The recycling yard has no plot of its own: it shows on the post's acre once started.</summary>
+        public int[] UtilityTile { get; internal set; } = { -1, -1, -1, -1, -1, -1, -1, -1 };
         public int[] UtilityStage { get; internal set; } = new int[Sim.Core.Definitions.UtilityDef.Count];
 
         /// <summary>The square's tile and its pitches (spec 017 §3.4): −1 and 0 in content without shops.</summary>
@@ -1423,6 +1423,11 @@ namespace Sim.View.Views
                 {
                     if (!Sim.Core.Town.TownshipRules.TownReached(sim)) map.UtilityTile[u] = -1; // the plants' plots show from the Town (spec 042 §3.5)
                     else if (map.UtilityStage[u] == 0 && Sim.Core.Town.ConstructionRules.OfWork(sim, Sim.Core.Town.UtilityRules.Def(sim, u).Work) != null) map.UtilityStage[u] = 1;
+                }
+                if (u == Sim.Core.Definitions.UtilityDef.Recycling && map.UtilityStage[u] == 0)
+                {
+                    if (Sim.Core.Town.ConstructionRules.OfWork(sim, Sim.Core.Town.UtilityRules.Def(sim, u).Work) != null) map.UtilityStage[u] = 1;
+                    else map.UtilityTile[u] = -1; // the post's acre keeps the post's picture
                 }
             }
         }
