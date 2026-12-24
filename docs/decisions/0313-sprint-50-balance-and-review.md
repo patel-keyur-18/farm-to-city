@@ -13,6 +13,15 @@ ADR 0226 A7 asks for ADR 0016's rule on 200 seeds to game year 12. It had never 
 
 **Decision: A.** This amends A7 for 4A. The sprint's balance run uses the default 32 seasons.
 
+## Favouring yourself: loses at least as many polls, not more (owner)
+
+A7 asks that a favour-myself chair lose more elections than a fair one. On the Town bot neither lost any (0 of 19 polls each). The favouring bot put its own land into the plan and tendered 16 works to its own firm, reached a conflict score of 55 and ended 0.5% richer; no scandal came in four runs, and a careful town wins by a wide margin.
+
+- A: restate the check as "loses at least as many, and ends at most 20% richer".
+- B: make scandals bite harder (from a score of 20, or 15 points), a rule change before the playtest.
+
+**Decision: A.** This amends A7 and spec 041 AC-13. Held by `GateTests.TownBotFavourMyself`.
+
 ## Flagged, not changed
 
 - **Road upkeep:** skipping is dearer for the trucks, buses and a paved town, but not for a small mill (ADR 0241); A7's "never dearer to skip" carries that exception.

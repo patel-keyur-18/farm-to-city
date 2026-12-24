@@ -79,7 +79,7 @@ Fifteen gaps came out of it, each closed with the owner one per message.
     - **Allowed:** council works that also benefit you (roads, reach, rezoning), each card showing your share of the benefit; council contracts to your businesses **only through a tender** at the lowest bid, disclosed as a related-party deal.
     - **Never:** the treasury paying you cash, subsidies to your own businesses, or buying from you outside a tender.
     - A **conflict score** builds with each yours-heavy decision and fades with time; a seeded **scandal** (a newspaper story, an approval drop, at worst a district inquiry that holds a grant back a season) can follow, and feeds the next election. The game never preaches.
-    - A favour-myself bot is never over 20% above a fair one on median net worth, and loses elections more often (§15 A7).
+    - A favour-myself bot is never over 20% above a fair one on median net worth, and loses elections more often (§15 A7; restated as "at least as often", ADR 0313).
 
 14. **The carried backlog (G14).** Sprint 40 does the `Fixed` audit (§7), the F21.4 bugs (the two pop-ups drawn over each other, townspeople queuing at the kiln, taps high on tall pictures, the Crime overlay's stale line) and the first device build with the memory gauge (§8). The yard sheet, the nudges' and toasts' pass and the disabled button's reason are a Should story later in 4A. **Who works the plough and the tractor** is spec 044, Should, the last of 4A (it amends spec 013; its questions are settled in that spec). A woman founder and family members hired for a wage stay backlog (ADR 0207, 0213).
 
