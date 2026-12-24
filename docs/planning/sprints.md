@@ -1663,7 +1663,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 49 · 17–23 Feb 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** In progress (started 2026-12-24). Order: US-326, US-327, US-329, US-330 (owner)
+- **Status:** Done (2026-12-24; pull request open). Order: US-326, US-327, US-329, US-330 (owner)
 - **Branch:** `sprint/49-machines-yard-crafts-recycling`, from `main` after PR #62 (`0ca6d752`)
 - **Goal:** Who works the plough and the tractor (US-326); the yard sheet and polish (US-327); the tailor and the carpenter (US-329, Could); recycling (US-330, Could).
 - **Points:** 16 (US-328 moved to 4B, ADR 0231)
@@ -1681,12 +1681,12 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 **Sprint end checklist**
 
-- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
-- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
-- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
-- [ ] Test checklist with device-only rows marked (when there is a build)
-- [ ] `STATUS.md`, feature files and this file updated
-- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+- [x] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [x] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
+- [x] Test checklist with device-only rows marked (`s49-machines-crafts-recycling.md`; no build this sprint)
+- [x] `STATUS.md`, feature files and this file updated
+- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
 
 
 ## Sprint 50 · 24 Feb – 2 Mar 2027 · Phase 4 · Town & City (4A: Phase 4A)
