@@ -226,6 +226,16 @@ def signboard(o, x, y, z, w, h, ground, stripe, emblem):
         o.append(box("emPillow", (h * 0.14, 0.0034, h * 0.09), (ex - h * 0.17, f - 0.0006, z + h * 0.2), paint("emBedRed", 0xB0402C)))
         for sx, tall in ((-1, 0.36), (1, 0.22)):
             o.append(box("emPost", (h * 0.07, 0.0036, h * tall), (ex + sx * h * 0.29, f - 0.0008, z + h * (tall / 2 - 0.12)), paint("emBedWood", 0x7A4A24)))
+    elif emblem == "scissors":
+        for k in (-1, 1):
+            o.append(box("emBlade%d" % k, (h * 0.5, 0.003, h * 0.055), (ex + h * 0.05, f - 0.0004 * (k + 1), z + h * 0.1), steel(), rot=Matrix.Rotation(k * 0.42, 3, "Y")))
+            o.append(cyl("emGrip%d" % k, h * 0.11, h * 0.11, 0.003, (ex - h * 0.23, f, z + h * (0.1 + 0.14 * k)), paint("emGripRed", 0xB0402C), segs=18, rot=lie("y")))
+            o.append(cyl("emGripHole%d" % k, h * 0.055, h * 0.055, 0.0036, (ex - h * 0.23, f - 0.0006, z + h * (0.1 + 0.14 * k)), paint("sign%x" % ground, ground), segs=14, rot=lie("y")))
+    elif emblem == "saw":
+        o.append(box("emSawBlade", (h * 0.6, 0.003, h * 0.17), (ex + h * 0.08, f, z + h * 0.1), steel()))
+        for k in range(7):
+            o.append(box("emTooth%d" % k, (h * 0.05, 0.003, h * 0.05), (ex - h * 0.18 + k * h * 0.085, f - 0.0002, z + h * 0.008), steel(), rot=Matrix.Rotation(0.785, 3, "Y")))
+        o.append(box("emSawGrip", (h * 0.16, 0.0036, h * 0.3), (ex - h * 0.27, f - 0.0006, z + h * 0.11), paint("emBedWood", 0x7A4A24), bevel=0.001))
     elif emblem == "sack":
         o.append(ball("emSack", h * 0.24, (ex, f, z + h * 0.08), paint("emJute", 0xC9A46A), scale=(1.1, 0.14, 1.0)))
         o.append(box("emTie", (h * 0.2, 0.003, h * 0.1), (ex, f - 0.0036, z + h * 0.32), paint("emJute2", 0xA07F4A)))
@@ -1858,7 +1868,7 @@ def model_tea_counter(on_pitch=True, number=2, stage="done"):
     return R.group(o, scale=R.BUILDING_SCALE)
 
 
-def kiosk(o, rnd, z0, wall_m, dado_hex, roof, sign_hex, sign_stripe, emblem, awn_a, awn_b):
+def kiosk(o, rnd, z0, wall_m, dado_hex, roof, sign_hex, sign_stripe, emblem, awn_a, awn_b, jars=True):
     """A small shop open to the front: three walls, a roof, a signboard over it and a striped awning."""
     w, d, h, cy = 0.20, 0.08, 0.15, 0.055
     o.append(box("kioskBack", (w, 0.016, h), (0, cy + d / 2 - 0.008, z0 + h / 2), wall_m))
@@ -1871,7 +1881,11 @@ def kiosk(o, rnd, z0, wall_m, dado_hex, roof, sign_hex, sign_stripe, emblem, awn
     for z in (z0 + 0.07, z0 + 0.1):
         o.append(box("kioskShelf", (w - 0.034, 0.016, 0.0034), (0, cy + 0.012, z), F.wood(2)))
         for i in range(6):
-            glass_jar(o, -0.066 + i * 0.0265, cy + 0.011, z + 0.002, 0.0072, 0.018, fill=(0xC9A23C, 0xD9D2BC, 0xB9762C)[(i + int(z * 90)) % 3])
+            hexv = (0xC9A23C, 0xD9D2BC, 0xB9762C)[(i + int(z * 90)) % 3]
+            if jars:
+                glass_jar(o, -0.066 + i * 0.0265, cy + 0.011, z + 0.002, 0.0072, 0.018, fill=hexv)
+            else:
+                folded(o, -0.066 + i * 0.0265, cy + 0.011, z + 0.002, 0.021, 0.014, (0x2E4E86, 0xA83A2C, 0xD98A1E, 0x3E7A4A)[(i + int(z * 90)) % 4], n=2)
     if roof == "tile":
         tiles = []
         F.tiled_roof(tiles, rnd, w, d, 0.034, 0.0, 0.018, rows=5, cols=12)
@@ -1883,6 +1897,156 @@ def kiosk(o, rnd, z0, wall_m, dado_hex, roof, sign_hex, sign_stripe, emblem, awn
         o.append(box("kioskRoof", (w + 0.03, d + 0.03, 0.011), (0, cy, z0 + h + 0.0055), F.concrete(2), bevel=0.0025))
     signboard(o, 0, cy - d / 2 - 0.021, z0 + h + 0.019, 0.168, 0.036, sign_hex, sign_stripe, emblem)
     awning(o, -w / 2, w / 2, cy - d / 2, z0 + h - 0.016, 0.032, 0.022, cloth("kioskAwn%x" % awn_a, awn_a), cloth("kioskAwn%x" % awn_b, awn_b), strips=6)
+
+
+def folded(o, x, y, z, w, d, hexv, n=3):
+    """Folded lengths of cloth, one on another, each a little askew."""
+    m = cloth("bolt%x" % hexv, hexv)
+    for k in range(n):
+        o.append(box("folded", (w, d, 0.0052), (x, y, z + 0.0028 + k * 0.0056), m, bevel=0.0018, rot_z=0.05 * (k - 1)))
+
+
+def sewing_machine(o, x, y, z):
+    """A black treadle-style machine on the table: bed, pillar, arm, needle head and a hand wheel."""
+    black = mat("machineBlack", 0x1C1A1A, rough=0.3, metal=0.5)
+    o.append(box("machineBed", (0.062, 0.024, 0.006), (x, y, z + 0.003), black, bevel=0.0015))
+    o.append(box("machinePillar", (0.012, 0.012, 0.028), (x + 0.021, y, z + 0.02), black, bevel=0.003))
+    o.append(box("machineArm", (0.052, 0.01, 0.011), (x - 0.001, y, z + 0.034), black, bevel=0.0035))
+    o.append(box("machineHead", (0.011, 0.012, 0.022), (x - 0.025, y, z + 0.027), black, bevel=0.003))
+    o.append(F.rod("needleBar", (x - 0.025, y, z + 0.008), (x - 0.025, y, z + 0.018), 0.0012, steel()))
+    o.append(cyl("handWheel", 0.0105, 0.0105, 0.005, (x + 0.033, y, z + 0.03), brass(), segs=20, rot=lie("x")))
+    o.append(cyl("spool", 0.004, 0.004, 0.008, (x + 0.004, y, z + 0.0435), paint("spoolRed", 0xB0402C), segs=12))
+
+
+def kurta(o, x, y, top, hexv):
+    """A stitched kurta on a hanger: shoulders, body flaring to the hem, two short sleeves."""
+    m = cloth("kurta%x" % hexv, hexv)
+    o.append(R.poly_mesh("kurtaBody", [(x - 0.008, y, top), (x + 0.008, y, top), (x + 0.012, y, top - 0.064), (x - 0.012, y, top - 0.064)], [(0, 1, 2, 3)], m, outline=False))
+    for sx in (-1, 1):
+        o.append(R.poly_mesh("kurtaSleeve", [(x + sx * 0.007, y, top), (x + sx * 0.015, y, top - 0.02), (x + sx * 0.011, y, top - 0.025), (x + sx * 0.0085, y, top - 0.012)], [(0, 1, 2, 3)], m, outline=False))
+    o.append(F.rod("hanger", (x - 0.01, y - 0.001, top + 0.002), (x + 0.01, y - 0.001, top + 0.002), 0.0011, F.wood(2)))
+    o.append(F.rod("hook", (x, y, top + 0.002), (x, y, top + 0.018), 0.001, F.iron()))
+
+
+def model_tailor(on_pitch=True, number=1, stage="done"):
+    """Your tailor: a small shop with a blue board and folded cloth on its shelves; in front, a table with the sewing machine and
+    lengths of cloth, and a rail of stitched kurtas beside it. Being built (your acre): the walls half raised, the table's frame."""
+    rnd = random.Random(2820)
+    o = []
+    if on_pitch:
+        pitch_base(o, number)
+    z0 = 0.022 if on_pitch else 0.0
+    ty = -0.042
+    if stage == "building":
+        w, d, cy = 0.20, 0.08, 0.055
+        b = R.Batch("tailorRising")
+        F.brick_wall(b, rnd, -w / 2, cy + d / 2 - 0.008, w / 2, cy + d / 2 - 0.008, z0, z0 + 0.12, thick=0.016, ragged=True)
+        for sx in (-1, 1):
+            F.brick_wall(b, rnd, sx * (w / 2 - 0.008), cy - d / 2, sx * (w / 2 - 0.008), cy + d / 2 - 0.016, z0, z0 + 0.09, thick=0.016, ragged=True)
+        F.scaffold(b, rnd, (-w / 2 - 0.016, w / 2 + 0.016), (cy - d / 2 - 0.014, cy + d / 2 + 0.012), 0.19, (0.135,))
+        F.brick_stack(b, rnd, 0.065, -0.07, 2, 3, angle=0.1)
+        o += b.objects()
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                o.append(box("frameLeg", (0.008, 0.008, 0.052), (-0.025 + sx * 0.05, ty + sy * 0.022, z0 + 0.026), F.wood(2)))
+        for sy in (-1, 1):
+            o.append(box("frameRail", (0.11, 0.008, 0.008), (-0.025, ty + sy * 0.022, z0 + 0.048), F.wood(2)))
+        packed_crate(o, -0.105, -0.075, 0.04, 0.032, 0.036)
+        return R.group(o, scale=R.BUILDING_SCALE)
+    kiosk(o, rnd, z0, lime("tailorWall", 0xE6DCC8), 0x2E4E86, "tile", 0x2E4E86, 0xD9A93C, "scissors", 0xA83A2C, 0xE9E2D2, jars=False)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            o.append(box("tableLeg", (0.009, 0.009, 0.05), (-0.015 + sx * 0.062, ty + sy * 0.022, z0 + 0.025), F.wood(1)))
+    o.append(box("tableTop", (0.146, 0.062, 0.008), (-0.015, ty, z0 + 0.054), F.wood(2), bevel=0.0012))
+    sewing_machine(o, -0.042, ty, z0 + 0.058)
+    folded(o, 0.018, ty, z0 + 0.058, 0.028, 0.036, 0xA83A2C, 3)
+    folded(o, 0.044, ty + 0.004, z0 + 0.058, 0.022, 0.032, 0xD98A1E, 2)
+    o.append(sheet("lengthOfCloth", (-0.024, ty - 0.033, z0 + 0.059), (0.012, ty - 0.033, z0 + 0.059), (0.012, ty - 0.04, z0 + 0.014), (-0.024, ty - 0.04, z0 + 0.014),
+                   cloth("lengthBlue", 0x2C6A78), sag=0.003, ripple=0.0016, folds=4))
+    for x in (0.072, 0.158):
+        o.append(F.rod("railPost", (x, -0.028, z0), (x, -0.028, z0 + 0.114), 0.0036, F.bamboo()))
+    o.append(F.rod("rail", (0.066, -0.028, z0 + 0.112), (0.164, -0.028, z0 + 0.112), 0.003, F.bamboo()))
+    for x, hexv in ((0.085, 0xE9E2D2), (0.116, 0xB0402C), (0.147, 0x3E7A4A)):
+        kurta(o, x, -0.028, z0 + 0.094, hexv)
+    stacked_bench(o, -0.06, -0.092, z0)
+    return R.group(o, scale=R.BUILDING_SCALE)
+
+
+def timber_stack(o, x, y, z, length, n=3, rows=2):
+    for r in range(rows):
+        for k in range(n):
+            o.append(box("timber", (length, 0.017, 0.011), (x + 0.004 * r, y + k * 0.019 - (n - 1) * 0.0095, z + 0.006 + r * 0.012), F.wood((k + r) % 3), bevel=0.001, rot_z=0.015 * (k - r)))
+
+
+def cot_frame(o, x, y, z, strung=False):
+    """A charpai in the making: four turned legs and the frame; its rope is not yet strung."""
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            o.append(cyl("cotLeg", 0.0062, 0.0075, 0.046, (x + sx * 0.042, y + sy * 0.025, z + 0.023), F.wood(1), segs=14))
+    for sy in (-1, 1):
+        o.append(box("cotSide", (0.096, 0.007, 0.01), (x, y + sy * 0.025, z + 0.035), F.wood(2), bevel=0.001))
+    for sx in (-1, 1):
+        o.append(box("cotEnd", (0.007, 0.05, 0.01), (x + sx * 0.042, y, z + 0.035), F.wood(2), bevel=0.001))
+    if strung:
+        b = R.Batch("cotRope")
+        for k in range(7):
+            F.stick(b, F.rope(), (x - 0.036 + k * 0.012, y - 0.022, z + 0.039), (x - 0.036 + k * 0.012, y + 0.022, z + 0.039), 0.0011, segs=4)
+        for k in range(4):
+            F.stick(b, F.rope(), (x - 0.04, y - 0.015 + k * 0.01, z + 0.0396), (x + 0.04, y - 0.015 + k * 0.01, z + 0.0396), 0.0011, segs=4)
+        o += b.objects()
+
+
+def model_carpenter(on_pitch=True, number=1, stage="done"):
+    """Your carpenter: an open shed under a sloping tin roof with a plank back wall and tools on it; a heavy workbench, stacked
+    timber, and in front a charpai half strung. Being built (your acre): the posts and rafters up, tin and timber on the ground."""
+    rnd = random.Random(2821)
+    o = []
+    if on_pitch:
+        pitch_base(o, number)
+    z0 = 0.022 if on_pitch else 0.0
+    w, d, h, sy = 0.21, 0.085, 0.155, 0.05
+    for x in (-w / 2, w / 2):
+        for y, hh in ((sy - d / 2, h), (sy + d / 2, h + 0.027)):
+            o.append(box("post", (0.012, 0.012, hh), (x, y, z0 + hh / 2), F.wood(1), bevel=0.0012))
+    tilt = math.radians(-15)
+    if stage == "building":
+        slope = lambda y: z0 + h + 0.014 + (y - sy) * math.tan(-tilt)   # higher at the back, on the taller posts
+        for y in (sy - d / 2, sy + d / 2):
+            o.append(F.rod("beam", (-w / 2 - 0.01, y, slope(y) - 0.006), (w / 2 + 0.01, y, slope(y) - 0.006), 0.0046, F.wood(1), segs=8))
+        for x in (-w / 2, 0.0, w / 2):
+            o.append(F.rod("rafter", (x, sy - d / 2 - 0.016, slope(sy - d / 2 - 0.016)), (x, sy + d / 2 + 0.016, slope(sy + d / 2 + 0.016)), 0.0042, F.wood(0), segs=8))
+        for k in range(3):
+            o.append(F.tin_sheet("waitingTin%d" % k, 0.12, 0.075, z0 + 0.012 + k * 0.011, F.tin(), ribs=10, cx=-0.035 + k * 0.006, cy=-0.05 + k * 0.004, rot_z=0.08 * k))
+        timber_stack(o, 0.06, -0.078, z0, 0.11)
+        return R.group(o, scale=R.BUILDING_SCALE)
+    for k in range(9):
+        o.append(box("wallPlank", (w / 9 - 0.0018, 0.009, h - 0.006), (-w / 2 + (k + 0.5) * w / 9, sy + d / 2 - 0.004, z0 + (h - 0.006) / 2), F.wood(k % 2), bevel=0.001))
+    o.append(F.tin_sheet("roof", w + 0.042, d + 0.048, z0 + h + 0.023, F.tin(), tilt=tilt, ribs=16, cy=sy))
+    signboard(o, 0, sy - d / 2 - 0.016, z0 + h - 0.004, 0.15, 0.036, 0x2F5E3A, 0xD9A93C, "saw")
+    wall_y = sy + d / 2 - 0.011
+    o.append(box("hungSaw", (0.05, 0.003, 0.014), (-0.052, wall_y, z0 + 0.092), steel(), rot=Matrix.Rotation(0.12, 3, "Y")))
+    o.append(box("hungSawGrip", (0.015, 0.004, 0.022), (-0.082, wall_y, z0 + 0.096), F.wood(1), bevel=0.001))
+    for x in (-0.012, 0.006, 0.022):
+        o.append(F.rod("chisel", (x, wall_y, z0 + 0.072), (x, wall_y, z0 + 0.1), 0.002, steel()))
+        o.append(F.rod("chiselGrip", (x, wall_y, z0 + 0.1), (x, wall_y, z0 + 0.114), 0.0036, F.wood(0)))
+    o.append(cyl("mallet", 0.011, 0.011, 0.026, (0.06, wall_y, z0 + 0.104), F.wood(2), segs=14, rot=lie("x")))
+    o.append(F.rod("malletGrip", (0.06, wall_y, z0 + 0.07), (0.06, wall_y, z0 + 0.104), 0.0032, F.wood(1)))
+    by = -0.012
+    for sx in (-1, 1):
+        for s in (-1, 1):
+            o.append(box("benchPost", (0.012, 0.012, 0.048), (-0.038 + sx * 0.052, by + s * 0.016, z0 + 0.024), F.wood(1)))
+    o.append(box("workbench", (0.128, 0.048, 0.012), (-0.038, by, z0 + 0.054), F.wood(2), bevel=0.0015))
+    o.append(box("plank", (0.11, 0.015, 0.006), (-0.04, by - 0.006, z0 + 0.063), F.wood(0), bevel=0.0008, rot_z=0.06))
+    o.append(box("planeBody", (0.028, 0.013, 0.011), (-0.066, by + 0.012, z0 + 0.0655), F.wood(1), bevel=0.0018))
+    o.append(box("planeIron", (0.006, 0.01, 0.009), (-0.064, by + 0.012, z0 + 0.074), steel(), rot=Matrix.Rotation(-0.5, 3, "Y")))
+    timber_stack(o, 0.072, 0.004, z0, 0.076, n=3, rows=3)
+    cot_frame(o, 0.035, -0.083, z0, strung=True)
+    curl = mat("shaving", 0xD9B77A, rough=0.8)
+    b = R.Batch("shavings")
+    for _ in range(36):
+        ring(b, curl, -0.075 + rnd.uniform(-0.03, 0.04), -0.056 + rnd.uniform(-0.02, 0.016), z0 + 0.003, rnd.uniform(0.0035, 0.0055), 0.0011, axis=rnd.choice("xyz"), n=8)
+    o += b.objects()
+    return R.group(o, scale=R.BUILDING_SCALE)
 
 
 def clay_stove(o, x, y, z):
@@ -2171,6 +2335,11 @@ def install(render, samples, animals, ground, farm):
     for n, deg in R.PITCH_FACING.items():
         sprites["pitch_building_%d" % n] = (lambda n=n, deg=deg: lambda: R.refit(model_pitch_building(n), deg))()
         bases["pitch_building_%d" % n] = "tea_stall_pitch_%d" % n
+    for shop, fn in (("tailor", model_tailor), ("carpenter", model_carpenter)):   # spec 043 §3.8: no recorded frame to hold to
+        sprites[shop + "_s"] = lambda fn=fn: fn(on_pitch=False)
+        sprites[shop + "_building_s"] = lambda fn=fn: fn(on_pitch=False, stage="building")
+        for n, deg in R.PITCH_FACING.items():
+            sprites["%s_pitch_%d" % (shop, n)] = (lambda fn=fn, n=n, deg=deg: lambda: R.refit(fn(on_pitch=True, number=n), deg))()
     for size in range(3):
         suffix = "" if size == 0 else "_%d" % size
         sprites["rice_oil_mill%s_s" % suffix] = (lambda size=size: lambda: R.refit(model_rice_mill(size, "done"), R.FACINGS["s"]))()

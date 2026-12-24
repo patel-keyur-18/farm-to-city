@@ -706,6 +706,22 @@ namespace Sim.Core.Tests
             Assert.That(Mid(results[2].Profit), Is.InRange(8_000, 15_000), "the sweet shop, hired");
         }
 
+        // Spec 043 §3.8 (US-329): the tailor and the carpenter on a pitch, hired, at the usual price, earn 4,000 to 12,000 a season; never
+        // stuck, never foreclosed. FTC_SEEDS for the 200-seed run at a sprint's end.
+        [TestCase("tailor")]
+        [TestCase("carpenter")]
+        public void Bazaar(string type)
+        {
+            int seeds = int.TryParse(Environment.GetEnvironmentVariable("FTC_SEEDS"), out int n) ? n : 8;
+            Gate.MillResult m = Gate.Business(LiveWith(Gate.BazaarInHamlet), () => new BusinessBot(false, false, type), seeds, type, 12);
+            double median = m.Profit.OrderBy(x => x).ElementAt(m.Profit.Count / 2);
+            TestContext.Out.WriteLine(m.Bot + ": founded " + m.Founded + "/" + m.Seeds + ", median profit a season " + median.ToString("0") + " (" + m.Profit.Min().ToString("0") + " to " + m.Profit.Max().ToString("0") + "); closed " + m.Closed + ", foreclosed " + m.Foreclosed);
+            Assert.That(m.Founded, Is.EqualTo(m.Seeds), "founded in every seed");
+            Assert.That(m.EndCash.All(c => c > 0), Is.True, "never stuck");
+            Assert.That(m.Foreclosed, Is.Zero, "hired, the farm keeps its founder");
+            Assert.That(median, Is.InRange(4_000, 12_000), "hired, at the usual price (spec 043 §3.8)");
+        }
+
         // Spec 017 §9 (ADR 0095 §1): with no shop of yours nobody's prices are rich, so a newcomer comes only for a gap: 0–1 of each kind
         // in 12 seasons from the Hamlet (the Township's weeks).
         [Test]

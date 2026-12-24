@@ -678,10 +678,16 @@ namespace Game.Presentation
                 // A tab or a sort changes the sheet in place: nothing new to go back to.
                 if (action.Id.StartsWith("tab:", StringComparison.Ordinal) || action.Id.StartsWith("switch:", StringComparison.Ordinal) || action.Id.StartsWith("sort:", StringComparison.Ordinal)) { Display(action.Opens.Value); return; }
                 if (action.Opens.Value.Kind == "Overlay") { _sheet.Close(); ShowOverlay((OverlayKind)action.Opens.Value.Id); return; } // a sheet's Show the reach (spec 043 §3.1)
+                if (action.Opens.Value.Kind == "Back") { if (_back.Count > 0) Back(); else _sheet.Close(); return; } // Not now
                 Push(action.Opens.Value);
                 return;
             }
             Command first = action.Create(Sim.State.Clock.SimTime);
+            if (action.Asked) // the sheet showed the numbers: the purchase and the naming in one press (spec 044 §3.6)
+            {
+                Run(action.Then == null ? new[] { first } : new[] { first, action.Then(Sim.State.Clock.SimTime) });
+                return;
+            }
             ConfirmCardVm confirm = first == null ? null : ConfirmCards.For(_ctx, first);
             if (confirm != null)
             {

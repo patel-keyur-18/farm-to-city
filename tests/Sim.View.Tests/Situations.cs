@@ -177,6 +177,8 @@ namespace Sim.View.Tests
             sim.AdvanceTo(T(sim) + 25 * Hour);
             Ok(sim, new BuyMachine(T(sim), "ox_plough"));
             Ok(sim, new BuyMachine(T(sim), "tractor"));
+            sim.State.Equipment.Machines[0].GraceUntil = long.MaxValue; // the plough as an older town's, unnamed (spec 044 §3.8)
+            Ok(sim, new SetMachineOperator(T(sim), sim.State.Equipment.Machines[1].Id, Sim.Core.Equipment.OperatorKind.Founder)); // you drive the tractor
             Ok(sim, new SetMaintenance(T(sim), sim.State.Equipment.Machines[1].Id, false));
             sim.AdvanceTo((T(sim) / sim.Clock.SecondsPerSeason + 1) * sim.Clock.SecondsPerSeason + Hour);
             return sim;
@@ -868,8 +870,32 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>A Township with a tailor on Pitch I and a carpenter on Pitch II (spec 043 §3.8), both hired, after a season closed: some
+        /// families have ordered their furniture, some are still saving.</summary>
+        public static Simulation Bazaar()
+        {
+            Simulation sim = Kirana(); // its two households at the door
+            SetCash(sim, 3_000_000_00);
+            Ok(sim, new FoundBusiness(T(sim), "tailor", 0, 200_000_00, false, null, 1));
+            Hire(sim);
+            Ok(sim, new FoundBusiness(T(sim), "carpenter", 0, 200_000_00, false, null, 2));
+            Hire(sim);
+            sim.AdvanceTo(sim.State.Businesses.Businesses.Last().ReadyAt + 60);
+            var families = sim.State.Citizens.Households;
+            foreach (var f in families) f.WantsFurniture = true;
+            families[0].Savings = 1_000_000 * 100; // orders at the close
+            families[families.Count - 1].Savings = 0;
+            families[families.Count - 1].Income = 0;
+            long next = (T(sim) / sim.Clock.SecondsPerSeason + 1) * sim.Clock.SecondsPerSeason;
+            sim.AdvanceTo(next + 2 * Hour);
+            sim.AdvanceTo((T(sim) / 86_400 + 1) * 86_400 + 18 * 3600); // a day of trade
+            sim.DrainEvents();
+            return sim;
+        }
+
         public static IEnumerable<Simulation> All()
         {
+            yield return Bazaar();
             yield return Hotel();
             yield return Hotel(paved: false);
             yield return PrivateClinic();

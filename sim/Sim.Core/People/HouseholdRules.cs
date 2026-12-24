@@ -22,7 +22,7 @@ namespace Sim.Core.People
         /// <summary>An adult of working age with no job in town: works outside as a day labourer (§3.6).</summary>
         public static bool WorksOutside(Simulation sim, Citizen c)
         {
-            return c.Living && !sim.State.Citizens.InFamily(c) && c.Job != CitizenJob.Hand && c.Job != CitizenJob.Business && c.Job != CitizenJob.Retired && !IsChild(sim, c) && !IsElder(sim, c) && !Town.ScholarshipRules.Bound(sim, c);
+            return c.Living && !sim.State.Citizens.InFamily(c) && c.Job != CitizenJob.Hand && c.Job != CitizenJob.Business && c.Job != CitizenJob.Machine && c.Job != CitizenJob.Retired && !IsChild(sim, c) && !IsElder(sim, c) && !Town.ScholarshipRules.Bound(sim, c);
         }
 
         /// <summary>Adult equivalents (§3.5): adult 1.0, child 0.6, elder 0.8.</summary>
@@ -109,6 +109,8 @@ namespace Sim.Core.People
                         income += b.Crewed != null && b.Crewed.Members.Contains(c.Id) ? Business.CrewRules.PostWage(sim, Business.BusinessRules.TypeOf(sim, b))
                             : Town.ScholarshipRules.ScholarPay(sim, c, b) is long trained && trained > 0 ? trained : Business.BusinessRules.Wage(sim, Business.BusinessRules.TypeOf(sim, b));
                 }
+                else if (c.Job == CitizenJob.Machine)
+                    income += sim.State.People.Workers.Find(w => w.CitizenId == c.Id && Equipment.OperatorRules.IsPlace(w.Place))?.Wage ?? 0; // your ploughman or driver
                 else if (Town.ScholarshipRules.IsNurse(sim, c)) income += Town.ScholarshipRules.NurseWage(sim); // the district's nurse (spec 043 §3.7)
                 else if (WorksOutside(sim, c)) outside += SchoolRules.WithPremium(sim, c, OutsideSeasonPay(sim)); // literate: 10% more (spec 018 §3.2)
             }
@@ -168,7 +170,7 @@ namespace Sim.Core.People
             x.Clothing = Money.MulRate(income, p.ClothingShare);
             x.HealthCare = Money.MulRate(income, p.HealthShare);
             x.Schooling = Money.MulRate(income, p.EducationShare);
-            long rest = income - x.Food - x.Rent - x.Clothing - x.HealthCare - x.Schooling;
+            long rest = income - x.Food - x.Rent - x.Clothing - x.HealthCare - x.Schooling - Business.BazaarRules.GoodsBudget(sim, income); // household goods (spec 043 §3.8)
             if (rest < 0) rest = 0;
             x.Leisure = Money.MulRate(rest, p.LeisureOfRest);
             if (SavesLeisure(sim, x)) x.Leisure /= 2; // a frugal member (spec 015 §3.6): half the leisure saved
@@ -252,6 +254,7 @@ namespace Sim.Core.People
                 x.Savings = System.Math.Max(0, x.Savings + x.Saved + x.Earned - x.OutsideExpected);
                 x.Earned = 0;
             }
+            Business.BazaarRules.Orders(sim); // a family that has saved enough orders its furniture (ADR 0302)
             if (s.Family != null) // the founder's family: health follows his food plan (spec 035 §3.4)
             {
                 s.Family.FoodMet = FamilyRules.FoodMet(sim);

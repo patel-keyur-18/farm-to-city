@@ -69,7 +69,8 @@
     { "id": "fire", "department": "safety", "kind": "upkeep", "amount": 5000, "requires": "fire" },
     { "id": "embankment", "department": "utilities", "kind": "upkeep", "amount": 3000, "requires": "embankment" },
     { "id": "treatment", "department": "utilities", "kind": "upkeep", "amount": 5000, "requires": "utility", "utility": "treatment" },
-    { "id": "sewage", "department": "utilities", "kind": "upkeep", "amount": 4000, "requires": "utility", "utility": "sewage" }
+    { "id": "sewage", "department": "utilities", "kind": "upkeep", "amount": 4000, "requires": "utility", "utility": "sewage" },
+    { "id": "recycling", "department": "utilities", "kind": "upkeep", "amount": 4000, "requires": "utility", "utility": "recycling" }
   ],
   "borrowing": {
     "era": "town", "loanMinWork": 100000, "bondMinWork": 300000, "lot": 10000, "lotMaxShare": 0.25, "lotSale": 0.95, "grantWaitSeasons": 4,
@@ -104,6 +105,7 @@
     { "id": "lane_w4", "cost": 20000, "lifeSeasons": 80 },
     { "id": "lane_e1", "cost": 20000, "lifeSeasons": 80 },
     { "id": "lane_e2", "cost": 20000, "lifeSeasons": 80 },
-    { "id": "lane_e3", "cost": 20000, "lifeSeasons": 80 }
+    { "id": "lane_e3", "cost": 20000, "lifeSeasons": 80 },
+    { "id": "recycling_centre", "cost": 120000, "lifeSeasons": 100 }
   ]
 }

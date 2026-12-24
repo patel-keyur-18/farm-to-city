@@ -236,11 +236,12 @@ namespace Sim.Core.Commands
             if (a == null || a.Place == HiringRules.ManagerPlace) return CommandResult.Reject(RejectReason.UnknownApplicant); // a manager's offer says which business (HireManager)
             long wage = HiringRules.OfferWage(sim, a, Level);
             long prepay = PeopleRules.RestOfSeason(sim, wage);
-            if (a.Place == HiringRules.SupervisorPlace)
+            if (a.Place == HiringRules.SupervisorPlace || Equipment.OperatorRules.IsPlace(a.Place))
             {
                 RejectReason sr = HiringRules.BusinessPlace(sim, a.Place);
                 if (sr != RejectReason.None) return CommandResult.Reject(sr);
-                if (!sim.State.Ledger.CanAfford(prepay)) return CommandResult.Reject(RejectReason.InsufficientFunds);
+                long diesel = Equipment.OperatorRules.IsPlace(a.Place) ? Equipment.OperatorRules.DieselDue(sim, Equipment.EquipmentRules.OfKind(sim, Equipment.OperatorRules.KindOf(a.Place))) : 0;
+                if (!sim.State.Ledger.CanAfford(prepay + diesel)) return CommandResult.Reject(RejectReason.InsufficientFunds);
             }
             else if (a.Place == 0)
             {

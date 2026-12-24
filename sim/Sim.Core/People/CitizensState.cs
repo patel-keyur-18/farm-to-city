@@ -29,6 +29,9 @@ namespace Sim.Core.People
 
         /// <summary>Works at one of the founder's businesses: <see cref="Citizen.Employer"/> (spec 016 §3.6). A town job.</summary>
         Business = 4,
+
+        /// <summary>Works your plough or tractor (spec 044 §3.2). A town job.</summary>
+        Machine = 5,
     }
 
     /// <summary>Living in town, or kept in the family tree after leaving it (§3.3).</summary>
@@ -267,6 +270,9 @@ namespace Sim.Core.People
 
         public long Savings { get; internal set; }
 
+        /// <summary>It moved in and will order furniture once its savings cover it (ADR 0302, schema 40).</summary>
+        public bool WantsFurniture { get; internal set; }
+
         // The season's budget (§3.5), set at each close.
         public long Income { get; internal set; }
         public long Food { get; internal set; }
@@ -367,6 +373,7 @@ namespace Sim.Core.People
                 h.WriteLong(MovedSeason);
                 h.WriteLong(RentCut);
             }
+            if (h.Hashing ? WantsFurniture : !(h is SaveWriter f40 && f40.Schema < SaveCodec.OperatorSchema)) h.WriteBool(WantsFurniture); // schema 40; hashed while it waits
         }
 
         internal static Household ReadFrom(SaveReader r)
@@ -414,6 +421,7 @@ namespace Sim.Core.People
                 x.MovedSeason = r.ReadLong();
                 x.RentCut = r.ReadLong();
             }
+            if (r.Schema >= SaveCodec.OperatorSchema) x.WantsFurniture = r.ReadBool();
             return x;
         }
     }

@@ -51,7 +51,7 @@ namespace Sim.View.Views
         /// <summary>What a hand gets through a day: "Tends about 3 acres", or away on a course.</summary>
         public static string Work(ViewContext ctx, Hand h)
         {
-            return h.CourseUntil != 0 ? ctx.Strings.Get("staff.awayOnCourse") : h.Hr.SickUntil != 0 ? ctx.Strings.Get("staff.offSick") : Tends(ctx, PeopleRules.HandHours(ctx.Sim, h));
+            return h.CourseUntil != 0 ? ctx.Strings.Get("staff.awayOnCourse") : h.Hr.SickUntil != 0 ? ctx.Strings.Get("staff.offSick") : Tends(ctx, PeopleRules.FieldHoursOf(ctx.Sim, h));
         }
 
         public static string Name(ViewContext ctx, int name) { return ctx.Strings.Get(ctx.Sim.Config.Game.People.Names[name].NameKey); }
@@ -474,7 +474,16 @@ namespace Sim.View.Views
                 Subtitle = ctx.Strings.Get("hand.subtitle", "time", ctx.Fmt.Duration(ctx.Now - h.HiredAt)),
             };
             vm.Lines.Add(new LineVm(ctx.Strings.Get("hand.skill"), PeopleWords.Band(ctx, skill), "hand.skill", h.Id) { Stars = PeopleWords.Stars(ctx, skill, skill), Note = SkillGrowth(ctx, h) });
-            vm.Lines.Add(new LineVm(ctx.Strings.Get("hand.work"), PeopleWords.Work(ctx, h), "hand.hours", h.Id) { Note = ctx.Strings.Get("hand.workNote", "hours", ctx.Fmt.Decimal1(PeopleRules.HandHours(sim, h))) });
+            vm.Lines.Add(new LineVm(ctx.Strings.Get("hand.work"), PeopleWords.Work(ctx, h), "hand.hours", h.Id) { Note = ctx.Strings.Get("hand.workNote", "hours", ctx.Fmt.Decimal1(PeopleRules.FieldHoursOf(sim, h))) });
+            if (Sim.Core.Equipment.EquipmentRules.On(sim))
+                foreach (Sim.Core.Equipment.Machine m in sim.State.Equipment.Machines)
+                {
+                    if (m.Operator != Sim.Core.Equipment.OperatorKind.Hand || m.OperatorId != h.Id) continue;
+                    Sim.Core.Definitions.MachineDef d = Sim.Core.Equipment.EquipmentRules.Defs(sim).Machines[m.Kind];
+                    vm.Lines.Add(new LineVm(ctx.Strings.Get("hand.machine"), ctx.Strings.Get("hand.machineValue", "machine", OperatorSheet.MachineName(ctx, d),
+                            "hours", WhyView.Hours(ctx, Sim.Core.Equipment.OperatorRules.Hours(sim, m, Sim.Core.Equipment.EquipmentRules.Cover(sim)))), "operatorHours", m.Id)
+                        { Action = ActionVm.Open("operator:" + m.Kind, ctx.Strings.Get("operator.change"), OperatorSheet.Request(m.Kind, "change")) });
+                }
             if (h.Contract == ContractState.Active)
             {
                 vm.Lines.Add(StaffView.Output(ctx, 0, h));

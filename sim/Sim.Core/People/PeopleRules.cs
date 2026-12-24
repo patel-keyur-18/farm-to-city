@@ -56,8 +56,19 @@ namespace Sim.Core.People
             PeopleState s = sim.State.People;
             if (s == null) return Fixed.Zero;
             Fixed hours = DayLabourHours(sim);
-            foreach (Hand h in s.Hands) if (h.Contract == ContractState.Active) hours += HandHours(sim, h);
+            foreach (Hand h in s.Hands)
+            {
+                if (h.Contract != ContractState.Active) continue;
+                hours += FieldHoursOf(sim, h);
+            }
             return hours;
+        }
+
+        /// <summary>What is left of a hand's day for the fields: his machine first (spec 044 §3.3).</summary>
+        public static Fixed FieldHoursOf(Simulation sim, Hand h)
+        {
+            Fixed left = HandHours(sim, h) - Equipment.OperatorRules.Taken(sim, Equipment.OperatorKind.Hand, h.Id);
+            return left > Fixed.Zero ? left : Fixed.Zero;
         }
 
         /// <summary>supplyPerDay of the Care ratio (spec 003 §3.6, spec 006 §3.1): the founder's field hours plus hired hours.</summary>

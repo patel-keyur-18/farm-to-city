@@ -89,6 +89,16 @@ namespace Sim.View.Tests
             Assert.That(a, Is.Not.Null, "a townsperson applied for the manager's post");
             if (sim.State.Businesses.Find(bakery).WorkerCitizen != 0 || sim.State.People.Workers.Any(w => w.Place == bakery && !w.IsManager))
                 Ok(sim, new LetWorkerGo(sim.State.Clock.SimTime, bakery));
+            // The offer card reads the same whatever the answer will be: the cost, and the business's own cash after it.
+            Sim.Core.Business.Business shop = sim.State.Businesses.Find(bakery);
+            ViewContext before = ViewKit2.Context(sim);
+            foreach (OfferLevel level in new[] { OfferLevel.Low, OfferLevel.Asked, OfferLevel.High })
+            {
+                ConfirmCardVm card = ConfirmCards.For(before, new HireManager(sim.State.Clock.SimTime, a.Id, bakery, level));
+                long cost = PeopleRules.RestOfSeason(sim, HiringRules.OfferWage(sim, a, level, bakery));
+                Assert.That(card.CashChange, Is.EqualTo(-cost));
+                Assert.That(card.Rows.Last().Value, Is.EqualTo(before.Fmt.Coins(System.Math.Max(0, shop.Ledger.Cash - cost))));
+            }
             Ok(sim, new HireManager(sim.State.Clock.SimTime, a.Id, bakery, OfferLevel.High));
             Citizen c = sim.State.Citizens.Citizen(a.CitizenId);
             Assert.That(c.Job, Is.EqualTo(CitizenJob.Business));
@@ -106,11 +116,11 @@ namespace Sim.View.Tests
             Assert.That(MenuSheet.Build(ctx).Lines.Select(l => l.Label), Does.Contain("Businesses"));
             SheetVm list = BusinessesSheet.Build(ctx);
             var buttons = list.Lines.Where(l => l.Buttons != null).SelectMany(l => l.Buttons).ToList();
-            Assert.That(list.Lines.Where(l => l.Buttons != null).Select(l => l.Buttons.Count), Is.EqualTo(new[] { 3, 3, 3, 3, 3, 3, 1 }), "three to a row (nineteen kinds now: the hotel)");
+            Assert.That(list.Lines.Where(l => l.Buttons != null).Select(l => l.Buttons.Count), Is.EqualTo(new[] { 3, 3, 3, 3, 3, 3, 3 }), "three to a row (twenty-one kinds now: the tailor and the carpenter)");
             ActionVm start = buttons[0];
             Assert.That((start.Label, start.Enabled), Is.EqualTo(("Start a flour mill", true)));
             Assert.That(buttons.Skip(1).Select(b => (b.Label, b.Enabled, b.DisabledReason)),
-                Is.EqualTo(new[] { ("Start a bakery", false, "Comes with the Village"), ("Start a dairy", false, "Comes with the Village"), ("Start a vegetable stall", false, "Comes with the Village"), ("Start a tea stall", false, "Comes with the Village"), ("Start a sweet shop", false, "Comes with the Village"), ("Start a brick kiln", false, "Comes with the Village"), ("Start a tuition centre", false, "Comes with the Township"), ("Start a restaurant", false, "Comes with the Township"), ("Start a kirana", false, "Comes with the Township"), ("Start a rice and oil mill", false, "Comes with the Township"), ("Start a construction firm", false, "Comes with the Township") , ("Start a truck company", false, "Comes with the Township"), ("Start a bus company", false, "Comes with the Town"), ("Start a food processing plant", false, "Comes with the Town"), ("Start a hardware store", false, "Comes with the Town"), ("Start a dairy farm", false, "Comes with the Town"), ("Start a private clinic", false, "Comes with the Town"), ("Start a hotel", false, "Comes with the Town")}), "Village businesses and shops greyed until then");
+                Is.EqualTo(new[] { ("Start a bakery", false, "Comes with the Village"), ("Start a dairy", false, "Comes with the Village"), ("Start a vegetable stall", false, "Comes with the Village"), ("Start a tea stall", false, "Comes with the Village"), ("Start a sweet shop", false, "Comes with the Village"), ("Start a brick kiln", false, "Comes with the Village"), ("Start a tailor", false, "Comes with the Village"), ("Start a carpenter", false, "Comes with the Village"), ("Start a tuition centre", false, "Comes with the Township"), ("Start a restaurant", false, "Comes with the Township"), ("Start a kirana", false, "Comes with the Township"), ("Start a rice and oil mill", false, "Comes with the Township"), ("Start a construction firm", false, "Comes with the Township") , ("Start a truck company", false, "Comes with the Township"), ("Start a bus company", false, "Comes with the Town"), ("Start a food processing plant", false, "Comes with the Town"), ("Start a hardware store", false, "Comes with the Town"), ("Start a dairy farm", false, "Comes with the Town"), ("Start a private clinic", false, "Comes with the Town"), ("Start a hotel", false, "Comes with the Town")}), "Village businesses and shops greyed until then");
             Assert.That(list.Lines.Any(l => l.Label == "None yet"), Is.True);
 
             SheetVm research = BusinessResearchSheet.Build(ctx, 0);

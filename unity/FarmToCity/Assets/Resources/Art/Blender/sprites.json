@@ -394,6 +394,46 @@
    "ppu": 1056
   },
   {
+   "w": 436,
+   "h": 470,
+   "pivotX": 0.4691,
+   "pivotY": 0.31356,
+   "name": "carpenter_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 488,
+   "h": 486,
+   "pivotX": 0.49172,
+   "pivotY": 0.31123,
+   "name": "carpenter_pitch_1",
+   "ppu": 1056
+  },
+  {
+   "w": 488,
+   "h": 486,
+   "pivotX": 0.49119,
+   "pivotY": 0.31091,
+   "name": "carpenter_pitch_2",
+   "ppu": 1056
+  },
+  {
+   "w": 488,
+   "h": 486,
+   "pivotX": 0.50845,
+   "pivotY": 0.31119,
+   "name": "carpenter_pitch_3",
+   "ppu": 1056
+  },
+  {
+   "w": 448,
+   "h": 454,
+   "pivotX": 0.44595,
+   "pivotY": 0.30641,
+   "name": "carpenter_s",
+   "ppu": 1056
+  },
+  {
    "w": 224,
    "h": 188,
    "pivotX": 0.472,
@@ -2295,6 +2335,14 @@
    "pivotX": 0.5,
    "pivotY": 0.5,
    "name": "icon_good_chips",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "name": "icon_good_cloth",
    "look": "material"
   },
   {
@@ -4746,6 +4794,46 @@
    "ppu": 1056
   },
   {
+   "w": 478,
+   "h": 474,
+   "pivotX": 0.48004,
+   "pivotY": 0.29201,
+   "name": "tailor_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 482,
+   "h": 490,
+   "pivotX": 0.49775,
+   "pivotY": 0.31024,
+   "name": "tailor_pitch_1",
+   "ppu": 1056
+  },
+  {
+   "w": 482,
+   "h": 488,
+   "pivotX": 0.49721,
+   "pivotY": 0.30914,
+   "name": "tailor_pitch_2",
+   "ppu": 1056
+  },
+  {
+   "w": 484,
+   "h": 490,
+   "pivotX": 0.50321,
+   "pivotY": 0.31021,
+   "name": "tailor_pitch_3",
+   "ppu": 1056
+  },
+  {
+   "w": 466,
+   "h": 454,
+   "pivotX": 0.48028,
+   "pivotY": 0.30255,
+   "name": "tailor_s",
+   "ppu": 1056
+  },
+  {
    "w": 452,
    "h": 468,
    "pivotX": 0.47834,
@@ -5391,6 +5479,22 @@
    "pivotX": 0.50359,
    "pivotY": 0.41302,
    "name": "village_quarters_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 530,
+   "pivotX": 0.50359,
+   "pivotY": 0.4688,
+   "name": "village_recycling_building_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 530,
+   "pivotX": 0.50359,
+   "pivotY": 0.4688,
+   "name": "village_recycling_e",
    "ppu": 1056
   },
   {

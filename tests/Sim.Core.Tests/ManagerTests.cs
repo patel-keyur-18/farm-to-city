@@ -348,5 +348,16 @@ namespace Sim.Core.Tests
             Assert.Throws<Sim.Content.ContentException>(() => Sim.Content.ContentLoader.LoadManagers(json.Replace("\"stockDays\": 2", "\"stockDays\": 2, \"pick\": \"best\"")), "the old hiring fields are gone");
             Assert.Throws<Sim.Content.ContentException>(() => Sim.Content.ContentLoader.LoadManagers(json.Replace("\"wageOfRole\"", "\"wage\"")));
         }
+
+        // Sprint 49 review: a quality-first manager leaves a tailor's one grade alone (ADR 0303), so its price can still be set after.
+        [Test]
+        public void QualityFirst_LeavesTheTailorsOneGrade()
+        {
+            Simulation sim = PeopleKit.Start();
+            Business.Business b = ShopTests.Shop(sim, "tailor");
+            ManagerRules.SetByStyle(sim, b, sim.Config.Game.Managers.Styles.First(x => x.Id == "quality_first"));
+            Assert.That(b.Quality, Is.EqualTo(1));
+            Assert.That(sim.Execute(new SetShop(sim.State.Clock.SimTime, b.Id, Maths.Fixed.One, b.Quality)).Accepted, Is.True);
+        }
     }
 }

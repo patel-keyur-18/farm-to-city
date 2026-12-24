@@ -106,9 +106,12 @@ namespace Sim.Core.Business
     public sealed class ShopsState
     {
         /// <summary>Slots in the by-kind counts: none, vegetables, chai, sweets, meals and groceries. The first four are the older layout; meals are saved with the restaurant's own section (schema 23), groceries with the kirana's (schema 24).</summary>
-        internal const int Kinds = 6, OlderKinds = 4;
+        internal const int Kinds = 8, OlderKinds = 4;
 
         public List<Rival> Rivals { get; internal set; } = new List<Rival>();
+
+        /// <summary>Furniture families have ordered that no shop has been asked for yet (ADR 0302, schema 40).</summary>
+        public long MoveInPieces { get; internal set; }
 
         /// <summary>Newcomers (schema 15), at most one of each kind, in the order they came.</summary>
         public List<Rival> Newcomers { get; internal set; } = new List<Rival>();
@@ -203,9 +206,21 @@ namespace Sim.Core.Business
                 h.WriteInt(staples.Count);
                 foreach (Rival x in staples) x.WriteTo(h);
             }
+            // Schema 40 (spec 043 §3.8): the tailor's and carpenter's customers, the village's two and families' orders; hashed once any of them has moved.
+            const int tailor = (int)Definitions.ShopKind.Tailor, carpenter = (int)Definitions.ShopKind.Carpenter;
+            bool bazaar = MoveInPieces != 0 || LostToday[tailor] != 0 || LostSeason[tailor] != 0 || LostToday[carpenter] != 0 || LostSeason[carpenter] != 0
+                || Rivals.Exists(x => BazaarRules.Is(x.Kind) && Moved(x));
+            if (h.Hashing ? bazaar : !(h is SaveWriter b40 && b40.Schema < SaveCodec.OperatorSchema))
+            {
+                h.WriteLong(MoveInPieces);
+                for (int k = tailor; k <= carpenter; k++) { h.WriteLong(LostToday[k]); h.WriteLong(LostSeason[k]); }
+                List<Rival> two = Rivals.FindAll(x => BazaarRules.Is(x.Kind));
+                h.WriteInt(two.Count);
+                foreach (Rival x in two) x.WriteTo(h);
+            }
         }
 
-        private static bool Older(Definitions.ShopKind k) { return k != Definitions.ShopKind.Meals && k != Definitions.ShopKind.Grocery; }
+        private static bool Older(Definitions.ShopKind k) { return k != Definitions.ShopKind.Meals && k != Definitions.ShopKind.Grocery && !BazaarRules.Is(k); }
 
         private static bool Moved(Rival x) { return x.LastArrivals != 0 || x.CustomersToday != 0 || x.SeasonServed != 0 || x.LastShare != Fixed.Zero || x.ChangedAt != 0; }
 
@@ -246,6 +261,15 @@ namespace Sim.Core.Business
             s.LostSeason[(int)Definitions.ShopKind.Grocery] = r.ReadLong();
             int staples = r.ReadCount();
             for (int i = 0; i < staples; i++)
+            {
+                Rival x = Rival.ReadFrom(r, config);
+                if (x.Def >= 0) s.Rivals[x.Def] = x;
+            }
+            if (r.Schema < SaveCodec.OperatorSchema) return s;
+            s.MoveInPieces = r.ReadLong();
+            for (int k = (int)Definitions.ShopKind.Tailor; k <= (int)Definitions.ShopKind.Carpenter; k++) { s.LostToday[k] = r.ReadLong(); s.LostSeason[k] = r.ReadLong(); }
+            int two = r.ReadCount();
+            for (int i = 0; i < two; i++)
             {
                 Rival x = Rival.ReadFrom(r, config);
                 if (x.Def >= 0) s.Rivals[x.Def] = x;

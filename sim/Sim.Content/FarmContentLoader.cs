@@ -381,7 +381,7 @@ namespace Sim.Content
                 string mp = Index(Join(p, "machines"), i);
                 JObject m = Object(tokens[i], mp);
                 OnlyFields(m, mp, "id", "nameKey", "unlockEra", "price", "lifeSeasons", "bullocks", "leasePerSeason", "hirePerDay", "maintenanceShare",
-                    "dieselPerAcreSeason", "acres", "labourCut", "tools", "cartKg", "customAcresPerDay", "loan", "trip");
+                    "dieselPerAcreSeason", "acres", "labourCut", "tools", "cartKg", "customAcresPerDay", "loan", "trip", "needsOperator", "operatorHoursPerAcre", "operatorWage");
                 bool tempo = m["trip"] != null;
                 var def = new MachineDef
                 {
@@ -393,6 +393,13 @@ namespace Sim.Content
                     LabourCut = Bounded(m, mp, "labourCut", "0", "0.9"), Tools = Bounded(m, mp, "tools", "1", "1.5"), CartKg = BoundedInt(m, mp, "cartKg", 0, 10000), CustomAcresPerDay = BoundedInt(m, mp, "customAcresPerDay", 0, 100),
                     Loan = Bool(Required(m, mp, "loan"), Join(mp, "loan")),
                 };
+                if (m["needsOperator"] != null && Bool(m["needsOperator"], Join(mp, "needsOperator")))
+                {
+                    def.NeedsOperator = true;
+                    def.OperatorHoursPerAcre = Bounded(m, mp, "operatorHoursPerAcre", "0", "2");
+                    def.OperatorWage = Money(Required(m, mp, "operatorWage"), Join(mp, "operatorWage"));
+                    if (tempo || def.OperatorWage <= 0) throw new ContentException(mp, "an operator works a field machine, for a wage");
+                }
                 if (tempo)
                 {
                     string tp = Join(mp, "trip");

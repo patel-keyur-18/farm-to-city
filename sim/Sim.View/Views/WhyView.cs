@@ -67,7 +67,7 @@ namespace Sim.View.Views
             { "orchardBears", OrchardBears }, { "orchardBatch", OrchardBatch }, { "orchardSpoils", OrchardSpoils }, { "orchardToday", OrchardToday },
             { "orchardContractor", OrchardContractor }, { "orchardPayback", OrchardPayback }, { "orchardPlant", OrchardPlant },
             // Money and the market (specs 004, 005).
-            { "cash", Cash }, { "store", StoreFill }, { "price", Price }, { "marketPrice", MarketPrice }, { "traderPrice", TraderPrice }, { "businessVillage", BusinessVillage },
+            { "cash", Cash }, { "store", StoreFill }, { "yardWell", YardWell }, { "price", Price }, { "marketPrice", MarketPrice }, { "traderPrice", TraderPrice }, { "businessVillage", BusinessVillage },
             { "traderRoom", TraderRoom }, { "spoilage", Spoilage }, { "input", Input }, { "inputPrice", InputPrice }, { "mandi", Mandi },
             { "godown", Godown }, { "godownLet", GodownLet }, { "warehouse", Warehouse }, { "coldRent", ColdRent }, { "coldGood", ColdGood }, { "coldWorth", ColdWorth }, { "godownGood", GodownGood },
             { "netWorth", NetWorth }, { "creditLimit", CreditLimitWhy }, { "loan", LoanWhy }, { "borrow", BorrowWhy },
@@ -108,6 +108,7 @@ namespace Sim.View.Views
             { "benefit", BenefitWhy }, { "loyalty", LoyaltyWhy }, { "night", NightWhy }, { "investorOffer", InvestorOfferWhy }, { "partnerOffer", PartnerOfferWhy }, { "dealBuyout", DealBuyoutWhy }, { "ownerRow", OwnerRowWhy }, { "ownerPaid", OwnerPaidWhy }, { "outsideLimit", OutsideLimitWhy }, { "shareBack", ShareBackWhy }, { "dealOffer", DealOfferWhy }, // spec 028 §3.4
             { ScholarSheet.Why, ScholarWhy }, { ScholarSheet.MarksWhy, ScholarMarks }, { ScholarSheet.SubjectWhy, ScholarSubjectWhy }, { ScholarSheet.PostWhy, ScholarPost }, { "holdingWage", HoldingWage }, { "holdingSave", HoldingSave }, { "holdingTarget", HoldingTarget }, { "holdingReport", HoldingReport }, { "holdingApplicant", HoldingApplicant }, { "managerWage", ManagerWage }, { "managerStyle", ManagerStyle }, { "managerApplicant", ManagerApplicant }, { "managerMiss", ManagerMiss }, { "managerTarget", ManagerGoal }, { "managerRaise", ManagerRaise }, // spec 028 §3.2
             { "invoiceTerms", InvoiceTerms }, { "invoiceOwed", InvoiceOwed }, { "invoiceLine", InvoiceLineWhy }, { "invoiceStop", InvoiceStop }, // spec 028 §3.1
+            { "shopPiece", (c, i) => ShopPiece(c, i) }, { "shopCloth", (c, i) => ShopCloth(c, i) }, { "shopFurniture", (c, i) => ShopFurniture(c, i) },
             { "planCost", (c, i) => PlanLine(c, i, "cost") }, { "planFees", (c, i) => PlanLine(c, i, "fees") }, { "planSales", (c, i) => PlanLine(c, i, "sales") },
             { "planWheat", (c, i) => PlanLine(c, i, "wheat") }, { "planPower", (c, i) => PlanLine(c, i, "power") }, { "planRepairs", (c, i) => PlanLine(c, i, "repairs") },
             { "planDepreciation", (c, i) => PlanLine(c, i, "depreciation") }, { "planWage", (c, i) => PlanLine(c, i, "wage") },
@@ -137,7 +138,7 @@ namespace Sim.View.Views
             { ContractSheet.OfferWhy, ContractOfferWhy }, { ContractSheet.OpenWhy, ContractOpenWhy }, { ContractSheet.DoneWhy, ContractDoneWhy }, { ContractSheet.DueWhy, ContractDueWhy },
             { CouncilSheet.Why, CouncilChance }, { ConflictSheet.Why, ConflictScoreWhy }, { ConflictSheet.ShareWhy, ConflictShareWhy }, { ConflictSheet.HeldWhy, HeldGrantWhy }, { TenderSheet.Why, TenderWhy }, { ElectionSheet.Why, ElectionWhy }, { RivalSheet.Why, ChairWhy }, { Mayor.Why, Mayor.WhyOf }, { ElectionSheet.CouncilWhy, CouncilWhy }, { ElectionSheet.JobsWhy, JobsWhy }, { ElectionSheet.GrantWhy, GrantWhy }, { "lifeApproval", LifeApproval }, { "lifePetition", LifePetition }, { "festival", Festival }, { "lifeScore", LifeScore }, { "lifePull", LifePull }, { "lifeCrime", LifeCrime }, { "lifeRatio", LifeRatio }, { "lifeCrimeAcre", LifeCrimeAcre },
             // Equipment (spec 013 §3.2).
-            { "machine", Machine }, { "machineValue", MachineValue }, { "hireFee", HireFee }, { "hireCost", HireCost }, { "hirePays", HirePays }, { "fieldTools", FieldTools },
+            { "machine", Machine }, { "operatorHours", OperatorHours }, { "machineValue", MachineValue }, { "hireFee", HireFee }, { "hireCost", HireCost }, { "hirePays", HirePays }, { "fieldTools", FieldTools },
         };
 
         /// <summary>True when <paramref name="key"/> has a Why? source (report lines are "report.&lt;line&gt;").</summary>

@@ -8,7 +8,9 @@ using Sim.Core.People;
 
 namespace Sim.Core.Finance
 {
-    public enum DueKind { Loan, Living, Hand, Warehouse, Water, School, Machine, HouseTax, ColdStore, Insurance, Contract, GeneralManager, Scholarship }
+    public enum DueKind { Loan, Living, Hand, Warehouse, Water, School, Machine, HouseTax, ColdStore, Insurance, Contract, GeneralManager, Scholarship,
+        Operator,
+    }
 
     /// <summary>One charge the next season close takes from the founder's cash (ADR 0101 §1).</summary>
     public sealed class CloseDue
@@ -89,6 +91,14 @@ namespace Sim.Core.Finance
                 if (living > 0) list.Add(new CloseDue { Key = "living", Kind = DueKind.Living, Amount = living });
             }
             if (sim.State.People != null)
+                foreach (Worker w in sim.State.People.Workers) // a ploughman or driver (spec 044 §3.5)
+                    if (Equipment.OperatorRules.IsPlace(w.Place) && !HrRules.Leaves(sim, w))
+                        list.Add(new CloseDue
+                        {
+                            Key = "operator:" + w.Id, Kind = DueKind.Operator, Id = w.Id, What = sim.Config.Game.Equipment.Machines[Equipment.OperatorRules.KindOf(w.Place)].Id,
+                            Amount = System.Math.Max(0, Town.PolicyRules.WageFloor(sim, w.Wage, HiringRules.MarketWage(sim, w.Place)) - w.Hr.Advance),
+                        });
+            if (sim.State.People != null)
                 foreach (Hand h in sim.State.People.Hands)
                 {
                     if (h.Contract == ContractState.Lapsed || HrRules.Leaves(sim, h) || CitizenRules.Retiring(sim, h)) continue; // not renewed at the close
@@ -125,6 +135,7 @@ namespace Sim.Core.Finance
                 {
                     MachineDef d = EquipmentRules.Defs(sim).Machines[m.Kind];
                     long diesel = EquipmentRules.Diesel(sim, d, EquipmentRules.Acres(sim, m.Kind));
+                    if (m.Operator == OperatorKind.None && m.GraceUntil != 0 && m.GraceUntil <= Market.GodownRules.SeasonEnd(sim)) diesel = 0; // the grace ends at that close
                     if (m.Leased)
                     {
                         long lease = EquipmentRules.Lease(sim, d) + diesel; // the close takes both or hands the machine back

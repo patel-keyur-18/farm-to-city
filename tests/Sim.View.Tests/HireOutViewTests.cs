@@ -46,7 +46,7 @@ namespace Sim.View.Tests
             Assert.That(vm.Lines.Count(l => l.IsHeader && l.Label == "Hiring out"), Is.EqualTo(1), "the tractor only: the ox plough isn't let out");
             LineVm sw = Row(vm, "Hire out to neighbours");
             Assert.That(sw.Value, Is.EqualTo("Off"));
-            Assert.That(sw.Note, Does.Contain("up to 8 acres a day at " + ctx.Fmt.Paise(EquipmentRules.HireFeePerAcre(sim, sim.Config.Game.Equipment.Machines[Tractor(sim).Kind])) + " an acre").And.Contain("The diesel and wear are yours"));
+            Assert.That(sw.Note, Does.Contain("Up to 8 acres of neighbours' fields a day at " + ctx.Fmt.Paise(EquipmentRules.HireFeePerAcre(sim, sim.Config.Game.Equipment.Machines[Tractor(sim).Kind])) + " an acre").And.Contain("the diesel and wear are yours"));
             Assert.That((sw.Action.Label, sw.Action.Enabled), Is.EqualTo(("Switch on", true)));
             Assert.That(sw.Action.Detail, Does.StartWith("about ").And.Contain("a season"));
             LineVm pays = Row(vm, "Does it pay?");
@@ -106,16 +106,15 @@ namespace Sim.View.Tests
         {
             Simulation sim = Farm();
             Machine m = Tractor(sim);
-            foreach (var h in sim.State.People.Hands) h.Hr.SickUntil = sim.State.Clock.SimTime + 30 * Day;
-            SheetVm vm = EquipmentSheet.Build(ViewKit2.Context(sim));
-            LineVm sw = Row(vm, "Hire out to neighbours");
+            Assert.That(sim.Execute(new ClearMachineOperator(sim.State.Clock.SimTime, m.Id)).Accepted, Is.True);
+            LineVm sw = Row(EquipmentSheet.Build(ViewKit2.Context(sim)), "Hire out to neighbours");
             Assert.That(sw.Action.Enabled, Is.False);
-            Assert.That(sw.Action.DisabledReason, Is.EqualTo("Needs a hired hand to drive it."));
+            Assert.That(sw.Action.DisabledReason, Is.EqualTo("Nobody works it yet: name someone first."));
 
-            foreach (var h in sim.State.People.Hands) h.Hr.SickUntil = 0;
+            Assert.That(sim.Execute(new SetMachineOperator(sim.State.Clock.SimTime, m.Id, OperatorKind.Hand, sim.State.People.Hands[0].Id)).Accepted, Is.True);
             Assert.That(sim.Execute(new SetHireOut(sim.State.Clock.SimTime, m.Id, true)).Accepted, Is.True);
             foreach (var h in sim.State.People.Hands) h.Hr.SickUntil = sim.State.Clock.SimTime + 30 * Day;
-            Assert.That(Row(EquipmentSheet.Build(ViewKit2.Context(sim)), "Hire out to neighbours").Value, Is.EqualTo("On · no hand to drive it"));
+            Assert.That(Row(EquipmentSheet.Build(ViewKit2.Context(sim)), "Hire out to neighbours").Value, Is.EqualTo("On · no hours left today"), "your operator is on sick leave");
             foreach (var h in sim.State.People.Hands) h.Hr.SickUntil = 0;
 
             m.BrokenUntil = sim.State.Clock.SimTime + 5 * Hour;

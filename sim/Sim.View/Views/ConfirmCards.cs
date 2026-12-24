@@ -42,7 +42,7 @@ namespace Sim.View.Views
                 typeof(ClearOrchard), typeof(RemoveTree), typeof(DismissHand), typeof(LetWorkerGo), typeof(DismissManager), typeof(DismissGeneralManager), typeof(DismissSupervisor), typeof(ListBusiness), typeof(RepealPolicy), typeof(AcceptBuyOut), typeof(EndEstateLease));
             Add(ConfirmKind.Everyday, typeof(Sow), typeof(Harvest), typeof(Spray), typeof(PickFruit), typeof(PickGarden), typeof(SowGarden), typeof(PickOrchard),
                 typeof(SellToTrader), typeof(DeliverOrder), typeof(GoToMandi), typeof(Buy), typeof(BuyMedicine), typeof(HireLabourers), typeof(Offer), typeof(Withdraw),
-                typeof(SetBorewellAcres), typeof(SetBusiness), typeof(SetBuyGreenFodder), typeof(SetKeepHeifers), typeof(SetMilkRound), typeof(LetShop), typeof(EndShopLease), typeof(RenewShopLease), typeof(SetHireOut), typeof(SetDietPlan), typeof(SetEatFromStore), typeof(SetLabourSplit),
+                typeof(SetBorewellAcres), typeof(SetBusiness), typeof(SetBuyGreenFodder), typeof(SetKeepHeifers), typeof(SetMilkRound), typeof(LetShop), typeof(EndShopLease), typeof(RenewShopLease), typeof(SetHireOut), typeof(SetMachineOperator), typeof(ClearMachineOperator), typeof(SetDietPlan), typeof(SetEatFromStore), typeof(SetLabourSplit),
                 typeof(SetLongDays), typeof(SetMillShare), typeof(SetTruckRate), typeof(SetBusFare), typeof(SetBusRoads), typeof(LetToSell), typeof(SetBuyOnlyIfPays), typeof(SetMustardGrain), typeof(SetMaintenance), typeof(SetMix), typeof(SetPumpAcres), typeof(SetShop), typeof(SetStallGoods), typeof(SetTerms), typeof(SetManagerTarget), typeof(JoinHolding), typeof(LeaveHolding), typeof(SetHoldingTarget), typeof(CancelBusinessSale), typeof(AcceptDeal), typeof(DeclineDeal), typeof(SetBenefit), typeof(SetTuitionFee), typeof(SetFeePreset), typeof(SetDish), typeof(SetStandingOrder), typeof(SetKhata), typeof(SetKhataLimit), typeof(CutOffHousehold),
                 typeof(SetWorkHours), typeof(ClearStandingOrder), typeof(UnzoneParcel), typeof(PutCash), typeof(TakeCash), typeof(CheckReference), typeof(Interview), typeof(PostJob),
                 typeof(RepayLoan), typeof(DepositSavings), typeof(WithdrawSavings), typeof(CoverFromSavings), typeof(TakeBackSavingsCover), typeof(LetGodown), typeof(RunBusinessYourself), typeof(KeepRunningYourself), typeof(SetSupplyMode), typeof(SetSupplyCap), typeof(AnswerHrEvent), typeof(AnswerFamilyRequest), typeof(RenewLease), typeof(PostCivicJob), typeof(DismissStaff), typeof(SetBudget), typeof(AcceptBudget), typeof(SetTaxRate), typeof(UndoTaxRate), typeof(SeeCount), typeof(SeeScandal), typeof(SetPlantLine), typeof(SetPlantOwn), typeof(SeeTaxTour), typeof(SeePolicyTour), typeof(SeeChapter),
@@ -130,6 +130,8 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             string name = c.GetType().Name;
             long cash = after.State.Ledger.Cash - sim.State.Ledger.Cash;
+            bool offer = OfferCost(sim, c, out long offerCost, out Sim.Core.Business.Business payer);
+            if (offer) cash = -offerCost;
             if (c is AnswerEvent && cash == 0) return null; // a choice that costs nothing is just answered (spec 027 §3.1)
             if ((c is RentWarehouse || c is RentColdStore) && cash == 0) return null; // stopping or cutting the rent spends nothing: no card (ADR 0103)
             if (c is SetNightShift stop && !stop.On) return null; // stopping it spends nothing: no card
@@ -189,6 +191,7 @@ namespace Sim.View.Views
             else if (c is DismissGeneralManager) HoldingSheet.DismissCard(ctx, vm, cash);
             else if (c is SponsorStudent sponsor) ScholarSheet.SponsorCard(ctx, vm, sponsor); // spec 043 §3.7, Preview 54
             else if (c is StopScholarship stopped) ScholarSheet.StopCard(ctx, vm, stopped.CitizenId);
+            else if (offer) Offering(ctx, vm, offerCost, payer);
             else if (kind == ConfirmKind.Hold) Receive(ctx, vm, c, cash, repaid); else Spend(ctx, vm, cash, taken, after, newest);
             vm.Warning = s.Has("confirm." + name + ".warn") ? s.Get("confirm." + name + (c is BuyParcel && Sim.Core.Town.LandValueRules.On(sim) ? ".warnTownship" : ".warn"), "quick", ctx.Fmt.Percent(sim.Config.Game.Land.QuickSaleFactor), "time", ctx.Fmt.Duration(sim.Clock.SecondsPerSeason - sim.State.Clock.SimTime % sim.Clock.SecondsPerSeason)) : kind == ConfirmKind.Hold ? s.Get("confirm.cantUndo") : null;
             if (c is EnlargeBusiness eb) vm.Warning = s.Get(Sim.Core.Business.TruckRules.Of(sim)?.Id == eb.BusinessId ? "truck.buyWarn" : Sim.Core.Business.BusRules.Of(sim)?.Id == eb.BusinessId ? "bus.buyWarn" : "confirm.EnlargeBusiness.warnHours", "hours", ctx.Fmt.Integer(Sim.Core.Business.BusinessRules.TypeOf(sim, sim.State.Businesses.Find(eb.BusinessId)).BuildHours)); // its own build hours
@@ -622,6 +625,62 @@ namespace Sim.View.Views
             }
             if (repaid > 0) vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.loanFirst"), "−" + ctx.Fmt.Coins(repaid)));
             vm.Rows.Add(new ConfirmRowVm(s.Get(cash >= 0 ? "confirm.toCash" : "confirm.fromCash"), ctx.Fmt.Coins(System.Math.Abs(cash)), total: true));
+        }
+
+        /// <summary>
+        /// What an offer of work takes if accepted, and the business that pays (null: you). Worked out from the offer, never read off the
+        /// preview: the preview rolls the applicant's answer, and its cash would give it away.
+        /// </summary>
+        private static bool OfferCost(Simulation sim, Command c, out long cost, out Sim.Core.Business.Business payer)
+        {
+            cost = 0;
+            payer = null;
+            Sim.Core.People.Applicant a = null;
+            long wage = 0, place = 0;
+            switch (c)
+            {
+                case OfferContract o:
+                    a = sim.State.People.Applicant(o.ApplicantId);
+                    if (a == null) return false;
+                    place = a.Place;
+                    if (place > 0) payer = sim.State.Businesses.Find(place);
+                    wage = Sim.Core.People.HiringRules.OfferWage(sim, a, o.Level);
+                    break;
+                case OfferTownsperson o:
+                    Sim.Core.People.Citizen townsperson = sim.State.Citizens?.Citizen(o.CitizenId);
+                    if (townsperson == null) return false;
+                    a = sim.State.People.Applicants.Find(x => x.CitizenId == townsperson.Id && x.Place == 0) ?? Sim.Core.People.HiringRules.TownApplicant(sim, townsperson, 0);
+                    wage = Sim.Core.People.HiringRules.OfferWage(sim, a, o.Level);
+                    break;
+                case HireManager o:
+                    a = sim.State.People.Applicant(o.ApplicantId);
+                    if (a == null) return false;
+                    payer = sim.State.Businesses.Find(o.BusinessId);
+                    wage = Sim.Core.People.HiringRules.OfferWage(sim, a, o.Level, o.BusinessId);
+                    break;
+                case HireGeneralManager o:
+                    a = sim.State.People.Applicant(o.ApplicantId);
+                    if (a == null) return false;
+                    wage = Sim.Core.People.HiringRules.OfferWage(sim, a, o.Level);
+                    break;
+                default: return false;
+            }
+            cost = HiringBoard.PayNow(sim, place, wage);
+            return true;
+        }
+
+        private static void Offering(ViewContext ctx, ConfirmCardVm vm, long cost, Sim.Core.Business.Business payer)
+        {
+            var s = ctx.Strings;
+            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.cost"), ctx.Fmt.Coins(cost)));
+            if (payer == null)
+            {
+                vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.cashAfter"), ctx.Fmt.Coins(ctx.Sim.State.Ledger.Cash - cost), total: true));
+                return;
+            }
+            long short_ = cost - payer.Ledger.Cash;
+            if (short_ > 0) vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.fromOverdraft"), ctx.Fmt.Coins(short_)));
+            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.businessCashAfter"), ctx.Fmt.Coins(System.Math.Max(0, -short_)), total: true));
         }
 
         /// <summary>A parcel's soil and acres; empty for commands with no named subject.</summary>

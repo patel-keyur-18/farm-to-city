@@ -71,7 +71,7 @@ namespace Sim.Core.Commands
             if (b.Status == BusinessStatus.Closed) return CommandResult.Reject(RejectReason.BusinessClosed);
             bool preset = false;
             foreach (Maths.Fixed f in t.IsHardware ? t.Hardware.Presets : sim.Config.Game.Shops.PricePresets) if (f == PriceFactor) preset = true;
-            if (!preset || Quality < 1 || Quality > (t.IsHardware ? 1 : 2)) return CommandResult.Reject(RejectReason.InvalidArgument);
+            if (!preset || Quality < 1 || Quality > (t.IsHardware || Business.BazaarRules.Is(t.Kind) ? 1 : 2)) return CommandResult.Reject(RejectReason.InvalidArgument);
             ShopRules.SetLook(sim, b, PriceFactor, Quality);
             return CommandResult.Ok;
         }

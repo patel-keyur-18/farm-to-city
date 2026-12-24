@@ -104,7 +104,7 @@ namespace Sim.Core.People
             long rent = System.Math.Max(0, x.Rent - cut);
             if (rent <= 0) return;
             long t = sim.State.Clock.SimTime;
-            long setAside = System.Math.Max(0, System.Math.Min(rent, x.Income - x.Food - x.Clothing - x.HealthCare - x.Schooling));
+            long setAside = System.Math.Max(0, System.Math.Min(rent, x.Income - x.Food - x.Clothing - x.HealthCare - x.Schooling - Business.BazaarRules.GoodsBudget(sim, x.Income)));
             long fromSavings = rent - setAside;
             if (fromSavings > x.Savings)
             {

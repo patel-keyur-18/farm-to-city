@@ -48,7 +48,7 @@ namespace Sim.Core.People
         /// <summary>A business's role reads farming (the dairyman) or crafting (the miller, the baker); the farm hand farming.</summary>
         public static bool Farms(Simulation sim, long place)
         {
-            return place == 0 || place == SupervisorPlace || (place > 0 && BusinessRules.TypeOf(sim, sim.State.Businesses.Find(place)).WorkerFarms);
+            return place == 0 || place == SupervisorPlace || Equipment.OperatorRules.IsPlace(place) || (place > 0 && BusinessRules.TypeOf(sim, sim.State.Businesses.Find(place)).WorkerFarms);
         }
 
         /// <summary>A citizen's skill in the place's role, rounded.</summary>
@@ -63,6 +63,7 @@ namespace Sim.Core.People
             if (place == ManagerPlace) return Business.ManagerRules.MarketWage(sim, 0);
             if (place == SupervisorPlace) return sim.Config.Game.Workplace.SupervisorWage;
             if (place == HoldingPlace) return sim.Config.Game.Managers.Holding.BaseWage;
+            if (Equipment.OperatorRules.IsPlace(place)) return sim.Config.Game.Equipment.Machines[Equipment.OperatorRules.KindOf(place)].OperatorWage;
             return place == 0 ? sim.Config.Game.People.Hand.MarketWage : BusinessRules.TypeOf(sim, sim.State.Businesses.Find(place)).Wage;
         }
 
@@ -125,6 +126,12 @@ namespace Sim.Core.People
                 return Business.HoldingRules.Of(sim) != null ? RejectReason.HasGeneralManager : RejectReason.None;
             }
             if (place == ManagerPlace) return Business.ManagerRules.On(sim) ? RejectReason.None : RejectReason.NoTownship;
+            if (Equipment.OperatorRules.IsPlace(place))
+            {
+                Equipment.Machine m = Equipment.EquipmentRules.On(sim) ? Equipment.EquipmentRules.OfKind(sim, Equipment.OperatorRules.KindOf(place)) : null;
+                if (m == null) return RejectReason.UnknownMachine;
+                return Equipment.OperatorRules.Of(sim, m) == Equipment.OperatorKind.Hired ? RejectReason.AlreadyStaffed : RejectReason.None;
+            }
             if (place == SupervisorPlace)
             {
                 if (!WorkplaceRules.On(sim)) return RejectReason.NoTownship;
@@ -281,6 +288,11 @@ namespace Sim.Core.People
             if (a.Place == SupervisorPlace)
             {
                 WorkplaceRules.Hire(sim, a, wage);
+                return;
+            }
+            if (Equipment.OperatorRules.IsPlace(a.Place))
+            {
+                Equipment.OperatorRules.Hire(sim, a, wage, fairness);
                 return;
             }
             if (a.Place == 0)

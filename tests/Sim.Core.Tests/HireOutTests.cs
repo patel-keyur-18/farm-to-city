@@ -24,6 +24,7 @@ namespace Sim.Core.Tests
             EquipmentTests.Give(sim, 1_00_00_000);
             if (hand) HireHand(sim);
             Ok(sim, new BuyMachine(sim.State.Clock.SimTime, "tractor"));
+            if (hand) Ok(sim, new SetMachineOperator(sim.State.Clock.SimTime, Tractor(sim).Id, OperatorKind.Hand, P(sim).Hands[0].Id));
             sim.AdvanceTo(Market.GodownRules.SeasonEnd(sim) + 2 * Hour); // the start of a season: the next four days have no close in them
             return sim;
         }
@@ -38,9 +39,9 @@ namespace Sim.Core.Tests
             Simulation sim = Farm(hand: false);
             Machine m = Tractor(sim);
             long t = sim.State.Clock.SimTime;
-            Assert.That(sim.Execute(new SetHireOut(t, m.Id, true)).Reason, Is.EqualTo(RejectReason.NoHandToDrive), "nobody to drive it");
+            Assert.That(sim.Execute(new SetHireOut(t, m.Id, true)).Reason, Is.EqualTo(RejectReason.NoOperator), "nobody to drive it");
             Assert.That(sim.Execute(new SetHireOut(t, 999, true)).Reason, Is.EqualTo(RejectReason.UnknownMachine));
-            HireHand(sim);
+            EquipmentTests.Drive(sim, "tractor"); // you can drive for them yourself (ADR 0299)
             Ok(sim, new SetHireOut(sim.State.Clock.SimTime, m.Id, true));
             Assert.That(m.HireOut, Is.True);
             Ok(sim, new SetHireOut(sim.State.Clock.SimTime, m.Id, false));

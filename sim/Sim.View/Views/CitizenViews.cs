@@ -45,6 +45,9 @@ namespace Sim.View.Views
             rows.Add(LineVm.Header(s.Get("needs.belonging")));
             rows.Add(Row(ctx, x.Id, "needs.worship", sim.Config.Game.Population.Belonging, s.Get("needs.worshipNotYet")));
             AddWaste(ctx, x, rows);
+            Fixed sorted = UtilityRules.Recycled(sim);
+            if (sorted > Fixed.Zero)
+                rows.Add(new LineVm(s.Get("needs.recycled"), s.Get("utility.recycling.points", "n", ctx.Fmt.Integer((sorted * Fixed.FromInt(100)).RoundToLong())), "household.happiness", x.Id));
             if (CivicRules.On(sim) && CivicRules.Built(sim, CivicDef.Hall))
                 rows.Add(Row(ctx, x.Id, "needs.hall", CivicRules.Belonging(sim, x, sim.Config.Game.Population.Belonging), CivicNote(ctx, x, CivicDef.Hall)));
 

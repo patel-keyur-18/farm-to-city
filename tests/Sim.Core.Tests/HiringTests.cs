@@ -19,7 +19,7 @@ namespace Sim.Core.Tests
         private static long CeilHour(long t) { return (t + Hour - 1) / Hour * Hour; }
 
         /// <summary>A family house on the acre beside the mill's with two working adults: crafting 60 and 30, farming 40 and 55.</summary>
-        private static Household Townsfolk(Simulation sim)
+        internal static Household Townsfolk(Simulation sim)
         {
             BusinessTests.Hamlet(sim);
             long t = sim.State.Clock.SimTime;

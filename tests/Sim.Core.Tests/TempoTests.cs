@@ -115,6 +115,7 @@ namespace Sim.Core.Tests
             Assert.That(TempoRules.Choose(none, 800_000).Ride, Is.EqualTo(Ride.Hired), "no tempo, the trolley as before");
             Simulation cart = Farm();
             Ok(cart, new BuyMachine(cart.State.Clock.SimTime, "tractor") ); // the era allows it in a Township
+            EquipmentTests.Drive(cart, "tractor");
             Assert.That(TempoRules.Choose(cart, 1_800_000).Ride, Is.EqualTo(Ride.Own), "the tractor-trolley is free");
         }
 

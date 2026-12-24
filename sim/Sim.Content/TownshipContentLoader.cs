@@ -122,7 +122,7 @@ namespace Sim.Content
         {
             string p = Join(root, "utilities");
             JObject j = Object(Required(o, root, "utilities"), p);
-            var fields = new System.Collections.Generic.List<string>(UtilityIds) { "minCondition", "plantMinCondition", "townSize", "giftRound", "waterHealth", "drainsHealth", "drainsHealthCap", "drainsLandValue", "wasteBelonging", "powerLeisure", "eveningHours" };
+            var fields = new System.Collections.Generic.List<string>(UtilityIds) { "minCondition", "plantMinCondition", "townSize", "giftRound", "waterHealth", "drainsHealth", "drainsHealthCap", "drainsLandValue", "wasteBelonging", "powerLeisure", "eveningHours", "recyclingBelonging", "recyclingIncome" };
             OnlyFields(j, p, fields.ToArray());
             var steps = new System.Collections.Generic.List<UtilityDef>();
             for (int i = 0; i < UtilityIds.Length; i++)
@@ -136,7 +136,7 @@ namespace Sim.Content
                 if (!known) throw new ContentException(Join(ip, "work"), "unknown work '" + work + "' (treasury.json works)");
                 steps.Add(new UtilityDef
                 {
-                    Index = i, Id = UtilityIds[i], Tile = PlotTile(b, ip, UtilityIds[i] + "_plot", map), Work = work,
+                    Index = i, Id = UtilityIds[i], Tile = PlotTile(b, ip, (i == UtilityDef.Recycling ? UtilityIds[UtilityDef.Collection] : UtilityIds[i]) + "_plot", map) /* the sorting yard stands on the post's acre */, Work = work,
                     Reach = BoundedInt(b, ip, "reach", 100, 1000000), Capacity = BoundedInt(b, ip, "capacity", 1, 1000000),
                     UpkeepLine = UtilityLine(treasury, b, ip, "upkeepLine", i, true), ExtraLine = UtilityLine(treasury, b, ip, "extraLine", i, false),
                 });
@@ -147,6 +147,7 @@ namespace Sim.Content
                 WaterHealth = Bounded(j, p, "waterHealth", "0", "1"), DrainsHealth = Bounded(j, p, "drainsHealth", "0", "1"), DrainsHealthCap = Bounded(j, p, "drainsHealthCap", "0", "1"),
                 DrainsLandValue = Bounded(j, p, "drainsLandValue", "0", "1"), WasteBelonging = Bounded(j, p, "wasteBelonging", "0", "1"), PowerLeisure = Bounded(j, p, "powerLeisure", "0", "1"),
                 EveningHours = BoundedInt(j, p, "eveningHours", 0, 6),
+                RecyclingBelonging = Bounded(j, p, "recyclingBelonging", "0", "1"), RecyclingIncome = Money(Required(j, p, "recyclingIncome"), Join(p, "recyclingIncome")),
             };
         }
 

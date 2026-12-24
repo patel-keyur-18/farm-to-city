@@ -62,6 +62,7 @@
     { "id": "chips",       "nameKey": "good.chips",       "kind": "produce", "unit": "kg",    "basePrice": 70,  "elasticity": 0.6, "spoilagePerDay": 0.004, "sales": "processed", "dailyVolatility": 0.01, "dailyBand": 0.04 },
     { "id": "cornflakes",  "nameKey": "good.cornflakes",  "kind": "produce", "unit": "kg",    "basePrice": 83,  "elasticity": 0.6, "spoilagePerDay": 0.003, "sales": "processed", "dailyVolatility": 0.01, "dailyBand": 0.04 },
     { "id": "fruit_pulp",  "nameKey": "good.fruit_pulp",  "kind": "produce", "unit": "kg",    "basePrice": 125, "elasticity": 0.5, "spoilagePerDay": 0.01,  "sales": "processed", "dailyVolatility": 0.01, "dailyBand": 0.04 },
-    { "id": "packed_milk", "nameKey": "good.packed_milk", "kind": "produce", "unit": "litre", "basePrice": 82,  "elasticity": 0.4, "spoilagePerDay": 0.1,   "sales": "processed", "dailyVolatility": 0.01, "dailyBand": 0.04 }
+    { "id": "packed_milk", "nameKey": "good.packed_milk", "kind": "produce", "unit": "litre", "basePrice": 82,  "elasticity": 0.4, "spoilagePerDay": 0.1,   "sales": "processed", "dailyVolatility": 0.01, "dailyBand": 0.04 },
+    { "id": "cloth",       "nameKey": "good.cloth",       "kind": "produce", "unit": "each",  "basePrice": 70,  "elasticity": 0.5, "spoilagePerDay": 0,     "sales": "processed", "edible": false, "dailyVolatility": 0.01, "dailyBand": 0.04 }
   ]
 }

@@ -187,6 +187,12 @@ namespace Sim.View.Views
             return new ActionVm(Id, label, null, Kind, Enabled && disabledReason == null, disabledReason ?? DisabledReason, _make, Opens);
         }
 
+        /// <summary>A second command the same press sends after the first (a machine bought and its operator named), or null.</summary>
+        public Func<long, Command> Then { get; internal set; }
+
+        /// <summary>The sheet itself showed the numbers: no confirm card on top (the "Who works it?" sheet).</summary>
+        public bool Asked { get; internal set; }
+
         /// <summary>The command to execute now (null for an action that only opens a sheet).</summary>
         public Command Create(long at) { return _make == null ? null : _make(at); }
 

@@ -57,6 +57,8 @@ namespace Sim.View.Views
                         "business", BusinessWords.InSentence(ctx, t));
                     if (topUp > 0) Row(vm, ctx, "why.householdIncome.topUp", Money(ctx, topUp), "name", TownWords.Name(ctx, c));
                 }
+                else if (c.Job == CitizenJob.Machine && sim.State.People.Workers.Find(w => w.CitizenId == c.Id && Sim.Core.Equipment.OperatorRules.IsPlace(w.Place)) is Worker op)
+                    Row(vm, ctx, "why.householdIncome.operator", Money(ctx, op.Wage), "name", TownWords.Name(ctx, c));
                 else if (Sim.Core.Town.ScholarshipRules.IsNurse(sim, c))
                     Row(vm, ctx, "why.householdIncome.nurse", Money(ctx, Sim.Core.Town.ScholarshipRules.NurseWage(sim)), "name", TownWords.Name(ctx, c));
                 else if (HouseholdRules.WorksOutside(sim, c))

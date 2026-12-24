@@ -792,6 +792,8 @@ namespace Tools.Balancer
             return json;
         }
 
+        public static string BazaarInHamlet(string file, string json) { return InHamlet("tailor", file, InHamlet("carpenter", file, json)); }
+
         /// <summary>Spec 017 §9: the shops' bots, each type on a pitch hired, good, by you, and on your acre; the sweet shop beside your dairy.</summary>
         public static int PrintShops(ConfigFor configFor, int seeds, int seasons, string only = null)
         {

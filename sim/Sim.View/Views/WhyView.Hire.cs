@@ -56,9 +56,10 @@ namespace Sim.View.Views
             int days = sim.Clock.DaysPerSeason;
             long net = EquipmentRules.HireNetPerSeason(sim, m);
             WhyVm vm = New(ctx, "why.hirePays.title", ctx.Fmt.Coins(net));
-            Row(vm, ctx, "why.hirePays.fees", ctx.Fmt.Coins(EquipmentRules.HireFee(sim, d) * days), "days", ctx.Fmt.Integer(days), "acres", ctx.Fmt.Integer(d.CustomAcresPerDay));
-            Row(vm, ctx, "why.hirePays.diesel", "−" + ctx.Fmt.Coins(EquipmentRules.HireDiesel(sim, d) * days));
-            Row(vm, ctx, "why.hirePays.wear", "−" + ctx.Fmt.Coins(EquipmentRules.HireWear(sim, m) * days));
+            int acres = OperatorRules.HireAcres(sim, m);
+            Row(vm, ctx, "why.hirePays.fees", ctx.Fmt.Coins(EquipmentRules.HireFee(sim, d, acres) * days), "days", ctx.Fmt.Integer(days), "acres", ctx.Fmt.Integer(acres));
+            Row(vm, ctx, "why.hirePays.diesel", "−" + ctx.Fmt.Coins(EquipmentRules.HireDiesel(sim, d, acres) * days));
+            Row(vm, ctx, "why.hirePays.wear", "−" + ctx.Fmt.Coins(EquipmentRules.HireWear(sim, m, acres) * days));
             Row(vm, ctx, "why.hirePays.left", ctx.Fmt.Coins(net));
             Row(vm, ctx, "why.hirePays.depreciation", "−" + ctx.Fmt.Coins(m.Cost / d.LifeSeasons), "cost", ctx.Fmt.Coins(m.Cost), "life", ctx.Fmt.Integer(d.LifeSeasons));
             Row(vm, ctx, "why.hirePays.upkeep", "−" + ctx.Fmt.Coins(EquipmentRules.Maintenance(sim, m)));

@@ -92,11 +92,11 @@ namespace Sim.Core.Farm
             FounderState s = sim.State.Farm.Founder;
             FarmDefs farm = sim.Config.Game.Farm;
             Fixed rate = LabourRate(sim);
-            Fixed dayLabour = rate.MulRatio(s.DayLabourShare, 100);
+            Fixed dayLabour = DayLabourRate(sim), machines = MachineHours(sim);
             return new LabourBreakdown
             {
                 Hours = farm.WorkHours[s.TodayOption].Hours, Nutrition = Nutrition(sim), Fatigue = s.Fatigue, Health = s.Health,
-                Sick = s.SickToday, MandiCut = MandiCut(sim), Total = rate, OwnFields = rate - dayLabour, DayLabour = dayLabour,
+                Sick = s.SickToday, MandiCut = MandiCut(sim), Total = rate, OwnFields = rate - machines - dayLabour, DayLabour = dayLabour, Machines = machines,
                 DayLabourPay = Finance.Money.MulRate(Market.MarketRules.Indexed(sim, farm.Founder.DayLabourWagePerHour), dayLabour),
             };
         }
@@ -130,7 +130,23 @@ namespace Sim.Core.Farm
         /// <summary>The founder's hours a day on their own fields: rate × (1 − dayLabourShare). Spec 006 adds hired hours.</summary>
         public static Fixed FieldHours(Simulation sim)
         {
-            return LabourRate(sim).MulRatio(100 - sim.State.Farm.Founder.DayLabourShare, 100);
+            Fixed rate = LabourRate(sim), machines = MachineHours(sim);
+            if (machines == Fixed.Zero) return rate.MulRatio(100 - sim.State.Farm.Founder.DayLabourShare, 100);
+            return rate - machines - DayLabourRate(sim);
+        }
+
+        /// <summary>The hours a day the machine you drive takes, first (spec 044 §3.4).</summary>
+        public static Fixed MachineHours(Simulation sim)
+        {
+            Fixed taken = Equipment.OperatorRules.Taken(sim, Equipment.OperatorKind.Founder), rate = LabourRate(sim);
+            return taken > rate ? rate : taken;
+        }
+
+        /// <summary>Day labour's hours a day: its share, out of what your machine leaves.</summary>
+        public static Fixed DayLabourRate(Simulation sim)
+        {
+            Fixed rate = LabourRate(sim), share = rate.MulRatio(sim.State.Farm.Founder.DayLabourShare, 100), left = rate - MachineHours(sim);
+            return share > left ? left : share;
         }
 
         /// <summary>The food allowance a season (spec 003 §3.11), the founder's family counted (spec 035 §3.4): foodShare × cost × index × scale.</summary>
@@ -147,7 +163,10 @@ namespace Sim.Core.Farm
             FounderState s = sim.State.Farm.Founder;
             DietPlanDef plan = sim.Config.Game.Farm.DietPlans[s.DietPlan];
             if (!Town.FestivalRules.WasFestival(sim, (sim.State.Clock.SimTime - 1) / Day)) // a festival's day: no day labour (owner, 2026-11-20)
-                s.DayLabourHours += LabourRate(sim).MulRatio(s.DayLabourShare * (dt - Town.ElectionRules.PollDaySeconds(sim, sim.State.Clock.SimTime - dt, sim.State.Clock.SimTime) / 2), 100 * Day); // poll day: the morning went to the vote (spec 041 §3.3)
+            {
+                long worked = dt - Town.ElectionRules.PollDaySeconds(sim, sim.State.Clock.SimTime - dt, sim.State.Clock.SimTime) / 2; // poll day: the morning went to the vote (spec 041 §3.3)
+                s.DayLabourHours += MachineHours(sim) == Fixed.Zero ? LabourRate(sim).MulRatio(s.DayLabourShare * worked, 100 * Day) : DayLabourRate(sim).MulRatio(worked, Day);
+            }
             s.NutritionSum += plan.Nutrition.MulRatio(dt, 1);
             // Accrual intervals never cross a season boundary (one falls on every daily pass), so the season at the
             // interval's start is its season.
@@ -177,6 +196,9 @@ namespace Sim.Core.Farm
         public Fixed Total { get; internal set; }
         public Fixed OwnFields { get; internal set; }
         public Fixed DayLabour { get; internal set; }
+
+        /// <summary>Hours a day your plough or tractor takes, when you drive it (spec 044 §3.4).</summary>
+        public Fixed Machines { get; internal set; }
 
         /// <summary>Money a day from day labour at today's rate.</summary>
         public long DayLabourPay { get; internal set; }

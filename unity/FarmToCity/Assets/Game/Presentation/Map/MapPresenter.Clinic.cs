@@ -16,8 +16,8 @@ namespace Game.Presentation.Map
         private readonly System.Collections.Generic.List<SpriteRenderer> _bankPieces = new System.Collections.Generic.List<SpriteRenderer>(), _water = new System.Collections.Generic.List<SpriteRenderer>();
         private readonly int[] _civicStage = { -1, -1, -1 };
         private static readonly string[] CivicBuilt = { "village_watchman_e", "village_hall_e", "village_playground_e" };
-        private readonly int[] _utilityStage = { -1, -1, -1, -1, -1, -1, -1 };
-        private static readonly string[] UtilityIds = { "tower", "generator", "grid", "drains", "collection", "treatment", "sewage" };
+        private readonly int[] _utilityStage = { -1, -1, -1, -1, -1, -1, -1, -1 };
+        private static readonly string[] UtilityIds = { "tower", "generator", "grid", "drains", "collection", "treatment", "sewage", "recycling" };
         private static readonly string[] CivicPlot = { "place_watchman_plot", "place_hall_plot", "place_playground_plot" };
 
         private void RefreshClinic(MapVm map)

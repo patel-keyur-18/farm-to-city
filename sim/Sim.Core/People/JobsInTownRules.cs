@@ -63,7 +63,7 @@ namespace Sim.Core.People
                 c.Force++;
                 if (Sim.Core.Town.ScholarshipRules.IsNurse(sim, m)) c.Nurses++;
                 else if (m.Job == CitizenJob.Hand) c.Hands++;
-                else if (m.Job == CitizenJob.Business) c.Business++;
+                else if (m.Job == CitizenJob.Business || m.Job == CitizenJob.Machine) c.Business++;
                 else if (inFamily && m.FamilyWork == FamilyWork.Fields) c.Fields++;
                 else if (m.Id == doctor) c.Doctor++;
             }

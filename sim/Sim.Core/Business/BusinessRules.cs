@@ -881,7 +881,7 @@ namespace Sim.Core.Business
             bool night = NightRules.Active(sim, b) && NightRules.NightHour(sim, hour);
             Worker hired = night ? NightRules.Of(sim, b) : HiredWorker(sim, b);
             if (!night && hired != null && Overtime(sim, b, hour) && !WorkRules.Pay(sim, hired, WorkRules.OvertimeHour(sim, hired), "ledger.overtime")) return; // past the overdraft: no overtime (a night worker's wage is the whole of it)
-            if (ShopRules.Stocked(t) || t.IsMeals) return; // a stall and a kitchen sell in the shops' hour (spec 017 §3.8)
+            if (ShopRules.Stocked(t) || t.IsMeals || BazaarRules.Is(t.Kind)) return; // a stall, a kitchen, a tailor and a carpenter sell in the shops' hour (spec 017 §3.8)
             if (t.IsDairyFarm) return; // the farm's day is the morning's milking (DairyFarmRules, MilkIn)
             if (t.IsHardware) return; // the store's sales are the builds' and the villages' (HardwareRules)
             if (t.IsTuition)

@@ -114,7 +114,7 @@ namespace Sim.Core.People
         }
 
         /// <summary>The business a worker works at, or null for a farm hand.</summary>
-        private static Business.Business PlaceOf(Simulation sim, IStaff w) { return w is Worker k ? sim.State.Businesses.Find(k.Place) : null; }
+        private static Business.Business PlaceOf(Simulation sim, IStaff w) { return w is Worker k ? sim.State.Businesses?.Find(k.Place) : null; }
 
         /// <summary>A hand's long day's overtime (spec 015 §3.4): longDayHours at overtimeFactor × their hourly wage, in whole coins.</summary>
         public static long OvertimeDay(Simulation sim, Hand h)
@@ -147,7 +147,7 @@ namespace Sim.Core.People
             if (b == null)
             {
                 if (!sim.State.Ledger.CanAfford(amount)) return false;
-                sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, memo, "hand:" + w.Id, new Posting(Account.HiredLabour, amount), new Posting(Account.Cash, -amount));
+                sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, memo, Equipment.OperatorRules.StaffRef(w), new Posting(Account.HiredLabour, amount), new Posting(Account.Cash, -amount));
                 return true;
             }
             if (!Business.BusinessBooks.Draw(sim, b, amount)) return false;
@@ -171,8 +171,8 @@ namespace Sim.Core.People
         /// <summary>Whether a business's worker works long days: its hours run past the village's usual day.</summary>
         public static bool LongDays(Simulation sim, Worker w)
         {
-            Business.Business b = sim.State.Businesses.Find(w.Place);
-            return b.Status == Business.BusinessStatus.Open && Business.BusinessRules.LongHours(sim, b) > 0; // a manager works the business himself, so long days tire him too
+            Business.Business b = sim.State.Businesses?.Find(w.Place); // a machine's operator has no business
+            return b != null && b.Status == Business.BusinessStatus.Open && Business.BusinessRules.LongHours(sim, b) > 0; // a manager works the business himself, so long days tire him too
         }
 
         /// <summary>
@@ -229,8 +229,10 @@ namespace Sim.Core.People
             foreach (Worker w in s.Workers)
             {
                 if (w.CourseUntil == 0 || t < w.CourseUntil) continue;
+                FarmSystem.Accrue(sim); // an operator back on their machine changes the day's hours
                 w.Skill = w.Skill + gain > max ? max : w.Skill + gain;
                 w.CourseUntil = 0;
+                FarmSystem.Refresh(sim);
                 sim.Emit(new CourseFinished(t, w.Place, w.Id, w.Skill));
             }
         }

@@ -39,6 +39,7 @@ namespace Game.Presentation.Art
             if (goodId == "sack") return Sack;
             if (goodId == "gear") return Gear;
             if (goodId == "sign") return SpriteBank.Sign;
+            if (goodId == "well" || goodId == "bed_empty") return SpriteBank.Rendered(goodId) ?? Basket; // the yard's rows (US-327)
             if (goodId == "hut" || goodId.StartsWith("home_", System.StringComparison.Ordinal)) return SpriteBank.Rendered(goodId) ?? Basket; // your home and its steps (US-290)
             if (goodId == "hand_hut" || goodId == "hand_hut_building" || goodId == "granary" || goodId == "cold_store" || goodId == "silage_pit" || goodId == "chaff_cutter" || goodId == "solar_panel" || goodId == "highway_gantry") return SpriteBank.Rendered(goodId) ?? Basket; // granary: your godown in town (ADR 0087)
             if (goodId == "truck") return SpriteBank.Rendered("truck_front") ?? Cart; // the truck company's rows (spec 039)
@@ -46,7 +47,7 @@ namespace Game.Presentation.Art
             if (goodId == "road") return SpriteBank.Rendered("ground_road_3") ?? Basket; // the haulage route's row
             if (goodId == "family_house" || goodId == "family_house_building" || goodId == "flour_mill" || goodId == "flour_mill_building" || goodId == "bakery" || goodId == "bakery_building" || goodId == "dairy" || goodId == "dairy_building" || goodId == "brick_kiln" || goodId == "brick_kiln_building" || goodId == "tuition" || goodId == "tuition_building" || goodId == "restaurant" || goodId == "restaurant_building" || goodId == "kirana" || goodId == "kirana_building" || goodId == "hardware_store" || goodId == "hardware_store_building") return SpriteBank.Rendered(goodId + "_s") ?? Basket;
             if (goodId.StartsWith("rice_oil_mill", System.StringComparison.Ordinal) || goodId.StartsWith("food_plant", System.StringComparison.Ordinal) || goodId.StartsWith("dairy_farm", System.StringComparison.Ordinal) || goodId.StartsWith("construction_firm", System.StringComparison.Ordinal) || goodId.StartsWith("truck_company", System.StringComparison.Ordinal) || goodId.StartsWith("bus_company", System.StringComparison.Ordinal) || goodId.StartsWith("hotel", System.StringComparison.Ordinal)) return SpriteBank.Rendered(goodId + "_s") ?? Basket; // by size (US-304)
-            if (goodId == "veg_stall" || goodId == "veg_stall_building" || goodId == "tea_stall" || goodId == "tea_stall_building" || goodId == "sweet_shop" || goodId == "sweet_shop_building")
+            if (goodId == "veg_stall" || goodId == "veg_stall_building" || goodId == "tea_stall" || goodId == "tea_stall_building" || goodId == "sweet_shop" || goodId == "sweet_shop_building" || goodId == "tailor" || goodId == "tailor_building" || goodId == "carpenter" || goodId == "carpenter_building")
                 return SpriteBank.Rendered(goodId + "_s") ?? Basket; // shops (spec 017), half built while being built (spec 032 §3.11)
             if (goodId == "school" || goodId == "school_building") return SpriteBank.Rendered(goodId == "school" ? "village_school_e" : "village_school_building_e") ?? Basket; // spec 018
             if (goodId == "clinic" || goodId == "clinic_building") return SpriteBank.Rendered(goodId == "clinic" ? "village_clinic_e" : "village_clinic_building_e") ?? Basket; // spec 023 §3.1

@@ -2,6 +2,7 @@ using System.Linq;
 using NUnit.Framework;
 using Sim.Core;
 using Sim.Core.Commands;
+using Sim.Core.People;
 using Sim.View.Views;
 
 namespace Sim.View.Tests
@@ -125,6 +126,128 @@ namespace Sim.View.Tests
         private static void Set(object target, string property, object value)
         {
             target.GetType().GetProperty(property).GetSetMethod(true).Invoke(target, new[] { value });
+        }
+
+        // Spec 044 AC-13: each machine says who works it, with a button that opens the rows; idle ones warn and the bell keeps a note.
+        [Test]
+        public void OperatorRow()
+        {
+            Simulation sim = Situations.Equipped();
+            ViewContext ctx = ViewKit2.Context(sim);
+            LineVm[] rows = EquipmentSheet.Build(ctx).Lines.Where(l => l.Label == "Worked by").ToArray();
+            Assert.That(rows.Length, Is.EqualTo(2));
+            Assert.That(rows[0].Value, Is.EqualTo("Name who works it"), "the plough, in its grace");
+            Assert.That(rows[1].Value, Does.Match("^You · takes [0-9.]+ h a day · saves [0-9.]+ h a day$"));
+            Assert.That(rows[1].Action.Label, Is.EqualTo("Change"));
+            Assert.That(WhyView.Build(ctx, rows[1].WhyKey, rows[1].WhyId).Rows, Is.Not.Empty);
+
+            Assert.That(sim.Execute(new ClearMachineOperator(sim.State.Clock.SimTime, sim.State.Equipment.Machines[1].Id)).Accepted, Is.True);
+            ctx = ViewKit2.Context(sim);
+            LineVm idle = EquipmentSheet.Build(ctx).Lines.Where(l => l.Label == "Worked by").Last();
+            Assert.That((idle.Value, idle.NoteTone, idle.Action.Label), Is.EqualTo(("Nobody works it", Tone.Warn, "Choose")));
+            Assert.That(Alerts.Build(ctx).Select(a => a.Text), Does.Contain("Nobody works your tractor"));
+        }
+
+        // Spec 044 AC-8, AC-13: Buy and Lease open "Who works it?"; one press buys and names; change offers the rows.
+        [Test]
+        public void ChangeRows()
+        {
+            Simulation sim = ViewKit.NewGame(edit: (f, j) => f == "start.json" ? j.Replace("\"startingCash\": 20000", "\"startingCash\": 2000000") : j);
+            Era(sim, "village");
+            ViewContext ctx = ViewKit2.Context(sim);
+            ActionVm lease = Button(EquipmentSheet.Build(ctx), "lease:tractor");
+            Assert.That(lease.Opens, Is.EqualTo(new SheetRequest(OperatorSheet.Kind, 1, "lease")));
+
+            SheetVm pick = OperatorSheet.Build(ctx, 1, "lease");
+            Assert.That(pick.Title, Is.EqualTo("Who works the tractor?"));
+            Assert.That(pick.Lines.Select(l => l.Label), Is.EqualTo(new[] { "Drive it yourself", "Hire a driver", "Decide later" }), "no hand yet");
+            Assert.That(pick.Lines[0].Action.Label, Is.EqualTo("Chosen"));
+            Assert.That(pick.Actions.Select(a => a.Label).First(), Is.EqualTo("Not now"));
+            ActionVm go = pick.Actions.Last();
+            Assert.That((go.Enabled, go.Asked), Is.EqualTo((true, true)));
+            long t = sim.State.Clock.SimTime;
+            Command first = go.Create(t), then = go.Then(t);
+            Assert.That(sim.Execute(first).Accepted && sim.Execute(then).Accepted, Is.True);
+            Assert.That(sim.State.Equipment.Machines.Single().Operator, Is.EqualTo(Sim.Core.Equipment.OperatorKind.Founder));
+
+            SheetVm change = OperatorSheet.Build(ViewKit2.Context(sim), 1, "change|nobody");
+            Assert.That(change.Subtitle, Is.EqualTo("Now: You"));
+            Assert.That(change.Lines.Select(l => l.Label), Is.EqualTo(new[] { "Drive it yourself", "Hire a driver", "Nobody" }));
+            Assert.That(change.Actions.Last().Label, Is.EqualTo("Leave it idle"));
+            SheetVm later = OperatorSheet.Build(ctx, 0, "buy|later");
+            Assert.That(later.Actions.Last().Then, Is.Null, "decide later buys only");
+        }
+
+        // A driver's offer card shows what acceptance costs (wage and diesel), never the previewed answer: a refusal would read "0 coins".
+        [Test]
+        public void OfferCard_DoesNotGiveTheAnswerAway()
+        {
+            Simulation sim = ViewKit.NewGame(edit: (f, j) => f == "start.json" ? j.Replace("\"startingCash\": 20000", "\"startingCash\": 2000000") : j);
+            Era(sim, "village");
+            Assert.That(sim.Execute(new BuyMachine(sim.State.Clock.SimTime, "tractor")).Accepted, Is.True);
+            long place = Sim.Core.Equipment.OperatorRules.Place(1);
+            Assert.That(sim.Execute(new PostJob(sim.State.Clock.SimTime, place, false)).Accepted, Is.True);
+            for (int i = 0; i < 96 && sim.State.People.ApplicantsFor(place).Count == 0; i++) sim.AdvanceTo(sim.State.Clock.SimTime + 3600);
+            var a = sim.State.People.ApplicantsFor(place).First();
+            ViewContext ctx = ViewKit2.Context(sim);
+            foreach (OfferLevel level in new[] { OfferLevel.Low, OfferLevel.Asked, OfferLevel.High })
+            {
+                ConfirmCardVm card = ConfirmCards.For(ctx, new OfferContract(sim.State.Clock.SimTime, a.Id, level));
+                long wage = Sim.Core.People.HiringRules.OfferWage(sim, a, level);
+                Assert.That(card.CashChange, Is.LessThan(-Sim.Core.People.PeopleRules.RestOfSeason(sim, wage)), "wage and the season's diesel");
+                Assert.That(card.Rows.Last().Value, Is.EqualTo(ctx.Fmt.Coins(sim.State.Ledger.Cash + card.CashChange)), "cash after acceptance, whatever the answer");
+                Assert.That(HiringBoard.Offer(ctx, a.Id).Lines.Count, Is.GreaterThanOrEqualTo(3));
+            }
+        }
+
+        // Sprint 49 review: the sheet says what each choice costs before the press, and a lease's button says lease.
+        [Test]
+        public void Choices_SayWhatTheyCost()
+        {
+            Simulation sim = ViewKit.NewGame(edit: (f, j) => f == "start.json" ? j.Replace("\"startingCash\": 20000", "\"startingCash\": 2000000") : j);
+            Era(sim, "village");
+            SheetVm hire = OperatorSheet.Build(ViewKit2.Context(sim), 1, "lease|hire");
+            Assert.That(hire.Actions.Last().Label, Is.EqualTo("Lease and post for a driver"));
+            Assert.That(hire.Subtitle, Does.Contain("Sending word costs"));
+            Assert.That(sim.Execute(new BuyMachine(sim.State.Clock.SimTime, "tractor")).Accepted, Is.True);
+            SheetVm change = OperatorSheet.Build(ViewKit2.Context(sim), 1, "change|founder");
+            Assert.That(change.Subtitle, Does.Match("buys [0-9,]+ coins of diesel"));
+        }
+
+        // Spec 044 §3.4: Care's Why? says where the machine's hours went, and a family's needs are not short of a line for them.
+        [Test]
+        public void CareWhy_NamesTheMachine()
+        {
+            Simulation sim = Situations.Equipped();
+            MapByDay(sim);
+            WhyVm why = WhyView.Build(ViewKit2.Context(sim), "care", 0);
+            Assert.That(why.Rows.Any(r => r.Label.StartsWith("You drive the tractor: ", System.StringComparison.Ordinal)), Is.True, string.Join(" | ", why.Rows.Select(r => r.Label)));
+        }
+
+        // Spec 044 AC-12: a manned tractor is drawn at work by day; with nobody it is parked on the farm lane with its trolley.
+        [Test]
+        public void MapWorking()
+        {
+            Simulation sim = Situations.Equipped();
+            Assert.That(MapByDay(sim).Machines.Select(m => m.Sprite), Does.Contain("tractor_cultivator"));
+        }
+
+        [Test]
+        public void MapIdle()
+        {
+            Simulation sim = Situations.Equipped();
+            Assert.That(sim.Execute(new ClearMachineOperator(sim.State.Clock.SimTime, sim.State.Equipment.Machines[1].Id)).Accepted, Is.True);
+            MachineVm tractor = MapByDay(sim).Machines.Single(m => m.Sprite.StartsWith("tractor", System.StringComparison.Ordinal));
+            Assert.That((tractor.Sprite, tractor.Parked, tractor.TileId), Is.EqualTo(("tractor_trolley", true, 167)));
+        }
+
+        /// <summary>The map at 10:00 tomorrow, in clear weather, with every empty field sown.</summary>
+        private static MapVm MapByDay(Simulation sim)
+        {
+            sim.AdvanceTo(sim.State.Clock.SimTime / 86400 * 86400 + 86400 + 10 * 3600);
+            foreach (int t in Sim.Core.Equipment.EquipmentRules.Fields(sim))
+                if (sim.State.Farm.CropOn(t) == null) sim.Execute(new Sow(sim.State.Clock.SimTime, t, "radish", Sim.Core.Farm.SeedSource.Certified, "none"));
+            return MapView.Build(ViewKit2.Clear(sim));
         }
     }
 }

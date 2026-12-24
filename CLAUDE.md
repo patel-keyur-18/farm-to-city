@@ -411,6 +411,14 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0296 | US-322 plan check: scholarships for every family in the town; a teacher takes your tuition centre (+2 a season), an engineer your firm only, a doctor your clinic (+10 points of visits), a card when they return |
 | 0297 | US-322 as built: the scholarship card, *Your students*, the return card; a refresh no longer brings back a sheet that is closing |
 | 0298 | Sprint 48 balance and the independent review: the district tops a teacher's and nurse's family up to 30,000, the holding pays for big buyers only, 19 review findings fixed or flagged, the Township bot's foreclosure carried |
+| 0299 | US-326 plan check: the tractor's operator drives for neighbours too, after your fields; a hired operator you cannot pay leaves at that close |
+| 0300 | US-326 as built: diesel is paid with the naming, you drive before day labour, one "Who works it?" sheet, an offer card shows its cost and no longer gives the answer away, save schema 40 |
+| 0301 | US-327 as built: the yard sheet's store, well and bed rows each with one button, no word left alone in a greyed button's reason, the nudge wraps between the bottom buttons |
+| 0302 | US-329 plan check: the customer pays cloth plus stitching, a new family orders furniture once it has saved for it, the carpenter sells one piece |
+| 0303 | US-329 as built: two shops on the sweet shop's rails, one grade, save schema 40; balance waits for the sprint's end |
+| 0304 | US-330 plan check: recycling is added to waste collection (the post and collector stay), on the post's acre; it raises the people served to 1,000 and earns 1,500 a season |
+| 0305 | US-330 as built: the yard is a section on the collection post's sheet, paid from the usual pay rows, the guard counts its earnings, two pictures on the post's acre; the map view's utility arrays were one short |
+| 0306 | Sprint 49 balance and the independent review: the 20% rule 1.179 on 200 seeds, the tailor and carpenter tuned to about 8,000 a season, 10 important and 14 minor findings fixed or flagged (no archetype bot owns a machine) |
 
 ## Current status
 

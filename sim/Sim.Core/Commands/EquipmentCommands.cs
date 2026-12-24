@@ -179,6 +179,7 @@ namespace Sim.Core.Commands
             {
                 FarmSystem.Accrue(sim);
                 sim.State.Equipment.Machines.Remove(m);
+                OperatorRules.Sweep(sim);
                 FarmSystem.Refresh(sim);
                 sim.Emit(new MachineReturned(t, m.Id, kind));
                 return CommandResult.Ok;
@@ -234,8 +235,64 @@ namespace Sim.Core.Commands
             if (m == null) return CommandResult.Reject(RejectReason.UnknownMachine);
             if (On && m.Leased) return CommandResult.Reject(RejectReason.LeasedMachine);
             if (On && EquipmentRules.Defs(sim).Machines[m.Kind].CustomAcresPerDay == 0 && !EquipmentRules.Defs(sim).Machines[m.Kind].IsTempo) return CommandResult.Reject(RejectReason.UnknownMachine);
-            if (On && !EquipmentRules.HasDriver(sim)) return CommandResult.Reject(RejectReason.NoHandToDrive);
+            MachineDef d = EquipmentRules.Defs(sim).Machines[m.Kind];
+            if (On && d.IsTempo && !EquipmentRules.HasDriver(sim)) return CommandResult.Reject(RejectReason.NoHandToDrive);
+            if (On && d.NeedsOperator && !OperatorRules.Manned(sim, m)) return CommandResult.Reject(RejectReason.NoOperator); // its operator drives for them (ADR 0299)
+            FarmSystem.Accrue(sim); // the neighbours' acres are hours of the operator's day (spec 044 §3.3)
             m.HireOut = On;
+            FarmSystem.Refresh(sim);
+            return CommandResult.Ok;
+        }
+    }
+
+    /// <summary>
+    /// Names who works a plough or a tractor (spec 044 §3.2, §3.4): you, or one of your hands. Naming someone already on another
+    /// machine moves them; a hired operator it replaces is let go. A hired one comes through the board (<see cref="PostJob"/>).
+    /// </summary>
+    public sealed class SetMachineOperator : TimedCommand
+    {
+        public long MachineId { get; }
+        public OperatorKind Who { get; }
+        public long HandId { get; }
+
+        public SetMachineOperator(long at, long machineId, OperatorKind who, long handId = 0) : base(at)
+        {
+            MachineId = machineId;
+            Who = who;
+            HandId = handId;
+        }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            Machine m = EquipmentRules.Find(sim, MachineId);
+            if (m == null || !EquipmentRules.Defs(sim).Machines[m.Kind].NeedsOperator) return CommandResult.Reject(RejectReason.UnknownMachine);
+            if (Who != OperatorKind.Founder && Who != OperatorKind.Hand) return CommandResult.Reject(RejectReason.InvalidArgument);
+            if (Who == OperatorKind.Hand)
+            {
+                People.Hand h = sim.State.People?.Hand(HandId);
+                if (h == null) return CommandResult.Reject(RejectReason.NoHand);
+                if (h.Contract != People.ContractState.Active) return CommandResult.Reject(RejectReason.HandLapsed);
+            }
+            long diesel = OperatorRules.DieselDue(sim, m); // naming them buys the rest of the season's diesel
+            if (diesel > 0 && !sim.State.Ledger.CanAfford(diesel)) return CommandResult.Reject(RejectReason.InsufficientFunds);
+            OperatorRules.Set(sim, m, Who, Who == OperatorKind.Hand ? HandId : 0);
+            return CommandResult.Ok;
+        }
+    }
+
+    /// <summary>Takes the operator off a machine: it stands idle (spec 044 §3.7); a hired one is let go.</summary>
+    public sealed class ClearMachineOperator : TimedCommand
+    {
+        public long MachineId { get; }
+
+        public ClearMachineOperator(long at, long machineId) : base(at) { MachineId = machineId; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            Machine m = EquipmentRules.Find(sim, MachineId);
+            if (m == null) return CommandResult.Reject(RejectReason.UnknownMachine);
+            if (m.Operator == OperatorKind.None && m.GraceUntil == 0) return CommandResult.Reject(RejectReason.NoOperator);
+            OperatorRules.Clear(sim, m, IdleReason.Cleared);
             return CommandResult.Ok;
         }
     }

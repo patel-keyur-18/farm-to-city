@@ -117,6 +117,7 @@ namespace Sim.View.Views
             BusinessTypeDef t = BusinessRules.Defs(sim).Types[(int)type];
             if (t.IsMeals) return MealsDemand(ctx, type); // from the households' leisure, not people × an amount
             ShopKindDef k = ShopRules.Defs(sim).Kind(t.Kind);
+            if (BazaarRules.Is(t.Kind)) return PieceDemand(ctx, t, k);
             long total = 0;
             foreach (int g in ShopRules.KindGoods(sim, t.Kind))
                 if (t.Kind != ShopKind.Veg || t.Sells(g))
@@ -128,6 +129,67 @@ namespace Sim.View.Views
             if (k.AdultShare < Fixed.One) Row(vm, ctx, "why.shopDemand.adults", ctx.Fmt.Percent(k.AdultShare));
             Row(vm, ctx, "why.shopDemand.price", ctx.Fmt.Percent(k.Elasticity.MulRatio(1, 10))); // 10% dearer: about this much less bought
             Text(vm, ctx, "why.shopDemand.how." + kind, "shares", ShopWords.GroceryShares(ctx));
+            return vm;
+        }
+
+        /// <summary>A tailor's or a carpenter's pieces a day (spec 043 §3.8): the town from what its households spend, the village by its people.</summary>
+        private static WhyVm PieceDemand(ViewContext ctx, BusinessTypeDef t, ShopKindDef k)
+        {
+            Simulation sim = ctx.Sim;
+            string kind = t.Kind.ToString().ToLowerInvariant();
+            long town = ShopRules.DemandPerDay(sim, t.Kind, -1, ShopGroup.Town), village = ShopRules.DemandPerDay(sim, t.Kind, -1, ShopGroup.Village);
+            WhyVm vm = New(ctx, "why.shopDemand.title." + kind, ShopWords.Pieces(ctx, town + village));
+            Row(vm, ctx, "why.pieceDemand.town", ShopWords.Pieces(ctx, town));
+            Row(vm, ctx, "why.pieceDemand.village", ShopWords.Pieces(ctx, village));
+            Text(vm, ctx, "why.shopDemand.how." + kind, "pct", ctx.Fmt.Percent(k.Share));
+            return vm;
+        }
+
+        /// <summary>A piece's price (Preview 57): the tailor's stitching and cloth, or the carpenter's piece and its timber.</summary>
+        private static WhyVm ShopPiece(ViewContext ctx, long id)
+        {
+            Simulation sim = ctx.Sim;
+            Business b = BusinessOf(ctx, id);
+            BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
+            ShopKindDef k = BazaarRules.Def(sim, t.Kind);
+            Fixed price = ShopRules.Price(sim, b, -1);
+            WhyVm vm = New(ctx, "why.shopPiece.title", ShopWords.Piece(ctx, price));
+            if (t.Kind == ShopKind.Tailor)
+            {
+                ShopWords.TailorPiece(ctx, b, out _, out long metre, out long stitch);
+                Row(vm, ctx, "why.shopPiece.stitch", ctx.Fmt.Coins(stitch));
+                Row(vm, ctx, "why.shopPiece.cloth", ctx.Fmt.Coins(k.ClothMetres * metre), "m", ctx.Fmt.Integer(k.ClothMetres), "metre", ctx.Fmt.Coins(metre));
+            }
+            else Row(vm, ctx, "why.shopPiece.timber", ctx.Fmt.Coins(BazaarRules.PieceCost(sim, t.Kind)));
+            if (b.PriceFactor != Fixed.One) Row(vm, ctx, "why.shopPrice.setting", ShopWords.PriceSetting(ctx, b.PriceFactor));
+            Text(vm, ctx, "why.shopPiece." + t.Kind.ToString().ToLowerInvariant());
+            vm.Footnote = ctx.Strings.Get("why.shopPiece.lesson." + t.Kind.ToString().ToLowerInvariant());
+            return vm;
+        }
+
+        /// <summary>The tailor's cloth on the shelf (spec 043 §3.8).</summary>
+        private static WhyVm ShopCloth(ViewContext ctx, long id)
+        {
+            Simulation sim = ctx.Sim;
+            Business b = BusinessOf(ctx, id);
+            ShopKindDef k = BazaarRules.Def(sim, ShopKind.Tailor);
+            WhyVm vm = New(ctx, "why.shopCloth.title", ctx.Fmt.Integer(b.Stock[k.ClothGood]));
+            Row(vm, ctx, "why.shopCloth.cost", ctx.Fmt.Coins(b.StockCost[k.ClothGood]));
+            Row(vm, ctx, "why.shopCloth.each", ctx.Fmt.Integer(k.ClothMetres));
+            Text(vm, ctx, "why.shopCloth.how");
+            return vm;
+        }
+
+        /// <summary>The families a carpenter is still waiting on (ADR 0302).</summary>
+        private static WhyVm ShopFurniture(ViewContext ctx, long id)
+        {
+            Simulation sim = ctx.Sim;
+            ShopKindDef k = BazaarRules.Def(sim, ShopKind.Carpenter);
+            int waiting = 0;
+            foreach (var h in sim.State.Citizens.Households) if (h.WantsFurniture) waiting++;
+            WhyVm vm = New(ctx, "why.shopFurniture.title", ctx.Fmt.Integer(waiting));
+            Row(vm, ctx, "why.shopFurniture.ordered", ShopWords.Pieces(ctx, sim.State.Shops.MoveInPieces));
+            Text(vm, ctx, "why.shopFurniture.how", "pct", ctx.Fmt.Percent(k.Share), "seasons", ctx.Fmt.Integer(k.MoveInSeasons));
             return vm;
         }
 
@@ -155,7 +217,7 @@ namespace Sim.View.Views
             Text(vm, ctx, "why.shopPrice.fewer");
             // ADR 0095 §1: above the reference a newcomer may come; the village's own cut when they lose customers.
             ShopDefs sd = ShopRules.Defs(sim);
-            if (b.PriceFactor > Fixed.One)
+            if (b.PriceFactor > Fixed.One && !BazaarRules.Is(t.Kind))
                 Text(vm, ctx, sim.State.Shops.Newcomers.Exists(x => x.Kind == t.Kind) ? "why.shopPrice.newcomerHere" : "why.shopPrice.newcomer", "pct", ctx.Fmt.Percent(sd.NewcomerChance));
             vm.Footnote = ctx.Strings.Get("why.shopPrice.lesson");
             return vm;

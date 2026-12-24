@@ -134,7 +134,7 @@ namespace Game.Presentation.Ui
                 case "hotel": case "hotel_building": case "hotel_1": case "hotel_1_building": case "hotel_2": case "hotel_2_building":
                 case "dairy_farm": case "dairy_farm_building": case "dairy_farm_1": case "dairy_farm_1_building": case "dairy_farm_2": case "dairy_farm_2_building":
                 case "truck_company": case "truck_company_building": case "bus_company": case "bus_company_building": case "construction_firm": case "construction_firm_building": case "construction_firm_1": case "construction_firm_1_building": case "construction_firm_2": case "construction_firm_2_building": return SpriteBank.Rendered(icon + "_s") ?? SpriteBank.Hut; // the rice and oil mill by size (US-304)
-                case "veg_stall": case "veg_stall_building": case "tea_stall": case "tea_stall_building": case "sweet_shop": case "sweet_shop_building": return SpriteBank.Rendered(icon + "_s") ?? SpriteBank.Hut; // shops (spec 017), half built while being built (spec 032 §3.11)
+                case "veg_stall": case "veg_stall_building": case "tea_stall": case "tea_stall_building": case "sweet_shop": case "sweet_shop_building": case "tailor": case "tailor_building": case "carpenter": case "carpenter_building": return SpriteBank.Rendered(icon + "_s") ?? SpriteBank.Hut; // shops (spec 017), half built while being built (spec 032 §3.11)
                 case "school": case "school_building": return IconBank.Good(icon); // spec 018
                 case "watchman_post": case "community_hall": case "playground": return IconBank.Good(icon); // spec 023 §3.7
                 case "village_police_e": case "village_police_building_e": case "village_fire_e": case "village_fire_building_e": case "village_treatment_building_e": case "village_sewage_building_e": case "village_embankment_e": case "village_embankment_building_e": return IconBank.Good(icon); // the stations (spec 043 §3.1) and the plants' sites
@@ -1444,7 +1444,7 @@ namespace Game.Presentation.Ui
                 title.style.whiteSpace = WhiteSpace.Normal;
                 title.style.unityTextAlign = TextAnchor.MiddleLeft; // a Button centres its text by default
                 words.Add(title);
-                string under = a.Enabled || a.DisabledReason == null ? a.Detail : a.DisabledReason;
+                string under = a.Enabled || a.DisabledReason == null ? a.Detail : NoOrphan(a.DisabledReason);
                 Label detail = null;
                 if (!string.IsNullOrEmpty(under))
                 {
@@ -1700,12 +1700,19 @@ namespace Game.Presentation.Ui
             col.Add(button);
             if (!a.Enabled && !string.IsNullOrEmpty(a.DisabledReason))
             {
-                Label why = UiKit.Text(a.DisabledReason, 27, UiKit.Warn, UiKit.Body);
+                Label why = UiKit.Text(NoOrphan(a.DisabledReason), 27, UiKit.Warn, UiKit.Body);
                 why.style.marginTop = 6;
                 why.style.maxWidth = 420;
                 col.Add(why);
             }
             return col;
+        }
+
+        /// <summary>A greyed button's reason, or the nudge, never leaves one word alone on its last line (US-327): its last two words stay together.</summary>
+        internal static string NoOrphan(string text)
+        {
+            int at = text == null ? -1 : text.LastIndexOf(' ');
+            return at < 0 ? text : text.Substring(0, at) + '\u00A0' + text.Substring(at + 1);
         }
 
         /// <summary>The open sheet's root element and the model it was built from, for the Editor's layout check (US-265, <c>Game.Editor.SheetLayoutCheck</c>).</summary>

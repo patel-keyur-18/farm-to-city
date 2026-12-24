@@ -110,6 +110,37 @@ namespace Sim.Core.Tests
             Build(sim, "water_treatment");
             Assert.That(UtilityRules.Water(sim, dry), Is.EqualTo(Fixed.One));
         }
+
+        // AC-9 (ADR 0304): recycling is added to the post: it needs it, works only while it does, lifts Belonging and the people served, and earns.
+        [Test]
+        public void Recycling()
+        {
+            Simulation sim = PoliceTests.Start();
+            Assert.That(sim.Execute(new CommissionWorks(sim.State.Clock.SimTime, "recycling_centre")).Reason, Is.EqualTo(RejectReason.NoCollection));
+            Build(sim, "collection_post");
+            UtilitiesDef d = UtilityRules.Defs(sim);
+            Fixed before = UtilityRules.BelongingTown(sim, Fixed.Parse("0.5"));
+            Assert.That(UtilityRules.Cost(sim, UtilityDef.Recycling), Is.InRange(1_00_000_00L, 1_60_000_00L), "about 1,20,000 at today's prices");
+            Build(sim, "recycling_centre");
+            Assert.That(UtilityRules.Working(sim, UtilityDef.Recycling), Is.True);
+            Assert.That(UtilityRules.Working(sim, UtilityDef.Collection), Is.True, "the post goes on");
+            Assert.That(Active(sim, "collector"), Is.True);
+            Assert.That(Active(sim, "recycling"), Is.True);
+            Assert.That(UtilityRules.Scale(sim, UtilityDef.Collection), Is.EqualTo(UtilityRules.Scale(sim, UtilityDef.Recycling)), "1,000 people, not 400");
+            Assert.That(UtilityRules.BelongingTown(sim, Fixed.Parse("0.5")) - before, Is.GreaterThanOrEqualTo(Fixed.Parse("0.03")));
+            Assert.That(UtilityRules.BelongingTown(sim, Fixed.One), Is.EqualTo(Fixed.One), "never past full");
+
+            long income = UtilityRules.SortedWaste(sim);
+            Assert.That(income, Is.GreaterThanOrEqualTo(1_500_00L));
+            int closes = TreasuryRules.State(sim).Reports.Count;
+            while (TreasuryRules.State(sim).Reports.Count == closes) sim.AdvanceTo(sim.State.Clock.SimTime + 6 * Hour);
+            var last = TreasuryRules.State(sim).Reports[TreasuryRules.State(sim).Reports.Count - 1];
+            Assert.That(-last.Balance(Sim.Core.Finance.Account.SortedWaste), Is.GreaterThan(0), "at the close");
+
+            Utilities(sim, "0.4");
+            Assert.That(UtilityRules.Working(sim, UtilityDef.Recycling), Is.False, "no money, no sorting");
+            Assert.That(UtilityRules.SortedWaste(sim), Is.EqualTo(0));
+        }
     }
 
     /// <summary>US-315 (spec 042 §3.6, AC-10): the river.</summary>
