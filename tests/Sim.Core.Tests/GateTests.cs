@@ -354,13 +354,13 @@ namespace Sim.Core.Tests
         {
             string env = System.Environment.GetEnvironmentVariable("FTC_SEEDS");
             int seeds = env == null ? 4 : int.Parse(env);
-            var rows = new (bool Open, long Cash, long Unpaid, int Broken, double Happiness, double Approval, int River, int Foul)[seeds * 2];
+            var rows = new (bool Open, long Cash, long Unpaid, int Broken, double Happiness, double Approval, int River, int Foul, int Recovering)[seeds * 2];
             SimConfig config = LiveTownship(); // loaded once: a load flips a shared test flag, so never from the parallel loop
             Runs.Each(seeds * 2, k =>
             {
                 bool stations = k % 2 == 0;
-                int broken = 0, foul = 0;
-                long unpaid = 0;
+                int broken = 0, foul = 0, recovering = 0;
+                long unpaid = 0, sewageSince = -1;
                 Simulation last = null;
                 Economy.RunBot(config, new TownBot(false, stations), 90, (ulong)(k / 2 + 1), sim =>
                 {
@@ -368,18 +368,26 @@ namespace Sim.Core.Tests
                     var tr = sim.State.Treasury;
                     if (tr == null || !tr.Opened) return;
                     if (tr.Cash < 0 || tr.Ledger.Reconcile() != null) broken++;
-                    if (Sim.Core.Town.UtilityRules.Built(sim, Sim.Core.Definitions.UtilityDef.Sewage) && Sim.Core.Town.RiverRules.StateNow(sim) == Sim.Core.Town.RiverRules.Foul) foul++;
+                    // The river moves 10 points a close (spec 042 §3.6), so it may read foul until the first close after the plant is finished; after a season it never may.
+                    if (Sim.Core.Town.UtilityRules.Built(sim, Sim.Core.Definitions.UtilityDef.Sewage))
+                    {
+                        if (sewageSince < 0) sewageSince = sim.State.Clock.SimTime;
+                        if (Sim.Core.Town.RiverRules.StateNow(sim) == Sim.Core.Town.RiverRules.Foul)
+                        {
+                            if (sim.State.Clock.SimTime - sewageSince >= sim.Clock.SecondsPerSeason) foul++; else recovering++;
+                        }
+                    }
                     foreach (Sim.Core.Events.SimEvent e in sim.PendingEvents)
                         if (e is Sim.Core.Events.DepartmentUnpaid u && Sim.Core.Town.StationRules.IsOpen(sim, Sim.Core.Town.StationRules.Police)) unpaid += u.Amount;
                 });
                 bool open = Sim.Core.Town.StationRules.IsOpen(last, Sim.Core.Town.StationRules.Police) && Sim.Core.Town.StationRules.IsOpen(last, Sim.Core.Town.StationRules.Fire)
                     && Sim.Core.Town.UtilityRules.Built(last, Sim.Core.Definitions.UtilityDef.Treatment) && Sim.Core.Town.UtilityRules.Built(last, Sim.Core.Definitions.UtilityDef.Sewage);
                 var life = Sim.Core.Town.TownLifeRules.State(last);
-                rows[k] = (open, last.State.Treasury.Cash / 100, unpaid / 100, broken, Sim.Core.People.HappinessRules.Town(last).RoundToLong(), life.Approval.RoundToLong(), Sim.Core.Town.RiverRules.Known(last) ? Sim.Core.Town.RiverRules.State(last).Quality : 100, foul);
+                rows[k] = (open, last.State.Treasury.Cash / 100, unpaid / 100, broken, Sim.Core.People.HappinessRules.Town(last).RoundToLong(), life.Approval.RoundToLong(), Sim.Core.Town.RiverRules.Known(last) ? Sim.Core.Town.RiverRules.State(last).Quality : 100, foul, recovering);
             });
             for (int k = 0; k < rows.Length; k++)
                 TestContext.Out.WriteLine("seed " + (k / 2 + 1) + (k % 2 == 0 ? " with" : " without") + ": stations open " + rows[k].Open + ", treasury " + rows[k].Cash + ", unpaid " + rows[k].Unpaid
-                    + ", happiness " + rows[k].Happiness + ", approval " + rows[k].Approval + ", river " + rows[k].River);
+                    + ", happiness " + rows[k].Happiness + ", approval " + rows[k].Approval + ", river " + rows[k].River + (rows[k].Recovering > 0 ? ", foul for " + rows[k].Recovering + " hours while recovering" : ""));
             for (int k = 0; k < rows.Length; k += 2)
             {
                 Assert.That(rows[k].Open, Is.True, "both stations and both plants get built");
