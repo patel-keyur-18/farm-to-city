@@ -86,8 +86,9 @@ Each next step **replaces** the one before it, as the grid replaces the generato
 | --- | --- | --- | --- | --- |
 | **Water treatment plant** | the water tower | 3,00,000; 5,000 a season; the district's operators (ADR 0273) | the whole town, 1,500 people; needs the grid | health +0.02, land value +0.03 in the town |
 | **Sewage plant** | the drains | 2,40,000; 4,000 a season; the district's operators (ADR 0273) | the whole town, 1,500 people | land value +0.03; it keeps the river clean (§3.6) |
-| **Recycling** | waste collection | 1,20,000; 4,000 a season | the whole town, 1,000 people | Belonging +0.03; sorted waste earns the treasury 1,500 a season |
+| **Recycling** | nothing: added to waste collection, which it needs (ADR 0304) | 1,20,000; 4,000 a season | the whole town, 1,000 people, the post's reach raised to the same | Belonging +0.03; sorted waste earns the treasury 1,500 a season |
 
+- **Recycling is an exception** (ADR 0304): the collection post and its collector stay, and it works only while they do. It stands on the post's acre.
 - **The plants need no old step** (ADR 0273): they can be built directly. **An old step that stands stays** and counts again whenever the new one is not working (its upkeep or the grid unpaid), so a service never falls below what the town had; while the new one works the old one counts for nothing and its upkeep stops.
 - **Short of money** (ADR 0275): a plant works while the Utilities department's condition is at least 75%, so it stops before the old step, which keeps working down to 50%. Below 50% neither works.
 - Capacity counts people as the tower's does: past it, new homes stop (water) or the penalty returns (spec 025).

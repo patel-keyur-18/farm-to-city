@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Sim.Core.Business;
 using Sim.Core.Definitions;
 using Sim.Core.Events;
+using Sim.Core.Finance;
 using Sim.Core.Land;
 using Sim.Core.Maths;
 using Sim.Core.People;
@@ -59,6 +60,7 @@ namespace Sim.Core.Town
         {
             if (!On(sim) || !Active(sim, i) || Condition(sim) < MinConditionOf(sim, i)) return false;
             if ((i == UtilityDef.Treatment || i == UtilityDef.Sewage) && EventRules.AnyFlag(sim, EventRules.PlantsFlooded)) return false; // the river plants stand in the water (ADR 0278)
+            if (i == UtilityDef.Recycling && !Working(sim, UtilityDef.Collection)) return false; // nothing collected, nothing to sort (ADR 0304)
             return i != UtilityDef.Treatment || Working(sim, UtilityDef.Grid); // the plant's pumps need the grid (spec 042 §3.5)
         }
 
@@ -123,6 +125,7 @@ namespace Sim.Core.Town
         public static Fixed Scale(Simulation sim, int i)
         {
             int served = Served(sim), capacity = Def(sim, i).Capacity;
+            if (i == UtilityDef.Collection && Working(sim, UtilityDef.Recycling)) capacity = Def(sim, UtilityDef.Recycling).Capacity; // the yard takes the post further
             return served <= capacity ? Fixed.One : Fixed.FromRatio(capacity, served);
         }
 
@@ -185,21 +188,44 @@ namespace Sim.Core.Town
             return false;
         }
 
-        /// <summary>The Belonging need after the town's waste: <c>wasteBelonging</c> lower in a big town beyond a working collection.</summary>
+        /// <summary>The Belonging need after the town's waste: <c>wasteBelonging</c> lower in a big town beyond a working collection, higher with recycling.</summary>
         public static Fixed Belonging(Simulation sim, Household x, Fixed value)
         {
-            if (!Big(sim)) return value;
+            if (!Big(sim)) return Waste(sim, value, Fixed.Zero);
             Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
             Fixed lack = home == null || home.TileId < 0 ? Fixed.One : Fixed.One - Protection(sim, UtilityDef.Collection, home.TileId);
-            Fixed v = value - Defs(sim).WasteBelonging * lack;
-            return v < Fixed.Zero ? Fixed.Zero : v;
+            return Waste(sim, value, lack);
         }
 
         public static Fixed BelongingTown(Simulation sim, Fixed value)
         {
-            if (!Big(sim)) return value;
-            Fixed v = value - Defs(sim).WasteBelonging * (Fixed.One - ProtectionTown(sim, UtilityDef.Collection));
-            return v < Fixed.Zero ? Fixed.Zero : v;
+            return Waste(sim, value, Big(sim) ? Fixed.One - ProtectionTown(sim, UtilityDef.Collection) : Fixed.Zero);
+        }
+
+        private static Fixed Waste(Simulation sim, Fixed value, Fixed lack)
+        {
+            if (!On(sim)) return value;
+            Fixed v = value - Defs(sim).WasteBelonging * lack + Recycled(sim);
+            return v < Fixed.Zero ? Fixed.Zero : v > Fixed.One ? Fixed.One : v;
+        }
+
+        /// <summary>What working recycling adds to a household's Belonging.</summary>
+        public static Fixed Recycled(Simulation sim)
+        {
+            return Working(sim, UtilityDef.Recycling) ? Defs(sim).RecyclingBelonging * Scale(sim, UtilityDef.Recycling) : Fixed.Zero;
+        }
+
+        /// <summary>What sorted waste earns the treasury a season now, at today's prices (ADR 0304).</summary>
+        public static long SortedWaste(Simulation sim)
+        {
+            return Working(sim, UtilityDef.Recycling) ? Market.MarketRules.Indexed(sim, Defs(sim).RecyclingIncome) : 0;
+        }
+
+        /// <summary>At the close: the sorted waste is sold.</summary>
+        internal static void AtClose(Simulation sim, long closing)
+        {
+            long n = SortedWaste(sim);
+            if (n > 0) TreasuryRules.State(sim).Ledger.Post(sim.State.Clock.SimTime, closing, "ledger.townSortedWaste", "utility", new Posting(Account.Cash, n), new Posting(Account.SortedWaste, -n));
         }
 
         // ---- power ----
@@ -247,6 +273,8 @@ namespace Sim.Core.Town
             if (i < 0) return Commands.RejectReason.None;
             if (!TownshipRules.Reached(sim)) return Commands.RejectReason.NoTownship;
             if ((i == UtilityDef.Treatment || i == UtilityDef.Sewage) && !TownshipRules.TownReached(sim)) return Commands.RejectReason.EraLocked;
+            if (i == UtilityDef.Recycling && !TownshipRules.TownReached(sim)) return Commands.RejectReason.EraLocked;
+            if (i == UtilityDef.Recycling && !Built(sim, UtilityDef.Collection)) return Commands.RejectReason.NoCollection;
             if (i == UtilityDef.Treatment && !Working(sim, UtilityDef.Grid)) return Commands.RejectReason.NoGrid;
             if (Built(sim, i)) return Commands.RejectReason.AlreadyBuilt;
             return ConstructionRules.Pending(sim, workId) ? Commands.RejectReason.PlotTaken : Commands.RejectReason.None;

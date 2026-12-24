@@ -416,6 +416,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0301 | US-327 as built: the yard sheet's store, well and bed rows each with one button, no word left alone in a greyed button's reason, the nudge wraps between the bottom buttons |
 | 0302 | US-329 plan check: the customer pays cloth plus stitching, a new family orders furniture once it has saved for it, the carpenter sells one piece |
 | 0303 | US-329 as built: two shops on the sweet shop's rails, one grade, save schema 40; balance waits for the sprint's end |
+| 0304 | US-330 plan check: recycling is added to waste collection (the post and collector stay), on the post's acre; it raises the people served to 1,000 and earns 1,500 a season |
 
 ## Current status
 

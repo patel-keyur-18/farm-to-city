@@ -26,7 +26,7 @@ namespace Sim.Core.Town
 
         private static long Own(TreasuryReport r)
         {
-            return -(r.Balance(Account.PitchRents) + r.Balance(Account.HouseTaxIncome) + r.Balance(Account.BusinessTaxIncome) + r.Balance(Account.MarketFeeIncome) + r.Balance(Account.TerminalFees) + r.Balance(Account.Fees) + r.Balance(Account.LandUseFees));
+            return -(r.Balance(Account.PitchRents) + r.Balance(Account.HouseTaxIncome) + r.Balance(Account.BusinessTaxIncome) + r.Balance(Account.MarketFeeIncome) + r.Balance(Account.TerminalFees) + r.Balance(Account.SortedWaste) + r.Balance(Account.Fees) + r.Balance(Account.LandUseFees));
         }
 
         /// <summary>A season with a surplus (spec 036 §3.8, ADR 0264): its regular income above what the departments needed plus the debt payments, nothing unpaid. Gifts and borrowing never count.</summary>

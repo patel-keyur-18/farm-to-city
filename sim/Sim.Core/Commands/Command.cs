@@ -545,6 +545,9 @@ namespace Sim.Core.Commands
         /// <summary>A machine's operator (spec 044): none named to take off it, and a hand whose contract has lapsed.</summary>
         NoOperator,
         HandLapsed,
+
+        /// <summary>Recycling sorts what the collection post brings in (ADR 0304): the post first.</summary>
+        NoCollection,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

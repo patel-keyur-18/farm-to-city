@@ -12309,5 +12309,12 @@
   "why.books.goods.tailor": "The cloth of the pieces stitched.",
   "why.books.goods.carpenter": "The timber of the pieces made.",
   "why.books.stock.tailor": "The cloth on the shelf, at what it cost.",
-  "why.books.stock.carpenter": "Timber is paid for as each piece is made: none waits in stock."
+  "why.books.stock.carpenter": "Timber is paid for as each piece is made: none waits in stock.",
+  "reject.NoCollection": "Build the collection post first: recycling sorts what it brings in.",
+  "treasury.line.recycling": "The recycling yard's upkeep",
+  "account.SortedWaste": "Sorted waste sold",
+  "cash.row.4658.in": "Sorted waste sold",
+  "cash.row.4658.out": "Sorted waste refunded",
+  "ledger.townSortedWaste": "Sorted waste sold",
+  "build.kind.recycling_centre": "The recycling yard"
 }

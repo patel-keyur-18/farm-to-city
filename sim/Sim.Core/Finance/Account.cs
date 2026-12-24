@@ -166,6 +166,9 @@ namespace Sim.Core.Finance
         /// <summary>The truck terminal fees the highway junction brings the town each close (spec 040 §3.5).</summary>
         TerminalFees = 4657,
 
+        /// <summary>What the town's sorted waste sells for (spec 042 §3.5, save schema 40).</summary>
+        SortedWaste = 4658,
+
         /// <summary>Permit fees (spec 024).</summary>
         Fees = 4660,
 
@@ -231,6 +234,7 @@ namespace Sim.Core.Finance
             Account.TerminalFees, // spec 040 §3.5 (save schema 35)
             Account.TownBondsHeld, Account.InterestOnTownBonds, // spec 040 §3.7 (save schema 35)
             Account.Compliance, // spec 042 §3.4 (save schema 36)
+            Account.SortedWaste, // spec 042 §3.5 (save schema 40)
         };
 
         /// <summary>
@@ -265,6 +269,7 @@ namespace Sim.Core.Finance
                 case Account.TownBondReserve: case Account.TownLoans: case Account.TownBonds: case Account.DistrictAdvance: case Account.TownInterest: case Account.MarketFeeIncome: return 34;
                 case Account.TerminalFees: case Account.TownBondsHeld: case Account.InterestOnTownBonds: return 35;
                 case Account.Compliance: return 36;
+                case Account.SortedWaste: return 40;
                 default: return 0;
             }
         }

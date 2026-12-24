@@ -342,7 +342,7 @@ namespace Sim.Core.Definitions
     /// </summary>
     public sealed class UtilityDef
     {
-        public const int Tower = 0, Generator = 1, Grid = 2, Drains = 3, Collection = 4, Treatment = 5, Sewage = 6, Count = 7;
+        public const int Tower = 0, Generator = 1, Grid = 2, Drains = 3, Collection = 4, Treatment = 5, Sewage = 6, Recycling = 7, Count = 8;
 
         public int Index { get; internal set; }
         public string Id { get; internal set; }
@@ -361,6 +361,10 @@ namespace Sim.Core.Definitions
     public sealed class UtilitiesDef
     {
         public System.Collections.Generic.IReadOnlyList<UtilityDef> Steps { get; internal set; }
+
+        /// <summary>What working recycling adds to Belonging, and what sorted waste earns the treasury a season (spec 042 §3.5, ADR 0304).</summary>
+        public Fixed RecyclingBelonging { get; internal set; }
+        public long RecyclingIncome { get; internal set; }
 
         /// <summary>Under this condition of the Utilities department a utility covers nobody.</summary>
         public Fixed MinCondition { get; internal set; }

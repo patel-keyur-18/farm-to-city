@@ -457,7 +457,7 @@ namespace Sim.Core.Town
             long rents = -s.Ledger.Balance(Account.PitchRents);
             long taxes = TaxRules.Expected(sim, houseRate ?? s.HouseRate, businessRate ?? s.BusinessRate, out _, out _, out _, out _);
             TaxRules.ExpectedFees(sim, marketRate ?? s.MarketRate, out long feeYours, out long feeShops);
-            return GrantsToCome(sim, untied + tied) + rents + taxes + feeYours + feeShops + (HighwayRules.IsBuilt(sim) ? HighwayRules.Fee(sim) : 0);
+            return GrantsToCome(sim, untied + tied) + rents + taxes + feeYours + feeShops + (HighwayRules.IsBuilt(sim) ? HighwayRules.Fee(sim) : 0) + UtilityRules.SortedWaste(sim);
         }
 
         // ---- the close (spec 021 §3.10) ----
@@ -513,6 +513,7 @@ namespace Sim.Core.Town
             if (tied > 0) ledger.Post(now, closing, "ledger.townGrantTied", "district", new Posting(Account.Cash, tied), new Posting(Account.GrantTied, -tied));
             sim.Emit(new GrantPaid(now, untied, tied, withheld));
             HighwayRules.AtClose(sim, closing); // the junction's terminal fees (spec 040 §3.5)
+            UtilityRules.AtClose(sim, closing); // sorted waste (spec 042 §3.5)
             if (TownDebtRules.On(sim)) TownDebtRules.RepayAdvance(sim, closing, untied + tied);
 
             // 2. Depreciation of the works.
