@@ -66,5 +66,21 @@ namespace Sim.View.Tests
             int n = sim.State.Irrigation.PumpAcres.Count;
             Assert.That(Row(Yard(sim), "The well").Value, Is.EqualTo(n == 1 ? "Its pump waters 1 field" : "Its pump waters " + n + " fields"));
         }
+
+        [Test]
+        public void AFullStore_SaysSo_AndGreysThePick()
+        {
+            Simulation sim = ViewKit.NewGame();
+            GardenCropDef crop = sim.Config.Game.Farm.GardenCrops[0];
+            Assert.That(sim.Execute(new SowGarden(sim.State.Clock.SimTime, sim.State.Farm.Beds[0].Id, crop.Id)).Accepted, Is.True);
+            sim.AdvanceTo(sim.State.Clock.SimTime + crop.GrowthMinutes * 60L + 3600);
+            sim.State.Market.Stock[sim.Config.Game.Market.IndexOf("wheat")] += Sim.Core.Market.Store.CapacityGrams(sim);
+            SheetVm vm = Yard(sim);
+            Assert.That(Row(vm, "Your store").Note, Is.EqualTo("No room: a harvest waits where it is."));
+            LineVm ready = Row(vm, "Bed 1");
+            Assert.That(ready.Action.Enabled, Is.False);
+            Assert.That(ready.Action.DisabledReason, Is.Not.Empty);
+            TestContext.Progress.WriteLine(ready.Action.DisabledReason);
+        }
     }
 }
