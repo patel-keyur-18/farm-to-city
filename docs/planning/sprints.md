@@ -1663,12 +1663,12 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 49 · 17–23 Feb 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** To do
-- **Branch:** `sprint/49-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Status:** In progress (started 2026-12-24). Order: US-326, US-327, US-329, US-330 (owner)
+- **Branch:** `sprint/49-machines-yard-crafts-recycling`, from `main` after PR #62 (`0ca6d752`)
 - **Goal:** Who works the plough and the tractor (US-326); the yard sheet and polish (US-327); the tailor and the carpenter (US-329, Could); recycling (US-330, Could).
 - **Points:** 16 (US-328 moved to 4B, ADR 0231)
 - **Specs for the owner to review:** —
-- **Device build:** Yes: Development
+- **Device build:** No (owner, 2026-12-24): the Development build waits for Sprint 50, before the Release build; the s46 to s49 Device-only rows stay open for it
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
 
 | Story | Title | Feature | Points | Priority | Status |
