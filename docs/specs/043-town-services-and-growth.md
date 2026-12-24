@@ -134,7 +134,7 @@ Two small shops from the Village, built like the sweet shop (spec 017): a rented
 | --- | --- | --- |
 | Buys | **Cloth** (a new good the trader sells, about **70** a metre, 3 m a shirt) | **Timber** (the building material's price, about 1,200 for 0.1 m³) |
 | Makes | Garments stitched to order: **the customer pays cloth plus stitching**, about **390** a shirt (a stitching fee of about 180) | One thing, **a piece of furniture**: about **1,900**, of which 1,200 is timber (a cot, a table, a mend on average) |
-| Demand | The households' **clothing share** (`clothingShare` 8% of income, spec 014), spent in town when a tailor stands (the stitched part of it is balancing data) | A new **household goods** share, **3%** of a household's income, for repairs through the years; and **a new family orders once on arrival**, about four seasons' worth, from its savings (none if it has none) |
+| Demand | The households' **clothing share** (`clothingShare` 8% of income, spec 014), spent in town when a tailor stands (the stitched part of it is balancing data) | A new **household goods** share, **3%** of a household's income, for repairs through the years; and **a new family orders once**, about four seasons' worth, at the first season close where its savings cover it (a family arrives with none) |
 | Staff | One shopkeeper, 12,000 a season | One shopkeeper, 15,000 a season |
 | Presets | Three price levels around the reference | Three price levels around the reference |
 | Target | Hired, at the usual price: 4,000 to 12,000 a season | Same |
