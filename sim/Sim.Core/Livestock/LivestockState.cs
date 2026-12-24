@@ -205,6 +205,17 @@ namespace Sim.Core.Livestock
             return c;
         }
 
+        // The milk round (spec 037 §3.6, schema 39): the switch and this morning's round.
+        public bool MilkRound { get; internal set; }
+        public long RoundMl { get; internal set; }
+        public long RoundAmount { get; internal set; }
+
+        /// <summary>What the round brought over the co-op's price.</summary>
+        public long RoundExtra { get; internal set; }
+
+        public int RoundHouseholds { get; internal set; }
+        public Maths.Fixed RoundHours { get; internal set; }
+
         internal void WriteTo(IStateWriter h)
         {
             h.WriteInt(Animals.Count);
@@ -230,6 +241,16 @@ namespace Sim.Core.Livestock
                 h.WriteLong(SilageGrams);
                 h.WriteBool(ChaffCutter);
             }
+            bool round = MilkRound || RoundMl != 0 || RoundHouseholds != 0; // schema 39; hashed once the round is used
+            if (h.Hashing ? round : !(h is SaveWriter mr && mr.Schema < Saves.SaveCodec.FarmlandSchema))
+            {
+                h.WriteBool(MilkRound);
+                h.WriteLong(RoundMl);
+                h.WriteLong(RoundAmount);
+                h.WriteLong(RoundExtra);
+                h.WriteInt(RoundHouseholds);
+                h.WriteFixed(RoundHours);
+            }
         }
 
         internal static LivestockState ReadFrom(SaveReader r)
@@ -252,6 +273,7 @@ namespace Sim.Core.Livestock
             s.LastFeeding = FeedingReport.ReadFrom(r);
             if (r.Schema >= 14) s.ShedTile = r.ReadInt();
             if (r.Schema >= MapMigration.RingSchema) { s.KeepHeifers = r.ReadBool(); s.SilagePit = r.ReadBool(); s.SilageGrams = r.ReadLong(); s.ChaffCutter = r.ReadBool(); }
+            if (r.Schema >= Saves.SaveCodec.FarmlandSchema) { s.MilkRound = r.ReadBool(); s.RoundMl = r.ReadLong(); s.RoundAmount = r.ReadLong(); s.RoundExtra = r.ReadLong(); s.RoundHouseholds = r.ReadInt(); s.RoundHours = r.ReadFixed(); }
             if (s.SilageGrams < 0) throw new SaveContentException("negative silage");
             if (s.ShedTile < -1) throw new SaveContentException("a shed on tile " + s.ShedTile);
             return s;

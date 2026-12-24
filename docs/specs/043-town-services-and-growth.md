@@ -101,23 +101,29 @@ A new business, separate from your own two-shed herd (ADR 0136 §3: that herd's 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | What it is | A **general manager** over **2 to 4** of your businesses. Each keeps its own hired worker or crew (ADR 0164's "a manager is the business's one worker" holds for an ordinary manager; a holding's businesses are not managed in that way) | |
-| What he does | Applies a manager's **style** and **target** (spec 028 §3.2) to each business in the holding and cuts its mis-set days by his skill (1 to 5 stars, the same table) | |
-| Span | His effect on each business is **100%, 90%, 80%, 70%** for the first, second, third and fourth he covers; a fifth needs a second holding | 4 at most |
-| Pay | A base of **24,000** a season plus **3%** of the group's positive profit (nothing on a loss); he asks for a raise as skill grows, like any worker (spec 015) | |
-| Report | One **holding report** at each close: the group's books with a line for each business, his style, target met or missed, what he changed and why; a *Why?* on each | |
+| What he does | **Buys for all of them together** (ADR 0294): what each business buys from outside since it joined (market and neighbours' goods, the commission agent's grain, fuel, power, supplies, repairs; never what your own farm or businesses sell it) comes back at the close by **1%** (1 star) to **3%** (5 stars). His **style** (spec 028 §3.2) sets price, quality and stock each morning where the kind has them; no mis-set days | `holding.discount` |
+| Span | The saving is **100%, 90%, 80%, 70%** for the first, second, third and fourth business, in the order they joined; nothing for one alone; a fifth can't join | 2 to 4 |
+| Pay | A base of **24,000** a season (at skill 50, following his skill and prices) upfront plus **3%** of the group's positive profit at the close, **from your own cash**; the base rises with his skill at renewal; you can't pay it and he leaves | |
+| Report | One **holding report** at each close: a line for each business with what it bought and got back, and its profit or sales against the target; his share; a *Why?* on each | |
 | Passive | The group counts as passive income as a hired or managed business does; you can drop a business from the holding or dismiss him at any time (severance as for workers); a business you run yourself cannot join | |
-| Expected | A holding pays when the businesses are big enough that the managed uplift (8 to 13% of profit, ADR 0164) exceeds his pay; below that it costs you | measured on 200 seeds |
+| Expected | A holding pays when the group buys enough that the saving exceeds his pay; below that it costs you | measured on 200 seeds |
 
 ### 3.7 Scholarships and locally trained professionals (G7, US-322)
 
+As amended by ADR 0296 (the plan check).
+
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Offer | At each close up to **2** secondary graduates aged **18** of **your own households** (real citizens with an age, marks and a name; builders' homes and the old village's aggregate cohort hold no individual people, ADR 0116, ADR 0122, so they offer none; G14) are offered on a card, none when nobody is 18 (children take 18 seasons to grow up, so the first offers come late): the family, the marks (the school's skill draw), the subjects open to them | 0 to 2 a close |
-| Subjects | **Teacher** 3 seasons; **nurse** 3; **engineer** 4; **doctor** 6 (only while you own a private clinic, §3.2). You choose; the card says what each becomes | |
-| Cost | **12,000 a season** while the student studies (fees and living away), paid by you (Gifts to the village, outside farm profit), upfront at each close; stop paying and the student comes home with nothing finished | 12,000 |
-| Study | The student leaves the town for the study (not a resident; the household's income falls by what the student brought), then returns **bonded for 8 seasons** as that professional | |
-| Professionals | A **teacher** fills a district teacher's post (district-paid, spec 036 §3.6); a **nurse** adds capacity for **100 people** to the public clinic; an **engineer** is a skilled hand your construction firm or food plant can hire (wage +40%, output +10%); a **doctor** takes the private clinic's post (§3.2). Wages are the employer's. Every post can still be filled by a migrant from the hiring board: a scholarship is one way to a professional, never the only one | |
-| The bond | For 8 seasons the professional works only in town in that post; if the post goes unpaid for 2 closes or is not filled, the professional leaves and the money is not refunded. After the bond, the professional is an ordinary citizen of that trade | 8 seasons, 2 closes |
+| Offer | From the Town, at each close, up to **2** of the town's secondary graduates aged **18** are offered on a card, the highest marks (crafting skill) first: **every family in the town**, builders' too; not the old village (no individual people) and not your own family. Nobody who already works for you. An unanswered card lapses at the next close | 0 to 2 a close |
+| Subjects | **Teacher** 3 seasons; **nurse** 3; **engineer** 4; **doctor** 6. Teacher, engineer and doctor only while you own the business they work in, one student or bonded professional for each at a time; a nurse needs the public clinic | |
+| Cost | **12,000 a season** (indexed) while the student studies, paid by you (Gifts to the village, outside farm profit), upfront at each close; stop paying (or be unable to) and the student comes home with nothing finished | 12,000 |
+| Study | The student is away (not a resident; the household's income falls and there is one mouth fewer), then returns **bonded for 8 seasons**, with a crafting skill of at least 50 | |
+| Teacher | Your **tuition centre's tutor**, at a hired tutor's wage, and the district tops the family up to **30,000** a season (ADR 0298); each child gains **2** points of farming and crafting a season instead of 1 (the cap of 10 seasons of tuition stands) | |
+| Nurse | Adds capacity for **100 people** to the public clinic; the district pays 30,000 a season into the family (ADR 0298) | |
+| Engineer | Your **construction firm's foreman** (not the food plant: it is almost never full), at **40%** more wage; the firm has **10%** more mason-days from the next season | |
+| Doctor | Your **private clinic's doctor**, at a hired doctor's wage; **10 points** more of the town's visits come to you (5 in 10 to 6 in 10 at the usual fee) | |
+| Back | A card: **Give the job** (the holder, worker or manager, is let go; or you stop running it) or **Not now** (they wait on the hiring board) | |
+| The bond | For 8 seasons the professional works only in that post; without it (or unpaid) for **2 closes** they leave and nothing is returned. After the bond they are an ordinary citizen who keeps the trade | 8 seasons, 2 closes |
 | Shown | The scholarship card (the family and marks), a *Your students* section in the secondary school's sheet (who studies what, seasons left, what it costs, the bond), a Codex card; a *Why?* on each figure | |
 
 ### 3.8 The tailor and the carpenter (G8, US-329)
@@ -185,7 +191,7 @@ Two separate businesses, each with its own books; either can be cut alone.
 | `businesses.json` | `private_clinic`, `hotel`, `dairy_farm`, `tailor`, `carpenter`, `tractor_hire`, `cold_store` (era, use, needs, sizes, wages, rates, targets) | §3.2, §3.4, §3.5, §3.8, §3.9 |
 | `goods.json` | `cloth`; furniture as a shop product | §3.8 |
 | `events.json` | `flood` (a disaster, Monsoon weights), `recession` (a major, 2 seasons) with their effects | §3.3 |
-| `managers.json` | `holding` (span 4, the effect steps 1, 0.9, 0.8, 0.7, base 24,000, share 0.03) | §3.6 |
+| `managers.json` | `holding` (span 4, minimum 2, the effect steps 1, 0.9, 0.8, 0.7, base 24,000, share 0.03, discount 0.01 to 0.03 by stars) | §3.6 |
 | `scholarships.json` (new) | subjects, seasons, the cost 12,000, the bond 8 seasons, the nurse's and engineer's gains | §3.7 |
 | `benefits.json` | `provident` (share 0.06, growth 0.015, motivation 0.05, loyalty 0.8, pension seasons 10) | §3.11 |
 | `workplace.json` | `strike` (places 2, days 2, settle 0.08, happiness −3, quiet seasons 2) | §3.11 |
@@ -209,7 +215,7 @@ Two separate businesses, each with its own books; either can be cut alone.
 | `CommissionWorks` | `police_station`, `fire_station`, `embankment` | the existing (the watchman's post may stand or not: the station replaces it) | the work |
 | `FoundBusiness`, `EnlargeBusiness` | the new kinds | the use or the Town; one a kind where the spec says | the business |
 | `SetFeePreset` (the hotel's rate, the clinic's fee), `SetShopPrice` | business, preset | not that kind | a preset (a clinic's from tomorrow) |
-| `FormHolding`, `JoinHolding`, `LeaveHolding`, `HireGeneralManager` | members, manager | span; a business you run; not managed in the old way | the holding |
+| `HireGeneralManager`, `DismissGeneralManager`, `JoinHolding`, `LeaveHolding`, `SetHoldingTarget` | applicant, business, target | span; a business you run; one with its own manager | the holding |
 | `SponsorStudent` | citizen, subject | no secondary; not 18; cost; the doctor needs a clinic | a scholarship |
 | `GiveShare` / `TakeBackField` | field, tenant | not a farm acre; no jobless adult | sharecropping |
 | `Inseminate` | animal | not a cow due; cost | the 55% chance |
@@ -279,7 +285,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | Tailor, carpenter | 4,000–12,000 a season | levers: fees, shares |
 | Tractor hire, cold store | payback 12–20 and 15–25 seasons | |
 | A holding | pays above a group profit set by the pass | levers: pay, the span's steps |
-| Scholarships | a graduate's pay returns the cost in about 6 to 10 seasons for the household and the town | |
+| Scholarships | a graduate's pay above day work returns the cost within 10 seasons for the household (measured: teacher and nurse 5.8, engineer 1.8, doctor 3.0; ADR 0298) | |
 | Police and fire | a town left alone pays both upkeeps (11,000 a season) without going below zero; the size term keeps happiness and approval in their bands | levers: upkeep, shares, the size term |
 | Flood, recession | a town with no preparation loses about a season's profit of one place; with the embankment a quarter | levers: odds, shares |
 
@@ -302,7 +308,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G11 Pensions and strikes (2026-12-13) | A: the provident fund as the fifth benefit (6% of the wage into a fund growing 1.5% a season, motivation +0.05, loyalty ×0.8, a pension over 10 seasons at retirement) and a town-wide strike when two or more of your places have a refused association demand (2 days, Settle at +8% or Wait it out), under the mercy rules |
 | G12 Time scale of the hotel and the dairy farm (2026-12-13, from the sprint review, ADR 0239) | A: one game day stands for about 22 nights of stays (a room sells up to 90 nights a season at real rates, travellers 40 a night); a buffalo gives 182 litres a game day (ADR 0060); the farm's milk goes to your tea stall, your dairy, your food plant, then the co-op (the trader buys none; ADR 0280) |
 | G13 Tractor hire and the cold store, targets (2026-12-13, from the sprint review, ADR 0239) | A: one tractor at 900 an acre-pass over the neighbours' farm acres × 2 passes (profit about 55,000, payback 8–14); the cold store with no keeper, 8,000 running cost and spare space let at the town's 1.00 (payback 15–25) |
-| G14 Who can get a scholarship (2026-12-13, from the sprint review, ADR 0239) | A: your own households' 18-year-old secondary graduates only (0 to 2 a close, rare early); builders' homes and the old village's cohort have no individual people; posts stay open to migrants |
+| G14 Who can get a scholarship (superseded by ADR 0296: every family in the town) (2026-12-13, from the sprint review, ADR 0239) | A: your own households' 18-year-old secondary graduates only (0 to 2 a close, rare early); builders' homes and the old village's cohort have no individual people; posts stay open to migrants |
 
 | G15 to G19 The flood's reach, the plants, the recession's prices, the embankment's payer and the flood's frequency (2026-12-22, US-318 plan check, ADR 0278) | A each: low ground within 3 acres; the plants stop 2 days; only selling prices fall; district-built, town 40%; 10% a Monsoon morning |
 

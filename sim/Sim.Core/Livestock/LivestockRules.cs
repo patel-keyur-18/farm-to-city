@@ -208,7 +208,7 @@ namespace Sim.Core.Livestock
             if (s == null) return Fixed.Zero;
             Fixed hours = Fixed.Zero;
             foreach (Animal a in s.Animals) hours += a.Stage == AnimalStage.Heifer ? Defs(sim).Livestock.HeiferLabourHours : Defs(sim).Animals[a.Kind].LabourHoursPerDay;
-            return hours;
+            return hours + s.RoundHours; // the milk round's walk (spec 037 §3.6)
         }
 
         /// <summary>Her price at the fair now (§3.4): price × PriceIndex × sellShare × health.</summary>

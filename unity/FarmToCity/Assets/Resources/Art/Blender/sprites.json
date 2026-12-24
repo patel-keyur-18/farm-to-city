@@ -1955,6 +1955,22 @@
   },
   {
    "w": 1062,
+   "h": 848,
+   "pivotX": 0.5,
+   "pivotY": 0.30306,
+   "name": "home_bungalow",
+   "ppu": 1056
+  },
+  {
+   "w": 1062,
+   "h": 888,
+   "pivotX": 0.5,
+   "pivotY": 0.33954,
+   "name": "home_bungalow_building",
+   "ppu": 1056
+  },
+  {
+   "w": 1062,
    "h": 826,
    "pivotX": 0.5,
    "pivotY": 0.28988,
@@ -4463,6 +4479,22 @@
    "pivotX": 0.50952,
    "pivotY": 0.29495,
    "name": "pucca_house_s",
+   "ppu": 1056
+  },
+  {
+   "w": 520,
+   "h": 560,
+   "pivotX": 0.49576,
+   "pivotY": 0.29495,
+   "name": "pucca_shop_s",
+   "ppu": 1056
+  },
+  {
+   "w": 520,
+   "h": 560,
+   "pivotX": 0.49576,
+   "pivotY": 0.29495,
+   "name": "pucca_shop_shut_s",
    "ppu": 1056
   },
   {

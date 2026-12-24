@@ -1,6 +1,6 @@
 # 020. The crop ladder: new crops in every season
 
-- Status: Approved by the owner, 2026-10-31 (ADR 0084). G1–G14 closed 2026-10-26; brought up to date against Sprints 14 and 15, re-measured, and G15–G22 closed 2026-10-31
+- Status: Approved by the owner, 2026-10-31 (ADR 0084). G1–G14 closed 2026-10-26; brought up to date against Sprints 14 and 15, re-measured, and G15–G22 closed 2026-10-31; amended by ADR 0287 (the town eats the new vegetables; orders grow with the town)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Time and world simulation (Task clock, Seasons); Land, farming and livestock (Crops); UI/UX and screens (the sow sheet); Roadmap

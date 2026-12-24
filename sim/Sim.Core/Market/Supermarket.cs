@@ -135,10 +135,13 @@ namespace Sim.Core.Market
                 if (!farm.Crops[i].Fodder && farm.Crops[i].SowSeasons[season] && farm.Crops[i].GrowthSeconds <= window) eligible.Add(i); // fodder is never sold to a shop
             var pool = new List<int>(eligible);
             var posted = new List<SupermarketOrder>();
-            for (int n = 0; n < def.PerDay && pool.Count > 0; n++)
+            int residents = def.PerResidents > 0 ? Town.TreasuryRules.Residents(sim) : 0;
+            int regular = def.PerResidents > 0 ? System.Math.Min(def.MaxPerDay, def.PerDay + residents / def.PerResidents) : def.PerDay;
+            for (int n = 0; n < regular && pool.Count > 0; n++)
             {
                 int pick = pool[(int)Rng.Below(Rng.Next(sim.State.Seed, RngStream.Orders, key++, day), (ulong)pool.Count)];
                 if (eligible.Count >= 2) pool.Remove(pick);
+                if (pool.Count == 0) pool.AddRange(eligible); // more orders than crops in season: a second round (ADR 0287)
                 CropDef crop = farm.Crops[pick];
                 long amount = Lots(BaseSowing(sim, crop), def.SowingsMin + (def.SowingsMax - def.SowingsMin) * U(), def.LotGrams);
                 posted.Add(New(sim, crop.OutputGood, amount, def.PremiumMin + (def.PremiumMax - def.PremiumMin) * U()));
@@ -151,7 +154,8 @@ namespace Sim.Core.Market
                 foreach (CropDef c in farm.Crops) field |= c.OutputGood == g.Good;
                 if (!field) greens.Add(g);
             }
-            for (int n = 0; n < def.GreensPerDay && greens.Count > 0; n++)
+            int greensToday = def.PerResidents > 0 ? System.Math.Min(def.GreensMax, def.GreensPerDay + residents / def.GreensPerResidents) : def.GreensPerDay;
+            for (int n = 0; n < greensToday && greens.Count > 0; n++)
             {
                 GardenCropDef g = greens[(int)Rng.Below(Rng.Next(sim.State.Seed, RngStream.Orders, key++, day), (ulong)greens.Count)];
                 long amount = Lots(g.HarvestGrams, def.GreenPickingsMin + (def.GreenPickingsMax - def.GreenPickingsMin) * U(), def.GreensLotGrams);

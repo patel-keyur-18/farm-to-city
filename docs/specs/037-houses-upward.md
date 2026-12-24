@@ -91,7 +91,7 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed` unless marked fi
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Where | A pucca building with the **Shop-house** layout on a Residential or Commercial acre that **fronts a road** (one of its tiles beside a district road, bazaar or lane tile); the build sheet says "needs a road in front" | |
+| Where | A pucca building with the **Shop-house** layout on a Residential or Commercial acre that **fronts a road** (one of its four sides a district road, a laid lane, the highway or the village centre, ADR 0289); the build sheet says "needs a road in front" | |
 | Floors | The shop on the ground floor; **2 flats** on the first floor (first-floor rent, §3.1) | |
 | The shop: yours | A vegetable stall, tea stall, sweet shop or kirana of yours moves in or is founded there (spec 017, 028): **no pitch rent** (your premises), its distance term is spec 017 §3.3's as for any shop, and the road front adds `roadFrontScore` to its additive score (a passing trade, the same for every road-front shop-house) | |
 | The shop: let | Let to a shopkeeper at `shopRent` × place × prices a season, in a 4-season lease with the cap and renewal card of a home. The tenant's trade is a seeded roll of kinds you don't run (tailor, mobile repair, cloth, footwear; never the kinds in `businesses.json`), so it never competes with your shops | 8,250 |
@@ -99,26 +99,27 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed` unless marked fi
 | Jobs | A let shop gives `shopJobs` town jobs (spec 036 §3.7) | 2 |
 | Empty | A shop not yet let rolls each close for a tenant (`shopTenantChance`) | 0.6 |
 | Floods | Hit the shop: your stock, or the tenant's repair taken off the next rent | |
-| Moving your shop | Moving a shop of yours between a pitch and a shop-house is a close-and-found (its books carry over as spec 016's) | |
+| Moving your shop | The same business moves to a shop-house (or back to a pitch): stars, books, stock, worker and record kept; the old building sold at the closing share; a third of the own-acre building for the fit-out (`shopFitOutShare`, also for founding there); shut for its build hours (ADR 0289) | 0.33 |
+| House tax | Three thirds of 2,40,000: two flats and the shop, the shop's bill paid by you (ADR 0289) | |
 
 ### 3.6 Farmland that pays (G5, G5b, US-325)
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| The vegetable basket | The town's vegetable buying (spec 014 §3.7, today radish 0.075 and spinach 0.075 kg a real day an adult) keeps its **total** (`basket.vegetablesKgPerRealDay` 0.15) but is split across **every vegetable in season** by its `vegShares` (shops.json); each gets demand at the market and a local price that rises with the town (ADR 0013) | 0.15 |
-| Supermarket orders | Regular orders a day = `orders.perDay` + residents ÷ `orders.perResidents`, at most `orders.maxPerDay`; greens = `greensPerDay` + residents ÷ `greensPerResidents`, at most `greensMax` (residents: spec 036's population); premium and lots unchanged (ADR 0055) | 4 + 1/100 ≤ 8; 1 + 1/250 ≤ 2 |
-| The evening round | At `eveningRoundHour` a vegetable stall open past it tops up each good that will run out before closing (sold since it opened ÷ hours open so far × hours left > stock): **from your store first** (the day's harvest, an internal sale at the market price), **then the market at the price of that hour** (the hourly clearing has already raised it when the town bought more than came in; no premium on top). It buys only for the hours left; Manual caps (US-268) count both rounds; the preorder (ADR 0176) is met by either round | 16:00 |
+| The vegetable basket | The town's vegetable buying (spec 014 §3.7, today radish 0.075 and spinach 0.075 kg a real day an adult) keeps its **total** (`basket.vegetablesKgPerRealDay` 0.15) but is split across **every vegetable in season** by its `vegShares` (shops.json); each gets demand at the market and a local price that rises with the town (ADR 0013) The vegetables are the green ones (`basket.vegetables`: radish, spinach, coriander, methi, amaranth, okra, green peas); in season means its field crop can be sown this season, garden greens all year; potato keeps its own row (ADR 0287) | 0.15 |
+| Supermarket orders | Regular orders a day = `orders.perDay` + residents ÷ `orders.perResidents`, at most `orders.maxPerDay`; greens = `greensPerDay` + residents ÷ `greensPerResidents`, at most `greensMax` (residents: spec 036's population); premium and lots unchanged (ADR 0055); once every crop in season has an order, a second round starts (ADR 0287) | 4 + 1/100 ≤ 8; 1 + 1/250 ≤ 2 |
+| The evening round | At `eveningRoundHour` a vegetable stall open past it tops up each good that will run out before closing (sold since it opened ÷ hours open so far × hours left > stock): **from your store first** (the day's harvest, an internal sale at the market price), **then the market at the price of that hour** (the hourly clearing has already raised it when the town bought more than came in; no premium on top). It buys only for the hours left; Manual caps (US-268) count both rounds; the preorder (ADR 0176) is met by either round It never fills past what you put out; a Manual cap limits what comes from you (ADR 0287) | 16:00 |
 | The evening's *Why?* | "Okra 46 a kg at 16:00 (38 at 6:00): the town wanted more than came in" | |
-| The milk round | A switch on the shed sheet (off by default): a hand (or you, if no hand is free) sells loose milk door to door from your herd's milk, after your tea stall and dairy take theirs and before the co-op, up to the town's milk (spec 014's basket: 0.25 L an adult equivalent a **real** day × 22.8 a game day, of the fed households, today bought from the co-op), at `milkRound.priceFactor` × the co-op's price; one hour of work a game day for each `milkRound.householdsPerHour` households served (rounded up); the rest goes to the co-op as today. Farm income (milk sales). The *Why?*: the litres, the price beside the co-op's, the hours | 1.30; 30 |
-| A field's land value *Why?* | Shows the field's crop income last season beside what the acre would be worth as a building plot (spec 024's value with the use change fee), so keeping a field is a visible choice | |
+| The milk round | A switch on the shed sheet (off by default): a hand (or you, if no hand is free) sells loose milk door to door from your herd's milk, after your tea stall and dairy take theirs and before the co-op, up to the town's milk (spec 014's basket: 0.25 L an adult equivalent a **real** day × 22.8 a game day, of the fed households, today bought from the co-op), at `milkRound.priceFactor` × the co-op's price; one hour of work a game day for each `milkRound.householdsPerHour` households served (rounded up); the rest goes to the co-op as today. Farm income (milk sales). The *Why?*: the litres, the price beside the co-op's, the hours. Households served are those the milk reaches; the hours come from the same daily work as the animals' (ADR 0287) | 1.30; 30 |
+| A field's land value *Why?* | Shows the field's crop income last season beside what the acre would be worth as a building plot (spec 024's value with the use change fee), so keeping a field is a visible choice. Crop income: the harvest at the trader's price on the day it is cut, less seed, fertiliser and spray, in the season it is cut; wages not taken off (ADR 0287) | |
 
 ### 3.7 The bungalow (G6, US-323)
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | The step | After the haveli, from the **Town**: a modern RCC two-storey house (a kothi) with a car porch, a lawn and a boundary wall, on the yard (spec 034's home ladder) | `founderHome.bungalow` |
-| A project | Like the haveli (ADR 0210): 14,000 bricks (1,12,000), 600 bags of cement (2,40,000), 20 timber, 2 m³ (24,000), 150 mason-days (1,50,000), **120 h**, at `construction.price` today; and **fittings** 3,75,000 (the RCC frame's steel, marble floors, sanitary and electrical; a coin cost in the project, `fittings`, bought from your town's hardware store if one is open, spec 038, else the trader); about **9,00,000** in all | |
-| What it gives | Store 5,000 kg, rest 1.00, garden beds 4, family room 16, Livability +8, useful life 200 seasons; book value the haveli's plus the project | |
+| A project | Like the haveli (ADR 0210): 14,000 bricks (1,12,000), 600 bags of cement (2,40,000), timber 2 m³ (24,000), 2,000 kg of steel (1,20,000), 150 mason-days (1,50,000), at `construction.price` today, and **fittings** 2,55,000 (marble floors, sanitary and electrical; `fittings`, cheaper by your open hardware store's margin); about **9,00,000** in all with your own masons, about 9,76,000 with the district's gang. **120 h** for one mason (40 h with three, 180 h with a gang). The materials come **direct from the district** when you pay (`direct`): the town trader's day is untouched (ADR 0291) | |
+| What it gives | Store 5,000 kg, rest 1.00, two garden beds (ADR 0292), family room 16, Livability +8, useful life 200 seasons; book value the haveli's plus the project | |
 | Rules kept | Taxed by its step, can burn and be insured, the books on the remainder, the family at home during the works (spec 034); bots build it with 10,00,000 spare | |
 | Home, not investment | The card and its *Why?*: "It earns nothing. 9,00,000 in pucca buildings of flats would let for about 43,000 a season." (9,00,000 ÷ 2,40,000 × 11,440) | |
 
@@ -142,10 +143,11 @@ At each close: the builders (upgrades, then buying) run where they run today, in
 | | `roadFrontScore` | Fixed | 0.10 | 0–0.20 | §3.5 |
 | `population.json` | `basket.vegetablesKgPerRealDay` | Fixed | 0.15 | | §3.6; replaces radish and spinach rows |
 | `market.json` `orders` | `perResidents`, `maxPerDay`, `greensPerResidents`, `greensMax` | int | 100; 8; 250; 2 | | §3.6 |
+| `town.json` `homes` | `shopFitOutShare` (a third of the own-acre building to fit a shop-house) | Fixed | 1/3 | | §3.5 |
 | `shops.json` | `eveningRoundHour` | int | 16 | 14–18 | §3.6 |
 | `livestock.json` | `milkRound` (`priceFactor`, `householdsPerHour`) | Fixed, int | 1.30; 30 | 1.1–1.5; 20–60 | §3.6; the litres are spec 014's basket |
 | `buildings.json` | `founderHome` `bungalow` | step | §3.7 | | era town, project `founder_bungalow` |
-| `township.json` `construction.kinds` | `founder_bungalow` (with `fittings` 3,75,000), `pucca_new`, `divide` (30,000 of materials and masons, 24 h) | | §3.3, §3.4, §3.7 | | |
+| `township.json` `construction.kinds` | `founder_bungalow` (with `fittings` 2,55,000 and `direct`: materials straight from the district, ADR 0291), `pucca_new`, `divide` (30,000 of materials and masons, 24 h) | | §3.3, §3.4, §3.7 | | |
 | strings | layouts, flats, floors, the terrace, the move out, shop-houses, the evening round, the milk round, the bungalow | | | | previewed first |
 
 **New or changed state** (save schema **30** in Sprint 41 for US-303, with spec 036's US-302 fields, a migration and a fixture `schema30-flats`; US-323 to US-325's fields join the schema current in Sprint 48, each hashed once used; every older schema loads):
@@ -170,8 +172,8 @@ At each close: the builders (upgrades, then buying) run where they run today, in
 | `BuildFamilyHouse` (changed) | parcel, kind (kutcha, pucca), layout | not yours; `WrongUse`; two already; pucca before the Township; `NotOffered` (land value, water, names it); `NotRoadFront`; cash short | the build |
 | `SetHouseLayout` | house, layout | not yours; not pucca; `HouseOccupied` (more than one household); `NotRoadFront` | the conversion build, the household moved out |
 | `LetShop`, `EndShopLease` | house | no shop-house; your shop there; already let | the shop offered for a tenant at the close; the lease ends at its close |
-| `MoveShop` | business, house or pitch | not a shop kind; the place taken | closed and founded there, books carried |
-| `SetMilkRound` | on/off | no herd | the switch |
+| `MoveShop` | business, house or pitch | not a shop kind; the place taken | the same business moves: books, stars, stock and worker kept; the old building sold at the closing share (ADR 0289) |
+| `SetMilkRound` | on/off | no shed | the switch |
 | `UpgradeHome` (changed) | step `bungalow` | before the Town; not haveli; cash short | spec 034's project |
 
 **Domain events:** `HouseLayoutSet` (house, layout), `HouseholdMovedOut` / `MovedBack` (household, where), `BuildersRaisedFloor` (house), `ShopLet` / `ShopLeaseEnded` (house, trade, rent), `StallEveningBuy` (business, good, kg, from store, from market), `MilkRoundSold` (litres, amount), `HomeUpgraded(bungalow)`. Consumers: the treasury (tax), the Chronicle ("The first flats are let"), the Codex ("Building up"), notifications, the books.
@@ -184,8 +186,8 @@ At each close: the builders (upgrades, then buying) run where they run today, in
 | Upgrade an occupied kutcha house | 1,80,000 | 4 homes in place of 1 | the family moves out for 48 h (to an empty home of yours at its rent, or to relatives with about 1,250 rent lost), Belonging −0.10 | none |
 | Build pucca new on your acre | 2,40,000, 72 h | 4 homes, no farmland lost | the acre's use must be residential | none |
 | Your shop or a let shop below | none, or no rent paid | road-front custom, or 8,250 a season and 2 jobs | a let shop never competes | let or move your shop |
-| The milk round | a hand's hour a day per 100 L | about 30% more for the milk the town drinks | milk sold in town is milk your dairy or tea stall doesn't get from you | off any time |
-| The bungalow | about 9,00,000, 120 h | rest 1.00, room 16, Livability +8 | tax by its step; nothing earned | none |
+| The milk round | a hand's hour a day for every 30 households your milk reaches | about 30% more for the milk the town drinks | milk sold in town is milk your dairy or tea stall doesn't get from you | off any time |
+| The bungalow | about 9,00,000, 120 h for one mason | rest 1.00, room 16, Livability +8 | tax by its step; nothing earned | none |
 
 ## 7. UI
 
@@ -287,7 +289,7 @@ Rendered in the realistic style (ADR 0180), previewed first, sizes checked again
 | --- | --- | --- | --- |
 | The pucca house with four flats | 1 (the realistic art draws one facing) | being built (shared) | `pucca_flats_s`: today's pucca house with a second door upstairs, an outside stair and washing on the terrace; 0.39 MB |
 | The shop-house | 4 | shutter open, shut; being built | a shutter shop below, a balcony above |
-| The bungalow | 4 | being built | a car porch, a lawn, a boundary wall |
+| The bungalow | 1 (the realistic art draws one facing) | being built | a car porch, a lawn, a boundary wall |
 | The milk round | 1 walk set | | a hand with a can on a bicycle, reusing the people's rig |
 
 About 14–18 new pictures. **Budget: 20 MB computed** of 4A's 120 MB (ADR 0230).

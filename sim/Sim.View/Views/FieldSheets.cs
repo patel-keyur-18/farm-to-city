@@ -111,6 +111,8 @@ namespace Sim.View.Views
                 vm.Lines.Add(new LineVm(ctx.Strings.Get("fodder.till"), ctx.Strings.Get("season." + Calendar.SeasonAt(crop.ReadyAt - 1, sim.Clock).ToString().ToLowerInvariant())));
                 vm.Lines.Add(new LineVm(ctx.Strings.Get("field.care"), ctx.Rating(sim.State.Farm.CareRatio), "care", tileId));
                 vm.Lines.Add(new LineVm(ctx.Strings.Get("field.water"), ctx.Rating(crop.WaterRate), "water", tileId));
+                LineVm stand = LandValueViews.AcreRow(ctx, tileId);
+                if (stand != null) vm.Lines.Add(stand);
                 AddPeopleRows(ctx, vm, Sim.Core.People.OrderTargetKind.Field, tileId);
                 vm.Actions.Add(ActionVm.Open("shed", ctx.Strings.Get("fodder.toShed"), new SheetRequest("Tile", LivestockRules.Defs(sim).Livestock.ShedTile)));
                 vm.Actions.Add(ActionVm.Checked(ctx, "clear", ctx.Strings.Get("action.clear"), null, ActionKind.Danger, at => new ClearField(at, tileId)));
@@ -147,6 +149,8 @@ namespace Sim.View.Views
                     vm.Actions.Add(ActionVm.Checked(ctx, "harvestSell", ctx.Strings.Get("action.harvestSell"), null, ActionKind.Secondary,
                         at => new Harvest(at, tileId, Overflow.SellRestToTrader)));
             }
+            LineVm worth = LandValueViews.AcreRow(ctx, tileId); // a cropped field too, so its Why? is always reachable (US-325)
+            if (worth != null) vm.Lines.Add(worth);
             if (orchard != null) OrchardSheet.AddRows(ctx, vm, orchard, vm.Title); // the crop between the rows under the orchard's title
             AddPeopleRows(ctx, vm, Sim.Core.People.OrderTargetKind.Field, tileId);
             if (orchard != null) OrchardSheet.AddActions(ctx, vm, orchard);

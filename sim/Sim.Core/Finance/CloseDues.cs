@@ -8,7 +8,7 @@ using Sim.Core.People;
 
 namespace Sim.Core.Finance
 {
-    public enum DueKind { Loan, Living, Hand, Warehouse, Water, School, Machine, HouseTax, ColdStore, Insurance, Contract }
+    public enum DueKind { Loan, Living, Hand, Warehouse, Water, School, Machine, HouseTax, ColdStore, Insurance, Contract, GeneralManager, Scholarship }
 
     /// <summary>One charge the next season close takes from the founder's cash (ADR 0101 §1).</summary>
     public sealed class CloseDue
@@ -99,6 +99,12 @@ namespace Sim.Core.Finance
                         Wage = wage + housing, Housing = housing, Advance = h.Hr.Advance,
                     });
                 }
+            Business.Holding boss = Business.HoldingRules.Of(sim);
+            if (boss != null) list.Add(new CloseDue { Key = "generalManager", Kind = DueKind.GeneralManager, Amount = System.Math.Max(boss.Wage, Business.HoldingRules.Asked(sim, boss.Skill)) });
+            if (sim.State.Citizens != null && Town.ScholarshipRules.Def(sim) != null)
+                foreach (Town.Scholarship x in sim.State.Citizens.Scholars) // the season that begins is paid at the close, but for those who come home then
+                    if (x.StudyLeft > 1 && sim.State.Citizens.Citizen(x.CitizenId)?.Living == true)
+                        list.Add(new CloseDue { Key = "scholar:" + x.CitizenId, Kind = DueKind.Scholarship, Id = x.CitizenId, Amount = Town.ScholarshipRules.Cost(sim) });
             long rent = GodownRules.NextCloseRent(sim, atClose);
             if (rent > 0) list.Add(new CloseDue { Key = "warehouse", Kind = DueKind.Warehouse, Amount = rent });
             long cold = ColdStoreRules.NextCloseRent(sim);

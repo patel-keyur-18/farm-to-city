@@ -509,6 +509,12 @@ namespace Sim.Core.People
         /// <summary>The school (spec 018; schema 15, none in an older town).</summary>
         public SchoolState School { get; internal set; } = new SchoolState();
 
+        /// <summary>Who you sponsor or sponsored (spec 043 §3.7, schema 39), in the order taken up.</summary>
+        public List<Town.Scholarship> Scholars { get; internal set; } = new List<Town.Scholarship>();
+
+        /// <summary>The graduates on this close's card (spec 043 §3.7).</summary>
+        public List<long> ScholarOffers { get; internal set; } = new List<long>();
+
         public Citizen Citizen(long id) { return Citizens.Find(c => c.Id == id); }
 
         /// <summary>
@@ -544,6 +550,8 @@ namespace Sim.Core.People
             c.Constructions = Constructions.ConvertAll(x => x.Clone());
             c.School = School.Clone();
             c.Family = Family?.Clone();
+            c.Scholars = Scholars.ConvertAll(x => x.Clone());
+            c.ScholarOffers = new List<long>(ScholarOffers);
             return c;
         }
 
@@ -569,6 +577,13 @@ namespace Sim.Core.People
                 h.WriteBool(Family != null);
                 Family?.WriteTo(h);
             }
+            if (h.Hashing ? Scholars.Count != 0 || ScholarOffers.Count != 0 : !(h is SaveWriter w39 && w39.Schema < SaveCodec.FarmlandSchema)) // schema 39; hashed once used
+            {
+                h.WriteInt(Scholars.Count);
+                foreach (Town.Scholarship x in Scholars) x.WriteTo(h);
+                h.WriteInt(ScholarOffers.Count);
+                foreach (long id in ScholarOffers) h.WriteLong(id);
+            }
         }
 
         internal static CitizensState ReadFrom(SaveReader r)
@@ -589,6 +604,13 @@ namespace Sim.Core.People
             s.OfferAt = r.ReadLong();
             if (r.Schema >= 15) s.School = SchoolState.ReadFrom(r); // schema 14: no school yet (spec 018 AC-10)
             if (r.Schema >= Farm.FounderState.FamilySchema && r.ReadBool()) s.Family = People.Household.ReadFrom(r);
+            if (r.Schema >= SaveCodec.FarmlandSchema)
+            {
+                n = r.ReadCount();
+                for (int i = 0; i < n; i++) s.Scholars.Add(Town.Scholarship.ReadFrom(r));
+                n = r.ReadCount();
+                for (int i = 0; i < n; i++) s.ScholarOffers.Add(r.ReadLong());
+            }
             return s;
         }
     }

@@ -210,7 +210,7 @@ namespace Sim.Core.Market
         /// Uses an input (spec 004 §3.4): stock first, then the shortfall bought at today's price (Dr
         /// <paramref name="account"/>, Cr Cash). The caller has checked <see cref="ShortfallCost"/> with CanAfford.
         /// </summary>
-        internal static void UseInput(Simulation sim, int good, long quantity, Account account, string reference)
+        internal static long UseInput(Simulation sim, int good, long quantity, Account account, string reference)
         {
             long fromStock = System.Math.Min(quantity, sim.State.Market.Stock[good]);
             long shortfall = quantity - fromStock;
@@ -224,6 +224,7 @@ namespace Sim.Core.Market
                 sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, shortfall > 0 ? "ledger.inputsBought" : "ledger.inputsUsed", reference, postings.ToArray());
             }
             if (shortfall > 0) sim.Emit(new InputsBought(sim.State.Clock.SimTime, sim.Config.Game.Market.Goods[good].Id, shortfall, cost));
+            return book + cost;
         }
 
         /// <summary>

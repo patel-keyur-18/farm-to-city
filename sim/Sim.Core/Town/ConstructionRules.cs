@@ -49,7 +49,10 @@ namespace Sim.Core.Town
         public Sim.Core.Business.FirmWhy FirmWhy { get; internal set; }
         public long FirmLeft { get; internal set; }
         public int Hours { get; internal set; }
-        public long Total { get { return Materials + MasonPay; } }
+        public long Total { get { return Materials + MasonPay + Fittings; } }
+
+        /// <summary>The kind's fittings at today's price, cheaper by your open hardware store's margin (ADR 0291).</summary>
+        public long Fittings { get; internal set; }
     }
 
     /// <summary>
@@ -163,7 +166,7 @@ namespace Sim.Core.Town
         {
             ConstructionDef d = Def(sim);
             BuildKindDef k = d.Kind(kindId);
-            var q = new BuildQuote { Kind = k, Units = units, Bricks = k.Bricks * units, Cement = k.Cement * units, Timber = k.Timber * units, Steel = k.Steel * units, MasonDays = k.MasonDays * units };
+            var q = new BuildQuote { FirmWhy = Sim.Core.Business.FirmWhy.NoFirm, Kind = k, Units = units, Bricks = k.Bricks * units, Cement = k.Cement * units, Timber = k.Timber * units, Steel = k.Steel * units, MasonDays = k.MasonDays * units };
             if (owner == BuildProject.Yours && sim.State.Businesses != null)
             {
                 q.KilnBricks = Math.Min(q.Bricks, KilnRules.Yards(sim)); // your own kiln's bricks first, at what they cost it (US-243)
@@ -182,6 +185,12 @@ namespace Sim.Core.Town
                 if (stored > 0) q.StoreCost = Sim.Core.Business.HardwareRules.Cost(sim, MarketRules.Indexed(sim, stored));
             }
             q.Materials = MarketRules.Indexed(sim, Value(d, 0, rest[0]) + Value(d, 1, rest[1]) + Value(d, 2, rest[2]) + Value(d, 3, rest[3])) + q.KilnCost + q.StoreCost;
+            if (k.Fittings > 0)
+            {
+                long full = MarketRules.Indexed(sim, k.Fittings * units);
+                q.Fittings = owner == BuildProject.Yours && sim.State.Businesses != null && Sim.Core.Business.HardwareRules.Working(sim) != null
+                    ? Sim.Core.Business.HardwareRules.Cost(sim, full) : full;
+            }
             if (firm && sim.State.Businesses != null)
             {
                 Sim.Core.Business.FirmOffer offer = Sim.Core.Business.FirmRules.Offer(sim, owner, q.MasonDays);
@@ -319,6 +328,8 @@ namespace Sim.Core.Town
                 for (int g = 0; g < Goods; g++) Add(p, g, q.Store[g]);
             }
             sim.Emit(new BuildStarted(sim.State.Clock.SimTime, p.Id, kindId, owner, tile));
+            if (Def(sim).Kind(kindId).Direct) // a big order: the rest comes straight from the district, so the town's day is left alone (ADR 0291)
+                for (int g = 0; g < Goods; g++) Add(p, g, Math.Max(0, Need(sim, p, g) - Got(p, g)));
             Draw(sim);
             return p;
         }

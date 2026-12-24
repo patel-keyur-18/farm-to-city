@@ -6,6 +6,7 @@ using Sim.Core.Land;
 using Sim.Core.Market;
 using Sim.Core.Maths;
 using Sim.Core.Time;
+using Sim.Core.Town;
 
 namespace Sim.Core.Commands
 {
@@ -61,13 +62,15 @@ namespace Sim.Core.Commands
             long id = farm.NextCropId++;
             string reference = "crop:" + id;
             Fixed age = Fixed.Zero;
-            if (Seed == SeedSource.Certified) Store.UseInput(sim, crop.SeedGood, seedGrams, Account.SeedsAndPlanting, reference);
+            long spent = 0;
+            if (Seed == SeedSource.Certified) spent = Store.UseInput(sim, crop.SeedGood, seedGrams, Account.SeedsAndPlanting, reference);
             else
             {
+                spent = MarketRules.Value(sim, crop.OutputGood, seedGrams, MarketRules.Floor(sim, crop.OutputGood)); // saved seed: what the trader would have paid for it
                 Store.Take(sim, crop.OutputGood, seedGrams);
                 age = farm.SavedSeedAge[c];
             }
-            if (fert.Good >= 0) Store.UseInput(sim, fert.Good, fertGrams, Account.FertiliserAndSpraying, reference);
+            if (fert.Good >= 0) spent += Store.UseInput(sim, fert.Good, fertGrams, Account.FertiliserAndSpraying, reference);
 
             long t = sim.State.Clock.SimTime;
             var sown = new Crop
@@ -79,6 +82,7 @@ namespace Sim.Core.Commands
             sown.JobId = sim.ScheduleJob(FarmSystem.CropJob, id, sown.ReadyAt).Id;
             sown.Repeats = PestRules.RepeatsAt(sim, TileId, c);
             if (!crop.Fodder) sown.PestJobId = sim.ScheduleJob(FarmSystem.PestJob, id, t + crop.GrowthSeconds / 2).Id;
+            if (LandValueRules.On(sim)) sown.Spent = spent; // for the field's takings (spec 037 §3.6)
             farm.Crops.Add(sown);
             Equipment.EquipmentRules.Sown(sim, sown); // the Tools factor of timely sowing under a machine (spec 013 §3.2)
             LandSystem.SetOccupied(sim, TileId, true);
@@ -115,6 +119,7 @@ namespace Sim.Core.Commands
                 if (part <= 0) return CommandResult.Reject(RejectReason.StoreFull);
                 Store.Add(sim, def.OutputGood, part, Overflow.StoreOnly, "crop:" + c.Id);
                 Livestock.LivestockSystem.AddStraw(sim, def, part);
+                Taken(sim, c, def.OutputGood, part);
                 c.TakenGrams += part;
                 Town.ContractRules.Harvested(sim, def.OutputGood, part);
                 sim.Emit(new CropHarvested(sim.State.Clock.SimTime, TileId, def.Id, part, c.Breakdown));
@@ -123,6 +128,7 @@ namespace Sim.Core.Commands
             RejectReason r = Store.Add(sim, def.OutputGood, grams, Overflow == Overflow.StorePart ? Overflow.StoreOnly : Overflow, "crop:" + c.Id);
             if (r != RejectReason.None) return CommandResult.Reject(r);
             Livestock.LivestockSystem.AddStraw(sim, def, grams); // wheat and rice give straw to the stack (spec 012 §3.8)
+            Taken(sim, c, def.OutputGood, grams);
             Town.ContractRules.Harvested(sim, def.OutputGood, grams); // the trader's offers read the season's harvest (spec 027 §3.7)
 
             // The harvest's saved seed is one cycle older than the seed it grew from (§3.9).
@@ -136,6 +142,12 @@ namespace Sim.Core.Commands
             sim.Emit(new CropHarvested(sim.State.Clock.SimTime, TileId, def.Id, grams, c.Breakdown));
             Progress.EraRules.OnHarvest(sim, TileId, c.Breakdown.Care);
             return CommandResult.Ok;
+        }
+
+        // The field's takings (spec 037 §3.6): the grams at the trader's price today, less the crop's cost with the first of them.
+        private void Taken(Simulation sim, Crop c, int good, long grams)
+        {
+            FieldIncome.Add(sim, TileId, MarketRules.Value(sim, good, grams, MarketRules.Floor(sim, good)) - (c.TakenGrams == 0 ? c.Spent : 0));
         }
     }
 
@@ -153,6 +165,7 @@ namespace Sim.Core.Commands
             FarmSystem.Accrue(sim);
             if (c.State == CropState.Growing) sim.CompleteJob(sim.State.Jobs.Find(c.JobId));
             if (c.PestJobId != 0) sim.CompleteJob(sim.State.Jobs.Find(c.PestJobId));
+            if (c.TakenGrams == 0 && c.Spent != 0) FieldIncome.Add(sim, TileId, -c.Spent); // cleared before a harvest: its cost is lost
             sim.State.Farm.Crops.Remove(c);
             LandSystem.SetOccupied(sim, TileId, false);
             FarmSystem.Refresh(sim);
@@ -181,7 +194,8 @@ namespace Sim.Core.Commands
             PestRiskDef p = sim.Config.Game.Farm.Pests;
             long dose = PestRules.Dose(sim, sim.Config.Game.Farm.Crops[c.Def]);
             if (!sim.State.Ledger.CanAfford(Store.ShortfallCost(sim, p.SprayGood, dose))) return CommandResult.Reject(RejectReason.InsufficientFunds);
-            Store.UseInput(sim, p.SprayGood, dose, Account.FertiliserAndSpraying, "crop:" + c.Id);
+            long spray = Store.UseInput(sim, p.SprayGood, dose, Account.FertiliserAndSpraying, "crop:" + c.Id);
+            if (LandValueRules.On(sim)) c.Spent += spray;
             c.Spray = c.PestChecked ? SprayState.AfterWarning : SprayState.BeforeCheck;
             return CommandResult.Ok;
         }

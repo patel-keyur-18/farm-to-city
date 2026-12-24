@@ -65,7 +65,7 @@ namespace Sim.View.Tests
             parcel.Zone = (int)Zone.Residential;
             Assert.That(FlatViews.Chooses(sim), Is.True);
             SheetVm vm = FlatViews.Build(ViewKit2.Context(sim), tile);
-            Assert.That(vm.Lines.Select(l => l.Label), Is.EqualTo(new[] { "Family house", "Pucca, four flats", "Pucca, one family" }));
+            Assert.That(vm.Lines.Select(l => l.Label), Is.EqualTo(new[] { "Family house", "Pucca, four flats", "Pucca, one family", "Pucca, shop-house" }));
             Assert.That(vm.Lines.All(l => l.Action != null), Is.True);
             U.AssertWhys(sim, vm);
             ViewContext ctx = ViewKit2.Context(sim);

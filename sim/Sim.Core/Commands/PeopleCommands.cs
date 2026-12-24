@@ -253,7 +253,7 @@ namespace Sim.Core.Commands
                 if (r != RejectReason.None) return CommandResult.Reject(r);
                 if (Business.BusinessBooks.CanSpend(sim, sim.State.Businesses.Find(a.Place)) < prepay) return CommandResult.Reject(RejectReason.InsufficientFunds);
             }
-            if (a.CitizenId != 0 && !HouseholdRules.WorksOutside(sim, sim.State.Citizens.Citizen(a.CitizenId))) return CommandResult.Reject(RejectReason.UnknownApplicant);
+            if (a.CitizenId != 0 && !HouseholdRules.WorksOutside(sim, sim.State.Citizens.Citizen(a.CitizenId)) && !Town.ScholarshipRules.CanTake(sim, sim.State.Citizens.Citizen(a.CitizenId), a.Place)) return CommandResult.Reject(RejectReason.UnknownApplicant);
             HiringRules.Offer(sim, a, Level, wage);
             return CommandResult.Ok;
         }

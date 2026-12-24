@@ -321,7 +321,7 @@ namespace Sim.Core.Business
 
             b.Status = BusinessStatus.Closed;
             CrewRules.Release(sim, b); // the crew goes home with it (spec 038 §3.1)
-            if (b.Pitch < 0) Land.LandSystem.SetOccupied(sim, b.TileId, false); // a pitch in the square is the village's
+            if (b.Pitch < 0 && b.House == 0) Land.LandSystem.SetOccupied(sim, b.TileId, false); // a pitch in the square is the village's, a shop-house's acre the house's
             if (sale == null)
             {
                 History.AlmanacRules.Loss(sim, History.AlmanacLoss.BusinessClosed, lost, t.Id); // the money put in that did not come back (spec 029 §3.4)

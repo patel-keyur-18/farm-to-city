@@ -183,16 +183,19 @@ namespace Sim.Core.Town
 
         public static BuildQuote DivideQuote(Simulation sim) { return ConstructionRules.Quote(sim, UpgradeDef.Divide, BuildProject.Yours, 1); }
 
-        /// <summary>Why a house can't take this layout, or None. The shop-house comes with US-324.</summary>
+        /// <summary>Why a house can't take this layout, or None.</summary>
         public static RejectReason CanSetLayout(Simulation sim, long buildingId, HouseLayout layout)
         {
             if (!UpgradeRules.On(sim) || Def(sim) == null) return RejectReason.NoTownship;
             Building b = sim.State.Land.Buildings.Find(y => y.Id == buildingId);
             if (b == null || !HouseRules.IsHouse(sim, b)) return RejectReason.UnknownBuilding;
             if (b.Builders) return RejectReason.NotOwned;
-            if (layout == HouseLayout.ShopHouse || !b.Pucca || b.Layout == layout || UpgradeRules.Underway(sim, b.Id) != null) return RejectReason.NotOffered;
+            if (!b.Pucca || b.Layout == layout || UpgradeRules.Underway(sim, b.Id) != null) return RejectReason.NotOffered;
+            if (layout == HouseLayout.ShopHouse && !ShopHouseRules.RoadFront(sim, b.TileId)) return RejectReason.NotRoadFront;
+            if (b.Layout == HouseLayout.ShopHouse && (b.ShopOffered || ShopHouseRules.IsLet(b) || ShopHouseRules.ShopOf(sim, b) != null)) return RejectReason.ShopThere;
             Parcel p = sim.State.Land.Parcels[sim.State.Land.Tiles[b.TileId].ParcelId];
             if (p.Locked) return p.LockReason;
+            if (layout != HouseLayout.ShopHouse && LandUseRules.On(sim) && LandUseRules.UseOf(sim, p.Id) == Zone.Commercial) return RejectReason.WrongUse; // as a new home there (spec 037 §3.5)
             int households = 0;
             foreach (Household x in sim.State.Citizens.Households) if (x.HomeId == b.Id) households++;
             return households > 1 ? RejectReason.HouseOccupied : RejectReason.None;

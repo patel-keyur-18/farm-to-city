@@ -25,7 +25,10 @@
   },
   "basket": {
     "realDaysPerGameDay": 22.8,
-    "kgPerRealDay": { "wheat": 0.20, "rice_milled": 0.20, "lentils": 0.05, "potato": 0.10, "radish": 0.075, "spinach": 0.075 }
+    "kgPerRealDay": { "wheat": 0.20, "rice_milled": 0.20, "lentils": 0.05, "potato": 0.10 },
+    "vegetablesKgPerRealDay": 0.15,
+    "vegetables": ["radish", "spinach", "coriander", "methi", "amaranth", "okra", "peas"],
+    "milkLitresPerRealDay": 0.25
   },
   "needs": {
     "survivalWeight": 0.40,

@@ -169,6 +169,7 @@ namespace Sim.Core.People
                 c.Job = CitizenJob.None;
                 c.HandId = 0;
                 c.Story.Add(new StoryLine(StoryKind.Left, t, 0));
+                Town.ScholarshipRules.FamilyLeft(sim, c);
             }
             s.Households.Remove(x);
         }

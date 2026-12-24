@@ -161,6 +161,7 @@ namespace Sim.Core
             if (state == null) throw new ArgumentNullException(nameof(state));
             var sim = new Simulation(config, state);
             sim.MendLostPasses();
+            Farm.HomeRules.Mend(sim); // a town saved while a home had four garden beds keeps the first two (ADR 0292)
             Town.RoadWayRules.Mend(sim); // the six roads' state, and the main road's clock for a town whose link road was built before schema 33 (spec 039 AC-12)
             Town.LandUseRules.Mend(sim); // a town past the Township before schema 30 gets its plan at the load (spec 036 §3.3)
             History.ChronicleRules.Begin(sim); // an older save: "The Chronicle begins" (spec 029 §3.1)

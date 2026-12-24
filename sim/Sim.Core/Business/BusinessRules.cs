@@ -77,7 +77,7 @@ namespace Sim.Core.Business
         }
 
         /// <summary>The building and equipment at today's prices; on a pitch, a shop's pitch building (spec 017 §3.1).</summary>
-        public static long Cost(Simulation sim, BusinessTypeDef t, int pitch = -1, int size = 0) { return t.Crew != null ? MarketRules.Indexed(sim, t.Crew.Sizes[size].BuildingValue) + MarketRules.Indexed(sim, t.Crew.Sizes[size].EquipmentValue) : MarketRules.Indexed(sim, ShopRules.BuildingValue(t, pitch)) + MarketRules.Indexed(sim, t.EquipmentValue); }
+        public static long Cost(Simulation sim, BusinessTypeDef t, int pitch = -1, int size = 0) { return t.Crew != null ? MarketRules.Indexed(sim, t.Crew.Sizes[size].BuildingValue) + MarketRules.Indexed(sim, t.Crew.Sizes[size].EquipmentValue) : ShopRules.BuildingCost(sim, t, pitch) + MarketRules.Indexed(sim, t.EquipmentValue); }
 
         public static long Wage(Simulation sim, BusinessTypeDef t) { return MarketRules.Indexed(sim, t.Wage); }
 
@@ -458,7 +458,7 @@ namespace Sim.Core.Business
 
         // ---- founding (§3.3) ----
 
-        internal static CommandResult Found(Simulation sim, string typeId, int tileId, long capital, bool runYourself, Financing financing = null, int pitch = -1, int size = 0, int animal = -1)
+        internal static CommandResult Found(Simulation sim, string typeId, int tileId, long capital, bool runYourself, Financing financing = null, int pitch = -1, int size = 0, int animal = -1, long house = 0)
         {
             BusinessDefs d = Defs(sim);
             int type = d == null ? -1 : d.IndexOfType(typeId);
@@ -473,7 +473,15 @@ namespace Sim.Core.Business
                     if (other.Type == type && other.Status != BusinessStatus.Closed) return CommandResult.Reject(RejectReason.AlreadyHaveOne); // you enlarge it instead
             RejectReason tooMany = ExitRules.Branch(sim, type, out Business first); // spec 028 §3.3: a second of a kind is a branch of the first, up to the most
             if (tooMany != RejectReason.None) return CommandResult.Reject(tooMany);
-            if (pitch >= 0)
+            if (house > 0)
+            {
+                // Your shop-house (spec 037 §3.5): your premises, on a home's acre, so no plot rules of its own.
+                if (pitch >= 0) return CommandResult.Reject(RejectReason.InvalidArgument);
+                RejectReason shop = Town.ShopHouseRules.CanHaveShop(sim, house, t);
+                if (shop != RejectReason.None) return CommandResult.Reject(shop);
+                tileId = sim.State.Land.Buildings.Find(x => x.Id == house).TileId;
+            }
+            else if (pitch >= 0)
             {
                 // A pitch in the square (spec 017 §3.4): shops only, one shop a pitch.
                 if (!t.IsShop || sim.Config.Game.Shops == null || pitch >= sim.Config.Game.Shops.Pitches) return CommandResult.Reject(RejectReason.InvalidArgument);
@@ -491,7 +499,7 @@ namespace Sim.Core.Business
             long ownPerDay = DefaultOwnPerDay(sim, t, tileId);
             if (t.IsDairyFarm && !DairyFarmRules.MilkAnimal(sim, animal)) return CommandResult.Reject(RejectReason.InvalidArgument);
             BusinessPlan plan = t.IsDairyFarm ? ToPlan(sim, DairyFarmRules.Projected(sim, t, runYourself, loan, size, animal)) // for the animals chosen
-                : Project(sim, t, runYourself, ownPerDay, t.Fee, loan, pitch, tileId, size);
+                : Project(sim, t, runYourself, ownPerDay, t.Fee, loan, house > 0 ? ShopRules.ShopHousePitch : pitch, tileId, size);
             int lender = -1;
             if (financing != null)
             {
@@ -511,7 +519,7 @@ namespace Sim.Core.Business
                 Ledger = new Ledger(), Stock = new long[goods], StockCost = new long[goods], Plan = plan, Day = now / Day,
                 Mix = t.Kind == ShopKind.Sweets ? ShopRules.DefaultMix(sim, t, tileId) : DefaultMix(sim, t), MadeToday = new long[goods],
                 BuyFromMarket = !t.IsKiln && t.ByRecipe || t.TakesMilk || t.Kind == ShopKind.Veg || t.Kind == ShopKind.Grocery || t.IsMeals, // the bakery buys atta your mill can't give; the dairy and the tea stall, neighbours' milk; the stall, the mandi's vegetables
-                Pitch = pitch, PutOut = t.IsShop ? ShopRules.DefaultPutOut(sim, t, tileId) : new long[goods], Stars = t.IsTuition ? t.Tuition.StartStars : sim.Config.Game.Shops?.StartStars ?? Fixed.FromRatio(5, 2),
+                Pitch = pitch, House = house, PutOut = t.IsShop ? ShopRules.DefaultPutOut(sim, t, tileId) : new long[goods], Stars = t.IsTuition ? t.Tuition.StartStars : sim.Config.Game.Shops?.StartStars ?? Fixed.FromRatio(5, 2),
             };
             string reference = "business:" + b.Id;
             sim.State.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.InvestmentInBusinesses, capital), new Posting(Account.Cash, -capital));
@@ -531,7 +539,7 @@ namespace Sim.Core.Business
             if (first != null) ExitRules.StartAs(b, first); // its settings start as the first one's, its books and its manager its own
             s.Businesses.Add(b);
             if (financing != null) b.LoanId = CreditSystem.Create(sim, lender, loan, financing.TermSeasons, b.Id).Id; // to the business, your guarantee (§3.8)
-            long building = MarketRules.Indexed(sim, t.Crew != null ? t.Crew.Sizes[size].BuildingValue : ShopRules.BuildingValue(t, pitch)), equipment = MarketRules.Indexed(sim, t.Crew != null ? t.Crew.Sizes[size].EquipmentValue : t.EquipmentValue);
+            long building = t.Crew != null ? MarketRules.Indexed(sim, t.Crew.Sizes[size].BuildingValue) : ShopRules.BuildingCost(sim, t, house > 0 ? ShopRules.ShopHousePitch : pitch), equipment = MarketRules.Indexed(sim, t.Crew != null ? t.Crew.Sizes[size].EquipmentValue : t.EquipmentValue);
             b.Ledger.Post(now, sim.Period, "ledger.businessBuilt", reference,
                 new Posting(Account.Buildings, building), new Posting(Account.Equipment, equipment), new Posting(Account.Cash, -building - equipment));
             if (t.IsDairyFarm)
@@ -541,7 +549,7 @@ namespace Sim.Core.Business
                 BuyAnimals(sim, b, b.Dairy.Sheds.Count * DairyFarmRules.ShedAnimalsCost(sim, t, animal));
             }
             ShopRules.PayRent(sim, b, sim.Period); // the first season's pitch rent, upfront
-            if (pitch < 0)
+            if (pitch < 0 && house == 0)
             {
                 LandSystem.SetOccupied(sim, tileId, true);
                 sim.State.People?.Orders.RemoveAll(o => o.Kind == OrderTargetKind.Field && o.Target == tileId);
@@ -554,6 +562,62 @@ namespace Sim.Core.Business
         private static void BuyAnimals(Simulation sim, Business b, long cost)
         {
             b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.animalsBought", "business:" + b.Id, new Posting(Account.Livestock, cost), new Posting(Account.Cash, -cost));
+        }
+
+        /// <summary>
+        /// Moves a shop of yours to a shop-house or a pitch as the same business (spec 037 §3.5, ADR 0289): its stars, books, stock, worker
+        /// and record go with it; the old building is sold off at a loss, the new fit-out paid (from its cash, then yours), and it is shut
+        /// while fitted.
+        /// </summary>
+        internal static CommandResult Move(Simulation sim, long businessId, long house, int pitch)
+        {
+            Business b = sim.State.Businesses?.Find(businessId);
+            if (b == null) return CommandResult.Reject(RejectReason.UnknownBusiness);
+            BusinessTypeDef t = TypeOf(sim, b);
+            if (b.Status != BusinessStatus.Open) return CommandResult.Reject(b.Status == BusinessStatus.Closed ? RejectReason.BusinessClosed : RejectReason.NotReady);
+            if (!t.IsShop) return CommandResult.Reject(RejectReason.InvalidArgument);
+            if (house > 0)
+            {
+                RejectReason shop = Town.ShopHouseRules.CanHaveShop(sim, house, t);
+                if (shop != RejectReason.None) return CommandResult.Reject(shop);
+            }
+            else if (sim.Config.Game.Shops == null || pitch < 0 || pitch >= sim.Config.Game.Shops.Pitches) return CommandResult.Reject(RejectReason.InvalidArgument);
+            else if (sim.State.Businesses.OnPitch(pitch) != null || sim.State.Shops?.OnPitch(pitch) != null) return CommandResult.Reject(RejectReason.PitchTaken);
+
+            long cost = ShopRules.BuildingCost(sim, t, house > 0 ? ShopRules.ShopHousePitch : pitch);
+            Ledger l = b.Ledger;
+            long now = sim.State.Clock.SimTime, shortfall = System.Math.Max(0, cost - System.Math.Max(0, l.Cash));
+            shortfall = (shortfall + Money.Coin - 1) / Money.Coin * Money.Coin;
+            if (!sim.State.Ledger.CanAfford(shortfall)) return CommandResult.Reject(RejectReason.InsufficientFunds);
+            string reference = "business:" + b.Id;
+            if (shortfall > 0)
+            {
+                sim.State.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.InvestmentInBusinesses, shortfall), new Posting(Account.Cash, -shortfall));
+                l.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.Cash, shortfall), new Posting(Account.OwnersCapital, -shortfall));
+            }
+            // The old building goes for what a closing shop's would, its share of the wear with it.
+            long building = l.Balance(Account.Buildings), equipment = l.Balance(Account.Equipment), worn = l.Balance(Account.AccumulatedDepreciation);
+            if (building > 0)
+            {
+                long wear = -worn * building / (building + equipment), book = building - wear, got = Money.RoundToCoin(Money.MulRate(book, Defs(sim).ClosingSaleShare));
+                var parts = new System.Collections.Generic.List<Posting> { new Posting(Account.Buildings, -building) };
+                if (got != 0) parts.Add(new Posting(Account.Cash, got));
+                if (wear != 0) parts.Add(new Posting(Account.AccumulatedDepreciation, wear));
+                if (book != got) parts.Add(new Posting(Account.LossOnAssetSales, book - got));
+                l.Post(now, sim.Period, "ledger.businessSold", reference, parts.ToArray());
+            }
+            if (cost > 0) l.Post(now, sim.Period, "ledger.businessBuilt", reference, new Posting(Account.Buildings, cost), new Posting(Account.Cash, -cost));
+
+            if (b.Pitch < 0 && b.House == 0) LandSystem.SetOccupied(sim, b.TileId, false);
+            bool newPitch = house <= 0 && b.Pitch < 0; // from a pitch to a pitch the season is already paid
+            b.House = house;
+            b.Pitch = house > 0 ? -1 : pitch;
+            if (newPitch) ShopRules.PayRent(sim, b, sim.Period);
+            b.TileId = house > 0 ? sim.State.Land.Buildings.Find(x => x.Id == house).TileId : sim.Config.Game.Shops.SquareTile;
+            b.Status = BusinessStatus.Building;
+            b.ReadyAt = now + t.BuildHours * Hour;
+            sim.ScheduleJob(Job, b.Id, b.ReadyAt);
+            return CommandResult.Ok;
         }
 
         public const string EnlargeJob = "business.enlarge";
@@ -685,7 +749,7 @@ namespace Sim.Core.Business
             long[] took = null;
             InvoiceRules.Hourly(sim); // spec 028 §3.1: invoices at their term's end are paid before the hour's work
             ExitRules.Hourly(sim); // spec 028 §3.3: a buyer whose day has come completes, before the hour's work
-            if (morning) ManagerRules.Morning(sim); // spec 028 §3.2: each manager sets his business first, before the stalls fill and the makers start
+            if (morning) { ManagerRules.Morning(sim); HoldingRules.Morning(sim); } // spec 028 §3.2: each manager sets his business first, before the stalls fill and the makers start
             if (sim.State.Shops != null) ShopRules.NewDay(sim, (sim.State.Clock.SimTime - Hour) / Day); // yesterday's stars, then today's counts
             if (morning)
             {
@@ -724,6 +788,7 @@ namespace Sim.Core.Business
             BusRules.Hourly(sim); // the bus company's day ends at its close
             TruckRules.Hourly(sim); // the truck company's day ends at its close, after every business's hour (your own loads came first)
             ShopRules.Hourly(sim); // the customers (spec 017 §3.8), after the businesses' hour
+            if (sim.State.Shops != null && MarketRules.HourOfDay(sim) == sim.Config.Game.Shops.EveningRoundHour) ShopRules.Evening(sim); // with the hour's customers gone (spec 037 §3.6)
         }
 
         /// <summary>Whether the business works in the hour of day <paramref name="hour"/>: open then and staffed (its worker not away on a course).</summary>
@@ -1391,6 +1456,7 @@ namespace Sim.Core.Business
                 long interest = Money.MulRate(BusinessBooks.Overdrawn(b), Defs(sim).OverdraftRate);
                 if (interest > 0) b.Ledger.Post(now, closing, "ledger.overdraftInterest", reference, new Posting(Account.Interest, interest), new Posting(Account.Overdraft, -interest));
                 KhataRules.AtClose(sim, b, closing); // spec 028 §3.10: what khata customers owe is collected, the never-paid written off as bad debt
+                HoldingRules.Rebate(sim, b, closing); // spec 043 §3.6: what buying together saved, before anyone takes a share
                 ManagerRules.PayShare(sim, b, closing); // spec 028 §3.2: a tenth of the profit to his manager, before the tax
                 Town.TaxRules.PayFee(sim, b); // spec 040 §3.6: the season's market fee reaches the town
                 Town.TaxRules.BillBusiness(sim, b, closing); // spec 022 §3.2: tax on the season's profit, from its own cash
@@ -1398,9 +1464,31 @@ namespace Sim.Core.Business
                 ManagerRules.Report(sim, b, closing); // and his report against the target, on the profit as the books show it
                 BusinessBooks.CloseSeason(sim, b, closing);
             }
+            HoldingRules.AtClose(sim, closing); // the general manager: his share of the group's profit, and its report
             ShopRules.CloseSeason(sim);
             TuitionRules.AtClose(sim); // spec 028 §3.5: a season of tuition adds its skill, then the new season's pupils are enrolled
             OwnerRules.AtClose(sim); // spec 028 §3.4: what a profitable business is offered now
+        }
+
+        /// <summary>The worker is let go (spec 015 §3.9): they keep the season's pay, with severance after their first season; you stop if it was you.</summary>
+        internal static void LetWorkerGo(Simulation sim, Business b)
+        {
+            People.Worker w = sim.State.People?.WorkerAt(b.Id);
+            long severance = 0;
+            if (w != null && w.SeasonsWorked > 0)
+            {
+                severance = System.Math.Min(Money.MulRate(w.Wage, sim.Config.Game.People.Hand.SeveranceShare), BusinessBooks.CanSpend(sim, b));
+                if (severance > 0 && BusinessBooks.Draw(sim, b, severance))
+                    b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.severance", "business:" + b.Id,
+                        new Posting(Account.HiredLabour, severance), new Posting(Account.Cash, -severance));
+            }
+            if (w != null)
+                HrRules.Repute(sim, w.SeasonsWorked == 0 ? sim.Config.Game.People.Reputation.ProbationLetGo : severance > 0 ? sim.Config.Game.People.Reputation.Severance : 0);
+            Farm.FarmSystem.Accrue(sim);
+            LoseWorker(sim, b);
+            b.Worker = WorkerKind.None;
+            Farm.FarmSystem.Refresh(sim); // your hours back on the farm
+            if (w != null) sim.Emit(new WorkerLeft(sim.State.Clock.SimTime, b.Id, w.Id, severance));
         }
 
         /// <summary>
@@ -1410,6 +1498,7 @@ namespace Sim.Core.Business
         internal static void PayUpfront(Simulation sim, long closing)
         {
             if (sim.State.Businesses == null) return;
+            HoldingRules.Renew(sim); // his new season's base from your own cash, or he goes
             foreach (Business b in sim.State.Businesses.Businesses)
             {
                 if (b.Status == BusinessStatus.Closed) continue;

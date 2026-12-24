@@ -1,6 +1,6 @@
 # 011. The trader's truck and supermarket orders
 
-- Status: Approved (owner, 2026-10-21). All gaps closed 2026-10-21; amended by spec 020 (ADR 0084): `orders.perDay` 4
+- Status: Approved (owner, 2026-10-21). All gaps closed 2026-10-21; amended by spec 020 (ADR 0084): `orders.perDay` 4; amended by ADR 0287 (orders grow with the town)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Land, farming and livestock (Storage and selling); Economy (Regional trader); Offline play (notifications)

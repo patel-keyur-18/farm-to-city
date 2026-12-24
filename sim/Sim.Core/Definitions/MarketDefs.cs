@@ -260,6 +260,12 @@ namespace Sim.Core.Definitions
         public Fixed PremiumMin { get; }
         public Fixed PremiumMax { get; }
         public int GreensPerDay { get; }
+
+        // Orders that grow with the town (spec 037 §3.6); 0 residents a step: they don't grow.
+        public int PerResidents { get; internal set; }
+        public int MaxPerDay { get; internal set; }
+        public int GreensPerResidents { get; internal set; }
+        public int GreensMax { get; internal set; }
         public Fixed GreenPickingsMin { get; }
         public Fixed GreenPickingsMax { get; }
         public long GreensLotGrams { get; }

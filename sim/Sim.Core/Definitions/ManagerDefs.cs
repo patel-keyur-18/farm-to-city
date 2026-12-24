@@ -19,6 +19,24 @@ namespace Sim.Core.Definitions
         public int StockDays { get; internal set; }
     }
 
+    /// <summary>A holding's numbers (<c>managers.json</c> <c>holding</c>): the span, his pay and what buying together saves.</summary>
+    public sealed class HoldingDef
+    {
+        /// <summary>The most businesses he covers, and the fewest for buying together to save anything.</summary>
+        public int Span { get; internal set; }
+        public int Minimum { get; internal set; }
+
+        /// <summary>His effect on the first, second, third and fourth business he covers, in the order they joined.</summary>
+        public IReadOnlyList<Fixed> Effect { get; internal set; }
+
+        /// <summary>Money (1/100 coin) a season at skill 50 and price index 1.00, and the share of the group's profit when positive.</summary>
+        public long BaseWage { get; internal set; }
+        public Fixed ProfitShare { get; internal set; }
+
+        /// <summary>What everything bought from outside comes back by, at 1 to 5 stars.</summary>
+        public IReadOnlyList<Fixed> Discount { get; internal set; }
+    }
+
     /// <summary>Managers (spec 028 §3.2, <c>content/managers.json</c>), from the Township's content, or null.</summary>
     public sealed class ManagersDef
     {
@@ -45,6 +63,9 @@ namespace Sim.Core.Definitions
         public Fixed MissedMood { get; internal set; }
 
         public IReadOnlyList<ManagerStyleDef> Styles { get; internal set; }
+
+        /// <summary>The general manager over a group of businesses (spec 043 §3.6, ADR 0294), or null.</summary>
+        public HoldingDef Holding { get; internal set; }
 
         public int StyleIndex(string id)
         {

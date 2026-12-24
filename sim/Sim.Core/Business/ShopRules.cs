@@ -18,6 +18,9 @@ namespace Sim.Core.Business
     public struct Attraction
     {
         public Fixed Price, Quality, Stars, Distance, Wait, Marketing, Khata, Total;
+
+        /// <summary>The road front of your shop-house (spec 037 §3.5).</summary>
+        public Fixed Front;
         public int Metres;
         public Fixed WaitMinutes;
     }
@@ -229,7 +232,7 @@ namespace Sim.Core.Business
         /// The attraction (§3.3): max(floor, 1 + wPrice × (1 − price ÷ reference) + wQuality × (quality − 1) + wStars × (stars − 2.5) ÷ 2.5
         /// − wDistance × metres ÷ 100 − wWait × wait ÷ 10 minutes).
         /// </summary>
-        public static Attraction Attract(Simulation sim, Fixed priceFactor, int quality, Fixed stars, int metres, Fixed waitMinutes, Fixed marketing = default(Fixed), Fixed khata = default(Fixed))
+        public static Attraction Attract(Simulation sim, Fixed priceFactor, int quality, Fixed stars, int metres, Fixed waitMinutes, Fixed marketing = default(Fixed), Fixed khata = default(Fixed), Fixed front = default(Fixed))
         {
             ShopDefs d = Defs(sim);
             var a = new Attraction
@@ -239,10 +242,10 @@ namespace Sim.Core.Business
                 Stars = d.WStars * (stars - NeutralStars) / NeutralStars,
                 Distance = -d.WDistance.MulRatio(metres, 100),
                 Wait = -d.WWait.MulRatio(1, 10) * waitMinutes,
-                Marketing = marketing, Khata = khata,
+                Marketing = marketing, Khata = khata, Front = front,
                 Metres = metres, WaitMinutes = waitMinutes,
             };
-            Fixed total = Fixed.One + a.Price + a.Quality + a.Stars + a.Distance + a.Wait + a.Marketing + a.Khata;
+            Fixed total = Fixed.One + a.Price + a.Quality + a.Stars + a.Distance + a.Wait + a.Marketing + a.Khata + a.Front;
             a.Total = total < d.AttractionFloor ? d.AttractionFloor : total;
             return a;
         }
@@ -250,15 +253,18 @@ namespace Sim.Core.Business
         /// <summary>Your shop's attraction to a group now: marketing lifts it for both groups, khata for your town's low-income regulars (§3.10).</summary>
         public static Attraction Attract(Simulation sim, Business b, ShopGroup g)
         {
-            return Attract(sim, b.PriceFactor, b.Quality, b.Stars, Metres(sim, g, b.TileId), WaitMinutes(b.LastArrivals, b.LastCapacity), b.MarketLift, g == ShopGroup.Town ? b.KhataLiftNow : Fixed.Zero);
+            return Attract(sim, b.PriceFactor, b.Quality, b.Stars, Metres(sim, g, b.TileId), WaitMinutes(b.LastArrivals, b.LastCapacity), b.MarketLift, g == ShopGroup.Town ? b.KhataLiftNow : Fixed.Zero, Front(sim, b));
         }
+
+        // A passing trade: every shop-house fronts a road, so your shop in one draws a little more (spec 037 §3.5).
+        private static Fixed Front(Simulation sim, Business b) { return b.House > 0 ? Town.FlatRules.Def(sim).RoadFrontScore : Fixed.Zero; }
 
         /// <summary>A shop's attraction to a household at a home tile, without khata's own lift (who its regulars are, §3.10).</summary>
         internal static Fixed AttractFrom(Simulation sim, Outlet o, int from)
         {
             ShopDefs d = Defs(sim);
             if (o.B != null)
-                return Attract(sim, o.B.PriceFactor, o.B.Quality, o.B.Stars, Between(sim, from, o.B.TileId < 0 ? d.SquareTile : o.B.TileId), WaitMinutes(o.B.LastArrivals, o.B.LastCapacity), o.B.MarketLift).Total;
+                return Attract(sim, o.B.PriceFactor, o.B.Quality, o.B.Stars, Between(sim, from, o.B.TileId < 0 ? d.SquareTile : o.B.TileId), WaitMinutes(o.B.LastArrivals, o.B.LastCapacity), o.B.MarketLift, default(Fixed), Front(sim, o.B)).Total;
             Rival r = o.R;
             int tile = r.Newcomer ? d.SquareTile : d.Rivals[r.Def].Tile < 0 ? d.SquareTile : d.Rivals[r.Def].Tile;
             int off = r.Newcomer ? (r.Pitch >= 0 ? 0 : d.CartMetres) : d.Rivals[r.Def].Tile < 0 ? d.Rivals[r.Def].Metres : 0;
@@ -782,6 +788,48 @@ namespace Sim.Core.Business
             }
             BusinessBooks.Sweep(sim, b);
             b.StockedDay = sim.State.Clock.SimTime / Day;
+            if (t.Kind == ShopKind.Veg && Defs(sim).EveningRoundHour > 0) b.Round = StallRound.After(sim, b);
+        }
+
+        /// <summary>
+        /// The evening round (spec 037 §3.6): a vegetable stall still open tops up each good that will run out before it shuts (sold since it
+        /// opened ÷ hours open × hours left), from your store or businesses first, then the market at this hour's price; never past what you
+        /// put out, and a Manual cap counts both rounds.
+        /// </summary>
+        internal static void Evening(Simulation sim)
+        {
+            ShopDefs d = Defs(sim);
+            int hour = MarketRules.HourOfDay(sim);
+            long now = sim.State.Clock.SimTime;
+            var took = new long[sim.Config.Game.Market.Goods.Count];
+            foreach (Business b in sim.State.Businesses.Businesses)
+            {
+                BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
+                int left = System.Math.Min(b.CloseHour, d.CloseHour) - hour, open = hour - d.OpenHour;
+                if (b.Status != BusinessStatus.Open || t.Kind != ShopKind.Veg || b.Round == null || b.StockedDay != now / Day
+                    || left <= 0 || open <= 0 || !BusinessRules.Staffed(sim, b) || Town.EventRules.Shut(sim, b)) continue;
+                foreach (int g in t.Goods)
+                {
+                    long sold = b.Round.Filled[g] - b.Stock[g];
+                    if (sold <= 0) continue;
+                    long need = System.Math.Min(sold * left / open, b.PutOut[g]) - b.Stock[g];
+                    if (need <= 0) continue;
+                    bool produce = VegShare(sim, g) > Fixed.Zero;
+                    long fromStore = produce ? FromStore(sim, b, g, need) : FromYours(sim, b, g, need, took);
+                    Fixed price = produce ? MarketRules.Uncut(sim, sim.State.Market.Price[g], g) : MarketRules.Ceiling(sim, g);
+                    long had = b.Stock[g];
+                    if (need > fromStore && b.BuyFromMarket) FromMarket(sim, b, g, need - fromStore, price);
+                    long bought = b.Stock[g] - had;
+                    if (fromStore + bought == 0) continue;
+                    b.Round.Sold[g] = sold;
+                    b.Round.Had[g] = had - fromStore;
+                    b.Round.FromStore[g] += fromStore;
+                    b.Round.FromMarket[g] += bought;
+                    b.Round.Price[g] = price;
+                    sim.Emit(new Events.StallEveningBuy(now, b.Id, sim.Config.Game.Market.Goods[g].Id, fromStore, bought, price));
+                }
+                BusinessBooks.Sweep(sim, b);
+            }
         }
 
         /// <summary>What your kirana puts out of a good a day, and your restaurant used of it: a mill keeps that back from the wholesaler (spec 038 §3.3).</summary>
@@ -1057,6 +1105,15 @@ namespace Sim.Core.Business
         public static long DefaultMilk(Simulation sim, BusinessTypeDef t, int tile) { return ExpectedPerDay(sim, ShopKind.Chai, -1, tile) * t.CupMilkMl; }
 
         /// <summary>The building on its site: on a pitch, the type's pitch building when it has one (the vegetable stall's handcart).</summary>
+        /// <summary>A plan's or a cost's pitch for a shop in your shop-house (never a business's own <c>Pitch</c>, which is −1 there).</summary>
+        public const int ShopHousePitch = -2;
+
+        /// <summary>The building a shop pays for where it opens, at today's prices: a third of the own-acre building in your shop-house (ADR 0289).</summary>
+        public static long BuildingCost(Simulation sim, BusinessTypeDef t, int pitch)
+        {
+            return pitch == ShopHousePitch ? Money.MulRate(MarketRules.Indexed(sim, t.BuildingValue), Town.FlatRules.Def(sim).ShopFitOutShare) : MarketRules.Indexed(sim, BuildingValue(t, pitch));
+        }
+
         public static long BuildingValue(BusinessTypeDef t, int pitch) { return pitch >= 0 && t.PitchBuildingValue >= 0 ? t.PitchBuildingValue : t.BuildingValue; }
 
         public static int BuildingLife(BusinessTypeDef t, int pitch) { return pitch >= 0 && t.PitchBuildingValue >= 0 ? t.PitchBuildingLifeSeasons : t.BuildingLifeSeasons; }
@@ -1111,7 +1168,7 @@ namespace Sim.Core.Business
                 }
                 else inputs += MarketRules.Value(sim, good, q, MarketRules.Floor(sim, good));
             }
-            long building = MarketRules.Indexed(sim, BuildingValue(t, pitch)), equipment = MarketRules.Indexed(sim, t.EquipmentValue);
+            long building = BuildingCost(sim, t, pitch), equipment = MarketRules.Indexed(sim, t.EquipmentValue);
             long repairs = Money.MulRate(equipment, t.RepairsShare);
             long depreciation = building / BuildingLife(t, pitch) + equipment / t.EquipmentLifeSeasons;
             long wage = runYourself ? 0 : BusinessRules.Wage(sim, t);

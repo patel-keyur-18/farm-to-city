@@ -15,10 +15,16 @@ namespace Sim.Core.People
         /// <summary>The district's doctor, when he lives in town.</summary>
         public int Doctor;
 
+        /// <summary>The district's nurses you trained (spec 043 §3.7).</summary>
+        public int Nurses;
+
+        /// <summary>Your let shop-house shops' jobs (spec 037 §3.5).</summary>
+        public int Shops;
+
         /// <summary>Adults of working age, less the family members set to stay at home.</summary>
         public int Force;
 
-        public int Jobs { get { return Hands + Business + Fields + Doctor; } }
+        public int Jobs { get { return Hands + Business + Fields + Doctor + Nurses + Shops; } }
 
         /// <summary>Whole per cent, rounded down; 100 when nobody is of working age.</summary>
         public int Percent { get { return Force <= 0 ? 100 : (int)((long)Jobs * 100 / Force); } }
@@ -40,6 +46,7 @@ namespace Sim.Core.People
             if (d != null) doctor = d.Id;
             foreach (Household x in s.Households) Add(sim, x, doctor, ref c);
             if (s.Family != null) Add(sim, s.Family, doctor, ref c);
+            c.Shops = Sim.Core.Town.ShopHouseRules.Jobs(sim);
             return c;
         }
 
@@ -52,8 +59,10 @@ namespace Sim.Core.People
                 if (HouseholdRules.IsChild(sim, m) || HouseholdRules.IsElder(sim, m) || SchoolRules.IsPupil(sim, m)) continue;
                 bool inFamily = sim.State.Citizens.InFamily(m);
                 if (inFamily && m.FamilyWork == FamilyWork.Home) continue; // at home: not in the labour force
+                if (Sim.Core.Town.ScholarshipRules.Studying(sim, m)) continue; // away: not a resident
                 c.Force++;
-                if (m.Job == CitizenJob.Hand) c.Hands++;
+                if (Sim.Core.Town.ScholarshipRules.IsNurse(sim, m)) c.Nurses++;
+                else if (m.Job == CitizenJob.Hand) c.Hands++;
                 else if (m.Job == CitizenJob.Business) c.Business++;
                 else if (inFamily && m.FamilyWork == FamilyWork.Fields) c.Fields++;
                 else if (m.Id == doctor) c.Doctor++;

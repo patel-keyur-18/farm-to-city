@@ -1,0 +1,27 @@
+{
+  "cost": 12000,
+  "offers": 2,
+  "age": 18,
+  "bondSeasons": 8,
+  "unfilledCloses": 2,
+  "trainedSkill": 50,
+  "teacher": {
+    "seasons": 3,
+    "tuitionGain": 2,
+    "familyPay": 30000
+  },
+  "nurse": {
+    "seasons": 3,
+    "capacity": 100,
+    "wage": 30000
+  },
+  "engineer": {
+    "seasons": 4,
+    "wageBoost": 0.4,
+    "masonDaysBoost": 0.1
+  },
+  "doctor": {
+    "seasons": 6,
+    "shareBoost": 0.1
+  }
+}

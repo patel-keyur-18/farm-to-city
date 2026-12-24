@@ -94,7 +94,7 @@ namespace Sim.View.Views
             // The dairy co-op (spec 012, ADR 0061).
             { "milkPrice", MilkPrice }, { "milkToday", MilkToday }, { "shedCost", ShedCost }, { "animalMilk", AnimalMilk }, { "animalFed", AnimalFed },
             { "animalHealth", AnimalHealth }, { "animalMoney", AnimalMoney }, { "animalSell", AnimalSell }, { "animalBuy", AnimalBuy }, { "heiferKeep", HeiferKeep }, { "heiferRaise", HeiferRaise }, { "silagePit", SilagePit }, { "shedLimit", ShedLimit }, { "chaffCutter", ChaffCutter }, { "heiferGrowing", HeiferGrowing }, { "heiferWorth", HeiferWorth }, { "greenFodder", GreenFodder },
-            { "feedStock", FeedStock }, { "animalWork", AnimalWork }, { "fodderCut", FodderCut },
+            { "feedStock", FeedStock }, { "animalWork", AnimalWork }, { "milkRound", MilkRound }, { ShopHouseRows.RentWhy, ShopHouseRows.Why }, { ShopHouseRows.LetWhy, ShopHouseRows.Choice }, { "fodderCut", FodderCut },
             // Your people (spec 014 §7).
             { "townHappiness", TownHappiness }, { "employment", Employment }, { "household.income", HouseholdIncome }, { "household.budget", HouseholdBudget },
             { "household.savings", HouseholdSavings }, { "household.rent", HouseholdRent }, { "household.lease", HouseholdRent }, { "household.happiness", HouseholdHappiness }, { "household.home", HouseholdHome },
@@ -106,7 +106,7 @@ namespace Sim.View.Views
             { "businessWorth", BusinessWorthWhy }, { "businessHolds", BusinessHoldsWhy }, { "businessSale", BusinessSaleWhy }, { "businessBranch", BusinessBranchWhy }, // spec 028 §3.3
             { "supervisor", SupervisorWhy }, { "supervisorPays", SupervisorPaysWhy }, { "accident", AccidentWhy }, { "conflict", ConflictWhy }, { "association", AssociationWhy }, // spec 028 §3.9
             { "benefit", BenefitWhy }, { "loyalty", LoyaltyWhy }, { "night", NightWhy }, { "investorOffer", InvestorOfferWhy }, { "partnerOffer", PartnerOfferWhy }, { "dealBuyout", DealBuyoutWhy }, { "ownerRow", OwnerRowWhy }, { "ownerPaid", OwnerPaidWhy }, { "outsideLimit", OutsideLimitWhy }, { "shareBack", ShareBackWhy }, { "dealOffer", DealOfferWhy }, // spec 028 §3.4
-            { "managerWage", ManagerWage }, { "managerStyle", ManagerStyle }, { "managerApplicant", ManagerApplicant }, { "managerMiss", ManagerMiss }, { "managerTarget", ManagerGoal }, { "managerRaise", ManagerRaise }, // spec 028 §3.2
+            { ScholarSheet.Why, ScholarWhy }, { ScholarSheet.MarksWhy, ScholarMarks }, { ScholarSheet.SubjectWhy, ScholarSubjectWhy }, { ScholarSheet.PostWhy, ScholarPost }, { "holdingWage", HoldingWage }, { "holdingSave", HoldingSave }, { "holdingTarget", HoldingTarget }, { "holdingReport", HoldingReport }, { "holdingApplicant", HoldingApplicant }, { "managerWage", ManagerWage }, { "managerStyle", ManagerStyle }, { "managerApplicant", ManagerApplicant }, { "managerMiss", ManagerMiss }, { "managerTarget", ManagerGoal }, { "managerRaise", ManagerRaise }, // spec 028 §3.2
             { "invoiceTerms", InvoiceTerms }, { "invoiceOwed", InvoiceOwed }, { "invoiceLine", InvoiceLineWhy }, { "invoiceStop", InvoiceStop }, // spec 028 §3.1
             { "planCost", (c, i) => PlanLine(c, i, "cost") }, { "planFees", (c, i) => PlanLine(c, i, "fees") }, { "planSales", (c, i) => PlanLine(c, i, "sales") },
             { "planWheat", (c, i) => PlanLine(c, i, "wheat") }, { "planPower", (c, i) => PlanLine(c, i, "power") }, { "planRepairs", (c, i) => PlanLine(c, i, "repairs") },
@@ -160,6 +160,29 @@ namespace Sim.View.Views
             long pct = ((factor - Fixed.One) * Fixed.FromInt(100)).RoundToLong();
             if (pct == 0) return ctx.Strings.Get("why.same");
             return ctx.Strings.Get(pct > 0 ? "why.more" : "why.less", "n", ctx.Fmt.Integer(System.Math.Abs(pct)));
+        }
+
+        /// <summary>The milk round (spec 037 §3.6): the town's loose milk, what went door to door, the price beside the co-op's and the homes' hours.</summary>
+        private static WhyVm MilkRound(ViewContext ctx, long id)
+        {
+            Simulation sim = ctx.Sim;
+            Sim.Core.Livestock.LivestockState st = sim.State.Livestock;
+            var ld = Sim.Core.Livestock.LivestockRules.Defs(sim).Livestock;
+            var p = sim.Config.Game.Population;
+            bool sold = st.MilkRound && st.RoundMl > 0;
+            string factor = ctx.Fmt.Decimal1(ld.MilkRoundPriceFactor), per = ctx.Fmt.Integer(ld.MilkRoundHouseholdsPerHour);
+            long demand = (p.MilkLitresPerRealDay * p.RealDaysPerGameDay * Sim.Core.People.HouseholdRules.Eaters(sim)).MulRatio(1000, 1).RoundToLong();
+            WhyVm vm = New(ctx, "why.milkRound.title", sold ? ctx.Fmt.Coins(st.RoundAmount) : ctx.Strings.Get(st.MilkRound ? "shed.roundOn" : "shed.roundOff"));
+            Text(vm, ctx, "why.milkRound.demand", "milk", ctx.Fmt.Litres(demand));
+            if (!sold)
+            {
+                Text(vm, ctx, "why.milkRound.rule", "factor", factor, "homes", per);
+                return vm;
+            }
+            Text(vm, ctx, "why.milkRound.sold", "milk", ctx.Fmt.Litres(st.RoundMl));
+            Text(vm, ctx, "why.milkRound.money", "factor", factor, "amount", ctx.Fmt.Coins(st.RoundAmount), "coop", ctx.Fmt.Coins(st.RoundAmount - st.RoundExtra), "extra", ctx.Fmt.Coins(st.RoundExtra));
+            Text(vm, ctx, "why.milkRound.homes", "homes", ctx.Fmt.Integer(st.RoundHouseholds), "per", per);
+            return vm;
         }
 
         private static WhyVm New(ViewContext ctx, string titleKey, string value, params string[] args)

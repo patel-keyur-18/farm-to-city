@@ -16,9 +16,11 @@ namespace Sim.View.Views
         {
             t = BusinessRules.Defs(ctx.Sim).Types[(int)(id / 4 % 1000)];
             self = id % 2 == 1;
-            int size = (int)(id / 4 / 1000 % 1000), animal = (int)(id / 4 / 1_000_000) - 1;
+            int size = (int)(id / 4 / 1000 % 1000), animal = (int)(id / 4 / 1_000_000 % 10) - 1;
+            long house = id / 4 / 10_000_000;
             if (t.IsDairyFarm) return DairyFarmRules.Projected(ctx.Sim, t, self, BusinessWords.LoanFor(ctx.Sim, t, id % 4 >= 2), size, animal);
-            return BusinessRules.Projected(ctx.Sim, t, self, BusinessRules.DefaultOwnPerDay(ctx.Sim, t), t.Fee, BusinessWords.LoanFor(ctx.Sim, t, id % 4 >= 2), null, -1, -1, size);
+            int tile = house > 0 ? ctx.Sim.State.Land.Buildings.Find(x => x.Id == house)?.TileId ?? -1 : -1;
+            return BusinessRules.Projected(ctx.Sim, t, self, BusinessRules.DefaultOwnPerDay(ctx.Sim, t, tile), t.Fee, BusinessWords.LoanFor(ctx.Sim, t, id % 4 >= 2), null, house > 0 ? ShopRules.ShopHousePitch : -1, tile, size);
         }
 
         private static WhyVm BusinessArea(ViewContext ctx, long id)

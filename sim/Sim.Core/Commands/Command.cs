@@ -523,6 +523,24 @@ namespace Sim.Core.Commands
         RoadNotBuilt,
         /// <summary>The highway junction needs the main road paved (spec 040 §3.5).</summary>
         MainRoadNotPaved,
+        /// <summary>A shop-house needs an acre that fronts a road (spec 037 §3.5).</summary>
+        NotRoadFront,
+        /// <summary>The shop-house's shop is yours, let or offered (spec 037 §3.5).</summary>
+        ShopThere,
+
+        /// <summary>The general manager and his group (spec 043 §3.6).</summary>
+        NoGeneralManager,
+        HasGeneralManager,
+        HoldingFull,
+        CannotJoinHolding,
+        AlreadyInHolding,
+
+        // Spec 043 §3.7 (scholarships, US-322)
+        /// <summary>That graduate isn't on the card, or has no scholarship.</summary>
+        NoScholarship,
+
+        /// <summary>The subject needs its business, and nobody else on the way to that post.</summary>
+        SubjectUnavailable,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

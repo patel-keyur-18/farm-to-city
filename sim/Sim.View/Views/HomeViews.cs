@@ -1,3 +1,5 @@
+using Sim.Core.Finance;
+using Sim.Core.Maths;
 using Sim.Core;
 using Sim.Core.Commands;
 using Sim.Core.Definitions;
@@ -39,10 +41,25 @@ namespace Sim.View.Views
             ConstructionDef d = ConstructionRules.Def(sim);
             BuildKindDef k = d?.Kind(step.Project);
             if (k == null) return 0;
-            return MarketRules.Indexed(sim, ConstructionRules.Value(d, 0, k.Bricks) + ConstructionRules.Value(d, 1, k.Cement) + ConstructionRules.Value(d, 2, k.Timber) + ConstructionRules.Value(d, 3, k.Steel) + k.MasonDays * d.MasonDay);
+            return MarketRules.Indexed(sim, ConstructionRules.Value(d, 0, k.Bricks) + ConstructionRules.Value(d, 1, k.Cement) + ConstructionRules.Value(d, 2, k.Timber) + ConstructionRules.Value(d, 3, k.Steel) + k.MasonDays * d.MasonDay + k.Fittings);
         }
 
         private static int ProjectHours(Simulation sim, HomeStepDef step) { return ConstructionRules.Def(sim)?.Kind(step.Project)?.Hours ?? 0; }
+
+        /// <summary>
+        /// " It earns nothing…": what the same money would let for as pucca buildings of four flats on the home's acre, to the nearest thousand coins
+        /// (spec 037 §3.7, at today's prices, ADR 0291). Empty before there are flats.
+        /// </summary>
+        internal static string EarnsNothing(ViewContext ctx, string key, long cost)
+        {
+            Simulation sim = ctx.Sim;
+            Sim.Core.Land.Building hut = HomeRules.Hut(sim);
+            if (hut == null || FlatRules.Def(sim) == null || ConstructionRules.Def(sim)?.Kind(UpgradeDef.New) == null) return "";
+            long one = ConstructionRules.Quote(sim, UpgradeDef.New, BuildProject.Yours, 1, firm: false).Total;
+            long flats = 2 * (FlatRules.Rent(sim, hut.TileId, 1) + FlatRules.Rent(sim, hut.TileId, 3));
+            long thousand = 1000 * Money.Coin, rent = (Money.MulRate(flats, Fixed.FromInt((int)(cost / thousand)) / Fixed.FromInt((int)(one / thousand))) + thousand / 2) / thousand * thousand;
+            return " " + ctx.Strings.Get(key, "rent", ctx.Fmt.Coins(rent));
+        }
 
         internal static void Lines(ViewContext ctx, SheetVm vm)
         {
@@ -71,7 +88,7 @@ namespace Sim.View.Views
                 BuildProject p = HomeRules.Project(sim);
                 value = p == null ? s.Get("home.paid") : p.Working ? s.Get("home.masons") : s.Get("home.waiting");
             }
-            else value = next.IsProject ? s.Get("home.projectValue", "cost", ctx.Fmt.Coins(cost), "hours", ctx.Fmt.Integer(hours))
+            else value = next.IsProject && ConstructionRules.Def(sim)?.Kind(next.Project)?.Direct != true ? s.Get("home.projectValue", "cost", ctx.Fmt.Coins(cost), "hours", ctx.Fmt.Integer(hours))
                 : s.Get("home.costValue", "cost", ctx.Fmt.Coins(cost), "hours", ctx.Fmt.Integer(hours));
 
             string nextNote = Numbers(ctx, next);
@@ -143,6 +160,7 @@ namespace Sim.View.Views
                 {
                     Row(vm, ctx, "home.why.materials", ctx.Fmt.Coins(q.Build.Materials));
                     Row(vm, ctx, "home.why.masons", ctx.Fmt.Coins(q.Build.MasonPay));
+                    if (q.Build.Fittings > 0) Row(vm, ctx, "build.cardFittings", ctx.Fmt.Coins(q.Build.Fittings));
                 }
                 else
                 {
@@ -152,7 +170,12 @@ namespace Sim.View.Views
                 Row(vm, ctx, "home.why.cost", ctx.Fmt.Coins(q.Cost));
                 vm.Value = ctx.Fmt.Coins(q.Cost);
                 Row(vm, ctx, "home.why.hours", ctx.Fmt.Integer(q.Hours));
-                Text(vm, ctx, step.IsProject ? "home.why.project" : "home.why.paidStep");
+                if (step.IsProject && q.Build.Kind.Direct)
+                {
+                    Text(vm, ctx, "home.why.direct", "home", s.Get("home.short." + HomeRules.StepIndex(sim)));
+                    vm.Rows.Add(new WhyRowVm(HomeView.EarnsNothing(ctx, "home.earnsNothing", q.Cost).TrimStart(), null));
+                }
+                else Text(vm, ctx, step.IsProject ? "home.why.project" : "home.why.paidStep");
             }
             vm.Footnote = s.Get("home.why.lesson");
             return vm;

@@ -103,13 +103,14 @@ namespace Sim.View.Views
         internal static void MarkSet(ViewContext ctx, SheetVm vm, Business b)
         {
             Worker m = ManagerRules.Of(ctx.Sim, b.Id);
-            if (m == null) return;
+            Holding group = HoldingRules.Share(ctx.Sim, b) > Fixed.Zero ? HoldingRules.Of(ctx.Sim) : null; // your general manager sets it too
+            if (m == null && group == null) return;
             foreach (LineVm l in vm.Lines)
             {
                 string k = l.WhyKey;
                 if (k != "shopPrice" && k != "shopQuality" && k != "shopPutOut" && k != "businessFee") continue;
                 l.Action = null;
-                l.Note = ctx.Strings.Get("manager.setBy", "name", ManagerWords.Name(ctx, m));
+                l.Note = ctx.Strings.Get("manager.setBy", "name", m != null ? ManagerWords.Name(ctx, m) : PeopleWords.Name(ctx, group.Name));
                 l.NoteTone = Tone.Plain;
             }
         }
@@ -176,7 +177,7 @@ namespace Sim.View.Views
             return vm;
         }
 
-        private static string ChanceWord(ViewContext ctx, Fixed p)
+        internal static string ChanceWord(ViewContext ctx, Fixed p)
         {
             string key = p >= Fixed.One ? "board.sure" : p >= Fixed.Parse("0.9") ? "board.veryLikely" : p >= Fixed.Parse("0.75") ? "board.likely" : "board.maybe";
             return ctx.Strings.Get(key);

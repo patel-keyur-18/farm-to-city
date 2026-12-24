@@ -103,7 +103,7 @@ namespace Sim.View.Views
         }
 
         /// <summary>Where a stall is: its pitch, or the acre it stands on.</summary>
-        public static string StallPlace(ViewContext ctx, Sim.Core.Business.Business b) { return b.Pitch >= 0 ? ShopWords.Pitch(ctx, b.Pitch) : Field(ctx, b.TileId); }
+        public static string StallPlace(ViewContext ctx, Sim.Core.Business.Business b) { return b.House > 0 ? TownWords.Home(ctx, b.House) : b.Pitch >= 0 ? ShopWords.Pitch(ctx, b.Pitch) : Field(ctx, b.TileId); }
 
         /// <summary>"For your vegetable stall", with its place when you have more than one open (spec 030 §3.6).</summary>
         public static string ForStall(ViewContext ctx, Sim.Core.Business.Business b)

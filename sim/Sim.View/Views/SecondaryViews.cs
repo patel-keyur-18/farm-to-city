@@ -140,6 +140,7 @@ namespace Sim.View.Views
             long day = HouseholdRules.OutsideDayPay(sim), literate = day + Money.MulRate(day, SchoolRules.Def(sim).LiteratePremium), secondary = literate + Money.MulRate(literate, d.OutsideBoost);
             vm.Lines.Add(Row(ctx, "secondary.dayPay", s.Get("secondary.dayPayValue", "with", ctx.Fmt.Coins(secondary), "reading", ctx.Fmt.Coins(literate)), Pay));
             vm.Lines.Add(Row(ctx, "secondary.land", Plan(ctx, "secondary.landValue"), Land));
+            ScholarSheet.AddStudents(ctx, vm); // spec 043 §3.7: above the roll, which is long
             if (enrolled.Count > 0) vm.Lines.Add(LineVm.Header(s.Get("secondary.hdrNow")));
             foreach (Citizen c in enrolled)
                 vm.Lines.Add(new LineVm(TownWords.Name(ctx, c), null, Why, Pupil + c.Id) { Icon = TownWords.Portrait(ctx, c), Note = PupilNote(ctx, c), Opens = new SheetRequest("Citizen", c.Id) });

@@ -245,7 +245,7 @@ namespace Sim.Content
             string p = root + ".orders";
             JObject x = Object(o["orders"], p);
             OnlyFields(x, p, "perDay", "sowingsMin", "sowingsMax", "lotKg", "premiumMin", "premiumMax", "greensPerDay",
-                "greenPickingsMin", "greenPickingsMax", "greensLotKg");
+                "greenPickingsMin", "greenPickingsMax", "greensLotKg", "perResidents", "maxPerDay", "greensPerResidents", "greensMax");
             int perDay = Int(Required(x, p, "perDay"), p + ".perDay");
             Range(perDay, 0, 4, p + ".perDay");
             Fixed sMin = Bounded(x, p, "sowingsMin", "0.01", "10"), sMax = Bounded(x, p, "sowingsMax", "0.01", "10");
@@ -258,7 +258,15 @@ namespace Sim.Content
             Fixed gMin = Bounded(x, p, "greenPickingsMin", "0.01", "20"), gMax = Bounded(x, p, "greenPickingsMax", "0.01", "20");
             if (gMin > gMax) throw new ContentException(p + ".greenPickingsMax", "must be at least greenPickingsMin");
             Fixed gLot = Bounded(x, p, "greensLotKg", "0.001", "100");
-            return new OrderDef(perDay, sMin, sMax, lot.MulRatio(1000, 1).RoundToLong(), pMin, pMax, greens, gMin, gMax, gLot.MulRatio(1000, 1).RoundToLong());
+            var orders = new OrderDef(perDay, sMin, sMax, lot.MulRatio(1000, 1).RoundToLong(), pMin, pMax, greens, gMin, gMax, gLot.MulRatio(1000, 1).RoundToLong());
+            if (x["perResidents"] != null)
+            {
+                orders.PerResidents = BoundedInt(x, p, "perResidents", 1, 100000);
+                orders.MaxPerDay = BoundedInt(x, p, "maxPerDay", perDay, 20);
+                orders.GreensPerResidents = BoundedInt(x, p, "greensPerResidents", 1, 100000);
+                orders.GreensMax = BoundedInt(x, p, "greensMax", greens, 10);
+            }
+            return orders;
         }
 
         private static int IndexOfGood(List<GoodDef> goods, string id, string path)

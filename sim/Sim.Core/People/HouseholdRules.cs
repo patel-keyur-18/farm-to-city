@@ -22,7 +22,7 @@ namespace Sim.Core.People
         /// <summary>An adult of working age with no job in town: works outside as a day labourer (§3.6).</summary>
         public static bool WorksOutside(Simulation sim, Citizen c)
         {
-            return c.Living && !sim.State.Citizens.InFamily(c) && c.Job != CitizenJob.Hand && c.Job != CitizenJob.Business && c.Job != CitizenJob.Retired && !IsChild(sim, c) && !IsElder(sim, c);
+            return c.Living && !sim.State.Citizens.InFamily(c) && c.Job != CitizenJob.Hand && c.Job != CitizenJob.Business && c.Job != CitizenJob.Retired && !IsChild(sim, c) && !IsElder(sim, c) && !Town.ScholarshipRules.Bound(sim, c);
         }
 
         /// <summary>Adult equivalents (§3.5): adult 1.0, child 0.6, elder 0.8.</summary>
@@ -33,6 +33,7 @@ namespace Sim.Core.People
             foreach (long id in x.Members)
             {
                 Citizen c = sim.State.Citizens.Citizen(id);
+                if (Town.ScholarshipRules.Studying(sim, c)) continue; // away: you pay their keep (spec 043 §3.7)
                 ae += IsChild(sim, c) ? p.ChildEquivalent : IsElder(sim, c) ? p.ElderEquivalent : Fixed.One;
             }
             return ae;
@@ -99,13 +100,16 @@ namespace Sim.Core.People
                     if (h == null || h.Contract != ContractState.Active) continue; // unpaid: nothing this season
                     income += hut ? h.Wage - Money.MulRate(h.Wage, p.RemitShare) : h.Wage;
                 }
+                else if (c.Job == CitizenJob.Business && c.Employer == HiringRules.HoldingPlace)
+                    income += sim.State.Businesses?.Holding?.Wage ?? 0; // your general manager (spec 043 §3.6)
                 else if (c.Job == CitizenJob.Business)
                 {
                     Business.Business b = sim.State.Businesses?.Find(c.Employer);
                     if (b != null) // spec 016 §3.6; a crew member earns a post's wage (spec 038 §3.1)
                         income += b.Crewed != null && b.Crewed.Members.Contains(c.Id) ? Business.CrewRules.PostWage(sim, Business.BusinessRules.TypeOf(sim, b))
-                            : Business.BusinessRules.Wage(sim, Business.BusinessRules.TypeOf(sim, b));
+                            : Town.ScholarshipRules.ScholarPay(sim, c, b) is long trained && trained > 0 ? trained : Business.BusinessRules.Wage(sim, Business.BusinessRules.TypeOf(sim, b));
                 }
+                else if (Town.ScholarshipRules.IsNurse(sim, c)) income += Town.ScholarshipRules.NurseWage(sim); // the district's nurse (spec 043 §3.7)
                 else if (WorksOutside(sim, c)) outside += SchoolRules.WithPremium(sim, c, OutsideSeasonPay(sim)); // literate: 10% more (spec 018 §3.2)
             }
             return income + outside;
@@ -228,6 +232,7 @@ namespace Sim.Core.People
             foreach (Household x in s.Households) HouseRules.CollectRent(sim, x); // first, for the season that ended (§3.12)
             Town.CohortRules.EnsureJoined(sim); // a Township reached before the old village could join (an older save)
             Town.LandValueRules.Read(sim); // spec 024 §3.9: land value is read once, before this season's leases renew
+            Town.ShopHouseRules.Close(sim); // your let shops with the homes' rents (spec 037 §3.8): at this season's place
             Town.LandLeaseRules.Close(sim); // leases end or pay their rent upfront (spec 024 §3.6)
             Town.LandUseRules.Close(sim); // estate plots you lease end or pay the district (spec 036 §3.5)
             Town.BuildToSellRules.Close(sim); // a family waiting buys a house you built to sell, before the builders act (spec 038 §3.5)
@@ -299,9 +304,35 @@ namespace Sim.Core.People
             PopulationDefs p = sim.Config.Game.Population;
             Fixed kg = Fixed.Zero;
             foreach (BasketItem b in p.Basket) if (b.Good == good) kg = b.KgPerRealDay;
+            if (kg == Fixed.Zero) kg = VegetableKg(sim, good);
             if (kg == Fixed.Zero) return 0;
             Fixed eaters = eatersKnown ?? Eaters(sim);
             return (kg * p.RealDaysPerGameDay * eaters).MulRatio(1000, 1).RoundToLong();
+        }
+
+        /// <summary>A green vegetable's part of a person's vegetables a real day: the total, split over those in season by the stall's shares (spec 037 §3.6, ADR 0287).</summary>
+        private static Fixed VegetableKg(Simulation sim, int good)
+        {
+            PopulationDefs p = sim.Config.Game.Population;
+            if (sim.Config.Game.Shops == null || !Contains(p.Vegetables, good) || !InSeason(sim, good)) return Fixed.Zero;
+            Fixed sum = Fixed.Zero;
+            foreach (int g in p.Vegetables) if (InSeason(sim, g)) sum += Business.ShopRules.VegShare(sim, g);
+            return sum == Fixed.Zero ? Fixed.Zero : p.VegetablesKgPerRealDay * Business.ShopRules.VegShare(sim, good) / sum;
+        }
+
+        private static bool Contains(System.Collections.Generic.IReadOnlyList<int> list, int good)
+        {
+            foreach (int g in list) if (g == good) return true;
+            return false;
+        }
+
+        /// <summary>A vegetable is in season while its field crop can be sown; a garden green is in season all year.</summary>
+        private static bool InSeason(Simulation sim, int good)
+        {
+            foreach (GardenCropDef g in sim.Config.Game.Farm.GardenCrops) if (g.Good == good) return true;
+            int season = (int)Time.Calendar.SeasonAt(sim.State.Clock.SimTime, sim.Clock);
+            foreach (CropDef c in sim.Config.Game.Farm.Crops) if (c.OutputGood == good && c.SowSeasons[season]) return true;
+            return false;
         }
 
         /// <summary>The town's adult equivalents who are fed: each household's, by how much of its food is met.</summary>

@@ -149,6 +149,10 @@ namespace Sim.Core.Definitions
         /// <summary>The chaff cutter: its price (money, × PriceIndex) and the share of the green fodder and straw need it saves.</summary>
         public long ChaffCutterCost { get; set; }
         public Fixed ChaffCutterSaving { get; set; }
+
+        // The milk round (spec 037 §3.6): the price over the co-op's, and the households one hour serves (0: no round).
+        public Fixed MilkRoundPriceFactor { get; set; }
+        public int MilkRoundHouseholdsPerHour { get; set; }
     }
 
     /// <summary>Spec 012's content: the shared rules, the animals, and where the shed and the feeds are.</summary>

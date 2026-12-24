@@ -51,7 +51,7 @@ namespace Sim.Core.People
         /// Whether a family house may go on this tile (§3.4, §3.13): from the Hamlet, on an owned farm acre with nothing growing and fewer
         /// than <c>perAcre</c> houses, or on a free place in the labour quarters.
         /// </summary>
-        public static RejectReason Place(Simulation sim, int tileId)
+        public static RejectReason Place(Simulation sim, int tileId, bool shopHouse = false)
         {
             if (sim.State.Citizens == null || tileId < 0 || tileId >= sim.State.Land.Tiles.Count) return RejectReason.UnknownTile;
             if (!Unlocked(sim)) return RejectReason.EraLocked;
@@ -66,7 +66,8 @@ namespace Sim.Core.People
                 return RejectReason.TileOccupied;
             if (Town.LandUseRules.On(sim))
             {
-                if (sim.State.Land.Parcels[tile.ParcelId].Zone != (int)Town.Zone.Residential) return RejectReason.WrongUse; // homes go on residential land (spec 036 §3.2)
+                int zone = sim.State.Land.Parcels[tile.ParcelId].Zone;
+                if (zone != (int)Town.Zone.Residential && !(shopHouse && zone == (int)Town.Zone.Commercial)) return RejectReason.WrongUse; // homes go on residential land, a shop-house on commercial too (spec 036 §3.2, 037 §3.5)
                 if (Town.LandUseRules.TouchesIndustry(sim, tileId)) return RejectReason.BufferTouches;
             }
             return HousesOn(sim, tileId) >= sim.Config.Game.Population.HousesPerAcre ? RejectReason.NoRoom : RejectReason.None;

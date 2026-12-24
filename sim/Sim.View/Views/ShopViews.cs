@@ -252,12 +252,31 @@ namespace Sim.View.Views
                 {
                     if (b.PutOut[g] <= 0 && b.Stock[g] <= 0) continue;
                     vm.Lines.Add(new LineVm(s.Get(sim.Config.Game.Market.Goods[g].NameKey), s.Get("shop.outValue", "kg", ctx.Fmt.Kg(b.Stock[g]), "of", ctx.Fmt.Kg(b.PutOut[g])), "shopPutOut",
-                        BusinessWords.GoodId(b.Id, g)) { Icon = sim.Config.Game.Market.Goods[g].Id });
+                        BusinessWords.GoodId(b.Id, g)) { Icon = sim.Config.Game.Market.Goods[g].Id, Note = EveningNote(ctx, b, g) });
                 }
             }
             GrowthSheet.AddToday(ctx, vm, b, t); // spec 028 §3.10: marketing and khata, a line each
             if (t.Kind != ShopKind.Grocery && (Fee(sim) > Fixed.Zero || b.FeeHeld > 0))
                 vm.Lines.Add(new LineVm(s.Get("shop.fee"), ctx.Fmt.Coins(b.FeeHeld), "shopFee", b.Id) { Icon = "coin", Note = s.Get("shop.feeNote") });
+        }
+
+        // Grams that read as at least 0.1 kg: less than this would say "+0.0 kg".
+        private const long Shown = 50;
+
+        /// <summary>Whether the good was topped up this evening (spec 037 §3.6): the round is today's and brought some.</summary>
+        internal static bool ToppedUp(Simulation sim, Business b, int g)
+        {
+            return b.Round != null && b.StockedDay == sim.State.Clock.SimTime / 86_400 && b.Round.FromStore[g] + b.Round.FromMarket[g] >= Shown;
+        }
+
+        // "Topped up at 16:00: +10 kg (5 kg from your store, 5 kg from the mandi)"; your products say your businesses and bought in.
+        private static string EveningNote(ViewContext ctx, Business b, int g)
+        {
+            Simulation sim = ctx.Sim;
+            if (!ToppedUp(sim, b, g)) return null;
+            long mine = b.Round.FromStore[g], bought = b.Round.FromMarket[g];
+            string key = (mine >= Shown && bought >= Shown ? "shop.eveningBoth" : mine >= Shown ? "shop.eveningStore" : "shop.eveningMarket") + (ShopRules.VegShare(sim, g) > Fixed.Zero ? "" : "Yours");
+            return ctx.Strings.Get(key, "h", ctx.Fmt.Integer(ShopRules.Defs(sim).EveningRoundHour), "kg", ctx.Fmt.Kg(mine + bought), "store", ctx.Fmt.Kg(mine), "market", ctx.Fmt.Kg(bought));
         }
 
         /// <summary>The market fee in force, or zero before the town has a treasury.</summary>
@@ -307,7 +326,7 @@ namespace Sim.View.Views
             foreach (Business x in sim.State.Businesses.Businesses)
             {
                 if (x.Status != BusinessStatus.Open || BusinessRules.TypeOf(sim, x).Kind != t.Kind) continue;
-                string name = x == b ? s.Get("shop.you") : s.Get("shop.yourOther", "name", x.Pitch >= 0 ? ShopWords.Pitch(ctx, x.Pitch) : s.Get("shop.yourAcre"));
+                string name = x == b ? s.Get("shop.you") : s.Get("shop.yourOther", "name", ShopMoveSheet.Where(ctx, x)); // its pitch, shop-house or your acre
                 vm.Lines.Add(new LineVm(name, ctx.Fmt.Percent(Share(x.CustomersToday, all + lost)), "shopShare", ShopWords.ShareId(x))
                     { Icon = t.Id, Note = ShopWords.Terms(ctx, t.Kind, x.PriceFactor, x.Quality, x.Stars, ShopRules.WaitMinutes(x.LastArrivals, x.LastCapacity)) });
                 if (x == b) GrowthSheet.AddCustomers(ctx, vm, b, t); // its own parts of the score: marketing, khata

@@ -68,6 +68,13 @@ namespace Sim.Core.Definitions
         public Fixed RealDaysPerGameDay { get; internal set; }
         public IReadOnlyList<BasketItem> Basket { get; internal set; }
 
+        // The green vegetables (spec 037 §3.6, ADR 0287): one amount, split across those in season by the stall's shares.
+        public Fixed VegetablesKgPerRealDay { get; internal set; }
+        public IReadOnlyList<int> Vegetables { get; internal set; }
+
+        /// <summary>Loose milk an adult equivalent drinks a real day: what the milk round can sell.</summary>
+        public Fixed MilkLitresPerRealDay { get; internal set; }
+
         // Needs and happiness (§3.8).
         public Fixed SurvivalWeight { get; internal set; }
         public Fixed SecurityWeight { get; internal set; }

@@ -184,7 +184,7 @@ namespace Sim.Core.Business
         }
 
         /// <summary>What a style sets on each kind of business (gap 5): shops their price and quality, the mill its fee, the makers days of inputs ahead; a kiln nothing.</summary>
-        private static void SetByStyle(Simulation sim, Business b, ManagerStyleDef style)
+        internal static void SetByStyle(Simulation sim, Business b, ManagerStyleDef style)
         {
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
             if (t.IsShop)

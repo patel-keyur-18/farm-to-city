@@ -46,12 +46,19 @@ namespace Sim.View.Views
                     Row(vm, ctx, "why.householdIncome.wage", Money(ctx, h.Wage), "name", TownWords.Name(ctx, c));
                     if (hut) Row(vm, ctx, "why.householdIncome.remit", "−" + Money(ctx, Sim.Core.Finance.Money.MulRate(h.Wage, sim.Config.Game.Population.RemitShare)));
                 }
+                else if (c.Job == CitizenJob.Business && c.Employer == HiringRules.HoldingPlace && sim.State.Businesses?.Holding is Sim.Core.Business.Holding boss)
+                    Row(vm, ctx, "why.householdIncome.general", Money(ctx, boss.Wage), "name", TownWords.Name(ctx, c));
                 else if (c.Job == CitizenJob.Business && sim.State.Businesses?.Find(c.Employer) is Sim.Core.Business.Business b)
                 {
                     Sim.Core.Definitions.BusinessTypeDef t = Sim.Core.Business.BusinessRules.TypeOf(sim, b);
-                    Row(vm, ctx, "why.householdIncome.business", Money(ctx, Sim.Core.Business.BusinessRules.Wage(sim, t)), "name", TownWords.Name(ctx, c),
+                    long topUp = Sim.Core.Town.ScholarshipRules.TopUp(sim, c, b);
+                    long trained = Sim.Core.Town.ScholarshipRules.ScholarPay(sim, c, b) - topUp;
+                    Row(vm, ctx, "why.householdIncome.business", Money(ctx, trained > 0 ? trained : Sim.Core.Business.BusinessRules.Wage(sim, t)), "name", TownWords.Name(ctx, c),
                         "business", BusinessWords.InSentence(ctx, t));
+                    if (topUp > 0) Row(vm, ctx, "why.householdIncome.topUp", Money(ctx, topUp), "name", TownWords.Name(ctx, c));
                 }
+                else if (Sim.Core.Town.ScholarshipRules.IsNurse(sim, c))
+                    Row(vm, ctx, "why.householdIncome.nurse", Money(ctx, Sim.Core.Town.ScholarshipRules.NurseWage(sim)), "name", TownWords.Name(ctx, c));
                 else if (HouseholdRules.WorksOutside(sim, c))
                     Row(vm, ctx, c.Literate && SchoolRules.On(sim) ? "why.householdIncome.outsideLiterate" : "why.householdIncome.outside",
                         Money(ctx, SchoolRules.WithPremium(sim, c, HouseholdRules.OutsideSeasonPay(sim))), "name", TownWords.Name(ctx, c));
@@ -167,8 +174,10 @@ namespace Sim.View.Views
                 Sim.Core.Business.Business b = sim.State.Businesses?.Find(c.Employer);
                 Worker w = b == null ? null : sim.State.People.Workers.Find(x => x.CitizenId == c.Id && x.Place == b.Id);
                 if (w != null) Row(vm, ctx, "why.citizenJob.wage", Money(ctx, w.Wage));
+                else if (c.Employer == HiringRules.HoldingPlace && sim.State.Businesses?.Holding is Sim.Core.Business.Holding head) Row(vm, ctx, "why.citizenJob.wage", Money(ctx, head.Wage));
                 Text(vm, ctx, "why.citizenJob.business");
             }
+            else if (Sim.Core.Town.ScholarshipRules.Of(sim, c.Id) != null) Text(vm, ctx, "why.citizenJob.scholar");
             else if (HouseholdRules.WorksOutside(sim, c))
             {
                 Row(vm, ctx, "why.citizenJob.outside", Money(ctx, SchoolRules.WithPremium(sim, c, HouseholdRules.OutsideDayPay(sim))));

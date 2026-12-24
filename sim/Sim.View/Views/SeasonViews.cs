@@ -339,6 +339,12 @@ namespace Sim.View.Views
                     case DueKind.Contract:
                         Owe(new SeasonLineVm { Key = due.Key, Label = s.Get("season.due.contract"), Icon = "scroll", Amount = due.Amount, WhyText = s.Get("season.due.contract.why") }, s.Get("season.short.contract"));
                         break;
+                    case DueKind.GeneralManager:
+                        Owe(new SeasonLineVm { Key = due.Key, Label = s.Get("season.due.generalManager"), Icon = "scroll", Amount = due.Amount, WhyText = s.Get("season.due.generalManager.why") }, s.Get("season.short.generalManager"));
+                        break;
+                    case DueKind.Scholarship:
+                        Owe(new SeasonLineVm { Key = due.Key, Label = s.Get("season.due.scholarship", "name", TownWords.Name(ctx, ctx.Sim.State.Citizens.Citizen(due.Id))), Icon = "school", Amount = due.Amount, WhyText = s.Get("season.due.scholarship.why") }, s.Get("season.short.scholarship"));
+                        break;
                     case DueKind.Insurance:
                         Owe(new SeasonLineVm { Key = due.Key, Label = s.Get("season.due.insurance"), Icon = "shield", Amount = due.Amount, WhyText = s.Get("season.due.insurance.why") }, s.Get("season.short.insurance"));
                         break;

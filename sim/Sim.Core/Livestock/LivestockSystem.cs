@@ -283,7 +283,11 @@ namespace Sim.Core.Livestock
             if (animals.Count == 0)
             {
                 ResetCare(s);
-                if (household) Business.BusinessRules.MilkIn(sim, new long[defs.Animals.Count]); // no herd: your dairy still buys neighbours' milk
+                if (household)
+                {
+                    Business.BusinessRules.MilkIn(sim, new long[defs.Animals.Count]); // no herd: your dairy still buys neighbours' milk
+                    MilkRound(sim, new long[defs.Animals.Count]); // and the round has nothing to carry: no litres, no hours
+                }
                 return;
             }
             FarmSystem.Accrue(sim);
@@ -300,13 +304,15 @@ namespace Sim.Core.Livestock
 
             // The household's milk (§3.5): buffalo first (the dearest milk), then id; never more than its food allowance.
             var home = new long[animals.Count];
-            long homeValue = 0, homeMl = 0;
+            long homeValue = 0, homeMl = 0, roundAtCoop = 0; // the round's litres at the co-op's price: paid for below with the rest, but not the co-op's
             if (household) homeValue = HouseholdMilk(sim, animals, ml, home, System.Math.Min(ClockDef.SecondsPerDay, t - since), out homeMl);
             if (household) // your dairy keeps its milk a day before the co-op (spec 016 §3.9b): still your milk sales
             {
                 var left = new long[defs.Animals.Count];
                 for (int i = 0; i < animals.Count; i++) left[animals[i].Kind] += ml[i] - home[i];
-                Business.BusinessRules.MilkIn(sim, left);
+                long[] taken = Business.BusinessRules.MilkIn(sim, left);
+                for (int k = 0; k < left.Length; k++) left[k] -= taken[k];
+                roundAtCoop = MilkRound(sim, left); // what is left after your home and businesses, door to door before the co-op (spec 037 §3.6)
             }
 
             long total = 0, totalMl = 0;
@@ -330,11 +336,61 @@ namespace Sim.Core.Livestock
             if (household)
             {
                 s.LastMilkMl = totalMl;
-                s.LastMilkAmount = total - homeValue;
+                s.LastMilkAmount = total - homeValue - roundAtCoop;
                 s.LastHomeMl = homeMl;
                 ResetCare(s);
             }
             if (totalMl > 0) sim.Emit(new MilkCollected(t, totalMl, total - homeValue, homeMl, homeValue));
+        }
+
+        /// <summary>
+        /// The milk round (spec 037 §3.6, ADR 0287): up to the town's loose milk for a game day, the dearest first, at priceFactor × the
+        /// co-op's price; an hour of work for each householdsPerHour households the milk reaches. The co-op's pay already counts these litres,
+        /// so only the extra is added.
+        /// </summary>
+        private static long MilkRound(Simulation sim, long[] spare)
+        {
+            LivestockState s = sim.State.Livestock;
+            long ml = 0, amount = 0, extra = 0;
+            int households = 0;
+            Fixed hours = Fixed.Zero;
+            LivestockDef d = LivestockRules.Defs(sim).Livestock;
+            PopulationDefs p = sim.Config.Game.Population;
+            if (s.MilkRound && sim.State.Citizens != null && p != null && d.MilkRoundHouseholdsPerHour > 0)
+            {
+                int fed = 0;
+                foreach (People.Household x in sim.State.Citizens.Households) if (x.FoodMet > Fixed.Zero) fed++;
+                long demand = (p.MilkLitresPerRealDay * p.RealDaysPerGameDay * People.HouseholdRules.Eaters(sim)).MulRatio(1000, 1).RoundToLong();
+                var kinds = new List<int>();
+                for (int k = 0; k < spare.Length; k++) if (spare[k] > 0) kinds.Add(k);
+                kinds.Sort((a, b) => LivestockRules.MilkPrice(sim, b) != LivestockRules.MilkPrice(sim, a) ? LivestockRules.MilkPrice(sim, b).CompareTo(LivestockRules.MilkPrice(sim, a)) : a.CompareTo(b));
+                foreach (int k in kinds)
+                {
+                    long q = System.Math.Min(spare[k], demand - ml);
+                    if (q <= 0) break;
+                    long coop = Money.Value(q, LivestockRules.MilkPrice(sim, k), 1000);
+                    long over = Money.MulRate(coop, d.MilkRoundPriceFactor - Fixed.One);
+                    ml += q;
+                    amount += coop + over;
+                    extra += over;
+                }
+                if (ml > 0)
+                {
+                    households = (int)((ml * fed + demand - 1) / demand);
+                    hours = Fixed.FromInt((households + d.MilkRoundHouseholdsPerHour - 1) / d.MilkRoundHouseholdsPerHour);
+                }
+            }
+            long t = sim.State.Clock.SimTime;
+            if (extra > 0) sim.State.Ledger.Post(t, sim.AccrualPeriod, "ledger.milkRound", "shed", new Posting(Account.Cash, extra), new Posting(Account.MilkSales, -extra));
+            bool changed = s.RoundHours != hours;
+            s.RoundMl = ml;
+            s.RoundAmount = amount;
+            s.RoundExtra = extra;
+            s.RoundHouseholds = households;
+            s.RoundHours = hours;
+            if (changed) Farm.FarmSystem.Refresh(sim);
+            if (ml > 0) sim.Emit(new MilkRoundSold(t, ml, amount, extra));
+            return amount - extra;
         }
 
         private static void ResetCare(LivestockState s)

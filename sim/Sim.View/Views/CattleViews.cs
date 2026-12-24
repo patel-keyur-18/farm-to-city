@@ -60,6 +60,8 @@ namespace Sim.View.Views
                 : s.Get("dairy.nothingYet"), st.LastMilkMl > 0 ? "milkToday" : null, 0);
             if (dairy != null) milk.Note = s.Get("shed.toYourDairy", "milk", ctx.Fmt.Litres(dairy.OwnPerDay)); // spec 016 §3.9b
             vm.Lines.Add(milk);
+            LineVm round = MilkRoundRow(ctx, defs);
+            if (round != null) vm.Lines.Add(round);
 
             // The animals by shed once there are two (ADR 0088).
             bool two = LivestockRules.SecondShed(sim) != null;
@@ -210,6 +212,25 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             long days = LivestockRules.SilageDays(sim);
             return days == long.MaxValue ? ctx.Strings.Get("shed.silageNoHerd") : ctx.Strings.Plural("why.days", days);
+        }
+
+        // The milk round (spec 037 §3.6, Preview 50): off, waiting for the morning, or what this morning's sold; only once your town has homes.
+        private static LineVm MilkRoundRow(ViewContext ctx, LivestockDefs defs)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            LivestockState st = sim.State.Livestock;
+            if (defs.Livestock.MilkRoundHouseholdsPerHour <= 0 || sim.State.Citizens == null || sim.State.Citizens.Households.Count == 0) return null;
+            bool on = st.MilkRound, sold = on && st.RoundMl > 0;
+            string factor = ctx.Fmt.Decimal1(defs.Livestock.MilkRoundPriceFactor), per = ctx.Fmt.Integer(defs.Livestock.MilkRoundHouseholdsPerHour);
+            var line = new LineVm(s.Get(sold ? "shed.roundToday" : "shed.round"),
+                sold ? s.Get("shed.roundValue", "milk", ctx.Fmt.Litres(st.RoundMl), "amount", ctx.Fmt.Coins(st.RoundAmount)) : s.Get(on ? "shed.roundOn" : "shed.roundOff"), "milkRound", 0)
+            {
+                Note = sold ? s.Get("shed.roundNote", "homes", ctx.Fmt.Integer(st.RoundHouseholds), "work", s.Plural("shed.roundHours", st.RoundHours.RoundToLong()))
+                    : s.Get(on ? "shed.roundOnNote" : "shed.roundOffNote", "factor", factor, "homes", per),
+            };
+            line.Action = ActionVm.Checked(ctx, "milkRound", s.Get(on ? "shed.roundStop" : "shed.roundStart"), null, ActionKind.Secondary, at => new SetMilkRound(at, !on));
+            return line;
         }
 
         /// <summary>The Calves block (ADR 0135): the switch, and what raising a heifer costs against buying one.</summary>

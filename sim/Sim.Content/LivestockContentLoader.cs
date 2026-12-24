@@ -21,7 +21,7 @@ namespace Sim.Content
             JObject l = Object(Required(o, root, "livestock"), lp);
             OnlyFields(l, lp, "realDaysPerGameDay", "feedHour", "shedTile", "unlockEra", "householdLitresPerDay", "greenFodderBuyPrice", "greenFodderSellPrice", "milkBasePerLitre", "milkPerFatPoint",
                 "commonsShare", "minMilkFactor", "hungryBelow", "hungerGraceDays", "hungerHealthLoss", "healthRecoveryPerDay", "minHealth", "feedWeights",
-                "lowDays", "diseaseChance", "unvaccinatedFactor", "sickHealthFactor", "sickHealthLoss", "vaccineCost", "vetVisitCost", "lactationCurve", "heifer", "silage", "chaffCutter", "names");
+                "lowDays", "diseaseChance", "unvaccinatedFactor", "sickHealthFactor", "sickHealthLoss", "vaccineCost", "vetVisitCost", "lactationCurve", "heifer", "silage", "chaffCutter", "names", "milkRound");
 
             int shedTile = BoundedInt(l, lp, "shedTile", 0, map.Tiles.Count - 1);
             if (map.Tiles[shedTile].Terrain != Terrain.Cattle) throw new ContentException(Join(lp, "shedTile"), "the shed goes on the cattle acre (ADR 0064)");
@@ -90,6 +90,14 @@ namespace Sim.Content
                 LactationCurve = Curve(l, lp, "lactationCurve"),
                 Names = Names(l, lp),
             };
+            if (l["milkRound"] != null)
+            {
+                string mp = Join(lp, "milkRound");
+                JObject m = Object(l["milkRound"], mp);
+                OnlyFields(m, mp, "priceFactor", "householdsPerHour");
+                def.MilkRoundPriceFactor = Bounded(m, mp, "priceFactor", "1", "3");
+                def.MilkRoundHouseholdsPerHour = BoundedInt(m, mp, "householdsPerHour", 1, 1000);
+            }
 
             var animals = new List<AnimalDef>();
             List<JToken> tokens = NonEmptyArray(o, root, "animals");

@@ -47,10 +47,20 @@ namespace Sim.View.Views
         public static long GoodId(long owner, int good) { return owner * 1000 + good; }
 
         /// <summary>The plan's id for a *Why?*: the type, whether you run it, whether it borrows.</summary>
-        public static long PlanId(int type, bool self, bool loan = false, int size = 0, int animal = -1) { return ((animal + 1) * 1_000_000L + size * 1000L + type) * 4 + (self ? 1 : 0) + (loan ? 2 : 0); }
+        public static long PlanId(int type, bool self, bool loan = false, int size = 0, int animal = -1, long house = 0) { return ((house * 10 + animal + 1) * 1_000_000L + size * 1000L + type) * 4 + (self ? 1 : 0) + (loan ? 2 : 0); }
 
         /// <summary>A plan's sheet argument: "hire" or "self", then ":s1" for a crewed business's size, then ":loan" when it takes a business loan.</summary>
-        public static string PlanArg(bool self, bool loan, int size = 0, int animal = -1) { return (self ? "self" : "hire") + (size > 0 ? ":s" + size : "") + (animal >= 0 ? ":a" + animal : "") + (loan ? ":loan" : ""); }
+        public static string PlanArg(bool self, bool loan, int size = 0, int animal = -1, long house = 0) { return (self ? "self" : "hire") + (size > 0 ? ":s" + size : "") + (animal >= 0 ? ":a" + animal : "") + (house > 0 ? ":h" + house.ToString(System.Globalization.CultureInfo.InvariantCulture) : "") + (loan ? ":loan" : ""); }
+
+        /// <summary>The shop-house a plan's argument names (spec 037 §3.5), or 0.</summary>
+        public static long House(string arg)
+        {
+            int at = arg == null ? -1 : arg.IndexOf(":h", System.StringComparison.Ordinal);
+            if (at < 0 || arg.IndexOf(":hire", System.StringComparison.Ordinal) == at) return 0;
+            int end = at + 2;
+            while (end < arg.Length && char.IsDigit(arg[end])) end++;
+            return end == at + 2 ? 0 : long.Parse(arg.Substring(at + 2, end - at - 2), System.Globalization.CultureInfo.InvariantCulture);
+        }
 
         /// <summary>The dairy farm's animal a plan's argument names, or −1.</summary>
         public static int Animal(string arg)
@@ -213,7 +223,7 @@ namespace Sim.View.Views
     /// </summary>
     public static class BusinessPlanSheet
     {
-        public static SheetVm Build(ViewContext ctx, int type, bool self, bool loan = false, int size = 0, int animal = -1)
+        public static SheetVm Build(ViewContext ctx, int type, bool self, bool loan = false, int size = 0, int animal = -1, long house = 0)
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
@@ -222,20 +232,22 @@ namespace Sim.View.Views
             BusinessTypeDef t = BusinessRules.Defs(sim).Types[type];
             if (t.IsClinic) self = false; // only a doctor runs a clinic
             long borrow = BusinessWords.LoanFor(sim, t, loan);
-            BusinessRules.Projection p = t.IsDairyFarm ? DairyFarmRules.Projected(sim, t, self, borrow, size, animal) : BusinessRules.Projected(sim, t, self, BusinessRules.DefaultOwnPerDay(sim, t), t.Fee, borrow, null, -1, -1, size);
-            long id = BusinessWords.PlanId(type, self, loan, size, animal);
+            int tile = house > 0 ? sim.State.Land.Buildings.Find(x => x.Id == house).TileId : -1; // your shop-house: a third of the building, its own acre (spec 037 §3.5)
+            BusinessRules.Projection p = t.IsDairyFarm ? DairyFarmRules.Projected(sim, t, self, borrow, size, animal)
+                : BusinessRules.Projected(sim, t, self, BusinessRules.DefaultOwnPerDay(sim, t, tile), t.Fee, borrow, null, house > 0 ? ShopRules.ShopHousePitch : -1, tile, size);
+            long id = BusinessWords.PlanId(type, self, loan, size, animal, house);
             var vm = new SheetVm { Icon = t.Id, Title = s.Get("plan.title", "name", t.Crew != null && !t.IsHotel ? MillSheets.SizeName(ctx, size).ToLowerInvariant() + " " + BusinessWords.InSentence(ctx, t) : BusinessWords.InSentence(ctx, t)), Subtitle = s.Get("plan.subtitle") };
             var who = new LineVm(s.Get("plan.who"), s.Get(self ? "plan.whoYou" : "plan.whoHire", "role", s.Get("business.role." + t.Worker)));
             who.Action = runBlocked != null
-                ? new ActionVm("who", s.Get("plan.change"), null, ActionKind.Open, false, runBlocked, null, new SheetRequest("BusinessPlan", type, BusinessWords.PlanArg(true, loan, size, animal)))
-                : ActionVm.Open("who", s.Get("plan.change"), new SheetRequest("BusinessPlan", type, BusinessWords.PlanArg(!self, loan, size, animal)));
+                ? new ActionVm("who", s.Get("plan.change"), null, ActionKind.Open, false, runBlocked, null, new SheetRequest("BusinessPlan", type, BusinessWords.PlanArg(true, loan, size, animal, house)))
+                : ActionVm.Open("who", s.Get("plan.change"), new SheetRequest("BusinessPlan", type, BusinessWords.PlanArg(!self, loan, size, animal, house)));
             if (t.IsClinic) who.Action = null; // a doctor runs it (spec 043 §3.2)
             if (!t.Headless) vm.Lines.Add(who); // the truck company has no head and cannot be run by you (spec 039 G10)
             // How it's paid for (§3.8): your cash, or a co-op bank business loan for 60% of the building and equipment.
             var funding = new LineVm(s.Get("plan.funding"), loan ? s.Get("plan.fundingLoan", "amount", ctx.Fmt.Coins(borrow)) : s.Get("plan.fundingCash"), "planLoan", id);
             string refused = loan ? null : LoanRefused(ctx, t);
             funding.Action = new ActionVm("funding", s.Get("plan.change"), null, ActionKind.Open, refused == null, refused, null,
-                new SheetRequest("BusinessPlan", type, BusinessWords.PlanArg(self, !loan, size, animal)));
+                new SheetRequest("BusinessPlan", type, BusinessWords.PlanArg(self, !loan, size, animal, house)));
             vm.Lines.Add(funding);
             vm.Lines.Add(LineVm.Header(s.Get(BusinessWords.Key(ctx, "plan.season", t))));
             if (!t.ByRecipe && !t.IsShop && !t.IsKiln && !t.IsTuition && !t.IsFirm && !t.IsPlant && !t.Headless && !t.IsHardware && !t.IsDairyFarm && !t.IsClinic && !t.IsHotel) vm.Lines.Add(new LineVm(s.Get("plan.fees"), ctx.Fmt.Coins(p.Fees), "planFees", id));
@@ -272,7 +284,16 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("plan.payback"), Payback(ctx, p), "planPayback", id));
             if (t.IsMillTrade || t.IsPlant) vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.grainNote", t)), s.Get("plan.grainNoteValue")));
             bool can = sim.State.Ledger.CanAfford(cash);
-            vm.Actions.Add(new ActionVm("place", s.Get(BusinessWords.Key(ctx, "plan.place", t)), s.Get("plan.placeDetail", "cash", ctx.Fmt.Coins(cash)), ActionKind.Open, can,
+            if (house > 0)
+            {
+                // The shop-house is the place: open there.
+                string tid = t.Id, lender = BusinessRules.Defs(sim).LenderId;
+                int term = BusinessRules.Defs(sim).TermSeasons;
+                long capital = cash;
+                vm.Actions.Add(ActionVm.Checked(ctx, "place", s.Get("shophouse.openHere"), ctx.Fmt.Coins(capital), ActionKind.Primary,
+                    at => new FoundBusiness(at, tid, 0, capital, self, loan ? new Financing(lender, borrow, term) : null, -1, 0, -1, house)));
+            }
+            else vm.Actions.Add(new ActionVm("place", s.Get(BusinessWords.Key(ctx, "plan.place", t)), s.Get("plan.placeDetail", "cash", ctx.Fmt.Coins(cash)), ActionKind.Open, can,
                 can ? null : s.Get("plan.short", "cash", ctx.Fmt.Coins(cash)), null, new SheetRequest(t.IsShop ? ShopPlaceSheet.Kind : "BusinessPlacement", type, BusinessWords.PlanArg(self, loan, size, animal))));
             return vm;
         }
@@ -485,6 +506,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
+            HoldingSheet.AddToday(ctx, vm, b); // spec 043 §3.6: in your general manager's group
             if (!t.IsClinic) ManagerSheet.AddToday(ctx, vm, b); // spec 028 §3.2: who runs it, above who works here (a clinic needs its doctor)
             if (!t.Headless)
             {
@@ -581,6 +603,9 @@ namespace Sim.View.Views
             if (t.IsShop) // spec 017: its own hours, price and goods
             {
                 ShopSheet.AddSettings(ctx, vm, b, t);
+                if (ShopMoveSheet.Moves(ctx.Sim, b))
+                    vm.Lines.Add(new LineVm(ctx.Strings.Get("shophouse.moveRow"), ctx.Strings.Get("shophouse.moveRowValue"))
+                        { Action = ActionVm.Open("moveShop", ctx.Strings.Get("shophouse.move"), new SheetRequest(ShopMoveSheet.Kind, b.Id)) });
                 AddCash(ctx, vm, b, t);
                 return;
             }

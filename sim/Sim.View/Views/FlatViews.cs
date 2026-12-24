@@ -32,6 +32,7 @@ namespace Sim.View.Views
         /// <summary>The market rent of every home in a house under a layout, all let.</summary>
         private static long Yield(ViewContext ctx, int tileId, HouseLayout layout)
         {
+            if (layout == HouseLayout.ShopHouse) return 2 * FlatRules.Rent(ctx.Sim, tileId, 3) + ShopHouseRules.MarketRent(ctx.Sim, tileId); // two upstairs flats and the shop let
             return layout == HouseLayout.Flats ? 2 * (FlatRules.Rent(ctx.Sim, tileId, 1) + FlatRules.Rent(ctx.Sim, tileId, 3)) : UpgradeRules.PuccaRent(ctx.Sim, tileId);
         }
 
@@ -48,12 +49,14 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             BuildProject works = UpgradeRules.Underway(sim, b.Id);
-            var head = new LineVm(s.Get("flat.house", "home", TownWords.Home(ctx, b.Id)),
-                works == null ? s.Get("flat.yield", "rent", ctx.Fmt.Coins(Yield(ctx, b.TileId, HouseLayout.Flats))) : WorksValue(ctx, works), HouseWhy, b.Id) { Icon = "family_house" };
+            bool shop = b.Layout == HouseLayout.ShopHouse;
+            var head = new LineVm(s.Get(shop ? "flat.shophouse" : "flat.house", "home", TownWords.Home(ctx, b.Id)),
+                works == null ? s.Get(shop ? "flat.shopYield" : "flat.yield", "rent", ctx.Fmt.Coins(Yield(ctx, b.TileId, b.Layout))) : WorksValue(ctx, works), HouseWhy, b.Id) { Icon = "family_house" };
             if (works == null && !b.Builders)
             {
                 long id = b.Id;
-                ActionVm join = ActionVm.Checked(ctx, "join:" + id, s.Get("action.join"), null, ActionKind.Secondary, at => new SetHouseLayout(at, id, HouseLayout.OneFamily));
+                HouseLayout to = shop ? HouseLayout.Flats : HouseLayout.OneFamily;
+                ActionVm join = ActionVm.Checked(ctx, "join:" + id, s.Get(shop ? "action.fourFlats" : "action.join"), null, ActionKind.Secondary, at => new SetHouseLayout(at, id, to));
                 int families = 0;
                 foreach (Household x in sim.State.Citizens.Households) if (x.HomeId == b.Id) families++;
                 head.Action = families > 1 ? join.As(join.Label, s.Get("flat.live", "n", ctx.Fmt.Integer(families))) : join;
@@ -65,8 +68,14 @@ namespace Sim.View.Views
                 AwayRows(ctx, vm, b);
                 return;
             }
+            if (shop)
+            {
+                ShopHouseRows.Add(ctx, vm, b);
+                vm.Lines.Add(LineVm.Header(s.Get("flat.flats")));
+            }
             for (int i = 0; i < FlatRules.Homes(b); i++) vm.Lines.Add(FlatRow(ctx, b, FlatRules.FlatNumber(b, i)));
             vm.Lines.Add(new LineVm(s.Get("flat.terrace"), s.Get("flat.terraceValue"), TerraceWhy, b.Id));
+            if (!shop && !b.Builders) ShopHouseRows.Convert(ctx, vm, b);
         }
 
         private static LineVm FlatRow(ViewContext ctx, Building b, int flat)
@@ -96,7 +105,7 @@ namespace Sim.View.Views
 
         private static string WorksValue(ViewContext ctx, BuildProject p)
         {
-            string what = ctx.Strings.Get(p.Kind == UpgradeDef.Divide
+            string what = ctx.Strings.Get(p.Layout == HouseLayout.ShopHouse ? "flat.works.shophouse" : p.Kind == UpgradeDef.Divide
                 ? p.Layout == HouseLayout.Flats ? "flat.works.divide" : "flat.works.join"
                 : p.Layout == HouseLayout.Flats ? "flat.works.flats" : "flat.works.single");
             return p.Working ? ctx.Strings.Get("flat.worksReady", "what", what, "time", ctx.Fmt.Duration(System.Math.Max(0, p.ReadyAt - ctx.Now))) : what;
@@ -167,15 +176,16 @@ namespace Sim.View.Views
             BuildQuote q = UpgradeRules.Quote(sim, BuildProject.Yours);
             vm.Lines.Add(new LineVm(s.Get("make.cost"), s.Get("make.costValue", "cost", ctx.Fmt.Coins(q.Total), "hours", ctx.Fmt.Integer(q.Hours)), UpgradeSheet.Why, b.Id));
             vm.Lines.Add(new LineVm(s.Get("make.while"), MoveWords(ctx, b, q.Hours), AwayWhy, x == null ? -1 : x.Id));
-            foreach (HouseLayout layout in new[] { HouseLayout.Flats, HouseLayout.OneFamily })
+            foreach (HouseLayout layout in new[] { HouseLayout.Flats, HouseLayout.OneFamily, HouseLayout.ShopHouse })
             {
                 long id = b.Id;
                 HouseLayout to = layout;
-                bool flats = layout == HouseLayout.Flats;
-                var line = new LineVm(s.Get(flats ? "make.flats" : "make.single"), s.Get(flats ? "make.flatsValue" : "make.oneValue", "rent", ctx.Fmt.Coins(Yield(ctx, b.TileId, layout))), HouseWhy, b.Id);
+                bool flats = layout == HouseLayout.Flats, shop = layout == HouseLayout.ShopHouse;
+                var line = new LineVm(s.Get(shop ? "make.shop" : flats ? "make.flats" : "make.single"), s.Get(shop ? "make.shopValue" : flats ? "make.flatsValue" : "make.oneValue", "rent", ctx.Fmt.Coins(Yield(ctx, b.TileId, layout))), HouseWhy, b.Id);
                 ActionVm choose = ActionVm.Checked(ctx, "make:" + (int)layout, s.Get("action.choose"), null, flats ? ActionKind.Primary : ActionKind.Secondary, at => new UpgradeHouse(at, id, to));
                 UpgradeCheck c = UpgradeRules.Check(sim, b, layout);
-                line.Action = c.Offered ? choose : choose.As(choose.Label, UpgradeSheet.State(ctx, c, null));
+                line.Action = shop && !ShopHouseRules.RoadFront(sim, b.TileId) ? choose.As(choose.Label, s.Get("make.noRoad"))
+                    : c.Offered ? choose : choose.As(choose.Label, UpgradeSheet.State(ctx, c, null));
                 vm.Lines.Add(line);
             }
             return vm;
@@ -204,14 +214,15 @@ namespace Sim.View.Views
             string blocked = why == UpgradeWhy.Offered ? null
                 : why == UpgradeWhy.LandValue ? s.Get("buildHome.landValue", "have", ctx.Fmt.Percent(LandValueRules.Of(sim, tileId)), "need", ctx.Fmt.Percent(UpgradeRules.Def(sim).PuccaMinLandValue))
                 : why == UpgradeWhy.Water ? s.Get("upgrade.state.water") : s.Get("buildHome.quarters");
-            foreach (HouseLayout layout in new[] { HouseLayout.Flats, HouseLayout.OneFamily })
+            foreach (HouseLayout layout in new[] { HouseLayout.Flats, HouseLayout.OneFamily, HouseLayout.ShopHouse })
             {
                 HouseLayout to = layout;
-                bool flats = layout == HouseLayout.Flats;
+                bool flats = layout == HouseLayout.Flats, shop = layout == HouseLayout.ShopHouse;
                 string value = s.Get("buildHome.puccaValue", "cost", ctx.Fmt.Coins(q.Total), "hours", ctx.Fmt.Integer(q.Hours));
-                if (blocked == null) value = s.Get("buildHome.puccaRent", "value", value, "rent", ctx.Fmt.Coins(Yield(ctx, tileId, layout)));
+                if (blocked == null) value = s.Get(shop ? "buildHome.shopRent" : "buildHome.puccaRent", "value", value, "rent", ctx.Fmt.Coins(Yield(ctx, tileId, layout)));
                 ActionVm build = ActionVm.Checked(ctx, "buildPucca:" + (int)layout, s.Get("action.build"), null, ActionKind.Secondary, at => new BuildFamilyHouse(at, tileId, null, true, to));
-                vm.Lines.Add(new LineVm(s.Get(flats ? "buildHome.flats" : "buildHome.single"), value, NewWhy, tileId * 10L + (int)layout) { Action = blocked == null ? build : build.As(build.Label, blocked) });
+                string refused = blocked ?? (shop && !ShopHouseRules.RoadFront(sim, tileId) ? s.Get("make.noRoad") : null);
+                vm.Lines.Add(new LineVm(s.Get(shop ? "buildHome.shop" : flats ? "buildHome.flats" : "buildHome.single"), value, NewWhy, tileId * 10L + (int)layout) { Action = refused == null ? build : build.As(build.Label, refused) });
             }
             BuildToSellSheets.Section(ctx, vm, tileId, blocked == null, blocked); // with your firm open, a house a waiting family buys (spec 038 §3.5)
             return vm;
@@ -225,12 +236,13 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             Building b = sim.State.Land.Buildings.Find(y => y.Id == c.BuildingId);
             bool divide = c.Layout == HouseLayout.Flats;
+            bool shop = c.Layout == HouseLayout.ShopHouse;
             Household x = FlatRules.In(sim, b, 0);
             BuildQuote q = FlatRules.DivideQuote(sim);
-            vm.Title = s.Get(divide ? "convert.divideTitle" : "convert.joinTitle");
+            vm.Title = s.Get(shop ? "convert.shopTitle" : divide ? "convert.divideTitle" : "convert.joinTitle");
             vm.Subtitle = s.Get("make.subtitle", "home", TownWords.Home(ctx, b.Id), "who", x == null ? s.Get("town.houseEmpty").ToLowerInvariant() : TownWords.Household(ctx, x));
-            vm.Rows.Add(new ConfirmRowVm(s.Get(divide ? "convert.divideCost" : "convert.joinCost"), ctx.Fmt.Coins(sim.State.Ledger.Cash - after.State.Ledger.Cash)));
-            vm.Rows.Add(new ConfirmRowVm(s.Get("convert.rent"), s.Get("convert.rentValue", "from", ctx.Fmt.Coins(Yield(ctx, b.TileId, b.Layout)), "to", ctx.Fmt.Coins(Yield(ctx, b.TileId, c.Layout)))));
+            vm.Rows.Add(new ConfirmRowVm(s.Get(shop ? "convert.shopCost" : divide ? "convert.divideCost" : "convert.joinCost"), ctx.Fmt.Coins(sim.State.Ledger.Cash - after.State.Ledger.Cash)));
+            vm.Rows.Add(new ConfirmRowVm(s.Get(shop ? "convert.shopRent" : "convert.rent"), s.Get("convert.rentValue", "from", ctx.Fmt.Coins(Yield(ctx, b.TileId, b.Layout)), "to", ctx.Fmt.Coins(Yield(ctx, b.TileId, c.Layout)))));
             vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.cashAfter"), ctx.Fmt.Coins(after.State.Ledger.Cash), true));
             vm.Reassure = true;
         }
@@ -246,6 +258,7 @@ namespace Sim.View.Views
             if (x == null) return timing;
             string family = TownWords.Household(ctx, x), after;
             if (c.Layout == HouseLayout.OneFamily) after = s.Get("convert.join", "family", family);
+            else if (c.Layout == HouseLayout.ShopHouse) after = s.Get("convert.shop", "family", family);
             else
             {
                 long flat = FlatRules.Rent(sim, b.TileId, 1);

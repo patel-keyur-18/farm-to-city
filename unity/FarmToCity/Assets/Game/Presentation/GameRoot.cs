@@ -484,6 +484,13 @@ namespace Game.Presentation
             if (_selected.Kind != HitKind.None) _input.Reveal(_map.WorldOf(_selected));
         }
 
+        /// <summary>Shows a card that may have nothing left to say (answered or lapsed while it was open): then it closes.</summary>
+        private void ShowOrClose(SheetVm vm, bool refreshOnly)
+        {
+            if (vm == null) _sheet.Close();
+            else _sheet.Show(vm, refreshOnly);
+        }
+
         private void ShowCurrentSheet(bool refreshOnly)
         {
             SheetRequest r = _open.Value;
@@ -504,6 +511,14 @@ namespace Game.Presentation
                     if (Sim.State.People.Applicant(r.Id) == null) { _sheet.Close(); break; } // hired, or gone while it was open
                     _sheet.Show(ManagerSheet.Offer(_ctx, r.Id, r.Arg), refreshOnly);
                     break;
+                case HoldingSheet.OfferKind:
+                    if (Sim.State.People.Applicant(r.Id) == null) { _sheet.Close(); break; } // hired, or gone while it was open
+                    _sheet.Show(HoldingSheet.Offer(_ctx, r.Id), refreshOnly);
+                    break;
+                case ScholarSheet.Kind: ShowOrClose(ScholarSheet.Offer(_ctx), refreshOnly); break; // spec 043 §3.7: the scholarship card
+                case ScholarSheet.SubjectKind: ShowOrClose(ScholarSheet.Subjects(_ctx, r.Id), refreshOnly); break;
+                case ScholarSheet.BackKind: ShowOrClose(ScholarSheet.Back(_ctx, r.Id), refreshOnly); break; // a graduate is back
+                case HoldingSheet.ReportKind: _sheet.Show(HoldingSheet.Report(_ctx), refreshOnly); break; // your general manager's report (spec 043 §3.6)
                 case ExitSheet.Kind: _sheet.Show(ExitSheet.Build(_ctx, r.Id), refreshOnly); break; // sell or expand (spec 028 §3.3)
                 case OwnerSheet.OwnersKind: _sheet.Show(OwnerSheet.Owners(_ctx, r.Id), refreshOnly); break; // who owns it (spec 028 §3.4)
                 case OwnerSheet.CardKind:
@@ -541,7 +556,9 @@ namespace Game.Presentation
                 case DairyFarmSheets.AddKind: _sheet.Show(DairyFarmSheets.AddShed(_ctx, r.Id), refreshOnly); break; // a shed to add to the dairy farm (Preview 47)
                 case PlantSheets.LineKind: _sheet.Show(PlantSheets.Line(_ctx, r.Id, r.Arg), refreshOnly); break; // a line of the food plant (spec 042, Preview 37)
                 case "BusinessResearch": _sheet.Show(BusinessResearchSheet.Build(_ctx, (int)r.Id), refreshOnly); break;
-                case "BusinessPlan": _sheet.Show(BusinessPlanSheet.Build(_ctx, (int)r.Id, BusinessWords.Self(r.Arg), BusinessWords.Loan(r.Arg), BusinessWords.Size(r.Arg), BusinessWords.Animal(r.Arg)), refreshOnly); break;
+                case "BusinessPlan": _sheet.Show(BusinessPlanSheet.Build(_ctx, (int)r.Id, BusinessWords.Self(r.Arg), BusinessWords.Loan(r.Arg), BusinessWords.Size(r.Arg), BusinessWords.Animal(r.Arg), BusinessWords.House(r.Arg)), refreshOnly); break;
+                case ShopHereSheet.Kind: _sheet.Show(ShopHereSheet.Build(_ctx, r.Id), refreshOnly); break; // your shop-house: a new shop or one moved in (spec 037 §3.5)
+                case ShopMoveSheet.Kind: _sheet.Show(ShopMoveSheet.Build(_ctx, r.Id), refreshOnly); break;
                 case "BusinessClose": _sheet.Show(BusinessCloseSheet.Build(_ctx, r.Id), refreshOnly); break;
                 case "Business": _sheet.Show(BusinessSheet.Build(_ctx, r.Id, r.Arg), refreshOnly); break;
                 case "BusinessReport": _sheet.Show(BusinessReportSheet.Build(_ctx, r.Id, r.Arg), refreshOnly); break;

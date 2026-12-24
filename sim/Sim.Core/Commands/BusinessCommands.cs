@@ -28,8 +28,12 @@ namespace Sim.Core.Commands
         /// <summary>A dairy farm's animal for the sheds it starts with (spec 043 §3.5): a livestock kind, or −1.</summary>
         public int Animal { get; }
 
-        public FoundBusiness(long at, string typeId, int tileId, long capital, bool runYourself, Financing financing = null, int pitch = -1, int size = 0, int animal = -1) : base(at)
+        /// <summary>A shop-house of yours to open in (spec 037 §3.5), or 0.</summary>
+        public long House { get; }
+
+        public FoundBusiness(long at, string typeId, int tileId, long capital, bool runYourself, Financing financing = null, int pitch = -1, int size = 0, int animal = -1, long house = 0) : base(at)
         {
+            House = house;
             Animal = animal;
             Size = size;
             TypeId = typeId;
@@ -40,7 +44,7 @@ namespace Sim.Core.Commands
             Pitch = pitch;
         }
 
-        protected override CommandResult ApplyAt(Simulation sim) { return BusinessRules.Found(sim, TypeId, TileId, Capital, RunYourself, Financing, Pitch, Size, Animal); }
+        protected override CommandResult ApplyAt(Simulation sim) { return BusinessRules.Found(sim, TypeId, TileId, Capital, RunYourself, Financing, Pitch, Size, Animal, House); }
     }
 
     /// <summary>A shop's price as a share of the reference (spec 017 §3.1): one of the presets (the reference, 10% below, 10% or 20% above).</summary>
@@ -403,22 +407,7 @@ namespace Sim.Core.Commands
             if (b == null || b.Status == BusinessStatus.Closed) return CommandResult.Reject(RejectReason.UnknownBusiness);
             if (b.Worker == WorkerKind.None) return CommandResult.Reject(RejectReason.NoWorker);
             if (sim.State.People?.ManagerAt(b.Id) != null) return CommandResult.Reject(RejectReason.HasManager); // he works it: let him go instead
-            People.Worker w = sim.State.People?.WorkerAt(b.Id);
-            long severance = 0;
-            if (w != null && w.SeasonsWorked > 0)
-            {
-                severance = System.Math.Min(Finance.Money.MulRate(w.Wage, sim.Config.Game.People.Hand.SeveranceShare), BusinessBooks.CanSpend(sim, b));
-                if (severance > 0 && BusinessBooks.Draw(sim, b, severance))
-                    b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.severance", "business:" + b.Id,
-                        new Finance.Posting(Finance.Account.HiredLabour, severance), new Finance.Posting(Finance.Account.Cash, -severance));
-            }
-            if (w != null)
-                People.HrRules.Repute(sim, w.SeasonsWorked == 0 ? sim.Config.Game.People.Reputation.ProbationLetGo : severance > 0 ? sim.Config.Game.People.Reputation.Severance : 0);
-            Farm.FarmSystem.Accrue(sim);
-            BusinessRules.LoseWorker(sim, b);
-            b.Worker = WorkerKind.None;
-            Farm.FarmSystem.Refresh(sim); // your hours back on the farm
-            if (w != null) sim.Emit(new Events.WorkerLeft(sim.State.Clock.SimTime, b.Id, w.Id, severance));
+            BusinessRules.LetWorkerGo(sim, b);
             return CommandResult.Ok;
         }
     }
@@ -593,6 +582,76 @@ namespace Sim.Core.Commands
             if (BusinessBooks.CanSpend(sim, b) < People.PeopleRules.RestOfSeason(sim, wage)) return CommandResult.Reject(RejectReason.InsufficientFunds);
             if (a.CitizenId != 0 && !People.HouseholdRules.WorksOutside(sim, sim.State.Citizens.Citizen(a.CitizenId))) return CommandResult.Reject(RejectReason.UnknownApplicant);
             People.HiringRules.Offer(sim, a, Level, wage, false, b);
+            return CommandResult.Ok;
+        }
+    }
+
+    /// <summary>Offers the general manager's post to an applicant (spec 043 §3.6): the asked wage, 10% less or 10% more, the rest of the season paid from your cash.</summary>
+    public sealed class HireGeneralManager : TimedCommand
+    {
+        public long ApplicantId { get; }
+        public People.OfferLevel Level { get; }
+
+        public HireGeneralManager(long at, long applicantId, People.OfferLevel level = People.OfferLevel.Asked) : base(at)
+        {
+            ApplicantId = applicantId;
+            Level = level;
+        }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            if (!HoldingRules.On(sim)) return CommandResult.Reject(RejectReason.EraLocked);
+            People.Applicant a = sim.State.People.Applicant(ApplicantId);
+            if (a == null || a.Place != People.HiringRules.HoldingPlace) return CommandResult.Reject(RejectReason.UnknownApplicant);
+            if (HoldingRules.Of(sim) != null) return CommandResult.Reject(RejectReason.HasGeneralManager);
+            long wage = People.HiringRules.OfferWage(sim, a, Level);
+            if (!sim.State.Ledger.CanAfford(People.PeopleRules.RestOfSeason(sim, wage))) return CommandResult.Reject(RejectReason.InsufficientFunds);
+            if (a.CitizenId != 0 && !People.HouseholdRules.WorksOutside(sim, sim.State.Citizens.Citizen(a.CitizenId))) return CommandResult.Reject(RejectReason.UnknownApplicant);
+            People.HiringRules.Offer(sim, a, Level, wage);
+            return CommandResult.Ok;
+        }
+    }
+
+    /// <summary>Lets your general manager go; the group is broken up.</summary>
+    public sealed class DismissGeneralManager : TimedCommand
+    {
+        public DismissGeneralManager(long at) : base(at) { }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return HoldingRules.Dismiss(sim); }
+    }
+
+    /// <summary>Puts a business in your general manager's group (spec 043 §3.6): two to four, with their own workers.</summary>
+    public sealed class JoinHolding : TimedCommand
+    {
+        public long BusinessId { get; }
+
+        public JoinHolding(long at, long businessId) : base(at) { BusinessId = businessId; }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return HoldingRules.Join(sim, BusinessId); }
+    }
+
+    /// <summary>Takes a business out of the group.</summary>
+    public sealed class LeaveHolding : TimedCommand
+    {
+        public long BusinessId { get; }
+
+        public LeaveHolding(long at, long businessId) : base(at) { BusinessId = businessId; }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return HoldingRules.Leave(sim, BusinessId); }
+    }
+
+    /// <summary>What you judge your general manager's businesses on at each close: each one's profit, or its sales.</summary>
+    public sealed class SetHoldingTarget : TimedCommand
+    {
+        public People.ManagerTarget Target { get; }
+
+        public SetHoldingTarget(long at, People.ManagerTarget target) : base(at) { Target = target; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            Holding h = HoldingRules.Of(sim);
+            if (h == null) return CommandResult.Reject(RejectReason.NoGeneralManager);
+            h.Target = Target;
             return CommandResult.Ok;
         }
     }

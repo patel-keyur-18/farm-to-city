@@ -14,7 +14,7 @@ namespace Sim.Content
             const string root = "shops";
             JObject o = Object(Parse(json, root), root);
             OnlyFields(o, root, "villagePeople", "openHour", "closeHour", "metresPerAcre", "square", "pitches", "pitchRent", "retailMarkup", "pricePresets", "weights",
-                "startStars", "reputation", "kinds", "vegShares", "groceryShares", "marketing", "khata", "rivals", "newcomers", "reaction", "chakki", "referenceSales");
+                "eveningRoundHour", "startStars", "reputation", "kinds", "vegShares", "groceryShares", "marketing", "khata", "rivals", "newcomers", "reaction", "chakki", "referenceSales");
             var d = new ShopDefs
             {
                 VillagePeople = BoundedInt(o, root, "villagePeople", 0, 100000),
@@ -26,6 +26,7 @@ namespace Sim.Content
                 StartStars = Bounded(o, root, "startStars", "0", "5"),
             };
             d.CloseHour = BoundedInt(o, root, "closeHour", d.OpenHour + 1, 24);
+            if (o["eveningRoundHour"] != null) d.EveningRoundHour = BoundedInt(o, root, "eveningRoundHour", d.OpenHour + 1, d.CloseHour - 1);
             d.SquareTile = PlaceTile(o, root, "square", map);
 
             var presets = new List<Fixed>();

@@ -161,6 +161,12 @@ namespace Sim.View.Views
                     if (q.Store[g] > 0) { got.Add(Amount(ctx, g, q.Store[g])); value += ConstructionRules.Value(ConstructionRules.Def(ctx.Sim), g, q.Store[g]); }
                 vm.Rows.Add(new ConfirmRowVm(s.Get("build.cardStore", "goods", string.Join(", ", got), "saved", ctx.Fmt.Coins(Sim.Core.Market.MarketRules.Indexed(ctx.Sim, value) - q.StoreCost)), ""));
             }
+            if (q.Fittings > 0) // the bungalow's (ADR 0291): cheaper from your open hardware store
+            {
+                long full = Sim.Core.Market.MarketRules.Indexed(ctx.Sim, q.Kind.Fittings * q.Units);
+                string label = q.Fittings < full ? s.Get("build.cardFittingsStore", "saved", ctx.Fmt.Coins(full - q.Fittings)) : s.Get("build.cardFittings");
+                vm.Rows.Add(new ConfirmRowVm(label, "− " + ctx.Fmt.Coins(q.Fittings)));
+            }
             vm.Rows.Add(new ConfirmRowVm(q.Firm ? s.Get("build.cardFirm", "days", ctx.Fmt.Integer(q.MasonDays)) : q.Gang ? s.Get("build.cardGang", "days", ctx.Fmt.Integer(q.MasonDays)) : s.Get("build.cardMasons", "days", ctx.Fmt.Integer(q.MasonDays), "n", ctx.Fmt.Integer(q.Masons.Count)), "− " + ctx.Fmt.Coins(q.MasonPay)));
             vm.Rows.Add(new ConfirmRowVm(s.Get(afterKey), ctx.Fmt.Coins(after), total: true));
         }
@@ -181,7 +187,7 @@ namespace Sim.View.Views
             if (all.Count == 0) return null;
             BuildProject p = all[all.Count - 1];
             string money = s.Get(yours ? "build.moneyYours" : "build.moneyTown");
-            if (p.Working) return s.Get("build.timingNow", "time", ctx.Fmt.Duration(p.ReadyAt - after.State.Clock.SimTime)) + " " + money;
+            if (p.Working) return s.Get(ConstructionRules.Def(after).Kind(p.Kind).Direct ? "build.timingDirect" : "build.timingNow", "time", ctx.Fmt.Duration(p.ReadyAt - after.State.Clock.SimTime)) + " " + money;
             return s.Get("build.timingHeld", "good", Good(ctx, ConstructionRules.Missing(after, p)), "time", ctx.Fmt.Duration(ConstructionRules.EstimateReady(after, p))) + " " + money;
         }
 

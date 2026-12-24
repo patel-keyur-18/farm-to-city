@@ -255,9 +255,20 @@ namespace Game.Presentation
                 case YourBondSheet.Kind: return; // lots bought or sold: the sheet stays and shows the lots now (spec 040 §3.7)
                 case OwnerSheet.OwnersKind: return; // a share bought back: the sheet stays and shows the owners now
                 case OwnerSheet.CardKind: if (_back.Count > 0) Back(); else _sheet.Close(); return; // answered: the card is gone; back to the owners or the bell it came from
+                case BusinessHub.Kind: return; // added, taken out or changed: the sheet stays and shows it
+                case ScholarSheet.SubjectKind: case ScholarSheet.BackKind: if (_back.Count > 0) Back(); else _sheet.Close(); return; // answered: back to where it was opened
+                case HoldingSheet.OfferKind: Return(new SheetRequest("Word", HiringRules.HoldingPlace)); return; // back to the general manager's tab
                 case ManagerSheet.OfferKind: Return(new SheetRequest("Word", HiringRules.ManagerPlace)); return; // back to the manager's tab: hired, countered or gone
                 case "TownOffer": Return(new SheetRequest("Citizen", r.Id)); return; // back to their card: hired, countered or not
                 case "JobOffer": Return(new SheetRequest("Word", r.Arg == null ? 0 : long.Parse(r.Arg, System.Globalization.CultureInfo.InvariantCulture))); return; // back to the job's tab: hired, countered or gone
+            }
+            Command done = commands[commands.Length - 1];
+            if (done is MoveShop) { if (_back.Count > 0) Back(); else _sheet.Close(); return; } // moved: back to where you chose (spec 037 §3.5)
+            if (done is LetShop || done is EndShopLease || done is RenewShopLease) return; // the house sheet stays: see the shop's row change
+            if (done is FoundBusiness inHouse && inHouse.House > 0)
+            {
+                Return(new SheetRequest("Tile", Sim.State.Land.Buildings.Find(x => x.Id == inHouse.House).TileId)); // opened in your shop-house: see it there
+                return;
             }
             // The shed sheet stays open: building, buying from neighbours on or off, the hand's animals order (spec 012 §7).
             if (r.Kind == "Tile" && Sim.Config.Game.Livestock != null && r.Id == Sim.Config.Game.Livestock.Livestock.ShedTile) return;

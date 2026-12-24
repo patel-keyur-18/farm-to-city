@@ -210,6 +210,9 @@ namespace Sim.View.Views
         public bool Rested { get; internal set; }
     }
 
+    /// <summary>A shop-house's ground floor (spec 037 §3.5): not one, or its shutter down or up.</summary>
+    public enum ShopShutter { None = 0, Shut = 1, Open = 2 }
+
     public sealed class BuildingVm
     {
         public long Id { get; internal set; }
@@ -222,6 +225,9 @@ namespace Sim.View.Views
 
         /// <summary>A pucca house let by the floor (US-303): its own picture.</summary>
         public bool Flats { get; internal set; }
+
+        /// <summary>A shop-house: its own picture, the shutter up while its shop trades (your shop's hours, or a let shop's 8:00 to 20:00).</summary>
+        public ShopShutter Shop { get; internal set; }
 
         /// <summary>A house Build to sell is holding for a family (US-305): a For sale sign stands in front of it.</summary>
         public bool ForSale { get; internal set; }
@@ -282,6 +288,9 @@ namespace Sim.View.Views
 
         /// <summary>A shop's pitch in the square (0-based, spec 017 §3.4), or −1 on its acre.</summary>
         public int Pitch { get; internal set; } = -1;
+
+        /// <summary>In a shop-house (spec 037 §3.5): the house's picture shows it, so it has none of its own.</summary>
+        public bool InShopHouse { get; internal set; }
 
         /// <summary>
         /// Its picture (spec 032 §3.11): on your acre its front view, half built while it is being built; on the square that pitch's own,
@@ -599,6 +608,16 @@ namespace Sim.View.Views
             for (int c = entry; c >= 0; c = parent[c]) map.TruckRoute.Add(map.At(c % w, c / w).Id); // grid places here, tile ids in the list
         }
 
+        private static ShopShutter Shutter(Simulation sim, Building b)
+        {
+            if (!b.Pucca || b.Layout != HouseLayout.ShopHouse) return ShopShutter.None;
+            int hour = (int)(sim.State.Clock.SimTime % 86_400 / 3600);
+            Sim.Core.Business.Business mine = Sim.Core.Town.ShopHouseRules.ShopOf(sim, b);
+            bool open = mine != null ? mine.Status == Sim.Core.Business.BusinessStatus.Open && hour >= mine.OpenHour && hour < mine.CloseHour
+                : Sim.Core.Town.ShopHouseRules.IsLet(b) && hour >= 8 && hour < 20;
+            return open ? ShopShutter.Open : ShopShutter.Shut;
+        }
+
         public static MapVm Build(ViewContext ctx)
         {
             Simulation sim = ctx.Sim;
@@ -748,7 +767,7 @@ namespace Sim.View.Views
             if (yards > 0) { map.HomeX /= yards; map.HomeY /= yards; }
 
             foreach (Building b in land.Buildings)
-                if (b.TileId >= 0 && !Sim.Core.Town.ClinicRules.IsQuarters(sim, b)) map.Buildings.Add(new BuildingVm { Id = b.Id, DefId = defs.Buildings[b.Def].Id, TileId = b.TileId, Pucca = b.Pucca, Flats = Sim.Core.Town.FlatRules.Divided(b), Upgrading = Sim.Core.Town.UpgradeRules.Underway(sim, b.Id) != null, ForSale = b.ForSale }); // the godown is in the mandi town (ADR 0087)
+                if (b.TileId >= 0 && !Sim.Core.Town.ClinicRules.IsQuarters(sim, b)) map.Buildings.Add(new BuildingVm { Id = b.Id, DefId = defs.Buildings[b.Def].Id, TileId = b.TileId, Pucca = b.Pucca, Flats = Sim.Core.Town.FlatRules.Divided(b), Shop = Shutter(sim, b), Upgrading = Sim.Core.Town.UpgradeRules.Underway(sim, b.Id) != null, ForSale = b.ForSale }); // the godown is in the mandi town (ADR 0087)
             foreach (Sim.Core.Town.EventEffect fx in Sim.Core.Town.EventRules.State(sim)?.Effects ?? new List<Sim.Core.Town.EventEffect>())
                 if (fx.Kind == Sim.Core.Town.EventEffect.Shut && fx.Code == Sim.Core.Town.EventEffect.ShutBuilding && fx.Until > sim.State.Clock.SimTime)
                 {
@@ -1035,9 +1054,9 @@ namespace Sim.View.Views
                 if (b.Status == Sim.Core.Business.BusinessStatus.Closed) continue;
                 var t = Sim.Core.Business.BusinessRules.TypeOf(sim, b);
                 bool working = b.Status == Sim.Core.Business.BusinessStatus.Open && Sim.Core.Business.BusinessRules.OpenAt(sim, b, hour);
-                map.Businesses.Add(new BusinessVm { Id = b.Id, TileId = b.TileId, TypeId = t.Id, Building = b.Status == Sim.Core.Business.BusinessStatus.Building, Working = working, Pitch = b.Pitch, Size = t.Crew != null ? b.Crewed?.Size ?? 0 : 0,
+                map.Businesses.Add(new BusinessVm { Id = b.Id, TileId = b.TileId, TypeId = t.Id, Building = b.Status == Sim.Core.Business.BusinessStatus.Building, Working = working, Pitch = b.Pitch, InShopHouse = b.House > 0, Size = t.Crew != null ? b.Crewed?.Size ?? 0 : 0,
                     Smoke = working ? Smoke(sim, b, t) : null });
-                if (b.Pitch < 0) map.Tiles[b.TileId].Business = true; // a pitch is the village's square, not your acre
+                if (b.Pitch < 0 && b.House == 0) map.Tiles[b.TileId].Business = true; // a pitch is the village's square, not your acre; a shop-house is the house's
                 // A storm, the heat's midday or a frost morning keeps them inside (spec 034 §3.4); an open shop keeps its people out at night.
                 bool inside = MapIndoors.WorkersIn(ctx.Ui.Indoors, map.Weather, hour);
                 if (working && !inside) AddWorker(sim, b, map);
@@ -1126,6 +1145,8 @@ namespace Sim.View.Views
                 foreach (long id in x.Members)
                 {
                     Sim.Core.People.Citizen c = s.Citizen(id);
+                    if (Sim.Core.Town.ScholarshipRules.Studying(sim, c)) continue; // away studying (spec 043 §3.7)
+                    if (!fest && Sim.Core.Town.ScholarshipRules.IsNurse(sim, c)) continue; // at the clinic
                     if (!fest && (c.Job == Sim.Core.People.CitizenJob.Hand || c.Job == Sim.Core.People.CitizenJob.Business || c.Labouring(ctx.Now))) continue; // at work
                     if (fest && (c.Job == Sim.Core.People.CitizenJob.Hand || StallKeeper(sim, c, map))) continue; // the hand is drawn as himself; a stall's keeper stays at his stall
                     if (map.People.Exists(p => p.Key == "pupil:" + c.Id)) continue; // at school
@@ -1340,7 +1361,7 @@ namespace Sim.View.Views
                     foreach (long id in x.Members)
                     {
                         Sim.Core.People.Citizen m = s.Citizen(id);
-                        if (m.Job == Sim.Core.People.CitizenJob.Hand || StallKeeper(sim, m, map) || Sim.Core.People.HouseholdRules.IsChild(sim, m)) continue;
+                        if (m.Job == Sim.Core.People.CitizenJob.Hand || StallKeeper(sim, m, map) || Sim.Core.People.HouseholdRules.IsChild(sim, m) || Sim.Core.Town.ScholarshipRules.Studying(sim, m)) continue;
                         c = m;
                         break;
                     }

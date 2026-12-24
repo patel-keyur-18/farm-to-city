@@ -1634,30 +1634,31 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 48 · 10–16 Feb 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** To do
-- **Branch:** `sprint/48-…`, made fresh from `main` after the previous sprint's pull request is merged
+- **Status:** In progress (started 2026-12-23)
+- **Branch:** `sprint/48-holding-shophouses` (from `main` after PR #61)
 - **Goal:** The holding (US-321); scholarships (US-322); the founder's bungalow (US-323); shop-houses (US-324); farmland that pays (US-325).
 - **Points:** 26 (US-325 re-pointed from 3 to 8 by spec 037)
 - **Specs for the owner to review:** —
-- **Device build:** Yes
+- **Device build:** No (owner, 2026-12-23): the Development build and device checks wait for the end of Phase 4A (owner, 2026-12-13); s46 and s47 Device-only rows stay open for it
+- **Story order (owner, 2026-12-23):** US-325, US-324, US-323, US-321, US-322. US-323 carries spec 037's AC-18 and AC-19 (the sprint's last of the three)
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-321 | One manager for several businesses (a holding) | [F12.6](features/F12.6-managers-valuation-and-exit.md) | 5 | Should | To do |
-| US-322 | Scholarships and locally trained professionals | [F14.1](features/F14.1-school-and-literacy.md) | 5 | Should | To do |
-| US-323 | The founder's bungalow | [F15.8](features/F15.8-building-upgrades-and-overlays.md) | 3 | Should | To do |
-| US-324 | Shop-houses | [F15.3](features/F15.3-zoning-and-land-value.md) | 5 | Should | To do |
-| US-325 | Farmland that pays | [F15.3](features/F15.3-zoning-and-land-value.md) | 8 | Should | To do |
+| US-321 | One manager for several businesses (a holding) | [F12.6](features/F12.6-managers-valuation-and-exit.md) | 5 | Should | Approved (2026-12-23) |
+| US-322 | Scholarships and locally trained professionals | [F14.1](features/F14.1-school-and-literacy.md) | 5 | Should | Approved (2026-12-23) |
+| US-323 | The founder's bungalow | [F15.8](features/F15.8-building-upgrades-and-overlays.md) | 3 | Should | Approved (2026-12-23) |
+| US-324 | Shop-houses | [F15.3](features/F15.3-zoning-and-land-value.md) | 5 | Should | Approved (2026-12-23) |
+| US-325 | Farmland that pays | [F15.3](features/F15.3-zoning-and-land-value.md) | 8 | Should | Approved (2026-12-23) |
 
 **Sprint end checklist**
 
-- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
-- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
-- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
-- [ ] Test checklist with device-only rows marked (when there is a build)
-- [ ] `STATUS.md`, feature files and this file updated
-- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+- [x] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [x] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
+- [x] Test checklist with device-only rows marked (`docs/test-checklists/s48-holding-shophouses.md`; no build this sprint)
+- [x] `STATUS.md`, feature files and this file updated
+- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
 
 
 ## Sprint 49 · 17–23 Feb 2027 · Phase 4 · Town & City (4A: Phase 4A)

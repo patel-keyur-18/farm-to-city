@@ -53,7 +53,6 @@ namespace Sim.Core.Tests
         [Test]
         public void Schema38_Town()
         {
-            if (Update) WriteCurrentFixtures();
             SimConfig config = SaveTests.Config();
             LoadResult r = SaveCodec.Read(File.ReadAllBytes(Town38Fixture), config, MinSchema);
             Assert.That(r.Error, Is.EqualTo(SaveError.None), r.Detail);
