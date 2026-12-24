@@ -1,0 +1,48 @@
+# The balance set at full seed counts (ADR 0307). Not part of the pull request checks: start it by hand at a
+# sprint's end, or whenever needed:  gh workflow run balance.yml -f seeds=200
+# It also runs on a pull request that changes this file, to prove the change works.
+name: Balance
+
+on:
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: Seeds for tests that read FTC_SEEDS
+        default: '200'
+      seasons:
+        description: Seasons for the archetype run (empty = 32, 48 = year 12)
+        default: ''
+      filter:
+        description: A dotnet test filter to run only that (empty = the whole balance set)
+        default: ''
+  pull_request:
+    paths: ['.github/workflows/balance.yml']
+
+jobs:
+  balance:
+    name: balance (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.filter && '[{"part":"filtered","filter":""}]' || '[{"part":"archetypes","filter":"Name=Archetypes_WithinTwentyPercent"},{"part":"services","filter":"Name=Services&TestCategory=Balance"},{"part":"gates","filter":"FullyQualifiedName~Sim.Core.Tests.GateTests&Name!=Services&TestCategory=Balance"},{"part":"others","filter":"TestCategory=Balance&FullyQualifiedName!~Sim.Core.Tests.GateTests&Name!=Archetypes_WithinTwentyPercent"}]') }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build (Release)
+        run: dotnet build FarmToCity.sln --configuration Release
+
+      - name: Run
+        env:
+          SEEDS: ${{ inputs.seeds || '200' }}
+          SEASONS: ${{ inputs.seasons }}
+          FILTER: ${{ inputs.filter || matrix.filter }}
+        run: |
+          export FTC_SEEDS="$SEEDS"
+          if [ -n "$SEASONS" ]; then export FTC_SEASONS="$SEASONS"; fi
+          dotnet test tests/Sim.Core.Tests --configuration Release --no-build --filter "$FILTER" --logger "console;verbosity=detailed"

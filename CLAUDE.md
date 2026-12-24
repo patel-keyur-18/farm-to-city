@@ -107,7 +107,7 @@ dotnet test
 dotnet run --project tools/Tools.Balancer
 ```
 
-Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `dotnet build` and `dotnet test` on every push. Unity builds are made by the owner on a MacBook Air M2 with Xcode 27.1, and tested on an iPhone 13 (ADR 0026).
+Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `dotnet build` and `dotnet test` on every push. The balance set at 200 seeds is a second workflow started by hand, at a sprint's end or when needed (ADR 0307): `gh workflow run balance.yml -f seeds=200` (add `--ref <branch>` for a branch). It is not run on the Mac. Unity builds are made by the owner on a MacBook Air M2 with Xcode 27.1, and tested on an iPhone 13 (ADR 0026).
 
 ## Key decisions (see `docs/decisions/` for full text)
 
@@ -419,6 +419,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0304 | US-330 plan check: recycling is added to waste collection (the post and collector stay), on the post's acre; it raises the people served to 1,000 and earns 1,500 a season |
 | 0305 | US-330 as built: the yard is a section on the collection post's sheet, paid from the usual pay rows, the guard counts its earnings, two pictures on the post's acre; the map view's utility arrays were one short |
 | 0306 | Sprint 49 balance and the independent review: the 20% rule 1.179 on 200 seeds, the tailor and carpenter tuned to about 8,000 a season, 10 important and 14 minor findings fixed or flagged (no archetype bot owns a machine) |
+| 0307 | The balance set runs on CI: `balance.yml`, started by hand, 200 seeds in four jobs; no longer run on the Mac |
 
 ## Current status
 
