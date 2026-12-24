@@ -435,7 +435,7 @@
 
 ## Next up
 
-**US-329 (the tailor and the carpenter) is built and Editor-checked, and waits for the owner's review** (2026-12-24, ADRs 0302, 0303; Preview 57; save schema 40). Balance not tuned (a hired shop loses money in a small town): sprint end. Next: US-330 (recycling) plan check. Next ADR 0304, next preview 58.
+**US-329 (the tailor and the carpenter) is done and approved** (2026-12-24, ADRs 0302, 0303; Preview 57; save schema 40). Balance not tuned (a hired shop loses money in a small town): sprint end. Next: US-330 (recycling) plan check. Next ADR 0304, next preview 58.
 
 **US-327 (the yard sheet, the nudge, a greyed button's reason) is done and approved** (2026-12-24, ADR 0301; Preview 56; no save change). Next: US-329 (the tailor and the carpenter) plan check. Next ADR 0302, next preview 57.
 

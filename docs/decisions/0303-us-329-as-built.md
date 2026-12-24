@@ -1,6 +1,6 @@
 # 0303. The tailor and the carpenter as built
 
-- Status: Accepted (as built, 2026-12-24; waiting for the owner's review)
+- Status: Accepted (owner, 2026-12-24)
 - Date: 2026-12-24
 - Deciders: Keyur Patel
 - Related: ADR 0302; spec 043 §3.8, spec 017; US-329; Preview 57
