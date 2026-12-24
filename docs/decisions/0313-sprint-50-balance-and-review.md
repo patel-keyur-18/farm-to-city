@@ -22,6 +22,15 @@ A7 asks that a favour-myself chair lose more elections than a fair one. On the T
 
 **Decision: A.** This amends A7 and spec 041 AC-13. Held by `GateTests.TownBotFavourMyself`.
 
+## What you pay the town yourself is never its regular income (owner)
+
+The review found that the betterment charge (ADR 0310) counted as town income, so taking a field out of the plan and widening it again could buy the Town's surplus goal. The same held, before this sprint, for your own land-use fee: change a field to homes, back to farmland, and again.
+
+- A: file your own fee and charge like a gift; builders' fees stay income.
+- B: leave the fee: it costs real money and buys only that one goal.
+
+**Decision: A** (the charge was already moved as a review fix). Both post to the gifts account, so no new account or save change; the labels read "gifts and charges from you". Amends spec 036 §3.3 and ADR 0234's treatment of your own fee.
+
 ## Flagged, not changed
 
 - **Road upkeep:** skipping is dearer for the trucks, buses and a paved town, but not for a small mill (ADR 0241); A7's "never dearer to skip" carries that exception.

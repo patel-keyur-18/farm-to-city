@@ -201,7 +201,9 @@ namespace Sim.Core.Tests
             Ok(sim, new ZoneParcel(Uses.T(sim), "e1", Zone.Commercial));
             Assert.That(sim.State.Ledger.Cash, Is.EqualTo(cash - fee));
             Assert.That(Uses.P(sim, "e1").CostBasis, Is.EqualTo(basis + fee), "part of what the land cost");
-            Assert.That(-sim.State.Treasury.Ledger.Balance(Account.LandUseFees), Is.EqualTo(fee));
+            // ADR 0313: your own fee is filed like a gift, never the town's regular income, or changing a field back and forth would buy its surplus.
+            Assert.That(-sim.State.Treasury.Ledger.Balance(Account.GiftsFromFounder), Is.EqualTo(fee));
+            Assert.That(sim.State.Treasury.Ledger.Balance(Account.LandUseFees), Is.Zero, "builders' fees alone are income");
 
             long after = sim.State.Ledger.Cash;
             Ok(sim, new ZoneParcel(Uses.T(sim), "e1")); // between town uses: free

@@ -94,6 +94,8 @@ From the Township, every parcel has one **use**:
 | On your parcel | The fee is a tap card (cash before and after, what the use allows); it **adds to the parcel's book value** (part of what the land cost to develop), not an expense | |
 | A town left alone | Builders fill the plan, then add floors (spec 037). The plan widens only by a chair's choice (ADR 0226 §3.3) | |
 
+**Your own fee and charge (ADR 0313).** What you pay to change your own land's use, or to take it into the plan, is filed with your gifts: it is never the town's regular income, so it buys no surplus. Fees from builders are income.
+
 ### 3.4 The buffer rule and ready plots (G4, US-302)
 
 - **The buffer:** no tile of an industrial parcel may **touch** (side or corner) a tile with a home (yours, a hand's hut, a builder's home, the old village's houses) or the school, secondary school or clinic. A road, lane, tree belt, field, scrub or river tile between is enough. **It works both ways:** you can't make a parcel residential beside an industrial one, and builders never build or add a floor there. Buildings from before the plan are left as they are (the kiln by the houses stays). The rule reads the **built** tile, not the whole parcel: an empty residential parcel may lie beside an industrial one, but no home is ever built on a tile touching it (ADR 0226 §10.3's "never touches a residential acre" read this way, so a zoned but empty acre never blocks the estate). A refused card names the tile that blocks it ("Kamla's house touches this acre: leave a field or a road between").

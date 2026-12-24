@@ -114,7 +114,7 @@ namespace Sim.Core.Town
                 if (!sim.State.Ledger.CanAfford(fee)) return RejectReason.InsufficientFunds;
                 sim.State.Ledger.Post(t, sim.Period, "ledger.landUseFee", "parcel:" + parcelId, new Posting(Account.Land, fee), new Posting(Account.Cash, -fee));
                 p.CostBasis += fee; // part of what the land cost to develop (spec 036 §3.3)
-                TreasuryRules.CollectFee(sim, "landUse", fee, Account.LandUseFees);
+                TreasuryRules.CollectFee(sim, "landUse", fee, Account.GiftsFromFounder); // yours, like a gift: never regular income (ADR 0313)
             }
             p.Zone = (int)zone;
             sim.Emit(new AcreZoned(t, parcelId, (int)zone));

@@ -142,7 +142,7 @@ namespace Sim.View.Tests
             Assert.That(w2.Rows.Count(x => x.Value != null && Regex.IsMatch(x.Value, @"\d")), Is.GreaterThan(0));
         }
 
-        // Land-use fees have their own row, so the rows add up to "Money in".
+        // A land-use fee shows on a row, so the rows add up to "Money in".
         [Test]
         public void LandUseFees_HaveARow()
         {
@@ -152,7 +152,8 @@ namespace Sim.View.Tests
             long season = sim.Clock.SecondsPerSeason;
             sim.AdvanceTo((sim.State.Clock.SimTime / season + 1) * season + 3600);
             SheetVm inOut = TreasurySheet.Statement(ViewKit2.Context(sim), sim.State.Treasury.Reports.Last().Period, TreasurySheet.InOut);
-            Assert.That(inOut.Lines.Any(l => l.Label == "Land-use fees"), Is.True, string.Join(" | ", inOut.Lines.Select(l => l.Label)));
+            // Your own fee is filed with your gifts (ADR 0313); the Land-use fees row is for what builders pay.
+            Assert.That(inOut.Lines.Any(l => l.Label == "Gifts and charges from you"), Is.True, string.Join(" | ", inOut.Lines.Select(l => l.Label)));
         }
 
         // AC-17: every figure on the treasury's sheets has a Why? that is words, not a factor.
