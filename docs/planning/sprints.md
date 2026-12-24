@@ -1682,7 +1682,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 **Sprint end checklist**
 
 - [x] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
-- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [x] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
 - [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
 - [x] Test checklist with device-only rows marked (`s49-machines-crafts-recycling.md`; no build this sprint)
 - [x] `STATUS.md`, feature files and this file updated
@@ -1712,7 +1712,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 **Sprint end checklist**
 
 - [x] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
-- [x] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
 - [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
 - [x] Test checklist with device-only rows marked (when there is a build)
 - [x] `STATUS.md`, feature files and this file updated
