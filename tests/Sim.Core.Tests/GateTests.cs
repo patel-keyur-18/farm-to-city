@@ -360,7 +360,7 @@ namespace Sim.Core.Tests
             {
                 bool stations = k % 2 == 0;
                 int broken = 0, foul = 0, recovering = 0;
-                long unpaid = 0, sewageSince = -1;
+                long unpaid = 0, sewageSince = -1; // since the sewage plant was finished, or a flood last stopped it
                 Simulation last = null;
                 Economy.RunBot(config, new TownBot(false, stations), 90, (ulong)(k / 2 + 1), sim =>
                 {
@@ -368,13 +368,15 @@ namespace Sim.Core.Tests
                     var tr = sim.State.Treasury;
                     if (tr == null || !tr.Opened) return;
                     if (tr.Cash < 0 || tr.Ledger.Reconcile() != null) broken++;
-                    // The river moves 10 points a close (spec 042 §3.6), so it may read foul until the first close after the plant is finished; after a season it never may.
+                    // The river moves 10 points a close (spec 042 §3.6), so it may read foul until it has had two closes to recover: after the plant is finished, or
+                    // after a flood stops it (spec 043 §3.3). Past that it never may.
+                    foreach (Sim.Core.Events.SimEvent e in sim.PendingEvents) if (e is Sim.Core.Events.FloodStruck && sewageSince >= 0) sewageSince = e.SimTime;
                     if (Sim.Core.Town.UtilityRules.Built(sim, Sim.Core.Definitions.UtilityDef.Sewage))
                     {
                         if (sewageSince < 0) sewageSince = sim.State.Clock.SimTime;
                         if (Sim.Core.Town.RiverRules.StateNow(sim) == Sim.Core.Town.RiverRules.Foul)
                         {
-                            if (sim.State.Clock.SimTime - sewageSince >= sim.Clock.SecondsPerSeason) foul++; else recovering++;
+                            if (sim.State.Clock.SimTime - sewageSince >= 2 * sim.Clock.SecondsPerSeason + 2 * 86_400) foul++; else recovering++; // the two days a flood stops it, then two closes
                         }
                     }
                     foreach (Sim.Core.Events.SimEvent e in sim.PendingEvents)

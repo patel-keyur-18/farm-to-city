@@ -29,7 +29,7 @@ namespace Sim.Core.Tests
         }
 
         /// <summary>A seeded random command among Phase 4A's 44.</summary>
-        private static Command Town4aCommand(Simulation sim, long t, ulong r)
+        private static Command Town4aCommand(Simulation sim, long t, ulong r, int which = -1)
         {
             int Pick(int k, int n) { return n <= 0 ? 0 : (int)Rng.Below(Rng.Next(r, (RngStream)(980 + k), 0, 0), (ulong)n); }
             var map = sim.Config.Game.Map;
@@ -56,7 +56,7 @@ namespace Sim.Core.Tests
             bool on = Pick(9, 2) == 0;
             int n = Pick(10, 6);
             long money = (Pick(11, 200) + 1) * 1000 * Money.Coin;
-            switch (Pick(0, Town4aCommands))
+            switch (which >= 0 ? which : Pick(0, Town4aCommands))
             {
                 case 0: return new LetShop(t, house);
                 case 1: return new EndShopLease(t, house);
@@ -134,10 +134,18 @@ namespace Sim.Core.Tests
             FoodPlant.Open(works);
             Simulation scholars = ScholarshipTests.Offered(out _, "construction_firm");
             CashTo(scholars, 5_000_000 * Money.Coin);
+            Simulation sponsored = ScholarshipTests.Offered(out People.Citizen student, "construction_firm"); // one already studying, to stop
+            CashTo(sponsored, 5_000_000 * Money.Coin);
+            Ok(sponsored, new SponsorStudent(sponsored.State.Clock.SimTime, student.Id, ScholarSubject.Engineer));
             Simulation holding = Uses.Town(3);
             CashTo(holding, 5_000_000 * Money.Coin);
             HoldingTests.Open(holding, "bakery", "dairy");
-            HoldingTests.Posted(holding);
+            HoldingTests.Posted(holding); // a manager to hire
+            Simulation joined = Uses.Town(3); // a holding with its businesses in, to leave
+            CashTo(joined, 5_000_000 * Money.Coin);
+            Sim.Core.Business.Business[] two = HoldingTests.Open(joined, "bakery", "dairy");
+            Ok(joined, new HireGeneralManager(joined.State.Clock.SimTime, HoldingTests.Posted(joined).Id, OfferLevel.High));
+            foreach (Sim.Core.Business.Business b in two) Ok(joined, new JoinHolding(joined.State.Clock.SimTime, b.Id));
             Simulation hotel = HotelKit.Town();
             HotelKit.Open(hotel);
             HotelKit.Paved(hotel, Sim.Core.Definitions.RoadCondition.Potholed);
@@ -161,7 +169,7 @@ namespace Sim.Core.Tests
             Simulation scandal = ElectionTests.Ready();
             typeof(PoliticsState).GetProperty("ScandalUnseen").GetSetMethod(true).Invoke(scandal.State.Township.Politics, new object[] { true });
             typeof(PoliticsState).GetProperty("OutSince").GetSetMethod(true).Invoke(out_.State.Township.Politics, new object[] { out_.State.Clock.SimTime - 40 * out_.Clock.SecondsPerSeason });
-            return new[] { bond, shop, works, scholars, holding, hotel, trucks, machines, firm, flats, out_, council, scandal };
+            return new[] { bond, shop, works, scholars, holding, hotel, trucks, machines, firm, flats, out_, council, scandal, joined, sponsored };
         }
 
         // ADR 0226 §15 A7: from the Town bot's town, 20 long sequences of random commands at one instant: net worth never rises by more than a coin a command
@@ -177,7 +185,7 @@ namespace Sim.Core.Tests
             Simulation[] kits = Town4aKitTowns(); // built one at a time: the kits assert
             Runs.Each(states + kits.Length, i =>
             {
-                ulong seed = (ulong)(i + 1);
+                ulong seed = i < states ? (ulong)(i + 1) : (ulong)(1001 + i - states); // the kit towns draw the same commands however many bot towns run
                 Simulation sim = i < states ? Economy.RunBot(config, new TownBot(false), 70 + i % 4, seed, null).Sim : kits[i - states];
                 long t = sim.State.Clock.SimTime;
                 for (int q = 0; q < 20; q++)
@@ -190,7 +198,8 @@ namespace Sim.Core.Tests
                         ulong r = Rng.Next(seed, (RngStream)976, (ulong)q, (ulong)c);
                         // Ten sequences of 4A's commands alone, then ten half mixed with what they could loop with: buying, selling, zoning, founding and the town's works (ADR 0226 §15 A7).
                         bool town = sim.State.Treasury != null && sim.State.Businesses != null;
-                        Command cmd = q < 10 || !town || r % 2 == 0 ? Town4aCommand(sim, t, r / 2) : r % 8 == 1 ? Town4aVariant(sim, t, r / 8) : TownshipCommand(sim, t, r / 8);
+                        // The first sequence walks all 44 from the last to the first (so a manager is used before he is dismissed), so no command is left to luck.
+                        Command cmd = q == 0 ? Town4aCommand(sim, t, r, Town4aCommands - 1 - c % Town4aCommands) : q < 10 || !town || r % 2 == 0 ? Town4aCommand(sim, t, r / 2) : r % 8 == 1 ? Town4aVariant(sim, t, r / 8) : TownshipCommand(sim, t, r / 8);
                         long was = Reporting.NetWorth(sim).Total;
                         if (sim.Execute(cmd).Accepted) { accepted++; ran.Add(cmd.GetType().Name + " " + (Reporting.NetWorth(sim).Total - was)); tally.AddOrUpdate(cmd.GetType().Name, 1, (k, v) => v + 1); }
                     }

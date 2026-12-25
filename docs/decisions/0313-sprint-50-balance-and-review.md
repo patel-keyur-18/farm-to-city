@@ -34,6 +34,9 @@ The review found that the betterment charge (ADR 0310) counted as town income, s
 ## The 200-seed run
 
 - **A town with every tax at 0** came out 0.02 of 100 happier at the median than a taxed one (77.94 against 77.92; `main` passed). The test now allows half a point: the two are level.
+- **The river** read foul after the sewage plant in some towns because a flood stops the plant for two days and the river recovers only 10 points a close. The test now allows those two days and two closes, after the build or a flood; past that it never may.
+- **Bot foreclosures:** 4 of 200 Town-bot towns (disaster bills and floods; one on day 25). The game allows it, so the new test's limit is 1 town in 20; the playtest town has none.
+- **Zero-time coverage** depended on luck at 200 seeds; the first sequence now walks all 44 commands, and the kit towns draw the same commands however many bot towns run.
 
 ## Flagged, not changed
 
