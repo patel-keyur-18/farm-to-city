@@ -337,12 +337,13 @@ namespace Sim.Core.Tests
 
         private static void ManagedMeasure(SimConfig config, int[] styles = null)
         {
+            int seeds = int.TryParse(System.Environment.GetEnvironmentVariable("FTC_SEEDS"), out int n) ? n : 12;
             var types = new System.Collections.Concurrent.ConcurrentDictionary<string, System.Collections.Concurrent.ConcurrentBag<double>>();
             (double Worth, double Profit) Median(int? style)
             {
                 types.Clear();
-                var worth = new double[12]; var profit = new double[12];
-                Runs.Each(12, i =>
+                var worth = new double[seeds]; var profit = new double[seeds];
+                Runs.Each(seeds, i =>
                 {
                     Economy.Run run = Economy.RunBot(config, new Tools.Balancer.TownshipBot(false) { ManagerStyle = style }, 60, (ulong)(i + 1), null);
                     worth[i] = (double)Reporting.NetWorth(run.Sim).Total / 100.0 / ((double)run.Sim.State.Market.PriceIndex.Raw / 4294967296.0);
@@ -364,7 +365,7 @@ namespace Sim.Core.Tests
                     profit[i] = p / 100.0;
                 });
                 TestContext.Out.WriteLine("MANAGED   by type (median last season profit): " + string.Join(", ", types.OrderBy(k => k.Key).Select(k => k.Key + " " + k.Value.OrderBy(v => v).ElementAt(k.Value.Count / 2).ToString("0") + " (" + k.Value.Count + ")")));
-                return (worth.OrderBy(w => w).ElementAt(6), profit.OrderBy(w => w).ElementAt(6));
+                return (worth.OrderBy(w => w).ElementAt(seeds / 2), profit.OrderBy(w => w).ElementAt(seeds / 2));
             }
             (double Worth, double Profit) hired = Median(null);
             TestContext.Out.WriteLine("MANAGED hired: net worth median " + hired.Worth.ToString("0") + ", businesses' last season profit " + hired.Profit.ToString("0"));

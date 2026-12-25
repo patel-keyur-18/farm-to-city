@@ -191,16 +191,19 @@ namespace Tools.Balancer
         protected override bool KeepsClear(Simulation sim, int tile) { return _industry.Contains(sim.State.Land.Tiles[tile].ParcelId) || base.KeepsClear(sim, tile); }
 
         /// <summary>The school's share from the treasury, once it holds it (the treasury pays: a gift of the bot's own money is not needed).</summary>
-        /// <summary>From the Town: the police and fire stations (spec 043 §3.1), the grid and the treatment and sewage plants (spec 042 §3.5), as soon as the treasury can pay each.</summary>
+        /// <summary>From the Town: the police and fire stations (spec 043 §3.1), the grid and the treatment and sewage plants (spec 042 §3.5), as soon as the treasury can pay each and still hold
+        /// a season's bills: the works' own cards warn a player of the same (Sprint 51: one town in 200 spent its last coin on a station the day before a close).</summary>
         private static void Stations(Simulation sim, long t)
         {
+            long bills = 0;
+            for (int d = 0; d < TreasuryState.Departments; d++) bills += TreasuryRules.Needs(sim, d);
             foreach (int u in new[] { UtilityDef.Grid, UtilityDef.Treatment, UtilityDef.Sewage })
             {
                 string work = UtilityRules.Def(sim, u).Work;
-                if (!UtilityRules.Built(sim, u) && UtilityRules.CanCommission(sim, work) == RejectReason.None && sim.State.Treasury.Cash >= UtilityRules.Cost(sim, u)) Ok(sim, new CommissionWorks(t, work));
+                if (!UtilityRules.Built(sim, u) && UtilityRules.CanCommission(sim, work) == RejectReason.None && sim.State.Treasury.Cash >= UtilityRules.Cost(sim, u) + bills) Ok(sim, new CommissionWorks(t, work));
             }
             for (int i = 0; i < StationRules.Count; i++)
-                if (StationRules.CanCommission(sim, i) == RejectReason.None && sim.State.Treasury.Cash >= StationRules.Share(sim, i)) Ok(sim, new CommissionWorks(t, StationRules.Def(sim, i).Work));
+                if (StationRules.CanCommission(sim, i) == RejectReason.None && sim.State.Treasury.Cash >= StationRules.Share(sim, i) + bills) Ok(sim, new CommissionWorks(t, StationRules.Def(sim, i).Work));
         }
 
         private void School(Simulation sim, long t)
