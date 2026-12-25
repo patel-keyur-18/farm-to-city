@@ -437,10 +437,14 @@
 
 **Sprint 51 started 2026-12-25** (ADR 0314), branch `sprint/51-editor-checks-and-builds`, from `main` after PR #65 (merged, `7a96a25d`): every Phase 4 checklist row checked in the Editor, then the fixes, then the owner's Development build with the device-only rows, then the Release build. The Town playtest runs beside Phase 4B (Sprint 52 onwards). Next ADR 0319, next preview 62, save schema 40.
 - **Editor checks:** done. 58 findings (`docs/test-checklists/s51-editor-check-findings.md`); all fixed and seen right in the Editor again (pop-ups one at a time: ADR 0315; the hiring board as a list: ADR 0317).
-- **The owner's three rule choices** are made: ADR 0316 (the truck), ADR 0317 (the board), ADR 0318 (buffaloes; its 200-seed balance run on GitHub is to be read).
+- **The owner's three rule choices** are made: ADR 0316 (the truck), ADR 0317 (the board), ADR 0318 (buffaloes).
 - **Render reading (S51):** the richest test town (24 businesses, 387 people), so it is not comparable with US-331's: 1,653 draw calls at the crowded view. The new meadow adds none there and 146 at the south edge (980).
 - **The checklists' Result columns** are filled for every Editor row (147); the 22 device-only rows are gathered in `s50-phase-4a-dev-build.md`.
-- **Then:** the 200-seed balance run read, the independent sprint review, the pull request, the owner's Development build.
+- **Independent review (Opus):** no blocker, 11 findings, all fixed.
+- **Tests (2026-12-25, `9814dd6e`):** CI green, Sim.Core 1,553, Sim.View 916, Game.Services 9. Balance at 200 seeds: archetypes (the 20% rule), others, `Services`, `Managed` and `Mill` pass; the `gates` part of run 51755688720 (started on `9388347f`) was still running when the pull request opened: read it.
+- **Watch:** a home-shed buffalo on bought feed pays back in 2.01 game years, at the bottom of spec 012's band (2 to 3.5).
+- **With the owner:** merge the pull request; the Development build (`s50-phase-4a-dev-build.md`, a big town for the frame rate too); then the Release build (`s50-town-playtest.md`), the playtest town written again on the day of import (`playtest-save 3 … town`).
+- **Next:** Sprint 52, Phase 4B's first sprint (planning).
 
 
 **Sprint 50 is done (2026-12-25; the pull request is open), branch `sprint/50-exploits-playtest-release`.** US-331 (exploit checks and balance) and US-332 (the playtest town) are done except the owner's builds; US-333 to US-335 are cut (ADR 0308). Decisions: ADRs 0308 to 0313 (the borrowing fix; Township pace day 125; a betterment charge; petitions and the vote; longer civic and tower reaches; the balance and review). The independent review's 8 important and 15 minor findings are fixed or flagged (ADR 0313). Every part of the 200-seed set passed on GitHub (`balance.yml`, ADR 0307); the 20% rule passes at year 8, and year 12 (1.299, as on `main`) is a known gap for the City half.
