@@ -44,8 +44,8 @@
 | 5e | Enact it; wait two closes | The card says first paid at the close and works from the season after; then the layer and the card show halved figures; the plant's Books gain a *Compliance* line (5% of its sales) | | PASS (Editor, 2026-12-25) |
 | 5f | Found a food plant, mill or kiln on an acre beside homes | The confirm card says its smoke and noise lower land value on N acres, M of them yours, and the health of K homes; a refusal for homes beside industry names the source and its reach | | PASS (Editor, 2026-12-25) |
 | 6 | Open every new sheet at Text size 80, 100 and 125% (Menu → Settings) | Nothing clipped or overlapping | | PASS (Editor, 2026-12-25) |
-| 7 | Frame time over the plant's estate and the layer | Both p95s within ADR 0094 | Yes | |
-| 8 | Close and reopen the app with the plant, the policy and the layer used | Everything as left; a 72 h away catch-up is fine | Yes | |
+| 7 | Frame time over the plant's estate and the layer | Both p95s within ADR 0094 | Yes | **PASS** (the owner, 2026-12-25; ADR 0319). Farthest zoom: main p95 4.62 ms, GPU p95 7.50 ms, 60.0 fps, 0.00% over 25 ms. Default view: passed, figures not given |
+| 8 | Close and reopen the app with the plant, the policy and the layer used | Everything as left; a 72 h away catch-up is fine | Yes | **PASS** (the owner, 2026-12-25; ADR 0319) |
 
 ## What to report
 

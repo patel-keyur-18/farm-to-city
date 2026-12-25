@@ -46,8 +46,8 @@
 | 18 | A restaurant and tea stall with the hotel's road paved | Both serve more; a newcomer food cart may open and takes at most 30 meals an hour | | PASS (Editor, 2026-12-25) |
 | 19 | Away for a day with these open | The away card and the books agree; nothing is lost | | PASS (Editor, 2026-12-25) |
 | 19b | A festival day or a poll morning with your hotel open | The hotel still sells its nights; your mill and shops rest | | PASS (Editor, 2026-12-25) |
-| 20 | Text size 125% in Settings, then the new sheets | Nothing cut off | *Device only* | |
-| 21 | The new map pictures, zoomed out over the whole town | Smooth, about 60 fps | *Device only* | |
+| 20 | Text size 125% in Settings, then the new sheets | Nothing cut off | *Device only* | **PASS** (the owner, 2026-12-25; ADR 0319) |
+| 21 | The new map pictures, zoomed out over the whole town | Smooth, about 60 fps | *Device only* | **PASS** (the owner, 2026-12-25; ADR 0319). Farthest zoom: main p95 4.62 ms, GPU p95 7.50 ms, 60.0 fps, 0.00% over 25 ms. Default view: passed, figures not given |
 
 ## Known
 

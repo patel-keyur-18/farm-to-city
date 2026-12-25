@@ -1733,7 +1733,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 - [x] T1 Every row of s40 and s42 to s50 checked in the Editor by scripted touch, pass or fail, with its evidence
 - [x] T2 Every failure fixed and checked again (rule or design changes to the owner first): 58 findings, all fixed and seen again (`s51-editor-check-findings.md`; ADRs 0315 to 0318)
-- [ ] T3 The Development build and the device-only rows (the owner)
+- [x] T3 The Development build and the device-only rows (the owner, 2026-12-25): all pass; the memory guard is reached, so no new art until the memory work (ADR 0319)
 - [ ] T4 The Release build (the owner)
 
 **The Town playtest** (US-336, US-337) runs beside Phase 4B with no sprint number; its findings are ad hoc work (ADR 0314). Sprint 52 onwards is Phase 4B.

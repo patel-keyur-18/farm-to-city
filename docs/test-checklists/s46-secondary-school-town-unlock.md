@@ -40,7 +40,7 @@
 | 11 | Sewage plant, *See the river* | The town hall's Town life tab, scrolled to *The river*: quality, what goes in today, where it heads, what it costs | | PASS (Editor, 2026-12-25) |
 | 12 | A fire on a building near the fire station | The card says the fire station came and the bill is smaller | | PASS (Editor, 2026-12-25) |
 | 13 | Away for a day after a station or plant opens | The away card says it opened; a river change is named | | PASS (Editor, 2026-12-25) |
-| 14 | Text size 125% in Settings, then the new sheets | Nothing cut off | *Device only* | |
+| 14 | Text size 125% in Settings, then the new sheets | Nothing cut off | *Device only* | **PASS** (the owner, 2026-12-25; ADR 0319) |
 
 ## Known
 

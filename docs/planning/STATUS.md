@@ -435,7 +435,7 @@
 
 ## Next up
 
-**Sprint 51 started 2026-12-25** (ADR 0314), branch `sprint/51-editor-checks-and-builds`, from `main` after PR #65 (merged, `7a96a25d`): every Phase 4 checklist row checked in the Editor, then the fixes, then the owner's Development build with the device-only rows, then the Release build. The Town playtest runs beside Phase 4B (Sprint 52 onwards). Next ADR 0319, next preview 62, save schema 40.
+**Sprint 51 started 2026-12-25** (ADR 0314), branch `sprint/51-editor-checks-and-builds`, from `main` after PR #65 (merged, `7a96a25d`): every Phase 4 checklist row checked in the Editor, then the fixes, then the owner's Development build with the device-only rows, then the Release build. The Town playtest runs beside Phase 4B (Sprint 52 onwards). Next ADR 0320, next preview 62, save schema 40.
 - **Editor checks:** done. 58 findings (`docs/test-checklists/s51-editor-check-findings.md`); all fixed and seen right in the Editor again (pop-ups one at a time: ADR 0315; the hiring board as a list: ADR 0317).
 - **The owner's three rule choices** are made: ADR 0316 (the truck), ADR 0317 (the board), ADR 0318 (buffaloes).
 - **Render reading (S51):** the richest test town (24 businesses, 387 people), so it is not comparable with US-331's: 1,653 draw calls at the crowded view. The new meadow adds none there and 146 at the south edge (980).
@@ -444,7 +444,9 @@
 - **Tests (2026-12-25, `9814dd6e`):** CI green, Sim.Core 1,553, Sim.View 916, Game.Services 9. Balance at 200 seeds: archetypes (the 20% rule), others, `Services`, `Managed` and `Mill` pass; the `gates` part (run 51755688720, 124 tests) passed but three: `Managed` and `Mill`, already mended, and `TownBotFavourMyself`, whose rule held (9 polls lost against 9, 0.7% richer) and which asked that every one of 200 bots find a chance to favour itself: now most of them.
 - **Watch:** a home-shed buffalo on bought feed pays back in 2.01 game years, at the bottom of spec 012's band (2 to 3.5).
 - **Merged:** PR #66 (`da870b14`, 2026-12-25).
-- **With the owner:** the Development build (`s50-phase-4a-dev-build.md`, a big town for the frame rate too); then the Release build (`s50-town-playtest.md`), the playtest town written again on the day of import (`playtest-save 3 … town`).
+- **Device testing of Phase 4A: closed** (2026-12-25, ADR 0319). All device-only rows pass; farthest zoom main p95 4.62 ms, GPU p95 7.50 ms, 60 fps.
+- **Open question for Sprint 52's plan check:** 56 MB left with every picture loaded, under ADR 0230's 150 MB, so **no new art** until the owner picks A (the release rule, recommended) or B (softer ground).
+- **With the owner:** the Release build (`s50-town-playtest.md`), the playtest town written again on the day of import (`playtest-save 3 … town`); PR #67 to merge.
 - **Next:** Sprint 52, Phase 4B's first sprint (planning).
 
 

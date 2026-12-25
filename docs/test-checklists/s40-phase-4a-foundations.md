@@ -36,9 +36,9 @@
 | 6 | **Memory, art check on.** Developer panel → **Art check** on, quit and reopen from Xcode; wait about 10 s (all 603 pictures load), then 30 s at the farthest zoom; read the gauge again | Write down the figure. The memory line in the panel says "603 pictures" and the ballast. The app is not closed by iOS | **Device only** | **1.61 GB** (Xcode gauge); panel: total 221 MB, graphics driver 1,168 MB, 603 pictures 436 MB, ballast 0; not closed by iOS |
 | 7 | If the gauge isn't shown or looks wrong: Xcode → Open Developer Tool → **Instruments** → **VM Tracker** (and **Allocations**) on the running app, art check on | Write down *Dirty Size* and *Resident Size* for IOSurface / IOAccelerator (the graphics memory) and the total | **Device only** | Not needed: the gauge showed |
 | 8 | Frame check again with the art check on (default view and farthest zoom) | The same limits as row 4 | **Device only** | **PASS** (Village town): main p95 6.18 ms, GPU p95 7.51 ms, 59.7 fps, 0.59% over 25 ms |
-| 9 | Turn the art check off again (quit and reopen) | The memory line says "art check off" | **Device only** | |
+| 9 | Turn the art check off again (quit and reopen) | The memory line says "art check off" | **Device only** | **PASS** (the owner, 2026-12-25; ADR 0319) |
 | 10 | Developer panel → **Golden replays** | ALL PASS | **Device only** | **ALL PASS** (001, 003, 004, 005); 72 h away advance 0.7 ms |
-| 11 | At the next build: Developer panel → **Measure frame time** | The memory line starts "iOS will still give N MB" (added after this build, US-300.T5). Under 150 MB means no more art (ADR 0230 §2). **Close** stays inside the card | **Device only** | |
+| 11 | At the next build: Developer panel → **Measure frame time** | The memory line starts "iOS will still give N MB" (added after this build, US-300.T5). Under 150 MB means no more art (ADR 0230 §2). **Close** stays inside the card | **Device only** | **Read** (2026-12-25, ADR 0319): **56 MB** left with the art check on, under the guard of 150 MB. No new art until the memory work is done |
 
 **What to report:** the four figures (memory off and on, both p95s), anything iOS closed or warned about, and any row that failed. The figures set 4A's art budget (ADR 0198 is closed with them; specs 036 and 037 §12 get their MB).
 

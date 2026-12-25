@@ -45,7 +45,7 @@
 | 17 | *Not now*, then open the hiring board for that job | Your scholar first, with their wage | | PASS after a fix (Editor, 2026-12-25) |
 | 18 | Leave a returned scholar without the job for 2 closes | They leave town; the away card says so | | PASS (Editor, 2026-12-25) |
 | 19 | Every new sheet at 125% text | Nothing clipped | | PASS (Editor, 2026-12-25) |
-| 20 | Play 10 minutes in the Town with the new pictures | Smooth, no heat or memory warnings | Device only | |
+| 20 | Play 10 minutes in the Town with the new pictures | Smooth, no heat or memory warnings | Device only | **PASS** (the owner, 2026-12-25; ADR 0319) |
 
 ## Report
 
