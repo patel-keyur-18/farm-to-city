@@ -67,21 +67,22 @@ namespace Sim.Core.Business
         // ---- your own loads ----
 
         /// <summary>
-        /// What your truck would charge a business of yours for <paramref name="grams"/> (0.8 of the hired price), the legs it takes, or −1 when it cannot: no company, no drivers paid, the day's
-        /// legs gone or the hour past its day. Nothing changes until <see cref="Take"/>.
+        /// How much of a load of <paramref name="grams"/> your truck can carry for a business of yours now, and the legs it takes: the room in the trip under way and the legs left today
+        /// (ADR 0316: a hired lorry takes the rest). 0 when it cannot: no company, no drivers paid, the day's legs gone or the hour past its day. Nothing changes until <see cref="Take"/>.
         /// </summary>
-        internal static long Quote(Simulation sim, Business hirer, long grams, long hired, out int legs)
+        internal static long Fits(Simulation sim, Business hirer, long grams, out int legs)
         {
             legs = 0;
             Business t = Of(sim);
-            if (!Working(sim, t) || t.Id == hirer.Id || grams <= 0) return -1;
-            TruckCompanyDef d = Def(sim);
-            if (MarketRules.HourOfDay(sim) >= BusinessRules.TypeOf(sim, t).CloseHour) return -1;
+            if (!Working(sim, t) || t.Id == hirer.Id || grams <= 0) return 0;
+            if (MarketRules.HourOfDay(sim) >= BusinessRules.TypeOf(sim, t).CloseHour) return 0;
             bool today = Today(sim, t.Trucks); // a price asked changes nothing: the counters roll over only when a load is taken
-            long before = today ? t.Trucks.GramsToday : 0, load = d.LoadGrams;
-            legs = (int)((before + grams + load - 1) / load - (before + load - 1) / load); // the day's loads share trips: a lorry half full takes the next small one
-            if ((today ? t.Trucks.LegsToday : 0) + legs > LegsADay(sim, t)) return -1;
-            return Money.MulRate(hired, HaulageRules.Def(sim).OwnShare);
+            long before = today ? t.Trucks.GramsToday : 0, load = Def(sim).LoadGrams;
+            long begun = (before + load - 1) / load; // the day's loads share trips: a lorry half full takes the next small one
+            long room = begun * load - before + System.Math.Max(0, LegsADay(sim, t) - (today ? t.Trucks.LegsToday : 0)) * load;
+            long carried = System.Math.Min(grams, room);
+            legs = (int)((before + carried + load - 1) / load - begun);
+            return carried;
         }
 
         /// <summary>Your truck carries it: the legs are used and the company is paid what the hirer paid.</summary>

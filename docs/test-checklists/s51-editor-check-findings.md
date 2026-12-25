@@ -17,7 +17,7 @@ Checked on 2026-12-25 in the Unity Editor by scripted touch, on the test towns i
 - [x] A9 *Your season*: "Other sales −8,263 coins", explained as sales from before the record began (s44 3c)
 - [x] A10 The house tax row gives your part as the whole town's (s44 5d)
 - [x] A11 Two cards in the same minute disagree on whether the town can afford a work (s46 9)
-- [ ] A12 Your truck carries nothing for a mill whose day needs more trips than are left (s43 2c). **Owner**
+- [x] A12 Your truck carries nothing for a mill whose day needs more trips than are left (s43 2c). **Owner**: carry what fits (ADR 0316)
 - [x] A13 The town's books: *Money in* is 37,637 coins more than its rows; the highway's terminal fees and the sorted waste have no row (found in the recheck)
 - [x] A14 *Send on a course?* and every choice paid from a business's own cash say "Cost 0 coins" (found in the recheck)
 

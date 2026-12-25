@@ -97,19 +97,25 @@ namespace Sim.Core.Business
         internal static long Charge(Simulation sim, Business b, long grams)
         {
             if (!On(sim) || grams <= 0) return 0;
-            long hired = HiredCost(sim, b.TileId, grams), pay = hired, saved = 0;
-            long own = TruckRules.Quote(sim, b, grams, hired, out int legs);
-            if (own >= 0) { saved = hired - own; pay = own; }
-            BusinessBooks.Draw(sim, b, pay);
-            long paid = System.Math.Min(pay, b.Ledger.Cash);
-            if (own >= 0 && paid < own) saved = hired - paid;
-            if (paid > 0) b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, own >= 0 ? "ledger.haulageOwn" : "ledger.haulage", "business:" + b.Id, new Posting(Account.TransportAndSelling, paid), new Posting(Account.Cash, -paid));
-            if (own >= 0) TruckRules.Take(sim, legs, grams, paid); // your truck is paid what the business paid
+            long carried = TruckRules.Fits(sim, b, grams, out int legs); // your truck takes what fits in its day, a hired lorry the rest (ADR 0316)
+            long hired = HiredCost(sim, b.TileId, grams), hiredOwn = carried == grams ? hired : HiredCost(sim, b.TileId, carried);
+            long own = Money.MulRate(hiredOwn, Def(sim).OwnShare);
+            BusinessBooks.Draw(sim, b, own + hired - hiredOwn);
+            long paidOwn = System.Math.Min(own, b.Ledger.Cash), paidLorry = System.Math.Min(hired - hiredOwn, b.Ledger.Cash - paidOwn);
+            Post(sim, b, "ledger.haulageOwn", paidOwn);
+            Post(sim, b, "ledger.haulage", paidLorry);
+            if (carried > 0) TruckRules.Take(sim, legs, carried, paidOwn); // your truck is paid what the business paid
+            long paid = paidOwn + paidLorry, saved = hiredOwn - paidOwn;
             HaulState h = b.Haul ?? (b.Haul = new HaulState());
             h.Grams += grams;
             h.Paid += paid;
             h.Saved += saved;
             return paid;
+        }
+
+        private static void Post(Simulation sim, Business b, string memo, long paid)
+        {
+            if (paid > 0) b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, memo, "business:" + b.Id, new Posting(Account.TransportAndSelling, paid), new Posting(Account.Cash, -paid));
         }
     }
 }

@@ -120,7 +120,7 @@ namespace Sim.Core.Tests
             Assert.That(own + trucks.Trucks.Legs[TruckState.Town] + trucks.Trucks.Legs[TruckState.Outside], Is.EqualTo(12), "every leg of the day is used");
         }
 
-        // AC-9: when your loads need more legs than the day has, the rest is hired at the hired price; a day's legs are never over 12 a truck.
+        // AC-9 (ADR 0316): when your loads need more legs than the day has, your truck carries what fits and a hired lorry the rest; a day's legs are never over 12 a truck.
         [Test]
         public void OverTheDay()
         {
@@ -128,13 +128,35 @@ namespace Sim.Core.Tests
             Business.Business trucks = TruckKit.Open(sim);
             Business.Business mill = RiceMill.Open(sim);
             TruckKit.PaveAll(sim);
-            long grams = 40_000_000; // 10 legs: fits, with 2 left
-            HaulageRules.Charge(sim, mill, grams);
+            Fixed share = HaulageRules.Def(sim).OwnShare;
+            long Hired(long g) => HaulageRules.HiredCost(sim, mill.TileId, g);
+            HaulageRules.Charge(sim, mill, 38_000_000); // 9.5 legs: the tenth is half empty
             Assert.That(trucks.Trucks.LegsToday, Is.EqualTo(10));
-            long hired = HaulageRules.HiredCost(sim, mill.TileId, grams);
-            long paid = HaulageRules.Charge(sim, mill, grams); // 10 more: 20 > 12
-            Assert.That(trucks.Trucks.LegsToday, Is.EqualTo(10), "no legs left for it");
-            Assert.That(paid, Is.EqualTo(hired), "hired at the full price");
+            long earned = trucks.Trucks.Earned[TruckState.Own], saved = mill.Haul.Saved, cash = mill.Ledger.Cash;
+            long paid = HaulageRules.Charge(sim, mill, 38_000_000); // the half trip and the 2 legs left take 10,000 kg
+            long own = Money.MulRate(Hired(10_000_000), share);
+            Assert.That(trucks.Trucks.LegsToday, Is.EqualTo(12));
+            Assert.That(trucks.Trucks.Earned[TruckState.Own] - earned, Is.EqualTo(own), "the truck is paid for what it carried only");
+            Assert.That(paid, Is.EqualTo(own + Hired(38_000_000) - Hired(10_000_000)), "and the lorry for the rest, at the full price");
+            Assert.That(cash - mill.Ledger.Cash, Is.EqualTo(paid));
+            Assert.That(mill.Haul.Saved - saved, Is.EqualTo(Hired(10_000_000) - own));
+            Assert.That(HaulageRules.Charge(sim, mill, 4_000_000), Is.EqualTo(Hired(4_000_000)), "the day's legs are gone: all hired");
+            Assert.That(trucks.Trucks.LegsToday, Is.EqualTo(12));
+            Assert.That((mill.Ledger.Reconcile(), trucks.Ledger.Reconcile()), Is.EqualTo(((string)null, (string)null)));
+        }
+
+        // ADR 0316: one load bigger than the whole day (a medium mill's 52.8 t is 14 legs): 12 legs by your truck, 2 by a lorry, never all by a lorry.
+        [Test]
+        public void BiggerThanADay()
+        {
+            Simulation sim = Uses.Town();
+            Business.Business trucks = TruckKit.Open(sim);
+            Business.Business mill = RiceMill.Open(sim);
+            TruckKit.PaveAll(sim);
+            long all = HaulageRules.HiredCost(sim, mill.TileId, 52_800_000), fits = HaulageRules.HiredCost(sim, mill.TileId, 48_000_000);
+            long paid = HaulageRules.Charge(sim, mill, 52_800_000);
+            Assert.That(trucks.Trucks.LegsToday, Is.EqualTo(12));
+            Assert.That(paid, Is.EqualTo(Money.MulRate(fits, HaulageRules.Def(sim).OwnShare) + all - fits));
         }
 
         // A company with its drivers unpaid, or none at all, takes no loads: the business hires a lorry.

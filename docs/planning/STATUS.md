@@ -435,10 +435,11 @@
 
 ## Next up
 
-**Sprint 51 started 2026-12-25** (ADR 0314), branch `sprint/51-editor-checks-and-builds`, from `main` after PR #65 (merged, `7a96a25d`): every Phase 4 checklist row checked in the Editor, then the fixes, then the owner's Development build with the device-only rows, then the Release build. The Town playtest runs beside Phase 4B (Sprint 52 onwards). Next ADR 0316, next preview 61, save schema 40.
-- **Editor checks:** done. 57 findings (`docs/test-checklists/s51-editor-check-findings.md`); 54 fixed and seen right in the Editor again (pop-ups one at a time: ADR 0315).
-- **With the owner, one at a time:** A12 (your truck and a load too big for it), B5 (the hiring board's 25 tabs), E1 (buffaloes on a dairy farm).
-- **Then:** render statistics, the checklists' Result columns, the independent sprint review, the pull request, the owner's Development build.
+**Sprint 51 started 2026-12-25** (ADR 0314), branch `sprint/51-editor-checks-and-builds`, from `main` after PR #65 (merged, `7a96a25d`): every Phase 4 checklist row checked in the Editor, then the fixes, then the owner's Development build with the device-only rows, then the Release build. The Town playtest runs beside Phase 4B (Sprint 52 onwards). Next ADR 0317, next preview 61, save schema 40.
+- **Editor checks:** done. 57 findings (`docs/test-checklists/s51-editor-check-findings.md`); 55 fixed and seen right in the Editor again (pop-ups one at a time: ADR 0315).
+- **With the owner, one at a time:** B5 (the hiring board's 25 tabs), E1 (buffaloes on a dairy farm).
+- **Render reading (S51):** the richest test town (24 businesses, 387 people), so it is not comparable with US-331's: 1,653 draw calls at the crowded view. The new meadow adds none there and 146 at the south edge (980).
+- **Then:** the checklists' Result columns, the independent sprint review, the pull request, the owner's Development build.
 
 
 **Sprint 50 is done (2026-12-25; the pull request is open), branch `sprint/50-exploits-playtest-release`.** US-331 (exploit checks and balance) and US-332 (the playtest town) are done except the owner's builds; US-333 to US-335 are cut (ADR 0308). Decisions: ADRs 0308 to 0313 (the borrowing fix; Township pace day 125; a betterment charge; petitions and the vote; longer civic and tower reaches; the balance and review). The independent review's 8 important and 15 minor findings are fixed or flagged (ADR 0313). Every part of the 200-seed set passed on GitHub (`balance.yml`, ADR 0307); the 20% rule passes at year 8, and year 12 (1.299, as on `main`) is a known gap for the City half.

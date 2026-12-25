@@ -27,13 +27,13 @@ namespace Sim.Core.Tests
             TruckKit.FreshSeason(sim);
             sim.AdvanceTo(Now(sim) / 86_400 * 86_400 + 86_400 + 10 * 3600);
             var hirer = new Business.Business { Id = truck.Id + 1 };
-            Assert.That(TruckRules.Quote(sim, hirer, 500_000, 1_000, out int legs), Is.GreaterThan(0));
+            Assert.That(TruckRules.Fits(sim, hirer, 500_000, out int legs), Is.GreaterThan(0));
             Assert.That(legs, Is.EqualTo(1));
             TruckRules.Take(sim, legs, 500_000, 0);
-            TruckRules.Quote(sim, hirer, 500_000, 1_000, out legs);
+            TruckRules.Fits(sim, hirer, 500_000, out legs);
             Assert.That(legs, Is.Zero, "the lorry has room");
             TruckRules.Take(sim, legs, 500_000, 0);
-            TruckRules.Quote(sim, hirer, 4_000_000, 1_000, out legs);
+            TruckRules.Fits(sim, hirer, 4_000_000, out legs);
             Assert.That(legs, Is.EqualTo(1), "5 t in all: a second trip");
             Assert.That(truck.Trucks.LegsToday, Is.EqualTo(1));
         }
