@@ -57,6 +57,35 @@ namespace Sim.View.Tests
             Assert.That(EdgeView.Kind(-3, 17, 24, 18), Is.EqualTo(EdgeKind.Road));
         }
 
+        // Sprint 51, C8: past the detailed ring the meadow goes on wherever the camera can look, never a flat colour.
+        [Test]
+        public void MeadowWhereverTheCameraLooks()
+        {
+            var grid = new IsoGrid(32, 24, 0.5f);
+            var drawn = new System.Collections.Generic.HashSet<(int, int)>(EdgeView.Tiles(32, 24, true, 20).Select(t => (t.X, t.Y)));
+            var bare = new System.Collections.Generic.HashSet<(int, int)>();
+            foreach (float aspect in new[] { 2532f / 1170f, 16f / 9f, 4f / 3f })
+            {
+                var cam = new MapCamera(grid, aspect);
+                cam.Limit(0, 0, 31, 23, 16, 12, MapCamera.RingZoomOut); // as MapInput.Open does once the Town's ring is open
+                foreach ((float dx, float dy) in new[] { (-1000f, 0f), (1000f, 0f), (0f, -1000f), (0f, 1000f), (-1000f, -1000f), (1000f, 1000f), (-1000f, 1000f), (1000f, -1000f), (0f, 0f) })
+                {
+                    cam.FocusWorld(0, -3, cam.MaxHalfHeight);
+                    cam.Pan(dx, dy);
+                    float w = cam.HalfHeight * aspect;
+                    for (int i = 0; i <= 60; i++)
+                        for (int j = 0; j <= 40; j++)
+                        {
+                            (float fx, float fy) = grid.ToTile(cam.CentreX - w + 2 * w * i / 60f, cam.CentreY - cam.HalfHeight + 2 * cam.HalfHeight * j / 40f);
+                            int tx = (int)System.Math.Floor(fx + 0.5f), ty = (int)System.Math.Floor(fy + 0.5f);
+                            bool map = tx >= 0 && tx < 32 && ty >= 0 && ty < 24;
+                            if (!map && tx >= -EdgeView.Ring && ty >= 0 && !drawn.Contains((tx, ty))) bare.Add((tx, ty));
+                        }
+                }
+            }
+            Assert.That(bare, Is.Empty, bare.Count == 0 ? "" : bare.Count + " bare, x " + bare.Min(t => t.Item1) + " to " + bare.Max(t => t.Item1) + ", y " + bare.Min(t => t.Item2) + " to " + bare.Max(t => t.Item2) + ", x + y to " + bare.Max(t => t.Item1 + t.Item2) + ", x - y " + bare.Min(t => t.Item1 - t.Item2) + " to " + bare.Max(t => t.Item1 - t.Item2));
+        }
+
         [Test]
         public void SheetsForTheNewLand()
         {

@@ -32,7 +32,7 @@ namespace Sim.View.Views
                 case Terrain.Road: case Terrain.Commons: case Terrain.Bank: case Terrain.River: case Terrain.Scrub: case Terrain.Lane: case Terrain.Highway: case Terrain.Forest: return VillageLand(ctx, tile);
                 case Terrain.Estate: // your business on a plot opens itself; else the estate's list once the district opens it (spec 036 §3.5)
                     if (Sim.Core.Business.BusinessRules.On(sim, tileId) is Sim.Core.Business.Business works) return BusinessSheet.Build(ctx, works.Id);
-                    return Sim.Core.Town.LandUseRules.On(sim) && !LandRules.Locked(sim, tile.ParcelId) ? EstateViews.Build(ctx) : VillageLand(ctx, tile);
+                    return Sim.Core.Town.LandUseRules.On(sim) && !LandRules.Locked(sim, tile.ParcelId) ? EstateViews.Build(ctx, tile.ParcelId) : VillageLand(ctx, tile);
             }
             if (LandRules.Locked(sim, tile.ParcelId)) return ClosedLand(ctx, tile); // the ring and the hills (spec 025 §3.4)
             if (parcel.BuilderOwned) return ZoningViews.BuildersAcre(ctx, tile, parcel); // spec 024 §3.3

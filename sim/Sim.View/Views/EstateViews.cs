@@ -11,7 +11,8 @@ namespace Sim.View.Views
     {
         public const string PlotWhy = "estatePlot";
 
-        public static SheetVm Build(ViewContext ctx)
+        /// <param name="tapped">The parcel whose acre was tapped: its row says so, since all six open this one sheet.</param>
+        public static SheetVm Build(ViewContext ctx, int tapped = -1)
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
@@ -19,7 +20,13 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("estate.line"), null));
             int n = 0;
             foreach (ParcelDef d in sim.Config.Game.Map.Parcels)
-                if (d.Estate) vm.Lines.Add(Row(ctx, sim.State.Land.Parcels[sim.Config.Game.Map.IndexOfParcel(d.Id)], d, ++n));
+                if (d.Estate)
+                {
+                    Parcel p = sim.State.Land.Parcels[sim.Config.Game.Map.IndexOfParcel(d.Id)];
+                    LineVm row = Row(ctx, p, d, ++n);
+                    if (p.Id == tapped) row.Tag = s.Get("estate.thisOne");
+                    vm.Lines.Add(row);
+                }
             return vm;
         }
 

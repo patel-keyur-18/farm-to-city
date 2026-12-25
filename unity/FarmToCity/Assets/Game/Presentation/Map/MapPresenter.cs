@@ -867,6 +867,12 @@ namespace Game.Presentation.Map
         /// <summary>A place in the festival's crowd (spec 026 §3.1): a ring round the venue's acre, spread by the golden angle so no two stand together.</summary>
         private Vector3 VenueSpot(PersonVm p)
         {
+            if (p.AtHall) // rows of eight along the lane, before the council hall's steps, filled from the middle
+            {
+                int row = p.Spot / 8, col = p.Spot % 8;
+                float along = (col % 2 == 0 ? -(col / 2) : col / 2 + 1) * 0.17f + (row % 2) * 0.085f;
+                return OnTile(p.TileId, new Vector2(-0.04f + along - row * 0.10f, -0.42f - along * 0.5f - row * 0.05f));
+            }
             float k = Mathf.Max(0, p.Spot), r = 0.07f + 0.21f * Mathf.Sqrt((k + 0.5f) / MapView.FestivalDrawn), a = k * 2.39996f;
             return OnTile(p.TileId, new Vector2(r * Mathf.Cos(a), r * Mathf.Sin(a) * 0.8f));
         }

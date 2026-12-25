@@ -29,6 +29,7 @@ namespace Sim.View.Tests
             Assert.That(vm.Actions, Is.Empty, "no buttons at the bottom (ADR 0233)");
             Assert.That(vm.Lines, Has.Count.EqualTo(7), "the line about the plots, then six");
 
+            Assert.That(vm.Lines.Select(l => l.Tag), Is.EqualTo(new[] { null, null, null, null, "This plot", null, null }), "the acre tapped (Sprint 51, B9)");
             Assert.That(vm.Lines[1].Value, Is.EqualTo("Yours · your brick kiln"));
             Assert.That(Buttons(vm.Lines[1]), Is.EqualTo(new[] { "See" }));
             Assert.That(vm.Lines[2].Value, Is.EqualTo("Leased · " + ctx.Fmt.Coins(LandUseRules.PlotRent(sim, Id(sim, "est2"))) + " a season · empty"));

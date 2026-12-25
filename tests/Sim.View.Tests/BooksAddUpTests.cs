@@ -113,5 +113,26 @@ namespace Sim.View.Tests
             var rows = card.Lines.Concat(card.More).Select(r => r.Value ?? r.Label).Where(t => t.Contains("lease") || t.Contains("rent")).ToList();
             Assert.That(rows, Is.EqualTo(new[] { "2 leases ended and took the market rent, as you didn't answer: 2,000 coins a season together before, 2,200 coins now" }));
         }
+
+        // A13: the town's books, in every town and every closed season: the incomes shown less the spending shown are the season's surplus.
+        [TestCaseSource(nameof(Towns))]
+        public void TheTownsBooks(string town)
+        {
+            Simulation sim = Town(town);
+            if (sim.State.Treasury == null || !Sim.Core.Town.TreasuryRules.IsOpen(sim)) return;
+            foreach (Sim.Core.Finance.Account a in System.Enum.GetValues(typeof(Sim.Core.Finance.Account))) // one entry in each of the town's incomes, whatever this town earns
+                if ((int)a >= 4600 && (int)a <= 4670)
+                    sim.State.Treasury.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Cash, 100_00), new Sim.Core.Finance.Posting(a, -100_00));
+            sim.AdvanceTo((sim.State.Clock.SimTime / sim.Clock.SecondsPerSeason + 1) * sim.Clock.SecondsPerSeason + 60);
+            ViewContext ctx = ViewKit2.Context(sim);
+            foreach (Sim.Core.Town.TreasuryReport r in sim.State.Treasury.Reports.GroupBy(x => x.Period).Select(g => g.First()))
+            {
+                SheetVm vm = TreasurySheet.Statement(ctx, r.Period);
+                long shown = 0, left = 0;
+                foreach (LineVm l in vm.Lines.Where(l => l.WhyKey == "treasuryAccount")) shown -= r.Balance((Sim.Core.Finance.Account)(l.WhyId % 10000));
+                foreach (var kv in r.Balances) if ((int)kv.Key / 1000 == 4 || (int)kv.Key / 1000 == 5) left -= kv.Value;
+                Assert.That(shown, Is.EqualTo(left), "season " + r.Period + ": " + string.Join(", ", vm.Lines.Where(l => l.WhyKey == "treasuryAccount").Select(l => l.Label + " " + l.Value)));
+            }
+        }
     }
 }

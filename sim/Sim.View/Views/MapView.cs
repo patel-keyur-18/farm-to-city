@@ -341,6 +341,9 @@ namespace Sim.View.Views
         /// <summary>At the festival (spec 026 §3.1): on its day nobody works, and everyone is at the venue (<see cref="TileId"/>), at <see cref="Spot"/> in its crowd.</summary>
         public bool Festival { get; internal set; }
 
+        /// <summary>That crowd is before the council hall's steps: voters and protesters (its building fills its plot, so nobody stands on it).</summary>
+        public bool AtHall { get; internal set; }
+
         /// <summary>A labourer from outside sheltering by your home from a storm or the heat (spec 034 §3.4), at <see cref="Spot"/> in the row.</summary>
         public bool Sheltering { get; internal set; }
 
@@ -1299,7 +1302,8 @@ namespace Sim.View.Views
         {
             if (!Crowd(ctx, map)) return;
             Simulation sim = ctx.Sim;
-            int venue = Sim.Core.Town.FestivalRules.IsDay(sim) ? Sim.Core.Town.FestivalRules.Tile(sim, Sim.Core.Town.TownLifeRules.State(sim).FestivalVenue) : RivalSheet.HallTile(sim); // the vote is at the council hall
+            bool vote = !Sim.Core.Town.FestivalRules.IsDay(sim); // the vote is at the council hall
+            int venue = vote ? RivalSheet.HallTile(sim) : Sim.Core.Town.FestivalRules.Tile(sim, Sim.Core.Town.TownLifeRules.State(sim).FestivalVenue);
             var crowd = new List<PersonVm>();
             foreach (PersonVm p in map.People)
             {
@@ -1316,6 +1320,7 @@ namespace Sim.View.Views
                 p.Working = false;
                 p.Patrol.Clear();
                 p.TileId = venue;
+                p.AtHall = vote;
                 p.Spot = spot++;
             }
         }
@@ -1375,6 +1380,7 @@ namespace Sim.View.Views
                     p.Working = false;
                     p.Patrol.Clear();
                     p.TileId = hall;
+                    p.AtHall = true;
                     p.Spot = spot++;
                 }
             }

@@ -426,10 +426,10 @@ namespace Sim.View.Views
             }
             long depreciation = r.Balance(Account.Depreciation);
             vm.Lines.Add(LineVm.Header(s.Get("treasury.moneyIn", "total", ctx.Fmt.Coins(inTotal))));
-            foreach (Account a in IncomeAccounts)
+            foreach (int code in Incomes(r, last))
             {
+                var a = (Account)code;
                 long v = -r.Balance(a);
-                if (v == 0 && Bal(last, a, -1) == 0) continue;
                 vm.Lines.Add(Row(ctx, s.Get("account." + a), v, last == null ? (long?)null : -last.Balance(a), lastName, "treasuryAccount", r.Period * 10000 + (int)a));
             }
             vm.Lines.Add(LineVm.Header(s.Get("treasury.moneyOutHead", "total", ctx.Fmt.Coins(outTotal))));
@@ -449,10 +449,14 @@ namespace Sim.View.Views
             vm.Lines.Add(Row(ctx, s.Get(Surplus(r) >= 0 ? "treasury.surplusLabel" : "treasury.shortfallLabel"), System.Math.Abs(Surplus(r)), last == null ? (long?)null : System.Math.Abs(Surplus(last)), lastName, "treasuryFund", r.Period));
         }
 
-        private static readonly Account[] IncomeAccounts =
+        /// <summary>Every income either season had, in account order: read from the books, so a new income can't be left out (Sprint 51, A13).</summary>
+        private static SortedSet<int> Incomes(TreasuryReport r, TreasuryReport last)
         {
-            Account.StartUpGrant, Account.GrantUntied, Account.GrantTied, Account.PitchRents, Account.HouseTaxIncome, Account.BusinessTaxIncome, Account.MarketFeeIncome, Account.Fees, Account.LandUseFees, Account.GiftsFromFounder,
-        };
+            var set = new SortedSet<int>();
+            foreach (TreasuryReport x in new[] { r, last })
+                if (x != null) foreach (KeyValuePair<Account, long> kv in x.Balances) if (kv.Value != 0 && Accounts.GroupOf(kv.Key) == AccountGroup.Income) set.Add((int)kv.Key);
+            return set;
+        }
 
         private static void CashRows(ViewContext ctx, SheetVm vm, TreasuryReport r, TreasuryReport last, string lastName)
         {

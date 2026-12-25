@@ -18,6 +18,7 @@ Checked on 2026-12-25 in the Unity Editor by scripted touch, on the test towns i
 - [ ] A10 The house tax row gives your part as the whole town's (s44 5d)
 - [ ] A11 Two cards in the same minute disagree on whether the town can afford a work (s46 9)
 - [ ] A12 Your truck carries nothing for a mill whose day needs more trips than are left (s43 2c). **Owner**
+- [ ] A13 The town's books: *Money in* is 37,637 coins more than its rows; the highway's terminal fees and the sorted waste have no row (found in the recheck)
 
 ## B. The screen does not explain itself
 

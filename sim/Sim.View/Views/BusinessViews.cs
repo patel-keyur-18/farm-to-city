@@ -40,6 +40,14 @@ namespace Sim.View.Views
             return t.IsShop && ctx.Strings.Has(key + ".shop") ? key + ".shop" : key;
         }
 
+        /// <summary>Nobody runs it: hire someone (or, when you <paramref name="could"/>, run it yourself). One with a crew has people at work, but no head.</summary>
+        public static string Needs(ViewContext ctx, Business b, bool could)
+        {
+            BusinessTypeDef t = BusinessRules.TypeOf(ctx.Sim, b);
+            string key = (t.Crew == null ? "business.needsWorker" : "business.needsHead") + (could ? "" : "Hire");
+            return ctx.Strings.Get(key, "role", ctx.Strings.Get("business.role." + t.Worker));
+        }
+
         /// <summary>The good's name in a sentence: "atta".</summary>
         public static string Good(ViewContext ctx, int good) { return ctx.Strings.Get(ctx.Sim.Config.Game.Market.Goods[good].NameKey).ToLowerInvariant(); }
 
@@ -577,7 +585,7 @@ namespace Sim.View.Views
             }
             if (w == null)
             {
-                if (b.Worker == WorkerKind.None) { line.Note = s.Get(BusinessRules.RunByYouNow(sim) != null ? "business.needsWorkerHire" : "business.needsWorker"); line.NoteTone = Tone.Warn; }
+                if (b.Worker == WorkerKind.None) { line.Note = BusinessWords.Needs(ctx, b, BusinessRules.RunByYouNow(sim) == null); line.NoteTone = Tone.Warn; }
                 line.Action = ActionVm.Open("hireWorker", s.Get("business.workerHire"), new SheetRequest("Word", b.Id));
                 return line;
             }

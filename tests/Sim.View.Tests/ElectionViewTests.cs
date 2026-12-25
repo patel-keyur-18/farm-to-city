@@ -155,7 +155,7 @@ namespace Sim.View.Tests
             MapVm morning = MapView.Build(ViewKit2.Clear(sim));
             var gone = morning.People.Where(p => p.Kind != PersonKind.Customer && p.Kind != PersonKind.Worker).ToList();
             Assert.That(gone, Is.Not.Empty, "the founder, at least");
-            Assert.That(gone.All(p => p.Festival && p.TileId == hall && p.Patrol.Count == 0 && !p.Working), Is.True, "everyone is at the council hall to vote");
+            Assert.That(gone.All(p => p.Festival && p.AtHall && p.TileId == hall && p.Patrol.Count == 0 && !p.Working), Is.True, "everyone is at the council hall to vote");
             sim.AdvanceTo(poll - 86_400 + 14 * 3600);
             Assert.That(MapView.Build(ViewKit2.Clear(sim)).People.Any(p => p.Festival), Is.False, "after 13:00 work resumes");
             sim.AdvanceTo(poll - 86_400 + 6 * 3600);

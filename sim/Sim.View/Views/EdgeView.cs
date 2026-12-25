@@ -14,6 +14,9 @@ namespace Sim.View.Views
 
         /// <summary>A neighbour's farmstead on the near sides' scrub (ADR 0062 §2).</summary>
         Farmstead = 6,
+
+        /// <summary>Plain grass past the detailed ring: only so the camera never shows a flat colour (Sprint 51, C8).</summary>
+        Meadow = 7,
     }
 
     public readonly struct EdgeTile
@@ -46,6 +49,9 @@ namespace Sim.View.Views
 
         /// <summary>How far the river and the road run on past the map's ends, in tiles: past anything the camera's clamp can show.</summary>
         public const int Reach = 22;
+
+        /// <summary>How far down the screen, in <c>x + y</c>, the camera can look past the near corner at its furthest zoom.</summary>
+        private const int MeadowReach = 26;
 
         /// <summary>
         /// What the land past the map's edge shows. <paramref name="riverInside"/> is a map with the Town ring (spec 036 §3.1): the river
@@ -98,6 +104,9 @@ namespace Sim.View.Views
                 else for (int y = -RiverWidth; y < 0; y++) list.Add(new EdgeTile(x, y, EdgeKind.River));
                 list.Add(new EdgeTile(x, roadRow, EdgeKind.Road));
             }
+            for (int y = riverInside ? RiverWidth : 0; y <= height + MeadowReach + 4; y++) // the near sides, on to the screen's corners
+                for (int x = System.Math.Max(0, y - height - 1); x <= y + width + 1 && x + y <= width + height + MeadowReach; x++)
+                    if ((x >= width + Ring || y >= height + Ring) && !(y == roadRow && x < width + Reach)) list.Add(new EdgeTile(x, y, EdgeKind.Meadow));
             return list;
         }
 

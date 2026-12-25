@@ -100,6 +100,7 @@ namespace Sim.View.Views
             PeopleState p = sim.State.People;
             var s = ctx.Strings;
             if (place != 0 && HiringRules.BusinessPlace(sim, place) != RejectReason.None) return;
+            ScholarSheet.Waiting(ctx, vm, place, p.ApplicantsFor(place)); // first: no word is needed, and it costs nothing
             JobPost post = p.PostAt(place);
             if (post != null)
             {
@@ -136,7 +137,6 @@ namespace Sim.View.Views
                     : place == 0 && PeopleRules.EmptyHut(sim) == null ? s.Get("board.handNeedsHome") : s.Get(p.PostAt(place) != null ? "people.nextSoon" : "board.postFirst");
                 vm.Lines.Add(new LineVm(s.Get("people.nobody"), when));
             }
-            ScholarSheet.Waiting(ctx, vm, place, list);
             foreach (Applicant a in list)
             {
                 Applicant ap = a;
