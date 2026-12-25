@@ -1,9 +1,9 @@
 # Sprint 50 build: the Town playtest (Release build) from a saved Township
 
-- **Build:** a **Release build** (no developer panel) from the commit named in `STATUS.md`, made after the Development build's checks (`s50-phase-4a-dev-build.md`) and after you have seen the playtest town. The 4-week playtest (US-336) is judged on this.
+- **Build:** a **Release build** (no developer panel), made 2026-12-25 from commit `61d103ee`; the Xcode project is in `unity/FarmToCity/Builds/iOS`, made after the Development build's checks (`s50-phase-4a-dev-build.md`) and after you have seen the playtest town. The 4-week playtest (US-336) is judged on this.
 - **Device:** iPhone 13, iOS version: ____
 - **Tested by / dates:** ____ to ____
-- **How to install:** `how-to-build-ios.md`, with *Development Build* **unticked**. **Quit Xcode, and delete the old `unity/FarmToCity/Builds` project before building** (the macOS 27 crash).
+- **How to install:** the build is made, so open `Unity-iPhone.xcodeproj` in Xcode and press Run (`how-to-build-ios.md`). To build it again: *Development Build* **unticked**, and move the old `Builds/iOS` away first (the macOS 27 crash).
 - **The playtest town:** `artifacts/playtest/FarmToCity-town-seed3.ftc`, a Township at game day 228: 76 households in your houses, 456 residents, the secondary school open, the treasury in surplus, no foreclosure. **One goal is left for the Town: 35 jobs held by your people (it has 27).** It is stamped with the hour it was written, so **ask Claude to write it again on the day you import it**.
 - **What to expect:** open a business or two that employ townspeople, become a Town, and face the first election one season (4 days) later.
 

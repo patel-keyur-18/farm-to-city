@@ -446,7 +446,8 @@
 - **Merged:** PR #66 (`da870b14`, 2026-12-25).
 - **Device testing of Phase 4A: closed** (2026-12-25, ADR 0319). All device-only rows pass; farthest zoom main p95 4.62 ms, GPU p95 7.50 ms, 60 fps.
 - **Open question for Sprint 52's plan check:** 56 MB left with every picture loaded, under ADR 0230's 150 MB, so **no new art** until the owner picks A (the release rule, recommended) or B (softer ground).
-- **With the owner:** the Release build (`s50-town-playtest.md`), the playtest town written again on the day of import (`playtest-save 3 … town`); PR #67 to merge.
+- **The Release build is made** (2026-12-25, commit `61d103ee`, `Builds/iOS`): 0 errors, no developer panel, content the repository's. The first try failed on a developer-only line in `GameRoot.EnterTown`, broken since Sprint 29; mended.
+- **With the owner:** install the Release build and its smoke list (`s50-town-playtest.md`), the playtest town written again on the day of import (`playtest-save 3 … town`); PR #67 to merge.
 - **Next:** Sprint 52, Phase 4B's first sprint (planning).
 
 
@@ -602,6 +603,7 @@ Sprint 23 is built: all eleven stories approved, the balance pass run, the indep
 
 ## Environment notes
 
+- **Release-only compile, before every sprint's pull request:** a line using a developer-only name outside `#if DEVELOPMENT_BUILD || UNITY_EDITOR` compiles in the Editor and in a Development build, and breaks the Release build. In the open Editor, `unity command eval` a `delayCall` that runs `PlayerBuildInterface.CompilePlayerScripts` for iOS with `ScriptCompilationOptions.None` into `Temp/ReleaseCompile`, then look for `error CS` in `Editor.log` (a few seconds).
 - **Unity Editor testing (owner rule, `CLAUDE.md`; learned 2026-10-21).** Use touch, not the mouse.
   - Check `unity command editor_status`; stop play before any C# edit (`editor_stop`), then `recompile` and poll `recompile_status` until `completed`. Editing C# during play reloads the domain and nulls `GameRoot`'s fields (a `NullReferenceException` in `GameRoot.Update` every frame).
   - Play: `editor_play`, then `eval` `UnityEngine.Application.runInBackground = true;`. Read `console` for errors.
