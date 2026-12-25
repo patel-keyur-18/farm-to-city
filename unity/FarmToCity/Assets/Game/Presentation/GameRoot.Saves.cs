@@ -528,6 +528,8 @@ namespace Game.Presentation
             NewContext();
             _guide = new Guide();
             _logCount = Sim.State.CommandLog.Entries.Count;
+            _popUps.Clear(); // the old town's report and cards (ADR 0315 §4)
+            _matching = false;
             _sheet.Close();
             _open = null;
             _selected = Hit.None;

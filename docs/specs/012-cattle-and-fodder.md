@@ -386,12 +386,12 @@ Shed sheet                                                            [×]
 
 ## 9. Balancing hooks
 
-| Metric | Expected effect | Tolerance | Measured (US-203, 2026-10-22; `GateTests.Dairy`, `GateTests.Dairy_Bots`) |
+| Metric | Expected effect | Tolerance | Measured (US-203, 2026-10-22; `GateTests.Dairy`, `GateTests.Dairy_Bots`; the first four rows again on 2026-12-25 at 8.5 L, ADR 0318) |
 | --- | --- | --- | --- |
-| A buffalo's payback, all feed bought | About 2.5 game years | 2–3.5 | 2.37 years (net 2,640 a game day over an 18-day cycle) |
-| A buffalo's payback, home-grown green and straw | About 1.3 game years | 1–2 | 1.25 years (net 5,000 a day) |
-| A cow's payback vs a buffalo's | Faster per coin, less per stall | Cow 10–30% faster | 26% faster (0.93 vs 1.25 years) after tuning the cow to 75,000 (at 70,000 she was 31% faster) |
-| A buffalo's net a season vs an owner-operated acre's | About equal (real Indian smallholder figures) | 0.7–1.5 × | 1.20 × home-grown, 0.63 × all bought |
+| A buffalo's payback, all feed bought | About 2.5 game years | 2–3.5 | 2.01 years (net 3,113 a game day over an 18-day cycle) |
+| A buffalo's payback, home-grown green and straw | About 1.3 game years | 1–2 | 1.14 years (net 5,472 a day) |
+| A cow's payback vs a buffalo's | Faster per coin, less per stall | Cow 10–30% faster | 19% faster (0.93 vs 1.14 years) |
+| A buffalo's net a season vs an owner-operated acre's | About equal (real Indian smallholder figures) | 0.7–1.5 × | 1.31 × home-grown, 0.75 × all bought |
 | Competent bot (buys 2 buffalo after the Hamlet) net worth after 2 years | Up | Stress bots within 1.20 × (ADR 0016) | Two buffalo by year 2; every stress bot within 1.20 × |
 | A new `DairyBot` (a full shed on the biggest loans, all feed bought, no fodder) | Never stuck; repays | Within 1.20 × | 1.021 × competent |
 | Hamlet day | Unchanged | Day 5–9 | 5.4 (unchanged) |

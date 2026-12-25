@@ -87,7 +87,7 @@ namespace Sim.View.Views
             }
             int town = c.Members.Count, posts = CrewRules.Posts(sim, b);
             bool crew = CrewRules.Paid(sim, b), building = b.Status == BusinessStatus.Building; // wages start when it opens: nothing is unpaid yet
-            vm.Lines.Add(new LineVm(s.Get("mill.workers"), building ? s.Get("mill.workersOpens") : crew ? s.Get("mill.workersValue", "posts", ctx.Fmt.Integer(posts), "town", ctx.Fmt.Integer(town)) : s.Get("mill.workersNone"), Why, id + Crew)
+            vm.Lines.Add(new LineVm(s.Get("mill.workers"), building ? s.Get("mill.workersOpens") : crew ? BusinessWords.Crew(ctx, b) : s.Get("mill.workersNone"), Why, id + Crew)
                 { Icon = "population", Note = crew || building ? null : s.Get("mill.workersUnpaid"), NoteTone = crew || building ? Tone.Plain : Tone.Warn });
             MillDay d = c.Last;
             bool any = d.AreaGrams + d.OwnGrams + d.BoughtGrams > 0;

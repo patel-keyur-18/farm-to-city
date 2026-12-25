@@ -19,6 +19,6 @@ Option A. The truck takes the room in the trip under way and the legs it has lef
 
 ## Consequences
 
-- At starting prices a medium mill with one truck saves about 3,360 coins a day; the truck earns about 1,760 less than it would outside; about 6,400 a season to the player. No money is made by hauling for yourself (`OwnHaulingMakesNoMoney`).
+- At starting prices and on paved roads a medium mill with one truck saves about 3,360 coins a day; the truck earns about 1,760 less than it would outside; about 6,400 a season to the player. No money is made by hauling for yourself (`OwnHaulingMakesNoMoney`).
 - The business's books carry two haulage entries on such a day, on one Haulage row. No save change.
 - Tests: `TruckTests.OverTheDay`, `TruckTests.BiggerThanADay`.

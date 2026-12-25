@@ -9,7 +9,7 @@ using Sim.Core.People;
 namespace Sim.View.Views
 {
     /// <summary>
-    /// The hiring board (spec 015 §7), in the Store's layout: a tab for each job (a farm hand, and each business's worker), the
+    /// The hiring board (spec 015 §7), in the Store's layout: a list of open jobs and a page for each (ADR 0317: a farm hand, and each business's worker), the
     /// post, and who's asking, each with Talk, a reference and an offer. Opened as the "Word" sheet with the place's id.
     /// </summary>
     public static class HiringBoard

@@ -58,11 +58,11 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("hardware.profit"), ctx.Fmt.Coins(BusinessHub.Profit(sim, b)), Why, id + Profit) { Icon = "coin" });
         }
 
-        /// <summary>Who bought today: the villages around come at closing time, so before it everything sold went to builds (Sprint 51, B6).</summary>
+        /// <summary>Who bought today: the villages around come at closing time, so before it everything sold went to the town's builders; your own builds take stock at the store's cost, not counted here (Sprint 51, B6).</summary>
         private static string SoldTo(ViewContext ctx, Business b, bool today)
         {
             long sold = today ? b.ServedToday : 0;
-            bool closed = ctx.Now % 86_400 / 3600 >= b.CloseHour;
+            bool closed = ctx.Now % 86_400 / 3600 >= b.CloseHour || (today && b.Day != ctx.Now / 86_400); // just past midnight the day shown is yesterday's
             if (!closed) return ctx.Strings.Get("hardware.soldBefore", "builds", ctx.Fmt.Coins(sold), "close", b.CloseHour + ":00");
             long villages = System.Math.Min(sold, HardwareRules.VillageValue(ctx.Sim, b));
             return ctx.Strings.Get("hardware.soldTo", "villages", ctx.Fmt.Coins(villages), "builds", ctx.Fmt.Coins(sold - villages));

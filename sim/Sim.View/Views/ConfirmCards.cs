@@ -138,7 +138,7 @@ namespace Sim.View.Views
             if (c is SetMarketing spend0 && (ctx.Sim.State.Businesses?.Find(spend0.BusinessId) is Sim.Core.Business.Business shop0) && Sim.Core.Market.MarketRules.Indexed(ctx.Sim, spend0.Budget) <= shop0.SpendSeason) return null; // a budget already paid for this season, or none: nothing to spend
             if (c is SetSavingsCover cover && !cover.Always) return null; // back to Ask me: nothing can move, so nothing to ask
             if (c is ZoneParcel && cash == 0) return null; // between town uses nothing is paid: it is just done
-            bool byBusiness = !offer && cash == 0 && BusinessPays(sim, after, out offerCost, out payer);
+            bool byBusiness = !offer && cash == 0 && !(c is CloseBusiness) && BusinessPays(sim, after, out offerCost, out payer);
             if (byBusiness) cash = -offerCost;
             long owedBefore = Owed(sim), owedAfter = Owed(after);
             long taken = NewLoans(sim, after, out Loan newest);
@@ -638,6 +638,7 @@ namespace Sim.View.Views
                 if (extra > 0) vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.goesWith"), "+" + ctx.Fmt.Coins(extra)));
             }
             if (repaid > 0) vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.loanFirst"), "−" + ctx.Fmt.Coins(repaid)));
+            if (c is CloseBusiness && vm.LoanTaken > 0) vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.debtTaken"), ctx.Fmt.Coins(vm.LoanTaken))); // your guarantee (spec 016 §3.8): more than its cash paid
             vm.Rows.Add(new ConfirmRowVm(s.Get(cash >= 0 ? "confirm.toCash" : "confirm.fromCash"), ctx.Fmt.Coins(System.Math.Abs(cash)), total: true));
         }
 

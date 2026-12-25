@@ -117,7 +117,7 @@ namespace Sim.View.Views
 
         // ---- the board's manager post ----
 
-        /// <summary>The manager's tab on the board: the post's usual pay and what he does.</summary>
+        /// <summary>The manager's page on the board: the post's usual pay and what he does.</summary>
         internal static void AddJob(ViewContext ctx, SheetVm vm)
         {
             var s = ctx.Strings;

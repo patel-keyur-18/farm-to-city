@@ -236,7 +236,10 @@ namespace Sim.View.Views
             if (e.Families > 0) c.Text += " " + s.Get("event.flood.cardFamilies", "share", ctx.Fmt.Percent(d.SavingsShare * factor));
             if (e.Businesses > 0) c.Text += " " + s.Get("event.flood.cardBusinesses", "share", ctx.Fmt.Percent(d.StockShare * factor), "time", ctx.Fmt.Duration((Fixed.FromInt(d.ShutDays * 24) * factor).RoundToLong() * 3600));
             if (e.Fields > 0) c.Text += " " + s.Get("event.flood.cardFields", "share", ctx.Fmt.Percent(d.CropShare * factor));
-            c.Text += " " + s.Get(e.Embankment ? "event.flood.cardBank" : "event.flood.cardNoBank");
+            long plants = EventRules.PlantsFloodedUntil(ctx.Sim) - ctx.Now;
+            if (plants > 0 && (UtilityRules.Built(ctx.Sim, UtilityDef.Treatment) || UtilityRules.Built(ctx.Sim, UtilityDef.Sewage))) c.Text += " " + s.Get("event.flood.cardPlants", "time", ctx.Fmt.Duration(plants));
+            DistrictBuildStatus bank = FloodRules.State(ctx.Sim).Status;
+            c.Text += " " + s.Get(e.Embankment ? "event.flood.cardBank" : bank == DistrictBuildStatus.Building ? "event.flood.cardBankBuilding" : bank == DistrictBuildStatus.Open ? "event.flood.cardBankUnpaid" : "event.flood.cardNoBank");
             c.Buttons.Add(new CardButton(SettingsIds.Ok, s.Get("card.ok"), ActionKind.Primary));
             return c;
         }

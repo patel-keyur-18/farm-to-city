@@ -462,14 +462,15 @@ namespace Sim.Core.Town
 
         /// <summary>
         /// The budget guard of every work's card: by how much a season's income would fall short of the departments' needs with <paramref name="added"/> more a season (0: it
-        /// is covered). A grant the district holds back only because the town is rich counts: it pays again once the town has spent (Sprint 51, A11).
+        /// is covered). A grant the district holds back only because the town is rich counts: it pays again once the town has spent (Sprint 51, A11); so does one an inquiry holds for a single close.
         /// </summary>
         public static long ShortBy(Simulation sim, long added)
         {
             long needs = 0;
             for (int d = 0; d < TreasuryState.Departments; d++) needs += Needs(sim, d);
             long income = ExpectedIncome(sim);
-            if (TownDebtRules.GrantsWait(sim)) { GrantsNow(sim, out long untied, out long tied, out _); income += untied + tied; }
+            PoliticsState pol = ElectionRules.State(sim);
+            if (TownDebtRules.GrantsWait(sim) || (pol != null && pol.HoldNextGrant)) { GrantsNow(sim, out long untied, out long tied, out _); income += untied + tied; }
             return Math.Max(0, needs + added - income);
         }
 

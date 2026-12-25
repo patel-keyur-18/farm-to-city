@@ -122,5 +122,95 @@ namespace Sim.View.Tests
             }
             Assert.That(seen, Is.GreaterThan(0));
         }
+
+        // ---- the sprint review's findings ----
+
+        // B1: the vote ends at 13:00, and at 13:10 the business is at work: "Open now", not "opens at 8:00" for an hour.
+        [Test]
+        public void OpenAsSoonAsTheVoteEnds()
+        {
+            Simulation sim = Situations.Council();
+            Business b = sim.State.Businesses.Businesses.First(x => x.Status == BusinessStatus.Open && x.Worker != WorkerKind.None && BusinessRules.TypeOf(sim, x).Kind == Sim.Core.Definitions.ShopKind.None && !BusinessRules.TypeOf(sim, x).IsHotel);
+            long day = (sim.State.Clock.SimTime / 86_400 + 1) * 86_400;
+            sim.AdvanceTo(day + 12 * 3600 + 1800);
+            EventRules.State(sim).Effects.Clear();
+            ElectionRules.State(sim).NextPoll = day + 86_400;
+            Assert.That(BusinessSheet.StatusText(ViewKit2.Context(sim), b), Is.EqualTo("Closed until 13:00 · everyone is voting"));
+            sim.AdvanceTo(day + 13 * 3600 + 600);
+            EventRules.State(sim).Effects.Clear();
+            Assert.That(BusinessSheet.StatusText(ViewKit2.Context(sim), b), Does.StartWith("Open now"));
+        }
+
+        // B6: your own builds take stock at the store's cost and are not in "Sold today"; the line names the town's builders. After midnight nothing is sold yet.
+        [Test]
+        public void HardwareSoldToday()
+        {
+            Simulation sim = Situations.Hardware();
+            Business b = sim.State.Businesses.Businesses.First(x => BusinessRules.TypeOf(sim, x).IsHardware);
+            LineVm Row() { return BusinessSheet.Build(ViewKit2.Context(sim), b.Id).Lines.Single(l => l.Label == "At market value"); }
+            sim.AdvanceTo((sim.State.Clock.SimTime / 86_400 + 1) * 86_400 + 10 * 3600 + 60);
+            Assert.That(Row().Note, Does.Contain("to the town's builders so far").And.Contain("Your own builds take theirs at the store's cost"));
+            b.Day = sim.State.Clock.SimTime / 86_400;
+            b.ServedToday = 40_000_00;
+            sim.AdvanceTo((sim.State.Clock.SimTime / 86_400 + 1) * 86_400 + 600);
+            b.Day = sim.State.Clock.SimTime / 86_400 - 1;
+            b.ServedToday = 40_000_00;
+            Assert.That(Row().Note, Does.Contain("to the villages").And.Not.Contain("so far"), "ten past midnight: yesterday's day, closed");
+        }
+
+        // A14: closing pays the business's own debts from its own cash: that is no cost of yours.
+        [Test]
+        public void ClosingIsNotACost()
+        {
+            Simulation sim = Situations.Council();
+            int loans = 0;
+            foreach (Business b in sim.State.Businesses.Businesses.Where(x => x.Status == BusinessStatus.Open).ToList())
+            {
+                long debt = 9_000_000_00 + (b.Ledger.Cash + b.Ledger.Balance(Sim.Core.Finance.Account.Overdraft)) % 100; // the shortfall in whole coins: what the bank lends
+                b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.HiredLabour, debt), new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Overdraft, -debt));
+                ConfirmCardVm card = ConfirmCards.For(ViewKit2.Context(sim), new Sim.Core.Commands.CloseBusiness(sim.State.Clock.SimTime, b.Id));
+                if (card == null) continue;
+                Assert.That(card.Rows.Any(r => r.Label == "The business's cash after"), Is.False, BusinessRules.TypeOf(sim, b).Id);
+                if (card.LoanTaken > 0) loans++;
+                if (card.LoanTaken > 0) Assert.That(card.Rows.Any(r => r.Label == "Its debts become your loan" && r.Value == ViewKit2.Context(sim).Fmt.Coins(card.LoanTaken)), Is.True, "what you take on is said");
+            }
+            Assert.That(loans, Is.GreaterThan(0), "no closing here left a debt");
+        }
+
+        // A11: a grant an inquiry holds for one close is no lasting shortfall either.
+        [Test]
+        public void GuardCountsAnInquirysHold()
+        {
+            Simulation sim = Situations.Bonds();
+            long cash = sim.State.Treasury.Ledger.Cash; // spent: the district pays its grants again
+            sim.State.Treasury.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.OpeningEquity, cash), new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Cash, -cash));
+            Assert.That(TownDebtRules.GrantsWait(sim), Is.False);
+            long before = TreasuryRules.ShortBy(sim, 1_000_000_00);
+            ElectionRules.State(sim).HoldNextGrant = true;
+            Assert.That(TreasuryRules.ShortBy(sim, 1_000_000_00), Is.EqualTo(before));
+        }
+
+        // D4: a crew with no head is waiting, not working.
+        [Test]
+        public void ACrewWithNoHeadWaits()
+        {
+            Simulation sim = Situations.RiceMill();
+            Business mill = sim.State.Businesses.Businesses.First(x => BusinessRules.TypeOf(sim, x).IsMillTrade);
+            Assert.That(BusinessSheet.Build(ViewKit2.Context(sim), mill.Id).Lines.Single(l => l.Label == "Workers").Value, Does.Contain("working"));
+            mill.Worker = WorkerKind.None;
+            Assert.That(BusinessSheet.Build(ViewKit2.Context(sim), mill.Id).Lines.Single(l => l.Label == "Workers").Value, Does.EndWith(" waiting for a head miller"));
+        }
+
+        // B2: the flood card tells an embankment that is not there from one being built and one unpaid.
+        [TestCase(DistrictBuildStatus.None, "tap the empty plot on the bank")]
+        [TestCase(DistrictBuildStatus.Building, "still being built")]
+        [TestCase(DistrictBuildStatus.Open, "its upkeep is unpaid")]
+        public void FloodCardKnowsTheBank(DistrictBuildStatus status, string says)
+        {
+            Simulation sim = Situations.Flood();
+            FloodRules.State(sim).Status = status;
+            Assert.That(EventSheet.FloodCard(ViewKit2.Context(sim), new FloodStruck(0, 1, 6, 0, false, false)).Text, Does.Contain(says));
+            Assert.That(EventSheet.FloodCard(ViewKit2.Context(sim), new FloodStruck(0, 1, 6, 0, false, true)).Text, Does.Contain("kept most of it away"));
+        }
     }
 }
