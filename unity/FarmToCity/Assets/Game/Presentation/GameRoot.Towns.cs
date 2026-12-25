@@ -191,7 +191,9 @@ namespace Game.Presentation
         private void EnterTown(CardVm card, bool focus)
         {
             _holdUntil = 0;
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
             _snapshot = null; // a developer snapshot is of the town it was taken in
+#endif
             _sheet.Close();
             _sheet.DropVeils(); // the old town's cards, letters and away card
             _letterOpen = false;
