@@ -252,16 +252,48 @@ namespace Sim.View.Views
             return vm;
         }
 
+        /// <summary>The next close: the town's cash and the money certain to come, against what is due; then the departments (Phase 3 Editor check, A2 and B5).</summary>
         private static WhyVm TreasuryDue(ViewContext ctx, long id)
         {
             TreasuryRules.CloseForecast f = TreasuryRules.Forecast(ctx.Sim);
-            WhyVm vm = New(ctx, "why.treasury.due.title", Money(ctx, f.Due));
-            for (int i = 0; i < f.Needs.Length; i++)
-                if (f.Needs[i] > 0) vm.Rows.Add(new WhyRowVm(TreasurySheet.Department(ctx, i), Money(ctx, f.Needs[i])));
+            WhyVm vm = New(ctx, "why.treasury.due.title", Money(ctx, TreasurySheet.Goes(ctx.Sim, f)));
             Row(vm, ctx, "why.treasury.due.cash", Money(ctx, f.Cash));
             Row(vm, ctx, "why.treasury.due.income", Money(ctx, f.Income));
-            Row(vm, ctx, f.Short > 0 ? "why.treasury.due.short" : "why.treasury.due.covered", Money(ctx, f.Short));
+            Row(vm, ctx, "why.treasury.due.all", Signed(ctx, -TreasurySheet.Goes(ctx.Sim, f)));
+            Row(vm, ctx, f.Short > 0 ? "why.treasury.due.short" : "why.treasury.due.covered", Money(ctx, f.Short > 0 ? f.Short : f.Cash + f.Income - f.Due));
+            vm.Rows.Add(new WhyRowVm(ctx.Strings.Get("why.treasury.due.which"), "") { Heading = true });
+            long debts = TownDebtRules.On(ctx.Sim) ? TownDebtRules.DebtCost(ctx.Sim) : 0;
+            if (debts > 0) Row(vm, ctx, "treasury.debts", Money(ctx, debts));
+            for (int i = 0; i < f.Needs.Length; i++)
+                if (f.Needs[i] > 0) vm.Rows.Add(new WhyRowVm(TreasurySheet.Department(ctx, i), Money(ctx, f.Needs[i])));
             Text(vm, ctx, "why.treasury.due.text");
+            return vm;
+        }
+
+        /// <summary>What a season brings, by source.</summary>
+        private static WhyVm TreasuryIn(ViewContext ctx, long id)
+        {
+            TreasuryRules.SeasonIncome r = TreasuryRules.Income(ctx.Sim);
+            WhyVm vm = New(ctx, "why.treasury.in.title", Money(ctx, TreasurySheet.Comes(r)));
+            foreach ((string key, long v) in new[]
+            {
+                ("treasury.untied", r.Untied), ("treasury.tied", r.Tied), ("treasury.heldNow", r.Held), ("treasury.advanceTaken", -r.AdvanceTaken), ("tax.house", r.House), ("tax.business", r.Business),
+                ("tax.market", r.Market), ("treasury.rents", r.Rents), ("treasury.highway", r.Highway), ("treasury.waste", r.Waste),
+            })
+                if (v != 0) Row(vm, ctx, key, Money(ctx, v));
+            Text(vm, ctx, "why.treasury.in.text");
+            return vm;
+        }
+
+        /// <summary>What a season leaves, or loses: in less out. The town's cash is a different thing, and says so.</summary>
+        private static WhyVm TreasuryLeft(ViewContext ctx, long id)
+        {
+            long income = TreasurySheet.Comes(TreasuryRules.Income(ctx.Sim)), due = TreasurySheet.Goes(ctx.Sim, TreasuryRules.Forecast(ctx.Sim));
+            WhyVm vm = New(ctx, income >= due ? "why.treasury.left.title" : "why.treasury.loses.title", Money(ctx, System.Math.Abs(income - due)));
+            Row(vm, ctx, "treasury.comesIn", Money(ctx, income));
+            Row(vm, ctx, "treasury.goesOut", Signed(ctx, -due));
+            Row(vm, ctx, "why.treasury.due.cash", Money(ctx, Town(ctx).Cash));
+            Text(vm, ctx, income >= due ? "why.treasury.left.text" : "why.treasury.loses.text");
             return vm;
         }
 

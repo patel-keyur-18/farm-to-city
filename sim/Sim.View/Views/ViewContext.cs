@@ -212,6 +212,16 @@ namespace Sim.View.Views
         }
     }
 
+    /// <summary>One large figure on its own tile: what it is, the number, its colour and its Why?.</summary>
+    public sealed class FigureVm
+    {
+        public string Label { get; internal set; }
+        public string Value { get; internal set; }
+        public Tone Tone { get; internal set; }
+        public string WhyKey { get; internal set; }
+        public long WhyId { get; internal set; }
+    }
+
     /// <summary>The colour of a row's note: plain, good news (green) or a warning (amber).</summary>
     public enum Tone
     {
@@ -253,6 +263,9 @@ namespace Sim.View.Views
         /// <summary>A third line under the value, in <see cref="NoteTone"/>'s colour (an order's state), or null.</summary>
         public string Note { get; internal set; }
 
+        /// <summary>With a note: the value at the right edge beside the ?, not under the label (a list of amounts under a total, Preview 62).</summary>
+        public bool ValueRight { get; internal set; }
+
         /// <summary>Drawn faded: something not yet reached (a milestone).</summary>
         public bool Dim { get; internal set; }
         public Tone NoteTone { get; internal set; }
@@ -291,7 +304,11 @@ namespace Sim.View.Views
         /// <summary>A bar under the row filled this many percent (the mandi trolley), or −1.</summary>
         public int Meter { get; internal set; } = -1;
 
-        internal static LineVm Header(string text) { return new LineVm(text, null) { IsHeader = true }; }
+        /// <summary>Figures side by side, each with its Why? (the treasury's comes in, goes out, left over), or null.</summary>
+        public System.Collections.Generic.List<FigureVm> Figures { get; internal set; }
+
+        /// <summary>A section heading, with its total at the right edge when it has one.</summary>
+        internal static LineVm Header(string text, string total = null) { return new LineVm(text, total) { IsHeader = true }; }
 
         public LineVm(string label, string value, string whyKey = null, long whyId = 0)
         {
@@ -430,6 +447,9 @@ namespace Sim.View.Views
         /// <summary>A second, smaller strip under the tabs (Money and loans: This season | Last season), or null; and the one showing.</summary>
         public System.Collections.Generic.List<ActionVm> Switch { get; internal set; }
         public string SwitchOn { get; internal set; }
+
+        /// <summary>The bottom buttons share the sheet's width (the treasury's three), instead of standing at its left.</summary>
+        public bool WideActions { get; internal set; }
 
         /// <summary>The picture beside the title: a sprite id the presentation knows (a crop, a tree, "hut", "land").</summary>
         public string Icon { get; internal set; }

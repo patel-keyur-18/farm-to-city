@@ -205,7 +205,8 @@ namespace Game.Presentation.Ui
                 if (refresh && oldScroll != null && newScroll != null)
                 {
                     Vector2 offset = oldScroll.scrollOffset;
-                    newScroll.schedule.Execute(() => newScroll.scrollOffset = offset); // after layout, so the offset isn't clamped to 0
+                    // Once the new rows are laid out: before that their height isn't known, and a page that got shorter (a festival just booked) showed blank.
+                    newScroll.contentContainer.RegisterCallbackOnce<GeometryChangedEvent>(_ => ScrollWithin(newScroll, offset.y));
                 }
                 // A tab row the player scrolled stays where it was through a refresh; a freshly opened sheet shows its tab (TabStrip).
                 // A sheet can have more than one tab row (the tabs and a switch strip): each keeps its own offset, in order.
@@ -748,6 +749,7 @@ namespace Game.Presentation.Ui
         private VisualElement Row(LineVm line)
         {
             if (line.Banner) return BannerRow(line);
+            if (line.Figures != null) return FigureTiles(line.Figures);
             if (line.Tabs != null) return TabStrip(line.Tabs, line.TabOn);
             if (line.Amount != null) return AmountRow(line);
             if (line.Meter >= 0)
@@ -818,6 +820,42 @@ namespace Game.Presentation.Ui
             }
             AddWhyChip(box, line);
             return box;
+        }
+
+        /// <summary>Large figures side by side on tiles, each with its ?: the treasury's comes in, goes out and left over (Preview 62, ADR 0320).</summary>
+        private VisualElement FigureTiles(System.Collections.Generic.List<FigureVm> figures)
+        {
+            var row = new VisualElement { pickingMode = PickingMode.Ignore };
+            row.style.flexDirection = FlexDirection.Row;
+            row.style.flexShrink = 0;
+            row.style.marginTop = 6; row.style.marginBottom = 4;
+            for (int i = 0; i < figures.Count; i++)
+            {
+                FigureVm f = figures[i];
+                bool warn = f.Tone == Tone.Warn, good = f.Tone == Tone.Good;
+                Color ink = warn ? UiKit.Warn : good ? UiKit.C("goodInk") : UiKit.Ink;
+                var tile = new VisualElement { pickingMode = PickingMode.Ignore };
+                tile.style.flexGrow = 1; tile.style.flexBasis = 0;
+                tile.style.marginRight = i == figures.Count - 1 ? 0 : 16;
+                tile.style.flexDirection = FlexDirection.Row;
+                tile.style.alignItems = Align.Center;
+                tile.style.backgroundColor = warn ? UiKit.C("warnBg") : good ? UiKit.C("reassureBg") : UiKit.CreamDark;
+                UiKit.Radius(tile, 22);
+                UiKit.Border(tile, 4, warn ? UiKit.Saffron : good ? UiKit.C("goodEdge") : UiKit.Sand);
+                UiKit.Padding(tile, 8, 20);
+                var words = new VisualElement { pickingMode = PickingMode.Ignore };
+                words.style.flexGrow = 1; words.style.flexShrink = 1;
+                Label name = UiKit.Text(f.Label, 28, warn || good ? ink : UiKit.Detail, UiKit.Body);
+                name.style.whiteSpace = WhiteSpace.Normal;
+                words.Add(name);
+                Label value = UiKit.Heading1(f.Value, 50, ink);
+                value.style.marginTop = value.style.marginBottom = -12; // Baloo's own line is tall: the tile stays low
+                words.Add(value);
+                tile.Add(words);
+                AddWhyChip(tile, new LineVm(f.Label, f.Value, f.WhyKey, f.WhyId));
+                row.Add(tile);
+            }
+            return row;
         }
 
         /// <summary>A bar under a row, filled this many percent (the mandi trolley).</summary>
@@ -1297,6 +1335,18 @@ namespace Game.Presentation.Ui
             {
                 // A section heading: a wood title with a rule under it, a little air above.
                 Label h = UiKit.Heading1(line.Label, 40, UiKit.Wood);
+                if (line.Value != null) // its total at the right edge (the treasury's money in and out)
+                {
+                    var totalled = new VisualElement { pickingMode = PickingMode.Ignore };
+                    totalled.style.flexDirection = FlexDirection.Row;
+                    totalled.style.justifyContent = Justify.SpaceBetween;
+                    totalled.style.marginTop = 18;
+                    totalled.style.borderBottomWidth = 3;
+                    totalled.style.borderBottomColor = UiKit.Wood;
+                    totalled.Add(h);
+                    totalled.Add(UiKit.Heading1(line.Value, 40, UiKit.Wood));
+                    return totalled;
+                }
                 if (line.Icon == null)
                 {
                     h.style.marginTop = 18;
@@ -1349,6 +1399,22 @@ namespace Game.Presentation.Ui
                     row.Add(right);
                 }
                 else row.Add(v);
+                AddWhyChip(row, line);
+                return row;
+            }
+            if (line.ValueRight && line.Action == null && line.Badge == null)
+            {
+                // An amount in a list under its total: the name and a small note, the amount at the right edge (Preview 62).
+                var named = new VisualElement { pickingMode = PickingMode.Ignore };
+                named.style.flexBasis = 0; named.style.flexGrow = 1; named.style.flexShrink = 1;
+                Label what = UiKit.Text(line.Label, 33, UiKit.Ink, UiKit.Body), small = UiKit.Text(line.Note, 27, line.NoteTone == Tone.Warn ? UiKit.Warn : UiKit.Detail, UiKit.Body);
+                what.style.whiteSpace = small.style.whiteSpace = WhiteSpace.Normal;
+                named.Add(what); named.Add(small);
+                row.Add(named);
+                Label amount = UiKit.Text(line.Value, 33, UiKit.Ink, UiKit.Heading);
+                amount.style.marginLeft = 24;
+                row.Add(amount);
+                if (line.Dim) named.style.opacity = amount.style.opacity = 0.55f;
                 AddWhyChip(row, line);
                 return row;
             }
@@ -1755,6 +1821,7 @@ namespace Game.Presentation.Ui
                 if (l.Pie != null) foreach (PieSliceVm p in l.Pie) key.Append('|').Append(p.Label).Append(p.Percent).Append(p.Value);
                 if (l.Tree != null) foreach (var g in l.Tree.Generations) foreach (TreePersonVm p in g) key.Append('|').Append(p.Text);
                 key.Append('|').Append(l.Label).Append('=').Append(l.Value).Append(l.Note).Append(l.Badge).Append(l.Tag).Append(l.WhyKey).Append(l.Stars.HasValue ? l.Stars.Value.Solid * 10 + l.Stars.Value.Faded : -1);
+                if (l.Figures != null) foreach (FigureVm f in l.Figures) key.Append('|').Append(f.Label).Append(f.Value);
                 if (l.Tabs != null) foreach (ActionVm t in l.Tabs) key.Append('|').Append(t.Label).Append(l.TabOn);
                 if (l.Buttons != null) foreach (ActionVm b in l.Buttons) key.Append('|').Append(b.Label).Append(b.Detail).Append(b.Count).Append(b.Enabled).Append(b.Chosen);
                 if (l.Action != null) key.Append('|').Append(l.Action.Label).Append(l.Action.Detail).Append(l.Action.Enabled).Append(l.Action.DisabledReason);
@@ -1805,17 +1872,34 @@ namespace Game.Presentation.Ui
                 actions.style.flexWrap = Wrap.Wrap;
                 actions.style.marginTop = 6;
                 actions.style.flexShrink = 0;
-                foreach (ActionVm a in vm.Actions) actions.Add(ActionColumn(a));
+                foreach (ActionVm a in vm.Actions)
+                {
+                    VisualElement col = ActionColumn(a);
+                    if (vm.WideActions)
+                    {
+                        actions.style.flexWrap = Wrap.NoWrap;
+                        col.style.flexGrow = 1; col.style.flexBasis = 0; col.style.maxWidth = StyleKeyword.None; col.style.alignItems = Align.Stretch;
+                        col.Q<Button>().style.minWidth = 0;
+                        if (a == vm.Actions[vm.Actions.Count - 1]) col.Q<Button>().style.marginRight = 0; // flush with the rows above
+                    }
+                    actions.Add(col);
+                }
                 sheet.Add(actions);
             }
             Show(sheet, refresh);
+        }
+
+        /// <summary>Scrolls a laid-out list to <paramref name="y"/>, never past its last row.</summary>
+        private static void ScrollWithin(ScrollView scroll, float y)
+        {
+            scroll.scrollOffset = new Vector2(0, Mathf.Clamp(y, 0f, Mathf.Max(0f, scroll.contentContainer.layout.height - scroll.contentViewport.layout.height)));
         }
 
         /// <summary>How far down the open sheet is scrolled; set once the sheet is laid out.</summary>
         public float ScrollY
         {
             get { return _sheet?.Q<ScrollView>(SheetScroll)?.scrollOffset.y ?? 0f; }
-            set { ScrollView scroll = _sheet?.Q<ScrollView>(SheetScroll); scroll?.schedule.Execute(() => scroll.scrollOffset = new Vector2(0, value)).ExecuteLater(50); }
+            set { ScrollView scroll = _sheet?.Q<ScrollView>(SheetScroll); scroll?.schedule.Execute(() => ScrollWithin(scroll, value)).ExecuteLater(50); }
         }
 
         /// <summary>Brings the section headed <paramref name="header"/> to the top of the open sheet, once it is laid out.</summary>
@@ -1823,7 +1907,7 @@ namespace Game.Presentation.Ui
         {
             ScrollView scroll = _sheet?.Q<ScrollView>(SheetScroll);
             Label found = scroll?.contentContainer.Query<Label>().Where(l => l.text == header).First();
-            if (found != null) scroll.schedule.Execute(() => scroll.scrollOffset = new Vector2(0, scroll.contentContainer.WorldToLocal(found.worldBound.position).y)).ExecuteLater(50);
+            if (found != null) scroll.schedule.Execute(() => ScrollWithin(scroll, scroll.contentContainer.WorldToLocal(found.worldBound.position).y)).ExecuteLater(50);
         }
 
         /// <summary>

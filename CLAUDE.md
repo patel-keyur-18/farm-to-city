@@ -432,6 +432,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0317 | The hiring board opens on a list of open jobs (people asking, closed until you hire, could also hire), each naming its place, with a page a job; no tabs, no filled jobs, no truck or bus drivers (they come by themselves) |
 | 0318 | A buffalo gives 8.5 L a day, not 8: on a dairy farm cows cost less and pay back sooner, buffaloes earn more a season (cows were better in every way); the dairy farm's plan is the year's average season, not the current one |
 | 0319 | The Phase 4A Development build read: device testing closed (main p95 4.62 ms, GPU 7.50 ms, 60 fps, replays pass); with every picture loaded iOS gives only 56 MB more, under ADR 0230's 150 MB, so no new art until it is mended; the cause: 604 of 706 pictures are stored uncompressed (Unity skips ASTC for a mipmapped picture whose sides aren't powers of two), mended first in Phase 4B (US-340, Sprint 52: compressed at their own size, 1,344 to about 343 MB); the Release build and playtest go ahead |
+| 0320 | The treasury's first page opens on three figures (comes in, goes out, left over or lost a season) and one sentence on the next close; every source and department has a row, and rows, totals and tiles add up to the coin; the planner speaks of the trouble there is; one line of three buttons on every tab (amends spec 021 §7) |
 
 ## Current status
 

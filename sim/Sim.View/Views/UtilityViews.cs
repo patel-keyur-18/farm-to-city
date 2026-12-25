@@ -22,7 +22,7 @@ namespace Sim.View.Views
         /// <summary>A row's *Why?* id within a utility (<see cref="LineVm.WhyId"/> = utility × 100 + this).</summary>
         public const int Status = 0, Cost = 1, Upkeep = 2, Extra = 3, Reach = 4, Capacity = 5, Effect = 6, Service = 7, Cash = 8, Smoke = 9, Who = 10, Homes = 11, Saves = 12, Gift = 13, Both = 14, Earns = 15;
 
-        private const string Why = "utility";
+        internal const string Why = "utility";
 
         private static string K(int u, string part) { return "utility." + Ids[u] + "." + part; }
 

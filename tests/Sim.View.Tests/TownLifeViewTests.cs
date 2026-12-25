@@ -29,12 +29,11 @@ namespace Sim.View.Tests
         {
             Simulation village = Situations.Town();
             SheetVm v = TreasurySheet.Build(ViewKit2.Context(village));
-            Assert.That(v.Lines.Any(l => l.Tabs != null && l.Tabs.Any(t => t.Id == "tab:" + TreasurySheet.LifeTab)), Is.False, "no town life before the Township");
+            Assert.That(v.Tabs != null && v.Tabs.Any(t => t.Id == "tab:" + TreasurySheet.LifeTab), Is.False, "no town life before the Township");
 
             Simulation sim = Situations.TownshipBuilt();
             ViewContext ctx = ViewKit2.Context(sim);
-            LineVm tabs = TreasurySheet.Build(ctx).Lines.First(l => l.Tabs != null);
-            ActionVm life = tabs.Tabs.Single(t => t.Id == "tab:" + TreasurySheet.LifeTab);
+            ActionVm life = TreasurySheet.Build(ctx).Tabs.Single(t => t.Id == "tab:" + TreasurySheet.LifeTab);
             Assert.That(life.Opens, Is.EqualTo(new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.LifeTab)));
             sim.State.Township.TownLife = new TownLifeState();
             SheetVm unread = TreasurySheet.Build(ctx, TreasurySheet.LifeTab);

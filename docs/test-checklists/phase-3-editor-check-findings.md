@@ -10,9 +10,9 @@ Each finding is ticked when it is fixed **and** seen right in the Editor again. 
 
 Numbers and statements that are false.
 
-- [ ] A1 The treasury's *Money in* counts only grants, pitch rents and gifts. The close also counts house tax, business tax, market fees, highway fees and sorted waste, so the page shows less coming in than going out (19,755 against 26,548) and still says "Covered, 6,202 to spare". In the mature town 1,94,640 is shown and 2,46,770 expected. **Owner** (the first page's design, with B1)
-- [ ] A2 The *Why?* of "At the close": "Left over = 0 coins" beside "6,202 coins to spare"; its "Grants certain by the close" holds the taxes too
-- [ ] A3 After booking a festival the page is blank: the list keeps its old scroll, past the end of the new short page. A player must scroll to read the cost, so everyone meets it
+- [x] A1 The treasury's *Money in* counts only grants, pitch rents and gifts. The close also counts house tax, business tax, market fees, highway fees and sorted waste, so the page shows less coming in than going out (19,755 against 26,548) and still says "Covered, 6,202 to spare". In the mature town 1,94,640 is shown and 2,46,770 expected. **Owner** (the first page's design, with B1)
+- [x] A2 The *Why?* of "At the close": "Left over = 0 coins" beside "6,202 coins to spare"; its "Grants certain by the close" holds the taxes too
+- [x] A3 After booking a festival the page is blank: the list keeps its old scroll, past the end of the new short page. A player must scroll to read the cost, so everyone meets it
 - [ ] A4 The festival's cost row: "80 coins coins for each of your 172 people" is 13,760, not the 15,544 shown. This year's prices are left out, in the *Why?* too
 - [ ] A5 A budget reason that is false: Health "budget 2,661, needs 39,608: Prices rose". The doctor's allowance is new; prices had little to do with it
 - [ ] A6 The taxes sheet, with both rates changed, shows the two changes together under each tax: House tax says −1,31,213 when the whole house tax is 23,821
@@ -30,17 +30,17 @@ Numbers and statements that are false.
 - [ ] A18 The school sheet in a Township says "you pay its upkeep, a gift to the village". The town pays it
 - [ ] A19 The health inspection: the choice taken if you wait is the fine (1,851 coins), while its *Why?* says the first choice costs nothing. It blames "low stars" on a bakery, which has none, and inspects "the kitchen" of a rice mill
 - [ ] A20 The grid's page explains the Utilities service as "The Safety service"
-- [ ] A21 "Gifts and charges from you: 42,105 coins", a land-use fee, opens a *Why?* that calls it a gift
+- [x] A21 "Gifts and charges from you: 42,105 coins", a land-use fee, opens a *Why?* that calls it a gift
 
 ## B. The screen does not explain itself
 
 ### The town's money
 
-- [ ] B1 The treasury never says "earns X a season, costs Y, so Z is left". The taxes sheet has exactly that line. On a phone the treasury opens with no money row in view: a banner, two lines, three picture buttons and the tabs fill the page, and the same block repeats above *Budget* and *Town life*. **Owner**
-- [ ] B2 "At the close: From the balance: lasts about 2 seasons" does not say the town loses 1,29,000 a season
-- [ ] B3 The town planner talks about the office being 1,360 over its budget while Health is 36,947 over, and about 390 coins while the town is short by 1,29,754
-- [ ] B4 "Health · service 85%" though it is paid in full. That it stays at 85% until the drains are built is said only inside the drains' own page
-- [ ] B5 "Short by 1,14,483": its *Why?* opens on seven departments; the cash, the income and the shortfall are below the fold
+- [x] B1 The treasury never says "earns X a season, costs Y, so Z is left". The taxes sheet has exactly that line. On a phone the treasury opens with no money row in view: a banner, two lines, three picture buttons and the tabs fill the page, and the same block repeats above *Budget* and *Town life*. **Owner**
+- [x] B2 "At the close: From the balance: lasts about 2 seasons" does not say the town loses 1,29,000 a season
+- [x] B3 The town planner talks about the office being 1,360 over its budget while Health is 36,947 over, and about 390 coins while the town is short by 1,29,754
+- [x] B4 "Health · service 85%" though it is paid in full. That it stays at 85% until the drains are built is said only inside the drains' own page
+- [x] B5 "Short by 1,14,483": its *Why?* opens on seven departments; the cash, the income and the shortfall are below the fold
 - [ ] B6 The minimum wage's row says 3,703 a season; enacting it raises the bill by 27,772, most of it the clerk's
 
 ### Festivals

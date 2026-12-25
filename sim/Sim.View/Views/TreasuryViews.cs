@@ -9,9 +9,8 @@ using Sim.Core.Town;
 namespace Sim.View.Views
 {
     /// <summary>
-    /// <em>Town treasury</em> (spec 021 §7, ADR 0108): the town's second wallet, in the Store and People layout. A banner says it is not yours,
-    /// a glance (the balance, whether the close is covered), picture buttons (give, the books), then this season's money in and out by
-    /// department with each service's condition. A view: it reads the state and changes nothing.
+    /// <em>Town treasury</em> (spec 021 §7, ADR 0108; the first page ADR 0320): the town's second wallet. The line under the title says it is not yours; the tabs;
+    /// what a season brings, costs and leaves; the next close in a sentence; then every source and department. A view: it reads the state and changes nothing.
     /// </summary>
     public static class TreasurySheet
     {
@@ -32,95 +31,152 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            var vm = new SheetVm { Icon = "place_council_hall", Title = s.Get("treasury.title"), Subtitle = ReportSheet.PeriodName(ctx, sim.Period) };
+            var vm = new SheetVm { Icon = "place_council_hall", Title = s.Get("treasury.title"), Subtitle = s.Get("treasury.subtitle", "season", ReportSheet.PeriodName(ctx, sim.Period)) };
             if (!TreasuryRules.IsOpen(sim)) return vm;
             TreasuryState st = TreasuryRules.State(sim);
-            TreasuryRules.CloseForecast f = TreasuryRules.Forecast(sim);
 
-            vm.Lines.Add(new LineVm(s.Get("treasury.notYours", "cash", ctx.Fmt.Coins(sim.State.Ledger.Cash)), null) { Banner = true });
-            ElectionSheet.Conduct(ctx, vm);
-            if (f.Short > 0)
-                vm.Lines.Add(new LineVm(s.Get("treasury.shortBanner", "short", ctx.Fmt.Coins(f.Short), "dept", Department(ctx, f.FirstUnpaid)), null) { Banner = true, NoteTone = Tone.Warn });
-
-            AdvisorVm planner = AdvisorWords.Planner(ctx); // the town planner's line for the last close (spec 021 §3.12)
-            if (planner != null) vm.Lines.Add(new LineVm(planner.Text, null) { Advisor = planner });
-            vm.Lines.Add(new LineVm(s.Get("treasury.balance"), ctx.Fmt.Coins(st.Cash), "treasuryBalance", 0));
-            string closeStatus = CloseStatus(ctx, TreasuryRules.ExpectedIncome(sim), f.Due, st.Cash, out Tone closeTone);
-            vm.Lines.Add(new LineVm(s.Get("treasury.atClose"), f.Short > 0 ? s.Get("treasury.short", "short", ctx.Fmt.Coins(f.Short)) : closeStatus, "treasuryDue", 0)
-                { NoteTone = f.Short > 0 ? Tone.Warn : closeTone });
-
-            var buttons = new List<ActionVm>
-            {
-                Pictured(ActionVm.Open("give", s.Get("treasury.give"), new SheetRequest(GiveKind, 0), s.Get("treasury.giveDetail")), "coin"),
-                Pictured(ActionVm.Open("taxes", s.Get("treasury.taxes"), new SheetRequest(TaxSheet.Kind, 0), s.Get("treasury.taxesDetail")), "deed"),
-                Pictured(ActionVm.Open("books", s.Get("treasury.books"), new SheetRequest(BooksKind, 0), s.Get("treasury.booksDetail")), "menu"),
-            };
-            vm.Lines.Add(new LineVm(null, null) { Buttons = buttons });
-
+            // The tabs under the title and one line of buttons under the rows, on every tab (Preview 62, the owner's choice A, ADR 0320).
             tab = tab ?? SeasonTab;
             bool unseen = st.Window != BudgetWindow.None && !st.WindowSeen;
+            vm.Tab = "tab:" + tab;
+            vm.Tabs = new List<ActionVm>
+            {
+                ActionVm.Open("tab:" + SeasonTab, s.Get("treasury.tabSeason"), new SheetRequest(Kind, 0, SeasonTab)),
+                ActionVm.Open("tab:" + BudgetTab, s.Get(unseen ? "treasury.tabBudgetNew" : "treasury.tabBudget"), new SheetRequest(Kind, 0, BudgetTab)),
+            };
+            if (TownLifeRules.On(sim)) vm.Tabs.Add(ActionVm.Open("tab:" + LifeTab, s.Get("treasury.tabLife"), new SheetRequest(Kind, 0, LifeTab))); // spec 026 §7: from the Township
+            if (TownDebtRules.On(sim)) vm.Tabs.Add(ActionVm.Open("tab:" + DebtTab, s.Get("treasury.tabDebt"), new SheetRequest(Kind, 0, DebtTab))); // spec 040 §7: from the Town
+            vm.WideActions = true;
+            vm.Actions.Add(ActionVm.Open("taxes", s.Get("treasury.taxes"), new SheetRequest(TaxSheet.Kind, 0)));
+            vm.Actions.Add(Quiet("books", s.Get("treasury.books"), new SheetRequest(BooksKind, 0)));
+            vm.Actions.Add(Quiet("give", s.Get("treasury.give"), new SheetRequest(GiveKind, 0)));
+
+            ElectionSheet.Conduct(ctx, vm);
+            if (tab == DebtTab) DebtSheet.Tab(ctx, vm);
+            else if (tab == LifeTab) TownLifeSheet.Rows(ctx, vm);
+            else if (tab == BudgetTab) BudgetRows(ctx, vm, st, TreasuryRules.Forecast(sim));
+            else SeasonRows(ctx, vm, st);
+            return vm;
+        }
+
+        private static ActionVm Quiet(string id, string label, SheetRequest opens) { return new ActionVm(id, label, null, ActionKind.Secondary, true, null, null, opens); }
+
+        /// <summary>
+        /// <em>This season</em> (Preview 62, ADR 0320): what a season brings, what it costs and what is left, a sentence on the next close, then a row for every source and
+        /// every department, so the rows add up to the figures over them. What comes once (a gift, a work) stands apart and is in no season figure.
+        /// </summary>
+        private static void SeasonRows(ViewContext ctx, SheetVm vm, TreasuryState st)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            TreasuryRules.CloseForecast f = TreasuryRules.Forecast(sim);
+            TreasuryRules.SeasonIncome income = TreasuryRules.Income(sim);
+            long comes = Comes(income), goes = Goes(sim, f), left = comes - goes;
             vm.Lines.Add(new LineVm(null, null)
             {
-                TabOn = "tab:" + tab,
-                Tabs = new List<ActionVm>
+                Figures = new List<FigureVm>
                 {
-                    ActionVm.Open("tab:" + SeasonTab, s.Get("treasury.tabSeason"), new SheetRequest(Kind, 0, SeasonTab)),
-                    ActionVm.Open("tab:" + BudgetTab, s.Get(unseen ? "treasury.tabBudgetNew" : "treasury.tabBudget"), new SheetRequest(Kind, 0, BudgetTab)),
+                    new FigureVm { Label = s.Get("treasury.comesIn"), Value = ctx.Fmt.Amount(comes), WhyKey = "treasuryIn" },
+                    new FigureVm { Label = s.Get("treasury.goesOut"), Value = ctx.Fmt.Amount(goes), WhyKey = "treasuryDue" },
+                    new FigureVm { Label = s.Get(left < 0 ? "treasury.loses" : "treasury.leftOver"), Value = (left > 0 ? "+" : "") + ctx.Fmt.Amount(System.Math.Abs(left)), Tone = left < 0 ? Tone.Warn : Tone.Good, WhyKey = "treasuryLeft" },
                 },
             });
-            if (TownLifeRules.On(sim)) vm.Lines[vm.Lines.Count - 1].Tabs.Add(ActionVm.Open("tab:" + LifeTab, s.Get("treasury.tabLife"), new SheetRequest(Kind, 0, LifeTab))); // spec 026 §7: from the Township
-            if (TownDebtRules.On(sim)) vm.Lines[vm.Lines.Count - 1].Tabs.Add(ActionVm.Open("tab:" + DebtTab, s.Get("treasury.tabDebt"), new SheetRequest(Kind, 0, DebtTab))); // spec 040 §7: from the Town
-            if (tab == DebtTab)
-            {
-                DebtSheet.Tab(ctx, vm);
-                return vm;
-            }
-            if (tab == LifeTab)
-            {
-                TownLifeSheet.Rows(ctx, vm);
-                return vm;
-            }
-            if (tab == BudgetTab)
-            {
-                BudgetRows(ctx, vm, st, f);
-                return vm;
-            }
+            vm.Lines.Add(new LineVm(CloseSentence(ctx, f, income, out Tone tone), null) { Banner = true, NoteTone = tone });
+            AdvisorVm planner = (tone == Tone.Warn ? AdvisorWords.PlannerOnMoney(ctx, f, income) : null) ?? AdvisorWords.Planner(ctx); // in trouble she speaks of the trouble (B3), else of the last close
+            if (planner != null) vm.Lines.Add(new LineVm(planner.Text, null) { Advisor = planner });
 
-            // Money in: the grants as the close will pay them, the rents and gifts already in.
+            vm.Lines.Add(LineVm.Header(s.Get("treasury.inHead"), ctx.Fmt.Coins(comes)));
             DebtSheet.AddWaiting(ctx, vm);
             TreasuryRules.GrantsNow(sim, out long untied, out long tied, out long withheld);
-            bool waits = TownDebtRules.GrantsWait(sim); // held back while the town is rich (spec 040 G10)
-            if (waits) { untied = 0; tied = 0; }
-            Sim.Core.Town.PoliticsState pol = Sim.Core.Town.ElectionRules.State(sim);
-            bool held = !waits && pol != null && pol.HoldNextGrant; // an inquiry holds this close's grant (spec 041 §3.9)
-            if (held) { untied = 0; tied = 0; }
-            else if (!waits && pol != null) untied += pol.HeldGrant; // and pays what it held
-            long rents = -st.Ledger.Balance(Account.PitchRents), gifts = -st.Ledger.Balance(Account.GiftsFromFounder);
-            long totalIn = untied + tied + rents + gifts;
-            vm.Lines.Add(LineVm.Header(s.Get("treasury.moneyIn", "total", ctx.Fmt.Coins(totalIn))));
+            bool back = income.Untied == 0 && untied > 0; // the town is rich, or an inquiry holds this close's grant
             int residents = TreasuryRules.Residents(sim);
-            TreasuryDef d = sim.Config.Game.Treasury;
-            vm.Lines.Add(new LineVm(s.Get("treasury.untied", "n", ctx.Fmt.Integer(residents), "each", ctx.Fmt.Amount(Sim.Core.Market.MarketRules.Indexed(sim, d.GrantUntied))), waits || held ? s.Get("debt.heldBack") : ctx.Fmt.Coins(untied), "treasuryUntied", 0));
-            vm.Lines.Add(new LineVm(s.Get("treasury.tied"), tied > 0 ? ctx.Fmt.Coins(tied) : s.Get(waits || held ? "debt.heldBack" : "treasury.tiedWithheld"), "treasuryTied", 0) { Dim = tied == 0 });
+            vm.Lines.Add(new LineVm(s.Get("treasury.untied"), back ? s.Get("debt.heldBack") : ctx.Fmt.Coins(untied), "treasuryUntied", 0)
+                { Note = residents == 0 ? null : s.Get("treasury.untiedNote", "each", ctx.Fmt.Coins(untied / residents), "n", ctx.Fmt.Integer(residents)), Dim = back });
+            if (tied == 0 && withheld > 0)
+                vm.Lines.Add(new LineVm(s.Get("treasury.tied"), s.Get("treasury.tiedMore", "amount", ctx.Fmt.Coins(withheld)), "treasuryTied", 0) { Note = s.Get("treasury.tiedWithheld"), Dim = true });
+            else vm.Lines.Add(new LineVm(s.Get("treasury.tied"), back ? s.Get("debt.heldBack") : ctx.Fmt.Coins(tied), "treasuryTied", 0) { Dim = back });
             ConflictSheet.HeldRow(ctx, vm); // spec 041 §3.9: the inquiry's held grant
-            vm.Lines.Add(new LineVm(s.Get("treasury.rents"), ctx.Fmt.Coins(rents), "treasuryRents", 0));
-            vm.Lines.Add(new LineVm(s.Get("treasury.gifts"), ctx.Fmt.Coins(gifts), "treasuryGifts", 0) { Dim = gifts == 0 });
+            if (back && vm.Lines[vm.Lines.Count - 1].WhyKey == ConflictSheet.HeldWhy) vm.Lines[vm.Lines.Count - 1].Dim = true; // held at this close: not in the total
+            if (income.AdvanceTaken > 0) vm.Lines.Add(new LineVm(s.Get("treasury.advanceTaken"), ctx.Fmt.Coins(-income.AdvanceTaken), DebtSheet.Why, DebtSheet.Advance));
+            if (income.House > 0)
+                vm.Lines.Add(new LineVm(s.Get("tax.house"), ctx.Fmt.Coins(income.House), "taxHouse", 0) { Note = s.Get("treasury.houseNote", "you", ctx.Fmt.Amount(income.HouseYou), "village", ctx.Fmt.Amount(income.HouseVillage)) });
+            if (income.Business > 0)
+                vm.Lines.Add(new LineVm(s.Get("tax.business"), ctx.Fmt.Coins(income.Business), "taxBusiness", 0) { Note = s.Get("treasury.businessNote", "you", ctx.Fmt.Amount(income.BusinessYou), "shops", ctx.Fmt.Amount(income.BusinessShops)) });
+            if (income.Market > 0)
+                vm.Lines.Add(new LineVm(s.Get("tax.market"), ctx.Fmt.Coins(income.Market), "taxMarket", 0) { Note = s.Get("treasury.businessNote", "you", ctx.Fmt.Amount(income.MarketYou), "shops", ctx.Fmt.Amount(income.MarketShops)) });
+            if (income.Rents > 0) vm.Lines.Add(new LineVm(s.Get("treasury.rents"), ctx.Fmt.Coins(income.Rents), "treasuryRents", 0) { Note = s.Get("treasury.rentsNote") });
+            if (income.Highway > 0) vm.Lines.Add(new LineVm(s.Get("treasury.highway"), ctx.Fmt.Coins(income.Highway), HighwaySheet.Why, HighwaySheet.Fee));
+            if (income.Waste > 0) vm.Lines.Add(new LineVm(s.Get("treasury.waste"), ctx.Fmt.Coins(income.Waste), UtilitySheet.Why, UtilityDef.Recycling * 100 + UtilitySheet.Earns));
 
-            // Money out, a row for each department with its service.
-            vm.Lines.Add(LineVm.Header(s.Get("treasury.moneyOut", "total", ctx.Fmt.Coins(f.Due))));
-            TenderSheet.BooksRow(ctx, vm); // spec 041 §3.8: works your firm built by tender, disclosed
+            vm.Lines.Add(LineVm.Header(s.Get("treasury.outHead"), ctx.Fmt.Coins(goes)));
+            long debts = TownDebtRules.On(sim) ? TownDebtRules.DebtCost(sim) : 0;
+            if (debts > 0) vm.Lines.Add(new LineVm(s.Get("treasury.debts"), ctx.Fmt.Coins(debts), DebtSheet.Why, DebtSheet.Room) { Note = s.Get("treasury.debtsNote") });
+            var idle = new List<string>();
             for (int i = 0; i < TreasuryState.Departments; i++)
             {
-                if (f.Needs[i] == 0)
-                {
-                    vm.Lines.Add(new LineVm(Department(ctx, i), null) { Note = s.Get("treasury.nothingYet"), Dim = true });
-                    continue;
-                }
+                if (f.Needs[i] == 0) { idle.Add(Department(ctx, i)); continue; }
                 int service = (int)(st.Condition[i] * Fixed.FromInt(100)).FloorToLong();
-                var row = new LineVm(s.Get("treasury.deptService", "dept", Department(ctx, i), "pct", ctx.Fmt.Integer(service)), ctx.Fmt.Coins(f.Needs[i]), "treasuryDept", i) { Meter = service };
-                vm.Lines.Add(row);
+                bool capped = TreasuryRules.Def(sim).Departments[i].Id == "health" && service < 100 && UtilityRules.On(sim) && st.Condition[i] >= UtilityRules.HealthCap(sim);
+                vm.Lines.Add(new LineVm(Department(ctx, i), ctx.Fmt.Coins(f.Needs[i]), "treasuryDept", i)
+                    { Note = s.Get(capped ? "treasury.deptNoteDrains" : "treasury.deptNote", "what", Pays(ctx, i), "pct", ctx.Fmt.Integer(service)), NoteTone = service < 50 ? Tone.Warn : Tone.Plain });
             }
-            return vm;
+            if (idle.Count > 0) vm.Lines.Add(new LineVm(s.Get("treasury.nothingYet"), null) { Note = string.Join(", ", idle), Dim = true });
+
+            foreach (LineVm l in vm.Lines) l.ValueRight = l.Action == null;
+
+            // Once only, and in none of the figures above.
+            long gifts = -st.Ledger.Balance(Account.GiftsFromFounder);
+            int at = vm.Lines.Count;
+            if (gifts != 0) vm.Lines.Add(new LineVm(s.Get("treasury.gifts"), ctx.Fmt.Coins(gifts), "treasuryGifts", 0));
+            TenderSheet.BooksRow(ctx, vm); // spec 041 §3.8: works your firm built by tender, disclosed
+            if (vm.Lines.Count > at) vm.Lines.Insert(at, LineVm.Header(s.Get("treasury.onceHead")));
+        }
+
+        /// <summary>A season's money in and out as the page adds it up: each row in whole coins, so the rows, the totals and what is left agree to the coin.</summary>
+        internal static long Comes(TreasuryRules.SeasonIncome r)
+        {
+            long sum = 0;
+            foreach (long v in new[] { r.Untied, r.Tied, r.Held, -r.AdvanceTaken, r.House, r.Business, r.Market, r.Highway, r.Rents, r.Waste }) sum += Money.RoundToCoin(v);
+            return sum;
+        }
+
+        internal static long Goes(Simulation sim, TreasuryRules.CloseForecast f)
+        {
+            long sum = TownDebtRules.On(sim) ? Money.RoundToCoin(TownDebtRules.DebtCost(sim)) : 0;
+            foreach (long v in f.Needs) sum += Money.RoundToCoin(v);
+            return sum;
+        }
+
+        /// <summary>What a department pays for, in a few words: "The clerk's wage", or "The caretaker's wage and 2 more".</summary>
+        private static string Pays(ViewContext ctx, int dept)
+        {
+            var names = new List<string>();
+            foreach (LineDef l in TreasuryRules.Def(ctx.Sim).Lines)
+                if (l.Department == dept && TreasuryRules.LineActive(ctx.Sim, l) && TreasuryRules.LineAmount(ctx.Sim, l) > 0) names.Add(ctx.Strings.Get("treasury.line." + l.Id));
+            return names.Count == 0 ? "" : names.Count == 1 ? names[0] : names.Count == 2 ? names[0] + " · " + names[1] : ctx.Strings.Get("treasury.linesMore", "one", names[0], "n", ctx.Fmt.Integer(names.Count - 1));
+        }
+
+        /// <summary>
+        /// The next close in one sentence: paid with money to spare, paid from savings and for how long, or short, by how much and who goes without. A business's tax isn't
+        /// certain, so a close only it covers says so.
+        /// </summary>
+        private static string CloseSentence(ViewContext ctx, TreasuryRules.CloseForecast f, TreasuryRules.SeasonIncome income, out Tone tone)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            string season = FieldSheets.SeasonName(ctx, sim.Period), time = ctx.Fmt.Duration((sim.Period + 1) * sim.Clock.SecondsPerSeason - sim.State.Clock.SimTime);
+            long left = income.Total - f.Due;
+            tone = Tone.Warn;
+            if (f.Short > 0)
+            {
+                if (f.Cash + income.Total - income.Rents >= f.Due) return s.Get("treasury.sayMaybe", "season", season, "time", time, "short", ctx.Fmt.Coins(f.Short)); // the rents are in the cash already
+                var unpaid = new List<string>();
+                for (int i = 0; i < f.Needs.Length; i++) if (f.Paid[i] < f.Needs[i]) unpaid.Add(Department(ctx, i));
+                return s.Plural("treasury.sayShort", unpaid.Count, "season", season, "time", time, "short", ctx.Fmt.Coins(f.Short), "depts", AdvisorWords.And(ctx, unpaid));
+            }
+            if (left < 0) return s.Plural("treasury.saySavings", System.Math.Max(1, f.Cash / -left), "season", season, "time", time, "cash", ctx.Fmt.Coins(f.Cash));
+            tone = Tone.Good;
+            return s.Get("treasury.sayOk", "season", season, "time", time, "cash", ctx.Fmt.Coins(f.Cash));
         }
 
         // ---- the budget (spec 021 §3.6, US-139) ----
@@ -160,7 +216,7 @@ namespace Sim.View.Views
 
             long total = 0;
             for (int i = 0; i < TreasuryState.Departments; i++) if (f.Needs[i] > 0) total += st.Budget[i];
-            vm.Lines.Add(LineVm.Header(s.Get("budget.header", "total", ctx.Fmt.Coins(total))));
+            vm.Lines.Add(LineVm.Header(s.Get("budget.header"), ctx.Fmt.Coins(total)));
             TreasuryReport last = st.Reports.Count == 0 ? null : st.Reports[st.Reports.Count - 1];
             for (int i = 0; i < TreasuryState.Departments; i++)
             {
@@ -257,7 +313,7 @@ namespace Sim.View.Views
             };
             for (int i = 0; i < TreasuryState.Departments; i++)
                 if (f.Needs[i] > 0) card.Rows.Add(new ConfirmRowVm(Department(ctx, i), s.Get("budget.cardRow", "amount", ctx.Fmt.Coins(st.Budget[i]))));
-            card.Rows.Add(new ConfirmRowVm(s.Get("budget.cardHolds", "cash", ctx.Fmt.Coins(st.Cash)), s.Get("budget.cardDue", "due", ctx.Fmt.Coins(f.Due)), true));
+            card.Rows.Add(new ConfirmRowVm(s.Get("budget.cardHolds", "cash", ctx.Fmt.Coins(st.Cash)), s.Get("budget.cardDue", "due", ctx.Fmt.Coins(Goes(ctx.Sim, f))), true));
             return card;
         }
 
@@ -273,13 +329,11 @@ namespace Sim.View.Views
             {
                 tone = Tone.Warn;
                 long seasons = System.Math.Max(1, cash / (due - income));
-                return s.Plural("treasury.status.balance", seasons);
+                return s.Plural("treasury.status.balance", seasons, "loss", ctx.Fmt.Coins(due - income));
             }
             tone = Tone.Warn;
             return s.Get("treasury.status.short", "short", ctx.Fmt.Coins(due - income - cash));
         }
-
-        private static ActionVm Pictured(ActionVm a, string icon) { a.Icon = icon; return a; }
 
         // ---- give to the town ----
 

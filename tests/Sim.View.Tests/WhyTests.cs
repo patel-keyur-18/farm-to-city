@@ -149,6 +149,8 @@ namespace Sim.View.Tests
                 ulong hash = sim.State.ComputeHash();
                 foreach (var named in AllSheets(ctx))
                 {
+                    foreach (FigureVm f in named.Value.Lines.Where(l => l.Figures != null).SelectMany(l => l.Figures))
+                        if (!WhyView.Has(f.WhyKey)) missing.Add(named.Key + " / " + f.Label); else AssertWords(named.Key + " / " + f.Label, WhyView.Build(ctx, f.WhyKey, f.WhyId));
                     foreach (LineVm l in named.Value.Lines)
                     {
                         if (l.IsHeader || l.Value == null || !Regex.IsMatch(l.Value, @"\d")) continue;
