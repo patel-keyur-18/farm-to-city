@@ -196,6 +196,7 @@ namespace Game.Presentation
             _sheet.DropVeils(); // the old town's cards, letters and away card
             _letterOpen = false;
             _celebrating = false;
+            _popUps.Clear();
             foreach (VisualElement toast in new[] { _codexToast, _mileToast, _storyToast }) if (toast != null) toast.style.display = DisplayStyle.None;
             _open = null;
             _back.Clear();

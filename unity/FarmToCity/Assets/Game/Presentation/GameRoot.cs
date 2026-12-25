@@ -353,12 +353,12 @@ namespace Game.Presentation
                             ? _strings.Get("toast.townHandHired", "name", _strings.Get(Sim.Config.Game.People.Names[hired.Name].NameKey))
                             : _strings.Get("toast.handHired"));
                         break;
-                    case EventRaised er: // spec 027: a card comes up on its own unless a sheet is open; closing it keeps it on the bell
-                        if (!away && !_open.HasValue) { long cardId = er.Id; _safeRoot.schedule.Execute(() => { if (!_open.HasValue) OpenSheet(new SheetRequest(EventSheet.CardKind, cardId)); }); }
+                    case EventRaised er: // spec 027: a card comes up on its own in its turn; closing it keeps it on the bell
+                        if (!away) { long cardId = er.Id; QueueSheet(new SheetRequest(EventSheet.CardKind, cardId), () => EventSheet.Card(_ctx, cardId) != null); }
                         break;
-                    case FloodStruck fs: if (!away) ShowCard(EventSheet.FloodCard(_ctx, fs), _ => { }); break; // what the water took, told as it happens
-                    case DealOffered dofr: // spec 028 §3.4: an investor's, a partner's or a buyer's card comes up on its own unless a sheet is open; closing it keeps it on the bell
-                        if (!away && !_open.HasValue) { long dealId = dofr.OfferId; _safeRoot.schedule.Execute(() => { if (!_open.HasValue) OpenSheet(new SheetRequest(OwnerSheet.CardKind, dealId)); }); }
+                    case FloodStruck fs: if (!away) QueueCard(() => EventSheet.FloodCard(_ctx, fs), _ => { }); break; // what the water took, told as it happens
+                    case DealOffered dofr: // spec 028 §3.4: an investor's, a partner's or a buyer's card comes up on its own in its turn; closing it keeps it on the bell
+                        if (!away) { long dealId = dofr.OfferId; QueueSheet(new SheetRequest(OwnerSheet.CardKind, dealId), () => global::Sim.Core.Business.OwnerRules.Find(Sim, dealId) != null); }
                         break;
                     case StoryStepped ss: if (!away) QueueStory(ss); break; // spec 029 §3.6: a toast with the person's portrait
                     case OrderCompleted _: Toast(_strings.Get("toast.orderDone")); break;
@@ -372,7 +372,8 @@ namespace Game.Presentation
             if (closed >= 0)
             {
                 if (YearSheet.EndsYear(closed)) { _yearAfter = closed; _almanacAfter = closed / 4 + 1; } // Your year opens once the season page is put away (ADR 0101 §5), then the Almanac
-                _safeRoot.schedule.Execute(() => OpenSheet(new SheetRequest("Report", closed))); // the season's report (spec 008 §3.8)
+                long period = closed;
+                _popUps.Add(PopUp.Report, () => { OpenSheet(new SheetRequest("Report", period)); return true; }); // the season's report (spec 008 §3.8)
             }
             if (coins)
             {
@@ -418,13 +419,17 @@ namespace Game.Presentation
             }
         }
 
-        /// <summary>The first budget window's card (spec 021 §3.6, ADR 0115): Accept takes the proposal, Change opens the Budget tab. Shown on the next UI tick.</summary>
+        /// <summary>The first budget window's card (spec 021 §3.6, ADR 0115): Accept takes the proposal, Change opens the Budget tab. Shown in its turn, after the era's banner.</summary>
         private void ShowBudgetCard()
         {
-            ConfirmCardVm card = TreasurySheet.WindowCard(_ctx);
-            if (card == null) return;
-            _safeRoot.schedule.Execute(() => _sheet.ConfirmCard(card, () => Run(new Command[] { new AcceptBudget(Sim.State.Clock.SimTime) }),
-                () => OpenSheet(new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.BudgetTab)), key => _strings.Get(key)));
+            _popUps.Add(PopUp.Card, () =>
+            {
+                ConfirmCardVm card = TreasurySheet.WindowCard(_ctx);
+                if (card == null) return false;
+                _sheet.ConfirmCard(card, () => Run(new Command[] { new AcceptBudget(Sim.State.Clock.SimTime) }),
+                    () => OpenSheet(new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.BudgetTab)), key => _strings.Get(key));
+                return true;
+            });
         }
 
         /// <summary>A sheet on its own (from the map, the HUD, a card): nothing to go back to.</summary>
@@ -642,13 +647,13 @@ namespace Game.Presentation
             {
                 long winter = _yearAfter.Value;
                 _yearAfter = null;
-                _safeRoot.schedule.Execute(() => OpenSheet(new SheetRequest("Year", winter))); // before Dadi's letters and the Codex toast, which wait for it
+                _popUps.Add(PopUp.Report, () => { OpenSheet(new SheetRequest("Year", winter)); return true; }); // before Dadi's letters and the Codex toast, which wait for it
             }
             else if (_almanacAfter.HasValue && _open.HasValue && _open.Value.Kind == "Year")
             {
                 long year = _almanacAfter.Value;
                 _almanacAfter = null;
-                if (AlmanacSheet.Find(_ctx, year) != null) _safeRoot.schedule.Execute(() => OpenSheet(new SheetRequest(AlmanacSheet.Kind, year)));
+                if (AlmanacSheet.Find(_ctx, year) != null) _popUps.Add(PopUp.Report, () => { OpenSheet(new SheetRequest(AlmanacSheet.Kind, year)); return true; });
             }
             _open = null;
             _back.Clear();
@@ -842,6 +847,11 @@ namespace Game.Presentation
             AwayCard.Vm vm = AwayCard.Build(_ctx, Sim.LastAwayReport);
             if (vm == null) return; // nothing happened: no card (ADR 0043 §8)
             _guide.AwayCardShown(Sim); // "Welcome back" follows the card (spec 009 §3.3)
+            _popUps.Add(PopUp.Away, () => { OpenAway(vm); return true; });
+        }
+
+        private void OpenAway(AwayCard.Vm vm)
+        {
             _sheet.Away(vm, _strings.Plural("hud.collect", vm.ReadyCount), _strings.Get("away.seeReport"), _strings.Get("action.close"),
                 _strings.Plural("away.more", vm.More.Count), CollectAll, () => OpenSheet(new SheetRequest("Report", vm.ReportPeriod)));
         }

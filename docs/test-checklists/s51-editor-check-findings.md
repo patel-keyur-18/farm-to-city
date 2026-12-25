@@ -6,7 +6,7 @@ Checked on 2026-12-25 in the Unity Editor by scripted touch, on the test towns i
 
 ## A. Wrong behaviour
 
-- [ ] A1 Pop-ups pile on each other: season report, away card, lease, worker, scholarship and letter cards, up to three deep, each darkening the screen more; also over a sheet the player is using, and the era banner is drawn behind the budget card (s40 2a). **Owner**
+- [x] A1 Pop-ups pile on each other: season report, away card, lease, worker, scholarship and letter cards, up to three deep, each darkening the screen more; also over a sheet the player is using, and the era banner is drawn behind the budget card (s40 2a). **Owner**
 - [ ] A2 A new family moves into a house built to sell, as a tenant, so it never sells (s42 3c)
 - [ ] A3 A machine breakdown and a flood draw fire on the building; every shutdown shares `EventEffect.ShutBusiness` (s47 10)
 - [ ] A4 Poll day's crowd and protesters stand on the community hall's plot, not at the council hall (s44 4c, s45 3c)
