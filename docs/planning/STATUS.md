@@ -435,13 +435,16 @@
 
 ## Next up
 
-**Sprint 51 started 2026-12-25** (ADR 0314), branch `sprint/51-editor-checks-and-builds`, from `main` after PR #65 (merged, `7a96a25d`): every Phase 4 checklist row checked in the Editor, then the fixes, then the owner's Development build with the device-only rows, then the Release build. The Town playtest runs beside Phase 4B (Sprint 52 onwards). Next ADR 0315, next preview 61, save schema 40.
+**Sprint 51 started 2026-12-25** (ADR 0314), branch `sprint/51-editor-checks-and-builds`, from `main` after PR #65 (merged, `7a96a25d`): every Phase 4 checklist row checked in the Editor, then the fixes, then the owner's Development build with the device-only rows, then the Release build. The Town playtest runs beside Phase 4B (Sprint 52 onwards). Next ADR 0316, next preview 61, save schema 40.
+- **Editor checks:** done. 57 findings (`docs/test-checklists/s51-editor-check-findings.md`); 54 fixed and seen right in the Editor again (pop-ups one at a time: ADR 0315).
+- **With the owner, one at a time:** A12 (your truck and a load too big for it), B5 (the hiring board's 25 tabs), E1 (buffaloes on a dairy farm).
+- **Then:** render statistics, the checklists' Result columns, the independent sprint review, the pull request, the owner's Development build.
 
 
 **Sprint 50 is done (2026-12-25; the pull request is open), branch `sprint/50-exploits-playtest-release`.** US-331 (exploit checks and balance) and US-332 (the playtest town) are done except the owner's builds; US-333 to US-335 are cut (ADR 0308). Decisions: ADRs 0308 to 0313 (the borrowing fix; Township pace day 125; a betterment charge; petitions and the vote; longer civic and tower reaches; the balance and review). The independent review's 8 important and 15 minor findings are fixed or flagged (ADR 0313). Every part of the 200-seed set passed on GitHub (`balance.yml`, ADR 0307); the 20% rule passes at year 8, and year 12 (1.299, as on `main`) is a known gap for the City half.
 - **With the owner:** the Development build (`s50-phase-4a-dev-build.md`), then the Release build (`s50-town-playtest.md`); ask for the playtest town to be written again on the day of import (`playtest-save 3 … town`).
 - **Open:** merge the pull request; then Sprints 51 to 54, the 4-week Town playtest (US-336, US-337).
-- Next ADR 0316, next preview 61, save schema 40 (unchanged this sprint).
+- Next ADR 0314, next preview 61, save schema 40 (unchanged this sprint).
 
 
 **US-330 (recycling) is done and approved** (2026-12-24, ADRs 0304, 0305; Preview 58; save schema 40 as before). Editor checked by scripted touch; layout clean at 80, 100 and 125% (123 sheets); no render metric grew over 10%. Tests: Sim.View 746/746, Game.Services 9/9, Sim.Core all but `SchemaHasFixture` (fixtures at the sprint's end). Next: the sprint's end (balance on 200 seeds, schema 40 fixtures, the independent review, PR). Next ADR 0306, next preview 59.

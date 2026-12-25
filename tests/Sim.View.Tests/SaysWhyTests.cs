@@ -103,5 +103,24 @@ namespace Sim.View.Tests
             if (!TownDebtRules.GrantsWait(sim)) Assert.Ignore("the town has no closed season yet");
             Assert.That(TreasuryRules.ShortBy(sim, 0), Is.LessThanOrEqualTo(before));
         }
+
+        // A14: a course is paid from the business's own cash: the card says what it costs and what the business has left, not "0 coins".
+        [Test]
+        public void BusinessCostsAreShown()
+        {
+            Simulation sim = Situations.Council();
+            ViewContext ctx = ViewKit2.Context(sim);
+            int seen = 0;
+            foreach (Sim.Core.People.Worker w in sim.State.People.Workers.Where(w => w.Place > 0))
+            {
+                ConfirmCardVm card = ConfirmCards.For(ctx, new Sim.Core.Commands.SendOnCourse(sim.State.Clock.SimTime, w.Place, w.Id));
+                if (card == null) continue; // already on one, or it can't pay
+                seen++;
+                long cost = Sim.Core.People.WorkRules.CourseCost(sim), has = sim.State.Businesses.Find(w.Place).Ledger.Cash;
+                Assert.That(card.Rows.First().Value, Is.EqualTo(ctx.Fmt.Coins(cost)));
+                Assert.That((card.Rows.Last().Label, card.Rows.Last().Value), Is.EqualTo(("The business's cash after", ctx.Fmt.Coins(System.Math.Max(0, has - cost)))));
+            }
+            Assert.That(seen, Is.GreaterThan(0));
+        }
     }
 }

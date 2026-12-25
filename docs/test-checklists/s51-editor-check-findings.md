@@ -10,15 +10,16 @@ Checked on 2026-12-25 in the Unity Editor by scripted touch, on the test towns i
 - [x] A2 A new family moves into a house built to sell, as a tenant, so it never sells (s42 3c)
 - [x] A3 A machine breakdown and a flood draw fire on the building; every shutdown shares `EventEffect.ShutBusiness` (s47 10)
 - [x] A4 Poll day's crowd and protesters stand on the community hall's plot, not at the council hall (s44 4c, s45 3c)
-- [ ] A5 Customers queue at the truck company's depot and the food plant (s43 2b, s45 4b)
+- [x] A5 Customers queue at the truck company's depot and the food plant (s43 2b, s45 4b)
 - [x] A6 In opposition and on poll day a tax slider still moves, is refused without a word and keeps showing the wrong rate (s44 5d)
-- [ ] A7 The away card lists the rents of builders' homes as if you had not answered (s44 5g)
+- [x] A7 The away card lists the rents of builders' homes as if you had not answered (s44 5g)
 - [x] A8 A business's Books leave out Haulage, so the rows do not add up to the net profit; plan against actual too (s45 4d)
 - [x] A9 *Your season*: "Other sales −8,263 coins", explained as sales from before the record began (s44 3c)
 - [x] A10 The house tax row gives your part as the whole town's (s44 5d)
-- [ ] A11 Two cards in the same minute disagree on whether the town can afford a work (s46 9)
+- [x] A11 Two cards in the same minute disagree on whether the town can afford a work (s46 9)
 - [ ] A12 Your truck carries nothing for a mill whose day needs more trips than are left (s43 2c). **Owner**
 - [x] A13 The town's books: *Money in* is 37,637 coins more than its rows; the highway's terminal fees and the sorted waste have no row (found in the recheck)
+- [x] A14 *Send on a course?* and every choice paid from a business's own cash say "Cost 0 coins" (found in the recheck)
 
 ## B. The screen does not explain itself
 
@@ -31,17 +32,17 @@ Checked on 2026-12-25 in the Unity Editor by scripted touch, on the test towns i
 - [x] B7 Nothing shows hard times are still on, or for how long (s47 11)
 - [x] B8 A returned scholar is not on the hiring board until you pay to send word (s48 17)
 - [x] B9 A free estate plot says only "This isn't your land"; the estate's sheet does not mark the plot you tapped
-- [ ] B10 An event card that lapses while open leaves an empty sheet whose title leaves the ribbon
-- [ ] B11 *Becoming a Town* is the last row under every old page of Dadi's letter
+- [x] B10 An event card that lapses while open leaves an empty sheet whose title leaves the ribbon
+- [x] B11 *Becoming a Town* is the last row under every old page of Dadi's letter
 - [x] B12 In opposition a petition's *Promise* is green and leads only to refusals (s44 5b)
-- [ ] B13 Setting a budget returns to the top of the treasury, the change out of view
+- [x] B13 Setting a budget returns to the top of the treasury, the change out of view
 
 ## C. Layout
 
-- [ ] C1 Codex, milestone and other toasts cover the round buttons and sheets; *Businesses* cannot be tapped (seen everywhere). **Owner**
+- [x] C1 Codex, milestone and other toasts cover the round buttons and sheets; *Businesses* cannot be tapped (seen everywhere). **Owner**
 - [x] C2 A label beside a long value is squeezed to one letter a line (conflict score's *Why?*) or broken (repeal card's "Afterw-ards")
-- [ ] C3 Long build cards cut the red note to one line (shop-house, bungalow)
-- [ ] C4 At 125% text: a hand's row on People and a worker's row on the report are wider than their box
+- [x] C3 Long build cards cut the red note to one line (shop-house, bungalow)
+- [x] C4 At 125% text: a hand's row on People and a worker's row on the report are wider than their box
 - [x] C5 The wealth pie's legend: a nine-digit amount runs into the next colour
 - [x] C6 The *For sale* sign on a house is a speck
 - [x] C7 "No power" and the scandal's headline stand in the green good-news banner (s45 4c)
@@ -49,26 +50,26 @@ Checked on 2026-12-25 in the Unity Editor by scripted touch, on the test towns i
 
 ## D. Words
 
-- [ ] D1 Rice mill's Books: "Atta and bran sold", "Cost of the  sold"
-- [ ] D2 "−0 coins" for haulage; "0 masons" while the firm builds; "the health of no homes (a yard has noise only)"
-- [ ] D3 "Not needed: the road is in good order" twice on a row
+- [x] D1 Rice mill's Books: "Atta and bran sold", "Cost of the  sold"
+- [x] D2 "−0 coins" for haulage; "0 masons" while the firm builds; "the health of no homes (a yard has noise only)"
+- [x] D3 "Not needed: the road is in good order" twice on a row
 - [x] D4 Rice mill with no head miller: "nobody works here" beside "12 of 12 working"
-- [ ] D5 "The first day settles at 18:00" for an old mill; "Yesterday at 18:00" for today's
+- [x] D5 "The first day settles at 18:00" for an old mill; "Yesterday at 18:00" for today's
 - [x] D6 "approval were your weakest line"
-- [ ] D7 Lease rises are cut, not rounded: 3.75% shows as 3%
+- [x] D7 Lease rises are cut, not rounded: 3.75% shows as 3%
 - [x] D8 A hostile council: "Repeal one first" when two must go; the note still says three at a time
-- [ ] D9 "You are one of the town's investors" with no lots
-- [ ] D10 The town's cash flow: "Works the town built" with no minus and no row; "First year" beside a year that exists
-- [ ] D11 "pays back in about — seasons"
-- [ ] D12 "23 of 2 seasons in a row"
-- [ ] D13 Capitals inside sentences: "The community hall", "the Family house", "Fill the Straw", "its Water treatment plant"
-- [ ] D14 "nothing" alone under *Your last answers*
-- [ ] D15 "in the Town & City phase", shown in a Town
-- [ ] D16 "Sweet shop at on your acre"; "from tuition centre's cash"
-- [ ] D17 Missing separators: "Nobody works it Naming them buys", "150 mason-days 2,000 kg of steel too."
+- [x] D9 "You are one of the town's investors" with no lots
+- [x] D10 The town's cash flow: "Works the town built" with no minus and no row; "First year" beside a year that exists
+- [x] D11 "pays back in about — seasons"
+- [x] D12 "23 of 2 seasons in a row"
+- [x] D13 Capitals inside sentences: "The community hall", "the Family house", "Fill the Straw", "its Water treatment plant"
+- [x] D14 "nothing" alone under *Your last answers*
+- [x] D15 "in the Town & City phase", shown in a Town
+- [x] D16 "Sweet shop at on your acre"; "from tuition centre's cash"
+- [x] D17 Missing separators: "Nobody works it Naming them buys", "150 mason-days 2,000 kg of steel too."
 - [x] D18 The police station's card asks "The police station?"
-- [ ] D19 The hardware store's start card has no "Ready in N days"
-- [ ] D20 The bell lists *Urgent* lines under *Decide* and *Note* lines
+- [x] D19 The hardware store's start card has no "Ready in N days"
+- [x] D20 The bell lists *Urgent* lines under *Decide* and *Note* lines
 
 ## E. To ask about
 
