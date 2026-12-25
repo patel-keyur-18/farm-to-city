@@ -441,9 +441,10 @@
 - **Render reading (S51):** the richest test town (24 businesses, 387 people), so it is not comparable with US-331's: 1,653 draw calls at the crowded view. The new meadow adds none there and 146 at the south edge (980).
 - **The checklists' Result columns** are filled for every Editor row (147); the 22 device-only rows are gathered in `s50-phase-4a-dev-build.md`.
 - **Independent review (Opus):** no blocker, 11 findings, all fixed.
-- **Tests (2026-12-25, `9814dd6e`):** CI green, Sim.Core 1,553, Sim.View 916, Game.Services 9. Balance at 200 seeds: archetypes (the 20% rule), others, `Services`, `Managed` and `Mill` pass; the `gates` part of run 51755688720 (started on `9388347f`) was still running when the pull request opened: read it.
+- **Tests (2026-12-25, `9814dd6e`):** CI green, Sim.Core 1,553, Sim.View 916, Game.Services 9. Balance at 200 seeds: archetypes (the 20% rule), others, `Services`, `Managed` and `Mill` pass; the `gates` part (run 51755688720, 124 tests) passed but three: `Managed` and `Mill`, already mended, and `TownBotFavourMyself`, whose rule held (9 polls lost against 9, 0.7% richer) and which asked that every one of 200 bots find a chance to favour itself: now most of them.
 - **Watch:** a home-shed buffalo on bought feed pays back in 2.01 game years, at the bottom of spec 012's band (2 to 3.5).
-- **With the owner:** merge the pull request; the Development build (`s50-phase-4a-dev-build.md`, a big town for the frame rate too); then the Release build (`s50-town-playtest.md`), the playtest town written again on the day of import (`playtest-save 3 … town`).
+- **Merged:** PR #66 (`da870b14`, 2026-12-25).
+- **With the owner:** the Development build (`s50-phase-4a-dev-build.md`, a big town for the frame rate too); then the Release build (`s50-town-playtest.md`), the playtest town written again on the day of import (`playtest-save 3 … town`).
 - **Next:** Sprint 52, Phase 4B's first sprint (planning).
 
 
