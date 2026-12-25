@@ -380,7 +380,8 @@ namespace Sim.Core.Tests
                         }
                     }
                     foreach (Sim.Core.Events.SimEvent e in sim.PendingEvents)
-                        if (e is Sim.Core.Events.DepartmentUnpaid u && Sim.Core.Town.StationRules.IsOpen(sim, Sim.Core.Town.StationRules.Police)) unpaid += u.Amount;
+                        // Not under a rival chair: the policies it adds are its own bills (ADR 0313), and a competent town can lose a later poll.
+                        if (e is Sim.Core.Events.DepartmentUnpaid u && Sim.Core.Town.StationRules.IsOpen(sim, Sim.Core.Town.StationRules.Police) && !Sim.Core.Town.ElectionRules.InOpposition(sim)) unpaid += u.Amount;
                 });
                 bool open = Sim.Core.Town.StationRules.IsOpen(last, Sim.Core.Town.StationRules.Police) && Sim.Core.Town.StationRules.IsOpen(last, Sim.Core.Town.StationRules.Fire)
                     && Sim.Core.Town.UtilityRules.Built(last, Sim.Core.Definitions.UtilityDef.Treatment) && Sim.Core.Town.UtilityRules.Built(last, Sim.Core.Definitions.UtilityDef.Sewage);

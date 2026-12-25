@@ -36,13 +36,14 @@ The review found that the betterment charge (ADR 0310) counted as town income, s
 - **A town with every tax at 0** came out 0.02 of 100 happier at the median than a taxed one (77.94 against 77.92; `main` passed). The test now allows half a point: the two are level.
 - **The river** read foul after the sewage plant in some towns because a flood stops the plant for two days and the river recovers only 10 points a close. The test now allows those two days and two closes, after the build or a flood; past that it never may.
 - **Bot foreclosures:** 4 of 200 Town-bot towns (disaster bills and floods; one on day 25). The game allows it, so the new test's limit is 1 town in 20; the playtest town has none.
+- **One unpaid bill** (1 of 200): a town that lost a later poll, whose rival chair added three policies it could not pay. The stations check leaves out a rival's bills.
 - **Zero-time coverage** depended on luck at 200 seeds; the first sequence now walks all 44 commands, and the kit towns draw the same commands however many bot towns run.
 
 ## Petitions a building can't answer (owner)
 
-On 200 seeds, 10 towns had 5 or 6 families outside the playground's or water tower's reach, where 4 keep the petition going (one town the hall's too).
+On 200 seeds, 17 towns (the first report, from a cut-off log, said 10) had 5 or 6 families outside the playground's or water tower's reach, where 4 keep the petition going (one town the hall's too).
 
-- A: restate the check as "each building can answer its petition in at least 9 towns in 10" (95% today).
+- A: restate the check as "each building can answer its petition in at least 9 towns in 10" (91.5% today).
 - B: widen again (playground 1,200 m, tower 1,800 m), moving balance, unmeasured.
 
 **Decision: A.** This amends ADR 0312's check. The Promise sheet warns a player before promising, and the election is won with the hall.

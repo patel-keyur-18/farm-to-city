@@ -127,7 +127,7 @@ namespace Sim.Core.Tests
 
         // ADR 0312, 0313: each building that answers a petition reaches enough of your homes to answer it, in at least 9 towns in 10: the families left outside its
         // reach are fewer than it takes to raise the petition. From the Town bot's towns (FTC_SEEDS, default 8); a town that built homes far out is warned on the
-        // Promise sheet (10 of 200 miss by one or two families).
+        // Promise sheet (17 of 200 miss by one or two families).
         [Test, Category("Balance")]
         public void PetitionsCanBeMet()
         {
