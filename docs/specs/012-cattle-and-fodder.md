@@ -46,13 +46,13 @@ Money is `long` in 1/100 coin, quantities in grams (milk in millilitres), factor
 
 ### 3.1 The time scale (§10 G1)
 
-A season is 4 game days and stands for a real quarter (ADR 0008), so **one game day stands for `LivestockDef.realDaysPerGameDay` (22.8) real days** of an animal's life (365.25 ÷ 16). Content gives an animal's amounts **per real day**, as a farmer would say them ("8 L a day"); the sim uses them per game day:
+A season is 4 game days and stands for a real quarter (ADR 0008), so **one game day stands for `LivestockDef.realDaysPerGameDay` (22.8) real days** of an animal's life (365.25 ÷ 16). Content gives an animal's amounts **per real day**, as a farmer would say them ("8.5 L a day"); the sim uses them per game day:
 
 ```
 perGameDay(x) = x × realDaysPerGameDay
 ```
 
-The shed sheet shows game-day amounts with a *Why?*: "8 L a day × 23 days in a game day".
+The shed sheet shows game-day amounts with a *Why?*: "8.5 L a day × 23 days in a game day".
 
 ADR 0056's per-game-day figures used 30 real days a game day; at 22.8 every amount is 24% smaller and the ratios (milk to feed, feed to price) are unchanged.
 
@@ -61,7 +61,7 @@ ADR 0056's per-game-day figures used 30 real days a game day; at 22.8 every amou
 | Field | Buffalo (Murrah) | Cow (crossbred) | Notes |
 | --- | --- | --- | --- |
 | Price at the fair | 1,00,000 | 75,000 (70,000 before the balancer, US-203) | × PriceIndex |
-| Milk, mean over a lactation | 8 L a real day (182 L a game day) | 11 L (251 L) | |
+| Milk, mean over a lactation | 8.5 L a real day (194 L a game day; 8 L before ADR 0318) | 11 L (251 L) | |
 | Fat | 7.0% | 4.0% | Sets the co-op's price (§3.5) |
 | Season milk factor | 1.00 all year | Summer 0.85, else 1.00 | Crossbred cows suffer in the heat |
 | In milk | 13 game days (about 300 real days) | 13 | |
@@ -117,7 +117,7 @@ careFactor = min(1, the day's time-weighted Care ratio)                         
 | The co-op | Buys the rest at once: Dr Cash, Cr 4020 Milk sales. Milk is never stored. Emits `MilkCollected(litres, amount, homeLitres)` |
 | Away | The same, live or away. The away card: "The co-op paid 41,950 for 728 L of milk" |
 
-Example (one buffalo, day 3 of lactation, fully fed, healthy, Care 1.0): 182.4 L × 1.20 = 218.9 L; the household keeps 34.2 L (1,966.50 of groceries), the co-op buys 184.68 L for 10,619.10.
+Example (one buffalo, day 3 of lactation, fully fed, healthy, Care 1.0): 193.8 L × 1.20 = 232.6 L; the household keeps 34.2 L (1,966.50 of groceries), the co-op buys 198.36 L for 11,405.70.
 
 ### 3.6 The lactation cycle
 
@@ -349,7 +349,7 @@ Shed sheet                                                            [×]
 ```
 
 - **An animal's row** opens her card: milk today and the formula (mean × curve × fed × health × care), fed score by feed, health and why it changed, vaccinated this season, what she cost, what she has earned, her sell price [Sell at the fair], and the payback.
-- *Why?* on every number: milk ("8 L a day × 23 days × 1.20 peak × fed 100% × health 100% × Care 100%"), the co-op's price ("12 + 6.50 × 7.0% fat"), days left, the green split, the bought cost, the labour, compost.
+- *Why?* on every number: milk ("8.5 L a day × 23 days × 1.20 peak × fed 100% × health 100% × Care 100%"), the co-op's price ("12 + 6.50 × 7.0% fat"), days left, the green split, the bought cost, the labour, compost.
 - **Buy** opens a card per animal: price, milk, fat and price per litre, ration and its cost bought vs home-grown, labour, the dairy loan option (as the land sheet's loan), and payback (bought feed, home-grown).
 - **Fill** buys up to the place's room at today's price (a number picker as Buy inputs).
 - **The map:** buffalo and cows in their stalls (grazing on the commons in the day, ADR art style), the straw stack's height following its stock, the berseem and sorghum fields green, a milk can by the lane at 6:00 (cut first).
@@ -366,7 +366,7 @@ Shed sheet                                                            [×]
 | --- | --- | --- |
 | AC-1 | Before the Hamlet `BuildShed` is rejected with `EraLocked`; after it the shed builds in 24 h for 40,000 capitalised to 1600; a second is `AlreadyBuilt` | `LivestockTests.Shed_BuildAndLimits` |
 | AC-2 | `BuyAnimal` needs a finished shed with room; she costs price × index (Dr 1750), arrives in milk on day 0, vaccinated, health 1; the fifth is `ShedFull` | `LivestockTests.BuyAnimal` |
-| AC-3 | A healthy, fully fed buffalo with Care ≥ 1 gives 182.4 L × curve(d) a game day; the household keeps 34.2 L as home use within the allowance; the co-op pays the rest at 57.50 × index; both post to 4020 and the ledger balances | `LivestockTests.Milk_CoopAndHome` |
+| AC-3 | A healthy, fully fed buffalo with Care ≥ 1 gives 193.8 L × curve(d) a game day; the household keeps 34.2 L as home use within the allowance; the co-op pays the rest at 57.50 × index; both post to 4020 and the ledger balances | `LivestockTests.Milk_CoopAndHome` |
 | AC-4 | A cow's Summer milk is × 0.85; a dry animal gives none; after 13 days in milk she is dry and after the dry days she calves, the calf sold for calfPrice (4030) | `LivestockTests.Lactation_Cycle` |
 | AC-5 | Feeding takes green from the commons share, then the fodder fields, then buys the rest (if on and cash allows); straw from the stack and feed from the room at average cost (5020); the fed score follows the weights; with buying off and no fodder the green weight scores 0 | `LivestockTests.Feeding_Order` |
 | AC-6 | Two hungry days in a row lower health 0.10 a day from the second; fed days recover 0.05; health never goes below 0.50; no animal is ever removed by hunger or illness | `LivestockTests.Hunger_NeverDies` |

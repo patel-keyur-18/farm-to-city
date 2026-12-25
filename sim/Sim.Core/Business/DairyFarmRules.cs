@@ -39,6 +39,14 @@ namespace Sim.Core.Business
             return (LivestockRules.PerGameDay(sim, d.MilkPerDay) * Fixed.FromInt(1000) * share * d.SeasonMilk[(int)season]).RoundToLong();
         }
 
+        /// <summary>The same over a whole year: the plan's figure, since a herd is bought for years and Summer's heat is only one season of four (ADR 0318).</summary>
+        public static long YearMilkPerAnimal(Simulation sim, int kind)
+        {
+            long sum = 0;
+            for (int s = 0; s < ClockDef.SeasonsPerYear; s++) sum += MilkPerAnimal(sim, kind, (Season)s);
+            return sum / ClockDef.SeasonsPerYear;
+        }
+
         /// <summary>A game day's feed for one animal: green fodder, straw and feed in grams (feed averaged over the dry days).</summary>
         public static (long Green, long Straw, long Feed) FeedPerAnimal(Simulation sim, int kind)
         {
@@ -122,14 +130,13 @@ namespace Sim.Core.Business
             if (value > 0) b.Ledger.Post(sim.State.Clock.SimTime, sim.AccrualPeriod, "ledger.milk", "business:" + b.Id, new Posting(Account.Cash, value), new Posting(Account.MilkSales, -value));
         }
 
-        /// <summary>A season as planned, with every shed holding <paramref name="kind"/> (−1: the first milk animal listed).</summary>
+        /// <summary>An average season of the year as planned (ADR 0318), with every shed holding <paramref name="kind"/> (−1: the first milk animal listed).</summary>
         public static BusinessRules.Projection Projected(Simulation sim, BusinessTypeDef t, bool runYourself, long loan, int size, int kind = -1)
         {
             for (int k = 0; kind < 0; k++) if (MilkAnimal(sim, k)) kind = k; // the first milk animal the content lists
             int days = sim.Clock.DaysPerSeason, sheds = (int)t.Crew.Sizes[size].Capacity;
             long animals = (long)sheds * PerShed(t);
-            Season season = Calendar.SeasonAt(sim.State.Clock.SimTime, sim.Clock);
-            long milk = Money.Value(animals * MilkPerAnimal(sim, kind, season), LivestockRules.MilkPrice(sim, kind), 1000) * days;
+            long milk = Money.Value(animals * YearMilkPerAnimal(sim, kind), LivestockRules.MilkPrice(sim, kind), 1000) * days;
             long dung = Money.Value(animals * DungGramsPerAnimal(sim, kind), MarketRules.RegionalPrice(sim, sim.Config.Game.Livestock.Compost), 1000) * days;
             long feed = animals * FeedCost(sim, kind) * days + animals * VetPerAnimal(sim);
             long cost = BusinessRules.Cost(sim, t, -1, size), shedsCost = sheds * ShedAnimalsCost(sim, t, kind);

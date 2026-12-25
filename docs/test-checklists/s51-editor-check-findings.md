@@ -74,7 +74,7 @@ Checked on 2026-12-25 in the Unity Editor by scripted touch, on the test towns i
 
 ## E. To ask about
 
-- [ ] E1 Dairy farm: buffaloes cost more and earn less than cows at every size, so they are never the right choice. **Owner**
+- [x] E1 Dairy farm: buffaloes cost more and earn less than cows at every size, so they are never the right choice. **Owner**: 8.5 L a buffalo (ADR 0318)
 - [x] E2 Collection post: "400 people · 554 in town" beside "Every household feels the town is clean": read the rule before calling it a fault
 
 ## Not faults

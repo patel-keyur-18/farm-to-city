@@ -33,7 +33,7 @@
                "Shyama", "Kapila", "Surbhi", "Bhuri", "Rani", "Chandni", "Moti", "Ganga Jal" ]
   },
   "animals": [
-    { "id": "buffalo", "nameKey": "animal.buffalo", "price": 100000, "milkPerDay": 8, "fatPercent": 7.0,
+    { "id": "buffalo", "nameKey": "animal.buffalo", "price": 100000, "milkPerDay": 8.5, "fatPercent": 7.0,
       "seasonMilk": { "spring": 1.00, "summer": 1.00, "monsoon": 1.00, "winter": 1.00 }, "milkDays": 13, "dryDays": 5,
       "ration": { "green": 27, "straw": 6, "feed": 5 }, "dryFeedFactor": 0.4, "labourHoursPerDay": 1.5,
       "dungCompostKgPerDay": 9.5, "calfPrice": 5000, "growSeasons": 10, "sellShare": 0.80 },
