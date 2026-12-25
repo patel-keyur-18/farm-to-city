@@ -27,7 +27,7 @@ Checked on 2026-12-25 in the Unity Editor by scripted touch, on the test towns i
 - [x] B2 After a flood nothing says what was lost (s47 10)
 - [x] B3 *Town life* says Crime 100 while the police station says 20; its *Why?* lists the 80 without taking it off (s46 7). Its "27% have no town job" also needs checking against 13 of 205
 - [x] B4 *File motion* says "not due yet" when the reason is the rival's share or a poll within a season (s44 5h)
-- [ ] B5 The hiring board: 25 job tabs in one row, up to three named *Driver* and two *Shopkeeper* (s48 11). **Owner**
+- [x] B5 The hiring board: 25 job tabs in one row, up to three named *Driver* and two *Shopkeeper* (s48 11). **Owner**: a list of open jobs (ADR 0317)
 - [x] B6 The hardware store's *Sold today* does not say to whom or from where (s47 4)
 - [x] B7 Nothing shows hard times are still on, or for how long (s47 11)
 - [x] B8 A returned scholar is not on the hiring board until you pay to send word (s48 17)
@@ -36,6 +36,7 @@ Checked on 2026-12-25 in the Unity Editor by scripted touch, on the test towns i
 - [x] B11 *Becoming a Town* is the last row under every old page of Dadi's letter
 - [x] B12 In opposition a petition's *Promise* is green and leads only to refusals (s44 5b)
 - [x] B13 Setting a budget returns to the top of the treasury, the change out of view
+- [x] B14 After a hire the back arrow did nothing: the offer sliding away made the game forget the page that had opened over it; the same for any sheet that hands over to another (found while building ADR 0317)
 
 ## C. Layout
 

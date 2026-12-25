@@ -53,6 +53,9 @@ namespace Game.Presentation.Ui
 
         public bool IsOpen { get { return _sheet != null && !_closing; } }
 
+        /// <summary>A sheet is on screen, still sliding away or not: a pop-up waits for it to be gone.</summary>
+        public bool OnScreen { get { return _sheet != null; } }
+
         public SheetPresenter(VisualElement root, Tweens tweens)
         {
             _tweens = tweens;
@@ -708,7 +711,8 @@ namespace Game.Presentation.Ui
             VisualElement s = _sheet;
             _tweens.Run(s, 0.18f, Ease.InCubic, k => s.style.translate = new Translate(0, Length.Percent(k * 110f)), () =>
             {
-                if (_sheet == s) { _holder.Remove(s); _sheet = null; _closing = false; }
+                if (_sheet != s) return; // another sheet opened while this one slid away (hired: the job's page): it is open, so nothing has closed (Sprint 51)
+                _holder.Remove(s); _sheet = null; _closing = false;
                 if (OnClosed != null) OnClosed();
             });
         }

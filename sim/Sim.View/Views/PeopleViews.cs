@@ -239,7 +239,7 @@ namespace Sim.View.Views
                         : s.Get("people.hutButtonFull", "max", ctx.Fmt.Integer(defs.Hand.MaxHandHuts)),
                     ActionKind.Open, room && cash, !room ? ctx.Reject(RejectReason.TooManyHuts) : !cash ? ctx.Reject(RejectReason.InsufficientFunds) : null, null,
                     new SheetRequest("HutPlacement", 0)), "hand_hut"),
-                Picture(ActionVm.Open("word", s.Get("people.wordButton"), new SheetRequest("Word", 0),
+                Picture(ActionVm.Open("word", s.Get("people.wordButton"), new SheetRequest(HiringBoard.ListKind, 0),
                     p.Applicants.Count > 0 ? s.Plural("people.wordButtonAsking", p.Applicants.Count)
                         : p.Posts.Count > 0 ? s.Plural("people.wordButtonPosts", p.Posts.Count) : s.Get("people.wordButtonDetail")), "letter"),
             };
@@ -300,7 +300,7 @@ namespace Sim.View.Views
             // Who's asking for work: chosen on the hiring board (spec 015 §7).
             if (p.Applicants.Count > 0)
                 vm.Lines.Add(new LineVm(s.Get("people.applicants"), s.Plural("people.askingN", p.Applicants.Count), "applicant")
-                    { Icon = "letter", Action = ActionVm.Open("board", s.Get("action.see"), new SheetRequest("Word", p.Applicants[0].Place)) });
+                    { Icon = "letter", Action = ActionVm.Open("board", s.Get("action.see"), new SheetRequest(HiringBoard.ListKind, 0)) });
 
             // Huts.
             if (huts > 0)

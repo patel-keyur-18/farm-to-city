@@ -16,6 +16,14 @@ namespace Sim.View.Views
     public static class ScholarSheet
     {
         public const string Kind = "Scholarships", SubjectKind = "Study", BackKind = "ScholarBack";
+        /// <summary>"Meena, your scholar, is waiting for this job" for the list of open jobs, or null.</summary>
+        internal static string WaitingFor(ViewContext ctx, long place)
+        {
+            var vm = new SheetVm();
+            Waiting(ctx, vm, place, new Applicant[0]);
+            return vm.Lines.Count == 0 ? null : vm.Lines[0].Label;
+        }
+
         /// <summary>A returned scholar waiting for this very post, shown on the hiring board though no word was sent (Sprint 51, B8); once word is out they are among the applicants.</summary>
         internal static void Waiting(ViewContext ctx, SheetVm vm, long place, System.Collections.Generic.IReadOnlyList<Applicant> applicants)
         {

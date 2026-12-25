@@ -429,6 +429,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0314 | Sprint 51 is the Editor check of every Phase 4 checklist, the fixes and the builds; the 4-week Town playtest runs beside Phase 4B with no sprint number, findings ad hoc; Sprint 52 onwards is 4B, code included (amends 0226 §15) |
 | 0315 | Pop-ups open one at a time: what an answer led to, the away card, the season report, cards that need an answer, then letters; never over a sheet the player has open or an era banner; one that no longer stands is skipped, nothing else is lost |
 | 0316 | Your truck carries what fits in its day's legs for your own businesses and a hired lorry takes the rest (it took whole loads only, so a medium mill's 14 trips never used a 12-trip truck; amends spec 039 §3.4) |
+| 0317 | The hiring board opens on a list of open jobs (people asking, closed until you hire, could also hire), each naming its place, with a page a job; no tabs, no filled jobs, no truck or bus drivers (they come by themselves) |
 
 ## Current status
 

@@ -13,7 +13,7 @@ namespace Sim.View.Tests
     {
         private static Sim.Core.Business.Business Of(Simulation sim, string type) { return sim.State.Businesses.Businesses.First(b => BusinessRules.TypeOf(sim, b).Id == type); }
 
-        // Preview 16, screen 3: a Manager tab from the Township; the post, and each applicant with stars and a style.
+        // Preview 16, screen 3: a manager's job on the board from the Township; the post, and each applicant with stars and a style.
         [Test]
         public void Board_Manager_Tab()
         {
@@ -21,7 +21,7 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             Assert.That(HiringBoard.Places(sim), Does.Contain(HiringRules.ManagerPlace));
             SheetVm vm = HiringBoard.Build(ctx, HiringRules.ManagerPlace);
-            Assert.That(vm.Tabs.Any(t => t.Label == "Manager"), Is.True);
+            Assert.That(HiringBoard.OpenJobs(ctx).Lines.Any(l => l.Label == "Manager"), Is.True);
             Assert.That(vm.Lines[0].Label, Is.EqualTo("Manager"));
             Assert.That(vm.Lines[0].Value, Does.Contain("a tenth of the profit"));
             Assert.That(sim.Execute(new PostJob(sim.State.Clock.SimTime, HiringRules.ManagerPlace, false)).Accepted, Is.True);

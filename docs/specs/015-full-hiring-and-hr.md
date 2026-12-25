@@ -37,6 +37,8 @@ Every coin amount is a year-0 price that follows the price index (ADR 0034). **N
 
 ### 3.1 Roles and the hiring board (§10 G1)
 
+*On screen (ADR 0317): the board opens on a list of open jobs, each row with its place and its own button; a job's post and applicants are on its page.*
+
 | Role | Works at | Market wage a season (skill 50) | Skill used | Housing |
 | --- | --- | --- | --- | --- |
 | Farm hand | Your fields (spec 006) | 30,000 | Farming | A hand's hut, or a family house |

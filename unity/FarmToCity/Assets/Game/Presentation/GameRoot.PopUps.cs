@@ -18,7 +18,7 @@ namespace Game.Presentation
             get
             {
                 return _letterOpen || _celebrating || _naming || _matching || _cardsDue > 0 || _placeBar != null || _overlay != OverlayKind.None || _overlayUi.ChooserOpen
-                    || _sheet.IsOpen || _sheet.OverlayOpen || _sheet.WhyOpen;
+                    || _sheet.OnScreen || _sheet.OverlayOpen || _sheet.WhyOpen;
             }
         }
 

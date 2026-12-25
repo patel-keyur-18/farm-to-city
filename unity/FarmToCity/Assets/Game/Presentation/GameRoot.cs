@@ -513,6 +513,7 @@ namespace Game.Presentation
             {
                 case "People": _sheet.Show(PeopleSheet.Build(_ctx), refreshOnly); break;
                 case "Hire": _sheet.Show(PeopleSheet.Hire(_ctx), refreshOnly); break;
+                case HiringBoard.ListKind: _sheet.Show(HiringBoard.OpenJobs(_ctx), refreshOnly); break;
                 case "Word": _sheet.Show(HiringBoard.Build(_ctx, r.Id), refreshOnly); break;
                 case "HrEvent":
                     if (Sim.State.People?.HrEvents.Find(x => x.Id == r.Id) == null) { _sheet.Close(); break; } // answered

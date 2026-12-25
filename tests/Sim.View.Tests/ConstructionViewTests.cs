@@ -111,14 +111,14 @@ namespace Sim.View.Tests
             Assert.That(cost.Rows.Select(r => r.Label).First(), Is.EqualTo("Materials at the trader's prices"));
         }
 
-        // The hiring board has a Masons tab: who they are and whether they are free, and what a mason's pay is.
+        // The hiring board lists the masons: who they are and whether they are free, and what a mason's pay is.
         [Test]
         public void Board_Masons()
         {
             Simulation sim = Township();
             Assert.That(HiringBoard.Places(sim), Does.Contain(-1L));
             SheetVm vm = HiringBoard.Build(ViewKit2.Context(sim), -1);
-            Assert.That(vm.Tabs.Select(t => t.Label), Does.Contain("Masons"));
+            Assert.That(HiringBoard.OpenJobs(ViewKit2.Context(sim)).Lines.Any(l => l.Label == "Masons"), Is.True);
             Assert.That(vm.Lines.Any(l => l.Label.StartsWith("A mason is a grown-up")), Is.True);
             int masons = ConstructionRules.AllMasons(sim).Count;
             Assert.That(vm.Lines.Count(l => l.Value == "free" || (l.Value != null && l.Value.StartsWith("kept for"))), Is.EqualTo(masons));

@@ -16,7 +16,7 @@ namespace Sim.View.Views
     {
         public const string Kind = "Building";
         public const int Bricks = 1, Cement = 2, Timber = 3, Masons = 4, Ready = 5, Status = 6, StockBricks = 7, StockCement = 8, StockTimber = 9, MasonsTown = 10, BuildersHomes = 11, FromKiln = 12, Steel = 13, StockSteel = 14, Store = 15;
-        private const string Why = "build";
+        internal const string Why = "build";
 
         public static string Good(ViewContext ctx, int g) { return ctx.Strings.Get("build.good." + g); }
 

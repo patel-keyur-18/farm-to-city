@@ -56,7 +56,7 @@ namespace Sim.View.Tests
 
             Applicant a = Applied(sim);
             SheetVm board = HiringBoard.Build(ViewKit2.Context(sim), HiringRules.HoldingPlace);
-            Assert.That(board.Tabs.Any(t => t.Label == "General manager"), Is.True);
+            Assert.That(HiringBoard.OpenJobs(ViewKit2.Context(sim)).Lines.Any(l => l.Label == "General manager"), Is.True);
             Assert.That(board.Lines[0].Value, Does.Contain("Usually about").And.Contain("3.0% of the group's profit"));
             LineVm row = board.Lines.First(l => l.WhyKey == "holdingApplicant");
             Assert.That(row.Note, Does.StartWith("Would save your businesses"));

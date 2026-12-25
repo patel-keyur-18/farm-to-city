@@ -435,9 +435,9 @@
 
 ## Next up
 
-**Sprint 51 started 2026-12-25** (ADR 0314), branch `sprint/51-editor-checks-and-builds`, from `main` after PR #65 (merged, `7a96a25d`): every Phase 4 checklist row checked in the Editor, then the fixes, then the owner's Development build with the device-only rows, then the Release build. The Town playtest runs beside Phase 4B (Sprint 52 onwards). Next ADR 0317, next preview 61, save schema 40.
-- **Editor checks:** done. 57 findings (`docs/test-checklists/s51-editor-check-findings.md`); 55 fixed and seen right in the Editor again (pop-ups one at a time: ADR 0315).
-- **With the owner, one at a time:** B5 (the hiring board's 25 tabs), E1 (buffaloes on a dairy farm).
+**Sprint 51 started 2026-12-25** (ADR 0314), branch `sprint/51-editor-checks-and-builds`, from `main` after PR #65 (merged, `7a96a25d`): every Phase 4 checklist row checked in the Editor, then the fixes, then the owner's Development build with the device-only rows, then the Release build. The Town playtest runs beside Phase 4B (Sprint 52 onwards). Next ADR 0318, next preview 62, save schema 40.
+- **Editor checks:** done. 58 findings (`docs/test-checklists/s51-editor-check-findings.md`); 57 fixed and seen right in the Editor again (pop-ups one at a time: ADR 0315; the hiring board as a list: ADR 0317).
+- **With the owner, one at a time:** E1 (buffaloes on a dairy farm).
 - **Render reading (S51):** the richest test town (24 businesses, 387 people), so it is not comparable with US-331's: 1,653 draw calls at the crowded view. The new meadow adds none there and 146 at the south edge (980).
 - **Then:** the checklists' Result columns, the independent sprint review, the pull request, the owner's Development build.
 

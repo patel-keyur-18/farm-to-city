@@ -49,7 +49,7 @@ namespace Game.Editor
             _open = typeof(GameRoot).GetMethod("OpenSheet", bf);
             Queue.Clear(); Seen.Clear(); Kinds.Clear(); Problems.Clear(); ProblemKeys.Clear();
             _opened = 0; _current = null;
-            foreach (string kind in new[] { "Menu", "Store", "People", "Orders", "Money", "Businesses", BusinessHub.Kind, "Settings", "Equipment", "Land", "Hire" }) Enqueue(new SheetRequest(kind, 0));
+            foreach (string kind in new[] { "Menu", "Store", "People", HiringBoard.ListKind, "Orders", "Money", "Businesses", BusinessHub.Kind, "Settings", "Equipment", "Land", "Hire" }) Enqueue(new SheetRequest(kind, 0));
             // One acre of each sort the map can open: the field, yard and land sheets hang off a tap, not off a menu.
             var sim = ((Sim.Core.Simulation)typeof(GameRoot).GetProperty("Sim", bf | BindingFlags.Public).GetValue(_root));
             var sorts = new HashSet<string>();
