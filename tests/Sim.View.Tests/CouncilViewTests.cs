@@ -128,13 +128,13 @@ namespace Sim.View.Tests
         public void AtTheHall()
         {
             Simulation sim = Situations.Council();
-            int hall = CivicRules.Def(sim, CivicDef.Hall).Tile;
+            int hall = sim.Config.Game.Map.Places.Single(p => p.Kind == "council_hall").Tile; // not the community hall (Sprint 51, A4)
             long day = (Now(sim) / 86_400 + 1) * 86_400;
             sim.AdvanceTo(day + 10 * 3600);
             MapVm morning = MapView.Build(ViewKit2.Clear(sim));
             var at = morning.People.Where(p => p.Festival).ToList();
             Assert.That(at.Count, Is.EqualTo(MapView.ProtestDrawn), "six, though eight families share the need");
-            Assert.That(at.All(p => p.Kind == PersonKind.Citizen && p.TileId == hall && p.Patrol.Count == 0 && !p.Working), Is.True);
+            Assert.That(at.All(p => p.Kind == PersonKind.Citizen && p.AtHall && p.TileId == hall && p.Patrol.Count == 0 && !p.Working), Is.True);
             Assert.That(at.All(p => p.Look != "boy" && p.Look != "girl"), Is.True, "adults");
             Assert.That(at.Select(p => p.Spot).OrderBy(x => x), Is.EqualTo(Enumerable.Range(0, 6)));
             sim.AdvanceTo(day + 20 * 3600);

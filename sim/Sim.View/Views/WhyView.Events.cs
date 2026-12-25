@@ -61,6 +61,17 @@ namespace Sim.View.Views
         }
 
         /// <summary>A past answer: the choice, what it cost or paid, and whether it was taken for you.</summary>
+        /// <summary>Hard times still on: how long they last, what they cut and what they don't.</summary>
+        private static WhyVm HardTimesWhy(ViewContext ctx, long id)
+        {
+            RecessionDef d = EventRules.Def(ctx.Sim).RecessionDef;
+            EventEffect on = EventRules.State(ctx.Sim).Effects.Find(e => e.Kind == EventEffect.Recession && e.Until > ctx.Now);
+            WhyVm vm = New(ctx, "event.recession.title", on == null ? "" : ctx.Fmt.Duration(on.Until - ctx.Now));
+            Text(vm, ctx, "event.recession.about", "pct", ctx.Fmt.Percent(d.Cut), "seasons", ctx.Fmt.Integer(d.Seasons), "days", ctx.Fmt.Integer(d.Seasons * ctx.Sim.Clock.SecondsPerSeason / 86_400));
+            vm.Footnote = ctx.Strings.Get("event.recession.why.0");
+            return vm;
+        }
+
         private static WhyVm EventHistWhy(ViewContext ctx, long index)
         {
             Simulation sim = ctx.Sim;

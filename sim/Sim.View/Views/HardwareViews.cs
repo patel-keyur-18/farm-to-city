@@ -53,9 +53,19 @@ namespace Sim.View.Views
                 vm.Lines.Add(new LineVm(s.Get("hardware.leftover"), s.Get("hardware.leftoverValue", "n", ctx.Fmt.Integer(System.Math.Min(b.Hardware.KilnLeft, KilnRules.Yards(sim)))), Why, id + Leftover) { Icon = "brick_kiln" });
             vm.Lines.Add(LineVm.Header(s.Get("hardware.soldToday")));
             bool today = b.Day == (ctx.Now - 3600) / 86_400 || b.Day == ctx.Now / 86_400;
-            vm.Lines.Add(new LineVm(s.Get("hardware.sold"), ctx.Fmt.Coins(today ? b.ServedToday : 0), Why, id + Sold) { Icon = "coin" });
+            vm.Lines.Add(new LineVm(s.Get("hardware.sold"), ctx.Fmt.Coins(today ? b.ServedToday : 0), Why, id + Sold) { Icon = "coin", Note = SoldTo(ctx, b, today) });
             vm.Lines.Add(new LineVm(s.Get("hardware.share"), ctx.Fmt.Percent(HardwareRules.Share(sim, b)), Why, id + Share));
             vm.Lines.Add(new LineVm(s.Get("hardware.profit"), ctx.Fmt.Coins(BusinessHub.Profit(sim, b)), Why, id + Profit) { Icon = "coin" });
+        }
+
+        /// <summary>Who bought today: the villages around come at closing time, so before it everything sold went to the town's builders; your own builds take stock at the store's cost, not counted here (Sprint 51, B6).</summary>
+        private static string SoldTo(ViewContext ctx, Business b, bool today)
+        {
+            long sold = today ? b.ServedToday : 0;
+            bool closed = ctx.Now % 86_400 / 3600 >= b.CloseHour || (today && b.Day != ctx.Now / 86_400); // just past midnight the day shown is yesterday's
+            if (!closed) return ctx.Strings.Get("hardware.soldBefore", "builds", ctx.Fmt.Coins(sold), "close", b.CloseHour + ":00");
+            long villages = System.Math.Min(sold, HardwareRules.VillageValue(ctx.Sim, b));
+            return ctx.Strings.Get("hardware.soldTo", "villages", ctx.Fmt.Coins(villages), "builds", ctx.Fmt.Coins(sold - villages));
         }
 
         /// <summary>The price: the store's four levels, each with the share it would get now; what each earns; the district's bill.</summary>

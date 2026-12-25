@@ -76,8 +76,16 @@ namespace Sim.View.Views
                 MaxCaption = s.Get("tax." + name + "Max", "max", Percent(ctx, kind, max)),
                 Set = units => ActionVm.Checked(ctx, "tax:" + kind, s.Get("tax.set"), null, ActionKind.Primary, at => new SetTaxRate(at, kind, RateOf(kind, units))),
             };
+            // Refused now (a rival's chair, the code of conduct): the rate, what it raises and a greyed button with the reason, as a policy shows it, never a slider that moves and sets nothing.
+            ActionVm probe = amount.Set(start < max ? start + 1 : start - 1);
             string caption = house ? s.Plural("tax.houseCaption", HousesYou(sim), "each", ctx.Fmt.Coins(TaxRules.StandardHouseTax(sim, now)))
                 : s.Get("tax." + name + "Caption");
+            if (max > 0 && !probe.Enabled)
+            {
+                vm.Lines.Add(new LineVm(s.Get("tax." + name), Percent(ctx, kind, start), kind == TaxKind.House ? "taxHouse" : kind == TaxKind.Business ? "taxBusiness" : "taxMarket", 0)
+                    { Action = probe, Icon = kind == TaxKind.House ? "place_house_1" : kind == TaxKind.Business ? "place_grocery" : "veg_stall", Note = Pick(ctx, kind, start, f).Note });
+                return;
+            }
             vm.Lines.Add(new LineVm(s.Get("tax." + name), null, kind == TaxKind.House ? "taxHouse" : kind == TaxKind.Business ? "taxBusiness" : "taxMarket", 0)
                 { Amount = amount, Icon = kind == TaxKind.House ? "place_house_1" : kind == TaxKind.Business ? "place_grocery" : "veg_stall", Note = caption });
             if (TaxRules.Pending(sim, kind) >= Fixed.Zero)
@@ -109,7 +117,7 @@ namespace Sim.View.Views
             string line1, line2;
             if (units == Units(kind, TaxRules.Rate(sim, kind)))
             {
-                line1 = house ? s.Get("tax.nowHouse", "all", ctx.Fmt.Coins(houseNow), "you", ctx.Fmt.Coins(houseNow))
+                line1 = house ? s.Get("tax.nowHouse", "all", ctx.Fmt.Coins(TaxRules.Expected(sim, hrNow, Fixed.Zero, out _, out _, out _, out _)), "you", ctx.Fmt.Coins(houseNow))
                     : s.Get("tax.nowBusiness", "all", ctx.Fmt.Coins(bizNow + shopsNow), "you", ctx.Fmt.Coins(bizNow), "shops", ctx.Fmt.Coins(shopsNow));
             }
             else

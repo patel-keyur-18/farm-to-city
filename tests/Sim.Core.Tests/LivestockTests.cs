@@ -174,14 +174,14 @@ namespace Sim.Core.Tests
             sim.DrainEvents();
             LivestockKit.ToMorning(sim);
 
-            // 8 L × 22.8 × curve(0) 1.10 = 200.64 L; the household keeps 1.5 × 22.8 = 34.2 L; all at (12 + 6.5 × 7) = 57.50 a litre.
+            // 8.5 L × 22.8 × curve(0) 1.10 = 213.18 L; the household keeps 1.5 × 22.8 = 34.2 L; all at (12 + 6.5 × 7) = 57.50 a litre.
             MilkCollected m = sim.DrainEvents().OfType<MilkCollected>().Single();
-            Assert.That(m.Millilitres, Is.EqualTo(200_640));
+            Assert.That(m.Millilitres, Is.EqualTo(213_180));
             Assert.That(m.HomeMillilitres, Is.EqualTo(34_200));
             Assert.That(m.HomeAmount, Is.EqualTo(196_650));
-            Assert.That(m.Amount, Is.EqualTo(Finance.Money.Value(200_640, Fixed.Parse("57.5"), 1000) - 196_650));
+            Assert.That(m.Amount, Is.EqualTo(Finance.Money.Value(213_180, Fixed.Parse("57.5"), 1000) - 196_650));
             Assert.That(milkSales - sim.State.Ledger.Balance(Account.MilkSales), Is.EqualTo(m.Amount + m.HomeAmount));
-            Assert.That(a.LastMilkMl, Is.EqualTo(200_640));
+            Assert.That(a.LastMilkMl, Is.EqualTo(213_180));
             Assert.That(sim.State.Farm.Founder.HomeUseSeason, Is.GreaterThanOrEqualTo(196_650));
             Assert.That(LivestockKit.L(sim).HomeMilkCredit, Is.EqualTo(196_650), "part of the day's food allowance until midnight");
             sim.AdvanceTo(sim.State.Clock.SimTime + 18 * Hour);
@@ -200,7 +200,7 @@ namespace Sim.Core.Tests
             LivestockKit.ToMorning(sim);
             MilkCollected m = sim.DrainEvents().OfType<MilkCollected>().Single();
             Assert.That(m.HomeMillilitres, Is.EqualTo(0));
-            Assert.That(m.Amount, Is.EqualTo(Finance.Money.Value(200_640, Fixed.Parse("57.5"), 1000)));
+            Assert.That(m.Amount, Is.EqualTo(Finance.Money.Value(213_180, Fixed.Parse("57.5"), 1000)));
         }
 
         [Test]
@@ -212,7 +212,7 @@ namespace Sim.Core.Tests
             LivestockKit.Buy(sim);
             sim.DrainEvents();
             LivestockKit.ToMorning(sim);
-            Assert.That(sim.DrainEvents().OfType<MilkCollected>().Single().Millilitres, Is.EqualTo(100_320));
+            Assert.That(sim.DrainEvents().OfType<MilkCollected>().Single().Millilitres, Is.EqualTo(106_590));
         }
 
         [Test]
@@ -269,7 +269,7 @@ namespace Sim.Core.Tests
             long cash = sim.State.Ledger.Cash, loss = sim.State.Ledger.Balance(Account.LossOnAssetSales);
             sim.DrainEvents();
             Ok(sim, new SellAnimal(sim.State.Clock.SimTime, a.Id));
-            Assert.That(sim.PendingEvents.OfType<MilkCollected>().Single().Millilitres, Is.EqualTo(50_160), "her milk since 6:00 goes to the co-op first");
+            Assert.That(sim.PendingEvents.OfType<MilkCollected>().Single().Millilitres, Is.EqualTo(53_295), "her milk since 6:00 goes to the co-op first");
             Assert.That(sim.PendingEvents.OfType<AnimalSold>().Single().Amount, Is.EqualTo(Money(80000)));
             Assert.That(sim.State.Ledger.Balance(Account.LossOnAssetSales) - loss, Is.EqualTo(Money(20000)));
             Assert.That(sim.State.Ledger.Balance(Account.Livestock), Is.EqualTo(0));

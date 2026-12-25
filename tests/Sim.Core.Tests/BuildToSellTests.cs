@@ -114,6 +114,29 @@ namespace Sim.Core.Tests
             Assert.That(b.Owner, Is.EqualTo(0), "a let house is never sold");
         }
 
+        // Sprint 51, A2: a house for sale is nobody's free home, so no new family rents it before it sells; let instead, it is free.
+        [Test]
+        public void NobodyRentsIt()
+        {
+            (Simulation sim, int tile) = Ready();
+            Building b = Built(sim, tile);
+            Assert.That(FlatRules.FreeFlat(sim, b), Is.EqualTo(-1), "for sale");
+            Ok(sim, new LetToSell(sim.State.Clock.SimTime, b.Id));
+            Assert.That(FlatRules.FreeFlat(sim, b), Is.GreaterThanOrEqualTo(0), "let");
+        }
+
+        // Sprint 51, A2: a town saved with a family already in a house for sale keeps the family: the house is let, never sold under them.
+        [Test]
+        public void SavedWithATenant()
+        {
+            (Simulation sim, int tile) = Ready();
+            Building b = Built(sim, tile);
+            var x = new Sim.Core.People.Household { Id = 900001, HomeId = b.Id };
+            sim.State.Citizens.Households.Add(x);
+            BuildToSellRules.Close(sim);
+            Assert.That((b.ForSale, b.Owner), Is.EqualTo((false, 0)));
+        }
+
         // AC-16: a parcel with a sold house is priced, sold and booked for the rest only; the family keeps their house.
         [Test]
         public void RestOfParcel()

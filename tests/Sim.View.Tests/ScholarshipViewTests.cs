@@ -108,6 +108,8 @@ namespace Sim.View.Tests
             // On the hiring board once the post is free: marked as your scholar.
             Sim.Core.Business.Business centre = sim.State.Businesses.Businesses.First(b => sim.Config.Game.Businesses.Types[b.Type].Id == "tuition");
             Ok(sim, new LetWorkerGo(T(sim), centre.Id));
+            var free = HiringBoard.Build(Ctx(sim), centre.Id).Lines;
+            Assert.That(free.FindIndex(l => l.WhyKey == ScholarSheet.Why), Is.InRange(0, free.FindIndex(l => l.Action?.Label == "Send word") - 1), "no word is needed: above it (Sprint 51, B8)");
             Ok(sim, new PostJob(T(sim), centre.Id, false));
             SheetVm board = HiringBoard.Build(Ctx(sim), centre.Id);
             Assert.That(board.Lines.Any(l => l.Note != null && l.Note.StartsWith("Your scholar")), Is.True);

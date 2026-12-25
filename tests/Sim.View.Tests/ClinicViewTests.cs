@@ -86,7 +86,7 @@ namespace Sim.View.Tests
             ConfirmCardVm card = ConfirmCards.For(ctx, new BuildClinic(ctx.Now));
             Assert.That(card, Is.Not.Null);
             Assert.That(card.Hold, Is.False);
-            Assert.That(card.Title, Is.EqualTo("The village clinic?"));
+            Assert.That(card.Title, Is.EqualTo("Build the village clinic?"));
             Assert.That(card.Rows.Select(r => r.Label), Is.EqualTo(new[] { "Your cash now", "Your community share", "Built in", "Cash after" }));
             Assert.That(card.Rows[2].Value, Is.EqualTo("2 days"));
             ConfirmCardVm q = ConfirmCards.For(ctx, new BuildDoctorQuarters(ctx.Now));

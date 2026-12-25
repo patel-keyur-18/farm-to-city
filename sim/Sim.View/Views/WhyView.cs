@@ -132,7 +132,7 @@ namespace Sim.View.Views
             { "treasuryGifts", TreasuryGifts }, { "treasuryDept", TreasuryDept }, { "treasuryDue", TreasuryDue }, { "treasuryWindow", TreasuryWindow }, { "policy", PolicyWhy }, { "taxHouse", TaxHouseWhy }, { "taxBusiness", TaxBusinessWhy }, { "taxCollected", TaxCollectedWhy }, { "taxMarket", TaxMarketWhy }, { "shopFee", ShopFeeWhy }, { "treasuryAccount", TreasuryAccount },
             { "treasuryFund", TreasuryFund },
             // Town life (spec 026).
-            { "event", EventWhy }, { "eventHist", EventHistWhy },
+            { "event", EventWhy }, { "eventHist", EventHistWhy }, { "hardTimes", HardTimesWhy },
             // Insurance (spec 027 §3.5-§3.6).
             { InsuranceSheet.CropWhy, InsuranceCropWhy }, { InsuranceSheet.PropertyWhy, InsurancePropertyWhy }, { InsuranceSheet.BusinessWhy, InsuranceBusinessWhy }, { InsuranceSheet.ClaimWhy, InsuranceClaimWhy }, { InsuranceSheet.PremiumWhy, InsurancePremiumWhy }, { InsuranceSheet.DueWhy, InsuranceDueWhy },
             { ContractSheet.OfferWhy, ContractOfferWhy }, { ContractSheet.OpenWhy, ContractOpenWhy }, { ContractSheet.DoneWhy, ContractDoneWhy }, { ContractSheet.DueWhy, ContractDueWhy },

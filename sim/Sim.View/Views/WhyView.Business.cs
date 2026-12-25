@@ -216,7 +216,7 @@ namespace Sim.View.Views
                 if (line == BusinessBooksSheet.Profit)
                 {
                     long running = Amount(BusinessBooksSheet.Wages) + Amount(BusinessBooksSheet.Power) + Amount(BusinessBooksSheet.Repairs)
-                        + Amount(BusinessBooksSheet.Depreciation) + Amount(BusinessBooksSheet.Interest) + Amount(BusinessBooksSheet.Rent) + Amount(BusinessBooksSheet.Compliance);
+                        + Amount(BusinessBooksSheet.Depreciation) + Amount(BusinessBooksSheet.Interest) + Amount(BusinessBooksSheet.Rent) + Amount(BusinessBooksSheet.Compliance) + Amount(BusinessBooksSheet.Selling);
                     Row(vm, ctx, "why.books.rowRunning", "−" + Money(ctx, running));
                     // Marketing, bad debt, tax and losses on sales are in the profit too (review, 2026-11-26): one more row so the rows add up.
                     long other = Amount(BusinessBooksSheet.Fees) + Amount(BusinessBooksSheet.Sales) - Amount(BusinessBooksSheet.Goods) - running - Amount(BusinessBooksSheet.Profit);
@@ -236,7 +236,7 @@ namespace Sim.View.Views
                 Row(vm, ctx, "why.books.rowOut", "−" + Money(ctx, r.Outflows));
                 vm.Footnote = ctx.Strings.Get("why.books.cashLesson");
             }
-            else if (line >= BusinessBooksSheet.Cash && line != BusinessBooksSheet.Rent && line != BusinessBooksSheet.Tax && line != BusinessBooksSheet.Before && line != BusinessBooksSheet.Compliance)
+            else if (line >= BusinessBooksSheet.Cash && line != BusinessBooksSheet.Rent && line != BusinessBooksSheet.Tax && line != BusinessBooksSheet.Before && line != BusinessBooksSheet.Compliance && line != BusinessBooksSheet.Selling && line != BusinessBooksSheet.Other)
             {
                 Row(vm, ctx, "why.books.rowOwns", Money(ctx, Amount(BusinessBooksSheet.Cash) + Amount(BusinessBooksSheet.Stock) + Amount(BusinessBooksSheet.Fixed)));
                 Row(vm, ctx, "why.books.rowOwes", "−" + Money(ctx, Amount(BusinessBooksSheet.Debts)));

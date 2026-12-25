@@ -63,7 +63,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             System.Collections.Generic.List<int> acres = Footprint(ctx.Sim, t, tile);
             SmokeRules.Touches(ctx.Sim, acres, out int yours, out int homes);
-            return s.Get(t.IsKiln ? "confirm.FoundBusiness.kiln" : "confirm.FoundBusiness.emits", "acres", s.Plural("land.acres", acres.Count), "yours", ctx.Fmt.Integer(yours), "homes", homes == 0 ? s.Get("confirm.kilnHomes.none") : s.Plural("confirm.kilnHomes", homes), "time", ctx.Fmt.Duration(t.BuildHours * 3600L));
+            return s.Get(homes == 0 ? "confirm.FoundBusiness.noHomes" : t.IsKiln ? "confirm.FoundBusiness.kiln" : "confirm.FoundBusiness.emits", "acres", s.Plural("land.acres", acres.Count), "yours", ctx.Fmt.Integer(yours), "homes", homes == 0 ? s.Get("confirm.kilnHomes.none") : s.Plural("confirm.kilnHomes", homes), "time", ctx.Fmt.Duration(t.BuildHours * 3600L));
         }
 
         /// <summary>The kiln's day: bricks made, in the yard, sent to your builds, sold to the trader, and what a brick costs.</summary>

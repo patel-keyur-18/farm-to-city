@@ -129,14 +129,19 @@ namespace Sim.Core.Business
             Hand(sim, b, good, qty, Money.MulRate(Value(sim, good, qty), b.PriceFactor));
         }
 
+        /// <summary>What the villages around buy of the store in a day at its price and stars, at market value.</summary>
+        public static long VillageValue(Simulation sim, Business b)
+        {
+            Fixed usual = Share(sim, Fixed.One, sim.Config.Game.Shops.StartStars);
+            long value = Money.MulRate(MarketRules.Indexed(sim, Def(sim).VillageDaily), Share(sim, b) / usual);
+            return EventRules.RecessionOn(sim) ? Money.MulRate(value, Fixed.One - EventRules.Def(sim).RecessionDef.Cut) : value; // shoppers spend less
+        }
+
         /// <summary>At the store's closing hour: the villages around buy their day's goods, moved by price and stars against the usual (market price, a new store's stars).</summary>
         internal static void Villages(Simulation sim, Business b)
         {
             if (!b.OpenToday) return;
-            HardwareDef d = Def(sim);
-            Fixed usual = Share(sim, Fixed.One, sim.Config.Game.Shops.StartStars);
-            long value = Money.MulRate(MarketRules.Indexed(sim, d.VillageDaily), Share(sim, b) / usual);
-            if (EventRules.RecessionOn(sim)) value = Money.MulRate(value, Fixed.One - EventRules.Def(sim).RecessionDef.Cut); // shoppers spend less
+            long value = VillageValue(sim, b);
             if (value <= 0) return;
             b.CustomersToday += value;
             b.ServedToday += value;

@@ -84,7 +84,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             Building b = sim.State.Land.Buildings.Find(x => x.Id == id);
-            return b == null ? ctx.Strings.Get("event.aBuilding") : ctx.Strings.Get(sim.Config.Game.Buildings[b.Def].NameKey);
+            return b == null ? ctx.Strings.Get("event.aBuilding") : PeopleWords.Mid(ctx.Strings.Get(sim.Config.Game.Buildings[b.Def].NameKey));
         }
 
         private static string Family(ViewContext ctx, long id)
@@ -226,12 +226,30 @@ namespace Sim.View.Views
         }
 
         /// <summary>One card: the event, its choices with their costs and a default named, what happens if you wait (Preview 12).</summary>
+        /// <summary>The card after a flood you were here for: who the water reached and what each lost. The away card told it, and a flood never comes while you are away (Sprint 51, B2).</summary>
+        public static CardVm FloodCard(ViewContext ctx, Sim.Core.Events.FloodStruck e)
+        {
+            var s = ctx.Strings;
+            FloodDef d = Defs(ctx).FloodDef;
+            Fixed factor = (e.Prepared ? d.PrepareFactor : Fixed.One) * (e.Embankment ? d.EmbankmentFactor : Fixed.One);
+            var c = new CardVm { Title = s.Get("event.flood.cardTitle"), Text = s.Get("away.flood", "families", s.Plural("flood.families", e.Families), "businesses", s.Plural("flood.businesses", e.Businesses), "acres", s.Plural("land.acres", e.Fields)) };
+            if (e.Families > 0) c.Text += " " + s.Get("event.flood.cardFamilies", "share", ctx.Fmt.Percent(d.SavingsShare * factor));
+            if (e.Businesses > 0) c.Text += " " + s.Get("event.flood.cardBusinesses", "share", ctx.Fmt.Percent(d.StockShare * factor), "time", ctx.Fmt.Duration((Fixed.FromInt(d.ShutDays * 24) * factor).RoundToLong() * 3600));
+            if (e.Fields > 0) c.Text += " " + s.Get("event.flood.cardFields", "share", ctx.Fmt.Percent(d.CropShare * factor));
+            long plants = EventRules.PlantsFloodedUntil(ctx.Sim) - ctx.Now;
+            if (plants > 0 && (UtilityRules.Built(ctx.Sim, UtilityDef.Treatment) || UtilityRules.Built(ctx.Sim, UtilityDef.Sewage))) c.Text += " " + s.Get("event.flood.cardPlants", "time", ctx.Fmt.Duration(plants));
+            DistrictBuildStatus bank = FloodRules.State(ctx.Sim).Status;
+            c.Text += " " + s.Get(e.Embankment ? "event.flood.cardBank" : bank == DistrictBuildStatus.Building ? "event.flood.cardBankBuilding" : bank == DistrictBuildStatus.Open ? "event.flood.cardBankUnpaid" : "event.flood.cardNoBank");
+            c.Buttons.Add(new CardButton(SettingsIds.Ok, s.Get("card.ok"), ActionKind.Primary));
+            return c;
+        }
+
         public static SheetVm Card(ViewContext ctx, long id)
         {
             var s = ctx.Strings;
             Simulation sim = ctx.Sim;
             PendingEvent p = Find(ctx, id);
-            if (p == null) return new SheetVm { Icon = "bell", Title = ctx.Reject(RejectReason.EventClosed) };
+            if (p == null) return null; // answered, or its time ran out while it was open: the sheet closes (Sprint 51, B10)
             EventsDef d = Defs(ctx);
             EventDef ev = d.Events[p.Def];
             string name = ev.Id;
@@ -280,6 +298,13 @@ namespace Sim.View.Views
                     string sub = ev.Disaster ? s.Get("event.timerStrike", "time", ctx.Fmt.Duration(left)) : s.Get("event.timer", "choice", ChoiceLabel(ctx, p, EventRules.DefaultOf(sim, p)), "time", ctx.Fmt.Duration(left));
                     vm.Lines.Add(new LineVm(Title(ctx, p.Def), null, "event", p.Id) { Icon = Icon(ctx, p.Def), Note = sub, Tag = Tag(ctx, p.Def), Action = ActionVm.Open("eventOpen:" + p.Id, s.Get("action.open"), new SheetRequest(CardKind, p.Id)) });
                 }
+            }
+            // Hard times go on for two seasons after the card is answered: say so, and for how long (Sprint 51, B7).
+            EventEffect hard = st.Effects.Find(e => e.Kind == EventEffect.Recession && e.Until > sim.State.Clock.SimTime);
+            if (hard != null)
+            {
+                vm.Lines.Add(LineVm.Header(s.Get("events.on")));
+                vm.Lines.Add(new LineVm(s.Get("event.recession.title"), s.Get("events.onFor", "time", ctx.Fmt.Duration(hard.Until - sim.State.Clock.SimTime)), "hardTimes", 0) { Icon = "coin", Note = s.Get("events.recessionOn", "pct", ctx.Fmt.Percent(Defs(ctx).RecessionDef.Cut)) });
             }
             if (st.History.Count > 0)
             {

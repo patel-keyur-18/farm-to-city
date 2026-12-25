@@ -346,12 +346,12 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             var vm = new SheetVm { Icon = "letter", Title = s.Get("letter.listTitle"), Subtitle = s.Get("letter.listSubtitle") };
             OnboardingDefs d = ctx.Sim.Config.Game.Onboarding;
+            vm.Lines.Add(new LineVm(ProgressSheet.Title(ctx), s.Get("letter.progressNote")) { Action = ActionVm.Open("progress", s.Get("action.open"), new SheetRequest("Progress", 0)) }); // first: it is what the player looks for here (Sprint 51, B11)
             foreach (int c in ctx.Sim.State.Guidance.Seen)
             {
                 string id = d.Chapters[c].Id;
                 vm.Lines.Add(new LineVm(s.Get("letterTitle." + id), null) { Action = ActionVm.Open("read:" + id, s.Get("letter.read"), new SheetRequest("LetterPage", c)) });
             }
-            vm.Lines.Add(new LineVm(ProgressSheet.Title(ctx), null) { Action = ActionVm.Open("progress", s.Get("action.open"), new SheetRequest("Progress", 0)) });
             return vm;
         }
 
@@ -671,7 +671,7 @@ namespace Sim.View.Views
             string jobsText = s.Get(Sim.Core.Town.TownGateRules.IsMet(sim, Sim.Core.Town.TownGateRules.Population) ? "progress.jobsValue" : "progress.jobsWait", // counted only once the town has its people (ADR 0265)
                 "n", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.JobsNow(sim)), "need", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.JobsNeed(sim)), "people", ctx.Fmt.Integer(g.Population));
             vm.Lines.Add(Goal(Sim.Core.Town.TownGateRules.Jobs, "town.jobs", jobsText, 15, "business"));
-            vm.Lines.Add(Goal(Sim.Core.Town.TownGateRules.Surplus, "progress.surplus", s.Get("progress.surplusValue", "n", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.State(sim).SurplusRun), "need", ctx.Fmt.Integer(g.SurplusCloses)), 16, "coin"));
+            vm.Lines.Add(Goal(Sim.Core.Town.TownGateRules.Surplus, "progress.surplus", s.Get("progress.surplusValue", "n", ctx.Fmt.Integer(System.Math.Min(Sim.Core.Town.TownGateRules.State(sim).SurplusRun, g.SurplusCloses)), "need", ctx.Fmt.Integer(g.SurplusCloses)), 16, "coin"));
             vm.Lines.Add(new LineVm(s.Get("progress.townOrder"), null));
         }
 

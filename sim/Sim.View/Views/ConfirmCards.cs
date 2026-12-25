@@ -138,6 +138,8 @@ namespace Sim.View.Views
             if (c is SetMarketing spend0 && (ctx.Sim.State.Businesses?.Find(spend0.BusinessId) is Sim.Core.Business.Business shop0) && Sim.Core.Market.MarketRules.Indexed(ctx.Sim, spend0.Budget) <= shop0.SpendSeason) return null; // a budget already paid for this season, or none: nothing to spend
             if (c is SetSavingsCover cover && !cover.Always) return null; // back to Ask me: nothing can move, so nothing to ask
             if (c is ZoneParcel && cash == 0) return null; // between town uses nothing is paid: it is just done
+            bool byBusiness = !offer && cash == 0 && !(c is CloseBusiness) && BusinessPays(sim, after, out offerCost, out payer);
+            if (byBusiness) cash = -offerCost;
             long owedBefore = Owed(sim), owedAfter = Owed(after);
             long taken = NewLoans(sim, after, out Loan newest);
             long repaid = System.Math.Max(0, owedBefore - owedAfter);
@@ -192,7 +194,7 @@ namespace Sim.View.Views
             else if (c is DismissGeneralManager) HoldingSheet.DismissCard(ctx, vm, cash);
             else if (c is SponsorStudent sponsor) ScholarSheet.SponsorCard(ctx, vm, sponsor); // spec 043 §3.7, Preview 54
             else if (c is StopScholarship stopped) ScholarSheet.StopCard(ctx, vm, stopped.CitizenId);
-            else if (offer) Offering(ctx, vm, offerCost, payer);
+            else if (offer || byBusiness) Offering(ctx, vm, offerCost, payer);
             else if (kind == ConfirmKind.Hold) Receive(ctx, vm, c, cash, repaid); else Spend(ctx, vm, cash, taken, after, newest);
             vm.Warning = s.Has("confirm." + name + ".warn") ? s.Get("confirm." + name + (c is BuyParcel && Sim.Core.Town.LandValueRules.On(sim) ? ".warnTownship" : ".warn"), "quick", ctx.Fmt.Percent(sim.Config.Game.Land.QuickSaleFactor), "time", ctx.Fmt.Duration(sim.Clock.SecondsPerSeason - sim.State.Clock.SimTime % sim.Clock.SecondsPerSeason)) : kind == ConfirmKind.Hold ? s.Get("confirm.cantUndo") : null;
             if (c is EnlargeBusiness eb) vm.Warning = s.Get(Sim.Core.Business.TruckRules.Of(sim)?.Id == eb.BusinessId ? "truck.buyWarn" : Sim.Core.Business.BusRules.Of(sim)?.Id == eb.BusinessId ? "bus.buyWarn" : "confirm.EnlargeBusiness.warnHours", "hours", ctx.Fmt.Integer(Sim.Core.Business.BusinessRules.TypeOf(sim, sim.State.Businesses.Find(eb.BusinessId)).BuildHours)); // its own build hours
@@ -208,7 +210,7 @@ namespace Sim.View.Views
                 vm.Warning = emitter.IsKiln || string.IsNullOrEmpty(vm.Warning) ? smoke : smoke + " " + vm.Warning;
             }
             // When a hotel, clinic or dairy farm opens (Previews 47 to 49).
-            if (c is FoundBusiness opening && sim.Config.Game.Businesses.IndexOfType(opening.TypeId) is int oi && oi >= 0 && sim.Config.Game.Businesses.Types[oi] is BusinessTypeDef ot && (ot.IsHotel || ot.IsClinic || ot.IsDairyFarm))
+            if (c is FoundBusiness opening && sim.Config.Game.Businesses.IndexOfType(opening.TypeId) is int oi && oi >= 0 && sim.Config.Game.Businesses.Types[oi] is BusinessTypeDef ot && (ot.IsHardware || ot.IsHotel || ot.IsClinic || ot.IsDairyFarm))
             {
                 vm.Warning = s.Plural("confirm.readyDays", ot.BuildHours / 24) + (opening.Animal >= 0 ? " " + s.Get("dairyFarm.comes." + sim.Config.Game.Livestock.Animals[opening.Animal].Id) : "");
                 vm.Reassure = true;
@@ -636,6 +638,7 @@ namespace Sim.View.Views
                 if (extra > 0) vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.goesWith"), "+" + ctx.Fmt.Coins(extra)));
             }
             if (repaid > 0) vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.loanFirst"), "−" + ctx.Fmt.Coins(repaid)));
+            if (c is CloseBusiness && vm.LoanTaken > 0) vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.debtTaken"), ctx.Fmt.Coins(vm.LoanTaken))); // your guarantee (spec 016 §3.8): more than its cash paid
             vm.Rows.Add(new ConfirmRowVm(s.Get(cash >= 0 ? "confirm.toCash" : "confirm.fromCash"), ctx.Fmt.Coins(System.Math.Abs(cash)), total: true));
         }
 
@@ -679,6 +682,23 @@ namespace Sim.View.Views
             }
             cost = HiringBoard.PayNow(sim, place, wage);
             return true;
+        }
+
+        /// <summary>The choice is paid from a business's own cash, not yours (a course for its worker, a severance): which one, and how much (Sprint 51, A14).</summary>
+        private static bool BusinessPays(Simulation sim, Simulation after, out long cost, out Sim.Core.Business.Business payer)
+        {
+            cost = 0;
+            payer = null;
+            if (sim.State.Businesses == null) return false;
+            foreach (Sim.Core.Business.Business b in sim.State.Businesses.Businesses)
+            {
+                Sim.Core.Business.Business then = after.State.Businesses.Find(b.Id);
+                if (then == null || then.Ledger.Cash >= b.Ledger.Cash) continue;
+                cost = b.Ledger.Cash - then.Ledger.Cash;
+                payer = b;
+                return true;
+            }
+            return false;
         }
 
         private static void Offering(ViewContext ctx, ConfirmCardVm vm, long cost, Sim.Core.Business.Business payer)

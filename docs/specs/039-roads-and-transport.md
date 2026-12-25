@@ -85,7 +85,7 @@ Only businesses that move bulk pay a **Haulage** line, daily:
 
 - A business's **route** is the acres from it to the highway by the named roads; its factor is the average of §3.3's haulage factor over them (an unnamed or highway acre counts 1.00).
 - The villagers' own grain at the mill pays no haulage.
-- **Your own truck** does a load at **0.8** of the hired rate: your business saves a fifth and the truck company earns the rest (§3.5).
+- **Your own truck** does a load at **0.8** of the hired rate: your business saves a fifth and the truck company earns the rest (§3.5). It carries what fits in its legs left that day, and a hired lorry takes the rest at the hired rate (ADR 0316).
 - **The mill's figures:** so that a mill on paved roads still earns spec 038's targets, the wholesaler pays **0.961** of the market price (spec 038 said 0.95; re-measured on paved roads over 200 seeds in US-161.T4: small 65,600, medium 1,78,800, large 3,10,400 a season). On gravel a small mill pays about 28,000 a season more.
 
 ### 3.5 Truck transport (G3, US-161)

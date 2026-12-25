@@ -55,12 +55,11 @@ namespace Game.Presentation
             _storyToast.Add(more);
             _storyToast.RegisterCallback<ClickEvent>(_ => OnStoryToastTap());
             var row = new VisualElement { pickingMode = PickingMode.Ignore, name = "StoryToastRow" };
-            row.style.position = Position.Absolute;
-            row.style.left = 0; row.style.right = 0; row.style.bottom = 150; // above the Codex's and the milestones' toasts, which sit at the bottom: a story is never hidden by one
+            row.style.marginTop = 10;
             row.style.alignItems = Align.Center;
             row.Add(_storyToast);
             _storyToast.style.display = DisplayStyle.None;
-            _safeRoot.Add(row);
+            ToastStack().Add(row);
         }
 
         /// <summary>A step happened while you play: it waits its turn.</summary>

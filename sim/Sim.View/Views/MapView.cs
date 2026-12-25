@@ -341,6 +341,9 @@ namespace Sim.View.Views
         /// <summary>At the festival (spec 026 §3.1): on its day nobody works, and everyone is at the venue (<see cref="TileId"/>), at <see cref="Spot"/> in its crowd.</summary>
         public bool Festival { get; internal set; }
 
+        /// <summary>That crowd is before the council hall's steps: voters and protesters (its building fills its plot, so nobody stands on it).</summary>
+        public bool AtHall { get; internal set; }
+
         /// <summary>A labourer from outside sheltering by your home from a storm or the heat (spec 034 §3.4), at <see cref="Spot"/> in the row.</summary>
         public bool Sheltering { get; internal set; }
 
@@ -768,8 +771,10 @@ namespace Sim.View.Views
 
             foreach (Building b in land.Buildings)
                 if (b.TileId >= 0 && !Sim.Core.Town.ClinicRules.IsQuarters(sim, b)) map.Buildings.Add(new BuildingVm { Id = b.Id, DefId = defs.Buildings[b.Def].Id, TileId = b.TileId, Pucca = b.Pucca, Flats = Sim.Core.Town.FlatRules.Divided(b), Shop = Shutter(sim, b), Upgrading = Sim.Core.Town.UpgradeRules.Underway(sim, b.Id) != null, ForSale = b.ForSale }); // the godown is in the mandi town (ADR 0087)
+            int fireDef = Sim.Core.Town.EventRules.Def(sim)?.IndexOf(Sim.Core.Definitions.EventsDef.Fire) ?? -1;
             foreach (Sim.Core.Town.EventEffect fx in Sim.Core.Town.EventRules.State(sim)?.Effects ?? new List<Sim.Core.Town.EventEffect>())
-                if (fx.Kind == Sim.Core.Town.EventEffect.Shut && fx.Code == Sim.Core.Town.EventEffect.ShutBuilding && fx.Until > sim.State.Clock.SimTime)
+                if (fx.Def != fireDef) continue; // a breakdown and a flood shut a place too, but nothing burns
+                else if (fx.Kind == Sim.Core.Town.EventEffect.Shut && fx.Code == Sim.Core.Town.EventEffect.ShutBuilding && fx.Until > sim.State.Clock.SimTime)
                 {
                     Building burning = land.Buildings.Find(q => q.Id == fx.Target);
                     if (burning != null && burning.TileId >= 0) map.Fires.Add(new FireVm { TileId = burning.TileId, BuildingId = burning.Id });
@@ -1069,7 +1074,8 @@ namespace Sim.View.Views
                             HomeTile = b.TileId, HomeHut = b.Id, TileId = b.TileId });
                     continue;
                 }
-                if (!working || t.ByRecipe || t.IsHotel || t.IsClinic || t.IsDairyFarm || t.IsHardware || t.IsKiln || t.IsTuition || t.IsMeals || t.IsFirm || hour < t.OpenHour || hour >= t.CloseHour || Sim.Core.Business.ShopRules.MillShare(sim, b) < Sim.Core.Maths.Fixed.FromRatio(1, 2)) continue; // most of the area grinds at the chakki: nobody waits; only a mill has grain to wait with (not the kiln, US-299)
+                bool grinds = t.IsMillTrade || t.GramsPerHour > 0 && !t.ByRecipe; // only a mill has grain to wait with: a new kind of business never gets the queue by default
+                if (!working || !grinds || hour < t.OpenHour || hour >= t.CloseHour || Sim.Core.Business.ShopRules.MillShare(sim, b) < Sim.Core.Maths.Fixed.FromRatio(1, 2)) continue; // most of the area grinds at the chakki: nobody waits
                 if (MapIndoors.Rain(map.Weather)) continue; // nobody waits in the rain with grain
                 string[] looks = { "town_m", "town_f", "elder_m" };
                 for (int i = 0; i < looks.Length; i++)
@@ -1296,7 +1302,8 @@ namespace Sim.View.Views
         {
             if (!Crowd(ctx, map)) return;
             Simulation sim = ctx.Sim;
-            int venue = Sim.Core.Town.FestivalRules.IsDay(sim) ? Sim.Core.Town.FestivalRules.Tile(sim, Sim.Core.Town.TownLifeRules.State(sim).FestivalVenue) : Sim.Core.Town.CivicRules.Def(sim, Sim.Core.Definitions.CivicDef.Hall).Tile; // the vote is at the council hall
+            bool vote = !Sim.Core.Town.FestivalRules.IsDay(sim); // the vote is at the council hall
+            int venue = vote ? RivalSheet.HallTile(sim) : Sim.Core.Town.FestivalRules.Tile(sim, Sim.Core.Town.TownLifeRules.State(sim).FestivalVenue);
             var crowd = new List<PersonVm>();
             foreach (PersonVm p in map.People)
             {
@@ -1313,6 +1320,7 @@ namespace Sim.View.Views
                 p.Working = false;
                 p.Patrol.Clear();
                 p.TileId = venue;
+                p.AtHall = vote;
                 p.Spot = spot++;
             }
         }
@@ -1344,7 +1352,7 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             if (!Sim.Core.Town.CouncilRules.ProtestRunning(sim) || Crowd(ctx, map) || map.WeatherKeepsIn || map.SecondOfDay < 7 * 3600 || map.SecondOfDay >= 19 * 3600) return;
             if (!Sim.Core.Town.CivicRules.On(sim)) return;
-            int hall = Sim.Core.Town.CivicRules.Def(sim, Sim.Core.Definitions.CivicDef.Hall).Tile;
+            int hall = RivalSheet.HallTile(sim);
             Sim.Core.Definitions.PetitionDef d = Sim.Core.Town.PetitionRules.Def(sim);
             int spot = 0;
             Sim.Core.People.CitizensState s = sim.State.Citizens;
@@ -1372,6 +1380,7 @@ namespace Sim.View.Views
                     p.Working = false;
                     p.Patrol.Clear();
                     p.TileId = hall;
+                    p.AtHall = true;
                     p.Spot = spot++;
                 }
             }

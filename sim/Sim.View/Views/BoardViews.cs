@@ -9,7 +9,7 @@ using Sim.Core.People;
 namespace Sim.View.Views
 {
     /// <summary>
-    /// The hiring board (spec 015 §7), in the Store's layout: a tab for each job (a farm hand, and each business's worker), the
+    /// The hiring board (spec 015 §7), in the Store's layout: a list of open jobs and a page for each (ADR 0317: a farm hand, and each business's worker), the
     /// post, and who's asking, each with Talk, a reference and an offer. Opened as the "Word" sheet with the place's id.
     /// </summary>
     public static class HiringBoard
@@ -46,19 +46,108 @@ namespace Sim.View.Views
             return list;
         }
 
+        /// <summary>The board itself: the list of open jobs (ADR 0317, Preview 61). <see cref="Build"/> is one job's page.</summary>
+        public const string ListKind = "OpenJobs";
+
+        /// <summary>Whether a place still takes a hire: nobody hired there (you may run it), and not a company whose drivers come by themselves (spec 039 G10).</summary>
+        private static bool Vacant(Simulation sim, long place)
+        {
+            if (place == 0 || place == -1) return true; // a farm hand; the town's masons, to look at
+            if (HiringRules.BusinessPlace(sim, place) != RejectReason.None) return false;
+            return place < 0 || Sim.Core.Equipment.OperatorRules.IsPlace(place) || sim.State.Businesses.Find(place) == null || !BusinessRules.TypeOf(sim, sim.State.Businesses.Find(place)).Headless;
+        }
+
+        /// <summary>Open jobs by what they need of you: people already asking, places shut until you hire, and the hires you could make besides. Filled jobs are on each business's own card.</summary>
+        public static SheetVm OpenJobs(ViewContext ctx)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            var vm = new SheetVm { Icon = "letter", Title = s.Get("board.title"), Subtitle = s.Get("board.listSubtitle") };
+            var asking = new List<LineVm>();
+            var shut = new List<LineVm>();
+            var besides = new List<LineVm>();
+            foreach (long place in Places(sim))
+            {
+                if (!Vacant(sim, place)) continue;
+                Business b = place > 0 && !Sim.Core.Equipment.OperatorRules.IsPlace(place) ? sim.State.Businesses?.Find(place) : null;
+                bool closed = b != null && b.Worker == WorkerKind.None;
+                LineVm row = JobRow(ctx, place, b);
+                int n = sim.State.People.ApplicantsFor(place).Count;
+                string scholar = ScholarSheet.WaitingFor(ctx, place);
+                JobPost post = sim.State.People.PostAt(place);
+                string label = s.Get("business.workerHire");
+                if (n > 0 || scholar != null)
+                {
+                    row.Note = n > 0 ? s.Plural("board.asking", n) : scholar;
+                    label = s.Get("action.choose");
+                }
+                else if (post != null)
+                {
+                    row.Note = s.Get("people.postActive", "time", ctx.Fmt.Duration(post.ExpiresAt - ctx.Now));
+                    label = s.Get("action.see");
+                }
+                else if (place == -1) label = s.Get("action.see");
+                if (n > 0 || scholar != null || post != null) row.NoteTone = Tone.Good;
+                row.Action = ActionVm.Open("job:" + place, label, new SheetRequest("Word", place));
+                (n > 0 || scholar != null ? asking : closed ? shut : besides).Add(row);
+            }
+            if (asking.Count + shut.Count == 0) vm.Lines.Add(new LineVm(s.Get("board.allFilled"), null));
+            Section(vm, s.Get("board.hdrAsking"), asking);
+            Section(vm, s.Get("board.hdrShut"), shut);
+            Section(vm, s.Get("board.hdrBesides"), besides);
+            return vm;
+        }
+
+        private static void Section(SheetVm vm, string header, List<LineVm> rows)
+        {
+            if (rows.Count == 0) return;
+            vm.Lines.Add(LineVm.Header(header));
+            vm.Lines.AddRange(rows);
+        }
+
+        /// <summary>"Tutor · Tuition centre", what it usually pays and, for a hire you don't need, what it would do for you.</summary>
+        private static LineVm JobRow(ViewContext ctx, long place, Business b)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            if (place == -1)
+                return new LineVm(s.Get("board.masons"), s.Get("board.masonsN", "n", ctx.Fmt.Integer(Sim.Core.Town.ConstructionRules.AllMasons(sim).Count), "free", ctx.Fmt.Integer(Sim.Core.Town.ConstructionRules.FreeMasons(sim).Count)), BuildingSheet.Why, BuildingSheet.MasonsTown) { Icon = "person_labourer_m" };
+            if (place == HiringRules.ManagerPlace)
+                return new LineVm(Role(ctx, place), s.Get("board.managerPay", "pct", ctx.Fmt.Percent(sim.Config.Game.Managers.WageOfRole)), "managerWage", 0) { Icon = "person_hand_m", Note = s.Get("board.managerDoes") };
+            if (place == HiringRules.HoldingPlace)
+                return new LineVm(Role(ctx, place), s.Get("hold.usual", "wage", ctx.Fmt.Coins(HoldingRules.Asked(sim, Fixed.FromInt(50))), "pct", ctx.Fmt.Percent(sim.Config.Game.Managers.Holding.ProfitShare)), "holdingWage", 0) { Icon = "person_hand_f", Note = s.Get("board.generalDoes") };
+            string pay = s.Get("board.usual", "wage", ctx.Fmt.Coins(HiringRules.AskedWage(sim, place, Fixed.FromInt(50), false)));
+            if (place == HiringRules.SupervisorPlace) return new LineVm(Role(ctx, place), pay, "supervisor", 0) { Icon = "person_hand_m", Note = s.Get("board.supervisorDoes") };
+            if (place == 0) return new LineVm(Role(ctx, place), pay, "jobUsual", 0) { Icon = "person_hand_m", Note = s.Get("board.handDoes") };
+            if (b != null)
+                return new LineVm(JobAt(ctx, b), pay, "jobUsual", place)
+                    { Icon = BusinessRules.TypeOf(sim, b).Id, Note = b.Worker == WorkerKind.Founder ? s.Get("board.youRunItShort") : null };
+            Sim.Core.Definitions.MachineDef m = sim.Config.Game.Equipment.Machines[Sim.Core.Equipment.OperatorRules.KindOf(place)];
+            bool idle = Sim.Core.Equipment.OperatorRules.Of(sim, Sim.Core.Equipment.EquipmentRules.OfKind(sim, Sim.Core.Equipment.OperatorRules.KindOf(place))) == Sim.Core.Equipment.OperatorKind.None;
+            return new LineVm(s.Get("board.jobAt", "role", Role(ctx, place), "place", s.Get(m.NameKey)), pay, "jobUsual", place)
+                { Icon = m.Id, Note = s.Get(idle ? "board.machineIdle" : "board.machineWorked"), NoteTone = idle ? Tone.Warn : Tone.Plain };
+        }
+
+        /// <summary>"Tutor · Tuition centre"; with a branch of the same kind open, "Tea maker · Tea stall 2".</summary>
+        private static string JobAt(ViewContext ctx, Business b)
+        {
+            List<Business> same = ctx.Sim.State.Businesses.Businesses.FindAll(x => x.Type == b.Type && x.Status != BusinessStatus.Closed);
+            string name = BusinessWords.Name(ctx, BusinessRules.TypeOf(ctx.Sim, b));
+            return ctx.Strings.Get("board.jobAt", "role", Role(ctx, b.Id), "place", same.Count > 1 ? name + " " + ctx.Fmt.Integer(same.IndexOf(b) + 1) : name);
+        }
+
+        /// <summary>One job's page: what it is and pays, the post, and who is asking. A place that is gone shows the list.</summary>
         public static SheetVm Build(ViewContext ctx, long place)
         {
             Simulation sim = ctx.Sim;
-            PeopleState p = sim.State.People;
             var s = ctx.Strings;
-            List<long> places = Places(sim);
-            if (!places.Contains(place)) place = 0;
-            var vm = new SheetVm { Icon = "letter", Title = s.Get("board.title"), Subtitle = s.Get("board.subtitle"), Tab = "tab:" + place };
-            if (places.Count > 1)
+            if (!Places(sim).Contains(place)) return OpenJobs(ctx);
+            Business at = place > 0 && !Sim.Core.Equipment.OperatorRules.IsPlace(place) ? sim.State.Businesses?.Find(place) : null;
+            var vm = new SheetVm
             {
-                vm.Tabs = new List<ActionVm>();
-                foreach (long x in places) vm.Tabs.Add(ActionVm.Open("tab:" + x, Role(ctx, x), new SheetRequest("Word", x)));
-            }
+                Icon = "letter", Title = s.Get("board.title"),
+                Subtitle = at == null ? Role(ctx, place) : JobAt(ctx, at),
+            };
             if (place == HiringRules.ManagerPlace) ManagerSheet.AddJob(ctx, vm);
             else if (place == HiringRules.HoldingPlace) HoldingSheet.AddJob(ctx, vm);
             else if (place == HiringRules.SupervisorPlace) { WorkplaceSheet.AddJob(ctx, vm); WorkplaceSheet.AddGreyPost(ctx, vm); }
@@ -100,6 +189,7 @@ namespace Sim.View.Views
             PeopleState p = sim.State.People;
             var s = ctx.Strings;
             if (place != 0 && HiringRules.BusinessPlace(sim, place) != RejectReason.None) return;
+            ScholarSheet.Waiting(ctx, vm, place, p.ApplicantsFor(place)); // first: no word is needed, and it costs nothing
             JobPost post = p.PostAt(place);
             if (post != null)
             {

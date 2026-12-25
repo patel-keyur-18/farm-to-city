@@ -80,13 +80,36 @@ namespace Sim.Core.Tests
             Assert.That(sim.Execute(c).Accepted, Is.False);
         }
 
-        // A steady average: a cow about 200 litres a game day, a buffalo about 129, the same every day.
+        // A steady average: a cow about 200 litres a game day, a buffalo about 140, the same every day.
         [Test]
         public void MilkIsASteadyAverage()
         {
             Simulation sim = Uses.Town();
             Assert.That(DairyFarmRules.MilkPerAnimal(sim, DairyFarmKit.Cow(sim), Time.Season.Spring), Is.InRange(190_000, 215_000));
-            Assert.That(DairyFarmRules.MilkPerAnimal(sim, DairyFarmKit.Buffalo(sim), Time.Season.Spring), Is.InRange(120_000, 140_000));
+            Assert.That(DairyFarmRules.MilkPerAnimal(sim, DairyFarmKit.Buffalo(sim), Time.Season.Spring), Is.InRange(130_000, 150_000));
+        }
+
+        // ADR 0318: a real choice at every size, whatever season you look: buffaloes earn more a season, cows cost less and pay back sooner. The plan is the year's average, so Summer's
+        // heat on the cows is in it always and never the whole of it.
+        [Test]
+        public void CowsOrBuffaloesIsAChoice()
+        {
+            Simulation sim = Uses.Town();
+            Definitions.BusinessTypeDef t = sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType("dairy_farm")];
+            var seen = new System.Collections.Generic.HashSet<Time.Season>();
+            for (int season = 0; season < 4; season++)
+            {
+                seen.Add(Time.Calendar.SeasonAt(sim.State.Clock.SimTime, sim.Clock));
+                for (int size = 0; size < t.Crew.Sizes.Count; size++)
+                {
+                    BusinessRules.Projection cows = DairyFarmRules.Projected(sim, t, false, 0, size, DairyFarmKit.Cow(sim)), buffaloes = DairyFarmRules.Projected(sim, t, false, 0, size, DairyFarmKit.Buffalo(sim));
+                    Assert.That(buffaloes.Profit, Is.GreaterThan(cows.Profit), size + 1 + " sheds");
+                    Assert.That(cows.Cost, Is.LessThan(buffaloes.Cost));
+                    Assert.That((double)cows.Cost / cows.Profit, Is.LessThan((double)buffaloes.Cost / buffaloes.Profit), size + 1 + " sheds: the cows pay back sooner");
+                }
+                sim.AdvanceTo(TreasuryTests.NextClose(sim) + 3600);
+            }
+            Assert.That(seen, Has.Count.EqualTo(4));
         }
 
         // A morning: feed bought, milk sold to the co-op at its price, dung sold to the neighbours.

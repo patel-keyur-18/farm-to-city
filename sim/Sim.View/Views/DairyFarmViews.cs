@@ -217,7 +217,8 @@ namespace Sim.View.Views
                 case Size: value = ctx.Fmt.Coins(DairyFarmRules.Projected(sim, t, false, 0, size, kind).Profit); break;
                 default: value = Count(ctx, t.DairyFarm.AnimalsPerShed, shown); break;
             }
-            WhyVm vm = WhyView.Words(ctx, "why.dairyFarm.title." + row, value, "why.dairyFarm." + row,
+            long year = DairyFarmRules.YearMilkPerAnimal(sim, shown), hot = DairyFarmRules.MilkPerAnimal(sim, shown, Season.Summer), cool = DairyFarmRules.MilkPerAnimal(sim, shown, Season.Spring);
+            WhyVm vm = WhyView.Words(ctx, "why.dairyFarm.title." + row, value, "why.dairyFarm." + row + (row == Size && hot < cool ? ".heat" : ""), "year", ctx.Fmt.Litres(year), "heat", ctx.Fmt.Percent(Fixed.One - Fixed.FromRatio(hot, cool)),
                 "kind", Animal(ctx, shown), "litres", ctx.Fmt.Litres((sim.Config.Game.Livestock.Animals[shown].MilkPerDay * Fixed.FromInt(1000)).RoundToLong()),
                 "each", ctx.Fmt.Litres(DairyFarmRules.MilkPerAnimal(sim, shown, season)), "dry", ctx.Fmt.Integer(sim.Config.Game.Livestock.Animals[shown].DryDays),
                 "span", ctx.Fmt.Integer(sim.Config.Game.Livestock.Livestock.RealDaysPerGameDay.RoundToLong()),

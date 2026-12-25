@@ -86,7 +86,7 @@ namespace Sim.View.Views
             if (!building && ShopRules.Rated(t) && ShopRules.Defs(sim) != null) head = WithStars(ctx, head, b);
             vm.Lines.Add(head);
             if (NeedsYou(sim, b))
-                vm.Lines.Add(new LineVm(s.Get(b.Worker == WorkerKind.None ? "business.needsWorkerHire" : "bhub.overdraft"), null) { Banner = true, NoteTone = Tone.Warn });
+                vm.Lines.Add(new LineVm(b.Worker == WorkerKind.None ? BusinessWords.Needs(ctx, b, false) : s.Get("bhub.overdraft"), null) { Banner = true, NoteTone = Tone.Warn });
             vm.Lines.Add(new LineVm(s.Get("bhub.rowProfit"), ctx.Fmt.Coins(Profit(sim, b)), "hubProfit", b.Id));
             if (!building && SupplySheet.Applies(ctx, b)) AddSupply(ctx, vm, b);
             long drawable = BusinessBooks.Drawable(b);

@@ -15,6 +15,9 @@ namespace Sim.View.Views
     /// <summary>Skill and hours in words and stars, never raw factors (ADR 0039 §7); names of people and places.</summary>
     public static class PeopleWords
     {
+        /// <summary>A name inside a sentence: "The community hall" as "the community hall" (Sprint 51, D13).</summary>
+        internal static string Mid(string name) { return string.IsNullOrEmpty(name) ? name : char.ToLowerInvariant(name[0]) + name.Substring(1); }
+
         /// <summary>Stars for a skill range: solid to the low end, faded to the high end (both rounded to the nearest star).</summary>
         public static StarsVm Stars(ViewContext ctx, int low, int high)
         {
@@ -236,7 +239,7 @@ namespace Sim.View.Views
                         : s.Get("people.hutButtonFull", "max", ctx.Fmt.Integer(defs.Hand.MaxHandHuts)),
                     ActionKind.Open, room && cash, !room ? ctx.Reject(RejectReason.TooManyHuts) : !cash ? ctx.Reject(RejectReason.InsufficientFunds) : null, null,
                     new SheetRequest("HutPlacement", 0)), "hand_hut"),
-                Picture(ActionVm.Open("word", s.Get("people.wordButton"), new SheetRequest("Word", 0),
+                Picture(ActionVm.Open("word", s.Get("people.wordButton"), new SheetRequest(HiringBoard.ListKind, 0),
                     p.Applicants.Count > 0 ? s.Plural("people.wordButtonAsking", p.Applicants.Count)
                         : p.Posts.Count > 0 ? s.Plural("people.wordButtonPosts", p.Posts.Count) : s.Get("people.wordButtonDetail")), "letter"),
             };
@@ -297,7 +300,7 @@ namespace Sim.View.Views
             // Who's asking for work: chosen on the hiring board (spec 015 §7).
             if (p.Applicants.Count > 0)
                 vm.Lines.Add(new LineVm(s.Get("people.applicants"), s.Plural("people.askingN", p.Applicants.Count), "applicant")
-                    { Icon = "letter", Action = ActionVm.Open("board", s.Get("action.see"), new SheetRequest("Word", p.Applicants[0].Place)) });
+                    { Icon = "letter", Action = ActionVm.Open("board", s.Get("action.see"), new SheetRequest(HiringBoard.ListKind, 0)) });
 
             // Huts.
             if (huts > 0)

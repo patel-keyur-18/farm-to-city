@@ -220,29 +220,25 @@ namespace Game.Presentation
                 if (e is AwayAdvanceCompleted a) _playLog.Away(now, e.SimTime, a.RequestedSeconds, a.AppliedSeconds, a.Capped);
                 if (e is RegularAsksToMoveIn r)
                 {
-                    CardVm card = Cards.Regular(_ctx, r.ApplicantId);
-                    if (card != null) ShowCard(card, id => { if (id == SettingsIds.SeePeople) OpenSheet(new SheetRequest("People", 0)); });
+                    QueueCard(() => Cards.Regular(_ctx, r.ApplicantId), id => { if (id == SettingsIds.SeePeople) OpenSheet(new SheetRequest("People", 0)); });
                 }
                 if (e is HrEventRaised hr)
                 {
                     // Spec 015 §3.7: a worker needs a word (a raise, an offer, sick leave, an emergency, a bad batch); the alert keeps it if put off.
-                    CardVm card = HrEventSheet.Card(_ctx, hr.EventId);
                     long id = hr.EventId;
-                    if (card != null)
-                        ShowCard(card, b =>
+                    QueueCard(() => HrEventSheet.Card(_ctx, id), b =>
                         {
                             if (b == SettingsIds.Decide) OpenSheet(new SheetRequest("HrEvent", id)); // an accident, a quarrel or an association: three answers, a sheet; its default answers after a day (spec 028 §3.9)
                             else if (b == SettingsIds.Yes) Run(new Command[] { new AnswerHrEvent(Sim.State.Clock.SimTime, id, 0) });
                             else if (Sim.State.People?.HrEvents.Find(x => x.Id == id)?.Timed != true) Run(new Command[] { new AnswerHrEvent(Sim.State.Clock.SimTime, id, 1) });
                         });
                 }
-                if (e is HrOutcome oc) ShowCard(HrEventSheet.Outcome(_ctx, oc), _ => { }); // what a talk or a negotiation came to (spec 028 §3.9)
-                if (e is LeasesOffered lo) ShowLeaseCards(lo.HouseholdIds, 0); // leases in their last season: a card each (US-240)
+                if (e is HrOutcome oc) QueueCard(() => HrEventSheet.Outcome(_ctx, oc), _ => { }, PopUp.Outcome); // what a talk or a negotiation came to (spec 028 §3.9)
+                if (e is LeasesOffered lo) _popUps.Add(PopUp.Card, () => ShowLeaseCards(lo.HouseholdIds, 0)); // leases in their last season: a card each (US-240)
                 if (e is FamilyRequest f)
                 {
                     // Spec 014 §3.13: a free house is offered to a hand living alone first; the card asks (null once it has lapsed).
-                    CardVm card = Cards.FamilyRequest(_ctx, f.HandId);
-                    if (card != null) ShowCard(card, id => Run(new Command[] { new AnswerFamilyRequest(Sim.State.Clock.SimTime, f.HandId, id == SettingsIds.Yes) }));
+                    QueueCard(() => Cards.FamilyRequest(_ctx, f.HandId), id => Run(new Command[] { new AnswerFamilyRequest(Sim.State.Clock.SimTime, f.HandId, id == SettingsIds.Yes) }));
                 }
             }
             if (_playLog.Lines.Count != lines) WritePlayLog();
@@ -251,7 +247,7 @@ namespace Game.Presentation
             if (ask.HasValue)
             {
                 NotifyAsked = NotifyAsked + 1;
-                ShowCard(Cards.NotifyAsk(_ctx, ask.Value, Info()), id => { if (id == SettingsIds.Yes) EnableNotifications(); });
+                QueueCard(() => Cards.NotifyAsk(_ctx, ask.Value, Info()), id => { if (id == SettingsIds.Yes) EnableNotifications(); });
             }
         }
 
@@ -532,6 +528,8 @@ namespace Game.Presentation
             NewContext();
             _guide = new Guide();
             _logCount = Sim.State.CommandLog.Entries.Count;
+            _popUps.Clear(); // the old town's report and cards (ADR 0315 §4)
+            _matching = false;
             _sheet.Close();
             _open = null;
             _selected = Hit.None;
@@ -547,7 +545,7 @@ namespace Game.Presentation
         /// The renewal cards (US-240, spec 014 §3.14), one after another: an answer is a command, <i>Decide later</i> leaves the lease to the market
         /// rise at the close (the alert and the household sheet keep the question), and <i>Market rise for all</i> leaves this and the rest to it.
         /// </summary>
-        private void ShowLeaseCards(IReadOnlyList<long> ids, int index)
+        private bool ShowLeaseCards(IReadOnlyList<long> ids, int index)
         {
             for (; index < ids.Count; index++)
             {
@@ -562,13 +560,15 @@ namespace Game.Presentation
                         Run(new Command[] { new RenewLease(Sim.State.Clock.SimTime, household, LeaseIds.ChoiceOf(button)) });
                     ShowLeaseCards(ids, next);
                 });
-                return;
+                return true;
             }
+            return false;
         }
 
         private void ShowCard(CardVm card, Action<string> onButton)
         {
-            _safeRoot.schedule.Execute(() => _sheet.Card(card, onButton));
+            _cardsDue++;
+            _safeRoot.schedule.Execute(() => { _cardsDue--; _sheet.Card(card, onButton); });
         }
     }
 }

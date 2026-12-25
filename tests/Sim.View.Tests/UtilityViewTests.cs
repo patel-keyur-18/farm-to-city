@@ -316,5 +316,19 @@ namespace Sim.View.Tests
             Assert.That(vm.Lines[at + 6].Value, Is.EqualTo(ViewKit2.Context(sim).Fmt.Coins(UtilityRules.RunningCost(sim))));
             AssertWhys(sim, vm);
         }
+
+        // Sprint 51, E2: a town that outgrew its collection post is told so, and how much of the work gets done.
+        [Test]
+        public void OutgrownSaysSo()
+        {
+            Simulation sim = Township();
+            Build(sim, Collection);
+            LineVm Line(string label) { return Plot(sim, Collection).Lines.Single(l => l.Label == label); }
+            CohortRules.State(sim).Households += 150;
+            Assert.That(UtilityRules.Scale(sim, Collection), Is.LessThan(Sim.Core.Maths.Fixed.One));
+            string pct = ViewKit2.Context(sim).Fmt.Percent(UtilityRules.Scale(sim, Collection));
+            Assert.That((Line("Capacity").Note, Line("Capacity").NoteTone), Is.EqualTo(("The town has outgrown it: " + pct + " of the work gets done.", Tone.Warn)));
+            Assert.That(Line("Every household").Value, Does.Match("^feels the town is clean, [0-9.]+% of the way$"));
+        }
     }
 }

@@ -70,7 +70,7 @@ namespace Sim.View.Tests
             Simulation sim = Situations.Township();
             ViewContext ctx = ViewKit2.Context(sim);
             ConfirmCardVm town = ConfirmCards.For(ctx, new CommissionWorks(sim.State.Clock.SimTime, "secondary_school"));
-            Assert.That(town.Title, Is.EqualTo("The secondary school?"));
+            Assert.That(town.Title, Is.EqualTo("Build the secondary school?"));
             Assert.That(town.Rows.Select(r => r.Label), Is.EqualTo(new[] { "The town's cash now", "The council's share", "The town's cash after" }));
             Assert.That(town.Warning, Does.Contain("Education"));
             ConfirmCardVm gift = ConfirmCards.For(ctx, new GiftSecondarySchool(sim.State.Clock.SimTime));

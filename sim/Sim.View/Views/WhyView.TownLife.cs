@@ -105,7 +105,7 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             TownLifeDef d = TownLifeRules.Def(sim);
             TownLifeState st = TownLifeRules.State(sim);
-            WhyVm vm = New(ctx, "why.life.crime.title", Num(ctx, st.Crime));
+            WhyVm vm = New(ctx, "why.life.crime.title", Num(ctx, TownLifeRules.CrimeTown(sim)));
             Row(vm, ctx, "why.life.crime.base", ctx.Fmt.Integer(d.CrimeBase));
             Row(vm, ctx, "why.life.crime.unemployed", Num(ctx, d.CrimePerUnemployed * Fixed.FromRatio(st.UnemployedPermille, 10)), "n", ctx.Fmt.Decimal1(Fixed.FromRatio(st.UnemployedPermille, 10)));
             Row(vm, ctx, "why.life.crime.inequality", Num(ctx, d.CrimeInequalityShare * st.Score), "n", Num(ctx, st.Score));
@@ -113,7 +113,7 @@ namespace Sim.View.Views
             Fixed size = st.Crime - (Fixed.FromInt(d.CrimeBase) + d.CrimePerUnemployed * Fixed.FromRatio(st.UnemployedPermille, 10) + d.CrimeInequalityShare * st.Score);
             if (size >= Fixed.One) Row(vm, ctx, "why.life.crime.size", "+" + Num(ctx, size));
             Fixed watch = st.Crime - TownLifeRules.CrimeTown(sim);
-            if (watch > Fixed.Zero) Row(vm, ctx, StationRules.IsOpen(sim, StationRules.Police) ? "why.life.crime.police" : "why.life.crime.watchman", ctx.Strings.Get("why.life.less", "n", Num(ctx, watch)));
+            if (watch > Fixed.Zero) Row(vm, ctx, StationRules.IsOpen(sim, StationRules.Police) ? "why.life.crime.police" : "why.life.crime.watchman", "−" + Num(ctx, watch));
             Text(vm, ctx, "why.life.crime.text");
             return vm;
         }

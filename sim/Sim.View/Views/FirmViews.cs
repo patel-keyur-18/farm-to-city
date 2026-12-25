@@ -62,7 +62,7 @@ namespace Sim.View.Views
             CrewState c = b.Crewed;
             FirmState f = b.Firm;
             bool open = b.Status == BusinessStatus.Open, crew = CrewRules.Paid(sim, b), building = b.Status == BusinessStatus.Building;
-            vm.Lines.Add(new LineVm(s.Get("mill.workers"), building ? s.Get("mill.workersOpens") : crew ? s.Get("mill.workersValue", "posts", ctx.Fmt.Integer(CrewRules.Posts(sim, b)), "town", ctx.Fmt.Integer(c.Members.Count)) : s.Get("mill.workersNone"), Why, id + Crew)
+            vm.Lines.Add(new LineVm(s.Get("mill.workers"), building ? s.Get("mill.workersOpens") : crew ? BusinessWords.Crew(ctx, b) : s.Get("mill.workersNone"), Why, id + Crew)
                 { Icon = "population", Note = crew || building ? null : s.Get("mill.workersUnpaid"), NoteTone = crew || building ? Tone.Plain : Tone.Warn });
             if (!open) return;
             vm.Lines.Add(new LineVm(s.Get("firm.pool"), s.Get("firm.poolValue", "left", ctx.Fmt.Integer(f.PoolLeft), "all", ctx.Fmt.Integer(FirmRules.SeasonDays(sim, b))), Why, id + Pool));

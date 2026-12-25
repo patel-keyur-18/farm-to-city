@@ -22,17 +22,20 @@ namespace Sim.View.Views
             BridgeProfit = 27, BridgeWear = 28, BridgeCustomers = 29, BridgeSuppliers = 30, BridgeStock = 31, BridgeTax = 32, BridgeRunning = 33, BridgeOther = 34, // why cash moved, from profit
             Marketing = 35, BadDebt = 36, // spec 028 §3.10: a shop's marketing and what khata never paid
             Compliance = 37, // spec 042 §3.4: the pollution limits' filters and monitor
-            MilkSales = 38, Feed = 39, Vet = 40, Animals = 41; // spec 043 §3.5: a dairy farm's milk, feed, vet and herd
+            MilkSales = 38, Feed = 39, Vet = 40, Animals = 41, // spec 043 §3.5: a dairy farm's milk, feed, vet and herd
+            Selling = 42, // spec 039 §3.4: what moving its goods cost, or a truck's and a bus's diesel and wear
+            Other = 43, // whatever else is in the profit (a loss on something sold): the rows always add up to it (Sprint 51)
+            PlanOther = 44; // plan vs actual: rent, haulage, tax and the like, which the plan keeps in its total only
 
         internal static readonly string[] Names =
         {
             "fees", "sales", "goods", "margin", "wages", "power", "repairs", "depreciation", "interest", "profit",
             "cashStart", "cashIn", "cashOut", "cashEnd", "cash", "stock", "fixed", "debts", "capital", "kept", "worth", "rent", "tax", "before", "owed",
             "receivable", "payable", "bridgeProfit", "bridgeWear", "bridgeCustomers", "bridgeSuppliers", "bridgeStock", "bridgeTax", "bridgeRunning", "bridgeOther", "marketing", "badDebt", "compliance",
-            "milk", "feed", "vet", "animals",
+            "milk", "feed", "vet", "animals", "selling", "other", "planOther",
         };
 
-        private static readonly int[] PlanLines = { Fees, Sales, Goods, Wages, Power, Repairs, Depreciation, Interest, Profit };
+        private static readonly int[] PlanLines = { Fees, Sales, Goods, Wages, Power, Repairs, Depreciation, Interest, PlanOther, Profit };
 
         /// <summary>A line's *Why?* id: the business, how many seasons back (0 = this season so far), the line.</summary>
         public static long WhyId(Business b, int back, int line) { return b.Id * 100_000 + back * 100 + line; }
@@ -88,6 +91,9 @@ namespace Sim.View.Views
                 case Marketing: return r.Balance(Account.Marketing);
                 case BadDebt: return r.Balance(Account.BadDebt);
                 case Compliance: return r.Balance(Account.Compliance);
+                case Selling: return r.Balance(Account.TransportAndSelling);
+                case Other: return Common(r) - Amount(r, Rent) - Amount(r, Marketing) - Amount(r, BadDebt) - Amount(r, Compliance) - Amount(r, Selling) - Amount(r, Before);
+                case PlanOther: return Common(r) - Amount(r, Profit);
                 default: return Total(r, AccountGroup.Assets) - Total(r, AccountGroup.Liabilities);
             }
         }
@@ -125,6 +131,14 @@ namespace Sim.View.Views
             return false;
         }
 
+        /// <summary>Income less the costs a plan names, before rent, haulage, tax and anything else.</summary>
+        private static long Common(BusinessReport r)
+        {
+            long sum = Amount(r, Fees) + Amount(r, Sales) + Amount(r, MilkSales);
+            foreach (int line in new[] { Goods, Feed, Vet, Wages, Power, Repairs, Depreciation, Interest }) sum -= Amount(r, line);
+            return sum;
+        }
+
         private static long Total(BusinessReport r, AccountGroup g)
         {
             long sum = 0;
@@ -145,9 +159,16 @@ namespace Sim.View.Views
         /// <summary>A service or farm business: its lines and its plan are its own, not the mill's.</summary>
         private static bool Service(BusinessTypeDef t) { return t.IsDairyFarm || t.IsClinic || t.IsHotel; }
 
-        private static bool IsCost(int line) { return line == Goods || line == Tax || (line >= Wages && line <= Interest) || line == CashOut || line == Debts || line == Payable || line == Marketing || line == BadDebt || line == Compliance || line == Feed || line == Vet; }
+        /// <summary>A business paid for work, not goods: the construction firm, trucks and buses sell and stock nothing.</summary>
+        private static bool Works(BusinessTypeDef t) { return t.IsFirm || t.IsTruck || t.IsBus; }
 
-        private static string Value(ViewContext ctx, int line, long amount) { return (IsCost(line) && amount != 0 ? "−" : line >= BridgeWear && line <= BridgeTax && amount > 0 ? "+" : "") + ctx.Fmt.Coins(amount); }
+        private static bool IsCost(int line) { return line == Goods || line == Tax || (line >= Wages && line <= Interest) || line == CashOut || line == Debts || line == Payable || line == Marketing || line == BadDebt || line == Compliance || line == Feed || line == Vet || line == Rent || line == Selling || line == Other || line == PlanOther; }
+
+        private static string Value(ViewContext ctx, int line, long amount)
+        {
+            if (IsCost(line) && amount < 0) return "+" + ctx.Fmt.Coins(-amount); // a cost that came out as a gain
+            return (IsCost(line) && amount > 0 ? "−" : line >= BridgeWear && line <= BridgeTax && amount > 0 ? "+" : "") + ctx.Fmt.Coins(amount);
+        }
 
         private static void Add(ViewContext ctx, SheetVm vm, Business b, BusinessReport r, int back, int line)
         {
@@ -169,16 +190,19 @@ namespace Sim.View.Views
                 if (line == Fees && recipe) continue;
                 if ((line == MilkSales || line == Feed || line == Vet) && !type.IsDairyFarm) continue;
                 if (line == Goods && Service(type) && Amount(r, Goods) == 0) continue;
+                if ((line == Sales || line == Goods) && Works(type) && Amount(r, line) == 0) continue;
                 Add(ctx, vm, b, r, back, line);
             }
             if (Amount(r, Wages) != 0 || b.Worker != WorkerKind.Founder) Add(ctx, vm, b, r, back, Wages);
             if (Amount(r, Rent) != 0) Add(ctx, vm, b, r, back, Rent);
+            if (Amount(r, Selling) != 0) Add(ctx, vm, b, r, back, Selling);
             if (Amount(r, Marketing) != 0) Add(ctx, vm, b, r, back, Marketing);
             if (Amount(r, BadDebt) != 0) Add(ctx, vm, b, r, back, BadDebt);
             if (Amount(r, Compliance) != 0) Add(ctx, vm, b, r, back, Compliance);
             foreach (int line in new[] { Power, Repairs, Depreciation })
                 Add(ctx, vm, b, r, back, line);
             if (Amount(r, Interest) != 0) Add(ctx, vm, b, r, back, Interest);
+            if (Amount(r, Other) != 0) Add(ctx, vm, b, r, back, Other);
             if (Amount(r, Tax) != 0) { Add(ctx, vm, b, r, back, Before); Add(ctx, vm, b, r, back, Tax); } // spec 022 §3.2: profit before tax, then the tax
             Add(ctx, vm, b, r, back, Profit);
             vm.Lines.Add(LineVm.Header(s.Get(back == 0 ? "books.cashFlowNow" : "books.cashFlow")));
@@ -254,7 +278,7 @@ namespace Sim.View.Views
             foreach (int line in PlanLinesOf(ctx, b))
             {
                 long plan = Planned(b.Plan, line, dairy), actual = Average(b, line);
-                if ((line == Wages || line == Interest) && plan == 0 && actual == 0) continue;
+                if ((line == Wages || line == Interest || line == PlanOther) && plan == 0 && actual == 0) continue;
                 var l = new LineVm(Label(ctx, b, line), s.Get("books.pvaValue", "actual", Value(ctx, line, actual), "plan", Value(ctx, line, plan)), "booksPlan", WhyId(b, 0, line))
                 { Note = Reason(ctx, b, line) };
                 if (line == Profit) l.NoteTone = actual >= plan ? Tone.Good : Tone.Warn;
@@ -266,10 +290,10 @@ namespace Sim.View.Views
         public static IEnumerable<int> PlanLinesOf(ViewContext ctx, Business b)
         {
             BusinessTypeDef t = BusinessRules.TypeOf(ctx.Sim, b);
-            if (t.IsDairyFarm) return new[] { Sales, MilkSales, Feed, Vet, Wages, Repairs, Depreciation, Interest, Profit };
+            if (t.IsDairyFarm) return new[] { Sales, MilkSales, Feed, Vet, Wages, Repairs, Depreciation, Interest, PlanOther, Profit };
             var lines = new List<int>();
             foreach (int line in PlanLines)
-                if (!(line == Fees && NoFees(t)) && !(line == Goods && Service(t))) lines.Add(line);
+                if (!(line == Fees && NoFees(t)) && !(line == Goods && Service(t)) && !((line == Sales || line == Goods) && Works(t))) lines.Add(line);
             return lines;
         }
 
@@ -289,6 +313,7 @@ namespace Sim.View.Views
                 case Repairs: return p.Repairs;
                 case Depreciation: return p.Depreciation;
                 case Interest: return p.Interest;
+                case PlanOther: return dairy ? 0 : p.Fees + p.Sales - p.Input - p.Wage - p.Power - p.Repairs - p.Depreciation - p.Interest - p.Profit;
                 default: return p.Profit;
             }
         }

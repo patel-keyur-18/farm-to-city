@@ -281,7 +281,7 @@ namespace Sim.View.Views
                 case "feed":
                 {
                     int good = (int)a.Key;
-                    return s.Get(key, "feed", good >= 0 && good < sim.Config.Game.Market.Goods.Count ? s.Get(sim.Config.Game.Market.Goods[good].NameKey) : s.Get("advisor.theFeed"));
+                    return s.Get(key, "feed", good >= 0 && good < sim.Config.Game.Market.Goods.Count ? PeopleWords.Mid(s.Get(sim.Config.Game.Market.Goods[good].NameKey)) : s.Get("advisor.theFeed"));
                 }
                 case "soil": return s.Get(key, "field", PeopleWords.Field(ctx, (int)n[0]), "fertility", f.Decimal1(Fixed.FromRaw(n[1])));
                 case "dry": return s.Get(key, "field", PeopleWords.Field(ctx, (int)n[0]), "hours", s.Plural("advisor.hours", n[1]));

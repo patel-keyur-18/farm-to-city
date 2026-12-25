@@ -87,7 +87,7 @@ A new business, separate from your own two-shed herd (ADR 0136 §3: that herd's 
 | --- | --- | --- |
 | Kind | `dairy_farm`, on an **agricultural** field of yours (spec 036 §3.2), own books (spec 016), from the Town | |
 | Sheds | Sizes by enlarging: **1, 2 or 3 sheds** of **8 animals** each (up to **24**). Cows or buffaloes are chosen when a shed is built and it **arrives full**, one price; sheds may differ | about 1,00,000 a shed, plus its animals at spec 012's prices |
-| Milk | A **steady average**: each animal gives its lactation's average every game day (dry spells spread across the herd): a cow about 200 litres, a buffalo about 129 | from spec 012 |
+| Milk | A **steady average**: each animal gives its lactation's average every game day (dry spells spread across the herd): a cow about 200 litres (a sixth less in Summer), a buffalo about 140 all year; the plan is the year's average season (ADR 0318) | from spec 012 |
 | Staff | A **herdsman** as the head (hired from the board, or you) and **1, 2 or 3 milkers** (the crew rule, spec 038 §3.1) by size | head 30,000, post 18,000 |
 | Feed | Bought each morning at market price (green fodder, straw, feed, averaged over dry spells); no fields of the farm are tied to it | |
 | Vet | One **vet and vaccine** line a season at your own herd's average cost; no random sickness | about 360 an animal |
@@ -282,6 +282,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | Private clinic, hired doctor | 8,000–25,000 a season | levers: fees, capacity |
 | Hotel, 8 rooms, hired head | 20,000–60,000 a season | levers: the travellers, the rates |
 | Dairy farm, one shed of 8 cows, hired herdsman | 30,000–55,000; payback 12–20 seasons (ADR 0280) | levers: feed, milk price |
+| The same shed with 8 buffaloes | more a season than the cows and a longer payback, at every size (ADR 0318) | levers: the buffalo's milk |
 | Tailor, carpenter | 4,000–12,000 a season | levers: fees, shares |
 | Tractor hire, cold store | payback 12–20 and 15–25 seasons | |
 | A holding | pays above a group profit set by the pass | levers: pay, the span's steps |
@@ -306,7 +307,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 | G9 Tractor hire and a cold store (2026-12-13) | A: two separate businesses with own books: tractor hire (1–3 tractors of 6,00,000, a driver each, a rate around 550 an acre, first claim on neighbours' acres) and a cold store in the mandi town (10, 20, 40 t, stored at cost for you, the spare let at 1.20 a kg a season); either can be cut |
 | G10 Sharecropping and breed improvement (2026-12-13) | A: both, small: a field given to a jobless townsperson on a 40% share (they pay inputs, a failed crop pays you nothing) and artificial insemination at 600 a cow with a 55% chance, a kept heifer inheriting her mother's breed step plus one up to five, +8% milk a step |
 | G11 Pensions and strikes (2026-12-13) | A: the provident fund as the fifth benefit (6% of the wage into a fund growing 1.5% a season, motivation +0.05, loyalty ×0.8, a pension over 10 seasons at retirement) and a town-wide strike when two or more of your places have a refused association demand (2 days, Settle at +8% or Wait it out), under the mercy rules |
-| G12 Time scale of the hotel and the dairy farm (2026-12-13, from the sprint review, ADR 0239) | A: one game day stands for about 22 nights of stays (a room sells up to 90 nights a season at real rates, travellers 40 a night); a buffalo gives 182 litres a game day (ADR 0060); the farm's milk goes to your tea stall, your dairy, your food plant, then the co-op (the trader buys none; ADR 0280) |
+| G12 Time scale of the hotel and the dairy farm (2026-12-13, from the sprint review, ADR 0239) | A: one game day stands for about 22 nights of stays (a room sells up to 90 nights a season at real rates, travellers 40 a night); a buffalo gives 194 litres a game day (ADR 0060, ADR 0318); the farm's milk goes to your tea stall, your dairy, your food plant, then the co-op (the trader buys none; ADR 0280) |
 | G13 Tractor hire and the cold store, targets (2026-12-13, from the sprint review, ADR 0239) | A: one tractor at 900 an acre-pass over the neighbours' farm acres × 2 passes (profit about 55,000, payback 8–14); the cold store with no keeper, 8,000 running cost and spare space let at the town's 1.00 (payback 15–25) |
 | G14 Who can get a scholarship (superseded by ADR 0296: every family in the town) (2026-12-13, from the sprint review, ADR 0239) | A: your own households' 18-year-old secondary graduates only (0 to 2 a close, rare early); builders' homes and the old village's cohort have no individual people; posts stay open to migrants |
 

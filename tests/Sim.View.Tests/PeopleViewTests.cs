@@ -208,7 +208,7 @@ namespace Sim.View.Tests
             // US-215: the Store's layout, picture buttons for hiring, a hut and sending word.
             List<ActionVm> buttons = s.Lines.Single(l => l.Buttons != null).Buttons;
             Assert.That(buttons.Select(b => b.Id), Is.EqualTo(new[] { "hire", "buildHut", "word" }));
-            Assert.That(buttons.Select(b => b.Opens.Value.Kind), Is.EqualTo(new[] { "Hire", "HutPlacement", "Word" }));
+            Assert.That(buttons.Select(b => b.Opens.Value.Kind), Is.EqualTo(new[] { "Hire", "HutPlacement", HiringBoard.ListKind }));
             Assert.That(buttons.All(b => b.Icon != null && b.Detail != null), Is.True);
             Assert.That(HiringBoard.Build(ViewKit2.Context(sim), 0).Lines.Any(l => l.Action?.Id == "postMarket:0"), Is.True, "the board: a hand's post");
 

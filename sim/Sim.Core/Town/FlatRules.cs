@@ -35,7 +35,7 @@ namespace Sim.Core.Town
             return null;
         }
 
-        private static bool Taken(Simulation sim, Building b, int flat)
+        internal static bool Taken(Simulation sim, Building b, int flat)
         {
             foreach (Household x in sim.State.Citizens.Households)
                 if (x.HomeId == b.Id && (flat == 0 || x.Flat == flat) || x.AwayHomeId == b.Id && (flat == 0 || x.AwayFlat == flat)) return true;
@@ -44,11 +44,12 @@ namespace Sim.Core.Town
 
         /// <summary>
         /// The lowest-numbered free flat of a house (0 for a whole house that stands empty), or −1: none is free, or the house is being worked on.
+        /// A house for sale is nobody's free home: it waits for its buyer (spec 038 §3.5).
         /// With <paramref name="keepOffer"/>, a house offered to a hand keeps one back for him (spec 014 §3.13).
         /// </summary>
         public static int FreeFlat(Simulation sim, Building b, bool keepOffer = true)
         {
-            if (sim.State.Citizens == null || UpgradeRules.Underway(sim, b.Id) != null) return -1;
+            if (sim.State.Citizens == null || b.ForSale || UpgradeRules.Underway(sim, b.Id) != null) return -1;
             bool keep = keepOffer && b.Id == sim.State.Citizens.OfferHouseId;
             for (int i = 0; i < Homes(b); i++)
             {

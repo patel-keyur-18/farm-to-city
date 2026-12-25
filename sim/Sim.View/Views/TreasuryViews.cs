@@ -410,7 +410,7 @@ namespace Sim.View.Views
         private static LineVm Row(ViewContext ctx, string label, long value, long? before, string lastName, string whyKey, long whyId)
         {
             string beside = before.HasValue ? ctx.Strings.Get("treasury.lastYear", "season", lastName, "amount", ctx.Fmt.Coins(before.Value)) : ctx.Strings.Get("treasury.firstYear");
-            return new LineVm(label, ctx.Fmt.Coins(value), whyKey, whyId) { Note = beside };
+            return new LineVm(label, ctx.Fmt.Coins(value), whyKey, whyId) { Note = before.HasValue || lastName == null ? beside : null }; // "First year" only in the first year: a row that keeps no last year says nothing
         }
 
         private static long Bal(TreasuryReport r, Account a, int sign) { return r == null ? 0 : sign * r.Balance(a); }
@@ -426,10 +426,10 @@ namespace Sim.View.Views
             }
             long depreciation = r.Balance(Account.Depreciation);
             vm.Lines.Add(LineVm.Header(s.Get("treasury.moneyIn", "total", ctx.Fmt.Coins(inTotal))));
-            foreach (Account a in IncomeAccounts)
+            foreach (int code in Incomes(r, last))
             {
+                var a = (Account)code;
                 long v = -r.Balance(a);
-                if (v == 0 && Bal(last, a, -1) == 0) continue;
                 vm.Lines.Add(Row(ctx, s.Get("account." + a), v, last == null ? (long?)null : -last.Balance(a), lastName, "treasuryAccount", r.Period * 10000 + (int)a));
             }
             vm.Lines.Add(LineVm.Header(s.Get("treasury.moneyOutHead", "total", ctx.Fmt.Coins(outTotal))));
@@ -449,10 +449,14 @@ namespace Sim.View.Views
             vm.Lines.Add(Row(ctx, s.Get(Surplus(r) >= 0 ? "treasury.surplusLabel" : "treasury.shortfallLabel"), System.Math.Abs(Surplus(r)), last == null ? (long?)null : System.Math.Abs(Surplus(last)), lastName, "treasuryFund", r.Period));
         }
 
-        private static readonly Account[] IncomeAccounts =
+        /// <summary>Every income either season had, in account order: read from the books, so a new income can't be left out (Sprint 51, A13).</summary>
+        private static SortedSet<int> Incomes(TreasuryReport r, TreasuryReport last)
         {
-            Account.StartUpGrant, Account.GrantUntied, Account.GrantTied, Account.PitchRents, Account.HouseTaxIncome, Account.BusinessTaxIncome, Account.MarketFeeIncome, Account.Fees, Account.LandUseFees, Account.GiftsFromFounder,
-        };
+            var set = new SortedSet<int>();
+            foreach (TreasuryReport x in new[] { r, last })
+                if (x != null) foreach (KeyValuePair<Account, long> kv in x.Balances) if (kv.Value != 0 && Accounts.GroupOf(kv.Key) == AccountGroup.Income) set.Add((int)kv.Key);
+            return set;
+        }
 
         private static void CashRows(ViewContext ctx, SheetVm vm, TreasuryReport r, TreasuryReport last, string lastName)
         {
@@ -480,7 +484,7 @@ namespace Sim.View.Views
             vm.Lines.Add(LineVm.Header(s.Get("treasury.cashWork", "total", ctx.Fmt.Coins(work))));
             vm.Lines.Add(Row(ctx, s.Get("treasury.cashInOut"), work, null, lastName, "treasuryFund", r.Period));
             vm.Lines.Add(Row(ctx, s.Get("treasury.cashGifts"), gifts, null, lastName, "treasuryAccount", r.Period * 10000 + (int)Account.GiftsFromFounder));
-            vm.Lines.Add(LineVm.Header(s.Get("treasury.cashWorks", "total", ctx.Fmt.Coins(works))));
+            vm.Lines.Add(LineVm.Header(s.Get("treasury.cashWorks", "total", (works > 0 ? "−" : "") + ctx.Fmt.Coins(works))));
             if (debtCash.Count > 0)
             {
                 vm.Lines.Add(LineVm.Header(s.Get("treasury.cashBorrowing")));

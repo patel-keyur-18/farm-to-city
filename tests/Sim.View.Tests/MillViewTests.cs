@@ -77,7 +77,7 @@ namespace Sim.View.Tests
             SheetVm vm = BusinessSheet.Build(ctx, b.Id);
             string[] labels = vm.Lines.Select(l => l.Label).ToArray();
             Assert.That(labels, Does.Contain("Workers"));
-            Assert.That(labels, Does.Contain("Yesterday at 18:00"));
+            Assert.That(labels, Does.Contain("The last day, settled at 18:00"));
             Assert.That(labels, Does.Contain("Bought from the valley"));
             Assert.That(labels, Does.Contain("Left before wages"));
             Assert.That(vm.Lines.Single(l => l.Label == "Workers").Value, Does.Contain("of 6 working"));

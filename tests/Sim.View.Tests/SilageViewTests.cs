@@ -49,7 +49,7 @@ namespace Sim.View.Tests
             Assert.That(cutter.Note, Does.Contain("20%").And.Contain("herd of 4").And.Contain("to pay back").And.Contain("a small herd should not buy it").Or.Contain("A small herd should not buy it"));
             Assert.That(cutter.Action.Label, Is.EqualTo("Buy a chaff cutter"));
             Assert.That(Row(vm, "Sheds").Value, Is.EqualTo("1 of 2"));
-            Assert.That(Row(vm, "Sheds").Note, Does.Contain("dairy farm business"));
+            Assert.That(Row(vm, "Sheds").Note, Does.Contain("A dairy farm, a business from the Town"));
             WhysBuild(ctx, vm);
         }
 

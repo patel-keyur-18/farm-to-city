@@ -33,6 +33,20 @@ namespace Sim.View.Tests
             Assert.That(map.People.Where(p => p.Kind == PersonKind.Customer && p.HomeHut == kiln.Id), Is.Empty);
         }
 
+        // Sprint 51, A5: people wait with grain only where grain is ground for them, never at the food plant's gate (nor a truck or bus depot).
+        [Test]
+        public void NoQueueAtPlant()
+        {
+            Simulation sim = Situations.Plant();
+            Business plant = sim.State.Businesses.Businesses.Last(x => BusinessRules.TypeOf(sim, x).IsPlant);
+            for (int day = 0; day < 6; day++) { sim.AdvanceTo((sim.State.Clock.SimTime / 86_400 + 1) * 86_400 + 36_060); if (BusinessRules.OpenAt(sim, plant, 10)) break; } // an event may shut it a day or two
+            ViewContext ctx = ViewKit2.Context(sim);
+            ctx.WeatherShown = "sun";
+            MapVm map = MapView.Build(ctx);
+            Assert.That(map.Businesses.Single(v => v.Id == plant.Id).Working, Is.True, "at work");
+            Assert.That(map.People.Where(p => p.Kind == PersonKind.Customer && p.HomeHut == plant.Id), Is.Empty);
+        }
+
         // The flour mill keeps its three people with sacks while it grinds the area's grain.
         [Test]
         public void MillQueueStays()

@@ -204,13 +204,13 @@ namespace Sim.View.Views
                 if (pick != "hire" && pick != "nobody")
                 {
                     long due = OperatorRules.DieselDue(sim, m); // bought when someone takes it on
-                    if (due > 0) vm.Subtitle += " " + s.Get("operator.dieselNow", "cost", ctx.Fmt.Coins(due));
+                    if (due > 0) vm.Subtitle += " · " + s.Get("operator.dieselNow", "cost", ctx.Fmt.Coins(due));
                 }
                 if (pick != "hire" && OperatorRules.Of(sim, m) == OperatorKind.Hired)
                 {
                     Worker leaving = OperatorRules.HiredFor(sim, kind);
                     long severance = OperatorRules.Severance(sim, leaving);
-                    if (severance > 0) vm.Subtitle += " " + s.Get("operator.severance", "name", PeopleWords.Name(ctx, leaving.Name), "cost", ctx.Fmt.Coins(severance));
+                    if (severance > 0) vm.Subtitle += " · " + s.Get("operator.severance", "name", PeopleWords.Name(ctx, leaving.Name), "cost", ctx.Fmt.Coins(severance));
                 }
                 if (pick == "hire") make = at => new PostJob(at, place, false);
                 else if (pick == "nobody") make = at => new ClearMachineOperator(at, mid);
@@ -241,8 +241,8 @@ namespace Sim.View.Views
                 long fee = pick == "hire" ? Sim.Core.Market.MarketRules.Indexed(sim, sim.Config.Game.People.JobPost.Cost) : 0;
                 label = pick == "hire" ? s.Get((lease ? "operator.leasePost." : "operator.buyPost.") + id) : s.Get(lease ? "operator.leaseFor" : "operator.buyFor", "cost", ctx.Fmt.Coins(pay));
                 vm.Subtitle = s.Get(lease ? "operator.leaseNow" : "operator.buyNow", "cost", ctx.Fmt.Coins(pay));
-                if (diesel > 0) vm.Subtitle += " " + s.Get("operator.diesel", "cost", ctx.Fmt.Coins(diesel));
-                if (fee > 0) vm.Subtitle += " " + s.Get("operator.postFee", "cost", ctx.Fmt.Coins(fee));
+                if (diesel > 0) vm.Subtitle += " · " + s.Get("operator.diesel", "cost", ctx.Fmt.Coins(diesel));
+                if (fee > 0) vm.Subtitle += " · " + s.Get("operator.postFee", "cost", ctx.Fmt.Coins(fee));
                 if (!sim.State.Ledger.CanAfford(pay + diesel + fee) && sim.Preview(make(ctx.Now)).Accepted)
                 {
                     vm.Actions.Add(new ActionVm("operator:go", label, null, ActionKind.Primary, false, s.Get("equipment.short", "cost", ctx.Fmt.Coins(pay + diesel + fee)), make));

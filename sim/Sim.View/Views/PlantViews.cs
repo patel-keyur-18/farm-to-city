@@ -124,11 +124,11 @@ namespace Sim.View.Views
                     Action = ActionVm.Open("budget", s.Get("action.open"), new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.BudgetTab)) });
             int town = b.Crewed.Members.Count, posts = CrewRules.Posts(sim, b);
             bool crew = CrewRules.Paid(sim, b), building = b.Status == BusinessStatus.Building;
-            vm.Lines.Add(new LineVm(s.Get("mill.workers"), building ? s.Get("mill.workersOpens") : crew ? (p.Idle && !PlantRules.Powered(sim) ? s.Get("plant.workersIdle", "posts", ctx.Fmt.Integer(posts)) : s.Get("mill.workersValue", "posts", ctx.Fmt.Integer(posts), "town", ctx.Fmt.Integer(town))) : s.Get("mill.workersNone"), Why, id + Crew)
+            vm.Lines.Add(new LineVm(s.Get("mill.workers"), building ? s.Get("mill.workersOpens") : crew ? (p.Idle && !PlantRules.Powered(sim) ? s.Get("plant.workersIdle", "posts", ctx.Fmt.Integer(posts)) : BusinessWords.Crew(ctx, b)) : s.Get("mill.workersNone"), Why, id + Crew)
                 { Icon = "population", Note = crew || building ? null : s.Get("mill.workersUnpaid"), NoteTone = crew || building ? Tone.Plain : Tone.Warn });
             PlantDay d = p.Last;
             bool any = d.OwnTotal + d.BoughtTotal > 0;
-            vm.Lines.Add(LineVm.Header(s.Get(any ? "plant.yesterday" : "plant.noDay")));
+            vm.Lines.Add(LineVm.Header(s.Get(any ? "plant.yesterday" : ctx.Now - b.ReadyAt > 2 * 86_400 ? "mill.idleDay" : "plant.noDay")));
             if (any)
             {
                 long used = d.OwnTotal + d.BoughtTotal;

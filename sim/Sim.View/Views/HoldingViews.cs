@@ -10,7 +10,7 @@ using Sim.Core.People;
 namespace Sim.View.Views
 {
     /// <summary>
-    /// The general manager (spec 043 §3.6, ADR 0294, Preview 53): the board's tab and offer, their section and each business's row on the Businesses
+    /// The general manager (spec 043 §3.6, ADR 0294, Preview 53): the board's page and offer, their section and each business's row on the Businesses
     /// sheet, the report at a close and the card that lets them go.
     /// </summary>
     public static class HoldingSheet
@@ -27,7 +27,7 @@ namespace Sim.View.Views
 
         private static string Highest(ViewContext ctx) { return ctx.Fmt.Percent(Def(ctx).Discount[Def(ctx).Discount.Count - 1]); }
 
-        // ---- the board's tab ----
+        // ---- the board's page ----
 
         internal static void AddJob(ViewContext ctx, SheetVm vm)
         {

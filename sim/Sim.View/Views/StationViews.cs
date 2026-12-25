@@ -197,9 +197,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            long added = StationRules.Upkeep(sim, i), saved = i == StationRules.Police ? WatchmanSaved(sim) : 0, needs = 0;
-            for (int k = 0; k < TreasuryState.Departments; k++) needs += TreasuryRules.Needs(sim, k);
-            long shortBy = System.Math.Max(0, needs + added - saved - TreasuryRules.ExpectedIncome(sim));
+            long added = StationRules.Upkeep(sim, i), saved = i == StationRules.Police ? WatchmanSaved(sim) : 0, shortBy = TreasuryRules.ShortBy(sim, added - saved);
             vm.Warning = (saved > 0 ? s.Get("station.guardSwap", "amount", ctx.Fmt.Coins(added), "saved", ctx.Fmt.Coins(saved)) : s.Get("civic.guardAdds", "amount", ctx.Fmt.Coins(added)))
                 + " " + (shortBy > 0 ? s.Get("civic.guardShort", "amount", ctx.Fmt.Coins(shortBy)) : s.Get("civic.guardFine"));
             vm.Reassure = shortBy == 0;

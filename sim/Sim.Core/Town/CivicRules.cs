@@ -173,9 +173,7 @@ namespace Sim.Core.Town
         {
             int i = OfWork(sim, workId);
             added = i < 0 ? 0 : Upkeep(sim, i) + Wage(sim, i);
-            long needs = 0;
-            for (int d = 0; d < TreasuryState.Departments; d++) needs += TreasuryRules.Needs(sim, d);
-            shortBy = Math.Max(0, needs + added - TreasuryRules.ExpectedIncome(sim));
+            shortBy = TreasuryRules.ShortBy(sim, added);
         }
 
         // ---- appointments ----

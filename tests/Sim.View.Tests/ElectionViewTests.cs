@@ -134,6 +134,7 @@ namespace Sim.View.Tests
                 Assert.That(vm.Lines.Any(l => l.Banner && l.Label.StartsWith("It is poll day.")), Is.True, vm.Title);
                 Words(ctx, vm);
             }
+            Assert.That(TaxSheet.Build(ctx).Lines.Single(l => l.Label == "House tax").Action.DisabledReason, Is.EqualTo("Not during the code of conduct: the poll is at the close."), "Sprint 51, A6");
             SheetVm junction = FieldSheets.ForTile(ctx, HighwayRules.Def(sim).Tile);
             var buttons = junction.Lines.Where(l => l.Action != null && (l.Action.Id == "commission" || l.Action.Id.StartsWith("loan:") || l.Action.Id.StartsWith("bond:"))).Select(l => l.Action).ToList();
             Assert.That(buttons, Is.Not.Empty);
@@ -149,12 +150,12 @@ namespace Sim.View.Tests
         {
             Simulation sim = Situations.Conducted();
             long poll = sim.State.Township.Politics.NextPoll;
-            int hall = CivicRules.Def(sim, CivicDef.Hall).Tile;
+            int hall = sim.Config.Game.Map.Places.Single(p => p.Kind == "council_hall").Tile; // not the community hall (Sprint 51, A4)
             sim.AdvanceTo(poll - 86_400 + 10 * 3600);
             MapVm morning = MapView.Build(ViewKit2.Clear(sim));
             var gone = morning.People.Where(p => p.Kind != PersonKind.Customer && p.Kind != PersonKind.Worker).ToList();
             Assert.That(gone, Is.Not.Empty, "the founder, at least");
-            Assert.That(gone.All(p => p.Festival && p.TileId == hall && p.Patrol.Count == 0 && !p.Working), Is.True, "everyone is at the council hall to vote");
+            Assert.That(gone.All(p => p.Festival && p.AtHall && p.TileId == hall && p.Patrol.Count == 0 && !p.Working), Is.True, "everyone is at the council hall to vote");
             sim.AdvanceTo(poll - 86_400 + 14 * 3600);
             Assert.That(MapView.Build(ViewKit2.Clear(sim)).People.Any(p => p.Festival), Is.False, "after 13:00 work resumes");
             sim.AdvanceTo(poll - 86_400 + 6 * 3600);

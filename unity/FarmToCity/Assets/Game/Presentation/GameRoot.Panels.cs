@@ -119,6 +119,7 @@ namespace Game.Presentation
             BuildCodexToast();
             BuildStoryToast();
             BuildMilestoneToast();
+            StartPopUps();
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
             _dev = new DevTools.DevPanel(_safeRoot, new DevTools.DevPanel.Host
             {
@@ -206,7 +207,7 @@ namespace Game.Presentation
                 case RoadSheet.LoanKind: _sheet.Show(RoadSheet.LoanSheet(_ctx), refreshOnly); break; // spec 023 §3.3
                 case ClinicSheet.ClinicLoanKind: _sheet.Show(ClinicSheet.LoanSheet(_ctx, false), refreshOnly); break; // spec 023 §3.1
                 case ClinicSheet.QuartersLoanKind: _sheet.Show(ClinicSheet.LoanSheet(_ctx, true), refreshOnly); break;
-                case EventSheet.CardKind: _sheet.Show(EventSheet.Card(_ctx, r.Id), refreshOnly); break; // spec 027: one card, its choices and what each costs
+                case EventSheet.CardKind: ShowOrClose(EventSheet.Card(_ctx, r.Id), refreshOnly); break; // spec 027: one card, its choices and what each costs
                 case EventSheet.ListKind: _sheet.Show(EventSheet.List(_ctx), refreshOnly); break; // Menu → Events
                 case FestivalSheet.Kind: _sheet.Show(FestivalSheet.Build(_ctx, r.Arg), refreshOnly); break; // spec 026 §3.1: where, who pays, which day
                 case TownLifeSheet.PromiseKind: _sheet.Show(TownLifeSheet.Promise(_ctx, r.Id), refreshOnly); break; // spec 026 §3.2: when to keep a petition by
@@ -262,13 +263,13 @@ namespace Game.Presentation
                 case OwnerSheet.CardKind: if (_back.Count > 0) Back(); else _sheet.Close(); return; // answered: the card is gone; back to the owners or the bell it came from
                 case BusinessHub.Kind: return; // added, taken out or changed: the sheet stays and shows it
                 case ScholarSheet.SubjectKind: case ScholarSheet.BackKind: if (_back.Count > 0) Back(); else _sheet.Close(); return; // answered: back to where it was opened
-                case HoldingSheet.OfferKind: Return(new SheetRequest("Word", HiringRules.HoldingPlace)); return; // back to the general manager's tab
-                case ManagerSheet.OfferKind: Return(new SheetRequest("Word", HiringRules.ManagerPlace)); return; // back to the manager's tab: hired, countered or gone
+                case HoldingSheet.OfferKind: Return(new SheetRequest("Word", HiringRules.HoldingPlace)); return; // back to the general manager's page
+                case ManagerSheet.OfferKind: Return(new SheetRequest("Word", HiringRules.ManagerPlace)); return; // back to the manager's page: hired, countered or gone
                 case "TownOffer": Return(new SheetRequest("Citizen", r.Id)); return; // back to their card: hired, countered or not
                 case "JobOffer":
                     long place = r.Arg == null ? 0 : long.Parse(r.Arg, System.Globalization.CultureInfo.InvariantCulture);
                     if (global::Sim.Core.Equipment.OperatorRules.IsPlace(place) && Sim.State.People.Workers.Exists(w => w.Place == place)) Return(new SheetRequest(EquipmentSheet.Kind, 0)); // hired: see them on the machine
-                    else Return(new SheetRequest("Word", place)); // back to the job's tab: countered or gone
+                    else Return(new SheetRequest("Word", place)); // back to the job's page: countered or gone
                     return;
             }
             Command done = commands[commands.Length - 1];

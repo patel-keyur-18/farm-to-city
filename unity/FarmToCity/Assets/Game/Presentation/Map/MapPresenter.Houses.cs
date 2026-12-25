@@ -38,6 +38,7 @@ namespace Game.Presentation.Map
         private readonly Dictionary<long, SpriteRenderer> _houseSites = new Dictionary<long, SpriteRenderer>();
         private readonly Dictionary<long, SpriteRenderer> _houseSigns = new Dictionary<long, SpriteRenderer>();
         private static readonly Vector2 SaleSignAt = new Vector2(0.13f, -0.15f);
+        private const float SaleSignScale = 2f; // at life size beside a house it was a speck (Sprint 51, C6)
 
         private void RefreshHouses(MapVm map, bool animate)
         {
@@ -94,6 +95,7 @@ namespace Game.Presentation.Map
                     _houseSigns[b.Id] = r = NewRenderer("saleSign" + b.Id, sign, house.transform.position, house.sortingOrder + 1);
                 r.transform.position = house.transform.position + (Vector3)SaleSignAt;
                 r.sortingOrder = house.sortingOrder + 1;
+                r.transform.localScale = Vector3.one * SaleSignScale;
                 r.color = _tint;
             }
             foreach (long id in new List<long>(_houseSigns.Keys)) if (!want.Contains(id)) { Destroy(_houseSigns[id].gameObject); _houseSigns.Remove(id); }

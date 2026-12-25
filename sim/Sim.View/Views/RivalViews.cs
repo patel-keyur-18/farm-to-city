@@ -68,8 +68,19 @@ namespace Sim.View.Views
             string value;
             if (st.Motion) value = s.Get("rival.motionFiled");
             else if (RivalRules.SeasonsUntilMotion(sim) > 0) value = s.Plural("rival.inSeasons", RivalRules.SeasonsUntilMotion(sim), "n", ctx.Fmt.Integer(RivalRules.SeasonsUntilMotion(sim)));
-            else value = RivalRules.CanFile(sim) == RejectReason.None ? s.Get("rival.motionOpen") : s.Get("rival.motionWaiting");
+            else value = RivalRules.CanFile(sim) == RejectReason.None ? s.Get("rival.motionOpen") : Blocked(ctx);
             return new LineVm(s.Get("rival.motion"), value, Why, 1) { Note = s.Get("rival.motionNote", "under", ctx.Fmt.Integer(d.MotionUnder), "closes", ctx.Fmt.Integer(d.MotionCloses), "rep", ctx.Fmt.Integer(d.MotionReputation)) };
+        }
+
+        /// <summary>Once 8 seasons have passed, what still keeps the motion from being filed: a poll so near it decides first, his share, or your name as an employer.</summary>
+        private static string Blocked(ViewContext ctx)
+        {
+            Simulation sim = ctx.Sim;
+            PoliticsState st = ElectionRules.State(sim);
+            ElectionDef d = ElectionRules.Def(sim);
+            if (st.NextPoll > 0 && st.NextPoll - sim.State.Clock.SimTime <= sim.Clock.SecondsPerSeason) return ctx.Strings.Get("rival.motionPoll");
+            if (RivalRules.Reputation(sim) < d.MotionReputation) return ctx.Strings.Get("rival.motionRepLow", "rep", ctx.Fmt.Integer(RivalRules.Reputation(sim)), "need", ctx.Fmt.Integer(d.MotionReputation));
+            return st.Shares.Count == 0 ? ctx.Strings.Get("rival.motionWaiting") : ctx.Strings.Get("rival.motionStrong", "share", ctx.Fmt.Integer(st.Shares[st.Shares.Count - 1]), "under", ctx.Fmt.Integer(d.MotionUnder), "closes", ctx.Fmt.Integer(d.MotionCloses));
         }
 
         // ---- the council hall ----
@@ -103,7 +114,9 @@ namespace Sim.View.Views
                 vm.Lines.Add(line);
             }
             string wait = RivalRules.SeasonsUntilMotion(sim) > 0 ? s.Plural("rival.inSeasons", RivalRules.SeasonsUntilMotion(sim), "n", ctx.Fmt.Integer(RivalRules.SeasonsUntilMotion(sim))) : null;
-            vm.Actions.Add(ActionVm.Checked(ctx, "motion", s.Get("rival.fileMotion"), wait, ActionKind.Secondary, at => new FileMotion(at)));
+            ActionVm motion = ActionVm.Checked(ctx, "motion", s.Get("rival.fileMotion"), wait, ActionKind.Secondary, at => new FileMotion(at));
+            if (!motion.Enabled && wait == null && !st.Motion) motion = new ActionVm(motion.Id, motion.Label, null, motion.Kind, false, Blocked(ctx), at => new FileMotion(at));
+            vm.Actions.Add(motion);
         }
 
         /// <summary>A work's ways to pay in opposition: the town's money is the chair's, so only your own gift of the council's share is left (a plan item).</summary>

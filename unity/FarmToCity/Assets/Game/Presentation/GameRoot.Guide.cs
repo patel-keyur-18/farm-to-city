@@ -45,7 +45,7 @@ namespace Game.Presentation
 
         private void MaybeOpenLetter()
         {
-            if (_letterOpen || _celebrating || _naming || _matching || _sheet.IsOpen || _sheet.OverlayOpen || _placeBar != null) return; // the naming card comes before Dadi's letter (spec 034 §3.1)
+            if (PopUpBusy || _popUps.Count > 0) return; // letters come last, once every card has had its turn (ADR 0315); the naming card comes before Dadi's letter (spec 034 §3.1)
             if (MaybeOpenPolitics()) return; // a scandal's newspaper or a poll's count, at your first live moment after the close (spec 041 §3.3, §3.9)
             if (MaybeOpenScholarship()) return; // a graduate back, or the season's scholarship card (spec 043 §3.7)
             if (FamilyRules.Unnamed(Sim) != null) { AskChildName(); return; } // a newborn's card first (spec 035 §3.5), also after the away card

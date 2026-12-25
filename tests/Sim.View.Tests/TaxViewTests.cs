@@ -44,6 +44,10 @@ namespace Sim.View.Tests
             LineVm house = TaxSheet.Build(ctx).Lines.Single(l => l.Label == "House tax");
             AmountPick same = house.Amount.Pick(16), up = house.Amount.Pick(24);
             Assert.That(same.Note, Does.Contain("a season · you"));
+            // Sprint 51, A10: the whole house tax first (the old village and the builders' homes pay it too), then your part of it.
+            long all = TaxRules.Expected(sim, Fixed.Parse("0.016"), Fixed.Zero, out _, out _, out long mine, out _);
+            Assert.That(all, Is.GreaterThan(mine));
+            Assert.That(same.Note, Does.StartWith(ctx.Fmt.Coins(all) + " a season · you " + ctx.Fmt.Coins(mine)));
             long was = TaxRules.Expected(sim, Fixed.Parse("0.016"), Fixed.Parse("0.10"), out _, out _, out long youNow, out _);
             long will = TaxRules.Expected(sim, Fixed.Parse("0.024"), Fixed.Parse("0.10"), out _, out _, out long youUp, out _);
             Assert.That(up.Note, Does.StartWith("+" + ctx.Fmt.Coins(will - was)).And.Contain("you " + ctx.Fmt.Coins(youUp - youNow)));

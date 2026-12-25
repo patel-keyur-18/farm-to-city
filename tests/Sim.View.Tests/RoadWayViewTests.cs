@@ -97,7 +97,7 @@ namespace Sim.View.Tests
             Assert.That((ok.Title, ok.Subtitle), Is.EqualTo(("Farm road", "Paved · 3 acres")));
             Assert.That(ok.Lines.Single(l => l.Label == "Condition").Value, Is.EqualTo("Paved"));
             LineVm repair = ok.Lines.Single(l => l.Label == "Repair now");
-            Assert.That((repair.Action.Enabled, repair.Value), Is.EqualTo((false, "Not needed: the road is in good order.")));
+            Assert.That((repair.Action.Enabled, repair.Value), Is.EqualTo((false, "The road is in good order")));
             RoadWayRules.Of(sim, Farm).Condition = (int)RoadCondition.Worn;
             SheetVm worn = Sheet(sim, Farm);
             Assert.That(worn.Lines[0].Banner, Is.True);

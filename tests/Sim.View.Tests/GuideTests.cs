@@ -340,8 +340,8 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             ulong hash = sim.State.ComputeHash();
             SheetVm list = Letter.List(ctx);
-            Assert.That(list.Lines.Select(l => l.Label), Is.EqualTo(new[] { "Pests", "The farm is yours", "Becoming a Hamlet" }));
-            Assert.That(list.Lines.Select(l => l.Action.Opens.Value.Kind), Is.EqualTo(new[] { "LetterPage", "LetterPage", "Progress" }));
+            Assert.That(list.Lines.Select(l => l.Label), Is.EqualTo(new[] { "Becoming a Hamlet", "Pests", "The farm is yours" }));
+            Assert.That(list.Lines.Select(l => l.Action.Opens.Value.Kind), Is.EqualTo(new[] { "Progress", "LetterPage", "LetterPage" }));
             LetterVm again = Letter.Page(ctx, "pest", true, GuideKit.Info(sim), 0);
             Assert.That(again.Footer, Is.EqualTo("Page 1 of 2 · read it again from the Menu"));
             Assert.That(sim.State.ComputeHash(), Is.EqualTo(hash), "reading sends no command");

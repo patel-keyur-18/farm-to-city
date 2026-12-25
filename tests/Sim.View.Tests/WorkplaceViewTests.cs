@@ -48,7 +48,7 @@ namespace Sim.View.Tests
             }
         }
 
-        // Preview 20, screen 1: a Supervisor tab; with 2 hands the post is greyed with the reason; with 4 it shows what it pays and the applicants.
+        // Preview 20, screen 1: a supervisor's job; with 2 hands the post is greyed with the reason; with 4 it shows what it pays and the applicants.
         [Test]
         public void Board_Supervisor_Tab()
         {
@@ -56,7 +56,7 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             Assert.That(HiringBoard.Places(sim), Does.Contain(HiringRules.SupervisorPlace));
             SheetVm vm = HiringBoard.Build(ctx, HiringRules.SupervisorPlace);
-            Assert.That(vm.Tabs.Any(t => t.Label == "Supervisor"), Is.True);
+            Assert.That(HiringBoard.OpenJobs(ctx).Lines.Any(l => l.Label == "Supervisor"), Is.False, "too few hands: not a job yet");
             Assert.That(vm.Lines[0].Label, Is.EqualTo("Supervisor"));
             Assert.That(vm.Lines[0].Note, Does.Contain("Needs 3 hands").And.Contain("you have 2"));
             ActionVm post = vm.Lines.First(l => l.Action != null && l.Action.Id == "postSupervisor").Action;
@@ -65,6 +65,7 @@ namespace Sim.View.Tests
             sim = Farm(4);
             ctx = ViewKit2.Context(sim);
             vm = HiringBoard.Build(ctx, HiringRules.SupervisorPlace);
+            Assert.That(HiringBoard.OpenJobs(ctx).Lines.Any(l => l.Label == "Supervisor"), Is.True);
             Assert.That(vm.Lines[0].Note, Does.Contain("Covers up to 5"));
             LineVm pays = vm.Lines.First(l => l.WhyKey == "supervisorPays");
             Assert.That(pays.Value, Does.StartWith("Not in coins"), "honest: not in coins at this team size");

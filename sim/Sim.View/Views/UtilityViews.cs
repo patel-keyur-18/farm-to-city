@@ -218,7 +218,9 @@ namespace Sim.View.Views
                 reach = s.Get("utility.reachIn", "m", ctx.Fmt.Integer(d.Reach), "n", ctx.Fmt.Integer(n), "of", ctx.Fmt.Integer(homes));
             }
             vm.Lines.Add(Row(ctx, u, "civic.reach", reach, Reach));
-            vm.Lines.Add(Row(ctx, u, "civic.capacity", CapacityText(ctx, u), Capacity));
+            LineVm capacity = Row(ctx, u, "civic.capacity", CapacityText(ctx, u), Capacity);
+            if (working && UtilityRules.Scale(sim, u) < Fixed.One) { capacity.Note = s.Get("utility.capacityOver", "pct", ctx.Fmt.Percent(UtilityRules.Scale(sim, u))); capacity.NoteTone = Tone.Warn; }
+            vm.Lines.Add(capacity);
             vm.Lines.Add(Row(ctx, u, "utility.pays", ctx.Fmt.Coins(UtilityRules.Runs(sim, u)), Upkeep));
             if (d.ExtraLine >= 0) vm.Lines.Add(Row(ctx, u, K(u, "extra"), ctx.Fmt.Coins(UtilityRules.Extra(sim, u)), Extra));
             vm.Lines.Add(LineVm.Header(s.Get("civic.hdrDoes")));
@@ -242,7 +244,7 @@ namespace Sim.View.Views
                     }
                     break;
                 case UtilityDef.Drains:
-                    vm.Lines.Add(Row(ctx, u, K(u, "effect"), s.Get(K(u, "effectOn")), Effect));
+                    vm.Lines.Add(Row(ctx, u, K(u, "effect"), EffectOn(ctx, u), Effect));
                     break;
                 case UtilityDef.Treatment:
                     vm.Lines.Add(Row(ctx, u, "utility.plant.health", s.Get("utility.points", "n", ctx.Fmt.Integer((sim.Config.Game.Town.TreatmentHealth * Fixed.FromInt(100)).RoundToLong())), Effect));
@@ -254,7 +256,7 @@ namespace Sim.View.Views
                     vm.Lines.Add(Row(ctx, u, "utility.plant.land", "+" + ctx.Fmt.Percent(sim.Config.Game.Town.SewageLandValue), Effect));
                     break;
                 default:
-                    vm.Lines.Add(Row(ctx, u, K(u, "effect"), s.Get(K(u, "effectOn")), Effect));
+                    vm.Lines.Add(Row(ctx, u, K(u, "effect"), EffectOn(ctx, u), Effect));
                     break;
             }
             vm.Lines.Add(new LineVm(s.Get(K(u, "effectNote")), null));
@@ -270,6 +272,14 @@ namespace Sim.View.Views
                     "n", ctx.Fmt.Integer(UtilityRules.GridPaybackSeasons(sim))), null));
                 vm.Actions.Add(ActionVm.Open("grid", s.Get("utility.grid.commission"), new SheetRequest("Tile", UtilityRules.Def(sim, UtilityDef.Grid).Tile), s.Get("utility.gridDetail", "amount", ctx.Fmt.Coins(UtilityRules.Cost(sim, UtilityDef.Grid)))));
             }
+        }
+
+        /// <summary>What it does for a home, and how much of it when the town has outgrown it or its budget is short.</summary>
+        private static string EffectOn(ViewContext ctx, int u)
+        {
+            Fixed part = UtilityRules.ProtectionTown(ctx.Sim, u);
+            string on = ctx.Strings.Get(K(u, "effectOn"));
+            return part <= Fixed.Zero || part >= Fixed.One ? on : ctx.Strings.Get("utility.effectPart", "effect", on, "pct", ctx.Fmt.Percent(part));
         }
 
         /// <summary>The tower or the drains while the plant does their work (ADR 0273).</summary>

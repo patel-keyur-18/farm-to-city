@@ -44,7 +44,7 @@ namespace Sim.View.Views
             vm.Lines.Add(LineVm.Header(s.Get("truck.ahead")));
             vm.Lines.Add(new LineVm(s.Get("truck.takes"), Coins(ctx, p.Sales), Why, id + Takes) { Icon = "coin", Note = s.Get("truck.takesNote") });
             vm.Lines.Add(new LineVm(s.Get("truck.costs"), "−" + Coins(ctx, p.Costs), Why, id + Costs) { Icon = "coin", Note = s.Get(p.Rent > 0 ? "truck.costsNoteRent" : "truck.costsNote", "rent", Coins(ctx, p.Rent), "wage", Coins(ctx, p.Wage), "diesel", Coins(ctx, p.Power), "repairs", Coins(ctx, p.Repairs), "wear", Coins(ctx, p.Depreciation)) });
-            vm.Lines.Add(new LineVm(s.Get("truck.profit"), Coins(ctx, p.Profit), Why, id + Profit) { Icon = "coin", Note = s.Get("truck.profitNote", "seasons", p.Profit > 0 ? ctx.Fmt.Integer((p.Cost + p.Profit - 1) / p.Profit) : "—"), NoteTone = p.Profit > 0 ? Tone.Good : Tone.Warn });
+            vm.Lines.Add(new LineVm(s.Get("truck.profit"), Coins(ctx, p.Profit), Why, id + Profit) { Icon = "coin", Note = p.Profit > 0 ? s.Get("truck.profitNote", "seasons", ctx.Fmt.Integer((p.Cost + p.Profit - 1) / p.Profit)) : s.Get("truck.lossNote"), NoteTone = p.Profit > 0 ? Tone.Good : Tone.Warn });
             vm.Lines.Add(new LineVm(s.Get("truck.putIn"), Coins(ctx, p.CashNeeded), Why, id + PutIn) { Icon = "coin", Note = s.Get("truck.putInNote", "depot", Coins(ctx, MarketRules.Indexed(sim, t.BuildingValue)), "truck", Coins(ctx, MarketRules.Indexed(sim, t.EquipmentValue)), "wage", Coins(ctx, p.Wage)) });
             vm.Actions.Add(ActionVm.Open("plan", s.Get("research.plan"), new SheetRequest("BusinessPlan", type, "hire")));
             return vm;
@@ -155,7 +155,7 @@ namespace Sim.View.Views
             HaulState h = b.Haul;
             long id = b.Id * 100;
             vm.Lines.Add(LineVm.Header(s.Get("haul.header")));
-            vm.Lines.Add(new LineVm(s.Get("haul.season"), "−" + Coins(ctx, h == null ? 0 : h.Paid), Haul, id + HaulSeason)
+            vm.Lines.Add(new LineVm(s.Get("haul.season"), h == null || h.Paid == 0 ? Coins(ctx, 0) : "−" + Coins(ctx, h.Paid), Haul, id + HaulSeason)
                 { Icon = "truck", Note = h == null || h.Grams == 0 ? s.Get("haul.none") : s.Get(h.Saved > 0 ? "haul.noteSaved" : "haul.note", "kg", ctx.Fmt.Kg(h.Grams), "saved", Coins(ctx, h.Saved)) });
             vm.Lines.Add(new LineVm(s.Get("haul.route"), ctx.Fmt.Percent(HaulageRules.RouteFactor(sim, b.TileId)), Haul, id + HaulRoute) { Icon = "road", Note = RouteNames(ctx, b) });
             if (h != null && h.LastGrams > 0) vm.Lines.Add(new LineVm(s.Get("haul.last"), "−" + Coins(ctx, h.LastPaid), Haul, id + HaulLast) { Icon = "truck" });
