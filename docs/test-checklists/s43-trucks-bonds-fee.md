@@ -25,23 +25,23 @@
 
 | # | What to try | What to expect | Device only | Result |
 | --- | --- | --- | --- | --- |
-| 1 | Open the app with your town | It loads as it was, nothing lost | | |
-| 2a | Developer panel → the Town. Read the *Your Town* card | A bus company, borrowing, the market fee and the estate and land are listed | | |
-| 2b | Found a truck company on an estate plot; let a day pass | The depot and truck appear; the sheet shows the day's legs and what each earned | | |
-| 2c | With a rice mill or kiln and the truck: open the mill's sheet | A *Haulage* row; with your truck it costs less than hired; its *Why?* names the road | | |
-| 2d | Store → mandi trip with up to 4,000 kg | Your truck is offered in place of the hired trolley when it has a leg | | |
-| 3a | Found a bus company (commercial parcel); Settings | Roads as rows; an unbuilt west or east road is greyed, "Build this road first." | | |
-| 3b | Serve the village lane; open an acre beside it → land value *Why?* | "Near a road your buses serve" | | |
-| 3c | Change the fare | Riders and the season's figure move; the chosen fare is gold | | |
-| 4a | Tap the water tower plot | *How to pay*: town money, loans by term, the bond greyed with its reason | | |
-| 4b | Borrow over 16 seasons | A card with this close's part, a full season, the total; then the treasury's *Debt* tab | | |
-| 4c | *Debt* tab → the rating's *Why?* | Four parts with their points | | |
-| 4d | Let a season close; the town's books | *Borrowing and repaying* on cash flow; loans owed under *What the town has* | | |
-| 4e | With more than a year's income in the treasury | *This season* says "No grant this season" and why | | |
-| 5a | Taxes and policies → the market fee slider to 2% | What it would raise, the price of a cup, how much less sells; *Undo* | | |
-| 5b | Next season: your tea stall's Settings and Today | What a shopper pays; the fee held for the town | | |
-| 5c | The town's books → Market fees → *Why?* | Each payer by name | | |
-| 6 | Text size 80% and 125% on the borrow card, the *Debt* tab, the bus settings and the Taxes sheet | Nothing cut off or overlapping | | |
+| 1 | Open the app with your town | It loads as it was, nothing lost | | PASS (Editor, 2026-12-25) |
+| 2a | Developer panel → the Town. Read the *Your Town* card | A bus company, borrowing, the market fee and the estate and land are listed | | PASS (Editor, 2026-12-25) |
+| 2b | Found a truck company on an estate plot; let a day pass | The depot and truck appear; the sheet shows the day's legs and what each earned | | PASS after a fix (Editor, 2026-12-25) |
+| 2c | With a rice mill or kiln and the truck: open the mill's sheet | A *Haulage* row; with your truck it costs less than hired; its *Why?* names the road | | PASS after a fix (Editor, 2026-12-25) |
+| 2d | Store → mandi trip with up to 4,000 kg | Your truck is offered in place of the hired trolley when it has a leg | | PASS (Editor, 2026-12-25) |
+| 3a | Found a bus company (commercial parcel); Settings | Roads as rows; an unbuilt west or east road is greyed, "Build this road first." | | PASS (Editor, 2026-12-25) |
+| 3b | Serve the village lane; open an acre beside it → land value *Why?* | "Near a road your buses serve" | | PASS (Editor, 2026-12-25) |
+| 3c | Change the fare | Riders and the season's figure move; the chosen fare is gold | | PASS (Editor, 2026-12-25) |
+| 4a | Tap the water tower plot | *How to pay*: town money, loans by term, the bond greyed with its reason | | PASS (Editor, 2026-12-25) |
+| 4b | Borrow over 16 seasons | A card with this close's part, a full season, the total; then the treasury's *Debt* tab | | PASS (Editor, 2026-12-25) |
+| 4c | *Debt* tab → the rating's *Why?* | Four parts with their points | | PASS (Editor, 2026-12-25) |
+| 4d | Let a season close; the town's books | *Borrowing and repaying* on cash flow; loans owed under *What the town has* | | PASS after a fix (Editor, 2026-12-25) |
+| 4e | With more than a year's income in the treasury | *This season* says "No grant this season" and why | | PASS (Editor, 2026-12-25) |
+| 5a | Taxes and policies → the market fee slider to 2% | What it would raise, the price of a cup, how much less sells; *Undo* | | PASS (Editor, 2026-12-25) |
+| 5b | Next season: your tea stall's Settings and Today | What a shopper pays; the fee held for the town | | PASS (Editor, 2026-12-25) |
+| 5c | The town's books → Market fees → *Why?* | Each payer by name | | PASS (Editor, 2026-12-25) |
+| 6 | Text size 80% and 125% on the borrow card, the *Debt* tab, the bus settings and the Taxes sheet | Nothing cut off or overlapping | | PASS (Editor, 2026-12-25) |
 | 7 | Frame check at the default view and at the farthest zoom, art check off | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% over 25 ms (ADR 0094) | **Device only** | |
 | 8 | Developer panel → **Golden replays** | ALL PASS | **Device only** | |
 

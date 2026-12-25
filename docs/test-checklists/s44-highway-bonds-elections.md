@@ -25,30 +25,30 @@
 
 | # | What to try | What to expect | Device only | Result |
 | --- | --- | --- | --- | --- |
-| 1 | Open the app with your town | It loads as it was, nothing lost | | |
-| 2a | Pave the main road; tap the highway acre or the council hall's *Highway* row | The junction's sheet: the council's share, carting before and after, what it earns you, terminal fees, ways to pay | | |
-| 2b | Build it; wait | A progress bar; when built the trader's carting row falls and the fees show | | |
-| 3a | A town bond is issued (build a work of 3,00,000 or more by bond); open the work's sheet | *Your lots* under the bond rows, with the lots you can buy | | |
-| 3b | Buy 3 lots | A card with the price, the coupon and the cash after; *Your lots* shows them | | |
-| 3c | A season closes | The coupon reaches your cash; the lots are on the wealth pie | | |
-| 3d | Sell a lot (hold the red button) | 95% of face plus the coupon earned | | |
-| 4a | Menu → Town → *Town life* tab | *The next election*: if it were today, next poll, council; every number has a *?* | | |
-| 4b | The day before poll day (bell) | "Poll day is tomorrow" with your share | | |
-| 4c | Poll day | Banners say it is the code of conduct; works, policies and tax changes are greyed with the reason; people gather at the council hall until 13:00; stalls stay open | | |
-| 4d | After the close | The bell says the count is in; *See the count* shows each line with its *?*, then *Thank you* or *Understood* | | |
-| 4e | A supportive count | The regional grant is a row on a big work's ways to pay and on its card | | |
-| 4f | A hostile count with 3 policies running | Slots 2; you have a season to end one, else the newest ends at the close | | |
-| 5a | A lost count (developer panel to set the town up if needed) | The rival is named with your weakest line and what you keep; *Understood* | | |
-| 5b | *Town life* tab in opposition | *The chair*, *No-confidence motion*, the way-back share ("100 minus the rival's share plus ... for your name as an employer") | | |
-| 5c | Council hall | *Chair*, the rival's rates and budget, *The council plan* with *Pay the share*, *File motion* greyed with "in N seasons" | | |
-| 5d | Taxes and policies; the treasury | A banner names the chair; the sliders and *Enact* refuse with "Not yours while ... holds the chair" | | |
-| 5e | The junction's sheet in opposition | *Town money* greyed; *Pay the council's share yourself* | | |
-| 5f | *Pay the share* | A card (you give, your cash after, the district starts at once, the rival's start still theirs); after paying the work is *Started* | | |
-| 5g | Let a season close | The rival's rates apply from the close after; the away card says what the council did | | |
-| 5h | After 8 seasons with the rival's share under 45 twice and your name as an employer 55 or more | The bell says you can file a motion; the card shows the shares and the bar; filed, it carries at the next close | | |
-| 5i | Win the chair back (poll or motion) | The count or the Chronicle says so; approval 50; a neutral council | | |
-| 5j | Chronicle and Codex | "The chair is lost" and "won back" lines; the card *In opposition* | | |
-| 6 | Text size 80% and 125% on the count, the Town life tab, the council hall, the two cards and the junction's sheet | Nothing cut off or overlapping | | |
+| 1 | Open the app with your town | It loads as it was, nothing lost | | PASS (Editor, 2026-12-25) |
+| 2a | Pave the main road; tap the highway acre or the council hall's *Highway* row | The junction's sheet: the council's share, carting before and after, what it earns you, terminal fees, ways to pay | | PASS (Editor, 2026-12-25) |
+| 2b | Build it; wait | A progress bar; when built the trader's carting row falls and the fees show | | PASS (Editor, 2026-12-25) |
+| 3a | A town bond is issued (build a work of 3,00,000 or more by bond); open the work's sheet | *Your lots* under the bond rows, with the lots you can buy | | PASS (Editor, 2026-12-25) |
+| 3b | Buy 3 lots | A card with the price, the coupon and the cash after; *Your lots* shows them | | PASS (Editor, 2026-12-25) |
+| 3c | A season closes | The coupon reaches your cash; the lots are on the wealth pie | | PASS (Editor, 2026-12-25) |
+| 3d | Sell a lot (hold the red button) | 95% of face plus the coupon earned | | PASS (Editor, 2026-12-25) |
+| 4a | Menu → Town → *Town life* tab | *The next election*: if it were today, next poll, council; every number has a *?* | | PASS (Editor, 2026-12-25) |
+| 4b | The day before poll day (bell) | "Poll day is tomorrow" with your share | | PASS (Editor, 2026-12-25) |
+| 4c | Poll day | Banners say it is the code of conduct; works, policies and tax changes are greyed with the reason; people gather at the council hall until 13:00; stalls stay open | | PASS after a fix (Editor, 2026-12-25) |
+| 4d | After the close | The bell says the count is in; *See the count* shows each line with its *?*, then *Thank you* or *Understood* | | PASS after a fix (Editor, 2026-12-25) |
+| 4e | A supportive count | The regional grant is a row on a big work's ways to pay and on its card | | PASS (Editor, 2026-12-25) |
+| 4f | A hostile count with 3 policies running | Slots 2; you have a season to end one, else the newest ends at the close | | PASS (Editor, 2026-12-25) |
+| 5a | A lost count (developer panel to set the town up if needed) | The rival is named with your weakest line and what you keep; *Understood* | | PASS after a fix (Editor, 2026-12-25) |
+| 5b | *Town life* tab in opposition | *The chair*, *No-confidence motion*, the way-back share ("100 minus the rival's share plus ... for your name as an employer") | | PASS after a fix (Editor, 2026-12-25) |
+| 5c | Council hall | *Chair*, the rival's rates and budget, *The council plan* with *Pay the share*, *File motion* greyed with "in N seasons" | | PASS (Editor, 2026-12-25) |
+| 5d | Taxes and policies; the treasury | A banner names the chair; the sliders and *Enact* refuse with "Not yours while ... holds the chair" | | PASS after a fix (Editor, 2026-12-25) |
+| 5e | The junction's sheet in opposition | *Town money* greyed; *Pay the council's share yourself* | | PASS (Editor, 2026-12-25) |
+| 5f | *Pay the share* | A card (you give, your cash after, the district starts at once, the rival's start still theirs); after paying the work is *Started* | | PASS (Editor, 2026-12-25) |
+| 5g | Let a season close | The rival's rates apply from the close after; the away card says what the council did | | PASS (Editor, 2026-12-25) |
+| 5h | After 8 seasons with the rival's share under 45 twice and your name as an employer 55 or more | The bell says you can file a motion; the card shows the shares and the bar; filed, it carries at the next close | | PASS (Editor, 2026-12-25) |
+| 5i | Win the chair back (poll or motion) | The count or the Chronicle says so; approval 50; a neutral council | | PASS (Editor, 2026-12-25) |
+| 5j | Chronicle and Codex | "The chair is lost" and "won back" lines; the card *In opposition* | | PASS (Editor, 2026-12-25) |
+| 6 | Text size 80% and 125% on the count, the Town life tab, the council hall, the two cards and the junction's sheet | Nothing cut off or overlapping | | PASS (Editor, 2026-12-25) |
 | 7 | Frame check at the default view and at the farthest zoom, art check off | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% over 25 ms (ADR 0094) | **Device only** | |
 | 8 | Developer panel → **Golden replays** | ALL PASS | **Device only** | |
 

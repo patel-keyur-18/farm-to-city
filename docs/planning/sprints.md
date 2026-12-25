@@ -1731,8 +1731,8 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 **Tasks**
 
-- [ ] T1 Every row of s40 and s42 to s50 checked in the Editor by scripted touch, pass or fail, with its evidence
-- [ ] T2 Every failure fixed and checked again (rule or design changes to the owner first)
+- [x] T1 Every row of s40 and s42 to s50 checked in the Editor by scripted touch, pass or fail, with its evidence
+- [x] T2 Every failure fixed and checked again (rule or design changes to the owner first): 58 findings, all fixed and seen again (`s51-editor-check-findings.md`; ADRs 0315 to 0318)
 - [ ] T3 The Development build and the device-only rows (the owner)
 - [ ] T4 The Release build (the owner)
 

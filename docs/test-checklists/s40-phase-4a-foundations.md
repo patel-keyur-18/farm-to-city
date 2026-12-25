@@ -24,13 +24,13 @@
 
 | # | What to try | What to expect | Device only | Result |
 | --- | --- | --- | --- | --- |
-| 1 | Open the app with your town | It loads as it was, nothing lost, no errors | | |
-| 2a | Let a season change while you play (or Developer panel → next season) | The season's story card and the milestone toast never show at the same moment; each waits for the other | | |
-| 2b | Watch the brick kiln (once you have one) while people walk about | Nobody queues at the kiln's door | | |
-| 2c | Tap the roof of a tall building (the flour mill) | The building's sheet opens, not the field behind it | | |
-| 2d | Tap the newcomer's cart (its umbrella), once a newcomer has opened | The square's sheet opens | | |
-| 2e | Overlays → Crime, before the first season close of a Township town | The key reads "Read at the first close"; after a close it shows the live key | | |
-| 3 | Pan to every edge of the map at every zoom | The camera stops at today's edge (the Township ring's), as before; no new land, estate or river shows | | |
+| 1 | Open the app with your town | It loads as it was, nothing lost, no errors | | PASS (Editor, 2026-12-25) |
+| 2a | Let a season change while you play (or Developer panel → next season) | The season's story card and the milestone toast never show at the same moment; each waits for the other | | PASS after a fix (Editor, 2026-12-25) |
+| 2b | Watch the brick kiln (once you have one) while people walk about | Nobody queues at the kiln's door | | PASS (Editor, 2026-12-25) |
+| 2c | Tap the roof of a tall building (the flour mill) | The building's sheet opens, not the field behind it | | PASS (Editor, 2026-12-25) |
+| 2d | Tap the newcomer's cart (its umbrella), once a newcomer has opened | The square's sheet opens | | PASS (Editor, 2026-12-25) |
+| 2e | Overlays → Crime, before the first season close of a Township town | The key reads "Read at the first close"; after a close it shows the live key | | PASS (Editor, 2026-12-25) |
+| 3 | Pan to every edge of the map at every zoom | The camera stops at today's edge (the Township ring's), as before; no new land, estate or river shows | | PASS (Editor, 2026-12-25) |
 | 4 | Developer panel → frame check at the default view and at the farthest zoom, **art check off** | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms (ADR 0094). Write both p95s down | **Device only** | **PASS** (2026-12-10, Hamlet town): main p95 7.43 ms, GPU p95 10.40 ms, 59.9 fps, 0.42% over 25 ms |
 | 5 | **Memory, art check off.** Run from Xcode (Product → Run on the phone). Open your town, wait 30 s at the farthest zoom. In Xcode's Debug navigator (⌘7) select **Memory** | Write down the gauge's figure (MB). The app is not closed by iOS | **Device only** | **976 MB** (Xcode gauge); panel: total 218 MB, graphics driver 554 MB; not closed by iOS |
 | 6 | **Memory, art check on.** Developer panel → **Art check** on, quit and reopen from Xcode; wait about 10 s (all 603 pictures load), then 30 s at the farthest zoom; read the gauge again | Write down the figure. The memory line in the panel says "603 pictures" and the ballast. The app is not closed by iOS | **Device only** | **1.61 GB** (Xcode gauge); panel: total 221 MB, graphics driver 1,168 MB, 603 pictures 436 MB, ballast 0; not closed by iOS |

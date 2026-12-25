@@ -25,21 +25,21 @@
 
 | # | What to try | What to expect | Device only | Result |
 | --- | --- | --- | --- | --- |
-| 1 | Open the app with your town | It loads as it was, nothing lost | | |
-| 2 | Township: tap the spare public plot east of the village | The secondary school plan with *Commission* and *Give the share* | | |
-| 3 | Menu → Letter → *Becoming a Town* | Four rows with "n of target"; jobs says "counts from 350 people" before then; each ? in words | | |
-| 3b | *Becoming a Town*: tap the ? on *Jobs in town*, scroll down | "n of 35", jobs by kind, who is still looking, and what a business you don't own would employ (a rice and oil mill: 6 to 20) | | |
-| 4 | Become a Town (developer panel, *Next era*) | The letter *A Town*, the title Mayor, the Council button in the bottom row | | |
-| 5 | Town: tap the two station plots | Police by the village, fire station east of it; each sheet's numbers have a ? | | |
-| 5b | A station plot when the town is short of money | Rows below for your gift, loans and a bond | | |
-| 6 | Commission the police station | A confirm card with the town's cash, the district's 4 days and the Safety budget line; a building site on the map | | |
-| 7 | Open police station | Constables, reach, people served, crime now and without police; the watchman's sheet says *stood down* | | |
-| 8 | Open fire station, *Show the reach* | "n of n buildings"; the Coverage overlay with five services (none, 1 or 2, 3, 4, all 5) | | |
-| 9 | Town: tap the treatment and sewage plots by the river | The plant's cost, upkeep, who runs it, the grid need, and the usual borrowing rows below | | |
-| 10 | Build the grid, then both plants (developer panel time travel) | Sites, then the plants on the river bank; the water tower's sheet says *Standing by* | | |
-| 11 | Sewage plant, *See the river* | The town hall's Town life tab, scrolled to *The river*: quality, what goes in today, where it heads, what it costs | | |
-| 12 | A fire on a building near the fire station | The card says the fire station came and the bill is smaller | | |
-| 13 | Away for a day after a station or plant opens | The away card says it opened; a river change is named | | |
+| 1 | Open the app with your town | It loads as it was, nothing lost | | PASS (Editor, 2026-12-25) |
+| 2 | Township: tap the spare public plot east of the village | The secondary school plan with *Commission* and *Give the share* | | PASS (Editor, 2026-12-25) |
+| 3 | Menu → Letter → *Becoming a Town* | Four rows with "n of target"; jobs says "counts from 350 people" before then; each ? in words | | PASS after a fix (Editor, 2026-12-25) |
+| 3b | *Becoming a Town*: tap the ? on *Jobs in town*, scroll down | "n of 35", jobs by kind, who is still looking, and what a business you don't own would employ (a rice and oil mill: 6 to 20) | | PASS after a fix (Editor, 2026-12-25) |
+| 4 | Become a Town (developer panel, *Next era*) | The letter *A Town*, the title Mayor, the Council button in the bottom row | | PASS (Editor, 2026-12-25) |
+| 5 | Town: tap the two station plots | Police by the village, fire station east of it; each sheet's numbers have a ? | | PASS (Editor, 2026-12-25) |
+| 5b | A station plot when the town is short of money | Rows below for your gift, loans and a bond | | PASS (Editor, 2026-12-25) |
+| 6 | Commission the police station | A confirm card with the town's cash, the district's 4 days and the Safety budget line; a building site on the map | | PASS (Editor, 2026-12-25) |
+| 7 | Open police station | Constables, reach, people served, crime now and without police; the watchman's sheet says *stood down* | | PASS (Editor, 2026-12-25) |
+| 8 | Open fire station, *Show the reach* | "n of n buildings"; the Coverage overlay with five services (none, 1 or 2, 3, 4, all 5) | | PASS (Editor, 2026-12-25) |
+| 9 | Town: tap the treatment and sewage plots by the river | The plant's cost, upkeep, who runs it, the grid need, and the usual borrowing rows below | | PASS (Editor, 2026-12-25) |
+| 10 | Build the grid, then both plants (developer panel time travel) | Sites, then the plants on the river bank; the water tower's sheet says *Standing by* | | PASS (Editor, 2026-12-25) |
+| 11 | Sewage plant, *See the river* | The town hall's Town life tab, scrolled to *The river*: quality, what goes in today, where it heads, what it costs | | PASS (Editor, 2026-12-25) |
+| 12 | A fire on a building near the fire station | The card says the fire station came and the bill is smaller | | PASS (Editor, 2026-12-25) |
+| 13 | Away for a day after a station or plant opens | The away card says it opened; a river change is named | | PASS (Editor, 2026-12-25) |
 | 14 | Text size 125% in Settings, then the new sheets | Nothing cut off | *Device only* | |
 
 ## Known
