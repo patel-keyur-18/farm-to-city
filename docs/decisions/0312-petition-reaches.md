@@ -15,7 +15,7 @@ Their plots are fixed, and their reaches left most homes outside: in the Town bo
 
 ## Decision
 
-A. Watchman's post 700 to 1,000 m, playground 600 to 1,000 m, water tower 400 to 1,500 m. Content only. Held by `GateTests.PetitionsCanBeMet`: from the bot's towns, the homes outside each building's reach are fewer than it takes to raise the petition.
+A. Watchman's post 700 to 1,000 m, playground 600 to 1,000 m, water tower 400 to 1,500 m. Content only. Held by `GateTests.PetitionsCanBeMet`: from the bot's towns, the homes outside each building's reach are fewer than it takes to raise the petition, in at least 9 towns in 10 (ADR 0313).
 
 ## Consequences
 

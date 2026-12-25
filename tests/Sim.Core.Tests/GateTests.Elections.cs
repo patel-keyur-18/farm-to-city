@@ -125,14 +125,15 @@ namespace Sim.Core.Tests
             Assert.That(lost / (double)polled, Is.LessThanOrEqualTo(0.15), "a competent town loses at most about 1 poll in 10");
         }
 
-        // ADR 0312: each building that answers a petition reaches enough of your homes to answer it: the families left outside its reach are fewer than it takes
-        // to raise the petition. From the Town bot's towns (FTC_SEEDS, default 8).
+        // ADR 0312, 0313: each building that answers a petition reaches enough of your homes to answer it, in at least 9 towns in 10: the families left outside its
+        // reach are fewer than it takes to raise the petition. From the Town bot's towns (FTC_SEEDS, default 8); a town that built homes far out is warned on the
+        // Promise sheet (10 of 200 miss by one or two families).
         [Test, Category("Balance")]
         public void PetitionsCanBeMet()
         {
             string env = Environment.GetEnvironmentVariable("FTC_SEEDS");
             int seeds = env == null ? 8 : int.Parse(env);
-            var left = new string[seeds];
+            var left = new string[seeds][];
             SimConfig config = LiveTownship();
             Runs.Each(seeds, i =>
             {
@@ -147,9 +148,14 @@ namespace Sim.Core.Tests
                     ("playground", homes.Count(h => !CivicRules.Covered(sim, CivicDef.Playground, h.TileId))),
                     ("tower", homes.Count(h => !CoverageRules.Within(sim, h.TileId, tower.Tile, tower.Reach))),
                 };
-                left[i] = string.Join(", ", outside.Where(o => o.Count >= needed).Select(o => "seed " + (i + 1) + " " + o.What + " leaves " + o.Count + " (" + needed + " raise it)"));
+                left[i] = outside.Where(o => o.Count >= needed).Select(o => o.What).ToArray();
             });
-            Assert.That(left.Where(x => x.Length > 0), Is.Empty);
+            foreach (string what in new[] { "hall", "watchman", "playground", "tower" })
+            {
+                int missed = left.Count(x => x.Contains(what));
+                TestContext.Out.WriteLine("REACH " + what + " misses in " + missed + " of " + seeds + " towns");
+                Assert.That(missed, Is.LessThanOrEqualTo(seeds / 10), what + " can answer its petition in at least 9 towns in 10");
+            }
         }
 
         // ADR 0226 §15 A7 (US-331): the Town bot that favours itself against the fair one on the same seeds, over several elections: it loses at least as many, builds a

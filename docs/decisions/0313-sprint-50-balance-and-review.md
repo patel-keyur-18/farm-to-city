@@ -38,6 +38,15 @@ The review found that the betterment charge (ADR 0310) counted as town income, s
 - **Bot foreclosures:** 4 of 200 Town-bot towns (disaster bills and floods; one on day 25). The game allows it, so the new test's limit is 1 town in 20; the playtest town has none.
 - **Zero-time coverage** depended on luck at 200 seeds; the first sequence now walks all 44 commands, and the kit towns draw the same commands however many bot towns run.
 
+## Petitions a building can't answer (owner)
+
+On 200 seeds, 10 towns had 5 or 6 families outside the playground's or water tower's reach, where 4 keep the petition going (one town the hall's too).
+
+- A: restate the check as "each building can answer its petition in at least 9 towns in 10" (95% today).
+- B: widen again (playground 1,200 m, tower 1,800 m), moving balance, unmeasured.
+
+**Decision: A.** This amends ADR 0312's check. The Promise sheet warns a player before promising, and the election is won with the hall.
+
 ## Flagged, not changed
 
 - **Road upkeep:** skipping is dearer for the trucks, buses and a paved town, but not for a small mill (ADR 0241); A7's "never dearer to skip" carries that exception.
