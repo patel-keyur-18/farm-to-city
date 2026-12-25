@@ -100,7 +100,7 @@ namespace Sim.Core.Town
             return lv < d.Floor ? d.Floor : lv > d.Ceiling ? d.Ceiling : lv;
         }
 
-        /// <summary>The pond, a well or a working water tower in reach (the tower's own 400 m; spec 025 §3.1).</summary>
+        /// <summary>The pond, a well or a working water tower in reach (the tower's own reach, from content; spec 025 §3.1, ADR 0312).</summary>
         public static bool HasWater(Simulation sim, int tileId) { return UtilityRules.HasWater(sim, tileId); }
 
         /// <summary>The pond, or any well, within the water reach (a pump or a borewell waters fields and does not count; spec 024 §3.1).</summary>

@@ -339,7 +339,7 @@ namespace Sim.Core.Tests
                 for (int k = 0; k < Gate.HouseholdSteps.Length; k++) TestContext.Out.WriteLine(r.Bot + ": " + Gate.HouseholdSteps[k] + " households on day " + Days(r.DaysAt[k]));
                 Assert.That(r.Township.Count(double.IsNaN), Is.Zero, r.Bot + ": every run gets there (the 15 households are the last goal)");
                 double median = r.Township.OrderBy(d => d).ElementAt(r.Township.Count / 2);
-                Assert.That(median, saver ? Is.InRange(115.0, 160.0) : Is.InRange(85.0, 125.0), r.Bot + ": the Township's day (owner-approved 2026-11-18: ADR 0107's day 63–77 and 100–110 were out of reach: 20 households cost about 1.8 million)");
+                Assert.That(median, saver ? Is.InRange(115.0, 160.0) : Is.InRange(100.0, 150.0), r.Bot + ": the Township's day (ADR 0309: about 125 for a bot that borrows only what it can repay; 15 households are the last goal)");
                 // Counted after the unlock's own close. A bot that borrowed for every house (seed 3 of 16 after US-147 moved the draws: 24 loans, 8 lakh owed, in arrears for weeks) can be
                 // foreclosed in that very close, after the gate counted its 15 households, and lose some of them; so all but one of the runs must show 15, and none may be padded (TownshipExploits).
                 Assert.That(r.HouseholdsAtUnlock.Count(n => n >= 15), Is.GreaterThanOrEqualTo(r.HouseholdsAtUnlock.Count - 1), r.Bot);
@@ -354,13 +354,13 @@ namespace Sim.Core.Tests
         {
             string env = System.Environment.GetEnvironmentVariable("FTC_SEEDS");
             int seeds = env == null ? 4 : int.Parse(env);
-            var rows = new (bool Open, long Cash, long Unpaid, int Broken, double Happiness, double Approval, int River, int Foul)[seeds * 2];
+            var rows = new (bool Open, long Cash, long Unpaid, int Broken, double Happiness, double Approval, int River, int Foul, int Recovering)[seeds * 2];
             SimConfig config = LiveTownship(); // loaded once: a load flips a shared test flag, so never from the parallel loop
             Runs.Each(seeds * 2, k =>
             {
                 bool stations = k % 2 == 0;
-                int broken = 0, foul = 0;
-                long unpaid = 0;
+                int broken = 0, foul = 0, recovering = 0;
+                long unpaid = 0, sewageSince = -1; // since the sewage plant was finished, or a flood last stopped it
                 Simulation last = null;
                 Economy.RunBot(config, new TownBot(false, stations), 90, (ulong)(k / 2 + 1), sim =>
                 {
@@ -368,18 +368,29 @@ namespace Sim.Core.Tests
                     var tr = sim.State.Treasury;
                     if (tr == null || !tr.Opened) return;
                     if (tr.Cash < 0 || tr.Ledger.Reconcile() != null) broken++;
-                    if (Sim.Core.Town.UtilityRules.Built(sim, Sim.Core.Definitions.UtilityDef.Sewage) && Sim.Core.Town.RiverRules.StateNow(sim) == Sim.Core.Town.RiverRules.Foul) foul++;
+                    // The river moves 10 points a close (spec 042 §3.6), so it may read foul until it has had two closes to recover: after the plant is finished, or
+                    // after a flood stops it (spec 043 §3.3). Past that it never may.
+                    foreach (Sim.Core.Events.SimEvent e in sim.PendingEvents) if (e is Sim.Core.Events.FloodStruck && sewageSince >= 0) sewageSince = e.SimTime;
+                    if (Sim.Core.Town.UtilityRules.Built(sim, Sim.Core.Definitions.UtilityDef.Sewage))
+                    {
+                        if (sewageSince < 0) sewageSince = sim.State.Clock.SimTime;
+                        if (Sim.Core.Town.RiverRules.StateNow(sim) == Sim.Core.Town.RiverRules.Foul)
+                        {
+                            if (sim.State.Clock.SimTime - sewageSince >= 2 * sim.Clock.SecondsPerSeason + 2 * 86_400) foul++; else recovering++; // the two days a flood stops it, then two closes
+                        }
+                    }
                     foreach (Sim.Core.Events.SimEvent e in sim.PendingEvents)
-                        if (e is Sim.Core.Events.DepartmentUnpaid u && Sim.Core.Town.StationRules.IsOpen(sim, Sim.Core.Town.StationRules.Police)) unpaid += u.Amount;
+                        // Not under a rival chair: the policies it adds are its own bills (ADR 0313), and a competent town can lose a later poll.
+                        if (e is Sim.Core.Events.DepartmentUnpaid u && Sim.Core.Town.StationRules.IsOpen(sim, Sim.Core.Town.StationRules.Police) && !Sim.Core.Town.ElectionRules.InOpposition(sim)) unpaid += u.Amount;
                 });
                 bool open = Sim.Core.Town.StationRules.IsOpen(last, Sim.Core.Town.StationRules.Police) && Sim.Core.Town.StationRules.IsOpen(last, Sim.Core.Town.StationRules.Fire)
                     && Sim.Core.Town.UtilityRules.Built(last, Sim.Core.Definitions.UtilityDef.Treatment) && Sim.Core.Town.UtilityRules.Built(last, Sim.Core.Definitions.UtilityDef.Sewage);
                 var life = Sim.Core.Town.TownLifeRules.State(last);
-                rows[k] = (open, last.State.Treasury.Cash / 100, unpaid / 100, broken, Sim.Core.People.HappinessRules.Town(last).RoundToLong(), life.Approval.RoundToLong(), Sim.Core.Town.RiverRules.Known(last) ? Sim.Core.Town.RiverRules.State(last).Quality : 100, foul);
+                rows[k] = (open, last.State.Treasury.Cash / 100, unpaid / 100, broken, Sim.Core.People.HappinessRules.Town(last).RoundToLong(), life.Approval.RoundToLong(), Sim.Core.Town.RiverRules.Known(last) ? Sim.Core.Town.RiverRules.State(last).Quality : 100, foul, recovering);
             });
             for (int k = 0; k < rows.Length; k++)
                 TestContext.Out.WriteLine("seed " + (k / 2 + 1) + (k % 2 == 0 ? " with" : " without") + ": stations open " + rows[k].Open + ", treasury " + rows[k].Cash + ", unpaid " + rows[k].Unpaid
-                    + ", happiness " + rows[k].Happiness + ", approval " + rows[k].Approval + ", river " + rows[k].River);
+                    + ", happiness " + rows[k].Happiness + ", approval " + rows[k].Approval + ", river " + rows[k].River + (rows[k].Recovering > 0 ? ", foul for " + rows[k].Recovering + " hours while recovering" : ""));
             for (int k = 0; k < rows.Length; k += 2)
             {
                 Assert.That(rows[k].Open, Is.True, "both stations and both plants get built");

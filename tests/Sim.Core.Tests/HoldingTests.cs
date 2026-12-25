@@ -17,14 +17,14 @@ namespace Sim.Core.Tests
     {
         private static long Now(Simulation sim) { return sim.State.Clock.SimTime; }
 
-        private static Business.Business[] Open(Simulation sim, params string[] types)
+        internal static Business.Business[] Open(Simulation sim, params string[] types)
         {
             var found = new System.Collections.Generic.List<Business.Business>();
             foreach (string t in types) found.Add(InvoiceTests.Found(sim, t, found.Select(b => b.TileId).ToArray()));
             return found.ToArray();
         }
 
-        private static Applicant Posted(Simulation sim)
+        internal static Applicant Posted(Simulation sim)
         {
             Ok(sim, new PostJob(Now(sim), HiringRules.HoldingPlace, false));
             return P(sim).ApplicantsFor(HiringRules.HoldingPlace).First();

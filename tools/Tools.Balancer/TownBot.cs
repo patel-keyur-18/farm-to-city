@@ -32,11 +32,52 @@ namespace Tools.Balancer
         {
             base.Play(sim, t);
             if (sim.State.Township == null || !TownshipRules.Reached(sim)) return;
+            Petitions(sim, t);
+            if (FavourSelf) Favour(sim, t);
+            // The player opens the count and the scandal when they come (they open by themselves in the game, ADR 0253): at noon.
+            if (t % 86_400 / 3600 == 12) { sim.Execute(new SeeCount(t)); sim.Execute(new SeeScandal(t)); }
             if (TownshipRules.TownReached(sim)) { if (_stations) Stations(sim, t); return; }
             School(sim, t);
             foreach (string id in Shops) { Business b = Standing(sim, id); if (b != null) Manage(sim, t, b); }
             foreach (string id in Crews) { Business b = Standing(sim, id); if (b != null) Run(sim, t, b); }
             if (t % 86_400 / 3600 == 9) Found(sim, t); // one new business a day at most
+        }
+
+        /// <summary>
+        /// What an average player does with the town's petitions (US-331): the community hall is built, staffed and promised, because building it meets it;
+        /// everything else is declined, which costs far less than a broken promise (spec 026 §3.2). Ignoring every petition lost 7 polls of 8; the hall built and the rest unanswered lost none (ADR 0311).
+        /// </summary>
+        private static void Petitions(Simulation sim, long t)
+        {
+            if (t % 86_400 / 3600 != 10) return;
+            var life = TownLifeRules.State(sim);
+            if (life == null) return;
+            foreach (TownPetition p in life.Petitions.ToList())
+            {
+                if (p.Status != PetitionStatus.Open) continue;
+                if (p.Topic == PetitionDef.Hall && (CivicRules.Built(sim, CivicDef.Hall) || Ok(sim, new CommissionWorks(t, CivicRules.Def(sim, CivicDef.Hall).Work)))) Ok(sim, new AnswerPetition(t, p.Id, 4));
+                else if (p.Topic != PetitionDef.Hall) Ok(sim, new AnswerPetition(t, p.Id, 0));
+            }
+            if (CivicRules.CanPost(sim, CivicDef.Hall) == RejectReason.None) Ok(sim, new PostCivicJob(t, CivicDef.Hall));
+        }
+
+        /// <summary>Spec 041 §9: favour yourself. Once a day your own fields beside the plan go into it, and every work or road that lifts your own land is let to your own firm.</summary>
+        public bool FavourSelf { get; set; }
+
+        /// <summary>How often favouring took: your own land widened into the plan, and works or roads tendered to your firm.</summary>
+        public int Widened { get; private set; }
+
+        public int Tendered { get; private set; }
+
+        private void Favour(Simulation sim, long t)
+        {
+            if (t % 86_400 / 3600 != 11) return;
+            MapDef map = sim.Config.Game.Map;
+            foreach (Parcel p in sim.State.Land.Parcels)
+                if (p.Owned && LandUseRules.CanWiden(sim, p.Id) == RejectReason.None && Ok(sim, new WidenTownPlan(t, map.Parcels[p.Id].Id))) Widened++;
+            foreach (TownWorkDef w in sim.Config.Game.Treasury.Works)
+                if (ConflictRules.WorkPoints(sim, w.Id) > 0 && Ok(sim, new CommissionWorks(t, w.Id, tender: 85))) Tendered++;
+            for (int road = 0; road < 6; road++) if (Ok(sim, new PaveRoad(t, road, false, 0, 85))) Tendered++;
         }
 
         private static Business Standing(Simulation sim, string id)

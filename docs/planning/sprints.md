@@ -50,8 +50,8 @@
 | S47 | 3–9 Feb 2027 | 4A | The hardware store (US-316); the private clinic (US-317); river floods, the embankment and recession (US-318); the hotel and tourism (US-319); the dairy farm and the third shed (US-320). | 23 | — | No |
 | S48 | 10–16 Feb 2027 | 4A | The holding (US-321); scholarships (US-322); the founder's bungalow (US-323); shop-houses (US-324); farmland that pays (US-325). | 26 | — | Yes |
 | S49 | 17–23 Feb 2027 | 4A | Who works the plough and the tractor (US-326); the yard sheet and polish (US-327); the tailor and the carpenter (US-329, Could); recycling (US-330, Could). | 16 | — | No (moved to S50) |
-| S50 | 24 Feb – 2 Mar 2027 | 4A | The 4A exploit checks and balance (US-331); the Town playtest town and the Release build (US-332); the Coulds: tractor hire and own cold store (US-333), sharecropping and breed improvement (US-334), pensions and strikes (US-335). | 23 | — | Yes: Release (the playtest) |
-| S51–S54 | 3–30 Mar 2027 (4 weeks) | 4A | The Town playtest from a town at about day 245, tuning and the Town gate decision (US-336, US-337). | 6 + fixes | 4B's, if the gate allows | Fixes only |
+| S50 | 24 Feb – 2 Mar 2027 | 4A | The 4A exploit checks and balance (US-331); the Town playtest town and the Release build (US-332); the Coulds (cut, ADR 0308): tractor hire and own cold store (US-333), sharecropping and breed improvement (US-334), pensions and strikes (US-335). | 8 | — | Yes: Release (the playtest) |
+| S51–S54 | 3–30 Mar 2027 (4 weeks) | 4A | The Town playtest from a town at about day 228, tuning and the Town gate decision (US-336, US-337). | 6 + fixes | 4B's, if the gate allows | Fixes only |
 
 ## Sprint 0 · 19–25 Oct 2026 · Phase 0
 
@@ -1691,31 +1691,31 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 50 · 24 Feb – 2 Mar 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** To do
-- **Branch:** `sprint/50-…`, made fresh from `main` after the previous sprint's pull request is merged
-- **Goal:** The 4A exploit checks and balance (US-331); the Town playtest town and the Release build (US-332); the Coulds: tractor hire and own cold store (US-333), sharecropping and breed improvement (US-334), pensions and strikes (US-335).
-- **Points:** 23
+- **Status:** Done (2026-12-25; pull request open; the owner's builds open). Order: the Development build, US-331, US-332; the Coulds cut (ADR 0308)
+- **Branch:** `sprint/50-exploits-playtest-release`, from `main` after PR #63 (`9e4d8bf5`)
+- **Goal:** The 4A exploit checks and balance (US-331); the Town playtest town and the Release build (US-332).
+- **Points:** 8 (US-333 to US-335 cut, ADR 0308)
 - **Specs for the owner to review:** —
-- **Device build:** Yes: Release (the playtest)
+- **Device build:** Yes: Development first (`s50-phase-4a-dev-build.md`), then Release (the playtest)
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-331 | The 4A exploit checks and balance | [F20.1](features/F20.1-balancer-and-health-checks.md) | 5 | Must | To do |
-| US-332 | The Town playtest town and the Release build | [F10.4](features/F10.4-town-playtest-and-gate.md) | 3 | Must | To do |
-| US-333 | Tractor hire as a business, owning a cold store | [F13.2](features/F13.2-irrigation-and-equipment.md) | 5 | Could | To do |
-| US-334 | Sharecropping and breed improvement | [F15.3](features/F15.3-zoning-and-land-value.md) | 5 | Could | To do |
-| US-335 | Pensions and provident fund, town-wide strikes | [F11.4](features/F11.4-full-hiring-and-hr.md) | 5 | Could | To do |
+| US-331 | The 4A exploit checks and balance | [F20.1](features/F20.1-balancer-and-health-checks.md) | 5 | Must | Done |
+| US-332 | The Town playtest town and the Release build | [F10.4](features/F10.4-town-playtest-and-gate.md) | 3 | Must | Town agreed; builds with the owner |
+| US-333 | Tractor hire as a business, owning a cold store | [F13.2](features/F13.2-irrigation-and-equipment.md) | 5 | Could | Cut (ADR 0308) |
+| US-334 | Sharecropping and breed improvement | [F15.3](features/F15.3-zoning-and-land-value.md) | 5 | Could | Cut (ADR 0308) |
+| US-335 | Pensions and provident fund, town-wide strikes | [F11.4](features/F11.4-full-hiring-and-hr.md) | 5 | Could | Cut (ADR 0308) |
 
 **If 4A runs over** (ADR 0226): cut every Could first (US-329, US-330, US-333, US-334, US-335), then Should in this order: US-322, US-323, US-325, US-324, US-319, US-317, US-320, US-321, US-316, US-326, US-311, US-163, US-308.
 
 **Sprint end checklist**
 
-- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
-- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
-- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
-- [ ] Test checklist with device-only rows marked (when there is a build)
-- [ ] `STATUS.md`, feature files and this file updated
+- [x] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [x] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
+- [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
+- [x] Test checklist with device-only rows marked (when there is a build)
+- [x] `STATUS.md`, feature files and this file updated
 - [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
 
 
@@ -1723,7 +1723,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 - **Status:** To do
 - **Branch:** `sprint/51-…`, made fresh from `main` after the previous sprint's pull request is merged
-- **Goal:** The Town playtest from a town at about day 245, tuning and the Town gate decision (US-336, US-337).
+- **Goal:** The Town playtest from a town at about day 228, tuning and the Town gate decision (US-336, US-337).
 - **Points:** 6 + fixes
 - **Specs for the owner to review:** 4B's, if the gate allows
 - **Device build:** Fixes only

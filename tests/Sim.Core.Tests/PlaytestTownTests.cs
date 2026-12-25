@@ -52,5 +52,37 @@ namespace Sim.Core.Tests
             }
             finally { if (File.Exists(path)) File.Delete(path); }
         }
+
+        // US-332 (ADR 0309): the Town playtest town is a Township about three weeks short of the Town: no foreclosure, the school open, not yet a Town; it imports and plays on.
+        [Test]
+        public void TownshipTown_ImportsShortOfTheTown()
+        {
+            SimConfig config;
+            TestContent.WithCohort = true; // the old village joins at the Township, as in the game
+            try { config = new SimConfig(TestContent.Clock(), TestContent.Weather(), game: TestContent.Game()); }
+            finally { TestContent.WithCohort = false; }
+            string path = Path.Combine(Path.GetTempPath(), "ftc-playtest-" + System.Guid.NewGuid().ToString("N") + ".ftc");
+            try
+            {
+                Assert.That(Playtest.Save(config, 3, path, "test", "town"), Is.EqualTo(0));
+                LoadResult r = SaveCodec.Read(File.ReadAllBytes(path), config);
+                Assert.That(r.Error, Is.EqualTo(SaveError.None), r.Detail);
+                Assert.That(config.Game.Onboarding.Eras[r.State.Era.Current].Id, Is.EqualTo("township"), "the Town is still to come");
+                Assert.That(r.State.Credit.Foreclosures, Is.Zero);
+                Simulation sim = Simulation.FromState(config, r.State);
+                Assert.That(sim.State.Clock.SimTime / 86400, Is.InRange(224L, 232L));
+                // The checklist promises one goal left: residents, the school and the surplus are met; jobs are not.
+                var gate = sim.Config.Game.Town.Gate;
+                Assert.That(Sim.Core.Town.TownGateRules.Residents(sim), Is.GreaterThanOrEqualTo(gate.Population));
+                Assert.That(Sim.Core.Town.SecondarySchoolRules.IsOpen(sim), Is.True);
+                Assert.That(Sim.Core.Town.TownGateRules.State(sim).SurplusRun, Is.GreaterThanOrEqualTo(gate.SurplusCloses));
+                Assert.That(Sim.Core.Town.TownGateRules.JobsNow(sim), Is.InRange(20, gate.Jobs - 1), "jobs are the goal left for the player");
+                ulong before = sim.State.ComputeHash();
+                sim.AdvanceTo(sim.State.Clock.SimTime + 4 * 86400);
+                Assert.That(sim.State.ComputeHash(), Is.Not.EqualTo(before));
+                Assert.That(sim.State.Ledger.Reconcile(), Is.Null);
+            }
+            finally { if (File.Exists(path)) File.Delete(path); }
+        }
     }
 }

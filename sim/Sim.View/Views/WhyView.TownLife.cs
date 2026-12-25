@@ -15,7 +15,7 @@ namespace Sim.View.Views
             PetitionDef d = PetitionRules.Def(sim);
             WhyVm vm = New(ctx, "why.life.approval.title", Num(ctx, st.Approval));
             Row(vm, ctx, "why.life.approval.start", ctx.Fmt.Integer(TownLifeRules.Def(sim).ApprovalStart));
-            Row(vm, ctx, "why.life.approval.happiness", Num(ctx, Sim.Core.People.HappinessRules.Town(sim)));
+            Row(vm, ctx, "why.life.approval.happiness", Num(ctx, Sim.Core.People.HappinessRules.Town(sim)), "neutral", ctx.Fmt.Integer(d.NeutralHappiness));
             Row(vm, ctx, "why.life.approval.step", TownLifeSheet.Signed(ctx, (int)PetitionRules.Step(d, Sim.Core.People.HappinessRules.Town(sim))), "max", ctx.Fmt.Integer(d.StepMax));
             Row(vm, ctx, "why.life.approval.endings", ctx.Strings.Get("why.life.approval.endingsValue", "done", TownLifeSheet.Signed(ctx, d.Done), "kept", TownLifeSheet.Signed(ctx, d.Kept), "declined", TownLifeSheet.Signed(ctx, d.Declined), "ignored", TownLifeSheet.Signed(ctx, d.Ignored), "broken", TownLifeSheet.Signed(ctx, d.Broken)));
             Text(vm, ctx, "why.life.approval.text");

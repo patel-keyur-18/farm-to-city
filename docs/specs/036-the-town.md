@@ -1,6 +1,6 @@
 # 036. The Town: the gate, the secondary school, the Town ring, land uses and the industrial estate
 
-- Status: Approved (owner, 2026-12-09; G1–G7 closed one per message; ADR 0226; previewed as artifacts that look exactly like the game before any UI code)
+- Status: Approved (owner, 2026-12-09; G1–G7 closed one per message; ADR 0226; previewed as artifacts that look exactly like the game before any UI code); amended 2026-12-24 by ADR 0310 (the betterment charge, owner)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Player journey and eras (the Town), City building (zoning, land uses, building), Community and civic services (education), Governance and public finance (the treasury's fees), Roadmap (Phase 4A)
@@ -84,7 +84,7 @@ From the Township, every parcel has one **use**:
 | --- | --- | --- |
 | The plan at the Township | The council's plan (the boundary) is drawn around the built-up area: every **parcel** with any acre holding a home or a business, the village centre or the old village's houses, or **touching** one (side or corner), and every parcel already zoned residential. **A parcel is in the plan as a whole** (ADR 0232). Roads and the river are neither in nor out | |
 | An older town | A save past the Township when schema 30 loads gets its plan drawn at the load by the same rule | |
-| Widening | As chair, **Widen the town plan** on any parcel touching the plan (yours or not): a card shows the parcel, its land value, and **your share of the gain** if it is yours (spec 041's conflict score counts it). It costs the treasury nothing and takes effect at once | |
+| Widening | As chair, **Widen the town plan** on any parcel touching the plan (yours or not): a card shows the parcel, its land value, and **your share of the gain** if it is yours (spec 041's conflict score counts it). On your own parcel you pay the treasury a **betterment charge** equal to that gain (added to what the land cost you), and the command is refused without the cash (ADR 0310). It costs the treasury nothing and takes effect at once. Taking your own parcel out again is free, asks first, and refunds nothing | |
 | In the plan | Each acre of a parcel in the plan gains a land value part `landUse.inPlanValue` (spec 024 §3.2's parts; its own *Why?* row: "In the town plan: it can be built on"). **Your share** on the widen card is that part on your parcel's land value | +0.10 |
 | Never shrinks | over a built parcel. A parcel with nothing built may be taken out by the chair | |
 | In opposition | The rival chair never widens the plan (spec 041 §3.5) | |
@@ -93,6 +93,8 @@ From the Township, every parcel has one **use**:
 | The fee | **4%** (was 10%: ADR 0234) of the parcel's land value at the change (`landUse.feeRate`, 0–25%), to the treasury as **Land-use fees** (an income account). Agricultural → anything costs it; anything → agricultural is free (and only with nothing built of the other use) | 10% |
 | On your parcel | The fee is a tap card (cash before and after, what the use allows); it **adds to the parcel's book value** (part of what the land cost to develop), not an expense | |
 | A town left alone | Builders fill the plan, then add floors (spec 037). The plan widens only by a chair's choice (ADR 0226 §3.3) | |
+
+**Your own fee and charge (ADR 0313).** What you pay to change your own land's use, or to take it into the plan, is filed with your gifts: it is never the town's regular income, so it buys no surplus. Fees from builders are income.
 
 ### 3.4 The buffer rule and ready plots (G4, US-302)
 
@@ -221,7 +223,7 @@ Nothing is torn down or moved; no tax, rent or grant changes at the unlock (spec
 | --- | --- | --- | --- |
 | `ZoneParcel` (changed) | parcel, use | not yours; before the Township; `NotInPlan` (residential, commercial); `BufferTouches` (names the tile); `Built` (an other-use building stands); cash short for the fee | the use set, the fee paid to Land-use fees and added to the parcel's book value |
 | `UnzoneParcel` | parcel | something of the use stands on it | back to agricultural, free |
-| `WidenTownPlan` | parcel | not the chair (from US-310); not touching the plan; road or river only | the parcel in the plan; its share shown, the conflict score fed (spec 041) |
+| `WidenTownPlan` | parcel | not the chair (from US-310); not touching the plan; road or river only; on your own parcel, too little cash | the parcel in the plan; on your own, the charge paid to the treasury; the conflict score fed (spec 041) |
 | `NarrowTownPlan` | parcel | not the chair (from US-310); something built on it | the parcel out of the plan |
 | `BuyEstatePlot`, `LeaseEstatePlot`, `EndEstateLease` | plot | before the Town; taken; cash short; a business on it (end) | bought at land value, or leased at 2.5% a season upfront at the close |
 | `CommissionWorks` (kind `secondarySchool`) | | before the Township; already built; treasury short (the budget guard informs) | the share paid, the district builds it in 96 h |
@@ -277,7 +279,7 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 | AC-8 | Given an industrial parcel without power, when you found a rice and oil mill, then it is refused `PlotNotReady` naming power; with road, power and water it is accepted; a truck depot needs only a road (US-302 tests the needs table and founds the brick kiln; the mill's part closes with US-304, the depot's with US-161, ADR 0232) | `ReadyPlotTests.Needs` |
 | AC-9 | Given a business kind, when you found it on a parcel of another use, then it is refused `WrongUse` | `LandUseTests.WrongUse` |
 | AC-10 | Given the Town, when you lease an estate plot, then 2.5% of its land value is paid at each close upfront, it ends at a close, and every estate plot is ready for every industrial kind | `EstateTests.Lease`, `EstateTests.Ready` |
-| AC-11 | Given the chair, when you widen the plan with your own field, then the field's land value gains the in-plan part (+0.10), the card's share equals that gain and the event carries it; not the chair, it is refused (that half with US-310, ADR 0232) | `TownPlanTests.WidenShare` |
+| AC-11 | Given the chair, when you widen the plan with your own field, then the field's land value gains the in-plan part (+0.10), the card's share equals that gain and the event carries it, you pay it to the treasury, it joins the land's cost, and it is refused without the cash (ADR 0310); not the chair, it is refused (that half with US-310, ADR 0232) | `TownPlanTests.WidenShare` |
 | AC-12 | Given the secondary school's share paid, when 96 h pass, then it opens with at least 2 district teachers; pupils aged 14–17 who finished primary enrol up to 120 by distance then id; after 4 seasons each holds Secondary | `SecondarySchoolTests.Build`, `SecondarySchoolTests.Pupils`, `SecondarySchoolTests.Finish` |
 | AC-13 | Given a citizen with Secondary, then outside pay is 20% over a literate citizen's and land value within 3,000 m gains 0.06 | `SecondarySchoolTests.Effects` |
 | AC-14 | Given households of yours, builders' tenants, the family with a member *At home*, and the cohort, then *Jobs in town* counts town jobs over adults 18–59 less *At home* and pupils, leaves the cohort out, and outside work isn't a job | `JobsInTownTests.Counts` |

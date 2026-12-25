@@ -19,7 +19,7 @@ namespace Sim.Core.Tests
         private static TreasuryState T(Simulation sim) { return sim.State.Treasury; }
 
         /// <summary>A Town with a hostile council, a revision window open and approval at this level.</summary>
-        private static Simulation Revision(int approval, CouncilMood mood = CouncilMood.Hostile)
+        internal static Simulation Revision(int approval, CouncilMood mood = CouncilMood.Hostile)
         {
             Simulation sim = RivalTests.Town();
             TownshipTests.Families(sim, 10);

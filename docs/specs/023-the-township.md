@@ -134,7 +134,7 @@ From the Township the treasury builds three buildings on fixed public plots (app
 | One-off | 30,000 | 80,000 | 20,000 |
 | Upkeep a season | 1,500 | 3,000 | 1,000 |
 | Staff | A watchman, 24,000 a season | A caretaker, 15,000 a season | None |
-| Reach / capacity | 700 m / 300 people | 1,000 m / 250 people | 600 m / 60 children |
+| Reach / capacity | 1,000 m / 300 people (700 before ADR 0312) | 1,000 m / 250 people | 1,000 m / 60 children (600 before ADR 0312) |
 | Effect in reach | *Safety* 0.5 → 1.0 | *Belonging* 0.8 → 1.0; festivals held here (spec 026) | *Leisure* of households with children 0.30 → 0.60 |
 | Department | Safety | Safety | Safety |
 

@@ -39,7 +39,8 @@ namespace Sim.View.Views
                 typeof(BuildSilagePit), typeof(BuyChaffCutter), typeof(FitSolarPanel), typeof(BuyGodown), typeof(RentWarehouse), typeof(RentColdStore), typeof(PlantOrchard), typeof(PlantTree), typeof(BuyAnimal), typeof(TakeLoan), typeof(RestructureLoan),
                 typeof(OfferContract), typeof(OfferTownsperson), typeof(HireManager), typeof(HireGeneralManager), typeof(RenewContract), typeof(SendOnCourse), typeof(StartAdultClass), typeof(SetSavingsCover), typeof(GiveToTreasury), typeof(GiftSecondarySchool), typeof(ListParcel), typeof(CancelSale), typeof(SetMarketing), typeof(ZoneParcel), typeof(WidenTownPlan), typeof(BuyEstatePlot), typeof(LeaseEstatePlot), typeof(LeaseOutLand), typeof(EndLease), typeof(CommissionWorks), typeof(AnswerEvent), typeof(AcceptContract), typeof(PetitionRoad), typeof(PaveRoad), typeof(RepairRoad), typeof(BuildClinic), typeof(BuildDoctorQuarters), typeof(EnactPolicy), typeof(AnswerPetition), typeof(ScheduleFestival), typeof(BuyBackShare), typeof(SetNightShift), typeof(PutRevision));
             Add(ConfirmKind.Hold, typeof(StopScholarship), typeof(SellTownBond), typeof(SellParcel), typeof(SellMachine), typeof(SellAnimal), typeof(SellOrchardOnTrees), typeof(CloseBusiness), typeof(ClearField),
-                typeof(ClearOrchard), typeof(RemoveTree), typeof(DismissHand), typeof(LetWorkerGo), typeof(DismissManager), typeof(DismissGeneralManager), typeof(DismissSupervisor), typeof(ListBusiness), typeof(RepealPolicy), typeof(AcceptBuyOut), typeof(EndEstateLease));
+                typeof(ClearOrchard), typeof(RemoveTree), typeof(DismissHand), typeof(LetWorkerGo), typeof(DismissManager), typeof(DismissGeneralManager), typeof(DismissSupervisor), typeof(ListBusiness), typeof(RepealPolicy), typeof(AcceptBuyOut), typeof(EndEstateLease),
+                typeof(NarrowTownPlan)); // putting your own land back costs the betterment charge again (ADR 0310)
             Add(ConfirmKind.Everyday, typeof(Sow), typeof(Harvest), typeof(Spray), typeof(PickFruit), typeof(PickGarden), typeof(SowGarden), typeof(PickOrchard),
                 typeof(SellToTrader), typeof(DeliverOrder), typeof(GoToMandi), typeof(Buy), typeof(BuyMedicine), typeof(HireLabourers), typeof(Offer), typeof(Withdraw),
                 typeof(SetBorewellAcres), typeof(SetBusiness), typeof(SetBuyGreenFodder), typeof(SetKeepHeifers), typeof(SetMilkRound), typeof(LetShop), typeof(EndShopLease), typeof(RenewShopLease), typeof(SetHireOut), typeof(SetMachineOperator), typeof(ClearMachineOperator), typeof(SetDietPlan), typeof(SetEatFromStore), typeof(SetLabourSplit),
@@ -47,7 +48,6 @@ namespace Sim.View.Views
                 typeof(SetWorkHours), typeof(ClearStandingOrder), typeof(UnzoneParcel), typeof(PutCash), typeof(TakeCash), typeof(CheckReference), typeof(Interview), typeof(PostJob),
                 typeof(RepayLoan), typeof(DepositSavings), typeof(WithdrawSavings), typeof(CoverFromSavings), typeof(TakeBackSavingsCover), typeof(LetGodown), typeof(RunBusinessYourself), typeof(KeepRunningYourself), typeof(SetSupplyMode), typeof(SetSupplyCap), typeof(AnswerHrEvent), typeof(AnswerFamilyRequest), typeof(RenewLease), typeof(PostCivicJob), typeof(DismissStaff), typeof(SetBudget), typeof(AcceptBudget), typeof(SetTaxRate), typeof(UndoTaxRate), typeof(SeeCount), typeof(SeeScandal), typeof(SetPlantLine), typeof(SetPlantOwn), typeof(SeeTaxTour), typeof(SeePolicyTour), typeof(SeeChapter),
                 typeof(CompleteStep), typeof(SkipFirstSession), typeof(FindCodexCards), typeof(ReadCodexCard), typeof(HearAdvisors), typeof(SetCropInsurance), typeof(SetPropertyInsurance), typeof(SetBusinessInsurance),
-                typeof(NarrowTownPlan), // free and undone by widening again
                 typeof(NameTown), typeof(Rename), typeof(Marry), typeof(NotYet), typeof(SetWantChild), typeof(NameChild), typeof(SetFamilyWork), typeof(AnswerMatch), typeof(DeclineScholarship), typeof(AnswerScholarPost)); // the scholarship cards are their own confirm; the naming card is its own confirm: a rename shows its price on its button (spec 034 §3.1), a wedding card its cost (spec 035 §3.2, §3.6); a switch or a work choice is undone by tapping again
             Add(ConfirmKind.System, typeof(AdvanceTo), typeof(DebugAdvance), typeof(DebugNextEra), typeof(LiveRun), typeof(NewGame), typeof(Sync));
             return k;
@@ -168,6 +168,7 @@ namespace Sim.View.Views
             else if (c is SetMarketing marketing) MarketingCard(ctx, vm, marketing);
             else if (c is ZoneParcel zp) Zoning(ctx, vm, zp, after);
             else if (c is WidenTownPlan wp) Widening(ctx, vm, wp);
+            else if (c is NarrowTownPlan np) Narrowing(ctx, vm, np, after);
             else if (c is LeaseOutLand || c is EndLease) Leasing(ctx, vm, c);
             else if (c is BuyEstatePlot || c is LeaseEstatePlot || c is EndEstateLease) Plot(ctx, vm, c, after);
             else if (c is EnlargeBusiness enlarge)
@@ -220,6 +221,8 @@ namespace Sim.View.Views
                 vm.Warning = s.Get(yours ? "confirm.WidenTownPlan.yours" : "confirm.WidenTownPlan.theirs");
                 if (yours && Sim.Core.Town.ConflictRules.Counts(sim)) ConflictSheet.CardPoints(ctx, vm, ElectionRulesWiden(sim)); // +20 on your own parcel
             }
+            if (c is NarrowTownPlan zoned && sim.State.Land.Parcels[sim.Config.Game.Map.IndexOfParcel(zoned.ParcelId)].Zone != (int)Sim.Core.Town.Zone.Agricultural)
+                vm.Warning += " " + s.Get("confirm.NarrowTownPlan.zoned"); // taking it out turns it back into farmland
             if (c is UpgradeHome && Sim.Core.Farm.HomeRules.Next(sim) is HomeStepDef big && big.IsProject && Sim.Core.Town.ConstructionRules.Def(sim).Kind(big.Project).Direct) // Preview 52
                 vm.Warning = BuildingSheet.Timing(ctx, after, true) + HomeView.EarnsNothing(ctx, "home.earnsNothingCard", -vm.CashChange);
             if (c is SetHouseLayout sl) vm.Warning = FlatViews.ConvertWarning(ctx, sl);
@@ -450,9 +453,9 @@ namespace Sim.View.Views
             vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.cashAfter"), ctx.Fmt.Coins(after.State.Ledger.Cash), total: true));
         }
 
-        /// <summary>Widening the town plan (spec 036 §3.3): free to the town; your own gain is shown when the land is yours.</summary>
         private static int ElectionRulesWiden(Simulation sim) { return Sim.Core.Town.ElectionRules.Def(sim)?.WidenPoints ?? 0; }
 
+        /// <summary>Widening the town plan (spec 036 §3.3): free to the town; on your own land, the betterment charge equal to the rise (ADR 0310).</summary>
         private static void Widening(ViewContext ctx, ConfirmCardVm vm, WidenTownPlan c)
         {
             var s = ctx.Strings;
@@ -464,7 +467,16 @@ namespace Sim.View.Views
             vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ZoneParcel.value"), ctx.Fmt.Coins(value)));
             if (!p.Owned) return;
             vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.WidenTownPlan.after"), ctx.Fmt.Coins(value + gain)));
-            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.WidenTownPlan.gain"), ctx.Fmt.Coins(gain), total: true));
+            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.WidenTownPlan.charge"), ctx.Fmt.Coins(gain), total: true)); // ADR 0310: the rise is paid to the town
+        }
+
+        /// <summary>Taking your own field out of the plan (Preview 59): its land value now and after; nothing paid comes back.</summary>
+        private static void Narrowing(ViewContext ctx, ConfirmCardVm vm, NarrowTownPlan c, Simulation after)
+        {
+            var s = ctx.Strings;
+            int id = ctx.Sim.Config.Game.Map.IndexOfParcel(c.ParcelId);
+            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ZoneParcel.value"), ctx.Fmt.Coins(LandRules.ParcelPrice(ctx.Sim, ctx.Sim.State.Land.Parcels[id]))));
+            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.WidenTownPlan.after"), ctx.Fmt.Coins(LandRules.ParcelPrice(after, after.State.Land.Parcels[id]))));
         }
 
         /// <summary>Leasing a parcel out (spec 024 §3.6): its land value, the rent, when the first rent comes; or ending it at the close. Nothing is paid by you.</summary>

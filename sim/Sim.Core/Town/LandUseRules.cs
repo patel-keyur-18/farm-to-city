@@ -289,8 +289,18 @@ namespace Sim.Core.Town
             if (id < 0) return RejectReason.UnknownParcel;
             RejectReason r = CanWiden(sim, id);
             if (r != RejectReason.None) return r;
-            if (sim.State.Land.Parcels[id].Owned) ConflictRules.Add(sim, sim.Config.Game.Elections?.WidenPoints ?? 0, "widen"); // onto your own land (spec 041 §3.9)
-            long share = Move(sim, sim.State.Land.Parcels[id], true);
+            Parcel p = sim.State.Land.Parcels[id];
+            // Your own land's rise is paid to the town at once (a betterment charge, ADR 0310), so planning it and selling it makes nothing.
+            long charge = YourShare(sim, id);
+            if (charge > 0 && !sim.State.Ledger.CanAfford(charge)) return RejectReason.InsufficientFunds;
+            if (p.Owned) ConflictRules.Add(sim, sim.Config.Game.Elections?.WidenPoints ?? 0, "widen"); // onto your own land (spec 041 §3.9)
+            long share = Move(sim, p, true);
+            if (charge > 0)
+            {
+                sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.bettermentCharge", "parcel:" + parcelId, new Posting(Account.Land, charge), new Posting(Account.Cash, -charge));
+                p.CostBasis += charge;
+                TreasuryRules.CollectFee(sim, "betterment", charge, Account.GiftsFromFounder); // yours, like a gift: never regular income, so it buys no surplus
+            }
             sim.Emit(new TownPlanChanged(sim.State.Clock.SimTime, parcelId, true, share));
             return RejectReason.None;
         }

@@ -1,6 +1,6 @@
 # ADR 0269: the Town's pace target is about day 260
 
-Date: 2026-12-22. Status: accepted (owner). Supersedes the Town pace of ADR 0226 §4 (day 150–180 using credit, about 30 weeks saving).
+Date: 2026-12-22. Status: accepted (owner). Supersedes the Town pace of ADR 0226 §4 (day 150–180 using credit, about 30 weeks saving). The playtest town is saved at about day 228, since the bot reaches the Town at about 246 (ADR 0309, US-332).
 
 ## Context
 

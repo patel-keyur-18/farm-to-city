@@ -1,6 +1,6 @@
 # 0120. The Township as built: 15 households, a cheaper town hall, the safety rule
 
-- Status: Accepted (owner, 2026-11-18)
+- Status: Accepted (owner, 2026-11-18); its pace (competent day 101) superseded by ADR 0309
 - Date: 2026-11-18
 - Deciders: Keyur Patel
 - Related ADRs: 0107, 0108, 0109, 0116

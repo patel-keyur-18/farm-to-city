@@ -164,7 +164,18 @@ namespace Sim.Core.Tests
             Fixed lv = LandValueRules.Of(sim, Uses.Tile(sim, id));
             Assert.That(share, Is.GreaterThan(0));
 
+            // ADR 0310: the gain on your own land is paid to the town as a betterment charge, so planning it makes no money.
+            CashTo(sim, share - 1);
+            Assert.That(sim.Execute(new WidenTownPlan(Uses.T(sim), id)).Reason, Is.EqualTo(RejectReason.InsufficientFunds));
+            CashTo(sim, share + 1_000 * Money.Coin);
+            long cash = sim.State.Ledger.Cash, book = Uses.P(sim, id).CostBasis, fees = sim.State.Treasury.Ledger.Balance(Account.LandUseFees), gifts = sim.State.Treasury.Ledger.Balance(Account.GiftsFromFounder);
+
             Ok(sim, new WidenTownPlan(Uses.T(sim), id));
+            Assert.That(cash - sim.State.Ledger.Cash, Is.EqualTo(share), "you pay the gain");
+            Assert.That(Uses.P(sim, id).CostBasis - book, Is.EqualTo(share), "part of what the land cost");
+            Assert.That(gifts - sim.State.Treasury.Ledger.Balance(Account.GiftsFromFounder), Is.EqualTo(share), "the town is paid, as from you");
+            Assert.That(sim.State.Treasury.Ledger.Balance(Account.LandUseFees), Is.EqualTo(fees), "it is not regular income: taking the field out and widening again buys no surplus");
+            Assert.That(sim.State.Ledger.Reconcile(), Is.Null);
             Assert.That(LandValueRules.Of(sim, Uses.Tile(sim, id)), Is.EqualTo(lv + sim.Config.Game.Town.InPlanValue), "at once");
             Assert.That(LandRules.ParcelPrice(sim, Uses.P(sim, id)) - value, Is.EqualTo(share), "the card's share is the gain");
             Assert.That(sim.DrainEvents().OfType<TownPlanChanged>().Single().YourShare, Is.EqualTo(share));
@@ -190,7 +201,9 @@ namespace Sim.Core.Tests
             Ok(sim, new ZoneParcel(Uses.T(sim), "e1", Zone.Commercial));
             Assert.That(sim.State.Ledger.Cash, Is.EqualTo(cash - fee));
             Assert.That(Uses.P(sim, "e1").CostBasis, Is.EqualTo(basis + fee), "part of what the land cost");
-            Assert.That(-sim.State.Treasury.Ledger.Balance(Account.LandUseFees), Is.EqualTo(fee));
+            // ADR 0313: your own fee is filed like a gift, never the town's regular income, or changing a field back and forth would buy its surplus.
+            Assert.That(-sim.State.Treasury.Ledger.Balance(Account.GiftsFromFounder), Is.EqualTo(fee));
+            Assert.That(sim.State.Treasury.Ledger.Balance(Account.LandUseFees), Is.Zero, "builders' fees alone are income");
 
             long after = sim.State.Ledger.Cash;
             Ok(sim, new ZoneParcel(Uses.T(sim), "e1")); // between town uses: free

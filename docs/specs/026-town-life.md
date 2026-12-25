@@ -64,6 +64,8 @@ Everything is Fixed-point (ADR 0018). Money is in 1/100 coin and indexed by the 
 
 *Why these numbers:* three families is about a tenth of a Township's first households, so a few neighbours can be heard; being ignored costs half of what keeping a promise earns, and breaking one costs more than doing nothing, because a broken promise is worse than silence.
 
+**On screen (ADR 0311, Preview 60).** A waiting petition's row says what leaving it unanswered costs. The Promise sheet says how many of the asking families a hall, watchman's post, playground or water tower would reach from its plot.
+
 ### 3.3 Approval (US-150)
 
 | Rule | Behaviour | Bounds |
@@ -228,7 +230,7 @@ The **Town hall** sheet (Menu) gets a **Town life** tab: approval and its last s
 | --- | --- | --- |
 | Crime points removed a season per 1,000 coins | jobs and the floor wage at least as cheap as the watchman | measured by bots, reported |
 | A town left alone | approval 40–65 and reputation means 65–80 (measured on 200 hands-off seeds, Sprint 24: approval median 48, reputation 76.2, range 67–79, crime 50.8, pull 112%); no collapse, no free lunch: the parts a left-alone town has none of (water, drains, collection posts) hold it under 80, so the headroom to 100 is the player's works | ±5 |
-| The Township's pace (day 101 competent) | unchanged within 2 days: the pull starts at 50 and 50 | ±2 days |
+| The Township's pace (day 125 competent, ADR 0309; 101 when this was measured) | unchanged within 2 days: the pull starts at 50 and 50 | ±2 days |
 | Land payback (6.0 seasons, ADR 0124) | the crime term moves it under 0.3 seasons | ±0.3 |
 | Archetype bots (ADR 0016) | within 20% on net worth and happiness; an *everything festival* bot no better than the median | 1.13 holds |
 | Festival cost against the grants | one festival a season never leaves a town left alone short | none short |

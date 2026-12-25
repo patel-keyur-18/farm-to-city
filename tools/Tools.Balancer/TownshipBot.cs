@@ -185,13 +185,22 @@ namespace Tools.Balancer
             Ok(sim, make(loan > 0 ? new Financing("coop_bank", loan, 8) : null));
         }
 
-        private static long Loan(Simulation sim, long price)
+        /// <summary>
+        /// The co-op's loan for this price: within its limit and within what the bot can repay (ADR 0308). The limit is collateral alone and
+        /// rises with land value, so every season's payments, this loan's included, are held to half the last season's net result.
+        /// </summary>
+        private static long Loan(Simulation sim, long price, int term = 8)
         {
-            if (sim.State.Credit == null) return 0;
+            if (sim.State.Credit == null || sim.State.Finance.Reports.Count == 0) return 0;
             int bank = sim.Config.Game.Credit.IndexOfLender("coop_bank");
-            long loan = Math.Min(price, CreditRules.Limit(sim, bank).Limit);
+            LenderDef lender = sim.Config.Game.Credit.Lenders[bank];
+            long due = sim.State.Credit.Loans.Where(l => l.IsOpen && l.BusinessId == 0).Sum(l => CreditRules.NextPayment(sim, l, out _, out _));
+            long room = sim.State.Finance.Reports[sim.State.Finance.Reports.Count - 1].NetResult / 2 - due;
+            if (room <= 0) return 0;
+            double perCoin = 1.0 / term + lender.BaseRate.Raw / 4294967296.0;
+            long loan = Math.Min(Math.Min(price, CreditRules.Limit(sim, bank).Limit), (long)(room / perCoin));
             loan -= loan % (1_000 * Money.Coin);
-            return loan < sim.Config.Game.Credit.Lenders[bank].MinAmount ? 0 : loan;
+            return loan < lender.MinAmount ? 0 : loan;
         }
 
         /// <summary>Adult classes run back to back while there are learners (the school's own rule limits who and when).</summary>
@@ -223,7 +232,7 @@ namespace Tools.Balancer
                 if (p.Owned || !sim.Config.Game.Map.Parcels[p.Id].ForSale) continue;
                 if (sim.Config.Game.Map.Parcels[p.Id].Tiles.Any(tl => sim.Config.Game.Map.Tiles[tl].Terrain != Terrain.Farm)) continue; // houses go on farm acres only
                 long price = LandRules.ParcelPrice(sim, p);
-                long plan = Saver ? 0 : Math.Min(price, Loan(sim, price));
+                long plan = Saver ? 0 : Loan(sim, price, 16);
                 if (sim.State.Ledger.Cash < price - plan + cost - loan + LivingCosts(sim)) continue;
                 if (Ok(sim, new BuyParcel(t, sim.Config.Game.Map.Parcels[p.Id].Id, plan > 0 ? new Financing("coop_bank", plan, 16) : null)))
                 {

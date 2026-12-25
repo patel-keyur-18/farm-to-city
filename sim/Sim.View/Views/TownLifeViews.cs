@@ -99,7 +99,10 @@ namespace Sim.View.Views
                 var line = new LineVm(Text(ctx, p), null, "lifePetition", id);
                 if (p.Status == PetitionStatus.Open)
                 {
-                    line.Note = s.Get("petition.raised", "n", s.Plural("petition.families", p.Households));
+                    PetitionDef rules = PetitionRules.Def(ctx.Sim);
+                    // Under a rival chair petitions neither add nor take (spec 041 §3.5): no cost to name.
+                    line.Note = ElectionRules.InOpposition(ctx.Sim) ? s.Get("petition.raisedQuiet", "n", s.Plural("petition.families", p.Households))
+                        : s.Get("petition.raised", "n", s.Plural("petition.families", p.Households), "closes", ctx.Fmt.Integer(rules.IgnoredAfter), "cost", ctx.Fmt.Integer(-rules.Ignored));
                     if (p.Protest) { line.Note = CouncilSheet.ProtestNote(ctx, p); line.NoteTone = Tone.Warn; } // spec 041 §3.10: ignored under a hostile council
                     line.Action = ActionVm.Open("promise:" + id, s.Get("petition.promise"), new SheetRequest(PromiseKind, id));
                     line.Also = ActionVm.Checked(ctx, "decline:" + id, s.Get("petition.decline"), null, ActionKind.Secondary, at => new AnswerPetition(at, id, 0));
@@ -133,6 +136,40 @@ namespace Sim.View.Views
         /// <summary>"+6" or "−8" (a real minus sign).</summary>
         public static string Signed(ViewContext ctx, int n) { return n >= 0 ? "+" + ctx.Fmt.Integer(n) : "−" + ctx.Fmt.Integer(-n); }
 
+        /// <summary>
+        /// How many of the families asking would be reached by the thing that answers a topic (Preview 60): a hall, a watchman's post, a playground or the water
+        /// tower, from its own plot. Null for a topic no one building answers, or with nobody asking.
+        /// </summary>
+        public static string Reach(ViewContext ctx, int topic) { return Reach(ctx, topic, out _); }
+
+        /// <summary>The same, saying too whether a promise could be kept that way (the box is green if so, orange if not).</summary>
+        public static string Reach(ViewContext ctx, int topic, out bool keeps)
+        {
+            keeps = false;
+            Simulation sim = ctx.Sim;
+            PetitionDef d = PetitionRules.Def(sim);
+            int civic = topic == PetitionDef.Hall ? CivicDef.Hall : topic == PetitionDef.Watchman ? CivicDef.Watchman : topic == PetitionDef.Playground ? CivicDef.Playground : -1;
+            bool water = topic == PetitionDef.Water;
+            if (civic < 0 && !water) return null;
+            if (water ? !UtilityRules.On(sim) : !CivicRules.On(sim) || (civic == CivicDef.Watchman && CivicRules.StoodDown(sim, civic))) return null; // the police station answers for safety then
+            var yours = TownLifeRules.Yours(sim);
+            var asking = yours.FindAll(x => PetitionRules.Needs(sim, d, topic, x));
+            if (asking.Count < PetitionRules.Needed(sim, d, yours.Count)) return null; // too few now: it ends by itself at the close
+            if (water ? UtilityRules.Built(sim, UtilityDef.Tower) : CivicRules.Staffed(sim, civic))
+                // Standing but underfunded serves nobody, near or far: say so instead of "outside its reach".
+                return ctx.Strings.Get((water ? UtilityRules.Working(sim, UtilityDef.Tower) : CivicRules.Condition(sim) > Sim.Core.Maths.Fixed.Zero) ? "petition.reach.stands" : "petition.reach.idle");
+            int near = 0;
+            foreach (var x in asking)
+            {
+                Sim.Core.Land.Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+                if (water) { if (home != null && home.TileId >= 0 && CoverageRules.Within(sim, home.TileId, UtilityRules.Def(sim, UtilityDef.Tower).Tile, UtilityRules.Def(sim, UtilityDef.Tower).Reach)) near++; }
+                else if (home == null || CivicRules.Covered(sim, civic, home.TileId)) near++;
+            }
+            keeps = asking.Count - near < PetitionRules.Needed(sim, d, yours.Count);
+            string how = near == asking.Count ? "all" : keeps ? "enough" : near == 0 ? "none" : "short";
+            return ctx.Strings.Get("petition.reach." + how, "thing", ctx.Strings.Get("petition.reach.thing." + topic), "k", ctx.Fmt.Integer(near), "n", ctx.Fmt.Integer(asking.Count));
+        }
+
         /// <summary>The Promise sheet (spec 026 §3.2): the petition, and a choice of when to keep it by. Nothing is spent; a promise can't be withdrawn.</summary>
         public static SheetVm Promise(ViewContext ctx, long id)
         {
@@ -142,6 +179,8 @@ namespace Sim.View.Views
             if (p == null || p.Status != PetitionStatus.Open) return new SheetVm { Icon = "menu", Title = ctx.Reject(RejectReason.PetitionClosed) };
             PetitionDef d = PetitionRules.Def(ctx.Sim);
             var vm = new SheetVm { Icon = "menu", Title = s.Get("petition.promiseTitle"), Subtitle = Text(ctx, p) };
+            string reach = Reach(ctx, p.Topic, out bool keeps);
+            if (reach != null) vm.Lines.Add(new LineVm(reach, null) { Banner = true, NoteTone = keeps ? Tone.Good : Tone.Warn });
             foreach (int k in d.PromiseCloses)
             {
                 int closes = k;
