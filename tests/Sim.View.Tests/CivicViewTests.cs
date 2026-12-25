@@ -127,7 +127,7 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             ConfirmCardVm card = ConfirmCards.For(ctx, new CommissionWorks(ctx.Now, "watchman_post"));
             Assert.That(card, Is.Not.Null);
-            Assert.That(card.Title, Is.EqualTo("The watchman's post?"));
+            Assert.That(card.Title, Is.EqualTo("Build the watchman's post?"));
             Assert.That(card.Rows.Select(r => r.Label).ToArray(), Is.EqualTo(new[] { "The town's cash now", "Materials: bricks, cement, timber", "The gang: 9 days at one and a half times", "The town's cash after" }), "no mason is free: the district's gang builds (spec 025 §3.2)");
             Assert.That(card.CashChange, Is.EqualTo(0), "your own cash isn't touched");
             Assert.That(card.Warning, Does.Contain("This adds " + C(sim, 25_500) + " a season to Safety (" + C(sim, 1_500) + " upkeep and a " + C(sim, 24_000) + " wage)."));

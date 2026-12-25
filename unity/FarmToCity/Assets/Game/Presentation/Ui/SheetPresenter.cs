@@ -1317,26 +1317,29 @@ namespace Game.Presentation.Ui
             if (line.Action == null && line.Note == null && line.Badge == null)
             {
                 Label name = UiKit.Text(line.Label, 31, UiKit.Ink, UiKit.Body);
-                bool noValue = string.IsNullOrEmpty(line.Value);
-                if (line.Label.Length >= 28)
+                bool noValue = string.IsNullOrEmpty(line.Value), wide = line.Label.Length >= 28 || line.Stars.HasValue;
+                if (wide)
                 {
                     // A long plain line (Savings: "Interest is Other money, not farm profit…") takes the width left after its value and the ? chip:
                     // at its full text width it pushed the ? off the sheet's edge, out of reach.
-                    name.style.flexBasis = 0; name.style.flexGrow = 1; name.style.flexShrink = 1; name.style.minWidth = 0;
+                    name.style.flexBasis = 0; name.style.flexGrow = 1; name.style.flexShrink = 1; name.style.minWidth = 0; name.style.whiteSpace = WhiteSpace.Normal;
                 }
                 VisualElement nameBox = WithIcon(line.Icon, 56, name);
-                if (nameBox != name) { nameBox.style.minWidth = 0; if (line.Label.Length >= 28) nameBox.style.flexGrow = 1; }
+                if (nameBox != name) { nameBox.style.minWidth = 0; if (wide) { nameBox.style.flexGrow = 1; nameBox.style.flexBasis = 0; nameBox.style.flexShrink = 1; } }
                 row.Add(nameBox);
                 Label v = UiKit.Text(line.Value, 33, UiKit.Ink, UiKit.Heading);
                 v.style.unityTextAlign = TextAnchor.MiddleRight;
                 v.style.flexShrink = 1;
-                v.style.flexGrow = noValue && line.Label.Length >= 28 ? 0 : 1; // right-aligned against the ? chip, not floating mid-row
+                v.style.flexGrow = wide ? 0 : 1; // right-aligned against the ? chip, not floating mid-row; beside a wide name it keeps its own width
+                if (wide) v.style.maxWidth = Length.Percent(line.Stars.HasValue ? 100 : 60); // two long halves: neither squeezes the other out
                 v.style.marginLeft = noValue ? 0 : 24;
                 if (line.Stars.HasValue)
                 {
                     var right = new VisualElement { pickingMode = PickingMode.Ignore };
                     right.style.flexDirection = FlexDirection.Row;
                     right.style.alignItems = Align.Center;
+                    right.style.maxWidth = Length.Percent(66);
+                    right.style.marginLeft = 16;
                     right.Add(Stars(line.Stars.Value));
                     right.Add(v);
                     row.Add(right);

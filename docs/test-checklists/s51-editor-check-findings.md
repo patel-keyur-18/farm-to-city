@@ -7,56 +7,56 @@ Checked on 2026-12-25 in the Unity Editor by scripted touch, on the test towns i
 ## A. Wrong behaviour
 
 - [x] A1 Pop-ups pile on each other: season report, away card, lease, worker, scholarship and letter cards, up to three deep, each darkening the screen more; also over a sheet the player is using, and the era banner is drawn behind the budget card (s40 2a). **Owner**
-- [ ] A2 A new family moves into a house built to sell, as a tenant, so it never sells (s42 3c)
-- [ ] A3 A machine breakdown and a flood draw fire on the building; every shutdown shares `EventEffect.ShutBusiness` (s47 10)
-- [ ] A4 Poll day's crowd and protesters stand on the community hall's plot, not at the council hall (s44 4c, s45 3c)
+- [x] A2 A new family moves into a house built to sell, as a tenant, so it never sells (s42 3c)
+- [x] A3 A machine breakdown and a flood draw fire on the building; every shutdown shares `EventEffect.ShutBusiness` (s47 10)
+- [x] A4 Poll day's crowd and protesters stand on the community hall's plot, not at the council hall (s44 4c, s45 3c)
 - [ ] A5 Customers queue at the truck company's depot and the food plant (s43 2b, s45 4b)
-- [ ] A6 In opposition and on poll day a tax slider still moves, is refused without a word and keeps showing the wrong rate (s44 5d)
+- [x] A6 In opposition and on poll day a tax slider still moves, is refused without a word and keeps showing the wrong rate (s44 5d)
 - [ ] A7 The away card lists the rents of builders' homes as if you had not answered (s44 5g)
-- [ ] A8 A business's Books leave out Haulage, so the rows do not add up to the net profit; plan against actual too (s45 4d)
-- [ ] A9 *Your season*: "Other sales −8,263 coins", explained as sales from before the record began (s44 3c)
-- [ ] A10 The house tax row gives your part as the whole town's (s44 5d)
+- [x] A8 A business's Books leave out Haulage, so the rows do not add up to the net profit; plan against actual too (s45 4d)
+- [x] A9 *Your season*: "Other sales −8,263 coins", explained as sales from before the record began (s44 3c)
+- [x] A10 The house tax row gives your part as the whole town's (s44 5d)
 - [ ] A11 Two cards in the same minute disagree on whether the town can afford a work (s46 9)
 - [ ] A12 Your truck carries nothing for a mill whose day needs more trips than are left (s43 2c). **Owner**
-- [ ] A13 The town's books: *Money in* is 37,637 coins more than its rows; the highway's terminal fees and the sorted waste have no row (found in the recheck)
+- [x] A13 The town's books: *Money in* is 37,637 coins more than its rows; the highway's terminal fees and the sorted waste have no row (found in the recheck)
 
 ## B. The screen does not explain itself
 
-- [ ] B1 A business shut by an event, or by a festival, says "Closed now · opens at 8:00" at 10:09
-- [ ] B2 After a flood nothing says what was lost (s47 10)
-- [ ] B3 *Town life* says Crime 100 while the police station says 20; its *Why?* lists the 80 without taking it off (s46 7). Its "27% have no town job" also needs checking against 13 of 205
-- [ ] B4 *File motion* says "not due yet" when the reason is the rival's share or a poll within a season (s44 5h)
+- [x] B1 A business shut by an event, or by a festival, says "Closed now · opens at 8:00" at 10:09
+- [x] B2 After a flood nothing says what was lost (s47 10)
+- [x] B3 *Town life* says Crime 100 while the police station says 20; its *Why?* lists the 80 without taking it off (s46 7). Its "27% have no town job" also needs checking against 13 of 205
+- [x] B4 *File motion* says "not due yet" when the reason is the rival's share or a poll within a season (s44 5h)
 - [ ] B5 The hiring board: 25 job tabs in one row, up to three named *Driver* and two *Shopkeeper* (s48 11). **Owner**
-- [ ] B6 The hardware store's *Sold today* does not say to whom or from where (s47 4)
-- [ ] B7 Nothing shows hard times are still on, or for how long (s47 11)
-- [ ] B8 A returned scholar is not on the hiring board until you pay to send word (s48 17)
-- [ ] B9 A free estate plot says only "This isn't your land"; the estate's sheet does not mark the plot you tapped
+- [x] B6 The hardware store's *Sold today* does not say to whom or from where (s47 4)
+- [x] B7 Nothing shows hard times are still on, or for how long (s47 11)
+- [x] B8 A returned scholar is not on the hiring board until you pay to send word (s48 17)
+- [x] B9 A free estate plot says only "This isn't your land"; the estate's sheet does not mark the plot you tapped
 - [ ] B10 An event card that lapses while open leaves an empty sheet whose title leaves the ribbon
 - [ ] B11 *Becoming a Town* is the last row under every old page of Dadi's letter
-- [ ] B12 In opposition a petition's *Promise* is green and leads only to refusals (s44 5b)
+- [x] B12 In opposition a petition's *Promise* is green and leads only to refusals (s44 5b)
 - [ ] B13 Setting a budget returns to the top of the treasury, the change out of view
 
 ## C. Layout
 
 - [ ] C1 Codex, milestone and other toasts cover the round buttons and sheets; *Businesses* cannot be tapped (seen everywhere). **Owner**
-- [ ] C2 A label beside a long value is squeezed to one letter a line (conflict score's *Why?*) or broken (repeal card's "Afterw-ards")
+- [x] C2 A label beside a long value is squeezed to one letter a line (conflict score's *Why?*) or broken (repeal card's "Afterw-ards")
 - [ ] C3 Long build cards cut the red note to one line (shop-house, bungalow)
 - [ ] C4 At 125% text: a hand's row on People and a worker's row on the report are wider than their box
-- [ ] C5 The wealth pie's legend: a nine-digit amount runs into the next colour
-- [ ] C6 The *For sale* sign on a house is a speck
-- [ ] C7 "No power" and the scandal's headline stand in the green good-news banner (s45 4c)
-- [ ] C8 At the farthest zoom the south edge is a third of a screen of plain green
+- [x] C5 The wealth pie's legend: a nine-digit amount runs into the next colour
+- [x] C6 The *For sale* sign on a house is a speck
+- [x] C7 "No power" and the scandal's headline stand in the green good-news banner (s45 4c)
+- [x] C8 At the farthest zoom the south edge is a third of a screen of plain green
 
 ## D. Words
 
 - [ ] D1 Rice mill's Books: "Atta and bran sold", "Cost of the  sold"
 - [ ] D2 "−0 coins" for haulage; "0 masons" while the firm builds; "the health of no homes (a yard has noise only)"
 - [ ] D3 "Not needed: the road is in good order" twice on a row
-- [ ] D4 Rice mill with no head miller: "nobody works here" beside "12 of 12 working"
+- [x] D4 Rice mill with no head miller: "nobody works here" beside "12 of 12 working"
 - [ ] D5 "The first day settles at 18:00" for an old mill; "Yesterday at 18:00" for today's
-- [ ] D6 "approval were your weakest line"
+- [x] D6 "approval were your weakest line"
 - [ ] D7 Lease rises are cut, not rounded: 3.75% shows as 3%
-- [ ] D8 A hostile council: "Repeal one first" when two must go; the note still says three at a time
+- [x] D8 A hostile council: "Repeal one first" when two must go; the note still says three at a time
 - [ ] D9 "You are one of the town's investors" with no lots
 - [ ] D10 The town's cash flow: "Works the town built" with no minus and no row; "First year" beside a year that exists
 - [ ] D11 "pays back in about — seasons"
@@ -66,14 +66,14 @@ Checked on 2026-12-25 in the Unity Editor by scripted touch, on the test towns i
 - [ ] D15 "in the Town & City phase", shown in a Town
 - [ ] D16 "Sweet shop at on your acre"; "from tuition centre's cash"
 - [ ] D17 Missing separators: "Nobody works it Naming them buys", "150 mason-days 2,000 kg of steel too."
-- [ ] D18 The police station's card asks "The police station?"
+- [x] D18 The police station's card asks "The police station?"
 - [ ] D19 The hardware store's start card has no "Ready in N days"
 - [ ] D20 The bell lists *Urgent* lines under *Decide* and *Note* lines
 
 ## E. To ask about
 
 - [ ] E1 Dairy farm: buffaloes cost more and earn less than cows at every size, so they are never the right choice. **Owner**
-- [ ] E2 Collection post: "400 people · 554 in town" beside "Every household feels the town is clean": read the rule before calling it a fault
+- [x] E2 Collection post: "400 people · 554 in town" beside "Every household feels the town is clean": read the rule before calling it a fault
 
 ## Not faults
 
