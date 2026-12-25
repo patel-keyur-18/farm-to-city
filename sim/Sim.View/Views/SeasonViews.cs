@@ -95,7 +95,7 @@ namespace Sim.View.Views
             // The season's entries: income and costs by account (a hand's wage by its reference), and the rest of each cash move.
             var income = new long[Accounts.All.Length];
             var wages = new SortedDictionary<long, long>();
-            long labourers = 0, operators = 0;
+            long labourers = 0, operators = 0, homeCrops = 0;
             var moved = new Dictionary<string, long>();
             foreach (JournalEntry e in sim.State.Ledger.Entries)
             {
@@ -109,6 +109,7 @@ namespace Sim.View.Views
                     if (g == AccountGroup.Income || g == AccountGroup.Expenses)
                     {
                         income[System.Array.IndexOf(Accounts.All, p.Account)] -= p.Amount;
+                        if (e.DescriptionKey == "ledger.homeUse" && (p.Account == Account.CropSales || p.Account == Account.FruitSales)) homeCrops -= p.Amount; // the milk drunk at home is in Milk
                         if (p.Account != Account.HiredLabour) continue;
                         if (e.Reference != null && e.Reference.StartsWith("hand:", System.StringComparison.Ordinal))
                         {
@@ -124,7 +125,7 @@ namespace Sim.View.Views
             }
             long Of(Account a) { return income[System.Array.IndexOf(Accounts.All, a)]; }
 
-            Earned(ctx, vm, last ? f.Sales.Last : f.Sales.This, Of, last ? report.HomeUse : sim.State.Farm.Founder.HomeUseSeason,
+            Earned(ctx, vm, last ? f.Sales.Last : f.Sales.This, Of, homeCrops,
                 last ? report.GardenHomeUse : sim.State.Farm.Founder.GardenHomeUseSeason);
             Spent(ctx, vm, Of, wages, labourers, operators);
             foreach (Account a in FarmAccounts) vm.FarmProfit += Of(a);

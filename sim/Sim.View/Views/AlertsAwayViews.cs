@@ -664,6 +664,7 @@ namespace Sim.View.Views
             var pupils = new List<string>();
             var graduates = new List<string>();
             int adults = 0;
+            var unanswered = new List<LeaseRenewed>();
             bool eventLines = false;
             foreach (SimEvent e in events)
             {
@@ -771,6 +772,9 @@ namespace Sim.View.Views
                     case LeaseRenewed lr:
                     {
                         Sim.Core.People.Household lh = sim.State.Citizens.Household(lr.HouseholdId);
+                        Sim.Core.Land.Building home = lh == null ? null : sim.State.Land.Buildings.Find(q => q.Id == lh.HomeId);
+                        if (home != null && home.Owner != 0) break; // a builder's or a resident's home: not your lease, nothing was asked of you
+                        if (!lr.Answered) { unanswered.Add(lr); break; } // told together below
                         rows.Add(Row(s.Get("away.town"), s.Get(lr.NewRent == lr.OldRent ? "away.leaseSame" : "away.leaseRenewed", "family", lh == null ? s.Get("away.aFamily") : TownWords.Household(ctx, lh),
                             "old", ctx.Fmt.Coins(lr.OldRent), "new", ctx.Fmt.Coins(lr.NewRent), "how", s.Get(lr.Answered ? "away.leaseAnswered" : "away.leaseDefault")), "family_house"));
                         break;
@@ -785,6 +789,13 @@ namespace Sim.View.Views
                             : s.Get("town.family", "name", PeopleWords.Name(ctx, l.Name))), "family_house"));
                         break;
                 }
+            }
+            // Leases you didn't answer take the market rise by themselves: one line, however many (Sprint 51, A7).
+            if (unanswered.Count > 0)
+            {
+                long was = 0, is_ = 0;
+                foreach (LeaseRenewed lr in unanswered) { was += lr.OldRent; is_ += lr.NewRent; }
+                rows.Add(Row(s.Get("away.town"), s.Plural("away.leasesDefault", unanswered.Count, "old", ctx.Fmt.Coins(was), "new", ctx.Fmt.Coins(is_)), "family_house"));
             }
             // Spec 018 §5: who learned to read, one line for the pupils and one for the adult class.
             if (pupils.Count == 1) rows.Add(Row(s.Get("away.town"), s.Get("away.literatePupil", "name", pupils[0]), "school"));

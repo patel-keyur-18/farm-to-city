@@ -82,9 +82,15 @@ namespace Sim.View.Tests
                 Assert.That(vm.Lines.Any(l => l.Banner && l.Label.StartsWith("Harbans Lal holds the chair. Taxes, policies and the budget are the chair's until the next poll")), Is.True, vm.Title);
                 Words(ctx, vm);
             }
-            ActionVm set = TaxSheet.Build(ctx).Lines.First(l => l.Amount != null).Amount.Set(1);
-            Assert.That(set.Enabled, Is.False);
-            Assert.That(set.DisabledReason, Is.EqualTo("Not yours while Harbans Lal holds the chair."));
+            // Sprint 51, A6: no slider that moves and sets nothing: the rate, what it raises and a greyed button with the reason.
+            foreach (string tax in new[] { "House tax", "Business tax", "Market fee" })
+            {
+                LineVm line = TaxSheet.Build(ctx).Lines.Single(l => l.Label == tax);
+                Assert.That(line.Amount, Is.Null, tax);
+                Assert.That(line.Value, Does.Contain("%"), tax);
+                Assert.That(line.Action.Enabled, Is.False);
+                Assert.That(line.Action.DisabledReason, Is.EqualTo("Not yours while Harbans Lal holds the chair."));
+            }
         }
 
         // Screen 5 and 6: the junction's ways to pay and the pay-the-share card.

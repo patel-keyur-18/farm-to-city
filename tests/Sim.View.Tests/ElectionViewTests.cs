@@ -134,6 +134,7 @@ namespace Sim.View.Tests
                 Assert.That(vm.Lines.Any(l => l.Banner && l.Label.StartsWith("It is poll day.")), Is.True, vm.Title);
                 Words(ctx, vm);
             }
+            Assert.That(TaxSheet.Build(ctx).Lines.Single(l => l.Label == "House tax").Action.DisabledReason, Is.EqualTo("Not during the code of conduct: the poll is at the close."), "Sprint 51, A6");
             SheetVm junction = FieldSheets.ForTile(ctx, HighwayRules.Def(sim).Tile);
             var buttons = junction.Lines.Where(l => l.Action != null && (l.Action.Id == "commission" || l.Action.Id.StartsWith("loan:") || l.Action.Id.StartsWith("bond:"))).Select(l => l.Action).ToList();
             Assert.That(buttons, Is.Not.Empty);
