@@ -37,7 +37,7 @@ So every "computed MB" since ADR 0184 assumed a compression that did not happen,
 1. **Phase 4A's device testing is closed.** Every device-only row of `s40` and `s42` to `s50` carries its result.
 2. **The Release build and the playtest go ahead.** Even the worst case ran at 60 fps and iOS did not close the app.
 3. **No new picture is added** until the memory is dealt with (ADR 0230 §3).
-4. **The fix comes first, in Sprint 52, before any 4B art:** make the pictures really compress, keeping the mipmaps (without them the map shimmers when zoomed out). How is worked out there: sides padded to powers of two, or pictures packed on shared sheets. Every kind of picture is looked at again in the Editor and the frame time and memory are read again on the phone. A test then fails on any picture that is not ASTC.
+4. **The fix comes first, in Sprint 52, before any 4B art:** make the pictures really compress, keeping the mipmaps (without them the map shimmers when zoomed out). It is US-340, Sprint 52's first story (F21.4), and 4B's plan check follows it. Unity's own `EditorUtility.CompressTexture` compresses a picture at its own size with its mipmaps, to exactly a quarter (tried in memory on three pictures), so nothing is rendered again, padded or resized: about 343 MB in all, from 1,344. Pictures packed on shared sheets are the fallback. Every kind of picture is looked at again in the Editor and the frame time and memory are read again on the phone. The iOS build then stops on any picture that is not ASTC.
 5. **The release rule and the levers** (ADR 0226 §8, ADR 0198 §2) are not chosen now. They come back only if the new reading is still under 150 MB.
 
 ## Consequences

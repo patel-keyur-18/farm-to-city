@@ -4,7 +4,7 @@
 >
 > **Notes:** Story points show relative size only; the real capacity limit is the owner's review and device-testing time. Phase 1 features start in Phase 0 sprints as soon as their spec is approved, because most don't need Unity. Phase 0's exit gate is still checked at the end of Sprint 3. Corrections from the pre-implementation audit are recorded in ADR 0027.
 >
-> **From Phase 4 (ADR 0226 §2):** 1-week sprints, at most 2 specs a sprint, each approved a sprint before its code. Phase 4 runs in two halves: 4A (the Town, Sprints 39–54, ending with the Town gate) and 4B (the City, planned in its first sprint).
+> **From Phase 4 (ADR 0226 §2):** 1-week sprints, at most 2 specs a sprint, each approved a sprint before its code. Phase 4 runs in two halves: 4A (the Town, Sprints 39–51; its gate is decided after the playtest that runs beside 4B, ADR 0314) and 4B (the City, from Sprint 52: the picture compression first, then its plan, ADR 0319).
 
 ## Overview
 
@@ -52,6 +52,7 @@
 | S49 | 17–23 Feb 2027 | 4A | Who works the plough and the tractor (US-326); the yard sheet and polish (US-327); the tailor and the carpenter (US-329, Could); recycling (US-330, Could). | 16 | — | No (moved to S50) |
 | S50 | 24 Feb – 2 Mar 2027 | 4A | The 4A exploit checks and balance (US-331); the Town playtest town and the Release build (US-332); the Coulds (cut, ADR 0308): tractor hire and own cold store (US-333), sharecropping and breed improvement (US-334), pensions and strikes (US-335). | 8 | — | Yes: Release (the playtest) |
 | S51 | from 2026-12-25 | 4A | Every Phase 4 checklist row in the Editor, fixes, then the Development and Release builds (ADR 0314). The 4-week Town playtest (US-336, US-337) runs beside 4B with no sprint number. | — | — | Yes: Development, then Release |
+| S52 | after Sprint 51 | 4B | Every picture compressed on the phone (US-340), first; then Phase 4B's plan check from the new memory reading (ADR 0319). | 3 | — | Yes: Development |
 
 ## Sprint 0 · 19–25 Oct 2026 · Phase 0
 
@@ -1737,3 +1738,24 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - [ ] T4 The Release build: made 2026-12-25 (`61d103ee`, 0 errors); the owner installs it and runs the smoke list
 
 **The Town playtest** (US-336, US-337) runs beside Phase 4B with no sprint number; its findings are ad hoc work (ADR 0314). Sprint 52 onwards is Phase 4B.
+
+
+## Sprint 52 · Phase 4 · Town & City (4B: picture compression, then the plan)
+
+- **Status:** Planned (starts on the owner's word, after PR #67 is merged)
+- **Branch:** `sprint/52-picture-compression-and-4b-plan`, from `main`
+- **Goal:** Every picture really compressed on the phone, read on the phone; then Phase 4B planned from that reading.
+- **Points:** 3 (US-340); the plan check has none
+- **Specs for the owner to review:** none for US-340 (spec 032 §3.2 already asks for ASTC 4×4; the build did not give it). 4B's first specs are named by the plan check
+- **Device build:** Yes: Development, for US-340's reading
+- **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-340 | Every picture compressed on the phone | [F21.4](features/F21.4-graphics-redesign.md) | 3 | Must | To do |
+
+**Order of work**
+
+- [ ] 1. US-340, first and alone: no new picture is added before it is done and read on the phone (ADR 0319)
+- [ ] 2. The memory reading sets 4B's art budget (it replaces ADR 0230's)
+- [ ] 3. Phase 4B's plan check with the owner, gaps one per message: the City's stories, sprints, first specs and the day the City is aimed at (ADR 0226 §1, 0269); recorded as an ADR

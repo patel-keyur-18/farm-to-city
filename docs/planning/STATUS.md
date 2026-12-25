@@ -445,10 +445,10 @@
 - **Watch:** a home-shed buffalo on bought feed pays back in 2.01 game years, at the bottom of spec 012's band (2 to 3.5).
 - **Merged:** PR #66 (`da870b14`, 2026-12-25).
 - **Device testing of Phase 4A: closed** (2026-12-25, ADR 0319). All device-only rows pass; farthest zoom main p95 4.62 ms, GPU p95 7.50 ms, 60 fps.
-- **First job of Sprint 52: make the pictures really compress** (ADR 0319). 56 MB is left with every picture loaded, under ADR 0230's 150 MB, because 604 of 706 pictures are stored as RGBA32: Unity skips ASTC for a mipmapped picture whose sides are not powers of two. No new art until it is mended and read again on the phone.
+- **First job of Phase 4B: US-340, make the pictures really compress** (Sprint 52, F21.4, ADR 0319). 56 MB is left with every picture loaded, under ADR 0230's 150 MB, because 604 of 706 pictures are stored as RGBA32: Unity skips ASTC for a mipmapped picture whose sides are not powers of two. No new art until it is mended and read again on the phone.
 - **The Release build is made** (2026-12-25, commit `61d103ee`, `Builds/iOS`): 0 errors, no developer panel, content the repository's; it also compiles in Xcode (unsigned). The first try failed on a developer-only line in `GameRoot.EnterTown`, broken since Sprint 29; mended.
 - **With the owner:** install the Release build and its smoke list (`s50-town-playtest.md`), the playtest town written again on the day of import (`playtest-save 3 … town`); PR #67 to merge.
-- **Next:** Sprint 52, Phase 4B's first sprint (planning).
+- **Next:** Sprint 52, Phase 4B's first sprint (`sprints.md`): US-340 first, read on the phone, then 4B's plan check. Starts on the owner's word.
 
 
 **Sprint 50 is done (2026-12-25; the pull request is open), branch `sprint/50-exploits-playtest-release`.** US-331 (exploit checks and balance) and US-332 (the playtest town) are done except the owner's builds; US-333 to US-335 are cut (ADR 0308). Decisions: ADRs 0308 to 0313 (the borrowing fix; Township pace day 125; a betterment charge; petitions and the vote; longer civic and tower reaches; the balance and review). The independent review's 8 important and 15 minor findings are fixed or flagged (ADR 0313). Every part of the 200-seed set passed on GitHub (`balance.yml`, ADR 0307); the 20% rule passes at year 8, and year 12 (1.299, as on `main`) is a known gap for the City half.
