@@ -337,7 +337,7 @@ namespace Sim.Core.Tests
 
         private static void ManagedMeasure(SimConfig config, int[] styles = null)
         {
-            int seeds = int.TryParse(System.Environment.GetEnvironmentVariable("FTC_SEEDS"), out int n) ? n : 12;
+            int seeds = int.TryParse(System.Environment.GetEnvironmentVariable("FTC_SEEDS"), out int n) ? n : 48; // 12 until Sprint 51: a median of 12 moves by about 5%, as much as the manager is worth (3 to 5% over 200 seeds)
             var types = new System.Collections.Concurrent.ConcurrentDictionary<string, System.Collections.Concurrent.ConcurrentBag<double>>();
             (double Worth, double Profit) Median(int? style)
             {
