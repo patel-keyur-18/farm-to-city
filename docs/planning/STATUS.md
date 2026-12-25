@@ -445,8 +445,8 @@
 - **Watch:** a home-shed buffalo on bought feed pays back in 2.01 game years, at the bottom of spec 012's band (2 to 3.5).
 - **Merged:** PR #66 (`da870b14`, 2026-12-25).
 - **Device testing of Phase 4A: closed** (2026-12-25, ADR 0319). All device-only rows pass; farthest zoom main p95 4.62 ms, GPU p95 7.50 ms, 60 fps.
-- **Open question for Sprint 52's plan check:** 56 MB left with every picture loaded, under ADR 0230's 150 MB, so **no new art** until the owner picks A (the release rule, recommended) or B (softer ground).
-- **The Release build is made** (2026-12-25, commit `61d103ee`, `Builds/iOS`): 0 errors, no developer panel, content the repository's. The first try failed on a developer-only line in `GameRoot.EnterTown`, broken since Sprint 29; mended.
+- **First job of Sprint 52: make the pictures really compress** (ADR 0319). 56 MB is left with every picture loaded, under ADR 0230's 150 MB, because 604 of 706 pictures are stored as RGBA32: Unity skips ASTC for a mipmapped picture whose sides are not powers of two. No new art until it is mended and read again on the phone.
+- **The Release build is made** (2026-12-25, commit `61d103ee`, `Builds/iOS`): 0 errors, no developer panel, content the repository's; it also compiles in Xcode (unsigned). The first try failed on a developer-only line in `GameRoot.EnterTown`, broken since Sprint 29; mended.
 - **With the owner:** install the Release build and its smoke list (`s50-town-playtest.md`), the playtest town written again on the day of import (`playtest-save 3 … town`); PR #67 to merge.
 - **Next:** Sprint 52, Phase 4B's first sprint (planning).
 
