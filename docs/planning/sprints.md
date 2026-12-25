@@ -1744,7 +1744,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 Asked for by the owner on 2026-12-25: as a player he finds the Township confusing (festivals, the treasury, the businesses). Branch `fix/phase-3-editor-check`, stacked on PR #67. No story points.
 
-- [ ] **Part 1, check:** every row of the Phase 3 checklists (`s20` to `s26`, `s28`) by scripted touch, a pass or a fail; the average-player test on every Township screen, card, alert, toast and *Why?* and on every business kind up to the Township. Findings in `docs/test-checklists/phase-3-editor-check-findings.md`. Nothing fixed while checking.
+- [x] **Part 1, check (2026-12-25, 100 findings):** every row of the Phase 3 checklists (`s20` to `s26`, `s28`) by scripted touch, a pass or a fail; the average-player test on every Township screen, card, alert, toast and *Why?* and on every business kind up to the Township. Findings in `docs/test-checklists/phase-3-editor-check-findings.md`. Nothing fixed while checking.
 - [ ] **The owner's review** of the findings.
 - [ ] **Part 2, fix:** every finding at its cause, tests first, seen right in the Editor again; rule and screen-design changes to the owner first, one at a time.
 - [ ] The Release-only compile, the independent review, the pull request.
