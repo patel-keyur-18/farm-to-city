@@ -426,6 +426,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0311 | The first election is winnable by an average player (the community hall built and staffed: 0 of 24 lost); the screens now say what a petition left unanswered costs and whether a building would reach the families asking |
 | 0312 | The watchman reaches 1,000 m (was 700), the playground 1,000 m (600) and the water tower 1,500 m (400), so each building can answer its petition (amends specs 023, 025 and ADR 0125) |
 | 0313 | Sprint 50 balance and review: ADR 0016's 20% rule judged at year 8 (1.179); year 12 (1.299, the same on main) a known gap for the City half; a favour-myself chair need only lose at least as many polls (amends ADR 0226 A7, spec 041 AC-13); your own land-use fee and betterment charge are filed like gifts, never the town's income; a building need answer its petition in 9 towns in 10 |
+| 0314 | Sprint 51 is the Editor check of every Phase 4 checklist, the fixes and the builds; the 4-week Town playtest runs beside Phase 4B with no sprint number, findings ad hoc; Sprint 52 onwards is 4B, code included (amends 0226 §15) |
 
 ## Current status
 

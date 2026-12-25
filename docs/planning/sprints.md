@@ -51,7 +51,7 @@
 | S48 | 10–16 Feb 2027 | 4A | The holding (US-321); scholarships (US-322); the founder's bungalow (US-323); shop-houses (US-324); farmland that pays (US-325). | 26 | — | Yes |
 | S49 | 17–23 Feb 2027 | 4A | Who works the plough and the tractor (US-326); the yard sheet and polish (US-327); the tailor and the carpenter (US-329, Could); recycling (US-330, Could). | 16 | — | No (moved to S50) |
 | S50 | 24 Feb – 2 Mar 2027 | 4A | The 4A exploit checks and balance (US-331); the Town playtest town and the Release build (US-332); the Coulds (cut, ADR 0308): tractor hire and own cold store (US-333), sharecropping and breed improvement (US-334), pensions and strikes (US-335). | 8 | — | Yes: Release (the playtest) |
-| S51–S54 | 3–30 Mar 2027 (4 weeks) | 4A | The Town playtest from a town at about day 228, tuning and the Town gate decision (US-336, US-337). | 6 + fixes | 4B's, if the gate allows | Fixes only |
+| S51 | from 2026-12-25 | 4A | Every Phase 4 checklist row in the Editor, fixes, then the Development and Release builds (ADR 0314). The 4-week Town playtest (US-336, US-337) runs beside 4B with no sprint number. | — | — | Yes: Development, then Release |
 
 ## Sprint 0 · 19–25 Oct 2026 · Phase 0
 
@@ -1719,27 +1719,21 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
 
 
-## Sprint 51–54 · 3–30 Mar 2027 (4 weeks) · Phase 4 · Town & City (4A: the Town playtest and gate (4 weeks, ADR 0226 §15))
+## Sprint 51 · Phase 4 · Town & City (4A: the checks and the builds, ADR 0314)
 
-- **Status:** To do
-- **Branch:** `sprint/51-…`, made fresh from `main` after the previous sprint's pull request is merged
-- **Goal:** The Town playtest from a town at about day 228, tuning and the Town gate decision (US-336, US-337).
-- **Points:** 6 + fixes
-- **Specs for the owner to review:** 4B's, if the gate allows
-- **Device build:** Fixes only
+- **Status:** In progress (started 2026-12-25)
+- **Branch:** `sprint/51-editor-checks-and-builds`, from `main` after PR #65
+- **Goal:** Every Phase 4 checklist row passed in the Editor, the owner's device-only rows, then the Release build.
+- **Points:** — (closes US-332.T4)
+- **Specs for the owner to review:** —
+- **Device build:** Yes: Development, then Release (the owner)
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
 
-| Story | Title | Feature | Points | Priority | Status |
-| --- | --- | --- | --- | --- | --- |
-| US-336 | The Town playtest | [F10.4](features/F10.4-town-playtest-and-gate.md) | 3 | Must | To do |
-| US-337 | Tune and the Town gate decision | [F10.4](features/F10.4-town-playtest-and-gate.md) | 3 | Must | To do |
+**Tasks**
 
-**Sprint end checklist**
+- [ ] T1 Every row of s40 and s42 to s50 checked in the Editor by scripted touch, pass or fail, with its evidence
+- [ ] T2 Every failure fixed and checked again (rule or design changes to the owner first)
+- [ ] T3 The Development build and the device-only rows (the owner)
+- [ ] T4 The Release build (the owner)
 
-- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
-- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
-- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
-- [ ] Test checklist with device-only rows marked (when there is a build)
-- [ ] `STATUS.md`, feature files and this file updated
-- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
-
+**The Town playtest** (US-336, US-337) runs beside Phase 4B with no sprint number; its findings are ad hoc work (ADR 0314). Sprint 52 onwards is Phase 4B.
