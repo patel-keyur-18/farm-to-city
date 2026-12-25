@@ -51,12 +51,11 @@ namespace Game.Presentation
             _mileToast.Add(more);
             _mileToast.RegisterCallback<ClickEvent>(_ => OnMilestoneToastTap());
             var row = new VisualElement { pickingMode = PickingMode.Ignore, name = "MilestoneToastRow" };
-            row.style.position = Position.Absolute;
-            row.style.left = 0; row.style.right = 0; row.style.bottom = 40;
+            row.style.marginTop = 10;
             row.style.alignItems = Align.Center;
             row.Add(_mileToast);
             _mileToast.style.display = DisplayStyle.None;
-            _safeRoot.Add(row);
+            ToastStack().Add(row);
         }
 
         /// <summary>After each batch of events: the milestones reached in it join the toast that waits.</summary>

@@ -16,6 +16,23 @@ namespace Sim.View.Views
     public static class ScholarSheet
     {
         public const string Kind = "Scholarships", SubjectKind = "Study", BackKind = "ScholarBack";
+        /// <summary>A returned scholar waiting for this very post, shown on the hiring board though no word was sent (Sprint 51, B8); once word is out they are among the applicants.</summary>
+        internal static void Waiting(ViewContext ctx, SheetVm vm, long place, System.Collections.Generic.IReadOnlyList<Applicant> applicants)
+        {
+            Simulation sim = ctx.Sim;
+            if (place == 0 || sim.State.Citizens == null) return;
+            foreach (var x in sim.State.Citizens.Scholars)
+            {
+                Citizen c = x.StudyLeft > 0 ? null : sim.State.Citizens.Citizen(x.CitizenId);
+                if (c == null || c.Job != CitizenJob.None || ScholarshipRules.PostBusiness(sim, x.Subject)?.Id != place) continue;
+                bool listed = false;
+                foreach (Applicant a in applicants) listed |= a.CitizenId == x.CitizenId;
+                if (!listed)
+                    vm.Lines.Add(new LineVm(ctx.Strings.Get("scholar.waiting", "name", PeopleWords.Name(ctx, c.Name)), null, Why, x.CitizenId)
+                        { Icon = c.Female ? "person_hand_f" : "person_hand_m", Action = ActionVm.Open("give:" + x.CitizenId, ctx.Strings.Get("scholar.giveShort"), new SheetRequest(BackKind, x.CitizenId)) });
+            }
+        }
+
         public const string Why = "scholar", MarksWhy = "scholarMarks", SubjectWhy = "scholarSubject", PostWhy = "scholarPost";
 
         private static ScholarshipDef Def(ViewContext ctx) { return ScholarshipRules.Def(ctx.Sim); }

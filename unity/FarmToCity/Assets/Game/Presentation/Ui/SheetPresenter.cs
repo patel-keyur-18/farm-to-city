@@ -289,18 +289,20 @@ namespace Game.Presentation.Ui
                 sub.style.whiteSpace = WhiteSpace.Normal;
                 body.Add(sub);
             }
+            bool tight = vm.Rows.Count > 5 && (vm.Note ?? "").Length + (vm.Warning ?? "").Length > 120; // a build's card: its rows sit closer so its note shows whole (Sprint 51, C3)
             foreach (ConfirmRowVm row in vm.Rows)
             {
                 var r = new VisualElement { pickingMode = PickingMode.Ignore };
                 r.style.flexDirection = FlexDirection.Row;
                 r.style.justifyContent = Justify.SpaceBetween;
-                r.style.paddingTop = 8; r.style.paddingBottom = 8;
+                r.style.paddingTop = tight ? 1 : 8; r.style.paddingBottom = tight ? 1 : 8;
                 r.style.borderBottomWidth = 2; r.style.borderBottomColor = UiKit.CreamDark;
                 if (row.Total) { r.style.backgroundColor = UiKit.CreamDark; UiKit.Radius(r, 14); UiKit.Padding(r, 8, 14); r.style.marginTop = 8; r.style.borderBottomWidth = 0; }
-                Label l = UiKit.Text(row.Label, row.Total ? 36 : 32, UiKit.Ink, row.Total ? UiKit.Heading : UiKit.Body);
+                Label l = UiKit.Text(row.Label, row.Total ? 36 : tight ? 28 : 32, UiKit.Ink, row.Total ? UiKit.Heading : UiKit.Body);
                 l.style.whiteSpace = WhiteSpace.Normal; l.style.flexShrink = 1;
-                Label v = UiKit.Text(row.Value, row.Total ? 38 : 34, UiKit.Ink, UiKit.Heading);
-                v.style.whiteSpace = WhiteSpace.NoWrap; v.style.marginLeft = 20;
+                Label v = UiKit.Text(row.Value, row.Total ? 38 : tight ? 30 : 34, UiKit.Ink, UiKit.Heading);
+                v.style.marginLeft = 20;
+                Share(l, v);
                 r.Add(l); r.Add(v);
                 body.Add(r);
             }
@@ -309,7 +311,7 @@ namespace Game.Presentation.Ui
                 var good = new VisualElement { pickingMode = PickingMode.Ignore };
                 good.style.backgroundColor = UiKit.C("reassureBg");
                 UiKit.Radius(good, 18); UiKit.Padding(good, 8, 18); good.style.marginTop = 14;
-                Label g = UiKit.Text(vm.Note, 30, UiKit.C("goodInk"), UiKit.Heading);
+                Label g = UiKit.Text(vm.Note, tight ? 26 : 30, UiKit.C("goodInk"), UiKit.Heading);
                 g.style.whiteSpace = WhiteSpace.Normal; g.style.unityTextAlign = TextAnchor.MiddleCenter;
                 good.Add(g);
                 body.Add(good);
@@ -319,7 +321,7 @@ namespace Game.Presentation.Ui
                 var warn = new VisualElement { pickingMode = PickingMode.Ignore };
                 warn.style.backgroundColor = UiKit.C(vm.Reassure ? "reassureBg" : "warnBg");
                 UiKit.Radius(warn, 18); UiKit.Padding(warn, 8, 18); warn.style.marginTop = 14;
-                Label w = UiKit.Text(vm.Warning, 30, vm.Reassure ? UiKit.C("goodInk") : UiKit.Warn, UiKit.Heading);
+                Label w = UiKit.Text(vm.Warning, tight ? 26 : 30, vm.Reassure ? UiKit.C("goodInk") : UiKit.Warn, UiKit.Heading);
                 w.style.whiteSpace = WhiteSpace.Normal; w.style.unityTextAlign = TextAnchor.MiddleCenter;
                 warn.Add(w);
                 body.Add(warn);
@@ -765,9 +767,23 @@ namespace Game.Presentation.Ui
         /// A boxed line across the sheet (spec 021 §7): green for "Town money: not yours", amber with a warning tone. With a note, an action and a
         /// ? it is the budget window's strip: its state, what it means, and Accept.
         /// </summary>
+        /// <summary>
+        /// A label and its value on one row: the shorter of the two keeps its width and the longer one wraps. Before, a long value squeezed "What adds to it" to a letter
+        /// a line and broke "Afterwards" in two (Sprint 51, C2).
+        /// </summary>
+        private static void Share(Label label, Label value)
+        {
+            bool longValue = value.text.Length > 28 && value.text.Length > label.text.Length;
+            label.style.whiteSpace = WhiteSpace.Normal;
+            label.style.flexShrink = longValue && label.text.Length <= 28 ? 0 : 1;
+            value.style.whiteSpace = longValue ? WhiteSpace.Normal : WhiteSpace.NoWrap;
+            value.style.flexShrink = longValue ? 1 : 0;
+            value.style.unityTextAlign = TextAnchor.MiddleRight;
+        }
+
         private VisualElement BannerRow(LineVm line)
         {
-            bool warn = line.NoteTone == Tone.Warn && line.Note == null;
+            bool warn = line.NoteTone == Tone.Warn;
             var box = new VisualElement { pickingMode = PickingMode.Ignore };
             box.style.backgroundColor = UiKit.C(warn ? "bannerWarnBg" : line.Dim ? "bannerDimBg" : "reassureBg");
             UiKit.Border(box, 4, warn ? UiKit.Saffron : UiKit.C(line.Dim ? "bannerDimEdge" : "goodEdge"));
@@ -783,7 +799,7 @@ namespace Game.Presentation.Ui
             box.style.alignItems = Align.Center;
             var text = new VisualElement { pickingMode = PickingMode.Ignore };
             text.style.flexGrow = 1; text.style.flexShrink = 1;
-            text.Add(UiKit.Text(line.Label, 32, UiKit.Ink, UiKit.BodyBold));
+            text.Add(UiKit.Text(line.Label, 32, warn ? UiKit.Warn : UiKit.Ink, UiKit.BodyBold));
             Label note = UiKit.Text(line.Note ?? "", 28, UiKit.Wood, UiKit.Body);
             note.style.whiteSpace = WhiteSpace.Normal;
             text.Add(note);
@@ -1090,12 +1106,14 @@ namespace Game.Presentation.Ui
             legend.style.flexGrow = 1;
             legend.style.flexDirection = FlexDirection.Row;
             legend.style.flexWrap = Wrap.Wrap;
+            bool one = false; // crore figures don't fit two to a line: one ran into the next slice's colour (Sprint 51, C5)
+            foreach (PieSliceVm sl in slices) one |= sl.Label.Length + sl.Value.Length > 27;
             foreach (PieSliceVm sl in slices)
             {
                 var item = new VisualElement { pickingMode = PickingMode.Ignore };
                 item.style.flexDirection = FlexDirection.Row;
                 item.style.alignItems = Align.Center;
-                item.style.width = Length.Percent(50);
+                item.style.width = Length.Percent(one ? 100 : 50);
                 item.style.marginBottom = 6;
                 var dot = new VisualElement { pickingMode = PickingMode.Ignore };
                 dot.style.width = 28; dot.style.height = 28; dot.style.marginRight = 12; dot.style.flexShrink = 0;
@@ -1300,19 +1318,19 @@ namespace Game.Presentation.Ui
             {
                 Label name = UiKit.Text(line.Label, 31, UiKit.Ink, UiKit.Body);
                 bool noValue = string.IsNullOrEmpty(line.Value);
-                if (line.Label.Length > 28)
+                if (line.Label.Length >= 28)
                 {
                     // A long plain line (Savings: "Interest is Other money, not farm profit…") takes the width left after its value and the ? chip:
                     // at its full text width it pushed the ? off the sheet's edge, out of reach.
                     name.style.flexBasis = 0; name.style.flexGrow = 1; name.style.flexShrink = 1; name.style.minWidth = 0;
                 }
                 VisualElement nameBox = WithIcon(line.Icon, 56, name);
-                if (nameBox != name) { nameBox.style.minWidth = 0; if (line.Label.Length > 28) nameBox.style.flexGrow = 1; }
+                if (nameBox != name) { nameBox.style.minWidth = 0; if (line.Label.Length >= 28) nameBox.style.flexGrow = 1; }
                 row.Add(nameBox);
                 Label v = UiKit.Text(line.Value, 33, UiKit.Ink, UiKit.Heading);
                 v.style.unityTextAlign = TextAnchor.MiddleRight;
                 v.style.flexShrink = 1;
-                v.style.flexGrow = noValue && line.Label.Length > 28 ? 0 : 1; // right-aligned against the ? chip, not floating mid-row
+                v.style.flexGrow = noValue && line.Label.Length >= 28 ? 0 : 1; // right-aligned against the ? chip, not floating mid-row
                 v.style.marginLeft = noValue ? 0 : 24;
                 if (line.Stars.HasValue)
                 {
@@ -1355,7 +1373,7 @@ namespace Game.Presentation.Ui
                 starLine.style.alignItems = Align.Center;
                 starLine.Add(Stars(line.Stars.Value));
                 Label value = UiKit.Text(line.Value, 30, UiKit.Wood, UiKit.Body);
-                value.style.flexShrink = 1;
+                value.style.flexShrink = 1; value.style.flexBasis = 0; value.style.flexGrow = 1; value.style.whiteSpace = WhiteSpace.Normal; // at Large text it wraps beside the stars
                 starLine.Add(value);
                 text.Add(starLine);
             }
@@ -1587,6 +1605,7 @@ namespace Game.Presentation.Ui
                     bool more = r.Value.EndsWith("more") || r.Value.StartsWith("+");
                     Label v = UiKit.Text(r.Value, 34, less ? UiKit.Warn : more ? UiKit.GreenDark : UiKit.Ink, UiKit.Heading);
                     v.style.marginLeft = 20;
+                    Share(label, v);
                     row.Add(v);
                 }
                 scroll.Add(row);
@@ -1783,6 +1802,13 @@ namespace Game.Presentation.Ui
                 sheet.Add(actions);
             }
             Show(sheet, refresh);
+        }
+
+        /// <summary>How far down the open sheet is scrolled; set once the sheet is laid out.</summary>
+        public float ScrollY
+        {
+            get { return _sheet?.Q<ScrollView>(SheetScroll)?.scrollOffset.y ?? 0f; }
+            set { ScrollView scroll = _sheet?.Q<ScrollView>(SheetScroll); scroll?.schedule.Execute(() => scroll.scrollOffset = new Vector2(0, value)).ExecuteLater(50); }
         }
 
         /// <summary>Brings the section headed <paramref name="header"/> to the top of the open sheet, once it is laid out.</summary>

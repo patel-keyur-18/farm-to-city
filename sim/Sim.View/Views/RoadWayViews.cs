@@ -152,7 +152,7 @@ namespace Sim.View.Views
             if (can == RejectReason.NotWorn) go = new ActionVm(go.Id, go.Label, null, ActionKind.Secondary, false, s.Get("roadway.repairNot"), null);
             else if (can == RejectReason.RoadBusy) go = new ActionVm(go.Id, go.Label, null, ActionKind.Secondary, false, s.Get("roadway.repairBusy"), null);
             else if (cash < cost) go = new ActionVm(go.Id, go.Label, go.Detail, go.Kind, false, s.Get("civic.poorReason", "cash", ctx.Fmt.Coins(cash), "cost", ctx.Fmt.Coins(cost)), null);
-            var line = new LineVm(s.Get("roadway.repairTitle"), can == RejectReason.None ? s.Get("roadway.repairDetail", "cost", ctx.Fmt.Coins(cost), "hours", ctx.Fmt.Integer(RoadWayRules.Def(sim).RepairHours), "seasons", ctx.Fmt.Integer(RoadWayRules.Def(sim).RenewalSeasons)) : s.Get(can == RejectReason.RoadBusy ? "roadway.repairBusy" : "roadway.repairNot"));
+            var line = new LineVm(s.Get("roadway.repairTitle"), can == RejectReason.None ? s.Get("roadway.repairDetail", "cost", ctx.Fmt.Coins(cost), "hours", ctx.Fmt.Integer(RoadWayRules.Def(sim).RepairHours), "seasons", ctx.Fmt.Integer(RoadWayRules.Def(sim).RenewalSeasons)) : can == RejectReason.RoadBusy ? null : s.Get("roadway.repairGood"));
             line.Action = go;
             vm.Lines.Add(line);
             if (can == RejectReason.None && cash < cost) vm.Actions.Add(ActionVm.Open("give", s.Get("clinic.give"), new SheetRequest(TreasurySheet.GiveKind, 0), s.Get("treasury.giveDetail")));

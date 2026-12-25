@@ -208,7 +208,7 @@ namespace Sim.View.Views
                 vm.Warning = emitter.IsKiln || string.IsNullOrEmpty(vm.Warning) ? smoke : smoke + " " + vm.Warning;
             }
             // When a hotel, clinic or dairy farm opens (Previews 47 to 49).
-            if (c is FoundBusiness opening && sim.Config.Game.Businesses.IndexOfType(opening.TypeId) is int oi && oi >= 0 && sim.Config.Game.Businesses.Types[oi] is BusinessTypeDef ot && (ot.IsHotel || ot.IsClinic || ot.IsDairyFarm))
+            if (c is FoundBusiness opening && sim.Config.Game.Businesses.IndexOfType(opening.TypeId) is int oi && oi >= 0 && sim.Config.Game.Businesses.Types[oi] is BusinessTypeDef ot && (ot.IsHardware || ot.IsHotel || ot.IsClinic || ot.IsDairyFarm))
             {
                 vm.Warning = s.Plural("confirm.readyDays", ot.BuildHours / 24) + (opening.Animal >= 0 ? " " + s.Get("dairyFarm.comes." + sim.Config.Game.Livestock.Animals[opening.Animal].Id) : "");
                 vm.Reassure = true;

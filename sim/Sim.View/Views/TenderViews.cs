@@ -129,7 +129,7 @@ namespace Sim.View.Views
             int at = System.Array.IndexOf(o.Percents, c.Tender);
             long price = at >= 0 ? o.Prices[at] : o.Estimate;
             int work = ConflictRules.WorkPoints(sim, c.WorkId);
-            vm.Title = s.Get("tender.cardTitle", "pct", ctx.Fmt.Integer(c.Tender), "work", DebtSheet.Work(ctx, c.WorkId));
+            vm.Title = s.Get("tender.cardTitle", "pct", ctx.Fmt.Integer(c.Tender), "work", PeopleWords.Mid(DebtSheet.Work(ctx, c.WorkId)));
             vm.Subtitle = s.Get("tender.cardSub");
             vm.Rows.Add(new ConfirmRowVm(s.Get("tender.rowEstimate"), ctx.Fmt.Coins(o.Estimate)));
             vm.Rows.Add(new ConfirmRowVm(s.Get("tender.rowBid", "pct", ctx.Fmt.Integer(c.Tender)), ctx.Fmt.Coins(price)));
@@ -153,7 +153,7 @@ namespace Sim.View.Views
         public static string Toast(ViewContext ctx, TenderDecided e)
         {
             var s = ctx.Strings;
-            string work = WorkName(ctx, e.WorkId);
+            string work = PeopleWords.Mid(WorkName(ctx, e.WorkId));
             string high = ctx.Fmt.Integer(System.Math.Max(e.Outside1, e.Outside2)), low = ctx.Fmt.Integer(System.Math.Min(e.Outside1, e.Outside2));
             return e.Won
                 ? s.Get("tender.toastWon", "work", work, "pct", ctx.Fmt.Integer(e.Percent), "price", ctx.Fmt.Coins(e.Price), "low", low, "high", high)
@@ -285,7 +285,7 @@ namespace Sim.View.Views
             if (st == null || !st.ScandalUnseen) { vm.Subtitle = s.Get("scandal.none"); return vm; }
             ElectionDef d = ElectionRules.Def(sim);
             vm.Subtitle = s.Get("scandal.sub", "season", FieldSheets.SeasonName(ctx, sim.Period));
-            vm.Lines.Add(new LineVm(s.Get("scandal.headline"), null) { Banner = true });
+            vm.Lines.Add(new LineVm(s.Get("scandal.headline"), null) { Banner = true, NoteTone = Tone.Warn });
             vm.Lines.Add(new LineVm(s.Get("scandal.body", "score", ctx.Fmt.Integer(st.ScandalScore)), null));
             TownLifeState life = TownLifeRules.State(sim);
             if (life != null && life.Read) vm.Lines.Add(new LineVm(s.Get("scandal.approval"), s.Get("scandal.approvalValue", "n", ctx.Fmt.Integer(d.ScandalApproval), "now", ctx.Fmt.Integer(life.Approval.RoundToLong())), Why, Scandals));

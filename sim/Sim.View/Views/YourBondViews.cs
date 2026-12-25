@@ -174,6 +174,7 @@ namespace Sim.View.Views
             TownDebt d = YourBondRules.Find(sim, debtId);
             var vm = new SheetVm { Icon = d == null ? "scroll" : Icon(ctx, d), Title = d == null ? s.Get("bond.title", "work", "") : s.Get("bond.title", "work", Work(ctx, d)), Subtitle = s.Get("bond.sub") };
             if (d == null) return vm;
+            if (YourBondRules.Held(sim, debtId) == 0) vm.Subtitle = s.Get("bond.subNone");
             int held = YourBondRules.Held(sim, debtId), cap = YourBondRules.MaxLots(sim, d.Borrowed);
             bool open = YourBondRules.IsOpen(d);
             Parse(arg, out string buyTok, out string sellTok);

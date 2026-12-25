@@ -147,6 +147,8 @@ namespace Sim.View.Views
         }
 
         /// <summary>The note beside the clock on the day: "Mango Mela today · the banyan square", or null.</summary>
+        internal static string TodayName(ViewContext ctx) { return Name(ctx, TownLifeRules.State(ctx.Sim).FestivalKind); }
+
         public static string TodayNote(ViewContext ctx)
         {
             Simulation sim = ctx.Sim;

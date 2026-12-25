@@ -898,13 +898,17 @@ namespace Sim.Core.Town
         }
 
         /// <summary>The business is shut by an event now: a supplier strike's pause or a fire's repair.</summary>
-        public static bool Shut(Simulation sim, Business.Business b)
+        public static bool Shut(Simulation sim, Business.Business b) { return ShutBy(sim, b) != null; }
+
+        /// <summary>The event effect that keeps the business shut now, the one that lasts longest, or null.</summary>
+        public static EventEffect ShutBy(Simulation sim, Business.Business b)
         {
             EventsState s = State(sim);
-            if (s == null || s.Effects.Count == 0) return false;
+            if (s == null || s.Effects.Count == 0) return null;
             long now = sim.State.Clock.SimTime;
-            foreach (EventEffect e in s.Effects) if (e.Kind == EventEffect.Shut && e.Until > now && (e.Code == EventEffect.ShutBusiness && e.Target == b.Id || e.Code == EventEffect.ShutBuilding && BusinessOn(sim, b, e.Target))) return true;
-            return false;
+            EventEffect by = null;
+            foreach (EventEffect e in s.Effects) if (e.Kind == EventEffect.Shut && e.Until > now && (e.Code == EventEffect.ShutBusiness && e.Target == b.Id || e.Code == EventEffect.ShutBuilding && BusinessOn(sim, b, e.Target))) if (by == null || e.Until > by.Until) by = e;
+            return by;
         }
 
         private static bool BusinessOn(Simulation sim, Business.Business b, long building)

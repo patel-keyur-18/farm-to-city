@@ -460,6 +460,19 @@ namespace Sim.Core.Town
             return GrantsToCome(sim, untied + tied) + rents + taxes + feeYours + feeShops + (HighwayRules.IsBuilt(sim) ? HighwayRules.Fee(sim) : 0) + UtilityRules.SortedWaste(sim);
         }
 
+        /// <summary>
+        /// The budget guard of every work's card: by how much a season's income would fall short of the departments' needs with <paramref name="added"/> more a season (0: it
+        /// is covered). A grant the district holds back only because the town is rich counts: it pays again once the town has spent (Sprint 51, A11).
+        /// </summary>
+        public static long ShortBy(Simulation sim, long added)
+        {
+            long needs = 0;
+            for (int d = 0; d < TreasuryState.Departments; d++) needs += Needs(sim, d);
+            long income = ExpectedIncome(sim);
+            if (TownDebtRules.GrantsWait(sim)) { GrantsNow(sim, out long untied, out long tied, out _); income += untied + tied; }
+            return Math.Max(0, needs + added - income);
+        }
+
         // ---- the close (spec 021 §3.10) ----
 
         /// <summary>The season's close begins (the founder's books run first): pitch rents paid now are for the new season.</summary>

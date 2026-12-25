@@ -305,10 +305,8 @@ namespace Sim.Core.Town
             int i = OfWork(sim, workId);
             int replaced = i == UtilityDef.Grid ? UtilityDef.Generator : i == UtilityDef.Treatment ? UtilityDef.Tower : i == UtilityDef.Sewage ? UtilityDef.Drains : -1; // its upkeep stops
             added = i < 0 ? 0 : Runs(sim, i) - (replaced >= 0 && Active(sim, replaced) ? Runs(sim, replaced) : 0);
-            long needs = 0;
-            for (int d = 0; d < TreasuryState.Departments; d++) needs += TreasuryRules.Needs(sim, d);
             long earns = i == UtilityDef.Recycling ? Market.MarketRules.Indexed(sim, Defs(sim).RecyclingIncome) : 0; // what the yard will bring in
-            shortBy = Math.Max(0, needs + added - TreasuryRules.ExpectedIncome(sim) - earns);
+            shortBy = TreasuryRules.ShortBy(sim, added - earns);
         }
 
         /// <summary>What the grid saves a season over the running generator (0 with none), and the seasons its extra cost takes to come back (0 with none).</summary>

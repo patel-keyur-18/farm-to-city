@@ -356,6 +356,7 @@ namespace Game.Presentation
                     case EventRaised er: // spec 027: a card comes up on its own unless a sheet is open; closing it keeps it on the bell
                         if (!away && !_open.HasValue) { long cardId = er.Id; _safeRoot.schedule.Execute(() => { if (!_open.HasValue) OpenSheet(new SheetRequest(EventSheet.CardKind, cardId)); }); }
                         break;
+                    case FloodStruck fs: if (!away) ShowCard(EventSheet.FloodCard(_ctx, fs), _ => { }); break; // what the water took, told as it happens
                     case DealOffered dofr: // spec 028 §3.4: an investor's, a partner's or a buyer's card comes up on its own unless a sheet is open; closing it keeps it on the bell
                         if (!away && !_open.HasValue) { long dealId = dofr.OfferId; _safeRoot.schedule.Execute(() => { if (!_open.HasValue) OpenSheet(new SheetRequest(OwnerSheet.CardKind, dealId)); }); }
                         break;
@@ -438,7 +439,7 @@ namespace Game.Presentation
         private void Push(SheetRequest request)
         {
             if (request.Kind == CodexSheet.CardKind) { ShowCodexCard((int)request.Id); return; }
-            if (_open.HasValue && _sheet.IsOpen) _back.Add(_open.Value);
+            if (_open.HasValue && _sheet.IsOpen) { _back.Add(_open.Value); _scrolls[ScrollKey(_open.Value)] = _sheet.ScrollY; }
             Display(request);
         }
 
@@ -448,7 +449,15 @@ namespace Game.Presentation
             SheetRequest r = _back[_back.Count - 1];
             _back.RemoveAt(_back.Count - 1);
             Display(r);
+            RestoreScroll(r);
         }
+
+        /// <summary>Where each sheet behind the open one was scrolled to: going back shows the row the player left from, not the top (Sprint 51, B13).</summary>
+        private readonly Dictionary<string, float> _scrolls = new Dictionary<string, float>();
+
+        private static string ScrollKey(SheetRequest r) { return r.Kind + "|" + r.Id + "|" + r.Arg; }
+
+        private void RestoreScroll(SheetRequest r) { if (_scrolls.TryGetValue(ScrollKey(r), out float y) && y > 0) _sheet.ScrollY = y; }
 
         /// <summary>The open sheet again with a new request, in place: no new place to go back to, and the scroll stays (the mandi's loads).</summary>
         private void ReplaceSheet(SheetRequest request)
@@ -464,6 +473,7 @@ namespace Game.Presentation
             if (at < 0) { OpenSheet(hub); return; }
             _back.RemoveRange(at, _back.Count - at);
             Display(hub);
+            RestoreScroll(hub);
         }
 
         private void Display(SheetRequest request)

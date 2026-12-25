@@ -206,7 +206,7 @@ namespace Game.Presentation
                 case RoadSheet.LoanKind: _sheet.Show(RoadSheet.LoanSheet(_ctx), refreshOnly); break; // spec 023 §3.3
                 case ClinicSheet.ClinicLoanKind: _sheet.Show(ClinicSheet.LoanSheet(_ctx, false), refreshOnly); break; // spec 023 §3.1
                 case ClinicSheet.QuartersLoanKind: _sheet.Show(ClinicSheet.LoanSheet(_ctx, true), refreshOnly); break;
-                case EventSheet.CardKind: _sheet.Show(EventSheet.Card(_ctx, r.Id), refreshOnly); break; // spec 027: one card, its choices and what each costs
+                case EventSheet.CardKind: ShowOrClose(EventSheet.Card(_ctx, r.Id), refreshOnly); break; // spec 027: one card, its choices and what each costs
                 case EventSheet.ListKind: _sheet.Show(EventSheet.List(_ctx), refreshOnly); break; // Menu → Events
                 case FestivalSheet.Kind: _sheet.Show(FestivalSheet.Build(_ctx, r.Arg), refreshOnly); break; // spec 026 §3.1: where, who pays, which day
                 case TownLifeSheet.PromiseKind: _sheet.Show(TownLifeSheet.Promise(_ctx, r.Id), refreshOnly); break; // spec 026 §3.2: when to keep a petition by

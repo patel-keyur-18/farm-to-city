@@ -57,7 +57,7 @@ namespace Sim.View.Views
         private static string Pct(ViewContext ctx, long now, long next)
         {
             long diff = next - now;
-            return ctx.Fmt.Integer(now <= 0 ? 0 : System.Math.Abs(diff) * 100 / now);
+            return ctx.Fmt.Integer(now <= 0 ? 0 : (System.Math.Abs(diff) * 200 + now) / (2 * now)); // rounded: 3.75 is 4, never 3
         }
 
         /// <summary>The sentence under the title: what the rent is, what the market asks, and what limits a raise.</summary>

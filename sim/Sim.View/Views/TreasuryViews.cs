@@ -410,7 +410,7 @@ namespace Sim.View.Views
         private static LineVm Row(ViewContext ctx, string label, long value, long? before, string lastName, string whyKey, long whyId)
         {
             string beside = before.HasValue ? ctx.Strings.Get("treasury.lastYear", "season", lastName, "amount", ctx.Fmt.Coins(before.Value)) : ctx.Strings.Get("treasury.firstYear");
-            return new LineVm(label, ctx.Fmt.Coins(value), whyKey, whyId) { Note = beside };
+            return new LineVm(label, ctx.Fmt.Coins(value), whyKey, whyId) { Note = before.HasValue || lastName == null ? beside : null }; // "First year" only in the first year: a row that keeps no last year says nothing
         }
 
         private static long Bal(TreasuryReport r, Account a, int sign) { return r == null ? 0 : sign * r.Balance(a); }
@@ -480,7 +480,7 @@ namespace Sim.View.Views
             vm.Lines.Add(LineVm.Header(s.Get("treasury.cashWork", "total", ctx.Fmt.Coins(work))));
             vm.Lines.Add(Row(ctx, s.Get("treasury.cashInOut"), work, null, lastName, "treasuryFund", r.Period));
             vm.Lines.Add(Row(ctx, s.Get("treasury.cashGifts"), gifts, null, lastName, "treasuryAccount", r.Period * 10000 + (int)Account.GiftsFromFounder));
-            vm.Lines.Add(LineVm.Header(s.Get("treasury.cashWorks", "total", ctx.Fmt.Coins(works))));
+            vm.Lines.Add(LineVm.Header(s.Get("treasury.cashWorks", "total", (works > 0 ? "−" : "") + ctx.Fmt.Coins(works))));
             if (debtCash.Count > 0)
             {
                 vm.Lines.Add(LineVm.Header(s.Get("treasury.cashBorrowing")));

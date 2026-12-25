@@ -169,9 +169,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            long added = SecondarySchoolRules.Upkeep(sim), needs = 0;
-            for (int d = 0; d < TreasuryState.Departments; d++) needs += TreasuryRules.Needs(sim, d);
-            long shortBy = System.Math.Max(0, needs + added - TreasuryRules.ExpectedIncome(sim));
+            long added = SecondarySchoolRules.Upkeep(sim), shortBy = TreasuryRules.ShortBy(sim, added);
             vm.Warning = s.Get("secondary.guardAdds", "amount", ctx.Fmt.Coins(added)) + " " + (shortBy > 0 ? s.Get("civic.guardShort", "amount", ctx.Fmt.Coins(shortBy)) : s.Get("civic.guardFine"));
             vm.Reassure = shortBy == 0;
         }

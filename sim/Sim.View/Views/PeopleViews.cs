@@ -15,6 +15,9 @@ namespace Sim.View.Views
     /// <summary>Skill and hours in words and stars, never raw factors (ADR 0039 §7); names of people and places.</summary>
     public static class PeopleWords
     {
+        /// <summary>A name inside a sentence: "The community hall" as "the community hall" (Sprint 51, D13).</summary>
+        internal static string Mid(string name) { return string.IsNullOrEmpty(name) ? name : char.ToLowerInvariant(name[0]) + name.Substring(1); }
+
         /// <summary>Stars for a skill range: solid to the low end, faded to the high end (both rounded to the nearest star).</summary>
         public static StarsVm Stars(ViewContext ctx, int low, int high)
         {

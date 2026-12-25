@@ -379,6 +379,7 @@ namespace Sim.View.Views
             if (r == RejectReason.TileOccupied && HouseRules.HousesOn(sim, tileId) > 0) return ctx.Strings.Get("business.placeHouse");
             if (r == RejectReason.TileOccupied) return ctx.Strings.Get("house.growing");
             if (r == RejectReason.NoRoom) return ctx.Strings.Get("business.placeTaken");
+            if (r == RejectReason.NotOwned && sim.Config.Game.Map.Parcels[sim.State.Land.Tiles[tileId].ParcelId].Estate) return ctx.Strings.Get("business.placeEstate");
             return ctx.Reject(r);
         }
 
@@ -412,7 +413,14 @@ namespace Sim.View.Views
             if (BusinessRules.TypeOf(ctx.Sim, b).IsHotel && BusinessRules.Staffed(ctx.Sim, b)) return s.Get("business.hotelOpen", "close", b.CloseHour + ":00"); // never shut for the night: its hours end at checkout
             MealsDef sittings = BusinessRules.TypeOf(ctx.Sim, b).Meals; // a restaurant shuts between lunch and dinner
             if (BusinessRules.OpenAt(ctx.Sim, b, hour)) return s.Get("business.openNow", "close", (sittings != null && hour < sittings.BreakFrom ? sittings.BreakFrom : b.CloseHour) + ":00");
-            if (!BusinessRules.Staffed(ctx.Sim, b)) return s.Get(b.Worker == WorkerKind.None ? "business.shutNoWorker" : "business.shutAway");
+            BusinessTypeDef type = BusinessRules.TypeOf(ctx.Sim, b);
+            if (!BusinessRules.Staffed(ctx.Sim, b))
+                return b.Worker != WorkerKind.None ? s.Get("business.shutAway") : type.Crew != null ? s.Get("business.shutNoHead", "role", s.Get("business.role." + type.Worker)) : s.Get("business.shutNoWorker");
+            // Shut in its hours: say by what and until when, never "opens at 8:00" at noon (Sprint 51, B1).
+            Sim.Core.Town.EventEffect by = Sim.Core.Town.EventRules.ShutBy(ctx.Sim, b);
+            if (by != null) return s.Get("business.shutBy", "until", ForecastView.AtTime(ctx, by.Until), "why", s.Get("business.shutBy." + EventSheet.IdOf(ctx, by.Def)));
+            if (Sim.Core.Town.FestivalRules.ClosedForFestival(ctx.Sim, type, ctx.Now))
+                return Sim.Core.Town.FestivalRules.IsDay(ctx.Sim) ? s.Get("business.shutFestival", "name", FestivalSheet.TodayName(ctx)) : s.Get("business.shutVote", "open", Sim.Core.Town.ElectionRules.Def(ctx.Sim).VoteUntilHour + ":00");
             return s.Get("business.shutNow", "open", (sittings != null && hour >= sittings.BreakFrom && hour < sittings.BreakTo ? sittings.BreakTo : b.OpenHour) + ":00");
         }
 

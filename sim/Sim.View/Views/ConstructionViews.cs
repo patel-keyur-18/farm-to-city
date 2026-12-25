@@ -56,7 +56,7 @@ namespace Sim.View.Views
                     if (ConstructionRules.Need(sim, p, g) <= 0) continue; // only steel builds show steel
                     vm.Lines.Add(new LineVm(GoodName(ctx, g), s.Get("build.of", "got", Plain(ctx, g, ConstructionRules.Got(p, g)), "need", Amount(ctx, g, ConstructionRules.Need(sim, p, g))), Why, id + (g == 3 ? Steel : 1 + g)));
                 }
-            vm.Lines.Add(new LineVm(s.Get(p.Working ? "build.mastersAt" : "build.mastersKept"), p.Gang ? s.Get("build.gang") : s.Get("build.masonsN", "n", ctx.Fmt.Integer(p.Masons.Count)), Why, id + Masons));
+            vm.Lines.Add(new LineVm(s.Get(p.Working ? "build.mastersAt" : "build.mastersKept"), p.ByFirm ? s.Get("build.byFirm") : p.Gang ? s.Get("build.gang") : s.Get("build.masonsN", "n", ctx.Fmt.Integer(p.Masons.Count)), Why, id + Masons));
             vm.Lines.Add(new LineVm(s.Get("build.readyIn"), s.Get("build.about", "time", ctx.Fmt.Duration(ConstructionRules.EstimateReady(sim, p))), Why, id + Ready));
             vm.Actions.Add(ActionVm.Open("materials", s.Get("build.materialsToday"), new SheetRequest(Kind, 0), s.Get("build.materialsDetail")));
         }
@@ -270,7 +270,7 @@ namespace Sim.View.Views
                     Text(vm, ctx, "why.build.good.text", "good", BuildingSheet.Good(ctx, g));
                     return vm;
                 case BuildingSheet.Masons:
-                    vm = New(ctx, "why.build.masons.title", p.Gang ? s.Get("build.gang") : s.Get("build.masonsN", "n", ctx.Fmt.Integer(p.Masons.Count)));
+                    vm = New(ctx, "why.build.masons.title", p.ByFirm ? s.Get("build.byFirm") : p.Gang ? s.Get("build.gang") : s.Get("build.masonsN", "n", ctx.Fmt.Integer(p.Masons.Count)));
                     Row(vm, ctx, "why.build.masons.days", ctx.Fmt.Integer(k.MasonDays * p.Units));
                     Row(vm, ctx, "why.build.masons.pay", Money(ctx, p.MasonPay));
                     Text(vm, ctx, p.Gang ? "why.build.masons.gang" : "why.build.masons.text", "day", ctx.Fmt.Coins(Sim.Core.Market.MarketRules.Indexed(sim, d.MasonDay)));

@@ -91,7 +91,7 @@ namespace Sim.View.Views
                 { Icon = "population", Note = crew || building ? null : s.Get("mill.workersUnpaid"), NoteTone = crew || building ? Tone.Plain : Tone.Warn });
             MillDay d = c.Last;
             bool any = d.AreaGrams + d.OwnGrams + d.BoughtGrams > 0;
-            vm.Lines.Add(LineVm.Header(s.Get(any ? "mill.yesterday" : "mill.noDay")));
+            vm.Lines.Add(LineVm.Header(s.Get(any ? "mill.yesterday" : ctx.Now - b.ReadyAt > 2 * 86_400 ? "mill.idleDay" : "mill.noDay")));
             if (!any) return;
             string rice = sim.Config.Game.Market.Goods[m.Lines[0].Input].Id;
             long fees = Money.Value(c.Last.AreaPaddyGrams, m.Lines[0].Fee * b.Fee * sim.State.Market.PriceIndex, 1000)

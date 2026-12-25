@@ -28,6 +28,22 @@ namespace Game.Presentation
         private IVisualElementScheduledItem _codexHide, _codexWait;
         private readonly List<CodexFind> _codexPending = new List<CodexFind>();
 
+        private VisualElement _toastStack;
+
+        /// <summary>
+        /// Where the Codex's, the milestones' and the stories' toasts stand: bottom centre, above the round buttons and their badges, one over the other when two show.
+        /// Along the bottom edge a toast lay on <em>Businesses</em> and <em>Council</em>, which could not be tapped while it showed (Sprint 51, C1).
+        /// </summary>
+        private VisualElement ToastStack()
+        {
+            if (_toastStack != null && _toastStack.parent == _safeRoot) return _toastStack;
+            _toastStack = new VisualElement { name = "ToastStack", pickingMode = PickingMode.Ignore };
+            _toastStack.style.position = Position.Absolute;
+            _toastStack.style.left = 0; _toastStack.style.right = 0; _toastStack.style.bottom = 200;
+            _safeRoot.Add(_toastStack);
+            return _toastStack;
+        }
+
         private void BuildCodexToast()
         {
             _codexToast = UiKit.Panel(26);
@@ -55,13 +71,11 @@ namespace Game.Presentation
             _codexToast.Add(more);
             _codexToast.RegisterCallback<ClickEvent>(_ => OnCodexToastTap());
             var row = new VisualElement { pickingMode = PickingMode.Ignore, name = "CodexToastRow" };
-            row.style.position = Position.Absolute;
-            // Bottom centre, between Collect all and the right-hand buttons, as the first session's nudge (which it never meets).
-            row.style.left = 0; row.style.right = 0; row.style.bottom = 40;
+            row.style.marginTop = 10;
             row.style.alignItems = Align.Center;
             row.Add(_codexToast);
             _codexToast.style.display = DisplayStyle.None;
-            _safeRoot.Add(row);
+            ToastStack().Add(row);
         }
 
         /// <summary>After <see cref="GuideAfter"/>: the cards found in this batch.</summary>

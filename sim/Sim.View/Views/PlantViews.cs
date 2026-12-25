@@ -128,7 +128,7 @@ namespace Sim.View.Views
                 { Icon = "population", Note = crew || building ? null : s.Get("mill.workersUnpaid"), NoteTone = crew || building ? Tone.Plain : Tone.Warn });
             PlantDay d = p.Last;
             bool any = d.OwnTotal + d.BoughtTotal > 0;
-            vm.Lines.Add(LineVm.Header(s.Get(any ? "plant.yesterday" : "plant.noDay")));
+            vm.Lines.Add(LineVm.Header(s.Get(any ? "plant.yesterday" : ctx.Now - b.ReadyAt > 2 * 86_400 ? "mill.idleDay" : "plant.noDay")));
             if (any)
             {
                 long used = d.OwnTotal + d.BoughtTotal;

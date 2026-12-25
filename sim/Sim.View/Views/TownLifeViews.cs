@@ -49,7 +49,8 @@ namespace Sim.View.Views
 
             RiverSheet.Rows(ctx, vm); // spec 042 §3.6, US-315
             vm.Lines.Add(LineVm.Header(s.Get("life.fairHeader")));
-            vm.Lines.Add(new LineVm(s.Get("life.crime"), ctx.Fmt.Integer(st.Crime.RoundToLong()), "lifeCrime", 0) { Note = s.Get("life.crimeNote") });
+            int left = (int)TownLifeRules.CrimeTown(ctx.Sim).RoundToLong(), raw = (int)st.Crime.RoundToLong(); // what the police or the watchman leave, as their own sheet says it
+            vm.Lines.Add(new LineVm(s.Get("life.crime"), left == raw ? ctx.Fmt.Integer(raw) : s.Get(StationRules.IsOpen(ctx.Sim, StationRules.Police) ? "life.crimePolice" : "life.crimeWatchman", "now", ctx.Fmt.Integer(left), "without", ctx.Fmt.Integer(raw)), "lifeCrime", 0) { Note = s.Get("life.crimeNote") });
             if (st.RatioKnown) vm.Lines.Add(new LineVm(s.Get("life.ratio", "n", ctx.Fmt.Decimal1(st.Ratio)), null, "lifeRatio", 0) { Note = s.Get("life.ratioNote") });
             else vm.Lines.Add(new LineVm(s.Get("life.ratioFew"), null, "lifeRatio", 0) { Dim = true });
         }
@@ -104,7 +105,8 @@ namespace Sim.View.Views
                     line.Note = ElectionRules.InOpposition(ctx.Sim) ? s.Get("petition.raisedQuiet", "n", s.Plural("petition.families", p.Households))
                         : s.Get("petition.raised", "n", s.Plural("petition.families", p.Households), "closes", ctx.Fmt.Integer(rules.IgnoredAfter), "cost", ctx.Fmt.Integer(-rules.Ignored));
                     if (p.Protest) { line.Note = CouncilSheet.ProtestNote(ctx, p); line.NoteTone = Tone.Warn; } // spec 041 §3.10: ignored under a hostile council
-                    line.Action = ActionVm.Open("promise:" + id, s.Get("petition.promise"), new SheetRequest(PromiseKind, id));
+                    ActionVm soonest = ActionVm.Checked(ctx, "promise:" + id, s.Get("petition.promise"), null, ActionKind.Primary, at => new AnswerPetition(at, id, 1));
+                    line.Action = ElectionRules.InOpposition(ctx.Sim) ? soonest /* greyed with the reason: every choice behind it would be refused */ : ActionVm.Open("promise:" + id, s.Get("petition.promise"), new SheetRequest(PromiseKind, id));
                     line.Also = ActionVm.Checked(ctx, "decline:" + id, s.Get("petition.decline"), null, ActionKind.Secondary, at => new AnswerPetition(at, id, 0));
                 }
                 else

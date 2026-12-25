@@ -50,7 +50,7 @@ namespace Sim.View.Tests
             Assert.That(rows[1].Note, Does.StartWith("Paid at the next close; works from "));
             Assert.That(rows[1].Action.Label, Is.EqualTo("Repeal"));
             Assert.That(rows[4].Action.Enabled, Is.False);
-            Assert.That(rows[4].Action.DisabledReason, Does.Contain("Repeal one first"));
+            Assert.That(rows[4].Action.DisabledReason, Does.Contain("Repeal a policy first"));
         }
 
         // AC-10: enacting is a tap card with the cost, when it is paid, when it works and the town's bill before and after; repealing is held.

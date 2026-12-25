@@ -56,7 +56,7 @@ namespace Sim.View.Tests
         {
             Simulation sim = Town();
             var ctx = ViewKit2.Context(sim);
-            Assert.That(EventSheet.Card(ctx, 77).Title, Does.Contain("gone"));
+            Assert.That(EventSheet.Card(ctx, 77), Is.Null, "the sheet closes (Sprint 51, B10)");
         }
 
         // The *Why?* of a card never shows a raw key: every event raised with every "why it came" code its weighing can produce (a review found six sentences missing).

@@ -136,6 +136,7 @@ namespace Sim.View.Views
                     : place == 0 && PeopleRules.EmptyHut(sim) == null ? s.Get("board.handNeedsHome") : s.Get(p.PostAt(place) != null ? "people.nextSoon" : "board.postFirst");
                 vm.Lines.Add(new LineVm(s.Get("people.nobody"), when));
             }
+            ScholarSheet.Waiting(ctx, vm, place, list);
             foreach (Applicant a in list)
             {
                 Applicant ap = a;
