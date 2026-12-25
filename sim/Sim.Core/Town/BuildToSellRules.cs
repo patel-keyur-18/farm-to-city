@@ -70,6 +70,7 @@ namespace Sim.Core.Town
             if (s == null || sim.State.Land == null) return;
             foreach (Building b in ForSale(sim))
             {
+                if (FlatRules.Taken(sim, b, 0)) { b.ForSale = false; continue; } // a family already rents it (towns saved before Sprint 51): it is let, never sold under them
                 if (s.TurnedAway <= 0) break;
                 Sell(sim, b);
                 s.TurnedAway--;

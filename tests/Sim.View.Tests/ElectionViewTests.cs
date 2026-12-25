@@ -149,7 +149,7 @@ namespace Sim.View.Tests
         {
             Simulation sim = Situations.Conducted();
             long poll = sim.State.Township.Politics.NextPoll;
-            int hall = CivicRules.Def(sim, CivicDef.Hall).Tile;
+            int hall = sim.Config.Game.Map.Places.Single(p => p.Kind == "council_hall").Tile; // not the community hall (Sprint 51, A4)
             sim.AdvanceTo(poll - 86_400 + 10 * 3600);
             MapVm morning = MapView.Build(ViewKit2.Clear(sim));
             var gone = morning.People.Where(p => p.Kind != PersonKind.Customer && p.Kind != PersonKind.Worker).ToList();

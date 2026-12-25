@@ -106,13 +106,25 @@ namespace Sim.View.Tests
             Sim.Core.Business.Business shop = sim.State.Businesses.Businesses.Last();
             long house = sim.State.Land.Buildings.First(x => x.Owner == 0 && x.TileId >= 0 && x.Cost > 0).Id;
             long until = sim.State.Clock.SimTime + 86400;
-            st.Effects.Add(new Sim.Core.Town.EventEffect { Kind = Sim.Core.Town.EventEffect.Shut, Code = Sim.Core.Town.EventEffect.ShutBuilding, Target = house, Until = until });
-            st.Effects.Add(new Sim.Core.Town.EventEffect { Kind = Sim.Core.Town.EventEffect.Shut, Code = Sim.Core.Town.EventEffect.ShutBusiness, Target = shop.Id, Until = until });
+            int fire = Sim.Core.Town.EventRules.Def(sim).IndexOf(Sim.Core.Definitions.EventsDef.Fire);
+            st.Effects.Add(new Sim.Core.Town.EventEffect { Kind = Sim.Core.Town.EventEffect.Shut, Code = Sim.Core.Town.EventEffect.ShutBuilding, Target = house, Until = until, Def = fire });
+            st.Effects.Add(new Sim.Core.Town.EventEffect { Kind = Sim.Core.Town.EventEffect.Shut, Code = Sim.Core.Town.EventEffect.ShutBusiness, Target = shop.Id, Until = until, Def = fire });
             MapVm map = MapView.Build(ViewKit2.Context(sim));
             Assert.That(map.Fires.Count, Is.EqualTo(2));
             Assert.That(map.Fires.Single(f => f.BuildingId == house).Key, Is.EqualTo(house));
             Assert.That(map.Fires.Single(f => f.BusinessId == shop.Id).Key, Is.EqualTo(-shop.Id));
             Assert.That(map.Fires.Single(f => f.BusinessId == shop.Id).TileId, Is.EqualTo(shop.TileId));
+        }
+
+        // Sprint 51, A3: a breakdown or a flood shuts a business as a fire does, but nothing burns.
+        [TestCase("breakdown")]
+        [TestCase("flood")]
+        public void Only_A_Fire_Burns(string id)
+        {
+            Simulation sim = Situations.Insured();
+            Sim.Core.Business.Business shop = sim.State.Businesses.Businesses.Last();
+            Sim.Core.Town.EventRules.State(sim).Effects.Add(new Sim.Core.Town.EventEffect { Kind = Sim.Core.Town.EventEffect.Shut, Code = Sim.Core.Town.EventEffect.ShutBusiness, Target = shop.Id, Until = sim.State.Clock.SimTime + 86400, Def = Sim.Core.Town.EventRules.Def(sim).IndexOf(id) });
+            Assert.That(MapView.Build(ViewKit2.Context(sim)).Fires, Is.Empty);
         }
     }
 }

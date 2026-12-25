@@ -128,7 +128,7 @@ namespace Sim.View.Tests
         public void AtTheHall()
         {
             Simulation sim = Situations.Council();
-            int hall = CivicRules.Def(sim, CivicDef.Hall).Tile;
+            int hall = sim.Config.Game.Map.Places.Single(p => p.Kind == "council_hall").Tile; // not the community hall (Sprint 51, A4)
             long day = (Now(sim) / 86_400 + 1) * 86_400;
             sim.AdvanceTo(day + 10 * 3600);
             MapVm morning = MapView.Build(ViewKit2.Clear(sim));
