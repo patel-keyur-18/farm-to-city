@@ -116,7 +116,7 @@ namespace Sim.View.Views
             long free = m.InStore(g) - m.OnOffer(g), offered = m.OnOffer(g);
             long room = MarketRules.TraderCapacityLeft(sim, g), sell = System.Math.Min(free, room);
             Fixed floor = MarketRules.Floor(sim, g);
-            var vm = new SheetVm { Icon = good.Id, Title = s.Get(good.NameKey) };
+            var vm = new SheetVm { Icon = "good_" + good.Id, Title = s.Get(good.NameKey) };
             vm.Lines.Add(new LineVm(s.Get("good.inStore"), ctx.Fmt.Kg(m.InStore(g)), "store"));
             vm.Lines.Add(new LineVm(s.Get("good.onOffer"), ctx.Fmt.Kg(offered), "marketPrice", g));
             vm.Lines.Add(new LineVm(s.Get("good.spoils"), ctx.Fmt.Kg((Fixed.FromInt(free) * good.SpoilagePerDay).RoundToLong()), "spoilage", g));
@@ -142,7 +142,7 @@ namespace Sim.View.Views
             GoodDef good = sim.Config.Game.Market.Goods[g];
             string id = good.Id;
             long free = m.InStore(g) - m.OnOffer(g);
-            var vm = new SheetVm { Icon = good.Id, Title = s.Get("offer.title", "good", s.Get(good.NameKey)) };
+            var vm = new SheetVm { Icon = "good_" + good.Id, Title = s.Get("offer.title", "good", s.Get(good.NameKey)) };
             if (string.IsNullOrEmpty(arg))
             {
                 vm.Subtitle = s.Get("offer.howMuch");
@@ -276,7 +276,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             GoodDef good = sim.Config.Game.Market.Goods[g];
             string id = good.Id;
-            var vm = new SheetVm { Icon = good.Id, Title = s.Get(good.NameKey), Subtitle = s.Get(good.Place == GoodPlace.Store ? "inputs.inStore" : "inputs.inPlace." + good.Place, "qty", ctx.Fmt.Quantity(good, sim.State.Market.InStore(g))) };
+            var vm = new SheetVm { Icon = "good_" + good.Id, Title = s.Get(good.NameKey), Subtitle = s.Get(good.Place == GoodPlace.Store ? "inputs.inStore" : "inputs.inPlace." + good.Place, "qty", ctx.Fmt.Quantity(good, sim.State.Market.InStore(g))) };
             foreach (KeyValuePair<string, long> a in Amounts(ctx, g))
             {
                 long q = a.Value;

@@ -30,6 +30,8 @@ namespace Sim.View.Views
             return pct == 0 ? ctx.Strings.Get("landValue.plain") : ctx.Strings.Get(pct > 0 ? "landValue.over" : "landValue.under", "pct", ctx.Fmt.Integer(System.Math.Abs(pct)) + "%");
         }
 
+        internal static string Cap(string text) { return char.ToUpperInvariant(text[0]) + text.Substring(1); }
+
         /// <summary>The average land value of a parcel's acres.</summary>
         public static Fixed Average(Simulation sim, int parcelId)
         {

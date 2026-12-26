@@ -134,7 +134,7 @@ namespace Sim.View.Views
             else if (e.Kind == HrEventKind.Conflict) detail = s.Get(choice == 0 ? "hr.Conflict.detail0" : choice == 1 ? "hr.Conflict.detail1" : "hr.Conflict.detail2", "hours", ctx.Fmt.Duration((d.TalkHours) * 3600L), "other", OtherName(ctx, e));
             else if (e.Kind == HrEventKind.Association) detail = s.Get(choice == 0 ? "hr.Association.detail0" : choice == 1 ? "hr.Association.detail1" : "hr.Association.detail2");
             // The default after the deadline is the last answer of a quarrel and an association, the first of an accident.
-            return ActionVm.Checked(ctx, "hr:" + id + ":" + choice, label, detail, choice == WorkplaceRules.DefaultChoice(e.Kind) ? ActionKind.Primary : ActionKind.Secondary, at => new AnswerHrEvent(at, id, choice));
+            return ActionVm.Checked(ctx, "hr:" + id + ":" + choice, label, detail, choice == 0 ? ActionKind.Primary : ActionKind.Secondary, at => new AnswerHrEvent(at, id, choice));
         }
 
         public static SheetVm Build(ViewContext ctx, long eventId)

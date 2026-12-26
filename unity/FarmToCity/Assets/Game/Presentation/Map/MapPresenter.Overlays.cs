@@ -94,7 +94,7 @@ namespace Game.Presentation.Map
             {
                 int step = t < vm.Steps.Length ? vm.Steps[t] : OverlayVm.NoStep;
                 Color32 c = Dimmed;
-                if (step >= 0) { Color col = OverlayColours.Step(vm.Kind, step, vm.Labels.Count > 0); if (vm.Plain.Contains(t)) col = Color.Lerp(col, PlainTeal, 0.55f); col.a = TintAlpha; c = col; }
+                if (step >= 0) { Color col = OverlayColours.Step(vm.Kind, step, vm.Labels.Count > 0); if (vm.Plain.Contains(t)) col = Color.Lerp(col, PlainTeal, 0.55f); col = col.linear; col.a = TintAlpha; c = col; } // a mesh's own colours are read as linear: unconverted, every step was a shade paler than its key (the Phase 3 Editor check, C3)
                 for (int k = 0; k < 4; k++) _tintColours[t * 4 + k] = c;
             }
             _tintMesh.colors32 = _tintColours;

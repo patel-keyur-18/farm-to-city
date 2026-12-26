@@ -189,10 +189,10 @@ namespace Sim.View.Tests
                     return h == null || CivicRules.Covered(sim, civic, h.TileId);
                 });
                 bool enough = asking.Count - near < PetitionRules.Needed(sim, PetitionRules.Def(sim), yours.Count);
-                Assert.That(line, Is.EqualTo(near == asking.Count ? thing + " would reach every one of these families."
-                    : enough ? thing + " would reach " + near + " of these " + asking.Count + " families, enough to keep a promise."
-                    : near == 0 ? thing + " would reach none of these " + asking.Count + " families, so a promise could not be kept that way."
-                    : thing + " would reach only " + near + " of these " + asking.Count + " families. That may not be enough to keep a promise."));
+                Assert.That(line, Is.EqualTo(near == asking.Count ? thing + " would reach every family with this need now."
+                    : enough ? thing + " would reach " + near + " of the " + asking.Count + " families with this need now, enough to keep a promise."
+                    : near == 0 ? thing + " would reach none of the " + asking.Count + " families with this need now, so a promise could not be kept that way."
+                    : thing + " would reach only " + near + " of the " + asking.Count + " families with this need now. That may not be enough to keep a promise."));
             }
             Assert.That(TownLifeSheet.Reach(ctx, PetitionDef.Work), Is.Null, "nothing built answers a want of work");
 

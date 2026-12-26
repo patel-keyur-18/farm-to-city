@@ -192,10 +192,10 @@ namespace Sim.View.Views
                 case OverlayKind.LandValue:
                     Fixed[] lv = LandValueEdges(sim);
                     foreach (Tile t in land.Tiles) if (IsLand(sim, t)) vm.Steps[t.Id] = StepOf(LandValueRules.Of(sim, t.Id), lv);
-                    vm.Labels.Add(s.Get("overlay.landValue.under", "n", ctx.Fmt.Decimal2(lv[0])));
-                    for (int i = 0; i < 3; i++) vm.Labels.Add(s.Get("overlay.landValue.range", "a", ctx.Fmt.Decimal2(lv[i]), "b", ctx.Fmt.Decimal2(lv[i + 1] - Fixed.FromRatio(1, 100))));
-                    vm.Labels.Add(s.Get("overlay.landValue.over", "n", ctx.Fmt.Decimal2(lv[3])));
-                    vm.Note = s.Get("overlay.landValue.note", "edge", ctx.Fmt.Decimal2(lv[2]));
+                    vm.Labels.Add(s.Get("overlay.landValue.under", "n", Over(ctx, lv[0])));
+                    for (int i = 0; i < 3; i++) vm.Labels.Add(s.Get("overlay.landValue.range", "a", Over(ctx, lv[i]), "b", Over(ctx, lv[i + 1] - Fixed.FromRatio(1, 100))));
+                    vm.Labels.Add(s.Get("overlay.landValue.over", "n", Over(ctx, lv[3])));
+                    vm.Note = s.Get("overlay.landValue.note", "edge", Over(ctx, lv[2]));
                     break;
                 case OverlayKind.Coverage:
                     foreach (Tile t in land.Tiles) if (IsLand(sim, t)) vm.Steps[t.Id] = Services(sim, t.Id).Step;
@@ -328,6 +328,9 @@ namespace Sim.View.Views
             return sum / Fixed.FromInt(hh.Count);
         }
 
+        /// <summary>A land value over a plain acre's, the percent alone: "15" for 1.15.</summary>
+        private static string Over(ViewContext ctx, Fixed lv) { return ctx.Fmt.Integer(((lv - Fixed.One) * Fixed.FromInt(100)).RoundToLong()); }
+
         /// <summary>The card a tap opens on an acre while <paramref name="kind"/> is up: its number, a line in words, and where the ? goes.</summary>
         public static OverlayCardVm Card(ViewContext ctx, OverlayKind kind, int tile)
         {
@@ -355,8 +358,8 @@ namespace Sim.View.Views
                 case OverlayKind.LandValue:
                     if (!IsLand(sim, t)) break;
                     Fixed lv = LandValueRules.Of(sim, tile), edge = sim.Config.Game.Township.Upgrade.PuccaMinLandValue;
-                    card.Value = LandValueViews.Worth(ctx, tile, lv);
-                    card.Line = s.Get(lv >= edge ? "overlay.landValue.lineHigh" : "overlay.landValue.lineLow", "edge", ctx.Fmt.Decimal2(edge));
+                    card.Value = ctx.Fmt.Coins(LandRules.PriceAt(sim, t, lv));
+                    card.Line = s.Get(lv >= edge ? "overlay.landValue.lineHigh" : "overlay.landValue.lineLow", "against", LandValueViews.Cap(LandValueViews.Against(ctx, lv)), "edge", Over(ctx, edge));
                     card.WhyKey = "landValue"; card.WhyId = tile;
                     break;
                 case OverlayKind.LandUse:

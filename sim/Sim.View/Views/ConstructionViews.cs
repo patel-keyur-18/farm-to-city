@@ -65,7 +65,7 @@ namespace Sim.View.Views
                 }
             vm.Lines.Add(new LineVm(s.Get(p.Working ? "build.mastersAt" : "build.mastersKept"), p.ByFirm ? s.Get("build.byFirm") : p.Gang ? s.Get("build.gang") : s.Get("build.masonsN", "n", ctx.Fmt.Integer(p.Masons.Count)), Why, id + Masons));
             vm.Lines.Add(new LineVm(s.Get("build.readyIn"), s.Get("build.about", "time", ctx.Fmt.Duration(ConstructionRules.EstimateReady(sim, p))), Why, id + Ready));
-            vm.Actions.Add(ActionVm.Open("materials", s.Get("build.materialsToday"), new SheetRequest(Kind, 0), s.Get("build.materialsDetail")));
+            if (!vm.Actions.Exists(a => a.Id == "materials")) vm.Actions.Add(ActionVm.Open("materials", s.Get("build.materialsToday"), new SheetRequest(Kind, 0), s.Get("build.materialsDetail")));
         }
 
         /// <summary>A house site's value on the town's list: what it waits for, or when it is ready.</summary>

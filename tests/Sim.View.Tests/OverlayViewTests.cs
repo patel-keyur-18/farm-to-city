@@ -91,7 +91,7 @@ namespace Sim.View.Tests
                 Assert.That(vm.Labels.All(l => l.Length > 0 && !l.Contains("{")), Is.True, k + ": " + string.Join(" | ", vm.Labels));
             }
             Assert.That(OverlayView.Build(ctx, OverlayKind.Fertility).Labels, Is.EqualTo(new[] { "under 20", "20–39", "40–59", "60–79", "80+" }));
-            Assert.That(OverlayView.Build(ctx, OverlayKind.LandValue).Labels, Is.EqualTo(new[] { "under ×1.00", "×1.00–1.09", "×1.10–1.14", "×1.15–1.24", "×1.25+" }), "the fourth step starts at the pucca offer (ADR 0131)");
+            Assert.That(OverlayView.Build(ctx, OverlayKind.LandValue).Labels, Is.EqualTo(new[] { "under", "0–9%", "10–14%", "15–24%", "25%+" }), "the fourth step starts at the pucca offer (ADR 0131)");
             Assert.That(OverlayView.Build(ctx, OverlayKind.Happiness).Labels, Is.EqualTo(new[] { "under 50", "50–59", "60–69", "70–79", "80+" }));
         }
 
@@ -121,7 +121,7 @@ namespace Sim.View.Tests
                 land++;
                 Fixed v = LandValueRules.Of(sim, t.Id);
                 Assert.That(lv.Steps[t.Id] == 3 || lv.Steps[t.Id] == 4, Is.EqualTo(v >= edge), "the fourth step is where a pucca house is offered (acre " + t.Id + ")");
-                Assert.That(OverlayView.Card(ctx, OverlayKind.LandValue, t.Id).Value, Is.EqualTo(LandValueViews.Worth(ctx, t.Id, v)));
+                Assert.That(OverlayView.Card(ctx, OverlayKind.LandValue, t.Id).Value, Is.EqualTo(ctx.Fmt.Coins(LandRules.PriceAt(sim, t, v))));
                 CoverageAt c = OverlayView.Services(sim, t.Id);
                 int count = (SchoolRules.IsOpen(sim) && CoverageRules.Within(sim, t.Id, sim.Config.Game.School.Tile, sim.Config.Game.School.Reach) ? 1 : 0)
                     + (ClinicRules.IsOpen(sim) && CoverageRules.Within(sim, t.Id, ClinicRules.Def(sim).Tile, ClinicRules.Def(sim).Reach) ? 1 : 0)

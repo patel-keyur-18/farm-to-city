@@ -157,7 +157,7 @@ namespace Game.Presentation.Ui
                 case "brick": return SpriteBank.Rendered("brick_kiln_s") ?? SpriteBank.Hut; // building materials: the kiln's picture (the owner, ADR 0202)
                 case "megaphone": return SpriteBank.Rendered("icon_megaphone") ?? IconBank.Coin; // a shop's marketing (spec 028 §3.10)
                 case "scroll": return SpriteBank.Rendered("icon_scroll"); // the Chronicle (spec 029) and a contract
-                case "alert": return IconBank.Bell;
+                case "alert": case "bell": return IconBank.Bell; // the Events page too
                 case "cart": return IconBank.Cart;
                 case "truck": return SpriteBank.Rendered("truck_front") ?? IconBank.Cart; // the truck company's rows (spec 039)
                 case "bus": return SpriteBank.Rendered("bus_front") ?? IconBank.Cart; // the bus company's rows (spec 039 §3.6)
@@ -176,6 +176,7 @@ namespace Game.Presentation.Ui
                 case "tree": return SpriteBank.Tree("mango", TreeStage.Mature);
                 case "banana": case "papaya": case "guava": case "mango": case "apple": return SpriteBank.Tree(icon, TreeStage.Mature);
                 default:
+                    if (icon.StartsWith("good_", StringComparison.Ordinal)) return IconBank.Good(icon.Substring(5)); // the good itself, where the same name is a crop's field
                     if (icon.StartsWith("weather_", StringComparison.Ordinal)) return IconBank.Weather(icon.Substring(8));
                     if (icon.StartsWith("utility_", StringComparison.Ordinal)) return SpriteBank.Rendered("village_" + icon.Substring(8) + "_e"); // the utilities (spec 025 §3.1)
                     if (icon.StartsWith("place_", StringComparison.Ordinal)) return SpriteBank.Rendered(Sim.View.Views.VillagePictures.Screen(icon)); // the map's picture of it (spec 032 §3.12)
@@ -286,6 +287,8 @@ namespace Game.Presentation.Ui
             card.Add(title);
             var body = NewScroll(); // long rows or a long warning scroll; the title and the buttons stay on the screen
             body.style.flexShrink = 1;
+            var foot = new VisualElement { pickingMode = PickingMode.Ignore }; // what it comes to and its warning stay in sight, whatever the text size (the Phase 3 Editor check, C8)
+            foot.style.flexShrink = 0;
             if (!string.IsNullOrEmpty(vm.Subtitle))
             {
                 Label sub = UiKit.Text(vm.Subtitle, 30, UiKit.Wood, UiKit.Body);
@@ -308,7 +311,7 @@ namespace Game.Presentation.Ui
                 v.style.marginLeft = 20;
                 Share(l, v);
                 r.Add(l); r.Add(v);
-                body.Add(r);
+                (row.Total ? foot : body).Add(r);
             }
             if (!string.IsNullOrEmpty(vm.Note))
             {
@@ -318,7 +321,7 @@ namespace Game.Presentation.Ui
                 Label g = UiKit.Text(vm.Note, tight ? 26 : 30, UiKit.C("goodInk"), UiKit.Heading);
                 g.style.whiteSpace = WhiteSpace.Normal; g.style.unityTextAlign = TextAnchor.MiddleCenter;
                 good.Add(g);
-                body.Add(good);
+                foot.Add(good);
             }
             if (!string.IsNullOrEmpty(vm.Warning))
             {
@@ -328,9 +331,10 @@ namespace Game.Presentation.Ui
                 Label w = UiKit.Text(vm.Warning, tight ? 26 : 30, vm.Reassure ? UiKit.C("goodInk") : UiKit.Warn, UiKit.Heading);
                 w.style.whiteSpace = WhiteSpace.Normal; w.style.unityTextAlign = TextAnchor.MiddleCenter;
                 warn.Add(w);
-                body.Add(warn);
+                foot.Add(warn);
             }
             card.Add(body);
+            card.Add(foot);
             var buttons = new VisualElement { name = "SheetActions", pickingMode = PickingMode.Ignore };
             buttons.style.flexDirection = FlexDirection.Row;
             buttons.style.marginTop = 14;
@@ -1552,7 +1556,7 @@ namespace Game.Presentation.Ui
                 starLine.Add(value);
                 text.Add(starLine);
             }
-            else text.Add(UiKit.Text(line.Value, 30, UiKit.Wood, UiKit.Body));
+            else if (!string.IsNullOrEmpty(line.Value) || line.Note == null) text.Add(UiKit.Text(line.Value, 30, UiKit.Wood, UiKit.Body)); // a row with a note and no value has no empty line in between
             if (line.Note != null)
             {
                 // The row's state (an order: when to sow, what's fresh, how much is delivered), in its colour.
@@ -1571,7 +1575,7 @@ namespace Game.Presentation.Ui
                 // Something done ("Delivered"): a green tag where the button was.
                 Label tag = UiKit.Text(line.Badge, 32, UiKit.White, UiKit.Heading);
                 tag.name = "badge";
-                tag.style.backgroundColor = UiKit.GreenDark;
+                tag.style.backgroundColor = line.NoteTone == Tone.Warn ? UiKit.SaffronInk : UiKit.GreenDark; // "Missed" is not good news
                 tag.style.flexShrink = 0;
                 tag.style.minWidth = 350;
                 tag.style.unityTextAlign = TextAnchor.MiddleCenter;

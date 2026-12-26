@@ -174,7 +174,7 @@ namespace Sim.View.Tests
             SheetVm vm = Plot(sim, Generator);
             Assert.That(vm.Lines.Select(l => l.Label), Does.Contain("Its smoke"));
             Assert.That(vm.Lines.Select(l => l.Label), Does.Contain("Shops and workshops in reach"));
-            Assert.That(vm.Lines.Single(l => l.Label == "Shops and workshops in reach").Value, Is.EqualTo("evenings at the usual wage (2 hours)"));
+            Assert.That(vm.Lines.Single(l => l.Label == "Shops and workshops in reach").Value, Is.EqualTo("2 evening hours at the usual wage"));
             Assert.That(vm.Actions.Select(a => a.Id), Does.Contain("grid"));
             AssertWhys(sim, vm);
             Build(sim, Grid);

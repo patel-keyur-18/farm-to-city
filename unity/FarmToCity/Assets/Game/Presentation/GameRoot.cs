@@ -218,8 +218,12 @@ namespace Game.Presentation
             _safeRoot.Add(_toast);
         }
 
+        private string _heldToast; // said while an era's banner was up: shown once it has gone (the Phase 3 Editor check, C10)
+
         private void Toast(string text)
         {
+            if (_celebrating) { _heldToast = text; return; }
+            _toast.style.top = _sheet.IsOpen || _sheet.OverlayOpen ? 6 : 150; // over the title of an open page or card, never over what you are reading (C1)
             _toastText.text = text;
             _toast.style.display = DisplayStyle.Flex;
             _tweens.Run(_toast, 2.2f, Ease.Linear, k => _toast.style.opacity = k < 0.8f ? 1f : 1f - (k - 0.8f) / 0.2f, () => _toast.style.display = DisplayStyle.None);
