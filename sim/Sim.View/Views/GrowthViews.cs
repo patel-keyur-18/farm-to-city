@@ -95,17 +95,14 @@ namespace Sim.View.Views
             if (Marketing(ctx, t))
             {
                 vm.Lines.Add(LineVm.Header(s.Get("growth.marketing")));
-                vm.Lines.Add(new LineVm(s.Get("growth.budget"), b.Marketing == 0 ? s.Get("growth.none") : Budget(ctx, b.Marketing), MarketingWhy, id) { Icon = "megaphone", Note = s.Get("growth.budgetNote") });
-                var buttons = new List<ActionVm>();
+                var budgets = new List<ActionVm>();
                 foreach (long budget in d.MarketBudgets)
                 {
                     long pick = budget;
-                    ActionVm choice = ActionVm.Checked(ctx, "marketing:" + budget, budget == 0 ? s.Get("growth.none") : ctx.Fmt.Amount(MarketRules.Indexed(sim, budget)), budget == 0 ? null : Points(ctx, KhataRules.Lift(sim, budget)),
-                        ActionKind.Secondary, at => new SetMarketing(at, id, pick));
-                    choice.Chosen = budget == b.Marketing;
-                    buttons.Add(choice);
+                    budgets.Add(ActionVm.Checked(ctx, "marketing:" + budget, budget == 0 ? s.Get("growth.none") : ctx.Fmt.Amount(MarketRules.Indexed(sim, budget)), budget == 0 ? null : s.Get("growth.score", "n", Points(ctx, KhataRules.Lift(sim, budget))),
+                        ActionKind.Secondary, at => new SetMarketing(at, id, pick)));
                 }
-                vm.Lines.Add(new LineVm(null, null) { Buttons = buttons });
+                vm.Lines.Add(new LineVm(s.Get("growth.coinsSeason"), b.Marketing == 0 ? s.Get("growth.none") : Budget(ctx, b.Marketing), MarketingWhy, id) { Icon = "megaphone", Tabs = budgets, TabOn = "marketing:" + b.Marketing, Note = budgets.Find(x => !x.Enabled)?.DisabledReason }); // a budget past its cash is grey, and says why
                 if (b.LastSpend > 0 || b.MarketLift > Fixed.Zero)
                     vm.Lines.Add(new LineVm(s.Get("growth.marketGain"), b.LastSpend > 0 ? s.Get("growth.marketGainValue", "spent", ctx.Fmt.Coins(b.LastSpend), "n", ShopWords.Amount(ctx, t.Kind, b.LastDrew)) : s.Get("growth.marketFading"),
                         MarketValueWhy, id) { Icon = "coin", Note = b.LastSpend > 0 ? s.Get(b.LastDrew > 0 ? "growth.marketGainNote" : "growth.marketNoGain") : null, NoteTone = b.LastSpend > 0 && b.LastDrew == 0 ? Tone.Warn : Tone.Plain });
@@ -117,16 +114,13 @@ namespace Sim.View.Views
             sw.Action = ActionVm.Checked(ctx, "khata", s.Get(on ? "growth.switchOff" : "growth.switchOn"), null, ActionKind.Secondary, at => new SetKhata(at, id, !on));
             vm.Lines.Add(sw);
             if (!on) return;
-            vm.Lines.Add(new LineVm(s.Get("growth.limit"), ctx.Fmt.Coins(KhataRules.Limit(sim, b)), LimitWhy, id) { Icon = "menu", Note = s.Get("growth.limitNote") });
             var limits = new List<ActionVm>();
             foreach (long limit in d.KhataLimits)
             {
                 long pick = limit;
-                ActionVm choice = ActionVm.Checked(ctx, "limit:" + limit, ctx.Fmt.Amount(MarketRules.Indexed(sim, limit)), null, ActionKind.Secondary, at => new SetKhataLimit(at, id, pick));
-                choice.Chosen = limit == b.KhataLimit;
-                limits.Add(choice);
+                limits.Add(ShopSheet.Pick("limit:" + limit, ctx.Fmt.Amount(MarketRules.Indexed(sim, limit)), null, at => new SetKhataLimit(at, id, pick)));
             }
-            vm.Lines.Add(new LineVm(null, null) { Buttons = limits });
+            vm.Lines.Add(new LineVm(s.Get("growth.limit"), ctx.Fmt.Coins(KhataRules.Limit(sim, b)), LimitWhy, id) { Icon = "menu", Tabs = limits, TabOn = "limit:" + b.KhataLimit });
             if (b.LastCredit > 0 || b.LastLost > 0)
             {
                 long margin = KhataMargin(ctx, b), net = margin - b.LastLost;

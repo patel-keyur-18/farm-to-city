@@ -99,6 +99,9 @@ namespace Sim.View.Views
             vm.Lines.Add(go);
         }
 
+        /// <summary>A manager here, or your general manager over the group, sets its price, quality and stock each morning.</summary>
+        internal static bool Sets(ViewContext ctx, Business b) { return ManagerRules.Of(ctx.Sim, b.Id) != null || HoldingRules.Share(ctx.Sim, b) > Fixed.Zero && HoldingRules.Of(ctx.Sim) != null; }
+
         /// <summary>A line says a manager sets this each morning: its button goes, so a change you make is not undone at 6:00.</summary>
         internal static void MarkSet(ViewContext ctx, SheetVm vm, Business b)
         {

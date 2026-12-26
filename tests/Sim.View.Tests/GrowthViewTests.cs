@@ -55,11 +55,11 @@ namespace Sim.View.Tests
             AssertWhys(sim, today);
 
             SheetVm settings = BusinessSheet.Build(ctx, shop.Id, BusinessSheet.Settings);
-            var buttons = settings.Lines.Where(l => l.Buttons != null).Select(l => l.Buttons).ToList();
-            Assert.That(buttons[0].Select(a => a.Id), Is.EqualTo(new[] { "marketing:0", "marketing:200000", "marketing:400000", "marketing:800000" }), "none, 2,000, 4,000 and 8,000");
-            Assert.That(buttons[0].Single(a => a.Chosen).Id, Is.EqualTo("marketing:200000"), "the one you have is marked");
-            Assert.That(buttons[1].Select(a => a.Id), Is.EqualTo(new[] { "limit:50000", "limit:100000", "limit:200000" }), "500, 1,000 and 2,000");
-            Assert.That(buttons[0].Single(a => a.Id == "marketing:800000").Create(sim.State.Clock.SimTime), Is.TypeOf<SetMarketing>());
+            LineVm budgets = settings.Lines.Single(l => l.Tabs != null && l.WhyKey == GrowthSheet.MarketingWhy), limits = settings.Lines.Single(l => l.Tabs != null && l.WhyKey == GrowthSheet.LimitWhy);
+            Assert.That(budgets.Tabs.Select(a => a.Id), Is.EqualTo(new[] { "marketing:0", "marketing:200000", "marketing:400000", "marketing:800000" }), "none, 2,000, 4,000 and 8,000");
+            Assert.That(budgets.TabOn, Is.EqualTo("marketing:200000"), "the one you have is marked");
+            Assert.That(limits.Tabs.Select(a => a.Id), Is.EqualTo(new[] { "limit:50000", "limit:100000", "limit:200000" }), "500, 1,000 and 2,000");
+            Assert.That(budgets.Tabs.Single(a => a.Id == "marketing:800000").Create(sim.State.Clock.SimTime), Is.TypeOf<SetMarketing>());
             Assert.That(settings.Lines.First(l => l.Action != null && l.Action.Id == "khata").Action.Create(sim.State.Clock.SimTime), Is.TypeOf<SetKhata>());
             Assert.That(settings.Lines.Any(l => l.Label == "Quality"), Is.False, "a kirana sells one grade");
             AssertWhys(sim, settings);

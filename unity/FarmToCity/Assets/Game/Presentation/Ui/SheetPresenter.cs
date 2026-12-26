@@ -1243,12 +1243,20 @@ namespace Game.Presentation.Ui
             row.style.alignItems = Align.Center;
             row.style.flexShrink = 0;
             Label name = UiKit.Heading1(line.Label, 36, UiKit.Wood);
-            name.style.width = 210; name.style.flexShrink = 0;
+            name.style.width = line.WhyKey == null ? 210 : 270; name.style.flexShrink = 0; // a setting's name is longer ("Atta laddoo, kg a day", Preview 65)
+            name.style.whiteSpace = WhiteSpace.Normal;
             row.Add(name);
-            VisualElement strip = TabStrip(line.Tabs, line.TabOn);
+            VisualElement strip = TabStrip(line.Tabs, line.TabOn, line.WhyKey == null ? 28 : 16); // up to five beside the name
             strip.style.flexGrow = 1; strip.style.flexShrink = 1; strip.style.flexBasis = 0;
             row.Add(strip);
-            return row;
+            AddWhyChip(row, line);
+            if (line.Note == null) return row;
+            var box = new VisualElement { pickingMode = PickingMode.Ignore };
+            box.Add(row);
+            Label note = UiKit.Text(line.Note, 28, line.NoteTone == Tone.Warn ? UiKit.Warn : UiKit.Wood, UiKit.Body);
+            note.style.whiteSpace = WhiteSpace.Normal;
+            box.Add(note);
+            return box;
         }
 
         /// <summary>The name of a tab row's sideways scroll (spec 030 §3.2).</summary>
@@ -1259,7 +1267,7 @@ namespace Game.Presentation.Ui
         /// share the row when they fit; a row that doesn't fit scrolls sideways with a fade at each edge that has more, and opens with the
         /// showing tab in view (spec 030 §3.2: the Hiring board's seven roles ran past the sheet).
         /// </summary>
-        private VisualElement TabStrip(System.Collections.Generic.List<ActionVm> tabs, string showing)
+        private VisualElement TabStrip(System.Collections.Generic.List<ActionVm> tabs, string showing, float side = 28)
         {
             var holder = new VisualElement { pickingMode = PickingMode.Ignore };
             holder.style.marginTop = 10;
@@ -1274,12 +1282,18 @@ namespace Game.Presentation.Ui
             {
                 ActionVm tab = tabs[i];
                 bool on = tab.Id == showing;
-                Button b = UiKit.MakeButton(tab.Label, on ? ActionLook.Primary : ActionLook.Secondary, () => { if (!on && OnAction != null) OnAction(tab); });
+                Button b = UiKit.MakeButton(tab.Label, on ? ActionLook.Primary : ActionLook.Secondary, () => { if (!on && OnAction != null) OnAction(tab); }, tab.Detail, tab.Enabled || on);
                 b.name = tab.Id;
                 b.style.minWidth = 0;
                 b.style.flexGrow = 1; b.style.flexShrink = 0;
-                b.style.paddingLeft = 28; b.style.paddingRight = 28;
+                b.style.paddingLeft = side; b.style.paddingRight = side;
                 b.style.marginTop = 0; b.style.marginRight = i == tabs.Count - 1 ? 0 : 14;
+                if (tab.Detail != null)
+                {
+                    b.style.paddingTop = 4; b.style.paddingBottom = 4; // two lines in a one-line button's height: five settings fit a phone (Preview 65)
+                    Label title = b.Q<Label>(UiKit.TitleName);
+                    title.style.marginTop = -10; title.style.marginBottom = -14;
+                }
                 scroll.Add(b);
                 if (on) current = b;
             }
@@ -1840,7 +1854,7 @@ namespace Game.Presentation.Ui
                 if (l.Tree != null) foreach (var g in l.Tree.Generations) foreach (TreePersonVm p in g) key.Append('|').Append(p.Text);
                 key.Append('|').Append(l.Label).Append('=').Append(l.Value).Append(l.Note).Append(l.Badge).Append(l.Tag).Append(l.WhyKey).Append(l.Stars.HasValue ? l.Stars.Value.Solid * 10 + l.Stars.Value.Faded : -1);
                 if (l.Figures != null) foreach (FigureVm f in l.Figures) key.Append('|').Append(f.Label).Append(f.Value);
-                if (l.Tabs != null) foreach (ActionVm t in l.Tabs) key.Append('|').Append(t.Label).Append(l.TabOn);
+                if (l.Tabs != null) foreach (ActionVm t in l.Tabs) key.Append('|').Append(t.Label).Append(t.Detail).Append(t.Enabled).Append(l.TabOn);
                 if (l.Buttons != null) foreach (ActionVm b in l.Buttons) key.Append('|').Append(b.Label).Append(b.Detail).Append(b.Count).Append(b.Enabled).Append(b.Chosen);
                 if (l.Action != null) key.Append('|').Append(l.Action.Label).Append(l.Action.Detail).Append(l.Action.Enabled).Append(l.Action.DisabledReason);
                 if (l.Amount != null) key.Append('|').Append(l.Amount.Id).Append(l.Amount.Min).Append(',').Append(l.Amount.Max).Append(',').Append(l.Amount.Mark).Append(',').Append(l.Amount.Span).Append(',').Append(l.Amount.Start);

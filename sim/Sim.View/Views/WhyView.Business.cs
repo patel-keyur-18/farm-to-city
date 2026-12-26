@@ -386,6 +386,13 @@ namespace Sim.View.Views
             int good = (int)(id % 1000);
             long trader = sim.Config.Game.Market.Region.TraderBuyPerDay(good);
             WhyVm vm = New(ctx, "why.recipeMix.title", ctx.Fmt.Kg(b.Mix[good]), "good", ctx.Strings.Get(sim.Config.Game.Market.Goods[good].NameKey));
+            if (t.Kind == ShopKind.Sweets) // it sells over its own counter, not to the shops
+            {
+                Row(vm, ctx, "why.recipeMix.customers", ctx.Fmt.Kg(ShopRules.ExpectedPerDay(sim, t.Kind, good, b.TileId < 0 ? ShopRules.Defs(sim).SquareTile : b.TileId)));
+                Text(vm, ctx, b.Quality >= 2 ? "why.recipeMix.leftGood" : "why.recipeMix.left", "pct", ctx.Fmt.Percent(sim.Config.Game.Market.Goods[good].SpoilagePerDay));
+                vm.Footnote = ctx.Strings.Get("why.recipeMix.lesson");
+                return vm;
+            }
             Row(vm, ctx, "why.recipeMix.shops", ctx.Fmt.Kg(BusinessRules.ShopGramsPerDay(sim, t, good)));
             if (trader > 0) Row(vm, ctx, "why.recipeMix.trader", ctx.Fmt.Kg(trader));
             Text(vm, ctx, trader > 0 ? "why.recipeMix.keeps" : "why.recipeMix.fresh");

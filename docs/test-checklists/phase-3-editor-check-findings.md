@@ -61,7 +61,7 @@ Numbers and statements that are false.
 - [x] B17 Every business shows a loss for the first half of each season (flour mill −12,190, then +4,671 at the close), because the whole wage is paid on day one. Nothing says so
 - [ ] B18 A shop that sold out does not say so. The tea stall is capped at 32.8 L of milk a day, sells out and earns 394 a season; the plan for one says 58,144. Nothing says "raise Milk a day"
 - [ ] B19 Marketing offers "+0.038", "+0.076", "+0.150"; the card says "Adds to your score +0.038". Nobody can tell what that buys
-- [ ] B20 A shop's settings open on *Manager* and *Worth*; hours, price and quality are below. *Change* shows only the next value, never the choices. **Owner**
+- [x] B20 A shop's settings open on *Manager* and *Worth*; hours, price and quality are below. *Change* shows only the next value, never the choices. **Owner**
 - [ ] B21 *Orders*: each buyer has a button "Half-season". It is the time they have to pay; nothing says so, and a tap changes it at once
 - [ ] B22 Confirm cards do not name what they are about: "Let this worker go?", "Start this business?", "Offer this manager the job?", "Buy this machine?", "Pay for it?". The manager's card also leaves out his wage from the next season and his tenth of the profit
 - [ ] B23 "Give it" on a benefit takes the whole cost at once (11,431 coins for a crew of 12) with no card and no total on the button
