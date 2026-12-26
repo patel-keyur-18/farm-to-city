@@ -48,7 +48,7 @@ namespace Sim.View.Views
         {
             BenefitsDef d = BenefitRules.Defs(ctx.Sim);
             Business b = BusinessOf(ctx, id);
-            WhyVm vm = New(ctx, "why.night.title", b == null ? "" : ctx.Fmt.Integer(NightRules.ShortCount(ctx.Sim, b)) + " / " + ctx.Fmt.Integer(d.NightLookBack));
+            WhyVm vm = New(ctx, "why.night.title", b == null ? "" : ctx.Strings.Get("why.night.short", "n", ctx.Fmt.Integer(NightRules.ShortCount(ctx.Sim, b)), "of", ctx.Fmt.Integer(d.NightLookBack)));
             Text(vm, ctx, "why.night.what", "from", ctx.Fmt.Integer(d.NightStart), "to", ctx.Fmt.Integer(d.NightEnd));
             Row(vm, ctx, "why.night.offered", ctx.Fmt.Integer(d.NightNeedDays), "of", ctx.Fmt.Integer(d.NightLookBack));
             Row(vm, ctx, "why.night.wage", "+" + ctx.Fmt.Percent(d.NightWageUp));

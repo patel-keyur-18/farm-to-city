@@ -78,8 +78,8 @@ namespace Sim.View.Tests
             Simulation sim = Situations.RiceMill();
             Business mill = sim.State.Businesses.Businesses.Last(x => BusinessRules.TypeOf(sim, x).IsMillTrade);
             SheetVm vm = BusinessSheet.Build(ViewKit2.Context(sim), mill.Id);
-            Assert.That(vm.Lines.Select(l => l.Label), Does.Contain("Haulage this season").And.Contain("Your route"));
-            Assert.That(vm.Lines.Single(l => l.Label == "Your route").Value, Does.EndWith("%"), "a factor in words, not × 1.07");
+            Assert.That(vm.Lines.Select(l => l.Label), Does.Contain("Haulage this season").And.Contain("What your road adds to each trip"));
+            Assert.That(vm.Lines.Single(l => l.Label == "What your road adds to each trip").Value, Does.EndWith("%"), "a factor in words, not × 1.07");
             WhysResolve(sim, vm);
         }
     }

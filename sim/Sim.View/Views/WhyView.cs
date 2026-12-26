@@ -25,7 +25,7 @@ namespace Sim.View.Views
         public WhyRowVm(string label, string value, string note = null)
         {
             Label = label;
-            Value = value;
+            Value = Text.Formatter.NoMinusZero(value);
             Note = note;
         }
     }
@@ -34,7 +34,9 @@ namespace Sim.View.Views
     public sealed class WhyVm
     {
         public string Title { get; internal set; }
-        public string Value { get; internal set; }
+        /// <summary>The headline figure; null when it would only repeat the title ("Water = Water").</summary>
+        public string Value { get { return _value == Title ? null : _value; } internal set { _value = value; } }
+        private string _value;
         public List<WhyRowVm> Rows { get; } = new List<WhyRowVm>();
         public string Footnote { get; internal set; }
 

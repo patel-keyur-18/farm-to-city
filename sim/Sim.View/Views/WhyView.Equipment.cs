@@ -14,9 +14,9 @@ namespace Sim.View.Views
             long price = EquipmentRules.Price(sim, d) + EquipmentRules.BullocksPrice(sim, d);
             WhyVm vm = New(ctx, "why.machine.title", d.Bullocks > 0 ? ctx.Strings.Get("equipment.withPair", "price", ctx.Fmt.Coins(price)) : ctx.Fmt.Coins(price),
                 "machine", ctx.Strings.Get(d.NameKey).ToLowerInvariant()); // the price: the whole "Works 20 fields · …" line overran the title
-            Row(vm, ctx, "why.machine.acres", ctx.Fmt.Integer(d.Acres));
-            Row(vm, ctx, "why.machine.labour", ctx.Fmt.Percent(d.LabourCut)); // saved: no minus, so it isn't drawn as a loss
-            Row(vm, ctx, "why.machine.tools", Effect(ctx, d.Tools));
+            if (d.Acres > 0) Row(vm, ctx, "why.machine.acres", ctx.Fmt.Integer(d.Acres)); // a tempo works no field
+            if (d.LabourCut > Sim.Core.Maths.Fixed.Zero) Row(vm, ctx, "why.machine.labour", ctx.Fmt.Percent(d.LabourCut)); // saved: no minus, so it isn't drawn as a loss
+            if (d.Acres > 0) Row(vm, ctx, "why.machine.tools", Effect(ctx, d.Tools));
             if (d.CartKg > 0) Row(vm, ctx, "why.machine.cart", ctx.Fmt.Kg(d.CartKg * 1000));
             if (d.Bullocks > 0) Row(vm, ctx, "why.machine.bullocks", ctx.Fmt.Integer(d.Bullocks));
             if (d.DieselPerAcreSeason > 0) Row(vm, ctx, "why.machine.diesel", Money(ctx, Sim.Core.Market.MarketRules.Indexed(sim, d.DieselPerAcreSeason)));

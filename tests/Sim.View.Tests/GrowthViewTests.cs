@@ -65,7 +65,7 @@ namespace Sim.View.Tests
             AssertWhys(sim, settings);
 
             SheetVm customers = BusinessSheet.Build(ctx, shop.Id, ShopSheet.Customers);
-            Assert.That(customers.Lines.Select(l => l.Label), Does.Contain("of which marketing").And.Contain("of which khata").And.Contain("The village grocer's staples reacts"));
+            Assert.That(customers.Lines.Select(l => l.Label), Does.Contain("of which marketing").And.Contain("of which khata").And.Contain("Will it react? The village grocer's staples"));
             AssertWhys(sim, customers);
 
             SheetVm books = BusinessSheet.Build(ctx, shop.Id, BusinessSheet.Books);

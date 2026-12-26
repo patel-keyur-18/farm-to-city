@@ -553,7 +553,7 @@ namespace Sim.View.Views
         /// <summary>Up to five names, then "and N more" (spec 020 §3.7).</summary>
         private static string AtMostFive(ViewContext ctx, List<string> items)
         {
-            if (items.Count <= 5) return And(ctx, items);
+            if (items.Count <= 6) return And(ctx, items); // "and 1 more" is as long as its name
             return ctx.Strings.Get("hint.sowMore", "crops", string.Join(", ", items.GetRange(0, 5)), "n", (items.Count - 5).ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
 

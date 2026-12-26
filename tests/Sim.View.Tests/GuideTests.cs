@@ -460,7 +460,7 @@ namespace Sim.View.Tests
             EraRules.OnHarvest(sim, 85, Fixed.Parse("1.1"));
             EraRules.OnSeasonClosed(sim, 0, sim.Period);
             vm = ProgressSheet.Build(ctx);
-            Assert.That(vm.Lines[0].Value, Is.EqualTo("2 of 6"));
+            Assert.That(vm.Lines[0].Value, Is.EqualTo("2 now · a builder needs 6"));
             Assert.That(vm.Lines[1].Value, Is.EqualTo("100% (needs 90%)"));
             Assert.That(EraRules.Acres(sim, sim.Period), Is.EqualTo(2));
 

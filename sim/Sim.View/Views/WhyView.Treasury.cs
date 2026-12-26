@@ -32,7 +32,7 @@ namespace Sim.View.Views
         private static string EntryLine(ViewContext ctx, JournalEntry e)
         {
             long day = e.SimTime % ctx.Sim.Clock.SecondsPerSeason / Sim.Core.Definitions.ClockDef.SecondsPerDay + 1;
-            return ctx.Strings.Get("why.treasury.entry", "day", ctx.Fmt.Integer(day), "what", EntryName(ctx, e));
+            return ctx.Strings.Get("why.treasury.entry", "season", FieldSheets.SeasonName(ctx, e.Period), "day", ctx.Fmt.Integer(day), "what", EntryName(ctx, e));
         }
 
         private static string EntryName(ViewContext ctx, JournalEntry e)
@@ -45,12 +45,21 @@ namespace Sim.View.Views
             {
                 case "line": return s.Get("treasury.line." + r.Substring(5).Replace(":2", ""));
                 case "business": return s.Get("why.treasury.fromShop", "n", r.Substring(9));
-                case "works": return s.Get("why.treasury.works", "name", r.Substring(6));
+                case "works": return WorkEntry(ctx, r.Substring(6));
                 case "tax": return s.Get("why.treasury.tax", "who", Payer(ctx, r.Substring(4)));
-                case "fee": return s.Get("why.treasury.fee", "who", r.Substring(4));
+                case "fee": return s.Get("why.treasury.fee." + r.Substring(4));
                 case "founder": return s.Get("why.treasury.gift");
                 default: return s.Get(e.DescriptionKey.StartsWith("ledger.townGrantUntied") ? "account.GrantUntied" : e.DescriptionKey.StartsWith("ledger.townGrantTied") ? "account.GrantTied" : "account.StartUpGrant");
             }
+        }
+
+        /// <summary>A work the town built or wears down, by its name: a road, a lane section, or the building.</summary>
+        private static string WorkEntry(ViewContext ctx, string id)
+        {
+            var s = ctx.Strings;
+            if (id.StartsWith("lane_", System.StringComparison.Ordinal)) return s.Get("why.treasury.workLane");
+            if (id.StartsWith("road_", System.StringComparison.Ordinal)) return s.Get("why.treasury.workRoad", "road", s.Has("road." + id.Substring(5)) ? s.Get("road." + id.Substring(5)) : s.Get("tender.road"));
+            return Sim.Core.Town.UtilityRules.OfWork(ctx.Sim, id) >= 0 || s.Has("build.kind." + id) ? DebtSheet.Work(ctx, id) : s.Get("why.treasury.workOther");
         }
 
         /// <summary>A tax's or fee's payer in words: you, the old village, a business of yours or a village shop.</summary>
@@ -320,12 +329,21 @@ namespace Sim.View.Views
 
         private static void AccountRows(ViewContext ctx, WhyVm vm, Ledger ledger, long period, Account account)
         {
+            var order = new System.Collections.Generic.List<string>();
+            var sums = new System.Collections.Generic.Dictionary<string, long>();
             foreach (JournalEntry e in ledger.Entries)
             {
                 if (e.Period != period || e.DescriptionKey == "ledger.closeSeason") continue; // the sweep to the fund balance isn't a movement
                 foreach (Posting p in e.Postings)
-                    if (p.Account == account) vm.Rows.Add(new WhyRowVm(EntryLine(ctx, e), Money(ctx, System.Math.Abs(p.Amount))));
+                    if (p.Account == account)
+                    {
+                        string line = EntryLine(ctx, e);
+                        sums.TryGetValue(line, out long so); // one bill paid in two passes (the clerk's wage) is one line
+                        if (so == 0) order.Add(line);
+                        sums[line] = so + System.Math.Abs(p.Amount);
+                    }
             }
+            foreach (string line in order) vm.Rows.Add(new WhyRowVm(line, Money(ctx, sums[line])));
         }
 
         /// <summary>A season's result and what the town has (<paramref name="id"/> = the period).</summary>

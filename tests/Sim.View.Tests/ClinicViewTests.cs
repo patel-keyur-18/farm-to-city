@@ -110,7 +110,7 @@ namespace Sim.View.Tests
             sim.AdvanceTo(t + 48 * Hour);
             SheetVm waiting = Plot(sim, "clinic_plot");
             Assert.That(waiting.Title, Is.EqualTo("The village clinic"));
-            Assert.That(waiting.Lines.Select(l => l.Value), Does.Contain("Waiting for his house"));
+            Assert.That(waiting.Lines.Select(l => l.Value), Does.Contain("Waiting for their house"));
             Assert.That(waiting.Lines.Where(l => l.Label == "Sick days").Single().Value, Is.EqualTo("—"));
             AssertWhys(sim, waiting);
 

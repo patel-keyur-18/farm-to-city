@@ -13,7 +13,7 @@ namespace Sim.View.Views
         private static WhyVm SupervisorWhy(ViewContext ctx, long id)
         {
             WorkplaceDef d = WorkplaceSheet.Defs(ctx);
-            WhyVm vm = New(ctx, "why.supervisor.title", ctx.Fmt.Integer(d.SupervisorMinWorkers) + "+");
+            WhyVm vm = New(ctx, "why.supervisor.title", ctx.Strings.Get("why.workplace.from", "n", ctx.Fmt.Integer(d.SupervisorMinWorkers)));
             Row(vm, ctx, "why.supervisor.span", ctx.Fmt.Integer(d.SupervisorSpan));
             Row(vm, ctx, "why.supervisor.star", "+" + ctx.Fmt.Decimal1(d.OutputPerStar * Fixed.FromInt(100)) + "%");
             Row(vm, ctx, "why.supervisor.risk", ctx.Fmt.Percent(d.RiskHalf));
@@ -64,7 +64,7 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             WorkplaceDef d = WorkplaceSheet.Defs(ctx);
             List<IStaff> list = WorkplaceRules.Workers(sim, place);
-            WhyVm vm = New(ctx, "why.conflict.title", list.Count < d.ConflictMinWorkers ? ctx.Fmt.Integer(d.ConflictMinWorkers) + "+" : WorkplaceSheet.Season(ctx, WorkplaceRules.ConflictChance(sim, place)));
+            WhyVm vm = New(ctx, "why.conflict.title", list.Count < d.ConflictMinWorkers ? ctx.Strings.Get("why.conflict.none") : WorkplaceSheet.Season(ctx, WorkplaceRules.ConflictChance(sim, place)));
             Row(vm, ctx, "why.conflict.base", ctx.Fmt.Decimal1(d.ConflictChance * Fixed.FromInt(100)) + "%", "n", ctx.Fmt.Integer(d.ConflictMinWorkers));
             Row(vm, ctx, "why.conflict.tired", ctx.Strings.Get("why.points", "n", ctx.Fmt.Decimal1(WorkplaceRules.AverageFatigue(list) * Fixed.FromInt(100))), "k", ctx.Fmt.Integer(d.ConflictFatigue.RoundToLong()));
             Text(vm, ctx, "why.conflict.supervisor");
@@ -79,7 +79,7 @@ namespace Sim.View.Views
             WorkplaceDef d = WorkplaceSheet.Defs(ctx);
             List<IStaff> list = WorkplaceRules.Workers(sim, place);
             PlaceRelations r = sim.State.People.Workplace.Relations(place);
-            WhyVm vm = New(ctx, "why.association.title", ctx.Fmt.Integer(d.AssocMinWorkers) + "+");
+            WhyVm vm = New(ctx, "why.association.title", ctx.Strings.Get("why.workplace.from", "n", ctx.Fmt.Integer(d.AssocMinWorkers)));
             Text(vm, ctx, "why.association.when", "n", ctx.Fmt.Integer(d.AssocMinWorkers));
             Row(vm, ctx, "why.association.pay", ctx.Strings.Get(WorkplaceRules.PayLow(sim, list) ? "why.yes" : "why.no"), "pct", ctx.Fmt.Percent(d.AssocPayUnder));
             Row(vm, ctx, "why.association.tired", ctx.Strings.Get(r != null && r.TiredCloses >= d.AssocCloses ? "why.yes" : "why.no"), "level", ctx.Fmt.Decimal1(d.AssocFatigue * Fixed.FromInt(100)), "closes", ctx.Fmt.Integer(d.AssocCloses));

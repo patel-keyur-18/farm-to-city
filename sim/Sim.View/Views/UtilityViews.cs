@@ -434,7 +434,7 @@ namespace Sim.View.Views
             switch (row)
             {
                 case UtilitySheet.Cost:
-                    vm = New(ctx, "why.utility.cost.title", Money(ctx, UtilityRules.Cost(sim, u)), "name", UtilitySheet.Name(ctx, u));
+                    vm = New(ctx, "why.utility.cost.title", Money(ctx, UtilityRules.Cost(sim, u)), "name", PeopleWords.Mid(UtilitySheet.Name(ctx, u)));
                     if (UtilityRules.TakesMaterials(sim, u))
                     {
                         BuildQuote q = ConstructionRules.Quote(sim, ConstructionRules.Def(sim).KindOfWork(d.Work).Id, BuildProject.Town, 1);

@@ -323,7 +323,7 @@ namespace Sim.View.Views
         public LineVm(string label, string value, string whyKey = null, long whyId = 0)
         {
             Label = label;
-            Value = value;
+            Value = Text.Formatter.NoMinusZero(value);
             WhyKey = whyKey;
             WhyId = whyId;
         }

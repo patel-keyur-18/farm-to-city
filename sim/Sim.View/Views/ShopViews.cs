@@ -216,7 +216,7 @@ namespace Sim.View.Views
             {
                 Business there = sim.State.Businesses.OnPitch(p);
                 Rival newcomer = sim.State.Shops.OnPitch(p);
-                var line = new LineVm(ShopWords.Pitch(ctx, p), there != null ? s.Get("shopPlace.taken", "name", BusinessWords.Name(ctx, BusinessRules.TypeOf(sim, there)))
+                var line = new LineVm(ShopWords.Pitch(ctx, p), there != null ? s.Get("shopPlace.taken", "name", BusinessWords.InSentence(ctx, BusinessRules.TypeOf(sim, there)))
                     : newcomer != null ? s.Get("shopPlace.takenNewcomer", "name", s.Get("shop.newcomerKind." + ShopWords.KindKey(newcomer.Kind)))
                     : s.Get("shopPlace.free", "rent", ctx.Fmt.Coins(MarketRules.Indexed(sim, d.PitchRent))), "pitchRent", type) { Icon = "pitch" };
                 if (there == null && newcomer == null)

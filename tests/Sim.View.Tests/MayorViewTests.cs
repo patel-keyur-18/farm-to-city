@@ -31,7 +31,7 @@ namespace Sim.View.Tests
             Assert.That((chair.Label, chair.Value), Is.EqualTo(("The chair", "Mayor Sanjay")));
             WhyVm why = WhyView.Build(ctx, Mayor.Why, 0);
             WhyTests.AssertWords("mayor", why);
-            Assert.That(why.Value, Is.EqualTo("Mayor"));
+            Assert.That(why.Title, Is.EqualTo("Mayor"));
 
             Simulation opposed = Named(Situations.Opposed());
             ViewContext oc = ViewKit2.Context(opposed);
@@ -39,7 +39,7 @@ namespace Sim.View.Tests
             Assert.That(FounderSheet.Build(oc).Subtitle, Is.EqualTo("Founder · Chandanwadi"));
             WhyVm w = WhyView.Build(oc, Mayor.Why, 0);
             WhyTests.AssertWords("founder", w);
-            Assert.That(w.Value, Is.EqualTo("Founder"));
+            Assert.That(w.Title, Is.EqualTo("Founder"));
         }
 
         [Test]

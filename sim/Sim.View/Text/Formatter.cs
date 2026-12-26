@@ -81,6 +81,9 @@ namespace Sim.View.Text
         /// <summary>Whole coins from money (1/100 coin), rounded half away from zero.</summary>
         public static long WholeCoins(long money) { return Money.RoundToCoin(money) / Money.Coin; }
 
+        /// <summary>"−0 coins" is nothing at all.</summary>
+        internal static string NoMinusZero(string text) { return text != null && text.StartsWith("−0 ", StringComparison.Ordinal) ? text.Substring(1) : text; }
+
         /// <summary>To the coin shown, still in hundredths: figures rounded this way add up on the screen.</summary>
         public static long Whole(long money) { return Money.RoundToCoin(money); }
 
