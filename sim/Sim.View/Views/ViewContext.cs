@@ -448,6 +448,9 @@ namespace Sim.View.Views
         public System.Collections.Generic.List<ActionVm> Switch { get; internal set; }
         public string SwitchOn { get; internal set; }
 
+        /// <summary>Which of a sheet's pages this is, when one takes another's place under the same title (a festival planned, booked, over): a new page opens at its top. Null for a sheet with one.</summary>
+        public string Page { get; internal set; }
+
         /// <summary>The bottom buttons share the sheet's width (the treasury's three), instead of standing at its left.</summary>
         public bool WideActions { get; internal set; }
 

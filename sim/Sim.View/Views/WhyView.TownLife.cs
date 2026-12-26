@@ -39,18 +39,47 @@ namespace Sim.View.Views
             return vm;
         }
 
-        /// <summary>What a festival costs and does (spec 026 §3.1).</summary>
+        /// <summary>What a festival costs (spec 026 §3.1): so much for each of the town's people, at this year's prices.</summary>
         private static WhyVm Festival(ViewContext ctx, long id)
         {
             Simulation sim = ctx.Sim;
-            FestivalDef d = FestivalRules.Def(sim);
             int kind = (int)id;
             WhyVm vm = New(ctx, "why.festival.title", Money(ctx, FestivalRules.Cost(sim, kind)));
-            Row(vm, ctx, "why.festival.perPerson", Money(ctx, d.Kinds[kind].PerPerson * Sim.Core.Finance.Money.Coin));
+            Row(vm, ctx, "why.festival.perPerson", ctx.Fmt.PaiseCoins(Sim.Core.Market.MarketRules.Indexed(sim, FestivalRules.Def(sim).Kinds[kind].PerPerson * Sim.Core.Finance.Money.Coin)));
             Row(vm, ctx, "why.festival.people", ctx.Fmt.Integer(FestivalRules.People(sim)));
-            Row(vm, ctx, "why.festival.lift", ctx.Strings.Get("why.festival.liftValue", "in", ctx.Fmt.Integer(d.InReach), "out", ctx.Fmt.Integer(d.Outside)));
-            Row(vm, ctx, "why.festival.shops", ctx.Strings.Get("why.festival.shopsValue", "chai", Pct(ctx, d.ShopChai), "veg", Pct(ctx, d.ShopVeg)));
             Text(vm, ctx, "why.festival.text");
+            return vm;
+        }
+
+        /// <summary>The day's happiness: inside the venue's reach and elsewhere, gone the next day.</summary>
+        private static WhyVm FestivalLift(ViewContext ctx, long id)
+        {
+            FestivalDef d = FestivalRules.Def(ctx.Sim);
+            WhyVm vm = New(ctx, "why.festivalLift.title", "+" + ctx.Fmt.Integer(d.InReach));
+            Row(vm, ctx, "why.festivalLift.hall", "+" + ctx.Fmt.Integer(d.InReach), "m", ctx.Fmt.Integer(FestivalRules.Reach(ctx.Sim, FestivalDef.Hall)));
+            Row(vm, ctx, "why.festivalLift.square", "+" + ctx.Fmt.Integer(d.InReach), "m", ctx.Fmt.Integer(FestivalRules.Reach(ctx.Sim, FestivalDef.Square)));
+            Row(vm, ctx, "why.festivalLift.else", "+" + ctx.Fmt.Integer(d.Outside));
+            Text(vm, ctx, "why.festivalLift.text");
+            return vm;
+        }
+
+        /// <summary>What sells more on the day, by the kind of shop.</summary>
+        private static WhyVm FestivalShops(ViewContext ctx, long id)
+        {
+            FestivalDef d = FestivalRules.Def(ctx.Sim);
+            WhyVm vm = New(ctx, "why.festivalShops.title", "+" + Pct(ctx, d.ShopChai));
+            Row(vm, ctx, "why.festivalShops.chai", "+" + Pct(ctx, d.ShopChai));
+            Row(vm, ctx, "why.festivalShops.veg", "+" + Pct(ctx, d.ShopVeg));
+            Text(vm, ctx, "why.festivalShops.text");
+            return vm;
+        }
+
+        /// <summary>The day of rest: its hours, who rests and what stays open.</summary>
+        private static WhyVm FestivalDay(ViewContext ctx, long id)
+        {
+            WhyVm vm = New(ctx, "why.festivalDay.title", ctx.Strings.Get("festival.allDay"));
+            Text(vm, ctx, "why.festivalDay.text");
+            Text(vm, ctx, "why.festivalDay.open");
             return vm;
         }
 

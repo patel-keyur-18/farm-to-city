@@ -13,7 +13,7 @@ Numbers and statements that are false.
 - [x] A1 The treasury's *Money in* counts only grants, pitch rents and gifts. The close also counts house tax, business tax, market fees, highway fees and sorted waste, so the page shows less coming in than going out (19,755 against 26,548) and still says "Covered, 6,202 to spare". In the mature town 1,94,640 is shown and 2,46,770 expected. **Owner** (the first page's design, with B1)
 - [x] A2 The *Why?* of "At the close": "Left over = 0 coins" beside "6,202 coins to spare"; its "Grants certain by the close" holds the taxes too
 - [x] A3 After booking a festival the page is blank: the list keeps its old scroll, past the end of the new short page. A player must scroll to read the cost, so everyone meets it
-- [ ] A4 The festival's cost row: "80 coins coins for each of your 172 people" is 13,760, not the 15,544 shown. This year's prices are left out, in the *Why?* too
+- [x] A4 The festival's cost row: "80 coins coins for each of your 172 people" is 13,760, not the 15,544 shown. This year's prices are left out, in the *Why?* too
 - [ ] A5 A budget reason that is false: Health "budget 2,661, needs 39,608: Prices rose". The doctor's allowance is new; prices had little to do with it
 - [ ] A6 The taxes sheet, with both rates changed, shows the two changes together under each tax: House tax says −1,31,213 when the whole house tax is 23,821
 - [ ] A7 A works card says "The town can pay it from what it takes in" when you have already set both taxes to 0% from the next season (short by 86,000 a season on the taxes sheet)
@@ -45,14 +45,14 @@ Numbers and statements that are false.
 
 ### Festivals
 
-- [ ] B7 A planned festival says only its name, place and "Tomorrow". Nothing says it runs from 0:00 to 24:00, that nobody works, what stays open, what it gives or what it cost. **Owner** (the festival page)
-- [ ] B8 Planning one: the cost, the hours and what it does are below the fold; the green button has no price
-- [ ] B9 The confirm card leaves out the festival's name, its hours, that nobody works and what you gain
-- [ ] B10 Nothing tells a player that festivals exist: no Menu entry, no letter, no bell line, and *When you're a Township* does not list them. They are found by tapping the banyan tree or the hall
-- [ ] B11 The bell's "Seed Fair is tomorrow" is the last of 12 lines, with no hours and no effect
-- [ ] B12 On the day: a green pill that does nothing when tapped. The People page shows the hands as if they were working
-- [ ] B13 The day after: happiness drops back from 84 to 81 and nothing says the fair ended or what it did
-- [ ] B14 Away over a festival: the away card says nothing about it, and there is no phone notification for one
+- [x] B7 A planned festival says only its name, place and "Tomorrow". Nothing says it runs from 0:00 to 24:00, that nobody works, what stays open, what it gives or what it cost. **Owner** (the festival page)
+- [x] B8 Planning one: the cost, the hours and what it does are below the fold; the green button has no price
+- [x] B9 The confirm card leaves out the festival's name, its hours, that nobody works and what you gain
+- [x] B10 Nothing tells a player that festivals exist: no Menu entry, no letter, no bell line, and *When you're a Township* does not list them. They are found by tapping the banyan tree or the hall
+- [x] B11 The bell's "Seed Fair is tomorrow" is the last of 12 lines, with no hours and no effect
+- [x] B12 On the day: a green pill that does nothing when tapped. The People page shows the hands as if they were working
+- [x] B13 The day after: happiness drops back from 84 to 81 and nothing says the fair ended or what it did
+- [x] B14 Away over a festival: the away card says nothing about it, and there is no phone notification for one
 - [ ] B15 "Rain Night" is a whole day from 0:00. **Owner** (its name or its hours)
 
 ### Businesses
@@ -109,13 +109,13 @@ Numbers and statements that are false.
 - [ ] C5 "Refuse" (mood and output down) is the green button on the association card
 - [ ] C6 "Missed" is a green tag on the manager's report
 - [ ] C7 Two houses being built on an acre give two identical *Materials today* buttons
-- [ ] C8 At 125% text a manager's report line is cut, and the festival and policy cards hide their total and warning below the fold. The grid's page cuts a line at 100% too
+- [ ] C8 At 125% text a manager's report line is cut, and the festival and policy cards hide their total and warning below the fold. The grid's page cuts a line at 100% too. On a ripe field at 100%, *Store what fits, sell the rest* is wider than its button (found 2026-12-26)
 - [ ] C9 The potato's supply page shows a patch of grass; the *Events* page has no picture and its ribbon sits off the margin
 - [ ] C10 The era's banner covers the toast that tells of the district's start-up grant
 
 ## D. Words
 
-- [ ] D1 Stale: "festivals come later" and "Doctors and a clinic come later" on people's cards; "The Township will need 60%" and "the district, until the Township" inside a Township; the temple "gathers here on festival days"
+- [ ] D1 Stale: "festivals come later" and "Doctors and a clinic come later" on people's cards; "The Township will need 60%" and "the district, until the Township" inside a Township; the temple "gathers here on festival days" (the two festival ones are done)
 - [ ] D2 Our own names on screen: "Works: grid_connection", "Fee from betterment", "Fee from landUse", "the town's content"
 - [ ] D3 "District grant, untied" and "tied" mean nothing to a player; "the reference price" is "the usual price" elsewhere
 - [ ] D4 Raw figures: "motivation +0.03", "tiredness −0.10", "Your route = 200%"

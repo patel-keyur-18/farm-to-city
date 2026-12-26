@@ -145,7 +145,7 @@ namespace Sim.View.Views
             long repaid = System.Math.Max(0, owedBefore - owedAfter);
             var vm = new ConfirmCardVm
             {
-                Title = s.Get("confirm." + name + ".title"), Subtitle = Subject(ctx, c), Hold = kind == ConfirmKind.Hold, HoldMillis = ctx.Ui.ConfirmHoldMillis,
+                Title = c is ScheduleFestival ? null : s.Get("confirm." + name + ".title"), Subtitle = Subject(ctx, c), Hold = kind == ConfirmKind.Hold, HoldMillis = ctx.Ui.ConfirmHoldMillis,
                 CashChange = cash, LoanTaken = taken, LoanRepaid = repaid,
             };
             if (c is SetSavingsCover) Standing(ctx, vm);
@@ -398,19 +398,22 @@ namespace Sim.View.Views
             vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.AnswerPetition.again"), s.Get("confirm.AnswerPetition.againValue", "n", ctx.Fmt.Integer(d.DeclinedQuietCloses)), total: true));
         }
 
-        /// <summary>Holding a festival (spec 026 §3.1): where, which day, the cost, who pays, what is left, and whether the town would still pay its bills.</summary>
+        /// <summary>Holding a festival (spec 026 §3.1, Preview 63): which one, when, where, what you gain and give up, the cost, what is left and whether the town would still pay its bills.</summary>
         private static void Festival(ViewContext ctx, ConfirmCardVm vm, Simulation sim, Simulation after, ScheduleFestival f)
         {
             var s = ctx.Strings;
+            Sim.Core.Town.TownLifeState booked = Sim.Core.Town.TownLifeRules.State(after);
+            vm.Title = s.Get("confirm.ScheduleFestival.title", "name", FestivalSheet.Name(ctx, booked.FestivalKind));
+            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ScheduleFestival.day"), s.Get("confirm.ScheduleFestival.dayValue", "day", FestivalSheet.DayName(ctx, f.DaysAhead))));
             vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ScheduleFestival.where"), FestivalSheet.VenueName(ctx, f.Venue)));
-            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ScheduleFestival.day"), FestivalSheet.DayName(ctx, f.DaysAhead)));
-            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ScheduleFestival.cost"), ctx.Fmt.Coins(Sim.Core.Town.TownLifeRules.State(after).FestivalCost)));
-            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ScheduleFestival.paidBy"), s.Get(f.Payer == Sim.Core.Definitions.FestivalDef.Town ? "festival.theTown" : "festival.youGift")));
-            if (f.Payer == Sim.Core.Definitions.FestivalDef.Town)
+            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ScheduleFestival.gain"), FestivalSheet.Gain(ctx, f.Venue)));
+            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ScheduleFestival.giveUp"), FestivalSheet.GiveUp(ctx)));
+            bool town = f.Payer == Sim.Core.Definitions.FestivalDef.Town;
+            vm.Rows.Add(new ConfirmRowVm(s.Get(town ? "confirm.ScheduleFestival.townPays" : "confirm.ScheduleFestival.youPay"), ctx.Fmt.Coins(booked.FestivalCost)));
+            if (town)
             {
                 long shortBy = Sim.Core.Town.TreasuryRules.Forecast(after).Short;
-                vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ScheduleFestival.guard"), shortBy > 0 ? s.Get("confirm.ScheduleFestival.guardShort", "short", ctx.Fmt.Coins(shortBy)) : s.Get("confirm.ScheduleFestival.guardOk")));
-                vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ScheduleFestival.treasuryAfter"), ctx.Fmt.Coins(after.State.Treasury.Cash), total: true));
+                vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ScheduleFestival.treasuryAfter"), ctx.Fmt.Coins(after.State.Treasury.Cash) + " · " + (shortBy > 0 ? s.Get("confirm.ScheduleFestival.guardShort", "short", ctx.Fmt.Coins(shortBy)) : s.Get("confirm.ScheduleFestival.guardOk")), total: true));
             }
             else vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.cashAfter"), ctx.Fmt.Coins(after.State.Ledger.Cash), total: true));
         }

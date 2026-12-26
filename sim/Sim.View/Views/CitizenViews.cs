@@ -43,7 +43,7 @@ namespace Sim.View.Views
                 rows.Add(Row(ctx, x.Id, "needs.safety", CivicRules.Safety(sim, x), CivicNote(ctx, x, CivicDef.Watchman)));
 
             rows.Add(LineVm.Header(s.Get("needs.belonging")));
-            rows.Add(Row(ctx, x.Id, "needs.worship", sim.Config.Game.Population.Belonging, s.Get("needs.worshipNotYet")));
+            rows.Add(Row(ctx, x.Id, "needs.worship", sim.Config.Game.Population.Belonging, s.Get(FestivalRules.On(sim) ? "needs.worshipNote" : "needs.worshipNotYet")));
             AddWaste(ctx, x, rows);
             Fixed sorted = UtilityRules.Recycled(sim);
             if (sorted > Fixed.Zero)

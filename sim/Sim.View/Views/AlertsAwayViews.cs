@@ -294,7 +294,7 @@ namespace Sim.View.Views
                     list.Add(new AlertVm { Level = AlertLevel.Decision, Text = s.Get("lease.alert", "family", TownWords.Household(ctx, lh)), Action = ActionVm.Open("lease:" + lease, s.Get("lease.answer"), new SheetRequest("Household", lease)) });
                 }
             TreasuryAlerts(ctx, list);
-            return System.Linq.Enumerable.ToList(System.Linq.Enumerable.OrderBy(list, a => (int)a.Level)); // urgent first, then what to decide, then notes; each kind in its own order
+            return System.Linq.Enumerable.ToList(System.Linq.Enumerable.ThenBy(System.Linq.Enumerable.OrderBy(list, a => (int)a.Level), a => a.Action != null && a.Action.Id == "festival" ? 0 : 1)); // urgent first, then what to decide, then notes; each kind in its own order
         }
 
         /// <summary>
@@ -537,6 +537,7 @@ namespace Sim.View.Views
             // Only what ripened while away is news; things already waiting before don't bring the card back (ADR 0043 §8).
             if (becameReady > 0 && vm.ReadyCount > 0) rows.Add(new LineVm(s.Get("away.ready"), s.Plural("away.readyValue", vm.ReadyCount), "away", (long)AwayRow.Ready) { Icon = "basket" });
             foreach (KeyValuePair<long, LineVm> m in money) rows.Add(m.Value);
+            int afterMoney = System.Math.Min(rows.Count, ctx.Ui.AwayRowsMax - 1);
 
             // The truck, the orders and the hands' held sales (spec 011 §7).
             if (truckGrams.Count > 0)
@@ -566,6 +567,10 @@ namespace Sim.View.Views
                     if (l.Label != s.Get("away.dayLabour")) rows.Add(new LineVm(l.Label, l.Value, "away", (long)AwayRow.People) { Icon = "person_hand_m" });
 
             rows.AddRange(TownAway.Rows(ctx, events));
+            // A festival's day of rest explains the sums: it stands right under them, never below a list of orders or "and N more".
+            foreach (SimEvent e in events)
+                if (e is FestivalHeld fh)
+                    rows.Insert(afterMoney, new LineVm(s.Get("away.town"), s.Get("away.festival", "name", FestivalSheet.Name(ctx, fh.Kind), "venue", PeopleWords.Mid(FestivalSheet.VenueName(ctx, fh.Venue))), "away", (long)AwayRow.Town) { Icon = "place_council_hall", Note = s.Get("away.festivalNote") });
             rows.AddRange(ShopAway.Rows(ctx, events));
 
             foreach (var x in stood) // spec 044 §3.7: in the machines' own order
@@ -722,7 +727,6 @@ namespace Sim.View.Views
                     case RiverTurned rt: rows.Add(Row(s.Get("away.town"), s.Get("away.river." + rt.State), "place_council_hall")); break; // spec 042 §3.6
                     case UtilityBuilt ub: rows.Add(Row(s.Get("away.town"), s.Get("away.utilityBuilt", "name", PeopleWords.Mid(UtilitySheet.Name(ctx, ub.Utility))), ub.Utility == Sim.Core.Definitions.UtilityDef.Recycling ? "utility_recycling" : "place_" + UtilitySheet.Ids[ub.Utility] + "_plot")); break; // spec 025 §3.1
                     case GridConnected _: rows.Add(Row(s.Get("away.town"), s.Get("away.gridConnected"), "place_grid_plot")); break;
-                    case FestivalHeld fh: rows.Add(Row(s.Get("away.town"), s.Get("away.festival", "name", s.Get("festival." + FestivalRules.Def(sim).Kinds[fh.Kind].Id), "venue", FestivalSheet.VenueName(ctx, fh.Venue)), "place_council_hall")); break; // spec 026 §3.1
                     case EventDefaulted ed:
                         rows.Add(new LineVm(EventSheet.Title(ctx, ed.Def), null, "away", (long)AwayRow.Town) { Icon = EventSheet.Icon(ctx, ed.Def), Note = s.Get("away.eventDefault", "choice", EventSheet.ChoiceName(ctx, ed.Def, ed.Choice), "effect", EventSheet.Outcome(ctx, ed.Def, ed.Choice)) });
                         eventLines = true;

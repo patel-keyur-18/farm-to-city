@@ -750,7 +750,7 @@ namespace Game.Presentation.Ui
         {
             if (line.Banner) return BannerRow(line);
             if (line.Figures != null) return FigureTiles(line.Figures);
-            if (line.Tabs != null) return TabStrip(line.Tabs, line.TabOn);
+            if (line.Tabs != null) return line.Label == null ? TabStrip(line.Tabs, line.TabOn) : PickRow(line);
             if (line.Amount != null) return AmountRow(line);
             if (line.Meter >= 0)
             {
@@ -1233,6 +1233,22 @@ namespace Game.Presentation.Ui
                 box.Add(row);
             }
             return box;
+        }
+
+        /// <summary>A choice among the rows with its name at the left ("Where", "Who pays"), its options beside it (Preview 63).</summary>
+        private VisualElement PickRow(LineVm line)
+        {
+            var row = new VisualElement { pickingMode = PickingMode.Ignore };
+            row.style.flexDirection = FlexDirection.Row;
+            row.style.alignItems = Align.Center;
+            row.style.flexShrink = 0;
+            Label name = UiKit.Heading1(line.Label, 36, UiKit.Wood);
+            name.style.width = 210; name.style.flexShrink = 0;
+            row.Add(name);
+            VisualElement strip = TabStrip(line.Tabs, line.TabOn);
+            strip.style.flexGrow = 1; strip.style.flexShrink = 1; strip.style.flexBasis = 0;
+            row.Add(strip);
+            return row;
         }
 
         /// <summary>The name of a tab row's sideways scroll (spec 030 §3.2).</summary>
@@ -1793,6 +1809,7 @@ namespace Game.Presentation.Ui
             if (!a.Enabled && !string.IsNullOrEmpty(a.DisabledReason))
             {
                 Label why = UiKit.Text(NoOrphan(a.DisabledReason), 27, UiKit.Warn, UiKit.Body);
+                why.name = "reason";
                 why.style.marginTop = 6;
                 why.style.maxWidth = 420;
                 col.Add(why);
@@ -1813,6 +1830,7 @@ namespace Game.Presentation.Ui
 
         public void Show(SheetVm vm, bool refresh = false)
         {
+            bool samePage = Last == null || Last.Page == vm.Page;
             Last = vm;
             var key = new System.Text.StringBuilder(vm.Title).Append('|').Append(vm.Subtitle).Append('|').Append(vm.Tab).Append('|').Append(vm.SwitchOn).Append(vm.Amber);
             foreach (LineVm l in vm.Lines)
@@ -1880,13 +1898,15 @@ namespace Game.Presentation.Ui
                         actions.style.flexWrap = Wrap.NoWrap;
                         col.style.flexGrow = 1; col.style.flexBasis = 0; col.style.maxWidth = StyleKeyword.None; col.style.alignItems = Align.Stretch;
                         col.Q<Button>().style.minWidth = 0;
+                        Label reason = col.Q<Label>("reason");
+                        if (reason != null) { reason.style.maxWidth = StyleKeyword.None; reason.style.unityTextAlign = TextAnchor.MiddleCenter; }
                         if (a == vm.Actions[vm.Actions.Count - 1]) col.Q<Button>().style.marginRight = 0; // flush with the rows above
                     }
                     actions.Add(col);
                 }
                 sheet.Add(actions);
             }
-            Show(sheet, refresh);
+            Show(sheet, refresh && samePage);
         }
 
         /// <summary>Scrolls a laid-out list to <paramref name="y"/>, never past its last row.</summary>

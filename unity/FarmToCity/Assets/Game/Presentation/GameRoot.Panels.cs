@@ -95,6 +95,7 @@ namespace Game.Presentation
                 OnMoney = () => OpenSheet(new SheetRequest("Money", 0)),
                 OnMenu = () => OpenSheet(new SheetRequest("Menu", 0)),
                 OnAlerts = () => OpenSheet(new SheetRequest("Alerts", 0)),
+                OnFestival = () => OpenSheet(new SheetRequest(FestivalSheet.Kind, 0)),
                 OnOrders = () => OpenSheet(new SheetRequest("Orders", 0)),
                 OnBusinesses = () => OpenSheet(new SheetRequest(BusinessHub.Kind, 0)),
                 OnCouncil = () => OpenSheet(Mayor.Open(Sim)),
