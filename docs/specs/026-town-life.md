@@ -37,10 +37,10 @@ Everything is Fixed-point (ADR 0018). Money is in 1/100 coin and indexed by the 
 
 | Rule | Behaviour | Units | Bounds |
 | --- | --- | --- | --- |
-| Four festivals, one a season | Spring *Seed Fair*, Summer *Mango Mela*, Monsoon *Rain Night*, Winter *Harvest Mela*. The player chooses the venue, the payer and the day; the kind follows the season. | festival | one scheduled or held a season |
+| Four festivals, one a season | Spring *Seed Fair*, Summer *Mango Mela*, Monsoon *Monsoon Mela*, Winter *Harvest Mela*. The player chooses the venue, the payer and the day; the kind follows the season. | festival | one scheduled or held a season |
 | Venue | The **community hall** (built, caretaker in post) or the **banyan square** (always). The venue sets the reach (hall `reach` 1,000 m, square `squareReach` 500 m, Manhattan, an acre is 100 m). | venue | 2 |
 | Day | One of the next 3 real days (starts at 0:00, so a 72 h absence never skips it); the festival is that whole day. A festival scheduled in a season's last days can fall in the next season; it keeps the kind of the season it was scheduled in and counts against that season's one. Until it is held no other can be scheduled (ADR 0321). | day | 1–3 days ahead |
-| Cost | `perPerson` × your town's people (your households and the old village's cohort) × the price index. Seed Fair 80, Mango Mela 100, Rain Night 80, Harvest Mela 120 a person. Paid at once to suppliers outside the town. | coins | 250 people: 20,000 to 30,000 |
+| Cost | `perPerson` × your town's people (your households and the old village's cohort) × the price index. Seed Fair 80, Mango Mela 100, Monsoon Mela 80, Harvest Mela 120 a person. Paid at once to suppliers outside the town. | coins | 250 people: 20,000 to 30,000 |
 | Payer | **The treasury** (from its cash, never below zero, with the same budget guard as a work: would the town still pay its bills at the next close) **or your gift** (your cash, booked to *Gifts to the village*, outside farm profit). Nothing flows back to you. | payer | 2 |
 | Happiness lift | On the festival day a household's happiness is raised by `inReach` **8** points inside the venue's reach and `outside` **3** points elsewhere in the town. The next day it is gone. | points | 0–100 after the lift |
 | Customers | On the festival day the shops' demand is higher: chai and sweets **30%**, vegetables **10%**. | % of the day's demand | 0–50 |

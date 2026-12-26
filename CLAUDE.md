@@ -434,6 +434,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0319 | The Phase 4A Development build read: device testing closed (main p95 4.62 ms, GPU 7.50 ms, 60 fps, replays pass); with every picture loaded iOS gives only 56 MB more, under ADR 0230's 150 MB, so no new art until it is mended; the cause: 604 of 706 pictures are stored uncompressed (Unity skips ASTC for a mipmapped picture whose sides aren't powers of two), mended first in Phase 4B (US-340, Sprint 52: compressed at their own size, 1,344 to about 343 MB); the Release build and playtest go ahead |
 | 0320 | The treasury's first page opens on three figures (comes in, goes out, left over or lost a season) and one sentence on the next close; every source and department has a row, and rows, totals and tiles add up to the coin; the planner speaks of the trouble there is; one line of three buttons on every tab (amends spec 021 §7) |
 | 0321 | The festival's page opens on cost, happiness and the day of rest, with the choices under them and the day and price on the button; the same page once booked, on the day and the day after; the bell, the map's label, the People page, the away card and a phone note follow it; every shop stays open (the words were wrong); a second festival can no longer be booked over one still to come (amends spec 026 §7) |
+| 0322 | The Monsoon festival is called *Monsoon Mela*, not "Rain Night": it runs from 0:00 to 24:00 like the other three (amends ADR 0127 §1) |
 
 ## Current status
 

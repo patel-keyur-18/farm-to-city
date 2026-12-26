@@ -53,7 +53,7 @@ Numbers and statements that are false.
 - [x] B12 On the day: a green pill that does nothing when tapped. The People page shows the hands as if they were working
 - [x] B13 The day after: happiness drops back from 84 to 81 and nothing says the fair ended or what it did
 - [x] B14 Away over a festival: the away card says nothing about it, and there is no phone notification for one
-- [ ] B15 "Rain Night" is a whole day from 0:00. **Owner** (its name or its hours)
+- [x] B15 "Rain Night" is a whole day from 0:00. **Owner** (its name or its hours)
 
 ### Businesses
 
