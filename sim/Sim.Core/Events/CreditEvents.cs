@@ -100,14 +100,17 @@ namespace Sim.Core.Events
         protected override string Describe() { return "FinalNotice(loans=" + string.Join(",", LoanIds) + ", hoursLeft=" + LiveHoursLeft + ")"; }
     }
 
-    /// <summary>The notice ran out and what was overdue came out of the founder's own cash (ADR 0330): as much as there was.</summary>
+    /// <summary>The notice ran out and what was overdue came out of the founder's own money (ADR 0330, 0331): as much as there was.</summary>
     public sealed class OverdueTaken : SimEvent
     {
         public long Amount { get; }
 
-        public OverdueTaken(long simTime, long amount) : base(simTime) { Amount = amount; }
+        /// <summary>What of it was first moved to your cash from your savings and your businesses.</summary>
+        public long Reached { get; }
 
-        protected override string Describe() { return "OverdueTaken(amount=" + Amount + ")"; }
+        public OverdueTaken(long simTime, long amount, long reached = 0) : base(simTime) { Amount = amount; Reached = reached; }
+
+        protected override string Describe() { return "OverdueTaken(amount=" + Amount + ", reached=" + Reached + ")"; }
     }
 
     /// <summary>A bought parcel was taken by foreclosure (spec 002 §5).</summary>

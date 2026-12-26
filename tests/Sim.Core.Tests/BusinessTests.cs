@@ -367,6 +367,29 @@ namespace Sim.Core.Tests
             Assert.That(rich.State.Land.Parcels.Count(p => p.Owned && !p.Protected), Is.EqualTo(1), "and so does your land");
             Assert.That((rich.State.Ledger.Reconcile(), kept.Ledger.Reconcile()), Is.EqualTo(((string)null, (string)null)));
 
+            // ADR 0331: cash parked in another business is reached, no more than is overdue; one in default keeps its own for its own loan.
+            Simulation parked = Start();
+            Hamlet(parked);
+            CashTo(parked, 900_000_00);
+            Business.Business mill = Mill(parked);
+            parked.AdvanceTo(mill.ReadyAt);
+            Ok(parked, new BuyParcel(parked.State.Clock.SimTime, "w1"));
+            Loan own = CreditSystem.Create(parked, 0, 100_000_00, 1);
+            own.ArrearsPrincipal = own.Principal; own.ArrearsCloses = 2; own.State = LoanState.Defaulted;
+            CashTo(parked, 400_000_00);
+            Ok(parked, new PutCash(parked.State.Clock.SimTime, mill.Id, parked.State.Ledger.Cash));
+            parked.State.Credit.PendingForeclosure = true;
+            parked.State.Credit.NoticeLiveSeconds = 23 * 3600;
+            long inMill = mill.Ledger.Cash;
+            parked.DrainEvents();
+            parked.AdvanceTo(parked.State.Clock.SimTime + 3600);
+            OverdueTaken reached = parked.PendingEvents.OfType<OverdueTaken>().Single();
+            Assert.That(reached.Amount, Is.GreaterThanOrEqualTo(100_000_00));
+            Assert.That(mill.Ledger.Cash, Is.LessThan(inMill - 90_000_00).And.GreaterThan(200_000_00), "only what is overdue");
+            Assert.That((own.State, parked.State.Credit.Foreclosures), Is.EqualTo((LoanState.Repaid, 0)));
+            Assert.That(parked.State.Land.Parcels.Count(p => p.Owned && !p.Protected), Is.EqualTo(1));
+            Assert.That((parked.State.Ledger.Reconcile(), mill.Ledger.Reconcile()), Is.EqualTo(((string)null, (string)null)));
+
             Simulation broke = Owing(0);
             Assert.That(broke.State.Businesses.Businesses.Last().Status, Is.EqualTo(BusinessStatus.Closed), "it is the one that owes");
             Assert.That(broke.State.Credit.Foreclosures, Is.EqualTo(1));

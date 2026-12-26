@@ -1,7 +1,7 @@
 # 0330. The lender takes your cash first, then only as much as the debt
 
 - Date: 2026-12-26
-- Status: Accepted (owner, option A)
+- Status: Accepted (owner, option A). Amended by ADR 0331: the savings deposit and the businesses' cash are taken too, before any land
 - Related: spec 005 §3.9 (amended: AC-25 changed, AC-38 and AC-39 added), spec 016 §3.10 (amended), ADR 0009, ADR 0038
 - Found by: the Phase 3 Editor check, F5
 
@@ -23,7 +23,7 @@ Option A. When the notice's 24 live hours run out:
 1. **Cash.** What is overdue (the missed instalments and the interest run up) is taken from the founder's own cash, in loan id order. A business's loan is paid from the business's cash first and the rest on the founder's guarantee, as capital put in. A loan paid up is active again; with none left in default, that is all.
 2. **Foreclosure,** when the cash was not enough. A business whose own loan is still in default is closed, and what it still owes becomes the founder's loan. Then, one at a time and only until the founder's loans are covered: bought parcels in id order with all that stands on them, the businesses on land that isn't the founder's (a pitch, a leased plot), animals, bought machines, and produce in the store. The rest is as before: the bank is repaid first, what is still owed is written off, the founder's loans are closed and the score is set to 350.
 
-The notice, its 24 hours and the score lost for the missed payments and the default are unchanged. The savings deposit is still never taken.
+The notice, its 24 hours and the score lost for the missed payments and the default are unchanged. The savings deposit was left out here; ADR 0331 takes it after the cash.
 
 The player is told: the bell's final notice says how long is left, what is overdue and what is taken first; a toast says what left the cash; a card says what a foreclosure sold.
 

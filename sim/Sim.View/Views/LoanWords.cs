@@ -17,17 +17,17 @@ namespace Sim.View.Views
             foreach (Loan l in credit.Loans)
             {
                 if (l.State != LoanState.Defaulted) continue;
-                long owed = CreditRules.OverdueNow(sim, l);
-                due += owed;
-                yours += l.BusinessId == 0 ? owed : System.Math.Max(0, owed - sim.State.Businesses.Find(l.BusinessId).Ledger.Cash);
+                due += CreditRules.OverdueNow(sim, l);
+                yours += CreditRules.OverdueYours(sim, l);
             }
             string time = ctx.Fmt.Duration(System.Math.Max(3600, sim.Config.Game.Credit.Score.FinalNoticeLiveHours * 3600L - credit.NoticeLiveSeconds));
-            long cash = sim.State.Ledger.Cash;
-            return yours <= cash ? ctx.Strings.Get("alert.finalNotice", "time", time, "due", ctx.Fmt.Coins(due))
-                : ctx.Strings.Get("alert.finalNoticeShort", "time", time, "due", ctx.Fmt.Coins(due), "short", ctx.Fmt.Coins(yours - cash));
+            long rest = yours - sim.State.Ledger.Cash, reach = CreditRules.Reachable(sim);
+            return rest <= 0 ? ctx.Strings.Get("alert.finalNotice", "time", time, "due", ctx.Fmt.Coins(due))
+                : rest <= reach ? ctx.Strings.Get("alert.finalNoticeReach", "time", time, "due", ctx.Fmt.Coins(due), "rest", ctx.Fmt.Coins(rest))
+                : ctx.Strings.Get("alert.finalNoticeShort", "time", time, "due", ctx.Fmt.Coins(due), "short", ctx.Fmt.Coins(rest - reach));
         }
 
-        public static string Taken(ViewContext ctx, OverdueTaken e) { return ctx.Strings.Get("toast.overdueTaken", "amount", ctx.Fmt.Coins(e.Amount)); }
+        public static string Taken(ViewContext ctx, OverdueTaken e) { return ctx.Strings.Get(e.Reached > 0 ? "toast.overdueReached" : "toast.overdueTaken", "amount", ctx.Fmt.Coins(e.Amount), "moved", ctx.Fmt.Coins(e.Reached)); }
 
         /// <summary>What a foreclosure sold and what it leaves you, told as it happens.</summary>
         public static CardVm Foreclosed(ViewContext ctx, ForeclosureCompleted e)

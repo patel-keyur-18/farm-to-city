@@ -214,7 +214,7 @@ A single founder credit score, 300–900, like India's CIBIL score.
 Foreclosure runs when any loan has defaulted, its final notice has run out and the founder's cash does not cover what is overdue (ADR 0330). All the founder's lenders take part.
 
 0. **Final notice (ADR 0038).** A default, live or while away, emits `FinalNotice(loanIds, deadline)` and starts `noticeLiveSeconds` at 0. The counter grows only in hourly passes that run live (time away doesn't count). At the hourly pass where it reaches `CreditScoreDef.finalNoticeLiveHours` (default 24), unless every defaulted loan's arrears have been cured by then (paying, selling land), step 0b runs; a cured notice is cancelled.
-   - **0b. Cash first (ADR 0330).** What is overdue on each defaulted loan (arrears and the interest run up), in loan id order, is taken from the founder's cash, as far as it goes. A business's loan takes the business's own cash first, then the founder's on the guarantee (Dr 1800, Cr Cash; the business Dr Cash, Cr Owner's capital). `OverdueTaken(amount)` is emitted. A loan paid up is `Active` again; with none left in default the notice ends and nothing is seized. Otherwise foreclosure runs at once.
+   - **0b. Cash first (ADR 0330).** What is overdue on each defaulted loan (arrears and the interest run up), in loan id order, is taken from the founder's money, as far as it goes: the cash, then the savings deposit, then the cash the founder could draw from their businesses in id order (ADR 0331; not outside owners' money, nor a business in default). A business's loan takes the business's own cash first, then the founder's on the guarantee (Dr 1800, Cr Cash; the business Dr Cash, Cr Owner's capital). `OverdueTaken(amount, reached)` is emitted, `reached` being what came from savings and businesses. A loan paid up is `Active` again; with none left in default the notice ends and nothing is seized. Otherwise foreclosure runs at once.
 1. **Seize,** in this order, each group in id order, stopping once the debt is covered:
    - a business whose own loan is in default, closed first (spec 016 §3.10); what it still owes joins the founder's debts
    - bought parcels, with everything on them (buildings, trees, and any crop, which is lost); each raises its quick-sale value (spec 002: 80% of market value)
@@ -222,7 +222,7 @@ Foreclosure runs when any loan has defaulted, its final notice has run out and t
    - **produce in the store,** highest value first, then good id, at the trader's Floor; the trader's daily capacity is ignored (a forced sale)
 
    The debt is read again after each step: closing a business can add its guarantee to it.
-2. **Protect** the inherited parcel and everything on it: the hut, the well, its trees and its crops. Also protected: inputs in the store and the savings deposit. The founder's cash is taken first, only up to what is overdue (step 0b).
+2. **Protect** the inherited parcel and everything on it: the hut, the well, its trees and its crops. Also protected: inputs in the store. The founder's cash, savings deposit and businesses' cash are taken first, only up to what is overdue (step 0b).
 3. **Repay:** proceeds pay the secured lender (the bank) first, then unsecured lenders in proportion to what each is owed (rounded down, the remainder to the lowest loan id). Any surplus goes to the founder's cash, and produce is only taken until the debt is covered.
 4. **Write off** what's still owed: Dr loans and Interest payable, Cr 4900 Debt written off. Every loan is closed.
 5. **Credit damage:** the score is set to `foreclosureScore` (350). That is below the bank's minimum, so only the moneylender lends until the score recovers. At +10 a season of on-time payments, recovery takes about 5 game years.
@@ -313,7 +313,7 @@ Foreclosure runs when any loan has defaulted, its final notice has run out and t
 | `LoanRestructured` | `loanId`, `newTerm`, `newPrincipal` | Restructuring | HUD |
 | `LoanDefaulted` | `loanId` | §3.8 | HUD, Chronicle (later) |
 | `FinalNotice` | `loanIds`, `liveHoursLeft` | Every default (ADR 0038); repeated on the first live `Sync` after an away advance | HUD (urgent, countdown), notifications |
-| `OverdueTaken` | `amount` | §3.9 step 0b | A toast, play log |
+| `OverdueTaken` | `amount`, `reached` | §3.9 step 0b | A toast, play log |
 | `ForeclosureCompleted` | seized items, `proceeds`, `writtenOff`, `newScore` | §3.9 | HUD, Chronicle (later), play log |
 | `CreditScoreChanged` | `old`, `new`, `reason` | Any score change | Finance hub |
 
@@ -405,7 +405,7 @@ All tests are in `tests/Sim.Core.Tests`.
 | AC-33 | `BuyParcel` with financing: an `amount` above the price is `InvalidAmount`; a valid one leaves cash down by `price − amount`, creates the loan and the purchase together; any rejection changes nothing | `CreditTests.BuyParcel_Financing` |
 | AC-34 | A founder with no bought land who defaults: the final notice runs, foreclosure takes stored produce at the Floor (not inputs, not field crops) up to the debt, writes off the rest and sets the score to 350 | `ForeclosureTests.SeizesProduce_NoShelterInStore` |
 | AC-35 | Over 3 game years of seeded random valid activity including loans, repayments, missed payments and foreclosure, the ledger reconciles at every close (extends AC-4) | `LedgerTests.Reconciles_WithCredit` |
-| AC-38 | When the notice runs out, what is overdue is taken from the founder's cash first (a business's loan from its own cash, then the founder's): the loan is active again, nothing is seized and the score loses no more (ADR 0330) | `ForeclosureTests.CashFirst`, `BusinessTests.Guarantee_BeforeForeclosure` |
+| AC-38 | When the notice runs out, what is overdue is taken from the founder's cash first (a business's loan from its own cash, then the founder's): the loan is active again, nothing is seized and the score loses no more (ADR 0330); the savings deposit and the businesses' cash follow the cash (ADR 0331) | `ForeclosureTests.CashFirst`, `BusinessTests.Guarantee_BeforeForeclosure`, `DepositTests.TakenOnlyForWhatIsOverdue` |
 | AC-39 | With too little cash, foreclosure takes one bought parcel at a time and stops once the debt is covered; the others stay the founder's (ADR 0330) | `ForeclosureTests.OnlyAsMuchAsTheDebt` |
 | AC-36 | A debt-fuelled bot and a strategic defaulter each end at no more than 1.20 × the competent bot's median net worth after 2 game years over 100 seeds (ADR 0016) | `GateTests.Stress_Debt` |
 

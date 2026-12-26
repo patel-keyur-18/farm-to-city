@@ -499,10 +499,16 @@ namespace Sim.View.Tests
             Assert.That(Bell(), Is.EqualTo("Final notice, 19 h of play left: 20,000 coins overdue. Pay it, or the lender takes it from your cash."));
             long cash = sim.State.Ledger.Cash;
             sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "", new Posting(Account.OpeningEquity, cash - 5_000_00), new Posting(Account.Cash, -(cash - 5_000_00)));
-            Assert.That(Bell(), Does.Contain("you are 15,000 coins short").And.Contain("then what you bought, one piece at a time"));
+            Situations.Ok(sim, new DepositSavings(sim.State.Clock.SimTime, 3_000_00));
+            string all = Bell(); // 5,000 in cash and savings, and what the kirana holds
+            Assert.That(all, Does.Contain("then 18,000 coins from your savings and your businesses.").Or.Contain("all your money is "));
+            foreach (Business b in sim.State.Businesses.Businesses) if (BusinessBooks.Drawable(b) > 0) BusinessBooks.TakeCash(sim, b.Id, BusinessBooks.Drawable(b));
+            cash = sim.State.Ledger.Cash;
+            sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "", new Posting(Account.OpeningEquity, cash - 2_000_00), new Posting(Account.Cash, -(cash - 2_000_00)));
+            Assert.That(Bell(), Does.Contain("all your money is 15,000 coins short").And.Contain("then what you bought, one piece at a time"));
 
             CardVm card = LoanWords.Foreclosed(ViewKit2.Context(sim), new Sim.Core.Events.ForeclosureCompleted(0, new[] { "w1" }, new List<KeyValuePair<string, long>>(), 90_000_00, 0, 350));
-            Assert.That(card.Text, Is.EqualTo("The final notice ran out and your cash wasn't enough. The lenders sold some of what you bought for 90,000 coins. One piece of your land went with it. "
+            Assert.That(card.Text, Is.EqualTo("The final notice ran out and your money wasn't enough. The lenders sold some of what you bought for 90,000 coins. One piece of your land went with it. "
                 + "That paid off all your own loans, and anything over is in your cash. The farm you inherited is safe. Your credit score is now 350, so the bank won't lend for a while."));
         }
     

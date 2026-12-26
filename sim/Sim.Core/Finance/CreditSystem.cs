@@ -268,17 +268,19 @@ namespace Sim.Core.Finance
         }
 
         /// <summary>
-        /// The notice has run out: what is overdue comes out of the founder's own cash before anything is seized (ADR 0330), a business's own cash first and
-        /// the rest on your guarantee. As far as the cash goes, in loan id order; a loan paid up is cured.
+        /// The notice has run out: what is overdue comes out of the founder's own money before anything is seized (ADR 0330, 0331): your cash, your savings, then
+        /// the cash you could draw from your businesses. A business's loan takes its own cash first and the rest on your guarantee. As far as the money goes, in loan
+        /// id order; a loan paid up is cured.
         /// </summary>
         private static void TakeOverdue(Simulation sim)
         {
-            long taken = 0;
+            long taken = 0, reached = 0;
             foreach (Loan loan in sim.State.Credit.Loans)
             {
                 if (loan.State != LoanState.Defaulted) continue;
                 Accrue(sim, loan, sim.Period);
                 long due = CreditRules.OverdueNow(sim, loan);
+                reached += Reach(sim, CreditRules.OverdueYours(sim, loan));
                 if (loan.BusinessId != 0)
                 {
                     Business.Business b = sim.State.Businesses.Find(loan.BusinessId);
@@ -292,7 +294,21 @@ namespace Sim.Core.Finance
                 }
                 else taken += Pay(sim, loan, due, "ledger.loanPayment", out _, out _, out _);
             }
-            if (taken > 0) sim.Emit(new OverdueTaken(sim.State.Clock.SimTime, taken));
+            if (taken > 0) sim.Emit(new OverdueTaken(sim.State.Clock.SimTime, taken, reached));
+        }
+
+        /// <summary>Brings the founder's cash up to <paramref name="need"/> from the savings deposit, then the cash of the businesses in id order (<see cref="CreditRules.Reachable"/>); returns what it moved.</summary>
+        private static long Reach(Simulation sim, long need)
+        {
+            Ledger ledger = sim.State.Ledger;
+            long before = ledger.Cash, savings = System.Math.Min(need - ledger.Cash, SavingsRules.Balance(sim));
+            if (savings > 0) SavingsRules.Take(sim, savings);
+            foreach (Business.Business b in CreditRules.Reached(sim))
+            {
+                long draw = System.Math.Min(need - ledger.Cash, Business.BusinessBooks.Drawable(b));
+                if (draw > 0) Business.BusinessBooks.TakeCash(sim, b.Id, draw);
+            }
+            return ledger.Cash - before;
         }
 
         /// <summary>
