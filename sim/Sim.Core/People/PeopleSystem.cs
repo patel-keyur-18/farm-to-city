@@ -68,10 +68,12 @@ namespace Sim.Core.People
             {
                 Grace(sim);
                 WaitingApplicants(sim);
-                Regulars(sim);
-                Arrivals(sim);
-                HiringRules.BusinessArrivals(sim);
             }
+            // People come live or away (ADR 0332): live only, a town opened for a few minutes at a time never saw anyone, as an hour rarely passes while it is
+            // open. They wait for the answer: nobody leaves while the player is away.
+            Regulars(sim);
+            Arrivals(sim);
+            HiringRules.BusinessArrivals(sim);
             HiringRules.References(sim);
             WorkRules.Courses(sim);
             HrRules.Recover(sim);
@@ -274,7 +276,7 @@ namespace Sim.Core.People
 
         /// <summary>
         /// A neighbour hired for six full days asks to move in once a hut stands empty: they join the applicants (even a full
-        /// queue) with their skill and both traits known, the first their day-labour trait. Once per person; live play only.
+        /// queue) with their skill and both traits known, the first their day-labour trait. Once per person; live or away (ADR 0332).
         /// </summary>
         private static void Regulars(Simulation sim)
         {

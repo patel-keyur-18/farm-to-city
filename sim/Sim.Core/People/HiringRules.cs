@@ -188,7 +188,7 @@ namespace Sim.Core.People
         }
 
         /// <summary>
-        /// Hourly, live only: a business's post brings a migrant every applicantEveryHours ± jitter (twice as fast above the market),
+        /// Hourly, live or away (ADR 0332): a business's post brings a migrant every applicantEveryHours ± jitter (twice as fast above the market),
         /// up to maxApplicants of them waiting (spec 015 §3.1). A farm hand's post works as spec 006 (PeopleSystem).
         /// </summary>
         internal static void BusinessArrivals(Simulation sim)

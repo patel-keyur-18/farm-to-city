@@ -444,6 +444,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0329 | A manager hired after a season's first day is judged from the first full season: the part season has no target and counts as neither met nor missed (amends spec 028 §3.2) |
 | 0330 | When a loan's final notice runs out the lender takes what is overdue from your own cash first (a business's loan on your guarantee), then what you bought one piece at a time, only until the debt is covered; it used to take everything, whatever the debt (amends spec 005 §3.9) |
 | 0331 | When that notice runs out and your cash is short, the lender takes your savings deposit, then the cash you could draw from your businesses, before any land, and only what is overdue (money parked there escaped; amends 0330 and 0101 §2) |
+| 0332 | People come asking for work while you are away too, at the same times and at most 3 a job, and never leave until you have had two live days: they came only if the town was open as its clock passed a full hour, so short visits saw nobody (amends 0041 §7, specs 006 and 015) |
 
 ## Current status
 
