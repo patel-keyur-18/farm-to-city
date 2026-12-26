@@ -431,6 +431,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0316 | Your truck carries what fits in its day's legs for your own businesses and a hired lorry takes the rest (it took whole loads only, so a medium mill's 14 trips never used a 12-trip truck; amends spec 039 §3.4) |
 | 0317 | The hiring board opens on a list of open jobs (people asking, closed until you hire, could also hire), each naming its place, with a page a job; no tabs, no filled jobs, no truck or bus drivers (they come by themselves) |
 | 0318 | A buffalo gives 8.5 L a day, not 8: on a dairy farm cows cost less and pay back sooner, buffaloes earn more a season (cows were better in every way); the dairy farm's plan is the year's average season, not the current one |
+| 0319 | The Phase 4A Development build read: device testing closed (main p95 4.62 ms, GPU 7.50 ms, 60 fps, replays pass); with every picture loaded iOS gives only 56 MB more, under ADR 0230's 150 MB, so no new art until it is mended; the cause: 604 of 706 pictures are stored uncompressed (Unity skips ASTC for a mipmapped picture whose sides aren't powers of two), mended first in Phase 4B (US-340, Sprint 52: compressed at their own size, 1,344 to about 343 MB); the Release build and playtest go ahead |
 
 ## Current status
 

@@ -1,7 +1,7 @@
 # 0230. The phone's memory read, and 4A's art budget
 
 - **Date:** 2026-12-10
-- **Status:** Accepted (the owner, 2026-12-10: option A, with more than the 80 MB first proposed)
+- **Status:** Accepted (the owner, 2026-12-10: option A, with more than the 80 MB first proposed). **§3's guard was reached on 2026-12-25 (56 MB): ADR 0319**
 - **Closes:** ADR 0198 (the sprite memory gap)
 - **Related:** ADR 0094 (frame time), 0180 (the realistic art), 0226 §8 (measure first, then budget); US-300; specs 036 and 037 §12
 

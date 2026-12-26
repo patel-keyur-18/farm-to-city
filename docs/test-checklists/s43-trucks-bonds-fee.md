@@ -42,8 +42,8 @@
 | 5b | Next season: your tea stall's Settings and Today | What a shopper pays; the fee held for the town | | PASS (Editor, 2026-12-25) |
 | 5c | The town's books → Market fees → *Why?* | Each payer by name | | PASS (Editor, 2026-12-25) |
 | 6 | Text size 80% and 125% on the borrow card, the *Debt* tab, the bus settings and the Taxes sheet | Nothing cut off or overlapping | | PASS (Editor, 2026-12-25) |
-| 7 | Frame check at the default view and at the farthest zoom, art check off | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% over 25 ms (ADR 0094) | **Device only** | |
-| 8 | Developer panel → **Golden replays** | ALL PASS | **Device only** | |
+| 7 | Frame check at the default view and at the farthest zoom, art check off | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% over 25 ms (ADR 0094) | **Device only** | **PASS** (the owner, 2026-12-25; ADR 0319). Farthest zoom: main p95 4.62 ms, GPU p95 7.50 ms, 60.0 fps, 0.00% over 25 ms. Default view: passed, figures not given |
+| 8 | Developer panel → **Golden replays** | ALL PASS | **Device only** | **PASS** (2026-12-25, ADR 0319): ALL PASS |
 
 **What to report:** any row that failed, both p95s, and anything that reads wrong on a screen.
 

@@ -135,7 +135,7 @@
 | [F21.1](features/F21.1-ui-fixes-and-businesses-hub.md) | UI fixes and the businesses hub | E21 | 3.5 | Spec 030 | Done | US-265–US-267 | 11 |
 | [F21.2](features/F21.2-supply-between-businesses.md) | Supply between your businesses | E21 | 3.5 | Spec 030 | Done | US-268–US-269 | 10 |
 | [F21.3](features/F21.3-two-towns.md) | Two towns | E21 | 3.5 | Spec 031 | Done | US-270, US-272 | 8 |
-| [F21.4](features/F21.4-graphics-redesign.md) | Graphics redesign | E21 | 3.5; 4A | Specs 032, 033 | Done (backlog open, ADR 0222) | US-271, US-273–US-286 (US-287 dropped, ADR 0204); US-299, US-327 (Phase 4A, ADR 0226) | 77 + 8 |
+| [F21.4](features/F21.4-graphics-redesign.md) | Graphics redesign | E21 | 3.5; 4A; 4B | Specs 032, 033 | US-340 to do (S52); the rest done (backlog open, ADR 0222) | US-271, US-273–US-286 (US-287 dropped, ADR 0204); US-299, US-327 (Phase 4A, ADR 0226); US-340 (Phase 4B, ADR 0319) | 77 + 8 + 3 |
 | [F21.5](features/F21.5-names-home-loader.md) | Names, the founder's home, the loader and people indoors | E21 | 3.5 | Spec 034 | Done | US-288–US-291 | 26 |
 | [F21.6](features/F21.6-founders-family.md) | The founder's family | E21 | 3.5 | Spec 035 | Done | US-292–US-295 | 22 |
 

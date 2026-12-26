@@ -35,7 +35,7 @@
 | 8 | Village: start a tailor and a carpenter | Plan, build, hire; they sell pieces and earn a little | | PASS (Editor, 2026-12-25) |
 | 9 | Town: collection post → *Build the recycling yard* | Cost, card, building picture, then bays and bales | | PASS (Editor, 2026-12-25) |
 | 10 | Every new sheet at 125% text | Nothing clipped | | PASS (Editor, 2026-12-25) |
-| 11 | Play 10 minutes in the Town | Smooth, no heat or memory warnings | Device only | |
+| 11 | Play 10 minutes in the Town | Smooth, no heat or memory warnings | Device only | **PASS** (the owner, 2026-12-25; ADR 0319) |
 
 ## Report
 

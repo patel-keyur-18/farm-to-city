@@ -49,8 +49,8 @@
 | 5i | Win the chair back (poll or motion) | The count or the Chronicle says so; approval 50; a neutral council | | PASS (Editor, 2026-12-25) |
 | 5j | Chronicle and Codex | "The chair is lost" and "won back" lines; the card *In opposition* | | PASS (Editor, 2026-12-25) |
 | 6 | Text size 80% and 125% on the count, the Town life tab, the council hall, the two cards and the junction's sheet | Nothing cut off or overlapping | | PASS (Editor, 2026-12-25) |
-| 7 | Frame check at the default view and at the farthest zoom, art check off | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% over 25 ms (ADR 0094) | **Device only** | |
-| 8 | Developer panel → **Golden replays** | ALL PASS | **Device only** | |
+| 7 | Frame check at the default view and at the farthest zoom, art check off | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% over 25 ms (ADR 0094) | **Device only** | **PASS** (the owner, 2026-12-25; ADR 0319). Farthest zoom: main p95 4.62 ms, GPU p95 7.50 ms, 60.0 fps, 0.00% over 25 ms. Default view: passed, figures not given |
+| 8 | Developer panel → **Golden replays** | ALL PASS | **Device only** | **PASS** (2026-12-25, ADR 0319): ALL PASS |
 
 **What to report:** any row that failed, both p95s, and anything that reads wrong on a screen. Known and left: the town planner advisor still says "raise the budget" in opposition.
 

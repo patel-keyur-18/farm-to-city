@@ -40,9 +40,9 @@
 | 4g | A potholed road beside your households, next close | A *Fix the road* petition appears; promise it, then repair | | PASS (Editor, 2026-12-25) |
 | 4f | Open any road's *Why?* | In words: upkeep, wear, the land value part "surface" | | PASS (Editor, 2026-12-25) |
 | 5 | Text size 80% and 125% on the roads list, the petition card and the mill's sheet | Nothing cut off or overlapping | | PASS (Editor, 2026-12-25) |
-| 6 | Frame check at the default view and at the **farthest zoom** over the Town ring, art check off (profiles the Town ring's off-screen sprites, ADR 0229) | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms (ADR 0094). Write both p95s down | **Device only** | |
-| 7 | **Memory, art check on.** Developer panel → **Measure frame time** and read its memory line; or run from Xcode and read the Memory gauge after 30 s at the farthest zoom | The line says "iOS will still give N MB". Under 150 MB means no more art (ADR 0230 §2). Write down N | **Device only** | |
-| 8 | Developer panel → **Golden replays** | ALL PASS | **Device only** | |
+| 6 | Frame check at the default view and at the **farthest zoom** over the Town ring, art check off (profiles the Town ring's off-screen sprites, ADR 0229) | Main-thread p95 ≤ 8.3 ms, GPU p95 ≤ 11 ms, about 60 fps, under 1% of frames over 25 ms (ADR 0094). Write both p95s down | **Device only** | **PASS** (the owner, 2026-12-25; ADR 0319). Farthest zoom: main p95 4.62 ms, GPU p95 7.50 ms, 60.0 fps, 0.00% over 25 ms. Default view: passed, figures not given |
+| 7 | **Memory, art check on.** Developer panel → **Measure frame time** and read its memory line; or run from Xcode and read the Memory gauge after 30 s at the farthest zoom | The line says "iOS will still give N MB". Under 150 MB means no more art (ADR 0230 §2). Write down N | **Device only** | **Read** (2026-12-25, ADR 0319): **56 MB** left with the art check on, under the guard of 150 MB. No new art until the memory work is done |
+| 8 | Developer panel → **Golden replays** | ALL PASS | **Device only** | **PASS** (2026-12-25, ADR 0319): ALL PASS |
 
 **What to report:** both p95s, the memory figure, anything iOS closed or warned about, any row that failed, and anything that looked wrong on a road tile (the worn and potholed tiles are new art).
 
