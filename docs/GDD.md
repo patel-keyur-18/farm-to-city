@@ -611,7 +611,7 @@ Each lender has a credit limit set by collateral, credit score and recent income
 - The inherited 6-acre farm and the hut are protected and can never be seized.
 - Remaining debt is written off.
 - The credit score drops sharply and recovers slowly.
-- Every default brings a final notice and a day of play to put things right (repay, sell land, restructure). Time away doesn't count, so foreclosure never happens while the player is away (ADR 0038).
+- Every default brings a final notice and a day of play to put things right (repay, or sell land). Time away doesn't count, so foreclosure never happens while the player is away (ADR 0038).
 - The town, its citizens, the treasury and the Chronicle carry on, and the founder starts again from Homestead level.
 
 **Never stuck.** The founder can always work as a day labourer for neighbours, earning a small daily income at the unskilled market wage. When living costs can't be paid, the household drops to subsistence level instead of going into debt, and returns to its plan as soon as it can pay. Subsistence is never chosen; it is what poverty forces (ADR 0034).

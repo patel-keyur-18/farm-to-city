@@ -1745,9 +1745,10 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 Asked for by the owner on 2026-12-25: as a player he finds the Township confusing (festivals, the treasury, the businesses). Branch `fix/phase-3-editor-check`, stacked on PR #67. No story points.
 
 - [x] **Part 1, check (2026-12-25, 100 findings):** every row of the Phase 3 checklists (`s20` to `s26`, `s28`) by scripted touch, a pass or a fail; the average-player test on every Township screen, card, alert, toast and *Why?* and on every business kind up to the Township. Findings in `docs/test-checklists/phase-3-editor-check-findings.md`. Nothing fixed while checking.
-- [ ] **The owner's review** of the findings.
-- [ ] **Part 2, fix:** every finding at its cause, tests first, seen right in the Editor again; rule and screen-design changes to the owner first, one at a time.
-- [ ] The Release-only compile, the independent review, the pull request.
+- [x] **The owner's review** of the findings.
+- [x] **Part 2, fix (2026-12-26, 106 findings with F1 to F6):** every finding at its cause, tests first, seen right in the Editor again; rule and screen-design changes to the owner first, one at a time.
+- [x] The Release-only compile and the independent review (no blocker; fixed but for one rule with the owner).
+- [ ] `balance.yml` at 200 seeds on the final commit, the pull request.
 
 ## Sprint 52 · Phase 4 · Town & City (4B: picture compression, then the plan)
 

@@ -103,7 +103,7 @@ namespace Sim.View.Views
                 else if (how == Standing.LastDay) { parts.Add(s.Get("earn.toCoverLast", "what", what, "more", more)); tone = Tone.Warn; }
                 else parts.Add(s.Plural("earn.toCover", left, "what", what, "more", more));
             }
-            else if (how == Standing.Covered) { parts.Add(s.Get("earn.covered", "what", what)); if (profit > 0) tone = Tone.Good; }
+            else if (how == Standing.Covered && !nobody) { parts.Add(s.Get("earn.covered", "what", what)); if (profit > 0) tone = Tone.Good; }
             else if (how == Standing.You) { parts.Add(s.Get("earn.you")); if (profit > 0) tone = Tone.Good; }
             if (b.Reports.Count > 0) parts.Add(s.Get("earn.last", "amount", Signed(ctx, Formatter.WholeCoins(BusinessBooks.NetProfit(b.Reports[b.Reports.Count - 1])))));
             else if (b.Plan != null && b.Plan.Profit != 0) parts.Add(s.Get("earn.plan", "amount", Signed(ctx, Formatter.WholeCoins(b.Plan.Profit))));

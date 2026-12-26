@@ -29,7 +29,7 @@ namespace Sim.View.Views
             Worker w = ctx.Sim.State.People?.StaffAt(b.Id);
             if (w != null && w.IsManager) return s.Get("business.workerManager", "name", PeopleWords.Name(ctx, w.Name));
             if (w != null) return s.Get("business.workerCitizen", "name", PeopleWords.Name(ctx, w.Name), "role", s.Get("business.role." + t.Worker));
-            return s.Get("business.workerNone");
+            return s.Get(t.Headless ? "truck.onDrivers" : "business.workerNone");
         }
 
         /// <summary>A type's own wording where it has one ("business.cash.bakery"), else the shops' ("….shop", spec 017), else the shared one.</summary>
@@ -570,12 +570,10 @@ namespace Sim.View.Views
                 "limit", ctx.Fmt.Coins(BusinessBooks.OverdraftLimit(sim, b))), "businessOverdraft", b.Id) { Icon = "coin" });
             Sim.Core.Finance.Loan loan = BusinessBooks.LoanOf(sim, b);
             if (loan == null || !loan.IsOpen) return;
-            long loanId = loan.Id;
             string value = s.Get(loan.HasArrears ? "money.loanOverdue" : "money.loanValue", "owed", ctx.Fmt.Coins(Sim.Core.Finance.CreditRules.OwedNow(sim, loan)),
                 "next", ctx.Fmt.Coins(Repay.NextPayment(sim, loan)));
             var row = new LineVm(s.Get("business.loan"), value, "loan", loan.Id) { Icon = "coin" };
-            if (loan.HasArrears && !loan.Restructured)
-                row.Action = ActionVm.Checked(ctx, "restructure", s.Get("business.restructure"), null, ActionKind.Secondary, at => new RestructureLoan(at, loanId));
+            if (loan.HasArrears) row.Action = ActionVm.Open("repay:" + loan.Id, s.Get("money.repay"), new SheetRequest("Repay", loan.Id)); // pay it, or ask for more time
             vm.Lines.Add(row);
         }
 

@@ -225,17 +225,17 @@ namespace Sim.Core.Tests
         }
 
         // Recoverable bankruptcy: after a foreclosure, farm profit within 2 seasons and the Hamlet's conditions again within
-        // 3 game years (the GDD's window; measured: 1 season, and a median of 8 days). 120 seeds so at least 50 runs reach a
-        // foreclosure to measure (ADR 0085: with dry soil drying slower the defaulter is foreclosed less often; a sample size,
-        // not a rule, as spec 020 §9 allows).
+        // 3 game years (the GDD's window; measured: 1 season, and a median of 8 days). 360 seeds so at least 40 runs reach a
+        // foreclosure to measure (ADR 0085: with dry soil drying slower the defaulter is foreclosed less often; ADR 0330: its cash
+        // often pays the overdue loan first; a sample size, not a rule, as spec 020 §9 allows).
         [Test]
         public void RecoverableBankruptcy()
         {
-            Gate.RecoveryResult r = Gate.Recovery(Live(), 120);
+            Gate.RecoveryResult r = Gate.Recovery(Live(), 360);
             int profit = r.SeasonsToProfit.Count(k => k >= 1 && k <= 2);
             int hamlet = r.DaysToHamlet.Count(d => !double.IsNaN(d) && d <= 48);
             TestContext.Out.WriteLine(r.Foreclosed + " foreclosed; profit within 2 seasons " + profit + "; Hamlet within 48 days " + hamlet);
-            Assert.That(r.Foreclosed, Is.GreaterThanOrEqualTo(50), "the defaulter is foreclosed");
+            Assert.That(r.Foreclosed, Is.GreaterThanOrEqualTo(40), "the defaulter is foreclosed");
             Assert.That(profit, Is.GreaterThanOrEqualTo(r.Foreclosed * 95 / 100));
             Assert.That(hamlet, Is.GreaterThanOrEqualTo(r.Foreclosed * 90 / 100), "US-240: rents are lower, so the Hamlet's conditions take a little longer (59 of 63 within 48 days)");
         }
@@ -263,9 +263,11 @@ namespace Sim.Core.Tests
             Gate.DebtActivity leverage = Gate.DebtBotActivity(Live(), () => new LeverageBot(), 50);
             Assert.That(leverage.BankLoans, Is.GreaterThan(0), "the leverage bot borrows from the bank");
             Gate.DebtActivity defaulter = Gate.DebtBotActivity(Live(), () => new StrategicDefaulterBot(), 50);
-            // Every default ends in foreclosure. Where the farm earns enough to pay on time, the defaulter repays instead (ADR 0051).
+            // Every default ends with the founder's cash paying it or, without enough, a foreclosure (ADR 0330). Where the farm earns enough to pay on time, the defaulter repays instead (ADR 0051).
             Assert.That(defaulter.SeedsDefaulted, Is.GreaterThanOrEqualTo(25), "the strategic defaulter defaults on at least half the seeds");
-            Assert.That(defaulter.DefaultedNotForeclosed, Is.Zero, "and every default is foreclosed");
+            Assert.That(defaulter.DefaultedNotSettled, Is.Zero, "and no default is left standing");
+            TestContext.Out.WriteLine("defaulter: " + defaulter.SeedsDefaulted + " of 50 defaulted, " + defaulter.SeedsForeclosed + " foreclosed, score " + defaulter.MedianScoreAtEnd);
+            Assert.That(defaulter.SeedsForeclosed, Is.GreaterThanOrEqualTo(5), "some without the cash are foreclosed");
             Assert.That(defaulter.MedianScoreAtEnd, Is.LessThanOrEqualTo(400));
         }
     

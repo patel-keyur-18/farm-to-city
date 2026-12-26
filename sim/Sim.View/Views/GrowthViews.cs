@@ -28,14 +28,21 @@ namespace Sim.View.Views
         /// <summary>A budget at today's prices: "2,000 coins".</summary>
         internal static string Budget(ViewContext ctx, long budget) { return ctx.Fmt.Coins(MarketRules.Indexed(ctx.Sim, budget)); }
 
-        /// <summary>"+0.038": a score part to three decimals.</summary>
-        /// <summary>What a budget would draw a day, from the shop's own pull now: "about 12 kg more a day"; nobody while it has no customers.</summary>
-        internal static string Draws(ViewContext ctx, Business b, long budget)
+        /// <summary>What a budget would draw, from the shop's own pull now: "+26.1 kg a day"; whole pieces by the season, as a day sells a few.</summary>
+        internal static string Draws(ViewContext ctx, Business b, long budget) { return Drawn(ctx, b, days => KhataRules.WouldDraw(ctx.Sim, b, budget, days)); }
+
+        /// <summary>What its marketing draws now, in the same words.</summary>
+        internal static string DrawsNow(ViewContext ctx, Business b) { return Drawn(ctx, b, days => KhataRules.Draws(ctx.Sim, b, days)); }
+
+        private static string Drawn(ViewContext ctx, Business b, System.Func<int, long> draw)
         {
-            long more = KhataRules.WouldDraw(ctx.Sim, b, budget);
-            return more > 0 ? ctx.Strings.Get("growth.draws", "n", ShopWords.Amount(ctx, BusinessRules.TypeOf(ctx.Sim, b).Kind, more)) : ctx.Strings.Get("growth.drawsNone"); // shut, or new: there is no day to reckon from
+            ShopKind kind = BusinessRules.TypeOf(ctx.Sim, b).Kind;
+            bool pieces = BazaarRules.Is(kind);
+            if (KhataRules.DayCustomers(ctx.Sim, b) == 0) return ctx.Strings.Get("growth.drawsNone"); // new, or a season's first hour: no day to reckon from
+            return ctx.Strings.Get(pieces ? "growth.drawsSeason" : "growth.draws", "n", ShopWords.Amount(ctx, kind, draw(pieces ? ctx.Sim.Clock.DaysPerSeason : 1)));
         }
 
+        /// <summary>"+0.038": a score part to three decimals.</summary>
         internal static string Points(ViewContext ctx, Fixed f) { return (f < Fixed.Zero ? "" : "+") + ctx.Fmt.Decimal3(f); }
 
         /// <summary>What a coin of sales left over at its last close (the shop's margin): sales less the goods sold, over sales; 0 before it has a closed season.</summary>
@@ -57,7 +64,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             if (Marketing(ctx, t))
                 vm.Lines.Add(new LineVm(s.Get("growth.marketing"), b.Marketing == 0 && b.MarketLift == Fixed.Zero ? s.Get("growth.off") : s.Get("growth.perSeason", "amount", Budget(ctx, b.Marketing)), MarketingWhy, b.Id)
-                    { Icon = "megaphone", Note = b.MarketLift == Fixed.Zero ? null : s.Get(b.Marketing == 0 ? "growth.fading" : "growth.lifts", "n", Points(ctx, b.MarketLift)) });
+                    { Icon = "megaphone", Note = b.MarketLift == Fixed.Zero ? null : s.Get(b.Marketing == 0 ? "growth.fading" : "growth.lifts", "n", DrawsNow(ctx, b)) });
             if (Khata(ctx, t))
                 vm.Lines.Add(new LineVm(s.Get("growth.khata"), s.Get(b.Khata ? "growth.on" : "growth.off"), KhataWhy, b.Id)
                     { Icon = "menu", Note = b.Khata || b.Credit.Count > 0 ? s.Get("growth.khataNote", "n", ctx.Fmt.Integer(b.Credit.Count), "owed", ctx.Fmt.Coins(KhataRules.Owed(b))) : null });

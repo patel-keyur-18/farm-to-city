@@ -312,8 +312,10 @@ namespace Sim.Core.Finance
             // what's still owed becoming your guaranteed loan; what it hands back joins the pot.
             long pot = 0;
             Business.Business[] businesses = sim.State.Businesses == null ? new Business.Business[0] : sim.State.Businesses.Businesses.ToArray();
+            var closed = new List<string>();
             void CloseDown(Business.Business b)
             {
+                closed.Add(Business.BusinessRules.TypeOf(sim, b).Id);
                 long before = ledger.Cash;
                 Business.BusinessBooks.CloseDown(sim, b);
                 pot += ledger.Cash - before;
@@ -501,7 +503,7 @@ namespace Sim.Core.Finance
             credit.PendingForeclosure = false;
             credit.NoticeLiveSeconds = 0;
             credit.LoanSeenThisSeason = false;
-            sim.Emit(new ForeclosureCompleted(t, parcels, produce, raised, writtenOff, credit.Score));
+            sim.Emit(new ForeclosureCompleted(t, parcels, produce, raised, writtenOff, credit.Score, closed));
         }
 
         private static long StockValue(Simulation sim, int good)

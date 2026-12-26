@@ -300,11 +300,7 @@ namespace Sim.Core.Business
             b.LastGain = Money.MulRate(b.CreditSeason, d.KhataKilos / (Fixed.One + d.KhataKilos)); // money × rate stays a long (ADR 0228)
             b.LastLost = lost;
             b.CreditSeason = 0;
-            // Marketing's share of the score without khata's lift: that lift is derived and never saved (a sheet or a load may have refreshed it or not), so the close must not read it (review of Sprint 26).
-            Fixed keep = b.KhataLiftNow;
-            b.KhataLiftNow = Fixed.Zero;
-            b.LastDrew = b.MarketLift == Fixed.Zero ? 0 : (b.MarketLift / ShopRules.Attract(sim, b, ShopGroup.Town).Total).MulRatio(b.SeasonServed, 1).RoundToLong();
-            b.KhataLiftNow = keep;
+            b.LastDrew = Draw(sim, b, b.MarketLift, b.SeasonServed);
         }
 
         /// <summary>
@@ -323,11 +319,47 @@ namespace Sim.Core.Business
             b.MarketLift = faded < Fixed.FromRatio(1, 1000) ? Fixed.Zero : faded;
         }
 
-        /// <summary>About how many more customers a day a budget would bring: its lift over the shop's whole pull, on the last day's arrivals (as <see cref="Business.LastDrew"/> reckons a season's).</summary>
-        public static long WouldDraw(Simulation sim, Business b, long budget)
+        /// <summary>About how many more customers a budget would bring in <paramref name="days"/> days, on a usual day's customers (as <see cref="Business.LastDrew"/> reckons a season's).</summary>
+        public static long WouldDraw(Simulation sim, Business b, long budget, int days = 1) { return Draw(sim, b, Lift(sim, budget), DayCustomers(sim, b) * days); }
+
+        /// <summary>About how many of a day's customers its marketing draws now.</summary>
+        public static long Draws(Simulation sim, Business b, int days = 1) { return Draw(sim, b, b.MarketLift, DayCustomers(sim, b) * days); }
+
+        /// <summary>
+        /// Of <paramref name="customers"/> at its share now, how many a lift draws: your town and the old village each share their buying by pull, so what it adds is the
+        /// share it takes from the other shops (Phase 3 Editor check, B19). Khata's lift is left out: it is derived and never saved, so a close must not read it.
+        /// </summary>
+        private static long Draw(Simulation sim, Business b, Fixed lift, long customers)
         {
-            Fixed pull = ShopRules.Attract(sim, b, ShopGroup.Town).Total;
-            return pull <= Fixed.Zero ? 0 : (Lift(sim, budget) / (pull - b.MarketLift + Lift(sim, budget))).MulRatio(b.LastArrivals, 1).RoundToLong();
+            // ponytail: no queue and every shelf full, so a shop at its worker's limit or sold out gets less than this says; its own notes say why.
+            if (lift == Fixed.Zero || customers <= 0) return 0;
+            ShopKind kind = BusinessRules.TypeOf(sim, b).Kind;
+            long now = 0, more = 0;
+            foreach (ShopGroup g in new[] { ShopGroup.Town, ShopGroup.Village })
+            {
+                long demand = 0;
+                foreach (int good in ShopRules.KindGoods(sim, kind)) demand += ShopRules.DemandPerDay(sim, kind, good, g);
+                Fixed others = Fixed.Zero, own = Fixed.Zero;
+                foreach (ShopRules.Outlet o in ShopRules.OutletsOf(sim, kind))
+                {
+                    Attraction a = o.B != null ? ShopRules.Attract(sim, o.B, g) : ShopRules.Attract(sim, o.R, g);
+                    Fixed pull = a.Total - a.Khata - a.Wait;
+                    if (o.B == b) own = pull - b.MarketLift; else others += pull;
+                }
+                long Come(Fixed pull) { return pull <= Fixed.Zero ? 0 : (pull / (pull + others)).MulRatio(demand, 1).RoundToLong(); }
+                now += Come(own + b.MarketLift);
+                more += Come(own + lift) - Come(own);
+            }
+            return now <= 0 ? 0 : (long)((System.Numerics.BigInteger)customers * more / now);
+        }
+
+        /// <summary>A usual day's customers: this season's so far over the hours it has kept, for a whole day; 0 before its first hour of the season.</summary>
+        public static long DayCustomers(Simulation sim, Business b)
+        {
+            long now = sim.State.Clock.SimTime, season = sim.Clock.SecondsPerSeason, kept = 0;
+            for (long h = System.Math.Max(now / season * season, b.ReadyAt) / 3600; h < now / 3600; h++)
+                if (h % 24 >= b.OpenHour && h % 24 < b.CloseHour) kept++;
+            return kept == 0 ? 0 : b.SeasonCustomers * (b.CloseHour - b.OpenHour) / kept;
         }
 
         /// <summary>The score a budget adds: 0.019 for each 1,000, never over the cap.</summary>

@@ -115,7 +115,7 @@ namespace Sim.View.Views
         private static void Stand(ViewContext ctx, LineVm line, Standing how, long profit)
         {
             if (how == Standing.Losing || how == Standing.LastDay || how == Standing.ToCover || how == Standing.Covered) line.ValueNote = ctx.Strings.Get("bhub.stand." + how.ToString().ToLowerInvariant());
-            line.ValueTone = how == Standing.Losing || how == Standing.LastDay ? Tone.Warn : profit > 0 ? Tone.Good : Tone.Plain;
+            line.ValueTone = how == Standing.Losing || how == Standing.LastDay || (how == Standing.Nobody && profit < 0) ? Tone.Warn : profit > 0 && how != Standing.Nobody ? Tone.Good : Tone.Plain;
         }
 
         private static LineVm Row(ViewContext ctx, Business b, string value, string why)

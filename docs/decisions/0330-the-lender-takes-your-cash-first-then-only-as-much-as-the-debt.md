@@ -30,6 +30,8 @@ The player is told: the bell's final notice says how long is left, what is overd
 ## Consequences
 
 - A rich founder no longer loses a town to one firm's missed instalments. Bankruptcy is less frightening for them, and unchanged for one with no cash.
+- A business's overdue loan can now be paid where the notice sends the player: *Repay* on its loan's row, from the business's cash, with *Put in* beside it (the review found no way to pay one).
+- Fewer defaults end in foreclosure: in 50 runs of the strategic defaulter 26 default and 6 are foreclosed; the rest are paid from the farm's cash. The recovery gate therefore runs 360 seeds, not 120, to have enough foreclosures to judge (61: all profitable again within 2 seasons, 55 back at the Hamlet's conditions within 48 days).
 - A new event, `OverdueTaken`. No save change.
 - The golden replay `005-credit.json` keeps its commands and has a new hash.
 - Tested by `ForeclosureTests.CashFirst` and `OnlyAsMuchAsTheDebt`, `BusinessTests.Guarantee_BeforeForeclosure` and `Phase3FindingsTests.F5_FinalNotice`; the balance set at 200 seeds is rerun on the branch.

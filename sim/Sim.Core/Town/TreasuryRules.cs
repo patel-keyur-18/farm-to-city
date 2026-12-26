@@ -400,6 +400,8 @@ namespace Sim.Core.Town
 
             /// <summary>The grants and the tax bills certain by the close (spec 021 §3.11).</summary>
             public long Income { get; internal set; }
+
+            /// <summary>What is missing to pay it all: what is due (debts first, then the departments) less the cash and the certain income, never below 0.</summary>
             public long Short { get; internal set; }
 
             /// <summary>The first department, in payment order, that would go unpaid, or -1.</summary>
@@ -440,9 +442,9 @@ namespace Sim.Core.Town
                 }
             for (int d = 0; d < f.Needs.Length; d++)
             {
-                f.Short += f.Needs[d] - f.Paid[d];
                 if (f.FirstUnpaid < 0 && f.Paid[d] < f.Needs[d]) f.FirstUnpaid = d;
             }
+            f.Short = Math.Max(0, f.Due - f.Cash - f.Income);
             return f;
         }
 

@@ -128,6 +128,8 @@ namespace Sim.View.Views
             long gifts = -st.Ledger.Balance(Account.GiftsFromFounder);
             int at = vm.Lines.Count;
             if (gifts != 0) vm.Lines.Add(new LineVm(s.Get("treasury.gifts"), ctx.Fmt.Coins(gifts), "treasuryGifts", 0));
+            foreach (Account a in new[] { Account.StartUpGrant, Account.RegionalGrants, Account.Fees, Account.LandUseFees })
+                if (st.Ledger.Balance(a) != 0) vm.Lines.Add(new LineVm(s.Get("treasury.once." + a), ctx.Fmt.Coins(-st.Ledger.Balance(a)), "treasuryGifts", (long)a));
             TenderSheet.BooksRow(ctx, vm); // spec 041 §3.8: works your firm built by tender, disclosed
             if (vm.Lines.Count > at) vm.Lines.Insert(at, LineVm.Header(s.Get("treasury.onceHead")));
         }

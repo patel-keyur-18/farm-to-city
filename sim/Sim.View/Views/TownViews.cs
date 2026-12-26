@@ -24,10 +24,15 @@ namespace Sim.View.Views
             Citizen head = ctx.Sim.State.Citizens.Citizen(x.Members[0]);
             string name = x.Members.Count == 1 ? Name(ctx, head) : ctx.Strings.Get("town.family", "name", Name(ctx, head));
             // Two families whose heads share a name are told apart by where they live.
+            string at = Home(ctx, x), shown = null;
+            if (at == null) return name;
             foreach (Household y in ctx.Sim.State.Citizens.Households)
-                if (y != x && y.Members.Count > 0 && y.Members.Count > 1 == x.Members.Count > 1 && ctx.Sim.State.Citizens.Citizen(y.Members[0]).Name == head.Name && Home(ctx, x) is string at)
-                    return ctx.Strings.Get("town.familyAt", "family", name, "home", at);
-            return name;
+            {
+                if (y == x || y.Members.Count == 0 || y.Members.Count > 1 != x.Members.Count > 1 || ctx.Sim.State.Citizens.Citizen(y.Members[0]).Name != head.Name) continue;
+                if (y.HomeId == x.HomeId) return ctx.Strings.Get("town.familyAt", "family", name, "home", FlatViews.FlatName(ctx, x.Flat)); // two flats of one house
+                shown = Home(ctx, y) == at ? Home(ctx, x.HomeId) : shown ?? at; // two houses on one acre: the house's own name
+            }
+            return shown == null ? name : ctx.Strings.Get("town.familyAt", "family", name, "home", shown);
         }
 
         /// <summary>The field a household's home stands on ("Field 13"), or null off your land.</summary>

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Sim.Core;
 using Sim.Core.Events;
 using Sim.Core.Finance;
@@ -33,7 +34,14 @@ namespace Sim.View.Views
         {
             var s = ctx.Strings;
             var c = new CardVm { Title = s.Get("card.foreclosedTitle"), Text = s.Get("card.foreclosedWhy") };
-            if (e.Proceeds > 0) c.Text += " " + s.Get("card.foreclosedSold", "amount", ctx.Fmt.Coins(e.Proceeds));
+            if (e.Businesses.Count > 0)
+            {
+                var names = new List<string>();
+                foreach (Sim.Core.Definitions.BusinessTypeDef t in ctx.Sim.Config.Game.Businesses.Types)
+                    for (int i = 0; i < e.Businesses.Count; i++) if (e.Businesses[i] == t.Id) names.Add(BusinessWords.InSentence(ctx, t));
+                c.Text += " " + s.Get("card.foreclosedClosed", "names", AdvisorWords.And(ctx, names));
+            }
+            if (Money.RoundToCoin(e.Proceeds) > 0) c.Text += " " + s.Get("card.foreclosedSold", "amount", ctx.Fmt.Coins(e.Proceeds));
             if (e.Parcels.Count > 0) c.Text += " " + s.Plural("card.foreclosedLand", e.Parcels.Count);
             c.Text += " " + (e.WrittenOff > 0 ? s.Get("card.foreclosedOff", "off", ctx.Fmt.Coins(e.WrittenOff)) : s.Get("card.foreclosedPaid"));
             c.Text += " " + s.Get("card.foreclosedAfter", "score", ctx.Fmt.Integer(e.NewScore));

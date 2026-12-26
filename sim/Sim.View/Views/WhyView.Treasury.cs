@@ -114,6 +114,13 @@ namespace Sim.View.Views
         private static WhyVm TreasuryGifts(ViewContext ctx, long id)
         {
             TreasuryState st = Town(ctx);
+            if (id != 0) // another source that comes once
+            {
+                WhyVm once = New(ctx, "treasury.once." + (Account)id, Money(ctx, -st.Ledger.Balance((Account)id)));
+                AccountRows(ctx, once, st.Ledger, ctx.Sim.Period, (Account)id);
+                Text(once, ctx, "why.treasury.once." + (Account)id);
+                return once;
+            }
             WhyVm vm = New(ctx, "why.treasury.gifts.title", Money(ctx, -st.Ledger.Balance(Account.GiftsFromFounder)));
             AccountRows(ctx, vm, st.Ledger, ctx.Sim.Period, Account.GiftsFromFounder);
             if (vm.Rows.Count == 0) Text(vm, ctx, "why.treasury.noGifts");

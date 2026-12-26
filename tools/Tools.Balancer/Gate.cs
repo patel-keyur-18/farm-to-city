@@ -1199,7 +1199,7 @@ namespace Tools.Balancer
         public sealed class DebtActivity
         {
             public string Bot;
-            public int Seeds, LoansTaken, BankLoans, Foreclosures, SeedsForeclosed, SeedsDefaulted, DefaultedNotForeclosed;
+            public int Seeds, LoansTaken, BankLoans, Foreclosures, SeedsForeclosed, SeedsDefaulted, DefaultedNotSettled;
             public double MedianScoreAtEnd;
         }
 
@@ -1218,7 +1218,7 @@ namespace Tools.Balancer
                 if (c.Foreclosures > 0) a.SeedsForeclosed++;
                 bool defaulted = c.History.Exists(h => h.Reason == "score.default");
                 if (defaulted) a.SeedsDefaulted++;
-                if (defaulted && c.Foreclosures == 0) a.DefaultedNotForeclosed++;
+                if (c.Loans.Exists(l => l.State == LoanState.Defaulted) && !c.PendingForeclosure) a.DefaultedNotSettled++; // a notice ends in the cash paying it or a foreclosure (ADR 0330)
             }
             a.MedianScoreAtEnd = Median(runs.Select(r => (double)r.Sim.State.Credit.Score));
             return a;

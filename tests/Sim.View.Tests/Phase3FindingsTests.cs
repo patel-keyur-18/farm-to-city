@@ -225,7 +225,7 @@ namespace Sim.View.Tests
         {
             Simulation sim = Situations.Township();
             ViewContext ctx = ViewKit2.Context(sim);
-            long rise = PolicySheet.ClerkRise(sim);
+            long rise = PolicyRules.ClerkRaise(sim);
             Assert.That(rise, Is.GreaterThan(0));
             Assert.That(PolicySheet.Build(ctx).Lines.Single(l => l.Label == "Minimum wage").Value, Is.EqualTo(ctx.Fmt.Coins(PolicyRules.Cost(sim, PolicyId.MinWage) + rise) + " a season"));
         }
@@ -242,6 +242,12 @@ namespace Sim.View.Tests
             Assert.That(sold.NoteTone, Is.EqualTo(Tone.Warn));
             tea.ServedToday = 399;
             Assert.That(BusinessSheet.Build(ViewKit2.Context(sim), tea.Id).Lines.Single(l => l.WhyKey == "shopToday").Note, Is.Null);
+
+            // Empty shelves at the vegetable stall want more kg a day, not longer hours (review).
+            Business veg = Of(sim, "veg_stall");
+            veg.CustomersToday = 400_000; veg.ServedToday = 250_000;
+            System.Array.Clear(veg.Stock, 0, veg.Stock.Length);
+            Assert.That(BusinessSheet.Build(ViewKit2.Context(sim), veg.Id).Lines.Single(l => l.WhyKey == "shopToday").Note, Is.EqualTo("Customers for 150 kg more left: some goods sold out. Put out more kg a day in Settings."));
         }
 
         // B19: a marketing budget says what it would draw, more for more.
@@ -250,10 +256,31 @@ namespace Sim.View.Tests
         {
             Simulation sim = Situations.Kirana();
             Business shop = Of(sim, "kirana");
-            Assert.That(shop.LastArrivals, Is.GreaterThan(0));
             Assert.That(KhataRules.WouldDraw(sim, shop, 8_000_00), Is.GreaterThan(KhataRules.WouldDraw(sim, shop, 2_000_00)));
             LineVm row = BusinessSheet.Build(ViewKit2.Context(sim), shop.Id, BusinessSheet.Settings).Lines.Single(l => l.WhyKey == GrowthSheet.MarketingWhy);
             Assert.That(row.Tabs.Last().Detail, Does.Match(@"^\+.* a day$"));
+
+            // A day's customers, not an hour's (review): what it says is near what a day with the budget brings, and it says the same after closing time.
+            shop.MarketLift = Fixed.Zero;
+            long said = KhataRules.WouldDraw(sim, shop, 8_000_00);
+            long Day(long budget)
+            {
+                Simulation run = Situations.Kirana();
+                Business b = Of(run, "kirana");
+                Situations.Ok(run, new SetMarketing(run.State.Clock.SimTime, b.Id, budget));
+                b.MarketLift = KhataRules.Lift(run, budget);
+                for (int g = 0; g < b.PutOut.Length; g++) b.PutOut[g] *= 4; // shelves that never run out: what it draws, not what it could sell
+                run.AdvanceTo((run.State.Clock.SimTime / 86_400 + 1) * 86_400);
+                long before = b.SeasonCustomers;
+                run.AdvanceTo(run.State.Clock.SimTime + 86_400);
+                return b.SeasonCustomers - before;
+            }
+            Assert.That(said, Is.EqualTo(Day(8_000_00) - Day(0)).Within(15).Percent);
+            sim.AdvanceTo((sim.State.Clock.SimTime / 86_400 + 1) * 86_400 - 60);
+            Assert.That(shop.LastArrivals, Is.EqualTo(0), "shut");
+            shop.MarketLift = KhataRules.Lift(sim, 2_000_00);
+            Assert.That(BusinessSheet.Build(ViewKit2.Context(sim), shop.Id, BusinessSheet.Settings).Lines.Single(l => l.WhyKey == GrowthSheet.MarketingWhy).Tabs.Last().Detail, Does.Match(@"^\+.* a day$"));
+            Assert.That(BusinessSheet.Build(ViewKit2.Context(sim), shop.Id).Lines.Single(l => l.WhyKey == GrowthSheet.MarketingWhy).Note, Does.Match(@"^Draws \+.* a day$"));
         }
 
         // B22: every card about a person, a business or a machine names it, for the commands the check found bare.
@@ -377,7 +404,14 @@ namespace Sim.View.Tests
             Assert.That(hs.Count, Is.GreaterThan(1));
             sim.State.Citizens.Citizen(hs[1].Members[0]).Name = sim.State.Citizens.Citizen(hs[0].Members[0]).Name;
             ViewContext ctx = ViewKit2.Context(sim);
-            if (sim.State.Land.Buildings.Find(b => b.Id == hs[0].HomeId).TileId == sim.State.Land.Buildings.Find(b => b.Id == hs[1].HomeId).TileId) Assert.Ignore("both on one acre");
+            Assert.That(TownWords.Household(ctx, hs[0]), Is.Not.EqualTo(TownWords.Household(ctx, hs[1])));
+
+            // Two houses on one acre are told apart by the house, two flats of one house by the flat (review).
+            Building one = sim.State.Land.Buildings.Find(b => b.Id == hs[0].HomeId), two = sim.State.Land.Buildings.Find(b => b.Id == hs[1].HomeId);
+            two.TileId = one.TileId;
+            Assert.That(TownWords.Household(ctx, hs[0]), Is.Not.EqualTo(TownWords.Household(ctx, hs[1])));
+            hs[1].HomeId = hs[0].HomeId;
+            hs[0].Flat = 1; hs[1].Flat = 2;
             Assert.That(TownWords.Household(ctx, hs[0]), Is.Not.EqualTo(TownWords.Household(ctx, hs[1])));
         }
 
@@ -470,6 +504,86 @@ namespace Sim.View.Tests
             CardVm card = LoanWords.Foreclosed(ViewKit2.Context(sim), new Sim.Core.Events.ForeclosureCompleted(0, new[] { "w1" }, new List<KeyValuePair<string, long>>(), 90_000_00, 0, 350));
             Assert.That(card.Text, Is.EqualTo("The final notice ran out and your cash wasn't enough. The lenders sold some of what you bought for 90,000 coins. One piece of your land went with it. "
                 + "That paid off all your own loans, and anything over is in your cash. The farm you inherited is safe. Your credit score is now 350, so the bank won't lend for a while."));
+        }
+    
+        /// <summary>The newest business given a loan of 3,00,000 from the co-op bank, one instalment behind and in default, with the notice running.</summary>
+        private static Loan Default(Simulation sim, Business b)
+        {
+            Loan loan = CreditSystem.Create(sim, sim.Config.Game.Credit.IndexOfLender("coop_bank"), 300_000_00, 12, b.Id);
+            b.LoanId = loan.Id;
+            loan.State = LoanState.Defaulted;
+            loan.ArrearsPrincipal = loan.InstalmentBase;
+            sim.State.Credit.PendingForeclosure = true;
+            return loan;
+        }
+
+        // Review, 1: a business's overdue loan can be paid where the final notice sends you, from the business's cash, and that ends the notice.
+        [Test]
+        public void F5_BusinessLoanCanBePaid()
+        {
+            Simulation sim = Situations.Firm();
+            Business b = Of(sim, "construction_firm");
+            Loan loan = Default(sim, b);
+            ViewContext ctx = ViewKit2.Context(sim);
+            Assert.That(MoneySheet.Build(ctx, MoneySheet.Wealth).Lines.Single(l => l.WhyKey == "loan" && l.WhyId == loan.Id).Action.Opens.Value.Kind, Is.EqualTo("Repay"));
+            Assert.That(BusinessSheet.Build(ctx, b.Id, BusinessSheet.Settings).Lines.Concat(BusinessSheet.Build(ctx, b.Id).Lines).First(l => l.WhyKey == "loan").Action.Opens.Value.Kind, Is.EqualTo("Repay"));
+            Situations.SetCash(sim, 500_000_00);
+            Situations.Ok(sim, new PutCash(sim.State.Clock.SimTime, b.Id, 200_000_00));
+            SheetVm repay = Repay.Build(ctx, loan.Id);
+            Assert.That(repay.Lines.Select(l => l.Label), Is.EqualTo(new[] { "Cash in the construction firm", "What is overdue", "All of it", "Ask for more time" }));
+            Situations.Ok(sim, repay.Lines[1].Action.Create(sim.State.Clock.SimTime));
+            Assert.That((loan.State, loan.HasArrears, sim.State.Credit.PendingForeclosure), Is.EqualTo((LoanState.Active, false, false)));
+        }
+
+        // Review, 5: the card names the businesses a foreclosure closed.
+        [Test]
+        public void F6_CardNamesTheBusinesses()
+        {
+            Simulation sim = Situations.Plant();
+            Default(sim, sim.State.Businesses.Businesses.Last());
+            sim.DrainEvents();
+            CreditSystem.Foreclose(sim);
+            var done = sim.DrainEvents().OfType<Sim.Core.Events.ForeclosureCompleted>().Single();
+            Assert.That(done.Businesses.Count, Is.GreaterThan(0));
+            Assert.That(LoanWords.Foreclosed(ViewKit2.Context(sim), done).Text, Does.Contain("They closed your ").And.Not.Contain("for 0 coins"));
+        }
+
+        // Review, 6: a business with nobody working never reads as making profit.
+        [Test]
+        public void B20_NobodyIsNotGreen()
+        {
+            Simulation sim = Situations.Mill();
+            Business b = sim.State.Businesses.Businesses.Last();
+            b.Worker = WorkerKind.None;
+            SheetVm vm = BusinessSheet.Build(ViewKit2.Context(sim), b.Id);
+            LineVm line = vm.Lines.First(l => l.Banner);
+            Assert.That(line.Label, Does.StartWith("Nobody works here").And.Not.Contain("is profit"));
+            Assert.That(line.NoteTone, Is.EqualTo(Tone.Warn));
+            LineVm row = BusinessHub.Build(ViewKit2.Context(sim)).Lines.First(l => l.WhyKey == "hubProfit" && l.WhyId == b.Id);
+            Assert.That(row.ValueTone, Is.Not.EqualTo(Tone.Good));
+        }
+
+        // Review, 7: "short by" is all that is missing, debts included.
+        [Test]
+        public void B3_ShortCountsTheDebts()
+        {
+            Simulation sim = Situations.Bonds();
+            var st = sim.State.Treasury;
+            st.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "", new Posting(Account.GiftsFromFounder, st.Cash), new Posting(Account.Cash, -st.Cash));
+            TreasuryRules.CloseForecast f = TreasuryRules.Forecast(sim);
+            Assert.That(TownDebtRules.DebtCost(sim), Is.GreaterThan(0));
+            Assert.That(f.Short, Is.EqualTo(System.Math.Max(0, f.Due - f.Cash - f.Income)));
+        }
+
+        // Review, 9: packed milk is sold by the litre, in the kirana too.
+        [Test]
+        public void D16_PackedMilkByTheLitre()
+        {
+            Simulation sim = Situations.Kirana();
+            Business shop = Of(sim, "kirana");
+            foreach (string tab in new[] { null, BusinessSheet.Settings })
+                foreach (LineVm l in BusinessSheet.Build(ViewKit2.Context(sim), shop.Id, tab).Lines)
+                    if (l.Icon == "packed_milk") Assert.That(l.Label + " " + l.Value, Does.Not.Contain("kg"));
         }
     }
 }

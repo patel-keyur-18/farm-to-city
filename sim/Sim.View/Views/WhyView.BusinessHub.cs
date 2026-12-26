@@ -47,7 +47,7 @@ namespace Sim.View.Views
             {
                 var g = Sim.Core.Finance.Accounts.GroupOf(kv.Key);
                 if (g != Sim.Core.Finance.AccountGroup.Income && g != Sim.Core.Finance.AccountGroup.Expenses || kv.Key == Sim.Core.Finance.Account.HiredLabour || kv.Key == Sim.Core.Finance.Account.Rent) continue;
-                vm.Rows.Add(new WhyRowVm(ctx.Strings.Get("account." + kv.Key), Signed(ctx, -kv.Value)));
+                vm.Rows.Add(new WhyRowVm(kv.Key == Sim.Core.Finance.Account.TransportAndSelling ? BusinessBooksSheet.Label(ctx, b, BusinessBooksSheet.Selling) : ctx.Strings.Get("account." + kv.Key), Signed(ctx, -kv.Value)));
             }
             Text(vm, ctx, "why.businessEarned.text");
             return vm;

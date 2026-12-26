@@ -136,9 +136,13 @@ namespace Sim.Core.Events
         public long WrittenOff { get; }
         public int NewScore { get; }
 
+        /// <summary>The businesses closed, as type ids.</summary>
+        public IReadOnlyList<string> Businesses { get; }
+
         public ForeclosureCompleted(long simTime, IReadOnlyList<string> parcels, IReadOnlyList<KeyValuePair<string, long>> produce,
-            long proceeds, long writtenOff, int newScore) : base(simTime)
+            long proceeds, long writtenOff, int newScore, IReadOnlyList<string> businesses = null) : base(simTime)
         {
+            Businesses = new List<string>(businesses ?? new string[0]).AsReadOnly();
             Parcels = new List<string>(parcels).AsReadOnly();
             Produce = new List<KeyValuePair<string, long>>(produce).AsReadOnly();
             Proceeds = proceeds;

@@ -335,7 +335,7 @@ namespace Sim.View.Views
                     // A business's loan, paid from its own cash; yours only as its guarantor (spec 016 §3.8).
                     var b = sim.State.Businesses.Find(loan.BusinessId);
                     vm.Lines.Add(new LineVm(s.Get("money.businessLoan", "lender", s.Get(l.NameKey), "name", BusinessWords.InSentence(ctx, Sim.Core.Business.BusinessRules.TypeOf(sim, b))), value, "loan", loan.Id)
-                        { Action = ActionVm.Open("business:" + b.Id, s.Get("action.open"), new SheetRequest("Business", b.Id)) });
+                        { Action = loan.HasArrears ? ActionVm.Open("repay:" + loan.Id, s.Get("money.repay"), new SheetRequest("Repay", loan.Id)) : ActionVm.Open("business:" + b.Id, s.Get("action.open"), new SheetRequest("Business", b.Id)) });
                     continue;
                 }
                 vm.Lines.Add(new LineVm(s.Get(l.NameKey), value, "loan", loan.Id) { Action = ActionVm.Open("repay:" + loan.Id, s.Get("money.repay"), new SheetRequest("Repay", loan.Id)) });
@@ -499,13 +499,29 @@ namespace Sim.View.Views
             LenderDef l = sim.Config.Game.Credit.Lenders[loan.Lender];
             var vm = new SheetVm { Icon = "coin", Title = s.Get("repay.title", "lender", s.Get(l.NameKey)) };
             long next = NextNow(sim, loan), all = CreditRules.OwedNow(sim, loan);
-            vm.Lines.Add(new LineVm(s.Get("repay.next"), ctx.Fmt.Coins(next), "loan", loanId)
+            if (loan.BusinessId != 0) // paid from the business's own cash: how much it has, and a way to put more in
+            {
+                Sim.Core.Business.Business b = sim.State.Businesses.Find(loan.BusinessId);
+                string name = BusinessWords.InSentence(ctx, Sim.Core.Business.BusinessRules.TypeOf(sim, b));
+                vm.Subtitle = s.Get("repay.fromBusiness", "name", name);
+                vm.Lines.Add(new LineVm(s.Get("repay.businessCash", "name", name), ctx.Fmt.Coins(b.Ledger.Cash), "businessCash", b.Id)
+                    { Action = ActionVm.Open("putCash", s.Get("business.putCash"), new SheetRequest("BusinessCash", b.Id, BusinessCashSheet.Put)) });
+            }
+            if (loan.HasArrears) // what ends a final notice (ADR 0330)
+                vm.Lines.Add(new LineVm(s.Get("repay.overdue"), ctx.Fmt.Coins(CreditRules.OverdueNow(sim, loan)), "loan", loanId)
+                { Action = ActionVm.Checked(ctx, "repayOverdue", s.Get("repay.pay"), ctx.Fmt.Coins(CreditRules.OverdueNow(sim, loan)), ActionKind.Primary, at => new RepayLoan(at, loanId, CreditRules.OverdueNow(sim, loan))) });
+            if (loan.State != LoanState.Defaulted) // a loan in default has no next payment: it is overdue or it is paid
+                vm.Lines.Add(new LineVm(s.Get("repay.next"), ctx.Fmt.Coins(next), "loan", loanId)
             { Action = ActionVm.Checked(ctx, "repayNext", s.Get("repay.pay"), ctx.Fmt.Coins(next), ActionKind.Primary, at => new RepayLoan(at, loanId, NextNow(sim, loan))) });
             // Both amounts are worked out when pressed: interest accrues every second, and a sheet built earlier would leave a few paise owing.
             vm.Lines.Add(new LineVm(s.Get("repay.all"), ctx.Fmt.Coins(all), "loan", loanId)
             { Action = ActionVm.Checked(ctx, "repayAll", s.Get("repay.pay"), ctx.Fmt.Coins(all), ActionKind.Primary, at => new RepayLoan(at, loanId, CreditRules.OwedNow(sim, loan))) });
             vm.Lines.Add(new LineVm(s.Get("repay.time"), s.Get("repay.timeNote"))
             { Action = ActionVm.Checked(ctx, "restructure", s.Get("repay.ask"), null, ActionKind.Secondary, at => new RestructureLoan(at, loanId)) });
+            if (loan.BusinessId != 0) // "you don't have enough coins" beside a full purse: it is the business that is short
+                foreach (LineVm row in vm.Lines)
+                    if (row.WhyKey == "loan" && row.Action != null && !row.Action.Enabled)
+                        row.Action = new ActionVm(row.Action.Id, row.Action.Label, row.Action.Detail, row.Action.Kind, false, s.Get("repay.putInFirst"), null);
             return vm;
         }
     }

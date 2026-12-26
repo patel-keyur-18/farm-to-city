@@ -262,8 +262,8 @@ namespace Sim.View.Views
             long missed = b.CustomersToday - b.ServedToday;
             if (missed * 20 > b.CustomersToday) // over 5% left with nothing: say how many, and what would serve them
             {
-                bool milk = t.Kind == ShopKind.Chai && ShopRules.Milk(sim, b) < t.CupMl(b.Quality), empty = t.Kind == ShopKind.Sweets && System.Array.TrueForAll(b.Stock, x => x <= 0);
-                sold.Note = s.Get(milk ? "shop.missedMilk" : empty ? "shop.missedStock" : "shop.missed", "n", ShopWords.Amount(ctx, t.Kind, missed));
+                bool milk = t.Kind == ShopKind.Chai && ShopRules.Milk(sim, b) < t.CupMl(b.Quality), empty = t.Kind == ShopKind.Sweets && System.Array.TrueForAll(b.Stock, x => x <= 0), shelf = ShopRules.Stocked(t) && System.Linq.Enumerable.Any(t.Goods, g => b.PutOut[g] > 0 && b.Stock[g] <= 0);
+                sold.Note = s.Get(milk ? "shop.missedMilk" : empty ? "shop.missedStock" : shelf ? "shop.missedShelf" : "shop.missed", "n", ShopWords.Amount(ctx, t.Kind, missed));
                 sold.NoteTone = Tone.Warn;
             }
             vm.Lines.Add(sold);
@@ -282,7 +282,7 @@ namespace Sim.View.Views
                 foreach (int g in t.Goods)
                 {
                     if (b.PutOut[g] <= 0 && b.Stock[g] <= 0) continue;
-                    vm.Lines.Add(new LineVm(s.Get(sim.Config.Game.Market.Goods[g].NameKey), s.Get("shop.outValue", "kg", ctx.Fmt.Kg(b.Stock[g]), "of", ctx.Fmt.Kg(b.PutOut[g])), "shopPutOut",
+                    vm.Lines.Add(new LineVm(s.Get(sim.Config.Game.Market.Goods[g].NameKey), s.Get("shop.outValue", "kg", ctx.Fmt.Quantity(sim.Config.Game.Market.Goods[g], b.Stock[g]), "of", ctx.Fmt.Quantity(sim.Config.Game.Market.Goods[g], b.PutOut[g])), "shopPutOut",
                         BusinessWords.GoodId(b.Id, g)) { Icon = sim.Config.Game.Market.Goods[g].Id, Note = EveningNote(ctx, b, g) });
                 }
             }
@@ -543,7 +543,7 @@ namespace Sim.View.Views
             list.Sort();
             bool choose = !set && list.Count > 1;
             foreach (long v in list) picks.Add(Pick("kg:" + g.Id + ":" + v, Kg(ctx, v), null, make(v)));
-            return new LineVm(ctx.Strings.Get(choose ? "shop.kgADay" : "shop.putOut", "good", ctx.Strings.Get(g.NameKey)), now == 0 ? Kg(ctx, 0) : ctx.Fmt.Kg(now), why, BusinessWords.GoodId(id, good))
+            return new LineVm(ctx.Strings.Get(!choose ? "shop.putOut" : g.Unit == GoodUnit.Litre ? "shop.litresADay" : "shop.kgADay", "good", ctx.Strings.Get(g.NameKey)), now == 0 ? Kg(ctx, 0) : ctx.Fmt.Quantity(g, now), why, BusinessWords.GoodId(id, good))
                 { Icon = g.Id, Tabs = choose ? picks : null, TabOn = choose ? "kg:" + g.Id + ":" + now : null };
         }
 

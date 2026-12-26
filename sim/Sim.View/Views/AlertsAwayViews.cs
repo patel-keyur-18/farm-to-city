@@ -124,7 +124,7 @@ namespace Sim.View.Views
                 foreach (Loan l in sim.State.Credit.Loans)
                     if (l.IsOpen && l.HasArrears && l.BusinessId != 0)
                         list.Add(new AlertVm { Level = AlertLevel.Urgent, Note = "missedPayment", Text = s.Get("alert.businessMissed", "name", BusinessWords.InSentence(ctx, Sim.Core.Business.BusinessRules.TypeOf(sim, sim.State.Businesses.Find(l.BusinessId)))),
-                            Action = ActionVm.Open("business:" + l.BusinessId, s.Get("action.open"), new SheetRequest("Business", l.BusinessId)) });
+                            Action = ActionVm.Open("repay:" + l.Id, s.Get("money.repay"), new SheetRequest("Repay", l.Id)) });
                     else if (l.IsOpen && l.HasArrears)
                         list.Add(new AlertVm { Level = AlertLevel.Urgent, Note = "missedPayment", Text = s.Get("alert.missed", "lender", s.Get(sim.Config.Game.Credit.Lenders[l.Lender].NameKey)), Action = ActionVm.Open("repay:" + l.Id, s.Get("money.repay"), new SheetRequest("Repay", l.Id)) });
             }
