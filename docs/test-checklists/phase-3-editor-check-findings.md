@@ -14,22 +14,22 @@ Numbers and statements that are false.
 - [x] A2 The *Why?* of "At the close": "Left over = 0 coins" beside "6,202 coins to spare"; its "Grants certain by the close" holds the taxes too
 - [x] A3 After booking a festival the page is blank: the list keeps its old scroll, past the end of the new short page. A player must scroll to read the cost, so everyone meets it
 - [x] A4 The festival's cost row: "80 coins coins for each of your 172 people" is 13,760, not the 15,544 shown. This year's prices are left out, in the *Why?* too
-- [ ] A5 A budget reason that is false: Health "budget 2,661, needs 39,608: Prices rose". The doctor's allowance is new; prices had little to do with it
-- [ ] A6 The taxes sheet, with both rates changed, shows the two changes together under each tax: House tax says −1,31,213 when the whole house tax is 23,821
-- [ ] A7 A works card says "The town can pay it from what it takes in" when you have already set both taxes to 0% from the next season (short by 86,000 a season on the taxes sheet)
-- [ ] A8 The town's books: the *Money out* total leaves out the wear and tear row under it, so in − out is not the surplus (2,44,512 − 1,26,194 is not 1,11,942). *Cash flow* calls another figure "Money in less money out"
-- [ ] A9 A gravel lane's card: "The council pays (30% of 70,492 coins) = 1,11,522 coins". The unbuilt lane sections, 90,375, are not named on the row or the card; "Pay in full" has the same fault
-- [ ] A10 A household's income *Why?* does not add up: 40,669 + 40,669 for an income of 61,003. It shows a head miller's wage for a crew member
-- [ ] A11 A business sold: 6,47,910 less tax 37,585 less severance 6,769, "You receive 6,10,325" (the severance is not taken off). The rival's offer card has the same fault
-- [ ] A12 The Almanac says "317 people, 19 households"; the Town sheet says 317 people in 79 households. It leaves out the homes builders own
-- [ ] A13 Plan against actual gives a reason that is not true: business tax and haulage are "Prices have moved since the plan", so are power and fees when more grain was ground; a business nobody works at says "You ran it yourself: no wage"
-- [ ] A14 Plan against actual uses the flour mill's words for others: the construction firm "The area brought 0.0 kg a season"; the rice and oil mill "You milled 2,11,288 kg of wheat"
-- [ ] A15 The stars' *Why?* of a shop shut for 37 days: "Served 100% of those who chose it, today's score 4.4 stars"
-- [ ] A16 The mill's *Why?* says the village does not buy its atta. It does, since Sprint 24 (ADR 0151), and the same page has a row for it
-- [ ] A17 A hill acre you own is titled "Sandy field", refuses a lease with "This isn't a field", and its *Family house* row says "Widen the town plan first". Nothing but crops and orchards may ever stand on a hill (ADR 0152)
-- [ ] A18 The school sheet in a Township says "you pay its upkeep, a gift to the village". The town pays it
-- [ ] A19 The health inspection: the choice taken if you wait is the fine (1,851 coins), while its *Why?* says the first choice costs nothing. It blames "low stars" on a bakery, which has none, and inspects "the kitchen" of a rice mill
-- [ ] A20 The grid's page explains the Utilities service as "The Safety service"
+- [x] A5 A budget reason that is false: Health "budget 2,661, needs 39,608: Prices rose". The doctor's allowance is new; prices had little to do with it
+- [x] A6 The taxes sheet, with both rates changed, shows the two changes together under each tax: House tax says −1,31,213 when the whole house tax is 23,821
+- [ ] A7 A works card says "The town can pay it from what it takes in" when you have already set both taxes to 0% from the next season (short by 86,000 a season on the taxes sheet) *Fixed 2026-12-26 and held by a test; still to be seen on screen.*
+- [x] A8 The town's books: the *Money out* total leaves out the wear and tear row under it, so in − out is not the surplus (2,44,512 − 1,26,194 is not 1,11,942). *Cash flow* calls another figure "Money in less money out"
+- [x] A9 A gravel lane's card: "The council pays (30% of 70,492 coins) = 1,11,522 coins". The unbuilt lane sections, 90,375, are not named on the row or the card; "Pay in full" has the same fault
+- [x] A10 A household's income *Why?* does not add up: 40,669 + 40,669 for an income of 61,003. It shows a head miller's wage for a crew member
+- [x] A11 A business sold: 6,47,910 less tax 37,585 less severance 6,769, "You receive 6,10,325" (the severance is not taken off). The rival's offer card has the same fault
+- [x] A12 The Almanac says "317 people, 19 households"; the Town sheet says 317 people in 79 households. It leaves out the homes builders own
+- [x] A13 Plan against actual gives a reason that is not true: business tax and haulage are "Prices have moved since the plan", so are power and fees when more grain was ground; a business nobody works at says "You ran it yourself: no wage"
+- [x] A14 Plan against actual uses the flour mill's words for others: the construction firm "The area brought 0.0 kg a season"; the rice and oil mill "You milled 2,11,288 kg of wheat"
+- [x] A15 The stars' *Why?* of a shop shut for 37 days: "Served 100% of those who chose it, today's score 4.4 stars"
+- [x] A16 The mill's *Why?* says the village does not buy its atta. It does, since Sprint 24 (ADR 0151), and the same page has a row for it
+- [x] A17 A hill acre you own is titled "Sandy field", refuses a lease with "This isn't a field", and its *Family house* row says "Widen the town plan first". Nothing but crops and orchards may ever stand on a hill (ADR 0152)
+- [x] A18 The school sheet in a Township says "you pay its upkeep, a gift to the village". The town pays it
+- [ ] A19 The health inspection: the choice taken if you wait is the fine (1,851 coins), while its *Why?* says the first choice costs nothing. It blames "low stars" on a bakery, which has none, and inspects "the kitchen" of a rice mill *Fixed 2026-12-26 and held by a test; still to be seen on screen.*
+- [x] A20 The grid's page explains the Utilities service as "The Safety service"
 - [x] A21 "Gifts and charges from you: 42,105 coins", a land-use fee, opens a *Why?* that calls it a gift
 
 ## B. The screen does not explain itself
@@ -41,7 +41,7 @@ Numbers and statements that are false.
 - [x] B3 The town planner talks about the office being 1,360 over its budget while Health is 36,947 over, and about 390 coins while the town is short by 1,29,754
 - [x] B4 "Health · service 85%" though it is paid in full. That it stays at 85% until the drains are built is said only inside the drains' own page
 - [x] B5 "Short by 1,14,483": its *Why?* opens on seven departments; the cash, the income and the shortfall are below the fold
-- [ ] B6 The minimum wage's row says 3,703 a season; enacting it raises the bill by 27,772, most of it the clerk's
+- [x] B6 The minimum wage's row says 3,703 a season; enacting it raises the bill by 27,772, most of it the clerk's
 
 ### Festivals
 
@@ -59,79 +59,79 @@ Numbers and statements that are false.
 
 - [x] B16 No business says on its first page what it earned or lost, today or this season; only what it made and its cash. The rice mill alone has "Left before wages". **Owner**
 - [x] B17 Every business shows a loss for the first half of each season (flour mill −12,190, then +4,671 at the close), because the whole wage is paid on day one. Nothing says so
-- [ ] B18 A shop that sold out does not say so. The tea stall is capped at 32.8 L of milk a day, sells out and earns 394 a season; the plan for one says 58,144. Nothing says "raise Milk a day"
-- [ ] B19 Marketing offers "+0.038", "+0.076", "+0.150"; the card says "Adds to your score +0.038". Nobody can tell what that buys
+- [ ] B18 A shop that sold out does not say so. The tea stall is capped at 32.8 L of milk a day, sells out and earns 394 a season; the plan for one says 58,144. Nothing says "raise Milk a day" *Fixed 2026-12-26 and held by a test; still to be seen on screen.*
+- [ ] B19 Marketing offers "+0.038", "+0.076", "+0.150"; the card says "Adds to your score +0.038". Nobody can tell what that buys *Fixed 2026-12-26 and held by a test; still to be seen on screen.*
 - [x] B20 A shop's settings open on *Manager* and *Worth*; hours, price and quality are below. *Change* shows only the next value, never the choices. **Owner**
-- [ ] B21 *Orders*: each buyer has a button "Half-season". It is the time they have to pay; nothing says so, and a tap changes it at once
-- [ ] B22 Confirm cards do not name what they are about: "Let this worker go?", "Start this business?", "Offer this manager the job?", "Buy this machine?", "Pay for it?". The manager's card also leaves out his wage from the next season and his tenth of the profit
-- [ ] B23 "Give it" on a benefit takes the whole cost at once (11,431 coins for a crew of 12) with no card and no total on the button
-- [ ] B24 A business put up for sale says so only on its *Sell* page, not on its own page or in the hub
-- [ ] B25 "Sold in a day at 85%: 1,27,181 coins" and "90% to 105% of its worth: 1,27,181 to 1,33,540": the least price is a floor, and nothing says why the percentages do not fit
-- [ ] B26 A mill with no head miller paid its crew 93,899 and stood shut; the page says only "6 of 6 waiting"
-- [ ] B27 A manager hired on the last day is marked "Missed" against a whole season's target
-- [ ] B28 Hiring a manager from the bakery's page opens with the tea stall already chosen
-- [ ] B29 The night shift's card gives the wage and the hours, not what the shift adds
-- [ ] B30 The list of businesses to start shows your own with their cash, not their profit
+- [x] B21 *Orders*: each buyer has a button "Half-season". It is the time they have to pay; nothing says so, and a tap changes it at once
+- [x] B22 Confirm cards do not name what they are about: "Let this worker go?", "Start this business?", "Offer this manager the job?", "Buy this machine?", "Pay for it?". The manager's card also leaves out his wage from the next season and his tenth of the profit
+- [x] B23 "Give it" on a benefit takes the whole cost at once (11,431 coins for a crew of 12) with no card and no total on the button
+- [x] B24 A business put up for sale says so only on its *Sell* page, not on its own page or in the hub
+- [x] B25 "Sold in a day at 85%: 1,27,181 coins" and "90% to 105% of its worth: 1,27,181 to 1,33,540": the least price is a floor, and nothing says why the percentages do not fit
+- [x] B26 A mill with no head miller paid its crew 93,899 and stood shut; the page says only "6 of 6 waiting"
+- [ ] B27 A manager hired on the last day is marked "Missed" against a whole season's target. **Owner**: a rule
+- [ ] B28 Hiring a manager from the bakery's page opens with the tea stall already chosen *Fixed 2026-12-26 and held by a test; still to be seen on screen.*
+- [x] B29 The night shift's card gives the wage and the hours, not what the shift adds
+- [x] B30 The list of businesses to start shows your own with their cash, not their profit
 
 ### People, homes and land
 
-- [ ] B31 A petition does not lead to its answer: no button to the plot, no price. The clinic's promise page does not even say a clinic would answer it
-- [ ] B32 Orders, the bell and lists say "Field 13"; the field's page is titled "Sandy field" and the map has no numbers, so you cannot find it
-- [ ] B33 "A lease is ending", *Answer*, opens the top of the family's page; the choices are about ten rows down. After you choose +5%, +10% is still the green one
-- [ ] B34 Two families can both be "Manoj's family": the bell asks the same thing twice with no house number
-- [ ] B35 A couple of 67 and 65 with no income and a third of the food they need: "a better wage or a job here helps". They cannot work, and nothing else is offered
-- [ ] B36 Land value is shown as "×1.24" on a field, a parcel, *Your land* and the overlay. It does not say what the acre is worth
-- [ ] B37 The overlay's card says "Crime at acre 86": an acre number means nothing, and "87" is not called good or bad
-- [ ] B38 A hill parcel for sale does not say it is a hill, nor what may grow there
-- [ ] B39 The clinic, before it stands, lists what it would do as "—"; once it stands, "This season it saved: 0, 0, 0"
-- [ ] B40 The council hall has a "Paved link road" and a "Main road" that look like one road, and an "Estate road · 0 acres · paving 0 coins"
-- [ ] B41 Building materials: "Waiting for bricks", with no day
+- [x] B31 A petition does not lead to its answer: no button to the plot, no price. The clinic's promise page does not even say a clinic would answer it
+- [x] B32 Orders, the bell and lists say "Field 13"; the field's page is titled "Sandy field" and the map has no numbers, so you cannot find it
+- [x] B33 "A lease is ending", *Answer*, opens the top of the family's page; the choices are about ten rows down. After you choose +5%, +10% is still the green one
+- [x] B34 Two families can both be "Manoj's family": the bell asks the same thing twice with no house number
+- [x] B35 A couple of 67 and 65 with no income and a third of the food they need: "a better wage or a job here helps". They cannot work, and nothing else is offered
+- [x] B36 Land value is shown as "×1.24" on a field, a parcel, *Your land* and the overlay. It does not say what the acre is worth
+- [x] B37 The overlay's card says "Crime at acre 86": an acre number means nothing, and "87" is not called good or bad
+- [x] B38 A hill parcel for sale does not say it is a hill, nor what may grow there
+- [x] B39 The clinic, before it stands, lists what it would do as "—"; once it stands, "This season it saved: 0, 0, 0"
+- [x] B40 The council hall has a "Paved link road" and a "Main road" that look like one road, and an "Estate road · 0 acres · paving 0 coins"
+- [x] B41 Building materials: "Waiting for bricks", with no day
 
 ### Events and the year's cards
 
-- [ ] B42 A fire: "the family house" when you own 17; no way to see which
-- [ ] B43 A land auction does not show which acres
-- [ ] B44 "Find a second supplier · No extra cost now" beside a button "Find one · 1,130 coins". For a grain mill this paid choice is the one taken if you wait, by rule, and nothing says why
+- [ ] B42 A fire: "the family house" when you own 17; no way to see which *Fixed 2026-12-26 and held by a test; still to be seen on screen.*
+- [x] B43 A land auction does not show which acres
+- [x] B44 "Find a second supplier · No extra cost now" beside a button "Find one · 1,130 coins". For a grain mill this paid choice is the one taken if you wait, by rule, and nothing says why
 - [x] B45 *Your year* says net worth went up 2,25,538; the Almanac, the next card, says it went down 1,85,329. The Almanac counts in the first year's coins and says so only in its *Why?*. **Owner**
-- [ ] B46 *Your year*: "The farm's profit this year 1,13,703" above "Best season: Spring, profit 3,51,254": two kinds of profit under one word
-- [ ] B47 The away card gives a line to every supermarket order you did not fill, then "And 4 more" hides the rest
-- [ ] B48 "Kamala is ill" does not say who she is or where she works
-- [ ] B49 A solar panel costs 1,11,090 and saves 1,111 a season, 100 seasons for a pump that lasts 40; the card does not say it never pays back
-- [ ] B50 *When you're a Township* leaves out most of what arrives: festivals, petitions, events, insurance, managers, investors, town works, builders and hills
-- [ ] B51 Two screens give two figures for town happiness (74 in Livability, 81 elsewhere): one is as read at the last close, and does not say so
+- [x] B46 *Your year*: "The farm's profit this year 1,13,703" above "Best season: Spring, profit 3,51,254": two kinds of profit under one word
+- [ ] B47 The away card gives a line to every supermarket order you did not fill, then "And 4 more" hides the rest *Fixed 2026-12-26 and held by a test; still to be seen on screen.*
+- [x] B48 "Kamala is ill" does not say who she is or where she works
+- [ ] B49 A solar panel costs 1,11,090 and saves 1,111 a season, 100 seasons for a pump that lasts 40; the card does not say it never pays back *Fixed 2026-12-26 and held by a test; still to be seen on screen.*
+- [x] B50 *When you're a Township* leaves out most of what arrives: festivals, petitions, events, insurance, managers, investors, town works, builders and hills
+- [x] B51 Two screens give two figures for town happiness (74 in Livability, 81 elsewhere): one is as read at the last close, and does not say so
 
 ## C. Layout
 
-- [ ] C1 Toasts cover what you are reading: an event card's first sentence, the season report's tabs, the hiring board's first row
+- [x] C1 Toasts cover what you are reading: an event card's first sentence, the season report's tabs, the hiring board's first row
 - [x] C2 The Businesses hub on a phone shows no business when it opens; each takes four or five rows. **Owner**
-- [ ] C3 Overlay colours are washed out: "3 of 4" on the map looks like the key's "2 of 4", and the wash hides the houses
-- [ ] C4 A row with a note and no value puts its *?* under the line and can lose the note (the festival's)
-- [ ] C5 "Refuse" (mood and output down) is the green button on the association card
-- [ ] C6 "Missed" is a green tag on the manager's report
-- [ ] C7 Two houses being built on an acre give two identical *Materials today* buttons
-- [ ] C8 At 125% text a manager's report line is cut, and the festival and policy cards hide their total and warning below the fold. The grid's page cuts a line at 100% too. On a ripe field at 100%, *Store what fits, sell the rest* is wider than its button (found 2026-12-26)
-- [ ] C9 The potato's supply page shows a patch of grass; the *Events* page has no picture and its ribbon sits off the margin
-- [ ] C10 The era's banner covers the toast that tells of the district's start-up grant
+- [ ] C3 Overlay colours are washed out: "3 of 4" on the map looks like the key's "2 of 4", and the wash hides the houses. **Owner** (where the colour lies). The colours themselves are fixed: they skipped the conversion every sprite gets
+- [x] C4 A row with a note and no value puts its *?* under the line and can lose the note (the festival's)
+- [ ] C5 "Refuse" (mood and output down) is the green button on the association card *Fixed 2026-12-26 and held by a test; still to be seen on screen.*
+- [x] C6 "Missed" is a green tag on the manager's report
+- [x] C7 Two houses being built on an acre give two identical *Materials today* buttons
+- [x] C8 At 125% text a manager's report line is cut, and the festival and policy cards hide their total and warning below the fold. The grid's page cuts a line at 100% too. On a ripe field at 100%, *Store what fits, sell the rest* is wider than its button (found 2026-12-26)
+- [x] C9 The potato's supply page shows a patch of grass; the *Events* page has no picture and its ribbon sits off the margin
+- [x] C10 The era's banner covers the toast that tells of the district's start-up grant
 
 ## D. Words
 
-- [ ] D1 Stale: "festivals come later" and "Doctors and a clinic come later" on people's cards; "The Township will need 60%" and "the district, until the Township" inside a Township; the temple "gathers here on festival days" (the two festival ones are done)
-- [ ] D2 Our own names on screen: "Works: grid_connection", "Fee from betterment", "Fee from landUse", "the town's content"
-- [ ] D3 "District grant, untied" and "tied" mean nothing to a player; "the reference price" is "the usual price" elsewhere
-- [ ] D4 Raw figures: "motivation +0.03", "tiredness −0.10", "Your route = 200%"
-- [ ] D5 Plurals and doubles: "1 masons", "1 businesses", "1 families", "1 workers", "4 season(s)", "1 day(s)", "1 more orders", "4.52 /kg a kg", "−0 coins", "staples reacts", "below the usual price, below its usual"
-- [ ] D6 *Why?* headlines that are empty or repeat themselves: "Water = Water", "Clean water = ", "The chance of a quarrel = 2+", "The night shift = 0 / 8", "What it cost = Viral rush"
-- [ ] D7 Balances called "Cash, this season so far"; "The premium is 0.0% of that a season"
-- [ ] D8 The construction firm's profit counts "Cost of the wheat sold", its stars "its fee against the chakki's"
-- [ ] D9 Dates in the town's *Why?*s are "Day 4", "Day 1", with no season; the clerk's wage is split in two lines
-- [ ] D10 The tempo's *Why?* lists a plough's figures ("Work saved 0%"), not what it carries
-- [ ] D11 "he" and "they" for one person in a sentence; Kamala is "he"
-- [ ] D12 "Your town's name" is the heading for reputation
-- [ ] D13 Capitals inside sentences: "your Bakery", "your Kirana", "What the Drains costs"
-- [ ] D14 "5 families" on a petition, "all 6 of these families" on its promise page
-- [ ] D15 "Families waiting for a home: 16 of 8"; "Work in town: your hands" leaves out the shops' workers
-- [ ] D16 "a fixed price for your paddy, potato"; "mustard and 1 more seed"; "it fills again at its hour"; packed milk in kg and in L; "Past your capital: the rest is income to you"
-- [ ] D17 "Fire damage −12,824 coins" in your last answers, when insurance left you 1,282 to pay
+- [x] D1 Stale: "festivals come later" and "Doctors and a clinic come later" on people's cards; "The Township will need 60%" and "the district, until the Township" inside a Township; the temple "gathers here on festival days" (the two festival ones are done)
+- [x] D2 Our own names on screen: "Works: grid_connection", "Fee from betterment", "Fee from landUse", "the town's content"
+- [x] D3 "District grant, untied" and "tied" mean nothing to a player; "the reference price" is "the usual price" elsewhere
+- [x] D4 Raw figures: "motivation +0.03", "tiredness −0.10", "Your route = 200%"
+- [x] D5 Plurals and doubles: "1 masons", "1 businesses", "1 families", "1 workers", "4 season(s)", "1 day(s)", "1 more orders", "4.52 /kg a kg", "−0 coins", "staples reacts", "below the usual price, below its usual"
+- [x] D6 *Why?* headlines that are empty or repeat themselves: "Water = Water", "Clean water = ", "The chance of a quarrel = 2+", "The night shift = 0 / 8", "What it cost = Viral rush"
+- [x] D7 Balances called "Cash, this season so far"; "The premium is 0.0% of that a season"
+- [x] D8 The construction firm's profit counts "Cost of the wheat sold", its stars "its fee against the chakki's"
+- [x] D9 Dates in the town's *Why?*s are "Day 4", "Day 1", with no season; the clerk's wage is split in two lines
+- [x] D10 The tempo's *Why?* lists a plough's figures ("Work saved 0%"), not what it carries
+- [x] D11 "he" and "they" for one person in a sentence; Kamala is "he"
+- [x] D12 "Your town's name" is the heading for reputation
+- [x] D13 Capitals inside sentences: "your Bakery", "your Kirana", "What the Drains costs"
+- [x] D14 "5 families" on a petition, "all 6 of these families" on its promise page
+- [x] D15 "Families waiting for a home: 16 of 8"; "Work in town: your hands" leaves out the shops' workers
+- [x] D16 "a fixed price for your paddy, potato"; "mustard and 1 more seed"; "it fills again at its hour"; packed milk in kg and in L; "Past your capital: the rest is income to you"
+- [ ] D17 "Fire damage −12,824 coins" in your last answers, when insurance left you 1,282 to pay *Fixed 2026-12-26 and held by a test; still to be seen on screen.*
 
 ## E. To ask about
 

@@ -336,6 +336,9 @@ namespace Sim.View.Views
         /// <summary>Within 5% of the plan.</summary>
         private static bool Near(long actual, long plan) { return System.Math.Abs(actual - plan) * 20 <= System.Math.Max(System.Math.Abs(plan), 1); }
 
+        /// <summary>Over a quarter off the plan: more than prices alone would do.</summary>
+        private static bool Far(long actual, long plan) { return System.Math.Abs(actual - plan) * 4 > System.Math.Abs(plan); }
+
         /// <summary>Why a line differs from the plan, in words: the grain that came, your wheat milled, who ran it, prices.</summary>
         public static string Reason(ViewContext ctx, Business b, int line)
         {
@@ -367,7 +370,11 @@ namespace Sim.View.Views
                 case Wages:
                     if (plan > 0 && actual == 0) return s.Get(b.Worker == WorkerKind.Founder ? "books.why.ranYourself" : "books.why.nobody");
                     if (plan == 0 && actual > 0) return s.Get("books.why.hired");
-                    return Prices();
+                    return Far(actual, plan) ? s.Get(actual > plan ? "books.why.wagesUp" : "books.why.wagesDown") : Prices();
+                case Repairs: case Depreciation:
+                    return Far(actual, plan) && actual > plan ? s.Get("books.why.larger") : Prices();
+                case Interest:
+                    return Near(actual, plan) ? s.Get("books.why.asPlanned") : s.Get(actual < plan ? "books.why.owesLess" : "books.why.owesMore");
                 case PlanOther:
                     return s.Get(Near(actual, plan) ? "books.why.asPlanned" : "books.why.other"); // tax on its profit, haulage on what it moved, rent
                 case Profit:

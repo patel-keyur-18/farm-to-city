@@ -29,11 +29,11 @@ namespace Sim.View.Views
         internal static string Budget(ViewContext ctx, long budget) { return ctx.Fmt.Coins(MarketRules.Indexed(ctx.Sim, budget)); }
 
         /// <summary>"+0.038": a score part to three decimals.</summary>
-        /// <summary>What a budget would draw a day, from the shop's own pull now: "about 12 kg more a day"; the score while it has no customers to reckon from.</summary>
+        /// <summary>What a budget would draw a day, from the shop's own pull now: "about 12 kg more a day"; nobody while it has no customers.</summary>
         internal static string Draws(ViewContext ctx, Business b, long budget)
         {
             long more = KhataRules.WouldDraw(ctx.Sim, b, budget);
-            return more > 0 ? ctx.Strings.Get("growth.draws", "n", ShopWords.Amount(ctx, BusinessRules.TypeOf(ctx.Sim, b).Kind, more)) : ctx.Strings.Get("growth.score", "n", Points(ctx, KhataRules.Lift(ctx.Sim, budget)));
+            return more > 0 ? ctx.Strings.Get("growth.draws", "n", ShopWords.Amount(ctx, BusinessRules.TypeOf(ctx.Sim, b).Kind, more)) : ctx.Strings.Get("growth.drawsNone"); // shut, or new: there is no day to reckon from
         }
 
         internal static string Points(ViewContext ctx, Fixed f) { return (f < Fixed.Zero ? "" : "+") + ctx.Fmt.Decimal3(f); }
