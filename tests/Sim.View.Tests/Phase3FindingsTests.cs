@@ -449,5 +449,27 @@ namespace Sim.View.Tests
                 }
             Assert.That((bills > 0, outside > 0), Is.EqualTo((true, true)), "a business with a supplier's bill and one with an investor were read");
         }
+    
+        // F5 (ADR 0330): the bell's final notice says how long, how much, and what is taken first; the card says what a foreclosure sold.
+        [Test]
+        public void F5_FinalNotice()
+        {
+            Simulation sim = Situations.Kirana();
+            Assert.That(sim.Execute(new TakeLoan(sim.State.Clock.SimTime, "moneylender", 20_000_00, 2)).Accepted, Is.True);
+            Loan loan = sim.State.Credit.Loans.Last();
+            loan.State = LoanState.Defaulted;
+            loan.ArrearsPrincipal = loan.Principal;
+            sim.State.Credit.PendingForeclosure = true;
+            sim.State.Credit.NoticeLiveSeconds = 5 * 3600;
+            string Bell() { return Alerts.Build(ViewKit2.Context(sim)).Select(a => a.Text).Single(x => x.StartsWith("Final notice")); }
+            Assert.That(Bell(), Is.EqualTo("Final notice, 19 h of play left: 20,000 coins overdue. Pay it, or the lender takes it from your cash."));
+            long cash = sim.State.Ledger.Cash;
+            sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "", new Posting(Account.OpeningEquity, cash - 5_000_00), new Posting(Account.Cash, -(cash - 5_000_00)));
+            Assert.That(Bell(), Does.Contain("you are 15,000 coins short").And.Contain("then what you bought, one piece at a time"));
+
+            CardVm card = LoanWords.Foreclosed(ViewKit2.Context(sim), new Sim.Core.Events.ForeclosureCompleted(0, new[] { "w1" }, new List<KeyValuePair<string, long>>(), 90_000_00, 0, 350));
+            Assert.That(card.Text, Is.EqualTo("The final notice ran out and your cash wasn't enough. The lenders sold some of what you bought for 90,000 coins. One piece of your land went with it. "
+                + "That paid off all your own loans, and anything over is in your cash. The farm you inherited is safe. Your credit score is now 350, so the bank won't lend for a while."));
+        }
     }
 }

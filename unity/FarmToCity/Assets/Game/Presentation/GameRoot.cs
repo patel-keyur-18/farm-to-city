@@ -360,6 +360,8 @@ namespace Game.Presentation
                     case EventRaised er: // spec 027: a card comes up on its own in its turn; closing it keeps it on the bell
                         if (!away) { long cardId = er.Id; QueueSheet(new SheetRequest(EventSheet.CardKind, cardId), () => EventSheet.Card(_ctx, cardId) != null); }
                         break;
+                    case OverdueTaken ot: Toast(LoanWords.Taken(_ctx, ot)); break; // spec 005 §3.9: the notice ran out, your cash paid
+                    case ForeclosureCompleted fc: QueueCard(() => LoanWords.Foreclosed(_ctx, fc), _ => { }); break; // and when it was not enough, what was sold
                     case FloodStruck fs: if (!away) QueueCard(() => EventSheet.FloodCard(_ctx, fs), _ => { }); break; // what the water took, told as it happens
                     case DealOffered dofr: // spec 028 §3.4: an investor's, a partner's or a buyer's card comes up on its own in its turn; closing it keeps it on the bell
                         if (!away) { long dealId = dofr.OfferId; QueueSheet(new SheetRequest(OwnerSheet.CardKind, dealId), () => global::Sim.Core.Business.OwnerRules.Find(Sim, dealId) != null); }

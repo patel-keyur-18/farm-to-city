@@ -606,7 +606,8 @@ Each lender has a credit limit set by collateral, credit score and recent income
 
 **Personal bankruptcy is foreclosure, not game over.**
 
-- The lenders seize the founder's collateral: bought land, buildings, equipment, livestock and businesses, and then produce held in the store, until the debt is covered (ADR 0038).
+- When the notice runs out, what is overdue comes out of the founder's own cash first (ADR 0330).
+- If that isn't enough, the lenders seize the founder's collateral one piece at a time, only until the debt is covered: bought land with what stands on it, businesses, livestock, equipment, and then produce held in the store (ADR 0038).
 - The inherited 6-acre farm and the hut are protected and can never be seized.
 - Remaining debt is written off.
 - The credit score drops sharply and recovers slowly.

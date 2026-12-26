@@ -442,6 +442,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0327 | The Phase 3 Editor check's smaller fixes: small events stay at 9 days in 10; a counted noun after a lone 1 is singular by one rule in the string table; people are "they" in every text; a sweep test reads every sheet and *Why?*; a work's guard counts the tax rates already set; giving a benefit asks first; a card's total and warning always in sight; overlay colours match their key; land value in coins and percent |
 | 0328 | An overlay's colour lies on the ground, over the crops and under the houses, trees and people (amends spec 024 §3.8) |
 | 0329 | A manager hired after a season's first day is judged from the first full season: the part season has no target and counts as neither met nor missed (amends spec 028 §3.2) |
+| 0330 | When a loan's final notice runs out the lender takes what is overdue from your own cash first (a business's loan on your guarantee), then what you bought one piece at a time, only until the debt is covered; it used to take everything, whatever the debt (amends spec 005 §3.9) |
 
 ## Current status
 

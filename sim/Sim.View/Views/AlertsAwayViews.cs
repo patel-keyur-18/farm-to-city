@@ -120,7 +120,7 @@ namespace Sim.View.Views
             if (sim.State.Credit != null)
             {
                 if (sim.State.Credit.PendingForeclosure)
-                    list.Add(new AlertVm { Level = AlertLevel.Urgent, Text = s.Get("alert.finalNotice"), Note = "missedPayment", Action = ActionVm.Open("money", s.Get("action.open"), new SheetRequest("Money", 0, MoneySheet.Wealth)) });
+                    list.Add(new AlertVm { Level = AlertLevel.Urgent, Text = LoanWords.FinalNotice(ctx), Note = "missedPayment", Action = ActionVm.Open("money", s.Get("action.open"), new SheetRequest("Money", 0, MoneySheet.Wealth)) });
                 foreach (Loan l in sim.State.Credit.Loans)
                     if (l.IsOpen && l.HasArrears && l.BusinessId != 0)
                         list.Add(new AlertVm { Level = AlertLevel.Urgent, Note = "missedPayment", Text = s.Get("alert.businessMissed", "name", BusinessWords.InSentence(ctx, Sim.Core.Business.BusinessRules.TypeOf(sim, sim.State.Businesses.Find(l.BusinessId)))),
@@ -851,7 +851,7 @@ namespace Sim.View.Views
             { "OrdersPosted", Use.Alert }, { "OrderDelivered", Use.Motion }, { "OrderLapsed", Use.Away }, { "OrderPaid", Use.Motion }, { "InputsBought", Use.Motion },
             // Spec 005.
             { "LedgerReconciliationFailed", Use.StateOnly }, { "SeasonClosed", Use.Away }, { "FieldSeasonClosed", Use.StateOnly }, { "LoanTaken", Use.Motion }, { "LoanRepayment", Use.Motion },
-            { "LoanPaymentMissed", Use.Alert }, { "LoanRestructured", Use.StateOnly }, { "LoanDefaulted", Use.Alert }, { "FinalNotice", Use.Alert },
+            { "LoanPaymentMissed", Use.Alert }, { "LoanRestructured", Use.StateOnly }, { "LoanDefaulted", Use.Alert }, { "FinalNotice", Use.Alert }, { "OverdueTaken", Use.Alert },
             { "ParcelSeized", Use.Alert }, { "ForeclosureCompleted", Use.Alert }, { "CreditScoreChanged", Use.StateOnly }, { "ObligationPaid", Use.StateOnly },
             { "ObligationUnpaid", Use.Alert },
             // Spec 006.

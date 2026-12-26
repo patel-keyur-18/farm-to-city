@@ -141,9 +141,10 @@ Numbers and statements that are false.
 
 - [x] F1 A kirana with more than 8 households on khata cannot open its *Books*: the page throws, and the tap does nothing (the line "Showing 8 of 79" had no label to draw). Fixed; every sheet's rows are now read for it (`WhyTests.EveryScreenReadsRight`)
 - [x] F2 A business's books list a supplier's bill twice, once as itself and again under *Owed: overdraft and loans* (52,037 and 52,037, with no loan). An investor's money was counted as a loan too. Each now has its own row and the rows add up to its worth (`F2_BalanceSheetAddsUp`)
-- [ ] F3 A wedding's card: "There is a wedding in Lakshmi." Now "Lakshmi is holding a wedding."
-- [ ] F4 The bell: "Cattle feed for 0 days more". Now "Cattle feed runs out today"
-- [ ] F5 Foreclosure takes everything, however small the debt and however rich the founder. The construction firm owed 75,250 coins and missed two payments; the founder held 35 lakh in cash. When the notice ran out the bank took 7 pieces of bought land, a family house and all 10 businesses, and 53 people left. Spec 005 §3.9 says it stops once the debt is covered; its AC-25 says it takes every parcel. **Owner**
+- [x] F3 A wedding's card: "There is a wedding in Lakshmi." Now "Lakshmi is holding a wedding."
+- [x] F4 The bell: "Cattle feed for 0 days more". Now "Cattle feed runs out today"
+- [x] F5 Foreclosure takes everything, however small the debt and however rich the founder. The construction firm owed 75,250 coins and missed two payments; the founder held 35 lakh in cash. When the notice ran out the bank took 7 pieces of bought land, a family house and all 10 businesses, and 53 people left. Spec 005 §3.9 says it stops once the debt is covered; its AC-25 says it takes every parcel. **Owner: your cash first, then only as much as the debt (ADR 0330).** Seen again: 51,182 taken from the cash, all 9 businesses and 6 parcels kept; with no cash and 3 lakh owed, one parcel sold
+- [x] F6 Nothing told the player that a foreclosure had happened, or what it took. The bell's final notice now says how long is left, what is overdue and what goes first; a toast says what left your cash; a card says what was sold
 
 ## The checklist rows
 

@@ -222,6 +222,14 @@ namespace Sim.Core.Finance
             return sum;
         }
 
+        /// <summary>What a loan in arrears needs paid to be cured, now: the missed instalments with all the interest run up (ADR 0330).</summary>
+        public static long OverdueNow(Simulation sim, Loan loan)
+        {
+            if (!loan.IsOpen || !loan.HasArrears) return 0;
+            AccruedSince(sim, loan, sim.State.Clock.SimTime, out long i, out long p);
+            return loan.ArrearsPrincipal + loan.ArrearsInterest + loan.InterestAccrued + i + p;
+        }
+
         /// <summary>Everything owed on a loan now: principal, arrears interest, interest accrued and not yet posted.</summary>
         public static long OwedNow(Simulation sim, Loan loan)
         {
