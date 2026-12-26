@@ -182,7 +182,7 @@ namespace Sim.View.Tests
             Assert.That(inOut.Lines.First(l => l.IsHeader).Label, Is.EqualTo("Money in · " + ctx.Fmt.Coins(moneyIn)));
             // Cash flow: the town's work holds the gifts (its own row inside it); opening + the work = closing.
             SheetVm cash = TreasurySheet.Statement(ctx, r.Period, TreasurySheet.CashFlow);
-            LineVm total = cash.Lines.Single(l => l.Label == "Money in less money out");
+            LineVm total = cash.Lines.Single(l => l.Label == "Cash in less cash out, works aside");
             Assert.That(cash.Lines.First(l => l.IsHeader).Label, Is.EqualTo("The town's work · " + total.Value));
             Assert.That(total.Value, Is.EqualTo(ctx.Fmt.Coins(r.Closing - r.Opening)), "no works built: the work is all the cash that moved");
             Assert.That(cash.Lines.Any(l => l.Label == "Of which gifts and charges from you"), Is.True);

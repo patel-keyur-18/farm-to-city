@@ -111,7 +111,8 @@ namespace Sim.View.Views
             Fixed rate = RateOf(kind, units);
             Fixed hr = house ? rate : TaxRules.Next(sim, TaxKind.House), br = house ? TaxRules.Next(sim, TaxKind.Business) : rate;
             Fixed hrNow = TaxRules.Rate(sim, TaxKind.House), brNow = TaxRules.Rate(sim, TaxKind.Business);
-            long total = TaxRules.Expected(sim, hr, br, out _, out long shops, out long houseYou, out long bizYou);
+            // Each tax says its own change: the other at the rate in force, not at its own pending one.
+            long total = TaxRules.Expected(sim, house ? hr : hrNow, house ? brNow : br, out _, out long shops, out long houseYou, out long bizYou);
             long totalNow = TaxRules.Expected(sim, hrNow, brNow, out _, out long shopsNow, out long houseNow, out long bizNow);
             long delta = total - totalNow, you = house ? houseYou - houseNow : bizYou - bizNow, other = house ? 0 : shops - shopsNow;
             string line1, line2;

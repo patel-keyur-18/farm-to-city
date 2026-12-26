@@ -27,7 +27,10 @@ namespace Sim.View.Views
                 Row(vm, ctx, "why.event.choice", cost > 0 ? ctx.Fmt.Coins(cost) : s.Get("why.event.free"), "name", EventSheet.ChoiceLabel(ctx, p, c));
             }
             Row(vm, ctx, "why.event.odds", s.Get(ev.Disaster ? "why.event.oddsDisaster" : ev.Major ? "why.event.oddsMajor" : "why.event.oddsMinor"));
-            Text(vm, ctx, ev.Disaster ? "why.event.textDisaster" : "why.event.text");
+            int unanswered = EventRules.DefaultOf(sim, p); // what happens if you do not answer, whatever it costs
+            long wait = EventRules.ChoiceCost(sim, p.Def, unanswered, p);
+            if (unanswered != ev.Default) Text(vm, ctx, "why.event.millStrike");
+            Text(vm, ctx, ev.Disaster ? "why.event.textDisaster" : wait > 0 ? "why.event.textPaid" : "why.event.text", "name", EventSheet.ChoiceLabel(ctx, p, unanswered), "cost", ctx.Fmt.Coins(wait));
             return vm;
         }
 

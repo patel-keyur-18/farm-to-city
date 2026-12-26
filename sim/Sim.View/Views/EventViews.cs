@@ -271,6 +271,7 @@ namespace Sim.View.Views
                 line.Action = ActionVm.Checked(ctx, "event:" + p.Id + ":" + choice, button, null, def ? ActionKind.Secondary : ActionKind.Primary, at => new AnswerEvent(at, p.Id, choice));
                 vm.Lines.Add(line);
             }
+            if (EventRules.DefaultOf(sim, p) != ev.Default) vm.Lines.Add(new LineVm(s.Get("why.event.millStrike"), null) { Dim = true }); // why a paid choice is the one taken if you wait
             string prep = Prep(ctx, p);
             if (prep != null) vm.Lines.Add(new LineVm(prep, null) { Dim = true });
             long left = System.Math.Max(0, p.ExpiresAt - sim.State.Clock.SimTime);

@@ -1,0 +1,231 @@
+using System.Linq;
+using NUnit.Framework;
+using Sim.Core;
+using Sim.Core.Business;
+using Sim.Core.Commands;
+using Sim.Core.Definitions;
+using Sim.Core.Finance;
+using Sim.Core.Land;
+using Sim.Core.Maths;
+using Sim.Core.People;
+using Sim.Core.Town;
+using Sim.View.Text;
+using Sim.View.Views;
+
+namespace Sim.View.Tests
+{
+    /// <summary>The Phase 3 Editor check (docs/test-checklists/phase-3-editor-check-findings.md), a test for each finding fixed that no other test holds.</summary>
+    public class Phase3FindingsTests
+    {
+        private static Business Of(Simulation sim, string type) { return sim.State.Businesses.Businesses.First(b => BusinessRules.TypeOf(sim, b).Id == type); }
+
+        private static void Gift(Simulation sim, long coins)
+        {
+            sim.State.Treasury.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Posting(Account.Cash, coins * 100L), new Posting(Account.GiftsFromFounder, -coins * 100L));
+        }
+
+        // A5: only a rise that a year of prices could make is laid on prices.
+        [Test]
+        public void A5_BudgetReason()
+        {
+            ViewContext ctx = ViewKit2.Context(Situations.Township());
+            string Of(long budget, long needs) => TreasurySheet.Variance(ctx, new DepartmentRow { Budget = budget, Needs = needs, Paid = needs, Sentence = (int)VarianceSentence.PricesRose }, out _);
+            Assert.That(Of(2_661_00, 39_608_00), Does.StartWith("It has more to pay for than when the budget was set").And.Not.Contain("rices rose"));
+            Assert.That(Of(10_000_00, 10_300_00), Does.StartWith("Prices rose"));
+        }
+
+        // A6: with both rates changed, each tax says its own change.
+        [Test]
+        public void A6_EachTaxItsOwnChange()
+        {
+            Simulation sim = Situations.Township();
+            LineVm Row(string label) => TaxSheet.Build(ViewKit2.Context(sim)).Lines.Single(l => l.Label == label && l.Amount != null);
+            string houseAlone = Row("House tax").Amount.Pick(0).Note.Split('\n')[0], businessAlone = Row("Business tax").Amount.Pick(0).Note.Split('\n')[0];
+            Situations.Ok(sim, new SetTaxRate(sim.State.Clock.SimTime, TaxKind.House, Fixed.Zero));
+            Situations.Ok(sim, new SetTaxRate(sim.State.Clock.SimTime, TaxKind.Business, Fixed.Zero));
+            Assert.That(Row("House tax").Amount.Pick(0).Note.Split('\n')[0], Is.EqualTo(houseAlone));
+            Assert.That(Row("Business tax").Amount.Pick(0).Note.Split('\n')[0], Is.EqualTo(businessAlone));
+        }
+
+        // A7: a work's guard counts the rates that will bill the seasons it runs in, not today's.
+        [Test]
+        public void A7_GuardAtNextRates()
+        {
+            Simulation sim = Situations.Township();
+            long before = TreasuryRules.ShortBy(sim, 10_000_000_00);
+            Situations.Ok(sim, new SetTaxRate(sim.State.Clock.SimTime, TaxKind.House, Fixed.Zero));
+            Assert.That(TreasuryRules.ShortBy(sim, 10_000_000_00), Is.GreaterThan(before));
+        }
+
+        // A8: the season's page adds up: what came in less what it cost is what is left.
+        [Test]
+        public void A8_InLessCostIsLeft()
+        {
+            Simulation sim = Situations.TownshipBuilt();
+            long season = sim.Clock.SecondsPerSeason;
+            sim.AdvanceTo((sim.State.Clock.SimTime / season + 1) * season + 3600);
+            TreasuryReport r = sim.State.Treasury.Reports.Last();
+            Assert.That(r.Balance(Account.Depreciation), Is.GreaterThan(0), "a town with works wears");
+            SheetVm vm = TreasurySheet.Statement(ViewKit2.Context(sim), r.Period);
+            long Head(string start) => long.Parse(string.Concat(vm.Lines.Single(l => l.IsHeader && l.Label.StartsWith(start)).Label.Split('·')[1].Where(c => char.IsDigit(c) || c == '−')).Replace('−', '-'));
+            Assert.That(Head("Money in") - Head("What it cost"), Is.EqualTo(Head("What is left")).Within(1));
+        }
+
+        // A9: the lane sections still to build are named on the row and the card, and the council's part is 30% of the paving alone.
+        [Test]
+        public void A9_LaneSectionsNamed()
+        {
+            Simulation sim = Situations.Township();
+            Gift(sim, 5_000_000);
+            sim.AdvanceTo(sim.State.Clock.SimTime + 3600);
+            int road = Enumerable.Range(1, RoadWayRules.Def(sim).Roads.Count - 1).First(i => RoadWayRules.LaneCost(sim, i) > 0);
+            ViewContext ctx = ViewKit2.Context(sim);
+            long lanes = RoadWayRules.LaneCost(sim, road);
+            SheetVm sheet = FieldSheets.ForTile(ctx, RoadWayRules.Def(sim).Roads[road].Tiles[0]);
+            Assert.That(sheet.Lines.Single(l => l.Label == "Ask the district").Value, Does.Contain(ctx.Fmt.Coins(lanes)));
+            foreach (bool full in new[] { false, true })
+            {
+                ConfirmCardVm card = ConfirmCards.For(ctx, new PaveRoad(ctx.Now, road, full));
+                ConfirmRowVm pays = card.Rows.Single(x => x.Label.StartsWith("The council pays"));
+                Assert.That(card.Rows.Single(x => x.Label.Contains("lane sections")).Value, Is.EqualTo(ctx.Fmt.Coins(lanes)));
+                long paving = RoadWayRules.Quote(sim, road).Total;
+                Assert.That(pays.Value, Is.EqualTo(ctx.Fmt.Coins(full ? paving : Money.MulRate(paving, RoadWayRules.Def(sim).CouncilShare))));
+            }
+        }
+
+        // A10: a family's income is the sum of its rows, for every family of every situation (the district's doctor aside).
+        [Test]
+        public void A10_IncomeAddsUp()
+        {
+            int families = 0;
+            foreach (Simulation sim in Situations.All())
+            {
+                if (sim.State.Citizens == null) continue;
+                ViewContext ctx = ViewKit2.Context(sim);
+                foreach (Household x in sim.State.Citizens.Households)
+                {
+                    if (ClinicRules.IsDoctorHome(sim, x)) continue;
+                    long income = HouseholdRules.Income(sim, x);
+                    if (income != x.Income) continue; // its rows are today's wages: a family whose work changed since the close is read again then
+                    long sum = WhyView.Build(ctx, "household.income", x.Id).Rows.Sum(r => Coins(r.Value));
+                    Assert.That(sum, Is.EqualTo(Formatter.WholeCoins(income)).Within(x.Members.Count), TownWords.Household(ctx, x));
+                    families++;
+                }
+            }
+            Assert.That(families, Is.GreaterThan(50));
+        }
+
+        private static long Coins(string text)
+        {
+            if (text == null) return 0;
+            string digits = string.Concat(text.Where(char.IsDigit));
+            return digits == "" ? 0 : (text.StartsWith("−") ? -1 : 1) * long.Parse(digits);
+        }
+
+        // A11: a sale's card takes off what comes off: price less tax (and outside owners) is what you receive; severance was paid before, and is said after.
+        [Test]
+        public void A11_ReceiptAddsUp()
+        {
+            Simulation sim = Situations.Managed();
+            Business b = Of(sim, "bakery");
+            Situations.Ok(sim, new ListBusiness(sim.State.Clock.SimTime, b.Id, true));
+            sim.AdvanceTo(sim.State.Clock.SimTime + 7 * 86_400);
+            SaleRecord r = ExitRules.State(sim).Sales.Last();
+            SheetVm vm = ExitSheet.Receipt(ViewKit2.Context(sim), r.Id);
+            int receive = vm.Lines.FindIndex(l => l.Label == "You receive");
+            Assert.That(vm.Lines.Take(receive).Sum(l => Coins(l.Value)), Is.EqualTo(Coins(vm.Lines[receive].Value)).Within(2));
+            if (r.Severance > 0) Assert.That(vm.Lines[receive + 1].Label, Is.EqualTo("Severance, already paid from its own cash"));
+        }
+
+        // A13, A14: plan against actual gives reasons in the business's own words, and true ones.
+        [Test]
+        public void A13_A14_PlanReasons()
+        {
+            foreach (Simulation sim in new[] { Situations.RiceMill(), Situations.Firm(), Situations.Mill() })
+            {
+                foreach (Business b in sim.State.Businesses.Businesses.Where(x => x.Status == BusinessStatus.Open && x.Plan != null))
+                {
+                    long season = sim.Clock.SecondsPerSeason;
+                    if (b.Reports.Count == 0) sim.AdvanceTo((sim.State.Clock.SimTime / season + 2) * season + 3600);
+                    ViewContext ctx = ViewKit2.Context(sim);
+                    var t = BusinessRules.TypeOf(sim, b);
+                    foreach (int line in BusinessBooksSheet.PlanLinesOf(ctx, b))
+                    {
+                        string why = BusinessBooksSheet.Reason(ctx, b, line);
+                        if (t.IsFirm) Assert.That(why, Does.Not.Contain("area brought"), "a firm is paid by the job");
+                        if (t.IsMillTrade) Assert.That(why, Does.Not.Contain("of wheat"), "a rice and oil mill grinds rice and mustard");
+                        if (line == BusinessBooksSheet.PlanOther) Assert.That(why, Does.Not.Contain("Prices have moved"), t.Id);
+                    }
+                    if (b.Plan.Wage > 0 && b.Worker == WorkerKind.None && BusinessBooksSheet.Average(b, BusinessBooksSheet.Wages) == 0)
+                        Assert.That(BusinessBooksSheet.Reason(ctx, b, BusinessBooksSheet.Wages), Is.EqualTo("Nobody was paid to work there"));
+                    break;
+                }
+            }
+        }
+
+        // A15: a shop nobody works at served nobody.
+        [Test]
+        public void A15_ShutShopServedNobody()
+        {
+            Simulation sim = Situations.Shops();
+            Business tea = Of(sim, "tea_stall");
+            Situations.Ok(sim, new LetWorkerGo(sim.State.Clock.SimTime, tea.Id));
+            sim.AdvanceTo(sim.State.Clock.SimTime + 5 * 86_400);
+            var rows = WhyView.Build(ViewKit2.Context(sim), "shopStars", tea.Id).Rows.Select(r => r.Label).ToList();
+            Assert.That(rows, Does.Contain("Shut: it served nobody (0%)"), string.Join(" | ", rows));
+        }
+
+        // A17: a hill acre says it is one, and offers nothing that may never stand there.
+        [Test]
+        public void A17_HillAcre()
+        {
+            Simulation sim = Situations.Hills();
+            Tile hill = sim.State.Land.Tiles.First(t => t.Terrain == Terrain.Hill && sim.State.Land.Parcels[t.ParcelId].Owned);
+            sim.State.Orchards.Orchards.RemoveAll(o => o.TileId == hill.Id);
+            SheetVm vm = FieldSheets.ForTile(ViewKit2.Context(sim), hill.Id);
+            Assert.That(vm.Title, Is.EqualTo("Hill field"));
+            Assert.That(vm.Subtitle, Does.StartWith("Only crops and orchards"));
+            Assert.That(vm.Lines.Any(l => l.Action != null && (l.Action.Id == "lease" || l.Action.Id == "use" || l.Label == "Family house")), Is.False);
+            Assert.That(vm.Actions.Any(a => a.Id == "sow"), Is.True);
+        }
+
+        // A18: in a Township the town pays the school's upkeep, and the page says so.
+        [Test]
+        public void A18_SchoolUpkeep()
+        {
+            Simulation sim = Situations.Township();
+            SchoolRules.State(sim).Status = SchoolStatus.Open;
+            Assert.That(SchoolRules.IsOpen(sim) && TreasuryRules.IsOpen(sim), Is.True);
+            WhyVm why = WhyView.Build(ViewKit2.Context(sim), "schoolUpkeep", 0);
+            Assert.That(string.Join(" ", why.Rows.Select(r => r.Label)), Does.Contain("The town's Education department pays it").And.Not.Contain("gift"));
+        }
+
+        // A19, B44: what an unanswered card takes is named with its cost, whichever choice it is.
+        [Test]
+        public void A19_B44_UnansweredChoice()
+        {
+            Simulation sim = Situations.RiceMill();
+            EventsState st = EventRules.State(sim);
+            var defs = EventRules.Def(sim);
+            st.Waiting.Clear();
+            long mill = Of(sim, "rice_oil_mill").Id;
+            EventRules.Raise(sim, st, defs.IndexOf("supplier_strike"), mill, 0, 0, sim.State.Clock.SimTime, false);
+            EventRules.Raise(sim, st, defs.IndexOf("health_inspection"), mill, 0, 0, sim.State.Clock.SimTime, false);
+            ViewContext ctx = ViewKit2.Context(sim);
+            string Why(int i) => string.Join(" ", WhyView.Build(ctx, "event", st.Waiting[i].Id).Rows.Select(r => r.Label));
+            Assert.That(Why(0), Does.Contain("Find a second supplier").And.Contain("a second supplier instead").And.Not.Contain("costs nothing"));
+            Assert.That(Why(1), Does.Contain("Pay the fine").And.Not.Contain("costs nothing"));
+            Assert.That(EventSheet.Card(ctx, st.Waiting[0].Id).Lines.Any(l => l.Dim && l.Label.StartsWith("A mill stops")), Is.True);
+        }
+
+        // A20: a utility's page speaks of the Utilities service.
+        [Test]
+        public void A20_UtilitiesService()
+        {
+            Simulation sim = Situations.TownshipBuilt();
+            ViewContext ctx = ViewKit2.Context(sim);
+            for (int u = 0; u < UtilityRules.Defs(sim).Steps.Count; u++)
+                foreach (WhyRowVm r in WhyView.Build(ctx, "utility", u * 100 + UtilitySheet.Service).Rows) Assert.That(r.Label, Does.Not.Contain("Safety"));
+        }
+    }
+}

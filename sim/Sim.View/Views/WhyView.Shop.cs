@@ -313,9 +313,10 @@ namespace Sim.View.Views
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
             ShopDefs d = ShopRules.Defs(sim);
             WhyVm vm = New(ctx, "why.shopStars.title", ShopWords.Stars(ctx, b.Stars), "name", BusinessWords.Name(ctx, t));
-            Fixed served = ShopRules.ServedShare(b);
+            bool shut = !b.OpenToday && (b.ShutDays > 0 || !BusinessRules.Staffed(sim, b)); // it scores as if it served nobody
+            Fixed served = shut ? Fixed.Zero : ShopRules.ServedShare(b);
             Text(vm, ctx, "why.shopStars.today");
-            Row(vm, ctx, "why.shopStars.served", Part(ctx, served * d.ScoreServed), "pct", ctx.Fmt.Percent(served));
+            Row(vm, ctx, shut ? "why.shopStars.servedShut" : "why.shopStars.served", Part(ctx, served * d.ScoreServed), "pct", ctx.Fmt.Percent(served));
             Row(vm, ctx, "why.shopStars.quality", Part(ctx, b.Quality == 2 ? d.ScoreGood : d.ScoreStandard), "quality", ShopWords.Quality(ctx, b.Quality));
             Row(vm, ctx, "why.shopStars.value", Part(ctx, ShopRules.ValuePart(sim, b)), "price", t.IsShop ? ShopWords.PriceSetting(ctx, b.PriceFactor) : ctx.Strings.Get("why.shopStars.fee"));
             Row(vm, ctx, "why.shopStars.score", ShopWords.Stars(ctx, ShopRules.DayScore(sim, b, served)));

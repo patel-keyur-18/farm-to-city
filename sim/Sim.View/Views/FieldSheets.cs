@@ -47,8 +47,9 @@ namespace Sim.View.Views
             var vm = new SheetVm { Icon = "field" };
             Crop crop = sim.State.Farm.CropOn(tileId);
             Orchard orchard = OrchardRules.Of(sim, tileId);
-            vm.Title = ctx.Strings.Get("field.title", "soil", soil);
-            vm.Subtitle = ctx.Strings.Get(parcel.Protected ? "field.inherited" : "field.bought");
+            bool hill = tile.Terrain == Terrain.Hill;
+            vm.Title = hill ? ctx.Strings.Get("field.titleHill") : ctx.Strings.Get("field.title", "soil", soil);
+            vm.Subtitle = ctx.Strings.Get(hill ? "field.hill" : parcel.Protected ? "field.inherited" : "field.bought");
             vm.Lines.Add(new LineVm(ctx.Strings.Get("field.fertility"), ctx.Fmt.Decimal1(tile.Fertility) + " / 100", "fertility", tileId));
             vm.Lines.Add(new LineVm(ctx.Strings.Get("field.moisture"), ctx.Fmt.Integer(tile.Moisture.RoundToLong()) + " / 100", "moisture", tileId));
             vm.Lines.Add(new LineVm(ctx.Strings.Get("field.soilFactor"), ctx.Rating(LandRules.SoilFactor(sim, tile)), "soil", tileId)); // a word, not a factor (spec 008 §10)
@@ -81,8 +82,9 @@ namespace Sim.View.Views
             {
                 // Land matters are rows with their own button, on top; the bottom keeps one line of farm work (ADR 0233).
                 var land = new System.Collections.Generic.List<LineVm>();
-                foreach (LineVm row in new[] { ZoningViews.UseRow(ctx, parcel.Id), LandLeaseViews.Row(ctx, tileId), HomesteadSheet.Row(ctx, tileId) })
-                    if (row != null) land.Add(row);
+                if (!hill) // nothing but crops and orchards may ever stand on a hill (ADR 0152)
+                    foreach (LineVm row in new[] { ZoningViews.UseRow(ctx, parcel.Id), LandLeaseViews.Row(ctx, tileId), HomesteadSheet.Row(ctx, tileId) })
+                        if (row != null) land.Add(row);
                 if (Sim.Core.Town.LandUseRules.On(sim) && Sim.Core.Town.LandUseRules.UseOf(sim, parcel.Id) == Sim.Core.Town.Zone.Industrial)
                 {
                     var ready = new SheetVm(); // an industrial plot: what it still lacks, up where it is seen

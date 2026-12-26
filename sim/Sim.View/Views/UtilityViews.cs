@@ -470,7 +470,7 @@ namespace Sim.View.Views
                     return vm;
                 case UtilitySheet.Service:
                     vm = New(ctx, "why.utility.service.title", Pct(ctx, UtilityRules.Condition(sim)));
-                    Row(vm, ctx, "why.civic.service.now", Pct(ctx, UtilityRules.Condition(sim)));
+                    Row(vm, ctx, "why.utility.condition", Pct(ctx, UtilityRules.Condition(sim)));
                     Row(vm, ctx, "why.utility.floor", Pct(ctx, defs.MinCondition));
                     Text(vm, ctx, "why.utility.service.text");
                     return vm;

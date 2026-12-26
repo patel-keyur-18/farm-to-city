@@ -243,7 +243,8 @@ namespace Sim.View.Views
             tone = Tone.Plain;
             switch ((VarianceSentence)r.Sentence)
             {
-                case VarianceSentence.PricesRose: return s.Get("budget.var.pricesRose", "extra", f.Coins(r.Needs - r.Budget), "budget", f.Coins(r.Budget));
+                case VarianceSentence.PricesRose: return s.Get(r.Needs > Money.MulRate(r.Budget, Fixed.One + ctx.Sim.Config.Game.Market.Economy.InflationMaxPerYear) ? "budget.var.costsGrew" : "budget.var.pricesRose", // more than a year of prices could add: something was added
+                     "extra", f.Coins(r.Needs - r.Budget), "budget", f.Coins(r.Budget));
                 case VarianceSentence.NewLine: return s.Get("budget.var.newLine");
                 case VarianceSentence.CashRanOut: tone = Tone.Warn; return s.Get("budget.var.cashRanOut", "unpaid", f.Coins(r.Unpaid));
                 case VarianceSentence.BudgetBelowNeeds: tone = Tone.Warn; return s.Get("budget.var.belowNeeds", "gap", f.Coins(r.Needs - r.Budget));
@@ -486,6 +487,7 @@ namespace Sim.View.Views
                 long v = -r.Balance(a);
                 vm.Lines.Add(Row(ctx, s.Get("account." + a), v, last == null ? (long?)null : -last.Balance(a), lastName, "treasuryAccount", r.Period * 10000 + (int)a));
             }
+            outTotal += depreciation; // wear is a cost too: what came in less this is what is left
             vm.Lines.Add(LineVm.Header(s.Get("treasury.moneyOutHead", "total", ctx.Fmt.Coins(outTotal))));
             for (int i = 0; i < TreasuryState.Departments; i++)
             {

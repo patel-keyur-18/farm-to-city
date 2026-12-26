@@ -518,7 +518,7 @@ namespace Sim.Core.Town
         {
             long needs = 0;
             for (int d = 0; d < TreasuryState.Departments; d++) needs += Needs(sim, d);
-            long income = ExpectedIncome(sim);
+            long income = Income(sim, TaxRules.Next(sim, TaxKind.House), TaxRules.Next(sim, TaxKind.Business), TaxRules.Next(sim, TaxKind.Market)).Total; // at the rates that will bill the seasons it runs in
             PoliticsState pol = ElectionRules.State(sim);
             if (TownDebtRules.GrantsWait(sim) || (pol != null && pol.HoldNextGrant)) { GrantsNow(sim, out long untied, out long tied, out _); income += untied + tied; }
             return Math.Max(0, needs + added - income);

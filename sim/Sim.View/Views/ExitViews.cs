@@ -104,8 +104,8 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("exit.receiptPrice"), ctx.Fmt.Coins(r.Price), "businessSale", 0) { Note = s.Get("exit.receiptPriceNote", "worth", ctx.Fmt.Coins(r.Worth)) });
             if (r.Outside > 0) vm.Lines.Add(new LineVm(s.Get("exit.receiptOutside"), ctx.Fmt.Coins(-r.Outside), "ownerPaid", 0)); // first, as the card said
             vm.Lines.Add(new LineVm(s.Get("exit.receiptTax", "gain", ctx.Fmt.Coins(r.Gain)), ctx.Fmt.Coins(-r.Tax), "businessSale", 0));
-            if (r.Severance > 0) vm.Lines.Add(new LineVm(s.Get("exit.receiptSeverance"), ctx.Fmt.Coins(-r.Severance), "businessSale", 0));
             vm.Lines.Add(new LineVm(s.Get("exit.receiptToYou"), ctx.Fmt.Coins(r.ToYou), "businessSale", 0) { Note = s.Get("exit.receiptNote") });
+            if (r.Severance > 0) vm.Lines.Add(new LineVm(s.Get("exit.receiptSeverance"), ctx.Fmt.Coins(r.Severance), "businessSale", 0)); // paid from its own cash before the price: not taken off yours
             return vm;
         }
     }

@@ -135,7 +135,7 @@ Numbers and statements that are false.
 
 ## E. To ask about
 
-- [ ] E1 Small events come on about 9 days in 10 (spec 027), so a card waits almost every real day, on top of leases, raises, illness and offers. One season's close in the mature town brought 11 cards. **Owner**: keep it, or make small events rarer
+- [x] E1 Small events come on about 9 days in 10 (spec 027), so a card waits almost every real day, on top of leases, raises, illness and offers. One season's close in the mature town brought 11 cards. **Owner: kept (2026-12-26)**; measured, 27 small events in 32 real days
 
 ## The checklist rows
 

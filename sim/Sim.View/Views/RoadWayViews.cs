@@ -127,7 +127,7 @@ namespace Sim.View.Views
                 long charge = lanes + (f ? paving : share);
                 ActionVm go = ActionVm.Checked(ctx, "paveRoad:" + (f ? 1 : 0), s.Get(f ? "roadway.payFull" : "roadway.petition"), ctx.Fmt.Coins(charge), f ? ActionKind.Secondary : ActionKind.Primary, at => new PaveRoad(at, road, f));
                 var line = new LineVm(s.Get(f ? "roadway.fullTitle" : "roadway.askTitle"),
-                    s.Get(f ? "roadway.fullDetail" : "roadway.askDetail", "share", ctx.Fmt.Coins(share), "cost", ctx.Fmt.Coins(paving), "pct", Pct(ctx, d.CouncilShare), "days", ctx.Fmt.Integer(d.SanctionDays)), Why, baseId + (f ? Cost : Share));
+                    (lanes > 0 ? s.Get("roadway.lanesFirst", "cost", ctx.Fmt.Coins(lanes)) + " " : "") + s.Get(f ? "roadway.fullDetail" : "roadway.askDetail", "share", ctx.Fmt.Coins(share), "cost", ctx.Fmt.Coins(paving), "pct", Pct(ctx, d.CouncilShare), "days", ctx.Fmt.Integer(d.SanctionDays)), Why, baseId + (f ? Cost : Share));
                 if (treasury && cash < charge) go = new ActionVm(go.Id, go.Label, go.Detail, go.Kind, false, s.Get("civic.poorReason", "cash", ctx.Fmt.Coins(cash), "cost", ctx.Fmt.Coins(charge)), null);
                 line.Action = go;
                 vm.Lines.Add(line);
@@ -170,7 +170,9 @@ namespace Sim.View.Views
             {
                 vm.Title = s.Get("roadway.cardTitle", "road", Name(ctx, road).ToLowerInvariant());
                 BuildQuote q = RoadWayRules.Quote(sim, road);
-                vm.Rows.Add(new ConfirmRowVm(s.Get(pave.Full ? "roadway.cardPaysFull" : "roadway.cardPays", "pct", Pct(ctx, d.CouncilShare), "cost", ctx.Fmt.Coins(q.Total)), ctx.Fmt.Coins(paid)));
+                long lanes = RoadWayRules.LaneCost(sim, road); // the lane sections not built yet are the council's in full
+                vm.Rows.Add(new ConfirmRowVm(s.Get(pave.Full ? "roadway.cardPaysFull" : "roadway.cardPays", "pct", Pct(ctx, d.CouncilShare), "cost", ctx.Fmt.Coins(q.Total)), ctx.Fmt.Coins(paid - lanes)));
+                if (lanes > 0) vm.Rows.Add(new ConfirmRowVm(s.Get("roadway.cardLanes", "n", ctx.Fmt.Integer(RoadWayRules.UnbuiltSections(sim, road).Count)), ctx.Fmt.Coins(lanes)));
                 vm.Rows.Add(new ConfirmRowVm(s.Get(pave.Full ? "roadway.cardNoWait" : "roadway.cardWait"), pave.Full ? "" : s.Plural("roadway.days", d.SanctionDays)));
                 vm.Rows.Add(new ConfirmRowVm(s.Get("roadway.cardBuild"), ctx.Fmt.Duration(q.Hours * 3600L)));
                 if (pave.Tender == 0) ConflictSheet.CardPoints(ctx, vm, ConflictRules.RoadPoints(sim, road)); // what paving adds to your conflict score (spec 041 §3.9)
