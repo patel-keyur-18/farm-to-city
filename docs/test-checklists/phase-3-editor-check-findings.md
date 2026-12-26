@@ -92,7 +92,7 @@ Numbers and statements that are false.
 - [ ] B42 A fire: "the family house" when you own 17; no way to see which
 - [ ] B43 A land auction does not show which acres
 - [ ] B44 "Find a second supplier · No extra cost now" beside a button "Find one · 1,130 coins". For a grain mill this paid choice is the one taken if you wait, by rule, and nothing says why
-- [ ] B45 *Your year* says net worth went up 2,25,538; the Almanac, the next card, says it went down 1,85,329. The Almanac counts in the first year's coins and says so only in its *Why?*. **Owner**
+- [x] B45 *Your year* says net worth went up 2,25,538; the Almanac, the next card, says it went down 1,85,329. The Almanac counts in the first year's coins and says so only in its *Why?*. **Owner**
 - [ ] B46 *Your year*: "The farm's profit this year 1,13,703" above "Best season: Spring, profit 3,51,254": two kinds of profit under one word
 - [ ] B47 The away card gives a line to every supermarket order you did not fill, then "And 4 more" hides the rest
 - [ ] B48 "Kamala is ill" does not say who she is or where she works

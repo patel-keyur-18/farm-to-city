@@ -1,9 +1,13 @@
+using System;
 using System.Collections.Generic;
 using Sim.Core;
 using Sim.Core.Business;
 using Sim.Core.Definitions;
+using Sim.Core.Finance;
 using Sim.Core.History;
+using Sim.Core.Maths;
 using Sim.Core.People;
+using Sim.View.Text;
 
 namespace Sim.View.Views
 {
@@ -62,6 +66,49 @@ namespace Sim.View.Views
             return ctx.Strings.Get("almanac.loss." + (int)e.Loss, "name", name.ToLowerInvariant());
         }
 
+        /// <summary>A year's net worth against prices (ADR 0325): at its Winter close and a year before, each in the coins of its day as on <i>Your year</i>.</summary>
+        private struct Pace
+        {
+            public long Now, Before, Need; // Need: how much it had to go up to buy what it could a year before
+            public Fixed Rise;
+            public long Change { get { return Now - Before; } }
+        }
+
+        private static Pace PaceOf(ViewContext ctx, AlmanacEntry e)
+        {
+            Simulation sim = ctx.Sim;
+            long winter = e.Year * 4 - 1;
+            var p = new Pace { Now = AtClose(sim, winter, e.NetWorth), Before = e.HadBefore ? AtClose(sim, winter - 4, e.Before) : 0 };
+            if (!e.HadBefore) return p;
+            Fixed then = Hub.IndexAtClose(sim, winter - 4), now = Hub.IndexAtClose(sim, winter);
+            p.Rise = now / then - Fixed.One;
+            p.Need = p.Before <= 0 ? 0 : Whole(Hub.InTodaysCoins(p.Before, then, now) - p.Before); // a debt has no pace to keep
+            return p;
+        }
+
+        /// <summary>The net worth of that close as its report has it; from the entry's first-year coins if the report is gone.</summary>
+        private static long AtClose(Simulation sim, long period, long firstYearCoins)
+        {
+            SeasonReport r = StatementSheet.Find(sim, period);
+            return Whole(r != null ? r.NetWorth.Total : Hub.InTodaysCoins(firstYearCoins, sim.Config.Game.Market.Economy.StartIndex, Hub.IndexAtClose(sim, period)));
+        }
+
+        /// <summary>To the coin shown, so the figures on a card add up.</summary>
+        internal static long Whole(long money) { return Formatter.WholeCoins(money) * Money.Coin; }
+
+        /// <summary>Net worth and its change, the same as <i>Your year</i>, then whether it kept pace with prices (Preview 66 A).</summary>
+        private static LineVm WorthLine(ViewContext ctx, AlmanacEntry e)
+        {
+            var s = ctx.Strings;
+            Pace p = PaceOf(ctx, e);
+            var line = new LineVm(s.Get("almanac.worth"), ctx.Fmt.Coins(p.Now), Why, WhyId(e.Year, WorthRow)) { Icon = "coin", Note = s.Get("almanac.worthFirst") };
+            if (!e.HadBefore) return line;
+            string key = p.Change < 0 ? "almanac.worthDown" : p.Need <= 0 ? "almanac.worthUp" : p.Change < p.Need ? "almanac.worthBehind" : "almanac.worthAhead";
+            line.Note = s.Get(key, "amount", ctx.Fmt.Coins(Math.Abs(p.Change)), "pct", ctx.Fmt.Percent(p.Rise), "need", ctx.Fmt.Amount(p.Need));
+            line.NoteTone = p.Change < p.Need || p.Change < 0 ? Tone.Warn : Tone.Plain;
+            return line;
+        }
+
         /// <summary>The card: Year {n} in the valley.</summary>
         public static SheetVm Build(ViewContext ctx, long year)
         {
@@ -72,9 +119,7 @@ namespace Sim.View.Views
 
             vm.Lines.Add(new LineVm(s.Get("almanac.people"), s.Get("almanac.peopleValue", "n", ctx.Fmt.Integer(e.People)), Why, WhyId(year, PeopleRow)) { Icon = "person_hand_m", Note = e.Village > 0 ? s.Get("almanac.peopleNote", "n", ctx.Fmt.Integer(e.Households), "m", ctx.Fmt.Integer(e.Village)) : s.Get("almanac.peopleNoteOwn", "n", ctx.Fmt.Integer(e.Households)) });
 
-            long change = e.NetWorth - e.Before;
-            vm.Lines.Add(new LineVm(s.Get("almanac.worth"), ctx.Fmt.Coins(e.NetWorth), Why, WhyId(year, WorthRow))
-                { Icon = "coin", Note = !e.HadBefore ? s.Get("almanac.worthFirst") : change == 0 ? s.Get("almanac.worthSame") : s.Get(change > 0 ? "almanac.worthUp" : "almanac.worthDown", "amount", ctx.Fmt.Coins(System.Math.Abs(change))), NoteTone = change < 0 && e.HadBefore ? Tone.Warn : Tone.Plain });
+            vm.Lines.Add(WorthLine(ctx, e));
 
             if (e.Best == AlmanacBest.None)
                 vm.Lines.Add(new LineVm(s.Get("almanac.best"), s.Get("almanac.bestQuietValue"), Why, WhyId(year, BestRow)) { Icon = "scroll", Note = s.Get("almanac.bestQuiet", "min", ctx.Fmt.Coins(ctx.Sim.Config.Game.Chronicle.MinProfit)) });
@@ -113,7 +158,7 @@ namespace Sim.View.Views
             {
                 AlmanacEntry e = a.Entries[i];
                 string who = Person(ctx, e);
-                string note = s.Get("almanac.rowNote", "worth", ctx.Fmt.Coins(e.NetWorth), "best", BestShort(ctx, e));
+                string note = s.Get("almanac.rowNote", "worth", ctx.Fmt.Coins(PaceOf(ctx, e).Now), "best", BestShort(ctx, e));
                 if (who != null) note += "\n" + SpotLine(ctx, e, who);
                 vm.Lines.Add(new LineVm(s.Get("almanac.title", "n", ctx.Fmt.Integer(e.Year)), null) { Icon = "scroll", Note = note, Action = ActionVm.Open("almanac:" + e.Year, s.Get("action.open"), new SheetRequest(Kind, e.Year)) });
             }
@@ -140,11 +185,17 @@ namespace Sim.View.Views
                     vm.Rows.Add(new WhyRowVm(s.Get("almanac.why.peopleRule"), null));
                     break;
                 case WorthRow:
-                    vm.Value = ctx.Fmt.Coins(e.NetWorth);
-                    Row("almanac.why.worthNow", ctx.Fmt.Coins(e.NetWorth));
-                    if (e.HadBefore) { Row("almanac.why.worthBefore", ctx.Fmt.Coins(e.Before)); Row("almanac.why.worthChange", MoneySheet.Signed(ctx, e.NetWorth - e.Before)); }
-                    vm.Rows.Add(new WhyRowVm(s.Get("almanac.why.worthRule"), null));
-                    break;
+                    Pace p = PaceOf(ctx, e);
+                    vm.Value = ctx.Fmt.Coins(p.Now);
+                    vm.Footnote = s.Get("almanac.why.worthRule");
+                    if (!e.HadBefore) { Row("almanac.why.worthNow", ctx.Fmt.Coins(p.Now)); return vm; }
+                    Row("almanac.why.worthBefore", ctx.Fmt.Coins(p.Before));
+                    Row(p.Change < 0 ? "almanac.why.worthDown" : "almanac.why.worthUp", MoneySheet.Signed(ctx, p.Change));
+                    Row("almanac.why.worthPrices", ctx.Fmt.Percent(p.Rise));
+                    if (p.Need <= 0) return vm;
+                    Row("almanac.why.worthNeed", ctx.Fmt.Coins(p.Need));
+                    Row(p.Change < p.Need ? "almanac.why.worthShort" : "almanac.why.worthAhead", ctx.Fmt.Coins(Math.Abs(p.Change - p.Need)));
+                    return vm;
                 case BestRow:
                     if (e.Best == AlmanacBest.None)
                     {
