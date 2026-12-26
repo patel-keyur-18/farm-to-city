@@ -36,9 +36,10 @@ namespace Game.Presentation.Map
     /// </summary>
     public sealed partial class MapPresenter
     {
-        private const int OverlayOrder = 8980;
+        /// <summary>On the ground: above every crop (CropBase + a tile's order, at most about −4,000) and below everything that stands on it (from about −600), so a house is seen on its colour (ADR 0328).</summary>
+        private const int OverlayOrder = -2500;
         private static readonly Color32 Dimmed = new Color32(26, 31, 15, 92);
-        private const float TintAlpha = 0.86f, Inset = 0.965f;
+        private const float TintAlpha = 0.92f, Inset = 0.965f;
         private static readonly Color PlainTeal = new Color(0.13f, 0.62f, 0.66f); // the flood plain, marked on the coverage overlay (spec 043 §3.3)
         private Mesh _tintMesh;
         private MeshRenderer _tintRenderer;

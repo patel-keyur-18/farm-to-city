@@ -440,6 +440,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0325 | The Almanac's net worth and its change are *Your year*'s to the coin, then what prices did: how much it had to go up to keep pace, and whether it buys more or less than a year ago; no save change (amends spec 029 §3.4) |
 | 0326 | The Businesses page has one row a business: *Profit this season* (those that need you first, what a profit below zero means, *See*) and *Cash* (*Take out*, back to the same row), a third page for the general manager from the Town; today's supply only on each business's *Supply* page (amends spec 030 §3.3, §7.2) |
 | 0327 | The Phase 3 Editor check's smaller fixes: small events stay at 9 days in 10; a counted noun after a lone 1 is singular by one rule in the string table; people are "they" in every text; a sweep test reads every sheet and *Why?*; a work's guard counts the tax rates already set; giving a benefit asks first; a card's total and warning always in sight; overlay colours match their key; land value in coins and percent |
+| 0328 | An overlay's colour lies on the ground, over the crops and under the houses, trees and people (amends spec 024 §3.8) |
 
 ## Current status
 

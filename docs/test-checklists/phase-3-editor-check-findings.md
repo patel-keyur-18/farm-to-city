@@ -16,7 +16,7 @@ Numbers and statements that are false.
 - [x] A4 The festival's cost row: "80 coins coins for each of your 172 people" is 13,760, not the 15,544 shown. This year's prices are left out, in the *Why?* too
 - [x] A5 A budget reason that is false: Health "budget 2,661, needs 39,608: Prices rose". The doctor's allowance is new; prices had little to do with it
 - [x] A6 The taxes sheet, with both rates changed, shows the two changes together under each tax: House tax says −1,31,213 when the whole house tax is 23,821
-- [ ] A7 A works card says "The town can pay it from what it takes in" when you have already set both taxes to 0% from the next season (short by 86,000 a season on the taxes sheet) *Fixed 2026-12-26 and held by a test; still to be seen on screen.*
+- [x] A7 A works card says "The town can pay it from what it takes in" when you have already set both taxes to 0% from the next season (short by 86,000 a season on the taxes sheet)
 - [x] A8 The town's books: the *Money out* total leaves out the wear and tear row under it, so in − out is not the surplus (2,44,512 − 1,26,194 is not 1,11,942). *Cash flow* calls another figure "Money in less money out"
 - [x] A9 A gravel lane's card: "The council pays (30% of 70,492 coins) = 1,11,522 coins". The unbuilt lane sections, 90,375, are not named on the row or the card; "Pay in full" has the same fault
 - [x] A10 A household's income *Why?* does not add up: 40,669 + 40,669 for an income of 61,003. It shows a head miller's wage for a crew member
@@ -28,7 +28,7 @@ Numbers and statements that are false.
 - [x] A16 The mill's *Why?* says the village does not buy its atta. It does, since Sprint 24 (ADR 0151), and the same page has a row for it
 - [x] A17 A hill acre you own is titled "Sandy field", refuses a lease with "This isn't a field", and its *Family house* row says "Widen the town plan first". Nothing but crops and orchards may ever stand on a hill (ADR 0152)
 - [x] A18 The school sheet in a Township says "you pay its upkeep, a gift to the village". The town pays it
-- [ ] A19 The health inspection: the choice taken if you wait is the fine (1,851 coins), while its *Why?* says the first choice costs nothing. It blames "low stars" on a bakery, which has none, and inspects "the kitchen" of a rice mill *Fixed 2026-12-26 and held by a test; still to be seen on screen.*
+- [x] A19 The health inspection: the choice taken if you wait is the fine (1,851 coins), while its *Why?* says the first choice costs nothing. It blames "low stars" on a bakery, which has none, and inspects "the kitchen" of a rice mill
 - [x] A20 The grid's page explains the Utilities service as "The Safety service"
 - [x] A21 "Gifts and charges from you: 42,105 coins", a land-use fee, opens a *Why?* that calls it a gift
 
@@ -59,8 +59,8 @@ Numbers and statements that are false.
 
 - [x] B16 No business says on its first page what it earned or lost, today or this season; only what it made and its cash. The rice mill alone has "Left before wages". **Owner**
 - [x] B17 Every business shows a loss for the first half of each season (flour mill −12,190, then +4,671 at the close), because the whole wage is paid on day one. Nothing says so
-- [ ] B18 A shop that sold out does not say so. The tea stall is capped at 32.8 L of milk a day, sells out and earns 394 a season; the plan for one says 58,144. Nothing says "raise Milk a day" *Fixed 2026-12-26 and held by a test; still to be seen on screen.*
-- [ ] B19 Marketing offers "+0.038", "+0.076", "+0.150"; the card says "Adds to your score +0.038". Nobody can tell what that buys *Fixed 2026-12-26 and held by a test; still to be seen on screen.*
+- [x] B18 A shop that sold out does not say so. The tea stall is capped at 32.8 L of milk a day, sells out and earns 394 a season; the plan for one says 58,144. Nothing says "raise Milk a day"
+- [x] B19 Marketing offers "+0.038", "+0.076", "+0.150"; the card says "Adds to your score +0.038". Nobody can tell what that buys
 - [x] B20 A shop's settings open on *Manager* and *Worth*; hours, price and quality are below. *Change* shows only the next value, never the choices. **Owner**
 - [x] B21 *Orders*: each buyer has a button "Half-season". It is the time they have to pay; nothing says so, and a tap changes it at once
 - [x] B22 Confirm cards do not name what they are about: "Let this worker go?", "Start this business?", "Offer this manager the job?", "Buy this machine?", "Pay for it?". The manager's card also leaves out his wage from the next season and his tenth of the profit
@@ -69,7 +69,7 @@ Numbers and statements that are false.
 - [x] B25 "Sold in a day at 85%: 1,27,181 coins" and "90% to 105% of its worth: 1,27,181 to 1,33,540": the least price is a floor, and nothing says why the percentages do not fit
 - [x] B26 A mill with no head miller paid its crew 93,899 and stood shut; the page says only "6 of 6 waiting"
 - [ ] B27 A manager hired on the last day is marked "Missed" against a whole season's target. **Owner**: a rule
-- [ ] B28 Hiring a manager from the bakery's page opens with the tea stall already chosen *Fixed 2026-12-26 and held by a test; still to be seen on screen.*
+- [x] B28 Hiring a manager from the bakery's page opens with the tea stall already chosen
 - [x] B29 The night shift's card gives the wage and the hours, not what the shift adds
 - [x] B30 The list of businesses to start shows your own with their cash, not their profit
 
@@ -89,14 +89,14 @@ Numbers and statements that are false.
 
 ### Events and the year's cards
 
-- [ ] B42 A fire: "the family house" when you own 17; no way to see which *Fixed 2026-12-26 and held by a test; still to be seen on screen.*
+- [x] B42 A fire: "the family house" when you own 17; no way to see which
 - [x] B43 A land auction does not show which acres
 - [x] B44 "Find a second supplier · No extra cost now" beside a button "Find one · 1,130 coins". For a grain mill this paid choice is the one taken if you wait, by rule, and nothing says why
 - [x] B45 *Your year* says net worth went up 2,25,538; the Almanac, the next card, says it went down 1,85,329. The Almanac counts in the first year's coins and says so only in its *Why?*. **Owner**
 - [x] B46 *Your year*: "The farm's profit this year 1,13,703" above "Best season: Spring, profit 3,51,254": two kinds of profit under one word
-- [ ] B47 The away card gives a line to every supermarket order you did not fill, then "And 4 more" hides the rest *Fixed 2026-12-26 and held by a test; still to be seen on screen.*
+- [x] B47 The away card gives a line to every supermarket order you did not fill, then "And 4 more" hides the rest
 - [x] B48 "Kamala is ill" does not say who she is or where she works
-- [ ] B49 A solar panel costs 1,11,090 and saves 1,111 a season, 100 seasons for a pump that lasts 40; the card does not say it never pays back *Fixed 2026-12-26 and held by a test; still to be seen on screen.*
+- [x] B49 A solar panel costs 1,11,090 and saves 1,111 a season, 100 seasons for a pump that lasts 40; the card does not say it never pays back
 - [x] B50 *When you're a Township* leaves out most of what arrives: festivals, petitions, events, insurance, managers, investors, town works, builders and hills
 - [x] B51 Two screens give two figures for town happiness (74 in Livability, 81 elsewhere): one is as read at the last close, and does not say so
 
@@ -104,9 +104,9 @@ Numbers and statements that are false.
 
 - [x] C1 Toasts cover what you are reading: an event card's first sentence, the season report's tabs, the hiring board's first row
 - [x] C2 The Businesses hub on a phone shows no business when it opens; each takes four or five rows. **Owner**
-- [ ] C3 Overlay colours are washed out: "3 of 4" on the map looks like the key's "2 of 4", and the wash hides the houses. **Owner** (where the colour lies). The colours themselves are fixed: they skipped the conversion every sprite gets
+- [x] C3 Overlay colours are washed out: "3 of 4" on the map looks like the key's "2 of 4", and the wash hides the houses. **Owner**: the colour lies under the houses
 - [x] C4 A row with a note and no value puts its *?* under the line and can lose the note (the festival's)
-- [ ] C5 "Refuse" (mood and output down) is the green button on the association card *Fixed 2026-12-26 and held by a test; still to be seen on screen.*
+- [x] C5 "Refuse" (mood and output down) is the green button on the association card
 - [x] C6 "Missed" is a green tag on the manager's report
 - [x] C7 Two houses being built on an acre give two identical *Materials today* buttons
 - [x] C8 At 125% text a manager's report line is cut, and the festival and policy cards hide their total and warning below the fold. The grid's page cuts a line at 100% too. On a ripe field at 100%, *Store what fits, sell the rest* is wider than its button (found 2026-12-26)
@@ -131,7 +131,7 @@ Numbers and statements that are false.
 - [x] D14 "5 families" on a petition, "all 6 of these families" on its promise page
 - [x] D15 "Families waiting for a home: 16 of 8"; "Work in town: your hands" leaves out the shops' workers
 - [x] D16 "a fixed price for your paddy, potato"; "mustard and 1 more seed"; "it fills again at its hour"; packed milk in kg and in L; "Past your capital: the rest is income to you"
-- [ ] D17 "Fire damage −12,824 coins" in your last answers, when insurance left you 1,282 to pay *Fixed 2026-12-26 and held by a test; still to be seen on screen.*
+- [x] D17 "Fire damage −12,824 coins" in your last answers, when insurance left you 1,282 to pay
 
 ## E. To ask about
 

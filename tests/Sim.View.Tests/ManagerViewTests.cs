@@ -44,7 +44,7 @@ namespace Sim.View.Tests
             Assert.That(vm.Lines.Count(l => l.Badge == "Taken"), Is.EqualTo(1), "the bakery has one already");
             Assert.That(vm.Lines.Count(l => l.Badge == "Chosen"), Is.EqualTo(1), "the mill is chosen");
             Assert.That(vm.Subtitle, Does.Contain("flour mill"));
-            Assert.That(vm.Lines.Any(l => l.Value != null && l.Value.Contains("A worker works there")), Is.True, "the mill's worker must go first: he works it himself");
+            Assert.That(vm.Lines.Any(l => l.Value != null && l.Value.Contains("Someone works there already")), Is.True, "the mill's worker must go first: he works it himself");
             var offers = vm.Lines.Where(l => l.Action != null && l.Action.Id.StartsWith("offerManager")).ToList();
             Assert.That(offers.Count, Is.EqualTo(3));
             Assert.That(offers.All(o => !o.Action.Enabled), Is.True, "so the offers wait");

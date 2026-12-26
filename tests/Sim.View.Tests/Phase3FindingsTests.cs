@@ -237,7 +237,7 @@ namespace Sim.View.Tests
             Business tea = Of(sim, "tea_stall");
             tea.CustomersToday = 400; tea.ServedToday = 250;
             LineVm sold = BusinessSheet.Build(ViewKit2.Context(sim), tea.Id).Lines.Single(l => l.WhyKey == "shopToday");
-            Assert.That(sold.Note, Does.StartWith("150 cups more wanted"));
+            Assert.That(sold.Note, Does.StartWith("Customers for 150 cups more left"));
             Assert.That(sold.NoteTone, Is.EqualTo(Tone.Warn));
             tea.ServedToday = 399;
             Assert.That(BusinessSheet.Build(ViewKit2.Context(sim), tea.Id).Lines.Single(l => l.WhyKey == "shopToday").Note, Is.Null);
@@ -252,7 +252,7 @@ namespace Sim.View.Tests
             Assert.That(shop.LastArrivals, Is.GreaterThan(0));
             Assert.That(KhataRules.WouldDraw(sim, shop, 8_000_00), Is.GreaterThan(KhataRules.WouldDraw(sim, shop, 2_000_00)));
             LineVm row = BusinessSheet.Build(ViewKit2.Context(sim), shop.Id, BusinessSheet.Settings).Lines.Single(l => l.WhyKey == GrowthSheet.MarketingWhy);
-            Assert.That(row.Tabs.Last().Detail, Does.Match("^about .* more a day$"));
+            Assert.That(row.Tabs.Last().Detail, Does.Match(@"^\+.* a day$"));
         }
 
         // B22: every card about a person, a business or a machine names it, for the commands the check found bare.
@@ -383,6 +383,20 @@ namespace Sim.View.Tests
             for (int i = 0; i < 2; i++) Situations.Ok(sim, new DebugNextEra()); // a Village: the page lists what the Township brings
             string text = string.Join(" | ", ProgressSheet.Build(ViewKit2.Context(sim)).Lines.Select(l => l.Label));
             foreach (string s in new[] { "Festivals", "Petitions", "events", "Insurance", "Managers, investors", "Town works", "Builders", "hills" }) Assert.That(text, Does.Contain(s));
+        }
+
+        // D17: an insured fire in your last answers costs what was left to you, not the whole repair.
+        [Test]
+        public void D17_InsuredFire()
+        {
+            Simulation sim = Situations.Insured();
+            int fire = EventRules.Def(sim).IndexOf(EventsDef.FireRepair);
+            long at = sim.State.Clock.SimTime - 3600;
+            EventRules.State(sim).History.Add(new EventRecord(fire, 0, false, at, -12_824_00, 0));
+            InsuranceRules.State(sim).Claims.Add(new Claim(Claim.PropertyPolicy, 0, 0, 11_542_00, at));
+            LineVm row = EventSheet.List(ViewKit2.Context(sim)).Lines.First(l => l.Label == "Fire damage");
+            Assert.That(row.Value, Is.EqualTo("−1,282 coins"));
+            Assert.That(row.Note, Does.Contain("insurance pays back 11,542 coins"));
         }
 
         // A20: a utility's page speaks of the Utilities service.
