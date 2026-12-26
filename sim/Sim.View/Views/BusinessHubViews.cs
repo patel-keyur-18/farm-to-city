@@ -138,6 +138,7 @@ namespace Sim.View.Views
             BusinessEarnings.Season(BusinessBooks.Report(b, sim.Period), out long earned, out long ahead, out long profit);
             LineVm row = Row(ctx, b, ctx.Fmt.Integer(profit), "hubProfit");
             row.Action = ActionVm.Open("see:" + b.Id, s.Get("action.see"), new SheetRequest("Business", b.Id));
+            if (b.Listed) row.Tag = s.Get("earn.forSale");
             if (NeedsYou(sim, b))
             {
                 row.Tag = s.Get("bhub.needsYou");

@@ -218,6 +218,90 @@ namespace Sim.View.Tests
             Assert.That(EventSheet.Card(ctx, st.Waiting[0].Id).Lines.Any(l => l.Dim && l.Label.StartsWith("A mill stops")), Is.True);
         }
 
+        // B6: the minimum wage's row holds all it takes from the town: the inspector and the clerk's raise.
+        [Test]
+        public void B6_MinimumWageRow()
+        {
+            Simulation sim = Situations.Township();
+            ViewContext ctx = ViewKit2.Context(sim);
+            long rise = PolicySheet.ClerkRise(sim);
+            Assert.That(rise, Is.GreaterThan(0));
+            Assert.That(PolicySheet.Build(ctx).Lines.Single(l => l.Label == "Minimum wage").Value, Is.EqualTo(ctx.Fmt.Coins(PolicyRules.Cost(sim, PolicyId.MinWage) + rise) + " a season"));
+        }
+
+        // B18: a shop that turned people away says how many, and what would serve them.
+        [Test]
+        public void B18_SoldOut()
+        {
+            Simulation sim = Situations.Shops();
+            Business tea = Of(sim, "tea_stall");
+            tea.CustomersToday = 400; tea.ServedToday = 250;
+            LineVm sold = BusinessSheet.Build(ViewKit2.Context(sim), tea.Id).Lines.Single(l => l.WhyKey == "shopToday");
+            Assert.That(sold.Note, Does.StartWith("150 cups more wanted"));
+            Assert.That(sold.NoteTone, Is.EqualTo(Tone.Warn));
+            tea.ServedToday = 399;
+            Assert.That(BusinessSheet.Build(ViewKit2.Context(sim), tea.Id).Lines.Single(l => l.WhyKey == "shopToday").Note, Is.Null);
+        }
+
+        // B19: a marketing budget says what it would draw, more for more.
+        [Test]
+        public void B19_MarketingDraws()
+        {
+            Simulation sim = Situations.Kirana();
+            Business shop = Of(sim, "kirana");
+            Assert.That(shop.LastArrivals, Is.GreaterThan(0));
+            Assert.That(KhataRules.WouldDraw(sim, shop, 8_000_00), Is.GreaterThan(KhataRules.WouldDraw(sim, shop, 2_000_00)));
+            LineVm row = BusinessSheet.Build(ViewKit2.Context(sim), shop.Id, BusinessSheet.Settings).Lines.Single(l => l.WhyKey == GrowthSheet.MarketingWhy);
+            Assert.That(row.Tabs.Last().Detail, Does.Match("^about .* more a day$"));
+        }
+
+        // B22: every card about a person, a business or a machine names it, for the commands the check found bare.
+        [Test]
+        public void B22_CardsNameTheirSubject()
+        {
+            Simulation sim = Situations.Managed();
+            ViewContext ctx = ViewKit2.Context(sim);
+            Business bakery = Of(sim, "bakery"), mill = Of(sim, "flour_mill");
+            string worker = PeopleWords.Name(ctx, sim.State.People.StaffAt(mill.Id).Name);
+            Assert.That(ConfirmCards.For(ctx, new LetWorkerGo(ctx.Now, mill.Id)).Subtitle, Is.EqualTo(worker + " · Flour mill"));
+            Assert.That(ConfirmCards.For(ctx, new DismissManager(ctx.Now, bakery.Id)).Subtitle, Does.EndWith(" · Bakery"));
+            Assert.That(ConfirmCards.For(ctx, new ListBusiness(ctx.Now, mill.Id, false)).Subtitle, Is.EqualTo("Flour mill"));
+            Assert.That(ConfirmCards.For(ctx, new SetBenefit(ctx.Now, mill.Id, Benefit.Meal, true)).Subtitle, Does.EndWith(" · Flour mill"));
+            Assert.That(sim.Config.Game.Equipment.Machines.Select(m => ConfirmCards.For(ctx, new BuyMachine(ctx.Now, m.Id, null))).First(c => c != null).Subtitle, Is.Not.Null.And.Not.Empty);
+        }
+
+        // B24, B25: a business for sale says so on its first page and in the hub; a price held up by what it holds says so.
+        [Test]
+        public void B24_B25_ForSale()
+        {
+            Simulation sim = Situations.Managed();
+            Business b = Of(sim, "flour_mill");
+            Situations.Ok(sim, new ListBusiness(sim.State.Clock.SimTime, b.Id, false));
+            ViewContext ctx = ViewKit2.Context(sim);
+            Assert.That(BusinessSheet.Build(ctx, b.Id).Lines.Single(l => l.Label == "For sale").Action.Opens.Value.Kind, Is.EqualTo(ExitSheet.Kind));
+            Assert.That(BusinessHub.Build(ctx).Lines.Single(l => l.WhyKey == "hubProfit" && l.WhyId == b.Id).Tag, Is.EqualTo("For sale"));
+
+            sim = Situations.Managed();
+            b = Of(sim, "flour_mill");
+            Worth w = ExitRules.Valuation(sim, b);
+            LineVm rush = ExitSheet.Build(ViewKit2.Context(sim), b.Id).Lines.Single(l => l.Action != null && l.Action.Id == "rush");
+            Assert.That(rush.Value.Contains("what it holds"), Is.EqualTo(ExitRules.PriceAt(w, ExitRules.Defs(sim).RushedShare) == w.Book));
+        }
+
+        // B28: hiring a manager from a business's page keeps that business chosen through to the offer.
+        [Test]
+        public void B28_TheBusinessIsKept()
+        {
+            Simulation sim = Situations.Managed();
+            Business mill = Of(sim, "flour_mill");
+            SheetRequest board = BusinessSheet.Build(ViewKit2.Context(sim), mill.Id, BusinessSheet.Settings).Lines.Single(l => l.Action != null && l.Action.Id == "hireManager").Action.Opens.Value;
+            Assert.That(board.Arg, Is.EqualTo(mill.Id.ToString()));
+            Situations.Ok(sim, new PostJob(sim.State.Clock.SimTime, HiringRules.ManagerPlace, false));
+            Applicant a = Situations.ManagerApplicant(sim);
+            SheetVm vm = HiringBoard.Build(ViewKit2.Context(sim), board.Id, board.Arg);
+            Assert.That(vm.Lines.Single(l => l.Action != null && l.Action.Id == "offer:" + a.Id).Action.Opens.Value.Arg, Is.EqualTo(board.Arg));
+        }
+
         // A20: a utility's page speaks of the Utilities service.
         [Test]
         public void A20_UtilitiesService()

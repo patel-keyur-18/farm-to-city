@@ -76,6 +76,9 @@ namespace Sim.View.Views
                     new FigureVm { Label = s.Get("earn.profit"), Value = Signed(ctx, profit), Tone = profit > 0 ? Tone.Good : profit < 0 && tone == Tone.Warn ? Tone.Warn : Tone.Plain, WhyKey = Profit, WhyId = b.Id },
                 },
             });
+            if (b.Listed) // for sale: its first page says so, and leads to the sale
+                vm.Lines.Add(new LineVm(s.Get("earn.forSale"), s.Get(b.Rushed ? "exit.listedRushed" : "exit.listedWait", "left", ctx.Fmt.Duration(System.Math.Max(0, b.CompletesAt - ctx.Now))), "businessSale", b.Id)
+                    { Icon = "coin", Action = ActionVm.Open("sellExpand", s.Get("action.see"), new SheetRequest(ExitSheet.Kind, b.Id)) });
             if (text.Length > 0) vm.Lines.Add(new LineVm(text, null) { Banner = true, NoteTone = tone, Dim = tone == Tone.Plain });
         }
 
@@ -90,7 +93,7 @@ namespace Sim.View.Views
             Standing how = StandingOf(ctx, false, b.Worker == WorkerKind.Founder, earned, ahead, profit);
             long today = Today(sim, b);
             bool nobody = !t.Headless && b.Worker == WorkerKind.None;
-            if (nobody) { parts.Add(s.Get("earn.nobody")); tone = Tone.Warn; }
+            if (nobody) { parts.Add(t.Crew != null && pay ? s.Get("earn.noHead", "role", s.Get("business.role." + t.Worker)) : s.Get("earn.nobody")); tone = Tone.Warn; }
             if (today != 0) parts.Add(s.Get(today > 0 ? "earn.today" : "earn.todayLost", "amount", ctx.Fmt.Integer(System.Math.Abs(today))));
             if (how == Standing.Losing && !nobody) { parts.Add(ahead > 0 ? s.Get("earn.losing", "what", what) : s.Get("earn.losingOnly")); tone = Tone.Warn; }
             else if ((how == Standing.ToCover || how == Standing.LastDay) && !nobody)

@@ -74,7 +74,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             var p = (PolicyId)i;
             PolicyState st = PolicyRules.Of(sim, p);
-            long cost = PolicyRules.Cost(sim, p);
+            long cost = PolicyRules.Cost(sim, p) + (p == PolicyId.MinWage ? ClerkRise(sim) : 0); // all it takes from the town a season
             string state = State(ctx, p, st, out Tone tone);
             string note = (state == null ? "" : state + "\n") + s.Get("policy.helps", "text", s.Get("policy." + Keys[i] + ".helps", Figures(ctx))) + "\n" + s.Get("policy.costs", "text", s.Get("policy." + Keys[i] + ".costs", Figures(ctx)));
             ActionVm action = PolicyRules.Holds(st)
@@ -83,6 +83,14 @@ namespace Sim.View.Views
                     ? ActionVm.Checked(ctx, "keep:" + Keys[i], s.Get("policy.keep"), null, ActionKind.Primary, at => new EnactPolicy(at, p)) // it ends at the close: change your mind, keep what was paid
                     : ActionVm.Checked(ctx, "enact:" + Keys[i], s.Get("policy.enact"), null, ActionKind.Primary, at => new EnactPolicy(at, p));
             return new LineVm(Name(ctx, i), CostText(ctx, p, cost), "policy", i) { Icon = Icons[i], Note = note, NoteTone = tone, Action = action };
+        }
+
+        /// <summary>What the minimum wage would add to the town clerk's pay a season (0 once it is in the wage already).</summary>
+        public static long ClerkRise(Simulation sim)
+        {
+            long clerk = Sim.Core.Market.MarketRules.Indexed(sim, sim.Config.Game.Treasury.ClerkWage);
+            long floor = Sim.Core.Market.MarketRules.Indexed(sim, Sim.Core.Finance.Money.MulRate(sim.Config.Game.People.Hand.MarketWage, Sim.Core.Maths.Fixed.One + PolicyRules.Def(sim).MinWageAbove));
+            return System.Math.Max(0, Sim.Core.Finance.Money.RoundToCoin(floor) - clerk);
         }
 
         public const string PollutionWhyKey = "pollutionLimits";

@@ -29,6 +29,13 @@ namespace Sim.View.Views
         internal static string Budget(ViewContext ctx, long budget) { return ctx.Fmt.Coins(MarketRules.Indexed(ctx.Sim, budget)); }
 
         /// <summary>"+0.038": a score part to three decimals.</summary>
+        /// <summary>What a budget would draw a day, from the shop's own pull now: "about 12 kg more a day"; the score while it has no customers to reckon from.</summary>
+        internal static string Draws(ViewContext ctx, Business b, long budget)
+        {
+            long more = KhataRules.WouldDraw(ctx.Sim, b, budget);
+            return more > 0 ? ctx.Strings.Get("growth.draws", "n", ShopWords.Amount(ctx, BusinessRules.TypeOf(ctx.Sim, b).Kind, more)) : ctx.Strings.Get("growth.score", "n", Points(ctx, KhataRules.Lift(ctx.Sim, budget)));
+        }
+
         internal static string Points(ViewContext ctx, Fixed f) { return (f < Fixed.Zero ? "" : "+") + ctx.Fmt.Decimal3(f); }
 
         /// <summary>What a coin of sales left over at its last close (the shop's margin): sales less the goods sold, over sales; 0 before it has a closed season.</summary>
@@ -99,7 +106,7 @@ namespace Sim.View.Views
                 foreach (long budget in d.MarketBudgets)
                 {
                     long pick = budget;
-                    budgets.Add(ActionVm.Checked(ctx, "marketing:" + budget, budget == 0 ? s.Get("growth.none") : ctx.Fmt.Amount(MarketRules.Indexed(sim, budget)), budget == 0 ? null : s.Get("growth.score", "n", Points(ctx, KhataRules.Lift(sim, budget))),
+                    budgets.Add(ActionVm.Checked(ctx, "marketing:" + budget, budget == 0 ? s.Get("growth.none") : ctx.Fmt.Amount(MarketRules.Indexed(sim, budget)), budget == 0 ? null : Draws(ctx, b, budget),
                         ActionKind.Secondary, at => new SetMarketing(at, id, pick)));
                 }
                 vm.Lines.Add(new LineVm(s.Get("growth.coinsSeason"), b.Marketing == 0 ? s.Get("growth.none") : Budget(ctx, b.Marketing), MarketingWhy, id) { Icon = "megaphone", Tabs = budgets, TabOn = "marketing:" + b.Marketing, Note = budgets.Find(x => !x.Enabled)?.DisabledReason }); // a budget past its cash is grey, and says why

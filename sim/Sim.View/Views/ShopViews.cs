@@ -258,7 +258,15 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            vm.Lines.Add(new LineVm(s.Get("shop.soldToday"), ShopWords.Amount(ctx, t.Kind, b.ServedToday), "shopToday", b.Id) { Icon = t.Id });
+            var sold = new LineVm(s.Get("shop.soldToday"), ShopWords.Amount(ctx, t.Kind, b.ServedToday), "shopToday", b.Id) { Icon = t.Id };
+            long missed = b.CustomersToday - b.ServedToday;
+            if (missed * 20 > b.CustomersToday) // over 5% left with nothing: say how many, and what would serve them
+            {
+                bool milk = t.Kind == ShopKind.Chai && ShopRules.Milk(sim, b) < t.CupMl(b.Quality), empty = t.Kind == ShopKind.Sweets && System.Array.TrueForAll(b.Stock, x => x <= 0);
+                sold.Note = s.Get(milk ? "shop.missedMilk" : empty ? "shop.missedStock" : "shop.missed", "n", ShopWords.Amount(ctx, t.Kind, missed));
+                sold.NoteTone = Tone.Warn;
+            }
+            vm.Lines.Add(sold);
             vm.Lines.Add(StarsLine(ctx, b));
             if (t.IsMeals) MealsSheet.AddToday(ctx, vm, b, t);
             if (t.Kind == ShopKind.Chai)

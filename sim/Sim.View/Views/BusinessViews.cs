@@ -135,7 +135,7 @@ namespace Sim.View.Views
                 if (b.Status == BusinessStatus.Closed) continue;
                 n++;
                 BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
-                var line = new LineVm(BusinessWords.Name(ctx, t), BusinessSheet.StatusText(ctx, b), "businessHours", b.Id) { Icon = t.Id, Note = s.Get("businesses.rowNote", "cash", ctx.Fmt.Coins(b.Ledger.Cash)) };
+                var line = new LineVm(BusinessWords.Name(ctx, t), BusinessSheet.StatusText(ctx, b), "businessHours", b.Id) { Icon = t.Id, Note = s.Get("businesses.rowNote", "profit", ctx.Fmt.Coins(BusinessHub.Profit(sim, b)), "cash", ctx.Fmt.Coins(b.Ledger.Cash)) };
                 line.Action = ActionVm.Open("business:" + b.Id, s.Get("action.see"), new SheetRequest("Business", b.Id));
                 vm.Lines.Add(line);
             }

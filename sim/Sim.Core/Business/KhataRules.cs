@@ -323,6 +323,13 @@ namespace Sim.Core.Business
             b.MarketLift = faded < Fixed.FromRatio(1, 1000) ? Fixed.Zero : faded;
         }
 
+        /// <summary>About how many more customers a day a budget would bring: its lift over the shop's whole pull, on the last day's arrivals (as <see cref="Business.LastDrew"/> reckons a season's).</summary>
+        public static long WouldDraw(Simulation sim, Business b, long budget)
+        {
+            Fixed pull = ShopRules.Attract(sim, b, ShopGroup.Town).Total;
+            return pull <= Fixed.Zero ? 0 : (Lift(sim, budget) / (pull - b.MarketLift + Lift(sim, budget))).MulRatio(b.LastArrivals, 1).RoundToLong();
+        }
+
         /// <summary>The score a budget adds: 0.019 for each 1,000, never over the cap.</summary>
         public static Fixed Lift(Simulation sim, long budget)
         {

@@ -137,7 +137,7 @@ namespace Sim.View.Views
         }
 
         /// <summary>One job's page: what it is and pays, the post, and who is asking. A place that is gone shows the list.</summary>
-        public static SheetVm Build(ViewContext ctx, long place)
+        public static SheetVm Build(ViewContext ctx, long place, string arg = null)
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
@@ -157,7 +157,7 @@ namespace Sim.View.Views
             else if (place < 0) { BuildingSheet.MasonList(ctx, vm); return vm; }
             else AddJob(ctx, vm, place);
             AddPost(ctx, vm, place);
-            AddApplicants(ctx, vm, place);
+            AddApplicants(ctx, vm, place, arg);
             return vm;
         }
 
@@ -210,7 +210,7 @@ namespace Sim.View.Views
             }
         }
 
-        private static void AddApplicants(ViewContext ctx, SheetVm vm, long place)
+        private static void AddApplicants(ViewContext ctx, SheetVm vm, long place, string arg)
         {
             Simulation sim = ctx.Sim;
             PeopleState p = sim.State.People;
@@ -244,7 +244,7 @@ namespace Sim.View.Views
                     line.NoteTone = Tone.Warn;
                 }
                 line.Action = general ? ActionVm.Open("offer:" + a.Id, s.Get("board.offer"), new SheetRequest(HoldingSheet.OfferKind, a.Id))
-                    : boss ? ActionVm.Open("offer:" + a.Id, s.Get("board.offer"), new SheetRequest(ManagerSheet.OfferKind, a.Id))
+                    : boss ? ActionVm.Open("offer:" + a.Id, s.Get("board.offer"), new SheetRequest(ManagerSheet.OfferKind, a.Id, arg)) // the business whose page led here, chosen already
                     : ActionVm.Open("offer:" + a.Id, s.Get("board.offer"), new SheetRequest("JobOffer", a.Id, place.ToString(System.Globalization.CultureInfo.InvariantCulture)));
                 vm.Lines.Add(line);
                 if (!a.SecondTraitKnown)

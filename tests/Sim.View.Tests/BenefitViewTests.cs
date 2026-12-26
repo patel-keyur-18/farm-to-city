@@ -34,7 +34,7 @@ namespace Sim.View.Tests
             Assert.That(kept.Note, Does.Contain("raise your name"));
             LineVm meal = rows.Single(l => l.Label == "A meal each working day");
             Assert.That(meal.Action.Create(0), Is.TypeOf<SetBenefit>());
-            Assert.That(ConfirmRules.Of(meal.Action.Create(0)), Is.EqualTo(ConfirmKind.Everyday), "a switch, with its cost on the row");
+            Assert.That(ConfirmRules.Of(meal.Action.Create(0)), Is.EqualTo(ConfirmKind.Tap), "it takes the season's cost for every worker at once");
         }
 
         // Your hands' benefits sit on People, once you have a hand.
@@ -64,7 +64,8 @@ namespace Sim.View.Tests
             Assert.That(offered.Value, Does.Contain("3 of the last 8"));
             Assert.That(ConfirmRules.Of(offered.Action.Create(0)), Is.EqualTo(ConfirmKind.Tap));
             ConfirmCardVm card = ConfirmCards.For(ctx, offered.Action.Create(sim.State.Clock.SimTime));
-            Assert.That(card.Rows.Count, Is.EqualTo(3));
+            Assert.That(card.Rows.Count, Is.EqualTo(4));
+            Assert.That(card.Rows.Single(r => r.Label == "It adds").Value, Does.Contain("hours of work a night"));
             Assert.That(card.Rows.Any(r => r.Label == "Hours" && r.Value == "20:00 to 4:00"), Is.True);
 
             sim.State.Township.UtilitiesBuilt = 0;

@@ -66,11 +66,11 @@ namespace Sim.View.Views
             else
             {
                 long idc = id;
-                var list = new LineVm(s.Get("exit.list"), s.Get("exit.listWhy", "low", ctx.Fmt.Coins(low), "high", ctx.Fmt.Coins(high), "days", s.Get("exit.days", "min", ctx.Fmt.Integer(d.SaleDaysMin), "max", ctx.Fmt.Integer(d.SaleDaysMax)),
+                var list = new LineVm(s.Get("exit.list"), s.Get(low <= w.Book ? "exit.listWhyFloor" : "exit.listWhy", "low", ctx.Fmt.Coins(low), "high", ctx.Fmt.Coins(high), "days", s.Get("exit.days", "min", ctx.Fmt.Integer(d.SaleDaysMin), "max", ctx.Fmt.Integer(d.SaleDaysMax)),
                     "lo", ctx.Fmt.Percent(d.BuyerLow), "hi", ctx.Fmt.Percent(d.BuyerHigh)), "businessSale", id) { Icon = "coin" };
                 list.Action = ActionVm.Checked(ctx, "list", s.Get("exit.listButton"), null, ActionKind.Secondary, at => new ListBusiness(at, idc, false));
                 vm.Lines.Add(list);
-                var rush = new LineVm(s.Get("exit.rush"), s.Get("exit.rushWhy", "pct", ctx.Fmt.Percent(d.RushedShare), "price", ctx.Fmt.Coins(rushed)), "businessSale", id) { Icon = "coin" };
+                var rush = new LineVm(s.Get("exit.rush"), s.Get(rushed <= w.Book ? "exit.rushWhyFloor" : "exit.rushWhy", "pct", ctx.Fmt.Percent(d.RushedShare), "price", ctx.Fmt.Coins(rushed)), "businessSale", id) { Icon = "coin" };
                 rush.Action = ActionVm.Checked(ctx, "rush", s.Get("exit.rushButton"), null, ActionKind.Secondary, at => new ListBusiness(at, idc, true));
                 vm.Lines.Add(rush);
             }

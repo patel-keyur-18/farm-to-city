@@ -72,7 +72,7 @@ namespace Sim.View.Views
             if (m == null)
             {
                 vm.Lines.Add(new LineVm(s.Get("manager.none"), b.Worker == WorkerKind.Founder ? s.Get("manager.noneYou") : s.Get("manager.noneWhy"), "managerWage", id)
-                    { Icon = "person_hand_m", Action = ActionVm.Open("hireManager", s.Get("manager.hire"), new SheetRequest("Word", HiringRules.ManagerPlace)) });
+                    { Icon = "person_hand_m", Action = ActionVm.Open("hireManager", s.Get("manager.hire"), new SheetRequest("Word", HiringRules.ManagerPlace, id.ToString(System.Globalization.CultureInfo.InvariantCulture))) });
                 return;
             }
             vm.Lines.Add(ManagerLine(ctx, b, m, false));
