@@ -166,7 +166,7 @@ namespace Sim.View.Views
                 line.Action = ActionVm.Checked(ctx, "cut:" + hid, s.Get(cut ? "growth.allow" : "growth.cutOff"), null, ActionKind.Secondary, at => new CutOffHousehold(at, id, hid, !cut));
                 vm.Lines.Add(line);
             }
-            if (list.Count > Listed) vm.Lines.Add(new LineVm(null, s.Get("growth.more", "n", ctx.Fmt.Integer(Listed), "of", ctx.Fmt.Integer(list.Count))) { Dim = true });
+            if (list.Count > Listed) vm.Lines.Add(new LineVm(s.Get("growth.more", "n", ctx.Fmt.Integer(Listed), "of", ctx.Fmt.Integer(list.Count)), null) { Dim = true });
         }
     }
 }

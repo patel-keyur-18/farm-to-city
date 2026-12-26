@@ -399,6 +399,7 @@ namespace Sim.Core.Tests
                     Assert.That(rows[k].Foul, Is.Zero, town + "never foul with the sewage plant");
                     Assert.That(rows[k].Broken, Is.Zero, town + "the treasury never goes below zero and reconciles");
                     Assert.That(rows[k].Unpaid, Is.Zero, town + "no department goes unpaid with the stations open");
+                    if (!rows[k].Open) continue; // it lost the chair or is still saving, so it is no town with stations: nothing to compare (counted below)
                     Assert.That(rows[k].Happiness, Is.GreaterThanOrEqualTo(rows[k + 1].Happiness - 3.0), town + "the size term does not push happiness down");
                     Assert.That(rows[k].Approval, Is.GreaterThanOrEqualTo(rows[k + 1].Approval - 10.0), town + "nor approval");
                 }

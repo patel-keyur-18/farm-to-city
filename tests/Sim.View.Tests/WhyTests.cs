@@ -160,6 +160,7 @@ namespace Sim.View.Tests
                     Words(faults, sheet, named.Value.Title, named.Value.Subtitle);
                     foreach (LineVm l in named.Value.Lines)
                     {
+                        if (l.Label == null && l.Value != null) faults.Add(sheet + ": a row with a value and no label (the sheet can't draw it): " + l.Value);
                         Words(faults, sheet, l.Label, l.Value, l.Note, l.Tag, l.Action?.Label, l.Action?.Detail, l.Action?.DisabledReason);
                         if (l.WhyKey == null || !WhyView.Has(l.WhyKey)) continue;
                         WhyVm why = WhyView.Build(ctx, l.WhyKey, l.WhyId);

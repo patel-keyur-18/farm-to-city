@@ -236,10 +236,10 @@ namespace Sim.View.Views
                 Row(vm, ctx, "why.books.rowOut", "−" + Money(ctx, r.Outflows));
                 vm.Footnote = ctx.Strings.Get("why.books.cashLesson");
             }
-            else if (line >= BusinessBooksSheet.Cash && line != BusinessBooksSheet.Rent && line != BusinessBooksSheet.Tax && line != BusinessBooksSheet.Before && line != BusinessBooksSheet.Compliance && line != BusinessBooksSheet.Selling && line != BusinessBooksSheet.Other)
+            else if (BusinessBooksSheet.OnBalance(line))
             {
-                Row(vm, ctx, "why.books.rowOwns", Money(ctx, Amount(BusinessBooksSheet.Cash) + Amount(BusinessBooksSheet.Stock) + Amount(BusinessBooksSheet.Fixed)));
-                Row(vm, ctx, "why.books.rowOwes", "−" + Money(ctx, Amount(BusinessBooksSheet.Debts)));
+                Row(vm, ctx, "why.books.rowOwns", Money(ctx, BusinessBooksSheet.Owns(r)));
+                Row(vm, ctx, "why.books.rowOwes", "−" + Money(ctx, BusinessBooksSheet.Owes(r)));
                 Row(vm, ctx, "why.books.rowCapital", Money(ctx, Amount(BusinessBooksSheet.Capital)));
                 Row(vm, ctx, "why.books.rowKept", Money(ctx, Amount(BusinessBooksSheet.Kept)));
                 vm.Footnote = ctx.Strings.Get("why.books.balanceLesson");

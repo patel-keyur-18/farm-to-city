@@ -137,6 +137,14 @@ Numbers and statements that are false.
 
 - [x] E1 Small events come on about 9 days in 10 (spec 027), so a card waits almost every real day, on top of leases, raises, illness and offers. One season's close in the mature town brought 11 cards. **Owner: kept (2026-12-26)**; measured, 27 small events in 32 real days
 
+## F. Found on 2026-12-26, looking at the rows not seen before
+
+- [x] F1 A kirana with more than 8 households on khata cannot open its *Books*: the page throws, and the tap does nothing (the line "Showing 8 of 79" had no label to draw). Fixed; every sheet's rows are now read for it (`WhyTests.EveryScreenReadsRight`)
+- [x] F2 A business's books list a supplier's bill twice, once as itself and again under *Owed: overdraft and loans* (52,037 and 52,037, with no loan). An investor's money was counted as a loan too. Each now has its own row and the rows add up to its worth (`F2_BalanceSheetAddsUp`)
+- [ ] F3 A wedding's card: "There is a wedding in Lakshmi." Now "Lakshmi is holding a wedding."
+- [ ] F4 The bell: "Cattle feed for 0 days more". Now "Cattle feed runs out today"
+- [ ] F5 Foreclosure takes everything, however small the debt and however rich the founder. The construction firm owed 75,250 coins and missed two payments; the founder held 35 lakh in cash. When the notice ran out the bank took 7 pieces of bought land, a family house and all 10 businesses, and 53 people left. Spec 005 §3.9 says it stops once the debt is covered; its AC-25 says it takes every parcel. **Owner**
+
 ## The checklist rows
 
 **Failed** (each is a finding above): s21 row 7 (A18, words only: the town does pay); s23 rows 17 and 20 (A16, D6), and check 5 of the crash-fix list (A16); s24 rows 17 (A17) and 21 (A19); s25 row 24 (A11, A13, A14, D6); s26 row 25 (D6). Text at 125%: s23 row 23, s25 row 25 and s28 row 24 pass but for C8.
@@ -155,7 +163,9 @@ Numbers and statements that are false.
 | s26 playtest smoke | S5, S6, S7 |
 | s28 | 1, 3 to 5, 7 to 13, 15 to 19, 21b, 23, 24 |
 
-**Not seen this time.** The state was not reached in the Editor, so these are not counted as passed by eye. All were seen in their own sprint or are held by unit tests, and are to be seen in the recheck: s20 rows 6, 8, 9, 11, 19, 21; s21 rows 12, 20, 27, 28, 31; s22 rows 5, 12, 17; s23 rows 10, 18, 19; s24 rows 14, 19, 20; s25 rows 3, 14, 14b, 26, 27; s26 rows 7 to 10, 15, 16, 18, 23, 24, 27, 28; s28 rows 2, 6, 14, 20, 21, 22. The tests run for them passed on 2026-12-25 (`Sim.View.Tests` 65, `Sim.Core.Tests` 123: rent, treasury, policies, clinic, invoices, investors, supply, workplace, stories, part-harvests, the mill's cash, every old save); contracts (s24 14), young orchards (s24 19, 20) and khata's bad debt (s26 15) were not in that run.
+**Not seen on 2026-12-25; looked at on 2026-12-26.** Seen right on screen: s20 rows 9, 11, 19; s21 rows 12, 20, 27, 28, 31; s22 row 5; s24 rows 19, 20; s25 rows 3, 14b; s26 rows 15, 16, 18, 24; s28 rows 2, 6, 14, 20, 22 (some states were set by hand: an invoice made overdue, an allowance made unpaid, two businesses run by you).
+
+Held by tests, not by eye (run on 2026-12-26, all passed): s20 rows 6, 8, 21 (`RentTests`, `PartHarvestTests`, `HandOrdersViewTests`); s22 row 12 (`ZoningTests`; its captures are from Sprint 22) and row 17 (`TaxGateTests`, in the balance set); s23 row 10 (`FlatsTests`, `FlatViewTests`: the pucca card is ADR 0226's since Sprint 40) and rows 18, 19 (`MillCashTests`, `PassResilienceTests`); s24 row 14, the settlement (`ForwardContractTests`; the running contract was seen); s25 rows 14, 26, 27 (`InvestorTests`, `MigrationTests`; the greyed *Buy back* was seen); s26 rows 7 to 10, 23, 27, 28 (`StoryTests`, `WorkplaceTests`, `MigrationTests`); s28 row 21 (`SupplyTests`).
 
 **Rows whose rule a later ADR changed**, judged by the newer rule and corrected in their lists: s21 24 and 30 (seven policies; the council's mood sets the places), s22 11 (*Change use*), s24's petitions (nine topics), s25 5 and s26 18 (the hiring board is a list). The render-statistics rows (s21 9, s22 19) were not repeated: nothing drawn has changed.
 

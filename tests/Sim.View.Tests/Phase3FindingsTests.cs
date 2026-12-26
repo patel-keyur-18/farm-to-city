@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Sim.Core;
@@ -425,6 +426,28 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             for (int u = 0; u < UtilityRules.Defs(sim).Steps.Count; u++)
                 foreach (WhyRowVm r in WhyView.Build(ctx, "utility", u * 100 + UtilitySheet.Service).Rows) Assert.That(r.Label, Does.Not.Contain("Safety"));
+        }
+    
+        // F2: what a business owns less each thing it owes is its worth, on the page as in the books: a supplier's bill was listed again under loans.
+        [Test]
+        public void F2_BalanceSheetAddsUp()
+        {
+            int bills = 0, outside = 0;
+            foreach (Simulation sim in Situations.All())
+                foreach (Business b in sim.State.Businesses?.Businesses ?? new List<Business>())
+                {
+                    if (b.Status == BusinessStatus.Closed) continue;
+                    BusinessReport r = BusinessBooks.Report(b, sim.Period);
+                    long Line(int l) { return BusinessBooksSheet.Amount(r, l); }
+                    if (Line(BusinessBooksSheet.Payable) != 0) bills++;
+                    if (Line(BusinessBooksSheet.Outside) != 0) outside++;
+                    long worth = Line(BusinessBooksSheet.Cash) + Line(BusinessBooksSheet.Stock) + Line(BusinessBooksSheet.Fixed) + Line(BusinessBooksSheet.Animals) + Line(BusinessBooksSheet.Receivable)
+                        - Line(BusinessBooksSheet.Payable) - Line(BusinessBooksSheet.Owed) - Line(BusinessBooksSheet.Outside) - Line(BusinessBooksSheet.Debts);
+                    Assert.That(worth, Is.EqualTo(Line(BusinessBooksSheet.Worth)), BusinessRules.TypeOf(sim, b).Id);
+                    long loans = -r.Balance(Account.Overdraft) - r.Balance(Account.BankLoans) - r.Balance(Account.MoneylenderLoans) - r.Balance(Account.InterestPayable);
+                    Assert.That(Line(BusinessBooksSheet.Debts), Is.EqualTo(loans), BusinessRules.TypeOf(sim, b).Id + ": loans are only loans");
+                }
+            Assert.That((bills > 0, outside > 0), Is.EqualTo((true, true)), "a business with a supplier's bill and one with an investor were read");
         }
     }
 }

@@ -38,7 +38,7 @@ namespace Sim.View.Tests
                     - Line(BusinessBooksSheet.Depreciation) - Line(BusinessBooksSheet.Interest) - Line(BusinessBooksSheet.Tax);
                 Assert.That(shown, Is.EqualTo(BusinessBooks.NetProfit(r)), type + " profit");
                 long owns = Line(BusinessBooksSheet.Cash) + Line(BusinessBooksSheet.Stock) + Line(BusinessBooksSheet.Fixed) + Line(BusinessBooksSheet.Animals) + Line(BusinessBooksSheet.Receivable)
-                    - Line(BusinessBooksSheet.Payable) - Line(BusinessBooksSheet.Debts) - Line(BusinessBooksSheet.Owed);
+                    - Line(BusinessBooksSheet.Payable) - Line(BusinessBooksSheet.Debts) - Line(BusinessBooksSheet.Owed) - Line(BusinessBooksSheet.Outside);
                 Assert.That(owns, Is.EqualTo(Line(BusinessBooksSheet.Worth)), type + " worth");
             }
             Simulation farm = Situations.DairyFarm();

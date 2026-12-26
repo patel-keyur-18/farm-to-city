@@ -223,7 +223,7 @@ namespace Sim.View.Views
                     {
                         Level = AlertLevel.Decision,
                         Note = "feed", NoteKey = good,
-                        Text = s.Get("alert.feedLow", "feed", s.Get(sim.Config.Game.Market.Goods[good].NameKey), "days", s.Plural("why.days", days)),
+                        Text = s.Get(days > 0 ? "alert.feedLow" : "alert.feedToday", "feed", s.Get(sim.Config.Game.Market.Goods[good].NameKey), "days", s.Plural("why.days", days)),
                         Action = ActionVm.Open("fill:" + good, s.Get("shed.fill"), new SheetRequest("BuyInput", good)),
                     });
                 }
