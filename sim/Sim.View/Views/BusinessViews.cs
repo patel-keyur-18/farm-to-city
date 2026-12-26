@@ -475,6 +475,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
+            BusinessEarnings.Add(ctx, vm, b, t); // Preview 64: what it earned, before what it made
             if (t.IsShop) ShopSheet.AddToday(ctx, vm, b, t); // spec 017: sold today, what's out
             if (t.ByRecipe) AddRecipeToday(ctx, vm, b, t);
             else if (t.IsKiln) KilnSheet.AddToday(ctx, vm, b, t);

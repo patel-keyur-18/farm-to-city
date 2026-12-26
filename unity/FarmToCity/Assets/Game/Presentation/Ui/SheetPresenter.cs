@@ -798,7 +798,7 @@ namespace Game.Presentation.Ui
             box.style.marginTop = 8; box.style.marginBottom = 10;
             if (line.Note == null && line.Action == null)
             {
-                box.Add(UiKit.Text(line.Label, 30, warn ? UiKit.Warn : UiKit.C("goodInk"), UiKit.BodyBold));
+                box.Add(UiKit.Text(line.Label, 30, warn ? UiKit.Warn : line.Dim ? UiKit.Ink : UiKit.C("goodInk"), UiKit.BodyBold));
                 return box;
             }
             box.style.flexDirection = FlexDirection.Row;

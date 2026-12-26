@@ -435,6 +435,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0320 | The treasury's first page opens on three figures (comes in, goes out, left over or lost a season) and one sentence on the next close; every source and department has a row, and rows, totals and tiles add up to the coin; the planner speaks of the trouble there is; one line of three buttons on every tab (amends spec 021 §7) |
 | 0321 | The festival's page opens on cost, happiness and the day of rest, with the choices under them and the day and price on the button; the same page once booked, on the day and the day after; the bell, the map's label, the People page, the away card and a phone note follow it; every shop stays open (the words were wrong); a second festival can no longer be booked over one still to come (amends spec 026 §7) |
 | 0322 | The Monsoon festival is called *Monsoon Mela*, not "Rain Night": it runs from 0:00 to 24:00 like the other three (amends ADR 0127 §1) |
+| 0323 | A business's first page opens on three figures that add up: earned this season, the season's pay (and pitch rent) paid ahead, profit so far; one line says what is still to cover, the days left and how last season ended; below zero is plain, red only when it loses money before its pay (amends spec 016 §7) |
 
 ## Current status
 

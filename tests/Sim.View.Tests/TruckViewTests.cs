@@ -60,7 +60,7 @@ namespace Sim.View.Tests
             Assert.That(today.Title, Does.StartWith("Truck company"));
             Assert.That(today.Icon, Is.EqualTo("truck_company"), "one picture whatever the trucks");
             Assert.That(today.Lines.Single(l => l.Label == "Trucks").Note, Is.EqualTo("Runs on its drivers"));
-            Assert.That(today.Lines.Select(l => l.Label), Does.Contain("Your own loads").And.Contain("The town's hauls").And.Contain("Outside hauls").And.Not.Contain("Worker"));
+            Assert.That(today.Lines.Select(l => l.Label ?? ""), Does.Contain("Your own loads").And.Contain("The town's hauls").And.Contain("Outside hauls").And.Not.Contain("Worker"));
             WhysResolve(sim, today);
             SheetVm settings = BusinessSheet.Build(ctx, b.Id, "settings");
             LineVm presets = settings.Lines.Single(l => l.Buttons != null && l.Buttons.Count == 4);

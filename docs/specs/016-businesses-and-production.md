@@ -202,6 +202,8 @@ Hourly pass, system Business (after Market): each open business works in id orde
 
 ## 7. UI
 
+**The first page (ADR 0323, Preview 64)** opens on *Earned this season*, *The season's pay* (with a pitch's rent) and *Profit so far*, each with its *Why?*, and one line on how the business stands; what it made today follows.
+
 ```
 Menu → Businesses
 | Your businesses                                   [Start a business]    |

@@ -57,8 +57,8 @@ Numbers and statements that are false.
 
 ### Businesses
 
-- [ ] B16 No business says on its first page what it earned or lost, today or this season; only what it made and its cash. The rice mill alone has "Left before wages". **Owner**
-- [ ] B17 Every business shows a loss for the first half of each season (flour mill −12,190, then +4,671 at the close), because the whole wage is paid on day one. Nothing says so
+- [x] B16 No business says on its first page what it earned or lost, today or this season; only what it made and its cash. The rice mill alone has "Left before wages". **Owner**
+- [x] B17 Every business shows a loss for the first half of each season (flour mill −12,190, then +4,671 at the close), because the whole wage is paid on day one. Nothing says so
 - [ ] B18 A shop that sold out does not say so. The tea stall is capped at 32.8 L of milk a day, sells out and earns 394 a season; the plan for one says 58,144. Nothing says "raise Milk a day"
 - [ ] B19 Marketing offers "+0.038", "+0.076", "+0.150"; the card says "Adds to your score +0.038". Nobody can tell what that buys
 - [ ] B20 A shop's settings open on *Manager* and *Worth*; hours, price and quality are below. *Change* shows only the next value, never the choices. **Owner**
