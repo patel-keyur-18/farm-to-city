@@ -107,7 +107,7 @@ dotnet test
 dotnet run --project tools/Tools.Balancer
 ```
 
-Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `dotnet build` and `dotnet test` on every push. The balance set at 200 seeds is a second workflow started by hand, at a sprint's end or when needed (ADR 0307): `gh workflow run balance.yml -f seeds=200` (add `--ref <branch>` for a branch). It is not run on the Mac. Unity builds are made by the owner on a MacBook Air M2 with Xcode 27.1, and tested on an iPhone 13 (ADR 0026).
+Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `dotnet build` and `dotnet test` on every push. The balance set at 200 seeds (about 5 hours) is a second workflow that runs weekly on `main` (Sunday night), and by hand only on a branch that changes a rule or a balancing number (ADR 0307, ADR 0333): `gh workflow run balance.yml -f seeds=200` (add `--ref <branch>` for a branch). It is not run on the Mac. Unity builds are made by the owner on a MacBook Air M2 with Xcode 27.1, and tested on an iPhone 13 (ADR 0026).
 
 ## Key decisions (see `docs/decisions/` for full text)
 
@@ -445,6 +445,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0330 | When a loan's final notice runs out the lender takes what is overdue from your own cash first (a business's loan on your guarantee), then what you bought one piece at a time, only until the debt is covered; it used to take everything, whatever the debt (amends spec 005 §3.9) |
 | 0331 | When that notice runs out and your cash is short, the lender takes your savings deposit, then the cash you could draw from your businesses, before any land, and only what is overdue (money parked there escaped; amends 0330 and 0101 §2) |
 | 0332 | People come asking for work while you are away too, at the same times and at most 3 a job, and never leave until you have had two live days: they came only if the town was open as its clock passed a full hour, so short visits saw nobody (amends 0041 §7, specs 006 and 015) |
+| 0333 | The 200-seed balance run is weekly on `main`; by hand only on a branch that changes a rule or a balancing number, no longer at every sprint's end; a failed weekly run is read and fixed first (amends 0307) |
 
 ## Current status
 
