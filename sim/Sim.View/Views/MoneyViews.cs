@@ -129,7 +129,7 @@ namespace Sim.View.Views
             string held = Held(ctx, p.Id);
             string note = sellable ? s.Get("lands.boughtWhen", "when", ReportSheet.PeriodName(ctx, p.AcquiredAt / sim.Clock.SecondsPerSeason), "held", held) : held;
             bool township = Sim.Core.Town.LandValueRules.On(sim);
-            if (township) note += " · " + s.Get("lands.value", "n", LandValueViews.Mult(ctx, LandValueViews.Average(sim, p.Id)));
+            if (township) note += " · " + LandValueViews.Against(ctx, LandValueViews.Average(sim, p.Id));
             if (p.Listed) note = LandValueViews.ListedNote(ctx, p);
             if (p.Leased) note = LandLeaseViews.Note(ctx, p); // rented to a neighbour (spec 024 §3.6)
             var line = new LineVm(EstateViews.ParcelName(ctx, p.Id), ctx.Fmt.Coins(LandRules.ParcelPrice(sim, p)), "landPrice", tile)

@@ -548,10 +548,12 @@ namespace Sim.View.Views
                 rows.Add(new LineVm(s.Get("away.truck"), string.Join(", ", parts) + (truckGrams.Count > 2 ? s.Get("away.andMore") : ""), "away", (long)AwayRow.Truck) { Icon = "coin" });
             }
             if (held > 0) rows.Add(new LineVm(s.Get("away.held"), ctx.Fmt.Kg(held), "away", (long)AwayRow.Held) { Icon = "person_hand_m" });
+            var unfilled = new List<string>(); // orders nothing was sent for: one line for them all
             foreach (long id in orders)
             {
                 delivered.TryGetValue(id, out long d);
                 bool gone = lapsed.TryGetValue(id, out long left);
+                if (gone && d == 0) { string g = Names.Of(ctx, orderGood[id]).ToLowerInvariant(); if (!unfilled.Contains(g)) unfilled.Add(g); continue; }
                 if (d == 0 && !gone) continue; // still open, nothing done yet: the Orders sheet shows it
                 bool open = false;
                 foreach (SupermarketOrder o in sim.State.Market.SupermarketOrders) open |= o.Id == id && o.Left > 0;
@@ -559,6 +561,8 @@ namespace Sim.View.Views
                     : d > 0 ? s.Get("away.orderPart", "qty", ctx.Fmt.Kg(d), "left", ctx.Fmt.Kg(left)) : s.Get("away.orderLapsed");
                 rows.Add(new LineVm(s.Get("away.supermarketOrder", "good", Names.Of(ctx, orderGood[id])), value, "away", (long)AwayRow.Orders) { Icon = "basket" });
             }
+
+            if (unfilled.Count > 0) rows.Add(new LineVm(s.Get("away.ordersUnfilled"), ProgressSheet.And(ctx, unfilled), "away", (long)AwayRow.Orders) { Icon = "basket" });
 
             // The people rows (US-182) after the money.
             AwayVm people = AwayView.People(ctx, events);

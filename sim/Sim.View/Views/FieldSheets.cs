@@ -50,6 +50,7 @@ namespace Sim.View.Views
             bool hill = tile.Terrain == Terrain.Hill;
             vm.Title = hill ? ctx.Strings.Get("field.titleHill") : ctx.Strings.Get("field.title", "soil", soil);
             vm.Subtitle = ctx.Strings.Get(hill ? "field.hill" : parcel.Protected ? "field.inherited" : "field.bought");
+            vm.Subtitle = PeopleWords.Field(ctx, tileId) + " · " + vm.Subtitle; // the name Orders, the bell and lists use for it
             vm.Lines.Add(new LineVm(ctx.Strings.Get("field.fertility"), ctx.Fmt.Decimal1(tile.Fertility) + " / 100", "fertility", tileId));
             vm.Lines.Add(new LineVm(ctx.Strings.Get("field.moisture"), ctx.Fmt.Integer(tile.Moisture.RoundToLong()) + " / 100", "moisture", tileId));
             vm.Lines.Add(new LineVm(ctx.Strings.Get("field.soilFactor"), ctx.Rating(LandRules.SoilFactor(sim, tile)), "soil", tileId)); // a word, not a factor (spec 008 §10)
@@ -167,7 +168,7 @@ namespace Sim.View.Views
             ParcelDef def = defs.Map.Parcels[parcel.Id];
             long price = LandRules.ParcelPrice(sim, parcel);
             long resale = Money.RoundToCoin(Money.MulRate(price, defs.Land.QuickSaleFactor));
-            var vm = new SheetVm { Icon = "land", Title = ctx.Strings.Get("land.title"), Subtitle = ctx.Strings.Plural("land.acres", def.Tiles.Count) };
+            var vm = new SheetVm { Icon = "land", Title = ctx.Strings.Get(tile.Terrain == Terrain.Hill ? "land.titleHill" : "land.title"), Subtitle = ctx.Strings.Plural("land.acres", def.Tiles.Count) + (tile.Terrain == Terrain.Hill ? " · " + PeopleWords.Mid(ctx.Strings.Get("field.hill")) : "") };
             vm.Lines.Add(new LineVm(ctx.Strings.Get("land.price"), ctx.Fmt.Coins(price), "landPrice", tile.Id));
             LineVm value = LandValueViews.AcreRow(ctx, tile.Id); // from the Township (spec 024 §3.1)
             if (value != null) vm.Lines.Add(value);

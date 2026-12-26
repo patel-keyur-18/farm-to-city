@@ -84,7 +84,9 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             Building b = sim.State.Land.Buildings.Find(x => x.Id == id);
-            return b == null ? ctx.Strings.Get("event.aBuilding") : PeopleWords.Mid(ctx.Strings.Get(sim.Config.Game.Buildings[b.Def].NameKey));
+            if (b == null) return ctx.Strings.Get("event.aBuilding");
+            string name = PeopleWords.Mid(ctx.Strings.Get(sim.Config.Game.Buildings[b.Def].NameKey));
+            return b.TileId >= 0 && Sim.Core.Land.LandRules.Tillable(sim.State.Land.Tiles[b.TileId].Terrain) ? ctx.Strings.Get("event.buildingOn", "building", name, "field", PeopleWords.Field(ctx, b.TileId)) : name; // which of your houses
         }
 
         private static string Family(ViewContext ctx, long id)
@@ -255,6 +257,7 @@ namespace Sim.View.Views
             string name = ev.Id;
             var vm = new SheetVm { Icon = Icon(ctx, p.Def), Title = Title(ctx, p.Def), Subtitle = Tag(ctx, p.Def), Amber = ev.Disaster || ev.Id == EventsDef.FireRepair };
             vm.Lines.Add(new LineVm(s.Get("event." + name + ".about", About(ctx, p, -1)), null, "event", p.Id));
+            if (name == "land_auction") vm.Lines.Add(new LineVm(s.Get("event.land_auction.where"), null) { Action = ActionVm.Open("showAuction", s.Get("action.show"), new SheetRequest("ShowTile", sim.Config.Game.Map.Parcels[(int)p.Target].Tiles[0])) });
             for (int c = 0; c < ev.Choices.Count; c++)
             {
                 int choice = c;

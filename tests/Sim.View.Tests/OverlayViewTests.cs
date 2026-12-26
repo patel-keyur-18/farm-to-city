@@ -121,7 +121,7 @@ namespace Sim.View.Tests
                 land++;
                 Fixed v = LandValueRules.Of(sim, t.Id);
                 Assert.That(lv.Steps[t.Id] == 3 || lv.Steps[t.Id] == 4, Is.EqualTo(v >= edge), "the fourth step is where a pucca house is offered (acre " + t.Id + ")");
-                Assert.That(OverlayView.Card(ctx, OverlayKind.LandValue, t.Id).Value, Is.EqualTo(LandValueViews.Mult(ctx, v)));
+                Assert.That(OverlayView.Card(ctx, OverlayKind.LandValue, t.Id).Value, Is.EqualTo(LandValueViews.Worth(ctx, t.Id, v)));
                 CoverageAt c = OverlayView.Services(sim, t.Id);
                 int count = (SchoolRules.IsOpen(sim) && CoverageRules.Within(sim, t.Id, sim.Config.Game.School.Tile, sim.Config.Game.School.Reach) ? 1 : 0)
                     + (ClinicRules.IsOpen(sim) && CoverageRules.Within(sim, t.Id, ClinicRules.Def(sim).Tile, ClinicRules.Def(sim).Reach) ? 1 : 0)

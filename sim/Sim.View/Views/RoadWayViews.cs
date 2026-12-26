@@ -63,6 +63,7 @@ namespace Sim.View.Views
             for (int i = 0; i < d.Roads.Count; i++)
             {
                 int road = i;
+                if (RoadWayRules.OpenAcres(sim, road) == 0) continue; // a road not laid yet (the estate's, before the Town)
                 RoadWayState w = RoadWayRules.Of(sim, road);
                 string detail = w.Status == WayStatus.Paved ? s.Get("roadway.hallPaved", "acres", ctx.Fmt.Integer(RoadWayRules.OpenAcres(sim, road)), "cost", ctx.Fmt.Coins(RoadWayRules.RenewalCost(sim, road)), "due", Due(ctx, road))
                     : w.Status == WayStatus.Unpaved && road > 0 ? s.Get("roadway.hallUnpaved", "acres", ctx.Fmt.Integer(RoadWayRules.OpenAcres(sim, road)), "cost", ctx.Fmt.Coins(RoadWayRules.Quote(sim, road).Total + RoadWayRules.LaneCost(sim, road)))

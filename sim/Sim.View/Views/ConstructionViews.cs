@@ -41,6 +41,13 @@ namespace Sim.View.Views
 
         // ---- a site ----
 
+        /// <summary>"Waiting for bricks, in about 2 d": the missing good and when the trader's stock should have brought it.</summary>
+        internal static string Waiting(ViewContext ctx, BuildProject p, int missing)
+        {
+            long wait = ConstructionRules.EstimateReady(ctx.Sim, p) - p.Hours * 3600L;
+            return ctx.Strings.Get(wait > 0 ? "build.waitingForIn" : "build.waitingFor", "good", Good(ctx, missing), "time", ctx.Fmt.Duration(wait));
+        }
+
         /// <summary>The lines of a building's site: its status, what it has of each material, its masons and when it is ready.</summary>
         internal static void Site(ViewContext ctx, SheetVm vm, BuildProject p)
         {
@@ -48,7 +55,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             long id = p.Id * 100;
             int missing = ConstructionRules.Missing(sim, p);
-            vm.Lines.Add(new LineVm(s.Get("build.status"), p.Working ? s.Get("build.building") : s.Get("build.waitingFor", "good", Good(ctx, missing)), Why, id + Status));
+            vm.Lines.Add(new LineVm(s.Get("build.status"), p.Working ? s.Get("build.building") : Waiting(ctx, p, missing), Why, id + Status));
             if (p.Working) vm.Lines.Add(new LineVm(s.Get("build.materials"), s.Get("build.allIn"), Why, id + Bricks));
             else
                 for (int g = 0; g < ConstructionRules.Goods; g++)

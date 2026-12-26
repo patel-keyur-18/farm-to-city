@@ -22,13 +22,22 @@ namespace Sim.View.Views
             return w is Hand h ? PeopleWords.Name(ctx, h.Name) : w is Worker k ? PeopleWords.Name(ctx, k.Name) : ctx.Strings.Get("away.formerWorker");
         }
 
+        /// <summary>The worker with their work, for the bell and a card's title: "Kamala (dairyman)", "Ravi (farm hand)".</summary>
+        private static string Who(ViewContext ctx, HrEvent e)
+        {
+            IStaff w = WorkRules.Find(ctx.Sim, e.Place, e.WorkerId);
+            if (w is Hand h) return ctx.Strings.Get("business.workerCitizen", "name", PeopleWords.Name(ctx, h.Name), "role", ctx.Strings.Get("hr.hand"));
+            Business b = w is Worker ? ctx.Sim.State.Businesses?.Find(e.Place) : null;
+            return b == null ? Name(ctx, e) : ctx.Strings.Get("business.workerCitizen", "name", Name(ctx, e), "role", ctx.Strings.Get("business.role." + BusinessRules.TypeOf(ctx.Sim, b).Worker));
+        }
+
         public static string Title(ViewContext ctx, HrEvent e)
         {
             string key = "hr." + e.Kind + ".title";
-            if (e.Kind == HrEventKind.Accident) return ctx.Strings.Get(e.Severe ? "hr.Accident.titleSevere" : key, "name", Name(ctx, e));
+            if (e.Kind == HrEventKind.Accident) return ctx.Strings.Get(e.Severe ? "hr.Accident.titleSevere" : key, "name", Who(ctx, e));
             if (e.Kind == HrEventKind.Conflict) return ctx.Strings.Get(key, "name", Name(ctx, e), "other", OtherName(ctx, e));
             if (e.Kind == HrEventKind.Association) return ctx.Strings.Get(key);
-            if (e.Kind != HrEventKind.BadBatch) return ctx.Strings.Get(key, "name", Name(ctx, e));
+            if (e.Kind != HrEventKind.BadBatch) return ctx.Strings.Get(key, "name", Who(ctx, e));
             return ctx.Strings.Get(key, "business", BusinessWords.InSentence(ctx, BusinessRules.TypeOf(ctx.Sim, ctx.Sim.State.Businesses.Find(e.Place))));
         }
 

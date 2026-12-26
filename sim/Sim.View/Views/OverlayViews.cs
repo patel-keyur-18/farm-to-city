@@ -335,14 +335,14 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             Tile t = sim.State.Land.Tiles[tile];
             string key = Key(kind);
-            var card = new OverlayCardVm { Tile = tile, Title = s.Get("overlay." + key + ".card", "n", ctx.Fmt.Integer(tile)), OpenLabel = s.Get("overlay.open"), Line = s.Get("overlay." + key + ".none") };
+            var card = new OverlayCardVm { Tile = tile, Title = s.Get("overlay." + key + ".card", "where", LandRules.Tillable(t.Terrain) && sim.State.Land.Parcels[t.ParcelId].Owned ? PeopleWords.Field(ctx, tile) : s.Get("overlay.thisAcre")), OpenLabel = s.Get("overlay.open"), Line = s.Get("overlay." + key + ".none") };
             switch (kind)
             {
                 case OverlayKind.Crime:
                     if (!TownLifeRules.Known(sim)) { card.Value = s.Get("overlay.crime.value"); break; }
                     if (!IsLand(sim, t)) break;
                     Fixed here = TownLifeRules.CrimeAtTile(sim, tile), town = TownLifeRules.State(sim).Crime;
-                    card.Value = ctx.Fmt.Integer(here.RoundToLong());
+                    card.Value = ctx.Fmt.Integer(here.RoundToLong()) + " · " + s.Get(here < Fixed.FromInt(35) ? "overlay.crime.low" : here < Fixed.FromInt(50) ? "overlay.crime.mid" : "overlay.crime.high");
                     card.Line = s.Get(here >= town ? "overlay.crime.line" : StationRules.IsOpen(sim, StationRules.Police) ? "overlay.crime.linePolice" : "overlay.crime.lineWatched", "town", ctx.Fmt.Integer(town.RoundToLong()), "less", ctx.Fmt.Integer((town - here).RoundToLong()));
                     card.WhyKey = "lifeCrimeAcre"; card.WhyId = tile;
                     break;
@@ -355,7 +355,7 @@ namespace Sim.View.Views
                 case OverlayKind.LandValue:
                     if (!IsLand(sim, t)) break;
                     Fixed lv = LandValueRules.Of(sim, tile), edge = sim.Config.Game.Township.Upgrade.PuccaMinLandValue;
-                    card.Value = LandValueViews.Mult(ctx, lv);
+                    card.Value = LandValueViews.Worth(ctx, tile, lv);
                     card.Line = s.Get(lv >= edge ? "overlay.landValue.lineHigh" : "overlay.landValue.lineLow", "edge", ctx.Fmt.Decimal2(edge));
                     card.WhyKey = "landValue"; card.WhyId = tile;
                     break;

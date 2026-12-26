@@ -179,7 +179,7 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             string name = PeopleWords.Name(ctx, h.Name);
             CardVm card = HrEventSheet.Card(ctx, e.Id);
-            Assert.That(card.Title, Is.EqualTo(name + " asks for a raise"));
+            Assert.That(card.Title, Is.EqualTo(name + " (farm hand) asks for a raise"));
             Assert.That(card.Text, Does.StartWith(name + " asks for " + ctx.Fmt.Coins(e.Amount) + " a season; you pay " + ctx.Fmt.Coins(h.Wage) + ". Their skill has grown"));
             Assert.That(card.Text, Does.EndWith("Saying yes costs " + ctx.Fmt.Coins(HrRules.CostNow(sim, e)) + " now, from your cash."));
             Assert.That(card.Buttons.Select(b => b.Label), Is.EqualTo(new[] { "Pay " + ctx.Fmt.Coins(e.Amount) + " from now", "Not now" }));

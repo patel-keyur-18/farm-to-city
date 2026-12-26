@@ -109,7 +109,7 @@ namespace Sim.View.Tests
             Assert.That(vm.Steps[land.Id], Is.EqualTo(3), "50 to 64 is the fourth step");
             Assert.That(vm.Labels.Count, Is.EqualTo(5));
             OverlayCardVm card = OverlayView.Card(ctx, OverlayKind.Crime, land.Id);
-            Assert.That(card.Value, Is.EqualTo(ctx.Fmt.Integer(TownLifeRules.CrimeAtTile(sim, land.Id).RoundToLong())), "the card is the sim's number");
+            Assert.That(card.Value, Does.StartWith(ctx.Fmt.Integer(TownLifeRules.CrimeAtTile(sim, land.Id).RoundToLong()) + " · "), "the card is the sim's number and what it means");
             Assert.That(card.WhyKey, Is.EqualTo("lifeCrimeAcre"));
             Assert.That(WhyView.Build(ctx, card.WhyKey, card.WhyId).Rows.Count, Is.GreaterThanOrEqualTo(4));
         }
@@ -132,7 +132,7 @@ namespace Sim.View.Tests
 
             // The choice sheet: one Promise button for each of 1, 2 and 4 closes.
             SheetVm promise = TownLifeSheet.Promise(ctx, p.Id);
-            var buttons = promise.Lines.Where(l => l.Action != null).Select(l => l.Action).ToList();
+            var buttons = promise.Lines.Where(l => l.Action != null && l.Action.Id != "answerPlot").Select(l => l.Action).ToList();
             Assert.That(buttons.Count, Is.EqualTo(3));
             Assert.That(ConfirmCards.For(ctx, buttons[0].Create(ctx.Now)), Is.Null, "a promise has no card: nothing is spent");
 

@@ -184,7 +184,7 @@ namespace Sim.View.Tests
             sim.State.Orchards.Orchards.RemoveAll(o => o.TileId == hill.Id);
             SheetVm vm = FieldSheets.ForTile(ViewKit2.Context(sim), hill.Id);
             Assert.That(vm.Title, Is.EqualTo("Hill field"));
-            Assert.That(vm.Subtitle, Does.StartWith("Only crops and orchards"));
+            Assert.That(vm.Subtitle, Does.Contain("Only crops and orchards"));
             Assert.That(vm.Lines.Any(l => l.Action != null && (l.Action.Id == "lease" || l.Action.Id == "use" || l.Label == "Family house")), Is.False);
             Assert.That(vm.Actions.Any(a => a.Id == "sow"), Is.True);
         }
@@ -300,6 +300,89 @@ namespace Sim.View.Tests
             Applicant a = Situations.ManagerApplicant(sim);
             SheetVm vm = HiringBoard.Build(ViewKit2.Context(sim), board.Id, board.Arg);
             Assert.That(vm.Lines.Single(l => l.Action != null && l.Action.Id == "offer:" + a.Id).Action.Opens.Value.Arg, Is.EqualTo(board.Arg));
+        }
+
+        // B31: a petition's page names what would answer it, its price, and leads to its plot.
+        [Test]
+        public void B31_PetitionAnswers()
+        {
+            Simulation sim = Situations.Township();
+            ViewContext ctx = ViewKit2.Context(sim);
+            foreach (int topic in new[] { PetitionDef.Clinic, PetitionDef.School, PetitionDef.Hall, PetitionDef.Watchman, PetitionDef.Playground, PetitionDef.Water })
+            {
+                LineVm answer = TownLifeSheet.Answer(ctx, topic);
+                Assert.That(answer.Action.Opens.Value.Kind, Is.EqualTo("Tile"), topic.ToString());
+                Assert.That(answer.Note, Does.Contain("coins from the town's money").Or.EqualTo("It stands already"));
+            }
+            Assert.That(TownLifeSheet.Answer(ctx, PetitionDef.Rent), Is.Null);
+        }
+
+        // B32: an empty field's page carries the name the lists use for it.
+        [Test]
+        public void B32_FieldNamedOnItsPage()
+        {
+            Simulation sim = Situations.Township();
+            ViewContext ctx = ViewKit2.Context(sim);
+            Tile t = sim.State.Land.Tiles.First(x => x.Terrain == Terrain.Farm && sim.State.Land.Parcels[x.ParcelId].Owned && FieldSheets.ForTile(ctx, x.Id).Title.EndsWith(" field"));
+            Assert.That(FieldSheets.ForTile(ctx, t.Id).Subtitle, Does.StartWith(PeopleWords.Field(ctx, t.Id) + " · "));
+        }
+
+        // B33: a lease to answer is the first thing on the family's page, and the green choice is the one that will happen.
+        [Test]
+        public void B33_LeaseFirst()
+        {
+            foreach (Simulation sim in Situations.All())
+            {
+                if (sim.State.Citizens == null) continue;
+                Household x = sim.State.Citizens.Households.Find(h => h.Members.Count > 0 && LeaseRules.Applies(sim, h) && LeaseRules.InLastSeason(sim, h) && LeaseRules.Options(sim, h).CardDue && h.Renewal == LeaseChoice.None);
+                if (x == null) continue;
+                SheetVm vm = HouseholdSheet.Build(ViewKit2.Context(sim), x.Id);
+                Assert.That(vm.Lines[0].Label, Is.EqualTo("The lease ends this season"));
+                var choices = vm.Lines.Where(l => l.Label == null && l.Action != null).Select(l => l.Action).ToList();
+                Assert.That(choices.Count(a => a.Kind == ActionKind.Primary), Is.EqualTo(1));
+                ActionVm other = choices.First(a => a.Kind != ActionKind.Primary && a.Enabled);
+                Situations.Ok(sim, other.Create(sim.State.Clock.SimTime));
+                vm = HouseholdSheet.Build(ViewKit2.Context(sim), x.Id);
+                Assert.That(vm.Lines.Single(l => l.Label == null && l.Action != null && l.Action.Kind == ActionKind.Primary).Action.Id, Is.EqualTo(other.Id));
+                return;
+            }
+            Assert.Ignore("no lease is due in any situation");
+        }
+
+        // B34: no two families of yours read the same.
+        [Test]
+        public void B34_FamiliesToldApart()
+        {
+            Simulation sim = Situations.TownshipBuilt();
+            var hs = sim.State.Citizens.Households.Where(h => h.Members.Count > 1).ToList();
+            Assert.That(hs.Count, Is.GreaterThan(1));
+            sim.State.Citizens.Citizen(hs[1].Members[0]).Name = sim.State.Citizens.Citizen(hs[0].Members[0]).Name;
+            ViewContext ctx = ViewKit2.Context(sim);
+            if (sim.State.Land.Buildings.Find(b => b.Id == hs[0].HomeId).TileId == sim.State.Land.Buildings.Find(b => b.Id == hs[1].HomeId).TileId) Assert.Ignore("both on one acre");
+            Assert.That(TownWords.Household(ctx, hs[0]), Is.Not.EqualTo(TownWords.Household(ctx, hs[1])));
+        }
+
+        // B49: a panel that never pays for itself says so before you buy it.
+        [Test]
+        public void B49_SolarNeverPays()
+        {
+            Simulation sim = Situations.Irrigated();
+            for (int i = 0; i < 2 && !Sim.Core.Town.TownshipRules.Reached(sim); i++) sim.Execute(new DebugNextEra());
+            Situations.SetCash(sim, 5_000_000_00);
+            ConfirmCardVm card = ConfirmCards.For(ViewKit2.Context(sim), new FitSolarPanel(sim.State.Clock.SimTime, 1));
+            Assert.That(card, Is.Not.Null);
+            bool never = IrrigationRules.PaybackSeasons(sim, 1) > IrrigationRules.LifeSeasons(sim, 1);
+            Assert.That(card.Warning != null && card.Warning.Contains("never pays for itself"), Is.EqualTo(never));
+        }
+
+        // B50: becoming a Township lists what arrives with it.
+        [Test]
+        public void B50_WhatTheTownshipBrings()
+        {
+            Simulation sim = ViewKit.NewGame(options: new SimOptions { DevCommandsEnabled = true });
+            for (int i = 0; i < 2; i++) Situations.Ok(sim, new DebugNextEra()); // a Village: the page lists what the Township brings
+            string text = string.Join(" | ", ProgressSheet.Build(ViewKit2.Context(sim)).Lines.Select(l => l.Label));
+            foreach (string s in new[] { "Festivals", "Petitions", "events", "Insurance", "Managers, investors", "Town works", "Builders", "hills" }) Assert.That(text, Does.Contain(s));
         }
 
         // A20: a utility's page speaks of the Utilities service.

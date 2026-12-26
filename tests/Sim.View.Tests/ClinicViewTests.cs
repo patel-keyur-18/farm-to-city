@@ -111,7 +111,7 @@ namespace Sim.View.Tests
             SheetVm waiting = Plot(sim, "clinic_plot");
             Assert.That(waiting.Title, Is.EqualTo("The village clinic"));
             Assert.That(waiting.Lines.Select(l => l.Value), Does.Contain("Waiting for their house"));
-            Assert.That(waiting.Lines.Where(l => l.Label == "Sick days").Single().Value, Is.EqualTo("—"));
+            Assert.That(waiting.Lines.Where(l => l.Label == "Sick days").Single().Value, Is.EqualTo("50% fewer"), "what it would do once a doctor is in post (finding B39)");
             AssertWhys(sim, waiting);
 
             Ok(sim, new BuildDoctorQuarters(sim.State.Clock.SimTime));
@@ -127,7 +127,7 @@ namespace Sim.View.Tests
             Assert.That(open.Lines.Single(l => l.Label == "Sick days").Value, Is.EqualTo("50% fewer"));
             Assert.That(open.Lines.Single(l => l.Label == "Elders' chance of passing away a season").Value, Is.EqualTo("25% less"));
             Assert.That(open.Lines.Single(l => l.Label == "Health care need").Value, Is.EqualTo("100% met"));
-            Assert.That(open.Lines.Any(l => l.Label == "Sick days avoided"), Is.True);
+            Assert.That(open.Lines.Any(l => l.Label == "Sick days avoided" || l.Label == "Nobody has needed it yet this season."), Is.True);
             AssertWhys(sim, open);
             SheetVm quarters = Plot(sim, "quarters_plot");
             Assert.That(quarters.Title, Is.EqualTo("The doctor's quarters"));
@@ -160,7 +160,7 @@ namespace Sim.View.Tests
             ClinicRules.State(sim).Doctor = DoctorStatus.Left; // as if he had left
             SheetVm left = Plot(sim, "clinic_plot");
             Assert.That(left.Subtitle, Is.EqualTo("The clinic covers nobody until a new doctor comes."));
-            Assert.That(left.Lines.Single(l => l.Label == "Sick days").Value, Is.EqualTo("—"));
+            Assert.That(left.Lines.Single(l => l.Label == "Sick days").Value, Is.EqualTo("50% fewer"));
             AssertWhys(sim, left);
         }
 

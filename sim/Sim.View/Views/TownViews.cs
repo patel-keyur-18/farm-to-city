@@ -22,7 +22,21 @@ namespace Sim.View.Views
         public static string Household(ViewContext ctx, Household x)
         {
             Citizen head = ctx.Sim.State.Citizens.Citizen(x.Members[0]);
-            return x.Members.Count == 1 ? Name(ctx, head) : ctx.Strings.Get("town.family", "name", Name(ctx, head));
+            string name = x.Members.Count == 1 ? Name(ctx, head) : ctx.Strings.Get("town.family", "name", Name(ctx, head));
+            // Two families whose heads share a name are told apart by where they live.
+            foreach (Household y in ctx.Sim.State.Citizens.Households)
+                if (y != x && y.Members.Count > 0 && y.Members.Count > 1 == x.Members.Count > 1 && ctx.Sim.State.Citizens.Citizen(y.Members[0]).Name == head.Name && Home(ctx, x) is string at)
+                    return ctx.Strings.Get("town.familyAt", "family", name, "home", at);
+            return name;
+        }
+
+        /// <summary>The field a household's home stands on ("Field 13"), or null off your land.</summary>
+        private static string Home(ViewContext ctx, Household x)
+        {
+            Sim.Core.Land.Building b = ctx.Sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+            if (b == null || b.TileId < 0) return null;
+            Sim.Core.Land.Tile t = ctx.Sim.State.Land.Tiles[b.TileId];
+            return Sim.Core.Land.LandRules.Tillable(t.Terrain) && ctx.Sim.State.Land.Parcels[t.ParcelId].Owned ? PeopleWords.Field(ctx, b.TileId) : null;
         }
 
         /// <summary>Who a home's people are, for a *Lives in* row: "alone" for one person, else the household's name.</summary>
@@ -404,6 +418,8 @@ namespace Sim.View.Views
                 Icon = TownWords.Portrait(ctx, sim.State.Citizens.Citizen(x.Members[0])), Title = TownWords.Household(ctx, x),
                 Subtitle = s.Get("household.subtitle", "home", FlatViews.Where(ctx, x), "people", s.Plural("town.people", x.Members.Count)),
             };
+            bool answerFirst = Sim.Core.People.LeaseRules.Applies(sim, x) && Sim.Core.People.LeaseRules.InLastSeason(sim, x) && Sim.Core.People.LeaseRules.Options(sim, x).CardDue;
+            if (answerFirst) { vm.Lines.Add(LineVm.Header(s.Get("household.leaseHeader"))); LeaseViews.SheetRows(ctx, x, vm.Lines); } // a lease to answer comes first: the bell brought you here for it
             if (x.Members.Count > 1) vm.Lines.Add(new LineVm(null, null) { Tree = Tree(ctx, x) });
 
             vm.Lines.Add(LineVm.Header(s.Get("household.members")));
@@ -423,7 +439,7 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("household.budget"), s.Get("household.budgetValue", "pct", ctx.Fmt.Percent(Share(x.Food, x.Income))), "household.budget", x.Id) { Pie = Pie(ctx, x) });
             vm.Lines.Add(new LineVm(s.Get("household.savings"), ctx.Fmt.Coins(x.Savings), "household.savings", x.Id));
             vm.Lines.Add(new LineVm(s.Get("household.rent"), RentText(ctx, x), "household.rent", x.Id));
-            LeaseViews.SheetRows(ctx, x, vm.Lines); // the lease: when it ends and, in its last season, your answer (US-240)
+            if (!answerFirst) LeaseViews.SheetRows(ctx, x, vm.Lines); // the lease: when it ends and, in its last season, your answer (US-240)
 
             vm.Lines.Add(LineVm.Header(s.Get("household.needs")));
             vm.Lines.Add(new LineVm(s.Get("household.happiness"), ctx.Fmt.Integer(x.Happiness.RoundToLong()), "household.happiness", x.Id) { Icon = "happiness" });

@@ -116,7 +116,7 @@ namespace Sim.View.Tests
             Simulation sim = Start();
             SheetVm hall = FieldSheets.ForTile(ViewKit2.Context(sim), HallTile(sim));
             var rows = hall.Lines.Where(l => l.Action != null && l.Action.Id.StartsWith("road:")).ToList();
-            Assert.That(rows.Select(r => r.Label), Is.EqualTo(new[] { "Main road", "Village lane", "Farm road", "West road", "East road", "Estate road" }));
+            Assert.That(rows.Select(r => r.Label), Is.EqualTo(new[] { "Main road", "Village lane", "Farm road", "West road", "East road" }));
             Assert.That(rows.All(r => r.Action.Opens != null && r.Action.Label == "Open"), Is.True);
         }
 

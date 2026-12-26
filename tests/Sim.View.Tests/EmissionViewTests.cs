@@ -55,7 +55,7 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             int plant = Plant(sim).TileId;
             OverlayCardVm card = OverlayView.Card(ctx, OverlayKind.Pollution, plant);
-            Assert.That(card.Title, Is.EqualTo("Pollution at acre " + plant));
+            Assert.That(card.Title, Is.EqualTo("Pollution at this acre"));
             Assert.That(card.Value, Is.EqualTo("Heavy"));
             Assert.That(card.Rows.Select(r => r.Key), Is.EqualTo(new[] { "Food processing plant · smoke", "Food processing plant · noise" }));
             Assert.That(card.Rows[0].Value, Is.EqualTo("−6.0 land value, −4.0 health"));

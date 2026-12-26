@@ -31,7 +31,7 @@ namespace Sim.View.Tests
             Simulation sim = ViewKit.NewGame();
             SheetVm sheet = FieldSheets.ForTile(ViewKit2.Context(sim), 86);
             Assert.That(sheet.Title, Is.EqualTo("Loam field"));
-            Assert.That(sheet.Subtitle, Is.EqualTo("Your family's land"));
+            Assert.That(sheet.Subtitle, Does.EndWith("Your family's land"));
             Assert.That(sheet.Lines.Select(l => l.Label), Does.Contain("Fertility").And.Contain("Moisture").And.Contain("Soil for crops").And.Contain("Irrigation"));
             Assert.That(sheet.Lines.Single(l => l.Label == "Irrigation").Value, Is.EqualTo("The well, by bucket"), "the well acre (spec 013 §7)");
             Assert.That(sheet.Lines.Single(l => l.Label == "Soil for crops").Value, Is.AnyOf("Good", "Fair", "Poor"), "a word, not a factor");
@@ -125,7 +125,7 @@ namespace Sim.View.Tests
             Assert.That(((BuyParcel)buy).ParcelId, Is.EqualTo("w1"));
             Assert.That(rich.Execute(buy).Accepted, Is.True);
             SheetVm bought = FieldSheets.ForTile(ViewKit2.Context(rich), 82);
-            Assert.That(bought.Subtitle, Is.EqualTo("Land you bought"));
+            Assert.That(bought.Subtitle, Does.EndWith("Land you bought"));
             Assert.That(bought.Actions.Any(a => a.Id == "sellParcel"), Is.False, "selling lives in Menu → Your land (ADR 0101 §13)");
         }
 

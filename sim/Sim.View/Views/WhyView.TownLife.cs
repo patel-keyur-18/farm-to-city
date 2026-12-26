@@ -89,6 +89,7 @@ namespace Sim.View.Views
             TownLifeDef d = TownLifeRules.Def(ctx.Sim);
             TownLifeState st = TownLifeRules.State(ctx.Sim);
             WhyVm vm = New(ctx, "why.life.score.title", Num(ctx, st.Reputation[i]), "name", ctx.Strings.Get("life.score." + i));
+            vm.Kicker = ctx.Strings.Get("why.life.read"); // its figures are the last close's, not this minute's
             Fixed parts = Fixed.Zero;
             for (int k = 0; k < TownLifeDef.PartsEach; k++)
             {

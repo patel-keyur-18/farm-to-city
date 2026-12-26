@@ -45,7 +45,7 @@ namespace Sim.View.Tests
             ulong hash = sim.State.ComputeHash();
             SheetVm vm = Hall(sim);
             LineVm[] rows = vm.Lines.Where(l => l.WhyKey == "road").ToArray();
-            Assert.That(rows.Select(r => r.Label), Is.EqualTo(new[] { "Paved link road", "Households of yours", "The community share, a gift to the village", "The district builds it in", "The trader pays at your farm gate" }));
+            Assert.That(rows.Select(r => r.Label), Is.EqualTo(new[] { "The main road, paved as the link road", "Households of yours", "The community share, a gift to the village", "The district builds it in", "The trader pays at your farm gate" }));
             Assert.That(vm.Subtitle, Does.Contain("district builds roads"), "a village now, not a hamlet");
             Assert.That(rows[0].Value, Is.EqualTo("Not yet"));
             Assert.That(rows[1].Value, Is.EqualTo("3 of 10"));
