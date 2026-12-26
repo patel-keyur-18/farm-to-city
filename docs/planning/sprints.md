@@ -1748,7 +1748,8 @@ Asked for by the owner on 2026-12-25: as a player, they find the Township confus
 - [x] **The owner's review** of the findings.
 - [x] **Part 2, fix (2026-12-26, 106 findings with F1 to F6):** every finding at its cause, tests first, seen right in the Editor again; rule and screen-design changes to the owner first, one at a time.
 - [x] The Release-only compile and the independent review (no blocker, all fixed; ADR 0331).
-- [x] `balance.yml` at 200 seeds on the final code (run 51927460992, all four parts pass), the pull request.
+- [x] `balance.yml` at 200 seeds on the final code (run 51927460992, all four parts pass), the pull request (#68).
+- [x] Added to it (owner, 2026-12-26): people come asking for work while the player is away (ADR 0332), the balance run weekly (ADR 0333).
 
 ## Sprint 52 · Phase 4 · Town & City (4B: picture compression, then the plan)
 
