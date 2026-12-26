@@ -315,7 +315,7 @@ namespace Sim.View.Views
             SeasonReport start = StatementSheet.Find(sim, winter - 4);
             long worth = end.NetWorth.Total;
             vm.Lines.Add(new LineVm(s.Get("year.netWorth"), StatementSheet.Amount(ctx, worth), StatementSheet.YearWhy, StatementSheet.WhyId(winter, NetWorth))
-                { Icon = "coin", Note = start == null ? s.Get("year.firstYear") : s.Get("year.netWorthChange", "start", ctx.Fmt.Coins(start.NetWorth.Total), "change", MoneySheet.Signed(ctx, AlmanacSheet.Whole(worth) - AlmanacSheet.Whole(start.NetWorth.Total))) });
+                { Icon = "coin", Note = start == null ? s.Get("year.firstYear") : s.Get("year.netWorthChange", "start", ctx.Fmt.Coins(start.NetWorth.Total), "change", MoneySheet.Signed(ctx, Sim.View.Text.Formatter.Whole(worth) - Sim.View.Text.Formatter.Whole(start.NetWorth.Total))) });
 
             SeasonReport best = year[0], worst = year[0];
             foreach (SeasonReport r in year)

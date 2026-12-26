@@ -438,6 +438,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0323 | A business's first page opens on three figures that add up: earned this season, the season's pay (and pitch rent) paid ahead, profit so far; one line says what is still to cover, the days left and how last season ended; below zero is plain, red only when it loses money before its pay (amends spec 016 §7) |
 | 0324 | A shop's settings open on the day's choices (hours, price, quality, kg a day), every choice a button with the one in use green; then marketing, the manager and benefits; cash, worth, selling, moving and closing last; a manager's section first once he runs it; other businesses keep their page (amends spec 017 §7) |
 | 0325 | The Almanac's net worth and its change are *Your year*'s to the coin, then what prices did: how much it had to go up to keep pace, and whether it buys more or less than a year ago; no save change (amends spec 029 §3.4) |
+| 0326 | The Businesses page has one row a business: *Profit this season* (those that need you first, what a profit below zero means, *See*) and *Cash* (*Take out*, back to the same row), a third page for the general manager from the Town; today's supply only on each business's *Supply* page (amends spec 030 §3.3, §7.2) |
 
 ## Current status
 

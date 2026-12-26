@@ -567,7 +567,7 @@ namespace Game.Presentation
                 case ShopPlaceSheet.Kind: _sheet.Show(ShopPlaceSheet.Build(_ctx, (int)r.Id, r.Arg), refreshOnly); break; // a pitch in the square or your acre (spec 017 §3.4)
                 case "ShedPlacement": if (!refreshOnly) StartPlacing(PlaceKind.Shed); break;
                 case "Businesses": _sheet.Show(BusinessesSheet.Build(_ctx), refreshOnly); break;
-                case BusinessHub.Kind: _sheet.Show(BusinessHub.Build(_ctx), refreshOnly); break;
+                case BusinessHub.Kind: _sheet.Show(BusinessHub.Build(_ctx, r.Arg), refreshOnly); break;
                 case SupplySheet.CapKind: _sheet.Show(SupplySheet.Cap(_ctx, r.Id, r.Arg), refreshOnly); break;
                 case DairyFarmSheets.AddKind: _sheet.Show(DairyFarmSheets.AddShed(_ctx, r.Id), refreshOnly); break; // a shed to add to the dairy farm (Preview 47)
                 case PlantSheets.LineKind: _sheet.Show(PlantSheets.Line(_ctx, r.Id, r.Arg), refreshOnly); break; // a line of the food plant (spec 042, Preview 37)

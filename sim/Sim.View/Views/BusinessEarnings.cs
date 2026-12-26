@@ -8,6 +8,9 @@ using Sim.View.Text;
 
 namespace Sim.View.Views
 {
+    /// <summary>How a business stands this season: nobody works it, it loses money before its pay, its pay is still to cover (or was not by the last day), covered, you run it yourself, or there is no pay to cover.</summary>
+    public enum Standing { None, Nobody, Losing, LastDay, ToCover, Covered, You }
+
     /// <summary>
     /// The top of a business's first page (Preview 64, ADR 0323): what it earned this season after its daily costs, the season's pay and pitch rent that went out ahead, and
     /// what is left, its profit so far on the Books; then one line saying how it stands.
@@ -22,6 +25,17 @@ namespace Sim.View.Views
             profit = Formatter.WholeCoins(BusinessBooks.NetProfit(r));
             ahead = Formatter.WholeCoins(r.Balance(Account.HiredLabour) + r.Balance(Account.Rent));
             earned = profit + ahead;
+        }
+
+        /// <summary>The one rule for the page's line and the hub's rows (ADR 0323).</summary>
+        internal static Standing StandingOf(ViewContext ctx, bool nobody, bool you, long earned, long ahead, long profit)
+        {
+            if (nobody) return Standing.Nobody;
+            int day = Calendar.From(ctx.Now, ctx.Sim.Clock).DayOfSeason;
+            if (earned < 0 && day > 1) return Standing.Losing; // past the first day: a morning's costs come before its sales
+            if (profit < 0 && ahead > 0) return ctx.Sim.Clock.DaysPerSeason - day <= 0 ? Standing.LastDay : Standing.ToCover;
+            if (profit >= 0 && ahead > 0) return Standing.Covered;
+            return you ? Standing.You : Standing.None;
         }
 
         /// <summary>What today's work brought in, less its costs, without the pay and rent paid for the whole season.</summary>
@@ -73,21 +87,21 @@ namespace Sim.View.Views
             tone = Tone.Plain;
             string what = s.Get(rent ? pay ? "earn.what.both" : "earn.what.rent" : "earn.what.pay");
             int day = Calendar.From(ctx.Now, sim.Clock).DayOfSeason, left = sim.Clock.DaysPerSeason - day;
+            Standing how = StandingOf(ctx, false, b.Worker == WorkerKind.Founder, earned, ahead, profit);
             long today = Today(sim, b);
             bool nobody = !t.Headless && b.Worker == WorkerKind.None;
             if (nobody) { parts.Add(s.Get("earn.nobody")); tone = Tone.Warn; }
             if (today != 0) parts.Add(s.Get(today > 0 ? "earn.today" : "earn.todayLost", "amount", ctx.Fmt.Integer(System.Math.Abs(today))));
-            bool losing = earned < 0 && day > 1; // past the first day: a morning's costs come before its sales
-            if (losing && !nobody) { parts.Add(ahead > 0 ? s.Get("earn.losing", "what", what) : s.Get("earn.losingOnly")); tone = Tone.Warn; }
-            else if (profit < 0 && ahead > 0 && !nobody)
+            if (how == Standing.Losing && !nobody) { parts.Add(ahead > 0 ? s.Get("earn.losing", "what", what) : s.Get("earn.losingOnly")); tone = Tone.Warn; }
+            else if ((how == Standing.ToCover || how == Standing.LastDay) && !nobody)
             {
                 string more = ctx.Fmt.Integer(-profit);
                 if (day <= 1 && earned == 0) parts.Add(s.Get("earn.new", "what", what));
-                else if (left <= 0) { parts.Add(s.Get("earn.toCoverLast", "what", what, "more", more)); tone = Tone.Warn; }
+                else if (how == Standing.LastDay) { parts.Add(s.Get("earn.toCoverLast", "what", what, "more", more)); tone = Tone.Warn; }
                 else parts.Add(s.Plural("earn.toCover", left, "what", what, "more", more));
             }
-            else if (profit >= 0 && ahead > 0) { parts.Add(s.Get("earn.covered", "what", what)); if (profit > 0) tone = Tone.Good; }
-            else if (b.Worker == WorkerKind.Founder) { parts.Add(s.Get("earn.you")); if (profit > 0) tone = Tone.Good; }
+            else if (how == Standing.Covered) { parts.Add(s.Get("earn.covered", "what", what)); if (profit > 0) tone = Tone.Good; }
+            else if (how == Standing.You) { parts.Add(s.Get("earn.you")); if (profit > 0) tone = Tone.Good; }
             if (b.Reports.Count > 0) parts.Add(s.Get("earn.last", "amount", Signed(ctx, Formatter.WholeCoins(BusinessBooks.NetProfit(b.Reports[b.Reports.Count - 1])))));
             else if (b.Plan != null && b.Plan.Profit != 0) parts.Add(s.Get("earn.plan", "amount", Signed(ctx, Formatter.WholeCoins(b.Plan.Profit))));
             return string.Join(" ", parts);

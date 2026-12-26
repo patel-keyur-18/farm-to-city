@@ -48,7 +48,7 @@ namespace Sim.View.Tests
             if (sim.State.Businesses != null)
             {
                 yield return Named("businesses", BusinessesSheet.Build(ctx));
-                yield return Named("business hub", BusinessHub.Build(ctx)); // spec 030 §3.3 (AC-17)
+                foreach (string tab in new[] { BusinessHub.ProfitTab, BusinessHub.CashTab, BusinessHub.GroupTab }) yield return Named("business hub " + tab, BusinessHub.Build(ctx, tab)); // spec 030 §3.3 (AC-17)
                 for (int i = 0; i < sim.Config.Game.Businesses.Types.Count; i++)
                 {
                     yield return Named("research " + i, BusinessResearchSheet.Build(ctx, i));

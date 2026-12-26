@@ -82,7 +82,7 @@ namespace Sim.View.Views
             if (!e.HadBefore) return p;
             Fixed then = Hub.IndexAtClose(sim, winter - 4), now = Hub.IndexAtClose(sim, winter);
             p.Rise = now / then - Fixed.One;
-            p.Need = p.Before <= 0 ? 0 : Whole(Hub.InTodaysCoins(p.Before, then, now) - p.Before); // a debt has no pace to keep
+            p.Need = p.Before <= 0 ? 0 : Formatter.Whole(Hub.InTodaysCoins(p.Before, then, now) - p.Before); // a debt has no pace to keep
             return p;
         }
 
@@ -90,11 +90,8 @@ namespace Sim.View.Views
         private static long AtClose(Simulation sim, long period, long firstYearCoins)
         {
             SeasonReport r = StatementSheet.Find(sim, period);
-            return Whole(r != null ? r.NetWorth.Total : Hub.InTodaysCoins(firstYearCoins, sim.Config.Game.Market.Economy.StartIndex, Hub.IndexAtClose(sim, period)));
+            return Formatter.Whole(r != null ? r.NetWorth.Total : Hub.InTodaysCoins(firstYearCoins, sim.Config.Game.Market.Economy.StartIndex, Hub.IndexAtClose(sim, period)));
         }
-
-        /// <summary>To the coin shown, so the figures on a card add up.</summary>
-        internal static long Whole(long money) { return Formatter.WholeCoins(money) * Money.Coin; }
 
         /// <summary>Net worth and its change, the same as <i>Your year</i>, then whether it kept pace with prices (Preview 66 A).</summary>
         private static LineVm WorthLine(ViewContext ctx, AlmanacEntry e)

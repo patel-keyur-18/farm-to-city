@@ -75,25 +75,6 @@ namespace Sim.View.Views
             return vm;
         }
 
-        /// <summary>A business's whole day on the hub: each good it took, from you and bought.</summary>
-        private static WhyVm SupplyBusiness(ViewContext ctx, long id)
-        {
-            var sim = ctx.Sim;
-            Business b = BusinessOf(ctx, id);
-            BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
-            WhyVm vm = New(ctx, "why.supplyBusiness.title", null, "name", BusinessWords.InSentence(ctx, t));
-            foreach (int g in SupplyRules.Counted(sim, b))
-            {
-                long you = SupplyRules.FromYouTodayOf(sim, b, g), bought = SupplyRules.BoughtTodayOf(sim, b, g);
-                if (you + bought == 0) continue;
-                GoodDef good = sim.Config.Game.Market.Goods[g];
-                vm.Rows.Add(new WhyRowVm(ctx.Strings.Get(good.NameKey), ctx.Strings.Get("supply.value", "you", ctx.Fmt.Quantity(good, you), "bought", ctx.Fmt.Quantity(good, bought))));
-            }
-            Text(vm, ctx, "why.supplyToday.day");
-            vm.Footnote = ctx.Strings.Get("why.supplyToday.lesson");
-            return vm;
-        }
-
         /// <summary>
         /// Why a hand sows what he does for your vegetable stall (spec 030 §3.6): the stall's day, its own stock, what your store holds and what is
         /// growing, for the vegetable he would sow, then what the stall will still need of each. Id: the stall's id × 1000 + the field's acre.

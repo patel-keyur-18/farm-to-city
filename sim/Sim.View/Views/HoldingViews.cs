@@ -78,13 +78,12 @@ namespace Sim.View.Views
         // ---- the Businesses sheet ----
 
         /// <summary>Their section: who, what they save, what they are judged on, and the way to let them go; or the way to find one.</summary>
-        internal static void AddHub(ViewContext ctx, SheetVm vm)
+        internal static void AddHub(ViewContext ctx, SheetVm vm, List<Business> businesses)
         {
             Simulation sim = ctx.Sim;
             if (!HoldingRules.On(sim)) return;
             var s = ctx.Strings;
             HoldingDef d = Def(ctx);
-            vm.Lines.Add(LineVm.Header(s.Get("hold.section")));
             Holding h = HoldingRules.Of(sim);
             if (h == null)
             {
@@ -113,6 +112,7 @@ namespace Sim.View.Views
             var go = new LineVm(s.Get("hold.letGoRow"), null) { Note = s.Get("hold.letGoNote") };
             go.Action = ActionVm.Checked(ctx, "letGoGm", s.Get("action.letGo"), severance > 0 ? s.Get("business.letGoSeverance", "amount", ctx.Fmt.Coins(severance)) : s.Get("business.letGoDetail"),
                 ActionKind.Danger, at => new DismissGeneralManager(at));
+            foreach (Business b in businesses) AddBusiness(ctx, vm, b);
             vm.Lines.Add(go);
         }
 
@@ -136,17 +136,17 @@ namespace Sim.View.Views
             return h.SeasonsWorked > 0 ? Money.MulRate(h.Wage, ctx.Sim.Config.Game.People.Hand.SeveranceShare) : 0;
         }
 
-        /// <summary>A business's row under its figures: in the group and what it gets back, or not in it, with the button.</summary>
+        /// <summary>A business's row on the general manager's page: in the group and what it gets back, or not in it, with the button.</summary>
         internal static void AddBusiness(ViewContext ctx, SheetVm vm, Business b)
         {
             Simulation sim = ctx.Sim;
             if (!HoldingRules.On(sim) || HoldingRules.Of(sim) == null) return;
             var s = ctx.Strings;
             long id = b.Id;
-            string name = Name(ctx);
+            string name = Name(ctx), own = BusinessWords.Name(ctx, BusinessRules.TypeOf(sim, b)), icon = BusinessRules.TypeOf(sim, b).Id + (b.Status == BusinessStatus.Building ? "_building" : "");
             if (b.HoldingSince == 0)
             {
-                var add = new LineVm(s.Get("hold.notIn", "name", name), null, "holdingSave", id);
+                var add = new LineVm(own, null, "holdingSave", id) { Icon = icon, Note = s.Get("hold.notIn", "name", name) };
                 add.Action = ActionVm.Checked(ctx, "joinGm:" + id, s.Get("hold.add"), null, ActionKind.Secondary, at => new JoinHolding(at, id));
                 vm.Lines.Add(add);
                 return;
@@ -155,7 +155,7 @@ namespace Sim.View.Views
             string label = !members.Contains(b) ? s.Get("hold.idle", "name", name)
                 : members.Count < Def(ctx).Minimum ? s.Get("hold.alone", "name", name)
                 : s.Get("hold.inGroup", "name", name, "pct", ctx.Fmt.Percent(HoldingRules.Share(sim, b)));
-            var line = new LineVm(label, null, "holdingSave", id);
+            var line = new LineVm(own, null, "holdingSave", id) { Icon = icon, Note = label };
             line.Action = ActionVm.Checked(ctx, "leaveGm:" + id, s.Get("hold.takeOut"), null, ActionKind.Secondary, at => new LeaveHolding(at, id));
             vm.Lines.Add(line);
         }

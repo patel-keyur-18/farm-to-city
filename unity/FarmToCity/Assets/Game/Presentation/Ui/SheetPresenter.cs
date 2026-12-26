@@ -1358,9 +1358,81 @@ namespace Game.Presentation.Ui
             return box;
         }
 
+        /// <summary>
+        /// One thing in a list you compare (the Businesses hub, Preview 67): picture, name with its stars and tag, a small line under it, its figure at
+        /// the right with what it means, the ? and one button. The total over them is the same without the picture, in wood over a rule.
+        /// </summary>
+        private VisualElement CompactRow(LineVm line)
+        {
+            var row = new VisualElement { pickingMode = PickingMode.Ignore };
+            row.style.flexDirection = FlexDirection.Row;
+            row.style.alignItems = Align.Center;
+            row.style.flexShrink = 0;
+            row.style.paddingTop = row.style.paddingBottom = 4;
+            row.style.borderBottomWidth = line.Total ? 3 : 2;
+            row.style.borderBottomColor = line.Total ? UiKit.Wood : UiKit.Hairline;
+            Tappable(row, line);
+            var text = new VisualElement { pickingMode = PickingMode.Ignore };
+            text.style.flexGrow = 1; text.style.flexShrink = 1;
+            var top = new VisualElement { pickingMode = PickingMode.Ignore };
+            top.style.flexDirection = FlexDirection.Row;
+            top.style.alignItems = Align.Center;
+            Label name = UiKit.Heading1(line.Label, 36, line.Total ? UiKit.Wood : UiKit.Ink);
+            name.style.marginTop = name.style.marginBottom = -6; // Baloo's own line is tall: the row stays low
+            top.Add(name);
+            if (line.Aside != null)
+            {
+                Label aside = UiKit.Text(line.Aside, 26, UiKit.Wood, UiKit.BodyBold);
+                aside.style.marginLeft = 14;
+                top.Add(aside);
+            }
+            if (line.Tag != null)
+            {
+                Label tag = UiKit.Text(line.Tag, 24, UiKit.White, UiKit.Heading);
+                tag.name = "tag";
+                tag.style.backgroundColor = UiKit.SaffronInk;
+                tag.style.marginLeft = 14;
+                UiKit.Radius(tag, 16);
+                UiKit.Padding(tag, 0, 14);
+                top.Add(tag);
+            }
+            text.Add(top);
+            if (line.Note != null)
+            {
+                Label note = UiKit.Text(line.Note, 27, line.NoteTone == Tone.Warn ? UiKit.Warn : UiKit.Detail, line.NoteTone == Tone.Warn ? UiKit.BodyBold : UiKit.Body);
+                note.style.whiteSpace = WhiteSpace.Normal;
+                text.Add(note);
+            }
+            VisualElement left = line.Icon == null ? text : WithIcon(line.Icon, 76, text);
+            left.style.flexGrow = 1; left.style.flexShrink = 1; left.style.flexBasis = 0;
+            row.Add(left);
+            Color ink = line.ValueTone == Tone.Warn ? UiKit.Warn : line.ValueTone == Tone.Good ? UiKit.GreenDark : UiKit.Ink;
+            var right = new VisualElement { pickingMode = PickingMode.Ignore };
+            right.style.alignItems = Align.FlexEnd;
+            right.style.flexShrink = 0;
+            right.style.marginLeft = 16;
+            Label value = UiKit.Heading1(line.Value, 36, ink);
+            value.style.marginTop = value.style.marginBottom = -6;
+            right.Add(value);
+            if (line.ValueNote != null) right.Add(UiKit.Text(line.ValueNote, 24, line.ValueTone == Tone.Plain ? UiKit.Detail : ink, UiKit.Body));
+            row.Add(right);
+            AddWhyChip(row, line);
+            if (line.Action != null)
+            {
+                VisualElement button = ActionColumn(line.Action);
+                button.style.flexShrink = 0;
+                button.style.maxWidth = 250;
+                Button b = button.Q<Button>();
+                b.style.minWidth = 180; b.style.marginTop = 0; b.style.marginRight = 0;
+                row.Add(button);
+            }
+            return row;
+        }
+
         private VisualElement PlainRow(LineVm line)
         {
             if (line.Buttons != null) return PictureButtons(line.Buttons);
+            if (line.Total || line.ValueRight && line.Action != null) return CompactRow(line);
             if (line.IsHeader)
             {
                 // A section heading: a wood title with a rule under it, a little air above.
@@ -1852,7 +1924,7 @@ namespace Game.Presentation.Ui
                 if (l.Trend != null) foreach (long v in l.Trend.Values) key.Append('|').Append(v);
                 if (l.Pie != null) foreach (PieSliceVm p in l.Pie) key.Append('|').Append(p.Label).Append(p.Percent).Append(p.Value);
                 if (l.Tree != null) foreach (var g in l.Tree.Generations) foreach (TreePersonVm p in g) key.Append('|').Append(p.Text);
-                key.Append('|').Append(l.Label).Append('=').Append(l.Value).Append(l.Note).Append(l.Badge).Append(l.Tag).Append(l.WhyKey).Append(l.Stars.HasValue ? l.Stars.Value.Solid * 10 + l.Stars.Value.Faded : -1);
+                key.Append('|').Append(l.Label).Append('=').Append(l.Value).Append(l.Aside).Append(l.ValueNote).Append((int)l.ValueTone).Append(l.Note).Append(l.Badge).Append(l.Tag).Append(l.WhyKey).Append(l.Stars.HasValue ? l.Stars.Value.Solid * 10 + l.Stars.Value.Faded : -1);
                 if (l.Figures != null) foreach (FigureVm f in l.Figures) key.Append('|').Append(f.Label).Append(f.Value);
                 if (l.Tabs != null) foreach (ActionVm t in l.Tabs) key.Append('|').Append(t.Label).Append(t.Detail).Append(t.Enabled).Append(l.TabOn);
                 if (l.Buttons != null) foreach (ActionVm b in l.Buttons) key.Append('|').Append(b.Label).Append(b.Detail).Append(b.Count).Append(b.Enabled).Append(b.Chosen);

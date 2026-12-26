@@ -266,6 +266,16 @@ namespace Sim.View.Views
         /// <summary>With a note: the value at the right edge beside the ?, not under the label (a list of amounts under a total, Preview 62).</summary>
         public bool ValueRight { get; internal set; }
 
+        /// <summary>On a row with its value at the right and a button (the Businesses hub, Preview 67): a small word after the name ("★ 4.2"), or null.</summary>
+        public string Aside { get; internal set; }
+
+        /// <summary>With the value at the right: a small line under it ("pay still to cover") and the colour of both, or null.</summary>
+        public string ValueNote { get; internal set; }
+        public Tone ValueTone { get; internal set; }
+
+        /// <summary>The total over a list of such rows: a wood heading, its value at the right.</summary>
+        public bool Total { get; internal set; }
+
         /// <summary>Drawn faded: something not yet reached (a milestone).</summary>
         public bool Dim { get; internal set; }
         public Tone NoteTone { get; internal set; }

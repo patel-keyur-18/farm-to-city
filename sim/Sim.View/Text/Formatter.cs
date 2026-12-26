@@ -81,6 +81,9 @@ namespace Sim.View.Text
         /// <summary>Whole coins from money (1/100 coin), rounded half away from zero.</summary>
         public static long WholeCoins(long money) { return Money.RoundToCoin(money) / Money.Coin; }
 
+        /// <summary>To the coin shown, still in hundredths: figures rounded this way add up on the screen.</summary>
+        public static long Whole(long money) { return Money.RoundToCoin(money); }
+
         /// <summary>1,20,000 (no unit word), for tables and ledgers.</summary>
         public string Amount(long money) { return Integer(WholeCoins(money)); }
 

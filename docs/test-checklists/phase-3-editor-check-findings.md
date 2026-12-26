@@ -103,7 +103,7 @@ Numbers and statements that are false.
 ## C. Layout
 
 - [ ] C1 Toasts cover what you are reading: an event card's first sentence, the season report's tabs, the hiring board's first row
-- [ ] C2 The Businesses hub on a phone shows no business when it opens; each takes four or five rows. **Owner**
+- [x] C2 The Businesses hub on a phone shows no business when it opens; each takes four or five rows. **Owner**
 - [ ] C3 Overlay colours are washed out: "3 of 4" on the map looks like the key's "2 of 4", and the wash hides the houses
 - [ ] C4 A row with a note and no value puts its *?* under the line and can lose the note (the festival's)
 - [ ] C5 "Refuse" (mood and output down) is the green button on the association card
