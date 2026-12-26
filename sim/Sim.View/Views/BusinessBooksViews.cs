@@ -25,14 +25,15 @@ namespace Sim.View.Views
             MilkSales = 38, Feed = 39, Vet = 40, Animals = 41, // spec 043 §3.5: a dairy farm's milk, feed, vet and herd
             Selling = 42, // spec 039 §3.4: what moving its goods cost, or a truck's and a bus's diesel and wear
             Other = 43, // whatever else is in the profit (a loss on something sold): the rows always add up to it (Sprint 51)
-            PlanOther = 44; // plan vs actual: rent, haulage, tax and the like, which the plan keeps in its total only
+            PlanOther = 44, // plan vs actual: rent, haulage, tax and the like, which the plan keeps in its total only
+            Outside = 45; // an investor's or a partner's money in it (spec 028 §3.5): owed, but no loan
 
         internal static readonly string[] Names =
         {
             "fees", "sales", "goods", "margin", "wages", "power", "repairs", "depreciation", "interest", "profit",
             "cashStart", "cashIn", "cashOut", "cashEnd", "cash", "stock", "fixed", "debts", "capital", "kept", "worth", "rent", "tax", "before", "owed",
             "receivable", "payable", "bridgeProfit", "bridgeWear", "bridgeCustomers", "bridgeSuppliers", "bridgeStock", "bridgeTax", "bridgeRunning", "bridgeOther", "marketing", "badDebt", "compliance",
-            "milk", "feed", "vet", "animals", "selling", "other", "planOther",
+            "milk", "feed", "vet", "animals", "selling", "other", "planOther", "outside",
         };
 
         private static readonly int[] PlanLines = { Fees, Sales, Goods, Wages, Power, Repairs, Depreciation, Interest, PlanOther, Profit };
@@ -79,7 +80,8 @@ namespace Sim.View.Views
                 case Cash: return r.Balance(Account.Cash);
                 case Stock: return r.Balance(Account.BusinessStock);
                 case Fixed: return r.Balance(Account.Buildings) + r.Balance(Account.Equipment) + r.Balance(Account.AccumulatedDepreciation);
-                case Debts: return Total(r, AccountGroup.Liabilities);
+                case Debts: return Owes(r) - Amount(r, Payable) - Amount(r, Owed) - Amount(r, Outside); // the overdraft and loans: the rest have rows of their own (Phase 3 Editor check, F2)
+                case Outside: return -r.Balance(Account.OutsideEquity);
                 case Capital: return -r.Balance(Account.OwnersCapital);
                 case Kept: return -r.Balance(Account.RetainedEarnings) + BusinessBooks.NetProfit(r);
                 case Rent: return r.Balance(Account.Rent);
@@ -162,7 +164,16 @@ namespace Sim.View.Views
         /// <summary>A business paid for work, not goods: the construction firm, trucks and buses sell and stock nothing.</summary>
         private static bool Works(BusinessTypeDef t) { return t.IsFirm || t.IsTruck || t.IsBus; }
 
-        private static bool IsCost(int line) { return line == Goods || line == Tax || (line >= Wages && line <= Interest) || line == CashOut || line == Debts || line == Payable || line == Marketing || line == BadDebt || line == Compliance || line == Feed || line == Vet || line == Rent || line == Selling || line == Other || line == PlanOther; }
+        /// <summary>All it owes, whoever to.</summary>
+        internal static long Owes(BusinessReport r) { return Total(r, AccountGroup.Liabilities); }
+
+        /// <summary>All it owns.</summary>
+        internal static long Owns(BusinessReport r) { return Total(r, AccountGroup.Assets); }
+
+        /// <summary>A line of what it owns and owes, not of the season's profit or cash.</summary>
+        internal static bool OnBalance(int line) { return (line >= Cash && line <= Worth) || (line >= Owed && line <= Payable) || line == Animals || line == Outside; }
+
+        private static bool IsCost(int line) { return line == Goods || line == Tax || (line >= Wages && line <= Interest) || line == CashOut || line == Debts || line == Payable || line == Owed || line == Outside || line == Marketing || line == BadDebt || line == Compliance || line == Feed || line == Vet || line == Rent || line == Selling || line == Other || line == PlanOther; }
 
         private static string Value(ViewContext ctx, int line, long amount)
         {
@@ -225,6 +236,7 @@ namespace Sim.View.Views
             if (Amount(r, Payable) != 0) Add(ctx, vm, b, r, back, Payable);
             if (Amount(r, Debts) != 0) Add(ctx, vm, b, r, back, Debts);
             if (Amount(r, Owed) != 0) Add(ctx, vm, b, r, back, Owed);
+            if (Amount(r, Outside) != 0) Add(ctx, vm, b, r, back, Outside);
             foreach (int line in new[] { Capital, Kept, Worth })
                 Add(ctx, vm, b, r, back, line);
         }
@@ -336,6 +348,9 @@ namespace Sim.View.Views
         /// <summary>Within 5% of the plan.</summary>
         private static bool Near(long actual, long plan) { return System.Math.Abs(actual - plan) * 20 <= System.Math.Max(System.Math.Abs(plan), 1); }
 
+        /// <summary>Over a quarter off the plan: more than prices alone would do.</summary>
+        private static bool Far(long actual, long plan) { return System.Math.Abs(actual - plan) * 4 > System.Math.Abs(plan); }
+
         /// <summary>Why a line differs from the plan, in words: the grain that came, your wheat milled, who ran it, prices.</summary>
         public static string Reason(ViewContext ctx, Business b, int line)
         {
@@ -348,23 +363,32 @@ namespace Sim.View.Views
             long area = AverageGrams(b, true), own = AverageGrams(b, false);
             string Kg(string key, long kg, long planned) { return s.Get(BusinessWords.Key(ctx, key, t), "kg", ctx.Fmt.Kg(kg), "plan", ctx.Fmt.Kg(planned)); }
             string Prices() { return s.Get(Near(actual, plan) ? "books.why.asPlanned" : "books.why.prices"); }
+            bool Same(long kg, long planned) { return Near(kg, planned) && (Near(actual, plan) || System.Math.Abs(kg - planned) * 100 <= planned); } // a coin line off its plan is not laid on prices while the kilos moved too
             switch (line)
             {
                 case Fees:
-                    if (Near(area, p.AreaGrams)) return Prices();
+                    if (Works(t)) return s.Get(Near(actual, plan) ? "books.why.asPlanned" : actual > plan ? "books.why.moreWork" : "books.why.lessWork"); // paid by the job: no grain comes
+                    if (Same(area, p.AreaGrams)) return Prices();
                     if (area > p.AreaGrams) return Kg("books.why.moreGrain", area, p.AreaGrams);
                     if (b.Fee > BusinessRules.Defs(ctx.Sim).NextVillageFee) return s.Get("books.why.feeHigh"); // some of the area walks on to the chakki (spec 017 §3.6)
                     if (b.CloseHour - b.OpenHour < t.CloseHour - t.OpenHour) return Kg("books.why.fewerHours", area, p.AreaGrams);
                     return Kg("books.why.lessGrain", area, p.AreaGrams);
                 case Sales: case Goods:
                     if (own == 0 && p.OwnGrams > 0) return s.Get(BusinessWords.Key(ctx, "books.why.noOwn", t));
-                    return Near(own, p.OwnGrams) ? Prices() : Kg("books.why.ownKg", own, p.OwnGrams);
+                    return Same(own, p.OwnGrams) ? Prices() : Kg("books.why.ownKg", own, p.OwnGrams);
                 case Power:
-                    return Near(area + own, p.AreaGrams + p.OwnGrams) ? Prices() : Kg("books.why.groundKg", area + own, p.AreaGrams + p.OwnGrams);
+                    if (Works(t)) return s.Get(Near(actual, plan) ? "books.why.asPlanned" : actual > plan ? "books.why.moreWork" : "books.why.lessWork");
+                    return Same(area + own, p.AreaGrams + p.OwnGrams) ? Prices() : Kg("books.why.groundKg", area + own, p.AreaGrams + p.OwnGrams);
                 case Wages:
-                    if (plan > 0 && actual == 0) return s.Get("books.why.ranYourself");
+                    if (plan > 0 && actual == 0) return s.Get(b.Worker == WorkerKind.Founder ? "books.why.ranYourself" : "books.why.nobody");
                     if (plan == 0 && actual > 0) return s.Get("books.why.hired");
-                    return Prices();
+                    return Far(actual, plan) ? s.Get(actual > plan ? "books.why.wagesUp" : "books.why.wagesDown") : Prices();
+                case Repairs: case Depreciation:
+                    return Far(actual, plan) && actual > plan ? s.Get("books.why.larger") : Prices();
+                case Interest:
+                    return Near(actual, plan) ? s.Get("books.why.asPlanned") : s.Get(actual < plan ? "books.why.owesLess" : "books.why.owesMore");
+                case PlanOther:
+                    return s.Get(Near(actual, plan) ? "books.why.asPlanned" : "books.why.other"); // tax on its profit, haulage on what it moved, rent
                 case Profit:
                     if (Near(actual, plan)) return s.Get("books.why.asPlanned");
                     // The line that moved profit most the same way: income above plan or costs below it raise it.

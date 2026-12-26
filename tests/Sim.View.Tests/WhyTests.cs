@@ -48,7 +48,7 @@ namespace Sim.View.Tests
             if (sim.State.Businesses != null)
             {
                 yield return Named("businesses", BusinessesSheet.Build(ctx));
-                yield return Named("business hub", BusinessHub.Build(ctx)); // spec 030 §3.3 (AC-17)
+                foreach (string tab in new[] { BusinessHub.ProfitTab, BusinessHub.CashTab, BusinessHub.GroupTab }) yield return Named("business hub " + tab, BusinessHub.Build(ctx, tab)); // spec 030 §3.3 (AC-17)
                 for (int i = 0; i < sim.Config.Game.Businesses.Types.Count; i++)
                 {
                     yield return Named("research " + i, BusinessResearchSheet.Build(ctx, i));
@@ -128,13 +128,49 @@ namespace Sim.View.Tests
         private static KeyValuePair<string, SheetVm> Named(string name, SheetVm s) { return new KeyValuePair<string, SheetVm>(name, s); }
 
         /// <summary>A factor: a decimal number with no unit after it (5.30 /kg, 3.4 h, 70.7 kg, 6.3%, fertility 45.2 / 100, +0.4 points, 2.5 stars and a milk price of 57.50 coins are fine; 0.875 is not).</summary>
-        private static readonly Regex Factor = new Regex(@"\d\.\d+(?!\d|\s*(?:/kg|/brick\b|/L\b|h\b|m³|kg|%|L\b|Cr\b|M\b|/ 100|of 100|points?\b|coins?\b|stars?\b|seasons\b|times\b))|×");
+        private static readonly Regex Factor = new Regex(@"\d\.\d+(?!\d|\s*(?:/kg|a kg|/brick\b|/L\b|h\b|m³|kg|%|L\b|Cr\b|M\b|/ 100|of 100|points?\b|coins?\b|stars?\b|seasons\b|times\b))|×");
 
         public static void AssertWords(string where, WhyVm why)
         {
             Assert.That(why.Rows, Is.Not.Empty, where);
             foreach (string t in new[] { why.Title, why.Value, why.Footnote }.Concat(why.Rows.SelectMany(r => new[] { r.Label, r.Value, r.Note })))
                 if (t != null) Assert.That(Factor.IsMatch(t), Is.False, where + ": a factor in \"" + t + "\"");
+        }
+
+        // The Phase 3 Editor check, D2, D5, D6 and D13: no code name, no "1 masons", no "−0 coins", no unit said twice, no capital mid-sentence, no headline that is empty of meaning.
+        private static readonly Regex Fault = new Regex(@"\b[a-z]+_[a-z_]+\b|\b[a-z]+[A-Z][a-z]+|(?<![\d.,+−-])1 (?:more |new )?(?:[a-z]+(?:ies|sses)|masons|workers|orders|seasons|days|closes|acres|homes|hands)\b|−0 |/kg a kg|\((?:s|es)\)|\byour (?:Bakery|Kirana|Dairy|Flour|Tea|Sweet|Vegetable|Restaurant|Construction|Rice)\b|untied|⟦");
+
+        private static void Words(HashSet<string> faults, string where, params string[] texts)
+        {
+            foreach (string t in texts)
+                if (t != null && Fault.IsMatch(t)) faults.Add(where + ": \"" + (t.Length > 160 ? t.Substring(0, 160) : t) + "\"");
+        }
+
+        [Test]
+        public void EveryScreenReadsRight()
+        {
+            var faults = new HashSet<string>();
+            foreach (Simulation sim in Situations.All())
+            {
+                ViewContext ctx = ViewKit2.Context(sim);
+                foreach (var named in AllSheets(ctx))
+                {
+                    if (named.Value == null) continue;
+                    string sheet = Regex.Replace(named.Key, @"\d+", "#");
+                    Words(faults, sheet, named.Value.Title, named.Value.Subtitle);
+                    foreach (LineVm l in named.Value.Lines)
+                    {
+                        if (l.Label == null && l.Value != null) faults.Add(sheet + ": a row with a value and no label (the sheet can't draw it): " + l.Value);
+                        Words(faults, sheet, l.Label, l.Value, l.Note, l.Tag, l.Action?.Label, l.Action?.Detail, l.Action?.DisabledReason);
+                        if (l.WhyKey == null || !WhyView.Has(l.WhyKey)) continue;
+                        WhyVm why = WhyView.Build(ctx, l.WhyKey, l.WhyId);
+                        string at = "? " + l.WhyKey;
+                        Words(faults, at, new[] { why.Title, why.Value, why.Footnote }.Concat(why.Rows.SelectMany(r => new[] { r.Label, r.Value, r.Note })).ToArray());
+                        if (why.Value != null && (why.Value == why.Title || Regex.IsMatch(why.Value, @"^\d+\+$|^\d+ / \d$"))) faults.Add(at + ": headline " + why.Title + " = " + why.Value);
+                    }
+                }
+            }
+            Assert.That(faults, Is.Empty, string.Join("\n", faults.OrderBy(x => x)));
         }
 
         // Spec 008 AC-15.
@@ -149,6 +185,8 @@ namespace Sim.View.Tests
                 ulong hash = sim.State.ComputeHash();
                 foreach (var named in AllSheets(ctx))
                 {
+                    foreach (FigureVm f in named.Value.Lines.Where(l => l.Figures != null).SelectMany(l => l.Figures))
+                        if (!WhyView.Has(f.WhyKey)) missing.Add(named.Key + " / " + f.Label); else AssertWords(named.Key + " / " + f.Label, WhyView.Build(ctx, f.WhyKey, f.WhyId));
                     foreach (LineVm l in named.Value.Lines)
                     {
                         if (l.IsHeader || l.Value == null || !Regex.IsMatch(l.Value, @"\d")) continue;

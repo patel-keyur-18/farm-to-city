@@ -72,7 +72,7 @@ namespace Sim.View.Views
             if (m == null)
             {
                 vm.Lines.Add(new LineVm(s.Get("manager.none"), b.Worker == WorkerKind.Founder ? s.Get("manager.noneYou") : s.Get("manager.noneWhy"), "managerWage", id)
-                    { Icon = "person_hand_m", Action = ActionVm.Open("hireManager", s.Get("manager.hire"), new SheetRequest("Word", HiringRules.ManagerPlace)) });
+                    { Icon = "person_hand_m", Action = ActionVm.Open("hireManager", s.Get("manager.hire"), new SheetRequest("Word", HiringRules.ManagerPlace, id.ToString(System.Globalization.CultureInfo.InvariantCulture))) });
                 return;
             }
             vm.Lines.Add(ManagerLine(ctx, b, m, false));
@@ -83,14 +83,15 @@ namespace Sim.View.Views
             long goal = ManagerRules.Goal(sim, b, m);
             BusinessReport sofar = BusinessBooks.Report(b, sim.Period);
             long result = now == ManagerTarget.Growth ? ManagerRules.Sales(sofar) : BusinessBooks.NetProfit(sofar);
-            vm.Lines.Add(new LineVm(s.Get("manager.goal"), s.Get(now == ManagerTarget.Growth ? "manager.goalGrowth" : "manager.goalProfit", "amount", ctx.Fmt.Coins(goal)), "managerTarget", id)
+            bool judged = ManagerRules.Judged(sim, m, sim.Period);
+            vm.Lines.Add(new LineVm(s.Get("manager.goal"), !judged ? s.Get("manager.judgedNext") : s.Get(now == ManagerTarget.Growth ? "manager.goalGrowth" : "manager.goalProfit", "amount", ctx.Fmt.Coins(goal)), "managerTarget", id)
                 { Note = s.Get("manager.sofar", "amount", ctx.Fmt.Coins(result)) });
             long share = result > 0 && now == ManagerTarget.Profit ? Money.MulRate(result, ManagerWords.Defs(ctx).WageProfitShare) : 0;
             vm.Lines.Add(new LineVm(s.Get("manager.payNow"), ctx.Fmt.Coins(m.Wage + share), "managerWage", id) { Note = s.Get("manager.payNowNote") });
             vm.Lines.Add(new LineVm(s.Get("manager.misDays"), s.Get("manager.misDaysValue", "n", ctx.Fmt.Integer(m.Mgr.MisDays), "of", ctx.Fmt.Integer(m.Mgr.Days)), "managerMiss", id) { Note = s.Get("manager.misDaysNote") });
             if (m.Mgr.ReportPeriod != 0)
-                vm.Lines.Add(new LineVm(s.Get("manager.lastReport"), s.Get(m.Mgr.ReportMet ? "manager.met" : "manager.missed"), "managerTarget", id)
-                    { Action = ActionVm.Open("managerReport", s.Get("manager.report"), new SheetRequest(ReportKind, id)), NoteTone = m.Mgr.ReportMet ? Tone.Good : Tone.Warn });
+                vm.Lines.Add(new LineVm(s.Get("manager.lastReport"), s.Get(!ManagerRules.Judged(sim, m, m.Mgr.ReportPeriod - 1) ? "manager.notJudged" : m.Mgr.ReportMet ? "manager.met" : "manager.missed"), "managerTarget", id)
+                    { Action = ActionVm.Open("managerReport", s.Get("manager.report"), new SheetRequest(ReportKind, id)), NoteTone = !ManagerRules.Judged(sim, m, m.Mgr.ReportPeriod - 1) ? Tone.Plain : m.Mgr.ReportMet ? Tone.Good : Tone.Warn });
             long severance = m.SeasonsWorked > 0 ? Money.MulRate(m.Wage, sim.Config.Game.People.Hand.SeveranceShare) : 0;
             var go = new LineVm(s.Get("manager.letGoRow"), s.Get("manager.letGoWhy"));
             go.Action = ActionVm.Checked(ctx, "letGoManager", s.Get("action.letGo"), severance > 0 ? s.Get("business.letGoSeverance", "amount", ctx.Fmt.Coins(severance)) : s.Get("business.letGoDetail"),
@@ -98,6 +99,9 @@ namespace Sim.View.Views
             go.Action.Confirm = new ConfirmVm(s.Get("business.letGoQ", "name", ManagerWords.Name(ctx, m)), s.Get("action.letGo"), s.Get("hand.keep"), at => new Command[] { new DismissManager(at, id) }, noSends: false) { YesIsDanger = true };
             vm.Lines.Add(go);
         }
+
+        /// <summary>A manager here, or your general manager over the group, sets its price, quality and stock each morning.</summary>
+        internal static bool Sets(ViewContext ctx, Business b) { return ManagerRules.Of(ctx.Sim, b.Id) != null || HoldingRules.Share(ctx.Sim, b) > Fixed.Zero && HoldingRules.Of(ctx.Sim) != null; }
 
         /// <summary>A line says a manager sets this each morning: its button goes, so a change you make is not undone at 6:00.</summary>
         internal static void MarkSet(ViewContext ctx, SheetVm vm, Business b)
@@ -207,12 +211,13 @@ namespace Sim.View.Views
                 Subtitle = s.Get("manager.reportSubtitle", "business", BusinessWords.Name(ctx, t), "season", FieldSheets.SeasonName(ctx, r.ReportPeriod - 1)),
             };
             bool growth = r.ReportTarget == ManagerTarget.Growth;
-            vm.Lines.Add(LineVm.Header(s.Get(growth ? "manager.reportTargetGrowth" : "manager.reportTargetProfit", "amount", ctx.Fmt.Coins(r.ReportGoal))));
+            bool judged = ManagerRules.Judged(sim, m, r.ReportPeriod - 1); // hired part-way through it: neither met nor missed (ADR 0329)
+            vm.Lines.Add(LineVm.Header(!judged ? s.Get("manager.reportNoTarget") : s.Get(growth ? "manager.reportTargetGrowth" : "manager.reportTargetProfit", "amount", ctx.Fmt.Coins(r.ReportGoal))));
             long gap = r.ReportResult - r.ReportGoal;
             var res = new LineVm(s.Get(growth ? "manager.sales" : "manager.profit"), ctx.Fmt.Coins(r.ReportResult), "managerTarget", b.Id)
             {
-                Note = r.ReportMet ? s.Get("manager.beat", "amount", ctx.Fmt.Coins(gap)) : s.Get(r.Misses >= 2 ? "manager.missedTwice" : "manager.missedBy", "amount", ctx.Fmt.Coins(-gap)),
-                NoteTone = r.ReportMet ? Tone.Good : Tone.Warn, Badge = s.Get(r.ReportMet ? "manager.met" : "manager.missed"),
+                Note = !judged ? s.Get("manager.lateNote") : r.ReportMet ? s.Get("manager.beat", "amount", ctx.Fmt.Coins(gap)) : s.Get(r.Misses >= 2 ? "manager.missedTwice" : "manager.missedBy", "amount", ctx.Fmt.Coins(-gap)),
+                NoteTone = !judged ? Tone.Plain : r.ReportMet ? Tone.Good : Tone.Warn, Badge = judged ? s.Get(r.ReportMet ? "manager.met" : "manager.missed") : null,
             };
             vm.Lines.Add(res);
             vm.Lines.Add(LineVm.Header(s.Get("manager.changed")));

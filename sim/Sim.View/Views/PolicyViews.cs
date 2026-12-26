@@ -74,7 +74,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             var p = (PolicyId)i;
             PolicyState st = PolicyRules.Of(sim, p);
-            long cost = PolicyRules.Cost(sim, p);
+            long cost = PolicyRules.Cost(sim, p) + (p == PolicyId.MinWage ? PolicyRules.ClerkRaise(sim) : 0); // all it takes from the town a season
             string state = State(ctx, p, st, out Tone tone);
             string note = (state == null ? "" : state + "\n") + s.Get("policy.helps", "text", s.Get("policy." + Keys[i] + ".helps", Figures(ctx))) + "\n" + s.Get("policy.costs", "text", s.Get("policy." + Keys[i] + ".costs", Figures(ctx)));
             ActionVm action = PolicyRules.Holds(st)

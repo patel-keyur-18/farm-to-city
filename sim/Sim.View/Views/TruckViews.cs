@@ -147,6 +147,9 @@ namespace Sim.View.Views
 
         // ---- the Haulage rows of a business that moves bulk ----
 
+        /// <summary>What the road adds to a trip over a paved one: "+100%", or "nothing".</summary>
+        internal static string Extra(ViewContext ctx, Fixed factor) { return factor > Fixed.One ? "+" + ctx.Fmt.Percent(factor - Fixed.One) : ctx.Strings.Get("haul.routeNone"); }
+
         internal static void AddHaulage(ViewContext ctx, SheetVm vm, Business b)
         {
             Simulation sim = ctx.Sim;
@@ -157,7 +160,7 @@ namespace Sim.View.Views
             vm.Lines.Add(LineVm.Header(s.Get("haul.header")));
             vm.Lines.Add(new LineVm(s.Get("haul.season"), h == null || h.Paid == 0 ? Coins(ctx, 0) : "−" + Coins(ctx, h.Paid), Haul, id + HaulSeason)
                 { Icon = "truck", Note = h == null || h.Grams == 0 ? s.Get("haul.none") : s.Get(h.Saved > 0 ? "haul.noteSaved" : "haul.note", "kg", ctx.Fmt.Kg(h.Grams), "saved", Coins(ctx, h.Saved)) });
-            vm.Lines.Add(new LineVm(s.Get("haul.route"), ctx.Fmt.Percent(HaulageRules.RouteFactor(sim, b.TileId)), Haul, id + HaulRoute) { Icon = "road", Note = RouteNames(ctx, b) });
+            vm.Lines.Add(new LineVm(s.Get("haul.route"), Extra(ctx, HaulageRules.RouteFactor(sim, b.TileId)), Haul, id + HaulRoute) { Icon = "road", Note = RouteNames(ctx, b) });
             if (h != null && h.LastGrams > 0) vm.Lines.Add(new LineVm(s.Get("haul.last"), "−" + Coins(ctx, h.LastPaid), Haul, id + HaulLast) { Icon = "truck" });
         }
 
@@ -226,7 +229,7 @@ namespace Sim.View.Views
             Business b = sim.State.Businesses?.Find(id / 100);
             HaulageDef d = HaulageRules.Def(sim);
             Fixed factor = b == null ? Fixed.One : HaulageRules.RouteFactor(sim, b.TileId);
-            var vm = new WhyVm { Title = s.Get(row == HaulRoute ? "why.haul.route.title" : "why.haul.title"), Value = row == HaulRoute ? ctx.Fmt.Percent(factor) : Coins(ctx, b?.Haul == null ? 0 : row == HaulLast ? b.Haul.LastPaid : b.Haul.Paid) };
+            var vm = new WhyVm { Title = s.Get(row == HaulRoute ? "why.haul.route.title" : "why.haul.title"), Value = row == HaulRoute ? TruckSheets.Extra(ctx, factor) : Coins(ctx, b?.Haul == null ? 0 : row == HaulLast ? b.Haul.LastPaid : b.Haul.Paid) };
             vm.Rows.Add(new WhyRowVm(s.Get(row == HaulRoute ? "why.haul.route.text" : "why.haul.text", "hired", ctx.Fmt.Decimal2(d.RatePerKg), "own", ctx.Fmt.Decimal2(d.RatePerKg * d.OwnShare), "factor", ctx.Fmt.Percent(factor),
                 "brick", ctx.Fmt.Kg(d.BrickGrams), "mason", Coins(ctx, MarketRules.Indexed(sim, d.PerMasonDay))), null));
             return vm;

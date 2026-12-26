@@ -252,6 +252,8 @@ At 00:00 of a season's last day, if cash plus the income that is certain by the 
 
 ## 7. UI
 
+> **Amended by ADR 0320 (2026-12-25):** *This season* opens on three figures (comes in, goes out, left over or lost a season) and one sentence on the next close, then every source and department; the tabs stand under the title, and the three ways in are one line of buttons at the bottom of every tab. The mock-up below shows the first version.
+
 Menu → *Town treasury*: Store and People layout, two tabs (*This season*, *Budget*), a glance row with the balance, three picture buttons (*Give to the town*, *Taxes and policies* from spec 022, *The town's books*), the permanent line **"Town money: not yours"**, no HUD pill (your cash pill stays yours; the treasury's alerts use the existing bell). The mock-up accepted by the owner (2026-11-13):
 
 ```

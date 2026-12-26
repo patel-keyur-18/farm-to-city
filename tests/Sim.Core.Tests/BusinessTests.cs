@@ -330,6 +330,72 @@ namespace Sim.Core.Tests
             Assert.That((fore.State.Ledger.Reconcile(), f.Ledger.Reconcile()), Is.EqualTo(((string)null, (string)null)));
         }
 
+        // Spec 005 AC-38 (ADR 0330): a business's missed loan is paid from your own cash when the notice runs out. The business stays open, and so does everything
+        // else you own; with no cash, only the business that owes is closed when that covers it.
+        [Test]
+        public void Guarantee_BeforeForeclosure()
+        {
+            Simulation Owing(long cash)
+            {
+                Simulation sim = Start();
+                Hamlet(sim);
+                CashTo(sim, 900_000_00);
+                Ok(sim, new BuyParcel(sim.State.Clock.SimTime, "w1"));
+                var mill = sim.Config.Game.Businesses.Types[0];
+                long max = BusinessBooks.MaxLoan(sim, mill), need = BusinessRules.Projected(sim, mill, false, mill.OwnPerDay, mill.Fee).CashNeeded;
+                Ok(sim, new FoundBusiness(sim.State.Clock.SimTime, "flour_mill", HomeTile, need - max, false, new Financing("coop_bank", max, 12)));
+                Business.Business b = sim.State.Businesses.Businesses.Last();
+                Loan loan = BusinessBooks.LoanOf(sim, b);
+                sim.AdvanceTo(sim.State.Clock.SimTime + 3600);
+                if (b.Ledger.Cash > 0) Ok(sim, new TakeCash(sim.State.Clock.SimTime, b.Id, b.Ledger.Cash));
+                CashTo(sim, cash);
+                loan.ArrearsPrincipal = loan.InstalmentBase * 2;
+                loan.ArrearsCloses = 2;
+                loan.State = LoanState.Defaulted;
+                sim.State.Credit.PendingForeclosure = true;
+                sim.State.Credit.NoticeLiveSeconds = 23 * 3600;
+                sim.DrainEvents();
+                sim.AdvanceTo(sim.State.Clock.SimTime + 3600);
+                return sim;
+            }
+            Simulation rich = Owing(300_000_00);
+            Business.Business kept = rich.State.Businesses.Businesses.Last();
+            Assert.That(rich.PendingEvents.OfType<OverdueTaken>().Single().Amount, Is.GreaterThan(0));
+            Assert.That(kept.Status, Is.Not.EqualTo(BusinessStatus.Closed), "it stays");
+            Assert.That((BusinessBooks.LoanOf(rich, kept).State, BusinessBooks.LoanOf(rich, kept).HasArrears), Is.EqualTo((LoanState.Active, false)));
+            Assert.That((rich.State.Credit.Foreclosures, rich.State.Credit.PendingForeclosure), Is.EqualTo((0, false)));
+            Assert.That(rich.State.Land.Parcels.Count(p => p.Owned && !p.Protected), Is.EqualTo(1), "and so does your land");
+            Assert.That((rich.State.Ledger.Reconcile(), kept.Ledger.Reconcile()), Is.EqualTo(((string)null, (string)null)));
+
+            // ADR 0331: cash parked in another business is reached, no more than is overdue; one in default keeps its own for its own loan.
+            Simulation parked = Start();
+            Hamlet(parked);
+            CashTo(parked, 900_000_00);
+            Business.Business mill = Mill(parked);
+            parked.AdvanceTo(mill.ReadyAt);
+            Ok(parked, new BuyParcel(parked.State.Clock.SimTime, "w1"));
+            Loan own = CreditSystem.Create(parked, 0, 100_000_00, 1);
+            own.ArrearsPrincipal = own.Principal; own.ArrearsCloses = 2; own.State = LoanState.Defaulted;
+            CashTo(parked, 400_000_00);
+            Ok(parked, new PutCash(parked.State.Clock.SimTime, mill.Id, parked.State.Ledger.Cash));
+            parked.State.Credit.PendingForeclosure = true;
+            parked.State.Credit.NoticeLiveSeconds = 23 * 3600;
+            long inMill = mill.Ledger.Cash;
+            parked.DrainEvents();
+            parked.AdvanceTo(parked.State.Clock.SimTime + 3600);
+            OverdueTaken reached = parked.PendingEvents.OfType<OverdueTaken>().Single();
+            Assert.That(reached.Amount, Is.GreaterThanOrEqualTo(100_000_00));
+            Assert.That(mill.Ledger.Cash, Is.LessThan(inMill - 90_000_00).And.GreaterThan(200_000_00), "only what is overdue");
+            Assert.That((own.State, parked.State.Credit.Foreclosures), Is.EqualTo((LoanState.Repaid, 0)));
+            Assert.That(parked.State.Land.Parcels.Count(p => p.Owned && !p.Protected), Is.EqualTo(1));
+            Assert.That((parked.State.Ledger.Reconcile(), mill.Ledger.Reconcile()), Is.EqualTo(((string)null, (string)null)));
+
+            Simulation broke = Owing(0);
+            Assert.That(broke.State.Businesses.Businesses.Last().Status, Is.EqualTo(BusinessStatus.Closed), "it is the one that owes");
+            Assert.That(broke.State.Credit.Foreclosures, Is.EqualTo(1));
+            Assert.That(broke.State.Ledger.Reconcile(), Is.Null);
+        }
+
         // AC-9: the same seed and commands give the same town with a business, in one chunk or many, live or away.
         [Test]
         public void ChunkingInvariance()

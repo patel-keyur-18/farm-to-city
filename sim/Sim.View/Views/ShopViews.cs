@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Sim.Core;
 using Sim.Core.Business;
@@ -215,7 +216,7 @@ namespace Sim.View.Views
             {
                 Business there = sim.State.Businesses.OnPitch(p);
                 Rival newcomer = sim.State.Shops.OnPitch(p);
-                var line = new LineVm(ShopWords.Pitch(ctx, p), there != null ? s.Get("shopPlace.taken", "name", BusinessWords.Name(ctx, BusinessRules.TypeOf(sim, there)))
+                var line = new LineVm(ShopWords.Pitch(ctx, p), there != null ? s.Get("shopPlace.taken", "name", BusinessWords.InSentence(ctx, BusinessRules.TypeOf(sim, there)))
                     : newcomer != null ? s.Get("shopPlace.takenNewcomer", "name", s.Get("shop.newcomerKind." + ShopWords.KindKey(newcomer.Kind)))
                     : s.Get("shopPlace.free", "rent", ctx.Fmt.Coins(MarketRules.Indexed(sim, d.PitchRent))), "pitchRent", type) { Icon = "pitch" };
                 if (there == null && newcomer == null)
@@ -257,7 +258,15 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            vm.Lines.Add(new LineVm(s.Get("shop.soldToday"), ShopWords.Amount(ctx, t.Kind, b.ServedToday), "shopToday", b.Id) { Icon = t.Id });
+            var sold = new LineVm(s.Get("shop.soldToday"), ShopWords.Amount(ctx, t.Kind, b.ServedToday), "shopToday", b.Id) { Icon = t.Id };
+            long missed = b.CustomersToday - b.ServedToday;
+            if (missed * 20 > b.CustomersToday) // over 5% left with nothing: say how many, and what would serve them
+            {
+                bool milk = t.Kind == ShopKind.Chai && ShopRules.Milk(sim, b) < t.CupMl(b.Quality), empty = t.Kind == ShopKind.Sweets && System.Array.TrueForAll(b.Stock, x => x <= 0), shelf = ShopRules.Stocked(t) && System.Linq.Enumerable.Any(t.Goods, g => b.PutOut[g] > 0 && b.Stock[g] <= 0);
+                sold.Note = s.Get(milk ? "shop.missedMilk" : empty ? "shop.missedStock" : shelf ? "shop.missedShelf" : "shop.missed", "n", ShopWords.Amount(ctx, t.Kind, missed));
+                sold.NoteTone = Tone.Warn;
+            }
+            vm.Lines.Add(sold);
             vm.Lines.Add(StarsLine(ctx, b));
             if (t.IsMeals) MealsSheet.AddToday(ctx, vm, b, t);
             if (t.Kind == ShopKind.Chai)
@@ -273,7 +282,7 @@ namespace Sim.View.Views
                 foreach (int g in t.Goods)
                 {
                     if (b.PutOut[g] <= 0 && b.Stock[g] <= 0) continue;
-                    vm.Lines.Add(new LineVm(s.Get(sim.Config.Game.Market.Goods[g].NameKey), s.Get("shop.outValue", "kg", ctx.Fmt.Kg(b.Stock[g]), "of", ctx.Fmt.Kg(b.PutOut[g])), "shopPutOut",
+                    vm.Lines.Add(new LineVm(s.Get(sim.Config.Game.Market.Goods[g].NameKey), s.Get("shop.outValue", "kg", ctx.Fmt.Quantity(sim.Config.Game.Market.Goods[g], b.Stock[g]), "of", ctx.Fmt.Quantity(sim.Config.Game.Market.Goods[g], b.PutOut[g])), "shopPutOut",
                         BusinessWords.GoodId(b.Id, g)) { Icon = sim.Config.Game.Market.Goods[g].Id, Note = EveningNote(ctx, b, g) });
                 }
             }
@@ -421,67 +430,124 @@ namespace Sim.View.Views
             vm.Lines.Add(milk);
         }
 
-        /// <summary>Settings: hours, price, what a stall puts out (the tea stall's snacks); its milk and buying at the market are on its Supply tab.</summary>
+        /// <summary>
+        /// What you set for the day (Preview 65 A, ADR 0324): hours, price, quality and what it puts out, each choice a button with the one in use
+        /// marked. The tea stall's milk a day and every shop's buying at the market are on its Supply tab (spec 030 §3.5, US-268).
+        /// </summary>
         internal static void AddSettings(ViewContext ctx, SheetVm vm, Business b, BusinessTypeDef t)
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            long id = b.Id;
+            long id = b.Id, own = b.OwnPerDay;
             Fixed fee = b.Fee;
-            long own = b.OwnPerDay;
             bool market = b.BuyFromMarket;
-            int open = b.OpenHour, close = b.CloseHour;
-            int hi = 0;
-            for (int i = 0; i < HourPresets.Length; i++) if (HourPresets[i][0] == open && HourPresets[i][1] == close) hi = i;
-            int[] next = HourPresets[(hi + 1) % HourPresets.Length];
-            if (t.IsMeals) MealsSheet.AddSettings(ctx, vm, b, t); // its two sittings are fixed; its menu is the choice
-            else
+            if (!t.IsMeals) // a kitchen's two sittings are fixed
             {
-                var hours = new LineVm(s.Get("business.hours"), BusinessWords.Hours(ctx, open, close), "businessHours", id);
-                hours.Action = ActionVm.Checked(ctx, "hours", s.Get("business.change"), BusinessWords.Hours(ctx, next[0], next[1]), ActionKind.Secondary,
-                    at => new SetBusiness(at, id, next[0], next[1], fee, own, market));
-                vm.Lines.Add(hours);
+                var hours = new List<ActionVm>();
+                var seen = new List<string>();
+                foreach (int[] h in new[] { new[] { t.OpenHour, t.CloseHour }, HourPresets[0], HourPresets[1], HourPresets[2], new[] { b.OpenHour, b.CloseHour } }) // its own usual day stays a choice
+                {
+                    string words = BusinessWords.Hours(ctx, h[0], h[1]);
+                    if (seen.Contains(words)) continue;
+                    seen.Add(words);
+                    int from = h[0], to = h[1];
+                    hours.Add(Pick("hours:" + from + "-" + to, words, null, at => new SetBusiness(at, id, from, to, fee, own, market)));
+                }
+                vm.Lines.Add(new LineVm(s.Get("business.hours"), BusinessWords.Hours(ctx, b.OpenHour, b.CloseHour), "businessHours", id)
+                    { Tabs = hours, TabOn = "hours:" + b.OpenHour + "-" + b.CloseHour });
             }
 
-            var presets = ShopRules.Defs(sim).PricePresets;
-            int pi = 0;
-            for (int i = 0; i < presets.Count; i++) if (presets[i] == b.PriceFactor) pi = i;
-            Fixed nextPrice = presets[(pi + 1) % presets.Count];
-            var price = new LineVm(s.Get("shop.price"), ShopWords.Price(ctx, t.Kind, b.PriceFactor), "shopPrice", id) { Icon = "coin", Note = t.Kind == ShopKind.Veg || t.Kind == ShopKind.Grocery ? null : ShopWords.PriceSetting(ctx, b.PriceFactor) };
-            int quality = b.Quality, nextQuality = 3 - b.Quality;
-            price.Action = new ActionVm("price", s.Get("business.change"), ShopWords.Price(ctx, t.Kind, nextPrice), ActionKind.Secondary, true, null, at => new SetShop(at, id, nextPrice, quality));
+            bool set = ManagerSheet.Sets(ctx, b); // a manager sets price, quality and the stall each morning: plain rows, no choices
+            int quality = b.Quality;
+            Fixed factor = b.PriceFactor;
+            string unit = t.Kind == ShopKind.Sweets ? "Kg" : t.Kind == ShopKind.Chai ? "Cup" : BazaarRules.Is(t.Kind) ? "Piece" : null;
+            var price = new LineVm(s.Get(set ? "shop.price" : "shop.price" + (unit ?? "s")), ShopWords.Price(ctx, t.Kind, factor), "shopPrice", id) { Icon = "coin" };
+            if (!set)
+            {
+                var levels = new List<Fixed>(ShopRules.Defs(sim).PricePresets);
+                if (!levels.Contains(factor)) levels.Add(factor);
+                levels.Sort();
+                price.Tabs = new List<ActionVm>();
+                foreach (Fixed level in levels)
+                {
+                    Fixed pick = level;
+                    string off = PriceOff(ctx, level);
+                    price.Tabs.Add(Pick("price:" + level.Raw, unit == null ? char.ToUpperInvariant(off[0]) + off.Substring(1) : PriceNumber(ctx, t.Kind, level), unit == null ? null : off, at => new SetShop(at, id, pick, quality)));
+                }
+                price.TabOn = "price:" + factor.Raw;
+            }
             vm.Lines.Add(price);
             AddShopperPrice(ctx, vm, b, t);
 
-            // Quality (§3.5, ADR 0092): standard or good, and what good costs this kind of shop.
+            // Quality (§3.5, ADR 0092): standard or good, and what good means at this kind of shop.
             if (t.Kind != ShopKind.Grocery && !BazaarRules.Is(t.Kind)) // one grade: a kirana, a tailor, a carpenter
             {
-                Fixed factor = b.PriceFactor;
-                var q = new LineVm(s.Get("shop.quality"), ShopWords.Quality(ctx, quality, true), "shopQuality", id)
-                    { Icon = "star", Note = s.Get("shop.qualityNote." + t.Kind.ToString().ToLowerInvariant()) };
-                q.Action = new ActionVm("quality", s.Get("business.change"), ShopWords.Quality(ctx, nextQuality, true), ActionKind.Secondary, true, null, at => new SetShop(at, id, factor, nextQuality));
+                var q = new LineVm(s.Get("shop.quality"), ShopWords.Quality(ctx, quality, true), "shopQuality", id) { Icon = "star" };
+                if (!set)
+                {
+                    q.Tabs = new List<ActionVm>();
+                    foreach (int grade in new[] { 1, 2 })
+                    {
+                        int pick = grade;
+                        q.Tabs.Add(Pick("quality:" + grade, ShopWords.Quality(ctx, grade, true), grade == 2 ? s.Get("shop.good." + t.Kind.ToString().ToLowerInvariant()) : null, at => new SetShop(at, id, factor, pick)));
+                    }
+                    q.TabOn = "quality:" + quality;
+                }
                 vm.Lines.Add(q);
             }
 
-            if (t.Kind == ShopKind.Sweets) BusinessSheet.AddMixFor(ctx, vm, b, t);
-            // The tea stall's milk a day and every shop's buying at the market are on its Supply tab (spec 030 §3.5, US-268).
+            if (t.IsMeals) MealsSheet.AddSettings(ctx, vm, b, t); // its sittings and its menu
+            if (t.Kind == ShopKind.Sweets) // the day's batches: its own choice, a manager's shop too
+                foreach (int g in t.Products)
+                {
+                    string good = sim.Config.Game.Market.Goods[g].Id;
+                    vm.Lines.Add(KgADay(ctx, g, b.Mix[g], BusinessSheet.MixPresets(sim, t, g, b.TileId), "recipeMix", id, false, v => at => new SetMix(at, id, good, v)));
+                }
             if (ShopRules.Stocked(t))
             {
                 long[] usual = ShopRules.DefaultPutOut(sim, t, b.TileId);
                 foreach (int g in t.Goods)
                 {
-                    var list = new List<long>();
-                    foreach (long v in new[] { usual[g], usual[g] * 3 / 2, usual[g] / 2, 0L }) if (!list.Contains(v)) list.Add(v);
-                    long nextPut = list[(list.IndexOf(b.PutOut[g]) + 1) % list.Count];
                     string good = sim.Config.Game.Market.Goods[g].Id;
-                    var line = new LineVm(s.Get("shop.putOut", "good", s.Get(sim.Config.Game.Market.Goods[g].NameKey)), ctx.Fmt.Kg(b.PutOut[g]), "shopPutOut", BusinessWords.GoodId(id, g)) { Icon = good };
-                    line.Action = new ActionVm("put:" + good, s.Get("business.change"), ctx.Fmt.Kg(nextPut), ActionKind.Secondary, true, null, at => new SetStallGoods(at, id, good, nextPut));
-                    vm.Lines.Add(line);
+                    vm.Lines.Add(KgADay(ctx, g, b.PutOut[g], new List<long> { usual[g], usual[g] * 3 / 2, usual[g] / 2, 0L }, "shopPutOut", id, set, v => at => new SetStallGoods(at, id, good, v)));
                 }
             }
-            if (t.IsMeals) { GrowthSheet.AddSettings(ctx, vm, b, t); return; } // the kitchen buys from your store, your businesses, then the market
-            GrowthSheet.AddSettings(ctx, vm, b, t); // spec 028 §3.10: marketing and khata
         }
+
+        /// <summary>One choice on a row of them; the one in use is the row's <see cref="LineVm.TabOn"/>.</summary>
+        internal static ActionVm Pick(string id, string label, string detail, Func<long, Command> make) { return new ActionVm(id, label, detail, ActionKind.Secondary, true, null, make); }
+
+        /// <summary>"10% less", "usual", "20% more".</summary>
+        private static string PriceOff(ViewContext ctx, Fixed factor)
+        {
+            if (factor == Fixed.One) return ctx.Strings.Get("shop.priceUsual");
+            return ctx.Strings.Get(factor > Fixed.One ? "shop.priceMore" : "shop.priceLess", "pct", ctx.Fmt.Percent(factor > Fixed.One ? factor - Fixed.One : Fixed.One - factor));
+        }
+
+        /// <summary>A kg's, a cup's or a piece's price at this level, the number alone.</summary>
+        private static string PriceNumber(ViewContext ctx, ShopKind kind, Fixed factor)
+        {
+            if (BazaarRules.Is(kind)) return ctx.Fmt.Amount(Sim.Core.Finance.Money.Value(1, BazaarRules.Reference(ctx.Sim, kind) * factor, 1));
+            return ctx.Fmt.Decimal2(ShopRules.Reference(ctx.Sim, kind, kind == ShopKind.Chai ? -1 : ShopRules.Defs(ctx.Sim).Kind(kind).References[0].Key) * factor);
+        }
+
+        /// <summary>A good's kg a day: none, then the amounts from least to most, with the one in use among them. A good with nothing to choose, or set by a manager, is a plain row.</summary>
+        private static LineVm KgADay(ViewContext ctx, int good, long now, List<long> amounts, string why, long id, bool set, Func<long, Func<long, Command>> make)
+        {
+            var g = ctx.Sim.Config.Game.Market.Goods[good];
+            var picks = new List<ActionVm>();
+            var shown = new List<string> { Kg(ctx, now) };
+            var list = new List<long> { now };
+            foreach (long v in amounts)
+                if (!shown.Contains(Kg(ctx, v))) { shown.Add(Kg(ctx, v)); list.Add(v); } // two that read alike are one choice
+            list.Sort();
+            bool choose = !set && list.Count > 1;
+            foreach (long v in list) picks.Add(Pick("kg:" + g.Id + ":" + v, Kg(ctx, v), null, make(v)));
+            return new LineVm(ctx.Strings.Get(!choose ? "shop.putOut" : g.Unit == GoodUnit.Litre ? "shop.litresADay" : "shop.kgADay", "good", ctx.Strings.Get(g.NameKey)), now == 0 ? Kg(ctx, 0) : ctx.Fmt.Quantity(g, now), why, BusinessWords.GoodId(id, good))
+                { Icon = g.Id, Tabs = choose ? picks : null, TabOn = choose ? "kg:" + g.Id + ":" + now : null };
+        }
+
+        private static string Kg(ViewContext ctx, long grams) { return grams == 0 ? ctx.Strings.Get("growth.none") : ctx.Fmt.KgNumber(grams); }
     }
 
     /// <summary>The village square (spec 017 §3.4): the banyan's three pitches, whose shop is on each, or free to rent.</summary>

@@ -66,11 +66,11 @@ namespace Sim.View.Views
             else
             {
                 long idc = id;
-                var list = new LineVm(s.Get("exit.list"), s.Get("exit.listWhy", "low", ctx.Fmt.Coins(low), "high", ctx.Fmt.Coins(high), "days", s.Get("exit.days", "min", ctx.Fmt.Integer(d.SaleDaysMin), "max", ctx.Fmt.Integer(d.SaleDaysMax)),
+                var list = new LineVm(s.Get("exit.list"), s.Get(low <= w.Book ? "exit.listWhyFloor" : "exit.listWhy", "low", ctx.Fmt.Coins(low), "high", ctx.Fmt.Coins(high), "days", s.Get("exit.days", "min", ctx.Fmt.Integer(d.SaleDaysMin), "max", ctx.Fmt.Integer(d.SaleDaysMax)),
                     "lo", ctx.Fmt.Percent(d.BuyerLow), "hi", ctx.Fmt.Percent(d.BuyerHigh)), "businessSale", id) { Icon = "coin" };
                 list.Action = ActionVm.Checked(ctx, "list", s.Get("exit.listButton"), null, ActionKind.Secondary, at => new ListBusiness(at, idc, false));
                 vm.Lines.Add(list);
-                var rush = new LineVm(s.Get("exit.rush"), s.Get("exit.rushWhy", "pct", ctx.Fmt.Percent(d.RushedShare), "price", ctx.Fmt.Coins(rushed)), "businessSale", id) { Icon = "coin" };
+                var rush = new LineVm(s.Get("exit.rush"), s.Get(rushed <= w.Book ? "exit.rushWhyFloor" : "exit.rushWhy", "pct", ctx.Fmt.Percent(d.RushedShare), "price", ctx.Fmt.Coins(rushed)), "businessSale", id) { Icon = "coin" };
                 rush.Action = ActionVm.Checked(ctx, "rush", s.Get("exit.rushButton"), null, ActionKind.Secondary, at => new ListBusiness(at, idc, true));
                 vm.Lines.Add(rush);
             }
@@ -104,8 +104,8 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("exit.receiptPrice"), ctx.Fmt.Coins(r.Price), "businessSale", 0) { Note = s.Get("exit.receiptPriceNote", "worth", ctx.Fmt.Coins(r.Worth)) });
             if (r.Outside > 0) vm.Lines.Add(new LineVm(s.Get("exit.receiptOutside"), ctx.Fmt.Coins(-r.Outside), "ownerPaid", 0)); // first, as the card said
             vm.Lines.Add(new LineVm(s.Get("exit.receiptTax", "gain", ctx.Fmt.Coins(r.Gain)), ctx.Fmt.Coins(-r.Tax), "businessSale", 0));
-            if (r.Severance > 0) vm.Lines.Add(new LineVm(s.Get("exit.receiptSeverance"), ctx.Fmt.Coins(-r.Severance), "businessSale", 0));
             vm.Lines.Add(new LineVm(s.Get("exit.receiptToYou"), ctx.Fmt.Coins(r.ToYou), "businessSale", 0) { Note = s.Get("exit.receiptNote") });
+            if (r.Severance > 0) vm.Lines.Add(new LineVm(s.Get("exit.receiptSeverance"), ctx.Fmt.Coins(r.Severance), "businessSale", 0)); // paid from its own cash before the price: not taken off yours
             return vm;
         }
     }

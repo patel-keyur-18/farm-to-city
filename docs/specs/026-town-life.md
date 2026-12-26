@@ -37,15 +37,17 @@ Everything is Fixed-point (ADR 0018). Money is in 1/100 coin and indexed by the 
 
 | Rule | Behaviour | Units | Bounds |
 | --- | --- | --- | --- |
-| Four festivals, one a season | Spring *Seed Fair*, Summer *Mango Mela*, Monsoon *Rain Night*, Winter *Harvest Mela*. The player chooses the venue, the payer and the day; the kind follows the season. | festival | one scheduled or held a season |
+| Four festivals, one a season | Spring *Seed Fair*, Summer *Mango Mela*, Monsoon *Monsoon Mela*, Winter *Harvest Mela*. The player chooses the venue, the payer and the day; the kind follows the season. | festival | one scheduled or held a season |
 | Venue | The **community hall** (built, caretaker in post) or the **banyan square** (always). The venue sets the reach (hall `reach` 1,000 m, square `squareReach` 500 m, Manhattan, an acre is 100 m). | venue | 2 |
-| Day | One of the next 3 real days (starts at 0:00, so a 72 h absence never skips it); the festival is that whole day. A festival scheduled in a season's last days can fall in the next season; it keeps the kind of the season it was scheduled in and counts against that season's one. | day | 1–3 days ahead |
-| Cost | `perPerson` × your town's people (your households and the old village's cohort) × the price index. Seed Fair 80, Mango Mela 100, Rain Night 80, Harvest Mela 120 a person. Paid at once to suppliers outside the town. | coins | 250 people: 20,000 to 30,000 |
+| Day | One of the next 3 real days (starts at 0:00, so a 72 h absence never skips it); the festival is that whole day. A festival scheduled in a season's last days can fall in the next season; it keeps the kind of the season it was scheduled in and counts against that season's one. Until it is held no other can be scheduled (ADR 0321). | day | 1–3 days ahead |
+| Cost | `perPerson` × your town's people (your households and the old village's cohort) × the price index. Seed Fair 80, Mango Mela 100, Monsoon Mela 80, Harvest Mela 120 a person. Paid at once to suppliers outside the town. | coins | 250 people: 20,000 to 30,000 |
 | Payer | **The treasury** (from its cash, never below zero, with the same budget guard as a work: would the town still pay its bills at the next close) **or your gift** (your cash, booked to *Gifts to the village*, outside farm profit). Nothing flows back to you. | payer | 2 |
 | Happiness lift | On the festival day a household's happiness is raised by `inReach` **8** points inside the venue's reach and `outside` **3** points elsewhere in the town. The next day it is gone. | points | 0–100 after the lift |
 | Customers | On the festival day the shops' demand is higher: chai and sweets **30%**, vegetables **10%**. | % of the day's demand | 0–50 |
 | Record | A festival held is kept (kind, venue, day, people, cost, who paid) and announced for the Chronicle (spec 029); the hall's sheet lists the last four. | record | last 8 kept |
 | A festival can't be undone | The cost is spent when it is scheduled; the confirm card says so. | | |
+
+**The day of rest** (ADR 0147, ADR 0286, ADR 0321): from 0:00 to 24:00 hands, labourers and the founder rest, nobody earns outside wages, and businesses make nothing, except every kind of shop (stalls, sweet shop, restaurant, kirana, tailor, carpenter) and a hotel, which stay open.
 
 *Why these numbers:* a festival costs about four-fifths of a season's untied grant (100 a resident), so one is a real choice and never free; the lift is the size of a clinic's effect on its need for one day; the shops gain what a crowd buys.
 
@@ -190,7 +192,7 @@ An older save loads with approval 50, the scores read at its next close and no p
 
 ## 7. UI
 
-The **Town hall** sheet (Menu) gets a **Town life** tab: approval and its last six closes, the open petitions with *Promise / Decline*, the five reputation bars (a tap opens the parts), crime and inequality. The **community hall's** and **square's** sheets get *Hold a festival* with the venue, the payer (*The town pays* / *I pay as a gift*) and the days, then the confirm card (cost, payer's cash after, the guard). A bell alert for a petition and a festival-day note on the map's top bar. The crime overlay lights up. Every sheet is previewed as an artifact first (Sprint 24 Preview 1).
+The **Town hall** sheet (Menu) gets a **Town life** tab: approval and its last six closes, the open petitions with *Promise / Decline*, the five reputation bars (a tap opens the parts), crime and inequality. The **community hall's** and **square's** sheets get *Hold a festival* with the venue, the payer (*The town pays* / *I pay as a gift*) and the days, then the confirm card (cost, payer's cash after, the guard). **The festival's page (ADR 0321, Preview 63)** opens on its cost, the day's happiness and the day of rest, then the three choices, then *On the day* (who rests, what stays open, what sells more, by your businesses' names); the same page says when it starts or ends once booked, and the day after that it is over and when the next can be. The bell has it the day before, on the day, the day after, and on a season's first day when none is booked. A bell alert for a petition and a festival-day note on the map's top bar, which opens the page. The crime overlay lights up. Every sheet is previewed as an artifact first (Sprint 24 Preview 1).
 
 ```
 +---------------------------- Town life ----------------------------+
@@ -210,7 +212,7 @@ The **Town hall** sheet (Menu) gets a **Town life** tab: approval and its last s
 | --- | --- | --- |
 | AC-1 | One festival a season; it costs `perPerson` × people × index, from the payer's cash only; the treasury never goes below zero; a gift is outside farm profit; nothing flows to you | `FestivalTests.Cost_Payer_Wall` |
 | AC-2 | On the day households in reach get +8 and the rest +3, the shops' demand rises, the next day neither; the hall needs its caretaker | `FestivalTests.Day_Lift_Shops`, `FestivalTests.HallNeedsKeeper` |
-| AC-3 | A festival held is recorded and announced; a 72 h absence does not skip a scheduled day | `FestivalTests.Record_Away` |
+| AC-3 | A festival held is recorded and announced; a 72 h absence does not skip a scheduled day | `FestivalTests.Record_Away`, `FestivalTests.BookedAcrossTheClose_OneAtATime` |
 | AC-4 | A petition is raised only when 3 families (or a fifth) share a need and no petition for that topic is open; the cohort never raises one | `PetitionTests.Raised_Threshold_Cohort` |
 | AC-5 | Promise kept, promise broken, declined, ignored and done end as 3.2 says, with the approval change | `PetitionTests.Endings` |
 | AC-6 | Approval moves with happiness and petitions, stays 0–100, and changes only migration (no tax, policy slot or election) | `PetitionTests.Moves`, `PetitionTests.OnlyMigration` |

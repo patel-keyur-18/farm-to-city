@@ -72,7 +72,7 @@ namespace Sim.Core.Town
             if (!On(sim)) return RejectReason.NoTownship;
             if (venue != FestivalDef.Hall && venue != FestivalDef.Square || payer != FestivalDef.Town && payer != FestivalDef.You) return RejectReason.InvalidArgument;
             if (daysAhead < 1 || daysAhead > Def(sim).DaysAhead) return RejectReason.InvalidArgument;
-            if (DoneThisSeason(sim)) return RejectReason.FestivalThisSeason;
+            if (DoneThisSeason(sim) || State(sim).FestivalOn) return RejectReason.FestivalThisSeason; // or last season's is still to come: a second would take its place, paid for and never held
             if (!VenueReady(sim, venue)) return RejectReason.VenueNotReady;
             long cost = Cost(sim, KindNow(sim));
             bool afford = payer == FestivalDef.Town ? TreasuryRules.IsOpen(sim) && sim.State.Treasury.Ledger.CanAfford(cost) : sim.State.Ledger.CanAfford(cost);
@@ -114,7 +114,7 @@ namespace Sim.Core.Town
 
         /// <summary>
         /// A festival's day is a day of rest (owner, 2026-11-20): nobody works. Today is the festival day: hands, labourers and your own day labour stop, nobody earns outside
-        /// wages, and businesses make nothing, except the stalls (the vegetable stall, the tea stall, the sweet shop), whose keepers sell to the crowd.
+        /// wages, and businesses make nothing, except the shops and a hotel (<see cref="StaysOpen"/>), whose keepers sell to the crowd.
         /// </summary>
         public static bool Resting(Simulation sim) { return IsDay(sim) || ElectionRules.Voting(sim); }
 
@@ -128,10 +128,13 @@ namespace Sim.Core.Town
             return false;
         }
 
+        /// <summary>Kept open on a festival's day: every kind of shop (stalls, kirana, restaurant, tailor, carpenter) and a hotel (ADR 0286).</summary>
+        public static bool StaysOpen(BusinessTypeDef type) { return type.Kind != ShopKind.None || type.IsHotel; }
+
         /// <summary>The business doesn't work in the hour that has just ended because it was a festival's day or a poll morning, and it is not a stall or a hotel (ADR 0286).</summary>
         public static bool ClosedForFestival(Simulation sim, BusinessTypeDef type, long hourStart)
         {
-            return type.Kind == ShopKind.None && !type.IsHotel && (WasFestival(sim, hourStart / ClockDef.SecondsPerDay) || ElectionRules.ClosedForVote(sim, type, hourStart));
+            return !StaysOpen(type) && (WasFestival(sim, hourStart / ClockDef.SecondsPerDay) || ElectionRules.ClosedForVote(sim, type, hourStart));
         }
 
         /// <summary>Happiness points a household gets today: inside the venue's reach, or elsewhere in the town (§3.1).</summary>

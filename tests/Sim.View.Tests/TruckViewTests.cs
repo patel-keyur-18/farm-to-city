@@ -60,7 +60,7 @@ namespace Sim.View.Tests
             Assert.That(today.Title, Does.StartWith("Truck company"));
             Assert.That(today.Icon, Is.EqualTo("truck_company"), "one picture whatever the trucks");
             Assert.That(today.Lines.Single(l => l.Label == "Trucks").Note, Is.EqualTo("Runs on its drivers"));
-            Assert.That(today.Lines.Select(l => l.Label), Does.Contain("Your own loads").And.Contain("The town's hauls").And.Contain("Outside hauls").And.Not.Contain("Worker"));
+            Assert.That(today.Lines.Select(l => l.Label ?? ""), Does.Contain("Your own loads").And.Contain("The town's hauls").And.Contain("Outside hauls").And.Not.Contain("Worker"));
             WhysResolve(sim, today);
             SheetVm settings = BusinessSheet.Build(ctx, b.Id, "settings");
             LineVm presets = settings.Lines.Single(l => l.Buttons != null && l.Buttons.Count == 4);
@@ -78,8 +78,8 @@ namespace Sim.View.Tests
             Simulation sim = Situations.RiceMill();
             Business mill = sim.State.Businesses.Businesses.Last(x => BusinessRules.TypeOf(sim, x).IsMillTrade);
             SheetVm vm = BusinessSheet.Build(ViewKit2.Context(sim), mill.Id);
-            Assert.That(vm.Lines.Select(l => l.Label), Does.Contain("Haulage this season").And.Contain("Your route"));
-            Assert.That(vm.Lines.Single(l => l.Label == "Your route").Value, Does.EndWith("%"), "a factor in words, not × 1.07");
+            Assert.That(vm.Lines.Select(l => l.Label), Does.Contain("Haulage this season").And.Contain("What your road adds to each trip"));
+            Assert.That(vm.Lines.Single(l => l.Label == "What your road adds to each trip").Value, Does.EndWith("%"), "a factor in words, not × 1.07");
             WhysResolve(sim, vm);
         }
     }

@@ -606,11 +606,12 @@ Each lender has a credit limit set by collateral, credit score and recent income
 
 **Personal bankruptcy is foreclosure, not game over.**
 
-- The lenders seize the founder's collateral: bought land, buildings, equipment, livestock and businesses, and then produce held in the store, until the debt is covered (ADR 0038).
+- When the notice runs out, what is overdue comes out of the founder's own money first: cash, then the savings deposit, then the cash in their businesses (ADR 0330, 0331).
+- If that isn't enough, the lenders seize the founder's collateral one piece at a time, only until the debt is covered: bought land with what stands on it, businesses, livestock, equipment, and then produce held in the store (ADR 0038).
 - The inherited 6-acre farm and the hut are protected and can never be seized.
 - Remaining debt is written off.
 - The credit score drops sharply and recovers slowly.
-- Every default brings a final notice and a day of play to put things right (repay, sell land, restructure). Time away doesn't count, so foreclosure never happens while the player is away (ADR 0038).
+- Every default brings a final notice and a day of play to put things right (repay, or sell land). Time away doesn't count, so foreclosure never happens while the player is away (ADR 0038).
 - The town, its citizens, the treasury and the Chronicle carry on, and the founder starts again from Homestead level.
 
 **Never stuck.** The founder can always work as a day labourer for neighbours, earning a small daily income at the unskilled market wage. When living costs can't be paid, the household drops to subsistence level instead of going into debt, and returns to its plan as soon as it can pay. Subsistence is never chosen; it is what poverty forces (ADR 0034).
@@ -629,7 +630,7 @@ Each lender has a credit limit set by collateral, credit score and recent income
 - the debt-to-asset ratio
 - an emergency fund measured in seasons of costs covered
 
-Its net worth trend is in today's coins, so rising prices don't look like growth (ADR 0101). The co-op bank's **savings deposit** pays 1.5% a season; when cash would run short at a season's close, the game warns a day ahead, and takes the shortfall from the deposit only with the player's consent (a yes, or a standing *Always*); it is never collateral (ADR 0101).
+Its net worth trend is in today's coins, so rising prices don't look like growth (ADR 0101). The co-op bank's **savings deposit** pays 1.5% a season; when cash would run short at a season's close, the game warns a day ahead, and takes the shortfall from the deposit only with the player's consent (a yes, or a standing *Always*); it is never collateral (ADR 0101), and a lender takes it only for what is overdue when a loan's final notice runs out (ADR 0331).
 
 **Wealth milestones** mark progress without telling players what to do: a toast and a list, never a reward (ADR 0078). At rupee scale (ADR 0008):
 

@@ -42,7 +42,7 @@ namespace Sim.View.Views
                 vm.Lines.Add(new LineVm(s.Get("tax.tourTitle"), null) { Banner = true, Note = s.Get("tax.tour"), Action = ActionVm.Checked(ctx, "tour", s.Get("tax.tourGotIt"), null, ActionKind.Primary, at => new SeeTaxTour(at)) });
 
             TreasuryRules.CloseForecast f = TreasuryRules.Forecast(sim);
-            long income = TreasuryRules.ExpectedIncome(sim); // the next close bills at the rate in force; a rate set now applies the season after
+            long income = TreasurySheet.Comes(TreasuryRules.Income(sim)); // the next close bills at the rate in force; a rate set now applies the season after
             vm.Lines.Add(new LineVm(s.Get("tax.cash"), ctx.Fmt.Coins(st.Cash), "treasuryBalance", 0));
             vm.Lines.Add(new LineVm(s.Get("treasury.atClose"), TreasurySheet.CloseStatus(ctx, income, f.Due, st.Cash, out Tone tone), "treasuryDue", 0) { NoteTone = tone });
 
@@ -111,7 +111,8 @@ namespace Sim.View.Views
             Fixed rate = RateOf(kind, units);
             Fixed hr = house ? rate : TaxRules.Next(sim, TaxKind.House), br = house ? TaxRules.Next(sim, TaxKind.Business) : rate;
             Fixed hrNow = TaxRules.Rate(sim, TaxKind.House), brNow = TaxRules.Rate(sim, TaxKind.Business);
-            long total = TaxRules.Expected(sim, hr, br, out _, out long shops, out long houseYou, out long bizYou);
+            // Each tax says its own change: the other at the rate in force, not at its own pending one.
+            long total = TaxRules.Expected(sim, house ? hr : hrNow, house ? brNow : br, out _, out long shops, out long houseYou, out long bizYou);
             long totalNow = TaxRules.Expected(sim, hrNow, brNow, out _, out long shopsNow, out long houseNow, out long bizNow);
             long delta = total - totalNow, you = house ? houseYou - houseNow : bizYou - bizNow, other = house ? 0 : shops - shopsNow;
             string line1, line2;
@@ -139,10 +140,10 @@ namespace Sim.View.Views
                         }
                 line2 = profit > 0 ? s.Get("tax.keepBusiness", "kept", ctx.Fmt.Coins(profit - Sim.Core.Finance.Money.MulRate(profit, rate)), "profit", ctx.Fmt.Coins(profit)) : null;
             }
-            long income = TreasuryRules.ExpectedIncome(sim, hr, br);
+            long income = TreasurySheet.Comes(TreasuryRules.Income(sim, hr, br));
             string status = TreasurySheet.CloseStatus(ctx, income, f.Due, st.Cash, out Tone tone);
             bool shortOfCash = income + st.Cash < f.Due;
-            return new AmountPick { Note = line1 + "\n" + (line2 == null ? "" : line2 + "\n") + s.Get("tax.atClose", "in", ctx.Fmt.Coins(income), "out", ctx.Fmt.Coins(f.Due), "status", status), Tone = shortOfCash ? Tone.Warn : Tone.Plain };
+            return new AmountPick { Note = line1 + "\n" + (line2 == null ? "" : line2 + "\n") + s.Get("tax.atClose", "in", ctx.Fmt.Coins(income), "out", ctx.Fmt.Coins(TreasurySheet.Goes(ctx.Sim, f)), "status", status), Tone = shortOfCash ? Tone.Warn : Tone.Plain };
         }
 
         /// <summary>What a market fee would do (Preview 29): the season's money and whose customers pay it, a cup of chai, how much less sells, and the close.</summary>
@@ -158,9 +159,9 @@ namespace Sim.View.Views
             if (rate > Fixed.Zero)
                 note += "\n" + s.Get("tax.cup", "price", ctx.Fmt.Paise(CupPrice(sim, Fixed.Zero)), "with", ctx.Fmt.Paise(CupPrice(sim, rate)))
                     + " " + s.Get("tax.fewer", "veg", Fewer(ctx, ShopKind.Veg, rate), "chai", Fewer(ctx, ShopKind.Chai, rate), "sweets", Fewer(ctx, ShopKind.Sweets, rate));
-            long income = TreasuryRules.ExpectedIncome(sim, null, null, rate);
+            long income = TreasurySheet.Comes(TreasuryRules.Income(sim, null, null, rate));
             string status = TreasurySheet.CloseStatus(ctx, income, f.Due, st.Cash, out Tone tone);
-            note += "\n" + s.Get("tax.atClose", "in", ctx.Fmt.Coins(income), "out", ctx.Fmt.Coins(f.Due), "status", status);
+            note += "\n" + s.Get("tax.atClose", "in", ctx.Fmt.Coins(income), "out", ctx.Fmt.Coins(TreasurySheet.Goes(ctx.Sim, f)), "status", status);
             return new AmountPick { Note = note, Tone = income + st.Cash < f.Due ? Tone.Warn : Tone.Plain };
         }
 

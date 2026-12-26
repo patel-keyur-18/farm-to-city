@@ -270,7 +270,7 @@ namespace Sim.View.Views
                 case Made:
                     vm = New(ctx, "why.plant.made.title", "");
                     for (int i = 0; i < m.Lines.Count; i++)
-                        Row(vm, ctx, "why.plant.made.row", d == null ? "" : ctx.Fmt.Kg(d.Made[i]), "line", LineName(ctx, m.Lines[i]), "yield", ctx.Fmt.Decimal1(m.Lines[i].Yield * Fixed.FromInt(100)));
+                        Row(vm, ctx, "why.plant.made.row", d == null ? "" : ctx.Fmt.Quantity(sim.Config.Game.Market.Goods[m.Lines[i].Output], d.Made[i]), "line", LineName(ctx, m.Lines[i]), "yield", ctx.Fmt.Decimal1(m.Lines[i].Yield * Fixed.FromInt(100)));
                     Text(vm, ctx, "why.plant.made.text");
                     return vm;
                 case Sold:

@@ -54,6 +54,14 @@ namespace Sim.View.Tests
             Assert.That(sim.Execute(new HearAdvisors(T(sim), new[] { a })).Accepted, Is.True);
             Assert.That(AdvisorWords.Planner(ctx).Text, Does.Contain("Council's office"));
             Assert.That(AdvisorWords.Report(ctx, a.Key), Is.Null, "never on the founder's own season report");
+            // B3: of several over their budgets, the one most over speaks, not the first in the list.
+            TreasuryReport last = t.Reports[t.Reports.Count - 1];
+            t.OverBudget[2] = 2;
+            last.Rows[2].Needs = last.Rows[2].Budget + 1_000_000;
+            sim.State.Guidance.Advice.Clear();
+            Assert.That(Said(sim).Numbers[0], Is.EqualTo(2L));
+            last.Rows[2].Needs = last.Rows[2].Budget;
+            t.OverBudget[2] = 0;
             t.OverBudget[0] = 0;
 
             // 2: a service under 70%.

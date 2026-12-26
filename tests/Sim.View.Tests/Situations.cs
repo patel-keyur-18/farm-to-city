@@ -382,6 +382,9 @@ namespace Sim.View.Tests
             sim.AdvanceTo(next + 2 * Hour); // a close: its books, the late part, the honest lines
             sim.AdvanceTo(T(sim) + 18 * 3600); // and a day more of credit under the new season
             sim.DrainEvents();
+            // More accounts than its books list, so the "Showing 8 of n" line is there to be read (Phase 3 Editor check, F1).
+            Sim.Core.Business.KhataAccount one = shop.Credit.First();
+            while (shop.Credit.Count <= GrowthSheet.Listed) shop.Credit.Add(new Sim.Core.Business.KhataAccount { Household = one.Household, Balance = one.Balance });
             return sim;
         }
 

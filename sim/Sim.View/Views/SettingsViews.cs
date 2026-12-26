@@ -507,6 +507,8 @@ namespace Sim.View.Views
                 return (s.Get(k + ".title", "name", n.CropId ?? s.Get("animal.someone")), s.Get(k + ".body"));
             if (n.Kind == NotifyKind.RentMissed || n.Kind == NotifyKind.HouseholdLeft || n.Kind == NotifyKind.HandRetired || n.Kind == NotifyKind.FamilyMovedIn || n.Kind == NotifyKind.HrEvent)
                 return (s.Get(k + ".title", "name", n.CropId == null ? s.Get("away.aFamily") : s.Get(n.CropId)), s.Get(k + ".body"));
+            if (n.Kind == NotifyKind.FestivalDay)
+                return (s.Get("notify.FestivalDay.title", "name", n.CropId == null ? s.Get("festival.any") : s.Get("festival." + n.CropId)), s.Get("notify.FestivalDay.body"));
             if (n.Kind == NotifyKind.FeedLow)
                 return (s.Get("notify.FeedLow.title", "good", Names.Of(ctx, n.CropId)), s.Get("notify.FeedLow.body"));
             bool counted = n.Kind == NotifyKind.CropReady || n.Kind == NotifyKind.BedReady || n.Kind == NotifyKind.FruitRipe || n.Kind == NotifyKind.HandsWork;

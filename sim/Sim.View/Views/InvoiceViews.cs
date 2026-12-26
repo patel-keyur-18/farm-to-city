@@ -131,8 +131,9 @@ namespace Sim.View.Views
             long sid = seller.Id;
             return new LineVm(name, ctx.Strings.Get("invoices.buys", "goods", goods), "invoiceTerms", seller.Id)
             {
+                Note = ctx.Strings.Get("invoices.pays." + d.Terms[term].Id),
                 Icon = rival.Length > 0 ? ShopWords.RivalIcon(ctx, ctx.Sim.State.Shops.Rivals.Find(r => r.Id == rival)) : BusinessRules.TypeOf(ctx.Sim, ctx.Sim.State.Businesses.Find(buyerId)).Id,
-                Action = ActionVm.Checked(ctx, "terms:" + buyer + ":" + rival, ctx.Strings.Get(d.Terms[term].NameKey), null, ActionKind.Secondary, at => new SetTerms(at, sid, buyer, rival, next)),
+                Action = ActionVm.Checked(ctx, "terms:" + buyer + ":" + rival, ctx.Strings.Get("business.change"), ctx.Strings.Get("invoices.to." + next), ActionKind.Secondary, at => new SetTerms(at, sid, buyer, rival, next)),
             };
         }
 

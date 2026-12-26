@@ -16,6 +16,22 @@ namespace Sim.View.Views
         /// <summary>"×1.14", or null before the Township (land value exists from it on).</summary>
         public static string Mult(ViewContext ctx, Fixed lv) { return ctx.Strings.Get("landValue.mult", "n", ctx.Fmt.Decimal2(lv)); }
 
+        /// <summary>What an acre is worth and against a plain one: "1,49,000 coins · 24% over a plain acre".</summary>
+        public static string Worth(ViewContext ctx, int tileId, Fixed lv)
+        {
+            return ctx.Fmt.Coins(LandRules.PriceAt(ctx.Sim, ctx.Sim.State.Land.Tiles[tileId], lv)) + " · " + Against(ctx, lv);
+        }
+
+        /// <summary>"24% over a plain acre", "a plain acre's worth", "5% under a plain acre".</summary>
+        public static string Against(ViewContext ctx, Fixed lv)
+        {
+            Fixed d = lv - Fixed.One;
+            long pct = (d * Fixed.FromInt(100)).RoundToLong();
+            return pct == 0 ? ctx.Strings.Get("landValue.plain") : ctx.Strings.Get(pct > 0 ? "landValue.over" : "landValue.under", "pct", ctx.Fmt.Integer(System.Math.Abs(pct)) + "%");
+        }
+
+        internal static string Cap(string text) { return char.ToUpperInvariant(text[0]) + text.Substring(1); }
+
         /// <summary>The average land value of a parcel's acres.</summary>
         public static Fixed Average(Simulation sim, int parcelId)
         {
@@ -29,7 +45,8 @@ namespace Sim.View.Views
         public static LineVm AcreRow(ViewContext ctx, int tileId)
         {
             if (!LandValueRules.On(ctx.Sim)) return null;
-            return new LineVm(ctx.Strings.Get("land.value"), Mult(ctx, LandValueRules.Of(ctx.Sim, tileId)), "landValue", tileId);
+            Fixed lv = LandValueRules.Of(ctx.Sim, tileId);
+            return new LineVm(ctx.Strings.Get("land.value"), Worth(ctx, tileId, lv), "landValue", tileId);
         }
 
         /// <summary>The Why? of an acre's land value: each part that counts in words with what it adds, what is not near enough yet, the bounds.</summary>

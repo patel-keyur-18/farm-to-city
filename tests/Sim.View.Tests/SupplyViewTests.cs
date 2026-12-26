@@ -84,18 +84,15 @@ namespace Sim.View.Tests
             Assert.That(BusinessSheet.Build(ctx, tea.Id, BusinessSheet.Settings).Lines.Any(l => l.Label == "Milk a day"), Is.False, "left Settings");
         }
 
-        // The hub's row line and every Why on the tab, the amounts list and the hub.
+        // Every Why on the tab and the amounts list.
         [Test]
-        public void HubLineAndWhys()
+        public void Whys()
         {
             Simulation sim = Situations.Shops();
             ViewContext ctx = ViewKit2.Context(sim);
             Business veg = Of(sim, "veg_stall");
             Ok(sim, new SetSupplyMode(sim.State.Clock.SimTime, veg.Id, true));
-            SheetVm hub = BusinessHub.Build(ctx);
-            Assert.That(hub.Lines.Count(l => l.WhyKey == "supplyBusiness"), Is.GreaterThan(0));
-            Assert.That(hub.Lines.First(l => l.WhyKey == "supplyBusiness").Label, Does.StartWith("Today: "));
-            var sheets = new[] { BusinessSheet.Build(ctx, veg.Id, SupplySheet.Tab), hub, BusinessSheet.Build(ctx, Of(sim, "tea_stall").Id, SupplySheet.Tab) };
+            var sheets = new[] { BusinessSheet.Build(ctx, veg.Id, SupplySheet.Tab), BusinessSheet.Build(ctx, Of(sim, "tea_stall").Id, SupplySheet.Tab) };
             foreach (LineVm l in sheets.SelectMany(x => x.Lines).Where(l => l.WhyKey != null && l.WhyKey.StartsWith("supply")))
             {
                 Assert.That(WhyView.Has(l.WhyKey), Is.True, l.WhyKey);

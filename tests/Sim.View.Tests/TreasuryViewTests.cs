@@ -25,7 +25,7 @@ namespace Sim.View.Tests
             Assert.That(row.Action.Opens.Value.Kind, Is.EqualTo(TreasurySheet.Kind));
         }
 
-        // AC-18 (the model): a banner saying whose money it is, the balance, whether the close is covered, three picture buttons, money in and out.
+        // AC-18 (the model, ADR 0320): the line under the title says whose money it is; the tabs; what a season brings, costs and leaves; one line of buttons.
         [Test]
         public void Sheet()
         {
@@ -34,32 +34,86 @@ namespace Sim.View.Tests
             ulong hash = sim.State.ComputeHash();
             SheetVm vm = TreasurySheet.Build(ctx);
             Assert.That(vm.Title, Is.EqualTo("Town treasury"));
-            Assert.That(vm.Lines.First().Banner, Is.True);
-            Assert.That(vm.Lines.First().Label, Does.StartWith("Town money: not yours"));
-            Assert.That(vm.Lines.Single(l => l.Label == "Balance").Value, Is.EqualTo(ctx.Fmt.Coins(sim.State.Treasury.Cash)));
-            Assert.That(vm.Lines.Single(l => l.Label == "At the close").Value, Does.StartWith("Covered ✓").Or.StartWith("From the balance"), "the Editor town has one resident: its grants fall short of the office, the balance carries it");
-            LineVm buttons = vm.Lines.Single(l => l.Buttons != null);
-            Assert.That(buttons.Buttons.Select(b => b.Label), Is.EqualTo(new[] { "Give to the town", "Taxes and policies", "The town's books" }));
-            Assert.That(vm.Lines.Single(l => l.Label == "Council's office · service 100%").Meter, Is.EqualTo(100));
-            Assert.That(vm.Lines.Single(l => l.Label == "Health").Note, Is.EqualTo("Nothing to pay yet"));
-            Assert.That(vm.Lines.Single(l => l.Label != null && l.Label.StartsWith("District grant, tied")).Value, Is.EqualTo("Paid when the clinic is staffed"));
+            Assert.That(vm.Subtitle, Does.EndWith("Town money, never yours"));
+            Assert.That(vm.Tab, Is.EqualTo("tab:season"));
+            Assert.That(vm.Tabs.Select(b => b.Label).Take(2), Is.EqualTo(new[] { "This season", "Budget •" }).Or.EqualTo(new[] { "This season", "Budget" }));
+            Assert.That(vm.Lines[0].Figures.Select(f => f.Label).Take(2), Is.EqualTo(new[] { "Comes in a season", "Goes out a season" }));
+            foreach (FigureVm f in vm.Lines[0].Figures) WhyTests.AssertWords(f.Label, WhyView.Build(ctx, f.WhyKey, f.WhyId));
+            Assert.That(vm.Actions.Select(b => b.Label), Is.EqualTo(new[] { "Taxes and policies", "The town's books", "Give to the town" }));
+            Assert.That(vm.Lines.Any(l => l.Buttons != null || l.Tabs != null), Is.False, "nothing repeated above the rows");
+            Assert.That(vm.Lines.Single(l => l.Label == "Council's office").Note, Is.EqualTo("Clerk's wage · service 100%"));
+            Assert.That(vm.Lines.Single(l => l.Label == "Nothing to pay yet").Note, Does.StartWith("Health, "));
+            Assert.That(vm.Lines.Single(l => l.Label == "District grant for the clinic").Note, Is.EqualTo("Paid once the clinic has a doctor"));
             Assert.That(sim.State.ComputeHash(), Is.EqualTo(hash), "a view reads and never changes");
         }
 
-        // A close that can't be covered says so, with the department that would go unpaid first.
+        // A1: in every town, the rows of money in add up to "Comes in", the rows of money out to "Goes out", and in less out is what is left.
+        [Test]
+        public void FiguresAddUp()
+        {
+            int towns = 0;
+            foreach (Simulation sim in Situations.All())
+            {
+                if (!TreasuryRules.IsOpen(sim)) continue;
+                ViewContext ctx = ViewKit2.Context(sim);
+                SheetVm vm = TreasurySheet.Build(ctx);
+                Assert.That(TreasuryRules.Income(sim).Total, Is.EqualTo(TreasuryRules.ExpectedIncome(sim)));
+                long[] tiles = vm.Lines.Single(l => l.Figures != null).Figures.Select(f => Coins(f.Value.Replace("+", ""))).ToArray();
+                Assert.That(tiles[2], Is.EqualTo(System.Math.Abs(tiles[0] - tiles[1])));
+                Assert.That(tiles[0], Is.EqualTo(Coins(ctx.Fmt.Amount(TreasuryRules.Income(sim).Total))).Within(10));
+                int inAt = vm.Lines.FindIndex(l => l.IsHeader && l.Label == "Money in, a season"), outAt = vm.Lines.FindIndex(l => l.IsHeader && l.Label == "Money out, a season"), end = vm.Lines.FindIndex(outAt + 1, l => l.IsHeader);
+                Near(vm.Lines.GetRange(inAt + 1, outAt - inAt - 1).Where(l => !l.Dim && l.WhyKey != DebtSheet.Why || l.WhyId == DebtSheet.Advance), vm.Lines[inAt].Value);
+                Near(vm.Lines.GetRange(outAt + 1, (end < 0 ? vm.Lines.Count : end) - outAt - 1), vm.Lines[outAt].Value);
+                towns++;
+            }
+            Assert.That(towns, Is.GreaterThan(5));
+        }
+
+        private static long Coins(string v) { return long.Parse(Regex.Replace(v, @"[^\d−-]", "").Replace('−', '-'), System.Globalization.CultureInfo.InvariantCulture); }
+
+        /// <summary>The rows' coins add up to the total, to the coin.</summary>
+        private static void Near(System.Collections.Generic.IEnumerable<LineVm> rows, string total)
+        {
+            var list = rows.Where(l => l.Value != null && Regex.IsMatch(l.Value, @"\d")).ToList();
+            Assert.That(list.Sum(l => Coins(l.Value)), Is.EqualTo(Coins(total)), string.Join(" | ", list.Select(l => l.Label + " = " + l.Value)) + " against " + total);
+        }
+
+        // A close that can't be covered says how much, when and who goes without, and the planner says what closes the gap (B2, B3, B5).
         [Test]
         public void Sheet_Short()
         {
             Simulation sim = Situations.Township();
-            TreasuryState t = sim.State.Treasury;
-            var drain = new DrainTreasury();
-            Assert.That(sim.Execute(drain).Accepted, Is.True);
+            Assert.That(sim.Execute(new DrainTreasury()).Accepted, Is.True);
             EmptyOldVillage(sim);
             ViewContext ctx = ViewKit2.Context(sim);
             SheetVm vm = TreasurySheet.Build(ctx);
-            LineVm banner = vm.Lines.Single(l => l.Banner && l.NoteTone == Tone.Warn);
-            Assert.That(banner.Label, Does.StartWith("Short by"));
-            Assert.That(vm.Lines.Single(l => l.Label == "At the close").Value, Does.StartWith("Short by"));
+            string gap = ctx.Fmt.Coins(TreasuryRules.Forecast(sim).Short);
+            LineVm say = vm.Lines.Single(l => l.Banner && l.NoteTone == Tone.Warn);
+            Assert.That(say.Label, Does.StartWith("Short by " + gap + " at the "));
+            Assert.That(say.Label, Does.Contain("Council's office").And.Contain("unpaid or part paid"));
+            Assert.That(vm.Lines[0].Figures[2].Label, Is.EqualTo("Loses a season"));
+            Assert.That(vm.Lines.Single(l => l.Advisor != null).Advisor.Text, Does.Contain("A gift of " + gap + " closes the gap this time"));
+            WhyVm why = WhyView.Build(ctx, "treasuryDue", 0);
+            Assert.That(why.Rows.Take(4).Select(r => r.Label), Is.EqualTo(new[] { "The town's cash now", "Grants and taxes certain by the close", "All the bills", "Short by" }), "the sum first, the bills after");
+            Assert.That(why.Rows[3].Value, Is.EqualTo(gap));
+        }
+
+        // A town that spends more than it takes in says how long its savings last, and what would stop it.
+        [Test]
+        public void Sheet_Savings()
+        {
+            Simulation sim = Situations.Township();
+            EmptyOldVillage(sim);
+            ViewContext ctx = ViewKit2.Context(sim);
+            Assert.That(TreasuryRules.Forecast(sim).Short, Is.EqualTo(0));
+            SheetVm vm = TreasurySheet.Build(ctx);
+            Assert.That(vm.Lines.Single(l => l.Banner).Label, Does.Contain("but from savings. The " + ctx.Fmt.Coins(sim.State.Treasury.Cash) + " the town has last about "));
+            Assert.That(vm.Lines.Single(l => l.Advisor != null).Advisor.Text, Does.Contain("Raise a tax"));
+            WhyVm why = WhyView.Build(ctx, "treasuryDue", 0);
+            Assert.That(why.Rows[3].Label, Is.EqualTo("Left in the treasury after the close"));
+            Assert.That(why.Rows[3].Value, Is.Not.EqualTo("0 coins"), "A2");
+            sim.State.Treasury.HouseRate = sim.State.Treasury.BusinessRate = Sim.Core.Maths.Fixed.Zero;
+            Assert.That(TreasurySheet.Build(ctx).Lines.Single(l => l.Advisor != null).Advisor.Text, Does.Contain("Your taxes are below the usual rates. At 1.6% on houses and 10% on business"));
         }
 
         // AC-12: the works card says the town pays from its own money and shows the town's balance after; your cash isn't on it.
@@ -128,7 +182,7 @@ namespace Sim.View.Tests
             Assert.That(inOut.Lines.First(l => l.IsHeader).Label, Is.EqualTo("Money in · " + ctx.Fmt.Coins(moneyIn)));
             // Cash flow: the town's work holds the gifts (its own row inside it); opening + the work = closing.
             SheetVm cash = TreasurySheet.Statement(ctx, r.Period, TreasurySheet.CashFlow);
-            LineVm total = cash.Lines.Single(l => l.Label == "Money in less money out");
+            LineVm total = cash.Lines.Single(l => l.Label == "Cash in less cash out, works aside");
             Assert.That(cash.Lines.First(l => l.IsHeader).Label, Is.EqualTo("The town's work · " + total.Value));
             Assert.That(total.Value, Is.EqualTo(ctx.Fmt.Coins(r.Closing - r.Opening)), "no works built: the work is all the cash that moved");
             Assert.That(cash.Lines.Any(l => l.Label == "Of which gifts and charges from you"), Is.True);

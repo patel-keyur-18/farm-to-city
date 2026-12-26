@@ -15,7 +15,7 @@
 ## What this build changes (story by story)
 
 - **Town life (US-151).** From the Township, a *Town life* tab on the town sheet: approval, five reputation scores (each with its parts under a **?**), crime and inequality. Reputation draws families faster and lifts the treasury's grants a little. A crime overlay.
-- **Petitions (US-150).** Eight needs the town raises (a clinic, rent, jobs…); you promise by a date or decline; doing the thing answers it. Approval moves with the town's happiness and the answers, and only draws or turns away families.
+- **Petitions (US-150).** Eight needs (nine since ADR 0238: *Fix the road*) the town raises (a clinic, rent, jobs…); you promise by a date or decline; doing the thing answers it. Approval moves with the town's happiness and the answers, and only draws or turns away families.
 - **Festivals (US-149).** One a season at the community hall or the banyan square, paid by the treasury or as your gift. On the day nobody works except the stalls, and everyone is at the venue.
 - **Events (US-154).** One roll a day at 6:00: at most two cards wait, each with a named free default after 24 or 48 hours. 18 events; a fire and an epidemic are warned 48 hours ahead. Nothing major happens while you are away. A fire's flames are drawn on the burning house or business.
 - **Insurance (US-155).** Crop insurance (a switch that covers later sowings), property and business insurance bought at the close; claims are paid when the repair is paid.

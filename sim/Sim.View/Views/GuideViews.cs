@@ -553,7 +553,7 @@ namespace Sim.View.Views
         /// <summary>Up to five names, then "and N more" (spec 020 §3.7).</summary>
         private static string AtMostFive(ViewContext ctx, List<string> items)
         {
-            if (items.Count <= 5) return And(ctx, items);
+            if (items.Count <= 6) return And(ctx, items); // "and 1 more" is as long as its name
             return ctx.Strings.Get("hint.sowMore", "crops", string.Join(", ", items.GetRange(0, 5)), "n", (items.Count - 5).ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
 
@@ -752,6 +752,15 @@ namespace Sim.View.Views
                 One(lines, ctx, "progress.open.taxes", "coin"); // spec 022
                 if (g.Township != null && g.Township.Cohort.Households > 0) lines.Add(new LineVm(s.Get("progress.open.cohort", "n", ctx.Fmt.Integer(g.Township.Cohort.Households), "people", ctx.Fmt.Integer(g.Township.Cohort.Households * g.Township.Cohort.PeoplePerHousehold)), null) { Icon = "population" }); // spec 023 §3.5
             }
+            if (g.Treasury != null && g.Treasury.Era == era && Sim.Core.Town.TownLifeRules.Def(sim)?.Festival != null)
+            {
+                One(lines, ctx, "progress.open.festivals", "community_hall");
+                One(lines, ctx, "progress.open.works", "place_council_hall");
+                One(lines, ctx, "progress.open.townLife", "menu");
+                One(lines, ctx, "progress.open.insurance", "coin");
+                One(lines, ctx, "progress.open.growth", "business");
+                One(lines, ctx, "progress.open.builders", "deed");
+            } // spec 026 §3.1
             if (g.Treasury?.Borrowing != null && g.Treasury.Borrowing.Era == era) One(lines, ctx, "progress.open.borrowing", "coin"); // spec 040
             if (g.Treasury?.Taxes != null && g.Treasury.Taxes.MarketEra == era) One(lines, ctx, "progress.open.marketFee", "veg_stall");
             if (g.Town != null && era > 0 && g.Onboarding.Eras[era].Id == "town") { One(lines, ctx, "progress.open.townLand", "place_council_hall"); One(lines, ctx, "progress.open.townVote", "place_council_hall"); } // spec 036: the estate, land uses, flats and the ring; the first poll and the title

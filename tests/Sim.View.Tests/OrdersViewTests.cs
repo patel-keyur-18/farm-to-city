@@ -135,9 +135,9 @@ namespace Sim.View.Tests
             GuideKit.Ok(sim, new Sync(sim.State.Clock.LastWallUtc + 30 * 3600));
             AwayCard.Vm card = AwayCard.Build(ctx, sim.LastAwayReport);
             Assert.That(card, Is.Not.Null);
-            var rows = card.Lines.Concat(card.More).Where(l => l.Label.StartsWith("Supermarket order: ")).ToList();
-            Assert.That(rows.Count, Is.GreaterThanOrEqualTo(3));
-            Assert.That(rows.All(r => r.Value == "Ran out, nothing delivered"), Is.True);
+            var rows = card.Lines.Concat(card.More).Where(l => l.Label.StartsWith("Supermarket order")).ToList();
+            Assert.That(rows.Single().Label, Is.EqualTo("Supermarket orders not filled"), "one line for them all (finding B47)");
+            Assert.That(rows.Single().Value, Does.Contain(" and "));
         }
 
         [Test]

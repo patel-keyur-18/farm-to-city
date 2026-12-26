@@ -34,7 +34,7 @@ namespace Sim.View.Views
             {
                 vm.Icon = "school";
                 vm.Title = s.Get("school.title");
-                vm.Subtitle = s.Get("school.line");
+                vm.Subtitle = s.Get(Sim.Core.Town.TreasuryRules.IsOpen(sim) ? "school.lineTown" : "school.line");
                 int pupils = SchoolRules.Pupils(sim).Count, teachers = SchoolRules.Teachers(sim);
                 vm.Lines.Add(new LineVm(s.Get("school.pupils"), s.Get("school.pupilsValue", "n", ctx.Fmt.Integer(pupils), "seats", ctx.Fmt.Integer(teachers * d.SeatsPerTeacher)),
                     "schoolPupils") { Icon = "person_boy" });
@@ -172,7 +172,7 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             WhyVm vm = New(ctx, "why.schoolUpkeep.title", Money(ctx, SchoolRules.Upkeep(sim)));
             Row(vm, ctx, "why.schoolUpkeep.season", Money(ctx, SchoolRules.Upkeep(sim)));
-            Text(vm, ctx, "why.schoolUpkeep.text");
+            Text(vm, ctx, Sim.Core.Town.TreasuryRules.IsOpen(sim) ? "why.schoolUpkeep.textTown" : "why.schoolUpkeep.text");
             if (SchoolRules.State(sim).UpkeepUnpaidPeriod == sim.Period) Text(vm, ctx, "why.schoolUpkeep.unpaid");
             return vm;
         }

@@ -81,6 +81,12 @@ namespace Sim.View.Text
         /// <summary>Whole coins from money (1/100 coin), rounded half away from zero.</summary>
         public static long WholeCoins(long money) { return Money.RoundToCoin(money) / Money.Coin; }
 
+        /// <summary>"−0 coins" is nothing at all.</summary>
+        internal static string NoMinusZero(string text) { return text != null && text.StartsWith("−0 ", StringComparison.Ordinal) ? text.Substring(1) : text; }
+
+        /// <summary>To the coin shown, still in hundredths: figures rounded this way add up on the screen.</summary>
+        public static long Whole(long money) { return Money.RoundToCoin(money); }
+
         /// <summary>1,20,000 (no unit word), for tables and ledgers.</summary>
         public string Amount(long money) { return Integer(WholeCoins(money)); }
 
@@ -135,6 +141,9 @@ namespace Sim.View.Text
         /// <summary>1,850 kg, 70.7 kg, 0.4 kg: whole kg from 100 kg, one decimal below (grams in).</summary>
         public string Kg(long grams) { return Mass(grams, "unit.kg"); }
 
+        /// <summary>The same number without its unit, for a row whose name says "kg a day".</summary>
+        public string KgNumber(long grams) { return Mass(grams, null); }
+
         /// <summary>A litre good in millilitres: 1.5 L.</summary>
         public string Litres(long ml) { return Mass(ml, "unit.litre"); }
 
@@ -156,7 +165,7 @@ namespace Sim.View.Text
                 BigInteger tenths = (abs + 50) / 100;
                 amount = (tenths / 10).ToString(CultureInfo.InvariantCulture) + "." + (tenths % 10).ToString(CultureInfo.InvariantCulture);
             }
-            return _strings.Get(key, "amount", sign + amount);
+            return key == null ? sign + amount : _strings.Get(key, "amount", sign + amount);
         }
 
         /// <summary>5.30 /kg: two decimals.</summary>

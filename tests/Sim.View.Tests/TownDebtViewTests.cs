@@ -72,7 +72,7 @@ namespace Sim.View.Tests
             TreasuryReport r = sim.State.Treasury.Reports.Last();
             long debts = sim.State.Treasury.Ledger.Entries.Where(e => e.Period == period && e.Postings.Any(p => p.Account == Account.TownLoans || p.Account == Account.TownInterest)).Sum(e => e.Postings.Where(p => p.Account == Account.Cash).Sum(p => p.Amount));
             long built = sim.State.Treasury.Ledger.Entries.Where(e => e.Period == period).SelectMany(e => e.Postings).Where(p => p.Account == Account.Buildings && p.Amount > 0).Sum(p => p.Amount);
-            Assert.That(cash.Lines.Single(l => l.Label == "Money in less money out").Value, Is.EqualTo(ViewKit2.Context(sim).Fmt.Coins(r.Closing - r.Opening + built - debts)), "the loan is not the town's earnings");
+            Assert.That(cash.Lines.Single(l => l.Label == "Cash in less cash out, works aside").Value, Is.EqualTo(ViewKit2.Context(sim).Fmt.Coins(r.Closing - r.Opening + built - debts)), "the loan is not the town's earnings");
         }
 
         // Preview 30: a young town whose whole loan is over the limit is offered what the limit allows, and the card says what the town adds.
