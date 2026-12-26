@@ -288,6 +288,24 @@ namespace Sim.View.Tests
             Assert.That(rush.Value.Contains("what it holds"), Is.EqualTo(ExitRules.PriceAt(w, ExitRules.Defs(sim).RushedShare) == w.Book));
         }
 
+        // B27 (ADR 0329): a manager hired part-way through a season has no target in it, and his first report says why.
+        [Test]
+        public void B27_LateManagerNotJudged()
+        {
+            Simulation sim = Situations.Managed();
+            Business b = Of(sim, "bakery");
+            Worker m = ManagerRules.Of(sim, b.Id);
+            long season = sim.Clock.SecondsPerSeason;
+            m.HiredAt = sim.Period * season + 2 * 86_400;
+            SheetVm set = BusinessSheet.Build(ViewKit2.Context(sim), b.Id, BusinessSheet.Settings);
+            Assert.That(set.Lines.Single(l => l.Label == "Target this season").Value, Is.EqualTo("None: judged from next season"));
+            m.HiredAt -= season; // the season his last report was on
+            SheetVm report = ManagerSheet.Report(ViewKit2.Context(sim), b.Id);
+            Assert.That(report.Lines[0].Label, Is.EqualTo("No target this season"));
+            Assert.That(report.Lines[1].Note, Is.EqualTo("Started part-way through the season: judged from the next one."));
+            Assert.That(report.Lines[1].Badge, Is.Null);
+        }
+
         // B28: hiring a manager from a business's page keeps that business chosen through to the offer.
         [Test]
         public void B28_TheBusinessIsKept()

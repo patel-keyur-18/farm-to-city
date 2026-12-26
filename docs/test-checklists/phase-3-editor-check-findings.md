@@ -68,7 +68,7 @@ Numbers and statements that are false.
 - [x] B24 A business put up for sale says so only on its *Sell* page, not on its own page or in the hub
 - [x] B25 "Sold in a day at 85%: 1,27,181 coins" and "90% to 105% of its worth: 1,27,181 to 1,33,540": the least price is a floor, and nothing says why the percentages do not fit
 - [x] B26 A mill with no head miller paid its crew 93,899 and stood shut; the page says only "6 of 6 waiting"
-- [ ] B27 A manager hired on the last day is marked "Missed" against a whole season's target. **Owner**: a rule
+- [x] B27 A manager hired on the last day is marked "Missed" against a whole season's target. **Owner**: judged from the first full season
 - [x] B28 Hiring a manager from the bakery's page opens with the tea stall already chosen
 - [x] B29 The night shift's card gives the wage and the hours, not what the shift adds
 - [x] B30 The list of businesses to start shows your own with their cash, not their profit
