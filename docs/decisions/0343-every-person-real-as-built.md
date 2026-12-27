@@ -1,7 +1,7 @@
 # 0343. US-343 as built: every person real, at speed
 
 - **Date:** 2026-12-27
-- **Status:** Accepted (Preview 75 approved by the owner; the story waits for the owner's review)
+- **Status:** Accepted (the owner approved Preview 75 and the story, 2026-12-27)
 - **Related:** ADR 0341 §3 and 0342 (the City's size), 0132 (the last speed work), 0133 and 0315 (pages); spec 047 §3.6
 
 ## Context
