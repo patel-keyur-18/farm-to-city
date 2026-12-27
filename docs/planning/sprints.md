@@ -1786,7 +1786,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 ## Sprint 52 · Phase 4 · Town & City (4B: picture compression, then the plan)
 
-- **Status:** In progress (started 2026-12-27)
+- **Status:** Done (2026-12-27, PR #73)
 - **Branch:** `sprint/52-picture-compression-and-4b-plan`, from `main`
 - **Goal:** Every picture really compressed on the phone, read on the phone; then Phase 4B planned from that reading.
 - **Points:** 3 (US-340); the plan check has none
@@ -1805,3 +1805,28 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 3. Phase 4B's plan check with the owner, gaps one per message (ADR 0341, approved 2026-12-27)
 - [x] 4. Specs 047 and 048 written, their open rules closed with the owner one per message, approved (2026-12-27)
 - [x] 5. The independent review of the sprint (no blocker, 10 important, the rest minor), its findings fixed, the pull request
+
+## Sprint 53 · Phase 4 · Town & City (4B: real people at speed, growth, names)
+
+- **Status:** In progress (started 2026-12-27)
+- **Branch:** `sprint/53-real-people-growth-names`, from `main` after PR #73 (`aed75fce`)
+- **Goal:** A town of 5,000 real people runs at speed, a Town keeps growing by itself, and everyone has a name of their own.
+- **Points:** 15
+- **Specs:** 047 and 048 (approved). **For the owner to review this sprint:** 049 The City's gate (the college, the hospital, the solar park, your children at college, the City unlock)
+- **Device build:** No (Sprint 54)
+- **Save schema:** 42 (US-344 and US-347 together, with one fixture)
+- **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-343 | 5,000 people, each one real, at speed | [F17.1](features/F17.1-cohort-simulation.md) | 5 | Must | In progress |
+| US-344 | Families and building materials grow with the town | [F11.3](features/F11.3-population-flows-and-family-trees.md) | 5 | Must | To do |
+| US-347 | Names: more first names, and family names | [F11.1](features/F11.1-citizens-and-life-clock.md) | 5 | Must | To do |
+
+**Order of work**
+
+- [ ] 1. US-343 first: the riskiest. A miss of 2 seconds comes to the owner before US-344
+- [ ] 2. US-344, with Preview 73's Town page row approved before its UI
+- [ ] 3. US-347, with Preview 74 approved before its UI
+- [ ] 4. Spec 049 written, its open rules closed one per message, approved
+- [ ] 5. `balance.yml` at 200 seeds on the branch (US-344 changes rules), the independent review, the pull request
