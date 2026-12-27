@@ -446,6 +446,9 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0331 | When that notice runs out and your cash is short, the lender takes your savings deposit, then the cash you could draw from your businesses, before any land, and only what is overdue (money parked there escaped; amends 0330 and 0101 §2) |
 | 0332 | People come asking for work while you are away too, at the same times and at most 3 a job, and never leave until you have had two live days: they came only if the town was open as its clock passed a full hour, so short visits saw nobody (amends 0041 §7, specs 006 and 015) |
 | 0333 | The 200-seed balance run is weekly on `main`; by hand only on a branch that changes a rule or a balancing number, no longer at every sprint's end; a failed weekly run is read and fixed first (amends 0307) |
+| 0334 | The community hall, playground, water tower and drains each cover the whole map, so one building answers for every family (drains reached 24 of 182 home acres); no second plots (amends 0312, specs 023, 025, 026) |
+| 0335 | The community hall serves 600 people (was 250) and the playground 150 children (was 60), at the same price: they alone had no next step as the town grew; a City needs bigger ones (4B) |
+| 0336 | A petition ends the hour its work is done (a promise kept early counts at once; rents and work wait for the close); warnings two days and one day before a promise breaks or a petition lapses; how it ended in a message, the bell, the away card and a phone note |
 
 ## Current status
 

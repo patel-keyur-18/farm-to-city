@@ -353,7 +353,20 @@ namespace Sim.Core.Events
         protected override string Describe() { return "PetitionEnded(" + Id + ", topic " + Topic + ", " + Status + ", approval " + Points + ")"; }
     }
 
-    /// <summary>Approval moved (spec 026 §3.3): at a close, or when you declined a petition.</summary>
+    /// <summary>The coming close will break a promise, or end a petition nobody answered, unless something is done (ADR 0336): sent two days and one day before it.</summary>
+    public sealed class PetitionDue : SimEvent
+    {
+        public int Id { get; }
+        public int Topic { get; }
+        public bool Promised { get; }
+        public int Days { get; }
+
+        public PetitionDue(long simTime, int id, int topic, bool promised, int days) : base(simTime) { Id = id; Topic = topic; Promised = promised; Days = days; }
+
+        protected override string Describe() { return "PetitionDue(" + Id + ", topic " + Topic + (Promised ? ", promised" : ", unanswered") + ", " + Days + " days)"; }
+    }
+
+    /// <summary>Approval moved (spec 026 §3.3): at a close, when a petition was answered between closes, or when you declined one.</summary>
     public sealed class ApprovalMoved : SimEvent
     {
         public long From { get; }

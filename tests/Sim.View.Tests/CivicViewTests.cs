@@ -97,7 +97,7 @@ namespace Sim.View.Tests
 
             SheetVm play = Plot(sim, CivicDef.Playground);
             Assert.That(play.Lines.Select(l => l.Label), Does.Contain("Staff"));
-            Assert.That(play.Lines.First(l => l.Label.StartsWith("Capacity")).Value, Is.EqualTo("60 children"));
+            Assert.That(play.Lines.First(l => l.Label.StartsWith("Capacity")).Value, Is.EqualTo("150 children"));
             Assert.That(play.Lines.First(l => l.Label.StartsWith("Play for homes")).Value, Is.EqualTo("30% → 60%"));
             AssertWhys(sim, play);
             SheetVm hall = Plot(sim, CivicDef.Hall);

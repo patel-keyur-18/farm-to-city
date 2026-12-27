@@ -325,10 +325,7 @@ namespace Sim.View.Views
                     Level = AlertLevel.Decision, Text = s.Get(st.Window == BudgetWindow.Revise ? "alert.budgetRevise" : "alert.budgetSet"),
                     Action = ActionVm.Open("budget", s.Get("action.open"), new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.BudgetTab)),
                 });
-            if (TownLifeRules.Known(sim) && !ElectionRules.InOpposition(sim)) // spec 026 §3.2: a petition waits for an answer (a rival chair answers them in opposition)
-                foreach (Sim.Core.Town.TownPetition p in TownLifeRules.State(sim).Petitions)
-                    if (p.Status == Sim.Core.Town.PetitionStatus.Open)
-                        list.Add(new AlertVm { Level = p.Protest ? AlertLevel.Urgent : AlertLevel.Decision, Text = s.Get(p.Protest ? "alert.protest" : "alert.petition", "text", TownLifeSheet.Text(ctx, p), "n", ctx.Fmt.Integer(ElectionRules.Def(sim).ProtestHappiness)), Action = ActionVm.Open("petition:" + p.Id, s.Get("action.open"), new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.LifeTab)) });
+            PetitionNotes.Alerts(ctx, list); // spec 026 §3.2, ADR 0336
             PlantSheets.Alerts(ctx, list); // spec 042 §3.2: a plant idle for want of the grid
             FestivalSheet.Alerts(ctx, list); // spec 026 §3.1
             ElectionSheet.Alerts(ctx, list); // spec 041 §3.3: poll day tomorrow; the count is in
@@ -537,7 +534,8 @@ namespace Sim.View.Views
             // Only what ripened while away is news; things already waiting before don't bring the card back (ADR 0043 §8).
             if (becameReady > 0 && vm.ReadyCount > 0) rows.Add(new LineVm(s.Get("away.ready"), s.Plural("away.readyValue", vm.ReadyCount), "away", (long)AwayRow.Ready) { Icon = "basket" });
             foreach (KeyValuePair<long, LineVm> m in money) rows.Add(m.Value);
-            int afterMoney = System.Math.Min(rows.Count, ctx.Ui.AwayRowsMax - 1);
+            int moneyRows = rows.Count;
+            var news = new List<LineVm>(); // what never waits under "more": a festival held, how a petition ended (ADR 0321, ADR 0336)
 
             // The truck, the orders and the hands' held sales (spec 011 §7).
             if (truckGrams.Count > 0)
@@ -574,7 +572,10 @@ namespace Sim.View.Views
             // A festival's day of rest explains the sums: it stands right under them, never below a list of orders or "and N more".
             foreach (SimEvent e in events)
                 if (e is FestivalHeld fh)
-                    rows.Insert(afterMoney, new LineVm(s.Get("away.town"), s.Get("away.festival", "name", FestivalSheet.Name(ctx, fh.Kind), "venue", PeopleWords.Mid(FestivalSheet.VenueName(ctx, fh.Venue))), "away", (long)AwayRow.Town) { Icon = "place_council_hall", Note = s.Get("away.festivalNote") });
+                    news.Add(new LineVm(s.Get("away.town"), s.Get("away.festival", "name", FestivalSheet.Name(ctx, fh.Kind), "venue", PeopleWords.Mid(FestivalSheet.VenueName(ctx, fh.Venue))), "away", (long)AwayRow.Town) { Icon = "place_council_hall", Note = s.Get("away.festivalNote") });
+            if (!ElectionRules.InOpposition(sim)) // a rival chair answers petitions
+                foreach (SimEvent e in events)
+                    if (e is PetitionEnded pe) news.Add(new LineVm(s.Get("away.town"), PetitionNotes.Ended(ctx, pe.Topic, pe.Status), "away", (long)AwayRow.Town) { Icon = "place_council_hall" });
             rows.AddRange(ShopAway.Rows(ctx, events));
 
             foreach (var x in stood) // spec 044 §3.7: in the machines' own order
@@ -600,6 +601,7 @@ namespace Sim.View.Views
                 rows.Add(new LineVm(s.Get("away.prices"), s.Get("away.pricesValue", "pct", ctx.Fmt.Percent(indexTo / indexFrom - Fixed.One)), "away", (long)AwayRow.Index));
 
             int max = ctx.Ui.AwayRowsMax;
+            rows.InsertRange(System.Math.Min(moneyRows, System.Math.Max(3, max - news.Count)), news);
             for (int i = 0; i < rows.Count; i++) (i < max ? vm.Lines : vm.More).Add(rows[i]);
             return rows.Count == 0 ? null : vm;
         }
@@ -876,7 +878,7 @@ namespace Sim.View.Views
             // Spec 023 (the Township).
             { "RoadPetitioned", Use.StateOnly }, { "RoadBuilt", Use.Away }, { "HighwayOpened", Use.Away }, { "YourBondPaid", Use.Away }, { "RoadSanctioned", Use.Away }, { "RoadPaved", Use.Away }, { "RoadRenewed", Use.Away }, { "RoadWorn", Use.Away },
             { "ClinicStarted", Use.Motion }, { "ClinicBuilt", Use.Away }, { "QuartersStarted", Use.Motion }, { "QuartersBuilt", Use.Away }, { "DoctorComing", Use.StateOnly },
-            { "GateGoalMet", Use.StateOnly }, { "TownGoalMet", Use.StateOnly }, { "CohortJoined", Use.StateOnly }, { "ReputationRead", Use.StateOnly }, { "PetitionRaised", Use.StateOnly }, { "EventRaised", Use.Alert }, { "EventAnswered", Use.StateOnly }, { "EventDefaulted", Use.Away }, { "DisasterWarned", Use.Alert }, { "DisasterPassed", Use.Away }, { "FireStruck", Use.StateOnly }, { "EpidemicBegan", Use.StateOnly }, { "EpidemicEnded", Use.Away }, { "RegionalGrantPaid", Use.Away }, { "InsuranceStarted", Use.StateOnly }, { "InsuranceLapsed", Use.Away }, { "PremiumCharged", Use.StateOnly }, { "ClaimPaid", Use.Away }, { "CropNotInsured", Use.Away }, { "ContractOffered", Use.Away }, { "ContractAccepted", Use.StateOnly }, { "ContractFilled", Use.StateOnly }, { "ContractSettled", Use.Away }, { "PetitionEnded", Use.StateOnly }, { "ApprovalMoved", Use.StateOnly }, { "FestivalScheduled", Use.StateOnly }, { "FestivalHeld", Use.Away }, { "CohortHouseholdLeft", Use.Away },
+            { "GateGoalMet", Use.StateOnly }, { "TownGoalMet", Use.StateOnly }, { "CohortJoined", Use.StateOnly }, { "ReputationRead", Use.StateOnly }, { "PetitionRaised", Use.StateOnly }, { "EventRaised", Use.Alert }, { "EventAnswered", Use.StateOnly }, { "EventDefaulted", Use.Away }, { "DisasterWarned", Use.Alert }, { "DisasterPassed", Use.Away }, { "FireStruck", Use.StateOnly }, { "EpidemicBegan", Use.StateOnly }, { "EpidemicEnded", Use.Away }, { "RegionalGrantPaid", Use.Away }, { "InsuranceStarted", Use.StateOnly }, { "InsuranceLapsed", Use.Away }, { "PremiumCharged", Use.StateOnly }, { "ClaimPaid", Use.Away }, { "CropNotInsured", Use.Away }, { "ContractOffered", Use.Away }, { "ContractAccepted", Use.StateOnly }, { "ContractFilled", Use.StateOnly }, { "ContractSettled", Use.Away }, { "PetitionEnded", Use.Away }, { "PetitionDue", Use.Alert }, { "ApprovalMoved", Use.StateOnly }, { "FestivalScheduled", Use.StateOnly }, { "FestivalHeld", Use.Away }, { "CohortHouseholdLeft", Use.Away },
             { "DoctorArrived", Use.Away }, { "DoctorUnpaid", Use.Away }, { "DoctorLeft", Use.Away },
             { "HouseUpgradeStarted", Use.Motion }, { "HouseLayoutSet", Use.Away }, { "HouseholdMovedOut", Use.Away }, { "HouseholdMovedBack", Use.Away }, { "HouseUpgraded", Use.Away }, { "HomeUpgradeStarted", Use.Motion }, { "FounderMarried", Use.Motion }, { "MatchOffered", Use.Away }, { "HomeUpgraded", Use.Away }, { "CivicBuilt", Use.Away }, { "UtilityBuilt", Use.Away }, { "GridConnected", Use.Away }, { "BuildStarted", Use.StateOnly }, { "BuildHeld", Use.Away }, { "BuildFinished", Use.StateOnly }, { "LaneBuilt", Use.StateOnly }, { "RingOpened", Use.StateOnly }, { "PostAdvertised", Use.StateOnly }, { "PostFilled", Use.Away }, { "PostUnpaid", Use.Away }, { "PostVacated", Use.Away },
             // Spec 021 (the town treasury).

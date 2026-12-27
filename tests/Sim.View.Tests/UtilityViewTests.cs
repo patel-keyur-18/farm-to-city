@@ -58,7 +58,7 @@ namespace Sim.View.Tests
             Simulation sim = Situations.TownshipBuilt();
             ViewContext ctx = ViewKit2.Context(sim);
             var water = WhyView.Build(ctx, "utilityTown", 0);
-            Assert.That(water.Rows.Last().Label, Does.EndWith("A water tower reaches 1,500 metres and serves up to 400 people."));
+            Assert.That(water.Rows.Last().Label, Does.EndWith("A water tower reaches the whole town and serves up to 400 people."));
         }
 
         [Test]
@@ -90,7 +90,7 @@ namespace Sim.View.Tests
             }
             Assert.That(Plot(sim, Grid).Lines.Single(l => l.Label == "Capacity").Value, Is.EqualTo("No limit"));
             Assert.That(Plot(sim, Grid).Lines.Single(l => l.Label == "Reach").Value, Is.EqualTo("The whole town"));
-            Assert.That(Plot(sim, Tower).Lines.Single(l => l.Label == "Reach").Value, Is.EqualTo("1,500 m"));
+            Assert.That(Plot(sim, Tower).Lines.Single(l => l.Label == "Reach").Value, Is.EqualTo("The whole town"));
             Assert.That(Plot(sim, Generator).Lines.Select(l => l.Label), Does.Contain("Its smoke"), "the generator says what its smoke reaches");
             Assert.That(Plot(sim, Collection).Lines.Select(l => l.Label), Does.Contain("The collector's wage a season, from Utilities"));
         }
@@ -160,7 +160,7 @@ namespace Sim.View.Tests
             var labels = vm.Lines.Select(l => l.Label).ToList();
             Assert.That(labels, Does.Contain("Utilities service"));
             Assert.That(labels, Does.Contain("Health those homes keep"));
-            Assert.That(vm.Lines.Single(l => l.Label == "Reach").Value, Does.StartWith("1,500 m · "));
+            Assert.That(vm.Lines.Single(l => l.Label == "Reach").Value, Is.EqualTo("The whole town"));
             Assert.That(vm.Lines.Single(l => l.Label == "Health those homes keep").Value, Is.EqualTo("4 points a season"));
             AssertWhys(sim, vm);
         }
@@ -212,7 +212,7 @@ namespace Sim.View.Tests
             x.HomeId = home.Id;
             SheetVm vm = HouseholdSheet.Build(ViewKit2.Context(sim), x.Id);
             LineVm water = vm.Lines.Single(l => l.Label == "Water");
-            Assert.That(water.Value, Is.EqualTo("No clean water near"));
+            Assert.That(water.Value, Is.EqualTo("No clean water"));
             Assert.That(water.Note, Does.Contain("lose 4 points of health a season"));
             Assert.That(vm.Lines.Select(l => l.Label), Does.Contain("Drains"), "the old village makes it a big town");
             Assert.That(vm.Lines.Select(l => l.Label), Does.Contain("Waste taken away"));

@@ -459,7 +459,7 @@ The first primary school is funded by the founder, from the personal wallet or a
 
 **Town reputation** has five scores: livability, business climate, education, health and environment. They attract migrants, investors and regional grants.
 
-**Citizen voice.** Citizens raise petitions such as "We need a school closer to the east side." Petitions show what the town needs and feed the approval rating.
+**Citizen voice.** Citizens raise petitions such as "We need a school closer to the east side." Petitions show what the town needs and feed the approval rating. A petition ends the hour the work it asks for is done, and the game warns before a promise falls due (ADR 0336).
 
 ## City building
 

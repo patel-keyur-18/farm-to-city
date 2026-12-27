@@ -2,6 +2,7 @@ using System.Linq;
 using NUnit.Framework;
 using Sim.Core.Commands;
 using Sim.Core.Definitions;
+using Sim.Core.Events;
 using Sim.Core.Maths;
 using Sim.Core.People;
 using Sim.Core.Saves;
@@ -181,6 +182,98 @@ namespace Sim.Core.Tests
             Assert.That(Answer(sim, p.Id, 4).Accepted, Is.True);
             Assert.That(Reason(sim, p.Id, 0), Is.EqualTo(RejectReason.PetitionClosed), "a promise can't be withdrawn or declined");
             Assert.That(Reason(sim, p.Id, 1), Is.EqualTo(RejectReason.PetitionClosed));
+        }
+
+        private const long Day = 86400;
+
+        private static void Hall(Simulation sim)
+        {
+            CivicPost p = CivicRules.Post(sim, CivicDef.Hall);
+            p.Built = true;
+            p.Status = PostStatus.InPost;
+        }
+
+        private static void To(Simulation sim, long daysBeforeClose)
+        {
+            long season = sim.Clock.SecondsPerSeason;
+            sim.AdvanceTo((sim.State.Clock.SimTime / season + 1) * season - daysBeforeClose * Day);
+        }
+
+        // ADR 0336: a promise kept early counts the hour the work is done, not at its close; an unanswered petition the same, as done.
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Answered_Between_Closes(bool promised)
+        {
+            Simulation sim = Township();
+            TownLifeRules.AtClose(sim);
+            TownPetition p = Of(sim, PetitionDef.Hall);
+            if (promised) Assert.That(Answer(sim, p.Id, 4).Accepted, Is.True);
+            sim.AdvanceTo(sim.State.Clock.SimTime + 7200);
+            Assert.That(p.Ended, Is.False, "nothing built yet");
+            long before = Approval(sim);
+            sim.DrainEvents();
+            Hall(sim);
+            sim.AdvanceTo(sim.State.Clock.SimTime + 7200);
+            Assert.That(p.Status, Is.EqualTo(promised ? PetitionStatus.Kept : PetitionStatus.Done));
+            Assert.That(Approval(sim), Is.EqualTo(before + (promised ? D(sim).Kept : D(sim).Done)));
+            Assert.That(sim.DrainEvents().OfType<PetitionEnded>().Count(e => e.Topic == PetitionDef.Hall), Is.EqualTo(1), "said once");
+            Assert.That(TownLifeRules.State(sim).QuietUntil[PetitionDef.Hall], Is.EqualTo(TownLifeRules.State(sim).Closes + 1 + D(sim).QuietCloses), "no sooner asked again than if the close had ended it");
+        }
+
+        // Work and rents move from day to day: only the close judges them.
+        [Test]
+        public void Work_Waits_For_The_Close()
+        {
+            Simulation sim = Township();
+            Employ(sim);
+            Idle(sim, 4);
+            TownLifeRules.AtClose(sim);
+            TownPetition p = Of(sim, PetitionDef.Work);
+            Assert.That(Answer(sim, p.Id, 2).Accepted, Is.True);
+            Employ(sim);
+            PetitionRules.Hourly(sim);
+            Assert.That(p.Status, Is.EqualTo(PetitionStatus.Promised));
+        }
+
+        // ADR 0336: two days and one day before the close that would break a promise, a warning; none once the work is done, and none for a later promise.
+        [Test]
+        public void Due_Warnings()
+        {
+            Simulation sim = Township();
+            TownLifeRules.AtClose(sim);
+            TownPetition hall = Of(sim, PetitionDef.Hall), watch = Of(sim, PetitionDef.Watchman);
+            Assert.That(Answer(sim, hall.Id, 1).Accepted, Is.True);
+            Assert.That(Answer(sim, watch.Id, 4).Accepted, Is.True);
+            Assert.That((PetitionRules.Lapsing(sim, hall), PetitionRules.Lapsing(sim, watch)), Is.EqualTo((true, false)));
+            sim.DrainEvents();
+            To(sim, 1);
+            Assert.That(sim.DrainEvents().OfType<PetitionDue>().Where(e => e.Promised).Select(e => (e.Id, e.Days)), Is.EqualTo(new[] { (hall.Id, 2), (hall.Id, 1) }));
+
+            Simulation done = Township();
+            TownLifeRules.AtClose(done);
+            Assert.That(Answer(done, Of(done, PetitionDef.Hall).Id, 1).Accepted, Is.True);
+            Hall(done);
+            done.DrainEvents();
+            To(done, 1);
+            Assert.That(done.DrainEvents().OfType<PetitionDue>().Any(e => e.Topic == PetitionDef.Hall), Is.False);
+        }
+
+        // A petition nobody answered warns before its last close only; the phone's plan carries the warning and how it ended.
+        [Test]
+        public void Unanswered_Warns_And_Notifies()
+        {
+            Simulation sim = Township();
+            TownLifeRules.AtClose(sim);
+            TownPetition p = Of(sim, PetitionDef.Hall);
+            Assert.That(PetitionRules.Lapsing(sim, p), Is.False, "two closes to answer");
+            TownLifeRules.AtClose(sim);
+            Assert.That(PetitionRules.Lapsing(sim, p), Is.True);
+            To(sim, 2);
+            Assert.That(sim.DrainEvents().OfType<PetitionDue>().Single(e => e.Id == p.Id).Promised, Is.False);
+
+            var kinds = NotificationPlanner.Absence(sim).Where(i => i.CropId == PetitionDef.Hall.ToString()).Select(i => i.Kind).ToList();
+            Assert.That(kinds, Is.EqualTo(new[] { NotifyKind.PetitionDue, NotifyKind.PetitionLapsed }), "one day left, then lapsed at the close");
+            Assert.That(NotificationPlanner.ImportanceOf(NotifyKind.PetitionDue), Is.EqualTo(NotifyImportance.NeedsYou));
         }
 
         // AC-6: approval moves with happiness (70 neutral, at most 4 a close), stays 0–100, and changes only the pull.

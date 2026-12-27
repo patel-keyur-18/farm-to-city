@@ -332,6 +332,7 @@ namespace Game.Presentation
                     case OrderPaid _:
                         coins = true;
                         break;
+                    case PetitionDue _: case PetitionEnded _: if (!away) { string said = PetitionNotes.Toast(_ctx, e); if (said != null) Toast(said); } break; // ADR 0336
                     case OrdersPosted _: if (!away) Toast(_strings.Get("toast.orders")); break;
                     case OrderDelivered d:
                         // To the supermarket's van at the truck stop: from the store pill to the van (spec 011 §7).

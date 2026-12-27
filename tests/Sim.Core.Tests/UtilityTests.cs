@@ -70,7 +70,7 @@ namespace Sim.Core.Tests
         {
             Simulation sim = Township();
             Assert.That(UtilityRules.Defs(sim).Steps.Select(d => d.Tile).ToArray(), Is.EqualTo(new[] { 316, 300, 396, 324, 332, 279, 295, 332 }), "the plots approved from the ring's preview, the plants' by the river (Preview 43), and recycling on the post's acre (ADR 0304)");
-            Assert.That(UtilityRules.Defs(sim).Steps.Select(d => (d.Reach, d.Capacity)).Take(2).ToArray(), Is.EqualTo(new[] { (1500, 400), (600, 300) }));
+            Assert.That(UtilityRules.Defs(sim).Steps.Select(d => (d.Reach, d.Capacity)).Take(2).ToArray(), Is.EqualTo(new[] { (100000, 400), (600, 300) }));
             foreach (int u in new[] { Tower, Drains, Collection }) Assert.That(UtilityRules.TakesMaterials(sim, u), Is.True, "materials and masons");
             foreach (int u in new[] { Generator, Grid }) Assert.That(UtilityRules.TakesMaterials(sim, u), Is.False, "fitted the same day");
 
@@ -255,6 +255,19 @@ namespace Sim.Core.Tests
             Assert.That(UtilityRules.Strain(sim, x), Is.LessThan(strain));
         }
 
+        // ADR 0334: the hall, playground, tower and drains each cover every acre of the map, so a family is never left out by where its home stands.
+        [Test]
+        public void TownBuildingsCoverTheMap()
+        {
+            Simulation sim = Township();
+            foreach (Tile t in sim.State.Land.Tiles)
+            {
+                foreach (int c in new[] { CivicDef.Hall, CivicDef.Playground }) Assert.That(CivicRules.Covered(sim, c, t.Id), Is.True, "civic " + c + " at acre " + t.Id);
+                foreach (int u in new[] { Tower, Drains, Collection })
+                    Assert.That(CoverageRules.Within(sim, t.Id, UtilityRules.Def(sim, u).Tile, UtilityRules.Def(sim, u).Reach), Is.True, "utility " + u + " at acre " + t.Id);
+            }
+        }
+
         [Test]
         public void Without_Drains_A_Home_Acre_Loses_Land_Value()
         {
@@ -265,8 +278,7 @@ namespace Sim.Core.Tests
             int bare = sim.State.Land.Tiles.First(t => t.Terrain != Terrain.River && !sim.State.Land.Buildings.Any(b => b.TileId == t.Id)).Id;
             Assert.That(UtilityRules.DrainsMissing(sim, bare), Is.False, "an acre with no home is not hurt");
             Build(sim, Drains);
-            UtilityDef d = UtilityRules.Def(sim, Drains);
-            if (CoverageRules.Within(sim, tile, d.Tile, d.Reach)) Assert.That(UtilityRules.DrainsMissing(sim, tile), Is.False, "drains in reach");
+            Assert.That(UtilityRules.DrainsMissing(sim, tile), Is.False, "drains reach every home (ADR 0334)");
         }
 
         [Test]

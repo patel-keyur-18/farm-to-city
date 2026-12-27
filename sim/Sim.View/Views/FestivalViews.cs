@@ -110,7 +110,8 @@ namespace Sim.View.Views
             var dayIds = new int[d.DaysAhead];
             for (int i = 0; i < dayIds.Length; i++) dayIds[i] = i + 1;
             vm.Lines.Add(Strip(ctx, s.Get("festival.which"), days, "d", dayIds, i => DayName(ctx, i), i => Arg(venue, payer, i)));
-            vm.Lines.Add(new LineVm(s.Get("festival.lift", "in", ctx.Fmt.Integer(d.InReach), "out", ctx.Fmt.Integer(d.Outside), "m", ctx.Fmt.Integer(FestivalRules.Reach(sim, venue)), "venue", VenueShort(ctx, venue))
+            int reach = FestivalRules.Reach(sim, venue);
+            vm.Lines.Add(new LineVm((reach >= UtilityDef.Whole ? s.Get("festival.liftAll", "in", ctx.Fmt.Integer(d.InReach)) : s.Get("festival.lift", "in", ctx.Fmt.Integer(d.InReach), "out", ctx.Fmt.Integer(d.Outside), "m", ctx.Fmt.Integer(reach), "venue", VenueShort(ctx, venue)))
                 + " " + s.Get(payer == FestivalDef.Town ? "festival.treasuryHas" : "festival.youHave", "amount", ctx.Fmt.Coins(payer == FestivalDef.Town ? sim.State.Treasury.Cash : sim.State.Ledger.Cash)), null));
             OnTheDay(ctx, vm);
             vm.WideActions = true;

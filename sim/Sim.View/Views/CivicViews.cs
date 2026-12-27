@@ -112,10 +112,15 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            if (working)
+            if (working && d.Reach < UtilityDef.Whole)
                 vm.Lines.Add(Row(ctx, i, "civic.reach", s.Get("civic.reachValue", "m", ctx.Fmt.Integer(d.Reach), "in", ctx.Fmt.Integer(HomesInReach(sim, i)), "of", ctx.Fmt.Integer(sim.State.Citizens.Households.Count)), Reach));
-            else vm.Lines.Add(Row(ctx, i, "civic.reach", s.Get("civic.reachShort", "m", ctx.Fmt.Integer(d.Reach)), Reach));
+            else vm.Lines.Add(Row(ctx, i, "civic.reach", ReachText(ctx, d), Reach));
             vm.Lines.Add(Row(ctx, i, "civic.capacity", working ? s.Get(K(i, "capacityValue"), "cap", ctx.Fmt.Integer(d.Capacity), "n", ctx.Fmt.Integer(CivicRules.Served(sim, i))) : s.Get(K(i, "capacityShort"), "cap", ctx.Fmt.Integer(d.Capacity)), Capacity));
+        }
+
+        internal static string ReachText(ViewContext ctx, CivicDef d)
+        {
+            return d.Reach >= UtilityDef.Whole ? ctx.Strings.Get("utility.reachWhole") : ctx.Strings.Get("civic.reachShort", "m", ctx.Fmt.Integer(d.Reach));
         }
 
         private static int HomesInReach(Simulation sim, int i)
@@ -265,9 +270,9 @@ namespace Sim.View.Views
                     Text(vm, ctx, "why.civic.service.text");
                     return vm;
                 case CivicSheet.Reach:
-                    vm = New(ctx, "why.civic.reach.title", s.Get("civic.reachShort", "m", ctx.Fmt.Integer(d.Reach)));
-                    Row(vm, ctx, "why.civic.reach.reach", s.Get("civic.reachShort", "m", ctx.Fmt.Integer(d.Reach)));
-                    Text(vm, ctx, "why.civic.reach.text");
+                    vm = New(ctx, "why.civic.reach.title", CivicSheet.ReachText(ctx, d));
+                    Row(vm, ctx, "why.civic.reach.reach", CivicSheet.ReachText(ctx, d));
+                    Text(vm, ctx, d.Reach >= UtilityDef.Whole ? "why.utility.reach.whole" : "why.civic.reach.text");
                     return vm;
                 case CivicSheet.Capacity:
                     vm = New(ctx, "why.civic.capacity.title", s.Get("civic." + n + ".capacityValue", "cap", ctx.Fmt.Integer(d.Capacity), "n", ctx.Fmt.Integer(CivicRules.Served(sim, i))));

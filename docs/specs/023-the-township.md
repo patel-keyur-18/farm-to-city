@@ -123,7 +123,7 @@ One rule for every civic building, the school included: **a home is covered if i
 | Clinic | 2,000 m | 400 people | The district's doctor |
 | Watchman's post, hall, playground | §3.7 | §3.7 | §3.7 |
 
-On today's 16 × 12 map every home is inside the school's and the clinic's reach; reach only bites with the ring (spec 025). A soft ring is drawn on the map around a civic building when its sheet is open (Should).
+On today's 16 × 12 map every home is inside the school's and the clinic's reach; reach only bites with the ring (spec 025). The community hall and the playground cover the whole map (ADR 0334). A soft ring is drawn on the map around a civic building when its sheet is open (Should).
 
 ### 3.7 Civic buildings and their staff (G7, G7b)
 
@@ -134,7 +134,7 @@ From the Township the treasury builds three buildings on fixed public plots (app
 | One-off | 30,000 | 80,000 | 20,000 |
 | Upkeep a season | 1,500 | 3,000 | 1,000 |
 | Staff | A watchman, 24,000 a season | A caretaker, 15,000 a season | None |
-| Reach / capacity | 1,000 m / 300 people (700 before ADR 0312) | 1,000 m / 250 people | 1,000 m / 60 children (600 before ADR 0312) |
+| Reach / capacity | 1,000 m / 300 people (700 before ADR 0312) | the whole map / 600 people (1,000 m before ADR 0334, 250 people before ADR 0335) | the whole map / 150 children (600 m, then 1,000 m, before ADR 0334; 60 children before ADR 0335) |
 | Effect in reach | *Safety* 0.5 → 1.0 | *Belonging* 0.8 → 1.0; festivals held here (spec 026) | *Leisure* of households with children 0.30 → 0.60 |
 | Department | Safety | Safety | Safety |
 
