@@ -211,7 +211,7 @@ namespace Sim.View.Tests
             sim.State.Land.Buildings.Add(home);
             x.HomeId = home.Id;
             SheetVm vm = HouseholdSheet.Build(ViewKit2.Context(sim), x.Id);
-            LineVm water = vm.Lines.Single(l => l.Label == "Water");
+            LineVm water = vm.Lines.Single(l => l.Label == "Water" && l.WhyKey != BillViews.WaterWhy);
             Assert.That(water.Value, Is.EqualTo("No clean water"));
             Assert.That(water.Note, Does.Contain("lose 4 points of health a season"));
             Assert.That(vm.Lines.Select(l => l.Label), Does.Contain("Drains"), "the old village makes it a big town");
@@ -222,7 +222,7 @@ namespace Sim.View.Tests
             Build(sim, Drains);
             Build(sim, Collection);
             vm = HouseholdSheet.Build(ViewKit2.Context(sim), x.Id);
-            Assert.That(vm.Lines.Single(l => l.Label == "Water").Note, Does.StartWith("The water tower serves it"));
+            Assert.That(vm.Lines.Single(l => l.Label == "Water" && l.WhyKey != BillViews.WaterWhy).Note, Does.StartWith("The water tower serves it"));
             Assert.That(vm.Lines.Select(l => l.Label), Does.Not.Contain("Waste taken away"));
         }
 

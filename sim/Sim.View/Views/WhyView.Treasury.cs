@@ -294,7 +294,7 @@ namespace Sim.View.Views
             foreach ((string key, long v) in new[]
             {
                 ("treasury.untied", r.Untied), ("treasury.tied", r.Tied), ("treasury.heldNow", r.Held), ("treasury.advanceTaken", -r.AdvanceTaken), ("tax.house", r.House), ("tax.business", r.Business),
-                ("tax.market", r.Market), ("treasury.rents", r.Rents), ("treasury.highway", r.Highway), ("treasury.waste", r.Waste),
+                ("tax.market", r.Market), ("treasury.rents", r.Rents), ("treasury.highway", r.Highway), ("treasury.waste", r.Waste), ("bill.townPower", r.Bills.Power), ("bill.townWater", r.Bills.Water),
             })
                 if (v != 0) Row(vm, ctx, key, Money(ctx, v));
             Text(vm, ctx, "why.treasury.in.text");

@@ -88,7 +88,10 @@ namespace Sim.Core.Town
         }
 
         /// <summary>One big repair at today's prices: the content's share of what the building costs the town now (the town's share of one built with the district).</summary>
-        public static long Price(Simulation sim, int i)
+        public static long Price(Simulation sim, int i) { return Money.MulRate(Whole(sim, i), Def(sim).Share); }
+
+        /// <summary>What the building costs the town today.</summary>
+        public static long Whole(Simulation sim, int i)
         {
             long whole;
             if (IsUtility(i)) whole = UtilityRules.Cost(sim, Utilities[i - Tower]);
@@ -102,7 +105,7 @@ namespace Sim.Core.Town
                 case Embankment: whole = TreasuryRules.WorkCost(sim, FloodRules.Embankment(sim).Work); break;
                 default: whole = CivicRules.Cost(sim, CivicOf(i)); break;
             }
-            return Money.MulRate(whole, Def(sim).Share);
+            return whole;
         }
 
         /// <summary>What the building gives for its wear: 1, then the content's <c>worn</c> and <c>wornOut</c>.</summary>

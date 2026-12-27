@@ -12,7 +12,7 @@ The owner asked for maintenance of the town's buildings, paid by the treasury ev
 
 1. **Every 5 game years, 10% of what the building costs the town today (R1).** 17 buildings, from the village school to the embankment; those built with the district at the town's share. Not roads, the highway junction, your own buildings or the families' houses.
 2. **Not paid, it wears (R2):** 75%, then 50% of what it gives, a step a season, never lower and never closed. *Repair now* at any time from the town's money or as your gift, in a day. Nothing wears while you are away.
-3. **The town pays by itself at the close (R3),** after wages and upkeep, warned of a season ahead.
+3. **The town pays by itself at the close (R3),** after every department and the debts, from its own account in the books, warned of a season ahead. A repair so never takes a service's money.
 
 A building out of use (standing by, stood down) doesn't age. Older towns' buildings count their age from when they were built; those already due take turns, a season apart, with two seasons' notice. No new pictures.
 

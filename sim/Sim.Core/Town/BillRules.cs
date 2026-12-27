@@ -140,6 +140,9 @@ namespace Sim.Core.Town
             sim.Emit(new BillsCollected(now, b.Power, b.Water));
         }
 
+        /// <summary>The service came after the family made this season's budget: it has the money but set nothing aside, so it is billed from the next season (not let off).</summary>
+        public static bool FromNext(Household x, long aside) { return aside == 0 && x.Leisure + x.Saved > 0; }
+
         /// <summary>What the coming close will collect: what families have set aside and the old village can pay, at today's strength.</summary>
         public static Bills Expected(Simulation sim)
         {
@@ -148,8 +151,8 @@ namespace Sim.Core.Town
             foreach (Household x in sim.State.Citizens.Households)
             {
                 Due(sim, x, out long power, out long water);
-                b.Add(false, power, Math.Min(x.PowerBill, power), 1);
-                b.Add(true, water, Math.Min(x.WaterBill, water), 1);
+                if (!FromNext(x, x.PowerBill)) b.Add(false, power, Math.Min(x.PowerBill, power), 1);
+                if (!FromNext(x, x.WaterBill)) b.Add(true, water, Math.Min(x.WaterBill, water), 1);
             }
             if (CohortRules.Joined(sim)) Village(sim, b, Math.Max(0, CohortRules.LeisureTotal(sim) - CohortRules.TaxCollected(sim, TaxRules.Rate(sim, TaxKind.House))) + CohortRules.State(sim).Savings);
             return b;

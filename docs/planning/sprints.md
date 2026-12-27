@@ -1766,7 +1766,8 @@ Asked for by the owner on 2026-12-27. Branch `spec/045-utility-bills`. US-341 an
 
 - [x] Spec 045 written and approved (ADR 0337).
 - [x] Preview 69 approved. Spec 046, big repairs, written and approved (ADR 0338).
-- [ ] Preview 70, then the code of both, the Editor check, `balance.yml` at 200 seeds and the pull request.
+- [x] Preview 70 approved; the code of both, seen right in the Editor (100% and 125% text).
+- [ ] `balance.yml` at 200 seeds and the pull request.
 
 ## Sprint 52 · Phase 4 · Town & City (4B: picture compression, then the plan)
 

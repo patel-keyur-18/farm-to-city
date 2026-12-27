@@ -112,6 +112,10 @@ namespace Sim.Core.Tests
             Assert.That(BillRules.SetAside(sim, x, price + 5), Is.EqualTo(5));
             BillRules.SetAside(sim, x, 0);
             Assert.That(x.PowerBill, Is.Zero);
+            int off = BillRules.Expected(sim).PowerLetOff;
+            x.Leisure = 500 * Coin; // the grid came after its budget: billed from the next season, not let off
+            Assert.That(BillRules.Expected(sim).PowerLetOff, Is.EqualTo(off - 1));
+            x.Leisure = 0;
             int behind = x.RentBehind;
             sim.AdvanceTo(TreasuryTests.NextClose(sim) + 1);
             Assert.That(x.RentBehind, Is.EqualTo(behind));

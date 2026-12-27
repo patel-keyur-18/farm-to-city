@@ -325,6 +325,7 @@ namespace Sim.View.Views
                     Level = AlertLevel.Decision, Text = s.Get(st.Window == BudgetWindow.Revise ? "alert.budgetRevise" : "alert.budgetSet"),
                     Action = ActionVm.Open("budget", s.Get("action.open"), new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.BudgetTab)),
                 });
+            RepairViews.Alerts(ctx, list); // spec 046 §7
             PetitionNotes.Alerts(ctx, list); // spec 026 §3.2, ADR 0336
             PlantSheets.Alerts(ctx, list); // spec 042 §3.2: a plant idle for want of the grid
             FestivalSheet.Alerts(ctx, list); // spec 026 §3.1
@@ -573,6 +574,8 @@ namespace Sim.View.Views
             foreach (SimEvent e in events)
                 if (e is FestivalHeld fh)
                     news.Add(new LineVm(s.Get("away.town"), s.Get("away.festival", "name", FestivalSheet.Name(ctx, fh.Kind), "venue", PeopleWords.Mid(FestivalSheet.VenueName(ctx, fh.Venue))), "away", (long)AwayRow.Town) { Icon = "place_council_hall", Note = s.Get("away.festivalNote") });
+            foreach (SimEvent e in events) // spec 046 §3.4: a building that wore, never under "and N more"
+                if (e is RepairMissed rm) news.Add(new LineVm(s.Get("away.town"), RepairViews.Toast(ctx, rm), "away", (long)AwayRow.Town) { Icon = "place_council_hall" });
             if (!ElectionRules.InOpposition(sim)) // a rival chair answers petitions
                 foreach (SimEvent e in events)
                     if (e is PetitionEnded pe) news.Add(new LineVm(s.Get("away.town"), PetitionNotes.Ended(ctx, pe.Topic, pe.Status), "away", (long)AwayRow.Town) { Icon = "place_council_hall" });
@@ -764,6 +767,7 @@ namespace Sim.View.Views
                     case GrantWasted _: rows.Add(Row(s.Get("away.town"), s.Get("away.grantWasted"), "place_council_hall")); break;
                     case GrantOpenedShop _: rows.Add(Row(s.Get("away.town"), s.Get("away.grantOpened"), "place_council_hall")); break;
                     case MotionCarried mc: rows.Add(Row(s.Get("away.town"), s.Get("rival.awayMotion", "rival", sim.Config.Game.Elections.Rivals[mc.Rival].Name), "place_council_hall")); break; // the motion carried at a close
+                    case RepairPaid rp: rows.Add(Row(s.Get("away.town"), s.Get("away.repairPaid", "what", RepairViews.Title(ctx, rp.Building), "amount", ctx.Fmt.Coins(rp.Price)), "place_council_hall")); break; // spec 046
                     case ProtestStarted ps: rows.Add(Row(s.Get("away.town"), s.Get("council.awayProtest", "text", CouncilSheet.PetitionText(ctx, ps.Id)), "place_council_hall")); break; // spec 041 §3.10
                     case ProtestEnded pe: rows.Add(Row(s.Get("away.town"), s.Get("council.awayProtestEnded", "text", CouncilSheet.PetitionText(ctx, pe.Id)), "place_council_hall")); break;
                     case RivalActed ra: rows.Add(new LineVm(s.Get("rival.awayTitle", "rival", sim.Config.Game.Elections.Rivals[ra.Rival].Name), null, "away", (long)AwayRow.Town) { Icon = sim.Config.Game.Elections.Rivals[ra.Rival].Portrait, Note = RivalSheet.Acted(ctx, ra) }); break; // spec 041 §3.5: what the chair did while you were away
@@ -878,7 +882,7 @@ namespace Sim.View.Views
             // Spec 023 (the Township).
             { "RoadPetitioned", Use.StateOnly }, { "RoadBuilt", Use.Away }, { "HighwayOpened", Use.Away }, { "YourBondPaid", Use.Away }, { "RoadSanctioned", Use.Away }, { "RoadPaved", Use.Away }, { "RoadRenewed", Use.Away }, { "RoadWorn", Use.Away },
             { "ClinicStarted", Use.Motion }, { "ClinicBuilt", Use.Away }, { "QuartersStarted", Use.Motion }, { "QuartersBuilt", Use.Away }, { "DoctorComing", Use.StateOnly },
-            { "GateGoalMet", Use.StateOnly }, { "TownGoalMet", Use.StateOnly }, { "CohortJoined", Use.StateOnly }, { "ReputationRead", Use.StateOnly }, { "PetitionRaised", Use.StateOnly }, { "EventRaised", Use.Alert }, { "EventAnswered", Use.StateOnly }, { "EventDefaulted", Use.Away }, { "DisasterWarned", Use.Alert }, { "DisasterPassed", Use.Away }, { "FireStruck", Use.StateOnly }, { "EpidemicBegan", Use.StateOnly }, { "EpidemicEnded", Use.Away }, { "RegionalGrantPaid", Use.Away }, { "InsuranceStarted", Use.StateOnly }, { "InsuranceLapsed", Use.Away }, { "PremiumCharged", Use.StateOnly }, { "ClaimPaid", Use.Away }, { "CropNotInsured", Use.Away }, { "ContractOffered", Use.Away }, { "ContractAccepted", Use.StateOnly }, { "ContractFilled", Use.StateOnly }, { "ContractSettled", Use.Away }, { "PetitionEnded", Use.Away }, { "PetitionDue", Use.Alert }, { "ApprovalMoved", Use.StateOnly }, { "FestivalScheduled", Use.StateOnly }, { "FestivalHeld", Use.Away }, { "CohortHouseholdLeft", Use.Away },
+            { "GateGoalMet", Use.StateOnly }, { "TownGoalMet", Use.StateOnly }, { "CohortJoined", Use.StateOnly }, { "ReputationRead", Use.StateOnly }, { "PetitionRaised", Use.StateOnly }, { "EventRaised", Use.Alert }, { "EventAnswered", Use.StateOnly }, { "EventDefaulted", Use.Away }, { "DisasterWarned", Use.Alert }, { "DisasterPassed", Use.Away }, { "FireStruck", Use.StateOnly }, { "EpidemicBegan", Use.StateOnly }, { "EpidemicEnded", Use.Away }, { "RegionalGrantPaid", Use.Away }, { "InsuranceStarted", Use.StateOnly }, { "InsuranceLapsed", Use.Away }, { "PremiumCharged", Use.StateOnly }, { "ClaimPaid", Use.Away }, { "CropNotInsured", Use.Away }, { "ContractOffered", Use.Away }, { "ContractAccepted", Use.StateOnly }, { "ContractFilled", Use.StateOnly }, { "ContractSettled", Use.Away }, { "PetitionEnded", Use.Away }, { "PetitionDue", Use.Alert }, { "BillsCollected", Use.StateOnly }, { "RepairPaid", Use.Away }, { "RepairMissed", Use.Away }, { "RepairDone", Use.StateOnly }, { "ApprovalMoved", Use.StateOnly }, { "FestivalScheduled", Use.StateOnly }, { "FestivalHeld", Use.Away }, { "CohortHouseholdLeft", Use.Away },
             { "DoctorArrived", Use.Away }, { "DoctorUnpaid", Use.Away }, { "DoctorLeft", Use.Away },
             { "HouseUpgradeStarted", Use.Motion }, { "HouseLayoutSet", Use.Away }, { "HouseholdMovedOut", Use.Away }, { "HouseholdMovedBack", Use.Away }, { "HouseUpgraded", Use.Away }, { "HomeUpgradeStarted", Use.Motion }, { "FounderMarried", Use.Motion }, { "MatchOffered", Use.Away }, { "HomeUpgraded", Use.Away }, { "CivicBuilt", Use.Away }, { "UtilityBuilt", Use.Away }, { "GridConnected", Use.Away }, { "BuildStarted", Use.StateOnly }, { "BuildHeld", Use.Away }, { "BuildFinished", Use.StateOnly }, { "LaneBuilt", Use.StateOnly }, { "RingOpened", Use.StateOnly }, { "PostAdvertised", Use.StateOnly }, { "PostFilled", Use.Away }, { "PostUnpaid", Use.Away }, { "PostVacated", Use.Away },
             // Spec 021 (the town treasury).

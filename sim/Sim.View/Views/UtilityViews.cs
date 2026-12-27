@@ -228,6 +228,7 @@ namespace Sim.View.Views
             if (working && UtilityRules.Scale(sim, u) < Fixed.One) { capacity.Note = s.Get("utility.capacityOver", "pct", ctx.Fmt.Percent(UtilityRules.Scale(sim, u))); capacity.NoteTone = Tone.Warn; }
             vm.Lines.Add(capacity);
             vm.Lines.Add(Row(ctx, u, "utility.pays", ctx.Fmt.Coins(UtilityRules.Runs(sim, u)), Upkeep));
+            BillViews.Utility(ctx, vm.Lines, u); // spec 045 §7
             if (d.ExtraLine >= 0) vm.Lines.Add(Row(ctx, u, K(u, "extra"), ctx.Fmt.Coins(UtilityRules.Extra(sim, u)), Extra));
             vm.Lines.Add(LineVm.Header(s.Get("civic.hdrDoes")));
             switch (u)

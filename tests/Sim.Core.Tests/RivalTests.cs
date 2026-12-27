@@ -141,12 +141,13 @@ namespace Sim.Core.Tests
             foreach (Command c in new Command[]
             {
                 new SetBudget(t, 0, 1), new AcceptBudget(t), new SetTaxRate(t, TaxKind.House, Fixed.Zero), new UndoTaxRate(t, TaxKind.House), new EnactPolicy(t, PolicyId.Subsidy), new RepealPolicy(t, PolicyId.Subsidy),
-                new CommissionWorks(t, "water_tower"), new CommissionWorks(t, "water_tower", 0, 100_000 * Coin, true, 8), new PaveRoad(t, 0, false), new RepairRoad(t, 0),
+                new CommissionWorks(t, "water_tower"), new CommissionWorks(t, "water_tower", 0, 100_000 * Coin, true, 8), new PaveRoad(t, 0, false), new RepairRoad(t, 0), new RepairBuilding(t, 0, false),
                 new WidenTownPlan(t, "e1"), new NarrowTownPlan(t, "e1"), new PostCivicJob(t, 0), new DismissStaff(t, 0), new AnswerPetition(t, 1, 0), new ScheduleFestival(t, 0, 0, 1),
             })
                 Assert.That(Of(c), Is.EqualTo(RejectReason.NotTheChair), c.GetType().Name);
             Assert.That(Of(new ScheduleFestival(t, 0, 1, 1)), Is.Not.EqualTo(RejectReason.NotTheChair), "a festival you pay for");
             Assert.That(Of(new GiveToTreasury(t, 10_000 * Coin)), Is.Not.EqualTo(RejectReason.NotTheChair), "a gift");
+            Assert.That(Of(new RepairBuilding(t, 0, true)), Is.Not.EqualTo(RejectReason.NotTheChair), "a repair you give (spec 046)");
             Assert.That(Of(new SeeCount(t)), Is.EqualTo(RejectReason.NoCount));
             Assert.That(Of(new PetitionRoad(t)), Is.Not.EqualTo(RejectReason.NotTheChair), "a road petition you pay a share of");
             Ok(sim, new GiveToTreasury(t, 10_000 * Coin));

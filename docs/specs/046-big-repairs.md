@@ -1,6 +1,6 @@
 # 046. Big repairs for the town's buildings
 
-- Status: Approved (owner, 2026-12-27; R1 to R3 closed one per message, ADR 0338). Screens wait for Preview 70
+- Status: Implemented (approved by the owner 2026-12-27, R1 to R3 closed one per message, ADR 0338; Preview 70 approved)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Public money (the treasury), Buildings (condition)
@@ -45,7 +45,7 @@ Prices are year-0 prices that follow the price index. Money is `long`; a price t
 
 | Building | Department | One repair | Worn, it gives less of |
 | --- | --- | --- | --- |
-| Village school | Education | 10,500 | places for pupils |
+| Village school | Education | 10,500 | places for pupils (the eldest keep theirs; the others miss that school year) |
 | Clinic | Health | 4,800 | care (as a crowded clinic) |
 | Watchman's post | Safety | 3,000 | safety, crime kept down |
 | Community hall | Safety | 8,000 | Belonging |
@@ -69,9 +69,9 @@ The last four were built with the district: the repair is 10% of the town's shar
 
 ### 3.3 The town pays by itself (R3)
 
-- A due repair is a line of its building's department at that close, after the department's wages and upkeep, the longest overdue first: the way a road's renewal is paid (spec 021 §3.4, spec 039 §3.2).
+- A due repair is paid at that close **after every department and the town's debts**, from what is left, the longest overdue first. It has an account of its own, *Big repairs*, and no department's budget changes, so a repair never takes money from a service and an unpaid one never lowers one.
 - It is paid whole or not at all.
-- **A season ahead** it is in the department's budget needs, on the treasury's page and in the bell.
+- **A season ahead** it is in the bell, with whether the town will have the money; the treasury's page lists the next three at all times. It is in no season figure, because it comes once in 5 years.
 - A paid repair takes 24 hours. The building goes on working through it.
 - A rival chair pays repairs the same way.
 
@@ -118,7 +118,7 @@ A building that stands when the town is first opened with this rule counts its a
 
 ## 7. UI
 
-Rows on pages that exist, no new page. Preview 70 to the owner before any screen code.
+Rows on pages that exist, no new page (Preview 70). The two buttons are the page's bottom line; on a page that has its own buttons they stand on the *Big repair* row, so there is still one line.
 
 ```
 The community hall's page                 Town treasury, "Money out"
@@ -137,7 +137,7 @@ Worn                                      The bell, a season ahead
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
 | AC-1 | Each building of §3.2 falls due 20 seasons after it opens or was repaired, at 10% of its price today | `RepairTests.Due_Cost` |
-| AC-2 | A due repair is paid at the close after wages and upkeep, from the town's money only, and is in the needs a season ahead | `RepairTests.Paid` |
+| AC-2 | A due repair is paid whole at the close after every department, from the town's money only, in its own account | `RepairTests.Paid` |
 | AC-3 | Unpaid, a building drops to 75%, then 50%, never lower and never closed, and gives (and bills) that much less | `RepairTests.Wears` |
 | AC-4 | Nothing drops while away; one held step lands on return, or none if it was paid | `RepairTests.Away` |
 | AC-5 | Repair now restores it in 24 h from the town's money or your gift, and is refused as §5 says | `RepairTests.Now` |

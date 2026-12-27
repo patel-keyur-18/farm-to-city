@@ -1,6 +1,6 @@
 # 045. Water and electricity bills
 
-- Status: Approved (owner, 2026-12-27; G1 to G5 closed one per message, ADR 0337). Screens wait for Preview 69
+- Status: Implemented (approved by the owner 2026-12-27, G1 to G5 closed one per message, ADR 0337; Preview 69 approved)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Public money (the treasury), Citizens (household budgets)
@@ -77,7 +77,7 @@ These are estimates from saved towns, not a balance run (§9).
 
 - **The town's books:** two new incomes, *Electricity bills* and *Water bills*. They are the town's own income, so they count toward its credit rating and toward a surplus (specs 036 and 040).
 - **The budget guard:** the card that builds a tower, plant, generator or grid counts the bills it will bring as well as its upkeep.
-- **Families:** leisure money and saving fall by the bill. Happiness reads only whether a family has leisure money at all, so it moves only for a family left with none, and slightly for the old village. A restaurant sells a little less.
+- **Families:** leisure money and saving fall by the bill. Happiness reads only whether a family has leisure money at all, so it moves only for a family left with none. A restaurant sells a little less.
 - **You:** nothing is taken from your cash, and rents don't change.
 - **Opposition:** a rival chair collects the bills the same way.
 
@@ -92,7 +92,7 @@ These are estimates from saved towns, not a balance run (§9).
 | Household | `PowerBill`, `WaterBill` | long | set aside this season; hashed once used |
 | Treasury ledger | accounts `ElectricityBills` (4641), `WaterBills` (4642) | long | the town's income |
 
-An older save loads with no bill set aside. Its families set the first ones aside at the next close and pay at the one after.
+An older save loads with no bill set aside. Its families set the first ones aside at the next close and pay at the one after; until then their pages say *From the next season*, and they are not counted as let off. The old village pays from its purse at the first close.
 
 ## 5. Commands and events
 
@@ -100,7 +100,7 @@ No command: the town bills by itself (G2).
 
 | Event | Payload | Emitted when | Consumers |
 | --- | --- | --- | --- |
-| `BillsCollected` | electricity, water, families who paid, families let off | at each close with a bill | the away card, the treasury's *Why?* |
+| `BillsCollected` | electricity, water | at each close with a bill | the town's books (the away card's row was cut, §11) |
 
 ## 6. Decision card
 
