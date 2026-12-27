@@ -1,7 +1,8 @@
 # 0341. Phase 4B plan check: the City half
 
 - **Date:** 2026-12-27 (started)
-- **Status:** Draft. Gaps 1 to 12 are closed with the owner, one per message (2026-12-27); the plan (gap 13) waits for the owner's word
+- **Status:** Accepted (the owner, 2026-12-27: every gap closed one per message, the plan approved)
+- **Amends:** ADR 0226 (§3.7 apartment blocks and outgrowth villages, the City's day in §4, 4B's businesses in §9, 4B's outline and exit gate), ADR 0231 (traffic placed), ADR 0313 (the 20% rule at the City's day); the GDD's eras, businesses, identity, performance budget and roadmap
 - **Related:** ADR 0226 (the two halves; 4B's outline), 0266 to 0269 (the Town gate and its day), 0231 (traffic), 0313 (the 20% rule at year 12), 0314 (the playtest runs beside 4B), 0335 (bigger city buildings), 0340 (the art budget, 240 MB)
 
 ## Measured before the first question (2026-12-27)
@@ -80,7 +81,7 @@ Bot towns on `main`'s rules, run past the Town in a throwaway program (not in th
     - The bots reach the City at a median of about day 400, never stuck.
     - ADR 0016's 20% rule holds at the City's day too (1.299 at year 12 today, ADR 0313), and no money loop, on 1,000 seeds.
 
-## Proposed plan (gap 13, waiting for the owner)
+## The plan (gap 13, approved by the owner, 2026-12-27)
 
 126 points, 123 of them after Sprint 52. At most 2 specs a sprint, each approved a sprint before its code.
 

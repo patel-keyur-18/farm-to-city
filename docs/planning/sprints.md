@@ -52,7 +52,15 @@
 | S49 | 17–23 Feb 2027 | 4A | Who works the plough and the tractor (US-326); the yard sheet and polish (US-327); the tailor and the carpenter (US-329, Could); recycling (US-330, Could). | 16 | — | No (moved to S50) |
 | S50 | 24 Feb – 2 Mar 2027 | 4A | The 4A exploit checks and balance (US-331); the Town playtest town and the Release build (US-332); the Coulds (cut, ADR 0308): tractor hire and own cold store (US-333), sharecropping and breed improvement (US-334), pensions and strikes (US-335). | 8 | — | Yes: Release (the playtest) |
 | S51 | from 2026-12-25 | 4A | Every Phase 4 checklist row in the Editor, fixes, then the Development and Release builds (ADR 0314). The 4-week Town playtest (US-336, US-337) runs beside 4B with no sprint number. | — | — | Yes: Development, then Release |
-| S52 | after Sprint 51 | 4B | Every picture compressed on the phone (US-340), first; then Phase 4B's plan check from the new memory reading (ADR 0319). | 3 | — | Yes: Development |
+| S52 | from 2026-12-27 | 4B | Every picture compressed on the phone (US-340); Phase 4B's plan check (ADR 0341). | 3 | 047, 048 | Yes: Development, then Release |
+| S53 | after S52 | 4B | 5,000 people at speed (US-343); families and materials grow with the town (US-344); names (US-347). | 15 | 049 | No |
+| S54 | after S53 | 4B | Two more floors on the flats (US-345); public buildings enlarged (US-346); the solar park (US-350). | 21 | 050, 051 | Yes |
+| S55 | after S54 | 4B | The college (US-348); the hospital (US-349); your children at college (US-351, Should); the City unlock (US-338). | 21 | 052 | No |
+| S56 | after S55 | 4B | Cotton (US-352); the textile mill (US-353); the mall (US-354). | 19 | 053 | Yes |
+| S57 | after S56 | 4B | The IT firm (US-355); the export house (US-356); season contracts (US-168); traffic (US-328, Should). | 20 | — | No |
+| S58 | after S57 | 4B | Shares (US-357, Should); the City's title (US-165, Should); 4B's exploit checks and balance (US-358); the Editor check, the playtest town and the builds (US-359). | 21 | — | Yes: Development, then Release |
+
+The 4-week City playtest (US-360) and the City gate (US-361) run beside Phase 5 with no sprint number (ADR 0341 §13).
 
 ## Sprint 0 · 19–25 Oct 2026 · Phase 0
 
@@ -1782,8 +1790,8 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - **Branch:** `sprint/52-picture-compression-and-4b-plan`, from `main`
 - **Goal:** Every picture really compressed on the phone, read on the phone; then Phase 4B planned from that reading.
 - **Points:** 3 (US-340); the plan check has none
-- **Specs for the owner to review:** none for US-340 (spec 032 §3.2 already asks for ASTC 4×4; the build did not give it). 4B's first specs are named by the plan check
-- **Device build:** Yes: Development, for US-340's reading
+- **Specs for the owner to review:** none for US-340 (spec 032 §3.2 already asks for ASTC 4×4; the build did not give it). 4B's first two, written in this sprint: 047 *Growing to a City* and 048 *Names*
+- **Device build:** Yes: Development for US-340's reading (read 2026-12-27), then a Release build for the Town playtest
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
 
 | Story | Title | Feature | Points | Priority | Status |
@@ -1794,4 +1802,5 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 - [x] 1. US-340, first and alone: no new picture is added before it is done and read on the phone (ADR 0319)
 - [x] 2. The memory reading sets 4B's art budget: 240 computed MB (ADR 0340, the owner's pick; it replaces ADR 0230's)
-- [ ] 3. Phase 4B's plan check with the owner, gaps one per message: the City's stories, sprints, first specs and the day the City is aimed at (ADR 0226 §1, 0269); recorded as an ADR
+- [x] 3. Phase 4B's plan check with the owner, gaps one per message (ADR 0341, approved 2026-12-27)
+- [ ] 4. Specs 047 and 048 written, their open rules closed with the owner one per message, approved
