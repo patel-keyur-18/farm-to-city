@@ -21,7 +21,7 @@ namespace Sim.Core.People
         /// <summary>People the home holds: a hand's hut its hands, a family house its capacity.</summary>
         public static int Capacity(Simulation sim, Household x)
         {
-            Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+            Building b = sim.State.Land.FindBuilding(x.HomeId);
             if (b == null) return x.Members.Count;
             if (b.Def == sim.Config.Game.Population.House || Sim.Core.Town.ClinicRules.IsQuarters(sim, b)) return sim.Config.Game.Population.HouseCapacity;
             return System.Math.Max(1, sim.Config.Game.Buildings[b.Def].HousesHands);
@@ -58,7 +58,7 @@ namespace Sim.Core.People
                 ? (three + Sim.Core.Town.CivicRules.Safety(sim, x)).MulRatio(1, 4) // spec 023 §3.7: the Township's fourth part
                 : three.MulRatio(1, 3);
             Fixed belonging = Sim.Core.Town.UtilityRules.Belonging(sim, x, Sim.Core.Town.CivicRules.Belonging(sim, x, p.Belonging)); // the temple and the banyan square, and the community hall
-            Building home = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+            Building home = sim.State.Land.FindBuilding(x.HomeId);
             Sim.Core.Definitions.HomesDef homes = Sim.Core.Town.FlatRules.Def(sim);
             if (homes != null)
             {

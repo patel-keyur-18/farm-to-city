@@ -786,7 +786,7 @@ namespace Sim.View.Views
                     case LeaseRenewed lr:
                     {
                         Sim.Core.People.Household lh = sim.State.Citizens.Household(lr.HouseholdId);
-                        Sim.Core.Land.Building home = lh == null ? null : sim.State.Land.Buildings.Find(q => q.Id == lh.HomeId);
+                        Sim.Core.Land.Building home = lh == null ? null : sim.State.Land.FindBuilding(lh.HomeId);
                         if (home != null && home.Owner != 0) break; // a builder's or a resident's home: not your lease, nothing was asked of you
                         if (!lr.Answered) { unanswered.Add(lr); break; } // told together below
                         rows.Add(Row(s.Get("away.town"), s.Get(lr.NewRent == lr.OldRent ? "away.leaseSame" : "away.leaseRenewed", "family", lh == null ? s.Get("away.aFamily") : TownWords.Household(ctx, lh),

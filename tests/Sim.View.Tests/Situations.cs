@@ -102,7 +102,7 @@ namespace Sim.View.Tests
                 return c;
             }
             Citizen grandfather = Add("mohan", 74), grandmother = Add("kamala", 66);
-            grandfather.Gone = CitizenGone.Died;
+            sim.State.Citizens.Depart(grandfather, CitizenGone.Died);
             grandfather.GoneAt = T(sim);
             grandfather.Spouse = grandmother.Id;
             grandmother.Spouse = grandfather.Id;

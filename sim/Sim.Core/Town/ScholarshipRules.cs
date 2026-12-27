@@ -367,7 +367,7 @@ namespace Sim.Core.Town
         {
             CitizensState s = sim.State.Citizens;
             Household x = s.Household(c.HouseholdId);
-            c.Gone = CitizenGone.Left;
+            s.Depart(c, CitizenGone.Left);
             c.GoneAt = sim.State.Clock.SimTime;
             c.Job = CitizenJob.None;
             c.Story.Add(new StoryLine(StoryKind.Left, c.GoneAt, 0));

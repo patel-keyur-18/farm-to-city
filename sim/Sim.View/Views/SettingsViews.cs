@@ -422,7 +422,7 @@ namespace Sim.View.Views
         /// <summary>The market rent of the home offered: the free flat's, or the house's.</summary>
         private static long OfferRent(Sim.Core.Simulation sim, long houseId)
         {
-            Sim.Core.Land.Building b = sim.State.Land.Buildings.Find(y => y.Id == houseId);
+            Sim.Core.Land.Building b = sim.State.Land.FindBuilding(houseId);
             return b == null ? 0 : Sim.Core.Town.FlatRules.HomeRent(sim, b, System.Math.Max(0, Sim.Core.Town.FlatRules.FreeFlat(sim, b, keepOffer: false)));
         }
 

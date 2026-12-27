@@ -107,7 +107,7 @@ namespace Sim.Core.Commands
 
         protected override CommandResult ApplyAt(Simulation sim)
         {
-            Building b = sim.State.Land?.Buildings.Find(x => x.Id == BuildingId);
+            Building b = sim.State.Land?.FindBuilding(BuildingId);
             if (b == null || !b.ForSale) return CommandResult.Reject(RejectReason.UnknownBuilding);
             b.ForSale = false;
             return CommandResult.Ok;

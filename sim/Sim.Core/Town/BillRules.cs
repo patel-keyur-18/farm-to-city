@@ -64,7 +64,7 @@ namespace Sim.Core.Town
         private static Building Home(Simulation sim, Household x)
         {
             if (x.Away || HouseholdRules.InHut(sim, x)) return null;
-            Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+            Building b = sim.State.Land.FindBuilding(x.HomeId);
             return b != null && b.TileId >= 0 ? b : null;
         }
 

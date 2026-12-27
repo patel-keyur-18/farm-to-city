@@ -518,7 +518,7 @@ namespace Sim.Core.Town
                     bool noWater = false;
                     foreach (Household x in hs)
                     {
-                        Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+                        Building home = sim.State.Land.FindBuilding(x.HomeId);
                         if (home != null && home.TileId >= 0 && !UtilityRules.HasWater(sim, home.TileId)) noWater = true;
                     }
                     if (noWater) Mul(ev.Mod("noWater"), 1);
@@ -567,12 +567,12 @@ namespace Sim.Core.Town
             for (int i = 0; i < hs.Count; i++)
             {
                 Household x = hs[(start + i) % hs.Count];
-                Building bx = sim.State.Land.Buildings.Find(q => q.Id == x.HomeId);
+                Building bx = sim.State.Land.FindBuilding(x.HomeId);
                 if (bx == null || bx.TileId < 0) continue;
                 foreach (Household y in hs)
                 {
                     if (y.Id == x.Id) continue;
-                    Building by = sim.State.Land.Buildings.Find(q => q.Id == y.HomeId);
+                    Building by = sim.State.Land.FindBuilding(y.HomeId);
                     if (by == null || by.TileId < 0 || !CoverageRules.Within(sim, bx.TileId, by.TileId, reach)) continue;
                     a = x; b = y;
                     return true;
@@ -913,7 +913,7 @@ namespace Sim.Core.Town
 
         private static bool BusinessOn(Simulation sim, Business.Business b, long building)
         {
-            Building x = sim.State.Land.Buildings.Find(q => q.Id == building);
+            Building x = sim.State.Land.FindBuilding(building);
             return x != null && x.TileId == b.TileId;
         }
 
@@ -989,7 +989,7 @@ namespace Sim.Core.Town
             }
             else
             {
-                Building b = sim.State.Land.Buildings.Find(x => x.Id == s.DisasterTarget);
+                Building b = sim.State.Land.FindBuilding(s.DisasterTarget);
                 if (b == null || b.TileId < 0) return; // sold or gone: nothing to burn
                 id = b.Id; tile = b.TileId; book = b.BookValue;
             }

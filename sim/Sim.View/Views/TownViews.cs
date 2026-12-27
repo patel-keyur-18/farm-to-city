@@ -38,7 +38,7 @@ namespace Sim.View.Views
         /// <summary>The field a household's home stands on ("Field 13"), or null off your land.</summary>
         private static string Home(ViewContext ctx, Household x)
         {
-            Sim.Core.Land.Building b = ctx.Sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+            Sim.Core.Land.Building b = ctx.Sim.State.Land.FindBuilding(x.HomeId);
             if (b == null || b.TileId < 0) return null;
             Sim.Core.Land.Tile t = ctx.Sim.State.Land.Tiles[b.TileId];
             return Sim.Core.Land.LandRules.Tillable(t.Terrain) && ctx.Sim.State.Land.Parcels[t.ParcelId].Owned ? PeopleWords.Field(ctx, b.TileId) : null;
@@ -54,7 +54,7 @@ namespace Sim.View.Views
         public static string Home(ViewContext ctx, long buildingId)
         {
             Simulation sim = ctx.Sim;
-            Building home = sim.State.Land.Buildings.Find(b => b.Id == buildingId);
+            Building home = sim.State.Land.FindBuilding(buildingId);
             if (home == null) return ctx.Strings.Get("town.noHome");
             bool house = HouseRules.IsHouse(sim, home);
             int n = 0;

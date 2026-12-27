@@ -239,7 +239,7 @@ namespace Sim.View.Views
                     var count = new int[n];
                     foreach (Household x in sim.State.Citizens.Households)
                     {
-                        Building home = land.Buildings.Find(b => b.Id == x.HomeId);
+                        Building home = land.FindBuilding(x.HomeId);
                         if (home == null || home.TileId < 0) continue;
                         sum[home.TileId] += x.Happiness;
                         count[home.TileId]++;
@@ -315,7 +315,7 @@ namespace Sim.View.Views
             var list = new List<Household>();
             foreach (Household x in sim.State.Citizens.Households)
             {
-                Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+                Building home = sim.State.Land.FindBuilding(x.HomeId);
                 if (home != null && home.TileId == tile) list.Add(x);
             }
             return list;

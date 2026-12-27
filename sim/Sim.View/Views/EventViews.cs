@@ -23,7 +23,7 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             if (!StationRules.IsOpen(sim, StationRules.Fire) || StationRules.State(sim, StationRules.Fire).ReadyAt > EventRules.State(sim).FireAt) return false;
             Sim.Core.Business.Business shop = p.Target2 == 1 ? sim.State.Businesses?.Find(p.Target) : null;
-            Sim.Core.Land.Building b = p.Target2 == 1 ? null : sim.State.Land.Buildings.Find(x => x.Id == p.Target);
+            Sim.Core.Land.Building b = p.Target2 == 1 ? null : sim.State.Land.FindBuilding(p.Target);
             int tile = shop != null ? shop.TileId : b != null ? b.TileId : -1;
             return tile >= 0 && StationRules.Covered(sim, StationRules.Fire, tile);
         }
@@ -83,7 +83,7 @@ namespace Sim.View.Views
         private static string Building(ViewContext ctx, long id)
         {
             Simulation sim = ctx.Sim;
-            Building b = sim.State.Land.Buildings.Find(x => x.Id == id);
+            Building b = sim.State.Land.FindBuilding(id);
             if (b == null) return ctx.Strings.Get("event.aBuilding");
             string name = PeopleWords.Mid(ctx.Strings.Get(sim.Config.Game.Buildings[b.Def].NameKey));
             return b.TileId >= 0 && Sim.Core.Land.LandRules.Tillable(sim.State.Land.Tiles[b.TileId].Terrain) ? ctx.Strings.Get("event.buildingOn", "building", name, "field", PeopleWords.Field(ctx, b.TileId)) : name; // which of your houses
@@ -218,7 +218,7 @@ namespace Sim.View.Views
                     foreach (Household x in TownLifeRules.Yours(sim))
                     {
                         all++;
-                        Building b = sim.State.Land.Buildings.Find(q => q.Id == x.HomeId);
+                        Building b = sim.State.Land.FindBuilding(x.HomeId);
                         if (b != null && b.TileId >= 0 && ClinicRules.InPost(sim) && ClinicRules.Covered(sim, b.TileId)) covered++;
                     }
                     return s.Get(covered > 0 ? "event.epidemic.prep" : "event.epidemic.prepNone", "n", ctx.Fmt.Integer(covered), "all", ctx.Fmt.Integer(all));

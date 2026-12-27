@@ -199,7 +199,7 @@ namespace Sim.Core.Business
             if (sim.State.Citizens != null)
                 foreach (People.Household h in sim.State.Citizens.Households)
                 {
-                    Land.Building home = sim.State.Land.Buildings.Find(b => b.Id == h.HomeId);
+                    Land.Building home = sim.State.Land.FindBuilding(h.HomeId);
                     if (home == null) continue;
                     x += map.X(home.TileId);
                     y += map.Y(home.TileId);

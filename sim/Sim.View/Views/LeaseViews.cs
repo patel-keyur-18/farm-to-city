@@ -36,7 +36,7 @@ namespace Sim.View.Views
         public static string Parts(ViewContext ctx, Household x)
         {
             Simulation sim = ctx.Sim;
-            Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            Building home = sim.State.Land.FindBuilding(x.HomeId);
             Fixed place = LeaseRules.Place(sim, home.TileId);
             var d = sim.Config.Game.Population;
             string where = place == d.RentDistrict ? "lease.placeDistrict" : place == d.RentLane ? "lease.placeLane" : "lease.placeInner";
@@ -119,7 +119,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            Building home = sim.State.Land.FindBuilding(x.HomeId);
             if (home == null || !HouseRules.IsHouse(sim, home) || !Sim.Core.Town.UpgradeRules.On(sim)) return;
             bool making = Sim.Core.Town.UpgradeRules.Underway(sim, home.Id) != null;
             if (!home.Pucca && !making) return;

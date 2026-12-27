@@ -174,7 +174,7 @@ namespace Sim.Core.Town
         public static Fixed Strain(Simulation sim, Household x)
         {
             if (!On(sim)) return Fixed.Zero;
-            Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            Building home = sim.State.Land.FindBuilding(x.HomeId);
             if (home == null || home.TileId < 0) return Fixed.Zero;
             UtilitiesDef d = Defs(sim);
             Fixed loss = d.WaterHealth * (Fixed.One - Water(sim, home.TileId));
@@ -200,7 +200,7 @@ namespace Sim.Core.Town
         public static Fixed Belonging(Simulation sim, Household x, Fixed value)
         {
             if (!Big(sim)) return Waste(sim, value, Fixed.Zero);
-            Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            Building home = sim.State.Land.FindBuilding(x.HomeId);
             Fixed lack = home == null || home.TileId < 0 ? Fixed.One : Fixed.One - Protection(sim, UtilityDef.Collection, home.TileId);
             return Waste(sim, value, lack);
         }
@@ -253,7 +253,7 @@ namespace Sim.Core.Town
         public static Fixed Leisure(Simulation sim, Household x, Fixed own)
         {
             if (own <= Fixed.Zero || !On(sim)) return own;
-            Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            Building home = sim.State.Land.FindBuilding(x.HomeId);
             if (home == null || home.TileId < 0) return own;
             Fixed v = own + own * Defs(sim).PowerLeisure * Power(sim, home.TileId);
             return v > Fixed.One ? Fixed.One : v;
@@ -351,7 +351,7 @@ namespace Sim.Core.Town
             int n = 0;
             foreach (Household x in sim.State.Citizens.Households)
             {
-                Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+                Building b = sim.State.Land.FindBuilding(x.HomeId);
                 if (b == null || b.TileId < 0) continue;
                 homes++;
                 if (CoverageRules.Within(sim, b.TileId, Def(sim, i).Tile, Def(sim, i).Reach)) n++;
@@ -365,7 +365,7 @@ namespace Sim.Core.Town
             int n = 0;
             foreach (Household x in sim.State.Citizens.Households)
             {
-                Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+                Building b = sim.State.Land.FindBuilding(x.HomeId);
                 if (b != null && b.TileId >= 0 && !LandValueRules.PondOrWell(sim, b.TileId) && Covers(sim, UtilityDef.Tower, b.TileId)) n++;
             }
             return n;
@@ -378,7 +378,7 @@ namespace Sim.Core.Town
             int n = 0;
             foreach (Household x in sim.State.Citizens.Households)
             {
-                Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+                Building b = sim.State.Land.FindBuilding(x.HomeId);
                 if (b == null || b.TileId < 0) continue;
                 homes++;
                 if (!HasWater(sim, b.TileId)) n++;

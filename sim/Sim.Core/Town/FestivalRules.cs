@@ -143,7 +143,7 @@ namespace Sim.Core.Town
             if (!IsDay(sim)) return 0;
             TownLifeState s = State(sim);
             FestivalDef d = Def(sim);
-            Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+            Building b = sim.State.Land.FindBuilding(x.HomeId);
             return b != null && b.TileId >= 0 && CoverageRules.Within(sim, b.TileId, Tile(sim, s.FestivalVenue), Reach(sim, s.FestivalVenue)) ? d.InReach : d.Outside;
         }
 

@@ -172,7 +172,7 @@ namespace Sim.Core.Business
             int pop = System.Math.Max(1, sim.State.Citizens.Population);
             foreach (Household h in sim.State.Citizens.Households)
             {
-                Land.Building home = sim.State.Land.Buildings.Find(x => x.Id == h.HomeId);
+                Land.Building home = sim.State.Land.FindBuilding(h.HomeId);
                 if (home == null) continue;
                 ShopRules.Outlet best = null;
                 Fixed top = Fixed.Zero;

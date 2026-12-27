@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Sim.Core.Definitions;
 using Sim.Core.Events;
 using Sim.Core.Maths;
@@ -164,7 +165,7 @@ namespace Sim.Core.People
             foreach (long id in x.Members)
             {
                 Citizen c = s.Citizen(id);
-                c.Gone = CitizenGone.Left;
+                s.Depart(c, CitizenGone.Left);
                 c.GoneAt = t;
                 c.Job = CitizenJob.None;
                 c.HandId = 0;
@@ -181,21 +182,29 @@ namespace Sim.Core.People
         internal static void Prune(Simulation sim)
         {
             CitizensState s = sim.State.Citizens;
-            s.Citizens.RemoveAll(c => !c.Living && !Linked(s, c));
+            HashSet<long> kept = Linked(s); // before the list is touched: it is read by id
+            s.Citizens.RemoveAll(c => !c.Living && !kept.Contains(c.Id));
         }
 
-        private static bool Linked(CitizensState s, Citizen gone)
+        /// <summary>Everyone a living citizen links to, in one pass over the town (US-343). Only asked "is this id in it", never walked.</summary>
+        private static HashSet<long> Linked(CitizensState s)
         {
-            if (gone.Gone == CitizenGone.MarriedAway && (Alive(s, gone.Father) || Alive(s, gone.Mother))) return true;
+            var kept = new HashSet<long>();
             foreach (Citizen c in s.Citizens)
             {
-                if (!c.Living) continue;
-                if (c.Spouse == gone.Id || c.Father == gone.Id || c.Mother == gone.Id) return true;
-                Citizen parent = c.Father != 0 ? s.Citizen(c.Father) : null, mother = c.Mother != 0 ? s.Citizen(c.Mother) : null;
-                if (parent != null && (parent.Father == gone.Id || parent.Mother == gone.Id)) return true;
-                if (mother != null && (mother.Father == gone.Id || mother.Mother == gone.Id)) return true;
+                if (!c.Living)
+                {
+                    if (c.Gone == CitizenGone.MarriedAway && (Alive(s, c.Father) || Alive(s, c.Mother))) kept.Add(c.Id);
+                    continue;
+                }
+                kept.Add(c.Spouse);
+                kept.Add(c.Father);
+                kept.Add(c.Mother);
+                Citizen father = c.Father != 0 ? s.Citizen(c.Father) : null, mother = c.Mother != 0 ? s.Citizen(c.Mother) : null;
+                if (father != null) { kept.Add(father.Father); kept.Add(father.Mother); }
+                if (mother != null) { kept.Add(mother.Father); kept.Add(mother.Mother); }
             }
-            return false;
+            return kept;
         }
 
         private static bool Alive(CitizensState s, long id) { return id != 0 && s.Citizen(id)?.Living == true; }

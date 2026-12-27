@@ -124,7 +124,7 @@ namespace Sim.Core.History
 
         private static bool YourFlats(Simulation sim, long buildingId)
         {
-            Land.Building b = sim.State.Land.Buildings.Find(y => y.Id == buildingId);
+            Land.Building b = sim.State.Land.FindBuilding(buildingId);
             return b != null && !b.Builders && Town.FlatRules.Divided(b);
         }
 

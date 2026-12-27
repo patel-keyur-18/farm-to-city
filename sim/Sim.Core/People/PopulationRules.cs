@@ -87,7 +87,7 @@ namespace Sim.Core.People
                 }
                 int age = CitizenRules.Age(sim, c);
                 Household x = s.Household(c.HouseholdId);
-                c.Gone = CitizenGone.Died;
+                s.Depart(c, CitizenGone.Died);
                 c.GoneAt = t;
                 c.Job = CitizenJob.None;
                 c.Story.Add(new StoryLine(StoryKind.Died, t, 0));
@@ -156,7 +156,7 @@ namespace Sim.Core.People
         internal static void MarryOut(Simulation sim, Household x, Citizen daughter, int village)
         {
             long t = sim.State.Clock.SimTime;
-            daughter.Gone = CitizenGone.MarriedAway;
+            sim.State.Citizens.Depart(daughter, CitizenGone.MarriedAway);
             daughter.GoneAt = t;
             daughter.Job = CitizenJob.None;
             daughter.Village = village;
@@ -207,11 +207,13 @@ namespace Sim.Core.People
         /// </summary>
         public static Building FreeHouse(Simulation sim, bool ground = false)
         {
+            if (sim.State.Citizens == null) return null;
+            HashSet<long> taken = Town.FlatRules.AllTaken(sim);
             Building builders = null;
             foreach (Building b in sim.State.Land.Buildings)
             {
                 if (!HouseRules.IsHouse(sim, b)) continue;
-                int flat = Town.FlatRules.FreeFlat(sim, b);
+                int flat = Town.FlatRules.FreeFlat(sim, b, taken: taken);
                 if (flat < 0 || ground && !Town.FlatRules.Ground(flat)) continue;
                 if (!b.Builders) return b;
                 if (builders == null) builders = b;

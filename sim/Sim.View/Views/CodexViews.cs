@@ -179,14 +179,14 @@ namespace Sim.View.Views
                     if (e is RentPaid rp && rp.Amount > 0)
                     {
                         Household x = sim.State.Citizens?.Household(rp.HouseholdId);
-                        Building home = x == null ? null : sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+                        Building home = x == null ? null : sim.State.Land.FindBuilding(x.HomeId);
                         if (home != null && home.Cost > 0) return new[] { rp.Amount, Fixed.FromRatio(rp.Amount, home.Cost).Raw };
                     }
                     return null;
                 case "buildingUp": // the first family at home in a flat of yours: what the floors earn beside one family's house
                 {
                     long house = e is FamilyMovedIn fm ? fm.HouseId : e is HouseholdMovedBack hb ? hb.BuildingId : 0;
-                    Building up = house == 0 ? null : sim.State.Land.Buildings.Find(b => b.Id == house);
+                    Building up = house == 0 ? null : sim.State.Land.FindBuilding(house);
                     if (up == null || up.Builders || !Sim.Core.Town.FlatRules.Divided(up)) return null;
                     return new[] { 2 * (Sim.Core.Town.FlatRules.Rent(sim, up.TileId, 1) + Sim.Core.Town.FlatRules.Rent(sim, up.TileId, 3)), Sim.Core.Town.UpgradeRules.PuccaRent(sim, up.TileId) };
                 }

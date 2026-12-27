@@ -28,7 +28,7 @@ namespace Sim.View.Views
 
         internal static bool NearWell(Simulation sim, Household x)
         {
-            Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+            Building b = sim.State.Land.FindBuilding(x.HomeId);
             return b != null && b.TileId >= 0 && LandValueRules.PondOrWell(sim, b.TileId);
         }
 
@@ -83,7 +83,7 @@ namespace Sim.View.Views
             WhyVm vm = New(ctx, water ? "why.bill.water.title" : "why.bill.power.title", Money(ctx, System.Math.Min(due, aside)));
             if (water && due == 0 && BillViews.NearWell(sim, x)) { Text(vm, ctx, "why.bill.free"); return vm; }
             Row(vm, ctx, "why.bill.price", Money(ctx, water ? BillRules.WaterPrice(sim) : BillRules.PowerPrice(sim)));
-            Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            Building home = sim.State.Land.FindBuilding(x.HomeId);
             if (home != null && home.TileId >= 0) Row(vm, ctx, water ? "why.bill.strengthWater" : "why.bill.strengthPower", ctx.Fmt.Percent(water ? BillRules.WaterStrength(sim, home.TileId) : BillRules.PowerStrength(sim, home.TileId)));
             Row(vm, ctx, "why.bill.due", Money(ctx, due));
             if (aside < due) Row(vm, ctx, "why.bill.aside", Money(ctx, aside));

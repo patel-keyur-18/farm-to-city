@@ -34,7 +34,7 @@ namespace Sim.Core.People
         /// <summary>The hand whose pay the household's family house is part of: its first hand by id; null if none or not in a house.</summary>
         public static Hand HousedBy(Simulation sim, Household x)
         {
-            Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            Building home = sim.State.Land.FindBuilding(x.HomeId);
             if (home == null || !HouseRules.IsHouse(sim, home)) return null;
             Hand first = null;
             foreach (long id in x.Members)
@@ -65,7 +65,7 @@ namespace Sim.Core.People
 
         private static bool Free(Simulation sim, long houseId)
         {
-            Building house = sim.State.Land.Buildings.Find(b => b.Id == houseId);
+            Building house = sim.State.Land.FindBuilding(houseId);
             return house != null && Town.FlatRules.FreeFlat(sim, house, keepOffer: false) >= 0;
         }
 
@@ -193,7 +193,7 @@ namespace Sim.Core.People
         /// A family moves into a free house (§3.10): 2–5 people, a couple, sometimes a widowed elder (his mother), the rest children;
         /// from one home village. They pay rent from the next close.
         /// </summary>
-        private static void Arrive(Simulation sim, Building house)
+        internal static void Arrive(Simulation sim, Building house)
         {
             CitizensState s = sim.State.Citizens;
             PopulationDefs p = sim.Config.Game.Population;
@@ -280,7 +280,7 @@ namespace Sim.Core.People
             }
             Citizen me = s.OfHand(handId);
             Household x = s.Household(me.HouseholdId);
-            x.Flat = Town.FlatRules.FreeFlat(sim, sim.State.Land.Buildings.Find(b => b.Id == houseId), keepOffer: false);
+            x.Flat = Town.FlatRules.FreeFlat(sim, sim.State.Land.FindBuilding(houseId), keepOffer: false);
             x.HomeId = houseId;
             h.HutId = 0;
             int age = CitizenRules.Age(sim, me), village = me.Village < 0 ? 0 : me.Village;

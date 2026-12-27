@@ -138,7 +138,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             if (works == null || !works.Working || x.Rent <= 0) return x.RentCut;
-            Building temp = x.AwayHomeId > 0 ? sim.State.Land.Buildings.Find(y => y.Id == x.AwayHomeId) : null;
+            Building temp = x.AwayHomeId > 0 ? sim.State.Land.FindBuilding(x.AwayHomeId) : null;
             long paid = temp == null ? 0 : System.Math.Min(x.Rent, FlatRules.HomeRent(sim, temp, x.AwayFlat));
             long season = sim.Clock.SecondsPerSeason, close = (ctx.Now / season + 1) * season, to = System.Math.Min(works.ReadyAt, close);
             return x.RentCut + Money.MulRate(x.Rent - paid, Fixed.FromRatio(System.Math.Max(0, to - x.AwaySince), season));
@@ -165,7 +165,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            Building b = sim.State.Land.Buildings.Find(y => y.Id == buildingId);
+            Building b = sim.State.Land.FindBuilding(buildingId);
             if (b == null) return new SheetVm { Icon = "family_house", Title = s.Get("town.noHome") };
             Household x = FlatRules.In(sim, b, 0);
             var vm = new SheetVm
@@ -234,7 +234,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            Building b = sim.State.Land.Buildings.Find(y => y.Id == c.BuildingId);
+            Building b = sim.State.Land.FindBuilding(c.BuildingId);
             bool divide = c.Layout == HouseLayout.Flats;
             bool shop = c.Layout == HouseLayout.ShopHouse;
             Household x = FlatRules.In(sim, b, 0);
@@ -251,7 +251,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            Building b = sim.State.Land.Buildings.Find(y => y.Id == c.BuildingId);
+            Building b = sim.State.Land.FindBuilding(c.BuildingId);
             BuildQuote q = FlatRules.DivideQuote(sim);
             string timing = s.Get("convert.timing", "hours", ctx.Fmt.Integer(q.Hours));
             Household x = FlatRules.In(sim, b, 0);
@@ -276,7 +276,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            Building b = sim.State.Land.Buildings.Find(y => y.Id == id / 10);
+            Building b = sim.State.Land.FindBuilding(id / 10);
             int flat = (int)(id % 10);
             if (b == null) return new WhyVm { Title = s.Get("why.flatRent.title"), Value = s.Get("town.noHome") };
             HomesDef d = FlatRules.Def(sim);
@@ -299,7 +299,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            Building b = sim.State.Land.Buildings.Find(y => y.Id == id);
+            Building b = sim.State.Land.FindBuilding(id);
             int tile = b == null ? 0 : b.TileId;
             long flats = Yield(ctx, tile, HouseLayout.Flats), one = Yield(ctx, tile, HouseLayout.OneFamily);
             var vm = new WhyVm { Title = s.Get("why.flats.title"), Value = ctx.Fmt.Coins(flats) };

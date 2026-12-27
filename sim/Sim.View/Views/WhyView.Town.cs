@@ -102,7 +102,7 @@ namespace Sim.View.Views
                 Row(vm, ctx, "why.householdRent.season", Money(ctx, x.LeaseRent));
                 Row(vm, ctx, "why.householdRent.market", Money(ctx, LeaseRules.MarketRentFor(sim, x)));
                 Text(vm, ctx, "why.householdRent.parts", "parts", LeaseViews.Parts(ctx, x));
-                if (x.Flat == 0 && sim.State.Land.Buildings.Find(b => b.Id == x.HomeId)?.Pucca == true) Text(vm, ctx, "why.householdRent.pucca"); // US-152
+                if (x.Flat == 0 && sim.State.Land.FindBuilding(x.HomeId)?.Pucca == true) Text(vm, ctx, "why.householdRent.pucca"); // US-152
                 if (x.Flat >= 3) Text(vm, ctx, "why.householdRent.first"); // US-303: the first floor's row
                 if (x.RentCut > 0) Row(vm, ctx, "why.householdRent.cut", Money(ctx, x.RentCut));
                 Text(vm, ctx, LeaseRules.SeasonsLeft(sim, x) <= 1 ? "why.householdRent.lease" : "why.householdRent.leaseMany", "n", ctx.Fmt.Integer(LeaseRules.SeasonsLeft(sim, x)),

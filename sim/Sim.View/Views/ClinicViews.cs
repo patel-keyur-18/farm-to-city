@@ -120,7 +120,7 @@ namespace Sim.View.Views
             int n = 0;
             foreach (Household x in sim.State.Citizens.Households)
             {
-                Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+                Building b = sim.State.Land.FindBuilding(x.HomeId);
                 if (b == null || ClinicRules.Covered(sim, b.TileId)) n++;
             }
             return n;
@@ -227,7 +227,7 @@ namespace Sim.View.Views
             vm.Lines.Add(Row(ctx, "quarters.household", x == null ? s.Get("quarters.householdNone") : s.Plural("quarters.householdValue", x.Members.Count), QHousehold));
             vm.Lines.Add(Row(ctx, "quarters.rent", x == null ? s.Get("quarters.rentNone") : s.Get("quarters.rentValue", "amount", ctx.Fmt.Coins(ClinicRules.Rent(sim))), QRent));
             if (x != null) vm.Lines.Add(new LineVm(s.Get("quarters.rentPaid"), s.Get("quarters.rentPaidValue")));
-            Building b = sim.State.Land.Buildings.Find(y => y.Id == st.QuartersId);
+            Building b = sim.State.Land.FindBuilding(st.QuartersId);
             if (b != null) vm.Lines.Add(Row(ctx, "quarters.book", ctx.Fmt.Coins(b.BookValue), QBook));
             vm.Lines.Add(new LineVm(s.Get(x == null ? "quarters.builtNoteEmpty" : "quarters.builtNote"), null));
         }

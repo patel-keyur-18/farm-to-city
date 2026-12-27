@@ -54,7 +54,7 @@ namespace Sim.View.Views
             rows.Add(LineVm.Header(s.Get("needs.growth")));
             if (SchoolRules.IsOpen(sim) && !SchoolRules.Met(sim, x))
             {
-                Sim.Core.Land.Building far = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+                Sim.Core.Land.Building far = sim.State.Land.FindBuilding(x.HomeId);
                 rows.Add(Row(ctx, x.Id, "needs.school", Fixed.Zero, s.Get("needs.schoolFar", "m", ctx.Fmt.Integer(CoverageRules.Metres(sim, far.TileId, SchoolRules.Def(sim).Tile)), "reach", ctx.Fmt.Integer(SchoolRules.Def(sim).Reach)))); // out of the school's reach: the children get no school year (spec 023 §3.6)
             }
             else if (SchoolRules.IsOpen(sim)) rows.Add(Row(ctx, x.Id, "needs.school", Fixed.One, s.Get("needs.schoolMet"))); // spec 018 §3.2
@@ -70,7 +70,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            Building home = sim.State.Land.FindBuilding(x.HomeId);
             if (!UtilityRules.On(sim) || home == null || home.TileId < 0) { rows.Add(Row(ctx, x.Id, "needs.water", Fixed.One, s.Get("needs.waterMet"))); return; }
             UtilitiesDef d = UtilityRules.Defs(sim);
             bool pond = Sim.Core.Town.LandValueRules.PondOrWell(sim, home.TileId);
@@ -89,7 +89,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             if (!UtilityRules.Big(sim)) return;
-            Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            Building home = sim.State.Land.FindBuilding(x.HomeId);
             if (home != null && home.TileId >= 0 && UtilityRules.Protection(sim, UtilityDef.Collection, home.TileId) > Fixed.Zero) return;
             var s = ctx.Strings;
             rows.Add(new LineVm(s.Get("needs.waste"), s.Get("needs.wasteNone"), "household.happiness", x.Id) { Note = s.Get("needs.wasteFar", "n", ctx.Fmt.Integer((UtilityRules.Defs(sim).WasteBelonging * Fixed.FromInt(100)).RoundToLong())), NoteTone = Tone.Warn });
@@ -109,7 +109,7 @@ namespace Sim.View.Views
             string id = CivicSheet.Ids[civic];
             if (civic == CivicDef.Watchman && StationRules.IsOpen(sim, StationRules.Police)) return PoliceNote(ctx, x);
             if (!CivicRules.Staffed(sim, civic)) return s.Get("needs." + id + "NoPost");
-            Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            Building home = sim.State.Land.FindBuilding(x.HomeId);
             if (home != null && !CivicRules.Covered(sim, civic, home.TileId))
                 return s.Get("needs.civicFar", "what", s.Get("civic." + id + ".name"), "m", ctx.Fmt.Integer(CoverageRules.Metres(sim, home.TileId, CivicRules.Def(sim, civic).Tile)), "reach", ctx.Fmt.Integer(CivicRules.Def(sim, civic).Reach));
             return CivicRules.Condition(sim) < Fixed.One ? s.Get("needs.civicSlipped", "what", s.Get("civic." + id + ".name"), "pct", ctx.Fmt.Percent(CivicRules.Condition(sim))) : s.Get("needs." + id + "Works");
@@ -122,7 +122,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             StationDef d = StationRules.Def(sim, StationRules.Police);
             string what = s.Get("station.police.title");
-            Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            Building home = sim.State.Land.FindBuilding(x.HomeId);
             if (home != null && home.TileId >= 0 && !StationRules.Covered(sim, StationRules.Police, home.TileId))
                 return s.Get("needs.civicFar", "what", what, "m", ctx.Fmt.Integer(CoverageRules.Metres(sim, home.TileId, d.Tile)), "reach", ctx.Fmt.Integer(d.Reach));
             return CivicRules.Condition(sim) < Fixed.One ? s.Get("needs.civicSlipped", "what", what, "pct", ctx.Fmt.Percent(CivicRules.Condition(sim))) : s.Get("needs.policeWorks");
@@ -135,7 +135,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             if (!ClinicRules.On(sim) || !ClinicRules.IsOpen(sim)) return s.Get(ClinicRules.On(sim) && ClinicRules.Unlocked(sim) ? "needs.healthCareNoClinic" : "needs.healthCareNotYet");
             if (!ClinicRules.InPost(sim)) return s.Get("needs.healthCareNoDoctor");
-            Sim.Core.Land.Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            Sim.Core.Land.Building home = sim.State.Land.FindBuilding(x.HomeId);
             if (home != null && !ClinicRules.Covered(sim, home.TileId))
                 return s.Get("needs.healthCareFar", "m", ctx.Fmt.Integer(CoverageRules.Metres(sim, home.TileId, ClinicRules.Def(sim).Tile)), "reach", ctx.Fmt.Integer(ClinicRules.Def(sim).Reach));
             return s.Get("needs.healthCareClinic");

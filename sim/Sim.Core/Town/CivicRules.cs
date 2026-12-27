@@ -96,7 +96,7 @@ namespace Sim.Core.Town
         public static Fixed Effect(Simulation sim, int i, Household x)
         {
             if (!Staffed(sim, i) || x == null) return Fixed.Zero;
-            Land.Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+            Land.Building b = sim.State.Land.FindBuilding(x.HomeId);
             if (b != null && !Covered(sim, i, b.TileId)) return Fixed.Zero;
             return Condition(sim) * Scale(sim, i) * Worn(sim, i);
         }

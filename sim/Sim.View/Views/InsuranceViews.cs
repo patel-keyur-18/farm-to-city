@@ -118,7 +118,7 @@ namespace Sim.View.Views
             if (c.Policy == Claim.CropPolicy) what = s.Get(sim.Config.Game.Farm.Crops[(int)c.Target].NameKey);
             else if (c.Policy == Claim.PropertyPolicy)
             {
-                Sim.Core.Land.Building b = sim.State.Land.Buildings.Find(x => x.Id == c.Target);
+                Sim.Core.Land.Building b = sim.State.Land.FindBuilding(c.Target);
                 what = b == null ? s.Get("event.aBuilding") : s.Get(sim.Config.Game.Buildings[b.Def].NameKey);
             }
             else

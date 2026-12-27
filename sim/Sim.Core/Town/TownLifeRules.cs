@@ -156,7 +156,7 @@ namespace Sim.Core.Town
             Fixed careSum = Fixed.Zero;
             foreach (Household x in hs)
             {
-                Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+                Building b = sim.State.Land.FindBuilding(x.HomeId);
                 homes++;
                 if (HappinessRules.Shelter(sim, x) >= Fixed.One) shelter++;
                 if (ClinicRules.Effect(sim, x) > Fixed.Zero) clinic++;
@@ -266,7 +266,7 @@ namespace Sim.Core.Town
         {
             if (StationRules.IsOpen(sim, StationRules.Police))
             {
-                Land.Building b = x == null ? null : sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+                Land.Building b = x == null ? null : sim.State.Land.FindBuilding(x.HomeId);
                 return b != null ? CrimeAtTile(sim, b.TileId) : x == null ? State(sim).Crime : CrimeTown(sim);
             }
             return Floor0(State(sim).Crime - CivicRules.Def(sim, CivicDef.Watchman).Gain * CivicRules.Effect(sim, CivicDef.Watchman, x) * Fixed.FromInt(100));

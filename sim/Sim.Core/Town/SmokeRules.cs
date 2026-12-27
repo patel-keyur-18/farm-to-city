@@ -148,7 +148,7 @@ namespace Sim.Core.Town
 
         private static int HomeTile(Simulation sim, Household x)
         {
-            Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            Building home = sim.State.Land.FindBuilding(x.HomeId);
             return home == null ? -1 : home.TileId;
         }
 

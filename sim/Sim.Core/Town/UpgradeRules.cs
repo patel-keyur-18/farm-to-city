@@ -138,7 +138,7 @@ namespace Sim.Core.Town
         internal static CommandResult Order(Simulation sim, long buildingId, HouseLayout layout)
         {
             if (!On(sim)) return CommandResult.Reject(RejectReason.NoTownship);
-            Building b = sim.State.Land.Buildings.Find(x => x.Id == buildingId);
+            Building b = sim.State.Land.FindBuilding(buildingId);
             if (b == null) return CommandResult.Reject(RejectReason.UnknownBuilding);
             if (b.Builders || b.ForSale || !Check(sim, b, layout).Offered) return CommandResult.Reject(RejectReason.NotOffered);
             if (layout == HouseLayout.ShopHouse && !ShopHouseRules.RoadFront(sim, b.TileId)) return CommandResult.Reject(RejectReason.NotRoadFront);
@@ -156,7 +156,7 @@ namespace Sim.Core.Town
         /// <summary>The works are done: the house is pucca in its layout, and its family comes back (its rent moves at its next renewal).</summary>
         internal static void OnBuilt(Simulation sim, BuildProject p)
         {
-            Building b = sim.State.Land.Buildings.Find(x => x.Id == p.House);
+            Building b = sim.State.Land.FindBuilding(p.House);
             if (b == null) return;
             long t = sim.State.Clock.SimTime;
             bool divide = p.Kind == UpgradeDef.Divide;

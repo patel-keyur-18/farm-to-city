@@ -41,7 +41,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             FireDef f = sim.Config.Game.Events.FireDef;
             bool business = p.Target2 == 1; // a business burns by its own id, which can equal a building's
-            Sim.Core.Land.Building b = business ? null : sim.State.Land.Buildings.Find(x => x.Id == p.Target);
+            Sim.Core.Land.Building b = business ? null : sim.State.Land.FindBuilding(p.Target);
             Sim.Core.Business.Business shop = business ? sim.State.Businesses.Businesses.Find(x => x.Id == p.Target) : null;
             long book = business ? (shop == null ? 0 : InsuranceRules.BusinessBook(shop)) : b == null ? 0 : b.BookValue;
             int tile = business ? (shop == null ? -1 : shop.TileId) : b == null ? -1 : b.TileId;

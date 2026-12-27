@@ -173,7 +173,7 @@ namespace Sim.Core.People
         public static bool HomeCovered(Simulation sim, Household x)
         {
             if (!Town.TownshipRules.Reached(sim)) return true;
-            Land.Building home = x == null ? null : sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            Land.Building home = x == null ? null : sim.State.Land.FindBuilding(x.HomeId);
             return home == null || Town.CoverageRules.Within(sim, home.TileId, Def(sim).Tile, Def(sim).Reach) || Business.BusRules.Near(sim, home.TileId); // a bus road brings it near (spec 039 §3.6)
         }
 
