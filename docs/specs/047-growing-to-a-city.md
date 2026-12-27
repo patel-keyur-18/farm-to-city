@@ -217,7 +217,7 @@ The community hall
 
 | # | Question | Recommendation |
 | --- | --- | --- |
-| G1 | What do the upper floors cost and earn? | §3.3: about 2 lakh for 4 flats, the top floor 5% cheaper to rent |
+| G1 | What do the upper floors cost and earn? | **Closed (the owner, 2026-12-27): A.** About 2 lakh for 4 flats, the top floor 5% cheaper to rent (§3.3) |
 | G2 | How do public buildings grow: small steps or one big one? | §3.5: up to three steps, paid as the town grows |
 
 ## 11. Cut first
