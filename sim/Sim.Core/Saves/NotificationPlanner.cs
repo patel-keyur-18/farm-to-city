@@ -66,6 +66,15 @@ namespace Sim.Core.Saves
 
         /// <summary>A festival's day begins (spec 026 §3.1); CropId is the festival's id. Information.</summary>
         FestivalDay = 23,
+
+        /// <summary>A promise falls due, or a petition is about to go unanswered (ADR 0336); CropId is its topic. Needs you.</summary>
+        PetitionDue = 24,
+
+        /// <summary>A petition was answered or a promise kept; CropId is its topic. Information.</summary>
+        PetitionDone = 25,
+
+        /// <summary>A promise was broken or a petition went unanswered; CropId is its topic. Information.</summary>
+        PetitionLapsed = 26,
     }
 
     public enum NotifyImportance
@@ -117,6 +126,7 @@ namespace Sim.Core.Saves
             if (kind <= NotifyKind.ContractLapsed) return NotifyImportance.Urgent;
             return kind == NotifyKind.HandsWork || kind == NotifyKind.AnimalSick || kind == NotifyKind.CalfBorn || kind == NotifyKind.HouseBuilt || kind == NotifyKind.HandRetired
                 || kind == NotifyKind.FamilyMovedIn || kind == NotifyKind.SchoolOpened || kind == NotifyKind.PollDay || kind == NotifyKind.PollHeld || kind == NotifyKind.FestivalDay
+                || kind == NotifyKind.PetitionDone || kind == NotifyKind.PetitionLapsed
                 ? NotifyImportance.Information : NotifyImportance.NeedsYou;
         }
 
@@ -153,6 +163,10 @@ namespace Sim.Core.Saves
                 {
                     case CloseShortAhead _: items.Add(new AbsenceItem(at, NotifyKind.CloseShort, null)); break;
                     case TreasuryShortAhead _: items.Add(new AbsenceItem(at, NotifyKind.TreasuryShort, null)); break;
+                    case PetitionDue pd: items.Add(new AbsenceItem(at, NotifyKind.PetitionDue, Topic(pd.Topic))); break;
+                    case PetitionEnded pe when !Town.ElectionRules.InOpposition(sim):
+                        items.Add(new AbsenceItem(at, pe.Points > 0 ? NotifyKind.PetitionDone : NotifyKind.PetitionLapsed, Topic(pe.Topic)));
+                        break;
                     case ConductStarted _: items.Add(new AbsenceItem(at, NotifyKind.PollDay, null)); break;
                     case VoteCounted _: items.Add(new AbsenceItem(at, NotifyKind.PollHeld, null)); break;
                     case LoanPaymentMissed _: items.Add(new AbsenceItem(at, NotifyKind.LoanMissed, null)); break;
@@ -195,6 +209,8 @@ namespace Sim.Core.Saves
             }
             return items;
         }
+
+        private static string Topic(int topic) { return topic.ToString(System.Globalization.CultureInfo.InvariantCulture); }
 
         private static string NameKey(Simulation sim, long citizenId)
         {

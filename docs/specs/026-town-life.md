@@ -59,14 +59,16 @@ Everything is Fixed-point (ADR 0018). Money is in 1/100 coin and indexed by the 
 | Topics | A service out of reach or full: **clinic, school, community hall, watchman, playground, water** (one topic each, raised only once the player could have built it: the clinic from the Village, the civic buildings and water from the Township). **Rent too high:** a household's rent over 25% of its income (the existing leave risk starts at 30%). **No work:** a household with a working-age adult and no town job. | 9 topics |
 | What it says | Who and where: "6 families on the east side can't reach the clinic" (the side is the compass side of the town square where most of them live). | |
 | Open petitions | At most one per topic. A new one for a topic cannot be raised for 1 season after the last one closed. | |
-| Your answers | **Promise** it by a date (this season's close, the next one or the one after: 1, 2 or 4 closes), or **Decline**. **Doing the thing** (building the clinic, easing the rent, hiring) answers it with no button: at the next close the need is gone and the petition is **Done**. | 1, 2 or 4 closes |
-| How it ends | **Done**: the need is gone at a close before any promise, approval +4. **Kept**: the promise's close finds the need gone, +6. **Declined**: −2, and the topic is quiet for 4 closes. **Ignored**: unanswered after 2 closes, −4, closed. **Broken**: the promise's close finds the need still there, −8, closed. | |
-| One tap is enough | A petition answered by Promise stays *Promised* (the date shown) until the close that settles it. | |
+| Your answers | **Promise** it by a date (this season's close, the next one or the one after: 1, 2 or 4 closes), or **Decline**. **Doing the thing** (building the clinic, easing the rent, hiring) answers it with no button: the petition is **Done** the hour the need is gone (ADR 0336; rents and work at the next close). | 1, 2 or 4 closes |
+| How it ends | **Done**: the need is gone before any promise, approval +4. **Kept**: the need is gone by the promise's close, +6. For something built or staffed both count the hour it is done, not at the close (ADR 0336); rents and work move from day to day, so the close judges them. **Declined**: −2, and the topic is quiet for 4 closes. **Ignored**: unanswered after 2 closes, −4, closed. **Broken**: the promise's close finds the need still there, −8, closed. | |
+| One tap is enough | A petition answered by Promise stays *Promised* (the date shown) until it is kept or its close settles it. | |
 | Cohort and Phase 4 | Protests, votes and escalation are Phase 4. | |
 
 *Why these numbers:* three families is about a tenth of a Township's first households, so a few neighbours can be heard; being ignored costs half of what keeping a promise earns, and breaking one costs more than doing nothing, because a broken promise is worse than silence.
 
 **On screen (ADR 0311, Preview 60).** A waiting petition's row says what leaving it unanswered costs. The Promise sheet says how many of the asking families a hall, watchman's post, playground or water tower would reach from its plot.
+
+**Warnings and news (ADR 0336).** Two days and one day before a close that would break a promise, or end an unanswered petition, a short message and a phone note say so. The bell shows a promise through its last season with the time left, what missing it costs (and, from the Town, that it costs votes) and the way to the plot. How a petition ended (answered, kept, broken, unanswered) is a short message at once, a row on the away card, a phone note, and a line in the bell for a day. Under a rival chair none of these show: they answer petitions.
 
 ### 3.3 Approval (US-150)
 
@@ -214,7 +216,7 @@ The **Town hall** sheet (Menu) gets a **Town life** tab: approval and its last s
 | AC-2 | On the day households in reach get +8 and the rest +3, the shops' demand rises, the next day neither; the hall needs its caretaker | `FestivalTests.Day_Lift_Shops`, `FestivalTests.HallNeedsKeeper` |
 | AC-3 | A festival held is recorded and announced; a 72 h absence does not skip a scheduled day | `FestivalTests.Record_Away`, `FestivalTests.BookedAcrossTheClose_OneAtATime` |
 | AC-4 | A petition is raised only when 3 families (or a fifth) share a need and no petition for that topic is open; the cohort never raises one | `PetitionTests.Raised_Threshold_Cohort` |
-| AC-5 | Promise kept, promise broken, declined, ignored and done end as 3.2 says, with the approval change | `PetitionTests.Endings` |
+| AC-5 | Promise kept, promise broken, declined, ignored and done end as 3.2 says, with the approval change; a work done early ends it at once, and the close that would end one badly is warned of (ADR 0336) | `PetitionTests.Endings`, `Answered_Between_Closes`, `Work_Waits_For_The_Close`, `Due_Warnings`, `Unanswered_Warns_And_Notifies`, `TownLifeViewTests.Bell_Due_Kept_Broken` |
 | AC-6 | Approval moves with happiness and petitions, stays 0–100, and changes only migration (no tax, policy slot or election) | `PetitionTests.Moves`, `PetitionTests.OnlyMigration` |
 | AC-7 | The five scores equal their weighted parts; each part has a *Why?*; before the Township none is read | `TownLifeTests.Parts`, `TownLifeTests.NotBeforeTownship` |
 | AC-8 | The pull changes the wait for a family (12–36 h), and at 50 and 50 changes nothing; the grants rise 0–10% above a mean of 50 and are never lowered | `TownLifeTests.Pull`, `TownLifeTests.Grants` |

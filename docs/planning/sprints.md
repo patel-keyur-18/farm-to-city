@@ -1756,8 +1756,9 @@ Asked for by the owner on 2026-12-25: as a player, they find the Township confus
 Asked for by the owner on 2026-12-27. Branch `fix/town-buildings-cover-map`, from `main` after PR #68. No story points.
 
 - [x] The community hall, playground, water tower and drains reach every acre (ADR 0334), with their words, tests and specs.
-- [ ] How many people the hall and playground serve (the owner's decision).
-- [ ] The Editor check, `balance.yml` at 200 seeds on the branch, the pull request.
+- [x] The hall serves 600 people and the playground 150 children (ADR 0335).
+- [x] A petition ends when its work is done, and warns before it lapses (ADR 0336, the owner's request).
+- [x] The Editor check and the pull request. No balance run by hand (the owner): the weekly run on `main` checks it.
 
 ## Sprint 52 · Phase 4 · Town & City (4B: picture compression, then the plan)
 

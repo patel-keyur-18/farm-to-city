@@ -111,9 +111,10 @@ namespace Sim.View.Views
                 }
                 else
                 {
-                    string close = CloseName(ctx, System.Math.Max(1, p.PromisedBy - st.Closes), out _);
+                    string close = CloseName(ctx, System.Math.Max(1, p.PromisedBy - st.Closes), out long dueIn);
                     PetitionDef d = PetitionRules.Def(ctx.Sim);
-                    line.Note = s.Get("petition.promised", "close", close, "kept", Signed(ctx, d.Kept), "broken", Signed(ctx, d.Broken));
+                    line.Note = s.Get("petition.promised", "close", close, "time", ctx.Fmt.Duration(dueIn), "kept", Signed(ctx, d.Kept), "broken", Signed(ctx, d.Broken));
+                    if (dueIn <= 2 * ClockDef.SecondsPerDay && PetitionRules.Lapsing(ctx.Sim, p)) line.NoteTone = Tone.Warn;
                     line.Badge = s.Get("petition.promisedTag");
                 }
                 vm.Lines.Add(line);
@@ -129,7 +130,7 @@ namespace Sim.View.Views
             }
         }
 
-        private static int Points(ViewContext ctx, PetitionStatus how)
+        internal static int Points(ViewContext ctx, PetitionStatus how)
         {
             PetitionDef d = PetitionRules.Def(ctx.Sim);
             return how == PetitionStatus.Done ? d.Done : how == PetitionStatus.Kept ? d.Kept : how == PetitionStatus.Declined ? d.Declined : how == PetitionStatus.Ignored ? d.Ignored : d.Broken;
@@ -209,7 +210,7 @@ namespace Sim.View.Views
                 line.Action = ActionVm.Checked(ctx, "promise:" + id + ":" + closes, s.Get("petition.promise"), null, ActionKind.Primary, at => new AnswerPetition(at, (int)id, closes));
                 vm.Lines.Add(line);
             }
-            vm.Lines.Add(new LineVm(s.Get("petition.promiseNote", "kept", Signed(ctx, d.Kept), "broken", Signed(ctx, d.Broken)), null) { Dim = true });
+            vm.Lines.Add(new LineVm(s.Get("petition.promiseNote", "kept", Signed(ctx, d.Kept), "broken", Signed(ctx, d.Broken)) + (p.Topic == PetitionDef.Rent || p.Topic == PetitionDef.Work ? "" : " " + s.Get("petition.promiseEarly")), null) { Dim = true });
             return vm;
         }
     }

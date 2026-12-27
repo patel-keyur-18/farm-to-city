@@ -163,6 +163,51 @@ namespace Sim.View.Tests
             Assert.That(Row(after, "lifePetition", q.Id).Dim, Is.True);
         }
 
+        // ADR 0336: the bell counts a promise down and leads to the plot, then says for a day how it ended; the short message says the same.
+        [Test]
+        public void Bell_Due_Kept_Broken()
+        {
+            Simulation sim = Read();
+            TownLifeState st = TownLifeRules.State(sim);
+            st.Petitions.Clear();
+            var p = new TownPetition { Id = 900, Topic = PetitionDef.Hall, Households = 5, Status = PetitionStatus.Promised, PromisedBy = st.Closes + 1 };
+            st.Petitions.Add(p);
+            CivicRules.Post(sim, CivicDef.Hall).Status = PostStatus.Vacant;
+            ViewContext ctx = ViewKit2.Context(sim);
+            AlertVm due = Alerts.Build(ctx).Single(a => a.Text.StartsWith("Promise due in "));
+            Assert.That(due.Text, Does.Contain("a community hall. Not done yet. Miss it and approval falls by 8"));
+            Assert.That(due.Action.Opens, Is.EqualTo(new SheetRequest("Tile", CivicRules.Def(sim, CivicDef.Hall).Tile)), "to the plot");
+            Assert.That(PetitionNotes.Toast(ctx, new Sim.Core.Events.PetitionDue(ctx.Now, p.Id, p.Topic, true, 1)), Is.EqualTo("Your promise is due in 1 day: a community hall"));
+
+            p.PromisedBy = st.Closes + 2;
+            Assert.That(Alerts.Build(ctx).Any(a => a.Text.StartsWith("Promise due")), Is.False, "a later close: not yet");
+
+            foreach (var (how, said) in new[] { (PetitionStatus.Kept, "Promise kept: a community hall. Approval +6."), (PetitionStatus.Broken, "Promise broken: a community hall. Approval −8."), (PetitionStatus.Ignored, "Petition left unanswered: a community hall. Approval −2."), (PetitionStatus.Done, "Petition answered: a community hall. Approval +4.") })
+            {
+                p.Status = how;
+                p.ClosedAt = ctx.Now - 3600;
+                Assert.That(Alerts.Build(ctx).Count(a => a.Text == said), Is.EqualTo(1), said);
+                Assert.That(PetitionNotes.Toast(ctx, new Sim.Core.Events.PetitionEnded(ctx.Now, p.Id, p.Topic, how, 0)), Is.EqualTo(said));
+                p.ClosedAt = ctx.Now - 86_400;
+                Assert.That(Alerts.Build(ctx).Any(a => a.Text == said), Is.False, "a day later it is gone");
+            }
+        }
+
+        // ADR 0336: a broken promise is on the away card's first page, never under "and N more", however full the card is.
+        [Test]
+        public void AwayCardShowsPetitions()
+        {
+            Simulation sim = Read();
+            ViewContext ctx = ViewKit2.Context(sim);
+            long now = sim.State.Clock.SimTime, away = 72 * 3600;
+            var events = Enumerable.Range(0, 12).Select(i => (Sim.Core.Events.SimEvent)new Sim.Core.Events.GrantWasted(now)).ToList();
+            events.Add(new Sim.Core.Events.PetitionEnded(now, 1, PetitionDef.Hall, PetitionStatus.Broken, -8));
+            events.Add(new Sim.Core.Events.AwayAdvanceCompleted(now, now - away, now, away, away, false));
+            AwayCard.Vm vm = AwayCard.Build(ctx, events);
+            Assert.That(vm.More, Is.Not.Empty);
+            Assert.That(vm.Lines.Select(l => l.Value), Has.One.EqualTo("Promise broken: a community hall. Approval −8."));
+        }
+
         // Preview 60 (US-331): the promise sheet says how many of the asking families the building would reach, so a player doesn't promise what can't be kept;
         // the explanations name petitions.
         [Test]

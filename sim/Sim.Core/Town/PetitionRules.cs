@@ -164,6 +164,60 @@ namespace Sim.Core.Town
             Trim(s, d);
         }
 
+        // ---- between closes (ADR 0336) ----
+
+        /// <summary>Whether fewer than <paramref name="needed"/> families still share the need: the petition is answered. Stops at the first <paramref name="needed"/>.</summary>
+        private static bool Met(Simulation sim, PetitionDef d, int topic, int needed)
+        {
+            int n = 0;
+            foreach (Household x in TownLifeRules.Yours(sim)) if (Needs(sim, d, topic, x) && ++n >= needed) return false;
+            return true;
+        }
+
+        /// <summary>
+        /// The next close ends the petition badly unless something is done: a promise that falls due with its need still there, or a petition left unanswered to its last
+        /// close. Never under a rival chair, who answers them.
+        /// </summary>
+        public static bool Lapsing(Simulation sim, TownPetition p)
+        {
+            if (p.Ended || p.Protest || ElectionRules.InOpposition(sim)) return false;
+            PetitionDef d = Def(sim);
+            int next = TownLifeRules.State(sim).Closes + 1;
+            if (p.Status == PetitionStatus.Promised ? next < p.PromisedBy : next - p.RaisedClose < d.IgnoredAfter) return false;
+            return !Met(sim, d, p.Topic, Needed(sim, d, TownLifeRules.Yours(sim).Count));
+        }
+
+        /// <summary>
+        /// Every hour: a petition for something built or staffed ends the hour its need is gone, a promise kept early at once (rents and work move from day to day, so the
+        /// close judges them). At the start of each of a season's last two days, a warning for each petition the close would end badly.
+        /// </summary>
+        internal static void Hourly(Simulation sim)
+        {
+            if (!TownLifeRules.Known(sim)) return;
+            TownLifeState s = TownLifeRules.State(sim);
+            if (!s.Petitions.Exists(p => !p.Ended)) return;
+            PetitionDef d = Def(sim);
+            long now = sim.State.Clock.SimTime;
+            int needed = Needed(sim, d, TownLifeRules.Yours(sim).Count), points = 0;
+            foreach (TownPetition p in s.Petitions)
+                if (!p.Ended && p.Topic != PetitionDef.Rent && p.Topic != PetitionDef.Work && Met(sim, d, p.Topic, needed)) // quiet for as many closes as if the coming one had ended it
+                    points += p.Status == PetitionStatus.Promised ? End(sim, d, s, p, PetitionStatus.Kept, d.Kept, d.QuietCloses + 1, now) : End(sim, d, s, p, PetitionStatus.Done, d.Done, d.QuietCloses + 1, now);
+            if (points != 0 && !ElectionRules.InOpposition(sim)) Move(sim, s, points, now);
+
+            long left = sim.Clock.SecondsPerSeason - now % sim.Clock.SecondsPerSeason;
+            if (left % ClockDef.SecondsPerDay != 0 || left > 2 * ClockDef.SecondsPerDay) return;
+            foreach (TownPetition p in s.Petitions)
+                if (Lapsing(sim, p)) sim.Emit(new PetitionDue(now, p.Id, p.Topic, p.Status == PetitionStatus.Promised, (int)(left / ClockDef.SecondsPerDay)));
+        }
+
+        /// <summary>Moves approval between closes and says so.</summary>
+        private static void Move(Simulation sim, TownLifeState s, int points, long now)
+        {
+            Fixed from = s.Approval;
+            s.Approval = Clamp100(from + Fixed.FromInt(points));
+            if (s.Approval != from) sim.Emit(new ApprovalMoved(now, from.RoundToLong(), s.Approval.RoundToLong()));
+        }
+
         /// <summary>The petition for a topic still waiting for an answer or a date.</summary>
         public static TownPetition Standing(TownLifeState s, int topic)
         {
@@ -213,10 +267,7 @@ namespace Sim.Core.Town
             long now = sim.State.Clock.SimTime;
             if (closes == 0)
             {
-                Fixed from = s.Approval;
-                s.Approval = Clamp100(s.Approval + Fixed.FromInt(d.Declined));
-                End(sim, d, s, p, PetitionStatus.Declined, d.Declined, d.DeclinedQuietCloses, now);
-                if (s.Approval != from) sim.Emit(new ApprovalMoved(now, from.RoundToLong(), s.Approval.RoundToLong()));
+                Move(sim, s, End(sim, d, s, p, PetitionStatus.Declined, d.Declined, d.DeclinedQuietCloses, now), now);
                 return RejectReason.None;
             }
             if (!Contains(d.PromiseCloses, closes)) return RejectReason.InvalidArgument;

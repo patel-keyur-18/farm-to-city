@@ -30,8 +30,8 @@ The clinic (2,000 m, 175 and 253 acres) and the school (1,500 m, 133 and 172) st
 
 ## Consequences
 
-- One payment serves every family. What is left to limit them is how many people they serve (their capacity), decided separately.
+- One payment serves every family. What is left to limit them is how many people they serve (their capacity): the hall and playground in ADR 0335, the others by their Town plants.
 - Builders may build on any acre with a road once the tower works, and a tower halves a fire's damage at every building.
 - A festival at the hall lifts every home by the full points; at the square it still depends on the distance.
 - The treatment and sewage plants keep their purpose: 1,500 people against 400 and 300, and the river.
-- Held by `UtilityTests.TownBuildingsCoverTheMap`. The balance set runs at 200 seeds on the branch.
+- Held by `UtilityTests.TownBuildingsCoverTheMap`. The weekly balance run on `main` checks it at 200 seeds (the owner: no run by hand for this).
