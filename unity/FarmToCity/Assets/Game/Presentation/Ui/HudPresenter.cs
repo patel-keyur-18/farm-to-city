@@ -302,7 +302,7 @@ namespace Game.Presentation.Ui
             _businesses.style.display = DisplayStyle.None;
             _layer.Add(_businesses);
 
-            // Beside Businesses, from the Town: the council (ADR 0264 G16), the hall's picture on a gold-ringed disc; the badge counts petitions and a vote waiting.
+            // Beside Businesses, from the Township: the treasury (ADR 0339; from the Town and named Council before), the hall's picture on a gold-ringed disc; the badge counts petitions and a vote waiting.
             _council = RoundButton(150, IconBank.Council, 96);
             _council.name = "Council";
             _council.style.position = Position.Absolute;

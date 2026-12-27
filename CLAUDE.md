@@ -451,6 +451,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0336 | A petition ends the hour its work is done (a promise kept early counts at once; rents and work wait for the close); warnings two days and one day before a promise breaks or a petition lapses; how it ended in a message, the bell, the away card and a phone note |
 | 0337 | Spec 045: families pay the town a water and an electricity bill (100 coins each a season, set by the game) from what is left after food and rent, never the player; the tower bills only the homes it supplies, the treatment plant every home; one that can't pay is let off with no debt; a hand's family in a free house pays its own |
 | 0338 | Spec 046: each of the town's 17 buildings needs a big repair every 5 game years, 10% of its price today, paid by the treasury by itself at the close; unpaid it wears to 75%, then 50%, and never closes; repair it at any time from the town's money or as a gift; not while away, not while out of use; built together with 0337 |
+| 0339 | The round button left of Businesses is called *Treasury* and stands from the Township (it was *Council*, from the Town): it opens the town's treasury, on *Town life* when a petition waits, with their number on it |
 
 ## Current status
 

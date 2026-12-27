@@ -121,7 +121,7 @@ namespace Sim.View.Views
                 OverlaysAvailable = OverlayView.Available(sim),
                 HasBusinesses = BusinessHub.Shown(sim),
                 BusinessesBadge = BusinessHub.NeedsCount(sim),
-                HasCouncil = Mayor.On(sim),
+                HasCouncil = Sim.Core.Town.TreasuryRules.IsOpen(sim), // the Treasury button, from the Township (ADR 0339)
                 CouncilBadge = Mayor.Waiting(sim),
                 HasOrders = Supermarket.Started(sim) || sim.State.Market.SupermarketOrders.Count > 0,
                 OrdersBadge = OrdersSheet.OpenCount(sim),

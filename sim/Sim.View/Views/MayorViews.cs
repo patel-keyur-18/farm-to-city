@@ -28,7 +28,7 @@ namespace Sim.View.Views
         /// <summary>What waits for you at the council: open petitions you answer and a staged budget change put to a hostile council's vote (the round button's badge).</summary>
         public static int Waiting(Simulation sim)
         {
-            if (!On(sim) || ElectionRules.InOpposition(sim)) return 0; // a rival chair answers petitions and holds the vote
+            if (!TreasuryRules.IsOpen(sim) || ElectionRules.InOpposition(sim)) return 0; // a rival chair answers petitions and holds the vote
             int n = 0;
             if (TownLifeRules.Known(sim))
                 foreach (TownPetition p in TownLifeRules.State(sim).Petitions) if (p.Status == PetitionStatus.Open) n++;

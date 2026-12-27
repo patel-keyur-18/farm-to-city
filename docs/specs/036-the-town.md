@@ -174,7 +174,7 @@ At `EraUnlocked(town)`, in order:
 1. **The Town ring opens** (§3.1): its acres buyable and simulated; the camera may pan to them.
 2. **The district opens the industrial estate** (§3.5).
 3. **The first election is announced** for **the close one full season after the unlock** (4–8 days), with a countdown on the Town sheet; never held or applied while you're away (ADR 0227). Spec 041 runs it; until spec 041 is built, the date is stored and nothing happens on it.
-4. **Your title becomes Mayor** while you hold the chair (the Town sheet's heading, the Founder sheet's subtitle and the council hall's *The chair* row; as built a Council button in the bottom row stands where the HUD pill's line was planned, ADR 0268); in opposition it reads Founder (spec 041).
+4. **Your title becomes Mayor** while you hold the chair (the Town sheet's heading, the Founder sheet's subtitle and the council hall's *The chair* row; as built a Council button in the bottom row stands where the HUD pill's line was planned, ADR 0268; it is called Treasury and stands from the Township since ADR 0339); in opposition it reads Founder (spec 041).
 5. **The `town` letter chapter** in Dadi's voice (its text previewed first) and the celebration listing what opens, read from content (`unlockEra: "town"`).
 6. **A Codex card** *A town council* and a Chronicle entry.
 
@@ -331,7 +331,7 @@ Previewed as artifacts that look exactly like the game before any UI code (the o
 | --- | --- |
 | G14 The budget surplus | A: the credit rating's test: regular income (never gifts, the start-up grant or borrowed money) above what the departments needed plus debt payments, nothing unpaid; works don't count against it; two closes in a row (`SurplusRun`) |
 | G15 Do goals latch | A: yes, as the Township's do; the Town unlocks when the last is met |
-| G16 Where the Mayor title shows | A + B: on the Town sheet's heading, the Founder sheet's subtitle, the council hall's sheet **and** the HUD pill's third line (as built a Council button, ADR 0268); "Founder" in opposition; a *Why?* on it |
+| G16 Where the Mayor title shows | A + B: on the Town sheet's heading, the Founder sheet's subtitle, the council hall's sheet **and** the HUD pill's third line (as built a Council button, ADR 0268; called Treasury and shown from the Township since ADR 0339); "Founder" in opposition; a *Why?* on it |
 
 **Sprint 41 plan check (owner, 2026-12-11, ADR 0232):** the `town` era from US-302 (developer panel only); the plan by whole parcels; the estate's wall, gate and plot signs drawn by US-302, the bus stand and truck stop by spec 039.
 

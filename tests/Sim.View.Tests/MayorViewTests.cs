@@ -48,10 +48,24 @@ namespace Sim.View.Tests
             Simulation sim = Situations.Township();
             Assert.That(Mayor.On(sim), Is.False);
             Assert.That(TownSheet.Build(ViewKit2.Context(sim)).Title, Is.EqualTo("Your people"));
-            Assert.That(HudView.Build(ViewKit2.Context(sim)).HasCouncil, Is.False);
         }
 
-        // The round button: from the Town; the badge counts petitions waiting and a staged budget change put to a hostile council; a rival's chair means nothing waits.
+        // ADR 0339: the Treasury button stands from the Township, with the petitions waiting on it, and opens on them; none before the town has a treasury.
+        [Test]
+        public void TreasuryButtonFromTheTownship()
+        {
+            Assert.That(HudView.Build(ViewKit2.Context(Situations.Town())).HasCouncil, Is.False, "a Village has no treasury");
+            Simulation sim = Situations.TownshipBuilt();
+            if (!TownLifeRules.Known(sim)) TownLifeRules.AtClose(sim);
+            ViewContext ctx = ViewKit2.Context(sim);
+            int open = TownLifeRules.State(sim).Petitions.Count(p => p.Status == PetitionStatus.Open);
+            Assert.That((HudView.Build(ctx).HasCouncil, HudView.Build(ctx).CouncilBadge), Is.EqualTo((true, open)));
+            Assert.That(ctx.Strings.Get("hud.council"), Is.EqualTo("Treasury"));
+            TownLifeRules.State(sim).Petitions.Clear();
+            Assert.That(Mayor.Open(sim), Is.EqualTo(new SheetRequest(TreasurySheet.Kind, 0)), "nothing waits: this season's page");
+        }
+
+        // The round button: the badge counts petitions waiting and a staged budget change put to a hostile council; a rival's chair means nothing waits.
         [Test]
         public void Button()
         {

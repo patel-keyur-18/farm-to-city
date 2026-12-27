@@ -11868,7 +11868,7 @@
   "why.mayor.text": "You hold the council's chair, so you are the Mayor. The chair sets the tax rates, the budget and the policies, and answers the town's petitions.",
   "why.mayor.textFounder": "A rival holds the council's chair, so you are the Founder again. You keep your land, your businesses and your family, and you can win the chair back.",
   "why.mayor.vote": "The people vote on the chair at each election, one season after the Town and then every {n} seasons.",
-  "hud.council": "Council",
+  "hud.council": "Treasury",
   "event.TownGoalMet": "A goal of the Town's gate is met.",
   "letter.town": "Beta, a township looks after itself; a town looks after others. Three hundred and fifty people and more now call this valley home, the secondary school has its teachers, thirty-five of our own people earn their bread right here in town, and two seasons running the council has paid every bill and kept something over. It is a Town now.\n\nThe ring of land beyond the old village is yours to buy and build on, and the district has opened the industrial estate by the highway. Before long the people will vote for who sits in the council's chair. You have led them from the first plough; they will remember that, and they will remember every mistake too. Lead as if your grandfather were watching.",
   "chronicle.town": "The township became a town: {n} people now.",
