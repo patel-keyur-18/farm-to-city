@@ -1,7 +1,7 @@
 # 0341. Phase 4B plan check: the City half
 
 - **Date:** 2026-12-27 (started)
-- **Status:** Draft. The gaps are being closed with the owner, one per message; nothing below is decided until it is listed under *Decisions*
+- **Status:** Draft. Gaps 1 to 12 are closed with the owner, one per message (2026-12-27); the plan (gap 13) waits for the owner's word
 - **Related:** ADR 0226 (the two halves; 4B's outline), 0266 to 0269 (the Town gate and its day), 0231 (traffic), 0313 (the 20% rule at year 12), 0314 (the playtest runs beside 4B), 0335 (bigger city buildings), 0340 (the art budget, 240 MB)
 
 ## Measured before the first question (2026-12-27)
@@ -74,3 +74,37 @@ Bot towns on `main`'s rules, run past the Town in a throwaway program (not in th
     - **Enlarging** (a Must, needed for 5,000 people): the clinic serves 400 people today, the community hall 600, the police station 800, the water treatment and sewage plants 1,500, the secondary school 120 pupils and the playground 150 children. Each grows in steps on its own plot; no second buildings (ADR 0334).
     - **In:** your own children at the college, who can come home a doctor, teacher or engineer; the power plant is a solar park.
     - **After launch:** the villa, local cement and timber works, more hill crops, town bills for drains and waste, and US-333 to US-335 (tractor hire as a business, owning a cold store, sharecropping, breed improvement, pensions, town-wide strikes).
+13. **4B's exit gate** (gap 12, the owner, 2026-12-27; option A for the playtest).
+    - **The owner's playtest is 4 weeks** on a Release build, from a saved town about two weeks before the City, so a full game year (16 days) of contracts and one title are seen. It has no sprint number; Phase 5 starts beside it (as ADR 0314).
+    - 5,000 people at 60 fps on the iPhone 13 (ADR 0094's limits), 72 hours away in under 2 seconds, memory within ADR 0340.
+    - The bots reach the City at a median of about day 400, never stuck.
+    - ADR 0016's 20% rule holds at the City's day too (1.299 at year 12 today, ADR 0313), and no money loop, on 1,000 seeds.
+
+## Proposed plan (gap 13, waiting for the owner)
+
+About 123 points, 120 of them after Sprint 52. At most 2 specs a sprint, each approved a sprint before its code.
+
+| Spec | Covers | Written in |
+| --- | --- | --- |
+| 047 Growing to a City | speed at 5,000, families and materials by the town's size, four storeys, enlarging | S52 |
+| 048 Names | first and family names | S52 |
+| 049 The City's gate | the college, the hospital, the solar park, your children at college, the unlock | S53 |
+| 050 Cotton and the textile mill | the crop, the mill | S54 |
+| 051 The mall and the IT firm | | S54 |
+| 052 The export house and season contracts | | S55 |
+| 053 Shares, the City's title and traffic | | S56 |
+
+| Sprint | Stories (points) | Total |
+| --- | --- | --- |
+| S52 | US-340 pictures (3), done | 3 |
+| S53 | US-343 speed at 5,000 people (5) · US-344 families and materials grow with the town, and the line that says what holds growth back (5) · US-347 names (5) | 15 |
+| S54 | US-345 two more floors (8) · US-346 public buildings enlarged (8) · US-350 the solar park (5) | 21 |
+| S55 | US-348 the college (8) · US-349 the hospital (5) · US-351 your children at college (3, Should) · US-338 the City unlock (5, was 3) | 21 |
+| S56 | US-352 cotton (3) · US-353 the textile mill (8) · US-354 the mall (8) | 19 |
+| S57 | US-355 the IT firm (5) · US-356 the export house (5) · US-168 season contracts (5) · US-328 traffic (5, was 3; Should) | 20 |
+| S58 | US-357 shares (5, Should) · US-165 the City's title (3, Should) · US-358 exploit checks and balance (8) · US-359 the Editor check, the playtest town and the builds (5) | 21 |
+| beside Phase 5 | US-360 the City playtest (3) · US-361 tune and decide the gate (3) | 6 |
+
+- US-160 (cohorts) is withdrawn; US-343 takes its place.
+- **Cut first if 4B runs over:** US-357, US-328, US-165, US-351, in that order. The rest is never cut.
+- **Art shares** of ADR 0340's 240 MB: floors 15, enlarged buildings 40, the gate's three buildings 40, the four businesses 80, avenues 10, kept back 55.
