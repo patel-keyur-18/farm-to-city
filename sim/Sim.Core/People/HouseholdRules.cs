@@ -306,12 +306,13 @@ namespace Sim.Core.People
         {
             CitizensState s = sim.State.Citizens;
             if (s == null) return 0;
+            Fixed eaters = eatersKnown ?? Eaters(sim);
+            if (eaters == Fixed.Zero) return 0; // nobody to feed: the basket's shares needn't be worked out (US-343)
             PopulationDefs p = sim.Config.Game.Population;
             Fixed kg = Fixed.Zero;
             foreach (BasketItem b in p.Basket) if (b.Good == good) kg = b.KgPerRealDay;
             if (kg == Fixed.Zero) kg = VegetableKg(sim, good);
             if (kg == Fixed.Zero) return 0;
-            Fixed eaters = eatersKnown ?? Eaters(sim);
             return (kg * p.RealDaysPerGameDay * eaters).MulRatio(1000, 1).RoundToLong();
         }
 

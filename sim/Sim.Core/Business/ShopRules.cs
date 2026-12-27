@@ -378,6 +378,8 @@ namespace Sim.Core.Business
             public KhataStanding Standing;
         }
 
+        private static readonly ShopKind[] HourKinds = { ShopKind.Veg, ShopKind.Chai, ShopKind.Sweets, ShopKind.Meals, ShopKind.Grocery, ShopKind.Tailor, ShopKind.Carpenter };
+
         /// <summary>
         /// The hour's customers (§3.3, §3.8), after the market and the businesses' hour: for each kind of shop, each good and each group,
         /// the hour's demand at the shops' mean price is shared by attraction among the shops open with it in stock; a shop out of stock or
@@ -390,7 +392,8 @@ namespace Sim.Core.Business
             long start = sim.State.Clock.SimTime - Hour;
             NewDay(sim, start / Day);
             int hour = (int)(start % Day / Hour);
-            foreach (ShopKind kind in new[] { ShopKind.Veg, ShopKind.Chai, ShopKind.Sweets, ShopKind.Meals, ShopKind.Grocery, ShopKind.Tailor, ShopKind.Carpenter })
+            List<Rival> rivals = s.All();
+            foreach (ShopKind kind in HourKinds)
             {
                 if (BazaarRules.Is(kind) && !BazaarRules.On(sim, kind)) continue;
                 if (kind == ShopKind.Meals && !MealsRules.Running(sim)) continue; // diners are worked out once a restaurant of yours is open
@@ -403,7 +406,6 @@ namespace Sim.Core.Business
                         long cap = Capacity(sim, b);
                         outlets.Add(new Outlet { B = b, CapLeft = cap, Capacity = cap });
                     }
-                List<Rival> rivals = s.All();
                 foreach (Rival r in rivals)
                 {
                     long cap = RivalCapacity(sim, r);
@@ -414,7 +416,7 @@ namespace Sim.Core.Business
                 foreach (Outlet o in outlets) if (o.B != null) cover += o.B.KhataCover;
                 if (outlets.Count > 0)
                     foreach (int good in KindGoods(sim, kind))
-                        foreach (ShopGroup g in new[] { ShopGroup.Town, ShopGroup.Village })
+                        foreach (ShopGroup g in Groups)
                         {
                             long demand = DemandThisHour(sim, kind, good, g, hour);
                             if (g == ShopGroup.Town && kind == ShopKind.Carpenter && hour >= Defs(sim).OpenHour && hour < Defs(sim).CloseHour)
@@ -1090,11 +1092,20 @@ namespace Sim.Core.Business
             return yours / all;
         }
 
+        private static readonly ShopGroup[] Groups = { ShopGroup.Town, ShopGroup.Village };
+
+        /// <summary>The share of the town's and of the village's demand: the same for every good of a kind, so a walk over its goods asks once (US-343).</summary>
+        public static Fixed[] ExpectedShares(Simulation sim, ShopKind kind, int tile)
+        {
+            return new[] { ExpectedShare(sim, kind, ShopGroup.Town, tile), ExpectedShare(sim, kind, ShopGroup.Village, tile) };
+        }
+
         /// <summary>What a shop at <paramref name="tile"/> would sell a day of a good (cups of chai): each group's demand × its expected share.</summary>
-        public static long ExpectedPerDay(Simulation sim, ShopKind kind, int good, int tile)
+        public static long ExpectedPerDay(Simulation sim, ShopKind kind, int good, int tile, Fixed[] shares = null)
         {
             long n = 0;
-            foreach (ShopGroup g in new[] { ShopGroup.Town, ShopGroup.Village }) n += ExpectedShare(sim, kind, g, tile).MulRatio(DemandPerDay(sim, kind, good, g), 1).FloorToLong();
+            shares = shares ?? ExpectedShares(sim, kind, tile);
+            foreach (ShopGroup g in Groups) n += shares[g == ShopGroup.Town ? 0 : 1].MulRatio(DemandPerDay(sim, kind, good, g), 1).FloorToLong();
             return n;
         }
 
@@ -1147,17 +1158,18 @@ namespace Sim.Core.Business
             int days = sim.Clock.DaysPerSeason;
             int at = SiteTile(sim, pitch, tile);
             long sales = 0, inputs = 0, fuel = 0;
+            Fixed[] shares = ExpectedShares(sim, t.Kind, at);
             foreach (int good in KindGoods(sim, t.Kind))
             {
                 if ((t.Kind == ShopKind.Veg || t.Kind == ShopKind.Grocery) && !t.Sells(good)) continue;
                 if (t.Kind == ShopKind.Sweets && !t.Makes(good)) continue;
                 if (t.Kind == ShopKind.Meals)
                 {
-                    MealsRules.Plan(sim, t, ExpectedPerDay(sim, t.Kind, good, at), out long dishes, out long cooked, out long burned);
+                    MealsRules.Plan(sim, t, ExpectedPerDay(sim, t.Kind, good, at, shares), out long dishes, out long cooked, out long burned);
                     sales += dishes; inputs += cooked; fuel += burned;
                     continue;
                 }
-                long q = ExpectedPerDay(sim, t.Kind, good, at) * days;
+                long q = ExpectedPerDay(sim, t.Kind, good, at, shares) * days;
                 if (BazaarRules.Is(t.Kind))
                 {
                     sales += Money.Value(q, Reference(sim, t.Kind, -1), 1);

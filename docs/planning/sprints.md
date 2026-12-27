@@ -1819,13 +1819,13 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-343 | Every person real, at speed | [F17.1](features/F17.1-cohort-simulation.md) | 5 | Must | In progress |
+| US-343 | Every person real, at speed | [F17.1](features/F17.1-cohort-simulation.md) | 5 | Must | Built, for the owner's review (ADR 0343) |
 | US-344 | Families and building materials grow with the town | [F11.3](features/F11.3-population-flows-and-family-trees.md) | 5 | Must | To do |
 | US-347 | Names: more first names, and family names | [F11.1](features/F11.1-citizens-and-life-clock.md) | 5 | Must | To do |
 
 **Order of work**
 
-- [ ] 1. US-343 first: the riskiest. A miss of 2 seconds comes to the owner before US-344
+- [x] 1. US-343 first: the riskiest. A miss of 2 seconds comes to the owner before US-344 (0.2 s at 5,000 people)
 - [ ] 2. US-344, with Preview 73's Town page row approved before its UI
 - [ ] 3. US-347, with Preview 74 approved before its UI
 - [ ] 4. Spec 049 written, its open rules closed one per message, approved

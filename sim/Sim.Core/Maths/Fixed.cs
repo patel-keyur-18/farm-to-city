@@ -108,6 +108,9 @@ namespace Sim.Core.Maths
 
         public static Fixed operator *(Fixed a, Fixed b)
         {
+            // By exactly 1 the answer is the other number: a price without a boom, a good weighing 1 kg (the market asks thousands of times a day, US-343).
+            if (a.Raw == OneRaw) return b;
+            if (b.Raw == OneRaw) return a;
             bool negative = (a.Raw < 0) != (b.Raw < 0);
             Wide.Multiply(Magnitude(a.Raw), Magnitude(b.Raw), out ulong hi, out ulong lo);
 

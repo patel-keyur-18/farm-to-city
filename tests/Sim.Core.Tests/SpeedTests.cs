@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using Sim.Core;
+using Sim.Core.Maths;
 using Sim.Core.People;
 using Sim.Core.Saves;
 using Sim.Core.Time;
@@ -102,6 +103,20 @@ namespace Sim.Core.Tests
             Simulation copy = Simulation.FromState(town.Config, town.State.Clone());
             copy.State.Citizens.Depart(copy.State.Citizens.Citizens.First(c => c.Living), CitizenGone.Left);
             Assert.That(copy.State.Citizens.Population, Is.EqualTo(town.State.Citizens.Population - 1), "a copy counts for itself");
+        }
+
+        // Multiplying by exactly 1 takes a short way: it must be the long way's answer, for every sign and size.
+        [Test]
+        public void TimesOne()
+        {
+            Fixed one = Fixed.FromInt(1);
+            var rng = new Random(7);
+            for (int i = 0; i < 20_000; i++)
+            {
+                Fixed x = i == 0 ? Fixed.Zero : i == 1 ? one : Fixed.FromRatio(rng.Next(int.MinValue, int.MaxValue), rng.Next(1, 1_000_000));
+                Assert.That(x * one, Is.EqualTo(x));
+                Assert.That(one * x, Is.EqualTo(x));
+            }
         }
 
         // A walk over many houses asks one list of taken homes; it must give what asking each house gives.

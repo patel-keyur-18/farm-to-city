@@ -148,9 +148,19 @@ namespace Sim.Core.Town
         {
             var b = new Bills();
             if (!On(sim)) return b;
+            // A bill depends on the acre alone: worked out once for each, not for every family on it (the map's figures ask on every refresh, US-343).
+            var known = new long[sim.State.Land.Tiles.Count, 2];
             foreach (Household x in sim.State.Citizens.Households)
             {
-                Due(sim, x, out long power, out long water);
+                Building home = Home(sim, x);
+                if (home == null) continue; // it owes nothing, and Add would count nothing
+                if (known[home.TileId, 0] == 0)
+                {
+                    Due(sim, x, out long p1, out long w1);
+                    known[home.TileId, 0] = p1 + 1; // kept one higher: 0 is "not asked yet"
+                    known[home.TileId, 1] = w1;
+                }
+                long power = known[home.TileId, 0] - 1, water = known[home.TileId, 1];
                 if (!FromNext(x, x.PowerBill)) b.Add(false, power, Math.Min(x.PowerBill, power), 1);
                 if (!FromNext(x, x.WaterBill)) b.Add(true, water, Math.Min(x.WaterBill, water), 1);
             }
