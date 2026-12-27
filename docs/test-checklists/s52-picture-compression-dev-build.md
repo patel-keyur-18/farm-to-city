@@ -3,7 +3,7 @@
 > One question for this build: with every picture really compressed, how much memory will iOS still give the game? The answer sets how much new art Phase 4B may add.
 
 - **Build:** Development, branch `sprint/52-picture-compression-and-4b-plan`
-- **Built from:** (filled in when it is built)
+- **Built from:** `7f0a18a4` (2026-12-27); texture file 349 MB, 1,360 MB before
 - **Device:** iPhone 13
 - **Tested by / date:**
 - **How to install:** `how-to-build-ios.md`. **Install over the old app. Don't delete it first.**
