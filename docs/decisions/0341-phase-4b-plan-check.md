@@ -82,7 +82,7 @@ Bot towns on `main`'s rules, run past the Town in a throwaway program (not in th
 
 ## Proposed plan (gap 13, waiting for the owner)
 
-About 123 points, 120 of them after Sprint 52. At most 2 specs a sprint, each approved a sprint before its code.
+126 points, 123 of them after Sprint 52. At most 2 specs a sprint, each approved a sprint before its code.
 
 | Spec | Covers | Written in |
 | --- | --- | --- |
