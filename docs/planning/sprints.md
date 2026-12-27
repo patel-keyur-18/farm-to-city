@@ -1778,7 +1778,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 ## Sprint 52 · Phase 4 · Town & City (4B: picture compression, then the plan)
 
-- **Status:** Planned (the owner's word given 2026-12-27; starts after the Treasury button's pull request)
+- **Status:** In progress (started 2026-12-27)
 - **Branch:** `sprint/52-picture-compression-and-4b-plan`, from `main`
 - **Goal:** Every picture really compressed on the phone, read on the phone; then Phase 4B planned from that reading.
 - **Points:** 3 (US-340); the plan check has none
@@ -1788,7 +1788,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-340 | Every picture compressed on the phone | [F21.4](features/F21.4-graphics-redesign.md) | 3 | Must | To do |
+| US-340 | Every picture compressed on the phone | [F21.4](features/F21.4-graphics-redesign.md) | 3 | Must | In progress |
 
 **Order of work**
 
