@@ -365,10 +365,10 @@ namespace Sim.View.Tests
             Assert.That(people.Lines.Any(l => l.Value == "Sow something first: they stay till its harvest"), Is.True);
             Ok(sim, new Sow(t, 86, "potato", SeedSource.Certified, "none"));
             Assert.That(FieldSheets.ForTile(ViewKit2.Context(sim), 86).Lines.Any(l => l.Action?.Id?.StartsWith("hire:") == true), Is.False, "not on the field");
-            int free = PeopleRules.FreeNow(sim);
             people = PeopleSheet.Hire(ViewKit2.Context(sim));
             List<LineVm> hires = people.Lines.Where(l => l.Action?.Id?.StartsWith("hire:") == true).ToList();
-            Assert.That(hires.Count, Is.EqualTo(free));
+            Assert.That(hires.Count, Is.EqualTo(1), "one field you tend yourself needs nobody: one row, for the harvest (US-343)");
+            Assert.That(people.Lines[0].Note, Does.StartWith("Your fields already have all the care they can use."));
             Assert.That(hires[0].Label, Is.EqualTo("1 labourer till harvest"));
             Assert.That(sim.Execute(hires[0].Action.Create(t)).Accepted, Is.True);
             Assert.That(PeopleSheet.Hire(ViewKit2.Context(sim)).Lines.Single(l => l.Label == "Working today").Value, Is.EqualTo("1, till the crops are in"));

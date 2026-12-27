@@ -43,7 +43,7 @@ namespace Sim.Core.Town
         }
 
         /// <summary>Every taken home of the town, for a walk over all its houses (US-343): <see cref="Taken"/>'s answers, asked by <see cref="Key"/>, never walked.</summary>
-        internal static HashSet<long> AllTaken(Simulation sim)
+        public static HashSet<long> AllTaken(Simulation sim)
         {
             var taken = new HashSet<long>();
             foreach (Household x in sim.State.Citizens.Households)
@@ -55,6 +55,14 @@ namespace Sim.Core.Town
         }
 
         private static long Key(long building, int flat) { return building * 16 + flat; }
+
+        /// <summary>The homes of a house nobody lives in or lodges in, from <see cref="AllTaken"/>.</summary>
+        public static int Empty(Building b, HashSet<long> taken)
+        {
+            int n = 0;
+            for (int i = 0; i < Homes(b); i++) if (!taken.Contains(Key(b.Id, FlatNumber(b, i)))) n++;
+            return n;
+        }
 
         /// <summary>
         /// The lowest-numbered free flat of a house (0 for a whole house that stands empty), or −1: none is free, or the house is being worked on.

@@ -8,18 +8,10 @@ namespace Sim.Core.Tests
 {
     /// <summary>
     /// A City-sized town made by hand (US-343, spec 047 §3.6): the Town era's town with builders' houses of four flats on its farm acres, each
-    /// let to a family that comes as families come. 600 days of play in a second.
+    /// let to a family that comes as families come. 600 days of play in a second. The view tests compile this file too.
     /// </summary>
     internal static class BigTown
     {
-        public static Simulation Of(int people, ulong seed = 42)
-        {
-            Simulation sim = Uses.Town(seed);
-            Fill(sim, people);
-            sim.DrainEvents();
-            return sim;
-        }
-
         public static void Fill(Simulation sim, int people)
         {
             LandState land = sim.State.Land;

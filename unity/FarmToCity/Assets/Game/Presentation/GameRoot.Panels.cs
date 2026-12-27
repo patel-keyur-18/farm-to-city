@@ -112,6 +112,7 @@ namespace Game.Presentation
                 OnAmountSet = ReplaceSheet,
                 CanGoBack = () => _back.Count > 0,
                 OnBack = Back,
+                OnSearch = text => { if (_open.HasValue) _open = new SheetRequest(_open.Value.Kind, _open.Value.Id, text); },
                 OkLabel = _strings.Get("action.ok"),
                 WhyLabel = _strings.Get("why.label"),
             };

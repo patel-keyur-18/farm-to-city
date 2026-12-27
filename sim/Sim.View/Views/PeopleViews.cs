@@ -208,6 +208,18 @@ namespace Sim.View.Views
             Fixed ratio = demand == Fixed.Zero ? cap : (PeopleRules.CareSupply(sim) + extraHours) / demand;
             return ctx.Rating(ratio > cap ? cap : ratio);
         }
+
+        /// <summary>The fewest labourers whose hours give the fields all the care they can use (the care cap); 0 when they have it.</summary>
+        public static int Enough(ViewContext ctx)
+        {
+            Simulation sim = ctx.Sim;
+            Fixed missing = FarmSystem.LabourDemand(sim) * sim.Config.Game.Farm.Farm.CareCap - PeopleRules.CareSupply(sim);
+            if (missing <= Fixed.Zero) return 0;
+            Fixed hours = sim.Config.Game.People.Pool.HoursPerDay;
+            int n = (int)(missing / hours).FloorToLong();
+            while (hours.MulRatio(n, 1) < missing) n++;
+            return n;
+        }
     }
 
     /// <summary>
@@ -357,17 +369,37 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("hire.until"), ForecastView.AtTime(ctx, until), "hire", 1));
             if (free == 0) vm.Lines.Add(new LineVm(s.Get("hire.noneFree"), s.Get("hire.noneFreeValue")));
             string now = PeopleWords.CareWith(ctx, Fixed.Zero);
-            for (int k = 1; k <= free; k++)
+            int enough = PeopleWords.Enough(ctx); // how many give the fields all the care they can use
+            if (enough == 0 && free > 0) vm.Lines.Insert(0, new LineVm(null, null) { Note = s.Get("hire.noneNeeded"), NoteTone = Tone.Good });
+            List<int> counts = HireCounts(free, enough);
+            foreach (int k in counts)
             {
                 int count = k;
                 var line = new LineVm(s.Plural("people.hireN", count),
                     s.Get("people.carePreview", "from", now, "to", PeopleWords.CareWith(ctx, defs.Pool.HoursPerDay.MulRatio(count, 1))), "hire", count)
                     { Icon = count % 2 == 1 ? "person_labourer_m" : "person_labourer_f" };
+                if (count == enough) { line.Note = s.Get("hire.enough"); line.NoteTone = Tone.Good; }
                 line.Action = ActionVm.Checked(ctx, "hire:" + count, s.Get("action.hire"), ctx.Fmt.Coins(PeopleRules.LabourCost(sim, count, until)), ActionKind.Primary,
                     at => new HireLabourers(at, count));
                 vm.Lines.Add(line);
             }
+            if (enough > 0 && counts.Contains(enough) && free > enough) vm.Lines.Add(new LineVm(s.Get("hire.moreAddNothing"), null));
             return vm;
+        }
+
+        private static readonly int[] HireSteps = { 1, 2, 3, 4, 5, 6, 8, 10, 15, 20 };
+
+        /// <summary>
+        /// The numbers offered (US-343, Preview 75): at most ten, up to 20, ending at the number that gives the fields full care; one when they need nobody
+        /// (labourers also bring in ripe fields). Never more than are free.
+        /// </summary>
+        public static List<int> HireCounts(int free, int enough)
+        {
+            var counts = new List<int>();
+            int last = System.Math.Min(free, System.Math.Max(1, enough));
+            foreach (int k in HireSteps) if (k < last) counts.Add(k);
+            if (last > 0 && last <= HireSteps[HireSteps.Length - 1]) counts.Add(last);
+            return counts;
         }
 
         private static string HandIcon(ViewContext ctx, int name) { return PeopleWords.Female(ctx, name) ? "person_hand_f" : "person_hand_m"; }

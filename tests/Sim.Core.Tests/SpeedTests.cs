@@ -36,7 +36,7 @@ namespace Sim.Core.Tests
         [Test, Category("Perf")]
         public void FiveThousand()
         {
-            Simulation city = BigTown.Of(5000), half = BigTown.Of(2500);
+            Simulation city = Uses.City(5000), half = Uses.City(2500);
             Assert.That(city.State.Citizens.Population, Is.GreaterThanOrEqualTo(5000));
             double small = Away72(half), big = Away72(city);
             TestContext.Out.WriteLine("72 h away: 2,500 people " + small.ToString("0") + " ms, 5,000 people " + big.ToString("0") + " ms");
@@ -56,7 +56,7 @@ namespace Sim.Core.Tests
                 LoadResult r = SaveCodec.Read(File.ReadAllBytes(f), config);
                 if (r.Ok) InOrder(r.State, Path.GetFileName(f));
             }
-            Simulation town = BigTown.Of(600);
+            Simulation town = Uses.City(600);
             town.AdvanceTo(town.State.Clock.SimTime + 3 * town.Clock.SecondsPerSeason);
             InOrder(town.State, "a played town");
             foreach (Citizen c in town.State.Citizens.Citizens) Assert.That(town.State.Citizens.Citizen(c.Id), Is.SameAs(c));
@@ -88,7 +88,7 @@ namespace Sim.Core.Tests
         [Test]
         public void PopulationIsCounted()
         {
-            Simulation town = BigTown.Of(600);
+            Simulation town = Uses.City(600);
             int before = town.State.Citizens.Population;
             bool changed = false;
             for (int h = 0; h < 24 * 24; h++)
@@ -108,7 +108,7 @@ namespace Sim.Core.Tests
         [Test]
         public void FreeHomesAgree()
         {
-            Simulation town = BigTown.Of(600);
+            Simulation town = Uses.City(600);
             for (int d = 0; d < 12; d++)
             {
                 town.AdvanceTo(town.State.Clock.SimTime + 86400);

@@ -33,6 +33,15 @@ namespace Sim.Core.Tests
             return sim;
         }
 
+        /// <summary>A town of this many people (<see cref="BigTown"/>).</summary>
+        public static Simulation City(int people, ulong seed = 42)
+        {
+            Simulation sim = Town(seed);
+            BigTown.Fill(sim, people);
+            sim.DrainEvents();
+            return sim;
+        }
+
         public static long T(Simulation sim) { return sim.State.Clock.SimTime; }
 
         public static int Id(Simulation sim, string parcel) { return sim.Config.Game.Map.IndexOfParcel(parcel); }
