@@ -1788,7 +1788,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-340 | Every picture compressed on the phone | [F21.4](features/F21.4-graphics-redesign.md) | 3 | Must | Built and read on the phone (ADR 0340); open: whether the Release build is replaced |
+| US-340 | Every picture compressed on the phone | [F21.4](features/F21.4-graphics-redesign.md) | 3 | Must | Done (2026-12-27, ADR 0340) |
 
 **Order of work**
 
