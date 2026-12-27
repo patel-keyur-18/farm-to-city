@@ -1767,11 +1767,18 @@ Asked for by the owner on 2026-12-27. Branch `spec/045-utility-bills`. US-341 an
 - [x] Spec 045 written and approved (ADR 0337).
 - [x] Preview 69 approved. Spec 046, big repairs, written and approved (ADR 0338).
 - [x] Preview 70 approved; the code of both, seen right in the Editor (100% and 125% text).
-- [ ] `balance.yml` at 200 seeds and the pull request.
+- [x] The pull request (#70, merged 2026-12-27, `d66b911a`).
+- [ ] `balance.yml` at 200 seeds (run 52064512308): archetypes, services and others pass; the gates part still running on 2026-12-27.
+
+## Ad hoc before Sprint 52 · A Treasury button on the map (no sprint number)
+
+Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` after PR #70. No story points.
+
+- [x] The round button left of Businesses is *Treasury* and stands from the Township (ADR 0339, Preview 71); seen right in the Editor (an earlier town, a Township and a Town; 100% and 125% text; hidden under an overlay).
 
 ## Sprint 52 · Phase 4 · Town & City (4B: picture compression, then the plan)
 
-- **Status:** Planned (starts on the owner's word, after PR #67 is merged)
+- **Status:** Planned (the owner's word given 2026-12-27; starts after the Treasury button's pull request)
 - **Branch:** `sprint/52-picture-compression-and-4b-plan`, from `main`
 - **Goal:** Every picture really compressed on the phone, read on the phone; then Phase 4B planned from that reading.
 - **Points:** 3 (US-340); the plan check has none
