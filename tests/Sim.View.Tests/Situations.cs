@@ -96,7 +96,7 @@ namespace Sim.View.Tests
             Citizen Add(string name, int age, long father = 0, long mother = 0)
             {
                 int n = sim.Config.Game.People.Names.ToList().FindIndex(d => d.Id == name);
-                var c = new Citizen { Id = town.NextCitizenId++, Name = n, Female = sim.Config.Game.People.Names[n].Female, BornSeason = CitizenRules.BornFor(sim, age),
+                var c = new Citizen { Id = town.NextCitizenId++, Name = new PersonName(n, sim.Config.Game.People.FamilyNames.ToList().FindIndex(f => f.Id == "negi")), Female = sim.Config.Game.People.Names[n].Female, BornSeason = CitizenRules.BornFor(sim, age),
                     HouseholdId = x.Id, Health = Fixed.One, Father = father, Mother = mother, Skill = Fixed.FromInt(40), Village = 1 };
                 town.Citizens.Add(c);
                 return c;
@@ -132,7 +132,7 @@ namespace Sim.View.Tests
                 return c;
             }
             Citizen arjun = Kin(false, 24, "Arjun", Citizen.FounderId), meena = Kin(true, 21, null, 0);
-            meena.Name = sim.Config.Game.People.Names.ToList().FindIndex(n => n.Female);
+            meena.Name = new PersonName(sim.Config.Game.People.Names.ToList().FindIndex(n => n.Female), PersonName.Founders);
             arjun.Spouse = meena.Id;
             meena.Spouse = arjun.Id;
             Kin(true, 19, "Asha", Citizen.FounderId);
@@ -368,7 +368,7 @@ namespace Sim.View.Tests
                 var family = new Sim.Core.People.Household { Id = cs.NextHouseholdId++, HomeId = house.Id, Savings = 5_000 * 100, Income = income * 100 };
                 foreach (int age in new[] { 32, 30, 6 })
                 {
-                    var c = new Sim.Core.People.Citizen { Id = cs.NextCitizenId++, Name = 0, BornSeason = Sim.Core.People.CitizenRules.BornFor(sim, age), HouseholdId = family.Id, Health = Sim.Core.Maths.Fixed.One };
+                    var c = new Sim.Core.People.Citizen { Id = cs.NextCitizenId++, Name = new Sim.Core.People.PersonName(0), BornSeason = Sim.Core.People.CitizenRules.BornFor(sim, age), HouseholdId = family.Id, Health = Sim.Core.Maths.Fixed.One };
                     cs.Citizens.Add(c);
                     family.Members.Add(c.Id);
                 }
@@ -453,7 +453,7 @@ namespace Sim.View.Tests
             var family = new Sim.Core.People.Household { Id = cs.NextHouseholdId++, HomeId = 0, Savings = 500_000 * 100, Schooling = 4 * 800 * 100 };
             foreach (int age in new[] { 35, 33, 9, 12 })
             {
-                var c = new Sim.Core.People.Citizen { Id = cs.NextCitizenId++, Name = 0, BornSeason = Sim.Core.People.CitizenRules.BornFor(sim, age), HouseholdId = family.Id, Health = Sim.Core.Maths.Fixed.One, TuitionSeasons = age < 18 ? 3 : 0 };
+                var c = new Sim.Core.People.Citizen { Id = cs.NextCitizenId++, Name = new Sim.Core.People.PersonName(0), BornSeason = Sim.Core.People.CitizenRules.BornFor(sim, age), HouseholdId = family.Id, Health = Sim.Core.Maths.Fixed.One, TuitionSeasons = age < 18 ? 3 : 0 };
                 cs.Citizens.Add(c);
                 family.Members.Add(c.Id);
             }
@@ -596,7 +596,7 @@ namespace Sim.View.Tests
             Sim.Core.People.Household x = sim.State.Citizens.Households[0];
             foreach (int age in new[] { 13, 15, 17 })
             {
-                var c = new Sim.Core.People.Citizen { Id = sim.State.Citizens.NextCitizenId++, Name = 0, BornSeason = Sim.Core.People.CitizenRules.BornFor(sim, age), HouseholdId = x.Id, Health = Sim.Core.Maths.Fixed.One, Education = 1 };
+                var c = new Sim.Core.People.Citizen { Id = sim.State.Citizens.NextCitizenId++, Name = new Sim.Core.People.PersonName(0), BornSeason = Sim.Core.People.CitizenRules.BornFor(sim, age), HouseholdId = x.Id, Health = Sim.Core.Maths.Fixed.One, Education = 1 };
                 sim.State.Citizens.Citizens.Add(c);
                 x.Members.Add(c.Id);
             }
@@ -723,7 +723,7 @@ namespace Sim.View.Tests
                 var family = new Sim.Core.People.Household { Id = cs.NextHouseholdId++, HomeId = house.Id, Savings = 5_000 * 100, Income = 8_000 * 100 };
                 foreach (int age in new[] { 32, 30, 6 })
                 {
-                    var c = new Sim.Core.People.Citizen { Id = cs.NextCitizenId++, Name = 0, BornSeason = Sim.Core.People.CitizenRules.BornFor(sim, age), HouseholdId = family.Id, Health = Sim.Core.Maths.Fixed.One };
+                    var c = new Sim.Core.People.Citizen { Id = cs.NextCitizenId++, Name = new Sim.Core.People.PersonName(0), BornSeason = Sim.Core.People.CitizenRules.BornFor(sim, age), HouseholdId = family.Id, Health = Sim.Core.Maths.Fixed.One };
                     cs.Citizens.Add(c);
                     family.Members.Add(c.Id);
                 }

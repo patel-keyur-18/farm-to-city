@@ -112,7 +112,7 @@ namespace Sim.Core.Tests
                     foreach (People.Hand h in r.State.People.Hands)
                     {
                         People.Citizen ci = c.OfHand(h.Id);
-                        Assert.That(ci.Female, Is.EqualTo(config.Game.People.Names[h.Name].Female), name);
+                        Assert.That(ci.Female, Is.EqualTo(config.Game.People.Names[h.Name.First].Female), name);
                         Assert.That(People.CitizenRules.Age(at, ci), Is.InRange(22, 45), name);
                         Assert.That(c.Household(ci.HouseholdId).Members, Is.EqualTo(new[] { ci.Id }), name);
                         Assert.That(c.Household(ci.HouseholdId).HomeId, Is.EqualTo(h.HutId), name);

@@ -411,7 +411,7 @@ namespace Sim.View.Views
             var c = new CardVm
             {
                 Title = s.Get(me.Female ? "card.familyTitleF" : "card.familyTitleM", "name", name),
-                Text = s.Get("card.familyText", "home", TownWords.Home(ctx, town.OfferHouseId), "name", name, "village", TownWords.Village(ctx, me) ?? s.Get("citizen.elsewhere"),
+                Text = s.Get("card.familyText", "home", TownWords.Home(ctx, town.OfferHouseId), "family", TownWords.FamilyOf(ctx, me.Name), "village", TownWords.Village(ctx, me) ?? s.Get("citizen.elsewhere"),
                     "rent", ctx.Fmt.Coins(OfferRent(ctx.Sim, town.OfferHouseId))),
             };
             c.Buttons.Add(new CardButton(SettingsIds.Yes, s.Get("card.familyYes"), ActionKind.Primary));
@@ -434,7 +434,7 @@ namespace Sim.View.Views
             var c = new CardVm
             {
                 Title = s.Get("card.regularTitle", "name", PeopleWords.Name(ctx, a.Name)),
-                Text = s.Get("card.regularText", "name", PeopleWords.Name(ctx, a.Name), "days", ctx.Fmt.Integer(ctx.Sim.Config.Game.People.Pool.RegularThresholdDays)),
+                Text = s.Get("card.regularText", "name", PeopleWords.First(ctx, a.Name), "days", ctx.Fmt.Integer(ctx.Sim.Config.Game.People.Pool.RegularThresholdDays)),
             };
             c.Buttons.Add(new CardButton(SettingsIds.SeePeople, s.Get("card.seePeople"), ActionKind.Primary));
             c.Buttons.Add(new CardButton(SettingsIds.NotNow, s.Get("card.later"), ActionKind.Secondary));
@@ -506,7 +506,14 @@ namespace Sim.View.Views
             if (n.Kind == NotifyKind.AnimalSick || n.Kind == NotifyKind.CalfBorn)
                 return (s.Get(k + ".title", "name", n.CropId ?? s.Get("animal.someone")), s.Get(k + ".body"));
             if (n.Kind == NotifyKind.RentMissed || n.Kind == NotifyKind.HouseholdLeft || n.Kind == NotifyKind.HandRetired || n.Kind == NotifyKind.FamilyMovedIn || n.Kind == NotifyKind.HrEvent)
-                return (s.Get(k + ".title", "name", n.CropId == null ? s.Get("away.aFamily") : s.Get(n.CropId)), s.Get(k + ".body"));
+                {
+                bool person = n.Kind == NotifyKind.HandRetired || n.Kind == NotifyKind.HrEvent;
+                string[] who = (n.CropId ?? "").Split('|'); // the first and the family name's text keys (NotificationPlanner)
+                string first = who[0].Length == 0 ? null : s.Get(who[0]), family = who.Length < 2 ? null : s.Get(who[1]);
+                string name = first == null ? s.Get("away.aFamily") : person ? family == null ? first : s.Get("person.full", "first", first, "family", family)
+                    : family == null ? s.Get("town.familyOf", "name", first) : s.Get("town.family", "family", family);
+                return (s.Get(k + ".title", "name", name), s.Get(k + ".body"));
+            }
             if (n.Kind == NotifyKind.FestivalDay)
                 return (s.Get("notify.FestivalDay.title", "name", n.CropId == null ? s.Get("festival.any") : s.Get("festival." + n.CropId)), s.Get("notify.FestivalDay.body"));
             if (n.Kind == NotifyKind.PetitionDue || n.Kind == NotifyKind.PetitionDone || n.Kind == NotifyKind.PetitionLapsed)

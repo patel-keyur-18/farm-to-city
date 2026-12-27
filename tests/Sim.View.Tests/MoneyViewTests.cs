@@ -295,7 +295,7 @@ namespace Sim.View.Tests
         {
             Simulation sim = Situations.Town();
             ViewContext ctx = ViewKit2.Context(sim);
-            Citizen manoj = sim.State.Citizens.Citizens.Single(c => c.Living && PeopleWords.Name(ctx, c.Name) == "Manoj");
+            Citizen manoj = sim.State.Citizens.Citizens.Single(c => c.Living && PeopleWords.First(ctx, c.Name) == "Manoj");
             Ok(sim, new OfferTownsperson(T(sim), manoj.Id, OfferLevel.Asked));
             Hand h = sim.State.People.Hands.Single(x => x.Id == manoj.HandId);
             SeasonLineVm renewal = SeasonBook.Build(ViewKit2.Context(sim), false).Due.Single(l => l.Key == "hand:" + h.Id);

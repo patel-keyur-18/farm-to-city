@@ -27,7 +27,7 @@ namespace Sim.Core.People
     {
         /// <summary>0 for a farm hand, else the business's id.</summary>
         public long Place { get; }
-        public int Name { get; }
+        public PersonName Name { get; }
         public int Skill { get; }
 
         /// <summary>The season's pay, the family house's rent included.</summary>
@@ -37,20 +37,20 @@ namespace Sim.Core.People
         public long Asked { get; }
         public StaffOutcome Outcome { get; }
 
-        public PeopleRow(long place, int name, int skill, long paid, long asked, StaffOutcome outcome)
+        public PeopleRow(long place, PersonName name, int skill, long paid, long asked, StaffOutcome outcome)
         {
             Place = place; Name = name; Skill = skill; Paid = paid; Asked = asked; Outcome = outcome;
         }
 
         internal void WriteTo(IStateWriter h)
         {
-            h.WriteLong(Place); h.WriteRef(ContentTable.Name, Name); h.WriteInt(Skill); h.WriteLong(Paid); h.WriteLong(Asked); h.WriteInt((int)Outcome);
+            h.WriteLong(Place); Name.WriteTo(h); h.WriteInt(Skill); h.WriteLong(Paid); h.WriteLong(Asked); h.WriteInt((int)Outcome);
         }
 
         internal static PeopleRow ReadFrom(SaveReader r)
         {
             long place = r.ReadLong();
-            int name = r.ReadRef(ContentTable.Name);
+            PersonName name = PersonName.ReadFrom(r);
             return new PeopleRow(place, name, r.ReadInt(), r.ReadLong(), r.ReadLong(), (StaffOutcome)r.ReadInt());
         }
     }
@@ -65,7 +65,7 @@ namespace Sim.Core.People
             public bool Hand;
             public long Id;
             public long Place;
-            public int Name;
+            public PersonName Name;
             public StaffOutcome Exit; // the outcome if they're gone after the close
         }
 

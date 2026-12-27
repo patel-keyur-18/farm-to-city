@@ -356,7 +356,7 @@ namespace Game.Presentation
                         // One of your townspeople stays at home (ADR 0083): nobody moved in.
                         Hand hired = Sim.State.People.Hand(hh.HandId);
                         Toast(hired != null && hired.HutId == 0
-                            ? _strings.Get("toast.townHandHired", "name", _strings.Get(Sim.Config.Game.People.Names[hired.Name].NameKey))
+                            ? _strings.Get("toast.townHandHired", "name", PeopleWords.First(_ctx, hired.Name))
                             : _strings.Get("toast.handHired"));
                         break;
                     case EventRaised er: // spec 027: a card comes up on its own in its turn; closing it keeps it on the bell

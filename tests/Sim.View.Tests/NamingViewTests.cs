@@ -34,10 +34,10 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             NameCardVm card = NamingCard.New(ctx);
             Assert.That(card.Title, Is.EqualTo("Name your founder and your town"));
-            Assert.That(card.Fields.Select(f => f.Label), Is.EqualTo(new[] { "Founder", "Town" }));
+            Assert.That(card.Fields.Select(f => f.Label), Is.EqualTo(new[] { "Founder", "Family name", "Town" }));
             Assert.That(card.Fields.All(f => !string.IsNullOrEmpty(f.Value) && f.Error == null), Is.True, "a suggestion in each box");
             Assert.That((card.CanSubmit, card.CancelLabel, card.SubmitLabel), Is.EqualTo((true, (string)null, "Start")), "the new town's card has to be answered");
-            Assert.That(card.Hint, Is.EqualTo("These names stay. You can change each once later, for coins."));
+            Assert.That(card.Hint, Is.EqualTo("The family name can wait. Each can be changed once, for coins."));
             Assert.That(NamingCard.Suggest(ctx, NamingCard.TownField, 3), Is.EqualTo(NamingCard.Suggest(ctx, NamingCard.TownField, 3)), "the die is the town's own");
             Assert.That(Letter.Page(ctx, "welcome", false, GuideKit.Info(sim), 0).Text, Does.StartWith("My dear beta,"), "unnamed: as it was");
             Assert.That(sim.Execute(NamingCard.Command(card, sim.State.Clock.SimTime)).Accepted, Is.True);
@@ -53,9 +53,10 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(ViewKit.NewGame());
             NameCardVm card = NamingCard.New(ctx);
             card.Fields[0].Value = "R";
-            card.Fields[1].Value = "Kesarpur2";
+            card.Fields[1].Value = ""; // the family name can wait
+            card.Fields[2].Value = "Kesarpur2";
             NamingCard.Check(ctx, card);
-            Assert.That(card.Fields.Select(f => f.Error), Is.EqualTo(new[] { "Use 2–16 letters", "Letters only" }));
+            Assert.That(card.Fields.Select(f => f.Error), Is.EqualTo(new[] { "Use 2–16 letters", null, "Letters only" }));
             Assert.That(card.CanSubmit, Is.False);
         }
 
@@ -66,13 +67,13 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(ViewKit.NewGame());
             ctx.Towns = new[] { new TownInfo { Slot = 1, Exists = true, Open = true }, new TownInfo { Slot = 2, Exists = true, Name = "Kesarpur" } };
             NameCardVm card = NamingCard.New(ctx);
-            card.Fields[1].Value = "kesarpur";
+            card.Fields[2].Value = "kesarpur";
             NamingCard.Check(ctx, card);
-            Assert.That(card.Fields[1].Error, Is.EqualTo("Your other town is already called Kesarpur"));
+            Assert.That(card.Fields[2].Error, Is.EqualTo("Your other town is already called Kesarpur"));
             Assert.That(card.CanSubmit, Is.False);
-            card.Fields[1].Value = "Neelgaon";
+            card.Fields[2].Value = "Neelgaon";
             NamingCard.Check(ctx, card);
-            Assert.That((card.Fields[1].Error, card.CanSubmit), Is.EqualTo(((string)null, true)));
+            Assert.That((card.Fields[2].Error, card.CanSubmit), Is.EqualTo(((string)null, true)));
 
             // The other town already holds this town's first suggestion: the card suggests the next one and opens ready.
             ViewContext alone = ViewKit2.Context(ctx.Sim);
@@ -80,7 +81,7 @@ namespace Sim.View.Tests
             ctx.Towns = new[] { new TownInfo { Slot = 1, Exists = true, Open = true }, new TownInfo { Slot = 2, Exists = true, Name = first.ToUpperInvariant() } };
             card = NamingCard.New(ctx);
             NamingCard.Check(ctx, card);
-            Assert.That((card.Fields[1].Value == first, card.Fields[1].Error, card.CanSubmit), Is.EqualTo((false, (string)null, true)));
+            Assert.That((card.Fields[2].Value == first, card.Fields[2].Error, card.CanSubmit), Is.EqualTo((false, (string)null, true)));
         }
 
         // AC-4 on screen: the rename row's price, "Need …" when short, "Name set for good" once used; the card's price on its button.

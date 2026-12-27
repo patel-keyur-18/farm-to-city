@@ -147,7 +147,7 @@ namespace Sim.View.Views
             var open = new List<Business>();
             foreach (Business b in sim.State.Businesses.Businesses) if (b.Status != BusinessStatus.Closed) open.Add(b);
             Business pick = open.Find(b => b.Id == chosen && ManagerRules.Of(sim, b.Id) == null) ?? open.Find(b => ManagerRules.Of(sim, b.Id) == null && !Staffed(b)) ?? open.Find(b => ManagerRules.Of(sim, b.Id) == null); // the first he can take, else the first without a manager (its offers say why not)
-            vm.Title = s.Get("board.offerTitle", "name", PeopleWords.Name(ctx, a.Name));
+            vm.Title = s.Get("board.offerTitle", "name", PeopleWords.First(ctx, a.Name));
             vm.Subtitle = pick == null ? s.Get("manager.offerNone") : s.Get("manager.offerSubtitle", "business", BusinessWords.InSentence(ctx, BusinessRules.TypeOf(sim, pick)));
             vm.Lines.Add(LineVm.Header(s.Get("manager.whichBusiness")));
             foreach (Business b in open)

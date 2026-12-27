@@ -98,7 +98,7 @@ namespace Sim.View.Tests
                 Assert.That(found, Does.Contain(x), typed);
                 Assert.That(found.Distinct().Count(), Is.EqualTo(found.Count));
                 foreach (Household f in found)
-                    Assert.That(f.Members.Any(m => TownWords.Name(ctx, sim.State.Citizens.Citizen(m)).StartsWith(typed.Trim(), System.StringComparison.OrdinalIgnoreCase)), Is.True);
+                    Assert.That(f.Members.Any(m => TownWords.Name(ctx, sim.State.Citizens.Citizen(m)).IndexOf(typed.Trim(), System.StringComparison.OrdinalIgnoreCase) >= 0), Is.True);
             }
             SheetVm all = FindFamilySheet.Build(ctx, "a");
             int n = FindFamilySheet.Find(ctx, "a").Count;
@@ -106,10 +106,17 @@ namespace Sim.View.Tests
             Assert.That(Families(all).Count, Is.EqualTo(20));
             Assert.That(all.Lines[0].Label, Is.EqualTo("The first 20 of " + n + " families found"));
             // A family found by somebody other than its head says who.
-            Household other = sim.State.Citizens.Households.First(f => f.Members.Count > 1 && !FindFamilySheet.Find(ctx, TownWords.Name(ctx, sim.State.Citizens.Citizen(f.Members[1]))).Take(1).Contains(f)
-                && TownWords.Name(ctx, sim.State.Citizens.Citizen(f.Members[1])) != TownWords.Name(ctx, sim.State.Citizens.Citizen(f.Members[0])) && FindFamilySheet.Find(ctx, TownWords.Name(ctx, sim.State.Citizens.Citizen(f.Members[1]))).IndexOf(f) < 20);
-            string who = TownWords.Name(ctx, sim.State.Citizens.Citizen(other.Members[1]));
-            Assert.That(Families(FindFamilySheet.Build(ctx, who)).Single(l => l.Opens.Value.Id == other.Id).Note, Does.StartWith(who + " lives here"));
+            Household other = sim.State.Citizens.Households.First(f => f.Members.Count > 1);
+            // Give the next family the same name: now two of them have it.
+            foreach (long m in sim.State.Citizens.Households.Last(f => f.Members.Count > 1).Members) sim.State.Citizens.Citizen(m).Name = sim.State.Citizens.Citizen(m).Name.With(sim.State.Citizens.Citizen(other.Members[0]).Name.Family);
+            Citizen wife = sim.State.Citizens.Citizen(other.Members[1]);
+            LineVm found1 = Families(FindFamilySheet.Build(ctx, TownWords.Name(ctx, wife))).Single();
+            Assert.That((found1.Opens.Value.Id, found1.Note), Is.EqualTo((other.Id, found1.Note)), "a full name is one person's (spec 048)");
+            Assert.That(found1.Note, Does.StartWith(TownWords.First(ctx, wife) + " lives here"));
+            // By the family name: every family that has it, and two of them also say whose they are.
+            string family = ctx.Strings.Get(sim.Config.Game.People.FamilyNames[wife.Name.Family].NameKey);
+            List<LineVm> same = Families(FindFamilySheet.Build(ctx, family));
+            Assert.That(same.Select(l => l.Label), Is.Unique.And.All.Contains(family).And.All.Contains("family ("));
             Assert.That(FindFamilySheet.Build(ctx, "zzz").Lines.Single().Label, Is.EqualTo("Nobody by that name"));
             Assert.That(all.Search.Find("zzz").Single().Label, Is.EqualTo("Nobody by that name"), "the box asks the same");
         }

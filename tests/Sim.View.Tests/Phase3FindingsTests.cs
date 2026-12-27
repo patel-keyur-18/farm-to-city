@@ -402,17 +402,12 @@ namespace Sim.View.Tests
             Simulation sim = Situations.TownshipBuilt();
             var hs = sim.State.Citizens.Households.Where(h => h.Members.Count > 1).ToList();
             Assert.That(hs.Count, Is.GreaterThan(1));
-            sim.State.Citizens.Citizen(hs[1].Members[0]).Name = sim.State.Citizens.Citizen(hs[0].Members[0]).Name;
+            Sim.Core.People.Citizen a = sim.State.Citizens.Citizen(hs[0].Members[0]), b = sim.State.Citizens.Citizen(hs[1].Members[0]);
+            b.Name = b.Name.With(a.Name.Family); // of one family name, on one page (spec 048 §3.4)
             ViewContext ctx = ViewKit2.Context(sim);
-            Assert.That(TownWords.Household(ctx, hs[0]), Is.Not.EqualTo(TownWords.Household(ctx, hs[1])));
-
-            // Two houses on one acre are told apart by the house, two flats of one house by the flat (review).
-            Building one = sim.State.Land.Buildings.Find(b => b.Id == hs[0].HomeId), two = sim.State.Land.Buildings.Find(b => b.Id == hs[1].HomeId);
-            two.TileId = one.TileId;
-            Assert.That(TownWords.Household(ctx, hs[0]), Is.Not.EqualTo(TownWords.Household(ctx, hs[1])));
-            hs[1].HomeId = hs[0].HomeId;
-            hs[0].Flat = 1; hs[1].Flat = 2;
-            Assert.That(TownWords.Household(ctx, hs[0]), Is.Not.EqualTo(TownWords.Household(ctx, hs[1])));
+            Assert.That(TownWords.Household(ctx, hs[0], hs), Is.Not.EqualTo(TownWords.Household(ctx, hs[1], hs)));
+            Assert.That(TownWords.Household(ctx, hs[0], hs), Is.EqualTo("The " + PeopleWords.Name(ctx, a.Name).Split(' ')[1] + " family (" + PeopleWords.First(ctx, a.Name) + ")"));
+            Assert.That(TownWords.Household(ctx, hs[0]), Does.EndWith(" family"), "alone on a page: the name is enough");
         }
 
         // B49: a panel that never pays for itself says so before you buy it.

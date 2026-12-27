@@ -502,7 +502,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             List<Household> hh = HouseholdsOn(ctx.Sim, (int)id);
             var vm = new WhyVm { Title = s.Get("why.acreHappiness.title"), Value = hh.Count == 0 ? s.Get("why.acreHappiness.none") : ctx.Fmt.Integer(Mean(hh).RoundToLong()) };
-            foreach (Household x in hh) vm.Rows.Add(new WhyRowVm(TownWords.Household(ctx, x), ctx.Fmt.Integer(x.Happiness.RoundToLong())));
+            foreach (Household x in hh) vm.Rows.Add(new WhyRowVm(TownWords.Household(ctx, x, hh), ctx.Fmt.Integer(x.Happiness.RoundToLong())));
             vm.Rows.Add(new WhyRowVm(s.Get("why.acreHappiness.how"), null));
             vm.Footnote = s.Get("why.acreHappiness.lesson");
             return vm;

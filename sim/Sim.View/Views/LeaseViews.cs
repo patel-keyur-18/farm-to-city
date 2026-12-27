@@ -106,7 +106,7 @@ namespace Sim.View.Views
             LeaseOptions o = LeaseRules.Options(sim, x);
             if (!o.CardDue) return null;
             var s = ctx.Strings;
-            var c = new CardVm { Title = s.Get(total > 1 ? "lease.titleOf" : "lease.title", "family", TownWords.Household(ctx, x), "n", ctx.Fmt.Integer(index + 1), "of", ctx.Fmt.Integer(total)), Text = Body(ctx, x, o) };
+            var c = new CardVm { Title = s.Get(total > 1 ? "lease.titleOf" : "lease.title", "family", TownWords.HouseholdMid(ctx, x), "n", ctx.Fmt.Integer(index + 1), "of", ctx.Fmt.Integer(total)), Text = Body(ctx, x, o) };
             c.Wide = true;
             foreach (CardButton b in Buttons(ctx, o)) c.Choices.Add(new CardChoice(b.Id, null, b.Label, b.Detail, s.Get("action.choose"), b.Kind)); // a row each: one line of buttons below (ADR 0233)
             if (total - index > 1) c.Buttons.Add(new CardButton(LeaseIds.Rest, s.Get("lease.restDefault", "n", ctx.Fmt.Integer(total - index)), ActionKind.Secondary, null));

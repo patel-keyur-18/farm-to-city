@@ -115,7 +115,7 @@ namespace Sim.Core.People
                     bool female = Rng.Chance(Roll(sim, RngStream.Births, childId, GenderKey, 0), Fixed.FromRatio(1, 2));
                     var child = new Citizen
                     {
-                        Id = childId, Name = Name(sim, RngStream.Births, childId, female), Female = female, BornSeason = season, HouseholdId = x.Id,
+                        Id = childId, Name = NameRules.Draw(sim, NameRules.OfCitizen | (ulong)childId, female, father.Name.Family), Female = female, BornSeason = season, HouseholdId = x.Id,
                         Health = Fixed.One, Father = father.Id, Mother = woman.Id, Village = -1, Crafting = CitizenRules.DrawCrafting(sim, childId),
                         Skill = CitizenRules.DrawFarming(sim, childId),
                     };
@@ -162,7 +162,8 @@ namespace Sim.Core.People
             daughter.Village = village;
             daughter.Story.Add(new StoryLine(StoryKind.MarriedAway, t, 0));
             x.Members.Remove(daughter.Id);
-            sim.Emit(new CitizenMarried(t, daughter.Id, daughter.Name, true, 0, village, x.Id, x.Id));
+            sim.Emit(new CitizenMarried(t, daughter.Id, daughter.Name, true, 0, village, x.Id, x.Id)); // the news still calls her by her own family's name
+            daughter.Name = NameRules.Married(sim, daughter);
         }
 
         /// <summary>A son's bride from <paramref name="village"/>; with <paramref name="mayMove"/> they move into a free family house if one stands empty.</summary>
@@ -174,7 +175,7 @@ namespace Sim.Core.People
             int brideAge = System.Math.Max(p.AdultFrom, age - (int)Rng.Below(Roll(sim, RngStream.Births, id, SpouseAgeKey, 0), 5)); // 0–4 years younger
             var bride = new Citizen
             {
-                Id = id, Name = Name(sim, RngStream.Births, id, true), Female = true, BornSeason = CitizenRules.BornFor(sim, brideAge), Health = Fixed.One,
+                Id = id, Name = NameRules.Draw(sim, NameRules.OfCitizen | (ulong)id, true, son.Name.Family), Female = true, BornSeason = CitizenRules.BornFor(sim, brideAge), Health = Fixed.One,
                 Spouse = son.Id, Village = village, Skill = Fixed.FromInt(sim.Config.Game.People.Hand.SkillMin + (int)Rng.Below(Roll(sim, RngStream.Births, id, SkillKey, 0),
                     (ulong)(sim.Config.Game.People.Hand.SkillMax - sim.Config.Game.People.Hand.SkillMin + 1))),
                 Education = Rng.Chance(Roll(sim, RngStream.Births, id, EducationKey, 0), p.PrimaryEducationShare) ? 1 : 0, Crafting = CitizenRules.DrawCrafting(sim, id),
@@ -219,22 +220,6 @@ namespace Sim.Core.People
                 if (builders == null) builders = b;
             }
             return builders;
-        }
-
-        /// <summary>A seeded name of the gender, one no living citizen has if any is left.</summary>
-        internal static int Name(Simulation sim, RngStream stream, long id, bool female)
-        {
-            IReadOnlyList<NameDef> names = sim.Config.Game.People.Names;
-            var free = new List<int>();
-            var any = new List<int>();
-            for (int i = 0; i < names.Count; i++)
-            {
-                if (names[i].Female != female) continue;
-                any.Add(i);
-                if (sim.State.Citizens.Citizens.Find(c => c.Living && c.Name == i) == null) free.Add(i);
-            }
-            List<int> from = free.Count > 0 ? free : any;
-            return from[(int)Rng.Below(Roll(sim, stream, id, NameKey, 0), (ulong)from.Count)];
         }
 
         internal static void Traits(Simulation sim, RngStream stream, Citizen c)

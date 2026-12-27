@@ -36,7 +36,7 @@ namespace Sim.Core.Tests
             a.Trait2 = 5;
             b.Trait1 = 2;
             b.Trait2 = 5;
-            b.Name = 1;
+            b.Name = new PersonName(1);
             x.Happiness = Fixed.FromInt(80);
             return x;
         }

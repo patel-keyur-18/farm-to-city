@@ -291,7 +291,7 @@ namespace Sim.View.Views
                 foreach (long lease in Sim.Core.People.LeaseRules.Due(sim))
                 {
                     Sim.Core.People.Household lh = sim.State.Citizens.Household(lease);
-                    list.Add(new AlertVm { Level = AlertLevel.Decision, Text = s.Get("lease.alert", "family", TownWords.Household(ctx, lh)), Action = ActionVm.Open("lease:" + lease, s.Get("lease.answer"), new SheetRequest("Household", lease)) });
+                    list.Add(new AlertVm { Level = AlertLevel.Decision, Text = s.Get("lease.alert", "family", TownWords.HouseholdMid(ctx, lh)), Action = ActionVm.Open("lease:" + lease, s.Get("lease.answer"), new SheetRequest("Household", lease)) });
                 }
             TreasuryAlerts(ctx, list);
             return System.Linq.Enumerable.ToList(System.Linq.Enumerable.ThenBy(System.Linq.Enumerable.OrderBy(list, a => (int)a.Level), a => a.Action != null && a.Action.Id == "festival" ? 0 : 1)); // urgent first, then what to decide, then notes; each kind in its own order
@@ -642,7 +642,7 @@ namespace Sim.View.Views
             return new LineVm(ctx.Strings.Get("away.shophouse"), value, "away", (long)AwayRow.Town) { Icon = "place_grocery" };
         }
 
-        private static LineVm Scholar(ViewContext ctx, string key, int name)
+        private static LineVm Scholar(ViewContext ctx, string key, Sim.Core.People.PersonName name)
         {
             return new LineVm(ctx.Strings.Get("away.scholar"), ctx.Strings.Get(key, "name", PeopleWords.Name(ctx, name)), "away", (long)AwayRow.Scholars) { Icon = "person_hand_m" };
         }
@@ -702,7 +702,7 @@ namespace Sim.View.Views
                             m.MovedAway ? "portrait_town_f" : "portrait_town_m"));
                         break;
                     case FamilyMovedIn f:
-                        rows.Add(Row(s.Get("away.town"), s.Get(f.HandId != 0 ? "away.handFamilyIn" : "away.familyIn", "family", s.Get("town.family", "name", PeopleWords.Name(ctx, f.Name)),
+                        rows.Add(Row(s.Get("away.town"), s.Get(f.HandId != 0 ? "away.handFamilyIn" : "away.familyIn", "family", f.People == 1 ? PeopleWords.Name(ctx, f.Name) : TownWords.FamilyOf(ctx, f.Name),
                             "n", ctx.Fmt.Integer(f.People), "home", TownWords.Home(ctx, f.HouseId)), "family_house"));
                         break;
                     case CitizenDied d:
@@ -800,7 +800,7 @@ namespace Sim.View.Views
                         break;
                     case HouseholdLeft l:
                         rows.Add(Row(s.Get("away.town"), s.Get("away.left." + l.Reason, "family", l.People == 1 ? PeopleWords.Name(ctx, l.Name)
-                            : s.Get("town.family", "name", PeopleWords.Name(ctx, l.Name))), "family_house"));
+                            : TownWords.FamilyOf(ctx, l.Name)), "family_house"));
                         break;
                 }
             }

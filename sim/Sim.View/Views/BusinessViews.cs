@@ -606,7 +606,7 @@ namespace Sim.View.Views
             long severance = w.SeasonsWorked > 0 ? Sim.Core.Finance.Money.MulRate(w.Wage, sim.Config.Game.People.Hand.SeveranceShare) : 0;
             line.Action = ActionVm.Checked(ctx, "letGo", s.Get("action.letGo"),
                 severance > 0 ? s.Get("business.letGoSeverance", "amount", ctx.Fmt.Coins(severance)) : s.Get("business.letGoDetail"), ActionKind.Danger, at => new LetWorkerGo(at, id));
-            line.Action.Confirm = new ConfirmVm(s.Get("business.letGoQ", "name", PeopleWords.Name(ctx, w.Name)), s.Get("action.letGo"), s.Get("hand.keep"),
+            line.Action.Confirm = new ConfirmVm(s.Get("business.letGoQ", "name", PeopleWords.First(ctx, w.Name)), s.Get("action.letGo"), s.Get("hand.keep"),
                 at => new Command[] { new LetWorkerGo(at, id) }, noSends: false) { YesIsDanger = true };
             return line;
         }

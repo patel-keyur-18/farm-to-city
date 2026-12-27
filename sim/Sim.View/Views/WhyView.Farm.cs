@@ -260,7 +260,7 @@ namespace Sim.View.Views
                 foreach (Sim.Core.People.Citizen c in Sim.Core.People.FamilyRules.Members(sim))
                 {
                     Fixed h = Sim.Core.People.FamilyRules.MemberHours(sim, c);
-                    if (h > Fixed.Zero) Row(vm, ctx, "why.care.hand", Hours(ctx, h * FounderRules.Nutrition(sim)), "name", TownWords.Name(ctx, c));
+                    if (h > Fixed.Zero) Row(vm, ctx, "why.care.hand", Hours(ctx, h * FounderRules.Nutrition(sim)), "name", TownWords.First(ctx, c));
                 }
             if (sim.State.People != null)
             {

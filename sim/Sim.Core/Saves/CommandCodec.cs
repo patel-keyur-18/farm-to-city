@@ -93,6 +93,7 @@ namespace Sim.Core.Saves
             SponsorStudent, DeclineScholarship, StopScholarship, AnswerScholarPost, // spec 043 §3.7 (save schema 39)
             SetMachineOperator, ClearMachineOperator, // spec 044 (save schema 40)
             RepairBuilding, // spec 046 (save schema 41)
+            NameTownFamily, SetFamilyName, RenameFamily, // spec 048 (save schema 42)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -298,6 +299,9 @@ namespace Sim.Core.Saves
                 case KeepRunningYourself c: At(c, Tag.KeepRunningYourself); w.WriteLong(c.BusinessId); break;
                 case SetSupplyMode c: At(c, Tag.SetSupplyMode); w.WriteLong(c.BusinessId); w.WriteBool(c.Manual); break;
                 case SetSupplyCap c: At(c, Tag.SetSupplyCap); w.WriteLong(c.BusinessId); w.WriteString(c.Good); w.WriteInt(c.Share); w.WriteLong(c.Grams); break;
+                case NameTown c when c.Family != null: At(c, Tag.NameTownFamily); w.WriteString(c.Founder); w.WriteString(c.Town); w.WriteString(c.Family); break;
+                case SetFamilyName c: At(c, Tag.SetFamilyName); w.WriteString(c.Name ?? ""); break;
+                case Rename c when c.Family != null: At(c, Tag.RenameFamily); w.WriteBool(c.Town); w.WriteString(c.Name); w.WriteString(c.Family); break;
                 case NameTown c: At(c, Tag.NameTown); w.WriteString(c.Founder); w.WriteString(c.Town); break;
                 case Rename c: At(c, Tag.Rename); w.WriteBool(c.Town); w.WriteString(c.Name); break;
                 case UpgradeHome c: At(c, Tag.UpgradeHome); break;
@@ -593,6 +597,9 @@ namespace Sim.Core.Saves
                 case Tag.KeepRunningYourself: return new KeepRunningYourself(at, r.ReadLong());
                 case Tag.SetSupplyMode: return new SetSupplyMode(at, r.ReadLong(), r.ReadBool());
                 case Tag.SetSupplyCap: return new SetSupplyCap(at, r.ReadLong(), r.ReadString(), r.ReadInt(), r.ReadLong());
+                case Tag.NameTownFamily: return new NameTown(at, r.ReadString(), r.ReadString(), r.ReadString());
+                case Tag.SetFamilyName: return new SetFamilyName(at, r.ReadString());
+                case Tag.RenameFamily: return new Rename(at, r.ReadBool(), r.ReadString(), r.ReadString());
                 case Tag.NameTown: return new NameTown(at, r.ReadString(), r.ReadString());
                 case Tag.Rename: return new Rename(at, r.ReadBool(), r.ReadString());
                 case Tag.UpgradeHome: return new UpgradeHome(at);

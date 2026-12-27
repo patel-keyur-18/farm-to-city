@@ -160,7 +160,8 @@ namespace Sim.Core.People
         /// <summary>A household leaves (§3.10): a hand among them ends his contract (no severance; the season's unused wages come back).</summary>
         internal static void Evict(Simulation sim, Household x, LeaveReason reason)
         {
-            int people = x.Members.Count, name = sim.State.Citizens.Citizen(x.Members[0]).Name; // a hand alone in his hut is gone once he leaves
+            int people = x.Members.Count;
+            PersonName name = sim.State.Citizens.Citizen(x.Members[0]).Name; // a hand alone in his hut is gone once he leaves
             foreach (long id in new List<long>(x.Members))
             {
                 Citizen c = sim.State.Citizens.Citizen(id);

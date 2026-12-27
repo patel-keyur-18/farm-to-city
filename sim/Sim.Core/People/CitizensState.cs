@@ -79,8 +79,8 @@ namespace Sim.Core.People
     {
         public long Id { get; internal set; }
 
-        /// <summary>Index into <see cref="Definitions.PeopleDefs.Names"/>.</summary>
-        public int Name { get; internal set; }
+        /// <summary>First and family name (spec 048).</summary>
+        public PersonName Name { get; internal set; }
         public bool Female { get; internal set; }
 
         /// <summary>The season index (t ÷ S) at which they were 0: age = (season − born) × lifeYearsPerSeason (§3.2). Negative for adults who arrived.</summary>
@@ -169,7 +169,7 @@ namespace Sim.Core.People
         internal void WriteTo(IStateWriter h)
         {
             h.WriteLong(Id);
-            h.WriteRef(ContentTable.Name, Name);
+            Name.WriteTo(h);
             h.WriteBool(Female);
             h.WriteLong(BornSeason);
             h.WriteLong(HouseholdId);
@@ -213,7 +213,7 @@ namespace Sim.Core.People
         {
             var c = new Citizen
             {
-                Id = r.ReadLong(), Name = r.ReadRef(ContentTable.Name), Female = r.ReadBool(), BornSeason = r.ReadLong(), HouseholdId = r.ReadLong(),
+                Id = r.ReadLong(), Name = PersonName.ReadFrom(r), Female = r.ReadBool(), BornSeason = r.ReadLong(), HouseholdId = r.ReadLong(),
                 Education = r.ReadInt(), Skill = r.ReadFixed(), Trait1 = r.ReadRef(ContentTable.Trait), Trait2 = r.ReadRef(ContentTable.Trait),
                 Health = r.ReadFixed(), Job = (CitizenJob)r.ReadInt(), HandId = r.ReadLong(), Father = r.ReadLong(), Mother = r.ReadLong(),
                 Spouse = r.ReadLong(), Village = r.ReadRef(ContentTable.Village), LabourUntil = r.ReadLong(), LabouredUntil = r.ReadLong(), Gone = (CitizenGone)r.ReadInt(), GoneAt = r.ReadLong(),

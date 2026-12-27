@@ -9,8 +9,8 @@ namespace Sim.Core.People
     {
         public long Id { get; internal set; }
 
-        /// <summary>Index into <see cref="Definitions.PeopleDefs.Names"/>.</summary>
-        public int Name { get; internal set; }
+        /// <summary>First and family name (spec 048).</summary>
+        public PersonName Name { get; internal set; }
 
         /// <summary>Index into <see cref="Definitions.PeopleDefs.Traits"/>.</summary>
         public int Trait { get; internal set; }
@@ -33,7 +33,7 @@ namespace Sim.Core.People
         internal void WriteTo(IStateWriter h)
         {
             h.WriteLong(Id);
-            h.WriteRef(ContentTable.Name, Name);
+            Name.WriteTo(h);
             h.WriteRef(ContentTable.Trait, Trait);
             h.WriteLong(SecondsWorked);
             h.WriteBool(AskedToMoveIn);
@@ -46,7 +46,7 @@ namespace Sim.Core.People
         {
             var n = new Neighbour
             {
-                Id = r.ReadLong(), Name = r.ReadRef(ContentTable.Name), Trait = r.ReadRef(ContentTable.Trait), SecondsWorked = r.ReadLong(),
+                Id = r.ReadLong(), Name = PersonName.ReadFrom(r), Trait = r.ReadRef(ContentTable.Trait), SecondsWorked = r.ReadLong(),
                 AskedToMoveIn = r.ReadBool(), FreeToday = r.ReadBool(),
             };
             if (r.Schema >= 4)
@@ -63,7 +63,7 @@ namespace Sim.Core.People
     public sealed class Applicant
     {
         public long Id { get; internal set; }
-        public int Name { get; internal set; }
+        public PersonName Name { get; internal set; }
         public int Skill { get; internal set; }
         public int Trait1 { get; internal set; }
         public int Trait2 { get; internal set; }
@@ -100,7 +100,7 @@ namespace Sim.Core.People
         internal void WriteTo(IStateWriter h)
         {
             h.WriteLong(Id);
-            h.WriteRef(ContentTable.Name, Name);
+            Name.WriteTo(h);
             h.WriteInt(Skill);
             h.WriteRef(ContentTable.Trait, Trait1);
             h.WriteRef(ContentTable.Trait, Trait2);
@@ -122,7 +122,7 @@ namespace Sim.Core.People
         {
             var a = new Applicant
             {
-                Id = r.ReadLong(), Name = r.ReadRef(ContentTable.Name), Skill = r.ReadInt(), Trait1 = r.ReadRef(ContentTable.Trait),
+                Id = r.ReadLong(), Name = PersonName.ReadFrom(r), Skill = r.ReadInt(), Trait1 = r.ReadRef(ContentTable.Trait),
                 Trait2 = r.ReadRef(ContentTable.Trait), SecondTraitKnown = r.ReadBool(), SkillKnown = r.ReadBool(), AboveMarket = r.ReadBool(),
                 ArrivedAt = r.ReadLong(), WaitedLiveSeconds = r.ReadLong(), FromRosterId = r.ReadLong(),
             };
@@ -146,7 +146,7 @@ namespace Sim.Core.People
     public sealed class Hand : IStaff
     {
         public long Id { get; internal set; }
-        public int Name { get; internal set; }
+        public PersonName Name { get; internal set; }
 
         /// <summary>Farming skill 0–100; grows each season (fractional: an ambitious hand gains 4.5).</summary>
         public Fixed Skill { get; internal set; }
@@ -204,7 +204,7 @@ namespace Sim.Core.People
         internal void WriteTo(IStateWriter h)
         {
             h.WriteLong(Id);
-            h.WriteRef(ContentTable.Name, Name);
+            Name.WriteTo(h);
             h.WriteFixed(Skill);
             h.WriteRef(ContentTable.Trait, Trait1);
             h.WriteRef(ContentTable.Trait, Trait2);
@@ -233,7 +233,7 @@ namespace Sim.Core.People
         {
             var hand = new Hand
             {
-                Id = r.ReadLong(), Name = r.ReadRef(ContentTable.Name), Skill = r.ReadFixed(), Trait1 = r.ReadRef(ContentTable.Trait),
+                Id = r.ReadLong(), Name = PersonName.ReadFrom(r), Skill = r.ReadFixed(), Trait1 = r.ReadRef(ContentTable.Trait),
                 Trait2 = r.ReadRef(ContentTable.Trait), HutId = r.ReadLong(), HiredAt = r.ReadLong(), SeasonsWorked = r.ReadInt(), Wage = r.ReadLong(),
                 Contract = (ContractState)r.ReadInt(), PrepaymentId = r.ReadLong(), LapsedAt = r.ReadLong(), LapsedLiveSeconds = r.ReadLong(),
                 ActionHour = r.ReadLong(), ActionsInHour = r.ReadInt(),
@@ -435,7 +435,7 @@ namespace Sim.Core.People
 
         /// <summary>The townsperson, or 0 for a commuter.</summary>
         public long CitizenId { get; internal set; }
-        public int Name { get; internal set; }
+        public PersonName Name { get; internal set; }
 
         /// <summary>The role's skill (crafting, or farming for a dairyman) 0–100, the live record while they work here.</summary>
         public Fixed Skill { get; internal set; }
@@ -476,7 +476,7 @@ namespace Sim.Core.People
             h.WriteLong(Id);
             h.WriteLong(Place);
             h.WriteLong(CitizenId);
-            h.WriteRef(ContentTable.Name, Name);
+            Name.WriteTo(h);
             h.WriteFixed(Skill);
             h.WriteRef(ContentTable.Trait, Trait1);
             h.WriteRef(ContentTable.Trait, Trait2);
@@ -499,7 +499,7 @@ namespace Sim.Core.People
         {
             var w = new Worker
             {
-                Id = r.ReadLong(), Place = r.ReadLong(), CitizenId = r.ReadLong(), Name = r.ReadRef(ContentTable.Name), Skill = r.ReadFixed(),
+                Id = r.ReadLong(), Place = r.ReadLong(), CitizenId = r.ReadLong(), Name = PersonName.ReadFrom(r), Skill = r.ReadFixed(),
                 Trait1 = r.ReadRef(ContentTable.Trait), Trait2 = r.ReadRef(ContentTable.Trait), Wage = r.ReadLong(), Fairness = r.ReadInt(),
                 HiredAt = r.ReadLong(), SeasonsWorked = r.ReadInt(), Fatigue = r.ReadFixed(), CourseUntil = r.ReadLong(),
             };

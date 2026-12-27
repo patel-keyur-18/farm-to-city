@@ -1,4 +1,5 @@
 using Sim.Core.Maths;
+using Sim.Core.People;
 using Sim.Core.Saves;
 
 namespace Sim.Core.Town
@@ -26,8 +27,8 @@ namespace Sim.Core.Town
         public long ArrivesAt { get; internal set; }
         public long JobId { get; internal set; }
 
-        /// <summary>The villager's name (an index into the names) while he holds the post or after he left; and how many have held it.</summary>
-        public int StaffName { get; internal set; }
+        /// <summary>The villager's name while he holds the post or after he left; and how many have held it.</summary>
+        public PersonName StaffName { get; internal set; } = new PersonName(0);
         public int Hired { get; internal set; }
         public long SinceSeason { get; internal set; }
 
@@ -54,7 +55,7 @@ namespace Sim.Core.Town
             h.WriteInt((int)Status);
             h.WriteLong(ArrivesAt);
             h.WriteLong(JobId);
-            h.WriteInt(StaffName);
+            h.WriteInt(StaffName.First);
             h.WriteInt(Hired);
             h.WriteLong(SinceSeason);
             h.WriteInt(UnpaidCloses);
@@ -62,15 +63,18 @@ namespace Sim.Core.Town
             h.WriteLong(WageBefore);
             h.WriteBool(LeftUnpaid);
             h.WriteLong(LeftSeason);
+            StaffName.WriteFamily(h);
         }
 
         internal static CivicPost ReadFrom(SaveReader r)
         {
-            return new CivicPost
+            var p = new CivicPost
             {
                 Built = r.ReadBool(), BuiltAt = r.ReadLong(), Cost = r.ReadLong(), Status = (PostStatus)r.ReadInt(), ArrivesAt = r.ReadLong(), JobId = r.ReadLong(),
-                StaffName = r.ReadInt(), Hired = r.ReadInt(), SinceSeason = r.ReadLong(), UnpaidCloses = r.ReadInt(), WageLast = r.ReadLong(), WageBefore = r.ReadLong(), LeftUnpaid = r.ReadBool(), LeftSeason = r.ReadLong(),
+                StaffName = new PersonName(r.ReadInt()), Hired = r.ReadInt(), SinceSeason = r.ReadLong(), UnpaidCloses = r.ReadInt(), WageLast = r.ReadLong(), WageBefore = r.ReadLong(), LeftUnpaid = r.ReadBool(), LeftSeason = r.ReadLong(),
             };
+            p.StaffName = p.StaffName.With(PersonName.ReadFamily(r));
+            return p;
         }
     }
 }

@@ -105,7 +105,7 @@ namespace Sim.Core.Tests
             CivicPost p = CivicRules.Post(sim, Watchman);
             Assert.That(p.Status, Is.EqualTo(PostStatus.InPost));
             Assert.That(sim.PendingEvents.OfType<PostFilled>().Single().Name, Is.EqualTo(p.StaffName));
-            Assert.That(sim.Config.Game.People.Names[p.StaffName].Female, Is.False, "a watchman, a man's name");
+            Assert.That(sim.Config.Game.People.Names[p.StaffName.First].Female, Is.False, "a watchman, a man's name");
             Assert.That(CivicRules.Staffed(sim, Watchman), Is.True);
             Assert.That(TreasuryRules.LineActive(sim, TreasuryRules.Def(sim).Lines.First(l => l.Id == "watchman")), Is.True);
         }

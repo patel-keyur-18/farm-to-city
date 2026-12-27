@@ -1103,7 +1103,7 @@ namespace Sim.View.Views
         {
             Sim.Core.People.Worker w = Sim.Core.Business.BusinessRules.HiredWorker(sim, b);
             if (w == null) return;
-            var vm = new PersonVm { Key = "worker:" + w.Id, Kind = PersonKind.Worker, Female = sim.Config.Game.People.Names[w.Name].Female, TileId = b.TileId, HomeTile = b.TileId, Business = b.Id };
+            var vm = new PersonVm { Key = "worker:" + w.Id, Kind = PersonKind.Worker, Female = sim.Config.Game.People.Names[w.Name.First].Female, TileId = b.TileId, HomeTile = b.TileId, Business = b.Id };
             Sim.Core.People.Citizen c = sim.State.Citizens?.Citizen(b.WorkerCitizen);
             Building home = c == null ? null : HomeOfCitizen(sim, c);
             if (c != null) vm.Look = Look(sim, c);
@@ -1585,7 +1585,7 @@ namespace Sim.View.Views
                 Building hut = sim.State.Land.FindBuilding(homeId);
                 var vm = new PersonVm
                 {
-                    Key = "hand:" + h.Id, Kind = PersonKind.Hand, Female = sim.Config.Game.People.Names[h.Name].Female, Working = working,
+                    Key = "hand:" + h.Id, Kind = PersonKind.Hand, Female = sim.Config.Game.People.Names[h.Name.First].Female, Working = working,
                     HomeTile = hut != null ? hut.TileId : frontYard, HomeHut = homeId,
                 };
                 vm.Patrol.AddRange(patrol);
@@ -1614,7 +1614,7 @@ namespace Sim.View.Views
             {
                 if (!n.Hired || Holiday(ctx, map)) continue; // a festival's day: the neighbours hired for the day rest too
                 if (MapIndoors.FrostMorning(d, map.Weather, map.Hour)) break; // they come once the frost lifts
-                var vm = new PersonVm { Key = "labourer:" + n.Id, Kind = PersonKind.Labourer, Female = sim.Config.Game.People.Names[n.Name].Female, HomeTile = frontYard };
+                var vm = new PersonVm { Key = "labourer:" + n.Id, Kind = PersonKind.Labourer, Female = sim.Config.Game.People.Names[n.Name.First].Female, HomeTile = frontYard };
                 if (workersIn) // a storm or the heat: they shelter by the front of your home, beside its door (spec 034 §3.4, owner 2026-12-05)
                 {
                     if (shelter < d.ShelterDrawn) map.People.Add(new PersonVm { Key = vm.Key, Kind = vm.Kind, Female = vm.Female, HomeTile = yard, TileId = yard, Sheltering = true, Spot = shelter });

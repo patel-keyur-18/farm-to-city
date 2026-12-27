@@ -256,7 +256,7 @@ namespace Sim.Core.Town
                 s.HouseholdId = x.Id;
                 s.ArrivesAt = 0;
                 s.DoctorId = x.Members[0];
-                s.DoctorName = sim.State.Citizens.Citizen(x.Members[0]).Name;
+                s.DoctorName = sim.State.Citizens.Citizen(x.Members[0]).Name.First;
                 s.SinceSeason = CitizenRules.SeasonOf(sim, t);
                 s.UnderCloses = 0;
                 HouseholdRules.SetBudget(sim, x); // his salary against the quarters' rent

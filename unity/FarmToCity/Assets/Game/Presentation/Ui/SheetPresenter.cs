@@ -501,8 +501,10 @@ namespace Game.Presentation.Ui
             text.style.marginTop = 10;
             card.Add(text);
 
+            float labels = vm.Fields.Exists(f => f.Id == NamingCard.FamilyField) ? 250 : 190; // "Family name" is the widest (Preview 74)
             var errors = new Label[vm.Fields.Count];
             var inputs = new VisualElement[vm.Fields.Count];
+            var boxes = new TextField[vm.Fields.Count];
             var buttons = new VisualElement { name = "SheetActions", pickingMode = PickingMode.Ignore };
             void Refresh()
             {
@@ -535,7 +537,7 @@ namespace Game.Presentation.Ui
                 row.style.flexDirection = FlexDirection.Row;
                 row.style.alignItems = Align.Center;
                 Label label = UiKit.Heading1(f.Label, 40);
-                label.style.width = 190;
+                label.style.width = labels;
                 row.Add(label);
                 var field = new TextField { name = "nameField:" + f.Id, value = f.Value, maxLength = 24, keyboardType = TouchScreenKeyboardType.Default };
                 field.style.flexGrow = 1;
@@ -552,6 +554,7 @@ namespace Game.Presentation.Ui
                     input.style.color = UiKit.Ink;
                 }
                 inputs[i] = input;
+                boxes[i] = field;
                 field.RegisterValueChangedCallback(e => { f.Value = e.newValue; Refresh(); });
                 row.Add(field);
                 int roll = 0;
@@ -559,14 +562,14 @@ namespace Game.Presentation.Ui
                 {
                     string next = suggest(f.Id, ++roll);
                     f.Value = next;
-                    field.SetValueWithoutNotify(next);
+                    for (int k = 0; k < boxes.Length; k++) boxes[k].SetValueWithoutNotify(vm.Fields[k].Value); // a family name may change with the first name (spec 048 §3.7)
                     Refresh();
                 });
                 dice.name = "nameDie:" + f.Id;
                 row.Add(dice);
                 box.Add(row);
                 Label err = UiKit.Text("", 28, UiKit.Warn, UiKit.BodyBold);
-                err.style.marginLeft = 190;
+                err.style.marginLeft = labels;
                 err.style.marginTop = 4;
                 err.style.whiteSpace = WhiteSpace.Normal;
                 errors[i] = err;

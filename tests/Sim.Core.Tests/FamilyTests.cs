@@ -335,7 +335,7 @@ namespace Sim.Core.Tests
             Close(sim);
             Citizen child = FamilyRules.Unnamed(sim);
             Assert.That(child, Is.SameAs(Kids(sim).Single()));
-            int drawn = child.Name;
+            PersonName drawn = child.Name;
             Assert.That(sim.Execute(new NameChild(Now(sim), child.Id, "A")).Reason, Is.EqualTo(RejectReason.InvalidName));
             Assert.That(sim.Execute(new NameChild(Now(sim), child.Id, "Arjun9")).Reason, Is.EqualTo(RejectReason.InvalidName));
             Assert.That(sim.Execute(new NameChild(Now(sim), FamilyRules.Wife(sim).Id, "Arjun")).Reason, Is.EqualTo(RejectReason.InvalidArgument), "not a child of yours");

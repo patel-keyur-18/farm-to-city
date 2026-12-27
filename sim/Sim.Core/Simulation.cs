@@ -168,6 +168,9 @@ namespace Sim.Core
             return sim;
         }
 
+        /// <summary>The state as it is, nothing mended: for a step of the loader that must leave the rest of an older save as it was (spec 048 §3.5).</summary>
+        internal static Simulation Unmended(SimConfig config, GameState state) { return new Simulation(config, state); }
+
         /// <summary>
         /// A town saved after a pass was lost (an exception inside a pass used to drop it for good): every pass class is scheduled
         /// again at its next boundary and the weather buffer is brought up to the clock. Nothing changes in a healthy town.

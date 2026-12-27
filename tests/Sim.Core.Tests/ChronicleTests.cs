@@ -6,6 +6,7 @@ using NUnit.Framework;
 using Sim.Core.Definitions;
 using Sim.Core.Events;
 using Sim.Core.History;
+using Sim.Core.People;
 using Sim.Core.Saves;
 
 namespace Sim.Core.Tests
@@ -43,14 +44,14 @@ namespace Sim.Core.Tests
             int n = sim.State.Chronicle.Entries.Count;
             sim.Emit(new SchoolOpened(t + 5));
             Assert.That(sim.State.Chronicle.Entries.Count, Is.EqualTo(n), "a second school writes nothing");
-            sim.Emit(new CitizenBorn(t, 7, 3, true, 1, 2));
-            sim.Emit(new CitizenBorn(t + 9, 8, 4, false, 1, 2));
+            sim.Emit(new CitizenBorn(t, 7, new PersonName(3, 9), true, 1, 2));
+            sim.Emit(new CitizenBorn(t + 9, 8, new PersonName(4), false, 1, 2));
             ChronicleEntry child = Of(sim, ChronicleKind.FirstChild).Single();
-            Assert.That((child.A, child.B, child.At), Is.EqualTo((3L, 7L, t)), "the first child: their name, their id, when");
-            sim.Emit(new CitizenLiterate(t, 11, 5, LiterateHow.School));
-            sim.Emit(new CitizenLiterate(t, 12, 6, LiterateHow.AdultClass));
-            sim.Emit(new CitizenLiterate(t, 13, 7, LiterateHow.School));
-            sim.Emit(new CitizenLiterate(t, 14, 8, LiterateHow.AdultClass));
+            Assert.That((child.A, child.B, child.At), Is.EqualTo((new PersonName(3, 9).Packed, 7L, t)), "the first child: their name, their id, when");
+            sim.Emit(new CitizenLiterate(t, 11, new PersonName(5), LiterateHow.School));
+            sim.Emit(new CitizenLiterate(t, 12, new PersonName(6), LiterateHow.AdultClass));
+            sim.Emit(new CitizenLiterate(t, 13, new PersonName(7), LiterateHow.School));
+            sim.Emit(new CitizenLiterate(t, 14, new PersonName(8), LiterateHow.AdultClass));
             Assert.That((Of(sim, ChronicleKind.FirstLiterateChild).Single().B, Of(sim, ChronicleKind.FirstAdultReader).Single().B), Is.EqualTo((11L, 12L)), "the first of each");
             sim.Emit(new EraUnlocked(t, "village"));
             sim.Emit(new EraUnlocked(t, "village"));

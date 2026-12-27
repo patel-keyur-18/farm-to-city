@@ -223,7 +223,7 @@ namespace Sim.View.Views
             vm.Title = s.Get("quarters.doctorTitle");
             Household x = ClinicRules.DoctorHousehold(sim);
             Citizen doc = ClinicRules.Doctor(sim);
-            vm.Subtitle = doc != null ? s.Get("quarters.lineDoctor", "name", TownWords.Name(ctx, doc)) : s.Get("quarters.lineEmpty");
+            vm.Subtitle = doc != null ? s.Get("quarters.lineDoctor", "family", TownWords.FamilyOf(ctx, doc.Name)) : s.Get("quarters.lineEmpty");
             vm.Lines.Add(Row(ctx, "quarters.household", x == null ? s.Get("quarters.householdNone") : s.Plural("quarters.householdValue", x.Members.Count), QHousehold));
             vm.Lines.Add(Row(ctx, "quarters.rent", x == null ? s.Get("quarters.rentNone") : s.Get("quarters.rentValue", "amount", ctx.Fmt.Coins(ClinicRules.Rent(sim))), QRent));
             if (x != null) vm.Lines.Add(new LineVm(s.Get("quarters.rentPaid"), s.Get("quarters.rentPaidValue")));

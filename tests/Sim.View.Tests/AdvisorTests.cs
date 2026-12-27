@@ -109,7 +109,7 @@ namespace Sim.View.Tests
             Hand hand = sim.State.People.Hands[0];
             hand.Fatigue = Fixed.Parse("0.35");
             a = Report(ctx, close);
-            Assert.That((a.Id, a.Numbers), Is.EqualTo(("tired", new long[] { hand.Name })));
+            Assert.That((a.Id, a.Numbers), Is.EqualTo(("tired", new long[] { hand.Name.Packed })));
             hand.Fatigue = Fixed.Zero;
             a = Report(ctx, close);
             Assert.That((a.Id, a.Numbers), Is.EqualTo(("children", new[] { 2L })), "Ravi (12) and Asha (9)");
@@ -124,7 +124,7 @@ namespace Sim.View.Tests
             foreach (AdvisorNoteDef n in g.Advisors.Notes)
             {
                 long[] numbers = n.Id == "profitNotCash" ? new[] { 1L, 2L, 3L } : n.Id == "overdraft" || n.Id == "deptOver" ? new long[] { 0, 1, 2 } : n.Id == "serviceLow" ? new long[] { 0, Fixed.One.Raw } : n.Id == "policyPaused" ? new long[] { 0, 2800000 } : n.Id == "soil" || n.Id == "dry" ? new long[] { field, 4 }
-                    : new long[] { hand.Name, 2 };
+                    : new long[] { hand.Name.Packed, 2 };
                 AdvisorVm line = AdvisorWords.Line(ctx, new AdvisorNote(n.Id, 0, n.Report, numbers), compact: !n.Report);
                 Assert.That(line.Text + line.Who, Does.Not.Contain("{"), n.Id);
                 Assert.That(line.Portrait, Does.StartWith("portrait_advisor_"));

@@ -25,7 +25,8 @@ namespace Sim.View.Views
             var vm = new SheetVm { Icon = "person_founder", Title = s.Get("founder.title"), Subtitle = Mayor.On(ctx.Sim) ? Mayor.Subtitle(ctx) : s.Get("founder.subtitle") };
 
             if (f.Name != null) // spec 034 §3.1: the founder's name, and its one paid change
-                vm.Lines.Add(new LineVm(s.Get("founder.name"), f.Name) { Action = NamingCard.RenameAction(ctx, false) });
+                vm.Lines.Add(new LineVm(s.Get("founder.name"), f.FamilyName == null ? f.Name : s.Get("person.full", "first", f.Name, "family", f.FamilyName)) { Action = NamingCard.RenameAction(ctx, false) });
+            if (f.Name != null && NamingCard.FamilyRow(ctx) is LineVm none) vm.Lines.Add(none); // spec 048 §3.7
             HomeView.Lines(ctx, vm); // spec 034 §3.3: Your home
             FamilyView.Lines(ctx, vm); // spec 035 §7: Your family
 

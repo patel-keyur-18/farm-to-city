@@ -1,3 +1,5 @@
+using Sim.Core.People;
+
 using Sim.Core.Town;
 
 namespace Sim.Core.Events
@@ -16,10 +18,10 @@ namespace Sim.Core.Events
     public sealed class ScholarshipStarted : SimEvent
     {
         public long CitizenId { get; }
-        public int Name { get; }
+        public PersonName Name { get; }
         public ScholarSubject Subject { get; }
 
-        public ScholarshipStarted(long simTime, long citizenId, int name, ScholarSubject subject) : base(simTime)
+        public ScholarshipStarted(long simTime, long citizenId, PersonName name, ScholarSubject subject) : base(simTime)
         {
             CitizenId = citizenId;
             Name = name;
@@ -33,10 +35,10 @@ namespace Sim.Core.Events
     public sealed class ScholarshipStopped : SimEvent
     {
         public long CitizenId { get; }
-        public int Name { get; }
+        public PersonName Name { get; }
         public bool CouldNotPay { get; }
 
-        public ScholarshipStopped(long simTime, long citizenId, int name, bool couldNotPay) : base(simTime)
+        public ScholarshipStopped(long simTime, long citizenId, PersonName name, bool couldNotPay) : base(simTime)
         {
             CitizenId = citizenId;
             Name = name;
@@ -50,10 +52,10 @@ namespace Sim.Core.Events
     public sealed class ScholarReturned : SimEvent
     {
         public long CitizenId { get; }
-        public int Name { get; }
+        public PersonName Name { get; }
         public ScholarSubject Subject { get; }
 
-        public ScholarReturned(long simTime, long citizenId, int name, ScholarSubject subject) : base(simTime)
+        public ScholarReturned(long simTime, long citizenId, PersonName name, ScholarSubject subject) : base(simTime)
         {
             CitizenId = citizenId;
             Name = name;
@@ -67,10 +69,10 @@ namespace Sim.Core.Events
     public sealed class ScholarGone : SimEvent
     {
         public long CitizenId { get; }
-        public int Name { get; }
+        public PersonName Name { get; }
         public ScholarSubject Subject { get; }
 
-        public ScholarGone(long simTime, long citizenId, int name, ScholarSubject subject) : base(simTime)
+        public ScholarGone(long simTime, long citizenId, PersonName name, ScholarSubject subject) : base(simTime)
         {
             CitizenId = citizenId;
             Name = name;
@@ -84,10 +86,10 @@ namespace Sim.Core.Events
     public sealed class ScholarLeft : SimEvent
     {
         public long CitizenId { get; }
-        public int Name { get; }
+        public PersonName Name { get; }
         public ScholarSubject Subject { get; }
 
-        public ScholarLeft(long simTime, long citizenId, int name, ScholarSubject subject) : base(simTime)
+        public ScholarLeft(long simTime, long citizenId, PersonName name, ScholarSubject subject) : base(simTime)
         {
             CitizenId = citizenId;
             Name = name;

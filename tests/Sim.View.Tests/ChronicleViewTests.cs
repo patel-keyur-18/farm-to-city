@@ -103,14 +103,14 @@ namespace Sim.View.Tests
         public void Almanac_Card_Reads_And_Explains()
         {
             Simulation sim = Town(out ViewContext ctx);
-            var citizen = new Sim.Core.People.Citizen { Id = 99, Name = 0, Female = true, HouseholdId = 0, Health = Sim.Core.Maths.Fixed.One };
+            var citizen = new Sim.Core.People.Citizen { Id = 99, Name = new Sim.Core.People.PersonName(0), Female = true, HouseholdId = 0, Health = Sim.Core.Maths.Fixed.One };
             sim.State.Citizens.Citizens.Add(citizen);
             AlmanacEntry e = Entry(6, quiet: false);
             e.Spot = AlmanacSpot.Reader; e.SpotCitizen = 99;
             sim.State.Chronicle.Almanac.Entries.Add(e);
             SheetVm vm = AlmanacSheet.Build(ctx, 6);
             Assert.That(vm.Title, Is.EqualTo("Year 6 in the valley"));
-            Assert.That(vm.Lines.Select(l => l.Label), Is.EqualTo(new[] { "Your people", "Net worth", "Best return", "Costliest loss", Sim.View.Views.PeopleWords.Name(ctx, 0) }));
+            Assert.That(vm.Lines.Select(l => l.Label), Is.EqualTo(new[] { "Your people", "Net worth", "Best return", "Costliest loss", Sim.View.Views.PeopleWords.Name(ctx, new Sim.Core.People.PersonName(0)) }));
             Assert.That(vm.Lines[0].Note, Does.Contain("26 households").And.Contain("184"));
             Assert.That(vm.Lines[1].Note, Does.StartWith("Up "));
             Assert.That(vm.Lines[2].Note, Is.EqualTo("Your bakery: it earned 38 coins for every 100 you put in"));
@@ -209,9 +209,9 @@ namespace Sim.View.Tests
         public void Story_Steps_Read_And_Explain()
         {
             Simulation sim = Town(out ViewContext ctx);
-            var c = new Sim.Core.People.Citizen { Id = 7, Name = 0, Female = true, Health = Sim.Core.Maths.Fixed.One };
+            var c = new Sim.Core.People.Citizen { Id = 7, Name = new Sim.Core.People.PersonName(0), Female = true, Health = Sim.Core.Maths.Fixed.One };
             sim.State.Citizens.Citizens.Add(c);
-            string name = PeopleWords.Name(ctx, 0);
+            string name = PeopleWords.Name(ctx, new Sim.Core.People.PersonName(0));
             var steps = new (StoryArc arc, int step, int n, string kind, string expect)[]
             {
                 (StoryArc.Stall, 1, 0, "veg", "has put aside enough for a stall of their own."),
@@ -252,7 +252,7 @@ namespace Sim.View.Tests
         public void Toast_PictureIsAlwaysThere()
         {
             Simulation sim = Town(out ViewContext ctx);
-            sim.State.Citizens.Citizens.Add(new Sim.Core.People.Citizen { Id = 7, Name = 0, Female = true, Health = Sim.Core.Maths.Fixed.One });
+            sim.State.Citizens.Citizens.Add(new Sim.Core.People.Citizen { Id = 7, Name = new Sim.Core.People.PersonName(0), Female = true, Health = Sim.Core.Maths.Fixed.One });
             Dictionary<string, double> art = CropArtTests.PpuByName();
             StoryToastVm Toast(long citizen) => StoryToastVm.Build(ctx, new Sim.Core.Events.StoryStepped(10, (int)StoryArc.Migrant, 1, citizen, 0, ""));
 

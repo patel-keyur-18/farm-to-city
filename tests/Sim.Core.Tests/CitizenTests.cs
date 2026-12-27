@@ -26,7 +26,7 @@ namespace Sim.Core.Tests
             Hand h = HireHand(sim);
             Citizen c = s.OfHand(h.Id);
             Assert.That(c, Is.Not.Null);
-            Assert.That((c.Name, c.Female, c.Job, c.Health), Is.EqualTo((h.Name, sim.Config.Game.People.Names[h.Name].Female, CitizenJob.Hand, Maths.Fixed.One)));
+            Assert.That((c.Name, c.Female, c.Job, c.Health), Is.EqualTo((h.Name, sim.Config.Game.People.Names[h.Name.First].Female, CitizenJob.Hand, Maths.Fixed.One)));
             Assert.That(CitizenRules.Age(sim, c), Is.InRange(20, 45));
             Assert.That(c.Education, Is.InRange(0, 1));
             Household x = s.Household(c.HouseholdId);

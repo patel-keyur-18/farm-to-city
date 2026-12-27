@@ -32,7 +32,7 @@ namespace Sim.View.Views
             if (c == null || d == null) return New(ctx, "why.child.title", "");
             Fixed baseHours = c.Ageless ? (FamilyRules.Nursing(sim, c) ? d.NursingHours : d.WifeHours) : d.GrownHours, food = Sim.Core.Farm.FounderRules.Nutrition(sim);
             Fixed hours = baseHours * food * (c.Ageless ? Fixed.One : c.Health);
-            WhyVm vm = New(ctx, "why.familyFields.title", ctx.Strings.Get("unit.h", "n", ctx.Fmt.Decimal1(hours)), "name", TownWords.Name(ctx, c));
+            WhyVm vm = New(ctx, "why.familyFields.title", ctx.Strings.Get("unit.h", "n", ctx.Fmt.Decimal1(hours)), "name", TownWords.First(ctx, c));
             Row(vm, ctx, "why.familyFields.base", ctx.Strings.Get("unit.h", "n", FamilyView.Hours(ctx, baseHours)));
             Row(vm, ctx, "why.familyFields.food", Effect(ctx, food));
             if (!c.Ageless) Row(vm, ctx, "why.familyFields.health", Effect(ctx, c.Health));
@@ -47,7 +47,7 @@ namespace Sim.View.Views
             Citizen c = sim.State.Citizens.Citizen(id);
             if (c == null) return New(ctx, "why.child.title", "");
             long rate = Sim.Core.Market.MarketRules.Indexed(sim, sim.Config.Game.Farm.Founder.DayLabourWagePerHour);
-            WhyVm vm = New(ctx, "why.familyOutside.title", Money(ctx, FamilyCard.OutsidePay(ctx, c)), "name", TownWords.Name(ctx, c));
+            WhyVm vm = New(ctx, "why.familyOutside.title", Money(ctx, FamilyCard.OutsidePay(ctx, c)), "name", TownWords.First(ctx, c));
             Row(vm, ctx, "why.familyOutside.day", Money(ctx, rate * 8), "rate", ctx.Fmt.Amount(rate));
             Row(vm, ctx, "why.familyOutside.share", Pct(ctx, sim.Config.Game.Population.OutsideDaysShare));
             if (c.Literate && SchoolRules.Def(sim) != null) Row(vm, ctx, "why.familyOutside.literate", "+" + Pct(ctx, SchoolRules.Def(sim).LiteratePremium));

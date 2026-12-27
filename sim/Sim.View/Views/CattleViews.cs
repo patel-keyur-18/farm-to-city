@@ -311,7 +311,7 @@ namespace Sim.View.Views
             if (h != null)
             {
                 long id = h.Id;
-                line.Action = ActionVm.Checked(ctx, "animalsOrder", s.Get("shed.giveOrder", "name", PeopleWords.Name(ctx, h.Name)), null, ActionKind.Secondary,
+                line.Action = ActionVm.Checked(ctx, "animalsOrder", s.Get("shed.giveOrder", "name", PeopleWords.First(ctx, h.Name)), null, ActionKind.Secondary,
                     at => new SetStandingOrder(at, id, OrderSpec.LookAfterAnimals(3)));
             }
             return line;

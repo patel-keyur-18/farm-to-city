@@ -85,8 +85,8 @@ namespace Sim.Core.Business
             long now = sim.State.Clock.SimTime, wage = Wage(sim, b), prepay = PeopleRules.RestOfSeason(sim, wage);
             if (BusinessBooks.CanSpend(sim, b) < prepay) return CommandResult.Reject(RejectReason.InsufficientFunds);
             int steady = sim.Config.Game.People.IndexOfTrait("steady");
-            int names = sim.Config.Game.People.Names.Count;
-            int name = (int)Rng.Below(Rng.Next(sim.State.Seed, RngStream.Exit, (ulong)b.Id | (1UL << 41), (ulong)(now / ClockDef.SecondsPerDay)), (ulong)names);
+            ulong key = NameRules.OfNightWorker | (ulong)b.Id << 32 | (ulong)(now / ClockDef.SecondsPerDay);
+            PersonName name = NameRules.Draw(sim, key, NameRules.Female(sim, key));
             var w = new Worker { Id = s.NextWorkerId++, Place = b.Id, Name = name, Skill = Fixed.FromInt(50), Trait1 = steady, Trait2 = steady, Wage = wage, HiredAt = now, Night = true };
             s.Workers.Add(w);
             BusinessBooks.Draw(sim, b, prepay);

@@ -50,7 +50,7 @@ namespace Sim.Core.Tests
                 Hand h = first.Clone();
                 h.Id = P(sim).NextHandId++;
                 h.PrepaymentId = 0;
-                h.Name = (h.Name + P(sim).Hands.Count * 7) % sim.Config.Game.People.Names.Count;
+                h.Name = new PersonName((h.Name.First + P(sim).Hands.Count * 7) % sim.Config.Game.People.Names.Count, h.Name.Family);
                 P(sim).Hands.Add(h);
             }
             WorkplaceKit.Supervise(sim, 60);

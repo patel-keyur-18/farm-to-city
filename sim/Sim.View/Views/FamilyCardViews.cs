@@ -107,14 +107,14 @@ namespace Sim.View.Views
         public static string MatchNews(ViewContext ctx, Sim.Core.Events.MatchOffered e)
         {
             Citizen c = ctx.Sim.State.Citizens.Citizen(e.CitizenId);
-            return ctx.Strings.Get("family.matchNews", "name", c == null ? "" : TownWords.Name(ctx, c), "village", VillageName(ctx, e.Village));
+            return ctx.Strings.Get("family.matchNews", "name", c == null ? "" : TownWords.First(ctx, c), "village", VillageName(ctx, e.Village));
         }
 
         /// <summary>A grown child's wedding (§3.6), by the name you gave: "Arjun brought his bride home from Rampur", "Asha married into a family in Rampur".</summary>
-        public static string WeddingNews(ViewContext ctx, long citizenId, int village, int drawnName)
+        public static string WeddingNews(ViewContext ctx, long citizenId, int village, PersonName drawnName)
         {
             Citizen c = ctx.Sim.State.Citizens?.Citizen(citizenId);
-            string name = c != null ? TownWords.Name(ctx, c) : PeopleWords.Name(ctx, drawnName);
+            string name = c != null ? TownWords.First(ctx, c) : PeopleWords.First(ctx, drawnName);
             return ctx.Strings.Get(c != null && c.Female ? "chronicle.familyWedding.her" : "chronicle.familyWedding.his", "name", name, "village", VillageName(ctx, village));
         }
 

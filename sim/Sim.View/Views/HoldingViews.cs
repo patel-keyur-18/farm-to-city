@@ -21,7 +21,7 @@ namespace Sim.View.Views
 
         private static string Name(ViewContext ctx) { return PeopleWords.Name(ctx, HoldingRules.Of(ctx.Sim).Name); }
 
-        private static string Face(ViewContext ctx, int name) { return PeopleWords.Female(ctx, name) ? "person_hand_f" : "person_hand_m"; }
+        private static string Face(ViewContext ctx, PersonName name) { return PeopleWords.Female(ctx, name) ? "person_hand_f" : "person_hand_m"; }
 
         private static string Lowest(ViewContext ctx) { return ctx.Fmt.Percent(Def(ctx).Discount[0]); }
 
@@ -57,7 +57,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             Applicant a = sim.State.People?.Applicant(applicantId);
             if (a == null) return new SheetVm { Icon = "letter", Title = s.Get("reject.UnknownApplicant") };
-            var vm = new SheetVm { Icon = Face(ctx, a.Name), Title = s.Get("board.offerTitle", "name", PeopleWords.Name(ctx, a.Name)), Subtitle = s.Get("hold.offerSubtitle") };
+            var vm = new SheetVm { Icon = Face(ctx, a.Name), Title = s.Get("board.offerTitle", "name", PeopleWords.First(ctx, a.Name)), Subtitle = s.Get("hold.offerSubtitle") };
             vm.Lines.Add(LineVm.Header(s.Get("hold.terms")));
             if (a.Countered)
                 vm.Lines.Add(new LineVm(s.Get("board.counterLine"), ctx.Fmt.Coins(HiringRules.OfferWage(sim, a, OfferLevel.Asked)), "holdingWage", 0) { Note = s.Get("board.counterNote"), NoteTone = Tone.Warn });

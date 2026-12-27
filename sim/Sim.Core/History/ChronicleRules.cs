@@ -120,6 +120,12 @@ namespace Sim.Core.History
             Add(sim, kind, at, Progress.EraRules.Households(sim), 0, eraId);
         }
 
+        /// <summary>The kinds whose line keeps a person's name (A, packed) with their id (B).</summary>
+        internal static bool KeepsName(ChronicleKind kind)
+        {
+            return kind == ChronicleKind.FirstSettler || kind == ChronicleKind.FirstChild || kind == ChronicleKind.FamilyBirth || kind == ChronicleKind.FirstLiterateChild || kind == ChronicleKind.FirstAdultReader;
+        }
+
         // ---- the moments ----
 
         private static bool YourFlats(Simulation sim, long buildingId)
@@ -139,8 +145,8 @@ namespace Sim.Core.History
                     AddEra(sim, x.EraId, x.SimTime);
                     break;
                 case CitizenBorn x: // the founder's family has its own line for every birth; the town's first child is a settler's (spec 035 §7)
-                    if (Family(sim, x.HouseholdId)) Add(sim, ChronicleKind.FamilyBirth, x.SimTime, x.Name, x.CitizenId);
-                    else Add(sim, ChronicleKind.FirstChild, x.SimTime, x.Name, x.CitizenId);
+                    if (Family(sim, x.HouseholdId)) Add(sim, ChronicleKind.FamilyBirth, x.SimTime, x.Name.Packed, x.CitizenId);
+                    else Add(sim, ChronicleKind.FirstChild, x.SimTime, x.Name.Packed, x.CitizenId);
                     break;
                 case CitizenMarried x:
                     if (Family(sim, x.HouseholdId)) Add(sim, ChronicleKind.FamilyWedding, x.SimTime, x.Village, x.CitizenId);
@@ -149,7 +155,7 @@ namespace Sim.Core.History
                     Add(sim, ChronicleKind.FounderWedding, x.SimTime, x.Village, x.Wife);
                     break;
                 case CitizenLiterate x:
-                    Add(sim, x.How == LiterateHow.School ? ChronicleKind.FirstLiterateChild : ChronicleKind.FirstAdultReader, x.SimTime, x.Name, x.CitizenId);
+                    Add(sim, x.How == LiterateHow.School ? ChronicleKind.FirstLiterateChild : ChronicleKind.FirstAdultReader, x.SimTime, x.Name.Packed, x.CitizenId);
                     break;
                 case FestivalHeld x:
                     Add(sim, ChronicleKind.FirstFestival, x.SimTime, x.Kind);
@@ -229,7 +235,7 @@ namespace Sim.Core.History
         /// <summary>The first settler (§3.2): the first citizen of the town who is not the founder's own household, as they arrive.</summary>
         internal static void Arrived(Simulation sim, Citizen c)
         {
-            Add(sim, ChronicleKind.FirstSettler, sim.State.Clock.SimTime, c.Name, c.Id);
+            Add(sim, ChronicleKind.FirstSettler, sim.State.Clock.SimTime, c.Name.Packed, c.Id);
         }
 
         /// <summary>The first profit (§3.2): the first business season report above nothing.</summary>

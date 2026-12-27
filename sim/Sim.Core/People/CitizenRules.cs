@@ -42,14 +42,14 @@ namespace Sim.Core.People
         }
 
         /// <summary>A new adult (§3.3): education drawn (primary or none), health 1, a home village; not yet in a household.</summary>
-        private static Citizen NewAdult(Simulation sim, int name, int age, int trait1, int trait2, Fixed skill)
+        private static Citizen NewAdult(Simulation sim, PersonName name, int age, int trait1, int trait2, Fixed skill)
         {
             CitizensState s = sim.State.Citizens;
             PopulationDefs p = sim.Config.Game.Population;
             long id = s.NextCitizenId++;
             var c = new Citizen
             {
-                Id = id, Name = name, Female = sim.Config.Game.People.Names[name].Female, BornSeason = BornFor(sim, age),
+                Id = id, Name = name, Female = sim.Config.Game.People.Names[name.First].Female, BornSeason = BornFor(sim, age),
                 Education = Rng.Chance(Rng.Next(sim.State.Seed, RngStream.Citizens, EducationKey, (ulong)id), p.PrimaryEducationShare) ? 1 : 0,
                 Skill = skill, Crafting = DrawCrafting(sim, id), Trait1 = trait1, Trait2 = trait2, Health = Fixed.One,
                 Village = Draw(sim, VillageKey, (ulong)id, 0, p.Villages.Count - 1),

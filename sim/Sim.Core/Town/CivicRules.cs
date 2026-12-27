@@ -241,7 +241,7 @@ namespace Sim.Core.Town
                 p.Status = PostStatus.InPost;
                 p.ArrivesAt = 0;
                 p.UnpaidCloses = 0;
-                p.StaffName = PopulationRules.Name(sim, RngStream.Migration, 2_000_000 + i * 1000L + p.Hired, false);
+                p.StaffName = NameRules.Draw(sim, NameRules.OfPost | (ulong)i << 32 | (uint)p.Hired, false);
                 p.SinceSeason = CitizenRules.SeasonOf(sim, t);
                 sim.Emit(new PostFilled(t, i, p.StaffName));
             }

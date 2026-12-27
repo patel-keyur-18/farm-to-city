@@ -153,8 +153,8 @@ namespace Sim.Core.People
             return min + (int)Rng.Below(PopulationRules.Roll(sim, RngStream.Migration, id, key, counter), (ulong)(max - min + 1));
         }
 
-        /// <summary>A new citizen with a seeded name, traits, skill and schooling (an adult's drawn as an applicant's; a child has none).</summary>
-        private static Citizen Person(Simulation sim, Household x, bool female, int age, int village)
+        /// <summary>A new citizen with a seeded name (of a family that has one, or a family name of their own), traits, skill and schooling (an adult's drawn as an applicant's; a child has none).</summary>
+        private static Citizen Person(Simulation sim, Household x, bool female, int age, int village, int family = PersonName.NoFamily)
         {
             CitizensState s = sim.State.Citizens;
             PopulationDefs p = sim.Config.Game.Population;
@@ -163,7 +163,7 @@ namespace Sim.Core.People
             bool adult = age >= p.AdultFrom;
             var c = new Citizen
             {
-                Id = id, Name = PopulationRules.Name(sim, RngStream.Migration, id, female), Female = female, BornSeason = CitizenRules.BornFor(sim, age),
+                Id = id, Name = family == PersonName.NoFamily ? NameRules.Draw(sim, NameRules.OfCitizen | (ulong)id, female) : NameRules.Draw(sim, NameRules.OfCitizen | (ulong)id, female, family), Female = female, BornSeason = CitizenRules.BornFor(sim, age),
                 HouseholdId = x.Id, Health = Fixed.One, Village = village,
                 Skill = adult ? Fixed.FromInt(Between(sim, id, SkillKey, ForCitizen, people.Hand.SkillMin, people.Hand.SkillMax)) : CitizenRules.DrawFarming(sim, id), Crafting = CitizenRules.DrawCrafting(sim, id),
                 Education = adult && Rng.Chance(PopulationRules.Roll(sim, RngStream.Migration, id, EducationKey, ForCitizen), p.PrimaryEducationShare) ? 1 : 0,
@@ -190,7 +190,7 @@ namespace Sim.Core.People
             {
                 long next = sim.State.Citizens.NextCitizenId;
                 bool female = Rng.Chance(PopulationRules.Roll(sim, RngStream.Migration, next, GenderKey, ForCitizen), Fixed.FromRatio(1, 2));
-                Citizen child = Person(sim, x, female, Between(sim, next, ChildAgeKey, ForCitizen, 0, oldest), village);
+                Citizen child = Person(sim, x, female, Between(sim, next, ChildAgeKey, ForCitizen, 0, oldest), village, father.Name.Family);
                 child.Father = father.Id;
                 child.Mother = mother.Id;
             }
@@ -211,12 +211,12 @@ namespace Sim.Core.People
             int village = Between(sim, key, VillageKey, ForHousehold, 0, p.Villages.Count - 1);
             int age = Between(sim, key, AgeKey, ForHousehold, p.MarriageAgeMin, p.ApplicantAgeMax);
             Citizen husband = Person(sim, x, false, age, village);
-            Citizen wife = Person(sim, x, true, System.Math.Max(p.AdultFrom, age - Between(sim, key, SpouseAgeKey, ForHousehold, 0, 4)), village);
+            Citizen wife = Person(sim, x, true, System.Math.Max(p.AdultFrom, age - Between(sim, key, SpouseAgeKey, ForHousehold, 0, 4)), village, husband.Name.Family);
             Marry(husband, wife);
             int children = size - 2;
             if (children > 0 && Rng.Chance(PopulationRules.Roll(sim, RngStream.Migration, key, ElderKey, ForHousehold), p.FamilyElderChance))
             {
-                Citizen elder = Person(sim, x, true, System.Math.Max(p.ElderFrom, age + 20 + Between(sim, key, ChildrenKey, ForHousehold, 0, 8)), village);
+                Citizen elder = Person(sim, x, true, System.Math.Max(p.ElderFrom, age + 20 + Between(sim, key, ChildrenKey, ForHousehold, 0, 8)), village, husband.Name.Family);
                 husband.Mother = elder.Id;
                 children--;
             }
@@ -255,7 +255,7 @@ namespace Sim.Core.People
             doctor.Education = 2;
             if (size >= 2)
             {
-                Citizen spouse = Person(sim, x, !female, System.Math.Max(p.AdultFrom, age - Between(sim, key, SpouseAgeKey, ForHousehold, 0, 4)), village);
+                Citizen spouse = Person(sim, x, !female, System.Math.Max(p.AdultFrom, age - Between(sim, key, SpouseAgeKey, ForHousehold, 0, 4)), village, doctor.Name.Family);
                 spouse.Education = 2;
                 Marry(doctor, spouse);
                 if (size == 3) Children(sim, x, female ? spouse : doctor, female ? doctor : spouse, 1, village);
@@ -292,7 +292,7 @@ namespace Sim.Core.People
             h.HutId = 0;
             int age = CitizenRules.Age(sim, me), village = me.Village < 0 ? 0 : me.Village;
             int spouseAge = me.Female ? age + Between(sim, me.Id, SpouseAgeKey, ForAnswer, 0, 4) : System.Math.Max(sim.Config.Game.Population.AdultFrom, age - Between(sim, me.Id, SpouseAgeKey, ForAnswer, 0, 4));
-            Citizen spouse = Person(sim, x, !me.Female, spouseAge, village);
+            Citizen spouse = Person(sim, x, !me.Female, spouseAge, village, me.Name.Family);
             Marry(me, spouse);
             Children(sim, x, me.Female ? spouse : me, me.Female ? me : spouse, Between(sim, me.Id, ChildrenKey, ForAnswer, 0, 2), village);
             HouseholdRules.SetBudget(sim, x); // nothing sent home now: his family is here (§3.13)
