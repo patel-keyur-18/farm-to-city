@@ -1,6 +1,6 @@
 # 048. Names
 
-- Status: Approved (the owner, 2026-12-27; N1 closed the same day). **N2, found by the independent review, is open**
+- Status: Approved (the owner, 2026-12-27; N1 and N2 closed the same day)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Citizens and workforce (identity), Player journey (the founder)
@@ -87,10 +87,10 @@ Real names, in seven groups of naming custom, so that a family's names belong to
 
 ### 3.5 Towns that already exist
 
-- Everyone keeps their first name and gets a family name when the town is first opened: households in the order they came, related households sharing one (a son's his father's).
+- Everyone keeps their first name (but see the last point) and gets a family name when the town is first opened: households in the order they came, related households sharing one (a son's his father's).
 - The group is chosen among those the family's first names fit.
 - If people of two families would share a full name, the later family takes the next family name.
-- Two people of one family with the same first name (it happens today once a town has over 20 men or 20 women): N2 in §10.
+- If two people of one family (or of related households) have the same first name, which happens today once a town has over 20 men or 20 women, **the younger one gets a new first name**, once, at that first opening. A name the player typed never changes: then the other one's does, whatever their ages (N2). The Chronicle and the stories keep a person's name with each entry, so the entries about them are changed with it (found by the person's id).
 - The first names the player chose (the founder, his wife, their children) stay as they are; their family name is §3.7's.
 
 ### 3.6 Fair and careful
@@ -161,7 +161,7 @@ Hiring board                              A house of flats
 | AC-4 | A family's first names come from its group's lists | `NameTests.Groups` |
 | AC-5 | No name of §3.2's *kept apart* is ever given | `NameTests.KeptApart` |
 | AC-6 | The same seed gives the same names | `NameTests.SameSeed` |
-| AC-7 | A schema 41 town: first names kept, family names given, chosen names untouched, none twice except as §3.5 says | `MigrationTests.Names42` |
+| AC-7 | A schema 41 town: first names kept but for the younger of two alike in a family, family names given, chosen names untouched, none twice, the Chronicle's entries follow a changed name | `MigrationTests.Names42` |
 | AC-8 | No rule outside naming reads the family name or its group | `NameTests.NothingReadsIt` |
 | AC-9 | Every screen of §3.4 shows the right form; nothing is cut off at 125% (also seen in the Editor by scripted touch) | `NameFormTests.EachPlace`, `SheetLayoutCheck` |
 | AC-10 | The founder's family name: set at the start, at the first opening of an older town, or later; carried as §3.7 says; no other new family gets it; one paid rename covers both names | `NameTests.Founder`, `MigrationTests.Names42` |
@@ -175,7 +175,7 @@ No number changes, but a given seed's town will differ: more names and the roll 
 | # | Question | Decision |
 | --- | --- | --- |
 | N1 | Does the founder have a family name too? | **Closed (the owner, 2026-12-27): A.** Yes, one the player chooses, free (§3.7) |
-| N2 | In an older town, two people of one family with the same first name would now share a full name. Change one? | Open |
+| N2 | In an older town, two people of one family with the same first name would now share a full name. Change one? | **Closed (the owner, 2026-12-27): A.** The younger one gets a new first name, once (§3.5) |
 
 ## 11. Cut first
 
