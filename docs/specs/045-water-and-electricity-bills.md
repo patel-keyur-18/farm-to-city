@@ -144,7 +144,7 @@ One run of `balance.yml` at 200 seeds on the branch (ADR 0333: a rule and number
 
 | Metric | Expected effect | Tolerance |
 | --- | --- | --- |
-| The town's income a season | up about a tenth in a Township with the grid | the departments still not all paid for nothing: a town that builds everything can still run short |
+| The town's income a season | up about a tenth in a Township with the grid | at most 15%; a town that builds every work can still run short |
 | Pace to the Township and the Town | no change to the Township; the Town a little sooner through its surplus goal | inside today's targets (about day 125 and day 260) |
 | Town happiness | no more than 1 point lower | |
 | Families leaving for rent or money | no more than today | |
