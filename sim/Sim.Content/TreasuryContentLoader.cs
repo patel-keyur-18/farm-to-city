@@ -26,7 +26,7 @@ namespace Sim.Content
             const string root = "treasury";
             JObject o = Object(Parse(json, root), root);
             OnlyFields(o, root, "era", "startUpGrant", "grantUntied", "grantTied", "clerkWage", "doctorAllowance", "conditionStep", "officeBase", "officeWeight",
-                "healthLeaveBelow", "educationMinCondition", "budgetMaxOfNeeds", "giftMinimum", "retainSeasons", "taxes", "policies", "lines", "works", "borrowing");
+                "healthLeaveBelow", "educationMinCondition", "budgetMaxOfNeeds", "giftMinimum", "retainSeasons", "repairs", "taxes", "policies", "lines", "works", "borrowing");
             string eraId = String(Required(o, root, "era"), Join(root, "era"));
             int era = onboarding.Eras.Count;
             for (int i = 0; i < onboarding.Eras.Count; i++) if (onboarding.Eras[i].Id == eraId) era = i;
@@ -146,6 +146,14 @@ namespace Sim.Content
             }
             var def = new TreasuryDef(era, startUp, untied, tied, clerk, doctor, departments.AsReadOnly(), lines.AsReadOnly(), works.AsReadOnly(), step, officeBase, officeWeight, leave, minEdu, maxBudget, gift, retain, taxes, policies);
             if (o["borrowing"] != null) def.Borrowing = LoadBorrowing(Object(o["borrowing"], Join(root, "borrowing")), Join(root, "borrowing"), onboarding);
+            if (o["repairs"] != null)
+            {
+                string rp = Join(root, "repairs");
+                JObject r = Object(o["repairs"], rp);
+                OnlyFields(r, rp, "seasons", "share", "hours", "worn", "wornOut");
+                def.Repairs = new RepairsDef { Seasons = BoundedInt(r, rp, "seasons", 4, 80), Share = Bounded(r, rp, "share", "0", "0.5"), Hours = BoundedInt(r, rp, "hours", 1, 96), Worn = Bounded(r, rp, "worn", "0", "1"), WornOut = Bounded(r, rp, "wornOut", "0", "1") };
+                if (def.Repairs.WornOut > def.Repairs.Worn) throw new ContentException(Join(rp, "wornOut"), "not above worn");
+            }
             return def;
         }
 

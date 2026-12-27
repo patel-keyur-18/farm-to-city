@@ -92,7 +92,7 @@ namespace Sim.Core.Town
         }
 
         /// <summary>Places for your citizens: the school's, less the old village's teenagers.</summary>
-        public static int Places(Simulation sim) { return Math.Max(0, Def(sim).Capacity - CohortTeens(sim)); }
+        public static int Places(Simulation sim) { return Math.Max(0, (int)(Fixed.FromInt(Def(sim).Capacity) * RepairRules.Strength(sim, RepairRules.Secondary)).FloorToLong() - CohortTeens(sim)); }
 
         /// <summary>Who is at the school in <paramref name="season"/>: every eligible teenager in reach, nearest first then by id, up to the places.</summary>
         public static List<Citizen> Enrolled(Simulation sim, long season)

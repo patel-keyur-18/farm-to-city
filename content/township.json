@@ -65,7 +65,7 @@
   "utilities": {
     "minCondition": 0.50, "plantMinCondition": 0.75, "townSize": 40, "giftRound": 10000,
     "waterHealth": 0.04, "drainsHealth": 0.02, "drainsHealthCap": 0.85, "drainsLandValue": 0.04,
-    "wasteBelonging": 0.05, "recyclingBelonging": 0.03, "recyclingIncome": 1500, "powerLeisure": 0.10, "eveningHours": 2,
+    "wasteBelonging": 0.05, "recyclingBelonging": 0.03, "recyclingIncome": 1500, "powerLeisure": 0.10, "electricityBill": 100, "waterBill": 100, "eveningHours": 2,
     "tower": { "place": "tower_plot", "work": "water_tower", "upkeepLine": "tower", "reach": 100000, "capacity": 400 },
     "generator": { "place": "generator_plot", "work": "diesel_generator", "upkeepLine": "generator", "extraLine": "generatorFuel", "reach": 600, "capacity": 300 },
     "grid": { "place": "grid_plot", "work": "grid_connection", "upkeepLine": "grid", "reach": 100000, "capacity": 100000 },

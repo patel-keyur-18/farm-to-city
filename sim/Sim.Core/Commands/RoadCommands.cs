@@ -24,6 +24,22 @@ namespace Sim.Core.Commands
         }
     }
 
+    /// <summary><i>Repair now</i> of a town building (spec 046 §3.5): its big repair, from the town's cash or as your gift; 24 hours later it is in good order and its clock starts again.</summary>
+    public sealed class RepairBuilding : TimedCommand
+    {
+        /// <summary>One of <see cref="Town.RepairRules"/>' buildings.</summary>
+        public int Building { get; }
+        public bool Gift { get; }
+
+        public RepairBuilding(long at, int building, bool gift) : base(at) { Building = building; Gift = gift; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = Town.RepairRules.Repair(sim, Building, Gift);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
     /// <summary><i>Repair now</i> (spec 039 §3.2): the treasury pays the road's renewal at once; 24 hours later the road is paved again and its renewal clock restarts.</summary>
     public sealed class RepairRoad : TimedCommand
     {

@@ -252,9 +252,9 @@ namespace Sim.Core.Town
         {
             TownLifeState s = State(sim);
             if (StationRules.IsOpen(sim, StationRules.Police))
-                return Policed(sim, StationRules.Covered(sim, StationRules.Police, tile) ? CivicRules.Condition(sim) * StationRules.Scale(sim, StationRules.Police) : Fixed.Zero);
+                return Policed(sim, StationRules.Covered(sim, StationRules.Police, tile) ? CivicRules.Condition(sim) * StationRules.Scale(sim, StationRules.Police) * StationRules.Worn(sim, StationRules.Police) : Fixed.Zero);
             Fixed e = CivicRules.Staffed(sim, CivicDef.Watchman) && CivicRules.Covered(sim, CivicDef.Watchman, tile)
-                ? CivicRules.Condition(sim) * CivicRules.Scale(sim, CivicDef.Watchman) : Fixed.Zero;
+                ? CivicRules.Condition(sim) * CivicRules.Scale(sim, CivicDef.Watchman) * CivicRules.Worn(sim, CivicDef.Watchman) : Fixed.Zero;
             return Floor0(s.Crime - CivicRules.Def(sim, CivicDef.Watchman).Gain * e * Fixed.FromInt(100));
         }
 
@@ -275,7 +275,7 @@ namespace Sim.Core.Town
         /// <summary>Crime for the old village and the town's centre, where the watchman's and the station's reach always lie.</summary>
         public static Fixed CrimeTown(Simulation sim)
         {
-            if (StationRules.IsOpen(sim, StationRules.Police)) return Policed(sim, CivicRules.Condition(sim) * StationRules.Scale(sim, StationRules.Police));
+            if (StationRules.IsOpen(sim, StationRules.Police)) return Policed(sim, CivicRules.Condition(sim) * StationRules.Scale(sim, StationRules.Police) * StationRules.Worn(sim, StationRules.Police));
             return Floor0(State(sim).Crime - CivicRules.Def(sim, CivicDef.Watchman).Gain * CivicRules.EffectTown(sim, CivicDef.Watchman) * Fixed.FromInt(100));
         }
 

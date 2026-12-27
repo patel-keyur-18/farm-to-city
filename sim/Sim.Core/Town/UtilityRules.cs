@@ -138,10 +138,13 @@ namespace Sim.Core.Town
         public static bool Covers(Simulation sim, int i, int tile) { return Working(sim, i) && CoverageRules.Within(sim, tile, Def(sim, i).Tile, Def(sim, i).Reach); }
 
         /// <summary>The effect at a tile: <c>condition × scale</c> when it covers, else 0.</summary>
-        public static Fixed Protection(Simulation sim, int i, int tile) { return Covers(sim, i, tile) ? Condition(sim) * Scale(sim, i) : Fixed.Zero; }
+        public static Fixed Protection(Simulation sim, int i, int tile) { return Covers(sim, i, tile) ? Condition(sim) * Scale(sim, i) * Worn(sim, i) : Fixed.Zero; }
+
+        /// <summary>What the utility gives for its wear (spec 046 §3.4): never under the floor that stops it.</summary>
+        public static Fixed Worn(Simulation sim, int i) { return RepairRules.Strength(sim, RepairRules.OfUtility(i)); }
 
         /// <summary>The effect for the old village and the founder's side (the centre lies inside every reach).</summary>
-        public static Fixed ProtectionTown(Simulation sim, int i) { return Working(sim, i) ? Condition(sim) * Scale(sim, i) : Fixed.Zero; }
+        public static Fixed ProtectionTown(Simulation sim, int i) { return Working(sim, i) ? Condition(sim) * Scale(sim, i) * Worn(sim, i) : Fixed.Zero; }
 
         /// <summary>The town is big enough to miss drains and collection.</summary>
         public static bool Big(Simulation sim) { return On(sim) && Served(sim) >= Defs(sim).TownSize; }
@@ -163,7 +166,7 @@ namespace Sim.Core.Town
         public static bool Drained(Simulation sim, int tile) { return Covers(sim, UtilityDef.Drains, tile) || Covers(sim, UtilityDef.Sewage, tile); }
 
         /// <summary>The health every home gains a season from a working treatment plant (spec 042 §3.5).</summary>
-        public static Fixed PlantHealth(Simulation sim) { return Working(sim, UtilityDef.Treatment) ? sim.Config.Game.Town.TreatmentHealth : Fixed.Zero; }
+        public static Fixed PlantHealth(Simulation sim) { return Working(sim, UtilityDef.Treatment) ? sim.Config.Game.Town.TreatmentHealth * Worn(sim, UtilityDef.Treatment) : Fixed.Zero; }
 
         // ---- what going without costs ----
 
@@ -217,13 +220,13 @@ namespace Sim.Core.Town
         /// <summary>What working recycling adds to a household's Belonging.</summary>
         public static Fixed Recycled(Simulation sim)
         {
-            return Working(sim, UtilityDef.Recycling) ? Defs(sim).RecyclingBelonging * Scale(sim, UtilityDef.Recycling) : Fixed.Zero;
+            return Working(sim, UtilityDef.Recycling) ? Defs(sim).RecyclingBelonging * Scale(sim, UtilityDef.Recycling) * Worn(sim, UtilityDef.Recycling) : Fixed.Zero;
         }
 
         /// <summary>What sorted waste earns the treasury a season now, at today's prices (ADR 0304).</summary>
         public static long SortedWaste(Simulation sim)
         {
-            return Working(sim, UtilityDef.Recycling) ? Market.MarketRules.Indexed(sim, Defs(sim).RecyclingIncome) : 0;
+            return Working(sim, UtilityDef.Recycling) ? Finance.Money.MulRate(Market.MarketRules.Indexed(sim, Defs(sim).RecyclingIncome), Worn(sim, UtilityDef.Recycling)) : 0;
         }
 
         /// <summary>At the close: the sorted waste is sold.</summary>
@@ -305,7 +308,7 @@ namespace Sim.Core.Town
             int i = OfWork(sim, workId);
             int replaced = i == UtilityDef.Grid ? UtilityDef.Generator : i == UtilityDef.Treatment ? UtilityDef.Tower : i == UtilityDef.Sewage ? UtilityDef.Drains : -1; // its upkeep stops
             added = i < 0 ? 0 : Runs(sim, i) - (replaced >= 0 && Active(sim, replaced) ? Runs(sim, replaced) : 0);
-            long earns = i == UtilityDef.Recycling ? Market.MarketRules.Indexed(sim, Defs(sim).RecyclingIncome) : 0; // what the yard will bring in
+            long earns = i == UtilityDef.Recycling ? Market.MarketRules.Indexed(sim, Defs(sim).RecyclingIncome) : i < 0 ? 0 : BillRules.WouldBring(sim, i); // what the yard will bring in, or the families' bills (spec 045)
             shortBy = TreasuryRules.ShortBy(sim, added - earns);
         }
 

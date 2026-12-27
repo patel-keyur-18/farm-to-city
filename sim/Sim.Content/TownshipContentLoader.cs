@@ -122,7 +122,7 @@ namespace Sim.Content
         {
             string p = Join(root, "utilities");
             JObject j = Object(Required(o, root, "utilities"), p);
-            var fields = new System.Collections.Generic.List<string>(UtilityIds) { "minCondition", "plantMinCondition", "townSize", "giftRound", "waterHealth", "drainsHealth", "drainsHealthCap", "drainsLandValue", "wasteBelonging", "powerLeisure", "eveningHours", "recyclingBelonging", "recyclingIncome" };
+            var fields = new System.Collections.Generic.List<string>(UtilityIds) { "electricityBill", "waterBill", "minCondition", "plantMinCondition", "townSize", "giftRound", "waterHealth", "drainsHealth", "drainsHealthCap", "drainsLandValue", "wasteBelonging", "powerLeisure", "eveningHours", "recyclingBelonging", "recyclingIncome" };
             OnlyFields(j, p, fields.ToArray());
             var steps = new System.Collections.Generic.List<UtilityDef>();
             for (int i = 0; i < UtilityIds.Length; i++)
@@ -148,7 +148,15 @@ namespace Sim.Content
                 DrainsLandValue = Bounded(j, p, "drainsLandValue", "0", "1"), WasteBelonging = Bounded(j, p, "wasteBelonging", "0", "1"), PowerLeisure = Bounded(j, p, "powerLeisure", "0", "1"),
                 EveningHours = BoundedInt(j, p, "eveningHours", 0, 6),
                 RecyclingBelonging = Bounded(j, p, "recyclingBelonging", "0", "1"), RecyclingIncome = Money(Required(j, p, "recyclingIncome"), Join(p, "recyclingIncome")),
+                ElectricityBill = Bill(j, p, "electricityBill"), WaterBill = Bill(j, p, "waterBill"),
             };
+        }
+
+        private static long Bill(JObject j, string p, string field)
+        {
+            long v = Money(Required(j, p, field), Join(p, field));
+            if (v < 0 || v > 1_000_00) throw new ContentException(Join(p, field), "between 0 and 1,000 coins");
+            return v;
         }
 
         private static int UtilityLine(TreasuryDef treasury, JObject b, string path, string field, int utility, bool required)

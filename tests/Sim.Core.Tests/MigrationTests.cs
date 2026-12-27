@@ -515,8 +515,7 @@ namespace Sim.Core.Tests
         private static void WriteCurrentFixtures()
         {
             WriteBotFixture();
-            WriteTown40Fixture(); // the schema 39 fixtures are frozen now schema 40 exists; schema 40's were written at Sprint 49's end, before any was pinned
-            WriteFarm40Fixture();
+            WriteTown41Fixture(); // the schema 40 fixtures are frozen now schema 41 exists
             // the schema 35 fixtures are frozen now schema 36 exists; schema 36's were written at Sprint 45's end, before any was pinned
         }
 

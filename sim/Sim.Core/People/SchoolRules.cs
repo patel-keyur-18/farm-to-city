@@ -149,10 +149,13 @@ namespace Sim.Core.People
             SchoolDef d = Def(sim);
             if (!Town.TreasuryRules.EducationServes(sim)) return; // spec 021 §3.5: a school the treasury has let decay below the minimum teaches nothing that year
             int perSeason = sim.Config.Game.Population.LifeYearsPerSeason;
+            bool Learns(Citizen c) { return IsPupilAge(d, c, (int)((closing - c.BornSeason) * perSeason)) && Covered(sim, c); } // spec 023 §3.6: out of the school's reach, no school year
+            int seats = 0;
+            foreach (Citizen c in sim.State.Citizens.Citizens) if (Learns(c)) seats++;
+            seats = (int)(Fixed.FromInt(seats) * Town.RepairRules.Strength(sim, Town.RepairRules.School)).FloorToLong(); // a worn school has fewer places: the eldest keep theirs (spec 046)
             foreach (Citizen c in sim.State.Citizens.Citizens)
             {
-                if (!IsPupilAge(d, c, (int)((closing - c.BornSeason) * perSeason))) continue;
-                if (!Covered(sim, c)) continue; // spec 023 §3.6: out of the school's reach, no school year
+                if (!Learns(c) || --seats < 0) continue;
                 if (++c.SchoolYears < d.PrimaryYears) continue;
                 c.Education = 1;
                 sim.Emit(new CitizenLiterate(t, c.Id, c.Name, LiterateHow.School));

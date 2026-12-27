@@ -67,13 +67,16 @@ namespace Sim.Core.Town
             return served <= capacity ? Fixed.One : Fixed.FromRatio(capacity, served);
         }
 
+        /// <summary>What the station gives for its wear (spec 046 §3.4).</summary>
+        public static Fixed Worn(Simulation sim, int i) { return RepairRules.Strength(sim, i == Police ? RepairRules.Police : RepairRules.Fire); }
+
         public static bool Covered(Simulation sim, int i, int tile) { return CoverageRules.Within(sim, tile, Def(sim, i).Tile, Def(sim, i).Reach); }
 
         /// <summary>A fire's damage as a share of book value for a building on <paramref name="tile"/>: the content's, less what the fire station in reach saves at its condition.</summary>
         public static Fixed FireDamage(Simulation sim, int tile, Fixed damage)
         {
             if (!IsOpen(sim, Fire) || !Covered(sim, Fire, tile)) return damage;
-            return damage - (damage - Def(sim, Fire).DamageShare) * CivicRules.Condition(sim);
+            return damage - (damage - Def(sim, Fire).DamageShare) * CivicRules.Condition(sim) * Worn(sim, Fire);
         }
 
         /// <summary>The district finishes: its staff are posted (spec 043 §3.1).</summary>

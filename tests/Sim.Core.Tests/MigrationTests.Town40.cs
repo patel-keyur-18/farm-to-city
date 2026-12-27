@@ -21,7 +21,7 @@ namespace Sim.Core.Tests
 
         /// <summary>
         /// Sprint 49 (US-329, US-330): the recycling yard with a close's sorted waste sold, a tailor and a carpenter that have traded,
-        /// and a family still wanting furniture. Written while schema 40 is current (<c>FTC_UPDATE_SAVES=1</c>).
+        /// and a family still wanting furniture. Written while schema 40 was current; frozen since.
         /// </summary>
         private static void WriteTown40Fixture()
         {
