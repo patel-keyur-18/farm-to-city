@@ -1803,4 +1803,5 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 1. US-340, first and alone: no new picture is added before it is done and read on the phone (ADR 0319)
 - [x] 2. The memory reading sets 4B's art budget: 240 computed MB (ADR 0340, the owner's pick; it replaces ADR 0230's)
 - [x] 3. Phase 4B's plan check with the owner, gaps one per message (ADR 0341, approved 2026-12-27)
-- [ ] 4. Specs 047 and 048 written, their open rules closed with the owner one per message, approved
+- [x] 4. Specs 047 and 048 written, their open rules closed with the owner one per message, approved (2026-12-27)
+- [ ] 5. The independent review of the sprint, its findings fixed, the pull request

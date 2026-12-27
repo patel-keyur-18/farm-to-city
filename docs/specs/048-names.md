@@ -1,6 +1,6 @@
 # 048. Names
 
-- Status: In review (written 2026-12-27; N1 closed with the owner the same day; waits for the owner's approval)
+- Status: Approved (the owner, 2026-12-27; N1 closed the same day)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Citizens and workforce (identity), Player journey (the founder)

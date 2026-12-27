@@ -1,6 +1,6 @@
 # 047. Growing to a City
 
-- Status: In review (written 2026-12-27; G1 and G2 closed with the owner the same day, one per message; waits for the owner's approval)
+- Status: Approved (the owner, 2026-12-27; G1 and G2 closed one per message)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Player journey and eras, City building (building upgrades, civic buildings, coverage and capacity), Performance budget
