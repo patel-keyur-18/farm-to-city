@@ -72,6 +72,7 @@
     { "id": "sewage", "department": "utilities", "kind": "upkeep", "amount": 4000, "requires": "utility", "utility": "sewage" },
     { "id": "recycling", "department": "utilities", "kind": "upkeep", "amount": 4000, "requires": "utility", "utility": "recycling" }
   ],
+  "repairs": { "seasons": 20, "share": 0.10, "hours": 24, "worn": 0.75, "wornOut": 0.50 },
   "borrowing": {
     "era": "town", "loanMinWork": 100000, "bondMinWork": 300000, "lot": 10000, "lotMaxShare": 0.25, "lotSale": 0.95, "grantWaitSeasons": 4,
     "loanSeasons": [4, 16], "bondSeasons": [8, 24], "burdenLimit": 0.30, "advanceCloses": 4,

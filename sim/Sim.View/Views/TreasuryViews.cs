@@ -104,6 +104,7 @@ namespace Sim.View.Views
                 vm.Lines.Add(new LineVm(s.Get("tax.business"), ctx.Fmt.Coins(income.Business), "taxBusiness", 0) { Note = s.Get("treasury.businessNote", "you", ctx.Fmt.Amount(income.BusinessYou), "shops", ctx.Fmt.Amount(income.BusinessShops)) });
             if (income.Market > 0)
                 vm.Lines.Add(new LineVm(s.Get("tax.market"), ctx.Fmt.Coins(income.Market), "taxMarket", 0) { Note = s.Get("treasury.businessNote", "you", ctx.Fmt.Amount(income.MarketYou), "shops", ctx.Fmt.Amount(income.MarketShops)) });
+            BillViews.Treasury(ctx, vm.Lines, income.Bills); // spec 045 §7
             if (income.Rents > 0) vm.Lines.Add(new LineVm(s.Get("treasury.rents"), ctx.Fmt.Coins(income.Rents), "treasuryRents", 0) { Note = s.Get("treasury.rentsNote") });
             if (income.Highway > 0) vm.Lines.Add(new LineVm(s.Get("treasury.highway"), ctx.Fmt.Coins(income.Highway), HighwaySheet.Why, HighwaySheet.Fee));
             if (income.Waste > 0) vm.Lines.Add(new LineVm(s.Get("treasury.waste"), ctx.Fmt.Coins(income.Waste), UtilitySheet.Why, UtilityDef.Recycling * 100 + UtilitySheet.Earns));
@@ -123,6 +124,7 @@ namespace Sim.View.Views
             if (idle.Count > 0) vm.Lines.Add(new LineVm(s.Get("treasury.nothingYet"), null) { Note = string.Join(", ", idle), Dim = true });
 
             foreach (LineVm l in vm.Lines) l.ValueRight = l.Action == null;
+            RepairViews.Coming(ctx, vm); // spec 046 §7
 
             // Once only, and in none of the figures above.
             long gifts = -st.Ledger.Balance(Account.GiftsFromFounder);
@@ -138,7 +140,7 @@ namespace Sim.View.Views
         internal static long Comes(TreasuryRules.SeasonIncome r)
         {
             long sum = 0;
-            foreach (long v in new[] { r.Untied, r.Tied, r.Held, -r.AdvanceTaken, r.House, r.Business, r.Market, r.Highway, r.Rents, r.Waste }) sum += Money.RoundToCoin(v);
+            foreach (long v in new[] { r.Untied, r.Tied, r.Held, -r.AdvanceTaken, r.House, r.Business, r.Market, r.Highway, r.Rents, r.Waste, r.Bills.Power, r.Bills.Water }) sum += Money.RoundToCoin(v);
             return sum;
         }
 
@@ -479,7 +481,7 @@ namespace Sim.View.Views
             foreach (KeyValuePair<Account, long> kv in r.Balances)
             {
                 if (Accounts.GroupOf(kv.Key) == AccountGroup.Income) inTotal -= kv.Value;
-                if ((kv.Key >= Account.DeptOffice && kv.Key <= Account.DeptPolicies) || kv.Key == Account.Festivals || kv.Key == Account.TownInterest) outTotal += kv.Value; // the festivals the town paid are spending too (spec 026 §3.1)
+                if ((kv.Key >= Account.DeptOffice && kv.Key <= Account.DeptPolicies) || kv.Key == Account.Festivals || kv.Key == Account.BigRepairs || kv.Key == Account.TownInterest) outTotal += kv.Value; // the festivals the town paid are spending too (spec 026 §3.1)
             }
             long depreciation = r.Balance(Account.Depreciation);
             vm.Lines.Add(LineVm.Header(s.Get("treasury.moneyIn", "total", ctx.Fmt.Coins(inTotal))));
@@ -500,6 +502,8 @@ namespace Sim.View.Views
             }
             long festivals = r.Balance(Account.Festivals);
             if (festivals != 0 || Bal(last, Account.Festivals, 1) != 0) vm.Lines.Add(Row(ctx, s.Get("account.Festivals"), festivals, last == null ? (long?)null : last.Balance(Account.Festivals), lastName, "treasuryAccount", r.Period * 10000 + (int)Account.Festivals));
+            long repairs = r.Balance(Account.BigRepairs);
+            if (repairs != 0 || Bal(last, Account.BigRepairs, 1) != 0) vm.Lines.Add(Row(ctx, s.Get("account.BigRepairs"), repairs, last == null ? (long?)null : last.Balance(Account.BigRepairs), lastName, "treasuryAccount", r.Period * 10000 + (int)Account.BigRepairs));
             long interest = r.Balance(Account.TownInterest);
             if (interest != 0 || Bal(last, Account.TownInterest, 1) != 0) vm.Lines.Add(Row(ctx, s.Get("account.TownInterest"), interest, last == null ? (long?)null : last.Balance(Account.TownInterest), lastName, "treasuryAccount", r.Period * 10000 + (int)Account.TownInterest));
             if (depreciation != 0) vm.Lines.Add(Row(ctx, s.Get("account.Depreciation"), depreciation, last == null ? (long?)null : last.Balance(Account.Depreciation), lastName, "treasuryAccount", r.Period * 10000 + (int)Account.Depreciation));

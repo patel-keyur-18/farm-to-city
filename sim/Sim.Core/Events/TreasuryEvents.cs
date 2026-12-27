@@ -492,4 +492,47 @@ namespace Sim.Core.Events
 
         protected override string Describe() { return "ProtestEnded(" + Id + ", topic " + Topic + ", " + How + ")"; }
     }
+
+    /// <summary>The families paid the town their electricity and water at the close (spec 045).</summary>
+    public sealed class BillsCollected : SimEvent
+    {
+        public long Power { get; }
+        public long Water { get; }
+
+        public BillsCollected(long simTime, long power, long water) : base(simTime) { Power = power; Water = water; }
+
+        protected override string Describe() { return "BillsCollected(power " + Power + ", water " + Water + ")"; }
+    }
+
+    /// <summary>A town building's big repair was paid (spec 046), by <see cref="Town.RepairRules"/>' index.</summary>
+    public sealed class RepairPaid : SimEvent
+    {
+        public int Building { get; }
+        public long Price { get; }
+
+        public RepairPaid(long simTime, int building, long price) : base(simTime) { Building = building; Price = price; }
+
+        protected override string Describe() { return "RepairPaid(" + Town.RepairRules.Ids[Building] + ", " + Price + ")"; }
+    }
+
+    /// <summary>A due repair went unpaid and the building dropped a step (spec 046 §3.4): 1 worn, 2 worn out.</summary>
+    public sealed class RepairMissed : SimEvent
+    {
+        public int Building { get; }
+        public int Step { get; }
+
+        public RepairMissed(long simTime, int building, int step) : base(simTime) { Building = building; Step = step; }
+
+        protected override string Describe() { return "RepairMissed(" + Town.RepairRules.Ids[Building] + ", step " + Step + ")"; }
+    }
+
+    /// <summary>The repair's day is over: the building is in good order.</summary>
+    public sealed class RepairDone : SimEvent
+    {
+        public int Building { get; }
+
+        public RepairDone(long simTime, int building) : base(simTime) { Building = building; }
+
+        protected override string Describe() { return "RepairDone(" + Town.RepairRules.Ids[Building] + ")"; }
+    }
 }

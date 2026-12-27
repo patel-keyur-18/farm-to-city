@@ -95,7 +95,7 @@ namespace Sim.Core.Town
         public static Fixed Factor(Simulation sim, bool prepared)
         {
             FloodDef d = Def(sim);
-            return (prepared ? d.PrepareFactor : Fixed.One) * (Protects(sim) ? d.EmbankmentFactor : Fixed.One);
+            return (prepared ? d.PrepareFactor : Fixed.One) * (Protects(sim) ? Fixed.One - (Fixed.One - d.EmbankmentFactor) * RepairRules.Strength(sim, RepairRules.Embankment) : Fixed.One); // a worn bank holds less back (spec 046)
         }
 
         /// <summary>What a flood could reach today: families on the ground floor of the plain, your open businesses there and your sown acres.</summary>

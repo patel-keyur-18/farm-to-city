@@ -172,6 +172,7 @@ namespace Sim.Core.People
             x.Schooling = Money.MulRate(income, p.EducationShare);
             long rest = income - x.Food - x.Rent - x.Clothing - x.HealthCare - x.Schooling - Business.BazaarRules.GoodsBudget(sim, income); // household goods (spec 043 §3.8)
             if (rest < 0) rest = 0;
+            rest = Town.BillRules.SetAside(sim, x, rest); // the town's electricity and water, after food and rent (spec 045 §3.3)
             x.Leisure = Money.MulRate(rest, p.LeisureOfRest);
             if (SavesLeisure(sim, x)) x.Leisure /= 2; // a frugal member (spec 015 §3.6): half the leisure saved
             x.Saved = rest - x.Leisure;
@@ -232,6 +233,7 @@ namespace Sim.Core.People
             if (s == null) return;
             PopulationDefs p = sim.Config.Game.Population;
             foreach (Household x in s.Households) HouseRules.CollectRent(sim, x); // first, for the season that ended (§3.12)
+            Town.BillRules.Collect(sim); // then the town's bills, set aside when the season began (spec 045)
             Town.CohortRules.EnsureJoined(sim); // a Township reached before the old village could join (an older save)
             Town.LandValueRules.Read(sim); // spec 024 §3.9: land value is read once, before this season's leases renew
             Town.ShopHouseRules.Close(sim); // your let shops with the homes' rents (spec 037 §3.8): at this season's place

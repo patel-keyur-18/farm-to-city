@@ -127,13 +127,13 @@ namespace Sim.Core.Town
         {
             if (x == null || !InPost(sim)) return Fixed.Zero;
             Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
-            return b != null && !Covered(sim, b.TileId) ? Fixed.Zero : Condition(sim) * Scale(sim);
+            return b != null && !Covered(sim, b.TileId) ? Fixed.Zero : Condition(sim) * Scale(sim) * RepairRules.Strength(sim, RepairRules.Clinic);
         }
 
         /// <summary>The effect for the founder, hands and workers (the farm and the village lie inside the reach): <c>condition × scale</c>.</summary>
         public static Fixed EffectTown(Simulation sim)
         {
-            return InPost(sim) ? Condition(sim) * Scale(sim) : Fixed.Zero;
+            return InPost(sim) ? Condition(sim) * Scale(sim) * RepairRules.Strength(sim, RepairRules.Clinic) : Fixed.Zero;
         }
 
         /// <summary>The chance of a sick day with the clinic's cut: <c>chance × (1 − sickCut × e)</c>.</summary>

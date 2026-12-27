@@ -160,6 +160,9 @@ namespace Sim.Core.Finance
         GrantTied = 4620,
         PitchRents = 4630,
         HouseTaxIncome = 4640,
+        /// <summary>The families' electricity and water bills (spec 045, save schema 41).</summary>
+        ElectricityBills = 4641,
+        WaterBills = 4642,
         BusinessTaxIncome = 4650,
         /// <summary>The town's market fees on shop sales (spec 040 §3.6).</summary>
         MarketFeeIncome = 4655,
@@ -194,6 +197,9 @@ namespace Sim.Core.Finance
 
         /// <summary>A festival the town paid for (spec 026 §3.1, schema 22): spent at once to suppliers outside the town, outside any department's budget.</summary>
         Festivals = 5980,
+
+        /// <summary>The town buildings' big repairs (spec 046, save schema 41): each comes once in years, outside any department's budget.</summary>
+        BigRepairs = 5982,
     }
 
     public enum AccountGroup
@@ -235,6 +241,7 @@ namespace Sim.Core.Finance
             Account.TownBondsHeld, Account.InterestOnTownBonds, // spec 040 §3.7 (save schema 35)
             Account.Compliance, // spec 042 §3.4 (save schema 36)
             Account.SortedWaste, // spec 042 §3.5 (save schema 40)
+            Account.ElectricityBills, Account.WaterBills, Account.BigRepairs, // specs 045, 046 (save schema 41)
         };
 
         /// <summary>
@@ -270,6 +277,7 @@ namespace Sim.Core.Finance
                 case Account.TerminalFees: case Account.TownBondsHeld: case Account.InterestOnTownBonds: return 35;
                 case Account.Compliance: return 36;
                 case Account.SortedWaste: return 40;
+                case Account.ElectricityBills: case Account.WaterBills: case Account.BigRepairs: return 41;
                 default: return 0;
             }
         }

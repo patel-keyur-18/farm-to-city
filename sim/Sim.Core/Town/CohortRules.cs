@@ -108,6 +108,7 @@ namespace Sim.Core.Town
             s.TaxThis = paid;
             s.Savings += b.Saved * s.Households - fromSavings;
             if (paid > 0) TreasuryRules.ReceiveTax(sim, TaxKind.House, "cohort", paid);
+            BillRules.CollectVillage(sim, System.Math.Max(0, leisure - paid)); // spec 045: its electricity, and water once a plant works
         }
 
         /// <summary>The four layers (spec 014 §3.8) from the town's real coverage; the same weights and gates as a household's.</summary>

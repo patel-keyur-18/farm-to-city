@@ -283,6 +283,10 @@ namespace Sim.Core.People
         public long HealthCare { get; internal set; }
         public long Schooling { get; internal set; }
         public long Leisure { get; internal set; }
+
+        /// <summary>Set aside for the town's electricity and water at the close (spec 045, save schema 41).</summary>
+        public long PowerBill { get; internal set; }
+        public long WaterBill { get; internal set; }
         public long Saved { get; internal set; }
 
         /// <summary>The outside pay the budget expects this season, and what outside work and day labour have paid so far (§3.6).</summary>
@@ -374,6 +378,7 @@ namespace Sim.Core.People
                 h.WriteLong(RentCut);
             }
             if (h.Hashing ? WantsFurniture : !(h is SaveWriter f40 && f40.Schema < SaveCodec.OperatorSchema)) h.WriteBool(WantsFurniture); // schema 40; hashed while it waits
+            if (h.Hashing ? PowerBill != 0 || WaterBill != 0 : !(h is SaveWriter b41 && b41.Schema < Town.RepairState.Schema)) { h.WriteLong(PowerBill); h.WriteLong(WaterBill); } // schema 41; hashed once billed
         }
 
         internal static Household ReadFrom(SaveReader r)
@@ -422,6 +427,7 @@ namespace Sim.Core.People
                 x.RentCut = r.ReadLong();
             }
             if (r.Schema >= SaveCodec.OperatorSchema) x.WantsFurniture = r.ReadBool();
+            if (r.Schema >= Town.RepairState.Schema) { x.PowerBill = r.ReadLong(); x.WaterBill = r.ReadLong(); }
             return x;
         }
     }

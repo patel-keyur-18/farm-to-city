@@ -99,7 +99,7 @@ namespace Sim.View.Views
             { "feedStock", FeedStock }, { "animalWork", AnimalWork }, { "milkRound", MilkRound }, { ShopHouseRows.RentWhy, ShopHouseRows.Why }, { ShopHouseRows.LetWhy, ShopHouseRows.Choice }, { "fodderCut", FodderCut },
             // Your people (spec 014 §7).
             { "townHappiness", TownHappiness }, { "employment", Employment }, { "household.income", HouseholdIncome }, { "household.budget", HouseholdBudget },
-            { "household.savings", HouseholdSavings }, { "household.rent", HouseholdRent }, { "household.lease", HouseholdRent }, { "household.happiness", HouseholdHappiness }, { "household.home", HouseholdHome },
+            { "household.savings", HouseholdSavings }, { "household.rent", HouseholdRent }, { "household.lease", HouseholdRent }, { BillViews.PowerWhy, HouseholdPower }, { BillViews.WaterWhy, HouseholdWater }, { BillViews.TownPowerWhy, TownPower }, { BillViews.TownWaterWhy, TownWater }, { RepairViews.Why, RepairWhy }, { "household.happiness", HouseholdHappiness }, { "household.home", HouseholdHome },
             { "citizen.age", CitizenAge }, { "citizen.health", CitizenHealth }, { "citizen.job", CitizenWork }, { "hand.home", HandHome },
             // Businesses (spec 016 §7).
             { MillSheets.Why, MillSheets.WhyOf }, { PlantSheets.Why, PlantSheets.WhyOf }, { FirmSheets.Why, FirmSheets.WhyOf }, { TruckSheets.Why, TruckSheets.WhyOf }, { BusSheets.Why, BusSheets.WhyOf }, { DebtSheet.Why, DebtSheet.WhyOf }, { TruckSheets.Haul, TruckSheets.WhyHaul }, { BuildToSellSheets.Why, BuildToSellSheets.WhyOf }, { "planCrew", (c, i) => PlanLine(c, i, "crew") }, { "businessArea", BusinessArea }, { "businessFee", BusinessFee }, { "businessTrader", BusinessTrader }, { "businessWage", BusinessWage },

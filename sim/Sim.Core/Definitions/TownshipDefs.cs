@@ -366,6 +366,10 @@ namespace Sim.Core.Definitions
         public Fixed RecyclingBelonging { get; internal set; }
         public long RecyclingIncome { get; internal set; }
 
+        /// <summary>A family's electricity and water bill a season at full strength (spec 045).</summary>
+        public long ElectricityBill { get; internal set; }
+        public long WaterBill { get; internal set; }
+
         /// <summary>Under this condition of the Utilities department a utility covers nobody.</summary>
         public Fixed MinCondition { get; internal set; }
 

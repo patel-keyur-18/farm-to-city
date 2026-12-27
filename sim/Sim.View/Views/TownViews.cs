@@ -444,6 +444,7 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("household.budget"), s.Get("household.budgetValue", "pct", ctx.Fmt.Percent(Share(x.Food, x.Income))), "household.budget", x.Id) { Pie = Pie(ctx, x) });
             vm.Lines.Add(new LineVm(s.Get("household.savings"), ctx.Fmt.Coins(x.Savings), "household.savings", x.Id));
             vm.Lines.Add(new LineVm(s.Get("household.rent"), RentText(ctx, x), "household.rent", x.Id));
+            BillViews.Family(ctx, x, vm.Lines); // spec 045 §7
             if (!answerFirst) LeaseViews.SheetRows(ctx, x, vm.Lines); // the lease: when it ends and, in its last season, your answer (US-240)
 
             vm.Lines.Add(LineVm.Header(s.Get("household.needs")));
@@ -468,7 +469,7 @@ namespace Sim.View.Views
         internal static List<PieSliceVm> Pie(ViewContext ctx, Household x)
         {
             var slices = new List<PieSliceVm>();
-            long total = x.Food + x.Rent + x.Clothing + x.HealthCare + x.Schooling + x.Leisure + x.Saved;
+            long total = x.Food + x.Rent + x.Clothing + x.HealthCare + x.Schooling + x.PowerBill + x.WaterBill + x.Leisure + x.Saved;
             // Household goods (spec 043 §3.8): what the split set aside for them, never more than the income has left.
             long goods = System.Math.Max(0, System.Math.Min(Sim.Core.Business.BazaarRules.GoodsBudget(ctx.Sim, x.Income), x.Income - total));
             total += goods;
@@ -483,6 +484,7 @@ namespace Sim.View.Views
             Add("health", x.HealthCare);
             Add("schooling", x.Schooling);
             Add("household", goods);
+            Add("bills", x.PowerBill + x.WaterBill);
             Add("leisure", x.Leisure);
             Add("saved", x.Saved);
             return slices;

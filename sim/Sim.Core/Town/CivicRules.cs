@@ -98,11 +98,14 @@ namespace Sim.Core.Town
             if (!Staffed(sim, i) || x == null) return Fixed.Zero;
             Land.Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
             if (b != null && !Covered(sim, i, b.TileId)) return Fixed.Zero;
-            return Condition(sim) * Scale(sim, i);
+            return Condition(sim) * Scale(sim, i) * Worn(sim, i);
         }
 
+        /// <summary>What the building gives for its wear (spec 046 §3.4).</summary>
+        public static Fixed Worn(Simulation sim, int i) { return RepairRules.Strength(sim, RepairRules.OfCivic(i)); }
+
         /// <summary>The effect for the old village and the founder's side of town (the centre lies inside every reach).</summary>
-        public static Fixed EffectTown(Simulation sim, int i) { return Staffed(sim, i) ? Condition(sim) * Scale(sim, i) : Fixed.Zero; }
+        public static Fixed EffectTown(Simulation sim, int i) { return Staffed(sim, i) ? Condition(sim) * Scale(sim, i) * Worn(sim, i) : Fixed.Zero; }
 
         private static Fixed Cap(Fixed v) { return v > Fixed.One ? Fixed.One : v; }
 

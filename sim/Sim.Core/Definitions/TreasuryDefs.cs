@@ -289,6 +289,19 @@ namespace Sim.Core.Definitions
         public Fixed[] Burden { get; internal set; }
     }
 
+    /// <summary>Big repairs of the town's buildings (spec 046, <c>treasury.json</c> <c>repairs</c>).</summary>
+    public sealed class RepairsDef
+    {
+        /// <summary>Seasons between two big repairs, the share of the building's price one costs, and the hours it takes.</summary>
+        public int Seasons { get; internal set; }
+        public Fixed Share { get; internal set; }
+        public int Hours { get; internal set; }
+
+        /// <summary>What a building gives once a due repair went unpaid at one close, and at two or more.</summary>
+        public Fixed Worn { get; internal set; }
+        public Fixed WornOut { get; internal set; }
+    }
+
     public sealed class TreasuryDef
     {
         /// <summary>Index of the era it opens in (the Township).</summary>
@@ -316,6 +329,9 @@ namespace Sim.Core.Definitions
 
         /// <summary>The town's borrowing (spec 040), or null without it.</summary>
         public BorrowingDef Borrowing { get; internal set; }
+
+        /// <summary>The town buildings' big repairs (spec 046), or null without them.</summary>
+        public RepairsDef Repairs { get; internal set; }
 
         public TreasuryDef(int era, long startUpGrant, long grantUntied, long grantTied, long clerkWage, long doctorAllowance, IReadOnlyList<DepartmentDef> departments,
             IReadOnlyList<LineDef> lines, IReadOnlyList<TownWorkDef> works, Fixed conditionStep, Fixed officeBase, Fixed officeWeight, Fixed healthLeaveBelow,

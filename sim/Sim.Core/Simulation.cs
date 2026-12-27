@@ -377,6 +377,7 @@ namespace Sim.Core
             Emit(new AwayAdvanceCompleted(State.Clock.SimTime, from, State.Clock.SimTime, requested, applied, capped));
             _awayReport.Clear();
             for (int i = firstEvent; i < _events.Count; i++) _awayReport.Add(_events[i]);
+            Town.RepairRules.OnReturn(this); // a town building's, the same way (spec 046 §3.4)
             Town.RoadWayRules.OnReturn(this); // a step held while you were away lands now (spec 039 G7)
             Town.ConflictRules.Hourly(this); // the one scandal roll owed since the last close, now you are here (spec 041 §3.9)
             Town.EventRules.OnReturn(this); // today's roll, for a player who is now here (after the away report: its cards are new, not something that happened while away)

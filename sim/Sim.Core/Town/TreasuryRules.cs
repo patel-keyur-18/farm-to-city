@@ -427,7 +427,7 @@ namespace Sim.Core.Town
             var f = new CloseForecast { Needs = new long[TreasuryState.Departments], Paid = new long[TreasuryState.Departments] };
             GrantsNow(sim, out long untied, out long tied, out _);
             f.Cash = s.Cash;
-            f.Income = GrantsToCome(sim, untied + tied) + TaxRules.Certain(sim); // spec 021 §3.11: the grants and the tax bills certain by the close
+            f.Income = GrantsToCome(sim, untied + tied) + TaxRules.Certain(sim) + BillRules.Expected(sim).Total; // spec 021 §3.11: the grants, the tax bills and the families' bills certain by the close
             long debts = TownDebtRules.On(sim) ? TownDebtRules.DebtCost(sim) : 0; // paid before the departments (spec 040 §3.4)
             f.Due += debts;
             long remaining = Math.Max(0, f.Cash + f.Income - debts);
@@ -469,10 +469,13 @@ namespace Sim.Core.Town
             /// <summary>The pitch rents already paid this season: they are in the town's cash.</summary>
             public long Rents { get; internal set; }
             public long Waste { get; internal set; }
+
+            /// <summary>The families' electricity and water bills (spec 045).</summary>
+            public BillRules.Bills Bills { get; internal set; }
             public long House { get { return HouseYou + HouseVillage; } }
             public long Business { get { return BusinessYou + BusinessShops; } }
             public long Market { get { return MarketYou + MarketShops; } }
-            public long Total { get { return Untied + Tied + Held - AdvanceTaken + House + Business + Market + Highway + Rents + Waste; } }
+            public long Total { get { return Untied + Tied + Held - AdvanceTaken + House + Business + Market + Highway + Rents + Waste + Bills.Total; } }
         }
 
         /// <summary>
@@ -503,6 +506,7 @@ namespace Sim.Core.Town
             r.MarketShops = feeShops;
             r.Highway = HighwayRules.IsBuilt(sim) ? HighwayRules.Fee(sim) : 0;
             r.Waste = UtilityRules.SortedWaste(sim);
+            r.Bills = BillRules.Expected(sim);
             return r;
         }
 
@@ -634,6 +638,8 @@ namespace Sim.Core.Town
             UtilityRules.NotePaid(sim, paid); // spec 025 §3.1: the collector's wage
             RoadWayRules.AtClose(sim, amounts, paid); // spec 039 §3.2: a road whose upkeep or renewal went unpaid wears a step; a paid renewal resurfaces it
 
+            RepairRules.AtClose(sim, closing); // spec 046 §3.3: the big repairs, from what the departments left
+
             // The policies move on: paid ones start or go on, unpaid ones pause, repealed ones end (spec 022 §3.6); an ended one leaves its budget.
             var fullyPaid = new bool[PolicyState.Count];
             for (int i = 0; i < n; i++) if (d.Lines[i].Policy >= 0) fullyPaid[d.Lines[i].Policy] = LineActive(sim, d.Lines[i]) && paid[i] >= amounts[i];
@@ -755,7 +761,7 @@ namespace Sim.Core.Town
 
         public void OnPass(Simulation sim, ItemClass pass)
         {
-            if (pass == ItemClass.Hourly) { TreasuryRules.Hourly(sim); ConstructionRules.Hourly(sim); ElectionRules.Hourly(sim); PetitionRules.Hourly(sim); ConflictRules.Hourly(sim); TownGateRules.Hourly(sim); }
+            if (pass == ItemClass.Hourly) { TreasuryRules.Hourly(sim); RepairRules.Hourly(sim); ConstructionRules.Hourly(sim); ElectionRules.Hourly(sim); PetitionRules.Hourly(sim); ConflictRules.Hourly(sim); TownGateRules.Hourly(sim); }
             if (pass != ItemClass.Seasonal) return;
             TreasuryRules.Close(sim);
             ClinicRules.Close(sim); // spec 023 §3.10: after the treasury's close, the doctor's leaving and return

@@ -548,6 +548,12 @@ namespace Sim.Core.Commands
 
         /// <summary>Recycling sorts what the collection post brings in (ADR 0304): the post first.</summary>
         NoCollection,
+
+        /// <summary>The building's big repair isn't due yet, nor the season after this one (spec 046 §3.5).</summary>
+        RepairNotDue,
+
+        /// <summary>The building's repair is under way (spec 046 §3.5).</summary>
+        RepairUnderWay,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

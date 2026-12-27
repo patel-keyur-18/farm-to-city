@@ -92,6 +92,7 @@ namespace Sim.Core.Saves
             HireGeneralManager, DismissGeneralManager, JoinHolding, LeaveHolding, SetHoldingTarget, // spec 043 §3.6 (save schema 39)
             SponsorStudent, DeclineScholarship, StopScholarship, AnswerScholarPost, // spec 043 §3.7 (save schema 39)
             SetMachineOperator, ClearMachineOperator, // spec 044 (save schema 40)
+            RepairBuilding, // spec 046 (save schema 41)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -238,6 +239,7 @@ namespace Sim.Core.Saves
                 case UpgradeHouse c: At(c, Tag.UpgradeHouse); w.WriteLong(c.BuildingId); if (w.Schema >= 30) w.WriteInt((int)c.Layout); break;
                 case PaveRoad c when c.Tender != 0: At(c, Tag.PaveRoadTender); w.WriteInt(c.Road); w.WriteBool(c.Full); w.WriteLong(c.Gift); w.WriteInt(c.Tender); break;
                 case PaveRoad c: At(c, Tag.PaveRoad); w.WriteInt(c.Road); w.WriteBool(c.Full); w.WriteLong(c.Gift); break;
+                case RepairBuilding c: At(c, Tag.RepairBuilding); w.WriteInt(c.Building); w.WriteBool(c.Gift); break;
                 case RepairRoad c: At(c, Tag.RepairRoad); w.WriteInt(c.Road); w.WriteLong(c.Gift); break;
                 case SetHouseLayout c: At(c, Tag.SetHouseLayout); w.WriteLong(c.BuildingId); w.WriteInt((int)c.Layout); break;
                 case RentColdStore c: At(c, Tag.RentColdStore); w.WriteInt(c.Tonnes); break;
@@ -525,6 +527,7 @@ namespace Sim.Core.Saves
                 }
                 case Tag.PaveRoadTender: return new PaveRoad(at, r.ReadInt(), r.ReadBool(), r.ReadLong(), r.ReadInt());
                 case Tag.PaveRoad: return new PaveRoad(at, r.ReadInt(), r.ReadBool(), r.ReadLong());
+                case Tag.RepairBuilding: return new RepairBuilding(at, r.ReadInt(), r.ReadBool());
                 case Tag.RepairRoad: return new RepairRoad(at, r.ReadInt(), r.ReadLong());
                 case Tag.SetHouseLayout: return new SetHouseLayout(at, r.ReadLong(), (Land.HouseLayout)r.ReadInt());
                 case Tag.BuildPuccaHouse:
