@@ -1,6 +1,6 @@
 # 048. Names
 
-- Status: In review (written 2026-12-27; the open rules of §10 are closed with the owner one per message)
+- Status: In review (written 2026-12-27; N1 closed with the owner the same day; waits for the owner's approval)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Citizens and workforce (identity), Player journey (the founder)
@@ -22,6 +22,7 @@ Everyone in the town has a name of their own, and a family you come to know by i
 - How a family name passes on (§3.3).
 - Where the full name and where the first name shows (§3.4).
 - People in towns that already exist (§3.5).
+- The founder's own family name, chosen by the player (§3.7).
 
 **Out:**
 - Any effect on the game: a family name never touches a job, skill, wage, trait, price, vote or story (§3.6).
@@ -87,12 +88,24 @@ Real names, in seven groups of naming custom, so that a family's names belong to
 - Everyone keeps their first name and gets a family name when the town is first opened: households in the order they came, related households sharing one (a son's his father's).
 - The group is chosen among those the family's first names fit.
 - If two people would share a full name, the later family takes the next family name.
-- The names the player chose (the founder, his wife, their children) stay as they are.
+- The first names the player chose (the founder, his wife, their children) stay as they are; their family name is §3.7's.
 
 ### 3.6 Fair and careful
 
 - In India a family name can be read as a caste. The list leaves out names that are a caste's or a trade's title; the game never links a family name to work, money, character, place or a vote, and no text remarks on one.
 - A test holds that: no rule reads the family name or the group.
+
+### 3.7 The founder's family name (N1)
+
+| Rule | Behaviour |
+| --- | --- |
+| A new town | A third box, *Family name*, on the card that names the founder and the town (spec 034), with a suggestion and a dice; it may be left empty |
+| A town that exists | The first time it is opened with this rule, a card with that one box; free. If the founder's name already has two words ("Keyur Patel"), the last one is offered as his family name and the first stays |
+| Left empty | *Your family* keeps a row to add it, free, at any time |
+| Valid | As the founder's name (2 to 16 Latin letters, tidied, spec 034) |
+| Who carries it | The founder, his wife, their children, a son's bride and grandchildren. A daughter who marries away takes her husband's |
+| Yours alone | No other family is given it. On the first card, a townsman's family that had just been given the same name gets another before anyone sees it. Added or changed later, a family that already has it keeps it |
+| Changing it | Within the founder's one paid rename (5,000, spec 034): one payment changes his first name, his family name or both, then both are set for good. Adding an empty one never uses it up |
 
 ## 4. Data
 
@@ -104,19 +117,27 @@ Real names, in seven groups of naming custom, so that a family's names belong to
 | `people.json` | `namesKeptApart` | pairs of ids | the annex |
 | `strings/en.json` | `name.*`, `family.*` | text | 710 new lines |
 
-**State** (save schema 42, with spec 047): a family name on each citizen, hand, labourer and applicant, by its id. Hashed once set. The first names already are saved by id, so a longer list changes no saved town.
+**State** (save schema 42, with spec 047): a family name on each citizen, hand, labourer and applicant, by its id, and the founder's as the text the player typed. Hashed once set. The first names already are saved by id, so a longer list changes no saved town.
 
 ## 5. Commands and events
 
-None new. (If N1 below is A: `NameTown` gains the founder's family name, and `Rename` may change it within the founder's one paid rename.)
+| Command | Change | Rejected when |
+| --- | --- | --- |
+| `NameTown` | gains the founder's family name (may be empty) | not valid (§3.7) |
+| `SetFamilyName` | new: a founder without one adds it, free | he has one; not valid |
+| `Rename` (the founder) | takes a first name, a family name or both, for one price | already used; too little money; not valid |
+
+No new events.
 
 ## 6. Decision card
 
-The player decides nothing here, except their own family name (N1).
+| Decision | Immediate cost | Delayed effect | Side effects | Reversibility |
+| --- | --- | --- | --- | --- |
+| Choose your family name | free | your wife, children, brides and grandchildren carry it | none | changed once, 5,000 |
 
 ## 7. UI
 
-Preview 74, before any UI code: a person's card, the hiring board, the People page, a letter and a phone note with full names, at 100% and 125% text.
+Preview 74, before any UI code: the naming card with its third box, the one-box card of a town that exists, a person's card, the hiring board, the People page, a letter and a phone note with full names, at 100% and 125% text.
 
 ```
 Hiring board                              A house of flats
@@ -138,16 +159,17 @@ Hiring board                              A house of flats
 | AC-7 | A schema 41 town: first names kept, family names given, chosen names untouched, none twice | `MigrationTests.Names42` |
 | AC-8 | No rule outside naming reads the family name or its group | `NameTests.NothingReadsIt` |
 | AC-9 | Every screen of §3.4 shows the right form; nothing is cut off at 125% | `SheetLayoutCheck`, the story's Editor check by scripted touch |
+| AC-10 | The founder's family name: set at the start, at the first opening of an older town, or later; carried as §3.7 says; no other new family gets it; one paid rename covers both names | `NameTests.Founder`, `MigrationTests.Names42` |
 
 ## 9. Balancing hooks
 
 None: money, people and pace are the same with any names (the golden replays that hold no family name stay the same to the coin). No balance run for this spec alone.
 
-## 10. Open questions for the owner
+## 10. Questions closed with the owner
 
-| # | Question | Recommendation |
+| # | Question | Decision |
 | --- | --- | --- |
-| N1 | Does the founder have a family name too? | Yes: chosen once, free, then his wife and children carry it |
+| N1 | Does the founder have a family name too? | **Closed (the owner, 2026-12-27): A.** Yes, one the player chooses, free (§3.7) |
 
 ## 11. Cut first
 
