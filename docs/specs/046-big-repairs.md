@@ -1,6 +1,6 @@
 # 046. Big repairs for the town's buildings
 
-- Status: In review (R1 to R3 closed with the owner, one per message, 2026-12-27; the whole spec waits for approval, no code before it)
+- Status: Approved (owner, 2026-12-27; R1 to R3 closed one per message, ADR 0338). Screens wait for Preview 70
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Public money (the treasury), Buildings (condition)

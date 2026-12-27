@@ -1760,12 +1760,13 @@ Asked for by the owner on 2026-12-27. Branch `fix/town-buildings-cover-map`, fro
 - [x] A petition ends when its work is done, and warns before it lapses (ADR 0336, the owner's request).
 - [x] The Editor check and the pull request. No balance run by hand (the owner): the weekly run on `main` checks it.
 
-## Ad hoc before Sprint 52 · Water and electricity bills (no sprint number)
+## Ad hoc before Sprint 52 · Water and electricity bills, big repairs (no sprint number)
 
-Asked for by the owner on 2026-12-27. Branch `spec/045-utility-bills`. US-341, 5 points.
+Asked for by the owner on 2026-12-27. Branch `spec/045-utility-bills`. US-341 and US-342, 5 points each.
 
 - [x] Spec 045 written and approved (ADR 0337).
-- [ ] Preview 69, then the code, the Editor check, `balance.yml` at 200 seeds and the pull request.
+- [x] Preview 69 approved. Spec 046, big repairs, written and approved (ADR 0338).
+- [ ] Preview 70, then the code of both, the Editor check, `balance.yml` at 200 seeds and the pull request.
 
 ## Sprint 52 · Phase 4 · Town & City (4B: picture compression, then the plan)
 
