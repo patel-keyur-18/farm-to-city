@@ -449,6 +449,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0334 | The community hall, playground, water tower and drains each cover the whole map, so one building answers for every family (drains reached 24 of 182 home acres); no second plots (amends 0312, specs 023, 025, 026) |
 | 0335 | The community hall serves 600 people (was 250) and the playground 150 children (was 60), at the same price: they alone had no next step as the town grew; a City needs bigger ones (4B) |
 | 0336 | A petition ends the hour its work is done (a promise kept early counts at once; rents and work wait for the close); warnings two days and one day before a promise breaks or a petition lapses; how it ended in a message, the bell, the away card and a phone note |
+| 0337 | Spec 045: families pay the town a water and an electricity bill (100 coins each a season, set by the game) from what is left after food and rent, never the player; the tower bills only the homes it supplies, the treatment plant every home; one that can't pay is let off with no debt; a hand's family in a free house pays its own |
 
 ## Current status
 

@@ -1,6 +1,6 @@
 # 045. Water and electricity bills
 
-- Status: In review (G1 to G4 closed; G5 open, one at a time with the owner; no code before approval)
+- Status: Approved (owner, 2026-12-27; G1 to G5 closed one per message, ADR 0337). Screens wait for Preview 69
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Public money (the treasury), Citizens (household budgets)
@@ -113,13 +113,14 @@ No command: the town bills by itself (G2).
 Previewed to the owner as an exact page before any UI code (Preview 69). Rows on existing pages, no new page:
 
 ```
-Family card, "What they spend"         Town treasury, "Money in"
-  Rent                  7,200            House tax            20,484
-  Electricity             175            Electricity bills    16,900
-  Water                   175            Water bills           2,300
+Family page, "This season's money"     Town treasury, "Money in"
+  Rent          5,865 a season · paid    Business tax         36,865
+  Electricity   175 coins a season       Electricity bills    17,881
+  Water         Free: the pond is near   Water bills           2,279
 
-The water tower's page
-  Homes that pay for its water   14 homes · 175 coins a season each
+The grid's, generator's, tower's and plant's pages
+  The town pays a season    2,630 coins
+  Families pay a season    17,881 coins (175 coins each)
 ```
 
 *Why?*: a family's bill (the price, today's prices, the strength, what they could afford), and the town's bills (families × price, less those let off).
@@ -157,7 +158,7 @@ One run of `balance.yml` at 200 seeds on the branch (ADR 0333: a rule and number
 | G2 | Who sets the price: the game, or you? | **Closed (owner, 2026-12-27): the game,** one fair price from content. Nothing to set |
 | G3 | What happens when a family can't pay? | **Closed (owner, 2026-12-27): it is let off,** with no debt and no cut-off |
 | G4 | Are 100 and 100 the right starting prices? | **Closed (owner, 2026-12-27): yes,** 100 coins a season for each. The balance run may ask for a change, which comes to the owner first |
-| G5 | Does a hand's family living free in your house pay its own bills? | Yes: your cash is never used |
+| G5 | Does a hand's family living free in your house pay its own bills? | **Closed (owner, 2026-12-27): yes,** whoever lives in the home pays its bills; your cash is never used |
 
 ## 11. Cut first
 
