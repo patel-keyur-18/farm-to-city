@@ -1788,10 +1788,10 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-340 | Every picture compressed on the phone | [F21.4](features/F21.4-graphics-redesign.md) | 3 | Must | In progress |
+| US-340 | Every picture compressed on the phone | [F21.4](features/F21.4-graphics-redesign.md) | 3 | Must | Built and read on the phone (ADR 0340); open: whether the Release build is replaced |
 
 **Order of work**
 
-- [ ] 1. US-340, first and alone: no new picture is added before it is done and read on the phone (ADR 0319)
-- [ ] 2. The memory reading sets 4B's art budget (it replaces ADR 0230's)
+- [x] 1. US-340, first and alone: no new picture is added before it is done and read on the phone (ADR 0319)
+- [x] 2. The memory reading sets 4B's art budget: 240 computed MB (ADR 0340, the owner's pick; it replaces ADR 0230's)
 - [ ] 3. Phase 4B's plan check with the owner, gaps one per message: the City's stories, sprints, first specs and the day the City is aimed at (ADR 0226 §1, 0269); recorded as an ADR

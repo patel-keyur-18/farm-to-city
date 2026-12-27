@@ -1,7 +1,7 @@
 # 0319. The Phase 4A Development build read; device testing closed, new art held
 
 - **Date:** 2026-12-25
-- **Status:** Accepted (the owner's report, 2026-12-25)
+- **Status:** Accepted (the owner's report, 2026-12-25). §3 lifted by ADR 0340 (mended and read: 1,307 MB left)
 - **Related:** ADR 0094 (frame time), 0198 (the levers), 0226 §8 (the release rule), 0230 (the art budget and its guard), 0314 (Sprint 51)
 
 ## Context

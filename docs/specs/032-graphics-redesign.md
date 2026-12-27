@@ -253,7 +253,7 @@ None: no rule or number of the game changes.
 
 - **ASTC 4×4 on fine detail** (wheat awns, saree borders): looked at on the phone at the device check; ASTC 5×5 or 6×6 for the ground if memory needs it.
 - **Spec 033 (the UI restyle):** written and approved in Sprint 32 (ADR 0194).
-- **Sprite memory measured above the computed figure (open, ADR 0198; the cause found 2026-12-25, ADR 0319: most pictures are not ASTC in the build, because Unity skips it for a mipmapped picture whose sides are not powers of two; mended by US-340 in Sprint 52):** on the phone the game's own count reads 427 MB for all 581 pictures, against 262 MB computed from `sprites.json` (every import is ASTC 4×4); the graphics driver rose 554 MB with all loaded. The phone held it at 60 fps with no warning. Left open on the owner's word (2026-12-03): read Xcode's memory gauge and act only if the phone shows memory trouble.
+- ~~Sprite memory measured above the computed figure~~ **(closed 2026-12-27, ADR 0340):** most pictures were not ASTC in the build (ADR 0319). Since US-340 every one is, and the iPhone 13 has 1,307 MB to spare with all 706 loaded (56 MB before).
 
 ## 11. Cut first
 
