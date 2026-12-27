@@ -1820,7 +1820,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
 | US-343 | Every person real, at speed | [F17.1](features/F17.1-cohort-simulation.md) | 5 | Must | Done (approved 2026-12-27, ADR 0343) |
-| US-344 | Families and building materials grow with the town | [F11.3](features/F11.3-population-flows-and-family-trees.md) | 5 | Must | Built, in review |
+| US-344 | Families and building materials grow with the town | [F11.3](features/F11.3-population-flows-and-family-trees.md) | 5 | Must | Done (approved) |
 | US-347 | Names: more first names, and family names | [F11.1](features/F11.1-citizens-and-life-clock.md) | 5 | Must | To do |
 
 **Order of work**

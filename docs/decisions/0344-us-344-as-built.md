@@ -1,7 +1,7 @@
 # 0344. US-344 as built: families and building materials grow with the town
 
 - **Date:** 2026-12-27
-- **Status:** Accepted (the owner approved Preview 73; the story waits for the owner's review)
+- **Status:** Accepted (the owner approved Preview 73 and the story, 2026-12-27)
 - **Related:** ADR 0341 §2 and 0342 (growth, the City's size), 0122 and 0128 (builders), 0129 (materials), 0131 and 0235 (pucca), 0145 (pull); spec 047 §3.1 and §3.2
 
 ## Context
