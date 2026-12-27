@@ -53,7 +53,7 @@
 | S50 | 24 Feb – 2 Mar 2027 | 4A | The 4A exploit checks and balance (US-331); the Town playtest town and the Release build (US-332); the Coulds (cut, ADR 0308): tractor hire and own cold store (US-333), sharecropping and breed improvement (US-334), pensions and strikes (US-335). | 8 | — | Yes: Release (the playtest) |
 | S51 | from 2026-12-25 | 4A | Every Phase 4 checklist row in the Editor, fixes, then the Development and Release builds (ADR 0314). The 4-week Town playtest (US-336, US-337) runs beside 4B with no sprint number. | — | — | Yes: Development, then Release |
 | S52 | from 2026-12-27 | 4B | Every picture compressed on the phone (US-340); Phase 4B's plan check (ADR 0341). | 3 | 047, 048 | Yes: Development, then Release |
-| S53 | after S52 | 4B | 5,000 people at speed (US-343); families and materials grow with the town (US-344); names (US-347). | 15 | 049 | No |
+| S53 | after S52 | 4B | Every person real, at speed (US-343); families and materials grow with the town (US-344); names (US-347). | 15 | 049 | No |
 | S54 | after S53 | 4B | Two more floors on the flats (US-345); public buildings enlarged (US-346); the solar park (US-350). | 21 | 050, 051 | Yes |
 | S55 | after S54 | 4B | The college (US-348); the hospital (US-349); your children at college (US-351, Should); the City unlock (US-338). | 21 | 052 | No |
 | S56 | after S55 | 4B | Cotton (US-352); the textile mill (US-353); the mall (US-354). | 19 | 053 | Yes |
@@ -1810,7 +1810,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 - **Status:** In progress (started 2026-12-27)
 - **Branch:** `sprint/53-real-people-growth-names`, from `main` after PR #73 (`aed75fce`)
-- **Goal:** A town of 5,000 real people runs at speed, a Town keeps growing by itself, and everyone has a name of their own.
+- **Goal:** A City of about 2,500 real people runs at speed (ADR 0342; tested at 5,000), a Town keeps growing by itself, and everyone has a name of their own.
 - **Points:** 15
 - **Specs:** 047 and 048 (approved). **For the owner to review this sprint:** 049 The City's gate (the college, the hospital, the solar park, your children at college, the City unlock)
 - **Device build:** No (Sprint 54)
@@ -1819,7 +1819,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-343 | 5,000 people, each one real, at speed | [F17.1](features/F17.1-cohort-simulation.md) | 5 | Must | In progress |
+| US-343 | Every person real, at speed | [F17.1](features/F17.1-cohort-simulation.md) | 5 | Must | In progress |
 | US-344 | Families and building materials grow with the town | [F11.3](features/F11.3-population-flows-and-family-trees.md) | 5 | Must | To do |
 | US-347 | Names: more first names, and family names | [F11.1](features/F11.1-citizens-and-life-clock.md) | 5 | Must | To do |
 

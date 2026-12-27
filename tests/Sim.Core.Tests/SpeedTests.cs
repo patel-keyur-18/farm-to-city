@@ -12,7 +12,7 @@ using Sim.Core.Time;
 namespace Sim.Core.Tests
 {
     /// <summary>
-    /// US-343 (spec 047 §3.6, ADR 0341 §3): 5,000 people, every one simulated. 72 hours away in under 2 seconds, and a town twice as big may not cost
+    /// US-343 (spec 047 §3.6): every person simulated. 72 hours away in under 2 seconds at 5,000 people, twice the largest City (ADR 0342), and a town twice as big may not cost
     /// four times as much: a walk over the whole town for each person in it is what these catch.
     /// </summary>
     [NonParallelizable]

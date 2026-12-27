@@ -63,7 +63,7 @@ Real names, in seven groups of naming custom, so that a family's names belong to
 | The dead and the gone | Their names are free at once: a grandchild may be named after a grandfather, as families do |
 | Exceptions | Names the player types (the founder, his wife, their children) are never refused for being taken |
 
-**How often a first name comes back at 5,000 people:** about 8 people for each first name, in 8 different families.
+**How often a first name comes back in the largest City (2,500 people):** about 4 people for each first name, in 4 different families.
 
 ### 3.3 Families
 
@@ -156,7 +156,7 @@ Hiring board                              A house of flats
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
 | AC-1 | The lists have 300, 300 and 150 names, no repeats, 2 to 12 letters (an apostrophe allowed), every one with its text, shares of 100 | `NamesContentTests.Lists` |
-| AC-2 | In a town of 5,000 made by the test builder no two living people share a full name except as §3.2 allows, and no first name is held by more than 15 | `NameTests.NoneTwice` |
+| AC-2 | In a town of 2,500 made by the test builder no two living people share a full name except as §3.2 allows, and no first name is held by more than 8 | `NameTests.NoneTwice` |
 | AC-3 | A household shares its family name; birth, a bride, a daughter and a son's own household follow §3.3 | `NameTests.Families` |
 | AC-4 | A family's first names come from its group's lists | `NameTests.Groups` |
 | AC-5 | No name of §3.2's *kept apart* is ever given | `NameTests.KeptApart` |
