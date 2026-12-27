@@ -13,11 +13,24 @@ Bot towns on `main`'s rules, run past the Town in a throwaway program (not in th
 | `TownBot` as it is (stops developing at the Town) | 3 | 416 to 455 | 447 to 463 | 450 to 480 | 404 to 435 |
 | With the water tower, plan widened on its own land only | 2 (seed 1 shown) | | 630 | 674 | |
 | An active mayor: tower, treatment plant, all seven lanes, plan widened over every plot it may | 2 (seed 1 shown) | 448 | 557 | 719 | 1,068 |
-| The active mayor, families 9 times as often, builders up to 4 plots a season | 2 (seed 1 shown) | 501 | 665 | 856 | 1,202 |
+| The active mayor, a family every 2 hours | 2 (seed 1 shown) | 501 | 665 | 856 | 1,202 |
 
 - **The best town grows by about 3 people a day** (2.8 from day 320 to 480). At that pace, carried forward in a straight line, 1,500 people come at about day 635 and 3,000 at about day 1,170.
-- **Two limits.** A family comes about every 18 hours whatever the town's size (`population.json` `flows.familyEveryHours`), and builders buy one plot a season (`township.json` `zoning.parcelsPerSeason`). Raising both hardly helped: with every plot by a road used up, builders only add floors, two houses a close.
-- **Land with no road.** Builders take only a plot that touches a road and has water. In the bot's town 33 or 34 of the 48 or 49 planned plots had neither or only one, so families were turned away while land stood empty. With every lane built, 126 of the map's 324 farm acres outside the inherited land and the estate touch a road: at 8 families an acre and about 4 people a family, room for about 4,000 people, with no farmland left there.
+- **What holds growth back, found by changing one number at a time** (the active mayor, seed 1; residents on day 480 unless said):
+
+  | Changed | Result |
+  | --- | --- |
+  | Nothing | 1,068 |
+  | A family every 7 h (18 today), or a road at every plot, or both | 1,081 to 1,149: about 3 homes more a season in each |
+  | Three times the district's daily building materials (2,000 bricks, 30 cement, 30 timber, 600 steel today) | 1,023 |
+  | **Both: a family every 7 h and three times the materials** | **1,500 people on day 347**, 2,144 on day 480 |
+  | The same, four builder upgrades a close and a road at every plot | 1,500 on day 330 |
+  | Both growing with the town, from the Town only (×1 at 350 people, ×2 at 700, ×3 at 1,050) | 1,008 and 1,040 (2 seeds): on day 448 no plot was left and the outer houses could not be raised to flats |
+
+- **So there are three limits, met in this order:** building materials and arriving families (either one alone changes nothing), then land: plots with a road and water, and houses that may be raised to flats (land value 1.15 or more).
+- **The ordinary bot is stopped by land first:** 33 or 34 of its 48 or 49 planned plots lack a road, water or both, while families are turned away. With every lane built, 126 of the map's 324 farm acres outside the inherited land and the estate touch a road.
+- `zoning.parcelsPerSeason` does nothing above 1 (`ZoningRules.Close` stops after one plot a season).
+- These are single towns, not a balance run; the spec that sets the numbers measures them on 200 seeds.
 - **Speed.** The simulation took about 5 ms for a game hour at 1,000 residents on the Mac (two runs at once), so about 0.4 s for 72 hours away. The phone at this size is not measured.
 
 ## Gaps
@@ -38,4 +51,4 @@ Bot towns on `main`'s rules, run past the Town in a throwaway program (not in th
 
 ## Decisions
 
-None yet.
+1. **The City's gate: 1,500 residents (the GDD said 3,000), aimed at about day 400** (gap 1, the owner, 2026-12-27; option B). A Township starts at about 80 people and a Town at 350, so about four times more each step; Township to Town takes about 135 days and Town to City about 140. The town must gain about 7 people a day after the Town, a bit over twice today's best. The college, the hospital and the power plant stay in the gate. The City grows on past 1,500.
