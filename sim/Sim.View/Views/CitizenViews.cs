@@ -79,7 +79,7 @@ namespace Sim.View.Views
             else if (water > Fixed.Zero) rows.Add(Row(ctx, x.Id, "needs.water", Fixed.One, UtilityRules.Covers(sim, UtilityDef.Tower, home.TileId)
                 ? s.Get("needs.waterTower", "m", ctx.Fmt.Integer(CoverageRules.Metres(sim, home.TileId, UtilityRules.Def(sim, UtilityDef.Tower).Tile))) : s.Get("needs.waterPlant")));
             else rows.Add(new LineVm(s.Get("needs.water"), s.Get("needs.waterNone"), "household.happiness", x.Id)
-                { Note = s.Get("needs.waterFar", "n", ctx.Fmt.Integer((d.WaterHealth * Fixed.FromInt(100)).RoundToLong()), "m", ctx.Fmt.Integer(UtilityRules.Def(sim, UtilityDef.Tower).Reach)), NoteTone = Tone.Warn });
+                { Note = s.Get("needs.waterFar", "n", ctx.Fmt.Integer((d.WaterHealth * Fixed.FromInt(100)).RoundToLong())), NoteTone = Tone.Warn });
             if (UtilityRules.Big(sim) && UtilityRules.Protection(sim, UtilityDef.Drains, home.TileId) <= Fixed.Zero && UtilityRules.Protection(sim, UtilityDef.Sewage, home.TileId) <= Fixed.Zero)
                 rows.Add(new LineVm(s.Get("needs.drains"), s.Get("needs.drainsNone"), "household.happiness", x.Id) { Note = s.Get("needs.drainsFar", "n", ctx.Fmt.Integer((d.DrainsHealth * Fixed.FromInt(100)).RoundToLong())), NoteTone = Tone.Warn });
         }

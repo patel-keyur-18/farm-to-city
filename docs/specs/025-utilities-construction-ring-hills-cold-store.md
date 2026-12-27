@@ -39,12 +39,12 @@ Each utility is a *work* the treasury commissions (spec 021 `CommissionWorks`, t
 | Ladder | Step | Cost | Reach | Capacity | Upkeep a season | Plot |
 | --- | --- | --- | --- | --- | --- | --- |
 | Water | Wells (a pond or a well: spec 024's water test, no cost) | 0 | 300 | the old rule | 0 | existing |
-| Water | **Water tower** | 1,50,000 | 1,500, ADR 0312; 400 before (its own reach everywhere: coverage, sickness, builders and land value; the pond and wells stay 300) | 400 people | 3,000 | a village plot |
+| Water | **Water tower** | 1,50,000 | the whole town (ADR 0334; 400, then 1,500 before) for coverage, sickness, builders and land value; the pond and wells stay 300 | 400 people | 3,000 | a village plot |
 | Power | None | | | | | |
 | Power | **Diesel generator** | 90,000 | 600 | 300 people | 2,000 + fuel 8,000 | an edge plot |
 | Power | **Grid connection** (the district's line; your share) | 2,40,000 | the whole town | no limit | 1,500 | the highway side |
 | Sanitation | Pits (the default) | 0 | | | | |
-| Sanitation | **Drains** | 1,20,000 | 500 | 300 people | 2,000 | a village plot |
+| Sanitation | **Drains** | 1,20,000 | the whole town (ADR 0334; 500 before) | 300 people | 2,000 | a village plot |
 | Waste | None (the default) | | | | | |
 | Waste | **Collection** (a collector's post, hired by the treasury like the clerk) | 60,000 | the whole town | 400 people | 6,000 + the collector's wage 12,000 | a village plot |
 
@@ -200,7 +200,7 @@ Previewed as artifacts that look exactly like the game before any code: the **In
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
 | AC-1 | Each utility is built by `CommissionWorks`, has its reach, capacity and upkeep, and decays unfunded like the other services | `UtilityTests.Ladders` |
-| AC-2 | Without water the land has no water part (so builders skip the parcel: `ZoningRules.Serviced` needs road and water) and health is lost a season; the tower covers within 1,500 m (400 before ADR 0312) | `UtilityTests.Water`, `UtilityTests.Water_Health` |
+| AC-2 | Without water the land has no water part (so builders skip the parcel: `ZoningRules.Serviced` needs road and water) and health is lost a season; the tower and drains cover every acre (ADR 0334) | `UtilityTests.Water`, `UtilityTests.Water_Health`, `UtilityTests.TownBuildingsCoverTheMap` |
 | AC-3 | The generator lowers land value and health within 250 m; the grid removes it | `UtilityTests.Smoke`, `LandValueTests` |
 | AC-4 | A build with no materials is held with its reason; the day's trader limit is shared; a left-alone town still builds with the gang | `ConstructionTests.House_Waits_Then_Builds`, `One_Limit_For_The_Town`, `Gang` |
 | AC-5 | A building's cost is materials at today's price plus masons, within ±10% of the Phase 2 cost at the base index | `ConstructionTests.Cost` |

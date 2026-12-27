@@ -101,7 +101,7 @@ namespace Sim.Core.Tests
         [Test]
         public void Capacity()
         {
-            Simulation sim = PoliceTests.Start((f, j) => f == "township.json" ? j.Replace("\"reach\": 400, \"capacity\": 400", "\"reach\": 100000, \"capacity\": 10") : j);
+            Simulation sim = PoliceTests.Start((f, j) => f == "township.json" ? j.Replace("\"upkeepLine\": \"tower\", \"reach\": 100000, \"capacity\": 400", "\"upkeepLine\": \"tower\", \"reach\": 100000, \"capacity\": 10") : j);
             Build(sim, "water_tower");
             int dry = Dry(sim);
             Fixed before = UtilityRules.Water(sim, dry);

@@ -143,7 +143,7 @@ namespace Sim.View.Views
             if (c.Family == null) Row(vm, ctx, "why.upgrade.family", s.Get("why.upgrade.familyEmpty"));
             else if (c.Hand) Row(vm, ctx, "why.upgrade.family", s.Get("why.upgrade.familyHand"));
             else Row(vm, ctx, "why.upgrade.family", s.Get(c.Why == UpgradeWhy.Rent ? "why.upgrade.no" : "why.upgrade.yes"));
-            Text(vm, ctx, "why.upgrade.waterText", "m", ctx.Fmt.Integer(sim.Config.Game.Township.LandValue.WaterReach), "tower", ctx.Fmt.Integer(UtilityRules.Def(sim, UtilityDef.Tower).Reach));
+            Text(vm, ctx, "why.upgrade.waterText", "m", ctx.Fmt.Integer(sim.Config.Game.Township.LandValue.WaterReach));
             if (c.Family == null) Text(vm, ctx, "why.upgrade.familyEmptyText");
             else if (c.Hand) Text(vm, ctx, "why.upgrade.familyHandText");
             else Text(vm, ctx, c.Why == UpgradeWhy.Rent ? "why.upgrade.familyNoText" : "why.upgrade.familyYesText", "rent", Money(ctx, c.PuccaRent), "income", Money(ctx, c.Income), "pct", pct, "most", Money(ctx, c.Bearable));

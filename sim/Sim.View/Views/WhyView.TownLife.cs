@@ -56,7 +56,9 @@ namespace Sim.View.Views
         {
             FestivalDef d = FestivalRules.Def(ctx.Sim);
             WhyVm vm = New(ctx, "why.festivalLift.title", "+" + ctx.Fmt.Integer(d.InReach));
-            Row(vm, ctx, "why.festivalLift.hall", "+" + ctx.Fmt.Integer(d.InReach), "m", ctx.Fmt.Integer(FestivalRules.Reach(ctx.Sim, FestivalDef.Hall)));
+            int hall = FestivalRules.Reach(ctx.Sim, FestivalDef.Hall);
+            if (hall >= UtilityDef.Whole) Row(vm, ctx, "why.festivalLift.hallAll", "+" + ctx.Fmt.Integer(d.InReach));
+            else Row(vm, ctx, "why.festivalLift.hall", "+" + ctx.Fmt.Integer(d.InReach), "m", ctx.Fmt.Integer(hall));
             Row(vm, ctx, "why.festivalLift.square", "+" + ctx.Fmt.Integer(d.InReach), "m", ctx.Fmt.Integer(FestivalRules.Reach(ctx.Sim, FestivalDef.Square)));
             Row(vm, ctx, "why.festivalLift.else", "+" + ctx.Fmt.Integer(d.Outside));
             Text(vm, ctx, "why.festivalLift.text");

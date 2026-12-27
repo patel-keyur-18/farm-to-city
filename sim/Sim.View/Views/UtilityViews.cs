@@ -39,6 +39,12 @@ namespace Sim.View.Views
             return d.Reach >= UtilityDef.Whole ? ctx.Strings.Get("utility.reachWhole") : ctx.Strings.Get("utility.reachValue", "m", ctx.Fmt.Integer(d.Reach));
         }
 
+        /// <summary>A reach inside a sentence: "the whole town" or "600 metres".</summary>
+        internal static string ReachWords(ViewContext ctx, int reach)
+        {
+            return reach >= UtilityDef.Whole ? ctx.Strings.Get("utility.reachWords.whole") : ctx.Strings.Get("utility.reachWords.metres", "m", ctx.Fmt.Integer(reach));
+        }
+
         internal static string CapacityText(ViewContext ctx, int u)
         {
             if (u == UtilityDef.Recycling)
@@ -405,7 +411,7 @@ namespace Sim.View.Views
                 Row(vm0, ctx, "why.utility.condition", Pct(ctx, UtilityRules.Condition(sim)));
                 Row(vm0, ctx, "why.utility.floor", Pct(ctx, d.MinCondition));
                 UtilityDef rung = UtilityRules.Def(sim, id == 0 ? UtilityDef.Tower : id == 1 ? UtilityDef.Generator : id == 2 ? UtilityDef.Drains : UtilityDef.Collection);
-                Text(vm0, ctx, "why.utility.ladder." + id + ".text", "reach", ctx.Fmt.Integer(rung.Reach), "cap", ctx.Fmt.Integer(rung.Capacity)); // read from content, never typed into the words
+                Text(vm0, ctx, "why.utility.ladder." + id + ".text", "reach", UtilitySheet.ReachWords(ctx, rung.Reach), "cap", ctx.Fmt.Integer(rung.Capacity)); // read from content, never typed into the words
                 return vm0;
             }
             WhyVm vm;
@@ -413,7 +419,7 @@ namespace Sim.View.Views
             {
                 int without = UtilityRules.HomesWithoutWater(sim, out int homes);
                 vm = New(ctx, "why.utility.noWater.title", s.Get("utility.noWaterValue", "n", ctx.Fmt.Integer(without), "of", ctx.Fmt.Integer(homes)));
-                Text(vm, ctx, "why.utility.noWater.text", "m", ctx.Fmt.Integer(sim.Config.Game.Township.LandValue.WaterReach), "tower", ctx.Fmt.Integer(UtilityRules.Def(sim, UtilityDef.Tower).Reach));
+                Text(vm, ctx, "why.utility.noWater.text", "m", ctx.Fmt.Integer(sim.Config.Game.Township.LandValue.WaterReach));
                 return vm;
             }
             vm = New(ctx, "why.utility.costs.title", Money(ctx, UtilityRules.RunningCost(sim)));
