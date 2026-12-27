@@ -63,6 +63,9 @@ namespace Sim.Core.Saves
 
         /// <summary>A poll was held and its count waits to be seen (spec 041 §3.3). Information.</summary>
         PollHeld = 22,
+
+        /// <summary>A festival's day begins (spec 026 §3.1); CropId is the festival's id. Information.</summary>
+        FestivalDay = 23,
     }
 
     public enum NotifyImportance
@@ -113,7 +116,7 @@ namespace Sim.Core.Saves
         {
             if (kind <= NotifyKind.ContractLapsed) return NotifyImportance.Urgent;
             return kind == NotifyKind.HandsWork || kind == NotifyKind.AnimalSick || kind == NotifyKind.CalfBorn || kind == NotifyKind.HouseBuilt || kind == NotifyKind.HandRetired
-                || kind == NotifyKind.FamilyMovedIn || kind == NotifyKind.SchoolOpened || kind == NotifyKind.PollDay || kind == NotifyKind.PollHeld
+                || kind == NotifyKind.FamilyMovedIn || kind == NotifyKind.SchoolOpened || kind == NotifyKind.PollDay || kind == NotifyKind.PollHeld || kind == NotifyKind.FestivalDay
                 ? NotifyImportance.Information : NotifyImportance.NeedsYou;
         }
 
@@ -137,6 +140,11 @@ namespace Sim.Core.Saves
             long simTime = sim.State.Clock.SimTime, wall = sim.State.Clock.LastWallUtc;
             List<SimEvent> events = SimulateAbsence(sim);
             var items = new List<AbsenceItem>();
+            if (Town.FestivalRules.On(sim) && Town.FestivalRules.State(sim).FestivalOn) // its day is a plain fact of the clock: no event starts it
+            {
+                long starts = Town.FestivalRules.State(sim).FestivalDay * ClockDef.SecondsPerDay - simTime;
+                if (starts > 0 && starts <= sim.Clock.AwayCapSeconds) items.Add(new AbsenceItem(wall + starts, NotifyKind.FestivalDay, Town.FestivalRules.Def(sim).Kinds[Town.FestivalRules.State(sim).FestivalKind].Id));
+            }
             for (int i = 0; i < events.Count; i++)
             {
                 SimEvent e = events[i];

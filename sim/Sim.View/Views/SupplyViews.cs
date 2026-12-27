@@ -90,7 +90,7 @@ namespace Sim.View.Views
             if (b == null || g < 0 || g >= sim.Config.Game.Market.Goods.Count) return new SheetVm { Icon = "business", Title = s.Get("reject.UnknownBusiness") };
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
             GoodDef good = sim.Config.Game.Market.Goods[g];
-            var vm = new SheetVm { Icon = good.Id, Title = s.Get("supply.pickTitle", "good", s.Get(good.NameKey), "name", BusinessWords.InSentence(ctx, t)), Subtitle = s.Get("supply.pickSubtitle") };
+            var vm = new SheetVm { Icon = "good_" + good.Id, Title = s.Get("supply.pickTitle", "good", s.Get(good.NameKey), "name", BusinessWords.InSentence(ctx, t)), Subtitle = s.Get("supply.pickSubtitle") };
             long day = SupplyRules.DayAmount(sim, b, g);
             string goodId = good.Id;
             bool meals = t.IsMeals;

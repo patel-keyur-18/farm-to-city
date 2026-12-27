@@ -36,9 +36,10 @@ namespace Game.Presentation.Map
     /// </summary>
     public sealed partial class MapPresenter
     {
-        private const int OverlayOrder = 8980;
+        /// <summary>On the ground: above every crop (CropBase + a tile's order, at most about −4,000) and below everything that stands on it (from about −600), so a house is seen on its colour (ADR 0328).</summary>
+        private const int OverlayOrder = -2500;
         private static readonly Color32 Dimmed = new Color32(26, 31, 15, 92);
-        private const float TintAlpha = 0.86f, Inset = 0.965f;
+        private const float TintAlpha = 0.92f, Inset = 0.965f;
         private static readonly Color PlainTeal = new Color(0.13f, 0.62f, 0.66f); // the flood plain, marked on the coverage overlay (spec 043 §3.3)
         private Mesh _tintMesh;
         private MeshRenderer _tintRenderer;
@@ -94,7 +95,7 @@ namespace Game.Presentation.Map
             {
                 int step = t < vm.Steps.Length ? vm.Steps[t] : OverlayVm.NoStep;
                 Color32 c = Dimmed;
-                if (step >= 0) { Color col = OverlayColours.Step(vm.Kind, step, vm.Labels.Count > 0); if (vm.Plain.Contains(t)) col = Color.Lerp(col, PlainTeal, 0.55f); col.a = TintAlpha; c = col; }
+                if (step >= 0) { Color col = OverlayColours.Step(vm.Kind, step, vm.Labels.Count > 0); if (vm.Plain.Contains(t)) col = Color.Lerp(col, PlainTeal, 0.55f); col = col.linear; col.a = TintAlpha; c = col; } // a mesh's own colours are read as linear: unconverted, every step was a shade paler than its key (the Phase 3 Editor check, C3)
                 for (int k = 0; k < 4; k++) _tintColours[t * 4 + k] = c;
             }
             _tintMesh.colors32 = _tintColours;

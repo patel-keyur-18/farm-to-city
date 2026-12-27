@@ -126,6 +126,57 @@ namespace Sim.View.Tests
             Assert.That(best.Rows.Select(r => r.Value), Does.Contain(ctx.Fmt.Coins(1_52_000_00)).And.Contain(ctx.Fmt.Coins(4_00_000_00)), "the profit and the money put in");
         }
 
+        // Finding B45 (ADR 0325, Preview 66 A): the Almanac's net worth and its rise are Your year's to the coin, then what prices did over the year.
+        [Test]
+        public void Almanac_Worth_Is_YourYears()
+        {
+            Simulation sim = Situations.Township();
+            long season = sim.Clock.SecondsPerSeason;
+            for (int i = 0; i < 9 && !sim.State.Chronicle.Almanac.Entries.Any(x => x.HadBefore); i++) sim.AdvanceTo((sim.State.Clock.SimTime / season + 1) * season + 1);
+            ViewContext ctx = ViewKit2.Context(sim);
+            AlmanacEntry e = sim.State.Chronicle.Almanac.Entries.Last();
+            Assert.That(e.HadBefore, Is.True);
+            long winter = e.Year * 4 - 1;
+            long end = StatementSheet.Find(sim, winter).NetWorth.Total, start = StatementSheet.Find(sim, winter - 4).NetWorth.Total;
+            long change = (Sim.View.Text.Formatter.WholeCoins(end) - Sim.View.Text.Formatter.WholeCoins(start)) * 100;
+            LineVm year = YearSheet.Build(ctx, winter).Lines.Single(l => l.Label == "Net worth at the year's end"), almanac = AlmanacSheet.Build(ctx, e.Year).Lines[1];
+            Assert.That(almanac.Value, Is.EqualTo(year.Value).And.EqualTo(ctx.Fmt.Coins(end)));
+            Assert.That(almanac.Note, Does.StartWith((end >= start ? "Up " : "Down ") + ctx.Fmt.Coins(System.Math.Abs(change)) + " on last year"));
+            Assert.That(year.Note, Does.EndWith(MoneySheet.Signed(ctx, change)), "the two figures shown differ by the change shown, to the coin");
+            WhyVm why = WhyView.Build(ctx, almanac.WhyKey, almanac.WhyId);
+            Assert.That(why.Rows.Select(r => r.Value), Does.Contain(ctx.Fmt.Coins(start)).And.Contain(MoneySheet.Signed(ctx, change)));
+            Assert.That(why.Value, Is.EqualTo(ctx.Fmt.Coins(end)));
+            Assert.That(ChronicleSheet.Build(ctx, ChronicleSheet.Almanacs).Lines[0].Note, Does.Contain(ctx.Fmt.Coins(end)), "the list says the same");
+        }
+
+        // Ahead of prices, behind them though it went up (amber), and down.
+        [Test]
+        public void Almanac_Worth_Against_Prices()
+        {
+            Simulation sim = Town(out ViewContext ctx);
+            void With(long before, long now)
+            {
+                AlmanacEntry e = Entry(6, quiet: true);
+                e.Before = before; e.NetWorth = now; // kept in the first year's coins: up or down here is ahead of prices or behind
+                sim.State.Chronicle.Almanac.Entries.Clear();
+                sim.State.Chronicle.Almanac.Entries.Add(e);
+            }
+            LineVm Worth() { return AlmanacSheet.Build(ctx, 6).Lines[1]; }
+            List<string> Rows() { LineVm l = Worth(); return WhyView.Build(ctx, l.WhyKey, l.WhyId).Rows.Select(r => r.Label).ToList(); }
+            With(10_00_000_00, 12_00_000_00);
+            Assert.That(Worth().Note, Does.StartWith("Up ").And.Contain("Prices rose").And.EndWith("it buys more than a year ago."));
+            Assert.That(Worth().NoteTone, Is.EqualTo(Tone.Plain));
+            Assert.That(Rows(), Does.Contain("So it got ahead by"));
+            With(10_00_000_00, 9_99_000_00);
+            Assert.That(Worth().Note, Does.StartWith("Up ").And.Contain("to keep pace").And.EndWith("it buys a little less than a year ago."));
+            Assert.That(Worth().NoteTone, Is.EqualTo(Tone.Warn));
+            Assert.That(Rows(), Does.Contain("So it fell short by"));
+            With(10_00_000_00, 5_00_000_00);
+            Assert.That(Worth().Note, Does.StartWith("Down ").And.Contain("Prices rose").And.EndWith("it buys less than a year ago."));
+            Assert.That(Worth().NoteTone, Is.EqualTo(Tone.Warn));
+            Assert.That(Rows(), Does.Contain("It went down"));
+        }
+
         [Test]
         public void Almanac_Quiet_Year()
         {

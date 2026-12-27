@@ -246,6 +246,7 @@ namespace Game.Presentation
                         row.RemoveFromHierarchy();
                         warm.RemoveFromHierarchy();
                         _celebrating = false;
+                        if (_heldToast != null) { Toast(_heldToast); _heldToast = null; }
                         MaybeOpenLetter();
                     })));
         }

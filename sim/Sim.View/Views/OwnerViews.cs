@@ -144,8 +144,8 @@ namespace Sim.View.Views
                 {
                     if (rec.Outside > 0) vm.Lines.Add(new LineVm(s.Get("deal.outsideFirst"), ctx.Fmt.Coins(-rec.Outside), "ownerPaid", b.Id));
                     vm.Lines.Add(new LineVm(s.Get("exit.receiptTax", "gain", ctx.Fmt.Coins(rec.Gain)), ctx.Fmt.Coins(-rec.Tax), "businessSale", 0));
-                    if (rec.Severance > 0) vm.Lines.Add(new LineVm(s.Get("deal.severance"), ctx.Fmt.Coins(-rec.Severance), "businessSale", 0));
                     vm.Lines.Add(new LineVm(s.Get("deal.youGet"), ctx.Fmt.Coins(rec.ToYou), "businessSale", 0) { Note = s.Get("deal.buyout.note") });
+                    if (rec.Severance > 0) vm.Lines.Add(new LineVm(s.Get("exit.receiptSeverance"), ctx.Fmt.Coins(rec.Severance), "businessSale", 0));
                 }
                 yes = s.Get("deal.buyout.yes");
                 vm.Lines.Add(Decline(ctx, oid, s.Get("deal.no.buyout"), s.Get("deal.buyout.wait")));

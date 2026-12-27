@@ -22,13 +22,22 @@ namespace Sim.View.Views
             return w is Hand h ? PeopleWords.Name(ctx, h.Name) : w is Worker k ? PeopleWords.Name(ctx, k.Name) : ctx.Strings.Get("away.formerWorker");
         }
 
+        /// <summary>The worker with their work, for the bell and a card's title: "Kamala (dairyman)", "Ravi (farm hand)".</summary>
+        private static string Who(ViewContext ctx, HrEvent e)
+        {
+            IStaff w = WorkRules.Find(ctx.Sim, e.Place, e.WorkerId);
+            if (w is Hand h) return ctx.Strings.Get("business.workerCitizen", "name", PeopleWords.Name(ctx, h.Name), "role", ctx.Strings.Get("hr.hand"));
+            Business b = w is Worker ? ctx.Sim.State.Businesses?.Find(e.Place) : null;
+            return b == null ? Name(ctx, e) : ctx.Strings.Get("business.workerCitizen", "name", Name(ctx, e), "role", ctx.Strings.Get("business.role." + BusinessRules.TypeOf(ctx.Sim, b).Worker));
+        }
+
         public static string Title(ViewContext ctx, HrEvent e)
         {
             string key = "hr." + e.Kind + ".title";
-            if (e.Kind == HrEventKind.Accident) return ctx.Strings.Get(e.Severe ? "hr.Accident.titleSevere" : key, "name", Name(ctx, e));
+            if (e.Kind == HrEventKind.Accident) return ctx.Strings.Get(e.Severe ? "hr.Accident.titleSevere" : key, "name", Who(ctx, e));
             if (e.Kind == HrEventKind.Conflict) return ctx.Strings.Get(key, "name", Name(ctx, e), "other", OtherName(ctx, e));
             if (e.Kind == HrEventKind.Association) return ctx.Strings.Get(key);
-            if (e.Kind != HrEventKind.BadBatch) return ctx.Strings.Get(key, "name", Name(ctx, e));
+            if (e.Kind != HrEventKind.BadBatch) return ctx.Strings.Get(key, "name", Who(ctx, e));
             return ctx.Strings.Get(key, "business", BusinessWords.InSentence(ctx, BusinessRules.TypeOf(ctx.Sim, ctx.Sim.State.Businesses.Find(e.Place))));
         }
 
@@ -125,7 +134,7 @@ namespace Sim.View.Views
             else if (e.Kind == HrEventKind.Conflict) detail = s.Get(choice == 0 ? "hr.Conflict.detail0" : choice == 1 ? "hr.Conflict.detail1" : "hr.Conflict.detail2", "hours", ctx.Fmt.Duration((d.TalkHours) * 3600L), "other", OtherName(ctx, e));
             else if (e.Kind == HrEventKind.Association) detail = s.Get(choice == 0 ? "hr.Association.detail0" : choice == 1 ? "hr.Association.detail1" : "hr.Association.detail2");
             // The default after the deadline is the last answer of a quarrel and an association, the first of an accident.
-            return ActionVm.Checked(ctx, "hr:" + id + ":" + choice, label, detail, choice == WorkplaceRules.DefaultChoice(e.Kind) ? ActionKind.Primary : ActionKind.Secondary, at => new AnswerHrEvent(at, id, choice));
+            return ActionVm.Checked(ctx, "hr:" + id + ":" + choice, label, detail, choice == 0 ? ActionKind.Primary : ActionKind.Secondary, at => new AnswerHrEvent(at, id, choice));
         }
 
         public static SheetVm Build(ViewContext ctx, long eventId)

@@ -287,6 +287,32 @@ namespace Sim.Core.Tests
             Assert.That(m.Hr.Mood, Is.Not.EqualTo(mood));
         }
 
+        // ADR 0329 (finding B27): hired after a season's first day he is judged from his first full season, on the first season's target; hired on it, at that season's close.
+        [Test]
+        public void Judged_From_The_First_Full_Season()
+        {
+            Simulation sim = Township();
+            Business.Business b = InvoiceTests.Found(sim, "bakery");
+            sim.AdvanceTo(BusinessTests.NextClose(sim) - 5 * Hour); // the season's last day
+            Worker m = Manage(sim, b);
+            long season = sim.Period;
+            Assert.That(ManagerRules.Judged(sim, m, season), Is.False);
+            sim.AdvanceTo(BusinessTests.NextClose(sim) + Hour);
+            Assert.That(m.Mgr.ReportPeriod, Is.EqualTo(season + 1), "he still reports");
+            Assert.That((m.Mgr.Misses, m.Mgr.ReportMet), Is.EqualTo((0, false)), "neither met nor missed");
+            Assert.That(ManagerRules.Judged(sim, m, season + 1), Is.True);
+            long last = BusinessBooks.NetProfit(b.Reports.Last());
+            Assert.That(ManagerRules.Goal(sim, b, m), Is.EqualTo(System.Math.Max(0, last - m.Wage)), "his first judged season: last season's profit less his pay");
+            sim.AdvanceTo(BusinessTests.NextClose(sim) + Hour);
+            Assert.That(m.Mgr.Misses, Is.EqualTo(m.Mgr.ReportMet ? 0 : 1), "now it counts");
+
+            sim = Township();
+            b = InvoiceTests.Found(sim, "bakery");
+            sim.AdvanceTo(BusinessTests.NextClose(sim) + Hour);
+            m = Manage(sim, b);
+            Assert.That(ManagerRules.Judged(sim, m, sim.Period), Is.True, "hired on the season's first day: a full season");
+        }
+
         // AC-7: his contract renews at the new season's wage and his skill grows; one who took an offer from elsewhere goes at the close; one the business cannot pay goes too.
         [Test]
         public void Renewal_And_Leaving()

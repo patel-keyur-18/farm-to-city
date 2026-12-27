@@ -91,7 +91,7 @@ namespace Sim.View.Tests
         {
             Simulation sim = Situations.Contracted();
             var list = Alerts.Build(ViewKit2.Context(sim));
-            Assert.That(list.Any(a => a.Text.Contains("fixed price for your wheat, maize")), Is.True);
+            Assert.That(list.Any(a => a.Text.Contains("fixed price for your wheat")), Is.True);
             ContractRules.State(sim).Offers.Clear();
             Assert.That(Alerts.Build(ViewKit2.Context(sim)).Any(a => a.Text.Contains("fixed price for your")), Is.False);
         }

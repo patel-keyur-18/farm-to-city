@@ -37,14 +37,14 @@ namespace Sim.View.Views
             Add(ConfirmKind.Tap, typeof(SponsorStudent), typeof(MoveShop), typeof(PayPlanShare), typeof(FileMotion), typeof(BuyTownBond), typeof(BuildToSell), typeof(EnlargeBusiness), typeof(BuyParcel), typeof(BuildFamilyHouse), typeof(UpgradeHouse), typeof(SetHouseLayout), typeof(UpgradeHome), typeof(BuildHandHut), typeof(BuildSchool), typeof(BuildShed), typeof(FoundBusiness),
                 typeof(BuyMachine), typeof(LeaseMachine), typeof(HireMachine), typeof(InstallPump), typeof(DrillBorewell), typeof(BuildChannel), typeof(LayDrip),
                 typeof(BuildSilagePit), typeof(BuyChaffCutter), typeof(FitSolarPanel), typeof(BuyGodown), typeof(RentWarehouse), typeof(RentColdStore), typeof(PlantOrchard), typeof(PlantTree), typeof(BuyAnimal), typeof(TakeLoan), typeof(RestructureLoan),
-                typeof(OfferContract), typeof(OfferTownsperson), typeof(HireManager), typeof(HireGeneralManager), typeof(RenewContract), typeof(SendOnCourse), typeof(StartAdultClass), typeof(SetSavingsCover), typeof(GiveToTreasury), typeof(GiftSecondarySchool), typeof(ListParcel), typeof(CancelSale), typeof(SetMarketing), typeof(ZoneParcel), typeof(WidenTownPlan), typeof(BuyEstatePlot), typeof(LeaseEstatePlot), typeof(LeaseOutLand), typeof(EndLease), typeof(CommissionWorks), typeof(AnswerEvent), typeof(AcceptContract), typeof(PetitionRoad), typeof(PaveRoad), typeof(RepairRoad), typeof(BuildClinic), typeof(BuildDoctorQuarters), typeof(EnactPolicy), typeof(AnswerPetition), typeof(ScheduleFestival), typeof(BuyBackShare), typeof(SetNightShift), typeof(PutRevision));
+                typeof(OfferContract), typeof(OfferTownsperson), typeof(HireManager), typeof(HireGeneralManager), typeof(RenewContract), typeof(SendOnCourse), typeof(StartAdultClass), typeof(SetSavingsCover), typeof(GiveToTreasury), typeof(GiftSecondarySchool), typeof(ListParcel), typeof(CancelSale), typeof(SetMarketing), typeof(ZoneParcel), typeof(WidenTownPlan), typeof(BuyEstatePlot), typeof(LeaseEstatePlot), typeof(LeaseOutLand), typeof(EndLease), typeof(CommissionWorks), typeof(AnswerEvent), typeof(AcceptContract), typeof(PetitionRoad), typeof(PaveRoad), typeof(RepairRoad), typeof(BuildClinic), typeof(BuildDoctorQuarters), typeof(EnactPolicy), typeof(AnswerPetition), typeof(ScheduleFestival), typeof(BuyBackShare), typeof(SetNightShift), typeof(SetBenefit), typeof(PutRevision));
             Add(ConfirmKind.Hold, typeof(StopScholarship), typeof(SellTownBond), typeof(SellParcel), typeof(SellMachine), typeof(SellAnimal), typeof(SellOrchardOnTrees), typeof(CloseBusiness), typeof(ClearField),
                 typeof(ClearOrchard), typeof(RemoveTree), typeof(DismissHand), typeof(LetWorkerGo), typeof(DismissManager), typeof(DismissGeneralManager), typeof(DismissSupervisor), typeof(ListBusiness), typeof(RepealPolicy), typeof(AcceptBuyOut), typeof(EndEstateLease),
                 typeof(NarrowTownPlan)); // putting your own land back costs the betterment charge again (ADR 0310)
             Add(ConfirmKind.Everyday, typeof(Sow), typeof(Harvest), typeof(Spray), typeof(PickFruit), typeof(PickGarden), typeof(SowGarden), typeof(PickOrchard),
                 typeof(SellToTrader), typeof(DeliverOrder), typeof(GoToMandi), typeof(Buy), typeof(BuyMedicine), typeof(HireLabourers), typeof(Offer), typeof(Withdraw),
                 typeof(SetBorewellAcres), typeof(SetBusiness), typeof(SetBuyGreenFodder), typeof(SetKeepHeifers), typeof(SetMilkRound), typeof(LetShop), typeof(EndShopLease), typeof(RenewShopLease), typeof(SetHireOut), typeof(SetMachineOperator), typeof(ClearMachineOperator), typeof(SetDietPlan), typeof(SetEatFromStore), typeof(SetLabourSplit),
-                typeof(SetLongDays), typeof(SetMillShare), typeof(SetTruckRate), typeof(SetBusFare), typeof(SetBusRoads), typeof(LetToSell), typeof(SetBuyOnlyIfPays), typeof(SetMustardGrain), typeof(SetMaintenance), typeof(SetMix), typeof(SetPumpAcres), typeof(SetShop), typeof(SetStallGoods), typeof(SetTerms), typeof(SetManagerTarget), typeof(JoinHolding), typeof(LeaveHolding), typeof(SetHoldingTarget), typeof(CancelBusinessSale), typeof(AcceptDeal), typeof(DeclineDeal), typeof(SetBenefit), typeof(SetTuitionFee), typeof(SetFeePreset), typeof(SetDish), typeof(SetStandingOrder), typeof(SetKhata), typeof(SetKhataLimit), typeof(CutOffHousehold),
+                typeof(SetLongDays), typeof(SetMillShare), typeof(SetTruckRate), typeof(SetBusFare), typeof(SetBusRoads), typeof(LetToSell), typeof(SetBuyOnlyIfPays), typeof(SetMustardGrain), typeof(SetMaintenance), typeof(SetMix), typeof(SetPumpAcres), typeof(SetShop), typeof(SetStallGoods), typeof(SetTerms), typeof(SetManagerTarget), typeof(JoinHolding), typeof(LeaveHolding), typeof(SetHoldingTarget), typeof(CancelBusinessSale), typeof(AcceptDeal), typeof(DeclineDeal), typeof(SetTuitionFee), typeof(SetFeePreset), typeof(SetDish), typeof(SetStandingOrder), typeof(SetKhata), typeof(SetKhataLimit), typeof(CutOffHousehold),
                 typeof(SetWorkHours), typeof(ClearStandingOrder), typeof(UnzoneParcel), typeof(PutCash), typeof(TakeCash), typeof(CheckReference), typeof(Interview), typeof(PostJob),
                 typeof(RepayLoan), typeof(DepositSavings), typeof(WithdrawSavings), typeof(CoverFromSavings), typeof(TakeBackSavingsCover), typeof(LetGodown), typeof(RunBusinessYourself), typeof(KeepRunningYourself), typeof(SetSupplyMode), typeof(SetSupplyCap), typeof(AnswerHrEvent), typeof(AnswerFamilyRequest), typeof(RenewLease), typeof(PostCivicJob), typeof(DismissStaff), typeof(SetBudget), typeof(AcceptBudget), typeof(SetTaxRate), typeof(UndoTaxRate), typeof(SeeCount), typeof(SeeScandal), typeof(SetPlantLine), typeof(SetPlantOwn), typeof(SeeTaxTour), typeof(SeePolicyTour), typeof(SeeChapter),
                 typeof(CompleteStep), typeof(SkipFirstSession), typeof(FindCodexCards), typeof(ReadCodexCard), typeof(HearAdvisors), typeof(SetCropInsurance), typeof(SetPropertyInsurance), typeof(SetBusinessInsurance),
@@ -134,18 +134,20 @@ namespace Sim.View.Views
             if (offer) cash = -offerCost;
             if (c is AnswerEvent && cash == 0) return null; // a choice that costs nothing is just answered (spec 027 §3.1)
             if ((c is RentWarehouse || c is RentColdStore) && cash == 0) return null; // stopping or cutting the rent spends nothing: no card (ADR 0103)
+            if (c is SetBenefit give && !give.On) return null; // stopping one spends nothing
             if (c is SetNightShift stop && !stop.On) return null; // stopping it spends nothing: no card
             if (c is SetMarketing spend0 && (ctx.Sim.State.Businesses?.Find(spend0.BusinessId) is Sim.Core.Business.Business shop0) && Sim.Core.Market.MarketRules.Indexed(ctx.Sim, spend0.Budget) <= shop0.SpendSeason) return null; // a budget already paid for this season, or none: nothing to spend
             if (c is SetSavingsCover cover && !cover.Always) return null; // back to Ask me: nothing can move, so nothing to ask
             if (c is ZoneParcel && cash == 0) return null; // between town uses nothing is paid: it is just done
             bool byBusiness = !offer && cash == 0 && !(c is CloseBusiness) && BusinessPays(sim, after, out offerCost, out payer);
             if (byBusiness) cash = -offerCost;
+            if (c is SetBenefit && cash == 0) return null; // the festival bonus: paid on the day
             long owedBefore = Owed(sim), owedAfter = Owed(after);
             long taken = NewLoans(sim, after, out Loan newest);
             long repaid = System.Math.Max(0, owedBefore - owedAfter);
             var vm = new ConfirmCardVm
             {
-                Title = s.Get("confirm." + name + ".title"), Subtitle = Subject(ctx, c), Hold = kind == ConfirmKind.Hold, HoldMillis = ctx.Ui.ConfirmHoldMillis,
+                Title = c is ScheduleFestival ? null : s.Get("confirm." + name + ".title"), Subtitle = Subject(ctx, c), Hold = kind == ConfirmKind.Hold, HoldMillis = ctx.Ui.ConfirmHoldMillis,
                 CashChange = cash, LoanTaken = taken, LoanRepaid = repaid,
             };
             if (c is SetSavingsCover) Standing(ctx, vm);
@@ -194,10 +196,21 @@ namespace Sim.View.Views
             else if (c is DismissGeneralManager) HoldingSheet.DismissCard(ctx, vm, cash);
             else if (c is SponsorStudent sponsor) ScholarSheet.SponsorCard(ctx, vm, sponsor); // spec 043 §3.7, Preview 54
             else if (c is StopScholarship stopped) ScholarSheet.StopCard(ctx, vm, stopped.CitizenId);
-            else if (offer || byBusiness) Offering(ctx, vm, offerCost, payer);
+            else if (offer || byBusiness)
+            {
+                if (c is HireManager boss) // the rest of what he costs, before the total
+                {
+                    long wage = Sim.Core.People.HiringRules.OfferWage(sim, sim.State.People.Applicant(boss.ApplicantId), boss.Level, boss.BusinessId);
+                    vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.HireManager.season"), ctx.Fmt.Coins(wage)));
+                    vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.HireManager.share"), ctx.Fmt.Percent(sim.Config.Game.Managers.WageProfitShare)));
+                }
+                Offering(ctx, vm, offerCost, payer);
+            }
             else if (kind == ConfirmKind.Hold) Receive(ctx, vm, c, cash, repaid); else Spend(ctx, vm, cash, taken, after, newest);
             vm.Warning = s.Has("confirm." + name + ".warn") ? s.Get("confirm." + name + (c is BuyParcel && Sim.Core.Town.LandValueRules.On(sim) ? ".warnTownship" : ".warn"), "quick", ctx.Fmt.Percent(sim.Config.Game.Land.QuickSaleFactor), "time", ctx.Fmt.Duration(sim.Clock.SecondsPerSeason - sim.State.Clock.SimTime % sim.Clock.SecondsPerSeason)) : kind == ConfirmKind.Hold ? s.Get("confirm.cantUndo") : null;
             if (c is EnlargeBusiness eb) vm.Warning = s.Get(Sim.Core.Business.TruckRules.Of(sim)?.Id == eb.BusinessId ? "truck.buyWarn" : Sim.Core.Business.BusRules.Of(sim)?.Id == eb.BusinessId ? "bus.buyWarn" : "confirm.EnlargeBusiness.warnHours", "hours", ctx.Fmt.Integer(Sim.Core.Business.BusinessRules.TypeOf(sim, sim.State.Businesses.Find(eb.BusinessId)).BuildHours)); // its own build hours
+            if (c is FitSolarPanel sun && Sim.Core.Land.IrrigationRules.PaybackSeasons(sim, sun.Source) is int pays && (pays <= 0 || pays > Sim.Core.Land.IrrigationRules.LifeSeasons(sim, sun.Source)))
+                vm.Warning = pays <= 0 ? s.Get("confirm.FitSolarPanel.nothing") : s.Get("confirm.FitSolarPanel.never", "pays", ctx.Fmt.Integer(pays), "life", ctx.Fmt.Integer(Sim.Core.Land.IrrigationRules.LifeSeasons(sim, sun.Source)));
             if (c is ScheduleFestival fw) vm.Warning = FestivalWarning(ctx, after, fw);
             if (c is AcceptContract ac) vm.Warning = ContractWarning(ctx, sim, ac);
             if (c is PaveRoad || c is RepairRoad) LaneSheet.Guard(ctx, vm, after); // the budget guard: can the town still pay its bills
@@ -355,6 +368,8 @@ namespace Sim.View.Views
             long wage = Sim.Core.Business.NightRules.Wage(ctx.Sim, b);
             vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.SetNightShift.wage"), ctx.Fmt.Coins(wage)));
             vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.SetNightShift.hours"), s.Get("night.hours", "from", ctx.Fmt.Integer(d.NightStart), "to", ctx.Fmt.Integer(d.NightEnd))));
+            int hours = (d.NightEnd - d.NightStart + 24) % 24, day = b.CloseHour - b.OpenHour;
+            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.SetNightShift.adds"), s.Get("confirm.SetNightShift.addsValue", "n", ctx.Fmt.Integer(hours), "day", ctx.Fmt.Integer(day))));
             vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.SetNightShift.now"), ctx.Fmt.Coins(Sim.Core.People.PeopleRules.RestOfSeason(ctx.Sim, wage)), total: true));
         }
 
@@ -364,7 +379,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             Sim.Core.Business.Business b = ctx.Sim.State.Businesses.Find(c.BusinessId);
             long pay = Sim.Core.Market.MarketRules.Indexed(ctx.Sim, c.Budget) - b.SpendSeason;
-            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.SetMarketing.adds"), GrowthSheet.Points(ctx, Sim.Core.Business.KhataRules.Lift(ctx.Sim, c.Budget))));
+            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.SetMarketing.adds"), GrowthSheet.Draws(ctx, b, c.Budget)));
             vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.SetMarketing.again"), ctx.Fmt.Coins(Sim.Core.Market.MarketRules.Indexed(ctx.Sim, c.Budget))));
             vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.SetMarketing.now"), ctx.Fmt.Coins(pay), total: true));
         }
@@ -398,19 +413,22 @@ namespace Sim.View.Views
             vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.AnswerPetition.again"), s.Get("confirm.AnswerPetition.againValue", "n", ctx.Fmt.Integer(d.DeclinedQuietCloses)), total: true));
         }
 
-        /// <summary>Holding a festival (spec 026 §3.1): where, which day, the cost, who pays, what is left, and whether the town would still pay its bills.</summary>
+        /// <summary>Holding a festival (spec 026 §3.1, Preview 63): which one, when, where, what you gain and give up, the cost, what is left and whether the town would still pay its bills.</summary>
         private static void Festival(ViewContext ctx, ConfirmCardVm vm, Simulation sim, Simulation after, ScheduleFestival f)
         {
             var s = ctx.Strings;
+            Sim.Core.Town.TownLifeState booked = Sim.Core.Town.TownLifeRules.State(after);
+            vm.Title = s.Get("confirm.ScheduleFestival.title", "name", FestivalSheet.Name(ctx, booked.FestivalKind));
+            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ScheduleFestival.day"), s.Get("confirm.ScheduleFestival.dayValue", "day", FestivalSheet.DayName(ctx, f.DaysAhead))));
             vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ScheduleFestival.where"), FestivalSheet.VenueName(ctx, f.Venue)));
-            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ScheduleFestival.day"), FestivalSheet.DayName(ctx, f.DaysAhead)));
-            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ScheduleFestival.cost"), ctx.Fmt.Coins(Sim.Core.Town.TownLifeRules.State(after).FestivalCost)));
-            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ScheduleFestival.paidBy"), s.Get(f.Payer == Sim.Core.Definitions.FestivalDef.Town ? "festival.theTown" : "festival.youGift")));
-            if (f.Payer == Sim.Core.Definitions.FestivalDef.Town)
+            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ScheduleFestival.gain"), FestivalSheet.Gain(ctx, f.Venue)));
+            vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ScheduleFestival.giveUp"), FestivalSheet.GiveUp(ctx)));
+            bool town = f.Payer == Sim.Core.Definitions.FestivalDef.Town;
+            vm.Rows.Add(new ConfirmRowVm(s.Get(town ? "confirm.ScheduleFestival.townPays" : "confirm.ScheduleFestival.youPay"), ctx.Fmt.Coins(booked.FestivalCost)));
+            if (town)
             {
                 long shortBy = Sim.Core.Town.TreasuryRules.Forecast(after).Short;
-                vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ScheduleFestival.guard"), shortBy > 0 ? s.Get("confirm.ScheduleFestival.guardShort", "short", ctx.Fmt.Coins(shortBy)) : s.Get("confirm.ScheduleFestival.guardOk")));
-                vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ScheduleFestival.treasuryAfter"), ctx.Fmt.Coins(after.State.Treasury.Cash), total: true));
+                vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.ScheduleFestival.treasuryAfter"), ctx.Fmt.Coins(after.State.Treasury.Cash) + " · " + (shortBy > 0 ? s.Get("confirm.ScheduleFestival.guardShort", "short", ctx.Fmt.Coins(shortBy)) : s.Get("confirm.ScheduleFestival.guardOk")), total: true));
             }
             else vm.Rows.Add(new ConfirmRowVm(s.Get("confirm.cashAfter"), ctx.Fmt.Coins(after.State.Ledger.Cash), total: true));
         }
@@ -716,9 +734,49 @@ namespace Sim.View.Views
         }
 
         /// <summary>A parcel's soil and acres; empty for commands with no named subject.</summary>
+        /// <summary>Whom or what a card is about, under its question: "Let this worker go?" says who and where (the Phase 3 Editor check, B22).</summary>
+        private static string Named(ViewContext ctx, Command c)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            string Business(long id) => sim.State.Businesses?.Find(id) is Sim.Core.Business.Business b ? BusinessWords.Name(ctx, Sim.Core.Business.BusinessRules.TypeOf(sim, b)) : null;
+            string At(string who, long id) => who == null ? Business(id) : Business(id) == null ? who : s.Get("confirm.whoWhere", "who", who, "where", Business(id));
+            string Applicant(long id) => sim.State.People?.Applicant(id) is Sim.Core.People.Applicant a ? PeopleWords.Name(ctx, a.Name) : null;
+            string Staff(long id) => sim.State.People?.StaffAt(id) is Sim.Core.People.Worker w ? PeopleWords.Name(ctx, w.Name) : null;
+            string Machine(string kind) => s.Get("machine." + kind);
+            switch (c)
+            {
+                case LetWorkerGo x: return At(Staff(x.BusinessId), x.BusinessId);
+                case DismissManager x: return At(Staff(x.BusinessId), x.BusinessId);
+                case HireManager x: return At(Applicant(x.ApplicantId), x.BusinessId);
+                case OfferContract x: return At(Applicant(x.ApplicantId), sim.State.People?.Applicant(x.ApplicantId)?.Place ?? 0);
+                case OfferTownsperson x: return sim.State.Citizens?.Citizen(x.CitizenId) is Sim.Core.People.Citizen t ? TownWords.Name(ctx, t) : null;
+                case RenewContract x: return sim.State.People?.Hand(x.HandId) is Sim.Core.People.Hand h ? PeopleWords.Name(ctx, h.Name) : null;
+                case SendOnCourse x: return x.Place > 0 ? At(Staff(x.Place), x.Place) : sim.State.People?.Hand(x.WorkerId) is Sim.Core.People.Hand g ? PeopleWords.Name(ctx, g.Name) : null;
+                case FoundBusiness x: return s.Get(sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(x.TypeId)].NameKey);
+                case CloseBusiness x: return Business(x.BusinessId);
+                case ListBusiness x: return Business(x.BusinessId);
+                case EnlargeBusiness x: return Business(x.BusinessId);
+                case SetNightShift x: return Business(x.BusinessId);
+                case SetMarketing x: return Business(x.BusinessId);
+                case MoveShop x: return Business(x.BusinessId);
+                case BuyBackShare x: return Business(x.BusinessId);
+                case SetBenefit x: return s.Get("confirm.whoWhere", "who", s.Get("benefit." + BenefitSheet.Key(x.Benefit) + ".name"), "where", x.Employer == 0 ? s.Get("benefit.forHands") : Business(x.Employer));
+                case BuyMachine x: return Machine(x.KindId);
+                case LeaseMachine x: return Machine(x.KindId);
+                case HireMachine x: return Machine(x.KindId);
+                case AnswerEvent x:
+                    Sim.Core.Town.PendingEvent p = Sim.Core.Town.EventRules.State(sim)?.Waiting.Find(e => e.Id == x.EventId);
+                    return p == null ? null : s.Get("confirm.whoWhere", "who", EventSheet.Title(ctx, p.Def), "where", EventSheet.ChoiceLabel(ctx, p, x.Choice));
+                default: return null;
+            }
+        }
+
         private static string Subject(ViewContext ctx, Command c)
         {
             GameDefs defs = ctx.Sim.Config.Game;
+            string named = Named(ctx, c);
+            if (named != null) return named;
             if (c is UpgradeHome && Sim.Core.Farm.HomeRules.Next(ctx.Sim) != null) // spec 034 §3.3: the step being built
                 return ctx.Strings.Get("home.step." + (Sim.Core.Farm.HomeRules.StepIndex(ctx.Sim) + 1));
             if (c is SponsorStudent ss) return ScholarSheet.CardSubject(ctx, ss.CitizenId, ss.Subject);

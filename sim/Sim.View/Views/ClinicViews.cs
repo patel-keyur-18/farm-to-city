@@ -99,9 +99,10 @@ namespace Sim.View.Views
                 vm.Lines.Add(Row(ctx, "clinic.reach", s.Get("clinic.reachValue", "m", ctx.Fmt.Integer(d.Reach), "in", ctx.Fmt.Integer(HomesInReach(sim)), "of", ctx.Fmt.Integer(sim.State.Citizens.Households.Count)), Reach));
                 vm.Lines.Add(Row(ctx, "clinic.capacity", s.Get("clinic.capacityValue", "cap", ctx.Fmt.Integer(d.Capacity), "n", ctx.Fmt.Integer(ClinicRules.Served(sim))), Capacity));
                 vm.Lines.Add(LineVm.Header(s.Get("clinic.hdrSaved")));
-                vm.Lines.Add(Row(ctx, "clinic.avoided", ctx.Fmt.Integer(st.SickAvoidedThis), Avoided));
-                vm.Lines.Add(Row(ctx, "clinic.regained", ctx.Fmt.Integer(st.RegainedThis), Regained));
-                vm.Lines.Add(Row(ctx, "clinic.elders", ctx.Fmt.Integer(st.EldersWellThis), ElderWell));
+                if (st.SickAvoidedThis + st.RegainedThis + st.EldersWellThis == 0) vm.Lines.Add(new LineVm(s.Get("clinic.savedNone"), null));
+                else vm.Lines.Add(Row(ctx, "clinic.avoided", ctx.Fmt.Integer(st.SickAvoidedThis), Avoided));
+                if (st.RegainedThis > 0) vm.Lines.Add(Row(ctx, "clinic.regained", ctx.Fmt.Integer(st.RegainedThis), Regained));
+                if (st.EldersWellThis > 0) vm.Lines.Add(Row(ctx, "clinic.elders", ctx.Fmt.Integer(st.EldersWellThis), ElderWell));
             }
             else vm.Lines.Add(new LineVm(s.Get(st.Doctor == DoctorStatus.Left ? "clinic.leftNote" : "clinic.waitNote"), null));
             Effects(ctx, vm, inPost ? Fixed.One * condition * ClinicRules.Scale(sim) : Fixed.Zero, inPost);
@@ -171,14 +172,14 @@ namespace Sim.View.Views
         {
             var s = ctx.Strings;
             ClinicDef d = ClinicRules.Def(ctx.Sim);
-            string dash = s.Get("clinic.eNone");
+            if (!on) e = Fixed.One; // before a doctor is in post: what it would do, fully funded
             vm.Lines.Add(LineVm.Header(s.Get(on ? "clinic.hdrEffects" : "clinic.hdrEffectsWill")));
-            vm.Lines.Add(Row(ctx, "clinic.eSick", on ? s.Get("clinic.eFewer", "pct", ctx.Fmt.Percent(d.SickCut * e)) : dash, EffSick));
-            vm.Lines.Add(Row(ctx, "clinic.eLoss", on ? s.Get("clinic.eLess", "pct", ctx.Fmt.Percent(d.LossCut * e)) : dash, EffLoss));
-            vm.Lines.Add(Row(ctx, "clinic.eGain", on ? s.Get("clinic.eFaster", "pct", ctx.Fmt.Percent(d.GainBoost * e)) : dash, EffGain));
-            vm.Lines.Add(Row(ctx, "clinic.eDeath", on ? s.Get("clinic.eLess", "pct", ctx.Fmt.Percent(d.DeathCut * e)) : dash, EffDeath));
+            vm.Lines.Add(Row(ctx, "clinic.eSick", s.Get("clinic.eFewer", "pct", ctx.Fmt.Percent(d.SickCut * e)), EffSick));
+            vm.Lines.Add(Row(ctx, "clinic.eLoss", s.Get("clinic.eLess", "pct", ctx.Fmt.Percent(d.LossCut * e)), EffLoss));
+            vm.Lines.Add(Row(ctx, "clinic.eGain", s.Get("clinic.eFaster", "pct", ctx.Fmt.Percent(d.GainBoost * e)), EffGain));
+            vm.Lines.Add(Row(ctx, "clinic.eDeath", s.Get("clinic.eLess", "pct", ctx.Fmt.Percent(d.DeathCut * e)), EffDeath));
             Fixed chemist = ctx.Sim.Config.Game.Population.Chemist;
-            vm.Lines.Add(Row(ctx, "clinic.eCare", on ? s.Get("clinic.eMet", "pct", ctx.Fmt.Percent(chemist + (Fixed.One - chemist) * e)) : s.Get("clinic.eCareNone", "pct", ctx.Fmt.Percent(chemist)), EffCare));
+            vm.Lines.Add(Row(ctx, "clinic.eCare", s.Get("clinic.eMet", "pct", ctx.Fmt.Percent(chemist + (Fixed.One - chemist) * e)), EffCare));
         }
 
         // ---- the quarters plot ----

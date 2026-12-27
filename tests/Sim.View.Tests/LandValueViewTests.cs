@@ -57,7 +57,7 @@ namespace Sim.View.Tests
             ulong hash = sim.State.ComputeHash();
             SheetVm vm = FieldSheets.ForTile(ctx, tile);
             LineVm row = vm.Lines.Single(l => l.Label == "Land value of this acre");
-            Assert.That(row.Value, Is.EqualTo("×" + ctx.Fmt.Decimal2(LandValueRules.Of(sim, tile))));
+            Assert.That(row.Value, Is.EqualTo(ctx.Fmt.Coins(LandRules.PriceAt(sim, sim.State.Land.Tiles[tile], LandValueRules.Of(sim, tile))) + " · " + LandValueViews.Against(ctx, LandValueRules.Of(sim, tile))));
             Assert.That(vm.Lines.IndexOf(row), Is.EqualTo(vm.Lines.FindIndex(l => l.Label == "Price") + 1));
             AssertWhys(sim, vm);
             Assert.That(sim.State.ComputeHash(), Is.EqualTo(hash), "a view reads and never changes");
@@ -91,7 +91,7 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             SheetVm yours = LandsSheet.Build(ctx);
             LineVm row = yours.Lines.First(l => l.Note != null && l.Note.StartsWith("Bought"));
-            Assert.That(row.Note, Does.Contain("land value ×"));
+            Assert.That(row.Note, Does.Contain("over a plain acre"));
             Assert.That(row.Action.Id, Is.EqualTo("sellLand:" + id));
             Assert.That(row.Action.Opens.Value.Kind, Is.EqualTo("SellLand"));
 

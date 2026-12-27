@@ -29,12 +29,11 @@ namespace Sim.View.Tests
         {
             Simulation village = Situations.Town();
             SheetVm v = TreasurySheet.Build(ViewKit2.Context(village));
-            Assert.That(v.Lines.Any(l => l.Tabs != null && l.Tabs.Any(t => t.Id == "tab:" + TreasurySheet.LifeTab)), Is.False, "no town life before the Township");
+            Assert.That(v.Tabs != null && v.Tabs.Any(t => t.Id == "tab:" + TreasurySheet.LifeTab), Is.False, "no town life before the Township");
 
             Simulation sim = Situations.TownshipBuilt();
             ViewContext ctx = ViewKit2.Context(sim);
-            LineVm tabs = TreasurySheet.Build(ctx).Lines.First(l => l.Tabs != null);
-            ActionVm life = tabs.Tabs.Single(t => t.Id == "tab:" + TreasurySheet.LifeTab);
+            ActionVm life = TreasurySheet.Build(ctx).Tabs.Single(t => t.Id == "tab:" + TreasurySheet.LifeTab);
             Assert.That(life.Opens, Is.EqualTo(new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.LifeTab)));
             sim.State.Township.TownLife = new TownLifeState();
             SheetVm unread = TreasurySheet.Build(ctx, TreasurySheet.LifeTab);
@@ -110,7 +109,7 @@ namespace Sim.View.Tests
             Assert.That(vm.Steps[land.Id], Is.EqualTo(3), "50 to 64 is the fourth step");
             Assert.That(vm.Labels.Count, Is.EqualTo(5));
             OverlayCardVm card = OverlayView.Card(ctx, OverlayKind.Crime, land.Id);
-            Assert.That(card.Value, Is.EqualTo(ctx.Fmt.Integer(TownLifeRules.CrimeAtTile(sim, land.Id).RoundToLong())), "the card is the sim's number");
+            Assert.That(card.Value, Does.StartWith(ctx.Fmt.Integer(TownLifeRules.CrimeAtTile(sim, land.Id).RoundToLong()) + " · "), "the card is the sim's number and what it means");
             Assert.That(card.WhyKey, Is.EqualTo("lifeCrimeAcre"));
             Assert.That(WhyView.Build(ctx, card.WhyKey, card.WhyId).Rows.Count, Is.GreaterThanOrEqualTo(4));
         }
@@ -133,7 +132,7 @@ namespace Sim.View.Tests
 
             // The choice sheet: one Promise button for each of 1, 2 and 4 closes.
             SheetVm promise = TownLifeSheet.Promise(ctx, p.Id);
-            var buttons = promise.Lines.Where(l => l.Action != null).Select(l => l.Action).ToList();
+            var buttons = promise.Lines.Where(l => l.Action != null && l.Action.Id != "answerPlot").Select(l => l.Action).ToList();
             Assert.That(buttons.Count, Is.EqualTo(3));
             Assert.That(ConfirmCards.For(ctx, buttons[0].Create(ctx.Now)), Is.Null, "a promise has no card: nothing is spent");
 
@@ -190,10 +189,10 @@ namespace Sim.View.Tests
                     return h == null || CivicRules.Covered(sim, civic, h.TileId);
                 });
                 bool enough = asking.Count - near < PetitionRules.Needed(sim, PetitionRules.Def(sim), yours.Count);
-                Assert.That(line, Is.EqualTo(near == asking.Count ? thing + " would reach all " + asking.Count + " of these families."
-                    : enough ? thing + " would reach " + near + " of these " + asking.Count + " families, enough to keep a promise."
-                    : near == 0 ? thing + " would reach none of these " + asking.Count + " families, so a promise could not be kept that way."
-                    : thing + " would reach only " + near + " of these " + asking.Count + " families. That may not be enough to keep a promise."));
+                Assert.That(line, Is.EqualTo(near == asking.Count ? thing + " would reach every family with this need now."
+                    : enough ? thing + " would reach " + near + " of the " + asking.Count + " families with this need now, enough to keep a promise."
+                    : near == 0 ? thing + " would reach none of the " + asking.Count + " families with this need now, so a promise could not be kept that way."
+                    : thing + " would reach only " + near + " of the " + asking.Count + " families with this need now. That may not be enough to keep a promise."));
             }
             Assert.That(TownLifeSheet.Reach(ctx, PetitionDef.Work), Is.Null, "nothing built answers a want of work");
 

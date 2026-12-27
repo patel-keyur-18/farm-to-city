@@ -147,6 +147,8 @@ namespace Sim.Core.Tests
                 Assert.That(sim.State.Credit.Foreclosures, Is.EqualTo(1), "the story ends in a foreclosure");
                 Assert.That(sim.State.Credit.Loans.Any(l => l.Lender == 1), Is.True, "the bank lent");
             }, "TakeLoan", "RepayLoan", "BuyParcel", "SellParcel", "AdvanceTo");
+            Simulation told = Replay(ReplayJson.Load(File.ReadAllText(TestContent.TestFile("golden/005-credit.json"))));
+            Assert.That(told.State.Credit.Foreclosures, Is.EqualTo(1), "the pinned story still ends in a foreclosure");
         }
 
         // Spec 001 AC-13.

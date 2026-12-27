@@ -261,12 +261,60 @@ namespace Sim.Core.Finance
             CheckCure(sim);
             if (!credit.PendingForeclosure || sim.State.Clock.IsAway) return;
             credit.NoticeLiveSeconds += 3600;
-            if (credit.NoticeLiveSeconds >= sim.Config.Game.Credit.Score.FinalNoticeLiveHours * 3600L) Foreclose(sim);
+            if (credit.NoticeLiveSeconds < sim.Config.Game.Credit.Score.FinalNoticeLiveHours * 3600L) return;
+            TakeOverdue(sim);
+            CheckCure(sim);
+            if (credit.PendingForeclosure) Foreclose(sim); // your cash was not enough
         }
 
         /// <summary>
-        /// Foreclosure (spec 005 §3.9): bought parcels with everything on them, then stored produce at the Floor until the debt is
-        /// covered; the bank is repaid first, then the others pro rata; the rest is written off; the score is set low.
+        /// The notice has run out: what is overdue comes out of the founder's own money before anything is seized (ADR 0330, 0331): your cash, your savings, then
+        /// the cash you could draw from your businesses. A business's loan takes its own cash first and the rest on your guarantee. As far as the money goes, in loan
+        /// id order; a loan paid up is cured.
+        /// </summary>
+        private static void TakeOverdue(Simulation sim)
+        {
+            long taken = 0, reached = 0;
+            foreach (Loan loan in sim.State.Credit.Loans)
+            {
+                if (loan.State != LoanState.Defaulted) continue;
+                Accrue(sim, loan, sim.Period);
+                long due = CreditRules.OverdueNow(sim, loan);
+                reached += Reach(sim, CreditRules.OverdueYours(sim, loan));
+                if (loan.BusinessId != 0)
+                {
+                    Business.Business b = sim.State.Businesses.Find(loan.BusinessId);
+                    long guaranteed = System.Math.Min(due - b.Ledger.Cash, sim.State.Ledger.Cash);
+                    if (guaranteed > 0)
+                    {
+                        Business.BusinessBooks.Guarantee(sim, b, guaranteed);
+                        taken += guaranteed;
+                    }
+                    Pay(sim, loan, due, "ledger.loanPayment", out _, out _, out _);
+                }
+                else taken += Pay(sim, loan, due, "ledger.loanPayment", out _, out _, out _);
+            }
+            if (taken > 0) sim.Emit(new OverdueTaken(sim.State.Clock.SimTime, taken, reached));
+        }
+
+        /// <summary>Brings the founder's cash up to <paramref name="need"/> from the savings deposit, then the cash of the businesses in id order (<see cref="CreditRules.Reachable"/>); returns what it moved.</summary>
+        private static long Reach(Simulation sim, long need)
+        {
+            Ledger ledger = sim.State.Ledger;
+            long before = ledger.Cash, savings = System.Math.Min(need - ledger.Cash, SavingsRules.Balance(sim));
+            if (savings > 0) SavingsRules.Take(sim, savings);
+            foreach (Business.Business b in CreditRules.Reached(sim))
+            {
+                long draw = System.Math.Min(need - ledger.Cash, Business.BusinessBooks.Drawable(b));
+                if (draw > 0) Business.BusinessBooks.TakeCash(sim, b.Id, draw);
+            }
+            return ledger.Cash - before;
+        }
+
+        /// <summary>
+        /// Foreclosure (spec 005 §3.9, ADR 0330): a business whose own loan defaulted, then bought parcels with everything on them, the other businesses,
+        /// animals, machines and stored produce at the Floor, one at a time and only until the debt is covered; the bank is repaid first, then the others
+        /// pro rata; the rest is written off; the score is set low.
         /// </summary>
         internal static void Foreclose(Simulation sim)
         {
@@ -276,31 +324,42 @@ namespace Sim.Core.Finance
             long t = sim.State.Clock.SimTime;
             long period = sim.Period;
 
-            // 0. A business on bought land, or whose own loan has defaulted, is closed (spec 016 §3.10): its stock and equipment sold,
-            // its debts repaid, what's still owed becoming your guaranteed loan; what it hands back joins the pot.
+            // 0. A business whose own loan has defaulted is closed (spec 016 §3.10): its stock and equipment sold, its debts repaid,
+            // what's still owed becoming your guaranteed loan; what it hands back joins the pot.
             long pot = 0;
-            if (sim.State.Businesses != null)
-                foreach (Business.Business b in sim.State.Businesses.Businesses.ToArray())
-                {
-                    if (b.Status == Business.BusinessStatus.Closed) continue;
-                    Loan own = b.LoanId == 0 ? null : credit.Find(b.LoanId);
-                    bool bought = !sim.State.Land.Parcels[sim.State.Land.Tiles[b.TileId].ParcelId].Protected;
-                    if (!bought && (own == null || own.State != LoanState.Defaulted)) continue;
-                    long before = ledger.Cash;
-                    Business.BusinessBooks.CloseDown(sim, b);
-                    pot += ledger.Cash - before;
-                }
+            Business.Business[] businesses = sim.State.Businesses == null ? new Business.Business[0] : sim.State.Businesses.Businesses.ToArray();
+            var closed = new List<string>();
+            void CloseDown(Business.Business b)
+            {
+                closed.Add(Business.BusinessRules.TypeOf(sim, b).Id);
+                long before = ledger.Cash;
+                Business.BusinessBooks.CloseDown(sim, b);
+                pot += ledger.Cash - before;
+            }
+            foreach (Business.Business b in businesses)
+            {
+                Loan own = b.Status == Business.BusinessStatus.Closed || b.LoanId == 0 ? null : credit.Find(b.LoanId);
+                if (own != null && own.State == LoanState.Defaulted) CloseDown(b);
+            }
 
             AccrueAll(sim, period);
-            long debt = 0;
-            foreach (Loan l in credit.Loans) if (l.IsOpen && l.BusinessId == 0) debt += l.Principal + l.ArrearsInterest + l.InterestAccrued;
+            // Everything you owe yourself, read again after each seizure: closing a business can add your guarantee to it.
+            long Debt()
+            {
+                long sum = 0;
+                foreach (Loan l in credit.Loans) if (l.IsOpen && l.BusinessId == 0) sum += l.Principal + l.ArrearsInterest + l.InterestAccrued;
+                return sum;
+            }
 
-            // 1. Bought parcels, in id order, with their crops and trees.
+            // 1. Bought parcels, in id order, with the businesses, crops and trees on them.
             var parcels = new List<string>();
             FarmSystem.Accrue(sim);
             foreach (Parcel parcel in sim.State.Land.Parcels)
             {
                 if (!parcel.Owned || parcel.Protected) continue;
+                if (pot >= Debt()) break;
+                foreach (Business.Business b in businesses)
+                    if (b.Status != Business.BusinessStatus.Closed && sim.State.Land.Tiles[b.TileId].ParcelId == parcel.Id) CloseDown(b);
                 foreach (int tile in defs.Map.Parcels[parcel.Id].Tiles)
                 {
                     Crop crop = sim.State.Farm.CropOn(tile);
@@ -333,11 +392,19 @@ namespace Sim.Core.Finance
             }
             FarmSystem.Refresh(sim);
 
+            // 1a. Businesses on land that isn't yours (a pitch in the square, a leased plot), in id order.
+            foreach (Business.Business b in businesses)
+            {
+                if (b.Status == Business.BusinessStatus.Closed || sim.State.Land.Parcels[sim.State.Land.Tiles[b.TileId].ParcelId].Protected) continue;
+                if (pot >= Debt()) break;
+                CloseDown(b);
+            }
+
             // 1b. Animals, in id order, at their fair price, only until the debt is covered (spec 012 §3.12). The shed stays (the yard).
             if (sim.State.Livestock != null)
                 foreach (Livestock.Animal a in sim.State.Livestock.Animals.ToArray())
                 {
-                    if (debt <= pot) break;
+                    if (pot >= Debt()) break;
                     long value = Livestock.LivestockRules.SellPrice(sim, a);
                     long gain = value - a.Cost;
                     ledger.Post(t, period, "ledger.animalSeized", "animal:" + a.Id, new Posting(Account.Cash, value), new Posting(Account.Livestock, -a.Cost),
@@ -352,7 +419,7 @@ namespace Sim.Core.Finance
             if (Sim.Core.Equipment.EquipmentRules.On(sim))
                 foreach (Sim.Core.Equipment.Machine m in sim.State.Equipment.Machines.ToArray())
                 {
-                    if (debt <= pot) break;
+                    if (pot >= Debt()) break;
                     if (m.Leased) continue;
                     long value = Sim.Core.Equipment.EquipmentRules.Sell(sim, m, "ledger.machineSeized", period);
                     pot += value;
@@ -361,6 +428,7 @@ namespace Sim.Core.Finance
 
             // 2. Stored produce at the Floor, highest value first, only until the debt is covered.
             var produce = new List<KeyValuePair<string, long>>();
+            long debt = Debt();
             if (debt > pot)
             {
                 var goods = defs.Market.Goods;
@@ -451,7 +519,7 @@ namespace Sim.Core.Finance
             credit.PendingForeclosure = false;
             credit.NoticeLiveSeconds = 0;
             credit.LoanSeenThisSeason = false;
-            sim.Emit(new ForeclosureCompleted(t, parcels, produce, raised, writtenOff, credit.Score));
+            sim.Emit(new ForeclosureCompleted(t, parcels, produce, raised, writtenOff, credit.Score, closed));
         }
 
         private static long StockValue(Simulation sim, int good)

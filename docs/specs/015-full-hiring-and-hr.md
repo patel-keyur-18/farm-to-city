@@ -139,7 +139,7 @@ As spec 006: no severance in probation (the first season), then 10% of the seaso
 
 ### 3.10 Processing order
 
-- Hourly, system Labour: applicants arrive for open posts (live only), reference checks finish, then work as spec 006 and 016 with each worker's output.
+- Hourly, system Labour: applicants arrive for open posts (live or away, ADR 0332), reference checks finish, then work as spec 006 and 016 with each worker's output.
 - Daily, system Labour: fatigue moves.
 - Seasonal, inside spec 005's settlement step 6: renewals (asked wages, raise requests, poaching drawn), training finished, motivation set for the season.
 

@@ -56,8 +56,8 @@ From one sheet, the player sees every business at a glance (how it's doing, its 
 | Needs you (!) | A business needs you when it is in trouble as `BusinessBooks.Short` says (open with nobody working it, or its overdraft used to the limit so its inputs stop). (As built, ADR 0174: the one-business card at load covers a town that runs several, so this is not a hub reason.) The badge counts businesses that need you. |
 | Profit this season | `BusinessBooks.NetProfit(BusinessBooks.Report(b, sim.Period))`: the season so far, as its Books tab shows. The top line adds them up. |
 | Cash | `b.Ledger.Cash`; the top line adds them up. |
-| Stars | Shown for businesses that earn stars (the shops and the mill, ADR 0092); others show none. |
-| Order | Open first, then building, then shut; within each by id. Closed (sold or wound up) businesses are not listed. |
+| Stars | One figure (★ 4.2) for businesses that earn stars (the shops and the mill, ADR 0092); others show none. |
+| Order | Those that need you first (ADR 0326); then open, then building; within each by id. Closed (sold or wound up) businesses are not listed. |
 | Take out | Opens `BusinessCashSheet` (*Take*) for that business; Back returns to the hub. |
 
 ### 3.4 Today's supply (US-268)
@@ -154,23 +154,27 @@ Badges: `(1)` a circle, `(11)` a pill, `(99+)` the cap.
 
 ### 7.2 The Businesses hub
 
+Redrawn as Preview 67 A (ADR 0326), one row a business:
+
 ```
 +--------------------------------------------------------------------+
-| [<-] (pic) Businesses                                        (X)   |
-|      Profit this season 42,300 (?)   ·   Cash 1,18,400 (?)          |
-| [Start a business]                                                  |
+| (pic) Your businesses                                        (X)   |
+| [ Profit this season ]  [ Cash ]  [ General manager ] (from the Town)|
+| All 9 businesses                        -13,98,452 (?)              |
+|                                  pay still to cover                 |
 |---------------------------------------------------------------------|
-| (mill)  Flour mill · Open · Manoj (miller)  ★★★☆  !                |
-|         Profit 18,200 (?) · Cash 64,000 (?)    [Take out] [See]    |
-| (stall) Vegetable stall · Open · You           ★★★★                 |
-|         Profit 9,100 (?) · Cash 21,000 (?)     [Take out] [See]    |
-|         Today: 38 kg from you, 12 kg bought (?)                     |
+| (stall) Tea stall ★ 3.3 [Needs you]           -5,555 (?)  [See]    |
+|         Nobody works here: hire someone                             |
+| (mill)  Flour mill ★ 4.2                     -59,474 (?)  [See]    |
+|         Open now · until 18:00 · Anita   pay still to cover         |
+| Start a business                                          [Start]   |
 +--------------------------------------------------------------------+
 ```
 
+- *Cash* has the same rows with the cash in each and *Take out*, which returns here.
+- Those that need you come first; the row says why ("Nobody works here", "Overdraft used up: it can't buy inputs").
 - *Start a business* opens today's Menu → Businesses start list.
-- A row's ! names why under it ("Nobody works here", "Overdraft used up: it can't buy inputs", "You run two: choose one").
-- *Why?* on: profit (its Books' lines), cash, stars, today's supply (each good, from you and bought, price paid), the totals.
+- *Why?* on: profit (its Books' lines), cash, the totals. Stars and today's supply are explained on the business's own pages.
 
 ### 7.3 The card: you run more than one
 

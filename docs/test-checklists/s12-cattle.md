@@ -37,7 +37,7 @@ The developer panel: hold the time card for 3 seconds. It has **+1 hour**, **+1 
 | 7 | US-205 (Hamlet) | The first time you open the cattle acre as a Hamlet | Dadi's letter page "Your cattle yard" (once) | | |
 | 8 | US-205 | **Snapshot**, then **Build the shed** | Coins go; "Your family is building the shed · Ready in 23 h 59 min". **+1 day**: the shed, trough, mangers, straw stack and neem appear on the acre | | **Screenshot** |
 | 9 | US-205 | Open the shed: **Buy a buffalo** | A card: price, milk a day, fat and price a litre, what she eats, feed cost bought vs your own, work, "Pays for herself in about 43 days on bought feed · 21 days on your own". **Buy her** | | **Screenshot** |
-| 10 | US-205, §3.7 | Right after buying, look at the bell | An alert "Straw for 0 days more" with **Fill**. **Fill** opens Fill it up / Enough for 2 days / 4 days | | |
+| 10 | US-205, §3.7 | Right after buying, look at the bell | An alert "Straw runs out today" with **Fill**. **Fill** opens Fill it up / Enough for 2 days / 4 days | | |
 | 11 | US-205 | Fill straw and feed for 4 days. On the shed, **Ask** your hand | The rows show "… of 10,000 kg · 4 days"; "Keeps straw and feed stocked: (your hand), for 3 days at a time" | | |
 | 12 | US-205, §3.5 | **+1 day** past 6:00, open the shed | "Milk this morning: … L · the co-op paid … at 6:00". Her row: "In milk, day 2 of 13 · … L this morning". Tap her: her card; the **?** on milk explains every factor | | **Screenshot** |
 | 13 | US-205 | On her card, **Sell at the fair** | It asks first. Keep her (or sell and check the coins) | | |

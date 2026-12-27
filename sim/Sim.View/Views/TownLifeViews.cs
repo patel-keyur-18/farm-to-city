@@ -172,6 +172,22 @@ namespace Sim.View.Views
             return ctx.Strings.Get("petition.reach." + how, "thing", ctx.Strings.Get("petition.reach.thing." + topic), "k", ctx.Fmt.Integer(near), "n", ctx.Fmt.Integer(asking.Count));
         }
 
+        /// <summary>What would answer a petition, with its price and the way to its plot (the Phase 3 Editor check, B31); null for a topic no one building answers (rent, work, a road).</summary>
+        public static LineVm Answer(ViewContext ctx, int topic)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            int civic = topic == PetitionDef.Hall ? CivicDef.Hall : topic == PetitionDef.Watchman && !StationRules.IsOpen(sim, StationRules.Police) ? CivicDef.Watchman : topic == PetitionDef.Playground ? CivicDef.Playground : -1;
+            int tile;
+            string price = null;
+            if (civic >= 0 && CivicRules.On(sim)) { tile = CivicRules.Def(sim, civic).Tile; if (!CivicRules.Built(sim, civic)) price = ctx.Fmt.Coins(CivicRules.Cost(sim, civic)); }
+            else if (topic == PetitionDef.Water && UtilityRules.On(sim)) { tile = UtilityRules.Def(sim, UtilityDef.Tower).Tile; if (!UtilityRules.Built(sim, UtilityDef.Tower)) price = ctx.Fmt.Coins(UtilityRules.Cost(sim, UtilityDef.Tower)); }
+            else if (topic == PetitionDef.Clinic && ClinicRules.On(sim)) { tile = ClinicRules.Def(sim).Tile; if (ClinicRules.State(sim).Status == ClinicStatus.None) price = ctx.Fmt.Coins(ClinicRules.Price(sim)); }
+            else if (topic == PetitionDef.School && Sim.Core.People.SchoolRules.On(sim)) { tile = Sim.Core.People.SchoolRules.Def(sim).Tile; if (Sim.Core.People.SchoolRules.State(sim).Status == Sim.Core.People.SchoolStatus.None) price = ctx.Fmt.Coins(Sim.Core.People.SchoolRules.Price(sim)); }
+            else return null;
+            return new LineVm(s.Get("petition.answer"), s.Get("petition.reach.thing." + topic)) { Note = price == null ? s.Get("petition.answerStands") : s.Get("petition.answerCost", "cost", price), Action = ActionVm.Open("answerPlot", s.Get("petition.seePlot"), new SheetRequest("Tile", tile)) };
+        }
+
         /// <summary>The Promise sheet (spec 026 §3.2): the petition, and a choice of when to keep it by. Nothing is spent; a promise can't be withdrawn.</summary>
         public static SheetVm Promise(ViewContext ctx, long id)
         {
@@ -183,6 +199,8 @@ namespace Sim.View.Views
             var vm = new SheetVm { Icon = "menu", Title = s.Get("petition.promiseTitle"), Subtitle = Text(ctx, p) };
             string reach = Reach(ctx, p.Topic, out bool keeps);
             if (reach != null) vm.Lines.Add(new LineVm(reach, null) { Banner = true, NoteTone = keeps ? Tone.Good : Tone.Warn });
+            LineVm answer = Answer(ctx, p.Topic);
+            if (answer != null) vm.Lines.Add(answer);
             foreach (int k in d.PromiseCloses)
             {
                 int closes = k;

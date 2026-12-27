@@ -32,6 +32,15 @@ namespace Sim.Core.Business
             return CommandResult.Ok;
         }
 
+        /// <summary>What you guaranteed is called: your cash into the business, to pay its lender.</summary>
+        internal static void Guarantee(Simulation sim, Business b, long amount)
+        {
+            long now = sim.State.Clock.SimTime;
+            string reference = "business:" + b.Id;
+            sim.State.Ledger.Post(now, sim.Period, "ledger.guarantee", reference, new Posting(Account.InvestmentInBusinesses, amount), new Posting(Account.Cash, -amount));
+            b.Ledger.Post(now, sim.Period, "ledger.guarantee", reference, new Posting(Account.Cash, amount), new Posting(Account.OwnersCapital, -amount));
+        }
+
         /// <summary>
         /// Drawings (§3.2): business Dr Owner's capital, Cr Cash; founder Dr Cash, Cr 1800 down to what this business still holds of
         /// your capital, the rest Cr 4300 Business drawings income.
@@ -294,8 +303,7 @@ namespace Sim.Core.Business
                 long shortfall = overdraft + owed + taxOwed + suppliers - l.Cash;
                 guaranteed = (shortfall + Money.Coin - 1) / Money.Coin * Money.Coin;
                 CreditSystem.Create(sim, sim.Config.Game.Credit.IndexOfLender(d.LenderId), guaranteed, d.GuaranteeTermSeasons);
-                sim.State.Ledger.Post(now, sim.Period, "ledger.guarantee", reference, new Posting(Account.InvestmentInBusinesses, guaranteed), new Posting(Account.Cash, -guaranteed));
-                l.Post(now, sim.Period, "ledger.guarantee", reference, new Posting(Account.Cash, guaranteed), new Posting(Account.OwnersCapital, -guaranteed));
+                Guarantee(sim, b, guaranteed);
             }
             if (overdraft > 0) l.Post(now, sim.Period, "ledger.overdraftRepaid", reference, new Posting(Account.Overdraft, overdraft), new Posting(Account.Cash, -overdraft));
             if (owed > 0) CreditSystem.Pay(sim, loan, owed, "ledger.loanPayment", out _, out _, out _);

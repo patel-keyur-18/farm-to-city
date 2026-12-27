@@ -16,7 +16,7 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             WhyVm why = WhyView.Build(ctx, "businessMarket", id);
             string all = string.Join(" ", why.Rows.Select(r => r.Label));
-            Assert.That(all, Does.Contain("400 kg of atta").And.Contain("100 kg of bran").And.Contain("2 days").And.Contain("village does not buy"));
+            Assert.That(all, Does.Contain("400 kg of atta").And.Contain("100 kg of bran").And.Contain("2 days").And.Contain("village buys only a little"));
         }
     }
 }

@@ -73,7 +73,7 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             SheetVm vm = FieldSheets.ForTile(ctx, tile);
             Assert.That(vm.Lines.Select(l => l.Label), Does.Contain("Status").And.Contain("Bricks").And.Contain("Cement").And.Contain("Timber").And.Contain("Ready in"));
-            Assert.That(vm.Lines.First(l => l.Label == "Status").Value, Is.EqualTo("Waiting for bricks"));
+            Assert.That(vm.Lines.First(l => l.Label == "Status").Value, Does.StartWith("Waiting for bricks, in about "));
             Assert.That(vm.Lines.First(l => l.Label == "Bricks").Value, Is.EqualTo("2,000 of 2,400 bricks"));
             Assert.That(vm.Actions.Any(a => a.Id == "materials" && a.Opens.Value.Kind == BuildingSheet.Kind), Is.True);
             AssertWhys(sim, vm);

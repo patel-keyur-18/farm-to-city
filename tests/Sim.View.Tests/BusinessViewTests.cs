@@ -174,7 +174,7 @@ namespace Sim.View.Tests
             Business b = sim.State.Businesses.Businesses.Single();
             SheetVm books = BusinessSheet.Build(ViewKit2.Context(sim), b.Id, BusinessSheet.Books);
             Assert.That(books.Lines.Where(l => l.IsHeader).Select(l => l.Label), Is.EqualTo(new[]
-                { "Profit and loss, this season so far", "Cash, this season so far", "What it owns and owes now", "Plan vs actual, a season" }));
+                { "Profit and loss, this season so far", "Cash in and out, this season so far", "What it owns and owes now", "Plan vs actual, a season" }));
             Assert.That(books.Lines.Single(l => l.Label == "After 4 full seasons").Value, Is.EqualTo("0 of 4 so far"));
             Assert.That(books.Lines.Single(l => l.Label == "Its worth to you").Value, Is.EqualTo(ViewKit2.Context(sim).Fmt.Coins(BusinessBooks.Equity(b))));
 

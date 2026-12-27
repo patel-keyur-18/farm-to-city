@@ -178,9 +178,12 @@ namespace Sim.View.Views
             switch (n.Id)
             {
                 case "deptOver":
+                {
+                    int most = -1; // the one most over, not the first in the list
                     for (int d = 0; d < TreasuryState.Departments; d++)
-                        if (t.OverBudget[d] >= 2) return new long[] { d, last.Rows[d].Needs, last.Rows[d].Budget };
-                    return null;
+                        if (t.OverBudget[d] >= 2 && (most < 0 || last.Rows[d].Needs - last.Rows[d].Budget > last.Rows[most].Needs - last.Rows[most].Budget)) most = d;
+                    return most < 0 ? null : new long[] { most, last.Rows[most].Needs, last.Rows[most].Budget };
+                }
                 case "serviceLow":
                     for (int d = 0; d < TreasuryState.Departments; d++)
                         if (last.Rows[d].Needs > 0 && t.Condition[d] < n.Threshold) return new long[] { d, t.Condition[d].Raw };
@@ -309,6 +312,43 @@ namespace Sim.View.Views
             long period = t.Reports[t.Reports.Count - 1].Period;
             AdvisorNote a = ctx.Sim.State.Guidance?.Advice.Find(x => x.Report && x.Key == period && d.IndexOf(x.Id) >= 0 && d.IsPlanner(d.Notes[d.IndexOf(x.Id)]));
             return a == null ? null : Line(ctx, a, false);
+        }
+
+        /// <summary>
+        /// The planner on a town that loses money or can't pay its next close (Phase 3 Editor check, B3): what would close the gap now, or the biggest thing that would stop the
+        /// loss. Read live, never kept. Null in opposition, where her levers are the chair's.
+        /// </summary>
+        internal static AdvisorVm PlannerOnMoney(ViewContext ctx, TreasuryRules.CloseForecast f, TreasuryRules.SeasonIncome income)
+        {
+            Simulation sim = ctx.Sim;
+            AdvisorDefs d = sim.Config.Game.Advisors;
+            int who = d == null ? -1 : System.Array.IndexOf(System.Linq.Enumerable.ToArray(d.Advisors), AdvisorDefs.PlannerId);
+            if (who < 0 || ElectionRules.InOpposition(sim)) return null;
+            var s = ctx.Strings;
+            TaxDef taxes = sim.Config.Game.Treasury.Taxes;
+            Fixed house = TaxRules.Next(sim, TaxKind.House), business = TaxRules.Next(sim, TaxKind.Business);
+            bool low = house < taxes.HouseRate || business < taxes.BusinessRate;
+            long policies = 0;
+            for (int i = 0; i < PolicyState.Count; i++) if (PolicyRules.LineActive(sim, i)) policies += PolicyRules.Cost(sim, (PolicyId)i);
+            if (PolicyRules.LineActive(sim, (int)PolicyId.MinWage)) policies += PolicyRules.ClerkRaise(sim); // the clerk's raise goes with it
+            string text;
+            if (f.Short > 0)
+                text = s.Get("planner.short", "cash", ctx.Fmt.Coins(f.Cash), "income", ctx.Fmt.Coins(f.Income), "due", ctx.Fmt.Coins(TreasurySheet.Goes(sim, f)), "short", ctx.Fmt.Coins(f.Short), "fix", s.Get(low ? policies > 0 ? "planner.fixBoth" : "planner.fixTax" : policies > 0 ? "planner.fixPolicy" : "planner.fixRaise"));
+            else
+            {
+                long loss = f.Due - income.Total, gain = low ? TreasuryRules.ExpectedIncome(sim, house < taxes.HouseRate ? taxes.HouseRate : house, business < taxes.BusinessRate ? taxes.BusinessRate : business) - income.Total : 0;
+                if (gain > 0) text = s.Get(gain >= loss ? "planner.taxStops" : "planner.taxHelps", "house", ctx.Fmt.Percent(taxes.HouseRate), "business", ctx.Fmt.Percent(taxes.BusinessRate), "gain", ctx.Fmt.Coins(gain));
+                else if (policies > 0) text = s.Get(policies >= loss ? "planner.policyStops" : "planner.policyHelps", "cost", ctx.Fmt.Coins(policies));
+                else text = s.Get("planner.raise");
+            }
+            return new AdvisorVm { Portrait = d.Portraits[who], Who = s.Get("advisor.who", "name", s.Get("advisor." + AdvisorDefs.PlannerId + ".name"), "role", s.Get("advisor." + AdvisorDefs.PlannerId + ".role")), Text = s.Get("advisor.quote", "line", text) };
+        }
+
+        /// <summary>"Safety, Utilities and Policies".</summary>
+        internal static string And(ViewContext ctx, List<string> items)
+        {
+            if (items.Count <= 1) return items.Count == 0 ? "" : items[0];
+            return string.Join(", ", items.GetRange(0, items.Count - 1)) + " " + ctx.Strings.Get("list.and") + " " + items[items.Count - 1];
         }
 
         /// <summary>The season report's line for <paramref name="period"/>, if an advisor spoke at its close.</summary>

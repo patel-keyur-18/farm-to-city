@@ -70,7 +70,7 @@ HandHours(hand) = HandDef.hoursPerDay × (HandDef.productivityBase + HandDef.pro
 | Time worked | Each roster member adds the seconds they were hired (`secondsWorked` += `until − t`), pro rata like their pay (ADR 0039, ADR 0048) |
 | Asks to move in | When a roster member's `secondsWorked` reaches `LabourPoolDef.regularThresholdDays` (default 6) × 86,400 (six full day-equivalents) and the founder has an empty hand's hut, they ask to move in: they join the applicants (§3.5) with their **skill and both traits known exactly**, at the asked wage for their skill. Emits `RegularAsksToMoveIn`. Once per person; they leave the roster when hired |
 | No hut | The request waits until a hut stands empty (the count is kept) |
-| Details (ADR 0041) | A regular joins the applicants even when `maxApplicants` are waiting; always accepts an offer (they asked to come); has a skill drawn when they ask (stream Applicants, key = their applicant id; the usual `[skillMin, skillMax]`), shown exactly, and two traits, the first their day-labour trait, both shown; asks only during live play (days hired while away still count); if not hired within `applicantWaitDays` goes back to day labour and never asks again. When hired they leave the roster and a new seeded neighbour takes their place (stream People, counter = the new roster id), so the pool stays at `rosterSize` |
+| Details (ADR 0041) | A regular joins the applicants even when `maxApplicants` are waiting; always accepts an offer (they asked to come); has a skill drawn when they ask (stream Applicants, key = their applicant id; the usual `[skillMin, skillMax]`), shown exactly, and two traits, the first their day-labour trait, both shown; asks live or away (ADR 0332); if not hired within `applicantWaitDays` goes back to day labour and never asks again. When hired they leave the roster and a new seeded neighbour takes their place (stream People, counter = the new roster id), so the pool stays at `rosterSize` |
 
 ### 3.4 The hand's hut
 
@@ -92,7 +92,7 @@ HandHours(hand) = HandDef.hoursPerDay × (HandDef.productivityBase + HandDef.pro
 | Interview | `Interview(applicantId)` reveals the second trait. Free; once per applicant (`AlreadyInterviewed`) |
 | Asked wage | `HandDef.marketWage × (wageBase + wagePerSkill × skill ÷ 100) × PriceIndex`, rounded to whole coins. Defaults 30,000 × (0.80 + 0.40 × skill ÷ 100): skill 50 asks 30,000 a season (about ₹10,000 a month with the hut, ADR 0039 §11), skill 30 asks 27,600, skill 70 asks 32,400 |
 | Offer | `OfferContract(applicantId)` at the asked wage. Seeded acceptance (stream Applicants, counter = applicant id, draw 2) with probability `HandDef.acceptChance` (0.85): accepted → §3.6; declined → the applicant leaves (`OfferDeclined`) |
-| Leaving | An applicant not hired within `HandDef.applicantWaitDays` (2) leaves (`ApplicantLeft`). Applicants never arrive or leave while away: the queue waits (ADR 0002: events needing a decision wait for the player) |
+| Leaving | An applicant not hired within `HandDef.applicantWaitDays` (2) leaves (`ApplicantLeft`). Applicants arrive live or away, at the same seeded times (ADR 0332), but never leave while away: they wait for the player's answer (ADR 0002) |
 | Post a job | `PostJob(wageOffer)` sends word through the village and the trader (owner decision, 2026-10-18). Needs an empty hut **or one being built**. Costs `JobPostDef.cost` (200 coins, Dr 5700, Cr Cash) and lasts until a hand is hired or `JobPostDef.days` (4) pass (`JobPostExpired`). While it lasts applicants come twice as often (`applicantEveryHours` × `JobPostDef.rateFactor` 0.5, jitter halved). `wageOffer`: **market** (as walk-ins) or **aboveMarket**: the wage is `JobPostDef.aboveMarketFactor` (1.10) × the asked wage, applicants' skill is drawn from `[skillMin + 10, skillMax + 10]` (30–80) and they accept with `JobPostDef.aboveMarketAccept` (0.95). One post at a time (`AlreadyPosted`). Paying above market brings better workers sooner (GDD Wages) |
 
 ### 3.6 The season contract (ADR 0008)
@@ -141,7 +141,7 @@ Examples: "keep wheat on the north field with certified seed and compost; offer 
 ### 3.9 Processing order and determinism
 
 - Daily pass, system Labour: the roster's availability for the new day is drawn (labourers on a crop stay, ADR 0048), applicants leave if their wait is over (live only).
-- Hourly pass, system Labour: applicants arrive (live only), hired labourers harvest ripe unordered fields and those whose time is up leave, then standing orders run.
+- Hourly pass, system Labour: applicants arrive (live or away, ADR 0332), hired labourers harvest ripe unordered fields and those whose time is up leave, then standing orders run.
 - Seasonal pass: renewals run inside spec 005's settlement (step 6); skill growth runs after.
 - People state is appended to `StateHash` after spec 003's section. Lists are kept in id order; nothing iterates a dictionary.
 
@@ -260,9 +260,9 @@ All tests are in `tests/Sim.Core.Tests`.
 | AC-1 | Loading `people.json` with `availablePerDay` above `rosterSize`, `skillMin > skillMax`, an unknown trait, or a `hand_hut` without `housesHands` fails validation naming the field | `ContentTests.People_Validation` |
 | AC-2 | The roster and each day's free labourers are the same for the same seed and differ by day; the free count equals `availablePerDay` for the season (labourers on a crop are not drawn, ADR 0048) | `DayLabourTests.Pool_Seeded` |
 | AC-3 | With only wheat sown at 18:00 (ready at midnight), hiring 2 labourers at 18:00 costs exactly `2 × 9,375 × 21,600 ÷ 86,400` = 4,687.50, posted to 5100; adds 16 hours a day to the Care pool, time-weighted; at midnight they harvest the wheat (`LabourersHarvested`) and go (`LabourersLeft`); hiring with nothing growing is rejected with `NotGrowing`, more than are free with `NoneAvailable`, and changes nothing (ADR 0049) | `DayLabourTests.Hire_CostAndCare` |
-| AC-4 | A labourer hired for 6 full day-equivalents in total asks to move in once a hand's hut is empty, as an applicant with skill and both traits known; not before the hut exists; 6 hires of an hour each are not enough (ADR 0039); the regular joins even with 3 waiting, always accepts, asks only live and once, and a new neighbour keeps the roster at 8 (ADR 0041) | `DayLabourTests.Regular_AsksToMoveIn` |
+| AC-4 | A labourer hired for 6 full day-equivalents in total asks to move in once a hand's hut is empty, as an applicant with skill and both traits known; not before the hut exists; 6 hires of an hour each are not enough (ADR 0039); the regular joins even with 3 waiting, always accepts, asks once, live or away (ADR 0332), and a new neighbour keeps the roster at 8 (ADR 0041) | `DayLabourTests.Regular_AsksToMoveIn` |
 | AC-5 | `BuildHandHut` costs 15,000 (Dr 1600), finishes exactly 24 hours later, depreciates 250 a season from the next close, and is rejected on a farm acre, the yard and unowned land (`NotQuarters`) and when the quarters are full (`NoRoom`) (ADR 0040) | `HutTests.Build_CostTimeDepreciation` |
-| AC-6 | With an empty hut, applicants arrive at the seeded times, at most 3 wait, each leaves after 2 days if not hired; none arrive or leave during an away advance | `ApplicantTests.Arrival_Queue_Away` |
+| AC-6 | With an empty hut, applicants arrive at the seeded times, at most 3 wait, each leaves after 2 live days if not hired; the same people arrive during an away advance and none leaves (ADR 0332) | `ApplicantTests.Arrival_Queue_Away`, `ApplicantTests.Arrival_ShortVisits` |
 | AC-7 | An applicant's shown range contains the true skill and is 30 wide (clamped at 0 and 100); the interview reveals exactly the second trait; the asked wage follows §3.5 (skill 50: 36,000) | `ApplicantTests.Profile_Interview_Wage` |
 | AC-8 | Over 10,000 seeded offers the acceptance rate is within 1 point of 85%; an accepted offer starting at mid-season prepays exactly half the wage (Dr 1110) and population rises by 1 | `ContractTests.Offer_Accept_Prepay` |
 | AC-9 | A skill-50 steady hand adds exactly 7.6 hours a day to the Care pool; hardworking 8.36; lazy 6.46 | `ContractTests.HandHours` |
@@ -350,7 +350,7 @@ The owner's device run: the yard becomes 2 acres (tile 29); hands' huts move to 
 
 ### Sprint 6 planning review (2026-10-19, ADR 0041)
 
-Regulars (US-067): they join even with a full queue, always accept, have a seeded skill drawn when they ask and both traits shown, ask only live and once, and a new neighbour refills the roster (§3.3, AC-4).
+Regulars (US-067): they join even with a full queue, always accept, have a seeded skill drawn when they ask and both traits shown, ask once, live or away (ADR 0332), and a new neighbour refills the roster (§3.3, AC-4).
 
 ### Phase 1 playtest findings (2026-10-21, ADR 0048)
 

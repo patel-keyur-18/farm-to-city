@@ -41,7 +41,7 @@ namespace Sim.View.Views
             foreach (long m in x.Members)
             {
                 Citizen c = sim.State.Citizens.Citizen(m);
-                if (c.Job == CitizenJob.Hand && sim.State.People.Hand(c.HandId) is Hand h)
+                if (c.Job == CitizenJob.Hand && sim.State.People.Hand(c.HandId) is Hand h && h.Contract == ContractState.Active)
                 {
                     Row(vm, ctx, "why.householdIncome.wage", Money(ctx, h.Wage), "name", TownWords.Name(ctx, c));
                     if (hut) Row(vm, ctx, "why.householdIncome.remit", "−" + Money(ctx, Sim.Core.Finance.Money.MulRate(h.Wage, sim.Config.Game.Population.RemitShare)));
@@ -53,7 +53,7 @@ namespace Sim.View.Views
                     Sim.Core.Definitions.BusinessTypeDef t = Sim.Core.Business.BusinessRules.TypeOf(sim, b);
                     long topUp = Sim.Core.Town.ScholarshipRules.TopUp(sim, c, b);
                     long trained = Sim.Core.Town.ScholarshipRules.ScholarPay(sim, c, b) - topUp;
-                    Row(vm, ctx, "why.householdIncome.business", Money(ctx, trained > 0 ? trained : Sim.Core.Business.BusinessRules.Wage(sim, t)), "name", TownWords.Name(ctx, c),
+                    Row(vm, ctx, "why.householdIncome.business", Money(ctx, b.Crewed != null && b.Crewed.Members.Contains(c.Id) ? Sim.Core.Business.CrewRules.PostWage(sim, t) : trained > 0 ? trained : Sim.Core.Business.BusinessRules.Wage(sim, t)), "name", TownWords.Name(ctx, c),
                         "business", BusinessWords.InSentence(ctx, t));
                     if (topUp > 0) Row(vm, ctx, "why.householdIncome.topUp", Money(ctx, topUp), "name", TownWords.Name(ctx, c));
                 }

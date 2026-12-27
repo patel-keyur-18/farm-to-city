@@ -159,8 +159,10 @@ Customers:  Today 1,840 cups · your share 46% [?]
             Village   12 coins · standard · ★★★☆☆ · no wait    38% [?]
             Newcomer   9 coins · standard · ★★☆☆☆            16% [?]
             Lost (closed or full): 120 cups [?]
-Settings:   price 10 [Change] · quality good [Change] · hours 6:00–20:00 [Change]
+Settings:   Open [8:00–20:00] [8:00–14:00] [14:00–20:00] · Price a cup [10% less] [usual] [10% more] [20% more] · Quality [Standard] [Good]
 ```
+
+**A shop's settings (ADR 0324, Preview 65)** open on the day's choices (hours, price, quality, kg a day), each choice a button with the one in use green; then marketing, the manager and benefits; cash, worth, selling, moving and closing last. A manager's section comes first once he runs the shop, and what he sets has no choices.
 
 The share's *Why?* lists each part of the attraction in words ("10% below the village's price: +0.15", "4 stars: +0.18", "a 2-minute wait: −0.04"). Map: the stall on its pitch with customers at the counter; a newcomer's stall appears on a pitch with an alert.
 

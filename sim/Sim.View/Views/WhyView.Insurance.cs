@@ -33,7 +33,7 @@ namespace Sim.View.Views
             PropertyInsuranceDef d = sim.Config.Game.Insurance.Property;
             WhyVm vm = New(ctx, "why.insProp.title", Money(ctx, InsuranceRules.PropertyPremium(sim)));
             Row(vm, ctx, "why.insProp.worth", Money(ctx, InsuranceRules.PropertyValue(sim)));
-            Row(vm, ctx, "why.insProp.rate", Money(ctx, InsuranceRules.PropertyPremium(sim)), "pct", Pct(ctx, d.Rate));
+            Row(vm, ctx, "why.insProp.rate", Money(ctx, InsuranceRules.PropertyPremium(sim)), "pct", ctx.Fmt.Decimal2(d.Rate * Fixed.FromInt(100)) + "%");
             Row(vm, ctx, "why.insProp.pays", Pct(ctx, Fixed.One - d.Excess));
             Row(vm, ctx, "why.insProp.carry", Pct(ctx, d.Excess));
             Text(vm, ctx, "why.insProp.text");

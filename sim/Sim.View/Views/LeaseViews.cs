@@ -154,7 +154,8 @@ namespace Sim.View.Views
             {
                 LeaseChoice choice = LeaseIds.ChoiceOf(b.Id);
                 long id = x.Id;
-                var line = new LineVm(null, null) { Action = ActionVm.Checked(ctx, b.Id, b.Label, b.Detail, b.Kind == ActionKind.Primary ? ActionKind.Primary : ActionKind.Secondary, at => new RenewLease(at, id, choice)) };
+                var line = new LineVm(null, null) { Action = ActionVm.Checked(ctx, b.Id, b.Label, b.Detail, choice == now ? ActionKind.Primary : ActionKind.Secondary, // the green one is what will happen
+                    at => new RenewLease(at, id, choice)) };
                 lines.Add(line);
             }
         }

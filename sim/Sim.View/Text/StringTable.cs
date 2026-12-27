@@ -94,7 +94,47 @@ namespace Sim.View.Text
                 sb.Append(value);
                 i = close;
             }
-            return sb.ToString();
+            return Tidy(sb.ToString());
+        }
+
+        /// <summary>
+        /// Counted nouns after a lone 1 read in the singular ("1 mason", "1 more order"), so a text that names a number needs no second form; a price
+        /// already "a kg" does not say it twice (the Phase 3 Editor check, D5). English only (ADR 0194).
+        /// </summary>
+        internal static string Tidy(string text)
+        {
+            if (text.IndexOf("/kg a kg", StringComparison.Ordinal) >= 0) text = text.Replace(" /kg a kg", " a kg");
+            for (int at = text.IndexOf("1 ", StringComparison.Ordinal); at >= 0; at = text.IndexOf("1 ", at + 1, StringComparison.Ordinal))
+            {
+                if (at > 0 && (char.IsLetterOrDigit(text[at - 1]) || text[at - 1] == '.' || text[at - 1] == ',')) continue; // 21, 1.1, 2,001
+                if (at >= 3 && string.CompareOrdinal(text, at - 3, "of ", 0, 3) == 0) continue; // "1 of 1 adults"
+                int start = at + 2, end = WordEnd(text, start);
+                if (end > start && end < text.Length && text[end] == ' ' && Between.Contains(text.Substring(start, end - start))) { start = end + 1; end = WordEnd(text, start); }
+                if (end > start && Ones.TryGetValue(text.Substring(start, end - start), out string one)) text = text.Substring(0, start) + one + text.Substring(end);
+            }
+            return text;
+        }
+
+        private static int WordEnd(string text, int i) { while (i < text.Length && char.IsLetter(text[i])) i++; return i; }
+
+        private static readonly HashSet<string> Between = new HashSet<string>(StringComparer.Ordinal) { "more", "new", "lane", "road", "big", "free" };
+
+        private static readonly Dictionary<string, string> Ones = Singulars(
+            "families family", "businesses business", "policies policy", "children child", "people person", "branches branch", "batches batch",
+            "acres", "accidents", "adults", "animals", "associations", "bags", "bricks", "buildings", "closes", "coins", "constables", "days", "diners", "evenings", "fields", "firefighters",
+            "hands", "homes", "hours", "households", "houses", "invoices", "jobs", "legs", "letters", "lines", "masons", "metres", "milkers", "milestones", "minutes", "months", "nights", "orders", "parcels", "pitches pitch", "places", "points",
+            "portions", "posts", "pupils", "quarrels", "residents", "riders", "rides", "roads", "rooms", "seasons", "seats", "sections", "shops", "stalls", "stars", "teachers", "times", "tonnes", "travellers", "trees", "trips",
+            "visits", "workers", "years");
+
+        private static Dictionary<string, string> Singulars(params string[] words)
+        {
+            var map = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (string w in words)
+            {
+                int space = w.IndexOf(' ');
+                map.Add(space < 0 ? w : w.Substring(0, space), space < 0 ? w.Substring(0, w.Length - 1) : w.Substring(space + 1));
+            }
+            return map;
         }
 
         private static string Find(string[] args, string name)

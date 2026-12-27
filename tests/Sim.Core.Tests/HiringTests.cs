@@ -41,6 +41,27 @@ namespace Sim.Core.Tests
             return x;
         }
 
+        // AC-1 (ADR 0332): the same people come for a business at the same times whether the player is here or away, at most 3 of them.
+        [Test]
+        public void Board_Applicants_Away()
+        {
+            Simulation live = Start(), away = Start();
+            var came = new System.Collections.Generic.List<long>[2];
+            for (int i = 0; i < 2; i++)
+            {
+                Simulation sim = i == 0 ? live : away;
+                Business.Business mill = BusinessTests.Mill(sim, hire: false);
+                long t = sim.State.Clock.SimTime;
+                Ok(sim, new PostJob(t, mill.Id, false));
+                sim.DrainEvents();
+                // Two days: no one who came has waited long enough to leave (applicantWaitDays 2).
+                Ok(sim, new AdvanceTo(t + 2 * Day, i == 0 ? Sim.Core.Time.AdvanceMode.Live : Sim.Core.Time.AdvanceMode.Away));
+                Assert.That(P(sim).OutsidersFor(mill.Id), Is.InRange(1, 3));
+                came[i] = sim.DrainEvents().OfType<ApplicantArrived>().Select(e => e.SimTime).ToList();
+            }
+            Assert.That(came[1], Is.EqualTo(came[0]));
+        }
+
         // AC-1: a post brings applicants for its role every 12 ± 6 h; townspeople without a town job apply at once with skill and traits known.
         [Test]
         public void Board_Applicants()

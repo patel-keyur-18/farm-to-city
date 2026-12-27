@@ -23,7 +23,7 @@ namespace Sim.View.Views
 
             rows.Add(LineVm.Header(s.Get("needs.survival")));
             rows.Add(Row(ctx, x.Id, "needs.food", x.FoodMet, x.FoodMet >= Fixed.One ? s.Get("needs.foodMet")
-                : s.Get("needs.foodShort", "pct", ctx.Fmt.Percent(x.FoodMet))));
+                : s.Get(x.Members.TrueForAll(m => sim.State.Citizens.Citizen(m) is Citizen c && (HouseholdRules.IsElder(sim, c) || HouseholdRules.IsChild(sim, c))) ? "needs.foodShortOld" : "needs.foodShort", "pct", ctx.Fmt.Percent(x.FoodMet))));
             int capacity = HappinessRules.Capacity(sim, x);
             rows.Add(Row(ctx, x.Id, "needs.shelter", HappinessRules.Shelter(sim, x), x.Members.Count <= capacity ? s.Get("needs.shelterMet")
                 : s.Get("needs.shelterShort", "n", ctx.Fmt.Integer(x.Members.Count), "cap", ctx.Fmt.Integer(capacity))));
@@ -43,7 +43,7 @@ namespace Sim.View.Views
                 rows.Add(Row(ctx, x.Id, "needs.safety", CivicRules.Safety(sim, x), CivicNote(ctx, x, CivicDef.Watchman)));
 
             rows.Add(LineVm.Header(s.Get("needs.belonging")));
-            rows.Add(Row(ctx, x.Id, "needs.worship", sim.Config.Game.Population.Belonging, s.Get("needs.worshipNotYet")));
+            rows.Add(Row(ctx, x.Id, "needs.worship", sim.Config.Game.Population.Belonging, s.Get(FestivalRules.On(sim) ? "needs.worshipNote" : "needs.worshipNotYet")));
             AddWaste(ctx, x, rows);
             Fixed sorted = UtilityRules.Recycled(sim);
             if (sorted > Fixed.Zero)

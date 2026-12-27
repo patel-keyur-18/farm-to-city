@@ -123,7 +123,10 @@ namespace Sim.Core.Tests
 
             // Foreclosure on the bought field: the shed goes at book value; with the first shed full, its animals are seized.
             Ok(sim, new SellAnimal(sim.State.Clock.SimTime, LivestockKit.L(sim).Animals.First(a => a.Shed == 0).Id));
+            // The bank takes only as much as the debt (ADR 0330): a small one, that the one bought field covers.
+            void Debt() { Finance.CreditSystem.Create(sim, sim.Config.Game.Credit.IndexOfLender("coop_bank"), Money(1_000), 8); }
             sim.DrainEvents();
+            Debt();
             Finance.CreditSystem.Foreclose(sim);
             Assert.That(LivestockRules.SecondShed(sim), Is.Null);
             Assert.That(sim.State.Land.Tiles[field].Occupied, Is.False);
@@ -135,6 +138,7 @@ namespace Sim.Core.Tests
             // A second shed being built is seized at its cost, and its job ends.
             Ok(sim, new BuyParcel(sim.State.Clock.SimTime, "w1"));
             Ok(sim, new BuildShed(sim.State.Clock.SimTime, field));
+            Debt();
             Finance.CreditSystem.Foreclose(sim);
             Assert.That((LivestockKit.L(sim).ShedReadyAt, LivestockRules.SecondShedTile(sim)), Is.EqualTo((0L, -1)));
             sim.AdvanceTo(sim.State.Clock.SimTime + 25 * Hour);

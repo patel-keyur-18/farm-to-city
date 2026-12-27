@@ -87,7 +87,7 @@ At each **Winter close**, after *Your year* and before Dadi's letters and the Co
 | Part | Rule |
 | --- | --- |
 | Population | Your households, and the old village's as its head-count, at the close. |
-| Net worth | At the close, in year-0 coins, and the change from last year. |
+| Net worth | At the close and its change from last year, as on *Your year*; then how much prices rose, what keeping pace needed, and whether it buys more or less than a year ago (ADR 0325; it was shown in year-0 coins). |
 | Best return | Of your **businesses** (the year's four season profits ÷ the capital you put in) and your **crops** (the year's income from the crop ÷ what you put into it: the seed and fertiliser of its sowings plus its share of the year's hired labour, shared among the crops by their sowings), the one with the biggest share, provided its profit is **at least 10,000 coins**; else **"a quiet year"**. Shown as "{name}: it earned {n} coins for every 100 you put in", with the profit and the money put in. |
 | Costliest loss | The biggest single line from a **closed list of one-off losses**: a repair after a fire, a loss on selling or closing a business or a machine, spoiled goods, something seized or defaulted, a business's losing season (its loss). **Ordinary costs (wages, seed, rent, fuel) never count.** Shown with its cause. None, and the line says so, when the year had no such loss. |
 | Citizen spotlight | §3.5. |

@@ -100,6 +100,19 @@ namespace Sim.Core.Events
         protected override string Describe() { return "FinalNotice(loans=" + string.Join(",", LoanIds) + ", hoursLeft=" + LiveHoursLeft + ")"; }
     }
 
+    /// <summary>The notice ran out and what was overdue came out of the founder's own money (ADR 0330, 0331): as much as there was.</summary>
+    public sealed class OverdueTaken : SimEvent
+    {
+        public long Amount { get; }
+
+        /// <summary>What of it was first moved to your cash from your savings and your businesses.</summary>
+        public long Reached { get; }
+
+        public OverdueTaken(long simTime, long amount, long reached = 0) : base(simTime) { Amount = amount; Reached = reached; }
+
+        protected override string Describe() { return "OverdueTaken(amount=" + Amount + ", reached=" + Reached + ")"; }
+    }
+
     /// <summary>A bought parcel was taken by foreclosure (spec 002 §5).</summary>
     public sealed class ParcelSeized : SimEvent
     {
@@ -126,9 +139,13 @@ namespace Sim.Core.Events
         public long WrittenOff { get; }
         public int NewScore { get; }
 
+        /// <summary>The businesses closed, as type ids.</summary>
+        public IReadOnlyList<string> Businesses { get; }
+
         public ForeclosureCompleted(long simTime, IReadOnlyList<string> parcels, IReadOnlyList<KeyValuePair<string, long>> produce,
-            long proceeds, long writtenOff, int newScore) : base(simTime)
+            long proceeds, long writtenOff, int newScore, IReadOnlyList<string> businesses = null) : base(simTime)
         {
+            Businesses = new List<string>(businesses ?? new string[0]).AsReadOnly();
             Parcels = new List<string>(parcels).AsReadOnly();
             Produce = new List<KeyValuePair<string, long>>(produce).AsReadOnly();
             Proceeds = proceeds;

@@ -171,7 +171,7 @@ namespace Sim.View.Tests
             Assert.That(sim.Execute(buy.Create(t)).Accepted, Is.True);
             Assert.That(card.Actions.Any(a => a.Id == "buyLoan"), Is.True, "the dairy loan");
             // Spec 012 §3.7: a first animal into an empty feed room is flagged at once, with Fill.
-            AlertVm low = Alerts.Build(ctx).First(a => a.Text.StartsWith("Straw for"));
+            AlertVm low = Alerts.Build(ctx).First(a => a.Text == "Straw runs out today");
             Assert.That((low.Level, low.Action.Opens.Value.Kind), Is.EqualTo((AlertLevel.Decision, "BuyInput")));
 
             // Her row on the shed opens her card; the card sells her at the fair after asking.

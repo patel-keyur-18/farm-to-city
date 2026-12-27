@@ -27,7 +27,10 @@ namespace Sim.View.Views
                 Row(vm, ctx, "why.event.choice", cost > 0 ? ctx.Fmt.Coins(cost) : s.Get("why.event.free"), "name", EventSheet.ChoiceLabel(ctx, p, c));
             }
             Row(vm, ctx, "why.event.odds", s.Get(ev.Disaster ? "why.event.oddsDisaster" : ev.Major ? "why.event.oddsMajor" : "why.event.oddsMinor"));
-            Text(vm, ctx, ev.Disaster ? "why.event.textDisaster" : "why.event.text");
+            int unanswered = EventRules.DefaultOf(sim, p); // what happens if you do not answer, whatever it costs
+            long wait = EventRules.ChoiceCost(sim, p.Def, unanswered, p);
+            if (unanswered != ev.Default) Text(vm, ctx, "why.event.millStrike");
+            Text(vm, ctx, ev.Disaster ? "why.event.textDisaster" : wait > 0 ? "why.event.textPaid" : "why.event.text", "name", EventSheet.ChoiceLabel(ctx, p, unanswered), "cost", ctx.Fmt.Coins(wait));
             return vm;
         }
 
@@ -80,9 +83,10 @@ namespace Sim.View.Views
             if (st == null || index < 0 || index >= st.History.Count) return New(ctx, "why.eventHist.title", "");
             EventRecord r = st.History[(int)index];
             EventDef ev = sim.Config.Game.Events.Events[r.Def];
-            WhyVm vm = New(ctx, "why.eventHist.title", EventSheet.Title(ctx, r.Def));
+            WhyVm vm = New(ctx, "why.eventHist.title", -r.Cash > EventSheet.PaidBack(sim, r) ? Money(ctx, -r.Cash - EventSheet.PaidBack(sim, r)) : s.Get("why.event.free"));
             Row(vm, ctx, "why.eventHist.chose", s.Get("event." + ev.Id + ".choice." + ev.Choices[r.Choice].Id));
             Row(vm, ctx, "why.eventHist.paid", r.Cash < 0 ? Money(ctx, -r.Cash) : s.Get("why.event.free"));
+            if (EventSheet.PaidBack(sim, r) > 0) Row(vm, ctx, "why.eventHist.back", "−" + Money(ctx, EventSheet.PaidBack(sim, r)));
             Row(vm, ctx, "why.eventHist.how", s.Get(r.Defaulted ? "why.eventHist.howDefault" : "why.eventHist.howYou"));
             Text(vm, ctx, "why.eventHist.text");
             return vm;

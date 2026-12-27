@@ -218,8 +218,12 @@ namespace Game.Presentation
             _safeRoot.Add(_toast);
         }
 
+        private string _heldToast; // said while an era's banner was up: shown once it has gone (the Phase 3 Editor check, C10)
+
         private void Toast(string text)
         {
+            if (_celebrating) { _heldToast = text; return; }
+            _toast.style.top = _sheet.IsOpen || _sheet.OverlayOpen ? 6 : 150; // over the title of an open page or card, never over what you are reading (C1)
             _toastText.text = text;
             _toast.style.display = DisplayStyle.Flex;
             _tweens.Run(_toast, 2.2f, Ease.Linear, k => _toast.style.opacity = k < 0.8f ? 1f : 1f - (k - 0.8f) / 0.2f, () => _toast.style.display = DisplayStyle.None);
@@ -356,6 +360,8 @@ namespace Game.Presentation
                     case EventRaised er: // spec 027: a card comes up on its own in its turn; closing it keeps it on the bell
                         if (!away) { long cardId = er.Id; QueueSheet(new SheetRequest(EventSheet.CardKind, cardId), () => EventSheet.Card(_ctx, cardId) != null); }
                         break;
+                    case OverdueTaken ot: Toast(LoanWords.Taken(_ctx, ot)); break; // spec 005 §3.9: the notice ran out, your cash paid
+                    case ForeclosureCompleted fc: QueueCard(() => LoanWords.Foreclosed(_ctx, fc), _ => { }); break; // and when it was not enough, what was sold
                     case FloodStruck fs: if (!away) QueueCard(() => EventSheet.FloodCard(_ctx, fs), _ => { }); break; // what the water took, told as it happens
                     case DealOffered dofr: // spec 028 §3.4: an investor's, a partner's or a buyer's card comes up on its own in its turn; closing it keeps it on the bell
                         if (!away) { long dealId = dofr.OfferId; QueueSheet(new SheetRequest(OwnerSheet.CardKind, dealId), () => global::Sim.Core.Business.OwnerRules.Find(Sim, dealId) != null); }
@@ -514,7 +520,7 @@ namespace Game.Presentation
                 case "People": _sheet.Show(PeopleSheet.Build(_ctx), refreshOnly); break;
                 case "Hire": _sheet.Show(PeopleSheet.Hire(_ctx), refreshOnly); break;
                 case HiringBoard.ListKind: _sheet.Show(HiringBoard.OpenJobs(_ctx), refreshOnly); break;
-                case "Word": _sheet.Show(HiringBoard.Build(_ctx, r.Id), refreshOnly); break;
+                case "Word": _sheet.Show(HiringBoard.Build(_ctx, r.Id, r.Arg), refreshOnly); break;
                 case "HrEvent":
                     if (Sim.State.People?.HrEvents.Find(x => x.Id == r.Id) == null) { _sheet.Close(); break; } // answered
                     _sheet.Show(HrEventSheet.Build(_ctx, r.Id), refreshOnly);
@@ -567,7 +573,7 @@ namespace Game.Presentation
                 case ShopPlaceSheet.Kind: _sheet.Show(ShopPlaceSheet.Build(_ctx, (int)r.Id, r.Arg), refreshOnly); break; // a pitch in the square or your acre (spec 017 §3.4)
                 case "ShedPlacement": if (!refreshOnly) StartPlacing(PlaceKind.Shed); break;
                 case "Businesses": _sheet.Show(BusinessesSheet.Build(_ctx), refreshOnly); break;
-                case BusinessHub.Kind: _sheet.Show(BusinessHub.Build(_ctx), refreshOnly); break;
+                case BusinessHub.Kind: _sheet.Show(BusinessHub.Build(_ctx, r.Arg), refreshOnly); break;
                 case SupplySheet.CapKind: _sheet.Show(SupplySheet.Cap(_ctx, r.Id, r.Arg), refreshOnly); break;
                 case DairyFarmSheets.AddKind: _sheet.Show(DairyFarmSheets.AddShed(_ctx, r.Id), refreshOnly); break; // a shed to add to the dairy farm (Preview 47)
                 case PlantSheets.LineKind: _sheet.Show(PlantSheets.Line(_ctx, r.Id, r.Arg), refreshOnly); break; // a line of the food plant (spec 042, Preview 37)

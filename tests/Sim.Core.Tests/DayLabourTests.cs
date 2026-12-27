@@ -165,15 +165,12 @@ namespace Sim.Core.Tests
             Assert.That(P(sim).Applicants, Is.Empty);
             Neighbour regular = P(sim).Roster.Where(n => n.SecondsWorked >= 6 * Day).OrderBy(n => n.Id).First();
 
-            // Not while away: the ask waits for the player (ADR 0002).
+            // Once the hut stands, they ask, while away too (ADR 0332), with skill and both traits known, the first their day-labour trait.
+            // They wait for the answer: nobody leaves while the player is away.
             Ok(sim, new BuildHandHut(sim.State.Clock.SimTime, QuartersTile));
             sim.DrainEvents();
-            Ok(sim, new AdvanceTo(sim.State.Clock.SimTime + 2 * Day, AdvanceMode.Away));
-            Assert.That(sim.DrainEvents().OfType<Events.RegularAsksToMoveIn>(), Is.Empty);
-
-            // Live again: they ask within the hour, with skill and both traits known, the first their day-labour trait.
-            sim.AdvanceTo(sim.State.Clock.SimTime + Hour);
-            Events.RegularAsksToMoveIn ask = sim.PendingEvents.OfType<Events.RegularAsksToMoveIn>().Single();
+            Ok(sim, new AdvanceTo(sim.State.Clock.SimTime + 5 * Day, AdvanceMode.Away));
+            Events.RegularAsksToMoveIn ask = sim.DrainEvents().OfType<Events.RegularAsksToMoveIn>().Single();
             Applicant a = P(sim).Applicant(ask.ApplicantId);
             Assert.That((ask.NeighbourId, a.FromRosterId, a.Name, a.Trait1), Is.EqualTo((regular.Id, regular.Id, regular.Name, regular.Trait)));
             Assert.That((a.SkillKnown, a.SecondTraitKnown), Is.EqualTo((true, true)));

@@ -74,7 +74,7 @@ namespace Sim.View.Views
             foreach (Contract o in st.Offers) names.Add(s.Get(Good(sim, o).NameKey).ToLowerInvariant());
             list.Add(new AlertVm
             {
-                Level = AlertLevel.Info, Text = s.Get("alert.contractOffers", "crops", string.Join(", ", names)),
+                Level = AlertLevel.Info, Text = s.Get("alert.contractOffers", "crops", ProgressSheet.And(ctx, names)),
                 Action = ActionVm.Open("contracts", s.Get("action.openStore"), new SheetRequest("Store", 0)),
             });
         }

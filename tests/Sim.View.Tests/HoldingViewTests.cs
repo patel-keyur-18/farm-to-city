@@ -48,7 +48,7 @@ namespace Sim.View.Tests
         public void Board_Offer_Hub_Report_LetGo()
         {
             Simulation sim = Town();
-            SheetVm hub = BusinessHub.Build(ViewKit2.Context(sim));
+            SheetVm hub = BusinessHub.Build(ViewKit2.Context(sim), BusinessHub.GroupTab);
             LineVm none = hub.Lines.Single(l => l.Label == "No general manager");
             Assert.That(none.Note, Does.Contain("2 to 4").And.Contain("1.0% to 3.0%"));
             Assert.That(none.Action.Opens.Value.Id, Is.EqualTo(HiringRules.HoldingPlace));
@@ -75,20 +75,20 @@ namespace Sim.View.Tests
             Holding h = sim.State.Businesses.Holding;
             Assert.That(h, Is.Not.Null);
 
-            hub = BusinessHub.Build(ViewKit2.Context(sim));
+            hub = BusinessHub.Build(ViewKit2.Context(sim), BusinessHub.GroupTab);
             LineVm bakeryRow = hub.Lines.First(l => l.WhyKey == "holdingSave" && l.WhyId == Of(sim, "bakery").Id);
             Assert.That(bakeryRow.Action.Enabled, Is.False, "its own manager");
             LineVm millRow = hub.Lines.First(l => l.WhyKey == "holdingSave" && l.WhyId == Of(sim, "flour_mill").Id);
-            Assert.That(millRow.Label, Does.StartWith("Not in "));
+            Assert.That(millRow.Note, Does.StartWith("Not in "));
             Ok(sim, millRow.Action.Create(T(sim)));
-            millRow = BusinessHub.Build(ViewKit2.Context(sim)).Lines.First(l => l.WhyKey == "holdingSave" && l.WhyId == Of(sim, "flour_mill").Id);
-            Assert.That(millRow.Label, Does.Contain("nothing back until a second"));
+            millRow = BusinessHub.Build(ViewKit2.Context(sim), BusinessHub.GroupTab).Lines.First(l => l.WhyKey == "holdingSave" && l.WhyId == Of(sim, "flour_mill").Id);
+            Assert.That(millRow.Note, Does.Contain("nothing back until a second"));
             Assert.That(millRow.Action.Label, Is.EqualTo("Remove"), "not the cash button's words");
             Ok(sim, new DismissManager(T(sim), Of(sim, "bakery").Id));
             Situations.Hire(sim, Of(sim, "bakery").Id);
             Ok(sim, new JoinHolding(T(sim), Of(sim, "bakery").Id));
-            hub = BusinessHub.Build(ViewKit2.Context(sim));
-            Assert.That(hub.Lines.First(l => l.WhyKey == "holdingSave" && l.WhyId == Of(sim, "flour_mill").Id).Label, Does.Contain("gets back"));
+            hub = BusinessHub.Build(ViewKit2.Context(sim), BusinessHub.GroupTab);
+            Assert.That(hub.Lines.First(l => l.WhyKey == "holdingSave" && l.WhyId == Of(sim, "flour_mill").Id).Note, Does.Contain("gets back"));
             Assert.That(hub.Lines.Single(l => l.Label == "Judged on").Note, Does.Contain("profit, plus"));
             Whys(sim, hub);
             SheetVm card = BusinessSheet.Build(ViewKit2.Context(sim), Of(sim, "bakery").Id, BusinessSheet.Today);
@@ -96,7 +96,7 @@ namespace Sim.View.Tests
             Whys(sim, card);
 
             sim.AdvanceTo((T(sim) / sim.Clock.SecondsPerSeason + 1) * sim.Clock.SecondsPerSeason + 2 * 3600);
-            hub = BusinessHub.Build(ViewKit2.Context(sim));
+            hub = BusinessHub.Build(ViewKit2.Context(sim), BusinessHub.GroupTab);
             LineVm who = hub.Lines.First(l => l.WhyKey == "holdingWage");
             Assert.That(who.Note, Does.Contain("on the first business").And.Contain("from your cash"));
             Assert.That(who.Action.Opens.Value.Kind, Is.EqualTo(HoldingSheet.ReportKind));

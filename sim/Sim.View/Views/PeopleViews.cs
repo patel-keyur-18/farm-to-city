@@ -18,6 +18,13 @@ namespace Sim.View.Views
         /// <summary>A name inside a sentence: "The community hall" as "the community hall" (Sprint 51, D13).</summary>
         internal static string Mid(string name) { return string.IsNullOrEmpty(name) ? name : char.ToLowerInvariant(name[0]) + name.Substring(1); }
 
+        /// <summary>"Resting today · Seed Fair" on a festival's day, "Voting until 13:00" on a poll's morning, or null: nobody works then, whatever their orders.</summary>
+        public static string Resting(ViewContext ctx)
+        {
+            if (Sim.Core.Town.FestivalRules.IsDay(ctx.Sim)) return ctx.Strings.Get("people.restingToday", "name", FestivalSheet.TodayName(ctx));
+            return Sim.Core.Town.FestivalRules.Resting(ctx.Sim) ? ctx.Strings.Get("people.voting", "until", Sim.Core.Town.ElectionRules.Def(ctx.Sim).VoteUntilHour + ":00") : null;
+        }
+
         /// <summary>Stars for a skill range: solid to the low end, faded to the high end (both rounded to the nearest star).</summary>
         public static StarsVm Stars(ViewContext ctx, int low, int high)
         {
@@ -248,7 +255,9 @@ namespace Sim.View.Views
             // Labourers at work: your townspeople by name (ADR 0083 §6), then the neighbours together; out of working hours, home for the night.
             bool night = !MapView.WorkingHours(ctx.Now % 86400);
             long morning = ctx.Now / 86400 * 86400 + 7 * 3600 + (ctx.Now % 86400 >= 7 * 3600 ? 86400 : 0); // the next 7:00
-            string Night(long hiredUntil) => s.Get(hiredUntil > morning ? "people.nightNote" : "people.nightOff"); // back only if still hired
+            string resting = PeopleWords.Resting(ctx);
+            bool feastNext = Sim.Core.Town.FestivalRules.WasFestival(sim, morning / 86400); // the next working day is a festival's: nobody is back at 7:00
+            string Night(long hiredUntil) => s.Get(hiredUntil > morning && !feastNext ? "people.nightNote" : "people.nightOff"); // back only if still hired
             var town = new List<Citizen>();
             foreach (Citizen c in PeopleRules.TownLabourers(sim)) if (c.Labouring(ctx.Now)) town.Add(c);
             int working = 0;
@@ -260,13 +269,13 @@ namespace Sim.View.Views
                 long home = sim.State.Citizens.Household(c.HouseholdId)?.HomeId ?? 0;
                 vm.Lines.Add(new LineVm(TownWords.Name(ctx, c), s.Get("people.workingTill", "time", ForecastView.AtTime(ctx, c.LabourUntil)), "free")
                 {
-                    Icon = TownWords.Portrait(ctx, c), Note = night ? Night(c.LabourUntil) : TownWords.Home(ctx, home),
+                    Icon = TownWords.Portrait(ctx, c), Note = night ? Night(c.LabourUntil) : resting ?? TownWords.Home(ctx, home),
                     Action = ActionVm.Open("citizen:" + c.Id, s.Get("action.see"), new SheetRequest("Citizen", c.Id)),
                 });
             }
             if (working > 0)
                 vm.Lines.Add(new LineVm(s.Plural("people.neighboursN", working), s.Get("people.workingTill", "time", ForecastView.AtTime(ctx, until)), "free")
-                    { Icon = "person_labourer_m", Note = night ? Night(until) : s.Get("people.workingNote") });
+                    { Icon = "person_labourer_m", Note = night ? Night(until) : resting ?? s.Get("people.workingNote") });
 
             // Hands.
             vm.Lines.Add(LineVm.Header(s.Get("people.hands")));
@@ -282,7 +291,7 @@ namespace Sim.View.Views
                     lapsed ? "hand.lapse" : "hand.hours", h.Id)
                 {
                     Stars = PeopleWords.Stars(ctx, skill, skill), Icon = HandIcon(ctx, h.Name),
-                    Note = lapsed ? s.Get("people.unpaid") : (night ? s.Get("people.nightNote") + " · " : "")
+                    Note = lapsed ? s.Get("people.unpaid") : (night ? Night(long.MaxValue) + " · " : resting != null ? resting + " · " : "")
                         + (targets.Count == 0 ? s.Get("people.handNoOrders") : s.Get("people.handOrders", "list", string.Join(", ", targets))),
                     NoteTone = lapsed ? Tone.Warn : Tone.Plain,
                 };
@@ -477,7 +486,7 @@ namespace Sim.View.Views
                 Subtitle = ctx.Strings.Get("hand.subtitle", "time", ctx.Fmt.Duration(ctx.Now - h.HiredAt)),
             };
             vm.Lines.Add(new LineVm(ctx.Strings.Get("hand.skill"), PeopleWords.Band(ctx, skill), "hand.skill", h.Id) { Stars = PeopleWords.Stars(ctx, skill, skill), Note = SkillGrowth(ctx, h) });
-            vm.Lines.Add(new LineVm(ctx.Strings.Get("hand.work"), PeopleWords.Work(ctx, h), "hand.hours", h.Id) { Note = ctx.Strings.Get("hand.workNote", "hours", ctx.Fmt.Decimal1(PeopleRules.FieldHoursOf(sim, h))) });
+            vm.Lines.Add(new LineVm(ctx.Strings.Get("hand.work"), PeopleWords.Work(ctx, h), "hand.hours", h.Id) { Note = PeopleWords.Resting(ctx) ?? ctx.Strings.Get("hand.workNote", "hours", ctx.Fmt.Decimal1(PeopleRules.FieldHoursOf(sim, h))) });
             if (Sim.Core.Equipment.EquipmentRules.On(sim))
                 foreach (Sim.Core.Equipment.Machine m in sim.State.Equipment.Machines)
                 {

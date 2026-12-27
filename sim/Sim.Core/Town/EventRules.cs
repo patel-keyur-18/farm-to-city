@@ -415,7 +415,7 @@ namespace Sim.Core.Town
                     if (bs.Count == 0) return false;
                     Business.Business b = bs[Pick(sim, bs.Count, def)];
                     target = b.Id;
-                    if (b.Stars < ev.Mod("lowBelow")) Mul(ev.Mod("lowStars"), 1);
+                    if (ShopRules.Rated(BusinessRules.TypeOf(sim, b)) && b.Stars < ev.Mod("lowBelow")) Mul(ev.Mod("lowStars"), 1);
                     if (b.Quality >= 2) Mul(ev.Mod("goodQuality"), 2);
                     break;
                 }

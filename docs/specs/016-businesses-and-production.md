@@ -161,7 +161,7 @@ Your village has no chakki: its people carry their wheat to the one in the next 
 | What the player can do | Put cash in; take or restructure the business loan; sell the stock; close |
 | Closing | The worker leaves; stock is sold to the trader; the equipment and building sell at 60% of book value (or stay as an empty shed); loans and overdraft are repaid from that; what's still owed becomes your own co-op bank loan (you guaranteed it) over 4 seasons at the bank's rate, joining spec 005's loans; any cash left comes to you |
 | Credit | A business that misses a loan payment counts on your credit score as your own (spec 005 §3.7) |
-| Foreclosure | A business on bought land is seized with that land (spec 005 §3.9 step 1); one on the inherited acres is protected with them (ADR 0009), as the family houses are |
+| Foreclosure | A business's missed loan is paid from its own cash, then from yours (you guaranteed it), before anything is seized (ADR 0330). Without enough, it is closed, on inherited land too. Any other business on bought land goes only with that land, one on a pitch or a leased plot only after the land, and only until your debt is covered (spec 005 §3.9); one on the inherited acres is protected with them (ADR 0009), as the family houses are |
 | Never stuck | Closing always frees the founder; the farm carries on (ADR 0009) |
 
 ### 3.11 Processing order
@@ -201,6 +201,8 @@ Hourly pass, system Business (after Market): each open business works in id orde
 | Take a business loan | Interest | Opens sooner | You guarantee it | Repay early |
 
 ## 7. UI
+
+**The first page (ADR 0323, Preview 64)** opens on *Earned this season*, *The season's pay* (with a pitch's rent) and *Profit so far*, each with its *Why?*, and one line on how the business stands; what it made today follows.
 
 ```
 Menu → Businesses

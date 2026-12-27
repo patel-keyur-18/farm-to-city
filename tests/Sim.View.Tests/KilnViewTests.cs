@@ -111,14 +111,14 @@ namespace Sim.View.Tests
             string ten = ViewKit2.Context(sim).Fmt.Integer(KilnRules.PerHour(sim, b) * 10);
             Assert.That(vm.Lines.First(l => l.Label == "Bricks made today").Value, Is.EqualTo(ten + " of " + ten), "ten open hours at the hand's rate");
             Assert.That(vm.Lines.First(l => l.Label == "A brick costs you").Value, Does.EndWith("in fuel"));
-            Assert.That(vm.Lines.Any(l => l.Label.StartsWith("Wet clay")), Is.False);
+            Assert.That(vm.Lines.Any(l => l.Label != null && l.Label.StartsWith("Wet clay")), Is.False);
             AssertWhys(sim, vm);
 
             ToSeason(sim, Season.Monsoon);
             sim.AdvanceTo(sim.State.Clock.SimTime + 12 * 3600);
             SheetVm wet = BusinessSheet.Build(ViewKit2.Context(sim), b.Id);
             Assert.That(wet.Subtitle, Is.EqualTo("Closed for the Monsoon · fires again in Winter"));
-            Assert.That(wet.Lines.Any(l => l.Label.StartsWith("Wet clay can't be fired")), Is.True);
+            Assert.That(wet.Lines.Any(l => l.Label != null && l.Label.StartsWith("Wet clay can't be fired")), Is.True);
             AssertWhys(sim, wet);
             Assert.That(BusinessSheet.Build(ViewKit2.Context(sim), b.Id, BusinessSheet.Settings).Lines.Count, Is.GreaterThan(0));
             Assert.That(BusinessSheet.Build(ViewKit2.Context(sim), b.Id, BusinessSheet.Books).Lines.Count, Is.GreaterThan(0));

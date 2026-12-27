@@ -1740,6 +1740,17 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 **The Town playtest** (US-336, US-337) runs beside Phase 4B with no sprint number; its findings are ad hoc work (ADR 0314). Sprint 52 onwards is Phase 4B.
 
 
+## Ad hoc before Sprint 52 · The Phase 3 Editor check (no sprint number)
+
+Asked for by the owner on 2026-12-25: as a player, they find the Township confusing (festivals, the treasury, the businesses). Branch `fix/phase-3-editor-check`, from `main` after PR #67. No story points.
+
+- [x] **Part 1, check (2026-12-25, 100 findings):** every row of the Phase 3 checklists (`s20` to `s26`, `s28`) by scripted touch, a pass or a fail; the average-player test on every Township screen, card, alert, toast and *Why?* and on every business kind up to the Township. Findings in `docs/test-checklists/phase-3-editor-check-findings.md`. Nothing fixed while checking.
+- [x] **The owner's review** of the findings.
+- [x] **Part 2, fix (2026-12-26, 106 findings with F1 to F6):** every finding at its cause, tests first, seen right in the Editor again; rule and screen-design changes to the owner first, one at a time.
+- [x] The Release-only compile and the independent review (no blocker, all fixed; ADR 0331).
+- [x] `balance.yml` at 200 seeds on the final code (run 51927460992, all four parts pass), the pull request (#68).
+- [x] Added to it (owner, 2026-12-26): people come asking for work while the player is away (ADR 0332), the balance run weekly (ADR 0333).
+
 ## Sprint 52 · Phase 4 · Town & City (4B: picture compression, then the plan)
 
 - **Status:** Planned (starts on the owner's word, after PR #67 is merged)

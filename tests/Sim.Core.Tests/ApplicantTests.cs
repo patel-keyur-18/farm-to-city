@@ -44,16 +44,34 @@ namespace Sim.Core.Tests
             var left = sim.DrainEvents().OfType<ApplicantLeft>().ToList();
             Assert.That(left.Select(e => e.ApplicantId), Is.EqualTo(new long[] { 1 }));
 
-            // Nothing arrives or leaves while away; the queue waits.
+            // The same people come at the same times while away (ADR 0332), and nobody leaves until the player has had two live days.
             Simulation away = Start();
             BuildHut(away);
-            away.AdvanceTo(away.State.Clock.SimTime + Hour);
-            int waiting = P(away).Applicants.Count;
             away.DrainEvents();
-            Ok(away, new AdvanceTo(away.State.Clock.SimTime + 72 * Hour, AdvanceMode.Away));
+            Ok(away, new AdvanceTo(built + 6 * Day, AdvanceMode.Away));
             var events = away.DrainEvents();
-            Assert.That(events.OfType<ApplicantArrived>().Concat<SimEvent>(events.OfType<ApplicantLeft>()), Is.Empty);
-            Assert.That(P(away).Applicants.Count, Is.EqualTo(waiting));
+            Assert.That(events.OfType<ApplicantArrived>().Select(e => e.SimTime), Is.EqualTo(expected), "at most 3 wait");
+            Assert.That(events.OfType<ApplicantLeft>(), Is.Empty);
+            long back = away.State.Clock.SimTime;
+            away.AdvanceTo(CeilHour(back) + 2 * Day - 2 * Hour);
+            Assert.That(away.DrainEvents().OfType<ApplicantLeft>(), Is.Empty);
+            away.AdvanceTo(CeilHour(back) + 2 * Day);
+            Assert.That(away.DrainEvents().OfType<ApplicantLeft>().Select(e => e.ApplicantId), Is.EqualTo(new long[] { 1, 2, 3 }));
+        }
+
+        // Spec 006 AC-6 (ADR 0332): a town only ever opened for two minutes, never as the clock passes a full hour, still gets its people.
+        [Test]
+        public void Arrival_ShortVisits()
+        {
+            Simulation sim = Start();
+            BuildHut(sim);
+            sim.AdvanceTo(CeilHour(sim.State.Clock.SimTime) + 10 * 60);
+            Ok(sim, new PostJob(sim.State.Clock.SimTime, false));
+            sim.DrainEvents();
+            Ok(sim, new AdvanceTo(sim.State.Clock.SimTime + Day - 120, AdvanceMode.Away));
+            sim.AdvanceTo(sim.State.Clock.SimTime + 120);
+            Assert.That(sim.DrainEvents().OfType<ApplicantArrived>(), Is.Not.Empty);
+            Assert.That(P(sim).Applicants, Is.Not.Empty);
         }
 
         // Spec 006 AC-7.

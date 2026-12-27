@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 using Sim.Core.Commands;
 using Sim.Core.Definitions;
@@ -219,6 +220,40 @@ namespace Sim.Core.Finance
                 AccruedSince(sim, l, now, out long i, out long p);
                 sum += i + p;
             }
+            return sum;
+        }
+
+        /// <summary>What a loan in arrears needs paid to be cured, now: the missed instalments with all the interest run up (ADR 0330).</summary>
+        public static long OverdueNow(Simulation sim, Loan loan)
+        {
+            if (!loan.IsOpen || !loan.HasArrears) return 0;
+            AccruedSince(sim, loan, sim.State.Clock.SimTime, out long i, out long p);
+            return loan.ArrearsPrincipal + loan.ArrearsInterest + loan.InterestAccrued + i + p;
+        }
+
+        /// <summary>What of a loan's overdue falls on the founder's own money: all of it, or for a business's loan what its cash can't pay (your guarantee).</summary>
+        public static long OverdueYours(Simulation sim, Loan loan)
+        {
+            long due = OverdueNow(sim, loan);
+            return loan.BusinessId == 0 ? due : System.Math.Max(0, due - sim.State.Businesses.Find(loan.BusinessId).Ledger.Cash);
+        }
+
+        /// <summary>The businesses whose cash a lender may reach when a notice runs out (ADR 0331): open or being built, and not in default themselves.</summary>
+        internal static IEnumerable<Business.Business> Reached(Simulation sim)
+        {
+            if (sim.State.Businesses == null) yield break;
+            foreach (Business.Business b in sim.State.Businesses.Businesses)
+            {
+                Loan own = b.LoanId == 0 ? null : sim.State.Credit.Find(b.LoanId);
+                if (b.Status != Business.BusinessStatus.Closed && (own == null || own.State != LoanState.Defaulted)) yield return b;
+            }
+        }
+
+        /// <summary>The money of yours a lender takes after your cash: the savings deposit and what you could draw from your businesses (ADR 0331).</summary>
+        public static long Reachable(Simulation sim)
+        {
+            long sum = SavingsRules.Balance(sim);
+            foreach (Business.Business b in Reached(sim)) sum += Business.BusinessBooks.Drawable(b);
             return sum;
         }
 

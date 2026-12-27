@@ -130,7 +130,7 @@ namespace Sim.View.Tests
             SheetVm vm = FieldSheets.ForTile(ctx, Tile(sim, id));
             Assert.That(vm.Lines[0].Value, Does.StartWith("Homes"));
             Assert.That(vm.Lines.Single(l => l.Label == "Family house").Action.DisabledReason, Is.Not.EqualTo("Change its use to Homes first"));
-            Assert.That(vm.Lines.Single(l => l.Label == "Families waiting for a home").Value, Is.EqualTo("2 of " + ZoningRules.Need(sim, pid)));
+            Assert.That(vm.Lines.Single(l => l.Label == "Families waiting for a home").Value, Is.EqualTo("2 now · a builder needs " + ZoningRules.Need(sim, pid)));
             foreach (LineVm l in vm.Lines.Concat(ZoningViews.UseSheet(ctx, pid).Lines).Where(l => l.WhyKey != null))
             {
                 WhyVm why = WhyView.Build(ctx, l.WhyKey, l.WhyId);

@@ -249,9 +249,15 @@ namespace Sim.Core.Business
             if (m.Mgr.Target == ManagerTarget.Growth)
                 return Money.MulRate(last == null ? b.Plan.Revenue : Sales(last), d.GrowthGoalRise);
             long profit = last == null ? b.Plan.Profit : BusinessBooks.NetProfit(last);
-            if (m.SeasonsWorked == 0) return System.Math.Max(0, profit - m.Wage);
+            if (m.SeasonsWorked == 0 || m.SeasonsWorked == 1 && Late(sim, m)) return System.Math.Max(0, profit - m.Wage); // the first season he is judged on
             return profit > 0 ? Money.MulRate(profit, d.ProfitGoalRise) : 0; // never a goal of a loss: at least to break even
         }
+
+        /// <summary>Hired after a season's first day: that season is not his to answer for (ADR 0329).</summary>
+        private static bool Late(Simulation sim, Worker m) { return m.HiredAt % sim.Clock.SecondsPerSeason >= Definitions.ClockDef.SecondsPerDay; }
+
+        /// <summary>Whether a season counts as met or missed: every one but the season he was hired part-way through.</summary>
+        public static bool Judged(Simulation sim, Worker m, long period) { return !(Late(sim, m) && m.HiredAt / sim.Clock.SecondsPerSeason == period); }
 
         /// <summary>What a season sold: the business's income.</summary>
         public static long Sales(BusinessReport r)
@@ -274,10 +280,11 @@ namespace Sim.Core.Business
             r.ReportTarget = r.Target;
             r.ReportGoal = goal;
             r.ReportResult = result;
-            r.ReportMet = result >= goal;
+            bool judged = Judged(sim, m, closing);
+            r.ReportMet = judged && result >= goal;
             r.ReportDays = r.Days;
             r.ReportMisDays = r.MisDays;
-            r.Misses = r.ReportMet ? 0 : r.Misses + 1;
+            r.Misses = r.ReportMet || !judged ? 0 : r.Misses + 1;
             if (r.Misses >= 2) HrRules.SetMood(sim, m, Defs(sim).MissedMood);
             r.Days = 0;
             r.MisDays = 0;

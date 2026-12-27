@@ -25,7 +25,7 @@ namespace Sim.View.Views
         public WhyRowVm(string label, string value, string note = null)
         {
             Label = label;
-            Value = value;
+            Value = Text.Formatter.NoMinusZero(value);
             Note = note;
         }
     }
@@ -34,7 +34,9 @@ namespace Sim.View.Views
     public sealed class WhyVm
     {
         public string Title { get; internal set; }
-        public string Value { get; internal set; }
+        /// <summary>The headline figure; null when it would only repeat the title ("Water = Water").</summary>
+        public string Value { get { return _value == Title ? null : _value; } internal set { _value = value; } }
+        private string _value;
         public List<WhyRowVm> Rows { get; } = new List<WhyRowVm>();
         public string Footnote { get; internal set; }
 
@@ -102,7 +104,7 @@ namespace Sim.View.Views
             // Businesses (spec 016 §7).
             { MillSheets.Why, MillSheets.WhyOf }, { PlantSheets.Why, PlantSheets.WhyOf }, { FirmSheets.Why, FirmSheets.WhyOf }, { TruckSheets.Why, TruckSheets.WhyOf }, { BusSheets.Why, BusSheets.WhyOf }, { DebtSheet.Why, DebtSheet.WhyOf }, { TruckSheets.Haul, TruckSheets.WhyHaul }, { BuildToSellSheets.Why, BuildToSellSheets.WhyOf }, { "planCrew", (c, i) => PlanLine(c, i, "crew") }, { "businessArea", BusinessArea }, { "businessFee", BusinessFee }, { "businessTrader", BusinessTrader }, { "businessWage", BusinessWage },
             { "businessOwn", BusinessOwn }, { "businessWorker", BusinessWorker }, { "businessHours", BusinessHours }, { "businessMarket", BusinessMarket },
-            { "businessCash", BusinessCash }, { "hubProfit", HubProfit }, { "hubCash", HubCash }, { "supplyToday", SupplyToday }, { "supplyMode", SupplyModeWhy }, { "supplyCap", SupplyCapWhy }, { "supplyBusiness", SupplyBusiness }, { "stallPick", StallPick }, { "booksLine", BooksLine }, { "booksPlan", BooksPlan },
+            { "businessCash", BusinessCash }, { "hubProfit", HubProfit }, { "hubCash", HubCash }, { "supplyToday", SupplyToday }, { "supplyMode", SupplyModeWhy }, { "supplyCap", SupplyCapWhy }, { "stallPick", StallPick }, { "booksLine", BooksLine }, { "booksPlan", BooksPlan },
             { "businessWorth", BusinessWorthWhy }, { "businessHolds", BusinessHoldsWhy }, { "businessSale", BusinessSaleWhy }, { "businessBranch", BusinessBranchWhy }, // spec 028 §3.3
             { "supervisor", SupervisorWhy }, { "supervisorPays", SupervisorPaysWhy }, { "accident", AccidentWhy }, { "conflict", ConflictWhy }, { "association", AssociationWhy }, // spec 028 §3.9
             { "benefit", BenefitWhy }, { "loyalty", LoyaltyWhy }, { "night", NightWhy }, { "investorOffer", InvestorOfferWhy }, { "partnerOffer", PartnerOfferWhy }, { "dealBuyout", DealBuyoutWhy }, { "ownerRow", OwnerRowWhy }, { "ownerPaid", OwnerPaidWhy }, { "outsideLimit", OutsideLimitWhy }, { "shareBack", ShareBackWhy }, { "dealOffer", DealOfferWhy }, // spec 028 §3.4
@@ -129,14 +131,14 @@ namespace Sim.View.Views
             { "adultClass", AdultClass }, { "literacy", Literacy }, { "citizen.school", CitizenSchool }, { "citizen.tuition", CitizenTuition }, { "codex", Codex }, { ChronicleSheet.Why, ChronicleLine }, { AlmanacSheet.Why, AlmanacWhy },
             // The town treasury (spec 021).
             { "treasuryBalance", TreasuryBalance }, { "treasuryUntied", TreasuryUntied }, { "treasuryTied", TreasuryTied }, { "treasuryRents", TreasuryRents },
-            { "treasuryGifts", TreasuryGifts }, { "treasuryDept", TreasuryDept }, { "treasuryDue", TreasuryDue }, { "treasuryWindow", TreasuryWindow }, { "policy", PolicyWhy }, { "taxHouse", TaxHouseWhy }, { "taxBusiness", TaxBusinessWhy }, { "taxCollected", TaxCollectedWhy }, { "taxMarket", TaxMarketWhy }, { "shopFee", ShopFeeWhy }, { "treasuryAccount", TreasuryAccount },
+            { "treasuryGifts", TreasuryGifts }, { "treasuryDept", TreasuryDept }, { "treasuryDue", TreasuryDue }, { "treasuryIn", TreasuryIn }, { "treasuryLeft", TreasuryLeft }, { "treasuryWindow", TreasuryWindow }, { "policy", PolicyWhy }, { "taxHouse", TaxHouseWhy }, { "taxBusiness", TaxBusinessWhy }, { "taxCollected", TaxCollectedWhy }, { "taxMarket", TaxMarketWhy }, { "shopFee", ShopFeeWhy }, { "treasuryAccount", TreasuryAccount },
             { "treasuryFund", TreasuryFund },
             // Town life (spec 026).
             { "event", EventWhy }, { "eventHist", EventHistWhy }, { "hardTimes", HardTimesWhy },
             // Insurance (spec 027 §3.5-§3.6).
             { InsuranceSheet.CropWhy, InsuranceCropWhy }, { InsuranceSheet.PropertyWhy, InsurancePropertyWhy }, { InsuranceSheet.BusinessWhy, InsuranceBusinessWhy }, { InsuranceSheet.ClaimWhy, InsuranceClaimWhy }, { InsuranceSheet.PremiumWhy, InsurancePremiumWhy }, { InsuranceSheet.DueWhy, InsuranceDueWhy },
             { ContractSheet.OfferWhy, ContractOfferWhy }, { ContractSheet.OpenWhy, ContractOpenWhy }, { ContractSheet.DoneWhy, ContractDoneWhy }, { ContractSheet.DueWhy, ContractDueWhy },
-            { CouncilSheet.Why, CouncilChance }, { ConflictSheet.Why, ConflictScoreWhy }, { ConflictSheet.ShareWhy, ConflictShareWhy }, { ConflictSheet.HeldWhy, HeldGrantWhy }, { TenderSheet.Why, TenderWhy }, { ElectionSheet.Why, ElectionWhy }, { RivalSheet.Why, ChairWhy }, { Mayor.Why, Mayor.WhyOf }, { ElectionSheet.CouncilWhy, CouncilWhy }, { ElectionSheet.JobsWhy, JobsWhy }, { ElectionSheet.GrantWhy, GrantWhy }, { "lifeApproval", LifeApproval }, { "lifePetition", LifePetition }, { "festival", Festival }, { "lifeScore", LifeScore }, { "lifePull", LifePull }, { "lifeCrime", LifeCrime }, { "lifeRatio", LifeRatio }, { "lifeCrimeAcre", LifeCrimeAcre },
+            { CouncilSheet.Why, CouncilChance }, { ConflictSheet.Why, ConflictScoreWhy }, { ConflictSheet.ShareWhy, ConflictShareWhy }, { ConflictSheet.HeldWhy, HeldGrantWhy }, { TenderSheet.Why, TenderWhy }, { ElectionSheet.Why, ElectionWhy }, { RivalSheet.Why, ChairWhy }, { Mayor.Why, Mayor.WhyOf }, { ElectionSheet.CouncilWhy, CouncilWhy }, { ElectionSheet.JobsWhy, JobsWhy }, { ElectionSheet.GrantWhy, GrantWhy }, { "lifeApproval", LifeApproval }, { "lifePetition", LifePetition }, { BusinessEarnings.Earned, BusinessEarned }, { BusinessEarnings.Pay, BusinessPay }, { "festival", Festival }, { "festivalLift", FestivalLift }, { "festivalDay", FestivalDay }, { "festivalShops", FestivalShops }, { "lifeScore", LifeScore }, { "lifePull", LifePull }, { "lifeCrime", LifeCrime }, { "lifeRatio", LifeRatio }, { "lifeCrimeAcre", LifeCrimeAcre },
             // Equipment (spec 013 §3.2).
             { "machine", Machine }, { "operatorHours", OperatorHours }, { "machineValue", MachineValue }, { "hireFee", HireFee }, { "hireCost", HireCost }, { "hirePays", HirePays }, { "fieldTools", FieldTools },
         };

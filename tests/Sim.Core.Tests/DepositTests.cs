@@ -223,9 +223,9 @@ namespace Sim.Core.Tests
             }
         }
 
-        // The deposit is never collateral and a foreclosure never takes it (as cash in hand isn't taken).
+        // ADR 0331: when a final notice runs out the lender takes the deposit after the cash and before any land, and only as much as is overdue.
         [Test]
-        public void NeverSeized()
+        public void TakenOnlyForWhatIsOverdue()
         {
             Simulation sim = NewSim(cash: 1_000_000, freeBank: false);
             Assert.That(sim.Execute(new BuyParcel(0, "w1", new Financing("coop_bank", Coins(60_000), 8))).Accepted, Is.True);
@@ -236,8 +236,25 @@ namespace Sim.Core.Tests
             Assert.That(sim.State.Credit.PendingForeclosure, Is.True);
             sim.AdvanceTo(2 * S + 24 * 3600);
             Assert.That(sim.State.Credit.PendingForeclosure, Is.False, "foreclosed");
-            Assert.That(SavingsRules.Balance(sim), Is.GreaterThanOrEqualTo(Coins(5_000)), "the deposit stays");
+            Assert.That(SavingsRules.Balance(sim), Is.EqualTo(0), "too little: it went first");
+            Assert.That(sim.State.Credit.Foreclosures, Is.EqualTo(1), "then the land");
             ReconcileOk(sim);
+
+            Simulation rich = NewSim(cash: 1_000_000, freeBank: false);
+            Assert.That(rich.Execute(new BuyParcel(0, "w1")).Accepted, Is.True);
+            Assert.That(Take(rich, "moneylender", 20_000, 1).Accepted, Is.True);
+            Put(rich, 100_000);
+            Burn(rich);
+            rich.AdvanceTo(2 * S);
+            long held = SavingsRules.Balance(rich);
+            rich.DrainEvents();
+            rich.AdvanceTo(2 * S + 24 * 3600);
+            OverdueTaken taken = rich.DrainEvents().OfType<OverdueTaken>().Single();
+            Assert.That(rich.State.Credit.Foreclosures, Is.EqualTo(0), "the savings paid it");
+            Assert.That(held - SavingsRules.Balance(rich), Is.EqualTo(taken.Reached), "no more than was overdue");
+            Assert.That(taken.Reached, Is.GreaterThan(0).And.LessThanOrEqualTo(taken.Amount));
+            Assert.That(rich.State.Land.Parcels.Count(p => p.Owned && !p.Protected), Is.EqualTo(1));
+            ReconcileOk(rich);
         }
 
         // The state survives a save, and the hash is what it was while nothing is chosen (the goldens).

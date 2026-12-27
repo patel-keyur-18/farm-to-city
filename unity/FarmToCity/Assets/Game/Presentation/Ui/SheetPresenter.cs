@@ -157,7 +157,7 @@ namespace Game.Presentation.Ui
                 case "brick": return SpriteBank.Rendered("brick_kiln_s") ?? SpriteBank.Hut; // building materials: the kiln's picture (the owner, ADR 0202)
                 case "megaphone": return SpriteBank.Rendered("icon_megaphone") ?? IconBank.Coin; // a shop's marketing (spec 028 §3.10)
                 case "scroll": return SpriteBank.Rendered("icon_scroll"); // the Chronicle (spec 029) and a contract
-                case "alert": return IconBank.Bell;
+                case "alert": case "bell": return IconBank.Bell; // the Events page too
                 case "cart": return IconBank.Cart;
                 case "truck": return SpriteBank.Rendered("truck_front") ?? IconBank.Cart; // the truck company's rows (spec 039)
                 case "bus": return SpriteBank.Rendered("bus_front") ?? IconBank.Cart; // the bus company's rows (spec 039 §3.6)
@@ -176,6 +176,7 @@ namespace Game.Presentation.Ui
                 case "tree": return SpriteBank.Tree("mango", TreeStage.Mature);
                 case "banana": case "papaya": case "guava": case "mango": case "apple": return SpriteBank.Tree(icon, TreeStage.Mature);
                 default:
+                    if (icon.StartsWith("good_", StringComparison.Ordinal)) return IconBank.Good(icon.Substring(5)); // the good itself, where the same name is a crop's field
                     if (icon.StartsWith("weather_", StringComparison.Ordinal)) return IconBank.Weather(icon.Substring(8));
                     if (icon.StartsWith("utility_", StringComparison.Ordinal)) return SpriteBank.Rendered("village_" + icon.Substring(8) + "_e"); // the utilities (spec 025 §3.1)
                     if (icon.StartsWith("place_", StringComparison.Ordinal)) return SpriteBank.Rendered(Sim.View.Views.VillagePictures.Screen(icon)); // the map's picture of it (spec 032 §3.12)
@@ -205,7 +206,8 @@ namespace Game.Presentation.Ui
                 if (refresh && oldScroll != null && newScroll != null)
                 {
                     Vector2 offset = oldScroll.scrollOffset;
-                    newScroll.schedule.Execute(() => newScroll.scrollOffset = offset); // after layout, so the offset isn't clamped to 0
+                    // Once the new rows are laid out: before that their height isn't known, and a page that got shorter (a festival just booked) showed blank.
+                    newScroll.contentContainer.RegisterCallbackOnce<GeometryChangedEvent>(_ => ScrollWithin(newScroll, offset.y));
                 }
                 // A tab row the player scrolled stays where it was through a refresh; a freshly opened sheet shows its tab (TabStrip).
                 // A sheet can have more than one tab row (the tabs and a switch strip): each keeps its own offset, in order.
@@ -285,6 +287,8 @@ namespace Game.Presentation.Ui
             card.Add(title);
             var body = NewScroll(); // long rows or a long warning scroll; the title and the buttons stay on the screen
             body.style.flexShrink = 1;
+            var foot = new VisualElement { pickingMode = PickingMode.Ignore }; // what it comes to and its warning stay in sight, whatever the text size (the Phase 3 Editor check, C8)
+            foot.style.flexShrink = 0;
             if (!string.IsNullOrEmpty(vm.Subtitle))
             {
                 Label sub = UiKit.Text(vm.Subtitle, 30, UiKit.Wood, UiKit.Body);
@@ -307,7 +311,7 @@ namespace Game.Presentation.Ui
                 v.style.marginLeft = 20;
                 Share(l, v);
                 r.Add(l); r.Add(v);
-                body.Add(r);
+                (row.Total ? foot : body).Add(r);
             }
             if (!string.IsNullOrEmpty(vm.Note))
             {
@@ -317,7 +321,7 @@ namespace Game.Presentation.Ui
                 Label g = UiKit.Text(vm.Note, tight ? 26 : 30, UiKit.C("goodInk"), UiKit.Heading);
                 g.style.whiteSpace = WhiteSpace.Normal; g.style.unityTextAlign = TextAnchor.MiddleCenter;
                 good.Add(g);
-                body.Add(good);
+                foot.Add(good);
             }
             if (!string.IsNullOrEmpty(vm.Warning))
             {
@@ -327,9 +331,10 @@ namespace Game.Presentation.Ui
                 Label w = UiKit.Text(vm.Warning, tight ? 26 : 30, vm.Reassure ? UiKit.C("goodInk") : UiKit.Warn, UiKit.Heading);
                 w.style.whiteSpace = WhiteSpace.Normal; w.style.unityTextAlign = TextAnchor.MiddleCenter;
                 warn.Add(w);
-                body.Add(warn);
+                foot.Add(warn);
             }
             card.Add(body);
+            card.Add(foot);
             var buttons = new VisualElement { name = "SheetActions", pickingMode = PickingMode.Ignore };
             buttons.style.flexDirection = FlexDirection.Row;
             buttons.style.marginTop = 14;
@@ -748,7 +753,8 @@ namespace Game.Presentation.Ui
         private VisualElement Row(LineVm line)
         {
             if (line.Banner) return BannerRow(line);
-            if (line.Tabs != null) return TabStrip(line.Tabs, line.TabOn);
+            if (line.Figures != null) return FigureTiles(line.Figures);
+            if (line.Tabs != null) return line.Label == null ? TabStrip(line.Tabs, line.TabOn) : PickRow(line);
             if (line.Amount != null) return AmountRow(line);
             if (line.Meter >= 0)
             {
@@ -796,7 +802,7 @@ namespace Game.Presentation.Ui
             box.style.marginTop = 8; box.style.marginBottom = 10;
             if (line.Note == null && line.Action == null)
             {
-                box.Add(UiKit.Text(line.Label, 30, warn ? UiKit.Warn : UiKit.C("goodInk"), UiKit.BodyBold));
+                box.Add(UiKit.Text(line.Label, 30, warn ? UiKit.Warn : line.Dim ? UiKit.Ink : UiKit.C("goodInk"), UiKit.BodyBold));
                 return box;
             }
             box.style.flexDirection = FlexDirection.Row;
@@ -818,6 +824,42 @@ namespace Game.Presentation.Ui
             }
             AddWhyChip(box, line);
             return box;
+        }
+
+        /// <summary>Large figures side by side on tiles, each with its ?: the treasury's comes in, goes out and left over (Preview 62, ADR 0320).</summary>
+        private VisualElement FigureTiles(System.Collections.Generic.List<FigureVm> figures)
+        {
+            var row = new VisualElement { pickingMode = PickingMode.Ignore };
+            row.style.flexDirection = FlexDirection.Row;
+            row.style.flexShrink = 0;
+            row.style.marginTop = 6; row.style.marginBottom = 4;
+            for (int i = 0; i < figures.Count; i++)
+            {
+                FigureVm f = figures[i];
+                bool warn = f.Tone == Tone.Warn, good = f.Tone == Tone.Good;
+                Color ink = warn ? UiKit.Warn : good ? UiKit.C("goodInk") : UiKit.Ink;
+                var tile = new VisualElement { pickingMode = PickingMode.Ignore };
+                tile.style.flexGrow = 1; tile.style.flexBasis = 0;
+                tile.style.marginRight = i == figures.Count - 1 ? 0 : 16;
+                tile.style.flexDirection = FlexDirection.Row;
+                tile.style.alignItems = Align.Center;
+                tile.style.backgroundColor = warn ? UiKit.C("warnBg") : good ? UiKit.C("reassureBg") : UiKit.CreamDark;
+                UiKit.Radius(tile, 22);
+                UiKit.Border(tile, 4, warn ? UiKit.Saffron : good ? UiKit.C("goodEdge") : UiKit.Sand);
+                UiKit.Padding(tile, 8, 20);
+                var words = new VisualElement { pickingMode = PickingMode.Ignore };
+                words.style.flexGrow = 1; words.style.flexShrink = 1;
+                Label name = UiKit.Text(f.Label, 28, warn || good ? ink : UiKit.Detail, UiKit.Body);
+                name.style.whiteSpace = WhiteSpace.Normal;
+                words.Add(name);
+                Label value = UiKit.Heading1(f.Value, 50, ink);
+                value.style.marginTop = value.style.marginBottom = -12; // Baloo's own line is tall: the tile stays low
+                words.Add(value);
+                tile.Add(words);
+                AddWhyChip(tile, new LineVm(f.Label, f.Value, f.WhyKey, f.WhyId));
+                row.Add(tile);
+            }
+            return row;
         }
 
         /// <summary>A bar under a row, filled this many percent (the mandi trolley).</summary>
@@ -1197,6 +1239,30 @@ namespace Game.Presentation.Ui
             return box;
         }
 
+        /// <summary>A choice among the rows with its name at the left ("Where", "Who pays"), its options beside it (Preview 63).</summary>
+        private VisualElement PickRow(LineVm line)
+        {
+            var row = new VisualElement { pickingMode = PickingMode.Ignore };
+            row.style.flexDirection = FlexDirection.Row;
+            row.style.alignItems = Align.Center;
+            row.style.flexShrink = 0;
+            Label name = UiKit.Heading1(line.Label, 36, UiKit.Wood);
+            name.style.width = line.WhyKey == null ? 210 : 270; name.style.flexShrink = 0; // a setting's name is longer ("Atta laddoo, kg a day", Preview 65)
+            name.style.whiteSpace = WhiteSpace.Normal;
+            row.Add(name);
+            VisualElement strip = TabStrip(line.Tabs, line.TabOn, line.WhyKey == null ? 28 : 16); // up to five beside the name
+            strip.style.flexGrow = 1; strip.style.flexShrink = 1; strip.style.flexBasis = 0;
+            row.Add(strip);
+            AddWhyChip(row, line);
+            if (line.Note == null) return row;
+            var box = new VisualElement { pickingMode = PickingMode.Ignore };
+            box.Add(row);
+            Label note = UiKit.Text(line.Note, 28, line.NoteTone == Tone.Warn ? UiKit.Warn : UiKit.Wood, UiKit.Body);
+            note.style.whiteSpace = WhiteSpace.Normal;
+            box.Add(note);
+            return box;
+        }
+
         /// <summary>The name of a tab row's sideways scroll (spec 030 §3.2).</summary>
         public const string TabScroll = "tabScroll";
 
@@ -1205,7 +1271,7 @@ namespace Game.Presentation.Ui
         /// share the row when they fit; a row that doesn't fit scrolls sideways with a fade at each edge that has more, and opens with the
         /// showing tab in view (spec 030 §3.2: the Hiring board's seven roles ran past the sheet).
         /// </summary>
-        private VisualElement TabStrip(System.Collections.Generic.List<ActionVm> tabs, string showing)
+        private VisualElement TabStrip(System.Collections.Generic.List<ActionVm> tabs, string showing, float side = 28)
         {
             var holder = new VisualElement { pickingMode = PickingMode.Ignore };
             holder.style.marginTop = 10;
@@ -1220,12 +1286,18 @@ namespace Game.Presentation.Ui
             {
                 ActionVm tab = tabs[i];
                 bool on = tab.Id == showing;
-                Button b = UiKit.MakeButton(tab.Label, on ? ActionLook.Primary : ActionLook.Secondary, () => { if (!on && OnAction != null) OnAction(tab); });
+                Button b = UiKit.MakeButton(tab.Label, on ? ActionLook.Primary : ActionLook.Secondary, () => { if (!on && OnAction != null) OnAction(tab); }, tab.Detail, tab.Enabled || on);
                 b.name = tab.Id;
                 b.style.minWidth = 0;
                 b.style.flexGrow = 1; b.style.flexShrink = 0;
-                b.style.paddingLeft = 28; b.style.paddingRight = 28;
+                b.style.paddingLeft = side; b.style.paddingRight = side;
                 b.style.marginTop = 0; b.style.marginRight = i == tabs.Count - 1 ? 0 : 14;
+                if (tab.Detail != null)
+                {
+                    b.style.paddingTop = 4; b.style.paddingBottom = 4; // two lines in a one-line button's height: five settings fit a phone (Preview 65)
+                    Label title = b.Q<Label>(UiKit.TitleName);
+                    title.style.marginTop = -10; title.style.marginBottom = -14;
+                }
                 scroll.Add(b);
                 if (on) current = b;
             }
@@ -1290,13 +1362,97 @@ namespace Game.Presentation.Ui
             return box;
         }
 
+        /// <summary>
+        /// One thing in a list you compare (the Businesses hub, Preview 67): picture, name with its stars and tag, a small line under it, its figure at
+        /// the right with what it means, the ? and one button. The total over them is the same without the picture, in wood over a rule.
+        /// </summary>
+        private VisualElement CompactRow(LineVm line)
+        {
+            var row = new VisualElement { pickingMode = PickingMode.Ignore };
+            row.style.flexDirection = FlexDirection.Row;
+            row.style.alignItems = Align.Center;
+            row.style.flexShrink = 0;
+            row.style.paddingTop = row.style.paddingBottom = 4;
+            row.style.borderBottomWidth = line.Total ? 3 : 2;
+            row.style.borderBottomColor = line.Total ? UiKit.Wood : UiKit.Hairline;
+            Tappable(row, line);
+            var text = new VisualElement { pickingMode = PickingMode.Ignore };
+            text.style.flexGrow = 1; text.style.flexShrink = 1;
+            var top = new VisualElement { pickingMode = PickingMode.Ignore };
+            top.style.flexDirection = FlexDirection.Row;
+            top.style.alignItems = Align.Center;
+            Label name = UiKit.Heading1(line.Label, 36, line.Total ? UiKit.Wood : UiKit.Ink);
+            name.style.marginTop = name.style.marginBottom = -6; // Baloo's own line is tall: the row stays low
+            top.Add(name);
+            if (line.Aside != null)
+            {
+                Label aside = UiKit.Text(line.Aside, 26, UiKit.Wood, UiKit.BodyBold);
+                aside.style.marginLeft = 14;
+                top.Add(aside);
+            }
+            if (line.Tag != null)
+            {
+                Label tag = UiKit.Text(line.Tag, 24, UiKit.White, UiKit.Heading);
+                tag.name = "tag";
+                tag.style.backgroundColor = UiKit.SaffronInk;
+                tag.style.marginLeft = 14;
+                UiKit.Radius(tag, 16);
+                UiKit.Padding(tag, 0, 14);
+                top.Add(tag);
+            }
+            text.Add(top);
+            if (line.Note != null)
+            {
+                Label note = UiKit.Text(line.Note, 27, line.NoteTone == Tone.Warn ? UiKit.Warn : UiKit.Detail, line.NoteTone == Tone.Warn ? UiKit.BodyBold : UiKit.Body);
+                note.style.whiteSpace = WhiteSpace.Normal;
+                text.Add(note);
+            }
+            VisualElement left = line.Icon == null ? text : WithIcon(line.Icon, 76, text);
+            left.style.flexGrow = 1; left.style.flexShrink = 1; left.style.flexBasis = 0;
+            row.Add(left);
+            Color ink = line.ValueTone == Tone.Warn ? UiKit.Warn : line.ValueTone == Tone.Good ? UiKit.GreenDark : UiKit.Ink;
+            var right = new VisualElement { pickingMode = PickingMode.Ignore };
+            right.style.alignItems = Align.FlexEnd;
+            right.style.flexShrink = 0;
+            right.style.marginLeft = 16;
+            Label value = UiKit.Heading1(line.Value, 36, ink);
+            value.style.marginTop = value.style.marginBottom = -6;
+            right.Add(value);
+            if (line.ValueNote != null) right.Add(UiKit.Text(line.ValueNote, 24, line.ValueTone == Tone.Plain ? UiKit.Detail : ink, UiKit.Body));
+            row.Add(right);
+            AddWhyChip(row, line);
+            if (line.Action != null)
+            {
+                VisualElement button = ActionColumn(line.Action);
+                button.style.flexShrink = 0;
+                button.style.maxWidth = 250;
+                Button b = button.Q<Button>();
+                b.style.minWidth = 180; b.style.marginTop = 0; b.style.marginRight = 0;
+                row.Add(button);
+            }
+            return row;
+        }
+
         private VisualElement PlainRow(LineVm line)
         {
             if (line.Buttons != null) return PictureButtons(line.Buttons);
+            if (line.Total || line.ValueRight && line.Action != null) return CompactRow(line);
             if (line.IsHeader)
             {
                 // A section heading: a wood title with a rule under it, a little air above.
                 Label h = UiKit.Heading1(line.Label, 40, UiKit.Wood);
+                if (line.Value != null) // its total at the right edge (the treasury's money in and out)
+                {
+                    var totalled = new VisualElement { pickingMode = PickingMode.Ignore };
+                    totalled.style.flexDirection = FlexDirection.Row;
+                    totalled.style.justifyContent = Justify.SpaceBetween;
+                    totalled.style.marginTop = 18;
+                    totalled.style.borderBottomWidth = 3;
+                    totalled.style.borderBottomColor = UiKit.Wood;
+                    totalled.Add(h);
+                    totalled.Add(UiKit.Heading1(line.Value, 40, UiKit.Wood));
+                    return totalled;
+                }
                 if (line.Icon == null)
                 {
                     h.style.marginTop = 18;
@@ -1352,6 +1508,22 @@ namespace Game.Presentation.Ui
                 AddWhyChip(row, line);
                 return row;
             }
+            if (line.ValueRight && line.Action == null && line.Badge == null)
+            {
+                // An amount in a list under its total: the name and a small note, the amount at the right edge (Preview 62).
+                var named = new VisualElement { pickingMode = PickingMode.Ignore };
+                named.style.flexBasis = 0; named.style.flexGrow = 1; named.style.flexShrink = 1;
+                Label what = UiKit.Text(line.Label, 33, UiKit.Ink, UiKit.Body), small = UiKit.Text(line.Note, 27, line.NoteTone == Tone.Warn ? UiKit.Warn : UiKit.Detail, UiKit.Body);
+                what.style.whiteSpace = small.style.whiteSpace = WhiteSpace.Normal;
+                named.Add(what); named.Add(small);
+                row.Add(named);
+                Label amount = UiKit.Text(line.Value, 33, UiKit.Ink, UiKit.Heading);
+                amount.style.marginLeft = 24;
+                row.Add(amount);
+                if (line.Dim) named.style.opacity = amount.style.opacity = 0.55f;
+                AddWhyChip(row, line);
+                return row;
+            }
             // A row with its own button (the store's Sell): name and details on the left, the button on the right.
             var text = new VisualElement { pickingMode = PickingMode.Ignore };
             text.style.flexShrink = 1;
@@ -1384,7 +1556,7 @@ namespace Game.Presentation.Ui
                 starLine.Add(value);
                 text.Add(starLine);
             }
-            else text.Add(UiKit.Text(line.Value, 30, UiKit.Wood, UiKit.Body));
+            else if (!string.IsNullOrEmpty(line.Value) || line.Note == null) text.Add(UiKit.Text(line.Value, 30, UiKit.Wood, UiKit.Body)); // a row with a note and no value has no empty line in between
             if (line.Note != null)
             {
                 // The row's state (an order: when to sow, what's fresh, how much is delivered), in its colour.
@@ -1403,7 +1575,7 @@ namespace Game.Presentation.Ui
                 // Something done ("Delivered"): a green tag where the button was.
                 Label tag = UiKit.Text(line.Badge, 32, UiKit.White, UiKit.Heading);
                 tag.name = "badge";
-                tag.style.backgroundColor = UiKit.GreenDark;
+                tag.style.backgroundColor = line.NoteTone == Tone.Warn ? UiKit.SaffronInk : UiKit.GreenDark; // "Missed" is not good news
                 tag.style.flexShrink = 0;
                 tag.style.minWidth = 350;
                 tag.style.unityTextAlign = TextAnchor.MiddleCenter;
@@ -1727,6 +1899,7 @@ namespace Game.Presentation.Ui
             if (!a.Enabled && !string.IsNullOrEmpty(a.DisabledReason))
             {
                 Label why = UiKit.Text(NoOrphan(a.DisabledReason), 27, UiKit.Warn, UiKit.Body);
+                why.name = "reason";
                 why.style.marginTop = 6;
                 why.style.maxWidth = 420;
                 col.Add(why);
@@ -1747,6 +1920,7 @@ namespace Game.Presentation.Ui
 
         public void Show(SheetVm vm, bool refresh = false)
         {
+            bool samePage = Last == null || Last.Page == vm.Page;
             Last = vm;
             var key = new System.Text.StringBuilder(vm.Title).Append('|').Append(vm.Subtitle).Append('|').Append(vm.Tab).Append('|').Append(vm.SwitchOn).Append(vm.Amber);
             foreach (LineVm l in vm.Lines)
@@ -1754,8 +1928,9 @@ namespace Game.Presentation.Ui
                 if (l.Trend != null) foreach (long v in l.Trend.Values) key.Append('|').Append(v);
                 if (l.Pie != null) foreach (PieSliceVm p in l.Pie) key.Append('|').Append(p.Label).Append(p.Percent).Append(p.Value);
                 if (l.Tree != null) foreach (var g in l.Tree.Generations) foreach (TreePersonVm p in g) key.Append('|').Append(p.Text);
-                key.Append('|').Append(l.Label).Append('=').Append(l.Value).Append(l.Note).Append(l.Badge).Append(l.Tag).Append(l.WhyKey).Append(l.Stars.HasValue ? l.Stars.Value.Solid * 10 + l.Stars.Value.Faded : -1);
-                if (l.Tabs != null) foreach (ActionVm t in l.Tabs) key.Append('|').Append(t.Label).Append(l.TabOn);
+                key.Append('|').Append(l.Label).Append('=').Append(l.Value).Append(l.Aside).Append(l.ValueNote).Append((int)l.ValueTone).Append(l.Note).Append(l.Badge).Append(l.Tag).Append(l.WhyKey).Append(l.Stars.HasValue ? l.Stars.Value.Solid * 10 + l.Stars.Value.Faded : -1);
+                if (l.Figures != null) foreach (FigureVm f in l.Figures) key.Append('|').Append(f.Label).Append(f.Value);
+                if (l.Tabs != null) foreach (ActionVm t in l.Tabs) key.Append('|').Append(t.Label).Append(t.Detail).Append(t.Enabled).Append(l.TabOn);
                 if (l.Buttons != null) foreach (ActionVm b in l.Buttons) key.Append('|').Append(b.Label).Append(b.Detail).Append(b.Count).Append(b.Enabled).Append(b.Chosen);
                 if (l.Action != null) key.Append('|').Append(l.Action.Label).Append(l.Action.Detail).Append(l.Action.Enabled).Append(l.Action.DisabledReason);
                 if (l.Amount != null) key.Append('|').Append(l.Amount.Id).Append(l.Amount.Min).Append(',').Append(l.Amount.Max).Append(',').Append(l.Amount.Mark).Append(',').Append(l.Amount.Span).Append(',').Append(l.Amount.Start);
@@ -1805,17 +1980,36 @@ namespace Game.Presentation.Ui
                 actions.style.flexWrap = Wrap.Wrap;
                 actions.style.marginTop = 6;
                 actions.style.flexShrink = 0;
-                foreach (ActionVm a in vm.Actions) actions.Add(ActionColumn(a));
+                foreach (ActionVm a in vm.Actions)
+                {
+                    VisualElement col = ActionColumn(a);
+                    if (vm.WideActions)
+                    {
+                        actions.style.flexWrap = Wrap.NoWrap;
+                        col.style.flexGrow = 1; col.style.flexBasis = 0; col.style.maxWidth = StyleKeyword.None; col.style.alignItems = Align.Stretch;
+                        col.Q<Button>().style.minWidth = 0;
+                        Label reason = col.Q<Label>("reason");
+                        if (reason != null) { reason.style.maxWidth = StyleKeyword.None; reason.style.unityTextAlign = TextAnchor.MiddleCenter; }
+                        if (a == vm.Actions[vm.Actions.Count - 1]) col.Q<Button>().style.marginRight = 0; // flush with the rows above
+                    }
+                    actions.Add(col);
+                }
                 sheet.Add(actions);
             }
-            Show(sheet, refresh);
+            Show(sheet, refresh && samePage);
+        }
+
+        /// <summary>Scrolls a laid-out list to <paramref name="y"/>, never past its last row.</summary>
+        private static void ScrollWithin(ScrollView scroll, float y)
+        {
+            scroll.scrollOffset = new Vector2(0, Mathf.Clamp(y, 0f, Mathf.Max(0f, scroll.contentContainer.layout.height - scroll.contentViewport.layout.height)));
         }
 
         /// <summary>How far down the open sheet is scrolled; set once the sheet is laid out.</summary>
         public float ScrollY
         {
             get { return _sheet?.Q<ScrollView>(SheetScroll)?.scrollOffset.y ?? 0f; }
-            set { ScrollView scroll = _sheet?.Q<ScrollView>(SheetScroll); scroll?.schedule.Execute(() => scroll.scrollOffset = new Vector2(0, value)).ExecuteLater(50); }
+            set { ScrollView scroll = _sheet?.Q<ScrollView>(SheetScroll); scroll?.schedule.Execute(() => ScrollWithin(scroll, value)).ExecuteLater(50); }
         }
 
         /// <summary>Brings the section headed <paramref name="header"/> to the top of the open sheet, once it is laid out.</summary>
@@ -1823,7 +2017,7 @@ namespace Game.Presentation.Ui
         {
             ScrollView scroll = _sheet?.Q<ScrollView>(SheetScroll);
             Label found = scroll?.contentContainer.Query<Label>().Where(l => l.text == header).First();
-            if (found != null) scroll.schedule.Execute(() => scroll.scrollOffset = new Vector2(0, scroll.contentContainer.WorldToLocal(found.worldBound.position).y)).ExecuteLater(50);
+            if (found != null) scroll.schedule.Execute(() => ScrollWithin(scroll, scroll.contentContainer.WorldToLocal(found.worldBound.position).y)).ExecuteLater(50);
         }
 
         /// <summary>

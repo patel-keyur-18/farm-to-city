@@ -205,5 +205,58 @@ namespace Sim.Core.Tests
             Assert.That(poor.State.Market.Stock[market.IndexOf("seed_potato")], Is.GreaterThan(0), "the seed stays");
             ReconcileOk(poor);
         }
+    
+        /// <summary>Two bought parcels, one moneylender's loan of 20,000 in default with its notice running, and no cash.</summary>
+        private static Simulation TwoFields()
+        {
+            Simulation sim = NewSim(cash: 1_000_000, freeBank: false);
+            foreach (string id in new[] { "w1", "s1" }) Assert.That(sim.Execute(new BuyParcel(0, id)).Accepted, Is.True, id);
+            Assert.That(Take(sim, "moneylender", 20_000, 1).Accepted, Is.True);
+            Burn(sim);
+            sim.AdvanceTo(2 * S);
+            Assert.That(sim.State.Credit.PendingForeclosure, Is.True);
+            return sim;
+        }
+
+        // AC-38 (ADR 0330): when the notice runs out, what is overdue comes out of the founder's own cash first; that cures the loan and nothing is seized.
+        [Test]
+        public void CashFirst()
+        {
+            Simulation sim = TwoFields();
+            AddCash(sim, 500_000);
+            long cash = Cash(sim);
+            int score = sim.State.Credit.Score;
+            sim.DrainEvents();
+            sim.AdvanceTo(2 * S + 23 * 3600);
+            Assert.That(sim.DrainEvents().OfType<OverdueTaken>(), Is.Empty, "not before the notice runs out");
+            sim.AdvanceTo(2 * S + 24 * 3600);
+            var events = sim.DrainEvents();
+            OverdueTaken taken = events.OfType<OverdueTaken>().Single();
+            Assert.That(taken.Amount, Is.GreaterThanOrEqualTo(Coins(20_000)).And.LessThan(Coins(26_000)), "the loan, its interest and the penalty: all of it was overdue");
+            Assert.That(events.OfType<ForeclosureCompleted>(), Is.Empty);
+            Assert.That(events.OfType<ParcelSeized>(), Is.Empty);
+            Assert.That(sim.State.Credit.PendingForeclosure, Is.False);
+            Assert.That(sim.State.Credit.Foreclosures, Is.EqualTo(0));
+            Assert.That(sim.State.Credit.Score, Is.EqualTo(score), "the misses and the default were already scored: no more is lost");
+            Assert.That(Cash(sim), Is.LessThanOrEqualTo(cash - taken.Amount + Coins(5_000)).And.GreaterThan(cash - taken.Amount - Coins(5_000)));
+            ReconcileOk(sim);
+        }
+
+        // AC-39 (ADR 0330): too little cash goes first, then land one parcel at a time, stopping once the debt is covered.
+        [Test]
+        public void OnlyAsMuchAsTheDebt()
+        {
+            Simulation sim = TwoFields();
+            AddCash(sim, 5_000);
+            sim.DrainEvents();
+            sim.AdvanceTo(2 * S + 24 * 3600);
+            var events = sim.DrainEvents();
+            Assert.That(events.OfType<OverdueTaken>().Single().Amount, Is.GreaterThan(0).And.LessThan(Coins(20_000)), "what cash there was");
+            Assert.That(events.OfType<ParcelSeized>().Count(), Is.EqualTo(1), "one parcel covers it");
+            Assert.That(sim.State.Land.Parcels.Count(p => p.Owned && !p.Protected), Is.EqualTo(1), "the other stays yours");
+            Assert.That(Last<ForeclosureCompleted>(events).WrittenOff, Is.EqualTo(0));
+            Assert.That(sim.State.Credit.Loans.All(l => !l.IsOpen), Is.True);
+            ReconcileOk(sim);
+        }
     }
 }

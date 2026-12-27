@@ -22,7 +22,7 @@ namespace Sim.View.Views
         /// <summary>A row's *Why?* id within a utility (<see cref="LineVm.WhyId"/> = utility × 100 + this).</summary>
         public const int Status = 0, Cost = 1, Upkeep = 2, Extra = 3, Reach = 4, Capacity = 5, Effect = 6, Service = 7, Cash = 8, Smoke = 9, Who = 10, Homes = 11, Saves = 12, Gift = 13, Both = 14, Earns = 15;
 
-        private const string Why = "utility";
+        internal const string Why = "utility";
 
         private static string K(int u, string part) { return "utility." + Ids[u] + "." + part; }
 
@@ -434,7 +434,7 @@ namespace Sim.View.Views
             switch (row)
             {
                 case UtilitySheet.Cost:
-                    vm = New(ctx, "why.utility.cost.title", Money(ctx, UtilityRules.Cost(sim, u)), "name", UtilitySheet.Name(ctx, u));
+                    vm = New(ctx, "why.utility.cost.title", Money(ctx, UtilityRules.Cost(sim, u)), "name", PeopleWords.Mid(UtilitySheet.Name(ctx, u)));
                     if (UtilityRules.TakesMaterials(sim, u))
                     {
                         BuildQuote q = ConstructionRules.Quote(sim, ConstructionRules.Def(sim).KindOfWork(d.Work).Id, BuildProject.Town, 1);
@@ -470,7 +470,7 @@ namespace Sim.View.Views
                     return vm;
                 case UtilitySheet.Service:
                     vm = New(ctx, "why.utility.service.title", Pct(ctx, UtilityRules.Condition(sim)));
-                    Row(vm, ctx, "why.civic.service.now", Pct(ctx, UtilityRules.Condition(sim)));
+                    Row(vm, ctx, "why.utility.condition", Pct(ctx, UtilityRules.Condition(sim)));
                     Row(vm, ctx, "why.utility.floor", Pct(ctx, defs.MinCondition));
                     Text(vm, ctx, "why.utility.service.text");
                     return vm;

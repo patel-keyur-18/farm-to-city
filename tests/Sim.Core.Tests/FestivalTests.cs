@@ -76,6 +76,29 @@ namespace Sim.Core.Tests
             Assert.That(Hold(sim, days: 0).Reason, Is.EqualTo(RejectReason.InvalidArgument));
         }
 
+        // A festival booked on a season's last day falls in the next season (spec 026 §3.1). Until it is held no other can be booked: a second one took its place, and one of the two was paid for and never held.
+        [Test]
+        public void BookedAcrossTheClose_OneAtATime()
+        {
+            Simulation sim = Township();
+            long season = sim.Clock.SecondsPerSeason;
+            sim.AdvanceTo((sim.State.Clock.SimTime / season + 1) * season - 6 * Hour);
+            sim.DrainEvents();
+            int first = FestivalRules.KindNow(sim);
+            long firstDay = FestivalRules.Today(sim) + 2;
+            Assert.That(Hold(sim, days: 2).Accepted, Is.True);
+            sim.AdvanceTo(sim.State.Clock.SimTime + 12 * Hour);
+            Assert.That(FestivalRules.KindNow(sim), Is.Not.EqualTo(first), "the next season");
+            long cash = sim.State.Treasury.Cash;
+            Assert.That(Hold(sim, days: 3).Reason, Is.EqualTo(RejectReason.FestivalThisSeason), "one is still to come");
+            Assert.That(sim.State.Treasury.Cash, Is.EqualTo(cash));
+            sim.AdvanceTo((firstDay + 1) * Day + Hour);
+            FestivalHeld held = sim.PendingEvents.OfType<FestivalHeld>().Single();
+            Assert.That(held.Kind, Is.EqualTo(first));
+            Assert.That(held.Day, Is.EqualTo(firstDay));
+            Assert.That(Hold(sim).Accepted, Is.True, "held: this season's own can be booked now");
+        }
+
         // AC-2: on the day households in reach get +8 and the rest +3, the shops' demand rises; the next day neither.
         [Test]
         public void Day_Lift_Shops()

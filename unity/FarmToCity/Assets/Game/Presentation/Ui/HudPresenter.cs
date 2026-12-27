@@ -49,6 +49,9 @@ namespace Game.Presentation.Ui
         public Action OnMoney { get; set; }
         public Action OnMenu { get; set; }
         public Action OnAlerts { get; set; }
+
+        /// <summary>The strip on a festival's day was tapped: its page.</summary>
+        public Action OnFestival { get; set; }
         public Action OnOrders { get; set; }
         public Action OnBusinesses { get; set; }
 
@@ -326,18 +329,23 @@ namespace Game.Presentation.Ui
             _layer.Add(_council);
 
             // A festival's day (spec 026 §3.1): a green strip at the top centre, "Mango Mela today · the banyan square".
-            _festival = new VisualElement { pickingMode = PickingMode.Ignore };
+            _festival = new VisualElement { name = "festival" }; // the strip in a clear box as tall as a finger: a tap opens the festival's page (Preview 63)
             _festival.style.position = Position.Absolute;
-            _festival.style.top = 14;
+            _festival.style.top = 0;
+            UiKit.Padding(_festival, 14, 0);
+            _festival.style.paddingBottom = 40;
+            _festival.RegisterCallback<ClickEvent>(_ => { if (OnFestival != null) OnFestival(); });
+            var strip = new VisualElement { pickingMode = PickingMode.Ignore };
+            _festival.Add(strip);
             _festival.style.left = Length.Percent(50);
             _festival.style.translate = new Translate(Length.Percent(-50), 0);
-            _festival.style.backgroundColor = UiKit.C("festivalBg");
-            UiKit.Border(_festival, 4, UiKit.Green);
-            UiKit.Radius(_festival, 22);
-            UiKit.Padding(_festival, 8, 28);
+            strip.style.backgroundColor = UiKit.C("festivalBg");
+            UiKit.Border(strip, 4, UiKit.Green);
+            UiKit.Radius(strip, 22);
+            UiKit.Padding(strip, 8, 28);
             _festivalText = UiKit.Text("", 30, UiKit.GreenDark, UiKit.BodyBold);
             _festivalText.style.whiteSpace = WhiteSpace.NoWrap;
-            _festival.Add(_festivalText);
+            strip.Add(_festivalText);
             _festival.style.display = DisplayStyle.None;
             _layer.Add(_festival);
             _disaster = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -465,9 +473,9 @@ namespace Game.Presentation.Ui
                 _weatherIcon.style.backgroundImage = new StyleBackground(IconBank.Weather(hud.WeatherId));
             }
             _forecast.text = hud.ForecastText;
-            _festival.style.display = hud.FestivalText == null ? DisplayStyle.None : DisplayStyle.Flex;
+            _festival.style.display = hud.FestivalText == null || hud.DisasterText != null ? DisplayStyle.None : DisplayStyle.Flex;
             if (hud.FestivalText != null) _festivalText.text = hud.FestivalText;
-            _disaster.style.display = hud.DisasterText == null ? DisplayStyle.None : DisplayStyle.Flex; // spec 027: on the clock's top, over a festival's if both
+            _disaster.style.display = hud.DisasterText == null ? DisplayStyle.None : DisplayStyle.Flex; // spec 027: on the clock's top, instead of a festival's if both
             if (hud.DisasterText != null) _disasterText.text = hud.DisasterText;
             _overlays.style.display = hud.OverlaysAvailable ? DisplayStyle.Flex : DisplayStyle.None;
             _store.text = _strings.Get("hud.store") + " " + hud.StoreText;

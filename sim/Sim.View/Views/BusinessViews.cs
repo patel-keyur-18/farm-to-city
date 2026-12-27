@@ -29,7 +29,7 @@ namespace Sim.View.Views
             Worker w = ctx.Sim.State.People?.StaffAt(b.Id);
             if (w != null && w.IsManager) return s.Get("business.workerManager", "name", PeopleWords.Name(ctx, w.Name));
             if (w != null) return s.Get("business.workerCitizen", "name", PeopleWords.Name(ctx, w.Name), "role", s.Get("business.role." + t.Worker));
-            return s.Get("business.workerNone");
+            return s.Get(t.Headless ? "truck.onDrivers" : "business.workerNone");
         }
 
         /// <summary>A type's own wording where it has one ("business.cash.bakery"), else the shops' ("….shop", spec 017), else the shared one.</summary>
@@ -135,7 +135,7 @@ namespace Sim.View.Views
                 if (b.Status == BusinessStatus.Closed) continue;
                 n++;
                 BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
-                var line = new LineVm(BusinessWords.Name(ctx, t), BusinessSheet.StatusText(ctx, b), "businessHours", b.Id) { Icon = t.Id, Note = s.Get("businesses.rowNote", "cash", ctx.Fmt.Coins(b.Ledger.Cash)) };
+                var line = new LineVm(BusinessWords.Name(ctx, t), BusinessSheet.StatusText(ctx, b), "businessHours", b.Id) { Icon = t.Id, Note = s.Get("businesses.rowNote", "profit", ctx.Fmt.Coins(BusinessHub.Profit(sim, b)), "cash", ctx.Fmt.Coins(b.Ledger.Cash)) };
                 line.Action = ActionVm.Open("business:" + b.Id, s.Get("action.see"), new SheetRequest("Business", b.Id));
                 vm.Lines.Add(line);
             }
@@ -475,6 +475,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
+            BusinessEarnings.Add(ctx, vm, b, t); // Preview 64: what it earned, before what it made
             if (t.IsShop) ShopSheet.AddToday(ctx, vm, b, t); // spec 017: sold today, what's out
             if (t.ByRecipe) AddRecipeToday(ctx, vm, b, t);
             else if (t.IsKiln) KilnSheet.AddToday(ctx, vm, b, t);
@@ -569,12 +570,10 @@ namespace Sim.View.Views
                 "limit", ctx.Fmt.Coins(BusinessBooks.OverdraftLimit(sim, b))), "businessOverdraft", b.Id) { Icon = "coin" });
             Sim.Core.Finance.Loan loan = BusinessBooks.LoanOf(sim, b);
             if (loan == null || !loan.IsOpen) return;
-            long loanId = loan.Id;
             string value = s.Get(loan.HasArrears ? "money.loanOverdue" : "money.loanValue", "owed", ctx.Fmt.Coins(Sim.Core.Finance.CreditRules.OwedNow(sim, loan)),
                 "next", ctx.Fmt.Coins(Repay.NextPayment(sim, loan)));
             var row = new LineVm(s.Get("business.loan"), value, "loan", loan.Id) { Icon = "coin" };
-            if (loan.HasArrears && !loan.Restructured)
-                row.Action = ActionVm.Checked(ctx, "restructure", s.Get("business.restructure"), null, ActionKind.Secondary, at => new RestructureLoan(at, loanId));
+            if (loan.HasArrears) row.Action = ActionVm.Open("repay:" + loan.Id, s.Get("money.repay"), new SheetRequest("Repay", loan.Id)); // pay it, or ask for more time
             vm.Lines.Add(row);
         }
 
@@ -620,6 +619,7 @@ namespace Sim.View.Views
 
         private static void AddSettings(ViewContext ctx, SheetVm vm, Business b, BusinessTypeDef t)
         {
+            if (t.IsShop) { AddShopSettings(ctx, vm, b, t); return; }
             if (!t.Headless && !t.IsClinic) ManagerSheet.AddSettings(ctx, vm, b); // spec 028 §3.2: his section first
             ExitSheet.AddSettings(ctx, vm, b); // spec 028 §3.3: what it is worth, and selling it
             AddSettingsCore(ctx, vm, b, t);
@@ -629,28 +629,41 @@ namespace Sim.View.Views
             ManagerSheet.MarkSet(ctx, vm, b); // what he sets each morning is no longer yours to change
         }
 
+        /// <summary>A shop's (Preview 65 A, ADR 0324): the day's choices, marketing, the manager (first once he runs it) and benefits; its cash, worth, selling and closing last.</summary>
+        private static void AddShopSettings(ViewContext ctx, SheetVm vm, Business b, BusinessTypeDef t)
+        {
+            var s = ctx.Strings;
+            bool managed = ManagerRules.Of(ctx.Sim, b.Id) != null;
+            if (managed) { ManagerSheet.AddSettings(ctx, vm, b); vm.Lines.Add(LineVm.Header(s.Get("shop.dayHeader"))); }
+            ShopSheet.AddSettings(ctx, vm, b, t);
+            GrowthSheet.AddSettings(ctx, vm, b, t); // spec 028 §3.10: marketing and khata
+            if (!managed) ManagerSheet.AddSettings(ctx, vm, b);
+            BenefitSheet.AddSection(ctx, vm, b.Id);
+            WorkplaceSheet.AddSection(ctx, vm, b.Id);
+            BenefitSheet.AddNight(ctx, vm, b);
+            vm.Lines.Add(LineVm.Header(s.Get("shop.cashHeader")));
+            AddCash(ctx, vm, b, t);
+            ExitSheet.AddSettings(ctx, vm, b);
+            if (ShopMoveSheet.Moves(ctx.Sim, b))
+                vm.Lines.Add(new LineVm(s.Get("shophouse.moveRow"), s.Get("shophouse.moveRowValue"))
+                    { Action = ActionVm.Open("moveShop", s.Get("shophouse.move"), new SheetRequest(ShopMoveSheet.Kind, b.Id)) });
+            AddClose(ctx, vm, b, t);
+            ManagerSheet.MarkSet(ctx, vm, b);
+        }
+
         private static void AddSettingsCore(ViewContext ctx, SheetVm vm, Business b, BusinessTypeDef t)
         {
-            if (t.IsShop) // spec 017: its own hours, price and goods
-            {
-                ShopSheet.AddSettings(ctx, vm, b, t);
-                if (ShopMoveSheet.Moves(ctx.Sim, b))
-                    vm.Lines.Add(new LineVm(ctx.Strings.Get("shophouse.moveRow"), ctx.Strings.Get("shophouse.moveRowValue"))
-                        { Action = ActionVm.Open("moveShop", ctx.Strings.Get("shophouse.move"), new SheetRequest(ShopMoveSheet.Kind, b.Id)) });
-                AddCash(ctx, vm, b, t);
-                return;
-            }
             var s = ctx.Strings;
             long id = b.Id;
-            if (t.IsHardware) { HardwareSheet.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); return; } // its price level (spec 038 §3.6)
-            if (t.IsTruck) { TruckSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); return; } // its rate and its fleet
-            if (t.IsBus) { BusSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); return; } // its roads, fare and fleet
-            if (t.IsFirm) { FirmSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); return; } // no daily choices: its work comes by itself
-            if (t.IsPlant) { PlantSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); return; } // its lines are on the Today tab; here only its size
-            if (t.IsDairyFarm) { AddCash(ctx, vm, b, t); return; } // its sheds are added on the Today tab
-            if (t.IsClinic) { PrivateClinicSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); return; } // its fee a visit
-            if (t.IsHotel) { HotelSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); return; } // its rate a night
-            if (t.IsMillTrade) { MillSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); return; } // its day is fixed (8 to 18): the choices are its split, grain, fee and size
+            if (t.IsHardware) { HardwareSheet.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its price level (spec 038 §3.6)
+            if (t.IsTruck) { TruckSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its rate and its fleet
+            if (t.IsBus) { BusSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its roads, fare and fleet
+            if (t.IsFirm) { FirmSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // no daily choices: its work comes by itself
+            if (t.IsPlant) { PlantSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its lines are on the Today tab; here only its size
+            if (t.IsDairyFarm) { AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its sheds are added on the Today tab
+            if (t.IsClinic) { PrivateClinicSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its fee a visit
+            if (t.IsHotel) { HotelSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its rate a night
+            if (t.IsMillTrade) { MillSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its day is fixed (8 to 18): the choices are its split, grain, fee and size
             int hi = 0;
             for (int i = 0; i < HourPresets.Length; i++) if (HourPresets[i][0] == b.OpenHour && HourPresets[i][1] == b.CloseHour) hi = i;
             int[] nextHours = HourPresets[(hi + 1) % HourPresets.Length];
@@ -659,18 +672,19 @@ namespace Sim.View.Views
             bool market = b.BuyFromMarket;
             int open = b.OpenHour, close = b.CloseHour;
 
-            if (t.IsTuition) { TuitionSheet.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); return; } // its evening is fixed; its fee is the choice
+            if (t.IsTuition) { TuitionSheet.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its evening is fixed; its fee is the choice
             var hours = new LineVm(s.Get("business.hours"), BusinessWords.Hours(ctx, open, close), "businessHours", id);
             hours.Action = ActionVm.Checked(ctx, "hours", s.Get("business.change"), BusinessWords.Hours(ctx, nextHours[0], nextHours[1]), ActionKind.Secondary,
                 at => new SetBusiness(at, id, nextHours[0], nextHours[1], fee, ownNow, market));
             vm.Lines.Add(hours);
-            if (t.IsKiln) { AddCash(ctx, vm, b, t); return; } // its hours and its cash: the rest is the hand's rate
+            if (t.IsKiln) { AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its hours and its cash: the rest is the hand's rate
             if (t.ByRecipe)
             {
                 AddMix(ctx, vm, b, t); // its milk a day and buying at the market are on its Supply tab (spec 030 §3.5, US-268)
             }
             else AddMillSettings(ctx, vm, b, t);
             AddCash(ctx, vm, b, t);
+            AddClose(ctx, vm, b, t);
         }
 
         private static void AddMillSettings(ViewContext ctx, SheetVm vm, Business b, BusinessTypeDef t)
@@ -766,9 +780,6 @@ namespace Sim.View.Views
             vm.Lines.Add(line);
         }
 
-        /// <summary>The sweet shop's day's batches (spec 017 §3.1): as the bakery's mix.</summary>
-        internal static void AddMixFor(ViewContext ctx, SheetVm vm, Business b, BusinessTypeDef t) { AddMix(ctx, vm, b, t); }
-
         /// <summary>A product's mix choices: what the shops buy, plus what the trader takes if he takes it, half the shops', none (the sweet shop: what it would sell).</summary>
         public static List<long> MixPresets(Simulation sim, BusinessTypeDef t, int good, int tile = -1)
         {
@@ -803,6 +814,12 @@ namespace Sim.View.Views
                 { Action = ActionVm.Open("putCash", s.Get("business.putCash"), new SheetRequest("BusinessCash", id, BusinessCashSheet.Put)) });
             vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "business.cash", t)), ctx.Fmt.Coins(b.Ledger.Cash), "businessCash", id)
                 { Action = ActionVm.Open("takeCash", s.Get("business.takeCash"), new SheetRequest("BusinessCash", id, BusinessCashSheet.Take)) });
+        }
+
+        private static void AddClose(ViewContext ctx, SheetVm vm, Business b, BusinessTypeDef t)
+        {
+            var s = ctx.Strings;
+            long id = b.Id;
             vm.Lines.Add(new LineVm(s.Get("business.closeRow", "name", BusinessWords.InSentence(ctx, t)), null)
                 { Action = ActionVm.Open("closeBusiness", s.Get("business.closeButton"), new SheetRequest("BusinessClose", id)) });
         }

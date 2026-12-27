@@ -1,9 +1,12 @@
-# The balance set at full seed counts (ADR 0307). Not part of the pull request checks: start it by hand at a
-# sprint's end, or whenever needed:  gh workflow run balance.yml -f seeds=200
+# The balance set at full seed counts, about 5 hours (ADR 0307, ADR 0333). Runs once a week on main. Not part of the
+# pull request checks: when a branch changes a rule or a number in content/, start it by hand on that branch:
+#   gh workflow run balance.yml --ref <branch> -f seeds=200
 # It also runs on a pull request that changes this file, to prove the change works.
 name: Balance
 
 on:
+  schedule:
+    - cron: '37 19 * * 0' # Sunday 19:37 UTC, Monday 1:07 in India
   workflow_dispatch:
     inputs:
       seeds:

@@ -44,7 +44,7 @@
 | 15 | The kirana's **Books** | *Bad debt* and *Marketing* lines; what is owed is a receivable | | Editor ✓ (`s26-us260-books.png`) |
 | 16 | The kirana on the map | Your shop on its pitch, a megaphone sign | | Editor ✓ (`s26-us260-map.png`) |
 | 17 | The farm's **People** with 3 or more hands | A **Workplace** section: supervisor, accidents, quarrels and association, each with a **?** and what it needs | | Editor ✓ (`s26-us259-workplace-section.png`) |
-| 18 | Hiring board → **Supervisor** → **Send word** | Migrants apply (no townsperson); the post says what it costs a season (about 15,000 at base prices) and that he pays for himself only at five hands | | Editor ✓ (`s26-us259-supervisor-board.png`, `s26-us259-supervisor-offer.png`, `s26-us259-supervisor-hired.png`) |
+| 18 | Hiring board (a list of open jobs since ADR 0317) → **Supervisor** → **Send word** | Migrants apply (no townsperson); the post says what it costs a season (about 15,000 at base prices) and that he pays for himself only at five hands | | Editor ✓ (`s26-us259-supervisor-board.png`, `s26-us259-supervisor-offer.png`, `s26-us259-supervisor-hired.png`) |
 | 19 | With fewer than 3 hands | The Supervisor post is greyed: *Needs 3 hands: you have N* | | `WorkplaceViewTests` |
 | 20 | An **accident** card | Who, how many hours out, the bill; **Pay the hours** or **Don't pay**; a 24 hour deadline; the **?** says the chance and its multipliers | | Editor ✓ (`s26-us259-accident-card.png`, `s26-us259-accident-why.png`) |
 | 21 | A **quarrel** card | **Talk to both**, **Move one apart**, **Let it be**; a card says how it went | | Editor ✓ (`s26-us259-quarrel-card.png`, `s26-us259-outcome-card.png`) |

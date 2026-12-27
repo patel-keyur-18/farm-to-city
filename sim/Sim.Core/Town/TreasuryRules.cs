@@ -400,6 +400,8 @@ namespace Sim.Core.Town
 
             /// <summary>The grants and the tax bills certain by the close (spec 021 §3.11).</summary>
             public long Income { get; internal set; }
+
+            /// <summary>What is missing to pay it all: what is due (debts first, then the departments) less the cash and the certain income, never below 0.</summary>
             public long Short { get; internal set; }
 
             /// <summary>The first department, in payment order, that would go unpaid, or -1.</summary>
@@ -440,24 +442,74 @@ namespace Sim.Core.Town
                 }
             for (int d = 0; d < f.Needs.Length; d++)
             {
-                f.Short += f.Needs[d] - f.Paid[d];
                 if (f.FirstUnpaid < 0 && f.Paid[d] < f.Needs[d]) f.FirstUnpaid = d;
             }
+            f.Short = Math.Max(0, f.Due - f.Cash - f.Income);
             return f;
         }
 
+        /// <summary>What a season brings the town, by source: the rows of the treasury's <em>Money in</em>, which add up to <see cref="Total"/> (Phase 3 Editor check, A1).</summary>
+        public sealed class SeasonIncome
+        {
+            /// <summary>The district's grants as the close will pay them: nothing while they wait or an inquiry holds them.</summary>
+            public long Untied { get; internal set; }
+            public long Tied { get; internal set; }
+
+            /// <summary>A grant an inquiry held before, paid now; and what the district first takes back of its advance (a cost).</summary>
+            public long Held { get; internal set; }
+            public long AdvanceTaken { get; internal set; }
+            public long HouseYou { get; internal set; }
+            public long HouseVillage { get; internal set; }
+            public long BusinessYou { get; internal set; }
+            public long BusinessShops { get; internal set; }
+            public long MarketYou { get; internal set; }
+            public long MarketShops { get; internal set; }
+            public long Highway { get; internal set; }
+
+            /// <summary>The pitch rents already paid this season: they are in the town's cash.</summary>
+            public long Rents { get; internal set; }
+            public long Waste { get; internal set; }
+            public long House { get { return HouseYou + HouseVillage; } }
+            public long Business { get { return BusinessYou + BusinessShops; } }
+            public long Market { get { return MarketYou + MarketShops; } }
+            public long Total { get { return Untied + Tied + Held - AdvanceTaken + House + Business + Market + Highway + Rents + Waste; } }
+        }
+
         /// <summary>
-        /// What the next close is expected to bring in, for the sheets' "At the close" line (not the warning, which uses only what is certain): the
-        /// grants, the pitch rents already paid this season, the market fees and the taxes at the rates that will bill it (your businesses' on last season's profit).
+        /// What a season is expected to bring in (not the warning, which uses only what is certain): the grants, the pitch rents already paid this season, the market
+        /// fees and the taxes at the rates that will bill it (your businesses' on last season's profit).
         /// </summary>
-        public static long ExpectedIncome(Simulation sim, Fixed? houseRate = null, Fixed? businessRate = null, Fixed? marketRate = null)
+        public static SeasonIncome Income(Simulation sim, Fixed? houseRate = null, Fixed? businessRate = null, Fixed? marketRate = null)
         {
             TreasuryState s = State(sim);
+            var r = new SeasonIncome();
             GrantsNow(sim, out long untied, out long tied, out _);
-            long rents = -s.Ledger.Balance(Account.PitchRents);
-            long taxes = TaxRules.Expected(sim, houseRate ?? s.HouseRate, businessRate ?? s.BusinessRate, out _, out _, out _, out _);
+            PoliticsState pol = ElectionRules.State(sim);
+            if (!TownDebtRules.GrantsWait(sim) && !(pol != null && pol.HoldNextGrant)) // spec 040 G10, spec 041 §3.9
+            {
+                r.Untied = untied;
+                r.Tied = tied;
+                r.Held = pol?.HeldGrant ?? 0;
+                if (TownDebtRules.On(sim)) r.AdvanceTaken = Math.Min(TownDebtRules.Advance(sim), untied + tied + r.Held);
+            }
+            r.Rents = -s.Ledger.Balance(Account.PitchRents);
+            long taxes = TaxRules.Expected(sim, houseRate ?? s.HouseRate, businessRate ?? s.BusinessRate, out _, out long shops, out long houseYou, out long bizYou);
+            r.HouseYou = houseYou;
+            r.BusinessYou = bizYou;
+            r.BusinessShops = shops;
+            r.HouseVillage = taxes - houseYou - bizYou - shops;
             TaxRules.ExpectedFees(sim, marketRate ?? s.MarketRate, out long feeYours, out long feeShops);
-            return GrantsToCome(sim, untied + tied) + rents + taxes + feeYours + feeShops + (HighwayRules.IsBuilt(sim) ? HighwayRules.Fee(sim) : 0) + UtilityRules.SortedWaste(sim);
+            r.MarketYou = feeYours;
+            r.MarketShops = feeShops;
+            r.Highway = HighwayRules.IsBuilt(sim) ? HighwayRules.Fee(sim) : 0;
+            r.Waste = UtilityRules.SortedWaste(sim);
+            return r;
+        }
+
+        /// <summary><see cref="Income"/>'s total.</summary>
+        public static long ExpectedIncome(Simulation sim, Fixed? houseRate = null, Fixed? businessRate = null, Fixed? marketRate = null)
+        {
+            return Income(sim, houseRate, businessRate, marketRate).Total;
         }
 
         /// <summary>
@@ -468,7 +520,7 @@ namespace Sim.Core.Town
         {
             long needs = 0;
             for (int d = 0; d < TreasuryState.Departments; d++) needs += Needs(sim, d);
-            long income = ExpectedIncome(sim);
+            long income = Income(sim, TaxRules.Next(sim, TaxKind.House), TaxRules.Next(sim, TaxKind.Business), TaxRules.Next(sim, TaxKind.Market)).Total; // at the rates that will bill the seasons it runs in
             PoliticsState pol = ElectionRules.State(sim);
             if (TownDebtRules.GrantsWait(sim) || (pol != null && pol.HoldNextGrant)) { GrantsNow(sim, out long untied, out long tied, out _); income += untied + tied; }
             return Math.Max(0, needs + added - income);
