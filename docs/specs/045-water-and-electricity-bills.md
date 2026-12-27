@@ -1,6 +1,6 @@
 # 045. Water and electricity bills
 
-- Status: In review (G1 and G2 closed; G3 to G5 open, one at a time with the owner; no code before approval)
+- Status: In review (G1 to G3 closed; G4 and G5 open, one at a time with the owner; no code before approval)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Public money (the treasury), Citizens (household budgets)
@@ -155,7 +155,7 @@ One run of `balance.yml` at 200 seeds on the branch (ADR 0333: a rule and number
 | --- | --- | --- |
 | G1 | Do homes beside the pond or a well pay for water once a tower stands? | **Closed (owner, 2026-12-27): no.** With a tower only the homes it supplies pay; everyone pays once the treatment plant works |
 | G2 | Who sets the price: the game, or you? | **Closed (owner, 2026-12-27): the game,** one fair price from content. Nothing to set |
-| G3 | What happens when a family can't pay? | It is let off, with no debt |
+| G3 | What happens when a family can't pay? | **Closed (owner, 2026-12-27): it is let off,** with no debt and no cut-off |
 | G4 | Are 100 and 100 the right starting prices? | Yes: about 2% of what a family has left, and nearly the cost of the services |
 | G5 | Does a hand's family living free in your house pay its own bills? | Yes: your cash is never used |
 
