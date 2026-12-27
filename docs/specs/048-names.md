@@ -1,6 +1,6 @@
 # 048. Names
 
-- Status: Approved (the owner, 2026-12-27; N1 closed the same day)
+- Status: Approved (the owner, 2026-12-27; N1 closed the same day). **N2, found by the independent review, is open**
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Citizens and workforce (identity), Player journey (the founder)
@@ -47,7 +47,7 @@ Real names, in seven groups of naming custom, so that a family's names belong to
 
 - The *Shared* first names are also used by West, South and East families. Punjab, Muslim and Christian families use their own list.
 - The group is in the data only. The game never shows or names it.
-- Every name is 2 to 12 letters, so a full name is at most 25 with its space.
+- Every name is 2 to 12 letters (D'Souza has an apostrophe too), so a full name is at most 25 characters with its space.
 - Today's 40 first names stay, with their ids.
 
 ### 3.2 Who gets which name
@@ -56,10 +56,12 @@ Real names, in seven groups of naming custom, so that a family's names belong to
 | --- | --- |
 | A new family | The group by the shares above (a seeded roll), then the group's **least used family name** in the town; ties by a seeded roll |
 | A new person | Of the first names the family's group may use, the **least used in the town** for that sex that no one of the same family name already has; ties by a seeded roll |
-| In the town | Everyone who lives or works here: your people, builders' tenants, hands, labourers and people asking for work today, and the founder's family |
+| In the town | Everyone who lives or works here: your people, builders' tenants, hands, labourers, people asking for work today, your businesses' workers and night workers, the watchman and the caretaker, and the founder's family |
+| Man or woman first | Today some newcomers (people asking for work, neighbours, night workers, hands who move in) are a man or a woman because of the name drawn. Now that is rolled first, half and half, and the name follows |
 | No full name twice | Two living people in the town never share first and family name. If a list ever runs out, the next least used family name is taken |
 | Kept apart | A new full name is never the founder's, one of the game's characters' (Harbans Lal, Mohan Reddy, Savitri Devi), or one of the well-known people's on the list in the annex |
-| The dead and the gone | Their names are free again after 4 seasons |
+| The dead and the gone | Their names are free at once: a grandchild may be named after a grandfather, as families do |
+| Exceptions | Names the player types (the founder, his wife, their children) are never refused for being taken |
 
 **How often a first name comes back at 5,000 people:** about 8 people for each first name, in 8 different families.
 
@@ -87,12 +89,13 @@ Real names, in seven groups of naming custom, so that a family's names belong to
 
 - Everyone keeps their first name and gets a family name when the town is first opened: households in the order they came, related households sharing one (a son's his father's).
 - The group is chosen among those the family's first names fit.
-- If two people would share a full name, the later family takes the next family name.
+- If people of two families would share a full name, the later family takes the next family name.
+- Two people of one family with the same first name (it happens today once a town has over 20 men or 20 women): N2 in §10.
 - The first names the player chose (the founder, his wife, their children) stay as they are; their family name is §3.7's.
 
 ### 3.6 Fair and careful
 
-- In India a family name can be read as a caste. The list leaves out names that are a caste's or a trade's title; the game never links a family name to work, money, character, place or a vote, and no text remarks on one.
+- In India most family names are read as a community, and many began as a caste's or an office's. That can't be avoided with real names (Patel, Reddy, Nair and Deshmukh are on the list because they are everywhere). So the list keeps to widely shared names, leaves out those used as an insult, and the game never links a family name to work, money, character, place or a vote; no text remarks on one.
 - A test holds that: no rule reads the family name or the group.
 
 ### 3.7 The founder's family name (N1)
@@ -104,7 +107,7 @@ Real names, in seven groups of naming custom, so that a family's names belong to
 | Left empty | *Your family* keeps a row to add it, free, at any time |
 | Valid | As the founder's name (2 to 16 Latin letters, tidied, spec 034) |
 | Who carries it | The founder, his wife, their children, a son's bride and grandchildren. A daughter who marries away takes her husband's |
-| Yours alone | No other family is given it. On the first card, a townsman's family that had just been given the same name gets another before anyone sees it. Added or changed later, a family that already has it keeps it |
+| Yours alone | No other family is given it. On the first card, a townsman's family that had just been given the same name gets another before anyone sees it. Added or changed later, a family that already has it keeps it (the one other way a full name can come twice) |
 | Changing it | Within the founder's one paid rename (5,000, spec 034): one payment changes his first name, his family name or both, then both are set for good. Adding an empty one never uses it up |
 
 ## 4. Data
@@ -117,7 +120,9 @@ Real names, in seven groups of naming custom, so that a family's names belong to
 | `people.json` | `namesKeptApart` | pairs of ids | the annex |
 | `strings/en.json` | `name.*`, `family.*` | text | 710 new lines |
 
-**State** (save schema 42, with spec 047): a family name on each citizen, hand, labourer and applicant, by its id, and the founder's as the text the player typed. Hashed once set. The first names already are saved by id, so a longer list changes no saved town.
+**Events and phone notes:** the events that carry a person's name today (`FamilyMovedIn`, `HouseholdLeft`, `CitizenRetired` and the like) carry the family name too, so a note can show both.
+
+**State** (save schema 42, with spec 047): a family name on each citizen, hand, labourer, applicant, business worker, night worker and public post, by its id, and the founder's as the text the player typed. Hashed once set. The first names already are saved by id, so a longer list changes no saved town.
 
 ## 5. Commands and events
 
@@ -150,26 +155,27 @@ Hiring board                              A house of flats
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | The lists have 300, 300 and 150 names, no repeats, 2 to 12 letters, every one with its text, shares of 100 | `NamesContentTests.Lists` |
-| AC-2 | In a town of 5,000 made by the test builder no two living people share a full name, and no first name is held by more than 15 | `NameTests.NoneTwice` |
+| AC-1 | The lists have 300, 300 and 150 names, no repeats, 2 to 12 letters (an apostrophe allowed), every one with its text, shares of 100 | `NamesContentTests.Lists` |
+| AC-2 | In a town of 5,000 made by the test builder no two living people share a full name except as §3.2 allows, and no first name is held by more than 15 | `NameTests.NoneTwice` |
 | AC-3 | A household shares its family name; birth, a bride, a daughter and a son's own household follow §3.3 | `NameTests.Families` |
 | AC-4 | A family's first names come from its group's lists | `NameTests.Groups` |
 | AC-5 | No name of §3.2's *kept apart* is ever given | `NameTests.KeptApart` |
 | AC-6 | The same seed gives the same names | `NameTests.SameSeed` |
-| AC-7 | A schema 41 town: first names kept, family names given, chosen names untouched, none twice | `MigrationTests.Names42` |
+| AC-7 | A schema 41 town: first names kept, family names given, chosen names untouched, none twice except as §3.5 says | `MigrationTests.Names42` |
 | AC-8 | No rule outside naming reads the family name or its group | `NameTests.NothingReadsIt` |
-| AC-9 | Every screen of §3.4 shows the right form; nothing is cut off at 125% | `SheetLayoutCheck`, the story's Editor check by scripted touch |
+| AC-9 | Every screen of §3.4 shows the right form; nothing is cut off at 125% (also seen in the Editor by scripted touch) | `NameFormTests.EachPlace`, `SheetLayoutCheck` |
 | AC-10 | The founder's family name: set at the start, at the first opening of an older town, or later; carried as §3.7 says; no other new family gets it; one paid rename covers both names | `NameTests.Founder`, `MigrationTests.Names42` |
 
 ## 9. Balancing hooks
 
-None: money, people and pace are the same with any names (the golden replays that hold no family name stay the same to the coin). No balance run for this spec alone.
+No number changes, but a given seed's town will differ: more names and the roll for man or woman change who comes. The averages stay. The golden replays that hold people are written again once, in the same commit, and checked to differ only in people. It shares spec 047's `balance.yml` run.
 
 ## 10. Questions closed with the owner
 
 | # | Question | Decision |
 | --- | --- | --- |
 | N1 | Does the founder have a family name too? | **Closed (the owner, 2026-12-27): A.** Yes, one the player chooses, free (§3.7) |
+| N2 | In an older town, two people of one family with the same first name would now share a full name. Change one? | Open |
 
 ## 11. Cut first
 
@@ -220,6 +226,8 @@ None: money, people and pace are the same with any names (the golden replays tha
 - **Women (30):** Agnes, Alice, Anna, Bridget, Catherine, Clara, Elizabeth, Flora, Grace, Helen, Irene, Jessy, Julie, Leena, Lily, Lucy, Margaret, Martha, Mary, Mercy, Monica, Philomena, Rita, Rosy, Ruth, Sheela, Stella, Susan, Teresa, Veronica
 - **Family names (10):** Chacko, Cherian, D'Souza, Fernandes, Kurian, Lobo, Pereira, Pinto, Rodrigues, Varghese
 
-### Never given together (well-known people, 43)
+### Never given together (well-known people, 120)
 
-Amir Khan, Amit Shah, Anita Desai, Aparna Sen, Asha Bhosale, Ashok Kumar, Deepa Mehta, Dilip Kumar, Feroz Khan, Francis D'Souza, Harbans Singh, Imran Khan, Irfan Khan, Irfan Pathan, Jaspal Bedi, Kapil Sharma, Kishore Kumar, Kunal Kumar, Mahesh Bhatt, Mamta Banerjee, Manoj Tiwari, Meera Nair, Narayan Murthy, Pankaj Tripathi, Peter Pereira, Rahul Roy, Rakesh Sharma, Ranjit Singh, Rashid Khan, Rekha Sharma, Rohit Sharma, Rohit Shetty, Shahid Khan, Sharad Pawar, Sourav Ganguly, Subhash Bose, Sunil Shetty, Surjit Singh, Tara Singh, Tarak Mehta, Vijay Verma, Yogesh Saini, Yusuf Pathan
+Written from memory, so not complete: a name that slips through is added to the list in `people.json`, with no other change.
+
+Aditya Roy, Alok Verma, Amir Khan, Amit Mishra, Amit Shah, Anand Sharma, Anil Deshmukh, Anita Desai, Aparna Sen, Arif Khan, Asha Bhosale, Ashok Chavan, Ashok Kumar, Aziz Mirza, Balbir Singh, Baldev Singh, Bhaskar Jadhav, Bhupinder Singh, Bimal Roy, Chetan Chauhan, Chetan Sharma, Deepa Mehta, Dilip Kumar, Dinesh Sharma, Dinesh Trivedi, Eknath Shinde, Farah Khan, Fatima Shaikh, Feroz Khan, Francis D'Souza, George Fernandes, George Kurian, Goutam Ghosh, Gurmeet Singh, Harbans Singh, Hardik Patel, Harish Rawat, Imran Khan, Irfan Khan, Irfan Pathan, Jagjit Singh, Jaspal Bedi, Kailash Joshi, Kapil Mishra, Kapil Sharma, Ketan Parikh, Kiran Desai, Kiran Rao, Kishore Kumar, Krishna Menon, Kuldeep Singh, Kunal Kumar, Lakshmi Mittal, Lalita Pawar, Mahesh Bhatt, Mahesh Kale, Mamta Banerjee, Manoj Kumar, Manoj Tiwari, Mansoor Khan, Meera Nair, Michael Lobo, Mohinder Singh, Nandini Das, Narasimha Rao, Narayan Murthy, Naveen Patnaik, Navjot Sidhu, Neha Sharma, Nitin Desai, Pallavi Joshi, Pankaj Mishra, Pankaj Tripathi, Pawan Bansal, Peter Pereira, Pradeep Rawat, Pradeep Sharma, Pradip Sarkar, Pratibha Patil, Rahul Roy, Rajinder Singh, Rakesh Sharma, Ramana Reddy, Rashid Khan, Rekha Sharma, Rina Roy, Ritu Kumar, Rohan Joshi, Rohit Sharma, Rohit Shetty, Sachin Bansal, Saira Khan, Sandeep Patil, Sandeep Sharma, Shahid Khan, Sharad Pawar, Smita Patil, Sourav Ganguly, Srinivas Reddy, Subhash Bose, Subrata Mukherjee, Subrata Roy, Sudha Murthy, Sudhir Mishra, Sunil Joshi, Sunil Mittal, Sunil Shetty, Surjit Singh, Tarun Gogoi, Thomas Kurian, Tushar Mehta, Usha Mehta, Utpal Dutta, Vasant Naik, Vijay Verma, Vikas Dubey, Vikram Rathore, Yashwant Chavan, Yogesh Saini, Yusuf Pathan

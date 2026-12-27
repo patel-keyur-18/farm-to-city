@@ -75,7 +75,8 @@ Bot towns on `main`'s rules, run past the Town in a throwaway program (not in th
 12. **Public buildings are enlarged where they stand, and only two of the smaller items come in** (gap 11, the owner, 2026-12-27; option A).
     - **Enlarging** (a Must, needed for 5,000 people): the clinic serves 400 people today, the community hall 600, the police station 800, the water treatment and sewage plants 1,500, the secondary school 120 pupils and the playground 150 children. Each grows in steps on its own plot; no second buildings (ADR 0334).
     - **In:** your own children at the college, who can come home a doctor, teacher or engineer; the power plant is a solar park.
-    - **After launch:** the villa, local cement and timber works, more hill crops, town bills for drains and waste, and US-333 to US-335 (tractor hire as a business, owning a cold store, sharecropping, breed improvement, pensions, town-wide strikes).
+    - **After launch:** the villa, local cement and timber works, more hill crops, town bills for drains and waste, and US-333 to US-335 (tractor hire as a business, owning a cold store, sharecropping, breed improvement, pensions, town-wide strikes). By the same rule, the other lines older specs left to 4B: selling a flat (spec 038), outside factories that may leave (042), wind and waste power (042), resorts, contract farming, climate change and trade-union politics (043), intercity buses (F17.2).
+    - **Placed:** cotton ginning is part of the textile mill (spec 050); the college, hospital and solar park join the rival chair's plan (spec 041) in spec 049.
 13. **4B's exit gate** (gap 12, the owner, 2026-12-27; option A for the playtest).
     - **The owner's playtest is 4 weeks** on a Release build, from a saved town about two weeks before the City, so a full game year (16 days) of contracts and one title are seen. It has no sprint number; Phase 5 starts beside it (as ADR 0314).
     - 5,000 people at 60 fps on the iPhone 13 (ADR 0094's limits), 72 hours away in under 2 seconds, memory within ADR 0340.
@@ -108,5 +109,6 @@ Bot towns on `main`'s rules, run past the Town in a throwaway program (not in th
 | beside Phase 5 | US-360 the City playtest (3) · US-361 tune and decide the gate (3) | 6 |
 
 - US-160 (cohorts) is withdrawn; US-343 takes its place.
+- US-358 begins by splitting the 1,000-seed run into parts that fit CI: a job stops after 350 minutes, and 200 seeds to year 8 already take about 5 hours in four jobs.
 - **Cut first if 4B runs over:** US-357, US-328, US-165, US-351, in that order. The rest is never cut.
 - **Art shares** of ADR 0340's 240 MB: floors 15, enlarged buildings 40, the gate's three buildings 40, the four businesses 80, avenues 10, kept back 55.
