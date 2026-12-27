@@ -1,6 +1,6 @@
 # 047. Growing to a City
 
-- Status: In review (written 2026-12-27; the open rules of §10 are closed with the owner one per message)
+- Status: In review (written 2026-12-27; G1 and G2 closed with the owner the same day, one per message; waits for the owner's approval)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Player journey and eras, City building (building upgrades, civic buildings, coverage and capacity), Performance budget
@@ -213,12 +213,12 @@ The community hall
 | Floors as an investment | no better than the best shop, better than the savings deposit | no money loop |
 | Happiness | does not fall under 60 at 1,500 people when every step 1 is built | |
 
-## 10. Open questions for the owner
+## 10. Questions closed with the owner
 
-| # | Question | Recommendation |
+| # | Question | Decision |
 | --- | --- | --- |
 | G1 | What do the upper floors cost and earn? | **Closed (the owner, 2026-12-27): A.** About 2 lakh for 4 flats, the top floor 5% cheaper to rent (§3.3) |
-| G2 | How do public buildings grow: small steps or one big one? | §3.5: up to three steps, paid as the town grows |
+| G2 | How do public buildings grow: small steps or one big one? | **Closed (the owner, 2026-12-27): A.** Up to three steps, paid as the town grows (§3.5) |
 
 ## 11. Cut first
 
