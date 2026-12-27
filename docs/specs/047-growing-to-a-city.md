@@ -62,19 +62,21 @@ The hours are at a pull of 100 and count the clock: a family comes on a full hou
 
 ### 3.2 What holds growth back (US-344)
 
-One line on the Town page, under the population, from the Township. The first that is true:
+One line, the first on the Town page, from the Township (Preview 73). The first that is true:
 
 | Order | True when | The line | Its button |
 | --- | --- | --- | --- |
-| 1 | a home stands empty | "3 homes stand empty. The next family comes in about 6 hours." With pull under 100 it adds why: "Fewer families come: approval is 38" or "…: the town's name is poor", whichever pulls down more. | See (Town life) |
-| 2 | families wait, homes are being built, and a build waits for a good | "14 families are waiting. 9 homes are being built; the next cement comes at 6:00." | See (the building queue) |
-| 3 | families wait and homes are being built | "14 families are waiting. 9 homes are being built." | See (the building queue) |
-| 4 | families wait, and no house can be raised and no plot in the plan has a road and water | "14 families are waiting, but no free plot in the town plan has a road and water." | See (the Land use overlay) |
-| 5 | families wait and builders will act at the close (enough of them wait for a raise or a plot) | "14 families are waiting. Builders start at the season's end." | none |
-| 6 | families wait, too few for the next plot | "2 families are waiting. Builders start when 6 are." You can always build a house yourself | none |
-| 7 | nobody waits and no home is empty | "Every family has a home." From 2,000 residents: "The town is nearly as big as the valley can feed: fewer families come." | none |
+| 1 | a home stands empty | **3 homes stand empty** · "The next family comes in about 6 hours." With pull under 100, in amber, it says why first: "Fewer families come: approval is 38." or "…: the town's name is poor (45).", whichever pulls down more | none; with pull under 100, See (Town life) |
+| 2 | families wait, homes are being built, and a build waits for a good | **14 families are waiting** · "9 homes are being built. The next cement comes at 6:00." | See (Building materials) |
+| 3 | families wait and homes are being built | **14 families are waiting** · "9 homes are being built." | See (Building materials) |
+| 4 | families wait, and no house can be raised and no plot in the plan has a road and water | **14 families are waiting** · in amber: "No free plot in the town plan has a road and water." | See (the Land use overlay) |
+| 5 | families wait and builders will act at the close (enough of them wait for a raise or a plot) | **14 families are waiting** · "Builders start new homes at the season's end." | none |
+| 6 | families wait, too few for the next plot | **2 families are waiting** · "Builders start when 6 are. You can build a house yourself." | none |
+| 7 | nobody waits and no home is empty | **Every family has a home** · "The next families are on their way." From 2,000 residents: "The town is nearly as big as the valley can feed: fewer families come." | none |
 
-Its *Why?* lists all four parts with their numbers today: how often families come (and why), the materials left, homes being built, free plots by reason (no road, no water, beside industry).
+At 2,500 residents states 1 and 7 say "The town is as big as the valley can feed: nobody new comes from outside."
+
+Its *Why?* lists all four parts with their numbers today: how often families come (and why), the day's materials and any used up, homes being built, free plots with a road and water, and how many more in the plan lack one.
 
 ### 3.3 Two more floors (US-345)
 
@@ -154,7 +156,7 @@ To reach 1,500 people a town needs every step 1 except the two plants': about 3,
 | `town.json` `homes` | `floorRent` | 4 rates | 1.00, 1.08, 1.00, 0.95 | 0.5 to 1.5 | replaces `firstFloorPremium` |
 | `town.json` `enlarge` | `share`, `hours`, `suggestAt`, `buildings[].steps` | rate, int, rate, ints | 0.70, 96, 0.90, §3.5 | | |
 
-**State** (save schema 42, with spec 048): a building's storeys (2 or 4) and its flats 5 to 8; each public building's step and the enlargement under way; the day's `G`. Hashed once used.
+**State** (save schema 42, with spec 048): a building's storeys (2 or 4) and its flats 5 to 8; each public building's step and the enlargement under way; the residents read at 6:00, from which `G` is worked out. Hashed once used.
 
 ## 5. Commands and events
 
@@ -200,9 +202,9 @@ The community hall
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | `G` follows §3.1 at 350, 500, 1,000, 1,750 and 2,500 residents, families slow from 2,000 and stop at 2,500 (and come again when the town shrinks), is 1 before the Town and is read once a day | `GrowthTests.Factor` |
+| AC-1 | `G` follows §3.1 at 350, 500, 1,000, 1,750 and 2,500 residents, families slow from 2,000 and stop at 2,500 (and come again when the town shrinks), is 1 before the Town and is read once a day | `GrowthTests.Factor`, `GrowthTests.FromTheTown_OnceADay`, `GrowthTests.FillsUp` |
 | AC-2 | Families come, and materials arrive, `G` times as fast; pull still counts; earlier eras are unchanged to the coin | `GrowthTests.FamiliesAndMaterials`, the golden replays |
-| AC-3 | The growth line shows the first true state of §3.2, for each of the seven | `GrowthLineTests.EachState` |
+| AC-3 | The growth line shows the first true state of §3.2, for each of the seven, with its button and *Why?* | `GrowthLineTests` (`HomesEmpty`, `Building_AndWhatItWaitsFor`, `NoPlot_SeasonEnd_TooFew`, `Housed_AndNearlyFull`, `Why`) |
 | AC-4 | Two floors: price, time, 4 more flats with their rents and bills; the families there never move or lose anything; refused for each reason of §5 | `FloorTests.Add`, `FloorTests.Refused` |
 | AC-5 | A shop-house gains 4 flats and keeps its shop | `FloorTests.ShopHouse` |
 | AC-6 | Builders raise, add floors, then buy, within the works a close; the waiting count grows with `G` so that 10 works can be reached at 1,750 people | `FloorTests.BuildersOrder` |
@@ -211,7 +213,7 @@ The community hall
 | AC-14 | A four-storey house: eight tax bills, one fire, a flood on the ground floor only, no change of layout; a seizure during the works ends them | `FloorTests.TaxFireFlood`, `FloorTests.Seized` |
 | AC-15 | An empty flat is let during the works; an open offer to a hand holds only its own house | `FloorTests.LetsMeanwhile`, `GrowthTests.OfferHoldsOne` |
 | AC-9 | A 5,000-person town advances 72 h in under 2 s in the speed guard, and the results equal the old code's | `SpeedTests.FiveThousand`, the golden replays |
-| AC-10 | Schema 41 saves load: two storeys, step 0; round trip | `MigrationTests.Growth42` |
+| AC-10 | Schema 41 saves load: two storeys, step 0, no reading until 6:00; round trip | `MigrationTests.Growth42`, `MigrationTests.Schema41_ReadsAtSix` |
 | AC-11 | Every number has a *Why?*; the books add up | `WhyTests.EveryNumberHasWhy`, `BooksAddUpTests` |
 | AC-12 | A tall house is tapped where it is drawn and doesn't hide a tap on the house behind; every new page fits at 80, 100 and 125% | `MapTapTests.TallHouse`, `SheetLayoutCheck` |
 
@@ -223,9 +225,9 @@ The community hall
 
 | Metric | Expected effect | Tolerance |
 | --- | --- | --- |
-| 1,500 residents, `CityBot` | median about day 400 | 370 to 430 |
+| 1,500 residents, `CityBot` (`CityGateTests.CityGrowth`) | median about day 400 | 370 to 430 |
 | The Township and the Town | unchanged (about 125 and 260) | today's bands |
-| A town whose mayor builds nothing after the Town | still grows: more than 500 residents on day 400, never stuck without a line that says why | |
+| A town whose mayor builds no water works and no lane after the Town | grows to about 460 people, then stops with families waiting: every plot with a road and water has a house, and the growth line says so (measured; the first draft guessed 500) | 420 to 600 |
 | Floors as an investment | no better than the best shop, better than the savings deposit | no money loop |
 | Farmland | houses on at most 30% of the farm acres at 2,500 people, `CityBot` | |
 | Happiness | does not fall under 60 at 1,500 people when every step 1 is built | |

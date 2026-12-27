@@ -761,7 +761,7 @@ namespace Sim.Core.Town
 
         public void OnPass(Simulation sim, ItemClass pass)
         {
-            if (pass == ItemClass.Hourly) { TreasuryRules.Hourly(sim); RepairRules.Hourly(sim); ConstructionRules.Hourly(sim); ElectionRules.Hourly(sim); PetitionRules.Hourly(sim); ConflictRules.Hourly(sim); TownGateRules.Hourly(sim); }
+            if (pass == ItemClass.Hourly) { GrowthRules.Hourly(sim); TreasuryRules.Hourly(sim); RepairRules.Hourly(sim); ConstructionRules.Hourly(sim); ElectionRules.Hourly(sim); PetitionRules.Hourly(sim); ConflictRules.Hourly(sim); TownGateRules.Hourly(sim); }
             if (pass != ItemClass.Seasonal) return;
             TreasuryRules.Close(sim);
             ClinicRules.Close(sim); // spec 023 §3.10: after the treasury's close, the doctor's leaving and return

@@ -98,7 +98,7 @@ namespace Sim.View.Views
             { "animalHealth", AnimalHealth }, { "animalMoney", AnimalMoney }, { "animalSell", AnimalSell }, { "animalBuy", AnimalBuy }, { "heiferKeep", HeiferKeep }, { "heiferRaise", HeiferRaise }, { "silagePit", SilagePit }, { "shedLimit", ShedLimit }, { "chaffCutter", ChaffCutter }, { "heiferGrowing", HeiferGrowing }, { "heiferWorth", HeiferWorth }, { "greenFodder", GreenFodder },
             { "feedStock", FeedStock }, { "animalWork", AnimalWork }, { "milkRound", MilkRound }, { ShopHouseRows.RentWhy, ShopHouseRows.Why }, { ShopHouseRows.LetWhy, ShopHouseRows.Choice }, { "fodderCut", FodderCut },
             // Your people (spec 014 §7).
-            { "townHappiness", TownHappiness }, { "employment", Employment }, { "household.income", HouseholdIncome }, { "household.budget", HouseholdBudget },
+            { GrowthLine.Why, GrowthLine.WhyOf }, { "townHappiness", TownHappiness }, { "employment", Employment }, { "household.income", HouseholdIncome }, { "household.budget", HouseholdBudget },
             { "household.savings", HouseholdSavings }, { "household.rent", HouseholdRent }, { "household.lease", HouseholdRent }, { BillViews.PowerWhy, HouseholdPower }, { BillViews.WaterWhy, HouseholdWater }, { BillViews.TownPowerWhy, TownPower }, { BillViews.TownWaterWhy, TownWater }, { RepairViews.Why, RepairWhy }, { "household.happiness", HouseholdHappiness }, { "household.home", HouseholdHome },
             { "citizen.age", CitizenAge }, { "citizen.health", CitizenHealth }, { "citizen.job", CitizenWork }, { "hand.home", HandHome },
             // Businesses (spec 016 §7).

@@ -186,14 +186,14 @@ namespace Sim.Core.Town
 
         /// <summary>
         /// The close, before any acre is bought (spec 037 §3.4): the builders raise their own homes to four flats, one for every 3 families turned
-        /// away, at most <c>buildersUpgradesPerClose</c>, in building order. The homes they will add count as homes at once.
+        /// away, at most <c>zoning.worksPerClose</c> (times the growth factor), in building order. The homes they will add count as homes at once.
         /// </summary>
         internal static void Close(Simulation sim)
         {
             if (!On(sim) || FlatRules.Def(sim) == null) return;
             TownshipState s = sim.State.Township;
             const int added = 3; // four flats in place of one home
-            int want = Math.Min(FlatRules.Def(sim).BuildersUpgradesPerClose, (s.TurnedAway + added - 1) / added), made = 0;
+            int want = Math.Min((int)GrowthRules.Scaled(sim, ZoningRules.Def(sim).WorksPerClose), (s.TurnedAway + added - 1) / added), made = 0;
             foreach (Building b in sim.State.Land.Buildings.ToArray())
             {
                 if (made >= want) break;

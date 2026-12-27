@@ -16,6 +16,7 @@ namespace Sim.Core.Definitions
 
         /// <summary>Flats in the pucca house (spec 037 §3).</summary>
         public HomesDef Homes { get; internal set; }
+        public GrowthDef Growth { get; internal set; }
 
         /// <summary>The secondary school (spec 036 §3.6, US-313).</summary>
         public SecondaryDef Secondary { get; internal set; }
@@ -147,6 +148,19 @@ namespace Sim.Core.Definitions
         public Fixed LandValue { get; internal set; }
     }
 
+    /// <summary>How a Town's families and materials follow its residents (spec 047 §3.1, <c>town.json</c> <c>growth</c>).</summary>
+    public sealed class GrowthDef
+    {
+        /// <summary>The factor is 1 up to <see cref="From"/> residents, one more for each <see cref="Span"/>, at most <see cref="Max"/>.</summary>
+        public int From { get; internal set; }
+        public int Span { get; internal set; }
+        public Fixed Max { get; internal set; }
+
+        /// <summary>From here fewer families come from outside, at <see cref="Limit"/> none (ADR 0342).</summary>
+        public int SlowFrom { get; internal set; }
+        public int Limit { get; internal set; }
+    }
+
     /// <summary>The pucca building's flats (spec 037 §3.1–§3.4, <c>town.json</c> <c>homes</c>). Money at the base index, 1/100 coin.</summary>
     public sealed class HomesDef
     {
@@ -157,8 +171,6 @@ namespace Sim.Core.Definitions
         /// <summary>Belonging the shared terrace adds, and what a season with a move out takes.</summary>
         public Fixed TerraceBelonging { get; internal set; }
         public Fixed MoveOutBelonging { get; internal set; }
-
-        public int BuildersUpgradesPerClose { get; internal set; }
 
         /// <summary>A pucca house's assessed value whatever its layout (ADR 0235).</summary>
         public long PuccaValue { get; internal set; }

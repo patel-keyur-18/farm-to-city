@@ -308,6 +308,8 @@ namespace Sim.View.Views
             Tabs(ctx, vm, "tab:town");
             int households = town.Households.Count;
             vm.Subtitle = s.Get(town.Family != null ? "town.subtitleFamily" : "town.subtitle", "people", s.Plural("town.people", town.Population), "households", s.Plural("town.households", households));
+            LineVm growth = GrowthLine.Row(ctx); // spec 047 §3.2: first, what holds growth back
+            if (growth != null) vm.Lines.Add(growth);
             if (households > 0)
             {
                 vm.Lines.Add(new LineVm(s.Get("town.happiness"), ctx.Fmt.Integer(HappinessRules.Town(sim).RoundToLong()), "townHappiness") { Icon = "happiness" });

@@ -81,7 +81,7 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed` unless marked fi
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Builders, at each close, in order | (1) **Upgrade first:** up to `buildersUpgradesPerClose` of their kutcha homes become pucca **Four flats** (+3 homes each), as many as the turned-away families need (one upgrade per 3 families, rounded up), in building order, only where offered (land value ≥ `puccaMinLandValue`, clean water near, ADR 0131; the income check of your own upgrade tests the rent the staying family would pay, ADR 0232); bricks after yours and the treasury's. (2) **Then buy:** a new acre inside the town plan (spec 036 §3.3) only if families are still turned away | 2 |
+| Builders, at each close, in order | (1) **Upgrade first:** up to `zoning.worksPerClose` (2, times the growth factor from the Town: spec 047 §3.1) of their kutcha homes become pucca **Four flats** (+3 homes each), as many as the turned-away families need (one upgrade per 3 families, rounded up), in building order, only where offered (land value ≥ `puccaMinLandValue`, clean water near, ADR 0131; the income check of your own upgrade tests the rent the staying family would pay, ADR 0232); bricks after yours and the treasury's. (2) **Then buy:** a new acre inside the town plan (spec 036 §3.3) only if families are still turned away | 2 |
 | Turned away | Counted after (1): the homes the upgrades will add count as homes | |
 | Builders' layout | Always Four flats | |
 | Your new building | On a Residential (or, for a shop-house, Commercial) acre you own, **two buildings an acre** (ADR 0067): a **kutcha family house** (60,000, 48 h, from the Hamlet, as today) or a **pucca building** built new (2,40,000: the kutcha build plus the upgrade's materials and masons, 72 h) **from the Township**, where the acre's land value ≥ `puccaMinLandValue` and clean water is near; any layout | |
@@ -137,7 +137,6 @@ At each close: the builders (upgrades, then buying) run where they run today, in
 | | `firstFloorPremium` | Fixed | 0.08 | 0–0.20 | §3.1 |
 | | `terraceBelonging` | Fixed | 0.05 | 0–0.10 | §3.1 |
 | | `moveOutBelonging` | Fixed | 0.10 | 0–0.25 | §3.3 |
-| | `buildersUpgradesPerClose` | int | 2 | 1–4 | §3.4 |
 | | `puccaNew` (hours) | int | 72 | | §3.4; materials = kutcha + upgrade |
 | | `shopRent`, `shopJobs`, `shopTenantChance`, `shopTrades` | long, int, Fixed, [string] | 8,250; 2; 0.6; tailor, mobile repair, cloth, footwear | | §3.5 |
 | | `roadFrontScore` | Fixed | 0.10 | 0–0.20 | §3.5 |

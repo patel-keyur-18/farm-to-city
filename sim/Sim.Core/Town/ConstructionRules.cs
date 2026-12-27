@@ -266,17 +266,19 @@ namespace Sim.Core.Town
         /// <summary>What the trader still sells today of a good (0 bricks, 1 cement, 2 timber, 3 steel).</summary>
         public static long Left(Simulation sim, int good)
         {
-            ConstructionDef d = Def(sim);
             TownshipState s = sim.State.Township;
             bool today = s.StockDay == DayOf(sim); // read only: a sheet asks too, and what was taken on an earlier day no longer counts
-            return good == 0 ? d.DailyBricks + KilnToday(sim) - (today ? s.TakenBricks : 0) : good == 1 ? d.DailyCement - (today ? s.TakenCement : 0)
-                : good == 2 ? d.DailyTimber - (today ? s.TakenTimber : 0) : d.DailySteel - (today ? s.TakenSteel : 0);
+            return Limit(sim, good) - (!today ? 0 : good == 0 ? s.TakenBricks : good == 1 ? s.TakenCement : good == 2 ? s.TakenTimber : s.TakenSteel);
         }
 
-        public static long Limit(Simulation sim, int good)
+        /// <summary>The day's limit: what the district sends a town of this size, and for bricks what your kiln sold the trader this morning.</summary>
+        public static long Limit(Simulation sim, int good) { return Daily(sim, good) + (good == 0 ? KilnToday(sim) : 0); }
+
+        /// <summary>What the district sends a day, growing with the town (spec 047 §3.1).</summary>
+        public static long Daily(Simulation sim, int good)
         {
             ConstructionDef d = Def(sim);
-            return good == 0 ? d.DailyBricks + KilnToday(sim) : good == 1 ? d.DailyCement : good == 2 ? d.DailyTimber : d.DailySteel;
+            return GrowthRules.Scaled(sim, good == 0 ? d.DailyBricks : good == 1 ? d.DailyCement : good == 2 ? d.DailyTimber : d.DailySteel);
         }
 
         public static long Need(Simulation sim, BuildProject p, int good)

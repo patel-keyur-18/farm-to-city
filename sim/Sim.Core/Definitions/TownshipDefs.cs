@@ -309,13 +309,13 @@ namespace Sim.Core.Definitions
         public int FamiliesPerAcre { get; internal set; }
         public int HomesPerAcre { get; internal set; }
 
-        /// <summary>Parcels builders buy across the whole town in a season.</summary>
-        public int ParcelsPerSeason { get; internal set; }
+        /// <summary>Houses builders raise at a close, at most (from the Town times the growth factor, spec 047 §3.1). New parcels stay one a close.</summary>
+        public int WorksPerClose { get; internal set; }
 
         /// <summary>The permit fee, a share of the land's value, paid into the town's purse (income <c>Fees</c>).</summary>
         public Fixed PermitFee { get; internal set; }
 
-        /// <summary>The most families the counter remembers.</summary>
+        /// <summary>The most families the counter remembers (from the Town times the growth factor).</summary>
         public int TurnedAwayMax { get; internal set; }
     }
 }

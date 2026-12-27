@@ -1,0 +1,77 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Sim.Core;
+using Sim.Core.Commands;
+using Sim.Core.Land;
+using Sim.Core.Town;
+
+namespace Tools.Balancer
+{
+    /// <summary>
+    /// US-344 (spec 047 §9): the Town bot that goes on developing after the Town: the water tower, the treatment plant and the lanes as the treasury can pay for them, and the
+    /// town plan widened over the plots round it, once a day. Builders do the rest.
+    /// </summary>
+    public sealed class CityBot : TownBot
+    {
+        private static readonly string[] Works = { "water_tower", "water_treatment", "lane_w1", "lane_w2", "lane_w3", "lane_w4", "lane_e1", "lane_e2", "lane_e3" };
+
+        public override string Name { get { return "city"; } }
+
+        public override void Play(Simulation sim, long t)
+        {
+            base.Play(sim, t);
+            if (t % 86_400 / 3600 != 9 || sim.State.Township == null || !TownshipRules.Reached(sim)) return;
+            foreach (string work in Works) Ok(sim, new CommissionWorks(t, work));
+            foreach (Parcel p in sim.State.Land.Parcels.ToList())
+                if (!p.Protected && !p.InPlan && LandUseRules.CanWiden(sim, p.Id) == RejectReason.None) Ok(sim, new WidenTownPlan(t, sim.Config.Game.Map.Parcels[p.Id].Id));
+        }
+    }
+
+    public static partial class Gate
+    {
+        public sealed class CityResult
+        {
+            /// <summary>Per seed: the day the Town came, the day 1,500 people lived there (NaN: never), the most residents seen, and the share of the farm acres with a house at the end.</summary>
+            public readonly List<double> Town = new List<double>(), City = new List<double>(), Farmland = new List<double>();
+            public readonly List<int> Most = new List<int>();
+
+            /// <summary>At the end: the plots a builder could still take, and the families that found no home.</summary>
+            public readonly List<int> Plots = new List<int>(), Waiting = new List<int>();
+            public int Broken;
+        }
+
+        public static CityResult City(SimConfig config, Func<TownBot> bot, int seeds, int people, int seasons)
+        {
+            var rows = new CityResult[seeds];
+            Runs.Each(seeds, i =>
+            {
+                var r = new CityResult();
+                double town = double.NaN, city = double.NaN;
+                int most = 0;
+                Simulation last = null;
+                Economy.RunBot(config, bot(), seasons, (ulong)(i + 1), sim =>
+                {
+                    last = sim;
+                    foreach (Sim.Core.Events.SimEvent e in sim.PendingEvents) if (e is Sim.Core.Events.EraUnlocked u && u.EraId == "town") town = e.SimTime / 86400.0;
+                    if (sim.State.Treasury == null || !sim.State.Treasury.Opened) return;
+                    if (sim.State.Treasury.Cash < 0) r.Broken++;
+                    int n = TreasuryRules.Residents(sim);
+                    most = Math.Max(most, n);
+                    if (n >= people && double.IsNaN(city)) city = sim.State.Clock.SimTime / 86400.0;
+                });
+                int house = config.Game.Population.House, farm = last.State.Land.Tiles.Count(t => t.Terrain == Sim.Core.Definitions.Terrain.Farm);
+                r.Town.Add(town);
+                r.City.Add(city);
+                r.Most.Add(most);
+                r.Farmland.Add((double)last.State.Land.Buildings.Where(b => b.Def == house && b.TileId >= 0).Select(b => b.TileId).Distinct().Count() / farm);
+                r.Plots.Add(ZoningRules.Candidates(last).Count);
+                r.Waiting.Add(TownshipRules.State(last).TurnedAway);
+                rows[i] = r;
+            });
+            var all = new CityResult();
+            foreach (CityResult r in rows) { all.Town.AddRange(r.Town); all.City.AddRange(r.City); all.Most.AddRange(r.Most); all.Farmland.AddRange(r.Farmland); all.Plots.AddRange(r.Plots); all.Waiting.AddRange(r.Waiting); all.Broken += r.Broken; }
+            return all;
+        }
+    }
+}

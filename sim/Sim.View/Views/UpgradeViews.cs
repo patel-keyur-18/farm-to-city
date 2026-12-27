@@ -114,7 +114,7 @@ namespace Sim.View.Views
             if (id < 0)
             {
                 var b = New(ctx, "why.upgrade.builders.title", ctx.Fmt.Integer(UpgradeRules.BuildersPucca(sim)));
-                Text(b, ctx, "why.upgrade.builders.text");
+                Text(b, ctx, "why.upgrade.builders.text", "n", ctx.Fmt.Integer(GrowthRules.Scaled(ctx.Sim, ZoningRules.Def(ctx.Sim).WorksPerClose)));
                 return b;
             }
             Building house = sim.State.Land.FindBuilding(id);

@@ -400,11 +400,11 @@ namespace Sim.Content
         {
             string p = Join(root, "zoning");
             JObject j = Object(Required(o, root, "zoning"), p);
-            OnlyFields(j, p, "familiesPerAcre", "homesPerAcre", "parcelsPerSeason", "permitFee", "turnedAwayMax");
+            OnlyFields(j, p, "familiesPerAcre", "homesPerAcre", "worksPerClose", "permitFee", "turnedAwayMax");
             return new ZoningDef
             {
                 FamiliesPerAcre = BoundedInt(j, p, "familiesPerAcre", 1, 4), HomesPerAcre = BoundedInt(j, p, "homesPerAcre", 1, 4),
-                ParcelsPerSeason = BoundedInt(j, p, "parcelsPerSeason", 1, 4), PermitFee = Bounded(j, p, "permitFee", "0", "0.1"),
+                WorksPerClose = BoundedInt(j, p, "worksPerClose", 1, 10), PermitFee = Bounded(j, p, "permitFee", "0", "0.1"),
                 TurnedAwayMax = BoundedInt(j, p, "turnedAwayMax", 1, 100),
             };
         }

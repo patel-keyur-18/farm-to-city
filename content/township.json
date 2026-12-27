@@ -77,7 +77,7 @@
   },
   "coldStore": { "rentPerKgSeason": 1.00, "maxRentTonnes": 20, "goods": { "potato": 0.1, "mango": 0.25, "guava": 0.25, "apple": 0.25 } },
   "upgrade": { "puccaMinLandValue": 1.15, "puccaRent": 7000 },
-  "zoning": { "familiesPerAcre": 2, "homesPerAcre": 2, "parcelsPerSeason": 1, "permitFee": 0.02, "turnedAwayMax": 16 },
+  "zoning": { "familiesPerAcre": 2, "homesPerAcre": 2, "worksPerClose": 2, "permitFee": 0.02, "turnedAwayMax": 16 },
   "civic": {
     "watchman": { "place": "watchman_plot", "work": "watchman_post", "upkeepLine": "watchmanPost", "wageLine": "watchman", "reach": 1000, "capacity": 300, "gain": 0.5, "staffHours": 24, "leaveCloses": 2 },
     "hall": { "place": "hall_plot", "work": "community_hall", "upkeepLine": "hall", "wageLine": "caretaker", "reach": 100000, "capacity": 600, "gain": 0.2, "staffHours": 24, "leaveCloses": 2 },

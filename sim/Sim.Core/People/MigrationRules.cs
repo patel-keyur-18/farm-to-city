@@ -81,9 +81,15 @@ namespace Sim.Core.People
             {
                 Hand h = sim.State.People.Hand(s.OfferHandId);
                 bool open = h != null && Alone(sim, h) && Free(sim, s.OfferHouseId);
-                if (open && t < s.OfferAt + sim.Config.Game.Population.FamilyEveryHours * Hour) return;
-                CloseOffer(s);
-                if (open) s.NextFamilyAt = t + Wait(sim, t); // unanswered: strangers may come
+                if (open && t < s.OfferAt + sim.Config.Game.Population.FamilyEveryHours * Hour)
+                {
+                    if (!Town.GrowthRules.On(sim)) return; // from the Town the offer holds only its own home: families go on coming to the others (spec 047 §3.1)
+                }
+                else
+                {
+                    CloseOffer(s);
+                    if (open) s.NextFamilyAt = t + Wait(sim, t); // unanswered: strangers may come
+                }
             }
             Building free = PopulationRules.FreeHouse(sim);
             if (free == null)
@@ -95,7 +101,7 @@ namespace Sim.Core.People
             Town.ZoningRules.HousesFree(sim);
             if (s.NextFamilyAt == 0)
             {
-                Hand alone = free.Builders ? null : HandAlone(sim); // a hand is offered only your own houses
+                Hand alone = free.Builders || s.OfferHandId != 0 ? null : HandAlone(sim); // a hand is offered only your own houses, one offer at a time
                 if (alone != null)
                 {
                     s.OfferHandId = alone.Id;
@@ -103,10 +109,11 @@ namespace Sim.Core.People
                     s.OfferAt = t;
                     sim.Emit(new FamilyRequest(t, alone.Id, free.Id));
                 }
-                else s.NextFamilyAt = t + Wait(sim, t);
+                else if (!Town.GrowthRules.Full(sim)) s.NextFamilyAt = t + Wait(sim, t); // a town as big as it gets draws nobody more (ADR 0342)
                 return;
             }
             if (t < s.NextFamilyAt) return;
+            if (Town.GrowthRules.Full(sim)) { s.NextFamilyAt = 0; return; }
             Arrive(sim, free);
             s.NextFamilyAt = 0;
         }
@@ -134,7 +141,7 @@ namespace Sim.Core.People
             PopulationDefs p = sim.Config.Game.Population;
             int jitter = p.FamilyJitterHours;
             long hours = p.FamilyEveryHours - jitter + (long)Rng.Below(PopulationRules.Roll(sim, RngStream.Migration, 0, WaitKey, t), (ulong)(2 * jitter + 1));
-            long secs = hours * Hour;
+            long secs = Town.GrowthRules.Wait(sim, hours * Hour); // spec 047 §3.1: the bigger the town, the shorter, until it fills up
             Fixed pull = Sim.Core.Town.TownLifeRules.Pull(sim);
             return pull == Fixed.FromInt(100) ? secs : (Fixed.FromInt(secs) * Fixed.FromInt(100) / pull).FloorToLong(); // spec 026 §3.7: a name that draws families shortens the wait
         }
