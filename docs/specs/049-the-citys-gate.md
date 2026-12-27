@@ -1,0 +1,236 @@
+# 049. The City's gate
+
+- Status: In review (first draft 2026-12-27; C1 to C3 open)
+- Author: Claude
+- Reviewer: Keyur Patel
+- GDD sections: Player journey and eras (6. City), City building (civic services, utilities), Citizens and workforce (education, health), The founder's family
+- Related ADRs: 0341 (§1 the gate, §5 the district builds for a share, §12 your children at college, the solar park), 0342 (at most about 2,500 people), 0226 (the two halves), 0262, 0270 and 0273 (district-built schools, stations and plants), 0296 (scholarships), 0266 to 0269 (the Town gate), 0340 (art), 0338 (big repairs)
+- Depends on specs: 021 (treasury), 023 (clinic, coverage), 025 and 042 (power), 035 (your children), 036 (secondary school, Town gate), 040 (borrowing, bonds, tenders), 041 (the rival's plan), 043 (scholarships, private clinic), 047 (growth, enlarging)
+- Stories: US-350 (the solar park, 5, S54), US-348 (the college, 8, S55), US-349 (the hospital, 5, S55), US-351 (your children at college, 3, S55, Should), US-338 (the City unlock, 5, S55)
+
+## 1. Goal
+
+The Town becomes a City when it can teach, heal and power its own people.
+
+**Lesson:** a big town pays years ahead for things that only pay back later: a doctor takes four seasons to train, a power plant earns nothing by itself, and all of it has to be saved for while the town goes on growing.
+
+## 2. Scope
+
+**In:**
+- Three buildings the district builds for a share from the town: the college (§3.2), the hospital (§3.3) and the solar park (§3.4), and what each does.
+- Your own children at the college (§3.5).
+- The City gate, its progress page and the unlock (§3.6, §3.7).
+- The three on the rival chair's plan (§3.8).
+
+**Out** (and where it goes):
+- The textile mill, mall, IT firm and export house: specs 050 to 052. This spec only opens the `city` era they wait for.
+- Shares, the City's title and traffic: spec 053.
+- Graduates who leave for want of work, a university, student hostels, hospital fees, selling power, wind power: not planned.
+
+## 3. Rules and formulas
+
+Money is `long` in 1/100 coin at year-0 prices and follows the price index; rates are `Fixed`; every division rounds down. Every number is content, a starting value the bots measure.
+
+### 3.1 The three buildings: one rule
+
+| Rule | Behaviour | Default |
+| --- | --- | --- |
+| From | The Town, in any order, one or all at a time | |
+| Who builds | The district, for its own money; the town pays a **40% share**. No bricks or masons of the town's day | `share` 0.40 |
+| Who pays the share | The treasury (`CommissionWorks`, its budget guard), your gift on the same card, a loan, a bond with your lots, the regional grant on works of 1,00,000 or more; as for the secondary school and the police station | |
+| Time | 96 h | `buildHours` |
+| Staff | The district's, paid by the district, there from the day it opens | |
+| Upkeep | The town's, each season, in its department; paid in the usual order. Under 50% of its department's condition it closes until paid | |
+| Big repair | 10% of the town's share every 5 game years (spec 046) | |
+| Where | Six acres of scrub beside the highway, never for sale: no field is taken and no older town has anything there. **The map preview fixes them** (ADR 0064) | below |
+| Reach | The whole map (ADR 0334) | |
+
+| Building | Costs the district | The town's share | Upkeep a season | Plot (proposed) |
+| --- | --- | --- | --- | --- |
+| College | 8,00,000 | **3,20,000** | 5,000 (Education) | two acres, (21, 19) and (22, 19) |
+| Hospital | 9,00,000 | **3,60,000** | 7,000 (Health) | two acres, (24, 19) and (25, 19) |
+| Solar park | 10,00,000 | **4,00,000** | 4,000 (Utilities) | five acres, (10, 19) to (14, 19), beside the grid station |
+
+**Why these prices.** Measured 2026-12-27 in three fast-growing test towns (US-344's rules, a mayor who goes on developing):
+
+| Day | Residents | The treasury holds | Prices against year 0 |
+| --- | --- | --- | --- |
+| 300 | 655 to 801 | 17 to 20 lakh | 2.1 to 2.2 times |
+| 360 | 1,061 to 1,281 | 24 to 29 lakh | 2.4 to 2.6 times |
+| 400 | 1,401 to 1,622 | 35 to 42 lakh | 2.7 to 2.9 times |
+
+The three shares are 10,80,000 at year-0 prices: about **29 lakh on day 400**. The enlargements a town of 1,500 needs (spec 047 §3.5) are about 9.5 lakh more. Together that is what such a town has saved by then, with nothing borrowed or given. ADR 0341's first guess of 30 lakh for the three was in that day's money too.
+
+### 3.2 The college (US-348)
+
+| Rule | Behaviour | Default |
+| --- | --- | --- |
+| Who may enter | Young people of any family in the town, builders' tenants too, who hold *Secondary* and are 18 to 21, with no job of yours. The old village has no individual people, so none from it | |
+| Who goes | By themselves, free, at each close: the best marks first (crafting skill), then by id, while there is a place. Not one whose family could not pay its food and rent without their pay | |
+| Places | 60, so about 15 finish a season | 60 |
+| Study | **4 seasons** (4 life-years). They live at home, count as residents, and earn nothing meanwhile | 4 |
+| Subject | Teacher, engineer or doctor, drawn when they enter: 2 in 5, 2 in 5, 1 in 5 | 40/40/20 |
+| Finishing | *Graduate* (education level 4) in their subject; crafting skill at least 50 | |
+| Pay outside | A graduate earns **50%** more than somebody who can only read (*Secondary*: 20%) | 0.50 |
+| In your businesses | A graduate asks for work on the hiring board like anyone, with the trade on the row: a **teacher** for your tuition centre, an **engineer** for your construction firm, a **doctor** for your private clinic. Each does what a scholarship's does today (spec 043 §3.7): +2 a season for each child, +10% mason-days, +10 points of visits. Any graduate may work in the IT firm (spec 051) | |
+| The scholarships | **C1, open** | |
+| The household | A student or graduate at home meets its *Education* need in full | |
+| Land value | +0.06 within 3,000 m, beside the secondary school's | 0.06 |
+| Shown | The college's page: students by subject, finishing this season, places left, graduates in the town and where they work; each with a *Why?*. A Codex card *A college of its own* | |
+
+*Does it pay a family?* Four seasons without pay, then 30 points more than *Secondary* would earn, for up to 38 seasons: paid back after about 16. It is worth it, and slow.
+
+### 3.3 The hospital (US-349)
+
+| Rule | Behaviour | Default |
+| --- | --- | --- |
+| Beside the clinic | The clinic stays open with its doctor. Their places add up: the clinic 400 (800 enlarged) and the hospital **1,700**: 2,500 in all, the largest City | 1,700 |
+| Needs | Clean water that reaches it and the grid; without them it does not open | |
+| Better care | With the hospital open, each of the clinic's four effects (spec 023 §3.2) is stronger for everyone covered: | |
+
+| Effect | Clinic alone | With the hospital |
+| --- | --- | --- |
+| Sick days | half as many | 35% as many |
+| Health lost when food is short | half | 35% |
+| Health regained a season | 1.5 times | 1.75 times |
+| Elders' chance of death a season | three quarters | 60% |
+
+| Rule | Behaviour | Default |
+| --- | --- | --- |
+| Epidemic | It lasts **4 days** (6 without) and a covered home is sick 35% as often (half with the clinic alone) | 4, 0.35 |
+| No doctor in the clinic | The hospital covers alone, within its own places | |
+| Your private clinic | Fewer people come over because the public side is full; about half the town still prefers a paid visit. Its plan and page say so before the hospital opens | |
+| Shown | The hospital's page: people covered, sick days avoided, elders who stayed well, epidemics shortened; the reach overlay | |
+
+### 3.4 The solar park (US-350)
+
+| Rule | Behaviour | Default |
+| --- | --- | --- |
+| Needs | The grid connection (spec 025): the park feeds the grid | |
+| What it does | **C2, open** | |
+| Your diesel and smoke | The generator may be let go once the grid stands, as today; the park makes no smoke | |
+| Reputation | Environment +5 while it works | 5 |
+| Shown | The park's page: what it feeds, what it saved you and the families this season; the power row on the Town page | |
+
+### 3.5 Your children at college (US-351)
+
+| Rule | Behaviour | Default |
+| --- | --- | --- |
+| When | The college is open and a child of yours is 18 to 25, at home, unmarried or married, not studying | |
+| Who chooses | You: *Send to college* on the member's card, with the subject | |
+| School before | Your children go to the village and the secondary school like any child of the town (they do today); one without *Secondary* can't enter, and the card says so | |
+| Fee | **6,000 a season** for 4 seasons, from your wallet at each close (living costs, outside farm profit). A seat is kept for them, beyond the 60. Unpaid, they come home with nothing finished | 6,000 |
+| Meanwhile | They live at home and give no hours to your fields and earn nothing outside | |
+| After | A graduate, with *Graduate* on their card, +50% outside; what they can do in your businesses: **C3, open** | |
+
+### 3.6 The City gate (US-338)
+
+| Goal | Gate |
+| --- | --- |
+| Population | **1,500** residents, counted as the Town's (ADR 0266) |
+| The college | Built and open |
+| The hospital | Built and open |
+| The solar park | Built and working |
+
+- **Checked** every hour while the Town waits for it; a goal once met stays met; unlocks once: `EraUnlocked(city)`.
+- **Progress:** *Becoming a City* (Menu → Letter), the *Becoming a Town* sheet with these rows, each with what it has and what it needs, a button to the building's page, and a last line with the quickest order (the solar park and hospital can stand long before 1,500 people).
+- **Target:** a median of about **day 400** (370 to 430) for a mayor who goes on developing. A miss comes to the owner with its numbers.
+
+### 3.7 The City unlock (US-338)
+
+At `EraUnlocked(city)`: the celebration lists what opens, read from content (`unlockEra: "city"`): the four City businesses as each is built into the game. Dadi's letter chapter `city`; a Codex card *A City*; a Chronicle line. The Town page's subtitle and the time card say City. Nothing is torn down, and no tax, rent, grant or price changes. Growth goes on by itself to about 2,500 (spec 047).
+
+### 3.8 A rival chair
+
+The three join the end of his published plan: the solar park, the hospital, the college; one a game year from the treasury's cash, or at once if you pay the share yourself (spec 041 §3.6). So a lost election never blocks the City.
+
+### 3.9 Processing order
+
+At each close, after the secondary school's finishers: the college's finishers, those who come home unpaid, then the new intake. Hourly: the builds' timers, the gate.
+
+## 4. Data
+
+| Definition | Field | Type | Default | Bounds |
+| --- | --- | --- | --- | --- |
+| `town.json` `college` | `places`, `years`, `ageMin`, `ageMax`, `outsideBoost`, `subjects`, `childFee`, `landValue` | int, int, int, int, rate, 3 shares, long, rate | §3.2, §3.5 | places 1 to 1,000; years 1 to 8; shares sum to 100 |
+| `town.json` `hospital` | `places`, `sickCut`, `lossCut`, `gainBoost`, `deathCut`, `epidemicDays`, `epidemicFactor` | int, rates | §3.3 | cuts 0 to 0.9 |
+| `town.json` `solarPark` | by C2; `environment` | | §3.4 | |
+| `town.json` `cityGate` | `population` | int | 1,500 | 100 to 10,000 |
+| `treasury.json` `works`, `lines` | `college`, `hospital`, `solar_park` and their upkeep | | §3.1 | |
+| `map.json` | nine acres' terrain and three places | | §3.1 | |
+
+**State** (save schema 43 for the solar park in Sprint 54, 44 for the rest in Sprint 55): each building's `DistrictBuildState`; a citizen's seasons at the college and subject; your child's fee; the City gate's goals. Hashed once used.
+
+## 5. Commands and events
+
+| Command | Rejected when | Effect |
+| --- | --- | --- |
+| `CommissionWorks` (as today) | today's reasons; before the Town; the park without the grid | the district starts building |
+| `SendToCollege` (child, subject) | not yours; no *Secondary*; too young or old; no college; studying; not enough money | the first season's fee; a student |
+| `LeaveCollege` (child) | not studying | home, nothing finished |
+
+| Event | Shown |
+| --- | --- |
+| `CollegeOpened`, `HospitalOpened`, `SolarParkOpened` | a message, the away card, the Chronicle |
+| `Graduated` (a child of yours) | a message, the away card, the Chronicle; the town's own on the college's page only |
+
+## 6. Decision card
+
+| Decision | Immediate cost | Delayed effect | Side effects | Reversibility |
+| --- | --- | --- | --- | --- |
+| A building's share | 3 to 4 lakh at year-0 prices | the City; graduates after 4 seasons; health at once | upkeep and repairs for good | none |
+| Which first | the others wait | the park helps your bills, the hospital the town's health, the college is slowest to pay back | approval | none |
+| Send your child | 24,000 and four seasons of their work | a professional of your own | fewer hands on your fields | bring them home, nothing kept |
+
+## 7. UI
+
+Previews before any UI code: the map with the three plots and buildings at both zooms; the solar park's page (Sprint 54); the college's, the hospital's and the child's card, *Becoming a City* and the celebration (Sprint 55). The buildings' pages are the secondary school's and the police station's page with their own rows.
+
+```
+Becoming a City
+  Population      1,212 of 1,500              [ See ]
+  The college     open                          ✓
+  The hospital    the town's share 9,72,000   [ See ]
+  The solar park  building, 41 h left
+  Quickest: the hospital now, homes alongside.
+```
+
+## 8. Acceptance criteria
+
+| ID | Given / When / Then | Test |
+| --- | --- | --- |
+| AC-1 | Each building: share, gift, loan, bond, lots, grant and tender as for the police station; opens after 96 h; upkeep, condition and big repair; refused before the Town | `CityWorksTests.EachBuilding` |
+| AC-2 | Intake by marks within the places, only who may, and never a family that couldn't live without the pay; 4 seasons; a graduate's pay, skill and trade | `CollegeTests.Intake`, `CollegeTests.Finish` |
+| AC-3 | A graduate hired as teacher, engineer or doctor does what a scholarship's does | `CollegeTests.Trades` |
+| AC-4 | C1's answer | `CollegeTests.Scholarships` |
+| AC-5 | The hospital's and the clinic's places add up; the five effects as §3.3; alone when the clinic has no doctor | `HospitalTests.Cover`, `HospitalTests.Epidemic` |
+| AC-6 | The private clinic's plan names the hospital, and its visits fall by the overflow only | `HospitalTests.PrivateClinic` |
+| AC-7 | C2's answer | `SolarParkTests` |
+| AC-8 | Your child: the fee, the seat, no hours meanwhile, home unpaid; C3's answer | `FamilyCollegeTests` |
+| AC-9 | The gate's four goals latch, in any order; the unlock once; never blocked by a lost election | `CityGateGoalTests`, `RivalPlanTests.City` |
+| AC-10 | Older saves take the new plots' ground; round trips | `MigrationTests.Solar43`, `MigrationTests.City44` |
+| AC-11 | Every number has a *Why?*; books add up; every page fits at 80, 100 and 125% | `WhyTests`, `BooksAddUpTests`, `SheetLayoutCheck` |
+
+## 9. Balancing hooks
+
+| Metric | Expected | Tolerance |
+| --- | --- | --- |
+| The City, `CityBot` with the three buildings and spec 047's steps, 200 seeds | median about day 400 | 370 to 430 |
+| The treasury | never below zero, every department paid at the City | |
+| Students | 40 to 60 at day 400; no family pushed into want | |
+| Working adults lost to study | under 8% of the town's | |
+| The private clinic after the hospital | still above zero at the usual fee in a town of 1,500 | |
+| Your child's four seasons | no money loop | |
+
+## 10. Questions for the owner
+
+| # | Question | Decision |
+| --- | --- | --- |
+| C1 | When the college opens, do your scholarships stay? | open |
+| C2 | What does the solar park do, when the grid already lights every home? | open |
+| C3 | What can your graduate child do in your business, and for what pay? | open |
+
+## 11. Cut first
+
+1. Your children at college (US-351, a Should).
+2. The hospital's epidemic rule.

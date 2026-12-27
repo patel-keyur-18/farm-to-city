@@ -1,7 +1,7 @@
 # 0345. US-347 as built: everyone has a name of their own
 
 - **Date:** 2026-12-27
-- **Status:** Accepted (the owner approved Preview 74; the story waits for the owner's review)
+- **Status:** Accepted (the owner approved Preview 74 and the story, 2026-12-27)
 - **Related:** ADR 0341 §4 (names), 0070 (a bride moves in, a daughter marries away), 0207 (the founder's name), 0213 to 0216 (his family); spec 048
 
 ## Context
