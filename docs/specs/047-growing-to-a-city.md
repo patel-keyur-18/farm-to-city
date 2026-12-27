@@ -1,0 +1,242 @@
+# 047. Growing to a City
+
+- Status: Approved (the owner, 2026-12-27; G1 and G2 closed one per message)
+- Author: Claude
+- Reviewer: Keyur Patel
+- GDD sections: Player journey and eras, City building (building upgrades, civic buildings, coverage and capacity), Performance budget
+- Related ADRs: 0341 (the City half: §2 growth, §3 5,000 real people, §6 four storeys, §12 enlarging), 0122 and 0128 (builders), 0129 (materials), 0131 and 0235 (pucca, the tax per flat), 0132 (the last speed work), 0145 (pull), 0230 and 0340 (art and memory), 0334 and 0335 (one building for every family), 0337 and 0338 (bills, big repairs)
+- Depends on specs: 014 (families), 024 (zoning, builders), 025 (materials, utilities), 036 (the Town), 037 (flats), 042 and 043 (plants, stations), 046 (big repairs)
+- Stories: US-343 (speed at 5,000 people, 5, S53), US-344 (growth, 5, S53), US-345 (two more floors, 8, S54), US-346 (public buildings enlarged, 8, S54)
+
+## 1. Goal
+
+A Town keeps growing until it is a City of 5,000 people, and the mayor can always see what would make it grow faster.
+
+**Lesson:** a town grows as fast as its scarcest thing: people who want to come, bricks, land with a road and water, or room in the clinic. Building upward saves the fields.
+
+## 2. Scope
+
+**In:**
+- From the Town, families and building materials that follow the town's size (§3.1).
+- One line on the Town page that says what holds growth back now (§3.2).
+- Two more floors on a house of flats: four storeys, 8 flats (§3.3), by you and by the builders (§3.4).
+- Public buildings enlarged where they stand (§3.5).
+- The simulation fast enough for 5,000 people (§3.6).
+
+**Out** (and where it goes):
+- The college, the hospital, the solar park and the City unlock: spec 049.
+- New jobs for all these people: specs 050 to 052.
+- Traffic: spec 053.
+- A new map ring, villages past the edge, group statistics instead of people: dropped (ADR 0341 §3).
+
+## 3. Rules and formulas
+
+Money is `long` in 1/100 coin and follows the price index; rates are `Fixed`; every division rounds down. Every number is content, a starting value the bots measure.
+
+### 3.1 Families and materials follow the town (US-344)
+
+| Rule | Formula or behaviour | Default | Bounds |
+| --- | --- | --- | --- |
+| The growth factor | `G = 1 + (residents − growth.from) ÷ growth.span`, never under 1 or over `growth.max`. Residents as the Town gate counts them (ADR 0266). Read once a day at 6:00, so it never changes within a day | from 350, span 350, max 5 | from 0 to 5,000; span 50 to 5,000; max 1 to 10 |
+| When | From the Town unlock. Before it `G` is 1, so every earlier era keeps its pace | | |
+| Families | The wait for the next family (18 ± 6 h, shortened or lengthened by pull) is divided by `G`; so is the wait of a family that finds no home. A hand's own offer of a house keeps its 18 h, but from the Town it holds only that house: families go on coming to any other empty home (today an open offer stops every arrival) | | |
+| Materials | Each good's limit a day (bricks, cement, timber, steel) is multiplied by `G`. Your kiln's bricks come on top, unchanged | 2,000 · 30 · 30 · 600 kg | |
+| Families waiting | The count of families that found no home is kept up to `floor(zoning.turnedAwayMax × G)`: 16 today, 80 at `G` 5. Without it the builders would never see enough families to use their works | 16 | |
+| Builders' works a close | At most `floor(zoning.worksPerClose × G)` houses raised (kutcha to flats, or two more floors), and only as many as the waiting families fill: one for every 3 (flats) or 4 (floors), rounded up. New plots stay one a close | 2 | 1 to 10 |
+| Price | Unchanged: more comes, at the same price | | |
+
+| Residents | `G` | A family about every | Bricks a day | Houses raised a close, at most |
+| --- | --- | --- | --- | --- |
+| 350 | 1.0 | 19 h | 2,000 | 2 |
+| 500 | 1.4 | 14 h | 2,860 | 2 |
+| 1,000 | 2.9 | 8 h | 5,710 | 5 |
+| 1,500 | 4.3 | 6 h | 8,570 | 8 |
+| 1,750 and more | 5.0 | 5 h | 10,000 | 10 |
+
+The hours are at a pull of 100 and count the clock: a family comes on a full hour, and the next wait starts an hour later.
+
+*Measured (ADR 0341, 2 test towns with a very active mayor, two houses raised a close):* 1,500 people on days 393 and 415, with these arrival hours and the count of 16.
+
+### 3.2 What holds growth back (US-344)
+
+One line on the Town page, under the population, from the Township. The first that is true:
+
+| Order | True when | The line | Its button |
+| --- | --- | --- | --- |
+| 1 | a home stands empty | "3 homes stand empty. The next family comes in about 6 hours." With pull under 100 it adds why: "Fewer families come: approval is 38" or "…: the town's name is poor", whichever pulls down more. | See (Town life) |
+| 2 | families wait, homes are being built, and a build waits for a good | "14 families are waiting. 9 homes are being built; the next cement comes at 6:00." | See (the building queue) |
+| 3 | families wait and homes are being built | "14 families are waiting. 9 homes are being built." | See (the building queue) |
+| 4 | families wait, and no house can be raised and no plot in the plan has a road and water | "14 families are waiting, but no free plot in the town plan has a road and water." | See (the Land use overlay) |
+| 5 | families wait and builders will act at the close (enough of them wait for a raise or a plot) | "14 families are waiting. Builders start at the season's end." | none |
+| 6 | families wait, too few for the next plot | "2 families are waiting. Builders start when 6 are." You can always build a house yourself | none |
+| 7 | nobody waits and no home is empty | "Every family has a home." | none |
+
+Its *Why?* lists all four parts with their numbers today: how often families come (and why), the materials left, homes being built, free plots by reason (no road, no water, beside industry).
+
+### 3.3 Two more floors (US-345)
+
+| Rule | Behaviour | Default |
+| --- | --- | --- |
+| Which houses | A pucca house let as **Four flats**, or a **Shop-house** (it keeps its shop and gains 4 flats: 6 in all). A One family house is divided first (spec 037 §3.3) | |
+| From | The Town | |
+| Needs | Land value ≥ `puccaMinLandValue` (1.15); clean water, drains and electricity that reach it and work; not beside industry (spec 036 §3.4) | |
+| Cost | 7,000 bricks, 90 bags of cement, 6 m³ of timber, 500 kg of steel and 70 mason-days: **1,99,200** at year-0 prices. Your kiln, hardware store and construction firm count as for any build | `construction.kinds` `two_floors` |
+| Time | 72 h once the materials are in, by the masons' rule of every build (fewer with your masons or your firm; 108 h with the district's gang when no mason is free) | 72 |
+| The families there | **Stay.** Nobody moves out, no rent is lost, nobody's happiness changes. An empty flat below is still let during the works (unlike today's upgrade, which empties the house) | |
+| New flats | Second 1 and 2, third 1 and 2: each its own family, lease and rent (spec 037 §3.1) | |
+| Rent | `flatBaseRent` × place × prices × the floor: ground 1.00, first 1.08, second 1.00, third 0.95 ("hot under the roof, three flights of stairs") | `floorRent` |
+| Yield | The four new flats bring about 10,720 a season at place 1.00, 5.4% of the cost (the house's first two floors: 4.8%) | |
+| Who takes which | Elders and babies take the ground, then the first floor, first; no family is refused over a floor | |
+| House tax | Each new flat is one more bill of 60,000 × land value, as the first four (ADR 0235), within the 15% cap | |
+| Fire and flood | A fire is one fire for the building (spec 027). A flood reaches the ground floor only | |
+| Value and insurance | The cost joins the building's book value; the bank and the insurer count it | |
+| Going back | Floors are never taken off. A four-storey house keeps its layout: it can't be joined into one family's house, or changed to or from a shop-house (`StoreysStay`) | |
+| Lost land | If the acre is seized or sold while the floors are being built, the build stops like any other: what was paid is lost | |
+
+### 3.4 Builders
+
+At each close, while families wait: (1) raise kutcha homes to four flats (+3 homes each), (2) add two floors to their own flats (+4), (3) buy one plot. (1) and (2) share the works of §3.1. Each needs what yours needs, and a family that can bear the rent. Builders' houses draw materials after yours and the town's, as today.
+
+**Room:** two houses an acre with four storeys hold 16 families. With every lane built, 124 acres in the plan touch a road: about 1,980 homes, against about 1,600 for 5,000 people.
+
+### 3.5 Public buildings enlarged (US-346)
+
+| Rule | Behaviour | Default |
+| --- | --- | --- |
+| What | A step makes the building serve more people on its own plot. Steps in order, one at a time | |
+| From | The Town; the clinic from the Township | |
+| Price | `enlargeShare` × the building's price today × (places added ÷ places it was built with) | 0.70 |
+| How | Each step is a **work of the treasury**, started with `CommissionWorks` like the building itself. So all that works for a work works here: the town's cash, your gift on the same card, a loan or a bond and your lots, the regional grant on a large work, a tender, the budget guard | |
+| Police and secondary school | Their price is the **town's share** (40% of the building), as when they were built. The district still pays their staff | |
+| A rival chair | Takes the next step of a building that is over 100% full, after his plan's own works, by the same rules as those | |
+| Materials and time | Bricks, cement, timber and steel in the same proportion as its first build, from the day's supply; 96 h. The clinic, the secondary school and the police station are the district's own builds: no materials from the town's day, as when they were built | 96 |
+| Meanwhile | The building goes on serving as many as before | |
+| Upkeep | Grows with the price: upkeep × (price with its steps ÷ price without) | |
+| Big repairs | 10% of the price with its steps (spec 046) | |
+| When it shows | The building's page always shows how full it is ("712 people, room for 600") and the next step. From 90% full it is in the planner's suggestions | 0.90 |
+
+Prices to the nearest hundred, at year-0 prices; the game rounds each down to the hundredth of a coin.
+
+| Building | Serves today | Step 1 | Step 2 | Step 3 |
+| --- | --- | --- | --- | --- |
+| Clinic (people) | 400 | 800 · 33,600 | the hospital (spec 049) | |
+| Community hall (people) | 600 | 1,500 · 84,000 | 3,000 · 1,40,000 | 5,000 · 1,86,700 |
+| Playground (children) | 150 | 400 · 23,300 | 900 · 46,700 | 1,500 · 56,000 |
+| Police station (people) | 800 | 1,500 · 98,000 | 3,000 · 2,10,000 | 5,000 · 2,80,000 |
+| Recycling yard (people) | 1,000 | 1,500 · 42,000 | 3,000 · 1,26,000 | 5,000 · 1,68,000 |
+| Secondary school (pupils) | 120 | 240 · 67,200 | 360 · 67,200 | |
+| Water treatment (people) | 1,500 | 3,000 · 2,10,000 | 5,000 · 2,80,000 | |
+| Sewage plant (people) | 1,500 | 3,000 · 1,68,000 | 5,000 · 2,24,000 | |
+
+To reach 1,500 people a town needs every step 1 except the two plants': about 3,48,000. To serve 5,000 it needs all of them: about 25 lakh.
+
+**Not enlarged, and why:** the village school (it already gains a teacher for every 30 pupils), the fire station (it has no limit of people), the grid (no limit), the water tower, drains, generator and watchman's post (the plants, the grid and the police take over from them).
+
+### 3.6 5,000 real people, at speed (US-343)
+
+- **No rule changes.** The golden replays and every bot result stay the same to the coin, before and after.
+- **Budgets on the iPhone 13 at 5,000 people:** 72 hours away caught up in under 2 s; main thread p95 ≤ 8.3 ms; a save written without a frame over 25 ms.
+- **Measured today** (one test town, the Mac, the bot's play included): 2.8 ms a game hour at 1,270 people, 7.4 at 1,906, 17.7 at 2,538. Cost grows with about the square of the people; 5,000 would take about 70 ms an hour, 5 s for 72 hours.
+- The cause is found by profiling first; the fix keeps a running total or an index where each person or family now walks the whole town. If 2 seconds can't be reached, the largest size comes back to the owner with the figures (ADR 0341 §3).
+- The fixture: a 5,000-person test town made by a test builder, not by 600 days of play.
+
+## 4. Data
+
+| Definition | Field | Type | Default | Bounds | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `town.json` | `growth.from`, `growth.span`, `growth.max` | int, int, rate | 350, 350, 5 | §3.1 | |
+| `treasury.json` `works` | one work for each step | id, building, step | §3.5 | | the price is worked out, not written |
+| `township.json` `zoning` | `worksPerClose`, `turnedAwayMax` | int | 2, 16 | 1 to 10, 1 to 100 | both times `G`; the first replaces `homes.buildersUpgradesPerClose`; `parcelsPerSeason` goes (it never did anything above 1) |
+| `township.json` `construction.kinds` | `two_floors` | kind | §3.3 | | |
+| `town.json` `homes` | `floorRent` | 4 rates | 1.00, 1.08, 1.00, 0.95 | 0.5 to 1.5 | replaces `firstFloorPremium` |
+| `town.json` `enlarge` | `share`, `hours`, `suggestAt`, `buildings[].steps` | rate, int, rate, ints | 0.70, 96, 0.90, §3.5 | | |
+
+**State** (save schema 42, with spec 048): a building's storeys (2 or 4) and its flats 5 to 8; each public building's step and the enlargement under way; the day's `G`. Hashed once used.
+
+## 5. Commands and events
+
+| Command | Parameters | Rejected when | Effect |
+| --- | --- | --- | --- |
+| `AddFloors` | building, financing | not yours; not flats or a shop-house; already four storeys; works under way; the acre listed or leased; before the Town; land value, water, drains, power or industry (each its own reason); not enough money | the build starts |
+| `CommissionWorks` (as today) | a step's work id, and its gift, loan, bond, lots or tender | today's reasons, and: the building not built; the step before it not done; one under way | the build starts |
+
+| Event | Emitted when | Shown |
+| --- | --- | --- |
+| `FloorsAdded` | the build is done | a message, the away card; the Chronicle for the town's first |
+| `BuildingEnlarged` | the step is done | a message, the away card |
+
+## 6. Decision card
+
+| Decision | Immediate cost | Delayed effect | Side effects | Reversibility |
+| --- | --- | --- | --- | --- |
+| Add two floors | about 2 lakh, 72 h | 4 more rents, 4 more families | more people for the clinic and the hall; the acre stays an acre | none |
+| Build on a new acre | 2,40,000 a house | 4 rents | a field fewer | none |
+| Enlarge a public building | the town's money or yours | happiness and approval stop falling as the town outgrows it | upkeep and repairs grow | none |
+| Wait | nothing | the building is crowded: each family gets less of it | approval falls slowly | enlarge at any time |
+
+## 7. UI
+
+Preview 72 (the four-storey house on the map, at both zooms, beside a two-storey one), Preview 73 (the pages below). Both before any UI code.
+
+```
+Town page                                      A house of flats
+  People        1,012                            Four flats, 4 families      rent 11,440
+  14 families are waiting. 9 homes are           [ Add two floors · 1,99,200 ]
+  being built; the next cement comes at 6:00.
+                               [ See ]           4 more flats, about 10,720 a season.
+                                                 The families here stay. 72 hours.
+The community hall
+  People        712, room for 600: crowded
+  Next size     1,500 people · 84,000 coins
+  [ Enlarge ]
+```
+
+*Why?*: the growth line's four parts; each floor's rent; what crowding takes away; the step's price.
+
+## 8. Acceptance criteria
+
+| ID | Given / When / Then | Test |
+| --- | --- | --- |
+| AC-1 | `G` follows §3.1 at 350, 500, 1,000, 1,750 and 5,000 residents, is 1 before the Town and is read once a day | `GrowthTests.Factor` |
+| AC-2 | Families come, and materials arrive, `G` times as fast; pull still counts; earlier eras are unchanged to the coin | `GrowthTests.FamiliesAndMaterials`, the golden replays |
+| AC-3 | The growth line shows the first true state of §3.2, for each of the seven | `GrowthLineTests.EachState` |
+| AC-4 | Two floors: price, time, 4 more flats with their rents and bills; the families there never move or lose anything; refused for each reason of §5 | `FloorTests.Add`, `FloorTests.Refused` |
+| AC-5 | A shop-house gains 4 flats and keeps its shop | `FloorTests.ShopHouse` |
+| AC-6 | Builders raise, add floors, then buy, within the works a close; the waiting count grows with `G` so that 10 works can be reached at 1,750 people | `FloorTests.BuildersOrder` |
+| AC-7 | Each step of §3.5 changes the places, price, upkeep and repair as said; the building serves throughout | `EnlargeTests.Steps` |
+| AC-8 | A step is refused as §5 says; a gift, a loan, a bond, a tender and the regional grant work as for any work; a rival takes a step of an overfull building | `EnlargeTests.Refused`, `EnlargeTests.PaidAsAWork`, `EnlargeTests.Rival` |
+| AC-14 | A four-storey house: eight tax bills, one fire, a flood on the ground floor only, no change of layout; a seizure during the works ends them | `FloorTests.TaxFireFlood`, `FloorTests.Seized` |
+| AC-15 | An empty flat is let during the works; an open offer to a hand holds only its own house | `FloorTests.LetsMeanwhile`, `GrowthTests.OfferHoldsOne` |
+| AC-9 | A 5,000-person town advances 72 h in under 2 s in the speed guard, and the results equal the old code's | `SpeedTests.FiveThousand`, the golden replays |
+| AC-10 | Schema 41 saves load: two storeys, step 0; round trip | `MigrationTests.Growth42` |
+| AC-11 | Every number has a *Why?*; the books add up | `WhyTests.EveryNumberHasWhy`, `BooksAddUpTests` |
+| AC-12 | A tall house is tapped where it is drawn and doesn't hide a tap on the house behind; every new page fits at 80, 100 and 125% | `MapTapTests.TallHouse`, `SheetLayoutCheck` |
+
+**Checked by hand as well** (no automated test can): every new screen in the Editor by scripted touch; §3.6's budgets on the phone at 5,000 people, at the device build of Sprint 54.
+
+## 9. Balancing hooks
+
+`balance.yml` at 200 seeds on the branch (rules and numbers change). A new `CityBot`: the Town bot that goes on developing (tower, lanes, plan, floors, enlargements).
+
+| Metric | Expected effect | Tolerance |
+| --- | --- | --- |
+| 1,500 residents, `CityBot` | median about day 400 | 370 to 430 |
+| The Township and the Town | unchanged (about 125 and 260) | today's bands |
+| A town whose mayor builds nothing after the Town | still grows: more than 500 residents on day 400, never stuck without a line that says why | |
+| Floors as an investment | no better than the best shop, better than the savings deposit | no money loop |
+| Happiness | does not fall under 60 at 1,500 people when every step 1 is built | |
+
+## 10. Questions closed with the owner
+
+| # | Question | Decision |
+| --- | --- | --- |
+| G1 | What do the upper floors cost and earn? | **Closed (the owner, 2026-12-27): A.** About 2 lakh for 4 flats, the top floor 5% cheaper to rent (§3.3) |
+| G2 | How do public buildings grow: small steps or one big one? | **Closed (the owner, 2026-12-27): A.** Up to three steps, paid as the town grows (§3.5) |
+
+After the independent review (2026-12-27) these were made exact without changing a decision: the count of waiting families, the arrival hours, an offer to a hand, enlarging as a work of the treasury, and a four-storey house's layout.
+
+## 11. Cut first
+
+1. Step 3 of the hall, the playground, the police and the recycling yard (needed only past 3,000 people).
+2. Two floors on a shop-house.
+3. The growth line's See buttons.

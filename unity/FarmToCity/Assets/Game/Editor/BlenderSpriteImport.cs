@@ -5,14 +5,35 @@ namespace Game.Editor
     /// <summary>
     /// Import settings for the Blender renders (tools/blender/render.py, render_real.py): rendered at 4x (the realistic redesign at 8x) and shown
     /// smaller, so mipmaps with trilinear filtering keep edges smooth. Uncompressed in the Editor; on iOS every render is ASTC 4x4 (8 bits a pixel, spec 032 §3.2),
-    /// which keeps the redesign's 8x sprites at about today's memory.
+    /// a quarter of the memory. Asking for it is not enough: Unity leaves a mipmapped picture uncompressed, and says nothing, unless its sides are powers of two (ADR 0319), so
+    /// <see cref="Compress"/> compresses it at its own size (US-340). <see cref="PictureFormatCheck"/> stops an iOS build with one that is not.
     /// </summary>
     public sealed class BlenderSpriteImport : AssetPostprocessor
     {
+        /// <summary>The map's pictures, the UI's ribbon (spec 033) and the loader's pictures (spec 034 §3.2).</summary>
+        private bool Ours { get { return assetPath.StartsWith("Assets/Resources/Art/Blender/") || assetPath.StartsWith("Assets/Resources/Art/Ui/") || assetPath.StartsWith("Assets/Resources/Art/Loader/"); } }
+
+        /// <summary>Compresses a picture Unity left uncompressed on iOS: its size, mipmaps and everything else stay as they are. A tile waits for its sprite.</summary>
+        private void OnPostprocessTexture(UnityEngine.Texture2D texture)
+        {
+            if (Ours && !IsTile(System.IO.Path.GetFileNameWithoutExtension(assetPath))) Compress(texture);
+        }
+
+        /// <summary>A tile's sprite mesh follows the picture's edge: made from the compressed one it had up to 117 triangles (at most 24, spec 032 AC-12), so the tile is compressed after it.</summary>
+        private void OnPostprocessSprites(UnityEngine.Texture2D texture, UnityEngine.Sprite[] sprites)
+        {
+            if (Ours) Compress(texture);
+        }
+
+        private void Compress(UnityEngine.Texture2D texture)
+        {
+            if (context.selectedBuildTarget == BuildTarget.iOS && texture.format != UnityEngine.TextureFormat.ASTC_4x4)
+                EditorUtility.CompressTexture(texture, UnityEngine.TextureFormat.ASTC_4x4, 100);
+        }
+
         private void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith("Assets/Resources/Art/Blender/") && !assetPath.StartsWith("Assets/Resources/Art/Ui/")
-                && !assetPath.StartsWith("Assets/Resources/Art/Loader/")) return; // the UI's ribbon too (spec 033), and the loader's pictures (spec 034 §3.2)
+            if (!Ours) return;
             var importer = (TextureImporter)assetImporter;
             bool tile = IsTile(System.IO.Path.GetFileNameWithoutExtension(assetPath));
             importer.textureType = tile ? TextureImporterType.Sprite : TextureImporterType.Default;
@@ -66,6 +87,6 @@ namespace Game.Editor
         [System.Serializable] private class Manifest { public float pixelsPerUnit; public Info[] sprites; }
 
         /// <summary>Raised when the import settings change, so Unity re-imports every render with them.</summary>
-        public override uint GetVersion() { return 4; }
+        public override uint GetVersion() { return 6; }
     }
 }

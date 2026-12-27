@@ -45,7 +45,7 @@ The valley looks real: lime-washed houses with their brick showing through, a wh
 | --- | --- | --- |
 | Render resolution | **8× the game's 1× density** (until every sprite is re-rendered the manifest keeps today's 528 and gives each realistic sprite its own `ppu` 1,056, ADR 0182) (`render.py` `SCALE` 8): 1,056 px an acre (today 528). The manifest's `pixelsPerUnit` becomes 1,056; `SpriteBank` reads it, so sprites keep their size on the map. | At the new default zoom an acre is 844 phone pixels on the iPhone 13: today's 528 would be stretched 1.6× and soft. |
 | Largest sprite | `hill_2`, 2,318 × 1,608 at 8×: the import's maximum size becomes 4,096 for the hills only; everything else fits 2,048. | Measured: only one of today's 605 sprites is over 1,024 px at 4×. |
-| Compression | iOS override on every rendered sprite: ASTC 4×4 (8 bits a pixel), mipmaps on. The default platform (the Editor) stays uncompressed. | 4× the pixels at a quarter of the bytes: about today's 195 MB (260 MB with mipmaps). |
+| Compression | iOS override on every rendered sprite: ASTC 4×4 (8 bits a pixel), mipmaps on. Unity skips it for a picture whose sides aren't powers of two, so the import step compresses each picture itself at its own size, and an iOS build with one that isn't ASTC 4×4 stops and names it (`PictureFormatCheck`, US-340). The default platform stays uncompressed. | 4× the pixels at a quarter of the bytes: about today's 195 MB (260 MB with mipmaps). |
 | Memory budget | Rendered sprites aim at **320 MB** or less on the iPhone with mipmaps, read in Xcode's memory report at the device check. A target, not a hard limit (the owner, 2026-11-28, ADR 0184): each story reports its figure. | Today about 260 MB; Option B estimated about 300. |
 
 ### 3.3 Shadows (none baked: ADR 0183)
@@ -253,7 +253,7 @@ None: no rule or number of the game changes.
 
 - **ASTC 4×4 on fine detail** (wheat awns, saree borders): looked at on the phone at the device check; ASTC 5×5 or 6×6 for the ground if memory needs it.
 - **Spec 033 (the UI restyle):** written and approved in Sprint 32 (ADR 0194).
-- **Sprite memory measured above the computed figure (open, ADR 0198; the cause found 2026-12-25, ADR 0319: most pictures are not ASTC in the build, because Unity skips it for a mipmapped picture whose sides are not powers of two; mended by US-340 in Sprint 52):** on the phone the game's own count reads 427 MB for all 581 pictures, against 262 MB computed from `sprites.json` (every import is ASTC 4×4); the graphics driver rose 554 MB with all loaded. The phone held it at 60 fps with no warning. Left open on the owner's word (2026-12-03): read Xcode's memory gauge and act only if the phone shows memory trouble.
+- ~~Sprite memory measured above the computed figure~~ **(closed 2026-12-27, ADR 0340):** most pictures were not ASTC in the build (ADR 0319). Since US-340 every one is, and the iPhone 13 has 1,307 MB to spare with all 706 loaded (56 MB before).
 
 ## 11. Cut first
 
