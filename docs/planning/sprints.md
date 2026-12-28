@@ -1846,13 +1846,13 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 | --- | --- | --- | --- | --- | --- |
 | US-345 | The big building: 16 flats on an acre | [F15.8](features/F15.8-building-upgrades-and-overlays.md) | 8 | Must | Done |
 | US-346 | Public buildings enlarged | [F15.6](features/F15.6-civic-services-and-coverage.md) | 8 | Must | Done |
-| US-350 | The solar park | [F15.4](features/F15.4-utilities-and-construction.md) | 5 | Must | In review |
-| US-362 | Electricity after 20:00 | [F15.4](features/F15.4-utilities-and-construction.md) | 3 | Must | In review |
+| US-350 | The solar park | [F15.4](features/F15.4-utilities-and-construction.md) | 5 | Must | Done |
+| US-362 | Electricity after 20:00 | [F15.4](features/F15.4-utilities-and-construction.md) | 3 | Must | Done |
 
 **Order of work**
 
 - [x] 1. US-345 first: the riskiest, because a taller house hides more of the map. Preview 72 decided (one big building an acre, ADR 0349), Preview 76 approved, built (ADR 0350), approved by the owner 2026-12-28
 - [x] 2. US-346, with its pages previewed before their UI: Previews 77 and 78 approved, built (ADR 0351), approved by the owner 2026-12-28
-- [ ] 3. US-350 and US-362 together: Preview 79 approved with the park on three acres, built (ADR 0352), waiting for the owner's review
+- [x] 3. US-350 and US-362 together: Preview 79 approved with the park on three acres, built (ADR 0352), approved by the owner 2026-12-28
 - [ ] 4. Specs 050 and 051 written, their open rules closed one per message, approved
 - [ ] 5. The independent review; the Development build and the phone's reading once Sprint 53's checks have passed; `balance.yml` at 200 seeds; the pull request out of draft
