@@ -26,3 +26,4 @@
 
 - **The city bot had no drains,** so its builders were never allowed one; it builds them now. A town without drains keeps its two-storey flats and takes about twice the land: the lesson the feature is for.
 - On an acre whose land value and services stand still it earns 4.3 to 5.0% a season, better than a new acre with two houses (3.8%).
+- **Growing upward crowds the public buildings.** A town with every service now has about 1,000 people on day 360, not 670, and its hall and playground have room for 52 to 63% of them. That costs 4 to 6 points of happiness, all of it crowding: with room for everyone those towns are the happier ones in each of 4 pairs. US-346 (enlarging) is the answer, in the same sprint; until then `GateTests.Services` compares towns with room on both sides.
