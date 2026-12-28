@@ -165,6 +165,7 @@ namespace Sim.Core.Town
         public static long WithBoost(Simulation sim, Citizen c, long pay)
         {
             SecondaryDef d = Def(sim);
+            if (CollegeRules.IsGraduate(c)) return CollegeRules.WithBoost(sim, pay); // a graduate's, in place of Secondary's (spec 049 §3.2)
             return c != null && d != null && c.Education >= Level ? pay + Money.MulRate(pay, d.OutsideBoost) : pay;
         }
 

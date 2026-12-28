@@ -71,6 +71,18 @@ namespace Sim.Core.Town
 
         public static bool On(Simulation sim) { return Def(sim) != null && sim.State.Citizens != null && sim.State.Businesses != null && TownshipRules.TownReached(sim); }
 
+        /// <summary>New ones are offered: from its opening the college takes over (spec 049 C1); a student you already pay for finishes as promised.</summary>
+        public static bool Offering(Simulation sim) { return On(sim) && !CollegeRules.IsOpen(sim); }
+
+        /// <summary>The trade somebody learned: your scholar's, once back, or a graduate of the college's; null for anyone else.</summary>
+        public static ScholarSubject? Trade(Simulation sim, long citizenId)
+        {
+            Scholarship x = Of(sim, citizenId);
+            if (x != null) return x.StudyLeft == 0 ? x.Subject : (ScholarSubject?)null;
+            Citizen c = sim.State.Citizens?.Citizen(citizenId);
+            return CollegeRules.IsGraduate(c) ? c.Subject : (ScholarSubject?)null;
+        }
+
         public static Scholarship Of(Simulation sim, long citizenId) { return sim.State.Citizens?.Scholars.Find(x => x.CitizenId == citizenId); }
 
         public static bool Studying(Simulation sim, Citizen c) { return Of(sim, c.Id)?.StudyLeft > 0; }
@@ -130,10 +142,10 @@ namespace Sim.Core.Town
         /// <summary>A trained professional who can take the post at <paramref name="place"/> and isn't in one yet.</summary>
         public static bool CanTake(Simulation sim, Citizen c, long place)
         {
-            Scholarship x = c == null ? null : Of(sim, c.Id);
-            if (x == null || x.StudyLeft > 0 || !c.Living || c.Job != CitizenJob.None || place <= 0) return false;
-            Business.Business b = sim.State.Businesses.Find(place);
-            return b != null && Fits(sim, BusinessRules.TypeOf(sim, b), x.Subject);
+            if (c == null || !c.Living || c.Job != CitizenJob.None || place <= 0 || sim.State.Citizens.InFamily(c)) return false;
+            ScholarSubject? trade = Trade(sim, c.Id);
+            Business.Business b = trade == null ? null : sim.State.Businesses.Find(place);
+            return b != null && Fits(sim, BusinessRules.TypeOf(sim, b), trade.Value);
         }
 
         /// <summary>In the post they studied for (a nurse is always at the clinic).</summary>
@@ -148,9 +160,7 @@ namespace Sim.Core.Town
 
         private static bool Holds(Simulation sim, Business.Business b, ScholarSubject s)
         {
-            if (Def(sim) == null || b.Worker != WorkerKind.Citizen) return false;
-            Scholarship x = Of(sim, b.WorkerCitizen);
-            return x != null && x.Subject == s && x.StudyLeft == 0;
+            return Def(sim) != null && b.Worker == WorkerKind.Citizen && Trade(sim, b.WorkerCitizen) == s;
         }
 
         /// <summary>The points a season at a tuition centre gives: more under a trained teacher.</summary>
@@ -189,8 +199,7 @@ namespace Sim.Core.Town
         {
             if (Def(sim) == null || citizenId == 0 || place <= 0) return asked;
             Citizen c = sim.State.Citizens?.Citizen(citizenId);
-            Scholarship x = c == null ? null : Of(sim, c.Id);
-            return x != null && x.Subject == ScholarSubject.Engineer && CanTake(sim, c, place) ? Money.RoundToCoin(asked + Money.MulRate(asked, Def(sim).EngineerWageBoost)) : asked;
+            return CanTake(sim, c, place) && Trade(sim, citizenId) == ScholarSubject.Engineer ? Money.RoundToCoin(asked + Money.MulRate(asked, Def(sim).EngineerWageBoost)) : asked;
         }
 
         /// <summary>The places trained nurses add to the public clinic.</summary>
@@ -246,6 +255,7 @@ namespace Sim.Core.Town
         internal static RejectReason Sponsor(Simulation sim, long citizenId, ScholarSubject subject)
         {
             if (!On(sim)) return RejectReason.EraLocked;
+            if (!Offering(sim)) return RejectReason.NoScholarship;
             CitizensState s = sim.State.Citizens;
             Citizen c = s.Citizen(citizenId);
             if (!Free(c) || !s.ScholarOffers.Contains(citizenId)) return RejectReason.NoScholarship;
@@ -357,7 +367,7 @@ namespace Sim.Core.Town
                 sim.Emit(new ScholarLeft(t, c.Id, c.Name, x.Subject));
             }
             s.ScholarOffers.Clear();
-            if (!On(sim)) return;
+            if (!Offering(sim)) return;
             List<Citizen> found = Graduates(sim);
             for (int i = 0; i < found.Count && i < Def(sim).Offers; i++) s.ScholarOffers.Add(found[i].Id);
             if (s.ScholarOffers.Count > 0) sim.Emit(new ScholarshipsOffered(t, s.ScholarOffers.Count));

@@ -191,6 +191,7 @@ namespace Sim.Core.History
                     if (YourFlats(sim, x.BuildingId)) Add(sim, ChronicleKind.FirstFlats, x.SimTime);
                     break;
                 case SolarParkOpened x: Add(sim, ChronicleKind.SolarPark, x.SimTime); break;
+                case CollegeOpened x: Add(sim, ChronicleKind.College, x.SimTime); break;
                 case BigBuildingDone x:
                     Add(sim, ChronicleKind.FirstBigBuilding, x.SimTime);
                     break;

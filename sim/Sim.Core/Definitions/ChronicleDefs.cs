@@ -65,6 +65,9 @@ namespace Sim.Core.Definitions
 
         /// <summary>The solar park opened (spec 049 §5), once.</summary>
         SolarPark = 34,
+
+        /// <summary>The college opened (spec 049 §5), once.</summary>
+        College = 35,
     }
 
     /// <summary>One kind of moment: its id (the string table's key is <c>chronicle.&lt;id&gt;</c>) and the icon its line shows.</summary>
@@ -82,7 +85,7 @@ namespace Sim.Core.Definitions
             "founding", "hamlet", "village", "township", "firstSettler", "firstChild", "firstLiterateChild", "firstAdultReader", "firstFestival",
             "schoolOpened", "clinicBuilt", "roadBuilt", "firstOrchard", "firstProfit", "recordHarvest", "businessFounded", "businessSold",
             "businessClosed", "fireSurvived", "epidemicSurvived", "loanCleared", "petitionKept", "story", "begins", "homeBuilt", "founderWedding",
-            "familyBirth", "familyWedding", "firstFlats", "pollHeld", "tenderWon", "scandalBroke", "town", "firstBigBuilding", "solarPark",
+            "familyBirth", "familyWedding", "firstFlats", "pollHeld", "tenderWon", "scandalBroke", "town", "firstBigBuilding", "solarPark", "college",
         };
 
         /// <summary>Entries kept; the oldest repeating one goes first when full (the once-only kinds, the eras and the founding never go).</summary>

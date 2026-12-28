@@ -73,6 +73,9 @@ namespace Sim.Core.Definitions
 
         /// <summary>Once the solar park stands (spec 049 §3.4): its upkeep.</summary>
         SolarPark,
+
+        /// <summary>Once the college stands (spec 049 §3.2): its upkeep.</summary>
+        College,
     }
 
     /// <summary>One of the seven departments, in the order they are paid (spec 021 §3.4, spec 022 §3.5).</summary>

@@ -60,6 +60,7 @@ namespace Sim.Core.People
                 bool inFamily = sim.State.Citizens.InFamily(m);
                 if (inFamily && m.FamilyWork == FamilyWork.Home) continue; // at home: not in the labour force
                 if (Sim.Core.Town.ScholarshipRules.Studying(sim, m)) continue; // away: not a resident
+                if (Sim.Core.Town.CollegeRules.Studying(m)) continue; // at the college (spec 049 §3.2)
                 c.Force++;
                 if (Sim.Core.Town.ScholarshipRules.IsNurse(sim, m)) c.Nurses++;
                 else if (m.Job == CitizenJob.Hand) c.Hands++;

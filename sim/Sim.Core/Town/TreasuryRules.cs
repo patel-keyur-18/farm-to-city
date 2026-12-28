@@ -213,6 +213,7 @@ namespace Sim.Core.Town
                 case LineRequires.Fire: return StationRules.IsOpen(sim, StationRules.Fire);
                 case LineRequires.Embankment: return FloodRules.IsOpen(sim);
                 case LineRequires.SolarPark: return SolarRules.IsOpen(sim);
+                case LineRequires.College: return CollegeRules.IsOpen(sim);
                 case LineRequires.Clinic: return ClinicStaffed(sim);
                 case LineRequires.ClinicOpen: return ClinicRules.IsOpen(sim);
                 case LineRequires.Road: return RoadRules.IsBuilt(sim);
@@ -318,6 +319,7 @@ namespace Sim.Core.Town
             if (StationRules.OfWork(sim, workId) >= 0) return StationRules.CanCommission(sim, StationRules.OfWork(sim, workId));
             if (FloodRules.On(sim) && workId == FloodRules.Embankment(sim).Work) return FloodRules.CanCommission(sim);
             if (SolarRules.IsWork(sim, workId)) return SolarRules.CanCommission(sim);
+            if (CollegeRules.IsWork(sim, workId)) return CollegeRules.CanCommission(sim);
             return CivicRules.CanCommission(sim, workId) != Commands.RejectReason.None ? Commands.RejectReason.PlotTaken : Commands.RejectReason.None;
         }
 
@@ -400,6 +402,7 @@ namespace Sim.Core.Town
             else if (StationRules.OfWork(sim, workId) >= 0) StationRules.OnCommissioned(sim, StationRules.OfWork(sim, workId), cost);
             else if (FloodRules.On(sim) && workId == FloodRules.Embankment(sim).Work) FloodRules.OnCommissioned(sim, cost);
             else if (SolarRules.IsWork(sim, workId)) SolarRules.OnCommissioned(sim, cost);
+            else if (CollegeRules.IsWork(sim, workId)) CollegeRules.OnCommissioned(sim, cost);
             else CivicRules.OnCommissioned(sim, workId, cost);
             return Commands.RejectReason.None;
         }

@@ -22,7 +22,7 @@ namespace Sim.Core.People
         /// <summary>An adult of working age with no job in town: works outside as a day labourer (§3.6).</summary>
         public static bool WorksOutside(Simulation sim, Citizen c)
         {
-            return c.Living && !sim.State.Citizens.InFamily(c) && c.Job != CitizenJob.Hand && c.Job != CitizenJob.Business && c.Job != CitizenJob.Machine && c.Job != CitizenJob.Retired && !IsChild(sim, c) && !IsElder(sim, c) && !Town.ScholarshipRules.Bound(sim, c);
+            return c.Living && !sim.State.Citizens.InFamily(c) && c.Job != CitizenJob.Hand && c.Job != CitizenJob.Business && c.Job != CitizenJob.Machine && c.Job != CitizenJob.Retired && !IsChild(sim, c) && !IsElder(sim, c) && !Town.ScholarshipRules.Bound(sim, c) && !Town.CollegeRules.Studying(c);
         }
 
         /// <summary>Adult equivalents (§3.5): adult 1.0, child 0.6, elder 0.8.</summary>
@@ -184,6 +184,14 @@ namespace Sim.Core.People
             }
             x.FoodMet = x.FoodNeed <= 0 || x.Food >= x.FoodNeed ? Fixed.One : Fixed.FromRatio(x.Food, x.FoodNeed);
             HappinessRules.Update(sim, x); // the new budget shows at once, not at the next daily pass
+        }
+
+        /// <summary>What the last budget drew from savings for food: <see cref="SetBudget"/> tops up the income's food share, never past the need.</summary>
+        internal static long FoodFromSavings(Simulation sim, Household x)
+        {
+            Fixed ae = AdultEquivalents(sim, x);
+            long perPerson = ae == Fixed.Zero ? x.Income : Money.MulRate(x.Income, Fixed.One / ae);
+            return System.Math.Max(0, x.Food - Money.MulRate(x.Income, FoodShare(sim, perPerson)));
         }
 
         private static bool SavesLeisure(Simulation sim, Household x)

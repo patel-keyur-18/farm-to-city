@@ -61,6 +61,8 @@ namespace Sim.Core.Town
             if (school != null && SchoolRules.IsOpen(sim) && CoverageRules.Within(sim, tileId, school.Tile, school.Reach)) list.Add(new LandPart("school", d.School, 0));
             SecondaryDef secondary = SecondarySchoolRules.Def(sim);
             if (secondary != null && SecondarySchoolRules.IsOpen(sim) && CoverageRules.Within(sim, tileId, secondary.Tile, secondary.Reach) && secondary.LandValue > Fixed.Zero) list.Add(new LandPart("secondary", secondary.LandValue, 0));
+            CollegeDef college = CollegeRules.Def(sim);
+            if (college != null && college.LandValue > Fixed.Zero && CollegeRules.IsOpen(sim) && CoverageRules.Within(sim, tileId, college.Tile, college.LandReach)) list.Add(new LandPart("college", college.LandValue, 0)); // spec 049 §3.2
             ClinicDef clinic = ClinicRules.Def(sim);
             if (clinic != null && ClinicRules.IsOpen(sim) && CoverageRules.Within(sim, tileId, clinic.Tile, clinic.Reach)) list.Add(new LandPart("clinic", d.Clinic, 0));
             if (CoverageRules.Within(sim, tileId, d.SquareTile, d.SquareReach)) list.Add(new LandPart("square", d.Square, 0));
