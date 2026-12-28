@@ -114,7 +114,7 @@ namespace Sim.Core.Town
             foreach (Crop c in EventRules.Standing(sim)) if (OnPlain(sim, c.TileId)) acres++;
         }
 
-        private static bool Upstairs(Building b, Household x) { return b.Layout != HouseLayout.OneFamily && x.Flat >= 3; }
+        private static bool Upstairs(Building b, Household x) { return !FlatRules.Ground(b, x.Flat); }
 
         internal static void Strikes(Simulation sim, EventsState s, long now, bool prepared)
         {

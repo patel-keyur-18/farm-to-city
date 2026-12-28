@@ -463,6 +463,25 @@ namespace Sim.Core.Events
         protected override string Describe() { return "StationOpened(" + Station + ")"; }
     }
 
+    /// <summary>The solar park works (spec 049 §3.4).</summary>
+    public sealed class SolarParkOpened : SimEvent
+    {
+        public SolarParkOpened(long simTime) : base(simTime) { }
+
+        protected override string Describe() { return "SolarParkOpened"; }
+    }
+
+    /// <summary>A public building was enlarged (spec 047 §3.5): the building as <c>RepairRules</c> counts them, and what it serves from now.</summary>
+    public sealed class BuildingEnlarged : SimEvent
+    {
+        public int Building { get; }
+        public int Places { get; }
+
+        public BuildingEnlarged(long simTime, int building, int places) : base(simTime) { Building = building; Places = places; }
+
+        protected override string Describe() { return "BuildingEnlarged(" + Town.RepairRules.Ids[Building] + " " + Places + ")"; }
+    }
+
     /// <summary>The river turned: 0 clean, 1 murky, 2 foul (spec 042 §3.6).</summary>
     public sealed class RiverTurned : SimEvent
     {

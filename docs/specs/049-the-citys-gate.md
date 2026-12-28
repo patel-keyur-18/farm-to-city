@@ -38,19 +38,19 @@ Money is `long` in 1/100 coin at year-0 prices and follows the price index; rate
 | --- | --- | --- |
 | From | The Town, in any order, one or all at a time | |
 | Who builds | The district, for its own money; the town pays a **40% share**. No bricks or masons of the town's day | `share` 0.40 |
-| Who pays the share | The treasury (`CommissionWorks`, its budget guard), your gift on the same card, a loan, a bond with your lots, the regional grant on works of 1,00,000 or more; as for the secondary school and the police station | |
+| Who pays the share | The treasury (`CommissionWorks`, its budget guard), your gift on the same card, a loan, a bond (your lots are bought from its page once it is issued, ADR 0354), the regional grant on works of 1,00,000 or more; as for the secondary school and the police station | |
 | Time | 96 h | `buildHours` |
 | Staff | The district's, paid by the district, there from the day it opens | |
 | Upkeep | The town's, each season, in its department; paid in the usual order. Under 50% of its department's condition it closes until paid | |
 | Big repair | 10% of the town's share every 5 game years (spec 046) | |
-| Where | Nine acres of scrub beside the highway, never for sale: no field is taken and no older town has anything there. **The map preview fixes them** (ADR 0064) | below |
+| Where | Seven acres of scrub beside the highway, never for sale: no field is taken and no older town has anything there. **Fixed by Preview 79** (ADR 0064) | below |
 | Reach | The whole map (ADR 0334) | |
 
-| Building | Costs the district | The town's share | Upkeep a season | Plot (proposed) |
+| Building | Costs the district | The town's share | Upkeep a season | Plot |
 | --- | --- | --- | --- | --- |
 | College | 8,00,000 | **3,20,000** | 5,000 (Education) | two acres, (21, 19) and (22, 19) |
 | Hospital | 9,00,000 | **3,60,000** | 7,000 (Health) | two acres, (24, 19) and (25, 19) |
-| Solar park | 10,00,000 | **4,00,000** | 4,000 (Utilities) | five acres, (10, 19) to (14, 19), beside the grid station |
+| Solar park | 10,00,000 | **4,00,000** | 4,000 (Utilities) | three acres, (12, 19) to (14, 19), beside the grid station (five at first; the owner, Preview 79: both its ends must be seen at once) |
 
 **Why these prices.** Measured 2026-12-27 in three fast-growing test towns (US-344's rules, a mayor who goes on developing):
 
@@ -115,7 +115,7 @@ The three shares are 10,80,000 at year-0 prices: about **29 lakh on day 400**. T
 | Homes and late hours (C6) | The homes' electricity bill (spec 045: 100 a season) and the evening bill (§3.10) are 30% less too: 70 a home. The town then takes in less from bills: at 1,500 people about 15,000 less a season, against up to 20,000 for the spare power; the park's page shows both | |
 | Smoke | None (the diesel generator already goes when the grid comes, spec 025) | |
 | Reputation | Environment +5 while it works | 5 |
-| Shown | The park's page: power made, used and sold this season, what it saved each of your businesses, what it brought the town; the power row on the Town page; each with a *Why?* | |
+| Shown | The park's page: power made, used and sold this season, what it saved each of your businesses, what it brought the town; the treasury's line *Spare solar power* (Preview 79, ADR 0352); each with a *Why?* | |
 
 ### 3.5 Your children at college (US-351)
 
@@ -167,7 +167,7 @@ Every home the town's power reaches pays for its electricity already (spec 045).
 | How much | **50** an hour; **100** for a large place (the restaurant, the hotel). Times the price index and the strength of the power there, as a home's bill | `eveningLight` 0, 50 or 100 a type |
 | Not twice | A business that pays for its power by the kilo (the mills, the food plant) pays no evening bill | 0 |
 | Where | Only where the town's power reaches (the generator, then the grid). Elsewhere it burns oil lamps, as today, and pays nothing | |
-| Paid | At the season's close, from the business's cash by its usual rules; in its books as *Electricity*. It goes to the town, on the line of the homes' electricity bills | |
+| Paid | At the season's close, from the business's cash by its usual rules; in its books as *Electricity after 20:00*, a line and an account of its own. It goes to the town, on the line of the homes' electricity bills | |
 | Closed | Nothing for an hour it was shut: a festival, a strike, no worker, a fire's repair | |
 | The old village's shops | Not counted: their books are not kept | |
 | Shown | The hours row of the business (*Open until 21:00 · light about 200 a season*), before you choose longer hours; the business's books; the town's books; each with a *Why?* | |
@@ -184,7 +184,7 @@ Examples, year-0 prices, a season of 4 days: a kirana 200, a restaurant 800, a h
 | `town.json` `cityGate` | `population` | int | 1,500 | 100 to 10,000 |
 | `businesses.json` | `eveningLight` | long, coins an hour | §3.10 | 0 to 1,000 |
 | `treasury.json` `works`, `lines` | `college`, `hospital`, `solar_park` and their upkeep | | §3.1 | |
-| `map.json` | nine acres' terrain and three places | | §3.1 | |
+| `map.json` | seven acres' terrain and three places | | §3.1 | |
 
 **State** (save schema 43 for the solar park in Sprint 54, 44 for the rest in Sprint 55): each building's `DistrictBuildState`; the power used since the last close, and each business's light not yet paid; a citizen's seasons at the college and subject; your child's fee; the City gate's goals. Hashed once used.
 
@@ -229,17 +229,17 @@ Becoming a City
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | Each building: share, gift, loan, bond, lots, grant and tender as for the police station; opens after 96 h; upkeep, condition and big repair; refused before the Town | `CityWorksTests.EachBuilding` |
+| AC-1 | Each building: share, gift, loan, bond, lots, grant and tender as for the police station; opens after 96 h; upkeep, condition and big repair; refused before the Town | The park: `SolarParkTests.Build`, `SolarParkTests.PaidAsAWork`, `SolarParkTests.Worn`; the college and the hospital: `CityWorksTests.EachBuilding` |
 | AC-2 | Intake by marks within the places, only who may, and never a family that couldn't live without the pay; 4 seasons; a graduate's pay, skill and trade | `CollegeTests.Intake`, `CollegeTests.Finish` |
 | AC-3 | A graduate hired as teacher, engineer or doctor does what a scholarship's does | `CollegeTests.Trades` |
 | AC-4 | Once the college opens no scholarship is offered and a waiting offer is gone; a paid student finishes, returns bonded and takes the post | `CollegeTests.Scholarships` |
 | AC-5 | The hospital's and the clinic's places add up; the five effects as §3.3; alone when the clinic has no doctor | `HospitalTests.Cover`, `HospitalTests.Epidemic` |
 | AC-6 | The private clinic's plan names the hospital, and its visits fall by the overflow only | `HospitalTests.PrivateClinic` |
-| AC-7 | Electricity costs 30% less in the mills, the plant and the pumps, and diesel, coal and fuel not a coin less; the spare is sold by the formula, nothing once all is used; nothing while the park is closed | `SolarParkTests.Cut`, `SolarParkTests.Spare` |
-| AC-12 | A business open after 20:00 with power pays by the hour, once, to the town, and nothing when shut, unpowered or paying by the kilo; 30% less with the park, homes too; the hours row says it before you choose | `EveningLightTests` |
+| AC-7 | Electricity costs 30% less in the mills, the plant and the pumps, and diesel, coal and fuel not a coin less; the spare is sold by the formula, nothing once all is used; nothing while the park is closed | `SolarParkTests.Cut`, `SolarParkTests.Spare`, `SolarViewTests` |
+| AC-12 | A business open after 20:00 with power pays by the hour, once, to the town, and nothing when shut, unpowered or paying by the kilo; 30% less with the park, homes too; the hours row says it before you choose | `EveningLightTests`, `SolarViewTests.TheHoursRow_SaysItsLight` |
 | AC-8 | Your child: the fee, the seat, no hours meanwhile, home unpaid; the post, the wage from the business into your wallet to the coin, net worth unchanged by it; a daughter's match names the post | `FamilyCollegeTests` |
 | AC-9 | The gate's four goals latch, in any order; the unlock once; never blocked by a lost election | `CityGateGoalTests`, `RivalPlanTests.City` |
-| AC-10 | Older saves take the new plots' ground; round trips | `MigrationTests.Solar43`, `MigrationTests.City44` |
+| AC-10 | Older saves take the new plots' ground; round trips | `SolarParkTests.SavedAndCloned`, `MigrationTests` (`schema43` fixtures), `MigrationTests.City44` |
 | AC-11 | Every number has a *Why?*; books add up; every page fits at 80, 100 and 125% | `WhyTests`, `BooksAddUpTests`, `SheetLayoutCheck` |
 
 ## 9. Balancing hooks

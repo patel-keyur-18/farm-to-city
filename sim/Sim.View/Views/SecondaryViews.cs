@@ -127,7 +127,7 @@ namespace Sim.View.Views
             int old = SecondarySchoolRules.CohortTeens(sim);
             vm.Lines.Add(LineVm.Header(s.Get("secondary.hdrSchool")));
             vm.Lines.Add(Row(ctx, "secondary.teachers", s.Get("secondary.teachersValue", "n", ctx.Fmt.Integer(SecondarySchoolRules.Teachers(sim))), Teachers));
-            vm.Lines.Add(Row(ctx, "secondary.pupils", s.Get("secondary.pupilsValue", "n", ctx.Fmt.Integer(enrolled.Count + old), "cap", ctx.Fmt.Integer(d.Capacity)), Pupils));
+            vm.Lines.Add(Row(ctx, "secondary.pupils", s.Get("secondary.pupilsValue", "n", ctx.Fmt.Integer(enrolled.Count + old), "cap", ctx.Fmt.Integer(SecondarySchoolRules.Capacity(sim))), Pupils));
             vm.Lines.Add(Row(ctx, "secondary.old", s.Plural("secondary.oldValue", old), Old));
             vm.Lines.Add(Row(ctx, "secondary.finishing", ctx.Fmt.Integer(SecondarySchoolRules.FinishingThisSeason(sim)), Finishing));
             vm.Lines.Add(Row(ctx, "secondary.graduates", s.Plural("secondary.graduatesValue", SecondarySchoolRules.Graduates(sim)), Graduates));
@@ -285,7 +285,7 @@ namespace Sim.View.Views
             WhyVm vm = New(ctx, "why.secondary.pupils.title", ctx.Fmt.Integer(taken + old));
             Row(vm, ctx, "why.secondary.pupils.yours", ctx.Fmt.Integer(yours));
             Row(vm, ctx, "why.secondary.pupils.old", ctx.Fmt.Integer(old));
-            Row(vm, ctx, "why.secondary.pupils.places", ctx.Fmt.Integer(d.Capacity));
+            Row(vm, ctx, "why.secondary.pupils.places", ctx.Fmt.Integer(SecondarySchoolRules.Capacity(sim)));
             Text(vm, ctx, "why.secondary.pupils.text", "min", ctx.Fmt.Integer(d.AgeMin), "max", ctx.Fmt.Integer(d.AgeMax));
             Text(vm, ctx, "why.secondary.pupils.full");
             Text(vm, ctx, "why.secondary.pupils.whole", "years", ctx.Fmt.Integer(d.Years));

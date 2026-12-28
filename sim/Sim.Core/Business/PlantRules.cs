@@ -71,7 +71,7 @@ namespace Sim.Core.Business
         public static Fixed MarginPerKg(Simulation sim, BusinessTypeDef t, int line, int good, long businessId)
         {
             PlantLine l = t.Plant.Lines[line];
-            return l.Yield * MarketRules.RegionalPrice(sim, l.Output) * t.Plant.WholesaleShare - BuyPrice(sim, t, line, good, businessId) - l.PowerPerKg * sim.State.Market.PriceIndex;
+            return l.Yield * MarketRules.RegionalPrice(sim, l.Output) * t.Plant.WholesaleShare - BuyPrice(sim, t, line, good, businessId) - l.PowerPerKg * sim.State.Market.PriceIndex * SolarRules.Rate(sim);
         }
 
         public static Fixed MarginPerKg(Simulation sim, Business b, int line, int good) { return MarginPerKg(sim, BusinessRules.TypeOf(sim, b), line, good, b.Id); }
@@ -134,7 +134,7 @@ namespace Sim.Core.Business
                 room -= q;
                 bought += q;
                 grain += MarketRules.Value(sim, g, q, BuyPrice(sim, t, i, g, 0));
-                power += Money.Value(q, l.PowerPerKg * index, 1000);
+                power += Money.Value(q, l.PowerPerKg * index * SolarRules.Rate(sim), 1000);
                 sales += MarketRules.Value(sim, l.Output, l.Yield.MulRatio(q, 1).RoundToLong(), MarketRules.RegionalPrice(sim, l.Output) * m.WholesaleShare);
             }
             grain *= days; power *= days; sales *= days; bought *= days;
@@ -229,7 +229,7 @@ namespace Sim.Core.Business
                 b.Stock[l.Output] += made;
                 b.StockCost[l.Output] += cost;
                 day.Made[i] = made;
-                day.Power += Money.Value(lineIn, l.PowerPerKg * index * BusinessRules.CostFactor(sim, b), 1000);
+                day.Power += Money.Value(lineIn, l.PowerPerKg * index * BusinessRules.CostFactor(sim, b) * SolarRules.Rate(sim), 1000);
             }
             day.Grain = yours + agent;
             day.Sales = SellAll(sim, b, m);
@@ -255,6 +255,7 @@ namespace Sim.Core.Business
             if (paid > 0) b.Ledger.Post(now, sim.Period, "ledger.millGrainPaid", reference, new Posting(Account.TradePayable, paid), new Posting(Account.Cash, -paid));
             long power = System.Math.Min(day.Power, b.Ledger.Cash);
             if (power > 0) b.Ledger.Post(now, sim.Period, "ledger.power", reference, new Posting(Account.Power, power), new Posting(Account.Cash, -power));
+            SolarRules.Used(sim, power);
 
             long carried = day.OwnTotal + day.BoughtTotal;
             HaulageRules.Charge(sim, b, carried); // the input it brought in (spec 039 §3.4)

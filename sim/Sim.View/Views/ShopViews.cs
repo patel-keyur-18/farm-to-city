@@ -451,10 +451,10 @@ namespace Sim.View.Views
                     if (seen.Contains(words)) continue;
                     seen.Add(words);
                     int from = h[0], to = h[1];
-                    hours.Add(Pick("hours:" + from + "-" + to, words, null, at => new SetBusiness(at, id, from, to, fee, own, market)));
+                    hours.Add(Pick("hours:" + from + "-" + to, words, SolarSheet.LightChoice(ctx, b, from, to), at => new SetBusiness(at, id, from, to, fee, own, market)));
                 }
                 vm.Lines.Add(new LineVm(s.Get("business.hours"), BusinessWords.Hours(ctx, b.OpenHour, b.CloseHour), "businessHours", id)
-                    { Tabs = hours, TabOn = "hours:" + b.OpenHour + "-" + b.CloseHour });
+                    { Tabs = hours, TabOn = "hours:" + b.OpenHour + "-" + b.CloseHour, Note = SolarSheet.LightNote(ctx, b) });
             }
 
             bool set = ManagerSheet.Sets(ctx, b); // a manager sets price, quality and the stall each morning: plain rows, no choices

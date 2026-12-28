@@ -966,6 +966,165 @@ def model_pucca(flats=False, shop=None):
     return R.group(o, scale=R.BUILDING_SCALE * R.HOUSE_SCALE)
 
 
+STOREY = 0.132   # from one floor slab of a pucca house to the next
+
+
+def model_big_building(w=0.50, d=0.28, storeys=4):
+    """The acre's one big building of 16 flats (US-345, spec 047 §3.3, Preview 72): four flats a floor, two either side of a stair tower in the
+    middle of the front; the same lime ground floor, blue upper floors, slabs, balconies and roof as the four-storey house; one courtyard
+    with its gate before the stair door."""
+    rnd = random.Random(286)
+    toon, box, cyl = R.toon, R.box, R.cylinder
+    cy = 0.06
+    fy, ay0 = cy - d / 2, cy - d / 2 - 0.13
+    lime, dado = toon("famLime", 0xF3E9D6), toon("famDado", 0xC9794A)
+    upper = mat("puccaUpper", 0x93BFD6, rough=0.95, grain=0.10, scale=70.0)
+    slab, cap = toon("roofSlab", 0xD8CDB8), toon("coping", 0xCFC3AE)
+    glass = mat("glass", 0x31505E, rough=0.06, grain=0.05, scale=40.0, metal=0.55)
+    dark = mat("stairDark", 0x2A2019, rough=0.9)
+    wall = toon("yardWall", 0xE6D6B6)
+    o = [box("yard", (w + 0.04, fy - ay0, 0.006), (0, (ay0 + fy) / 2, 0.003), toon("aangan", 0xD8BF92), outline=False),
+         box("plinth", (w + 0.03, d + 0.03, 0.035), (0, cy, 0.0175), toon("plinth", R.PLINTH), bevel=0.005, outline=False)]
+    for sx in (-1, 1):
+        o.append(box("sideWall%d" % sx, (0.018, fy - ay0, 0.05), (sx * (w / 2 + 0.01), (ay0 + fy) / 2, 0.025), wall, outline=False))
+        o.append(box("frontWall%d" % sx, (w / 2 - 0.045, 0.018, 0.05), (sx * (w / 4 + 0.032), ay0, 0.025), wall, outline=False))
+        o.append(box("cap%d" % sx, (w / 2 - 0.04, 0.024, 0.008), (sx * (w / 4 + 0.032), ay0, 0.054), toon("wallCap", 0xB98A55), outline=False))
+        o.append(box("gatePost%d" % sx, (0.022, 0.022, 0.075), (sx * 0.045, ay0, 0.0375), lime, outline=False))
+        o.append(box("gateLeaf", (0.034, 0.006, 0.055), (sx * 0.021, ay0, 0.0425), wood(0), rot_z=math.radians(sx * 24), outline=False))
+    o.append(box("walls", (w, d, 0.15), (0, cy, 0.11), lime, outline=False))
+    o.append(box("dado", (w + 0.004, d + 0.004, 0.04), (0, cy, 0.055), dado, outline=False))
+
+    def window(x, y, z, ww=0.05, hh=0.05):
+        o.append(box("glass", (ww, 0.006, hh), (x, y - 0.002, z), glass, outline=False))
+        for dx in (-ww / 2, 0.0, ww / 2):
+            o.append(box("mullion", (0.004, 0.009, hh + 0.006), (x + dx, y - 0.004, z), wood(1), outline=False))
+        for dz in (-hh / 2, hh / 2):
+            o.append(box("rail", (ww + 0.008, 0.009, 0.004), (x, y - 0.004, z + dz), wood(1), outline=False))
+        for k in range(1, 6):
+            o.append(rod("bar", (x - ww / 2 + k * ww / 6, y - 0.009, z - hh / 2), (x - ww / 2 + k * ww / 6, y - 0.009, z + hh / 2), 0.0011, iron(), segs=5))
+
+    mid = w / 4 + 0.022                 # the middle of the front on either side of the stair
+    reach = w / 2 - 0.05                # how wide each side's balcony is
+    colours = ((0x2F66A0, 0x3E7C4A), (0xA8452E, 0x2F66A0), (0x3E7C4A, 0xC08A2E), (0x2F66A0, 0xA8452E))
+    for up in range(storeys):
+        z0 = 0.193 + (up - 1) * STOREY   # the slab this floor stands on
+        for k, sx in enumerate((-1, 1)):
+            name = "blockDoor%d%d" % (up, k)
+            if up == 0:
+                o += plank_door(name, sx * mid, fy, 0.087, 0.048, 0.098, colours[0][k])
+                for dx in (-0.065, 0.065):
+                    window(sx * mid + dx, fy, 0.128, 0.04, 0.044)
+                continue
+            o += plank_door(name, sx * mid, fy + 0.005, z0 + 0.053, 0.046, 0.088, colours[up][k])
+            for dx in (-0.065, 0.065):
+                window(sx * mid + dx, fy + 0.005, z0 + 0.070, 0.045)
+                o.append(box("shade", (0.06, 0.03, 0.007), (sx * mid + dx, fy - 0.010, z0 + 0.106), slab, outline=False, rot=Matrix.Rotation(math.radians(-8), 3, "X")))
+            bx0, bx1, ry = sx * mid - reach / 2, sx * mid + reach / 2, fy - 0.058
+            o.append(box("balcony", (reach + 0.006, 0.06, 0.012), (sx * mid, fy - 0.03, z0), slab, bevel=0.002, outline=False))
+            o.append(rod("railTop", (bx0, ry, z0 + 0.045), (bx1, ry, z0 + 0.045), 0.004, iron(), segs=8))
+            o.append(rod("railMid", (bx0, ry, z0 + 0.013), (bx1, ry, z0 + 0.013), 0.002, iron(), segs=8))
+            for i in range(12):
+                x = bx0 + i * (bx1 - bx0) / 11
+                o.append(rod("baluster", (x, ry, z0 + 0.005), (x, ry, z0 + 0.045), 0.0017, iron(), segs=6))
+            for x in (bx0, bx1):
+                o.append(rod("railSide", (x, ry, z0 + 0.045), (x, fy, z0 + 0.045), 0.003, iron(), segs=8))
+        if up:
+            o.append(box("slab", (w + 0.014, d + 0.014, 0.016), (0, cy, z0), slab, bevel=0.002, outline=False))
+            o.append(box("upper", (w - 0.01, d - 0.01, 0.117), (0, cy, z0 + 0.0665), upper, outline=False))
+        for sx in (-1, 1):               # the back flats' own windows on both side walls
+            for y in (cy - d / 4, cy + d / 4):
+                z = z0 + 0.070 if up else 0.128
+                o.append(box("sideGlass", (0.004, 0.05, 0.045), (sx * (w / 2 - (0.004 if up else -0.001)), y, z), glass, outline=False))
+                o.append(box("sideShade", (0.026, 0.066, 0.006), (sx * (w / 2 + 0.006), y, z + 0.029), slab, outline=False))
+    lift = (storeys - 2) * STOREY
+    top = 0.35 + lift
+    o.append(box("roof", (w + 0.004, d + 0.004, 0.016), (0, cy, 0.325 + lift), slab, outline=False))
+    o.append(box("parapet", (w + 0.008, d + 0.008, 0.02), (0, cy, 0.341 + lift), toon("famLimeShade", 0xE2D5BC), outline=False))
+    o.append(box("roofFloor", (w - 0.02, d - 0.02, 0.002), (0, cy, 0.3512 + lift), concrete(0), outline=False))
+    n = int((w + 0.004) / 0.0175)
+    for k in range(n + 1):
+        for y in (cy - d / 2 + 0.004, cy + d / 2 - 0.004):
+            o.append(box("cope", (0.0165, 0.02, 0.007), (-w / 2 - 0.002 + k * (w + 0.004) / n, y, 0.3545 + lift), cap, outline=False))
+    tank = mat("tank", 0x26282B, rough=0.55, grain=0.1)
+    for x in (-0.19, -0.115, 0.115, 0.19):
+        o.append(cyl("tank", 0.03, 0.03, 0.046, (x, cy + d / 2 - 0.055, 0.378 + lift), tank, segs=28, smooth=True, outline=False))
+        o.append(cyl("tankLid", 0.012, 0.012, 0.006, (x, cy + d / 2 - 0.055, 0.403 + lift), tank, segs=16, outline=False))
+        for z in (0.366, 0.382):
+            o.append(cyl("tankRib", 0.0316, 0.0316, 0.005, (x, cy + d / 2 - 0.055, z + lift), tank, segs=28, outline=False))
+    # the stair tower, a little proud of the front, its head room above the roof
+    ty, tl, th = fy + 0.030, 0.10, top + 0.075
+    o.append(box("tower", (0.076, tl, th), (0, ty, th / 2), lime, outline=False))
+    o.append(box("towerRoof", (0.094, tl + 0.018, 0.010), (0, ty, th + 0.005), slab, outline=False))
+    ff = ty - tl / 2
+    o.append(box("entry", (0.044, 0.004, 0.10), (0, ff - 0.001, 0.085), dark, outline=False))
+    o.append(box("entryShade", (0.07, 0.034, 0.007), (0, ff - 0.016, 0.145), slab, outline=False))
+    o.append(box("step", (0.06, 0.03, 0.018), (0, ff - 0.015, 0.009), slab, outline=False))
+    for k in range(storeys - 1):
+        z = 0.225 + k * STOREY
+        o.append(box("jali", (0.036, 0.004, 0.05), (0, ff - 0.001, z), dark, outline=False))
+        for j in range(4):
+            o.append(box("jaliV", (0.003, 0.006, 0.05), (-0.018 + j * 0.012, ff - 0.002, z), slab, outline=False))
+            o.append(box("jaliH", (0.036, 0.006, 0.003), (0, ff - 0.002, z - 0.025 + j * 0.0167), slab, outline=False))
+    for sx in (-1, 1):
+        o.append(rod("downPipe", (sx * (w / 2 + 0.006), cy, top), (sx * (w / 2 + 0.006), cy, 0.04), 0.0042, mat("pvc", 0x7D858C, rough=0.5), segs=10))
+        ly, x0 = cy - d / 2 + 0.05, sx * 0.14 - 0.075
+        for x in (x0, x0 + 0.15):
+            o.append(rod("linePost", (x, ly, top), (x, ly, top + 0.08), 0.0025, wood(1), segs=6))
+        o.append(rod("line", (x0, ly, top + 0.075), (x0 + 0.15, ly, top + 0.075), 0.0012, iron(), segs=5))
+        for k, (dx, colour, cw) in enumerate(((0.022, 0xC8452E, 0.028), (0.062, 0xE0A32A, 0.034), (0.102, 0x2F7E8C, 0.024), (0.132, 0xF1E7D2, 0.022))):
+            o.append(box("washing%d" % k, (cw, 0.004, 0.05), (x0 + (dx if sx < 0 else 0.15 - dx), ly, top + 0.048), toon("washing%d" % k, colour), outline=False))
+    # the courtyard: a tulsi, a pot, a charpai, either side of the way from the gate to the stair
+    yy = (ay0 + fy) / 2
+    o.append(box("chabutara", (0.04, 0.04, 0.05), (-0.18, yy - 0.01, 0.025), lime, bevel=0.004, outline=False))
+    o.append(box("chabutaraCap", (0.046, 0.046, 0.008), (-0.18, yy - 0.01, 0.054), dado, outline=False))
+    o += leaves("tulsi", -0.18, yy - 0.01, 0.08, 0.019, 0.018, (0x3F8A3A, 0x5FA34A, 0x2F6E30), 44, 0.014, 0.008, 271)
+    o += pot("pot1", 0.215, yy + 0.03, 0.006)
+    o += charpai(0.14, yy, along=0.11, across=0.05)
+    return R.group(o, scale=R.BUILDING_SCALE * R.HOUSE_SCALE)
+
+
+def model_big_building_site():
+    """The big building going up (US-345): its plinth, a ground floor of raw brick with door and window gaps, the concrete frame and slabs above with
+    the first floor's walls begun, rods standing out of the top columns, bamboo scaffolding with plank walks over the front and the side, and bricks,
+    cement, sand and a mixer waiting in front."""
+    rnd = random.Random(287)
+    toon, box, cyl = R.toon, R.box, R.cylinder
+    w, d, cy = 0.50, 0.28, 0.06
+    fy = cy - d / 2
+    slab = concrete(2)
+    o = [box("yard", (w + 0.04, 0.13, 0.006), (0, fy - 0.065, 0.003), toon("aangan", 0xD8BF92), outline=False),
+         box("plinth", (w + 0.03, d + 0.03, 0.035), (0, cy, 0.0175), toon("plinth", R.PLINTH), bevel=0.005, outline=False)]
+    b = R.Batch("siteWorks")
+    x0, x1, y0, y1 = -w / 2 + 0.01, w / 2 - 0.01, fy + 0.01, cy + d / 2 - 0.01
+    gaps = ((x0, -0.175), (-0.125, -0.045), (0.045, 0.125), (0.175, x1))   # the walls between the door and window openings
+    for a, c in gaps:
+        brick_wall(b, rnd, a, y0, c, y0, 0.035, 0.180)
+    brick_wall(b, rnd, x1, y0, x1, y1, 0.035, 0.180)
+    brick_wall(b, rnd, x0, y0, x0, y1, 0.035, 0.180)
+    for a, c in ((x0, -0.13), (0.13, x1)):   # the first floor's walls, begun
+        brick_wall(b, rnd, a, y0, c, y0, 0.201, 0.262, ragged=True)
+    brick_wall(b, rnd, x1, y0, x1, y1, 0.201, 0.275, ragged=True)
+    for floor in range(3):
+        z = 0.193 + floor * STOREY
+        o.append(box("slab%d" % floor, (w + 0.014, d + 0.014, 0.016), (0, cy, z), slab, bevel=0.002, outline=False))
+        top = STOREY - 0.016 if floor < 2 else 0.055   # the third storey's columns are only started
+        for x in (-0.235, -0.08, 0.08, 0.235):
+            for y in (fy + 0.015, cy + d / 2 - 0.015):
+                o.append(box("column", (0.022, 0.022, top), (x, y, z + 0.008 + top / 2), concrete(0), outline=False))
+                if floor == 2:
+                    for sx in (-0.006, 0.006):
+                        for sy in (-0.006, 0.006):
+                            o.append(rod("bar", (x + sx, y + sy, z + top), (x + sx, y + sy, z + top + 0.05), 0.0011, rusty(), segs=5))
+    top = 0.193 + 2 * STOREY + 0.06
+    scaffold(b, rnd, (-w / 2 - 0.02, -0.12, 0.02, 0.15, w / 2 + 0.03), (fy - 0.035,), top, (0.10, 0.20, 0.33, 0.45), planks=(0.20, 0.33, 0.45))
+    building_litter(b, rnd, -0.17, 0.05, fy - 0.10)
+    brick_stack(b, rnd, 0.20, fy - 0.09)
+    cement_bags(b, rnd, 0.13, fy - 0.10)
+    o += b.objects()
+    o.append(cyl("mixer", 0.020, 0.030, 0.045, (-0.06, fy - 0.09, 0.045), iron(), segs=20, rot=Matrix.Rotation(math.radians(35), 3, "Y"), outline=False))
+    return R.group(o, scale=R.BUILDING_SCALE * R.HOUSE_SCALE)
+
+
 def shop_front(o, fy, opened):
     """A shop on the road below the flats (spec 037 3.5): a wide shutter bay under a painted signboard; open, the rolled shutter at the top,
     a dim inside with shelves, a counter and baskets of goods; shut, the ribbed shutter down to the floor."""
@@ -1856,6 +2015,8 @@ def install(render, samples, animals, ground):
         "pucca_flats_s": lambda: R.refit(model_pucca(flats=True), R.FACINGS["s"]),
         "pucca_shop_s": lambda: R.refit(model_pucca(shop="open"), R.FACINGS["s"]),
         "pucca_shop_shut_s": lambda: R.refit(model_pucca(shop="shut"), R.FACINGS["s"]),
+        "big_building_s": lambda: R.refit(model_big_building(), R.FACINGS["s"]),
+        "big_building_site_s": lambda: R.refit(model_big_building_site(), R.FACINGS["s"]),
         "pucca_house_building_s": lambda: R.refit(model_pucca_building(), R.FACINGS["s"]),
         "tulsi": model_tulsi, "woodpile": model_woodpile, "chhappar": model_chhappar,
         "granary": model_granary, "cold_store": model_cold_store,
@@ -1874,6 +2035,7 @@ def install(render, samples, animals, ground):
         sprites["compost_pit_%d" % level] = (lambda l=level: (lambda: model_compost_pit(l)))()
     bases = {name: name for name in sprites}
     bases["pucca_flats_s"] = "pucca_house_s"   # the same house let by the floor: the same frame and anchor
+    bases["big_building_s"] = bases["big_building_site_s"] = "pucca_house_s"   # the same anchor; they reach past the frame (US-345)
     bases["pucca_shop_s"] = bases["pucca_shop_shut_s"] = "pucca_house_s"   # a shop below, flats above (spec 037): its frame too
     bases["cattle_shed_front"] = "cattle_shed"   # the same frame and anchor, so it lies exactly over the whole shed
     for name in sprites:

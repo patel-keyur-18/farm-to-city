@@ -379,6 +379,8 @@ namespace Sim.View.Views
                 if (due.Wage > 0) line.Why.Add(new WhyRowVm(s.Get("season.own.wage"), ctx.Fmt.Coins(due.Wage)));
                 if (due.Rent > 0) line.Why.Add(new WhyRowVm(s.Get("season.own.rent"), ctx.Fmt.Coins(due.Rent)));
                 if (due.Insurance > 0) line.Why.Add(new WhyRowVm(s.Get("season.own.insurance"), ctx.Fmt.Coins(due.Insurance)));
+                if (due.Light > 0) line.Why.Add(new WhyRowVm(s.Get("season.own.light"), ctx.Fmt.Coins(due.Light)));
+                if (due.Compliance > 0) line.Why.Add(new WhyRowVm(s.Get("season.own.compliance"), ctx.Fmt.Coins(due.Compliance)));
                 line.Why.Add(new WhyRowVm(s.Get("season.own.canSpend"), ctx.Fmt.Coins(due.CanSpend)));
                 line.Warn = !due.Covered;
                 line.Note = due.Covered ? s.Get("season.own.covered") : s.Get("season.own.short", "amount", ctx.Fmt.Coins(due.Short));

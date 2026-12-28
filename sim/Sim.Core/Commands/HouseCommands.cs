@@ -29,7 +29,23 @@ namespace Sim.Core.Commands
             Layout = pucca ? layout : HouseLayout.OneFamily;
         }
 
-        protected override CommandResult ApplyAt(Simulation sim) { return Run(sim, TileId, Financing, Pucca, Layout, false); }
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            return Layout == HouseLayout.BigBuilding ? CommandResult.Reject(RejectReason.NotOffered) : Run(sim, TileId, Financing, Pucca, Layout, false); // a big building has its own command
+        }
+
+        /// <summary>Whether a build can be paid: a home loan of no more than it costs (the bank counts it at houseLtv, as the dairy loan counts an animal), the rest in cash.</summary>
+        internal static RejectReason Finance(Simulation sim, Financing financing, long cost, out int lender)
+        {
+            lender = -1;
+            if (financing != null)
+            {
+                if (financing.Amount > cost) return RejectReason.InvalidAmount;
+                RejectReason r = CreditRules.Check(sim, financing.LenderId, financing.Amount, financing.TermSeasons, 0, out lender, 0, cost);
+                if (r != RejectReason.None) return r;
+            }
+            return sim.State.Ledger.CanAfford(cost - (financing?.Amount ?? 0)) ? RejectReason.None : RejectReason.InsufficientFunds;
+        }
 
         /// <summary>The build itself; <paramref name="forSale"/> (spec 038 §3.5) makes it a house built to sell: the same cost and the same work, kept for a waiting family at the close.</summary>
         internal static CommandResult Run(Simulation sim, int TileId, Financing Financing, bool Pucca, HouseLayout Layout, bool forSale)
@@ -46,21 +62,12 @@ namespace Sim.Core.Commands
                 if (why != Town.UpgradeWhy.Offered) return CommandResult.Reject(RejectReason.NotOffered);
             }
             bool made = Town.ConstructionRules.On(sim); // from the Township a house takes materials and masons (spec 025 §3.2)
-            string kind = Pucca ? Definitions.UpgradeDef.New : "family_house";
+            string kind = Layout == HouseLayout.BigBuilding ? Definitions.UpgradeDef.Big : Pucca ? Definitions.UpgradeDef.New : "family_house";
             Town.BuildQuote quote = made ? Town.ConstructionRules.Quote(sim, kind, Town.BuildProject.Yours, 1) : null;
             long cost = made ? quote.Total : MarketRules.Indexed(sim, def.Value);
-            int lender = -1;
-            long loan = 0;
-            if (Financing != null)
-            {
-                // The home loan: no more than the house costs; the bank counts it at houseLtv (as the dairy loan counts an animal).
-                if (Financing.Amount > cost) return CommandResult.Reject(RejectReason.InvalidAmount);
-                RejectReason r = CreditRules.Check(sim, Financing.LenderId, Financing.Amount, Financing.TermSeasons, 0, out lender, 0, cost);
-                if (r != RejectReason.None) return CommandResult.Reject(r);
-                loan = Financing.Amount;
-            }
-            if (!sim.State.Ledger.CanAfford(cost - loan)) return CommandResult.Reject(RejectReason.InsufficientFunds);
-            if (Financing != null) CreditSystem.Create(sim, lender, loan, Financing.TermSeasons);
+            RejectReason pay = Finance(sim, Financing, cost, out int lender);
+            if (pay != RejectReason.None) return CommandResult.Reject(pay);
+            if (Financing != null) CreditSystem.Create(sim, lender, Financing.Amount, Financing.TermSeasons);
 
             long t = sim.State.Clock.SimTime;
             CitizensState s = sim.State.Citizens;
@@ -128,6 +135,20 @@ namespace Sim.Core.Commands
         public UpgradeHouse(long at, long buildingId, HouseLayout layout = HouseLayout.Flats) : base(at) { BuildingId = buildingId; Layout = layout; }
 
         protected override CommandResult ApplyAt(Simulation sim) { return Town.UpgradeRules.Order(sim, BuildingId, Layout); }
+    }
+
+    /// <summary>
+    /// Puts one big building of 16 flats on an acre (spec 047 §3.3, ADR 0349) in place of its two houses, its one house, or on it empty: paid in full at the
+    /// start, or partly by a home loan. The families there move out while it goes up.
+    /// </summary>
+    public sealed class PutUpBigBuilding : TimedCommand
+    {
+        public int TileId { get; }
+        public Financing Financing { get; }
+
+        public PutUpBigBuilding(long at, int tileId, Financing financing = null) : base(at) { TileId = tileId; Financing = financing; }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return Town.BigBuildingRules.Order(sim, TileId, Financing); }
     }
 
     /// <summary>A hand's answer to a free family house (spec 014 §3.13): yes brings his family, not now lets strangers come.</summary>

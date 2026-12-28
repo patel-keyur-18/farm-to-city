@@ -11,23 +11,13 @@ namespace Sim.Core.Tests
 {
     public partial class MigrationTests
     {
+        /// <summary>US-344 and US-347 (specs 047 and 048): a Town after its morning's reading, its founder and everyone else with a family name. Frozen.</summary>
         private static string Town42Fixture { get { return Path.Combine(Dir, "schema42-town.ftc"); } }
-
-        /// <summary>US-344 (spec 047): a Town that has had its morning's reading; US-347 (spec 048): its founder with a family name, and everyone else with theirs. Written while schema 42 is current (<c>FTC_UPDATE_SAVES=1</c>).</summary>
-        private static void WriteTown42Fixture()
-        {
-            Simulation sim = Uses.City(800);
-            PeopleKit.Ok(sim, new Commands.NameTown(sim.State.Clock.SimTime, "Ravi", "Kesarpur", "Patel"));
-            sim.AdvanceTo(sim.State.Clock.SimTime + 86400);
-            sim.DrainEvents();
-            File.WriteAllBytes(Town42Fixture, SaveCodec.Write(sim.State, sim.Config, Wall0, 0, 0));
-        }
 
         // Spec 047 AC-10: the day's reading loads as it was, and the town carries on.
         [Test]
         public void Growth42()
         {
-            if (Update) WriteCurrentFixtures();
             SimConfig config = PoliceTests.Start().Config;
             LoadResult r = SaveCodec.Read(File.ReadAllBytes(Town42Fixture), config, MinSchema);
             Assert.That(r.Error, Is.EqualTo(SaveError.None), r.Detail);

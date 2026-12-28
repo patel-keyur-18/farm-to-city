@@ -273,7 +273,7 @@ namespace Sim.View.Tests
             for (int i = 0; i < 400 && !UtilityRules.Built(sim, Recycling); i++) sim.AdvanceTo(sim.State.Clock.SimTime + 6 * Hour);
 
             SheetVm vm = Plot(sim, Collection);
-            Assert.That(vm.Lines.Single(l => l.Label == "Capacity").Value, Does.StartWith("1,000 people"));
+            Assert.That(vm.Lines[0].Label, Is.EqualTo("Room for 1,000 people"), "the yard decides how many the post serves");
             Assert.That(vm.Lines.Single(l => l.Label == "Sorting").Value, Is.EqualTo("What the collector brings in"));
             Assert.That(vm.Lines.Any(l => l.Action?.Id == "commission"), Is.False);
             AssertWhys(sim, vm);

@@ -25,7 +25,7 @@ namespace Sim.View.Tests
             var checkedIds = new List<string>();
             foreach (PlaceDef p in Places(sim))
             {
-                if (p.Kind == "spare_plot" || p.Kind == "police_plot" || p.Kind == "fire_plot" || p.Kind == "treatment_plot" || p.Kind == "sewage_plot" || p.Kind == "embankment_plot" || p.Kind == "banyan" || p.Kind == "dairy") continue; // bare until their era; its own new panel picture; the co-op's milk can
+                if (p.Kind == "spare_plot" || p.Kind == "police_plot" || p.Kind == "fire_plot" || p.Kind == "treatment_plot" || p.Kind == "sewage_plot" || p.Kind == "embankment_plot" || p.Kind == "solar_plot" || p.Kind == "banyan" || p.Kind == "dairy") continue; // bare until their era; its own new panel picture; the co-op's milk can
                 string shown = VillagePictures.Screen(FieldSheets.ForTile(ctx, p.Tile).Icon);
                 Assert.That(shown, Is.EqualTo(VillagePictures.Pieces(p.Id, p.Kind)[0].Sprite), p.Id);
                 Assert.That(Rendered(shown), Is.True, p.Id + " " + shown);
@@ -58,7 +58,7 @@ namespace Sim.View.Tests
             foreach (TileVm t in places)
             {
                 IReadOnlyList<VillagePiece> pieces = VillagePictures.Pieces(t.PlaceId, t.Place);
-                if (t.Place == "spare_plot" || t.Place == "police_plot" || t.Place == "fire_plot" || t.Place == "treatment_plot" || t.Place == "sewage_plot" || t.Place == "embankment_plot") { Assert.That(pieces, Is.Empty, "bare"); continue; }
+                if (t.Place == "spare_plot" || t.Place == "police_plot" || t.Place == "fire_plot" || t.Place == "treatment_plot" || t.Place == "sewage_plot" || t.Place == "embankment_plot" || t.Place == "solar_plot") { Assert.That(pieces, Is.Empty, "bare"); continue; }
                 Assert.That(pieces, Is.Not.Empty, t.PlaceId);
                 Assert.That(pieces.Where(q => !Rendered(q.Sprite)).Select(q => q.Sprite), Is.Empty, t.PlaceId);
             }

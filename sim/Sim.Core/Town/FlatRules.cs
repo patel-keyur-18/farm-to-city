@@ -20,11 +20,14 @@ namespace Sim.Core.Town
         /// <summary>A pucca house let by the flat.</summary>
         public static bool Divided(Building b) { return b.Pucca && b.Layout != HouseLayout.OneFamily; }
 
-        /// <summary>The homes a building holds, and the flat number of the i-th: 1 and 2 on the ground floor, 3 and 4 on the first.</summary>
-        public static int Homes(Building b) { return b.Layout == HouseLayout.Flats ? 4 : b.Layout == HouseLayout.ShopHouse ? 2 : 1; }
-        public static int FlatNumber(Building b, int i) { return b.Layout == HouseLayout.Flats ? i + 1 : b.Layout == HouseLayout.ShopHouse ? i + 3 : 0; }
+        /// <summary>The homes a building holds, and the flat number of the i-th: in a house 1 and 2 on the ground floor, 3 and 4 on the first; in a big building four a floor.</summary>
+        public static int Homes(Building b) { return b.Layout == HouseLayout.Flats ? 4 : b.Layout == HouseLayout.ShopHouse ? 2 : b.Layout == HouseLayout.BigBuilding ? BigBuildingRules.Flats : 1; }
+        public static int FlatNumber(Building b, int i) { return b.Layout == HouseLayout.Flats || b.Layout == HouseLayout.BigBuilding ? i + 1 : b.Layout == HouseLayout.ShopHouse ? i + 3 : 0; }
 
-        public static bool Ground(int flat) { return flat <= 2; }
+        /// <summary>Flats on each floor, and the floor a flat is on (0 the ground; a whole house is on it).</summary>
+        public static int PerFloor(Building b) { return b.Layout == HouseLayout.BigBuilding ? BigBuildingRules.PerFloor : 2; }
+        public static int Floor(Building b, int flat) { return flat <= 0 ? 0 : (flat - 1) / PerFloor(b); }
+        public static bool Ground(Building b, int flat) { return Floor(b, flat) == 0; }
 
         /// <summary>The household whose home a flat is (flat 0: whoever has the house), or null.</summary>
         public static Household In(Simulation sim, Building b, int flat)
@@ -54,7 +57,10 @@ namespace Sim.Core.Town
             return taken;
         }
 
-        private static long Key(long building, int flat) { return building * 16 + flat; }
+        private static long Key(long building, int flat) { return building * 32 + flat; }
+
+        /// <summary>Whether somebody lives or lodges in a flat, from <see cref="AllTaken"/>.</summary>
+        public static bool IsTaken(Building b, int flat, HashSet<long> taken) { return taken.Contains(Key(b.Id, flat)); }
 
         /// <summary>The homes of a house nobody lives in or lodges in, from <see cref="AllTaken"/>.</summary>
         public static int Empty(Building b, HashSet<long> taken)
@@ -96,19 +102,22 @@ namespace Sim.Core.Town
 
         // ---- rent ----
 
-        /// <summary>A flat's market rent on an acre: the base, 8% more upstairs, × the place × prices, to a whole coin.</summary>
-        public static long Rent(Simulation sim, int tileId, int flat)
+        /// <summary>A flat's market rent on an acre by its floor: the base × the floor's share × the place × prices, to a whole coin.</summary>
+        public static long FloorRent(Simulation sim, int tileId, int floor)
         {
             HomesDef d = Def(sim);
             long rent = Market.MarketRules.Indexed(sim, d.FlatBaseRent);
-            if (!Ground(flat)) rent = Money.MulRate(rent, Fixed.One + d.FirstFloorPremium);
+            if (d.FloorRent[floor] != Fixed.One) rent = Money.MulRate(rent, d.FloorRent[floor]);
             return Money.MulRate(rent, LeaseRules.Place(sim, tileId)) / Money.Coin * Money.Coin;
         }
+
+        /// <summary>A flat's market rent in a house of two floors: 1 and 2 on the ground, 3 and 4 on the first.</summary>
+        public static long Rent(Simulation sim, int tileId, int flat) { return FloorRent(sim, tileId, flat <= 2 ? 0 : 1); }
 
         /// <summary>The market rent of one home in a house: a flat's, or the whole house's.</summary>
         public static long HomeRent(Simulation sim, Building b, int flat)
         {
-            return Divided(b) ? Rent(sim, b.TileId, flat) : LeaseRules.MarketRent(sim, b.TileId, b.Pucca);
+            return Divided(b) ? FloorRent(sim, b.TileId, Floor(b, flat)) : LeaseRules.MarketRent(sim, b.TileId, b.Pucca);
         }
 
         // ---- the move out while a home is worked on (§3.3) ----
@@ -178,28 +187,31 @@ namespace Sim.Core.Town
         internal static void MoveBack(Simulation sim, Building b, bool divided)
         {
             if (sim.State.Citizens == null) return;
-            long t = sim.State.Clock.SimTime;
             int i = 0;
             foreach (Household x in sim.State.Citizens.Households)
+                if (x.HomeId == b.Id) ComeBack(sim, x, b, FlatNumber(b, i++), divided && Divided(b));
+        }
+
+        /// <summary>A family takes its flat when the works are done; with <paramref name="fewerRooms"/> its rent drops to the flat's if it was higher.</summary>
+        internal static void ComeBack(Simulation sim, Household x, Building b, int flat, bool fewerRooms)
+        {
+            long t = sim.State.Clock.SimTime;
+            bool away = x.Away;
+            if (away)
             {
-                if (x.HomeId != b.Id) continue;
-                bool away = x.Away;
-                if (away)
-                {
-                    Charge(sim, x);
-                    x.AwayHomeId = -1;
-                    x.AwayFlat = 0;
-                    x.AwaySince = 0;
-                }
-                x.Flat = FlatNumber(b, i++);
-                if (divided && Divided(b))
-                {
-                    long flat = Rent(sim, b.TileId, x.Flat), season = sim.Clock.SecondsPerSeason;
-                    if (x.Rent > flat) x.RentCut += Money.MulRate(x.Rent - flat, Fixed.FromRatio(season - t % season, season));
-                    if (x.LeaseRent > flat) x.LeaseRent = flat;
-                }
-                if (away) sim.Emit(new HouseholdMovedBack(t, x.Id, b.Id));
+                Charge(sim, x);
+                x.AwayHomeId = -1;
+                x.AwayFlat = 0;
+                x.AwaySince = 0;
             }
+            x.Flat = flat;
+            if (fewerRooms)
+            {
+                long rent = HomeRent(sim, b, flat), season = sim.Clock.SecondsPerSeason;
+                if (x.Rent > rent) x.RentCut += Money.MulRate(x.Rent - rent, Fixed.FromRatio(season - t % season, season));
+                if (x.LeaseRent > rent) x.LeaseRent = rent;
+            }
+            if (away) sim.Emit(new HouseholdMovedBack(t, x.Id, b.Id));
         }
 
         // ---- divide and join (§3.3) ----
@@ -213,6 +225,8 @@ namespace Sim.Core.Town
             Building b = sim.State.Land.FindBuilding(buildingId);
             if (b == null || !HouseRules.IsHouse(sim, b)) return RejectReason.UnknownBuilding;
             if (b.Builders) return RejectReason.NotOwned;
+            if (b.Layout == HouseLayout.BigBuilding) return RejectReason.StoreysStay; // it can't be joined, or changed to or from a shop-house (spec 047 §3.3)
+            if (layout == HouseLayout.BigBuilding) return RejectReason.NotOffered; // its own command puts it up
             if (!b.Pucca || b.Layout == layout || UpgradeRules.Underway(sim, b.Id) != null) return RejectReason.NotOffered;
             if (layout == HouseLayout.ShopHouse && !ShopHouseRules.RoadFront(sim, b.TileId)) return RejectReason.NotRoadFront;
             if (b.Layout == HouseLayout.ShopHouse && (b.ShopOffered || ShopHouseRules.IsLet(b) || ShopHouseRules.ShopOf(sim, b) != null)) return RejectReason.ShopThere;

@@ -43,11 +43,14 @@ namespace Sim.Core.Town
     public static class RepairRules
     {
         public const int School = 0, Clinic = 1, Watchman = 2, Hall = 3, Playground = 4, Tower = 5, Drains = 6, Generator = 7, Grid = 8, Collection = 9, Recycling = 10,
-            Treatment = 11, Sewage = 12, Secondary = 13, Police = 14, Fire = 15, Embankment = 16, Count = 17;
+            Treatment = 11, Sewage = 12, Secondary = 13, Police = 14, Fire = 15, Embankment = 16, SolarPark = 17, Count = 18;
+
+        /// <summary>The buildings a save has held since schema 41; those after them are written with what added them.</summary>
+        internal const int FirstCount = 17;
 
         /// <summary>The buildings' names in content and text keys, by index.</summary>
         public static readonly IReadOnlyList<string> Ids = Array.AsReadOnly(new[] { "school", "clinic", "watchman", "hall", "playground", "tower", "drains", "generator", "grid", "collection",
-            "recycling", "treatment", "sewage", "secondary", "police", "fire", "embankment" });
+            "recycling", "treatment", "sewage", "secondary", "police", "fire", "embankment", "solar" });
 
         private static readonly int[] Utilities = { UtilityDef.Tower, UtilityDef.Drains, UtilityDef.Generator, UtilityDef.Grid, UtilityDef.Collection, UtilityDef.Recycling, UtilityDef.Treatment, UtilityDef.Sewage };
 
@@ -64,6 +67,9 @@ namespace Sim.Core.Town
 
         private static int CivicOf(int i) { return i == Watchman ? CivicDef.Watchman : i == Hall ? CivicDef.Hall : CivicDef.Playground; }
 
+        /// <summary>The utility a building here is, or −1.</summary>
+        internal static int UtilityAt(int i) { return IsUtility(i) ? Utilities[i - Tower] : -1; }
+
         private static bool IsUtility(int i) { return i >= Tower && i <= Sewage; }
 
         public static bool Stands(Simulation sim, int i)
@@ -77,6 +83,7 @@ namespace Sim.Core.Town
                 case Police: return StationRules.IsOpen(sim, StationRules.Police);
                 case Fire: return StationRules.IsOpen(sim, StationRules.Fire);
                 case Embankment: return FloodRules.IsOpen(sim);
+                case SolarPark: return SolarRules.IsOpen(sim);
                 default: return CivicRules.Built(sim, CivicOf(i));
             }
         }
@@ -90,8 +97,11 @@ namespace Sim.Core.Town
         /// <summary>One big repair at today's prices: the content's share of what the building costs the town now (the town's share of one built with the district).</summary>
         public static long Price(Simulation sim, int i) { return Money.MulRate(Whole(sim, i), Def(sim).Share); }
 
-        /// <summary>What the building costs the town today.</summary>
-        public static long Whole(Simulation sim, int i)
+        /// <summary>What the building costs the town today, its steps with it.</summary>
+        public static long Whole(Simulation sim, int i) { return EnlargeRules.Grown(sim, i, Unenlarged(sim, i)); } // with its steps (spec 047 §3.5)
+
+        /// <summary>What it cost to build, at today's prices and before any step.</summary>
+        public static long Unenlarged(Simulation sim, int i)
         {
             long whole;
             if (IsUtility(i)) whole = UtilityRules.Cost(sim, Utilities[i - Tower]);
@@ -103,6 +113,7 @@ namespace Sim.Core.Town
                 case Police: whole = TreasuryRules.WorkCost(sim, StationRules.Def(sim, StationRules.Police).Work); break;
                 case Fire: whole = TreasuryRules.WorkCost(sim, StationRules.Def(sim, StationRules.Fire).Work); break;
                 case Embankment: whole = TreasuryRules.WorkCost(sim, FloodRules.Embankment(sim).Work); break;
+                case SolarPark: whole = SolarRules.Share(sim); break;
                 default: whole = CivicRules.Cost(sim, CivicOf(i)); break;
             }
             return whole;
@@ -266,7 +277,7 @@ namespace Sim.Core.Town
             if (i == School) return SchoolRules.State(sim).ReadyAt;
             if (i == Clinic) return ClinicRules.State(sim).ReadyAt;
             string work = IsUtility(i) ? UtilityRules.Def(sim, Utilities[i - Tower]).Work : i == Secondary ? SecondarySchoolRules.Def(sim).Work : i == Police ? StationRules.Def(sim, StationRules.Police).Work
-                : i == Fire ? StationRules.Def(sim, StationRules.Fire).Work : i == Embankment ? FloodRules.Embankment(sim).Work : CivicRules.Def(sim, CivicOf(i)).Work;
+                : i == Fire ? StationRules.Def(sim, StationRules.Fire).Work : i == Embankment ? FloodRules.Embankment(sim).Work : i == SolarPark ? SolarRules.Def(sim).Work : CivicRules.Def(sim, CivicOf(i)).Work;
             foreach (WorkRecord w in TreasuryRules.State(sim).Works) if (w.WorkId == work) return w.At;
             return sim.State.Clock.SimTime;
         }

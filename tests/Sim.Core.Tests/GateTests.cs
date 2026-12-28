@@ -357,7 +357,8 @@ namespace Sim.Core.Tests
             string env = System.Environment.GetEnvironmentVariable("FTC_SEEDS");
             int seeds = env == null ? 4 : int.Parse(env);
             var rows = new (bool Open, long Cash, long Unpaid, int Broken, double Happiness, double Approval, int River, int Foul, int Recovering)[seeds * 2];
-            SimConfig config = LiveTownship(); // loaded once: a load flips a shared test flag, so never from the parallel loop
+            // Since US-345 a town with every service grows to about 1,000 people: the bot enlarges what gets too small (US-346), so both sides play at the live sizes.
+            SimConfig config = LiveTownship(); // loaded once: a load flips a shared test flag
             Runs.Each(seeds * 2, k =>
             {
                 bool stations = k % 2 == 0;

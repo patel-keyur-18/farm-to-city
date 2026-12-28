@@ -1,12 +1,12 @@
 # 047. Growing to a City
 
-- Status: Approved (the owner, 2026-12-27; G1 and G2 closed one per message)
+- Status: Approved (the owner, 2026-12-27; G1 and G2 closed one per message). §3.3 and §3.4 rewritten for one big building an acre (G4 to G8, ADR 0349) and approved 2026-12-28
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Player journey and eras, City building (building upgrades, civic buildings, coverage and capacity), Performance budget
-- Related ADRs: 0341 (the City half: §2 growth, §6 four storeys, §12 enlarging), 0342 (at most about 2,500 people), 0122 and 0128 (builders), 0129 (materials), 0131 and 0235 (pucca, the tax per flat), 0132 (the last speed work), 0145 (pull), 0230 and 0340 (art and memory), 0334 and 0335 (one building for every family), 0337 and 0338 (bills, big repairs)
+- Related ADRs: 0341 (the City half: §2 growth, §6 four storeys, §12 enlarging), 0342 (at most about 2,500 people), 0349 (one big building an acre), 0122 and 0128 (builders), 0129 (materials), 0131 and 0235 (pucca, the tax per flat), 0132 (the last speed work), 0145 (pull), 0230 and 0340 (art and memory), 0334 and 0335 (one building for every family), 0337 and 0338 (bills, big repairs)
 - Depends on specs: 014 (families), 024 (zoning, builders), 025 (materials, utilities), 036 (the Town), 037 (flats), 042 and 043 (plants, stations), 046 (big repairs)
-- Stories: US-343 (every person real, at speed, 5, S53), US-344 (growth, 5, S53), US-345 (two more floors, 8, S54), US-346 (public buildings enlarged, 8, S54)
+- Stories: US-343 (every person real, at speed, 5, S53), US-344 (growth, 5, S53), US-345 (the big building, 8, S54), US-346 (public buildings enlarged, 8, S54)
 
 ## 1. Goal
 
@@ -19,7 +19,7 @@ A Town keeps growing until it is a City of about 2,500 people with most of its f
 **In:**
 - From the Town, families and building materials that follow the town's size (§3.1).
 - One line on the Town page that says what holds growth back now (§3.2).
-- Two more floors on a house of flats: four storeys, 8 flats (§3.3), by you and by the builders (§3.4).
+- The big building: one building of four storeys and 16 flats on an acre (§3.3), by you and by the builders (§3.4).
 - Public buildings enlarged where they stand (§3.5).
 - The simulation fast enough for every person to be real (§3.6).
 
@@ -43,7 +43,7 @@ Money is `long` in 1/100 coin and follows the price index; rates are `Fixed`; ev
 | The town fills up | From `growth.slowFrom` residents the wait is also multiplied by `(limit − slowFrom) ÷ (limit − residents)`, for families that come and for those that find no home; at `growth.limit` none come from outside, and the count of waiting families is cleared: builders build for no one. Births, marriages and a hand's own family go on. Nobody is sent away | 2,000; 2,500 | up to 20,000 |
 | Materials | Each good's limit a day (bricks, cement, timber, steel) is multiplied by `G`. Your kiln's bricks come on top, unchanged | 2,000 · 30 · 30 · 600 kg | |
 | Families waiting | The count of families that found no home is kept up to `floor(zoning.turnedAwayMax × G)`: 16 today, 80 at `G` 5. Without it the builders would never see enough families to use their works | 16 | |
-| Builders' works a close | At most `floor(zoning.worksPerClose × G)` houses raised (kutcha to flats, or two more floors), and only as many as the waiting families fill: one for every 3 (flats) or 4 (floors), rounded up. New plots stay one a close | 2 | 1 to 10 |
+| Builders' works a close | At most `floor(zoning.worksPerClose × G)` works (kutcha to flats, or a big building), and only as many as the waiting families fill: one for every 3 (flats) or 8 (a big building), rounded up. New plots stay one a close | 2 | 1 to 10 |
 | Price | Unchanged: more comes, at the same price | | |
 
 | Residents | `G` | A family about every | Bricks a day | Houses raised a close, at most |
@@ -78,31 +78,43 @@ At 2,500 residents states 1 and 7 say "The town is as big as the valley can feed
 
 Its *Why?* lists all four parts with their numbers today: how often families come (and why), the day's materials and any used up, homes being built, free plots with a road and water, and how many more in the plan lack one.
 
-### 3.3 Two more floors (US-345)
+### 3.3 The big building (US-345)
+
+One building of four storeys and 16 flats on an acre, in place of its two houses (the owner, 2026-12-28, ADR 0349: two tall houses on an acre crowded the map).
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Which houses | A pucca house let as **Four flats**, or a **Shop-house** (it keeps its shop and gains 4 flats: 6 in all). A One family house is divided first (spec 037 §3.3) | |
+| Where | Any acre of yours where a new pucca house may stand (spec 037 §3.4): with two houses, with one, or empty. One big building fills the acre. Not on the labour quarters | |
+| A shop-house | Not offered on an acre with a shop-house: "A shop stands here." It stays two storeys; turned back into flats first (spec 037 §3.3), its acre qualifies | `ShopStands` |
 | From | The Town | |
-| Needs | Land value ≥ `puccaMinLandValue` (1.15); clean water, drains and electricity that reach it and work; not beside industry (spec 036 §3.4) | |
-| Cost | 7,000 bricks, 90 bags of cement, 6 m³ of timber, 500 kg of steel and 70 mason-days: **1,99,200** at year-0 prices. Your kiln, hardware store and construction firm count as for any build | `construction.kinds` `two_floors` |
-| Time | 72 h once the materials are in, by the masons' rule of every build (fewer with your masons or your firm; 108 h with the district's gang when no mason is free) | 72 |
-| The families there | **Stay.** Nobody moves out, no rent is lost, nobody's happiness changes. An empty flat below is still let during the works (unlike today's upgrade, which empties the house) | |
-| New flats | Second 1 and 2, third 1 and 2: each its own family, lease and rent (spec 037 §3.1) | |
-| Rent | `flatBaseRent` × place × prices × the floor: ground 1.00, first 1.08, second 1.00, third 0.95 ("hot under the roof, three flights of stairs") | `floorRent` |
-| Yield | The four new flats bring about 10,720 a season at place 1.00, 5.4% of the cost (the house's first two floors: 4.8%) | |
+| Needs | Land value ≥ `puccaMinLandValue` (1.15); clean water, drains and electricity that reach it and work; not beside industry (spec 036 §3.4); no other work under way on the acre | |
+| Cost | The whole building: 34,800 bricks, 360 bags of cement, 68 m³ of timber, 1,400 kg of steel and 290 mason-days. **Less**, for each pucca house on the acre, the 10,400 bricks, 90 bags, 28 m³, 200 kg and 75 mason-days it was built with, used again. **Plus** 50 mason-days for each house taken down. A kutcha house gives nothing back. Your kiln, hardware store and construction firm count as for any build | `construction.kinds` `big_building`; `bigBuilding.clearMasonDays` 50 |
+| Time | 96 h once the materials are in, by the masons' rule of every build (fewer with your masons or your firm; 144 h with the district's gang when no mason is free) | 96 |
+| The families there | **Move out when the work really starts** (its materials are in) and come back when it is done, by spec 037 §3.3 as for every upgrade: to empty homes of yours, paying the lower of the two rents; else to relatives in the old village, that rent lost for the hours away. Belonging −0.10 that season. They still count as residents | `moveOutBelonging` |
+| The flats | Four a floor: ground 1 to 4, first 1 to 4, second 1 to 4, third 1 to 4, each its own family, lease and rent (spec 037 §3.1). The families who come back take the lowest-numbered flats, elders and babies the ground floor first, on their old lease and never at a higher rent for it. A family that had a whole house to itself pays its flat's rent from then on if that is lower (ADR 0235) | |
+| Rent | `flatBaseRent` × place × prices × the floor: ground 1.00, first 1.08, second 1.00, third 0.95 ("hot under the roof, three flights of stairs"). A two-storey house of flats uses the first two, as today | `floorRent` |
 | Who takes which | Elders and babies take the ground, then the first floor, first; no family is refused over a floor | |
-| House tax | Each new flat is one more bill of 60,000 × land value, as the first four (ADR 0235), within the 15% cap | |
-| Fire and flood | A fire is one fire for the building (spec 027). A flood reaches the ground floor only | |
-| Value and insurance | The cost joins the building's book value; the bank and the insurer count it | |
-| Going back | Floors are never taken off. A four-storey house keeps its layout: it can't be joined into one family's house, or changed to or from a shop-house (`StoreysStay`) | |
-| Lost land | If the acre is seized or sold while the floors are being built, the build stops like any other: what was paid is lost | |
+| House tax | Each flat is one bill of 60,000 × land value, as in a house of flats (ADR 0235), within the 15% cap | |
+| Fire and flood | A fire is one fire for the building (spec 027). A flood reaches the ground floor's four flats only | |
+| Value and insurance | The cost joins the book value of the houses it replaces; the bank and the insurer count it | |
+| Going back | None: a big building stays one (`StoreysStay`) | |
+| Lost land | If the acre is seized or sold while the work is under way, the build stops like any other: what was paid is lost | |
+
+At year-0 prices, place 1.00 and every flat let:
+
+| The acre has | Cost | New flats | More rent a season | Of the cost |
+| --- | --- | --- | --- | --- |
+| two houses of flats | **4,98,400** | 8 | 21,450 | 4.3% |
+| one house of flats | **6,88,200** | 12 | 32,890 | 4.8% |
+| no house | **8,78,000** | 16 | 44,330 | 5.0% |
+
+For comparison, a new acre (about 1,20,000) with two new houses of flats: about 6,00,000 for 8 flats and 22,880 a season, 3.8%, and a field fewer.
 
 ### 3.4 Builders
 
-At each close, while families wait: (1) raise kutcha homes to four flats (+3 homes each), (2) add two floors to their own flats (+4), (3) buy one plot. (1) and (2) share the works of §3.1. Each needs what yours needs, and a family that can bear the rent. Builders' houses draw materials after yours and the town's, as today.
+At each close, while families wait: (1) raise kutcha homes to four flats (+3 homes each), (2) put one big building in place of the two houses of flats on an acre of theirs (+8), (3) buy one plot. (1) and (2) share the works of §3.1. Each needs what yours needs, and a family that can bear the rent; their tenants move out and back by the same rule. Builders' houses draw materials after yours and the town's, as today.
 
-**Room:** two houses an acre with four storeys hold 16 families. With every lane built, 124 acres in the plan touch a road: about 1,980 homes. The largest City needs about 780: 98 acres of two-storey flats, 49 of four storeys, of the map's 330 farm acres. So most fields stay, and builders raise what stands before they take a plot.
+**Room:** a big building holds 16 families on an acre. With every lane built, 124 acres in the plan touch a road: about 1,980 homes. The largest City needs about 780: 98 acres of two-storey flats, 49 of big buildings, of the map's 330 farm acres. So most fields stay, and builders raise what stands before they take a plot.
 
 ### 3.5 Public buildings enlarged (US-346)
 
@@ -118,7 +130,7 @@ At each close, while families wait: (1) raise kutcha homes to four flats (+3 hom
 | Meanwhile | The building goes on serving as many as before | |
 | Upkeep | Grows with the price: upkeep × (price with its steps ÷ price without) | |
 | Big repairs | 10% of the price with its steps (spec 046) | |
-| When it shows | The building's page always shows how full it is ("712 people, room for 600") and the next step. From 90% full it is in the planner's suggestions | 0.90 |
+| When it shows | The building's page always shows how full it is ("712 people, room for 600") and the next step. From 90% full it is counted in a row on the treasury's first page, which opens the page *Too small for the town*, the fullest first (Preview 77) | 0.90 |
 
 Prices to the nearest hundred, at year-0 prices; the game rounds each down to the hundredth of a coin.
 
@@ -150,50 +162,52 @@ To reach 1,500 people a town needs every step 1 except the two plants': about 3,
 | Definition | Field | Type | Default | Bounds | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `town.json` | `growth.from`, `growth.span`, `growth.max`, `growth.slowFrom`, `growth.limit` | int, int, rate, int, int | 350, 350, 5, 2,000, 2,500 | §3.1 | |
-| `treasury.json` `works` | one work for each step | id, building, step | §3.5 | | the price is worked out, not written |
+| works and `construction.kinds` | one work for each step, `<work>_2` and `_3` | made at load from `enlarge` | §3.5 | | neither the price nor the materials are written |
 | `township.json` `zoning` | `worksPerClose`, `turnedAwayMax` | int | 2, 16 | 1 to 10, 1 to 100 | both times `G`; the first replaces `homes.buildersUpgradesPerClose`; `parcelsPerSeason` goes (it never did anything above 1) |
-| `township.json` `construction.kinds` | `two_floors` | kind | §3.3 | | |
+| `township.json` `construction.kinds` | `big_building` | kind | §3.3 | | the whole building; what stands on the acre is taken off |
+| `town.json` `homes` | `bigBuilding.clearMasonDays` | int | 50 | 0 to 200 | for each house taken down |
 | `town.json` `homes` | `floorRent` | 4 rates | 1.00, 1.08, 1.00, 0.95 | 0.5 to 1.5 | replaces `firstFloorPremium` |
 | `town.json` `enlarge` | `share`, `hours`, `suggestAt`, `buildings[].steps` | rate, int, rate, ints | 0.70, 96, 0.90, §3.5 | | |
 
-**State** (save schema 42, with spec 048): a building's storeys (2 or 4) and its flats 5 to 8; each public building's step and the enlargement under way; the residents read at 6:00, from which `G` is worked out. Hashed once used.
+**State:** the residents read at 6:00, from which `G` is worked out (save schema 42, with spec 048); a building's fourth layout (the big building) and its flats 1 to 16, each public building's step and the district's work under way (save schema 43). Hashed once used.
 
 ## 5. Commands and events
 
 | Command | Parameters | Rejected when | Effect |
 | --- | --- | --- | --- |
-| `AddFloors` | building, financing | not yours; not flats or a shop-house; already four storeys; works under way; the acre listed or leased; before the Town; land value, water, drains, power or industry (each its own reason); not enough money | the build starts |
-| `CommissionWorks` (as today) | a step's work id, and its gift, loan, bond, lots or tender | today's reasons, and: the building not built; the step before it not done; one under way | the build starts |
+| `PutUpBigBuilding` | tile, financing | not yours; no house may stand there; a shop-house stands there (`ShopStands`); already a big building; works under way; a house there held for sale; the acre listed or leased; before the Town; land value, water, drains, power or industry (each its own reason); not enough money | the build starts |
+| `CommissionWorks` (as today) | a step's work id, and its gift, loan, bond, lots or tender | today's reasons, and: the building not built (`BuildFirst`); the step before it not done (`StepBefore`); one under way (`BeingEnlarged`) | the build starts |
 
 | Event | Emitted when | Shown |
 | --- | --- | --- |
-| `FloorsAdded` | the build is done | a message, the away card; the Chronicle for the town's first |
+| `BigBuildingDone` | the build is done | a message, the away card; the Chronicle for the town's first |
 | `BuildingEnlarged` | the step is done | a message, the away card |
 
 ## 6. Decision card
 
 | Decision | Immediate cost | Delayed effect | Side effects | Reversibility |
 | --- | --- | --- | --- | --- |
-| Add two floors | about 2 lakh, 72 h | 4 more rents, 4 more families | more people for the clinic and the hall; the acre stays an acre | none |
+| Put up a big building | 5 to 8.8 lakh, 96 h; the rent of families with relatives | 8 to 16 more rents and families | the families there move out and are a little less happy that season; more people for the clinic and the hall; no field used | none |
 | Build on a new acre | 2,40,000 a house | 4 rents | a field fewer | none |
 | Enlarge a public building | the town's money or yours | happiness and approval stop falling as the town outgrows it | upkeep and repairs grow | none |
 | Wait | nothing | the building is crowded: each family gets less of it | approval falls slowly | enlarge at any time |
 
 ## 7. UI
 
-Preview 72 (the four-storey house on the map, at both zooms, beside a two-storey one), Preview 73 (the pages below). Both before any UI code.
+Preview 72 (on the map: one big building, the owner's pick, against two tall houses), Preview 73 (the Town page's line, done) and Preview 76 (the acre's page and the build card). Each before any UI code.
 
 ```
-Town page                                      A house of flats
-  People        1,012                            Four flats, 4 families      rent 11,440
-  14 families are waiting. 9 homes are           [ Add two floors · 1,99,200 ]
-  being built; the next cement comes at 6:00.
-                               [ See ]           4 more flats, about 10,720 a season.
-                                                 The families here stay. 72 hours.
-The community hall
-  People        712, room for 600: crowded
-  Next size     1,500 people · 84,000 coins
-  [ Enlarge ]
+Town page                                      A house acre (two houses of flats)
+  People        1,012                            House 1   4 families            rent 11,440
+  14 families are waiting. 9 homes are           House 2   4 families            rent 11,440
+  being built; the next cement comes at 6:00.    One big building in their place: 16 flats
+                               [ See ]           [ Put up · 4,98,400 ]
+
+The community hall                             The card, before you pay
+  People        712, room for 600: crowded       8 more flats, about 21,450 a season more.
+  Next size     1,500 people · 84,000 coins      The 8 families move out for 96 hours: 3 to your
+  [ Enlarge ]                                    empty homes, 5 to relatives. You lose about
+                                                 14,300 of rent. They come back when it is done.
 ```
 
 *Why?*: the growth line's four parts; each floor's rent; what crowding takes away; the step's price.
@@ -205,31 +219,31 @@ The community hall
 | AC-1 | `G` follows §3.1 at 350, 500, 1,000, 1,750 and 2,500 residents, families slow from 2,000 and stop at 2,500 (and come again when the town shrinks), is 1 before the Town and is read once a day | `GrowthTests.Factor`, `GrowthTests.FromTheTown_OnceADay`, `GrowthTests.FillsUp` |
 | AC-2 | Families come, and materials arrive, `G` times as fast; pull still counts; earlier eras are unchanged to the coin | `GrowthTests.FamiliesAndMaterials`, the golden replays |
 | AC-3 | The growth line shows the first true state of §3.2, for each of the seven, with its button and *Why?* | `GrowthLineTests` (`HomesEmpty`, `Building_AndWhatItWaitsFor`, `NoPlot_SeasonEnd_TooFew`, `Housed_AndNearlyFull`, `Why`) |
-| AC-4 | Two floors: price, time, 4 more flats with their rents and bills; the families there never move or lose anything; refused for each reason of §5 | `FloorTests.Add`, `FloorTests.Refused` |
-| AC-5 | A shop-house gains 4 flats and keeps its shop | `FloorTests.ShopHouse` |
-| AC-6 | Builders raise, add floors, then buy, within the works a close; the waiting count grows with `G` so that 10 works can be reached at 1,750 people | `FloorTests.BuildersOrder` |
-| AC-7 | Each step of §3.5 changes the places, price, upkeep and repair as said; the building serves throughout | `EnlargeTests.Steps` |
-| AC-8 | A step is refused as §5 says; a gift, a loan, a bond, a tender and the regional grant work as for any work; a rival takes a step of an overfull building | `EnlargeTests.Refused`, `EnlargeTests.PaidAsAWork`, `EnlargeTests.Rival` |
-| AC-14 | A four-storey house: eight tax bills, one fire, a flood on the ground floor only, no change of layout; a seizure during the works ends them | `FloorTests.TaxFireFlood`, `FloorTests.Seized` |
-| AC-15 | An empty flat is let during the works; an open offer to a hand holds only its own house | `FloorTests.LetsMeanwhile`, `GrowthTests.OfferHoldsOne` |
+| AC-4 | The big building: its three prices (two houses, one, none; a kutcha house gives nothing back), its time, 16 flats with their rents by floor and bills; refused for each reason of §5 | `BigBuildingTests.Prices`, `BigBuildingTests.SixteenFlats`, `BigBuildingTests.Refused` |
+| AC-5 | Refused on an acre with a shop-house, with its reason; offered once it is flats again | `BigBuildingTests.ShopHouse` |
+| AC-6 | Builders raise, put up big buildings, then buy, within the works a close; the waiting count grows with `G` so that 10 works can be reached at 1,750 people | `BigBuildingTests.BuildersOrder`; the ten works in `GrowthTests` |
+| AC-7 | Each step of §3.5 changes the places, price, upkeep and repair as said; the building serves throughout | `EnlargeTests.Steps`, `EnlargeTests.EveryBuildingServesMore`, `EnlargeTests.Prices`, `EnlargeTests.BudgetFollows`, `EnlargeTests.DistrictBuilds`; the screens in `EnlargeViewTests` |
+| AC-8 | A step is refused as §5 says; a gift, a loan, a tender and the regional grant work as for any work (every step is under the 3,00,000 a bond needs); a rival takes a step of an overfull building | `EnlargeTests.Refused`, `EnlargeTests.PaidAsAWork`, `EnlargeTests.Rival` |
+| AC-14 | A big building: sixteen tax bills, one fire, a flood on the four ground-floor flats only, no change of layout, no second building on its acre; a seizure during the works ends them | `BigBuildingTests.TaxFireFlood`, `BigBuildingTests.Seized` |
+| AC-15 | The families there move out when the materials are in, to your empty homes first, else to relatives with the rent lost by the hour, still count as residents, and come back on their old lease at no higher rent; an open offer to a hand holds only its own house | `BigBuildingTests.MoveOutAndBack`, `GrowthTests.OfferHoldsOne` |
 | AC-9 | A 5,000-person town advances 72 h in under 2 s in the speed guard, and the results equal the old code's | `SpeedTests.FiveThousand`, the golden replays |
-| AC-10 | Schema 41 saves load: two storeys, step 0, no reading until 6:00; round trip | `MigrationTests.Growth42`, `MigrationTests.Schema41_ReadsAtSix` |
+| AC-10 | Schema 41 saves load: step 0, no reading until 6:00; round trip | `MigrationTests.Growth42`, `MigrationTests.Schema41_ReadsAtSix` |
 | AC-11 | Every number has a *Why?*; the books add up | `WhyTests.EveryNumberHasWhy`, `BooksAddUpTests` |
-| AC-12 | A tall house is tapped where it is drawn and doesn't hide a tap on the house behind; every new page fits at 80, 100 and 125% | `MapTapTests.TallHouse`, `SheetLayoutCheck` |
+| AC-12 | A tall house is tapped where it is drawn and doesn't hide a tap on the house behind; every new page fits at 80, 100 and 125% | `MapTapTests.TallPictureOpensBuilding`, `SheetLayoutCheck` |
 
-**Checked by hand as well** (no automated test can): every new screen in the Editor by scripted touch; §3.6's budgets on the phone at 2,500 people, at the device build of Sprint 54.
+**Checked by hand as well** (no automated test can): every new screen in the Editor by scripted touch; §3.6's budgets on the phone at 2,500 people, at Phase 4B's device build, Sprint 58 (ADR 0353).
 
 ## 9. Balancing hooks
 
-`balance.yml` at 200 seeds on the branch (rules and numbers change). A new `CityBot`: the Town bot that goes on developing (tower, lanes, plan, floors, enlargements).
+`balance.yml` at 200 seeds on the branch (rules and numbers change). A new `CityBot`: the Town bot that goes on developing (tower, lanes, plan, big buildings, enlargements).
 
 | Metric | Expected effect | Tolerance |
 | --- | --- | --- |
-| 1,500 residents, `CityBot` (`CityGateTests.CityGrowth`) | median about day 400 | 370 to 430 |
+| 1,500 residents, `CityBot` (`CityGateTests.CityGrowth`) | median about day 400 (388 on 4 seeds with big buildings) | 370 to 430 |
 | The Township and the Town | unchanged (about 125 and 260) | today's bands |
 | A town whose mayor builds no water works and no lane after the Town | grows to about 460 people, then stops with families waiting: every plot with a road and water has a house, and the growth line says so (measured; the first draft guessed 500) | 420 to 600 |
-| Floors as an investment | no better than the best shop, better than the savings deposit | no money loop |
-| Farmland | houses on about 30% of the farm acres at the largest, `CityBot` (measured 26 to 31% on 200 seeds) | at most 33% |
+| The big building as an investment | no better than the best shop, better than the savings deposit | no money loop |
+| Farmland | houses on about 17% of the farm acres at the largest, `CityBot` with drains (4 seeds: 16 to 17%, about 45 acres of big buildings; 200 seeds at the sprint's end); about 30% where a town has no drains, so no big building may go up | median under 22%, at most 33% |
 | Happiness | does not fall under 60 at 1,500 people when every step 1 is built | |
 
 ## 10. Questions closed with the owner
@@ -239,11 +253,15 @@ The community hall
 | G1 | What do the upper floors cost and earn? | **Closed (the owner, 2026-12-27): A.** About 2 lakh for 4 flats, the top floor 5% cheaper to rent (§3.3) |
 | G2 | How do public buildings grow: small steps or one big one? | **Closed (the owner, 2026-12-27): A.** In steps, paid as the town grows (§3.5): up to three as decided, at most two since the City is at most 2,500 (ADR 0342) |
 | G3 | How big does the City grow? | **Closed (the owner, 2026-12-27):** about 2,500 people, so that most fields stay (ADR 0342) |
+| G4 | Two tall houses on an acre, or one big building? | **Closed (the owner, 2026-12-28): one big building** of 16 flats (the owner's idea; Preview 72). It replaces G1's two more floors on each house |
+| G5 | What happens to the families during the work? | **Closed (the owner, 2026-12-28): A.** They move out and come back, as in every upgrade |
+| G6 | What does it cost? | **Closed (the owner, 2026-12-28): B.** About 5 lakh from two houses: the two more floors' price and about 1 lakh to take the houses down |
+| G7 | On which acres? | **Closed (the owner, 2026-12-28): B.** Any acre where a house may stand: about 5, 6.9 or 8.8 lakh by what stands there |
+| G8 | An acre with a shop-house? | **Closed (the owner, 2026-12-28): A.** It stays two storeys |
 
-After the independent review (2026-12-27) these were made exact without changing a decision: the count of waiting families, the arrival hours, an offer to a hand, enlarging as a work of the treasury, and a four-storey house's layout.
+After the independent review (2026-12-27) these were made exact without changing a decision: the count of waiting families, the arrival hours, an offer to a hand, and enlarging as a work of the treasury.
 
 ## 11. Cut first
 
 1. Step 2 of the playground and the recycling yard.
-2. Two floors on a shop-house.
-3. The growth line's See buttons.
+2. The growth line's See buttons.

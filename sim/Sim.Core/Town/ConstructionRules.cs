@@ -162,10 +162,11 @@ namespace Sim.Core.Town
         // ---- the quote ----
 
         /// <summary>The price and time of starting <paramref name="kindId"/> now. Builders pay nothing to anyone's ledger and build in the gang's hours.</summary>
-        public static BuildQuote Quote(Simulation sim, string kindId, int owner, int units, bool firm = true)
+        public static BuildQuote Quote(Simulation sim, string kindId, int owner, int units, bool firm = true) { return Quote(sim, Def(sim).Kind(kindId), owner, units, firm); }
+
+        internal static BuildQuote Quote(Simulation sim, BuildKindDef k, int owner, int units, bool firm = true)
         {
             ConstructionDef d = Def(sim);
-            BuildKindDef k = d.Kind(kindId);
             var q = new BuildQuote { FirmWhy = Sim.Core.Business.FirmWhy.NoFirm, Kind = k, Units = units, Bricks = k.Bricks * units, Cement = k.Cement * units, Timber = k.Timber * units, Steel = k.Steel * units, MasonDays = k.MasonDays * units };
             if (owner == BuildProject.Yours && sim.State.Businesses != null)
             {
@@ -283,7 +284,7 @@ namespace Sim.Core.Town
 
         public static long Need(Simulation sim, BuildProject p, int good)
         {
-            BuildKindDef k = Def(sim).Kind(p.Kind);
+            BuildKindDef k = p.Kind == UpgradeDef.Big ? BigBuildingRules.Kind(sim, p.Reused, p.Cleared) : Def(sim).Kind(p.Kind);
             return (good == 0 ? k.Bricks : good == 1 ? k.Cement : good == 2 ? k.Timber : k.Steel) * p.Units;
         }
 
@@ -308,13 +309,13 @@ namespace Sim.Core.Town
 
         // ---- starting and drawing ----
 
-        internal static BuildProject Start(Simulation sim, string kindId, int owner, int tile, int units, int parcel, BuildQuote q, long paid, long house, HouseLayout layout = HouseLayout.OneFamily)
+        internal static BuildProject Start(Simulation sim, string kindId, int owner, int tile, int units, int parcel, BuildQuote q, long paid, long house, HouseLayout layout = HouseLayout.OneFamily, int reused = 0, int cleared = 0)
         {
             TownshipState s = sim.State.Township;
             var p = new BuildProject
             {
                 Id = ++s.NextProjectId, Kind = kindId, Owner = owner, Tile = tile, Parcel = parcel, Units = units, House = house, Paid = paid, MasonPay = q.Gang || q.Firm ? 0 : q.MasonPay, ByFirm = q.Firm,
-                Masons = new List<long>(q.Masons), Hours = q.Hours, Layout = layout,
+                Masons = new List<long>(q.Masons), Hours = q.Hours, Layout = layout, Reused = reused, Cleared = cleared,
             };
             s.Projects.Add(p);
             if (q.Firm && !q.Served) Sim.Core.Business.FirmRules.Serve(sim, p, q);
@@ -405,7 +406,8 @@ namespace Sim.Core.Town
                 Construction c = sim.State.Citizens.Constructions.Find(x => x.Id == p.House);
                 if (c != null) { c.ReadyAt = p.ReadyAt; c.JobId = p.JobId; }
             }
-            if (p.Upgrade) FlatRules.MoveOut(sim, p.House); // the family leaves when the work really starts (spec 037 §3.3, ADR 0235)
+            if (p.Kind == UpgradeDef.Big) foreach (Building b in BigBuildingRules.Standing(sim, p.Tile)) FlatRules.MoveOut(sim, b.Id); // every family of the acre (spec 047 §3.3)
+            else if (p.Upgrade) FlatRules.MoveOut(sim, p.House); // the family leaves when the work really starts (spec 037 §3.3, ADR 0235)
         }
 
         /// <summary>The hourly pass: the trader's stock fills again at its hour and the builds that wait draw from it.</summary>
@@ -486,14 +488,17 @@ namespace Sim.Core.Town
                     var b = new Building { Id = land.NextBuildingId++, Def = sim.Config.Game.Population.House, TileId = c.TileId, Cost = c.Cost, Pucca = c.Pucca, Layout = c.Layout, ForSale = p.ForSale };
                     land.Buildings.Add(b);
                     cs.Constructions.Remove(c);
-                    sim.Emit(new FamilyHouseBuilt(t, b.Id, c.TileId));
+                    if (b.Layout == HouseLayout.BigBuilding) sim.Emit(new BigBuildingDone(t, b.Id, c.TileId, b.Owner)); // spec 047 §3.3
+                    else sim.Emit(new FamilyHouseBuilt(t, b.Id, c.TileId));
                 }
             }
             else if (p.Owner == BuildProject.Town && p.Road > 0) Sim.Core.Town.RoadWayRules.OnBuilt(sim, p); // one of the six roads is paved (spec 039)
             else if (p.Owner == BuildProject.Town)
             {
                 string work = Def(sim).Kind(p.Kind).Work;
-                if (UtilityRules.OfWork(sim, work) >= 0) UtilityRules.OnBuilt(sim, work);
+                int enlarged = EnlargeRules.OfWork(sim, work, out _);
+                if (enlarged >= 0) EnlargeRules.OnBuilt(sim, enlarged);
+                else if (UtilityRules.OfWork(sim, work) >= 0) UtilityRules.OnBuilt(sim, work);
                 else CivicRules.OnCommissioned(sim, work, p.Paid);
             }
             else ZoningRules.FinishHomes(sim, p);

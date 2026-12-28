@@ -48,7 +48,7 @@ namespace Sim.View.Tests
             SheetVm plan = BusinessPlanSheet.Build(ctx, Type(sim), false);
             Assert.That(plan.Title, Is.EqualTo("A hotel: the plan"));
             Assert.That(plan.Lines.Single(l => l.Label == "Room nights").Note, Is.EqualTo("304 nights at " + ctx.Fmt.Coins(Sim.Core.Business.HotelRules.Rate(sim, sim.Config.Game.Businesses.Types[Type(sim)].Hotel, 1)) + ": 42 in 100 rooms full"));
-            Assert.That(plan.Lines.Select(l => l.Label), Does.Contain("Linen, water and power").And.Contain("The hotelier's wage").And.Contain("Crew of 4").And.Not.Contain("Grinding fees"));
+            Assert.That(plan.Lines.Select(l => l.Label), Does.Contain("Linen and water").And.Contain("The hotelier's wage").And.Contain("Crew of 4").And.Not.Contain("Grinding fees"));
             Assert.That(plan.Lines.Single(l => l.Label == "Profit").Note, Does.StartWith("A new hotel starts"));
         }
 

@@ -76,6 +76,15 @@ namespace Sim.Core.Town
             s.BudgetNeeds[line.Department] += amount;
         }
 
+        /// <summary>A line that has joined its budget costs more from now (a building enlarged, spec 047 §3.5): the budget and its known needs take the growth.</summary>
+        internal static void Grow(Simulation sim, LineDef line, long more)
+        {
+            TreasuryState s = State(sim);
+            if (!IsOpen(sim) || !s.Seen(line.Id)) return; // not in the budget yet: it joins whole at the close
+            s.Budget[line.Department] += more;
+            s.BudgetNeeds[line.Department] += more;
+        }
+
         // ---- the budget (spec 021 §3.6) ----
 
         /// <summary>The most a department's budget may be: <c>budgetMaxOfNeeds</c> of its needs now (spec 021 §3.6).</summary>
@@ -188,7 +197,7 @@ namespace Sim.Core.Town
                 case Definitions.LineAmount.RoadRenewal: return RoadWayRules.RenewalCost(sim, RoadWayRules.WayOf(sim, line));
                 default: baseAmount = line.Amount; break;
             }
-            long amount = MarketRules.Indexed(sim, baseAmount);
+            long amount = EnlargeRules.OnLine(sim, line, MarketRules.Indexed(sim, baseAmount));
             // spec 022 §3.5: the minimum wage binds the town's own clerk too
             return line.Source == Definitions.LineAmount.ClerkWage ? PolicyRules.WageFloor(sim, amount, sim.Config.Game.People.Hand.MarketWage) : amount;
         }
@@ -203,6 +212,7 @@ namespace Sim.Core.Town
                 case LineRequires.Police: return StationRules.IsOpen(sim, StationRules.Police);
                 case LineRequires.Fire: return StationRules.IsOpen(sim, StationRules.Fire);
                 case LineRequires.Embankment: return FloodRules.IsOpen(sim);
+                case LineRequires.SolarPark: return SolarRules.IsOpen(sim);
                 case LineRequires.Clinic: return ClinicStaffed(sim);
                 case LineRequires.ClinicOpen: return ClinicRules.IsOpen(sim);
                 case LineRequires.Road: return RoadRules.IsBuilt(sim);
@@ -301,11 +311,13 @@ namespace Sim.Core.Town
         {
             int lane = LaneRules.OfWork(sim, workId);
             if (lane >= 0) return LaneRules.CanCommission(sim, lane);
+            if (EnlargeRules.OfWork(sim, workId, out _) >= 0) return EnlargeRules.CanCommission(sim, workId);
             if (UtilityRules.OfWork(sim, workId) >= 0) return UtilityRules.CanCommission(sim, workId);
             if (HighwayRules.IsWork(sim, workId)) return HighwayRules.CanCommission(sim);
             if (SecondarySchoolRules.IsWork(sim, workId)) return SecondarySchoolRules.CanCommission(sim);
             if (StationRules.OfWork(sim, workId) >= 0) return StationRules.CanCommission(sim, StationRules.OfWork(sim, workId));
             if (FloodRules.On(sim) && workId == FloodRules.Embankment(sim).Work) return FloodRules.CanCommission(sim);
+            if (SolarRules.IsWork(sim, workId)) return SolarRules.CanCommission(sim);
             return CivicRules.CanCommission(sim, workId) != Commands.RejectReason.None ? Commands.RejectReason.PlotTaken : Commands.RejectReason.None;
         }
 
@@ -328,7 +340,7 @@ namespace Sim.Core.Town
             int lane = LaneRules.OfWork(sim, workId);
             Commands.RejectReason structural = CanCommission(sim, workId);
             if (structural != Commands.RejectReason.None) return structural;
-            int utility = UtilityRules.OfWork(sim, workId);
+            int utility = UtilityRules.OfWork(sim, workId), enlarging = EnlargeRules.OfWork(sim, workId, out _);
             BuildKindDef made = lane < 0 && ConstructionRules.On(sim) ? ConstructionRules.Def(sim).KindOfWork(workId) : null; // from the Township a civic building takes materials and masons (spec 025 §3.2)
             BuildQuote quote = made == null ? null : ConstructionRules.Quote(sim, made.Id, BuildProject.Town, 1);
             TenderResult tendered = null;
@@ -380,12 +392,14 @@ namespace Sim.Core.Town
             ConflictRules.Add(sim, conflict, workId);
             if (tendered != null) TenderRules.Announce(sim, workId, tendered);
             if (lane >= 0) LaneRules.OnCommissioned(sim, lane);
-            else if (quote != null) ConstructionRules.Start(sim, made.Id, BuildProject.Town, utility >= 0 ? UtilityRules.Def(sim, utility).Tile : CivicRules.Def(sim, CivicRules.OfWork(sim, workId)).Tile, 1, -1, quote, cost, 0);
+            else if (quote != null) ConstructionRules.Start(sim, made.Id, BuildProject.Town, enlarging >= 0 ? EnlargeRules.Tile(sim, enlarging) : utility >= 0 ? UtilityRules.Def(sim, utility).Tile : CivicRules.Def(sim, CivicRules.OfWork(sim, workId)).Tile, 1, -1, quote, cost, 0);
+            else if (enlarging >= 0) EnlargeRules.OnCommissioned(sim, enlarging);
             else if (utility >= 0) UtilityRules.OnBuilt(sim, workId);
             else if (HighwayRules.IsWork(sim, workId)) HighwayRules.OnCommissioned(sim, cost);
             else if (SecondarySchoolRules.IsWork(sim, workId)) SecondarySchoolRules.OnCommissioned(sim, cost, false);
             else if (StationRules.OfWork(sim, workId) >= 0) StationRules.OnCommissioned(sim, StationRules.OfWork(sim, workId), cost);
             else if (FloodRules.On(sim) && workId == FloodRules.Embankment(sim).Work) FloodRules.OnCommissioned(sim, cost);
+            else if (SolarRules.IsWork(sim, workId)) SolarRules.OnCommissioned(sim, cost);
             else CivicRules.OnCommissioned(sim, workId, cost);
             return Commands.RejectReason.None;
         }
@@ -470,12 +484,16 @@ namespace Sim.Core.Town
             public long Rents { get; internal set; }
             public long Waste { get; internal set; }
 
+            /// <summary>The solar park's spare power (spec 049 §3.4), and your businesses' evening light (§3.10).</summary>
+            public long Solar { get; internal set; }
+            public long Light { get; internal set; }
+
             /// <summary>The families' electricity and water bills (spec 045).</summary>
             public BillRules.Bills Bills { get; internal set; }
             public long House { get { return HouseYou + HouseVillage; } }
             public long Business { get { return BusinessYou + BusinessShops; } }
             public long Market { get { return MarketYou + MarketShops; } }
-            public long Total { get { return Untied + Tied + Held - AdvanceTaken + House + Business + Market + Highway + Rents + Waste + Bills.Total; } }
+            public long Total { get { return Untied + Tied + Held - AdvanceTaken + House + Business + Market + Highway + Rents + Waste + Solar + Light + Bills.Total; } }
         }
 
         /// <summary>
@@ -506,6 +524,8 @@ namespace Sim.Core.Town
             r.MarketShops = feeShops;
             r.Highway = HighwayRules.IsBuilt(sim) ? HighwayRules.Fee(sim) : 0;
             r.Waste = UtilityRules.SortedWaste(sim);
+            r.Solar = SolarRules.On(sim) ? SolarRules.SpareAhead(sim) : 0;
+            r.Light = Business.LightRules.Expected(sim);
             r.Bills = BillRules.Expected(sim);
             return r;
         }
@@ -584,6 +604,7 @@ namespace Sim.Core.Town
             sim.Emit(new GrantPaid(now, untied, tied, withheld));
             HighwayRules.AtClose(sim, closing); // the junction's terminal fees (spec 040 §3.5)
             UtilityRules.AtClose(sim, closing); // sorted waste (spec 042 §3.5)
+            SolarRules.AtClose(sim, closing); // the solar park's spare power (spec 049 §3.4)
             if (TownDebtRules.On(sim)) TownDebtRules.RepayAdvance(sim, closing, untied + tied);
 
             // 2. Depreciation of the works.
@@ -761,7 +782,7 @@ namespace Sim.Core.Town
 
         public void OnPass(Simulation sim, ItemClass pass)
         {
-            if (pass == ItemClass.Hourly) { GrowthRules.Hourly(sim); TreasuryRules.Hourly(sim); RepairRules.Hourly(sim); ConstructionRules.Hourly(sim); ElectionRules.Hourly(sim); PetitionRules.Hourly(sim); ConflictRules.Hourly(sim); TownGateRules.Hourly(sim); }
+            if (pass == ItemClass.Hourly) { GrowthRules.Hourly(sim); TreasuryRules.Hourly(sim); RepairRules.Hourly(sim); EnlargeRules.Hourly(sim); ConstructionRules.Hourly(sim); ElectionRules.Hourly(sim); PetitionRules.Hourly(sim); ConflictRules.Hourly(sim); TownGateRules.Hourly(sim); }
             if (pass != ItemClass.Seasonal) return;
             TreasuryRules.Close(sim);
             ClinicRules.Close(sim); // spec 023 §3.10: after the treasury's close, the doctor's leaving and return

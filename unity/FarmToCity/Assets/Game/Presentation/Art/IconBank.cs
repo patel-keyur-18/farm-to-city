@@ -42,6 +42,7 @@ namespace Game.Presentation.Art
             if (goodId == "well" || goodId == "bed_empty") return SpriteBank.Rendered(goodId) ?? Basket; // the yard's rows (US-327)
             if (goodId == "hut" || goodId.StartsWith("home_", System.StringComparison.Ordinal)) return SpriteBank.Rendered(goodId) ?? Basket; // your home and its steps (US-290)
             if (goodId == "hand_hut" || goodId == "hand_hut_building" || goodId == "granary" || goodId == "cold_store" || goodId == "silage_pit" || goodId == "chaff_cutter" || goodId == "solar_panel" || goodId == "highway_gantry") return SpriteBank.Rendered(goodId) ?? Basket; // granary: your godown in town (ADR 0087)
+            if (goodId == "big_building") return SpriteBank.Rendered("big_building_s") ?? Basket; // the acre's big building (US-345)
             if (goodId == "truck") return SpriteBank.Rendered("truck_front") ?? Cart; // the truck company's rows (spec 039)
             if (goodId == "bus") return SpriteBank.Rendered("bus_front") ?? Cart; // the bus company's rows
             if (goodId == "road") return SpriteBank.Rendered("ground_road_3") ?? Basket; // the haulage route's row

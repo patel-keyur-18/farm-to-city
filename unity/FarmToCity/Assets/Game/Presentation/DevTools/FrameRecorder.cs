@@ -21,8 +21,14 @@ namespace Game.Presentation.DevTools
         private float _start;
         private Action<string> _done;
 
+        /// <summary>Measures from 3 seconds on and calls <paramref name="done"/> with the report. Only while playing: made in edit mode, the recorder would stay in the open scene and run at every start of play.</summary>
         public static void Measure(Action<string> done)
         {
+            if (!Application.isPlaying)
+            {
+                Debug.LogWarning("Frame time is measured only while the game plays.");
+                return;
+            }
             var go = new GameObject("FrameRecorder");
             FrameRecorder r = go.AddComponent<FrameRecorder>();
             r._done = done;
@@ -34,6 +40,12 @@ namespace Game.Presentation.DevTools
 
         private void Update()
         {
+            if (_done == null) // whoever asked is gone: a recompile during play drops the callback
+            {
+                Remaining = 0;
+                Destroy(gameObject);
+                return;
+            }
             float now = Time.realtimeSinceStartup;
             Remaining = _start + Span - now;
             FrameTimingManager.CaptureFrameTimings();

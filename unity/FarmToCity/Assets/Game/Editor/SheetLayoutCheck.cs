@@ -60,6 +60,7 @@ namespace Game.Editor
                     + "/" + string.Join(",", sim.State.Land.Buildings.FindAll(b => b.TileId == t.Id).ConvertAll(b => b.Def + ":" + b.Pucca + b.Layout)); // houses by kind and layout (US-303)
                 if (sorts.Add(sort)) Queue.Enqueue(new SheetRequest("Tile", t.Id));
             }
+            foreach (var p in sim.Config.Game.Map.Places) if (p.Kind.EndsWith("_plot", System.StringComparison.Ordinal)) Queue.Enqueue(new SheetRequest("Tile", p.Tile)); // every public building's page (US-346)
             _running = true;
             _at = EditorApplication.timeSinceStartup + 0.5;
             EditorApplication.update += Step;

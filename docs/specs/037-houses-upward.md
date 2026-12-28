@@ -45,7 +45,7 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed` unless marked fi
 | The building | A pucca house is a **two-storey building**: a ground floor, a first floor and a shared terrace. Its build is ADR 0131's (the upgrade from kutcha 1,80,000, 48 h; new, §3.4) | |
 | Layouts | Chosen when it is built or upgraded: **Four flats** (the default; 2 a floor), **One family** (the whole house, as today), **Shop-house** (§3.5: a shop below, 2 flats above; offered from US-324, ADR 0232) | `layouts` |
 | A flat | Each flat holds one household (up to 6 people, as a family house) with **its own lease**, rent, renewal card and *Why?* (spec 014 §3.14 unchanged, applied per flat). Flats are numbered ground 1, ground 2, first 1, first 2. Nobody new moves into a home under works | |
-| Flat rent | `flatBaseRent` × the place (land value's place, ADR 0121) × prices; the first floor × (1 + `firstFloorPremium`) | 2,750; 0.08 |
+| Flat rent | `flatBaseRent` × the place (land value's place, ADR 0121) × prices; the first floor × 1.08 (`floorRent` since spec 047 §3.3, ADR 0350) | 2,750; 1.08 |
 | One family | The whole house at `puccaRent` × place × prices (ADR 0131); its household has 1 point more happiness | 7,000 |
 | The terrace | Shared by the building's households (washing, summer nights, festival evenings): each gains `terraceBelonging` on its needs (spec 014 §3.4) and it is drawn | +0.05 |
 | Counting | Each flat's household is one of your households for the gates (spec 018, 023), a home for population (spec 036 §3.8) and *Jobs in town*'s labour force (spec 036 §3.7); the owner pays the house tax (spec 022: tenants pay none). A pucca house is assessed on **2,40,000** whatever its layout (ADR 0235): four flats are four bills of 60,000 × land value, one family one bill on 2,40,000 × land value, each within the 15% cap of its own rent | |
@@ -134,7 +134,7 @@ At each close: the builders (upgrades, then buying) run where they run today, in
 | Definition | Field | Type | Default | Bounds | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `town.json` `homes` | `flatBaseRent` | long | 2,750 | 2,000–4,000 | §3.1 |
-| | `firstFloorPremium` | Fixed | 0.08 | 0–0.20 | §3.1 |
+| | `floorRent` | 4 rates | 1.00, 1.08, 1.00, 0.95 | 0.5–1.5 | §3.1; in place of `firstFloorPremium` since spec 047 (ADR 0350) |
 | | `terraceBelonging` | Fixed | 0.05 | 0–0.10 | §3.1 |
 | | `moveOutBelonging` | Fixed | 0.10 | 0–0.25 | §3.3 |
 | | `puccaNew` (hours) | int | 72 | | §3.4; materials = kutcha + upgrade |

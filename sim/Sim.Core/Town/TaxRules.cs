@@ -130,7 +130,7 @@ namespace Sim.Core.Town
         private static long PuccaTax(Simulation sim, Building b, Fixed rate, HomesDef homes)
         {
             int n = FlatRules.Homes(b), bills = Bills(b);
-            long value = Money.MulRate(MarketRules.Indexed(sim, homes.PuccaValue / bills), LandValueRules.Of(sim, b.TileId));
+            long value = Money.MulRate(MarketRules.Indexed(sim, homes.PuccaValue / (b.Layout == HouseLayout.BigBuilding ? 4 : bills)), LandValueRules.Of(sim, b.TileId));
             long baseRent = MarketRules.Indexed(sim, FlatRules.Divided(b) ? homes.FlatBaseRent : sim.Config.Game.Township.Upgrade.PuccaRent), sum = 0;
             for (int i = 0; i < n; i++)
             {

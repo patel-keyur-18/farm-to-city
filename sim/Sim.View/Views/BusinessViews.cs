@@ -282,6 +282,7 @@ namespace Sim.View.Views
             if (!t.IsKiln && !t.IsTuition && !t.IsFirm && !t.Headless && !t.IsDairyFarm && !t.IsClinic && !t.IsHotel) vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.wheat", t), "kg", t.TakesMilk ? ctx.Fmt.Litres(BusinessRules.DefaultOwnPerDay(sim, t)) : ctx.Fmt.Kg(t.OwnPerDay)),
                 "−" + ctx.Fmt.Coins(p.Wheat), "planWheat", id));
             if (!t.IsFirm && !t.IsHardware && !t.IsDairyFarm && !t.IsClinic && (!t.IsShop || p.Power > 0)) vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.power", t)), "−" + ctx.Fmt.Coins(p.Power), "planPower", id));
+            if (p.Light > 0) vm.Lines.Add(new LineVm(s.Get("plan.light"), "−" + ctx.Fmt.Coins(p.Light), "planLight", id)); // spec 049 §3.10
             if (!t.IsShop || p.Repairs > 0) vm.Lines.Add(new LineVm(s.Get("plan.repairs"), "−" + ctx.Fmt.Coins(p.Repairs), "planRepairs", id)); // a handcart needs none
             vm.Lines.Add(new LineVm(s.Get("plan.depreciation"), "−" + ctx.Fmt.Coins(p.Depreciation), "planDepreciation", id));
             if (!self && !t.Headless) vm.Lines.Add(new LineVm(s.Get("plan.wage", "role", s.Get("business.role." + t.Worker)), "−" + ctx.Fmt.Coins(t.Crew != null ? BusinessRules.Wage(sim, t) : p.Wage), "planWage", id));
@@ -676,6 +677,7 @@ namespace Sim.View.Views
             var hours = new LineVm(s.Get("business.hours"), BusinessWords.Hours(ctx, open, close), "businessHours", id);
             hours.Action = ActionVm.Checked(ctx, "hours", s.Get("business.change"), BusinessWords.Hours(ctx, nextHours[0], nextHours[1]), ActionKind.Secondary,
                 at => new SetBusiness(at, id, nextHours[0], nextHours[1], fee, ownNow, market));
+            hours.Note = SolarSheet.LightNote(ctx, b); // a night shift's light (spec 049 §3.10)
             vm.Lines.Add(hours);
             if (t.IsKiln) { AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its hours and its cash: the rest is the hand's rate
             if (t.ByRecipe)

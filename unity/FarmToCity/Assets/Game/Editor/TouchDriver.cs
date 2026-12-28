@@ -30,6 +30,15 @@ namespace Game.Editor
             if (Mouse.current != null) InputSystem.RemoveDevice(Mouse.current);
             _touch = Touchscreen.current ?? InputSystem.AddDevice<Touchscreen>();
             InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            // The checks run while Unity stays behind the owner's other windows: devices are not dropped without focus, and UI Toolkit takes
+            // touches unfocused, as it does for a phone connected with Unity Remote.
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            System.Reflection.MemberInfo[] remote = typeof(VisualElement).Assembly.GetType("UnityEngine.UIElements.DefaultEventSystem")?.GetMember("IsEditorRemoteConnected",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+            System.Func<bool> yes = () => true;
+            if (remote == null || remote.Length == 0) Debug.LogWarning("TouchDriver: this Unity has no IsEditorRemoteConnected; touches need the Editor in front.");
+            else if (remote[0] is System.Reflection.FieldInfo field) field.SetValue(null, yes);
+            else ((System.Reflection.PropertyInfo)remote[0]).SetValue(null, yes);
             InputSystem.onBeforeUpdate -= Pump;
             InputSystem.onBeforeUpdate += Pump;
             return "touch ready, mouse " + (Mouse.current == null ? "removed" : "present");

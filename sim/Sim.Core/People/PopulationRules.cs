@@ -215,7 +215,7 @@ namespace Sim.Core.People
             {
                 if (!HouseRules.IsHouse(sim, b)) continue;
                 int flat = Town.FlatRules.FreeFlat(sim, b, taken: taken);
-                if (flat < 0 || ground && !Town.FlatRules.Ground(flat)) continue;
+                if (flat < 0 || ground && !Town.FlatRules.Ground(b, flat)) continue;
                 if (!b.Builders) return b;
                 if (builders == null) builders = b;
             }

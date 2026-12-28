@@ -226,6 +226,11 @@ namespace Sim.View.Views
         /// <summary>A pucca house let by the floor (US-303): its own picture.</summary>
         public bool Flats { get; internal set; }
 
+        /// <summary>The acre's one big building (US-345); and while one goes up, its site on the acre's first house and nothing on the second.</summary>
+        public bool Big { get; internal set; }
+        public bool BigSite { get; internal set; }
+        public bool Hidden { get; internal set; }
+
         /// <summary>A shop-house: its own picture, the shutter up while its shop trades (your shop's hours, or a let shop's 8:00 to 20:00).</summary>
         public ShopShutter Shop { get; internal set; }
 
@@ -256,6 +261,9 @@ namespace Sim.View.Views
 
         /// <summary>0 at the start, 1 when done.</summary>
         public float Progress { get; internal set; }
+
+        /// <summary>A big building going up on an empty acre (US-345): its own site, in the acre's middle.</summary>
+        public bool Big { get; internal set; }
     }
 
     public enum PersonKind
@@ -415,6 +423,16 @@ namespace Sim.View.Views
         public float ParkY { get; internal set; }
     }
 
+    /// <summary>One public building on the map at its size: its picture, and the works beside it while the next step is built (scaffolding only where there is a wall).</summary>
+    public readonly struct EnlargedVm
+    {
+        public readonly int Tile;
+        public readonly string Picture;
+        public readonly bool Works, Walled;
+
+        public EnlargedVm(int tile, string picture, bool works, bool walled) { Tile = tile; Picture = picture; Works = works; Walled = walled; }
+    }
+
     public sealed class MapVm
     {
         public int Width { get; internal set; }
@@ -484,6 +502,13 @@ namespace Sim.View.Views
         /// <summary>The clinic's and the doctor's quarters' plots (spec 023 §3.1, from the Village), or −1; their stage: 0 the empty plot, 1 being built, 2 standing.</summary>
         public int ClinicTile { get; internal set; } = -1;
         public int ClinicStage { get; internal set; }
+
+        /// <summary>The solar park's acres, west to east (from the Town), and its stage: the plot's sign, the works, the park (spec 049 §3.4).</summary>
+        public IReadOnlyList<int> SolarTiles { get; internal set; }
+        public int SolarStage { get; internal set; }
+
+        /// <summary>The standing public buildings that can be enlarged (spec 047 §3.5): the picture of each at its size, and whether the next step is being built.</summary>
+        public List<EnlargedVm> Enlarged { get; } = new List<EnlargedVm>();
         public int QuartersTile { get; internal set; } = -1;
         public int QuartersStage { get; internal set; }
 
@@ -770,7 +795,20 @@ namespace Sim.View.Views
             if (yards > 0) { map.HomeX /= yards; map.HomeY /= yards; }
 
             foreach (Building b in land.Buildings)
-                if (b.TileId >= 0 && !Sim.Core.Town.ClinicRules.IsQuarters(sim, b)) map.Buildings.Add(new BuildingVm { Id = b.Id, DefId = defs.Buildings[b.Def].Id, TileId = b.TileId, Pucca = b.Pucca, Flats = Sim.Core.Town.FlatRules.Divided(b), Shop = Shutter(sim, b), Upgrading = Sim.Core.Town.UpgradeRules.Underway(sim, b.Id) != null, ForSale = b.ForSale }); // the godown is in the mandi town (ADR 0087)
+                if (b.TileId >= 0 && !Sim.Core.Town.ClinicRules.IsQuarters(sim, b)) map.Buildings.Add(new BuildingVm { Id = b.Id, DefId = defs.Buildings[b.Def].Id, TileId = b.TileId, Pucca = b.Pucca, Flats = Sim.Core.Town.FlatRules.Divided(b), Big = b.Layout == HouseLayout.BigBuilding, Shop = Shutter(sim, b), Upgrading = Sim.Core.Town.UpgradeRules.Underway(sim, b.Id) != null, ForSale = b.ForSale }); // the godown is in the mandi town (ADR 0087)
+            if (sim.State.Township != null)
+                foreach (Sim.Core.Town.BuildProject rising in sim.State.Township.Projects)
+                {
+                    if (rising.Kind != UpgradeDef.Big || !rising.Upgrade || !rising.Working) continue; // the houses stand till the work starts
+                    bool first = true;
+                    foreach (BuildingVm b in map.Buildings)
+                    {
+                        if (b.TileId != rising.Tile || b.DefId != PopulationDefs.HouseId) continue;
+                        b.BigSite = first;
+                        b.Hidden = !first;
+                        first = false;
+                    }
+                }
             int fireDef = Sim.Core.Town.EventRules.Def(sim)?.IndexOf(Sim.Core.Definitions.EventsDef.Fire) ?? -1;
             foreach (Sim.Core.Town.EventEffect fx in Sim.Core.Town.EventRules.State(sim)?.Effects ?? new List<Sim.Core.Town.EventEffect>())
                 if (fx.Def != fireDef) continue; // a breakdown and a flood shut a place too, but nothing burns
@@ -1128,7 +1166,7 @@ namespace Sim.View.Views
                 float progress = c.ReadyAt == 0 ? 0f : 1f - (c.ReadyAt - ctx.Now) / (float)total; // 0: still waiting for its materials (spec 025 §3.2)
                 Sim.Core.Town.BuildProject made = Sim.Core.Town.ConstructionRules.On(sim) ? BuildingSheet.Of(sim, c) : null;
                 if (made != null && made.Working) progress = 1f - (made.ReadyAt - ctx.Now) / (float)System.Math.Max(1, made.ReadyAt - made.StartedAt);
-                map.HouseSites.Add(new ConstructionVm { Id = c.Id, TileId = c.TileId, Progress = progress < 0 ? 0 : progress > 1 ? 1 : progress });
+                map.HouseSites.Add(new ConstructionVm { Id = c.Id, TileId = c.TileId, Progress = progress < 0 ? 0 : progress > 1 ? 1 : progress, Big = c.Layout == HouseLayout.BigBuilding });
                 map.Tiles[c.TileId].Houses++;
             }
             if (Sim.Core.Town.ConstructionRules.On(sim)) // a civic building being made shows its site on its plot
@@ -1147,6 +1185,7 @@ namespace Sim.View.Views
                 if (!fest && !MapIndoors.FamilyOut(d, map.Weather, map.HourStamp, x.Id)) continue; // in: the rain, the hour (spec 034 §3.4)
                 Building home = HomeNow(sim, x);
                 if (home == null) continue; // with relatives in the old village while their home is worked on (US-303)
+                if (!fest && home.Layout == HouseLayout.BigBuilding && !Sim.Core.Town.FlatRules.Ground(home, x.Away ? x.AwayFlat : x.Flat)) continue; // of 16 families the ground floor's four are seen in the courtyard (US-345)
                 Sim.Core.People.Citizen grown = null, child = null;
                 foreach (long id in x.Members)
                 {
@@ -1164,6 +1203,7 @@ namespace Sim.View.Views
                     {
                         var vm = new PersonVm { Key = "citizen:" + c.Id, Kind = PersonKind.Citizen, Female = c.Female, TileId = home.TileId, HomeTile = home.TileId,
                             HomeHut = home.Id, Look = Look(sim, c) };
+                        if (home.Layout == HouseLayout.BigBuilding) vm.Spot = System.Math.Max(0, (x.Away ? x.AwayFlat : x.Flat) - 1) % 4;
                         if (!fest && c == grown && MapIndoors.Errand(d, map.Weather, map.HourStamp, x.Id)) Errand(ctx, map, vm, home.TileId);
                         map.People.Add(vm);
                     }
@@ -1333,6 +1373,11 @@ namespace Sim.View.Views
             {
                 Sim.Core.Town.DistrictBuildStatus em = Sim.Core.Town.FloodRules.State(sim).Status;
                 map.EmbankmentTile = Sim.Core.Town.FloodRules.Embankment(sim).Tile;
+                if (Sim.Core.Town.SolarRules.On(sim))
+                {
+                    map.SolarTiles = Sim.Core.Town.SolarRules.Def(sim).Tiles;
+                    map.SolarStage = (int)Sim.Core.Town.SolarRules.State(sim).Status;
+                }
                 map.EmbankmentStage = em == Sim.Core.Town.DistrictBuildStatus.Open ? 2 : em == Sim.Core.Town.DistrictBuildStatus.Building ? 1 : 0;
                 foreach (Sim.Core.Land.Tile bank in sim.State.Land.Tiles) if (bank.Terrain == Sim.Core.Definitions.Terrain.Bank) map.Banks.Add(bank.Id);
                 if (Sim.Core.Town.EventRules.PlantsFloodedUntil(sim) > 0) // water stands on the plain while a flood has the plants stopped
@@ -1417,6 +1462,10 @@ namespace Sim.View.Views
                     map.StationTile[i] = Sim.Core.Town.StationRules.Def(sim, i).Tile;
                     map.StationStage[i] = st2 == Sim.Core.Town.DistrictBuildStatus.Open ? 2 : st2 == Sim.Core.Town.DistrictBuildStatus.Building ? 1 : 0;
                 }
+            if (Sim.Core.Town.EnlargeRules.Def(sim) != null)
+                foreach (Sim.Core.Definitions.EnlargeBuildingDef d in Sim.Core.Town.EnlargeRules.Def(sim).Buildings)
+                    if (Sim.Core.Town.RepairRules.Stands(sim, d.Building))
+                        map.Enlarged.Add(new EnlargedVm(Sim.Core.Town.EnlargeRules.Tile(sim, d.Building), EnlargeSheet.Picture(sim, d.Building), Sim.Core.Town.EnlargeRules.Underway(sim, d.Building), EnlargeSheet.Walled(d.Building)));
             if (!Sim.Core.Town.CivicRules.On(sim)) return;
             for (int i = 0; i < Sim.Core.Definitions.CivicDef.Count; i++)
             {

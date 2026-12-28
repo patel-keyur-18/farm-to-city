@@ -28,7 +28,11 @@ namespace Sim.Core.Town
         public long House { get; internal set; }
 
         /// <summary>Works on a standing home (made pucca, divided or joined): <see cref="House"/> is its building and its family moves out.</summary>
-        public bool Upgrade { get { return Kind == Sim.Core.Definitions.UpgradeDef.Kind || Kind == Sim.Core.Definitions.UpgradeDef.Divide; } }
+        public bool Upgrade { get { return Kind == Sim.Core.Definitions.UpgradeDef.Kind || Kind == Sim.Core.Definitions.UpgradeDef.Divide || Cleared > 0; } }
+
+        /// <summary>For a big building (spec 047 §3.3): the houses taken down for it, and how many of them were pucca, their materials used again.</summary>
+        public int Cleared { get; internal set; }
+        public int Reused { get; internal set; }
 
         /// <summary>How the home will be let when the works are done (spec 037 §3.3).</summary>
         public Sim.Core.Land.HouseLayout Layout { get; internal set; }
@@ -99,6 +103,7 @@ namespace Sim.Core.Town
             if (h.Hashing ? ByFirm || ForSale : !(h is SaveWriter w32 && w32.Schema < 32)) { h.WriteBool(ByFirm); h.WriteBool(ForSale); } // schema 32
             if (h.Hashing ? Road != 0 : !(h is SaveWriter w33 && w33.Schema < RoadsState.Schema)) h.WriteInt(Road); // schema 33
             if (h.Hashing ? Steel != 0 : !(h is SaveWriter w38 && w38.Schema < Business.HardwareState.Schema)) h.WriteLong(Steel); // schema 38
+            if (h.Hashing ? Cleared != 0 : !(h is SaveWriter w43 && w43.Schema < SaveCodec.BigBuildingSchema)) { h.WriteInt(Cleared); h.WriteInt(Reused); } // schema 43
         }
 
         internal static BuildProject ReadFrom(SaveReader r)
@@ -112,6 +117,7 @@ namespace Sim.Core.Town
             if (r.Schema >= 32) { p.ByFirm = r.ReadBool(); p.ForSale = r.ReadBool(); }
             if (r.Schema >= RoadsState.Schema) p.Road = r.ReadInt();
             if (r.Schema >= Business.HardwareState.Schema) p.Steel = r.ReadLong();
+            if (r.Schema >= SaveCodec.BigBuildingSchema) { p.Cleared = r.ReadInt(); p.Reused = r.ReadInt(); }
             return p;
         }
     }

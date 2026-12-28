@@ -34,7 +34,7 @@ namespace Sim.View.Views
         {
             var k = new Dictionary<Type, ConfirmKind>();
             void Add(ConfirmKind kind, params Type[] types) { foreach (Type t in types) k[t] = kind; }
-            Add(ConfirmKind.Tap, typeof(SponsorStudent), typeof(MoveShop), typeof(PayPlanShare), typeof(FileMotion), typeof(BuyTownBond), typeof(BuildToSell), typeof(EnlargeBusiness), typeof(BuyParcel), typeof(BuildFamilyHouse), typeof(UpgradeHouse), typeof(SetHouseLayout), typeof(UpgradeHome), typeof(BuildHandHut), typeof(BuildSchool), typeof(BuildShed), typeof(FoundBusiness),
+            Add(ConfirmKind.Tap, typeof(SponsorStudent), typeof(MoveShop), typeof(PayPlanShare), typeof(FileMotion), typeof(BuyTownBond), typeof(BuildToSell), typeof(EnlargeBusiness), typeof(BuyParcel), typeof(BuildFamilyHouse), typeof(UpgradeHouse), typeof(PutUpBigBuilding), typeof(SetHouseLayout), typeof(UpgradeHome), typeof(BuildHandHut), typeof(BuildSchool), typeof(BuildShed), typeof(FoundBusiness),
                 typeof(BuyMachine), typeof(LeaseMachine), typeof(HireMachine), typeof(InstallPump), typeof(DrillBorewell), typeof(BuildChannel), typeof(LayDrip),
                 typeof(BuildSilagePit), typeof(BuyChaffCutter), typeof(FitSolarPanel), typeof(BuyGodown), typeof(RentWarehouse), typeof(RentColdStore), typeof(PlantOrchard), typeof(PlantTree), typeof(BuyAnimal), typeof(TakeLoan), typeof(RestructureLoan),
                 typeof(OfferContract), typeof(OfferTownsperson), typeof(HireManager), typeof(HireGeneralManager), typeof(RenewContract), typeof(SendOnCourse), typeof(StartAdultClass), typeof(SetSavingsCover), typeof(GiveToTreasury), typeof(GiftSecondarySchool), typeof(ListParcel), typeof(CancelSale), typeof(SetMarketing), typeof(ZoneParcel), typeof(WidenTownPlan), typeof(BuyEstatePlot), typeof(LeaseEstatePlot), typeof(LeaseOutLand), typeof(EndLease), typeof(CommissionWorks), typeof(AnswerEvent), typeof(AcceptContract), typeof(PetitionRoad), typeof(PaveRoad), typeof(RepairRoad), typeof(RepairBuilding), typeof(BuildClinic), typeof(BuildDoctorQuarters), typeof(EnactPolicy), typeof(AnswerPetition), typeof(ScheduleFestival), typeof(BuyBackShare), typeof(SetNightShift), typeof(SetBenefit), typeof(PutRevision));
@@ -92,6 +92,9 @@ namespace Sim.View.Views
 
         /// <summary>The note is good news in green, not a warning (the budget card's "nothing breaks").</summary>
         public bool Reassure { get; internal set; }
+
+        /// <summary>Its rows sit closer, so every price shows with the largest text (Preview 76).</summary>
+        public bool Tight { get; internal set; }
 
         /// <summary>The big safe button ("Not now", "Keep my land").</summary>
         public string SafeLabel { get; internal set; }
@@ -154,6 +157,7 @@ namespace Sim.View.Views
             else if (c is GiveToTreasury gift) Gift(ctx, vm, gift, after);
             else if (c is BuildFamilyHouse house && house.Financing == null && Sim.Core.Town.ConstructionRules.On(sim)) BuildingSheet.CardRows(ctx, vm, HouseQuote(sim, house), "build.cardNowYours", "build.cardAfterYours", sim.State.Ledger.Cash, after.State.Ledger.Cash);
             else if (c is UpgradeHouse upgrade) UpgradeSheet.Card(ctx, vm, sim, after, upgrade);
+            else if (c is PutUpBigBuilding tall && tall.Financing == null) BigBuildingSheet.Card(ctx, vm, sim, after, tall); // spec 047 §3.3, Preview 76
             else if (c is SetHouseLayout convert) FlatViews.ConvertCard(ctx, vm, after, convert);
             else if (c is MoveShop move) ShopMoveSheet.Card(ctx, vm, sim, after, move);
             else if (c is UpgradeHome && Sim.Core.Farm.HomeRules.Next(sim) is HomeStepDef haveli && haveli.IsProject) // the haveli: materials and masons like any build
@@ -216,7 +220,7 @@ namespace Sim.View.Views
             if (c is AcceptContract ac) vm.Warning = ContractWarning(ctx, sim, ac);
             if (c is PaveRoad || c is RepairRoad) LaneSheet.Guard(ctx, vm, after); // the budget guard: can the town still pay its bills
             if (c is CommissionWorks cb && cb.Borrow != 0) vm.Warning = DebtSheet.Warning(ctx, cb.Lots > 0);
-            else if (c is CommissionWorks cw) { if (Sim.Core.Town.HighwayRules.IsWork(sim, cw.WorkId)) vm.Warning = HighwaySheet.Warning(ctx); else if (Sim.Core.Town.LaneRules.OfWork(sim, cw.WorkId) >= 0) LaneSheet.Guard(ctx, vm, after); else if (Sim.Core.Town.UtilityRules.OfWork(sim, cw.WorkId) >= 0) UtilitySheet.Guard(ctx, vm, after, cw.WorkId); else if (Sim.Core.Town.SecondarySchoolRules.IsWork(sim, cw.WorkId)) SecondarySheet.Guard(ctx, vm); else if (EmbankmentSheet.IsWork(sim, cw.WorkId)) EmbankmentSheet.Guard(ctx, vm); else if (Sim.Core.Town.StationRules.OfWork(sim, cw.WorkId) >= 0) StationSheet.Guard(ctx, vm, Sim.Core.Town.StationRules.OfWork(sim, cw.WorkId)); else { CivicSheet.Guard(ctx, vm, cw.WorkId); if (Sim.Core.Town.ConstructionRules.On(sim) && Sim.Core.Town.ConstructionRules.Def(sim).KindOfWork(cw.WorkId) != null) vm.Warning = BuildingSheet.Timing(ctx, after, false) + " " + vm.Warning; } }
+            else if (c is CommissionWorks cw) { if (Sim.Core.Town.EnlargeRules.OfWork(sim, cw.WorkId, out _) is int eg && eg >= 0) EnlargeSheet.Guard(ctx, vm, cw, eg); else if (Sim.Core.Town.HighwayRules.IsWork(sim, cw.WorkId)) vm.Warning = HighwaySheet.Warning(ctx); else if (Sim.Core.Town.LaneRules.OfWork(sim, cw.WorkId) >= 0) LaneSheet.Guard(ctx, vm, after); else if (Sim.Core.Town.UtilityRules.OfWork(sim, cw.WorkId) >= 0) UtilitySheet.Guard(ctx, vm, after, cw.WorkId); else if (Sim.Core.Town.SecondarySchoolRules.IsWork(sim, cw.WorkId)) SecondarySheet.Guard(ctx, vm); else if (EmbankmentSheet.IsWork(sim, cw.WorkId)) EmbankmentSheet.Guard(ctx, vm); else if (Sim.Core.Town.SolarRules.IsWork(sim, cw.WorkId)) SolarSheet.Guard(ctx, vm); else if (Sim.Core.Town.StationRules.OfWork(sim, cw.WorkId) >= 0) StationSheet.Guard(ctx, vm, Sim.Core.Town.StationRules.OfWork(sim, cw.WorkId)); else { CivicSheet.Guard(ctx, vm, cw.WorkId); if (Sim.Core.Town.ConstructionRules.On(sim) && Sim.Core.Town.ConstructionRules.Def(sim).KindOfWork(cw.WorkId) != null) vm.Warning = BuildingSheet.Timing(ctx, after, false) + " " + vm.Warning; } }
             if (c is FoundBusiness kiln && kiln.Pitch < 0 && sim.Config.Game.Businesses.IndexOfType(kiln.TypeId) >= 0 && KilnSheet.Source(sim, sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(kiln.TypeId)]) != null)
             {
                 BusinessTypeDef emitter = sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(kiln.TypeId)];
@@ -241,6 +245,7 @@ namespace Sim.View.Views
                 vm.Warning += " " + s.Get("confirm.NarrowTownPlan.zoned"); // taking it out turns it back into farmland
             if (c is UpgradeHome && Sim.Core.Farm.HomeRules.Next(sim) is HomeStepDef big && big.IsProject && Sim.Core.Town.ConstructionRules.Def(sim).Kind(big.Project).Direct) // Preview 52
                 vm.Warning = BuildingSheet.Timing(ctx, after, true) + HomeView.EarnsNothing(ctx, "home.earnsNothingCard", -vm.CashChange);
+            if (c is PutUpBigBuilding pb) vm.Warning = BigBuildingSheet.Warning(ctx, sim, after, pb);
             if (c is SetHouseLayout sl) vm.Warning = FlatViews.ConvertWarning(ctx, sl);
             if (c is UpgradeHouse uh) vm.Warning = UpgradeSheet.Warning(ctx, sim, after, uh); // US-152: when it is ready and what the rent does
             string verb = s.Get(c is EnlargeBusiness bt && (Sim.Core.Business.TruckRules.Of(sim)?.Id == bt.BusinessId || Sim.Core.Business.BusRules.Of(sim)?.Id == bt.BusinessId) ? "truck.buyIt" : "confirm." + name + ".verb");
@@ -263,6 +268,7 @@ namespace Sim.View.Views
             if (c is SetHouseLayout cv) vm.GoLabel = s.Get(cv.Layout == Sim.Core.Land.HouseLayout.ShopHouse ? "convert.shopGo" : cv.Layout == Sim.Core.Land.HouseLayout.Flats ? "convert.divideGo" : "convert.joinGo", "amount", ctx.Fmt.Coins(-cash));
             if (c is LeaseEstatePlot) vm.GoLabel = s.Get("confirm.ZoneParcel.go", "amount", ctx.Fmt.Coins(-cash));
             if (c is CommissionWorks bw && Sim.Core.Town.ConstructionRules.On(sim) && Sim.Core.Town.ConstructionRules.Def(sim).KindOfWork(bw.WorkId) != null) vm.GoLabel = s.Get("lane.cardGo", "amount", ctx.Fmt.Coins(sim.State.Treasury.Cash - after.State.Treasury.Cash));
+            if (c is CommissionWorks ew && Sim.Core.Town.EnlargeRules.OfWork(sim, ew.WorkId, out _) >= 0) vm.GoLabel = EnlargeSheet.Go(ctx, ew);
             if (c is CommissionWorks uw && Sim.Core.Town.UtilityRules.OfWork(sim, uw.WorkId) >= 0)
             {
                 long paid = sim.State.Treasury.Cash - after.State.Treasury.Cash + uw.Gift;
@@ -569,11 +575,14 @@ namespace Sim.View.Views
             if (works.Borrow != 0) { DebtSheet.Card(ctx, vm, sim, after, works); return; } // spec 040: the borrow card
             int lane = Sim.Core.Town.LaneRules.OfWork(sim, works.WorkId);
             if (lane >= 0) { LaneSheet.Card(ctx, vm, after, lane); return; }
+            int enlarging = Sim.Core.Town.EnlargeRules.OfWork(sim, works.WorkId, out _);
+            if (enlarging >= 0) { EnlargeSheet.Card(ctx, vm, sim, after, works, enlarging); return; } // spec 047 §3.5
             int utility = Sim.Core.Town.UtilityRules.OfWork(sim, works.WorkId);
             if (utility >= 0) { UtilitySheet.Card(ctx, vm, sim, after, works, utility); return; } // spec 025 §3.1
             if (Sim.Core.Town.HighwayRules.IsWork(sim, works.WorkId)) { HighwaySheet.Card(ctx, vm, sim, after, works); return; } // spec 040 §3.5
             if (Sim.Core.Town.SecondarySchoolRules.IsWork(sim, works.WorkId)) { SecondarySheet.Card(ctx, vm, sim, after); return; } // spec 036 §3.6
             if (EmbankmentSheet.IsWork(sim, works.WorkId)) { EmbankmentSheet.Card(ctx, vm, sim, after); return; } // spec 043 §3.3
+            if (Sim.Core.Town.SolarRules.IsWork(sim, works.WorkId)) { SolarSheet.Card(ctx, vm, sim, after); return; } // spec 049 §3.4
             if (Sim.Core.Town.StationRules.OfWork(sim, works.WorkId) >= 0) { StationSheet.Card(ctx, vm, sim, after, Sim.Core.Town.StationRules.OfWork(sim, works.WorkId)); return; } // spec 043 §3.1
             int civic = Sim.Core.Town.CivicRules.OfWork(sim, works.WorkId);
             Sim.Core.Definitions.BuildKindDef made = civic >= 0 && Sim.Core.Town.ConstructionRules.On(sim) ? Sim.Core.Town.ConstructionRules.Def(sim).KindOfWork(works.WorkId) : null;

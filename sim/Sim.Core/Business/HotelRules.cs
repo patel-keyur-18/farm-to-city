@@ -49,7 +49,7 @@ namespace Sim.Core.Business
 
         public static long NightsPerDay(Simulation sim, Business b) { return Nights(sim, Def(sim, b), Rooms(sim, b), Preset(b), b.Stars); }
 
-        private static bool Working(Simulation sim, Business b) { return BusinessRules.Staffed(sim, b) && CrewRules.Paid(sim, b) && !EventRules.Shut(sim, b); }
+        internal static bool Working(Simulation sim, Business b) { return BusinessRules.Staffed(sim, b) && CrewRules.Paid(sim, b) && !EventRules.Shut(sim, b); }
 
         /// <summary>Checkout: last night's rooms are paid and their linen, water and power bought; then the stars move, on the rate those rooms paid.</summary>
         internal static void Day(Simulation sim, Business b, bool open)

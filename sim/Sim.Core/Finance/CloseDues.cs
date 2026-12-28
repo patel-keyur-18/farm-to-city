@@ -44,7 +44,11 @@ namespace Sim.Core.Finance
         public long Wage { get; internal set; }
         public long Rent { get; internal set; }
         public long Insurance { get; internal set; }
-        public long Total { get { return Loan + Wage + Rent + Insurance; } }
+
+        /// <summary>The season's light after 20:00 (spec 049 §3.10), and under the pollution limits its compliance, by last season's sales (spec 042 §3.4).</summary>
+        public long Light { get; internal set; }
+        public long Compliance { get; internal set; }
+        public long Total { get { return Loan + Wage + Rent + Insurance + Light + Compliance; } }
 
         /// <summary>Its cash plus what's left of its overdraft.</summary>
         public long CanSpend { get; internal set; }
@@ -171,6 +175,11 @@ namespace Sim.Core.Finance
                 if (boss != null && !HrRules.Leaves(sim, boss)) due.Wage += System.Math.Max(0, Town.PolicyRules.WageFloor(sim, boss.Wage, Business.ManagerRules.MarketWage(sim, b.Id)) - boss.Hr.Advance);
                 if (b.Pitch >= 0 && sim.Config.Game.Shops != null) due.Rent = MarketRules.Indexed(sim, sim.Config.Game.Shops.PitchRent);
                 due.Insurance = Town.InsuranceRules.NextBusiness(sim, b);
+                if (b.Status == BusinessStatus.Open)
+                {
+                    due.Light = System.Math.Max(b.LightDue, BusinessRules.Staffed(sim, b) ? LightRules.Season(sim, b) : 0);
+                    if (Town.PolicyRules.Effective(sim, Town.PolicyId.Pollution)) due.Compliance = Town.SmokeRules.ComplianceEstimate(sim, b);
+                }
                 if (due.Total > 0) list.Add(due);
             }
             return list;

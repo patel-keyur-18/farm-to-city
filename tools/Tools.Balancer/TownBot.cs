@@ -36,11 +36,24 @@ namespace Tools.Balancer
             if (FavourSelf) Favour(sim, t);
             // The player opens the count and the scandal when they come (they open by themselves in the game, ADR 0253): at noon.
             if (t % 86_400 / 3600 == 12) { sim.Execute(new SeeCount(t)); sim.Execute(new SeeScandal(t)); }
-            if (TownshipRules.TownReached(sim)) { if (_stations) Stations(sim, t); return; }
+            if (TownshipRules.TownReached(sim)) { Enlarge(sim, t); if (_stations) Stations(sim, t); return; }
             School(sim, t);
             foreach (string id in Shops) { Business b = Standing(sim, id); if (b != null) Manage(sim, t, b); }
             foreach (string id in Crews) { Business b = Standing(sim, id); if (b != null) Run(sim, t, b); }
             if (t % 86_400 / 3600 == 9) Found(sim, t); // one new business a day at most
+        }
+
+        /// <summary>Once a day, the fullest public building that is too small gets its next size, when the town can pay for it and still pay its next close (US-346, spec 047 §3.5).</summary>
+        private static void Enlarge(Simulation sim, long t)
+        {
+            if (t % 86_400 / 3600 != 11) return;
+            foreach (int b in EnlargeRules.Crowded(sim))
+            {
+                if (!EnlargeRules.TooSmall(sim, b) || EnlargeRules.Underway(sim, b)) continue;
+                string work = EnlargeRules.Next(sim, b);
+                if (sim.State.Treasury.Cash >= TreasuryRules.WorkCost(sim, work) + TreasuryRules.Forecast(sim).Due) Ok(sim, new CommissionWorks(t, work));
+                return;
+            }
         }
 
         /// <summary>

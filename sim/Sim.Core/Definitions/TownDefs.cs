@@ -18,6 +18,12 @@ namespace Sim.Core.Definitions
         public HomesDef Homes { get; internal set; }
         public GrowthDef Growth { get; internal set; }
 
+        /// <summary>Public buildings enlarged where they stand (spec 047 §3.5).</summary>
+        public EnlargeDef Enlarge { get; internal set; }
+
+        /// <summary>The solar park (spec 049 §3.4).</summary>
+        public SolarParkDef SolarPark { get; internal set; }
+
         /// <summary>The secondary school (spec 036 §3.6, US-313).</summary>
         public SecondaryDef Secondary { get; internal set; }
 
@@ -42,6 +48,51 @@ namespace Sim.Core.Definitions
 
         /// <summary>The Town's gate (spec 036 §3.8).</summary>
         public TownGateDef Gate { get; internal set; }
+    }
+
+    /// <summary>The solar park (spec 049 §3.4, <c>town.json</c>'s <c>solarPark</c>).</summary>
+    public sealed class SolarParkDef
+    {
+        /// <summary>The acre with its gate, and every acre it stands on, west to east.</summary>
+        public int Tile { get; internal set; }
+        public System.Collections.Generic.IReadOnlyList<int> Tiles { get; internal set; }
+        public string Work { get; internal set; }
+        public long Cost { get; internal set; }
+        public Fixed Share { get; internal set; }
+        public int BuildHours { get; internal set; }
+        public long Upkeep { get; internal set; }
+
+        /// <summary>What it takes off every electricity bill.</summary>
+        public Fixed PowerCut { get; internal set; }
+
+        /// <summary>The electricity it makes a season, at the full price (1/100 coin, year 0), and the share of its worth the spare sells for.</summary>
+        public long Makes { get; internal set; }
+        public Fixed SellShare { get; internal set; }
+
+        /// <summary>Points on the town's environment score while it works.</summary>
+        public int Environment { get; internal set; }
+    }
+
+    /// <summary>Public buildings enlarged where they stand (spec 047 §3.5, <c>town.json</c>'s <c>enlarge</c>).</summary>
+    public sealed class EnlargeDef
+    {
+        /// <summary>Of the building's own price for as many places: what added places cost, and what they add to its upkeep and big repairs.</summary>
+        public Fixed Share { get; internal set; }
+        public int Hours { get; internal set; }
+
+        /// <summary>How full a building is when the game suggests enlarging it.</summary>
+        public Fixed SuggestAt { get; internal set; }
+        public System.Collections.Generic.IReadOnlyList<EnlargeBuildingDef> Buildings { get; internal set; }
+    }
+
+    /// <summary>One building's steps: what it was built for, what each step makes it serve, and each step's work of the treasury (made at load, <c>community_hall_2</c>).</summary>
+    public sealed class EnlargeBuildingDef
+    {
+        /// <summary>The building, as <c>RepairRules</c> counts them.</summary>
+        public int Building { get; internal set; }
+        public int Built { get; internal set; }
+        public System.Collections.Generic.IReadOnlyList<int> Steps { get; internal set; }
+        public System.Collections.Generic.IReadOnlyList<string> Works { get; internal set; }
     }
 
     /// <summary>The Town's goals (spec 036 §3.8, ADR 0264): residents, <i>Jobs in town</i> (a number of town jobs, ADR 0267) and closes in a row with a surplus; the secondary school is a goal with no number.</summary>
@@ -164,9 +215,12 @@ namespace Sim.Core.Definitions
     /// <summary>The pucca building's flats (spec 037 §3.1–§3.4, <c>town.json</c> <c>homes</c>). Money at the base index, 1/100 coin.</summary>
     public sealed class HomesDef
     {
-        /// <summary>A season's rent of a ground-floor flat before the place and prices, and what the first floor adds.</summary>
+        /// <summary>A season's rent of a ground-floor flat before the place and prices, and each floor's share of it from the ground up (spec 047 §3.3).</summary>
         public long FlatBaseRent { get; internal set; }
-        public Fixed FirstFloorPremium { get; internal set; }
+        public System.Collections.Generic.IReadOnlyList<Fixed> FloorRent { get; internal set; }
+
+        /// <summary>Mason-days to take down each house a big building replaces.</summary>
+        public int ClearMasonDays { get; internal set; }
 
         /// <summary>Belonging the shared terrace adds, and what a season with a move out takes.</summary>
         public Fixed TerraceBelonging { get; internal set; }

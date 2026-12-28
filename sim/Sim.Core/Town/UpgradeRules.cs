@@ -76,7 +76,12 @@ namespace Sim.Core.Town
         {
             TownshipState s = sim.State.Township;
             if (s == null) return null;
-            foreach (BuildProject p in s.Projects) if (p.Upgrade && p.House == buildingId) return p;
+            foreach (BuildProject p in s.Projects)
+            {
+                if (!p.Upgrade) continue;
+                if (p.House == buildingId) return p;
+                if (p.Kind == UpgradeDef.Big && sim.State.Land.FindBuilding(buildingId)?.TileId == p.Tile) return p; // it takes every house on its acre
+            }
             return null;
         }
 
@@ -140,7 +145,7 @@ namespace Sim.Core.Town
             if (!On(sim)) return CommandResult.Reject(RejectReason.NoTownship);
             Building b = sim.State.Land.FindBuilding(buildingId);
             if (b == null) return CommandResult.Reject(RejectReason.UnknownBuilding);
-            if (b.Builders || b.ForSale || !Check(sim, b, layout).Offered) return CommandResult.Reject(RejectReason.NotOffered);
+            if (b.Builders || b.ForSale || layout == HouseLayout.BigBuilding || !Check(sim, b, layout).Offered) return CommandResult.Reject(RejectReason.NotOffered);
             if (layout == HouseLayout.ShopHouse && !ShopHouseRules.RoadFront(sim, b.TileId)) return CommandResult.Reject(RejectReason.NotRoadFront);
             BuildQuote q = Quote(sim, BuildProject.Yours);
             long cost = q.Total;
@@ -156,6 +161,7 @@ namespace Sim.Core.Town
         /// <summary>The works are done: the house is pucca in its layout, and its family comes back (its rent moves at its next renewal).</summary>
         internal static void OnBuilt(Simulation sim, BuildProject p)
         {
+            if (p.Kind == UpgradeDef.Big) { BigBuildingRules.OnBuilt(sim, p); return; }
             Building b = sim.State.Land.FindBuilding(p.House);
             if (b == null) return;
             long t = sim.State.Clock.SimTime;
@@ -193,7 +199,7 @@ namespace Sim.Core.Town
             if (!On(sim) || FlatRules.Def(sim) == null) return;
             TownshipState s = sim.State.Township;
             const int added = 3; // four flats in place of one home
-            int want = Math.Min((int)GrowthRules.Scaled(sim, ZoningRules.Def(sim).WorksPerClose), (s.TurnedAway + added - 1) / added), made = 0;
+            int works = (int)GrowthRules.Scaled(sim, ZoningRules.Def(sim).WorksPerClose), want = Math.Min(works, (s.TurnedAway + added - 1) / added), made = 0;
             foreach (Building b in sim.State.Land.Buildings.ToArray())
             {
                 if (made >= want) break;
@@ -203,6 +209,7 @@ namespace Sim.Core.Town
                 made++;
             }
             s.TurnedAway = Math.Max(0, s.TurnedAway - made * added);
+            BigBuildingRules.Close(sim, works - made); // then one big building in place of two houses of flats, for those still waiting (spec 047 §3.4)
         }
 
         /// <summary>A builder's home he could raise at a close; no floor beside industry (spec 036 §3.4).</summary>

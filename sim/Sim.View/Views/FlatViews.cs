@@ -16,23 +16,26 @@ namespace Sim.View.Views
         public const string MakeKind = "MakePucca", BuildKind = "BuildHome";
         public const string FlatWhy = "flatRent", HouseWhy = "flats", TerraceWhy = "terrace", AwayWhy = "moveOut", NewWhy = "puccaNew";
 
-        /// <summary>"Ground floor 1", "First floor 2".</summary>
-        public static string FlatName(ViewContext ctx, int flat)
+        private static readonly string[] Floors = { "ground", "first", "second", "third" };
+
+        /// <summary>"Ground floor 1", "First floor 2"; four a floor in a big building.</summary>
+        public static string FlatName(ViewContext ctx, Building b, int flat)
         {
-            return ctx.Strings.Get(FlatRules.Ground(flat) ? "flat.ground" : "flat.first", "n", ctx.Fmt.Integer(FlatRules.Ground(flat) ? flat : flat - 2));
+            return ctx.Strings.Get("flat." + Floors[FlatRules.Floor(b, flat)], "n", ctx.Fmt.Integer((flat - 1) % FlatRules.PerFloor(b) + 1));
         }
 
         /// <summary>A household's home with its floor: "Pucca house 1, first floor 2".</summary>
         public static string Where(ViewContext ctx, Household x)
         {
             string home = TownWords.Home(ctx, x.HomeId);
-            return x.Flat == 0 ? home : ctx.Strings.Get("flat.where", "home", home, "flat", FlatName(ctx, x.Flat).ToLowerInvariant());
+            return x.Flat == 0 ? home : ctx.Strings.Get("flat.where", "home", home, "flat", FlatName(ctx, ctx.Sim.State.Land.FindBuilding(x.HomeId), x.Flat).ToLowerInvariant());
         }
 
         /// <summary>The market rent of every home in a house under a layout, all let.</summary>
         private static long Yield(ViewContext ctx, int tileId, HouseLayout layout)
         {
             if (layout == HouseLayout.ShopHouse) return 2 * FlatRules.Rent(ctx.Sim, tileId, 3) + ShopHouseRules.MarketRent(ctx.Sim, tileId); // two upstairs flats and the shop let
+            if (layout == HouseLayout.BigBuilding) return BigBuildingRules.Yield(ctx.Sim, tileId);
             return layout == HouseLayout.Flats ? 2 * (FlatRules.Rent(ctx.Sim, tileId, 1) + FlatRules.Rent(ctx.Sim, tileId, 3)) : UpgradeRules.PuccaRent(ctx.Sim, tileId);
         }
 
@@ -49,10 +52,10 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             BuildProject works = UpgradeRules.Underway(sim, b.Id);
-            bool shop = b.Layout == HouseLayout.ShopHouse;
-            var head = new LineVm(s.Get(shop ? "flat.shophouse" : "flat.house", "home", TownWords.Home(ctx, b.Id)),
-                works == null ? s.Get(shop ? "flat.shopYield" : "flat.yield", "rent", ctx.Fmt.Coins(Yield(ctx, b.TileId, b.Layout))) : WorksValue(ctx, works), HouseWhy, b.Id) { Icon = "family_house" };
-            if (works == null && !b.Builders)
+            bool shop = b.Layout == HouseLayout.ShopHouse, big = b.Layout == HouseLayout.BigBuilding;
+            var head = new LineVm(s.Get(shop ? "flat.shophouse" : big ? "flat.big" : "flat.house", "home", TownWords.Home(ctx, b.Id)),
+                works == null ? s.Get(shop ? "flat.shopYield" : "flat.yield", "rent", ctx.Fmt.Coins(Yield(ctx, b.TileId, b.Layout))) : WorksValue(ctx, works), HouseWhy, b.Id) { Icon = big ? BigBuildingSheet.Icon : "family_house" };
+            if (works == null && !b.Builders && !big) // a big building stays one (spec 047 §3.3)
             {
                 long id = b.Id;
                 HouseLayout to = shop ? HouseLayout.Flats : HouseLayout.OneFamily;
@@ -75,7 +78,7 @@ namespace Sim.View.Views
             }
             for (int i = 0; i < FlatRules.Homes(b); i++) vm.Lines.Add(FlatRow(ctx, b, FlatRules.FlatNumber(b, i)));
             vm.Lines.Add(new LineVm(s.Get("flat.terrace"), s.Get("flat.terraceValue"), TerraceWhy, b.Id));
-            if (!shop && !b.Builders) ShopHouseRows.Convert(ctx, vm, b);
+            if (!shop && !big && !b.Builders) ShopHouseRows.Convert(ctx, vm, b);
         }
 
         /// <summary>The families of a house, on the same page: two of one name also say whose they are.</summary>
@@ -91,7 +94,7 @@ namespace Sim.View.Views
             string value = x != null ? s.Get("flat.let", "family", TownWords.Household(ctx, x, Beside(sim, b)), "rent", RentWords(ctx, x))
                 : lodger != null ? s.Get("flat.lodger", "family", TownWords.Household(ctx, lodger, Beside(sim, b)))
                 : s.Get("flat.empty");
-            var line = new LineVm(FlatName(ctx, flat), value, x == null && lodger == null ? null : FlatWhy, b.Id * 10 + flat);
+            var line = new LineVm(FlatName(ctx, b, flat), value, x == null && lodger == null ? null : FlatWhy, b.Id * 100 + flat);
             Household who = x ?? lodger;
             if (who != null) line.Action = See(ctx, who);
             return line;
@@ -127,7 +130,7 @@ namespace Sim.View.Views
                 if (x.HomeId == b.Id && x.Away)
                 {
                     string where = s.Get(x.AwayHomeId == 0 ? "away.relatives" : "away.yourHouse");
-                    string back = works != null && works.Layout == HouseLayout.Flats ? FlatName(ctx, 1).ToLowerInvariant() : s.Get("away.theHouse");
+                    string back = works != null && works.Layout == HouseLayout.Flats ? s.Get("flat.ground", "n", ctx.Fmt.Integer(1)).ToLowerInvariant() : s.Get("away.theHouse");
                     vm.Lines.Add(new LineVm(TownWords.Household(ctx, x, Beside(sim, b)), s.Get("away.back", "where", where, "to", back), AwayWhy, x.Id) { Action = See(ctx, x) });
                     if (x.RentCut > 0 || x.Rent > 0) vm.Lines.Add(new LineVm(s.Get("away.rentRow"), s.Get("away.rentLess", "rent", ctx.Fmt.Coins(Lost(ctx, x, works))), AwayWhy, x.Id));
                 }
@@ -137,7 +140,7 @@ namespace Sim.View.Views
         }
 
         /// <summary>This season's rent not asked: what is counted so far, and what the rest of the works will add.</summary>
-        private static long Lost(ViewContext ctx, Household x, BuildProject works)
+        internal static long Lost(ViewContext ctx, Household x, BuildProject works)
         {
             Simulation sim = ctx.Sim;
             if (works == null || !works.Working || x.Rent <= 0) return x.RentCut;
@@ -205,6 +208,8 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             int room = sim.Config.Game.Population.HousesPerAcre - HouseRules.HousesOn(sim, tileId);
             var vm = new SheetVm { Icon = "family_house", Title = s.Get("buildHome.title"), Subtitle = s.Plural("buildHome.room", System.Math.Max(0, room)) };
+            LineVm big = BigBuildingSheet.Choice(ctx, tileId); // from the Town, on an empty acre (spec 047 §3.3, Preview 76)
+            if (big != null) vm.Subtitle = s.Get("buildHome.roomBig", "n", ctx.Fmt.Integer(room));
 
             ActionVm kutcha = HomesteadSheet.BuildKutcha(ctx, tileId);
             long cost = TownSheet.HouseCost(sim);
@@ -226,6 +231,7 @@ namespace Sim.View.Views
                 ActionVm build = ActionVm.Checked(ctx, "buildPucca:" + (int)layout, s.Get("action.build"), null, ActionKind.Secondary, at => new BuildFamilyHouse(at, tileId, null, true, to));
                 string refused = blocked ?? (shop && !ShopHouseRules.RoadFront(sim, tileId) ? s.Get("make.noRoad") : null);
                 vm.Lines.Add(new LineVm(s.Get(shop ? "buildHome.shop" : flats ? "buildHome.flats" : "buildHome.single"), value, NewWhy, tileId * 10L + (int)layout) { Action = refused == null ? build : build.As(build.Label, refused) });
+                if (flats && big != null) vm.Lines.Add(big);
             }
             BuildToSellSheets.Section(ctx, vm, tileId, blocked == null, blocked); // with your firm open, a house a waiting family buys (spec 038 §3.5)
             return vm;
@@ -274,21 +280,24 @@ namespace Sim.View.Views
 
         // ---- Why? ----
 
-        /// <summary>A flat's rent (id: building × 10 + flat).</summary>
+        /// <summary>A flat's rent (id: building × 100 + flat).</summary>
         internal static WhyVm Why(ViewContext ctx, long id)
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            Building b = sim.State.Land.FindBuilding(id / 10);
-            int flat = (int)(id % 10);
+            Building b = sim.State.Land.FindBuilding(id / 100);
+            int flat = (int)(id % 100);
             if (b == null) return new WhyVm { Title = s.Get("why.flatRent.title"), Value = s.Get("town.noHome") };
             HomesDef d = FlatRules.Def(sim);
             Household x = FlatRules.In(sim, b, flat);
             bool let = x != null && x.LeaseRent > 0;
-            var vm = new WhyVm { Title = s.Get("why.flatRent.title"), Value = ctx.Fmt.Coins(let ? x.LeaseRent : FlatRules.Rent(sim, b.TileId, flat)) }; // what the row says
-            if (let) vm.Rows.Add(new WhyRowVm(s.Get("why.flatRent.market"), ctx.Fmt.Coins(FlatRules.Rent(sim, b.TileId, flat))));
+            var vm = new WhyVm { Title = s.Get("why.flatRent.title"), Value = ctx.Fmt.Coins(let ? x.LeaseRent : FlatRules.HomeRent(sim, b, flat)) }; // what the row says
+            if (let) vm.Rows.Add(new WhyRowVm(s.Get("why.flatRent.market"), ctx.Fmt.Coins(FlatRules.HomeRent(sim, b, flat))));
             vm.Rows.Add(new WhyRowVm(s.Get("why.flatRent.base"), ctx.Fmt.Coins(d.FlatBaseRent)));
-            if (!FlatRules.Ground(flat)) vm.Rows.Add(new WhyRowVm(s.Get("why.flatRent.first"), s.Get("why.flatRent.more", "pct", ctx.Fmt.Percent(d.FirstFloorPremium))));
+            int floor = FlatRules.Floor(b, flat);
+            Fixed share = d.FloorRent[floor];
+            if (floor > 0) vm.Rows.Add(new WhyRowVm(s.Get("why.flatRent." + Floors[floor]), share == Fixed.One ? s.Get("why.flatRent.same")
+                : s.Get(share > Fixed.One ? "why.flatRent.more" : "why.flatRent.less", "pct", ctx.Fmt.Percent(share > Fixed.One ? share - Fixed.One : Fixed.One - share))));
             vm.Rows.Add(new WhyRowVm(s.Get("why.flatRent.place"), LandValueViews.Mult(ctx, LeaseRules.Place(sim, b.TileId))));
             vm.Rows.Add(new WhyRowVm(s.Get("why.flatRent.prices"), LandValueViews.Mult(ctx, sim.State.Market.PriceIndex)));
             if (let) vm.Rows.Add(new WhyRowVm(s.Get("why.flatRent.lease"), RentWords(ctx, x)));
@@ -304,6 +313,14 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             Building b = sim.State.Land.FindBuilding(id);
             int tile = b == null ? 0 : b.TileId;
+            if (b != null && b.Layout == HouseLayout.BigBuilding)
+            {
+                var all = new WhyVm { Title = s.Get("why.flats.bigTitle"), Value = ctx.Fmt.Coins(Yield(ctx, tile, b.Layout)) };
+                for (int floor = 0; floor < BigBuildingRules.Floors; floor++) all.Rows.Add(new WhyRowVm(s.Get("why.flats." + Floors[floor]), s.Get("why.flats.four", "rent", ctx.Fmt.Coins(FlatRules.FloorRent(sim, tile, floor)))));
+                all.Rows.Add(new WhyRowVm(s.Get("why.flats.tax"), s.Get("why.flats.taxFlat", "value", ctx.Fmt.Coins(FlatRules.Def(sim).PuccaValue / 4))));
+                all.Footnote = s.Get("why.big.lesson");
+                return all;
+            }
             long flats = Yield(ctx, tile, HouseLayout.Flats), one = Yield(ctx, tile, HouseLayout.OneFamily);
             var vm = new WhyVm { Title = s.Get("why.flats.title"), Value = ctx.Fmt.Coins(flats) };
             vm.Rows.Add(new WhyRowVm(s.Get("why.flats.ground"), s.Get("why.flats.two", "rent", ctx.Fmt.Coins(FlatRules.Rent(sim, tile, 1)))));

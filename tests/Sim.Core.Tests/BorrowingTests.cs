@@ -20,11 +20,17 @@ namespace Sim.Core.Tests
         {
             Simulation sim = Uses.Town();
             sim.AdvanceTo(TreasuryTests.NextClose(sim));
+            Books(sim, income);
+            return sim;
+        }
+
+        /// <summary>Four closed seasons of this much grant each and an A rating: a town that may borrow.</summary>
+        internal static void Books(Simulation sim, long income)
+        {
             T(sim).Reports.Clear();
             for (int i = 0; i < 4; i++)
                 T(sim).Reports.Add(new TreasuryReport { Period = i, Balances = new List<KeyValuePair<Account, long>> { new KeyValuePair<Account, long>(Account.GrantUntied, -income * Coin) }, Rows = new List<DepartmentRow>() });
             T(sim).RatingPoints = 6; // A
-            return sim;
         }
 
         private static void Fill(Simulation sim, long coins)

@@ -124,7 +124,8 @@ namespace Sim.Core.Town
         /// <summary>The people a utility serves at full strength; a working recycling yard takes the collection post further.</summary>
         public static int Capacity(Simulation sim, int i)
         {
-            return Def(sim, i == UtilityDef.Collection && Working(sim, UtilityDef.Recycling) ? UtilityDef.Recycling : i).Capacity;
+            int from = i == UtilityDef.Collection && Working(sim, UtilityDef.Recycling) ? UtilityDef.Recycling : i;
+            return EnlargeRules.Places(sim, RepairRules.OfUtility(from), Def(sim, from).Capacity); // with its steps (spec 047 §3.5)
         }
 
         /// <summary><c>min(1, capacity ÷ people served)</c>.</summary>

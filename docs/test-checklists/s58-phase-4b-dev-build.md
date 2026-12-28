@@ -1,0 +1,43 @@
+# Phase 4B Development build: a City on the phone
+
+> Two questions for this build: does the largest City run at 60 frames a second on the iPhone 13, and do the phase's new things read well in your hand? The phone is tested once, at the end of Phase 4B (ADR 0353). **Each sprint adds its rows here;** Sprint 54's are the first.
+
+- **Build:** Development, Sprint 58's branch
+- **Built from:** *(filled when the build is made)*
+- **Device:** iPhone 13
+- **Tested by / date:**
+- **How to install:** `how-to-build-ios.md`. **Install over the old app. Don't delete it first.**
+
+## Before you install
+
+1. In the old app, go to Menu → Settings → **Export** and keep that copy of your town.
+2. Charge the phone, turn Low Power Mode off and let it cool.
+3. Switch to your **second** town (Settings → *Your towns*), then **Import** the City test town: a bot's town of about 2,400 people on about day 520, with big buildings, enlarged public buildings and the solar park (`playtest-save 1 <path> <commit> city` writes it again on the day of the build). Import replaces the open town; Export the second one first if it matters.
+
+The developer panel opens by holding the time card.
+
+## The phone's figures
+
+| # | What to try | What to expect | Last time (2026-12-27, a smaller town) | Result |
+| --- | --- | --- | --- | --- |
+| 1 | Open the app with your own town | It loads as it was, nothing lost | Pass | |
+| 2 | Developer panel → **Golden replays** | ALL PASS | ALL PASS | |
+| 3 | The 2,400-person town, farthest zoom: **Measure frame time**. Send a screenshot | Main p95 at most 8.3 ms, GPU p95 at most 11 ms, about 60 fps, under 1% over 25 ms | Main 4.07, GPU 7.09, 59.9 fps, 0.08% | |
+| 4 | The same, zoomed in on the streets of houses. Send a screenshot | The same limits, "iOS will still give" at least 150 MB | 1,307 MB with every picture loaded | |
+| 5 | Developer panel → jump 72 hours **away** in this town, with a watch | Back in under 2 seconds, one *While you were away* card | 1.6 ms in a small town | |
+| 6 | Scroll the map quickly for 20 seconds, then open Treasury, People and the Town page | No stutter, each page opens at once | | |
+
+## What is new
+
+### Sprint 54
+
+| # | What to try | What to expect | Result |
+| --- | --- | --- | --- |
+| 7 | Look at the streets of big buildings at the farthest and the usual zoom | One building of four storeys an acre, not crowded; the acre behind can still be tapped | |
+| 8 | Tap an acre of yours with two pucca houses → the big building's page | What it costs, what is used again, the rent of each floor; nothing in it needs a second reading | |
+| 9 | Treasury → *Too small for the town* (or a public building → *Enlarge*) | How full it is comes first; the picture on the map grows after the work | |
+| 10 | Tap the solar park, left of the grid station | Its power, what you save, what the town gets; you see where it starts and ends | |
+| 11 | A kirana's settings → its hours | *light …* or *no light* on each choice, before you choose | |
+| 12 | Settings → text size 125%, then rows 8 to 11 again | Nothing cut off or overlapping. Set it back to 100% | |
+
+**What to report:** the screenshots of rows 3 and 4, the seconds of row 5, and anything that looked wrong, crowded or unclear.

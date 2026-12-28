@@ -26,6 +26,7 @@ namespace Sim.View.Views
             Selling = 42, // spec 039 §3.4: what moving its goods cost, or a truck's and a bus's diesel and wear
             Other = 43, // whatever else is in the profit (a loss on something sold): the rows always add up to it (Sprint 51)
             PlanOther = 44, // plan vs actual: rent, haulage, tax and the like, which the plan keeps in its total only
+            Light = 46, // spec 049 §3.10: electricity after 20:00, to the town
             Outside = 45; // an investor's or a partner's money in it (spec 028 §3.5): owed, but no loan
 
         internal static readonly string[] Names =
@@ -33,7 +34,7 @@ namespace Sim.View.Views
             "fees", "sales", "goods", "margin", "wages", "power", "repairs", "depreciation", "interest", "profit",
             "cashStart", "cashIn", "cashOut", "cashEnd", "cash", "stock", "fixed", "debts", "capital", "kept", "worth", "rent", "tax", "before", "owed",
             "receivable", "payable", "bridgeProfit", "bridgeWear", "bridgeCustomers", "bridgeSuppliers", "bridgeStock", "bridgeTax", "bridgeRunning", "bridgeOther", "marketing", "badDebt", "compliance",
-            "milk", "feed", "vet", "animals", "selling", "other", "planOther", "outside",
+            "milk", "feed", "vet", "animals", "selling", "other", "planOther", "outside", "light",
         };
 
         private static readonly int[] PlanLines = { Fees, Sales, Goods, Wages, Power, Repairs, Depreciation, Interest, PlanOther, Profit };
@@ -93,8 +94,9 @@ namespace Sim.View.Views
                 case Marketing: return r.Balance(Account.Marketing);
                 case BadDebt: return r.Balance(Account.BadDebt);
                 case Compliance: return r.Balance(Account.Compliance);
+                case Light: return r.Balance(Account.EveningLight);
                 case Selling: return r.Balance(Account.TransportAndSelling);
-                case Other: return Common(r) - Amount(r, Rent) - Amount(r, Marketing) - Amount(r, BadDebt) - Amount(r, Compliance) - Amount(r, Selling) - Amount(r, Before);
+                case Other: return Common(r) - Amount(r, Rent) - Amount(r, Marketing) - Amount(r, BadDebt) - Amount(r, Compliance) - Amount(r, Light) - Amount(r, Selling) - Amount(r, Before);
                 case PlanOther: return Common(r) - Amount(r, Profit);
                 default: return Total(r, AccountGroup.Assets) - Total(r, AccountGroup.Liabilities);
             }
@@ -173,7 +175,7 @@ namespace Sim.View.Views
         /// <summary>A line of what it owns and owes, not of the season's profit or cash.</summary>
         internal static bool OnBalance(int line) { return (line >= Cash && line <= Worth) || (line >= Owed && line <= Payable) || line == Animals || line == Outside; }
 
-        private static bool IsCost(int line) { return line == Goods || line == Tax || (line >= Wages && line <= Interest) || line == CashOut || line == Debts || line == Payable || line == Owed || line == Outside || line == Marketing || line == BadDebt || line == Compliance || line == Feed || line == Vet || line == Rent || line == Selling || line == Other || line == PlanOther; }
+        private static bool IsCost(int line) { return line == Goods || line == Tax || (line >= Wages && line <= Interest) || line == CashOut || line == Debts || line == Payable || line == Owed || line == Outside || line == Marketing || line == BadDebt || line == Compliance || line == Light || line == Feed || line == Vet || line == Rent || line == Selling || line == Other || line == PlanOther; }
 
         private static string Value(ViewContext ctx, int line, long amount)
         {
@@ -211,7 +213,8 @@ namespace Sim.View.Views
             if (Amount(r, BadDebt) != 0) Add(ctx, vm, b, r, back, BadDebt);
             if (Amount(r, Compliance) != 0) Add(ctx, vm, b, r, back, Compliance);
             foreach (int line in new[] { Power, Repairs, Depreciation })
-                Add(ctx, vm, b, r, back, line);
+                if (line != Power || !type.IsShop || Amount(r, Power) != 0) Add(ctx, vm, b, r, back, line); // a shop that burns no gas has no line for it
+            if (Amount(r, Light) != 0) Add(ctx, vm, b, r, back, Light);
             if (Amount(r, Interest) != 0) Add(ctx, vm, b, r, back, Interest);
             if (Amount(r, Other) != 0) Add(ctx, vm, b, r, back, Other);
             if (Amount(r, Tax) != 0) { Add(ctx, vm, b, r, back, Before); Add(ctx, vm, b, r, back, Tax); } // spec 022 §3.2: profit before tax, then the tax

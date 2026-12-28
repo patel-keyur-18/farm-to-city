@@ -554,6 +554,36 @@ namespace Sim.Core.Commands
 
         /// <summary>The building's repair is under way (spec 046 §3.5).</summary>
         RepairUnderWay,
+
+        // Spec 047 §5 (the big building, US-345)
+        /// <summary>A shop-house stands on the acre.</summary>
+        ShopStands,
+
+        /// <summary>A big building stays one: it is never joined, divided or built again.</summary>
+        StoreysStay,
+
+        /// <summary>A house there waits for its buyer (spec 038 §3.5).</summary>
+        HouseForSale,
+
+        /// <summary>A home on the acre is being worked on.</summary>
+        WorksUnderWay,
+
+        /// <summary>The acre's land value is under what tall homes need.</summary>
+        LandValueLow,
+
+        /// <summary>The town's water, drains or power don't reach the acre, or don't work.</summary>
+        NoTownWater,
+        NoDrains,
+        NoElectricity,
+
+        /// <summary>A building is enlarged only once it stands (spec 047 §3.5).</summary>
+        BuildFirst,
+
+        /// <summary>A public building's steps come in order.</summary>
+        StepBefore,
+
+        /// <summary>This public building is being enlarged already.</summary>
+        BeingEnlarged,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

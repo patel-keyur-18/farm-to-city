@@ -54,9 +54,9 @@ namespace Sim.View.Views
             foreach (Building b in sim.State.Land.Buildings)
                 if (HouseRules.IsHouse(sim, b) && !b.ForSale && UpgradeRules.Underway(sim, b.Id) == null) r.Empty += FlatRules.Empty(b, taken);
             if (town.OfferHandId != 0 && r.Empty > 0) r.Empty--;
-            foreach (BuildProject p in sim.State.Township.Projects) r.Homes += HomesOf(p);
+            foreach (BuildProject p in sim.State.Township.Projects) r.Homes += HomesOf(sim, p);
             foreach (BuildProject p in ConstructionRules.Queue(sim))
-                if (r.Good < 0 && HomesOf(p) > 0) r.Good = ConstructionRules.Missing(sim, p);
+                if (r.Good < 0 && HomesOf(sim, p) > 0) r.Good = ConstructionRules.Missing(sim, p);
             foreach (int id in ZoningRules.Candidates(sim))
             {
                 int need = ZoningRules.Need(sim, id);
@@ -71,6 +71,7 @@ namespace Sim.View.Views
             if (r.Waiting > 0)
                 foreach (Building b in sim.State.Land.Buildings)
                     if (UpgradeRules.BuildersMayRaise(sim, b)) { r.CanRaise = true; break; }
+            if (r.Waiting > 0 && !r.CanRaise) r.CanRaise = BigBuildingRules.BuildersCould(sim); // two houses of flats into one building (spec 047 §3.4)
 
             r.State = r.Empty > 0 ? GrowthState.HomesEmpty : r.Waiting == 0 ? GrowthState.Housed : r.Homes > 0 ? GrowthState.Building
                 : r.Plots == 0 && !r.CanRaise ? GrowthState.NoPlot : r.CanRaise || r.Waiting >= r.PlotNeeds ? GrowthState.SeasonEnd : GrowthState.TooFew;
@@ -78,8 +79,14 @@ namespace Sim.View.Views
         }
 
         /// <summary>The homes a build adds: a new house's, or what an upgrade adds to the one that stands; 0 for a public work.</summary>
-        private static int HomesOf(BuildProject p)
+        private static int HomesOf(Simulation sim, BuildProject p)
         {
+            if (p.Kind == UpgradeDef.Big)
+            {
+                int added = BigBuildingRules.Flats;
+                foreach (Building b in BigBuildingRules.Standing(sim, p.Tile)) added -= FlatRules.Homes(b);
+                return added;
+            }
             int homes = p.Layout == HouseLayout.Flats ? 4 : p.Layout == HouseLayout.ShopHouse ? 2 : 1;
             if (p.Kind == "family_house") return p.Units;
             if (p.Kind == "pucca_new") return homes * p.Units;

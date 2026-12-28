@@ -25,7 +25,7 @@ namespace Sim.Core.Tests
         /// <summary>A Town an hour on, 20,00,000 in the treasury, and a plan of two works the town can start (the test fixture has no paved main road for the junction).</summary>
         internal static Simulation Town(string plan = "[\"watchman_post\", \"community_hall\"]")
         {
-            Simulation sim = TownshipTests.Start(cohort: true, edit: (f, j) => f == "elections.json" ? j.Replace("[\"watchman_post\", \"highway_junction\"]", plan) : j);
+            Simulation sim = TownshipTests.Start(cohort: true, edit: (f, j) => f == "elections.json" ? j.Replace("[\"watchman_post\", \"highway_junction\", \"solar_park\"]", plan) : j);
             TownshipTests.Families(sim, 2);
             TreasuryTests.Township(sim);
             Ok(sim, new DebugNextEra());
@@ -171,6 +171,18 @@ namespace Sim.Core.Tests
             sim.AdvanceTo(first + 4 * S);
             sim.AdvanceTo(TreasuryTests.NextClose(sim));
             Assert.That(RivalRules.Done(sim, "community_hall"), Is.True, "the next, a year on");
+        }
+
+        // Spec 049 §3.8: the solar park ends his published plan, so a lost election never blocks the City.
+        [Test]
+        public void PlanEndsWithTheSolarPark()
+        {
+            Assert.That(ElectionRules.Def(SolarKit.Town()).Plan.Last(), Is.EqualTo("solar_park"));
+            Simulation sim = Opposed(1, "[\"solar_park\"]");
+            sim.State.Township.UtilitiesBuilt |= 1 << UtilityDef.Grid;
+            sim.AdvanceTo(TreasuryTests.NextClose(sim));
+            Assert.That(RivalRules.Done(sim, "solar_park"), Is.True, "he starts it from the treasury's cash");
+            Assert.That(SolarRules.State(sim).Status, Is.Not.EqualTo(DistrictBuildStatus.None));
         }
 
         [Test]

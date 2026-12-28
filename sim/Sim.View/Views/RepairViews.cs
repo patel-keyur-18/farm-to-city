@@ -21,9 +21,9 @@ namespace Sim.View.Views
         internal static string Title(ViewContext ctx, int i) { string n = Name(ctx, i); return char.ToUpperInvariant(n[0]) + n.Substring(1); }
 
         /// <summary>The kind of place each building stands on: its id's plot, but the secondary school's spare plot and the recycling yard on the post's.</summary>
-        private static string Plot(int i) { return i == RepairRules.Secondary ? "spare_plot" : (i == RepairRules.Recycling ? RepairRules.Ids[RepairRules.Collection] : RepairRules.Ids[i]) + "_plot"; }
+        internal static string Plot(int i) { return i == RepairRules.Secondary ? "spare_plot" : (i == RepairRules.Recycling ? RepairRules.Ids[RepairRules.Collection] : RepairRules.Ids[i]) + "_plot"; }
 
-        private static int TileOf(Simulation sim, int i)
+        internal static int TileOf(Simulation sim, int i)
         {
             foreach (PlaceDef p in sim.Config.Game.Map.Places) if (p.Kind == Plot(i)) return p.Tile;
             return -1;
@@ -63,7 +63,7 @@ namespace Sim.View.Views
             var condition = new LineVm(second ? s.Get("repair.conditionOf", "what", Title(ctx, i)) : s.Get("repair.condition"), ConditionText(ctx, i), Why, i * 10 + Condition);
             var repair = new LineVm(second ? s.Get("repair.bigOf", "what", Title(ctx, i)) : s.Get("repair.big"), ctx.Fmt.Coins(RepairRules.Price(sim, i)), Why, i * 10 + Repair)
                 { ValueRight = true, Note = r.ReadyAt > 0 ? When(ctx, i) : s.Get("repair.byTown", "when", When(ctx, i)) };
-            if (second) { vm.Lines.Add(condition); vm.Lines.Add(repair); }
+            if (second || i == RepairRules.SolarPark) { vm.Lines.Add(condition); vm.Lines.Add(repair); }
             else
             {
                 int first = vm.Lines.Count > 0 && vm.Lines[0].IsHeader ? 0 : -1, next = vm.Lines.FindIndex(first + 1, l => l.IsHeader); // a page may open with rows of its own, under no heading

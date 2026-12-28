@@ -48,7 +48,7 @@ namespace Sim.View.Views
         internal static string CapacityText(ViewContext ctx, int u)
         {
             if (u == UtilityDef.Recycling)
-                return ctx.Strings.Get("utility.recycling.capacityValue", "cap", ctx.Fmt.Integer(UtilityRules.Def(ctx.Sim, u).Capacity), "old", ctx.Fmt.Integer(UtilityRules.Def(ctx.Sim, UtilityDef.Collection).Capacity));
+                return ctx.Strings.Get("utility.recycling.capacityValue", "cap", ctx.Fmt.Integer(UtilityRules.Capacity(ctx.Sim, u)), "old", ctx.Fmt.Integer(UtilityRules.Def(ctx.Sim, UtilityDef.Collection).Capacity));
             int capacity = UtilityRules.Capacity(ctx.Sim, u);
             return capacity >= UtilityDef.Whole ? ctx.Strings.Get("utility.capacityNone")
                 : ctx.Strings.Get("utility.capacityValue", "cap", ctx.Fmt.Integer(capacity), "n", ctx.Fmt.Integer(UtilityRules.Served(ctx.Sim)));

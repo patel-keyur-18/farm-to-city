@@ -194,6 +194,22 @@
    "ppu": 1056
   },
   {
+   "w": 642,
+   "h": 796,
+   "pivotX": 0.50376,
+   "pivotY": 0.24314,
+   "name": "big_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 640,
+   "h": 742,
+   "pivotX": 0.50209,
+   "pivotY": 0.25982,
+   "name": "big_building_site_s",
+   "ppu": 1056
+  },
+  {
    "w": 762,
    "h": 630,
    "pivotX": 0.56702,
@@ -4322,6 +4338,14 @@
    "ppu": 1056
   },
   {
+   "w": 914,
+   "h": 552,
+   "pivotX": 0.50002,
+   "pivotY": 0.47029,
+   "name": "place_solar_plot",
+   "ppu": 1056
+  },
+  {
    "w": 940,
    "h": 576,
    "pivotX": 0.50001,
@@ -5243,6 +5267,14 @@
   },
   {
    "w": 854,
+   "h": 714,
+   "pivotX": 0.50359,
+   "pivotY": 0.34981,
+   "name": "village_clinic_1_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
    "h": 630,
    "pivotX": 0.50359,
    "pivotY": 0.39448,
@@ -5322,6 +5354,22 @@
    "ppu": 1056
   },
   {
+   "w": 860,
+   "h": 616,
+   "pivotX": 0.508,
+   "pivotY": 0.40389,
+   "name": "village_enlarging_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 616,
+   "pivotX": 0.50359,
+   "pivotY": 0.40389,
+   "name": "village_enlarging_yard_e",
+   "ppu": 1056
+  },
+  {
    "w": 854,
    "h": 636,
    "pivotX": 0.50359,
@@ -5367,6 +5415,22 @@
    "pivotX": 0.50774,
    "pivotY": 0.34687,
    "name": "village_grocery_s",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 712,
+   "pivotX": 0.50359,
+   "pivotY": 0.34994,
+   "name": "village_hall_1_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 712,
+   "pivotX": 0.50359,
+   "pivotY": 0.34997,
+   "name": "village_hall_2_e",
    "ppu": 1056
   },
   {
@@ -5438,7 +5502,39 @@
    "h": 534,
    "pivotX": 0.50359,
    "pivotY": 0.46576,
+   "name": "village_playground_1_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 564,
+   "pivotX": 0.50359,
+   "pivotY": 0.44015,
+   "name": "village_playground_2_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 534,
+   "pivotX": 0.50359,
+   "pivotY": 0.46576,
    "name": "village_playground_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 866,
+   "pivotX": 0.50359,
+   "pivotY": 0.28559,
+   "name": "village_police_1_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 930,
+   "pivotX": 0.50359,
+   "pivotY": 0.26672,
+   "name": "village_police_2_e",
    "ppu": 1056
   },
   {
@@ -5486,6 +5582,22 @@
    "h": 530,
    "pivotX": 0.50359,
    "pivotY": 0.4688,
+   "name": "village_recycling_1_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 662,
+   "pivotX": 0.50359,
+   "pivotY": 0.37434,
+   "name": "village_recycling_2_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 530,
+   "pivotX": 0.50359,
+   "pivotY": 0.4688,
    "name": "village_recycling_building_e",
    "ppu": 1056
   },
@@ -5515,6 +5627,14 @@
   },
   {
    "w": 854,
+   "h": 866,
+   "pivotX": 0.50359,
+   "pivotY": 0.28559,
+   "name": "village_secondary_1_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
    "h": 636,
    "pivotX": 0.50359,
    "pivotY": 0.39026,
@@ -5531,6 +5651,14 @@
   },
   {
    "w": 854,
+   "h": 866,
+   "pivotX": 0.50359,
+   "pivotY": 0.28559,
+   "name": "village_sewage_1_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
    "h": 634,
    "pivotX": 0.50359,
    "pivotY": 0.39264,
@@ -5543,6 +5671,38 @@
    "pivotX": 0.50359,
    "pivotY": 0.28559,
    "name": "village_sewage_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1142,
+   "h": 686,
+   "pivotX": 0.49769,
+   "pivotY": 0.46131,
+   "name": "village_solar_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1142,
+   "h": 686,
+   "pivotX": 0.49769,
+   "pivotY": 0.46131,
+   "name": "village_solar_m",
+   "ppu": 1056
+  },
+  {
+   "w": 1048,
+   "h": 624,
+   "pivotX": 0.49092,
+   "pivotY": 0.42691,
+   "name": "village_solar_site",
+   "ppu": 1056
+  },
+  {
+   "w": 1142,
+   "h": 686,
+   "pivotX": 0.49769,
+   "pivotY": 0.46131,
+   "name": "village_solar_w",
    "ppu": 1056
   },
   {
@@ -5567,6 +5727,14 @@
    "pivotX": 0.50359,
    "pivotY": 0.342,
    "name": "village_tower_e",
+   "ppu": 1056
+  },
+  {
+   "w": 854,
+   "h": 866,
+   "pivotX": 0.50359,
+   "pivotY": 0.28559,
+   "name": "village_treatment_1_e",
    "ppu": 1056
   },
   {

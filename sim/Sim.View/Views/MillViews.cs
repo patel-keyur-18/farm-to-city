@@ -280,7 +280,7 @@ namespace Sim.View.Views
                     MillLine l = m.Lines[line];
                     Row(vm, ctx, "why.mill.leaves.sold", PerKg(ctx, SoldPerKg(sim, m, l)));
                     Row(vm, ctx, "why.mill.leaves.bought", "−" + PerKg(ctx, MarketRules.RegionalPrice(sim, l.Input) * (Fixed.One + m.Commission)));
-                    Row(vm, ctx, "why.mill.leaves.power", "−" + PerKg(ctx, l.PowerPerKg * index));
+                    Row(vm, ctx, "why.mill.leaves.power", "−" + PerKg(ctx, l.PowerPerKg * index * Sim.Core.Town.SolarRules.Rate(sim)));
                     Text(vm, ctx, "why.mill.leaves.text", "share", ctx.Fmt.Percent(m.WholesaleShare), "commission", ctx.Fmt.Percent(m.Commission));
                     vm.Footnote = s.Get("why.mill.leaves.lesson");
                     return vm;

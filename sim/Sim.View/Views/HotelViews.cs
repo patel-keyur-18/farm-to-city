@@ -162,6 +162,7 @@ namespace Sim.View.Views
                 }
                 vm.Lines.Add(row);
             }
+            if (SolarSheet.LightNote(ctx, b) != null) vm.Lines.Add(new LineVm(s.Get("light.hotel"), s.Get("solar.aSeason", "amount", ctx.Fmt.Coins(Sim.Core.Finance.Money.RoundToCoin(Sim.Core.Business.LightRules.Season(sim, b)))), "light", id));
             vm.Lines.Add(new LineVm(s.Get("hotel.tomorrow"), null));
         }
 

@@ -89,7 +89,7 @@ namespace Sim.View.Views
             if (i == StationRules.Police)
             {
                 vm.Lines.Add(Row(ctx, i, K(i, "effect"), s.Get(K(i, "effectValue"), "n", Points(ctx, d.Gain), "w", Points(ctx, CivicRules.Def(sim, CivicDef.Watchman).Gain)), Effect));
-                vm.Lines.Add(Row(ctx, i, "station.reach", s.Get(K(i, "reachPlan"), "m", ctx.Fmt.Integer(d.Reach), "cap", ctx.Fmt.Integer(d.Capacity)), Reach));
+                vm.Lines.Add(Row(ctx, i, "station.reach", s.Get(K(i, "reachPlan"), "m", ctx.Fmt.Integer(d.Reach), "cap", ctx.Fmt.Integer(StationRules.Capacity(sim, i))), Reach));
                 long saved = WatchmanSaved(sim);
                 vm.Lines.Add(Row(ctx, i, "station.watchman", saved > 0 ? s.Get("station.watchmanSaves", "amount", ctx.Fmt.Coins(saved)) : s.Get("station.watchmanNone"), Watchman));
             }
@@ -156,7 +156,7 @@ namespace Sim.View.Views
             if (i == StationRules.Police)
             {
                 vm.Lines.Add(Row(ctx, i, "station.reach", s.Get("civic.reachValue", "m", ctx.Fmt.Integer(d.Reach), "in", ctx.Fmt.Integer(HomesInReach(sim)), "of", ctx.Fmt.Integer(sim.State.Citizens.Households.Count)), Reach));
-                vm.Lines.Add(Row(ctx, i, "station.serves", s.Get("station.servesValue", "n", ctx.Fmt.Integer(ClinicRules.Served(sim)), "cap", ctx.Fmt.Integer(d.Capacity)), Serves));
+                vm.Lines.Add(Row(ctx, i, "station.serves", s.Get("station.servesValue", "n", ctx.Fmt.Integer(ClinicRules.Served(sim)), "cap", ctx.Fmt.Integer(StationRules.Capacity(sim, i))), Serves));
                 vm.Lines.Add(LineVm.Header(s.Get("station.hdrDoes")));
                 if (TownLifeRules.Known(sim))
                 {
@@ -251,7 +251,7 @@ namespace Sim.View.Views
                     return FireWhy(ctx, "why.station.fire.title");
                 case StationSheet.Reach:
                     vm = New(ctx, "why.station.reach.title", s.Get("civic.reachShort", "m", ctx.Fmt.Integer(d.Reach)));
-                    Text(vm, ctx, "why.station." + StationSheet.Ids[i] + "Reach.text", "m", ctx.Fmt.Integer(d.Reach), "cap", ctx.Fmt.Integer(d.Capacity));
+                    Text(vm, ctx, "why.station." + StationSheet.Ids[i] + "Reach.text", "m", ctx.Fmt.Integer(d.Reach), "cap", ctx.Fmt.Integer(StationRules.Capacity(sim, i)));
                     return vm;
                 case StationSheet.Watchman:
                     vm = New(ctx, "why.station.watchman.title", Money(ctx, StationSheet.WatchmanSaved(sim)));
@@ -268,7 +268,7 @@ namespace Sim.View.Views
                     return vm;
                 case StationSheet.Serves:
                     vm = New(ctx, "why.station.serves.title", ctx.Fmt.Integer(ClinicRules.Served(sim)));
-                    Row(vm, ctx, "why.station.serves.cap", ctx.Fmt.Integer(d.Capacity));
+                    Row(vm, ctx, "why.station.serves.cap", ctx.Fmt.Integer(StationRules.Capacity(sim, i)));
                     Text(vm, ctx, "why.station.serves.text");
                     return vm;
                 case StationSheet.Crime:

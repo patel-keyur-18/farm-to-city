@@ -1,7 +1,20 @@
 {
   "landUse": { "feeRate": 0.04, "inPlanValue": 0.10 },
-  "homes": { "flatBaseRent": 2750, "firstFloorPremium": 0.08, "terraceBelonging": 0.05, "moveOutBelonging": 0.10, "puccaValue": 240000, "oneFamilyHappiness": 1, "shopRent": 8250, "shopJobs": 2, "shopTenantChance": 0.6, "shopTrades": ["tailor", "mobile_repair", "cloth", "footwear"], "roadFrontScore": 0.10, "shopFitOutShare": 0.333333333 },
+  "homes": { "flatBaseRent": 2750, "floorRent": [1.00, 1.08, 1.00, 0.95], "bigBuilding": { "clearMasonDays": 50 }, "terraceBelonging": 0.05, "moveOutBelonging": 0.10, "puccaValue": 240000, "oneFamilyHappiness": 1, "shopRent": 8250, "shopJobs": 2, "shopTenantChance": 0.6, "shopTrades": ["tailor", "mobile_repair", "cloth", "footwear"], "roadFrontScore": 0.10, "shopFitOutShare": 0.333333333 },
   "growth": { "from": 350, "span": 350, "max": 5, "slowFrom": 2000, "limit": 2500 },
+  "enlarge": {
+    "share": 0.70, "hours": 96, "suggestAt": 0.90,
+    "buildings": [
+      { "id": "clinic", "steps": [800] },
+      { "id": "hall", "steps": [1500, 2500] },
+      { "id": "playground", "steps": [400, 750] },
+      { "id": "police", "steps": [1500, 2500] },
+      { "id": "recycling", "steps": [1500, 2500] },
+      { "id": "secondary", "steps": [240] },
+      { "id": "treatment", "steps": [2500] },
+      { "id": "sewage", "steps": [2500] }
+    ]
+  },
   "estate": { "leaseYield": 0.025 },
   "gate": { "population": 350, "jobs": 35, "surplusCloses": 2 },
   "secondary": {
@@ -12,6 +25,7 @@
   "police": { "place": "police_plot", "work": "police_station", "cost": 400000, "share": 0.40, "buildHours": 96, "upkeep": 6000, "staff": 4, "reach": 1500, "capacity": 800, "gain": 0.8 },
   "embankment": { "place": "embankment_plot", "work": "embankment", "cost": 500000, "share": 0.40, "buildHours": 96, "upkeep": 3000 },
   "fire": { "place": "fire_plot", "work": "fire_station", "cost": 300000, "share": 0.40, "buildHours": 96, "upkeep": 5000, "staff": 3, "reach": 1500, "damageShare": 0.15 },
+  "solarPark": { "place": "solar_plot", "work": "solar_park", "cost": 1000000, "share": 0.40, "buildHours": 96, "upkeep": 4000, "powerCut": 0.30, "makes": 100000, "sellShare": 0.20, "environment": 5 },
   "crimeSize": { "above": 350, "perResidents": 10, "max": 30 },
   "river": { "step": 10, "sewageLoad": 60, "drainsShare": 0.5, "effluent": { "food_plant": [10, 20, 30], "rice_oil_mill": [5, 10, 15] }, "murkyBelow": 70, "foulBelow": 40, "environment": [0, 8, 15], "bankLandValue": ["0", "0.02", "0.04"], "canalYield": 0.05 },
   "plants": { "treatmentHealth": 0.02, "treatmentLandValue": 0.03, "sewageLandValue": 0.03 }

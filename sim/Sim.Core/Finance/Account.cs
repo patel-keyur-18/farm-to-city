@@ -148,6 +148,9 @@ namespace Sim.Core.Finance
         /// <summary>What a polluting business pays at the close while the pollution limits work: filters and a monitor, on its own books (spec 042 §3.4, G16, schema 36).</summary>
         Compliance = 5850,
 
+        /// <summary>A business's electricity after 20:00 (spec 049 §3.10): its light by the hour, paid to the town at the close.</summary>
+        EveningLight = 5860,
+
         /// <summary>A business's tax on its season profit (spec 022 §3.2), on its own books.</summary>
         BusinessTax = 5830,
 
@@ -171,6 +174,9 @@ namespace Sim.Core.Finance
 
         /// <summary>What the town's sorted waste sells for (spec 042 §3.5, save schema 40).</summary>
         SortedWaste = 4658,
+
+        /// <summary>The solar park's spare power, sold for the town (spec 049 §3.4, save schema 43).</summary>
+        SolarSales = 4659,
 
         /// <summary>Permit fees (spec 024).</summary>
         Fees = 4660,
@@ -242,6 +248,7 @@ namespace Sim.Core.Finance
             Account.Compliance, // spec 042 §3.4 (save schema 36)
             Account.SortedWaste, // spec 042 §3.5 (save schema 40)
             Account.ElectricityBills, Account.WaterBills, Account.BigRepairs, // specs 045, 046 (save schema 41)
+            Account.SolarSales, Account.EveningLight, // spec 049 (save schema 43)
         };
 
         /// <summary>
@@ -278,6 +285,7 @@ namespace Sim.Core.Finance
                 case Account.Compliance: return 36;
                 case Account.SortedWaste: return 40;
                 case Account.ElectricityBills: case Account.WaterBills: case Account.BigRepairs: return 41;
+                case Account.SolarSales: case Account.EveningLight: return 43;
                 default: return 0;
             }
         }

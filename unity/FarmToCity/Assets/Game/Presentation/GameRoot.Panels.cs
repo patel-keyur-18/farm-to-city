@@ -180,6 +180,15 @@ namespace Game.Presentation
                 case TreasurySheet.BudgetKind: _sheet.Show(TreasurySheet.BudgetSet(_ctx, (int)r.Id), refreshOnly); break; // US-139
                 case TaxSheet.Kind: _sheet.Show(TaxSheet.Build(_ctx), refreshOnly); break; // spec 022 §7, US-140
                 case PolicySheet.Kind: _sheet.Show(PolicySheet.Build(_ctx), refreshOnly); break; // spec 022 §7, US-141
+                case EnlargeSheet.ListKind: _sheet.Show(EnlargeSheet.List(_ctx), refreshOnly); break; // spec 047 §3.5: too small for the town
+                case EnlargeSheet.Kind:
+                    if (!EnlargeSheet.Offers(Sim, (int)r.Id)) // under way or at its last size: the building's own page says so (after its own command, AfterRun goes there)
+                    {
+                        if (!refreshOnly) Return(EnlargeSheet.Building(Sim, (int)r.Id));
+                        break;
+                    }
+                    _sheet.Show(EnlargeSheet.Build(_ctx, (int)r.Id), refreshOnly);
+                    break;
                 case TreasurySheet.GiveKind: _sheet.Show(TreasurySheet.Give(_ctx), refreshOnly); break;
                 case TreasurySheet.BooksKind: _sheet.Show(TreasurySheet.Books(_ctx), refreshOnly); break;
                 case TreasurySheet.StatementKind: _sheet.Show(TreasurySheet.Statement(_ctx, r.Id, r.Arg), refreshOnly); break;
@@ -238,6 +247,7 @@ namespace Game.Presentation
                 case "Offer": Return(new SheetRequest("Good", r.Id)); return;
                 case ZoningViews.SheetKind: case FlatViews.MakeKind: case FlatViews.BuildKind: if (_back.Count > 0) Back(); else _sheet.Close(); return; // chosen: back to the field, what was chosen there
                 case TownLifeSheet.PromiseKind: Return(new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.LifeTab)); return; // promised: back to the Town life tab, the petition marked
+                case EnlargeSheet.Kind: Return(EnlargeSheet.Building(Sim, (int)r.Id)); return; // started: its page shows the work
                 case TreasurySheet.GiveKind: Return(new SheetRequest(TreasurySheet.Kind, 0)); return; // given: back to the treasury to see its balance
                 case TreasurySheet.BudgetKind: Return(new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.BudgetTab)); return; // set: back to the Budget tab, the new figure there
                 case "Borrow": case "Repay": Return(new SheetRequest("Money", 0, MoneySheet.Wealth)); return;

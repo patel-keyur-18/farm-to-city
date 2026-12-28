@@ -215,7 +215,7 @@ namespace Sim.View.Tests
             Assert.That(play.Title, Is.EqualTo("The playground"));
             Assert.That(play.Actions, Is.Empty, "no staff, nothing to press");
             Assert.That(play.Lines.First(l => l.Label == "Who pays").Value, Does.Contain(C(sim, 1_000)));
-            Assert.That(play.Lines.First(l => l.Label.StartsWith("Capacity")).Value, Does.EndWith("served"));
+            Assert.That(play.Lines[0].Label, Is.EqualTo("Room for 150 children"));
             AssertWhys(sim, play);
         }
 

@@ -106,8 +106,11 @@ namespace Sim.Core.Town
         /// <summary>People the clinic serves: every citizen of your households (the old village's cohort joins them by spec 023 §3.5).</summary>
         public static int Served(Simulation sim) { return TreasuryRules.Residents(sim); }
 
+        /// <summary>The village clinic's own places, with its step (spec 047 §3.5).</summary>
+        public static int Places(Simulation sim) { return EnlargeRules.Places(sim, RepairRules.Clinic, Def(sim).Capacity); }
+
         /// <summary>The people the town's clinics can serve: the public one with any trained nurses, and yours.</summary>
-        public static int Capacity(Simulation sim) { return Def(sim).Capacity + ScholarshipRules.NurseCapacity(sim) + Business.PrivateClinicRules.Capacity(sim); }
+        public static int Capacity(Simulation sim) { return Places(sim) + ScholarshipRules.NurseCapacity(sim) + Business.PrivateClinicRules.Capacity(sim); }
 
         /// <summary><c>min(1, capacity ÷ people served)</c>: a slow decline, never a cliff (spec 023 §3.6).</summary>
         public static Fixed Scale(Simulation sim)

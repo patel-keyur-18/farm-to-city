@@ -72,6 +72,8 @@ namespace Sim.View.Views
             int shorts = NightRules.ShortCount(sim, b);
             var line = new LineVm(s.Get(NightRules.Offered(sim, b) ? "night.offered" : "night.row"), s.Get("night.short", "n", ctx.Fmt.Integer(shorts), "of", ctx.Fmt.Integer(d.NightLookBack)), "night", id)
                 { Icon = "coin", Note = s.Get("night.startNote", "wage", ctx.Fmt.Coins(NightRules.Wage(sim, b)), "need", ctx.Fmt.Integer(d.NightNeedDays)) };
+            long light = SolarSheet.NightLight(ctx, b); // spec 049 §3.10
+            if (light > 0) line.Note += " " + s.Get("night.light", "amount", ctx.Fmt.Coins(light));
             line.Action = ActionVm.Checked(ctx, "night:start", s.Get("night.start"), null, ActionKind.Secondary, at => new SetNightShift(at, id, true));
             vm.Lines.Add(line);
         }
