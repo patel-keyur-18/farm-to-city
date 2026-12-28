@@ -904,7 +904,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            var vm = new SheetVm { Icon = "family_house", Title = s.Get("homestead.title"), Subtitle = s.Get("homestead.subtitle", "n", ctx.Fmt.Integer(sim.Config.Game.Population.HousesPerAcre)) };
+            var vm = new SheetVm { Icon = "family_house", Title = s.Get("homestead.title"), Subtitle = s.Plural("homestead.subtitle", HouseRules.HousesOn(sim, tile.Id)) };
             bool rising = Sim.Core.Town.BigBuildingRules.Underway(sim, tile.Id) != null, big = rising || Sim.Core.Town.BigBuildingRules.Standing(sim, tile.Id).Exists(b => b.Layout == HouseLayout.BigBuilding);
             if (big) vm.Subtitle = s.Get(rising ? "big.subtitleWorks" : "big.subtitle"); // spec 047 §3.3, Preview 76
             LineVm offer = BigBuildingSheet.Offer(ctx, tile.Id);

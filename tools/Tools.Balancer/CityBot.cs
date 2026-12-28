@@ -9,12 +9,12 @@ using Sim.Core.Town;
 namespace Tools.Balancer
 {
     /// <summary>
-    /// US-344 (spec 047 §9): the Town bot that goes on developing after the Town: the water tower, the treatment plant and the lanes as the treasury can pay for them, and the
+    /// US-344 (spec 047 §9): the Town bot that goes on developing after the Town: the water tower, the drains (without them no builder puts up a big building, spec 047 §3.3), the treatment plant and the lanes as the treasury can pay for them, and the
     /// town plan widened over the plots round it, once a day. Builders do the rest.
     /// </summary>
     public sealed class CityBot : TownBot
     {
-        private static readonly string[] Works = { "water_tower", "water_treatment", "lane_w1", "lane_w2", "lane_w3", "lane_w4", "lane_e1", "lane_e2", "lane_e3" };
+        private static readonly string[] Works = { "water_tower", "drains", "water_treatment", "lane_w1", "lane_w2", "lane_w3", "lane_w4", "lane_e1", "lane_e2", "lane_e3" };
 
         public override string Name { get { return "city"; } }
 

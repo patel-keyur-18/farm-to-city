@@ -73,6 +73,7 @@ namespace Sim.View.Tests
             Simulation sim = Town(out int tile, HouseLayout.Flats, HouseLayout.Flats);
             SheetVm vm = U.Acre(sim, tile);
             LineVm offer = vm.Lines[0];
+            Assert.That(vm.Subtitle, Is.EqualTo("2 houses on this acre"));
             Assert.That(offer.Label, Is.EqualTo("One big building · 16 flats"));
             Assert.That(offer.Value, Does.StartWith("8 more flats · "));
             Assert.That(offer.Action.Enabled, Is.True, offer.Action.DisabledReason);
@@ -102,6 +103,7 @@ namespace Sim.View.Tests
             vm = U.Acre(sim, tile);
             Assert.That(vm.Subtitle, Is.EqualTo("One big building is going up"));
             Assert.That(Text(vm), Does.Contain("Being built · ready in").And.Contain("The 8 families").And.Contain("With relatives: 8 families"));
+            Assert.That(vm.Actions, Is.Empty, "its materials are in: no Materials today");
             Assert.That(vm.Lines.Count, Is.LessThan(10), "families in lines, not one by one");
             U.AssertWhys(sim, vm);
             MapVm map = MapView.Build(ViewKit2.Context(sim));

@@ -111,7 +111,7 @@ namespace Sim.Core.Tests
             Assert.That(HouseRules.HousesOn(sim, tile), Is.EqualTo(2), "it fills the acre while it goes up");
             Building b = Finish(sim, tile);
             Assert.That((b.Pucca, b.Layout, FlatRules.Homes(b)), Is.EqualTo((true, HouseLayout.BigBuilding, 16)));
-            Assert.That(sim.PendingEvents.OfType<FamilyHouseBuilt>().Count(), Is.EqualTo(1));
+            Assert.That(sim.PendingEvents.OfType<BigBuildingDone>().Count(), Is.EqualTo(1));
             long index = MarketRules.Indexed(sim, 2_750 * Coin);
             Fixed place = LeaseRules.Place(sim, tile);
             string[] share = { "1", "1.08", "1", "0.95" };
@@ -276,6 +276,21 @@ namespace Sim.Core.Tests
             Building big = Finish(sim, tile);
             Assert.That((big.BookValue, big.Depreciated, big.SeasonsDepreciated), Is.EqualTo((books + price, 0L, 0)));
             Assert.That(Kept(), Is.EqualTo(off), "the ledger agrees as before");
+        }
+
+        // Spec 047 §9: a slow, safe investment: 4 to 5% a season wherever it is put up, better than a new acre with two houses and than the savings deposit, and never quick money.
+        [TestCase(2)]
+        [TestCase(1)]
+        [TestCase(0)]
+        public void AsAnInvestment(int houses)
+        {
+            Simulation sim = Town(out int tile);
+            for (int i = 0; i < houses; i++) House(sim, tile);
+            double place = (double)LeaseRules.Place(sim, tile).MulRatio(1_000_000, 1).RoundToLong() / 1_000_000; // the spec's table is at place 1
+            double more = (BigBuildingRules.Yield(sim, tile) - BigBuildingRules.YieldNow(sim, tile)) / place, price = MarketRules.Indexed(sim, (houses == 2 ? 498_400 : houses == 1 ? 688_200 : 878_000) * Coin);
+            Assert.That(more / price, Is.InRange(0.042, 0.051));
+            double flats = 2 * 2 * (FlatRules.Rent(sim, tile, 1) + FlatRules.Rent(sim, tile, 3)) / place, acre = MarketRules.Indexed(sim, (120_000 + 2 * 239_800) * Coin);
+            Assert.That(more / price, Is.GreaterThan(flats / acre));
         }
 
         // AC-14: sixteen bills of 60,000, a flood on the ground floor's four flats only.
