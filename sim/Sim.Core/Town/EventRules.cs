@@ -522,7 +522,7 @@ namespace Sim.Core.Town
                         if (home != null && home.TileId >= 0 && !UtilityRules.HasWater(sim, home.TileId)) noWater = true;
                     }
                     if (noWater) Mul(ev.Mod("noWater"), 1);
-                    if (!ClinicRules.InPost(sim)) Mul(ev.Mod("noClinic"), 2);
+                    if (!ClinicRules.Cares(sim)) Mul(ev.Mod("noClinic"), 2);
                     break;
                 }
                 default:
@@ -938,9 +938,12 @@ namespace Sim.Core.Town
             if (s == null || s.Effects.Count == 0) return Fixed.One;
             long now = sim.State.Clock.SimTime;
             foreach (EventEffect e in s.Effects)
-                if (e.Kind == EventEffect.Epidemic && e.Until > now) return Fixed.FromRatio(e.Percent, 100) * (clinicCovers ? Def(sim).EpidemicDef.ClinicFactor : Fixed.One);
+                if (e.Kind == EventEffect.Epidemic && e.Until > now) return Fixed.FromRatio(e.Percent, 100) * (!clinicCovers ? Fixed.One : HospitalRules.Working(sim) ? HospitalRules.Def(sim).EpidemicFactor : Def(sim).EpidemicDef.ClinicFactor);
             return Fixed.One;
         }
+
+        /// <summary>How many days one that strikes now lasts: fewer with the hospital (spec 049 §3.3).</summary>
+        public static int EpidemicDays(Simulation sim) { return HospitalRules.Working(sim) ? HospitalRules.Def(sim).EpidemicDays : Def(sim).EpidemicDef.Days; }
 
         public static bool EpidemicOn(Simulation sim)
         {
@@ -1024,7 +1027,7 @@ namespace Sim.Core.Town
         {
             EpidemicDef e = Def(sim).EpidemicDef;
             Fixed factor = s.DisasterChoice == 1 ? e.CampFactor : s.DisasterChoice == 2 ? e.CloseFactor : e.SickFactor;
-            long until = now + e.Days * Day;
+            long until = now + EpidemicDays(sim) * Day;
             int def = Def(sim).IndexOf(EventsDef.Epidemic);
             s.Effects.Add(new EventEffect { Kind = EventEffect.Epidemic, Percent = (int)(factor * Fixed.FromInt(100)).RoundToLong(), Until = until, Def = def });
             if (s.DisasterChoice == 2) s.Effects.Add(new EventEffect { Kind = EventEffect.Flag, Code = CloseShops, Until = now + e.CloseDays * Day, Def = def });

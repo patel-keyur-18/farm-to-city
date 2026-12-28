@@ -109,8 +109,33 @@ namespace Sim.Core.Town
         /// <summary>The village clinic's own places, with its step (spec 047 §3.5).</summary>
         public static int Places(Simulation sim) { return EnlargeRules.Places(sim, RepairRules.Clinic, Def(sim).Capacity); }
 
-        /// <summary>The people the town's clinics can serve: the public one with any trained nurses, and yours.</summary>
-        public static int Capacity(Simulation sim) { return Places(sim) + ScholarshipRules.NurseCapacity(sim) + Business.PrivateClinicRules.Capacity(sim); }
+        /// <summary>The people the town's clinics can serve: the public side, and your private one.</summary>
+        public static int Capacity(Simulation sim) { return PublicCapacity(sim) + Business.PrivateClinicRules.Capacity(sim); }
+
+        /// <summary>
+        /// The public side's places: the clinic's with any trained nurses, and the hospital's beside them (spec 049 §3.3). Beside a working hospital the clinic counts only with its doctor, and its wear takes
+        /// places from it, not strength from everybody's care.
+        /// </summary>
+        public static int PublicCapacity(Simulation sim)
+        {
+            int clinic = Places(sim) + ScholarshipRules.NurseCapacity(sim);
+            if (!HospitalRules.Working(sim)) return clinic;
+            return HospitalRules.Places(sim) + (InPost(sim) ? (int)(Fixed.FromInt(clinic) * RepairRules.Strength(sim, RepairRules.Clinic)).FloorToLong() : 0);
+        }
+
+        /// <summary>Somebody cares for the town: the clinic's doctor, or the hospital.</summary>
+        public static bool Cares(Simulation sim) { return InPost(sim) || HospitalRules.Working(sim); }
+
+        // What the care does at full strength (spec 023 §3.2), the hospital's stronger values while it works (spec 049 §3.3).
+        public static Fixed SickCut(Simulation sim) { return HospitalRules.Working(sim) ? HospitalRules.Def(sim).SickCut : Def(sim).SickCut; }
+
+        public static Fixed LossCut(Simulation sim) { return HospitalRules.Working(sim) ? HospitalRules.Def(sim).LossCut : Def(sim).LossCut; }
+
+        public static Fixed GainBoost(Simulation sim) { return HospitalRules.Working(sim) ? HospitalRules.Def(sim).GainBoost : Def(sim).GainBoost; }
+
+        public static Fixed DeathCut(Simulation sim) { return HospitalRules.Working(sim) ? HospitalRules.Def(sim).DeathCut : Def(sim).DeathCut; }
+
+        private static Fixed Worn(Simulation sim) { return HospitalRules.Working(sim) ? Fixed.One : RepairRules.Strength(sim, RepairRules.Clinic); }
 
         /// <summary><c>min(1, capacity ÷ people served)</c>: a slow decline, never a cliff (spec 023 §3.6).</summary>
         public static Fixed Scale(Simulation sim)
@@ -120,7 +145,7 @@ namespace Sim.Core.Town
         }
 
         /// <summary>A home's tile is within the clinic's reach (spec 023 §3.6).</summary>
-        public static bool Covered(Simulation sim, int homeTile) { return CoverageRules.Within(sim, homeTile, Def(sim).Tile, Def(sim).Reach) || Business.BusRules.Near(sim, homeTile) || Business.PrivateClinicRules.Near(sim, homeTile); }
+        public static bool Covered(Simulation sim, int homeTile) { return HospitalRules.Working(sim) || CoverageRules.Within(sim, homeTile, Def(sim).Tile, Def(sim).Reach) || Business.BusRules.Near(sim, homeTile) || Business.PrivateClinicRules.Near(sim, homeTile); }
 
         /// <summary>
         /// A household's effect (spec 023 §3.2): <c>condition × covered × scale</c> with a doctor in post at an open clinic, else 0. Its home is
@@ -128,21 +153,21 @@ namespace Sim.Core.Town
         /// </summary>
         public static Fixed Effect(Simulation sim, Household x)
         {
-            if (x == null || !InPost(sim)) return Fixed.Zero;
+            if (x == null || !Cares(sim)) return Fixed.Zero;
             Building b = sim.State.Land.FindBuilding(x.HomeId);
-            return b != null && !Covered(sim, b.TileId) ? Fixed.Zero : Condition(sim) * Scale(sim) * RepairRules.Strength(sim, RepairRules.Clinic);
+            return b != null && !Covered(sim, b.TileId) ? Fixed.Zero : Condition(sim) * Scale(sim) * Worn(sim);
         }
 
         /// <summary>The effect for the founder, hands and workers (the farm and the village lie inside the reach): <c>condition × scale</c>.</summary>
         public static Fixed EffectTown(Simulation sim)
         {
-            return InPost(sim) ? Condition(sim) * Scale(sim) * RepairRules.Strength(sim, RepairRules.Clinic) : Fixed.Zero;
+            return Cares(sim) ? Condition(sim) * Scale(sim) * Worn(sim) : Fixed.Zero;
         }
 
         /// <summary>The chance of a sick day with the clinic's cut: <c>chance × (1 − sickCut × e)</c>.</summary>
         public static Fixed SickChance(Simulation sim, Fixed chance, Fixed e)
         {
-            Fixed sick = e == Fixed.Zero ? chance : chance * (Fixed.One - Def(sim).SickCut * e);
+            Fixed sick = e == Fixed.Zero ? chance : chance * (Fixed.One - SickCut(sim) * e);
             return EventRules.EpidemicOn(sim) ? sick * EventRules.EpidemicFactor(sim, e != Fixed.Zero) : sick; // an epidemic (spec 027 §3.4)
         }
 

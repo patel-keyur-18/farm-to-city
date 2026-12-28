@@ -48,16 +48,7 @@ namespace Sim.Core.Town
             return UtilityRules.Built(sim, UtilityDef.Grid) ? RejectReason.None : RejectReason.NoGrid;
         }
 
-        internal static void OnCommissioned(Simulation sim, long share)
-        {
-            DistrictBuildState s = State(sim);
-            long now = sim.State.Clock.SimTime;
-            s.Status = DistrictBuildStatus.Building;
-            s.StartedAt = now;
-            s.ReadyAt = now + Def(sim).BuildHours * 3600L;
-            s.Share = share;
-            s.JobId = sim.ScheduleJob(Job, 0, s.ReadyAt).Id;
-        }
+        internal static void OnCommissioned(Simulation sim, long share) { State(sim).Begin(sim, Job, Def(sim).BuildHours, share); }
 
         // ---- the price of electricity ----
 
@@ -166,11 +157,7 @@ namespace Sim.Core.Town
 
             public void OnDue(Simulation sim, Scheduling.Job job)
             {
-                DistrictBuildState s = State(sim);
-                sim.CompleteJob(job);
-                if (s == null || s.Status != DistrictBuildStatus.Building) return;
-                s.Status = DistrictBuildStatus.Open;
-                s.JobId = 0;
+                if (!DistrictBuildState.Finish(sim, State(sim), job)) return;
                 sim.Emit(new SolarParkOpened(sim.State.Clock.SimTime));
             }
         }

@@ -103,6 +103,7 @@ namespace Sim.Content
                 else if (req == "embankment") requires = LineRequires.Embankment;
                 else if (req == "solarPark") requires = LineRequires.SolarPark;
                 else if (req == "college") requires = LineRequires.College;
+                else if (req == "hospital") requires = LineRequires.Hospital;
                 else throw new ContentException(Join(p, "requires"), "must be treasury, school, clinic, clinicOpen, road, civic, civicStaffed, utility, roadPaved, roadRenewal, secondary, police or fire");
                 int civic = -1;
                 if (requires == LineRequires.CivicBuilt || requires == LineRequires.CivicStaffed)

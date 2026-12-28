@@ -471,6 +471,14 @@ namespace Sim.Core.Events
         protected override string Describe() { return "SolarParkOpened"; }
     }
 
+    /// <summary>The hospital opened (spec 049 §3.3).</summary>
+    public sealed class HospitalOpened : SimEvent
+    {
+        public HospitalOpened(long simTime) : base(simTime) { }
+
+        protected override string Describe() { return "HospitalOpened"; }
+    }
+
     /// <summary>The college opened (spec 049 §3.2): no scholarship is offered from now, and those on offer (<see cref="Withdrawn"/>) are gone.</summary>
     public sealed class CollegeOpened : SimEvent
     {

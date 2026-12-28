@@ -43,12 +43,13 @@ namespace Sim.Core.Business
         private static Fixed Clamp(Fixed v, Fixed lo, Fixed hi) { return v < lo ? lo : v > hi ? hi : v; }
 
         /// <summary>The share of visits that come private at a fee and stars, the public clinic's overflow among the rest included.</summary>
-        public static Fixed Share(Simulation sim, ClinicBusinessDef d, int preset, Fixed stars)
+        public static Fixed Share(Simulation sim, ClinicBusinessDef d, int preset, Fixed stars, bool asWithHospital = false)
         {
             Fixed share = Clamp(d.Share + d.FeeShift[preset] + d.StarShift * (stars - Fixed.FromInt(3)) + Town.ScholarshipRules.DoctorShare(sim, Working(sim)), Fixed.Zero, Fixed.One); // the town trusts its own doctor
             int served = ClinicRules.On(sim) ? ClinicRules.Served(sim) : 0;
-            int own = ClinicRules.On(sim) ? ClinicRules.Places(sim) + Town.ScholarshipRules.NurseCapacity(sim) : 0; // the public clinic with its trained nurses
-            Fixed overflow = !ClinicRules.InPost(sim) ? Fixed.One : served <= own ? Fixed.Zero : Fixed.FromRatio(served - own, served);
+            bool ahead = asWithHospital && HospitalRules.On(sim) && !HospitalRules.Working(sim); // what it would be: the plan says so before the hospital opens (spec 049 §3.3)
+            int own = ClinicRules.On(sim) ? ClinicRules.PublicCapacity(sim) + (ahead ? HospitalRules.Def(sim).Places : 0) : 0; // the public side: the clinic with its nurses, the hospital
+            Fixed overflow = !ClinicRules.Cares(sim) && !ahead ? Fixed.One : served <= own ? Fixed.Zero : Fixed.FromRatio(served - own, served);
             return share + (Fixed.One - share) * overflow;
         }
 
@@ -61,11 +62,11 @@ namespace Sim.Core.Business
         }
 
         /// <summary>A season's private visits at a fee and stars: your families one by one, then the old village's households.</summary>
-        public static long Visits(Simulation sim, ClinicBusinessDef d, int preset, Fixed stars)
+        public static long Visits(Simulation sim, ClinicBusinessDef d, int preset, Fixed stars, bool asWithHospital = false)
         {
             if (sim.State.Citizens == null) return 0;
             long fee = Fee(sim, d, preset);
-            Fixed share = Share(sim, d, preset, stars), two = Fixed.FromInt(2), visits = Fixed.Zero; // summed as parts, rounded once
+            Fixed share = Share(sim, d, preset, stars, asWithHospital), two = Fixed.FromInt(2), visits = Fixed.Zero; // summed as parts, rounded once
             foreach (Household x in sim.State.Citizens.Households)
             {
                 Fixed want = Fixed.Zero;

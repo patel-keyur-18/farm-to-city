@@ -51,16 +51,7 @@ namespace Sim.Core.Town
             return State(sim).Status != DistrictBuildStatus.None ? RejectReason.AlreadyBuilt : RejectReason.None;
         }
 
-        internal static void OnCommissioned(Simulation sim, long share)
-        {
-            DistrictBuildState s = State(sim);
-            long now = sim.State.Clock.SimTime;
-            s.Status = DistrictBuildStatus.Building;
-            s.StartedAt = now;
-            s.ReadyAt = now + Def(sim).BuildHours * 3600L;
-            s.Share = share;
-            s.JobId = sim.ScheduleJob(Job, 0, s.ReadyAt).Id;
-        }
+        internal static void OnCommissioned(Simulation sim, long share) { State(sim).Begin(sim, Job, Def(sim).BuildHours, share); }
 
         // ---- the students ----
 
@@ -181,11 +172,7 @@ namespace Sim.Core.Town
 
             public void OnDue(Simulation sim, Scheduling.Job job)
             {
-                DistrictBuildState s = State(sim);
-                sim.CompleteJob(job);
-                if (s == null || s.Status != DistrictBuildStatus.Building) return;
-                s.Status = DistrictBuildStatus.Open;
-                s.JobId = 0;
+                if (!DistrictBuildState.Finish(sim, State(sim), job)) return;
                 int withdrawn = ScholarshipRules.Offers(sim).Count;
                 sim.State.Citizens.ScholarOffers.Clear();
                 sim.Emit(new CollegeOpened(sim.State.Clock.SimTime, withdrawn));

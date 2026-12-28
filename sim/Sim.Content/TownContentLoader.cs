@@ -10,7 +10,7 @@ namespace Sim.Content
         {
             const string root = "town";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate", "police", "fire", "embankment", "crimeSize", "river", "plants", "growth", "enlarge", "solarPark", "college");
+            OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate", "police", "fire", "embankment", "crimeSize", "river", "plants", "growth", "enlarge", "solarPark", "college", "hospital");
             const string lp = root + ".landUse", ep = root + ".estate", hp = root + ".homes";
             JObject h = Object(Required(o, root, "homes"), hp);
             OnlyFields(h, hp, "flatBaseRent", "floorRent", "bigBuilding", "terraceBelonging", "moveOutBelonging", "puccaValue", "oneFamilyHappiness", "shopRent", "shopJobs", "shopTenantChance", "shopTrades", "roadFrontScore", "shopFitOutShare");
@@ -68,6 +68,7 @@ namespace Sim.Content
                 Enlarge = Enlarge(o, root, treasury, township, secondary, stations[0]),
                 SolarPark = SolarPark(o, root, treasury, map),
                 College = College(o, root, treasury, map),
+                Hospital = Hospital(o, root, treasury, map),
                 Secondary = secondary,
                 Stations = stations,
                 Embankment = Embankment(o, root, treasury, map),
@@ -295,6 +296,22 @@ namespace Sim.Content
                 Places = BoundedInt(s, p, "places", 1, 1000), Intake = BoundedInt(s, p, "intake", 1, 1000), Years = BoundedInt(s, p, "years", 1, 8), AgeMin = from, AgeMax = to,
                 OutsideBoost = Bounded(s, p, "outsideBoost", "0", "2"), TrainedSkill = BoundedInt(s, p, "trainedSkill", 0, 100),
                 TeacherShare = subjects[0], EngineerShare = subjects[1], DoctorShare = subjects[2], LandValue = Bounded(s, p, "landValue", "0", "0.2"), LandReach = BoundedInt(s, p, "landReach", 100, 100000),
+            };
+        }
+
+        private static HospitalDef Hospital(JObject o, string root, TreasuryDef treasury, MapDef map)
+        {
+            string p = root + ".hospital";
+            JObject s = Object(Required(o, root, "hospital"), p);
+            OnlyFields(s, p, "place", "work", "cost", "share", "buildHours", "upkeep", "places", "minCondition", "sickCut", "lossCut", "gainBoost", "deathCut", "epidemicDays", "epidemicFactor");
+            string work = DistrictWork(s, p, treasury, out long cost, out Sim.Core.Maths.Fixed share);
+            return new HospitalDef
+            {
+                Tile = map == null ? 0 : PlotTile(s, p, "hospital_plot", map), Tiles = Acres(map, "hospital_plot"), Work = work, Cost = cost, Share = share,
+                BuildHours = BoundedInt(s, p, "buildHours", 1, 24 * 30), Upkeep = Money(Required(s, p, "upkeep"), Join(p, "upkeep")),
+                Places = BoundedInt(s, p, "places", 1, 100000), MinCondition = Bounded(s, p, "minCondition", "0", "1"),
+                SickCut = Bounded(s, p, "sickCut", "0", "0.9"), LossCut = Bounded(s, p, "lossCut", "0", "0.9"), GainBoost = Bounded(s, p, "gainBoost", "0", "2"), DeathCut = Bounded(s, p, "deathCut", "0", "0.9"),
+                EpidemicDays = BoundedInt(s, p, "epidemicDays", 1, 30), EpidemicFactor = Bounded(s, p, "epidemicFactor", "0", "1"),
             };
         }
 

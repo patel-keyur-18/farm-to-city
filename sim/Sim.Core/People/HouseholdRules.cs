@@ -211,9 +211,8 @@ namespace Sim.Core.People
         /// </summary>
         private static Fixed Next(Simulation sim, PopulationDefs p, Citizen c, Household x, Fixed e)
         {
-            Definitions.ClinicDef clinic = e == Fixed.Zero ? null : Town.ClinicRules.Def(sim);
-            Fixed loss = clinic == null ? p.HealthLossPerSeason : p.HealthLossPerSeason * (Fixed.One - clinic.LossCut * e);
-            Fixed gain = clinic == null ? p.HealthGainPerSeason : p.HealthGainPerSeason * (Fixed.One + clinic.GainBoost * e);
+            Fixed loss = e == Fixed.Zero ? p.HealthLossPerSeason : p.HealthLossPerSeason * (Fixed.One - Town.ClinicRules.LossCut(sim) * e);
+            Fixed gain = e == Fixed.Zero ? p.HealthGainPerSeason : p.HealthGainPerSeason * (Fixed.One + Town.ClinicRules.GainBoost(sim) * e);
             Fixed health = x.FoodMet < Fixed.One ? c.Health - loss * (Fixed.One - x.FoodMet) : c.Health + gain;
             if (SchoolRules.IsPupil(sim, c)) health += Town.PolicyRules.MealHealth(sim); // spec 022 §3.5: the meals help children's health
             health -= Town.SmokeRules.Health(sim, x); // spec 025: a kiln's or a generator's smoke

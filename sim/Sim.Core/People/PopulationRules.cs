@@ -27,7 +27,7 @@ namespace Sim.Core.People
             Fixed chance = DeathChanceWithout(sim, c);
             if (chance == Fixed.Zero) return chance;
             Fixed e = Town.ClinicRules.Effect(sim, sim.State.Citizens.Household(c.HouseholdId));
-            return e == Fixed.Zero ? chance : chance * (Fixed.One - Town.ClinicRules.Def(sim).DeathCut * e); // spec 023 §3.2: the clinic's cut
+            return e == Fixed.Zero ? chance : chance * (Fixed.One - Town.ClinicRules.DeathCut(sim) * e); // spec 023 §3.2: the clinic's cut
         }
 
         /// <summary>The same chance without the clinic's cut: what the roll would have been, to count the elders who stayed well (spec 023 §3.2).</summary>
