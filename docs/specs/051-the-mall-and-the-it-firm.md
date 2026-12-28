@@ -34,6 +34,7 @@ Every number is content and a first figure at normal prices; the 200-seed run se
 | Its books | Its own, as a business's: rents in; guards and cleaning, light, repairs and tax out; you draw what is left. Nobody has to run it: it never counts as the one business you run, and needs no manager | guards and cleaning 1,000 a unit a season, empty or not; repairs 2% |
 | Hours | 10:00 to 21:00, so an hour of evening light a day (spec 049 §3.10) | `eveningLight` 100 |
 | Jobs | Each let unit gives town jobs (spec 036 §3.7) | 3 |
+| No power | With the grid stopped, or the solar park closed (spec 049 §3.4), the mall is dark: its shops sell nothing in those hours | |
 
 ### 3.2 Tenants (G1, US-354)
 
@@ -94,6 +95,7 @@ Example, 1,500 people: twelve small shops pay about 9,000 each, 1,08,000. A supe
 | Paid | At each close, for the season just gone | |
 | Idle | With the grid stopped, or the solar park closed (spec 049 §3.4), its desks earn nothing for those hours | |
 | Power | Computers and cooling, 30% less with the solar park | 1,000 a desk a season |
+| Repairs | A season, of its building and equipment, as every business | 2% |
 
 Example, 20 desks of your own graduates, 9,00,000 in pay: all steady 12,00,000 every season; all projects 16,00,000 or nothing; half and half 14,00,000 or 6,00,000.
 
@@ -132,7 +134,7 @@ Example, 20 desks of your own graduates, 9,00,000 in pay: all steady 12,00,000 e
 | Let to a supermarket | four units at a low rent | a third more crowd for the others | your kirana and stall lose about 15% | when its lease ends |
 | Leave a unit empty | its rent | a better name may ask | guards and cleaning go on | any close |
 | The second floor | 6,00,000 | 8 more rents once the town can fill them | | none |
-| Build the IT firm | 8,00,000 to 26,00,000 and a season's pay | 7 to 10 seasons with your own graduates | graduates stay in town | sell or close it |
+| Build the IT firm | 8,00,000 to 26,00,000 and a season's pay | 6 to 11 seasons with your own graduates, the largest firm soonest | graduates stay in town | sell or close it |
 | Desks on projects | none | more on average, nothing in a bad season | the cash you hold back | next close |
 
 ## 7. UI
@@ -167,7 +169,7 @@ Shop names are made up, never a real brand.
 | AC-7 | 72 hours away changes no tenant | `MallTests.Away` |
 | AC-8 | Graduates take desks by themselves, outsiders the rest by the switch, a graduate displaces one at the close | `ItFirmTests.Desks` |
 | AC-9 | Steady desks earn every season; projects earn or don't by one seeded roll, never while away; 0.40 in a recession | `ItFirmTests.Work`, `Roll` |
-| AC-10 | Idle with the grid or the solar park stopped | `ItFirmTests.NoPower` |
+| AC-10 | The firm idle and the mall dark with the grid or the solar park stopped | `ItFirmTests.NoPower`, `MallTests.NoPower` |
 | AC-11 | Save, load and clone; older saves load without them | `MigrationTests.City45`, `City46` |
 | AC-12 | Every page at 80, 100 and 125%, every number with a *Why?* | `MallViewTests`, `ItFirmViewTests`, `SheetLayoutCheck` |
 | AC-13 | On 200 seeds: the paybacks of §9; no money loop (letting and ending, the switch, the desks flipped); the 20% rule | `GateTests.MallTargets`, `ItFirmTargets` |

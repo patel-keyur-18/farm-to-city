@@ -61,8 +61,17 @@ namespace Sim.Core.Town
 
         // ---- the price of electricity ----
 
+        /// <summary>What a park short of its big repair still gives (spec 046 §3.4): the cut, the power made and its environment points alike.</summary>
+        private static Fixed Worn(Simulation sim) { return RepairRules.Strength(sim, RepairRules.SolarPark); }
+
+        /// <summary>The part of an electricity bill the park takes off while it works.</summary>
+        public static Fixed Cut(Simulation sim) { return Def(sim).PowerCut * Worn(sim); }
+
+        /// <summary>The town's environment points it brings now; none while it doesn't work.</summary>
+        public static Fixed Environment(Simulation sim) { return Working(sim) ? Fixed.FromInt(Def(sim).Environment) * Worn(sim) : Fixed.Zero; }
+
         /// <summary>What a coin of electricity costs now: 1, or less while the park works.</summary>
-        public static Fixed Rate(Simulation sim) { return Working(sim) ? Fixed.One - Def(sim).PowerCut : Fixed.One; }
+        public static Fixed Rate(Simulation sim) { return Working(sim) ? Fixed.One - Cut(sim) : Fixed.One; }
 
         /// <summary>An electricity bill at the price now.</summary>
         public static long Priced(Simulation sim, long full) { return Working(sim) ? Money.MulRate(full, Rate(sim)) : full; }
@@ -76,7 +85,7 @@ namespace Sim.Core.Town
         // ---- the spare ----
 
         /// <summary>What the park makes a season, at the full price.</summary>
-        public static long Makes(Simulation sim) { return MarketRules.Indexed(sim, Def(sim).Makes); }
+        public static long Makes(Simulation sim) { return Money.MulRate(MarketRules.Indexed(sim, Def(sim).Makes), Worn(sim)); }
 
         /// <summary>One user of electricity and what it uses a season, at the full price: a business's machines or its evening light, or a pump (1 the well's, 2 the borewell's).</summary>
         public readonly struct Use

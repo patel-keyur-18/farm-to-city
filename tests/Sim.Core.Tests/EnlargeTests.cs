@@ -89,6 +89,32 @@ namespace Sim.Core.Tests
             Assert.That(EnlargeRules.Next(sim, hall), Is.Null, "its last size");
         }
 
+        // AC-7: each building's own rules serve the new number, not only its page.
+        [Test]
+        public void EveryBuildingServesMore()
+        {
+            Simulation sim = Town();
+            for (int i = 0; i < 2; i++) StationRules.State(sim, i).Status = DistrictBuildStatus.Open;
+            SecondarySchoolRules.State(sim).Status = DistrictBuildStatus.Open;
+            var serves = new (int Building, System.Func<int> Room)[]
+            {
+                (RepairRules.Hall, () => CivicRules.Capacity(sim, CivicDef.Hall)), (RepairRules.Playground, () => CivicRules.Capacity(sim, CivicDef.Playground)), (RepairRules.Clinic, () => ClinicRules.Capacity(sim)),
+                (RepairRules.Police, () => StationRules.Capacity(sim, StationRules.Police)), (RepairRules.Secondary, () => SecondarySchoolRules.Capacity(sim)),
+                (RepairRules.OfUtility(UtilityDef.Recycling), () => UtilityRules.Capacity(sim, UtilityDef.Recycling)), (RepairRules.OfUtility(UtilityDef.Treatment), () => UtilityRules.Capacity(sim, UtilityDef.Treatment)),
+                (RepairRules.OfUtility(UtilityDef.Sewage), () => UtilityRules.Capacity(sim, UtilityDef.Sewage)),
+            };
+            Assert.That(serves.Select(x => x.Building), Is.EquivalentTo(EnlargeRules.Def(sim).Buildings.Select(b => b.Building)), "every one of them");
+            foreach ((int building, System.Func<int> room) in serves)
+            {
+                EnlargeBuildingDef b = EnlargeRules.Of(sim, building);
+                ElectionRules.State(sim).NextPoll = Now(sim) + 100 * 96 * Hour; // no code of conduct in the way
+                int extra = room() - b.Built; // the clinic's nurses and your private clinic beside it
+                Assert.That(Start(sim, b.Works[0]), Is.EqualTo(RejectReason.None), b.Works[0]);
+                Finish(sim, building);
+                Assert.That(room() - extra, Is.EqualTo(b.Steps[0]), RepairRules.Ids[building]);
+            }
+        }
+
         // The budget takes the upkeep's growth the hour the step is done, so a service that was fully paid stays so.
         [Test]
         public void BudgetFollows()
@@ -150,10 +176,11 @@ namespace Sim.Core.Tests
             Assert.That(mine - gift.State.Ledger.Cash, Is.EqualTo(50_000 * Coin));
 
             Simulation loan = Town();
+            BorrowingTests.Books(loan, 1_000_000);
             long cost = TreasuryRules.WorkCost(loan, "water_treatment_2"), borrow = cost / 2;
             CommandResult r = loan.Execute(new CommissionWorks(Now(loan), "water_treatment_2", 0, borrow, false, 16));
-            Assert.That(r.Reason, Is.EqualTo(TownDebtRules.Check(Town(), cost, false, borrow, 16)), "the borrowing rules answer as for any work");
-            if (r.Accepted) Assert.That(loan.State.Treasury.Debts.Single().WorkId, Is.EqualTo("water_treatment_2"));
+            Assert.That(r.Reason, Is.EqualTo(RejectReason.None), "a loan, as for any work of a lakh or more");
+            Assert.That(loan.State.Treasury.Debts.Single().WorkId, Is.EqualTo("water_treatment_2"));
 
             Simulation grant = Town();
             ElectionRules.State(grant).GrantLeft = 30_000 * Coin;

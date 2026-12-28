@@ -317,6 +317,14 @@ namespace Sim.Core.Tests
             b.TileId = tile;
             FloodRules.AtRisk(sim, out int here, out _, out _);
             Assert.That(after - (here - before) - before + (FloodRules.OnPlain(sim, tile) ? 4 : 0), Is.EqualTo(4), "the ground floor only");
+
+            Household[] families = homes.ToArray();
+            PendingEvent fire = EventEngineTests.Force(sim, "fire", b.Id);
+            Assert.That(fire.Target, Is.EqualTo(b.Id));
+            Assert.That(EventRules.State(sim).Waiting.Count(e => e.Target == b.Id), Is.EqualTo(1), "one fire for the building, not one a flat");
+            sim.AdvanceTo(Flats.T(sim) + Day);
+            Assert.That(sim.State.Land.Buildings, Does.Contain(b));
+            Assert.That(families.All(x => x.HomeId == b.Id), Is.True, "the families stay");
         }
 
         // AC-14: the acre is taken while the work goes on: the build ends, the families leave with the land, and nothing is left behind.

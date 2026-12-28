@@ -116,7 +116,7 @@ namespace Sim.Core.Business
         /// <summary>The plan's season, line by line (§3.3), for the plan screen and its *Why?*s.</summary>
         public sealed class Projection
         {
-            public long AreaGrams, OwnGrams, Fees, Sales, Wheat, Dung, Vet, Power, Repairs, Depreciation, Wage, Rent, Haulage, Interest, Loan, Revenue, Costs, Profit, Cost, CashNeeded;
+            public long AreaGrams, OwnGrams, Fees, Sales, Wheat, Dung, Vet, Power, Light, Repairs, Depreciation, Wage, Rent, Haulage, Interest, Loan, Revenue, Costs, Profit, Cost, CashNeeded;
 
             /// <summary>The costs a season with no work still brings (the kiln's Monsoon: wage, repairs, wear and interest, US-243), or 0.</summary>
             public long Off;
@@ -150,7 +150,7 @@ namespace Sim.Core.Business
             if (industrial && tile < 0) tile = Town.LandUseRules.PlanPlot(sim); // before a plot is picked: an estate plot and its road, once the estate is open
             Projection p = ByKind(sim, t, runYourself, ownPerDay, fee, loan, mix, pitch, tile, size);
             long light = LightRules.PerHour(sim, t, tile) * LightRules.DarkHours(t, t.OpenHour, t.CloseHour) * sim.Clock.DaysPerSeason; // spec 049 §3.10: at its usual hours
-            p.Power += light;
+            p.Light = light;
             p.Costs += light;
             p.Profit -= light;
             if (industrial)

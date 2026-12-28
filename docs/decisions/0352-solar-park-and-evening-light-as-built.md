@@ -7,7 +7,7 @@
 ## As built: the solar park
 
 1. **Three acres,** (12, 19) to (14, 19), not five. The owner, at Preview 79: five acres ran off the top of the screen, and a player must see where the park starts and ends. A sign stands on the acre by the gate until it is built, then posts and crates, then one long park in three pictures.
-2. **The district builds it in 96 hours** for 40% of 10,00,000. It is an ordinary work of the treasury, so town money, gifts, loans, bonds and lots, the regional grant and a rival chair work with no rule of their own. It needs the grid and the Town.
+2. **The district builds it in 96 hours** for 40% of 10,00,000. It is an ordinary work of the treasury, so town money, gifts, loans, bonds, the regional grant and a rival chair work with no rule of their own. It needs the grid and the Town.
 3. **30% off electricity** for everything of yours on the grid (the mills, the food plant, the pumps, the evening light) and for the homes. Diesel and cooking fuel cost the same.
 4. **Spare power** is a fifth of what is left of 1,00,000 a season. Power used is counted at the full price, whatever was paid for it, so the cheaper price never makes the use look smaller. Businesses that use more than the park makes still pay the lower price for all of it, and the page says that the grid brings the rest.
 5. **It stops** when Utilities is under half paid or the grid stops: full prices, nothing sold, and a banner that says which.
@@ -16,7 +16,7 @@
 ## As built: light after 20:00
 
 7. **By the hour:** 50, or 100 for the restaurant and the hotel, times the price index and the power's strength on that acre. The hotel burns light all night while it takes guests. A business that buys power by the kilo has no evening light to pay.
-8. **Paid at the close** from the business's cash, in its books as *Electricity*. The town takes it on the homes' electricity line, whose note names your share.
+8. **Paid at the close** from the business's cash, in its books as *Electricity after 20:00* (an account of its own since ADR 0354). The town takes it on the homes' electricity line, whose note names your share.
 9. **On screen** (Preview 79): each choice of hours says *light 200* or *no light* before you choose, with one line below; the restaurant says it under *Sittings*, the hotel on a row of its own. The *Why?* multiplies out: an hour, the dark hours a day, the days in a season.
 10. **Save schema 43** holds the park's build, the power used this season and last, and each business's light not yet paid.
 

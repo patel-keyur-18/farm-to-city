@@ -36,9 +36,17 @@ namespace Sim.Core.Business
         public static long Season(Simulation sim, Business b, int open, int close)
         {
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
-            int hours = DarkHours(t, open, close);
-            if (NightRules.Active(sim, b)) for (int h = 0; h < 24; h++) if (Dark(h) && NightRules.NightHour(sim, h) && !(h >= open && h < close)) hours++;
-            return PerHour(sim, t, b.TileId) * hours * sim.Clock.DaysPerSeason;
+            return PerHour(sim, t, b.TileId) * DarkHours(t, open, close) * sim.Clock.DaysPerSeason + (NightRules.Active(sim, b) ? NightSeason(sim, b, open, close) : 0);
+        }
+
+        /// <summary>A season's light for a night shift alone: its dark hours outside the business's own.</summary>
+        public static long NightSeason(Simulation sim, Business b) { return NightSeason(sim, b, b.OpenHour, b.CloseHour); }
+
+        private static long NightSeason(Simulation sim, Business b, int open, int close)
+        {
+            int hours = 0;
+            for (int h = 0; h < 24; h++) if (Dark(h) && NightRules.NightHour(sim, h) && !(h >= open && h < close)) hours++;
+            return PerHour(sim, BusinessRules.TypeOf(sim, b), b.TileId) * hours * sim.Clock.DaysPerSeason;
         }
 
         public static long Season(Simulation sim, Business b) { return Season(sim, b, b.OpenHour, b.CloseHour); }
@@ -69,7 +77,7 @@ namespace Sim.Core.Business
             due = System.Math.Min(due, b.Ledger.Cash);
             if (due <= 0) return;
             string reference = "business:" + b.Id;
-            b.Ledger.Post(now, closing, "ledger.light", reference, new Posting(Account.Power, due), new Posting(Account.Cash, -due));
+            b.Ledger.Post(now, closing, "ledger.light", reference, new Posting(Account.EveningLight, due), new Posting(Account.Cash, -due));
             SolarRules.Used(sim, due);
             if (TreasuryRules.IsOpen(sim)) TreasuryRules.State(sim).Ledger.Post(now, closing, "ledger.townLight", reference, new Posting(Account.Cash, due), new Posting(Account.ElectricityBills, -due));
         }

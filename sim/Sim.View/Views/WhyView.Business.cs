@@ -173,14 +173,14 @@ namespace Sim.View.Views
             Fixed index = ctx.Sim.State.Market.PriceIndex;
             int days = ctx.Sim.Clock.DaysPerSeason;
             int size = (int)(id / 4 / 1000 % 1000);
-            long value = line == "dung" ? p.Dung : line == "vet" ? p.Vet : line == "crew" ? CrewRules.SeasonWage(ctx.Sim, t, size) : t.Crew != null && line == "wage" ? BusinessRules.Wage(ctx.Sim, t) : line == "loan" ? (p.Loan > 0 ? p.Loan : BusinessBooks.MaxLoan(ctx.Sim, t)) : line == "interest" ? p.Interest : line == "cash" ? p.CashNeeded - p.Loan : line == "fees" ? p.Fees : line == "sales" ? p.Sales : line == "wheat" ? p.Wheat : line == "power" ? p.Power : line == "repairs" ? p.Repairs
+            long value = line == "dung" ? p.Dung : line == "vet" ? p.Vet : line == "crew" ? CrewRules.SeasonWage(ctx.Sim, t, size) : t.Crew != null && line == "wage" ? BusinessRules.Wage(ctx.Sim, t) : line == "loan" ? (p.Loan > 0 ? p.Loan : BusinessBooks.MaxLoan(ctx.Sim, t)) : line == "interest" ? p.Interest : line == "cash" ? p.CashNeeded - p.Loan : line == "fees" ? p.Fees : line == "sales" ? p.Sales : line == "wheat" ? p.Wheat : line == "power" ? p.Power : line == "light" ? p.Light : line == "repairs" ? p.Repairs
                 : line == "depreciation" ? p.Depreciation : line == "monsoon" ? p.Off : line == "wage" ? p.Wage : line == "rent" ? p.Rent : line == "haulage" ? p.Haulage : line == "profit" ? p.Profit : line == "cost" ? p.Cost : p.CashNeeded;
             RecipeDef first = t.ByRecipe ? BusinessRules.First(t, t.Products[0]) : null;
             string[] kl = ShopWords.KhataLoss(ctx);
             WhyVm vm = New(ctx, BusinessWords.Key(ctx, "why.plan." + line + ".title", t), line == "payback" ? BusinessPlanSheet.Payback(ctx, p) : ctx.Fmt.Coins(value),
                 "role", ctx.Strings.Get("business.role." + t.Worker));
             Text(vm, ctx, BusinessWords.Key(ctx, "why.plan." + line, t), "days", ctx.Fmt.Integer(days), "area", ctx.Fmt.Kg(p.AreaGrams / days), "own", ctx.Fmt.Kg(p.OwnGrams / days),
-                "fee", t.IsTuition ? ctx.Fmt.Coins(TuitionRules.FeeAt(ctx.Sim, t.Tuition, Fixed.One)) : ctx.Fmt.PricePerKg(t.Fee * index), "power", ctx.Fmt.PricePerKg(t.PowerPerKg * index), "share", ctx.Fmt.Percent(t.RepairsShare),
+                "fee", t.IsTuition ? ctx.Fmt.Coins(TuitionRules.FeeAt(ctx.Sim, t.Tuition, Fixed.One)) : ctx.Fmt.PricePerKg(t.Fee * index), "power", PowerPerKg(ctx, t), "share", ctx.Fmt.Percent(t.RepairsShare),
                 "pupils", t.IsTuition ? ctx.Fmt.Integer(p.OwnGrams) : "", "places", t.IsTuition ? ctx.Fmt.Integer(t.Tuition.Capacity) : "", "books", t.IsTuition ? ctx.Fmt.Coins(MarketRules.Indexed(ctx.Sim, t.Tuition.SuppliesPerPupil)) : "",
                 "cost", ctx.Fmt.Coins(p.Cost), "profit", ctx.Fmt.Coins(p.Profit), "role", ctx.Strings.Get("business.role." + t.Worker),
                 "loan", ctx.Fmt.Coins(p.Loan), "ltv", ctx.Fmt.Percent(BusinessRules.Defs(ctx.Sim).BusinessLtv), "seasons", ctx.Fmt.Integer(BusinessRules.Defs(ctx.Sim).TermSeasons),
@@ -191,6 +191,12 @@ namespace Sim.View.Views
                 "rent", ctx.Fmt.Coins(p.Rent), "wage", ctx.Fmt.Coins(p.Wage), "kg", t.IsKiln ? ctx.Fmt.Decimal1(t.Kiln.FuelKg) : "", "shares", ShopWords.GroceryShares(ctx), kl[0], kl[1], kl[2], kl[3], kl[4], kl[5], kl[6], kl[7], kl[8], kl[9]);
             if (line == "profit" || line == "payback") vm.Footnote = ctx.Strings.Get(BusinessWords.Key(ctx, "why.plan.lesson", t));
             return vm;
+        }
+
+        /// <summary>What a kilo's electricity costs now, the solar park's cut taken off; a rice and oil mill's is its paddy's.</summary>
+        private static string PowerPerKg(ViewContext ctx, BusinessTypeDef t)
+        {
+            return ctx.Fmt.PricePerKg((t.MillTrade != null ? t.MillTrade.Lines[0].PowerPerKg : t.PowerPerKg) * ctx.Sim.State.Market.PriceIndex * Sim.Core.Town.SolarRules.Rate(ctx.Sim));
         }
 
         /// <summary>A line of a business's books (US-116): what it counts, the figures behind it, the statement's lesson.</summary>
@@ -206,7 +212,7 @@ namespace Sim.View.Views
             string when = back == 0 ? ctx.Strings.Get("why.books.now") : ReportSheet.PeriodName(ctx, r.Period);
             WhyVm vm = New(ctx, "why.books.title", Money(ctx, Amount(line)), "line", BusinessBooksSheet.Label(ctx, b, line), "period", when);
             Text(vm, ctx, BusinessWords.Key(ctx, "why.books." + BusinessBooksSheet.Names[line], t), "area", ctx.Fmt.Kg(r.AreaGrams), "own", ctx.Fmt.Kg(r.OwnGrams), "kg", ctx.Fmt.Kg(r.AreaGrams + r.OwnGrams),
-                "fee", ctx.Fmt.PricePerKg(b.Fee * index), "power", ctx.Fmt.PricePerKg(t.PowerPerKg * index), "share", ctx.Fmt.Percent(t.RepairsShare),
+                "fee", ctx.Fmt.PricePerKg(b.Fee * index), "power", PowerPerKg(ctx, t), "share", ctx.Fmt.Percent(t.RepairsShare),
                 "building", Money(ctx, MarketRules.Indexed(sim, ShopRules.BuildingValue(t, b.Pitch))), "buildingLife", ctx.Fmt.Integer(ShopRules.BuildingLife(t, b.Pitch)),
                 "equipment", Money(ctx, MarketRules.Indexed(sim, t.EquipmentValue)), "equipmentLife", ctx.Fmt.Integer(t.EquipmentLifeSeasons),
                 "role", ctx.Strings.Get("business.role." + t.Worker), "compliance", ctx.Fmt.Percent(sim.Config.Game.Treasury.Policies.PollutionCompliance), "shares", ShopWords.GroceryShares(ctx), kl[0], kl[1], kl[2], kl[3], kl[4], kl[5], kl[6], kl[7], kl[8], kl[9]);
@@ -217,7 +223,7 @@ namespace Sim.View.Views
                 if (line == BusinessBooksSheet.Profit)
                 {
                     long running = Amount(BusinessBooksSheet.Wages) + Amount(BusinessBooksSheet.Power) + Amount(BusinessBooksSheet.Repairs)
-                        + Amount(BusinessBooksSheet.Depreciation) + Amount(BusinessBooksSheet.Interest) + Amount(BusinessBooksSheet.Rent) + Amount(BusinessBooksSheet.Compliance) + Amount(BusinessBooksSheet.Selling);
+                        + Amount(BusinessBooksSheet.Depreciation) + Amount(BusinessBooksSheet.Interest) + Amount(BusinessBooksSheet.Rent) + Amount(BusinessBooksSheet.Compliance) + Amount(BusinessBooksSheet.Light) + Amount(BusinessBooksSheet.Selling);
                     Row(vm, ctx, "why.books.rowRunning", "−" + Money(ctx, running));
                     // Marketing, bad debt, tax and losses on sales are in the profit too (review, 2026-11-26): one more row so the rows add up.
                     long other = Amount(BusinessBooksSheet.Fees) + Amount(BusinessBooksSheet.Sales) - Amount(BusinessBooksSheet.Goods) - running - Amount(BusinessBooksSheet.Profit);

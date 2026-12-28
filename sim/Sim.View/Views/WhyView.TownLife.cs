@@ -110,9 +110,23 @@ namespace Sim.View.Views
                 for (int j = step; j > 0; j--) if (Fixed.FromInt(steps[j].Livability) == home) { step = j; break; } // the step lived in at the reading (a score capped at 100: the current one)
                 vm.Rows.Add(new WhyRowVm(ctx.Strings.Get("why.life.home", "home", ctx.Strings.Get("home.short." + step)), ctx.Strings.Get("why.life.contrib", "n", ctx.Fmt.Decimal1(home))));
             }
-            // The environment score's shortfall against its parts is the dirty river, as at the reading (spec 042 §3.6).
-            if (i == TownLifeDef.Scores - 1 && parts - st.Reputation[i] >= Fixed.One)
-                vm.Rows.Add(new WhyRowVm(ctx.Strings.Get("why.life.river"), ctx.Strings.Get("why.life.riverLess", "n", ctx.Fmt.Integer((parts - st.Reputation[i]).RoundToLong()))));
+            // The environment score's rest beyond its parts, as at the reading: the solar park's points (spec 049 §3.4) less the dirty river's (spec 042 §3.6). The park gives 5 at most and a
+            // river's state takes 8 or 15, so the sum says which of them it was.
+            if (i == TownLifeDef.Scores - 1)
+            {
+                Fixed rest = st.Reputation[i] - parts, half = Fixed.FromRatio(1, 2), most = Fixed.FromInt(SolarRules.Def(ctx.Sim)?.Environment ?? 0);
+                int river = 0;
+                if (RiverRules.Def(ctx.Sim) != null)
+                    foreach (int less in RiverRules.Def(ctx.Sim).Environment)
+                    {
+                        river = less;
+                        if (rest + Fixed.FromInt(less) > -half) break;
+                    }
+                Fixed park = rest + Fixed.FromInt(river);
+                if (park > most) park = most;
+                if (park >= half) vm.Rows.Add(new WhyRowVm(ctx.Strings.Get("solar.title"), ctx.Strings.Get("why.life.contrib", "n", ctx.Fmt.Decimal1(park))));
+                if (river > 0) vm.Rows.Add(new WhyRowVm(ctx.Strings.Get("why.life.river"), ctx.Strings.Get("why.life.riverLess", "n", ctx.Fmt.Integer(river))));
+            }
             vm.Footnote = ctx.Strings.Get("why.life.score.text." + i);
             return vm;
         }

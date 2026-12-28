@@ -495,6 +495,7 @@ namespace Sim.View.Views
         {
             var s = ctx.Strings;
             string k = "notify." + n.Kind;
+            if (n.Kind == NotifyKind.HouseBuilt && n.CropId == AbsenceItem.Big) return (s.Get(k + ".big.title"), s.Get(k + ".big.body"));
             if (n.Kind == NotifyKind.OrdersPosted)
             {
                 // "3 supermarket orders: potato, radish and spinach" (spec 011 §3.5): names, never money.

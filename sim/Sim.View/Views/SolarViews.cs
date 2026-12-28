@@ -24,9 +24,12 @@ namespace Sim.View.Views
 
         private static string Coins(ViewContext ctx, long n) { return ctx.Fmt.Coins(n); }
 
-        internal static string Cut(ViewContext ctx) { return ctx.Fmt.Percent(SolarRules.Def(ctx.Sim).PowerCut); }
+        internal static string Cut(ViewContext ctx) { return ctx.Fmt.Percent(SolarRules.Cut(ctx.Sim)); }
 
-        internal static long Saving(Simulation sim, long full) { return Money.RoundToCoin(Money.MulRate(full, SolarRules.Def(sim).PowerCut)); }
+        /// <summary>Its environment points: "5", or what a worn park still gives.</summary>
+        internal static string EnvironmentText(ViewContext ctx) { Fixed n = SolarRules.Environment(ctx.Sim); return n == Fixed.FromInt((int)n.FloorToLong()) ? ctx.Fmt.Integer(n.FloorToLong()) : ctx.Fmt.Decimal1(n); }
+
+        internal static long Saving(Simulation sim, long full) { return Money.RoundToCoin(Money.MulRate(full, SolarRules.Cut(sim))); }
 
         internal static long SavedAll(Simulation sim)
         {
@@ -39,7 +42,7 @@ namespace Sim.View.Views
         internal static long BillsLess(Simulation sim)
         {
             long now = BillRules.Expected(sim).Power;
-            Fixed cut = SolarRules.Def(sim).PowerCut;
+            Fixed cut = SolarRules.Cut(sim);
             return Money.RoundToCoin(Money.MulRate(now, SolarRules.Working(sim) ? cut / (Fixed.One - cut) : cut));
         }
 
@@ -111,7 +114,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             SolarParkDef d = SolarRules.Def(sim);
             long spare = Money.RoundToCoin(SolarRules.SpareAhead(sim));
-            if (!works) vm.Lines.Add(new LineVm(s.Get(UtilityRules.Working(sim, UtilityDef.Grid) ? "solar.stoppedUpkeep" : "solar.stoppedGrid"), null) { Banner = true, NoteTone = Tone.Warn });
+            if (!works) vm.Lines.Add(new LineVm(s.Get(UtilityRules.Condition(sim) < UtilityRules.Defs(sim).MinCondition ? "solar.stoppedUpkeep" : "solar.stoppedGrid"), null) { Banner = true, NoteTone = Tone.Warn });
             vm.Lines.Add(LineVm.Header(s.Get("solar.hdrPower")));
             vm.Lines.Add(Row(ctx, "solar.makes", s.Get("solar.worth", "amount", Coins(ctx, works ? SolarRules.Makes(sim) : 0)), Makes));
             long use = SolarRules.SeasonUse(sim);
@@ -130,7 +133,7 @@ namespace Sim.View.Views
             if (works) vm.Lines.Add(Row(ctx, "solar.homeBill", s.Get("solar.homeBillValue", "now", ctx.Fmt.Amount(BillRules.PowerPrice(sim)), "was", ctx.Fmt.Amount(HomeFull(sim))), HomeBill));
             vm.Lines.Add(Row(ctx, "solar.bills", s.Get("solar.less", "amount", Coins(ctx, works ? BillsLess(sim) : 0)), Bills));
             vm.Lines.Add(Row(ctx, "solar.spareBrings", s.Get("solar.more", "amount", Coins(ctx, spare)), Spare));
-            vm.Lines.Add(Row(ctx, "solar.environment", works ? "+" + ctx.Fmt.Integer(d.Environment) : "0", Environment));
+            vm.Lines.Add(Row(ctx, "solar.environment", works ? "+" + EnvironmentText(ctx) : "0", Environment));
             vm.Lines.Add(LineVm.Header(s.Get("solar.hdrPark")));
             vm.Lines.Add(Row(ctx, "enlarge.upkeep", s.Get("solar.upkeepValue", "amount", Coins(ctx, SolarRules.Upkeep(sim))), Upkeep));
             foreach (LineVm l in vm.Lines) l.ValueRight = l.Note == null;
@@ -172,6 +175,9 @@ namespace Sim.View.Views
             return light <= 0 ? null : ctx.Strings.Get("light.note", "amount", Coins(ctx, light));
         }
 
+        /// <summary>What a night shift's light would add a season: its dark hours outside the business's own.</summary>
+        internal static long NightLight(ViewContext ctx, Sim.Core.Business.Business b) { return Money.RoundToCoin(Sim.Core.Business.LightRules.NightSeason(ctx.Sim, b)); }
+
         /// <summary>A choice of hours says what its light costs a season; null for every choice where none of them would pay any.</summary>
         internal static string LightChoice(ViewContext ctx, Sim.Core.Business.Business b, int open, int close)
         {
@@ -184,6 +190,21 @@ namespace Sim.View.Views
 
     public static partial class WhyView
     {
+        /// <summary>The title of a figure that is nothing while the park is stopped, or null for one that stays.</summary>
+        private static string StoppedTitle(long id)
+        {
+            if (id >= SolarSheet.User) return "why.solar.saves.title";
+            switch ((int)id)
+            {
+                case SolarSheet.Saves: return "why.solar.saves.title";
+                case SolarSheet.Spare: return "why.solar.spare.title";
+                case SolarSheet.Bills: return "why.solar.bills.title";
+                case SolarSheet.Makes: return "why.solar.makes.title";
+                case SolarSheet.Environment: return "why.solar.environment.title";
+                default: return null;
+            }
+        }
+
         private static WhyVm SolarWhy(ViewContext ctx, long id)
         {
             Simulation sim = ctx.Sim;
@@ -191,6 +212,12 @@ namespace Sim.View.Views
             SolarParkDef d = SolarRules.Def(sim);
             string cut = SolarSheet.Cut(ctx), sell = ctx.Fmt.Percent(d.SellShare);
             WhyVm vm;
+            if (SolarRules.IsOpen(sim) && !SolarRules.Working(sim) && StoppedTitle(id) is string title) // stopped: nothing until it works again, as its row says
+            {
+                vm = New(ctx, title, id == SolarSheet.Environment ? "0" : Money(ctx, 0));
+                Text(vm, ctx, "why.solar.stopped");
+                return vm;
+            }
             if (id >= SolarSheet.User)
             {
                 List<SolarRules.Use> uses = SolarRules.Uses(sim);
@@ -243,7 +270,7 @@ namespace Sim.View.Views
                     Text(vm, ctx, "why.solar.home.text");
                     return vm;
                 case SolarSheet.Environment:
-                    vm = New(ctx, "why.solar.environment.title", "+" + ctx.Fmt.Integer(d.Environment));
+                    vm = New(ctx, "why.solar.environment.title", "+" + SolarSheet.EnvironmentText(ctx));
                     Text(vm, ctx, "why.solar.environment.text");
                     return vm;
                 case SolarSheet.Whole:

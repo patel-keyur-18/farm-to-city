@@ -173,6 +173,18 @@ namespace Sim.Core.Tests
             Assert.That(RivalRules.Done(sim, "community_hall"), Is.True, "the next, a year on");
         }
 
+        // Spec 049 §3.8: the solar park ends his published plan, so a lost election never blocks the City.
+        [Test]
+        public void PlanEndsWithTheSolarPark()
+        {
+            Assert.That(ElectionRules.Def(SolarKit.Town()).Plan.Last(), Is.EqualTo("solar_park"));
+            Simulation sim = Opposed(1, "[\"solar_park\"]");
+            sim.State.Township.UtilitiesBuilt |= 1 << UtilityDef.Grid;
+            sim.AdvanceTo(TreasuryTests.NextClose(sim));
+            Assert.That(RivalRules.Done(sim, "solar_park"), Is.True, "he starts it from the treasury's cash");
+            Assert.That(SolarRules.State(sim).Status, Is.Not.EqualTo(DistrictBuildStatus.None));
+        }
+
         [Test]
         public void PayTheShare()
         {

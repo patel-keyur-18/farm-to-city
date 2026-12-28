@@ -66,6 +66,55 @@ namespace Sim.Core.Tests
             Assert.That(RepairRules.Price(sim, RepairRules.SolarPark), Is.EqualTo(Money.MulRate(SolarRules.Share(sim), Fixed.FromRatio(1, 10))).Within(1));
         }
 
+        // AC-1: refused before the Town; a gift, a loan, a bond and the regional grant pay for it as for any work; the district builds it, so no firm bids.
+        [Test]
+        public void PaidAsAWork()
+        {
+            Simulation early = SolarKit.Town();
+            early.State.Era.Current--;
+            Assert.That(early.Execute(new CommissionWorks(SolarKit.Now(early), "solar_park")).Reason, Is.EqualTo(RejectReason.EraLocked));
+
+            Simulation gift = SolarKit.Town();
+            ElectionRules.State(gift).GrantLeft = 0;
+            long mine = gift.State.Ledger.Cash, town = gift.State.Treasury.Cash, share = SolarRules.Share(gift);
+            Ok(gift, new CommissionWorks(SolarKit.Now(gift), "solar_park", 100_000 * Coin));
+            Assert.That((mine - gift.State.Ledger.Cash, town - gift.State.Treasury.Cash), Is.EqualTo((100_000 * Coin, share - 100_000 * Coin)));
+
+            foreach (bool bond in new[] { false, true })
+            {
+                Simulation debt = SolarKit.Town();
+                ElectionRules.State(debt).GrantLeft = 0;
+                BorrowingTests.Books(debt, 1_000_000);
+                long before = debt.State.Treasury.Cash, borrow = 50_000 * Coin;
+                Assert.That(TownDebtRules.Check(debt, share, bond, borrow, 16), Is.EqualTo(RejectReason.None));
+                Ok(debt, new CommissionWorks(SolarKit.Now(debt), "solar_park", 0, borrow, bond, 16));
+                Assert.That(debt.State.Treasury.Debts.Single().WorkId, Is.EqualTo("solar_park"));
+                Assert.That(before - debt.State.Treasury.Cash, Is.EqualTo(share - borrow));
+            }
+
+            Simulation grant = SolarKit.Town();
+            ElectionRules.State(grant).GrantLeft = 30_000 * Coin;
+            long paid = ElectionRules.GrantFor(grant, share), cash = grant.State.Treasury.Cash;
+            Assert.That(paid, Is.GreaterThan(0));
+            Ok(grant, new CommissionWorks(SolarKit.Now(grant), "solar_park"));
+            Assert.That(cash - grant.State.Treasury.Cash, Is.EqualTo(share - paid));
+            Assert.That(TenderRules.KindOf(grant, "solar_park"), Is.Null);
+        }
+
+        // Spec 046 §3.4: a park short of its big repair gives less, in all three things it gives, until it is repaired.
+        [TestCase(1, 0.75)]
+        [TestCase(2, 0.5)]
+        public void Worn(int step, double gives)
+        {
+            Simulation sim = SolarKit.Town();
+            SolarKit.Works(sim);
+            long makes = SolarRules.Makes(sim), home = SolarRules.Priced(sim, 100 * Coin);
+            RepairRules.Of(sim, RepairRules.SolarPark).Step = step;
+            Assert.That(100 * Coin - SolarRules.Priced(sim, 100 * Coin), Is.EqualTo((long)((100 * Coin - home) * gives)).Within(1));
+            Assert.That(SolarRules.Makes(sim), Is.EqualTo((long)(makes * gives)).Within(1));
+            Assert.That(SolarRules.Environment(sim), Is.EqualTo(Fixed.FromRatio(step == 1 ? 15 : 10, 4)));
+        }
+
         // AC-7: 30% off electricity, and nothing off diesel, coal or cooking fuel; none of it while the park is closed for want of upkeep.
         [Test]
         public void Cut()
@@ -74,12 +123,15 @@ namespace Sim.Core.Tests
             long home = BillRules.PowerPrice(sim);
             BusinessTypeDef flour = BusinessRules.Defs(sim).Types.Single(x => x.Id == "flour_mill"), rice = BusinessRules.Defs(sim).Types.Single(x => x.Id == "rice_oil_mill"), sweets = BusinessRules.Defs(sim).Types.Single(x => x.Id == "sweet_shop");
             System.Func<BusinessTypeDef, long> power = t => BusinessRules.Projected(sim, t, false, BusinessRules.DefaultOwnPerDay(sim, t), t.Fee).Power;
-            long flourWas = power(flour), riceWas = power(rice), fuelWas = power(sweets);
+            BusinessTypeDef plant = BusinessRules.Defs(sim).Types.Single(x => x.Id == "food_plant");
+            long flourWas = power(flour), riceWas = power(rice), fuelWas = power(sweets), plantWas = power(plant);
+            Assert.That(plantWas, Is.GreaterThan(0));
             Assert.That(flourWas, Is.GreaterThan(0));
             SolarKit.Works(sim);
             Assert.That(BillRules.PowerPrice(sim), Is.EqualTo(Money.MulRate(home, Fixed.FromRatio(7, 10))).Within(1));
             Assert.That((double)power(flour) / flourWas, Is.EqualTo(0.7).Within(0.001));
             Assert.That((double)power(rice) / riceWas, Is.EqualTo(0.7).Within(0.001));
+            Assert.That((double)power(plant) / plantWas, Is.EqualTo(0.7).Within(0.001));
             Assert.That(power(sweets), Is.EqualTo(fuelWas), "its fuel is not electricity");
             sim.State.Treasury.Condition[5] = Fixed.FromRatio(4, 10);
             Assert.That(SolarRules.Rate(sim), Is.EqualTo(Fixed.One), "closed under half its upkeep");
@@ -150,6 +202,13 @@ namespace Sim.Core.Tests
             System.Func<Ledger, string, long> cash = (l, key) => l.Entries.Where(e => e.DescriptionKey == key && e.Reference == "business:" + b.Id).SelectMany(e => e.Postings).Where(p => p.Account == Account.Cash).Sum(p => p.Amount);
             Assert.That(cash(b.Ledger, "ledger.light"), Is.EqualTo(-due));
             Assert.That(cash(sim.State.Treasury.Ledger, "ledger.townLight"), Is.EqualTo(due), "the town gets it, once");
+            Assert.That(b.Reports.Last().Balance(Account.EveningLight), Is.EqualTo(due), "a line of its own in the books");
+
+            // Closing the business pays what it still owes (the sprint's review: it went unpaid).
+            b.LightDue = 300 * Coin;
+            Ok(sim, new CloseBusiness(SolarKit.Now(sim), b.Id));
+            Assert.That(b.LightDue, Is.Zero);
+            Assert.That(cash(sim.State.Treasury.Ledger, "ledger.townLight"), Is.EqualTo(due + 300 * Coin));
             Assert.That(b.Ledger.Reconcile(), Is.Null);
             Assert.That(sim.State.Treasury.Ledger.Reconcile(), Is.Null);
         }

@@ -348,7 +348,7 @@ namespace Sim.View.Views
                         if (l.Neighbours && g != BusinessRules.NeighbourMilkGood(sim)) continue;
                         Row(vm, ctx, "why.plant.leaves.bought", "−" + PerKg(ctx, PlantRules.BuyPrice(sim, t, line, g, b?.Id ?? 0)), "good", s.Get(sim.Config.Game.Market.Goods[g].NameKey).ToLowerInvariant());
                     }
-                    Row(vm, ctx, "why.plant.leaves.power", "−" + PerKg(ctx, l.PowerPerKg * index));
+                    Row(vm, ctx, "why.plant.leaves.power", "−" + PerKg(ctx, l.PowerPerKg * index * SolarRules.Rate(sim)));
                     Text(vm, ctx, "why.plant.leaves.text", "share", ctx.Fmt.Percent(m.WholesaleShare), "commission", ctx.Fmt.Percent(m.Commission));
                     return vm;
                 }

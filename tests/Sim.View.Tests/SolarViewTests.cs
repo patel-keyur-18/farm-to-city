@@ -78,8 +78,81 @@ namespace Sim.View.Tests
             sim.State.Treasury.Condition[5] = Sim.Core.Maths.Fixed.FromRatio(4, 10);
             SheetVm stopped = Page(sim);
             Assert.That(stopped.Lines[0].Banner, Is.True);
+            Assert.That(stopped.Lines[0].Label, Does.Contain("Give Utilities more"), "it says which of the two stopped it");
+            foreach (string row in new[] { "Made", "Spare, sold at the close", "The bills bring", "The spare power brings", "The town's environment score" })
+            {
+                LineVm l = Row(stopped, row);
+                Assert.That(Num(WhyView.Build(ViewKit2.Context(sim), l.WhyKey, l.WhyId).Value), Is.EqualTo(0).And.EqualTo(Num(l.Value)), row + ": its Why says what the row says");
+            }
             Assert.That(Row(stopped, "Spare, sold at the close").Value, Is.EqualTo("0 coins to the town"));
             AssertWhys(sim, stopped);
+        }
+
+        // The sprint's review: every electricity price said in words is the price paid, and a worn park says what it still gives.
+        [Test]
+        public void PricesInWords_AreThePricesPaid()
+        {
+            Simulation sim = Town();
+            sim.State.Treasury.Condition[5] = Sim.Core.Maths.Fixed.One;
+            var types = BusinessRules.Defs(sim).Types.ToList();
+            string Power(string id) { return string.Join(" ", WhyView.Build(ViewKit2.Context(sim), "planPower", PlanRow(sim, types.FindIndex(t => t.Id == id), "plan.power").WhyId).Rows.Select(r => r.Label)); }
+            string flour = Power("flour_mill"), rice = Power("rice_oil_mill");
+            Assert.That(rice, Does.Not.Contain("0.00"));
+            SolarRules.State(sim).Status = DistrictBuildStatus.Open;
+            Assert.That(Num(Power("flour_mill").Substring(Power("flour_mill").IndexOf(':'))) / Num(flour.Substring(flour.IndexOf(':'))), Is.EqualTo(0.7).Within(0.02));
+            RepairRules.Of(sim, RepairRules.SolarPark).Step = 2;
+            Assert.That(Page(sim).Subtitle, Does.Not.Contain("30%"));
+            Assert.That(Row(Page(sim), "The town's environment score").Value, Is.EqualTo("+2.5"));
+        }
+
+        // Its light has a line of its own in the plan, the books and what the close takes; never "gas" or "every kilo ground".
+        [Test]
+        public void TheLight_HasItsOwnLine()
+        {
+            Simulation sim = Town();
+            sim.State.Treasury.Condition[5] = Sim.Core.Maths.Fixed.One;
+            var types = BusinessRules.Defs(sim).Types.ToList();
+            foreach (string id in new[] { "kirana", "restaurant", "hotel" })
+            {
+                LineVm light = PlanRow(sim, types.FindIndex(t => t.Id == id), "plan.light");
+                Assert.That(light, Is.Not.Null, id);
+                WhyTests.AssertWords(id, WhyView.Build(ViewKit2.Context(sim), light.WhyKey, light.WhyId));
+            }
+            Assert.That(PlanRow(sim, types.FindIndex(t => t.Id == "kirana"), "plan.power"), Is.Null, "it burns no fuel");
+            Business b = Kirana(sim);
+            b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.light", "test", new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.EveningLight, 200_00), new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Cash, -200_00));
+            LineVm books = BusinessSheet.Build(ViewKit2.Context(sim), b.Id, "books").Lines.Single(l => l.Label == "Electricity after 20:00");
+            Assert.That(Num(books.Value), Is.EqualTo(200));
+            WhyTests.AssertWords("books", WhyView.Build(ViewKit2.Context(sim), books.WhyKey, books.WhyId));
+            b.LightDue = 300_00;
+            Assert.That(Sim.Core.Finance.CloseDues.Businesses(sim).Single(d => d.BusinessId == b.Id).Light, Is.GreaterThanOrEqualTo(300_00));
+        }
+
+        // The environment score's rows add up to it, with the park, a dirty river, or both (the sprint's review).
+        [Test]
+        public void TheEnvironmentScore_AddsUp([Values(false, true)] bool park, [Values(100, 50, 10)] int river)
+        {
+            Simulation sim = Town();
+            sim.State.Treasury.Condition[5] = Sim.Core.Maths.Fixed.One;
+            if (park) SolarRules.State(sim).Status = DistrictBuildStatus.Open;
+            sim.State.Township.River.Read = true;
+            sim.State.Township.River.Quality = river;
+            TownLifeRules.AtClose(sim);
+            int env = TownLifeDef.Scores - 1;
+            WhyVm why = WhyView.Build(ViewKit2.Context(sim), "lifeScore", env);
+            double sum = why.Rows.Sum(r => Num(r.Value) * (r.Label == "The river" ? -1 : 1));
+            Assert.That(System.Math.Max(0, sum), Is.EqualTo(Num(why.Value)).Within(0.6), string.Join(" | ", why.Rows.Select(r => r.Label + " = " + r.Value)));
+            Assert.That(why.Rows.Any(r => r.Label == "The solar park"), Is.EqualTo(park));
+            Assert.That(why.Rows.Any(r => r.Label == "The river"), Is.EqualTo(river < 70));
+        }
+
+        private static double Num(string v) { return double.Parse(System.Text.RegularExpressions.Regex.Match(v.Replace(",", ""), @"[\d.]*\d").Value, System.Globalization.CultureInfo.InvariantCulture); }
+
+        private static LineVm PlanRow(Simulation sim, int type, string key)
+        {
+            ViewContext ctx = ViewKit2.Context(sim);
+            string label = ctx.Strings.Get(BusinessWords.Key(ctx, key, BusinessRules.Defs(sim).Types[type]));
+            return BusinessPlanSheet.Build(ctx, type, false).Lines.FirstOrDefault(l => l.Label == label);
         }
 
         [Test]
@@ -96,7 +169,6 @@ namespace Sim.View.Tests
             WhyVm why = WhyView.Build(ctx, hours.WhyKey, hours.WhyId);
             WhyTests.AssertWords("hours", why);
             Assert.That(why.Rows.Any(r => r.Label == "An hour of light"), Is.True);
-            double Num(string v) { return double.Parse(System.Text.RegularExpressions.Regex.Match(v.Replace(",", ""), @"[\d.]+").Value, System.Globalization.CultureInfo.InvariantCulture); }
             double Of(string label) { return Num(why.Rows.Single(r => r.Label == label).Value); }
             Assert.That(Of("An hour of light") * Of("Dark hours open a day") * Of("Days in a season"), Is.EqualTo(Of("Its light a season")).Within(1), "the rows make the season's light");
 

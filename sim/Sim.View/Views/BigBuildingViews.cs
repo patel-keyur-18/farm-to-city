@@ -195,6 +195,7 @@ namespace Sim.View.Views
             if (more > 0) vm.Rows.Add(new WhyRowVm(s.Get("why.big.payback"), s.Plural("why.big.seasons", (int)((q.Total + more - 1) / more))));
             vm.Rows.Add(new WhyRowVm(s.Get("why.big.needs", "need", ctx.Fmt.Percent(UpgradeRules.Def(sim).PuccaMinLandValue)), null));
             if (shop) vm.Rows.Add(new WhyRowVm(s.Get("why.big.shop"), null));
+            if (reused < standing.Count) vm.Rows.Add(new WhyRowVm(s.Get("why.big.kutcha"), null));
             vm.Footnote = s.Get("why.big.lesson");
             return vm;
         }

@@ -219,17 +219,17 @@ The community hall                             The card, before you pay
 | AC-1 | `G` follows §3.1 at 350, 500, 1,000, 1,750 and 2,500 residents, families slow from 2,000 and stop at 2,500 (and come again when the town shrinks), is 1 before the Town and is read once a day | `GrowthTests.Factor`, `GrowthTests.FromTheTown_OnceADay`, `GrowthTests.FillsUp` |
 | AC-2 | Families come, and materials arrive, `G` times as fast; pull still counts; earlier eras are unchanged to the coin | `GrowthTests.FamiliesAndMaterials`, the golden replays |
 | AC-3 | The growth line shows the first true state of §3.2, for each of the seven, with its button and *Why?* | `GrowthLineTests` (`HomesEmpty`, `Building_AndWhatItWaitsFor`, `NoPlot_SeasonEnd_TooFew`, `Housed_AndNearlyFull`, `Why`) |
-| AC-4 | The big building: its three prices (two houses, one, none; a kutcha house gives nothing back), its time, 16 flats with their rents by floor and bills; refused for each reason of §5 | `BigBuildingTests.Prices`, `BigBuildingTests.Flats`, `BigBuildingTests.Refused` |
+| AC-4 | The big building: its three prices (two houses, one, none; a kutcha house gives nothing back), its time, 16 flats with their rents by floor and bills; refused for each reason of §5 | `BigBuildingTests.Prices`, `BigBuildingTests.SixteenFlats`, `BigBuildingTests.Refused` |
 | AC-5 | Refused on an acre with a shop-house, with its reason; offered once it is flats again | `BigBuildingTests.ShopHouse` |
-| AC-6 | Builders raise, put up big buildings, then buy, within the works a close; the waiting count grows with `G` so that 10 works can be reached at 1,750 people | `BigBuildingTests.BuildersOrder` |
-| AC-7 | Each step of §3.5 changes the places, price, upkeep and repair as said; the building serves throughout | `EnlargeTests.Steps`, `EnlargeTests.Prices`, `EnlargeTests.BudgetFollows`, `EnlargeTests.DistrictBuilds`; the screens in `EnlargeViewTests` |
-| AC-8 | A step is refused as §5 says; a gift, a loan, a bond, a tender and the regional grant work as for any work; a rival takes a step of an overfull building | `EnlargeTests.Refused`, `EnlargeTests.PaidAsAWork`, `EnlargeTests.Rival` |
+| AC-6 | Builders raise, put up big buildings, then buy, within the works a close; the waiting count grows with `G` so that 10 works can be reached at 1,750 people | `BigBuildingTests.BuildersOrder`; the ten works in `GrowthTests` |
+| AC-7 | Each step of §3.5 changes the places, price, upkeep and repair as said; the building serves throughout | `EnlargeTests.Steps`, `EnlargeTests.EveryBuildingServesMore`, `EnlargeTests.Prices`, `EnlargeTests.BudgetFollows`, `EnlargeTests.DistrictBuilds`; the screens in `EnlargeViewTests` |
+| AC-8 | A step is refused as §5 says; a gift, a loan, a tender and the regional grant work as for any work (every step is under the 3,00,000 a bond needs); a rival takes a step of an overfull building | `EnlargeTests.Refused`, `EnlargeTests.PaidAsAWork`, `EnlargeTests.Rival` |
 | AC-14 | A big building: sixteen tax bills, one fire, a flood on the four ground-floor flats only, no change of layout, no second building on its acre; a seizure during the works ends them | `BigBuildingTests.TaxFireFlood`, `BigBuildingTests.Seized` |
 | AC-15 | The families there move out when the materials are in, to your empty homes first, else to relatives with the rent lost by the hour, still count as residents, and come back on their old lease at no higher rent; an open offer to a hand holds only its own house | `BigBuildingTests.MoveOutAndBack`, `GrowthTests.OfferHoldsOne` |
 | AC-9 | A 5,000-person town advances 72 h in under 2 s in the speed guard, and the results equal the old code's | `SpeedTests.FiveThousand`, the golden replays |
 | AC-10 | Schema 41 saves load: step 0, no reading until 6:00; round trip | `MigrationTests.Growth42`, `MigrationTests.Schema41_ReadsAtSix` |
 | AC-11 | Every number has a *Why?*; the books add up | `WhyTests.EveryNumberHasWhy`, `BooksAddUpTests` |
-| AC-12 | A tall house is tapped where it is drawn and doesn't hide a tap on the house behind; every new page fits at 80, 100 and 125% | `MapTapTests.TallHouse`, `SheetLayoutCheck` |
+| AC-12 | A tall house is tapped where it is drawn and doesn't hide a tap on the house behind; every new page fits at 80, 100 and 125% | `MapTapTests.TallPictureOpensBuilding`, `SheetLayoutCheck` |
 
 **Checked by hand as well** (no automated test can): every new screen in the Editor by scripted touch; §3.6's budgets on the phone at 2,500 people, at Phase 4B's device build, Sprint 58 (ADR 0353).
 

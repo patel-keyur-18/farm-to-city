@@ -22,7 +22,7 @@ Your fields and the valley's grow cotton, and the City's largest employer turns 
 
 ## 3. Rules and formulas
 
-*Filled gap by gap; a section is written when its gap is closed (§10).*
+Every number is content and a first figure; the 200-seed run sets them.
 
 ### 3.1 Cotton (G1, US-352)
 
@@ -121,7 +121,7 @@ Example: every home served by the sewage plant, a large food plant (30) and a la
 | --- | --- |
 | `PlantIdle` (existing) | the bell, the sheet |
 | `CleaningPlantBuilt` | a message, the away card |
-| `RiverChanged` (existing) | the Town page, the Chronicle |
+| `RiverTurned` (existing) | the Town page, the Chronicle |
 
 ## 6. Decision card
 

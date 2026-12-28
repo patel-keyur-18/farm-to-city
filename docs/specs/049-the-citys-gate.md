@@ -38,7 +38,7 @@ Money is `long` in 1/100 coin at year-0 prices and follows the price index; rate
 | --- | --- | --- |
 | From | The Town, in any order, one or all at a time | |
 | Who builds | The district, for its own money; the town pays a **40% share**. No bricks or masons of the town's day | `share` 0.40 |
-| Who pays the share | The treasury (`CommissionWorks`, its budget guard), your gift on the same card, a loan, a bond with your lots, the regional grant on works of 1,00,000 or more; as for the secondary school and the police station | |
+| Who pays the share | The treasury (`CommissionWorks`, its budget guard), your gift on the same card, a loan, a bond (your lots are bought from its page once it is issued, ADR 0354), the regional grant on works of 1,00,000 or more; as for the secondary school and the police station | |
 | Time | 96 h | `buildHours` |
 | Staff | The district's, paid by the district, there from the day it opens | |
 | Upkeep | The town's, each season, in its department; paid in the usual order. Under 50% of its department's condition it closes until paid | |
@@ -167,7 +167,7 @@ Every home the town's power reaches pays for its electricity already (spec 045).
 | How much | **50** an hour; **100** for a large place (the restaurant, the hotel). Times the price index and the strength of the power there, as a home's bill | `eveningLight` 0, 50 or 100 a type |
 | Not twice | A business that pays for its power by the kilo (the mills, the food plant) pays no evening bill | 0 |
 | Where | Only where the town's power reaches (the generator, then the grid). Elsewhere it burns oil lamps, as today, and pays nothing | |
-| Paid | At the season's close, from the business's cash by its usual rules; in its books as *Electricity*. It goes to the town, on the line of the homes' electricity bills | |
+| Paid | At the season's close, from the business's cash by its usual rules; in its books as *Electricity after 20:00*, a line and an account of its own. It goes to the town, on the line of the homes' electricity bills | |
 | Closed | Nothing for an hour it was shut: a festival, a strike, no worker, a fire's repair | |
 | The old village's shops | Not counted: their books are not kept | |
 | Shown | The hours row of the business (*Open until 21:00 · light about 200 a season*), before you choose longer hours; the business's books; the town's books; each with a *Why?* | |
@@ -229,7 +229,7 @@ Becoming a City
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | Each building: share, gift, loan, bond, lots, grant and tender as for the police station; opens after 96 h; upkeep, condition and big repair; refused before the Town | The park: `SolarParkTests.Build`; the college and the hospital: `CityWorksTests.EachBuilding` |
+| AC-1 | Each building: share, gift, loan, bond, lots, grant and tender as for the police station; opens after 96 h; upkeep, condition and big repair; refused before the Town | The park: `SolarParkTests.Build`, `SolarParkTests.PaidAsAWork`, `SolarParkTests.Worn`; the college and the hospital: `CityWorksTests.EachBuilding` |
 | AC-2 | Intake by marks within the places, only who may, and never a family that couldn't live without the pay; 4 seasons; a graduate's pay, skill and trade | `CollegeTests.Intake`, `CollegeTests.Finish` |
 | AC-3 | A graduate hired as teacher, engineer or doctor does what a scholarship's does | `CollegeTests.Trades` |
 | AC-4 | Once the college opens no scholarship is offered and a waiting offer is gone; a paid student finishes, returns bonded and takes the post | `CollegeTests.Scholarships` |

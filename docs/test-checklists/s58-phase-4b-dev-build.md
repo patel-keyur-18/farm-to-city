@@ -37,7 +37,7 @@ The developer panel opens by holding the time card.
 | 8 | Tap an acre of yours with two pucca houses → the big building's page | What it costs, what is used again, the rent of each floor; nothing in it needs a second reading | |
 | 9 | Treasury → *Too small for the town* (or a public building → *Enlarge*) | How full it is comes first; the picture on the map grows after the work | |
 | 10 | Tap the solar park, left of the grid station | Its power, what you save, what the town gets; you see where it starts and ends | |
-| 11 | A kirana's or tea stall's settings → its hours | *light …* or *no light* on each choice, before you choose | |
+| 11 | A kirana's settings → its hours | *light …* or *no light* on each choice, before you choose | |
 | 12 | Settings → text size 125%, then rows 8 to 11 again | Nothing cut off or overlapping. Set it back to 100% | |
 
 **What to report:** the screenshots of rows 3 and 4, the seconds of row 5, and anything that looked wrong, crowded or unclear.
