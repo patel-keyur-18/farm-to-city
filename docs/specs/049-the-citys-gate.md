@@ -1,6 +1,6 @@
 # 049. The City's gate
 
-- Status: Approved (the owner, 2026-12-28; C1 to C3 closed one per message; C4 and C5, found by the sprint's review, open)
+- Status: Approved (the owner, 2026-12-28; C1 to C3 closed one per message; C4 and C5 found by the sprint's review, C5 open)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Player journey and eras (6. City), City building (civic services, utilities), Citizens and workforce (education, health), The founder's family
@@ -107,7 +107,7 @@ The three shares are 10,80,000 at year-0 prices: about **29 lakh on day 400**. T
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | Needs | The grid connection (spec 025): the park feeds the grid | |
-| Cheaper power (C2) | Electricity costs **30%** less for every business of yours and for your pumps, borewell and motors, from the day it opens; each business's books show the power at the lower price | `powerCut` 0.30 |
+| Cheaper power (C2, C4) | Electricity costs **30%** less from the day it opens, for everything of yours that uses it: the flour mill, the rice and oil mill, the food plant, the pumps and the borewell, and the City's four businesses. Diesel, coal and cooking fuel stay as they are, though the books keep them in the same account; a business with no power bill (a shop, the bakery) saves nothing, and the park's page says so. A pump with its own solar panel (80% off) pays 30% less of what is left | `powerCut` 0.30 |
 | The City's businesses | The textile mill, mall, IT firm and export house run on it (specs 050 to 052): while it is closed for want of upkeep they are idle, as the food plant is when the grid stops | |
 | Spare power (C2) | The park makes power worth **1,00,000** a season at the full price. At each close what your businesses and pumps did not use is sold: **20%** of its worth comes into the treasury as its own line. Nobody using any: 20,000; half used: 10,000; all used: nothing. The cheaper price stays however much is used | `makes` 1,00,000, `sellShare` 0.20 |
 | Families | Their electricity bill (spec 045) stays as it is | |
@@ -214,7 +214,7 @@ Becoming a City
 | AC-4 | Once the college opens no scholarship is offered and a waiting offer is gone; a paid student finishes, returns bonded and takes the post | `CollegeTests.Scholarships` |
 | AC-5 | The hospital's and the clinic's places add up; the five effects as §3.3; alone when the clinic has no doctor | `HospitalTests.Cover`, `HospitalTests.Epidemic` |
 | AC-6 | The private clinic's plan names the hospital, and its visits fall by the overflow only | `HospitalTests.PrivateClinic` |
-| AC-7 | Power costs 30% less in every business and pump; the spare is sold by the formula, nothing once all is used; nothing while the park is closed | `SolarParkTests.Cut`, `SolarParkTests.Spare` |
+| AC-7 | Electricity costs 30% less in the mills, the plant and the pumps, and diesel, coal and fuel not a coin less; the spare is sold by the formula, nothing once all is used; nothing while the park is closed | `SolarParkTests.Cut`, `SolarParkTests.Spare` |
 | AC-8 | Your child: the fee, the seat, no hours meanwhile, home unpaid; the post, the wage from the business into your wallet to the coin, net worth unchanged by it; a daughter's match names the post | `FamilyCollegeTests` |
 | AC-9 | The gate's four goals latch, in any order; the unlock once; never blocked by a lost election | `CityGateGoalTests`, `RivalPlanTests.City` |
 | AC-10 | Older saves take the new plots' ground; round trips | `MigrationTests.Solar43`, `MigrationTests.City44` |
@@ -238,7 +238,7 @@ Becoming a City
 | C1 | When the college opens, do your scholarships stay? | **Closed (the owner, 2026-12-28): A.** The college takes over; no new scholarships (§3.2) |
 | C2 | What does the solar park do, when the grid already lights every home? | **Closed (the owner, 2026-12-28): both.** Cheaper power for every business, and the spare power sold for the town (§3.4) |
 | C3 | What can your graduate child do in your business, and for what pay? | **Closed (the owner, 2026-12-28): B.** The post at the usual wage, which comes home to you (§3.5) |
-| C4 | Only the flour mill, the rice and oil mill, the food plant and the pumps pay for electricity today (the review). Who gains from the cheaper power? | open |
+| C4 | Only the flour mill, the rice and oil mill, the food plant and the pumps pay for electricity today (the review). Who gains from the cheaper power? | **Closed (the owner, 2026-12-28): A.** Those that use electricity, and the page says so (§3.4) |
 | C5 | A teacher's post pays 20,000 a season, less than the 29,700 a graduate earns outside (the review). What does a graduate teacher earn? | open |
 
 ## 11. Cut first
