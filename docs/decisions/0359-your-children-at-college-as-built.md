@@ -1,7 +1,7 @@
 # 0359. US-351 your children at college as built
 
 - **Date:** 2026-12-28
-- **Status:** With the owner (Preview 83 approved before the code; points 4 to 6 were settled while building)
+- **Status:** Accepted with the story (the owner approved Preview 83 before the code, and points 4 to 6, settled while building, with it)
 - **Related:** ADR 0341 (§12), 0355 (the college), 0296 to 0298 (scholarships and what a trained professional does), 0216 (grown children's work); spec 049 §3.5
 
 ## As built
