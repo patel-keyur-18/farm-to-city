@@ -43,14 +43,14 @@ Money is `long` in 1/100 coin at year-0 prices and follows the price index; rate
 | Staff | The district's, paid by the district, there from the day it opens | |
 | Upkeep | The town's, each season, in its department; paid in the usual order. Under 50% of its department's condition it closes until paid | |
 | Big repair | 10% of the town's share every 5 game years (spec 046) | |
-| Where | Nine acres of scrub beside the highway, never for sale: no field is taken and no older town has anything there. **The map preview fixes them** (ADR 0064) | below |
+| Where | Seven acres of scrub beside the highway, never for sale: no field is taken and no older town has anything there. **Fixed by Preview 79** (ADR 0064) | below |
 | Reach | The whole map (ADR 0334) | |
 
-| Building | Costs the district | The town's share | Upkeep a season | Plot (proposed) |
+| Building | Costs the district | The town's share | Upkeep a season | Plot |
 | --- | --- | --- | --- | --- |
 | College | 8,00,000 | **3,20,000** | 5,000 (Education) | two acres, (21, 19) and (22, 19) |
 | Hospital | 9,00,000 | **3,60,000** | 7,000 (Health) | two acres, (24, 19) and (25, 19) |
-| Solar park | 10,00,000 | **4,00,000** | 4,000 (Utilities) | five acres, (10, 19) to (14, 19), beside the grid station |
+| Solar park | 10,00,000 | **4,00,000** | 4,000 (Utilities) | three acres, (12, 19) to (14, 19), beside the grid station (five at first; the owner, Preview 79: both its ends must be seen at once) |
 
 **Why these prices.** Measured 2026-12-27 in three fast-growing test towns (US-344's rules, a mayor who goes on developing):
 
@@ -184,7 +184,7 @@ Examples, year-0 prices, a season of 4 days: a kirana 200, a restaurant 800, a h
 | `town.json` `cityGate` | `population` | int | 1,500 | 100 to 10,000 |
 | `businesses.json` | `eveningLight` | long, coins an hour | §3.10 | 0 to 1,000 |
 | `treasury.json` `works`, `lines` | `college`, `hospital`, `solar_park` and their upkeep | | §3.1 | |
-| `map.json` | nine acres' terrain and three places | | §3.1 | |
+| `map.json` | seven acres' terrain and three places | | §3.1 | |
 
 **State** (save schema 43 for the solar park in Sprint 54, 44 for the rest in Sprint 55): each building's `DistrictBuildState`; the power used since the last close, and each business's light not yet paid; a citizen's seasons at the college and subject; your child's fee; the City gate's goals. Hashed once used.
 
