@@ -1,6 +1,6 @@
 # 049. The City's gate
 
-- Status: In review (first draft 2026-12-27; C1 to C3 open)
+- Status: In review (first draft 2026-12-27; C2 and C3 open)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Player journey and eras (6. City), City building (civic services, utilities), Citizens and workforce (education, health), The founder's family
@@ -73,7 +73,7 @@ The three shares are 10,80,000 at year-0 prices: about **29 lakh on day 400**. T
 | Finishing | *Graduate* (education level 4) in their subject; crafting skill at least 50 | |
 | Pay outside | A graduate earns **50%** more than somebody who can only read (*Secondary*: 20%) | 0.50 |
 | In your businesses | A graduate asks for work on the hiring board like anyone, with the trade on the row: a **teacher** for your tuition centre, an **engineer** for your construction firm, a **doctor** for your private clinic. Each does what a scholarship's does today (spec 043 §3.7): +2 a season for each child, +10% mason-days, +10 points of visits. Any graduate may work in the IT firm (spec 051) | |
-| The scholarships | **C1, open** | |
+| The scholarships | **The college takes over (C1).** From its opening no new scholarship is offered; an offer still waiting is withdrawn with a line that says why. A student you already pay for finishes as promised, comes back bonded, and gets the post as today. No new nurses: the hospital more than covers them. A graduate is nobody's: they may leave you like any worker | |
 | The household | A student or graduate at home meets its *Education* need in full | |
 | Land value | +0.06 within 3,000 m, beside the secondary school's | 0.06 |
 | Shown | The college's page: students by subject, finishing this season, places left, graduates in the town and where they work; each with a *Why?*. A Codex card *A college of its own* | |
@@ -202,7 +202,7 @@ Becoming a City
 | AC-1 | Each building: share, gift, loan, bond, lots, grant and tender as for the police station; opens after 96 h; upkeep, condition and big repair; refused before the Town | `CityWorksTests.EachBuilding` |
 | AC-2 | Intake by marks within the places, only who may, and never a family that couldn't live without the pay; 4 seasons; a graduate's pay, skill and trade | `CollegeTests.Intake`, `CollegeTests.Finish` |
 | AC-3 | A graduate hired as teacher, engineer or doctor does what a scholarship's does | `CollegeTests.Trades` |
-| AC-4 | C1's answer | `CollegeTests.Scholarships` |
+| AC-4 | Once the college opens no scholarship is offered and a waiting offer is gone; a paid student finishes, returns bonded and takes the post | `CollegeTests.Scholarships` |
 | AC-5 | The hospital's and the clinic's places add up; the five effects as §3.3; alone when the clinic has no doctor | `HospitalTests.Cover`, `HospitalTests.Epidemic` |
 | AC-6 | The private clinic's plan names the hospital, and its visits fall by the overflow only | `HospitalTests.PrivateClinic` |
 | AC-7 | C2's answer | `SolarParkTests` |
@@ -226,7 +226,7 @@ Becoming a City
 
 | # | Question | Decision |
 | --- | --- | --- |
-| C1 | When the college opens, do your scholarships stay? | open |
+| C1 | When the college opens, do your scholarships stay? | **Closed (the owner, 2026-12-28): A.** The college takes over; no new scholarships (§3.2) |
 | C2 | What does the solar park do, when the grid already lights every home? | open |
 | C3 | What can your graduate child do in your business, and for what pay? | open |
 
