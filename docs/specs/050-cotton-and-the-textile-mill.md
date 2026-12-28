@@ -1,6 +1,6 @@
 # 050. Cotton and the textile mill
 
-- Status: Draft (gaps being closed with the owner, one per message)
+- Status: In review (every gap closed with the owner, 2026-12-28)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: the crop list and calendar, the City's businesses, supply chains ("Cotton → gin → spinning mill → weaving → tailor → clothes")
@@ -29,6 +29,7 @@ Your fields and the valley's grow cotton, and the City's largest employer turns 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | Sown | In the Monsoon only (kharif). A crop sown late in the Monsoon ripens in the Winter, as every crop does | |
+| Opens | From the Village. Before it the sow sheet and a hand's list leave it out, and the crop calendar shows it with *From the Village* | `era` village |
 | Growth | 48 hours, the only field crop longer than 15 | `growthMinutes` 2,880 |
 | Harvest | 450 kg of raw cotton an acre a season, so about 225 kg a crop | `seasonYieldPerAcre` 450 |
 | Price | 75 a kg | `basePrice` 75 |
@@ -98,7 +99,7 @@ Example: every home served by the sewage plant, a large food plant (30) and a la
 
 | Definition | Field | Default | Bounds |
 | --- | --- | --- | --- |
-| `crops.json` `cotton` | season, growth, yield, moisture as §3.1; seed 0.9 kg an acre a season, never saved (hybrid); labour 3.5 h an acre a day; fertility 5 a season | | the loader's crop bounds |
+| `crops.json` `cotton` | `era` (a new optional field; none means from the first day), season, growth, yield, moisture as §3.1; seed 0.9 kg an acre a season, never saved (hybrid); labour 3.5 h an acre a day; fertility 5 a season | | the loader's crop bounds |
 | `goods.json` | `cotton` (kg, 75, not eaten), `seed_cotton` (kg, 2,000), `cottonseed` (kg, 25, not eaten); `cloth` gains `kgEach` 0.15 | | price > 0 |
 | `region.json` | `cotton`: season factors Spring 1.00, Summer 1.05, Monsoon 1.05, Winter 0.90; the trader takes 1,000 kg a day; `cottonseed` and `seed_cotton` | | |
 | `businesses.json` `textile_mill` | era, needs, sizes (§3.3), one line with its two outputs, power a kg, `cleaning` | §3.3 to §3.6 | share 0 to 1; leaves 0 to 1 |
@@ -148,7 +149,7 @@ Textile mill · 100 workers
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | Cotton is sown in the Monsoon only, ripens in 48 hours (72 hours away included) and yields 450 kg an acre a season at every factor 1; its seed is never saved | `CottonTests.Season`, `CropTests.CropLadder_SeasonTotals` |
+| AC-1 | Cotton is refused before the Village; it is sown in the Monsoon only, ripens in 48 hours (72 hours away included) and yields 450 kg an acre a season at every factor 1; its seed is never saved | `CottonTests.Season`, `CropTests.CropLadder_SeasonTotals` |
 | AC-2 | An acre of cotton earns within 15% of an acre of rice a season, seed paid | `CottonTests.Margin` |
 | AC-3 | A kilo of cotton gives 2 m of cloth and 0.6 kg of seed, to the gram over a day | `TextileTests.Recipe` |
 | AC-4 | Your cotton first, by the setting and never contract-held; the valley's fills the rest; none is bought on a day it would lose | `TextileTests.Buying` |
@@ -181,4 +182,6 @@ Textile mill · 100 workers
 | G3 How many people work there, and its sizes (2026-12-28) | A: 40, 70 or 100 workers, the City's largest employer; a season's pay in advance as in the other mills |
 | G4 Who buys the cloth (2026-12-28) | A: your tailor, then the village, then the wholesaler takes all the rest at about 5% under the market; the export house's contracts (spec 052) pay more and are a choice, never a rescue |
 | G5 What it does to its neighbours and the river (2026-12-28) | A: a heavy load on the river (15, 25 or 35), and a cleaning plant of its own, bought once for 10% of the mill's price, that leaves a fifth of it; a mill with one pays no compliance under the limits policy (5% of a large mill's sales, about 4,10,000, would be nearly all its profit) |
-| G6 From when cotton can be sown | Open |
+| G6 From when cotton can be sown (2026-12-28) | A: from the Village; the first weeks stay simple, and it serves about 360 days before the mill |
+
+**Open:** none.
