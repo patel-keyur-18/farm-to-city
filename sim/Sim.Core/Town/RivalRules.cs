@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Sim.Core.Commands;
 using Sim.Core.Definitions;
 using Sim.Core.Events;
@@ -51,8 +52,15 @@ namespace Sim.Core.Town
 
         public static bool InPlan(Simulation sim, string work)
         {
-            foreach (string id in Def(sim).Plan) if (id == work) return true;
-            return false;
+            return Items(sim).Contains(work);
+        }
+
+        /// <summary>The published plan, and after it the next step of each public building that is too small, the fullest first (spec 047 §3.5).</summary>
+        public static List<string> Items(Simulation sim)
+        {
+            var items = new List<string>(Def(sim).Plan);
+            foreach (int b in EnlargeRules.Crowded(sim)) if (EnlargeRules.TooSmall(sim, b)) items.Add(EnlargeRules.Next(sim, b));
+            return items;
         }
 
         public static bool Done(Simulation sim, string work) { return TreasuryRules.State(sim).Works.Exists(w => w.WorkId == work); }
@@ -60,7 +68,7 @@ namespace Sim.Core.Town
         /// <summary>The next plan item the rival could start: not built, and open to commission (a plot, a paved road). Null when there is none.</summary>
         public static string NextItem(Simulation sim)
         {
-            foreach (string id in Def(sim).Plan)
+            foreach (string id in Items(sim))
                 if (!Done(sim, id) && TreasuryRules.CanCommission(sim, id) == RejectReason.None) return id;
             return null;
         }
@@ -140,7 +148,7 @@ namespace Sim.Core.Town
         private static string StartItem(Simulation sim, RivalChairDef r)
         {
             TreasuryState t = TreasuryRules.State(sim);
-                        foreach (string id in Def(sim).Plan)
+            foreach (string id in Items(sim))
             {
                 if (Done(sim, id) || TreasuryRules.CanCommission(sim, id) != RejectReason.None) continue;
                 long cost = TreasuryRules.WorkCost(sim, id), spare = Math.Max(0, t.Cash);

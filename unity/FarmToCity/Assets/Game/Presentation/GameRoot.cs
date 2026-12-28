@@ -332,6 +332,7 @@ namespace Game.Presentation
                     case OrderPaid _:
                         coins = true;
                         break;
+                    case BuildingEnlarged be: if (!away) Toast(EnlargeSheet.Done(_ctx, be)); break; // spec 047 §3.5
                     case RepairMissed rm: if (!away) Toast(RepairViews.Toast(_ctx, rm)); break; // spec 046 §3.4
                     case PetitionDue _: case PetitionEnded _: if (!away) { string said = PetitionNotes.Toast(_ctx, e); if (said != null) Toast(said); } break; // ADR 0336
                     case OrdersPosted _: if (!away) Toast(_strings.Get("toast.orders")); break;

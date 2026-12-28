@@ -350,6 +350,7 @@ Every citizen is a person with skills, a family and ambitions. Managing them wel
 - **Births** depend on households, housing space, happiness and healthcare.
 - **Migration in** is pulled by open jobs, wages, housing, services and town reputation.
 - **A Town grows by itself (spec 047, ADR 0344).** The bigger it is, the more often families come and the more bricks, cement, timber and steel the district sends a day: up to five times a small town's. From 2,000 people fewer come, at 2,500 none from outside, and nobody is sent away. The Town page's first line says what holds growth back now.
+- **Public buildings grow with the town (spec 047 §3.5, ADR 0351).** The clinic, the community hall, the playground, the police station, the recycling yard, the secondary school and the two plants can each be made bigger where they stand, in one or two steps. A crowded building shares what it gives, so every family gets less. Enlarging costs 70% of the building's own price for as many places; it stays open meanwhile, and its upkeep and big repairs grow. The treasury's page says which are too small.
 - **Names (spec 048, ADR 0345).** 600 first names and 150 family names; no two living people of a town share a full name. A child and a bride carry the husband's family name; a daughter who marries away takes hers there. A family name never touches work, money or a vote.
 - **Migration out** is pushed by unemployment, unhappiness, and better wages in other towns.
 - **Ageing and deaths** follow life expectancy, which healthcare, sanitation and nutrition raise.

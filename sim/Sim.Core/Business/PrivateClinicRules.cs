@@ -47,7 +47,7 @@ namespace Sim.Core.Business
         {
             Fixed share = Clamp(d.Share + d.FeeShift[preset] + d.StarShift * (stars - Fixed.FromInt(3)) + Town.ScholarshipRules.DoctorShare(sim, Working(sim)), Fixed.Zero, Fixed.One); // the town trusts its own doctor
             int served = ClinicRules.On(sim) ? ClinicRules.Served(sim) : 0;
-            int own = ClinicRules.On(sim) ? ClinicRules.Def(sim).Capacity + Town.ScholarshipRules.NurseCapacity(sim) : 0; // the public clinic with its trained nurses
+            int own = ClinicRules.On(sim) ? ClinicRules.Places(sim) + Town.ScholarshipRules.NurseCapacity(sim) : 0; // the public clinic with its trained nurses
             Fixed overflow = !ClinicRules.InPost(sim) ? Fixed.One : served <= own ? Fixed.Zero : Fixed.FromRatio(served - own, served);
             return share + (Fixed.One - share) * overflow;
         }

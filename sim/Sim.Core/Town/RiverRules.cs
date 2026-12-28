@@ -41,7 +41,7 @@ namespace Sim.Core.Town
             Fixed untreated = UtilityRules.Working(sim, UtilityDef.Drains) || UtilityRules.StandingBy(sim, UtilityDef.Drains) ? d.DrainsShare : Fixed.One;
             if (UtilityRules.Working(sim, UtilityDef.Sewage))
             {
-                int over = Math.Max(0, residents - UtilityRules.Def(sim, UtilityDef.Sewage).Capacity);
+                int over = Math.Max(0, residents - UtilityRules.Capacity(sim, UtilityDef.Sewage));
                 untreated = untreated * Fixed.FromRatio(over, residents);
             }
             return (int)(Fixed.FromInt(d.SewageLoad) * untreated).RoundToLong();

@@ -496,7 +496,9 @@ namespace Sim.Core.Town
             else if (p.Owner == BuildProject.Town)
             {
                 string work = Def(sim).Kind(p.Kind).Work;
-                if (UtilityRules.OfWork(sim, work) >= 0) UtilityRules.OnBuilt(sim, work);
+                int enlarged = EnlargeRules.OfWork(sim, work, out _);
+                if (enlarged >= 0) EnlargeRules.OnBuilt(sim, enlarged);
+                else if (UtilityRules.OfWork(sim, work) >= 0) UtilityRules.OnBuilt(sim, work);
                 else CivicRules.OnCommissioned(sim, work, p.Paid);
             }
             else ZoningRules.FinishHomes(sim, p);

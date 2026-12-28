@@ -18,7 +18,7 @@ namespace Sim.View.Views
 
         public const int Needs = 1, People = 2, Fee = 3, Patients = 4, Fees = 5, Stars = 6, Public = 7, Nobody = 8;
 
-        private static long PublicCapacity(Simulation sim) { return ClinicRules.Def(sim).Capacity; }
+        private static long PublicCapacity(Simulation sim) { return ClinicRules.Places(sim); }
 
         private static LineVm Row(ViewContext ctx, string key, string value, long id, int row) { return new LineVm(ctx.Strings.Get(key), value, Why, id * 100 + row); }
 

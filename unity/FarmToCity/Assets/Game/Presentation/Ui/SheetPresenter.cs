@@ -182,6 +182,7 @@ namespace Game.Presentation.Ui
                     if (icon.StartsWith("good_", StringComparison.Ordinal)) return IconBank.Good(icon.Substring(5)); // the good itself, where the same name is a crop's field
                     if (icon.StartsWith("weather_", StringComparison.Ordinal)) return IconBank.Weather(icon.Substring(8));
                     if (icon.StartsWith("utility_", StringComparison.Ordinal)) return SpriteBank.Rendered("village_" + icon.Substring(8) + "_e"); // the utilities (spec 025 §3.1)
+                    if (icon.StartsWith("village_", StringComparison.Ordinal)) return SpriteBank.Rendered(icon); // a public building at its size (spec 047 §3.5)
                     if (icon.StartsWith("place_", StringComparison.Ordinal)) return SpriteBank.Rendered(Sim.View.Views.VillagePictures.Screen(icon)); // the map's picture of it (spec 032 §3.12)
                     if (icon.StartsWith("animal_", StringComparison.Ordinal) || icon.StartsWith("seed_", StringComparison.Ordinal)) return IconBank.Good(icon);
                     if (icon.StartsWith("portrait_", StringComparison.Ordinal)) return SpriteBank.Rendered(icon);

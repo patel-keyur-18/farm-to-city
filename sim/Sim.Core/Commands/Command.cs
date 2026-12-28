@@ -575,6 +575,15 @@ namespace Sim.Core.Commands
         NoTownWater,
         NoDrains,
         NoElectricity,
+
+        /// <summary>A building is enlarged only once it stands (spec 047 §3.5).</summary>
+        BuildFirst,
+
+        /// <summary>A public building's steps come in order.</summary>
+        StepBefore,
+
+        /// <summary>This public building is being enlarged already.</summary>
+        BeingEnlarged,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

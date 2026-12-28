@@ -6,11 +6,11 @@ namespace Sim.Content
 {
     public static partial class ContentLoader
     {
-        private static TownDefs LoadTown(string json, MapDef map, TreasuryDef treasury)
+        private static TownDefs LoadTown(string json, MapDef map, TreasuryDef treasury, TownshipDef township)
         {
             const string root = "town";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate", "police", "fire", "embankment", "crimeSize", "river", "plants", "growth");
+            OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate", "police", "fire", "embankment", "crimeSize", "river", "plants", "growth", "enlarge");
             const string lp = root + ".landUse", ep = root + ".estate", hp = root + ".homes";
             JObject h = Object(Required(o, root, "homes"), hp);
             OnlyFields(h, hp, "flatBaseRent", "floorRent", "bigBuilding", "terraceBelonging", "moveOutBelonging", "puccaValue", "oneFamilyHappiness", "shopRent", "shopJobs", "shopTenantChance", "shopTrades", "roadFrontScore", "shopFitOutShare");
@@ -65,6 +65,7 @@ namespace Sim.Content
             return new TownDefs
             {
                 Growth = growth,
+                Enlarge = Enlarge(o, root, treasury, township, secondary, stations[0]),
                 Secondary = secondary,
                 Stations = stations,
                 Embankment = Embankment(o, root, treasury, map),
@@ -92,6 +93,74 @@ namespace Sim.Content
                     ShopFitOutShare = Bounded(h, hp, "shopFitOutShare", "0", "1"),
                 },
             };
+        }
+
+        /// <summary>
+        /// The buildings' steps (spec 047 §3.5). Each step becomes a work of the treasury, <c>share</c> of the building's price for its added places; a building the town makes itself also
+        /// gets a construction kind with its materials and mason-days in the same proportion, and what the whole numbers leave over as fittings, so its price is exact.
+        /// </summary>
+        private static EnlargeDef Enlarge(JObject o, string root, TreasuryDef treasury, TownshipDef township, SecondaryDef secondary, StationDef police)
+        {
+            string p = root + ".enlarge";
+            JObject j = Object(Required(o, root, "enlarge"), p);
+            OnlyFields(j, p, "share", "hours", "suggestAt", "buildings");
+            Sim.Core.Maths.Fixed share = Bounded(j, p, "share", "0.1", "1");
+            int hours = BoundedInt(j, p, "hours", 1, 24 * 30);
+            var works = new System.Collections.Generic.List<TownWorkDef>(treasury.Works);
+            var kinds = new System.Collections.Generic.List<BuildKindDef>(township.Construction.Kinds);
+            var list = new System.Collections.Generic.List<EnlargeBuildingDef>();
+            var a = NonEmptyArray(j, p, "buildings");
+            for (int n = 0; n < a.Count; n++)
+            {
+                string bp = Index(Join(p, "buildings"), n);
+                JObject b = Object(a[n], bp);
+                OnlyFields(b, bp, "id", "steps");
+                string id = String(Required(b, bp, "id"), Join(bp, "id"));
+                int building = System.Array.IndexOf(System.Linq.Enumerable.ToArray(Sim.Core.Town.RepairRules.Ids), id), built;
+                string work;
+                switch (building)
+                {
+                    case Sim.Core.Town.RepairRules.Clinic: work = "clinic"; built = township.Clinic.Capacity; break; // your gift built it: the town pays for its step from here on
+                    case Sim.Core.Town.RepairRules.Hall: work = township.Civic[CivicDef.Hall].Work; built = township.Civic[CivicDef.Hall].Capacity; break;
+                    case Sim.Core.Town.RepairRules.Playground: work = township.Civic[CivicDef.Playground].Work; built = township.Civic[CivicDef.Playground].Capacity; break;
+                    case Sim.Core.Town.RepairRules.Police: work = police.Work; built = police.Capacity; break;
+                    case Sim.Core.Town.RepairRules.Secondary: work = secondary.Work; built = secondary.Capacity; break;
+                    case Sim.Core.Town.RepairRules.Recycling: work = township.Utilities.Steps[UtilityDef.Recycling].Work; built = township.Utilities.Steps[UtilityDef.Recycling].Capacity; break;
+                    case Sim.Core.Town.RepairRules.Treatment: work = township.Utilities.Steps[UtilityDef.Treatment].Work; built = township.Utilities.Steps[UtilityDef.Treatment].Capacity; break;
+                    case Sim.Core.Town.RepairRules.Sewage: work = township.Utilities.Steps[UtilityDef.Sewage].Work; built = township.Utilities.Steps[UtilityDef.Sewage].Capacity; break;
+                    default: throw new ContentException(Join(bp, "id"), "no building '" + id + "' that can be enlarged");
+                }
+                TownWorkDef first = null;
+                foreach (TownWorkDef w in treasury.Works) if (w.Id == work) first = w;
+                long price = first == null ? township.Clinic.Share : first.Cost;
+                BuildKindDef made = township.Construction.KindOfWork(work);
+                var sa = NonEmptyArray(b, bp, "steps");
+                var steps = new int[sa.Count];
+                var ids = new string[sa.Count];
+                for (int i = 0; i < steps.Length; i++)
+                {
+                    int before = i == 0 ? built : steps[i - 1];
+                    steps[i] = (int)sa[i];
+                    if (steps[i] <= before || steps[i] > 100000) throw new ContentException(Index(Join(bp, "steps"), i), "must be over " + before);
+                    ids[i] = work + "_" + (i + 2);
+                    long added = steps[i] - before, cost = Sim.Core.Finance.Money.MulRate(price * added / built, share);
+                    works.Add(new TownWorkDef(ids[i], cost, first == null ? 100 : first.LifeSeasons));
+                    if (made == null) continue;
+                    Sim.Core.Maths.Fixed part = share.MulRatio(added, built);
+                    System.Func<long, long> of = q => (part * Sim.Core.Maths.Fixed.FromRatio(q, 1)).FloorToLong();
+                    var k = new BuildKindDef { Id = ids[i], Work = ids[i], Bricks = of(made.Bricks), Cement = of(made.Cement), Timber = of(made.Timber), Steel = of(made.Steel), MasonDays = System.Math.Max(1, (int)of(made.MasonDays)), Hours = hours };
+                    ConstructionDef c = township.Construction;
+                    long materials = 0;
+                    for (int g = 0; g < Sim.Core.Town.ConstructionRules.Goods; g++) materials += Sim.Core.Town.ConstructionRules.Value(c, g, g == 0 ? k.Bricks : g == 1 ? k.Cement : g == 2 ? k.Timber : k.Steel);
+                    k.Fittings = cost - materials - k.MasonDays * c.MasonDay;
+                    if (k.Fittings < 0) throw new ContentException(Index(Join(bp, "steps"), i), "its materials and masons cost more than the step");
+                    kinds.Add(k);
+                }
+                list.Add(new EnlargeBuildingDef { Building = building, Built = built, Steps = System.Array.AsReadOnly(steps), Works = System.Array.AsReadOnly(ids) });
+            }
+            treasury.Works = works.AsReadOnly();
+            township.Construction.Kinds = kinds;
+            return new EnlargeDef { Share = share, Hours = hours, SuggestAt = Bounded(j, p, "suggestAt", "0.5", "1"), Buildings = list.AsReadOnly() };
         }
 
         /// <summary>Each floor's share of the ground floor's rent, from the ground up: four, and the ground floor's is 1.</summary>

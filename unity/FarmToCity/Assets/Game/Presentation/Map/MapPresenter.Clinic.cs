@@ -20,6 +20,27 @@ namespace Game.Presentation.Map
         private static readonly string[] UtilityIds = { "tower", "generator", "grid", "drains", "collection", "treatment", "sewage", "recycling" };
         private static readonly string[] CivicPlot = { "place_watchman_plot", "place_hall_plot", "place_playground_plot" };
 
+        private readonly System.Collections.Generic.Dictionary<int, SpriteRenderer> _enlarging = new System.Collections.Generic.Dictionary<int, SpriteRenderer>();
+
+        /// <summary>Public buildings at their size (spec 047 §3.5, Preview 78), after their stages are drawn; while the next step is built, its materials and scaffolding over the picture.</summary>
+        private void RefreshEnlarged(MapVm map)
+        {
+            foreach (EnlargedVm e in map.Enlarged)
+            {
+                if (!_places.TryGetValue(e.Tile, out SpriteRenderer place)) continue;
+                Sprite at = SpriteBank.Rendered(e.Picture);
+                if (at != null && place.sprite != at) place.sprite = at;
+                if (e.Works && !_enlarging.ContainsKey(e.Tile))
+                    _enlarging[e.Tile] = NewRenderer("enlarging" + e.Tile, SpriteBank.Rendered(e.Walled ? "village_enlarging_e" : "village_enlarging_yard_e"), place.transform.position, place.sortingOrder + 1);
+            }
+            foreach (int tile in new System.Collections.Generic.List<int>(_enlarging.Keys))
+            {
+                if (map.Enlarged.Exists(e => e.Tile == tile && e.Works)) { _enlarging[tile].color = _tint; continue; }
+                Destroy(_enlarging[tile].gameObject);
+                _enlarging.Remove(tile);
+            }
+        }
+
         private void RefreshClinic(MapVm map)
         {
             if (map.ClinicTile >= 0 && map.ClinicStage != _clinicStage && _places.TryGetValue(map.ClinicTile, out SpriteRenderer c))
@@ -90,6 +111,7 @@ namespace Game.Presentation.Map
                     if (_places.TryGetValue(map.UtilityTile[u], out SpriteRenderer w)) w.sprite = SpriteBank.Rendered(name);
                     else _places[map.UtilityTile[u]] = NewRenderer(name, SpriteBank.Rendered(name), TileCentre(map.UtilityTile[u]), Order(map.UtilityTile[u], _width, 45, 0f)); // the plants' plots show from the Town
                 }
+            RefreshEnlarged(map);
         }
     }
 }

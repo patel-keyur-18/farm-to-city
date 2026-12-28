@@ -349,18 +349,6 @@ namespace Sim.Core.Tests
             }
         }
 
-        /// <summary>These buildings' sizes made more than any town needs; each must be in the file, once.</summary>
-        private static string Room(string json, params string[] sizes)
-        {
-            foreach (string size in sizes)
-            {
-                var whole = new System.Text.RegularExpressions.Regex(System.Text.RegularExpressions.Regex.Escape(size) + "\\b"); // 150, not 1500
-                Assert.That(whole.Matches(json).Count, Is.EqualTo(1), size);
-                json = whole.Replace(json, size.Substring(0, size.LastIndexOf(' ')) + " 9000");
-            }
-            return json;
-        }
-
         // Spec 043 §9 (US-314, ADR 0270) and spec 042 AC-12 (US-315): a town that builds the stations and the treatment and sewage plants pays their upkeeps, its
         // treasury stays sound and its river never turns foul once the sewage plant works (FTC_SEEDS, default 4; 200 at the sprint's end). Printed beside the same runs without.
         [Test]
@@ -369,9 +357,8 @@ namespace Sim.Core.Tests
             string env = System.Environment.GetEnvironmentVariable("FTC_SEEDS");
             int seeds = env == null ? 4 : int.Parse(env);
             var rows = new (bool Open, long Cash, long Unpaid, int Broken, double Happiness, double Approval, int River, int Foul, int Recovering)[seeds * 2];
-            // Since US-345 a town with every service puts up big buildings and grows to about 1,000 people, where one without stays at about 470: its hall, playground and clinic are then
-            // crowded, which costs 4 to 6 points and is not what is compared here. So nobody is short of room on either side; US-346's bot enlarges them, and then the live sizes come back.
-            SimConfig config = LiveTownship((f, j) => f == "township.json" ? Room(j, "\"reach\": 100000, \"capacity\": 600", "\"reach\": 100000, \"capacity\": 150", "\"reach\": 2000, \"capacity\": 400") : j); // loaded once: a load flips a shared test flag, so never from the parallel loop
+            // Since US-345 a town with every service grows to about 1,000 people: the bot enlarges what gets too small (US-346), so both sides play at the live sizes.
+            SimConfig config = LiveTownship(); // loaded once: a load flips a shared test flag
             Runs.Each(seeds * 2, k =>
             {
                 bool stations = k % 2 == 0;

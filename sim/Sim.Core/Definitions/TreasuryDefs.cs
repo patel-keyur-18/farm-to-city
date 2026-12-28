@@ -315,7 +315,7 @@ namespace Sim.Core.Definitions
         public long DoctorAllowance { get; }
         public IReadOnlyList<DepartmentDef> Departments { get; }
         public IReadOnlyList<LineDef> Lines { get; }
-        public IReadOnlyList<TownWorkDef> Works { get; }
+        public IReadOnlyList<TownWorkDef> Works { get; internal set; }
         public Fixed ConditionStep { get; }
         public Fixed OfficeBase { get; }
         public Fixed OfficeWeight { get; }

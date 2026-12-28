@@ -64,6 +64,9 @@ namespace Sim.Core.Town
 
         private static int CivicOf(int i) { return i == Watchman ? CivicDef.Watchman : i == Hall ? CivicDef.Hall : CivicDef.Playground; }
 
+        /// <summary>The utility a building here is, or −1.</summary>
+        internal static int UtilityAt(int i) { return IsUtility(i) ? Utilities[i - Tower] : -1; }
+
         private static bool IsUtility(int i) { return i >= Tower && i <= Sewage; }
 
         public static bool Stands(Simulation sim, int i)
@@ -90,8 +93,11 @@ namespace Sim.Core.Town
         /// <summary>One big repair at today's prices: the content's share of what the building costs the town now (the town's share of one built with the district).</summary>
         public static long Price(Simulation sim, int i) { return Money.MulRate(Whole(sim, i), Def(sim).Share); }
 
-        /// <summary>What the building costs the town today.</summary>
-        public static long Whole(Simulation sim, int i)
+        /// <summary>What the building costs the town today, its steps with it.</summary>
+        public static long Whole(Simulation sim, int i) { return EnlargeRules.Grown(sim, i, Unenlarged(sim, i)); } // with its steps (spec 047 §3.5)
+
+        /// <summary>What it cost to build, at today's prices and before any step.</summary>
+        public static long Unenlarged(Simulation sim, int i)
         {
             long whole;
             if (IsUtility(i)) whole = UtilityRules.Cost(sim, Utilities[i - Tower]);

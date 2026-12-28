@@ -423,6 +423,16 @@ namespace Sim.View.Views
         public float ParkY { get; internal set; }
     }
 
+    /// <summary>One public building on the map at its size: its picture, and the works beside it while the next step is built (scaffolding only where there is a wall).</summary>
+    public readonly struct EnlargedVm
+    {
+        public readonly int Tile;
+        public readonly string Picture;
+        public readonly bool Works, Walled;
+
+        public EnlargedVm(int tile, string picture, bool works, bool walled) { Tile = tile; Picture = picture; Works = works; Walled = walled; }
+    }
+
     public sealed class MapVm
     {
         public int Width { get; internal set; }
@@ -492,6 +502,9 @@ namespace Sim.View.Views
         /// <summary>The clinic's and the doctor's quarters' plots (spec 023 §3.1, from the Village), or −1; their stage: 0 the empty plot, 1 being built, 2 standing.</summary>
         public int ClinicTile { get; internal set; } = -1;
         public int ClinicStage { get; internal set; }
+
+        /// <summary>The standing public buildings that can be enlarged (spec 047 §3.5): the picture of each at its size, and whether the next step is being built.</summary>
+        public List<EnlargedVm> Enlarged { get; } = new List<EnlargedVm>();
         public int QuartersTile { get; internal set; } = -1;
         public int QuartersStage { get; internal set; }
 
@@ -1440,6 +1453,10 @@ namespace Sim.View.Views
                     map.StationTile[i] = Sim.Core.Town.StationRules.Def(sim, i).Tile;
                     map.StationStage[i] = st2 == Sim.Core.Town.DistrictBuildStatus.Open ? 2 : st2 == Sim.Core.Town.DistrictBuildStatus.Building ? 1 : 0;
                 }
+            if (Sim.Core.Town.EnlargeRules.Def(sim) != null)
+                foreach (Sim.Core.Definitions.EnlargeBuildingDef d in Sim.Core.Town.EnlargeRules.Def(sim).Buildings)
+                    if (Sim.Core.Town.RepairRules.Stands(sim, d.Building))
+                        map.Enlarged.Add(new EnlargedVm(Sim.Core.Town.EnlargeRules.Tile(sim, d.Building), EnlargeSheet.Picture(sim, d.Building), Sim.Core.Town.EnlargeRules.Underway(sim, d.Building), EnlargeSheet.Walled(d.Building)));
             if (!Sim.Core.Town.CivicRules.On(sim)) return;
             for (int i = 0; i < Sim.Core.Definitions.CivicDef.Count; i++)
             {

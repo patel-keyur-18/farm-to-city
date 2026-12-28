@@ -100,9 +100,9 @@ namespace Sim.View.Views
             vm.Lines.Add(LineVm.Header(s.Get("rival.plan")));
             string next = RivalRules.NextItem(sim);
             bool afterNext = false;
-            foreach (string id in ElectionRules.Def(sim).Plan)
+            foreach (string id in RivalRules.Items(sim)) // the published plan, then the public buildings that are too small
             {
-                var line = new LineVm(s.Get("build.kind." + id), null, Why, 0) { Icon = id == "watchman_post" ? "watchman_post" : "highway_gantry" };
+                var line = new LineVm(s.Get("build.kind." + id), null, Why, 0) { Icon = EnlargeRules.OfWork(sim, id, out _) is int b && b >= 0 ? EnlargeSheet.Picture(sim, b) : id == "watchman_post" ? "watchman_post" : "highway_gantry" };
                 long cost = TreasuryRules.WorkCost(sim, id);
                 if (RivalRules.Done(sim, id)) line.Note = s.Get("rival.planDone");
                 else

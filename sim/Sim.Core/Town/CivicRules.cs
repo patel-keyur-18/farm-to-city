@@ -83,10 +83,13 @@ namespace Sim.Core.Town
             return i == CivicDef.Playground ? Children(sim) : ClinicRules.Served(sim);
         }
 
+        /// <summary>The people it serves at full strength, with its steps (spec 047 §3.5).</summary>
+        public static int Capacity(Simulation sim, int i) { return EnlargeRules.Places(sim, RepairRules.OfCivic(i), Def(sim, i).Capacity); }
+
         /// <summary><c>min(1, capacity ÷ people served)</c> (spec 023 §3.6).</summary>
         public static Fixed Scale(Simulation sim, int i)
         {
-            int served = Served(sim, i), capacity = Def(sim, i).Capacity;
+            int served = Served(sim, i), capacity = Capacity(sim, i);
             return served <= capacity ? Fixed.One : Fixed.FromRatio(capacity, served);
         }
 

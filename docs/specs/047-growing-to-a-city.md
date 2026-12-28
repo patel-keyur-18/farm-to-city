@@ -162,21 +162,21 @@ To reach 1,500 people a town needs every step 1 except the two plants': about 3,
 | Definition | Field | Type | Default | Bounds | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `town.json` | `growth.from`, `growth.span`, `growth.max`, `growth.slowFrom`, `growth.limit` | int, int, rate, int, int | 350, 350, 5, 2,000, 2,500 | §3.1 | |
-| `treasury.json` `works` | one work for each step | id, building, step | §3.5 | | the price is worked out, not written |
+| works and `construction.kinds` | one work for each step, `<work>_2` and `_3` | made at load from `enlarge` | §3.5 | | neither the price nor the materials are written |
 | `township.json` `zoning` | `worksPerClose`, `turnedAwayMax` | int | 2, 16 | 1 to 10, 1 to 100 | both times `G`; the first replaces `homes.buildersUpgradesPerClose`; `parcelsPerSeason` goes (it never did anything above 1) |
 | `township.json` `construction.kinds` | `big_building` | kind | §3.3 | | the whole building; what stands on the acre is taken off |
 | `town.json` `homes` | `bigBuilding.clearMasonDays` | int | 50 | 0 to 200 | for each house taken down |
 | `town.json` `homes` | `floorRent` | 4 rates | 1.00, 1.08, 1.00, 0.95 | 0.5 to 1.5 | replaces `firstFloorPremium` |
 | `town.json` `enlarge` | `share`, `hours`, `suggestAt`, `buildings[].steps` | rate, int, rate, ints | 0.70, 96, 0.90, §3.5 | | |
 
-**State** (save schema 42, with spec 048): a building's fourth layout (the big building) and its flats 1 to 16; each public building's step and the enlargement under way; the residents read at 6:00, from which `G` is worked out. Hashed once used.
+**State:** the residents read at 6:00, from which `G` is worked out (save schema 42, with spec 048); a building's fourth layout (the big building) and its flats 1 to 16, each public building's step and the district's work under way (save schema 43). Hashed once used.
 
 ## 5. Commands and events
 
 | Command | Parameters | Rejected when | Effect |
 | --- | --- | --- | --- |
 | `PutUpBigBuilding` | tile, financing | not yours; no house may stand there; a shop-house stands there (`ShopStands`); already a big building; works under way; a house there held for sale; the acre listed or leased; before the Town; land value, water, drains, power or industry (each its own reason); not enough money | the build starts |
-| `CommissionWorks` (as today) | a step's work id, and its gift, loan, bond, lots or tender | today's reasons, and: the building not built; the step before it not done; one under way | the build starts |
+| `CommissionWorks` (as today) | a step's work id, and its gift, loan, bond, lots or tender | today's reasons, and: the building not built (`BuildFirst`); the step before it not done (`StepBefore`); one under way (`BeingEnlarged`) | the build starts |
 
 | Event | Emitted when | Shown |
 | --- | --- | --- |
@@ -222,7 +222,7 @@ The community hall                             The card, before you pay
 | AC-4 | The big building: its three prices (two houses, one, none; a kutcha house gives nothing back), its time, 16 flats with their rents by floor and bills; refused for each reason of §5 | `BigBuildingTests.Prices`, `BigBuildingTests.Flats`, `BigBuildingTests.Refused` |
 | AC-5 | Refused on an acre with a shop-house, with its reason; offered once it is flats again | `BigBuildingTests.ShopHouse` |
 | AC-6 | Builders raise, put up big buildings, then buy, within the works a close; the waiting count grows with `G` so that 10 works can be reached at 1,750 people | `BigBuildingTests.BuildersOrder` |
-| AC-7 | Each step of §3.5 changes the places, price, upkeep and repair as said; the building serves throughout | `EnlargeTests.Steps` |
+| AC-7 | Each step of §3.5 changes the places, price, upkeep and repair as said; the building serves throughout | `EnlargeTests.Steps`, `EnlargeTests.Prices`, `EnlargeTests.BudgetFollows`, `EnlargeTests.DistrictBuilds`; the screens in `EnlargeViewTests` |
 | AC-8 | A step is refused as §5 says; a gift, a loan, a bond, a tender and the regional grant work as for any work; a rival takes a step of an overfull building | `EnlargeTests.Refused`, `EnlargeTests.PaidAsAWork`, `EnlargeTests.Rival` |
 | AC-14 | A big building: sixteen tax bills, one fire, a flood on the four ground-floor flats only, no change of layout, no second building on its acre; a seizure during the works ends them | `BigBuildingTests.TaxFireFlood`, `BigBuildingTests.Seized` |
 | AC-15 | The families there move out when the materials are in, to your empty homes first, else to relatives with the rent lost by the hour, still count as residents, and come back on their old lease at no higher rent; an open offer to a hand holds only its own house | `BigBuildingTests.MoveOutAndBack`, `GrowthTests.OfferHoldsOne` |

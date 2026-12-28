@@ -115,7 +115,7 @@ namespace Sim.View.Views
             if (working && d.Reach < UtilityDef.Whole)
                 vm.Lines.Add(Row(ctx, i, "civic.reach", s.Get("civic.reachValue", "m", ctx.Fmt.Integer(d.Reach), "in", ctx.Fmt.Integer(HomesInReach(sim, i)), "of", ctx.Fmt.Integer(sim.State.Citizens.Households.Count)), Reach));
             else vm.Lines.Add(Row(ctx, i, "civic.reach", ReachText(ctx, d), Reach));
-            vm.Lines.Add(Row(ctx, i, "civic.capacity", working ? s.Get(K(i, "capacityValue"), "cap", ctx.Fmt.Integer(d.Capacity), "n", ctx.Fmt.Integer(CivicRules.Served(sim, i))) : s.Get(K(i, "capacityShort"), "cap", ctx.Fmt.Integer(d.Capacity)), Capacity));
+            vm.Lines.Add(Row(ctx, i, "civic.capacity", working ? s.Get(K(i, "capacityValue"), "cap", ctx.Fmt.Integer(CivicRules.Capacity(sim, i)), "n", ctx.Fmt.Integer(CivicRules.Served(sim, i))) : s.Get(K(i, "capacityShort"), "cap", ctx.Fmt.Integer(d.Capacity)), Capacity));
         }
 
         internal static string ReachText(ViewContext ctx, CivicDef d)
@@ -275,7 +275,7 @@ namespace Sim.View.Views
                     Text(vm, ctx, d.Reach >= UtilityDef.Whole ? "why.utility.reach.whole" : "why.civic.reach.text");
                     return vm;
                 case CivicSheet.Capacity:
-                    vm = New(ctx, "why.civic.capacity.title", s.Get("civic." + n + ".capacityValue", "cap", ctx.Fmt.Integer(d.Capacity), "n", ctx.Fmt.Integer(CivicRules.Served(sim, i))));
+                    vm = New(ctx, "why.civic.capacity.title", s.Get("civic." + n + ".capacityValue", "cap", ctx.Fmt.Integer(CivicRules.Capacity(sim, i)), "n", ctx.Fmt.Integer(CivicRules.Served(sim, i))));
                     Row(vm, ctx, "why.civic.capacity.scale", Pct(ctx, CivicRules.Scale(sim, i)));
                     Text(vm, ctx, "why.civic.capacity.text");
                     return vm;

@@ -220,7 +220,7 @@ namespace Sim.View.Views
             if (c is AcceptContract ac) vm.Warning = ContractWarning(ctx, sim, ac);
             if (c is PaveRoad || c is RepairRoad) LaneSheet.Guard(ctx, vm, after); // the budget guard: can the town still pay its bills
             if (c is CommissionWorks cb && cb.Borrow != 0) vm.Warning = DebtSheet.Warning(ctx, cb.Lots > 0);
-            else if (c is CommissionWorks cw) { if (Sim.Core.Town.HighwayRules.IsWork(sim, cw.WorkId)) vm.Warning = HighwaySheet.Warning(ctx); else if (Sim.Core.Town.LaneRules.OfWork(sim, cw.WorkId) >= 0) LaneSheet.Guard(ctx, vm, after); else if (Sim.Core.Town.UtilityRules.OfWork(sim, cw.WorkId) >= 0) UtilitySheet.Guard(ctx, vm, after, cw.WorkId); else if (Sim.Core.Town.SecondarySchoolRules.IsWork(sim, cw.WorkId)) SecondarySheet.Guard(ctx, vm); else if (EmbankmentSheet.IsWork(sim, cw.WorkId)) EmbankmentSheet.Guard(ctx, vm); else if (Sim.Core.Town.StationRules.OfWork(sim, cw.WorkId) >= 0) StationSheet.Guard(ctx, vm, Sim.Core.Town.StationRules.OfWork(sim, cw.WorkId)); else { CivicSheet.Guard(ctx, vm, cw.WorkId); if (Sim.Core.Town.ConstructionRules.On(sim) && Sim.Core.Town.ConstructionRules.Def(sim).KindOfWork(cw.WorkId) != null) vm.Warning = BuildingSheet.Timing(ctx, after, false) + " " + vm.Warning; } }
+            else if (c is CommissionWorks cw) { if (Sim.Core.Town.EnlargeRules.OfWork(sim, cw.WorkId, out _) is int eg && eg >= 0) EnlargeSheet.Guard(ctx, vm, cw, eg); else if (Sim.Core.Town.HighwayRules.IsWork(sim, cw.WorkId)) vm.Warning = HighwaySheet.Warning(ctx); else if (Sim.Core.Town.LaneRules.OfWork(sim, cw.WorkId) >= 0) LaneSheet.Guard(ctx, vm, after); else if (Sim.Core.Town.UtilityRules.OfWork(sim, cw.WorkId) >= 0) UtilitySheet.Guard(ctx, vm, after, cw.WorkId); else if (Sim.Core.Town.SecondarySchoolRules.IsWork(sim, cw.WorkId)) SecondarySheet.Guard(ctx, vm); else if (EmbankmentSheet.IsWork(sim, cw.WorkId)) EmbankmentSheet.Guard(ctx, vm); else if (Sim.Core.Town.StationRules.OfWork(sim, cw.WorkId) >= 0) StationSheet.Guard(ctx, vm, Sim.Core.Town.StationRules.OfWork(sim, cw.WorkId)); else { CivicSheet.Guard(ctx, vm, cw.WorkId); if (Sim.Core.Town.ConstructionRules.On(sim) && Sim.Core.Town.ConstructionRules.Def(sim).KindOfWork(cw.WorkId) != null) vm.Warning = BuildingSheet.Timing(ctx, after, false) + " " + vm.Warning; } }
             if (c is FoundBusiness kiln && kiln.Pitch < 0 && sim.Config.Game.Businesses.IndexOfType(kiln.TypeId) >= 0 && KilnSheet.Source(sim, sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(kiln.TypeId)]) != null)
             {
                 BusinessTypeDef emitter = sim.Config.Game.Businesses.Types[sim.Config.Game.Businesses.IndexOfType(kiln.TypeId)];
@@ -268,6 +268,7 @@ namespace Sim.View.Views
             if (c is SetHouseLayout cv) vm.GoLabel = s.Get(cv.Layout == Sim.Core.Land.HouseLayout.ShopHouse ? "convert.shopGo" : cv.Layout == Sim.Core.Land.HouseLayout.Flats ? "convert.divideGo" : "convert.joinGo", "amount", ctx.Fmt.Coins(-cash));
             if (c is LeaseEstatePlot) vm.GoLabel = s.Get("confirm.ZoneParcel.go", "amount", ctx.Fmt.Coins(-cash));
             if (c is CommissionWorks bw && Sim.Core.Town.ConstructionRules.On(sim) && Sim.Core.Town.ConstructionRules.Def(sim).KindOfWork(bw.WorkId) != null) vm.GoLabel = s.Get("lane.cardGo", "amount", ctx.Fmt.Coins(sim.State.Treasury.Cash - after.State.Treasury.Cash));
+            if (c is CommissionWorks ew && Sim.Core.Town.EnlargeRules.OfWork(sim, ew.WorkId, out _) >= 0) vm.GoLabel = EnlargeSheet.Go(ctx, ew);
             if (c is CommissionWorks uw && Sim.Core.Town.UtilityRules.OfWork(sim, uw.WorkId) >= 0)
             {
                 long paid = sim.State.Treasury.Cash - after.State.Treasury.Cash + uw.Gift;
@@ -574,6 +575,8 @@ namespace Sim.View.Views
             if (works.Borrow != 0) { DebtSheet.Card(ctx, vm, sim, after, works); return; } // spec 040: the borrow card
             int lane = Sim.Core.Town.LaneRules.OfWork(sim, works.WorkId);
             if (lane >= 0) { LaneSheet.Card(ctx, vm, after, lane); return; }
+            int enlarging = Sim.Core.Town.EnlargeRules.OfWork(sim, works.WorkId, out _);
+            if (enlarging >= 0) { EnlargeSheet.Card(ctx, vm, sim, after, works, enlarging); return; } // spec 047 §3.5
             int utility = Sim.Core.Town.UtilityRules.OfWork(sim, works.WorkId);
             if (utility >= 0) { UtilitySheet.Card(ctx, vm, sim, after, works, utility); return; } // spec 025 §3.1
             if (Sim.Core.Town.HighwayRules.IsWork(sim, works.WorkId)) { HighwaySheet.Card(ctx, vm, sim, after, works); return; } // spec 040 §3.5

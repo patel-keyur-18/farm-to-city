@@ -41,7 +41,7 @@ namespace Sim.Core.Town
         /// <summary>What the district builds it for at today's prices.</summary>
         public static long Cost(Simulation sim) { return MarketRules.Indexed(sim, Def(sim).Cost); }
 
-        public static long Upkeep(Simulation sim) { return MarketRules.Indexed(sim, Def(sim).Upkeep); }
+        public static long Upkeep(Simulation sim) { return EnlargeRules.Grown(sim, RepairRules.Secondary, MarketRules.Indexed(sim, Def(sim).Upkeep)); }
 
         /// <summary>Why it can't be commissioned now (apart from the money), or None.</summary>
         public static RejectReason CanCommission(Simulation sim)
@@ -91,8 +91,11 @@ namespace Sim.Core.Town
             return home == null ? 0 : CoverageRules.Metres(sim, home.TileId, Def(sim).Tile);
         }
 
+        /// <summary>The school's places, with its steps (spec 047 §3.5).</summary>
+        public static int Capacity(Simulation sim) { return EnlargeRules.Places(sim, RepairRules.Secondary, Def(sim).Capacity); }
+
         /// <summary>Places for your citizens: the school's, less the old village's teenagers.</summary>
-        public static int Places(Simulation sim) { return Math.Max(0, (int)(Fixed.FromInt(Def(sim).Capacity) * RepairRules.Strength(sim, RepairRules.Secondary)).FloorToLong() - CohortTeens(sim)); }
+        public static int Places(Simulation sim) { return Math.Max(0, (int)(Fixed.FromInt(Capacity(sim)) * RepairRules.Strength(sim, RepairRules.Secondary)).FloorToLong() - CohortTeens(sim)); }
 
         /// <summary>Who is at the school in <paramref name="season"/>: every eligible teenager in reach, nearest first then by id, up to the places.</summary>
         public static List<Citizen> Enrolled(Simulation sim, long season)

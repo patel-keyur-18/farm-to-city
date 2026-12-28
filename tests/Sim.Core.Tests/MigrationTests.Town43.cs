@@ -14,10 +14,14 @@ namespace Sim.Core.Tests
     {
         private static string Town43Fixture { get { return Path.Combine(Dir, "schema43-town.ftc"); } }
 
-        /// <summary>US-345 (spec 047 §3.3): a Town with one big building let and another going up, its families away. Written while schema 43 is current (<c>FTC_UPDATE_SAVES=1</c>).</summary>
+        /// <summary>US-345 and US-346 (spec 047 §3.3, §3.5): a Town with one big building let and another going up, its families away, the hall enlarged once and the clinic being enlarged. Written while schema 43 is current (<c>FTC_UPDATE_SAVES=1</c>).</summary>
         private static void WriteTown43Fixture()
         {
             Simulation sim = BigBuildingTests.TwoOfThem();
+            CivicRules.Post(sim, CivicDef.Hall).Built = true; // US-346: the hall enlarged once, the clinic's step under way at the district
+            EnlargeRules.State(sim, RepairRules.Hall).Step = 1;
+            ClinicRules.State(sim).Status = ClinicStatus.Open;
+            EnlargeRules.State(sim, RepairRules.Clinic).ReadyAt = sim.State.Clock.SimTime + 50 * Hour;
             sim.DrainEvents();
             File.WriteAllBytes(Town43Fixture, SaveCodec.Write(sim.State, sim.Config, Wall0, 0, 0));
         }
@@ -36,7 +40,11 @@ namespace Sim.Core.Tests
             BuildProject p = sim.State.Township.Projects.Single(x => x.Kind == UpgradeDef.Big);
             Assert.That((p.Working, p.Cleared, p.Reused), Is.EqualTo((true, 2, 2)));
             Assert.That(SaveCodec.Read(SaveCodec.Write(sim.State, config, Wall0, 0, 0), config, MinSchema).State.ComputeHash(), Is.EqualTo(sim.State.ComputeHash()), "round trip");
-            sim.AdvanceTo(p.ReadyAt + 60);
+            Assert.That(CivicRules.Capacity(sim, CivicDef.Hall), Is.EqualTo(1500), "the hall as it was enlarged");
+            long clinic = EnlargeRules.State(sim, RepairRules.Clinic).ReadyAt;
+            Assert.That(clinic, Is.GreaterThan(0));
+            sim.AdvanceTo(System.Math.Max(p.ReadyAt + 60, clinic + Hour));
+            Assert.That(ClinicRules.Places(sim), Is.EqualTo(800));
             Assert.That(sim.State.Land.Buildings.Count(b => b.Layout == HouseLayout.BigBuilding), Is.EqualTo(2));
             Assert.That(sim.State.Citizens.Households.Any(x => x.Away), Is.False);
             Assert.That(sim.State.Ledger.Reconcile(), Is.Null);
@@ -50,6 +58,7 @@ namespace Sim.Core.Tests
             LoadResult r = SaveCodec.Read(File.ReadAllBytes(Town42Fixture), config, MinSchema);
             Assert.That(r.State.Township.Projects.All(p => p.Cleared == 0 && p.Reused == 0), Is.True);
             Assert.That(r.State.Land.Buildings.Any(b => b.Layout == HouseLayout.BigBuilding), Is.False);
+            Assert.That(r.State.Township.Enlarged.All(e => e.Step == 0 && e.ReadyAt == 0), Is.True, "nor any public building enlarged");
         }
     }
 }

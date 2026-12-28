@@ -82,6 +82,8 @@ namespace Sim.View.Views
                 },
             });
             vm.Lines.Add(new LineVm(CloseSentence(ctx, f, income, out Tone tone), null) { Banner = true, NoteTone = tone });
+            LineVm small = EnlargeSheet.TreasuryRow(ctx); // spec 047 §3.5, Preview 77
+            if (small != null) vm.Lines.Add(small);
             AdvisorVm planner = (tone == Tone.Warn ? AdvisorWords.PlannerOnMoney(ctx, f, income) : null) ?? AdvisorWords.Planner(ctx); // in trouble she speaks of the trouble (B3), else of the last close
             if (planner != null) vm.Lines.Add(new LineVm(planner.Text, null) { Advisor = planner });
 

@@ -18,6 +18,9 @@ namespace Sim.Core.Definitions
         public HomesDef Homes { get; internal set; }
         public GrowthDef Growth { get; internal set; }
 
+        /// <summary>Public buildings enlarged where they stand (spec 047 §3.5).</summary>
+        public EnlargeDef Enlarge { get; internal set; }
+
         /// <summary>The secondary school (spec 036 §3.6, US-313).</summary>
         public SecondaryDef Secondary { get; internal set; }
 
@@ -42,6 +45,28 @@ namespace Sim.Core.Definitions
 
         /// <summary>The Town's gate (spec 036 §3.8).</summary>
         public TownGateDef Gate { get; internal set; }
+    }
+
+    /// <summary>Public buildings enlarged where they stand (spec 047 §3.5, <c>town.json</c>'s <c>enlarge</c>).</summary>
+    public sealed class EnlargeDef
+    {
+        /// <summary>Of the building's own price for as many places: what added places cost, and what they add to its upkeep and big repairs.</summary>
+        public Fixed Share { get; internal set; }
+        public int Hours { get; internal set; }
+
+        /// <summary>How full a building is when the game suggests enlarging it.</summary>
+        public Fixed SuggestAt { get; internal set; }
+        public System.Collections.Generic.IReadOnlyList<EnlargeBuildingDef> Buildings { get; internal set; }
+    }
+
+    /// <summary>One building's steps: what it was built for, what each step makes it serve, and each step's work of the treasury (made at load, <c>community_hall_2</c>).</summary>
+    public sealed class EnlargeBuildingDef
+    {
+        /// <summary>The building, as <c>RepairRules</c> counts them.</summary>
+        public int Building { get; internal set; }
+        public int Built { get; internal set; }
+        public System.Collections.Generic.IReadOnlyList<int> Steps { get; internal set; }
+        public System.Collections.Generic.IReadOnlyList<string> Works { get; internal set; }
     }
 
     /// <summary>The Town's goals (spec 036 §3.8, ADR 0264): residents, <i>Jobs in town</i> (a number of town jobs, ADR 0267) and closes in a row with a surplus; the secondary school is a goal with no number.</summary>

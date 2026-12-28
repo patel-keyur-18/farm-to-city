@@ -21,9 +21,9 @@ namespace Sim.View.Views
         internal static string Title(ViewContext ctx, int i) { string n = Name(ctx, i); return char.ToUpperInvariant(n[0]) + n.Substring(1); }
 
         /// <summary>The kind of place each building stands on: its id's plot, but the secondary school's spare plot and the recycling yard on the post's.</summary>
-        private static string Plot(int i) { return i == RepairRules.Secondary ? "spare_plot" : (i == RepairRules.Recycling ? RepairRules.Ids[RepairRules.Collection] : RepairRules.Ids[i]) + "_plot"; }
+        internal static string Plot(int i) { return i == RepairRules.Secondary ? "spare_plot" : (i == RepairRules.Recycling ? RepairRules.Ids[RepairRules.Collection] : RepairRules.Ids[i]) + "_plot"; }
 
-        private static int TileOf(Simulation sim, int i)
+        internal static int TileOf(Simulation sim, int i)
         {
             foreach (PlaceDef p in sim.Config.Game.Map.Places) if (p.Kind == Plot(i)) return p.Tile;
             return -1;

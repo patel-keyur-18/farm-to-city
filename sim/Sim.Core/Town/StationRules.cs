@@ -38,7 +38,7 @@ namespace Sim.Core.Town
 
         public static long Cost(Simulation sim, int i) { return MarketRules.Indexed(sim, Def(sim, i).Cost); }
 
-        public static long Upkeep(Simulation sim, int i) { return MarketRules.Indexed(sim, Def(sim, i).Upkeep); }
+        public static long Upkeep(Simulation sim, int i) { return EnlargeRules.Grown(sim, i == Police ? RepairRules.Police : RepairRules.Fire, MarketRules.Indexed(sim, Def(sim, i).Upkeep)); }
 
         /// <summary>Why it can't be commissioned now (apart from the money), or None.</summary>
         public static RejectReason CanCommission(Simulation sim, int i)
@@ -60,10 +60,13 @@ namespace Sim.Core.Town
 
         // ---- what they do ----
 
+        /// <summary>The people the police station serves at full strength, with its steps (spec 047 §3.5).</summary>
+        public static int Capacity(Simulation sim, int i) { return i == Police ? EnlargeRules.Places(sim, RepairRules.Police, Def(sim, i).Capacity) : Def(sim, i).Capacity; }
+
         /// <summary><c>min(1, capacity ÷ people served)</c> for the police station (spec 023 §3.6's rule).</summary>
         public static Fixed Scale(Simulation sim, int i)
         {
-            int served = ClinicRules.Served(sim), capacity = Def(sim, i).Capacity;
+            int served = ClinicRules.Served(sim), capacity = Capacity(sim, i);
             return served <= capacity ? Fixed.One : Fixed.FromRatio(capacity, served);
         }
 

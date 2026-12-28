@@ -39,6 +39,9 @@ namespace Sim.Core.Town
         /// <summary>The town buildings' repair clocks (spec 046, save schema 41), by <see cref="RepairRules"/>' index; hashed once one runs.</summary>
         public RepairState[] Repairs { get; internal set; } = NewRepairs();
 
+        /// <summary>Each public building's enlarging (spec 047 §3.5), counted as <see cref="Repairs"/>.</summary>
+        public EnlargeState[] Enlarged { get; internal set; } = NewEnlarged();
+
         /// <summary>The police station and the fire station (spec 043 §3.1, save schema 37), by <see cref="StationRules.Police"/> and <see cref="StationRules.Fire"/>.</summary>
         public DistrictBuildState[] Stations { get; internal set; } = { new DistrictBuildState(), new DistrictBuildState() };
 
@@ -120,6 +123,15 @@ namespace Sim.Core.Town
             return r;
         }
 
+        private static EnlargeState[] NewEnlarged()
+        {
+            var e = new EnlargeState[RepairRules.Count];
+            for (int i = 0; i < e.Length; i++) e[i] = new EnlargeState();
+            return e;
+        }
+
+        private bool EnlargedDefault { get { foreach (EnlargeState e in Enlarged) if (!e.IsDefault) return false; return true; } }
+
         private bool RepairsDefault { get { foreach (RepairState r in Repairs) if (!r.IsDefault) return false; return true; } }
 
         private static CivicPost[] NewCivic() { return new[] { new CivicPost(), new CivicPost(), new CivicPost() }; }
@@ -127,13 +139,13 @@ namespace Sim.Core.Town
         private bool CivicDefault { get { foreach (CivicPost p in Civic) if (!p.IsDefault) return false; return true; } }
 
         /// <summary>Nothing of the Township has started.</summary>
-        internal bool IsDefault { get { return Road.Status == RoadStatus.None && Clinic.IsDefault && GateMet == 0 && !Cohort.Joined && CivicDefault && LandValues.Length == 0 && TurnedAway == 0 && NextTurnedAwayAt == 0 && BuiltSeason == -1 && BuilderParcels == 0 && LanesBuilt == 0 && UtilitiesBuilt == 0 && ConstructionDefault && TownLife.IsDefault && Events.IsDefault && Insurance.IsDefault && Contracts.IsDefault && Invoices.IsDefault && Exit.IsDefault && Roads.IsDefault && Politics.IsDefault && Secondary.IsDefault && TownGate.IsDefault && Stations[0].IsDefault && Stations[1].IsDefault && River.IsDefault && Embankment.IsDefault && RepairsDefault; } }
+        internal bool IsDefault { get { return Road.Status == RoadStatus.None && Clinic.IsDefault && GateMet == 0 && !Cohort.Joined && CivicDefault && LandValues.Length == 0 && TurnedAway == 0 && NextTurnedAwayAt == 0 && BuiltSeason == -1 && BuilderParcels == 0 && LanesBuilt == 0 && UtilitiesBuilt == 0 && ConstructionDefault && TownLife.IsDefault && Events.IsDefault && Insurance.IsDefault && Contracts.IsDefault && Invoices.IsDefault && Exit.IsDefault && Roads.IsDefault && Politics.IsDefault && Secondary.IsDefault && TownGate.IsDefault && Stations[0].IsDefault && Stations[1].IsDefault && River.IsDefault && Embankment.IsDefault && RepairsDefault && EnlargedDefault; } }
 
         internal TownshipState Clone()
         {
             var civic = new CivicPost[Civic.Length];
             for (int i = 0; i < civic.Length; i++) civic[i] = Civic[i].Clone();
-            return new TownshipState { Road = Road.Clone(), Clinic = Clinic.Clone(), GateMet = GateMet, Cohort = Cohort.Clone(), Civic = civic, LandValues = (Fixed[])LandValues.Clone(), TurnedAway = TurnedAway, NextTurnedAwayAt = NextTurnedAwayAt, BuiltSeason = BuiltSeason, BuilderParcels = BuilderParcels, BuilderHomes = BuilderHomes, LanesBuilt = LanesBuilt, UtilitiesBuilt = UtilitiesBuilt, Projects = Projects.ConvertAll(x => x.Clone()), NextProjectId = NextProjectId, StockDay = StockDay, TakenBricks = TakenBricks, TakenCement = TakenCement, TakenTimber = TakenTimber, TakenSteel = TakenSteel, KilnBricks = KilnBricks, KilnDay = KilnDay, TownLife = TownLife.Clone(), Events = Events.Clone(), Insurance = Insurance.Clone(), Contracts = Contracts.Clone(), Invoices = Invoices.Clone(), Exit = Exit.Clone(), Roads = Roads.Clone(), Politics = Politics.Clone(), Secondary = Secondary.Clone(), TownGate = TownGate.Clone(), Stations = new[] { Stations[0].Clone(), Stations[1].Clone() }, River = River.Clone(), Embankment = Embankment.Clone(), GrowthPeople = GrowthPeople, Repairs = System.Array.ConvertAll(Repairs, x => x.Clone()) };
+            return new TownshipState { Road = Road.Clone(), Clinic = Clinic.Clone(), GateMet = GateMet, Cohort = Cohort.Clone(), Civic = civic, LandValues = (Fixed[])LandValues.Clone(), TurnedAway = TurnedAway, NextTurnedAwayAt = NextTurnedAwayAt, BuiltSeason = BuiltSeason, BuilderParcels = BuilderParcels, BuilderHomes = BuilderHomes, LanesBuilt = LanesBuilt, UtilitiesBuilt = UtilitiesBuilt, Projects = Projects.ConvertAll(x => x.Clone()), NextProjectId = NextProjectId, StockDay = StockDay, TakenBricks = TakenBricks, TakenCement = TakenCement, TakenTimber = TakenTimber, TakenSteel = TakenSteel, KilnBricks = KilnBricks, KilnDay = KilnDay, TownLife = TownLife.Clone(), Events = Events.Clone(), Insurance = Insurance.Clone(), Contracts = Contracts.Clone(), Invoices = Invoices.Clone(), Exit = Exit.Clone(), Roads = Roads.Clone(), Politics = Politics.Clone(), Secondary = Secondary.Clone(), TownGate = TownGate.Clone(), Stations = new[] { Stations[0].Clone(), Stations[1].Clone() }, River = River.Clone(), Embankment = Embankment.Clone(), GrowthPeople = GrowthPeople, Repairs = System.Array.ConvertAll(Repairs, x => x.Clone()), Enlarged = System.Array.ConvertAll(Enlarged, x => x.Clone()) };
         }
 
         internal void WriteTo(IStateWriter h)
@@ -181,6 +193,7 @@ namespace Sim.Core.Town
             if (h.Hashing ? !Embankment.IsDefault : !(h is SaveWriter eb && eb.Schema < Business.HardwareState.Schema)) Embankment.WriteTo(h); // schema 38; once the embankment was commissioned
             if (h.Hashing ? !RepairsDefault : !(h is SaveWriter r41 && r41.Schema < RepairState.Schema)) foreach (RepairState r in Repairs) r.WriteTo(h); // schema 41; once a repair clock runs
             if (h.Hashing ? GrowthPeople != 0 : !(h is SaveWriter g42 && g42.Schema < GrowthRules.Schema)) h.WriteInt(GrowthPeople); // schema 42; once a Town has had its first morning
+            if (h.Hashing ? !EnlargedDefault : !(h is SaveWriter e43 && e43.Schema < SaveCodec.BigBuildingSchema)) foreach (EnlargeState e in Enlarged) e.WriteTo(h); // schema 43; once a building is enlarged
         }
 
         /// <summary>The save schema that added town life (spec 026, Sprint 24).</summary>
@@ -220,6 +233,7 @@ namespace Sim.Core.Town
             if (r.Schema >= Business.HardwareState.Schema) s.Embankment = DistrictBuildState.ReadFrom(r);
             if (r.Schema >= RepairState.Schema) for (int i = 0; i < s.Repairs.Length; i++) s.Repairs[i] = RepairState.ReadFrom(r);
             if (r.Schema >= GrowthRules.Schema) s.GrowthPeople = r.ReadInt();
+            if (r.Schema >= SaveCodec.BigBuildingSchema) for (int i = 0; i < s.Enlarged.Length; i++) s.Enlarged[i] = EnlargeState.ReadFrom(r);
             return s;
         }
     }

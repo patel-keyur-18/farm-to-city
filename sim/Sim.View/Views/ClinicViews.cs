@@ -97,7 +97,7 @@ namespace Sim.View.Views
                 if (condition < Fixed.One) { service.Note = s.Get("clinic.serviceNote"); service.NoteTone = condition < TreasuryRules.Def(sim).HealthLeaveBelow ? Tone.Warn : Tone.Plain; }
                 vm.Lines.Add(service);
                 vm.Lines.Add(Row(ctx, "clinic.reach", s.Get("clinic.reachValue", "m", ctx.Fmt.Integer(d.Reach), "in", ctx.Fmt.Integer(HomesInReach(sim)), "of", ctx.Fmt.Integer(sim.State.Citizens.Households.Count)), Reach));
-                vm.Lines.Add(Row(ctx, "clinic.capacity", s.Get("clinic.capacityValue", "cap", ctx.Fmt.Integer(d.Capacity), "n", ctx.Fmt.Integer(ClinicRules.Served(sim))), Capacity));
+                vm.Lines.Add(Row(ctx, "clinic.capacity", s.Get("clinic.capacityValue", "cap", ctx.Fmt.Integer(ClinicRules.Places(sim)), "n", ctx.Fmt.Integer(ClinicRules.Served(sim))), Capacity));
                 vm.Lines.Add(LineVm.Header(s.Get("clinic.hdrSaved")));
                 if (st.SickAvoidedThis + st.RegainedThis + st.EldersWellThis == 0) vm.Lines.Add(new LineVm(s.Get("clinic.savedNone"), null));
                 else vm.Lines.Add(Row(ctx, "clinic.avoided", ctx.Fmt.Integer(st.SickAvoidedThis), Avoided));
@@ -340,7 +340,7 @@ namespace Sim.View.Views
                     Text(vm, ctx, "why.clinic.reach.text");
                     return vm;
                 case ClinicSheet.Capacity:
-                    vm = New(ctx, "why.clinic.capacity.title", s.Get("clinic.capacityValue", "cap", ctx.Fmt.Integer(d.Capacity), "n", ctx.Fmt.Integer(ClinicRules.Served(sim))));
+                    vm = New(ctx, "why.clinic.capacity.title", s.Get("clinic.capacityValue", "cap", ctx.Fmt.Integer(ClinicRules.Places(sim)), "n", ctx.Fmt.Integer(ClinicRules.Served(sim))));
                     Row(vm, ctx, "why.clinic.capacity.scale", Pct(ctx, ClinicRules.Scale(sim)));
                     Text(vm, ctx, "why.clinic.capacity.text");
                     return vm;
