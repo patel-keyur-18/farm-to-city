@@ -1,6 +1,6 @@
 # 052. The export house and season contracts
 
-- Status: In review (written 2026-12-28)
+- Status: Approved (the owner, 2026-12-28)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: the City's businesses, Trade (contracts), Era progression (City)
@@ -228,7 +228,7 @@ Levers: the premium, the freight share, the amount's share, the hurry, trust's s
 | G6 The house's size and costs (2026-12-28) | A: one size, 8,00,000, one head, 3% of what it ships |
 | G7 When a city pays (2026-12-28) | A: every evening, for what left that day |
 
-Settled while writing, for the review: the contract comes before your own shops (§3.4); offers wait until the next close and a refusal costs nothing (§3.3); a price for each season, fixed for the year (§3.3); the end of a contract early (§3.7); nothing signed for you while you are away (§3.4).
+Settled while writing, approved with the spec: the contract comes before your own shops (§3.4); offers wait until the next close and a refusal costs nothing (§3.3); a price for each season, fixed for the year (§3.3); the end of a contract early (§3.7); nothing signed for you while you are away (§3.4).
 
 **Open:** none.
 

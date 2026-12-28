@@ -1881,5 +1881,5 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 2. US-349: Preview 81 approved, built (ADR 0356), approved by the owner 2026-12-28
 - [x] 3. US-338: Preview 82 approved, built (ADR 0357, 0358), approved by the owner 2026-12-28
 - [x] 4. US-351: Preview 83 approved, built (ADR 0359), approved by the owner 2026-12-28
-- [ ] 5. Spec 052: its seven rules closed one per message, written; waits for the owner's approval
+- [x] 5. Spec 052: its seven rules closed one per message, approved by the owner 2026-12-28
 - [ ] 6. The independent review and its fixes; `balance.yml` at 200 seeds; the pull request
