@@ -40,7 +40,7 @@ Money is `long` in 1/100 coin and follows the price index; rates are `Fixed`; ev
 | The growth factor | `G = 1 + (residents − growth.from) ÷ growth.span`, never under 1 or over `growth.max`. Residents as the Town gate counts them (ADR 0266). Read once a day at 6:00, so it never changes within a day | from 350, span 350, max 5 | from 0 to 5,000; span 50 to 5,000; max 1 to 10 |
 | When | From the Town unlock. Before it `G` is 1, so every earlier era keeps its pace | | |
 | Families | The wait for the next family (18 ± 6 h, shortened or lengthened by pull) is divided by `G`; so is the wait of a family that finds no home. A hand's own offer of a house keeps its 18 h, but from the Town it holds only that house: families go on coming to any other empty home (today an open offer stops every arrival) | | |
-| The town fills up | From `growth.slowFrom` residents the wait is also multiplied by `(limit − slowFrom) ÷ (limit − residents)`, for families that come and for those that find no home; at `growth.limit` none come from outside. Births, marriages and a hand's own family go on. Nobody is sent away | 2,000; 2,500 | up to 20,000 |
+| The town fills up | From `growth.slowFrom` residents the wait is also multiplied by `(limit − slowFrom) ÷ (limit − residents)`, for families that come and for those that find no home; at `growth.limit` none come from outside, and the count of waiting families is cleared: builders build for no one. Births, marriages and a hand's own family go on. Nobody is sent away | 2,000; 2,500 | up to 20,000 |
 | Materials | Each good's limit a day (bricks, cement, timber, steel) is multiplied by `G`. Your kiln's bricks come on top, unchanged | 2,000 · 30 · 30 · 600 kg | |
 | Families waiting | The count of families that found no home is kept up to `floor(zoning.turnedAwayMax × G)`: 16 today, 80 at `G` 5. Without it the builders would never see enough families to use their works | 16 | |
 | Builders' works a close | At most `floor(zoning.worksPerClose × G)` houses raised (kutcha to flats, or two more floors), and only as many as the waiting families fill: one for every 3 (flats) or 4 (floors), rounded up. New plots stay one a close | 2 | 1 to 10 |
@@ -229,7 +229,7 @@ The community hall
 | The Township and the Town | unchanged (about 125 and 260) | today's bands |
 | A town whose mayor builds no water works and no lane after the Town | grows to about 460 people, then stops with families waiting: every plot with a road and water has a house, and the growth line says so (measured; the first draft guessed 500) | 420 to 600 |
 | Floors as an investment | no better than the best shop, better than the savings deposit | no money loop |
-| Farmland | houses on at most 30% of the farm acres at 2,500 people, `CityBot` | |
+| Farmland | houses on about 30% of the farm acres at the largest, `CityBot` (measured 26 to 31% on 200 seeds) | at most 33% |
 | Happiness | does not fall under 60 at 1,500 people when every step 1 is built | |
 
 ## 10. Questions closed with the owner

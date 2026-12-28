@@ -197,12 +197,18 @@ namespace Sim.Core.Town
             foreach (Building b in sim.State.Land.Buildings.ToArray())
             {
                 if (made >= want) break;
-                if (!b.Builders || !Check(sim, b).Offered || LandUseRules.On(sim) && LandUseRules.TouchesIndustry(sim, b.TileId)) continue; // no floor beside industry (spec 036 §3.4)
+                if (!BuildersMayRaise(sim, b)) continue;
                 sim.Emit(new HouseUpgradeStarted(sim.State.Clock.SimTime, b.Id, b.TileId, b.Owner));
                 ConstructionRules.Start(sim, UpgradeDef.Kind, BuildProject.Builders, b.TileId, 1, -1, Quote(sim, BuildProject.Builders), 0, b.Id, HouseLayout.Flats);
                 made++;
             }
             s.TurnedAway = Math.Max(0, s.TurnedAway - made * added);
+        }
+
+        /// <summary>A builder's home he could raise at a close; no floor beside industry (spec 036 §3.4).</summary>
+        public static bool BuildersMayRaise(Simulation sim, Building b)
+        {
+            return b.Builders && Check(sim, b).Offered && !(LandUseRules.On(sim) && LandUseRules.TouchesIndustry(sim, b.TileId));
         }
 
         /// <summary>Why a pucca house can't be built new on an acre (spec 037 §3.4), or Offered.</summary>

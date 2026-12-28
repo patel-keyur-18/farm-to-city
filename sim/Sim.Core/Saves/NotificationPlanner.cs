@@ -93,6 +93,9 @@ namespace Sim.Core.Saves
         /// <summary>The crop, garden crop, fruit or good it is about, a person's names as text keys ("name.ramesh|surname.patil"), or null.</summary>
         public string CropId { get; }
 
+        /// <summary>Before a person's names: they lived alone, so it is about them and not a family.</summary>
+        public const string Alone = "alone:";
+
         public AbsenceItem(long wallUtc, NotifyKind kind, string cropId)
         {
             WallUtc = wallUtc;
@@ -194,7 +197,7 @@ namespace Sim.Core.Saves
                     case Events.FamilyHouseBuilt _: items.Add(new AbsenceItem(at, NotifyKind.HouseBuilt, null)); break;
                     case Events.SchoolOpened _: items.Add(new AbsenceItem(at, NotifyKind.SchoolOpened, null)); break;
                     case Events.RentMissed m: items.Add(new AbsenceItem(at, NotifyKind.RentMissed, Person(sim, sim.State.Citizens.Household(m.HouseholdId)?.Members[0] ?? 0))); break;
-                    case Events.HouseholdLeft l: items.Add(new AbsenceItem(at, NotifyKind.HouseholdLeft, Person(sim, l.Name))); break;
+                    case Events.HouseholdLeft l: items.Add(new AbsenceItem(at, NotifyKind.HouseholdLeft, (l.People == 1 ? AbsenceItem.Alone : "") + Person(sim, l.Name))); break;
                     case Events.CitizenRetired r: items.Add(new AbsenceItem(at, NotifyKind.HandRetired, Person(sim, r.Name))); break;
                     case Events.FamilyMovedIn f: items.Add(new AbsenceItem(at, NotifyKind.FamilyMovedIn, Person(sim, f.Name))); break;
                     case HrEventRaised h:

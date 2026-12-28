@@ -86,9 +86,9 @@
 | [F10.3](features/F10.3-phase-3-playtest-and-gate.md) | Phase 3 playtest and gate | E10 | 3 | GDD Phase 3 gate, ADR 0107 §11, ADR 0171 | Closed 2026-11-24 (ADR 0171; A2–A5 in parallel) | US-249–US-251 | 9 |
 | [F20.1](features/F20.1-balancer-and-health-checks.md) | Balancer and health checks | E20 | 0–5; 4A; 4B | GDD Balancing, ADR 0016, 0045, 0107 §11–§12; 4B: ADR 0341 §13 | In progress (US-098 done; the rest in Phase 3, ADR 0107); 4B to do | US-098, US-099, US-100, US-101, US-248; US-298, US-300, US-331 (Phase 4A, ADR 0226); US-358 (Phase 4B, ADR 0341) | 22 + 13 + 8 |
 | [F09.4](features/F09.4-era-unlocks-village-to-city.md) | Era unlocks: Village to City | E09 | 2–4 | Village: spec 018 (ADR 0077); Township: spec 023 (ADR 0116); Town: spec 036 (ADR 0226); City: spec 049 (approved) | US-102, US-103, US-104 done; US-338 to do (S55) | US-102, US-103, US-104, US-338 | 23 |
-| [F11.1](features/F11.1-citizens-and-life-clock.md) | Citizens and life clock | E11 | 2; 4B | Spec 014 (approved, ADR 0063); 4B: spec 048 | Done; 4B to do | US-105, US-106, US-208, US-212; US-347 (Phase 4B, ADR 0341) | 18 + 5 |
+| [F11.1](features/F11.1-citizens-and-life-clock.md) | Citizens and life clock | E11 | 2; 4B | Spec 014 (approved, ADR 0063); 4B: spec 048 | Done (US-347 in Sprint 53) | US-105, US-106, US-208, US-212; US-347 (Phase 4B, ADR 0341) | 18 + 5 |
 | [F11.2](features/F11.2-households-needs-and-happiness.md) | Households, needs and happiness | E11 | 2 | Spec 014 (approved, ADR 0063); US-240 ADR 0107 §8 | Done; US-240 Phase 3 (S20) | US-107, US-108, US-209, US-210, US-217, US-240 | 27 |
-| [F11.3](features/F11.3-population-flows-and-family-trees.md) | Population flows and family trees | E11 | 2; 4B | Spec 014 (approved, ADR 0063); 4B: spec 047 | Done; 4B to do | US-109–US-111, US-211; US-344 (Phase 4B, ADR 0341) | 19 + 5 |
+| [F11.3](features/F11.3-population-flows-and-family-trees.md) | Population flows and family trees | E11 | 2; 4B | Spec 014 (approved, ADR 0063); 4B: spec 047 | Done (US-344 in Sprint 53) | US-109–US-111, US-211; US-344 (Phase 4B, ADR 0341) | 19 + 5 |
 | [F11.4](features/F11.4-full-hiring-and-hr.md) | Full hiring and HR | E11 | 2; 4A | Spec 015 (approved, ADR 0069) | Done; US-258, US-259 Phase 3 (S25–S26) | US-112, US-113, US-114, US-219, US-258, US-259 (US-335 cut to the backlog, ADR 0308) | 32 |
 | [F12.1](features/F12.1-business-founding-and-books.md) | Business founding and books | E12 | 2 | Spec 016 (approved, ADR 0068) | Done | US-115–US-117 | 16 |
 | [F12.2](features/F12.2-production-chains.md) | Production chains | E12 | 2 | Spec 016 (approved, ADR 0068) | Done | US-118, US-119, US-216 | 11 |
@@ -116,7 +116,7 @@
 | [F16.2](features/F16.2-insurance-and-forward-contracts.md) | Insurance and forward contracts | E16 | 3 | Spec 027 (to write, ADR 0107) | Backlog | US-155, US-156 | 8 |
 | [F16.3](features/F16.3-chronicle-and-almanac.md) | Chronicle and Almanac | E16 | 3 | Spec 029 (written, ADR 0165) | Backlog | US-157, US-158 | 8 |
 | [F16.4](features/F16.4-citizen-stories.md) | Citizen stories | E16 | 3 | Spec 029 (written, ADR 0165) | Backlog | US-159 | 5 |
-| [F17.1](features/F17.1-cohort-simulation.md) | City scale: every person real | E17 | 4B | [Spec 047](../specs/047-growing-to-a-city.md) | To do (S53) | US-343 (US-160 withdrawn, ADR 0341) | 5 |
+| [F17.1](features/F17.1-cohort-simulation.md) | City scale: every person real | E17 | 4B | [Spec 047](../specs/047-growing-to-a-city.md) | Done (Sprint 53) | US-343 (US-160 withdrawn, ADR 0341) | 5 |
 | [F17.2](features/F17.2-transport-and-logistics.md) | Transport and logistics | E17 | 4A; 4B | [Spec 039](../specs/039-roads-and-transport.md) (approved); 4B: spec 053 | 4A done; US-328 to do | US-161, US-307; US-328 (Phase 4B, ADR 0341) | 12 + 5 |
 | [F17.3](features/F17.3-industry-and-pollution.md) | Industry and pollution | E17 | 4A | Spec 042 (to write, ADR 0226) | Backlog | US-162, US-312 | 13 |
 | [F18.1](features/F18.1-investments.md) | Investments | E18 | 4A (bonds), 4B (shares) | Spec 040 (ADR 0226); 4B: spec 053 | 4A done; 4B to do | US-163; US-357 (Phase 4B, ADR 0341) | 3 + 5 |

@@ -70,7 +70,7 @@ namespace Sim.View.Views
             }
             if (r.Waiting > 0)
                 foreach (Building b in sim.State.Land.Buildings)
-                    if (b.Builders && !b.Pucca && UpgradeRules.Check(sim, b).Offered) { r.CanRaise = true; break; }
+                    if (UpgradeRules.BuildersMayRaise(sim, b)) { r.CanRaise = true; break; }
 
             r.State = r.Empty > 0 ? GrowthState.HomesEmpty : r.Waiting == 0 ? GrowthState.Housed : r.Homes > 0 ? GrowthState.Building
                 : r.Plots == 0 && !r.CanRaise ? GrowthState.NoPlot : r.CanRaise || r.Waiting >= r.PlotNeeds ? GrowthState.SeasonEnd : GrowthState.TooFew;
@@ -94,6 +94,16 @@ namespace Sim.View.Views
             return (secs + 3599) / 3600 + 1;
         }
 
+        /// <summary>Before the Town a home offered to a hand holds back every family till he answers or the offer lapses: the hours left of it (0 when none is open, or from the Town).</summary>
+        private static long OfferHours(ViewContext ctx)
+        {
+            Simulation sim = ctx.Sim;
+            CitizensState town = sim.State.Citizens;
+            if (town.OfferHandId == 0 || GrowthRules.On(sim)) return 0;
+            long left = town.OfferAt + sim.Config.Game.Population.FamilyEveryHours * 3600L - ctx.Now;
+            return left > 0 ? (left + 3599) / 3600 : 0;
+        }
+
         public static LineVm Row(ViewContext ctx)
         {
             Simulation sim = ctx.Sim;
@@ -108,7 +118,7 @@ namespace Sim.View.Views
                 case GrowthState.HomesEmpty:
                     title = s.Plural("growth.empty", r.Empty);
                     if (GrowthRules.Full(sim)) { text = s.Get("growth.full"); break; }
-                    long at = sim.State.Citizens.NextFamilyAt, hours = at > ctx.Now ? (at - ctx.Now + 3599) / 3600 : HoursBetween(sim);
+                    long at = sim.State.Citizens.NextFamilyAt, hours = at > ctx.Now ? (at - ctx.Now + 3599) / 3600 : HoursBetween(sim) + OfferHours(ctx);
                     string next = s.Plural("growth.next", (int)hours);
                     Fixed pull = TownLifeRules.Pull(sim);
                     if (pull < Fixed.FromInt(100))

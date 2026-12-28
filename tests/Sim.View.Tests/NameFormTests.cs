@@ -50,12 +50,28 @@ namespace Sim.View.Tests
             Assert.That(Note(NotifyKind.HrEvent, "name.manoj|surname.negi"), Is.EqualTo("Manoj Negi needs a word with you"));
             Assert.That(Note(NotifyKind.FamilyMovedIn, "name.manoj|surname.negi"), Is.EqualTo("The Negi family moved in"));
             Assert.That(Note(NotifyKind.HouseholdLeft, "name.manoj"), Is.EqualTo("Manoj's family has left"));
+            Assert.That(Note(NotifyKind.HouseholdLeft, AbsenceItem.Alone + "name.manoj|surname.negi"), Is.EqualTo("Manoj Negi has left"), "somebody who lived alone");
 
             // Two families of one name on a page also say whose they are.
             Assert.That(TownWords.Household(ctx, home), Is.EqualTo("The Negi family"));
             var other = new Household { Id = 9_999, HomeId = home.HomeId };
             other.Members.AddRange(new[] { kamala.Id, manoj.Id });
             Assert.That(TownWords.HouseholdMid(ctx, other, new List<Household> { home, other }), Is.EqualTo("the Negi family (Kamala)"));
+        }
+
+        // The sprint's review: two families of one name quarrel, each by its head; a family's name inside a sentence is not capitalised.
+        [Test]
+        public void InsideASentence()
+        {
+            Simulation sim = Situations.TownshipBuilt();
+            ViewContext ctx = ViewKit2.Context(sim);
+            var hs = sim.State.Citizens.Households.Where(h => h.Members.Count > 1).Take(2).ToList();
+            Citizen a = sim.State.Citizens.Citizen(hs[0].Members[0]), b = sim.State.Citizens.Citizen(hs[1].Members[0]);
+            b.Name = b.Name.With(a.Name.Family);
+            string family = ctx.Strings.Get(sim.Config.Game.People.FamilyNames[a.Name.Family].NameKey);
+            var e = new Sim.Core.Town.PendingEvent { Id = 77, Def = Sim.Core.Town.EventRules.Def(sim).IndexOf("dispute"), Target = hs[0].Id, Target2 = hs[1].Id };
+            Sim.Core.Town.EventRules.State(sim).Waiting.Add(e);
+            Assert.That(EventSheet.Card(ctx, 77).Lines.Select(l => l.Label), Does.Contain("The " + family + " family (" + TownWords.First(ctx, a) + ") and the " + family + " family (" + TownWords.First(ctx, b) + ") are quarrelling over a boundary."));
         }
 
         // The dice: a first and a family name that belong together; a name the player typed stays.

@@ -25,7 +25,7 @@ namespace Sim.Core.Tests
             Assert.That(city, Is.InRange(370.0, 430.0), "1,500 people: about day 400");
             Assert.That(r.City.Count(double.IsNaN), Is.LessThanOrEqualTo(seeds / 20), "nearly every run gets there");
             Assert.That(r.Most.Max(), Is.LessThan(2750), "about 2,500 at the most: births go on when families stop coming");
-            Assert.That(r.Farmland.Max(), Is.LessThan(0.40), "most fields stay");
+            Assert.That(r.Farmland.Max(), Is.LessThan(0.33), "about 30% of the farm acres at the most: most fields stay (spec 047 §9)");
         }
 
         // A mayor who builds no water works and no lane after the Town: it grows till every plot with a road and water has a house (about 460 people), and then the reason is the one the

@@ -160,6 +160,8 @@ namespace Sim.View.Views
             var list = new List<KhataAccount>(b.Credit);
             list.Sort((x, y) => (y.Balance + y.Late).CompareTo(x.Balance + x.Late));
             long limit = KhataRules.Limit(sim, b);
+            List<Household> shown = list.GetRange(0, System.Math.Min(Listed, list.Count)).ConvertAll(a => sim.State.Citizens?.Household(a.Household));
+            shown.RemoveAll(h => h == null);
             for (int i = 0; i < list.Count && i < Listed; i++)
             {
                 KhataAccount a = list[i];
@@ -167,7 +169,7 @@ namespace Sim.View.Views
                 if (h == null) continue;
                 long hid = a.Household;
                 bool atLimit = !a.CutOff && a.Balance + a.Late >= limit;
-                var line = new LineVm(TownWords.Household(ctx, h), s.Get("growth.owes", "owes", ctx.Fmt.Coins(a.Balance + a.Late), "limit", ctx.Fmt.Coins(limit)), HouseholdWhy, id * 1_000_000 + hid)
+                var line = new LineVm(TownWords.Household(ctx, h, shown), s.Get("growth.owes", "owes", ctx.Fmt.Coins(a.Balance + a.Late), "limit", ctx.Fmt.Coins(limit)), HouseholdWhy, id * 1_000_000 + hid)
                     { Icon = "person_hand_m", Note = a.CutOff ? s.Get("growth.cutByYou") : atLimit ? s.Get("growth.atLimit") : a.Late > 0 ? s.Get("growth.late") : s.Get("growth.income", "n", ctx.Fmt.Coins(h.Income)), NoteTone = a.CutOff || atLimit ? Tone.Warn : Tone.Plain };
                 bool cut = a.CutOff;
                 line.Action = ActionVm.Checked(ctx, "cut:" + hid, s.Get(cut ? "growth.allow" : "growth.cutOff"), null, ActionKind.Secondary, at => new CutOffHousehold(at, id, hid, !cut));

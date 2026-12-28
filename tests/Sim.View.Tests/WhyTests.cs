@@ -138,7 +138,7 @@ namespace Sim.View.Tests
         }
 
         // The Phase 3 Editor check, D2, D5, D6 and D13: no code name, no "1 masons", no "−0 coins", no unit said twice, no capital mid-sentence, no headline that is empty of meaning.
-        private static readonly Regex Fault = new Regex(@"\b[a-z]+_[a-z_]+\b|\b[a-z]+[A-Z][a-z]+|(?<![\d.,+−-])1 (?:more |new )?(?:[a-z]+(?:ies|sses)|masons|workers|orders|seasons|days|closes|acres|homes|hands)\b|−0 |/kg a kg|\((?:s|es)\)|\byour (?:Bakery|Kirana|Dairy|Flour|Tea|Sweet|Vegetable|Restaurant|Construction|Rice)\b|untied|⟦");
+        private static readonly Regex Fault = new Regex(@"\b[a-z]+_[a-z_]+\b|\b[a-z]+[A-Z][a-z]+|(?<![\d.,+−-])1 (?:more |new )?(?:[a-z]+(?:ies|sses)|masons|workers|orders|seasons|days|closes|acres|homes|hands)\b|−0 |/kg a kg|\((?:s|es)\)|\byour (?:Bakery|Kirana|Dairy|Flour|Tea|Sweet|Vegetable|Restaurant|Construction|Rice)\b|untied|⟦|(?<=[a-z,] )The [A-Z][A-Za-z']+ family");
 
         private static void Words(HashSet<string> faults, string where, params string[] texts)
         {

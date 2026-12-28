@@ -80,6 +80,21 @@ namespace Sim.Core.Tests
             Assert.That(city.State.Citizens.Households.Count(x => x.HomeId == house.Id), Is.EqualTo(1));
         }
 
+        // A town that fills up with families still waiting (the sprint's review): they go elsewhere, and builders start nothing for them.
+        [Test]
+        public void Full_BuildersBuildForNobody()
+        {
+            Simulation city = Uses.City(2520);
+            TownshipState s = city.State.Township;
+            s.TurnedAway = 60;
+            long day = 86400, six = (city.State.Clock.SimTime / day + 1) * day + 6 * Hour;
+            city.AdvanceTo(six);
+            Assert.That((GrowthRules.Full(city), s.TurnedAway), Is.EqualTo((true, 0)));
+            int homes = city.State.Land.Buildings.Count(b => b.Builders), works = s.Projects.Count;
+            city.AdvanceTo((city.Period + 1) * city.Clock.SecondsPerSeason + Hour);
+            Assert.That((city.State.Land.Buildings.Count(b => b.Builders), s.Projects.Count), Is.EqualTo((homes, works)), "nothing raised, no plot taken at the close");
+        }
+
         // AC-2: families and materials come G times as fast.
         [Test]
         public void FamiliesAndMaterials()

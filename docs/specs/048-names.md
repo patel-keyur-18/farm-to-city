@@ -59,7 +59,7 @@ Real names, in seven groups of naming custom, so that a family's names belong to
 | In the town | Everyone who lives or works here: your people, builders' tenants, hands, labourers, people asking for work today, your businesses' workers and night workers, the watchman and the caretaker, and the founder's family |
 | Man or woman first | Today some newcomers (people asking for work, neighbours, night workers, hands who move in) are a man or a woman because of the name drawn. Now that is rolled first, half and half, and the name follows |
 | No full name twice | Two living people in the town never share first and family name. If a list ever runs out, the next least used family name is taken |
-| Kept apart | A new full name is never the founder's, one of the game's characters' (Harbans Lal, Mohan Reddy, Savitri Devi), or one of the well-known people's on the list in the annex |
+| Kept apart | A new full name is never the founder's, one of the game's characters' (a rival, an advisor, an investor), or one of the well-known people's on the list in the annex |
 | The dead and the gone | Their names are free at once: a grandchild may be named after a grandfather, as families do |
 | Exceptions | Names the player types (the founder, his wife, their children) are never refused for being taken |
 
@@ -105,7 +105,7 @@ Real names, in seven groups of naming custom, so that a family's names belong to
 | Rule | Behaviour |
 | --- | --- |
 | A new town | A third box, *Family name*, on the card that names the founder and the town (spec 034), with a suggestion and a dice; it may be left empty |
-| A town that exists | The first time it is opened with this rule, a card with that one box; free. If the founder's name already has two words ("Keyur Patel"), the last one is offered as his family name and the first stays |
+| A town that exists | The first time it is opened with this rule, a card with that one box; free. If the founder's name already has two words ("Keyur Patel"), the last one is offered as his family name and the first stays; another family name takes that last word's place |
 | Left empty | *Your family* keeps a row to add it, free, at any time |
 | Valid | As the founder's name (2 to 16 Latin letters, tidied, spec 034) |
 | Who carries it | The founder, his wife, their children, a son's bride and grandchildren. A daughter who marries away takes her husband's |
@@ -120,7 +120,7 @@ Real names, in seven groups of naming custom, so that a family's names belong to
 | `people.json` | `names[]` | id, gender, group | 600 (40 today) |
 | `people.json` | `familyNames[]` | id, group | 150 |
 | `people.json` | `nameGroups` | id, share, which first-name lists it may use | shares sum to 100 |
-| `people.json` | `namesKeptApart` | pairs of ids | the annex, and Mohan Reddy, a rival's name |
+| `people.json` | `namesKeptApart` | pairs of ids | the annex, and the game's own characters: a rival (Mohan Reddy), two advisors (Sunita Verma, Meena Rao) and an investor (Prakash Joshi) |
 | `strings/en.json` | `name.*`, `surname.*` | text | 710 new lines. The lists are added to at the end, never reordered (the Chronicle keeps a name by its place) |
 
 **Events and phone notes:** the events that carry a person's name today (`FamilyMovedIn`, `HouseholdLeft`, `CitizenRetired` and the like) carry the family name too, so a note can show both.

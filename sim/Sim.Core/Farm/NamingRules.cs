@@ -51,10 +51,10 @@ namespace Sim.Core.Farm
         public static bool AskFamily(Simulation sim) { return Named(sim) && sim.Config.Game.Naming != null && !sim.State.Farm.Founder.FamilyNameAsked && sim.State.Farm.Founder.FamilyName == null; }
 
         /// <summary>
-        /// The founder's first family name, or none for an empty one. Typed at the end of his name already ("Keyur Patel"), it leaves the first name. No other new family is given
+        /// The founder's first family name, or none for an empty one. Typed at the end of his name already ("Ravi Patel"), it leaves the first name; with <paramref name="replacesLast"/> (his own card, which offers that last word) whatever he chose takes its place. No other new family is given
         /// it (<see cref="People.NameRules"/>), and on his first card one that had just been given it gets another.
         /// </summary>
-        internal static void SetFamily(Simulation sim, string family)
+        internal static void SetFamily(Simulation sim, string family, bool replacesLast = false)
         {
             FounderState s = sim.State.Farm.Founder;
             bool first = !s.FamilyNameAsked;
@@ -62,7 +62,7 @@ namespace Sim.Core.Farm
             if (string.IsNullOrEmpty(family)) return;
             s.FamilyName = family;
             int last = s.Name.LastIndexOf(' ');
-            if (last > 0 && SameName(s.Name.Substring(last + 1), family)) s.Name = s.Name.Substring(0, last);
+            if (last > 0 && (replacesLast || SameName(s.Name.Substring(last + 1), family))) s.Name = s.Name.Substring(0, last);
             People.NameRules.FounderNamed(sim, first);
         }
 

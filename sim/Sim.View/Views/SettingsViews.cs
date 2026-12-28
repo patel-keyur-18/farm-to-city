@@ -507,8 +507,9 @@ namespace Sim.View.Views
                 return (s.Get(k + ".title", "name", n.CropId ?? s.Get("animal.someone")), s.Get(k + ".body"));
             if (n.Kind == NotifyKind.RentMissed || n.Kind == NotifyKind.HouseholdLeft || n.Kind == NotifyKind.HandRetired || n.Kind == NotifyKind.FamilyMovedIn || n.Kind == NotifyKind.HrEvent)
                 {
-                bool person = n.Kind == NotifyKind.HandRetired || n.Kind == NotifyKind.HrEvent;
-                string[] who = (n.CropId ?? "").Split('|'); // the first and the family name's text keys (NotificationPlanner)
+                string told = n.CropId ?? "";
+                bool alone = told.StartsWith(AbsenceItem.Alone, System.StringComparison.Ordinal), person = alone || n.Kind == NotifyKind.HandRetired || n.Kind == NotifyKind.HrEvent;
+                string[] who = (alone ? told.Substring(AbsenceItem.Alone.Length) : told).Split('|'); // the first and the family name's text keys (NotificationPlanner)
                 string first = who[0].Length == 0 ? null : s.Get(who[0]), family = who.Length < 2 ? null : s.Get(who[1]);
                 string name = first == null ? s.Get("away.aFamily") : person ? family == null ? first : s.Get("person.full", "first", first, "family", family)
                     : family == null ? s.Get("town.familyOf", "name", first) : s.Get("town.family", "family", family);

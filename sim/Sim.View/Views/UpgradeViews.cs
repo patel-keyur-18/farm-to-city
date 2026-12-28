@@ -72,7 +72,7 @@ namespace Sim.View.Views
             UpgradeCheck c = UpgradeRules.Check(sim, b, cmd.Layout);
             string home = TownWords.Home(ctx, b.Id);
             vm.Title = s.Get(cmd.Layout == HouseLayout.Flats ? "make.cardFlats" : cmd.Layout == HouseLayout.ShopHouse ? "convert.shopTitle" : "make.cardOne");
-            vm.Subtitle = c.Family == null ? s.Get("upgrade.subEmpty", "home", home) : s.Get("make.subtitle", "home", home, "who", TownWords.Household(ctx, c.Family));
+            vm.Subtitle = c.Family == null ? s.Get("upgrade.subEmpty", "home", home) : s.Get("make.subtitle", "home", home, "who", TownWords.HouseholdMid(ctx, c.Family));
         }
 
         /// <summary>The card's closing words: when the work will be ready, what your kiln saves, and what the rent does and when the cost comes back.</summary>

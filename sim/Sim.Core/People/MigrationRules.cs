@@ -88,7 +88,7 @@ namespace Sim.Core.People
                 else
                 {
                     CloseOffer(s);
-                    if (open) s.NextFamilyAt = t + Wait(sim, t); // unanswered: strangers may come
+                    if (open && s.NextFamilyAt == 0) s.NextFamilyAt = t + Wait(sim, t); // unanswered: strangers may come (from the Town they have been coming all along)
                 }
             }
             Building free = PopulationRules.FreeHouse(sim);

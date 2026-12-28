@@ -23,7 +23,7 @@ namespace Sim.Core.Tests
             File.WriteAllBytes(Town42Fixture, SaveCodec.Write(sim.State, sim.Config, Wall0, 0, 0));
         }
 
-        // Spec 047 AC-6: the day's reading loads as it was, and the town carries on.
+        // Spec 047 AC-10: the day's reading loads as it was, and the town carries on.
         [Test]
         public void Growth42()
         {
@@ -78,6 +78,32 @@ namespace Sim.Core.Tests
             }
         }
 
+        // N2 (§3.5): of two alike in the founder's family it is the drawn name that changes, whatever the ages; one the player typed never does.
+        [Test]
+        public void Names42_ATypedNameStays()
+        {
+            Simulation sim = PeopleKit.Start();
+            PeopleKit.Ok(sim, new Commands.NameTown(sim.State.Clock.SimTime, "Ravi", "Kesarpur"));
+            EquipmentTests.Era(sim, "hamlet");
+            PeopleKit.CashTo(sim, 10_000_000);
+            PeopleKit.Ok(sim, new Commands.Marry(sim.State.Clock.SimTime, "Sita"));
+            CitizensState town = sim.State.Citizens;
+            int arjun = sim.Config.Game.People.Names.ToList().FindIndex(n => n.Id == "arjun"), mohan = sim.Config.Game.People.Names.ToList().FindIndex(n => n.Id == "mohan");
+            Citizen Child(int name, string given, int born)
+            {
+                var c = new Citizen { Id = town.NextCitizenId++, Name = new PersonName(name), GivenName = given, BornSeason = born, HouseholdId = town.Family.Id, Health = Maths.Fixed.One, Father = Citizen.FounderId, Mother = FamilyRules.Wife(sim).Id };
+                town.Citizens.Add(c);
+                town.Family.Members.Add(c.Id);
+                return c;
+            }
+            Citizen drawn = Child(arjun, null, -5), typed = Child(mohan, "Arjun", -2);
+            FamilyRules.Wife(sim).Name = FamilyRules.Wife(sim).Name.With(PersonName.NoFamily);
+            NameRules.NameEveryone(sim);
+            Assert.That((typed.GivenName, typed.Name.First), Is.EqualTo(("Arjun", mohan)));
+            Assert.That(drawn.Name.First, Is.Not.EqualTo(arjun), "the elder's drawn name gave way");
+            Assert.That(new[] { drawn, typed, FamilyRules.Wife(sim) }.Select(c => c.Name.Family), Is.All.EqualTo(PersonName.Founders));
+        }
+
         /// <summary>A state's hash with nobody's family name: a save written at an older schema leaves them out, and its load gives them anew.</summary>
         private static ulong HashButNames(GameState state)
         {
@@ -92,7 +118,7 @@ namespace Sim.Core.Tests
             return s.ComputeHash();
         }
 
-        // The same for a large town as it was: forty first names, brothers alike, related households, the Chronicle's lines, a name the player typed.
+        // The same for a large town as it was: forty first names, brothers alike, related households, the Chronicle's lines.
         [Test]
         public void Names42_ALargeTown()
         {

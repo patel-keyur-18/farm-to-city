@@ -61,7 +61,10 @@ namespace Sim.Core.Town
         internal static void Hourly(Simulation sim)
         {
             if (!On(sim)) return;
-            if (sim.State.Clock.SimTime % 86400 / 3600 == ConstructionRules.Def(sim).RestockHour) TownshipRules.State(sim).GrowthPeople = Math.Max(1, TreasuryRules.Residents(sim));
+            if (sim.State.Clock.SimTime % 86400 / 3600 != ConstructionRules.Def(sim).RestockHour) return;
+            TownshipState s = TownshipRules.State(sim);
+            s.GrowthPeople = Math.Max(1, TreasuryRules.Residents(sim));
+            if (Full(sim)) s.TurnedAway = 0; // nobody comes from outside any more: those who found no home went elsewhere, and builders build for no one (ADR 0342)
         }
     }
 }

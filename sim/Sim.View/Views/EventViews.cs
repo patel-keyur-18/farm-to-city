@@ -132,7 +132,16 @@ namespace Sim.View.Views
                 case "supplier_strike": case "health_inspection": case "viral_rush": Add("business", BusinessName(ctx, p.Target)); break;
                 case "breakdown": Add("what", p.Target2 == 1 ? BusinessName(ctx, p.Target) : ctx.Strings.Get("event.breakdown.machine")); break;
                 case "wedding": Add("family", Family(ctx, p.Target)); break;
-                case "dispute": Add("a", Family(ctx, p.Target)); Add("b", Family(ctx, p.Target2)); break;
+                case "dispute": {
+                    // Side by side on one card: two of one name also say whose they are; the second stands inside the sentence.
+                    Household one = sim.State.Citizens?.Household(p.Target), two = sim.State.Citizens?.Household(p.Target2);
+                    var both = new List<Household>();
+                    if (one != null) both.Add(one);
+                    if (two != null) both.Add(two);
+                    Add("a", one == null ? ctx.Strings.Get("event.aFamily") : TownWords.Household(ctx, one, both));
+                    Add("b", two == null ? PeopleWords.Mid(ctx.Strings.Get("event.aFamily")) : TownWords.HouseholdMid(ctx, two, both));
+                    break;
+                }
                 case "regional_grant":
                 {
                     long grant = 0;

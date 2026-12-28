@@ -10,7 +10,7 @@ The town had 40 first names and no family names, so a town of 1,100 people held 
 
 ## What was built
 
-1. **The lists** (`people.json`, the spec's annex): 300 men's and 300 women's first names, 150 family names, seven naming customs with their shares, and 121 pairs of a first and a family name never given together (the 120 of the annex and Mohan Reddy, one of the game's rivals).
+1. **The lists** (`people.json`, the spec's annex): 300 men's and 300 women's first names, 150 family names, seven naming customs with their shares, and 124 pairs of a first and a family name never given together (the 120 of the annex and four of the game's own characters).
 2. **`PersonName`**, a first and a family name together, wherever a name was a number: people, hands, neighbours, applicants, workers, posts, reports, events and the Chronicle's lines. The compiler then showed every place that shows one.
 3. **`NameRules`** is the only rule that reads a family name (`NameTests.NothingReadsIt`). A new family takes the least used family name of a custom drawn by its share; a new person the least used first name nobody of that family name has. A random stream of its own, so no other draw moves. Newcomers are a man or a woman first, half and half, and the name follows.
 4. **Families** as spec 048 §3.3: a child and a bride carry the husband's name, a daughter who marries away takes hers there (the news still calls her by her own family's), a son keeps his. The founder's household carries his name as he typed it, so a later change shows everywhere at once.

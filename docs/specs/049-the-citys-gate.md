@@ -1,6 +1,6 @@
 # 049. The City's gate
 
-- Status: Approved (the owner, 2026-12-28; C1 to C3 closed one per message)
+- Status: Approved (the owner, 2026-12-28; C1 to C3 closed one per message; C4 and C5, found by the sprint's review, open)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Player journey and eras (6. City), City building (civic services, utilities), Citizens and workforce (education, health), The founder's family
@@ -42,7 +42,7 @@ Money is `long` in 1/100 coin at year-0 prices and follows the price index; rate
 | Staff | The district's, paid by the district, there from the day it opens | |
 | Upkeep | The town's, each season, in its department; paid in the usual order. Under 50% of its department's condition it closes until paid | |
 | Big repair | 10% of the town's share every 5 game years (spec 046) | |
-| Where | Six acres of scrub beside the highway, never for sale: no field is taken and no older town has anything there. **The map preview fixes them** (ADR 0064) | below |
+| Where | Nine acres of scrub beside the highway, never for sale: no field is taken and no older town has anything there. **The map preview fixes them** (ADR 0064) | below |
 | Reach | The whole map (ADR 0334) | |
 
 | Building | Costs the district | The town's share | Upkeep a season | Plot (proposed) |
@@ -67,8 +67,8 @@ The three shares are 10,80,000 at year-0 prices: about **29 lakh on day 400**. T
 | --- | --- | --- |
 | Who may enter | Young people of any family in the town, builders' tenants too, who hold *Secondary* and are 18 to 21, with no job of yours. The old village has no individual people, so none from it | |
 | Who goes | By themselves, free, at each close: the best marks first (crafting skill), then by id, while there is a place. Not one whose family could not pay its food and rent without their pay | |
-| Places | 60, so about 15 finish a season | 60 |
-| Study | **4 seasons** (4 life-years). They live at home, count as residents, and earn nothing meanwhile | 4 |
+| Places | 60, and at most **15 enter a close**, so about 15 finish a season from the first year on | 60, 15 |
+| Study | **4 seasons** (4 life-years). They live at home, count as residents, and earn nothing meanwhile. Nobody marries while studying; afterwards as anyone, so some of the town's women graduates marry away (ADR 0070) | 4 |
 | Subject | Teacher, engineer or doctor, drawn when they enter: 2 in 5, 2 in 5, 1 in 5 | 40/40/20 |
 | Finishing | *Graduate* (education level 4) in their subject; crafting skill at least 50 | |
 | Pay outside | A graduate earns **50%** more than somebody who can only read (*Secondary*: 20%) | 0.50 |
@@ -84,7 +84,7 @@ The three shares are 10,80,000 at year-0 prices: about **29 lakh on day 400**. T
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Beside the clinic | The clinic stays open with its doctor. Their places add up: the clinic 400 (800 enlarged) and the hospital **1,700**: 2,500 in all, the largest City | 1,700 |
+| Beside the clinic | The clinic stays open with its doctor. Their places add up: the clinic 400 (800 enlarged) and the hospital **1,700**: 2,500 in all, about the largest City (births can take it a little past; the care then thins slowly, never a cliff) | 1,700 |
 | Needs | Clean water that reaches it and the grid; without them it does not open | |
 | Better care | With the hospital open, each of the clinic's four effects (spec 023 §3.2) is stronger for everyone covered: | |
 
@@ -123,7 +123,7 @@ The three shares are 10,80,000 at year-0 prices: about **29 lakh on day 400**. T
 | Who chooses | You: *Send to college* on the member's card, with the subject | |
 | School before | Your children go to the village and the secondary school like any child of the town (they do today); one without *Secondary* can't enter, and the card says so | |
 | Fee | **6,000 a season** for 4 seasons, from your wallet at each close (living costs, outside farm profit). A seat is kept for them, beyond the 60. Unpaid, they come home with nothing finished | 6,000 |
-| Meanwhile | They live at home and give no hours to your fields and earn nothing outside | |
+| Meanwhile | They live at home, give no hours to your fields, earn nothing outside, and no match is offered | |
 | After | A graduate, with *Graduate* on their card: 50% more outside, or a post in your business | |
 | A post in your business (C3) | Teacher: the tuition centre's tutor; engineer: the construction firm's foreman; doctor: the private clinic's doctor. You choose it on their card or from the business; whoever holds the post is let go by the usual rules. They do what any graduate of the trade does (§3.2) | |
 | Pay (C3) | **The usual wage for the post**, from the business's cash at each close, like any worker's; it comes into your own wallet as *Family wages*. So the business's books, profit and worth stay true. Short of cash, the business owes it by the usual overdraft and unpaid-wage rules; an unpaid child stays at work | tutor 20,000, foreman 36,000, doctor 48,000 |
@@ -159,7 +159,7 @@ At each close, after the secondary school's finishers: the college's finishers, 
 
 | Definition | Field | Type | Default | Bounds |
 | --- | --- | --- | --- | --- |
-| `town.json` `college` | `places`, `years`, `ageMin`, `ageMax`, `outsideBoost`, `subjects`, `childFee`, `landValue` | int, int, int, int, rate, 3 shares, long, rate | §3.2, §3.5 | places 1 to 1,000; years 1 to 8; shares sum to 100 |
+| `town.json` `college` | `places`, `intake`, `years`, `ageMin`, `ageMax`, `outsideBoost`, `subjects`, `childFee`, `landValue` | int, int, int, int, int, rate, 3 shares, long, rate | §3.2, §3.5 | places 1 to 1,000; intake 1 to 1,000; years 1 to 8; shares sum to 100 |
 | `town.json` `hospital` | `places`, `sickCut`, `lossCut`, `gainBoost`, `deathCut`, `epidemicDays`, `epidemicFactor` | int, rates | §3.3 | cuts 0 to 0.9 |
 | `town.json` `solarPark` | `powerCut`, `makes`, `sellShare`, `environment` | rate, long, rate, int | §3.4 | cut 0 to 0.8; share 0 to 1 |
 | `town.json` `cityGate` | `population` | int | 1,500 | 100 to 10,000 |
@@ -238,6 +238,8 @@ Becoming a City
 | C1 | When the college opens, do your scholarships stay? | **Closed (the owner, 2026-12-28): A.** The college takes over; no new scholarships (§3.2) |
 | C2 | What does the solar park do, when the grid already lights every home? | **Closed (the owner, 2026-12-28): both.** Cheaper power for every business, and the spare power sold for the town (§3.4) |
 | C3 | What can your graduate child do in your business, and for what pay? | **Closed (the owner, 2026-12-28): B.** The post at the usual wage, which comes home to you (§3.5) |
+| C4 | Only the flour mill, the rice and oil mill, the food plant and the pumps pay for electricity today (the review). Who gains from the cheaper power? | open |
+| C5 | A teacher's post pays 20,000 a season, less than the 29,700 a graduate earns outside (the review). What does a graduate teacher earn? | open |
 
 ## 11. Cut first
 

@@ -154,6 +154,9 @@ namespace Sim.Core.Tests
             Simulation no = Simulation.FromState(sim.Config, sim.State.Clone());
             Ok(sim, new SetFamilyName(Now(sim), "Kumar"));
             Assert.That((f.Name, f.FamilyName), Is.EqualTo(("Ravi", "Kumar")));
+            Simulation other = Simulation.FromState(no.Config, no.State.Clone());
+            Ok(other, new SetFamilyName(Now(other), "Shah"));
+            Assert.That((other.State.Farm.Founder.Name, other.State.Farm.Founder.FamilyName), Is.EqualTo(("Ravi", "Shah")), "the card called him Ravi: another family name takes the place of his last word");
             Ok(no, new SetFamilyName(Now(no), ""));
             Assert.That((no.State.Farm.Founder.Name, no.State.Farm.Founder.FamilyName, NamingRules.AskFamily(no)), Is.EqualTo(("Ravi Kumar", (string)null, false)));
             Assert.That(no.Execute(new SetFamilyName(Now(no), "")).Accepted, Is.False);
@@ -183,7 +186,7 @@ namespace Sim.Core.Tests
             PeopleDefs p = Start().Config.Game.People;
             Assert.That((p.Names.Count(n => !n.Female), p.Names.Count(n => n.Female), p.FamilyNames.Count), Is.EqualTo((300, 300, 150)));
             Assert.That(p.NameGroups.Sum(g => g.Share), Is.EqualTo(100));
-            Assert.That(p.KeptApart, Has.Count.EqualTo(121));
+            Assert.That(p.KeptApart, Has.Count.EqualTo(124));
             string strings = TestContent.ReadContent("strings/en.json");
             var texts = new List<string>();
             foreach (string key in p.Names.Select(n => n.NameKey).Concat(p.FamilyNames.Select(n => n.NameKey)))
@@ -195,6 +198,28 @@ namespace Sim.Core.Tests
                 texts.Add(key.Split('.')[0] + m.Groups[1].Value);
             }
             Assert.That(texts, Is.Unique);
+        }
+
+        // §3.2: no townsperson is called what one of the game's own characters is (an advisor, an investor, a rival); a new one in any text or content file is caught here.
+        [Test]
+        public void CharactersKeptApart()
+        {
+            PeopleDefs p = Start().Config.Game.People;
+            string strings = TestContent.ReadContent("strings/en.json");
+            string Text(string key) { return Regex.Match(strings, "\"" + Regex.Escape(key) + "\": \"([^\"]*)\"").Groups[1].Value; }
+            var first = new Dictionary<string, int>();
+            var family = new Dictionary<string, int>();
+            for (int i = 0; i < p.Names.Count; i++) first[Text(p.Names[i].NameKey)] = i;
+            for (int i = 0; i < p.FamilyNames.Count; i++) family[Text(p.FamilyNames[i].NameKey)] = i;
+            int found = 0;
+            foreach (string file in Directory.GetFiles(Path.Combine(TestContent.RepoRoot, "content"), "*.json", SearchOption.AllDirectories))
+                foreach (Match m in Regex.Matches(File.ReadAllText(file), @"\b([A-Z][a-z']+) (?=([A-Z][A-Za-z']+))"))
+                    if (first.TryGetValue(m.Groups[1].Value, out int a) && family.TryGetValue(m.Groups[2].Value, out int b))
+                    {
+                        found++;
+                        Assert.That(p.KeptApart.Contains(NameRules.PairKey(a, b)), Is.True, m.Groups[1].Value + " " + m.Groups[2].Value + " in " + Path.GetFileName(file));
+                    }
+            Assert.That(found, Is.GreaterThanOrEqualTo(5));
         }
 
         [TestCase("\"share\": 32", "\"share\": 31", "shares")]

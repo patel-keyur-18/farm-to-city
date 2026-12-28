@@ -288,11 +288,14 @@ namespace Sim.View.Views
             }
             // Leases in their last season that you haven't answered (US-240): the household sheet has the choices; the market rise applies if you don't.
             if (sim.State.Citizens != null)
+            {
+                List<Sim.Core.People.Household> due = sim.State.Citizens.Households.FindAll(x => Sim.Core.People.LeaseRules.Due(sim).Contains(x.Id));
                 foreach (long lease in Sim.Core.People.LeaseRules.Due(sim))
                 {
                     Sim.Core.People.Household lh = sim.State.Citizens.Household(lease);
-                    list.Add(new AlertVm { Level = AlertLevel.Decision, Text = s.Get("lease.alert", "family", TownWords.HouseholdMid(ctx, lh)), Action = ActionVm.Open("lease:" + lease, s.Get("lease.answer"), new SheetRequest("Household", lease)) });
+                    list.Add(new AlertVm { Level = AlertLevel.Decision, Text = s.Get("lease.alert", "family", TownWords.HouseholdMid(ctx, lh, due)), Action = ActionVm.Open("lease:" + lease, s.Get("lease.answer"), new SheetRequest("Household", lease)) });
                 }
+            }
             TreasuryAlerts(ctx, list);
             return System.Linq.Enumerable.ToList(System.Linq.Enumerable.ThenBy(System.Linq.Enumerable.OrderBy(list, a => (int)a.Level), a => a.Action != null && a.Action.Id == "festival" ? 0 : 1)); // urgent first, then what to decide, then notes; each kind in its own order
         }

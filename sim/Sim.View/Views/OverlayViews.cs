@@ -384,7 +384,7 @@ namespace Sim.View.Views
                     List<Household> hh = HouseholdsOn(sim, tile);
                     if (hh.Count == 0) break;
                     card.Value = ctx.Fmt.Integer(Mean(hh).RoundToLong());
-                    card.Line = hh.Count == 1 ? s.Get("overlay.happiness.lineOne", "name", TownWords.Household(ctx, hh[0])) : s.Get("overlay.happiness.lineMany", "n", ctx.Fmt.Integer(hh.Count));
+                    card.Line = hh.Count == 1 ? s.Get("overlay.happiness.lineOne", "name", TownWords.HouseholdMid(ctx, hh[0])) : s.Get("overlay.happiness.lineMany", "n", ctx.Fmt.Integer(hh.Count));
                     card.WhyKey = HappinessWhyKey; card.WhyId = tile;
                     break;
             }

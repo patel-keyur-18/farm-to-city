@@ -50,7 +50,7 @@ namespace Sim.Core.Commands
             if (s.FamilyName != null) return CommandResult.Reject(RejectReason.AlreadyNamed);
             string name = NamingRules.Tidy(Name);
             if (name.Length > 0 ? NamingRules.Check(sim.Config.Game.Naming, name) != NameProblem.None : s.FamilyNameAsked) return CommandResult.Reject(RejectReason.InvalidName);
-            NamingRules.SetFamily(sim, name);
+            NamingRules.SetFamily(sim, name, replacesLast: true);
             return CommandResult.Ok;
         }
     }

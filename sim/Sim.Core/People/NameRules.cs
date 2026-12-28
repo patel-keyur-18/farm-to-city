@@ -386,7 +386,12 @@ namespace Sim.Core.People
         {
             if (sim.State.Chronicle == null || sim.State.Citizens == null) return;
             foreach (History.ChronicleEntry e in sim.State.Chronicle.Entries)
-                if (History.ChronicleRules.KeepsName(e.Kind) && sim.State.Citizens.Citizen(e.B) is Citizen c) e.A = c.Name.Packed;
+                if (History.ChronicleRules.KeepsName(e.Kind) && sim.State.Citizens.Citizen(e.B) is Citizen c)
+                {
+                    // A daughter who has married away is in the line by the name she had then: her parents', one of whom keeps her on record.
+                    Citizen parent = c.Gone == CitizenGone.MarriedAway ? sim.State.Citizens.Citizen(c.Father) ?? sim.State.Citizens.Citizen(c.Mother) : null;
+                    e.A = c.Name.With(parent != null ? parent.Name.Family : c.Name.Family).Packed;
+                }
         }
 
         // ---- the founder's family name (§3.7) ----
