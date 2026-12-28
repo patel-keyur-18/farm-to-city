@@ -12,7 +12,7 @@ namespace Game.Presentation.Map
     {
         private int _clinicStage = -1, _quartersStage = -1, _secondaryStage = -1;
         private readonly int[] _stationStage = { -1, -1 };
-        private int _embankmentStage = -1, _solarStage = -1;
+        private int _embankmentStage = -1, _solarStage = -1, _collegeStage = -1;
         private readonly System.Collections.Generic.List<SpriteRenderer> _bankPieces = new System.Collections.Generic.List<SpriteRenderer>(), _water = new System.Collections.Generic.List<SpriteRenderer>();
         private readonly int[] _civicStage = { -1, -1, -1 };
         private static readonly string[] CivicBuilt = { "village_watchman_e", "village_hall_e", "village_playground_e" };
@@ -96,6 +96,14 @@ namespace Game.Presentation.Map
                     if (_places.TryGetValue(t, out SpriteRenderer acre)) acre.sprite = at;
                     else _places[t] = NewRenderer("solar" + t, at, TileCentre(t), Order(t, _width, 45, 0f));
                 }
+            }
+            if (map.CollegeTiles != null && map.CollegeStage != _collegeStage) // the college (spec 049 §3.2): one picture over its two acres
+            {
+                _collegeStage = map.CollegeStage;
+                string name = map.CollegeStage == 0 ? "place_college_plot" : map.CollegeStage == 1 ? "village_college_site" : "village_college";
+                int front = map.CollegeTiles[map.CollegeTiles.Count - 1];
+                if (_places.TryGetValue(front, out SpriteRenderer college)) college.sprite = SpriteBank.Rendered(name);
+                else _places[front] = NewRenderer("college", SpriteBank.Rendered(name), (TileCentre(map.CollegeTiles[0]) + TileCentre(front)) / 2f, Order(front, _width, 45, 0f));
             }
             foreach (SpriteRenderer r in _bankPieces) r.color = _tint;
             if (map.Flooded.Count != _water.Count) // flood water over the low ground (the river's own picture, see-through)

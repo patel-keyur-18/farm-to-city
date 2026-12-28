@@ -87,8 +87,9 @@ namespace Sim.Core.Town
         /// <summary>Its places now: fewer while its big repair is unpaid (spec 046 §3.4). Nobody who has started is sent home.</summary>
         public static int Places(Simulation sim) { return (int)(Fixed.FromInt(Def(sim).Places) * RepairRules.Strength(sim, RepairRules.College)).FloorToLong(); }
 
-        /// <summary>The town's young people who may enter, the best marks first, then by id: of age, through secondary school, with no job of yours and no scholarship. Your own family is asked, never taken.</summary>
-        public static List<Citizen> Ready(Simulation sim)
+        /// <summary>The town's young people who may enter, the best marks first, then by id: of age, through secondary school, with no job of yours and no scholarship. Your own family is asked, never taken.
+        /// <paramref name="seasonsOn"/> counts them at their age that many closes from now.</summary>
+        public static List<Citizen> Ready(Simulation sim, int seasonsOn = 0)
         {
             var list = new List<Citizen>();
             if (!On(sim)) return list;
@@ -96,7 +97,7 @@ namespace Sim.Core.Town
             foreach (Citizen c in sim.State.Citizens.Citizens)
             {
                 if (!c.Living || c.Education != SecondarySchoolRules.Level || Studying(c) || c.Job != CitizenJob.None || sim.State.Citizens.InFamily(c) || ScholarshipRules.Of(sim, c.Id) != null) continue;
-                int age = CitizenRules.Age(sim, c);
+                int age = CitizenRules.Age(sim, c) + seasonsOn * sim.Config.Game.Population.LifeYearsPerSeason;
                 if (age >= d.AgeMin && age <= d.AgeMax) list.Add(c);
             }
             list.Sort((a, b) => { int k = b.Crafting.CompareTo(a.Crafting); return k != 0 ? k : a.Id.CompareTo(b.Id); });

@@ -182,6 +182,7 @@ namespace Sim.View.Views
                 Text(vm, ctx, "why.citizenJob.business");
             }
             else if (Sim.Core.Town.ScholarshipRules.Of(sim, c.Id) != null) Text(vm, ctx, "why.citizenJob.scholar");
+            else if (Sim.Core.Town.CollegeRules.Studying(c)) Text(vm, ctx, "why.citizenJob.college");
             else if (HouseholdRules.WorksOutside(sim, c))
             {
                 Row(vm, ctx, "why.citizenJob.outside", Money(ctx, SchoolRules.WithPremium(sim, c, HouseholdRules.OutsideDayPay(sim))));

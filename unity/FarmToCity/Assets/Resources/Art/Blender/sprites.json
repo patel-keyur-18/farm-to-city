@@ -4242,6 +4242,14 @@
    "ppu": 1056
   },
   {
+   "w": 914,
+   "h": 552,
+   "pivotX": 0.50002,
+   "pivotY": 0.47029,
+   "name": "place_college_plot",
+   "ppu": 1056
+  },
+  {
    "w": 940,
    "h": 576,
    "pivotX": 0.50001,
@@ -5295,6 +5303,22 @@
    "pivotX": 0.50359,
    "pivotY": 0.4688,
    "name": "village_collection_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1470,
+   "h": 994,
+   "pivotX": 0.49896,
+   "pivotY": 0.39947,
+   "name": "village_college",
+   "ppu": 1056
+  },
+  {
+   "w": 1470,
+   "h": 916,
+   "pivotX": 0.49896,
+   "pivotY": 0.43298,
+   "name": "village_college_site",
    "ppu": 1056
   },
   {

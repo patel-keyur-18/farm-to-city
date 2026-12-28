@@ -58,7 +58,7 @@ namespace Sim.View.Views
             var vm = new WhyVm { Title = s.Get("why.landValue.title"), Value = WhyView.Effect(ctx, LandValueRules.Of(sim, tileId)) }; // words, not a factor (ADR 0043)
             vm.Rows.Add(new WhyRowVm(s.Get("why.landValue.start"), s.Get("why.landValue.plain")));
             var missing = new List<string>();
-            string[] keys = { "district", "lane", "school", "secondary", "clinic", "square", "water", "jobs", "size" };
+            string[] keys = { "district", "lane", "school", "secondary", "college", "clinic", "square", "water", "jobs", "size" };
             var parts = LandValueRules.Parts(sim, tileId);
             foreach (LandPart p in parts)
                 vm.Rows.Add(new WhyRowVm(s.Get("why.landValue." + p.Key, "m", ctx.Fmt.Integer(Metres(d, p.Key, sim)), "n", ctx.Fmt.Integer(p.Count)), Signed(ctx, p.Value)));
@@ -105,6 +105,7 @@ namespace Sim.View.Views
             {
                 case "school": return sim.Config.Game.School.Reach;
                 case "secondary": return sim.Config.Game.Town.Secondary.Reach;
+                case "college": return sim.Config.Game.Town.College.LandReach;
                 case "clinic": return sim.Config.Game.Township.Clinic.Reach;
                 case "square": return d.SquareReach;
                 case "water": return d.WaterReach;

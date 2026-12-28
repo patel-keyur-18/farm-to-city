@@ -507,6 +507,10 @@ namespace Sim.View.Views
         public IReadOnlyList<int> SolarTiles { get; internal set; }
         public int SolarStage { get; internal set; }
 
+        /// <summary>The college's two acres, west to east (from the Town), and its stage as the park's (spec 049 §3.2).</summary>
+        public IReadOnlyList<int> CollegeTiles { get; internal set; }
+        public int CollegeStage { get; internal set; }
+
         /// <summary>The standing public buildings that can be enlarged (spec 047 §3.5): the picture of each at its size, and whether the next step is being built.</summary>
         public List<EnlargedVm> Enlarged { get; } = new List<EnlargedVm>();
         public int QuartersTile { get; internal set; } = -1;
@@ -1377,6 +1381,11 @@ namespace Sim.View.Views
                 {
                     map.SolarTiles = Sim.Core.Town.SolarRules.Def(sim).Tiles;
                     map.SolarStage = (int)Sim.Core.Town.SolarRules.State(sim).Status;
+                }
+                if (Sim.Core.Town.CollegeRules.On(sim))
+                {
+                    map.CollegeTiles = Sim.Core.Town.CollegeRules.Def(sim).Tiles;
+                    map.CollegeStage = (int)Sim.Core.Town.CollegeRules.State(sim).Status;
                 }
                 map.EmbankmentStage = em == Sim.Core.Town.DistrictBuildStatus.Open ? 2 : em == Sim.Core.Town.DistrictBuildStatus.Building ? 1 : 0;
                 foreach (Sim.Core.Land.Tile bank in sim.State.Land.Tiles) if (bank.Terrain == Sim.Core.Definitions.Terrain.Bank) map.Banks.Add(bank.Id);

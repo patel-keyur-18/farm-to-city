@@ -333,6 +333,7 @@ namespace Game.Presentation
                         coins = true;
                         break;
                     case SolarParkOpened _: if (!away) Toast(_strings.Get("away.solar", "pct", _fmt.Percent(global::Sim.Core.Town.SolarRules.Def(Sim).PowerCut))); break; // spec 049 §3.4
+                    case CollegeOpened co: if (!away) Toast(_strings.Get(co.Withdrawn > 0 ? "away.collegeOffers" : "away.college")); break; // spec 049 §3.2
                     case BigBuildingDone bd when bd.Owner == 0: if (!away) Toast(_strings.Get("toast.bigBuilding")); break; // spec 047 §3.3
                     case BuildingEnlarged be: if (!away) Toast(EnlargeSheet.Done(_ctx, be)); break; // spec 047 §3.5
                     case RepairMissed rm: if (!away) Toast(RepairViews.Toast(_ctx, rm)); break; // spec 046 §3.4
@@ -598,7 +599,7 @@ namespace Game.Presentation
                     break;
                 case "Citizen": _sheet.Show(CitizenSheet.Build(_ctx, r.Id), refreshOnly); break;
                 case "Departed": _sheet.Show(CitizenSheet.Departed(_ctx, r.Id), refreshOnly); break;
-                case "Tile": _ctx.PayLots = YourBondSheet.LotsIn(r.Arg); _sheet.Show(FieldSheets.ForTile(_ctx, (int)r.Id), refreshOnly); break; // lots:N chosen on a bond's issue row (spec 040 §3.7)
+                case "Tile": _ctx.PayLots = YourBondSheet.LotsIn(r.Arg); _ctx.StudentsShown = CollegeSheet.ShownIn(r.Arg); _sheet.Show(FieldSheets.ForTile(_ctx, (int)r.Id), refreshOnly); break; // lots:N chosen on a bond's issue row (spec 040 §3.7)
                 case ElectionSheet.Kind: _sheet.Show(ElectionSheet.Count(_ctx), refreshOnly); break; // spec 041 §3.3: the count of a poll
                 case ConflictSheet.Kind: _sheet.Show(ConflictSheet.Scandal(_ctx), refreshOnly); break; // spec 041 §3.9: the newspaper
                 case YourBondSheet.Kind:

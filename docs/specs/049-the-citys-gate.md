@@ -78,7 +78,7 @@ The three shares are 10,80,000 at year-0 prices: about **29 lakh on day 400**. T
 | The scholarships | **The college takes over (C1).** From its opening no new scholarship is offered; an offer still waiting is withdrawn with a line that says why. A student you already pay for finishes as promised, comes back bonded, and gets the post as today. No new nurses: the hospital more than covers them. A graduate is nobody's: they may leave you like any worker | |
 | The household | A student or graduate at home meets its *Education* need in full | |
 | Land value | +0.06 within 3,000 m, beside the secondary school's | 0.06 |
-| Shown | The college's page: students by subject, finishing this season, places left, graduates in the town and where they work; each with a *Why?*. A Codex card *A college of its own* | |
+| Shown | The college's page (Preview 80): students by subject, finishing at the next close, places, who can start, graduates in the town and where they work, who asks you for a job; each with a *Why?*. A Codex card *A college of its own* | |
 
 *Does it pay a family?* Four seasons without pay, then 30 points more than *Secondary* would earn, for up to 38 seasons: paid back after about 16. It is worth it, and slow.
 
@@ -229,8 +229,8 @@ Becoming a City
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | Each building: share, gift, loan, bond, lots, grant and tender as for the police station; opens after 96 h; upkeep, condition and big repair; refused before the Town | The park: `SolarParkTests.Build`, `SolarParkTests.PaidAsAWork`, `SolarParkTests.Worn`; the college and the hospital: `CityWorksTests.EachBuilding` |
-| AC-2 | Intake by marks within the places, only who may, and never a family that couldn't live without the pay; 4 seasons; a graduate's pay, skill and trade | `CollegeTests.Intake`, `CollegeTests.Finish` |
+| AC-1 | Each building: share, gift, loan, bond, lots, grant and tender as for the police station; opens after 96 h; upkeep, condition and big repair; refused before the Town | The park: `SolarParkTests.Build`, `SolarParkTests.PaidAsAWork`, `SolarParkTests.Worn`; the college: `CollegeTests.Build`; the hospital: `CityWorksTests.EachBuilding` |
+| AC-2 | Intake by marks within the places, only who may, and never a family that couldn't live without the pay; 4 seasons; a graduate's pay, skill and trade | `CollegeTests.Intake`, `CollegeTests.SavingsDrawnOnce`, `CollegeTests.Finish`, `CollegeTests.Subjects_TwoInFive_TwoInFive_OneInFive`, `CollegeTests.Unfunded_And_Worn`; the screens in `CollegeViewTests` |
 | AC-3 | A graduate hired as teacher, engineer or doctor does what a scholarship's does | `CollegeTests.Trades` |
 | AC-4 | Once the college opens no scholarship is offered and a waiting offer is gone; a paid student finishes, returns bonded and takes the post | `CollegeTests.Scholarships` |
 | AC-5 | The hospital's and the clinic's places add up; the five effects as §3.3; alone when the clinic has no doctor | `HospitalTests.Cover`, `HospitalTests.Epidemic` |

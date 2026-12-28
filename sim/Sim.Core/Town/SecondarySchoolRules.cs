@@ -162,11 +162,11 @@ namespace Sim.Core.Town
         // ---- what Secondary gives (spec 036 §3.6) ----
 
         /// <summary>A Secondary graduate's outside pay gains <c>outsideBoost</c> on top of the literate pay (ADR 0262 G8).</summary>
-        public static long WithBoost(Simulation sim, Citizen c, long pay)
+        public static long WithBoost(Simulation sim, int education, long pay)
         {
             SecondaryDef d = Def(sim);
-            if (CollegeRules.IsGraduate(c)) return CollegeRules.WithBoost(sim, pay); // a graduate's, in place of Secondary's (spec 049 §3.2)
-            return c != null && d != null && c.Education >= Level ? pay + Money.MulRate(pay, d.OutsideBoost) : pay;
+            if (education == CollegeRules.Level) return CollegeRules.WithBoost(sim, pay); // a graduate's, in place of Secondary's (spec 049 §3.2)
+            return d != null && education >= Level ? pay + Money.MulRate(pay, d.OutsideBoost) : pay;
         }
 
         /// <summary>People of your households (and the family) who hold Secondary.</summary>
