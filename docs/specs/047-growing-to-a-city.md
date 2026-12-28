@@ -1,6 +1,6 @@
 # 047. Growing to a City
 
-- Status: Approved (the owner, 2026-12-27; G1 and G2 closed one per message). **§3.3 and §3.4 rewritten 2026-12-28 for one big building an acre (G4 to G8, ADR 0349): awaiting the owner's approval of the text**
+- Status: Approved (the owner, 2026-12-27; G1 and G2 closed one per message). §3.3 and §3.4 rewritten for one big building an acre (G4 to G8, ADR 0349) and approved 2026-12-28
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Player journey and eras, City building (building upgrades, civic buildings, coverage and capacity), Performance budget

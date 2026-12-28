@@ -24,7 +24,7 @@ Preview 72 showed ADR 0341's four-storey houses on the real map, two on an acre.
 5. **An acre with a shop-house is left as it is**, two storeys. A shop under the big building can come later.
 6. **Builders** do the same on an acre where both houses are their own flats.
 
-Worked out from these, for the owner to confirm with the spec's text: a kutcha house gives nothing back towards the price; the labour quarters are left out.
+Worked out from these and confirmed with the spec's text: a kutcha house gives nothing back towards the price; the labour quarters are left out.
 
 ## Consequences
 
