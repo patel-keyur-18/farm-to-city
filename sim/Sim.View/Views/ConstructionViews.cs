@@ -153,7 +153,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             vm.Rows.Add(new ConfirmRowVm(s.Get(nowKey), ctx.Fmt.Coins(now)));
             (string Label, string Value)? firm = FirmSheets.CardLine(ctx, q); // one line about your firm, or why it is not building this (spec 038 G16)
-            if (firm != null) vm.Rows.Add(new ConfirmRowVm(firm.Value.Label, firm.Value.Value));
+            if (firm != null && (masons == null || q.Firm)) vm.Rows.Add(new ConfirmRowVm(firm.Value.Label, firm.Value.Value));
             if (q.KilnBricks > 0) // your own kiln's bricks at what they cost it (US-243), the rest from the trader
             {
                 vm.Rows.Add(new ConfirmRowVm(s.Get("build.cardKilnBricks", "n", ctx.Fmt.Integer(q.KilnBricks)), "− " + ctx.Fmt.Coins(q.KilnCost)));

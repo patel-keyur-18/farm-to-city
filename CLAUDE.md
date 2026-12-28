@@ -464,6 +464,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0347 | A business open after 20:00 pays for its light by the hour (50, or 100 for a large place), only where the town's power reaches, to the town like the homes' bills; the solar park makes both 30% cheaper; US-362, 3 points, Sprint 54 |
 | 0348 | Sprints are stacked pull requests (`gh stack`): the next sprint starts on a branch on top of the last one once that one's pull request is open, CI and the balance run read in the background; a fix goes to the lower branch and is carried up; the owner merges from the bottom up; two sprints at most |
 | 0349 | One big building of four storeys and 16 flats on an acre, not two tall houses (they crowded the map): the families move out during the work; about 5 lakh from two houses with the demolition, 6.9 from one, 8.8 on an empty acre; an acre with a shop-house stays as it is (supersedes 0341 §6) |
+| 0350 | US-345 as built: `PutUpBigBuilding`, the price worked out from what stands there, `floorRent` for `firstFloorPremium`, every house's picture its tap area, one line on the away card, save schema 43, two pictures; with drains the builders go upward and houses take 16 to 17% of the farm acres instead of 28 to 30%, 1,500 people on day 388 (4 seeds) |
 
 ## Current status
 

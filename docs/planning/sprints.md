@@ -1844,14 +1844,14 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-345 | The big building: 16 flats on an acre | [F15.8](features/F15.8-building-upgrades-and-overlays.md) | 8 | Must | To do |
+| US-345 | The big building: 16 flats on an acre | [F15.8](features/F15.8-building-upgrades-and-overlays.md) | 8 | Must | In review |
 | US-346 | Public buildings enlarged | [F15.6](features/F15.6-civic-services-and-coverage.md) | 8 | Must | To do |
 | US-350 | The solar park | [F15.4](features/F15.4-utilities-and-construction.md) | 5 | Must | To do |
 | US-362 | Electricity after 20:00 | [F15.4](features/F15.4-utilities-and-construction.md) | 3 | Must | To do |
 
 **Order of work**
 
-- [ ] 1. US-345 first: the riskiest, because a taller house hides more of the map. Preview 72 decided (one big building an acre, ADR 0349); then Preview 76, its page and card
+- [ ] 1. US-345 first: the riskiest, because a taller house hides more of the map. Preview 72 decided (one big building an acre, ADR 0349), Preview 76 approved, built (ADR 0350): the owner's review
 - [ ] 2. US-346, with its pages previewed before their UI
 - [ ] 3. US-350 and US-362 together: the map preview with the three plots, the park's page and the hours row, approved, then the build
 - [ ] 4. Specs 050 and 051 written, their open rules closed one per message, approved

@@ -91,7 +91,7 @@ One building of four storeys and 16 flats on an acre, in place of its two houses
 | Cost | The whole building: 34,800 bricks, 360 bags of cement, 68 m³ of timber, 1,400 kg of steel and 290 mason-days. **Less**, for each pucca house on the acre, the 10,400 bricks, 90 bags, 28 m³, 200 kg and 75 mason-days it was built with, used again. **Plus** 50 mason-days for each house taken down. A kutcha house gives nothing back. Your kiln, hardware store and construction firm count as for any build | `construction.kinds` `big_building`; `bigBuilding.clearMasonDays` 50 |
 | Time | 96 h once the materials are in, by the masons' rule of every build (fewer with your masons or your firm; 144 h with the district's gang when no mason is free) | 96 |
 | The families there | **Move out when the work really starts** (its materials are in) and come back when it is done, by spec 037 §3.3 as for every upgrade: to empty homes of yours, paying the lower of the two rents; else to relatives in the old village, that rent lost for the hours away. Belonging −0.10 that season. They still count as residents | `moveOutBelonging` |
-| The flats | Four a floor: ground 1 to 4, first 1 to 4, second 1 to 4, third 1 to 4, each its own family, lease and rent (spec 037 §3.1). The families who come back take the lowest-numbered flats, elders and babies the ground floor first, on their old lease and never at a higher rent for it | |
+| The flats | Four a floor: ground 1 to 4, first 1 to 4, second 1 to 4, third 1 to 4, each its own family, lease and rent (spec 037 §3.1). The families who come back take the lowest-numbered flats, elders and babies the ground floor first, on their old lease and never at a higher rent for it. A family that had a whole house to itself pays its flat's rent from then on if that is lower (ADR 0235) | |
 | Rent | `flatBaseRent` × place × prices × the floor: ground 1.00, first 1.08, second 1.00, third 0.95 ("hot under the roof, three flights of stairs"). A two-storey house of flats uses the first two, as today | `floorRent` |
 | Who takes which | Elders and babies take the ground, then the first floor, first; no family is refused over a floor | |
 | House tax | Each flat is one bill of 60,000 × land value, as in a house of flats (ADR 0235), within the 15% cap | |
@@ -239,11 +239,11 @@ The community hall                             The card, before you pay
 
 | Metric | Expected effect | Tolerance |
 | --- | --- | --- |
-| 1,500 residents, `CityBot` (`CityGateTests.CityGrowth`) | median about day 400 | 370 to 430 |
+| 1,500 residents, `CityBot` (`CityGateTests.CityGrowth`) | median about day 400 (388 on 4 seeds with big buildings) | 370 to 430 |
 | The Township and the Town | unchanged (about 125 and 260) | today's bands |
 | A town whose mayor builds no water works and no lane after the Town | grows to about 460 people, then stops with families waiting: every plot with a road and water has a house, and the growth line says so (measured; the first draft guessed 500) | 420 to 600 |
 | The big building as an investment | no better than the best shop, better than the savings deposit | no money loop |
-| Farmland | houses on about 30% of the farm acres at the largest, `CityBot` (measured 26 to 31% on 200 seeds) | at most 33% |
+| Farmland | houses on about 17% of the farm acres at the largest, `CityBot` with drains (4 seeds: 16 to 17%, about 45 acres of big buildings; 200 seeds at the sprint's end); about 30% where a town has no drains, so no big building may go up | median under 22%, at most 33% |
 | Happiness | does not fall under 60 at 1,500 people when every step 1 is built | |
 
 ## 10. Questions closed with the owner

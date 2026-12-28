@@ -112,6 +112,7 @@ namespace Sim.View.Views
             vm.Title = homes == 0 ? s.Get("big.cardNew") : s.Plural("big.cardTitle", homes);
             vm.Subtitle = null;
             vm.Tight = true;
+            // Its own words for the masons' row: then why your firm is not building it is left out, so every price shows with the largest text.
             BuildingSheet.CardRows(ctx, vm, BigBuildingRules.Quote(sim, c.TileId, BuildProject.Yours), "build.cardNowYours", "build.cardAfterYours", sim.State.Ledger.Cash, after.State.Ledger.Cash,
                 standing.Count == 0 ? null : s.Plural("big.cardMasons", standing.Count));
         }
