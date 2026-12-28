@@ -137,9 +137,9 @@ namespace Sim.View.Views
                     Fixed above = sim.Config.Game.People.Hr.SickTiredAbove;
                     if (sim.State.People == null) return null;
                     foreach (Hand h in sim.State.People.Hands)
-                        if (h.Contract == ContractState.Active && h.Fatigue > above) return new long[] { h.Name };
+                        if (h.Contract == ContractState.Active && h.Fatigue > above) return new[] { h.Name.Packed };
                     foreach (Worker w in sim.State.People.Workers)
-                        if (w.Fatigue > above) return new long[] { w.Name };
+                        if (w.Fatigue > above) return new[] { w.Name.Packed };
                     return null;
                 }
                 case "children": // children of school age and no school yet
@@ -288,7 +288,7 @@ namespace Sim.View.Views
                 }
                 case "soil": return s.Get(key, "field", PeopleWords.Field(ctx, (int)n[0]), "fertility", f.Decimal1(Fixed.FromRaw(n[1])));
                 case "dry": return s.Get(key, "field", PeopleWords.Field(ctx, (int)n[0]), "hours", s.Plural("advisor.hours", n[1]));
-                case "tired": return s.Get(key, "name", PeopleWords.Name(ctx, (int)n[0]));
+                case "tired": return s.Get(key, "name", PeopleWords.Name(ctx, PersonName.Unpack(n[0])));
                 case "children": return s.Plural(key, n[0]);
                 case "adultClass":
                     return s.Get(key, "n", f.Integer(n[0]), "premium", f.Percent(sim.Config.Game.School.LiteratePremium), "cost", f.Coins(n[1]));

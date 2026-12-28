@@ -127,7 +127,7 @@ namespace Sim.Core.Business
             sim.State.Ledger.Post(t, sim.Period, "ledger.firmWork", "build:" + p.Id, new Posting(Account.InvestmentInBusinesses, q.MasonPay), new Posting(Account.Buildings, -q.MasonPay));
             p.Paid -= q.MasonPay;
             if (p.House == 0) return;
-            if (p.Upgrade) { Land.Building h = sim.State.Land.Buildings.Find(x => x.Id == p.House); if (h != null) h.Cost -= q.MasonPay; }
+            if (p.Upgrade) { Land.Building h = sim.State.Land.FindBuilding(p.House); if (h != null) h.Cost -= q.MasonPay; }
             else { People.Construction c = sim.State.Citizens.Constructions.Find(x => x.Id == p.House); if (c != null) c.Cost -= q.MasonPay; }
         }
 

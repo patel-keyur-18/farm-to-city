@@ -155,7 +155,7 @@ namespace Sim.View.Tests
             Assert.That(card.Tabs.Select(t => t.Label), Is.EqualTo(new[] { "Today", "Books", "Supply", "Settings" }));
             Assert.That(card.Lines.Single(l => l.Label == "Ground for the area today").Value, Does.Contain("in fees"));
             Assert.That(card.Lines.Single(l => l.Label == "Who works here").Action.Id, Is.EqualTo("letGo"));
-            Assert.That(card.Lines.Single(l => l.Label == "Who works here").Value, Is.EqualTo("Manoj (miller)").Or.EqualTo("Usha (miller)"), "the most skilled townsperson, hired from the board");
+            Assert.That(card.Lines.Single(l => l.Label == "Who works here").Value, Is.EqualTo("Manoj Negi (miller)").Or.EqualTo("Usha Negi (miller)"), "the most skilled townsperson, hired from the board");
 
             SheetVm settings = BusinessSheet.Build(ViewKit2.Context(sim), b.Id, BusinessSheet.Settings);
             LineVm hours = settings.Lines.Single(l => l.Label == "Open");

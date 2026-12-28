@@ -452,7 +452,7 @@ namespace Sim.Core.Town
         public static bool NeedsFixing(Simulation sim, Household x)
         {
             if (!On(sim)) return false;
-            Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+            Building b = sim.State.Land.FindBuilding(x.HomeId);
             if (b == null || b.TileId < 0) return false;
             MapDef map = sim.Config.Game.Map;
             RoadsDef d = Def(sim);

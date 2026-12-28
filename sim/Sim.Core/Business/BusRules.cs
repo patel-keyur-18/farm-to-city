@@ -105,7 +105,7 @@ namespace Sim.Core.Business
 
         private static int HomeTile(Simulation sim, Household x)
         {
-            Land.Building home = x == null || x.Away ? null : sim.State.Land.Buildings.Find(h => h.Id == x.HomeId);
+            Land.Building home = x == null || x.Away ? null : sim.State.Land.FindBuilding(x.HomeId);
             return home == null ? -1 : home.TileId;
         }
 

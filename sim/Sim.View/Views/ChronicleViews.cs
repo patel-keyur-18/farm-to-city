@@ -40,8 +40,7 @@ namespace Sim.View.Views
                 case ChronicleKind.FirstChild:
                 case ChronicleKind.FirstLiterateChild:
                 case ChronicleKind.FirstAdultReader:
-                    Sim.Core.People.Citizen who = ctx.Sim.State.Citizens?.Citizen(e.B);
-                    return s.Get(key, "name", who?.GivenName ?? PeopleWords.Name(ctx, (int)e.A)); // a name the player gave (spec 035 §3.7)
+                    return s.Get(key, "name", TownWords.Name(ctx, e.B, Sim.Core.People.PersonName.Unpack(e.A)));
                 case ChronicleKind.FirstFestival:
                     return s.Get(key, "festival", s.Get("festival." + Sim.Core.Town.FestivalRules.Def(ctx.Sim).Kinds[(int)e.A].Id).ToLowerInvariant());
                 case ChronicleKind.FirstOrchard: return s.Get(key, "tree", s.Get("tree." + e.Id).ToLowerInvariant());
@@ -74,11 +73,11 @@ namespace Sim.View.Views
                 case ChronicleKind.FamilyWedding:
                 {
                     Sim.Core.People.Citizen c = ctx.Sim.State.Citizens?.Citizen(e.B);
-                    string name = c?.GivenName ?? (c != null ? TownWords.Name(ctx, c) : e.Kind == ChronicleKind.FamilyBirth ? PeopleWords.Name(ctx, (int)e.A) : "");
+                    string name = c != null ? TownWords.First(ctx, c) : e.Kind == ChronicleKind.FamilyBirth ? PeopleWords.First(ctx, Sim.Core.People.PersonName.Unpack(e.A)) : ""; // your own family, by first names
                     if (e.Kind == ChronicleKind.FamilyBirth)
                         return c == null ? s.Get("chronicle.familyBirthGone", "name", name) : s.Get(key, "relation", FamilyCard.Relation(ctx, c), "name", name);
                     if (e.Kind == ChronicleKind.FounderWedding) return s.Get(key, "name", name, "village", FamilyCard.VillageName(ctx, (int)e.A));
-                    return FamilyCard.WeddingNews(ctx, e.B, (int)e.A, c?.Name ?? 0);
+                    return FamilyCard.WeddingNews(ctx, e.B, (int)e.A, c?.Name ?? new Sim.Core.People.PersonName(0));
                 }
                 default: return s.Get(key);
             }
@@ -133,6 +132,10 @@ namespace Sim.View.Views
                     return s.Get(key, "name", name, "stall", s.Get("story.stall.kind." + kind));
                 case StoryArc.LongLife:
                     return step == 4 ? s.Get(key, "name", name, "age", ctx.Fmt.Integer(n / 1000), "n", ctx.Fmt.Integer(n % 1000)) : s.Get(key, "name", name, "age", ctx.Fmt.Integer(n));
+                case StoryArc.Migrant:
+                    Sim.Core.People.Citizen c = ctx.Sim.State.Citizens?.Citizen(citizen);
+                    string family = c == null ? s.Get("away.aFamily") : TownWords.FamilyOf(ctx, c.Name);
+                    return s.Get(key, "family", family, "familyMid", c != null && PeopleWords.Family(ctx, c.Name) == null ? family : PeopleWords.Mid(family));
                 default: return s.Get(key, "name", name);
             }
         }

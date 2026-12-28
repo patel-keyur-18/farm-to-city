@@ -86,7 +86,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            Building b = sim.State.Land.Buildings.Find(x => x.Id == id);
+            Building b = sim.State.Land.FindBuilding(id);
             if (b == null) return new WhyVm { Title = s.Get("why.shopHouse.title"), Value = s.Get("town.noHome") };
             HomesDef d = FlatRules.Def(sim);
             var vm = new WhyVm { Title = s.Get("why.shopHouse.title"), Value = ctx.Fmt.Coins(ShopHouseRules.IsLet(b) ? b.ShopRent : ShopHouseRules.MarketRent(sim, b.TileId)) };
@@ -102,7 +102,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            Building b = sim.State.Land.Buildings.Find(x => x.Id == id);
+            Building b = sim.State.Land.FindBuilding(id);
             if (b == null) return new WhyVm { Title = s.Get("why.shopHouseChoice.title"), Value = s.Get("town.noHome") };
             HomesDef d = FlatRules.Def(sim);
             var vm = new WhyVm { Title = s.Get("why.shopHouseChoice.title") };

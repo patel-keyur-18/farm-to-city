@@ -161,7 +161,7 @@ namespace Sim.Core.Tests
             Assert.That(sim.State.Ledger.Balance(Account.GiftsToVillage) - gifts, Is.EqualTo(3_000 * Coin), "a gift to the village");
             Assert.That(sim.Execute(new StartAdultClass(t)).Reason, Is.EqualTo(RejectReason.ClassRunning), "one at a time");
             Citizen gone = join[5];
-            gone.Gone = CitizenGone.MarriedAway; // left the town: left the class
+            sim.State.Citizens.Depart(gone, CitizenGone.MarriedAway); // left the town: left the class
             gone.GoneAt = t;
             sim.State.Citizens.Household(gone.HouseholdId).Members.Remove(gone.Id);
 
@@ -193,7 +193,7 @@ namespace Sim.Core.Tests
             SchoolRules.Literacy(sim, out int literate, out int counted);
             Assert.That((literate, counted), Is.EqualTo((1, 4)), "the hand, 7, 30 and 40; not 3 or 6");
             Assert.That(SchoolRules.LiteracyRate(sim), Is.EqualTo(25));
-            k[4].Gone = CitizenGone.Died;
+            sim.State.Citizens.Depart(k[4], CitizenGone.Died);
             Assert.That(SchoolRules.LiteracyRate(sim), Is.EqualTo(33), "1 of 3, rounded down");
             k[2].Education = 2;
             Assert.That(SchoolRules.LiteracyRate(sim), Is.EqualTo(66), "2 of 3, rounded down");

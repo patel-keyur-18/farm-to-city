@@ -289,6 +289,9 @@ namespace Sim.View.Views
         /// <summary>A row of big picture buttons side by side instead of a label and value (the Store's shortcuts), or null.</summary>
         public System.Collections.Generic.List<ActionVm> Buttons { get; internal set; }
 
+        /// <summary>A button as wide as the sheet in place of the row ("Show 20 more"), or null; <see cref="Label"/> stands under it.</summary>
+        public ActionVm Wide { get; internal set; }
+
         /// <summary>A pie drawn under the label (a household's budget), slices in order, or null.</summary>
         public System.Collections.Generic.List<PieSliceVm> Pie { get; internal set; }
 
@@ -442,6 +445,15 @@ namespace Sim.View.Views
             new System.Collections.Generic.List<System.Collections.Generic.List<TreePersonVm>>();
     }
 
+    /// <summary>A sheet's search box: what is typed now, what it says while empty, and the rows for any text.</summary>
+    public sealed class SearchVm
+    {
+        public string Text { get; internal set; }
+        public string Hint { get; internal set; }
+        public string ClearLabel { get; internal set; }
+        public System.Func<string, System.Collections.Generic.List<LineVm>> Find { get; internal set; }
+    }
+
     /// <summary>A bottom sheet: title, subtitle, rows and buttons.</summary>
     public sealed class SheetVm
     {
@@ -469,6 +481,8 @@ namespace Sim.View.Views
 
         /// <summary>Drawn in amber, a warning (a disaster's card, spec 027 §7).</summary>
         public bool Amber { get; internal set; }
+        /// <summary>A box to type in above the rows; the rows change with what is typed (Find a family). Null for none.</summary>
+        public SearchVm Search { get; internal set; }
         public System.Collections.Generic.List<LineVm> Lines { get; } = new System.Collections.Generic.List<LineVm>();
         public System.Collections.Generic.List<ActionVm> Actions { get; } = new System.Collections.Generic.List<ActionVm>();
     }

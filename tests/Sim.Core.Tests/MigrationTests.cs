@@ -112,7 +112,7 @@ namespace Sim.Core.Tests
                     foreach (People.Hand h in r.State.People.Hands)
                     {
                         People.Citizen ci = c.OfHand(h.Id);
-                        Assert.That(ci.Female, Is.EqualTo(config.Game.People.Names[h.Name].Female), name);
+                        Assert.That(ci.Female, Is.EqualTo(config.Game.People.Names[h.Name.First].Female), name);
                         Assert.That(People.CitizenRules.Age(at, ci), Is.InRange(22, 45), name);
                         Assert.That(c.Household(ci.HouseholdId).Members, Is.EqualTo(new[] { ci.Id }), name);
                         Assert.That(c.Household(ci.HouseholdId).HomeId, Is.EqualTo(h.HutId), name);
@@ -515,7 +515,7 @@ namespace Sim.Core.Tests
         private static void WriteCurrentFixtures()
         {
             WriteBotFixture();
-            WriteTown41Fixture(); // the schema 40 fixtures are frozen now schema 41 exists
+            WriteTown42Fixture(); // the schema 41 fixtures are frozen now schema 42 exists
             // the schema 35 fixtures are frozen now schema 36 exists; schema 36's were written at Sprint 45's end, before any was pinned
         }
 

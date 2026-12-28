@@ -479,7 +479,7 @@ namespace Sim.Core.Business
                 if (pitch >= 0) return CommandResult.Reject(RejectReason.InvalidArgument);
                 RejectReason shop = Town.ShopHouseRules.CanHaveShop(sim, house, t);
                 if (shop != RejectReason.None) return CommandResult.Reject(shop);
-                tileId = sim.State.Land.Buildings.Find(x => x.Id == house).TileId;
+                tileId = sim.State.Land.FindBuilding(house).TileId;
             }
             else if (pitch >= 0)
             {
@@ -613,7 +613,7 @@ namespace Sim.Core.Business
             b.House = house;
             b.Pitch = house > 0 ? -1 : pitch;
             if (newPitch) ShopRules.PayRent(sim, b, sim.Period);
-            b.TileId = house > 0 ? sim.State.Land.Buildings.Find(x => x.Id == house).TileId : sim.Config.Game.Shops.SquareTile;
+            b.TileId = house > 0 ? sim.State.Land.FindBuilding(house).TileId : sim.Config.Game.Shops.SquareTile;
             b.Status = BusinessStatus.Building;
             b.ReadyAt = now + t.BuildHours * Hour;
             sim.ScheduleJob(Job, b.Id, b.ReadyAt);

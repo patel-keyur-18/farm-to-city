@@ -232,7 +232,7 @@ namespace Sim.View.Views
                 vm.Rows.Add(new WhyRowVm(s.Get("why.waiting.fee"), s.Get("why.waiting.feeValue", "pct", Whole(ctx, d.PermitFee), "coins", ctx.Fmt.Coins(Money.MulRate(price, d.PermitFee)))));
             }
             else vm.Rows.Add(new WhyRowVm(s.Get("why.waiting.fee"), s.Get("why.waiting.feeTown", "pct", Whole(ctx, d.PermitFee))));
-            vm.Rows.Add(new WhyRowVm(s.Get("why.waiting.pace"), s.Plural("why.waiting.paceValue", d.ParcelsPerSeason)));
+            vm.Rows.Add(new WhyRowVm(s.Get("why.waiting.pace"), s.Get("why.waiting.paceValue")));
             vm.Rows.Add(new WhyRowVm(s.Get("why.waiting.text"), null));
             vm.Footnote = s.Get("why.waiting.lesson");
             return vm;

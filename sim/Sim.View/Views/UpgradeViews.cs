@@ -66,19 +66,19 @@ namespace Sim.View.Views
         internal static void Card(ViewContext ctx, ConfirmCardVm vm, Simulation sim, Simulation after, UpgradeHouse cmd)
         {
             var s = ctx.Strings;
-            Building b = sim.State.Land.Buildings.Find(x => x.Id == cmd.BuildingId);
+            Building b = sim.State.Land.FindBuilding(cmd.BuildingId);
             BuildQuote q = UpgradeRules.Quote(sim, BuildProject.Yours);
             BuildingSheet.CardRows(ctx, vm, q, "build.cardNowYours", "build.cardAfterYours", sim.State.Ledger.Cash, after.State.Ledger.Cash);
             UpgradeCheck c = UpgradeRules.Check(sim, b, cmd.Layout);
             string home = TownWords.Home(ctx, b.Id);
             vm.Title = s.Get(cmd.Layout == HouseLayout.Flats ? "make.cardFlats" : cmd.Layout == HouseLayout.ShopHouse ? "convert.shopTitle" : "make.cardOne");
-            vm.Subtitle = c.Family == null ? s.Get("upgrade.subEmpty", "home", home) : s.Get("make.subtitle", "home", home, "who", TownWords.Household(ctx, c.Family));
+            vm.Subtitle = c.Family == null ? s.Get("upgrade.subEmpty", "home", home) : s.Get("make.subtitle", "home", home, "who", TownWords.HouseholdMid(ctx, c.Family));
         }
 
         /// <summary>The card's closing words: when the work will be ready, what your kiln saves, and what the rent does and when the cost comes back.</summary>
         internal static string Warning(ViewContext ctx, Simulation sim, Simulation after, UpgradeHouse cmd)
         {
-            Building b = sim.State.Land.Buildings.Find(x => x.Id == cmd.BuildingId);
+            Building b = sim.State.Land.FindBuilding(cmd.BuildingId);
             BuildQuote q = UpgradeRules.Quote(sim, BuildProject.Yours);
             return BuildingSheet.Timing(ctx, after, true) + BuildingSheet.KilnSaving(ctx, q) + " " + FlatViews.MoveWords(ctx, b, q.Hours) + " " + RentSentence(ctx, UpgradeRules.Check(sim, b, cmd.Layout), q.Total);
         }
@@ -114,10 +114,10 @@ namespace Sim.View.Views
             if (id < 0)
             {
                 var b = New(ctx, "why.upgrade.builders.title", ctx.Fmt.Integer(UpgradeRules.BuildersPucca(sim)));
-                Text(b, ctx, "why.upgrade.builders.text");
+                Text(b, ctx, "why.upgrade.builders.text", "n", ctx.Fmt.Integer(GrowthRules.Scaled(ctx.Sim, ZoningRules.Def(ctx.Sim).WorksPerClose)));
                 return b;
             }
-            Building house = sim.State.Land.Buildings.Find(x => x.Id == id);
+            Building house = sim.State.Land.FindBuilding(id);
             if (house == null || !UpgradeRules.On(sim)) return New(ctx, "why.upgrade.gone.title", s.Get("upgrade.state.underway"));
             UpgradeCheck c = UpgradeRules.Check(sim, house);
             BuildProject p = UpgradeRules.Underway(sim, id);

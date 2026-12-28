@@ -25,6 +25,7 @@ namespace Sim.Core.Maths
         Village = 19,
         Machine = 20,
         Event = 21,
+        FamilyName = 22,
     }
 
     /// <summary>

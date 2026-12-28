@@ -28,7 +28,7 @@ namespace Sim.View.Tests
             Household x = InLastSeason(out Simulation sim, 1_900_00, 38_000_00);
             ViewContext ctx = ViewKit2.Context(sim);
             CardVm card = LeaseViews.Card(ctx, x.Id, 0, 1);
-            Assert.That(card.Title, Is.EqualTo("A lease is ending: Manoj's family"));
+            Assert.That(card.Title, Is.EqualTo("A lease is ending: the Negi family"));
             Assert.That(card.Text, Does.Contain("pays 1,900 coins a season for Family house 1").And.Contain("a rise is capped at 10% a year: at most 2,090"));
             Assert.That(card.Choices.Select(b => b.Id), Is.EqualTo(new[] { LeaseIds.Market, LeaseIds.Smaller, LeaseIds.Keep }));
             Assert.That(card.Buttons.Select(b => b.Id), Is.EqualTo(new[] { LeaseIds.Later }));
@@ -41,7 +41,7 @@ namespace Sim.View.Tests
 
             // Several at once: a counter and one button for all the rest.
             CardVm of3 = LeaseViews.Card(ctx, x.Id, 0, 3);
-            Assert.That(of3.Title, Is.EqualTo("A lease is ending: Manoj's family (1 of 3)"));
+            Assert.That(of3.Title, Is.EqualTo("A lease is ending: the Negi family (1 of 3)"));
             Assert.That(of3.Buttons.Any(b => b.Id == LeaseIds.Rest && b.Label == "Market rise for all 3 left"), Is.True);
             Assert.That(LeaseViews.Card(ctx, x.Id, 2, 3).Buttons.Any(b => b.Id == LeaseIds.Rest), Is.False, "the last card has nobody left to share with");
 
@@ -88,10 +88,10 @@ namespace Sim.View.Tests
             Household x = InLastSeason(out Simulation sim, 1_900_00, 38_000_00);
             ViewContext ctx = ViewKit2.Context(sim);
             var alerts = Alerts.Build(ctx);
-            AlertVm a = alerts.Single(r => r.Text == "A lease is ending: Manoj's family");
+            AlertVm a = alerts.Single(r => r.Text == "A lease is ending: the Negi family");
             Assert.That(a.Action.Opens.Value.Kind, Is.EqualTo("Household"));
             Assert.That(sim.Execute(new RenewLease(sim.State.Clock.SimTime, x.Id, LeaseChoice.Keep)).Accepted, Is.True);
-            Assert.That(Alerts.Build(ctx).Any(r => r.Text == "A lease is ending: Manoj's family"), Is.False, "answered: no longer waiting");
+            Assert.That(Alerts.Build(ctx).Any(r => r.Text == "A lease is ending: the Negi family"), Is.False, "answered: no longer waiting");
         }
     }
 }

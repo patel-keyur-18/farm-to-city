@@ -39,7 +39,7 @@ namespace Sim.View.Views
             KilnDef k = t.Kiln;
             ConstructionDef d = ConstructionRules.Def(sim);
             vm.Lines.Add(new LineVm(s.Get("research.kilnWant"), s.Get("research.kilnWantValue", "n", ctx.Fmt.Integer(Wanted(sim))), Why, Want) { Icon = "brick_kiln" });
-            vm.Lines.Add(new LineVm(s.Get("research.kilnTrader"), s.Get("research.kilnTraderValue", "n", ctx.Fmt.Integer(d.DailyBricks), "price", PerBrick(ctx, KilnRules.TraderPrice(sim))), Why, Trader) { Icon = "coin" });
+            vm.Lines.Add(new LineVm(s.Get("research.kilnTrader"), s.Get("research.kilnTraderValue", "n", ctx.Fmt.Integer(ConstructionRules.Daily(sim, 0)), "price", PerBrick(ctx, KilnRules.TraderPrice(sim))), Why, Trader) { Icon = "coin" });
             vm.Lines.Add(new LineVm(s.Get("research.kilnTakes"), s.Get("research.kilnTraderValue", "n", ctx.Fmt.Integer(k.TraderPerDay), "price", PerBrick(ctx, KilnRules.PaysFor(sim, k, 1))), Why, Takes) { Icon = "coin" });
             vm.Lines.Add(new LineVm(s.Get("research.kilnFuel"), s.Get("research.kilnFuelValue", "price", ctx.Fmt.PricePerKg(k.FuelPrice * sim.State.Market.PriceIndex), "kg", ctx.Fmt.Decimal1(k.FuelKg)), Why, Fuel) { Icon = "coin" });
             vm.Lines.Add(new LineVm(s.Get("research.wage", "role", s.Get("business.role." + t.Worker)), s.Get("research.wageValue", "wage", ctx.Fmt.Coins(BusinessRules.Wage(sim, t))), "businessWage", type)

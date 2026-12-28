@@ -340,7 +340,7 @@ namespace Sim.Core.Tests
             Ok(sim, new OfferContract(Now(sim), P(sim).ApplicantsFor(place).First(y => y.CitizenId == x.Members[1]).Id, OfferLevel.High));
             Citizen c = sim.State.Citizens.Citizen(x.Members[1]);
             sim.DrainEvents();
-            if (dies) c.Gone = CitizenGone.Died;
+            if (dies) sim.State.Citizens.Depart(c, CitizenGone.Died);
             else c.BornSeason -= 100;
             OperatorRules.Sweep(sim);
             Assert.That(OperatorRules.HiredFor(sim, Kind(sim, "tractor")), Is.Null);

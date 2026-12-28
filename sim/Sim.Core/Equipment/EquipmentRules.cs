@@ -85,11 +85,11 @@ namespace Sim.Core.Equipment
             var cover = new int[sim.State.Land.Tiles.Count];
             for (int i = 0; i < cover.Length; i++) cover[i] = -1;
             if (!On(sim)) return cover;
-            List<int> fields = Fields(sim);
+            List<int> fields = null; // listed only once there is a machine to work them: a farm without one asks every hour (US-343)
             HashSet<int> growing = null; // looked up only for a machine whose operator's hours cap it
             foreach (int k in BestFirst(Defs(sim)))
             {
-                if (hires && Hired(sim, k)) { foreach (int t in fields) if (cover[t] < 0) cover[t] = k; continue; }
+                if (hires && Hired(sim, k)) { fields = fields ?? Fields(sim); foreach (int t in fields) if (cover[t] < 0) cover[t] = k; continue; }
                 Machine m = OfKind(sim, k);
                 if (m == null || running && !Running(sim, m) || !OperatorRules.Manned(sim, m)) continue;
                 MachineDef d = Defs(sim).Machines[k];
@@ -101,6 +101,7 @@ namespace Sim.Core.Equipment
                     growing = new HashSet<int>();
                     foreach (Crop c in sim.State.Farm.Crops) if (c.State == CropState.Growing) growing.Add(c.TileId);
                 }
+                fields = fields ?? Fields(sim);
                 foreach (int t in fields)
                 {
                     if (left == 0) break;

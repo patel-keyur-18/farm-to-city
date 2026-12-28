@@ -10,7 +10,7 @@ namespace Sim.View.Tests
     /// <summary>Spec 018 (US-132): literacy on the Town tab, the citizen card's schooling and the school's adult class.</summary>
     public class TownViewTests
     {
-        private static Citizen Named(ViewContext ctx, string n) { return ctx.Sim.State.Citizens.Citizens.Single(c => c.Living && PeopleWords.Name(ctx, c.Name) == n); }
+        private static Citizen Named(ViewContext ctx, string n) { return ctx.Sim.State.Citizens.Citizens.Single(c => c.Living && PeopleWords.First(ctx, c.Name) == n); }
 
         // AC-3: the Town tab's literacy, whole percent rounded down, with its *Why?* in words.
         [Test]
@@ -48,7 +48,7 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             SheetVm school = PlaceSheetOf(ctx);
             Assert.That(school.Lines.Single(l => l.Label == "Pupils").Value, Is.EqualTo("2 of 30 seats"), "Ravi and Asha");
-            Assert.That(school.Lines.Single(l => l.Label == "Next to finish primary").Value, Does.StartWith("Asha, in "), "Ravi (12) turns 14 first");
+            Assert.That(school.Lines.Single(l => l.Label == "Next to finish primary").Value, Does.StartWith("Asha Negi, in "), "Ravi (12) turns 14 first");
             Assert.That(school.Lines.Single(l => l.Label == "Would join").Value, Is.EqualTo("4 of 15 places"), "the hand, Manoj, Usha, then Kamala the elder");
             WhyVm why = WhyView.Build(ctx, "adultClass", 0);
             WhyTests.AssertWords("adult class", why);
@@ -73,7 +73,7 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             Citizen ravi = Named(ctx, "Ravi"), asha = Named(ctx, "Asha"), usha = Named(ctx, "Usha"), manoj = Named(ctx, "Manoj");
             var one = new System.Collections.Generic.List<Sim.Core.Events.SimEvent> { new Sim.Core.Events.CitizenLiterate(1, ravi.Id, ravi.Name, Sim.Core.Events.LiterateHow.School) };
-            Assert.That(TownAway.Rows(ctx, one).Select(l => l.Value), Is.EqualTo(new[] { "Ravi finished primary school and can read." }));
+            Assert.That(TownAway.Rows(ctx, one).Select(l => l.Value), Is.EqualTo(new[] { "Ravi Negi finished primary school and can read." }));
             var many = new System.Collections.Generic.List<Sim.Core.Events.SimEvent>
             {
                 new Sim.Core.Events.CitizenLiterate(1, ravi.Id, ravi.Name, Sim.Core.Events.LiterateHow.School),

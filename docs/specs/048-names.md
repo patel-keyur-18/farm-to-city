@@ -59,11 +59,11 @@ Real names, in seven groups of naming custom, so that a family's names belong to
 | In the town | Everyone who lives or works here: your people, builders' tenants, hands, labourers, people asking for work today, your businesses' workers and night workers, the watchman and the caretaker, and the founder's family |
 | Man or woman first | Today some newcomers (people asking for work, neighbours, night workers, hands who move in) are a man or a woman because of the name drawn. Now that is rolled first, half and half, and the name follows |
 | No full name twice | Two living people in the town never share first and family name. If a list ever runs out, the next least used family name is taken |
-| Kept apart | A new full name is never the founder's, one of the game's characters' (Harbans Lal, Mohan Reddy, Savitri Devi), or one of the well-known people's on the list in the annex |
+| Kept apart | A new full name is never the founder's, one of the game's characters' (a rival, an advisor, an investor), or one of the well-known people's on the list in the annex |
 | The dead and the gone | Their names are free at once: a grandchild may be named after a grandfather, as families do |
 | Exceptions | Names the player types (the founder, his wife, their children) are never refused for being taken |
 
-**How often a first name comes back at 5,000 people:** about 8 people for each first name, in 8 different families.
+**How often a first name comes back in the largest City (2,500 people):** about 4 people for each first name, in 4 different families.
 
 ### 3.3 Families
 
@@ -80,10 +80,12 @@ Real names, in seven groups of naming custom, so that a family's names belong to
 
 | Place | Shows | Example |
 | --- | --- | --- |
-| A person's card, the hiring board, lists of people, letters, the Chronicle, stories, phone notes | the full name | Ramesh Patil |
+| A person's card, the hiring board, lists of people, a letter's title, the Chronicle, stories, phone notes | the full name | Ramesh Patil |
 | A family (a house, the People page, rent, a petition) | the family | The Patil family |
-| Two families of one name side by side | the family and its head | The Patil family (Ramesh) |
+| Two families of one name on one page | the family and its head | The Patil family (Ramesh) |
+| A family's own page and tree, whose title has the family name; your own family | the first name | Ramesh |
 | Buttons, the map, one-line messages, a second mention in a text | the first name | Hire Ramesh |
+| The Town page's ribbon | the mayor's first name and the town (two long names and a town's don't fit) | Mayor Sanjay · Kesarpur |
 
 ### 3.5 Towns that already exist
 
@@ -103,11 +105,12 @@ Real names, in seven groups of naming custom, so that a family's names belong to
 | Rule | Behaviour |
 | --- | --- |
 | A new town | A third box, *Family name*, on the card that names the founder and the town (spec 034), with a suggestion and a dice; it may be left empty |
-| A town that exists | The first time it is opened with this rule, a card with that one box; free. If the founder's name already has two words ("Keyur Patel"), the last one is offered as his family name and the first stays |
+| A town that exists | The first time it is opened with this rule, a card with that one box; free. If the founder's name already has two words ("Keyur Patel"), the last one is offered as his family name and the first stays; another family name takes that last word's place |
 | Left empty | *Your family* keeps a row to add it, free, at any time |
 | Valid | As the founder's name (2 to 16 Latin letters, tidied, spec 034) |
 | Who carries it | The founder, his wife, their children, a son's bride and grandchildren. A daughter who marries away takes her husband's |
 | Yours alone | No other family is given it. On the first card, a townsman's family that had just been given the same name gets another before anyone sees it. Added or changed later, a family that already has it keeps it (the one other way a full name can come twice) |
+| The dice | A new first name brings a family name that belongs with it, unless the player typed one; the family die always turns, to a name nobody in the town has while there are five such; a bride's and children's suggestions belong with the founder's name |
 | Changing it | Within the founder's one paid rename (5,000, spec 034): one payment changes his first name, his family name or both, then both are set for good. Adding an empty one never uses it up |
 
 ## 4. Data
@@ -117,8 +120,8 @@ Real names, in seven groups of naming custom, so that a family's names belong to
 | `people.json` | `names[]` | id, gender, group | 600 (40 today) |
 | `people.json` | `familyNames[]` | id, group | 150 |
 | `people.json` | `nameGroups` | id, share, which first-name lists it may use | shares sum to 100 |
-| `people.json` | `namesKeptApart` | pairs of ids | the annex |
-| `strings/en.json` | `name.*`, `family.*` | text | 710 new lines |
+| `people.json` | `namesKeptApart` | pairs of ids | the annex, and the game's own characters: a rival (Mohan Reddy), two advisors (Sunita Verma, Meena Rao) and an investor (Prakash Joshi) |
+| `strings/en.json` | `name.*`, `surname.*` | text | 710 new lines. The lists are added to at the end, never reordered (the Chronicle keeps a name by its place) |
 
 **Events and phone notes:** the events that carry a person's name today (`FamilyMovedIn`, `HouseholdLeft`, `CitizenRetired` and the like) carry the family name too, so a note can show both.
 
@@ -156,15 +159,15 @@ Hiring board                              A house of flats
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
 | AC-1 | The lists have 300, 300 and 150 names, no repeats, 2 to 12 letters (an apostrophe allowed), every one with its text, shares of 100 | `NamesContentTests.Lists` |
-| AC-2 | In a town of 5,000 made by the test builder no two living people share a full name except as §3.2 allows, and no first name is held by more than 15 | `NameTests.NoneTwice` |
+| AC-2 | In a town of 2,500 made by the test builder no two living people share a full name except as §3.2 allows, and no first name is held by more than 8 | `NameTests.NoneTwice` |
 | AC-3 | A household shares its family name; birth, a bride, a daughter and a son's own household follow §3.3 | `NameTests.Families` |
-| AC-4 | A family's first names come from its group's lists | `NameTests.Groups` |
-| AC-5 | No name of §3.2's *kept apart* is ever given | `NameTests.KeptApart` |
+| AC-4 | A family's first names come from its group's lists | `NameTests.NoneTwice` |
+| AC-5 | No name of §3.2's *kept apart* is ever given | `NameTests.NoneTwice` |
 | AC-6 | The same seed gives the same names | `NameTests.SameSeed` |
-| AC-7 | A schema 41 town: first names kept but for the younger of two alike in a family, family names given, chosen names untouched, none twice, the Chronicle's entries follow a changed name | `MigrationTests.Names42` |
+| AC-7 | A schema 41 town: first names kept but for the younger of two alike in a family, family names given, chosen names untouched, none twice, the Chronicle's entries follow a changed name | `MigrationTests.Names42`, `MigrationTests.Names42_ALargeTown` |
 | AC-8 | No rule outside naming reads the family name or its group | `NameTests.NothingReadsIt` |
 | AC-9 | Every screen of §3.4 shows the right form; nothing is cut off at 125% (also seen in the Editor by scripted touch) | `NameFormTests.EachPlace`, `SheetLayoutCheck` |
-| AC-10 | The founder's family name: set at the start, at the first opening of an older town, or later; carried as §3.7 says; no other new family gets it; one paid rename covers both names | `NameTests.Founder`, `MigrationTests.Names42` |
+| AC-10 | The founder's family name: set at the start, at the first opening of an older town, or later; carried as §3.7 says; no other new family gets it; one paid rename covers both names | `NameTests.Founder`, `NameFormTests.TheFoundersFamilyName`, `NameFormTests.TheDice`, `MigrationTests.Names42` |
 
 ## 9. Balancing hooks
 

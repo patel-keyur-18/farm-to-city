@@ -16,7 +16,7 @@ namespace Sim.Core.Tests
 
         /// <summary>
         /// US-341 and US-342 (specs 045, 046): families with their electricity and water set aside, a close's bills in the town's books, a worn grid with a held step and a tower's
-        /// repair under way. Written while schema 41 is current (<c>FTC_UPDATE_SAVES=1</c>).
+        /// repair under way. Written while schema 41 was current; frozen since.
         /// </summary>
         private static void WriteTown41Fixture()
         {
@@ -38,7 +38,6 @@ namespace Sim.Core.Tests
         [Test]
         public void Bills41_Repairs41()
         {
-            if (Update) WriteCurrentFixtures();
             SimConfig config = PoliceTests.Start().Config;
             LoadResult r = SaveCodec.Read(File.ReadAllBytes(Town41Fixture), config, MinSchema);
             Assert.That(r.Error, Is.EqualTo(SaveError.None), r.Detail);

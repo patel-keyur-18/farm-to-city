@@ -125,8 +125,7 @@ namespace Sim.View.Views
             WhyVm vm = New(ctx, "why.life.pull.title", Num(ctx, pull));
             Row(vm, ctx, "why.life.pull.approval", Num(ctx, st.Approval));
             Row(vm, ctx, "why.life.pull.mean", Num(ctx, TownLifeRules.Mean(st)));
-            long hours = sim.Config.Game.Population.FamilyEveryHours;
-            Row(vm, ctx, "why.life.pull.wait", ctx.Strings.Get("why.life.hours", "n", ctx.Fmt.Integer((Fixed.FromInt(hours * 100) / pull).RoundToLong()), "base", ctx.Fmt.Integer(hours)));
+            Row(vm, ctx, "why.life.pull.wait", ctx.Strings.Get("why.life.hours", "n", ctx.Fmt.Integer(GrowthLine.HoursBetween(sim)), "base", ctx.Fmt.Integer(GrowthLine.HoursBetween(sim, withPull: false))));
             Row(vm, ctx, "why.life.pull.grants", ctx.Fmt.Decimal1((TownLifeRules.GrantFactor(sim) - Fixed.One) * Fixed.FromInt(100)) + "%");
             Text(vm, ctx, "why.life.pull.text");
             return vm;

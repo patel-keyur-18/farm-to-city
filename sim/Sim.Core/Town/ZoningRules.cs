@@ -128,9 +128,10 @@ namespace Sim.Core.Town
         {
             if (!On(sim)) return;
             TownshipState s = TownshipRules.State(sim);
+            if (GrowthRules.Full(sim)) { s.NextTurnedAwayAt = 0; return; } // nobody comes from outside any more (ADR 0342)
             if (s.NextTurnedAwayAt == 0) { s.NextTurnedAwayAt = t + MigrationRules.Wait(sim, t); return; }
             if (t < s.NextTurnedAwayAt) return;
-            if (s.TurnedAway < Def(sim).TurnedAwayMax) s.TurnedAway++;
+            if (s.TurnedAway < GrowthRules.Scaled(sim, Def(sim).TurnedAwayMax)) s.TurnedAway++;
             s.NextTurnedAwayAt = 0;
         }
 

@@ -48,12 +48,19 @@ namespace Sim.View.Views
             return w is Hand h ? PeopleWords.Name(ctx, h.Name) : w is Worker k ? PeopleWords.Name(ctx, k.Name) : ctx.Strings.Get("away.formerWorker");
         }
 
+        /// <summary>The card's text: its title has given the full name (spec 048 §3.4).</summary>
+        private static string First(ViewContext ctx, HrEvent e)
+        {
+            IStaff w = WorkRules.Find(ctx.Sim, e.Place, e.WorkerId);
+            return w is Hand h ? PeopleWords.First(ctx, h.Name) : w is Worker k ? PeopleWords.First(ctx, k.Name) : Name(ctx, e);
+        }
+
         /// <summary>The wording of the three cards with a deadline (spec 028 §3.9).</summary>
         private static string TimedText(ViewContext ctx, HrEvent e)
         {
             var s = ctx.Strings;
             WorkplaceDef d = ctx.Sim.Config.Game.Workplace;
-            string name = Name(ctx, e);
+            string name = First(ctx, e);
             switch (e.Kind)
             {
                 case HrEventKind.Accident:
@@ -81,7 +88,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             if (e.Timed) return TimedText(ctx, e);
             IStaff w = WorkRules.Find(ctx.Sim, e.Place, e.WorkerId);
-            string key = "hr." + e.Kind + ".text", name = Name(ctx, e);
+            string key = "hr." + e.Kind + ".text", name = First(ctx, e);
             long paid = w == null ? 0 : HrRules.Paid(w);
             switch (e.Kind)
             {

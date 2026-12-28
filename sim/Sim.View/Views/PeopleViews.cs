@@ -64,9 +64,25 @@ namespace Sim.View.Views
             return h.CourseUntil != 0 ? ctx.Strings.Get("staff.awayOnCourse") : h.Hr.SickUntil != 0 ? ctx.Strings.Get("staff.offSick") : Tends(ctx, PeopleRules.FieldHoursOf(ctx.Sim, h));
         }
 
-        public static string Name(ViewContext ctx, int name) { return ctx.Strings.Get(ctx.Sim.Config.Game.People.Names[name].NameKey); }
+        /// <summary>The full name, "Ramesh Patil", wherever somebody is introduced: their card, the board, lists, letters, the Chronicle, notes (spec 048 §3.4).</summary>
+        public static string Name(ViewContext ctx, PersonName name) { return WithFamily(ctx, First(ctx, name), name); }
 
-        public static bool Female(ViewContext ctx, int name) { return ctx.Sim.Config.Game.People.Names[name].Female; }
+        /// <summary>The first name alone: buttons, a family's own page, and once a text has given the full one.</summary>
+        public static string First(ViewContext ctx, PersonName name) { return ctx.Strings.Get(ctx.Sim.Config.Game.People.Names[name.First].NameKey); }
+
+        internal static string WithFamily(ViewContext ctx, string first, PersonName name)
+        {
+            string family = Family(ctx, name);
+            return family == null ? first : ctx.Strings.Get("person.full", "first", first, "family", family);
+        }
+
+        /// <summary>The family name, the founder's as he typed it, or null: none known.</summary>
+        internal static string Family(ViewContext ctx, PersonName name)
+        {
+            return name.Family >= 0 ? ctx.Strings.Get(ctx.Sim.Config.Game.People.FamilyNames[name.Family].NameKey) : name.Family == PersonName.Founders ? ctx.Sim.State.Farm.Founder.FamilyName : null;
+        }
+
+        public static bool Female(ViewContext ctx, PersonName name) { return ctx.Sim.Config.Game.People.Names[name.First].Female; }
 
         public static string Trait(ViewContext ctx, int trait) { return ctx.Strings.Get(ctx.Sim.Config.Game.People.Traits[trait].NameKey); }
 
@@ -207,6 +223,18 @@ namespace Sim.View.Views
             Fixed cap = sim.Config.Game.Farm.Farm.CareCap;
             Fixed ratio = demand == Fixed.Zero ? cap : (PeopleRules.CareSupply(sim) + extraHours) / demand;
             return ctx.Rating(ratio > cap ? cap : ratio);
+        }
+
+        /// <summary>The fewest labourers whose hours give the fields all the care they can use (the care cap); 0 when they have it.</summary>
+        public static int Enough(ViewContext ctx)
+        {
+            Simulation sim = ctx.Sim;
+            Fixed missing = FarmSystem.LabourDemand(sim) * sim.Config.Game.Farm.Farm.CareCap - PeopleRules.CareSupply(sim);
+            if (missing <= Fixed.Zero) return 0;
+            Fixed hours = sim.Config.Game.People.Pool.HoursPerDay;
+            int n = (int)(missing / hours).FloorToLong();
+            while (hours.MulRatio(n, 1) < missing) n++;
+            return n;
         }
     }
 
@@ -357,20 +385,40 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("hire.until"), ForecastView.AtTime(ctx, until), "hire", 1));
             if (free == 0) vm.Lines.Add(new LineVm(s.Get("hire.noneFree"), s.Get("hire.noneFreeValue")));
             string now = PeopleWords.CareWith(ctx, Fixed.Zero);
-            for (int k = 1; k <= free; k++)
+            int enough = PeopleWords.Enough(ctx); // how many give the fields all the care they can use
+            if (enough == 0 && free > 0) vm.Lines.Insert(0, new LineVm(null, null) { Note = s.Get("hire.noneNeeded"), NoteTone = Tone.Good });
+            List<int> counts = HireCounts(free, enough);
+            foreach (int k in counts)
             {
                 int count = k;
                 var line = new LineVm(s.Plural("people.hireN", count),
                     s.Get("people.carePreview", "from", now, "to", PeopleWords.CareWith(ctx, defs.Pool.HoursPerDay.MulRatio(count, 1))), "hire", count)
                     { Icon = count % 2 == 1 ? "person_labourer_m" : "person_labourer_f" };
+                if (count == enough) { line.Note = s.Get("hire.enough"); line.NoteTone = Tone.Good; }
                 line.Action = ActionVm.Checked(ctx, "hire:" + count, s.Get("action.hire"), ctx.Fmt.Coins(PeopleRules.LabourCost(sim, count, until)), ActionKind.Primary,
                     at => new HireLabourers(at, count));
                 vm.Lines.Add(line);
             }
+            if (enough > 0 && counts.Contains(enough) && free > enough) vm.Lines.Add(new LineVm(s.Get("hire.moreAddNothing"), null));
             return vm;
         }
 
-        private static string HandIcon(ViewContext ctx, int name) { return PeopleWords.Female(ctx, name) ? "person_hand_f" : "person_hand_m"; }
+        private static readonly int[] HireSteps = { 1, 2, 3, 4, 5, 6, 8, 10, 15, 20 };
+
+        /// <summary>
+        /// The numbers offered (US-343, Preview 75): at most ten, up to 20, ending at the number that gives the fields full care; one when they need nobody
+        /// (labourers also bring in ripe fields). Never more than are free.
+        /// </summary>
+        public static List<int> HireCounts(int free, int enough)
+        {
+            var counts = new List<int>();
+            int last = System.Math.Min(free, System.Math.Max(1, enough));
+            foreach (int k in HireSteps) if (k < last) counts.Add(k);
+            if (last > 0 && last <= HireSteps[HireSteps.Length - 1]) counts.Add(last);
+            return counts;
+        }
+
+        private static string HandIcon(ViewContext ctx, PersonName name) { return PeopleWords.Female(ctx, name) ? "person_hand_f" : "person_hand_m"; }
 
         private static ActionVm Picture(ActionVm a, string icon)
         {
@@ -514,7 +562,7 @@ namespace Sim.View.Views
             if (housed != null)
             {
                 long rent = LeaseRules.MarketRentFor(sim, home);
-                string value = housed != h ? ctx.Strings.Get("hand.housingOther", "name", PeopleWords.Name(ctx, housed.Name))
+                string value = housed != h ? ctx.Strings.Get("hand.housingOther", "name", PeopleWords.First(ctx, housed.Name))
                     : ctx.Strings.Get(h.HousingInKind > 0 ? "hand.housingInPay" : "hand.housingNext", "house", ctx.Fmt.Coins(h.HousingInKind > 0 ? h.HousingInKind : rent));
                 vm.Lines.Add(new LineVm(ctx.Strings.Get("hand.housing"), value, "hand.wage", h.Id));
             }
@@ -552,7 +600,7 @@ namespace Sim.View.Views
             if (h.Contract == ContractState.Active)
             {
                 // The one way in from a hand: a list of fields (the map's field sheet still works too).
-                var give = new LineVm(ctx.Strings.Get("hand.giveOrder"), ctx.Strings.Get("hand.giveOrderNote", "name", PeopleWords.Name(ctx, h.Name)));
+                var give = new LineVm(ctx.Strings.Get("hand.giveOrder"), ctx.Strings.Get("hand.giveOrderNote", "name", PeopleWords.First(ctx, h.Name)));
                 bool room = count < max;
                 give.Action = new ActionVm("giveOrder", ctx.Strings.Get("action.giveOrderHere"), room ? ctx.Strings.Get("hand.giveOrderLeft", "n", ctx.Fmt.Integer(max - count)) : null,
                     ActionKind.Primary, room, room ? null : ctx.Strings.Get("order.who.full", "max", ctx.Fmt.Integer(max)), null, new SheetRequest(OrderSheet.FieldsSheet, h.Id));
@@ -572,7 +620,7 @@ namespace Sim.View.Views
             long severance = h.SeasonsWorked == 0 ? 0 : System.Math.Min(refund, Sim.Core.Finance.Money.MulRate(h.Wage, sim.Config.Game.People.Hand.SeveranceShare));
             ActionVm letGo = ActionVm.Checked(ctx, "letGo", ctx.Strings.Get("action.letGo"),
                 ctx.Strings.Get("hand.letGoDetail", "refund", ctx.Fmt.Coins(refund - severance)), ActionKind.Danger, at => new DismissHand(at, handId));
-            letGo.Confirm = new ConfirmVm(ctx.Strings.Get("hand.letGoQ", "name", PeopleWords.Name(ctx, h.Name)), ctx.Strings.Get("action.letGo"),
+            letGo.Confirm = new ConfirmVm(ctx.Strings.Get("hand.letGoQ", "name", PeopleWords.First(ctx, h.Name)), ctx.Strings.Get("action.letGo"),
                 ctx.Strings.Get("hand.keep"), at => new Command[] { new DismissHand(at, handId) }, noSends: false) { YesIsDanger = true };
             vm.Actions.Add(letGo);
             return vm;
@@ -659,7 +707,7 @@ namespace Sim.View.Views
                 vm.Fertilisers.Clear();
                 return vm;
             }
-            string name = PeopleWords.Name(ctx, h.Name);
+            string name = PeopleWords.First(ctx, h.Name);
             vm.Title = s.Get("order.title", "name", name, "place", PeopleWords.Target(ctx, OrderTargetKind.Field, target));
             vm.FreeHoursText = null; // the hand's work, not the player's
             vm.FertiliserHeading = s.Get("order.fertiliserHeading", "name", name);
@@ -736,7 +784,7 @@ namespace Sim.View.Views
                 vm.Title = s.Get("order.noHand");
                 return vm;
             }
-            string name = PeopleWords.Name(ctx, h.Name), fert = FertiliserOf(arg);
+            string name = PeopleWords.First(ctx, h.Name), fert = FertiliserOf(arg);
             vm.Title = s.Get("order.otherTitle", "name", name);
             vm.Subtitle = s.Get("order.otherSubtitle", "name", name);
             FarmDefs farm = sim.Config.Game.Farm;
@@ -766,7 +814,7 @@ namespace Sim.View.Views
                 return vm;
             }
             if (IsCropStep(kind, tagged)) throw new System.ArgumentException("a field's crop is chosen on OrderSheet.Crops");
-            string name = PeopleWords.Name(ctx, h.Name);
+            string name = PeopleWords.First(ctx, h.Name);
             vm.Title = ctx.Strings.Get("order.title", "name", name, "place", PeopleWords.Target(ctx, kind, target));
             StandingOrder existing = sim.State.People.OrderFor(kind, target);
             if (existing != null) vm.Subtitle = PeopleWords.Order(ctx, existing);
@@ -909,7 +957,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             Hand h = p.Hand(handId);
             if (h == null) return new SheetVm { Icon = "people", Title = s.Get("order.noHand") };
-            string name = PeopleWords.Name(ctx, h.Name);
+            string name = PeopleWords.First(ctx, h.Name);
             int max = sim.Config.Game.People.Hand.MaxOrders, mine = p.Orders.FindAll(o => o.HandId == h.Id).Count, left = max - mine;
             var vm = new SheetVm
             {
@@ -939,7 +987,7 @@ namespace Sim.View.Views
                 else
                 {
                     Hand other = p.Hand(o.HandId);
-                    string otherName = other == null ? "" : PeopleWords.Name(ctx, other.Name);
+                    string otherName = other == null ? "" : PeopleWords.First(ctx, other.Name);
                     var line = new LineVm(PeopleWords.Field(ctx, t.Id), otherName + ": " + PeopleWords.Order(ctx, o)) { Icon = icon };
                     string label = s.Get("order.fields.take", "name", name);
                     string detail = s.Get("order.fields.stops", "name", otherName);

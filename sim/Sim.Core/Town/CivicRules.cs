@@ -96,7 +96,7 @@ namespace Sim.Core.Town
         public static Fixed Effect(Simulation sim, int i, Household x)
         {
             if (!Staffed(sim, i) || x == null) return Fixed.Zero;
-            Land.Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+            Land.Building b = sim.State.Land.FindBuilding(x.HomeId);
             if (b != null && !Covered(sim, i, b.TileId)) return Fixed.Zero;
             return Condition(sim) * Scale(sim, i) * Worn(sim, i);
         }
@@ -241,7 +241,7 @@ namespace Sim.Core.Town
                 p.Status = PostStatus.InPost;
                 p.ArrivesAt = 0;
                 p.UnpaidCloses = 0;
-                p.StaffName = PopulationRules.Name(sim, RngStream.Migration, 2_000_000 + i * 1000L + p.Hired, false);
+                p.StaffName = NameRules.Draw(sim, NameRules.OfPost | (ulong)i << 32 | (uint)p.Hired, false);
                 p.SinceSeason = CitizenRules.SeasonOf(sim, t);
                 sim.Emit(new PostFilled(t, i, p.StaffName));
             }

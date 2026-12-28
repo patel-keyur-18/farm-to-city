@@ -329,6 +329,20 @@ namespace Sim.Core.Land
         public List<Building> Buildings { get; } = new List<Building>();
         public List<TreeSlot> Slots { get; } = new List<TreeSlot>();
 
+        /// <summary>The building with this id, or null. The list is in id order (ids only rise, and a building is added as it gets its), so it is halved, not walked (US-343).</summary>
+        public Building FindBuilding(long id)
+        {
+            int lo = 0, hi = Buildings.Count - 1;
+            while (lo <= hi)
+            {
+                int mid = (lo + hi) >> 1;
+                Building b = Buildings[mid];
+                if (b.Id == id) return b;
+                if (b.Id < id) lo = mid + 1; else hi = mid - 1;
+            }
+            return null;
+        }
+
         public long NextSlotId { get; internal set; } = 1;
         public long NextBuildingId { get; internal set; } = 1;
 

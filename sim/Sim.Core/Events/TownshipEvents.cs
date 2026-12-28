@@ -1,3 +1,5 @@
+using Sim.Core.People;
+
 namespace Sim.Core.Events
 {
     /// <summary>The founder gave the district the road's share (spec 023 §3.3); it builds the road by <see cref="ReadyAt"/>.</summary>
@@ -234,9 +236,9 @@ namespace Sim.Core.Events
     public sealed class PostFilled : SimEvent
     {
         public int Civic { get; }
-        public int Name { get; }
+        public PersonName Name { get; }
 
-        public PostFilled(long simTime, int civic, int name) : base(simTime) { Civic = civic; Name = name; }
+        public PostFilled(long simTime, int civic, PersonName name) : base(simTime) { Civic = civic; Name = name; }
 
         protected override string Describe() { return "PostFilled " + Civic + " " + Name; }
     }
@@ -257,10 +259,10 @@ namespace Sim.Core.Events
     public sealed class PostVacated : SimEvent
     {
         public int Civic { get; }
-        public int Name { get; }
+        public PersonName Name { get; }
         public bool Unpaid { get; }
 
-        public PostVacated(long simTime, int civic, int name, bool unpaid) : base(simTime) { Civic = civic; Name = name; Unpaid = unpaid; }
+        public PostVacated(long simTime, int civic, PersonName name, bool unpaid) : base(simTime) { Civic = civic; Name = name; Unpaid = unpaid; }
 
         protected override string Describe() { return "PostVacated " + Civic + (Unpaid ? " unpaid" : " let go"); }
     }

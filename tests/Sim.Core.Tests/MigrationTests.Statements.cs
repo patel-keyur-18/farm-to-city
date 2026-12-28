@@ -51,7 +51,7 @@ namespace Sim.Core.Tests
             LoadResult old = SaveCodec.Read(SaveCodec.Write(sim.State, config, TestSim.Wall0, schema: 15), config, MinSchema);
             Assert.That(old.Error, Is.EqualTo(SaveError.None), old.Detail);
             ChronicleTests.Forget(old.State.Chronicle); // the older-town pass inside the load began a Chronicle at the load; this town compares without one
-            Assert.That(old.State.ComputeHash(), Is.EqualTo(sim.State.ComputeHash()), "a schema-15 write is the same town");
+            Assert.That(HashButNames(old.State), Is.EqualTo(HashButNames(sim.State)), "a schema-15 write is the same town");
         }
     }
 }

@@ -100,7 +100,7 @@ namespace Sim.Core.Business
                 if (sim.State.Township != null && Town.ConstructionRules.Kept(sim, c.Id)) continue;
                 Household x = sim.State.Citizens.Household(c.HouseholdId);
                 if (x == null || x.Away || Town.ClinicRules.IsDoctorHome(sim, x)) continue;
-                Building home = sim.State.Land.Buildings.Find(h => h.Id == x.HomeId);
+                Building home = sim.State.Land.FindBuilding(x.HomeId);
                 list.Add(new KeyValuePair<int, Citizen>(home == null || home.TileId < 0 ? int.MaxValue : ShopRules.Between(sim, b.TileId, home.TileId), c));
             }
             list.Sort((a, z) => a.Key != z.Key ? a.Key.CompareTo(z.Key) : a.Value.Id.CompareTo(z.Value.Id));

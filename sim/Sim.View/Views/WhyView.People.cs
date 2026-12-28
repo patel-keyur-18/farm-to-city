@@ -453,7 +453,7 @@ namespace Sim.View.Views
             WhyVm vm = New(ctx, "why.jobWage.title", Money(ctx, asked), "name", PeopleWords.Name(ctx, a.Name));
             Row(vm, ctx, "why.jobWage.usual", Money(ctx, HiringRules.AskedWage(ctx.Sim, a.Place, Fixed.FromInt(50), false)));
             PeopleRules.SkillRange(ctx.Sim, a, out int lo, out int hi);
-            Row(vm, ctx, "why.jobWage.theirSkill", PeopleWords.Range(ctx, lo, hi), "name", PeopleWords.Name(ctx, a.Name));
+            Row(vm, ctx, "why.jobWage.theirSkill", PeopleWords.Range(ctx, lo, hi), "name", PeopleWords.First(ctx, a.Name));
             Text(vm, ctx, "why.jobWage.skill");
             if (a.AboveMarket) Text(vm, ctx, "why.jobWage.above");
             Text(vm, ctx, a.CitizenId != 0 ? "why.jobWage.town" : "why.jobWage.migrant");

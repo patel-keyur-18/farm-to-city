@@ -18,4 +18,8 @@
     <ProjectReference Include="..\..\sim\Sim.View\Sim.View.csproj" />
     <ProjectReference Include="..\..\tools\Tools.Balancer\Tools.Balancer.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The town builder the simulation's tests use (US-343). -->
+    <Compile Include="..\Sim.Core.Tests\BigTown.cs" Link="BigTown.cs" />
+  </ItemGroup>
 </Project>

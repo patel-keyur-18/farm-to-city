@@ -190,15 +190,54 @@ namespace Sim.Core.Definitions
         }
     }
 
-    /// <summary>A given name for neighbours and applicants; the gender picks the sprite (ADR 0039).</summary>
+    /// <summary>
+    /// A naming custom (spec 048 §3.1): its share of the families that come, and the groups its people's first names may come from. In the data only: the game never shows or
+    /// names it, and no rule but <see cref="People.NameRules"/> reads it (§3.6).
+    /// </summary>
+    public sealed class NameGroupDef
+    {
+        public string Id { get; }
+        public int Share { get; }
+
+        /// <summary>By group: whether its people may have that group's first names.</summary>
+        public bool[] Uses { get; }
+
+        public NameGroupDef(string id, int share, bool[] uses)
+        {
+            Id = id;
+            Share = share;
+            Uses = uses;
+        }
+    }
+
+    /// <summary>A family name (spec 048 §3.1).</summary>
+    public sealed class FamilyNameDef
+    {
+        public string Id { get; }
+        public string NameKey { get; }
+        public int Group { get; }
+
+        public FamilyNameDef(string id, string nameKey, int group)
+        {
+            Id = id;
+            NameKey = nameKey;
+            Group = group;
+        }
+    }
+
+    /// <summary>A first name; the gender picks the sprite (ADR 0039).</summary>
     public sealed class NameDef
     {
         public string Id { get; }
         public string NameKey { get; }
         public bool Female { get; }
 
-        public NameDef(string id, string nameKey, bool female)
+        /// <summary>Index into <see cref="PeopleDefs.NameGroups"/>.</summary>
+        public int Group { get; }
+
+        public NameDef(string id, string nameKey, bool female, int group)
         {
+            Group = group;
             Id = id;
             NameKey = nameKey;
             Female = female;
@@ -222,6 +261,13 @@ namespace Sim.Core.Definitions
         public ReputationDef Reputation { get; internal set; }
         public IReadOnlyList<TraitDef> Traits { get; }
         public IReadOnlyList<NameDef> Names { get; }
+
+        /// <summary>Spec 048 (<c>nameGroups</c>, <c>familyNames</c>).</summary>
+        public IReadOnlyList<NameGroupDef> NameGroups { get; internal set; }
+        public IReadOnlyList<FamilyNameDef> FamilyNames { get; internal set; }
+
+        /// <summary>First and family names never given together (<c>namesKeptApart</c>), first × 10,000 + family. Only ever asked, never walked.</summary>
+        internal HashSet<int> KeptApart { get; set; }
 
         /// <summary>Hut places on each acre of the labour quarters (ADR 0040).</summary>
         public int HutPlacesPerAcre { get; }

@@ -19,7 +19,7 @@ namespace Sim.View.Tests
         {
             Simulation sim = Situations.Town();
             ViewContext ctx = ViewKit2.Context(sim);
-            Citizen Named(string n) => sim.State.Citizens.Citizens.Single(c => c.Living && PeopleWords.Name(ctx, c.Name) == n);
+            Citizen Named(string n) => sim.State.Citizens.Citizens.Single(c => c.Living && PeopleWords.First(ctx, c.Name) == n);
             Citizen manoj = Named("Manoj"), usha = Named("Usha");
             Assert.That(sim.Execute(new OfferTownsperson(sim.State.Clock.SimTime, manoj.Id)).Accepted, Is.True);
             Assert.That(sim.Execute(new OfferTownsperson(sim.State.Clock.SimTime, usha.Id)).Accepted, Is.True);
@@ -47,7 +47,7 @@ namespace Sim.View.Tests
             SheetRequest next = usha.Action.Opens.Value;
             Assert.That(next.Kind, Is.EqualTo("Order"));
             SowSheetVm crops = OrderSheet.Crops(ctx, 85, next.Arg);
-            Assert.That(crops.Title, Does.Contain(PeopleWords.Name(ctx, second.Name)), "the crop step is for the chosen hand");
+            Assert.That(crops.Title, Does.Contain(PeopleWords.First(ctx, second.Name)), "the crop step is for the chosen hand");
             ActionVm set = OrderSheet.Build(ctx, OrderTargetKind.Field, 85, OrderSheet.Tag(second.Id, "radish+none|every")).Lines.Single(l => l.Action?.Id == "set:trader").Action;
             Assert.That(sim.Execute(set.Create(sim.State.Clock.SimTime)).Accepted, Is.True);
             Assert.That(sim.State.People.OrderFor(OrderTargetKind.Field, 85).HandId, Is.EqualTo(second.Id));
@@ -84,9 +84,9 @@ namespace Sim.View.Tests
             Assert.That(sheet.Lines.Any(l => l.Label == "Orders · 0 of 6"), Is.True, "how many orders he has");
 
             SheetVm fields = OrderSheet.Fields(ctx, second.Id);
-            LineVm taken = fields.Lines.Single(l => l.Action?.Label == "Give to " + PeopleWords.Name(ctx, second.Name));
+            LineVm taken = fields.Lines.Single(l => l.Action?.Label == "Give to " + PeopleWords.First(ctx, second.Name));
             Assert.That(taken.Label, Is.EqualTo(PeopleWords.Target(ctx, OrderTargetKind.Field, 85)));
-            Assert.That(taken.Value, Does.StartWith(PeopleWords.Name(ctx, first.Name)));
+            Assert.That(taken.Value, Does.StartWith(PeopleWords.First(ctx, first.Name)));
             int free = fields.Lines.Count(l => l.Action?.Label == "Choose");
             Assert.That(free, Is.GreaterThan(0));
             Assert.That(fields.Lines.Where(l => l.Action?.Label == "Choose").All(l => l.Action.Opens.Value.Arg.StartsWith("@" + second.Id + ";")), Is.True);

@@ -28,13 +28,13 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             SowSheetVm crops = OrderSheet.Crops(ctx, 85, "+compost");
             Assert.That(crops.Rows.Select(r => r.CropId), Is.EqualTo(new[] { "methi", "radish", "okra", "maize", "potato" }));
-            Assert.That(crops.Lines.Select(l => l.Label), Is.EqualTo(new[] { "Let " + PeopleWords.Name(ctx, h.Name) + " choose", "Other seasons" }));
+            Assert.That(crops.Lines.Select(l => l.Label), Is.EqualTo(new[] { "Let " + PeopleWords.First(ctx, h.Name) + " choose", "Other seasons" }));
             LineVm other = crops.Lines[1];
-            Assert.That(other.Value, Is.EqualTo("Set a crop for its season; till then " + PeopleWords.Name(ctx, h.Name) + " sows the best crop in season"));
+            Assert.That(other.Value, Is.EqualTo("Set a crop for its season; till then " + PeopleWords.First(ctx, h.Name) + " sows the best crop in season"));
             Assert.That(other.Action.Opens.Value.Arg, Is.EqualTo("+compost"), "the list keeps the fertiliser chosen");
 
             SheetVm list = OrderSheet.Other(ctx, 85, other.Action.Opens.Value.Arg);
-            Assert.That(list.Title, Is.EqualTo(PeopleWords.Name(ctx, h.Name) + ": other seasons"));
+            Assert.That(list.Title, Is.EqualTo(PeopleWords.First(ctx, h.Name) + ": other seasons"));
             // Soonest season first (Summer, then Winter), quickest first within it; fodder only with cattle.
             Assert.That(list.Lines.Select(l => l.Icon), Is.EqualTo(new[] { "amaranth", "lentils", "rice", "peas", "wheat", "mustard" }));
             Assert.That(list.Lines.Single(l => l.Icon == "wheat").Value, Is.EqualTo("Winter · 6 h"));
@@ -180,7 +180,7 @@ namespace Sim.View.Tests
             string name = PeopleWords.Name(ctx, h.Name);
             CardVm card = HrEventSheet.Card(ctx, e.Id);
             Assert.That(card.Title, Is.EqualTo(name + " (farm hand) asks for a raise"));
-            Assert.That(card.Text, Does.StartWith(name + " asks for " + ctx.Fmt.Coins(e.Amount) + " a season; you pay " + ctx.Fmt.Coins(h.Wage) + ". Their skill has grown"));
+            Assert.That(card.Text, Does.StartWith(PeopleWords.First(ctx, h.Name) + " asks for " + ctx.Fmt.Coins(e.Amount) + " a season; you pay " + ctx.Fmt.Coins(h.Wage) + ". Their skill has grown"));
             Assert.That(card.Text, Does.EndWith("Saying yes costs " + ctx.Fmt.Coins(HrRules.CostNow(sim, e)) + " now, from your cash."));
             Assert.That(card.Buttons.Select(b => b.Label), Is.EqualTo(new[] { "Pay " + ctx.Fmt.Coins(e.Amount) + " from now", "Not now" }));
             AlertVm alert = Alerts.Build(ctx).Single(x => x.Text == card.Title);
@@ -365,10 +365,10 @@ namespace Sim.View.Tests
             Assert.That(people.Lines.Any(l => l.Value == "Sow something first: they stay till its harvest"), Is.True);
             Ok(sim, new Sow(t, 86, "potato", SeedSource.Certified, "none"));
             Assert.That(FieldSheets.ForTile(ViewKit2.Context(sim), 86).Lines.Any(l => l.Action?.Id?.StartsWith("hire:") == true), Is.False, "not on the field");
-            int free = PeopleRules.FreeNow(sim);
             people = PeopleSheet.Hire(ViewKit2.Context(sim));
             List<LineVm> hires = people.Lines.Where(l => l.Action?.Id?.StartsWith("hire:") == true).ToList();
-            Assert.That(hires.Count, Is.EqualTo(free));
+            Assert.That(hires.Count, Is.EqualTo(1), "one field you tend yourself needs nobody: one row, for the harvest (US-343)");
+            Assert.That(people.Lines[0].Note, Does.StartWith("Your fields already have all the care they can use."));
             Assert.That(hires[0].Label, Is.EqualTo("1 labourer till harvest"));
             Assert.That(sim.Execute(hires[0].Action.Create(t)).Accepted, Is.True);
             Assert.That(PeopleSheet.Hire(ViewKit2.Context(sim)).Lines.Single(l => l.Label == "Working today").Value, Is.EqualTo("1, till the crops are in"));
@@ -412,11 +412,11 @@ namespace Sim.View.Tests
             Assert.That(town.Subtitle, Is.EqualTo("6 people in 2 households"), "the hand alone in his hut counts as a household (§3.13)");
             Assert.That(town.Lines.Single(l => l.Label == "Work in town").Value, Is.EqualTo("1 of 3 adults"), "the hand; Manoj and Usha work outside");
             Household family = sim.State.Citizens.Households.Single(x => x.Members.Count == 5);
-            LineVm row = town.Lines.Single(l => l.Label == "Manoj's family (5)");
-            Assert.That(row.Value, Does.StartWith("Family house 1 · income "));
+            LineVm row = town.Lines.Single(l => l.Label == "The Negi family");
+            Assert.That(row.Value, Does.StartWith("5 people · Family house 1 · income "));
             Assert.That(row.Opens.Value.Kind, Is.EqualTo("Household"));
             List<string> bySize = TownSheet.Build(ctx, TownSheet.BySize).Lines.Where(l => l.Opens.HasValue && l.Opens.Value.Kind == "Household").Select(l => l.Label).ToList();
-            Assert.That(bySize.First(), Is.EqualTo("Manoj's family (5)"), "the biggest first");
+            Assert.That(bySize.First(), Is.EqualTo("The Negi family"), "the biggest first");
             Assert.That(town.Lines.Single(l => l.Buttons != null).Buttons.Single().Label, Is.EqualTo("Build a family house"));
 
             // The household card: the small tree, members, the budget pie, rent, needs.
@@ -433,7 +433,7 @@ namespace Sim.View.Tests
             AssertWords(card);
 
             // The citizen card: close family with links, the departed folded.
-            Citizen manoj = sim.State.Citizens.Citizens.Single(c => c.Living && PeopleWords.Name(ctx, c.Name) == "Manoj");
+            Citizen manoj = sim.State.Citizens.Citizens.Single(c => c.Living && PeopleWords.First(ctx, c.Name) == "Manoj");
             SheetVm me = CitizenSheet.Build(ctx, manoj.Id);
             Assert.That(me.Lines.Single(l => l.Label == "Age").Value, Is.EqualTo("38 · adult"));
             Assert.That(me.Lines.Where(l => l.Opens.HasValue && l.Opens.Value.Kind == "Citizen").Select(l => l.Value),
@@ -452,7 +452,7 @@ namespace Sim.View.Tests
             SheetVm homestead = FieldSheets.ForTile(ctx, acre);
             Assert.That(homestead.Title, Is.EqualTo("Family houses"));
             Assert.That(homestead.Actions.Select(a => a.Label), Does.Not.Contain("Sow"));
-            Assert.That(homestead.Lines.First().Value, Is.EqualTo("Manoj's family"));
+            Assert.That(homestead.Lines.First().Value, Is.EqualTo("The Negi family"));
 
             HudVm hud = HudView.Build(ctx);
             Assert.That(hud.HasTown && hud.Population == 6 && hud.HasHappiness, Is.True);
@@ -466,12 +466,12 @@ namespace Sim.View.Tests
             int raju = sim.Config.Game.People.Names.ToList().FindIndex(d => d.Id == "raju");
             var events = new List<SimEvent>
             {
-                new RentPaid(1, family.Id, 6_000_00), new CitizenRetired(2, 1, 1, raju, 60, true),
+                new RentPaid(1, family.Id, 6_000_00), new CitizenRetired(2, 1, 1, new Sim.Core.People.PersonName(raju), 60, true),
                 new HouseholdLeft(3, family.Id, 5, LeaveReason.LandTaken, manoj.Name),
             };
             List<LineVm> away = TownAway.Rows(ctx, events);
             Assert.That(away.Select(l => l.Label + ": " + l.Value), Is.EqualTo(new[]
-                { "Your people: Raju (60) retired and went home", "Your people: Manoj's family left: the bank took the land" }));
+                { "Your people: Raju (60) retired and went home", "Your people: The Negi family left: the bank took the land" }));
             Assert.That(TownAway.Rent(events, out int payers), Is.EqualTo(6_000_00));
             Assert.That(payers, Is.EqualTo(1), "a money row on the card: \"Rent from 1 family\"");
             Assert.That(card.Lines.Single(l => l.Label == "Budget").Value, Does.EndWith(budget.Pie.First().Percent + "%"), "the pie's food share as the row says");
@@ -484,7 +484,7 @@ namespace Sim.View.Tests
             Simulation sim = Situations.Town();
             ViewContext ctx = ViewKit2.Context(sim);
             CitizensState town = sim.State.Citizens;
-            Citizen Named(string n) => town.Citizens.Single(c => PeopleWords.Name(ctx, c.Name) == n);
+            Citizen Named(string n) => town.Citizens.Single(c => PeopleWords.First(ctx, c.Name) == n);
             Citizen mohan = Named("Mohan"), manoj = Named("Manoj"), asha = Named("Asha"), kamala = Named("Kamala");
             Household family = town.Household(manoj.HouseholdId);
             int village = sim.Config.Game.Population.Villages.ToList().IndexOf("rampur");
@@ -497,10 +497,10 @@ namespace Sim.View.Tests
             };
             Assert.That(TownAway.Rows(ctx, events).Select(l => l.Value), Is.EqualTo(new[]
             {
-                "A baby girl, Asha, was born to Manoj's family",
-                "Manoj married Kamala from Rampur",
-                "Asha married and moved to her husband's village, Rampur",
-                "Mohan (74), Manoj's father, passed away peacefully. His family mourns this season.",
+                "A baby girl, Asha, was born to the Negi family",
+                "Manoj Negi married Kamala from Rampur",
+                "Asha Negi married and moved to her husband's village, Rampur",
+                "Mohan Negi (74), Manoj's father, passed away peacefully. His family mourns this season.",
             }));
 
             // The Town tab tells this season's story from the record.
@@ -509,7 +509,7 @@ namespace Sim.View.Tests
             SheetVm tab = TownSheet.Build(ctx);
             int at = tab.Lines.FindIndex(l => l.IsHeader && l.Label == "This season");
             Assert.That(tab.Lines.Skip(at + 1).Take(2).Select(l => l.Label), Is.EqualTo(new[]
-                { "Mohan (74), Manoj's father, passed away peacefully. His family mourns this season.", "A baby girl, Asha, was born to Manoj's family" }));
+                { "Mohan Negi (74), Manoj's father, passed away peacefully. His family mourns this season.", "A baby girl, Asha, was born to the Negi family" }));
             Assert.That(CitizenSheet.Build(ctx, asha.Id).Lines.Any(l => l.Label == "Born here"), Is.True);
         }
 
@@ -530,7 +530,7 @@ namespace Sim.View.Tests
 
             CardVm card = Cards.FamilyRequest(ctx, ask.HandId);
             Assert.That(card.Title, Is.EqualTo(name + " asks to bring " + her + " family here"));
-            Assert.That(card.Text, Does.StartWith("Family house 2 is free. " + name + "'s family would come from "));
+            Assert.That(card.Text, Does.StartWith("Family house 2 is free. The " + ctx.Strings.Get(sim.Config.Game.People.FamilyNames[me.Name.Family].NameKey) + " family would come from "));
             Assert.That(card.Text, Does.Contain("the wage is 2,1"));
             Assert.That(card.Buttons.Select(b => b.Label), Is.EqualTo(new[] { "Yes, bring them", "Not now" }));
             AlertVm alert = Alerts.Build(ctx).Single(a => a.Text == card.Title);
@@ -539,7 +539,7 @@ namespace Sim.View.Tests
             Ok(sim, alert.Action.Create(sim.State.Clock.SimTime));
             Assert.That(Cards.FamilyRequest(ViewKit2.Context(sim), ask.HandId), Is.Null, "answered: no card");
             List<LineVm> away = TownAway.Rows(ViewKit2.Context(sim), sim.DrainEvents().ToList());
-            Assert.That(away.Single().Value, Is.EqualTo(name + "'s family came to live in Family house 2"));
+            Assert.That(away.Single().Value, Is.EqualTo("The " + ctx.Strings.Get(sim.Config.Game.People.FamilyNames[me.Name.Family].NameKey) + " family came to live in Family house 2"));
             Assert.That(WhyView.Build(ViewKit2.Context(sim), "hand.wage", ask.HandId).Rows.Any(r => r.Label.StartsWith("The family's house becomes part of the pay at the next renewal: 2,1")), Is.True, "before the renewal");
 
             sim.AdvanceTo((sim.State.Clock.SimTime / sim.Clock.SecondsPerSeason + 1) * sim.Clock.SecondsPerSeason);
@@ -556,12 +556,12 @@ namespace Sim.View.Tests
             Simulation sim = Situations.Town();
             ViewContext ctx = ViewKit2.Context(sim);
             CitizensState town = sim.State.Citizens;
-            Citizen manoj = town.Citizens.Single(c => PeopleWords.Name(ctx, c.Name) == "Manoj"), usha = town.Citizen(manoj.Spouse);
+            Citizen manoj = town.Citizens.Single(c => PeopleWords.First(ctx, c.Name) == "Manoj"), usha = town.Citizen(manoj.Spouse);
             usha.Story.Add(new StoryLine(StoryKind.Married, ctx.Now, manoj.Id));
             FamilyTreeVm tree = HouseholdSheet.Build(ctx, manoj.HouseholdId).Lines.First(l => l.Tree != null).Tree;
             Assert.That(tree.Generations[1].Select(p => p.Text), Is.EqualTo(new[] { "Manoj (38)", "Usha (35, from Rampur)" }));
-            Assert.That(CitizenSheet.Build(ctx, manoj.Id).Lines.Single(l => l.Label == "Usha").Value, Is.EqualTo("wife, 35, from Rampur"));
-            Assert.That(CitizenSheet.Build(ctx, manoj.Id).Lines.Single(l => l.Label == "Asha").Value, Is.EqualTo("daughter, 9"), "born here");
+            Assert.That(CitizenSheet.Build(ctx, manoj.Id).Lines.Single(l => l.Label == "Usha Negi").Value, Is.EqualTo("wife, 35, from Rampur"));
+            Assert.That(CitizenSheet.Build(ctx, manoj.Id).Lines.Single(l => l.Label == "Asha Negi").Value, Is.EqualTo("daughter, 9"), "born here");
 
             Citizen hand = town.Citizens.Single(c => c.Living && c.Job == CitizenJob.Hand);
             LineVm home = CitizenSheet.Build(ctx, hand.Id).Lines.Single(l => l.Label == "Their family lives in");
@@ -605,12 +605,12 @@ namespace Sim.View.Tests
             Simulation sim = Situations.Town();
             ViewContext ctx = ViewKit2.Context(sim);
             Citizen hand = sim.State.Citizens.Citizens.Single(c => c.Living && c.Job == CitizenJob.Hand);
-            Citizen manoj = sim.State.Citizens.Citizens.Single(c => c.Living && PeopleWords.Name(ctx, c.Name) == "Manoj");
+            Citizen manoj = sim.State.Citizens.Citizens.Single(c => c.Living && PeopleWords.First(ctx, c.Name) == "Manoj");
             string LivesIn(SheetVm s) => s.Lines.Single(l => l.Label == "Lives in").Value;
 
             Assert.That(LivesIn(CitizenSheet.Build(ctx, hand.Id)), Is.EqualTo("Hut 1 · alone"), "not their own name (owner, 2026-10-25)");
             Assert.That(LivesIn(HandSheet.Build(ctx, hand.HandId)), Is.EqualTo("Hut 1 · alone"));
-            Assert.That(LivesIn(CitizenSheet.Build(ctx, manoj.Id)), Is.EqualTo("Family house 1 · Manoj's family"));
+            Assert.That(LivesIn(CitizenSheet.Build(ctx, manoj.Id)), Is.EqualTo("Family house 1 · the Negi family"));
         }
 
         // Spec 015 AC-11, ADR 0083 §1–3: Offer work as a hand on a townsperson's card (none for a child or an elder); the offer
@@ -620,7 +620,7 @@ namespace Sim.View.Tests
         {
             Simulation sim = Situations.Town();
             ViewContext ctx = ViewKit2.Context(sim);
-            Citizen Named(string n) => sim.State.Citizens.Citizens.Single(c => c.Living && PeopleWords.Name(ctx, c.Name) == n);
+            Citizen Named(string n) => sim.State.Citizens.Citizens.Single(c => c.Living && PeopleWords.First(ctx, c.Name) == n);
             ActionVm Offer(Citizen c) => CitizenSheet.Build(ctx, c.Id).Lines.Single(l => l.Label == "Work").Action;
             Citizen manoj = Named("Manoj"), usha = Named("Usha"), ravi = Named("Ravi"), kamala = Named("Kamala");
 
@@ -663,18 +663,18 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             SheetVm day = PeopleSheet.Build(ctx);
             Assert.That(day.Lines.Any(l => l.IsHeader && l.Label == "3 labourers at work"), Is.True, "your townspeople counted");
-            LineVm manoj = day.Lines.Single(l => l.Label == "Manoj"), usha = day.Lines.Single(l => l.Label == "Usha");
+            LineVm manoj = day.Lines.Single(l => l.Label == "Manoj Negi"), usha = day.Lines.Single(l => l.Label == "Usha Negi");
             Assert.That((manoj.Note, manoj.Action.Opens?.Kind), Is.EqualTo(("Family house 1", "Citizen")));
             Assert.That(usha.Value, Does.StartWith("Till "));
             Assert.That(day.Lines.Single(l => l.Label == "1 from a nearby village").Note, Is.EqualTo("They harvest ripe fields with no hand's order, then go home"));
 
             sim = MapViewTests.Hired(21);
             ctx = ViewKit2.Context(sim);
-            Citizen m = sim.State.Citizens.Citizens.Single(c => c.Living && PeopleWords.Name(ctx, c.Name) == "Manoj");
+            Citizen m = sim.State.Citizens.Citizens.Single(c => c.Living && PeopleWords.First(ctx, c.Name) == "Manoj");
             long morning = ctx.Now / Day * Day + Day + 7 * Hour;
             string expected = m.LabourUntil > morning ? "Home for the night · back at 7:00" : "Home for the night"; // back only if still hired
             SheetVm night = PeopleSheet.Build(ctx);
-            Assert.That(night.Lines.Single(l => l.Label == "Manoj").Note, Is.EqualTo(expected));
+            Assert.That(night.Lines.Single(l => l.Label == "Manoj Negi").Note, Is.EqualTo(expected));
             Assert.That(night.Lines.Single(l => l.Label == "1 from a nearby village").Note, Is.EqualTo(expected));
             string hand = PeopleWords.Name(ViewKit2.Context(sim), sim.State.People.Hands[0].Name);
             Assert.That(night.Lines.Single(l => l.Label == hand).Note, Does.StartWith("Home for the night · back at 7:00 · "));

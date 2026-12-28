@@ -34,7 +34,7 @@ namespace Sim.Core.People
         /// <summary>The hand whose pay the household's family house is part of: its first hand by id; null if none or not in a house.</summary>
         public static Hand HousedBy(Simulation sim, Household x)
         {
-            Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            Building home = sim.State.Land.FindBuilding(x.HomeId);
             if (home == null || !HouseRules.IsHouse(sim, home)) return null;
             Hand first = null;
             foreach (long id in x.Members)
@@ -65,7 +65,7 @@ namespace Sim.Core.People
 
         private static bool Free(Simulation sim, long houseId)
         {
-            Building house = sim.State.Land.Buildings.Find(b => b.Id == houseId);
+            Building house = sim.State.Land.FindBuilding(houseId);
             return house != null && Town.FlatRules.FreeFlat(sim, house, keepOffer: false) >= 0;
         }
 
@@ -81,9 +81,15 @@ namespace Sim.Core.People
             {
                 Hand h = sim.State.People.Hand(s.OfferHandId);
                 bool open = h != null && Alone(sim, h) && Free(sim, s.OfferHouseId);
-                if (open && t < s.OfferAt + sim.Config.Game.Population.FamilyEveryHours * Hour) return;
-                CloseOffer(s);
-                if (open) s.NextFamilyAt = t + Wait(sim, t); // unanswered: strangers may come
+                if (open && t < s.OfferAt + sim.Config.Game.Population.FamilyEveryHours * Hour)
+                {
+                    if (!Town.GrowthRules.On(sim)) return; // from the Town the offer holds only its own home: families go on coming to the others (spec 047 §3.1)
+                }
+                else
+                {
+                    CloseOffer(s);
+                    if (open && s.NextFamilyAt == 0) s.NextFamilyAt = t + Wait(sim, t); // unanswered: strangers may come (from the Town they have been coming all along)
+                }
             }
             Building free = PopulationRules.FreeHouse(sim);
             if (free == null)
@@ -95,7 +101,7 @@ namespace Sim.Core.People
             Town.ZoningRules.HousesFree(sim);
             if (s.NextFamilyAt == 0)
             {
-                Hand alone = free.Builders ? null : HandAlone(sim); // a hand is offered only your own houses
+                Hand alone = free.Builders || s.OfferHandId != 0 ? null : HandAlone(sim); // a hand is offered only your own houses, one offer at a time
                 if (alone != null)
                 {
                     s.OfferHandId = alone.Id;
@@ -103,10 +109,11 @@ namespace Sim.Core.People
                     s.OfferAt = t;
                     sim.Emit(new FamilyRequest(t, alone.Id, free.Id));
                 }
-                else s.NextFamilyAt = t + Wait(sim, t);
+                else if (!Town.GrowthRules.Full(sim)) s.NextFamilyAt = t + Wait(sim, t); // a town as big as it gets draws nobody more (ADR 0342)
                 return;
             }
             if (t < s.NextFamilyAt) return;
+            if (Town.GrowthRules.Full(sim)) { s.NextFamilyAt = 0; return; }
             Arrive(sim, free);
             s.NextFamilyAt = 0;
         }
@@ -134,7 +141,7 @@ namespace Sim.Core.People
             PopulationDefs p = sim.Config.Game.Population;
             int jitter = p.FamilyJitterHours;
             long hours = p.FamilyEveryHours - jitter + (long)Rng.Below(PopulationRules.Roll(sim, RngStream.Migration, 0, WaitKey, t), (ulong)(2 * jitter + 1));
-            long secs = hours * Hour;
+            long secs = Town.GrowthRules.Wait(sim, hours * Hour); // spec 047 §3.1: the bigger the town, the shorter, until it fills up
             Fixed pull = Sim.Core.Town.TownLifeRules.Pull(sim);
             return pull == Fixed.FromInt(100) ? secs : (Fixed.FromInt(secs) * Fixed.FromInt(100) / pull).FloorToLong(); // spec 026 §3.7: a name that draws families shortens the wait
         }
@@ -146,8 +153,8 @@ namespace Sim.Core.People
             return min + (int)Rng.Below(PopulationRules.Roll(sim, RngStream.Migration, id, key, counter), (ulong)(max - min + 1));
         }
 
-        /// <summary>A new citizen with a seeded name, traits, skill and schooling (an adult's drawn as an applicant's; a child has none).</summary>
-        private static Citizen Person(Simulation sim, Household x, bool female, int age, int village)
+        /// <summary>A new citizen with a seeded name (of a family that has one, or a family name of their own), traits, skill and schooling (an adult's drawn as an applicant's; a child has none).</summary>
+        private static Citizen Person(Simulation sim, Household x, bool female, int age, int village, int family = PersonName.NoFamily)
         {
             CitizensState s = sim.State.Citizens;
             PopulationDefs p = sim.Config.Game.Population;
@@ -156,7 +163,7 @@ namespace Sim.Core.People
             bool adult = age >= p.AdultFrom;
             var c = new Citizen
             {
-                Id = id, Name = PopulationRules.Name(sim, RngStream.Migration, id, female), Female = female, BornSeason = CitizenRules.BornFor(sim, age),
+                Id = id, Name = family == PersonName.NoFamily ? NameRules.Draw(sim, NameRules.OfCitizen | (ulong)id, female) : NameRules.Draw(sim, NameRules.OfCitizen | (ulong)id, female, family), Female = female, BornSeason = CitizenRules.BornFor(sim, age),
                 HouseholdId = x.Id, Health = Fixed.One, Village = village,
                 Skill = adult ? Fixed.FromInt(Between(sim, id, SkillKey, ForCitizen, people.Hand.SkillMin, people.Hand.SkillMax)) : CitizenRules.DrawFarming(sim, id), Crafting = CitizenRules.DrawCrafting(sim, id),
                 Education = adult && Rng.Chance(PopulationRules.Roll(sim, RngStream.Migration, id, EducationKey, ForCitizen), p.PrimaryEducationShare) ? 1 : 0,
@@ -183,7 +190,7 @@ namespace Sim.Core.People
             {
                 long next = sim.State.Citizens.NextCitizenId;
                 bool female = Rng.Chance(PopulationRules.Roll(sim, RngStream.Migration, next, GenderKey, ForCitizen), Fixed.FromRatio(1, 2));
-                Citizen child = Person(sim, x, female, Between(sim, next, ChildAgeKey, ForCitizen, 0, oldest), village);
+                Citizen child = Person(sim, x, female, Between(sim, next, ChildAgeKey, ForCitizen, 0, oldest), village, father.Name.Family);
                 child.Father = father.Id;
                 child.Mother = mother.Id;
             }
@@ -193,7 +200,7 @@ namespace Sim.Core.People
         /// A family moves into a free house (§3.10): 2–5 people, a couple, sometimes a widowed elder (his mother), the rest children;
         /// from one home village. They pay rent from the next close.
         /// </summary>
-        private static void Arrive(Simulation sim, Building house)
+        internal static void Arrive(Simulation sim, Building house)
         {
             CitizensState s = sim.State.Citizens;
             PopulationDefs p = sim.Config.Game.Population;
@@ -204,12 +211,12 @@ namespace Sim.Core.People
             int village = Between(sim, key, VillageKey, ForHousehold, 0, p.Villages.Count - 1);
             int age = Between(sim, key, AgeKey, ForHousehold, p.MarriageAgeMin, p.ApplicantAgeMax);
             Citizen husband = Person(sim, x, false, age, village);
-            Citizen wife = Person(sim, x, true, System.Math.Max(p.AdultFrom, age - Between(sim, key, SpouseAgeKey, ForHousehold, 0, 4)), village);
+            Citizen wife = Person(sim, x, true, System.Math.Max(p.AdultFrom, age - Between(sim, key, SpouseAgeKey, ForHousehold, 0, 4)), village, husband.Name.Family);
             Marry(husband, wife);
             int children = size - 2;
             if (children > 0 && Rng.Chance(PopulationRules.Roll(sim, RngStream.Migration, key, ElderKey, ForHousehold), p.FamilyElderChance))
             {
-                Citizen elder = Person(sim, x, true, System.Math.Max(p.ElderFrom, age + 20 + Between(sim, key, ChildrenKey, ForHousehold, 0, 8)), village);
+                Citizen elder = Person(sim, x, true, System.Math.Max(p.ElderFrom, age + 20 + Between(sim, key, ChildrenKey, ForHousehold, 0, 8)), village, husband.Name.Family);
                 husband.Mother = elder.Id;
                 children--;
             }
@@ -248,7 +255,7 @@ namespace Sim.Core.People
             doctor.Education = 2;
             if (size >= 2)
             {
-                Citizen spouse = Person(sim, x, !female, System.Math.Max(p.AdultFrom, age - Between(sim, key, SpouseAgeKey, ForHousehold, 0, 4)), village);
+                Citizen spouse = Person(sim, x, !female, System.Math.Max(p.AdultFrom, age - Between(sim, key, SpouseAgeKey, ForHousehold, 0, 4)), village, doctor.Name.Family);
                 spouse.Education = 2;
                 Marry(doctor, spouse);
                 if (size == 3) Children(sim, x, female ? spouse : doctor, female ? doctor : spouse, 1, village);
@@ -280,12 +287,12 @@ namespace Sim.Core.People
             }
             Citizen me = s.OfHand(handId);
             Household x = s.Household(me.HouseholdId);
-            x.Flat = Town.FlatRules.FreeFlat(sim, sim.State.Land.Buildings.Find(b => b.Id == houseId), keepOffer: false);
+            x.Flat = Town.FlatRules.FreeFlat(sim, sim.State.Land.FindBuilding(houseId), keepOffer: false);
             x.HomeId = houseId;
             h.HutId = 0;
             int age = CitizenRules.Age(sim, me), village = me.Village < 0 ? 0 : me.Village;
             int spouseAge = me.Female ? age + Between(sim, me.Id, SpouseAgeKey, ForAnswer, 0, 4) : System.Math.Max(sim.Config.Game.Population.AdultFrom, age - Between(sim, me.Id, SpouseAgeKey, ForAnswer, 0, 4));
-            Citizen spouse = Person(sim, x, !me.Female, spouseAge, village);
+            Citizen spouse = Person(sim, x, !me.Female, spouseAge, village, me.Name.Family);
             Marry(me, spouse);
             Children(sim, x, me.Female ? spouse : me, me.Female ? me : spouse, Between(sim, me.Id, ChildrenKey, ForAnswer, 0, 2), village);
             HouseholdRules.SetBudget(sim, x); // nothing sent home now: his family is here (§3.13)

@@ -153,10 +153,9 @@ namespace Sim.Core.Town
             long sum = 0;
             foreach (Building b in sim.State.Land.Buildings)
             {
-                long t = HouseTax(sim, b, rate);
                 if (!IsTaxed(sim, b)) continue;
                 houses += HouseRules.IsHouse(sim, b) ? Bills(b) : 1; // each flat has its own bill, and a shop-house's shop
-                sum += t;
+                sum += HouseTax(sim, b, rate);
             }
             return sum;
         }

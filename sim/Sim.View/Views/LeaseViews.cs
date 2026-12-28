@@ -36,7 +36,7 @@ namespace Sim.View.Views
         public static string Parts(ViewContext ctx, Household x)
         {
             Simulation sim = ctx.Sim;
-            Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            Building home = sim.State.Land.FindBuilding(x.HomeId);
             Fixed place = LeaseRules.Place(sim, home.TileId);
             var d = sim.Config.Game.Population;
             string where = place == d.RentDistrict ? "lease.placeDistrict" : place == d.RentLane ? "lease.placeLane" : "lease.placeInner";
@@ -106,7 +106,7 @@ namespace Sim.View.Views
             LeaseOptions o = LeaseRules.Options(sim, x);
             if (!o.CardDue) return null;
             var s = ctx.Strings;
-            var c = new CardVm { Title = s.Get(total > 1 ? "lease.titleOf" : "lease.title", "family", TownWords.Household(ctx, x), "n", ctx.Fmt.Integer(index + 1), "of", ctx.Fmt.Integer(total)), Text = Body(ctx, x, o) };
+            var c = new CardVm { Title = s.Get(total > 1 ? "lease.titleOf" : "lease.title", "family", TownWords.HouseholdMid(ctx, x), "n", ctx.Fmt.Integer(index + 1), "of", ctx.Fmt.Integer(total)), Text = Body(ctx, x, o) };
             c.Wide = true;
             foreach (CardButton b in Buttons(ctx, o)) c.Choices.Add(new CardChoice(b.Id, null, b.Label, b.Detail, s.Get("action.choose"), b.Kind)); // a row each: one line of buttons below (ADR 0233)
             if (total - index > 1) c.Buttons.Add(new CardButton(LeaseIds.Rest, s.Get("lease.restDefault", "n", ctx.Fmt.Integer(total - index)), ActionKind.Secondary, null));
@@ -119,7 +119,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            Building home = sim.State.Land.FindBuilding(x.HomeId);
             if (home == null || !HouseRules.IsHouse(sim, home) || !Sim.Core.Town.UpgradeRules.On(sim)) return;
             bool making = Sim.Core.Town.UpgradeRules.Underway(sim, home.Id) != null;
             if (!home.Pucca && !making) return;

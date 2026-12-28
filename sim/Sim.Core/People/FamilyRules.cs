@@ -140,7 +140,7 @@ namespace Sim.Core.People
             long id = s.NextCitizenId++;
             var wife = new Citizen
             {
-                Id = id, Name = PopulationRules.Name(sim, RngStream.Births, id, true), GivenName = bride, Female = true, Ageless = true,
+                Id = id, Name = NameRules.Draw(sim, NameRules.OfCitizen | (ulong)id, true, PersonName.Founders), GivenName = bride, Female = true, Ageless = true,
                 BornSeason = CitizenRules.BornFor(sim, Defs(sim).WifeAge), Health = Fixed.One, Spouse = 0, Village = village,
                 Skill = CitizenRules.DrawFarming(sim, id), Crafting = CitizenRules.DrawCrafting(sim, id),
                 // Her schooling as a son's bride's (spec 014's share, ADR 0220): her own draw, so no other roll moves.
@@ -238,7 +238,7 @@ namespace Sim.Core.People
             bool female = Rng.Chance(PopulationRules.Roll(sim, RngStream.Births, id, PopulationRules.GenderKey, 0), Fixed.FromRatio(1, 2));
             var child = new Citizen
             {
-                Id = id, Name = PopulationRules.Name(sim, RngStream.Births, id, female), Female = female, BornSeason = season, HouseholdId = s.Family.Id,
+                Id = id, Name = NameRules.Draw(sim, NameRules.OfCitizen | (ulong)id, female, PersonName.Founders), Female = female, BornSeason = season, HouseholdId = s.Family.Id,
                 Health = Fixed.One, Father = fatherId, Mother = mother.Id, Village = -1, Crafting = CitizenRules.DrawCrafting(sim, id),
                 Skill = CitizenRules.DrawFarming(sim, id),
             };

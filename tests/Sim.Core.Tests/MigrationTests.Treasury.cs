@@ -26,7 +26,7 @@ namespace Sim.Core.Tests
             Assert.That(r.Error, Is.EqualTo(SaveError.None), r.Detail);
             Assert.That(r.State.Treasury, Is.Not.Null, "the content has a treasury");
             Assert.That(r.State.Treasury.Opened, Is.False, "but nothing opened it in a schema-18 town");
-            Assert.That(r.State.ComputeHash(), Is.EqualTo(sim.State.ComputeHash()), "an unopened treasury adds nothing to the hash");
+            Assert.That(HashButNames(r.State), Is.EqualTo(HashButNames(sim.State)), "an unopened treasury adds nothing to the hash");
 
             Simulation loaded = Simulation.FromState(sim.Config, r.State);
             Ok(loaded, new DebugNextEra());

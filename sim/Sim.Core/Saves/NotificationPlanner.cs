@@ -90,8 +90,11 @@ namespace Sim.Core.Saves
         public long WallUtc { get; }
         public NotifyKind Kind { get; }
 
-        /// <summary>The crop, garden crop, fruit or good it is about, or null.</summary>
+        /// <summary>The crop, garden crop, fruit or good it is about, a person's names as text keys ("name.ramesh|surname.patil"), or null.</summary>
         public string CropId { get; }
+
+        /// <summary>Before a person's names: they lived alone, so it is about them and not a family.</summary>
+        public const string Alone = "alone:";
 
         public AbsenceItem(long wallUtc, NotifyKind kind, string cropId)
         {
@@ -193,14 +196,14 @@ namespace Sim.Core.Saves
                     case CalfBorn b: items.Add(new AbsenceItem(at, NotifyKind.CalfBorn, Livestock.LivestockRules.Find(sim, b.AnimalId)?.Name)); break;
                     case Events.FamilyHouseBuilt _: items.Add(new AbsenceItem(at, NotifyKind.HouseBuilt, null)); break;
                     case Events.SchoolOpened _: items.Add(new AbsenceItem(at, NotifyKind.SchoolOpened, null)); break;
-                    case Events.RentMissed m: items.Add(new AbsenceItem(at, NotifyKind.RentMissed, NameKey(sim, sim.State.Citizens.Household(m.HouseholdId)?.Members[0] ?? 0))); break;
-                    case Events.HouseholdLeft l: items.Add(new AbsenceItem(at, NotifyKind.HouseholdLeft, sim.Config.Game.People.Names[l.Name].NameKey)); break;
-                    case Events.CitizenRetired r: items.Add(new AbsenceItem(at, NotifyKind.HandRetired, sim.Config.Game.People.Names[r.Name].NameKey)); break;
-                    case Events.FamilyMovedIn f: items.Add(new AbsenceItem(at, NotifyKind.FamilyMovedIn, sim.Config.Game.People.Names[f.Name].NameKey)); break;
+                    case Events.RentMissed m: items.Add(new AbsenceItem(at, NotifyKind.RentMissed, Person(sim, sim.State.Citizens.Household(m.HouseholdId)?.Members[0] ?? 0))); break;
+                    case Events.HouseholdLeft l: items.Add(new AbsenceItem(at, NotifyKind.HouseholdLeft, (l.People == 1 ? AbsenceItem.Alone : "") + Person(sim, l.Name))); break;
+                    case Events.CitizenRetired r: items.Add(new AbsenceItem(at, NotifyKind.HandRetired, Person(sim, r.Name))); break;
+                    case Events.FamilyMovedIn f: items.Add(new AbsenceItem(at, NotifyKind.FamilyMovedIn, Person(sim, f.Name))); break;
                     case HrEventRaised h:
                         IStaff w = WorkRules.Find(sim, h.Place, h.WorkerId);
-                        int name = w is Hand hand ? hand.Name : w is Worker k ? k.Name : -1;
-                        items.Add(new AbsenceItem(at, NotifyKind.HrEvent, name < 0 ? null : sim.Config.Game.People.Names[name].NameKey));
+                        PersonName name = w is Hand hand ? hand.Name : w is Worker k ? k.Name : new PersonName(-1);
+                        items.Add(new AbsenceItem(at, NotifyKind.HrEvent, name.First < 0 ? null : Person(sim, name)));
                         break;
                     case OrderExecuted o:
                         if (o.Action == OrderAction.Harvested || o.Action == OrderAction.Picked) items.Add(new AbsenceItem(at, NotifyKind.HandsWork, o.GoodId));
@@ -212,10 +215,17 @@ namespace Sim.Core.Saves
 
         private static string Topic(int topic) { return topic.ToString(System.Globalization.CultureInfo.InvariantCulture); }
 
-        private static string NameKey(Simulation sim, long citizenId)
+        /// <summary>A person for a note's text: the first name's text key, then "|" and the family name's when they have one (the founder's people are never the subject of a note).</summary>
+        private static string Person(Simulation sim, PersonName n)
+        {
+            PeopleDefs p = sim.Config.Game.People;
+            return p.Names[n.First].NameKey + (n.Family >= 0 ? "|" + p.FamilyNames[n.Family].NameKey : "");
+        }
+
+        private static string Person(Simulation sim, long citizenId)
         {
             People.Citizen c = sim.State.Citizens?.Citizen(citizenId);
-            return c == null ? null : sim.Config.Game.People.Names[c.Name].NameKey;
+            return c == null ? null : Person(sim, c.Name);
         }
 
         /// <summary>True when a standing order harvests or picks the target later in the same absence: then it isn't "ready" for the player.</summary>

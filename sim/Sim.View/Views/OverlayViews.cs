@@ -239,7 +239,7 @@ namespace Sim.View.Views
                     var count = new int[n];
                     foreach (Household x in sim.State.Citizens.Households)
                     {
-                        Building home = land.Buildings.Find(b => b.Id == x.HomeId);
+                        Building home = land.FindBuilding(x.HomeId);
                         if (home == null || home.TileId < 0) continue;
                         sum[home.TileId] += x.Happiness;
                         count[home.TileId]++;
@@ -315,7 +315,7 @@ namespace Sim.View.Views
             var list = new List<Household>();
             foreach (Household x in sim.State.Citizens.Households)
             {
-                Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+                Building home = sim.State.Land.FindBuilding(x.HomeId);
                 if (home != null && home.TileId == tile) list.Add(x);
             }
             return list;
@@ -384,7 +384,7 @@ namespace Sim.View.Views
                     List<Household> hh = HouseholdsOn(sim, tile);
                     if (hh.Count == 0) break;
                     card.Value = ctx.Fmt.Integer(Mean(hh).RoundToLong());
-                    card.Line = hh.Count == 1 ? s.Get("overlay.happiness.lineOne", "name", TownWords.Household(ctx, hh[0])) : s.Get("overlay.happiness.lineMany", "n", ctx.Fmt.Integer(hh.Count));
+                    card.Line = hh.Count == 1 ? s.Get("overlay.happiness.lineOne", "name", TownWords.HouseholdMid(ctx, hh[0])) : s.Get("overlay.happiness.lineMany", "n", ctx.Fmt.Integer(hh.Count));
                     card.WhyKey = HappinessWhyKey; card.WhyId = tile;
                     break;
             }
@@ -502,7 +502,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             List<Household> hh = HouseholdsOn(ctx.Sim, (int)id);
             var vm = new WhyVm { Title = s.Get("why.acreHappiness.title"), Value = hh.Count == 0 ? s.Get("why.acreHappiness.none") : ctx.Fmt.Integer(Mean(hh).RoundToLong()) };
-            foreach (Household x in hh) vm.Rows.Add(new WhyRowVm(TownWords.Household(ctx, x), ctx.Fmt.Integer(x.Happiness.RoundToLong())));
+            foreach (Household x in hh) vm.Rows.Add(new WhyRowVm(TownWords.Household(ctx, x, hh), ctx.Fmt.Integer(x.Happiness.RoundToLong())));
             vm.Rows.Add(new WhyRowVm(s.Get("why.acreHappiness.how"), null));
             vm.Footnote = s.Get("why.acreHappiness.lesson");
             return vm;

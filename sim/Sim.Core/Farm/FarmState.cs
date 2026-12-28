@@ -480,6 +480,10 @@ namespace Sim.Core.Farm
         public bool RenameUsed { get; internal set; }
         public bool TownRenameUsed { get; internal set; }
 
+        /// <summary>His family name (spec 048 §3.7, schema 42), or null: his household carries it. Whether he has been asked for one (the first card, or an older town's own).</summary>
+        public string FamilyName { get; internal set; }
+        public bool FamilyNameAsked { get; internal set; }
+
         /// <summary>The save schema the names arrived in (spec 034).</summary>
         public const int NamesSchema = 26;
 
@@ -549,6 +553,11 @@ namespace Sim.Core.Farm
                 h.WriteLong(LastBirthSeason);
                 h.WriteLong(MatchAgainSeason);
             }
+            if (h.Hashing ? FamilyName != null || FamilyNameAsked : !(h is SaveWriter s42 && s42.Schema < People.PersonName.Schema)) // schema 42 (spec 048); hashed once asked
+            {
+                h.WriteString(FamilyName ?? "");
+                h.WriteBool(FamilyNameAsked);
+            }
         }
 
         internal static FounderState ReadFrom(SaveReader r)
@@ -581,6 +590,12 @@ namespace Sim.Core.Farm
                 s.WantChild = r.ReadBool();
                 s.LastBirthSeason = r.ReadLong();
                 s.MatchAgainSeason = r.ReadLong();
+            }
+            if (r.Schema >= People.PersonName.Schema)
+            {
+                string family = r.ReadString();
+                s.FamilyName = family.Length == 0 ? null : family;
+                s.FamilyNameAsked = r.ReadBool();
             }
             return s;
         }

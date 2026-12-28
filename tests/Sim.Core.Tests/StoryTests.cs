@@ -170,7 +170,7 @@ namespace Sim.Core.Tests
             Close(sim);
             Assert.That(Lines(sim).Count, Is.EqualTo(3), "nothing more while they live");
             long id = c.Id;
-            c.Gone = CitizenGone.Died;
+            sim.State.Citizens.Depart(c, CitizenGone.Died);
             c.GoneAt = sim.State.Clock.SimTime;
             Close(sim);
             StoryArcState arc = Arc(sim, c, StoryArc.LongLife);

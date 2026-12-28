@@ -50,6 +50,8 @@ namespace Sim.Core.Maths
 
         /// <summary>A hand or worker giving notice to start a stall (spec 029 §3.6): key = the citizen, counter = the season that opens.</summary>
         Stories = 24,
+        /// <summary>People's names (spec 048 §3.2): key = whose (<c>NameRules</c>), counter = what is drawn (the group, a tie between family names, one between first names, man or woman).</summary>
+        Names = 30,
         /// <summary>A let shop's tenant and trade (spec 037 §3.5).</summary>
         ShopTenants = 29,
 

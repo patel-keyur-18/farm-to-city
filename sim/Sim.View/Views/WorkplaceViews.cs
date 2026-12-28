@@ -117,7 +117,7 @@ namespace Sim.View.Views
                     { Icon = "person_hand_m", Stars = PeopleWords.Stars(ctx, (int)sv.Skill.RoundToLong(), (int)sv.Skill.RoundToLong()),
                       Note = s.Get("workplace.covers", "n", ctx.Fmt.Integer(WorkplaceRules.CoveredCount(sim)), "of", ctx.Fmt.Integer(n), "wage", ctx.Fmt.Coins(sv.Wage)) };
                 var go = ActionVm.Checked(ctx, "letGoSupervisor", s.Get("action.letGo"), s.Get("workplace.letGoDetail"), ActionKind.Danger, at => new DismissSupervisor(at));
-                go.Confirm = new ConfirmVm(s.Get("workplace.letGoQ", "name", Name(ctx, sv)), s.Get("action.letGo"), s.Get("hand.keep"), at => new Command[] { new DismissSupervisor(at) }, noSends: false) { YesIsDanger = true };
+                go.Confirm = new ConfirmVm(s.Get("workplace.letGoQ", "name", PeopleWords.First(ctx, sv.Name)), s.Get("action.letGo"), s.Get("hand.keep"), at => new Command[] { new DismissSupervisor(at) }, noSends: false) { YesIsDanger = true };
                 row.Action = go;
                 vm.Lines.Add(row);
                 vm.Lines.Add(new LineVm(s.Get("workplace.spared"), s.Get("workplace.sparedValue", "a", ctx.Fmt.Integer(sv.Spared), "c", ctx.Fmt.Integer(sv.Settled), "k", ctx.Fmt.Integer(sv.Kept)), "supervisorPays", sv.Skill.RoundToLong() / 20 + 1)

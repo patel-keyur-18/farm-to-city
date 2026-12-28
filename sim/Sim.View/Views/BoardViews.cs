@@ -249,14 +249,14 @@ namespace Sim.View.Views
                 vm.Lines.Add(line);
                 if (!a.SecondTraitKnown)
                 {
-                    var talk = new LineVm(s.Get("people.talkTo", "name", PeopleWords.Name(ctx, a.Name)), s.Get("people.talkWhy"));
+                    var talk = new LineVm(s.Get("people.talkTo", "name", PeopleWords.First(ctx, a.Name)), s.Get("people.talkWhy"));
                     talk.Action = ActionVm.Checked(ctx, "interview:" + a.Id, s.Get("action.interview"), null, ActionKind.Secondary, t => new Interview(t, ap.Id));
                     vm.Lines.Add(talk);
                 }
                 if (a.SkillKnown) continue;
                 if (a.ReferenceAt == 0)
                 {
-                    var check = new LineVm(s.Get("board.reference", "name", PeopleWords.Name(ctx, a.Name)), s.Get("board.referenceWhy"), "jobReference", a.Id);
+                    var check = new LineVm(s.Get("board.reference", "name", PeopleWords.First(ctx, a.Name)), s.Get("board.referenceWhy"), "jobReference", a.Id);
                     check.Action = ActionVm.Checked(ctx, "reference:" + a.Id, s.Get("board.ask"),
                         ctx.Fmt.Coins(MarketRules.Indexed(sim, sim.Config.Game.People.Hiring.ReferenceCost)), ActionKind.Secondary, t => new CheckReference(t, ap.Id));
                     vm.Lines.Add(check);
@@ -305,7 +305,7 @@ namespace Sim.View.Views
             string house = Housing(ctx, a);
             var vm = new SheetVm
             {
-                Icon = PeopleWords.Female(ctx, a.Name) ? "person_hand_f" : "person_hand_m", Title = s.Get("board.offerTitle", "name", PeopleWords.Name(ctx, a.Name)),
+                Icon = PeopleWords.Female(ctx, a.Name) ? "person_hand_f" : "person_hand_m", Title = s.Get("board.offerTitle", "name", PeopleWords.First(ctx, a.Name)),
                 Subtitle = s.Get("board.offerSubtitle", "role", Role(ctx, a.Place).ToLowerInvariant()),
             };
             if (a.Countered)
@@ -352,7 +352,7 @@ namespace Sim.View.Views
             Household x = sim.State.Citizens.Household(sim.State.Citizens.Citizen(a.CitizenId).HouseholdId);
             if (x == null || !HouseholdRules.InFamilyHouse(sim, x)) return null;
             Hand other = MigrationRules.HousedBy(sim, x);
-            return other == null ? "" : ctx.Strings.Get("board.houseInOthersPay", "name", PeopleWords.Name(ctx, other.Name));
+            return other == null ? "" : ctx.Strings.Get("board.houseInOthersPay", "name", PeopleWords.First(ctx, other.Name));
         }
 
         /// <summary>"From next season: 24,000 cash + the house (6,000)".</summary>

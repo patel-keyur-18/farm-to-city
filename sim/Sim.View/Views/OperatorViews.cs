@@ -180,7 +180,7 @@ namespace Sim.View.Views
             long handId = pick.StartsWith("hand:", System.StringComparison.Ordinal) ? long.Parse(pick.Substring(5), System.Globalization.CultureInfo.InvariantCulture) : 0;
             OperatorKind who = handId != 0 ? OperatorKind.Hand : OperatorKind.Founder;
             long place = OperatorRules.Place(kind);
-            string back = pick == "keep" ? s.Get("operator.keep", "name", PeopleWords.Name(ctx, OperatorRules.HiredFor(sim, kind).Name)) : s.Get("operator.notNow");
+            string back = pick == "keep" ? s.Get("operator.keep", "name", PeopleWords.First(ctx, OperatorRules.HiredFor(sim, kind).Name)) : s.Get("operator.notNow");
             vm.Actions.Add(ActionVm.Open("operator:back", back, new SheetRequest("Back", 0)));
 
             System.Func<long, Command> make, then = null;
@@ -210,15 +210,15 @@ namespace Sim.View.Views
                 {
                     Worker leaving = OperatorRules.HiredFor(sim, kind);
                     long severance = OperatorRules.Severance(sim, leaving);
-                    if (severance > 0) vm.Subtitle += " · " + s.Get("operator.severance", "name", PeopleWords.Name(ctx, leaving.Name), "cost", ctx.Fmt.Coins(severance));
+                    if (severance > 0) vm.Subtitle += " · " + s.Get("operator.severance", "name", PeopleWords.First(ctx, leaving.Name), "cost", ctx.Fmt.Coins(severance));
                 }
                 if (pick == "hire") make = at => new PostJob(at, place, false);
                 else if (pick == "nobody") make = at => new ClearMachineOperator(at, mid);
                 else make = at => new SetMachineOperator(at, mid, who, handId);
                 label = pick == "hire" ? s.Get("operator.post." + id) : pick == "nobody" ? s.Get("operator.takeOff") : pick == "founder" ? s.Get("operator.drive")
-                    : s.Get("operator.give", "name", PeopleWords.Name(ctx, sim.State.People.Hand(handId).Name));
+                    : s.Get("operator.give", "name", PeopleWords.First(ctx, sim.State.People.Hand(handId).Name));
                 if (OperatorRules.Of(sim, m) == OperatorKind.Hired && pick != "hire")
-                    label = s.Get("operator.letGo", "name", PeopleWords.Name(ctx, OperatorRules.HiredFor(sim, kind).Name));
+                    label = s.Get("operator.letGo", "name", PeopleWords.First(ctx, OperatorRules.HiredFor(sim, kind).Name));
             }
             else
             {

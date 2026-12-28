@@ -137,7 +137,7 @@ namespace Sim.Core.People
         /// <summary>The market rent of the house a household lives in, or 0 when it isn't in a family house.</summary>
         public static long MarketRentFor(Simulation sim, Household x)
         {
-            Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            Building home = sim.State.Land.FindBuilding(x.HomeId);
             return home == null || !HouseRules.IsHouse(sim, home) ? 0 : Town.FlatRules.HomeRent(sim, home, x.Flat);
         }
 

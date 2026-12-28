@@ -171,7 +171,7 @@ Examples: "keep wheat on the north field with certified seed and compost; offer 
 | `JobPostDef` | `cost`, `days`, `rateFactor` | money, int, Fixed | 200, 4, 0.5 | > 0, 1–14, 0.1–1 |
 | | `aboveMarketFactor`, `aboveMarketSkillBonus`, `aboveMarketAccept` | Fixed, int, Fixed | 1.10, 10, 0.95 | 1–2, 0–50, 0–1 |
 | `TraitDef` (list) | `id`, `nameKey`, `hoursFactor`, `keepsWage`, `skillGainFactor`, `renewalWageFactor`, `careless` | | hardworking 1.10; lazy 0.85; loyal keepsWage; ambitious 1.5 and 1.10; careless; steady | factors 0.5–2 |
-| `NameDef` (list) | `id`, `nameKey` | | 40 Indian given names in the string table | unique |
+| `NameDef` (list) | `id`, `nameKey` | | 600 first names since spec 048 (40 before), with 150 family names | unique |
 
 `content/buildings.json` gains `hand_hut`: `value` 15,000, `usefulLifeSeasons` 60, `buildHours` 24, `housesHands` 1, `yardTreeSlots` 0, `storeCapacityKg` 0, `restRecovery` 0, `gardenBeds` 0. Existing buildings get `buildHours` 0 and `housesHands` 0. `content/land.json` gains `hutPlacesPerAcre` (1) (ADR 0039; `yardBuildings` dropped).
 

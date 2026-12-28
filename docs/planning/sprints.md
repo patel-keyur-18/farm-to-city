@@ -53,8 +53,8 @@
 | S50 | 24 Feb – 2 Mar 2027 | 4A | The 4A exploit checks and balance (US-331); the Town playtest town and the Release build (US-332); the Coulds (cut, ADR 0308): tractor hire and own cold store (US-333), sharecropping and breed improvement (US-334), pensions and strikes (US-335). | 8 | — | Yes: Release (the playtest) |
 | S51 | from 2026-12-25 | 4A | Every Phase 4 checklist row in the Editor, fixes, then the Development and Release builds (ADR 0314). The 4-week Town playtest (US-336, US-337) runs beside 4B with no sprint number. | — | — | Yes: Development, then Release |
 | S52 | from 2026-12-27 | 4B | Every picture compressed on the phone (US-340); Phase 4B's plan check (ADR 0341). | 3 | 047, 048 | Yes: Development, then Release |
-| S53 | after S52 | 4B | 5,000 people at speed (US-343); families and materials grow with the town (US-344); names (US-347). | 15 | 049 | No |
-| S54 | after S53 | 4B | Two more floors on the flats (US-345); public buildings enlarged (US-346); the solar park (US-350). | 21 | 050, 051 | Yes |
+| S53 | after S52 | 4B | Every person real, at speed (US-343); families and materials grow with the town (US-344); names (US-347). | 15 | 049 | No |
+| S54 | after S53 | 4B | Two more floors on the flats (US-345); public buildings enlarged (US-346); the solar park (US-350); electricity after 20:00 (US-362). | 24 | 050, 051 | Yes |
 | S55 | after S54 | 4B | The college (US-348); the hospital (US-349); your children at college (US-351, Should); the City unlock (US-338). | 21 | 052 | No |
 | S56 | after S55 | 4B | Cotton (US-352); the textile mill (US-353); the mall (US-354). | 19 | 053 | Yes |
 | S57 | after S56 | 4B | The IT firm (US-355); the export house (US-356); season contracts (US-168); traffic (US-328, Should). | 20 | — | No |
@@ -1786,7 +1786,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 ## Sprint 52 · Phase 4 · Town & City (4B: picture compression, then the plan)
 
-- **Status:** In progress (started 2026-12-27)
+- **Status:** Done (2026-12-27, PR #73)
 - **Branch:** `sprint/52-picture-compression-and-4b-plan`, from `main`
 - **Goal:** Every picture really compressed on the phone, read on the phone; then Phase 4B planned from that reading.
 - **Points:** 3 (US-340); the plan check has none
@@ -1805,3 +1805,28 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 3. Phase 4B's plan check with the owner, gaps one per message (ADR 0341, approved 2026-12-27)
 - [x] 4. Specs 047 and 048 written, their open rules closed with the owner one per message, approved (2026-12-27)
 - [x] 5. The independent review of the sprint (no blocker, 10 important, the rest minor), its findings fixed, the pull request
+
+## Sprint 53 · Phase 4 · Town & City (4B: real people at speed, growth, names)
+
+- **Status:** In progress (started 2026-12-27)
+- **Branch:** `sprint/53-real-people-growth-names`, from `main` after PR #73 (`aed75fce`)
+- **Goal:** A City of about 2,500 real people runs at speed (ADR 0342; tested at 5,000), a Town keeps growing by itself, and everyone has a name of their own.
+- **Points:** 15
+- **Specs:** 047 and 048 (approved). **For the owner to review this sprint:** 049 The City's gate (the college, the hospital, the solar park, your children at college, the City unlock)
+- **Device build:** No (Sprint 54)
+- **Save schema:** 42 (US-344 and US-347 together, with one fixture)
+- **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-343 | Every person real, at speed | [F17.1](features/F17.1-cohort-simulation.md) | 5 | Must | Done (approved 2026-12-27, ADR 0343) |
+| US-344 | Families and building materials grow with the town | [F11.3](features/F11.3-population-flows-and-family-trees.md) | 5 | Must | Done (approved) |
+| US-347 | Names: more first names, and family names | [F11.1](features/F11.1-citizens-and-life-clock.md) | 5 | Must | Done (approved) |
+
+**Order of work**
+
+- [x] 1. US-343 first: the riskiest. A miss of 2 seconds comes to the owner before US-344 (0.2 s at 5,000 people)
+- [x] 2. US-344, with Preview 73's Town page row approved before its UI (ADR 0344; 1,500 people on median day 404)
+- [x] 3. US-347, with Preview 74 approved before its UI (ADR 0345)
+- [x] 4. Spec 049 written, its open rules closed one per message, approved (2026-12-28)
+- [ ] 5. `balance.yml` at 200 seeds on the branch (US-344 changes rules), the independent review, the pull request

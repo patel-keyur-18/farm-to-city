@@ -211,7 +211,7 @@ namespace Sim.Core.Tests
             her.Female = true;
             him.Spouse = her.Id;
             her.Spouse = him.Id;
-            him.Gone = CitizenGone.Died;
+            b.State.Citizens.Depart(him, CitizenGone.Died);
             x.Members.Remove(him.Id);
             CitizenRules.Leave(b, x);
             Assert.That(b.State.Citizens.Citizens, Does.Contain(him).And.Contain(her), "kept until the close");

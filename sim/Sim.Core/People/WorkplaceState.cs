@@ -10,7 +10,7 @@ namespace Sim.Core.People
     /// </summary>
     public sealed class Supervisor
     {
-        public int Name { get; internal set; }
+        public PersonName Name { get; internal set; }
         public Fixed Skill { get; internal set; }
         public long Wage { get; internal set; }
         public long HiredAt { get; internal set; }
@@ -24,7 +24,7 @@ namespace Sim.Core.People
 
         internal void WriteTo(IStateWriter h)
         {
-            h.WriteRef(ContentTable.Name, Name);
+            Name.WriteTo(h);
             h.WriteFixed(Skill);
             h.WriteLong(Wage);
             h.WriteLong(HiredAt);
@@ -35,7 +35,7 @@ namespace Sim.Core.People
 
         internal static Supervisor ReadFrom(SaveReader r)
         {
-            return new Supervisor { Name = r.ReadRef(ContentTable.Name), Skill = r.ReadFixed(), Wage = r.ReadLong(), HiredAt = r.ReadLong(), Spared = r.ReadInt(), Settled = r.ReadInt(), Kept = r.ReadInt() };
+            return new Supervisor { Name = PersonName.ReadFrom(r), Skill = r.ReadFixed(), Wage = r.ReadLong(), HiredAt = r.ReadLong(), Spared = r.ReadInt(), Settled = r.ReadInt(), Kept = r.ReadInt() };
         }
     }
 

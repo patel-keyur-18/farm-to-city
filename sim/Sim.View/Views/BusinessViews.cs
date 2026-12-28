@@ -252,7 +252,7 @@ namespace Sim.View.Views
             BusinessTypeDef t = BusinessRules.Defs(sim).Types[type];
             if (t.IsClinic) self = false; // only a doctor runs a clinic
             long borrow = BusinessWords.LoanFor(sim, t, loan);
-            int tile = house > 0 ? sim.State.Land.Buildings.Find(x => x.Id == house).TileId : -1; // your shop-house: a third of the building, its own acre (spec 037 §3.5)
+            int tile = house > 0 ? sim.State.Land.FindBuilding(house).TileId : -1; // your shop-house: a third of the building, its own acre (spec 037 §3.5)
             BusinessRules.Projection p = t.IsDairyFarm ? DairyFarmRules.Projected(sim, t, self, borrow, size, animal)
                 : BusinessRules.Projected(sim, t, self, BusinessRules.DefaultOwnPerDay(sim, t, tile), t.Fee, borrow, null, house > 0 ? ShopRules.ShopHousePitch : -1, tile, size);
             long id = BusinessWords.PlanId(type, self, loan, size, animal, house);
@@ -606,7 +606,7 @@ namespace Sim.View.Views
             long severance = w.SeasonsWorked > 0 ? Sim.Core.Finance.Money.MulRate(w.Wage, sim.Config.Game.People.Hand.SeveranceShare) : 0;
             line.Action = ActionVm.Checked(ctx, "letGo", s.Get("action.letGo"),
                 severance > 0 ? s.Get("business.letGoSeverance", "amount", ctx.Fmt.Coins(severance)) : s.Get("business.letGoDetail"), ActionKind.Danger, at => new LetWorkerGo(at, id));
-            line.Action.Confirm = new ConfirmVm(s.Get("business.letGoQ", "name", PeopleWords.Name(ctx, w.Name)), s.Get("action.letGo"), s.Get("hand.keep"),
+            line.Action.Confirm = new ConfirmVm(s.Get("business.letGoQ", "name", PeopleWords.First(ctx, w.Name)), s.Get("action.letGo"), s.Get("hand.keep"),
                 at => new Command[] { new LetWorkerGo(at, id) }, noSends: false) { YesIsDanger = true };
             return line;
         }

@@ -22,7 +22,7 @@ namespace Sim.Core.Tests
         }
 
         /// <summary>The live content with the old village (30 households join at the Township's unlock, spec 023 §3.5), as a player has it.</summary>
-        private static SimConfig LiveTownship(System.Func<string, string, string> edit = null)
+        internal static SimConfig LiveTownship(System.Func<string, string, string> edit = null)
         {
             TestContent.WithCohort = true;
             try { return LiveWith(edit); }
@@ -300,7 +300,7 @@ namespace Sim.Core.Tests
             Assert.That(s.Day5.Count(d => !double.IsNaN(d) && d <= 48), Is.GreaterThanOrEqualTo(18), "the cautious saver within 48 days");
         }
 
-        private static string Days(System.Collections.Generic.List<double> days) { return string.Join(" ", days.Select(d => double.IsNaN(d) ? "-" : d.ToString("0.0"))); }
+        internal static string Days(System.Collections.Generic.List<double> days) { return string.Join(" ", days.Select(d => double.IsNaN(d) ? "-" : d.ToString("0.0"))); }
 
         // Spec 018 §9, AC-9 (US-102, ADR 0097): the Village is reachable whatever order a player goes for its three (homes, a mill, the
         // school), with loans or saving, never stuck (every run within 24 seasons). Homes first (then the mill, then the school) is quickest:

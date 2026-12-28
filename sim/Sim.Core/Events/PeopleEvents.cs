@@ -317,13 +317,13 @@ namespace Sim.Core.Events
         public long HandId { get; }
 
         /// <summary>Index into the names: he may already be gone from the town.</summary>
-        public int Name { get; }
+        public PersonName Name { get; }
         public int Age { get; }
 
         /// <summary>He lived alone in his hut and went home to his village (the hut is free).</summary>
         public bool WentHome { get; }
 
-        public CitizenRetired(long simTime, long citizenId, long handId, int name, int age, bool wentHome) : base(simTime)
+        public CitizenRetired(long simTime, long citizenId, long handId, PersonName name, int age, bool wentHome) : base(simTime)
         {
             CitizenId = citizenId;
             HandId = handId;

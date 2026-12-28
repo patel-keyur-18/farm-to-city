@@ -776,7 +776,7 @@ namespace Sim.View.Views
                 if (fx.Def != fireDef) continue; // a breakdown and a flood shut a place too, but nothing burns
                 else if (fx.Kind == Sim.Core.Town.EventEffect.Shut && fx.Code == Sim.Core.Town.EventEffect.ShutBuilding && fx.Until > sim.State.Clock.SimTime)
                 {
-                    Building burning = land.Buildings.Find(q => q.Id == fx.Target);
+                    Building burning = land.FindBuilding(fx.Target);
                     if (burning != null && burning.TileId >= 0) map.Fires.Add(new FireVm { TileId = burning.TileId, BuildingId = burning.Id });
                 }
                 else if (fx.Kind == Sim.Core.Town.EventEffect.Shut && fx.Code == Sim.Core.Town.EventEffect.ShutBusiness && fx.Until > sim.State.Clock.SimTime)
@@ -1103,7 +1103,7 @@ namespace Sim.View.Views
         {
             Sim.Core.People.Worker w = Sim.Core.Business.BusinessRules.HiredWorker(sim, b);
             if (w == null) return;
-            var vm = new PersonVm { Key = "worker:" + w.Id, Kind = PersonKind.Worker, Female = sim.Config.Game.People.Names[w.Name].Female, TileId = b.TileId, HomeTile = b.TileId, Business = b.Id };
+            var vm = new PersonVm { Key = "worker:" + w.Id, Kind = PersonKind.Worker, Female = sim.Config.Game.People.Names[w.Name.First].Female, TileId = b.TileId, HomeTile = b.TileId, Business = b.Id };
             Sim.Core.People.Citizen c = sim.State.Citizens?.Citizen(b.WorkerCitizen);
             Building home = c == null ? null : HomeOfCitizen(sim, c);
             if (c != null) vm.Look = Look(sim, c);
@@ -1182,7 +1182,7 @@ namespace Sim.View.Views
             Sim.Core.People.CitizensState s = sim.State.Citizens;
             Sim.Core.Definitions.FamilyDefs d = Sim.Core.People.FamilyRules.Defs(sim);
             if (s == null || s.Family == null || d == null) return;
-            Building home = sim.State.Land.Buildings.Find(b => b.Id == s.Family.HomeId);
+            Building home = sim.State.Land.FindBuilding(s.Family.HomeId);
             if (home == null) return;
             IndoorsDef indoors = ctx.Ui.Indoors;
             bool fest = Crowd(ctx, map), festDay = Holiday(ctx, map);
@@ -1472,7 +1472,7 @@ namespace Sim.View.Views
         private static Building HomeNow(Simulation sim, Sim.Core.People.Household x)
         {
             long id = x.Away ? x.AwayHomeId : x.HomeId;
-            return sim.State.Land.Buildings.Find(b => b.Id == id);
+            return sim.State.Land.FindBuilding(id);
         }
 
         /// <summary>The village's working day on the map, 7:00 to 19:00 (ADR 0083 §5): people are on the fields, or at home outside it.</summary>
@@ -1582,10 +1582,10 @@ namespace Sim.View.Views
                 // His hut, or the family house his family lives in (spec 014 §3.10).
                 Sim.Core.People.Citizen me = sim.State.Citizens?.OfHand(h.Id);
                 long homeId = h.HutId != 0 || me == null ? h.HutId : sim.State.Citizens.Household(me.HouseholdId)?.HomeId ?? 0;
-                Building hut = sim.State.Land.Buildings.Find(b => b.Id == homeId);
+                Building hut = sim.State.Land.FindBuilding(homeId);
                 var vm = new PersonVm
                 {
-                    Key = "hand:" + h.Id, Kind = PersonKind.Hand, Female = sim.Config.Game.People.Names[h.Name].Female, Working = working,
+                    Key = "hand:" + h.Id, Kind = PersonKind.Hand, Female = sim.Config.Game.People.Names[h.Name.First].Female, Working = working,
                     HomeTile = hut != null ? hut.TileId : frontYard, HomeHut = homeId,
                 };
                 vm.Patrol.AddRange(patrol);
@@ -1614,7 +1614,7 @@ namespace Sim.View.Views
             {
                 if (!n.Hired || Holiday(ctx, map)) continue; // a festival's day: the neighbours hired for the day rest too
                 if (MapIndoors.FrostMorning(d, map.Weather, map.Hour)) break; // they come once the frost lifts
-                var vm = new PersonVm { Key = "labourer:" + n.Id, Kind = PersonKind.Labourer, Female = sim.Config.Game.People.Names[n.Name].Female, HomeTile = frontYard };
+                var vm = new PersonVm { Key = "labourer:" + n.Id, Kind = PersonKind.Labourer, Female = sim.Config.Game.People.Names[n.Name.First].Female, HomeTile = frontYard };
                 if (workersIn) // a storm or the heat: they shelter by the front of your home, beside its door (spec 034 §3.4, owner 2026-12-05)
                 {
                     if (shelter < d.ShelterDrawn) map.People.Add(new PersonVm { Key = vm.Key, Kind = vm.Kind, Female = vm.Female, HomeTile = yard, TileId = yard, Sheltering = true, Spot = shelter });

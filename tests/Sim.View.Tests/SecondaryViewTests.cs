@@ -128,7 +128,7 @@ namespace Sim.View.Tests
         {
             Simulation sim = Situations.Township();
             ViewContext ctx = ViewKit2.Context(sim);
-            var rows = TownAway.Rows(ctx, new Sim.Core.Events.SimEvent[] { new Sim.Core.Events.SecondarySchoolOpened(1), new Sim.Core.Events.PupilFinishedSecondary(2, 5, 0) });
+            var rows = TownAway.Rows(ctx, new Sim.Core.Events.SimEvent[] { new Sim.Core.Events.SecondarySchoolOpened(1), new Sim.Core.Events.PupilFinishedSecondary(2, 5, new Sim.Core.People.PersonName(0)) });
             Assert.That(rows.Select(r => r.Value ?? r.Label), Has.Some.Contain("secondary school opened"));
             Assert.That(rows.Select(r => r.Value ?? r.Label), Has.Some.Contain("finished secondary school"));
         }
@@ -139,7 +139,7 @@ namespace Sim.View.Tests
             Simulation sim = Situations.Secondary();
             Ok(sim, new SkipFirstSession(sim.State.Clock.SimTime));
             Assert.That(Sim.View.Views.CodexWatch.Observe(sim, new Sim.Core.Events.SimEvent[] { new Sim.Core.Events.SecondarySchoolOpened(sim.State.Clock.SimTime) }).Any(x => x.Id == "secondarySchool"), Is.False);
-            var found = Sim.View.Views.CodexWatch.Observe(sim, new Sim.Core.Events.SimEvent[] { new Sim.Core.Events.PupilFinishedSecondary(sim.State.Clock.SimTime, 1, 0) });
+            var found = Sim.View.Views.CodexWatch.Observe(sim, new Sim.Core.Events.SimEvent[] { new Sim.Core.Events.PupilFinishedSecondary(sim.State.Clock.SimTime, 1, new Sim.Core.People.PersonName(0)) });
             var card = found.Single(x => x.Id == "secondarySchool");
             long day = Sim.Core.People.HouseholdRules.OutsideDayPay(sim), lit = day + Sim.Core.Finance.Money.MulRate(day, sim.Config.Game.School.LiteratePremium);
             Assert.That(card.Numbers, Is.EqualTo(new[] { 4L, Sim.Core.Finance.Money.MulRate(lit, sim.Config.Game.Town.Secondary.OutsideBoost) }));

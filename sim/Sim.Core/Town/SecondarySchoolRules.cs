@@ -78,7 +78,7 @@ namespace Sim.Core.Town
         /// <summary>A citizen's home is within the school's reach, a bus road counting as near (one rule with the clinic, spec 023 §3.6).</summary>
         public static bool HomeCovered(Simulation sim, Household x)
         {
-            Land.Building home = x == null ? null : sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            Land.Building home = x == null ? null : sim.State.Land.FindBuilding(x.HomeId);
             return home == null || CoverageRules.Within(sim, home.TileId, Def(sim).Tile, Def(sim).Reach) || Business.BusRules.Near(sim, home.TileId);
         }
 
@@ -87,7 +87,7 @@ namespace Sim.Core.Town
         private static int Distance(Simulation sim, Citizen c)
         {
             Household x = sim.State.Citizens.Household(c.HouseholdId);
-            Land.Building home = x == null ? null : sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+            Land.Building home = x == null ? null : sim.State.Land.FindBuilding(x.HomeId);
             return home == null ? 0 : CoverageRules.Metres(sim, home.TileId, Def(sim).Tile);
         }
 

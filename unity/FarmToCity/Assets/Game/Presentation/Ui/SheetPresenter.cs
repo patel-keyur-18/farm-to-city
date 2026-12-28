@@ -51,6 +51,9 @@ namespace Game.Presentation.Ui
 
         public Action OnBack { get; set; }
 
+        /// <summary>The text of a sheet's search box changed: remembered, so that coming back to the sheet finds it again (Find a family).</summary>
+        public Action<string> OnSearch { get; set; }
+
         public bool IsOpen { get { return _sheet != null && !_closing; } }
 
         /// <summary>A sheet is on screen, still sliding away or not: a pop-up waits for it to be gone.</summary>
@@ -498,8 +501,10 @@ namespace Game.Presentation.Ui
             text.style.marginTop = 10;
             card.Add(text);
 
+            float labels = vm.Fields.Exists(f => f.Id == NamingCard.FamilyField) ? 250 : 190; // "Family name" is the widest (Preview 74)
             var errors = new Label[vm.Fields.Count];
             var inputs = new VisualElement[vm.Fields.Count];
+            var boxes = new TextField[vm.Fields.Count];
             var buttons = new VisualElement { name = "SheetActions", pickingMode = PickingMode.Ignore };
             void Refresh()
             {
@@ -532,7 +537,7 @@ namespace Game.Presentation.Ui
                 row.style.flexDirection = FlexDirection.Row;
                 row.style.alignItems = Align.Center;
                 Label label = UiKit.Heading1(f.Label, 40);
-                label.style.width = 190;
+                label.style.width = labels;
                 row.Add(label);
                 var field = new TextField { name = "nameField:" + f.Id, value = f.Value, maxLength = 24, keyboardType = TouchScreenKeyboardType.Default };
                 field.style.flexGrow = 1;
@@ -549,6 +554,7 @@ namespace Game.Presentation.Ui
                     input.style.color = UiKit.Ink;
                 }
                 inputs[i] = input;
+                boxes[i] = field;
                 field.RegisterValueChangedCallback(e => { f.Value = e.newValue; Refresh(); });
                 row.Add(field);
                 int roll = 0;
@@ -556,14 +562,14 @@ namespace Game.Presentation.Ui
                 {
                     string next = suggest(f.Id, ++roll);
                     f.Value = next;
-                    field.SetValueWithoutNotify(next);
+                    for (int k = 0; k < boxes.Length; k++) boxes[k].SetValueWithoutNotify(vm.Fields[k].Value); // a family name may change with the first name (spec 048 §3.7)
                     Refresh();
                 });
                 dice.name = "nameDie:" + f.Id;
                 row.Add(dice);
                 box.Add(row);
                 Label err = UiKit.Text("", 28, UiKit.Warn, UiKit.BodyBold);
-                err.style.marginLeft = 190;
+                err.style.marginLeft = labels;
                 err.style.marginTop = 4;
                 err.style.whiteSpace = WhiteSpace.Normal;
                 errors[i] = err;
@@ -1433,9 +1439,74 @@ namespace Game.Presentation.Ui
             return row;
         }
 
+        /// <summary>A button as wide as the sheet, and the line under it ("20 of 294 families"; US-343, Preview 75).</summary>
+        private VisualElement WideRow(LineVm line)
+        {
+            var box = new VisualElement { pickingMode = PickingMode.Ignore };
+            box.style.marginTop = 14; box.style.marginBottom = 8;
+            ActionVm a = line.Wide;
+            Button b = UiKit.MakeButton(a.Label, ActionLook.Secondary, () => { if (OnAction != null) OnAction(a); }, a.Detail, a.Enabled);
+            b.name = "wide:" + a.Id;
+            b.style.marginLeft = 0; b.style.marginRight = 16; // as wide as the rows
+            box.Add(b);
+            if (line.Label != null)
+            {
+                Label under = UiKit.Text(line.Label, 32, UiKit.Wood, UiKit.Body);
+                under.style.marginTop = 6;
+                box.Add(under);
+            }
+            return box;
+        }
+
+        /// <summary>The box a sheet is searched with, over its rows (Find a family): the rows change with every letter, and the box keeps its keyboard.</summary>
+        private VisualElement SearchBox(SearchVm search, ScrollView rows)
+        {
+            var row = new VisualElement { pickingMode = PickingMode.Ignore };
+            row.style.flexDirection = FlexDirection.Row;
+            row.style.alignItems = Align.Center;
+            row.style.flexShrink = 0;
+            row.style.marginTop = 10;
+            var field = new TextField { name = "searchField", value = search.Text, maxLength = 24, keyboardType = TouchScreenKeyboardType.Default };
+            field.textEdition.placeholder = search.Hint;
+            field.textEdition.hidePlaceholderOnFocus = false;
+            field.style.flexGrow = 1;
+            field.style.fontSize = 44;
+            field.style.marginLeft = 0; field.style.marginRight = 18;
+            UiKit.SetFont(field, UiKit.Heading);
+            VisualElement input = field.Q(className: TextField.inputUssClassName);
+            if (input != null)
+            {
+                input.style.backgroundColor = UiKit.C("inputBg");
+                UiKit.Border(input, 4, UiKit.Wood);
+                UiKit.Radius(input, 20);
+                UiKit.Padding(input, 6, 20);
+                input.style.color = string.IsNullOrEmpty(search.Text) ? UiKit.Grey : UiKit.Ink; // the hint is paler than what is typed
+            }
+            void Look(string text)
+            {
+                if (input != null) input.style.color = string.IsNullOrEmpty(text) ? UiKit.Grey : UiKit.Ink;
+                rows.contentContainer.Clear();
+                foreach (LineVm l in search.Find(text)) rows.Add(Row(l));
+                rows.scrollOffset = Vector2.zero;
+                if (OnSearch != null) OnSearch(text);
+            }
+            field.RegisterValueChangedCallback(e => Look(e.newValue));
+            field.RegisterCallback<FocusInEvent>(_ => _typing = true);
+            field.RegisterCallback<FocusOutEvent>(_ => _typing = false);
+            field.RegisterCallback<DetachFromPanelEvent>(_ => _typing = false); // a family opened from the rows takes the box away without a focus-out
+            row.Add(field);
+            Button clear = UiKit.MakeButton(search.ClearLabel, ActionLook.Secondary, () => { field.value = ""; field.Focus(); });
+            clear.name = "searchClear";
+            clear.style.marginRight = 16;
+            row.Add(clear);
+            if (string.IsNullOrEmpty(search.Text)) field.schedule.Execute(() => field.Focus()).ExecuteLater(260); // once the sheet has slid in: ready to type
+            return row;
+        }
+
         private VisualElement PlainRow(LineVm line)
         {
             if (line.Buttons != null) return PictureButtons(line.Buttons);
+            if (line.Wide != null) return WideRow(line);
             if (line.Total || line.ValueRight && line.Action != null) return CompactRow(line);
             if (line.IsHeader)
             {
@@ -1932,6 +2003,7 @@ namespace Game.Presentation.Ui
                 if (l.Figures != null) foreach (FigureVm f in l.Figures) key.Append('|').Append(f.Label).Append(f.Value);
                 if (l.Tabs != null) foreach (ActionVm t in l.Tabs) key.Append('|').Append(t.Label).Append(t.Detail).Append(t.Enabled).Append(l.TabOn);
                 if (l.Buttons != null) foreach (ActionVm b in l.Buttons) key.Append('|').Append(b.Label).Append(b.Detail).Append(b.Count).Append(b.Enabled).Append(b.Chosen);
+                if (l.Wide != null) key.Append('|').Append(l.Wide.Label);
                 if (l.Action != null) key.Append('|').Append(l.Action.Label).Append(l.Action.Detail).Append(l.Action.Enabled).Append(l.Action.DisabledReason);
                 if (l.Amount != null) key.Append('|').Append(l.Amount.Id).Append(l.Amount.Min).Append(',').Append(l.Amount.Max).Append(',').Append(l.Amount.Mark).Append(',').Append(l.Amount.Span).Append(',').Append(l.Amount.Start);
                 key.Append(l.Meter);
@@ -1970,6 +2042,7 @@ namespace Game.Presentation.Ui
             scroll.style.marginTop = 8;
             scroll.style.flexShrink = 1;
             foreach (LineVm l in vm.Lines) scroll.Add(Row(l));
+            if (vm.Search != null) sheet.Add(SearchBox(vm.Search, scroll));
             scroll.style.flexGrow = 1; // the buttons stay at the bottom of the full-height sheet
             sheet.Add(scroll);
             if (vm.Actions.Count > 0)

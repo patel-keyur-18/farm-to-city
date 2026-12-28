@@ -14,7 +14,7 @@ namespace Sim.Content
         {
             const string root = "people";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "labourPool", "hand", "jobPost", "hiring", "work", "hrEvents", "reputation", "huts", "traits", "names");
+            OnlyFields(o, root, "labourPool", "hand", "jobPost", "hiring", "work", "hrEvents", "reputation", "huts", "traits", "nameGroups", "names", "familyNames", "namesKeptApart");
             if (hut.HousesHands < 1) throw new ContentException("buildings.hand_hut.housesHands", "a hand's hut must house at least one hand");
 
             string lp = root + ".labourPool";
@@ -152,19 +152,43 @@ namespace Sim.Content
                 traits[i].Opposite = at;
             }
 
+            List<NameGroupDef> groups = LoadNameGroups(o, root);
             var names = new List<NameDef>();
             List<JToken> nt = NonEmptyArray(o, root, "names");
             for (int i = 0; i < nt.Count; i++)
             {
                 string p = Index(root + ".names", i);
                 JObject n = Object(nt[i], p);
-                OnlyFields(n, p, "id", "gender");
+                OnlyFields(n, p, "id", "gender", "group");
                 string id = UniqueId(n, p, names.ConvertAll(x => x.Id));
                 string g = String(Required(n, p, "gender"), Join(p, "gender"));
                 if (g != "m" && g != "f") throw new ContentException(Join(p, "gender"), "expected m or f");
-                names.Add(new NameDef(id, "name." + id, g == "f"));
+                names.Add(new NameDef(id, "name." + id, g == "f", GroupOf(n, p, groups)));
             }
             if (names.Count < roster) throw new ContentException(root + ".names", "needs at least rosterSize names");
+            var families = new List<FamilyNameDef>();
+            List<JToken> ft = NonEmptyArray(o, root, "familyNames");
+            for (int i = 0; i < ft.Count; i++)
+            {
+                string p = Index(root + ".familyNames", i);
+                JObject n = Object(ft[i], p);
+                OnlyFields(n, p, "id", "group");
+                string id = UniqueId(n, p, families.ConvertAll(x => x.Id));
+                families.Add(new FamilyNameDef(id, "surname." + id, GroupOf(n, p, groups)));
+            }
+            for (int g = 0; g < groups.Count; g++)
+                if (!families.Exists(x => x.Group == g) || !names.Exists(x => x.Female && groups[g].Uses[x.Group]) || !names.Exists(x => !x.Female && groups[g].Uses[x.Group]))
+                    throw new ContentException(Index(root + ".nameGroups", g), "needs a family name, a man's and a woman's first name");
+            var apart = new HashSet<int>();
+            List<JToken> kt = Array(Required(o, root, "namesKeptApart"), root + ".namesKeptApart");
+            for (int i = 0; i < kt.Count; i++)
+            {
+                string p = Index(root + ".namesKeptApart", i);
+                string[] pair = String(kt[i], p).Split(' ');
+                int one = pair.Length == 2 ? names.FindIndex(x => x.Id == pair[0]) : -1, two = pair.Length == 2 ? families.FindIndex(x => x.Id == pair[1]) : -1;
+                if (one < 0 || two < 0) throw new ContentException(p, "a first name's id and a family name's id, as \"ravi patil\"");
+                if (!apart.Add(Sim.Core.People.NameRules.PairKey(one, two))) throw new ContentException(p, "listed twice");
+            }
             string ep = root + ".hrEvents";
             JObject ej = Object(Required(o, root, "hrEvents"), ep);
             OnlyFields(ej, ep, "raiseChance", "raiseGap", "poachChance", "poachSkill", "poachUnderpaidFactor", "poachRefusedFactor", "poachMatch", "sickChance", "sickTiredAbove",
@@ -217,7 +241,44 @@ namespace Sim.Content
                 LowPace = Bounded(rj, rp, "lowPace", "0.1", "1"),
             };
             if (rep.Low >= rep.High) throw new ContentException(Join(rp, "low"), "must be below high");
-            return new PeopleDefs(pool, hand, post, hiring, work, traits, names, places, handHut) { Hr = hr, Reputation = rep };
+            return new PeopleDefs(pool, hand, post, hiring, work, traits, names, places, handHut) { Hr = hr, Reputation = rep, NameGroups = groups, FamilyNames = families, KeptApart = apart };
+        }
+
+        /// <summary>The naming customs (spec 048 §3.1): shares of 100, and whose first names each may use.</summary>
+        private static List<NameGroupDef> LoadNameGroups(JObject o, string root)
+        {
+            List<JToken> t = NonEmptyArray(o, root, "nameGroups");
+            var ids = new List<string>();
+            for (int i = 0; i < t.Count; i++) ids.Add(UniqueId(Object(t[i], Index(root + ".nameGroups", i)), Index(root + ".nameGroups", i), ids));
+            var groups = new List<NameGroupDef>();
+            int total = 0;
+            for (int i = 0; i < t.Count; i++)
+            {
+                string p = Index(root + ".nameGroups", i);
+                JObject g = Object(t[i], p);
+                OnlyFields(g, p, "id", "share", "uses");
+                var uses = new bool[ids.Count];
+                List<JToken> u = NonEmptyArray(g, p, "uses");
+                for (int k = 0; k < u.Count; k++)
+                {
+                    int at = ids.IndexOf(String(u[k], Index(Join(p, "uses"), k)));
+                    if (at < 0) throw new ContentException(Index(Join(p, "uses"), k), "a group's id");
+                    uses[at] = true;
+                }
+                int share = BoundedInt(g, p, "share", 1, 100);
+                total += share;
+                groups.Add(new NameGroupDef(ids[i], share, uses));
+            }
+            if (total != 100) throw new ContentException(root + ".nameGroups", "shares of " + total + ", not 100");
+            return groups;
+        }
+
+        private static int GroupOf(JObject n, string p, List<NameGroupDef> groups)
+        {
+            string id = String(Required(n, p, "group"), Join(p, "group"));
+            int at = groups.FindIndex(x => x.Id == id);
+            if (at < 0) throw new ContentException(Join(p, "group"), "a group's id");
+            return at;
         }
 
         private static Fixed OptionalFactor(JObject o, string path, string name)

@@ -54,7 +54,7 @@ namespace Sim.Core.Town
         /// <summary>Whether a shop-house of yours can take a shop of this kind now.</summary>
         public static RejectReason CanHaveShop(Simulation sim, long buildingId, BusinessTypeDef t)
         {
-            Building b = sim.State.Land?.Buildings.Find(x => x.Id == buildingId);
+            Building b = sim.State.Land?.FindBuilding(buildingId);
             if (b == null || Def(sim) == null) return RejectReason.UnknownBuilding;
             if (t.Kind != ShopKind.Veg && t.Kind != ShopKind.Chai && t.Kind != ShopKind.Sweets && t.Kind != ShopKind.Grocery && !Business.BazaarRules.Is(t.Kind) || !t.IsShop) return RejectReason.InvalidArgument;
             if (b.Builders || b.ForSale) return RejectReason.NotOwned;
@@ -67,7 +67,7 @@ namespace Sim.Core.Town
 
         internal static CommandResult Let(Simulation sim, long buildingId)
         {
-            Building b = sim.State.Land?.Buildings.Find(x => x.Id == buildingId);
+            Building b = sim.State.Land?.FindBuilding(buildingId);
             if (b == null || b.Builders || !b.Pucca || b.Layout != HouseLayout.ShopHouse) return CommandResult.Reject(RejectReason.UnknownBuilding);
             if (b.ShopOffered || IsLet(b) || ShopOf(sim, b) != null) return CommandResult.Reject(RejectReason.ShopThere);
             if (UpgradeRules.Underway(sim, b.Id) != null) return CommandResult.Reject(RejectReason.NotOffered); // being made into something else
@@ -77,7 +77,7 @@ namespace Sim.Core.Town
 
         internal static CommandResult End(Simulation sim, long buildingId)
         {
-            Building b = sim.State.Land?.Buildings.Find(x => x.Id == buildingId);
+            Building b = sim.State.Land?.FindBuilding(buildingId);
             if (b == null) return CommandResult.Reject(RejectReason.UnknownBuilding);
             if (IsLet(b)) b.ShopEnding = true; // at its close
             else if (b.ShopOffered) b.ShopOffered = false;
@@ -87,7 +87,7 @@ namespace Sim.Core.Town
 
         internal static CommandResult Renew(Simulation sim, long buildingId, LeaseChoice choice)
         {
-            Building b = sim.State.Land?.Buildings.Find(x => x.Id == buildingId);
+            Building b = sim.State.Land?.FindBuilding(buildingId);
             if (b == null || !IsLet(b)) return CommandResult.Reject(RejectReason.NoLease);
             if (!InLastSeason(sim, b)) return CommandResult.Reject(RejectReason.LeaseNotDue);
             if (choice != LeaseChoice.Market && choice != LeaseChoice.Keep) return CommandResult.Reject(RejectReason.InvalidArgument);

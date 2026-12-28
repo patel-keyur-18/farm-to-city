@@ -30,7 +30,7 @@ namespace Sim.View.Tests
 
         private static Citizen Named(Simulation sim, ViewContext ctx, string name)
         {
-            return sim.State.Citizens.Citizens.Single(c => c.Living && PeopleWords.Name(ctx, c.Name) == name);
+            return sim.State.Citizens.Citizens.Single(c => c.Living && PeopleWords.First(ctx, c.Name) == name);
         }
 
         // Spec 020 G19 (US-230): some neighbours grow maize in Spring and the Monsoon, stable per parcel; sandy Monsoon land maize

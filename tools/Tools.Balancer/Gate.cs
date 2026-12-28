@@ -20,7 +20,7 @@ namespace Tools.Balancer
     /// (GateTests, category Balance) and <c>dotnet run --project tools/Tools.Balancer -- gate</c> prints them. Every bot
     /// plays through player commands only. Seeds run in parallel: each run is its own deterministic sim.
     /// </summary>
-    public static class Gate
+    public static partial class Gate
     {
         /// <summary>Builds a config with an optional content edit (file, JSON) → JSON.</summary>
         public delegate SimConfig ConfigFor(Func<string, string, string> edit);

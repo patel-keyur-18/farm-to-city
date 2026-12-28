@@ -288,11 +288,14 @@ namespace Sim.View.Views
             }
             // Leases in their last season that you haven't answered (US-240): the household sheet has the choices; the market rise applies if you don't.
             if (sim.State.Citizens != null)
+            {
+                List<Sim.Core.People.Household> due = sim.State.Citizens.Households.FindAll(x => Sim.Core.People.LeaseRules.Due(sim).Contains(x.Id));
                 foreach (long lease in Sim.Core.People.LeaseRules.Due(sim))
                 {
                     Sim.Core.People.Household lh = sim.State.Citizens.Household(lease);
-                    list.Add(new AlertVm { Level = AlertLevel.Decision, Text = s.Get("lease.alert", "family", TownWords.Household(ctx, lh)), Action = ActionVm.Open("lease:" + lease, s.Get("lease.answer"), new SheetRequest("Household", lease)) });
+                    list.Add(new AlertVm { Level = AlertLevel.Decision, Text = s.Get("lease.alert", "family", TownWords.HouseholdMid(ctx, lh, due)), Action = ActionVm.Open("lease:" + lease, s.Get("lease.answer"), new SheetRequest("Household", lease)) });
                 }
+            }
             TreasuryAlerts(ctx, list);
             return System.Linq.Enumerable.ToList(System.Linq.Enumerable.ThenBy(System.Linq.Enumerable.OrderBy(list, a => (int)a.Level), a => a.Action != null && a.Action.Id == "festival" ? 0 : 1)); // urgent first, then what to decide, then notes; each kind in its own order
         }
@@ -642,7 +645,7 @@ namespace Sim.View.Views
             return new LineVm(ctx.Strings.Get("away.shophouse"), value, "away", (long)AwayRow.Town) { Icon = "place_grocery" };
         }
 
-        private static LineVm Scholar(ViewContext ctx, string key, int name)
+        private static LineVm Scholar(ViewContext ctx, string key, Sim.Core.People.PersonName name)
         {
             return new LineVm(ctx.Strings.Get("away.scholar"), ctx.Strings.Get(key, "name", PeopleWords.Name(ctx, name)), "away", (long)AwayRow.Scholars) { Icon = "person_hand_m" };
         }
@@ -702,7 +705,7 @@ namespace Sim.View.Views
                             m.MovedAway ? "portrait_town_f" : "portrait_town_m"));
                         break;
                     case FamilyMovedIn f:
-                        rows.Add(Row(s.Get("away.town"), s.Get(f.HandId != 0 ? "away.handFamilyIn" : "away.familyIn", "family", s.Get("town.family", "name", PeopleWords.Name(ctx, f.Name)),
+                        rows.Add(Row(s.Get("away.town"), s.Get(f.HandId != 0 ? "away.handFamilyIn" : "away.familyIn", "family", f.People == 1 ? PeopleWords.Name(ctx, f.Name) : TownWords.FamilyOf(ctx, f.Name),
                             "n", ctx.Fmt.Integer(f.People), "home", TownWords.Home(ctx, f.HouseId)), "family_house"));
                         break;
                     case CitizenDied d:
@@ -786,7 +789,7 @@ namespace Sim.View.Views
                     case LeaseRenewed lr:
                     {
                         Sim.Core.People.Household lh = sim.State.Citizens.Household(lr.HouseholdId);
-                        Sim.Core.Land.Building home = lh == null ? null : sim.State.Land.Buildings.Find(q => q.Id == lh.HomeId);
+                        Sim.Core.Land.Building home = lh == null ? null : sim.State.Land.FindBuilding(lh.HomeId);
                         if (home != null && home.Owner != 0) break; // a builder's or a resident's home: not your lease, nothing was asked of you
                         if (!lr.Answered) { unanswered.Add(lr); break; } // told together below
                         rows.Add(Row(s.Get("away.town"), s.Get(lr.NewRent == lr.OldRent ? "away.leaseSame" : "away.leaseRenewed", "family", lh == null ? s.Get("away.aFamily") : TownWords.Household(ctx, lh),
@@ -800,7 +803,7 @@ namespace Sim.View.Views
                         break;
                     case HouseholdLeft l:
                         rows.Add(Row(s.Get("away.town"), s.Get("away.left." + l.Reason, "family", l.People == 1 ? PeopleWords.Name(ctx, l.Name)
-                            : s.Get("town.family", "name", PeopleWords.Name(ctx, l.Name))), "family_house"));
+                            : TownWords.FamilyOf(ctx, l.Name)), "family_house"));
                         break;
                 }
             }

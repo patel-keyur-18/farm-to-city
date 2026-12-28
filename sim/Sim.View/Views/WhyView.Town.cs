@@ -14,7 +14,7 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             WhyVm vm = New(ctx, "why.townHappiness.title", Num(ctx, HappinessRules.Town(sim)));
             foreach (Household x in sim.State.Citizens.Households)
-                vm.Rows.Add(new WhyRowVm(ctx.Strings.Get("town.familyN", "name", TownWords.Household(ctx, x), "n", ctx.Fmt.Integer(x.Members.Count)), Num(ctx, x.Happiness)));
+                vm.Rows.Add(new WhyRowVm(TownWords.Household(ctx, x, sim.State.Citizens.Households), Num(ctx, x.Happiness)));
             if (Sim.Core.Town.CouncilRules.Loss(sim) > 0) Row(vm, ctx, "why.townHappiness.protest", "−" + ctx.Fmt.Integer(Sim.Core.Town.CouncilRules.Loss(sim)), "n", ctx.Fmt.Integer(Sim.Core.Town.CouncilRules.Loss(sim))); // spec 041 §3.10: counted in every family's figure above
             Text(vm, ctx, "why.townHappiness.mean");
             vm.Footnote = ctx.Strings.Get("why.townHappiness.lesson");
@@ -43,27 +43,27 @@ namespace Sim.View.Views
                 Citizen c = sim.State.Citizens.Citizen(m);
                 if (c.Job == CitizenJob.Hand && sim.State.People.Hand(c.HandId) is Hand h && h.Contract == ContractState.Active)
                 {
-                    Row(vm, ctx, "why.householdIncome.wage", Money(ctx, h.Wage), "name", TownWords.Name(ctx, c));
+                    Row(vm, ctx, "why.householdIncome.wage", Money(ctx, h.Wage), "name", TownWords.First(ctx, c));
                     if (hut) Row(vm, ctx, "why.householdIncome.remit", "−" + Money(ctx, Sim.Core.Finance.Money.MulRate(h.Wage, sim.Config.Game.Population.RemitShare)));
                 }
                 else if (c.Job == CitizenJob.Business && c.Employer == HiringRules.HoldingPlace && sim.State.Businesses?.Holding is Sim.Core.Business.Holding boss)
-                    Row(vm, ctx, "why.householdIncome.general", Money(ctx, boss.Wage), "name", TownWords.Name(ctx, c));
+                    Row(vm, ctx, "why.householdIncome.general", Money(ctx, boss.Wage), "name", TownWords.First(ctx, c));
                 else if (c.Job == CitizenJob.Business && sim.State.Businesses?.Find(c.Employer) is Sim.Core.Business.Business b)
                 {
                     Sim.Core.Definitions.BusinessTypeDef t = Sim.Core.Business.BusinessRules.TypeOf(sim, b);
                     long topUp = Sim.Core.Town.ScholarshipRules.TopUp(sim, c, b);
                     long trained = Sim.Core.Town.ScholarshipRules.ScholarPay(sim, c, b) - topUp;
-                    Row(vm, ctx, "why.householdIncome.business", Money(ctx, b.Crewed != null && b.Crewed.Members.Contains(c.Id) ? Sim.Core.Business.CrewRules.PostWage(sim, t) : trained > 0 ? trained : Sim.Core.Business.BusinessRules.Wage(sim, t)), "name", TownWords.Name(ctx, c),
+                    Row(vm, ctx, "why.householdIncome.business", Money(ctx, b.Crewed != null && b.Crewed.Members.Contains(c.Id) ? Sim.Core.Business.CrewRules.PostWage(sim, t) : trained > 0 ? trained : Sim.Core.Business.BusinessRules.Wage(sim, t)), "name", TownWords.First(ctx, c),
                         "business", BusinessWords.InSentence(ctx, t));
-                    if (topUp > 0) Row(vm, ctx, "why.householdIncome.topUp", Money(ctx, topUp), "name", TownWords.Name(ctx, c));
+                    if (topUp > 0) Row(vm, ctx, "why.householdIncome.topUp", Money(ctx, topUp), "name", TownWords.First(ctx, c));
                 }
                 else if (c.Job == CitizenJob.Machine && sim.State.People.Workers.Find(w => w.CitizenId == c.Id && Sim.Core.Equipment.OperatorRules.IsPlace(w.Place)) is Worker op)
-                    Row(vm, ctx, "why.householdIncome.operator", Money(ctx, op.Wage), "name", TownWords.Name(ctx, c));
+                    Row(vm, ctx, "why.householdIncome.operator", Money(ctx, op.Wage), "name", TownWords.First(ctx, c));
                 else if (Sim.Core.Town.ScholarshipRules.IsNurse(sim, c))
-                    Row(vm, ctx, "why.householdIncome.nurse", Money(ctx, Sim.Core.Town.ScholarshipRules.NurseWage(sim)), "name", TownWords.Name(ctx, c));
+                    Row(vm, ctx, "why.householdIncome.nurse", Money(ctx, Sim.Core.Town.ScholarshipRules.NurseWage(sim)), "name", TownWords.First(ctx, c));
                 else if (HouseholdRules.WorksOutside(sim, c))
                     Row(vm, ctx, c.Literate && SchoolRules.On(sim) ? "why.householdIncome.outsideLiterate" : "why.householdIncome.outside",
-                        Money(ctx, SchoolRules.WithPremium(sim, c, HouseholdRules.OutsideSeasonPay(sim))), "name", TownWords.Name(ctx, c));
+                        Money(ctx, SchoolRules.WithPremium(sim, c, HouseholdRules.OutsideSeasonPay(sim))), "name", TownWords.First(ctx, c));
             }
             vm.Footnote = ctx.Strings.Get("why.householdIncome.lesson");
             return vm;
@@ -102,7 +102,7 @@ namespace Sim.View.Views
                 Row(vm, ctx, "why.householdRent.season", Money(ctx, x.LeaseRent));
                 Row(vm, ctx, "why.householdRent.market", Money(ctx, LeaseRules.MarketRentFor(sim, x)));
                 Text(vm, ctx, "why.householdRent.parts", "parts", LeaseViews.Parts(ctx, x));
-                if (x.Flat == 0 && sim.State.Land.Buildings.Find(b => b.Id == x.HomeId)?.Pucca == true) Text(vm, ctx, "why.householdRent.pucca"); // US-152
+                if (x.Flat == 0 && sim.State.Land.FindBuilding(x.HomeId)?.Pucca == true) Text(vm, ctx, "why.householdRent.pucca"); // US-152
                 if (x.Flat >= 3) Text(vm, ctx, "why.householdRent.first"); // US-303: the first floor's row
                 if (x.RentCut > 0) Row(vm, ctx, "why.householdRent.cut", Money(ctx, x.RentCut));
                 Text(vm, ctx, LeaseRules.SeasonsLeft(sim, x) <= 1 ? "why.householdRent.lease" : "why.householdRent.leaseMany", "n", ctx.Fmt.Integer(LeaseRules.SeasonsLeft(sim, x)),

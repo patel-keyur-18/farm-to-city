@@ -60,21 +60,21 @@ namespace Sim.Core.People
         /// <summary>A hand's hut, where his family isn't: he sends half his wage home (§3.4).</summary>
         public static bool InHut(Simulation sim, Household x)
         {
-            Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+            Building b = sim.State.Land.FindBuilding(x.HomeId);
             return b != null && PeopleRules.IsHandHut(sim, b);
         }
 
         /// <summary>The household lives in a builder's home (spec 024 §3.3): a resident of the town, not one of your households; its rent is the builder's.</summary>
         public static bool InBuildersHome(Simulation sim, Household x)
         {
-            Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+            Building b = sim.State.Land.FindBuilding(x.HomeId);
             return b != null && b.Builders;
         }
 
         /// <summary>A family house the founder rents out (§3.4).</summary>
         public static bool InFamilyHouse(Simulation sim, Household x)
         {
-            Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+            Building b = sim.State.Land.FindBuilding(x.HomeId);
             return b != null && b.Def == sim.Config.Game.Population.House;
         }
 
@@ -306,12 +306,13 @@ namespace Sim.Core.People
         {
             CitizensState s = sim.State.Citizens;
             if (s == null) return 0;
+            Fixed eaters = eatersKnown ?? Eaters(sim);
+            if (eaters == Fixed.Zero) return 0; // nobody to feed: the basket's shares needn't be worked out (US-343)
             PopulationDefs p = sim.Config.Game.Population;
             Fixed kg = Fixed.Zero;
             foreach (BasketItem b in p.Basket) if (b.Good == good) kg = b.KgPerRealDay;
             if (kg == Fixed.Zero) kg = VegetableKg(sim, good);
             if (kg == Fixed.Zero) return 0;
-            Fixed eaters = eatersKnown ?? Eaters(sim);
             return (kg * p.RealDaysPerGameDay * eaters).MulRatio(1000, 1).RoundToLong();
         }
 

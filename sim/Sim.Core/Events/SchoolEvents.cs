@@ -1,3 +1,5 @@
+using Sim.Core.People;
+
 namespace Sim.Core.Events
 {
     /// <summary>The founder started building the village's school (spec 018 §3.1), a gift of <see cref="Cost"/>.</summary>
@@ -35,9 +37,9 @@ namespace Sim.Core.Events
     public sealed class PupilFinishedSecondary : SimEvent
     {
         public long CitizenId { get; }
-        public int Name { get; }
+        public PersonName Name { get; }
 
-        public PupilFinishedSecondary(long simTime, long citizenId, int name) : base(simTime)
+        public PupilFinishedSecondary(long simTime, long citizenId, PersonName name) : base(simTime)
         {
             CitizenId = citizenId;
             Name = name;
@@ -57,10 +59,10 @@ namespace Sim.Core.Events
     public sealed class CitizenLiterate : SimEvent
     {
         public long CitizenId { get; }
-        public int Name { get; }
+        public PersonName Name { get; }
         public LiterateHow How { get; }
 
-        public CitizenLiterate(long simTime, long citizenId, int name, LiterateHow how) : base(simTime)
+        public CitizenLiterate(long simTime, long citizenId, PersonName name, LiterateHow how) : base(simTime)
         {
             CitizenId = citizenId;
             Name = name;

@@ -13,48 +13,58 @@ namespace Sim.View.Views
     /// <summary>Names of your people and their homes (spec 014 §7): "Manoj's family", "Family house 2", a portrait, an age and stage.</summary>
     public static class TownWords
     {
-        public static string Name(ViewContext ctx, Citizen c) { return c.GivenName ?? PeopleWords.Name(ctx, c.Name); } // a name the player gave (spec 035 §3.7) first
+        public static string Name(ViewContext ctx, Citizen c) { return PeopleWords.WithFamily(ctx, First(ctx, c), c.Name); }
 
-        /// <summary>A citizen named by an event (its id and drawn name): the name the player gave, if he is still on record, else the drawn one.</summary>
-        public static string Name(ViewContext ctx, long citizenId, int drawn) { Citizen c = ctx.Sim.State.Citizens?.Citizen(citizenId); return c?.GivenName ?? PeopleWords.Name(ctx, drawn); }
+        /// <summary>The first name alone (spec 048 §3.4): a name the player gave (spec 035 §3.7), else the drawn one.</summary>
+        public static string First(ViewContext ctx, Citizen c) { return c.GivenName ?? PeopleWords.First(ctx, c.Name); }
 
-        /// <summary>"Manoj" for one person, "Manoj's family" for more: named after its first member.</summary>
-        public static string Household(ViewContext ctx, Household x)
+        /// <summary>A citizen named by an event (its id and drawn name): the name the player gave, if they are still on record, else the drawn one.</summary>
+        public static string Name(ViewContext ctx, long citizenId, PersonName drawn) { return PeopleWords.WithFamily(ctx, First(ctx, citizenId, drawn), drawn); }
+
+        public static string First(ViewContext ctx, long citizenId, PersonName drawn) { return ctx.Sim.State.Citizens?.Citizen(citizenId)?.GivenName ?? PeopleWords.First(ctx, drawn); }
+
+        /// <summary>
+        /// "Manoj Negi" for one person, "The Negi family" for more. On a page that shows several, two of one name also say whose they are, "The Negi family (Manoj)" (spec 048 §3.4):
+        /// <paramref name="beside"/> are the households shown there.
+        /// </summary>
+        public static string Household(ViewContext ctx, Household x, IEnumerable<Household> beside = null)
         {
-            Citizen head = ctx.Sim.State.Citizens.Citizen(x.Members[0]);
-            string name = x.Members.Count == 1 ? Name(ctx, head) : ctx.Strings.Get("town.family", "name", Name(ctx, head));
-            // Two families whose heads share a name are told apart by where they live.
-            string at = Home(ctx, x), shown = null;
-            if (at == null) return name;
-            foreach (Household y in ctx.Sim.State.Citizens.Households)
-            {
-                if (y == x || y.Members.Count == 0 || y.Members.Count > 1 != x.Members.Count > 1 || ctx.Sim.State.Citizens.Citizen(y.Members[0]).Name != head.Name) continue;
-                if (y.HomeId == x.HomeId) return ctx.Strings.Get("town.familyAt", "family", name, "home", FlatViews.FlatName(ctx, x.Flat)); // two flats of one house
-                shown = Home(ctx, y) == at ? Home(ctx, x.HomeId) : shown ?? at; // two houses on one acre: the house's own name
-            }
-            return shown == null ? name : ctx.Strings.Get("town.familyAt", "family", name, "home", shown);
+            CitizensState town = ctx.Sim.State.Citizens;
+            Citizen head = town.Citizen(x.Members[0]);
+            if (x.Members.Count == 1) return Name(ctx, head);
+            string family = PeopleWords.Family(ctx, head.Name);
+            if (family == null) return x == town.Family ? ctx.Strings.Get("family.title") : ctx.Strings.Get("town.familyOf", "name", First(ctx, head));
+            if (beside != null)
+                foreach (Household y in beside)
+                    if (y != x && y.Members.Count > 1 && town.Citizen(y.Members[0]).Name.Family == head.Name.Family) return ctx.Strings.Get("town.familyHead", "family", family, "name", First(ctx, head));
+            return ctx.Strings.Get("town.family", "family", family);
         }
 
-        /// <summary>The field a household's home stands on ("Field 13"), or null off your land.</summary>
-        private static string Home(ViewContext ctx, Household x)
+        /// <summary>"The Negi family" by a name: a family that has gone, or a person's.</summary>
+        public static string FamilyOf(ViewContext ctx, PersonName name)
         {
-            Sim.Core.Land.Building b = ctx.Sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
-            if (b == null || b.TileId < 0) return null;
-            Sim.Core.Land.Tile t = ctx.Sim.State.Land.Tiles[b.TileId];
-            return Sim.Core.Land.LandRules.Tillable(t.Terrain) && ctx.Sim.State.Land.Parcels[t.ParcelId].Owned ? PeopleWords.Field(ctx, b.TileId) : null;
+            string family = PeopleWords.Family(ctx, name);
+            return family != null ? ctx.Strings.Get("town.family", "family", family) : ctx.Strings.Get("town.familyOf", "name", PeopleWords.First(ctx, name));
+        }
+
+        /// <summary>The same inside a sentence or after a comma: "the Negi family".</summary>
+        public static string HouseholdMid(ViewContext ctx, Household x, IEnumerable<Household> beside = null)
+        {
+            string name = Household(ctx, x, beside);
+            return x.Members.Count > 1 && (x == ctx.Sim.State.Citizens.Family || PeopleWords.Family(ctx, ctx.Sim.State.Citizens.Citizen(x.Members[0]).Name) != null) ? PeopleWords.Mid(name) : name; // never a person's own name
         }
 
         /// <summary>Who a home's people are, for a *Lives in* row: "alone" for one person, else the household's name.</summary>
         public static string LivesWith(ViewContext ctx, Household x)
         {
-            return x.Members.Count == 1 ? ctx.Strings.Get("hand.homeAlone") : Household(ctx, x);
+            return x.Members.Count == 1 ? ctx.Strings.Get("hand.homeAlone") : HouseholdMid(ctx, x);
         }
 
         /// <summary>"Hut 1", "Family house 2" or "Pucca house 2": numbered as the People sheet numbers them, in building order.</summary>
         public static string Home(ViewContext ctx, long buildingId)
         {
             Simulation sim = ctx.Sim;
-            Building home = sim.State.Land.Buildings.Find(b => b.Id == buildingId);
+            Building home = sim.State.Land.FindBuilding(buildingId);
             if (home == null) return ctx.Strings.Get("town.noHome");
             bool house = HouseRules.IsHouse(sim, home);
             int n = 0;
@@ -119,7 +129,7 @@ namespace Sim.View.Views
         /// <summary>"Manoj (38)".</summary>
         public static string NameAge(ViewContext ctx, Citizen c)
         {
-            return ctx.Strings.Get("town.nameAge", "name", Name(ctx, c), "age", ctx.Fmt.Integer(CitizenRules.Age(ctx.Sim, c)));
+            return ctx.Strings.Get("town.nameAge", "name", First(ctx, c), "age", ctx.Fmt.Integer(CitizenRules.Age(ctx.Sim, c)));
         }
 
         /// <summary>A bride who married into the town (spec 014 §3.3, ADR 0070): her parents are unknown, her home village is shown.</summary>
@@ -129,7 +139,7 @@ namespace Sim.View.Views
         public static string NameAgeFrom(ViewContext ctx, Citizen c)
         {
             if (!MarriedIn(c)) return NameAge(ctx, c);
-            return ctx.Strings.Get("town.nameAgeFrom", "name", Name(ctx, c), "age", ctx.Fmt.Integer(CitizenRules.Age(ctx.Sim, c)), "village", Village(ctx, c));
+            return ctx.Strings.Get("town.nameAgeFrom", "name", First(ctx, c), "age", ctx.Fmt.Integer(CitizenRules.Age(ctx.Sim, c)), "village", Village(ctx, c));
         }
 
         public static string Village(ViewContext ctx, Citizen c)
@@ -144,21 +154,21 @@ namespace Sim.View.Views
     /// </summary>
     public static class TownNews
     {
-        /// <summary>"A baby girl, Asha, was born to Manoj's family".</summary>
-        public static string Born(ViewContext ctx, int name, bool female, long householdId, long motherId)
+        /// <summary>"A baby girl, Asha, was born to the Negi family".</summary>
+        public static string Born(ViewContext ctx, PersonName name, bool female, long householdId, long motherId)
         {
             Household x = ctx.Sim.State.Citizens.Household(householdId);
             Citizen wife = FamilyRules.Wife(ctx.Sim);
             if (x != null && x == ctx.Sim.State.Citizens.Family && wife != null && motherId == wife.Id) // the founder's own child (spec 035 §3.5): named on its card
-                return ctx.Strings.Get(female ? "news.bornDaughter" : "news.bornSon", "wife", TownWords.Name(ctx, wife));
+                return ctx.Strings.Get(female ? "news.bornDaughter" : "news.bornSon", "wife", TownWords.First(ctx, wife));
             if (x != null && x == ctx.Sim.State.Citizens.Family) // a grandchild (§3.6): named by the draw
-                return ctx.Strings.Get(female ? "news.bornGranddaughter" : "news.bornGrandson", "name", PeopleWords.Name(ctx, name));
-            return ctx.Strings.Get(female ? "news.bornGirl" : "news.bornBoy", "name", PeopleWords.Name(ctx, name),
-                "family", x == null ? ctx.Strings.Get("away.aFamily") : TownWords.Household(ctx, x));
+                return ctx.Strings.Get(female ? "news.bornGranddaughter" : "news.bornGrandson", "name", PeopleWords.First(ctx, name));
+            return ctx.Strings.Get(female ? "news.bornGirl" : "news.bornBoy", "name", PeopleWords.First(ctx, name),
+                "family", x == null ? PeopleWords.Mid(ctx.Strings.Get("away.aFamily")) : TownWords.HouseholdMid(ctx, x));
         }
 
         /// <summary>"Ravi married Sita from Sitapur" (and where they live, when they moved into a house of their own), or "Asha married and moved to Rampur".</summary>
-        public static string Married(ViewContext ctx, long citizenId, int name, bool movedAway, long spouseId, int village, long newHouseholdId)
+        public static string Married(ViewContext ctx, long citizenId, PersonName name, bool movedAway, long spouseId, int village, long newHouseholdId)
         {
             var s = ctx.Strings;
             string place = s.Get("village." + ctx.Sim.Config.Game.Population.Villages[village]);
@@ -166,16 +176,16 @@ namespace Sim.View.Views
             Citizen spouse = ctx.Sim.State.Citizens.Citizen(spouseId);
             Household home = newHouseholdId == 0 ? null : ctx.Sim.State.Citizens.Household(newHouseholdId);
             return s.Get(home == null ? "news.married" : "news.marriedHouse", "name", TownWords.Name(ctx, citizenId, name),
-                "spouse", spouse == null ? "" : TownWords.Name(ctx, spouse), "village", place, "home", home == null ? "" : TownWords.Home(ctx, home.HomeId));
+                "spouse", spouse == null ? "" : TownWords.First(ctx, spouse), "village", place, "home", home == null ? "" : TownWords.Home(ctx, home.HomeId));
         }
 
         /// <summary>"Kamla (77), Manoj's mother, passed away peacefully. Her family mourns this season."</summary>
-        public static string Died(ViewContext ctx, long citizenId, int name, bool female, int age)
+        public static string Died(ViewContext ctx, long citizenId, PersonName name, bool female, int age)
         {
             var s = ctx.Strings;
             Citizen child = ctx.Sim.State.Citizens.Citizens.Find(c => c.Living && (c.Father == citizenId || c.Mother == citizenId));
             string who = TownWords.Name(ctx, citizenId, name) + " (" + ctx.Fmt.Integer(age) + ")";
-            if (child != null) who = s.Get("news.relation", "who", who, "name", TownWords.Name(ctx, child), "relation", s.Get(female ? "kin.mother" : "kin.father"));
+            if (child != null) who = s.Get("news.relation", "who", who, "name", TownWords.First(ctx, child), "relation", s.Get(female ? "kin.mother" : "kin.father"));
             return s.Get(female ? "news.diedF" : "news.diedM", "who", who);
         }
 
@@ -190,7 +200,7 @@ namespace Sim.View.Views
                 {
                     if (CitizenRules.SeasonOf(sim, l.At) != season) continue;
                     if (l.Kind == StoryKind.Born) lines.Add(Born(ctx, c.Name, c.Female, c.HouseholdId, c.Mother));
-                    else if (l.Kind == StoryKind.MarriedAway) lines.Add(Married(ctx, c.Id, c.Name, true, 0, c.Village, 0));
+                    else if (l.Kind == StoryKind.MarriedAway) lines.Add(Married(ctx, c.Id, c.Name.With((sim.State.Citizens.Citizen(c.Father) ?? sim.State.Citizens.Citizen(c.Mother) ?? c).Name.Family), true, 0, c.Village, 0)); // the news calls her by her own family's name
                     else if (l.Kind == StoryKind.Married && !c.Female)
                     {
                         Citizen bride = sim.State.Citizens.Citizen(l.Other);
@@ -226,10 +236,12 @@ namespace Sim.View.Views
             Citizen spouse = sim.State.Citizens.Citizen(c.Spouse);
             if (spouse != null) Add(spouse.Female ? "wife" : "husband", spouse);
             foreach (Citizen x in all) if (Siblings(c, x)) Add(x.Female ? "sister" : "brother", x);
-            foreach (Citizen x in all) if (IsChildOf(x, c.Id)) Add(x.Female ? "daughter" : "son", x);
-            foreach (Citizen x in all)
-                if (sim.State.Citizens.Citizen(x.Father) is Citizen f && IsChildOf(f, c.Id) || sim.State.Citizens.Citizen(x.Mother) is Citizen m && IsChildOf(m, c.Id))
-                    Add(x.Female ? "granddaughter" : "grandson", x);
+            var children = new HashSet<long>(); // only asked "is this id in it": a grandchild's parent is one of them (US-343)
+            foreach (Citizen x in all) if (IsChildOf(x, c.Id)) { children.Add(x.Id); Add(x.Female ? "daughter" : "son", x); }
+            if (children.Count > 0)
+                foreach (Citizen x in all)
+                    if (children.Contains(x.Father) || children.Contains(x.Mother))
+                        Add(x.Female ? "granddaughter" : "grandson", x);
             return list;
         }
 
@@ -285,16 +297,29 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("cohort.tax"), ctx.Fmt.Coins(c.TaxThis), "cohort", CohortWhy.Tax) { Icon = "coin" });
         }
 
-        public static SheetVm Build(ViewContext ctx, string sort = null)
+        /// <summary>Families a time, and the season's news before its button (US-343, Preview 75): a town of 780 families opens as fast as one of 20.</summary>
+        public const int PageSize = 20, NewsLines = 5;
+
+        private const string AllNews = "+news";
+
+        /// <summary>The page again in place with other choices: how many families are shown, their order, the whole season's news.</summary>
+        private static SheetRequest Again(int shown, string sort, bool news) { return new SheetRequest("Town", shown, news ? sort + AllNews : sort); }
+
+        /// <summary><paramref name="arg"/> is the order, with "+news" when all the season's news shows; <paramref name="shown"/> the families shown (0: the first page).</summary>
+        public static SheetVm Build(ViewContext ctx, string arg = null, int shown = 0)
         {
             Simulation sim = ctx.Sim;
             CitizensState town = sim.State.Citizens;
             var s = ctx.Strings;
-            sort = sort ?? ByHappiness;
+            bool allNews = arg != null && arg.EndsWith(AllNews, System.StringComparison.Ordinal);
+            string sort = string.IsNullOrEmpty(arg) ? ByHappiness : allNews ? arg.Substring(0, arg.Length - AllNews.Length) : arg;
+            shown = System.Math.Max(PageSize, shown);
             var vm = new SheetVm { Icon = "population", Title = Mayor.On(sim) ? Mayor.Heading(ctx) : s.Get("people.title") };
             Tabs(ctx, vm, "tab:town");
             int households = town.Households.Count;
             vm.Subtitle = s.Get(town.Family != null ? "town.subtitleFamily" : "town.subtitle", "people", s.Plural("town.people", town.Population), "households", s.Plural("town.households", households));
+            LineVm growth = GrowthLine.Row(ctx); // spec 047 §3.2: first, what holds growth back
+            if (growth != null) vm.Lines.Add(growth);
             if (households > 0)
             {
                 vm.Lines.Add(new LineVm(s.Get("town.happiness"), ctx.Fmt.Integer(HappinessRules.Town(sim).RoundToLong()), "townHappiness") { Icon = "happiness" });
@@ -321,7 +346,10 @@ namespace Sim.View.Views
             if (news.Count > 0)
             {
                 vm.Lines.Add(LineVm.Header(s.Get("town.thisSeason")));
-                foreach (string n in news) vm.Lines.Add(new LineVm(n, null) { Icon = "population" });
+                int lines = allNews || news.Count <= NewsLines + 1 ? news.Count : NewsLines; // never a button for one line more
+                for (int i = 0; i < lines; i++) vm.Lines.Add(new LineVm(news[i], null) { Icon = "population" });
+                if (lines < news.Count)
+                    vm.Lines.Add(new LineVm(null, null) { Wide = ActionVm.Open("replace:news", s.Get("town.newsAll", "n", ctx.Fmt.Integer(news.Count)), Again(shown, sort, true)) });
             }
 
             // Households, then the empty houses and the ones being built.
@@ -329,21 +357,24 @@ namespace Sim.View.Views
             if (households == 0) vm.Lines.Add(new LineVm(s.Get("town.nobody"), s.Get("town.nobodyValue")));
             else
             {
+                if (households > PageSize)
+                    vm.Lines.Add(new LineVm(s.Get("town.find"), s.Get("town.findNote")) { Action = ActionVm.Open("find", s.Get("action.find"), new SheetRequest(FindFamilySheet.Kind, 0)) });
                 string next = sort == ByHappiness ? BySize : sort == BySize ? ByJob : ByHappiness;
                 var order = new LineVm(s.Get("town.sorted." + sort), null);
                 order.Action = ActionVm.Open("sort:" + next, s.Get("town.sortBy." + next), new SheetRequest("Town", 0, next));
                 vm.Lines.Add(order);
             }
-            foreach (Household x in Sorted(sim, sort)) vm.Lines.Add(Row(ctx, x));
+            List<Household> sorted = Sorted(sim, sort);
+            List<Household> page = sorted.GetRange(0, System.Math.Min(shown, sorted.Count));
+            for (int i = 0; i < page.Count; i++) vm.Lines.Add(Row(ctx, sorted[i], page));
+            if (sorted.Count > shown)
+                vm.Lines.Add(new LineVm(s.Get("town.shown", "n", ctx.Fmt.Integer(shown), "all", ctx.Fmt.Integer(sorted.Count)), null)
+                    { Wide = ActionVm.Open("replace:more", s.Get("town.showMore", "n", ctx.Fmt.Integer(System.Math.Min(PageSize, sorted.Count - shown))), Again(shown + PageSize, sort, allNews)) });
+            HashSet<long> taken = Sim.Core.Town.FlatRules.AllTaken(sim);
             foreach (Building b in sim.State.Land.Buildings)
             {
                 if (!HouseRules.IsHouse(sim, b)) continue;
-                int free = 0;
-                for (int i = 0; i < Sim.Core.Town.FlatRules.Homes(b); i++)
-                {
-                    int flat = Sim.Core.Town.FlatRules.FlatNumber(b, i);
-                    if (Sim.Core.Town.FlatRules.In(sim, b, flat) == null && !town.Households.Exists(x => x.AwayHomeId == b.Id && x.AwayFlat == flat)) free++;
-                }
+                int free = Sim.Core.Town.FlatRules.Empty(b, taken);
                 if (free == 0 || Sim.Core.Town.UpgradeRules.Underway(sim, b.Id) != null) continue;
                 vm.Lines.Add(new LineVm(TownWords.Home(ctx, b.Id), Sim.Core.Town.FlatRules.Divided(b) ? s.Plural("town.flatsEmpty", free) : s.Get("town.houseEmpty")) { Icon = "family_house", Note = s.Get("town.houseEmptyNote") });
             }
@@ -383,19 +414,19 @@ namespace Sim.View.Views
             return list;
         }
 
-        private static LineVm Row(ViewContext ctx, Household x)
+        /// <summary>A family's row; <paramref name="page"/>: the families shown with it, so that two of one name also say whose they are.</summary>
+        internal static LineVm Row(ViewContext ctx, Household x, List<Household> page)
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             Citizen head = sim.State.Citizens.Citizen(x.Members[0]);
-            string label = x.Members.Count == 1 ? TownWords.Household(ctx, x) : s.Get("town.familyN", "name", TownWords.Household(ctx, x), "n", ctx.Fmt.Integer(x.Members.Count));
             var note = new List<string> { s.Get("town.rowHappiness", "n", ctx.Fmt.Integer(x.Happiness.RoundToLong())) };
             if (x.RentBehind > 0) note.Add(s.Plural("needs.rentBehind", x.RentBehind));
             if (HouseholdRules.InBuildersHome(sim, x)) note.Add(s.Get("town.builderHome")); // a resident, not one of yours (spec 024 §3.3)
             var related = new List<string>();
-            foreach (Household r in Kin.Related(sim, x)) related.Add(TownWords.Household(ctx, r));
+            foreach (Household r in Kin.Related(sim, x)) related.Add(TownWords.HouseholdMid(ctx, r, new[] { x })); // of the same name, so by its head
             if (related.Count > 0) note.Add(s.Get("town.related", "list", string.Join(", ", related)));
-            var line = new LineVm(label, s.Get("town.rowValue", "home", TownWords.Home(ctx, x.HomeId), "income", ctx.Fmt.Coins(x.Income)), "household.income", x.Id)
+            var line = new LineVm(TownWords.Household(ctx, x, page), s.Get("town.rowValue", "people", s.Plural("town.people", x.Members.Count), "home", TownWords.Home(ctx, x.HomeId), "income", ctx.Fmt.Coins(x.Income)), "household.income", x.Id)
             {
                 Icon = TownWords.Portrait(ctx, head), Note = string.Join(" · ", note),
                 NoteTone = x.Happiness >= Fixed.FromInt(ctx.Ui.HappyAbove) && x.RentBehind == 0 ? Tone.Good : Tone.Warn,
@@ -403,6 +434,82 @@ namespace Sim.View.Views
             };
             line.Action = ActionVm.Open("household:" + x.Id, s.Get("action.see"), new SheetRequest("Household", x.Id));
             return line;
+        }
+    }
+
+    /// <summary>Find a family (US-343, Preview 75): the families with somebody whose name starts with what is typed, its head's first; at most 20.</summary>
+    public static class FindFamilySheet
+    {
+        public const string Kind = "FindFamily";
+        public const int Most = 20;
+
+        public static SheetVm Build(ViewContext ctx, string text = null)
+        {
+            var s = ctx.Strings;
+            var vm = new SheetVm { Icon = "population", Title = s.Get("town.find"), Subtitle = s.Plural("find.subtitle", ctx.Sim.State.Citizens.Households.Count) };
+            vm.Search = new SearchVm { Text = text ?? "", Hint = s.Get("find.hint"), ClearLabel = s.Get("find.clear"), Find = t => Rows(ctx, t) };
+            vm.Lines.AddRange(Rows(ctx, text));
+            return vm;
+        }
+
+        /// <summary>The families for a text: those whose head's name fits first, then those with another member's; in the order they came.</summary>
+        public static List<Household> Find(ViewContext ctx, string text)
+        {
+            var heads = new List<Household>();
+            var others = new List<Household>();
+            text = (text ?? "").Trim();
+            if (text.Length == 0) return heads;
+            CitizensState town = ctx.Sim.State.Citizens;
+            foreach (Household x in town.Households)
+                for (int i = 0; i < x.Members.Count; i++)
+                {
+                    if (!Fits(TownWords.Name(ctx, town.Citizen(x.Members[i])), text)) continue;
+                    (i == 0 ? heads : others).Add(x);
+                    break;
+                }
+            heads.AddRange(others);
+            return heads;
+        }
+
+        /// <summary>The name, or a later word of it, starts with the text, whatever the capitals.</summary>
+        private static bool Fits(string name, string text)
+        {
+            for (int at = 0; at >= 0 && at < name.Length; )
+            {
+                if (string.Compare(name, at, text, 0, text.Length, System.StringComparison.OrdinalIgnoreCase) == 0) return true;
+                at = name.IndexOf(' ', at);
+                if (at >= 0) at++;
+            }
+            return false;
+        }
+
+        private static List<LineVm> Rows(ViewContext ctx, string text)
+        {
+            var s = ctx.Strings;
+            var lines = new List<LineVm>();
+            if (string.IsNullOrWhiteSpace(text)) return lines;
+            List<Household> found = Find(ctx, text);
+            if (found.Count == 0)
+            {
+                lines.Add(new LineVm(s.Get("find.none"), s.Get("find.noneNote")));
+                return lines;
+            }
+            lines.Add(new LineVm(found.Count > Most ? s.Get("find.first", "n", ctx.Fmt.Integer(Most), "all", ctx.Fmt.Integer(found.Count)) : s.Plural("find.found", found.Count), null));
+            CitizensState town = ctx.Sim.State.Citizens;
+            found = found.GetRange(0, System.Math.Min(Most, found.Count));
+            for (int i = 0; i < found.Count; i++)
+            {
+                LineVm row = TownSheet.Row(ctx, found[i], found);
+                if (!Fits(TownWords.Name(ctx, town.Citizen(found[i].Members[0])), text.Trim())) // why this family: somebody else in it has the name
+                    foreach (long id in found[i].Members)
+                    {
+                        if (!Fits(TownWords.Name(ctx, town.Citizen(id)), text.Trim())) continue;
+                        row.Note = s.Get("find.livesHere", "name", TownWords.First(ctx, town.Citizen(id))) + " · " + row.Note;
+                        break;
+                    }
+                lines.Add(row);
+            }
+            return lines;
         }
     }
 
@@ -431,7 +538,7 @@ namespace Sim.View.Views
             foreach (long m in x.Members)
             {
                 Citizen c = sim.State.Citizens.Citizen(m);
-                var line = new LineVm(TownWords.Name(ctx, c), s.Get("household.memberValue", "age", ctx.Fmt.Integer(CitizenRules.Age(sim, c)), "stage", TownWords.Stage(ctx, c)), "citizen.age", c.Id)
+                var line = new LineVm(TownWords.First(ctx, c), s.Get("household.memberValue", "age", ctx.Fmt.Integer(CitizenRules.Age(sim, c)), "stage", TownWords.Stage(ctx, c)), "citizen.age", c.Id)
                     { Icon = TownWords.Portrait(ctx, c), Note = TownWords.Job(ctx, c), Opens = new SheetRequest("Citizen", c.Id) };
                 line.Action = ActionVm.Open("citizen:" + c.Id, s.Get("action.see"), new SheetRequest("Citizen", c.Id));
                 vm.Lines.Add(line);
@@ -622,7 +729,7 @@ namespace Sim.View.Views
             {
                 vm.Lines.Add(LineVm.Header(s.Get("citizen.story")));
                 foreach (StoryLine l in c.Story)
-                    vm.Lines.Add(new LineVm(s.Get("story." + l.Kind, "name", TownWords.Name(ctx, c), "other", Other(ctx, l)), ReportSheet.PeriodName(ctx, CitizenRules.SeasonOf(sim, l.At)), "calendar"));
+                    vm.Lines.Add(new LineVm(s.Get("story." + l.Kind, "name", TownWords.First(ctx, c), "other", Other(ctx, l)), ReportSheet.PeriodName(ctx, CitizenRules.SeasonOf(sim, l.At)), "calendar"));
             }
 
             List<KeyValuePair<string, Citizen>> family = Kin.Close(sim, c);
@@ -654,7 +761,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             Citizen c = sim.State.Citizens?.Citizen(id);
-            var vm = new SheetVm { Icon = "population", Title = ctx.Strings.Get("citizen.departedTitle", "name", c == null ? "" : TownWords.Name(ctx, c)) };
+            var vm = new SheetVm { Icon = "population", Title = ctx.Strings.Get("citizen.departedTitle", "family", c == null ? "" : TownWords.FamilyOf(ctx, c.Name)) };
             if (c == null) return vm;
             foreach (KeyValuePair<string, Citizen> k in Kin.Close(sim, c))
                 if (!k.Value.Living)
@@ -686,7 +793,7 @@ namespace Sim.View.Views
         private static string Other(ViewContext ctx, StoryLine l)
         {
             Citizen o = l.Other == 0 ? null : ctx.Sim.State.Citizens.Citizen(l.Other);
-            return o == null ? "" : TownWords.Name(ctx, o);
+            return o == null ? "" : TownWords.First(ctx, o);
         }
     }
 

@@ -36,7 +36,7 @@ namespace Sim.View.Views
                 bool listed = false;
                 foreach (Applicant a in applicants) listed |= a.CitizenId == x.CitizenId;
                 if (!listed)
-                    vm.Lines.Add(new LineVm(ctx.Strings.Get("scholar.waiting", "name", PeopleWords.Name(ctx, c.Name)), null, Why, x.CitizenId)
+                    vm.Lines.Add(new LineVm(ctx.Strings.Get("scholar.waiting", "name", TownWords.Name(ctx, c)), null, Why, x.CitizenId)
                         { Icon = c.Female ? "person_hand_f" : "person_hand_m", Action = ActionVm.Open("give:" + x.CitizenId, ctx.Strings.Get("scholar.giveShort"), new SheetRequest(BackKind, x.CitizenId)) });
             }
         }
@@ -68,7 +68,7 @@ namespace Sim.View.Views
                 vm.Lines.Add(new LineVm(TownWords.NameAge(ctx, c), null, MarksWhy, id)
                 {
                     Icon = TownWords.Portrait(ctx, c),
-                    Note = s.Get("scholar.marks", "marks", ctx.Fmt.Integer(c.Crafting.RoundToLong()), "family", TownWords.Household(ctx, sim.State.Citizens.Household(c.HouseholdId))),
+                    Note = s.Get("scholar.marks", "marks", ctx.Fmt.Integer(c.Crafting.RoundToLong()), "family", TownWords.HouseholdMid(ctx, sim.State.Citizens.Household(c.HouseholdId))),
                     Action = ActionVm.Open("study:" + id, s.Get("scholar.choose"), new SheetRequest(SubjectKind, id)),
                 });
             }
@@ -84,7 +84,7 @@ namespace Sim.View.Views
             Citizen c = Person(ctx, citizenId);
             if (c == null || !ScholarshipRules.Offers(sim).Contains(citizenId)) return null;
             long cost = ScholarshipRules.Cost(sim);
-            var vm = new SheetVm { Icon = TownWords.Portrait(ctx, c), Title = s.Get("scholar.studyTitle", "name", TownWords.Name(ctx, c)), Subtitle = s.Get("scholar.studySubtitle", "cost", ctx.Fmt.Coins(cost)) };
+            var vm = new SheetVm { Icon = TownWords.Portrait(ctx, c), Title = s.Get("scholar.studyTitle", "name", TownWords.First(ctx, c)), Subtitle = s.Get("scholar.studySubtitle", "cost", ctx.Fmt.Coins(cost)) };
             foreach (ScholarSubject subject in new[] { ScholarSubject.Teacher, ScholarSubject.Nurse, ScholarSubject.Engineer, ScholarSubject.Doctor })
             {
                 ScholarSubject sub = subject;

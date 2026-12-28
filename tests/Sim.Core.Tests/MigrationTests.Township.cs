@@ -22,7 +22,7 @@ namespace Sim.Core.Tests
             LoadResult r = SaveCodec.Read(old, sim.Config, MinSchema);
             Assert.That(r.Error, Is.EqualTo(SaveError.None), r.Detail);
             Assert.That(r.State.Township.Road.Status, Is.EqualTo(RoadStatus.None));
-            Assert.That(r.State.ComputeHash(), Is.EqualTo(sim.State.ComputeHash()), "an unstarted Township adds nothing to the hash");
+            Assert.That(HashButNames(r.State), Is.EqualTo(HashButNames(sim.State)), "an unstarted Township adds nothing to the hash");
         }
     }
 }

@@ -79,8 +79,8 @@ namespace Sim.Core.People
     {
         public long Id { get; internal set; }
 
-        /// <summary>Index into <see cref="Definitions.PeopleDefs.Names"/>.</summary>
-        public int Name { get; internal set; }
+        /// <summary>First and family name (spec 048).</summary>
+        public PersonName Name { get; internal set; }
         public bool Female { get; internal set; }
 
         /// <summary>The season index (t ÷ S) at which they were 0: age = (season − born) × lifeYearsPerSeason (§3.2). Negative for adults who arrived.</summary>
@@ -169,7 +169,7 @@ namespace Sim.Core.People
         internal void WriteTo(IStateWriter h)
         {
             h.WriteLong(Id);
-            h.WriteRef(ContentTable.Name, Name);
+            Name.WriteTo(h);
             h.WriteBool(Female);
             h.WriteLong(BornSeason);
             h.WriteLong(HouseholdId);
@@ -213,7 +213,7 @@ namespace Sim.Core.People
         {
             var c = new Citizen
             {
-                Id = r.ReadLong(), Name = r.ReadRef(ContentTable.Name), Female = r.ReadBool(), BornSeason = r.ReadLong(), HouseholdId = r.ReadLong(),
+                Id = r.ReadLong(), Name = PersonName.ReadFrom(r), Female = r.ReadBool(), BornSeason = r.ReadLong(), HouseholdId = r.ReadLong(),
                 Education = r.ReadInt(), Skill = r.ReadFixed(), Trait1 = r.ReadRef(ContentTable.Trait), Trait2 = r.ReadRef(ContentTable.Trait),
                 Health = r.ReadFixed(), Job = (CitizenJob)r.ReadInt(), HandId = r.ReadLong(), Father = r.ReadLong(), Mother = r.ReadLong(),
                 Spouse = r.ReadLong(), Village = r.ReadRef(ContentTable.Village), LabourUntil = r.ReadLong(), LabouredUntil = r.ReadLong(), Gone = (CitizenGone)r.ReadInt(), GoneAt = r.ReadLong(),
@@ -529,7 +529,19 @@ namespace Sim.Core.People
         /// <summary>The graduates on this close's card (spec 043 §3.7).</summary>
         public List<long> ScholarOffers { get; internal set; } = new List<long>();
 
-        public Citizen Citizen(long id) { return Citizens.Find(c => c.Id == id); }
+        /// <summary>The citizen with this id, or null. The list is in id order (ids only rise, and a citizen is added as he gets his), so it is halved, not walked (US-343).</summary>
+        public Citizen Citizen(long id)
+        {
+            int lo = 0, hi = Citizens.Count - 1;
+            while (lo <= hi)
+            {
+                int mid = (lo + hi) >> 1;
+                Citizen c = Citizens[mid];
+                if (c.Id == id) return c;
+                if (c.Id < id) lo = mid + 1; else hi = mid - 1;
+            }
+            return null;
+        }
 
         /// <summary>
         /// The founder's household (spec 035 §3.1), null until his wedding. Kept outside <see cref="Households"/> so it is never one of the town's
@@ -537,7 +549,19 @@ namespace Sim.Core.People
         /// </summary>
         public Household Family { get; internal set; }
 
-        public Household Household(long id) { return Family != null && Family.Id == id ? Family : Households.Find(x => x.Id == id); }
+        public Household Household(long id)
+        {
+            if (Family != null && Family.Id == id) return Family;
+            int lo = 0, hi = Households.Count - 1; // in id order, as the citizens
+            while (lo <= hi)
+            {
+                int mid = (lo + hi) >> 1;
+                Household x = Households[mid];
+                if (x.Id == id) return x;
+                if (x.Id < id) lo = mid + 1; else hi = mid - 1;
+            }
+            return null;
+        }
 
         /// <summary>A member of the founder's household (spec 035).</summary>
         public bool InFamily(Citizen c) { return Family != null && c.HouseholdId == Family.Id; }
@@ -550,10 +574,30 @@ namespace Sim.Core.People
         {
             get
             {
-                int n = 0;
-                foreach (Citizen c in Citizens) if (c.Living) n++;
-                return n;
+                // Asked for every home, every hour: counted again only when somebody came, went or was forgotten (US-343). A copy counts for itself.
+                if (_counted != Citizens || _countedList != Citizens.Count || _countedNext != NextCitizenId || _countedGone != _gone)
+                {
+                    int n = 0;
+                    foreach (Citizen c in Citizens) if (c.Living) n++;
+                    _living = n;
+                    _counted = Citizens;
+                    _countedList = Citizens.Count;
+                    _countedNext = NextCitizenId;
+                    _countedGone = _gone;
+                }
+                return _living;
             }
+        }
+
+        private int _living, _countedList;
+        private long _countedNext, _gone, _countedGone;
+        private List<Citizen> _counted;
+
+        /// <summary>A citizen dies, leaves or marries away: the one way to stop living here, so that <see cref="Population"/> knows.</summary>
+        internal void Depart(Citizen c, CitizenGone how)
+        {
+            c.Gone = how;
+            _gone++;
         }
 
         internal CitizensState Clone()

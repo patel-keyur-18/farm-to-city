@@ -141,9 +141,9 @@ namespace Sim.Core.Events
         public LeaveReason Reason { get; }
 
         /// <summary>Its first member's name (index into the names): the household is gone from the town when the event is read.</summary>
-        public int Name { get; }
+        public PersonName Name { get; }
 
-        public HouseholdLeft(long simTime, long householdId, int people, LeaveReason reason, int name) : base(simTime)
+        public HouseholdLeft(long simTime, long householdId, int people, LeaveReason reason, PersonName name) : base(simTime)
         {
             HouseholdId = householdId;
             Name = name;
@@ -158,12 +158,12 @@ namespace Sim.Core.Events
     public sealed class CitizenBorn : SimEvent
     {
         public long CitizenId { get; }
-        public int Name { get; }
+        public PersonName Name { get; }
         public bool Female { get; }
         public long HouseholdId { get; }
         public long MotherId { get; }
 
-        public CitizenBorn(long simTime, long citizenId, int name, bool female, long householdId, long motherId) : base(simTime)
+        public CitizenBorn(long simTime, long citizenId, PersonName name, bool female, long householdId, long motherId) : base(simTime)
         {
             CitizenId = citizenId;
             Name = name;
@@ -184,7 +184,7 @@ namespace Sim.Core.Events
         public long CitizenId { get; }
 
         /// <summary>Index into the names: a daughter who married away may be gone from the town when the event is read.</summary>
-        public int Name { get; }
+        public PersonName Name { get; }
         public bool MovedAway { get; }
         public long SpouseId { get; }
 
@@ -195,7 +195,7 @@ namespace Sim.Core.Events
         public long HouseholdId { get; }
         public long HomeHouseholdId { get; }
 
-        public CitizenMarried(long simTime, long citizenId, int name, bool movedAway, long spouseId, int village, long householdId, long homeHouseholdId) : base(simTime)
+        public CitizenMarried(long simTime, long citizenId, PersonName name, bool movedAway, long spouseId, int village, long householdId, long homeHouseholdId) : base(simTime)
         {
             CitizenId = citizenId;
             Name = name;
@@ -218,13 +218,13 @@ namespace Sim.Core.Events
         public long CitizenId { get; }
 
         /// <summary>Index into the names: they may be gone from the record when the event is read.</summary>
-        public int Name { get; }
+        public PersonName Name { get; }
         public bool Female { get; }
         public int Age { get; }
         public long HouseholdId { get; }
         public bool HouseEmpty { get; }
 
-        public CitizenDied(long simTime, long citizenId, int name, bool female, int age, long householdId, bool houseEmpty) : base(simTime)
+        public CitizenDied(long simTime, long citizenId, PersonName name, bool female, int age, long householdId, bool houseEmpty) : base(simTime)
         {
             CitizenId = citizenId;
             Name = name;
@@ -260,10 +260,10 @@ namespace Sim.Core.Events
         public int People { get; }
 
         /// <summary>The man's name, or the hand's (index into the names).</summary>
-        public int Name { get; }
+        public PersonName Name { get; }
         public long HandId { get; }
 
-        public FamilyMovedIn(long simTime, long householdId, long houseId, int people, int name, long handId) : base(simTime)
+        public FamilyMovedIn(long simTime, long householdId, long houseId, int people, PersonName name, long handId) : base(simTime)
         {
             HouseholdId = householdId;
             HouseId = houseId;

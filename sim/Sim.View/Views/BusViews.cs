@@ -79,7 +79,7 @@ namespace Sim.View.Views
             if (sim.State.Citizens != null)
                 foreach (Sim.Core.People.Household x in sim.State.Citizens.Households)
                 {
-                    Sim.Core.Land.Building home = x.Away ? null : sim.State.Land.Buildings.Find(h => h.Id == x.HomeId);
+                    Sim.Core.Land.Building home = x.Away ? null : sim.State.Land.FindBuilding(x.HomeId);
                     if (home != null && BusRules.Near(sim, home.TileId)) homes++;
                     if (BusRules.Happiness(sim, x) > 0) families++;
                 }

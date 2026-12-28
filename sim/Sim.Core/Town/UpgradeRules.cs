@@ -138,7 +138,7 @@ namespace Sim.Core.Town
         internal static CommandResult Order(Simulation sim, long buildingId, HouseLayout layout)
         {
             if (!On(sim)) return CommandResult.Reject(RejectReason.NoTownship);
-            Building b = sim.State.Land.Buildings.Find(x => x.Id == buildingId);
+            Building b = sim.State.Land.FindBuilding(buildingId);
             if (b == null) return CommandResult.Reject(RejectReason.UnknownBuilding);
             if (b.Builders || b.ForSale || !Check(sim, b, layout).Offered) return CommandResult.Reject(RejectReason.NotOffered);
             if (layout == HouseLayout.ShopHouse && !ShopHouseRules.RoadFront(sim, b.TileId)) return CommandResult.Reject(RejectReason.NotRoadFront);
@@ -156,7 +156,7 @@ namespace Sim.Core.Town
         /// <summary>The works are done: the house is pucca in its layout, and its family comes back (its rent moves at its next renewal).</summary>
         internal static void OnBuilt(Simulation sim, BuildProject p)
         {
-            Building b = sim.State.Land.Buildings.Find(x => x.Id == p.House);
+            Building b = sim.State.Land.FindBuilding(p.House);
             if (b == null) return;
             long t = sim.State.Clock.SimTime;
             bool divide = p.Kind == UpgradeDef.Divide;
@@ -186,23 +186,29 @@ namespace Sim.Core.Town
 
         /// <summary>
         /// The close, before any acre is bought (spec 037 §3.4): the builders raise their own homes to four flats, one for every 3 families turned
-        /// away, at most <c>buildersUpgradesPerClose</c>, in building order. The homes they will add count as homes at once.
+        /// away, at most <c>zoning.worksPerClose</c> (times the growth factor), in building order. The homes they will add count as homes at once.
         /// </summary>
         internal static void Close(Simulation sim)
         {
             if (!On(sim) || FlatRules.Def(sim) == null) return;
             TownshipState s = sim.State.Township;
             const int added = 3; // four flats in place of one home
-            int want = Math.Min(FlatRules.Def(sim).BuildersUpgradesPerClose, (s.TurnedAway + added - 1) / added), made = 0;
+            int want = Math.Min((int)GrowthRules.Scaled(sim, ZoningRules.Def(sim).WorksPerClose), (s.TurnedAway + added - 1) / added), made = 0;
             foreach (Building b in sim.State.Land.Buildings.ToArray())
             {
                 if (made >= want) break;
-                if (!b.Builders || !Check(sim, b).Offered || LandUseRules.On(sim) && LandUseRules.TouchesIndustry(sim, b.TileId)) continue; // no floor beside industry (spec 036 §3.4)
+                if (!BuildersMayRaise(sim, b)) continue;
                 sim.Emit(new HouseUpgradeStarted(sim.State.Clock.SimTime, b.Id, b.TileId, b.Owner));
                 ConstructionRules.Start(sim, UpgradeDef.Kind, BuildProject.Builders, b.TileId, 1, -1, Quote(sim, BuildProject.Builders), 0, b.Id, HouseLayout.Flats);
                 made++;
             }
             s.TurnedAway = Math.Max(0, s.TurnedAway - made * added);
+        }
+
+        /// <summary>A builder's home he could raise at a close; no floor beside industry (spec 036 §3.4).</summary>
+        public static bool BuildersMayRaise(Simulation sim, Building b)
+        {
+            return b.Builders && Check(sim, b).Offered && !(LandUseRules.On(sim) && LandUseRules.TouchesIndustry(sim, b.TileId));
         }
 
         /// <summary>Why a pucca house can't be built new on an acre (spec 037 §3.4), or Offered.</summary>

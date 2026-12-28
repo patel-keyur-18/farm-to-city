@@ -112,7 +112,7 @@ namespace Game.Presentation
             StartSession(_lastSyncWall);
             _alignPending = true;
             _choosing = RunOne.MustChoose(Sim); // held until the player chooses (AskWhichToRun)
-            _naming = MustName(); // held until the town is named (AskNames)
+            _naming = MustName() || MustAskFamily(); // held until the town is named (AskNames, AskFamilyName)
             if (o == null || o.State == null) { SaveNow(); RefreshTownName(); } // the first save of a new town
             if (o != null && o.State != null && (o.MigratedMap || o.Schema < MapMigration.RingTwoSchema)) { PlayerPrefs.DeleteKey(CamKey(_slot, "x")); PlayerPrefs.DeleteKey(CamKey(_slot, "y")); PlayerPrefs.DeleteKey(CamKey(_slot, "h")); } // spec 010 §3.4; the 32 × 24 map moved every world position (ADR 0229)
             if (o == null) return null;
@@ -137,6 +137,7 @@ namespace Game.Presentation
         private void AskWhichToRun()
         {
             if (MustName()) { AskNames(); return; } // a town is named first, then the rest of its cards (spec 034 §3.1)
+            if (MustAskFamily()) { AskFamilyName(true); return; }
             if (!RunOne.MustChoose(Sim)) { _choosing = false; return; }
             _choosing = true;
             ShowCard(RunOne.Card(_ctx), id =>
@@ -159,12 +160,33 @@ namespace Game.Presentation
 
         private bool MustName() { return Sim.Config.Game.Naming != null && !global::Sim.Core.Farm.NamingRules.Named(Sim); }
 
+        /// <summary>A town named before family names asks for the founder's, once (spec 048 §3.7): held the same way, so nobody is met before every family has its own.</summary>
+        private bool MustAskFamily() { return global::Sim.Core.Farm.NamingRules.AskFamily(Sim); }
+
+        /// <summary>The founder's family name: an older town's card at its load (<paramref name="load"/>), or later from its row in *You and your family*.</summary>
+        private void AskFamilyName(bool load)
+        {
+            _naming = load;
+            void Done(string name)
+            {
+                if (name != null) Run(new Command[] { new SetFamilyName(Sim.State.Clock.SimTime, name) });
+                _naming = false;
+                SaveNow();
+                Refresh(false);
+                if (load) AskWhichToRun();
+            }
+            NameCardVm card = NamingCard.Family(_ctx);
+            _safeRoot.schedule.Execute(() => _sheet.NameCard(card, vm => NamingCard.Check(_ctx, vm), (field, roll) => NamingCard.Roll(_ctx, card, field, roll),
+                vm => Done(vm.Fields[0].Value), () => Done(load ? "" : null))); // Not now: not asked again
+        }
+
         /// <summary>The naming card, free: a new town's before Dadi's letter, an older town's once at its load.</summary>
         private void AskNames()
         {
             _naming = true;
             RefreshTownName(); // the other town's name, which this one must not share
-            _safeRoot.schedule.Execute(() => _sheet.NameCard(NamingCard.New(_ctx), vm => NamingCard.Check(_ctx, vm), (field, roll) => NamingCard.Suggest(_ctx, field, roll), vm =>
+            NameCardVm card = NamingCard.New(_ctx);
+            _safeRoot.schedule.Execute(() => _sheet.NameCard(card, vm => NamingCard.Check(_ctx, vm), (field, roll) => NamingCard.Roll(_ctx, card, field, roll), vm =>
             {
                 Run(new[] { NamingCard.Command(vm, Sim.State.Clock.SimTime) });
                 _naming = MustName();
@@ -180,7 +202,8 @@ namespace Game.Presentation
         private void AskRename(bool town)
         {
             RefreshTownName();
-            _safeRoot.schedule.Execute(() => _sheet.NameCard(NamingCard.Rename(_ctx, town), vm => NamingCard.Check(_ctx, vm), (field, roll) => NamingCard.Suggest(_ctx, field, roll), vm =>
+            NameCardVm card = NamingCard.Rename(_ctx, town);
+            _safeRoot.schedule.Execute(() => _sheet.NameCard(card, vm => NamingCard.Check(_ctx, vm), (field, roll) => NamingCard.Roll(_ctx, card, field, roll), vm =>
             {
                 Run(new[] { NamingCard.Command(vm, Sim.State.Clock.SimTime) });
                 RefreshTownName();
@@ -434,6 +457,7 @@ namespace Game.Presentation
                 return true;
             }
             if (id == NamingCard.RenameFounderId || id == NamingCard.RenameTownId) { AskRename(id == NamingCard.RenameTownId); return true; }
+            if (id == NamingCard.AddFamilyId) { AskFamilyName(false); return true; }
             if (id == NamingCard.MatchId) { AskMatch(); return true; }
             switch (id)
             {

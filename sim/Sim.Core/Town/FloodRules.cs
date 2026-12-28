@@ -105,7 +105,7 @@ namespace Sim.Core.Town
             if (sim.State.Citizens != null)
                 foreach (Household x in sim.State.Citizens.Households)
                 {
-                    Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+                    Building home = sim.State.Land.FindBuilding(x.HomeId);
                     if (home != null && home.TileId >= 0 && OnPlain(sim, home.TileId) && !Upstairs(home, x)) families++;
                 }
             if (sim.State.Businesses != null)
@@ -125,7 +125,7 @@ namespace Sim.Core.Town
             if (sim.State.Citizens != null)
                 foreach (Household x in sim.State.Citizens.Households)
                 {
-                    Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+                    Building home = sim.State.Land.FindBuilding(x.HomeId);
                     if (home == null || home.TileId < 0 || !OnPlain(sim, home.TileId) || Upstairs(home, x)) continue;
                     long loss = Money.MulRate(x.Savings, d.SavingsShare * factor);
                     x.Savings -= loss;

@@ -164,7 +164,7 @@ namespace Sim.View.Views
             int near = 0;
             foreach (var x in asking)
             {
-                Sim.Core.Land.Building home = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);
+                Sim.Core.Land.Building home = sim.State.Land.FindBuilding(x.HomeId);
                 if (water) { if (home != null && home.TileId >= 0 && CoverageRules.Within(sim, home.TileId, UtilityRules.Def(sim, UtilityDef.Tower).Tile, UtilityRules.Def(sim, UtilityDef.Tower).Reach)) near++; }
                 else if (home == null || CivicRules.Covered(sim, civic, home.TileId)) near++;
             }

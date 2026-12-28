@@ -47,6 +47,25 @@ namespace Sim.Core.Farm
         /// <summary>True once the town has its names (the naming card answered).</summary>
         public static bool Named(Simulation sim) { return sim.State.Farm?.Founder.Name != null; }
 
+        /// <summary>A town from before family names, whose founder hasn't been asked for his (spec 048 §3.7).</summary>
+        public static bool AskFamily(Simulation sim) { return Named(sim) && sim.Config.Game.Naming != null && !sim.State.Farm.Founder.FamilyNameAsked && sim.State.Farm.Founder.FamilyName == null; }
+
+        /// <summary>
+        /// The founder's first family name, or none for an empty one. Typed at the end of his name already ("Ravi Patel"), it leaves the first name; with <paramref name="replacesLast"/> (his own card, which offers that last word) whatever he chose takes its place. No other new family is given
+        /// it (<see cref="People.NameRules"/>), and on his first card one that had just been given it gets another.
+        /// </summary>
+        internal static void SetFamily(Simulation sim, string family, bool replacesLast = false)
+        {
+            FounderState s = sim.State.Farm.Founder;
+            bool first = !s.FamilyNameAsked;
+            s.FamilyNameAsked = true;
+            if (string.IsNullOrEmpty(family)) return;
+            s.FamilyName = family;
+            int last = s.Name.LastIndexOf(' ');
+            if (last > 0 && (replacesLast || SameName(s.Name.Substring(last + 1), family))) s.Name = s.Name.Substring(0, last);
+            People.NameRules.FounderNamed(sim, first);
+        }
+
         /// <summary>A rename's cost today (spec 034 §3.1): the content's amount × the price index.</summary>
         public static long RenameCost(Simulation sim, bool town)
         {

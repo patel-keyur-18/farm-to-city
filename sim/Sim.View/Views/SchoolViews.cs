@@ -246,12 +246,12 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             Citizen c = sim.State.Citizens.Citizen(id);
             WhyVm vm = New(ctx, "why.citizenSchool.title", CitizenSheet.Schooling(ctx, c));
-            Text(vm, ctx, "why.citizenSchool." + CitizenSheet.SchoolingKey(sim, c), "name", TownWords.Name(ctx, c),
+            Text(vm, ctx, "why.citizenSchool." + CitizenSheet.SchoolingKey(sim, c), "name", TownWords.First(ctx, c),
                 "years", ctx.Fmt.Integer(CitizenSheet.SchoolingKey(sim, c).StartsWith("secondary") ? Sim.Core.Town.SecondarySchoolRules.Def(sim).Years : SchoolRules.On(sim) ? SchoolRules.Def(sim).PrimaryYears : 0));
             if (CitizenSheet.SchoolingKey(sim, c) == "pupil")
             {
                 int k = SchoolRules.SeasonsToFinish(sim, c);
-                Text(vm, ctx, k < 0 ? "why.citizenSchool.tooOld" : "why.citizenSchool.readsIn", "name", TownWords.Name(ctx, c),
+                Text(vm, ctx, k < 0 ? "why.citizenSchool.tooOld" : "why.citizenSchool.readsIn", "name", TownWords.First(ctx, c),
                     "seasons", k < 0 ? "" : ctx.Strings.Plural("school.seasons", k));
                 Text(vm, ctx, "why.schoolPupils.whole");
             }

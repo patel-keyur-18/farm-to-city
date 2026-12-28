@@ -10,10 +10,10 @@ namespace Sim.Content
         {
             const string root = "town";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate", "police", "fire", "embankment", "crimeSize", "river", "plants");
+            OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate", "police", "fire", "embankment", "crimeSize", "river", "plants", "growth");
             const string lp = root + ".landUse", ep = root + ".estate", hp = root + ".homes";
             JObject h = Object(Required(o, root, "homes"), hp);
-            OnlyFields(h, hp, "flatBaseRent", "firstFloorPremium", "terraceBelonging", "moveOutBelonging", "buildersUpgradesPerClose", "puccaValue", "oneFamilyHappiness", "shopRent", "shopJobs", "shopTenantChance", "shopTrades", "roadFrontScore", "shopFitOutShare");
+            OnlyFields(h, hp, "flatBaseRent", "firstFloorPremium", "terraceBelonging", "moveOutBelonging", "puccaValue", "oneFamilyHappiness", "shopRent", "shopJobs", "shopTenantChance", "shopTrades", "roadFrontScore", "shopFitOutShare");
             JObject l = Object(Required(o, root, "landUse"), lp);
             OnlyFields(l, lp, "feeRate", "inPlanValue");
             JObject e = Object(Required(o, root, "estate"), ep);
@@ -53,8 +53,18 @@ namespace Sim.Content
             const string gp = root + ".gate";
             JObject gj = Object(Required(o, root, "gate"), gp);
             OnlyFields(gj, gp, "population", "jobs", "surplusCloses");
+            const string wp = root + ".growth";
+            JObject w0 = Object(Required(o, root, "growth"), wp);
+            OnlyFields(w0, wp, "from", "span", "max", "slowFrom", "limit");
+            var growth = new GrowthDef
+            {
+                From = BoundedInt(w0, wp, "from", 0, 5000), Span = BoundedInt(w0, wp, "span", 50, 5000), Max = Bounded(w0, wp, "max", "1", "10"),
+                SlowFrom = BoundedInt(w0, wp, "slowFrom", 100, 20000), Limit = BoundedInt(w0, wp, "limit", 101, 20000),
+            };
+            if (growth.Limit <= growth.SlowFrom) throw new ContentException(Join(wp, "limit"), "must be over slowFrom");
             return new TownDefs
             {
+                Growth = growth,
                 Secondary = secondary,
                 Stations = stations,
                 Embankment = Embankment(o, root, treasury, map),
@@ -71,7 +81,6 @@ namespace Sim.Content
                     FirstFloorPremium = Bounded(h, hp, "firstFloorPremium", "0", "0.20"),
                     TerraceBelonging = Bounded(h, hp, "terraceBelonging", "0", "0.10"),
                     MoveOutBelonging = Bounded(h, hp, "moveOutBelonging", "0", "0.25"),
-                    BuildersUpgradesPerClose = BoundedInt(h, hp, "buildersUpgradesPerClose", 1, 4),
                     PuccaValue = Money(Required(h, hp, "puccaValue"), Join(hp, "puccaValue")),
                     OneFamilyHappiness = BoundedInt(h, hp, "oneFamilyHappiness", 0, 5),
                     ShopRent = Money(Required(h, hp, "shopRent"), Join(hp, "shopRent")),

@@ -14,6 +14,12 @@ namespace Sim.View.Views
         public string Label { get; internal set; }
         public string Value { get; set; } // the presentation writes what is typed
         public string Error { get; internal set; }
+
+        /// <summary>What the die last put there: a box that still holds it may change with the one beside it.</summary>
+        internal string Suggested { get; set; }
+
+        /// <summary>May be left empty: the founder's family name (spec 048 §3.7).</summary>
+        public bool Optional { get; internal set; }
     }
 
     /// <summary>
@@ -39,6 +45,9 @@ namespace Sim.View.Views
         public bool Rename { get; internal set; }
         public bool Town { get; internal set; }
 
+        /// <summary>The founder's family name alone (spec 048 §3.7): an older town's, once, or from *You and your family*.</summary>
+        public bool FamilyName { get; internal set; }
+
         /// <summary>Dadi's match: the bride's name, and the wedding paid on the button (spec 035 §3.2).</summary>
         public bool Match { get; internal set; }
 
@@ -51,8 +60,8 @@ namespace Sim.View.Views
 
     public static class NamingCard
     {
-        public const string FounderField = "founder", TownField = "town", BrideField = "bride", SonField = "son", DaughterField = "daughter";
-        public const string RenameFounderId = "rename:founder", RenameTownId = "rename:town";
+        public const string FounderField = "founder", FamilyField = "family", TownField = "town", BrideField = "bride", SonField = "son", DaughterField = "daughter";
+        public const string RenameFounderId = "rename:founder", RenameTownId = "rename:town", AddFamilyId = "name:family";
         public const string MatchId = "match"; // *Find a match* (spec 035 §3.2)
 
         /// <summary>The new town's card, with a suggestion in each box (an older town's names are asked the same way, once, free).</summary>
@@ -61,9 +70,41 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             var vm = new NameCardVm { Title = s.Get("naming.title"), Text = s.Get("naming.text"), Hint = s.Get("naming.hint"), SubmitLabel = s.Get("naming.start") };
             vm.Fields.Add(new NameFieldVm { Id = FounderField, Label = s.Get("naming.founder"), Value = Suggest(ctx, FounderField, 0) });
+            vm.Fields.Add(new NameFieldVm { Id = FamilyField, Label = s.Get("naming.family"), Optional = true });
             vm.Fields.Add(new NameFieldVm { Id = TownField, Label = s.Get("naming.town"), Value = Suggest(ctx, TownField, 0) });
+            Roll(ctx, vm, FamilyField, 0);
             Check(ctx, vm);
             return vm;
+        }
+
+        /// <summary>
+        /// The founder's family name (spec 048 §3.7, Preview 74): free, asked once when a town from before family names is opened, and any time later from *You and your family*.
+        /// A name of two words offers its last one.
+        /// </summary>
+        public static NameCardVm Family(ViewContext ctx)
+        {
+            var s = ctx.Strings;
+            FounderState f = ctx.Sim.State.Farm.Founder;
+            int last = f.Name.LastIndexOf(' ');
+            string own = last > 0 ? NamingRules.Tidy(f.Name.Substring(last + 1)) : null;
+            if (own != null && NamingRules.Check(ctx.Sim.Config.Game.Naming, own) != NameProblem.None) own = null;
+            var vm = new NameCardVm
+            {
+                FamilyName = true, Title = s.Get("naming.familyTitle"), Text = s.Get("naming.familyText", "town", f.TownName, "name", own == null ? f.Name : f.Name.Substring(0, last)),
+                Hint = s.Get(f.FamilyNameAsked ? "naming.familyHint" : "naming.familyHintFirst"), SubmitLabel = s.Get("naming.familyKeep"), CancelLabel = s.Get("naming.notNow"),
+            };
+            vm.Fields.Add(new NameFieldVm { Id = FamilyField, Label = s.Get("naming.family"), Value = own });
+            if (own == null) Roll(ctx, vm, FamilyField, 0);
+            Check(ctx, vm);
+            return vm;
+        }
+
+        /// <summary>The row that adds it while there is none (*You and your family*), or null.</summary>
+        public static LineVm FamilyRow(ViewContext ctx)
+        {
+            var s = ctx.Strings;
+            if (ctx.Sim.State.Farm.Founder.FamilyName != null) return null;
+            return new LineVm(s.Get("founder.familyName"), s.Get("founder.familyNone")) { Action = new ActionVm(AddFamilyId, s.Get("naming.add"), s.Get("naming.free"), ActionKind.Primary, true, null, null) };
         }
 
         /// <summary>The one paid rename of the founder or the town, its box holding today's name.</summary>
@@ -72,16 +113,18 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             FounderState f = ctx.Sim.State.Farm.Founder;
             long cost = NamingRules.RenameCost(ctx.Sim, town);
+            bool both = !town && f.FamilyName != null; // one payment, either name or both (spec 048 §3.7)
             var vm = new NameCardVm
             {
                 Rename = true, Town = town,
-                Title = s.Get(town ? "naming.renameTownTitle" : "naming.renameFounderTitle"),
-                Text = s.Get(town ? "naming.renameTownText" : "naming.renameFounderText", "town", f.TownName, "name", f.Name),
-                Hint = s.Get("naming.renameHint"),
+                Title = s.Get(town ? "naming.renameTownTitle" : both ? "naming.renameNamesTitle" : "naming.renameFounderTitle"),
+                Text = s.Get(town ? "naming.renameTownText" : both ? "naming.renameNamesText" : "naming.renameFounderText", "town", f.TownName, "name", f.Name),
+                Hint = s.Get(both ? "naming.renameNamesHint" : "naming.renameHint"),
                 SubmitLabel = s.Get("naming.change"), SubmitDetail = s.Get("naming.pay", "cost", ctx.Fmt.Amount(cost)), CancelLabel = s.Get("naming.notNow"),
             };
             vm.Fields.Add(town ? new NameFieldVm { Id = TownField, Label = s.Get("naming.town"), Value = f.TownName }
-                : new NameFieldVm { Id = FounderField, Label = s.Get("naming.founder"), Value = f.Name });
+                : new NameFieldVm { Id = FounderField, Label = s.Get(both ? "naming.first" : "naming.founder"), Value = f.Name });
+            if (both) vm.Fields.Add(new NameFieldVm { Id = FamilyField, Label = s.Get("naming.family"), Value = f.FamilyName });
             Check(ctx, vm);
             return vm;
         }
@@ -121,7 +164,7 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             long cost = FamilyRules.WeddingCost(sim);
             int plan = sim.State.Farm.Founder.DietPlan, pct = FamilyRules.ScalePct(sim), adult = FamilyRules.Defs(sim).AdultWeightPct;
-            string name = TownWords.Name(ctx, c), village = FamilyCard.VillageName(ctx, FamilyRules.MatchVillageOf(sim, c)), money = ctx.Fmt.Amount(cost);
+            string name = TownWords.First(ctx, c), village = FamilyCard.VillageName(ctx, FamilyRules.MatchVillageOf(sim, c)), money = ctx.Fmt.Amount(cost);
             string hint = c.Female ? s.Get("family.childMatch.hintDaughter", "cost", money, "village", village, "living", ctx.Fmt.Amount(FamilyRules.LivingCostAt(sim, plan, pct - adult)))
                 : FamilyRules.HasRoom(sim) ? s.Get("family.childMatch.hintSon", "cost", money, "living", ctx.Fmt.Amount(FamilyRules.LivingCostAt(sim, plan, pct + adult)),
                     "hours", FamilyView.Hours(ctx, FamilyRules.Defs(sim).GrownHours))
@@ -148,10 +191,10 @@ namespace Sim.View.Views
             var vm = new NameCardVm
             {
                 Child = c.Id,
-                Title = s.Get("family.born." + g), Text = s.Get("family.bornText." + g, "wife", mother == null ? "" : TownWords.Name(ctx, mother)),
+                Title = s.Get("family.born." + g), Text = s.Get("family.bornText." + g, "wife", mother == null ? "" : TownWords.First(ctx, mother)),
                 Hint = s.Get("family.bornHint." + g), SubmitLabel = s.Get("family.nameIt." + g),
             };
-            vm.Fields.Add(new NameFieldVm { Id = c.Female ? DaughterField : SonField, Label = s.Get("family.bornField." + g), Value = PeopleWords.Name(ctx, c.Name) });
+            vm.Fields.Add(new NameFieldVm { Id = c.Female ? DaughterField : SonField, Label = s.Get("family.bornField." + g), Value = PeopleWords.First(ctx, c.Name) });
             Check(ctx, vm);
             return vm;
         }
@@ -170,7 +213,8 @@ namespace Sim.View.Views
                 string name = NamingRules.Tidy(f.Value);
                 NameProblem p = NamingRules.Check(d, name);
                 string other = SettingsSheet.OtherTownName(ctx);
-                f.Error = p == NameProblem.Length ? s.Get("naming.error.length", "min", ctx.Fmt.Integer(d.MinLength), "max", ctx.Fmt.Integer(d.MaxLength))
+                f.Error = f.Optional && name.Length == 0 ? null
+                    : p == NameProblem.Length ? s.Get("naming.error.length", "min", ctx.Fmt.Integer(d.MinLength), "max", ctx.Fmt.Integer(d.MaxLength))
                     : p == NameProblem.Letters ? s.Get("naming.error.letters")
                     : f.Id == TownField && NamingRules.SameName(name, other) ? s.Get("naming.error.taken", "name", other)
                     : null;
@@ -179,8 +223,8 @@ namespace Sim.View.Views
             if (vm.Rename)
             {
                 FounderState fs = ctx.Sim.State.Farm.Founder;
-                string now = vm.Town ? fs.TownName : fs.Name;
-                if (vm.Fields[0].Error == null && NamingRules.Tidy(vm.Fields[0].Value) == now) ok = false; // the same name is no change
+                bool same = vm.Fields.TrueForAll(f => NamingRules.Tidy(f.Value) == (f.Id == TownField ? fs.TownName : f.Id == FamilyField ? fs.FamilyName : fs.Name));
+                if (ok && same) ok = false; // the same name is no change
                 if (!ctx.Sim.State.Ledger.CanAfford(NamingRules.RenameCost(ctx.Sim, vm.Town))) ok = false;
             }
             if (vm.Match)
@@ -216,10 +260,46 @@ namespace Sim.View.Views
                 }
                 return town;
             }
+            if (field == FamilyField) return FamilySuggestion(ctx, ctx.Sim.State.Farm.Founder.Name, roll);
             bool female = field == BrideField || field == DaughterField; // a bride's or a daughter's name from the women's names (spec 035 §3.2, §3.7)
             var names = new List<string>();
-            foreach (NameDef n in g.People.Names) if (n.Female == female) names.Add(ctx.Strings.Get(n.NameKey));
+            // Your bride's and your children's names belong with yours (spec 048 §3.1); the founder's own may be anybody's.
+            bool[] uses = field == FounderField ? null : g.People.NameGroups[NameRules.FounderGroup(ctx.Sim)].Uses;
+            foreach (NameDef n in g.People.Names) if (n.Female == female && (uses == null || uses[n.Group] && NameRules.BelongTogether(ctx.Sim, ctx.Strings.Get(n.NameKey), ctx.Sim.State.Farm.Founder.FamilyName))) names.Add(ctx.Strings.Get(n.NameKey));
             return names[NamingRules.Suggestion(ctx.Sim.State.Seed, female ? 2 : 0, roll, names.Count)];
+        }
+
+        /// <summary>
+        /// A family name that belongs with the first name beside it, never the one in the box now, so that the die always turns. While enough of them are nobody's in the town, one of
+        /// those: his is his own (spec 048 §3.7).
+        /// </summary>
+        private static string FamilySuggestion(ViewContext ctx, string first, int roll, string now = null)
+        {
+            Simulation sim = ctx.Sim;
+            int[] families = NameRules.FamiliesNow(sim);
+            List<string> free = new List<string>(), all = new List<string>();
+            for (int i = 0; i < families.Length; i++)
+            {
+                string name = ctx.Strings.Get(sim.Config.Game.People.FamilyNames[i].NameKey);
+                if (name == now || !NameRules.BelongTogether(sim, first, name)) continue;
+                all.Add(name);
+                if (families[i] == 0) free.Add(name);
+            }
+            if (free.Count >= 5) all = free;
+            return all[NamingRules.Suggestion(sim.State.Seed, 3, roll, all.Count)];
+        }
+
+        /// <summary>
+        /// The die beside a box on the founder's cards: puts the next suggestion in it. A new first name may not belong with the family name beside it: that one changes too,
+        /// but only while it is still a suggestion, never one the player typed.
+        /// </summary>
+        public static string Roll(ViewContext ctx, NameCardVm vm, string field, int roll)
+        {
+            NameFieldVm box = vm.Fields.Find(f => f.Id == field), first = vm.Fields.Find(f => f.Id == FounderField), family = vm.Fields.Find(f => f.Id == FamilyField);
+            box.Value = box.Suggested = field == FamilyField ? FamilySuggestion(ctx, first != null ? first.Value : ctx.Sim.State.Farm.Founder.Name, roll, box.Value) : Suggest(ctx, field, roll);
+            if (field == FounderField && family?.Suggested != null && family.Value == family.Suggested && !NameRules.BelongTogether(ctx.Sim, first.Value, family.Value))
+                family.Value = family.Suggested = FamilySuggestion(ctx, first.Value, roll);
+            return box.Value;
         }
 
         /// <summary>The command the card's button sends.</summary>
@@ -228,8 +308,9 @@ namespace Sim.View.Views
             if (vm.Match) return new Marry(at, vm.Fields[0].Value);
             if (vm.Child != 0) return new NameChild(at, vm.Child, vm.Fields[0].Value);
             if (vm.MatchFor != 0) return new AnswerMatch(at, vm.MatchFor, true);
-            if (vm.Rename) return new Rename(at, vm.Town, vm.Fields[0].Value);
-            return new NameTown(at, vm.Fields[0].Value, vm.Fields[1].Value);
+            if (vm.FamilyName) return new SetFamilyName(at, vm.Fields[0].Value);
+            if (vm.Rename) return new Rename(at, vm.Town, vm.Fields[0].Value, vm.Fields.Count > 1 ? vm.Fields[1].Value : null);
+            return new NameTown(at, vm.Fields[0].Value, vm.Fields[2].Value, vm.Fields[1].Value);
         }
 
         /// <summary>

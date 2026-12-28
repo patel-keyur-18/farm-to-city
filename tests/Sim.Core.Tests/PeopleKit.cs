@@ -101,9 +101,10 @@ namespace Sim.Core.Tests
         {
             CitizensState s = sim.State.Citizens;
             var x = new Household { Id = s.NextHouseholdId++, HomeId = homeId };
+            int family = NameRules.Family(sim, NameRules.OfCitizen | (ulong)s.NextCitizenId);
             foreach (int age in ages)
             {
-                var c = new Citizen { Id = s.NextCitizenId++, Name = 0, BornSeason = CitizenRules.BornFor(sim, age), HouseholdId = x.Id, Health = Maths.Fixed.One };
+                var c = new Citizen { Id = s.NextCitizenId, Name = NameRules.Draw(sim, NameRules.OfCitizen | (ulong)s.NextCitizenId++, false, family), BornSeason = CitizenRules.BornFor(sim, age), HouseholdId = x.Id, Health = Maths.Fixed.One };
                 s.Citizens.Add(c);
                 x.Members.Add(c.Id);
             }

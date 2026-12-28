@@ -42,19 +42,41 @@ namespace Sim.Core.Town
             return false;
         }
 
+        /// <summary>Every taken home of the town, for a walk over all its houses (US-343): <see cref="Taken"/>'s answers, asked by <see cref="Key"/>, never walked.</summary>
+        public static HashSet<long> AllTaken(Simulation sim)
+        {
+            var taken = new HashSet<long>();
+            foreach (Household x in sim.State.Citizens.Households)
+            {
+                if (x.HomeId > 0) { taken.Add(Key(x.HomeId, 0)); taken.Add(Key(x.HomeId, x.Flat)); }
+                if (x.AwayHomeId > 0) { taken.Add(Key(x.AwayHomeId, 0)); taken.Add(Key(x.AwayHomeId, x.AwayFlat)); }
+            }
+            return taken;
+        }
+
+        private static long Key(long building, int flat) { return building * 16 + flat; }
+
+        /// <summary>The homes of a house nobody lives in or lodges in, from <see cref="AllTaken"/>.</summary>
+        public static int Empty(Building b, HashSet<long> taken)
+        {
+            int n = 0;
+            for (int i = 0; i < Homes(b); i++) if (!taken.Contains(Key(b.Id, FlatNumber(b, i)))) n++;
+            return n;
+        }
+
         /// <summary>
         /// The lowest-numbered free flat of a house (0 for a whole house that stands empty), or −1: none is free, or the house is being worked on.
         /// A house for sale is nobody's free home: it waits for its buyer (spec 038 §3.5).
-        /// With <paramref name="keepOffer"/>, a house offered to a hand keeps one back for him (spec 014 §3.13).
+        /// With <paramref name="keepOffer"/>, a house offered to a hand keeps one back for him (spec 014 §3.13). <paramref name="taken"/>: <see cref="AllTaken"/>, for a walk over many houses.
         /// </summary>
-        public static int FreeFlat(Simulation sim, Building b, bool keepOffer = true)
+        public static int FreeFlat(Simulation sim, Building b, bool keepOffer = true, HashSet<long> taken = null)
         {
             if (sim.State.Citizens == null || b.ForSale || UpgradeRules.Underway(sim, b.Id) != null) return -1;
             bool keep = keepOffer && b.Id == sim.State.Citizens.OfferHouseId;
             for (int i = 0; i < Homes(b); i++)
             {
                 int flat = FlatNumber(b, i);
-                if (Taken(sim, b, flat)) continue;
+                if (taken != null ? taken.Contains(Key(b.Id, flat)) : Taken(sim, b, flat)) continue;
                 if (!keep) return flat;
                 keep = false;
             }
@@ -94,7 +116,7 @@ namespace Sim.Core.Town
         /// <summary>The works begin: the house's families, and anyone lodging there, go to an empty home of the same owner, else to relatives.</summary>
         internal static void MoveOut(Simulation sim, long buildingId)
         {
-            Building b = sim.State.Land.Buildings.Find(y => y.Id == buildingId);
+            Building b = sim.State.Land.FindBuilding(buildingId);
             if (b == null || sim.State.Citizens == null) return;
             foreach (Household x in sim.State.Citizens.Households)
             {
@@ -142,7 +164,7 @@ namespace Sim.Core.Town
             long t = sim.State.Clock.SimTime;
             if (x.Rent > 0)
             {
-                Building temp = x.AwayHomeId > 0 ? sim.State.Land.Buildings.Find(y => y.Id == x.AwayHomeId) : null;
+                Building temp = x.AwayHomeId > 0 ? sim.State.Land.FindBuilding(x.AwayHomeId) : null;
                 long paid = temp == null ? 0 : System.Math.Min(x.Rent, HomeRent(sim, temp, x.AwayFlat));
                 x.RentCut += Money.MulRate(x.Rent - paid, Fixed.FromRatio(t - x.AwaySince, sim.Clock.SecondsPerSeason));
             }
@@ -188,7 +210,7 @@ namespace Sim.Core.Town
         public static RejectReason CanSetLayout(Simulation sim, long buildingId, HouseLayout layout)
         {
             if (!UpgradeRules.On(sim) || Def(sim) == null) return RejectReason.NoTownship;
-            Building b = sim.State.Land.Buildings.Find(y => y.Id == buildingId);
+            Building b = sim.State.Land.FindBuilding(buildingId);
             if (b == null || !HouseRules.IsHouse(sim, b)) return RejectReason.UnknownBuilding;
             if (b.Builders) return RejectReason.NotOwned;
             if (!b.Pucca || b.Layout == layout || UpgradeRules.Underway(sim, b.Id) != null) return RejectReason.NotOffered;
@@ -206,7 +228,7 @@ namespace Sim.Core.Town
         {
             RejectReason r = CanSetLayout(sim, buildingId, layout);
             if (r != RejectReason.None) return CommandResult.Reject(r);
-            Building b = sim.State.Land.Buildings.Find(y => y.Id == buildingId);
+            Building b = sim.State.Land.FindBuilding(buildingId);
             BuildQuote q = DivideQuote(sim);
             long cost = q.Total;
             if (!sim.State.Ledger.CanAfford(cost)) return CommandResult.Reject(RejectReason.InsufficientFunds);

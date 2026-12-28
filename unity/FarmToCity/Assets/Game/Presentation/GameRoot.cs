@@ -356,7 +356,7 @@ namespace Game.Presentation
                         // One of your townspeople stays at home (ADR 0083): nobody moved in.
                         Hand hired = Sim.State.People.Hand(hh.HandId);
                         Toast(hired != null && hired.HutId == 0
-                            ? _strings.Get("toast.townHandHired", "name", _strings.Get(Sim.Config.Game.People.Names[hired.Name].NameKey))
+                            ? _strings.Get("toast.townHandHired", "name", PeopleWords.First(_ctx, hired.Name))
                             : _strings.Get("toast.handHired"));
                         break;
                     case EventRaised er: // spec 027: a card comes up on its own in its turn; closing it keeps it on the bell
@@ -587,7 +587,8 @@ namespace Game.Presentation
                 case "Business": _sheet.Show(BusinessSheet.Build(_ctx, r.Id, r.Arg), refreshOnly); break;
                 case "BusinessReport": _sheet.Show(BusinessReportSheet.Build(_ctx, r.Id, r.Arg), refreshOnly); break;
                 case "BusinessCash": _sheet.Show(BusinessCashSheet.Build(_ctx, r.Id, r.Arg), refreshOnly); break;
-                case "Town": _sheet.Show(TownSheet.Build(_ctx, r.Arg), refreshOnly); break;
+                case "Town": _sheet.Show(TownSheet.Build(_ctx, r.Arg, (int)r.Id), refreshOnly); break;
+                case FindFamilySheet.Kind: _sheet.Show(FindFamilySheet.Build(_ctx, r.Arg), refreshOnly); break;
                 case "Household":
                     if (Sim.State.Citizens?.Household(r.Id) == null) { _sheet.Close(); break; } // the family left
                     _sheet.Show(HouseholdSheet.Build(_ctx, r.Id), refreshOnly);

@@ -30,25 +30,16 @@ namespace Sim.Core.People
             PeopleDefs p = sim.Config.Game.People;
             var s = new PeopleState();
             sim.State.People = s;
-            var used = new bool[p.Names.Count];
-            for (int i = 0; i < p.Pool.RosterSize; i++) s.Roster.Add(NewNeighbour(sim, i + 1, used));
+            for (int i = 0; i < p.Pool.RosterSize; i++) s.Roster.Add(NewNeighbour(sim, i + 1));
             DrawPool(sim);
         }
 
-        /// <summary>A neighbour with a seeded name none of <paramref name="used"/> has (stream People, counter = id − 1) and one trait.</summary>
-        private static Neighbour NewNeighbour(Simulation sim, long id, bool[] used)
+        /// <summary>A neighbour, a man or a woman, with a name of their own and one trait (stream People, counter = id − 1).</summary>
+        private static Neighbour NewNeighbour(Simulation sim, long id)
         {
             PeopleDefs p = sim.Config.Game.People;
-            int left = 0;
-            foreach (bool u in used) if (!u) left++;
-            int k = (int)Rng.Below(Rng.Next(sim.State.Seed, RngStream.People, (ulong)(id - 1), 0), (ulong)left);
-            int name = -1;
-            for (int n = 0; n < used.Length; n++)
-            {
-                if (used[n]) continue;
-                if (k-- == 0) { name = n; break; }
-            }
-            used[name] = true;
+            ulong key = NameRules.OfNeighbour | (ulong)id;
+            PersonName name = NameRules.Draw(sim, key, NameRules.Female(sim, key));
             int trait = (int)Rng.Below(Rng.Next(sim.State.Seed, RngStream.People, (ulong)(id - 1), 1), (ulong)p.Traits.Count);
             return new Neighbour { Id = id, Name = name, Trait = trait };
         }
@@ -247,7 +238,8 @@ namespace Sim.Core.People
             int skill = p.Hand.SkillMin + bonus + (int)Rng.Below(Rng.Next(seed, RngStream.Applicants, (ulong)id, 1), (ulong)(p.Hand.SkillMax - p.Hand.SkillMin + 1));
             int t1 = (int)Rng.Below(Rng.Next(seed, RngStream.Applicants, (ulong)id, 2), (ulong)p.Traits.Count);
             int t2 = PeopleRules.SecondTrait(sim, Rng.Next(seed, RngStream.Applicants, (ulong)id, 3), t1);
-            int name = (int)Rng.Below(Rng.Next(seed, RngStream.Applicants, (ulong)id, 4), (ulong)p.Names.Count);
+            ulong key = NameRules.OfApplicant | (ulong)id;
+            PersonName name = NameRules.Draw(sim, key, NameRules.Female(sim, key));
             s.Applicants.Add(new Applicant
             {
                 Id = id, Name = name, Skill = System.Math.Min(100, skill), Trait1 = t1, Trait2 = t2, AboveMarket = above, ArrivedAt = sim.State.Clock.SimTime,
@@ -310,10 +302,7 @@ namespace Sim.Core.People
             long id = 0;
             foreach (Neighbour n in s.Roster) id = System.Math.Max(id, n.Id);
             s.Roster.RemoveAt(at);
-            var used = new bool[sim.Config.Game.People.Names.Count];
-            foreach (Neighbour n in s.Roster) used[n.Name] = true;
-            foreach (Hand h in s.Hands) used[h.Name] = true;
-            s.Roster.Add(NewNeighbour(sim, id + 1, used));
+            s.Roster.Add(NewNeighbour(sim, id + 1));
         }
 
         private static void WaitingApplicants(Simulation sim)

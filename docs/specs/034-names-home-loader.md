@@ -33,7 +33,7 @@ The town feels like the player's own from the first second: they name the founde
 | Rule | Behaviour |
 | --- | --- |
 | What is named | Each town has a **founder name** and a **town name**, both in the town's sim state (saved and hashed). Each slot (spec 031) is its own game: Town 2 has its own founder and town names. |
-| The naming card | A new town opens with one card before Dadi's letter: "Name your founder and your town", two text boxes each pre-filled with a suggestion, a dice button beside each for another suggestion, and **Start**. Time waits for the card (as ADR 0173's card). Under the boxes: "These names stay. You can change each once later, for coins." |
+| The naming card | A new town opens with one card before Dadi's letter: "Name your founder and your town", two text boxes each pre-filled with a suggestion, a dice button beside each for another suggestion, and **Start**. Time waits for the card (as ADR 0173's card). Under the boxes: "The family name can wait. Each can be changed once, for coins." Since spec 048 (Preview 74) a third box, *Family name*, may be left empty. |
 | Existing towns | A save with no names (schema ≤ 25) shows "Town 1" / "Town 2" as today and, at its next load, the same card once, free. |
 | Suggestions | The founder's: the men's names from the people names list (`people.json`). The town's: `naming.json` `townSuggestions`, invented valley names (ADR 0001, no real places). Picked by a hash of the town's seed and the die's count (ADR 0208 §6), so a dice roll is repeatable; the town's suggestion skips the other town's name. |
 | Valid name | After tidying (trim, collapse double spaces, capitalise the first letter): `minLength`–`maxLength` characters (2–16); only letters (Latin, accented Latin), space, hyphen, apostrophe, period. Anything else is refused with a reason under the box ("Use 2–16 letters"; "Letters only"). **Start** stays locked until both names are valid. |
@@ -153,9 +153,10 @@ Previews before code: 44 the naming card (new town; rename with a price), 45 the
 +------------------------------------------------+
 |        Name your founder and your town         |
 |  Founder  [ Ravi            ] (dice)           |
+|  Family name [ Patel        ] (dice)           |
 |  Town     [ Kesarpur        ] (dice)           |
-|  These names stay. You can change each once    |
-|  later, for coins.                             |
+|  The family name can wait. Each can be         |
+|  changed once, for coins.                      |
 |                  [ Start ]                     |
 +------------------------------------------------+
 

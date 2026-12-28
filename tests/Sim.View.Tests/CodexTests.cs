@@ -141,8 +141,8 @@ namespace Sim.View.Tests
             Ok(sim, new BuildSchool(t));
             sim.AdvanceTo(sim.State.Citizens.School.ReadyAt);
             Finds(sim, "publicGoods", new SimEvent[] { new SchoolOpened(T(sim)) }, new[] { SchoolRules.State(sim).Cost, (long)SchoolRules.Pupils(sim).Count });
-            Finds(sim, "longTermInvestment", new SimEvent[] { new CitizenLiterate(T(sim), 1, 0, LiterateHow.School) }, new[] { (long)g.School.PrimaryYears, SchoolRules.State(sim).Cost });
-            Assert.That(CodexWatch.Observe(sim, new SimEvent[] { new CitizenLiterate(T(sim), 1, 0, LiterateHow.AdultClass) }), Is.Empty);
+            Finds(sim, "longTermInvestment", new SimEvent[] { new CitizenLiterate(T(sim), 1, new Sim.Core.People.PersonName(0), LiterateHow.School) }, new[] { (long)g.School.PrimaryYears, SchoolRules.State(sim).Cost });
+            Assert.That(CodexWatch.Observe(sim, new SimEvent[] { new CitizenLiterate(T(sim), 1, new Sim.Core.People.PersonName(0), LiterateHow.AdultClass) }), Is.Empty);
 
             Assert.That(sim.State.Guidance.Codex.Count, Is.EqualTo(25), "every card the Triggers walk through (the three treasury cards have their own test)");
             ViewContext ctx = ViewKit2.Context(sim);

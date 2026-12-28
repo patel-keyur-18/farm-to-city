@@ -126,7 +126,7 @@ namespace Sim.Core.Town
         public static Fixed Effect(Simulation sim, Household x)
         {
             if (x == null || !InPost(sim)) return Fixed.Zero;
-            Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+            Building b = sim.State.Land.FindBuilding(x.HomeId);
             return b != null && !Covered(sim, b.TileId) ? Fixed.Zero : Condition(sim) * Scale(sim) * RepairRules.Strength(sim, RepairRules.Clinic);
         }
 
@@ -245,7 +245,7 @@ namespace Sim.Core.Town
             {
                 ClinicState s = State(sim);
                 long t = sim.State.Clock.SimTime;
-                Building home = sim.State.Land.Buildings.Find(y => y.Id == s.QuartersId);
+                Building home = sim.State.Land.FindBuilding(s.QuartersId);
                 s.ArrivalJobId = 0;
                 sim.CompleteJob(job);
                 if (home == null) { s.Doctor = DoctorStatus.None; return; }
@@ -256,7 +256,7 @@ namespace Sim.Core.Town
                 s.HouseholdId = x.Id;
                 s.ArrivesAt = 0;
                 s.DoctorId = x.Members[0];
-                s.DoctorName = sim.State.Citizens.Citizen(x.Members[0]).Name;
+                s.DoctorName = sim.State.Citizens.Citizen(x.Members[0]).Name.First;
                 s.SinceSeason = CitizenRules.SeasonOf(sim, t);
                 s.UnderCloses = 0;
                 HouseholdRules.SetBudget(sim, x); // his salary against the quarters' rent

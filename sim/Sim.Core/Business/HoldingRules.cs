@@ -269,7 +269,7 @@ namespace Sim.Core.Business
     {
         /// <summary>The townsperson, or 0 for a commuter.</summary>
         public long CitizenId { get; internal set; }
-        public int Name { get; internal set; }
+        public PersonName Name { get; internal set; }
         public Fixed Skill { get; internal set; }
         public int Trait1 { get; internal set; }
         public int Trait2 { get; internal set; }
@@ -294,19 +294,22 @@ namespace Sim.Core.Business
 
         internal void WriteTo(IStateWriter h)
         {
-            h.WriteLong(CitizenId); h.WriteInt(Name); h.WriteFixed(Skill); h.WriteInt(Trait1); h.WriteInt(Trait2); h.WriteInt(Style);
+            h.WriteLong(CitizenId); h.WriteInt(Name.First); h.WriteFixed(Skill); h.WriteInt(Trait1); h.WriteInt(Trait2); h.WriteInt(Style);
             h.WriteLong(Wage); h.WriteLong(HiredAt); h.WriteInt(SeasonsWorked); h.WriteInt((int)Target); h.WriteLong(SetDay);
             h.WriteLong(ReportPeriod); h.WriteLong(ReportShare); h.WriteLong(ReportSaved); h.WriteLong(ReportProfit);
+            Name.WriteFamily(h);
         }
 
         internal static Holding ReadFrom(Saves.SaveReader r)
         {
-            return new Holding
+            var m = new Holding
             {
-                CitizenId = r.ReadLong(), Name = r.ReadInt(), Skill = r.ReadFixed(), Trait1 = r.ReadInt(), Trait2 = r.ReadInt(), Style = r.ReadInt(),
+                CitizenId = r.ReadLong(), Name = new PersonName(r.ReadInt()), Skill = r.ReadFixed(), Trait1 = r.ReadInt(), Trait2 = r.ReadInt(), Style = r.ReadInt(),
                 Wage = r.ReadLong(), HiredAt = r.ReadLong(), SeasonsWorked = r.ReadInt(), Target = (ManagerTarget)r.ReadInt(), SetDay = r.ReadLong(),
                 ReportPeriod = r.ReadLong(), ReportShare = r.ReadLong(), ReportSaved = r.ReadLong(), ReportProfit = r.ReadLong(),
             };
+            m.Name = m.Name.With(PersonName.ReadFamily(r));
+            return m;
         }
     }
 }

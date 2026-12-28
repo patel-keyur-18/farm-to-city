@@ -17,7 +17,7 @@ namespace Tools.Balancer
     /// shops, a construction firm and a rice mill, enlarges the two as its cash allows, and commissions the school as soon as the treasury can pay its
     /// share. It otherwise leaves the town's money alone. The saver variant borrows nothing.
     /// </summary>
-    public sealed class TownBot : TownshipBot
+    public class TownBot : TownshipBot
     {
         private static readonly string[] Shops = { "kirana", "sweet_shop", "bakery", "dairy" };
         private static readonly string[] Crews = { "construction_firm", "rice_oil_mill" };

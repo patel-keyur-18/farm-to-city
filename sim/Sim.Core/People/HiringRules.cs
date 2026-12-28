@@ -403,7 +403,7 @@ namespace Sim.Core.People
                 else
                 {
                     ulong seed = sim.State.Seed, key = (ulong)b.Id;
-                    w.Name = (int)Rng.Below(Rng.Next(seed, RngStream.People, key, 100), (ulong)p.Names.Count);
+                    w.Name = NameRules.Draw(sim, NameRules.OfStaff | key, Rng.Chance(Rng.Next(seed, RngStream.People, key, 100), Fixed.FromRatio(1, 2)));
                     w.Skill = Fixed.FromInt(50);
                     w.Trait1 = (int)Rng.Below(Rng.Next(seed, RngStream.People, key, 101), (ulong)p.Traits.Count);
                     w.Trait2 = PeopleRules.SecondTrait(sim, Rng.Next(seed, RngStream.People, key, 102), w.Trait1);

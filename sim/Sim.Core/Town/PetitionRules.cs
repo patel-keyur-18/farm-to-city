@@ -30,14 +30,14 @@ namespace Sim.Core.Town
                 case PetitionDef.Watchman:
                     if (StationRules.IsOpen(sim, StationRules.Police)) // the station stands the watchman down: it answers for the homes in its reach (spec 043 §3.1)
                     {
-                        Building h = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+                        Building h = sim.State.Land.FindBuilding(x.HomeId);
                         return h != null && h.TileId >= 0 && !StationRules.Covered(sim, StationRules.Police, h.TileId);
                     }
                     return CivicRules.Effect(sim, CivicDef.Watchman, x) <= Fixed.Zero;
                 case PetitionDef.Playground: return HasChild(sim, x) && CivicRules.Effect(sim, CivicDef.Playground, x) <= Fixed.Zero;
                 case PetitionDef.Water:
                     {
-                        Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+                        Building b = sim.State.Land.FindBuilding(x.HomeId);
                         return b != null && b.TileId >= 0 && !UtilityRules.HasWater(sim, b.TileId);
                     }
                 case PetitionDef.Road: return RoadWayRules.NeedsFixing(sim, x);
@@ -99,7 +99,7 @@ namespace Sim.Core.Town
             {
                 if (!Needs(sim, d, topic, x)) continue;
                 n++;
-                Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+                Building b = sim.State.Land.FindBuilding(x.HomeId);
                 if (b == null || b.TileId < 0) continue;
                 int dx = map.X(b.TileId) - map.X(square), dy = map.Y(b.TileId) - map.Y(square);
                 sides[Math.Abs(dx) >= Math.Abs(dy) ? (dx >= 0 ? 1 : 3) : (dy < 0 ? 0 : 2)]++;

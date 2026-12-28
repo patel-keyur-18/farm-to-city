@@ -54,7 +54,7 @@ namespace Sim.View.Views
             int n = 0;
             foreach (Household x in sim.State.Citizens.Households)
             {
-                Sim.Core.Land.Building b = sim.State.Land.Buildings.Find(y => y.Id == x.HomeId);
+                Sim.Core.Land.Building b = sim.State.Land.FindBuilding(x.HomeId);
                 if (b == null || StationRules.Covered(sim, StationRules.Police, b.TileId)) n++;
             }
             return n;

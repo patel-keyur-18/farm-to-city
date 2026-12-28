@@ -31,7 +31,7 @@ namespace Sim.View.Views
                 case KilnSheet.Trader:
                 {
                     WhyVm vm = New(ctx, "why.kilnTrader.title", KilnSheet.PerBrick(ctx, KilnRules.TraderPrice(sim)));
-                    Text(vm, ctx, "why.kilnTrader.text", "limit", ctx.Fmt.Integer(d.DailyBricks));
+                    Text(vm, ctx, "why.kilnTrader.text", "limit", ctx.Fmt.Integer(ConstructionRules.Daily(sim, 0)));
                     return vm;
                 }
                 case KilnSheet.Takes:
