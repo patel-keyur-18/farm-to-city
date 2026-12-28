@@ -53,9 +53,10 @@ namespace Sim.Core.Town
             if (b.Status != BusinessStatus.Open) return Fixed.Zero;
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
             int[] loads = Def(sim).Effluent(t.Id);
-            if (loads == null || (t.Plant != null && !PlantRules.Powered(sim))) return Fixed.Zero;
+            if (loads == null || (t.Plant != null && !PlantRules.Powered(sim, t))) return Fixed.Zero;
             int size = b.Crewed?.Size ?? 0;
-            return Fixed.FromInt(loads[Math.Min(size, loads.Length - 1)]) * SmokeRules.Cut(sim);
+            Fixed load = Fixed.FromInt(loads[Math.Min(size, loads.Length - 1)]);
+            return b.Plant != null && b.Plant.CleaningPlant ? load * t.Plant.CleaningLeaves : load * SmokeRules.Cut(sim); // its own cleaning plant stands for the limits' filters (spec 050 §3.6)
         }
 
         public static int Effluents(Simulation sim)

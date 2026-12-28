@@ -226,6 +226,12 @@ def signboard(o, x, y, z, w, h, ground, stripe, emblem):
         o.append(box("emPillow", (h * 0.14, 0.0034, h * 0.09), (ex - h * 0.17, f - 0.0006, z + h * 0.2), paint("emBedRed", 0xB0402C)))
         for sx, tall in ((-1, 0.36), (1, 0.22)):
             o.append(box("emPost", (h * 0.07, 0.0036, h * tall), (ex + sx * h * 0.29, f - 0.0008, z + h * (tall / 2 - 0.12)), paint("emBedWood", 0x7A4A24)))
+    elif emblem == "spool":
+        o.append(box("emThread", (h * 0.34, 0.003, h * 0.3), (ex, f, z + h * 0.1), paint("emIndigo", 0x2E4A7D)))
+        for dz in (-1, 1):
+            o.append(box("emFlange", (h * 0.48, 0.0035, h * 0.07), (ex, f - 0.0002, z + h * 0.1 + dz * h * 0.19), F.wood(2)))
+        for k in (-1, 0, 1):
+            o.append(box("emTurn", (h * 0.34, 0.001, h * 0.018), (ex, f - 0.002, z + h * (0.1 + k * 0.08)), paint("emTurnM", 0x7F97BE)))
     elif emblem == "scissors":
         for k in (-1, 1):
             o.append(box("emBlade%d" % k, (h * 0.5, 0.003, h * 0.055), (ex + h * 0.05, f - 0.0004 * (k + 1), z + h * 0.1), steel(), rot=Matrix.Rotation(k * 0.42, 3, "Y")))
@@ -1112,6 +1118,246 @@ def model_food_plant(size, stage):
     o.append(box("crossarm", (0.074, 0.008, 0.008), (-w / 2 - 0.2, cy - 0.06, 0.325), F.iron()))
     for dx in (-0.03, 0.03):
         o.append(cyl("insulator", 0.0045, 0.0035, 0.012, (-w / 2 - 0.2 + dx, cy - 0.06, 0.335), paint("insulator", 0xE4E0D4)))
+    return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+
+
+# ---------------------------------------------------------------- the textile mill (US-353, spec 050 §3.3, §12)
+
+# By size (small, medium, large): the weaving hall, its saw teeth, the chimney, cotton bales, rolls of cloth, the office's floors, the water tank.
+TEXTILE_SIZES = (
+    dict(w=0.40, d=0.24, h=0.13, teeth=3, chim=0.42, bales=6, rolls=4, floors=1, tank=False),
+    dict(w=0.50, d=0.27, h=0.14, teeth=4, chim=0.50, bales=10, rolls=6, floors=1, tank=True),
+    dict(w=0.56, d=0.30, h=0.16, teeth=5, chim=0.58, bales=14, rolls=8, floors=2, tank=True),
+)
+TEXTILE_CY = 0.08
+TEXTILE_INDIGO = 0x2E4A7D
+
+
+def round_chimney(o, rnd, x, y, h, r0=0.026, r1=0.017):
+    """A tall round mill chimney: bricks laid in rings on a tapering core, a pale collar near the top, a sooty mouth."""
+    base = 0.055
+    brick_block_at(o, rnd, x, y, 0.066, 0.066, 0.0, base)
+    o.append(cyl("chimCore", r0 - 0.002, r1 - 0.002, h - base, (x, y, base + (h - base) / 2), F.mortar(), segs=28))
+    b = R.Batch("roundChimney")
+    bricks = F.brick_mats()
+    rows = int((h - base) / 0.0088)
+    for row in range(rows):
+        k = row / rows
+        r, z = r0 + (r1 - r0) * k, base + (row + 0.5) * 0.0088
+        n = max(10, int(math.tau * r / 0.0125))
+        for i in range(n):
+            a = (i + (row % 2) / 2) * math.tau / n
+            b.box(bricks[rnd.randrange(4)], (0.004, math.tau * r / n - 0.0014, 0.0074),
+                  Matrix.Translation((x + math.cos(a) * r, y + math.sin(a) * r, z)) @ Matrix.Rotation(a, 4, "Z"))
+    o += b.objects()
+    pale = lime("chimBand", 0xE9DFC8)
+    for z, extra in ((h - 0.075, 0.003), (h - 0.0048, 0.0055)):
+        rr = r0 + (r1 - r0) * (z - base) / (h - base) + extra
+        o.append(cyl("chimCollar", rr, rr, 0.011, (x, y, z), pale, segs=28))
+    o.append(cyl("chimMouth", r1 * 0.84, r1 * 0.84, 0.002, (x, y, h + 0.0012), soot(), segs=22))
+
+
+def brick_block_at(o, rnd, x, y, w, d, z0, z1):
+    """A brick base standing anywhere: four coursed faces and a stone cap."""
+    b = R.Batch("blockAt")
+    for x0, y0, x1, y1 in ((-w / 2, -d / 2, w / 2, -d / 2), (w / 2, -d / 2, w / 2, d / 2), (-w / 2, d / 2, w / 2, d / 2), (-w / 2, -d / 2, -w / 2, d / 2)):
+        F.brick_wall(b, rnd, x + x0, y + y0, x + x1, y + y1, z0, z1, thick=0.008)
+    o += b.objects()
+    o.append(box("blockCap", (w + 0.014, d + 0.014, 0.008), (x, y, z1 + 0.004), lime("chimBand", 0xE9DFC8), bevel=0.0012))
+
+
+def mill_window(o, x, y, z, w, h, axis="y"):
+    """A tall arched mill window: a pale brick arch and sill, many small panes in white bars. axis "y": it looks to the front; "x": to the right."""
+    pale, bar, pane = lime("windowPale", 0xE9DFC8), paint("millBar", 0xF2EEE2), mat("millPane", 0x4C6F80, rough=0.12, grain=0.1, scale=60)
+    def put(name, sx, sz, dx, dz, out, thick, m, **kw):
+        size = (sx, thick, sz) if axis == "y" else (thick, sx, sz)
+        loc = (x + dx, y - out, z + dz) if axis == "y" else (x + out, y + dx, z + dz)
+        o.append(box(name, size, loc, m, **kw))
+    def disc(name, r, dz, out, thick, m):
+        loc = (x, y - out, z + dz) if axis == "y" else (x + out, y, z + dz)
+        o.append(cyl(name, r, r, thick, loc, m, segs=26, rot=lie("y" if axis == "y" else "x")))
+    disc("archPale", w / 2 + 0.006, h / 2, 0.001, 0.006, pale)              # each layer a hair further out: faces in one plane render black
+    put("jambPale", w + 0.012, h, 0, 0, 0.0013, 0.006, pale)
+    disc("archPane", w / 2, h / 2, 0.0022, 0.007, pane)
+    put("pane", w, h, 0, 0, 0.0026, 0.007, pane)
+    for k in (-1, 1):
+        put("barV", 0.0018, h + w * 0.42, k * w / 6, w * 0.21, 0.0064, 0.0018, bar)
+    for k in range(4):
+        put("barH", w, 0.0018, 0, -h / 2 + (k + 1) * h / 4, 0.006, 0.0018, bar)
+    put("sill", w + 0.018, 0.007, 0, -h / 2 - 0.0035, 0.004, 0.012, pale, bevel=0.0008)
+
+
+def cotton_bale(o, x, y, z, turn=0.0, seed=0):
+    """A pressed bale of cotton in its hessian wrap: white showing at the ends, four iron hoops round it."""
+    rot = Matrix.Rotation(turn, 3, "Z")
+    o.append(box("bale", (0.056, 0.032, 0.029), (x, y, z + 0.0145), mat("baleCotton", 0xF1ECDF, rough=1.0, grain=0.22, scale=240), bevel=0.0045, rot=rot))
+    o.append(box("baleWrap", (0.045, 0.0332, 0.0302), (x, y, z + 0.0145), mat("baleWrap", 0xD9C59B, rough=1.0, grain=0.26, scale=320), bevel=0.0045, rot=rot))
+    for k in (-1, 0, 1):
+        c = Vector((x, y, z + 0.0145)) + rot @ Vector((k * 0.014, 0, 0))
+        o.append(box("hoop", (0.0013, 0.0336, 0.0306), tuple(c), mat("hoopRope", 0x8A6B42, rough=1.0, grain=0.2, scale=300), rot=rot))
+
+
+def bale_stack(o, x, y, n, cols=4):
+    """Bales stacked in rows, the upper ones set back."""
+    left, layer, per = n, 0, cols
+    while left > 0 and per > 0:
+        for i in range(min(per, left)):
+            cotton_bale(o, x + (i - (per - 1) / 2) * 0.0595, y + layer * 0.002, layer * 0.0295, turn=(0.03 if (i + layer) % 2 else -0.025))
+        left -= per
+        layer += 1
+        per -= 1
+
+
+def cloth_rolls(o, x, y, n):
+    """Rolls of new cloth lying on a wooden rack, most of them grey cloth as it leaves the loom, a few in colour."""
+    colours = (0xEDE6D4, 0xE3DAC4, 0x2E4A7D, 0xF0EADB, 0xB5402F, 0xE8E0CB, 0xD9A02E, 0xEDE6D4)
+    per = (n + 1) // 2
+    width = per * 0.0185 + 0.008
+    for sy in (-1, 1):
+        o.append(box("rackBeam", (width, 0.005, 0.005), (x, y + sy * 0.026, 0.0155), F.wood(1)))
+        for sx in (-1, 1):
+            o.append(box("rackLeg", (0.005, 0.005, 0.014), (x + sx * (width / 2 - 0.004), y + sy * 0.026, 0.007), F.wood(1)))
+    for i in range(n):
+        layer, col = i // per, i % per
+        px, pz = x + (col - (per - 1) / 2) * 0.0185 + layer * 0.009, 0.0268 + layer * 0.0155
+        c = colours[i % 8]
+        o.append(cyl("clothRoll", 0.0089, 0.0089, 0.075, (px, y, pz), cloth("roll%x" % c, c), segs=22, rot=lie("y")))
+        o.append(cyl("clothCore", 0.0026, 0.0026, 0.081, (px, y, pz), F.wood(2), segs=10, rot=lie("y")))
+
+
+def mill_office(o, rnd, x, y, w, d, floors):
+    """The mill's office at the hall's left end: cream plaster, green doors, a balcony on the upper floor, a flat roof with a parapet."""
+    wall, pale = lime("officePlaster", 0xE8D9B4), lime("windowPale", 0xE9DFC8)
+    fh = 0.098
+    top = 0.035 + fh * floors
+    o.append(box("officeBlock", (w, d, fh * floors), (x, y, 0.035 + fh * floors / 2), wall))
+    fy = y - d / 2
+    for f in range(floors):
+        z0 = 0.035 + fh * f
+        o.append(box("officeBand", (w + 0.006, d + 0.006, 0.007), (x, y, z0 + fh - 0.0065), paint("band%x" % TEXTILE_INDIGO, TEXTILE_INDIGO)))
+        o.append(box("officeDoor", (0.028, 0.005, 0.062), (x - w * 0.2, fy - 0.001, z0 + 0.031), paint("millGreen", 0x2F6B4C)))
+        o.append(box("officeWinPale", (0.04, 0.004, 0.042), (x + w * 0.2, fy - 0.0008, z0 + 0.047), pale))
+        o.append(box("officeWin", (0.032, 0.005, 0.034), (x + w * 0.2, fy - 0.0016, z0 + 0.047), mat("millPane", 0x4C6F80, rough=0.12, grain=0.1, scale=60)))
+        for k in (-1, 0, 1):
+            o.append(F.rod("officeBarV", (x + w * 0.2 + k * 0.008, fy - 0.005, z0 + 0.03), (x + w * 0.2 + k * 0.008, fy - 0.005, z0 + 0.064), 0.001, F.iron(), segs=6))
+        if f > 0:
+            o.append(box("balcony", (w, 0.032, 0.005), (x, fy - 0.016, z0 + 0.001), F.concrete(0), bevel=0.001))
+            for i in range(9):
+                bx = x - w / 2 + 0.003 + i * (w - 0.006) / 8
+                o.append(F.rod("baluster", (bx, fy - 0.0305, z0 + 0.003), (bx, fy - 0.0305, z0 + 0.028), 0.0011, F.iron(), segs=6))
+            o.append(F.rod("handrail", (x - w / 2 + 0.002, fy - 0.0305, z0 + 0.029), (x + w / 2 - 0.002, fy - 0.0305, z0 + 0.029), 0.0017, F.iron(), segs=8))
+    o.append(box("officeSlab", (w - 0.008, d - 0.008, 0.004), (x, y, top + 0.0022), F.concrete(0)))
+    for sx in (-1, 1):
+        o.append(box("parapetS", (0.007, d - 0.0142, 0.0155), (x + sx * (w / 2 - 0.0035), y, top + 0.00775), wall))
+    for sy in (-1, 1):
+        o.append(box("parapetF", (w, 0.007, 0.016), (x, y + sy * (d / 2 - 0.0035), top + 0.008), wall))
+
+
+def model_textile_mill(size, stage):
+    """The textile mill: a long red-brick weaving hall with tall arched windows under a saw-tooth roof whose upright sides are glass, a tall
+    round chimney, the office at its left end, pressed bales of cotton and rolls of cloth in the yard. Each size adds a saw tooth, a taller
+    chimney and more bales; from the medium a water tank stands on the roof; the large mill's office has an upper floor with a balcony."""
+    z = TEXTILE_SIZES[size]
+    w, d, h, cy, n = z["w"], z["d"], z["h"], TEXTILE_CY, z["teeth"]
+    rnd = random.Random(3530 + size)
+    o = []
+    ow = 0.105 + 0.012 * size                                  # the office
+    shed_site(o, rnd, w + ow + 0.05, d, cy)
+    hx = ow / 2                                                # the hall's centre, the office to its left
+    left, right, front, back = hx - w / 2, hx + w / 2, cy - d / 2, cy + d / 2
+    z0, z1 = 0.035, 0.035 + h
+    chx, chy = right - 0.05, back + 0.035
+    if stage == "building":
+        b = R.Batch("millRising")
+        F.brick_wall(b, rnd, left, front + 0.01, left + w * 0.62, front + 0.01, z0, z0 + 0.075, thick=0.016, ragged=True)
+        F.brick_wall(b, rnd, right - 0.008, front + 0.01, right - 0.008, back, z0, z0 + 0.10, thick=0.016, ragged=True)
+        F.brick_wall(b, rnd, left, back - 0.008, right, back - 0.008, z0, z0 + 0.125, thick=0.016, ragged=True)
+        F.brick_wall(b, rnd, left - ow + 0.008, front + 0.01, left - ow + 0.008, back - 0.05, z0, z0 + 0.06, thick=0.014, ragged=True)
+        F.scaffold(b, rnd, (left - 0.01, right + 0.02), (front - 0.02, back + 0.02), 0.21, (0.15,))
+        F.building_litter(b, rnd, -0.16, 0.06, -0.12)
+        o += b.objects()
+        for k in range(n - 1):                                 # the roof trusses going up, one for each saw tooth
+            x0, x1 = left + w * k / n, left + w * (k + 1) / n
+            for y in (front + 0.03, back - 0.03):
+                o.append(F.rod("truss", (x0, y, z1), (x1, y, z1 + w / n * 0.52), 0.003, F.iron(), segs=8))
+                o.append(F.rod("trussPost", (x1, y, z0), (x1, y, z1 + w / n * 0.52), 0.003, F.iron(), segs=8))
+                o.append(F.rod("trussTie", (x0, y, z1), (x1, y, z1), 0.0025, F.iron(), segs=8))
+        for k in range(size + 2):
+            packed_crate(o, right - 0.05 - k * 0.082, -0.125 - (k % 2) * 0.01, 0.072, 0.056, 0.062 + 0.01 * (k % 2))
+        brick_block_at(o, rnd, chx, chy, 0.066, 0.066, 0.0, 0.055)
+        b = R.Batch("chimRising")
+        F.brick_wall(b, rnd, chx - 0.02, chy - 0.02, chx + 0.02, chy - 0.02, 0.063, 0.12 + 0.03 * size, ragged=True, thick=0.008)
+        F.brick_wall(b, rnd, chx + 0.02, chy - 0.02, chx + 0.02, chy + 0.02, 0.063, 0.12 + 0.03 * size, ragged=True, thick=0.008)
+        o += b.objects()
+        return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+
+    # the hall's walls: a mortar core with laid brick on the two faces that show
+    o.append(box("hallCore", (w - 0.012, d - 0.012, h), (hx, cy, z0 + h / 2), F.mortar()))
+    b = R.Batch("hallBrick")
+    F.brick_wall(b, rnd, left, front + 0.004, right, front + 0.004, z0, z1, thick=0.01)
+    F.brick_wall(b, rnd, right - 0.004, front, right - 0.004, back, z0, z1, thick=0.01)
+    o += b.objects()
+    pale, glass_m = lime("windowPale", 0xE9DFC8), mat("roofGlass", 0x7FA6B5, rough=0.1, grain=0.08, scale=60)
+    o.append(box("string", (w + 0.008, d + 0.008, 0.008), (hx, cy, z1 + 0.001), pale, bevel=0.0008))
+    o.append(box("skirt", (w + 0.006, d + 0.006, 0.012), (hx, cy, z0 + 0.006), F.concrete(1)))
+    # the saw teeth: each a slope rising to the right and an upright side of glass
+    tw, rise = w / n, w / n * 0.52
+    slope = math.atan2(rise, tw)
+    for k in range(n):
+        x0, x1 = left + tw * k, left + tw * (k + 1)
+        o.append(R.poly_mesh("tooth", [(x0, front, z1), (x1, front, z1), (x1, front, z1 + rise), (x0, back, z1), (x1, back, z1), (x1, back, z1 + rise)],
+                             [(0, 1, 2), (3, 5, 4), (1, 4, 5, 2)], F.brick_mats()[k % 2], outline=False))
+        # the front gable: a pale edge along the slope
+        o.append(F.rod("rakeEdge", (x0, front - 0.002, z1 + 0.003), (x1, front - 0.002, z1 + rise + 0.003), 0.0038, pale, segs=8))
+        run = math.hypot(tw, rise)
+        sh = F.tin_sheet("toothRoof", d + 0.03, run + 0.008, 0.0, F.tin(), ribs=16)
+        turn = Matrix.Translation(((x0 + x1) / 2, cy, z1 + rise / 2 + 0.007)) @ Matrix.Rotation(-slope, 4, "Y") @ Matrix.Rotation(math.radians(-90), 4, "Z")
+        sh.data.transform(turn)
+        o.append(sh)
+        o.append(box("toothGlass", (0.004, d - 0.02, rise - 0.016), (x1 + 0.002, cy, z1 + rise / 2 + 0.003), glass_m))
+        for j in range(9):
+            y = front + 0.01 + (d - 0.02) * j / 8
+            o.append(box("glassBar", (0.0026, 0.0026, rise - 0.012), (x1 + 0.0046, y, z1 + rise / 2 + 0.003), paint("millBar", 0xF2EEE2)))
+        o.append(box("glassRail", (0.003, d - 0.016, 0.0024), (x1 + 0.0046, cy, z1 + rise / 2), paint("millBar", 0xF2EEE2)))
+        o.append(box("glassHead", (0.012, d + 0.02, 0.006), (x1 + 0.001, cy, z1 + rise + 0.003), F.iron()))
+    # tall windows between brick piers; the gate stands under the second tooth
+    gate = 1
+    for k in range(n):
+        x = left + tw * (k + 0.5)
+        if k == gate:
+            gw, gh = min(0.074, tw * 0.62), h * 0.62
+            o.append(box("gatePale", (gw + 0.016, 0.008, gh), (x, front - 0.003, z0 + gh / 2), pale))
+            o.append(cyl("gateArch", gw / 2 + 0.008, gw / 2 + 0.008, 0.008, (x, front - 0.003, z0 + gh), pale, segs=30, rot=lie("y")))
+            o.append(box("gateDark", (gw, 0.01, gh), (x, front - 0.004, z0 + gh / 2), soot()))
+            o.append(cyl("gateDarkArch", gw / 2, gw / 2, 0.01, (x, front - 0.004, z0 + gh), soot(), segs=30, rot=lie("y")))
+            for sx in (-1, 1):                                 # its two leaves stand open
+                o.append(box("gateLeaf", (0.004, gw * 0.46, gh), (x + sx * (gw / 2 + 0.003), front - 0.008 - gw * 0.23, z0 + gh / 2), paint("millGreen", 0x2F6B4C)))
+            for j in range(2):
+                cotton_bale(o, x + (j - 0.5) * 0.05, front - 0.026, z0, turn=0.1 - 0.2 * j)
+        else:
+            for dx in ((-0.24, 0.24) if tw > 0.12 else (0.0,)):
+                mill_window(o, x + dx * tw, front - 0.002, z0 + h * 0.47, min(0.034, tw * 0.3), h * 0.42)
+    for k in range(3 if d < 0.29 else 4):
+        c = 3 if d < 0.29 else 4
+        mill_window(o, right + 0.002, front + d * (k + 0.5) / c, z0 + h * 0.47, 0.034, h * 0.42, axis="x")
+    for k in range(n + 1):
+        o.append(box("pier", (0.012, 0.009, h), (min(max(left + tw * k, left + 0.006), right - 0.006), front - 0.0035, z0 + h / 2), F.brick_mats()[1]))
+    signboard(o, hx + w * 0.02, front - 0.012, z1 + 0.012, w * 0.42, 0.034, 0xF1D9A8, TEXTILE_INDIGO, "spool")
+    round_chimney(o, rnd, chx, chy, z["chim"])
+    mill_office(o, rnd, left - ow / 2, cy + 0.02, ow, d * 0.72, z["floors"])
+    if z["tank"]:                                              # the office roof's black water tank
+        tz = 0.035 + 0.098 * z["floors"]
+        o.append(cyl("roofTank", 0.021, 0.021, 0.038, (left - ow / 2, cy + d * 0.2, tz + 0.027), paint("tankBlack", 0x24272B), segs=26))
+        o.append(cyl("roofTankLid", 0.012, 0.007, 0.008, (left - ow / 2, cy + d * 0.2, tz + 0.05), paint("tankBlack", 0x24272B), segs=20))
+    # the yard: bales in on the left, rolls of cloth out on the right
+    bale_stack(o, -w * 0.30, front - 0.115, z["bales"], cols=3 if size == 0 else 4 if size == 1 else 5)
+    cloth_rolls(o, w * 0.30, front - 0.105, z["rolls"])
+    pole = F.concrete(1)
+    px, py = left - ow - 0.045, cy - 0.02
+    o.append(cyl("pole", 0.0078, 0.0062, 0.34, (px, py, 0.17), pole, segs=12))
+    o.append(box("crossarm", (0.074, 0.008, 0.008), (px, py, 0.325), F.iron()))
+    for dx in (-0.03, 0.03):
+        o.append(cyl("insulator", 0.0045, 0.0035, 0.012, (px + dx, py, 0.335), paint("insulator", 0xE4E0D4)))
     return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
 
 
@@ -2354,6 +2600,10 @@ def install(render, samples, animals, ground, farm):
         suffix = "" if size == 0 else "_%d" % size
         sprites["food_plant%s_s" % suffix] = (lambda size=size: lambda: R.refit(model_food_plant(size, "done"), R.FACINGS["s"]))()
         sprites["food_plant%s_building_s" % suffix] = (lambda size=size: lambda: R.refit(model_food_plant(size, "building"), R.FACINGS["s"]))()
+    for size in range(3):
+        suffix = "" if size == 0 else "_%d" % size
+        sprites["textile_mill%s_s" % suffix] = (lambda size=size: lambda: R.refit(model_textile_mill(size, "done"), R.FACINGS["s"]))()
+        sprites["textile_mill%s_building_s" % suffix] = (lambda size=size: lambda: R.refit(model_textile_mill(size, "building"), R.FACINGS["s"]))()
     sprites["truck_company_s"] = lambda: R.refit(model_truck_depot("done"), R.FACINGS["s"])
     sprites["truck_company_building_s"] = lambda: R.refit(model_truck_depot("building"), R.FACINGS["s"])
     sprites["bus_company_s"] = lambda: R.refit(model_truck_depot("done", True), R.FACINGS["s"])
@@ -2369,7 +2619,7 @@ def install(render, samples, animals, ground, farm):
         sprites["hotel%s_s" % suffix] = (lambda size=size: lambda: R.refit(model_hotel(size, "done"), R.FACINGS["s"]))()
         sprites["hotel%s_building_s" % suffix] = (lambda size=size: lambda: R.refit(model_hotel(size, "building"), R.FACINGS["s"]))()
     sprites["house_for_sale_sign"] = lambda: model_for_sale_sign()
-    own = [n for n in sprites if n.startswith("rice_") or n.startswith("food_plant") or n.startswith("construction_firm") or n.startswith("truck_company") or n.startswith("bus_company") or n.startswith("hardware_store") or n.startswith("dairy_farm") or n.startswith("private_clinic") or n.startswith("hotel") or n == "house_for_sale_sign"]
+    own = [n for n in sprites if n.startswith("rice_") or n.startswith("food_plant") or n.startswith("textile_mill") or n.startswith("construction_firm") or n.startswith("truck_company") or n.startswith("bus_company") or n.startswith("hardware_store") or n.startswith("dairy_farm") or n.startswith("private_clinic") or n.startswith("hotel") or n == "house_for_sale_sign"]
     sprites["kiln_smoke"] = lambda: smoke("kilnSmoke", KILN_CHIMNEY, R.BUILDING_SCALE * R.MILL_SCALE,
                                           ((0.0, 0.026, 0.026), (0.008, 0.07, 0.036), (0.026, 0.118, 0.047), (0.054, 0.166, 0.056), (0.09, 0.206, 0.06)), 0.42, 190.0, 7)
     sprites["kitchen_smoke"] = lambda: smoke("kitchenSmoke", RESTAURANT_CHIMNEY, R.BUILDING_SCALE * R.VILLAGE_SCALE,

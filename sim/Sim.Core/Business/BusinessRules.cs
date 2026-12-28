@@ -116,7 +116,7 @@ namespace Sim.Core.Business
         /// <summary>The plan's season, line by line (§3.3), for the plan screen and its *Why?*s.</summary>
         public sealed class Projection
         {
-            public long AreaGrams, OwnGrams, Fees, Sales, Wheat, Dung, Vet, Power, Light, Repairs, Depreciation, Wage, Rent, Haulage, Interest, Loan, Revenue, Costs, Profit, Cost, CashNeeded;
+            public long AreaGrams, OwnGrams, Carried, Fees, Sales, Wheat, Dung, Vet, Power, Light, Repairs, Depreciation, Wage, Rent, Haulage, Interest, Loan, Revenue, Costs, Profit, Cost, CashNeeded;
 
             /// <summary>The costs a season with no work still brings (the kiln's Monsoon: wage, repairs, wear and interest, US-243), or 0.</summary>
             public long Off;
@@ -157,7 +157,7 @@ namespace Sim.Core.Business
             {
                 p.Rent = Town.LandUseRules.PlanRent(sim, picked);
                 int site = tile >= 0 ? tile : PlanTile(sim, true); // no estate yet: your free acre with the best road
-                long grams = t.IsMillTrade || t.IsPlant ? p.OwnGrams : t.IsKiln ? p.OwnGrams * (HaulageRules.Def(sim)?.BrickGrams ?? 0)
+                long grams = t.IsPlant ? p.Carried : t.IsMillTrade ? p.OwnGrams : t.IsKiln ? p.OwnGrams * (HaulageRules.Def(sim)?.BrickGrams ?? 0)
                     : t.IsFirm && HaulageRules.On(sim) ? (p.OwnGrams + p.AreaGrams) * Money.QuantityFor(HaulageRules.Def(sim).PerMasonDay, HaulageRules.Def(sim).RatePerKg, 1000) : 0;
                 p.Haulage = site < 0 ? 0 : HaulageRules.HiredCost(sim, site, grams);
                 p.Costs += p.Rent + p.Haulage;
@@ -636,6 +636,7 @@ namespace Sim.Core.Business
             if (b.Crewed.NextSize >= 0 || size <= b.Crewed.Size || size >= t.Crew.Sizes.Count) return CommandResult.Reject(RejectReason.InvalidArgument);
             CrewSize from = t.Crew.Sizes[b.Crewed.Size], to = t.Crew.Sizes[size];
             long building = MarketRules.Indexed(sim, to.BuildingValue - from.BuildingValue), equipment = MarketRules.Indexed(sim, to.EquipmentValue - from.EquipmentValue);
+            if (b.Plant != null && b.Plant.CleaningPlant) equipment += PlantRules.CleaningCost(sim, t, size) - PlantRules.CleaningCost(sim, t, b.Crewed.Size); // a bigger mill needs a bigger one (spec 050 §3.6)
             if (t.IsDairyFarm && !DairyFarmRules.MilkAnimal(sim, animal)) return CommandResult.Reject(RejectReason.InvalidArgument);
             long herd = t.IsDairyFarm ? (to.Capacity - from.Capacity) * DairyFarmRules.ShedAnimalsCost(sim, t, animal) : 0;
             long cost = building + equipment + herd, now = sim.State.Clock.SimTime;
@@ -1443,6 +1444,7 @@ namespace Sim.Core.Business
                     // A crewed business repairs its buildings and machines, at its size (spec 038 §3.3).
                     long kept = b.Crewed == null ? MarketRules.Indexed(sim, t.EquipmentValue) : Cost(sim, t, -1, b.Crewed.Size);
                     long repairs = Money.MulRate(kept, t.RepairsShare);
+                    if (b.Plant != null && b.Plant.CleaningPlant) repairs += PlantRules.CleaningUpkeep(sim, t, b.Crewed.Size); // spec 050 §3.6
                     BusinessBooks.Draw(sim, b, repairs, closing);
                     repairs = System.Math.Min(repairs, b.Ledger.Cash);
                     if (repairs > 0) b.Ledger.Post(now, closing, "ledger.repairs", reference, new Posting(Account.Repairs, repairs), new Posting(Account.Cash, -repairs));

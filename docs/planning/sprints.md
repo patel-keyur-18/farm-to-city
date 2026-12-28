@@ -1882,7 +1882,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 3. US-338: Preview 82 approved, built (ADR 0357, 0358), approved by the owner 2026-12-28
 - [x] 4. US-351: Preview 83 approved, built (ADR 0359), approved by the owner 2026-12-28
 - [x] 5. Spec 052: its seven rules closed one per message, approved by the owner 2026-12-28
-- [ ] 6. The independent review and its fixes (done, ADR 0360); `balance.yml` at 200 seeds (started 2026-12-28, to be read); the pull request
+- [ ] 6. The independent review and its fixes (done, ADR 0360); `balance.yml` at 200 seeds (run 52326194639, passed 2026-12-28); the pull request
 
 ## Sprint 56 · Phase 4 · Town & City (4B: cotton, the textile mill, the mall)
 
@@ -1897,8 +1897,8 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-352 | Cotton | [F02.5](features/F02.5-crop-ladder.md) | 3 | Must | Built (ADR 0361), with the owner |
-| US-353 | The textile mill | [F12.9](features/F12.9-city-businesses.md) | 8 | Must | To do |
+| US-352 | Cotton | [F02.5](features/F02.5-crop-ladder.md) | 3 | Must | Done (ADR 0361) |
+| US-353 | The textile mill | [F12.9](features/F12.9-city-businesses.md) | 8 | Must | In progress |
 | US-354 | The mall | [F12.9](features/F12.9-city-businesses.md) | 8 | Must | To do |
 
 **Order of work**

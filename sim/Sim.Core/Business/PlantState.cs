@@ -69,6 +69,9 @@ namespace Sim.Core.Business
 
         public PlantDay Last { get; internal set; }
 
+        /// <summary>The textile mill has its own cleaning plant (spec 050 §3.6; save schema 45, hashed once built).</summary>
+        public bool CleaningPlant { get; internal set; }
+
         internal PlantState(int lines)
         {
             On = new bool[lines];
@@ -96,6 +99,7 @@ namespace Sim.Core.Business
             for (int i = 0; i < On.Length; i++) { h.WriteBool(On[i]); h.WriteLong(Own[i]); h.WriteBool(NextOn[i]); h.WriteLong(NextOwn[i]); }
             h.WriteLong(CapToday); h.WriteLong(PowerDue); h.WriteBool(Idle);
             Last.WriteTo(h);
+            if (h.Hashing ? CleaningPlant : !(h is SaveWriter c45 && c45.Schema < SaveCodec.CottonSchema)) h.WriteBool(CleaningPlant);
         }
 
         internal static PlantState ReadFrom(SaveReader r)
@@ -105,6 +109,7 @@ namespace Sim.Core.Business
             for (int i = 0; i < n; i++) { s.On[i] = r.ReadBool(); s.Own[i] = r.ReadLong(); s.NextOn[i] = r.ReadBool(); s.NextOwn[i] = r.ReadLong(); }
             s.CapToday = r.ReadLong(); s.PowerDue = r.ReadLong(); s.Idle = r.ReadBool();
             s.Last = PlantDay.ReadFrom(r);
+            if (r.Schema >= SaveCodec.CottonSchema) s.CleaningPlant = r.ReadBool();
             return s;
         }
     }

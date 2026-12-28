@@ -204,7 +204,11 @@ namespace Sim.Content
                     x.Plant = Plant(t, p, market);
                     x.Input = -1;
                     var made = new List<BusinessOutput>();
-                    foreach (PlantLine l in x.Plant.Lines) made.Add(new BusinessOutput(l.Output, Fixed.One));
+                    foreach (PlantLine l in x.Plant.Lines)
+                    {
+                        made.Add(new BusinessOutput(l.Output, Fixed.One));
+                        if (l.By >= 0) made.Add(new BusinessOutput(l.By, Fixed.One));
+                    }
                     x.Outputs = made.AsReadOnly();
                     x.GramsPerHour = 0;
                     x.PowerPerKg = Fixed.Zero;
@@ -382,7 +386,7 @@ namespace Sim.Content
                 sizes.Add(new CrewSize
                 {
                     Posts = BoundedInt(s, sp, "posts", 1, 100),
-                    Capacity = s["rooms"] != null ? BoundedInt(s, sp, "rooms", 1, 100) : s["sheds"] != null ? BoundedInt(s, sp, "sheds", 1, 10) : s["tonnesPerDay"] != null ? BoundedInt(s, sp, "tonnesPerDay", 1, 1000) * 1_000_000L : s["buses"] != null ? BoundedInt(s, sp, "buses", 1, 20) : s["trucks"] != null ? BoundedInt(s, sp, "trucks", 1, 20) : BoundedInt(s, sp, "masonDays", 1, 100_000),
+                    Capacity = s["rooms"] != null ? BoundedInt(s, sp, "rooms", 1, 100) : s["sheds"] != null ? BoundedInt(s, sp, "sheds", 1, 10) : s["tonnesPerDay"] != null ? (Bounded(s, sp, "tonnesPerDay", "1", "1000") * Fixed.FromInt(1_000_000)).RoundToLong() : s["buses"] != null ? BoundedInt(s, sp, "buses", 1, 20) : s["trucks"] != null ? BoundedInt(s, sp, "trucks", 1, 20) : BoundedInt(s, sp, "masonDays", 1, 100_000),
                     BuildingValue = Money(Required(s, sp, "building"), sp + ".building"),
                     EquipmentValue = Money(Required(s, sp, "equipment"), sp + ".equipment"),
                 });
@@ -464,14 +468,14 @@ namespace Sim.Content
         {
             string pp = p + ".plant";
             JObject m = Object(t["plant"], pp);
-            OnlyFields(m, pp, "wholesaleShare", "commission", "lines");
+            OnlyFields(m, pp, "wholesaleShare", "commission", "lines", "haulsOutput", "needsSolar", "cleaning");
             var lines = new List<PlantLine>();
             List<JToken> list = NonEmptyArray(m, pp, "lines");
             for (int i = 0; i < list.Count; i++)
             {
                 string lp = Index(pp + ".lines", i);
                 JObject l = Object(list[i], lp);
-                OnlyFields(l, lp, "inputs", "output", "yield", "powerPerKg", "valleyKg", "neighbours", "ownKg");
+                OnlyFields(l, lp, "inputs", "output", "yield", "by", "byYield", "powerPerKg", "valleyKg", "neighbours", "ownKg");
                 var inputs = new List<int>();
                 foreach (JToken g in NonEmptyArray(l, lp, "inputs"))
                 {
@@ -481,12 +485,27 @@ namespace Sim.Content
                 }
                 lines.Add(new PlantLine
                 {
-                    Inputs = inputs.AsReadOnly(), Output = Good(market, l, lp, "output"), Yield = Bounded(l, lp, "yield", "0.01", "1"), PowerPerKg = Bounded(l, lp, "powerPerKg", "0", "100"),
+                    Inputs = inputs.AsReadOnly(), Output = Good(market, l, lp, "output"), Yield = Bounded(l, lp, "yield", "0.01", "10"), PowerPerKg = Bounded(l, lp, "powerPerKg", "0", "100"),
                     ValleyGrams = (Bounded(l, lp, "valleyKg", "0", "1000000") * Fixed.FromInt(1000)).RoundToLong(), Neighbours = l["neighbours"] != null && (bool)l["neighbours"],
+                    By = l["by"] == null ? -1 : Good(market, l, lp, "by"), ByYield = l["by"] == null ? Fixed.Zero : Bounded(l, lp, "byYield", "0.01", "10"),
                     DefaultOwnGrams = l["ownKg"] == null ? 0 : (Bounded(l, lp, "ownKg", "0", "100000") * Fixed.FromInt(1000)).RoundToLong(),
                 });
             }
-            return new PlantDef { Lines = lines.AsReadOnly(), WholesaleShare = Bounded(m, pp, "wholesaleShare", "0.5", "1"), Commission = Bounded(m, pp, "commission", "0", "0.2") };
+            var d = new PlantDef
+            {
+                Lines = lines.AsReadOnly(), WholesaleShare = Bounded(m, pp, "wholesaleShare", "0.5", "1"), Commission = Bounded(m, pp, "commission", "0", "0.2"),
+                HaulsOutput = m["haulsOutput"] != null && (bool)m["haulsOutput"], NeedsSolar = m["needsSolar"] != null && (bool)m["needsSolar"],
+            };
+            if (m["cleaning"] != null)
+            {
+                string cp = pp + ".cleaning";
+                JObject c = Object(m["cleaning"], cp);
+                OnlyFields(c, cp, "share", "upkeep", "leaves");
+                d.CleaningShare = Bounded(c, cp, "share", "0", "1");
+                d.CleaningUpkeep = Bounded(c, cp, "upkeep", "0", "1");
+                d.CleaningLeaves = Bounded(c, cp, "leaves", "0", "1");
+            }
+            return d;
         }
 
         private static MillTradeDef MillTrade(JObject t, string p, MarketDefs market)

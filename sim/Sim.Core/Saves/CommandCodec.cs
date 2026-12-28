@@ -96,6 +96,7 @@ namespace Sim.Core.Saves
             NameTownFamily, SetFamilyName, RenameFamily, // spec 048 (save schema 42)
             PutUpBigBuilding, // spec 047 §3.3 (save schema 43)
             SendToCollege, LeaveCollege, GiveFamilyPost, // spec 049 §3.5 (save schema 44)
+            BuildCleaningPlant, // spec 050 §3.6 (save schema 45)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -262,6 +263,7 @@ namespace Sim.Core.Saves
                 case SetHoldingTarget c: At(c, Tag.SetHoldingTarget); w.WriteInt((int)c.Target); break;
                 case SendToCollege c: At(c, Tag.SendToCollege); w.WriteLong(c.CitizenId); w.WriteInt((int)c.Subject); break;
                 case LeaveCollege c: At(c, Tag.LeaveCollege); w.WriteLong(c.CitizenId); break;
+                case BuildCleaningPlant c: At(c, Tag.BuildCleaningPlant); w.WriteLong(c.BusinessId); break;
                 case GiveFamilyPost c: At(c, Tag.GiveFamilyPost); w.WriteLong(c.CitizenId); w.WriteLong(c.BusinessId); break;
                 case SponsorStudent c: At(c, Tag.SponsorStudent); w.WriteLong(c.CitizenId); w.WriteInt((int)c.Subject); break;
                 case DeclineScholarship c: At(c, Tag.DeclineScholarship); w.WriteLong(c.CitizenId); break;
@@ -564,6 +566,7 @@ namespace Sim.Core.Saves
                 case Tag.SetHoldingTarget: return new SetHoldingTarget(at, (ManagerTarget)r.ReadInt());
                 case Tag.SendToCollege: return new SendToCollege(at, r.ReadLong(), (Town.ScholarSubject)r.ReadInt());
                 case Tag.LeaveCollege: return new LeaveCollege(at, r.ReadLong());
+                case Tag.BuildCleaningPlant: return new BuildCleaningPlant(at, r.ReadLong());
                 case Tag.GiveFamilyPost: return new GiveFamilyPost(at, r.ReadLong(), r.ReadLong());
                 case Tag.SponsorStudent: return new SponsorStudent(at, r.ReadLong(), (Town.ScholarSubject)r.ReadInt());
                 case Tag.DeclineScholarship: return new DeclineScholarship(at, r.ReadLong());

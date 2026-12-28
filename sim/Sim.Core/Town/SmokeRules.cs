@@ -152,13 +152,16 @@ namespace Sim.Core.Town
             return home == null ? -1 : home.TileId;
         }
 
+        /// <summary>A mill with its own cleaning plant meets the limits already: no compliance (spec 050 §3.6).</summary>
+        private static bool Cleans(Business.Business b) { return b.Plant != null && b.Plant.CleaningPlant; }
+
         /// <summary>
         /// The compliance a polluting business of yours pays at the close under the limits (spec 042 §3.4, G16): the share of its season's sales, or 0
         /// when the limits don't work, it isn't a source, or it sold nothing.
         /// </summary>
         public static long Compliance(Simulation sim, Business.Business b)
         {
-            if (!PolicyRules.Effective(sim, PolicyId.Pollution)) return 0;
+            if (!PolicyRules.Effective(sim, PolicyId.Pollution) || Cleans(b)) return 0;
             Definitions.BusinessTypeDef t = Business.BusinessRules.TypeOf(sim, b);
             if (Def(sim)?.Source(t.IsKiln ? "kiln" : t.Id) == null) return 0;
             long sales = -(b.Ledger.Balance(Account.Sales) + b.Ledger.Balance(Account.ServiceIncome));
@@ -169,7 +172,7 @@ namespace Sim.Core.Town
         public static long ComplianceEstimate(Simulation sim, Business.Business b)
         {
             Definitions.BusinessTypeDef t = Business.BusinessRules.TypeOf(sim, b);
-            if (b.Status != Business.BusinessStatus.Open || Def(sim)?.Source(t.IsKiln ? "kiln" : t.Id) == null) return 0;
+            if (b.Status != Business.BusinessStatus.Open || Cleans(b) || Def(sim)?.Source(t.IsKiln ? "kiln" : t.Id) == null) return 0;
             long sales = b.Reports.Count > 0
                 ? -(b.Reports[b.Reports.Count - 1].Balance(Account.Sales) + b.Reports[b.Reports.Count - 1].Balance(Account.ServiceIncome))
                 : -(b.Ledger.Balance(Account.Sales) + b.Ledger.Balance(Account.ServiceIncome));

@@ -862,6 +862,7 @@ namespace Sim.Core.Business
                 if (b.Status != BusinessStatus.Open) continue;
                 BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
                 if (t.Kind == ShopKind.Grocery) need += System.Math.Max(0, b.PutOut[g] - b.Stock[g]);
+                else if (t.Kind == ShopKind.Tailor && g == BazaarRules.Def(sim, t.Kind).ClothGood) need += BazaarRules.Expected(sim, b, t); // a full day's: its shelf may be empty by the morning
                 else if (t.IsMeals) need += SupplyRules.FromYouTodayOf(sim, b, g) + SupplyRules.BoughtTodayOf(sim, b, g);
             }
             return need;

@@ -329,6 +329,17 @@ namespace Sim.Core.Events
         protected override string Describe() { return "CrewChanged(id=" + BusinessId + ", posts=" + Posts + ", town=" + FromTown + ")"; }
     }
 
+    /// <summary>A textile mill has its own cleaning plant (spec 050 §3.6); the river's load falls from the next close.</summary>
+    public sealed class CleaningPlantBuilt : SimEvent
+    {
+        public long BusinessId { get; }
+        public long Cost { get; }
+
+        public CleaningPlantBuilt(long simTime, long businessId, long cost) : base(simTime) { BusinessId = businessId; Cost = cost; }
+
+        protected override string Describe() { return "CleaningPlantBuilt(" + BusinessId + "," + Cost + ")"; }
+    }
+
     /// <summary>The food plant stopped for want of the grid (spec 042 §3.2): the first idle hour after a working one. The crew is paid all the same.</summary>
     public sealed class PlantIdle : SimEvent
     {

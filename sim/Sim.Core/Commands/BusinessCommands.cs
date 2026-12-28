@@ -317,6 +317,20 @@ namespace Sim.Core.Commands
         }
     }
 
+    /// <summary>The textile mill's own cleaning plant, from the mill's cash (spec 050 §3.6, §5).</summary>
+    public sealed class BuildCleaningPlant : TimedCommand
+    {
+        public long BusinessId { get; }
+
+        public BuildCleaningPlant(long at, long businessId) : base(at) { BusinessId = businessId; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = PlantRules.BuildCleaning(sim, BusinessId);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
     /// <summary>The day's mix (spec 016 §3.9c): grams a day to make of one of a bakery's or dairy's products.</summary>
     public sealed class SetMix : TimedCommand
     {

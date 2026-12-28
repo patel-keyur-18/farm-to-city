@@ -207,6 +207,10 @@ namespace Sim.Core.Definitions
 
         /// <summary>Kilos of output a kilo of input makes (1/4 for chips).</summary>
         public Fixed Yield { get; internal set; }
+
+        /// <summary>What the same kilo makes beside it (the textile mill's cottonseed, spec 050 §3.2): the good, or −1, and its kilos.</summary>
+        public int By { get; internal set; } = -1;
+        public Fixed ByYield { get; internal set; }
         public Fixed PowerPerKg { get; internal set; }
 
         /// <summary>The most it buys of the line's input in a day, grams (G14): the region's daily trade volume for it.</summary>
@@ -225,6 +229,18 @@ namespace Sim.Core.Definitions
         public IReadOnlyList<PlantLine> Lines { get; internal set; }
         public Fixed WholesaleShare { get; internal set; }
         public Fixed Commission { get; internal set; }
+
+        /// <summary>It pays to have what it makes carried as well as what it takes in (the textile mill, spec 050 §3.5).</summary>
+        public bool HaulsOutput { get; internal set; }
+
+        /// <summary>A City business: idle while the solar park is closed for want of its upkeep (spec 049 §3.4).</summary>
+        public bool NeedsSolar { get; internal set; }
+
+        /// <summary>Its own cleaning plant (spec 050 §3.6): its cost as a share of the building and machines, its upkeep a season as a share of that, and the part of the river's load it leaves. Zero cost: none to build.</summary>
+        public Fixed CleaningShare { get; internal set; }
+        public Fixed CleaningUpkeep { get; internal set; }
+        public Fixed CleaningLeaves { get; internal set; }
+        public bool Cleans { get { return CleaningShare > Fixed.Zero; } }
     }
 
     /// <summary>The construction firm (spec 038 §3.4): what a mason-day earns it from your builds, the town's builders and outside contracts (1/100 coin, before the price index).</summary>
