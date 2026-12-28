@@ -54,7 +54,7 @@
 | S51 | from 2026-12-25 | 4A | Every Phase 4 checklist row in the Editor, fixes, then the Development and Release builds (ADR 0314). The 4-week Town playtest (US-336, US-337) runs beside 4B with no sprint number. | — | — | Yes: Development, then Release |
 | S52 | from 2026-12-27 | 4B | Every picture compressed on the phone (US-340); Phase 4B's plan check (ADR 0341). | 3 | 047, 048 | Yes: Development, then Release |
 | S53 | after S52 | 4B | Every person real, at speed (US-343); families and materials grow with the town (US-344); names (US-347). | 15 | 049 | No |
-| S54 | after S53 | 4B | Two more floors on the flats (US-345); public buildings enlarged (US-346); the solar park (US-350); electricity after 20:00 (US-362). | 24 | 050, 051 | Yes |
+| S54 | after S53 | 4B | The big building, 16 flats on an acre (US-345); public buildings enlarged (US-346); the solar park (US-350); electricity after 20:00 (US-362). | 24 | 050, 051 | Yes |
 | S55 | after S54 | 4B | The college (US-348); the hospital (US-349); your children at college (US-351, Should); the City unlock (US-338). | 21 | 052 | No |
 | S56 | after S55 | 4B | Cotton (US-352); the textile mill (US-353); the mall (US-354). | 19 | 053 | Yes |
 | S57 | after S56 | 4B | The IT firm (US-355); the export house (US-356); season contracts (US-168); traffic (US-328, Should). | 20 | — | No |
@@ -1831,7 +1831,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 4. Spec 049 written, its open rules closed one per message, approved (2026-12-28)
 - [ ] 5. `balance.yml` at 200 seeds on the branch (US-344 changes rules), the independent review, the pull request
 
-## Sprint 54 · Phase 4 · Town & City (4B: two more floors, bigger public buildings, the solar park, electricity after 20:00)
+## Sprint 54 · Phase 4 · Town & City (4B: the big building, bigger public buildings, the solar park, electricity after 20:00)
 
 - **Status:** In progress (started 2026-12-28)
 - **Branch:** `sprint/54-floors-enlarging-solar`, stacked on `sprint/53-real-people-growth-names` (PR #74; ADR 0348)
@@ -1844,14 +1844,14 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-345 | Two more floors on the flats | [F15.8](features/F15.8-building-upgrades-and-overlays.md) | 8 | Must | To do |
+| US-345 | The big building: 16 flats on an acre | [F15.8](features/F15.8-building-upgrades-and-overlays.md) | 8 | Must | To do |
 | US-346 | Public buildings enlarged | [F15.6](features/F15.6-civic-services-and-coverage.md) | 8 | Must | To do |
 | US-350 | The solar park | [F15.4](features/F15.4-utilities-and-construction.md) | 5 | Must | To do |
 | US-362 | Electricity after 20:00 | [F15.4](features/F15.4-utilities-and-construction.md) | 3 | Must | To do |
 
 **Order of work**
 
-- [ ] 1. US-345 first: the riskiest, because a taller house hides more of the map. Preview 72 (the four-storey house beside a two-storey one, at both zooms) approved before anything else
+- [ ] 1. US-345 first: the riskiest, because a taller house hides more of the map. Preview 72 decided (one big building an acre, ADR 0349); then Preview 76, its page and card
 - [ ] 2. US-346, with its pages previewed before their UI
 - [ ] 3. US-350 and US-362 together: the map preview with the three plots, the park's page and the hours row, approved, then the build
 - [ ] 4. Specs 050 and 051 written, their open rules closed one per message, approved
