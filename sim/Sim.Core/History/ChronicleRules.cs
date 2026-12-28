@@ -190,6 +190,9 @@ namespace Sim.Core.History
                 case HouseholdMovedBack x:
                     if (YourFlats(sim, x.BuildingId)) Add(sim, ChronicleKind.FirstFlats, x.SimTime);
                     break;
+                case BigBuildingDone x:
+                    Add(sim, ChronicleKind.FirstBigBuilding, x.SimTime);
+                    break;
                 case OrchardBearing x:
                     Add(sim, ChronicleKind.FirstOrchard, x.SimTime, 0, 0, x.Tree);
                     break;

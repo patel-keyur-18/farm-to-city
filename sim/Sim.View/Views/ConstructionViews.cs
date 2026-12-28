@@ -49,13 +49,13 @@ namespace Sim.View.Views
         }
 
         /// <summary>The lines of a building's site: its status, what it has of each material, its masons and when it is ready.</summary>
-        internal static void Site(ViewContext ctx, SheetVm vm, BuildProject p)
+        internal static void Site(ViewContext ctx, SheetVm vm, BuildProject p, bool head = true)
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             long id = p.Id * 100;
             int missing = ConstructionRules.Missing(sim, p);
-            vm.Lines.Add(new LineVm(s.Get("build.status"), p.Working ? s.Get("build.building") : Waiting(ctx, p, missing), Why, id + Status));
+            if (head) vm.Lines.Add(new LineVm(s.Get("build.status"), p.Working ? s.Get("build.building") : Waiting(ctx, p, missing), Why, id + Status));
             if (p.Working) vm.Lines.Add(new LineVm(s.Get("build.materials"), s.Get("build.allIn"), Why, id + Bricks));
             else
                 for (int g = 0; g < ConstructionRules.Goods; g++)
@@ -64,7 +64,7 @@ namespace Sim.View.Views
                     vm.Lines.Add(new LineVm(GoodName(ctx, g), s.Get("build.of", "got", Plain(ctx, g, ConstructionRules.Got(p, g)), "need", Amount(ctx, g, ConstructionRules.Need(sim, p, g))), Why, id + (g == 3 ? Steel : 1 + g)));
                 }
             vm.Lines.Add(new LineVm(s.Get(p.Working ? "build.mastersAt" : "build.mastersKept"), p.ByFirm ? s.Get("build.byFirm") : p.Gang ? s.Get("build.gang") : s.Get("build.masonsN", "n", ctx.Fmt.Integer(p.Masons.Count)), Why, id + Masons));
-            vm.Lines.Add(new LineVm(s.Get("build.readyIn"), s.Get("build.about", "time", ctx.Fmt.Duration(ConstructionRules.EstimateReady(sim, p))), Why, id + Ready));
+            if (head || !p.Working) vm.Lines.Add(new LineVm(s.Get("build.readyIn"), s.Get("build.about", "time", ctx.Fmt.Duration(ConstructionRules.EstimateReady(sim, p))), Why, id + Ready));
             if (!vm.Actions.Exists(a => a.Id == "materials")) vm.Actions.Add(ActionVm.Open("materials", s.Get("build.materialsToday"), new SheetRequest(Kind, 0), s.Get("build.materialsDetail")));
         }
 
@@ -148,7 +148,7 @@ namespace Sim.View.Views
         // ---- the cards ----
 
         /// <summary>The materials and masons rows of a card, from the quote of what starts now.</summary>
-        internal static void CardRows(ViewContext ctx, ConfirmCardVm vm, BuildQuote q, string nowKey, string afterKey, long now, long after)
+        internal static void CardRows(ViewContext ctx, ConfirmCardVm vm, BuildQuote q, string nowKey, string afterKey, long now, long after, string masons = null)
         {
             var s = ctx.Strings;
             vm.Rows.Add(new ConfirmRowVm(s.Get(nowKey), ctx.Fmt.Coins(now)));
@@ -174,7 +174,7 @@ namespace Sim.View.Views
                 string label = q.Fittings < full ? s.Get("build.cardFittingsStore", "saved", ctx.Fmt.Coins(full - q.Fittings)) : s.Get("build.cardFittings");
                 vm.Rows.Add(new ConfirmRowVm(label, "− " + ctx.Fmt.Coins(q.Fittings)));
             }
-            vm.Rows.Add(new ConfirmRowVm(q.Firm ? s.Get("build.cardFirm", "days", ctx.Fmt.Integer(q.MasonDays)) : q.Gang ? s.Get("build.cardGang", "days", ctx.Fmt.Integer(q.MasonDays)) : s.Get("build.cardMasons", "days", ctx.Fmt.Integer(q.MasonDays), "n", ctx.Fmt.Integer(q.Masons.Count)), "− " + ctx.Fmt.Coins(q.MasonPay)));
+            vm.Rows.Add(new ConfirmRowVm(q.Firm ? s.Get("build.cardFirm", "days", ctx.Fmt.Integer(q.MasonDays)) : q.Gang ? s.Get("build.cardGang", "days", ctx.Fmt.Integer(q.MasonDays)) : masons ?? s.Get("build.cardMasons", "days", ctx.Fmt.Integer(q.MasonDays), "n", ctx.Fmt.Integer(q.Masons.Count)), "− " + ctx.Fmt.Coins(q.MasonPay)));
             vm.Rows.Add(new ConfirmRowVm(s.Get(afterKey), ctx.Fmt.Coins(after), total: true));
         }
 

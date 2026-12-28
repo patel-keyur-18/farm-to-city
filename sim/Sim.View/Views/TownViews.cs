@@ -74,7 +74,7 @@ namespace Sim.View.Views
                 n++;
                 if (b.Id == buildingId) break;
             }
-            return ctx.Strings.Get(house ? home.Pucca ? "town.puccaN" : "town.houseN" : "people.hutN", "n", ctx.Fmt.Integer(n));
+            return ctx.Strings.Get(house ? home.Layout == HouseLayout.BigBuilding ? "town.bigN" : home.Pucca ? "town.puccaN" : "town.houseN" : "people.hutN", "n", ctx.Fmt.Integer(n));
         }
 
         /// <summary>A card portrait: a hand's own, else by stage and gender (the map's looks, ADR 0067).</summary>
@@ -905,8 +905,12 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             var vm = new SheetVm { Icon = "family_house", Title = s.Get("homestead.title"), Subtitle = s.Get("homestead.subtitle", "n", ctx.Fmt.Integer(sim.Config.Game.Population.HousesPerAcre)) };
+            bool rising = Sim.Core.Town.BigBuildingRules.Underway(sim, tile.Id) != null, big = rising || Sim.Core.Town.BigBuildingRules.Standing(sim, tile.Id).Exists(b => b.Layout == HouseLayout.BigBuilding);
+            if (big) vm.Subtitle = s.Get(rising ? "big.subtitleWorks" : "big.subtitle"); // spec 047 §3.3, Preview 76
+            LineVm offer = BigBuildingSheet.Offer(ctx, tile.Id);
+            if (offer != null) vm.Lines.Add(offer);
             AddHouses(ctx, vm, tile.Id);
-            if (Sim.Core.Town.UpgradeRules.On(sim) && HouseRules.HousesOn(sim, tile.Id) > 0) vm.Lines.Add(new LineVm(s.Get("upgrade.note"), null));
+            if (!big && Sim.Core.Town.UpgradeRules.On(sim) && HouseRules.HousesOn(sim, tile.Id) > 0) vm.Lines.Add(new LineVm(s.Get("upgrade.note"), null));
             LineVm value = LandValueViews.AcreRow(ctx, tile.Id); // from the Township (spec 024 §3.1)
             if (value != null) vm.Lines.Add(value);
             int free = sim.Config.Game.Population.HousesPerAcre - HouseRules.HousesOn(sim, tile.Id);
@@ -920,6 +924,11 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
+            if (Sim.Core.Town.BigBuildingRules.Underway(sim, tileId) is Sim.Core.Town.BuildProject rising && rising.Owner == Sim.Core.Town.BuildProject.Yours)
+            {
+                BigBuildingSheet.Works(ctx, vm, tileId, rising);
+                return;
+            }
             foreach (Building b in sim.State.Land.Buildings)
             {
                 if (!HouseRules.IsHouse(sim, b) || b.TileId != tileId) continue;

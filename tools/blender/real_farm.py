@@ -969,8 +969,8 @@ def model_pucca(flats=False, shop=None):
 STOREY = 0.132   # from one floor slab of a pucca house to the next
 
 
-def model_flats_block(w=0.50, d=0.28, storeys=4):
-    """One building on the acre instead of two houses (Preview 72, option B): four flats a floor, two either side of a stair tower in the
+def model_big_building(w=0.50, d=0.28, storeys=4):
+    """The acre's one big building of 16 flats (US-345, spec 047 §3.3, Preview 72): four flats a floor, two either side of a stair tower in the
     middle of the front; the same lime ground floor, blue upper floors, slabs, balconies and roof as the four-storey house; one courtyard
     with its gate before the stair door."""
     rnd = random.Random(286)
@@ -1080,6 +1080,48 @@ def model_flats_block(w=0.50, d=0.28, storeys=4):
     o += leaves("tulsi", -0.18, yy - 0.01, 0.08, 0.019, 0.018, (0x3F8A3A, 0x5FA34A, 0x2F6E30), 44, 0.014, 0.008, 271)
     o += pot("pot1", 0.215, yy + 0.03, 0.006)
     o += charpai(0.14, yy, along=0.11, across=0.05)
+    return R.group(o, scale=R.BUILDING_SCALE * R.HOUSE_SCALE)
+
+
+def model_big_building_site():
+    """The big building going up (US-345): its plinth, a ground floor of raw brick with door and window gaps, the concrete frame and slabs above with
+    the first floor's walls begun, rods standing out of the top columns, bamboo scaffolding with plank walks over the front and the side, and bricks,
+    cement, sand and a mixer waiting in front."""
+    rnd = random.Random(287)
+    toon, box, cyl = R.toon, R.box, R.cylinder
+    w, d, cy = 0.50, 0.28, 0.06
+    fy = cy - d / 2
+    slab = concrete(2)
+    o = [box("yard", (w + 0.04, 0.13, 0.006), (0, fy - 0.065, 0.003), toon("aangan", 0xD8BF92), outline=False),
+         box("plinth", (w + 0.03, d + 0.03, 0.035), (0, cy, 0.0175), toon("plinth", R.PLINTH), bevel=0.005, outline=False)]
+    b = R.Batch("siteWorks")
+    x0, x1, y0, y1 = -w / 2 + 0.01, w / 2 - 0.01, fy + 0.01, cy + d / 2 - 0.01
+    gaps = ((x0, -0.175), (-0.125, -0.045), (0.045, 0.125), (0.175, x1))   # the walls between the door and window openings
+    for a, c in gaps:
+        brick_wall(b, rnd, a, y0, c, y0, 0.035, 0.180)
+    brick_wall(b, rnd, x1, y0, x1, y1, 0.035, 0.180)
+    brick_wall(b, rnd, x0, y0, x0, y1, 0.035, 0.180)
+    for a, c in ((x0, -0.13), (0.13, x1)):   # the first floor's walls, begun
+        brick_wall(b, rnd, a, y0, c, y0, 0.201, 0.262, ragged=True)
+    brick_wall(b, rnd, x1, y0, x1, y1, 0.201, 0.275, ragged=True)
+    for floor in range(3):
+        z = 0.193 + floor * STOREY
+        o.append(box("slab%d" % floor, (w + 0.014, d + 0.014, 0.016), (0, cy, z), slab, bevel=0.002, outline=False))
+        top = STOREY - 0.016 if floor < 2 else 0.055   # the third storey's columns are only started
+        for x in (-0.235, -0.08, 0.08, 0.235):
+            for y in (fy + 0.015, cy + d / 2 - 0.015):
+                o.append(box("column", (0.022, 0.022, top), (x, y, z + 0.008 + top / 2), concrete(0), outline=False))
+                if floor == 2:
+                    for sx in (-0.006, 0.006):
+                        for sy in (-0.006, 0.006):
+                            o.append(rod("bar", (x + sx, y + sy, z + top), (x + sx, y + sy, z + top + 0.05), 0.0011, rusty(), segs=5))
+    top = 0.193 + 2 * STOREY + 0.06
+    scaffold(b, rnd, (-w / 2 - 0.02, -0.12, 0.02, 0.15, w / 2 + 0.03), (fy - 0.035,), top, (0.10, 0.20, 0.33, 0.45), planks=(0.20, 0.33, 0.45))
+    building_litter(b, rnd, -0.17, 0.05, fy - 0.10)
+    brick_stack(b, rnd, 0.20, fy - 0.09)
+    cement_bags(b, rnd, 0.13, fy - 0.10)
+    o += b.objects()
+    o.append(cyl("mixer", 0.020, 0.030, 0.045, (-0.06, fy - 0.09, 0.045), iron(), segs=20, rot=Matrix.Rotation(math.radians(35), 3, "Y"), outline=False))
     return R.group(o, scale=R.BUILDING_SCALE * R.HOUSE_SCALE)
 
 
@@ -1973,7 +2015,8 @@ def install(render, samples, animals, ground):
         "pucca_flats_s": lambda: R.refit(model_pucca(flats=True), R.FACINGS["s"]),
         "pucca_shop_s": lambda: R.refit(model_pucca(shop="open"), R.FACINGS["s"]),
         "pucca_shop_shut_s": lambda: R.refit(model_pucca(shop="shut"), R.FACINGS["s"]),
-        "pucca_block_s": lambda: R.refit(model_flats_block(), R.FACINGS["s"]),
+        "big_building_s": lambda: R.refit(model_big_building(), R.FACINGS["s"]),
+        "big_building_site_s": lambda: R.refit(model_big_building_site(), R.FACINGS["s"]),
         "pucca_house_building_s": lambda: R.refit(model_pucca_building(), R.FACINGS["s"]),
         "tulsi": model_tulsi, "woodpile": model_woodpile, "chhappar": model_chhappar,
         "granary": model_granary, "cold_store": model_cold_store,
@@ -1992,7 +2035,7 @@ def install(render, samples, animals, ground):
         sprites["compost_pit_%d" % level] = (lambda l=level: (lambda: model_compost_pit(l)))()
     bases = {name: name for name in sprites}
     bases["pucca_flats_s"] = "pucca_house_s"   # the same house let by the floor: the same frame and anchor
-    bases["pucca_block_s"] = "pucca_house_s"   # the same anchor; it reaches past the frame
+    bases["big_building_s"] = bases["big_building_site_s"] = "pucca_house_s"   # the same anchor; they reach past the frame (US-345)
     bases["pucca_shop_s"] = bases["pucca_shop_shut_s"] = "pucca_house_s"   # a shop below, flats above (spec 037): its frame too
     bases["cattle_shed_front"] = "cattle_shed"   # the same frame and anchor, so it lies exactly over the whole shed
     for name in sprites:

@@ -49,6 +49,7 @@ namespace Sim.Core.Tests
             p.Bricks = ConstructionRules.Need(sim, p, 0);
             p.Cement = ConstructionRules.Need(sim, p, 1);
             p.Timber = ConstructionRules.Need(sim, p, 2);
+            p.Steel = ConstructionRules.Need(sim, p, 3);
             ConstructionRules.Draw(sim);
             Assert.That(p.Working, Is.True, "materials in: the work starts");
             return p;
@@ -117,7 +118,7 @@ namespace Sim.Core.Tests
             {
                 Household x = sim.State.Citizens.Households.Last();
                 Assert.That(x.Flat, Is.InRange(0, 4));
-                if (!FlatRules.Ground(x.Flat) && FlatRules.NeedsGround(sim, x))
+                if (!FlatRules.Ground(sim.State.Land.FindBuilding(x.HomeId), x.Flat) && FlatRules.NeedsGround(sim, x))
                     Assert.That(PopulationRules.FreeHouse(sim, ground: true), Is.Null, "no ground floor was left");
                 free++;
             }

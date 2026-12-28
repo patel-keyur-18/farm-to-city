@@ -296,6 +296,9 @@ namespace Sim.Core.Definitions
         public const string New = "pucca_new";
         public const string Divide = "divide";
 
+        /// <summary>One big building of 16 flats on an acre (spec 047 §3.3), whole: what stands on the acre is taken off.</summary>
+        public const string Big = "big_building";
+
         public Fixed PuccaMinLandValue { get; internal set; }
 
         /// <summary>A season's rent of a pucca house at the base index (1/100 coin), before the place and prices.</summary>

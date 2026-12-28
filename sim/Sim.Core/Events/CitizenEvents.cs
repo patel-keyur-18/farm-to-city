@@ -410,6 +410,18 @@ namespace Sim.Core.Events
         protected override string Describe() { return "BusinessClosed(id=" + BusinessId + ", " + TypeId + ", toYou=" + ToYou + ", guaranteed=" + Guaranteed + ")"; }
     }
 
+    /// <summary>One big building of 16 flats stands on an acre (spec 047 §5), yours (0) or a builder's (1).</summary>
+    public sealed class BigBuildingDone : SimEvent
+    {
+        public long BuildingId { get; }
+        public int TileId { get; }
+        public int Owner { get; }
+
+        public BigBuildingDone(long simTime, long buildingId, int tileId, int owner) : base(simTime) { BuildingId = buildingId; TileId = tileId; Owner = owner; }
+
+        protected override string Describe() { return "BigBuildingDone(building=" + BuildingId + ", tile=" + TileId + ", owner=" + Owner + ")"; }
+    }
+
     /// <summary>A pucca house was divided into flats or joined into one (spec 037 §5).</summary>
     public sealed class HouseLayoutSet : SimEvent
     {

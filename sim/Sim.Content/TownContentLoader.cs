@@ -13,7 +13,7 @@ namespace Sim.Content
             OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate", "police", "fire", "embankment", "crimeSize", "river", "plants", "growth");
             const string lp = root + ".landUse", ep = root + ".estate", hp = root + ".homes";
             JObject h = Object(Required(o, root, "homes"), hp);
-            OnlyFields(h, hp, "flatBaseRent", "firstFloorPremium", "terraceBelonging", "moveOutBelonging", "puccaValue", "oneFamilyHappiness", "shopRent", "shopJobs", "shopTenantChance", "shopTrades", "roadFrontScore", "shopFitOutShare");
+            OnlyFields(h, hp, "flatBaseRent", "floorRent", "bigBuilding", "terraceBelonging", "moveOutBelonging", "puccaValue", "oneFamilyHappiness", "shopRent", "shopJobs", "shopTenantChance", "shopTrades", "roadFrontScore", "shopFitOutShare");
             JObject l = Object(Required(o, root, "landUse"), lp);
             OnlyFields(l, lp, "feeRate", "inPlanValue");
             JObject e = Object(Required(o, root, "estate"), ep);
@@ -78,7 +78,8 @@ namespace Sim.Content
                 Homes = new HomesDef
                 {
                     FlatBaseRent = Money(Required(h, hp, "flatBaseRent"), Join(hp, "flatBaseRent")),
-                    FirstFloorPremium = Bounded(h, hp, "firstFloorPremium", "0", "0.20"),
+                    FloorRent = FloorRent(h, hp),
+                    ClearMasonDays = BoundedInt(Object(Required(h, hp, "bigBuilding"), Join(hp, "bigBuilding")), Join(hp, "bigBuilding"), "clearMasonDays", 0, 200),
                     TerraceBelonging = Bounded(h, hp, "terraceBelonging", "0", "0.10"),
                     MoveOutBelonging = Bounded(h, hp, "moveOutBelonging", "0", "0.25"),
                     PuccaValue = Money(Required(h, hp, "puccaValue"), Join(hp, "puccaValue")),
@@ -91,6 +92,22 @@ namespace Sim.Content
                     ShopFitOutShare = Bounded(h, hp, "shopFitOutShare", "0", "1"),
                 },
             };
+        }
+
+        /// <summary>Each floor's share of the ground floor's rent, from the ground up: four, and the ground floor's is 1.</summary>
+        private static System.Collections.Generic.IReadOnlyList<Sim.Core.Maths.Fixed> FloorRent(JObject h, string hp)
+        {
+            string p = Join(hp, "floorRent");
+            var a = Array(Required(h, hp, "floorRent"), p);
+            if (a.Count != 4) throw new ContentException(p, "needs four floors");
+            var floors = new Sim.Core.Maths.Fixed[4];
+            for (int i = 0; i < 4; i++)
+            {
+                floors[i] = Number(a[i], Join(p, i.ToString()));
+                if (floors[i] < Sim.Core.Maths.Fixed.Parse("0.5") || floors[i] > Sim.Core.Maths.Fixed.Parse("1.5")) throw new ContentException(Join(p, i.ToString()), "out of bounds [0.5, 1.5]");
+            }
+            if (floors[0] != Sim.Core.Maths.Fixed.One) throw new ContentException(p, "the ground floor's share is 1");
+            return System.Array.AsReadOnly(floors);
         }
 
         private static RiverDef River(JObject o, string root)

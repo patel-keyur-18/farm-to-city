@@ -34,7 +34,7 @@ namespace Sim.View.Views
         {
             var k = new Dictionary<Type, ConfirmKind>();
             void Add(ConfirmKind kind, params Type[] types) { foreach (Type t in types) k[t] = kind; }
-            Add(ConfirmKind.Tap, typeof(SponsorStudent), typeof(MoveShop), typeof(PayPlanShare), typeof(FileMotion), typeof(BuyTownBond), typeof(BuildToSell), typeof(EnlargeBusiness), typeof(BuyParcel), typeof(BuildFamilyHouse), typeof(UpgradeHouse), typeof(SetHouseLayout), typeof(UpgradeHome), typeof(BuildHandHut), typeof(BuildSchool), typeof(BuildShed), typeof(FoundBusiness),
+            Add(ConfirmKind.Tap, typeof(SponsorStudent), typeof(MoveShop), typeof(PayPlanShare), typeof(FileMotion), typeof(BuyTownBond), typeof(BuildToSell), typeof(EnlargeBusiness), typeof(BuyParcel), typeof(BuildFamilyHouse), typeof(UpgradeHouse), typeof(PutUpBigBuilding), typeof(SetHouseLayout), typeof(UpgradeHome), typeof(BuildHandHut), typeof(BuildSchool), typeof(BuildShed), typeof(FoundBusiness),
                 typeof(BuyMachine), typeof(LeaseMachine), typeof(HireMachine), typeof(InstallPump), typeof(DrillBorewell), typeof(BuildChannel), typeof(LayDrip),
                 typeof(BuildSilagePit), typeof(BuyChaffCutter), typeof(FitSolarPanel), typeof(BuyGodown), typeof(RentWarehouse), typeof(RentColdStore), typeof(PlantOrchard), typeof(PlantTree), typeof(BuyAnimal), typeof(TakeLoan), typeof(RestructureLoan),
                 typeof(OfferContract), typeof(OfferTownsperson), typeof(HireManager), typeof(HireGeneralManager), typeof(RenewContract), typeof(SendOnCourse), typeof(StartAdultClass), typeof(SetSavingsCover), typeof(GiveToTreasury), typeof(GiftSecondarySchool), typeof(ListParcel), typeof(CancelSale), typeof(SetMarketing), typeof(ZoneParcel), typeof(WidenTownPlan), typeof(BuyEstatePlot), typeof(LeaseEstatePlot), typeof(LeaseOutLand), typeof(EndLease), typeof(CommissionWorks), typeof(AnswerEvent), typeof(AcceptContract), typeof(PetitionRoad), typeof(PaveRoad), typeof(RepairRoad), typeof(RepairBuilding), typeof(BuildClinic), typeof(BuildDoctorQuarters), typeof(EnactPolicy), typeof(AnswerPetition), typeof(ScheduleFestival), typeof(BuyBackShare), typeof(SetNightShift), typeof(SetBenefit), typeof(PutRevision));
@@ -92,6 +92,9 @@ namespace Sim.View.Views
 
         /// <summary>The note is good news in green, not a warning (the budget card's "nothing breaks").</summary>
         public bool Reassure { get; internal set; }
+
+        /// <summary>Its rows sit closer, so every price shows with the largest text (Preview 76).</summary>
+        public bool Tight { get; internal set; }
 
         /// <summary>The big safe button ("Not now", "Keep my land").</summary>
         public string SafeLabel { get; internal set; }
@@ -154,6 +157,7 @@ namespace Sim.View.Views
             else if (c is GiveToTreasury gift) Gift(ctx, vm, gift, after);
             else if (c is BuildFamilyHouse house && house.Financing == null && Sim.Core.Town.ConstructionRules.On(sim)) BuildingSheet.CardRows(ctx, vm, HouseQuote(sim, house), "build.cardNowYours", "build.cardAfterYours", sim.State.Ledger.Cash, after.State.Ledger.Cash);
             else if (c is UpgradeHouse upgrade) UpgradeSheet.Card(ctx, vm, sim, after, upgrade);
+            else if (c is PutUpBigBuilding tall && tall.Financing == null) BigBuildingSheet.Card(ctx, vm, sim, after, tall); // spec 047 §3.3, Preview 76
             else if (c is SetHouseLayout convert) FlatViews.ConvertCard(ctx, vm, after, convert);
             else if (c is MoveShop move) ShopMoveSheet.Card(ctx, vm, sim, after, move);
             else if (c is UpgradeHome && Sim.Core.Farm.HomeRules.Next(sim) is HomeStepDef haveli && haveli.IsProject) // the haveli: materials and masons like any build
@@ -241,6 +245,7 @@ namespace Sim.View.Views
                 vm.Warning += " " + s.Get("confirm.NarrowTownPlan.zoned"); // taking it out turns it back into farmland
             if (c is UpgradeHome && Sim.Core.Farm.HomeRules.Next(sim) is HomeStepDef big && big.IsProject && Sim.Core.Town.ConstructionRules.Def(sim).Kind(big.Project).Direct) // Preview 52
                 vm.Warning = BuildingSheet.Timing(ctx, after, true) + HomeView.EarnsNothing(ctx, "home.earnsNothingCard", -vm.CashChange);
+            if (c is PutUpBigBuilding pb) vm.Warning = BigBuildingSheet.Warning(ctx, sim, after, pb);
             if (c is SetHouseLayout sl) vm.Warning = FlatViews.ConvertWarning(ctx, sl);
             if (c is UpgradeHouse uh) vm.Warning = UpgradeSheet.Warning(ctx, sim, after, uh); // US-152: when it is ready and what the rent does
             string verb = s.Get(c is EnlargeBusiness bt && (Sim.Core.Business.TruckRules.Of(sim)?.Id == bt.BusinessId || Sim.Core.Business.BusRules.Of(sim)?.Id == bt.BusinessId) ? "truck.buyIt" : "confirm." + name + ".verb");

@@ -100,8 +100,8 @@ namespace Sim.Core.Land
     /// <summary>A lease out (spec 024 §3.6): starts at the next close, rent upfront at each close, ends at a close.</summary>
     public enum LeaseStatus { None = 0, Starting = 1, Active = 2, Ending = 3 }
 
-    /// <summary>A pucca building's layout (spec 037 §3.1). The shop-house comes with US-324.</summary>
-    public enum HouseLayout { OneFamily = 0, Flats = 1, ShopHouse = 2 }
+    /// <summary>A pucca building's layout (spec 037 §3.1): one family's, four flats, a shop below two flats, or the acre's one big building of 16 flats (spec 047 §3.3).</summary>
+    public enum HouseLayout { OneFamily = 0, Flats = 1, ShopHouse = 2, BigBuilding = 3 }
 
     public sealed class Parcel
     {

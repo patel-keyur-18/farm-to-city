@@ -103,7 +103,9 @@ namespace Sim.View.Views
                 Row(vm, ctx, "why.householdRent.market", Money(ctx, LeaseRules.MarketRentFor(sim, x)));
                 Text(vm, ctx, "why.householdRent.parts", "parts", LeaseViews.Parts(ctx, x));
                 if (x.Flat == 0 && sim.State.Land.FindBuilding(x.HomeId)?.Pucca == true) Text(vm, ctx, "why.householdRent.pucca"); // US-152
-                if (x.Flat >= 3) Text(vm, ctx, "why.householdRent.first"); // US-303: the first floor's row
+                int floor = sim.State.Land.FindBuilding(x.HomeId) is Sim.Core.Land.Building let ? Sim.Core.Town.FlatRules.Floor(let, x.Flat) : 0;
+                if (floor == 1) Text(vm, ctx, "why.householdRent.first"); // US-303: the first floor's row
+                if (floor == 3) Text(vm, ctx, "why.householdRent.third"); // spec 047 §3.3: under the roof
                 if (x.RentCut > 0) Row(vm, ctx, "why.householdRent.cut", Money(ctx, x.RentCut));
                 Text(vm, ctx, LeaseRules.SeasonsLeft(sim, x) <= 1 ? "why.householdRent.lease" : "why.householdRent.leaseMany", "n", ctx.Fmt.Integer(LeaseRules.SeasonsLeft(sim, x)),
                     "cap", ctx.Fmt.Integer(sim.Config.Game.Population.MaxRise.MulRatio(100, 1).RoundToLong()), "pct", ctx.Fmt.Integer(sim.Config.Game.Population.BurdenLimit.MulRatio(100, 1).RoundToLong()));

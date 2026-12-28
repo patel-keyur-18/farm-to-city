@@ -164,9 +164,12 @@ namespace Sim.Core.Definitions
     /// <summary>The pucca building's flats (spec 037 §3.1–§3.4, <c>town.json</c> <c>homes</c>). Money at the base index, 1/100 coin.</summary>
     public sealed class HomesDef
     {
-        /// <summary>A season's rent of a ground-floor flat before the place and prices, and what the first floor adds.</summary>
+        /// <summary>A season's rent of a ground-floor flat before the place and prices, and each floor's share of it from the ground up (spec 047 §3.3).</summary>
         public long FlatBaseRent { get; internal set; }
-        public Fixed FirstFloorPremium { get; internal set; }
+        public System.Collections.Generic.IReadOnlyList<Fixed> FloorRent { get; internal set; }
+
+        /// <summary>Mason-days to take down each house a big building replaces.</summary>
+        public int ClearMasonDays { get; internal set; }
 
         /// <summary>Belonging the shared terrace adds, and what a season with a move out takes.</summary>
         public Fixed TerraceBelonging { get; internal set; }

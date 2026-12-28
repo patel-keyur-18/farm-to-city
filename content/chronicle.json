@@ -37,6 +37,7 @@
     { "id": "pollHeld", "icon": "place_council_hall" },
     { "id": "tenderWon", "icon": "place_council_hall" },
     { "id": "scandalBroke", "icon": "sign" },
-    { "id": "town", "icon": "place_council_hall" }
+    { "id": "town", "icon": "place_council_hall" },
+    { "id": "firstBigBuilding", "icon": "big_building" }
   ]
 }

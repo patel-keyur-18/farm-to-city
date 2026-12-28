@@ -52,7 +52,8 @@ namespace Sim.Core.Tests
                 long materials = ConstructionRules.Value(d, 0, k.Bricks) + ConstructionRules.Value(d, 1, k.Cement) + ConstructionRules.Value(d, 2, k.Timber) + ConstructionRules.Value(d, 3, k.Steel), masons = k.MasonDays * d.MasonDay, fittings = k.Fittings;
                 long house = sim.Config.Game.Buildings[sim.Config.Game.Population.House].Value;
                 var home = sim.Config.Game.Home.Steps;
-                long expected = k.Id == UpgradeDef.Kind ? 240_000_00L - house // the pucca upgrade is spec 024 §3.7's 2,40,000 pucca house less the kutcha one
+                long expected = k.Id == UpgradeDef.Big ? 878_000_00L // spec 047 §3.3: a whole big building
+                    : k.Id == UpgradeDef.Kind ? 240_000_00L - house // the pucca upgrade is spec 024 §3.7's 2,40,000 pucca house less the kutcha one
                     : k.Id == UpgradeDef.New ? 240_000_00L // a pucca house built new (spec 037 §3.4)
                     : k.Id == UpgradeDef.Divide ? 30_000_00L // a divide or a join (spec 037 §3.3)
                     : k.Id == "founder_bungalow" ? 9_01_000_00L // spec 037 §3.7, steel its own line (ADR 0291)

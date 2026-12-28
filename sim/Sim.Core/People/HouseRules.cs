@@ -27,14 +27,14 @@ namespace Sim.Core.People
 
         public static bool IsHouse(Simulation sim, Building b) { return sim.Config.Game.Population != null && b.Def == sim.Config.Game.Population.House; }
 
-        /// <summary>Family houses on a tile, standing or being built.</summary>
+        /// <summary>Family houses on a tile, standing or being built; one big building, standing or going up, fills the acre (spec 047 §3.3).</summary>
         public static int HousesOn(Simulation sim, int tileId)
         {
             int n = 0;
             if (sim.State.Citizens == null) return 0;
-            foreach (Building b in sim.State.Land.Buildings) if (IsHouse(sim, b) && b.TileId == tileId) n++;
-            foreach (Construction c in sim.State.Citizens.Constructions) if (c.TileId == tileId) n++;
-            return n;
+            foreach (Building b in sim.State.Land.Buildings) if (IsHouse(sim, b) && b.TileId == tileId) n += b.Layout == HouseLayout.BigBuilding ? sim.Config.Game.Population.HousesPerAcre : 1;
+            foreach (Construction c in sim.State.Citizens.Constructions) if (c.TileId == tileId) n += c.Layout == HouseLayout.BigBuilding ? sim.Config.Game.Population.HousesPerAcre : 1;
+            return n > 0 && Town.BigBuildingRules.Underway(sim, tileId) != null ? sim.Config.Game.Population.HousesPerAcre : n;
         }
 
         /// <summary>The era from which houses may be built (§3.13): the Hamlet.</summary>
@@ -53,13 +53,22 @@ namespace Sim.Core.People
         /// </summary>
         public static RejectReason Place(Simulation sim, int tileId, bool shopHouse = false)
         {
+            RejectReason r = Ground(sim, tileId, shopHouse);
+            if (r != RejectReason.None) return r;
+            if (sim.State.Land.Tiles[tileId].Terrain == Terrain.Quarters)
+                return PeopleRules.HutsOn(sim, tileId) + HousesOn(sim, tileId) >= sim.Config.Game.People.HutPlacesPerAcre ? RejectReason.NoRoom : RejectReason.None;
+            return HousesOn(sim, tileId) >= sim.Config.Game.Population.HousesPerAcre ? RejectReason.NoRoom : RejectReason.None;
+        }
+
+        /// <summary>Whether homes may stand on this land at all, whatever stands there now.</summary>
+        internal static RejectReason Ground(Simulation sim, int tileId, bool shopHouse)
+        {
             if (sim.State.Citizens == null || tileId < 0 || tileId >= sim.State.Land.Tiles.Count) return RejectReason.UnknownTile;
             if (!Unlocked(sim)) return RejectReason.EraLocked;
             Tile tile = sim.State.Land.Tiles[tileId];
             if (!sim.State.Land.Parcels[tile.ParcelId].Owned) return RejectReason.NotOwned;
             if (sim.State.Land.Parcels[tile.ParcelId].Locked) return sim.State.Land.Parcels[tile.ParcelId].LockReason; // a listed acre is locked (spec 024 §3.4)
-            if (tile.Terrain == Terrain.Quarters)
-                return PeopleRules.HutsOn(sim, tileId) + HousesOn(sim, tileId) >= sim.Config.Game.People.HutPlacesPerAcre ? RejectReason.NoRoom : RejectReason.None;
+            if (tile.Terrain == Terrain.Quarters) return RejectReason.None;
             if (tile.Terrain != Terrain.Farm) return RejectReason.TerrainNotAllowed;
             if (sim.State.Farm.CropOn(tileId) != null || Business.BusinessRules.On(sim, tileId) != null || Livestock.LivestockRules.SecondShedTile(sim) == tileId
                 || Farm.OrchardRules.Of(sim, tileId) != null)
@@ -70,7 +79,7 @@ namespace Sim.Core.People
                 if (zone != (int)Town.Zone.Residential && !(shopHouse && zone == (int)Town.Zone.Commercial)) return RejectReason.WrongUse; // homes go on residential land, a shop-house on commercial too (spec 036 §3.2, 037 §3.5)
                 if (Town.LandUseRules.TouchesIndustry(sim, tileId)) return RejectReason.BufferTouches;
             }
-            return HousesOn(sim, tileId) >= sim.Config.Game.Population.HousesPerAcre ? RejectReason.NoRoom : RejectReason.None;
+            return RejectReason.None;
         }
 
         /// <summary>The building is finished (§3.4).</summary>

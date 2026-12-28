@@ -24,6 +24,14 @@ namespace Game.Presentation.Map
         // A house and its courtyard are about 0.36 of an acre wide, so 0.48 apart leaves about 0.12 (the outer walls stay inside the acre).
         private static readonly HousePlot[] HousePlots = { new HousePlot(-0.24f, 0.07f, "s"), new HousePlot(0.24f, 0.07f, "s") };
 
+        /// <summary>The acre's one big building (US-345): in the middle, where its two houses stood; and where its families stand, along the front of its courtyard.</summary>
+        private static readonly HousePlot BigPlot = new HousePlot(0f, 0.07f, "s");
+        private static readonly Vector3 BigFront = new Vector3(-0.245f, -0.075f, 0f), BigAlong = new Vector3(0.085f, -0.0425f, 0f);
+        private readonly HashSet<long> _bigHouses = new HashSet<long>();
+
+        /// <summary>The acre each drawn house or site stands on, for taps on its picture.</summary>
+        private readonly Dictionary<SpriteRenderer, int> _houseTile = new Dictionary<SpriteRenderer, int>();
+
         /// <summary>
         /// The homestead's shared ground: a shade tree behind and a charpai on the open ground in front, between the courtyards (nothing tall there). No
         /// haystack: it fits nowhere clear of two houses, and your families keep no cattle (the owner, 2026-11-29, spec 032 §3.10).
@@ -45,10 +53,18 @@ namespace Game.Presentation.Map
             // Plots in order on each acre: standing houses by id, then sites; on the quarters after its huts.
             var used = new Dictionary<int, int>();
             var seen = new HashSet<long>();
+            _bigHouses.Clear();
+            _houseTile.Clear();
             foreach (BuildingVm b in map.Buildings)
             {
-                if (b.DefId != Sim.Core.Definitions.PopulationDefs.HouseId) continue;
+                if (b.DefId != Sim.Core.Definitions.PopulationDefs.HouseId || b.Hidden) continue; // the second house is gone while the acre's big building goes up
                 seen.Add(b.Id);
+                if (b.Big || b.BigSite)
+                {
+                    _bigHouses.Add(b.Id);
+                    PlaceHouse(map, _houses, b.Id, b.TileId, b.BigSite ? "big_building_site_" : "big_building_", used, animate, true);
+                    continue;
+                }
                 PlaceHouse(map, _houses, b.Id, b.TileId, b.Shop == ShopShutter.Open ? "pucca_shop_" : b.Shop == ShopShutter.Shut ? "pucca_shop_shut_" : b.Flats ? "pucca_flats_" : b.Pucca ? "pucca_house_" : b.Upgrading ? "pucca_house_building_" : "family_house_", used, animate); // US-152: pucca, or the house in its scaffolding
             }
             foreach (long id in new List<long>(_houses.Keys)) if (!seen.Contains(id)) { Destroy(_houses[id].gameObject); _houses.Remove(id); }
@@ -57,7 +73,7 @@ namespace Game.Presentation.Map
             foreach (ConstructionVm c in map.HouseSites)
             {
                 seen.Add(c.Id);
-                PlaceHouse(map, _houseSites, c.Id, c.TileId, "family_house_building_", used, animate);
+                PlaceHouse(map, _houseSites, c.Id, c.TileId, c.Big ? "big_building_site_" : "family_house_building_", used, animate, c.Big);
             }
             foreach (long id in new List<long>(_houseSites.Keys)) if (!seen.Contains(id)) { Destroy(_houseSites[id].gameObject); _houseSites.Remove(id); }
 
@@ -103,7 +119,7 @@ namespace Game.Presentation.Map
 
         private readonly Dictionary<int, List<SpriteRenderer>> _homesteadProps = new Dictionary<int, List<SpriteRenderer>>();
 
-        private void PlaceHouse(MapVm map, Dictionary<long, SpriteRenderer> set, long id, int tile, string sprite, Dictionary<int, int> used, bool animate)
+        private void PlaceHouse(MapVm map, Dictionary<long, SpriteRenderer> set, long id, int tile, string sprite, Dictionary<int, int> used, bool animate, bool big = false)
         {
             used.TryGetValue(tile, out int n);
             used[tile] = n + 1;
@@ -121,7 +137,7 @@ namespace Game.Presentation.Map
             }
             else
             {
-                HousePlot plot = HousePlots[Mathf.Clamp(n, 0, HousePlots.Length - 1)];
+                HousePlot plot = big ? BigPlot : HousePlots[Mathf.Clamp(n, 0, HousePlots.Length - 1)];
                 pos = OnTile(tile, plot.At);
                 facing = plot.Facing;
                 order = Order(tile, _width, 45, pos.y - TileCentre(tile).y);
@@ -131,10 +147,11 @@ namespace Game.Presentation.Map
             {
                 set[id] = r = NewRenderer(name + id, SpriteBank.Rendered(name) ?? SpriteBank.Hut, pos, order);
                 SpriteRenderer shadow = NewRenderer(name + id + "Shadow", SpriteBank.ContactShadow, pos, order - 1, r.transform);
-                shadow.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
                 if (animate) Pop(r.transform, 1f);
             }
+            _houseTile[r] = tile;
             r.sprite = SpriteBank.Rendered(name) ?? r.sprite;
+            r.transform.GetChild(0).localScale = Vector3.one * (big ? 0.72f : 0.5f); // its contact shadow
             r.transform.position = pos;
             r.sortingOrder = order;
             r.color = _tint;
@@ -143,7 +160,14 @@ namespace Game.Presentation.Map
         /// <summary>Where a family is seen by day: in the courtyard in front of their house (the acre's middle if it isn't drawn yet).</summary>
         private Vector3 HouseYard(long houseId, int tile)
         {
+            if (_bigHouses.Contains(houseId) && _houses.TryGetValue(houseId, out SpriteRenderer tall)) return tall.transform.position + BigFront + 1.5f * BigAlong; // before its gate
             return _houses.TryGetValue(houseId, out SpriteRenderer r) ? r.transform.position + new Vector3(-0.05f, -0.09f, 0) : TileCentre(tile);
+        }
+
+        /// <summary>A family of a big building in front of its courtyard: each ground-floor flat's in its own place, the child beside.</summary>
+        private Vector3 BigYard(PersonVm p, bool child)
+        {
+            return _houses[p.HomeHut].transform.position + BigFront + (p.Spot % 4 + (child ? 0.45f : 0f)) * BigAlong;
         }
     }
 }

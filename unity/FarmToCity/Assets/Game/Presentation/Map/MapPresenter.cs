@@ -885,6 +885,7 @@ namespace Game.Presentation.Map
             {
                 case PersonKind.Founder: return _hutWorld + new Vector2(-0.12f, -0.12f);
                 case PersonKind.Hand: return _handHuts.ContainsKey(p.HomeHut) ? HutDoor(p.HomeHut, p.HomeTile) : HouseYard(p.HomeHut, p.HomeTile); // a hand whose family has a house
+                case PersonKind.Citizen when _bigHouses.Contains(p.HomeHut) && _houses.ContainsKey(p.HomeHut): return BigYard(p, p.Look == "boy" || p.Look == "girl");
                 case PersonKind.Citizen: return HouseYard(p.HomeHut, p.HomeTile) + new Vector3(p.Look == "boy" || p.Look == "girl" ? 0.06f : -0.03f, 0.01f, 0);
                 case PersonKind.Customer: return MillQueue(p.HomeHut, p.HomeTile, p.Key[p.Key.Length - 1] - '0');
                 case PersonKind.Pupil: return SchoolSpot(p);
@@ -1148,7 +1149,7 @@ namespace Game.Presentation.Map
             return new[] { MapTaps.Box(b.center.x, b.min.y, b.size.x, b.size.y, r.sortingOrder, tile) };
         }
 
-        /// <summary>The tile of the frontmost business or village building whose picture holds the point, or -1 (<see cref="MapTaps"/>).</summary>
+        /// <summary>The tile of the frontmost business, village building or house whose picture holds the point, or -1 (<see cref="MapTaps"/>). Houses since US-345: a tall one stands over the acre behind it, and a low one in front of it must still win.</summary>
         private int PickPicture(Vector2 w, out int order)
         {
             _pictureBoxes.Clear();
@@ -1156,6 +1157,9 @@ namespace Game.Presentation.Map
                 if (kv.Value.enabled && kv.Value.sprite != null && _businessTile.TryGetValue(kv.Key, out int bt)) _pictureBoxes.AddRange(OneBox(kv.Value, bt));
             foreach (KeyValuePair<int, SpriteRenderer> kv in _places)
                 if (kv.Value.enabled && kv.Value.sprite != null) _pictureBoxes.AddRange(OneBox(kv.Value, kv.Key));
+            foreach (Dictionary<long, SpriteRenderer> homes in new[] { _houses, _houseSites })
+                foreach (KeyValuePair<long, SpriteRenderer> kv in homes)
+                    if (kv.Value.enabled && kv.Value.sprite != null && _houseTile.TryGetValue(kv.Value, out int ht)) _pictureBoxes.AddRange(OneBox(kv.Value, ht));
             return MapTaps.Pick(_pictureBoxes, w.x, w.y, out order);
         }
 

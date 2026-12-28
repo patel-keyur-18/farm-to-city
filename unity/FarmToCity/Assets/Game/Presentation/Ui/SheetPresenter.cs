@@ -133,7 +133,7 @@ namespace Game.Presentation.Ui
                 case "cattle_shed": return SpriteBank.Rendered("cattle_shed") ?? SpriteBank.Hut;
                 case "hand_hut": case "hand_hut_building": case "granary": case "cold_store": case "silage_pit": case "chaff_cutter": case "plot_sign": case "highway_gantry": return SpriteBank.Rendered(icon) ?? SpriteBank.Hut;
                 case "solar_panel": return SpriteBank.Rendered("icon_solar_panel") ?? SpriteBank.Rendered(icon); // granary: your godown in town (ADR 0087)
-                case "family_house": case "family_house_building": case "flour_mill": case "flour_mill_building": case "bakery": case "bakery_building": case "dairy": case "dairy_building": case "brick_kiln": case "brick_kiln_building": case "tuition": case "tuition_building": case "restaurant": case "restaurant_building": case "kirana": case "kirana_building": case "hardware_store": case "hardware_store_building": return SpriteBank.Rendered(icon + "_s") ?? SpriteBank.Hut;
+                case "big_building": case "family_house": case "family_house_building": case "flour_mill": case "flour_mill_building": case "bakery": case "bakery_building": case "dairy": case "dairy_building": case "brick_kiln": case "brick_kiln_building": case "tuition": case "tuition_building": case "restaurant": case "restaurant_building": case "kirana": case "kirana_building": case "hardware_store": case "hardware_store_building": return SpriteBank.Rendered(icon + "_s") ?? SpriteBank.Hut;
                 case "rice_oil_mill": case "rice_oil_mill_building": case "rice_oil_mill_1": case "rice_oil_mill_1_building": case "rice_oil_mill_2": case "rice_oil_mill_2_building":
                 case "food_plant": case "food_plant_building": case "food_plant_1": case "food_plant_1_building": case "food_plant_2": case "food_plant_2_building":
                 case "private_clinic": case "private_clinic_building":
@@ -299,7 +299,7 @@ namespace Game.Presentation.Ui
                 sub.style.whiteSpace = WhiteSpace.Normal;
                 body.Add(sub);
             }
-            bool tight = vm.Rows.Count > 5 && (vm.Note ?? "").Length + (vm.Warning ?? "").Length > 120; // a build's card: its rows sit closer so its note shows whole (Sprint 51, C3)
+            bool tight = vm.Tight || vm.Rows.Count > 5 && (vm.Note ?? "").Length + (vm.Warning ?? "").Length > 120; // a build's card: its rows sit closer so its note shows whole (Sprint 51, C3)
             foreach (ConfirmRowVm row in vm.Rows)
             {
                 var r = new VisualElement { pickingMode = PickingMode.Ignore };

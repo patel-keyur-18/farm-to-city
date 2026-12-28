@@ -45,7 +45,7 @@ namespace Sim.View.Views
             if (Sim.Core.Town.FlatRules.Divided(home)) // a flat: its own base, more upstairs (US-303)
             {
                 Sim.Core.Definitions.HomesDef homes = Sim.Core.Town.FlatRules.Def(sim);
-                baseRent = Sim.Core.Town.FlatRules.Ground(x.Flat) ? homes.FlatBaseRent : Money.MulRate(homes.FlatBaseRent, Fixed.One + homes.FirstFloorPremium);
+                baseRent = Money.MulRate(homes.FlatBaseRent, homes.FloorRent[Sim.Core.Town.FlatRules.Floor(home, x.Flat)]);
             }
             if (Sim.Core.Town.LandValueRules.On(sim)) // from the Township the place is the acre's land value (spec 024 §3.2)
                 return ctx.Strings.Get("lease.parts", "base", ctx.Fmt.Coins(baseRent), "where", ctx.Strings.Get(place >= Fixed.One ? "lease.placeValueMore" : "lease.placeValueLess",

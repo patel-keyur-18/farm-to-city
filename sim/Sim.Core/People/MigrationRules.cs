@@ -221,7 +221,7 @@ namespace Sim.Core.People
                 children--;
             }
             Children(sim, x, husband, wife, children, village);
-            if (!Town.FlatRules.Ground(x.Flat) && Town.FlatRules.NeedsGround(sim, x)) // an elder or a baby: a ground floor elsewhere, if one is free (spec 037 §3.2)
+            if (!Town.FlatRules.Ground(house, x.Flat) && Town.FlatRules.NeedsGround(sim, x)) // an elder or a baby: a ground floor elsewhere, if one is free (spec 037 §3.2)
             {
                 Building lower = PopulationRules.FreeHouse(sim, ground: true);
                 if (lower != null && lower.Builders == house.Builders)

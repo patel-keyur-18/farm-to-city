@@ -194,6 +194,7 @@ namespace Sim.Core.Saves
                     case FeedLow f: items.Add(new AbsenceItem(at, NotifyKind.FeedLow, f.Good)); break;
                     case AnimalSick a: items.Add(new AbsenceItem(at, NotifyKind.AnimalSick, Livestock.LivestockRules.Find(sim, a.AnimalId)?.Name)); break;
                     case CalfBorn b: items.Add(new AbsenceItem(at, NotifyKind.CalfBorn, Livestock.LivestockRules.Find(sim, b.AnimalId)?.Name)); break;
+                    case Events.BigBuildingDone big when big.Owner == 0: items.Add(new AbsenceItem(at, NotifyKind.HouseBuilt, null)); break;
                     case Events.FamilyHouseBuilt _: items.Add(new AbsenceItem(at, NotifyKind.HouseBuilt, null)); break;
                     case Events.SchoolOpened _: items.Add(new AbsenceItem(at, NotifyKind.SchoolOpened, null)); break;
                     case Events.RentMissed m: items.Add(new AbsenceItem(at, NotifyKind.RentMissed, Person(sim, sim.State.Citizens.Household(m.HouseholdId)?.Members[0] ?? 0))); break;

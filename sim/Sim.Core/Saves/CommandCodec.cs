@@ -94,6 +94,7 @@ namespace Sim.Core.Saves
             SetMachineOperator, ClearMachineOperator, // spec 044 (save schema 40)
             RepairBuilding, // spec 046 (save schema 41)
             NameTownFamily, SetFamilyName, RenameFamily, // spec 048 (save schema 42)
+            PutUpBigBuilding, // spec 047 §3.3 (save schema 43)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -242,6 +243,10 @@ namespace Sim.Core.Saves
                 case PaveRoad c: At(c, Tag.PaveRoad); w.WriteInt(c.Road); w.WriteBool(c.Full); w.WriteLong(c.Gift); break;
                 case RepairBuilding c: At(c, Tag.RepairBuilding); w.WriteInt(c.Building); w.WriteBool(c.Gift); break;
                 case RepairRoad c: At(c, Tag.RepairRoad); w.WriteInt(c.Road); w.WriteLong(c.Gift); break;
+                case PutUpBigBuilding c:
+                    At(c, Tag.PutUpBigBuilding); w.WriteInt(c.TileId); w.WriteBool(c.Financing != null);
+                    if (c.Financing != null) { w.WriteString(c.Financing.LenderId); w.WriteLong(c.Financing.Amount); w.WriteInt(c.Financing.TermSeasons); }
+                    break;
                 case SetHouseLayout c: At(c, Tag.SetHouseLayout); w.WriteLong(c.BuildingId); w.WriteInt((int)c.Layout); break;
                 case RentColdStore c: At(c, Tag.RentColdStore); w.WriteInt(c.Tonnes); break;
                 case SetKeepHeifers c: At(c, Tag.SetKeepHeifers); w.WriteBool(c.On); break;
@@ -533,6 +538,7 @@ namespace Sim.Core.Saves
                 case Tag.PaveRoad: return new PaveRoad(at, r.ReadInt(), r.ReadBool(), r.ReadLong());
                 case Tag.RepairBuilding: return new RepairBuilding(at, r.ReadInt(), r.ReadBool());
                 case Tag.RepairRoad: return new RepairRoad(at, r.ReadInt(), r.ReadLong());
+                case Tag.PutUpBigBuilding: return new PutUpBigBuilding(at, r.ReadInt(), r.ReadBool() ? new Financing(r.ReadString(), r.ReadLong(), r.ReadInt()) : null);
                 case Tag.SetHouseLayout: return new SetHouseLayout(at, r.ReadLong(), (Land.HouseLayout)r.ReadInt());
                 case Tag.BuildPuccaHouse:
                 {

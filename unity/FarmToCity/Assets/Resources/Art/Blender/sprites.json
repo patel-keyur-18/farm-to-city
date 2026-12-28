@@ -194,6 +194,22 @@
    "ppu": 1056
   },
   {
+   "w": 642,
+   "h": 796,
+   "pivotX": 0.50376,
+   "pivotY": 0.24314,
+   "name": "big_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 640,
+   "h": 742,
+   "pivotX": 0.50209,
+   "pivotY": 0.25982,
+   "name": "big_building_site_s",
+   "ppu": 1056
+  },
+  {
    "w": 762,
    "h": 630,
    "pivotX": 0.56702,
