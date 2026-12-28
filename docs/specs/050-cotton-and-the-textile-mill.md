@@ -1,6 +1,6 @@
 # 050. Cotton and the textile mill
 
-- Status: In review (every gap closed with the owner, 2026-12-28)
+- Status: Approved (the owner, 2026-12-28)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: the crop list and calendar, the City's businesses, supply chains ("Cotton → gin → spinning mill → weaving → tailor → clothes")
