@@ -761,7 +761,7 @@ namespace Sim.View.Views
             for (int i = 0; i < farm.Crops.Count; i++)
             {
                 CropDef c = farm.Crops[i];
-                if (c.SowSeasons[now] || (c.Fodder && !Sim.Core.Livestock.LivestockRules.Unlocked(sim))) continue;
+                if (c.SowSeasons[now] || !FarmRules.Opened(sim, c) || (c.Fodder && !Sim.Core.Livestock.LivestockRules.Unlocked(sim))) continue;
                 list.Add(i);
             }
             int Wait(int i) { for (int k = 1; k < 4; k++) if (farm.Crops[i].SowSeasons[(now + k) % 4]) return k; return 4; }

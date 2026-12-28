@@ -71,7 +71,8 @@ The world runs on real time, like Hay Day or Township. Work you start keeps goin
    | Vegetables (okra, green peas) | about 4 hours |
    | Wheat, maize, lentils, mustard; later onion | 6–8 hours |
    | Rice, potato | about a day |
-   | Sugarcane, cotton | 2–3 days |
+   | Cotton (from the Village) | 2 days |
+   | Sugarcane (later) | 2–3 days |
    | Orchard, first fruit | 1–3 weeks (banana and papaya 7 days, guava 14, mango 24) |
    | Production batch (for example bread) | minutes |
    | Construction | hours |
@@ -101,7 +102,7 @@ Sowing windows follow India's cropping seasons, so every season has something to
 | --- | --- | --- | --- |
 | Spring | Late rabi and early zaid | Methi, radish, okra, maize, potato | Seed and labour prices rise |
 | Summer | Zaid | Amaranth, radish, okra, lentils (moong-type pulses), early rice | Heat lowers outdoor productivity; water demand peaks; mangoes fruit |
-| Monsoon | Kharif | Amaranth, radish, okra, maize, rice; later cotton, sugarcane | Abundant rain; harvest gluts push crop prices down |
+| Monsoon | Kharif | Amaranth, radish, okra, maize, rice, cotton (from the Village); later sugarcane | Abundant rain; harvest gluts push crop prices down |
 | Winter | Rabi | Methi, radish, green peas, wheat, lentils, mustard, potato; later onion | Stored goods sell at a premium |
 
 Every season has a crop for about 1, 2, 4, 6–8 and 15 hours, so the player can sow for when they'll be back (ADR 0084). Radish can be sown all year. A sowing window only limits *sowing*: a crop keeps growing into the next season. Outside its window, a crop can't be sown, and the *Why?* breakdown explains which season it belongs to.

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Sim.Core;
 using Sim.Core.Definitions;
+using Sim.Core.Farm;
 using Sim.Core.Maths;
 using Sim.Core.Time;
 
@@ -11,6 +12,9 @@ namespace Sim.View.Views
     {
         public string CropId { get; internal set; }
         public string Name { get; internal set; }
+
+        /// <summary>"from the Village" while the crop's era hasn't come (spec 050 §3.1), else null.</summary>
+        public string From { get; internal set; }
 
         /// <summary>The crop's picture (<c>icon_good_&lt;id&gt;</c>, spec 020 AC-18).</summary>
         public string Icon { get; internal set; }
@@ -125,6 +129,7 @@ namespace Sim.View.Views
             return new CalendarCropVm
             {
                 CropId = c.Id, Name = ctx.Strings.Get(c.NameKey), Icon = c.Id,
+                From = FarmRules.Opened(ctx.Sim, c) ? null : ctx.Strings.Get("calendar.from", "era", ctx.Strings.Get("towns.era." + c.Era)),
                 Open = ActionVm.Open("crop:" + c.Id, ctx.Strings.Get(c.NameKey), new SheetRequest(PageSheet, crop)),
             };
         }
@@ -144,6 +149,7 @@ namespace Sim.View.Views
                 Title = s.Get(c.NameKey),
                 Subtitle = s.Has(c.NameKey + ".note") ? s.Get(c.NameKey + ".note") : null,
             };
+            if (!FarmRules.Opened(ctx.Sim, c)) vm.Lines.Add(new LineVm(s.Get("cropPage.opens"), s.Get("cropPage.opensValue", "era", s.Get("towns.era." + c.Era))));
             vm.Lines.Add(new LineVm(s.Get("cropPage.sowIn"), FieldSheets.SeasonsText(ctx, c.SowSeasons)));
             if (c.Fodder) vm.Lines.Add(new LineVm(s.Get("cropPage.cutIn"), FieldSheets.SeasonsText(ctx, c.CutSeasons)));
             vm.Lines.Add(new LineVm(s.Get("cropPage.grows"), ctx.Fmt.Duration(c.GrowthSeconds), GrowsWhy, crop));

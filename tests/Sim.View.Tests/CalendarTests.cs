@@ -73,7 +73,7 @@ namespace Sim.View.Tests
             Assert.That(cal.Seasons, Is.EqualTo(new[] { "Spring", "Summer", "Monsoon", "Winter" }));
             Assert.That(cal.Now, Is.EqualTo(0));
             Assert.That(cal.NowText, Is.EqualTo("now"));
-            Assert.That(cal.Rows.Select(r => r.Label), Is.EqualTo(new[] { "About 1 h", "About 2 h", "About 4 h", "6–8 h", "About 15 h" }), "no fodder row before cattle");
+            Assert.That(cal.Rows.Select(r => r.Label), Is.EqualTo(new[] { "About 1 h", "About 2 h", "About 4 h", "6–8 h", "About 15 h", "About 2 d" }), "no fodder row before cattle");
             Assert.That(cal.Rows.All(r => r.Cells.Count == 4), Is.True);
 
             // Every crop in content, under each season it's sown in and nowhere else, on the rung its growing time puts it.

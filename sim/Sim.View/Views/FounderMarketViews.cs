@@ -183,8 +183,7 @@ namespace Sim.View.Views
                 if (goods[g].Kind == GoodKind.Produce || goods[g].Unit == GoodUnit.Each) continue;
                 // Straw and cattle feed need the shed's stack and feed room (spec 012 §3.3).
                 if ((goods[g].Place == GoodPlace.StrawStack || goods[g].Place == GoodPlace.FeedRoom) && Sim.Core.Livestock.LivestockRules.Shed(sim) == null) continue;
-                int seedOf = g;
-                if (!Sim.Core.Livestock.LivestockRules.Unlocked(sim) && FodderSeed(sim, seedOf)) continue; // fodder seed comes with cattle
+                if (LockedSeed(sim, g)) continue;
                 int good = g;
                 vm.Lines.Add(new LineVm(s.Get(goods[g].NameKey), s.Get("inputs.priceValue", "price", Price(ctx, g), "cheapest", Cheapest(ctx, g)), "inputPrice", g)
                 {
@@ -195,9 +194,11 @@ namespace Sim.View.Views
             return vm;
         }
 
-        private static bool FodderSeed(Simulation sim, int g)
+        /// <summary>The seed of a crop that can't be sown yet: fodder comes with cattle, cotton with the Village (spec 050 §3.1).</summary>
+        private static bool LockedSeed(Simulation sim, int g)
         {
-            foreach (CropDef c in sim.Config.Game.Farm.Crops) if (c.Fodder && c.SeedGood == g) return true;
+            foreach (CropDef c in sim.Config.Game.Farm.Crops)
+                if (c.SeedGood == g) return (c.Fodder && !Sim.Core.Livestock.LivestockRules.Unlocked(sim)) || !FarmRules.Opened(sim, c);
             return false;
         }
 

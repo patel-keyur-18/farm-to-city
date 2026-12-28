@@ -1897,13 +1897,13 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-352 | Cotton | [F02.5](features/F02.5-crop-ladder.md) | 3 | Must | In progress |
+| US-352 | Cotton | [F02.5](features/F02.5-crop-ladder.md) | 3 | Must | Built (ADR 0361), with the owner |
 | US-353 | The textile mill | [F12.9](features/F12.9-city-businesses.md) | 8 | Must | To do |
 | US-354 | The mall | [F12.9](features/F12.9-city-businesses.md) | 8 | Must | To do |
 
 **Order of work**
 
-- [ ] 1. US-352: Preview 84 (cotton in a field, its sow row), then its code
+- [x] 1. US-352: Preview 84 (cotton in a field, its sow row; approved), then its code (ADR 0361)
 - [ ] 2. US-353, its pages and three sizes previewed: it needs cotton
 - [ ] 3. US-354, its two floors and pages previewed
 - [ ] 4. Spec 053 written, its open rules closed one per message, approved

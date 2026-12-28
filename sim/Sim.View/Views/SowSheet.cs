@@ -147,6 +147,7 @@ namespace Sim.View.Views
             {
                 CropDef c = defs.Farm.Crops[ci];
                 if (c.Fodder && !Sim.Core.Livestock.LivestockRules.Unlocked(sim)) continue; // fodder comes with cattle (spec 012 §3.8b)
+                if (!FarmRules.Opened(sim, c)) continue; // cotton from the Village (spec 050 §3.1)
                 if (!c.SowSeasons[(int)season]) continue; // other seasons' crops are on the crop calendar (spec 020 §3.6, G22)
                 if (OrchardRules.MaySow(sim, tileId, ci) != RejectReason.None) continue;
                 string name = ctx.Strings.Get(c.NameKey);

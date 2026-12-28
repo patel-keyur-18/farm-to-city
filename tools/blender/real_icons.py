@@ -439,6 +439,34 @@ def good_mustard():
     return bowl_of("mustard", (0x4A2E1E, 0x6A3E22), 0.0048, 640, bowl="clay", shape=(1, 1, 1), extra=sprig)
 
 
+def good_cotton():
+    """A wicker basket's worth of raw cotton in a brass bowl: white locks heaped high, two bolls still in their burrs."""
+    rnd = random.Random(352)
+    lint = (M("cottonLint", 0xF2EEE4, 0.95, grain=0.12, scale=240), M("cottonLintShade", 0xDDD6C6, 0.95, grain=0.12, scale=240))
+    burr = M("cottonBurr", 0x6A4228, 0.85)
+
+    def heap():
+        b = R.Batch("cottonHeap")
+        for i in range(150):
+            a, d = rnd.uniform(0, math.tau), 0.082 * math.sqrt(rnd.random())
+            z = 0.060 + 0.062 * (1.0 - (d / 0.082) ** 2) * rnd.uniform(0.75, 1.0)
+            b.sphere(lint[i % 2], rnd.uniform(0.011, 0.017), Matrix.Translation((math.cos(a) * d, math.sin(a) * d, z)), scale=(1, 1, 0.85), segs=9, rings=6)
+        for a in (-1.1, -2.2):
+            x, y = math.cos(a) * 0.118, math.sin(a) * 0.118
+            for k in range(5):
+                d = k * math.tau / 5
+                b.cone(burr, 0.0065, 0.0008, 0.026, R.at(x + math.cos(d) * 0.010, y + math.sin(d) * 0.010, 0.004, tilt=0.75, tilt_dir=d + math.pi / 2), segs=4)
+            for k in range(4):
+                d = k * math.tau / 4
+                b.sphere(lint[k % 2], 0.0125, Matrix.Translation((x + math.cos(d) * 0.009, y + math.sin(d) * 0.009, 0.020)), segs=9, rings=6)
+        return b.objects()
+    return bowl_of("cottonBase", (0xE8E2D4, 0xD8D0BE), 0.0060, 200, bowl="brass", shape=(1, 1, 1), extra=heap)
+
+
+def good_cottonseed():
+    return bowl_of("cottonseed", (0x5A4634, 0x8A7A66), 0.0062, 520, bowl="clay", shape=(1.45, 0.95, 0.9))
+
+
 # ---------------------------------------------------------------- goods: processed, in what they are sold in
 
 def good_milk():
@@ -1114,7 +1142,7 @@ ICONS = {
     # goods (33)
     "icon_good_amaranth": good_amaranth, "icon_good_apple": good_apple, "icon_good_atta": good_atta, "icon_good_atta_laddoo": good_atta_laddoo,
     "icon_good_banana": good_banana, "icon_good_berseem": good_berseem, "icon_good_bran": good_bran, "icon_good_cattle_feed": good_cattle_feed,
-    "icon_good_cloth": good_cloth, "icon_good_coriander": good_coriander, "icon_good_curd": good_curd, "icon_good_ghee": good_ghee, "icon_good_green_fodder": good_green_fodder,
+    "icon_good_cloth": good_cloth, "icon_good_cotton": good_cotton, "icon_good_cottonseed": good_cottonseed, "icon_good_coriander": good_coriander, "icon_good_curd": good_curd, "icon_good_ghee": good_ghee, "icon_good_green_fodder": good_green_fodder,
     "icon_good_guava": good_guava, "icon_good_lentils": good_lentils, "icon_good_maize": good_maize, "icon_good_mango": good_mango,
     "icon_good_methi": good_methi, "icon_good_milk": good_milk, "icon_good_mustard": good_mustard, "icon_good_okra": good_okra,
     "icon_good_paneer": good_paneer, "icon_good_papaya": good_papaya, "icon_good_pav": good_pav, "icon_good_peas": good_peas,

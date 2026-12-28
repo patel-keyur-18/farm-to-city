@@ -2104,7 +2104,7 @@ namespace Game.Presentation.Ui
             foreach (CalendarRowVm row in vm.Rows)
             {
                 key.Append('|').Append(row.Label);
-                foreach (var cell in row.Cells) { key.Append('/'); foreach (CalendarCropVm c in cell) key.Append(c.CropId).Append(','); }
+                foreach (var cell in row.Cells) { key.Append('/'); foreach (CalendarCropVm c in cell) key.Append(c.CropId).Append(c.From).Append(','); }
             }
             if (Unchanged(key.ToString(), refresh)) return;
             VisualElement sheet = NewSheet(vm.Title, vm.Subtitle, null, Close);
@@ -2190,7 +2190,18 @@ namespace Game.Presentation.Ui
                         name.style.flexShrink = 1;
                         name.style.whiteSpace = WhiteSpace.Normal; // a short name is one line by default: "Fodder sorghum" ran past its column, so it wraps instead
                         name.style.unityTextAlign = TextAnchor.MiddleLeft;
-                        b.Add(name);
+                        if (crop.From == null) b.Add(name);
+                        else
+                        {
+                            var words = new VisualElement { pickingMode = PickingMode.Ignore }; // the name, and the era it opens in under it
+                            words.style.flexShrink = 1;
+                            words.Add(name);
+                            Label from = UiKit.Text(crop.From, 26, UiKit.Wood, UiKit.Body);
+                            from.style.whiteSpace = WhiteSpace.Normal;
+                            from.style.unityTextAlign = TextAnchor.MiddleLeft;
+                            words.Add(from);
+                            b.Add(words);
+                        }
                         c.Add(b);
                     }
                 }

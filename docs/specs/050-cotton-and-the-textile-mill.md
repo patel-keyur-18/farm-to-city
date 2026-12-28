@@ -99,9 +99,9 @@ Example: every home served by the sewage plant, a large food plant (30) and a la
 
 | Definition | Field | Default | Bounds |
 | --- | --- | --- | --- |
-| `crops.json` `cotton` | `era` (a new optional field; none means from the first day), season, growth, yield, moisture as §3.1; seed 0.9 kg an acre a season, never saved (hybrid); labour 3.5 h an acre a day; fertility 5 a season | | the loader's crop bounds |
+| `crops.json` `cotton` | `era` (a new optional field; none means from the first day), season, growth, yield, moisture as §3.1; seed 0.9 kg an acre a season, never saved (hybrid); labour 4 h an acre a day; fertility 5 a season | | the loader's crop bounds |
 | `goods.json` | `cotton` (kg, 75, not eaten), `seed_cotton` (kg, 2,000), `cottonseed` (kg, 25, not eaten); `cloth` gains `kgEach` 0.15 | | price > 0 |
-| `region.json` | `cotton`: season factors Spring 1.00, Summer 1.05, Monsoon 1.05, Winter 0.90; the trader takes 1,000 kg a day; `cottonseed` and `seed_cotton` | | |
+| `region.json` | `cotton`: season factors Spring 1.05, Summer 1.08, Monsoon 0.91, Winter 0.96 (cheapest when the valley picks it); the trader takes 1,000 kg a day; `cottonseed` and `seed_cotton` | | |
 | `businesses.json` `textile_mill` | era, needs, sizes (§3.3), one line with its two outputs, power a kg, `cleaning` | §3.3 to §3.6 | share 0 to 1; leaves 0 to 1 |
 | `township.json` `emissions`, `town.json` `river.effluent` | `textile_mill` | §3.6 | |
 

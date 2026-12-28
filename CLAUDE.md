@@ -475,6 +475,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0358 | While the town has no clean water or no grid, the water tower and the grid connection stand in a rival's plan just before the solar park, built one a year or at once if you pay the share, so a lost election never blocks the City (amends 0251, spec 049) |
 | 0359 | US-351 your children at college as built: 6,000 a season for four, the subject yours to choose; a graduate takes the post of their trade in your business, its usual wage comes into your wallet as *Family wages* (account 4110) and the days not worked go back; no staff cards for your own child; an engineer or doctor pays back in about 5 seasons, a teacher in about 19 |
 | 0360 | Sprint 55 independent review: one blocker (a child's wage could be drawn again with an empty wallet; a post is now left only while the wallet can return the days not worked), 24 other findings fixed; *Let go* and the child's card name what goes back, the college's page counts the pupils who finish at the same close, the overlay shows the hospital everywhere, spec 052's figures corrected |
+| 0361 | US-352 cotton as built: a Monsoon crop of 48 hours from the Village (`era`, `FarmRules.Opened`), before it only on the crop calendar, marked *from the Village*; its own calendar line; 4 h of work and its cheapest price in the Monsoon, so an acre earns about rice's; save schema 45 |
 
 ## Current status
 

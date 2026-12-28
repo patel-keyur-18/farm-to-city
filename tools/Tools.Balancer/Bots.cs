@@ -724,7 +724,7 @@ namespace Tools.Balancer
         {
             CropDef best = null;
             foreach (CropDef c in sim.Config.Game.Farm.Crops)
-                if (!c.Fodder && c.SowSeasons[season] && c.GrowthSeconds <= _gap && (best == null || c.GrowthSeconds > best.GrowthSeconds)) best = c;
+                if (!c.Fodder && c.SowSeasons[season] && FarmRules.Opened(sim, c) && c.GrowthSeconds <= _gap && (best == null || c.GrowthSeconds > best.GrowthSeconds)) best = c;
             return best == null ? base.CropFor(sim, season) : best.Id;
         }
     }
@@ -738,7 +738,7 @@ namespace Tools.Balancer
         {
             int season = Season(sim, sim.State.Clock.SimTime);
             List<CropDef> crops = new List<CropDef>();
-            foreach (CropDef c in sim.Config.Game.Farm.Crops) if (!c.Fodder && c.SowSeasons[season]) crops.Add(c);
+            foreach (CropDef c in sim.Config.Game.Farm.Crops) if (!c.Fodder && c.SowSeasons[season] && FarmRules.Opened(sim, c)) crops.Add(c);
             return crops[Array.IndexOf(AcresOf(sim), tile) % crops.Count].Id;
         }
     }
