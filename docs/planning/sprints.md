@@ -1883,3 +1883,29 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 4. US-351: Preview 83 approved, built (ADR 0359), approved by the owner 2026-12-28
 - [x] 5. Spec 052: its seven rules closed one per message, approved by the owner 2026-12-28
 - [ ] 6. The independent review and its fixes (done, ADR 0360); `balance.yml` at 200 seeds (started 2026-12-28, to be read); the pull request
+
+## Sprint 56 · Phase 4 · Town & City (4B: cotton, the textile mill, the mall)
+
+- **Status:** In progress (started 2026-12-28)
+- **Branch:** `sprint/56-cotton-mill-mall`, stacked on `sprint/55-college-hospital-city` (PR #77; ADR 0348)
+- **Goal:** The City gets its two big landmarks of work and trade: a mill that turns cotton into cloth, and a mall you let shop by shop.
+- **Points:** 19
+- **Specs:** 050 (US-352, US-353) and 051 §3.1 to §3.4 (US-354), both approved 2026-12-28. **For the owner to review this sprint:** 053 Shares, the City's title and traffic
+- **Device build:** No (Sprint 58, ADR 0353); phone-only rows go to `docs/test-checklists/s58-phase-4b-dev-build.md`
+- **Save schema:** 45 (the mill and the mall, one fixture)
+- **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-352 | Cotton | [F02.5](features/F02.5-crop-ladder.md) | 3 | Must | In progress |
+| US-353 | The textile mill | [F12.9](features/F12.9-city-businesses.md) | 8 | Must | To do |
+| US-354 | The mall | [F12.9](features/F12.9-city-businesses.md) | 8 | Must | To do |
+
+**Order of work**
+
+- [ ] 1. US-352: Preview 84 (cotton in a field, its sow row), then its code
+- [ ] 2. US-353, its pages and three sizes previewed: it needs cotton
+- [ ] 3. US-354, its two floors and pages previewed
+- [ ] 4. Spec 053 written, its open rules closed one per message, approved
+- [ ] 5. The independent review and its fixes; `balance.yml` at 200 seeds; the pull request
+
