@@ -692,12 +692,13 @@ def going_up(o, rnd, w, d, cy):
     o += b.objects()
 
 
-def long_block(o, wall_m, dado_hex, w, d, h, cy, roof_lip_hex, edge_hex, pillars, sill_hex=None):
-    """A school or clinic block: walls with a painted dado, a flat roof with a parapet, and a lower veranda roof on pillars."""
+def long_block(o, wall_m, dado_hex, w, d, h, cy, roof_lip_hex, edge_hex, pillars, sill_hex=None, up=0.0):
+    """A school or clinic block: walls with a painted dado, a flat roof with a parapet, and a lower veranda roof on pillars. up: how much higher the walls go
+    than the veranda, for the floors an enlarged building gains (US-346)."""
     o.append(box("plinth", (w + 0.03, d + 0.10, 0.035), (0, cy - 0.035, 0.0175), F.concrete(1), bevel=0.004))
-    o.append(box("walls", (w, d, h), (0, cy, 0.035 + h / 2), wall_m))
+    o.append(box("walls", (w, d, h + up), (0, cy, 0.035 + (h + up) / 2), wall_m))
     o.append(box("dado", (w + 0.004, d + 0.004, 0.035), (0, cy, 0.0525), lime(dado_hex)))
-    flat_roof(o, w, d, 0.035 + h, cy, wall_m, lip_m=lime(roof_lip_hex), lip=0.026, over=0.01)
+    flat_roof(o, w, d, 0.035 + h + up, cy, wall_m, lip_m=lime(roof_lip_hex), lip=0.026, over=0.01)
     vy, vh = cy - d / 2 - 0.05, h - 0.035
     for x in pillars:
         o.append(cyl("pillar", 0.0095, 0.0088, vh, (x, vy, 0.035 + vh / 2), wall_m, segs=16))
@@ -740,7 +741,7 @@ def model_school(stage):
     return o
 
 
-def model_secondary(stage):
+def model_secondary(stage, step=0):
     """The secondary school (US-313, spec 036 §3.6): a longer two-storey block in the primary school's cream lime with a deep blue dado, two
     rows of windows, a pillared veranda along its front, the green name board, the flag on its stepped platform and a bench for waiting parents;
     being built, the same plinth and ragged walls as the others' sites."""
@@ -755,7 +756,9 @@ def model_secondary(stage):
     boundary(o, rnd, 0.045, wall_hex=0xD9C494)
     gate_posts(o, 0.075, 0xEADDB4)
     wall = lime(0xEBDCB2)
-    long_block(o, wall, 0x2E5C86, w, d, h, cy, 0xD9C690, 0x2E5C86, (-0.22, -0.11, 0.0, 0.11, 0.22))
+    long_block(o, wall, 0x2E5C86, w, d, h, cy, 0xD9C690, 0x2E5C86, (-0.22, -0.11, 0.0, 0.11, 0.22), up=step * FLOOR)
+    for k in range(step):
+        upper_floor(o, w, d, cy, 0.035 + h + k * FLOOR, (-0.19, -0.095, 0.0, 0.095, 0.19), 0x2E5C86, "third%d" % k)
     front = cy - d / 2
     o.append(box("storeyBand", (w + 0.012, d + 0.012, 0.012), (0, cy, 0.035 + h * 0.5), lime(0x2E5C86), bevel=0.0012))
     for x in (-0.19, -0.095, 0.095, 0.19):
@@ -763,7 +766,7 @@ def model_secondary(stage):
     door(o, 0, front, 0.035, 0.058, 0.096, 0x2A4E6E, name="mainDoor")
     for x in (-0.19, -0.095, 0.0, 0.095, 0.19):
         window(o, x, front, 0.158, 0.044, 0.044, name="up%d" % round(x * 100))
-    B.signboard(o, 0.0, front - 0.022, 0.035 + h + 0.027, 0.32, 0.032, 0x2F5D3A, 0xE6DCC0, "book")
+    B.signboard(o, 0.0, front - 0.022, 0.035 + h + step * FLOOR + 0.027, 0.32, 0.032, 0x2F5D3A, 0xE6DCC0, "book")
     fx, fy = -0.15, -0.14
     for i, r in enumerate((0.05, 0.036, 0.024)):
         o.append(box("flagStep%d" % i, (r * 2, r * 2, 0.014), (fx, fy, 0.007 + i * 0.014), stone_m() if i % 2 == 0 else lime(0xE9DCB8), bevel=0.002))
@@ -775,13 +778,68 @@ def model_secondary(stage):
     return o
 
 
+FLOOR = 0.115   # what a floor adds to an enlarged public building (US-346)
+
+
+def upper_floor(o, w, d, cy, z, xs, band_hex, name, rail=True):
+    """A floor above the veranda: its band, a row of windows, two on the end wall, and a railing along the veranda's roof."""
+    front = cy - d / 2
+    o.append(box(name + "Band", (w + 0.010, d + 0.010, 0.011), (0, cy, z), lime(band_hex), bevel=0.0012))
+    for x in xs:
+        window(o, x, front, z + 0.060, 0.046, 0.044, name="%s%d" % (name, round(x * 100)))
+    glass = B.mat("endGlass", 0x31505E, rough=0.08, metal=0.5)
+    for y in (cy - d * 0.24, cy + d * 0.24):
+        o.append(box(name + "End", (0.004, 0.040, 0.042), (-w / 2 - 0.0015, y, z + 0.060), glass))
+        o.append(box(name + "EndSill", (0.012, 0.052, 0.005), (-w / 2 - 0.004, y, z + 0.036), lime(band_hex)))
+        o.append(box(name + "EndShade", (0.020, 0.056, 0.005), (-w / 2 - 0.008, y, z + 0.086), slab_m()))
+    if rail:
+        y, x0, x1 = front - 0.086, -w / 2 + 0.004, w / 2 - 0.004
+        o.append(rod(name + "Rail", (x0, y, z + 0.030), (x1, y, z + 0.030), 0.0024, F.iron(), segs=6))
+        for i in range(13):
+            x = x0 + (x1 - x0) * i / 12
+            o.append(rod(name + "RailPost", (x, y, z - 0.004), (x, y, z + 0.030), 0.0015, F.iron(), segs=5))
+
+
+def vehicle(o, x, y, body_hex, name, cab_hex=None, boxy=False, lamp_hex=None, stripe_hex=None):
+    """A small parked vehicle, its bonnet to the right: a police jeep, or an ambulance van (boxy)."""
+    body, dark = B.mat(name + "Paint", body_hex, rough=0.35, grain=0.05), B.mat(name + "Glass", 0x22303A, rough=0.1, metal=0.4)
+    tyre = B.rubber()
+    l, w, h = 0.125, 0.056, 0.030
+    o.append(box(name + "Body", (l, w, h), (x, y, 0.016 + h / 2), body, bevel=0.005))
+    cab = (0.088, w - 0.004, 0.040) if boxy else (0.066, w - 0.006, 0.030)
+    cx, cz = x - (0.016 if boxy else 0.020), 0.016 + h + cab[2] / 2 - 0.002
+    o.append(box(name + "Cab", cab, (cx, y, cz), B.mat(name + "Cab", cab_hex or body_hex, rough=0.4, grain=0.05), bevel=0.005))
+    o.append(box(name + "Side", (cab[0] * (0.36 if boxy else 0.84), cab[1] + 0.002, cab[2] * 0.5), (cx + (cab[0] * 0.26 if boxy else 0), y, cz + 0.003), dark))
+    o.append(box(name + "Screen", (0.002, cab[1] - 0.010, cab[2] * 0.62), (cx + cab[0] / 2 + 0.0012, y, cz + 0.002), dark))
+    if not boxy:   # a jeep's hood on its posts, the spare wheel behind, bumper and lamps in front
+        o.append(box(name + "Hood", (cab[0] + 0.006, cab[1] + 0.006, 0.007), (cx, y, cz + cab[2] / 2), B.mat(name + "HoodCloth", 0x4E5A34, rough=0.95, grain=0.3, scale=200), bevel=0.003))
+        for sy in (-1, 1):
+            o.append(box(name + "PostB", (0.006, 0.004, cab[2]), (cx - 0.004, y + sy * (cab[1] / 2), cz), body))
+            o.append(box(name + "PostC", (0.008, 0.004, cab[2]), (cx - cab[0] / 2 + 0.004, y + sy * (cab[1] / 2), cz), body))
+        o.append(cyl(name + "Spare", 0.0145, 0.0145, 0.009, (x - l / 2 - 0.004, y, 0.036), tyre, segs=20, rot=B.lie("x")))
+        o.append(box(name + "Bumper", (0.005, w + 0.002, 0.007), (x + l / 2 + 0.002, y, 0.020), B.steel(), bevel=0.001))
+        for sy in (-1, 1):
+            o.append(cyl(name + "Head", 0.0055, 0.0055, 0.004, (x + l / 2 + 0.001, y + sy * 0.018, 0.036), paint(0xF2E8C0), segs=14, rot=B.lie("x")))
+    if stripe_hex:
+        o.append(box(name + "Stripe", (l + 0.001, w + 0.002, 0.008), (x, y, 0.034), paint(stripe_hex)))
+    if boxy:   # a red cross on its side
+        o.append(box(name + "CrossA", (0.020, cab[1] + 0.003, 0.006), (cx - cab[0] * 0.22, y, cz + 0.002), paint(0xB0281C)))
+        o.append(box(name + "CrossB", (0.006, cab[1] + 0.0034, 0.020), (cx - cab[0] * 0.22, y, cz + 0.002), paint(0xB0281C)))
+    if lamp_hex:
+        o.append(box(name + "Lamp", (0.012, 0.026, 0.008), (cx + 0.004, y, cz + cab[2] / 2 + (0.003 if boxy else 0.007)), B.mat(name + "LampGlass", lamp_hex, rough=0.2), bevel=0.002))
+    for dx in (-0.040, 0.040):
+        for sy in (-1, 1):
+            o.append(cyl(name + "Wheel", 0.0155, 0.0155, 0.012, (x + dx, y + sy * (w / 2 - 0.004), 0.0155), tyre, segs=20, rot=B.lie("y")))
+            o.append(cyl(name + "Hub", 0.0070, 0.0070, 0.0130, (x + dx, y + sy * (w / 2 - 0.0035), 0.0155), B.steel(), segs=14, rot=B.lie("y")))
+
+
 def red_cross(o, x, y, z, size, name="cross"):
     o.append(box(name + "Board", (size, 0.008, size), (x, y, z), paint(0xE9E6DA), bevel=0.001))
     o.append(box(name + "A", (size * 0.64, 0.004, size * 0.20), (x, y - 0.0055, z), paint(0xB0281C)))
     o.append(box(name + "B", (size * 0.20, 0.0044, size * 0.64), (x, y - 0.0056, z), paint(0xB0281C)))
 
 
-def model_police(stage):
+def model_police(stage, step=0):
     """The police station (US-314, spec 043 §3.1): a cream block with a red dado and a navy band, a barred lock-up window, the navy name
     board, the blue lamp on its post, the flag on its stepped platform and a bench for those who come to complain."""
     rnd = random.Random(2848)
@@ -795,7 +853,20 @@ def model_police(stage):
     boundary(o, rnd, 0.05, wall_hex=0xD9C494)
     gate_posts(o, 0.085, 0x8A2A22)
     wall = lime(0xEADDB6)
-    long_block(o, wall, 0x8A2A22, w, d, h, cy, 0xD9C690, 0x1E3A6E, (-0.20, -0.07, 0.07, 0.20))
+    long_block(o, wall, 0x8A2A22, w, d, h, cy, 0xD9C690, 0x1E3A6E, (-0.20, -0.07, 0.07, 0.20), up=step * FLOOR)
+    for k in range(step):
+        upper_floor(o, w, d, cy, 0.035 + h + k * FLOOR, (-0.17, -0.057, 0.057, 0.17), 0x1E3A6E, "floor%d" % k, rail=k == 0)
+    if step:   # a jeep in the yard, and from the second step a radio mast on the roof
+        vehicle(o, 0.075, -0.165, 0xE9E4D2, "jeep", cab_hex=0x26323A, lamp_hex=0x2A62C8, stripe_hex=0x1E3A6E)
+    if step > 1:
+        top = 0.035 + h + step * FLOOR
+        for dx, dy in ((-0.016, -0.010), (0.016, -0.010), (0.0, 0.018)):
+            o.append(rod("mastLeg", (0.15 + dx, cy + 0.03 + dy, top), (0.15 + dx * 0.25, cy + 0.03 + dy * 0.25, top + 0.17), 0.0026, B.steel(), segs=6))
+        for k in range(5):
+            f = 1 - 0.75 * k / 5
+            o.append(cyl("mastRing", 0.018 * f, 0.018 * f, 0.003, (0.15, cy + 0.03, top + 0.02 + k * 0.032), B.steel(), segs=3))
+        o.append(rod("aerial", (0.15, cy + 0.03, top + 0.16), (0.15, cy + 0.03, top + 0.235), 0.0018, B.steel(), segs=5))
+        o.append(ball("mastLamp", 0.006, (0.15, cy + 0.03, top + 0.238), paint(0xC0301E)))
     front = cy - d / 2
     door(o, 0, front, 0.035, 0.056, 0.10, 0x1E3A6E, name="mainDoor")
     window(o, -0.14, front, 0.115, 0.05, 0.046, name="office")
@@ -803,7 +874,7 @@ def model_police(stage):
     for i in range(6):
         x = 0.14 - 0.027 + i * 0.0108
         o.append(rod("bar%d" % i, (x, front - 0.008, 0.086), (x, front - 0.008, 0.134), 0.0016, F.iron(), segs=6))
-    B.signboard(o, 0.0, front - 0.022, 0.035 + h + 0.03, 0.30, 0.036, 0x1E3A6E, 0xE6DCC0, "book")
+    B.signboard(o, 0.0, front - 0.022, 0.035 + h + step * FLOOR + 0.03, 0.30, 0.036, 0x1E3A6E, 0xE6DCC0, "book")
     lx, ly = 0.20, -0.14
     o.append(rod("lampPole", (lx, ly, 0.0), (lx, ly, 0.17), 0.0058, F.iron(), segs=10))
     o.append(ball("blueLamp", 0.018, (lx, ly, 0.185), B.mat("blueGlass", 0x2A62C8, rough=0.2)))
@@ -813,7 +884,8 @@ def model_police(stage):
     o.append(rod("flagpole", (fx, fy, 0.04), (fx, fy, 0.32), 0.0036, B.steel(), segs=10))
     o.append(ball("flagTop", 0.0055, (fx, fy, 0.323), B.brass()))
     flag_cloth(o, fx, fy + 0.004, 0.316, w=0.064, h=0.044, along="y")
-    B.bench(o, 0.09, front - 0.135, w=0.11, z=0.035)
+    if not step:
+        B.bench(o, 0.09, front - 0.135, w=0.11, z=0.035)
     return o
 
 
@@ -880,7 +952,7 @@ def railing(o, pts, z, name):
         o.append(rod("%sPost%d" % (name, i), (a[0], a[1], z), (a[0], a[1], z + 0.03), 0.0026, F.iron(), segs=6))
 
 
-def model_treatment(stage):
+def model_treatment(stage, step=0):
     """The water treatment plant (US-315, spec 042 §3.5): two open settling tanks with clear water, the pipe that feeds them, a pump house with a
     blue band and a high tap stand; the same bare walls while it is being built."""
     rnd = random.Random(2850)
@@ -892,8 +964,9 @@ def model_treatment(stage):
         return o
     boundary(o, rnd, 0.04, wall_hex=0xD6D2BC)
     water = B.mat("tankWater", 0x2E7FA6, rough=0.12)
-    for k, x in enumerate((-0.13, 0.05)):
-        w, d, h, y = 0.155, 0.20, 0.055, 0.03
+    tanks = [(-0.13, 0.03, 0.155, 0.20), (0.05, 0.03, 0.155, 0.20)] + ([(-0.13, -0.165, 0.155, 0.125), (0.05, -0.165, 0.155, 0.125)] if step else [])   # enlarged: two more in front
+    for k, (x, y, w, d) in enumerate(tanks):
+        h = 0.055
         o.append(box("tankFloor%d" % k, (w, d, 0.012), (x, y, 0.006), F.concrete(1)))
         for dx, dy, sx, sy in ((0, d / 2, w + 0.016, 0.016), (0, -d / 2, w + 0.016, 0.016), (w / 2, 0, 0.016, d), (-w / 2, 0, 0.016, d)):
             o.append(box("tankWall%d" % k, (sx, sy, h), (x + dx, y + dy, h / 2), lime(0xC9CCC4), bevel=0.0016))
@@ -909,11 +982,19 @@ def model_treatment(stage):
             o.append(rod("standLeg", (0.19 + dx, -0.10 + dy, 0.0), (0.19 + dx * 0.6, -0.10 + dy * 0.6, 0.13), 0.0038, F.iron(), segs=6))
     o.append(cyl("standTank", 0.036, 0.036, 0.05, (0.19, -0.10, 0.155), paint(0x1F2A36), segs=20))
     o.append(cyl("standCap", 0.038, 0.01, 0.012, (0.19, -0.10, 0.186), paint(0x1F2A36), segs=20))
-    railing(o, ((-0.22, -0.085), (-0.13, -0.085), (-0.04, -0.085), (0.05, -0.085), (0.135, -0.085)), 0.0, "tankRail")
+    if step:   # a pipe between the rows, and a second water stand beside the first
+        o.append(rod("crossPipe", (-0.13, -0.085, 0.045), (0.05, -0.085, 0.045), 0.009, F.iron(), segs=10))
+        for dx in (-0.016, 0.016):
+            for dy in (-0.016, 0.016):
+                o.append(rod("standLegB", (0.19 + dx, -0.19 + dy, 0.0), (0.19 + dx * 0.6, -0.19 + dy * 0.6, 0.13), 0.0038, F.iron(), segs=6))
+        o.append(cyl("standTankB", 0.036, 0.036, 0.05, (0.19, -0.19, 0.155), paint(0x1F2A36), segs=20))
+        o.append(cyl("standCapB", 0.038, 0.01, 0.012, (0.19, -0.19, 0.186), paint(0x1F2A36), segs=20))
+    else:
+        railing(o, ((-0.22, -0.085), (-0.13, -0.085), (-0.04, -0.085), (0.05, -0.085), (0.135, -0.085)), 0.0, "tankRail")
     return o
 
 
-def model_sewage(stage):
+def model_sewage(stage, step=0):
     """The sewage plant (US-315, spec 042 §3.5): a round settling tank with its walkway bridge, two shallow drying beds, the inlet pipe and a blower
     house with a brown band; the same bare walls while it is being built."""
     rnd = random.Random(2851)
@@ -924,28 +1005,34 @@ def model_sewage(stage):
         going_up(o, rnd, 0.46, 0.17, 0.17)
         return o
     boundary(o, rnd, 0.04, wall_hex=0xCFC8B2)
-    cx, cy, r, h = -0.09, 0.04, 0.125, 0.052
-    o.append(cyl("clarifierBase", r + 0.014, r + 0.014, h - 0.014, (cx, cy, (h - 0.014) / 2), lime(0xC9CCC4), segs=40))
-    o.append(cyl("sludgeWater", r, r, 0.006, (cx, cy, h - 0.012), B.mat("sewageWater", 0x5E6B3A, rough=0.2), segs=40))
-    for i in range(40):
-        a, b = math.tau * i / 40, math.tau * (i + 1) / 40
-        o.append(rod("rim%d" % i, (cx + math.cos(a) * (r + 0.008), cy + math.sin(a) * (r + 0.008), h - 0.004), (cx + math.cos(b) * (r + 0.008), cy + math.sin(b) * (r + 0.008), h - 0.004), 0.008, lime(0xC9CCC4), segs=8))
-    o.append(box("bridge", (2 * r + 0.05, 0.032, 0.008), (cx, cy, h + 0.012), F.wood(0), bevel=0.0012))
-    o.append(cyl("hub", 0.022, 0.022, 0.035, (cx, cy, h + 0.012), F.iron(), segs=16))
-    railing(o, [(cx - r - 0.02 + i * (2 * r + 0.04) / 4, cy + 0.016) for i in range(5)], h + 0.014, "bridgeRail")
+    h = 0.052
+    for cx, cy, r in (((-0.13, 0.115, 0.100), (-0.13, -0.125, 0.100)) if step else ((-0.09, 0.04, 0.125),)):   # enlarged: two settling tanks
+        o.append(cyl("clarifierBase", r + 0.014, r + 0.014, h - 0.014, (cx, cy, (h - 0.014) / 2), lime(0xC9CCC4), segs=40))
+        o.append(cyl("sludgeWater", r, r, 0.006, (cx, cy, h - 0.012), B.mat("sewageWater", 0x5E6B3A, rough=0.2), segs=40))
+        for i in range(40):
+            a, b = math.tau * i / 40, math.tau * (i + 1) / 40
+            o.append(rod("rim%d" % i, (cx + math.cos(a) * (r + 0.008), cy + math.sin(a) * (r + 0.008), h - 0.004), (cx + math.cos(b) * (r + 0.008), cy + math.sin(b) * (r + 0.008), h - 0.004), 0.008, lime(0xC9CCC4), segs=8))
+        o.append(box("bridge", (2 * r + 0.05, 0.032, 0.008), (cx, cy, h + 0.012), F.wood(0), bevel=0.0012))
+        o.append(cyl("hub", 0.022, 0.022, 0.035, (cx, cy, h + 0.012), F.iron(), segs=16))
+        railing(o, [(cx - r - 0.02 + i * (2 * r + 0.04) / 4, cy + 0.016) for i in range(5)], h + 0.014, "bridgeRail")
     for k, y in enumerate((-0.035, -0.105)):
         x, w, d = 0.14, 0.17, 0.055
         for dx, dy, sx, sy in ((0, d / 2, w + 0.012, 0.012), (0, -d / 2, w + 0.012, 0.012), (w / 2, 0, 0.012, d), (-w / 2, 0, 0.012, d)):
             o.append(box("bedWall%d" % k, (sx, sy, 0.026), (x + dx, y + dy, 0.013), F.concrete(1), bevel=0.001))
         o.append(box("sludge%d" % k, (w - 0.012, d - 0.012, 0.012), (x, y, 0.01), B.mat("sludge", 0x4A3A28, rough=0.95)))
-    o.append(rod("inlet", (-0.23, 0.165, 0.045), (cx - 0.02, 0.165, 0.045), 0.013, paint(0x5A4632), segs=12))
-    o.append(rod("inletDrop", (cx - 0.02, 0.165, 0.045), (cx - 0.02, cy + r, 0.045), 0.011, paint(0x5A4632), segs=10))
+    if step:   # one pipe feeds both, and a third drying bed
+        o.append(rod("inlet", (-0.245, -0.15, 0.045), (-0.245, 0.17, 0.045), 0.011, paint(0x5A4632), segs=12))
+        o.append(box("bedWall2", (0.182, 0.067, 0.026), (0.14, -0.180, 0.013), F.concrete(1), bevel=0.001))
+        o.append(box("sludge2", (0.158, 0.043, 0.004), (0.14, -0.180, 0.0275), B.mat("sludge", 0x4A3A28, rough=0.95)))
+    else:
+        o.append(rod("inlet", (-0.23, 0.165, 0.045), (cx - 0.02, 0.165, 0.045), 0.013, paint(0x5A4632), segs=12))
+        o.append(rod("inletDrop", (cx - 0.02, 0.165, 0.045), (cx - 0.02, cy + r, 0.045), 0.011, paint(0x5A4632), segs=10))
     plant_house(o, 0.175, 0.11, 0.14, 0.12, 0.11, 0x7A5A36, "blower")
     B.signboard(o, 0.175, 0.11 - 0.078, 0.133, 0.115, 0.024, 0x2F5D3A, 0xE6DCC0, "book")
     return o
 
 
-def model_clinic(stage):
+def model_clinic(stage, step=0):
     """The village health centre: one lime-washed block with a blue dado and a red cross, its pillared veranda, the bench where people
     wait and a neem in the yard."""
     rnd = random.Random(2842)
@@ -959,15 +1046,20 @@ def model_clinic(stage):
     boundary(o, rnd, 0.045, wall_hex=0xD6D2BC)
     gate_posts(o, 0.075, 0xE9E6D6)
     wall = lime(0xE9E6D6)
-    long_block(o, wall, 0x3E7E96, w, d, h, cy, 0xD9D4BE, 0x3E7E96, (-0.18, -0.06, 0.06, 0.18))
+    long_block(o, wall, 0x3E7E96, w, d, h, cy, 0xD9D4BE, 0x3E7E96, (-0.18, -0.06, 0.06, 0.18), up=step * FLOOR)
+    for k in range(step):
+        upper_floor(o, w, d, cy, 0.035 + h + k * FLOOR, (-0.145, -0.048, 0.048, 0.145), 0x3E7E96, "ward%d" % k)
+    if step:
+        vehicle(o, 0.11, -0.185, 0xF1EEE4, "ambulance", boxy=True, lamp_hex=0x2A62C8, stripe_hex=0xB0281C)
     front = cy - d / 2
     door(o, 0, front, 0.035, 0.056, 0.095, 0x2A647C)
     for x in (-0.13, 0.13):
         window(o, x, front, 0.115, 0.054, 0.042, name="cl%d" % (x > 0))
-    red_cross(o, 0, front - 0.02, 0.035 + h + 0.03, 0.054, "roofCross")
+    red_cross(o, 0, front - 0.02, 0.035 + h + step * FLOOR + 0.03, 0.054, "roofCross")
     B.bench(o, -0.10, front - 0.12, w=0.14, z=0.035)
     B.bench(o, 0.10, front - 0.12, w=0.10, z=0.035)
-    pots(o, ((0.2, -0.06, 0.004, 0.017),))
+    if not step:
+        pots(o, ((0.2, -0.06, 0.004, 0.017),))
     shade_tree(o, -0.236, 0.0, k=0.95, seed=2843)
     return o
 
@@ -1035,7 +1127,7 @@ def model_watchman():
     return o
 
 
-def model_hall():
+def model_hall(step=0):
     """The community hall: a long open hall on a raised plinth, five pillars and a beam across the front, a tiled gable with a small flag,
     steps from the yard and a neem for shade."""
     rnd = random.Random(2846)
@@ -1055,6 +1147,43 @@ def model_hall():
         o.append(cyl("pillar", 0.011, 0.0096, h - 0.006, (x, cy - d / 2, 0.037 + h / 2), wall, segs=16))
         o.append(box("pillarFoot", (0.028, 0.028, 0.014), (x, cy - d / 2, 0.047), lime(0x8A4428), bevel=0.0018))
     o.append(box("beam", (w, 0.025, 0.018), (0, cy - d / 2, 0.04 + h), F.wood(0), bevel=0.0015))
+    lift = 0.0
+    if step:   # an upper floor: a slab over the pillars, its walls and windows, and a gallery with a railing in front
+        lift, z = 0.125, 0.04 + h + 0.009
+        o.append(box("gallery", (w + 0.02, d + 0.05, 0.012), (0, cy - 0.015, z + 0.006), slab_m(), bevel=0.0015))
+        o.append(box("upperWalls", (w - 0.01, d - 0.045, lift - 0.012), (0, cy + 0.017, z + 0.012 + (lift - 0.012) / 2), wall))
+        o.append(box("upperDado", (w - 0.006, d - 0.041, 0.020), (0, cy + 0.017, z + 0.022), lime(0x8A4428)))
+        uf = cy + 0.017 - (d - 0.045) / 2
+        for x in (-0.185, -0.093, 0.093, 0.185):
+            window(o, x, uf, z + 0.070, 0.046, 0.046, name="up%d" % round(x * 100))
+        door(o, 0, uf, z + 0.012, 0.046, 0.082, 0x5A3018, name="upDoor")
+        for y in (cy - 0.03, cy + 0.06):
+            o.append(box("upEnd", (0.004, 0.040, 0.042), (-w / 2 + 0.0035, y, z + 0.070), B.mat("endGlass", 0x31505E, rough=0.08, metal=0.5)))
+            o.append(box("upEndShade", (0.020, 0.056, 0.005), (-w / 2 - 0.003, y, z + 0.096), slab_m()))
+        ry = cy - 0.015 - (d + 0.05) / 2 + 0.006
+        o.append(rod("galleryRail", (-w / 2, ry, z + 0.044), (w / 2, ry, z + 0.044), 0.0034, F.wood(0), segs=8))
+        for i in range(17):
+            x = -w / 2 + i * w / 16
+            o.append(rod("galleryPost", (x, ry, z + 0.012), (x, ry, z + 0.044), 0.0019, F.wood(0), segs=6))
+    if step > 1:   # a wing down the left of the yard: a room for meetings under its own tiled gable
+        ww, wd, wh, wx, wy = 0.15, 0.165, 0.105, -0.165, -0.125
+        o.append(box("wingPlinth", (ww + 0.022, wd + 0.012, 0.028), (wx, wy, 0.014), F.concrete(1), bevel=0.003))
+        o.append(box("wingWalls", (ww, wd, wh), (wx, wy, 0.028 + wh / 2), wall))
+        o.append(box("wingDado", (ww + 0.004, wd + 0.004, 0.022), (wx, wy, 0.040), lime(0x8A4428)))
+        door(o, wx + 0.035, wy - wd / 2, 0.028, 0.036, 0.074, 0x5A3018, name="wingDoor")
+        window(o, wx - 0.032, wy - wd / 2, 0.088, 0.044, 0.040, name="wingWin")
+        wing = []
+        F.tiled_roof(wing, rnd, ww, wd + 0.01, 0.042, 0.0, 0.020, rows=5, cols=9)
+        o += F.moved(wing, wx, wy, 0.028 + wh)
+        for sx in (-1, 1):
+            x = wx + sx * (ww / 2 - 0.002)
+            o.append(R.poly_mesh("wingGable", [(x, wy - wd / 2, 0.028 + wh - 0.004), (x, wy + wd / 2, 0.028 + wh - 0.004), (x, wy, 0.028 + wh + 0.036)], [(0, 1, 2)], wall, outline=False))
+        o.append(rod("noticePostA", (0.10, -0.165, 0.0), (0.10, -0.165, 0.085), 0.0036, F.wood(0), segs=8))
+        o.append(rod("noticePostB", (0.175, -0.165, 0.0), (0.175, -0.165, 0.085), 0.0036, F.wood(0), segs=8))
+        o.append(box("notice", (0.088, 0.006, 0.044), (0.1375, -0.167, 0.072), F.wood(1), bevel=0.001))
+        for i, (dx, c) in enumerate(((-0.026, 0xEDE4C8), (0.0, 0xD9A31F), (0.026, 0xEDE4C8))):
+            o.append(box("paper%d" % i, (0.020, 0.002, 0.026), (0.1375 + dx, -0.1712, 0.073), paint(c)))
+    h += lift
     roof = []
     F.tiled_roof(roof, rnd, w, d + 0.02, 0.055, 0.0, 0.026, rows=7, cols=27)
     o += F.moved(roof, 0, cy, 0.04 + h + 0.012)
@@ -1065,12 +1194,13 @@ def model_hall():
         o.append(box("steps%d" % i, (ww, 0.024, z), (0, y, z / 2), stone_m(0x9C9486), bevel=0.002))
     o.append(rod("flagPole", (0, cy, 0.04 + h + 0.056), (0, cy, 0.04 + h + 0.135), 0.003, F.bamboo(), segs=8))
     flag_cloth(o, 0.002, cy, 0.04 + h + 0.133, w=0.055, h=0.032, bands=(0xD8701C,), along="x")
-    shade_tree(o, -0.236, 0.0, k=0.95, seed=2847)
+    if step < 2:
+        shade_tree(o, -0.236, 0.0, k=0.95, seed=2847)
     gate_posts(o, 0.065)
     return o
 
 
-def model_playground():
+def model_playground(step=0):
     """The playground: swept earth with a swing frame and two swings, a slide with its ladder and a see-saw, inside a low wall."""
     rnd = random.Random(2848)
     o = []
@@ -1099,7 +1229,49 @@ def model_playground():
     o.append(box("seesawPlank", (0.23, 0.03, 0.008), (0.08, -0.12, 0.048), red, rot=Matrix.Rotation(0.17, 3, "Y"), bevel=0.0015))
     for s in (-1, 1):
         o.append(rod("seesawGrip", (0.08 + s * 0.085, -0.12, 0.048 - s * 0.0146), (0.08 + s * 0.085, -0.12, 0.072 - s * 0.0146), 0.0026, F.iron(), segs=6))
-    grass_tufts(o, rnd, ((-0.22, 0.22), (0.2, 0.23), (0.22, -0.23), (-0.23, -0.0), (0.12, 0.04)), blades=10, h=0.022)
+    if step:   # a roundabout and climbing bars
+        blue, green = paint(0x2C6AA6), paint(0x3E7E4A)
+        cx, cy = 0.185, 0.035
+        o.append(cyl("roundBase", 0.012, 0.012, 0.020, (cx, cy, 0.010), F.iron(), segs=14))
+        o.append(cyl("roundDeck", 0.056, 0.056, 0.007, (cx, cy, 0.022), blue, segs=36))
+        o.append(cyl("roundRim", 0.058, 0.058, 0.004, (cx, cy, 0.0185), yellow, segs=36))
+        for k in range(6):
+            a = k * math.tau / 6
+            px, py = cx + math.cos(a) * 0.046, cy + math.sin(a) * 0.046
+            o.append(rod("roundPost", (px, py, 0.024), (px, py, 0.060), 0.0024, yellow, segs=6))
+            o.append(rod("roundArm", (px, py, 0.060), (cx, cy, 0.064), 0.0024, yellow, segs=6))
+        for x in (-0.075, 0.045):
+            for y in (-0.028, 0.028):
+                o.append(rod("barsPost", (x, y, 0.0), (x, y, 0.105), 0.0040, green, segs=8))
+            o.append(rod("barsEnd", (x, -0.028, 0.105), (x, 0.028, 0.105), 0.0034, green, segs=8))
+            for z in (0.035, 0.070):
+                o.append(rod("barsStep", (x, -0.028, z), (x, 0.028, z), 0.0026, green, segs=6))
+        for y in (-0.028, 0.028):
+            o.append(rod("barsRail", (-0.075, y, 0.105), (0.045, y, 0.105), 0.0036, green, segs=8))
+        for k in range(1, 7):
+            x = -0.075 + k * 0.12 / 7
+            o.append(rod("barsRung", (x, -0.028, 0.105), (x, 0.028, 0.105), 0.0026, yellow, segs=6))
+    if step > 1:   # a climbing dome, a shade roof with benches for those who watch, and a sandpit
+        dx, dy, r = -0.055, -0.170, 0.058
+        ring = lambda t, z: [(dx + math.cos(k * math.tau / 8 + t) * math.sqrt(max(0, r * r - z * z)), dy + math.sin(k * math.tau / 8 + t) * math.sqrt(max(0, r * r - z * z)), z * 1.15) for k in range(8)]
+        rings = [ring(0.0, 0.0), ring(0.39, 0.026), ring(0.0, 0.046)]
+        for low, high in zip(rings, rings[1:]):
+            for k in range(8):
+                o.append(rod("dome", low[k], high[k], 0.0024, red, segs=6))
+                o.append(rod("dome2", low[(k + 1) % 8], high[k], 0.0024, red, segs=6))
+                o.append(rod("domeRing", high[k], high[(k + 1) % 8], 0.0024, yellow, segs=6))
+        for k in range(8):
+            o.append(rod("domeTop", rings[2][k], (dx, dy, r * 1.15), 0.0022, red, segs=6))
+        for x in (0.150, 0.235):
+            for y in (0.135, 0.225):
+                o.append(rod("shadePost", (x, y, 0.0), (x, y, 0.125 if y > 0.2 else 0.110), 0.0044, wood, segs=8))
+        o.append(F.tin_sheet("shadeRoof", 0.125, 0.125, 0.123, paint(0x2C6AA6), tilt=math.radians(8), ribs=12, cx=0.192, cy=0.18))
+        B.bench(o, 0.192, 0.185, w=0.075, z=0.0)
+        for sx, sy, a, b_ in ((0, 0.036, 0.095, 0.007), (0, -0.036, 0.095, 0.007), (0.044, 0, 0.007, 0.066), (-0.044, 0, 0.007, 0.066)):
+            o.append(box("pitEdge", (a, b_, 0.014), (-0.195 + sx, 0.185 + sy, 0.007), wood, bevel=0.0012))
+        o.append(box("pitSand", (0.084, 0.066, 0.006), (-0.195, 0.185, 0.005), B.mat("pitSand", 0xE2C98E, rough=1.0, grain=0.25, scale=220)))
+        o.append(cyl("bucket", 0.007, 0.0095, 0.014, (-0.205, 0.178, 0.014), red, segs=14))
+    grass_tufts(o, rnd, ((-0.22, 0.22), (0.2, 0.23), (0.22, -0.23), (-0.23, -0.0), (0.12, 0.04)) if not step else ((0.22, -0.23), (-0.23, -0.0)), blades=10, h=0.022)
     gate_posts(o, 0.055)
     return o
 
@@ -1286,7 +1458,7 @@ def model_drains():
     return o
 
 
-def model_collection(yard=None):
+def model_collection(yard=None, step=0):
     """The collection post: a tiled shed with a counter, green and blue bins, the collector's handcart and the sorted heap behind a screen.
     With the recycling yard (US-330) three sorting bays take the screen's place along the front: "building" half up, "done" heaped, with bales."""
     rnd = random.Random(2855)
@@ -1322,6 +1494,23 @@ def model_collection(yard=None):
     o += b.objects()
     if yard:
         sorting_bays(o, rnd, yard == "done")
+        if step:   # a tin roof over the bays
+            for x in (-0.236, -0.09, 0.057):
+                for y, z in ((-0.240, 0.108), (-0.130, 0.126)):
+                    o.append(rod("bayPost", (x, y, 0.0), (x, y, z), 0.0048, F.wood(0), segs=8))
+            o.append(F.tin_sheet("bayRoof", 0.325, 0.150, 0.124, F.tin(), tilt=math.radians(9), ribs=26, cx=-0.09, cy=-0.185))
+        if step > 1:   # a tall baling shed at the back: a blue tin roof on steel posts, the press under it and the bales it made
+            green = B.mat("pressGreen", 0x2F6E46, rough=0.45, grain=0.18, scale=90, metal=0.3)
+            for x in (0.075, 0.255):
+                for y, z in ((0.075, 0.205), (0.250, 0.232)):
+                    o.append(box("balePost", (0.009, 0.009, z), (x, y, z / 2), B.steel(), bevel=0.001))
+            o.append(F.tin_sheet("baleRoof", 0.225, 0.215, 0.226, paint(0x2C6AA6), tilt=math.radians(9), ribs=22, cx=0.165, cy=0.1625))
+            o.append(box("press", (0.070, 0.064, 0.120), (0.205, 0.200, 0.060), green, bevel=0.004))
+            o.append(box("pressMouth", (0.046, 0.004, 0.034), (0.205, 0.167, 0.040), B.soot()))
+            o.append(box("pressHead", (0.052, 0.046, 0.030), (0.205, 0.200, 0.134), paint(0xD9A31F), bevel=0.003))
+            for i in range(9):
+                hexv = (0xB49868, 0xD8CCAA, 0x8C9296, 0x6AA474)[(i * 5 + i // 3) % 4]
+                o.append(box("stack%d" % i, (0.044, 0.040, 0.036), (0.095 + (i % 3) * 0.047, 0.115, 0.018 + (i // 3) * 0.037), B.mat("bale%x" % hexv, hexv, rough=0.95, grain=0.35, scale=160), bevel=0.006))
         return o
     for k in range(15):
         x = -0.215 + k * 0.0136
@@ -1356,6 +1545,23 @@ def sorting_bays(o, rnd, done):
         o.append(box("bale%d" % i, (0.056, 0.042, 0.044), (x, y, z), m, bevel=0.008, rot_z=(i % 2 - 0.5) * 0.08))
         for dx in (-0.014, 0.014):
             o.append(box("cord%d" % i, (0.0035, 0.0445, 0.0465), (x + dx, y, z), cord, rot_z=(i % 2 - 0.5) * 0.08))
+
+
+def model_enlarging(scaffold):
+    """What stands by a public building while it is enlarged and stays open (US-346), drawn over the building's own picture: bricks, sand and cement outside the
+    front wall, clear of whatever fills the yard, and for the walled buildings scaffolding along the end wall."""
+    rnd = random.Random(2862)
+    b, end = R.Batch("enlarging"), []
+    if scaffold:
+        turned = R.Batch("endScaffold")
+        F.scaffold(turned, rnd, (-0.10, 0.0, 0.10), (0.0,), 0.27, (0.09, 0.17, 0.25), planks=(0.17,))
+        end = turned.objects()
+        turn = Matrix.Translation((-0.305, 0.16, 0.0)) @ Matrix.Rotation(math.radians(-90), 4, "Z")
+        for ob in end:
+            ob.matrix_world = turn @ ob.matrix_world
+    F.building_litter(b, rnd, -0.05, 0.08, -0.325)
+    F.cement_bags(b, rnd, -0.15, -0.325)
+    return end + b.objects()
 
 
 # ---------------------------------------------------------------- install
@@ -1400,10 +1606,21 @@ def install(render, samples, animals, ground_mod, farm, business):
     put("village_generator_off_e", lambda: model_generator(False), facing="e")
     put("village_recycling_e", lambda: model_collection("done"), facing="e")
     put("village_recycling_building_e", lambda: model_collection("building"), facing="e")
+    for name, fn, steps in (("hall", lambda n: model_hall(n), 2), ("playground", lambda n: model_playground(n), 2), ("police", lambda n: model_police("done", n), 2),
+                            ("recycling", lambda n: model_collection("done", n), 2), ("clinic", lambda n: model_clinic("done", n), 1), ("secondary", lambda n: model_secondary("done", n), 1),
+                            ("treatment", lambda n: model_treatment("done", n), 1), ("sewage", lambda n: model_sewage("done", n), 1)):   # enlarged where they stand (US-346, spec 047 §3.5)
+        for n in range(1, steps + 1):
+            put("village_%s_%d_e" % (name, n), lambda fn=fn, n=n: fn(n), facing="e")
+    put("village_enlarging_e", lambda: model_enlarging(True), facing="e")
+    put("village_enlarging_yard_e", lambda: model_enlarging(False), facing="e")
     put("village_pond", model_pond, scale=1.0)
     put("village_handpump", model_handpump, scale=1.3)
     for kind, glyph in PLOTS.items():
         put("place_%s_plot" % kind, lambda glyph=glyph: glyph_board([], glyph), scale=R.BUILDING_SCALE / 1.2)
     bases = {name: (None if name.startswith("village_embankment") or name == "place_embankment_plot" else name) for name in sprites}
+    for name in sprites:   # an enlarged building keeps its first picture's anchor and may reach past its frame
+        if name.endswith(("_1_e", "_2_e")) and name.startswith("village_") and "house" not in name:
+            bases[name] = "village_collection_e" if "recycling" in name else name[:-4] + "_e"
+    bases["village_enlarging_e"] = bases["village_enlarging_yard_e"] = "village_hall_e"
     bases.update({"village_recycling_e": "village_collection_e", "village_recycling_building_e": "village_collection_e"})  # on the post's acre
     return sprites, bases

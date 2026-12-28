@@ -130,7 +130,7 @@ At each close, while families wait: (1) raise kutcha homes to four flats (+3 hom
 | Meanwhile | The building goes on serving as many as before | |
 | Upkeep | Grows with the price: upkeep × (price with its steps ÷ price without) | |
 | Big repairs | 10% of the price with its steps (spec 046) | |
-| When it shows | The building's page always shows how full it is ("712 people, room for 600") and the next step. From 90% full it is in the planner's suggestions | 0.90 |
+| When it shows | The building's page always shows how full it is ("712 people, room for 600") and the next step. From 90% full it is counted in a row on the treasury's first page, which opens the page *Too small for the town*, the fullest first (Preview 77) | 0.90 |
 
 Prices to the nearest hundred, at year-0 prices; the game rounds each down to the hundredth of a coin.
 
