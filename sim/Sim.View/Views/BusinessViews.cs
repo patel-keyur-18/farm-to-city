@@ -27,8 +27,8 @@ namespace Sim.View.Views
             BusinessTypeDef t = BusinessRules.TypeOf(ctx.Sim, b);
             if (b.Worker == WorkerKind.Founder) return s.Get("business.workerYou");
             Worker w = ctx.Sim.State.People?.StaffAt(b.Id);
-            if (w != null && w.IsManager) return s.Get("business.workerManager", "name", PeopleWords.Name(ctx, w.Name));
-            if (w != null) return s.Get("business.workerCitizen", "name", PeopleWords.Name(ctx, w.Name), "role", s.Get("business.role." + t.Worker));
+            if (w != null && w.IsManager) return s.Get("business.workerManager", "name", TownWords.Name(ctx, w.CitizenId, w.Name));
+            if (w != null) return s.Get("business.workerCitizen", "name", TownWords.Name(ctx, w.CitizenId, w.Name), "role", s.Get("business.role." + t.Worker));
             return s.Get(t.Headless ? "truck.onDrivers" : "business.workerNone");
         }
 
@@ -278,6 +278,7 @@ namespace Sim.View.Views
             }
             else if (!t.IsDairyFarm) vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.sales", t)), ctx.Fmt.Coins(p.Sales), "planSales", id)
                 { Note = t.IsClinic ? s.Get("privateClinic.planNote", "n", ctx.Fmt.Integer(p.OwnGrams), "fee", ctx.Fmt.Coins(PrivateClinicRules.Fee(sim, t.Clinic, t.Clinic.Usual))) : t.IsHotel ? HotelSheets.PlanNote(ctx, t, p) : null });
+            if (t.IsClinic && PrivateClinicSheets.WithHospital(ctx, t.Clinic, t.Clinic.Usual, sim.Config.Game.Shops.StartStars, type) is LineVm hospital) vm.Lines.Add(hospital); // spec 049 §3.3
             if (t.IsDairyFarm) DairyFarmSheets.AddPlanLines(ctx, vm, p, id);
             if (!t.IsKiln && !t.IsTuition && !t.IsFirm && !t.Headless && !t.IsDairyFarm && !t.IsClinic && !t.IsHotel) vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.wheat", t), "kg", t.TakesMilk ? ctx.Fmt.Litres(BusinessRules.DefaultOwnPerDay(sim, t)) : ctx.Fmt.Kg(t.OwnPerDay)),
                 "−" + ctx.Fmt.Coins(p.Wheat), "planWheat", id));
@@ -604,10 +605,11 @@ namespace Sim.View.Views
             line.Stars = PeopleWords.Stars(ctx, skill, skill);
             line.Note = PeopleWords.Band(ctx, skill) + " · " + PeopleWords.Trait(ctx, w.Trait1) + " · " + PeopleWords.Trait(ctx, w.Trait2);
             if (HrRules.Leaves(sim, w)) { line.Note = s.Get("staff.leaving"); line.NoteTone = Tone.Warn; }
-            long severance = w.SeasonsWorked > 0 ? Sim.Core.Finance.Money.MulRate(w.Wage, sim.Config.Game.People.Hand.SeveranceShare) : 0;
+            bool own = Sim.Core.Town.FamilyCollegeRules.IsFamily(sim, w); // your own child: no severance, the days not worked go back (spec 049 §3.5)
+            long severance = w.SeasonsWorked > 0 && !own ? Sim.Core.Finance.Money.MulRate(w.Wage, sim.Config.Game.People.Hand.SeveranceShare) : 0;
             line.Action = ActionVm.Checked(ctx, "letGo", s.Get("action.letGo"),
-                severance > 0 ? s.Get("business.letGoSeverance", "amount", ctx.Fmt.Coins(severance)) : s.Get("business.letGoDetail"), ActionKind.Danger, at => new LetWorkerGo(at, id));
-            line.Action.Confirm = new ConfirmVm(s.Get("business.letGoQ", "name", PeopleWords.First(ctx, w.Name)), s.Get("action.letGo"), s.Get("hand.keep"),
+                own ? s.Get("business.letGoOwn", "amount", ctx.Fmt.Coins(Sim.Core.Town.FamilyCollegeRules.DaysNotWorked(sim, w))) : severance > 0 ? s.Get("business.letGoSeverance", "amount", ctx.Fmt.Coins(severance)) : s.Get("business.letGoDetail"), ActionKind.Danger, at => new LetWorkerGo(at, id));
+            line.Action.Confirm = new ConfirmVm(s.Get("business.letGoQ", "name", TownWords.First(ctx, w.CitizenId, w.Name)), s.Get("action.letGo"), s.Get("hand.keep"),
                 at => new Command[] { new LetWorkerGo(at, id) }, noSends: false) { YesIsDanger = true };
             return line;
         }

@@ -360,11 +360,12 @@ namespace Sim.Core.People
         {
             PeopleDefs p = sim.Config.Game.People;
             var traits = p.Traits;
-            HrRules.Renewed(sim, w);
+            bool family = Town.FamilyCollegeRules.IsFamily(sim, w); // your own child: skill only (spec 049 §3.5)
+            if (!family) HrRules.Renewed(sim, w);
             w.SeasonsWorked++;
             Fixed skill = w.Skill + p.Hand.SkillGainPerSeason * traits[w.Trait1].SkillGainFactor * traits[w.Trait2].SkillGainFactor;
             w.Skill = skill > Fixed.FromInt(100) ? Fixed.FromInt(100) : skill;
-            HrRules.Draw(sim, w);
+            if (!family) HrRules.Draw(sim, w);
         }
 
         /// <summary>

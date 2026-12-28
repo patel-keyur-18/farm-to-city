@@ -98,11 +98,9 @@ namespace Sim.View.Views
                 vm.Lines.Add(service);
                 vm.Lines.Add(Row(ctx, "clinic.reach", s.Get("clinic.reachValue", "m", ctx.Fmt.Integer(d.Reach), "in", ctx.Fmt.Integer(HomesInReach(sim)), "of", ctx.Fmt.Integer(sim.State.Citizens.Households.Count)), Reach));
                 vm.Lines.Add(Row(ctx, "clinic.capacity", s.Get("clinic.capacityValue", "cap", ctx.Fmt.Integer(ClinicRules.Places(sim)), "n", ctx.Fmt.Integer(ClinicRules.Served(sim))), Capacity));
-                vm.Lines.Add(LineVm.Header(s.Get("clinic.hdrSaved")));
-                if (st.SickAvoidedThis + st.RegainedThis + st.EldersWellThis == 0) vm.Lines.Add(new LineVm(s.Get("clinic.savedNone"), null));
-                else vm.Lines.Add(Row(ctx, "clinic.avoided", ctx.Fmt.Integer(st.SickAvoidedThis), Avoided));
-                if (st.RegainedThis > 0) vm.Lines.Add(Row(ctx, "clinic.regained", ctx.Fmt.Integer(st.RegainedThis), Regained));
-                if (st.EldersWellThis > 0) vm.Lines.Add(Row(ctx, "clinic.elders", ctx.Fmt.Integer(st.EldersWellThis), ElderWell));
+                if (HospitalRules.Working(sim)) // one town's care: what it saved stands on the hospital's page (spec 049 §3.3, Preview 81)
+                    vm.Lines.Add(new LineVm(s.Get("hospital.title"), s.Get("hospital.fromClinic")) { Icon = "village_hospital", Action = ActionVm.Open("hospital", s.Get("action.see"), new SheetRequest("Tile", HospitalRules.Def(sim).Tile)) });
+                else AddSaved(ctx, vm);
             }
             else vm.Lines.Add(new LineVm(s.Get(st.Doctor == DoctorStatus.Left ? "clinic.leftNote" : "clinic.waitNote"), null));
             Effects(ctx, vm, inPost ? Fixed.One * condition * ClinicRules.Scale(sim) : Fixed.Zero, inPost);
@@ -112,6 +110,18 @@ namespace Sim.View.Views
                 vm.Actions.Add(ActionVm.Open("budget", s.Get("clinic.openBudget"), new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.BudgetTab)));
                 vm.Actions.Add(ActionVm.Open("give", s.Get("clinic.give"), new SheetRequest(TreasurySheet.GiveKind, 0), s.Get("treasury.giveDetail")));
             }
+        }
+
+        /// <summary>What the town's care saved this season (spec 023 §3.2): on the hospital's page once it works, else here.</summary>
+        internal static void AddSaved(ViewContext ctx, SheetVm vm)
+        {
+            var s = ctx.Strings;
+            ClinicState st = ClinicRules.State(ctx.Sim);
+            vm.Lines.Add(LineVm.Header(s.Get("clinic.hdrSaved")));
+            if (st.SickAvoidedThis + st.RegainedThis + st.EldersWellThis == 0) vm.Lines.Add(new LineVm(s.Get("clinic.savedNone"), null));
+            else vm.Lines.Add(Row(ctx, "clinic.avoided", ctx.Fmt.Integer(st.SickAvoidedThis), Avoided));
+            if (st.RegainedThis > 0) vm.Lines.Add(Row(ctx, "clinic.regained", ctx.Fmt.Integer(st.RegainedThis), Regained));
+            if (st.EldersWellThis > 0) vm.Lines.Add(Row(ctx, "clinic.elders", ctx.Fmt.Integer(st.EldersWellThis), ElderWell));
         }
 
         /// <summary>Homes of your households within the clinic's reach.</summary>
@@ -171,13 +181,13 @@ namespace Sim.View.Views
         private static void Effects(ViewContext ctx, SheetVm vm, Fixed e, bool on)
         {
             var s = ctx.Strings;
-            ClinicDef d = ClinicRules.Def(ctx.Sim);
+            Simulation sim = ctx.Sim;
             if (!on) e = Fixed.One; // before a doctor is in post: what it would do, fully funded
             vm.Lines.Add(LineVm.Header(s.Get(on ? "clinic.hdrEffects" : "clinic.hdrEffectsWill")));
-            vm.Lines.Add(Row(ctx, "clinic.eSick", s.Get("clinic.eFewer", "pct", ctx.Fmt.Percent(d.SickCut * e)), EffSick));
-            vm.Lines.Add(Row(ctx, "clinic.eLoss", s.Get("clinic.eLess", "pct", ctx.Fmt.Percent(d.LossCut * e)), EffLoss));
-            vm.Lines.Add(Row(ctx, "clinic.eGain", s.Get("clinic.eFaster", "pct", ctx.Fmt.Percent(d.GainBoost * e)), EffGain));
-            vm.Lines.Add(Row(ctx, "clinic.eDeath", s.Get("clinic.eLess", "pct", ctx.Fmt.Percent(d.DeathCut * e)), EffDeath));
+            vm.Lines.Add(Row(ctx, "clinic.eSick", s.Get("clinic.eFewer", "pct", ctx.Fmt.Percent(ClinicRules.SickCut(sim) * e)), EffSick));
+            vm.Lines.Add(Row(ctx, "clinic.eLoss", s.Get("clinic.eLess", "pct", ctx.Fmt.Percent(ClinicRules.LossCut(sim) * e)), EffLoss));
+            vm.Lines.Add(Row(ctx, "clinic.eGain", s.Get("clinic.eFaster", "pct", ctx.Fmt.Percent(ClinicRules.GainBoost(sim) * e)), EffGain));
+            vm.Lines.Add(Row(ctx, "clinic.eDeath", s.Get("clinic.eLess", "pct", ctx.Fmt.Percent(ClinicRules.DeathCut(sim) * e)), EffDeath));
             Fixed chemist = ctx.Sim.Config.Game.Population.Chemist;
             vm.Lines.Add(Row(ctx, "clinic.eCare", s.Get("clinic.eMet", "pct", ctx.Fmt.Percent(chemist + (Fixed.One - chemist) * e)), EffCare));
         }
@@ -348,7 +358,7 @@ namespace Sim.View.Views
                     vm = New(ctx, "why.clinic.avoided.title", ctx.Fmt.Integer(st.SickAvoidedThis));
                     Row(vm, ctx, "why.clinic.this", ctx.Fmt.Integer(st.SickAvoidedThis));
                     Row(vm, ctx, "why.clinic.last", ctx.Fmt.Integer(st.SickAvoidedLast));
-                    Text(vm, ctx, "why.clinic.avoided.text", "pct", Pct(ctx, d.SickCut));
+                    Text(vm, ctx, "why.clinic.avoided.text", "pct", Pct(ctx, ClinicRules.SickCut(sim)));
                     return vm;
                 case ClinicSheet.Regained:
                     vm = New(ctx, "why.clinic.regained.title", ctx.Fmt.Integer(st.RegainedThis));
@@ -360,12 +370,12 @@ namespace Sim.View.Views
                     vm = New(ctx, "why.clinic.elders.title", ctx.Fmt.Integer(st.EldersWellThis));
                     Row(vm, ctx, "why.clinic.this", ctx.Fmt.Integer(st.EldersWellThis));
                     Row(vm, ctx, "why.clinic.last", ctx.Fmt.Integer(st.EldersWellLast));
-                    Text(vm, ctx, "why.clinic.elders.text", "pct", Pct(ctx, d.DeathCut));
+                    Text(vm, ctx, "why.clinic.elders.text", "pct", Pct(ctx, ClinicRules.DeathCut(sim)));
                     return vm;
-                case ClinicSheet.EffSick: return Effect5(ctx, "sick", d.SickCut);
-                case ClinicSheet.EffLoss: return Effect5(ctx, "loss", d.LossCut);
-                case ClinicSheet.EffGain: return Effect5(ctx, "gain", d.GainBoost);
-                case ClinicSheet.EffDeath: return Effect5(ctx, "death", d.DeathCut);
+                case ClinicSheet.EffSick: return Effect5(ctx, "sick", ClinicRules.SickCut(sim));
+                case ClinicSheet.EffLoss: return Effect5(ctx, "loss", ClinicRules.LossCut(sim));
+                case ClinicSheet.EffGain: return Effect5(ctx, "gain", ClinicRules.GainBoost(sim));
+                case ClinicSheet.EffDeath: return Effect5(ctx, "death", ClinicRules.DeathCut(sim));
                 case ClinicSheet.EffCare:
                     vm = Effect5(ctx, "care", Fixed.One - ctx.Sim.Config.Game.Population.Chemist);
                     return vm;

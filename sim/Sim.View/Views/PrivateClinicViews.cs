@@ -16,9 +16,22 @@ namespace Sim.View.Views
     {
         public const string Why = "privateClinic";
 
-        public const int Needs = 1, People = 2, Fee = 3, Patients = 4, Fees = 5, Stars = 6, Public = 7, Nobody = 8;
+        public const int Needs = 1, People = 2, Fee = 3, Patients = 4, Fees = 5, Stars = 6, Public = 7, Nobody = 8, Hospital = 9;
 
-        private static long PublicCapacity(Simulation sim) { return ClinicRules.Places(sim); }
+        private static long PublicCapacity(Simulation sim) { return ClinicRules.PublicCapacity(sim); }
+
+        /// <summary>The words for the public side: the clinic alone, or with the hospital.</summary>
+        private static string Side(Simulation sim, string key) { return HospitalRules.Working(sim) ? key + "Both" : key; }
+
+        /// <summary>What a hospital would leave it, before the town has one (spec 049 §3.3, Preview 81): in the plan and on its own page. Null once it is open, or while it isn't the Town's to build.</summary>
+        internal static LineVm WithHospital(ViewContext ctx, ClinicBusinessDef d, int preset, Fixed stars, long id)
+        {
+            Simulation sim = ctx.Sim;
+            if (!HospitalRules.On(sim) || HospitalRules.IsOpen(sim)) return null;
+            long now = PrivateClinicRules.Visits(sim, d, preset, stars), then = PrivateClinicRules.Visits(sim, d, preset, stars, asWithHospital: true);
+            return new LineVm(ctx.Strings.Get("privateClinic.hospital"), ctx.Strings.Get(then == now ? "privateClinic.hospitalSame" : "privateClinic.hospitalLess", "n", ctx.Fmt.Integer(then), "now", ctx.Fmt.Integer(now)), Why, id * 100 + Hospital)
+                { Note = ctx.Strings.Get("privateClinic.hospitalNote") };
+        }
 
         private static LineVm Row(ViewContext ctx, string key, string value, long id, int row) { return new LineVm(ctx.Strings.Get(key), value, Why, id * 100 + row); }
 
@@ -34,7 +47,7 @@ namespace Sim.View.Views
             vm.Lines.Add(needs);
             var people = Row(ctx, "privateClinic.people", ctx.Fmt.Integer(served), type, People);
             people.Icon = "population";
-            people.Note = served > capacity ? s.Get("privateClinic.full", "capacity", ctx.Fmt.Integer(capacity), "n", ctx.Fmt.Integer(served - capacity)) : s.Get("privateClinic.notFull", "capacity", ctx.Fmt.Integer(capacity));
+            people.Note = served > capacity ? s.Get(Side(sim, "privateClinic.full"), "capacity", ctx.Fmt.Integer(capacity), "n", ctx.Fmt.Integer(served - capacity)) : s.Get(Side(sim, "privateClinic.notFull"), "capacity", ctx.Fmt.Integer(capacity));
             vm.Lines.Add(people);
             vm.Lines.Add(new LineVm(s.Get("research.wage", "role", s.Get("business.role." + t.Worker)), s.Get("research.wageValue", "wage", ctx.Fmt.Coins(BusinessRules.Wage(sim, t))), "businessWage", type)
                 { Icon = "person_hand_f", Note = s.Get("privateClinic.doctorNote") });
@@ -71,10 +84,11 @@ namespace Sim.View.Views
             vm.Lines.Add(stars);
             if (!ClinicRules.On(sim)) return;
             long served = ClinicRules.Served(sim), capacity = PublicCapacity(sim), eased = PrivateClinicRules.Capacity(sim);
-            var queue = Row(ctx, "privateClinic.public", served <= capacity ? s.Get("privateClinic.publicFine") : served <= capacity + eased ? s.Get("privateClinic.publicEased") : s.Get("privateClinic.publicFull", "n", ctx.Fmt.Integer(served - capacity - eased)), b.Id, Public);
+            var queue = Row(ctx, Side(sim, "privateClinic.public"), served <= capacity ? s.Get("privateClinic.publicFine") : served <= capacity + eased ? s.Get("privateClinic.publicEased") : s.Get("privateClinic.publicFull", "n", ctx.Fmt.Integer(served - capacity - eased)), b.Id, Public);
             queue.Icon = "clinic";
             if (working && served > capacity) queue.Note = s.Get("privateClinic.publicNote", "n", ctx.Fmt.Integer(eased));
             vm.Lines.Add(queue);
+            if (WithHospital(ctx, t.Clinic, PrivateClinicRules.Preset(b), b.Stars, b.Id) is LineVm hospital) vm.Lines.Add(hospital);
         }
 
         // ---- the fee ----
@@ -139,6 +153,7 @@ namespace Sim.View.Views
                 case Patients: value = ctx.Fmt.Integer(PrivateClinicRules.Working(sim) == b ? PrivateClinicRules.DayVisits(sim, b) : 0); break;
                 case Fees: value = ctx.Fmt.Coins(PrivateClinicRules.Working(sim) == b ? PrivateClinicRules.SeasonVisits(sim, b) * PrivateClinicRules.FeeNow(sim, b) / sim.Clock.DaysPerSeason : 0); break;
                 case Stars: value = ShopWords.Stars(ctx, b.Stars); break;
+                case Hospital: value = ""; break;
                 case Public: value = ctx.Fmt.Integer(ClinicRules.Served(sim)); break;
                 default: value = s.Get("privateClinic.nobodyShort"); break;
             }

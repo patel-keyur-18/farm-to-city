@@ -302,7 +302,7 @@ namespace Sim.View.Views
             Row(vm, ctx, "why.staffOutput.skill", Effect(ctx, WorkRules.SkillFactor(sim, w) / typical), "band", PeopleWords.Band(ctx, (int)w.Skill.RoundToLong()));
             Row(vm, ctx, "why.staffOutput.fair", Effect(ctx, Fixed.One + WorkRules.Fairness(sim, w)));
             Household home = WorkRules.HomeOf(sim, w);
-            if (home != null) Row(vm, ctx, "why.staffOutput.home", Effect(ctx, Fixed.One + WorkRules.Home(sim, w)), "happiness", ctx.Fmt.Integer(home.Happiness.RoundToLong()));
+            if (home != null && !Sim.Core.Town.FamilyCollegeRules.IsFamily(sim, w)) Row(vm, ctx, "why.staffOutput.home", Effect(ctx, Fixed.One + WorkRules.Home(sim, w)), "happiness", ctx.Fmt.Integer(home.Happiness.RoundToLong()));
             Fixed colleagues = WorkRules.Colleagues(sim, w);
             if (colleagues != Fixed.Zero) Row(vm, ctx, "why.staffOutput.colleagues", Effect(ctx, Fixed.One + colleagues));
             Fixed mood = HrRules.Mood(sim, w);
@@ -336,7 +336,7 @@ namespace Sim.View.Views
 
         private static string Signed(int n) { return (n > 0 ? "+" : n < 0 ? "−" : "") + System.Math.Abs(n); }
 
-        private static string Name(ViewContext ctx, IStaff w) { return PeopleWords.Name(ctx, w is Hand h ? h.Name : ((Worker)w).Name); }
+        private static string Name(ViewContext ctx, IStaff w) { return w is Worker k ? TownWords.Name(ctx, k.CitizenId, k.Name) : PeopleWords.Name(ctx, ((Hand)w).Name); }
 
         /// <summary>A hand's long days: the overtime a day, and what tiredness does (spec 015 §3.4).</summary>
         private static WhyVm StaffLongDays(ViewContext ctx, long id)

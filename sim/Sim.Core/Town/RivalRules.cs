@@ -55,10 +55,16 @@ namespace Sim.Core.Town
             return Items(sim).Contains(work);
         }
 
-        /// <summary>The published plan, and after it the next step of each public building that is too small, the fullest first (spec 047 §3.5).</summary>
+        /// <summary>The published plan, with the clean water and the grid the City's buildings need just before them while the town has none (spec 049 §3.8, ADR 0358), and after it the next step of each public building that is too small, the fullest first (spec 047 §3.5).</summary>
         public static List<string> Items(Simulation sim)
         {
             var items = new List<string>(Def(sim).Plan);
+            int at = items.FindIndex(w => SolarRules.IsWork(sim, w) || HospitalRules.IsWork(sim, w));
+            if (at >= 0 && UtilityRules.On(sim))
+            {
+                if (!UtilityRules.Built(sim, UtilityDef.Grid)) items.Insert(at, UtilityRules.Def(sim, UtilityDef.Grid).Work);
+                if (!UtilityRules.Built(sim, UtilityDef.Tower) && !UtilityRules.Built(sim, UtilityDef.Treatment)) items.Insert(at, UtilityRules.Def(sim, UtilityDef.Tower).Work);
+            }
             foreach (int b in EnlargeRules.Crowded(sim)) if (EnlargeRules.TooSmall(sim, b)) items.Add(EnlargeRules.Next(sim, b));
             return items;
         }

@@ -87,7 +87,7 @@ namespace Sim.Core.People
         public long BornSeason { get; internal set; }
         public long HouseholdId { get; internal set; }
 
-        /// <summary>0 none, 1 primary (§3.3), 2 an adult class (spec 018 §3.2), 3 secondary (spec 036 §3.6): literate when above 0.</summary>
+        /// <summary>0 none, 1 primary (§3.3), 2 an adult class (spec 018 §3.2), 3 secondary (spec 036 §3.6), 4 a graduate of the college (spec 049 §3.2): literate when above 0.</summary>
         public int Education { get; internal set; }
 
         /// <summary>Seasons at the village's school (spec 018 §3.2, schema 15): literate after <c>primaryYears</c>.</summary>
@@ -95,6 +95,10 @@ namespace Sim.Core.People
 
         /// <summary>Seasons at the secondary school (spec 036 §3.6, schema 37): <c>Education</c> 3 after <c>years</c> of them.</summary>
         public int SecondaryYears { get; internal set; }
+
+        /// <summary>Seasons left at the college (spec 049 §3.2, schema 44), 0 when not studying there; and what they study to be, or became.</summary>
+        public int CollegeLeft { get; internal set; }
+        public Town.ScholarSubject Subject { get; internal set; }
 
         public bool Literate { get { return Education > 0; } }
 
@@ -207,6 +211,7 @@ namespace Sim.Core.People
                 h.WriteLong(Match);
             }
             if (h.Hashing ? SecondaryYears != 0 : !(h is SaveWriter sw37 && sw37.Schema < Town.DistrictBuildState.Schema)) h.WriteInt(SecondaryYears); // schema 37; hashed once used
+            if (h.Hashing ? CollegeLeft != 0 || Education == Town.CollegeRules.Level : !(h is SaveWriter sw44 && sw44.Schema < SaveCodec.CitySchema)) { h.WriteInt(CollegeLeft); h.WriteInt((int)Subject); } // schema 44; hashed once at the college
         }
 
         internal static Citizen ReadFrom(SaveReader r)
@@ -233,6 +238,7 @@ namespace Sim.Core.People
                 c.Match = r.ReadLong();
             }
             if (r.Schema >= Town.DistrictBuildState.Schema) c.SecondaryYears = r.ReadInt();
+            if (r.Schema >= SaveCodec.CitySchema) { c.CollegeLeft = r.ReadInt(); c.Subject = (Town.ScholarSubject)r.ReadInt(); }
             return c;
         }
     }

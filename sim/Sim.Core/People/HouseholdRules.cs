@@ -22,7 +22,7 @@ namespace Sim.Core.People
         /// <summary>An adult of working age with no job in town: works outside as a day labourer (§3.6).</summary>
         public static bool WorksOutside(Simulation sim, Citizen c)
         {
-            return c.Living && !sim.State.Citizens.InFamily(c) && c.Job != CitizenJob.Hand && c.Job != CitizenJob.Business && c.Job != CitizenJob.Machine && c.Job != CitizenJob.Retired && !IsChild(sim, c) && !IsElder(sim, c) && !Town.ScholarshipRules.Bound(sim, c);
+            return c.Living && !sim.State.Citizens.InFamily(c) && c.Job != CitizenJob.Hand && c.Job != CitizenJob.Business && c.Job != CitizenJob.Machine && c.Job != CitizenJob.Retired && !IsChild(sim, c) && !IsElder(sim, c) && !Town.ScholarshipRules.Bound(sim, c) && !Town.CollegeRules.Studying(c);
         }
 
         /// <summary>Adult equivalents (§3.5): adult 1.0, child 0.6, elder 0.8.</summary>
@@ -140,6 +140,7 @@ namespace Sim.Core.People
         /// </summary>
         public static void SetBudget(Simulation sim, Household x, bool keepRent = false)
         {
+            if (x == sim.State.Citizens.Family) return; // your own family lives from your wallet (spec 035), also with a child in a post of yours
             PopulationDefs p = sim.Config.Game.Population;
             long income = Income(sim, x, out long outside);
             x.OutsideExpected = outside;
@@ -186,6 +187,14 @@ namespace Sim.Core.People
             HappinessRules.Update(sim, x); // the new budget shows at once, not at the next daily pass
         }
 
+        /// <summary>What the last budget drew from savings for food: <see cref="SetBudget"/> tops up the income's food share, never past the need.</summary>
+        internal static long FoodFromSavings(Simulation sim, Household x)
+        {
+            Fixed ae = AdultEquivalents(sim, x);
+            long perPerson = ae == Fixed.Zero ? x.Income : Money.MulRate(x.Income, Fixed.One / ae);
+            return System.Math.Max(0, x.Food - Money.MulRate(x.Income, FoodShare(sim, perPerson)));
+        }
+
         private static bool SavesLeisure(Simulation sim, Household x)
         {
             var traits = sim.Config.Game.People.Traits;
@@ -203,9 +212,8 @@ namespace Sim.Core.People
         /// </summary>
         private static Fixed Next(Simulation sim, PopulationDefs p, Citizen c, Household x, Fixed e)
         {
-            Definitions.ClinicDef clinic = e == Fixed.Zero ? null : Town.ClinicRules.Def(sim);
-            Fixed loss = clinic == null ? p.HealthLossPerSeason : p.HealthLossPerSeason * (Fixed.One - clinic.LossCut * e);
-            Fixed gain = clinic == null ? p.HealthGainPerSeason : p.HealthGainPerSeason * (Fixed.One + clinic.GainBoost * e);
+            Fixed loss = e == Fixed.Zero ? p.HealthLossPerSeason : p.HealthLossPerSeason * (Fixed.One - Town.ClinicRules.LossCut(sim) * e);
+            Fixed gain = e == Fixed.Zero ? p.HealthGainPerSeason : p.HealthGainPerSeason * (Fixed.One + Town.ClinicRules.GainBoost(sim) * e);
             Fixed health = x.FoodMet < Fixed.One ? c.Health - loss * (Fixed.One - x.FoodMet) : c.Health + gain;
             if (SchoolRules.IsPupil(sim, c)) health += Town.PolicyRules.MealHealth(sim); // spec 022 §3.5: the meals help children's health
             health -= Town.SmokeRules.Health(sim, x); // spec 025: a kiln's or a generator's smoke

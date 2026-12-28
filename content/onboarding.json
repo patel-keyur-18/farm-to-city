@@ -36,6 +36,7 @@
     { "id": "firstOrders",       "triggers": [{ "kind": "event", "events": ["OrdersPosted"] }], "action": "orders" },
     { "id": "truckAway",         "triggers": [{ "kind": "storeTruckAway" }, { "kind": "rejection", "reason": "TraderAway", "commands": ["SellToTrader", "Harvest", "PickGarden", "PickFruit"] }], "action": "store" },
     { "id": "cattle",            "triggers": [{ "kind": "cattleAcre" }], "action": "shed" },
-    { "id": "town",              "triggers": [{ "kind": "event", "events": ["EraUnlocked(town)"] }], "action": "progress" }
+    { "id": "town",              "triggers": [{ "kind": "event", "events": ["EraUnlocked(town)"] }], "action": "progress" },
+    { "id": "city",              "triggers": [{ "kind": "event", "events": ["EraUnlocked(city)"] }], "action": "progress" }
   ]
 }

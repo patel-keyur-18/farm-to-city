@@ -81,6 +81,8 @@ namespace Sim.View.Views
     public sealed class CoverageAt
     {
         public bool School, Clinic, Watchman, Water;
+        /// <summary>A working hospital cares for the whole map (spec 049 §3.3).</summary>
+        public bool Hospital;
         public int SchoolM, SchoolReach, ClinicM, ClinicReach, WatchmanM, WatchmanReach;
 
         /// <summary>From the Town: the fire station counts, and the watchman's place is the police station's once it is open.</summary>
@@ -276,7 +278,8 @@ namespace Sim.View.Views
             {
                 c.ClinicM = CoverageRules.Metres(sim, tile, clinic.Tile);
                 c.ClinicReach = clinic.Reach;
-                c.Clinic = ClinicRules.IsOpen(sim) && c.ClinicM <= clinic.Reach;
+                c.Hospital = HospitalRules.Working(sim);
+                c.Clinic = c.Hospital || (ClinicRules.IsOpen(sim) && c.ClinicM <= clinic.Reach);
             }
             c.Town = StationRules.On(sim) && TownshipRules.TownReached(sim);
             if (c.Town)
@@ -397,7 +400,7 @@ namespace Sim.View.Views
             var yes = new List<string>();
             var no = new List<string>();
             (c.School ? yes : no).Add(s.Get("overlay.coverage.school"));
-            (c.Clinic ? yes : no).Add(s.Get("overlay.coverage.clinic"));
+            (c.Clinic ? yes : no).Add(s.Get(c.Hospital ? "overlay.coverage.hospital" : "overlay.coverage.clinic"));
             (c.Watchman ? yes : no).Add(s.Get(c.Police ? "overlay.coverage.police" : "overlay.coverage.watchman"));
             if (c.Town) (c.Fire ? yes : no).Add(s.Get("overlay.coverage.fire"));
             (c.Water ? yes : no).Add(s.Get("overlay.coverage.water"));
@@ -461,7 +464,8 @@ namespace Sim.View.Views
             CoverageAt c = Services(sim, tile);
             var vm = new WhyVm { Title = s.Get("why.coverage.title"), Value = s.Get("overlay.coverage.value", "n", ctx.Fmt.Integer(c.Count), "max", ctx.Fmt.Integer(c.Max)) };
             vm.Rows.Add(new WhyRowVm(s.Get("overlay.coverage.school"), Reach(ctx, c.School, c.SchoolM, c.SchoolReach, SchoolRules.Def(sim) != null && SchoolRules.IsOpen(sim))));
-            vm.Rows.Add(new WhyRowVm(s.Get("overlay.coverage.clinic"), Reach(ctx, c.Clinic, c.ClinicM, c.ClinicReach, ClinicRules.Def(sim) != null && ClinicRules.IsOpen(sim))));
+            if (c.Hospital) vm.Rows.Add(new WhyRowVm(s.Get("overlay.coverage.hospital"), s.Get("why.coverage.whole")));
+            else vm.Rows.Add(new WhyRowVm(s.Get("overlay.coverage.clinic"), Reach(ctx, c.Clinic, c.ClinicM, c.ClinicReach, ClinicRules.Def(sim) != null && ClinicRules.IsOpen(sim))));
             vm.Rows.Add(new WhyRowVm(s.Get(c.Police ? "overlay.coverage.police" : "overlay.coverage.watchman"), Reach(ctx, c.Watchman, c.WatchmanM, c.WatchmanReach, c.Police || CivicRules.Staffed(sim, CivicDef.Watchman))));
             if (c.Town) vm.Rows.Add(new WhyRowVm(s.Get("overlay.coverage.fire"), Reach(ctx, c.Fire, c.FireM, c.FireReach, StationRules.IsOpen(sim, StationRules.Fire))));
             vm.Rows.Add(new WhyRowVm(s.Get("overlay.coverage.water"), c.Water ? s.Get("why.coverage.waterYes", "from", s.Get("why.coverage.from." + c.WaterFrom)) : s.Get("why.coverage.waterNo")));

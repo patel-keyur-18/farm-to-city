@@ -115,6 +115,7 @@ namespace Sim.Core.History
                 case "village": kind = ChronicleKind.Village; break;
                 case "township": kind = ChronicleKind.Township; break;
                 case "town": Add(sim, ChronicleKind.Town, at, Town.TownGateRules.Residents(sim), 0, eraId); return; // its line counts people: the gate is by residents
+                case "city": Add(sim, ChronicleKind.City, at, Town.TownGateRules.Residents(sim), 0, eraId); return;
                 default: return;
             }
             Add(sim, kind, at, Progress.EraRules.Households(sim), 0, eraId);
@@ -191,6 +192,9 @@ namespace Sim.Core.History
                     if (YourFlats(sim, x.BuildingId)) Add(sim, ChronicleKind.FirstFlats, x.SimTime);
                     break;
                 case SolarParkOpened x: Add(sim, ChronicleKind.SolarPark, x.SimTime); break;
+                case CollegeOpened x: Add(sim, ChronicleKind.College, x.SimTime); break;
+                case HospitalOpened x: Add(sim, ChronicleKind.Hospital, x.SimTime); break;
+                case ChildGraduated x: Add(sim, ChronicleKind.FamilyGraduate, x.SimTime, (long)x.Subject, x.CitizenId); break;
                 case BigBuildingDone x:
                     Add(sim, ChronicleKind.FirstBigBuilding, x.SimTime);
                     break;

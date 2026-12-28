@@ -10,7 +10,7 @@ namespace Sim.Content
         {
             const string root = "town";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate", "police", "fire", "embankment", "crimeSize", "river", "plants", "growth", "enlarge", "solarPark");
+            OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate", "cityGate", "police", "fire", "embankment", "crimeSize", "river", "plants", "growth", "enlarge", "solarPark", "college", "hospital");
             const string lp = root + ".landUse", ep = root + ".estate", hp = root + ".homes";
             JObject h = Object(Required(o, root, "homes"), hp);
             OnlyFields(h, hp, "flatBaseRent", "floorRent", "bigBuilding", "terraceBelonging", "moveOutBelonging", "puccaValue", "oneFamilyHappiness", "shopRent", "shopJobs", "shopTenantChance", "shopTrades", "roadFrontScore", "shopFitOutShare");
@@ -53,6 +53,9 @@ namespace Sim.Content
             const string gp = root + ".gate";
             JObject gj = Object(Required(o, root, "gate"), gp);
             OnlyFields(gj, gp, "population", "jobs", "surplusCloses");
+            const string cp = root + ".cityGate";
+            JObject cj = Object(Required(o, root, "cityGate"), cp);
+            OnlyFields(cj, cp, "population");
             const string wp = root + ".growth";
             JObject w0 = Object(Required(o, root, "growth"), wp);
             OnlyFields(w0, wp, "from", "span", "max", "slowFrom", "limit");
@@ -67,6 +70,8 @@ namespace Sim.Content
                 Growth = growth,
                 Enlarge = Enlarge(o, root, treasury, township, secondary, stations[0]),
                 SolarPark = SolarPark(o, root, treasury, map),
+                College = College(o, root, treasury, map),
+                Hospital = Hospital(o, root, treasury, map),
                 Secondary = secondary,
                 Stations = stations,
                 Embankment = Embankment(o, root, treasury, map),
@@ -74,6 +79,7 @@ namespace Sim.Content
                 TreatmentHealth = Bounded(q, qp, "treatmentHealth", "0", "0.1"), TreatmentLandValue = Bounded(q, qp, "treatmentLandValue", "0", "0.1"), SewageLandValue = Bounded(q, qp, "sewageLandValue", "0", "0.1"),
                 CrimeSizeAbove = BoundedInt(x, xp, "above", 0, 100000), CrimeSizePer = BoundedInt(x, xp, "perResidents", 1, 1000), CrimeSizeMax = BoundedInt(x, xp, "max", 0, 100),
                 Gate = new TownGateDef { Population = BoundedInt(gj, gp, "population", 50, 5000), Jobs = BoundedInt(gj, gp, "jobs", 1, 200), SurplusCloses = BoundedInt(gj, gp, "surplusCloses", 1, 8) },
+                CityPopulation = BoundedInt(cj, cp, "population", 50, 5000),
                 FeeRate = Bounded(l, lp, "feeRate", "0", "0.25"),
                 InPlanValue = Bounded(l, lp, "inPlanValue", "0", "0.30"),
                 LeaseYield = Bounded(e, ep, "leaseYield", "0.01", "0.05"),
@@ -244,25 +250,73 @@ namespace Sim.Content
             string p = root + ".solarPark";
             JObject s = Object(Required(o, root, "solarPark"), p);
             OnlyFields(s, p, "place", "work", "cost", "share", "buildHours", "upkeep", "powerCut", "makes", "sellShare", "environment");
-            string work = String(Required(s, p, "work"), Join(p, "work"));
-            long cost = Money(Required(s, p, "cost"), Join(p, "cost"));
-            Sim.Core.Maths.Fixed share = Bounded(s, p, "share", "0.05", "1");
-            if (treasury != null)
-            {
-                TownWorkDef found = null;
-                foreach (TownWorkDef w in treasury.Works) if (w.Id == work) found = w;
-                if (found == null) throw new ContentException(Join(p, "work"), "unknown treasury work '" + work + "'");
-                if (found.Cost != Sim.Core.Finance.Money.MulRate(cost, share)) throw new ContentException(Join(p, "share"), "cost times share must equal the work's price (" + found.Cost + ")");
-            }
-            var tiles = new System.Collections.Generic.List<int>(); // every acre of it carries a place of its kind, west to east
-            if (map != null) foreach (PlaceDef x in map.Places) if (x.Kind == "solar_plot") tiles.Add(x.Tile);
-            tiles.Sort();
+            string work = DistrictWork(s, p, treasury, out long cost, out Sim.Core.Maths.Fixed share);
             return new SolarParkDef
             {
-                Tile = map == null ? 0 : PlotTile(s, p, "solar_plot", map), Tiles = tiles.AsReadOnly(), Work = work, Cost = cost, Share = share,
+                Tile = map == null ? 0 : PlotTile(s, p, "solar_plot", map), Tiles = Acres(map, "solar_plot"), Work = work, Cost = cost, Share = share,
                 BuildHours = BoundedInt(s, p, "buildHours", 1, 24 * 30), Upkeep = Money(Required(s, p, "upkeep"), Join(p, "upkeep")),
                 PowerCut = Bounded(s, p, "powerCut", "0", "0.8"), Makes = Money(Required(s, p, "makes"), Join(p, "makes")), SellShare = Bounded(s, p, "sellShare", "0", "1"),
                 Environment = BoundedInt(s, p, "environment", 0, 100),
+            };
+        }
+
+        /// <summary>A district build's work, its whole cost and the town's share, which must be the treasury work's price.</summary>
+        private static string DistrictWork(JObject s, string p, TreasuryDef treasury, out long cost, out Sim.Core.Maths.Fixed share)
+        {
+            string work = String(Required(s, p, "work"), Join(p, "work"));
+            cost = Money(Required(s, p, "cost"), Join(p, "cost"));
+            share = Bounded(s, p, "share", "0.05", "1");
+            if (treasury == null) return work;
+            TownWorkDef found = null;
+            foreach (TownWorkDef w in treasury.Works) if (w.Id == work) found = w;
+            if (found == null) throw new ContentException(Join(p, "work"), "unknown treasury work '" + work + "'");
+            if (found.Cost != Sim.Core.Finance.Money.MulRate(cost, share)) throw new ContentException(Join(p, "share"), "cost times share must equal the work's price (" + found.Cost + ")");
+            return work;
+        }
+
+        /// <summary>Every acre of a building of more than one: each carries a place of its kind, west to east.</summary>
+        private static System.Collections.Generic.IReadOnlyList<int> Acres(MapDef map, string kind)
+        {
+            var tiles = new System.Collections.Generic.List<int>();
+            if (map != null) foreach (PlaceDef x in map.Places) if (x.Kind == kind) tiles.Add(x.Tile);
+            tiles.Sort();
+            return tiles.AsReadOnly();
+        }
+
+        private static CollegeDef College(JObject o, string root, TreasuryDef treasury, MapDef map)
+        {
+            string p = root + ".college";
+            JObject s = Object(Required(o, root, "college"), p);
+            OnlyFields(s, p, "place", "work", "cost", "share", "buildHours", "upkeep", "places", "intake", "years", "ageMin", "ageMax", "familyFee", "familyAgeMax", "outsideBoost", "trainedSkill", "subjects", "landValue", "landReach");
+            string work = DistrictWork(s, p, treasury, out long cost, out Sim.Core.Maths.Fixed share);
+            int[] subjects = Ints(s, p, "subjects", 0, 100, 3);
+            if (subjects[0] + subjects[1] + subjects[2] != 100) throw new ContentException(Join(p, "subjects"), "must add up to 100");
+            int from = BoundedInt(s, p, "ageMin", 18, 60), to = BoundedInt(s, p, "ageMax", 18, 60);
+            if (to < from) throw new ContentException(Join(p, "ageMax"), "must not be under ageMin");
+            return new CollegeDef
+            {
+                Tile = map == null ? 0 : PlotTile(s, p, "college_plot", map), Tiles = Acres(map, "college_plot"), Work = work, Cost = cost, Share = share,
+                BuildHours = BoundedInt(s, p, "buildHours", 1, 24 * 30), Upkeep = Money(Required(s, p, "upkeep"), Join(p, "upkeep")),
+                Places = BoundedInt(s, p, "places", 1, 1000), Intake = BoundedInt(s, p, "intake", 1, 1000), Years = BoundedInt(s, p, "years", 1, 8), AgeMin = from, AgeMax = to,
+                FamilyFee = Money(Required(s, p, "familyFee"), Join(p, "familyFee")), FamilyAgeMax = BoundedInt(s, p, "familyAgeMax", from, 60),
+                OutsideBoost = Bounded(s, p, "outsideBoost", "0", "2"), TrainedSkill = BoundedInt(s, p, "trainedSkill", 0, 100),
+                TeacherShare = subjects[0], EngineerShare = subjects[1], DoctorShare = subjects[2], LandValue = Bounded(s, p, "landValue", "0", "0.2"), LandReach = BoundedInt(s, p, "landReach", 100, 100000),
+            };
+        }
+
+        private static HospitalDef Hospital(JObject o, string root, TreasuryDef treasury, MapDef map)
+        {
+            string p = root + ".hospital";
+            JObject s = Object(Required(o, root, "hospital"), p);
+            OnlyFields(s, p, "place", "work", "cost", "share", "buildHours", "upkeep", "places", "minCondition", "sickCut", "lossCut", "gainBoost", "deathCut", "epidemicDays", "epidemicFactor");
+            string work = DistrictWork(s, p, treasury, out long cost, out Sim.Core.Maths.Fixed share);
+            return new HospitalDef
+            {
+                Tile = map == null ? 0 : PlotTile(s, p, "hospital_plot", map), Tiles = Acres(map, "hospital_plot"), Work = work, Cost = cost, Share = share,
+                BuildHours = BoundedInt(s, p, "buildHours", 1, 24 * 30), Upkeep = Money(Required(s, p, "upkeep"), Join(p, "upkeep")),
+                Places = BoundedInt(s, p, "places", 1, 100000), MinCondition = Bounded(s, p, "minCondition", "0", "1"),
+                SickCut = Bounded(s, p, "sickCut", "0", "0.9"), LossCut = Bounded(s, p, "lossCut", "0", "0.9"), GainBoost = Bounded(s, p, "gainBoost", "0", "2"), DeathCut = Bounded(s, p, "deathCut", "0", "0.9"),
+                EpidemicDays = BoundedInt(s, p, "epidemicDays", 1, 30), EpidemicFactor = Bounded(s, p, "epidemicFactor", "0", "1"),
             };
         }
 

@@ -256,7 +256,7 @@ namespace Sim.View.Views
                 case Account.BusinessDrawingsIncome: return "business";
                 case Account.InterestOnSavings: return "savings";
                 case Account.InterestOnTownBonds: return "scroll";
-                case Account.DayLabourEarnings: case Account.LivingCosts: case Account.HealthCosts: case Account.NameChanges: case Account.Weddings: return "person_founder";
+                case Account.DayLabourEarnings: case Account.FamilyWages: case Account.LivingCosts: case Account.HealthCosts: case Account.NameChanges: case Account.Weddings: return "person_founder";
                 case Account.SeedsAndPlanting: return "field";
                 case Account.FertiliserAndSpraying: return "compost";
                 case Account.TransportAndSelling: return "cart";
@@ -325,7 +325,7 @@ namespace Sim.View.Views
                     case DueKind.Operator:
                     {
                         Worker w = sim.State.People.Workers.Find(x => x.Id == due.Id);
-                        string name = PeopleWords.Name(ctx, w.Name);
+                        string name = TownWords.Name(ctx, w.CitizenId, w.Name);
                         var line = new SeasonLineVm { Key = due.Key, Label = s.Get("season.due.operator." + due.What, "name", name), Icon = "person_hand_m", Amount = due.Amount, WhyText = s.Get("season.due.operator.why") };
                         line.Why.Add(new WhyRowVm(s.Get("season.due.wage"), ctx.Fmt.Coins(w.Wage)));
                         Owe(line, s.Get("season.short.renewal", "name", name));
@@ -356,6 +356,9 @@ namespace Sim.View.Views
                         break;
                     case DueKind.Scholarship:
                         Owe(new SeasonLineVm { Key = due.Key, Label = s.Get("season.due.scholarship", "name", TownWords.Name(ctx, ctx.Sim.State.Citizens.Citizen(due.Id))), Icon = "school", Amount = due.Amount, WhyText = s.Get("season.due.scholarship.why") }, s.Get("season.short.scholarship"));
+                        break;
+                    case DueKind.College:
+                        Owe(new SeasonLineVm { Key = due.Key, Label = s.Get("season.due.college"), Icon = "village_college", Amount = due.Amount, WhyText = s.Get("season.due.college.why") }, s.Get("season.short.college"));
                         break;
                     case DueKind.Insurance:
                         Owe(new SeasonLineVm { Key = due.Key, Label = s.Get("season.due.insurance"), Icon = "shield", Amount = due.Amount, WhyText = s.Get("season.due.insurance.why") }, s.Get("season.short.insurance"));

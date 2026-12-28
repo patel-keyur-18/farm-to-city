@@ -582,7 +582,8 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             OnboardingDefs d = sim.Config.Game.Onboarding;
             EraState e = sim.State.Era;
-            var vm = new SheetVm { Icon = "hut", Title = Title(ctx) };
+            bool city = d.Eras[Math.Min(e.Current + 1, d.Eras.Count - 1)].CityGate;
+            var vm = new SheetVm { Icon = city ? "place_council_hall" : "hut", Title = Title(ctx) };
             if (e.Current + 1 >= d.Eras.Count || d.Eras[e.Current + 1].DeveloperOnly) // an era with no gate yet is not a goal (the Town until US-104)
             {
                 vm.Subtitle = s.Get("progress.done." + d.Eras[e.Current].Id);
@@ -609,6 +610,7 @@ namespace Sim.View.Views
             if (next.School) vm.Lines.Add(new LineVm(s.Get("progress.school"), SchoolText(ctx), "era", 7) { Icon = "school" });
             if (next.TownshipGate && Sim.Core.Town.TownshipRules.On(sim)) TownshipGoals(ctx, vm);
             if (next.TownGate && Sim.Core.Town.TownGateRules.On(sim)) TownGoals(ctx, vm);
+            if (next.CityGate && Sim.Core.Town.CityGateRules.On(sim)) CityGoals(ctx, vm);
             Rewards(ctx, vm, e.Current + 1);
             return vm;
         }
@@ -673,6 +675,33 @@ namespace Sim.View.Views
             vm.Lines.Add(Goal(Sim.Core.Town.TownGateRules.Jobs, "town.jobs", jobsText, 15, "business"));
             vm.Lines.Add(Goal(Sim.Core.Town.TownGateRules.Surplus, "progress.surplus", s.Get("progress.surplusValue", "n", ctx.Fmt.Integer(System.Math.Min(Sim.Core.Town.TownGateRules.State(sim).SurplusRun, g.SurplusCloses)), "need", ctx.Fmt.Integer(g.SurplusCloses)), 16, "coin"));
             vm.Lines.Add(new LineVm(s.Get("progress.townOrder"), null));
+        }
+
+        /// <summary>The City's four goals (spec 049 §3.6, Preview 82): what the town has, a green Done once met for good, else a button to where you act on it (<c>era</c> ids 17 to 20).</summary>
+        private static void CityGoals(ViewContext ctx, SheetVm vm)
+        {
+            Simulation sim = ctx.Sim;
+            var s = ctx.Strings;
+            Sim.Core.Definitions.TownDefs d = sim.Config.Game.Town;
+            void Goal(int bit, string key, string value, int why, string icon, SheetRequest see)
+            {
+                var line = new LineVm(s.Get(key), value, "era", why) { Icon = icon };
+                if (Sim.Core.Town.CityGateRules.IsMet(sim, bit)) line.Badge = s.Get("progress.doneTag");
+                else line.Action = new ActionVm("see" + bit, s.Get("action.see"), null, ActionKind.Secondary, true, null, null, see);
+                vm.Lines.Add(line);
+            }
+            string Built(Sim.Core.Town.DistrictBuildState b, string work)
+            {
+                return b.Status == Sim.Core.Town.DistrictBuildStatus.Building ? s.Get("progress.hutBuilding", "time", ctx.Fmt.Duration(Math.Max(0, b.ReadyAt - ctx.Now)))
+                    : b.Status == Sim.Core.Town.DistrictBuildStatus.None ? s.Get("progress.cityShare", "amount", ctx.Fmt.Coins(Sim.Core.Town.TreasuryRules.WorkCost(sim, work)))
+                    : s.Get(work == d.SolarPark.Work && !Sim.Core.Town.SolarRules.Working(sim) ? "progress.cityStopped" : "progress.schoolOpen");
+            }
+            Goal(Sim.Core.Town.CityGateRules.Population, "progress.townPeople", s.Get("progress.cityPeople", "n", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.Residents(sim)), "need", ctx.Fmt.Integer(d.CityPopulation),
+                "old", ctx.Fmt.Integer(Sim.Core.Town.CohortRules.People(sim))), 17, "population", new SheetRequest("Town", 0));
+            Goal(Sim.Core.Town.CityGateRules.College, "college.title", Built(sim.State.Township.College, d.College.Work), 18, "village_college", new SheetRequest("Tile", d.College.Tile));
+            Goal(Sim.Core.Town.CityGateRules.Hospital, "hospital.title", Built(sim.State.Township.Hospital, d.Hospital.Work), 19, "village_hospital", new SheetRequest("Tile", d.Hospital.Tile));
+            Goal(Sim.Core.Town.CityGateRules.Solar, "build.kind.solar_park", Built(sim.State.Township.Solar, d.SolarPark.Work), 20, "village_solar_e", new SheetRequest("Tile", d.SolarPark.Tile));
+            vm.Lines.Add(new LineVm(s.Get("progress.cityOrder", "need", ctx.Fmt.Integer(d.CityPopulation)), null));
         }
 
         private static LineVm BusinessLine(ViewContext ctx, EraDef next)
@@ -764,6 +793,7 @@ namespace Sim.View.Views
             if (g.Treasury?.Borrowing != null && g.Treasury.Borrowing.Era == era) One(lines, ctx, "progress.open.borrowing", "coin"); // spec 040
             if (g.Treasury?.Taxes != null && g.Treasury.Taxes.MarketEra == era) One(lines, ctx, "progress.open.marketFee", "veg_stall");
             if (g.Town != null && era > 0 && g.Onboarding.Eras[era].Id == "town") { One(lines, ctx, "progress.open.townLand", "place_council_hall"); One(lines, ctx, "progress.open.townVote", "place_council_hall"); } // spec 036: the estate, land uses, flats and the ring; the first poll and the title
+            if (g.Town != null && g.Onboarding.Eras[era].CityGate) lines.Add(new LineVm(s.Get("progress.open.cityGrows", "n", ctx.Fmt.Integer(g.Town.Growth.Limit)), null) { Icon = "population" }); // spec 049 §3.7: nothing else opens until the City's businesses are built
             if (g.Credit != null && g.Onboarding != null)
                 foreach (LenderDef l in g.Credit.Lenders)
                     if (l.EraCaps.TryGetValue(g.Onboarding.Eras[era].Id, out long cap) && era > 0)
@@ -846,9 +876,22 @@ namespace Sim.View.Views
             return vm;
         }
 
+        /// <summary>The City's goals (<c>era</c> 17 to 20): what each asks, with today's numbers, and the next step.</summary>
+        private static WhyVm CityGoalWhy(ViewContext ctx, int id)
+        {
+            Simulation sim = ctx.Sim;
+            string key = id == 17 ? "people" : id == 18 ? "college" : id == 19 ? "hospital" : "solar";
+            WhyVm vm = New(ctx, "why.city." + key + ".title", null);
+            Text(vm, ctx, "why.city." + key + ".text", "need", ctx.Fmt.Integer(Sim.Core.Town.CityGateRules.Need(sim)));
+            if (id == 17) Row(vm, ctx, "why.town.people.row", ctx.Fmt.Integer(Sim.Core.Town.TownGateRules.Residents(sim)), "old", ctx.Fmt.Integer(Sim.Core.Town.CohortRules.People(sim)));
+            if (!Sim.Core.Town.CityGateRules.IsMet(sim, Sim.Core.Town.CityGateRules.Goals[id - 17])) Text(vm, ctx, "why.city." + key + ".next");
+            return vm;
+        }
+
         /// <summary>A row of the progress sheet: 1 acres, 2 Care, 3 the hut, 4 the profitable season; the Village's 5 households, 6 a business, 7 the school.</summary>
         private static WhyVm EraWhy(ViewContext ctx, long id)
         {
+            if (id >= 17) return CityGoalWhy(ctx, (int)id);
             if (id >= 13) return TownGoalWhy(ctx, (int)id);
             if (id >= 8) // the Township's goals (spec 023 §3.4)
             {

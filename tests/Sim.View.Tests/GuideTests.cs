@@ -528,7 +528,7 @@ namespace Sim.View.Tests
 
             Set(sim.State.Era, "Current", 4);
             vm = ProgressSheet.Build(ctx);
-            Assert.That((vm.Title, vm.Subtitle, vm.Lines[0].Label), Is.EqualTo(("Your Town", "Your Township is a Town.", "Now open to you")));
+            Assert.That((vm.Title, vm.Subtitle, vm.Lines[0].Label), Is.EqualTo(("Becoming a City", "What your town needs to become a City", "People living in the town")), "US-338: CityViewTests has the rest");
         }
     }
 }

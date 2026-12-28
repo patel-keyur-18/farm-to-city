@@ -140,6 +140,17 @@ namespace Sim.Core.Events
         protected override string Describe() { return "TownGoalMet(" + Goal + ")"; }
     }
 
+    /// <summary>One of the City's gate goals is met for good (spec 049 §3.6).</summary>
+    public sealed class CityGoalMet : SimEvent
+    {
+        /// <summary>A <c>CityGateRules</c> goal bit.</summary>
+        public int Goal { get; }
+
+        public CityGoalMet(long simTime, int goal) : base(simTime) { Goal = goal; }
+
+        protected override string Describe() { return "CityGoalMet(" + Goal + ")"; }
+    }
+
     /// <summary>One of the Township's gate goals is met for good (spec 023 §3.4): <see cref="Goal"/> is a <c>TownshipGoal</c> bit.</summary>
     public sealed class GateGoalMet : SimEvent
     {
@@ -469,6 +480,45 @@ namespace Sim.Core.Events
         public SolarParkOpened(long simTime) : base(simTime) { }
 
         protected override string Describe() { return "SolarParkOpened"; }
+    }
+
+    /// <summary>The hospital opened (spec 049 §3.3).</summary>
+    public sealed class HospitalOpened : SimEvent
+    {
+        public HospitalOpened(long simTime) : base(simTime) { }
+
+        protected override string Describe() { return "HospitalOpened"; }
+    }
+
+    /// <summary>The college opened (spec 049 §3.2): no scholarship is offered from now, and those on offer (<see cref="Withdrawn"/>) are gone.</summary>
+    public sealed class CollegeOpened : SimEvent
+    {
+        public int Withdrawn { get; }
+
+        public CollegeOpened(long simTime, int withdrawn) : base(simTime) { Withdrawn = withdrawn; }
+
+        protected override string Describe() { return "CollegeOpened(withdrawn=" + Withdrawn + ")"; }
+    }
+
+    /// <summary>A child of yours finished the college (spec 049 §3.5).</summary>
+    public sealed class ChildGraduated : SimEvent
+    {
+        public long CitizenId { get; }
+        public Town.ScholarSubject Subject { get; }
+
+        public ChildGraduated(long simTime, long citizenId, Town.ScholarSubject subject) : base(simTime) { CitizenId = citizenId; Subject = subject; }
+
+        protected override string Describe() { return "ChildGraduated(" + CitizenId + ", " + Subject + ")"; }
+    }
+
+    /// <summary>A child of yours came home from the college with nothing finished: the fee couldn't be paid (spec 049 §3.5).</summary>
+    public sealed class ChildCameHome : SimEvent
+    {
+        public long CitizenId { get; }
+
+        public ChildCameHome(long simTime, long citizenId) : base(simTime) { CitizenId = citizenId; }
+
+        protected override string Describe() { return "ChildCameHome(" + CitizenId + ")"; }
     }
 
     /// <summary>A public building was enlarged (spec 047 §3.5): the building as <c>RepairRules</c> counts them, and what it serves from now.</summary>

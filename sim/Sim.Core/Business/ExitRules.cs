@@ -156,6 +156,7 @@ namespace Sim.Core.Business
             long total = 0;
             foreach (Worker w in new[] { sim.State.People?.WorkerAt(b.Id), sim.State.People?.ManagerAt(b.Id) })
             {
+                if (w != null && Town.FamilyCollegeRules.IsFamily(sim, w)) { Town.FamilyCollegeRules.GiveBack(sim, b, w); continue; } // your own child: no severance, and the days not worked go back before it is priced
                 if (w == null || w.SeasonsWorked <= 0) continue;
                 long sev = System.Math.Min(Money.MulRate(w.Wage, sim.Config.Game.People.Hand.SeveranceShare), BusinessBooks.CanSpend(sim, b));
                 if (sev <= 0 || !BusinessBooks.Draw(sim, b, sev)) continue;

@@ -281,7 +281,7 @@ namespace Sim.Core.Tests
             Assert.That(Bad("\"survivalWeight\": 0.40", "\"survivalWeight\": 0.50").FieldPath, Is.EqualTo("population.needs"));
             Assert.That(Bad("[20000, 0.40]", "[20000, 0.60]").FieldPath, Is.EqualTo("population.budget.engelCurve[2]"), "Engel: the share never rises");
             Assert.That(Bad("\"wheat\": 0.20", "\"straw\": 0.20").FieldPath, Is.EqualTo("population.basket.kgPerRealDay.straw"), "food only");
-            Assert.That(Bad("\"unlockEra\": \"hamlet\"", "\"unlockEra\": \"city\"").FieldPath, Is.EqualTo("population.house.unlockEra"));
+            Assert.That(Bad("\"unlockEra\": \"hamlet\"", "\"unlockEra\": \"empire\"").FieldPath, Is.EqualTo("population.house.unlockEra"));
             Assert.That(Bad("\"capacity\": 6", "\"capacity\": 4").FieldPath, Is.EqualTo("population.house.capacity"), "the largest family fits");
             GameDefs none = TestContent.Game((f, j) => f == "buildings.json" ? System.Text.RegularExpressions.Regex.Replace(j, ",\\s*\\{ \"id\": \"family_house\"[^}]*\\}", "") : j);
             Assert.That(none.Population, Is.Null, "the golden replays' frozen content has no family house");

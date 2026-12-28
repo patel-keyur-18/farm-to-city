@@ -113,6 +113,7 @@ namespace Sim.Core.Finance
             People.SchoolRules.Close(sim); // spec 018 §3.1: the school's upkeep for the new season, a gift to the village
             Town.SecondarySchoolRules.Close(sim); // spec 036 §3.6: the secondary pupils' year
             Town.ScholarshipRules.Close(sim); // spec 043 §3.7: after the wages (who is in post) and the school (who graduated)
+            Town.CollegeRules.Close(sim); // spec 049 §3.9: after the secondary school's finishers, the college's, then those who start
             Town.TaxRules.BillFounder(sim); // spec 022 §3.1: your house tax, the office's share, what's unpaid carried
             Town.CohortRules.PayTax(sim); // spec 023 §3.5: the old village's house tax, from its leisure and savings
             Town.TaxRules.BillShops(sim); // spec 022 §3.2: the village's shops on a reference profit

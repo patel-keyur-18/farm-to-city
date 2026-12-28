@@ -4,8 +4,9 @@ Spec 049 §3.1 (US-350, US-348, US-349): what the City asks the district to buil
   village_solar_w / _m / _e   one acre each of the solar park, side by side: four rows of panels that run on into the next acre, the fence along both sides and at the two ends;
                            the east end by the estate road has the gate, the inverter house and its transformer
   village_solar_site          one acre while it is built: posts and rails, a first row of panels, crates and a cable trench
-  city_college             two acres: a long two-storey block with a clock tower, its lawns, the library beside it
-  city_hospital            two acres: a three-storey block with the red cross, the emergency porch, an ambulance
+  village_college          two acres: a long two-storey block with a clock tower, its lawns, the library beside it
+  village_hospital         two acres: a three-storey block with the red cross, the emergency porch, an ambulance
+  village_college_site, village_hospital_site   the same two acres while the district builds: walls half up in bamboo scaffolding, bricks, sand, rods
 Each is framed to itself (no recorded frame), like the estate's pieces. The solar acres are in acres (1 = the tile); the two buildings at the village's building scale.
 """
 import math
@@ -153,6 +154,20 @@ def campus_wall(o, h, wall_hex, gate=0.13):
 def lawn(o, x, y, w, d):
     o.append(R.box("kerb", (w + 0.012, d + 0.012, 0.007), (x, y, 0.0035), F.brick_mats()[1], outline=False))
     o.append(R.box("lawn", (w, d, 0.010), (x, y, 0.005), B.mat("campusLawn", 0x5F8F34, rough=1.0, grain=0.35, scale=240.0), outline=False))
+
+
+def going_up(seed, wall_hex, gate, blocks):
+    """Two acres while they are built on: the wall round them, each block's walls half up in scaffolding, rods and a heap of earth."""
+    rnd = random.Random(seed)
+    o = []
+    V.ground(o, rnd, 1.50, 0.40, -0.06)
+    campus_wall(o, 0.050, wall_hex, gate)
+    for x, w, d, cy in blocks:
+        part = []
+        V.going_up(part, rnd, w, d, cy)
+        o += F.moved(part, x, 0, 0)
+    B.rebar_bundle(o, 0.36, -0.215, 0.008, n=9, length=0.20)
+    return o
 
 
 def city_college():
@@ -325,5 +340,7 @@ def install(render, samples, animals, ground, farm, business, village):
     scale = R.BUILDING_SCALE * R.VILLAGE_SCALE
     return {
         "village_solar_w": lambda: solar_acre("w"), "village_solar_m": lambda: solar_acre("m"), "village_solar_e": lambda: solar_acre("e"), "village_solar_site": lambda: solar_acre("site"),
-        "city_college": lambda: R.group(city_college(), scale=scale), "city_hospital": lambda: R.group(city_hospital(), scale=scale),
+        "village_college": lambda: R.group(city_college(), scale=scale), "village_hospital": lambda: R.group(city_hospital(), scale=scale),
+        "village_college_site": lambda: R.group(going_up(3485, 0xE4D3A4, 0.13, ((-0.42, 0.52, 0.18, 0.165), (0.14, 0.50, 0.18, 0.165), (0.590, 0.25, 0.28, 0.080))), scale=scale),
+        "village_hospital_site": lambda: R.group(going_up(3495, 0xDDE3DC, 0.15, ((-0.46, 0.46, 0.20, 0.160), (0.035, 0.44, 0.20, 0.160), (0.545, 0.34, 0.28, 0.100))), scale=scale),
     }

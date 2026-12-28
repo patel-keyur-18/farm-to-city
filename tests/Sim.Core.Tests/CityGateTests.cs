@@ -17,12 +17,14 @@ namespace Sim.Core.Tests
         {
             int seeds = Seeds;
             Gate.CityResult r = Gate.City(GateTests.LiveTownship(), () => new CityBot(), seeds, 1500, 150);
-            double town = r.Town.OrderBy(d => d).ElementAt(seeds / 2), city = r.City.OrderBy(d => double.IsNaN(d) ? double.MaxValue : d).ElementAt(seeds / 2);
-            TestContext.Out.WriteLine("city: Town day " + town.ToString("0") + ", 1,500 people on day " + city.ToString("0") + "; each " + GateTests.Days(r.City) + "; most residents " + string.Join(" ", r.Most)
+            double town = r.Town.OrderBy(d => d).ElementAt(seeds / 2), city = r.City.OrderBy(d => double.IsNaN(d) ? double.MaxValue : d).ElementAt(seeds / 2), unlocked = r.Unlocked.OrderBy(d => double.IsNaN(d) ? double.MaxValue : d).ElementAt(seeds / 2);
+            TestContext.Out.WriteLine("city: Town day " + town.ToString("0") + ", 1,500 people on day " + city.ToString("0") + "; each " + GateTests.Days(r.City) + "; the City unlocked on day " + unlocked.ToString("0") + ", each " + GateTests.Days(r.Unlocked) + "; most residents " + string.Join(" ", r.Most)
                 + "; farm acres with a house " + string.Join(" ", r.Farmland.Select(f => f.ToString("0.00"))) + "; broken " + r.Broken);
             Assert.That(r.Broken, Is.Zero, "the treasury never goes below zero");
             Assert.That(town, Is.InRange(230.0, 290.0), "the Town comes when it did");
             Assert.That(city, Is.InRange(370.0, 430.0), "1,500 people: about day 400");
+            Assert.That(unlocked, Is.InRange(370.0, 430.0), "the City itself (US-338, spec 049 §3.6): the three buildings stand before the people do");
+            Assert.That(r.Unlocked.Count(double.IsNaN), Is.LessThanOrEqualTo(seeds / 20), "and nearly every run becomes one");
             Assert.That(r.City.Count(double.IsNaN), Is.LessThanOrEqualTo(seeds / 20), "nearly every run gets there");
             Assert.That(r.Most.Max(), Is.LessThan(2750), "about 2,500 at the most: births go on when families stop coming");
             Assert.That(r.Farmland.Max(), Is.LessThan(0.33), "most fields stay (spec 047 §9)");

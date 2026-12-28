@@ -66,39 +66,48 @@ namespace Sim.Core.Tests
             Assert.That(RepairRules.Price(sim, RepairRules.SolarPark), Is.EqualTo(Money.MulRate(SolarRules.Share(sim), Fixed.FromRatio(1, 10))).Within(1));
         }
 
-        // AC-1: refused before the Town; a gift, a loan, a bond and the regional grant pay for it as for any work; the district builds it, so no firm bids.
-        [Test]
-        public void PaidAsAWork()
+        /// <summary>The Town with clean water too, which the hospital needs.</summary>
+        private static Simulation Ready()
         {
-            Simulation early = SolarKit.Town();
-            early.State.Era.Current--;
-            Assert.That(early.Execute(new CommissionWorks(SolarKit.Now(early), "solar_park")).Reason, Is.EqualTo(RejectReason.EraLocked));
+            Simulation sim = SolarKit.Town(false);
+            sim.State.Township.UtilitiesBuilt |= 1 << UtilityDef.Tower | 1 << UtilityDef.Grid;
+            for (int i = 0; i < TreasuryState.Departments; i++) sim.State.Treasury.Condition[i] = Fixed.One;
+            return sim;
+        }
 
-            Simulation gift = SolarKit.Town();
+        // AC-1: refused before the Town; a gift, a loan, a bond and the regional grant pay for each of the City's three as for any work; the district builds it, so no firm bids.
+        [Test]
+        public void PaidAsAWork([Values("solar_park", "college", "hospital")] string work)
+        {
+            Simulation early = Ready();
+            early.State.Era.Current--;
+            Assert.That(early.Execute(new CommissionWorks(SolarKit.Now(early), work)).Reason, Is.EqualTo(RejectReason.EraLocked));
+
+            Simulation gift = Ready();
             ElectionRules.State(gift).GrantLeft = 0;
-            long mine = gift.State.Ledger.Cash, town = gift.State.Treasury.Cash, share = SolarRules.Share(gift);
-            Ok(gift, new CommissionWorks(SolarKit.Now(gift), "solar_park", 100_000 * Coin));
+            long mine = gift.State.Ledger.Cash, town = gift.State.Treasury.Cash, share = TreasuryRules.WorkCost(gift, work);
+            Ok(gift, new CommissionWorks(SolarKit.Now(gift), work, 100_000 * Coin));
             Assert.That((mine - gift.State.Ledger.Cash, town - gift.State.Treasury.Cash), Is.EqualTo((100_000 * Coin, share - 100_000 * Coin)));
 
             foreach (bool bond in new[] { false, true })
             {
-                Simulation debt = SolarKit.Town();
+                Simulation debt = Ready();
                 ElectionRules.State(debt).GrantLeft = 0;
                 BorrowingTests.Books(debt, 1_000_000);
                 long before = debt.State.Treasury.Cash, borrow = 50_000 * Coin;
                 Assert.That(TownDebtRules.Check(debt, share, bond, borrow, 16), Is.EqualTo(RejectReason.None));
-                Ok(debt, new CommissionWorks(SolarKit.Now(debt), "solar_park", 0, borrow, bond, 16));
-                Assert.That(debt.State.Treasury.Debts.Single().WorkId, Is.EqualTo("solar_park"));
+                Ok(debt, new CommissionWorks(SolarKit.Now(debt), work, 0, borrow, bond, 16));
+                Assert.That(debt.State.Treasury.Debts.Single().WorkId, Is.EqualTo(work));
                 Assert.That(before - debt.State.Treasury.Cash, Is.EqualTo(share - borrow));
             }
 
-            Simulation grant = SolarKit.Town();
+            Simulation grant = Ready();
             ElectionRules.State(grant).GrantLeft = 30_000 * Coin;
             long paid = ElectionRules.GrantFor(grant, share), cash = grant.State.Treasury.Cash;
             Assert.That(paid, Is.GreaterThan(0));
-            Ok(grant, new CommissionWorks(SolarKit.Now(grant), "solar_park"));
+            Ok(grant, new CommissionWorks(SolarKit.Now(grant), work));
             Assert.That(cash - grant.State.Treasury.Cash, Is.EqualTo(share - paid));
-            Assert.That(TenderRules.KindOf(grant, "solar_park"), Is.Null);
+            Assert.That(TenderRules.KindOf(grant, work), Is.Null);
         }
 
         // Spec 046 §3.4: a park short of its big repair gives less, in all three things it gives, until it is repaired.

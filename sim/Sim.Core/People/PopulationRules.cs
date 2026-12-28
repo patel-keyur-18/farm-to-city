@@ -27,7 +27,7 @@ namespace Sim.Core.People
             Fixed chance = DeathChanceWithout(sim, c);
             if (chance == Fixed.Zero) return chance;
             Fixed e = Town.ClinicRules.Effect(sim, sim.State.Citizens.Household(c.HouseholdId));
-            return e == Fixed.Zero ? chance : chance * (Fixed.One - Town.ClinicRules.Def(sim).DeathCut * e); // spec 023 §3.2: the clinic's cut
+            return e == Fixed.Zero ? chance : chance * (Fixed.One - Town.ClinicRules.DeathCut(sim) * e); // spec 023 §3.2: the clinic's cut
         }
 
         /// <summary>The same chance without the clinic's cut: what the roll would have been, to count the elders who stayed well (spec 023 §3.2).</summary>
@@ -144,7 +144,7 @@ namespace Sim.Core.People
                 {
                     Citizen c = s.Citizen(id);
                     int age = CitizenRules.Age(sim, c);
-                    if (c.Spouse != 0 || c.Job == CitizenJob.Hand || Town.ScholarshipRules.HeldFromMarriage(sim, c) || age < p.MarriageAgeMin || age > p.MarriageAgeMax) continue;
+                    if (c.Spouse != 0 || c.Job == CitizenJob.Hand || Town.ScholarshipRules.HeldFromMarriage(sim, c) || Town.CollegeRules.Studying(c) || age < p.MarriageAgeMin || age > p.MarriageAgeMax) continue;
                     if (!x.Members.Contains(c.Father) && !x.Members.Contains(c.Mother)) continue;
                     if (!Rng.Chance(Roll(sim, RngStream.Births, c.Id, MarriageRoll, season), p.MarriageChance)) continue;
                     int village = (int)Rng.Below(Roll(sim, RngStream.Births, c.Id, VillageKey, season), (ulong)p.Villages.Count);

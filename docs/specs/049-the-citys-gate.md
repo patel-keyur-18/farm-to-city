@@ -78,7 +78,7 @@ The three shares are 10,80,000 at year-0 prices: about **29 lakh on day 400**. T
 | The scholarships | **The college takes over (C1).** From its opening no new scholarship is offered; an offer still waiting is withdrawn with a line that says why. A student you already pay for finishes as promised, comes back bonded, and gets the post as today. No new nurses: the hospital more than covers them. A graduate is nobody's: they may leave you like any worker | |
 | The household | A student or graduate at home meets its *Education* need in full | |
 | Land value | +0.06 within 3,000 m, beside the secondary school's | 0.06 |
-| Shown | The college's page: students by subject, finishing this season, places left, graduates in the town and where they work; each with a *Why?*. A Codex card *A college of its own* | |
+| Shown | The college's page (Preview 80): students by subject, finishing at the next close, places, who can start, graduates in the town and where they work, who asks you for a job; each with a *Why?*. A Codex card *A college of its own* | |
 
 *Does it pay a family?* Four seasons without pay, then 30 points more than *Secondary* would earn, for up to 38 seasons: paid back after about 16. It is worth it, and slow.
 
@@ -87,7 +87,7 @@ The three shares are 10,80,000 at year-0 prices: about **29 lakh on day 400**. T
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | Beside the clinic | The clinic stays open with its doctor. Their places add up: the clinic 400 (800 enlarged) and the hospital **1,700**: 2,500 in all, about the largest City (births can take it a little past; the care then thins slowly, never a cliff) | 1,700 |
-| Needs | Clean water that reaches it and the grid; without them it does not open | |
+| Needs | Clean water that reaches it and the grid; without them it can't be ordered | |
 | Better care | With the hospital open, each of the clinic's four effects (spec 023 §3.2) is stronger for everyone covered: | |
 
 | Effect | Clinic alone | With the hospital |
@@ -128,8 +128,8 @@ The three shares are 10,80,000 at year-0 prices: about **29 lakh on day 400**. T
 | Meanwhile | They live at home, give no hours to your fields, earn nothing outside, and no match is offered | |
 | After | A graduate, with *Graduate* on their card: 50% more outside, or a post in your business | |
 | A post in your business (C3) | Teacher: the tuition centre's tutor; engineer: the construction firm's foreman; doctor: the private clinic's doctor. You choose it on their card or from the business; whoever holds the post is let go by the usual rules. They do what any graduate of the trade does (§3.2) | |
-| Pay (C3) | **The usual wage for the post**, from the business's cash at each close, like any worker's; it comes into your own wallet as *Family wages*. So the business's books, profit and worth stay true. Short of cash, the business owes it by the usual overdraft and unpaid-wage rules; an unpaid child stays at work | teacher 20,000 and the district's 10,000, engineer 50,400, doctor 48,000 |
-| Family | They never ask for a raise, get no offers from elsewhere and never give notice. They stop at 60 as everyone does, when you give them other work, when the business closes, or when a daughter marries away: her match card says what post she would leave (*Not yet* keeps her) | |
+| Pay (C3) | **The usual wage for the post**, from the business's cash at each close, like any worker's; it comes into your own wallet as *Family wages*. So the business's books, profit and worth stay true. Its cash, then its overdraft; if neither covers it, it owes them nothing and they stay, unpaid for that season. A season is paid ahead, so when they leave the post early the days not worked go back to the business, and your wallet must hold them (ADR 0359, 0360) | teacher 20,000 and the district's 10,000, engineer 50,400, doctor 48,000 |
+| Family | They never ask for a raise, get no offers from elsewhere and never give notice; no sick note, advance or severance either (ADR 0359). They stop at 60 as everyone does, when you give them other work, when the business closes, or when a daughter marries away: her match card says what post she would leave (*Not yet* keeps her) | |
 | Who | Your children and grandchildren; not a wife or a son's wife | |
 
 ### 3.6 The City gate (US-338)
@@ -151,7 +151,7 @@ At `EraUnlocked(city)`: the celebration lists what opens, read from content (`un
 
 ### 3.8 A rival chair
 
-The three join the end of his published plan: the solar park, the hospital, the college; one a game year from the treasury's cash, or at once if you pay the share yourself (spec 041 §3.6). So a lost election never blocks the City.
+The three join the end of his published plan: the solar park, the hospital, the college; one a game year from the treasury's cash, or at once if you pay the share yourself (spec 041 §3.6). While the town has no clean water or no grid, the water tower and the grid connection stand in his plan just before them, by the same rule (ADR 0358). So a lost election never blocks the City.
 
 ### 3.9 Processing order
 
@@ -178,10 +178,10 @@ Examples, year-0 prices, a season of 4 days: a kirana 200, a restaurant 800, a h
 
 | Definition | Field | Type | Default | Bounds |
 | --- | --- | --- | --- | --- |
-| `town.json` `college` | `places`, `intake`, `years`, `ageMin`, `ageMax`, `outsideBoost`, `subjects`, `childFee`, `landValue` | int, int, int, int, int, rate, 3 shares, long, rate | §3.2, §3.5 | places 1 to 1,000; intake 1 to 1,000; years 1 to 8; shares sum to 100 |
-| `town.json` `hospital` | `places`, `sickCut`, `lossCut`, `gainBoost`, `deathCut`, `epidemicDays`, `epidemicFactor` | int, rates | §3.3 | cuts 0 to 0.9 |
+| `town.json` `college` | `places`, `intake`, `years`, `ageMin`, `ageMax`, `familyFee`, `familyAgeMax`, `outsideBoost`, `trainedSkill`, `subjects`, `landValue`, `landReach` | int, int, int, int, int, long, int, rate, int, 3 shares, rate, metres | §3.2, §3.5 | places 1 to 1,000; intake 1 to 1,000; years 1 to 8; shares sum to 100 |
+| `town.json` `hospital` | `places`, `minCondition`, `sickCut`, `lossCut`, `gainBoost`, `deathCut`, `epidemicDays`, `epidemicFactor` | int, rates | §3.3 | cuts 0 to 0.9 |
 | `town.json` `solarPark` | `powerCut`, `makes`, `sellShare`, `environment` | rate, long, rate, int | §3.4 | cut 0 to 0.8; share 0 to 1 |
-| `town.json` `cityGate` | `population` | int | 1,500 | 100 to 10,000 |
+| `town.json` `cityGate` | `population` | int | 1,500 | 50 to 5,000 |
 | `businesses.json` | `eveningLight` | long, coins an hour | §3.10 | 0 to 1,000 |
 | `treasury.json` `works`, `lines` | `college`, `hospital`, `solar_park` and their upkeep | | §3.1 | |
 | `map.json` | seven acres' terrain and three places | | §3.1 | |
@@ -229,16 +229,16 @@ Becoming a City
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | Each building: share, gift, loan, bond, lots, grant and tender as for the police station; opens after 96 h; upkeep, condition and big repair; refused before the Town | The park: `SolarParkTests.Build`, `SolarParkTests.PaidAsAWork`, `SolarParkTests.Worn`; the college and the hospital: `CityWorksTests.EachBuilding` |
-| AC-2 | Intake by marks within the places, only who may, and never a family that couldn't live without the pay; 4 seasons; a graduate's pay, skill and trade | `CollegeTests.Intake`, `CollegeTests.Finish` |
+| AC-1 | Each building: share, gift, loan, bond, lots, grant and tender as for the police station; opens after 96 h; upkeep, condition and big repair; refused before the Town | The park: `SolarParkTests.Build`, `SolarParkTests.PaidAsAWork`, `SolarParkTests.Worn`; the college: `CollegeTests.Build`; the hospital: `HospitalTests.Build` |
+| AC-2 | Intake by marks within the places, only who may, and never a family that couldn't live without the pay; 4 seasons; a graduate's pay, skill and trade | `CollegeTests.Intake`, `CollegeTests.SavingsDrawnOnce`, `CollegeTests.Finish`, `CollegeTests.Subjects_TwoInFive_TwoInFive_OneInFive`, `CollegeTests.Unfunded_And_Worn`; the screens in `CollegeViewTests` |
 | AC-3 | A graduate hired as teacher, engineer or doctor does what a scholarship's does | `CollegeTests.Trades` |
 | AC-4 | Once the college opens no scholarship is offered and a waiting offer is gone; a paid student finishes, returns bonded and takes the post | `CollegeTests.Scholarships` |
 | AC-5 | The hospital's and the clinic's places add up; the five effects as §3.3; alone when the clinic has no doctor | `HospitalTests.Cover`, `HospitalTests.Epidemic` |
-| AC-6 | The private clinic's plan names the hospital, and its visits fall by the overflow only | `HospitalTests.PrivateClinic` |
+| AC-6 | The private clinic's plan names the hospital, and its visits fall by the overflow only | `HospitalTests.PrivateClinic`, `HospitalViewTests.ThePrivateClinicsPlan` |
 | AC-7 | Electricity costs 30% less in the mills, the plant and the pumps, and diesel, coal and fuel not a coin less; the spare is sold by the formula, nothing once all is used; nothing while the park is closed | `SolarParkTests.Cut`, `SolarParkTests.Spare`, `SolarViewTests` |
 | AC-12 | A business open after 20:00 with power pays by the hour, once, to the town, and nothing when shut, unpowered or paying by the kilo; 30% less with the park, homes too; the hours row says it before you choose | `EveningLightTests`, `SolarViewTests.TheHoursRow_SaysItsLight` |
-| AC-8 | Your child: the fee, the seat, no hours meanwhile, home unpaid; the post, the wage from the business into your wallet to the coin, net worth unchanged by it; a daughter's match names the post | `FamilyCollegeTests` |
-| AC-9 | The gate's four goals latch, in any order; the unlock once; never blocked by a lost election | `CityGateGoalTests`, `RivalPlanTests.City` |
+| AC-8 | Your child: the fee, the seat, no hours meanwhile, home unpaid; the post, the wage from the business into your wallet to the coin, net worth unchanged by it; a daughter's match names the post | `FamilyCollegeTests`, `FamilyCollegeViewTests` |
+| AC-9 | The gate's four goals latch, in any order; the unlock once; never blocked by a lost election | `CityGateGoalTests`, `RivalTests.City`, `CityViewTests`; the day in `CityGateTests.CityGrowth` |
 | AC-10 | Older saves take the new plots' ground; round trips | `SolarParkTests.SavedAndCloned`, `MigrationTests` (`schema43` fixtures), `MigrationTests.City44` |
 | AC-11 | Every number has a *Why?*; books add up; every page fits at 80, 100 and 125% | `WhyTests`, `BooksAddUpTests`, `SheetLayoutCheck` |
 

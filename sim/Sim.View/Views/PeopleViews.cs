@@ -1134,7 +1134,7 @@ namespace Sim.View.Views
         {
             if (place == 0) return HandName(ctx, id);
             Worker w = ctx.Sim.State.People.StaffAt(place);
-            return w == null || w.Id != id ? ctx.Strings.Get("away.formerWorker") : PeopleWords.Name(ctx, w.Name);
+            return w == null || w.Id != id ? ctx.Strings.Get("away.formerWorker") : TownWords.Name(ctx, w.CitizenId, w.Name);
         }
 
         private static string HandName(ViewContext ctx, long handId)

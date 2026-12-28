@@ -14,26 +14,10 @@ namespace Sim.Core.Tests
     {
         private static string Town43Fixture { get { return Path.Combine(Dir, "schema43-town.ftc"); } }
 
-        /// <summary>US-345 and US-346 (spec 047 §3.3, §3.5) and US-350 (spec 049 §3.4): a Town with one big building let and another going up, its families away, the hall enlarged once and the clinic being enlarged. Written while schema 43 is current (<c>FTC_UPDATE_SAVES=1</c>).</summary>
-        private static void WriteTown43Fixture()
-        {
-            Simulation sim = BigBuildingTests.TwoOfThem();
-            CivicRules.Post(sim, CivicDef.Hall).Built = true; // US-346: the hall enlarged once, the clinic's step under way at the district
-            EnlargeRules.State(sim, RepairRules.Hall).Step = 1;
-            ClinicRules.State(sim).Status = ClinicStatus.Open;
-            EnlargeRules.State(sim, RepairRules.Clinic).ReadyAt = sim.State.Clock.SimTime + 50 * Hour;
-            sim.State.Township.Solar.Status = DistrictBuildStatus.Open; // US-350: the solar park, some of its power used, its repair on the clock
-            sim.State.Township.PowerUsed = 12_345_00;
-            sim.State.Township.Repairs[RepairRules.SolarPark].Due = 90;
-            sim.DrainEvents();
-            File.WriteAllBytes(Town43Fixture, SaveCodec.Write(sim.State, sim.Config, Wall0, 0, 0));
-        }
-
         // Spec 047 AC-10: the building, its 16 flats and the one going up load as they were, and the work finishes.
         [Test]
         public void BigBuilding43()
         {
-            if (Update) WriteCurrentFixtures();
             SimConfig config = PoliceTests.Start().Config;
             LoadResult r = SaveCodec.Read(File.ReadAllBytes(Town43Fixture), config, MinSchema);
             Assert.That(r.Error, Is.EqualTo(SaveError.None), r.Detail);

@@ -2,6 +2,46 @@ using Sim.Core.Town;
 
 namespace Sim.Core.Commands
 {
+    /// <summary>Sends a grown child or grandchild of yours to the college (spec 049 §3.5): the first season's fee is paid now.</summary>
+    public sealed class SendToCollege : TimedCommand
+    {
+        public long CitizenId { get; }
+        public ScholarSubject Subject { get; }
+
+        public SendToCollege(long at, long citizenId, ScholarSubject subject) : base(at)
+        {
+            CitizenId = citizenId;
+            Subject = subject;
+        }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return SponsorStudent.Result(FamilyCollegeRules.Send(sim, CitizenId, Subject)); }
+    }
+
+    /// <summary>Brings a child of yours home from the college with nothing finished (spec 049 §3.5).</summary>
+    public sealed class LeaveCollege : TimedCommand
+    {
+        public long CitizenId { get; }
+
+        public LeaveCollege(long at, long citizenId) : base(at) { CitizenId = citizenId; }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return SponsorStudent.Result(FamilyCollegeRules.Leave(sim, CitizenId)); }
+    }
+
+    /// <summary>Gives a graduate child of yours the post of their trade in a business of yours (spec 049 §3.5).</summary>
+    public sealed class GiveFamilyPost : TimedCommand
+    {
+        public long CitizenId { get; }
+        public long BusinessId { get; }
+
+        public GiveFamilyPost(long at, long citizenId, long businessId) : base(at)
+        {
+            CitizenId = citizenId;
+            BusinessId = businessId;
+        }
+
+        protected override CommandResult ApplyAt(Simulation sim) { return SponsorStudent.Result(FamilyCollegeRules.Give(sim, CitizenId, BusinessId)); }
+    }
+
     /// <summary>Takes up a graduate on the scholarship card (spec 043 §3.7): the first season is paid now.</summary>
     public sealed class SponsorStudent : TimedCommand
     {

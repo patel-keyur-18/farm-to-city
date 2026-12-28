@@ -48,7 +48,7 @@ namespace Sim.View.Views
         {
             var s = ctx.Strings;
             IStaff w = WorkRules.Find(ctx.Sim, hd.Place, hd.WorkerId);
-            string who = w is Hand h ? PeopleWords.Name(ctx, h.Name) : w is Worker k ? PeopleWords.Name(ctx, k.Name) : s.Get("away.formerWorker");
+            string who = w is Hand h ? PeopleWords.Name(ctx, h.Name) : w is Worker k ? TownWords.Name(ctx, k.CitizenId, k.Name) : s.Get("away.formerWorker");
             string place = hd.Place == 0 ? s.Get("workplace.theFarm") : s.Get("workplace.theBusiness", "business", BusinessWords.InSentence(ctx, BusinessRules.TypeOf(ctx.Sim, ctx.Sim.State.Businesses.Find(hd.Place))));
             return s.Get("away.hr." + hd.Kind, "name", who, "place", place);
         }

@@ -212,12 +212,15 @@ namespace Sim.View.Views
             if (StationSheet.OfPlot(kind) >= 0) StationSheet.Fill(ctx, vm, StationSheet.OfPlot(kind)); // spec 043 §3.1, US-314
             if (kind == "embankment_plot") EmbankmentSheet.Fill(ctx, vm); // spec 043 §3.3, US-318
             if (kind == "solar_plot") SolarSheet.Fill(ctx, vm); // spec 049 §3.4, US-350
+            if (kind == "college_plot") CollegeSheet.Fill(ctx, vm); // spec 049 §3.2, US-348
+            if (kind == "hospital_plot") HospitalSheet.Fill(ctx, vm); // spec 049 §3.3, US-349
             if (kind == "council_hall") { Mayor.HallRow(ctx, vm); RoadSheet.Fill(ctx, vm); RoadWayViews.HallSection(ctx, vm); HighwaySheet.HallSection(ctx, vm); RivalSheet.HallSection(ctx, vm); } // spec 023 §3.3, spec 039
             if (kind == "clinic_plot") ClinicSheet.Fill(ctx, vm); // spec 023 §3.1, US-148
             if (kind == "quarters_plot") ClinicSheet.FillQuarters(ctx, vm);
             if (Sim.Core.Town.UtilityRules.OfPlot(sim, kind) >= 0) UtilitySheet.Fill(ctx, vm, Sim.Core.Town.UtilityRules.OfPlot(sim, kind)); // spec 025 §3.1, US-144
             if (CivicSheet.OfPlot(kind) >= 0) CivicSheet.Fill(ctx, vm, CivicSheet.OfPlot(kind)); // spec 023 §3.7, US-148 part 2
             RepairViews.Add(ctx, vm, kind); // spec 046 §7: the building's condition and its big repair
+            if (kind == "college_plot") CollegeSheet.AddRoll(ctx, vm, tile.Id); // who is studying, below its condition and repair
             EnlargeSheet.Add(ctx, vm, kind); // spec 047 §3.5: how full it is, first
             if (sim.Config.Game.Shops != null && tile.Id == sim.Config.Game.Shops.SquareTile) { SquareView.AddPitches(ctx, vm); FestivalSheet.Section(ctx, vm, Sim.Core.Definitions.FestivalDef.Square); } // the square's pitches (spec 017 §3.4) and its festival (spec 026 §3.1)
             return vm;

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Game.Presentation.Art;
 using Sim.View.Views;
 using UnityEngine;
@@ -12,7 +13,7 @@ namespace Game.Presentation.Map
     {
         private int _clinicStage = -1, _quartersStage = -1, _secondaryStage = -1;
         private readonly int[] _stationStage = { -1, -1 };
-        private int _embankmentStage = -1, _solarStage = -1;
+        private int _embankmentStage = -1, _solarStage = -1, _collegeStage = -1, _hospitalStage = -1;
         private readonly System.Collections.Generic.List<SpriteRenderer> _bankPieces = new System.Collections.Generic.List<SpriteRenderer>(), _water = new System.Collections.Generic.List<SpriteRenderer>();
         private readonly int[] _civicStage = { -1, -1, -1 };
         private static readonly string[] CivicBuilt = { "village_watchman_e", "village_hall_e", "village_playground_e" };
@@ -97,6 +98,8 @@ namespace Game.Presentation.Map
                     else _places[t] = NewRenderer("solar" + t, at, TileCentre(t), Order(t, _width, 45, 0f));
                 }
             }
+            TwoAcres("college", map.CollegeTiles, map.CollegeStage, ref _collegeStage); // spec 049 §3.2, §3.3
+            TwoAcres("hospital", map.HospitalTiles, map.HospitalStage, ref _hospitalStage);
             foreach (SpriteRenderer r in _bankPieces) r.color = _tint;
             if (map.Flooded.Count != _water.Count) // flood water over the low ground (the river's own picture, see-through)
             {
@@ -125,6 +128,17 @@ namespace Game.Presentation.Map
                     else _places[map.UtilityTile[u]] = NewRenderer(name, SpriteBank.Rendered(name), TileCentre(map.UtilityTile[u]), Order(map.UtilityTile[u], _width, 45, 0f)); // the plants' plots show from the Town
                 }
             RefreshEnlarged(map);
+        }
+
+        /// <summary>A district building over two acres, one picture: its plot's sign, the works, the building.</summary>
+        private void TwoAcres(string id, IReadOnlyList<int> tiles, int stage, ref int shown)
+        {
+            if (tiles == null || stage == shown) return;
+            shown = stage;
+            Sprite sprite = SpriteBank.Rendered(stage == 0 ? "place_" + id + "_plot" : stage == 1 ? "village_" + id + "_site" : "village_" + id);
+            int front = tiles[tiles.Count - 1];
+            if (_places.TryGetValue(front, out SpriteRenderer at)) at.sprite = sprite;
+            else _places[front] = NewRenderer(id, sprite, (TileCentre(tiles[0]) + TileCentre(front)) / 2f, Order(front, _width, 45, 0f));
         }
     }
 }

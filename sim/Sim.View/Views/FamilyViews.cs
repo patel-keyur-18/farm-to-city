@@ -118,6 +118,8 @@ namespace Sim.View.Views
         {
             if (HouseholdRules.IsChild(ctx.Sim, c)) return CitizenSheet.SchoolingKey(ctx.Sim, c) == "pupil" ? "citizen.school" : null;
             if (!c.Ageless && HouseholdRules.IsElder(ctx.Sim, c)) return null;
+            if (Sim.Core.Town.CollegeRules.Studying(c)) return FamilyCollegeSheet.CollegeWhy;
+            if (FamilyCollegeSheet.PostNow(ctx, c) != null) return FamilyCollegeSheet.PostWhy;
             return c.FamilyWork == FamilyWork.Outside ? "familyOutside" : c.FamilyWork == FamilyWork.Fields ? "familyFields" : null;
         }
 
@@ -152,6 +154,8 @@ namespace Sim.View.Views
         {
             var d = FamilyRules.Defs(ctx.Sim);
             if (!c.Ageless && HouseholdRules.IsElder(ctx.Sim, c)) return ctx.Strings.Get("town.job.retired");
+            if (Sim.Core.Town.CollegeRules.Studying(c)) return ctx.Strings.Get("town.job.college", "subject", CollegeSheet.Trade(ctx, c.Subject).ToLowerInvariant());
+            if (FamilyCollegeSheet.PostNow(ctx, c) is string post) return post;
             if (c.FamilyWork == FamilyWork.Outside) return ctx.Strings.Get("family.work.outside", "pay", ctx.Fmt.Amount(FamilyCard.OutsidePay(ctx, c)));
             if (c.FamilyWork != FamilyWork.Fields) return ctx.Strings.Get("family.work.home");
             var hours = c.Ageless ? (FamilyRules.Nursing(ctx.Sim, c) ? d.NursingHours : d.WifeHours) : d.GrownHours;

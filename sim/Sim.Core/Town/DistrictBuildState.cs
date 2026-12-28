@@ -25,6 +25,26 @@ namespace Sim.Core.Town
 
         internal bool IsDefault { get { return Status == DistrictBuildStatus.None && StartedAt == 0 && ReadyAt == 0 && JobId == 0 && Share == 0 && !Gifted; } }
 
+        /// <summary>The town's share is paid: the district starts, and is done after <paramref name="hours"/>.</summary>
+        internal void Begin(Simulation sim, string job, int hours, long share)
+        {
+            Status = DistrictBuildStatus.Building;
+            StartedAt = sim.State.Clock.SimTime;
+            ReadyAt = StartedAt + hours * 3600L;
+            Share = share;
+            JobId = sim.ScheduleJob(job, 0, ReadyAt).Id;
+        }
+
+        /// <summary>Its job came due: the building opens. False when there was nothing to finish.</summary>
+        internal static bool Finish(Simulation sim, DistrictBuildState s, Scheduling.Job job)
+        {
+            sim.CompleteJob(job);
+            if (s == null || s.Status != DistrictBuildStatus.Building) return false;
+            s.Status = DistrictBuildStatus.Open;
+            s.JobId = 0;
+            return true;
+        }
+
         internal DistrictBuildState Clone() { return (DistrictBuildState)MemberwiseClone(); }
 
         internal void WriteTo(IStateWriter h)

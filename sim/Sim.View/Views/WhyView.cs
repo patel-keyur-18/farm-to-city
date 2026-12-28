@@ -83,7 +83,7 @@ namespace Sim.View.Views
             { "dayLabour", DayLabour }, { "medicine", Medicine },
             // People (spec 006).
             { "hire", Hire }, { "hand.skill", HandSkill }, { "hand.hours", HandHours }, { "hand.wage", HandWage },
-            { "hand.lapse", HandLapse }, { "hand.prepaid", HandPrepaid }, { "hut", Hut }, { "home", Home }, { "familyChild", FamilyChild }, { "familyFields", FamilyFields }, { "familyOutside", FamilyOutside }, { "applicant", Applicant },
+            { "hand.lapse", HandLapse }, { "hand.prepaid", HandPrepaid }, { "hut", Hut }, { "home", Home }, { "familyChild", FamilyChild }, { "familyFields", FamilyFields }, { "familyOutside", FamilyOutside }, { "familyCollege", FamilyCollege }, { "familySubject", FamilySubject }, { "familyPost", FamilyPost }, { "applicant", Applicant },
             { "orderMin", OrderMin }, { "order", Order }, { "post", Post }, { "free", FreeLabourers },
             // The hiring board (spec 015).
             { "jobUsual", JobUsual }, { "jobWage", JobWage }, { "jobReference", JobReference },
@@ -126,7 +126,7 @@ namespace Sim.View.Views
             { GrowthSheet.MarketingWhy, GrowthMarketing }, { GrowthSheet.MarketValueWhy, GrowthMarketValue }, { GrowthSheet.KhataWhy, GrowthKhata }, { GrowthSheet.LimitWhy, GrowthLimit }, { GrowthSheet.LossWhy, GrowthLoss }, { GrowthSheet.ValueWhy, GrowthValue }, { GrowthSheet.OwedWhy, GrowthOwed }, { GrowthSheet.HouseholdWhy, GrowthHousehold }, // spec 028 §3.10
             { "shopMilk", ShopMilk }, { "planRent", (c, i) => PlanLine(c, i, "rent") }, { "planHaulage", (c, i) => PlanLine(c, i, "haulage") }, { "shopStars", ShopStars }, { "shopQuality", ShopQuality },
             // The school (spec 018).
-            { "road", RoadWhy }, { HighwaySheet.Why, HighwayWhy }, { StationSheet.Why, StationWhy }, { RiverSheet.Why, RiverWhy }, { YourBondSheet.Why, YourBondWhy }, { "clinic", ClinicWhy }, { "civic", CivicWhy }, { SecondarySheet.Why, SecondaryWhy }, { "utility", UtilityWhy }, { UpgradeSheet.Why, UpgradeHouseWhy }, { BigBuildingSheet.Why, BigBuildingSheet.WhyPrice }, { EnlargeSheet.Why, EnlargeWhy }, { SolarSheet.Why, SolarWhy }, { "light", LightWhy }, { "utilityTown", UtilityTownWhy }, { "lane", LaneWhy }, { RoadWayViews.Why, RoadWayWhy }, { "build", BuildWhy }, { "cohort", CohortWhyView },
+            { "road", RoadWhy }, { HighwaySheet.Why, HighwayWhy }, { StationSheet.Why, StationWhy }, { RiverSheet.Why, RiverWhy }, { YourBondSheet.Why, YourBondWhy }, { "clinic", ClinicWhy }, { "civic", CivicWhy }, { SecondarySheet.Why, SecondaryWhy }, { "utility", UtilityWhy }, { UpgradeSheet.Why, UpgradeHouseWhy }, { BigBuildingSheet.Why, BigBuildingSheet.WhyPrice }, { EnlargeSheet.Why, EnlargeWhy }, { SolarSheet.Why, SolarWhy }, { CollegeSheet.Why, CollegeWhy }, { HospitalSheet.Why, HospitalWhy }, { "light", LightWhy }, { "utilityTown", UtilityTownWhy }, { "lane", LaneWhy }, { RoadWayViews.Why, RoadWayWhy }, { "build", BuildWhy }, { "cohort", CohortWhyView },
             { "schoolCost", SchoolCost }, { "schoolUpkeep", SchoolUpkeep }, { "schoolPupils", SchoolPupils },
             { "adultClass", AdultClass }, { "literacy", Literacy }, { "citizen.school", CitizenSchool }, { "citizen.tuition", CitizenTuition }, { "codex", Codex }, { ChronicleSheet.Why, ChronicleLine }, { AlmanacSheet.Why, AlmanacWhy },
             // The town treasury (spec 021).

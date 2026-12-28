@@ -107,7 +107,9 @@ namespace Sim.Core.Tests
             Assert.That(eras[sim.State.Era.Current].Id, Is.EqualTo("township"));
             Assert.That(sim.State.Treasury.Opened, Is.True);
             Assert.That(sim.Execute(new DebugNextEra()).Accepted, Is.True);
-            Assert.That(eras[sim.State.Era.Current].Id, Is.EqualTo("town"), "reached only this way until the Town's gate is built (ADR 0232)");
+            Assert.That(eras[sim.State.Era.Current].Id, Is.EqualTo("town"));
+            Assert.That(sim.Execute(new DebugNextEra()).Accepted, Is.True);
+            Assert.That(eras[sim.State.Era.Current].Id, Is.EqualTo("city"));
             Assert.That(sim.Execute(new DebugNextEra()).Reason, Is.EqualTo(RejectReason.InvalidStep), "the last era");
 
             Saves.LoadResult r = Saves.SaveCodec.Read(Saves.SaveCodec.Write(sim.State, sim.Config, Wall0), sim.Config);

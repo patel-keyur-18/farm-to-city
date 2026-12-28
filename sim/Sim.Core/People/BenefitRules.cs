@@ -176,7 +176,7 @@ namespace Sim.Core.People
             int flags = FlagsOfEmployer(sim, employer);
             bool now = (flags & (int)benefit) != 0;
             if (on == now) return CommandResult.Ok;
-            if (on && benefit == Benefit.Health && !Town.ClinicRules.InPost(sim)) return CommandResult.Reject(RejectReason.NoClinic);
+            if (on && benefit == Benefit.Health && !Town.ClinicRules.Cares(sim)) return CommandResult.Reject(RejectReason.NoClinic);
             if (on && benefit != Benefit.Festival)
             {
                 long each = PeopleRules.RestOfSeason(sim, Cost(sim, benefit));

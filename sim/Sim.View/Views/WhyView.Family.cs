@@ -51,6 +51,9 @@ namespace Sim.View.Views
             Row(vm, ctx, "why.familyOutside.day", Money(ctx, rate * 8), "rate", ctx.Fmt.Amount(rate));
             Row(vm, ctx, "why.familyOutside.share", Pct(ctx, sim.Config.Game.Population.OutsideDaysShare));
             if (c.Literate && SchoolRules.Def(sim) != null) Row(vm, ctx, "why.familyOutside.literate", "+" + Pct(ctx, SchoolRules.Def(sim).LiteratePremium));
+            Sim.Core.Definitions.TownDefs town = sim.Config.Game.Town;
+            if (c.Education == Sim.Core.Town.SecondarySchoolRules.Level && town != null) Row(vm, ctx, "why.familyOutside.secondary", "+" + Pct(ctx, town.Secondary.OutsideBoost));
+            if (Sim.Core.Town.CollegeRules.IsGraduate(c) && town != null) Row(vm, ctx, "why.familyOutside.graduate", "+" + Pct(ctx, town.College.OutsideBoost));
             Text(vm, ctx, "why.familyOutside.how");
             return vm;
         }

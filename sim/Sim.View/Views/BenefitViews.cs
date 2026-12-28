@@ -62,7 +62,7 @@ namespace Sim.View.Views
             Worker w = NightRules.Of(sim, b);
             if (w != null)
             {
-                var on = new LineVm(s.Get("night.on"), s.Get("night.onWho", "name", PeopleWords.Name(ctx, w.Name), "from", ctx.Fmt.Integer(d.NightStart), "to", ctx.Fmt.Integer(d.NightEnd)), "night", id)
+                var on = new LineVm(s.Get("night.on"), s.Get("night.onWho", "name", TownWords.Name(ctx, w.CitizenId, w.Name), "from", ctx.Fmt.Integer(d.NightStart), "to", ctx.Fmt.Integer(d.NightEnd)), "night", id)
                     { Icon = "coin", Note = s.Get("night.onNote", "wage", ctx.Fmt.Coins(w.Wage), "tired", ctx.Fmt.Decimal2(d.NightFatigue)) };
                 if (!NightRules.Grid(sim)) { on.Note = s.Get("night.noGridNote"); on.NoteTone = Tone.Warn; }
                 on.Action = ActionVm.Checked(ctx, "night:stop", s.Get("night.stop"), null, ActionKind.Secondary, at => new SetNightShift(at, id, false));

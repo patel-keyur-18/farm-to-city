@@ -107,6 +107,7 @@ namespace Sim.View.Views
                 if (sch.Subject == Sim.Core.Town.ScholarSubject.Nurse) return ctx.Strings.Get("town.job.nurse");
                 if (sch.BondLeft > 0) return ctx.Strings.Get("town.job.waiting", "subject", subject);
             }
+            if (Sim.Core.Town.CollegeRules.Studying(c)) return ctx.Strings.Get("town.job.college", "subject", CollegeSheet.Trade(ctx, c.Subject).ToLowerInvariant()); // spec 049 §3.2
             if (HouseholdRules.WorksOutside(sim, c)) return ctx.Strings.Get(c.Labouring(ctx.Now) ? "town.job.labouring" : "town.job.outside");
             return ctx.Strings.Get(HouseholdRules.IsChild(sim, c) ? "town.job.child" : "town.job.home");
         }
@@ -318,6 +319,7 @@ namespace Sim.View.Views
             Tabs(ctx, vm, "tab:town");
             int households = town.Households.Count;
             vm.Subtitle = s.Get(town.Family != null ? "town.subtitleFamily" : "town.subtitle", "people", s.Plural("town.people", town.Population), "households", s.Plural("town.households", households));
+            if (Sim.Core.Town.TownshipRules.CityReached(sim)) vm.Subtitle = s.Get("town.subtitleCity", "line", vm.Subtitle); // spec 049 §3.7
             LineVm growth = GrowthLine.Row(ctx); // spec 047 §3.2: first, what holds growth back
             if (growth != null) vm.Lines.Add(growth);
             if (households > 0)
@@ -656,6 +658,8 @@ namespace Sim.View.Views
         public static string SchoolingKey(Simulation sim, Citizen c)
         {
             bool school = SchoolRules.On(sim);
+            if (Sim.Core.Town.CollegeRules.IsGraduate(c)) return "graduate";
+            if (Sim.Core.Town.CollegeRules.Studying(c)) return "college";
             if (c.Education == Sim.Core.Town.SecondarySchoolRules.Level) return "secondary";
             if (Sim.Core.Town.SecondarySchoolRules.On(sim) && Sim.Core.Town.SecondarySchoolRules.IsPupil(sim, c)) return "secondaryPupil";
             if (c.Education == 2) return "adultClass";
@@ -673,6 +677,8 @@ namespace Sim.View.Views
         {
             string key = SchoolingKey(ctx.Sim, c);
             if (key == "secondaryPupil") return ctx.Strings.Get("citizen.school.secondaryPupil", "year", ctx.Fmt.Integer(c.SecondaryYears + 1), "years", ctx.Fmt.Integer(Sim.Core.Town.SecondarySchoolRules.Def(ctx.Sim).Years));
+            if (key == "college") return ctx.Strings.Get("citizen.school.college", "n", ctx.Fmt.Integer(CollegeSheet.SeasonOf(ctx.Sim, c)), "of", ctx.Fmt.Integer(Sim.Core.Town.CollegeRules.Def(ctx.Sim).Years));
+            if (key == "graduate") return ctx.Strings.Get("citizen.school.graduate", "subject", CollegeSheet.Trade(ctx, c.Subject));
             return key == "pupil" ? ctx.Strings.Get("citizen.schoolPupil", "year", ctx.Fmt.Integer(c.SchoolYears + 1), "years", ctx.Fmt.Integer(SchoolRules.Def(ctx.Sim).PrimaryYears))
                 : ctx.Strings.Get("citizen.school." + key);
         }
@@ -701,6 +707,7 @@ namespace Sim.View.Views
                     if (c.Job == CitizenJob.Hand) job.Action = ActionVm.Open("hand:" + c.HandId, s.Get("action.see"), new SheetRequest("Hand", c.HandId));
                     else job.Action = OfferWork(ctx, c);
                     if (Sim.Core.Town.ScholarshipRules.Of(sim, c.Id) is Sim.Core.Town.Scholarship gone && gone.StudyLeft > 0) job.Note = s.Plural("town.job.awayBack", gone.StudyLeft);
+                    if (Sim.Core.Town.CollegeRules.Studying(c)) job.Note = s.Get("college.jobNote", "n", ctx.Fmt.Integer(CollegeSheet.SeasonOf(sim, c)), "of", ctx.Fmt.Integer(Sim.Core.Town.CollegeRules.Def(sim).Years));
                     if (c.Job == CitizenJob.Machine && sim.State.People.Workers.Find(x => x.CitizenId == c.Id && Sim.Core.Equipment.OperatorRules.IsPlace(x.Place)) is Worker op
                         && Sim.Core.Equipment.EquipmentRules.OfKind(sim, Sim.Core.Equipment.OperatorRules.KindOf(op.Place)) is Sim.Core.Equipment.Machine worked) // spec 044 §3.9
                         job.Note = s.Get("town.job.machinePay", "wage", ctx.Fmt.Coins(op.Wage),

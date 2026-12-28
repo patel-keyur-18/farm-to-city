@@ -39,6 +39,10 @@
     { "id": "scandalBroke", "icon": "sign" },
     { "id": "town", "icon": "place_council_hall" },
     { "id": "firstBigBuilding", "icon": "big_building" },
-    { "id": "solarPark", "icon": "village_solar_e" }
+    { "id": "solarPark", "icon": "village_solar_e" },
+    { "id": "college", "icon": "village_college" },
+    { "id": "hospital", "icon": "village_hospital" },
+    { "id": "city", "icon": "place_council_hall" },
+    { "id": "familyGraduate", "icon": "village_college" }
   ]
 }

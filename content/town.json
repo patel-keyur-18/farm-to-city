@@ -17,6 +17,7 @@
   },
   "estate": { "leaseYield": 0.025 },
   "gate": { "population": 350, "jobs": 35, "surplusCloses": 2 },
+  "cityGate": { "population": 1500 },
   "secondary": {
     "place": "spare_plot", "work": "secondary_school", "cost": 240000, "share": 0.40, "buildHours": 96, "upkeep": 4000,
     "reach": 3000, "capacity": 120, "pupilsPerTeacher": 30, "minTeachers": 2,
@@ -26,6 +27,8 @@
   "embankment": { "place": "embankment_plot", "work": "embankment", "cost": 500000, "share": 0.40, "buildHours": 96, "upkeep": 3000 },
   "fire": { "place": "fire_plot", "work": "fire_station", "cost": 300000, "share": 0.40, "buildHours": 96, "upkeep": 5000, "staff": 3, "reach": 1500, "damageShare": 0.15 },
   "solarPark": { "place": "solar_plot", "work": "solar_park", "cost": 1000000, "share": 0.40, "buildHours": 96, "upkeep": 4000, "powerCut": 0.30, "makes": 100000, "sellShare": 0.20, "environment": 5 },
+  "college": { "place": "college_plot", "work": "college", "cost": 800000, "share": 0.40, "buildHours": 96, "upkeep": 5000, "places": 60, "intake": 15, "years": 4, "ageMin": 18, "ageMax": 21, "familyFee": 6000, "familyAgeMax": 25, "outsideBoost": 0.50, "trainedSkill": 50, "subjects": [40, 40, 20], "landValue": 0.06, "landReach": 3000 },
+  "hospital": { "place": "hospital_plot", "work": "hospital", "cost": 900000, "share": 0.40, "buildHours": 96, "upkeep": 7000, "places": 1700, "minCondition": 0.50, "sickCut": 0.65, "lossCut": 0.65, "gainBoost": 0.75, "deathCut": 0.40, "epidemicDays": 4, "epidemicFactor": 0.35 },
   "crimeSize": { "above": 350, "perResidents": 10, "max": 30 },
   "river": { "step": 10, "sewageLoad": 60, "drainsShare": 0.5, "effluent": { "food_plant": [10, 20, 30], "rice_oil_mill": [5, 10, 15] }, "murkyBelow": 70, "foulBelow": 40, "environment": [0, 8, 15], "bankLandValue": ["0", "0.02", "0.04"], "canalYield": 0.05 },
   "plants": { "treatmentHealth": 0.02, "treatmentLandValue": 0.03, "sewageLandValue": 0.03 }

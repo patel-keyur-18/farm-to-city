@@ -118,7 +118,7 @@ namespace Sim.View.Views
             void Add(string k, string v) { a.Add(k); a.Add(v); }
             long now = sim.State.Clock.SimTime;
             Add("dry", ctx.Fmt.Integer(System.Math.Max(1, (now - st.LastRainAt) / Sim.Core.Definitions.ClockDef.SecondsPerDay)));
-            Add("epiDays", ctx.Fmt.Integer(Defs(ctx).EpidemicDef.Days));
+            Add("epiDays", ctx.Fmt.Integer(EventRules.EpidemicDays(sim)));
             Add("closeDays", ctx.Fmt.Integer(Defs(ctx).EpidemicDef.CloseDays));
             Add("fireDays", ctx.Fmt.Integer(Defs(ctx).FireDef.DowntimeDays));
             Add("slowDays", ctx.Fmt.Integer(Defs(ctx).FireDef.SlowRepairDays));
@@ -223,6 +223,7 @@ namespace Sim.View.Views
                 }
                 case "epidemic":
                 {
+                    if (HospitalRules.Working(sim)) return s.Get("event.epidemic.prepHospital", "pct", ctx.Fmt.Percent(HospitalRules.Def(sim).EpidemicFactor)); // spec 049 §3.3
                     int covered = 0, all = 0;
                     foreach (Household x in TownLifeRules.Yours(sim))
                     {

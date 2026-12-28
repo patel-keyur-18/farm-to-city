@@ -34,7 +34,7 @@ namespace Sim.Core.People
             foreach (long id in x.Members)
             {
                 Citizen c = sim.State.Citizens.Citizen(id);
-                if (HouseholdRules.IsChild(sim, c) || HouseholdRules.IsElder(sim, c)) continue;
+                if (HouseholdRules.IsChild(sim, c) || HouseholdRules.IsElder(sim, c) || Sim.Core.Town.CollegeRules.Studying(c)) continue;
                 adults++;
                 if (c.Job == CitizenJob.Hand || c.Job == CitizenJob.Business || c.Job == CitizenJob.Machine || Sim.Core.Town.ScholarshipRules.IsNurse(sim, c)) inTown++; // a job at your business is a town job (spec 016 §3.6)
                 else if (c.FamilyWork == FamilyWork.Fields && sim.State.Citizens.InFamily(c)) inTown++; // the family on your fields (spec 035 §3.1)
@@ -67,7 +67,7 @@ namespace Sim.Core.People
                 belonging = belonging > Fixed.One ? Fixed.One : belonging < Fixed.Zero ? Fixed.Zero : belonging;
             }
             Fixed leisure = Sim.Core.Town.UtilityRules.Leisure(sim, x, Sim.Core.Town.CivicRules.Leisure(sim, x, x.Leisure > 0 ? p.Leisure : Fixed.Zero));
-            Fixed growth = SchoolRules.Met(sim, x) ? (Fixed.One + leisure).MulRatio(1, 2) : leisure; // the layer's mean once the school counts (ADR 0095 §6)
+            Fixed growth = SchoolRules.Met(sim, x) || Sim.Core.Town.CollegeRules.AtHome(sim, x) ? (Fixed.One + leisure).MulRatio(1, 2) : leisure; // the layer's mean once the school counts (ADR 0095 §6)
             x.Survival = survival;
             x.Security = security;
             x.Belonging = belonging;

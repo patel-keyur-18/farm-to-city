@@ -24,6 +24,12 @@ namespace Sim.Core.Definitions
         /// <summary>The solar park (spec 049 §3.4).</summary>
         public SolarParkDef SolarPark { get; internal set; }
 
+        /// <summary>The college (spec 049 §3.2, US-348).</summary>
+        public CollegeDef College { get; internal set; }
+
+        /// <summary>The hospital (spec 049 §3.3, US-349).</summary>
+        public HospitalDef Hospital { get; internal set; }
+
         /// <summary>The secondary school (spec 036 §3.6, US-313).</summary>
         public SecondaryDef Secondary { get; internal set; }
 
@@ -48,6 +54,9 @@ namespace Sim.Core.Definitions
 
         /// <summary>The Town's gate (spec 036 §3.8).</summary>
         public TownGateDef Gate { get; internal set; }
+
+        /// <summary>The residents the City's gate asks for (spec 049 §3.6); its three buildings are goals with no number.</summary>
+        public int CityPopulation { get; internal set; }
     }
 
     /// <summary>The solar park (spec 049 §3.4, <c>town.json</c>'s <c>solarPark</c>).</summary>
@@ -71,6 +80,68 @@ namespace Sim.Core.Definitions
 
         /// <summary>Points on the town's environment score while it works.</summary>
         public int Environment { get; internal set; }
+    }
+
+    /// <summary>The college the district builds for a share (spec 049 §3.1, §3.2, <c>town.json</c> <c>college</c>).</summary>
+    public sealed class CollegeDef
+    {
+        /// <summary>The acre with its sign, and both of its acres, west to east.</summary>
+        public int Tile { get; internal set; }
+        public System.Collections.Generic.IReadOnlyList<int> Tiles { get; internal set; }
+        public string Work { get; internal set; }
+        public long Cost { get; internal set; }
+        public Fixed Share { get; internal set; }
+        public int BuildHours { get; internal set; }
+        public long Upkeep { get; internal set; }
+
+        /// <summary>Students at a time, how many start a close at most, and the seasons they study.</summary>
+        public int Places { get; internal set; }
+        public int Intake { get; internal set; }
+        public int Years { get; internal set; }
+        public int AgeMin { get; internal set; }
+        public int AgeMax { get; internal set; }
+
+        /// <summary>For your own child (spec 049 §3.5): the fee a season, and the oldest they may start.</summary>
+        public long FamilyFee { get; internal set; }
+        public int FamilyAgeMax { get; internal set; }
+
+        /// <summary>What a graduate earns outside over a literate adult, in place of Secondary's part, and the least crafting skill they finish with.</summary>
+        public Fixed OutsideBoost { get; internal set; }
+        public int TrainedSkill { get; internal set; }
+
+        /// <summary>Of 100 who enter: to be teachers, engineers, doctors.</summary>
+        public int TeacherShare { get; internal set; }
+        public int EngineerShare { get; internal set; }
+        public int DoctorShare { get; internal set; }
+        public Fixed LandValue { get; internal set; }
+        public int LandReach { get; internal set; }
+    }
+
+    /// <summary>The hospital the district builds for a share (spec 049 §3.1, §3.3, <c>town.json</c> <c>hospital</c>).</summary>
+    public sealed class HospitalDef
+    {
+        /// <summary>The acre with its sign, and both of its acres, west to east.</summary>
+        public int Tile { get; internal set; }
+        public System.Collections.Generic.IReadOnlyList<int> Tiles { get; internal set; }
+        public string Work { get; internal set; }
+        public long Cost { get; internal set; }
+        public Fixed Share { get; internal set; }
+        public int BuildHours { get; internal set; }
+        public long Upkeep { get; internal set; }
+
+        /// <summary>The people it has room for, and the Health service level it closes under.</summary>
+        public int Places { get; internal set; }
+        public Fixed MinCondition { get; internal set; }
+
+        /// <summary>The care's effects with it, in place of the clinic's (spec 023 §3.2).</summary>
+        public Fixed SickCut { get; internal set; }
+        public Fixed LossCut { get; internal set; }
+        public Fixed GainBoost { get; internal set; }
+        public Fixed DeathCut { get; internal set; }
+
+        /// <summary>An epidemic's days, and what it leaves of the extra sickness, in place of the clinic's part (spec 027 §3.4).</summary>
+        public int EpidemicDays { get; internal set; }
+        public Fixed EpidemicFactor { get; internal set; }
     }
 
     /// <summary>Public buildings enlarged where they stand (spec 047 §3.5, <c>town.json</c>'s <c>enlarge</c>).</summary>

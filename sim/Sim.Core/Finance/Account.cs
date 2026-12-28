@@ -68,6 +68,9 @@ namespace Sim.Core.Finance
         /// <summary>What crop insurance paid when luck took more than the excess (spec 027 §3.5, schema 22): farm income, never passive.</summary>
         InsuranceClaims = 4045,
         DayLabourEarnings = 4100,
+
+        /// <summary>What your businesses pay your own children for their posts (spec 049 §3.5, schema 44), and the district's part for a teacher: into your wallet, outside farm profit.</summary>
+        FamilyWages = 4110,
         RentReceived = 4200,
 
         /// <summary>The rent of land you lease out (spec 024 §3.6): passive income like a house's rent, outside farm profit. Schema 20.</summary>
@@ -249,6 +252,7 @@ namespace Sim.Core.Finance
             Account.SortedWaste, // spec 042 §3.5 (save schema 40)
             Account.ElectricityBills, Account.WaterBills, Account.BigRepairs, // specs 045, 046 (save schema 41)
             Account.SolarSales, Account.EveningLight, // spec 049 (save schema 43)
+            Account.FamilyWages, // spec 049 §3.5 (save schema 44)
         };
 
         /// <summary>
@@ -286,6 +290,7 @@ namespace Sim.Core.Finance
                 case Account.SortedWaste: return 40;
                 case Account.ElectricityBills: case Account.WaterBills: case Account.BigRepairs: return 41;
                 case Account.SolarSales: case Account.EveningLight: return 43;
+                case Account.FamilyWages: return 44;
                 default: return 0;
             }
         }

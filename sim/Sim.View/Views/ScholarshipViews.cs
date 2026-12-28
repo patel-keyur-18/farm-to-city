@@ -25,9 +25,10 @@ namespace Sim.View.Views
         }
 
         /// <summary>A returned scholar waiting for this very post, shown on the hiring board though no word was sent (Sprint 51, B8); once word is out they are among the applicants.</summary>
-        internal static void Waiting(ViewContext ctx, SheetVm vm, long place, System.Collections.Generic.IReadOnlyList<Applicant> applicants)
+        public static void Waiting(ViewContext ctx, SheetVm vm, long place, System.Collections.Generic.IReadOnlyList<Applicant> applicants)
         {
             Simulation sim = ctx.Sim;
+            FamilyCollegeSheet.Waiting(ctx, vm, place); // your own child first (spec 049 §3.5)
             if (place == 0 || sim.State.Citizens == null) return;
             foreach (var x in sim.State.Citizens.Scholars)
             {
@@ -205,7 +206,7 @@ namespace Sim.View.Views
             long severance = 0;
             if (old != null)
             {
-                vm.Lines.Add(new LineVm(s.Get(old.IsManager ? "scholar.holderManager" : "scholar.holder", "name", PeopleWords.Name(ctx, old.Name)), s.Get("scholar.letGo")));
+                vm.Lines.Add(new LineVm(s.Get(old.IsManager ? "scholar.holderManager" : "scholar.holder", "name", TownWords.Name(ctx, old.CitizenId, old.Name)), s.Get("scholar.letGo")));
                 if (old.SeasonsWorked > 0) severance = Money.MulRate(old.Wage, sim.Config.Game.People.Hand.SeveranceShare);
                 if (severance > 0) vm.Lines.Add(new LineVm(s.Get("scholar.severance", "business", BusinessWords.InSentence(ctx, t)), ctx.Fmt.Coins(severance)));
             }
@@ -218,7 +219,7 @@ namespace Sim.View.Views
             return vm;
         }
 
-        private static string Effect(ViewContext ctx, ScholarSubject sub, Sim.Core.Business.Business b)
+        internal static string Effect(ViewContext ctx, ScholarSubject sub, Sim.Core.Business.Business b)
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;

@@ -174,7 +174,7 @@ namespace Sim.View.Views
             Business b = sim.State.Businesses.Find(place);
             Worker w = sim.State.People.StaffAt(place);
             if (w != null)
-                vm.Lines.Add(new LineVm(s.Get("board.worksHere"), PeopleWords.Name(ctx, w.Name) + " · " + PeopleWords.Band(ctx, (int)w.Skill.RoundToLong()), "businessWorker", place)
+                vm.Lines.Add(new LineVm(s.Get("board.worksHere"), TownWords.Name(ctx, w.CitizenId, w.Name) + " · " + PeopleWords.Band(ctx, (int)w.Skill.RoundToLong()), "businessWorker", place)
                     {
                         Icon = PeopleWords.Female(ctx, w.Name) ? "person_hand_f" : "person_hand_m", Stars = PeopleWords.Stars(ctx, (int)w.Skill.RoundToLong(), (int)w.Skill.RoundToLong()),
                         Note = s.Get("board.letGoOnCard"), Action = ActionVm.Open("business:" + place, s.Get("action.see"), new SheetRequest("Business", place)),
@@ -237,7 +237,11 @@ namespace Sim.View.Views
                     { Stars = PeopleWords.Stars(ctx, lo, hi), Icon = PeopleWords.Female(ctx, a.Name) ? "person_hand_f" : "person_hand_m", Note = From(ctx, a) };
                 if (general) line.Note = HoldingSheet.ApplicantSaves(ctx, lo, hi) + ". " + line.Note;
                 if (a.CitizenId != 0 && Sim.Core.Town.ScholarshipRules.CanTake(sim, sim.State.Citizens.Citizen(a.CitizenId), place)) // spec 043 §3.7: your scholar, and what they ask
-                    line.Note = s.Get("scholar.board." + (int)Sim.Core.Town.ScholarshipRules.Of(sim, a.CitizenId).Subject, "wage", ctx.Fmt.Coins(HiringRules.OfferWage(sim, a, OfferLevel.Asked)));
+                {
+                    long wage = HiringRules.OfferWage(sim, a, OfferLevel.Asked);
+                    line.Note = Sim.Core.Town.ScholarshipRules.Of(sim, a.CitizenId) is Sim.Core.Town.Scholarship yours ? s.Get("scholar.board." + (int)yours.Subject, "wage", ctx.Fmt.Coins(wage))
+                        : CollegeSheet.BoardNote(ctx, sim.State.Citizens.Citizen(a.CitizenId), wage); // a graduate of the college (spec 049 §3.2)
+                }
                 if (a.Countered)
                 {
                     line.Note = boss || general ? s.Get("board.counteredManager") : s.Get("board.countered", "wage", ctx.Fmt.Coins(HiringRules.OfferWage(sim, a, OfferLevel.Asked)));
