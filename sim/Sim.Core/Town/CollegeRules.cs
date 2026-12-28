@@ -85,9 +85,12 @@ namespace Sim.Core.Town
             var list = new List<Citizen>();
             if (!On(sim)) return list;
             CollegeDef d = Def(sim);
+            var finishing = new List<long>(); // in id order: pupils who hold Secondary at the next close, a moment before the college's intake
+            if (seasonsOn == 1 && SecondarySchoolRules.IsOpen(sim)) foreach (Citizen p in SecondarySchoolRules.Enrolled(sim)) if (SecondarySchoolRules.SeasonsToFinish(sim, p) is int left && (left == 0 || left == 1)) finishing.Add(p.Id);
+            finishing.Sort();
             foreach (Citizen c in sim.State.Citizens.Citizens)
             {
-                if (!c.Living || c.Education != SecondarySchoolRules.Level || Studying(c) || c.Job != CitizenJob.None || sim.State.Citizens.InFamily(c) || ScholarshipRules.Of(sim, c.Id) != null) continue;
+                if (!c.Living || (c.Education != SecondarySchoolRules.Level && finishing.BinarySearch(c.Id) < 0) || Studying(c) || c.Job != CitizenJob.None || sim.State.Citizens.InFamily(c) || ScholarshipRules.Of(sim, c.Id) != null) continue;
                 int age = CitizenRules.Age(sim, c) + seasonsOn * sim.Config.Game.Population.LifeYearsPerSeason;
                 if (age >= d.AgeMin && age <= d.AgeMax) list.Add(c);
             }

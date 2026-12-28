@@ -42,10 +42,10 @@ What it earns a season, with a hired head and one city's goods, from a mill or p
 | --- | --- | --- | --- |
 | A small textile mill | about 1,000 | about 1,00,000 | 39,000, then 78,000 |
 | A large textile mill | about 57,000 | about 3,00,000 | 98,000, then 1,96,000 |
-| A large rice and oil mill | about 73,000 | about 3,60,000 | 1,14,000, then 2,29,000 |
+| A large rice and oil mill | about 73,000 | about 3,60,000 | 89,000, then 1,78,000 |
 | A large food plant | a loss of about 7,000 | about 69,000 | 30,000, then 61,000 |
 
-The gain is the wholesaler's cut your mill no longer pays (about 5%). A house with only a small food plant loses money at first unless you run it yourself, and the plan says so.
+The gain is the wholesaler's cut your mill no longer pays (5%, and 3.9% at the rice and oil mill). The mill pays the haulage to the export house, as it does to the wholesaler. A house with only a small food plant loses money at first unless you run it yourself, and the plan says so.
 
 ### 3.2 Three cities (G5, US-168)
 
@@ -104,7 +104,7 @@ cost    = missing × max(0, 1.20 × the closing day's market price − the contr
 - It is paid at the close from the export house's cash, then its overdraft. What it can't pay is owed and paid first at the next close, as the trader's contracts are (spec 027 §3.7).
 - Two days before a close, a contract that can't be filled at the pace of the last days rings the bell once, with what it would cost.
 
-Example: 28,000 m of cloth promised at 75.60, 18,000 delivered. The market is 70, so the city pays 84. You pay 8.40 for each of 10,000 m: 84,000. The house had earned 1,00,800 on the rest.
+Example: 28,000 m of cloth promised at 75.60, 18,000 delivered. The market is 70, so the city pays 84. You pay 8.40 for each of 10,000 m: 84,000. On the rest the house had earned about 60,000 after freight, so that season it loses about 24,000, and the mill has still been paid the market price for what it made.
 
 ### 3.6 Trust (G4, US-168)
 
@@ -115,7 +115,7 @@ Example: 28,000 m of cloth promised at 75.60, 18,000 delivered. The market is 70
 
 - One step a season for a city, whether it has one contract or three.
 - It moves the next offers only. It stays while there is no contract, and never falls for a refusal.
-- About 17 full seasons, 67 real days, from nothing to full.
+- About 17 full seasons, 68 real days, from nothing to full.
 
 ### 3.7 Ending it
 
@@ -173,8 +173,8 @@ Previewed before any UI code, as artifacts drawn in the game: the house on the m
 ```
 The export house
   Earned this season 41,200 · Pay 36,000 · Profit so far 5,200
-  Cloth to Sagarbandar    6,400 of 28,000 m · on time · 3 seasons left      [ See ]
-  Rice to Meghgiri        4,100 of 35,100 kg · behind: 1,900 kg more a day  [ See ]
+  Cloth to Sagarbandar    7,000 of 28,000 m · on time · 3 seasons left      [ See ]
+  Rice to Meghgiri        4,100 of 35,100 kg · behind: 1,600 kg more a day  [ See ]
   An offer: mustard oil   6,300 kg a season to Meghgiri · about 42,000      [ See ]
 
 An offer from Sagarbandar
@@ -210,7 +210,7 @@ City names are made up. Pictures: the export house, at most 6 computed MB.
 | --- | --- | --- |
 | The house a season, hired, one large mill, the first year | 40,000 to 90,000 | |
 | The same with full trust | 2,50,000 to 3,80,000 | |
-| Payback, with what the mill gains | 4 to 8 seasons with a large mill, up to 12 with a small one | |
+| Payback, with what the mill gains | 4 to 8 seasons with a large mill, up to 12 with a small one, about 16 with only a large food plant (its plan says so) | |
 | Contract seasons delivered in full, a player who only runs his mills | 85 to 95% | under 80% the share falls |
 | Full trust with one city | 17 to 22 seasons | |
 

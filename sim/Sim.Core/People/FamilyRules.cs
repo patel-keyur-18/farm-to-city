@@ -303,7 +303,7 @@ namespace Sim.Core.People
         {
             if (!On(sim) || c == null || !c.Living || !sim.State.Citizens.InFamily(c) || c.Match < 0) return RejectReason.NoMatch;
             if (!c.Female && !HasRoom(sim)) return RejectReason.NoRoom;
-            if (!sim.State.Ledger.CanAfford(WeddingCost(sim))) return RejectReason.InsufficientFunds;
+            if (!sim.State.Ledger.CanAfford(WeddingCost(sim) + (c.Female ? Town.FamilyCollegeRules.DaysNotWorked(sim, c) : 0))) return RejectReason.InsufficientFunds; // a daughter's post: the days she won't work go back
             return RejectReason.None;
         }
 
@@ -346,6 +346,8 @@ namespace Sim.Core.People
             if (!c.Ageless && HouseholdRules.IsElder(sim, c)) return CommandResult.Reject(RejectReason.NotOffered); // elders retire (ADR 0216 §1)
             if (c.Ageless ? work == FamilyWork.Outside : work == FamilyWork.Home) return CommandResult.Reject(RejectReason.NotOffered);
             if (Town.CollegeRules.Studying(c)) return CommandResult.Reject(RejectReason.AtCollege); // bring them home first
+            long back = Town.FamilyCollegeRules.DaysNotWorked(sim, c);
+            if (back > 0 && !sim.State.Ledger.CanAfford(back)) return CommandResult.Reject(RejectReason.InsufficientFunds);
             Town.FamilyCollegeRules.Release(sim, c); // a post is given up for other work
             c.FamilyWork = work;
             return CommandResult.Ok;

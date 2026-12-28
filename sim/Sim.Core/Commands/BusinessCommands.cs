@@ -407,6 +407,7 @@ namespace Sim.Core.Commands
             if (b == null || b.Status == BusinessStatus.Closed) return CommandResult.Reject(RejectReason.UnknownBusiness);
             if (b.Worker == WorkerKind.None) return CommandResult.Reject(RejectReason.NoWorker);
             if (sim.State.People?.ManagerAt(b.Id) != null) return CommandResult.Reject(RejectReason.HasManager); // he works it: let him go instead
+            if (!Town.FamilyCollegeRules.CanGiveBack(sim, sim.State.People?.WorkerAt(b.Id))) return CommandResult.Reject(RejectReason.InsufficientFunds); // your own child: the days not worked go back first
             BusinessRules.LetWorkerGo(sim, b);
             return CommandResult.Ok;
         }

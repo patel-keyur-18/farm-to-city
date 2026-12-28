@@ -118,12 +118,6 @@ namespace Sim.Core.Finance
                 }
             Business.Holding boss = Business.HoldingRules.Of(sim);
             if (boss != null) list.Add(new CloseDue { Key = "generalManager", Kind = DueKind.GeneralManager, Amount = System.Math.Max(boss.Wage, Business.HoldingRules.Asked(sim, boss.Skill)) });
-            if (sim.State.Citizens != null && Town.ScholarshipRules.Def(sim) != null)
-                foreach (Town.Scholarship x in sim.State.Citizens.Scholars) // the season that begins is paid at the close, but for those who come home then
-                    if (x.StudyLeft > 1 && sim.State.Citizens.Citizen(x.CitizenId)?.Living == true)
-                        list.Add(new CloseDue { Key = "scholar:" + x.CitizenId, Kind = DueKind.Scholarship, Id = x.CitizenId, Amount = Town.ScholarshipRules.Cost(sim) });
-            long college = Town.FamilyCollegeRules.NextFees(sim); // your children's next season at the college (spec 049 §3.5)
-            if (college > 0) list.Add(new CloseDue { Key = "college", Kind = DueKind.College, Amount = college });
             long rent = GodownRules.NextCloseRent(sim, atClose);
             if (rent > 0) list.Add(new CloseDue { Key = "warehouse", Kind = DueKind.Warehouse, Amount = rent });
             long cold = ColdStoreRules.NextCloseRent(sim);
@@ -136,6 +130,12 @@ namespace Sim.Core.Finance
                 Water(list, "drip", IrrigationRules.DripPower(sim) + IrrigationRules.DripUpkeep(sim));
             }
             if (SchoolRules.IsOpen(sim) && SchoolRules.Upkeep(sim) > 0 && !Town.TreasuryRules.IsOpen(sim)) list.Add(new CloseDue { Key = "school", Kind = DueKind.School, Amount = SchoolRules.Upkeep(sim) });
+            if (sim.State.Citizens != null && Town.ScholarshipRules.Def(sim) != null)
+                foreach (Town.Scholarship x in sim.State.Citizens.Scholars) // the season that begins is paid at the close, but for those who come home then
+                    if (x.StudyLeft > 1 && sim.State.Citizens.Citizen(x.CitizenId)?.Living == true)
+                        list.Add(new CloseDue { Key = "scholar:" + x.CitizenId, Kind = DueKind.Scholarship, Id = x.CitizenId, Amount = Town.ScholarshipRules.Cost(sim) });
+            long college = Town.FamilyCollegeRules.NextFees(sim); // your children's next season at the college (spec 049 §3.5)
+            if (college > 0) list.Add(new CloseDue { Key = "college", Kind = DueKind.College, Amount = college });
             long houseTax = Town.TaxRules.NextHouseDue(sim, out int houses);
             if (houseTax > 0) list.Add(new CloseDue { Key = "houseTax", Kind = DueKind.HouseTax, Id = houses, Amount = houseTax });
             if (EquipmentRules.On(sim))

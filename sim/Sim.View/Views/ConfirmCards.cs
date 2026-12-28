@@ -219,6 +219,7 @@ namespace Sim.View.Views
             if (c is EnlargeBusiness eb) vm.Warning = s.Get(Sim.Core.Business.TruckRules.Of(sim)?.Id == eb.BusinessId ? "truck.buyWarn" : Sim.Core.Business.BusRules.Of(sim)?.Id == eb.BusinessId ? "bus.buyWarn" : "confirm.EnlargeBusiness.warnHours", "hours", ctx.Fmt.Integer(Sim.Core.Business.BusinessRules.TypeOf(sim, sim.State.Businesses.Find(eb.BusinessId)).BuildHours)); // its own build hours
             if (c is FitSolarPanel sun && Sim.Core.Land.IrrigationRules.PaybackSeasons(sim, sun.Source) is int pays && (pays <= 0 || pays > Sim.Core.Land.IrrigationRules.LifeSeasons(sim, sun.Source)))
                 vm.Warning = pays <= 0 ? s.Get("confirm.FitSolarPanel.nothing") : s.Get("confirm.FitSolarPanel.never", "pays", ctx.Fmt.Integer(pays), "life", ctx.Fmt.Integer(Sim.Core.Land.IrrigationRules.LifeSeasons(sim, sun.Source)));
+            if (c is LetWorkerGo lg && sim.State.People?.WorkerAt(lg.BusinessId) is Sim.Core.People.Worker child && Sim.Core.Town.FamilyCollegeRules.IsFamily(sim, child)) vm.Warning = s.Get("family.goesBack", "amount", ctx.Fmt.Coins(Sim.Core.Town.FamilyCollegeRules.DaysNotWorked(sim, child)));
             if (c is SendToCollege sc) vm.Warning = FamilyCollegeSheet.SendWarning(ctx, sc);
             if (c is GiveFamilyPost gp) { vm.Warning = s.Get("family.postNote." + (sim.State.Citizens.Citizen(gp.CitizenId).Female ? "her" : "his")); vm.Reassure = true; }
             if (c is ScheduleFestival fw) vm.Warning = FestivalWarning(ctx, after, fw);

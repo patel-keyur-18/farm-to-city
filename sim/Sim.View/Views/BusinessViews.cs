@@ -605,10 +605,11 @@ namespace Sim.View.Views
             line.Stars = PeopleWords.Stars(ctx, skill, skill);
             line.Note = PeopleWords.Band(ctx, skill) + " · " + PeopleWords.Trait(ctx, w.Trait1) + " · " + PeopleWords.Trait(ctx, w.Trait2);
             if (HrRules.Leaves(sim, w)) { line.Note = s.Get("staff.leaving"); line.NoteTone = Tone.Warn; }
-            long severance = w.SeasonsWorked > 0 ? Sim.Core.Finance.Money.MulRate(w.Wage, sim.Config.Game.People.Hand.SeveranceShare) : 0;
+            bool own = Sim.Core.Town.FamilyCollegeRules.IsFamily(sim, w); // your own child: no severance, the days not worked go back (spec 049 §3.5)
+            long severance = w.SeasonsWorked > 0 && !own ? Sim.Core.Finance.Money.MulRate(w.Wage, sim.Config.Game.People.Hand.SeveranceShare) : 0;
             line.Action = ActionVm.Checked(ctx, "letGo", s.Get("action.letGo"),
-                severance > 0 ? s.Get("business.letGoSeverance", "amount", ctx.Fmt.Coins(severance)) : s.Get("business.letGoDetail"), ActionKind.Danger, at => new LetWorkerGo(at, id));
-            line.Action.Confirm = new ConfirmVm(s.Get("business.letGoQ", "name", PeopleWords.First(ctx, w.Name)), s.Get("action.letGo"), s.Get("hand.keep"),
+                own ? s.Get("business.letGoOwn", "amount", ctx.Fmt.Coins(Sim.Core.Town.FamilyCollegeRules.DaysNotWorked(sim, w))) : severance > 0 ? s.Get("business.letGoSeverance", "amount", ctx.Fmt.Coins(severance)) : s.Get("business.letGoDetail"), ActionKind.Danger, at => new LetWorkerGo(at, id));
+            line.Action.Confirm = new ConfirmVm(s.Get("business.letGoQ", "name", TownWords.First(ctx, w.CitizenId, w.Name)), s.Get("action.letGo"), s.Get("hand.keep"),
                 at => new Command[] { new LetWorkerGo(at, id) }, noSends: false) { YesIsDanger = true };
             return line;
         }

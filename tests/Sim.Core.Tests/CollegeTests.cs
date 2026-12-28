@@ -42,6 +42,21 @@ namespace Sim.Core.Tests
             return g;
         }
 
+        // The page's "can start at the next close" counts the pupils who hold Secondary at that same close (the independent review): they are most of every intake.
+        [Test]
+        public void ReadyNextClose_CountsThePupilsWhoFinish()
+        {
+            Simulation sim = Town();
+            SecondarySchoolRules.State(sim).Status = DistrictBuildStatus.Open;
+            Citizen[] g = Young(sim, 17, 17, 16);
+            foreach (Citizen c in g) { c.Education = 1; c.SecondaryYears = SecondarySchoolRules.Def(sim).Years - 1; }
+            Assert.That(CollegeRules.Ready(sim), Is.Empty, "nobody holds Secondary today");
+            List<Citizen> next = CollegeRules.Ready(sim, 1);
+            Close(sim);
+            Assert.That(CollegeRules.Students(sim).Select(c => c.Id).OrderBy(i => i), Is.EqualTo(next.Select(c => c.Id).OrderBy(i => i)), "those it named are those who started");
+            Assert.That(next.Count, Is.EqualTo(2), "the 16-year-old is too young");
+        }
+
         // AC-1: from the Town, 40% of 8,00,000; a gift, a loan, a bond and the grant pay for it as for any work; 96 hours; its upkeep and big repair.
         [Test]
         public void Build()

@@ -72,10 +72,12 @@ namespace Sim.View.Views
             string fields = c.Ageless ? s.Get("family.fieldsWife", "hours", FamilyView.Hours(ctx, FamilyRules.Nursing(sim, c) ? d.NursingHours : d.WifeHours))
                 : s.Get("family.fieldsValue." + g, "hours", FamilyView.Hours(ctx, d.GrownHours));
             LineVm onFields = Choice(ctx, c, FamilyWork.Fields, s.Get("family.fields"), fields, "familyFields");
-            onFields.Note = FieldsFull(ctx, c);
+            long back = Sim.Core.Town.FamilyCollegeRules.DaysNotWorked(sim, c); // in a post of yours: what other work gives back (spec 049 §3.5)
+            string goesBack = back > 0 ? s.Get("family.goesBack", "amount", ctx.Fmt.Coins(back)) : null;
+            onFields.Note = goesBack ?? FieldsFull(ctx, c);
             vm.Lines.Add(onFields);
             if (c.Ageless) vm.Lines.Add(Choice(ctx, c, FamilyWork.Home, s.Get("family.home"), s.Get("family.homeValue"), null));
-            else vm.Lines.Add(Choice(ctx, c, FamilyWork.Outside, s.Get("family.outside"), s.Get("family.outsideValue", "pay", ctx.Fmt.Amount(OutsidePay(ctx, c))), "familyOutside"));
+            else vm.Lines.Add(Choice(ctx, c, FamilyWork.Outside, s.Get("family.outside"), s.Get("family.outsideValue", "pay", ctx.Fmt.Amount(OutsidePay(ctx, c))), "familyOutside", goesBack));
             FamilyCollegeSheet.Choices(ctx, vm, c); // the college, or a graduate's post in your business
         }
 
@@ -91,11 +93,12 @@ namespace Sim.View.Views
             return ctx.Strings.Get(c.Ageless ? "family.fieldsFull.wife" : c.Female ? "family.fieldsFull.her" : "family.fieldsFull.his");
         }
 
-        private static LineVm Choice(ViewContext ctx, Citizen c, FamilyWork work, string label, string value, string why)
+        private static LineVm Choice(ViewContext ctx, Citizen c, FamilyWork work, string label, string value, string why, string note = null)
         {
             long id = c.Id;
             return new LineVm(label, value, why, c.Id)
             {
+                Note = note,
                 Action = c.FamilyWork == work && !FamilyRules.Elsewhere(c) ? FounderSheet.Chosen(ctx, "work:" + (int)work)
                     : ActionVm.Checked(ctx, "work:" + (int)work, ctx.Strings.Get("action.choose"), null, ActionKind.Primary, at => new SetFamilyWork(at, id, work)),
             };

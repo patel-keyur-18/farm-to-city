@@ -119,8 +119,10 @@ namespace Sim.View.Views
             return null;
         }
 
-        /// <summary>The post's usual wage for the trade, whether you have the business or not.</summary>
-        internal static long UsualWage(Simulation sim, ScholarSubject sub) { return FamilyCollegeRules.UsualWage(sim, TypeFor(sim, sub).Wage, sub); }
+        /// <summary>The post's usual wage for the trade, whether you have the business or not; <see cref="Market"/> is its first-year figure.</summary>
+        internal static long UsualWage(Simulation sim, ScholarSubject sub) { return FamilyCollegeRules.UsualWage(sim, Market(sim, sub), sub); }
+
+        internal static long Market(Simulation sim, ScholarSubject sub) { return TypeFor(sim, sub).Wage; }
 
         /// <summary>The points a season a tuition centre gives without a trained teacher.</summary>
         internal static int Gain(Simulation sim) { return TypeFor(sim, ScholarSubject.Teacher).Tuition.GainPerSeason; }
@@ -147,7 +149,9 @@ namespace Sim.View.Views
         /// <summary>The words a daughter's match card adds: the post she would leave; empty for anybody without one.</summary>
         internal static string LeavesPost(ViewContext ctx, Citizen c)
         {
-            return c.Female && PostNow(ctx, c) != null ? ctx.Strings.Get("family.leavesPost." + (int)c.Subject) + " " : "";
+            if (!c.Female || PostNow(ctx, c) == null) return "";
+            long back = FamilyCollegeRules.DaysNotWorked(ctx.Sim, c);
+            return ctx.Strings.Get("family.leavesPost." + (int)c.Subject) + " " + (back > 0 ? ctx.Strings.Get("family.goesBack", "amount", Coins(ctx, back)) + " " : "");
         }
 
         /// <summary>A child finished (the subject), or came home unpaid (null): the message and the away card's line; null once they are gone.</summary>
@@ -226,8 +230,10 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             var sub = (ScholarSubject)id;
             WhyVm vm = New(ctx, "why.familySubject.title." + id, Money(ctx, FamilyCollegeSheet.UsualWage(sim, sub)));
+            Row(vm, ctx, "why.familyPost.usual", Money(ctx, FamilyCollegeSheet.Market(sim, sub)));
             Row(vm, ctx, "why.price.index", Effect(ctx, sim.State.Market.PriceIndex));
             if (sub == ScholarSubject.Engineer) Row(vm, ctx, "why.scholarPost.boost", "+" + Pct(ctx, ScholarshipRules.Def(sim).EngineerWageBoost));
+            MinWage(vm, ctx, FamilyCollegeSheet.Market(sim, sub), FamilyCollegeSheet.UsualWage(sim, sub));
             Text(vm, ctx, "why.familySubject.text." + id, "gain", ctx.Fmt.Integer(ScholarshipRules.Def(sim).TuitionGain), "usual", ctx.Fmt.Integer(FamilyCollegeSheet.Gain(sim)), "work", Pct(ctx, ScholarshipRules.Def(sim).MasonDaysBoost), "pct", Pct(ctx, ScholarshipRules.Def(sim).DoctorShareBoost));
             Text(vm, ctx, "why.familyPost.text");
             return vm;
@@ -245,6 +251,7 @@ namespace Sim.View.Views
             Row(vm, ctx, "why.familyPost.usual", Money(ctx, HiringRules.MarketWage(sim, posts[0].Id)));
             Row(vm, ctx, "why.price.index", Effect(ctx, sim.State.Market.PriceIndex));
             if (c.Subject == ScholarSubject.Engineer) Row(vm, ctx, "why.scholarPost.boost", "+" + Pct(ctx, ScholarshipRules.Def(sim).EngineerWageBoost));
+            MinWage(vm, ctx, HiringRules.MarketWage(sim, posts[0].Id), wage);
             if (more > 0) Row(vm, ctx, "why.familyPost.district", "+" + Money(ctx, more));
             Text(vm, ctx, "why.familyPost.text");
             Text(vm, ctx, "why.familyPost.back");

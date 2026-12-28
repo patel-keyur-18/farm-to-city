@@ -255,6 +255,7 @@ namespace Sim.Core.Business
                 ManagerRules.Remove(sim, boss);
                 sim.Emit(new Events.ManagerLeft(now, b.Id, boss.Id, 0));
             }
+            if (sim.State.People?.WorkerAt(b.Id) is People.Worker own && Town.FamilyCollegeRules.IsFamily(sim, own)) Town.FamilyCollegeRules.GiveBack(sim, b, own); // your own child's days not worked (spec 049 §3.5)
             BusinessRules.LoseWorker(sim, b);
             InvoiceRules.CollectAll(sim, b); // what its customers owe it, now (spec 028 §3.1)
             KhataRules.Settle(sim, b); // and its households' khata (spec 028 §3.10)

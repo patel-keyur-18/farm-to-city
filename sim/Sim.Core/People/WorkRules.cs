@@ -60,6 +60,7 @@ namespace Sim.Core.People
         {
             WorkDef d = sim.Config.Game.People.Work;
             Household x = HomeOf(sim, w);
+            if (Town.FamilyCollegeRules.IsFamily(sim, w)) return Fixed.Zero; // your own family's happiness isn't counted (spec 035 §3.1)
             if (x == null || x.Happiness >= Fixed.FromInt(d.HomeBelow)) return Fixed.Zero;
             return -(d.HomePerPoint * (Fixed.FromInt(d.HomeBelow) - x.Happiness));
         }
@@ -152,6 +153,7 @@ namespace Sim.Core.People
             }
             if (!Business.BusinessBooks.Draw(sim, b, amount)) return false;
             b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, memo, "business:" + b.Id, new Posting(Account.HiredLabour, amount), new Posting(Account.Cash, -amount));
+            if (memo == "ledger.overtime" && Town.FamilyCollegeRules.IsFamily(sim, w)) Town.FamilyCollegeRules.Receive(sim, b, amount, 0); // your own child's, like their wage (spec 049 §3.5)
             return true;
         }
 

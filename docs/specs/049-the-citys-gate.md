@@ -128,7 +128,7 @@ The three shares are 10,80,000 at year-0 prices: about **29 lakh on day 400**. T
 | Meanwhile | They live at home, give no hours to your fields, earn nothing outside, and no match is offered | |
 | After | A graduate, with *Graduate* on their card: 50% more outside, or a post in your business | |
 | A post in your business (C3) | Teacher: the tuition centre's tutor; engineer: the construction firm's foreman; doctor: the private clinic's doctor. You choose it on their card or from the business; whoever holds the post is let go by the usual rules. They do what any graduate of the trade does (§3.2) | |
-| Pay (C3) | **The usual wage for the post**, from the business's cash at each close, like any worker's; it comes into your own wallet as *Family wages*. So the business's books, profit and worth stay true. Short of cash, the business owes it by the usual overdraft and unpaid-wage rules; an unpaid child stays at work. A season is paid ahead, so when they leave the post early the days not worked go back to the business (ADR 0359) | teacher 20,000 and the district's 10,000, engineer 50,400, doctor 48,000 |
+| Pay (C3) | **The usual wage for the post**, from the business's cash at each close, like any worker's; it comes into your own wallet as *Family wages*. So the business's books, profit and worth stay true. Its cash, then its overdraft; if neither covers it, it owes them nothing and they stay, unpaid for that season. A season is paid ahead, so when they leave the post early the days not worked go back to the business, and your wallet must hold them (ADR 0359, 0360) | teacher 20,000 and the district's 10,000, engineer 50,400, doctor 48,000 |
 | Family | They never ask for a raise, get no offers from elsewhere and never give notice; no sick note, advance or severance either (ADR 0359). They stop at 60 as everyone does, when you give them other work, when the business closes, or when a daughter marries away: her match card says what post she would leave (*Not yet* keeps her) | |
 | Who | Your children and grandchildren; not a wife or a son's wife | |
 
@@ -178,10 +178,10 @@ Examples, year-0 prices, a season of 4 days: a kirana 200, a restaurant 800, a h
 
 | Definition | Field | Type | Default | Bounds |
 | --- | --- | --- | --- | --- |
-| `town.json` `college` | `places`, `intake`, `years`, `ageMin`, `ageMax`, `outsideBoost`, `subjects`, `childFee`, `landValue` | int, int, int, int, int, rate, 3 shares, long, rate | §3.2, §3.5 | places 1 to 1,000; intake 1 to 1,000; years 1 to 8; shares sum to 100 |
-| `town.json` `hospital` | `places`, `sickCut`, `lossCut`, `gainBoost`, `deathCut`, `epidemicDays`, `epidemicFactor` | int, rates | §3.3 | cuts 0 to 0.9 |
+| `town.json` `college` | `places`, `intake`, `years`, `ageMin`, `ageMax`, `familyFee`, `familyAgeMax`, `outsideBoost`, `trainedSkill`, `subjects`, `landValue`, `landReach` | int, int, int, int, int, long, int, rate, int, 3 shares, rate, metres | §3.2, §3.5 | places 1 to 1,000; intake 1 to 1,000; years 1 to 8; shares sum to 100 |
+| `town.json` `hospital` | `places`, `minCondition`, `sickCut`, `lossCut`, `gainBoost`, `deathCut`, `epidemicDays`, `epidemicFactor` | int, rates | §3.3 | cuts 0 to 0.9 |
 | `town.json` `solarPark` | `powerCut`, `makes`, `sellShare`, `environment` | rate, long, rate, int | §3.4 | cut 0 to 0.8; share 0 to 1 |
-| `town.json` `cityGate` | `population` | int | 1,500 | 100 to 10,000 |
+| `town.json` `cityGate` | `population` | int | 1,500 | 50 to 5,000 |
 | `businesses.json` | `eveningLight` | long, coins an hour | §3.10 | 0 to 1,000 |
 | `treasury.json` `works`, `lines` | `college`, `hospital`, `solar_park` and their upkeep | | §3.1 | |
 | `map.json` | seven acres' terrain and three places | | §3.1 | |

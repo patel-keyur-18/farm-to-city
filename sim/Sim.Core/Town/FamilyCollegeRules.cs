@@ -148,7 +148,8 @@ namespace Sim.Core.Town
         public static long UsualWage(Simulation sim, long market, ScholarSubject? trade)
         {
             long usual = MarketRules.Indexed(sim, market);
-            return trade == ScholarSubject.Engineer ? Money.RoundToCoin(usual + Money.MulRate(usual, ScholarshipRules.Def(sim).EngineerWageBoost)) : usual;
+            if (trade == ScholarSubject.Engineer) usual = Money.RoundToCoin(usual + Money.MulRate(usual, ScholarshipRules.Def(sim).EngineerWageBoost));
+            return PolicyRules.WageFloor(sim, usual, market); // the minimum wage holds for your own child too (spec 022 §3.5)
         }
 
         /// <summary>What the district adds to a graduate teacher's wage.</summary>
@@ -170,6 +171,7 @@ namespace Sim.Core.Town
             Business.Business b = Posts(sim, c).Find(x => x.Id == businessId);
             if (b == null) return RejectReason.UnknownBusiness;
             if (PostOf(sim, c) == b) return RejectReason.AlreadyStaffed;
+            if (!CanGiveBack(sim, PostedWorker(sim, c), sim.State.People.WorkerAt(b.Id))) return RejectReason.InsufficientFunds;
             return BusinessBooks.CanSpend(sim, b) < PeopleRules.RestOfSeason(sim, Wage(sim, b, c)) + Severance(sim, b) ? RejectReason.BusinessShort : RejectReason.None;
         }
 
@@ -184,13 +186,12 @@ namespace Sim.Core.Town
             if (sim.State.People.ManagerAt(b.Id) != null) ManagerRules.Dismiss(sim, b.Id);
             if (b.Worker != WorkerKind.None) BusinessRules.LetWorkerGo(sim, b);
             HiringRules.HireWorker(sim, HiringRules.TownApplicant(sim, c, b.Id), Wage(sim, b, c), 0);
-            Receive(sim, b, c, PeopleRules.RestOfSeason(sim, Wage(sim, b, c)), PeopleRules.RestOfSeason(sim, TopUp(sim, c, Wage(sim, b, c))));
-            c.Match = -1;
+            Receive(sim, b, PeopleRules.RestOfSeason(sim, Wage(sim, b, c)), PeopleRules.RestOfSeason(sim, TopUp(sim, c, Wage(sim, b, c))));
             return RejectReason.None;
         }
 
         /// <summary>What the business has just paid them, and the district's part, comes into your wallet.</summary>
-        private static void Receive(Simulation sim, Business.Business b, Citizen c, long paid, long district)
+        internal static void Receive(Simulation sim, Business.Business b, long paid, long district)
         {
             long total = paid + district;
             if (total > 0) sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.familyWage", "business:" + b.Id, new Posting(Account.Cash, total), new Posting(Account.FamilyWages, -total));
@@ -208,7 +209,7 @@ namespace Sim.Core.Town
             {
                 BusinessBooks.Draw(sim, b, wage);
                 BusinessRules.PayWage(sim, b, wage);
-                Receive(sim, b, c, wage, TopUp(sim, c, wage));
+                Receive(sim, b, wage, TopUp(sim, c, wage));
             }
             HiringRules.Renewed(sim, w);
         }
@@ -228,10 +229,37 @@ namespace Sim.Core.Town
             sim.Emit(new WorkerLeft(sim.State.Clock.SimTime, b.Id, w.Id, 0));
         }
 
+        /// <summary>The worker record of the post they hold, or null.</summary>
+        private static Worker PostedWorker(Simulation sim, Citizen c)
+        {
+            Business.Business b = PostOf(sim, c);
+            Worker w = b == null ? null : sim.State.People.WorkerAt(b.Id);
+            return w != null && w.CitizenId == c.Id ? w : null;
+        }
+
+        /// <summary>What goes back from your wallet if this child of yours leaves the post now: the wage, and the district's part, for the days not worked. Nothing for anybody else.</summary>
+        public static long DaysNotWorked(Simulation sim, Worker w)
+        {
+            return w == null || !IsFamily(sim, w) ? 0 : PeopleRules.RestOfSeason(sim, w.Wage) + PeopleRules.RestOfSeason(sim, TopUp(sim, sim.State.Citizens.Citizen(w.CitizenId), w.Wage));
+        }
+
+        /// <summary>The same for the post this child holds.</summary>
+        public static long DaysNotWorked(Simulation sim, Citizen c) { return DaysNotWorked(sim, PostedWorker(sim, c)); }
+
+        /// <summary>Your wallet can return it all: a post is left only then, or the same wage could be drawn again and again.</summary>
+        internal static bool CanGiveBack(Simulation sim, params Worker[] leaving)
+        {
+            long due = 0;
+            foreach (Worker w in leaving) due += DaysNotWorked(sim, w);
+            return due == 0 || sim.State.Ledger.CanAfford(due);
+        }
+
+        /// <summary>The wage for the days not worked goes back: all of it when they leave by your choice (<see cref="CanGiveBack"/>), what your wallet holds when the business closes or is sold.</summary>
         internal static void GiveBack(Simulation sim, Business.Business b, Worker w)
         {
             Citizen c = sim.State.Citizens.Citizen(w.CitizenId);
             long wage = PeopleRules.RestOfSeason(sim, w.Wage), district = PeopleRules.RestOfSeason(sim, TopUp(sim, c, w.Wage)), cash = Math.Max(0, sim.State.Ledger.Cash);
+            w.Wage = 0; // once
             wage = Math.Min(wage, cash);
             district = Math.Min(district, cash - wage);
             if (wage + district <= 0) return;

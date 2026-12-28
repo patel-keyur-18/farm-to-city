@@ -193,7 +193,7 @@ namespace Sim.View.Views
             {
                 int n = 0;
                 foreach (Citizen c in who) if (c.Subject == t) n++;
-                if (n > 0) parts.Add(Int(ctx, n) + " " + Trade(ctx, t).ToLowerInvariant());
+                if (n > 0) parts.Add(ctx.Strings.Plural("college.trade." + (int)t, n));
             }
             return string.Join(" · ", parts);
         }

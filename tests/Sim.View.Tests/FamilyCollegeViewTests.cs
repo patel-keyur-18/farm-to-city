@@ -110,6 +110,15 @@ namespace Sim.View.Tests
             Assert.That(FamilyView.Work(ctx, c), Is.EqualTo("Doctor at your private clinic"));
             Assert.That(BusinessWords.Worker(ctx, clinic), Does.StartWith("Arjun "), "by the name you gave him, on the business's page too");
             Whys(sim, now);
+            string back = ctx.Fmt.Coins(FamilyCollegeRules.DaysNotWorked(sim, c));
+            Assert.That(Row(now, "Work outside").Note, Is.EqualTo(back + " of this season's wage go back to the business, for the days not worked."));
+            LineVm works = BusinessSheet.Build(ctx, clinic.Id).Lines.First(l => l.Action?.Id == "letGo");
+            Assert.That(works.Action.Detail, Is.EqualTo(back + " of the wage go back"), "no severance, no \"they keep this season's pay\"");
+            Assert.That(works.Action.Confirm.Question, Does.Contain("Arjun"));
+            Assert.That(ConfirmCards.For(ctx, new LetWorkerGo(Now(sim), clinic.Id)).Warning, Does.StartWith(back));
+            WhyVm output = WhyView.Build(ctx, "staffOutputAt", clinic.Id);
+            Assert.That(output.Title, Does.StartWith("Arjun"));
+            Assert.That(output.Rows.Any(r => r.Label.StartsWith("Their home")), Is.False);
         }
 
         [Test]
@@ -123,7 +132,7 @@ namespace Sim.View.Tests
             Assert.That(NamingCard.ChildMatch(ctx, c).Hint, Does.StartWith("A wedding costs"));
             Assert.That(sim.Execute(new GiveFamilyPost(Now(sim), c.Id, clinic.Id)).Reason, Is.EqualTo(RejectReason.None));
             c.Match = 1;
-            Assert.That(NamingCard.ChildMatch(ctx, c).Hint, Does.StartWith("She would leave your private clinic, where she is the doctor. A wedding costs"));
+            Assert.That(NamingCard.ChildMatch(ctx, c).Hint, Does.StartWith("She would leave your private clinic, where she is the doctor. " + ctx.Fmt.Coins(FamilyCollegeRules.DaysNotWorked(sim, c)) + " of this season's wage go back"));
             Assert.That(FamilyCollegeSheet.News(ctx, c.Id, ScholarSubject.Doctor), Is.EqualTo("Asha finished the college and is a doctor now."));
             Assert.That(FamilyCollegeSheet.News(ctx, c.Id, ScholarSubject.Engineer), Is.EqualTo("Asha finished the college and is an engineer now."));
             Assert.That(FamilyCollegeSheet.News(ctx, c.Id, null), Does.StartWith("Asha is home from the college"));

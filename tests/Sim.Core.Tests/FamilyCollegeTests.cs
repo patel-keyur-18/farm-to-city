@@ -192,6 +192,60 @@ namespace Sim.Core.Tests
             Assert.That(mine - Cash(sim), Is.GreaterThan(0));
         }
 
+        // The review's money pump: with an empty wallet nothing could go back, and the same wage was drawn again. Now a post is left only when the wallet can return the days not worked.
+        [Test]
+        public void AnEmptyWallet_KeepsThePost()
+        {
+            Simulation sim = Town(out Citizen c, female: true);
+            Business.Business b = PrivateClinicKit.Open(sim, staffed: false);
+            Graduate(c, ScholarSubject.Doctor);
+            Ok(sim, new GiveFamilyPost(Now(sim), c.Id, b.Id));
+            long due = FamilyCollegeRules.DaysNotWorked(sim, c), wedding = FamilyRules.WeddingCost(sim);
+            Assert.That(due, Is.EqualTo(PeopleRules.RestOfSeason(sim, FamilyCollegeRules.Wage(sim, b, c))));
+            CashTo(sim, due - 1);
+            Assert.That(Ask(sim, new SetFamilyWork(Now(sim), c.Id, FamilyWork.Outside)), Is.EqualTo(RejectReason.InsufficientFunds));
+            Assert.That(Ask(sim, new LetWorkerGo(Now(sim), b.Id)), Is.EqualTo(RejectReason.InsufficientFunds));
+            Assert.That((b.WorkerCitizen, Cash(sim)), Is.EqualTo((c.Id, due - 1)), "nothing moved");
+            c.Match = 1;
+            CashTo(sim, wedding + due - 1);
+            Assert.That(Ask(sim, new AnswerMatch(Now(sim), c.Id, true)), Is.EqualTo(RejectReason.InsufficientFunds), "the wedding and the days not worked");
+            CashTo(sim, wedding + due);
+            Ok(sim, new AnswerMatch(Now(sim), c.Id, true));
+            Assert.That((Cash(sim), b.Worker), Is.EqualTo((0L, WorkerKind.None)));
+        }
+
+        // A business that closes gets the days not worked back first, as far as your wallet goes, and pays no severance; a waiting match is left alone by a post.
+        [Test]
+        public void Closing_AndAMatchKept()
+        {
+            Simulation sim = Town(out Citizen c);
+            Business.Business b = PrivateClinicKit.Open(sim, staffed: false);
+            Graduate(c, ScholarSubject.Doctor);
+            c.Match = 1;
+            Ok(sim, new GiveFamilyPost(Now(sim), c.Id, b.Id));
+            Assert.That(c.Match, Is.EqualTo(1));
+            long wages = -sim.State.Ledger.Balance(Account.FamilyWages);
+            Assert.That(wages, Is.GreaterThan(0));
+            Ok(sim, new CloseBusiness(Now(sim), b.Id));
+            Assert.That((sim.State.Ledger.Balance(Account.FamilyWages), c.Job), Is.EqualTo((0L, CitizenJob.None)), "every coin of it went back");
+            Assert.That(sim.State.Ledger.Reconcile(), Is.Null);
+        }
+
+        // Overtime is theirs like the wage, and the minimum wage holds for them.
+        [Test]
+        public void Overtime_AndTheHomeNobodyCounts()
+        {
+            Simulation sim = Town(out Citizen c);
+            Business.Business b = PrivateClinicKit.Open(sim, staffed: false);
+            Graduate(c, ScholarSubject.Doctor);
+            Ok(sim, new GiveFamilyPost(Now(sim), c.Id, b.Id));
+            Worker w = sim.State.People.WorkerAt(b.Id);
+            long mine = Cash(sim);
+            Assert.That(WorkRules.Pay(sim, w, 500 * Coin, "ledger.overtime"), Is.True);
+            Assert.That(Cash(sim) - mine, Is.EqualTo(500 * Coin));
+            Assert.That(WorkRules.Home(sim, w), Is.EqualTo(Fixed.Zero), "your own family has no happiness of its own to read");
+        }
+
         // An engineer's wage is 40% more, and the district adds to a teacher's.
         [Test]
         public void EngineerAndTeacher()
@@ -255,6 +309,21 @@ namespace Sim.Core.Tests
             Simulation copy = Simulation.FromState(sim.Config, sim.State.Clone());
             Assert.That(copy.State.ComputeHash(), Is.EqualTo(sim.State.ComputeHash()));
             Assert.That(copy.State.Citizens.Citizen(c.Id).Subject, Is.EqualTo(ScholarSubject.Teacher));
+
+            // Through a save: one child studying, one in a post; both towns go on alike.
+            Business.Business b = PrivateClinicKit.Open(sim, staffed: false);
+            Citizen doctor = Child(sim, true, 23);
+            Graduate(doctor, ScholarSubject.Doctor);
+            Ok(sim, new GiveFamilyPost(Now(sim), doctor.Id, b.Id));
+            sim.State.CommandLog.Checkpoint(null); // the test's own cash commands have no save encoding
+            sim.DrainEvents();
+            Saves.LoadResult r = Saves.SaveCodec.Read(Saves.SaveCodec.Write(sim.State, sim.Config, 0, 0, 0), sim.Config, 3);
+            Assert.That(r.Error, Is.EqualTo(Saves.SaveError.None), r.Detail);
+            Simulation loaded = Simulation.FromState(sim.Config, r.State);
+            long close = TreasuryTests.NextClose(sim) + 60;
+            foreach (Simulation x in new[] { sim, loaded }) x.AdvanceTo(close);
+            Assert.That(loaded.State.ComputeHash(), Is.EqualTo(sim.State.ComputeHash()));
+            Assert.That((loaded.State.Citizens.Citizen(c.Id).CollegeLeft, loaded.State.People.WorkerAt(b.Id).CitizenId), Is.EqualTo((sim.State.Citizens.Citizen(c.Id).CollegeLeft, doctor.Id)));
         }
     }
 }

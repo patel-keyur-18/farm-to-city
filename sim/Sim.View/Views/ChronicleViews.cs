@@ -258,8 +258,8 @@ namespace Sim.View.Views
                 case ChronicleKind.Hamlet:
                 case ChronicleKind.Village:
                 case ChronicleKind.Township: vm.Value = ctx.Fmt.Integer(e.A); Row("chronicle.why.era", ctx.Fmt.Integer(e.A)); break;
-                case ChronicleKind.Town:
-                case ChronicleKind.City: vm.Value = ctx.Fmt.Integer(e.A); Row("chronicle.why.town", ctx.Fmt.Integer(e.A)); break;
+                case ChronicleKind.Town: vm.Value = ctx.Fmt.Integer(e.A); Row("chronicle.why.town", ctx.Fmt.Integer(e.A)); break;
+                case ChronicleKind.City: vm.Value = ctx.Fmt.Integer(e.A); Row("chronicle.why.city", ctx.Fmt.Integer(e.A)); break;
                 case ChronicleKind.RecordHarvest:
                     vm.Value = ctx.Fmt.Kg(e.A);
                     Row("chronicle.why.recordNow", ctx.Fmt.Kg(e.A));

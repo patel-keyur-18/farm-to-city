@@ -40,4 +40,14 @@ The developer panel opens by holding the time card.
 | 11 | A kirana's settings → its hours | *light …* or *no light* on each choice, before you choose | |
 | 12 | Settings → text size 125%, then rows 8 to 11 again | Nothing cut off or overlapping. Set it back to 100% | |
 
+### Sprint 55
+
+| # | What to try | What to expect | Result |
+| --- | --- | --- | --- |
+| 13 | Look along the highway at the usual and the farthest zoom | The solar park, the college and the hospital stand apart, each with its start and end in sight; people and carts pass smoothly | |
+| 14 | Tap the hospital, then the college | Who is cared for, and who studies, reads in one look; *Show 20 more* scrolls smoothly | |
+| 15 | Menu → Letter → *Your City* (or *Becoming a City* in a younger town) | Each row leads to the place where you act on it | |
+| 16 | A grown child's card → *The college* → a subject | The whole card can be read before you pay | |
+| 17 | Settings → text size 125%, then rows 14 to 16 again | Nothing cut off or overlapping. Set it back to 100% | |
+
 **What to report:** the screenshots of rows 3 and 4, the seconds of row 5, and anything that looked wrong, crowded or unclear.

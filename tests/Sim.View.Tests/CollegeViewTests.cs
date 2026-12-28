@@ -85,7 +85,7 @@ namespace Sim.View.Tests
             for (int i = 3; i < 5; i++) { some[i].Education = CollegeRules.Level; some[i].Subject = ScholarSubject.Teacher; }
             SheetVm vm = Page(sim);
             Assert.That(Row(vm, "Studying now").Value, Is.EqualTo("3 of 60 places"));
-            Assert.That(Row(vm, "What they study").Value, Is.EqualTo("2 engineer · 1 doctor"));
+            Assert.That(Row(vm, "What they study").Value, Is.EqualTo("2 engineers · 1 doctor"));
             Assert.That(Row(vm, "Finish at the next close").Value, Is.EqualTo("1"));
             Assert.That(Row(vm, "In your town").Value, Is.EqualTo("2"));
             Assert.That(Row(vm, "Working outside the town").Value, Is.EqualTo("2"));

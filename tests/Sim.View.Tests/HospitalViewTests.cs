@@ -42,6 +42,10 @@ namespace Sim.View.Tests
             Assert.That((Row(Page(dry), "Needs").Value, Page(dry).Actions.Single().Label), Is.EqualTo(("The grid · there. Clean water · not built yet", "See the water tower")));
             Assert.That((Row(Page(dark), "Needs").Value, Page(dark).Actions.Single().Label), Is.EqualTo(("Clean water · there. The grid · not built yet", "See the grid")));
 
+            Simulation stopped = Town();
+            stopped.State.Treasury.Condition[5] = Fixed.FromRatio(3, 10); // the tower stands, but Utilities is paid too little (the independent review)
+            Assert.That((Row(Page(stopped), "Needs").Value, Page(stopped).Actions.Single().Label), Is.EqualTo(("The grid · there. Clean water · built, but not working", "Open the budget")));
+
             Simulation sim = Town();
             for (int acre = 0; acre < 2; acre++) Assert.That(Page(sim, acre).Title, Is.EqualTo("The hospital"));
             SheetVm vm = Page(sim);

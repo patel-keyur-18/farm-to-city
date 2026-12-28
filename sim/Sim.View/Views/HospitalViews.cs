@@ -72,10 +72,16 @@ namespace Sim.View.Views
             vm.Lines.Add(Row(ctx, "enlarge.ready", ctx.Fmt.Duration(d.BuildHours * 3600L), Built));
             vm.Lines.Add(Row(ctx, "enlarge.upkeep", UpkeepText(ctx), Upkeep));
             bool water = HospitalRules.HasWater(sim), grid = HospitalRules.HasGrid(sim);
-            LineVm needs = Row(ctx, "solar.needs", s.Get(water && grid ? "hospital.needsHave" : water ? "hospital.needsGrid" : grid ? "hospital.needsWater" : "hospital.needsBoth"), Needs);
-            if (!water || !grid) { needs.Note = s.Get("hospital.needsNote"); needs.NoteTone = Tone.Warn; }
+            bool stopped = !water && (UtilityRules.Built(sim, UtilityDef.Tower) || UtilityRules.Built(sim, UtilityDef.Treatment)); // it stands, but Utilities is paid too little for it to work
+            LineVm needs = Row(ctx, "solar.needs", s.Get(stopped ? (grid ? "hospital.needsWaterPaid" : "hospital.needsBothPaid") : water && grid ? "hospital.needsHave" : water ? "hospital.needsGrid" : grid ? "hospital.needsWater" : "hospital.needsBoth"), Needs);
+            if (!water || !grid) { needs.Note = s.Get(stopped ? "hospital.needsPaidNote" : "hospital.needsNote"); needs.NoteTone = Tone.Warn; }
             vm.Lines.Add(needs);
             foreach (LineVm l in vm.Lines) l.ValueRight = l.Note == null;
+            if (stopped)
+            {
+                vm.Actions.Add(ActionVm.Open("budget", s.Get("civic.openBudget"), new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.BudgetTab)));
+                return;
+            }
             if (!water || !grid)
             {
                 vm.Actions.Add(ActionVm.Open("needs", s.Get(water ? "solar.seeGrid" : "hospital.seeWater"), new SheetRequest("Tile", UtilityRules.Def(sim, water ? UtilityDef.Grid : UtilityDef.Tower).Tile)));
@@ -168,6 +174,7 @@ namespace Sim.View.Views
                     Row(vm, ctx, "why.hospital.room.now", Int(room));
                     Row(vm, ctx, "why.hospital.room.served", Int(served));
                     Row(vm, ctx, "why.clinic.e.service", ctx.Fmt.Percent(ClinicRules.Condition(sim)));
+                    if (served > room) Text(vm, ctx, "why.hospital.room.thin");
                     Text(vm, ctx, "why.hospital.room.text");
                     return vm;
                 case HospitalSheet.People:
