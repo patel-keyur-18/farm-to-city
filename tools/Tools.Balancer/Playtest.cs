@@ -23,28 +23,29 @@ namespace Tools.Balancer
 
         /// <summary>
         /// Writes the playtest town. <c>stage</c> "hamlet" stops at the close after the third household (the Phase 2 town); "village" stops at the close after the Village unlock, so the playtest
-        /// reaches the Township and lives in it (US-249, ADR 0169); "town" runs <see cref="TownBot"/> to about day 228, short of the Town (US-332).
+        /// reaches the Township and lives in it (US-249, ADR 0169); "town" runs <see cref="TownBot"/> to about day 228, short of the Town (US-332);
+        /// "city" runs <see cref="CityBot"/> to the close after its 2,400th resident, about the largest City, for the phone's frame time and memory (Sprint 54).
         /// </summary>
         public static int Save(SimConfig config, ulong seed, string path, string commit, string stage = "hamlet")
         {
             int villageEra = EraIndex(config, "village");
             Simulation sim = Simulation.NewGame(config, new NewGame(seed, Now(), 8 * 3600));
             if (sim.State.Guidance != null) sim.Execute(new SkipFirstSession(sim.State.Clock.SimTime));
-            bool town = stage == "town";
-            VillageBot bot = town ? new TownBot(false) : new VillageBot(false, "HMS");
+            bool town = stage == "town", city = stage == "city";
+            VillageBot bot = city ? new CityBot() : town ? new TownBot(false) : new VillageBot(false, "HMS");
             bot.Start(sim);
             int reportsAtThird = -1;
-            long end = (town ? 70 : stage == "village" ? 80 : 40) * sim.Clock.SecondsPerSeason;
+            long end = (city ? 200 : town ? 70 : stage == "village" ? 80 : 40) * sim.Clock.SecondsPerSeason;
             for (long t = sim.State.Clock.SimTime + 600; t < end; t += 3600)
             {
                 sim.AdvanceTo(t);
                 bot.Play(sim, t);
                 sim.DrainEvents();
                 // The Town playtest (US-332, ADR 0309): saved about three weeks before the bot's Town (its median is day 245), so the owner plays into it and its first poll.
-                if (reportsAtThird < 0 && (town ? t >= 224 * 86_400L : stage == "village" ? sim.State.Era.Current >= villageEra : EraRules.Households(sim) >= ThirdHousehold)) reportsAtThird = sim.State.Finance.Reports.Count;
+                if (reportsAtThird < 0 && (city ? TreasuryRules.IsOpen(sim) && TreasuryRules.Residents(sim) >= 2400 : town ? t >= 224 * 86_400L : stage == "village" ? sim.State.Era.Current >= villageEra : EraRules.Households(sim) >= ThirdHousehold)) reportsAtThird = sim.State.Finance.Reports.Count;
                 if (reportsAtThird >= 0 && sim.State.Finance.Reports.Count > reportsAtThird) break;
             }
-            if (reportsAtThird < 0 || sim.State.Finance.Reports.Count <= reportsAtThird) { Console.Error.WriteLine("The bot never reached its " + (town ? "day 224" : stage == "village" ? "Village unlock" : "third household") + " and the close after it."); return 1; }
+            if (reportsAtThird < 0 || sim.State.Finance.Reports.Count <= reportsAtThird) { Console.Error.WriteLine("The bot never reached its " + (city ? "2,400th resident" : town ? "day 224" : stage == "village" ? "Village unlock" : "third household") + " and the close after it."); return 1; }
 
             // The bot played on its own clock: the town's time of day is made the machine's, so the game's clock matches the phone's when it is imported (the farm idles up to a day).
             long forward = Sim.Core.Time.ClockAlign.Forward(sim.State.Clock.SimTime, (long)DateTime.Now.TimeOfDay.TotalSeconds);
