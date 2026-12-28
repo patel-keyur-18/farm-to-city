@@ -1,6 +1,6 @@
 # 049. The City's gate
 
-- Status: Approved (the owner, 2026-12-28; C1 to C3 closed one per message; C4 and C5 found by the sprint's review, C5 open)
+- Status: Approved (the owner, 2026-12-28; C1 to C3 closed one per message; C4 and C5 found by the sprint's review and closed; C6 from the owner, open)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Player journey and eras (6. City), City building (civic services, utilities), Citizens and workforce (education, health), The founder's family
@@ -73,6 +73,7 @@ The three shares are 10,80,000 at year-0 prices: about **29 lakh on day 400**. T
 | Finishing | *Graduate* (education level 4) in their subject; crafting skill at least 50 | |
 | Pay outside | A graduate earns **50%** more than somebody who can only read (*Secondary*: 20%) | 0.50 |
 | In your businesses | A graduate asks for work on the hiring board like anyone, with the trade on the row: a **teacher** for your tuition centre, an **engineer** for your construction firm, a **doctor** for your private clinic. Each does what a scholarship's does today (spec 043 §3.7): +2 a season for each child, +10% mason-days, +10 points of visits. Any graduate may work in the IT firm (spec 051) | |
+| What a post pays (C5) | Teacher: you pay the tutor's 20,000 and the **district adds 10,000**, so the family has 30,000, as for a scholarship's teacher (ADR 0298); whoever the graduate is, your own child too. Engineer: 40% over the foreman's wage, as a scholarship's. Doctor: the usual 48,000 | 30,000; 0.40 |
 | The scholarships | **The college takes over (C1).** From its opening no new scholarship is offered; an offer still waiting is withdrawn with a line that says why. A student you already pay for finishes as promised, comes back bonded, and gets the post as today. No new nurses: the hospital more than covers them. A graduate is nobody's: they may leave you like any worker | |
 | The household | A student or graduate at home meets its *Education* need in full | |
 | Land value | +0.06 within 3,000 m, beside the secondary school's | 0.06 |
@@ -126,7 +127,7 @@ The three shares are 10,80,000 at year-0 prices: about **29 lakh on day 400**. T
 | Meanwhile | They live at home, give no hours to your fields, earn nothing outside, and no match is offered | |
 | After | A graduate, with *Graduate* on their card: 50% more outside, or a post in your business | |
 | A post in your business (C3) | Teacher: the tuition centre's tutor; engineer: the construction firm's foreman; doctor: the private clinic's doctor. You choose it on their card or from the business; whoever holds the post is let go by the usual rules. They do what any graduate of the trade does (§3.2) | |
-| Pay (C3) | **The usual wage for the post**, from the business's cash at each close, like any worker's; it comes into your own wallet as *Family wages*. So the business's books, profit and worth stay true. Short of cash, the business owes it by the usual overdraft and unpaid-wage rules; an unpaid child stays at work | tutor 20,000, foreman 36,000, doctor 48,000 |
+| Pay (C3) | **The usual wage for the post**, from the business's cash at each close, like any worker's; it comes into your own wallet as *Family wages*. So the business's books, profit and worth stay true. Short of cash, the business owes it by the usual overdraft and unpaid-wage rules; an unpaid child stays at work | teacher 20,000 and the district's 10,000, engineer 50,400, doctor 48,000 |
 | Family | They never ask for a raise, get no offers from elsewhere and never give notice. They stop at 60 as everyone does, when you give them other work, when the business closes, or when a daughter marries away: her match card says what post she would leave (*Not yet* keeps her) | |
 | Who | Your children and grandchildren; not a wife or a son's wife | |
 
@@ -229,7 +230,7 @@ Becoming a City
 | Students | 40 to 60 at day 400; no family pushed into want | |
 | Working adults lost to study | under 8% of the town's | |
 | The private clinic after the hospital | still above zero at the usual fee in a town of 1,500 | |
-| Your child's four seasons and post | no money loop: the wage moves from the business to your wallet and makes nothing; four seasons' fees (24,000) and lost outside pay (about 18,000 a season) are paid back in 4 to 12 seasons, by the trade | |
+| Your child's four seasons and post | no money loop: the wage moves from the business to your wallet and makes nothing; four seasons' fees (24,000) and lost outside pay (23,760 a season with *Secondary*), about 1,19,000, are paid back in about 5 seasons by a doctor or an engineer and about 19 by a teacher | |
 
 ## 10. Questions for the owner
 
@@ -239,7 +240,8 @@ Becoming a City
 | C2 | What does the solar park do, when the grid already lights every home? | **Closed (the owner, 2026-12-28): both.** Cheaper power for every business, and the spare power sold for the town (§3.4) |
 | C3 | What can your graduate child do in your business, and for what pay? | **Closed (the owner, 2026-12-28): B.** The post at the usual wage, which comes home to you (§3.5) |
 | C4 | Only the flour mill, the rice and oil mill, the food plant and the pumps pay for electricity today (the review). Who gains from the cheaper power? | **Closed (the owner, 2026-12-28): A.** Those that use electricity, and the page says so (§3.4) |
-| C5 | A teacher's post pays 20,000 a season, less than the 29,700 a graduate earns outside (the review). What does a graduate teacher earn? | open |
+| C5 | A teacher's post pays 20,000 a season, less than the 29,700 a graduate earns outside (the review). What does a graduate teacher earn? | **Closed (the owner, 2026-12-28): A.** The district adds 10,000 for every graduate teacher (§3.2) |
+| C6 | The owner, 2026-12-28: homes, shops and whatever is open after 20:00 use electricity too. Homes pay a bill already (spec 045). What does a business open after 20:00 pay? | open |
 
 ## 11. Cut first
 
