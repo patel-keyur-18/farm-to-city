@@ -58,7 +58,7 @@ namespace Sim.Core.Business
                 taken += q;
                 long fees = Money.Value(q, l.Fee * b.Fee * index, 1000);
                 if (fees > 0) b.Ledger.Post(now, sim.Period, "ledger.grindingFees", "business:" + b.Id, new Posting(Account.Cash, fees), new Posting(Account.ServiceIncome, -fees));
-                s.PowerDue += Money.Value(q, l.PowerPerKg * index * BusinessRules.CostFactor(sim, b), 1000);
+                s.PowerDue += Money.Value(q, l.PowerPerKg * index * BusinessRules.CostFactor(sim, b) * Town.SolarRules.Rate(sim), 1000);
                 if (i == 0) s.AreaPaddyToday += q;
                 else s.AreaSecondToday += q;
                 b.AreaSeason += q;
@@ -76,7 +76,7 @@ namespace Sim.Core.Business
         {
             MillTradeDef m = t.MillTrade;
             MillLine l = m.Lines[line];
-            Fixed margin = Fixed.Zero - BuyPrice(sim, businessId, m, l.Input) - l.PowerPerKg * sim.State.Market.PriceIndex;
+            Fixed margin = Fixed.Zero - BuyPrice(sim, businessId, m, l.Input) - l.PowerPerKg * sim.State.Market.PriceIndex * Town.SolarRules.Rate(sim);
             foreach (BusinessOutput o in l.Outputs) margin += o.Yield * MarketRules.RegionalPrice(sim, o.Good) * m.WholesaleShare;
             return margin;
         }
@@ -128,7 +128,7 @@ namespace Sim.Core.Business
                 bought += q;
                 fees += Money.Value(villagers, l.Fee * index, 1000);
                 grain += MarketRules.Value(sim, l.Input, q, MarketRules.BuyRegional(sim, l.Input) * (Fixed.One + m.Commission));
-                power += Money.Value(q + villagers, l.PowerPerKg * index, 1000);
+                power += Money.Value(q + villagers, l.PowerPerKg * index * Town.SolarRules.Rate(sim), 1000);
                 foreach (BusinessOutput o in l.Outputs)
                     sales += MarketRules.Value(sim, o.Good, o.Yield.MulRatio(q, 1).RoundToLong(), MarketRules.RegionalPrice(sim, o.Good) * m.WholesaleShare);
             }
@@ -184,7 +184,7 @@ namespace Sim.Core.Business
                 long value = ownValue + boughtValue;
                 if (value > 0) b.Ledger.Post(now, sim.Period, "ledger.millGrain", reference, new Posting(Account.BusinessStock, value), new Posting(Account.TradePayable, -value));
                 Into(b, l, own + bought, value);
-                day.Power += Money.Value(own + bought, l.PowerPerKg * index * BusinessRules.CostFactor(sim, b), 1000);
+                day.Power += Money.Value(own + bought, l.PowerPerKg * index * BusinessRules.CostFactor(sim, b) * Town.SolarRules.Rate(sim), 1000);
             }
             day.Grain = yours + agent;
             day.Sales = SellAll(sim, b, m);
@@ -209,6 +209,7 @@ namespace Sim.Core.Business
             if (paid > 0) b.Ledger.Post(now, sim.Period, "ledger.millGrainPaid", reference, new Posting(Account.TradePayable, paid), new Posting(Account.Cash, -paid));
             long power = System.Math.Min(day.Power, b.Ledger.Cash);
             if (power > 0) b.Ledger.Post(now, sim.Period, "ledger.power", reference, new Posting(Account.Power, power), new Posting(Account.Cash, -power));
+            Town.SolarRules.Used(sim, power);
 
             HaulageRules.Charge(sim, b, day.OwnGrams + day.BoughtGrams); // the grain it brought in (spec 039 §3.4); the villagers' own comes free
             b.OwnSeason += day.OwnGrams + day.BoughtGrams;

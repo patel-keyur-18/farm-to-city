@@ -70,6 +70,9 @@ namespace Sim.Core.Definitions
 
         /// <summary>Once the embankment stands (spec 043 §3.3): its upkeep.</summary>
         Embankment,
+
+        /// <summary>Once the solar park stands (spec 049 §3.4): its upkeep.</summary>
+        SolarPark,
     }
 
     /// <summary>One of the seven departments, in the order they are paid (spec 021 §3.4, spec 022 §3.5).</summary>

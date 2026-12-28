@@ -37,7 +37,7 @@ namespace Sim.Core.Town
         public static bool On(Simulation sim) { return UtilityRules.On(sim) && TreasuryRules.IsOpen(sim); }
 
         /// <summary>A season's bill at full strength, at today's prices.</summary>
-        public static long PowerPrice(Simulation sim) { return MarketRules.Indexed(sim, UtilityRules.Defs(sim).ElectricityBill); }
+        public static long PowerPrice(Simulation sim) { return SolarRules.Priced(sim, MarketRules.Indexed(sim, UtilityRules.Defs(sim).ElectricityBill)); } // 30% less with the solar park
 
         public static long WaterPrice(Simulation sim) { return MarketRules.Indexed(sim, UtilityRules.Defs(sim).WaterBill); }
 

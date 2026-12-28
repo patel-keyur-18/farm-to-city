@@ -224,6 +224,9 @@ namespace Sim.Core.Business
         public long FoundedAt { get; internal set; }
         public long ReadyAt { get; internal set; }
 
+        /// <summary>The light of its evening hours since the last close, not yet paid (spec 049 §3.10).</summary>
+        public long LightDue { get; internal set; }
+
         public int OpenHour { get; internal set; }
         public int CloseHour { get; internal set; }
 
@@ -639,6 +642,7 @@ namespace Sim.Core.Business
             {
                 h.WriteLong(HoldingSince); h.WriteLong(HoldingPurchases); h.WriteLong(HoldingSaved); h.WriteLong(HoldingGoal); h.WriteLong(HoldingResult); h.WriteBool(HoldingMet); h.WriteLong(HoldingReported);
             }
+            if (h.Hashing ? LightDue != 0 : !(h is SaveWriter l43 && l43.Schema < Saves.SaveCodec.BigBuildingSchema)) h.WriteLong(LightDue); // schema 43; hashed while evening light is owed
         }
 
         internal static Business ReadFrom(SaveReader r)
@@ -760,6 +764,7 @@ namespace Sim.Core.Business
             {
                 b.HoldingSince = r.ReadLong(); b.HoldingPurchases = r.ReadLong(); b.HoldingSaved = r.ReadLong(); b.HoldingGoal = r.ReadLong(); b.HoldingResult = r.ReadLong(); b.HoldingMet = r.ReadBool(); b.HoldingReported = r.ReadLong();
             }
+            if (r.Schema >= Saves.SaveCodec.BigBuildingSchema) b.LightDue = r.ReadLong();
             return b;
         }
     }

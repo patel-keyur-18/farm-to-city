@@ -463,6 +463,14 @@ namespace Sim.Core.Events
         protected override string Describe() { return "StationOpened(" + Station + ")"; }
     }
 
+    /// <summary>The solar park works (spec 049 §3.4).</summary>
+    public sealed class SolarParkOpened : SimEvent
+    {
+        public SolarParkOpened(long simTime) : base(simTime) { }
+
+        protected override string Describe() { return "SolarParkOpened"; }
+    }
+
     /// <summary>A public building was enlarged (spec 047 §3.5): the building as <c>RepairRules</c> counts them, and what it serves from now.</summary>
     public sealed class BuildingEnlarged : SimEvent
     {

@@ -21,6 +21,9 @@ namespace Sim.Core.Definitions
         /// <summary>Public buildings enlarged where they stand (spec 047 §3.5).</summary>
         public EnlargeDef Enlarge { get; internal set; }
 
+        /// <summary>The solar park (spec 049 §3.4).</summary>
+        public SolarParkDef SolarPark { get; internal set; }
+
         /// <summary>The secondary school (spec 036 §3.6, US-313).</summary>
         public SecondaryDef Secondary { get; internal set; }
 
@@ -45,6 +48,29 @@ namespace Sim.Core.Definitions
 
         /// <summary>The Town's gate (spec 036 §3.8).</summary>
         public TownGateDef Gate { get; internal set; }
+    }
+
+    /// <summary>The solar park (spec 049 §3.4, <c>town.json</c>'s <c>solarPark</c>).</summary>
+    public sealed class SolarParkDef
+    {
+        /// <summary>The acre with its gate, and every acre it stands on, west to east.</summary>
+        public int Tile { get; internal set; }
+        public System.Collections.Generic.IReadOnlyList<int> Tiles { get; internal set; }
+        public string Work { get; internal set; }
+        public long Cost { get; internal set; }
+        public Fixed Share { get; internal set; }
+        public int BuildHours { get; internal set; }
+        public long Upkeep { get; internal set; }
+
+        /// <summary>What it takes off every electricity bill.</summary>
+        public Fixed PowerCut { get; internal set; }
+
+        /// <summary>The electricity it makes a season, at the full price (1/100 coin, year 0), and the share of its worth the spare sells for.</summary>
+        public long Makes { get; internal set; }
+        public Fixed SellShare { get; internal set; }
+
+        /// <summary>Points on the town's environment score while it works.</summary>
+        public int Environment { get; internal set; }
     }
 
     /// <summary>Public buildings enlarged where they stand (spec 047 §3.5, <c>town.json</c>'s <c>enlarge</c>).</summary>

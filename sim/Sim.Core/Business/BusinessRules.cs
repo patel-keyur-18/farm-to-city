@@ -149,6 +149,10 @@ namespace Sim.Core.Business
             int picked = tile;
             if (industrial && tile < 0) tile = Town.LandUseRules.PlanPlot(sim); // before a plot is picked: an estate plot and its road, once the estate is open
             Projection p = ByKind(sim, t, runYourself, ownPerDay, fee, loan, mix, pitch, tile, size);
+            long light = LightRules.PerHour(sim, t, tile) * LightRules.DarkHours(t, t.OpenHour, t.CloseHour) * sim.Clock.DaysPerSeason; // spec 049 §3.10: at its usual hours
+            p.Power += light;
+            p.Costs += light;
+            p.Profit -= light;
             if (industrial)
             {
                 p.Rent = Town.LandUseRules.PlanRent(sim, picked);
@@ -191,7 +195,7 @@ namespace Sim.Core.Business
             long sales = 0;
             foreach (BusinessOutput o in t.Outputs)
                 sales += MarketRules.Value(sim, o.Good, (o.Yield * Fixed.FromInt(own)).RoundToLong(), MarketRules.Floor(sim, o.Good));
-            long power = Money.Value(area + own, t.PowerPerKg * index, 1000);
+            long power = Money.Value(area + own, t.PowerPerKg * index * Town.SolarRules.Rate(sim), 1000);
             long repairs = Money.MulRate(MarketRules.Indexed(sim, t.EquipmentValue), t.RepairsShare);
             long depreciation = MarketRules.Indexed(sim, t.BuildingValue) / t.BuildingLifeSeasons + MarketRules.Indexed(sim, t.EquipmentValue) / t.EquipmentLifeSeasons;
             long wage = runYourself ? 0 : Wage(sim, t);
@@ -872,6 +876,7 @@ namespace Sim.Core.Business
             }
             int hour = (int)(start % Day / Hour);
             KeepStaffed(sim, b);
+            LightRules.Hour(sim, b, hour); // spec 049 §3.10
             if (hour == t.CloseHour && b.Worker != WorkerKind.None) NightRules.EndOfDay(sim, b, t, start / Day); // spec 028 §3.8: did the day shift keep up with the day's plan?
             // The hotel's checkout and the clinic's takings run at their hour open or shut, so a shut day shows nothing instead of yesterday's figures.
             if (t.IsHotel) { if (hour == t.CloseHour - 1) { HotelRules.Day(sim, b, b.OpenToday = OpenAt(sim, b, hour)); BusinessBooks.Sweep(sim, b); } return; }
@@ -1005,7 +1010,7 @@ namespace Sim.Core.Business
         private static long Affordable(Simulation sim, Business b, int good, long grams, Fixed price)
         {
             if (grams <= 0) return 0;
-            long unit = MarketRules.Value(sim, good, 1000, price + sim.State.Market.PriceIndex * TypeOf(sim, b).PowerPerKg);
+            long unit = MarketRules.Value(sim, good, 1000, price + sim.State.Market.PriceIndex * TypeOf(sim, b).PowerPerKg * Town.SolarRules.Rate(sim));
             if (unit <= 0) return grams;
             long spend = BusinessBooks.CanSpend(sim, b);
             long can = System.Math.Min(grams, spend <= 0 ? 0 : (long)((System.Numerics.BigInteger)spend * 1000 / unit));
@@ -1015,13 +1020,14 @@ namespace Sim.Core.Business
             return can;
         }
 
-        private static long PowerCost(Simulation sim, Business b, long grams) { return Money.Value(grams, TypeOf(sim, b).PowerPerKg * sim.State.Market.PriceIndex * CostFactor(sim, b), 1000); }
+        private static long PowerCost(Simulation sim, Business b, long grams) { return Money.Value(grams, TypeOf(sim, b).PowerPerKg * sim.State.Market.PriceIndex * CostFactor(sim, b) * Town.SolarRules.Rate(sim), 1000); }
 
         private static void Power(Simulation sim, Business b, long grams)
         {
             long cost = PowerCost(sim, b, grams);
             BusinessBooks.Draw(sim, b, cost);
             if (cost > 0) b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.power", "business:" + b.Id, new Posting(Account.Power, cost), new Posting(Account.Cash, -cost));
+            Town.SolarRules.Used(sim, cost);
         }
 
         /// <summary>Input into its outputs by the yields; the input's cost is shared by weight; power paid.</summary>
@@ -1447,6 +1453,7 @@ namespace Sim.Core.Business
                         compliance = System.Math.Min(compliance, b.Ledger.Cash);
                         if (compliance > 0) b.Ledger.Post(now, closing, "ledger.compliance", reference, new Posting(Account.Compliance, compliance), new Posting(Account.Cash, -compliance));
                     }
+                    LightRules.Pay(sim, b, closing); // spec 049 §3.10: the season's evening light, to the town
                     long building = b.Ledger.Balance(Account.Buildings), equipment = b.Ledger.Balance(Account.Equipment);
                     long depreciation = System.Math.Min(building / ShopRules.BuildingLife(t, b.Pitch) + equipment / t.EquipmentLifeSeasons,
                         building + equipment + b.Ledger.Balance(Account.AccumulatedDepreciation));

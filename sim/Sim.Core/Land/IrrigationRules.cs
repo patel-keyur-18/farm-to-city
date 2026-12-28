@@ -189,7 +189,7 @@ namespace Sim.Core.Land
         {
             if (!On(sim) || (source == 1 ? Pump(sim) : Borewell(sim)) == null) return 0;
             PumpedDef d = source == 1 ? Def(sim).Pump : Def(sim).Borewell;
-            return Money.MulRate(MarketRules.Indexed(sim, d.PowerPerAcreSeason * Acres(sim, source).Count), Town.EventRules.CostFactor(sim, Town.EventEffect.Fuel, 0)); // a fuel spike (spec 027 §3.2)
+            return Town.SolarRules.Priced(sim, Money.MulRate(MarketRules.Indexed(sim, d.PowerPerAcreSeason * Acres(sim, source).Count), Town.EventRules.CostFactor(sim, Town.EventEffect.Fuel, 0))); // a fuel spike (spec 027 §3.2); the solar park's cut (spec 049 §3.4)
         }
 
         // ---- solar panels (US-257, ADR 0138) ----
@@ -221,7 +221,7 @@ namespace Sim.Core.Land
         public static long PanelSaving(Simulation sim, int source)
         {
             PumpedDef d = source == 1 ? Def(sim).Pump : Def(sim).Borewell;
-            return Money.RoundToCoin(Money.MulRate(MarketRules.Indexed(sim, d.PowerPerAcreSeason * Acres(sim, source).Count), d.SolarCut));
+            return Money.RoundToCoin(Money.MulRate(Town.SolarRules.Priced(sim, MarketRules.Indexed(sim, d.PowerPerAcreSeason * Acres(sim, source).Count)), d.SolarCut));
         }
 
         public static int ChannelCount(Simulation sim) { return Count(sim, Def(sim).Canal.Building); }
@@ -276,6 +276,7 @@ namespace Sim.Core.Land
             if (power > 0) postings.Add(new Posting(Account.Power, power));
             if (upkeep > 0) postings.Add(new Posting(Account.Repairs, upkeep));
             sim.State.Ledger.Post(t, sim.Period, key, what, postings.ToArray());
+            Town.SolarRules.Used(sim, power);
             sim.Emit(new ObligationPaid(t, "Irrigation", what, cost));
             return true;
         }

@@ -379,6 +379,9 @@ namespace Sim.Core.Definitions
         /// <summary>Grams a real hour while open: a real working day × 0.95 (§3 time compression).</summary>
         public long GramsPerHour { get; internal set; }
 
+        /// <summary>Its light an hour after 20:00 (1/100 coin, year 0; spec 049 §3.10); 0 for one that pays for its power by the kilo or never works in the dark.</summary>
+        public long EveningLight { get; internal set; }
+
         /// <summary>Coins (year-0) a kg worked, and the share of the equipment's cost spent on repairs a season.</summary>
         public Fixed PowerPerKg { get; internal set; }
         public Fixed RepairsShare { get; internal set; }

@@ -212,6 +212,7 @@ namespace Sim.Core.Town
                 case LineRequires.Police: return StationRules.IsOpen(sim, StationRules.Police);
                 case LineRequires.Fire: return StationRules.IsOpen(sim, StationRules.Fire);
                 case LineRequires.Embankment: return FloodRules.IsOpen(sim);
+                case LineRequires.SolarPark: return SolarRules.IsOpen(sim);
                 case LineRequires.Clinic: return ClinicStaffed(sim);
                 case LineRequires.ClinicOpen: return ClinicRules.IsOpen(sim);
                 case LineRequires.Road: return RoadRules.IsBuilt(sim);
@@ -316,6 +317,7 @@ namespace Sim.Core.Town
             if (SecondarySchoolRules.IsWork(sim, workId)) return SecondarySchoolRules.CanCommission(sim);
             if (StationRules.OfWork(sim, workId) >= 0) return StationRules.CanCommission(sim, StationRules.OfWork(sim, workId));
             if (FloodRules.On(sim) && workId == FloodRules.Embankment(sim).Work) return FloodRules.CanCommission(sim);
+            if (SolarRules.IsWork(sim, workId)) return SolarRules.CanCommission(sim);
             return CivicRules.CanCommission(sim, workId) != Commands.RejectReason.None ? Commands.RejectReason.PlotTaken : Commands.RejectReason.None;
         }
 
@@ -397,6 +399,7 @@ namespace Sim.Core.Town
             else if (SecondarySchoolRules.IsWork(sim, workId)) SecondarySchoolRules.OnCommissioned(sim, cost, false);
             else if (StationRules.OfWork(sim, workId) >= 0) StationRules.OnCommissioned(sim, StationRules.OfWork(sim, workId), cost);
             else if (FloodRules.On(sim) && workId == FloodRules.Embankment(sim).Work) FloodRules.OnCommissioned(sim, cost);
+            else if (SolarRules.IsWork(sim, workId)) SolarRules.OnCommissioned(sim, cost);
             else CivicRules.OnCommissioned(sim, workId, cost);
             return Commands.RejectReason.None;
         }
@@ -481,12 +484,16 @@ namespace Sim.Core.Town
             public long Rents { get; internal set; }
             public long Waste { get; internal set; }
 
+            /// <summary>The solar park's spare power (spec 049 §3.4), and your businesses' evening light (§3.10).</summary>
+            public long Solar { get; internal set; }
+            public long Light { get; internal set; }
+
             /// <summary>The families' electricity and water bills (spec 045).</summary>
             public BillRules.Bills Bills { get; internal set; }
             public long House { get { return HouseYou + HouseVillage; } }
             public long Business { get { return BusinessYou + BusinessShops; } }
             public long Market { get { return MarketYou + MarketShops; } }
-            public long Total { get { return Untied + Tied + Held - AdvanceTaken + House + Business + Market + Highway + Rents + Waste + Bills.Total; } }
+            public long Total { get { return Untied + Tied + Held - AdvanceTaken + House + Business + Market + Highway + Rents + Waste + Solar + Light + Bills.Total; } }
         }
 
         /// <summary>
@@ -517,6 +524,8 @@ namespace Sim.Core.Town
             r.MarketShops = feeShops;
             r.Highway = HighwayRules.IsBuilt(sim) ? HighwayRules.Fee(sim) : 0;
             r.Waste = UtilityRules.SortedWaste(sim);
+            r.Solar = SolarRules.Spare(sim);
+            r.Light = Business.LightRules.Expected(sim);
             r.Bills = BillRules.Expected(sim);
             return r;
         }
@@ -595,6 +604,7 @@ namespace Sim.Core.Town
             sim.Emit(new GrantPaid(now, untied, tied, withheld));
             HighwayRules.AtClose(sim, closing); // the junction's terminal fees (spec 040 §3.5)
             UtilityRules.AtClose(sim, closing); // sorted waste (spec 042 §3.5)
+            SolarRules.AtClose(sim, closing); // the solar park's spare power (spec 049 §3.4)
             if (TownDebtRules.On(sim)) TownDebtRules.RepayAdvance(sim, closing, untied + tied);
 
             // 2. Depreciation of the works.

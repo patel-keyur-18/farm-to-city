@@ -10,7 +10,7 @@ namespace Sim.Content
         {
             const string root = "town";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate", "police", "fire", "embankment", "crimeSize", "river", "plants", "growth", "enlarge");
+            OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate", "police", "fire", "embankment", "crimeSize", "river", "plants", "growth", "enlarge", "solarPark");
             const string lp = root + ".landUse", ep = root + ".estate", hp = root + ".homes";
             JObject h = Object(Required(o, root, "homes"), hp);
             OnlyFields(h, hp, "flatBaseRent", "floorRent", "bigBuilding", "terraceBelonging", "moveOutBelonging", "puccaValue", "oneFamilyHappiness", "shopRent", "shopJobs", "shopTenantChance", "shopTrades", "roadFrontScore", "shopFitOutShare");
@@ -66,6 +66,7 @@ namespace Sim.Content
             {
                 Growth = growth,
                 Enlarge = Enlarge(o, root, treasury, township, secondary, stations[0]),
+                SolarPark = SolarPark(o, root, treasury, map),
                 Secondary = secondary,
                 Stations = stations,
                 Embankment = Embankment(o, root, treasury, map),
@@ -235,6 +236,33 @@ namespace Sim.Content
             {
                 Tile = map == null ? 0 : PlotTile(s, p, "embankment_plot", map), Work = work, Cost = cost, Share = share,
                 BuildHours = BoundedInt(s, p, "buildHours", 1, 24 * 30), Upkeep = Money(Required(s, p, "upkeep"), Join(p, "upkeep")),
+            };
+        }
+
+        private static SolarParkDef SolarPark(JObject o, string root, TreasuryDef treasury, MapDef map)
+        {
+            string p = root + ".solarPark";
+            JObject s = Object(Required(o, root, "solarPark"), p);
+            OnlyFields(s, p, "place", "work", "cost", "share", "buildHours", "upkeep", "powerCut", "makes", "sellShare", "environment");
+            string work = String(Required(s, p, "work"), Join(p, "work"));
+            long cost = Money(Required(s, p, "cost"), Join(p, "cost"));
+            Sim.Core.Maths.Fixed share = Bounded(s, p, "share", "0.05", "1");
+            if (treasury != null)
+            {
+                TownWorkDef found = null;
+                foreach (TownWorkDef w in treasury.Works) if (w.Id == work) found = w;
+                if (found == null) throw new ContentException(Join(p, "work"), "unknown treasury work '" + work + "'");
+                if (found.Cost != Sim.Core.Finance.Money.MulRate(cost, share)) throw new ContentException(Join(p, "share"), "cost times share must equal the work's price (" + found.Cost + ")");
+            }
+            var tiles = new System.Collections.Generic.List<int>(); // every acre of it carries a place of its kind, west to east
+            if (map != null) foreach (PlaceDef x in map.Places) if (x.Kind == "solar_plot") tiles.Add(x.Tile);
+            tiles.Sort();
+            return new SolarParkDef
+            {
+                Tile = map == null ? 0 : PlotTile(s, p, "solar_plot", map), Tiles = tiles.AsReadOnly(), Work = work, Cost = cost, Share = share,
+                BuildHours = BoundedInt(s, p, "buildHours", 1, 24 * 30), Upkeep = Money(Required(s, p, "upkeep"), Join(p, "upkeep")),
+                PowerCut = Bounded(s, p, "powerCut", "0", "0.8"), Makes = Money(Required(s, p, "makes"), Join(p, "makes")), SellShare = Bounded(s, p, "sellShare", "0", "1"),
+                Environment = BoundedInt(s, p, "environment", 0, 100),
             };
         }
 

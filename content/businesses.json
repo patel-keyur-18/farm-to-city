@@ -33,7 +33,7 @@
       "equipment": { "value": 50000, "lifeSeasons": 40 },
       "buildHours": 36, "worker": "baker", "workerSkill": "crafting", "wage": 30000,
       "kgPerHour": 95, "powerPerKg": 0, "repairsShare": 0.02,
-      "openHour": 8, "closeHour": 18,
+      "openHour": 8, "closeHour": 18, "eveningLight": 50,
       "recipes": [
         { "id": "pav",  "inputs": { "atta": 10 }, "output": "pav",  "outputKg": 13, "fuel": 100, "supplies": 150 },
         { "id": "rusk", "inputs": { "pav": 12 },  "output": "rusk", "outputKg": 10, "fuel": 100 }
@@ -46,7 +46,7 @@
       "equipment": { "value": 45000, "lifeSeasons": 40 },
       "buildHours": 24, "worker": "dairyman", "workerSkill": "farming", "wage": 27000,
       "kgPerHour": 190, "powerPerKg": 0, "repairsShare": 0.02,
-      "openHour": 8, "closeHour": 18, "takesMilk": true, "neighbourMilkPremium": 2,
+      "openHour": 8, "closeHour": 18, "eveningLight": 50, "takesMilk": true, "neighbourMilkPremium": 2,
       "recipes": [
         { "id": "paneer_buffalo", "inputs": { "milk_buffalo": 10 }, "output": "paneer", "outputKg": 2,    "fuel": 20 },
         { "id": "curd_cow",       "inputs": { "milk_cow": 10 },     "output": "curd",   "outputKg": 10,   "fuel": 20 },
@@ -64,7 +64,7 @@
       "pitchBuilding": { "value": 8000, "lifeSeasons": 20 },
       "buildHours": 6, "worker": "stallholder", "workerSkill": "crafting", "wage": 12000,
       "capacityPerHour": 400, "repairsShare": 0.02,
-      "openHour": 8, "closeHour": 20,
+      "openHour": 8, "closeHour": 20, "eveningLight": 50,
       "goods": ["potato", "radish", "spinach", "coriander", "methi", "amaranth", "okra", "peas", "banana", "papaya", "guava", "mango", "pav", "paneer", "curd"],
       "good": { "fresh": true }
     },
@@ -74,7 +74,7 @@
       "equipment": { "value": 12000, "lifeSeasons": 20 },
       "buildHours": 12, "worker": "tea_maker", "workerSkill": "crafting", "wage": 12000,
       "capacityPerHour": 300, "repairsShare": 0.02,
-      "openHour": 8, "closeHour": 20, "takesMilk": true, "neighbourMilkPremium": 2,
+      "openHour": 8, "closeHour": 20, "eveningLight": 50, "takesMilk": true, "neighbourMilkPremium": 2,
       "cup": { "milkLitres": 0.06, "supplies": 1.50, "snackKg": 0.05 },
       "goods": ["rusk", "pav"],
       "good": { "milkLitres": 0.08 }
@@ -85,7 +85,7 @@
       "equipment": { "value": 20000, "lifeSeasons": 20 },
       "buildHours": 36, "worker": "halwai", "workerSkill": "crafting", "wage": 20000,
       "kgPerHour": 25, "capacityPerHour": 25, "powerPerKg": 0, "repairsShare": 0.02,
-      "openHour": 8, "closeHour": 20,
+      "openHour": 8, "closeHour": 20, "eveningLight": 50,
       "recipes": [
         { "id": "rasgulla",    "inputs": { "paneer": 0.5 },              "output": "rasgulla",    "outputKg": 1, "fuel": 6, "supplies": 22.5 },
         { "id": "atta_laddoo", "inputs": { "atta": 0.45, "ghee": 0.20 }, "output": "atta_laddoo", "outputKg": 1, "fuel": 4, "supplies": 16 }
@@ -105,7 +105,7 @@
       "building": { "value": 40000, "lifeSeasons": 80 },
       "equipment": { "value": 15000, "lifeSeasons": 20 },
       "buildHours": 48, "worker": "tutor", "workerSkill": "crafting", "wage": 20000,
-      "repairsShare": 0.02, "openHour": 15, "closeHour": 19,
+      "repairsShare": 0.02, "openHour": 15, "closeHour": 19, "eveningLight": 50,
       "tuition": { "batches": 2, "batchSize": 20, "ageMin": 7, "ageMax": 17, "fee": 800, "presets": [1.0, 0.9, 1.1, 1.2], "startStars": 2, "takeUpLow": 0.4, "takeUpHigh": 1.0, "suppliesPerPupil": 50, "gainPerSeason": 1, "gainMax": 10 }
     },
     {
@@ -114,7 +114,7 @@
       "equipment": { "value": 20000, "lifeSeasons": 20 },
       "buildHours": 48, "worker": "cook", "workerSkill": "crafting", "wage": 20000,
       "capacityPerHour": 30, "repairsShare": 0.02,
-      "openHour": 11, "closeHour": 22,
+      "openHour": 11, "closeHour": 22, "eveningLight": 100,
       "meals": {
         "break": [15, 18], "leisureShare": 0.30, "minIncome": 20000,
         "dishes": [
@@ -130,7 +130,7 @@
       "equipment": { "value": 8000, "lifeSeasons": 20 },
       "buildHours": 24, "worker": "shopkeeper", "workerSkill": "crafting", "wage": 12000,
       "capacityPerHour": 400, "repairsShare": 0.02,
-      "openHour": 7, "closeHour": 21,
+      "openHour": 7, "closeHour": 21, "eveningLight": 50,
       "goods": ["atta", "rice_milled", "lentils", "ghee", "rusk", "pav", "paneer", "curd", "chips", "cornflakes", "packed_milk"],
       "good": { }
     },
@@ -238,7 +238,7 @@
       "building": { "value": 180000, "lifeSeasons": 80 },
       "equipment": { "value": 120000, "lifeSeasons": 40 },
       "buildHours": 48, "worker": "doctor", "workerSkill": "crafting", "wage": 48000, "repairsShare": 0.02,
-      "openHour": 8, "closeHour": 20,
+      "openHour": 8, "closeHour": 20, "eveningLight": 50,
       "clinic": { "capacity": 250, "reach": 1500, "fees": [200, 300, 450], "usual": 1, "share": 0.5, "feeShift": [0.15, 0, -0.25], "starShift": 0.05, "feeStars": [0.5, 0, -0.5] }
     },
     {
@@ -246,7 +246,7 @@
       "building": { "value": 240000, "lifeSeasons": 80 },
       "equipment": { "value": 120000, "lifeSeasons": 40 },
       "buildHours": 72, "worker": "hotelier", "workerSkill": "crafting", "wage": 36000, "repairsShare": 0.02,
-      "openHour": 6, "closeHour": 12,
+      "openHour": 6, "closeHour": 12, "eveningLight": 100,
       "crew": { "postWage": 18000, "sizes": [
         { "posts": 5,  "rooms": 8,  "building": 240000, "equipment": 120000 },
         { "posts": 9,  "rooms": 16, "building": 440000, "equipment": 220000 },
@@ -255,7 +255,7 @@
       "hotel": { "travellersPerNight": 40, "rates": [400, 600, 900], "usual": 1, "nightsPerRoom": 90, "occupancy": 0.45, "fullOccupancy": 0.95,
         "rateShift": [0.15, 0, -0.2], "starShift": 0.06, "rateStars": [0.5, 0, -0.5], "suppliesPerNight": 80 }
     },
-    {"id": "tailor", "nameKey": "business.tailor", "era": "village", "use": "commercial", "kind": "tailor", "building": {"value": 25000, "lifeSeasons": 40}, "equipment": {"value": 12000, "lifeSeasons": 20}, "buildHours": 24, "worker": "tailor", "workerSkill": "crafting", "wage": 12000, "capacityPerHour": 4, "repairsShare": 0.02, "openHour": 8, "closeHour": 20, "good": {}},
-    {"id": "carpenter", "nameKey": "business.carpenter", "era": "village", "use": "commercial", "kind": "carpenter", "building": {"value": 25000, "lifeSeasons": 40}, "equipment": {"value": 15000, "lifeSeasons": 20}, "buildHours": 24, "worker": "carpenter", "workerSkill": "crafting", "wage": 15000, "capacityPerHour": 4, "repairsShare": 0.02, "openHour": 8, "closeHour": 20, "good": {}}
+    {"id": "tailor", "nameKey": "business.tailor", "era": "village", "use": "commercial", "kind": "tailor", "building": {"value": 25000, "lifeSeasons": 40}, "equipment": {"value": 12000, "lifeSeasons": 20}, "buildHours": 24, "worker": "tailor", "workerSkill": "crafting", "wage": 12000, "capacityPerHour": 4, "repairsShare": 0.02, "openHour": 8, "closeHour": 20, "eveningLight": 50, "good": {}},
+    {"id": "carpenter", "nameKey": "business.carpenter", "era": "village", "use": "commercial", "kind": "carpenter", "building": {"value": 25000, "lifeSeasons": 40}, "equipment": {"value": 15000, "lifeSeasons": 20}, "buildHours": 24, "worker": "carpenter", "workerSkill": "crafting", "wage": 15000, "capacityPerHour": 4, "repairsShare": 0.02, "openHour": 8, "closeHour": 20, "eveningLight": 50, "good": {}}
   ]
 }
