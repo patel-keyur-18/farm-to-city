@@ -382,6 +382,15 @@ _hspec.loader.exec_module(H)
 SPRITES.update(H.install(R, S, A, G, F, B))
 
 
+# ---------------------------------------------------------------- the City's three buildings (US-350, US-348, US-349)
+
+_yspec = importlib.util.spec_from_file_location("real_city", os.path.join(HERE, "real_city.py"))
+Y = importlib.util.module_from_spec(_yspec)
+sys.modules["real_city"] = Y
+_yspec.loader.exec_module(Y)
+SPRITES.update(Y.install(R, S, A, G, F, B, V))
+
+
 # ---------------------------------------------------------------- main
 
 def main():
