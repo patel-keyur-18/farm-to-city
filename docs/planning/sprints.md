@@ -1830,3 +1830,29 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 3. US-347, with Preview 74 approved before its UI (ADR 0345)
 - [x] 4. Spec 049 written, its open rules closed one per message, approved (2026-12-28)
 - [ ] 5. `balance.yml` at 200 seeds on the branch (US-344 changes rules), the independent review, the pull request
+
+## Sprint 54 · Phase 4 · Town & City (4B: two more floors, bigger public buildings, the solar park, electricity after 20:00)
+
+- **Status:** In progress (started 2026-12-28)
+- **Branch:** `sprint/54-floors-enlarging-solar`, stacked on `sprint/53-real-people-growth-names` (PR #74; ADR 0348)
+- **Goal:** A town grows upward instead of over its fields, its public buildings keep up with it, and it gets its own clean power.
+- **Points:** 24
+- **Specs:** 047 (US-345, US-346) and 049 (US-350, US-362), approved. **For the owner to review this sprint:** 050 Cotton and the textile mill, 051 The mall and the IT firm
+- **Device build:** Yes (a 2,500-person town on the phone: spec 047 §3.6's budgets)
+- **Save schema:** 43 (all four stories, one fixture)
+- **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-345 | Two more floors on the flats | [F15.8](features/F15.8-building-upgrades-and-overlays.md) | 8 | Must | To do |
+| US-346 | Public buildings enlarged | [F15.6](features/F15.6-civic-services-and-coverage.md) | 8 | Must | To do |
+| US-350 | The solar park | [F15.4](features/F15.4-utilities-and-construction.md) | 5 | Must | To do |
+| US-362 | Electricity after 20:00 | [F15.4](features/F15.4-utilities-and-construction.md) | 3 | Must | To do |
+
+**Order of work**
+
+- [ ] 1. US-345 first: the riskiest, because a taller house hides more of the map. Preview 72 (the four-storey house beside a two-storey one, at both zooms) approved before anything else
+- [ ] 2. US-346, with its pages previewed before their UI
+- [ ] 3. US-350 and US-362 together: the map preview with the three plots, the park's page and the hours row, approved, then the build
+- [ ] 4. Specs 050 and 051 written, their open rules closed one per message, approved
+- [ ] 5. The independent review; the Development build and the phone's reading once Sprint 53's checks have passed; `balance.yml` at 200 seeds; the pull request out of draft

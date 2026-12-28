@@ -15,6 +15,7 @@ Farm to City is an offline, single-player farming, township and city simulation 
 Every session starts with no memory. The repository is the only memory.
 
 **At session start:**
+0. Find the top of the stack (`gh stack view`, or the open pull request whose branch no other one is based on) and work there: `main` may be a sprint behind (ADR 0348).
 1. Read this file.
 2. Read `docs/planning/STATUS.md`: the current phase, sprint, next story, open questions and branch.
 3. Read the current sprint file named in `STATUS.md` (`docs/planning/sprints.md`) and the feature file(s) for the next story (`docs/planning/features/`).
@@ -25,7 +26,7 @@ Every session starts with no memory. The repository is the only memory.
 1. Tick the story and task checkboxes in the feature file. Update the sprint file.
 2. Update `docs/planning/STATUS.md`: last done, next up, open questions, branch, anything half-done.
 3. Commit and push.
-4. At the end of a session or sprint, open a pull request to `main` and ask the owner to merge it. The next session clones `main`, so unmerged work is invisible to it.
+4. At the end of a session or sprint, open a pull request to `main` and ask the owner to merge it. The next sprint is stacked on it and starts at once (ADR 0348).
 5. **Every pull request gets labels and a milestone** (owner rule, 2026-10-17). Use only labels and milestones that already exist in the repository:
    - **Milestone:** the phase the sprint belongs to (`Phase 0 · Pre-production`, `Phase 1 · Homestead slice`, `Phase 2 · Hamlet & Village`, `Phase 3 · Township`, `Phase 3.5 · Ad hoc`, `Phase 4 · Town & City`, `Phase 5 · Launch`). The owner's ad hoc work between Phase 3 and Phase 4 is tracked under `Phase 3.5 · Ad hoc`.
    - **`type:` labels**, one for each kind of change in the pull request: `type:feature`, `type:spec`, `type:adr`, `type:bug`, `type:balance`.
@@ -42,6 +43,7 @@ Every session starts with no memory. The repository is the only memory.
 - **When a spec or ADR changes the GDD,** update `docs/GDD.md` in the same commit.
 - **Sprints (ADR 0025)** are 1 week long, with at most 2 specs to review and 1 device build per sprint. Hierarchy: Epic → Feature → User story → Tasks. Story points, MoSCoW priority, and the Definition of Ready and Definition of Done in ADR 0025.
 - **Work on one branch per sprint** (`sprint/NN-short-name`), unless the session assigns a branch. Use small conventional commits (`docs:`, `feat:`, `test:`, `fix:`, `chore:`). One pull request per sprint, merged by the owner.
+- **Sprints are stacked pull requests** (owner rule, 2026-12-28, ADR 0348). When a sprint's pull request is open, the next sprint starts on a branch on top of it (`gh stack init`, `gh stack submit`), while CI and the balance run finish in the background. A fix to the lower sprint goes on its own branch, then up with `gh stack rebase` and `gh stack sync`. The owner merges from the bottom up. At most two sprints in a stack.
 - **Stop for the owner's review at the end of each task.** For anything ambiguous, give a recommendation and ask. Push back when something doesn't make sense.
 - **Independent sprint review (owner rule, 2026-11-18).** Once all of a sprint's stories are built and approved, and before the pull request, dispatch an independent agent (Opus 5.5, high effort) to review the whole sprint against its plan in `sprints.md`: nothing missed, nothing stale, nothing unachievable in the game, every story, task and acceptance criterion done with quality. Fix every finding (or flag it to the owner with evidence), rebuild, run every test project (Sim.Core.Tests, Sim.View.Tests, Game.Services.Tests), and say in the pull request what the review covered, found and fixed.
 - **Every build handed to the owner comes with a test checklist** in `docs/test-checklists/`: what to try, what to expect, what to report.
@@ -460,6 +462,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0345 | US-347 as built: 600 first names and 150 family names, `PersonName` everywhere, `NameRules` the only rule that reads one; no two living people share a full name; a family shares its name, a daughter takes her husband's; the founder chooses his (free, one paid rename for both names); older towns are named once at load (the younger of two alike gets a new first name); full names where somebody is introduced, first names on buttons and a family's own page, "The Verma family (Shankar)" beside another Verma; save schema 42 |
 | 0346 | Sprint 53 independent review: no blocker; a full town's builders stop (the waiting families are cleared at 2,500), two families of one name told apart in a quarrel, the khata list and alerts, the game's own characters kept apart, a family's name inside a sentence uncapitalised, spec 049's slips corrected |
 | 0347 | A business open after 20:00 pays for its light by the hour (50, or 100 for a large place), only where the town's power reaches, to the town like the homes' bills; the solar park makes both 30% cheaper; US-362, 3 points, Sprint 54 |
+| 0348 | Sprints are stacked pull requests (`gh stack`): the next sprint starts on a branch on top of the last one once that one's pull request is open, CI and the balance run read in the background; a fix goes to the lower branch and is carried up; the owner merges from the bottom up; two sprints at most |
 
 ## Current status
 
