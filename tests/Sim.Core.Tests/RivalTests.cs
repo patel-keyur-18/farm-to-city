@@ -190,6 +190,30 @@ namespace Sim.Core.Tests
             Assert.That(city.All(id => RivalRules.Done(sim, id)), Is.True, "and he the last, a year on");
         }
 
+        // ADR 0358: a town without clean water or the grid isn't stuck under a rival: both go into his plan just before the solar park, he builds them one a year or your share starts them at once.
+        [Test]
+        public void City_WithoutWaterOrTheGrid()
+        {
+            Simulation sim = Opposed(1, "[\"watchman_post\", \"solar_park\", \"hospital\", \"college\"]");
+            sim.State.Township.UtilitiesBuilt = 0;
+            string[] Plan() { return RivalRules.Items(sim).Take(6).ToArray(); }
+            Assert.That(Plan(), Is.EqualTo(new[] { "watchman_post", "water_tower", "grid_connection", "solar_park", "hospital", "college" }));
+            Assert.That(sim.Execute(new PayPlanShare(Now(sim), "solar_park")).Reason, Is.EqualTo(RejectReason.NoGrid));
+            Ok(sim, new PayPlanShare(Now(sim), "grid_connection"));
+            Assert.That(UtilityRules.Built(sim, UtilityDef.Grid), Is.True, "connected the day it is paid");
+            Assert.That(Plan(), Does.Not.Contain("grid_connection"), "it stands: no longer in the plan");
+            Ok(sim, new PayPlanShare(Now(sim), "solar_park"));
+
+            Simulation his = Opposed(1, "[\"solar_park\", \"hospital\", \"college\"]");
+            his.State.Township.UtilitiesBuilt = 0;
+            for (int i = 0; i < 6 * 4 && !RivalRules.Done(his, "solar_park"); i++) his.AdvanceTo(TreasuryTests.NextClose(his));
+            Assert.That(new[] { "water_tower", "grid_connection", "solar_park" }.All(id => RivalRules.Done(his, id)), Is.True, "or he builds all three himself");
+
+            Simulation has = Opposed(1, "[\"solar_park\", \"hospital\", \"college\"]");
+            has.State.Township.UtilitiesBuilt = 1 << UtilityDef.Grid | 1 << UtilityDef.Treatment;
+            Assert.That(RivalRules.Items(has).Take(3), Is.EqualTo(new[] { "solar_park", "hospital", "college" }), "a treatment plant is clean water too");
+        }
+
         [Test]
         public void PayTheShare()
         {

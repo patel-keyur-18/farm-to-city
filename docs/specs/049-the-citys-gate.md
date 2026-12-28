@@ -151,7 +151,7 @@ At `EraUnlocked(city)`: the celebration lists what opens, read from content (`un
 
 ### 3.8 A rival chair
 
-The three join the end of his published plan: the solar park, the hospital, the college; one a game year from the treasury's cash, or at once if you pay the share yourself (spec 041 §3.6). So a lost election never blocks the City.
+The three join the end of his published plan: the solar park, the hospital, the college; one a game year from the treasury's cash, or at once if you pay the share yourself (spec 041 §3.6). While the town has no clean water or no grid, the water tower and the grid connection stand in his plan just before them, by the same rule (ADR 0358). So a lost election never blocks the City.
 
 ### 3.9 Processing order
 

@@ -72,6 +72,20 @@ namespace Sim.View.Tests
             Assert.That(ChronicleWords.Line(ctx, new Sim.Core.History.ChronicleEntry { Kind = ChronicleKind.City, A = 1503 }), Is.EqualTo("The town became a city: 1,503 people now."));
         }
 
+        // ADR 0358: with no clean water and no grid, both stand in the rival's plan before the solar park, each with a share you can pay.
+        [Test]
+        public void TheRivalsPlan()
+        {
+            Simulation sim = Situations.Opposed();
+            sim.State.Township.UtilitiesBuilt = 0;
+            SheetVm vm = new SheetVm();
+            RivalSheet.HallSection(ViewKit2.Context(sim), vm);
+            LineVm[] plan = vm.Lines.SkipWhile(l => l.Label != "The council plan").Skip(1).Take(7).ToArray();
+            Assert.That(plan.Select(l => l.Label), Is.EqualTo(new[] { "The watchman's post", "The highway junction", "The water tower", "The grid connection", "The solar park", "The hospital", "The college" }));
+            Assert.That(plan.Skip(4).Take(2).Select(l => l.Action.DisabledReason), Is.EqualTo(new[] { "It needs the grid first", "It needs clean water first" }));
+            Assert.That(plan.Select(l => l.Icon), Does.Contain("village_tower_e").And.Contain("village_grid_e"));
+        }
+
         [Test]
         public void TheCodexCard()
         {

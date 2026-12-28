@@ -102,13 +102,16 @@ namespace Sim.View.Views
             bool afterNext = false;
             foreach (string id in RivalRules.Items(sim)) // the published plan, then the public buildings that are too small
             {
-                var line = new LineVm(s.Get("build.kind." + id), null, Why, 0) { Icon = EnlargeRules.OfWork(sim, id, out _) is int b && b >= 0 ? EnlargeSheet.Picture(sim, b) : id == "watchman_post" ? "watchman_post" : SolarRules.IsWork(sim, id) ? "village_solar_e" : CollegeRules.IsWork(sim, id) ? "village_college" : HospitalRules.IsWork(sim, id) ? "village_hospital" : "highway_gantry" };
+                var line = new LineVm(s.Get("build.kind." + id), null, Why, 0) { Icon = EnlargeRules.OfWork(sim, id, out _) is int b && b >= 0 ? EnlargeSheet.Picture(sim, b) : id == "watchman_post" ? "watchman_post" : SolarRules.IsWork(sim, id) ? "village_solar_e" : CollegeRules.IsWork(sim, id) ? "village_college" : HospitalRules.IsWork(sim, id) ? "village_hospital" : UtilityRules.OfWork(sim, id) == UtilityDef.Tower ? "village_tower_e" : UtilityRules.OfWork(sim, id) == UtilityDef.Grid ? "village_grid_e" : "highway_gantry" };
                 long cost = TreasuryRules.WorkCost(sim, id);
                 if (RivalRules.Done(sim, id)) line.Note = s.Get("rival.planDone");
                 else
                 {
                     line.Note = id == next ? s.Get("rival.planNext", "cost", ctx.Fmt.Coins(cost), "rival", r.Name) : afterNext || next != null ? s.Get("rival.planLater", "cost", ctx.Fmt.Coins(cost)) : s.Get("rival.planWaits", "cost", ctx.Fmt.Coins(cost));
                     line.Action = ActionVm.Checked(ctx, "share:" + id, s.Get("rival.payShare"), null, ActionKind.Secondary, at => new PayPlanShare(at, id));
+                    RejectReason no = line.Action.Enabled ? RejectReason.None : sim.Preview(new PayPlanShare(ctx.Now, id)).Reason;
+                    if (no == RejectReason.NoGrid || no == RejectReason.NoTownWater) // said for this work, not for a night shift (ADR 0358)
+                        line.Action = new ActionVm(line.Action.Id, line.Action.Label, null, line.Action.Kind, false, s.Get(no == RejectReason.NoGrid ? "rival.planNeedsGrid" : "rival.planNeedsWater"), at => new PayPlanShare(at, id));
                     if (id == next) afterNext = true;
                 }
                 vm.Lines.Add(line);
