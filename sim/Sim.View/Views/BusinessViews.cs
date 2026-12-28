@@ -278,6 +278,7 @@ namespace Sim.View.Views
             }
             else if (!t.IsDairyFarm) vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.sales", t)), ctx.Fmt.Coins(p.Sales), "planSales", id)
                 { Note = t.IsClinic ? s.Get("privateClinic.planNote", "n", ctx.Fmt.Integer(p.OwnGrams), "fee", ctx.Fmt.Coins(PrivateClinicRules.Fee(sim, t.Clinic, t.Clinic.Usual))) : t.IsHotel ? HotelSheets.PlanNote(ctx, t, p) : null });
+            if (t.IsClinic && PrivateClinicSheets.WithHospital(ctx, t.Clinic, t.Clinic.Usual, sim.Config.Game.Shops.StartStars, type) is LineVm hospital) vm.Lines.Add(hospital); // spec 049 §3.3
             if (t.IsDairyFarm) DairyFarmSheets.AddPlanLines(ctx, vm, p, id);
             if (!t.IsKiln && !t.IsTuition && !t.IsFirm && !t.Headless && !t.IsDairyFarm && !t.IsClinic && !t.IsHotel) vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.wheat", t), "kg", t.TakesMilk ? ctx.Fmt.Litres(BusinessRules.DefaultOwnPerDay(sim, t)) : ctx.Fmt.Kg(t.OwnPerDay)),
                 "−" + ctx.Fmt.Coins(p.Wheat), "planWheat", id));

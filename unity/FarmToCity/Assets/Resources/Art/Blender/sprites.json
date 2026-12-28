@@ -4298,6 +4298,14 @@
    "ppu": 1056
   },
   {
+   "w": 914,
+   "h": 552,
+   "pivotX": 0.50002,
+   "pivotY": 0.47029,
+   "name": "place_hospital_plot",
+   "ppu": 1056
+  },
+  {
    "w": 940,
    "h": 576,
    "pivotX": 0.50001,
@@ -5479,6 +5487,22 @@
    "pivotX": 0.50049,
    "pivotY": 0.28323,
    "name": "village_haystack",
+   "ppu": 1056
+  },
+  {
+   "w": 1470,
+   "h": 1098,
+   "pivotX": 0.49896,
+   "pivotY": 0.36091,
+   "name": "village_hospital",
+   "ppu": 1056
+  },
+  {
+   "w": 1470,
+   "h": 920,
+   "pivotX": 0.49896,
+   "pivotY": 0.43104,
+   "name": "village_hospital_site",
    "ppu": 1056
   },
   {

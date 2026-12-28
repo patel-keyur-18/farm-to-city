@@ -87,7 +87,7 @@ The three shares are 10,80,000 at year-0 prices: about **29 lakh on day 400**. T
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | Beside the clinic | The clinic stays open with its doctor. Their places add up: the clinic 400 (800 enlarged) and the hospital **1,700**: 2,500 in all, about the largest City (births can take it a little past; the care then thins slowly, never a cliff) | 1,700 |
-| Needs | Clean water that reaches it and the grid; without them it does not open | |
+| Needs | Clean water that reaches it and the grid; without them it can't be ordered | |
 | Better care | With the hospital open, each of the clinic's four effects (spec 023 §3.2) is stronger for everyone covered: | |
 
 | Effect | Clinic alone | With the hospital |
@@ -229,12 +229,12 @@ Becoming a City
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | Each building: share, gift, loan, bond, lots, grant and tender as for the police station; opens after 96 h; upkeep, condition and big repair; refused before the Town | The park: `SolarParkTests.Build`, `SolarParkTests.PaidAsAWork`, `SolarParkTests.Worn`; the college: `CollegeTests.Build`; the hospital: `CityWorksTests.EachBuilding` |
+| AC-1 | Each building: share, gift, loan, bond, lots, grant and tender as for the police station; opens after 96 h; upkeep, condition and big repair; refused before the Town | The park: `SolarParkTests.Build`, `SolarParkTests.PaidAsAWork`, `SolarParkTests.Worn`; the college: `CollegeTests.Build`; the hospital: `HospitalTests.Build` |
 | AC-2 | Intake by marks within the places, only who may, and never a family that couldn't live without the pay; 4 seasons; a graduate's pay, skill and trade | `CollegeTests.Intake`, `CollegeTests.SavingsDrawnOnce`, `CollegeTests.Finish`, `CollegeTests.Subjects_TwoInFive_TwoInFive_OneInFive`, `CollegeTests.Unfunded_And_Worn`; the screens in `CollegeViewTests` |
 | AC-3 | A graduate hired as teacher, engineer or doctor does what a scholarship's does | `CollegeTests.Trades` |
 | AC-4 | Once the college opens no scholarship is offered and a waiting offer is gone; a paid student finishes, returns bonded and takes the post | `CollegeTests.Scholarships` |
 | AC-5 | The hospital's and the clinic's places add up; the five effects as §3.3; alone when the clinic has no doctor | `HospitalTests.Cover`, `HospitalTests.Epidemic` |
-| AC-6 | The private clinic's plan names the hospital, and its visits fall by the overflow only | `HospitalTests.PrivateClinic` |
+| AC-6 | The private clinic's plan names the hospital, and its visits fall by the overflow only | `HospitalTests.PrivateClinic`, `HospitalViewTests.ThePrivateClinicsPlan` |
 | AC-7 | Electricity costs 30% less in the mills, the plant and the pumps, and diesel, coal and fuel not a coin less; the spare is sold by the formula, nothing once all is used; nothing while the park is closed | `SolarParkTests.Cut`, `SolarParkTests.Spare`, `SolarViewTests` |
 | AC-12 | A business open after 20:00 with power pays by the hour, once, to the town, and nothing when shut, unpowered or paying by the kilo; 30% less with the park, homes too; the hours row says it before you choose | `EveningLightTests`, `SolarViewTests.TheHoursRow_SaysItsLight` |
 | AC-8 | Your child: the fee, the seat, no hours meanwhile, home unpaid; the post, the wage from the business into your wallet to the coin, net worth unchanged by it; a daughter's match names the post | `FamilyCollegeTests` |

@@ -133,6 +133,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
+            if (HospitalRules.Working(sim)) return s.Get(ClinicRules.InPost(sim) ? "needs.healthCareHospital" : "needs.healthCareHospitalOnly"); // spec 049 §3.3
             if (!ClinicRules.On(sim) || !ClinicRules.IsOpen(sim)) return s.Get(ClinicRules.On(sim) && ClinicRules.Unlocked(sim) ? "needs.healthCareNoClinic" : "needs.healthCareNotYet");
             if (!ClinicRules.InPost(sim)) return s.Get("needs.healthCareNoDoctor");
             Sim.Core.Land.Building home = sim.State.Land.FindBuilding(x.HomeId);

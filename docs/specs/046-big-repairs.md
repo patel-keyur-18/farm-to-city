@@ -64,8 +64,9 @@ Prices are year-0 prices that follow the price index. Money is `long`; a price t
 | Embankment | Utilities | 20,000 | flood losses saved |
 | Solar park (spec 049) | Utilities | 40,000 | cheaper electricity, power made, environment |
 | College (spec 049) | Education | 32,000 | places for students |
+| Hospital (spec 049) | Health | 36,000 | room for patients |
 
-The last six were built with the district: the repair is 10% of the town's share.
+The last nine were built with the district: the repair is 10% of the town's share.
 
 **What it comes to.** A Township with the school, clinic, grid, hall and playground pays 49,300 every 5 years, about 2,500 a season of an income of about 100,000. A Town with every building pays about 1,79,000 every 5 years, about 9,000 a season. The water and electricity bills of spec 045 bring about 10,000 and 25,000.
 

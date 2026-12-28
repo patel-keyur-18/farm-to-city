@@ -333,6 +333,7 @@ namespace Game.Presentation
                         coins = true;
                         break;
                     case SolarParkOpened _: if (!away) Toast(_strings.Get("away.solar", "pct", _fmt.Percent(global::Sim.Core.Town.SolarRules.Def(Sim).PowerCut))); break; // spec 049 §3.4
+                    case HospitalOpened _: if (!away) Toast(_strings.Get("away.hospital")); break; // spec 049 §3.3
                     case CollegeOpened co: if (!away) Toast(_strings.Get(co.Withdrawn > 0 ? "away.collegeOffers" : "away.college")); break; // spec 049 §3.2
                     case BigBuildingDone bd when bd.Owner == 0: if (!away) Toast(_strings.Get("toast.bigBuilding")); break; // spec 047 §3.3
                     case BuildingEnlarged be: if (!away) Toast(EnlargeSheet.Done(_ctx, be)); break; // spec 047 §3.5

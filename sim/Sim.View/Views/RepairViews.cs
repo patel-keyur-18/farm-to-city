@@ -63,7 +63,7 @@ namespace Sim.View.Views
             var condition = new LineVm(second ? s.Get("repair.conditionOf", "what", Title(ctx, i)) : s.Get("repair.condition"), ConditionText(ctx, i), Why, i * 10 + Condition);
             var repair = new LineVm(second ? s.Get("repair.bigOf", "what", Title(ctx, i)) : s.Get("repair.big"), ctx.Fmt.Coins(RepairRules.Price(sim, i)), Why, i * 10 + Repair)
                 { ValueRight = true, Note = r.ReadyAt > 0 ? When(ctx, i) : s.Get("repair.byTown", "when", When(ctx, i)) };
-            if (second || i == RepairRules.SolarPark || i == RepairRules.College) { vm.Lines.Add(condition); vm.Lines.Add(repair); }
+            if (second || i == RepairRules.SolarPark || i == RepairRules.College || i == RepairRules.Hospital) { vm.Lines.Add(condition); vm.Lines.Add(repair); }
             else
             {
                 int first = vm.Lines.Count > 0 && vm.Lines[0].IsHeader ? 0 : -1, next = vm.Lines.FindIndex(first + 1, l => l.IsHeader); // a page may open with rows of its own, under no heading
