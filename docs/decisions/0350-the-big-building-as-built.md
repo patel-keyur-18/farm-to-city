@@ -6,7 +6,7 @@
 
 ## As built
 
-1. **One command, `PutUpBigBuilding(tile, financing)`,** for an acre with two houses, one or none; its own refusals (`ShopStands`, `StoreysStay`, `HouseForSale`, `WorksUnderWay`, `LandValueLow`, `NoTownWater`, `NoDrains`, `NoElectricity`). The older house commands refuse its layout. A home loan may pay part of it.
+1. **One command, `PutUpBigBuilding(tile, financing)`,** for an acre with two houses, one or none; its own refusals (`ShopStands`, `StoreysStay`, `HouseForSale`, `WorksUnderWay`, `LandValueLow`, `NoTownWater`, `NoDrains`, `NoElectricity`). The older house commands refuse its layout. The command accepts a home loan for part of it, but no page offers one (the owner, 2026-12-28, ADR 0354).
 2. **The price is worked out, not written:** the whole building (`big_building` in the construction kinds) less a new pucca house's materials and masons for each pucca house there, plus 50 mason-days a house taken down.
 3. **`floorRent`** (1, 1.08, 1, 0.95) replaces `firstFloorPremium`. A flat's floor is asked of its building (`FlatRules.Floor`), since flat 3 is upstairs in a house and on the ground in a big building.
 4. **The books:** the old houses' accumulated wear is written off against their cost, and the building starts on what was left of them and what it cost.

@@ -32,6 +32,6 @@ An independent agent (Opus, high effort) read the whole sprint against its plan.
 - **Lots:** the choice of your own lots on the row that issues a bond is the highway junction's alone. For every other work, the solar park too, you buy lots from the bond's page once it is issued.
 - **Bonds for enlarging:** a bond needs a work of 3,00,000. The dearest step is 1,40,000, so a step can only be paid by a loan.
 
-## With the owner
+## Decided by the owner (2026-12-28)
 
-- **A home loan for a big building.** The rule allows one (ADR 0350), but no page offers it. Recommendation: leave it out. A town where one can stand usually has the 5 to 9 lakh in cash.
+- **No home loan for a big building** (option A). You pay it in cash: a town where one can stand usually has the 5 to 9 lakh. No page offers a loan; the command still accepts one (ADR 0350 §1), and nothing uses it.
