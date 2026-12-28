@@ -4338,6 +4338,14 @@
    "ppu": 1056
   },
   {
+   "w": 914,
+   "h": 552,
+   "pivotX": 0.50002,
+   "pivotY": 0.47029,
+   "name": "place_solar_plot",
+   "ppu": 1056
+  },
+  {
    "w": 940,
    "h": 576,
    "pivotX": 0.50001,
@@ -5663,6 +5671,38 @@
    "pivotX": 0.50359,
    "pivotY": 0.28559,
    "name": "village_sewage_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1142,
+   "h": 686,
+   "pivotX": 0.49769,
+   "pivotY": 0.46131,
+   "name": "village_solar_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1142,
+   "h": 686,
+   "pivotX": 0.49769,
+   "pivotY": 0.46131,
+   "name": "village_solar_m",
+   "ppu": 1056
+  },
+  {
+   "w": 1048,
+   "h": 624,
+   "pivotX": 0.49092,
+   "pivotY": 0.42691,
+   "name": "village_solar_site",
+   "ppu": 1056
+  },
+  {
+   "w": 1142,
+   "h": 686,
+   "pivotX": 0.49769,
+   "pivotY": 0.46131,
+   "name": "village_solar_w",
    "ppu": 1056
   },
   {

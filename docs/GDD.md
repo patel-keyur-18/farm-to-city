@@ -499,7 +499,7 @@ The player can buy materials, produce them, or own the construction company. A s
 | Utility | Ladder | Without it |
 | --- | --- | --- |
 | Water | Well → tower → treatment plant (Phase 3: to the tower, ADR 0107) | Growth capped, disease |
-| Power | None → diesel generator → grid connection → a solar park (the City's; 30% cheaper electricity for the mills, the food plant, the pumps and the City's businesses, the spare sold for the town: spec 049) | No factories, no night shifts |
+| Power | None → diesel generator → grid connection → a solar park (the City's; 30% cheaper electricity for the mills, the food plant, the pumps, the homes and the City's businesses, the spare sold for the town: spec 049). A business open after 20:00 pays the town for its light by the hour (ADR 0347) | No factories, no night shifts |
 | Sanitation | Pit → drains → sewage plant | Disease, lower land value |
 | Waste | None → collection → recycling | Pollution, unhappiness |
 

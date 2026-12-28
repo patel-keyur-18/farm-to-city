@@ -14,7 +14,7 @@ namespace Tools.Balancer
     /// </summary>
     public sealed class CityBot : TownBot
     {
-        private static readonly string[] Works = { "water_tower", "drains", "water_treatment", "lane_w1", "lane_w2", "lane_w3", "lane_w4", "lane_e1", "lane_e2", "lane_e3" };
+        private static readonly string[] Works = { "water_tower", "drains", "water_treatment", "lane_w1", "lane_w2", "lane_w3", "lane_w4", "lane_e1", "lane_e2", "lane_e3", "solar_park" };
 
         public override string Name { get { return "city"; } }
 

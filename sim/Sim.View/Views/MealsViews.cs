@@ -64,7 +64,7 @@ namespace Sim.View.Views
         {
             var s = ctx.Strings;
             long id = b.Id;
-            vm.Lines.Add(new LineVm(s.Get("meals.sittings"), Sittings_(ctx, t), Why, id * 100 + Sittings) { Icon = "restaurant", Note = s.Get("meals.sittingsNote") });
+            vm.Lines.Add(new LineVm(s.Get("meals.sittings"), Sittings_(ctx, t), Why, id * 100 + Sittings) { Icon = "restaurant", Note = s.Get("meals.sittingsNote") + (SolarSheet.LightNote(ctx, b) is string light ? " " + light : "") });
             int on = MealsRules.DishesOn(t.Meals, b.DishesOff);
             for (int i = 0; i < t.Meals.Dishes.Count; i++)
             {

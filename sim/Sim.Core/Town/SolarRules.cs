@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Sim.Core.Commands;
 using Sim.Core.Definitions;
 using Sim.Core.Events;
@@ -77,7 +78,63 @@ namespace Sim.Core.Town
         /// <summary>What the park makes a season, at the full price.</summary>
         public static long Makes(Simulation sim) { return MarketRules.Indexed(sim, Def(sim).Makes); }
 
-        /// <summary>What the coming close would sell of what is not used so far; nothing while it doesn't work.</summary>
+        /// <summary>One user of electricity and what it uses a season, at the full price: a business's machines or its evening light, or a pump (1 the well's, 2 the borewell's).</summary>
+        public readonly struct Use
+        {
+            public readonly long BusinessId;
+            public readonly int Pump;
+            public readonly bool Light;
+            public readonly long Full;
+
+            public Use(long businessId, int pump, bool light, long full) { BusinessId = businessId; Pump = pump; Light = light; Full = full; }
+        }
+
+        /// <summary>
+        /// Who uses electricity, and how much a season, the largest first: machines by what they paid in the last closed season (this one so far in a business's first), the light at today's hours, the
+        /// pumps for the acres they water now. What each saves is <c>powerCut</c> of it.
+        /// </summary>
+        public static List<Use> Uses(Simulation sim)
+        {
+            var list = new List<Use>();
+            Fixed full = Fixed.One / Rate(sim);
+            if (sim.State.Businesses != null)
+                foreach (Business.Business b in sim.State.Businesses.Businesses)
+                {
+                    if (b.Status != Business.BusinessStatus.Open) continue;
+                    BusinessTypeDef t = Business.BusinessRules.TypeOf(sim, b);
+                    if (t.PowerPerKg > Fixed.Zero || t.MillTrade != null || t.Plant != null) // all of its power is electricity
+                    {
+                        bool closed = b.Reports.Count > 0;
+                        long paid = (closed ? b.Reports[b.Reports.Count - 1] : Business.BusinessBooks.Report(b, sim.Period)).Balance(Account.Power);
+                        bool cheap = Working(sim) && (!closed || State(sim).ReadyAt <= (sim.Period - 1) * sim.Clock.SecondsPerSeason);
+                        Put(list, new Use(b.Id, 0, false, cheap ? Money.MulRate(paid, full) : paid));
+                    }
+                    if (Business.BusinessRules.Staffed(sim, b)) Put(list, new Use(b.Id, 0, true, Money.MulRate(Business.LightRules.Season(sim, b), full)));
+                }
+            for (int pump = 1; pump <= 2; pump++) Put(list, new Use(0, pump, false, Money.MulRate(Land.IrrigationRules.PumpPower(sim, pump), full)));
+            return list;
+        }
+
+        private static void Put(List<Use> list, Use use)
+        {
+            if (use.Full <= 0) return;
+            int at = list.Count;
+            while (at > 0 && list[at - 1].Full < use.Full) at--;
+            list.Insert(at, use);
+        }
+
+        /// <summary>The electricity your businesses and pumps use a season, at the full price; this season's once it is past what they usually use.</summary>
+        public static long SeasonUse(Simulation sim)
+        {
+            long sum = 0;
+            foreach (Use u in Uses(sim)) sum += u.Full;
+            return System.Math.Max(sum, sim.State.Township.PowerUsed);
+        }
+
+        /// <summary>What the coming close is expected to sell; nothing while it doesn't work.</summary>
+        public static long SpareAhead(Simulation sim) { return Working(sim) ? SpareOf(sim, SeasonUse(sim)) : 0; }
+
+        /// <summary>What a close would sell now, on what was really used; nothing while it doesn't work.</summary>
         public static long Spare(Simulation sim) { return Working(sim) ? SpareOf(sim, sim.State.Township.PowerUsed) : 0; }
 
         /// <summary>What the spare brings the town in a season that uses this much.</summary>

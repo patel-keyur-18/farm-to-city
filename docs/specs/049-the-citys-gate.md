@@ -115,7 +115,7 @@ The three shares are 10,80,000 at year-0 prices: about **29 lakh on day 400**. T
 | Homes and late hours (C6) | The homes' electricity bill (spec 045: 100 a season) and the evening bill (§3.10) are 30% less too: 70 a home. The town then takes in less from bills: at 1,500 people about 15,000 less a season, against up to 20,000 for the spare power; the park's page shows both | |
 | Smoke | None (the diesel generator already goes when the grid comes, spec 025) | |
 | Reputation | Environment +5 while it works | 5 |
-| Shown | The park's page: power made, used and sold this season, what it saved each of your businesses, what it brought the town; the power row on the Town page; each with a *Why?* | |
+| Shown | The park's page: power made, used and sold this season, what it saved each of your businesses, what it brought the town; the treasury's line *Spare solar power* (Preview 79, ADR 0352); each with a *Why?* | |
 
 ### 3.5 Your children at college (US-351)
 
@@ -229,17 +229,17 @@ Becoming a City
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | Each building: share, gift, loan, bond, lots, grant and tender as for the police station; opens after 96 h; upkeep, condition and big repair; refused before the Town | `CityWorksTests.EachBuilding` |
+| AC-1 | Each building: share, gift, loan, bond, lots, grant and tender as for the police station; opens after 96 h; upkeep, condition and big repair; refused before the Town | The park: `SolarParkTests.Build`; the college and the hospital: `CityWorksTests.EachBuilding` |
 | AC-2 | Intake by marks within the places, only who may, and never a family that couldn't live without the pay; 4 seasons; a graduate's pay, skill and trade | `CollegeTests.Intake`, `CollegeTests.Finish` |
 | AC-3 | A graduate hired as teacher, engineer or doctor does what a scholarship's does | `CollegeTests.Trades` |
 | AC-4 | Once the college opens no scholarship is offered and a waiting offer is gone; a paid student finishes, returns bonded and takes the post | `CollegeTests.Scholarships` |
 | AC-5 | The hospital's and the clinic's places add up; the five effects as §3.3; alone when the clinic has no doctor | `HospitalTests.Cover`, `HospitalTests.Epidemic` |
 | AC-6 | The private clinic's plan names the hospital, and its visits fall by the overflow only | `HospitalTests.PrivateClinic` |
-| AC-7 | Electricity costs 30% less in the mills, the plant and the pumps, and diesel, coal and fuel not a coin less; the spare is sold by the formula, nothing once all is used; nothing while the park is closed | `SolarParkTests.Cut`, `SolarParkTests.Spare` |
-| AC-12 | A business open after 20:00 with power pays by the hour, once, to the town, and nothing when shut, unpowered or paying by the kilo; 30% less with the park, homes too; the hours row says it before you choose | `EveningLightTests` |
+| AC-7 | Electricity costs 30% less in the mills, the plant and the pumps, and diesel, coal and fuel not a coin less; the spare is sold by the formula, nothing once all is used; nothing while the park is closed | `SolarParkTests.Cut`, `SolarParkTests.Spare`, `SolarViewTests` |
+| AC-12 | A business open after 20:00 with power pays by the hour, once, to the town, and nothing when shut, unpowered or paying by the kilo; 30% less with the park, homes too; the hours row says it before you choose | `EveningLightTests`, `SolarViewTests.TheHoursRow_SaysItsLight` |
 | AC-8 | Your child: the fee, the seat, no hours meanwhile, home unpaid; the post, the wage from the business into your wallet to the coin, net worth unchanged by it; a daughter's match names the post | `FamilyCollegeTests` |
 | AC-9 | The gate's four goals latch, in any order; the unlock once; never blocked by a lost election | `CityGateGoalTests`, `RivalPlanTests.City` |
-| AC-10 | Older saves take the new plots' ground; round trips | `MigrationTests.Solar43`, `MigrationTests.City44` |
+| AC-10 | Older saves take the new plots' ground; round trips | `SolarParkTests.SavedAndCloned`, `MigrationTests` (`schema43` fixtures), `MigrationTests.City44` |
 | AC-11 | Every number has a *Why?*; books add up; every page fits at 80, 100 and 125% | `WhyTests`, `BooksAddUpTests`, `SheetLayoutCheck` |
 
 ## 9. Balancing hooks

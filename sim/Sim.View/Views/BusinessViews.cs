@@ -676,6 +676,7 @@ namespace Sim.View.Views
             var hours = new LineVm(s.Get("business.hours"), BusinessWords.Hours(ctx, open, close), "businessHours", id);
             hours.Action = ActionVm.Checked(ctx, "hours", s.Get("business.change"), BusinessWords.Hours(ctx, nextHours[0], nextHours[1]), ActionKind.Secondary,
                 at => new SetBusiness(at, id, nextHours[0], nextHours[1], fee, ownNow, market));
+            hours.Note = SolarSheet.LightNote(ctx, b); // a night shift's light (spec 049 §3.10)
             vm.Lines.Add(hours);
             if (t.IsKiln) { AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its hours and its cash: the rest is the hand's rate
             if (t.ByRecipe)

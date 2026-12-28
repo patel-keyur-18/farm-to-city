@@ -524,7 +524,7 @@ namespace Sim.Core.Town
             r.MarketShops = feeShops;
             r.Highway = HighwayRules.IsBuilt(sim) ? HighwayRules.Fee(sim) : 0;
             r.Waste = UtilityRules.SortedWaste(sim);
-            r.Solar = SolarRules.Spare(sim);
+            r.Solar = SolarRules.On(sim) ? SolarRules.SpareAhead(sim) : 0;
             r.Light = Business.LightRules.Expected(sim);
             r.Bills = BillRules.Expected(sim);
             return r;

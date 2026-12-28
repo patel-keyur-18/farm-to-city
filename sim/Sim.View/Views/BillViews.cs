@@ -41,10 +41,12 @@ namespace Sim.View.Views
         }
 
         /// <summary>The treasury's two rows of <em>Money in</em>, each while its service brings anything.</summary>
-        internal static void Treasury(ViewContext ctx, List<LineVm> lines, BillRules.Bills b)
+        internal static void Treasury(ViewContext ctx, List<LineVm> lines, BillRules.Bills b, long light)
         {
             var s = ctx.Strings;
-            if (b.Power > 0) lines.Add(new LineVm(s.Get("bill.townPower"), ctx.Fmt.Coins(b.Power), TownPowerWhy, 0) { ValueRight = true, Note = Who(ctx, b.PowerPaid, b.PowerLetOff) });
+            if (b.Power + light > 0)
+                lines.Add(new LineVm(s.Get("bill.townPower"), ctx.Fmt.Coins(b.Power + light), TownPowerWhy, 1)
+                    { ValueRight = true, Note = Who(ctx, b.PowerPaid, b.PowerLetOff) + (light > 0 ? " · " + s.Get("light.treasury", "amount", ctx.Fmt.Amount(light)) : "") });
             if (b.Water > 0) lines.Add(new LineVm(s.Get("bill.townWater"), ctx.Fmt.Coins(b.Water), TownWaterWhy, 0) { ValueRight = true, Note = Who(ctx, b.WaterPaid, b.WaterLetOff) });
         }
 
@@ -91,17 +93,18 @@ namespace Sim.View.Views
             return vm;
         }
 
-        private static WhyVm TownPower(ViewContext ctx, long id) { return TownBills(ctx, false); }
+        private static WhyVm TownPower(ViewContext ctx, long id) { return TownBills(ctx, false, id == 1 ? TreasuryRules.Income(ctx.Sim).Light : 0); }
 
         private static WhyVm TownWater(ViewContext ctx, long id) { return TownBills(ctx, true); }
 
-        private static WhyVm TownBills(ViewContext ctx, bool water)
+        private static WhyVm TownBills(ViewContext ctx, bool water, long light = 0)
         {
             BillRules.Bills b = BillRules.Expected(ctx.Sim);
-            WhyVm vm = New(ctx, water ? "why.bill.townWater.title" : "why.bill.townPower.title", Money(ctx, water ? b.Water : b.Power));
+            WhyVm vm = New(ctx, water ? "why.bill.townWater.title" : "why.bill.townPower.title", Money(ctx, water ? b.Water : b.Power + light));
             Row(vm, ctx, "why.bill.price", Money(ctx, water ? BillRules.WaterPrice(ctx.Sim) : BillRules.PowerPrice(ctx.Sim)));
             Row(vm, ctx, "why.bill.paying", ctx.Fmt.Integer(water ? b.WaterPaid : b.PowerPaid));
             Row(vm, ctx, "why.bill.letOff", ctx.Fmt.Integer(water ? b.WaterLetOff : b.PowerLetOff));
+            if (light > 0) Row(vm, ctx, "why.bill.light", Money(ctx, light));
             Text(vm, ctx, water ? "why.bill.townWater.text" : "why.bill.townPower.text");
             return vm;
         }

@@ -673,9 +673,21 @@ def stone_row(rnd, x0, x1, y, z, n, r):
     return out
 
 
+def glyph_solar(o):
+    """The solar park's sign: a sun over a tilted panel."""
+    gdisc(o, "sun", 0.013, 0.245, 0.190, 0xE9A92B)
+    for k in range(8):
+        a = k * math.tau / 8
+        gbox(o, "ray%d" % k, (0.008, 0.005, 0.0024), 0.245 + math.cos(a) * 0.0195, 0.190 + math.sin(a) * 0.0195, 0xE9A92B, rot=Matrix.Rotation(-a, 3, "Y"))
+    gbox(o, "panel", (0.062, 0.005, 0.030), 0.206, 0.155, 0x1F4C86)
+    for k in (-1, 0, 1):
+        gbox(o, "cell%d" % k, (0.0016, 0.006, 0.030), 0.206 + k * 0.0155, 0.155, 0xC9D3DE)
+    gbox(o, "cellRow", (0.062, 0.006, 0.0016), 0.206, 0.155, 0xC9D3DE)
+
+
 PLOTS = {"embankment": glyph_bank, "treatment": glyph_treatment, "sewage": glyph_sewage, "police": glyph_police, "fire": glyph_fire, "school": glyph_school, "secondary": glyph_school, "clinic": glyph_cross, "quarters": glyph_house, "watchman": glyph_lamp, "hall": glyph_hall,
          "playground": glyph_swing, "tower": glyph_tank, "generator": glyph_generator, "grid": glyph_grid, "drains": glyph_drains,
-         "collection": glyph_bin}
+         "collection": glyph_bin, "solar": glyph_solar}
 
 
 # ---------------------------------------------------------------- public buildings
@@ -1617,7 +1629,7 @@ def install(render, samples, animals, ground_mod, farm, business):
     put("village_handpump", model_handpump, scale=1.3)
     for kind, glyph in PLOTS.items():
         put("place_%s_plot" % kind, lambda glyph=glyph: glyph_board([], glyph), scale=R.BUILDING_SCALE / 1.2)
-    bases = {name: (None if name.startswith("village_embankment") or name == "place_embankment_plot" else name) for name in sprites}
+    bases = {name: (None if name.startswith("village_embankment") or name in ("place_embankment_plot", "place_solar_plot") else name) for name in sprites}
     for name in sprites:   # an enlarged building keeps its first picture's anchor and may reach past its frame
         if name.endswith(("_1_e", "_2_e")) and name.startswith("village_") and "house" not in name:
             bases[name] = "village_collection_e" if "recycling" in name else name[:-4] + "_e"

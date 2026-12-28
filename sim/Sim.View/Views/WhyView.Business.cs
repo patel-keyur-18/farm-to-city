@@ -133,6 +133,7 @@ namespace Sim.View.Views
             Text(vm, ctx, b.Worker == WorkerKind.Founder ? BusinessWords.Key(ctx, "why.businessHours.you", t) : "why.businessHours.worker");
             Sim.Core.People.Worker w = BusinessRules.HiredWorker(ctx.Sim, b);
             if (w != null) Row(vm, ctx, "why.businessHours.overtime", Money(ctx, Sim.Core.People.WorkRules.OvertimeHour(ctx.Sim, w)));
+            LightRows(ctx, vm, b, t, season: true); // spec 049 §3.10
             return vm;
         }
 

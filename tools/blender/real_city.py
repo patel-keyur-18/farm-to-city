@@ -1,9 +1,9 @@
 """
 Spec 049 §3.1 (US-350, US-348, US-349): what the City asks the district to build, on the scrub between the main road and the highway, facing the highway.
 
-  solar_park_w / _m / _e   one acre each of the solar park, side by side: four rows of panels that run on into the next acre, the fence along both sides and at the two ends;
+  village_solar_w / _m / _e   one acre each of the solar park, side by side: four rows of panels that run on into the next acre, the fence along both sides and at the two ends;
                            the east end by the estate road has the gate, the inverter house and its transformer
-  solar_park_site          one acre while it is built: posts and rails, a first row of panels, crates and a cable trench
+  village_solar_site          one acre while it is built: posts and rails, a first row of panels, crates and a cable trench
   city_college             two acres: a long two-storey block with a clock tower, its lawns, the library beside it
   city_hospital            two acres: a three-storey block with the red cross, the emergency porch, an ambulance
 Each is framed to itself (no recorded frame), like the estate's pieces. The solar acres are in acres (1 = the tile); the two buildings at the village's building scale.
@@ -324,6 +324,6 @@ def install(render, samples, animals, ground, farm, business, village):
     R, S, A, G, F, B, V = render, samples, animals, ground, farm, business, village
     scale = R.BUILDING_SCALE * R.VILLAGE_SCALE
     return {
-        "solar_park_w": lambda: solar_acre("w"), "solar_park_m": lambda: solar_acre("m"), "solar_park_e": lambda: solar_acre("e"), "solar_park_site": lambda: solar_acre("site"),
+        "village_solar_w": lambda: solar_acre("w"), "village_solar_m": lambda: solar_acre("m"), "village_solar_e": lambda: solar_acre("e"), "village_solar_site": lambda: solar_acre("site"),
         "city_college": lambda: R.group(city_college(), scale=scale), "city_hospital": lambda: R.group(city_hospital(), scale=scale),
     }

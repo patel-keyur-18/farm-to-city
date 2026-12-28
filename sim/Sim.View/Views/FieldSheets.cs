@@ -211,6 +211,7 @@ namespace Sim.View.Views
             if (kind == "spare_plot") SecondarySheet.Fill(ctx, vm); // spec 036 §3.6, US-313
             if (StationSheet.OfPlot(kind) >= 0) StationSheet.Fill(ctx, vm, StationSheet.OfPlot(kind)); // spec 043 §3.1, US-314
             if (kind == "embankment_plot") EmbankmentSheet.Fill(ctx, vm); // spec 043 §3.3, US-318
+            if (kind == "solar_plot") SolarSheet.Fill(ctx, vm); // spec 049 §3.4, US-350
             if (kind == "council_hall") { Mayor.HallRow(ctx, vm); RoadSheet.Fill(ctx, vm); RoadWayViews.HallSection(ctx, vm); HighwaySheet.HallSection(ctx, vm); RivalSheet.HallSection(ctx, vm); } // spec 023 §3.3, spec 039
             if (kind == "clinic_plot") ClinicSheet.Fill(ctx, vm); // spec 023 §3.1, US-148
             if (kind == "quarters_plot") ClinicSheet.FillQuarters(ctx, vm);

@@ -503,6 +503,10 @@ namespace Sim.View.Views
         public int ClinicTile { get; internal set; } = -1;
         public int ClinicStage { get; internal set; }
 
+        /// <summary>The solar park's acres, west to east (from the Town), and its stage: the plot's sign, the works, the park (spec 049 §3.4).</summary>
+        public IReadOnlyList<int> SolarTiles { get; internal set; }
+        public int SolarStage { get; internal set; }
+
         /// <summary>The standing public buildings that can be enlarged (spec 047 §3.5): the picture of each at its size, and whether the next step is being built.</summary>
         public List<EnlargedVm> Enlarged { get; } = new List<EnlargedVm>();
         public int QuartersTile { get; internal set; } = -1;
@@ -1369,6 +1373,11 @@ namespace Sim.View.Views
             {
                 Sim.Core.Town.DistrictBuildStatus em = Sim.Core.Town.FloodRules.State(sim).Status;
                 map.EmbankmentTile = Sim.Core.Town.FloodRules.Embankment(sim).Tile;
+                if (Sim.Core.Town.SolarRules.On(sim))
+                {
+                    map.SolarTiles = Sim.Core.Town.SolarRules.Def(sim).Tiles;
+                    map.SolarStage = (int)Sim.Core.Town.SolarRules.State(sim).Status;
+                }
                 map.EmbankmentStage = em == Sim.Core.Town.DistrictBuildStatus.Open ? 2 : em == Sim.Core.Town.DistrictBuildStatus.Building ? 1 : 0;
                 foreach (Sim.Core.Land.Tile bank in sim.State.Land.Tiles) if (bank.Terrain == Sim.Core.Definitions.Terrain.Bank) map.Banks.Add(bank.Id);
                 if (Sim.Core.Town.EventRules.PlantsFloodedUntil(sim) > 0) // water stands on the plain while a flood has the plants stopped

@@ -106,7 +106,8 @@ namespace Sim.View.Views
                 vm.Lines.Add(new LineVm(s.Get("tax.business"), ctx.Fmt.Coins(income.Business), "taxBusiness", 0) { Note = s.Get("treasury.businessNote", "you", ctx.Fmt.Amount(income.BusinessYou), "shops", ctx.Fmt.Amount(income.BusinessShops)) });
             if (income.Market > 0)
                 vm.Lines.Add(new LineVm(s.Get("tax.market"), ctx.Fmt.Coins(income.Market), "taxMarket", 0) { Note = s.Get("treasury.businessNote", "you", ctx.Fmt.Amount(income.MarketYou), "shops", ctx.Fmt.Amount(income.MarketShops)) });
-            BillViews.Treasury(ctx, vm.Lines, income.Bills); // spec 045 §7
+            BillViews.Treasury(ctx, vm.Lines, income.Bills, income.Light); // spec 045 §7, with the evening light of your businesses (spec 049 §3.10)
+            SolarSheet.Treasury(ctx, vm.Lines, income.Solar);
             if (income.Rents > 0) vm.Lines.Add(new LineVm(s.Get("treasury.rents"), ctx.Fmt.Coins(income.Rents), "treasuryRents", 0) { Note = s.Get("treasury.rentsNote") });
             if (income.Highway > 0) vm.Lines.Add(new LineVm(s.Get("treasury.highway"), ctx.Fmt.Coins(income.Highway), HighwaySheet.Why, HighwaySheet.Fee));
             if (income.Waste > 0) vm.Lines.Add(new LineVm(s.Get("treasury.waste"), ctx.Fmt.Coins(income.Waste), UtilitySheet.Why, UtilityDef.Recycling * 100 + UtilitySheet.Earns));
@@ -142,7 +143,7 @@ namespace Sim.View.Views
         internal static long Comes(TreasuryRules.SeasonIncome r)
         {
             long sum = 0;
-            foreach (long v in new[] { r.Untied, r.Tied, r.Held, -r.AdvanceTaken, r.House, r.Business, r.Market, r.Highway, r.Rents, r.Waste, r.Bills.Power, r.Bills.Water }) sum += Money.RoundToCoin(v);
+            foreach (long v in new[] { r.Untied, r.Tied, r.Held, -r.AdvanceTaken, r.House, r.Business, r.Market, r.Highway, r.Rents, r.Waste, r.Bills.Power + r.Light, r.Solar, r.Bills.Water }) sum += Money.RoundToCoin(v);
             return sum;
         }
 
