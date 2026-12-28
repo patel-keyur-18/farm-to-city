@@ -319,6 +319,7 @@ namespace Sim.View.Views
             Tabs(ctx, vm, "tab:town");
             int households = town.Households.Count;
             vm.Subtitle = s.Get(town.Family != null ? "town.subtitleFamily" : "town.subtitle", "people", s.Plural("town.people", town.Population), "households", s.Plural("town.households", households));
+            if (Sim.Core.Town.TownshipRules.CityReached(sim)) vm.Subtitle = s.Get("town.subtitleCity", "line", vm.Subtitle); // spec 049 §3.7
             LineVm growth = GrowthLine.Row(ctx); // spec 047 §3.2: first, what holds growth back
             if (growth != null) vm.Lines.Add(growth);
             if (households > 0)

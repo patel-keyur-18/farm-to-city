@@ -24,6 +24,7 @@ namespace Sim.Core.Tests
             RepairRules.Of(sim, RepairRules.College).Due = 77;
             HospitalRules.State(sim).Status = DistrictBuildStatus.Open; // US-349: the hospital, worn once
             RepairRules.Of(sim, RepairRules.Hospital).Step = 1;
+            sim.State.Township.CityMet = CityGateRules.College; // US-338: a goal of the City met
             sim.State.CommandLog.Checkpoint(null); // the test's own cash commands have no save encoding
             sim.DrainEvents();
             File.WriteAllBytes(City44Fixture, SaveCodec.Write(sim.State, sim.Config, Wall0, 0, 0));
@@ -39,6 +40,7 @@ namespace Sim.Core.Tests
             Simulation sim = Simulation.FromState(SolarKit.Town().Config, r.State);
             Assert.That((CollegeRules.IsOpen(sim), RepairRules.Of(sim, RepairRules.College).Due), Is.EqualTo((true, 77L)));
             Assert.That((HospitalRules.IsOpen(sim), RepairRules.Of(sim, RepairRules.Hospital).Step), Is.EqualTo((true, 1)));
+            Assert.That(sim.State.Township.CityMet, Is.EqualTo(CityGateRules.College));
             Citizen graduate = CollegeRules.Graduates(sim).Single();
             Assert.That(graduate.Subject, Is.EqualTo(ScholarSubject.Engineer));
             Citizen student = CollegeRules.Students(sim).First();

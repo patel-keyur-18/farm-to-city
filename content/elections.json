@@ -14,7 +14,7 @@
     "scandalPoints": 8
   },
   "moods": { "slots": [2, 3, 4], "grant": 150000 },
-  "plan": ["watchman_post", "highway_junction", "solar_park"],
+  "plan": ["watchman_post", "highway_junction", "solar_park", "hospital", "college"],
   "planEverySeasons": 4,
   "borrowShare": 0.5,
   "motion": { "afterSeasons": 8, "under": 45, "closes": 2, "reputation": 55 },

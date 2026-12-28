@@ -25,7 +25,7 @@ namespace Sim.Core.Tests
         /// <summary>A Town an hour on, 20,00,000 in the treasury, and a plan of two works the town can start (the test fixture has no paved main road for the junction).</summary>
         internal static Simulation Town(string plan = "[\"watchman_post\", \"community_hall\"]")
         {
-            Simulation sim = TownshipTests.Start(cohort: true, edit: (f, j) => f == "elections.json" ? j.Replace("[\"watchman_post\", \"highway_junction\", \"solar_park\"]", plan) : j);
+            Simulation sim = TownshipTests.Start(cohort: true, edit: (f, j) => f == "elections.json" ? j.Replace("[\"watchman_post\", \"highway_junction\", \"solar_park\", \"hospital\", \"college\"]", plan) : j);
             TownshipTests.Families(sim, 2);
             TreasuryTests.Township(sim);
             Ok(sim, new DebugNextEra());
@@ -173,16 +173,21 @@ namespace Sim.Core.Tests
             Assert.That(RivalRules.Done(sim, "community_hall"), Is.True, "the next, a year on");
         }
 
-        // Spec 049 §3.8: the solar park ends his published plan, so a lost election never blocks the City.
+        // Spec 049 §3.8, AC-9: the City's three buildings end his published plan; he starts one a game year from the treasury's cash, or at once when you pay the share.
         [Test]
-        public void PlanEndsWithTheSolarPark()
+        public void City()
         {
-            Assert.That(ElectionRules.Def(SolarKit.Town()).Plan.Last(), Is.EqualTo("solar_park"));
-            Simulation sim = Opposed(1, "[\"solar_park\"]");
-            sim.State.Township.UtilitiesBuilt |= 1 << UtilityDef.Grid;
+            string[] city = { "solar_park", "hospital", "college" };
+            Assert.That(ElectionRules.Def(SolarKit.Town()).Plan.Skip(2), Is.EqualTo(city));
+            Simulation sim = Opposed(1, "[\"solar_park\", \"hospital\", \"college\"]");
+            sim.State.Township.UtilitiesBuilt |= 1 << UtilityDef.Grid | 1 << UtilityDef.Tower;
             sim.AdvanceTo(TreasuryTests.NextClose(sim));
-            Assert.That(RivalRules.Done(sim, "solar_park"), Is.True, "he starts it from the treasury's cash");
-            Assert.That(SolarRules.State(sim).Status, Is.Not.EqualTo(DistrictBuildStatus.None));
+            Assert.That(city.Select(id => RivalRules.Done(sim, id)), Is.EqualTo(new[] { true, false, false }), "he starts the first from the treasury's cash");
+            Ok(sim, new PayPlanShare(Now(sim), "college"));
+            Assert.That(CollegeRules.State(sim).Status, Is.EqualTo(DistrictBuildStatus.Building), "your share starts another at once");
+            sim.AdvanceTo(P(sim).LastStart + 4 * Season(sim));
+            sim.AdvanceTo(TreasuryTests.NextClose(sim));
+            Assert.That(city.All(id => RivalRules.Done(sim, id)), Is.True, "and he the last, a year on");
         }
 
         [Test]

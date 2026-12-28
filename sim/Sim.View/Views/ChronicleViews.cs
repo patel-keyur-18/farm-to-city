@@ -35,7 +35,8 @@ namespace Sim.View.Views
                 case ChronicleKind.Hamlet:
                 case ChronicleKind.Village:
                 case ChronicleKind.Township:
-                case ChronicleKind.Town: return s.Get(key, "n", ctx.Fmt.Integer(e.A));
+                case ChronicleKind.Town:
+                case ChronicleKind.City: return s.Get(key, "n", ctx.Fmt.Integer(e.A));
                 case ChronicleKind.FirstSettler:
                 case ChronicleKind.FirstChild:
                 case ChronicleKind.FirstLiterateChild:
@@ -93,6 +94,7 @@ namespace Sim.View.Views
                 case ChronicleKind.Village:
                 case ChronicleKind.Township:
                 case ChronicleKind.Town:
+                case ChronicleKind.City:
                 case ChronicleKind.RecordHarvest:
                 case ChronicleKind.BusinessSold:
                 case ChronicleKind.FireSurvived:
@@ -251,7 +253,8 @@ namespace Sim.View.Views
                 case ChronicleKind.Hamlet:
                 case ChronicleKind.Village:
                 case ChronicleKind.Township: vm.Value = ctx.Fmt.Integer(e.A); Row("chronicle.why.era", ctx.Fmt.Integer(e.A)); break;
-                case ChronicleKind.Town: vm.Value = ctx.Fmt.Integer(e.A); Row("chronicle.why.town", ctx.Fmt.Integer(e.A)); break;
+                case ChronicleKind.Town:
+                case ChronicleKind.City: vm.Value = ctx.Fmt.Integer(e.A); Row("chronicle.why.town", ctx.Fmt.Integer(e.A)); break;
                 case ChronicleKind.RecordHarvest:
                     vm.Value = ctx.Fmt.Kg(e.A);
                     Row("chronicle.why.recordNow", ctx.Fmt.Kg(e.A));

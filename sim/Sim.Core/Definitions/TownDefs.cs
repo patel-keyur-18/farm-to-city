@@ -54,6 +54,9 @@ namespace Sim.Core.Definitions
 
         /// <summary>The Town's gate (spec 036 §3.8).</summary>
         public TownGateDef Gate { get; internal set; }
+
+        /// <summary>The residents the City's gate asks for (spec 049 §3.6); its three buildings are goals with no number.</summary>
+        public int CityPopulation { get; internal set; }
     }
 
     /// <summary>The solar park (spec 049 §3.4, <c>town.json</c>'s <c>solarPark</c>).</summary>

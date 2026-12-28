@@ -32,8 +32,8 @@ namespace Tools.Balancer
     {
         public sealed class CityResult
         {
-            /// <summary>Per seed: the day the Town came, the day 1,500 people lived there (NaN: never), the most residents seen, and the share of the farm acres with a house at the end.</summary>
-            public readonly List<double> Town = new List<double>(), City = new List<double>(), Farmland = new List<double>();
+            /// <summary>Per seed: the day the Town came, the day 1,500 people lived there and the day the City unlocked (NaN: never), the most residents seen, and the share of the farm acres with a house at the end.</summary>
+            public readonly List<double> Town = new List<double>(), City = new List<double>(), Unlocked = new List<double>(), Farmland = new List<double>();
             public readonly List<int> Most = new List<int>();
 
             /// <summary>At the end: the plots a builder could still take, and the families that found no home.</summary>
@@ -47,13 +47,13 @@ namespace Tools.Balancer
             Runs.Each(seeds, i =>
             {
                 var r = new CityResult();
-                double town = double.NaN, city = double.NaN;
+                double town = double.NaN, city = double.NaN, unlocked = double.NaN;
                 int most = 0;
                 Simulation last = null;
                 Economy.RunBot(config, bot(), seasons, (ulong)(i + 1), sim =>
                 {
                     last = sim;
-                    foreach (Sim.Core.Events.SimEvent e in sim.PendingEvents) if (e is Sim.Core.Events.EraUnlocked u && u.EraId == "town") town = e.SimTime / 86400.0;
+                    foreach (Sim.Core.Events.SimEvent e in sim.PendingEvents) if (e is Sim.Core.Events.EraUnlocked u) { if (u.EraId == "town") town = e.SimTime / 86400.0; else if (u.EraId == "city") unlocked = e.SimTime / 86400.0; }
                     if (sim.State.Treasury == null || !sim.State.Treasury.Opened) return;
                     if (sim.State.Treasury.Cash < 0) r.Broken++;
                     int n = TreasuryRules.Residents(sim);
@@ -63,6 +63,7 @@ namespace Tools.Balancer
                 int house = config.Game.Population.House, farm = last.State.Land.Tiles.Count(t => t.Terrain == Sim.Core.Definitions.Terrain.Farm);
                 r.Town.Add(town);
                 r.City.Add(city);
+                r.Unlocked.Add(unlocked);
                 r.Most.Add(most);
                 r.Farmland.Add((double)last.State.Land.Buildings.Where(b => b.Def == house && b.TileId >= 0).Select(b => b.TileId).Distinct().Count() / farm);
                 r.Plots.Add(ZoningRules.Candidates(last).Count);
@@ -70,7 +71,7 @@ namespace Tools.Balancer
                 rows[i] = r;
             });
             var all = new CityResult();
-            foreach (CityResult r in rows) { all.Town.AddRange(r.Town); all.City.AddRange(r.City); all.Most.AddRange(r.Most); all.Farmland.AddRange(r.Farmland); all.Plots.AddRange(r.Plots); all.Waiting.AddRange(r.Waiting); all.Broken += r.Broken; }
+            foreach (CityResult r in rows) { all.Town.AddRange(r.Town); all.City.AddRange(r.City); all.Unlocked.AddRange(r.Unlocked); all.Most.AddRange(r.Most); all.Farmland.AddRange(r.Farmland); all.Plots.AddRange(r.Plots); all.Waiting.AddRange(r.Waiting); all.Broken += r.Broken; }
             return all;
         }
     }

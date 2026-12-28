@@ -222,6 +222,8 @@ namespace Sim.View.Views
                     return new[] { (long)SecondarySchoolRules.Def(sim).Years, Money.MulRate(literate, SecondarySchoolRules.Def(sim).OutsideBoost) };
                 case "ownCollege": // the college opened: its places and the seasons of a course (spec 049 §3.2)
                     return e is CollegeOpened && CollegeRules.On(sim) ? new[] { (long)CollegeRules.Def(sim).Places, (long)CollegeRules.Def(sim).Years } : null;
+                case "aCity": // the City unlocked: its people and the college's students then (spec 049 §3.7)
+                    return e is EraUnlocked ec && ec.EraId == "city" && CollegeRules.On(sim) ? new[] { (long)Sim.Core.Town.TownGateRules.Residents(sim), (long)CollegeRules.Students(sim).Count } : null;
                 case "workBond": // the first student sponsored: a season's cost and the seasons of study (spec 043 §3.7)
                     return e is ScholarshipStarted sp && ScholarshipRules.On(sim) ? new[] { ScholarshipRules.Cost(sim), (long)ScholarshipRules.Def(sim).Seasons[(int)sp.Subject] } : null;
                 case "riverFlood": // the first flood: who and what it reached

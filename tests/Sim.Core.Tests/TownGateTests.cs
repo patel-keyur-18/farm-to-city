@@ -110,7 +110,6 @@ namespace Sim.Core.Tests
             Close(sim);
             Close(sim);
             Assert.That(sim.PendingEvents.OfType<EraUnlocked>().Count(e => e.EraId == "town"), Is.EqualTo(1), "never again");
-            Assert.That(sim.Execute(new DebugNextEra()).Accepted, Is.False, "the last era");
         }
 
         // Spec 036 §3.8: a job filled counts within the hour, so a worker lost before the close doesn't undo the goal.

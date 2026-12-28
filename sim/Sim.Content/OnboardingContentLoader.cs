@@ -12,7 +12,7 @@ namespace Sim.Content
         public static readonly string[] OnboardingEvents =
         {
             "GardenPicked", "SoldToTrader", "MarketSales", "MandiTripReturned", "AwayAdvanceCompleted", "CropHarvested",
-            "PestWarning", "SeasonClosed", "FounderSick", "EraUnlocked(hamlet)", "EraUnlocked(village)", "EraUnlocked(township)", "EraUnlocked(town)", "OrdersPosted",
+            "PestWarning", "SeasonClosed", "FounderSick", "EraUnlocked(hamlet)", "EraUnlocked(village)", "EraUnlocked(township)", "EraUnlocked(town)", "EraUnlocked(city)", "OrdersPosted",
         };
 
         /// <summary>The commands a <c>rejection</c> trigger can name.</summary>
@@ -95,7 +95,7 @@ namespace Sim.Content
                 }
                 string cp = Join(p, "conditions");
                 JObject c = Object(Required(x, p, "conditions"), cp);
-                OnlyFields(c, cp, "acresHarvestedInSeason", "meanCareAtLeast", "handHutsAtLeast", "profitableSeasonsAtLeast", "householdsAtLeast", "businessSeasonsAtLeast", "school", "developerOnly", "townshipGate", "townGate");
+                OnlyFields(c, cp, "acresHarvestedInSeason", "meanCareAtLeast", "handHutsAtLeast", "profitableSeasonsAtLeast", "householdsAtLeast", "businessSeasonsAtLeast", "school", "developerOnly", "townshipGate", "townGate", "cityGate");
                 if (!c.HasValues) throw new ContentException(cp, "an era needs at least one condition");
                 int Count(string name, int min) { return c[name] == null ? 0 : BoundedInt(c, cp, name, min, 1000); }
                 int acres = Count("acresHarvestedInSeason", 1);
@@ -109,7 +109,9 @@ namespace Sim.Content
                 if (c["townshipGate"] != null && !gate) throw new ContentException(Join(cp, "townshipGate"), "leave it out instead of false");
                 bool townGate = c["townGate"] != null && Bool(c["townGate"], Join(cp, "townGate"));
                 if (c["townGate"] != null && !townGate) throw new ContentException(Join(cp, "townGate"), "leave it out instead of false");
-                eras.Add(new EraDef(id, acres, care, Count("handHutsAtLeast", 0), Count("profitableSeasonsAtLeast", 0), Count("householdsAtLeast", 1), Count("businessSeasonsAtLeast", 1), school, developerOnly, gate, townGate));
+                bool cityGate = c["cityGate"] != null && Bool(c["cityGate"], Join(cp, "cityGate"));
+                if (c["cityGate"] != null && !cityGate) throw new ContentException(Join(cp, "cityGate"), "leave it out instead of false");
+                eras.Add(new EraDef(id, acres, care, Count("handHutsAtLeast", 0), Count("profitableSeasonsAtLeast", 0), Count("householdsAtLeast", 1), Count("businessSeasonsAtLeast", 1), school, developerOnly, gate, townGate, cityGate));
             }
             return new OnboardingDefs(steps.AsReadOnly(), chapters.AsReadOnly(), eras.AsReadOnly());
         }

@@ -39,7 +39,7 @@ namespace Sim.Core.Definitions
             "depreciation", "appreciation", "yield", "buildingUp",
             "hiringUncertainty", "marketWage", "retention", "trainingRoi", "employerReputation",
             "publicGoods", "longTermInvestment",
-            "publicMoney", "budgetPriority", "tiedGrants", "borrowing", "creditRating", "mandate", "opposition", "tenders", "conflictOfInterest", "secondarySchool", "townCouncil", "policeFire", "riverDownstream", "riverFlood", "workBond", "ownCollege",
+            "publicMoney", "budgetPriority", "tiedGrants", "borrowing", "creditRating", "mandate", "opposition", "tenders", "conflictOfInterest", "secondarySchool", "townCouncil", "policeFire", "riverDownstream", "riverFlood", "workBond", "ownCollege", "aCity",
         };
 
         /// <summary>Kinds that take a threshold.</summary>

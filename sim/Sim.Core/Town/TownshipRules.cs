@@ -43,13 +43,18 @@ namespace Sim.Core.Town
         /// The town has reached the Town era (spec 036 §3.9): the Town ring opens. No content has that era before Sprint 46 (US-104), so
         /// the Town ring stays closed until then.
         /// </summary>
-        public static bool TownReached(Simulation sim)
+        public static bool TownReached(Simulation sim) { return Reached(sim, "town"); }
+
+        /// <summary>The town has reached the City (spec 049 §3.7), the last era.</summary>
+        public static bool CityReached(Simulation sim) { return Reached(sim, "city"); }
+
+        private static bool Reached(Simulation sim, string era)
         {
             EraState e = sim.State.Era;
             var eras = sim.Config.Game?.Onboarding?.Eras;
             if (e == null || eras == null) return false;
             for (int i = 0; i <= e.Current && i < eras.Count; i++)
-                if (eras[i].Id == "town") return true;
+                if (eras[i].Id == era) return true;
             return false;
         }
 

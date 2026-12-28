@@ -10,7 +10,7 @@ namespace Sim.Content
         {
             const string root = "town";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate", "police", "fire", "embankment", "crimeSize", "river", "plants", "growth", "enlarge", "solarPark", "college", "hospital");
+            OnlyFields(o, root, "landUse", "homes", "estate", "secondary", "gate", "cityGate", "police", "fire", "embankment", "crimeSize", "river", "plants", "growth", "enlarge", "solarPark", "college", "hospital");
             const string lp = root + ".landUse", ep = root + ".estate", hp = root + ".homes";
             JObject h = Object(Required(o, root, "homes"), hp);
             OnlyFields(h, hp, "flatBaseRent", "floorRent", "bigBuilding", "terraceBelonging", "moveOutBelonging", "puccaValue", "oneFamilyHappiness", "shopRent", "shopJobs", "shopTenantChance", "shopTrades", "roadFrontScore", "shopFitOutShare");
@@ -53,6 +53,9 @@ namespace Sim.Content
             const string gp = root + ".gate";
             JObject gj = Object(Required(o, root, "gate"), gp);
             OnlyFields(gj, gp, "population", "jobs", "surplusCloses");
+            const string cp = root + ".cityGate";
+            JObject cj = Object(Required(o, root, "cityGate"), cp);
+            OnlyFields(cj, cp, "population");
             const string wp = root + ".growth";
             JObject w0 = Object(Required(o, root, "growth"), wp);
             OnlyFields(w0, wp, "from", "span", "max", "slowFrom", "limit");
@@ -76,6 +79,7 @@ namespace Sim.Content
                 TreatmentHealth = Bounded(q, qp, "treatmentHealth", "0", "0.1"), TreatmentLandValue = Bounded(q, qp, "treatmentLandValue", "0", "0.1"), SewageLandValue = Bounded(q, qp, "sewageLandValue", "0", "0.1"),
                 CrimeSizeAbove = BoundedInt(x, xp, "above", 0, 100000), CrimeSizePer = BoundedInt(x, xp, "perResidents", 1, 1000), CrimeSizeMax = BoundedInt(x, xp, "max", 0, 100),
                 Gate = new TownGateDef { Population = BoundedInt(gj, gp, "population", 50, 5000), Jobs = BoundedInt(gj, gp, "jobs", 1, 200), SurplusCloses = BoundedInt(gj, gp, "surplusCloses", 1, 8) },
+                CityPopulation = BoundedInt(cj, cp, "population", 50, 5000),
                 FeeRate = Bounded(l, lp, "feeRate", "0", "0.25"),
                 InPlanValue = Bounded(l, lp, "inPlanValue", "0", "0.30"),
                 LeaseYield = Bounded(e, ep, "leaseYield", "0.01", "0.05"),

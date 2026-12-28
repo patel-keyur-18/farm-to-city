@@ -471,6 +471,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0354 | Sprint 54 independent review: no blocker; a worn solar park gives less (spec 046), closing a business pays its evening light, an account of its own for it (5860), *Why?*s that match their rows and the price paid, tests for every way to pay; a big building offers no home loan (the owner) |
 | 0355 | US-348 the college as built: an ordinary work of the treasury on two acres; at each close those who finish, then up to 15 who can be spared at home, best marks first; a graduate and a returned scholar are one rule (`ScholarshipRules.Trade`); scholarships end when it opens; save schema 44; 1,500 people on median day 395 (8 seeds) |
 | 0356 | US-349 the hospital as built: an ordinary work of the treasury on two acres, needs clean water and the grid; 1,700 places beside the clinic's, stronger care for everyone, an epidemic of 4 days; closed while Health is paid under half; the plan promises what today's Health service would give; 1,500 people on median day 392 (8 seeds) |
+| 0357 | US-338 the City unlock as built: 1,500 residents, the college, the hospital and the working solar park, each kept once met, the last era; *Becoming a City*, the banner, Dadi's letter, a Codex card, *Your City*; the rival's plan ends with the three buildings; the City on median day 392 (8 seeds) |
 
 ## Current status
 

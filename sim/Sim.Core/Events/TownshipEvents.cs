@@ -140,6 +140,17 @@ namespace Sim.Core.Events
         protected override string Describe() { return "TownGoalMet(" + Goal + ")"; }
     }
 
+    /// <summary>One of the City's gate goals is met for good (spec 049 §3.6).</summary>
+    public sealed class CityGoalMet : SimEvent
+    {
+        /// <summary>A <c>CityGateRules</c> goal bit.</summary>
+        public int Goal { get; }
+
+        public CityGoalMet(long simTime, int goal) : base(simTime) { Goal = goal; }
+
+        protected override string Describe() { return "CityGoalMet(" + Goal + ")"; }
+    }
+
     /// <summary>One of the Township's gate goals is met for good (spec 023 §3.4): <see cref="Goal"/> is a <c>TownshipGoal</c> bit.</summary>
     public sealed class GateGoalMet : SimEvent
     {

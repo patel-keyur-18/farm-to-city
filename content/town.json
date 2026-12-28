@@ -17,6 +17,7 @@
   },
   "estate": { "leaseYield": 0.025 },
   "gate": { "population": 350, "jobs": 35, "surplusCloses": 2 },
+  "cityGate": { "population": 1500 },
   "secondary": {
     "place": "spare_plot", "work": "secondary_school", "cost": 240000, "share": 0.40, "buildHours": 96, "upkeep": 4000,
     "reach": 3000, "capacity": 120, "pupilsPerTeacher": 30, "minTeachers": 2,
