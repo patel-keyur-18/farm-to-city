@@ -1,6 +1,6 @@
 # 049. The City's gate
 
-- Status: In review (first draft 2026-12-27; C2 and C3 open)
+- Status: In review (first draft 2026-12-27; C3 open)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Player journey and eras (6. City), City building (civic services, utilities), Citizens and workforce (education, health), The founder's family
@@ -12,7 +12,7 @@
 
 The Town becomes a City when it can teach, heal and power its own people.
 
-**Lesson:** a big town pays years ahead for things that only pay back later: a doctor takes four seasons to train, a power plant earns nothing by itself, and all of it has to be saved for while the town goes on growing.
+**Lesson:** a big town pays years ahead for things that only pay back later: a doctor takes four seasons to train, a power plant pays back only once there are businesses to use it, and all of it has to be saved for while the town goes on growing.
 
 ## 2. Scope
 
@@ -25,7 +25,7 @@ The Town becomes a City when it can teach, heal and power its own people.
 **Out** (and where it goes):
 - The textile mill, mall, IT firm and export house: specs 050 to 052. This spec only opens the `city` era they wait for.
 - Shares, the City's title and traffic: spec 053.
-- Graduates who leave for want of work, a university, student hostels, hospital fees, selling power, wind power: not planned.
+- Graduates who leave for want of work, a university, student hostels, hospital fees, wind power: not planned.
 
 ## 3. Rules and formulas
 
@@ -107,10 +107,13 @@ The three shares are 10,80,000 at year-0 prices: about **29 lakh on day 400**. T
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | Needs | The grid connection (spec 025): the park feeds the grid | |
-| What it does | **C2, open** | |
+| Cheaper power (C2) | Electricity costs **30%** less for every business of yours and for your pumps, borewell and motors, from the day it opens; each business's books show the power at the lower price | `powerCut` 0.30 |
+| The City's businesses | The textile mill, mall, IT firm and export house run on it (specs 050 to 052): while it is closed for want of upkeep they are idle, as the food plant is when the grid stops | |
+| Spare power (C2) | The park makes power worth **1,00,000** a season at the full price. At each close what your businesses and pumps did not use is sold: **20%** of its worth comes into the treasury as its own line. Nobody using any: 20,000; half used: 10,000; all used: nothing. The cheaper price stays however much is used | `makes` 1,00,000, `sellShare` 0.20 |
+| Families | Their electricity bill (spec 045) stays as it is | |
 | Your diesel and smoke | The generator may be let go once the grid stands, as today; the park makes no smoke | |
 | Reputation | Environment +5 while it works | 5 |
-| Shown | The park's page: what it feeds, what it saved you and the families this season; the power row on the Town page | |
+| Shown | The park's page: power made, used and sold this season, what it saved each of your businesses, what it brought the town; the power row on the Town page; each with a *Why?* | |
 
 ### 3.5 Your children at college (US-351)
 
@@ -154,12 +157,12 @@ At each close, after the secondary school's finishers: the college's finishers, 
 | --- | --- | --- | --- | --- |
 | `town.json` `college` | `places`, `years`, `ageMin`, `ageMax`, `outsideBoost`, `subjects`, `childFee`, `landValue` | int, int, int, int, rate, 3 shares, long, rate | §3.2, §3.5 | places 1 to 1,000; years 1 to 8; shares sum to 100 |
 | `town.json` `hospital` | `places`, `sickCut`, `lossCut`, `gainBoost`, `deathCut`, `epidemicDays`, `epidemicFactor` | int, rates | §3.3 | cuts 0 to 0.9 |
-| `town.json` `solarPark` | by C2; `environment` | | §3.4 | |
+| `town.json` `solarPark` | `powerCut`, `makes`, `sellShare`, `environment` | rate, long, rate, int | §3.4 | cut 0 to 0.8; share 0 to 1 |
 | `town.json` `cityGate` | `population` | int | 1,500 | 100 to 10,000 |
 | `treasury.json` `works`, `lines` | `college`, `hospital`, `solar_park` and their upkeep | | §3.1 | |
 | `map.json` | nine acres' terrain and three places | | §3.1 | |
 
-**State** (save schema 43 for the solar park in Sprint 54, 44 for the rest in Sprint 55): each building's `DistrictBuildState`; a citizen's seasons at the college and subject; your child's fee; the City gate's goals. Hashed once used.
+**State** (save schema 43 for the solar park in Sprint 54, 44 for the rest in Sprint 55): each building's `DistrictBuildState`; the power used since the last close; a citizen's seasons at the college and subject; your child's fee; the City gate's goals. Hashed once used.
 
 ## 5. Commands and events
 
@@ -205,7 +208,7 @@ Becoming a City
 | AC-4 | Once the college opens no scholarship is offered and a waiting offer is gone; a paid student finishes, returns bonded and takes the post | `CollegeTests.Scholarships` |
 | AC-5 | The hospital's and the clinic's places add up; the five effects as §3.3; alone when the clinic has no doctor | `HospitalTests.Cover`, `HospitalTests.Epidemic` |
 | AC-6 | The private clinic's plan names the hospital, and its visits fall by the overflow only | `HospitalTests.PrivateClinic` |
-| AC-7 | C2's answer | `SolarParkTests` |
+| AC-7 | Power costs 30% less in every business and pump; the spare is sold by the formula, nothing once all is used; nothing while the park is closed | `SolarParkTests.Cut`, `SolarParkTests.Spare` |
 | AC-8 | Your child: the fee, the seat, no hours meanwhile, home unpaid; C3's answer | `FamilyCollegeTests` |
 | AC-9 | The gate's four goals latch, in any order; the unlock once; never blocked by a lost election | `CityGateGoalTests`, `RivalPlanTests.City` |
 | AC-10 | Older saves take the new plots' ground; round trips | `MigrationTests.Solar43`, `MigrationTests.City44` |
@@ -227,7 +230,7 @@ Becoming a City
 | # | Question | Decision |
 | --- | --- | --- |
 | C1 | When the college opens, do your scholarships stay? | **Closed (the owner, 2026-12-28): A.** The college takes over; no new scholarships (§3.2) |
-| C2 | What does the solar park do, when the grid already lights every home? | open |
+| C2 | What does the solar park do, when the grid already lights every home? | **Closed (the owner, 2026-12-28): both.** Cheaper power for every business, and the spare power sold for the town (§3.4) |
 | C3 | What can your graduate child do in your business, and for what pay? | open |
 
 ## 11. Cut first
