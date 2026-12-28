@@ -1,8 +1,8 @@
-# Sprint 54 Development build: a town of 2,400 people on the phone
+# Phase 4B Development build: a City on the phone
 
-> Two questions for this build: does the largest City run at 60 frames a second on the iPhone 13, and do the sprint's new things read well in your hand?
+> Two questions for this build: does the largest City run at 60 frames a second on the iPhone 13, and do the phase's new things read well in your hand? The phone is tested once, at the end of Phase 4B (ADR 0353). **Each sprint adds its rows here;** Sprint 54's are the first.
 
-- **Build:** Development, branch `sprint/54-floors-enlarging-solar`
+- **Build:** Development, Sprint 58's branch
 - **Built from:** *(filled when the build is made)*
 - **Device:** iPhone 13
 - **Tested by / date:**
@@ -12,7 +12,7 @@
 
 1. In the old app, go to Menu → Settings → **Export** and keep that copy of your town.
 2. Charge the phone, turn Low Power Mode off and let it cool.
-3. Switch to your **second** town (Settings → *Your towns*), then **Import** `FarmToCity-s54-city.ftc`: a bot's town of about 2,400 people on day 520, with big buildings, enlarged public buildings and the solar park. Import replaces the open town; Export the second one first if it matters.
+3. Switch to your **second** town (Settings → *Your towns*), then **Import** the City test town: a bot's town of about 2,400 people on about day 520, with big buildings, enlarged public buildings and the solar park (`playtest-save 1 <path> <commit> city` writes it again on the day of the build). Import replaces the open town; Export the second one first if it matters.
 
 The developer panel opens by holding the time card.
 
@@ -28,6 +28,8 @@ The developer panel opens by holding the time card.
 | 6 | Scroll the map quickly for 20 seconds, then open Treasury, People and the Town page | No stutter, each page opens at once | | |
 
 ## What is new
+
+### Sprint 54
 
 | # | What to try | What to expect | Result |
 | --- | --- | --- | --- |

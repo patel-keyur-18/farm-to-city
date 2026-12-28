@@ -54,9 +54,9 @@
 | S51 | from 2026-12-25 | 4A | Every Phase 4 checklist row in the Editor, fixes, then the Development and Release builds (ADR 0314). The 4-week Town playtest (US-336, US-337) runs beside 4B with no sprint number. | — | — | Yes: Development, then Release |
 | S52 | from 2026-12-27 | 4B | Every picture compressed on the phone (US-340); Phase 4B's plan check (ADR 0341). | 3 | 047, 048 | Yes: Development, then Release |
 | S53 | after S52 | 4B | Every person real, at speed (US-343); families and materials grow with the town (US-344); names (US-347). | 15 | 049 | No |
-| S54 | after S53 | 4B | The big building, 16 flats on an acre (US-345); public buildings enlarged (US-346); the solar park (US-350); electricity after 20:00 (US-362). | 24 | 050, 051 | Yes |
+| S54 | after S53 | 4B | The big building, 16 flats on an acre (US-345); public buildings enlarged (US-346); the solar park (US-350); electricity after 20:00 (US-362). | 24 | 050, 051 | No (ADR 0353) |
 | S55 | after S54 | 4B | The college (US-348); the hospital (US-349); your children at college (US-351, Should); the City unlock (US-338). | 21 | 052 | No |
-| S56 | after S55 | 4B | Cotton (US-352); the textile mill (US-353); the mall (US-354). | 19 | 053 | Yes |
+| S56 | after S55 | 4B | Cotton (US-352); the textile mill (US-353); the mall (US-354). | 19 | 053 | No (ADR 0353) |
 | S57 | after S56 | 4B | The IT firm (US-355); the export house (US-356); season contracts (US-168); traffic (US-328, Should). | 20 | — | No |
 | S58 | after S57 | 4B | Shares (US-357, Should); the City's title (US-165, Should); 4B's exploit checks and balance (US-358); the Editor check, the playtest town and the builds (US-359). | 21 | — | Yes: Development, then Release |
 
@@ -1813,7 +1813,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - **Goal:** A City of about 2,500 real people runs at speed (ADR 0342; tested at 5,000), a Town keeps growing by itself, and everyone has a name of their own.
 - **Points:** 15
 - **Specs:** 047 and 048 (approved). **For the owner to review this sprint:** 049 The City's gate (the college, the hospital, the solar park, your children at college, the City unlock)
-- **Device build:** No (Sprint 54)
+- **Device build:** No (Sprint 58, ADR 0353)
 - **Save schema:** 42 (US-344 and US-347 together, with one fixture)
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
 
@@ -1838,7 +1838,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - **Goal:** A town grows upward instead of over its fields, its public buildings keep up with it, and it gets its own clean power.
 - **Points:** 24
 - **Specs:** 047 (US-345, US-346) and 049 (US-350, US-362), approved. **For the owner to review this sprint:** 050 Cotton and the textile mill, 051 The mall and the IT firm
-- **Device build:** Yes (a 2,500-person town on the phone: spec 047 §3.6's budgets)
+- **Device build:** No: the phone is tested once, at the end of Phase 4B (ADR 0353); this sprint's rows are in `docs/test-checklists/s58-phase-4b-dev-build.md`
 - **Save schema:** 43 (all four stories, one fixture)
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
 
@@ -1855,4 +1855,4 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 2. US-346, with its pages previewed before their UI: Previews 77 and 78 approved, built (ADR 0351), approved by the owner 2026-12-28
 - [x] 3. US-350 and US-362 together: Preview 79 approved with the park on three acres, built (ADR 0352), approved by the owner 2026-12-28
 - [x] 4. Specs 050 and 051 written, their open rules closed one per message, approved by the owner 2026-12-28
-- [ ] 5. The independent review; the Development build and the phone's reading once Sprint 53's checks have passed; `balance.yml` at 200 seeds; the pull request out of draft
+- [ ] 5. The independent review and its fixes; `balance.yml` at 200 seeds; the pull request out of draft

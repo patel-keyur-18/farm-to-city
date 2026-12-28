@@ -1118,7 +1118,7 @@ This document is the master spec. No code is written for a feature until its fea
 10. **Open questions.**
 11. **Cut first:** what to drop if the spec runs over (ADR 0017).
 
-**Sprints (ADR 0025).** Work is planned as epics, features, user stories and tasks in `docs/planning/`, delivered in 1-week sprints. Each sprint ends with a device build, a test checklist and one pull request that the owner merges.
+**Sprints (ADR 0025).** Work is planned as epics, features, user stories and tasks in `docs/planning/`, delivered in 1-week sprints. Each sprint ends with an Editor check, an independent review and one pull request that the owner merges; the phone is tested once, at the end of a phase (ADR 0353).
 
 **Per-feature loop:** spec → review → data definitions → simulation code with unit tests that meet the acceptance criteria → UI → playtest → tune numbers in data → update the spec to match reality.
 

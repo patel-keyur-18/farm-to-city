@@ -231,7 +231,7 @@ The community hall                             The card, before you pay
 | AC-11 | Every number has a *Why?*; the books add up | `WhyTests.EveryNumberHasWhy`, `BooksAddUpTests` |
 | AC-12 | A tall house is tapped where it is drawn and doesn't hide a tap on the house behind; every new page fits at 80, 100 and 125% | `MapTapTests.TallHouse`, `SheetLayoutCheck` |
 
-**Checked by hand as well** (no automated test can): every new screen in the Editor by scripted touch; §3.6's budgets on the phone at 2,500 people, at the device build of Sprint 54.
+**Checked by hand as well** (no automated test can): every new screen in the Editor by scripted touch; §3.6's budgets on the phone at 2,500 people, at Phase 4B's device build, Sprint 58 (ADR 0353).
 
 ## 9. Balancing hooks
 
