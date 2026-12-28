@@ -40,7 +40,9 @@ namespace Sim.View.Views
         public static string Subtitle(ViewContext ctx, Citizen c)
         {
             Simulation sim = ctx.Sim;
-            string doing = HouseholdRules.IsChild(sim, c) ? (CitizenSheet.SchoolingKey(sim, c) == "pupil" ? "school" : "child")
+            string post = FamilyCollegeSheet.PostNow(ctx, c);
+            if (post != null) return ctx.Strings.Get("family.subtitle", "relation", Relation(ctx, c), "doing", char.ToLowerInvariant(post[0]) + post.Substring(1)); // spec 049 §3.5
+            string doing = Sim.Core.Town.CollegeRules.Studying(c) ? "college" : HouseholdRules.IsChild(sim, c) ? (CitizenSheet.SchoolingKey(sim, c) == "pupil" ? "school" : "child")
                 : !c.Ageless && HouseholdRules.IsElder(sim, c) ? "elder" : c.FamilyWork == FamilyWork.Fields ? "fields" : c.FamilyWork == FamilyWork.Outside ? "outside" : "home";
             return ctx.Strings.Get("family.subtitle", "relation", Relation(ctx, c), "doing", ctx.Strings.Get("family.sub." + doing));
         }
@@ -66,6 +68,7 @@ namespace Sim.View.Views
             Sim.Core.Definitions.FamilyDefs d = FamilyRules.Defs(sim);
             string g = c.Female ? "her" : "his";
             vm.Lines.Add(LineVm.Header(s.Get("family.workHeader." + g)));
+            if (Sim.Core.Town.CollegeRules.Studying(c)) { FamilyCollegeSheet.Studying(ctx, vm, c); return; } // spec 049 §3.5: nothing else to choose
             string fields = c.Ageless ? s.Get("family.fieldsWife", "hours", FamilyView.Hours(ctx, FamilyRules.Nursing(sim, c) ? d.NursingHours : d.WifeHours))
                 : s.Get("family.fieldsValue." + g, "hours", FamilyView.Hours(ctx, d.GrownHours));
             LineVm onFields = Choice(ctx, c, FamilyWork.Fields, s.Get("family.fields"), fields, "familyFields");
@@ -73,6 +76,7 @@ namespace Sim.View.Views
             vm.Lines.Add(onFields);
             if (c.Ageless) vm.Lines.Add(Choice(ctx, c, FamilyWork.Home, s.Get("family.home"), s.Get("family.homeValue"), null));
             else vm.Lines.Add(Choice(ctx, c, FamilyWork.Outside, s.Get("family.outside"), s.Get("family.outsideValue", "pay", ctx.Fmt.Amount(OutsidePay(ctx, c))), "familyOutside"));
+            FamilyCollegeSheet.Choices(ctx, vm, c); // the college, or a graduate's post in your business
         }
 
         /// <summary>
@@ -92,7 +96,7 @@ namespace Sim.View.Views
             long id = c.Id;
             return new LineVm(label, value, why, c.Id)
             {
-                Action = c.FamilyWork == work ? FounderSheet.Chosen(ctx, "work:" + (int)work)
+                Action = c.FamilyWork == work && !FamilyRules.Elsewhere(c) ? FounderSheet.Chosen(ctx, "work:" + (int)work)
                     : ActionVm.Checked(ctx, "work:" + (int)work, ctx.Strings.Get("action.choose"), null, ActionKind.Primary, at => new SetFamilyWork(at, id, work)),
             };
         }

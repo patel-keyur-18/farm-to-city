@@ -83,7 +83,7 @@ namespace Sim.View.Views
             { "dayLabour", DayLabour }, { "medicine", Medicine },
             // People (spec 006).
             { "hire", Hire }, { "hand.skill", HandSkill }, { "hand.hours", HandHours }, { "hand.wage", HandWage },
-            { "hand.lapse", HandLapse }, { "hand.prepaid", HandPrepaid }, { "hut", Hut }, { "home", Home }, { "familyChild", FamilyChild }, { "familyFields", FamilyFields }, { "familyOutside", FamilyOutside }, { "applicant", Applicant },
+            { "hand.lapse", HandLapse }, { "hand.prepaid", HandPrepaid }, { "hut", Hut }, { "home", Home }, { "familyChild", FamilyChild }, { "familyFields", FamilyFields }, { "familyOutside", FamilyOutside }, { "familyCollege", FamilyCollege }, { "familySubject", FamilySubject }, { "familyPost", FamilyPost }, { "applicant", Applicant },
             { "orderMin", OrderMin }, { "order", Order }, { "post", Post }, { "free", FreeLabourers },
             // The hiring board (spec 015).
             { "jobUsual", JobUsual }, { "jobWage", JobWage }, { "jobReference", JobReference },

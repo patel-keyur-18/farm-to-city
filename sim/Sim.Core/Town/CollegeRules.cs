@@ -59,11 +59,11 @@ namespace Sim.Core.Town
 
         public static bool IsGraduate(Citizen c) { return c != null && c.Education == Level; }
 
-        /// <summary>The living students, in id order.</summary>
+        /// <summary>The town's living students, in id order; your own children's seats are beyond the places (<see cref="FamilyCollegeRules.Students"/>).</summary>
         public static List<Citizen> Students(Simulation sim)
         {
             var list = new List<Citizen>();
-            if (sim.State.Citizens != null) foreach (Citizen c in sim.State.Citizens.Citizens) if (c.Living && Studying(c)) list.Add(c);
+            if (sim.State.Citizens != null) foreach (Citizen c in sim.State.Citizens.Citizens) if (c.Living && Studying(c) && !sim.State.Citizens.InFamily(c)) list.Add(c);
             return list;
         }
 
@@ -123,14 +123,13 @@ namespace Sim.Core.Town
         internal static void Close(Simulation sim)
         {
             if (!Working(sim)) return;
+            FamilyCollegeRules.Close(sim); // your own children first: the last season done, or the next one paid (spec 049 §3.5)
             CollegeDef d = Def(sim);
             int studying = 0;
-            Fixed trained = Fixed.FromInt(d.TrainedSkill);
             foreach (Citizen c in Students(sim))
             {
                 if (--c.CollegeLeft > 0) { studying++; continue; }
-                c.Education = Level;
-                if (c.Crafting < trained) c.Crafting = trained;
+                Graduate(sim, c);
                 Rebudget(sim, c); // they earn again, and more
             }
             int room = Math.Min(d.Intake, Places(sim) - studying);
@@ -144,6 +143,14 @@ namespace Sim.Core.Town
                 sim.State.People?.Applicants.RemoveAll(a => a.CitizenId == c.Id); // off the hiring board
                 Rebudget(sim, c); // one earner fewer at home
             }
+        }
+
+        /// <summary>The course is done: the level, and at least the trained skill.</summary>
+        internal static void Graduate(Simulation sim, Citizen c)
+        {
+            Fixed trained = Fixed.FromInt(Def(sim).TrainedSkill);
+            c.Education = Level;
+            if (c.Crafting < trained) c.Crafting = trained;
         }
 
         private static ScholarSubject Draw(Simulation sim, long id)

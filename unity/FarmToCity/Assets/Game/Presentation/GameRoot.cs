@@ -334,6 +334,8 @@ namespace Game.Presentation
                         break;
                     case SolarParkOpened _: if (!away) Toast(_strings.Get("away.solar", "pct", _fmt.Percent(global::Sim.Core.Town.SolarRules.Def(Sim).PowerCut))); break; // spec 049 §3.4
                     case HospitalOpened _: if (!away) Toast(_strings.Get("away.hospital")); break; // spec 049 §3.3
+                    case ChildGraduated cg: if (!away && FamilyCollegeSheet.News(_ctx, cg.CitizenId, cg.Subject) is string done) Toast(done); break; // spec 049 §3.5
+                    case ChildCameHome ch: if (!away && FamilyCollegeSheet.News(_ctx, ch.CitizenId, null) is string home) Toast(home); break;
                     case CollegeOpened co: if (!away) Toast(_strings.Get(co.Withdrawn > 0 ? "away.collegeOffers" : "away.college")); break; // spec 049 §3.2
                     case BigBuildingDone bd when bd.Owner == 0: if (!away) Toast(_strings.Get("toast.bigBuilding")); break; // spec 047 §3.3
                     case BuildingEnlarged be: if (!away) Toast(EnlargeSheet.Done(_ctx, be)); break; // spec 047 §3.5
@@ -546,6 +548,7 @@ namespace Game.Presentation
                     break;
                 case ScholarSheet.Kind: ShowOrClose(ScholarSheet.Offer(_ctx), refreshOnly); break; // spec 043 §3.7: the scholarship card
                 case ScholarSheet.SubjectKind: ShowOrClose(ScholarSheet.Subjects(_ctx, r.Id), refreshOnly); break;
+                case FamilyCollegeSheet.Kind: ShowOrClose(FamilyCollegeSheet.Build(_ctx, r.Id), refreshOnly); break; // spec 049 §3.5: what should your child study
                 case ScholarSheet.BackKind: ShowOrClose(ScholarSheet.Back(_ctx, r.Id), refreshOnly); break; // a graduate is back
                 case HoldingSheet.ReportKind: _sheet.Show(HoldingSheet.Report(_ctx), refreshOnly); break; // your general manager's report (spec 043 §3.6)
                 case ExitSheet.Kind: _sheet.Show(ExitSheet.Build(_ctx, r.Id), refreshOnly); break; // sell or expand (spec 028 §3.3)

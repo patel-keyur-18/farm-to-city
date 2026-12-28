@@ -138,6 +138,8 @@ namespace Sim.View.Views
             vm.Lines.Add(LineVm.Header(s.Get("college.hdrStudents")));
             vm.Lines.Add(Row(ctx, "college.now", s.Get("college.nowValue", "n", Int(ctx, students.Count), "of", Int(ctx, CollegeRules.Places(sim))), Now));
             if (students.Count > 0) vm.Lines.Add(Row(ctx, "college.study", Split(ctx, students), Study));
+            int own = FamilyCollegeRules.Students(sim).Count; // seats beyond the places (spec 049 §3.5)
+            if (own > 0) vm.Lines.Add(Row(ctx, "college.own", s.Plural("college.ownValue", own), Now));
             vm.Lines.Add(Row(ctx, "college.finish", Int(ctx, finish), Finish));
             vm.Lines.Add(Row(ctx, "college.start", s.Get("college.startValue", "n", Int(ctx, start), "of", Int(ctx, ready)), Start));
             vm.Lines.Add(LineVm.Header(s.Get("college.hdrGraduates")));

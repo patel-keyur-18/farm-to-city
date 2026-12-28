@@ -101,6 +101,10 @@ namespace Sim.Core.Definitions
         public int AgeMin { get; internal set; }
         public int AgeMax { get; internal set; }
 
+        /// <summary>For your own child (spec 049 §3.5): the fee a season, and the oldest they may start.</summary>
+        public long FamilyFee { get; internal set; }
+        public int FamilyAgeMax { get; internal set; }
+
         /// <summary>What a graduate earns outside over a literate adult, in place of Secondary's part, and the least crafting skill they finish with.</summary>
         public Fixed OutsideBoost { get; internal set; }
         public int TrainedSkill { get; internal set; }

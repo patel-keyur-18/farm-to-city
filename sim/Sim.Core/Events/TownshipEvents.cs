@@ -500,6 +500,27 @@ namespace Sim.Core.Events
         protected override string Describe() { return "CollegeOpened(withdrawn=" + Withdrawn + ")"; }
     }
 
+    /// <summary>A child of yours finished the college (spec 049 §3.5).</summary>
+    public sealed class ChildGraduated : SimEvent
+    {
+        public long CitizenId { get; }
+        public Town.ScholarSubject Subject { get; }
+
+        public ChildGraduated(long simTime, long citizenId, Town.ScholarSubject subject) : base(simTime) { CitizenId = citizenId; Subject = subject; }
+
+        protected override string Describe() { return "ChildGraduated(" + CitizenId + ", " + Subject + ")"; }
+    }
+
+    /// <summary>A child of yours came home from the college with nothing finished: the fee couldn't be paid (spec 049 §3.5).</summary>
+    public sealed class ChildCameHome : SimEvent
+    {
+        public long CitizenId { get; }
+
+        public ChildCameHome(long simTime, long citizenId) : base(simTime) { CitizenId = citizenId; }
+
+        protected override string Describe() { return "ChildCameHome(" + CitizenId + ")"; }
+    }
+
     /// <summary>A public building was enlarged (spec 047 §3.5): the building as <c>RepairRules</c> counts them, and what it serves from now.</summary>
     public sealed class BuildingEnlarged : SimEvent
     {

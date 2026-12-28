@@ -287,7 +287,7 @@ namespace Sim.Content
         {
             string p = root + ".college";
             JObject s = Object(Required(o, root, "college"), p);
-            OnlyFields(s, p, "place", "work", "cost", "share", "buildHours", "upkeep", "places", "intake", "years", "ageMin", "ageMax", "outsideBoost", "trainedSkill", "subjects", "landValue", "landReach");
+            OnlyFields(s, p, "place", "work", "cost", "share", "buildHours", "upkeep", "places", "intake", "years", "ageMin", "ageMax", "familyFee", "familyAgeMax", "outsideBoost", "trainedSkill", "subjects", "landValue", "landReach");
             string work = DistrictWork(s, p, treasury, out long cost, out Sim.Core.Maths.Fixed share);
             int[] subjects = Ints(s, p, "subjects", 0, 100, 3);
             if (subjects[0] + subjects[1] + subjects[2] != 100) throw new ContentException(Join(p, "subjects"), "must add up to 100");
@@ -298,6 +298,7 @@ namespace Sim.Content
                 Tile = map == null ? 0 : PlotTile(s, p, "college_plot", map), Tiles = Acres(map, "college_plot"), Work = work, Cost = cost, Share = share,
                 BuildHours = BoundedInt(s, p, "buildHours", 1, 24 * 30), Upkeep = Money(Required(s, p, "upkeep"), Join(p, "upkeep")),
                 Places = BoundedInt(s, p, "places", 1, 1000), Intake = BoundedInt(s, p, "intake", 1, 1000), Years = BoundedInt(s, p, "years", 1, 8), AgeMin = from, AgeMax = to,
+                FamilyFee = Money(Required(s, p, "familyFee"), Join(p, "familyFee")), FamilyAgeMax = BoundedInt(s, p, "familyAgeMax", from, 60),
                 OutsideBoost = Bounded(s, p, "outsideBoost", "0", "2"), TrainedSkill = BoundedInt(s, p, "trainedSkill", 0, 100),
                 TeacherShare = subjects[0], EngineerShare = subjects[1], DoctorShare = subjects[2], LandValue = Bounded(s, p, "landValue", "0", "0.2"), LandReach = BoundedInt(s, p, "landReach", 100, 100000),
             };

@@ -165,7 +165,7 @@ namespace Sim.View.Views
             long cost = FamilyRules.WeddingCost(sim);
             int plan = sim.State.Farm.Founder.DietPlan, pct = FamilyRules.ScalePct(sim), adult = FamilyRules.Defs(sim).AdultWeightPct;
             string name = TownWords.First(ctx, c), village = FamilyCard.VillageName(ctx, FamilyRules.MatchVillageOf(sim, c)), money = ctx.Fmt.Amount(cost);
-            string hint = c.Female ? s.Get("family.childMatch.hintDaughter", "cost", money, "village", village, "living", ctx.Fmt.Amount(FamilyRules.LivingCostAt(sim, plan, pct - adult)))
+            string hint = c.Female ? FamilyCollegeSheet.LeavesPost(ctx, c) + s.Get("family.childMatch.hintDaughter", "cost", money, "village", village, "living", ctx.Fmt.Amount(FamilyRules.LivingCostAt(sim, plan, pct - adult)))
                 : FamilyRules.HasRoom(sim) ? s.Get("family.childMatch.hintSon", "cost", money, "living", ctx.Fmt.Amount(FamilyRules.LivingCostAt(sim, plan, pct + adult)),
                     "hours", FamilyView.Hours(ctx, FamilyRules.Defs(sim).GrownHours))
                 : s.Get("family.childMatch.hintFull", "cost", money, "n", ctx.Fmt.Integer(FamilyRules.AtHome(sim)), "room", ctx.Fmt.Integer(FamilyRules.Room(sim))) + FamilyView.NextRoom(ctx);

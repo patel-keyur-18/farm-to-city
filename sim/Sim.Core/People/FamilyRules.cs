@@ -95,11 +95,14 @@ namespace Sim.Core.People
         /// <summary>One member's hours a day on your fields before the founder's nutrition (Care's *Why?* shows each, × nutrition): 0 off the fields.</summary>
         public static Fixed MemberHours(Simulation sim, Citizen c)
         {
-            if (c.FamilyWork != FamilyWork.Fields || HouseholdRules.IsChild(sim, c)) return Fixed.Zero;
+            if (c.FamilyWork != FamilyWork.Fields || HouseholdRules.IsChild(sim, c) || Elsewhere(c)) return Fixed.Zero;
             FamilyDefs d = Defs(sim);
             if (c.Ageless) return Nursing(sim, c) ? d.NursingHours : d.WifeHours;
             return HouseholdRules.IsElder(sim, c) ? Fixed.Zero : d.GrownHours * c.Health;
         }
+
+        /// <summary>At the college, or in a post in a business of yours (spec 049 §3.5): no hours for the fields and no outside work.</summary>
+        public static bool Elsewhere(Citizen c) { return Town.CollegeRules.Studying(c) || c.Job == CitizenJob.Business; }
 
         /// <summary>Her youngest child is under <c>nursingYears</c>.</summary>
         public static bool Nursing(Simulation sim, Citizen mother)
@@ -268,7 +271,7 @@ namespace Sim.Core.People
             long t = sim.State.Clock.SimTime, season = CitizenRules.SeasonOf(sim, t);
             foreach (Citizen c in Members(sim))
             {
-                if (!Grown(sim, c) || c.Spouse != 0 || c.Match >= 0 || !Kin(c)) continue;
+                if (!Grown(sim, c) || c.Spouse != 0 || c.Match >= 0 || !Kin(c) || Town.CollegeRules.Studying(c)) continue;
                 int age = CitizenRules.Age(sim, c);
                 if (age < p.MarriageAgeMin || age > p.MarriageAgeMax) continue;
                 if (!Rng.Chance(PopulationRules.Roll(sim, RngStream.Births, c.Id, PopulationRules.MarriageRoll, season), p.MarriageChance)) continue;
@@ -278,7 +281,7 @@ namespace Sim.Core.People
         }
 
         /// <summary>Born to the family (a child or grandchild), not married into it.</summary>
-        private static bool Kin(Citizen c) { return c.Father != 0 || c.Mother != 0; }
+        internal static bool Kin(Citizen c) { return c.Father != 0 || c.Mother != 0; }
 
         /// <summary>The village a waiting match comes from: drawn from the citizen and the season it was offered.</summary>
         public static int MatchVillageOf(Simulation sim, Citizen c)
@@ -325,6 +328,7 @@ namespace Sim.Core.People
                 sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.wedding", "founder", new Posting(Account.Weddings, cost), new Posting(Account.Cash, -cost));
             int village = MatchVillageOf(sim, c);
             c.Match = -1;
+            if (c.Female) Town.FamilyCollegeRules.Release(sim, c); // she leaves her post in your business (spec 049 §3.5)
             if (c.Female) PopulationRules.MarryOut(sim, sim.State.Citizens.Family, c, village);
             else PopulationRules.BringBride(sim, sim.State.Citizens.Family, c, CitizenRules.Age(sim, c), village, false);
             return CommandResult.Ok;
@@ -341,6 +345,8 @@ namespace Sim.Core.People
             if (!c.Ageless && HouseholdRules.IsChild(sim, c)) return CommandResult.Reject(RejectReason.NotAdult);
             if (!c.Ageless && HouseholdRules.IsElder(sim, c)) return CommandResult.Reject(RejectReason.NotOffered); // elders retire (ADR 0216 §1)
             if (c.Ageless ? work == FamilyWork.Outside : work == FamilyWork.Home) return CommandResult.Reject(RejectReason.NotOffered);
+            if (Town.CollegeRules.Studying(c)) return CommandResult.Reject(RejectReason.AtCollege); // bring them home first
+            Town.FamilyCollegeRules.Release(sim, c); // a post is given up for other work
             c.FamilyWork = work;
             return CommandResult.Ok;
         }
@@ -348,7 +354,7 @@ namespace Sim.Core.People
         /// <summary>Works outside today: a grown member of working age who chose it.</summary>
         public static bool WorksOutside(Simulation sim, Citizen c)
         {
-            return Grown(sim, c) && c.FamilyWork == FamilyWork.Outside && !HouseholdRules.IsElder(sim, c);
+            return Grown(sim, c) && c.FamilyWork == FamilyWork.Outside && !HouseholdRules.IsElder(sim, c) && !Elsewhere(c);
         }
 
         /// <summary>

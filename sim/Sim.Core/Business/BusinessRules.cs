@@ -1482,14 +1482,16 @@ namespace Sim.Core.Business
         {
             People.Worker w = sim.State.People?.WorkerAt(b.Id);
             long severance = 0;
-            if (w != null && w.SeasonsWorked > 0)
+            bool family = w != null && Town.FamilyCollegeRules.IsFamily(sim, w); // your own child: no severance, and the days not worked go back (spec 049 §3.5)
+            if (family) Town.FamilyCollegeRules.GiveBack(sim, b, w);
+            if (w != null && !family && w.SeasonsWorked > 0)
             {
                 severance = System.Math.Min(Money.MulRate(w.Wage, sim.Config.Game.People.Hand.SeveranceShare), BusinessBooks.CanSpend(sim, b));
                 if (severance > 0 && BusinessBooks.Draw(sim, b, severance))
                     b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.severance", "business:" + b.Id,
                         new Posting(Account.HiredLabour, severance), new Posting(Account.Cash, -severance));
             }
-            if (w != null)
+            if (w != null && !family)
                 HrRules.Repute(sim, w.SeasonsWorked == 0 ? sim.Config.Game.People.Reputation.ProbationLetGo : severance > 0 ? sim.Config.Game.People.Reputation.Severance : 0);
             Farm.FarmSystem.Accrue(sim);
             LoseWorker(sim, b);
@@ -1516,6 +1518,7 @@ namespace Sim.Core.Business
                     LoseWorker(sim, b); // took an offer from elsewhere (spec 015 §3.7): no severance
                     sim.Emit(new WorkerLeft(sim.State.Clock.SimTime, b.Id, w.Id, 0));
                 }
+                else if (b.Status == BusinessStatus.Open && w != null && Town.FamilyCollegeRules.IsFamily(sim, w)) Town.FamilyCollegeRules.Renew(sim, b, w); // your own child: the usual wage into your wallet, and they stay unpaid if there is none (spec 049 §3.5)
                 else if (b.Status == BusinessStatus.Open && w != null)
                 {
                     long wage = Town.PolicyRules.WageFloor(sim, w.Wage, HiringRules.MarketWage(sim, b.Id)); // spec 022 §3.5: a renewal can't go below the minimum wage

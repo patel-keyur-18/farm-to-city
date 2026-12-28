@@ -27,8 +27,8 @@ namespace Sim.View.Views
             BusinessTypeDef t = BusinessRules.TypeOf(ctx.Sim, b);
             if (b.Worker == WorkerKind.Founder) return s.Get("business.workerYou");
             Worker w = ctx.Sim.State.People?.StaffAt(b.Id);
-            if (w != null && w.IsManager) return s.Get("business.workerManager", "name", PeopleWords.Name(ctx, w.Name));
-            if (w != null) return s.Get("business.workerCitizen", "name", PeopleWords.Name(ctx, w.Name), "role", s.Get("business.role." + t.Worker));
+            if (w != null && w.IsManager) return s.Get("business.workerManager", "name", TownWords.Name(ctx, w.CitizenId, w.Name));
+            if (w != null) return s.Get("business.workerCitizen", "name", TownWords.Name(ctx, w.CitizenId, w.Name), "role", s.Get("business.role." + t.Worker));
             return s.Get(t.Headless ? "truck.onDrivers" : "business.workerNone");
         }
 

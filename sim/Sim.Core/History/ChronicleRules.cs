@@ -194,6 +194,7 @@ namespace Sim.Core.History
                 case SolarParkOpened x: Add(sim, ChronicleKind.SolarPark, x.SimTime); break;
                 case CollegeOpened x: Add(sim, ChronicleKind.College, x.SimTime); break;
                 case HospitalOpened x: Add(sim, ChronicleKind.Hospital, x.SimTime); break;
+                case ChildGraduated x: Add(sim, ChronicleKind.FamilyGraduate, x.SimTime, (long)x.Subject, x.CitizenId); break;
                 case BigBuildingDone x:
                     Add(sim, ChronicleKind.FirstBigBuilding, x.SimTime);
                     break;

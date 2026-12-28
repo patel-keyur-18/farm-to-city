@@ -140,6 +140,7 @@ namespace Sim.Core.People
         /// </summary>
         public static void SetBudget(Simulation sim, Household x, bool keepRent = false)
         {
+            if (x == sim.State.Citizens.Family) return; // your own family lives from your wallet (spec 035), also with a child in a post of yours
             PopulationDefs p = sim.Config.Game.Population;
             long income = Income(sim, x, out long outside);
             x.OutsideExpected = outside;

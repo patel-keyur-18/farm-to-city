@@ -37,6 +37,11 @@ namespace Sim.View.Views
                 case ChronicleKind.Township:
                 case ChronicleKind.Town:
                 case ChronicleKind.City: return s.Get(key, "n", ctx.Fmt.Integer(e.A));
+                case ChronicleKind.FamilyGraduate:
+                {
+                    Sim.Core.People.Citizen g = ctx.Sim.State.Citizens?.Citizen(e.B);
+                    return g == null ? s.Get("chronicle.familyGraduateGone") : s.Get(key, "relation", FamilyCard.Relation(ctx, g), "name", TownWords.First(ctx, g), "subject", CollegeSheet.Trade(ctx, (Sim.Core.Town.ScholarSubject)e.A).ToLowerInvariant());
+                }
                 case ChronicleKind.FirstSettler:
                 case ChronicleKind.FirstChild:
                 case ChronicleKind.FirstLiterateChild:

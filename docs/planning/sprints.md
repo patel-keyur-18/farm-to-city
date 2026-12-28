@@ -1872,7 +1872,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 | --- | --- | --- | --- | --- | --- |
 | US-348 | The college | [F15.6](features/F15.6-civic-services-and-coverage.md) | 8 | Must | Done |
 | US-349 | The hospital | [F15.6](features/F15.6-civic-services-and-coverage.md) | 5 | Must | Done |
-| US-351 | Your children at college | [F21.6](features/F21.6-founders-family.md) | 3 | Should | To do |
+| US-351 | Your children at college | [F21.6](features/F21.6-founders-family.md) | 3 | Should | In review |
 | US-338 | The City unlock | [F09.4](features/F09.4-era-unlocks-village-to-city.md) | 5 | Must | Done |
 
 **Order of work**
@@ -1880,6 +1880,6 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 1. US-348: Preview 80 approved, built (ADR 0355), approved by the owner 2026-12-28
 - [x] 2. US-349: Preview 81 approved, built (ADR 0356), approved by the owner 2026-12-28
 - [x] 3. US-338: Preview 82 approved, built (ADR 0357, 0358), approved by the owner 2026-12-28
-- [ ] 4. US-351 last, a Should: cut first if the sprint runs over (spec 049 §11)
+- [ ] 4. US-351: Preview 83 approved, built (ADR 0359), waits for the owner's approval
 - [ ] 5. Spec 052 written, its open rules closed one per message, approved
 - [ ] 6. The independent review and its fixes; `balance.yml` at 200 seeds; the pull request

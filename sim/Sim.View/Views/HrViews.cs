@@ -19,7 +19,7 @@ namespace Sim.View.Views
         public static string Name(ViewContext ctx, HrEvent e)
         {
             IStaff w = WorkRules.Find(ctx.Sim, e.Place, e.WorkerId);
-            return w is Hand h ? PeopleWords.Name(ctx, h.Name) : w is Worker k ? PeopleWords.Name(ctx, k.Name) : ctx.Strings.Get("away.formerWorker");
+            return w is Hand h ? PeopleWords.Name(ctx, h.Name) : w is Worker k ? TownWords.Name(ctx, k.CitizenId, k.Name) : ctx.Strings.Get("away.formerWorker");
         }
 
         /// <summary>The worker with their work, for the bell and a card's title: "Kamala (dairyman)", "Ravi (farm hand)".</summary>
@@ -45,7 +45,7 @@ namespace Sim.View.Views
         public static string OtherName(ViewContext ctx, HrEvent e)
         {
             IStaff w = WorkRules.Find(ctx.Sim, e.Place, e.OtherId);
-            return w is Hand h ? PeopleWords.Name(ctx, h.Name) : w is Worker k ? PeopleWords.Name(ctx, k.Name) : ctx.Strings.Get("away.formerWorker");
+            return w is Hand h ? PeopleWords.Name(ctx, h.Name) : w is Worker k ? TownWords.Name(ctx, k.CitizenId, k.Name) : ctx.Strings.Get("away.formerWorker");
         }
 
         /// <summary>The card's text: its title has given the full name (spec 048 §3.4).</summary>

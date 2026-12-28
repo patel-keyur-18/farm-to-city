@@ -174,7 +174,7 @@ namespace Sim.View.Views
             Business b = sim.State.Businesses.Find(place);
             Worker w = sim.State.People.StaffAt(place);
             if (w != null)
-                vm.Lines.Add(new LineVm(s.Get("board.worksHere"), PeopleWords.Name(ctx, w.Name) + " · " + PeopleWords.Band(ctx, (int)w.Skill.RoundToLong()), "businessWorker", place)
+                vm.Lines.Add(new LineVm(s.Get("board.worksHere"), TownWords.Name(ctx, w.CitizenId, w.Name) + " · " + PeopleWords.Band(ctx, (int)w.Skill.RoundToLong()), "businessWorker", place)
                     {
                         Icon = PeopleWords.Female(ctx, w.Name) ? "person_hand_f" : "person_hand_m", Stars = PeopleWords.Stars(ctx, (int)w.Skill.RoundToLong(), (int)w.Skill.RoundToLong()),
                         Note = s.Get("board.letGoOnCard"), Action = ActionVm.Open("business:" + place, s.Get("action.see"), new SheetRequest("Business", place)),

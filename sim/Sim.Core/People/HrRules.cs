@@ -73,6 +73,7 @@ namespace Sim.Core.People
         /// <summary>At a close: took an offer from elsewhere, or was refused a raise and is still underpaid (they look elsewhere at the contract's end).</summary>
         public static bool Leaves(Simulation sim, IStaff w)
         {
+            if (Town.FamilyCollegeRules.IsFamily(sim, w)) return false; // your own child (spec 049 §3.5)
             bool leaves = w.Hr.Leaving || (w.Hr.RaiseRefusals > 0 && Underpaid(sim, w));
             Fixed loyal = leaves ? BenefitRules.Loyalty(sim, w) : Fixed.One;
             return leaves && (loyal == Fixed.One || Rng.Chance(Roll(sim, w, Season(sim), LeaveDraw), loyal)); // spec 028 §3.8: each benefit makes leaving unhappy less likely (one draw a season, so the answer holds)
@@ -161,7 +162,7 @@ namespace Sim.Core.People
             foreach (Worker w in s.Workers) staff.Add(w);
             foreach (IStaff w in staff)
             {
-                if (w.CourseUntil != 0 || w.Hr.SickUntil != 0 || Waiting(sim, w)) continue;
+                if (w.CourseUntil != 0 || w.Hr.SickUntil != 0 || Waiting(sim, w) || Town.FamilyCollegeRules.IsFamily(sim, w)) continue;
                 Fixed sick = d.SickChance.MulRatio(w.Fatigue > d.SickTiredAbove ? d.SickTiredFactor : 1, days) * BenefitRules.SickFactor(sim, w); // health cover halves it (spec 028 §3.8)
                 ulong sickRoll = Roll(sim, w, day, SickDraw);
                 Fixed clinic = Town.ClinicRules.EffectTown(sim); // spec 023 §3.2: the clinic cuts sick leave too

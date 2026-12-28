@@ -118,7 +118,7 @@ namespace Sim.Core.Town
         /// <summary>What a season of study costs at today's prices.</summary>
         public static long Cost(Simulation sim) { return MarketRules.Indexed(sim, Def(sim).Cost); }
 
-        private static bool Fits(Simulation sim, BusinessTypeDef t, ScholarSubject s)
+        internal static bool Fits(Simulation sim, BusinessTypeDef t, ScholarSubject s)
         {
             return s == ScholarSubject.Teacher ? t.IsTuition : s == ScholarSubject.Engineer ? t.IsFirm : s == ScholarSubject.Doctor && t.IsClinic;
         }

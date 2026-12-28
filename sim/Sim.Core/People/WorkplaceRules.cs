@@ -161,7 +161,7 @@ namespace Sim.Core.People
             foreach (Worker w in s.Workers) staff.Add(w);
             foreach (IStaff w in staff)
             {
-                if (WorkRules.Away(w) || Open(sim, HrEventKind.Accident, PlaceOf(w), w.Id)) continue;
+                if (WorkRules.Away(w) || Town.FamilyCollegeRules.IsFamily(sim, w) || Open(sim, HrEventKind.Accident, PlaceOf(w), w.Id)) continue;
                 Fixed full = AccidentChance(sim, w, false), half = AccidentChance(sim, w, true);
                 ulong roll = HrRules.Roll(sim, w, day, AccidentDraw);
                 if (!Rng.Chance(roll, half))
@@ -230,6 +230,7 @@ namespace Sim.Core.People
         private static void Conflicts(Simulation sim, long place, long day, long now)
         {
             List<IStaff> list = Workers(sim, place);
+            list.RemoveAll(w => Town.FamilyCollegeRules.IsFamily(sim, w));
             if (list.Count < Defs(sim).ConflictMinWorkers || Open(sim, HrEventKind.Conflict, place, 0)) return;
             ulong roll = Rng.Next(sim.State.Seed, RngStream.HrEvents, ConflictKey + (ulong)place, (ulong)day * 8);
             if (!Rng.Chance(roll, ConflictChance(sim, place))) return;

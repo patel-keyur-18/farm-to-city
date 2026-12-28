@@ -584,6 +584,19 @@ namespace Sim.Core.Commands
 
         /// <summary>This public building is being enlarged already.</summary>
         BeingEnlarged,
+
+        /// <summary>Your child at the college (spec 049 §3.5): it isn't open, or Education is paid too little for a season to count.</summary>
+        NoCollege,
+        CollegeUnpaid,
+
+        /// <summary>They haven't finished secondary school, aren't of the age, are there already, or have graduated.</summary>
+        NeedsSecondary,
+        NotCollegeAge,
+        AtCollege,
+        AlreadyGraduate,
+
+        /// <summary>The business can't pay the wage from its own cash and overdraft.</summary>
+        BusinessShort,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

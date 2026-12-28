@@ -10,6 +10,9 @@ namespace Sim.Core.Finance
 {
     public enum DueKind { Loan, Living, Hand, Warehouse, Water, School, Machine, HouseTax, ColdStore, Insurance, Contract, GeneralManager, Scholarship,
         Operator,
+
+        /// <summary>Your children's next season at the college (spec 049 §3.5).</summary>
+        College,
     }
 
     /// <summary>One charge the next season close takes from the founder's cash (ADR 0101 §1).</summary>
@@ -119,6 +122,8 @@ namespace Sim.Core.Finance
                 foreach (Town.Scholarship x in sim.State.Citizens.Scholars) // the season that begins is paid at the close, but for those who come home then
                     if (x.StudyLeft > 1 && sim.State.Citizens.Citizen(x.CitizenId)?.Living == true)
                         list.Add(new CloseDue { Key = "scholar:" + x.CitizenId, Kind = DueKind.Scholarship, Id = x.CitizenId, Amount = Town.ScholarshipRules.Cost(sim) });
+            long college = Town.FamilyCollegeRules.NextFees(sim); // your children's next season at the college (spec 049 §3.5)
+            if (college > 0) list.Add(new CloseDue { Key = "college", Kind = DueKind.College, Amount = college });
             long rent = GodownRules.NextCloseRent(sim, atClose);
             if (rent > 0) list.Add(new CloseDue { Key = "warehouse", Kind = DueKind.Warehouse, Amount = rent });
             long cold = ColdStoreRules.NextCloseRent(sim);
@@ -170,7 +175,7 @@ namespace Sim.Core.Finance
                 Loan loan = b.LoanId == 0 || sim.State.Credit == null ? null : sim.State.Credit.Find(b.LoanId);
                 if (loan != null && loan.IsOpen) due.Loan = CreditRules.NextPayment(sim, loan, out _, out _);
                 Worker w = sim.State.People?.WorkerAt(b.Id);
-                if (b.Status == BusinessStatus.Open && w != null && !HrRules.Leaves(sim, w)) due.Wage = System.Math.Max(0, Town.PolicyRules.WageFloor(sim, w.Wage, People.HiringRules.MarketWage(sim, b.Id)) - w.Hr.Advance);
+                if (b.Status == BusinessStatus.Open && w != null && !HrRules.Leaves(sim, w)) due.Wage = Town.FamilyCollegeRules.IsFamily(sim, w) ? Town.FamilyCollegeRules.Wage(sim, b, sim.State.Citizens.Citizen(w.CitizenId)) : System.Math.Max(0, Town.PolicyRules.WageFloor(sim, w.Wage, People.HiringRules.MarketWage(sim, b.Id)) - w.Hr.Advance);
                 Worker boss = b.Status == BusinessStatus.Open ? sim.State.People?.ManagerAt(b.Id) : null; // his base wage too (the share of the profit comes out of the season's profit, not as a due)
                 if (boss != null && !HrRules.Leaves(sim, boss)) due.Wage += System.Math.Max(0, Town.PolicyRules.WageFloor(sim, boss.Wage, Business.ManagerRules.MarketWage(sim, b.Id)) - boss.Hr.Advance);
                 if (b.Pitch >= 0 && sim.Config.Game.Shops != null) due.Rent = MarketRules.Indexed(sim, sim.Config.Game.Shops.PitchRent);

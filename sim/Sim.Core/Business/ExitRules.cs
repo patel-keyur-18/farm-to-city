@@ -156,7 +156,7 @@ namespace Sim.Core.Business
             long total = 0;
             foreach (Worker w in new[] { sim.State.People?.WorkerAt(b.Id), sim.State.People?.ManagerAt(b.Id) })
             {
-                if (w == null || w.SeasonsWorked <= 0) continue;
+                if (w == null || w.SeasonsWorked <= 0 || Town.FamilyCollegeRules.IsFamily(sim, w)) continue;
                 long sev = System.Math.Min(Money.MulRate(w.Wage, sim.Config.Game.People.Hand.SeveranceShare), BusinessBooks.CanSpend(sim, b));
                 if (sev <= 0 || !BusinessBooks.Draw(sim, b, sev)) continue;
                 b.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "ledger.severance", "business:" + b.Id, new Posting(Account.HiredLabour, sev), new Posting(Account.Cash, -sev));

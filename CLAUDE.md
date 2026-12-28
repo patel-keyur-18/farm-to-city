@@ -473,6 +473,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0356 | US-349 the hospital as built: an ordinary work of the treasury on two acres, needs clean water and the grid; 1,700 places beside the clinic's, stronger care for everyone, an epidemic of 4 days; closed while Health is paid under half; the plan promises what today's Health service would give; 1,500 people on median day 392 (8 seeds) |
 | 0357 | US-338 the City unlock as built: 1,500 residents, the college, the hospital and the working solar park, each kept once met, the last era; *Becoming a City*, the banner, Dadi's letter, a Codex card, *Your City*; the rival's plan ends with the three buildings; the City on median day 392 (8 seeds) |
 | 0358 | While the town has no clean water or no grid, the water tower and the grid connection stand in a rival's plan just before the solar park, built one a year or at once if you pay the share, so a lost election never blocks the City (amends 0251, spec 049) |
+| 0359 | US-351 your children at college as built: 6,000 a season for four, the subject yours to choose; a graduate takes the post of their trade in your business, its usual wage comes into your wallet as *Family wages* (account 4110) and the days not worked go back; no staff cards for your own child; an engineer or doctor pays back in about 5 seasons, a teacher in about 19 |
 
 ## Current status
 
