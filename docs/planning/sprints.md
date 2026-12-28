@@ -1870,14 +1870,14 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-348 | The college | [F15.6](features/F15.6-civic-services-and-coverage.md) | 8 | Must | In review |
+| US-348 | The college | [F15.6](features/F15.6-civic-services-and-coverage.md) | 8 | Must | Done |
 | US-349 | The hospital | [F15.6](features/F15.6-civic-services-and-coverage.md) | 5 | Must | To do |
 | US-351 | Your children at college | [F21.6](features/F21.6-founders-family.md) | 3 | Should | To do |
 | US-338 | The City unlock | [F09.4](features/F09.4-era-unlocks-village-to-city.md) | 5 | Must | To do |
 
 **Order of work**
 
-- [ ] 1. US-348: Preview 80 approved, built (ADR 0355), waiting for the owner's review
+- [x] 1. US-348: Preview 80 approved, built (ADR 0355), approved by the owner 2026-12-28
 - [ ] 2. US-349, its page previewed
 - [ ] 3. US-338, with *Becoming a City* and the celebration previewed: the gate needs both buildings
 - [ ] 4. US-351 last, a Should: cut first if the sprint runs over (spec 049 §11)
