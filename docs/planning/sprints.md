@@ -1854,5 +1854,5 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 1. US-345 first: the riskiest, because a taller house hides more of the map. Preview 72 decided (one big building an acre, ADR 0349), Preview 76 approved, built (ADR 0350), approved by the owner 2026-12-28
 - [x] 2. US-346, with its pages previewed before their UI: Previews 77 and 78 approved, built (ADR 0351), approved by the owner 2026-12-28
 - [x] 3. US-350 and US-362 together: Preview 79 approved with the park on three acres, built (ADR 0352), approved by the owner 2026-12-28
-- [ ] 4. Specs 050 and 051 written, their open rules closed one per message, approved
+- [x] 4. Specs 050 and 051 written, their open rules closed one per message, approved by the owner 2026-12-28
 - [ ] 5. The independent review; the Development build and the phone's reading once Sprint 53's checks have passed; `balance.yml` at 200 seeds; the pull request out of draft

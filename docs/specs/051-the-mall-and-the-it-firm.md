@@ -1,6 +1,6 @@
 # 051. The mall and the IT firm
 
-- Status: In review (every gap closed with the owner, 2026-12-28)
+- Status: Approved (the owner, 2026-12-28)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: the City's businesses, City building (letting), Education (what a degree is for)
