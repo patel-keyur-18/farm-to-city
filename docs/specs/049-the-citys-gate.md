@@ -1,6 +1,6 @@
 # 049. The City's gate
 
-- Status: In review (first draft 2026-12-27; C3 open)
+- Status: In review (C1 to C3 closed one per message, 2026-12-28; waits for the owner's approval)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Player journey and eras (6. City), City building (civic services, utilities), Citizens and workforce (education, health), The founder's family
@@ -111,7 +111,7 @@ The three shares are 10,80,000 at year-0 prices: about **29 lakh on day 400**. T
 | The City's businesses | The textile mill, mall, IT firm and export house run on it (specs 050 to 052): while it is closed for want of upkeep they are idle, as the food plant is when the grid stops | |
 | Spare power (C2) | The park makes power worth **1,00,000** a season at the full price. At each close what your businesses and pumps did not use is sold: **20%** of its worth comes into the treasury as its own line. Nobody using any: 20,000; half used: 10,000; all used: nothing. The cheaper price stays however much is used | `makes` 1,00,000, `sellShare` 0.20 |
 | Families | Their electricity bill (spec 045) stays as it is | |
-| Your diesel and smoke | The generator may be let go once the grid stands, as today; the park makes no smoke | |
+| Smoke | None (the diesel generator already goes when the grid comes, spec 025) | |
 | Reputation | Environment +5 while it works | 5 |
 | Shown | The park's page: power made, used and sold this season, what it saved each of your businesses, what it brought the town; the power row on the Town page; each with a *Why?* | |
 
@@ -119,12 +119,16 @@ The three shares are 10,80,000 at year-0 prices: about **29 lakh on day 400**. T
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| When | The college is open and a child of yours is 18 to 25, at home, unmarried or married, not studying | |
+| When | The college is open and a child or grandchild of yours is 18 to 25, at home, married or not, not studying already | |
 | Who chooses | You: *Send to college* on the member's card, with the subject | |
 | School before | Your children go to the village and the secondary school like any child of the town (they do today); one without *Secondary* can't enter, and the card says so | |
 | Fee | **6,000 a season** for 4 seasons, from your wallet at each close (living costs, outside farm profit). A seat is kept for them, beyond the 60. Unpaid, they come home with nothing finished | 6,000 |
 | Meanwhile | They live at home and give no hours to your fields and earn nothing outside | |
-| After | A graduate, with *Graduate* on their card, +50% outside; what they can do in your businesses: **C3, open** | |
+| After | A graduate, with *Graduate* on their card: 50% more outside, or a post in your business | |
+| A post in your business (C3) | Teacher: the tuition centre's tutor; engineer: the construction firm's foreman; doctor: the private clinic's doctor. You choose it on their card or from the business; whoever holds the post is let go by the usual rules. They do what any graduate of the trade does (§3.2) | |
+| Pay (C3) | **The usual wage for the post**, from the business's cash at each close, like any worker's; it comes into your own wallet as *Family wages*. So the business's books, profit and worth stay true. Short of cash, the business owes it by the usual overdraft and unpaid-wage rules; an unpaid child stays at work | tutor 20,000, foreman 36,000, doctor 48,000 |
+| Family | They never ask for a raise, get no offers from elsewhere and never give notice. They stop at 60 as everyone does, when you give them other work, when the business closes, or when a daughter marries away: her match card says what post she would leave (*Not yet* keeps her) | |
+| Who | Your children and grandchildren; not a wife or a son's wife | |
 
 ### 3.6 The City gate (US-338)
 
@@ -141,7 +145,7 @@ The three shares are 10,80,000 at year-0 prices: about **29 lakh on day 400**. T
 
 ### 3.7 The City unlock (US-338)
 
-At `EraUnlocked(city)`: the celebration lists what opens, read from content (`unlockEra: "city"`): the four City businesses as each is built into the game. Dadi's letter chapter `city`; a Codex card *A City*; a Chronicle line. The Town page's subtitle and the time card say City. Nothing is torn down, and no tax, rent, grant or price changes. Growth goes on by itself to about 2,500 (spec 047).
+At `EraUnlocked(city)`: the celebration lists what opens, read from content (`unlockEra: "city"`): the four City businesses as each is built into the game. Dadi's letter chapter `city`; a Codex card *A City*; a Chronicle line. The Town page and Settings → *Your towns* say City. Nothing is torn down, and no tax, rent, grant or price changes. Growth goes on by itself to about 2,500 (spec 047).
 
 ### 3.8 A rival chair
 
@@ -171,6 +175,7 @@ At each close, after the secondary school's finishers: the college's finishers, 
 | `CommissionWorks` (as today) | today's reasons; before the Town; the park without the grid | the district starts building |
 | `SendToCollege` (child, subject) | not yours; no *Secondary*; too young or old; no college; studying; not enough money | the first season's fee; a student |
 | `LeaveCollege` (child) | not studying | home, nothing finished |
+| `GiveFamilyPost` (child, business) | not a graduate of its trade; the business not open or not yours; already in a post | the holder is let go; your child starts |
 
 | Event | Shown |
 | --- | --- |
@@ -182,8 +187,9 @@ At each close, after the secondary school's finishers: the college's finishers, 
 | Decision | Immediate cost | Delayed effect | Side effects | Reversibility |
 | --- | --- | --- | --- | --- |
 | A building's share | 3 to 4 lakh at year-0 prices | the City; graduates after 4 seasons; health at once | upkeep and repairs for good | none |
-| Which first | the others wait | the park helps your bills, the hospital the town's health, the college is slowest to pay back | approval | none |
+| Which first | the others wait | the park helps your power bills and the town's income, the hospital the town's health, the college is slowest to pay back | approval | none |
 | Send your child | 24,000 and four seasons of their work | a professional of your own | fewer hands on your fields | bring them home, nothing kept |
+| Give your child the post | the worker there is let go (severance) | the wage comes home; the trade's benefit | their outside pay ends | give them other work at any time |
 
 ## 7. UI
 
@@ -209,7 +215,7 @@ Becoming a City
 | AC-5 | The hospital's and the clinic's places add up; the five effects as §3.3; alone when the clinic has no doctor | `HospitalTests.Cover`, `HospitalTests.Epidemic` |
 | AC-6 | The private clinic's plan names the hospital, and its visits fall by the overflow only | `HospitalTests.PrivateClinic` |
 | AC-7 | Power costs 30% less in every business and pump; the spare is sold by the formula, nothing once all is used; nothing while the park is closed | `SolarParkTests.Cut`, `SolarParkTests.Spare` |
-| AC-8 | Your child: the fee, the seat, no hours meanwhile, home unpaid; C3's answer | `FamilyCollegeTests` |
+| AC-8 | Your child: the fee, the seat, no hours meanwhile, home unpaid; the post, the wage from the business into your wallet to the coin, net worth unchanged by it; a daughter's match names the post | `FamilyCollegeTests` |
 | AC-9 | The gate's four goals latch, in any order; the unlock once; never blocked by a lost election | `CityGateGoalTests`, `RivalPlanTests.City` |
 | AC-10 | Older saves take the new plots' ground; round trips | `MigrationTests.Solar43`, `MigrationTests.City44` |
 | AC-11 | Every number has a *Why?*; books add up; every page fits at 80, 100 and 125% | `WhyTests`, `BooksAddUpTests`, `SheetLayoutCheck` |
@@ -223,7 +229,7 @@ Becoming a City
 | Students | 40 to 60 at day 400; no family pushed into want | |
 | Working adults lost to study | under 8% of the town's | |
 | The private clinic after the hospital | still above zero at the usual fee in a town of 1,500 | |
-| Your child's four seasons | no money loop | |
+| Your child's four seasons and post | no money loop: the wage moves from the business to your wallet and makes nothing; four seasons' fees (24,000) and lost outside pay (about 18,000 a season) are paid back in 4 to 12 seasons, by the trade | |
 
 ## 10. Questions for the owner
 
@@ -231,7 +237,7 @@ Becoming a City
 | --- | --- | --- |
 | C1 | When the college opens, do your scholarships stay? | **Closed (the owner, 2026-12-28): A.** The college takes over; no new scholarships (§3.2) |
 | C2 | What does the solar park do, when the grid already lights every home? | **Closed (the owner, 2026-12-28): both.** Cheaper power for every business, and the spare power sold for the town (§3.4) |
-| C3 | What can your graduate child do in your business, and for what pay? | open |
+| C3 | What can your graduate child do in your business, and for what pay? | **Closed (the owner, 2026-12-28): B.** The post at the usual wage, which comes home to you (§3.5) |
 
 ## 11. Cut first
 
