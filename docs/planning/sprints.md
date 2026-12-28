@@ -1828,5 +1828,5 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 1. US-343 first: the riskiest. A miss of 2 seconds comes to the owner before US-344 (0.2 s at 5,000 people)
 - [x] 2. US-344, with Preview 73's Town page row approved before its UI (ADR 0344; 1,500 people on median day 404)
 - [x] 3. US-347, with Preview 74 approved before its UI (ADR 0345)
-- [ ] 4. Spec 049 written, its open rules closed one per message, approved
+- [x] 4. Spec 049 written, its open rules closed one per message, approved (2026-12-28)
 - [ ] 5. `balance.yml` at 200 seeds on the branch (US-344 changes rules), the independent review, the pull request

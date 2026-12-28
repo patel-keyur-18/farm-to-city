@@ -1,6 +1,6 @@
 # 049. The City's gate
 
-- Status: In review (C1 to C3 closed one per message, 2026-12-28; waits for the owner's approval)
+- Status: Approved (the owner, 2026-12-28; C1 to C3 closed one per message)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Player journey and eras (6. City), City building (civic services, utilities), Citizens and workforce (education, health), The founder's family
