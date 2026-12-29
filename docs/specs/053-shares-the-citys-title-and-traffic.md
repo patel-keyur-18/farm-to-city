@@ -50,7 +50,7 @@ People whose nearest named road is this one, in two test towns, for each acre of
 
 | Gap | Decision |
 | --- | --- |
-| G1 Can a company fail? | |
+| G1 Can a company fail? (2026-12-29) | A: yes, rarely. A season before, the game says it is in trouble and its price falls by about half; if it still fails, about a tenth of what was put in comes back. Never while you are away |
 | G2 What moves each company, how much, and what it pays | |
 | G3 Buying and selling: cost, limits, while you are away | |
 | G4 The titles and what earns each | |
