@@ -1,7 +1,7 @@
 # 0367. US-356 the export house as built
 
 - **Date:** 2026-12-29
-- **Status:** Accepted; the story waits for the owner's review of the build (the owner approved Preview 88 with its own two acres the same day)
+- **Status:** Accepted; the owner approved Preview 88 with its own two acres, and the build (2026-12-29)
 - **Related:** ADR 0341 (§7, §9), 0362 (the textile mill), 0363 and 0366 (the town's plots, the same way), 0364 (what waits for you happens when you next open the game); spec 052 §3.1, §3.4
 
 ## Decided by the owner on Preview 88

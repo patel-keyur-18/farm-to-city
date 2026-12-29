@@ -1927,7 +1927,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
 | US-355 | The IT firm | [F12.9](features/F12.9-city-businesses.md) | 5 | Must | Done, approved |
-| US-356 | The export house | [F12.9](features/F12.9-city-businesses.md) | 5 | Must | Built, waits for review |
+| US-356 | The export house | [F12.9](features/F12.9-city-businesses.md) | 5 | Must | Done, approved |
 | US-168 | Season contracts with three cities | [F18.5](features/F18.5-trade-with-other-cities.md) | 5 | Must | To do |
 | US-328 | Traffic and avenues | [F17.2](features/F17.2-transport-and-logistics.md) | 5 | Should | To do |
 
