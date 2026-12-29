@@ -51,8 +51,9 @@ People whose nearest named road is this one, in two test towns, for each acre of
 | Gap | Decision |
 | --- | --- |
 | G1 Can a company fail? (2026-12-29) | A: yes, rarely. A season before, the game says it is in trouble and its price falls by about half; if it still fails, about a tenth of what was put in comes back. Never while you are away |
-| G2 What moves each company, how much, and what it pays | |
-| G3 Buying and selling: cost, limits, while you are away | |
+| G2 Are the companies alike? (2026-12-29) | A: two safe (salt and soap, electricity; a dividend every season), two in the middle (food, lorries), two risky (cement, computers; no dividend, and only these can fail). Each lives from something different; its price moves the day the news comes |
+| G3 Buying while you owe money | |
+| G3b How much you may hold, and what buying and selling costs | |
 | G4 The titles and what earns each | |
 | G5 What a title gives | |
 | G6 What makes a road busy or jammed, and what it costs | |
