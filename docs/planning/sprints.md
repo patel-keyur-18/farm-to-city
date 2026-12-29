@@ -1732,7 +1732,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 51 · Phase 4 · Town & City (4A: the checks and the builds, ADR 0314)
 
-- **Status:** Done: merged (PR #66, 2026-12-25). Started 2026-12-25. Its Release build is still the owner's to install and run through (T4).
+- **Status:** Done: merged (PR #66, 2026-12-25). Started 2026-12-25.
 - **Branch:** `sprint/51-editor-checks-and-builds`, from `main` after PR #65
 - **Goal:** Every Phase 4 checklist row passed in the Editor, the owner's device-only rows, then the Release build.
 - **Points:** — (closes US-332.T4)
@@ -1745,7 +1745,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - [x] T1 Every row of s40 and s42 to s50 checked in the Editor by scripted touch, pass or fail, with its evidence
 - [x] T2 Every failure fixed and checked again (rule or design changes to the owner first): 58 findings, all fixed and seen again (`s51-editor-check-findings.md`; ADRs 0315 to 0318)
 - [x] T3 The Development build and the device-only rows (the owner, 2026-12-25): all pass; the memory guard is reached, so no new art until the memory work (ADR 0319)
-- [ ] T4 The Release build: made 2026-12-25 (`61d103ee`, 0 errors), and again 2026-12-27 with every picture compressed (`4d36dd20`, ADR 0340); the owner installs it and runs the smoke list
+- [x] T4 The Release build: made 2026-12-25 (`61d103ee`, 0 errors), and again 2026-12-27 with every picture compressed (`4d36dd20`, ADR 0340); installed and its smoke list passed (the owner, reported 2026-12-29)
 
 **The Town playtest** (US-336, US-337) runs beside Phase 4B with no sprint number; its findings are ad hoc work (ADR 0314). Sprint 52 onwards is Phase 4B.
 
@@ -1888,7 +1888,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 ## Sprint 56 · Phase 4 · Town & City (4B: cotton, the textile mill, the mall)
 
-- **Status:** Built, approved and reviewed (started 2026-12-28); pull request #78 open for the owner to merge
+- **Status:** Done (2026-12-29): all three stories and spec 053 approved, the independent review's findings dealt with (ADR 0364); pull request #78 is for the owner to merge. Only the 200-seed balance run is still being read (step 6)
 - **Branch:** `sprint/56-cotton-mill-mall`, stacked on `sprint/55-college-hospital-city` (PR #77; ADR 0348)
 - **Goal:** The City gets its two big landmarks of work and trade: a mill that turns cotton into cloth, and a mall you let shop by shop.
 - **Points:** 19
@@ -1901,7 +1901,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 | --- | --- | --- | --- | --- | --- |
 | US-352 | Cotton | [F02.5](features/F02.5-crop-ladder.md) | 3 | Must | Done (ADR 0361) |
 | US-353 | The textile mill | [F12.9](features/F12.9-city-businesses.md) | 8 | Must | Done (ADR 0362) |
-| US-354 | The mall | [F12.9](features/F12.9-city-businesses.md) | 8 | Must | Done, approved 2026-12-29 |
+| US-354 | The mall | [F12.9](features/F12.9-city-businesses.md) | 8 | Must | Done (ADR 0363) |
 
 **Order of work**
 

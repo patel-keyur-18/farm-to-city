@@ -60,7 +60,7 @@
 | [F02.2](features/F02.2-crops-and-yield.md) | Crops and yield | E02 | 1 | [Spec 003](../specs/003-crops-trees-and-founder-labour.md) (approved) | Done | US-042–US-046, US-177 | 20 |
 | [F02.3](features/F02.3-fruit-trees.md) | Fruit trees | E02 | 1 | [Spec 003](../specs/003-crops-trees-and-founder-labour.md) (approved) | Done | US-047–US-049 | 7 |
 | [F02.4](features/F02.4-village-map.md) | The village map | E02 | 2 | [Spec 010](../specs/010-map-village-and-edge.md) (approved) | Done | US-188–US-191 | 18 |
-| [F02.5](features/F02.5-crop-ladder.md) | The crop ladder | E02 | 2; 4B | [Spec 020](../specs/020-crop-ladder.md) (approved); 4B: spec 050 | Done; 4B to do | US-224–US-232; US-352 (Phase 4B, ADR 0341) | 27 + 3 |
+| [F02.5](features/F02.5-crop-ladder.md) | The crop ladder | E02 | 2; 4B | [Spec 020](../specs/020-crop-ladder.md) (approved); 4B: [spec 050](../specs/050-cotton-and-the-textile-mill.md) | Done | US-224–US-232; US-352 (Phase 4B, ADR 0341) | 27 + 3 |
 | [F03.1](features/F03.1-founder-labour-and-routine.md) | Founder labour and routine | E03 | 1 | [Spec 003](../specs/003-crops-trees-and-founder-labour.md) (approved) | Done | US-050–US-053 | 11 |
 | [F04.1](features/F04.1-goods-market-and-regional-trader.md) | Goods market and regional trader | E04 | 1 | [Spec 004](../specs/004-goods-market-and-storage.md) (approved); US-252 ADR 0107 §14 | Done; US-252 Phase 3 (S20) | US-181, US-054, US-055, US-056, US-178, US-179, US-180, US-252 | 20 |
 | [F04.2](features/F04.2-hut-store-and-spoilage.md) | Hut store and spoilage | E04 | 1 | [Spec 004](../specs/004-goods-market-and-storage.md) (approved) | Done | US-057–US-058 | 4 |
@@ -125,7 +125,7 @@
 | [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md) | Public debt and conflicts of interest | E18 | 4A | Specs 040, 041 (approved 2026-12-11) | Backlog | US-166, US-167 | 13 |
 | [F18.5](features/F18.5-trade-with-other-cities.md) | Trade with other cities | E18 | 4B | Spec 052 (approved) | To do (S57) | US-168 | 5 |
 | [F12.8](features/F12.8-town-businesses.md) | Town businesses | E12 | 4A | [Spec 038](../specs/038-township-employers.md) (approved); 043 (to write) | Backlog | US-304, US-305, US-316, US-317, US-319, US-329 | 38 |
-| [F12.9](features/F12.9-city-businesses.md) | City businesses | E12 | 4B | Specs 050, 051, 052 (approved) | To do (S56–S57) | US-353, US-354, US-355, US-356 | 26 |
+| [F12.9](features/F12.9-city-businesses.md) | City businesses | E12 | 4B | Specs 050, 051, 052 (approved) | US-353, US-354 done (S56); US-355, US-356 to do (S57) | US-353, US-354, US-355, US-356 | 26 |
 | [F10.4](features/F10.4-town-playtest-and-gate.md) | Town playtest and gate | E10 | 4A | ADR 0226 §15 | Backlog | US-332, US-336, US-337 | 9 |
 | [F10.5](features/F10.5-city-playtest-and-gate.md) | City playtest and gate | E10 | 4B | ADR 0341 §13 | To do (S58, then beside Phase 5) | US-359, US-360, US-361 | 11 |
 | [F19.1](features/F19.1-hindi-localisation.md) | Hindi localisation | E19 | 5 | Dropped (English only, ADR 0194) | Dropped | US-169–US-169 | 5 |

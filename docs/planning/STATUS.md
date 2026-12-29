@@ -466,7 +466,7 @@
 - **Device testing of Phase 4A: closed** (2026-12-25, ADR 0319). All device-only rows pass; farthest zoom main p95 4.62 ms, GPU p95 7.50 ms, 60 fps.
 - **First job of Phase 4B: US-340, make the pictures really compress** (Sprint 52, F21.4, ADR 0319). 56 MB is left with every picture loaded, under ADR 0230's 150 MB, because 604 of 706 pictures are stored as RGBA32: Unity skips ASTC for a mipmapped picture whose sides are not powers of two. No new art until it is mended and read again on the phone.
 - **The Release build is made** (2026-12-25, commit `61d103ee`, `Builds/iOS`): 0 errors, no developer panel, content the repository's; it also compiles in Xcode (unsigned). The first try failed on a developer-only line in `GameRoot.EnterTown`, broken since Sprint 29; mended.
-- **With the owner:** install the Release build and its smoke list (`s50-town-playtest.md`), the playtest town written again on the day of import (`playtest-save 3 … town`). PR #67 is merged (`d673e953`).
+- **With the owner:** the Release build is installed and its smoke list passed (the owner, reported 2026-12-29) (`s50-town-playtest.md`); the playtest town written again on the day of import (`playtest-save 3 … town`). PR #67 is merged (`d673e953`).
 - **Next:** Sprint 52, Phase 4B's first sprint (`sprints.md`): US-340 first, read on the phone, then 4B's plan check. Starts on the owner's word.
 
 
