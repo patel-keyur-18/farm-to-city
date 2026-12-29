@@ -36,6 +36,27 @@ namespace Sim.Core.Tests
             p.Status = PostStatus.InPost;
         }
 
+        // On a day of rest, and while an event keeps it shut, the dairy takes no milk in (it would only spoil overnight): the co-op buys it. A day it works it takes it as ever.
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        public void DairyTakesNoMilkOnARestDay(int why)
+        {
+            Simulation sim = Township();
+            PeopleKit.CashTo(sim, 5_000_000 * Coin);
+            Business.Business b = RecipeTests.Found(sim, "dairy", HardwareKit.FreeTile(sim, Zone.Commercial));
+            Ok(sim, new SetBusiness(sim.State.Clock.SimTime, b.Id, b.OpenHour, b.CloseHour, b.Fee, 300_000, true));
+            long day = sim.State.Clock.SimTime / 86400 + 1;
+            if (why == 1) Assert.That(Hold(sim).Reason, Is.EqualTo(RejectReason.None));
+            if (why == 2) sim.State.Township.Events.Effects.Add(new EventEffect { Kind = EventEffect.Shut, Code = EventEffect.ShutBusiness, Target = b.Id, Until = (day + 1) * 86400 });
+            sim.AdvanceTo(day * 86400 + 6 * 3600 + 60);
+            long milk = sim.Config.Game.Livestock.Animals.Select(a => sim.Config.Game.Market.IndexOf("milk_" + a.Id)).Where(g => g >= 0).Sum(g => b.Stock[g]);
+            Assert.That(milk, why == 0 ? Is.GreaterThan(0) : Is.EqualTo(0));
+            long spoiled = b.Ledger.Entries.Count(e => e.DescriptionKey == "ledger.spoiled" && e.Postings.Any(p => p.Amount > 0));
+            sim.AdvanceTo((day + 1) * 86400 + 7 * 3600);
+            Assert.That(b.Ledger.Entries.Count(e => e.DescriptionKey == "ledger.spoiled" && e.Postings.Any(p => p.Amount > 0)), Is.EqualTo(spoiled), "none of it spoils");
+        }
+
         // AC-1: one a season, costing perPerson × people × the index, from the payer's cash only; a gift is outside farm profit; nothing flows to you.
         [Test]
         public void Cost_Payer_Wall()

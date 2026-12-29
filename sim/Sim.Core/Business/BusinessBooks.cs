@@ -244,6 +244,7 @@ namespace Sim.Core.Business
             Ledger l = b.Ledger;
             long now = sim.State.Clock.SimTime;
             string reference = "business:" + b.Id;
+            if (b.Mall != null && b.Status == BusinessStatus.Open) MallRules.Settle(sim, b, sim.Period); // the shops pay for the days they traded (spec 051 §3.3)
             Loan loan = LoanOf(sim, b);
             if (loan != null && loan.IsOpen) CreditSystem.Accrue(sim, loan, sim.Period);
             Town.InsuranceRules.Drop(sim, b.Id); // a closed or sold business keeps no policy (ADR 0158)
@@ -331,6 +332,8 @@ namespace Sim.Core.Business
 
             b.Status = BusinessStatus.Closed;
             CrewRules.Release(sim, b); // the crew goes home with it (spec 038 §3.1)
+            if (b.Mall != null) MallRules.Gone(sim); // its supermarket and food court with it
+            if (b.SecondTile >= 0) Land.LandSystem.SetOccupied(sim, b.SecondTile, false); // both of a textile mill's acres (spec 050 G8)
             if (b.Pitch < 0 && b.House == 0) Land.LandSystem.SetOccupied(sim, b.TileId, false); // a pitch in the square is the village's, a shop-house's acre the house's
             if (sale == null)
             {

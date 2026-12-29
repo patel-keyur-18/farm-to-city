@@ -173,7 +173,7 @@ At 00:00 of a season's last day, if cash plus the income that is certain by the 
 
 ### 3.12 Advisor, Codex, play log (G10)
 
-- **The town planner** (spec 018's rules: explains, never decides or acts; a topic at most once in 24 h; never in the first session; one line a sheet): on the treasury sheet and the season page's treasury section. Four notes in `advisors.json`: a department over its budget at two closes running; a department's service under 70%; the tied grant at risk (the doctor's pay unpaid or Health under 50%); the balance under one season's spending with no tax or gift to make it up.
+- **The town planner** (spec 018's rules: explains, never decides or acts; a topic at most once in 24 h; never in the first session; one line a sheet): on the treasury sheet and the season page's treasury section. Four notes in `advisors.json`: a department over its budget at two closes running; a department's service under 70%; the tied grant at risk (the doctor's pay unpaid or Health under 50%); the balance under one season's spending with no tax or gift to make it up. On a town that loses money the planner speaks of that instead (ADR 0320), and never of a tax that can't close the gap: then of more people, a gift, or a worker to let go (ADR 0365).
 - **Three Codex cards** (`codex.json`, spec 018's rules): *Public money* (at the opening), *A budget is a priority list* (the first time a department is paid in pass 2 or goes unpaid), *Tied grants* (the first time the tied part is withheld).
 - **The play log** (opt-in, ADR 0024) records the opening, each window, each unpaid department and each gift, with amounts.
 

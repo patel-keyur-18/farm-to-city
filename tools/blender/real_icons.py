@@ -1,5 +1,5 @@
 """
-US-285 (spec 033 §3.4): the 78 UI icons, realistic, 256 x 256 each (the business icon 224).
+US-285 (spec 033 §3.4): the UI icons, realistic, 256 x 256 each (the business icon 224).
 
   goods (33)       the real thing in the realistic scene's light, three-quarter view, a soft contact oval; processed goods in what
                    they are sold in (milk in the steel can, curd in a clay handi, atta, bran and feed in an open jute sack ...)
@@ -437,6 +437,34 @@ def good_mustard():
             b.sphere(flower, 0.0055, Matrix.Translation((0.12 + rnd.gauss(0, 0.009), -0.12 + rnd.gauss(0, 0.009), 0.15 + rnd.gauss(0, 0.007))), scale=(1, 1, 0.6), segs=8, rings=5)
         return b.objects()
     return bowl_of("mustard", (0x4A2E1E, 0x6A3E22), 0.0048, 640, bowl="clay", shape=(1, 1, 1), extra=sprig)
+
+
+def good_cotton():
+    """A wicker basket's worth of raw cotton in a brass bowl: white locks heaped high, two bolls still in their burrs."""
+    rnd = random.Random(352)
+    lint = (M("cottonLint", 0xF2EEE4, 0.95, grain=0.12, scale=240), M("cottonLintShade", 0xDDD6C6, 0.95, grain=0.12, scale=240))
+    burr = M("cottonBurr", 0x6A4228, 0.85)
+
+    def heap():
+        b = R.Batch("cottonHeap")
+        for i in range(150):
+            a, d = rnd.uniform(0, math.tau), 0.082 * math.sqrt(rnd.random())
+            z = 0.060 + 0.062 * (1.0 - (d / 0.082) ** 2) * rnd.uniform(0.75, 1.0)
+            b.sphere(lint[i % 2], rnd.uniform(0.011, 0.017), Matrix.Translation((math.cos(a) * d, math.sin(a) * d, z)), scale=(1, 1, 0.85), segs=9, rings=6)
+        for a in (-1.1, -2.2):
+            x, y = math.cos(a) * 0.118, math.sin(a) * 0.118
+            for k in range(5):
+                d = k * math.tau / 5
+                b.cone(burr, 0.0065, 0.0008, 0.026, R.at(x + math.cos(d) * 0.010, y + math.sin(d) * 0.010, 0.004, tilt=0.75, tilt_dir=d + math.pi / 2), segs=4)
+            for k in range(4):
+                d = k * math.tau / 4
+                b.sphere(lint[k % 2], 0.0125, Matrix.Translation((x + math.cos(d) * 0.009, y + math.sin(d) * 0.009, 0.020)), segs=9, rings=6)
+        return b.objects()
+    return bowl_of("cottonBase", (0xE8E2D4, 0xD8D0BE), 0.0060, 200, bowl="brass", shape=(1, 1, 1), extra=heap)
+
+
+def good_cottonseed():
+    return bowl_of("cottonseed", (0x5A4634, 0x8A7A66), 0.0062, 520, bowl="clay", shape=(1.45, 0.95, 0.9))
 
 
 # ---------------------------------------------------------------- goods: processed, in what they are sold in
@@ -1110,11 +1138,190 @@ def medallion(kind):
 
 # ---------------------------------------------------------------- the list
 
+# ---------------------------------------------------------------- the mall's trades (US-354, spec 051 §3.2)
+
+def placed(objs, x, y, z=0.0, k=1.0, rot=0.0):
+    m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(rot, 4, "Z") @ Matrix.Scale(k, 4)
+    for o in objs:
+        o.matrix_world = m @ o.matrix_world
+    return objs
+
+
+def trade_supermarket():
+    """A red shopping basket of packets, a milk pouch and a cereal box, its two steel handles up."""
+    red, dark = M("cartRed", 0xC23B2E, 0.45, coat=0.3), M("cartRedDark", 0x8E2A20, 0.5)
+    o = [box("basketBase", (0.19, 0.12, 0.008), (0, 0, 0.004), dark, bevel=0.002)]
+    for sy in (-1, 1):
+        o.append(box("basketSide", (0.2, 0.005, 0.07), (0, sy * 0.062, 0.04), red, bevel=0.002))
+        for i in range(8):
+            o.append(box("basketSlot", (0.011, 0.0062, 0.034), (-0.077 + i * 0.022, sy * 0.062, 0.038), dark, bevel=0.002))
+    for sx in (-1, 1):
+        o.append(box("basketEnd", (0.005, 0.124, 0.07), (sx * 0.0985, 0, 0.04), red, bevel=0.002))
+    for sy in (-1, 1):
+        o.append(box("basketRim", (0.206, 0.009, 0.009), (0, sy * 0.063, 0.077), red, bevel=0.003))
+    for sx in (-1, 1):
+        o.append(box("basketRim", (0.009, 0.13, 0.009), (sx * 0.0995, 0, 0.0771), red, bevel=0.003))
+    # a cereal box, a carton of pulp, a milk pouch, greens and two oranges
+    def packet(name, size, x, y, rot, face_hex, band_hex):
+        w, d, h = size
+        return placed([box(name, size, (0, 0, h / 2), M(name, face_hex, 0.5), bevel=0.003), box(name + "Band", (w + 0.0015, d + 0.0015, h * 0.18), (0, 0, h * 0.82), M(name + "Band", band_hex, 0.5), bevel=0.002),
+                       R.sphere(name + "Mark", w * 0.24, (0, -d / 2, h * 0.52), M(name + "Mark", 0xF6EBCF, 0.45), scale=(1, 0.08, 1), segs=24, rings=10, outline=False)], x, y, 0.01, 1.0, rot)
+    o += packet("cereal", (0.07, 0.034, 0.135), -0.046, 0.024, -0.1, 0xE6B422, 0xC8402F) + packet("pulp", (0.048, 0.04, 0.115), 0.014, 0.02, 0.15, 0xE8782A, 0x4E8A38)
+    o += packet("milk", (0.044, 0.03, 0.095), 0.066, 0.012, 0.3, 0x3A6FB0, 0xF4F2EA)
+    greens = R.Batch("basketGreens")
+    rnd = random.Random(5)
+    for i in range(46):
+        a = rnd.uniform(0, math.tau)
+        greens.sphere([M("basketLeaf", 0x4E8A38, 0.85), M("basketLeaf2", 0x6FA544, 0.85)][i % 2], rnd.uniform(0.007, 0.011), Matrix.Translation((0.058 + math.cos(a) * 0.022, -0.036 + math.sin(a) * 0.012, 0.074 + rnd.uniform(0, 0.022))), scale=(1, 1, 0.6), segs=8, rings=5)
+    o += greens.objects()
+    for i in range(3):
+        o.append(R.sphere("orange%d" % i, 0.02, (-0.066 + i * 0.037, -0.036, 0.077), M("basketOrange", 0xE8872A, 0.5, grain=0.1, scale=500), segs=20, rings=12, outline=False))
+    return turned(o, -18)
+
+
+def trade_food_court():
+    """A steel thali: rice, dal, sabzi, curd and a folded roti."""
+    o = [plate("thali", 0.125)]
+    for (x, y, c, n) in ((-0.062, 0.05, 0xD9A02E, "dal"), (0.0, 0.078, 0x4E8A38, "sabzi"), (0.062, 0.05, 0xF1EBDD, "curd")):
+        o.append(lathe(n + "Bowl", [(0.0, 0.004), (0.02, 0.004), (0.031, 0.03), (0.033, 0.031), (0.0, 0.0262)], B.steel(), n=36, cap=False))
+        o[-1].matrix_world = Matrix.Translation((x, y, 0)) @ o[-1].matrix_world
+        o.append(cyl(n, 0.0285, 0.0285, 0.003, (x, y, 0.0275), M(n, c, 0.45, grain=0.15, scale=300), segs=30))
+    rice = R.Batch("riceHeap")
+    F.heap(rice, random.Random(6), [M("thaliRice", 0xF5F0E2, 0.7), M("thaliRice2", 0xE9E1CC, 0.7)], 0.03, -0.045, 0.005, 0.046, 0.034, 0.03, 420, 0.0048)
+    o += rice.objects()
+    for i in range(2):
+        o.append(R.sphere("roti%d" % i, 0.045, (-0.05, -0.04 + i * 0.012, 0.009 + i * 0.006), M("roti", 0xDDAE6A, 0.85, grain=0.35, scale=90), scale=(1, 0.8, 0.1), segs=30, rings=8, outline=False))
+    return o
+
+
+def trade_clothes():
+    """A turmeric kurta with a madder border on a wooden hanger."""
+    cloth_m, trim = M("kurta", 0xE0A12C, 0.85, grain=0.14, scale=600), M("kurtaTrim", 0xA8302A, 0.8, grain=0.1, scale=600)
+    outline = [(-0.052, 0.0), (0.052, 0.0), (0.044, 0.105), (0.098, 0.062), (0.112, 0.088), (0.052, 0.158), (0.018, 0.168), (0.0, 0.148), (-0.018, 0.168), (-0.052, 0.158), (-0.112, 0.088), (-0.098, 0.062), (-0.044, 0.105)]
+    def slab(name, pts, y0, y1, m):
+        n = len(pts)
+        verts = [(x, y0, z) for x, z in pts] + [(x, y1, z) for x, z in pts]
+        faces = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)]
+        return R.poly_mesh(name, verts, faces, m, outline=False)
+    o = [slab("kurta", outline, -0.008, 0.008, cloth_m), box("hem", (0.105, 0.0175, 0.014), (0, 0, 0.008), trim, bevel=0.001),
+         box("placket", (0.012, 0.0176, 0.062), (0, 0, 0.117), trim, bevel=0.001)]
+    for i in range(3):
+        o.append(R.sphere("button%d" % i, 0.0034, (0, -0.0095, 0.098 + i * 0.018), brass(), segs=12, rings=8, outline=False))
+    for s in (-1, 1):
+        o.append(box("cuff", (0.03, 0.0176, 0.011), (s * 0.105, 0, 0.0745), trim, rot=Matrix.Rotation(s * -1.08, 3, "Y")))
+        o.append(F.rod("hanger", (0, 0.001, 0.18), (s * 0.055, 0.001, 0.157), 0.0042, F.wood(2), segs=10))
+    o.append(F.rod("hook", (0, 0.001, 0.178), (0, 0.001, 0.2), 0.002, B.steel(), segs=8))
+    o.append(F.rod("hookTop", (0, 0.001, 0.2), (0.012, 0.001, 0.207), 0.002, B.steel(), segs=8))
+    return turned(o, 24)
+
+
+def trade_phones():
+    """A phone standing up with its screen lit, and its box beside it."""
+    o = [box("phone", (0.082, 0.010, 0.162), (0, 0, 0.081), M("phoneBody", 0x23262B, 0.3, metal=0.3), bevel=0.008),
+         box("screen", (0.073, 0.0024, 0.148), (0, -0.0052, 0.081), M("phoneScreen", 0x2E78B8, 0.12, coat=0.6), bevel=0.001)]
+    for r in range(4):
+        for c in range(3):
+            hexv = (0xE6B422, 0x4E9A4A, 0xF1EBDD, 0xD9632E, 0x7A4FA0, 0x39B2C4)[(r * 2 + c) % 6]
+            o.append(box("app%d%d" % (r, c), (0.0145, 0.0012, 0.0145), (-0.022 + c * 0.022, -0.0068, 0.045 + r * 0.025), M("app%x" % hexv, hexv, 0.35), bevel=0.0018))
+    o.append(box("boxBase", (0.062, 0.095, 0.03), (0.09, 0.012, 0.015), M("phoneBox", 0xF0EADC, 0.6), bevel=0.002))
+    o.append(box("boxBand", (0.0632, 0.02, 0.0308), (0.09, 0.012, 0.015), M("phoneBoxBand", 0xD9632E, 0.55), bevel=0.001))
+    return turned(o, 22)
+
+
+def trade_household():
+    """A steel pressure cooker with a black handle, a brass lota and a ladle."""
+    steel_m, black = B.steel(), M("bakelite", 0x211F1F, 0.4)
+    o = [lathe("cooker", [(0.0, 0.0), (0.066, 0.0), (0.072, 0.008), (0.072, 0.082), (0.075, 0.087), (0.075, 0.092), (0.05, 0.106), (0.0, 0.11)], steel_m, n=60, cap=False),
+         cyl("cookerBand", 0.0735, 0.0735, 0.004, (0, 0, 0.07), steel_m, segs=60), cyl("valve", 0.009, 0.011, 0.016, (0, 0, 0.117), steel_m, segs=20),
+         cyl("valveCap", 0.0125, 0.0125, 0.007, (0, 0, 0.127), black, segs=20),
+         box("handle", (0.105, 0.021, 0.015), (0.122, 0, 0.088), black, bevel=0.005), box("handleBack", (0.026, 0.02, 0.013), (-0.084, 0, 0.088), black, bevel=0.004)]
+    lota = lathe("lota", [(0.0, 0.0), (0.02, 0.0), (0.036, 0.018), (0.036, 0.034), (0.02, 0.05), (0.024, 0.058), (0.028, 0.061), (0.0, 0.058)], brass(), n=48, cap=False)
+    lota.matrix_world = Matrix.Translation((0.052, -0.098, 0)) @ lota.matrix_world
+    return turned(o + [lota], 14)
+
+
+def trade_shoes():
+    """A pair of embroidered mojris, toes curled, tan leather soles with a madder upper and gold thread."""
+    o = []
+    leather, upper, gilt, lining = M("mojriSole", 0x8A5A30, 0.7, grain=0.2, scale=300), M("mojriUpper", 0xA8302A, 0.6, grain=0.12, scale=500), gold(), M("mojriIn", 0xC99A62, 0.85, grain=0.1, scale=300)
+    length = ((-0.108, 0.005, 0.017), (-0.098, 0.014, 0.020), (-0.08, 0.024, 0.025), (-0.055, 0.032, 0.031), (-0.025, 0.035, 0.038), (0.01, 0.033, 0.042), (0.045, 0.030, 0.045), (0.075, 0.028, 0.049), (0.092, 0.021, 0.051), (0.102, 0.008, 0.050))
+    n = 15
+    def shoe():
+        verts, faces = [], []
+        for y, w, h in length:                              # half-round sections from toe to heel, the sides fuller than a circle
+            for i in range(n):
+                a = math.pi * i / (n - 1)
+                c, q = math.cos(a), math.sin(a)
+                verts.append((w * math.copysign(abs(c) ** 0.7, c), y, 0.007 + (h - 0.007) * q ** 0.8))
+        for k in range(len(length) - 1):
+            for i in range(n - 1):
+                faces.append((k * n + i, k * n + i + 1, (k + 1) * n + i + 1, (k + 1) * n + i))
+        faces += [tuple(range(n)), tuple(range(len(verts) - 1, len(verts) - n - 1, -1))]
+        body = R.poly_mesh("mojri", verts, faces, upper, outline=False)
+        for poly in body.data.polygons:
+            poly.use_smooth = True
+        edge = [(w + 0.0022, y) for y, w, _ in length] + [(-w - 0.0022, y) for y, w, _ in reversed(length)]
+        m = len(edge)
+        sole = R.poly_mesh("sole", [(x, y, 0.0085) for x, y in edge] + [(x, y, 0.0) for x, y in edge], [tuple(range(m)), tuple(range(2 * m - 1, m - 1, -1))] + [(i, m + i, m + (i + 1) % m, (i + 1) % m) for i in range(m)], leather, outline=False)
+        parts = [body, sole]
+        ring = [(math.cos(i * math.tau / 40) * 0.0235, 0.036 + math.sin(i * math.tau / 40) * 0.054) for i in range(40)]   # the opening: its lining, and a gold cord round it
+        def top(y):
+            return 0.0465 + (y - 0.036) * 0.07
+        parts.append(R.poly_mesh("opening", [(x, y, top(y) + 0.0012) for x, y in ring], [tuple(range(40))], lining, outline=False))
+        parts.append(R.poly_mesh("openingDeep", [(x * 0.72, 0.036 + (y - 0.036) * 0.78, top(y) + 0.0018) for x, y in ring], [tuple(range(40))], M("mojriDeep", 0x5A3A22, 0.95), outline=False))
+        for i in range(40):
+            (xa, ya), (xb, yb) = ring[i], ring[(i + 1) % 40]
+            parts.append(F.rod("cord", (xa, ya, top(ya) + 0.0014), (xb, yb, top(yb) + 0.0014), 0.0021, gilt, segs=6))
+        for r in range(3):                                  # gold thread fanned over the toe
+            for i in range(5 - r):
+                x = (i - (4 - r) / 2) * 0.0095
+                y = -0.034 - r * 0.016 - abs(x) * -0.35
+                w, h = 0.034 - r * 0.004, 0.0365 - r * 0.0048
+                parts.append(R.sphere("thread", 0.0029, (x, y, 0.007 + (h - 0.007) * max(0.05, 1 - (abs(x) / w) ** (1 / 0.7) ) ** 0.4 + 0.0008), gilt, segs=10, rings=6, outline=False))
+        for i in range(7):                                  # the curled toe
+            a = i / 6 * 2.2
+            parts.append(R.sphere("curl", 0.0062 - i * 0.0005, (0, -0.108 - math.sin(a) * 0.012, 0.018 + (1 - math.cos(a)) * 0.013), upper, segs=14, rings=8, outline=False))
+        return parts
+    o += placed(shoe(), -0.047, 0.0, 0.0, 1.0, 0.12) + placed(shoe(), 0.047, 0.014, 0.0, 1.0, -0.06)
+    return turned(o, 32)
+
+
+def trade_toys():
+    """A painted wooden top standing by two story books."""
+    o = placed(book("storyA", 0x2F6FA8, None, title=False, thick=0.03), 0.02, 0.03, 0.0, 0.85) + placed(book("storyB", 0xD9A02E, None, title=False, thick=0.026), 0.026, 0.034, 0.0256, 0.76, 0.35)
+    prof = [(0.0, 0.0), (0.004, 0.006), (0.012, 0.02), (0.04, 0.05), (0.052, 0.068), (0.05, 0.08), (0.022, 0.094), (0.0085, 0.1), (0.0085, 0.122), (0.0, 0.124)]
+    top = [lathe("top", prof, M("topRed", 0xC23B2E, 0.35, coat=0.6), n=60, cap=False)]
+    for z, r, c in ((0.0595, 0.0478, 0xF2C230), (0.0685, 0.0528, 0x2F8A57), (0.077, 0.0515, 0xF2C230)):
+        top.append(cyl("topBand", r, r, 0.0045, (0, 0, z), M("top%x" % c, c, 0.35, coat=0.6), segs=60))
+    lean = Matrix.Translation((-0.09, -0.066, 0.0)) @ Matrix.Rotation(math.radians(13), 4, "Y")
+    for q in top:
+        q.matrix_world = lean @ q.matrix_world
+    return o + top
+
+
+def trade_salon():
+    """A round brass hand mirror, a wooden comb and a jasmine string."""
+    o = [cyl("mirrorRim", 0.066, 0.066, 0.009, (0, 0, 0.0045), brass(), segs=60), cyl("mirrorFace", 0.057, 0.057, 0.0102, (0, 0, 0.0045), M("mirrorFace", 0xBFD6DE, 0.05, metal=0.75), segs=60),
+         box("mirrorHandle", (0.017, 0.095, 0.0085), (0, -0.108, 0.0045), brass(), bevel=0.004), R.sphere("mirrorKnob", 0.012, (0, -0.158, 0.0045), brass(), scale=(1, 1, 0.6), segs=20, rings=10, outline=False)]
+    comb = [box("combBack", (0.13, 0.017, 0.007), (0, 0.016, 0.0035), F.wood(2), bevel=0.003)]
+    for i in range(16):
+        comb.append(box("combTooth", (0.0036, 0.036, 0.005), (-0.06 + i * 0.008, -0.008, 0.0035), F.wood(2)))
+    o += placed(comb, 0.092, -0.06, 0.0, 1.0, 1.05)
+    petal, green = M("jasmine", 0xF7F3E6, 0.6), M("jasmineLeaf", 0x4E8A38, 0.8)
+    for i in range(13):
+        a = 0.5 + i * 0.2
+        x, y = math.cos(a) * 0.098, math.sin(a) * 0.088 - 0.004
+        o.append(R.sphere("bud%d" % i, 0.0098, (x, y, 0.009), petal if i % 4 != 3 else green, scale=(1, 1, 0.85), segs=16, rings=10, outline=False))
+    return facing(o, 0.62)
+
+
 ICONS = {
+    "icon_trade_supermarket": trade_supermarket, "icon_trade_food_court": trade_food_court, "icon_trade_clothes": trade_clothes, "icon_trade_phones": trade_phones,
+    "icon_trade_household": trade_household, "icon_trade_shoes": trade_shoes, "icon_trade_toys": trade_toys, "icon_trade_salon": trade_salon,
     # goods (33)
     "icon_good_amaranth": good_amaranth, "icon_good_apple": good_apple, "icon_good_atta": good_atta, "icon_good_atta_laddoo": good_atta_laddoo,
     "icon_good_banana": good_banana, "icon_good_berseem": good_berseem, "icon_good_bran": good_bran, "icon_good_cattle_feed": good_cattle_feed,
-    "icon_good_cloth": good_cloth, "icon_good_coriander": good_coriander, "icon_good_curd": good_curd, "icon_good_ghee": good_ghee, "icon_good_green_fodder": good_green_fodder,
+    "icon_good_cloth": good_cloth, "icon_good_cotton": good_cotton, "icon_good_cottonseed": good_cottonseed, "icon_good_coriander": good_coriander, "icon_good_curd": good_curd, "icon_good_ghee": good_ghee, "icon_good_green_fodder": good_green_fodder,
     "icon_good_guava": good_guava, "icon_good_lentils": good_lentils, "icon_good_maize": good_maize, "icon_good_mango": good_mango,
     "icon_good_methi": good_methi, "icon_good_milk": good_milk, "icon_good_mustard": good_mustard, "icon_good_okra": good_okra,
     "icon_good_paneer": good_paneer, "icon_good_papaya": good_papaya, "icon_good_pav": good_pav, "icon_good_peas": good_peas,

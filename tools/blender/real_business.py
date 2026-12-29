@@ -226,6 +226,12 @@ def signboard(o, x, y, z, w, h, ground, stripe, emblem):
         o.append(box("emPillow", (h * 0.14, 0.0034, h * 0.09), (ex - h * 0.17, f - 0.0006, z + h * 0.2), paint("emBedRed", 0xB0402C)))
         for sx, tall in ((-1, 0.36), (1, 0.22)):
             o.append(box("emPost", (h * 0.07, 0.0036, h * tall), (ex + sx * h * 0.29, f - 0.0008, z + h * (tall / 2 - 0.12)), paint("emBedWood", 0x7A4A24)))
+    elif emblem == "spool":
+        o.append(box("emThread", (h * 0.34, 0.003, h * 0.3), (ex, f, z + h * 0.1), paint("emIndigo", 0x2E4A7D)))
+        for dz in (-1, 1):
+            o.append(box("emFlange", (h * 0.48, 0.0035, h * 0.07), (ex, f - 0.0002, z + h * 0.1 + dz * h * 0.19), F.wood(2)))
+        for k in (-1, 0, 1):
+            o.append(box("emTurn", (h * 0.34, 0.001, h * 0.018), (ex, f - 0.002, z + h * (0.1 + k * 0.08)), paint("emTurnM", 0x7F97BE)))
     elif emblem == "scissors":
         for k in (-1, 1):
             o.append(box("emBlade%d" % k, (h * 0.5, 0.003, h * 0.055), (ex + h * 0.05, f - 0.0004 * (k + 1), z + h * 0.1), steel(), rot=Matrix.Rotation(k * 0.42, 3, "Y")))
@@ -984,11 +990,11 @@ def model_rice_mill(size, stage):
 
 # By size (small, medium, large): the packing hall, its stainless tanks, the boiler stack, the pallets of cartons in the yard, a second dock bay.
 FOOD_SIZES = (
-    dict(w=0.34, d=0.22, h=0.15, tanks=1, stack=0.30, pallets=3, bay=False),
-    dict(w=0.42, d=0.24, h=0.17, tanks=2, stack=0.36, pallets=5, bay=False),
-    dict(w=0.50, d=0.27, h=0.20, tanks=3, stack=0.43, pallets=7, bay=False),
+    dict(w=0.30, d=0.21, h=0.15, tanks=1, stack=0.30, pallets=3, bay=False),
+    dict(w=0.345, d=0.235, h=0.18, tanks=2, stack=0.38, pallets=5, bay=False),
+    dict(w=0.39, d=0.26, h=0.215, tanks=3, stack=0.46, pallets=7, bay=False),
 )
-FOOD_CY = 0.08
+FOOD_CY = 0.03
 FOOD_BAND = 0x2F7F86
 CARTON_LABELS = (0xC8402F, 0xE6B422, 0xE07B2A, 0x3A6FB0)   # chips, cornflakes, fruit pulp, packed milk
 
@@ -1054,7 +1060,17 @@ def model_food_plant(size, stage):
     w, d, h, cy = z["w"], z["d"], z["h"], FOOD_CY
     rnd = random.Random(3100 + size)
     o = []
-    shed_site(o, rnd, w + 0.34, d, cy)
+    # Its base from the dock's end to the tanks' and no further: an acre is 0.75 across in these units, the picture stands a little up and to the right on it, and the estate's
+    # wall is on the edge (the owner, 2026-12-29: the large one stood on the wall and over the road's verge).
+    x0, x1 = -w / 2 - 0.185, w / 2 + 0.115
+    first = len(o)
+    yard(o, rnd, x1 - x0 - 0.03, 0.22, -0.155)
+    o.append(box("plinth", (x1 - x0, d + 0.03, 0.035), (0, cy, 0.0175), F.concrete(1), bevel=0.004))
+    b = R.Batch("plinthFace")
+    F.brick_wall(b, rnd, (x0 - x1) / 2 + 0.003, cy - d / 2 - 0.016, (x1 - x0) / 2 - 0.003, cy - d / 2 - 0.016, 0.0, 0.031, thick=0.004)
+    o += b.objects()
+    for part in o[first:]:
+        part.matrix_world = Matrix.Translation(((x0 + x1) / 2, 0, 0)) @ part.matrix_world
     sx_, sy_, sz_ = food_stack_top(size)
     if stage == "building":
         shed_going_up(o, rnd, w, d, cy, -0.02, -w / 2 - 0.02)
@@ -1112,6 +1128,649 @@ def model_food_plant(size, stage):
     o.append(box("crossarm", (0.074, 0.008, 0.008), (-w / 2 - 0.2, cy - 0.06, 0.325), F.iron()))
     for dx in (-0.03, 0.03):
         o.append(cyl("insulator", 0.0045, 0.0035, 0.012, (-w / 2 - 0.2 + dx, cy - 0.06, 0.335), paint("insulator", 0xE4E0D4)))
+    return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+
+
+# ---------------------------------------------------------------- the textile mill (US-353, spec 050 §3.3, §12)
+
+# By size (small, medium, large): the weaving hall, its saw teeth, the chimney, cotton bales, rolls of cloth, the office's floors, the water tank.
+TEXTILE_SIZES = (
+    dict(w=0.58, d=0.27, h=0.15, teeth=5, chim=0.46, stacks=1, racks=1, floors=1, tank=False, shed=True),
+    dict(w=0.78, d=0.28, h=0.16, teeth=6, chim=0.54, stacks=2, racks=2, floors=2, tank=True, shed=True),
+    dict(w=0.98, d=0.30, h=0.18, teeth=8, chim=0.64, stacks=3, racks=2, floors=2, tank=True, shed=False),
+)
+TEXTILE_CY = 0.09
+# It covers two acres side by side (the owner, 2026-12-29). An acre is 0.75 across in these units and a wall may stand on its edge, so everything stays within these of the middle.
+TEXTILE_LONG, TEXTILE_SHORT = 0.67, 0.30
+TEXTILE_INDIGO = 0x2E4A7D
+
+
+def round_chimney(o, rnd, x, y, h, r0=0.026, r1=0.017):
+    """A tall round mill chimney: bricks laid in rings on a tapering core, a pale collar near the top, a sooty mouth."""
+    base = 0.075
+    brick_block_at(o, rnd, x, y, 0.06, 0.06, 0.035, base)
+    o.append(cyl("chimCore", r0 - 0.002, r1 - 0.002, h - base, (x, y, base + (h - base) / 2), F.mortar(), segs=28))
+    b = R.Batch("roundChimney")
+    bricks = F.brick_mats()
+    rows = int((h - base) / 0.0088)
+    for row in range(rows):
+        k = row / rows
+        r, z = r0 + (r1 - r0) * k, base + (row + 0.5) * 0.0088
+        n = max(10, int(math.tau * r / 0.0125))
+        for i in range(n):
+            a = (i + (row % 2) / 2) * math.tau / n
+            b.box(bricks[rnd.randrange(4)], (0.004, math.tau * r / n - 0.0014, 0.0074),
+                  Matrix.Translation((x + math.cos(a) * r, y + math.sin(a) * r, z)) @ Matrix.Rotation(a, 4, "Z"))
+    o += b.objects()
+    pale = lime("chimBand", 0xE9DFC8)
+    for z, extra in ((h - 0.075, 0.003), (h - 0.0048, 0.0055)):
+        rr = r0 + (r1 - r0) * (z - base) / (h - base) + extra
+        o.append(cyl("chimCollar", rr, rr, 0.011, (x, y, z), pale, segs=28))
+    o.append(cyl("chimMouth", r1 * 0.84, r1 * 0.84, 0.002, (x, y, h + 0.0012), soot(), segs=22))
+
+
+def brick_block_at(o, rnd, x, y, w, d, z0, z1):
+    """A brick base standing anywhere: four coursed faces and a stone cap."""
+    b = R.Batch("blockAt")
+    for x0, y0, x1, y1 in ((-w / 2, -d / 2, w / 2, -d / 2), (w / 2, -d / 2, w / 2, d / 2), (-w / 2, d / 2, w / 2, d / 2), (-w / 2, -d / 2, -w / 2, d / 2)):
+        F.brick_wall(b, rnd, x + x0, y + y0, x + x1, y + y1, z0, z1, thick=0.008)
+    o += b.objects()
+    o.append(box("blockCap", (w + 0.014, d + 0.014, 0.008), (x, y, z1 + 0.004), lime("chimBand", 0xE9DFC8), bevel=0.0012))
+
+
+def mill_window(o, x, y, z, w, h, axis="y"):
+    """A tall arched mill window: a pale brick arch and sill, many small panes in white bars. axis "y": it looks to the front; "x": to the right."""
+    pale, bar, pane = lime("windowPale", 0xE9DFC8), paint("millBar", 0xF2EEE2), mat("millPane", 0x4C6F80, rough=0.12, grain=0.1, scale=60)
+    def put(name, sx, sz, dx, dz, out, thick, m, **kw):
+        size = (sx, thick, sz) if axis == "y" else (thick, sx, sz)
+        loc = (x + dx, y - out, z + dz) if axis == "y" else (x + out, y + dx, z + dz)
+        o.append(box(name, size, loc, m, **kw))
+    def disc(name, r, dz, out, thick, m):
+        loc = (x, y - out, z + dz) if axis == "y" else (x + out, y, z + dz)
+        o.append(cyl(name, r, r, thick, loc, m, segs=26, rot=lie("y" if axis == "y" else "x")))
+    disc("archPale", w / 2 + 0.006, h / 2, 0.001, 0.006, pale)              # each layer a hair further out: faces in one plane render black
+    put("jambPale", w + 0.012, h, 0, 0, 0.0013, 0.006, pale)
+    disc("archPane", w / 2, h / 2, 0.0022, 0.007, pane)
+    put("pane", w, h, 0, 0, 0.0026, 0.007, pane)
+    for k in (-1, 1):
+        put("barV", 0.0018, h + w * 0.42, k * w / 6, w * 0.21, 0.0064, 0.0018, bar)
+    for k in range(4):
+        put("barH", w, 0.0018, 0, -h / 2 + (k + 1) * h / 4, 0.006, 0.0018, bar)
+    put("sill", w + 0.018, 0.007, 0, -h / 2 - 0.0035, 0.004, 0.012, pale, bevel=0.0008)
+
+
+def cotton_bale(o, x, y, z, turn=0.0, seed=0):
+    """A pressed bale of cotton in its hessian wrap: white showing at the ends, four iron hoops round it."""
+    rot = Matrix.Rotation(turn, 3, "Z")
+    o.append(box("bale", (0.056, 0.032, 0.029), (x, y, z + 0.0145), mat("baleCotton", 0xF1ECDF, rough=1.0, grain=0.22, scale=240), bevel=0.0045, rot=rot))
+    o.append(box("baleWrap", (0.045, 0.0332, 0.0302), (x, y, z + 0.0145), mat("baleWrap", 0xD9C59B, rough=1.0, grain=0.26, scale=320), bevel=0.0045, rot=rot))
+    for k in (-1, 0, 1):
+        c = Vector((x, y, z + 0.0145)) + rot @ Vector((k * 0.014, 0, 0))
+        o.append(box("hoop", (0.0013, 0.0336, 0.0306), tuple(c), mat("hoopRope", 0x8A6B42, rough=1.0, grain=0.2, scale=300), rot=rot))
+
+
+def bale_stack(o, x, y, n, cols=4):
+    """Bales stacked in rows, the upper ones set back."""
+    left, layer, per = n, 0, cols
+    while left > 0 and per > 0:
+        for i in range(min(per, left)):
+            cotton_bale(o, x + (i - (per - 1) / 2) * 0.0595, y + layer * 0.002, layer * 0.0295, turn=(0.03 if (i + layer) % 2 else -0.025))
+        left -= per
+        layer += 1
+        per -= 1
+
+
+def cloth_rolls(o, x, y, n):
+    """Rolls of new cloth lying on a wooden rack, most of them grey cloth as it leaves the loom, a few in colour."""
+    colours = (0xEDE6D4, 0xE3DAC4, 0x2E4A7D, 0xF0EADB, 0xB5402F, 0xE8E0CB, 0xD9A02E, 0xEDE6D4)
+    per = (n + 1) // 2
+    width = per * 0.0185 + 0.008
+    for sy in (-1, 1):
+        o.append(box("rackBeam", (width, 0.005, 0.005), (x, y + sy * 0.026, 0.0155), F.wood(1)))
+        for sx in (-1, 1):
+            o.append(box("rackLeg", (0.005, 0.005, 0.014), (x + sx * (width / 2 - 0.004), y + sy * 0.026, 0.007), F.wood(1)))
+    for i in range(n):
+        layer, col = i // per, i % per
+        px, pz = x + (col - (per - 1) / 2) * 0.0185 + layer * 0.009, 0.0268 + layer * 0.0155
+        c = colours[i % 8]
+        o.append(cyl("clothRoll", 0.0089, 0.0089, 0.075, (px, y, pz), cloth("roll%x" % c, c), segs=22, rot=lie("y")))
+        o.append(cyl("clothCore", 0.0026, 0.0026, 0.081, (px, y, pz), F.wood(2), segs=10, rot=lie("y")))
+
+
+def mill_office(o, rnd, x, y, w, d, floors):
+    """The mill's office at the hall's left end: cream plaster, green doors, a balcony on the upper floor, a flat roof with a parapet."""
+    wall, pale = lime("officePlaster", 0xE8D9B4), lime("windowPale", 0xE9DFC8)
+    fh = 0.098
+    top = 0.035 + fh * floors
+    o.append(box("officeBlock", (w, d, fh * floors), (x, y, 0.035 + fh * floors / 2), wall))
+    fy = y - d / 2
+    for f in range(floors):
+        z0 = 0.035 + fh * f
+        o.append(box("officeBand", (w + 0.006, d + 0.006, 0.007), (x, y, z0 + fh - 0.0065), paint("band%x" % TEXTILE_INDIGO, TEXTILE_INDIGO)))
+        o.append(box("officeDoor", (0.028, 0.005, 0.062), (x - w * 0.2, fy - 0.001, z0 + 0.031), paint("millGreen", 0x2F6B4C)))
+        o.append(box("officeWinPale", (0.04, 0.004, 0.042), (x + w * 0.2, fy - 0.0008, z0 + 0.047), pale))
+        o.append(box("officeWin", (0.032, 0.005, 0.034), (x + w * 0.2, fy - 0.0016, z0 + 0.047), mat("millPane", 0x4C6F80, rough=0.12, grain=0.1, scale=60)))
+        for k in (-1, 0, 1):
+            o.append(F.rod("officeBarV", (x + w * 0.2 + k * 0.008, fy - 0.005, z0 + 0.03), (x + w * 0.2 + k * 0.008, fy - 0.005, z0 + 0.064), 0.001, F.iron(), segs=6))
+        if f > 0:
+            o.append(box("balcony", (w, 0.032, 0.005), (x, fy - 0.016, z0 + 0.001), F.concrete(0), bevel=0.001))
+            for i in range(9):
+                bx = x - w / 2 + 0.003 + i * (w - 0.006) / 8
+                o.append(F.rod("baluster", (bx, fy - 0.0305, z0 + 0.003), (bx, fy - 0.0305, z0 + 0.028), 0.0011, F.iron(), segs=6))
+            o.append(F.rod("handrail", (x - w / 2 + 0.002, fy - 0.0305, z0 + 0.029), (x + w / 2 - 0.002, fy - 0.0305, z0 + 0.029), 0.0017, F.iron(), segs=8))
+    o.append(box("officeSlab", (w - 0.008, d - 0.008, 0.004), (x, y, top + 0.0022), F.concrete(0)))
+    for sx in (-1, 1):
+        o.append(box("parapetS", (0.007, d - 0.0142, 0.0155), (x + sx * (w / 2 - 0.0035), y, top + 0.00775), wall))
+    for sy in (-1, 1):
+        o.append(box("parapetF", (w, 0.007, 0.016), (x, y + sy * (d / 2 - 0.0035), top + 0.008), wall))
+
+
+def face_mill(objs, face):
+    """Along x as modelled; along y mirrored first, so the glass of the saw teeth and the windowed end still look at the camera once it is turned."""
+    if face == "s":
+        return objs
+    m = Matrix.Diagonal((-1.0, 1.0, 1.0, 1.0))
+    for o in objs:
+        o.matrix_world = m @ o.matrix_world
+        if o.type == "MESH":                                    # keep the faces outward: bake the mirror and turn them round again
+            o.data = o.data.copy()
+            o.data.transform(o.matrix_world)
+            o.matrix_world = Matrix.Identity(4)
+            o.data.flip_normals()
+    return R.refit(objs, R.FACINGS["e"])
+
+
+def model_textile_mill(size, stage):
+    """The textile mill: a long red-brick weaving hall with tall arched windows under a saw-tooth roof whose upright sides are glass, a tall
+    round chimney, the office at its left end, pressed bales of cotton and rolls of cloth in the yard. Each size adds a saw tooth, a taller
+    chimney and more bales; from the medium a water tank stands on the roof; the large mill's office has an upper floor with a balcony."""
+    z = TEXTILE_SIZES[size]
+    w, d, h, cy, n = z["w"], z["d"], z["h"], TEXTILE_CY, z["teeth"]
+    rnd = random.Random(3530 + size)
+    o = []
+    ow = 0.12 + 0.01 * size                                    # the office
+    site = w + ow
+    yard(o, rnd, 2 * TEXTILE_LONG, 0.25, -TEXTILE_SHORT + 0.125)
+    o.append(box("plinth", (site + 0.04, d + 0.03, 0.035), (0, cy, 0.0175), F.concrete(1), bevel=0.004))
+    b = R.Batch("plinthFace")
+    F.brick_wall(b, rnd, -site / 2 - 0.017, cy - d / 2 - 0.016, site / 2 + 0.017, cy - d / 2 - 0.016, 0.0, 0.031, thick=0.004)
+    o += b.objects()
+    hx = ow / 2                                                # the hall's centre, the office to its left
+    left, right, front, back = hx - w / 2, hx + w / 2, cy - d / 2, cy + d / 2
+    z0, z1 = 0.035, 0.035 + h
+    chx, chy = left - ow / 2, back - 0.036                     # in the corner behind the office: nothing stands behind the hall
+    if stage == "building":
+        b = R.Batch("millRising")
+        F.brick_wall(b, rnd, left, front + 0.01, left + w * 0.62, front + 0.01, z0, z0 + 0.075, thick=0.016, ragged=True)
+        F.brick_wall(b, rnd, right - 0.008, front + 0.01, right - 0.008, back, z0, z0 + 0.10, thick=0.016, ragged=True)
+        F.brick_wall(b, rnd, left, back - 0.008, right, back - 0.008, z0, z0 + 0.125, thick=0.016, ragged=True)
+        F.brick_wall(b, rnd, left - ow + 0.008, front + 0.01, left - ow + 0.008, back - 0.05, z0, z0 + 0.06, thick=0.014, ragged=True)
+        F.scaffold(b, rnd, (left - 0.01, right + 0.02), (front - 0.02, back + 0.02), 0.21, (0.15,))
+        F.building_litter(b, rnd, left, left + 0.2, front - 0.085)
+        o += b.objects()
+        for k in range(n - 1):                                 # the roof trusses going up, one for each saw tooth
+            x0, x1 = left + w * k / n, left + w * (k + 1) / n
+            for y in (front + 0.03, back - 0.03):
+                o.append(F.rod("truss", (x0, y, z1), (x1, y, z1 + w / n * 0.52), 0.003, F.iron(), segs=8))
+                o.append(F.rod("trussPost", (x1, y, z0), (x1, y, z1 + w / n * 0.52), 0.003, F.iron(), segs=8))
+                o.append(F.rod("trussTie", (x0, y, z1), (x1, y, z1), 0.0025, F.iron(), segs=8))
+        for k in range(size + 2):
+            packed_crate(o, right - 0.05 - k * 0.078, front - 0.075 - (k % 2) * 0.01, 0.07, 0.054, 0.062 + 0.01 * (k % 2))
+        brick_block_at(o, rnd, chx, chy, 0.06, 0.06, 0.035, 0.075)
+        b = R.Batch("chimRising")
+        F.brick_wall(b, rnd, chx - 0.02, chy - 0.02, chx + 0.02, chy - 0.02, 0.083, 0.13 + 0.03 * size, ragged=True, thick=0.008)
+        F.brick_wall(b, rnd, chx + 0.02, chy - 0.02, chx + 0.02, chy + 0.02, 0.083, 0.13 + 0.03 * size, ragged=True, thick=0.008)
+        o += b.objects()
+        return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+
+    # the hall's walls: a mortar core with laid brick on the two faces that show
+    o.append(box("hallCore", (w - 0.012, d - 0.012, h), (hx, cy, z0 + h / 2), F.mortar()))
+    b = R.Batch("hallBrick")
+    F.brick_wall(b, rnd, left, front + 0.004, right, front + 0.004, z0, z1, thick=0.01)
+    F.brick_wall(b, rnd, right - 0.004, front, right - 0.004, back, z0, z1, thick=0.01)
+    o += b.objects()
+    pale, glass_m = lime("windowPale", 0xE9DFC8), mat("roofGlass", 0x7FA6B5, rough=0.1, grain=0.08, scale=60)
+    o.append(box("string", (w + 0.008, d + 0.008, 0.008), (hx, cy, z1 + 0.001), pale, bevel=0.0008))
+    o.append(box("skirt", (w + 0.006, d + 0.006, 0.012), (hx, cy, z0 + 0.006), F.concrete(1)))
+    # the saw teeth: each a slope rising to the right and an upright side of glass
+    tw, rise = w / n, w / n * 0.52
+    slope = math.atan2(rise, tw)
+    for k in range(n):
+        x0, x1 = left + tw * k, left + tw * (k + 1)
+        o.append(R.poly_mesh("tooth", [(x0, front, z1), (x1, front, z1), (x1, front, z1 + rise), (x0, back, z1), (x1, back, z1), (x1, back, z1 + rise)],
+                             [(0, 1, 2), (3, 5, 4), (1, 4, 5, 2)], F.brick_mats()[k % 2], outline=False))
+        # the front gable: a pale edge along the slope
+        o.append(F.rod("rakeEdge", (x0, front - 0.002, z1 + 0.003), (x1, front - 0.002, z1 + rise + 0.003), 0.0038, pale, segs=8))
+        run = math.hypot(tw, rise)
+        sh = F.tin_sheet("toothRoof", d + 0.03, run + 0.008, 0.0, F.tin(), ribs=16)
+        turn = Matrix.Translation(((x0 + x1) / 2, cy, z1 + rise / 2 + 0.007)) @ Matrix.Rotation(-slope, 4, "Y") @ Matrix.Rotation(math.radians(-90), 4, "Z")
+        sh.data.transform(turn)
+        o.append(sh)
+        o.append(box("toothGlass", (0.004, d - 0.02, rise - 0.016), (x1 + 0.002, cy, z1 + rise / 2 + 0.003), glass_m))
+        for j in range(9):
+            y = front + 0.01 + (d - 0.02) * j / 8
+            o.append(box("glassBar", (0.0026, 0.0026, rise - 0.012), (x1 + 0.0046, y, z1 + rise / 2 + 0.003), paint("millBar", 0xF2EEE2)))
+        o.append(box("glassRail", (0.003, d - 0.016, 0.0024), (x1 + 0.0046, cy, z1 + rise / 2), paint("millBar", 0xF2EEE2)))
+        o.append(box("glassHead", (0.012, d + 0.02, 0.006), (x1 + 0.001, cy, z1 + rise + 0.003), F.iron()))
+    # tall windows between brick piers; the gate stands under the second tooth
+    gate = 1
+    for k in range(n):
+        x = left + tw * (k + 0.5)
+        if k == gate:
+            gw, gh = min(0.074, tw * 0.62), h * 0.62
+            o.append(box("gatePale", (gw + 0.016, 0.008, gh), (x, front - 0.003, z0 + gh / 2), pale))
+            o.append(cyl("gateArch", gw / 2 + 0.008, gw / 2 + 0.008, 0.008, (x, front - 0.003, z0 + gh), pale, segs=30, rot=lie("y")))
+            o.append(box("gateDark", (gw, 0.01, gh), (x, front - 0.004, z0 + gh / 2), soot()))
+            o.append(cyl("gateDarkArch", gw / 2, gw / 2, 0.01, (x, front - 0.004, z0 + gh), soot(), segs=30, rot=lie("y")))
+            for sx in (-1, 1):                                 # its two leaves stand open
+                o.append(box("gateLeaf", (0.004, gw * 0.46, gh), (x + sx * (gw / 2 + 0.003), front - 0.008 - gw * 0.23, z0 + gh / 2), paint("millGreen", 0x2F6B4C)))
+            for j in range(2):
+                cotton_bale(o, x + (j - 0.5) * 0.05, front - 0.026, z0, turn=0.1 - 0.2 * j)
+        else:
+            for dx in ((-0.24, 0.24) if tw > 0.12 else (0.0,)):
+                mill_window(o, x + dx * tw, front - 0.002, z0 + h * 0.47, min(0.034, tw * 0.3), h * 0.42)
+    for k in range(4):
+        c = 4
+        mill_window(o, right + 0.002, front + d * (k + 0.5) / c, z0 + h * 0.47, 0.034, h * 0.42, axis="x")
+    for k in range(n + 1):
+        o.append(box("pier", (0.012, 0.009, h), (min(max(left + tw * k, left + 0.006), right - 0.006), front - 0.0035, z0 + h / 2), F.brick_mats()[1]))
+    signboard(o, hx + w * 0.02, front - 0.012, z1 + 0.012, w * 0.42, 0.034, 0xF1D9A8, TEXTILE_INDIGO, "spool")
+    od = d - 0.082                                             # the office stops short of the back: the chimney's corner
+    mill_office(o, rnd, left - ow / 2, front + od / 2, ow, od, z["floors"])
+    round_chimney(o, rnd, chx, chy, z["chim"])
+    if z["tank"]:                                              # the office roof's black water tank
+        tz = 0.035 + 0.098 * z["floors"]
+        o.append(cyl("roofTank", 0.021, 0.021, 0.038, (left - ow / 2, front + od * 0.6, tz + 0.027), paint("tankBlack", 0x24272B), segs=26))
+        o.append(cyl("roofTankLid", 0.012, 0.007, 0.008, (left - ow / 2, front + od * 0.6, tz + 0.05), paint("tankBlack", 0x24272B), segs=20))
+    # the yard: bales in on the left, rolls of cloth out on the right; the smaller mills keep more bales under a tin shed at the end
+    for k in range(z["stacks"]):
+        bale_stack(o, left - ow * 0.2 + k * 0.235 - (0.1 if size == 2 else 0.0), front - 0.105 - 0.012 * (k % 2), 10 if k % 2 == 0 else 7, cols=4)
+    for k in range(z["racks"]):
+        cloth_rolls(o, right - 0.09 - k * 0.17, front - 0.095, 8 if k == 0 else 6)
+    if z["shed"]:
+        sx = (left - ow - TEXTILE_LONG) / 2
+        sw = left - ow - 0.04 + TEXTILE_LONG
+        storage_shed(o, sx, cy + 0.02, w=sw - 0.04, d=0.16, h=0.10)
+        bale_stack(o, sx, cy + 0.02, 6 if size == 0 else 3, cols=3 if size == 0 else 2)
+    pole = F.concrete(1)
+    px, py = -TEXTILE_LONG + 0.02, front - 0.02
+    o.append(cyl("pole", 0.0078, 0.0062, 0.34, (px, py, 0.17), pole, segs=12))
+    o.append(box("crossarm", (0.074, 0.008, 0.008), (px, py, 0.325), F.iron()))
+    for dx in (-0.03, 0.03):
+        o.append(cyl("insulator", 0.0045, 0.0035, 0.012, (px + dx, py, 0.335), paint("insulator", 0xE4E0D4)))
+    return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+
+
+# ---------------------------------------------------------------- the mall (US-354, spec 051 §3.1, §7)
+MALL_W, MALL_FRONT, MALL_BACK = 1.24, -0.02, 0.270              # inside TEXTILE_LONG and TEXTILE_SHORT: it covers two acres like the mill
+MALL_BASE, MALL_LOW, MALL_UP = 0.022, 0.150, 0.132              # the floor above the paving, the ground floor, the second floor
+# Each shopfront: its sign's ground and stripe, and what stands in its window. The supermarket is four units wide, the food court two, at the visible end.
+MALL_GROUND = ((-0.62, -0.13, 0x2F7D45, 0xF2E3A0, "shelves"), (0.13, 0.2525, 0xA83260, 0xF0D9C8, "dresses"), (0.2525, 0.375, 0x274C8F, 0xE8C24A, "phones"),
+               (0.375, 0.62, 0xD2691E, 0xFBEBC2, "tables"))
+MALL_UPPER = ((-0.62, -0.4975, 0x7A3E9D, 0xF1DDF5, "dresses"), (-0.4975, -0.375, 0x1F7A80, 0xF3E9C9, "boxes"), (-0.375, -0.2525, 0xC23B2E, 0xF6E2A6, "toys"), (-0.2525, -0.13, 0x3A3F47, 0xE3B34C, "boxes"),
+              (0.13, 0.2525, 0xE0A92F, 0x7A2E1E, "toys"), (0.2525, 0.375, 0xC2527E, 0xF7E6EC, "salon"), (0.375, 0.4975, 0x2F6B4C, 0xF1E3B2, "boxes"), (0.4975, 0.62, 0x2A62A8, 0xF4F0E2, "phones"))
+
+
+def mall_glass():
+    return mat("mallGlass", 0x4E7480, rough=0.1, grain=0.08, scale=50)
+
+
+def mall_window(o, x0, x1, y, z, kind, seed):
+    """What stands behind a shop's glass, drawn just before it: frocks on dummies, shelves of goods, boxes, bright toys, screens, mirrors."""
+    rnd = random.Random(seed)
+    cols = (0xC8402F, 0xE6B422, 0x2F8A57, 0xF1EBDA, 0x3565A8, 0xD97A2B, 0xB04A86)
+    f, w = y - 0.0045, x1 - x0
+    def bit(name, dx, dz, sx, sz, c, out=0.0, **kw):
+        o.append(box(name, (sx, 0.003, sz), (dx, f - out, z + dz), paint("shop%x" % c, c), **kw))
+    if kind == "shelves":
+        n = int(w / 0.06)
+        for i in range(n):
+            cx = x0 + w * (i + 0.5) / n
+            for lv in range(4):
+                bit("shelf", cx, 0.012 + lv * 0.018, 0.048, 0.0016, 0xE9E2D0, 0.0004)
+                for k in range(6):
+                    bit("good", cx - 0.0195 + k * 0.0078, 0.0186 + lv * 0.018, 0.0062, rnd.uniform(0.008, 0.0125), cols[rnd.randrange(7)], 0.0008)
+    elif kind == "dresses":
+        for i in range(3):
+            cx, c = x0 + w * (i + 0.5) / 3, cols[(i * 2 + seed) % 7]
+            bit("bodice", cx, 0.054, 0.010, 0.016, c, bevel=0.0015)
+            o.append(cyl("skirt", 0.0125, 0.0055, 0.032, (cx, f + 0.003, z + 0.031), paint("shop%x" % c, c), segs=16))
+            o.append(ball("dummyHead", 0.0052, (cx, f, z + 0.068), paint("shopSkin", 0xB98A60)))
+            bit("stand", cx, 0.008, 0.002, 0.016, 0x5A5650)
+    elif kind == "tables":
+        for i in range(4):
+            cx = x0 + w * (i + 0.5) / 4
+            bit("counter", cx, 0.018, 0.044, 0.028, (0xB5502F, 0x2F7D45, 0xE0A92F, 0x8A3326)[i])
+            bit("menu", cx, 0.066, 0.046, 0.016, (0xF6E2A6, 0xF1EBDA, 0xC8402F, 0xF6E2A6)[i])
+            bit("food", cx, 0.036, 0.030, 0.008, (0xE6B422, 0xD97A2B, 0xF1EBDA, 0x9C4A22)[i], 0.0006)
+    elif kind == "phones":
+        for i in range(4):
+            cx = x0 + w * (i + 0.5) / 4
+            bit("screenEdge", cx, 0.05, 0.020, 0.032, 0x22262B)
+            bit("screen", cx, 0.05, 0.017, 0.028, (0x5FB6D9, 0xE88A4A, 0x7ACB8E, 0xB08AE0)[i], 0.0006)
+            bit("plinth", cx, 0.013, 0.020, 0.026, 0xE9E2D0)
+    elif kind == "salon":
+        for i in range(3):
+            cx = x0 + w * (i + 0.5) / 3
+            o.append(cyl("mirror", 0.013, 0.013, 0.003, (cx, f, z + 0.052), mat("mirror", 0xC9DCE0, rough=0.05, grain=0.02), segs=24, rot=lie("y")))
+            bit("chair", cx, 0.018, 0.016, 0.026, 0x8A2F4C, bevel=0.002)
+    else:
+        for i in range(5):
+            cx = x0 + w * (i + 0.5) / 5
+            for lv in range(3):
+                bit("stock", cx, 0.012 + lv * 0.020, 0.015, 0.0135, cols[(i + lv * 3 + seed) % 7], bevel=0.0012 if kind == "toys" else 0)
+
+
+def mall_shop(o, x0, x1, fy, z, high, sign, stripe, kind, seed):
+    """One shopfront: glass from floor to canopy, a steel-framed door, a thin canopy, and its painted sign above."""
+    w, cx = x1 - x0, (x0 + x1) / 2
+    gh = high - 0.058
+    o.append(box("shopGlass", (w - 0.012, 0.005, gh), (cx, fy - 0.0015, z + gh / 2), mall_glass()))
+    mall_window(o, x0 + 0.008, x1 - (0.036 if w < 0.3 else 0.07), fy, z, kind, seed)
+    doors = (x1 - 0.02,) if w < 0.3 else (x1 - 0.046, x1 - 0.022)
+    for dx in doors:
+        o.append(box("shopDoorFrame", (0.024, 0.008, 0.068), (dx, fy - 0.0035, z + 0.034), steel()))
+        o.append(box("shopDoor", (0.0195, 0.0096, 0.063), (dx, fy - 0.0035, z + 0.0335), mat("mallDoor", 0x86A6AC, rough=0.12, grain=0.06)))
+        o.append(box("doorPull", (0.0016, 0.012, 0.022), (dx - 0.006, fy - 0.0035, z + 0.034), brass()))
+    o.append(box("shopCanopy", (w - 0.004, 0.026, 0.0045), (cx, fy - 0.013, z + gh + 0.003), F.concrete(0), bevel=0.001))
+    zs, hs = z + gh + 0.028, 0.034
+    o.append(box("mallSign", (w - 0.016, 0.009, hs), (cx, fy - 0.0045, zs), paint("sign%x" % sign, sign), bevel=0.0012))
+    o.append(box("mallSignLine", (w * 0.52, 0.0108, 0.0052), (cx + w * 0.10, fy - 0.0045, zs + 0.004), paint("sign%x" % stripe, stripe)))
+    o.append(box("mallSignLine", (w * 0.34, 0.0106, 0.0032), (cx + w * 0.01, fy - 0.0045, zs - 0.0075), paint("sign%x" % stripe, stripe)))
+    o.append(cyl("mallSignMark", 0.0105, 0.0105, 0.0116, (cx - min(w * 0.33, 0.09), fy - 0.0045, zs), paint("sign%x" % stripe, stripe), segs=24, rot=lie("y")))
+    o.append(cyl("mallSignMark", 0.0062, 0.0062, 0.0126, (cx - min(w * 0.33, 0.09), fy - 0.0045, zs), paint("sign%x" % sign, sign), segs=20, rot=lie("y")))
+
+
+def small_car(o, x, y, hexv, turn=math.pi / 2):
+    """A parked hatchback: one body, a glasshouse with a painted roof, four wheels, lamps."""
+    n0 = len(o)
+    body, dark = mat("car%x" % hexv, hexv, rough=0.3, grain=0.04), mat("carGlass", 0x26343D, rough=0.1, metal=0.3)
+    o.append(box("carBody", (0.112, 0.050, 0.021), (0, 0, 0.0225), body, bevel=0.0065))
+    o.append(box("carNose", (0.030, 0.047, 0.006), (0.036, 0, 0.0345), body, bevel=0.0028))
+    o.append(box("carGlasshouse", (0.064, 0.0445, 0.020), (-0.014, 0, 0.0405), dark, bevel=0.006))
+    o.append(box("carRoof", (0.046, 0.040, 0.0035), (-0.016, 0, 0.0512), body, bevel=0.0016))
+    for sy in (-1, 1):
+        o.append(box("carPillar", (0.0045, 0.0015, 0.018), (-0.014, sy * 0.0226, 0.0405), body))
+        o.append(ball("carLamp", 0.0046, (0.0545, sy * 0.0175, 0.0265), paint("lampCream", 0xF4ECC8), scale=(0.6, 1.1, 0.8)))
+        o.append(box("carTail", (0.003, 0.009, 0.006), (-0.0555, sy * 0.0185, 0.027), paint("carTail", 0xA82A20)))
+        for dx in (-0.034, 0.034):
+            o.append(cyl("carTyre", 0.0125, 0.0125, 0.009, (dx, sy * 0.0225, 0.0125), rubber(), segs=20, rot=lie("y")))
+            o.append(cyl("carHub", 0.0066, 0.0066, 0.0098, (dx, sy * 0.0225, 0.0125), steel(), segs=14, rot=lie("y")))
+    m = Matrix.Translation((x, y, 0.006)) @ Matrix.Rotation(turn, 4, "Z")
+    for p in o[n0:]:
+        p.matrix_world = m @ p.matrix_world
+
+
+def scooter(o, x, y, hexv):
+    """A scooter on its stand, nose to the building."""
+    m = mat("scoot%x" % hexv, hexv, rough=0.35, grain=0.05)
+    for dy in (-0.019, 0.019):
+        o.append(cyl("scootWheel", 0.0085, 0.0085, 0.0045, (x, y + dy, 0.0145), rubber(), segs=18, rot=lie("x")))
+    o.append(box("scootBody", (0.0095, 0.022, 0.012), (x, y - 0.012, 0.0215), m, bevel=0.0035))
+    o.append(box("scootFloor", (0.009, 0.018, 0.003), (x, y + 0.004, 0.0145), m))
+    o.append(box("scootShield", (0.012, 0.0035, 0.021), (x, y + 0.0145, 0.0255), m, bevel=0.0015))
+    o.append(box("scootSeat", (0.0085, 0.021, 0.004), (x, y - 0.0115, 0.0295), paint("scootSeat", 0x2A2422), bevel=0.0015))
+    o.append(F.rod("scootBar", (x - 0.009, y + 0.013, 0.0385), (x + 0.009, y + 0.013, 0.0385), 0.0011, F.iron(), segs=6))
+
+
+def planter(o, x, y, rnd, w=0.05, z=0.006):
+    """A long brick-red planter with clipped shrubs and marigolds."""
+    o.append(box("planter", (w, 0.022, 0.016), (x, y, z + 0.008), paint("planterClay", 0xA4552F), bevel=0.0015))
+    n = max(2, int(w / 0.016))
+    for i in range(n):
+        px = x - w / 2 + w * (i + 0.5) / n
+        o.append(ball("shrub", 0.0095, (px, y, z + 0.0225), mat("shrub%d" % (i % 2), (0x3F7D2A, 0x55913A)[i % 2], rough=1.0, grain=0.4, scale=260), scale=(1, 1, 0.9)))
+        for k in range(3):
+            a = rnd.uniform(0, math.tau)
+            o.append(ball("bloom", 0.0022, (px + math.cos(a) * 0.006, y + math.sin(a) * 0.006, z + 0.0302), paint("marigold", 0xE8932A)))
+
+
+MALL_GATES = (-0.545, 0.545)                                   # the way in and the way out, both in the front wall
+MALL_GATE_W = 0.092
+
+
+def mall_wall(o, rnd, stage):
+    """A low wall all round it, closed but for two car gates in front: piers, a terracotta coping, and at each gate two lamp pillars and a raised barrier."""
+    lx, sy, t, h = TEXTILE_LONG - 0.006, TEXTILE_SHORT - 0.006, 0.012, 0.030
+    g = MALL_GATE_W / 2 + 0.012
+    front = [(-lx, MALL_GATES[0] - g), (MALL_GATES[0] + g, MALL_GATES[1] - g), (MALL_GATES[1] + g, lx)]
+    runs = [("x", sy, -lx, lx)] + [("y", s_ * lx, -sy, sy) for s_ in (-1, 1)] + [("x", -sy, a, b) for a, b in front]
+    if stage == "building":
+        b = R.Batch("mallWallRising")
+        for axis, at, a, c in runs:
+            F.brick_wall(b, rnd, *((a, at, c, at) if axis == "x" else (at, a, at, c)), 0.0, 0.026, thick=t, ragged=True)
+        o += b.objects()
+        return
+    wall, cope = lime("mallWall", 0xE9D8B4), lime("mallTerra", 0xB4573A)
+    for k, (axis, at, a, c) in enumerate(runs):
+        n, mid, hh = c - a, (a + c) / 2, h - 0.0004 * k       # each run a hair lower than the last: tops in one plane render black at the corners
+        o.append(box("mallWall", (n, t, hh) if axis == "x" else (t, n, hh), (mid, at, hh / 2) if axis == "x" else (at, mid, hh / 2), wall))
+        o.append(box("mallCope", (n + 0.003, t + 0.005, 0.004) if axis == "x" else (t + 0.005, n + 0.003, 0.004), (mid, at, hh + 0.002) if axis == "x" else (at, mid, hh + 0.002), cope, bevel=0.001))
+        piers = max(1, round(n / 0.135))
+        for i in range(piers + 1) if axis == "x" else range(1, piers):   # a corner's pier is the front or back run's
+            q = a + n * i / piers
+            o.append(box("mallPier", (0.019, 0.019, h + 0.007), (q, at, (h + 0.007) / 2) if axis == "x" else (at, q, (h + 0.007) / 2), wall))
+            o.append(box("mallPierCap", (0.0225, 0.0225, 0.0038), (q, at, h + 0.0089) if axis == "x" else (at, q, h + 0.0089), cope, bevel=0.0008))
+    red, white, green = paint("gateRed", 0xC23B2E), paint("gateWhite", 0xF1EEE4), paint("gateGreen", 0x2F7D45)
+    for i, gx in enumerate(MALL_GATES):
+        for s_ in (-1, 1):
+            px = gx + s_ * g
+            o.append(box("gatePillar", (0.026, 0.026, 0.066), (px, -sy, 0.033), cope, bevel=0.0015))
+            o.append(box("gatePillarCap", (0.031, 0.031, 0.005), (px, -sy, 0.0685), wall, bevel=0.0012))
+            o.append(ball("gateLamp", 0.0085, (px, -sy, 0.079), paint("lampCream", 0xF4ECC8)))
+            o.append(cyl("gateDisc", 0.0088, 0.0088, 0.003, (px, -sy - 0.0135, 0.047), green if i == 0 else red, segs=26, rot=lie("y")))        # green: the way in; a white bar on red: no way in here
+            o.append(box("gateBar", (0.0115, 0.0044, 0.0032) if i else (0.0032, 0.0044, 0.0105), (px, -sy - 0.0135, 0.047), white))
+        base = gx - g + 0.017                                   # the barrier, raised
+        o.append(box("barrierPost", (0.010, 0.013, 0.027), (base, -sy + 0.018, 0.0195), paint("barrierGrey", 0x5B6066), bevel=0.0015))
+        tilt = math.radians(68)
+        for k in range(6):
+            d = 0.007 + k * 0.0125
+            o.append(box("barrierArm", (0.0125, 0.0034, 0.0042), (base + math.cos(tilt) * d, -sy + 0.018, 0.030 + math.sin(tilt) * d), (white, red)[k % 2], rot=Matrix.Rotation(-tilt, 3, "Y")))
+    gx = MALL_GATES[0] - g - 0.031                             # the guard's cabin inside the way in, on its outer side, clear of the drive
+    o.append(box("cabin", (0.036, 0.034, 0.052), (gx, -sy + 0.032, 0.032), wall, bevel=0.0015))
+    o.append(box("cabinGlass", (0.0368, 0.026, 0.017), (gx, -sy + 0.032, 0.041), mall_glass()))
+    o.append(box("cabinGlassF", (0.028, 0.0348, 0.017), (gx, -sy + 0.032, 0.0412), mall_glass()))
+    o.append(box("cabinRoof", (0.046, 0.044, 0.005), (gx, -sy + 0.032, 0.0605), cope, bevel=0.0015))
+
+
+def painted_arrow(o, x, y, angle, z):
+    """A white road arrow lying on the drive, pointing along x turned by angle."""
+    m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(angle, 4, "Z")
+    pts = [(-0.026, -0.0028), (0.006, -0.0028), (0.006, -0.0085), (0.024, 0.0), (0.006, 0.0085), (0.006, 0.0028), (-0.026, 0.0028)]
+    o.append(R.poly_mesh("driveArrow", [tuple(m @ Vector((px, py, 0.0))) for px, py in pts], [tuple(range(7))], paint("bayWhite", 0xEDE8DB), outline=False))
+
+
+def mall_forecourt(o, rnd, stage):
+    """The paving before it inside its wall: a one-way drive from the way in to the way out along the front, parking on the left, a red path to the doors, cafe tables on the right."""
+    w, y0, y1 = 2 * TEXTILE_LONG - 0.02, -TEXTILE_SHORT + 0.004, MALL_FRONT + 0.02
+    o.append(box("paving", (w, y1 - y0, 0.006), (0, (y0 + y1) / 2, 0.003), mat("paving", 0xB9AE9A, rough=0.95, grain=0.16, scale=60), bevel=0.001))
+    for i in range(1, 27):
+        o.append(box("paveJoint", (0.0012, y1 - y0 - 0.004, 0.0005), (-w / 2 + i * w / 27, (y0 + y1) / 2, 0.00625), mat("paveJoint", 0x8F8574)))
+    for i in range(1, 5):
+        o.append(box("paveJoint", (w - 0.004, 0.0012, 0.0005), (0, y0 + i * (y1 - y0) / 5, 0.0063), mat("paveJoint", 0x8F8574)))
+    # the way round the back and the ends, between the building and the wall
+    strip = mat("backPaving", 0xA99F8C, rough=0.95, grain=0.18, scale=60)
+    o.append(box("backStrip", (w, MALL_BACK - MALL_FRONT + 0.03, 0.004), (0, (MALL_BACK + MALL_FRONT) / 2 + 0.013, 0.002), strip))
+    tar = mat("mallDrive", 0x55524E, rough=0.95, grain=0.22, scale=150)
+    lane_y = -TEXTILE_SHORT + 0.062
+    o.append(box("drive", (1.20, 0.076, 0.0012), (0, lane_y, 0.0068), tar))
+    for gx in MALL_GATES:                                      # each gate's ramp runs over the verge to the highway's edge
+        o.append(box("apron", (MALL_GATE_W, 0.335, 0.0066), (gx, -TEXTILE_SHORT + 0.025 - 0.1675, 0.0035), tar))
+    if stage == "building":
+        return
+    z = 0.0078
+    for ay in (-0.075, -0.20):
+        painted_arrow(o, MALL_GATES[0], -TEXTILE_SHORT + ay, math.pi / 2, z)
+        painted_arrow(o, MALL_GATES[1], -TEXTILE_SHORT + ay, -math.pi / 2, z)
+    for x in (-0.33, 0.16, 0.38):
+        painted_arrow(o, x, lane_y, 0.0, z)
+    red = mat("redPath", 0xA8583E, rough=0.95, grain=0.18, scale=120)
+    o.append(box("redPath", (0.15, 0.148, 0.0008), (0, -0.124, 0.0068), red))
+    white = paint("bayWhite", 0xEDE8DB)
+    for i in range(6):                                         # a zebra crossing over the drive to the doors
+        o.append(box("zebra", (0.013, 0.070, 0.0006), (-0.0625 + i * 0.025, lane_y, z), white))
+    for i in range(5):                                         # the bays start past the way in: nothing stands in front of a gate
+        o.append(box("bayLine", (0.003, 0.118, 0.0006), (-0.475 + i * 0.076, -0.135, 0.0068), white))
+    for i, c in enumerate((0xB0352B, 0xE9E5DA, None, 0x2F5D8C)):
+        if c is not None:
+            small_car(o, -0.437 + i * 0.076, -0.133, c, turn=math.pi / 2 if i % 2 else -math.pi / 2)
+    small_car(o, 0.27, lane_y, 0xD9A02E, turn=0.0)             # one on its way out
+    for i, c in enumerate((0x2F8A57, 0xE6B422, 0x3565A8)):
+        scooter(o, -0.155 + i * 0.019, -0.105, c)
+
+
+def model_mall(size, stage):
+    """The mall: a long sandstone building with a row of glass shopfronts under painted signs, a tall glass entrance in a terracotta portal, solar
+    panels, coolers and a glass ridge on its flat roof; a low wall round it with a way in and a way out for cars, parking, café tables at the food court's end. With the second floor,
+    eight more shops behind a glass-railed gallery. Its long front and its right end look at the camera."""
+    rnd = random.Random(3540 + size)
+    o = []
+    stone, terra, pale = lime("mallStone", 0xE4D0A6), lime("mallTerra", 0xB4573A), lime("mallPale", 0xF0E6CF)
+    d, cy = MALL_BACK - MALL_FRONT, (MALL_BACK + MALL_FRONT) / 2
+    x0, x1 = -MALL_W / 2, MALL_W / 2
+    mall_forecourt(o, rnd, stage)
+    mall_wall(o, rnd, stage)
+    o.append(box("mallPlinth", (MALL_W + 0.02, d + 0.012, MALL_BASE), (0, cy, MALL_BASE / 2), F.concrete(1), bevel=0.003))
+    if stage == "building":
+        post, slab = F.concrete(1), F.concrete(0)
+        z, high = MALL_BASE, MALL_LOW                          # a concrete frame: columns and the roof slab, brick going up behind
+        for i in range(9):
+            for y in (MALL_FRONT + 0.012, cy, MALL_BACK - 0.012):
+                o.append(box("frameColumn", (0.017, 0.017, high - 0.011), (x0 + 0.012 + i * (MALL_W - 0.024) / 8, y, z + (high - 0.011) / 2), post))
+        o.append(box("frameSlab", (MALL_W, d, 0.010), (0, cy, z + high - 0.0055), slab, bevel=0.0012))
+        b = R.Batch("mallRising")
+        F.brick_wall(b, rnd, x0 + 0.012, MALL_BACK - 0.02, x1 - 0.012, MALL_BACK - 0.02, MALL_BASE, MALL_BASE + 0.10, thick=0.014, ragged=True)
+        F.brick_wall(b, rnd, x1 - 0.014, MALL_FRONT + 0.03, x1 - 0.014, MALL_BACK - 0.03, MALL_BASE, MALL_BASE + 0.075, thick=0.014, ragged=True)
+        F.brick_wall(b, rnd, x0 + 0.02, MALL_FRONT + 0.03, x0 + 0.34, MALL_FRONT + 0.03, MALL_BASE, MALL_BASE + 0.05, thick=0.014, ragged=True)
+        top = MALL_BASE + MALL_LOW
+        F.scaffold(b, rnd, (0.05, x1 + 0.02), (MALL_FRONT - 0.03, MALL_FRONT - 0.005), top + 0.03, (0.09, 0.17))
+        F.building_litter(b, rnd, -0.5, -0.36, -0.13)
+        for k in range(3):
+            F.brick_stack(b, rnd, -0.2 + k * 0.05, -0.14, columns=3, rows=4)
+        o += b.objects()
+        for i in range(17):                                    # iron rods standing out of the columns still to rise
+            cx = x0 + 0.012 + (i // 2) * (MALL_W - 0.024) / 8 + (0.004 if i % 2 else -0.004)
+            o.append(F.rod("starter", (cx, cy, top - 0.004), (cx, cy, top + 0.026), 0.0012, F.rusty(), segs=5))
+        for k in range(3):
+            packed_crate(o, 0.18 + k * 0.085, -0.14 - (k % 2) * 0.012, 0.072, 0.054, 0.058 + 0.012 * (k % 2))
+        mixer(o, 0.5, -0.14)
+        return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+
+    top = MALL_BASE + MALL_LOW
+    o.append(box("mallWalls", (MALL_W, d, MALL_LOW), (0, cy, MALL_BASE + MALL_LOW / 2), stone, bevel=0.002))
+    for i, (a, b_, sign, stripe, kind) in enumerate(MALL_GROUND):
+        mall_shop(o, a, b_, MALL_FRONT, MALL_BASE, MALL_LOW - 0.012, sign, stripe, kind, 11 + i)
+        o.append(box("pilaster", (0.011, 0.012, MALL_LOW), (b_, MALL_FRONT - 0.005, MALL_BASE + MALL_LOW / 2), pale, bevel=0.001))
+    o.append(box("pilaster", (0.011, 0.012, MALL_LOW), (x0, MALL_FRONT - 0.005, MALL_BASE + MALL_LOW / 2), pale, bevel=0.001))
+    fy2, d2 = MALL_FRONT + 0.034, d - 0.034
+    if size:                                                   # the second floor, set back behind a gallery with a glass rail
+        cy2 = (fy2 + MALL_BACK) / 2
+        o.append(box("gallerySlab", (MALL_W + 0.012, d + 0.012, 0.008), (0, cy, top + 0.002), pale, bevel=0.001))
+        o.append(box("mallUpper", (MALL_W - 0.002, d2, MALL_UP), (0, cy2, top + 0.006 + MALL_UP / 2), stone, bevel=0.002))
+        for i, (a, b_, sign, stripe, kind) in enumerate(MALL_UPPER):
+            mall_shop(o, a, b_, fy2, top + 0.006, MALL_UP - 0.010, sign, stripe, kind, 31 + i)
+            o.append(box("pilasterUp", (0.009, 0.010, MALL_UP), (b_, fy2 - 0.004, top + 0.006 + MALL_UP / 2), pale))
+        for a, b_ in ((x0, -0.118), (0.118, x1)):
+            o.append(box("galleryGlass", (b_ - a - 0.004, 0.0022, 0.022), ((a + b_) / 2, MALL_FRONT - 0.001, top + 0.018), mat("railGlass", 0x9FC3CB, rough=0.08, grain=0.04)))
+            o.append(F.rod("galleryRail", (a, MALL_FRONT - 0.001, top + 0.031), (b_, MALL_FRONT - 0.001, top + 0.031), 0.0017, steel(), segs=8))
+            n = int((b_ - a) / 0.06)
+            for i in range(n + 1):
+                gx = a + 0.002 + (b_ - a - 0.004) * i / n
+                o.append(F.rod("galleryPost", (gx, MALL_FRONT - 0.001, top + 0.006), (gx, MALL_FRONT - 0.001, top + 0.031), 0.0013, steel(), segs=6))
+        top += 0.006 + MALL_UP
+    ry0 = fy2 if size else MALL_FRONT
+    rd, rcy = MALL_BACK - ry0, (MALL_BACK + ry0) / 2
+    # the right end, which looks at the camera: glass and an awning for the food court, a tall banner on the wall, windows above
+    for k in range(2):
+        gy = cy - 0.075 + k * 0.15
+        o.append(box("endGlass", (0.005, 0.115, 0.072), (x1 + 0.0015, gy, MALL_BASE + 0.044), mall_glass()))
+        for j in range(4):
+            o.append(box("endMullion", (0.0075, 0.002, 0.072), (x1 + 0.0015, gy - 0.0575 + j * 0.0383, MALL_BASE + 0.044), steel()))
+        for j in range(5):
+            c = (0xD2691E, 0xFBEBC2)[j % 2]
+            o.append(box("endAwning", (0.034, 0.0232, 0.003), (x1 + 0.016, gy - 0.0464 + j * 0.0232, MALL_BASE + 0.089), cloth("endAwn%x" % c, c), rot=Matrix.Rotation(0.42, 3, "Y")))
+    o.append(box("endSign", (0.008, 0.21, 0.030), (x1 + 0.003, cy, MALL_BASE + 0.122), paint("signd2691e", 0xD2691E), bevel=0.001))
+    o.append(box("endSignLine", (0.0098, 0.12, 0.005), (x1 + 0.003, cy, MALL_BASE + 0.124), paint("signfbebc2", 0xFBEBC2)))
+    if size:
+        for k, (c, c2) in enumerate(((0xB4573A, 0xF0E6CF), (0x2F6B4C, 0xF6E2A6), (0x274C8F, 0xF2E3A0))):
+            by = rcy - 0.09 + k * 0.09
+            o.append(box("banner", (0.005, 0.054, 0.092), (x1 + 0.0025, by, top - MALL_UP / 2 - 0.002), paint("sign%x" % c, c)))
+            o.append(cyl("bannerMark", 0.014, 0.014, 0.0066, (x1 + 0.0025, by, top - MALL_UP / 2 + 0.014), paint("sign%x" % c2, c2), segs=24, rot=lie("x")))
+            o.append(box("bannerLine", (0.0062, 0.034, 0.005), (x1 + 0.0025, by, top - MALL_UP / 2 - 0.018), paint("sign%x" % c2, c2)))
+    # the entrance: a terracotta portal a little taller than the roof, glass from floor to top, sliding doors, a canopy on rods, a brass sun
+    pt = top + 0.052
+    py = MALL_FRONT - 0.030
+    for sx in (-1, 1):
+        o.append(box("portalSide", (0.026, ry0 + 0.05 - py, pt - MALL_BASE + 0.010), (sx * 0.105, (py + ry0 + 0.05) / 2, (pt + MALL_BASE - 0.010) / 2), terra, bevel=0.002))
+    o.append(box("portalTop", (0.238, ry0 + 0.052 - py, 0.046), (0, (py + ry0 + 0.05) / 2, pt - 0.018), terra, bevel=0.002))
+    o.append(box("portalGlass", (0.186, 0.006, pt - 0.042 - MALL_BASE), (0, py + 0.012, (pt - 0.042 + MALL_BASE) / 2), mall_glass()))
+    for i in range(5):
+        o.append(box("portalMullion", (0.0028, 0.010, pt - 0.042 - MALL_BASE), (-0.093 + i * 0.0465, py + 0.0105, (pt - 0.042 + MALL_BASE) / 2), steel()))
+    for i in range(2 + 2 * size):
+        zz = MALL_BASE + 0.078 + i * 0.044
+        if zz < pt - 0.05:
+            o.append(box("portalBar", (0.186, 0.0092, 0.0024), (0, py + 0.0105, zz), steel()))
+    for sx in (-1, 1):
+        o.append(box("slideDoor", (0.036, 0.012, 0.064), (sx * 0.0195, py + 0.008, MALL_BASE + 0.033), mat("mallDoor", 0x86A6AC, rough=0.12, grain=0.06)))
+        o.append(box("slideEdge", (0.0024, 0.0136, 0.064), (sx * 0.0022, py + 0.008, MALL_BASE + 0.033), steel()))
+        o.append(F.rod("canopyRod", (sx * 0.07, py - 0.036, MALL_BASE + 0.084), (sx * 0.07, py + 0.004, MALL_BASE + 0.118), 0.0013, steel(), segs=6))
+    o.append(box("portalCanopy", (0.18, 0.044, 0.006), (0, py - 0.018, MALL_BASE + 0.0805), pale, bevel=0.0015))
+    for k in range(2):
+        o.append(box("step", (0.19 - 0.016 * k, 0.018, 0.011 * (k + 1) - 0.004), (0, py - 0.022 + 0.012 * k, 0.006 + (0.011 * (k + 1) - 0.004) / 2), F.concrete(1)))
+    sun = pt - 0.017
+    o.append(cyl("sun", 0.0125, 0.0125, 0.005, (0, py - 0.0015, sun), brass(), segs=28, rot=lie("y")))
+    for i in range(12):
+        a = i * math.tau / 12
+        o.append(box("ray", (0.0026, 0.004, 0.0068), (math.cos(a) * 0.0175, py - 0.0012, sun + math.sin(a) * 0.0175), brass(), rot=Matrix.Rotation(math.pi / 2 - a, 3, "Y")))
+    # the roof: a parapet with a terracotta coping, coolers, two rows of solar panels, tanks, and the glass ridge behind the entrance
+    o.append(box("mallRoof", (MALL_W - 0.012, rd - 0.012, 0.003), (0, rcy, top + 0.0012), mat("roofPale", 0xCFC7B6, rough=0.95, grain=0.2, scale=70)))
+    for sx in (-1, 1):
+        o.append(box("parapetS", (0.009, rd - 0.018, 0.018), (sx * (MALL_W / 2 - 0.0045), rcy, top + 0.009), stone))
+        o.append(box("copingS", (0.013, rd - 0.026, 0.004), (sx * (MALL_W / 2 - 0.0045), rcy, top + 0.02), terra))
+    for yy in (ry0 + 0.0045, MALL_BACK - 0.0045):
+        o.append(box("parapetF", (MALL_W, 0.009, 0.018), (0, yy, top + 0.009), stone))
+        o.append(box("copingF", (MALL_W + 0.004, 0.013, 0.004), (0, yy, top + 0.02), terra))
+    panel, frame = mat("solarCell", 0x1E3563, rough=0.16, grain=0.08, scale=90), alu()
+    tilt = Matrix.Rotation(math.radians(20), 3, "X")
+    for row in range(2):
+        for i in range(7):
+            sx = -0.55 + i * 0.062
+            sy = rcy - 0.035 + row * 0.085
+            o.append(box("solarFrame", (0.058, 0.056, 0.0028), (sx, sy, top + 0.0155), frame, rot=tilt))
+            o.append(box("solarPanel", (0.0545, 0.0525, 0.0034), (sx, sy, top + 0.0156), panel, rot=tilt))
+            for k in (-1, 0, 1):
+                o.append(box("solarLine", (0.0007, 0.0525, 0.0037), (sx + k * 0.0136, sy, top + 0.0156), frame, rot=tilt))
+    for i in range(5):
+        ax, ay = 0.18 + (i % 3) * 0.075, rcy + 0.055 - (i // 3) * 0.075
+        o.append(box("cooler", (0.050, 0.038, 0.026), (ax, ay, top + 0.0155), alu(), bevel=0.002))
+        o.append(cyl("coolerFan", 0.0135, 0.0135, 0.003, (ax, ay, top + 0.0295), soot(), segs=22))
+        o.append(cyl("coolerHub", 0.0045, 0.0045, 0.0042, (ax, ay, top + 0.0296), alu(), segs=12))
+    for i in range(2):
+        water_tank(o, 0.47 + i * 0.075, rcy + 0.05, h=top + 0.004)
+    verts = [(-0.05, ry0 + 0.075, top + 0.004), (0.05, ry0 + 0.075, top + 0.004), (0.05, MALL_BACK - 0.03, top + 0.004), (-0.05, MALL_BACK - 0.03, top + 0.004),
+             (0.0, ry0 + 0.075, top + 0.034), (0.0, MALL_BACK - 0.03, top + 0.034)]
+    o.append(R.poly_mesh("skylight", verts, [(0, 3, 5, 4), (1, 4, 5, 2), (0, 4, 1), (3, 2, 5)], mall_glass(), outline=False))
+    o.append(F.rod("ridge", verts[4], verts[5], 0.0022, steel(), segs=8))
+    for i in range(6):
+        yy = ry0 + 0.075 + (MALL_BACK - 0.03 - ry0 - 0.075) * i / 5
+        for sx in (-1, 1):
+            o.append(F.rod("skyBar", (sx * 0.0505, yy, top + 0.0045), (0, yy, top + 0.0345), 0.0013, steel(), segs=6))
+    # the forecourt's things: planters by the path, cafe tables under umbrellas, lamps
+    for px in (-0.092, 0.092):
+        planter(o, px, -0.105, rnd, 0.032)
+        planter(o, px, -0.165, rnd, 0.032)
+    for i in range(3):
+        tx, ty = 0.25 + i * 0.125, -0.112 - (i % 2) * 0.030
+        o.append(cyl("cafeTop", 0.020, 0.020, 0.003, (tx, ty, 0.034), pale, segs=26))
+        o.append(cyl("cafeLeg", 0.0022, 0.0022, 0.028, (tx, ty, 0.02), F.iron(), segs=8))
+        umbrella(o, tx, ty, 0.092, 0.042, 0.015, cloth("cafe%d" % i, (0xD2691E, 0x2F7D45, 0xB0352B)[i]), cloth("cafeCream", 0xFBEBC2), name="cafe%d" % i)
+        for a in (0.5, 2.6, 4.7):
+            o.append(box("cafeSeat", (0.013, 0.013, 0.003), (tx + math.cos(a) * 0.031, ty + math.sin(a) * 0.031, 0.0225), F.wood(2), bevel=0.001))
+            o.append(cyl("cafeSeatLeg", 0.0016, 0.0016, 0.016, (tx + math.cos(a) * 0.031, ty + math.sin(a) * 0.031, 0.014), F.iron(), segs=6))
+    planter(o, 0.375, -0.184, rnd, 0.40)
+    for lx in (-0.158, 0.155, 0.6):
+        o.append(F.rod("lampPost", (lx, -0.187, 0.004), (lx, -0.187, 0.115), 0.0025, F.iron(), segs=8))
+        o.append(ball("lampGlobe", 0.0085, (lx, -0.187, 0.121), paint("lampCream", 0xF4ECC8)))
     return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
 
 
@@ -2354,6 +3013,15 @@ def install(render, samples, animals, ground, farm):
         suffix = "" if size == 0 else "_%d" % size
         sprites["food_plant%s_s" % suffix] = (lambda size=size: lambda: R.refit(model_food_plant(size, "done"), R.FACINGS["s"]))()
         sprites["food_plant%s_building_s" % suffix] = (lambda size=size: lambda: R.refit(model_food_plant(size, "building"), R.FACINGS["s"]))()
+    for size in range(3):
+        suffix = "" if size == 0 else "_%d" % size
+        for face in ("s", "e"):                                # its two acres lie along the map's x ("s") or y ("e"): the long front always looks at the camera
+            for stage in ("done", "building"):
+                sprites["textile_mill%s%s_%s" % (suffix, "_building" if stage == "building" else "", face)] = (
+                    lambda size=size, stage=stage, face=face: lambda: face_mill(model_textile_mill(size, stage), face))()
+    sprites["mall_s"] = lambda: R.refit(model_mall(0, "done"), R.FACINGS["s"])   # one plot, its front to the highway: one way round
+    sprites["mall_1_s"] = lambda: R.refit(model_mall(1, "done"), R.FACINGS["s"])   # the second floor goes up while the ground floor trades: no site of its own
+    sprites["mall_building_s"] = lambda: R.refit(model_mall(0, "building"), R.FACINGS["s"])
     sprites["truck_company_s"] = lambda: R.refit(model_truck_depot("done"), R.FACINGS["s"])
     sprites["truck_company_building_s"] = lambda: R.refit(model_truck_depot("building"), R.FACINGS["s"])
     sprites["bus_company_s"] = lambda: R.refit(model_truck_depot("done", True), R.FACINGS["s"])
@@ -2369,7 +3037,7 @@ def install(render, samples, animals, ground, farm):
         sprites["hotel%s_s" % suffix] = (lambda size=size: lambda: R.refit(model_hotel(size, "done"), R.FACINGS["s"]))()
         sprites["hotel%s_building_s" % suffix] = (lambda size=size: lambda: R.refit(model_hotel(size, "building"), R.FACINGS["s"]))()
     sprites["house_for_sale_sign"] = lambda: model_for_sale_sign()
-    own = [n for n in sprites if n.startswith("rice_") or n.startswith("food_plant") or n.startswith("construction_firm") or n.startswith("truck_company") or n.startswith("bus_company") or n.startswith("hardware_store") or n.startswith("dairy_farm") or n.startswith("private_clinic") or n.startswith("hotel") or n == "house_for_sale_sign"]
+    own = [n for n in sprites if n.startswith("rice_") or n.startswith("food_plant") or n.startswith("textile_mill") or n.startswith("mall") or n.startswith("construction_firm") or n.startswith("truck_company") or n.startswith("bus_company") or n.startswith("hardware_store") or n.startswith("dairy_farm") or n.startswith("private_clinic") or n.startswith("hotel") or n == "house_for_sale_sign"]
     sprites["kiln_smoke"] = lambda: smoke("kilnSmoke", KILN_CHIMNEY, R.BUILDING_SCALE * R.MILL_SCALE,
                                           ((0.0, 0.026, 0.026), (0.008, 0.07, 0.036), (0.026, 0.118, 0.047), (0.054, 0.166, 0.056), (0.09, 0.206, 0.06)), 0.42, 190.0, 7)
     sprites["kitchen_smoke"] = lambda: smoke("kitchenSmoke", RESTAURANT_CHIMNEY, R.BUILDING_SCALE * R.VILLAGE_SCALE,

@@ -66,13 +66,35 @@ namespace Sim.Core.Business
             return price <= 0 ? 0 : (money + price * sim.Clock.DaysPerSeason / 2) / (price * sim.Clock.DaysPerSeason);
         }
 
+        /// <summary>A day's cloth for the pieces a tailor can expect, metres.</summary>
+        internal static long Expected(Simulation sim, Business b, BusinessTypeDef t)
+        {
+            return System.Math.Max(1, ShopRules.ExpectedPerDay(sim, t.Kind, -1, ShopRules.SiteTile(sim, b.Pitch, b.TileId))) * Def(sim, t.Kind).ClothMetres;
+        }
+
+        // Your textile mill's cloth first, at the market price (spec 050 §3.4), on the terms between the two.
+        private static void FromYourMill(Simulation sim, Business b, int cloth, long metres)
+        {
+            foreach (Business from in sim.State.Businesses.Businesses)
+            {
+                if (metres <= 0) return;
+                if (from.Plant == null || from.Status != BusinessStatus.Open || from.Stock[cloth] <= 0 || InvoiceRules.Blocked(sim, from, b)) continue;
+                long q = System.Math.Min(metres, from.Stock[cloth]), value = MarketRules.Value(sim, cloth, q, MarketRules.Floor(sim, cloth));
+                if (BusinessBooks.CanSpend(sim, b) < value) continue;
+                InvoiceRules.Sale(sim, from, b, cloth, q, value);
+                SupplyRules.FromYou(sim, b, cloth, q);
+                metres -= q;
+            }
+        }
+
         /// <summary>The tailor's cloth on the shelf, topped up to a day's expected pieces from the shop's cash when it runs short.</summary>
         internal static void Stock(Simulation sim, Business b, BusinessTypeDef t)
         {
             ShopKindDef d = Def(sim, t.Kind);
             if (t.Kind != ShopKind.Tailor || b.Stock[d.ClothGood] >= d.ClothMetres) return;
-            long pieces = System.Math.Max(1, ShopRules.ExpectedPerDay(sim, t.Kind, -1, ShopRules.SiteTile(sim, b.Pitch, b.TileId)));
-            long metres = pieces * d.ClothMetres - b.Stock[d.ClothGood];
+            FromYourMill(sim, b, d.ClothGood, Expected(sim, b, t) - b.Stock[d.ClothGood]);
+            long metres = Expected(sim, b, t) - b.Stock[d.ClothGood];
+            if (metres <= 0) return;
             Fixed price = BusinessRules.InputPrice(sim, d.ClothGood);
             long cost = Money.Value(metres, price, 1);
             if (cost <= 0 || !BusinessBooks.Draw(sim, b, cost)) return; // no cash and no overdraft left: it turns customers away

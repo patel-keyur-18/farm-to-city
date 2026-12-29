@@ -64,7 +64,7 @@ The 4-week City playtest (US-360) and the City gate (US-361) run beside Phase 5 
 
 ## Sprint 0 · 19–25 Oct 2026 · Phase 0
 
-- **Status:** Done (2026-10-17). Specs 002 and 005 approved by the owner the same day
+- **Status:** Done: merged (PR #4, 2026-10-17). Specs 002 and 005 approved by the owner the same day
 - **Branch:** `sprint/00-foundations-time-weather`
 - **Done:** 44 of 44 points
 - **Goal:** Foundations in place and spec 001 fully implemented and tested from the terminal; specs 002 (land) and 005 (ledger and credit) written.
@@ -100,7 +100,7 @@ The 4-week City playtest (US-360) and the City gate (US-361) run beside Phase 5 
 - [x] All Must stories meet the Definition of Done (ADR 0025)
 - [x] Test checklist written in `docs/test-checklists/` (if there is a build): no build this sprint
 - [x] `STATUS.md`, feature files and this file updated
-- [x] Pull request opened (#4); owner merges to `main`
+- [x] Pull request opened; the owner merged it to `main` (PR #4, 2026-10-17)
 
 **Review (owner's device results):** No device build this sprint. Terminal results: 72 tests pass in Debug and Release; CI green on every push; all 29 spec 001 acceptance criteria have their named tests. The owner approved specs 002 and 005 with every recommended answer, which produced ADR 0028 (Hamlet pace, land priced by earning power, land-purchase loans).
 
@@ -485,7 +485,7 @@ The 4-week City playtest (US-360) and the City gate (US-361) run beside Phase 5 
 
 ## Sprint 10 · 4–10 Jan 2027 · Phase 1 (playtest fixes)
 
-- **Status:** Done. The owner's device check passed on 2026-10-21 (ADRs 0048–0051); the owner merges PR #15
+- **Status:** Done. The owner's device check passed on 2026-10-21 (ADRs 0048–0051); PR #15 merged 2026-10-21
 - **Branch:** `sprint/10-people-fixes`
 - **Goal:** The owner's Phase 1 playtest findings: the hand works every season and is seen working; labourers stay till harvest.
 - **Points:** 6
@@ -502,7 +502,7 @@ The 4-week City playtest (US-360) and the City gate (US-361) run beside Phase 5 
 - [x] All Must stories meet the Definition of Done (ADR 0025); the owner's device check passed
 - [x] Test checklist written in `docs/test-checklists/` (`s10-people-fixes.md`)
 - [x] `STATUS.md`, feature files and this file updated
-- [x] Pull request opened (PR #15); owner merges to `main`
+- [x] Pull request opened; the owner merged it to `main` (PR #15, 2026-10-21)
 
 **Done this sprint (Claude):**
 - **Sprint 9 closed** at the owner's word (Phase 1 complete). **Root cause** of the idle hand: an every-season order sowed only its own crop, so out of season it waited all season (wheat waits through Spring, Summer and the Monsoon); and the map walked a hand only to his own order fields with work, though his hours tended every growing field. Labourers were paid to the daily pass and left there.
@@ -532,7 +532,7 @@ The 4-week City playtest (US-360) and the City gate (US-361) run beside Phase 5 
 
 ## Sprint 11 · 11–24 Jan 2027 · Phase 2 (planning, the village, the truck and orders; 2 weeks, ADR 0057)
 
-- **Status:** The owner's device check passed (2026-10-22, frame time p95 5.37 ms). The device review's US-196–US-198 (ADR 0059) done and Editor-tested; follow-up Development build made (`s11b-device-review-sheets.md`); the owner's check and the PR merge next
+- **Status:** Done: merged (PR #16, 2026-10-22). The owner's device check passed (2026-10-22, frame time p95 5.37 ms). The device review's US-196–US-198 (ADR 0059) done and Editor-tested; follow-up Development build made (`s11b-device-review-sheets.md`)
 - **Branch:** `sprint/11-phase2-planning`
 - **Goal:** Phase 2's decisions recorded (ADRs 0052–0057), specs 010 and 011 approved, the Phase 2 sprints planned, and the village map, the trader's truck, daily prices and supermarket orders built and playable on the iPhone.
 - **Points:** 42 (35 planned + 7 from the device review)
@@ -565,7 +565,7 @@ The 4-week City playtest (US-360) and the City gate (US-361) run beside Phase 5 
 - [x] All Must stories meet the Definition of Done (ADR 0025), Editor-tested with touch; [x] the owner's device check passed (US-190.T6 measured there, 2026-10-22)
 - [x] Test checklists written in `docs/test-checklists/` (`s11-village-truck-orders.md`; follow-up `s11b-device-review-sheets.md`)
 - [x] `STATUS.md`, feature files and this file updated
-- [x] Pull request opened; [ ] owner merges to `main`
+- [x] Pull request opened; the owner merged it to `main` (PR #16, 2026-10-22)
 
 **Done this sprint (Claude):**
 - ADRs 0052–0057 (the map grows by era, the village layout, the truck, supermarket orders, cattle, the Phase 2 spec cadence); GDD and `CLAUDE.md` updated.
@@ -686,7 +686,7 @@ The owner takes these up once Sprint 15 is done. **Owner, 2026-10-29: they're bu
 
 ## Sprint 15 · 8–21 Mar 2027 · Phase 2 (the bakery and the dairy, full hiring and HR; specs 018 and 019 written; 2 weeks, ADR 0076)
 
-- **Status:** Done; the owner's device check passed 2026-10-31 (plan approved by the owner, 2026-10-27). Before it: Sprint 14's checklist finished in the Editor (checks 7, 8, 21, 25, 27 pass; the field sheet's home loan fixed)
+- **Status:** Done: merged (PR #20, 2026-10-31). The owner's device check passed 2026-10-31 (plan approved by the owner, 2026-10-27). Before it: Sprint 14's checklist finished in the Editor (checks 7, 8, 21, 25, 27 pass; the field sheet's home loan fixed)
 - **Branch:** `sprint/15-chains-and-hr`
 - **Goal:** Spec 016's production chains built (F12.2): recipes, the bakery (pav and rusk from your atta) and the dairy (paneer, curd and ghee from your milk), each with its art, screens and buyers. Spec 015 built (F11.4): one hiring board for every role, interviews, references and negotiation, output from skill, motivation and fatigue, courses and four traits, HR events and employer reputation. Save schema 11 with its migration and fixture (ADR 0076). The developer panel's Next era. Specs 018 (school, literacy, Codex, advisors, the Village unlock) and 019 (statements, the finance hub, milestones) written and approved; their code comes in Sprints 17 and 18.
 - **Points:** 56 (F12.2 16 with US-223, F11.4 21, US-218 1; the owner's requests 18, ADR 0083: US-219 3, US-220 2, US-221 7, US-222 6)
@@ -720,11 +720,11 @@ The owner takes these up once Sprint 15 is done. **Owner, 2026-10-29: they're bu
 - [x] Test checklist `docs/test-checklists/s15-chains-hr.md`, every non-device check run in the Editor; Development build; the owner's device check (checklist rows 27–39 added for US-219 to US-222 and run in the Editor by touch 2026-10-30; one new Development build made 2026-10-30, superseding the 2026-10-29 one, Xcode compile check passed; **the owner's device check passed 2026-10-31, checks 1–40; their one change built as US-223, check 41**)
 - [x] `STATUS.md`, feature files and this file updated
 - [x] The owner's requests US-219 to US-222 (ADR 0083): gaps closed with the owner (18, done), specs 008, 014, 015 and 019 amended and approved, each story Editor-tested by scripted touch and reviewed; save schema 12 with migration and `saves/schema12`; the weather look approved before code (all four approved 2026-10-30)
-- [ ] Pull request with labels, the milestone `Phase 2 · Hamlet & Village` and the project `FarmToCity` (status In Progress); the owner merges it to `main` (PR #20 opened 2026-10-29)
+- [x] Pull request with labels, the milestone `Phase 2 · Hamlet & Village` and the project `FarmToCity` (status In Progress); the owner merged it to `main` (PR #20, 2026-10-31)
 
 ## Sprint 15b · 22–28 Mar 2027 · Phase 2 (the crop ladder, ad hoc, owner 2026-10-31)
 
-- **Status:** Done. Every story approved; the owner's device check passed on the iPhone 13 (2026-11-03); pull request open for the owner to merge
+- **Status:** Done. Every story approved; the owner's device check passed on the iPhone 13 (2026-11-03); PR #21 merged 2026-11-03
 - **Branch:** `sprint/15b-crop-ladder`, from `main` after PR #20
 - **Goal:** Every season has a crop for every return. Six real Indian crops, no formula changes, the sow sheet compares crops fairly, every balance gate holds.
 - **Points:** 30 (Must 29, Could 1); US-233 added ad hoc (owner, 2026-11-02)
@@ -765,12 +765,12 @@ The owner takes these up once Sprint 15 is done. **Owner, 2026-10-29: they're bu
 - [x] The Editor tour done with scripted touch, every capture looked at; the Editor saves restored and identical
 - [x] Device checklist, one Development build, the unsigned Xcode compile check; the owner's device check
 - [x] Feature file, this file, `STATUS.md`, `GDD.md` and `CLAUDE.md`'s ADR table updated; the adhoc folder gone
-- [x] Pull request with labels and the milestone (the owner merges it to `main`)
-- [ ] After the merge, Sprint 16's section and plan updated for what the crops change (spec 020 G15, G18)
+- [x] Pull request with labels and the milestone; the owner merged it to `main` (PR #21, 2026-11-03)
+- [x] After the merge, Sprint 16's section and plan updated for what the crops change (spec 020 G15, G18)
 
 ## Sprint 16 · 29 Mar – 11 Apr 2027 · Phase 2 (irrigation, machines, orchards and the granary; shops, customer choice and rivals; 2 weeks, ADR 0076)
 
-- **Status:** Plan approved by the owner, 2026-10-31. Not started. The crop ladder (Sprint 15b) is merged (PR #21); the plan is checked against it first (spec 020 G15, G18)
+- **Status:** Done: merged (PR #22, 2026-11-07). Plan approved by the owner, 2026-10-31. The crop ladder (Sprint 15b) is merged (PR #21); the plan is checked against it first (spec 020 G15, G18)
 - **Branch:** `sprint/16-shops-and-farm` (`main` merged in after PR #21, 2026-11-03)
 - **Goal:** Spec 013 built (F13.2, F13.3): the irrigation ladder, machines to buy, lease or hire, whole-acre orchards and the granary. Spec 017 built (F12.3): a vegetable stall, a tea stall and a sweet shop, customers choosing between shops, and stars (rivals, F12.4, in Sprint 17, ADR 0088). Save schema 14 with its migration and fixture (ADR 0076, 0083, 0084).
 - **Points:** 43 (US-127 5 → 8 with the borewell; US-130 3 → 6 with renting and letting; owner 2026-11-03. US-234 a second cattle shed (5) in, US-122 Rival entry (5) moved to Sprint 17; ADR 0088, owner 2026-11-04)
@@ -873,7 +873,7 @@ The owner takes these up once Sprint 15 is done. **Owner, 2026-10-29: they're bu
 - [x] Save schemas 16 and 17 (ADR 0105): migrations, `saves/schema16` and `schema17` fixtures, every older schema loads
 - [x] Layouts previewed to and approved by the owner before each story's code
 - [x] Balance: spec 019 §9 measured with the bots; no money loop through the deposit; contradictions flagged to the owner (ADR 0102)
-- [ ] Test checklist `docs/test-checklists/s18-statements-savings-milestones.md`, every non-device check run in the Editor; Development build; the owner's device check with both frame-time p95s written down
+- [x] Test checklist `docs/test-checklists/s18-statements-savings-milestones.md`, every non-device check run in the Editor; Development build; the owner's device check (2026-11-12). Both frame-time p95s and the golden replays were read on later builds, not on this one (ADR 0221; figures in ADR 0319: main 4.62 ms, GPU 7.50 ms, all replays pass)
 - [x] The playtest town shown to the owner (seed 2, approved); the Release build made; its smoke list is the owner's to run (`s19-phase-2-playtest.md`)
 - [x] `STATUS.md`, feature files and this file updated
 - [x] Pull request with labels, the milestone `Phase 2 · Hamlet & Village` and the project `FarmToCity` (status In Progress); the owner merges it to `main` (PR #24 merged 2026-11-12)
@@ -891,7 +891,7 @@ The owner takes these up once Sprint 15 is done. **Owner, 2026-10-29: they're bu
 
 ## Sprint 20 · 31 May – 13 Jun 2027 · Phase 3 (the plan; specs 021 and 022; rent realism, part-harvests, archetype bots, frame time; 2 weeks, ADR 0107)
 
-- **Status:** Plan check done and approved (ADR 0107 §1–§15, owner 2026-11-13; the plan merged in PR #29). **Built and approved story by story (2026-11-13)**: specs 021 and 022, US-240, US-241, US-252, US-101.T1, US-099; the balance step; the checklist's Editor rows; the Development build (Xcode BUILD SUCCEEDED); CI green. **Device rows 13–15 passed on the phone (owner, 2026-11-14): main p95 4.76 ms, GPU p95 8.23 ms, goldens all pass, catch-up fine.** Row 16 (the phone's number pad) is the one check left; the owner's hand-orders bug fixed in the sprint (US-262, ADR 0113). Left: merging PR #30
+- **Status:** Done: merged (PR #30, 2026-11-14). Plan check done and approved (ADR 0107 §1–§15, owner 2026-11-13; the plan merged in PR #29). **Built and approved story by story (2026-11-13)**: specs 021 and 022, US-240, US-241, US-252, US-101.T1, US-099; the balance step; the checklist's Editor rows; the Development build (Xcode BUILD SUCCEEDED); CI green. **Device rows 13–15 passed on the phone (owner, 2026-11-14): main p95 4.76 ms, GPU p95 8.23 ms, goldens all pass, catch-up fine.** Row 16 (the phone's number pad) is the one check left; the owner's hand-orders bug fixed in the sprint (US-262, ADR 0113).
 - **Branch:** `sprint/20-treasury-and-taxes`, made fresh from `main` after PR #29 (the plan) is merged
 - **Goal:** Phase 3 planned (ADR 0107). Specs 021 (treasury and budget) and 022 (taxes and policies) written and approved, so Sprint 21 can build them. The carried rules built: rents that follow the kind of house, its place and a yearly lease (US-240); hands and labourers taking part-harvests (US-241); the owner's request, a mandi trip with several crops (US-252). The archetype bots for the balance rule (US-099). The Editor's rendering statistics, and the first Development build's frame times and golden replays on the phone, closing Phase 2's deferred items (US-101). Save schema 18 with its migration and fixture.
 - **Points:** 22 (US-240 5, US-241 3, US-252 3, US-099 8, US-101 3) plus two specs
@@ -931,7 +931,7 @@ The owner takes these up once Sprint 15 is done. **Owner, 2026-10-29: they're bu
 
 ## Sprint 21 · 14–27 Jun 2027 · Phase 3 (the treasury and the budget cycle, taxes and policies; specs 023 and 024 written; 2 weeks, ADR 0107)
 
-- **Status:** Started 2026-11-14 (Sprint 20 merged, PR #30). This section written and shown to the owner before any code
+- **Status:** Done: merged (PR #31, 2026-11-17). Started 2026-11-14 (Sprint 20 merged, PR #30). This section written and shown to the owner before any code
 - **Branch:** `sprint/21-treasury-and-taxes`, from `main` after PR #30
 - **Goal:** The town has a second wallet that isn't the player's (spec 021, ADR 0108): a treasury that lives on grants, pitch rents and taxes, pays six departments in a priority order the player sets, and lets a service decay when it can't pay, with its own three statements and a budget with its windows. The player sets a house tax and a business tax and up to three policies (spec 022, ADR 0109), seeing before every change who pays and what it does, and a town left alone always works. The treasury never pays the player and never goes below zero. Specs 023 (the Township) and 024 (zoning, land value, rentals, upgrades) written and approved. Save schema 19 with its migration and fixture.
 - **Points:** 26 (US-138 8, US-139 5, US-140 5, US-141 8) plus two specs
@@ -963,18 +963,18 @@ The owner takes these up once Sprint 15 is done. **Owner, 2026-10-29: they're bu
 **Sprint end checklist**
 
 - [x] All Must stories meet the Definition of Done (ADR 0025), Editor-tested with touch; only device-only checks left for the phone
-- [~] Spec 023 approved (ADR 0116); spec 024 still a draft: its eight gaps are closed one per message in Sprint 22 (ADR 0119 proposed)
+- [x] Spec 023 approved (ADR 0116); spec 024 approved in Sprint 22 (2026-11-17, ADR 0119)
 - [x] Save schema 19: migration, `saves/schema19` fixture, every older schema loads (an open-treasury fixture is a Sprint 22 task)
 - [x] Sheets and cards previewed to and approved by the owner before each story's code (the Policies sheet's artifact is the Editor's own captures, 2026-11-17)
 - [x] Balance: the 20% rule on 24 seeds (in the full run) and 200 seeds (1.13× net worth, 1.07× happiness, ADR 0112's numbers); the Village at 28–45 days (`GateTests`); the stress checks of spec 022 §9 that need no clinic (`TaxGateTests`); the rest carried to spec 023 §12
 - [x] Render statistics read for the three views and any growth over 10% reported (US-141: 1092 / 609 / 392, the village +10%)
-- [ ] Test checklist with device-only rows marked (done); Development build (done 2026-11-17, Xcode compile passed); both frame-time p95s and golden replays on the phone written down (the owner)
+- [x] Test checklist with device-only rows marked; Development build (2026-11-17, Xcode compile passed). Both frame-time p95s and the golden replays were read on later builds, not on this one (ADR 0221; figures in ADR 0319: main 4.62 ms, GPU 7.50 ms, all replays pass)
 - [x] `STATUS.md`, feature files and this file updated
 - [x] Pull request with labels, the milestone `Phase 3 · Township` and the project `FarmToCity` (status In Progress); the owner merged it (PR #31, 2026-11-17)
 
 ## Sprint 22 · 28 Jun – 11 Jul 2027 · Phase 3 (the Township: road, clinic, unlock and old village, civic buildings, era-gate reachability; then land value, zoning and leasing out; 2 weeks, ADR 0107)
 
-- **Status:** Started 2026-11-17 (Sprint 21 merged, PR #31). **Plan shown to the owner before any code and approved 2026-11-17** (size 43, order, cut line; my recommendations on spec 026 in Sprint 23 and on measuring the policy balance first stand).
+- **Status:** Done: merged (PR #32, 2026-11-18). Started 2026-11-17 (Sprint 21 merged, PR #31). **Plan shown to the owner before any code and approved 2026-11-17** (size 43, order, cut line; my recommendations on spec 026 in Sprint 23 and on measuring the policy balance first stand).
 - **Branch:** `sprint/22-the-township`, from `main` after PR #31
 - **Goal:** The village can earn the Township (spec 023, ADR 0116): a paved link road on the player's petition, a clinic with its doctor, the gate with its progress sheet and letter, the old village joining as a cohort, the treasury opening on the real gate (the developer panel's *Next era* stays), and the watchman's post, hall and playground. Every service has reach, capacity and staff. Then land has a value you can explain, and the player can zone it, lease it out or sell it slowly (spec 024, once its gaps are closed). The carried items from Sprint 21 are closed. Save schema 20 ships once, with a fixture for every new part.
 - **Points:** 43 = US-103 5, US-146 5, US-148 8, US-100 3, US-142 8, US-143 5, US-261 3 (ADR 0107's 37) + **US-263 6** (new: the carried items below, ADR 0118 §18–20 and spec 023 §12)
@@ -1049,12 +1049,12 @@ The owner takes these up once Sprint 15 is done. **Owner, 2026-10-29: they're bu
 - [x] Test checklist with device-only rows marked; Development build (2026-11-18, Xcode compile BUILD SUCCEEDED); both frame-time p95s and golden replays on the phone written down (the owner)
 - [x] Independent Opus 5.5 high-effort review: what was reviewed, found and fixed, in the pull request and ADR 0124
 - [x] `STATUS.md`, feature files and this file updated
-- [x] Pull request (#32) with labels, the milestone `Phase 3 · Township` and the project `FarmToCity` (status In Progress); the owner merges it
+- [x] Pull request with labels, the milestone `Phase 3 · Township` and the project `FarmToCity` (status In Progress); the owner merged it (PR #32, 2026-11-18)
 
 
 ## Sprint 23 · 12–25 Jul 2027 · Phase 3 (the ring, construction and the kiln, utilities, pucca houses and overlays, the cold store, the farm's promises; 2 weeks, ADR 0125 and 0126)
 
-- **Status:** Started 2026-11-18 (Sprint 22 merged, PR #32). Spec 025's gaps G1–G8 closed with the owner one per message (ADR 0125). **Plan shown to the owner before any code and approved 2026-11-18** (size 49, order, cut line, and the builders' neighbour rule; ADR 0126).
+- **Status:** Done: merged (PR #34, 2026-11-20). Started 2026-11-18 (Sprint 22 merged, PR #32). Spec 025's gaps G1–G8 closed with the owner one per message (ADR 0125). **Plan shown to the owner before any code and approved 2026-11-18** (size 49, order, cut line, and the builders' neighbour rule; ADR 0126).
 - **Branch:** `sprint/23-utilities-ring`, from `main` after PR #32
 - **Goal:** The town runs into what it cannot see on a plan: bricks, masons, water, power, drains and room. The map's ring is in the map and opens with the Township; every new building needs materials and says why when it is held; the treasury builds utilities on a confirm card that counts their upkeep; the generator's smoke lowers the land around it; homes upgrade to pucca; overlays show what is hidden; the cold store keeps potato. The farm's Phase 3 promises (calves, silage, your tractor for neighbours, solar pumps) ride at the end, cut first. Save schema 21 ships once, with a fixture for every new part.
 - **Points:** 49 = US-253 5, US-145 8, US-243 5, US-144 8, US-152 5, US-153 5, US-242 3 (the table's 39) + US-254 3, US-255 2, US-256 3, US-257 2 (the owner moved them in from Sprint 24, a few points more being fine). **The committed core is 42** (39 + US-254); US-255, US-256 and US-257 are the stretch.
@@ -1104,19 +1104,19 @@ The owner takes these up once Sprint 15 is done. **Owner, 2026-10-29: they're bu
 **Sprint end checklist**
 
 - [x] All Must stories meet the Definition of Done (ADR 0025), Editor-tested with touch; only device-only checks left for the phone
-- [ ] Spec 025 approved; specs 026 and 027 written and approved
-- [ ] Save schema 21: migration, fixtures for every new part, every older schema loads
-- [ ] Sheets, cards and the ring's layout previewed to and approved by the owner before each story's code
-- [ ] Balance: the 20% rule, the Village 28–45 days, the Township's pace, the kiln, the generator and grid, the cold store, land payback, the land stress bots, contradictions flagged
+- [x] Spec 025 approved (ADR 0125); specs 026 and 027 written and approved (ADR 0127, 0141)
+- [x] Save schema 21: migration, fixtures for every new part (completed by the review, ADR 0142), every older schema loads
+- [x] Sheets, cards and the ring's layout previewed to and approved by the owner before each story's code
+- [x] Balance (ADR 0142): the 20% rule 1.107, the Village and the Township's pace unchanged, the kiln's targets a test, the generator's and the cold store's by arithmetic in spec 025, land payback unchanged, the land stress bots level with plain play; the four contradictions flagged (ADR 0143). The 200-seed Township ran in Sprint 24
 - [x] Render statistics read for each visible story, growth over 10% reported (the farm's triangles +12%, reported in the checklist)
-- [ ] Test checklist with device-only rows marked; Development build; both frame-time p95s and golden replays on the phone (the owner)
-- [x] Independent Opus 5.5 high-effort review: what was reviewed, found and fixed, in the pull request and an ADR (ADR 0154)
+- [x] Test checklist with device-only rows marked (`s23-utilities-ring.md`, `s23-crash-fix-build.md`); Development build. Both frame-time p95s and the golden replays were read on later builds, not on this one (ADR 0221; figures in ADR 0319: main 4.62 ms, GPU 7.50 ms, all replays pass)
+- [x] Independent Opus 5.5 high-effort review: what was reviewed, found and fixed, in the pull request and an ADR (ADR 0142)
 - [x] `STATUS.md`, feature files and this file updated
-- [ ] Pull request with labels, milestone `Phase 3 · Township` and the project `FarmToCity`; the owner merges it
+- [x] Pull request with labels, milestone `Phase 3 · Township` and the project `FarmToCity`; the owner merged it (PR #34, 2026-11-20)
 
 ## Sprint 24 · 26 Jul – 8 Aug 2027 · Phase 3 (town life, events, insurance and contracts; the mill's atta; hills and apples; spec 028; 2 weeks, ADR 0144)
 
-- **Status:** Started 2026-11-20 (Sprint 23 merged, PR #34). **Plan shown to the owner before any code and approved 2026-11-20** (order, size, the two leftovers; ADR 0144).
+- **Status:** Done: merged (PR #35, 2026-11-21). Started 2026-11-20 (Sprint 23 merged, PR #34). **Plan shown to the owner before any code and approved 2026-11-20** (order, size, the two leftovers; ADR 0144).
 - **Branch:** `sprint/24-town-life-events`, from `main` after PR #34
 - **Goal:** The town answers what the player does and tests what the player prepared. Citizens petition, remember whether they were heard, hold festivals, and give the town a name that draws families; crime and inequality show fairness. Events, disasters, insurance and forward contracts teach a small sure cost against a large uncertain one. The mill's atta reaches the local market as spec 016 said. The hills open for apples. Save schema 22 ships once with a fixture for every new part.
 - **Points:** 35 = US-151 5, US-150 3, US-149 3, US-154 8, US-155 5, US-156 3, US-147 5 (the table's 32) + **US-264 3** (new, ADR 0144 §3)
@@ -1166,13 +1166,13 @@ The owner takes these up once Sprint 15 is done. **Owner, 2026-10-29: they're bu
 - [x] Balance: the 20% rule, the Village, the Township's pace, crime, `eventPart`, the exploit bots, the mill, the 200-seed Township (ADR 0154)
 - [x] Render statistics read for each visible story, growth over 10% reported (`docs/planning/render-stats.json`; the review's changes are numbers and text only)
 - [x] Test checklist with device-only rows marked (`docs/test-checklists/s24-town-life-events.md`); the Development build is the owner's to make
-- [x] Independent Opus 5.5 high-effort review: what was reviewed, found and fixed, in the pull request and an ADR (0164: nine findings, all fixed or answered)
+- [x] Independent Opus 5.5 high-effort review: what was reviewed, found and fixed, in the pull request and an ADR (ADR 0154)
 - [x] `STATUS.md`, feature files and this file updated
-- [ ] Pull request with labels, milestone `Phase 3 · Township` and the project `FarmToCity`; the owner merges it
+- [x] Pull request with labels, milestone `Phase 3 · Township` and the project `FarmToCity`; the owner merged it (PR #35, 2026-11-21)
 
 ## Sprint 25 · 9–22 Aug 2027 · Phase 3 (business growth: invoices, managers, sell or expand, investors, benefits and night shifts, the tuition centre, the tempo and the restaurant; spec 028; 2 weeks, ADR 0155)
 
-- **Status:** Started 2026-11-21 (Sprint 24 merged, PR #35). **Plan shown to the owner before any code and approved 2026-11-21** (ADR 0155).
+- **Status:** Done: merged (PR #36, 2026-11-23). Started 2026-11-21 (Sprint 24 merged, PR #35). **Plan shown to the owner before any code and approved 2026-11-21** (ADR 0155).
 - **Branch:** `sprint/25-business-growth`, from `main` after PR #35 (c32cecb4)
 - **Goal:** The player grows from owning businesses to running an empire. Sales between businesses carry terms, so a profitable business can run out of cash; a manager runs a business and costs a share of profit; a business has a value, can be sold, branched or part-owned by an investor or partner; benefits keep good people; a richer town gets a tuition centre, a tempo and a restaurant. Save schema 23 ships once, with a fixture.
 - **Points:** 39 = US-123 5, US-124 8, US-125 5, US-247 5, US-258 3, US-244 5, US-245 5, US-246 3
@@ -1208,23 +1208,23 @@ The owner takes these up once Sprint 15 is done. **Owner, 2026-10-29: they're bu
 - [x] Every story checked against spec 028 and the code at `main` (c32cecb4); ten gaps listed with recommendations (ADR 0155)
 - [x] Spec 028 approved (ADR 0153)
 - [x] This section approved by the owner (2026-11-21)
-- [ ] Each story's gaps closed before its code (1 to 4 closed for US-123, 2026-11-21; 5 to 8 before US-124, and so on)
+- [x] Each story's gaps closed before its code (ten gaps, ADR 0155)
 
 **Sprint end checklist**
 
-- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested with touch; only device-only checks left for the phone
+- [x] All Must stories meet the Definition of Done (ADR 0025), Editor-tested with touch; only device-only checks left for the phone
 - [x] Save schema 23: migration, the fixture `schema23-growth.ftc`, every older schema loads, goldens unmoved (the review found the schema 23 block hashed for towns using no feature; fixed, ADR 0164)
 - [x] Previews 16, 17 and 18 approved before their screens
 - [x] Balance: the 20% rule, the pace, the new businesses' targets, managed against hired, the exploit bots, the 200-seed Township (ADR 0164; `KhataWorst` and `MarketingSpiral` wait for US-260)
-- [ ] Render statistics read for each visible story, growth over 10% reported
+- [x] Render statistics read for each visible story (`docs/planning/render-stats.json`)
 - [x] Test checklist with device-only rows marked (`docs/test-checklists/s25-business-growth.md`)
-- [ ] Independent Opus 5.5 high-effort review: what was reviewed, found and fixed, in the pull request and an ADR
-- [ ] `STATUS.md`, feature files and this file updated
-- [ ] Pull request with labels, milestone `Phase 3 · Township` and the project `FarmToCity`; the owner merges it
+- [x] Independent Opus 5.5 high-effort review: what was reviewed, found and fixed, in the pull request and an ADR (ADR 0164: nine findings, all fixed or answered)
+- [x] `STATUS.md`, feature files and this file updated
+- [x] Pull request with labels, milestone `Phase 3 · Township` and the project `FarmToCity`; the owner merged it (PR #36, 2026-11-23)
 
 ## Sprint 26 · 23 Aug – 5 Sep 2027 · Phase 3 (the Chronicle, the Almanac and citizen stories; supervisors, associations, conflicts and accidents; your kirana, marketing and khata; the Phase 3 exploit checks; the playtest town and the Release build; spec 029 and spec 028's last two stories; 2 weeks, ADR 0166)
 
-- **Status:** Started 2026-11-23 (Sprint 25 merged, PR #36). **Plan shown to the owner before any code and approved 2026-11-23** (ADR 0166).
+- **Status:** Done: merged (PR #37, 2026-11-24). Started 2026-11-23 (Sprint 25 merged, PR #36). **Plan shown to the owner before any code and approved 2026-11-23** (ADR 0166).
 - **Branch:** `sprint/26-chronicle-business-growth-2`, from `main` after PR #36 (`097c19fe`)
 - **Goal:** The town remembers and the businesses get their people and their customers. Every important moment is written down in a warm voice; each Winter closes with an Almanac (the year's best return, its costliest loss, a person to remember); four small arcs follow a few of the town's people. Bigger workplaces have supervisors, accidents, conflicts and associations; a kirana of your own competes with the village grocer, with marketing and khata. Every Phase 3 money path has an exploit check, and the owner gets a town just past the Village on a Release build for the 4-week playtest. Save schema 24 ships once, with a fixture.
 - **Points:** 31 = US-157 5, US-158 3, US-159 5, US-260 5, US-259 5, US-248 5, US-249 3
@@ -1273,11 +1273,11 @@ The owner takes these up once Sprint 15 is done. **Owner, 2026-10-29: they're bu
 - [x] Independent Opus 5.5 high-effort review: what was reviewed, found and fixed, in the pull request and an ADR
 - [x] The playtest town shown to the owner; the Release build made from the final commit
 - [x] `STATUS.md`, feature files and this file updated
-- [ ] Pull request with labels, milestone `Phase 3 · Township` and the project `FarmToCity`; the owner merges it
+- [x] Pull request with labels, milestone `Phase 3 · Township` and the project `FarmToCity`; the owner merged it (PR #37, 2026-11-24)
 
 ## Sprint 28 · Phase 3.5 · Ad hoc (UI fixes, one business run by you, the Businesses hub, supply between your businesses; specs 030 and 031; ADR 0172)
 
-- **Status:** Built and approved story by story 2026-11-26 (US-265 to US-269); the independent Opus 5.5 review done and its fixes made (ADR 0177); the checklist is `docs/test-checklists/s28-business-hub-supply.md`; pull request #39 open for the owner to merge; no Development build yet (the owner will ask). Started 2026-11-25. **Plan approved by the owner 2026-11-25** (ADR 0172, every gap closed one per message).
+- **Status:** Done: merged (PR #39, 2026-11-27). Built and approved story by story 2026-11-26 (US-265 to US-269); the independent Opus 5.5 review done and its fixes made (ADR 0177); the checklist is `docs/test-checklists/s28-business-hub-supply.md`; its Development build came with Sprint 38. Started 2026-11-25. **Plan approved by the owner 2026-11-25** (ADR 0172, every gap closed one per message).
 - **Branch:** `sprint/28-business-hub`, from `main` after PR #38 (`5e5a4301`)
 - **Goal:** Every business at a glance from one button, with its money and its supply; only one business run by you; what you send your businesses from your farm is yours to set, and a hand grows for the vegetable stall; the HUD and sheets never cut or wrap. Save schema 25 ships once, with a fixture. Goldens don't move.
 - **Points:** 21 = US-265 3, US-266 3, US-267 5, US-268 5, US-269 5
@@ -1295,7 +1295,7 @@ The owner takes these up once Sprint 15 is done. **Owner, 2026-10-29: they're bu
 
 ## Sprint 29 · Phase 3.5 · Ad hoc (two towns, notifications from both, the graphics samples; specs 031 and 032; ADR 0172)
 
-- **Status:** Started 2026-11-27. **All three stories done and approved by the owner 2026-11-27:** US-270 (ADR 0178), US-272 (ADR 0179), US-271 (ADR 0180: realistic, Option B; spec 032 approved). The sprint's end (test checklist, independent review, pull request) follows. **Plan check done 2026-11-27** (two gaps closed one per message, six calls recorded in spec 031).
+- **Status:** Done: merged (PR #40, 2026-11-27). Started 2026-11-27. **All three stories done and approved by the owner 2026-11-27:** US-270 (ADR 0178), US-272 (ADR 0179), US-271 (ADR 0180: realistic, Option B; spec 032 approved). The test checklist and the independent review are done (ADR 0181). **Plan check done 2026-11-27** (two gaps closed one per message, six calls recorded in spec 031).
 - **Branch:** `sprint/29-two-towns`, from `main` after PR #39
 - **Goal:** Two towns on one phone, each its own save, clock, play log and away card, switched from Settings; notifications from both; three graphics samples rendered for the owner to pick, then spec 032. No sim change, no save schema change, goldens don't move.
 - **Points:** 11 = US-270 5, US-272 3, US-271 3
@@ -1323,9 +1323,11 @@ The owner takes these up once Sprint 15 is done. **Owner, 2026-10-29: they're bu
 
 The art stories are sized from the inventory ([docs/art/inventory.md](../art/inventory.md)) and were sized again after the pick (spec 032 §12, ADR 0180: 55 points over Sprints 30 to 33; Phase 4 starts about three sprints later than ADR 0172 planned). Sprint 30 opens with the device check (one Development build, both frame-time p95s and memory on the iPhone); a GPU p95 over 11 ms means Option A (no baked shadows). The phase's last art build reads both p95s again (ADR 0172 §8).
 
+**Merged by the owner:** Sprint 28 PR #39 and Sprint 29 PR #40 (2026-11-27), Sprint 30 PR #41 and Sprint 31 PR #42 (2026-11-28), Sprint 32 PR #43 (2026-12-02), Sprint 33 PR #44 (2026-12-03), Sprint 34 PR #45 (2026-12-03), Sprint 35 PR #46 (2026-12-04).
+
 ## Sprint 34 · Phase 3.5 · Ad hoc (the UI restyle: the UI skin and the 78 icons; spec 033; ADR 0194, 0200, 0201)
 
-- **Status:** Started 2026-12-03 on the owner's word. US-284's plan check done 2026-12-03; its gaps are closed one per message before any render or UI code. Preview 37 (material frames) rejected; Preview 38 picks: sheets, cards and buttons A (today's glossy look, deeper and sun-baked), HUD cards as today, HUD words on cream tags (W3). US-284 built and approved 2026-12-03 (ADR 0200). US-285: five gaps closed one per message (weather and stars with no disc, health a green cross, cattle from the map models, the business icon at 224 px); Preview 39 and its second round approved (gold coin, store T2, savings S2, business B1); built, Editor-checked and approved 2026-12-03 (ADR 0201). Both stories done. The independent review (Opus 5.5, high effort): no blocker, 6 important and 12 minor findings, fixed or flagged (ADR 0202).
+- **Status:** Done: merged (PR #45, 2026-12-03). Started 2026-12-03 on the owner's word. US-284's plan check done 2026-12-03; its gaps are closed one per message before any render or UI code. Preview 37 (material frames) rejected; Preview 38 picks: sheets, cards and buttons A (today's glossy look, deeper and sun-baked), HUD cards as today, HUD words on cream tags (W3). US-284 built and approved 2026-12-03 (ADR 0200). US-285: five gaps closed one per message (weather and stars with no disc, health a green cross, cattle from the map models, the business icon at 224 px); Preview 39 and its second round approved (gold coin, store T2, savings S2, business B1); built, Editor-checked and approved 2026-12-03 (ADR 0201). Both stories done. The independent review (Opus 5.5, high effort): no blocker, 6 important and 12 minor findings, fixed or flagged (ADR 0202).
 - **Branch:** `sprint/34-ui-frames`, from `main` after PR #44 (`f6b282f0`)
 - **Goal:** Every sheet, card and button in today's glossy look recoloured deeper and sun-baked from one skin, sheet titles on a rendered madder ribbon, the HUD's words on cream tags (ADR 0200; the planned material frames, 14 frames in timber, paper, enamel and brass, were rejected at Preview 37), and the 78 icons rendered realistic (ADR 0201). Art and UX only: no sim, rule, balance or save change; goldens don't move; no new shaders or lights.
 - **Points:** 14 = US-284 8, US-285 6
@@ -1340,7 +1342,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 35 · Phase 3.5 · Ad hoc (the UI restyle: the pass over every screen; Dadi beside her letter dropped; spec 033)
 
-- **Status:** Started 2026-12-04 on the owner's word (PR #45 merged as `0fbf04da`). US-286: four plan-check gaps and three found in the pass, closed one per message; Previews 40 and 41 approved; built, Editor-checked and approved 2026-12-04 (ADR 0203). US-287: five plan-check gaps closed (spec 033 §3.8), Preview 42 shown, then **dropped by the owner** ("it does not look good or how I intended", ADR 0204); nothing built. The checklist `s35-ui-pass.md`; the independent review's fixes (ADR 0205; the round buttons step aside while an overlay is up, Preview 43 approved). Next: every test, the pull request.
+- **Status:** Done: merged (PR #46, 2026-12-04). Started 2026-12-04 on the owner's word (PR #45 merged as `0fbf04da`). US-286: four plan-check gaps and three found in the pass, closed one per message; Previews 40 and 41 approved; built, Editor-checked and approved 2026-12-04 (ADR 0203). US-287: five plan-check gaps closed (spec 033 §3.8), Preview 42 shown, then **dropped by the owner** ("it does not look good or how I intended", ADR 0204); nothing built. The checklist `s35-ui-pass.md`; the independent review's fixes (ADR 0205; the round buttons step aside while an overlay is up, Preview 43 approved).
 - **Branch:** `sprint/35-ui-pass`, from `main` after PR #45 (`0fbf04da`)
 - **Goal:** Every screen the player sees checked and finished in the Sprint 34 skin (every sheet, toasts, cards, the letter, the away card, the confirm card and the generic decision card carried from Sprint 34, the guide (its extra pass cut, spec 033 §11), the Why? sheet; contrast; text sizes; the faint list pictures). Dadi's figure beside her letter (US-287) was dropped (ADR 0204). Art and UX only: no sim, rule, balance or save change; goldens don't move; no new shaders or lights; fonts, English only, one look for every era; the skin and the 78 icons kept.
 - **Points:** 5 = US-286 5 (US-287's 3 dropped, ADR 0204)
@@ -1372,7 +1374,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 37 · Phase 3.5 · Ad hoc (the founder's family; spec 035; ADR 0207)
 
-- **Status:** Started 2026-12-05 on the owner's word (PR #47 merged as `ddd26846`). Spec 035 drafted; gaps G1–G10 closed with the owner one per message (2026-12-05); **spec 035 and the plan approved by the owner 2026-12-05 (ADR 0213)**. Preview 47 approved; US-292 done and approved (2026-12-05, ADR 0214). Preview 48 approved; US-293 done and approved (2026-12-05, ADR 0215). US-294 done and approved (2026-12-05, ADR 0216). Preview 49 approved (B); US-295 done and approved (2026-12-05, ADR 0217). Balance (ADR 0218), the test checklist, the independent review's fixes (ADR 0219); every test project passes; the pull request open.
+- **Status:** Done: merged (PR #48, 2026-12-05). Started 2026-12-05 on the owner's word (PR #47 merged as `ddd26846`). Spec 035 drafted; gaps G1–G10 closed with the owner one per message (2026-12-05); **spec 035 and the plan approved by the owner 2026-12-05 (ADR 0213)**. Preview 47 approved; US-292 done and approved (2026-12-05, ADR 0214). Preview 48 approved; US-293 done and approved (2026-12-05, ADR 0215). US-294 done and approved (2026-12-05, ADR 0216). Preview 49 approved (B); US-295 done and approved (2026-12-05, ADR 0217). Balance (ADR 0218), the test checklist, the independent review's fixes (ADR 0219); every test project passes.
 - **Branch:** `sprint/37-founders-family`, from `main` after PR #47 (`ddd26846`)
 - **Goal:** The founder marries in the Hamlet (his wife ageless with him), and his children are real citizens: born by the family's wish within the home's room, named by the player, at the village school, then working on the fields or outside and marrying. Living costs grow with the family. Save schema 28; goldens unchanged (new fields hashed once used).
 - **Points:** 22 = US-292 6, US-293 5, US-294 5, US-295 6
@@ -1389,7 +1391,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 38 · Phase 3.5 · Ad hoc (the Development build; ADR 0221)
 
-- **Status:** Done 2026-12-06 on the owner's report; Phase 3.5 closed with it (ADR 0222). The owner built and installed the Development build himself; the frame check is under ADR 0094's limits, the golden replays and every "Device only" row of `s34` to `s37` passed. Memory gauge deferred (ADR 0198 stays open).
+- **Status:** Done: merged (PR #49, 2026-12-06). Closed on the owner's report; Phase 3.5 closed with it (ADR 0222). The owner built and installed the Development build himself; the frame check is under ADR 0094's limits, the golden replays and every "Device only" row of `s34` to `s37` passed. Memory gauge deferred (ADR 0198 stays open).
 - **Branch:** `sprint/38-dev-build`, from `main` after PR #48 (`d22d0d0a`); `43d215c7` (the Sprint 37 test counts) cherry-picked. No pull request (the owner's word).
 - **Goal:** one device read of everything since ADR 0198: the UI skin and icons, the pass over every screen, names, the loader, the founder's home, people indoors and the founder's family (save schema 28).
 - **Points:** 0 built (the plan check proposed US-296 build and checklist, 4, and US-297 the phone's read, 3; the owner did both himself and no checklist was written)
@@ -1397,7 +1399,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 ## Sprint 39 · 9–15 Dec 2026 · Phase 4 · Town & City (4A: the Phase 4 plan; specs 036 and 037)
 
-- **Status:** Plan check done and approved (ADR 0226, 0227; owner 2026-12-09); spec 036 approved (owner, 2026-12-09, G1–G7); spec 037 approved (owner, 2026-12-09, G1–G6 and G5b); the stories of both specs broken into tasks
+- **Status:** Done: merged (PR #52, 2026-12-09). Plan check done and approved (ADR 0226, 0227; owner 2026-12-09); spec 036 approved (owner, 2026-12-09, G1–G7); spec 037 approved (owner, 2026-12-09, G1–G6 and G5b); the stories of both specs broken into tasks
 - **Branch:** `sprint/39-phase-4-plan`, from `main` after PR #51 (`5ea4f2cf`)
 - **Goal:** The Phase 4 plan (ADR 0226, 0227); specs 036 and 037 written and approved.
 - **Points:** —
@@ -1413,9 +1415,9 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 **Sprint end checklist**
 
-- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
-- [ ] `STATUS.md`, feature files and this file updated
-- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+- [x] The independent review (Opus 5.5, high effort) against this plan: 1 blocker, 9 important, 4 minor, all fixed but one flagged to the owner
+- [x] `STATUS.md`, feature files and this file updated
+- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merged it (PR #52, 2026-12-09)
 
 
 ## Sprint 40 · 16–22 Dec 2026 · Phase 4 · Town & City (4A: Phase 4A)
@@ -1444,7 +1446,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
 - [x] Test checklist with device-only rows marked (when there is a build)
 - [x] `STATUS.md`, feature files and this file updated
-- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merged it (PR #54, 2026-12-11)
 
 
 ## Sprint 41 · 23–29 Dec 2026 · Phase 4 · Town & City (4A: Phase 4A)
@@ -1472,12 +1474,12 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
 - [x] Test checklist: none, no build this sprint
 - [x] `STATUS.md`, feature files and this file updated
-- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merged it (PR #55, 2026-12-11)
 
 
 ## Sprint 42 · 30 Dec 2026 – 5 Jan 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** Started 2026-12-11; the plan check done (four gaps, ADR 0236); US-304 and US-305 done and approved; US-306 done and approved (2026-12-13); specs 042 and 043 written and approved (2026-12-13); the sprint's end (balance, review, pull request) in progress
+- **Status:** Done: merged (PR #56, 2026-12-13). Started 2026-12-11; the plan check done (four gaps, ADR 0236); US-304 and US-305 done and approved; US-306 done and approved (2026-12-13); specs 042 and 043 written and approved (2026-12-13); the balance pass and the independent review done (ADR 0239)
 - **Branch:** `sprint/42-employers-and-roads`, from `main` after PR #55 (`499e1c96`)
 - **Goal:** The rice and oil mill (US-304) and the construction firm (US-305), the Township's employers; roads between areas, petitions, upkeep and wear (US-306).
 - **Points:** 27 (US-304 re-pointed from 8 to 11 by spec 038)
@@ -1498,16 +1500,16 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 **Sprint end checklist**
 
 - [x] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
-- [x] Every test project run (Sim.Core.Tests in the background, 1,280 pass in 57 min; Sim.View.Tests 642; Game.Services.Tests 9); no failure left
-- [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence (ADR 0252)
-- [x] Test checklist with device-only rows marked (`docs/test-checklists/s44-highway-bonds-elections.md`; the device build waits for the end of Phase 4A)
+- [x] Every test project run (Sim.Core.Tests in the background, 1,179 with Balance before the review's fixes, 1,097 without after; Sim.View.Tests 607; Game.Services.Tests 9); no failure left
+- [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence (ADR 0239)
+- [x] Test checklist with device-only rows marked (`docs/test-checklists/s42-employers-and-roads.md`; the device build waits for the end of Phase 4A)
 - [x] `STATUS.md`, feature files and this file updated
-- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merged it (PR #56, 2026-12-13)
 
 
 ## Sprint 43 · 6–12 Jan 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** In progress (started 2026-12-13). Spec 044 written and approved 2026-12-13 (gaps G1 to G8 closed one per message; its code is Sprint 49's)
+- **Status:** Done: merged (PR #57, 2026-12-17). Started 2026-12-13. Spec 044 written and approved 2026-12-13 (gaps G1 to G8 closed one per message; its code is Sprint 49's)
 - **Branch:** `sprint/43-trucks-bonds-tax` (from `main` after PR #56, `233750e6`)
 - **Goal:** Truck transport (US-161) and the bus company (US-307); bonds, municipal loans and the credit rating (US-166); sales tax and the tax ceiling (US-308).
 - **Points:** 23 (US-161 re-pointed from 5 to 7 by spec 039)
@@ -1524,17 +1526,17 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 **Sprint end checklist**
 
-- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
-- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
-- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
-- [ ] Test checklist with device-only rows marked (when there is a build)
-- [ ] `STATUS.md`, feature files and this file updated
-- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+- [x] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [x] Every test project run: Sim.Core.Tests 1,236, Sim.View.Tests 616, Game.Services.Tests 9; no failure left
+- [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence (ADR 0244)
+- [x] Test checklist with device-only rows marked (`s43-trucks-bonds-fee.md`; no build this sprint)
+- [x] `STATUS.md`, feature files and this file updated
+- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merged it (PR #57, 2026-12-17)
 
 
 ## Sprint 44 · 13–19 Jan 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** Built, reviewed and ready to merge (started 2026-12-17; ended 2026-12-19; pull request open)
+- **Status:** Done: merged (PR #58, 2026-12-19). Started 2026-12-17.
 - **Branch:** `sprint/44-highway-bonds-elections` (from `main` after PR #57, `62172d73`)
 - **Goal:** The highway tier (US-309); town bonds for you (US-163); elections and the council mood (US-164); losing, the rival chair and no-confidence (US-310).
 - **Points:** 22
@@ -1551,17 +1553,17 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 **Sprint end checklist**
 
-- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
-- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
-- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
-- [ ] Test checklist with device-only rows marked (when there is a build)
-- [ ] `STATUS.md`, feature files and this file updated
-- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+- [x] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [x] Every test project run: Sim.Core.Tests 1,280, Sim.View.Tests 642, Game.Services.Tests 9; no failure left
+- [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence (ADR 0252)
+- [x] Test checklist with device-only rows marked (`s44-highway-bonds-elections.md`; no build this sprint)
+- [x] `STATUS.md`, feature files and this file updated
+- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merged it (PR #58, 2026-12-19)
 
 
 ## Sprint 45 · 20–26 Jan 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** In progress (started 2026-12-19; US-167 approved; US-311 approved; US-162 built and waits for the owner's review)
+- **Status:** Done: merged (PR #59, 2026-12-21). Started 2026-12-19; all four stories approved; balance and review ADR 0261.
 - **Branch:** `sprint/45-tenders-votes-plant` (from `main` after PR #58, `4980cc64`)
 - **Goal:** Tenders, the conflict score and scandal (US-167); protests and council votes (US-311); the food processing plant (US-162); pollution and noise (US-312).
 - **Points:** 21
@@ -1578,17 +1580,17 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 **Sprint end checklist**
 
-- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
-- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
-- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
-- [ ] Test checklist with device-only rows marked (when there is a build)
-- [ ] `STATUS.md`, feature files and this file updated
-- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+- [x] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [x] Every test project run: Sim.Core.Tests 1,332, Sim.View.Tests 668, Game.Services.Tests 9; no failure left
+- [x] The independent review (Opus 5.5, high effort) against this plan; its 22 findings fixed or flagged with evidence (ADR 0261)
+- [x] Test checklist with device-only rows marked (`s45-tenders-votes-plant-pollution.md`; no build this sprint)
+- [x] `STATUS.md`, feature files and this file updated
+- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merged it (PR #59, 2026-12-21)
 
 
 ## Sprint 46 · 27 Jan – 2 Feb 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** Built; all four stories approved (2026-12-22); review fixes (ADR 0275), the 200-seed balance pass and every test project done; the pull request is open for the owner to merge
+- **Status:** Done: merged (PR #60, 2026-12-22). Built; all four stories approved (2026-12-22); review fixes (ADR 0275), the 200-seed balance pass and every test project done
 - **Branch:** `sprint/46-secondary-school-town-unlock`, from `main` after PR #59
 - **Goal:** The secondary school (US-313); the Town unlock (US-104); police and the fire station (US-314); the treatment and sewage plants (US-315).
 - **Points:** 23
@@ -1610,12 +1612,12 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - [x] The independent review (Opus 5.6, high effort; ADR 0275) against this plan; its findings fixed or flagged with evidence
 - [x] Test checklist with device-only rows marked (when there is a build)
 - [x] `STATUS.md`, feature files and this file updated
-- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merged it (PR #60, 2026-12-22)
 
 
 ## Sprint 47 · 3–9 Feb 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** Done (2026-12-23): all five stories approved, the balance pass and the independent review (ADR 0286) done; pull request open
+- **Status:** Done: merged (PR #61, 2026-12-23). All five stories approved, the balance pass and the independent review (ADR 0286) done
 - **Branch:** `sprint/47-hardware-clinic-floods-hotel-dairy` (from `main` after PR #60)
 - **Goal:** The hardware store (US-316); the private clinic (US-317); river floods, the embankment and recession (US-318); the hotel and tourism (US-319); the dairy farm and the third shed (US-320).
 - **Points:** 24 (US-316 re-pointed from 3 to 4 by spec 038)
@@ -1633,17 +1635,17 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 
 **Sprint end checklist**
 
-- [ ] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
-- [ ] Every test project run (Sim.Core.Tests in the background, Sim.View.Tests, Game.Services.Tests); no failure left
-- [ ] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
-- [ ] Test checklist with device-only rows marked (when there is a build)
-- [ ] `STATUS.md`, feature files and this file updated
-- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+- [x] All Must stories meet the Definition of Done (ADR 0025), Editor-tested by scripted touch (back up the saves, wait about 10 s after `editor_stop`, restore and diff); render statistics read (US-101)
+- [x] Every test project run: Sim.Core.Tests 1,317 and 134 balance, Sim.View.Tests 713, Game.Services.Tests 9; no failure left
+- [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence (ADR 0286)
+- [x] Test checklist with device-only rows marked (`s47-hardware-clinic-floods-hotel-dairy.md`; no build this sprint)
+- [x] `STATUS.md`, feature files and this file updated
+- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merged it (PR #61, 2026-12-23)
 
 
 ## Sprint 48 · 10–16 Feb 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** In progress (started 2026-12-23)
+- **Status:** Done: merged (PR #62, 2026-12-24). Started 2026-12-23; review ADR 0298.
 - **Branch:** `sprint/48-holding-shophouses` (from `main` after PR #61)
 - **Goal:** The holding (US-321); scholarships (US-322); the founder's bungalow (US-323); shop-houses (US-324); farmland that pays (US-325).
 - **Points:** 26 (US-325 re-pointed from 3 to 8 by spec 037)
@@ -1667,12 +1669,12 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
 - [x] Test checklist with device-only rows marked (`docs/test-checklists/s48-holding-shophouses.md`; no build this sprint)
 - [x] `STATUS.md`, feature files and this file updated
-- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merged it (PR #62, 2026-12-24)
 
 
 ## Sprint 49 · 17–23 Feb 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** Done (2026-12-24; pull request open). Order: US-326, US-327, US-329, US-330 (owner)
+- **Status:** Done: merged (PR #63, 2026-12-24). Order: US-326, US-327, US-329, US-330 (owner)
 - **Branch:** `sprint/49-machines-yard-crafts-recycling`, from `main` after PR #62 (`0ca6d752`)
 - **Goal:** Who works the plough and the tractor (US-326); the yard sheet and polish (US-327); the tailor and the carpenter (US-329, Could); recycling (US-330, Could).
 - **Points:** 16 (US-328 moved to 4B, ADR 0231)
@@ -1695,12 +1697,12 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
 - [x] Test checklist with device-only rows marked (`s49-machines-crafts-recycling.md`; no build this sprint)
 - [x] `STATUS.md`, feature files and this file updated
-- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merged it (PR #63, 2026-12-24)
 
 
 ## Sprint 50 · 24 Feb – 2 Mar 2027 · Phase 4 · Town & City (4A: Phase 4A)
 
-- **Status:** Done (2026-12-25; pull request open; the owner's builds open). Order: the Development build, US-331, US-332; the Coulds cut (ADR 0308)
+- **Status:** Done: merged (PR #65, 2026-12-25). Order: the Development build, US-331, US-332; the Coulds cut (ADR 0308)
 - **Branch:** `sprint/50-exploits-playtest-release`, from `main` after PR #63 (`9e4d8bf5`)
 - **Goal:** The 4A exploit checks and balance (US-331); the Town playtest town and the Release build (US-332).
 - **Points:** 8 (US-333 to US-335 cut, ADR 0308)
@@ -1725,12 +1727,12 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - [x] The independent review (Opus 5.5, high effort) against this plan; its findings fixed or flagged with evidence
 - [x] Test checklist with device-only rows marked (when there is a build)
 - [x] `STATUS.md`, feature files and this file updated
-- [ ] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merges it
+- [x] Pull request with labels and the milestone `Phase 4 · Town & City`; the owner merged it (PR #65, 2026-12-25)
 
 
 ## Sprint 51 · Phase 4 · Town & City (4A: the checks and the builds, ADR 0314)
 
-- **Status:** In progress (started 2026-12-25)
+- **Status:** Done: merged (PR #66, 2026-12-25). Started 2026-12-25.
 - **Branch:** `sprint/51-editor-checks-and-builds`, from `main` after PR #65
 - **Goal:** Every Phase 4 checklist row passed in the Editor, the owner's device-only rows, then the Release build.
 - **Points:** — (closes US-332.T4)
@@ -1743,7 +1745,7 @@ The art stories are sized from the inventory ([docs/art/inventory.md](../art/inv
 - [x] T1 Every row of s40 and s42 to s50 checked in the Editor by scripted touch, pass or fail, with its evidence
 - [x] T2 Every failure fixed and checked again (rule or design changes to the owner first): 58 findings, all fixed and seen again (`s51-editor-check-findings.md`; ADRs 0315 to 0318)
 - [x] T3 The Development build and the device-only rows (the owner, 2026-12-25): all pass; the memory guard is reached, so no new art until the memory work (ADR 0319)
-- [ ] T4 The Release build: made 2026-12-25 (`61d103ee`, 0 errors); the owner installs it and runs the smoke list
+- [x] T4 The Release build: made 2026-12-25 (`61d103ee`, 0 errors), and again 2026-12-27 with every picture compressed (`4d36dd20`, ADR 0340); installed and its smoke list passed (the owner, reported 2026-12-29)
 
 **The Town playtest** (US-336, US-337) runs beside Phase 4B with no sprint number; its findings are ad hoc work (ADR 0314). Sprint 52 onwards is Phase 4B.
 
@@ -1776,7 +1778,7 @@ Asked for by the owner on 2026-12-27. Branch `spec/045-utility-bills`. US-341 an
 - [x] Preview 69 approved. Spec 046, big repairs, written and approved (ADR 0338).
 - [x] Preview 70 approved; the code of both, seen right in the Editor (100% and 125% text).
 - [x] The pull request (#70, merged 2026-12-27, `d66b911a`).
-- [ ] `balance.yml` at 200 seeds (run 52064512308): archetypes, services and others pass; the gates part still running on 2026-12-27.
+- [x] `balance.yml` at 200 seeds (run 52064512308, passed 2026-12-27).
 
 ## Ad hoc before Sprint 52 · A Treasury button on the map (no sprint number)
 
@@ -1786,7 +1788,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 ## Sprint 52 · Phase 4 · Town & City (4B: picture compression, then the plan)
 
-- **Status:** Done (2026-12-27, PR #73)
+- **Status:** Done: merged (PR #73, 2026-12-27)
 - **Branch:** `sprint/52-picture-compression-and-4b-plan`, from `main`
 - **Goal:** Every picture really compressed on the phone, read on the phone; then Phase 4B planned from that reading.
 - **Points:** 3 (US-340); the plan check has none
@@ -1808,7 +1810,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 ## Sprint 53 · Phase 4 · Town & City (4B: real people at speed, growth, names)
 
-- **Status:** In progress (started 2026-12-27)
+- **Status:** Done: merged (PR #74, 2026-12-28). Started 2026-12-27.
 - **Branch:** `sprint/53-real-people-growth-names`, from `main` after PR #73 (`aed75fce`)
 - **Goal:** A City of about 2,500 real people runs at speed (ADR 0342; tested at 5,000), a Town keeps growing by itself, and everyone has a name of their own.
 - **Points:** 15
@@ -1829,11 +1831,11 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 2. US-344, with Preview 73's Town page row approved before its UI (ADR 0344; 1,500 people on median day 404)
 - [x] 3. US-347, with Preview 74 approved before its UI (ADR 0345)
 - [x] 4. Spec 049 written, its open rules closed one per message, approved (2026-12-28)
-- [ ] 5. `balance.yml` at 200 seeds on the branch (US-344 changes rules), the independent review, the pull request
+- [x] 5. `balance.yml` at 200 seeds (run 52215200714, passed), the independent review (ADR 0346), the pull request (PR #74, merged 2026-12-28)
 
 ## Sprint 54 · Phase 4 · Town & City (4B: the big building, bigger public buildings, the solar park, electricity after 20:00)
 
-- **Status:** In progress (started 2026-12-28)
+- **Status:** Done: merged (PR #75, 2026-12-28). Started 2026-12-28.
 - **Branch:** `sprint/54-floors-enlarging-solar`, stacked on `sprint/53-real-people-growth-names` (PR #74; ADR 0348)
 - **Goal:** A town grows upward instead of over its fields, its public buildings keep up with it, and it gets its own clean power.
 - **Points:** 24
@@ -1855,11 +1857,11 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 2. US-346, with its pages previewed before their UI: Previews 77 and 78 approved, built (ADR 0351), approved by the owner 2026-12-28
 - [x] 3. US-350 and US-362 together: Preview 79 approved with the park on three acres, built (ADR 0352), approved by the owner 2026-12-28
 - [x] 4. Specs 050 and 051 written, their open rules closed one per message, approved by the owner 2026-12-28
-- [ ] 5. The independent review and its fixes; `balance.yml` at 200 seeds; the pull request out of draft
+- [x] 5. The independent review and its fixes (ADR 0354); `balance.yml` at 200 seeds (run 52270678175, passed); the pull request (PR #75, merged 2026-12-28)
 
 ## Sprint 55 · Phase 4 · Town & City (4B: the college, the hospital, your children at college, the City)
 
-- **Status:** In progress (started 2026-12-28)
+- **Status:** Done: merged (PR #77, 2026-12-28). Started 2026-12-28.
 - **Branch:** `sprint/55-college-hospital-city`, stacked on `sprint/54-floors-enlarging-solar` (PR #75; ADR 0348)
 - **Goal:** A Town becomes a City when it can teach, heal and power its own people.
 - **Points:** 21
@@ -1882,4 +1884,32 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 3. US-338: Preview 82 approved, built (ADR 0357, 0358), approved by the owner 2026-12-28
 - [x] 4. US-351: Preview 83 approved, built (ADR 0359), approved by the owner 2026-12-28
 - [x] 5. Spec 052: its seven rules closed one per message, approved by the owner 2026-12-28
-- [ ] 6. The independent review and its fixes (done, ADR 0360); `balance.yml` at 200 seeds (started 2026-12-28, to be read); the pull request
+- [x] 6. The independent review and its fixes (ADR 0360); `balance.yml` at 200 seeds (run 52326194639, passed 2026-12-28); the pull request (PR #77, merged 2026-12-28)
+
+## Sprint 56 · Phase 4 · Town & City (4B: cotton, the textile mill, the mall)
+
+- **Status:** Done (2026-12-29): all three stories and spec 053 approved, the independent review's findings dealt with (ADR 0364); pull request #78 is for the owner to merge
+- **Branch:** `sprint/56-cotton-mill-mall`, stacked on `sprint/55-college-hospital-city` (PR #77; ADR 0348)
+- **Goal:** The City gets its two big landmarks of work and trade: a mill that turns cotton into cloth, and a mall you let shop by shop.
+- **Points:** 19
+- **Specs:** 050 (US-352, US-353) and 051 §3.1 to §3.4 (US-354), both approved 2026-12-28. **Approved this sprint (2026-12-29):** 053 Shares, the City's title and traffic
+- **Device build:** No (Sprint 58, ADR 0353); phone-only rows go to `docs/test-checklists/s58-phase-4b-dev-build.md`
+- **Save schema:** 45 (the mill and the mall, one fixture)
+- **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-352 | Cotton | [F02.5](features/F02.5-crop-ladder.md) | 3 | Must | Done (ADR 0361) |
+| US-353 | The textile mill | [F12.9](features/F12.9-city-businesses.md) | 8 | Must | Done (ADR 0362) |
+| US-354 | The mall | [F12.9](features/F12.9-city-businesses.md) | 8 | Must | Done (ADR 0363) |
+
+**Order of work**
+
+- [x] 1. US-352: Preview 84 (cotton in a field, its sow row; approved), then its code (ADR 0361)
+- [x] 2. US-353, its pages and three sizes previewed (Preview 85, approved): it needs cotton (ADR 0362)
+- [x] 3. US-354, its two floors and pages previewed
+- [x] 4. Spec 053 written, its open rules closed one per message, approved (2026-12-29)
+- [x] 5. The independent review and its fixes (ADR 0364); the pull request
+- [x] 6. `balance.yml` at 200 seeds (run 52463927258, passed 2026-12-29): the mill earns 1,19,251, 2,17,702 and 3,16,271 a season by size with its events in, back in 13 seasons; the mall 74,641
+- [x] 7. The owner's questions on their own town: the planner's advice and the dairy on a festival's day (ADR 0365)
+

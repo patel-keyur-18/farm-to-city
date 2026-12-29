@@ -38,7 +38,7 @@ namespace Sim.Content
                 JObject c = Object(tokens[i], p);
                 OnlyFields(c, p, "id", "nameKey", "outputGood", "seedGood", "sowSeasons", "growthMinutes", "seasonYieldPerAcre",
                     "seedPerAcrePerSeason", "moistureMin", "moistureMax", "labourPerAcrePerDay", "fertilityPerSeason", "canSaveSeed",
-                    "savedSeedLossPerSeason", "savedSeedFloor", "strawPerKg", "fodder");
+                    "savedSeedLossPerSeason", "savedSeedFloor", "strawPerKg", "fodder", "era");
                 string id = UniqueId(c, p, crops.ConvertAll(x => x.Id));
                 bool fodder = c["fodder"] != null;
                 if (fodder && c["outputGood"] != null) throw new ContentException(p + ".outputGood", "a fodder crop is cut for the animals, never harvested");
@@ -64,7 +64,7 @@ namespace Sim.Content
                 crops.Add(new CropDef(id, String(Required(c, p, "nameKey"), p + ".nameKey"), output, seed, seasons, minutes, yield, seedKg,
                     mMin, mMax, Bounded(c, p, "labourPerAcrePerDay", "0", "24"), Bounded(c, p, "fertilityPerSeason", "-20", "20"),
                     canSave, loss, floor) { StrawPerKg = c["strawPerKg"] == null ? Fixed.Zero : Bounded(c, p, "strawPerKg", "0", "5"),
-                    CutSeasons = fodder ? CutSeasons(c, p, seasons) : null });
+                    CutSeasons = fodder ? CutSeasons(c, p, seasons) : null, Era = c["era"] == null ? null : String(c["era"], p + ".era") });
             }
 
             garden = new List<GardenCropDef>();

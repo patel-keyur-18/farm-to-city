@@ -46,11 +46,13 @@
     { "id": "peas", "nameKey": "good.peas", "kind": "produce", "unit": "kg", "basePrice": 20, "elasticity": 1.0, "spoilagePerDay": 0.15, "sales": "crop", "dailyVolatility": 0.04, "dailyBand": 0.12 },
     { "id": "maize", "nameKey": "good.maize", "kind": "produce", "unit": "kg", "basePrice": 20, "elasticity": 0.4, "spoilagePerDay": 0.005, "sales": "crop", "dailyVolatility": 0.015, "dailyBand": 0.05 },
     { "id": "mustard", "nameKey": "good.mustard", "kind": "produce", "unit": "kg", "basePrice": 56, "elasticity": 0.4, "spoilagePerDay": 0.003, "sales": "crop", "dailyVolatility": 0.015, "dailyBand": 0.05, "edible": false },
+    { "id": "cotton", "nameKey": "good.cotton", "kind": "produce", "unit": "kg", "basePrice": 75, "elasticity": 0.5, "spoilagePerDay": 0.001, "sales": "crop", "edible": false, "dailyVolatility": 0.015, "dailyBand": 0.05 },
     { "id": "seed_methi", "nameKey": "good.seed_methi", "kind": "input", "unit": "kg", "basePrice": 100, "spoilagePerDay": 0.001 },
     { "id": "seed_amaranth", "nameKey": "good.seed_amaranth", "kind": "input", "unit": "kg", "basePrice": 250, "spoilagePerDay": 0.001 },
     { "id": "seed_okra", "nameKey": "good.seed_okra", "kind": "input", "unit": "kg", "basePrice": 1500, "spoilagePerDay": 0.001 },
     { "id": "seed_peas", "nameKey": "good.seed_peas", "kind": "input", "unit": "kg", "basePrice": 90, "spoilagePerDay": 0.001 },
     { "id": "seed_maize", "nameKey": "good.seed_maize", "kind": "input", "unit": "kg", "basePrice": 250, "spoilagePerDay": 0.001 },
+    { "id": "seed_cotton", "nameKey": "good.seed_cotton", "kind": "input", "unit": "kg", "basePrice": 2000, "spoilagePerDay": 0.001 },
     { "id": "seed_mustard", "nameKey": "good.seed_mustard", "kind": "input", "unit": "kg", "basePrice": 100, "spoilagePerDay": 0.001 },
     { "id": "rasgulla",    "nameKey": "good.rasgulla",    "kind": "produce", "unit": "kg", "basePrice": 240, "elasticity": 1.2, "spoilagePerDay": 0.15, "sales": "processed", "edible": false, "dailyVolatility": 0.01, "dailyBand": 0.04 },
     { "id": "atta_laddoo", "nameKey": "good.atta_laddoo", "kind": "produce", "unit": "kg", "basePrice": 290, "elasticity": 1.2, "spoilagePerDay": 0.15, "sales": "processed", "edible": false, "dailyVolatility": 0.01, "dailyBand": 0.04 },
@@ -63,6 +65,7 @@
     { "id": "cornflakes",  "nameKey": "good.cornflakes",  "kind": "produce", "unit": "kg",    "basePrice": 83,  "elasticity": 0.6, "spoilagePerDay": 0.003, "sales": "processed", "dailyVolatility": 0.01, "dailyBand": 0.04 },
     { "id": "fruit_pulp",  "nameKey": "good.fruit_pulp",  "kind": "produce", "unit": "kg",    "basePrice": 125, "elasticity": 0.5, "spoilagePerDay": 0.01,  "sales": "processed", "dailyVolatility": 0.01, "dailyBand": 0.04 },
     { "id": "packed_milk", "nameKey": "good.packed_milk", "kind": "produce", "unit": "litre", "basePrice": 82,  "elasticity": 0.4, "spoilagePerDay": 0.1,   "sales": "processed", "dailyVolatility": 0.01, "dailyBand": 0.04 },
-    { "id": "cloth",       "nameKey": "good.cloth",       "kind": "produce", "unit": "each",  "basePrice": 70,  "elasticity": 0.5, "spoilagePerDay": 0,     "sales": "processed", "edible": false, "dailyVolatility": 0.01, "dailyBand": 0.04 }
+    { "id": "cloth",       "nameKey": "good.cloth",       "kind": "produce", "unit": "each",  "basePrice": 70,  "elasticity": 0.5, "spoilagePerDay": 0,     "sales": "processed", "edible": false, "weightKg": 0.15, "dailyVolatility": 0.01, "dailyBand": 0.04 },
+    { "id": "cottonseed",  "nameKey": "good.cottonseed",  "kind": "produce", "unit": "kg",    "basePrice": 25,  "elasticity": 0.5, "spoilagePerDay": 0,     "sales": "processed", "edible": false, "dailyVolatility": 0.01, "dailyBand": 0.04 }
   ]
 }

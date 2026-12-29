@@ -76,6 +76,18 @@ namespace Sim.Core.Business
             return On(sim, tileId) != null ? RejectReason.NoRoom : RejectReason.None;
         }
 
+        /// <summary>
+        /// The second acre of a business that covers two (spec 050 G8): the free acre beside <paramref name="tileId"/> on the same plot, or −1. A plot has one use, and the estate's
+        /// long plots are two acres, so both are ready together.
+        /// </summary>
+        public static int Beside(Simulation sim, int tileId)
+        {
+            MapDef map = sim.Config.Game.Map;
+            foreach (int t in map.Parcels[sim.State.Land.Tiles[tileId].ParcelId].Tiles)
+                if (System.Math.Abs(map.X(t) - map.X(tileId)) + System.Math.Abs(map.Y(t) - map.Y(tileId)) == 1 && Place(sim, t) == RejectReason.None) return t;
+            return -1;
+        }
+
         /// <summary>The building and equipment at today's prices; on a pitch, a shop's pitch building (spec 017 §3.1).</summary>
         public static long Cost(Simulation sim, BusinessTypeDef t, int pitch = -1, int size = 0) { return t.Crew != null ? MarketRules.Indexed(sim, t.Crew.Sizes[size].BuildingValue) + MarketRules.Indexed(sim, t.Crew.Sizes[size].EquipmentValue) : ShopRules.BuildingCost(sim, t, pitch) + MarketRules.Indexed(sim, t.EquipmentValue); }
 
@@ -116,7 +128,7 @@ namespace Sim.Core.Business
         /// <summary>The plan's season, line by line (§3.3), for the plan screen and its *Why?*s.</summary>
         public sealed class Projection
         {
-            public long AreaGrams, OwnGrams, Fees, Sales, Wheat, Dung, Vet, Power, Light, Repairs, Depreciation, Wage, Rent, Haulage, Interest, Loan, Revenue, Costs, Profit, Cost, CashNeeded;
+            public long AreaGrams, OwnGrams, Carried, Fees, Sales, Wheat, Dung, Vet, Power, Light, Repairs, Depreciation, Wage, Rent, Haulage, Interest, Loan, Revenue, Costs, Profit, Cost, CashNeeded;
 
             /// <summary>The costs a season with no work still brings (the kiln's Monsoon: wage, repairs, wear and interest, US-243), or 0.</summary>
             public long Off;
@@ -157,7 +169,7 @@ namespace Sim.Core.Business
             {
                 p.Rent = Town.LandUseRules.PlanRent(sim, picked);
                 int site = tile >= 0 ? tile : PlanTile(sim, true); // no estate yet: your free acre with the best road
-                long grams = t.IsMillTrade || t.IsPlant ? p.OwnGrams : t.IsKiln ? p.OwnGrams * (HaulageRules.Def(sim)?.BrickGrams ?? 0)
+                long grams = t.IsPlant ? p.Carried : t.IsMillTrade ? p.OwnGrams : t.IsKiln ? p.OwnGrams * (HaulageRules.Def(sim)?.BrickGrams ?? 0)
                     : t.IsFirm && HaulageRules.On(sim) ? (p.OwnGrams + p.AreaGrams) * Money.QuantityFor(HaulageRules.Def(sim).PerMasonDay, HaulageRules.Def(sim).RatePerKg, 1000) : 0;
                 p.Haulage = site < 0 ? 0 : HaulageRules.HiredCost(sim, site, grams);
                 p.Costs += p.Rent + p.Haulage;
@@ -178,6 +190,7 @@ namespace Sim.Core.Business
             if (t.IsPlant) return PlantRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsDairyFarm) return DairyFarmRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsClinic) return PrivateClinicRules.Projected(sim, t, loan);
+            if (t.IsMall) return MallRules.Projected(sim, t, loan, size);
             if (t.IsHotel) return HotelRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsFirm) return FirmRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsTruck) return TruckRules.Projected(sim, t, runYourself, loan, size, tile);
@@ -472,11 +485,13 @@ namespace Sim.Core.Business
             if (runYourself && (t.Headless || t.IsClinic)) return CommandResult.Reject(RejectReason.InvalidArgument); // it runs on its drivers (spec 039 G10)
             if (runYourself && RunByYouNow(sim) != null) return CommandResult.Reject(RejectReason.AlreadyRunOne); // your day has room for one (spec 030 §3.1)
             if (t.Crew != null && (size < 0 || size >= t.Crew.Sizes.Count)) return CommandResult.Reject(RejectReason.InvalidArgument);
+            if (t.IsMall && size > 0) return CommandResult.Reject(RejectReason.BuildFirst); // the second floor goes on a mall that stands (spec 051 §3.1)
             if (t.OneOnly)
                 foreach (Business other in sim.State.Businesses.Businesses)
                     if (other.Type == type && other.Status != BusinessStatus.Closed) return CommandResult.Reject(RejectReason.AlreadyHaveOne); // you enlarge it instead
             RejectReason tooMany = ExitRules.Branch(sim, type, out Business first); // spec 028 §3.3: a second of a kind is a branch of the first, up to the most
             if (tooMany != RejectReason.None) return CommandResult.Reject(tooMany);
+            int second = -1;
             if (house > 0)
             {
                 // Your shop-house (spec 037 §3.5): your premises, on a home's acre, so no plot rules of its own.
@@ -484,6 +499,16 @@ namespace Sim.Core.Business
                 RejectReason shop = Town.ShopHouseRules.CanHaveShop(sim, house, t);
                 if (shop != RejectReason.None) return CommandResult.Reject(shop);
                 tileId = sim.State.Land.FindBuilding(house).TileId;
+            }
+            else if (t.IsMall)
+            {
+                // The town's plot by the highway (spec 051 §3.1), the only place for it, whatever acre was tapped.
+                IReadOnlyList<int> plot = MallRules.Plot(sim);
+                if (plot.Count != 2) return CommandResult.Reject(RejectReason.PlotNotReady);
+                RejectReason use = MallRules.Lacks(sim, t);
+                if (use != RejectReason.None) return CommandResult.Reject(use);
+                tileId = plot[0];
+                second = plot[1];
             }
             else if (pitch >= 0)
             {
@@ -498,6 +523,7 @@ namespace Sim.Core.Business
                 if (place != RejectReason.None) return CommandResult.Reject(place);
                 RejectReason use = Town.LandUseRules.CanFound(sim, t, tileId);
                 if (use != RejectReason.None) return CommandResult.Reject(use);
+                if (t.Acres == 2 && (second = Beside(sim, tileId)) < 0) return CommandResult.Reject(RejectReason.NeedsTwoAcres);
             }
             long loan = financing == null ? 0 : financing.Amount;
             long ownPerDay = DefaultOwnPerDay(sim, t, tileId);
@@ -518,7 +544,7 @@ namespace Sim.Core.Business
             int goods = sim.Config.Game.Market.Goods.Count;
             var b = new Business
             {
-                Id = s.NextId++, Type = type, TileId = tileId, Status = BusinessStatus.Building, FoundedAt = now, ReadyAt = now + t.BuildHours * Hour,
+                Id = s.NextId++, Type = type, TileId = tileId, SecondTile = second, Status = BusinessStatus.Building, FoundedAt = now, ReadyAt = now + t.BuildHours * Hour,
                 OpenHour = t.OpenHour, CloseHour = t.CloseHour, Fee = t.Fee, OwnPerDay = ownPerDay, Worker = runYourself ? WorkerKind.Founder : t.Headless ? WorkerKind.Crew : WorkerKind.None,
                 Ledger = new Ledger(), Stock = new long[goods], StockCost = new long[goods], Plan = plan, Day = now / Day,
                 Mix = t.Kind == ShopKind.Sweets ? ShopRules.DefaultMix(sim, t, tileId) : DefaultMix(sim, t), MadeToday = new long[goods],
@@ -530,6 +556,7 @@ namespace Sim.Core.Business
             b.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.Cash, capital), new Posting(Account.OwnersCapital, -capital));
             if (t.IsFirm) b.Firm = new FirmState();
             if (t.IsHardware) b.Hardware = new HardwareState();
+            if (t.IsMall) b.Mall = new MallState();
             if (t.IsHotel) b.Hotel = new HotelState { Period = sim.Period };
             if (t.IsTruck) b.Trucks = new TruckState { Rate = t.Truck.DefaultRate };
             if (t.IsBus) b.Bus = new BusState { Fare = t.Bus.DefaultFare, Roads = BusRules.DefaultRoads(sim, (int)t.Crew.Sizes[size].Capacity) };
@@ -556,7 +583,8 @@ namespace Sim.Core.Business
             if (pitch < 0 && house == 0)
             {
                 LandSystem.SetOccupied(sim, tileId, true);
-                sim.State.People?.Orders.RemoveAll(o => o.Kind == OrderTargetKind.Field && o.Target == tileId);
+                if (second >= 0) LandSystem.SetOccupied(sim, second, true);
+                sim.State.People?.Orders.RemoveAll(o => o.Kind == OrderTargetKind.Field && (o.Target == tileId || o.Target == second && second >= 0));
             }
             sim.ScheduleJob(Job, b.Id, b.ReadyAt);
             sim.Emit(new BusinessFounded(now, b.Id, t.Id, tileId, capital));
@@ -636,6 +664,7 @@ namespace Sim.Core.Business
             if (b.Crewed.NextSize >= 0 || size <= b.Crewed.Size || size >= t.Crew.Sizes.Count) return CommandResult.Reject(RejectReason.InvalidArgument);
             CrewSize from = t.Crew.Sizes[b.Crewed.Size], to = t.Crew.Sizes[size];
             long building = MarketRules.Indexed(sim, to.BuildingValue - from.BuildingValue), equipment = MarketRules.Indexed(sim, to.EquipmentValue - from.EquipmentValue);
+            if (b.Plant != null && b.Plant.CleaningPlant) equipment += PlantRules.CleaningCost(sim, t, size) - PlantRules.CleaningCost(sim, t, b.Crewed.Size); // a bigger mill needs a bigger one (spec 050 §3.6)
             if (t.IsDairyFarm && !DairyFarmRules.MilkAnimal(sim, animal)) return CommandResult.Reject(RejectReason.InvalidArgument);
             long herd = t.IsDairyFarm ? (to.Capacity - from.Capacity) * DairyFarmRules.ShedAnimalsCost(sim, t, animal) : 0;
             long cost = building + equipment + herd, now = sim.State.Clock.SimTime;
@@ -646,7 +675,7 @@ namespace Sim.Core.Business
             b.Ledger.Post(now, sim.Period, "ledger.businessBuilt", reference, new Posting(Account.Buildings, building), new Posting(Account.Equipment, equipment), new Posting(Account.Cash, -building - equipment));
             if (t.IsDairyFarm) { BuyAnimals(sim, b, herd); b.Dairy.NextAnimal = animal; }
             b.Crewed.NextSize = size;
-            sim.ScheduleJob(EnlargeJob, b.Id, now + t.BuildHours * Hour);
+            sim.ScheduleJob(EnlargeJob, b.Id, now + (to.Hours > 0 ? to.Hours : t.BuildHours) * Hour);
             return CommandResult.Ok;
         }
 
@@ -668,6 +697,7 @@ namespace Sim.Core.Business
                     while (b.Dairy.Sheds.Count < CrewRules.SizeOf(sim, b).Capacity) b.Dairy.Sheds.Add(b.Dairy.NextAnimal);
                     b.Dairy.NextAnimal = -1;
                 }
+                if (b.Mall != null) MallRules.FloorOpened(sim, b);
                 if (more == 0) return;
                 // The new posts' wage for what is left of the season, then they are filled at once.
                 long extra = People.PeopleRules.RestOfSeason(sim, (CrewRules.Posts(sim, b) - more) * CrewRules.PostWage(sim, TypeOf(sim, b)));
@@ -880,6 +910,7 @@ namespace Sim.Core.Business
             if (hour == t.CloseHour && b.Worker != WorkerKind.None) NightRules.EndOfDay(sim, b, t, start / Day); // spec 028 §3.8: did the day shift keep up with the day's plan?
             // The hotel's checkout and the clinic's takings run at their hour open or shut, so a shut day shows nothing instead of yesterday's figures.
             if (t.IsHotel) { if (hour == t.CloseHour - 1) { HotelRules.Day(sim, b, b.OpenToday = OpenAt(sim, b, hour)); BusinessBooks.Sweep(sim, b); } return; }
+            if (t.IsMall) { MallRules.Work(sim, b, t, hour); b.OpenToday |= !b.Mall.Dark; return; } // its money comes at the close
             if (t.IsClinic) { if (hour == t.CloseHour - 1) PrivateClinicRules.Day(sim, b, b.OpenToday = OpenAt(sim, b, hour)); return; }
             if (!OpenAt(sim, b, hour)) return;
             b.OpenToday = true;
@@ -1329,7 +1360,7 @@ namespace Sim.Core.Business
             foreach (Business b in order)
             {
                 BusinessTypeDef mt = TypeOf(sim, b);
-                if (b.Status != BusinessStatus.Open || !(mt.TakesMilk || mt.IsPlant) || !Staffed(sim, b)) continue; // nobody to work it today: the co-op takes it
+                if (b.Status != BusinessStatus.Open || !(mt.TakesMilk || mt.IsPlant) || !Staffed(sim, b) || IdleToday(sim, b, mt)) continue; // nobody to work it today: the co-op takes it
                 long room = mt.IsPlant ? PlantMilkOwn(sim, b) : b.OwnPerDay;
                 for (int k = 0; k < kinds.Count; k++)
                 {
@@ -1353,6 +1384,14 @@ namespace Sim.Core.Business
                 BusinessBooks.Sweep(sim, farm);
             }
             return taken;
+        }
+
+        // No milk is made up today: a festival's day of rest (but for a night shift), or an event that keeps it shut past its hours. The morning's milk would only spoil in it.
+        private static bool IdleToday(Simulation sim, Business b, BusinessTypeDef t)
+        {
+            if (Town.FestivalRules.IsDay(sim) && !Town.FestivalRules.StaysOpen(t) && !NightRules.Active(sim, b)) return true;
+            Town.EventEffect shut = Town.EventRules.ShutBy(sim, b);
+            return shut != null && shut.Until >= sim.State.Clock.SimTime / Day * Day + b.CloseHour * Hour;
         }
 
         // A buyer takes up to ml of a kind's milk at the co-op's price, as far as its cash goes; what it took.
@@ -1440,9 +1479,11 @@ namespace Sim.Core.Business
                 string reference = "business:" + b.Id;
                 if (b.Status == BusinessStatus.Open)
                 {
+                    if (b.Mall != null) MallRules.AtClose(sim, b, closing); // spec 051 §3.3: the season's rents first
                     // A crewed business repairs its buildings and machines, at its size (spec 038 §3.3).
                     long kept = b.Crewed == null ? MarketRules.Indexed(sim, t.EquipmentValue) : Cost(sim, t, -1, b.Crewed.Size);
                     long repairs = Money.MulRate(kept, t.RepairsShare);
+                    if (b.Plant != null && b.Plant.CleaningPlant) repairs += PlantRules.CleaningUpkeep(sim, t, b.Crewed.Size); // spec 050 §3.6
                     BusinessBooks.Draw(sim, b, repairs, closing);
                     repairs = System.Math.Min(repairs, b.Ledger.Cash);
                     if (repairs > 0) b.Ledger.Post(now, closing, "ledger.repairs", reference, new Posting(Account.Repairs, repairs), new Posting(Account.Cash, -repairs));

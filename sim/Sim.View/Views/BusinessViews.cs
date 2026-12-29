@@ -29,7 +29,7 @@ namespace Sim.View.Views
             Worker w = ctx.Sim.State.People?.StaffAt(b.Id);
             if (w != null && w.IsManager) return s.Get("business.workerManager", "name", TownWords.Name(ctx, w.CitizenId, w.Name));
             if (w != null) return s.Get("business.workerCitizen", "name", TownWords.Name(ctx, w.CitizenId, w.Name), "role", s.Get("business.role." + t.Worker));
-            return s.Get(t.Headless ? "truck.onDrivers" : "business.workerNone");
+            return s.Get(t.IsMall ? "mall.runsItself" : t.Headless ? "truck.onDrivers" : "business.workerNone");
         }
 
         /// <summary>A type's own wording where it has one ("business.cash.bakery"), else the shops' ("….shop", spec 017), else the shared one.</summary>
@@ -153,6 +153,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             BusinessTypeDef t = BusinessRules.Defs(sim).Types[type];
             var vm = new SheetVm { Icon = t.Id, Title = s.Get("research.title", "name", BusinessWords.InSentence(ctx, t)), Subtitle = s.Get("research.subtitle") };
+            if (t.IsMall) return MallSheets.Plan(ctx, type, false); // one page before you build (Preview 86)
             if (t.IsTruck) return TruckSheets.Research(ctx, vm, t, type); // its research and a season ahead in rows (Preview 26)
             if (t.IsBus) return BusSheets.Research(ctx, vm, t, type); // spec 039 §3.6, Preview 27
             if (t.IsFirm) return FirmSheets.Research(ctx, vm, t, type); // the same shape: sizes are rows with their own buttons (Preview 11)
@@ -250,13 +251,14 @@ namespace Sim.View.Views
             string runBlocked = RunOne.Blocked(ctx, "runone.plan"); // you already run one: a hire here (spec 030 §3.1)
             if (runBlocked != null) self = false;
             BusinessTypeDef t = BusinessRules.Defs(sim).Types[type];
+            if (t.IsMall) return MallSheets.Plan(ctx, type, loan); // on the town's own plot: nothing to place
             if (t.IsClinic) self = false; // only a doctor runs a clinic
             long borrow = BusinessWords.LoanFor(sim, t, loan);
             int tile = house > 0 ? sim.State.Land.FindBuilding(house).TileId : -1; // your shop-house: a third of the building, its own acre (spec 037 §3.5)
             BusinessRules.Projection p = t.IsDairyFarm ? DairyFarmRules.Projected(sim, t, self, borrow, size, animal)
                 : BusinessRules.Projected(sim, t, self, BusinessRules.DefaultOwnPerDay(sim, t, tile), t.Fee, borrow, null, house > 0 ? ShopRules.ShopHousePitch : -1, tile, size);
             long id = BusinessWords.PlanId(type, self, loan, size, animal, house);
-            var vm = new SheetVm { Icon = t.Id, Title = s.Get("plan.title", "name", t.Crew != null && !t.IsHotel ? MillSheets.SizeName(ctx, size).ToLowerInvariant() + " " + BusinessWords.InSentence(ctx, t) : BusinessWords.InSentence(ctx, t)), Subtitle = s.Get("plan.subtitle") };
+            var vm = new SheetVm { Icon = t.Id, Title = s.Get("plan.title", "name", t.Crew != null && !t.IsHotel ? MillSheets.SizeName(ctx, size).ToLowerInvariant() + " " + BusinessWords.InSentence(ctx, t) : BusinessWords.InSentence(ctx, t)), Subtitle = s.Get(BusinessWords.Key(ctx, "plan.subtitle", t)) };
             var who = new LineVm(s.Get("plan.who"), s.Get(self ? "plan.whoYou" : "plan.whoHire", "role", s.Get("business.role." + t.Worker)));
             who.Action = runBlocked != null
                 ? new ActionVm("who", s.Get("plan.change"), null, ActionKind.Open, false, runBlocked, null, new SheetRequest("BusinessPlan", type, BusinessWords.PlanArg(true, loan, size, animal, house)))
@@ -379,7 +381,7 @@ namespace Sim.View.Views
             if (r != RejectReason.None) return Reason(ctx, tileId, r);
             BusinessTypeDef t = BusinessRules.Defs(sim).Types[type];
             r = Sim.Core.Town.LandUseRules.CanFound(sim, t, tileId);
-            if (r == RejectReason.None) return null;
+            if (r == RejectReason.None) return t.Acres == 2 && BusinessRules.Beside(sim, tileId) < 0 ? ctx.Strings.Get("place.twoAcres") : null;
             int parcel = sim.State.Land.Tiles[tileId].ParcelId;
             var s = ctx.Strings;
             if (r == RejectReason.PlotNotReady)
@@ -453,7 +455,7 @@ namespace Sim.View.Views
             if (b == null) return new SheetVm { Icon = "business", Title = s.Get("reject.UnknownBusiness") };
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
             tab = tab ?? Today;
-            var vm = new SheetVm { Icon = t.Id + (t.Crew != null && !t.Headless && b.Crewed != null ? MillSheets.PictureSuffix(b.Crewed.Size) : "") + (b.Status == BusinessStatus.Building ? "_building" : ""), Title = t.IsHotel ? HotelSheets.Title(ctx, t, b.Crewed.Size) : BusinessWords.Name(ctx, t) + (b.Crewed != null ? " · " + MillSheets.SizeName(ctx, b.Crewed.Size).ToLowerInvariant() : ""), Subtitle = StatusText(ctx, b), Tab = "tab:" + tab };
+            var vm = new SheetVm { Icon = t.Id + (t.Crew != null && (!t.Headless || t.IsMall) && b.Crewed != null ? MillSheets.PictureSuffix(b.Crewed.Size) : "") + (b.Status == BusinessStatus.Building ? "_building" : ""), Title = t.IsMall ? BusinessWords.Name(ctx, t) : t.IsHotel ? HotelSheets.Title(ctx, t, b.Crewed.Size) : BusinessWords.Name(ctx, t) + (b.Crewed != null ? " · " + MillSheets.SizeName(ctx, b.Crewed.Size).ToLowerInvariant() : ""), Subtitle = StatusText(ctx, b), Tab = "tab:" + tab };
             if (Sim.Core.Town.LandUseRules.BeforePlan(sim, b)) vm.Subtitle += " · " + s.Get("business.beforePlan"); // spec 036 §3.2
             vm.Tabs = new List<ActionVm>
             {
@@ -477,6 +479,7 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
+            if (t.IsMall) { MallSheets.AddToday(ctx, vm, b, t); AddMoney(ctx, vm, b, t); return; } // its rents come at the season's end (Preview 86)
             BusinessEarnings.Add(ctx, vm, b, t); // Preview 64: what it earned, before what it made
             if (t.IsShop) ShopSheet.AddToday(ctx, vm, b, t); // spec 017: sold today, what's out
             if (t.ByRecipe) AddRecipeToday(ctx, vm, b, t);
@@ -492,7 +495,7 @@ namespace Sim.View.Views
             else if (t.IsTruck) TruckSheets.AddToday(ctx, vm, b, t);
             else if (t.IsBus) BusSheets.AddToday(ctx, vm, b, t);
             else if (!t.IsShop) AddMillToday(ctx, vm, b, t);
-            if (!t.IsShop && ShopRules.Rated(t) && ShopRules.Defs(sim) != null) vm.Lines.Add(ShopSheet.StarsLine(ctx, b)); // the mill earns stars too (ADR 0092)
+            if (!t.IsShop && ShopRules.Rated(t) && !(t.IsPlant && t.Plant.Cleans) && ShopRules.Defs(sim) != null) vm.Lines.Add(ShopSheet.StarsLine(ctx, b)); // the mill earns stars too (ADR 0092)
             if (t.IsMillTrade || t.IsPlant || t.IsKiln || t.IsFirm) TruckSheets.AddHaulage(ctx, vm, b); // spec 039 §3.4: what moving its goods costs
             AddMoney(ctx, vm, b, t);
             if (t.IsHotel) HotelSheets.AddBigger(ctx, vm, b, t);
@@ -627,7 +630,7 @@ namespace Sim.View.Views
             ExitSheet.AddSettings(ctx, vm, b); // spec 028 §3.3: what it is worth, and selling it
             AddSettingsCore(ctx, vm, b, t);
             if (!t.Headless) BenefitSheet.AddSection(ctx, vm, b.Id); // spec 028 §3.8: what it gives its workers; a truck company has no head to give them to
-            WorkplaceSheet.AddSection(ctx, vm, b.Id); // spec 028 §3.9: what each rule needs here
+            if (!t.IsMall) WorkplaceSheet.AddSection(ctx, vm, b.Id); // spec 028 §3.9: what each rule needs here
             BenefitSheet.AddNight(ctx, vm, b); // and a night shift when the day shift can't keep up
             ManagerSheet.MarkSet(ctx, vm, b); // what he sets each morning is no longer yours to change
         }
@@ -665,6 +668,7 @@ namespace Sim.View.Views
             if (t.IsPlant) { PlantSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its lines are on the Today tab; here only its size
             if (t.IsDairyFarm) { AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its sheds are added on the Today tab
             if (t.IsClinic) { PrivateClinicSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its fee a visit
+            if (t.IsMall) { AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its shops are on the Today tab
             if (t.IsHotel) { HotelSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its rate a night
             if (t.IsMillTrade) { MillSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its day is fixed (8 to 18): the choices are its split, grain, fee and size
             int hi = 0;

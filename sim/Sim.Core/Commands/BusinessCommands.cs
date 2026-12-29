@@ -134,7 +134,7 @@ namespace Sim.Core.Commands
             if (b == null) return CommandResult.Reject(RejectReason.UnknownBusiness);
             if (b.Status == BusinessStatus.Closed) return CommandResult.Reject(RejectReason.BusinessClosed);
             var t = BusinessRules.TypeOf(sim, b);
-            if (t.IsHotel || t.IsClinic) return CommandResult.Reject(RejectReason.InvalidArgument); // their days are fixed and their fee is a preset (SetFeePreset)
+            if (t.IsHotel || t.IsClinic || t.IsMall) return CommandResult.Reject(RejectReason.InvalidArgument); // their days are fixed and their fee is a preset (SetFeePreset)
             if (OpenHour < 0 || CloseHour > 24 || OpenHour >= CloseHour || Fee < Maths.Fixed.Zero || Fee > Maths.Fixed.FromInt(100) || OwnPerDay < 0
                 || CloseHour - OpenHour > t.CloseHour - t.OpenHour + sim.Config.Game.People.Work.LongDayHours) // a long day at most (spec 015 §3.4)
                 return CommandResult.Reject(RejectReason.InvalidArgument);
@@ -313,6 +313,51 @@ namespace Sim.Core.Commands
         protected override CommandResult ApplyAt(Simulation sim)
         {
             RejectReason r = PlantRules.SetOwn(sim, BusinessId, Line, GramsPerDay);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>The textile mill's own cleaning plant, from the mill's cash (spec 050 §3.6, §5).</summary>
+    public sealed class BuildCleaningPlant : TimedCommand
+    {
+        public long BusinessId { get; }
+
+        public BuildCleaningPlant(long at, long businessId) : base(at) { BusinessId = businessId; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = PlantRules.BuildCleaning(sim, BusinessId);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>Lets the mall's empty units to a shopkeeper on its list (spec 051 §3.2): they open in 24 hours.</summary>
+    public sealed class LetUnit : TimedCommand
+    {
+        public long BusinessId { get; }
+        public long NameId { get; }
+
+        public LetUnit(long at, long businessId, long nameId) : base(at) { BusinessId = businessId; NameId = nameId; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = MallRules.LetTo(sim, BusinessId, NameId);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>Renews a mall tenant's lease in its last season, or lets them go when it ends (spec 051 §3.2); unanswered it renews.</summary>
+    public sealed class AnswerLease : TimedCommand
+    {
+        public long BusinessId { get; }
+        public long TenantId { get; }
+        public bool Renew { get; }
+
+        public AnswerLease(long at, long businessId, long tenantId, bool renew) : base(at) { BusinessId = businessId; TenantId = tenantId; Renew = renew; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = MallRules.Answer(sim, BusinessId, TenantId, Renew);
             return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
         }
     }

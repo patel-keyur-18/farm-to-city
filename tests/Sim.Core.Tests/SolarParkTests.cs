@@ -18,9 +18,9 @@ namespace Sim.Core.Tests
         public static long Now(Simulation sim) { return sim.State.Clock.SimTime; }
 
         /// <summary>A Town with the grid at full strength, cash in the treasury and yours, its main road paved.</summary>
-        public static Simulation Town(bool grid = true)
+        public static Simulation Town(bool grid = true, ulong seed = 42)
         {
-            Simulation sim = HotelKit.Town();
+            Simulation sim = HotelKit.Town(seed);
             if (grid) sim.State.Township.UtilitiesBuilt |= 1 << UtilityDef.Grid;
             sim.State.Treasury.Condition[5] = Fixed.One;
             sim.State.Treasury.Ledger.Post(Now(sim), sim.Period, "test", "test", new Posting(Account.Cash, 5_000_000 * Coin), new Posting(Account.GiftsFromFounder, -5_000_000 * Coin));

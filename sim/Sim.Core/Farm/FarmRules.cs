@@ -149,6 +149,16 @@ namespace Sim.Core.Farm
             return seedCost + (fert.Good < 0 ? 0 : Store.ShortfallCost(sim, fert.Good, FertiliserGrams(sim.Clock, crop, fert, sim.State.Clock.SimTime)));
         }
 
+        /// <summary>The crop's era has come (spec 050 §3.1): cotton from the Village, every other crop from the first day.</summary>
+        public static bool Opened(Simulation sim, CropDef c)
+        {
+            if (c.Era == null) return true;
+            var eras = sim.Config.Game.Onboarding?.Eras;
+            if (sim.State.Era == null || eras == null) return false;
+            for (int i = 0; i <= sim.State.Era.Current && i < eras.Count; i++) if (eras[i].Id == c.Era) return true;
+            return false;
+        }
+
         /// <summary>
         /// The hand's pick (ADR 0048 §1, ADR 0050): of the crops sowable this season whose seed and fertiliser he can pay for now,
         /// the one with the highest expected profit per season on the tile (an open order counted at its price, spec 011), profit ÷ cycleShare, compared by cross-multiplying
@@ -164,7 +174,7 @@ namespace Sim.Core.Farm
             {
                 CropDef c = farm.Crops[i];
                 // Fodder is never his own pick: its worth is the bought fodder it saves, which the sow sheet shows (spec 012 §3.8b).
-                if (c.Fodder || !c.SowSeasons[season] || !sim.State.Ledger.CanAfford(SowingCost(sim, c, SeedSource.Certified, fert))) continue;
+                if (c.Fodder || !c.SowSeasons[season] || !Opened(sim, c) || !sim.State.Ledger.CanAfford(SowingCost(sim, c, SeedSource.Certified, fert))) continue;
                 if (OrchardRules.MaySow(sim, tile.Id, i) != Commands.RejectReason.None) continue; // between an orchard's young rows: a short crop only
                 SowingEstimate e = Estimate(sim, tile, c, fert);
                 // An open supermarket order he can fill counts at its price (spec 011 §3.3, AC-11).

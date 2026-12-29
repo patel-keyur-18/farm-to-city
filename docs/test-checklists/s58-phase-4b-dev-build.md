@@ -50,4 +50,13 @@ The developer panel opens by holding the time card.
 | 16 | A grown child's card → *The college* → a subject | The whole card can be read before you pay | |
 | 17 | Settings → text size 125%, then rows 14 to 16 again | Nothing cut off or overlapping. Set it back to 100% | |
 
+### Sprint 56
+
+| # | What to try | What to expect | Result |
+| --- | --- | --- | --- |
+| 18 | Look at the textile mill and the mall at the usual and the farthest zoom | Both stand inside their walls; the mall's two gates and its shops read clearly | |
+| 19 | Tap the mall → *See who asks* → a supermarket → *Let to them* | The whole card can be read before you choose: the rent, and what your own shops would lose | |
+| 20 | Tap one of its shops → the *?* of its rent | You can follow the rent from the families' money to your 12% | |
+| 21 | Settings → text size 125%, then rows 19 and 20 again | Nothing cut off or overlapping. Set it back to 100% | |
+
 **What to report:** the screenshots of rows 3 and 4, the seconds of row 5, and anything that looked wrong, crowded or unclear.

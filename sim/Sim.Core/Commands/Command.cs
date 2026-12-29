@@ -597,6 +597,12 @@ namespace Sim.Core.Commands
 
         /// <summary>The business can't pay the wage from its own cash and overdraft.</summary>
         BusinessShort,
+
+        /// <summary>It needs two free acres side by side on one plot (the textile mill, spec 050 G8).</summary>
+        NeedsTwoAcres,
+
+        /// <summary>The business hasn't this much in its own cash.</summary>
+        BusinessCash,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

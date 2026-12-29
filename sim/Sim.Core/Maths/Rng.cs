@@ -66,6 +66,9 @@ namespace Sim.Core.Maths
 
         /// <summary>The council's vote on a revision (spec 041 §3.10): key = the sim second the command applies, counter 1.</summary>
         Votes = 28,
+
+        /// <summary>Who asks for a unit in the mall (spec 051 §3.2): key = the season the list is for, counter = what is drawn.</summary>
+        Mall = 31,
     }
 
     /// <summary>

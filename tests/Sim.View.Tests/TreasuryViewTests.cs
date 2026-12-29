@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Sim.Core;
 using Sim.Core.Commands;
+using Sim.Core.Definitions;
 using Sim.Core.Finance;
 using Sim.Core.Town;
 using Sim.View.Views;
@@ -108,12 +109,41 @@ namespace Sim.View.Tests
             Assert.That(TreasuryRules.Forecast(sim).Short, Is.EqualTo(0));
             SheetVm vm = TreasurySheet.Build(ctx);
             Assert.That(vm.Lines.Single(l => l.Banner).Label, Does.Contain("but from savings. The " + ctx.Fmt.Coins(sim.State.Treasury.Cash) + " the town has last about "));
-            Assert.That(vm.Lines.Single(l => l.Advisor != null).Advisor.Text, Does.Contain("Raise a tax"));
+            Assert.That(vm.Lines.Single(l => l.Advisor != null).Advisor.Text, Does.Contain("It needs more people"), "the highest taxes would not stop it");
             WhyVm why = WhyView.Build(ctx, "treasuryDue", 0);
             Assert.That(why.Rows[3].Label, Is.EqualTo("Left in the treasury after the close"));
             Assert.That(why.Rows[3].Value, Is.Not.EqualTo("0 coins"), "A2");
+            // With the old village there, taxes put back to the usual rates do stop it: that is what she says.
+            sim = Situations.Township();
+            ctx = ViewKit2.Context(sim);
             sim.State.Treasury.HouseRate = sim.State.Treasury.BusinessRate = Sim.Core.Maths.Fixed.Zero;
             Assert.That(TreasurySheet.Build(ctx).Lines.Single(l => l.Advisor != null).Advisor.Text, Does.Contain("Your taxes are below the usual rates. At 1.6% on houses and 10% on business"));
+        }
+
+        // A small town with big services (the owner's town, 2026-12-29): taxes can't close the gap, so she never says they do. She names what does: people, a gift, one worker fewer.
+        [Test]
+        public void Planner_TaxesAreNotEnough()
+        {
+            Simulation sim = Situations.Township();
+            foreach (int civic in new[] { CivicDef.Watchman, CivicDef.Hall })
+            {
+                CivicPost p = CivicRules.Post(sim, civic);
+                p.Built = true;
+                p.Status = PostStatus.InPost;
+            }
+            ViewContext ctx = ViewKit2.Context(sim);
+            string Says() { return TreasurySheet.Build(ctx).Lines.Single(l => l.Advisor != null).Advisor.Text; }
+            long lost = Coins(TreasurySheet.Build(ctx).Lines[0].Figures[2].Value), most = TreasuryRules.ExpectedIncome(sim, TaxRules.Bound(sim, TaxKind.House), TaxRules.Bound(sim, TaxKind.Business)) - TreasuryRules.Income(sim).Total;
+            Assert.That(lost * 100, Is.GreaterThan(most), "the case this is about");
+            Assert.That(Says(), Does.Contain("The town loses " + ctx.Fmt.Coins(lost * 100) + " a season, and the highest taxes would bring only " + ctx.Fmt.Coins(most) + " more. It needs more people"));
+            Assert.That(Says(), Does.Contain("Letting the hall's caretaker go saves ").And.Not.Contain("smaller budget"));
+            sim.State.Treasury.HouseRate = TaxRules.Bound(sim, TaxKind.House);
+            sim.State.Treasury.BusinessRate = TaxRules.Bound(sim, TaxKind.Business);
+            Assert.That(Says(), Does.Contain("the taxes are at their highest"));
+            CivicRules.Post(sim, CivicDef.Hall).Status = PostStatus.Vacant;
+            Assert.That(Says(), Does.Contain("Letting the watchman go saves "));
+            Assert.That(sim.Execute(new DrainTreasury()).Accepted, Is.True);
+            Assert.That(Says(), Does.Contain(" closes the gap this time. Taxes alone won't stop it coming back"));
         }
 
         // AC-12: the works card says the town pays from its own money and shows the town's balance after; your cash isn't on it.

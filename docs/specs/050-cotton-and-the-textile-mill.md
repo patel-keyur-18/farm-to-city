@@ -54,7 +54,19 @@ First figures, at base prices, a mill run by a hired head; the 200-seed run sets
 | Medium | 70 | 9.8 t | 28,00,000 | 21,00,000 | about 3,00,000 | 9 to 11 |
 | Large | 100 | 14 t | 40,00,000 | 30,00,000 | about 4,50,000 | 9 to 11 |
 
-The crew follows spec 038 §3.1: a worker's post pays 30,000 a season, your townspeople first, neighbours fill the rest, so the mill always runs full.
+The crew follows spec 038 §3.1: a worker's post pays 30,000 a season, your townspeople first, neighbours fill the rest, so the mill always runs full. One of the posts is the head's.
+
+**The pay is large beside the profit**, so a day standing still costs a lot: about 3,20,000 for the small mill. Measured 2026-12-29 on 24 seeds in a town where the mill is the only business, so every event of a business lands on it (the hardest case), a season earns:
+
+| Size | Cards answered | Cards left to the head (G7) | No events at all |
+| --- | --- | --- | --- |
+| Small | 1,14,000 | 1,25,000 | 3,25,000 |
+| Medium | 2,09,000 | 2,30,000 | 5,79,000 |
+| Large | 3,04,000 | 3,35,000 | 8,34,000 |
+
+**The plan page shows an average season of the year** with nothing going wrong, the same on every day you look: 2,14,000, 3,84,000 and 5,54,000 for a head of ordinary skill, so the price comes back in 7 to 8 seasons, and in 11 to 14 in the hardest case above. Cotton's price swings: a mill earns nearly three times as much in the best season as in the worst.
+
+Before G7 a small mill left alone lost about 4,25,000 a season. The reserve matters: a mill that holds no cash beyond its pay can miss the next season's.
 
 ### 3.4 Selling (G4, US-353)
 
@@ -71,7 +83,7 @@ It follows the food plant (spec 042 §3.1) unless this section says otherwise.
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Opens | From the City, on an industrial plot with a road, water and the grid; one mill, on one acre at every size | era `city` |
+| Opens | From the City, on an industrial plot with a road, water and the grid; one mill, on two acres side by side on one plot at every size (G8): the estate's long plots are two acres, at the rent already paid | era `city`, `acres` 2 |
 | Hours | 7:00 to 19:00. It buys power by the kilo, so it pays no evening light (spec 049 §3.10) | |
 | Run by | You (your one business), a hired head at 36,000 a season, or a manager | |
 | Your cotton | First, from your store, up to a daily setting (none, 500 kg, 2 t, all), at today's market price; never cotton that a running forward contract still needs | 500 kg |
@@ -82,6 +94,7 @@ It follows the food plant (spec 042 §3.1) unless this section says otherwise.
 | Settled | At 19:00: goods sold, cotton paid from the day's sales, so it needs no cash for stock | |
 | Haulage | Cotton, cloth and seed by weight, on your trucks or a hired lorry (spec 039 §3.4) | cloth 0.15 kg a metre |
 | Enlarged | From small to medium to large, where it stands, for the difference in price | |
+| A strike or breakdown you left unanswered (G7) | Its hired head deals with it, from the mill's cash or overdraft: the quick repair of a breakdown (6 hours, 2,500), or a second supplier in a strike (1,000). You can always answer first, and then you pay, as everywhere. Run by you, or past its overdraft, the card's free choice applies | `headAnswers` |
 
 ### 3.6 Neighbours and the river (G5, US-353)
 
@@ -99,13 +112,13 @@ Example: every home served by the sewage plant, a large food plant (30) and a la
 
 | Definition | Field | Default | Bounds |
 | --- | --- | --- | --- |
-| `crops.json` `cotton` | `era` (a new optional field; none means from the first day), season, growth, yield, moisture as §3.1; seed 0.9 kg an acre a season, never saved (hybrid); labour 3.5 h an acre a day; fertility 5 a season | | the loader's crop bounds |
+| `crops.json` `cotton` | `era` (a new optional field; none means from the first day), season, growth, yield, moisture as §3.1; seed 0.9 kg an acre a season, never saved (hybrid); labour 4 h an acre a day; fertility 5 a season | | the loader's crop bounds |
 | `goods.json` | `cotton` (kg, 75, not eaten), `seed_cotton` (kg, 2,000), `cottonseed` (kg, 25, not eaten); `cloth` gains `kgEach` 0.15 | | price > 0 |
-| `region.json` | `cotton`: season factors Spring 1.00, Summer 1.05, Monsoon 1.05, Winter 0.90; the trader takes 1,000 kg a day; `cottonseed` and `seed_cotton` | | |
+| `region.json` | `cotton`: season factors Spring 1.05, Summer 1.08, Monsoon 0.91, Winter 0.96 (cheapest when the valley picks it); the trader takes 1,000 kg a day; `cottonseed` and `seed_cotton` | | |
 | `businesses.json` `textile_mill` | era, needs, sizes (§3.3), one line with its two outputs, power a kg, `cleaning` | §3.3 to §3.6 | share 0 to 1; leaves 0 to 1 |
 | `township.json` `emissions`, `town.json` `river.effluent` | `textile_mill` | §3.6 | |
 
-**State** (save schema 45, Sprint 56, hashed once used): the mill's own state as the food plant's (today's kilos, your daily setting); `CleaningPlant`, a yes or no.
+**State** (save schema 45, Sprint 56, hashed once used): the mill's own state as the food plant's (today's kilos, your daily setting); `CleaningPlant`, a yes or no; the business's `SecondTile`.
 
 **Processing order:** as the food plant's: hourly work, 19:00 the settlement, the close its pay, upkeep and compliance, then the river.
 
@@ -120,7 +133,7 @@ Example: every home served by the sewage plant, a large food plant (30) and a la
 | Event | Consumers |
 | --- | --- |
 | `PlantIdle` (existing) | the bell, the sheet |
-| `CleaningPlantBuilt` | a message, the away card |
+| `CleaningPlantBuilt` | the mill's page |
 | `RiverTurned` (existing) | the Town page, the Chronicle |
 
 ## 6. Decision card
@@ -160,7 +173,9 @@ Textile mill · 100 workers
 | AC-9 | The river's load by size; a fifth of it with the cleaning plant; no compliance then; enlarging charges its share | `TextileTests.Cleaning` |
 | AC-10 | Save, load and clone keep it; older saves load without it | `TextileTests.SavedAndCloned`, `MigrationTests.City45` |
 | AC-11 | Every page at 80, 100 and 125%, every number with a *Why?* | `TextileViewTests`, `SheetLayoutCheck` |
-| AC-12 | On 200 seeds: §3.3's profits and paybacks; no money loop; cotton doesn't move the eras' pace or the 20% rule beyond their limits | `GateTests.TextileTargets`, `ArchetypeTests` |
+| AC-14 | It covers both acres of a two-acre plot at every size; a one-acre plot, or one half taken, is refused; closing it frees both | `TextileTests.TwoAcres`, `TextileViewTests.OnTheMap` |
+| AC-13 | A strike or breakdown left unanswered is dealt with by the head from the mill's cash or overdraft; not when you run it, nor past the overdraft; answered by you, you pay | `TextileTests.HeadAnswers` |
+| AC-12 | On 200 seeds: §3.3's profits and paybacks; no money loop; cotton doesn't move the eras' pace or the 20% rule beyond their limits | `GateTests.TextileTargets`, `TextileTests.Season`, `NoLoop`, `ArchetypeTests` |
 
 ## 9. Balancing hooks
 
@@ -182,6 +197,8 @@ Textile mill · 100 workers
 | G3 How many people work there, and its sizes (2026-12-28) | A: 40, 70 or 100 workers, the City's largest employer; a season's pay in advance as in the other mills |
 | G4 Who buys the cloth (2026-12-28) | A: your tailor, then the village, then the wholesaler takes all the rest at about 5% under the market; the export house's contracts (spec 052) pay more and are a choice, never a rescue |
 | G5 What it does to its neighbours and the river (2026-12-28) | A: a heavy load on the river (15, 25 or 35), and a cleaning plant of its own, bought once for 10% of the mill's price, that leaves a fifth of it; a mill with one pays no compliance under the limits policy (5% of a large mill's sales, about 4,10,000, would be nearly all its profit) |
+| G8 How much land the mill covers (2026-12-29) | A: two acres at every size, so making it larger never needs new land. The estate has 10 acres; the mill takes 2 and leaves 8 for the other five kinds of factory |
+| G7 What happens to the mill when a strike or breakdown card goes unanswered (2026-12-29) | A: the mill's head takes the cheap fix from the mill's own cash. One night away could cost more than a season's profit |
 | G6 From when cotton can be sown (2026-12-28) | A: from the Village; the first weeks stay simple, and it serves about 360 days before the mill |
 
 **Open:** none.

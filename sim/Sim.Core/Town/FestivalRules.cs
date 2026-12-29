@@ -129,7 +129,7 @@ namespace Sim.Core.Town
         }
 
         /// <summary>Kept open on a festival's day: every kind of shop (stalls, kirana, restaurant, tailor, carpenter) and a hotel (ADR 0286).</summary>
-        public static bool StaysOpen(BusinessTypeDef type) { return type.Kind != ShopKind.None || type.IsHotel; }
+        public static bool StaysOpen(BusinessTypeDef type) { return type.Kind != ShopKind.None || type.IsHotel || type.IsMall; }
 
         /// <summary>The business doesn't work in the hour that has just ended because it was a festival's day or a poll morning, and it is not a stall or a hotel (ADR 0286).</summary>
         public static bool ClosedForFestival(Simulation sim, BusinessTypeDef type, long hourStart)

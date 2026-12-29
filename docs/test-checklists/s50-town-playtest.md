@@ -19,13 +19,13 @@
 
 | # | What to try | Expected result | Device only | Pass / Fail | Notes |
 | --- | --- | --- | --- | --- | --- |
-| S1 | Launch; hold the time card for 3 seconds | No developer panel | Device only | | |
-| S2 | Import the playtest file | A Township near day 228; the clock reads the phone's time within a minute | Device only | | |
-| S3 | Settings → **Export town**, then Import it back | The same town | Device only | | |
-| S4 | Settings → **Play log** | On; "n entries" counts up as you play | Device only | | |
-| S5 | Close the app and come back | The same town; the away card only after 8 hours or more | Device only | | |
-| S6 | Pan and zoom the whole town | Smooth, no heat or memory warnings | Device only | | |
-| S7 | Tap targets on the cards, the toasts and the Promise sheet | Easy to hit with a thumb | Device only | | |
+| S1 | Launch; hold the time card for 3 seconds | No developer panel | Device only | Pass | The owner, reported 2026-12-29 |
+| S2 | Import the playtest file | A Township near day 228; the clock reads the phone's time within a minute | Device only | Pass | The owner, reported 2026-12-29 |
+| S3 | Settings → **Export town**, then Import it back | The same town | Device only | Pass | The owner, reported 2026-12-29 |
+| S4 | Settings → **Play log** | On; "n entries" counts up as you play | Device only | Pass | The owner, reported 2026-12-29 |
+| S5 | Close the app and come back | The same town; the away card only after 8 hours or more | Device only | Pass | The owner, reported 2026-12-29 |
+| S6 | Pan and zoom the whole town | Smooth, no heat or memory warnings | Device only | Pass | The owner, reported 2026-12-29 |
+| S7 | Tap targets on the cards, the toasts and the Promise sheet | Easy to hit with a thumb | Device only | Pass | The owner, reported 2026-12-29 |
 
 ## The playtest
 

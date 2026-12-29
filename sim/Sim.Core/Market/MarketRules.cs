@@ -20,6 +20,13 @@ namespace Sim.Core.Market
             return g.Kind == GoodKind.Produce && !g.PriceControlled ? p * sim.State.Market.DailyFactor[good] : p;
         }
 
+        /// <summary>The usual price in a season (0 to 3): no event, no day's market. For a plan made for years.</summary>
+        public static Fixed UsualPrice(Simulation sim, int good, int season)
+        {
+            GoodDef g = sim.Config.Game.Market.Goods[good];
+            return g.BasePrice * (g.PriceControlled ? Fixed.One : sim.State.Market.PriceIndex) * sim.Config.Game.Market.Region.SeasonalFactor(good, season);
+        }
+
         /// <summary>A price with a recession's fall taken back out: what your businesses pay, and what a stall of yours asks (only what you sell falls, ADR 0278).</summary>
         public static Fixed Uncut(Simulation sim, Fixed price, int good)
         {

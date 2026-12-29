@@ -297,6 +297,10 @@ namespace Sim.View.Views
         /// <summary>A shop's pitch in the square (0-based, spec 017 §3.4), or −1 on its acre.</summary>
         public int Pitch { get; internal set; } = -1;
 
+        /// <summary>The second acre of a business on two (spec 050 G8), or −1; <see cref="AlongY"/>: they lie one behind the other down the map's rows.</summary>
+        public int SecondTile { get; internal set; } = -1;
+        public bool AlongY { get; internal set; }
+
         /// <summary>In a shop-house (spec 037 §3.5): the house's picture shows it, so it has none of its own.</summary>
         public bool InShopHouse { get; internal set; }
 
@@ -304,7 +308,7 @@ namespace Sim.View.Views
         /// Its picture (spec 032 §3.11): on your acre its front view, half built while it is being built; on the square that pitch's own,
         /// one set-up picture for any shop while it is being built. Nothing unfinished looks finished.
         /// </summary>
-        public string Picture { get { return Pitch >= 0 ? (Building ? "pitch_building_" : TypeId + "_pitch_") + (Pitch + 1) : TypeId + (TypeId == "truck_company" || TypeId == "bus_company" ? "" : MillSheets.PictureSuffix(Size)) + (Building ? "_building_s" : "_s"); } }
+        public string Picture { get { return Pitch >= 0 ? (Building ? "pitch_building_" : TypeId + "_pitch_") + (Pitch + 1) : TypeId + (TypeId == "truck_company" || TypeId == "bus_company" ? "" : MillSheets.PictureSuffix(Size)) + (Building ? "_building" : "") + (AlongY ? "_e" : "_s"); } }
 
         /// <summary>A crewed business's size (the mill's small, medium or large; 0 for the rest): the picture follows it.</summary>
         public int Size { get; internal set; }
@@ -509,6 +513,9 @@ namespace Sim.View.Views
 
         /// <summary>The college's and the hospital's two acres each, west to east (from the Town), and their stage as the park's (spec 049 §3.2, §3.3).</summary>
         public IReadOnlyList<int> CollegeTiles { get; internal set; }
+
+        /// <summary>The town's plot for a mall while none stands on it (spec 051 §3.1), or null.</summary>
+        public IReadOnlyList<int> MallPlot { get; internal set; }
         public int CollegeStage { get; internal set; }
         public IReadOnlyList<int> HospitalTiles { get; internal set; }
         public int HospitalStage { get; internal set; }
@@ -1103,8 +1110,9 @@ namespace Sim.View.Views
                 if (b.Status == Sim.Core.Business.BusinessStatus.Closed) continue;
                 var t = Sim.Core.Business.BusinessRules.TypeOf(sim, b);
                 bool working = b.Status == Sim.Core.Business.BusinessStatus.Open && Sim.Core.Business.BusinessRules.OpenAt(sim, b, hour);
-                map.Businesses.Add(new BusinessVm { Id = b.Id, TileId = b.TileId, TypeId = t.Id, Building = b.Status == Sim.Core.Business.BusinessStatus.Building, Working = working, Pitch = b.Pitch, InShopHouse = b.House > 0, Size = t.Crew != null ? b.Crewed?.Size ?? 0 : 0,
+                map.Businesses.Add(new BusinessVm { Id = b.Id, TileId = b.TileId, SecondTile = b.SecondTile, AlongY = b.SecondTile >= 0 && sim.Config.Game.Map.Y(b.SecondTile) != sim.Config.Game.Map.Y(b.TileId), TypeId = t.Id, Building = b.Status == Sim.Core.Business.BusinessStatus.Building, Working = working, Pitch = b.Pitch, InShopHouse = b.House > 0, Size = t.Crew != null ? b.Crewed?.Size ?? 0 : 0,
                     Smoke = working ? Smoke(sim, b, t) : null });
+                if (b.SecondTile >= 0) map.Tiles[b.SecondTile].Business = true;
                 if (b.Pitch < 0 && b.House == 0) map.Tiles[b.TileId].Business = true; // a pitch is the village's square, not your acre; a shop-house is the house's
                 // A storm, the heat's midday or a frost morning keeps them inside (spec 034 §3.4); an open shop keeps its people out at night.
                 bool inside = MapIndoors.WorkersIn(ctx.Ui.Indoors, map.Weather, hour);
@@ -1384,6 +1392,7 @@ namespace Sim.View.Views
                     map.SolarTiles = Sim.Core.Town.SolarRules.Def(sim).Tiles;
                     map.SolarStage = (int)Sim.Core.Town.SolarRules.State(sim).Status;
                 }
+                if (sim.State.Businesses != null && Sim.Core.Business.MallRules.Plot(sim) is IReadOnlyList<int> plot && plot.Count > 0 && sim.State.Businesses.On(plot[0]) == null) map.MallPlot = plot;
                 if (Sim.Core.Town.CollegeRules.On(sim))
                 {
                     map.CollegeTiles = Sim.Core.Town.CollegeRules.Def(sim).Tiles;

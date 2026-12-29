@@ -332,16 +332,39 @@ namespace Sim.View.Views
             for (int i = 0; i < PolicyState.Count; i++) if (PolicyRules.LineActive(sim, i)) policies += PolicyRules.Cost(sim, (PolicyId)i);
             if (PolicyRules.LineActive(sim, (int)PolicyId.MinWage)) policies += PolicyRules.ClerkRaise(sim); // the clerk's raise goes with it
             string text;
-            if (f.Short > 0)
+            // What the chair can still raise or repeal in a season, against what the town loses: when that is not enough, only more people, fewer wages or a gift helps.
+            long lost = TreasurySheet.Goes(sim, f) - TreasurySheet.Comes(income), most = TreasuryRules.ExpectedIncome(sim, TaxRules.Bound(sim, TaxKind.House), TaxRules.Bound(sim, TaxKind.Business)) - income.Total;
+            int residents = TreasuryRules.Residents(sim);
+            bool grow = lost > System.Math.Max(0, most) + policies && residents > 0;
+            string each = residents > 0 ? ctx.Fmt.Coins(TreasuryRules.GrantsNow(sim, out _, out _, out _) / residents) : null;
+            string worker = StaffToSpare(ctx);
+            if (grow && f.Short > 0)
+                text = s.Get("planner.shortGrow", "cash", ctx.Fmt.Coins(f.Cash), "income", ctx.Fmt.Coins(f.Income), "due", ctx.Fmt.Coins(TreasurySheet.Goes(sim, f)), "short", ctx.Fmt.Coins(f.Short), "each", each) + worker;
+            else if (grow) text = s.Get(most > 0 ? "planner.grow" : "planner.growTaxed", "most", ctx.Fmt.Coins(most), "lost", ctx.Fmt.Coins(lost), "each", each) + worker;
+            else if (f.Short > 0)
                 text = s.Get("planner.short", "cash", ctx.Fmt.Coins(f.Cash), "income", ctx.Fmt.Coins(f.Income), "due", ctx.Fmt.Coins(TreasurySheet.Goes(sim, f)), "short", ctx.Fmt.Coins(f.Short), "fix", s.Get(low ? policies > 0 ? "planner.fixBoth" : "planner.fixTax" : policies > 0 ? "planner.fixPolicy" : "planner.fixRaise"));
             else
             {
-                long loss = f.Due - income.Total, gain = low ? TreasuryRules.ExpectedIncome(sim, house < taxes.HouseRate ? taxes.HouseRate : house, business < taxes.BusinessRate ? taxes.BusinessRate : business) - income.Total : 0;
+                long loss = lost, gain = low ? TreasuryRules.ExpectedIncome(sim, house < taxes.HouseRate ? taxes.HouseRate : house, business < taxes.BusinessRate ? taxes.BusinessRate : business) - income.Total : 0;
                 if (gain > 0) text = s.Get(gain >= loss ? "planner.taxStops" : "planner.taxHelps", "house", ctx.Fmt.Percent(taxes.HouseRate), "business", ctx.Fmt.Percent(taxes.BusinessRate), "gain", ctx.Fmt.Coins(gain));
                 else if (policies > 0) text = s.Get(policies >= loss ? "planner.policyStops" : "planner.policyHelps", "cost", ctx.Fmt.Coins(policies));
-                else text = s.Get("planner.raise");
+                else text = s.Get(most >= lost ? "planner.raise" : "planner.policyHelps", "most", ctx.Fmt.Coins(most), "lost", ctx.Fmt.Coins(lost), "cost", ctx.Fmt.Coins(policies));
             }
             return new AdvisorVm { Portrait = d.Portraits[who], Who = s.Get("advisor.who", "name", s.Get("advisor." + AdvisorDefs.PlannerId + ".name"), "role", s.Get("advisor." + AdvisorDefs.PlannerId + ".role")), Text = s.Get("advisor.quote", "line", text) };
+        }
+
+        /// <summary>" Letting the caretaker go saves 28,923 a season.": the caretaker first, whose absence costs least, else the watchman; empty with neither.</summary>
+        private static string StaffToSpare(ViewContext ctx)
+        {
+            Simulation sim = ctx.Sim;
+            foreach (int civic in new[] { CivicDef.Hall, CivicDef.Watchman })
+            {
+                if (!CivicRules.On(sim) || CivicRules.Post(sim, civic).Status != PostStatus.InPost) continue;
+                foreach (LineDef line in TreasuryRules.Def(sim).Lines)
+                    if (line.Civic == civic && line.Requires == LineRequires.CivicStaffed && TreasuryRules.LineActive(sim, line))
+                        return " " + ctx.Strings.Get(civic == CivicDef.Hall ? "planner.spareCaretaker" : "planner.spareWatchman", "wage", ctx.Fmt.Coins(TreasuryRules.LineAmount(sim, line)));
+            }
+            return "";
         }
 
         /// <summary>"Safety, Utilities and Policies".</summary>

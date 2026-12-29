@@ -189,6 +189,14 @@ namespace Sim.View.Views
             return a.ToArray();
         }
 
+        /// <summary>An unanswered card the mill's head dealt with: a choice that costs coins, and none of yours (spec 050 G7).</summary>
+        public static bool ByHead(ViewContext ctx, Sim.Core.Events.EventDefaulted e)
+        {
+            if (e.Cash != 0) return false;
+            foreach (EffectDef x in Defs(ctx).Events[e.Def].Choices[e.Choice].Effects) if (x.Kind == EffectKind.Cash) return true;
+            return false;
+        }
+
         /// <summary>A choice's name by event and choice index (the away card and the history).</summary>
         public static string ChoiceName(ViewContext ctx, int def, int choice) { return ctx.Strings.Get("event." + IdOf(ctx, def) + ".choice." + Defs(ctx).Events[def].Choices[choice].Id); }
 
@@ -268,6 +276,7 @@ namespace Sim.View.Views
             var vm = new SheetVm { Icon = Icon(ctx, p.Def), Title = Title(ctx, p.Def), Subtitle = Tag(ctx, p.Def), Amber = ev.Disaster || ev.Id == EventsDef.FireRepair };
             vm.Lines.Add(new LineVm(s.Get("event." + name + ".about", About(ctx, p, -1)), null, "event", p.Id));
             if (name == "land_auction") vm.Lines.Add(new LineVm(s.Get("event.land_auction.where"), null) { Action = ActionVm.Open("showAuction", s.Get("action.show"), new SheetRequest("ShowTile", sim.Config.Game.Map.Parcels[(int)p.Target].Tiles[0])) });
+            Sim.Core.Business.Business head = EventRules.HeadAnswers(sim, p); // a textile mill's head deals with it if you don't (spec 050 G7, Preview 85)
             for (int c = 0; c < ev.Choices.Count; c++)
             {
                 int choice = c;
@@ -279,15 +288,22 @@ namespace Sim.View.Views
                 if (cost > 0) hint = s.Get("event.hintCost", "cost", ctx.Fmt.Coins(cost), "hint", hint);
                 long back = ev.Id == EventsDef.FireRepair ? InsuranceRules.RepairPays(sim, p, choice) : 0; // an insured fire says what the policy pays back (spec 027 §3.6)
                 if (back > 0) hint += " · " + s.Get("insurance.repairBack", "back", ctx.Fmt.Coins(back));
-                var line = new LineVm(label, null, null, 0) { Note = hint, Tag = def ? s.Get("event.ifYouWait") : null };
+                Tone tone = Tone.Plain;
+                if (head != null && ev.Choices[choice].Id == "wait")
+                {
+                    hint = s.Get("event.breakdown.hint.waitMill", "hint", hint, "coins", ctx.Fmt.Coins(PlantSheets.DayStill(ctx, Sim.Core.Business.BusinessRules.TypeOf(sim, head), head.Crewed.Size, head.Id)));
+                    tone = Tone.Warn;
+                }
+                var line = new LineVm(label, null, null, 0) { Note = hint, NoteTone = tone, Tag = def ? s.Get(head != null ? "event.headTag" : "event.ifYouWait") : null };
                 string button = cost > 0 ? s.Get("event.pay", "what", s.Get("event." + name + ".button." + ev.Choices[choice].Id), "cost", ctx.Fmt.Coins(cost)) : s.Get("event." + name + ".button." + ev.Choices[choice].Id);
-                line.Action = ActionVm.Checked(ctx, "event:" + p.Id + ":" + choice, button, null, def ? ActionKind.Secondary : ActionKind.Primary, at => new AnswerEvent(at, p.Id, choice));
+                line.Action = ActionVm.Checked(ctx, "event:" + p.Id + ":" + choice, button, null, def != (head != null) ? ActionKind.Secondary : ActionKind.Primary, at => new AnswerEvent(at, p.Id, choice));
                 vm.Lines.Add(line);
             }
-            if (EventRules.DefaultOf(sim, p) != ev.Default) vm.Lines.Add(new LineVm(s.Get("why.event.millStrike"), null) { Dim = true }); // why a paid choice is the one taken if you wait
+            if (head == null && EventRules.DefaultOf(sim, p) != ev.Default) vm.Lines.Add(new LineVm(s.Get("why.event.millStrike"), null) { Dim = true }); // why a paid choice is the one taken if you wait
             string prep = Prep(ctx, p);
             if (prep != null) vm.Lines.Add(new LineVm(prep, null) { Dim = true });
             long left = System.Math.Max(0, p.ExpiresAt - sim.State.Clock.SimTime);
+            if (head != null) { vm.Lines.Add(new LineVm(s.Get("event.head." + name, "time", ctx.Fmt.Duration(left)), null) { Dim = true }); return vm; }
             vm.Lines.Add(new LineVm(ev.Disaster ? s.Get("event.timerStrike", "time", ctx.Fmt.Duration(left)) : s.Get("event.timer", "choice", ChoiceLabel(ctx, p, EventRules.DefaultOf(sim, p)), "time", ctx.Fmt.Duration(left)), null) { Dim = true });
             return vm;
         }

@@ -89,7 +89,7 @@ namespace Sim.Core.People
                 // Nothing he can sow: out of season, or no crop whose seed he can pay for (orders never borrow, ADR 0009).
                 bool anyInSeason = false;
                 int season = (int)Calendar.SeasonAt(t, sim.Clock);
-                foreach (CropDef d in defs.Farm.Crops) anyInSeason |= d.SowSeasons[season];
+                foreach (CropDef d in defs.Farm.Crops) anyInSeason |= d.SowSeasons[season] && FarmRules.Opened(sim, d);
                 Wait(sim, o, anyInSeason ? OrderWait.InsufficientFunds : OrderWait.OutOfSeason);
                 return false;
             }
@@ -132,7 +132,7 @@ namespace Sim.Core.People
                 CropDef own = farm.Crops[o.Crop];
                 bool seed = o.Seed != SeedSource.Saved
                     || (!own.Fodder && sim.State.Market.InStore(own.OutputGood) >= FarmRules.CycleGrams(sim.Clock, own, own.SeedPerAcrePerSeason) && sim.State.Farm.SavedSeedAgeOf(o.Crop) != null);
-                if (seed && own.SowSeasons[(int)Calendar.SeasonAt(sim.State.Clock.SimTime, sim.Clock)] && OrchardRules.MaySow(sim, (int)o.Target, o.Crop) == RejectReason.None
+                if (seed && FarmRules.Opened(sim, own) && own.SowSeasons[(int)Calendar.SeasonAt(sim.State.Clock.SimTime, sim.Clock)] && OrchardRules.MaySow(sim, (int)o.Target, o.Crop) == RejectReason.None
                     && sim.State.Ledger.CanAfford(FarmRules.SowingCost(sim, own, o.Seed, fert))) return o.Crop;
                 if (own.Fodder)
                 {

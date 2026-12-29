@@ -329,6 +329,54 @@ namespace Sim.Core.Events
         protected override string Describe() { return "CrewChanged(id=" + BusinessId + ", posts=" + Posts + ", town=" + FromTown + ")"; }
     }
 
+    /// <summary>A shop you let to has opened in the mall (spec 051 §3.2).</summary>
+    public sealed class TenantMovedIn : SimEvent
+    {
+        public long BusinessId { get; }
+        public long TenantId { get; }
+        public string Name { get; }
+
+        public TenantMovedIn(long simTime, long businessId, long tenantId, string name) : base(simTime) { BusinessId = businessId; TenantId = tenantId; Name = name; }
+
+        protected override string Describe() { return "TenantMovedIn(" + BusinessId + "," + TenantId + ")"; }
+    }
+
+    /// <summary>A shop has left the mall at its lease's end: you let it go, or its rent was more than it could carry (spec 051 §3.2, §3.3).</summary>
+    public sealed class TenantLeft : SimEvent
+    {
+        public long BusinessId { get; }
+        public long TenantId { get; }
+        public string Name { get; }
+        public bool CouldNotPay { get; }
+
+        public TenantLeft(long simTime, long businessId, long tenantId, string name, bool couldNotPay) : base(simTime) { BusinessId = businessId; TenantId = tenantId; Name = name; CouldNotPay = couldNotPay; }
+
+        protected override string Describe() { return "TenantLeft(" + BusinessId + "," + TenantId + "," + CouldNotPay + ")"; }
+    }
+
+    /// <summary>A mall tenant's lease ends with the season that has just begun: renew it or let them go (spec 051 §3.2).</summary>
+    public sealed class LeaseEnding : SimEvent
+    {
+        public long BusinessId { get; }
+        public long TenantId { get; }
+        public string Name { get; }
+
+        public LeaseEnding(long simTime, long businessId, long tenantId, string name) : base(simTime) { BusinessId = businessId; TenantId = tenantId; Name = name; }
+
+        protected override string Describe() { return "LeaseEnding(" + BusinessId + "," + TenantId + ")"; }
+    }
+
+    /// <summary>A textile mill has its own cleaning plant (spec 050 §3.6); the river's load falls from the next close.</summary>
+    public sealed class CleaningPlantBuilt : SimEvent
+    {
+        public long BusinessId { get; }
+        public long Cost { get; }
+
+        public CleaningPlantBuilt(long simTime, long businessId, long cost) : base(simTime) { BusinessId = businessId; Cost = cost; }
+
+        protected override string Describe() { return "CleaningPlantBuilt(" + BusinessId + "," + Cost + ")"; }
+    }
+
     /// <summary>The food plant stopped for want of the grid (spec 042 §3.2): the first idle hour after a working one. The crew is paid all the same.</summary>
     public sealed class PlantIdle : SimEvent
     {

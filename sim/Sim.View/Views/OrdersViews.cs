@@ -128,7 +128,7 @@ namespace Sim.View.Views
             foreach (CropDef crop in defs.Farm.Crops)
             {
                 int g = crop.OutputGood;
-                if (crop.Fodder || !crop.SowSeasons[season] || !seen.Add(g)) continue;
+                if (crop.Fodder || !crop.SowSeasons[season] || !Sim.Core.Farm.FarmRules.Opened(sim, crop) || !seen.Add(g)) continue;
                 long room = MarketRules.TraderCapacityLeft(sim, g);
                 GoodDef good = defs.Market.Goods[g];
                 lines.Add(new LineVm(ctx.Strings.Get(good.NameKey), room > 0 ? ctx.Strings.Get("store.truckRoomOf", "qty", ctx.Fmt.Kg(Store.WeightGrams(good, room))) : ctx.Strings.Get("store.truckRoomFull"), "truckRoom", g)

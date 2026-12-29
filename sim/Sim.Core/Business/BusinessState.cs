@@ -220,6 +220,9 @@ namespace Sim.Core.Business
         /// <summary>Index into <see cref="Definitions.BusinessDefs.Types"/>.</summary>
         public int Type { get; internal set; }
         public int TileId { get; internal set; }
+
+        /// <summary>The second acre of a business that covers two (spec 050 G8; save schema 45, hashed once used), or −1.</summary>
+        public int SecondTile { get; internal set; } = -1;
         public BusinessStatus Status { get; internal set; }
         public long FoundedAt { get; internal set; }
         public long ReadyAt { get; internal set; }
@@ -426,6 +429,9 @@ namespace Sim.Core.Business
 
         /// <summary>A hotel's nights sold, or null.</summary>
         public HotelState Hotel { get; internal set; }
+        /// <summary>The mall's tenants (spec 051 §3.2, schema 45), or null.</summary>
+        public MallState Mall { get; internal set; }
+
         /// <summary>The clinic's fee level from tomorrow, plus one; 0 when none is waiting (spec 043 §3.2, schema 38).</summary>
         public int NextFee { get; internal set; }
 
@@ -489,6 +495,7 @@ namespace Sim.Core.Business
             c.Hardware = Hardware?.Clone();
             c.Dairy = Dairy?.Clone();
             c.Hotel = Hotel?.Clone();
+            c.Mall = Mall?.Clone();
             c.Firm = Firm?.Clone();
             c.Haul = Haul?.Clone();
             c.Trucks = Trucks?.Clone();
@@ -638,6 +645,12 @@ namespace Sim.Core.Business
                 Round?.WriteTo(h);
             }
             if (h.Hashing ? House != 0 : !(h is SaveWriter hs && hs.Schema < Saves.SaveCodec.FarmlandSchema)) h.WriteLong(House); // schema 39; hashed once in a shop-house
+            if (h.Hashing ? SecondTile >= 0 : !(h is SaveWriter ta && ta.Schema < Saves.SaveCodec.CottonSchema)) h.WriteInt(SecondTile); // schema 45; hashed once a business covers two acres
+            if (h.Hashing ? Mall != null : !(h is SaveWriter ml && ml.Schema < Saves.SaveCodec.CottonSchema)) // schema 45; hashed once a mall exists
+            {
+                h.WriteBool(Mall != null);
+                Mall?.WriteTo(h);
+            }
             if (h.Hashing ? HoldingSince != 0 || HoldingReported != 0 : !(h is SaveWriter hg && hg.Schema < Saves.SaveCodec.FarmlandSchema)) // schema 39; hashed while in a group
             {
                 h.WriteLong(HoldingSince); h.WriteLong(HoldingPurchases); h.WriteLong(HoldingSaved); h.WriteLong(HoldingGoal); h.WriteLong(HoldingResult); h.WriteBool(HoldingMet); h.WriteLong(HoldingReported);
@@ -760,6 +773,8 @@ namespace Sim.Core.Business
             if (r.Schema >= HotelState.Schema) b.NextFee = r.ReadInt();
             if (r.Schema >= Saves.SaveCodec.FarmlandSchema && r.ReadBool()) b.Round = StallRound.ReadFrom(r, goods);
             if (r.Schema >= Saves.SaveCodec.FarmlandSchema) b.House = r.ReadLong();
+            if (r.Schema >= Saves.SaveCodec.CottonSchema) b.SecondTile = r.ReadInt();
+            if (r.Schema >= Saves.SaveCodec.CottonSchema && r.ReadBool()) b.Mall = MallState.ReadFrom(r);
             if (r.Schema >= Saves.SaveCodec.FarmlandSchema)
             {
                 b.HoldingSince = r.ReadLong(); b.HoldingPurchases = r.ReadLong(); b.HoldingSaved = r.ReadLong(); b.HoldingGoal = r.ReadLong(); b.HoldingResult = r.ReadLong(); b.HoldingMet = r.ReadBool(); b.HoldingReported = r.ReadLong();
@@ -807,7 +822,7 @@ namespace Sim.Core.Business
         public Business Find(long id) { return Businesses.Find(b => b.Id == id); }
 
         /// <summary>The business standing on a tile (building or open), or null. A shop on a pitch in the square isn't on its acre.</summary>
-        public Business On(int tileId) { return Businesses.Find(b => b.TileId == tileId && b.Pitch < 0 && b.House == 0 && b.Status != BusinessStatus.Closed); } // a shop-house's shop belongs to the house
+        public Business On(int tileId) { return Businesses.Find(b => (b.TileId == tileId || b.SecondTile == tileId && tileId >= 0) && b.Pitch < 0 && b.House == 0 && b.Status != BusinessStatus.Closed); } // a shop-house's shop belongs to the house
 
         /// <summary>Your shop on the square's pitch (building or open), or null.</summary>
         public Business OnPitch(int pitch) { return Businesses.Find(b => b.Pitch == pitch && b.Status != BusinessStatus.Closed); }

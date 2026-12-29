@@ -190,7 +190,7 @@ namespace Sim.View.Content
             Camera = camera ?? new CameraDef();
             Loader = loader ?? new LoaderDef();
             ConfirmHoldMillis = confirmHoldMillis;
-            CalendarRungMinutes = new List<int>(calendarRungMinutes ?? new[] { 60, 180, 300, 540 }).AsReadOnly();
+            CalendarRungMinutes = new List<int>(calendarRungMinutes ?? new[] { 60, 180, 300, 540, 900 }).AsReadOnly();
             ComeBackQuickMinMinutes = comeBackQuickMinMinutes;
             ComeBackQuickMaxMinutes = comeBackQuickMaxMinutes;
             HintKeepsSpoilagePerDay = hintKeepsSpoilagePerDay ?? Fixed.Parse("0.03");

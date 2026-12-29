@@ -331,6 +331,7 @@ namespace Sim.View.Views
             RepairViews.Alerts(ctx, list); // spec 046 §7
             PetitionNotes.Alerts(ctx, list); // spec 026 §3.2, ADR 0336
             PlantSheets.Alerts(ctx, list); // spec 042 §3.2: a plant idle for want of the grid
+            MallSheets.Alerts(ctx, list); // spec 051 §5: dark, a lease ending, units standing empty
             FestivalSheet.Alerts(ctx, list); // spec 026 §3.1
             ElectionSheet.Alerts(ctx, list); // spec 041 §3.3: poll day tomorrow; the count is in
             EventSheet.Alerts(ctx, list); // spec 027: a card waits for an answer; a disaster's countdown
@@ -579,6 +580,8 @@ namespace Sim.View.Views
                     news.Add(new LineVm(s.Get("away.town"), s.Get("away.festival", "name", FestivalSheet.Name(ctx, fh.Kind), "venue", PeopleWords.Mid(FestivalSheet.VenueName(ctx, fh.Venue))), "away", (long)AwayRow.Town) { Icon = "place_council_hall", Note = s.Get("away.festivalNote") });
             foreach (SimEvent e in events) // spec 046 §3.4: a building that wore, never under "and N more"
                 if (e is RepairMissed rm) news.Add(new LineVm(s.Get("away.town"), RepairViews.Toast(ctx, rm), "away", (long)AwayRow.Town) { Icon = "place_council_hall" });
+            LineVm mall = MallSheets.Gone(ctx, events); // a shop that left waits for you to let its unit (spec 051 §3.2): never under it either
+            if (mall != null) news.Add(mall);
             if (!ElectionRules.InOpposition(sim)) // a rival chair answers petitions
                 foreach (SimEvent e in events)
                     if (e is PetitionEnded pe) news.Add(new LineVm(s.Get("away.town"), PetitionNotes.Ended(ctx, pe.Topic, pe.Status), "away", (long)AwayRow.Town) { Icon = "place_council_hall" });
@@ -737,12 +740,13 @@ namespace Sim.View.Views
                     case HouseUpgraded hu when hu.Owner != 0:
                         rows.Add(Row(s.Get("away.town"), s.Get("away.buildersFloors"), "family_house")); break;
                     case HouseUpgraded hu when hu.Owner == 0: rows.Add(Row(s.Get("away.town"), s.Get("away.houseUpgraded", "home", TownWords.Home(ctx, hu.BuildingId)), "family_house")); break; // US-152
+                    case TenantMovedIn _: case LeaseEnding _: rows.Add(Row(s.Get("business.mall"), MallSheets.Away(ctx, e), "mall")); break; // spec 051 §5
                     case RiverTurned rt: rows.Add(Row(s.Get("away.town"), s.Get("away.river." + rt.State), "place_council_hall")); break; // spec 042 §3.6
                     case BuildingEnlarged be: rows.Add(Row(s.Get("away.town"), EnlargeSheet.Done(ctx, be), EnlargeSheet.Picture(sim, be.Building))); break; // spec 047 §3.5
                     case UtilityBuilt ub: rows.Add(Row(s.Get("away.town"), s.Get("away.utilityBuilt", "name", PeopleWords.Mid(UtilitySheet.Name(ctx, ub.Utility))), ub.Utility == Sim.Core.Definitions.UtilityDef.Recycling ? "utility_recycling" : "place_" + UtilitySheet.Ids[ub.Utility] + "_plot")); break; // spec 025 §3.1
                     case GridConnected _: rows.Add(Row(s.Get("away.town"), s.Get("away.gridConnected"), "place_grid_plot")); break;
                     case EventDefaulted ed:
-                        rows.Add(new LineVm(EventSheet.Title(ctx, ed.Def), null, "away", (long)AwayRow.Town) { Icon = EventSheet.Icon(ctx, ed.Def), Note = s.Get("away.eventDefault", "choice", EventSheet.ChoiceName(ctx, ed.Def, ed.Choice), "effect", EventSheet.Outcome(ctx, ed.Def, ed.Choice)) });
+                        rows.Add(new LineVm(EventSheet.Title(ctx, ed.Def), null, "away", (long)AwayRow.Town) { Icon = EventSheet.Icon(ctx, ed.Def), Note = EventSheet.ByHead(ctx, ed) ? s.Get("away.eventHead", "choice", EventSheet.ChoiceName(ctx, ed.Def, ed.Choice)) : s.Get("away.eventDefault", "choice", EventSheet.ChoiceName(ctx, ed.Def, ed.Choice), "effect", EventSheet.Outcome(ctx, ed.Def, ed.Choice)) });
                         eventLines = true;
                         break;
                     case ClaimPaid cp: rows.Add(Row(s.Get("insurance.title"), s.Get("away.claimPaid", "what", InsuranceSheet.ClaimLabel(ctx, new Sim.Core.Town.Claim(cp.Policy, cp.Cause, cp.Target, cp.Amount, cp.SimTime)), "amount", ctx.Fmt.Coins(cp.Amount)), "shield")); break; // spec 027 §3.5
@@ -878,7 +882,7 @@ namespace Sim.View.Views
             { "CourseFinished", Use.Away }, { "LongDaysStopped", Use.Away },
             { "HrEventRaised", Use.Alert }, { "HrEventAnswered", Use.StateOnly }, { "HrEventDefaulted", Use.Away }, { "HrOutcome", Use.StateOnly }, { "SupervisorHired", Use.Motion }, { "SupervisorLeft", Use.Away }, { "AccidentHappened", Use.StateOnly }, { "ConflictRaised", Use.StateOnly }, { "AssociationFormed", Use.StateOnly }, { "ReputationChanged", Use.StateOnly },
             { "ContractRenewed", Use.Away }, { "ContractLapsed", Use.Away }, { "HandLeft", Use.Away }, { "CitizenRetired", Use.Away }, { "CitizenBorn", Use.Away }, { "CitizenMarried", Use.Away }, { "CitizenDied", Use.Away }, { "FamilyRequest", Use.Alert }, { "LeasesOffered", Use.Alert }, { "LeaseRenewed", Use.Away }, { "FamilyMovedIn", Use.Away },
-            { "BusinessFounded", Use.Motion }, { "BusinessOpened", Use.Away }, { "WagesMissed", Use.Alert }, { "BusinessClosed", Use.Motion }, { "BusinessWorked", Use.StateOnly }, { "CrewChanged", Use.StateOnly }, { "MillSettled", Use.StateOnly }, { "PlantIdle", Use.Alert }, { "ShopSales", Use.StateOnly }, { "FamilyHouseStarted", Use.Motion }, { "FamilyHouseBuilt", Use.Away }, { "HouseSold", Use.Away }, { "RentPaid", Use.Away }, { "RentMissed", Use.Away }, { "HouseholdLeft", Use.Away }, { "HandDismissed", Use.StateOnly },
+            { "BusinessFounded", Use.Motion }, { "BusinessOpened", Use.Away }, { "WagesMissed", Use.Alert }, { "BusinessClosed", Use.Motion }, { "BusinessWorked", Use.StateOnly }, { "CrewChanged", Use.StateOnly }, { "MillSettled", Use.StateOnly }, { "PlantIdle", Use.Alert }, { "TenantMovedIn", Use.Away }, { "TenantLeft", Use.Away }, { "LeaseEnding", Use.Away }, { "CleaningPlantBuilt", Use.StateOnly }, { "ShopSales", Use.StateOnly }, { "FamilyHouseStarted", Use.Motion }, { "FamilyHouseBuilt", Use.Away }, { "HouseSold", Use.Away }, { "RentPaid", Use.Away }, { "RentMissed", Use.Away }, { "HouseholdLeft", Use.Away }, { "HandDismissed", Use.StateOnly },
             { "HandSkillGrew", Use.StateOnly }, { "StandingOrderSet", Use.StateOnly }, { "StandingOrderCleared", Use.StateOnly }, { "OrderExecuted", Use.Away },
             { "OrderWaiting", Use.Away }, { "OrderCompleted", Use.StateOnly },
             // Spec 009.

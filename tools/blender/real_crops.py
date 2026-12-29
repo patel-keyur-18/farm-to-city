@@ -22,10 +22,12 @@ S = None   # samples.py
 HERE = os.path.dirname(os.path.abspath(__file__))
 MARGIN_UNITS = 8.0 * math.sqrt(2.0) / 132.0   # render.MARGIN_PX in world units (the same at any scale)
 
-CROP_NAMES = ("amaranth", "berseem", "lentils", "maize", "methi", "mustard", "okra", "peas", "potato", "radish", "rice", "sorghum")
+CROP_NAMES = ("amaranth", "berseem", "cotton", "lentils", "maize", "methi", "mustard", "okra", "peas", "potato", "radish", "rice", "sorghum")
 FODDER = ("berseem", "sorghum")
+# A crop newer than today's frame table (US-352) stands in another's frame.
+FRAMES = {"crop_cotton_" + st: "crop_okra_" + st for st in ("g1", "g2", "g3", "ready")}
 # The leaf scatter that closes the canopy: how high it reaches when grown, and the leaf's length. Rice has none (the water shows between the hills).
-FILL = {"amaranth": (0.040, 0.028), "berseem": (0.040, 0.018), "lentils": (0.045, 0.018), "maize": (0.050, 0.045), "methi": (0.040, 0.018),
+FILL = {"amaranth": (0.040, 0.028), "berseem": (0.040, 0.018), "cotton": (0.042, 0.030), "lentils": (0.045, 0.018), "maize": (0.050, 0.045), "methi": (0.040, 0.018),
         "mustard": (0.050, 0.030), "okra": (0.050, 0.036), "peas": (0.048, 0.018), "potato": (0.055, 0.028), "sorghum": (0.050, 0.045),
         "sugarcane": (0.080, 0.055), "radish": (0.030, 0.030), "wheat": (0.045, 0.034)}
 
@@ -35,9 +37,10 @@ PATTERNS = [
     ("husk", ("wheat", 90, 0.12)), ("tassel", ("wheat", 90, 0.12)),
     ("potatoridge", ("soil", 160, 0.30)), ("paddybund", ("earth", 90, 0.30)), ("bedsoil", ("soil", 160, 0.30)), ("clod", ("soil", 160, 0.30)), ("basin", ("earth", 110, 0.28)),
     ("plank", ("wood", 28, 0.09)), ("tuber", ("earth", 130, 0.20)), ("mooli", ("plaster", 120, 0.12)),
+    ("lint", ("plaster", 260, 0.10)), ("burr", ("wood", 60, 0.12)),
     ("flower", ("cloth", 420, 0.06)), ("heart", ("cloth", 420, 0.06)), ("silk", ("hair", 600, 0.30)),
 ]
-LEAFY = ("amaranth", "berseem", "lentil", "maize", "methi", "mustard", "okra", "pea", "potato", "radish", "rice", "sorghum", "cane", "spinach", "dhania", "gradish", "fodder")
+LEAFY = ("amaranth", "berseem", "cotton", "lentil", "maize", "methi", "mustard", "okra", "pea", "potato", "radish", "rice", "sorghum", "cane", "spinach", "dhania", "gradish", "fodder")
 
 
 def real_leaf(b, mat, x, y, z, length, width, direction, tilt, rot=0.0):
@@ -153,6 +156,44 @@ def real_potato(b, rnd, x, y, stage):
             b.sphere(toon("potatoTuber", 0xB98E5A), 0.012, Matrix.Translation((x + math.cos(a) * 0.032, y + math.sin(a) * 0.032, 0.034)), scale=(1.25, 1, 0.85), segs=8, rings=5)
 
 
+def real_cotton(b, rnd, x, y, stage):
+    """Kapas: a bushy plant with broad three-lobed leaves; cream flowers and green bolls, then the leaves turn and thin, and the bolls burst into white lint."""
+    toon = R.toon
+    ready = stage == "ready"
+    leaves = (toon("cottonLeafTurning", 0xA08A48), toon("cottonLeafRust", 0x8A5A36)) if ready else (toon("cottonLeaf", 0x5EA244), toon("cottonDeep", 0x40842F))
+    stem = toon("cottonStemDry", 0x7A4E34) if ready else toon("cottonStem", 0x8A7A44)
+    h, nl, size = {"g1": (0.026, 3, 0.026), "g2": (0.062, 7, 0.036), "g3": (0.098, 11, 0.040), "ready": (0.104, 6, 0.032)}[stage]
+    hh = h * rnd.uniform(0.9, 1.1)
+    s = R.at(x, y, 0.012, tilt=rnd.uniform(0.0, 0.1), tilt_dir=rnd.uniform(0, math.tau))
+    b.cone(stem, 0.0046, 0.0024, hh, s, segs=5)
+    for k in range(nl):
+        t = 0.22 + 0.74 * k / nl
+        out = 0.030 * (1.1 - t) if stage in ("g3", "ready") else 0.010
+        a = k * 2.39996 + rnd.uniform(-0.3, 0.3)
+        p = s @ Vector((math.cos(a) * out, math.sin(a) * out, hh * t))
+        for lobe in (-0.6, 0.0, 0.6):
+            real_leaf(b, leaves[k % 2], p.x, p.y, p.z, size * (1.0 - 0.22 * abs(lobe)), size * 0.46, a + lobe, rnd.uniform(-0.1, 0.35))
+    if stage == "g3":
+        for k in range(3):
+            a = rnd.uniform(0, math.tau)
+            p = s @ Vector((math.cos(a) * 0.024, math.sin(a) * 0.024, hh * rnd.uniform(0.55, 0.98)))
+            if k == 0:
+                b.sphere(toon("cottonFlower", 0xD8B83C), 0.0095, Matrix.Translation(p), scale=(1, 1, 0.8), segs=8, rings=5)
+            else:
+                b.sphere(toon("cottonBollGreen", 0x86B052), 0.0085, Matrix.Translation(p), scale=(1, 1, 1.25), segs=8, rings=5)
+    if ready:
+        lint, burr = (toon("lintWhite", 0xF1EDE2), toon("lintShade", 0xDFD8C8)), toon("burrBrown", 0x6E452A)
+        for k in range(6):
+            a = k * 2.39996 + rnd.uniform(-0.4, 0.4)
+            t = 0.42 + 0.62 * k / 6
+            p = s @ Vector((math.cos(a) * 0.027 * (1.25 - t * 0.6), math.sin(a) * 0.027 * (1.25 - t * 0.6), hh * t))
+            b.cone(burr, 0.0070, 0.0018, 0.0060, Matrix.Translation(p - Vector((0, 0, 0.0085))), segs=5)
+            r = 0.0082 * rnd.uniform(0.85, 1.2)
+            for j in range(4):      # four locks of lint, a little apart
+                d = j * math.tau / 4 + a
+                b.sphere(lint[(j + k) % 2], r, Matrix.Translation((p.x + math.cos(d) * r * 0.72, p.y + math.sin(d) * r * 0.72, p.z + rnd.uniform(-0.001, 0.002))), scale=(1, 1, 0.92), segs=7, rings=5)
+
+
 # Leaves in the sun under AgX come out pale and milky from the raw palette (the ground needed the same, real_ground.GAIN): each channel's reflectance is
 # scaled down so a leaf renders as the palette's own green.
 LEAF_GAIN = (0.52, 0.70, 0.36)
@@ -240,6 +281,8 @@ def model_crop(crop, stage):
         young_hex, ripe_hex = R.MATS.get(crop) or (0x5FA238, 0x7AB048)
         if crop == "potato":
             young_hex, ripe_hex = 0x4E9A36, 0xA9A04A
+        if crop == "cotton":
+            young_hex, ripe_hex = 0x5A9E40, 0x94803F
         young = (toon(crop + "LeafFillA", young_hex), toon(crop + "LeafFillB", shade(young_hex, 0.80)))
         ripe = (toon(crop + "LeafFillRipeA", ripe_hex), toon(crop + "LeafFillRipeB", shade(ripe_hex, 0.80)))
         # A fodder field being cut: only the far half still stands.
@@ -250,7 +293,7 @@ def model_crop(crop, stage):
         # Ripe mooli keeps its furrows open, so the white tops show in their rows.
         for x, y in spots(rnd, stage, open_furrows=crop == "radish" and stage == "ready"):
             st = ("stub" if y < 0.0 else "ready") if stage == "cut" else stage
-            {"rice": real_rice, "potato": real_potato, "radish": real_radish}.get(crop, R.CROPS.get(crop))(b, rnd, x, y, st)
+            {"rice": real_rice, "potato": real_potato, "radish": real_radish, "cotton": real_cotton}.get(crop, R.CROPS.get(crop))(b, rnd, x, y, st)
     finally:
         R.leaf = plain_leaf
     if stage == "cut":

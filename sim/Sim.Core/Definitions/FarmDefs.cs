@@ -29,6 +29,9 @@ namespace Sim.Core.Definitions
         public Fixed SavedSeedLossPerSeason { get; }
         public Fixed SavedSeedFloor { get; }
 
+        /// <summary>The era the crop opens with (spec 050 §3.1: cotton from the Village); null from the first day.</summary>
+        public string Era { get; internal set; }
+
         /// <summary>Straw a kg of harvest gives the straw stack (spec 012 §3.8; wheat 1.5, rice 1.2, else 0).</summary>
         public Fixed StrawPerKg { get; internal set; }
 

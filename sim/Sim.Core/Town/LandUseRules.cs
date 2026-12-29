@@ -206,7 +206,7 @@ namespace Sim.Core.Town
             bool[] built = HomeMap(sim);
             if (sim.State.Businesses != null)
                 foreach (Business.Business b in sim.State.Businesses.Businesses)
-                    if (b.TileId >= 0 && b.Pitch < 0 && b.Status != Business.BusinessStatus.Closed) built[b.TileId] = true;
+                    if (b.TileId >= 0 && b.Pitch < 0 && b.Status != Business.BusinessStatus.Closed) { built[b.TileId] = true; if (b.SecondTile >= 0) built[b.SecondTile] = true; }
             for (int i = 0; i < built.Length; i++)
                 if (land.Tiles[i].Terrain == Terrain.Village) built[i] = true;
 

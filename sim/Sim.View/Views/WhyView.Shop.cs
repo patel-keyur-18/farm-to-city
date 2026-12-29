@@ -53,6 +53,7 @@ namespace Sim.View.Views
                 if (i >= all.Count) return New(ctx, "why.shopShare.gone", null); // a newcomer packed up since the sheet was drawn
                 Rival r = all[i];
                 vm = New(ctx, "why.shopShare.title", ctx.Fmt.Percent(ShopSheet.Share(r.CustomersToday, ShopSheet.Everyone(sim, r.Kind))), "name", ShopWords.Rival(ctx, r));
+                if (r.Mall) { Text(vm, ctx, "why.shopShare.mall", "takes", ShopWords.MallTakes(ctx, r)); return vm; }
                 foreach (ShopGroup g in new[] { ShopGroup.Village, ShopGroup.Town }) Parts(vm, ctx, ShopRules.Attract(sim, r, g), g, r.Kind, r.PriceFactor, r.Stars, ShopRules.RivalQuality(sim, r));
                 Text(vm, ctx, "why.shopShare.rival." + (r.Newcomer ? (r.Pitch >= 0 ? "newcomer" : "newcomerCart") : r.Id));
                 if (!r.Newcomer && ShopRules.Defs(sim).Rivals[r.Def].Reacts) Text(vm, ctx, "why.shopShare.reacts", "pct", ctx.Fmt.Percent(ShopRules.Defs(sim).RivalStep),
@@ -253,7 +254,8 @@ namespace Sim.View.Views
             WhyVm vm = New(ctx, "why.shopExpected.title", ctx.Fmt.Percent(ShopRules.ExpectedShare(sim, t.Kind, ShopGroup.Village, d.SquareTile)));
             Row(vm, ctx, "why.shopExpected.yours", Pull(ctx, ShopRules.Attract(sim, Fixed.One, 1, d.StartStars, 0, Fixed.Zero).Total));
             foreach (Rival r in sim.State.Shops.All())
-                if (r.Kind == t.Kind) Row(vm, ctx, "why.shopExpected.rival", Pull(ctx, ShopRules.Attract(sim, r, ShopGroup.Village).Total), "name", ShopWords.Rival(ctx, r));
+                if (r.Kind == t.Kind && r.Mall) Text(vm, ctx, "why.shopShare.mall", "takes", ShopWords.MallTakes(ctx, r));
+                else if (r.Kind == t.Kind) Row(vm, ctx, "why.shopExpected.rival", Pull(ctx, ShopRules.Attract(sim, r, ShopGroup.Village).Total), "name", ShopWords.Rival(ctx, r));
             Text(vm, ctx, "why.shopExpected.how");
             vm.Footnote = ctx.Strings.Get("why.shopShare.lesson");
             return vm;

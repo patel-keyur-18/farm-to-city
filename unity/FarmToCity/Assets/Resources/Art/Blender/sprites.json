@@ -682,6 +682,38 @@
    "ppu": 1056
   },
   {
+   "w": 1032,
+   "h": 598,
+   "pivotX": 0.50053,
+   "pivotY": 0.47628,
+   "name": "crop_cotton_g1",
+   "ppu": 1056
+  },
+  {
+   "w": 1066,
+   "h": 650,
+   "pivotX": 0.5,
+   "pivotY": 0.46025,
+   "name": "crop_cotton_g2",
+   "ppu": 1056
+  },
+  {
+   "w": 1066,
+   "h": 682,
+   "pivotX": 0.5,
+   "pivotY": 0.44909,
+   "name": "crop_cotton_g3",
+   "ppu": 1056
+  },
+  {
+   "w": 1066,
+   "h": 712,
+   "pivotX": 0.4995,
+   "pivotY": 0.43097,
+   "name": "crop_cotton_ready",
+   "ppu": 1056
+  },
+  {
    "w": 1022,
    "h": 596,
    "pivotX": 0.50264,
@@ -1410,50 +1442,50 @@
    "ppu": 1056
   },
   {
-   "w": 1020,
-   "h": 706,
-   "pivotX": 0.5185,
-   "pivotY": 0.42038,
+   "w": 834,
+   "h": 614,
+   "pivotX": 0.54624,
+   "pivotY": 0.3828,
    "name": "food_plant_1_building_s",
    "ppu": 1056
   },
   {
-   "w": 1020,
-   "h": 820,
-   "pivotX": 0.5185,
-   "pivotY": 0.36235,
+   "w": 834,
+   "h": 726,
+   "pivotX": 0.54624,
+   "pivotY": 0.32356,
    "name": "food_plant_1_s",
    "ppu": 1056
   },
   {
-   "w": 1086,
-   "h": 738,
-   "pivotX": 0.51148,
-   "pivotY": 0.42049,
+   "w": 874,
+   "h": 630,
+   "pivotX": 0.53892,
+   "pivotY": 0.38566,
    "name": "food_plant_2_building_s",
    "ppu": 1056
   },
   {
-   "w": 1086,
-   "h": 848,
-   "pivotX": 0.51148,
-   "pivotY": 0.36683,
+   "w": 874,
+   "h": 742,
+   "pivotX": 0.53892,
+   "pivotY": 0.3269,
    "name": "food_plant_2_s",
    "ppu": 1056
   },
   {
-   "w": 956,
-   "h": 670,
-   "pivotX": 0.52307,
-   "pivotY": 0.42029,
+   "w": 796,
+   "h": 590,
+   "pivotX": 0.55467,
+   "pivotY": 0.38289,
    "name": "food_plant_building_s",
    "ppu": 1056
   },
   {
-   "w": 956,
-   "h": 790,
-   "pivotX": 0.52307,
-   "pivotY": 0.35629,
+   "w": 796,
+   "h": 710,
+   "pivotX": 0.55467,
+   "pivotY": 0.31878,
    "name": "food_plant_s",
    "ppu": 1056
   },
@@ -2382,6 +2414,22 @@
    "h": 256,
    "pivotX": 0.5,
    "pivotY": 0.5,
+   "name": "icon_good_cotton",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "name": "icon_good_cottonseed",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
    "name": "icon_good_curd",
    "look": "material"
   },
@@ -2774,6 +2822,70 @@
    "h": 256,
    "pivotX": 0.5,
    "pivotY": 0.5,
+   "name": "icon_trade_clothes",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "name": "icon_trade_food_court",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "name": "icon_trade_household",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "name": "icon_trade_phones",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "name": "icon_trade_salon",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "name": "icon_trade_shoes",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "name": "icon_trade_supermarket",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "name": "icon_trade_toys",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
    "name": "icon_weather_cloudy",
    "look": "material"
   },
@@ -2879,6 +2991,30 @@
    "pivotX": 0.40267,
    "pivotY": 0.12697,
    "name": "kitchen_smoke",
+   "ppu": 1056
+  },
+  {
+   "w": 1664,
+   "h": 1154,
+   "pivotX": 0.54684,
+   "pivotY": 0.42268,
+   "name": "mall_1_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1654,
+   "h": 1012,
+   "pivotX": 0.5506,
+   "pivotY": 0.48135,
+   "name": "mall_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1664,
+   "h": 1034,
+   "pivotX": 0.54684,
+   "pivotY": 0.47127,
+   "name": "mall_s",
    "ppu": 1056
   },
   {
@@ -4306,6 +4442,14 @@
    "ppu": 1056
   },
   {
+   "w": 914,
+   "h": 552,
+   "pivotX": 0.50002,
+   "pivotY": 0.47029,
+   "name": "place_mall_plot",
+   "ppu": 1056
+  },
+  {
    "w": 940,
    "h": 576,
    "pivotX": 0.50001,
@@ -4919,6 +5063,102 @@
    "pivotX": 0.46212,
    "pivotY": 0.29245,
    "name": "tempo",
+   "ppu": 1056
+  },
+  {
+   "w": 1288,
+   "h": 836,
+   "pivotX": 0.45608,
+   "pivotY": 0.45273,
+   "name": "textile_mill_1_building_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1288,
+   "h": 836,
+   "pivotX": 0.54392,
+   "pivotY": 0.45273,
+   "name": "textile_mill_1_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1270,
+   "h": 1126,
+   "pivotX": 0.44826,
+   "pivotY": 0.33623,
+   "name": "textile_mill_1_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1270,
+   "h": 1126,
+   "pivotX": 0.55174,
+   "pivotY": 0.33623,
+   "name": "textile_mill_1_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1360,
+   "h": 872,
+   "pivotX": 0.49099,
+   "pivotY": 0.43824,
+   "name": "textile_mill_2_building_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1360,
+   "h": 872,
+   "pivotX": 0.50901,
+   "pivotY": 0.43824,
+   "name": "textile_mill_2_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1342,
+   "h": 1256,
+   "pivotX": 0.48407,
+   "pivotY": 0.30483,
+   "name": "textile_mill_2_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1342,
+   "h": 1256,
+   "pivotX": 0.51593,
+   "pivotY": 0.30483,
+   "name": "textile_mill_2_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1202,
+   "h": 800,
+   "pivotX": 0.42377,
+   "pivotY": 0.47807,
+   "name": "textile_mill_building_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1202,
+   "h": 800,
+   "pivotX": 0.57623,
+   "pivotY": 0.47807,
+   "name": "textile_mill_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1184,
+   "h": 1024,
+   "pivotX": 0.41489,
+   "pivotY": 0.37347,
+   "name": "textile_mill_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1184,
+   "h": 1024,
+   "pivotX": 0.58511,
+   "pivotY": 0.37347,
+   "name": "textile_mill_s",
    "ppu": 1056
   },
   {

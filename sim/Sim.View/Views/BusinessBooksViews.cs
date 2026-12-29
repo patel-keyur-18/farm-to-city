@@ -158,10 +158,10 @@ namespace Sim.View.Views
         }
 
         /// <summary>A business that sells what it makes and charges no grinding fees: the bakery, dairy, shops, kiln, tuition centre and the food plant.</summary>
-        internal static bool NoFees(BusinessTypeDef t) { return t.ByRecipe || t.IsShop || t.IsKiln || t.IsTuition || t.IsPlant || t.IsDairyFarm || t.IsClinic || t.IsHotel || t.IsHardware; }
+        internal static bool NoFees(BusinessTypeDef t) { return t.ByRecipe || t.IsShop || t.IsKiln || t.IsTuition || t.IsPlant || t.IsDairyFarm || t.IsClinic || t.IsHotel || t.IsHardware || t.IsMall; }
 
         /// <summary>A service or farm business: its lines and its plan are its own, not the mill's.</summary>
-        private static bool Service(BusinessTypeDef t) { return t.IsDairyFarm || t.IsClinic || t.IsHotel; }
+        private static bool Service(BusinessTypeDef t) { return t.IsDairyFarm || t.IsClinic || t.IsHotel || t.IsMall; }
 
         /// <summary>A business paid for work, not goods: the construction firm, trucks and buses sell and stock nothing.</summary>
         private static bool Works(BusinessTypeDef t) { return t.IsFirm || t.IsTruck || t.IsBus; }
@@ -308,7 +308,7 @@ namespace Sim.View.Views
             if (t.IsDairyFarm) return new[] { Sales, MilkSales, Feed, Vet, Wages, Repairs, Depreciation, Interest, PlanOther, Profit };
             var lines = new List<int>();
             foreach (int line in PlanLines)
-                if (!(line == Fees && NoFees(t)) && !(line == Goods && Service(t)) && !((line == Sales || line == Goods) && Works(t))) lines.Add(line);
+                if (!(line == Power && t.IsMall) && !(line == Fees && NoFees(t)) && !(line == Goods && Service(t)) && !((line == Sales || line == Goods) && Works(t))) lines.Add(line);
             return lines;
         }
 
@@ -361,7 +361,7 @@ namespace Sim.View.Views
             BusinessPlan p = b.Plan;
             BusinessTypeDef t = BusinessRules.TypeOf(ctx.Sim, b);
             long plan = Planned(p, line, t.IsDairyFarm), actual = Average(b, line);
-            if (Service(t) && line != Wages && line != Interest && line != Profit) // nothing is ground: its takings and costs follow its own day
+            if (Service(t) && line != Wages && line != Interest && line != Repairs && line != Depreciation && line != PlanOther && line != Profit) // nothing is ground: its takings and costs follow its own day
                 return s.Get(Near(actual, plan) ? "books.why.asPlanned" : "books.why.moved." + t.Id);
             long area = AverageGrams(b, true), own = AverageGrams(b, false);
             string Kg(string key, long kg, long planned) { return s.Get(BusinessWords.Key(ctx, key, t), "kg", ctx.Fmt.Kg(kg), "plan", ctx.Fmt.Kg(planned)); }

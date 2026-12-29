@@ -378,7 +378,7 @@ namespace Sim.View.Views
                 if (!HouseRules.IsHouse(sim, b)) continue;
                 int free = Sim.Core.Town.FlatRules.Empty(b, taken);
                 if (free == 0 || Sim.Core.Town.UpgradeRules.Underway(sim, b.Id) != null) continue;
-                vm.Lines.Add(new LineVm(TownWords.Home(ctx, b.Id), Sim.Core.Town.FlatRules.Divided(b) ? s.Plural("town.flatsEmpty", free) : s.Get("town.houseEmpty")) { Icon = "family_house", Note = s.Get("town.houseEmptyNote") });
+                vm.Lines.Add(new LineVm(TownWords.Home(ctx, b.Id), Sim.Core.Town.FlatRules.Divided(b) ? s.Plural("town.flatsEmpty", free) : s.Get("town.houseEmpty"), FlatViews.HouseWhy, b.Id) { Icon = "family_house", Note = s.Get("town.houseEmptyNote") });
             }
             foreach (Construction c in town.Constructions)
                 vm.Lines.Add(new LineVm(s.Get(c.Pucca ? "town.puccaBuilding" : "town.houseBuilding"), BuildingSheet.HouseValue(ctx, c)) { Icon = "family_house_building" });

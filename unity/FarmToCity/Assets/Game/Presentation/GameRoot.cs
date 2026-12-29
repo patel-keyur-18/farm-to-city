@@ -298,9 +298,9 @@ namespace Game.Presentation
 
         private void HandleEvents(List<SimEvent> events)
         {
-            bool coins = false, produce = false, away = false, ready = false, sown = false;
+            bool coins = false, produce = false, away = false, card = false, ready = false, sown = false;
             long earned = 0, closed = -1;
-            foreach (SimEvent e in events) if (e is AwayAdvanceCompleted) away = true;
+            foreach (SimEvent e in events) if (e is AwayAdvanceCompleted a) { away = true; card = a.Capped || a.AppliedSeconds >= _ctx.Ui.AwayCardMinHours * 3600L; } // card: the *While you were away* card tells it
             foreach (SimEvent e in events)
             {
                 switch (e)
@@ -339,6 +339,7 @@ namespace Game.Presentation
                     case CollegeOpened co: if (!away) Toast(_strings.Get(co.Withdrawn > 0 ? "away.collegeOffers" : "away.college")); break; // spec 049 §3.2
                     case BigBuildingDone bd when bd.Owner == 0: if (!away) Toast(_strings.Get("toast.bigBuilding")); break; // spec 047 §3.3
                     case BuildingEnlarged be: if (!away) Toast(EnlargeSheet.Done(_ctx, be)); break; // spec 047 §3.5
+                    case TenantMovedIn _: case TenantLeft _: if (!card) Toast(MallSheets.Away(_ctx, e)); break; // spec 051 §5
                     case RepairMissed rm: if (!away) Toast(RepairViews.Toast(_ctx, rm)); break; // spec 046 §3.4
                     case PetitionDue _: case PetitionEnded _: if (!away) { string said = PetitionNotes.Toast(_ctx, e); if (said != null) Toast(said); } break; // ADR 0336
                     case OrdersPosted _: if (!away) Toast(_strings.Get("toast.orders")); break;
@@ -593,6 +594,8 @@ namespace Game.Presentation
                 case ShopMoveSheet.Kind: _sheet.Show(ShopMoveSheet.Build(_ctx, r.Id), refreshOnly); break;
                 case "BusinessClose": _sheet.Show(BusinessCloseSheet.Build(_ctx, r.Id), refreshOnly); break;
                 case "Business": _sheet.Show(BusinessSheet.Build(_ctx, r.Id, r.Arg), refreshOnly); break;
+                case MallSheets.AskKind: _sheet.Show(MallSheets.Asking(_ctx, r.Id), refreshOnly); break; // spec 051 §3.2
+                case MallSheets.TenantKind: _sheet.Show(MallSheets.Tenant(_ctx, r.Id), refreshOnly); break;
                 case "BusinessReport": _sheet.Show(BusinessReportSheet.Build(_ctx, r.Id, r.Arg), refreshOnly); break;
                 case "BusinessCash": _sheet.Show(BusinessCashSheet.Build(_ctx, r.Id, r.Arg), refreshOnly); break;
                 case "Town": _sheet.Show(TownSheet.Build(_ctx, r.Arg, (int)r.Id), refreshOnly); break;
@@ -784,7 +787,8 @@ namespace Game.Presentation
             _ghostTile = tile;
             if (_placing == PlaceKind.Business)
             {
-                _map.ShowBusinessGhost(tile, reason == null, Sim.Config.Game.Businesses.Types[_placeType].Id + global::Sim.View.Views.MillSheets.PictureSuffix(BusinessWords.Size(_placeArg)));
+                _map.ShowBusinessGhost(tile, reason == null, Sim.Config.Game.Businesses.Types[_placeType].Id + global::Sim.View.Views.MillSheets.PictureSuffix(BusinessWords.Size(_placeArg)),
+                    Sim.Config.Game.Businesses.Types[_placeType].Acres == 2 ? global::Sim.Core.Business.BusinessRules.Beside(Sim, tile) : -1);
                 _map.ShowSmoke(BusinessPlacement.SmokeTiles(_ctx, _placeType, tile)); // a kiln's red footprint (US-243); none for the others
             }
             else if (_placing == PlaceKind.Shed) _map.ShowShedGhost(tile, reason == null);
@@ -809,7 +813,7 @@ namespace Game.Presentation
                 _placing == PlaceKind.Business ? BusinessWords.InSentence(_ctx, Sim.Config.Game.Businesses.Types[_placeType]) : ""), 40);
             heading.style.whiteSpace = WhiteSpace.Normal;
             text.Add(heading);
-            string hint = reason ?? _strings.Get(what + (what == "place." ? "hint" : "Hint"));
+            string hint = reason ?? _strings.Get(_placing == PlaceKind.Business && Sim.Config.Game.Businesses.Types[_placeType].Acres == 2 ? "place.twoAcresHint" : what + (what == "place." ? "hint" : "Hint"));
             if (reason == null && _placing == PlaceKind.Business && BusinessPlacement.SmokeTiles(_ctx, _placeType, tile).Count > 0) hint += " " + _strings.Get("place.kilnSmoke"); // the red acres (US-243)
             text.Add(UiKit.Text(hint, 28, reason == null ? UiKit.Wood : UiKit.Warn, UiKit.Body));
             _placeBar.Add(text);
