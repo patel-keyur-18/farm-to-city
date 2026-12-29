@@ -233,6 +233,9 @@ namespace Sim.Core.Definitions
         /// <summary>It pays to have what it makes carried as well as what it takes in (the textile mill, spec 050 §3.5).</summary>
         public bool HaulsOutput { get; internal set; }
 
+        /// <summary>Its hired head answers a strike or a breakdown you left unanswered (spec 050 §3.5, G7).</summary>
+        public bool HeadAnswers { get; internal set; }
+
         /// <summary>A City business: idle while the solar park is closed for want of its upkeep (spec 049 §3.4).</summary>
         public bool NeedsSolar { get; internal set; }
 

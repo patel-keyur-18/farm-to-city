@@ -27,7 +27,7 @@ namespace Sim.Core.Tests
 
         public static BusinessTypeDef Def(Simulation sim) { return BusinessRules.Defs(sim).Types.Single(t => t.Id == "textile_mill"); }
 
-        public static CommandResult Found(Simulation sim, int size, string plot = "est1") { return sim.Execute(new FoundBusiness(Uses.T(sim), "textile_mill", Uses.Tile(sim, plot), 9_000_000 * Coin, false, size: size)); }
+        public static CommandResult Found(Simulation sim, int size, string plot = "est1") { return sim.Execute(new FoundBusiness(Uses.T(sim), "textile_mill", Uses.Tile(sim, plot), (size == 2 ? 12_000_000 : 9_000_000) * Coin, false, size: size)); }
 
         public static Business.Business Open(Simulation sim, int size = 0)
         {
@@ -38,6 +38,14 @@ namespace Sim.Core.Tests
             sim.AdvanceTo(b.ReadyAt + 60);
             sim.DrainEvents();
             return b;
+        }
+
+        /// <summary>The next settlement of a day no event cut short.</summary>
+        public static void Day(Simulation sim, Business.Business b)
+        {
+            sim.State.Township.Events.Waiting.Clear();
+            sim.State.Township.Events.Effects.Clear();
+            FoodPlant.Day(sim, b);
         }
 
         public static int Good(Simulation sim, string id) { return sim.Config.Game.Market.IndexOf(id); }
@@ -54,9 +62,9 @@ namespace Sim.Core.Tests
         {
             Simulation sim = MillKit.City();
             Business.Business b = MillKit.Open(sim, size);
-            FoodPlant.Day(sim, b);
+            MillKit.Day(sim, b);
             long[] before = (long[])b.Stock.Clone();
-            FoodPlant.Day(sim, b);
+            MillKit.Day(sim, b);
             PlantDay d = b.Plant.Last;
             long used = d.OwnTotal + d.BoughtTotal;
             Assert.That(used, Is.EqualTo(PlantRules.HourCapacity(sim, b) * 12), "a full day");
@@ -75,17 +83,17 @@ namespace Sim.Core.Tests
             Business.Business b = MillKit.Open(sim);
             int cotton = MillKit.Good(sim, "cotton");
             Assert.That(b.Plant.Own[0], Is.EqualTo(500_000), "500 kg of yours a day to start with");
-            FoodPlant.Day(sim, b);
+            MillKit.Day(sim, b);
             sim.State.Market.Stock[cotton] = 800_000;
-            FoodPlant.Day(sim, b);
+            MillKit.Day(sim, b);
             long full = PlantRules.HourCapacity(sim, b) * 12;
             Assert.That((b.Plant.Last.Own[0], b.Plant.Last.Bought[0]), Is.EqualTo((500_000L, full - 500_000)));
             Assert.That(PlantRules.BuyPrice(sim, b, 0, cotton), Is.EqualTo(MarketRules.BuyRegional(sim, cotton) * Fixed.Parse("1.03")), "the market price and 3%");
 
             Ok(sim, new SetPlantOwn(Uses.T(sim), b.Id, 0, 0));
-            FoodPlant.Day(sim, b);
+            MillKit.Day(sim, b);
             long left = sim.State.Market.Stock[cotton];
-            FoodPlant.Day(sim, b);
+            MillKit.Day(sim, b);
             Assert.That(b.Plant.Last.Own[0], Is.EqualTo(0), "none of yours");
             Assert.That(sim.State.Market.Stock[cotton], Is.LessThanOrEqualTo(left));
 
@@ -187,6 +195,40 @@ namespace Sim.Core.Tests
             Assert.That(idles, Is.EqualTo(1));
             Assert.That((b.Plant.Idle, b.Plant.Last.OwnTotal + b.Plant.Last.BoughtTotal, CrewRules.Paid(sim, b)), Is.EqualTo((true, 0L, true)));
             Assert.That(RiverRules.Effluent(sim, b), Is.EqualTo(Fixed.Zero), "idle, it puts nothing in the river");
+        }
+
+        // AC-13 (G7): a strike or a breakdown you left unanswered is dealt with by the mill's head, from the mill's cash; with no head, or no cash, the card's free choice stands.
+        [TestCase("breakdown", "rush", 2_500L)]
+        [TestCase("supplier_strike", "second", 1_000L)]
+        public void HeadAnswers(string card, string choice, long coins)
+        {
+            Simulation sim = MillKit.City();
+            Business.Business b = MillKit.Open(sim);
+            EventsDef events = sim.Config.Game.Events;
+            int def = events.IndexOf(card);
+            PendingEvent Raise() { var x = new PendingEvent { Id = sim.State.Township.Events.NextId++, Def = def, RaisedAt = Uses.T(sim), ExpiresAt = Uses.T(sim) + 3600, Target = b.Id, Target2 = 1 }; sim.State.Township.Events.Waiting.Add(x); return x; }
+            sim.State.Township.Events.Waiting.Clear();
+            PendingEvent p = Raise();
+            int pick = events.Events[def].Choices.ToList().FindIndex(c => c.Id == choice);
+            Assert.That((EventRules.DefaultOf(sim, p), EventRules.HeadAnswers(sim, p)), Is.EqualTo((pick, b)));
+            long mill = b.Ledger.Cash, wallet = sim.State.Ledger.Cash, cost = MarketRules.Indexed(sim, coins * Coin);
+            Assert.That(EventRules.Answer(sim, p.Id, pick, true), Is.EqualTo(RejectReason.None));
+            Assert.That((mill - b.Ledger.Cash, wallet - sim.State.Ledger.Cash), Is.EqualTo((cost, 0L)), "the mill pays, you don't");
+            Assert.That((b.Ledger.Reconcile(), sim.State.Ledger.Reconcile()), Is.EqualTo(((string)null, (string)null)));
+
+            p = Raise();
+            Ok(sim, new AnswerEvent(Uses.T(sim), p.Id, pick));
+            Assert.That(wallet - sim.State.Ledger.Cash, Is.EqualTo(cost), "answered by you, you pay as before");
+
+            p = Raise();
+            b.Ledger.Post(Uses.T(sim), sim.Period, "test", "test", new Posting(Account.OwnersCapital, b.Ledger.Cash), new Posting(Account.Cash, -b.Ledger.Cash));
+            Assert.That(EventRules.DefaultOf(sim, p), Is.EqualTo(pick), "on the overdraft when the pay has taken its cash");
+            BusinessBooks.Draw(sim, b, BusinessBooks.CanSpend(sim, b));
+            b.Ledger.Post(Uses.T(sim), sim.Period, "test", "test", new Posting(Account.OwnersCapital, b.Ledger.Cash), new Posting(Account.Cash, -b.Ledger.Cash));
+            Assert.That(EventRules.DefaultOf(sim, p), Is.EqualTo(events.Events[def].Default), "past both it can't");
+            b.Ledger.Post(Uses.T(sim), sim.Period, "test", "test", new Posting(Account.OwnersCapital, -100_000 * Coin), new Posting(Account.Cash, 100_000 * Coin));
+            b.Worker = WorkerKind.Founder;
+            Assert.That(EventRules.DefaultOf(sim, p), Is.EqualTo(events.Events[def].Default), "nor one you run yourself");
         }
 
         // AC-9: 15, 25 and 35 off the river; a fifth of it with the cleaning plant, no compliance then; its price is a tenth of the mill's and grows with it; its upkeep is in the repairs.

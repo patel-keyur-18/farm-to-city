@@ -468,7 +468,7 @@ namespace Sim.Content
         {
             string pp = p + ".plant";
             JObject m = Object(t["plant"], pp);
-            OnlyFields(m, pp, "wholesaleShare", "commission", "lines", "haulsOutput", "needsSolar", "cleaning");
+            OnlyFields(m, pp, "wholesaleShare", "commission", "lines", "haulsOutput", "needsSolar", "headAnswers", "cleaning");
             var lines = new List<PlantLine>();
             List<JToken> list = NonEmptyArray(m, pp, "lines");
             for (int i = 0; i < list.Count; i++)
@@ -495,6 +495,7 @@ namespace Sim.Content
             {
                 Lines = lines.AsReadOnly(), WholesaleShare = Bounded(m, pp, "wholesaleShare", "0.5", "1"), Commission = Bounded(m, pp, "commission", "0", "0.2"),
                 HaulsOutput = m["haulsOutput"] != null && (bool)m["haulsOutput"], NeedsSolar = m["needsSolar"] != null && (bool)m["needsSolar"],
+                HeadAnswers = m["headAnswers"] != null && (bool)m["headAnswers"],
             };
             if (m["cleaning"] != null)
             {

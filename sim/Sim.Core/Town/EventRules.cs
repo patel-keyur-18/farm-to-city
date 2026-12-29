@@ -107,10 +107,29 @@ namespace Sim.Core.Town
         public static int DefaultOf(Simulation sim, PendingEvent p)
         {
             EventDef ev = Def(sim).Events[p.Def];
+            int head = HeadsChoice(sim, p);
+            if (head >= 0) return head;
             if (ev.Id == "supplier_strike" && sim.State.Businesses?.Find(p.Target) is Business.Business b && Business.BusinessRules.TypeOf(sim, b).IsMillTrade)
                 for (int i = 0; i < ev.Choices.Count; i++) if (ev.Choices[i].Id == "second") return i;
             return ev.Default;
         }
+
+        /// <summary>
+        /// What the head of a textile mill does with a card you left: the quick repair of a breakdown, or a second supplier in a strike, from the mill's own cash (spec 050 §3.5, G7);
+        /// −1 for another business or card, a mill you run yourself, or one with neither the cash nor the overdraft.
+        /// </summary>
+        private static int HeadsChoice(Simulation sim, PendingEvent p)
+        {
+            EventDef ev = Def(sim).Events[p.Def];
+            string pick = ev.Id == "supplier_strike" ? "second" : ev.Id == "breakdown" && p.Target2 == 1 ? "rush" : null;
+            Business.Business b = pick == null ? null : sim.State.Businesses?.Find(p.Target);
+            if (b?.Plant == null || !PlantRules.Def(sim, b).HeadAnswers || BusinessRules.HiredWorker(sim, b) == null) return -1;
+            for (int i = 0; i < ev.Choices.Count; i++) if (ev.Choices[i].Id == pick) return ChoiceCost(sim, p.Def, i, p) <= BusinessBooks.CanSpend(sim, b) ? i : -1;
+            return -1;
+        }
+
+        /// <summary>The mill whose head answers this card if you don't, or null.</summary>
+        public static Business.Business HeadAnswers(Simulation sim, PendingEvent p) { return HeadsChoice(sim, p) < 0 ? null : sim.State.Businesses.Find(p.Target); }
 
         private static void ExpireCards(Simulation sim, EventsState s, long now)
         {
@@ -670,9 +689,17 @@ namespace Sim.Core.Town
             if (!asFarAsItGoes && cost > 0 && !sim.State.Ledger.CanAfford(cost)) return RejectReason.InsufficientFunds;
             if (asFarAsItGoes && cost > sim.State.Ledger.Cash) cost = System.Math.Max(0, sim.State.Ledger.Cash); // a repair that can't be paid in full is paid as far as it goes
             s.Waiting.Remove(p);
+            Business.Business payer = defaulted && HeadsChoice(sim, p) == choice ? sim.State.Businesses.Find(p.Target) : null; // the mill's head answered, from the mill's cash
+            if (payer != null) cost = ChoiceCost(sim, p.Def, choice, p); // not cut to what your own wallet holds
             long bid = 0; // a land bid is paid to Land by the offer itself, once; it is in the choice's cost to be shown and to be afforded, not to be posted here
             foreach (EffectDef e in ev.Choices[choice].Effects) if (e.Kind == EffectKind.Offer && e.What == "parcel") bid += BidPrice(sim, (int)p.Target);
             cost -= bid;
+            if (payer != null)
+            {
+                BusinessBooks.Draw(sim, payer, cost);
+                if (cost > 0) payer.Ledger.Post(now, sim.Period, "ledger.eventCost", "event:" + ev.Id, new Posting(ev.Id == "breakdown" ? Account.Repairs : Account.TransportAndSelling, cost), new Posting(Account.Cash, -cost));
+                cost = 0; // nothing from you
+            }
             if (cost > 0)
             {
                 Account account = ev.Id == EventsDef.FireRepair ? Account.DisasterLoss : Account.EventCosts;

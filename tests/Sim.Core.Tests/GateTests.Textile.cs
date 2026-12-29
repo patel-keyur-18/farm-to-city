@@ -12,6 +12,8 @@ namespace Sim.Core.Tests
     {
         private static int TextileSeeds { get { return int.TryParse(System.Environment.GetEnvironmentVariable("FTC_SEEDS"), out int n) ? n : PlantSeeds; } }
 
+        private enum Cards { None, Answered, Left }
+
         // The town's events are in, answered as an ordinary player would, in a town whose one business is the mill, so every event of a business lands on it: the hardest case.
         // With them cleared, as the food plant's targets are, it earns more; that figure is printed beside it.
         [TestCase(0, 90_000, 200_000)]
@@ -19,8 +21,9 @@ namespace Sim.Core.Tests
         [TestCase(2, 300_000, 600_000)]
         public void TextileTargets(int size, long low, long high)
         {
-            double calm = TextileProfit(size, true, out double cost), played = TextileProfit(size, false, out _);
+            double calm = TextileProfit(size, Cards.None, out double cost), played = TextileProfit(size, Cards.Answered, out _), left = TextileProfit(size, Cards.Left, out _);
             Assert.That(played, Is.InRange((double)low, (double)high), "the median season's profit is inside the band");
+            Assert.That(left, Is.GreaterThan(0), "every card left unanswered: the head deals with it (spec 050 G7), and it still pays");
             Assert.That(cost / played, Is.InRange(8.0, 18.0), "payback in seasons, the hardest case");
             Assert.That(cost / calm, Is.GreaterThan(4.0), "and never quick, with nothing going wrong");
         }
@@ -37,7 +40,7 @@ namespace Sim.Core.Tests
             }
         }
 
-        private static double TextileProfit(int size, bool calm, out double cost)
+        private static double TextileProfit(int size, Cards cards, out double cost)
         {
             var profits = new System.Collections.Generic.List<double>();
             cost = 0;
@@ -46,7 +49,7 @@ namespace Sim.Core.Tests
                 Simulation sim = MillKit.City((ulong)(i + 1));
                 Business.Business b = MillKit.Open(sim, size);
                 TruckKit.PaveAll(sim);
-                PlayDays(sim, 16, d => { if (calm) Calm(sim); else AnswerWell(sim); TruckKit.PaveAll(sim); sim.State.Treasury.Condition[5] = Fixed.One; });
+                PlayDays(sim, 16, d => { if (cards == Cards.None) Calm(sim); else if (cards == Cards.Answered) AnswerWell(sim); TruckKit.PaveAll(sim); sim.State.Treasury.Condition[5] = Fixed.One; });
                 GrowthReconciles(sim);
                 var full = b.Reports.Skip(1).ToList();
                 if (full.Count == 0) continue;
@@ -55,7 +58,7 @@ namespace Sim.Core.Tests
             }
             profits.Sort();
             double median = profits[profits.Count / 2];
-            TestContext.Out.WriteLine("TEXTILE size " + size + (calm ? " (no events)" : "") + ": profit a season median " + median.ToString("0") + ", 10th " + profits[profits.Count / 10].ToString("0") + ", 90th " + profits[profits.Count * 9 / 10].ToString("0")
+            TestContext.Out.WriteLine("TEXTILE size " + size + (cards == Cards.None ? " (no events)" : cards == Cards.Left ? " (cards left unanswered)" : "") + ": profit a season median " + median.ToString("0") + ", 10th " + profits[profits.Count / 10].ToString("0") + ", 90th " + profits[profits.Count * 9 / 10].ToString("0")
                 + " over " + profits.Count + " seeds; payback " + (cost / median).ToString("0.0") + " seasons");
             return median;
         }

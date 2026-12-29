@@ -268,7 +268,7 @@
         { "posts": 70,  "tonnesPerDay": 9.8, "building": 1120000, "equipment": 1680000 },
         { "posts": 100, "tonnesPerDay": 14,  "building": 1600000, "equipment": 2400000 }
       ] },
-      "plant": { "wholesaleShare": 0.95, "commission": 0.03, "haulsOutput": true, "needsSolar": true, "cleaning": { "share": 0.1, "upkeep": 0.0375, "leaves": 0.2 }, "lines": [
+      "plant": { "wholesaleShare": 0.95, "commission": 0.03, "haulsOutput": true, "needsSolar": true, "headAnswers": true, "cleaning": { "share": 0.1, "upkeep": 0.0375, "leaves": 0.2 }, "lines": [
         { "inputs": ["cotton"], "output": "cloth", "yield": 2, "by": "cottonseed", "byYield": 0.6, "powerPerKg": 4, "valleyKg": 14000, "ownKg": 500 }
       ] }
     }

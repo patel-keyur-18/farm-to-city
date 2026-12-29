@@ -54,7 +54,17 @@ First figures, at base prices, a mill run by a hired head; the 200-seed run sets
 | Medium | 70 | 9.8 t | 28,00,000 | 21,00,000 | about 3,00,000 | 9 to 11 |
 | Large | 100 | 14 t | 40,00,000 | 30,00,000 | about 4,50,000 | 9 to 11 |
 
-The crew follows spec 038 §3.1: a worker's post pays 30,000 a season, your townspeople first, neighbours fill the rest, so the mill always runs full.
+The crew follows spec 038 §3.1: a worker's post pays 30,000 a season, your townspeople first, neighbours fill the rest, so the mill always runs full. One of the posts is the head's.
+
+**The pay is large beside the profit**, so a day standing still costs a lot: about 3,20,000 for the small mill. Measured 2026-12-29 on 24 seeds in a town where the mill is the only business, so every event of a business lands on it (the hardest case), a season earns:
+
+| Size | Cards answered | Cards left to the head (G7) | No events at all |
+| --- | --- | --- | --- |
+| Small | 1,14,000 | 1,25,000 | 3,25,000 |
+| Medium | 2,09,000 | 2,30,000 | 5,79,000 |
+| Large | 3,04,000 | 3,35,000 | 8,34,000 |
+
+Before G7 a small mill left alone lost about 4,25,000 a season. The reserve matters: a mill that holds no cash beyond its pay can miss the next season's.
 
 ### 3.4 Selling (G4, US-353)
 
@@ -82,6 +92,7 @@ It follows the food plant (spec 042 §3.1) unless this section says otherwise.
 | Settled | At 19:00: goods sold, cotton paid from the day's sales, so it needs no cash for stock | |
 | Haulage | Cotton, cloth and seed by weight, on your trucks or a hired lorry (spec 039 §3.4) | cloth 0.15 kg a metre |
 | Enlarged | From small to medium to large, where it stands, for the difference in price | |
+| A strike or breakdown you left unanswered (G7) | Its hired head deals with it, from the mill's cash or overdraft: the quick repair of a breakdown (6 hours, 2,500), or a second supplier in a strike (1,000). You can always answer first, and then you pay, as everywhere. Run by you, or past its overdraft, the card's free choice applies | `headAnswers` |
 
 ### 3.6 Neighbours and the river (G5, US-353)
 
@@ -160,6 +171,7 @@ Textile mill · 100 workers
 | AC-9 | The river's load by size; a fifth of it with the cleaning plant; no compliance then; enlarging charges its share | `TextileTests.Cleaning` |
 | AC-10 | Save, load and clone keep it; older saves load without it | `TextileTests.SavedAndCloned`, `MigrationTests.City45` |
 | AC-11 | Every page at 80, 100 and 125%, every number with a *Why?* | `TextileViewTests`, `SheetLayoutCheck` |
+| AC-13 | A strike or breakdown left unanswered is dealt with by the head from the mill's cash or overdraft; not when you run it, nor past the overdraft; answered by you, you pay | `TextileTests.HeadAnswers` |
 | AC-12 | On 200 seeds: §3.3's profits and paybacks; no money loop; cotton doesn't move the eras' pace or the 20% rule beyond their limits | `GateTests.TextileTargets`, `ArchetypeTests` |
 
 ## 9. Balancing hooks
@@ -182,6 +194,7 @@ Textile mill · 100 workers
 | G3 How many people work there, and its sizes (2026-12-28) | A: 40, 70 or 100 workers, the City's largest employer; a season's pay in advance as in the other mills |
 | G4 Who buys the cloth (2026-12-28) | A: your tailor, then the village, then the wholesaler takes all the rest at about 5% under the market; the export house's contracts (spec 052) pay more and are a choice, never a rescue |
 | G5 What it does to its neighbours and the river (2026-12-28) | A: a heavy load on the river (15, 25 or 35), and a cleaning plant of its own, bought once for 10% of the mill's price, that leaves a fifth of it; a mill with one pays no compliance under the limits policy (5% of a large mill's sales, about 4,10,000, would be nearly all its profit) |
+| G7 What happens to the mill when a strike or breakdown card goes unanswered (2026-12-29) | A: the mill's head takes the cheap fix from the mill's own cash. One night away could cost more than a season's profit |
 | G6 From when cotton can be sown (2026-12-28) | A: from the Village; the first weeks stay simple, and it serves about 360 days before the mill |
 
 **Open:** none.
