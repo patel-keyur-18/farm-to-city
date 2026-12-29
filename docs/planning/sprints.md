@@ -1907,5 +1907,6 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 2. US-353, its pages and three sizes previewed (Preview 85, approved): it needs cotton (ADR 0362)
 - [x] 3. US-354, its two floors and pages previewed
 - [x] 4. Spec 053 written, its open rules closed one per message, approved (2026-12-29)
-- [ ] 5. The independent review and its fixes; `balance.yml` at 200 seeds; the pull request
+- [x] 5. The independent review and its fixes (ADR 0364); the pull request
+- [ ] 6. `balance.yml` at 200 seeds read in the background (run 52463927258)
 

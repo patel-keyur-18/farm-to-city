@@ -16,8 +16,8 @@ namespace Sim.Core.Tests
 
         // The town's events are in, answered as an ordinary player would, in a town whose one business is the mill, so every event of a business lands on it: the hardest case.
         // With them cleared, as the food plant's targets are, it earns more; that figure is printed beside it.
-        [TestCase(0, 90_000, 200_000)]
-        [TestCase(1, 180_000, 400_000)]
+        [TestCase(0, 100_000, 200_000)]
+        [TestCase(1, 200_000, 400_000)]
         [TestCase(2, 300_000, 600_000)]
         public void TextileTargets(int size, long low, long high)
         {
