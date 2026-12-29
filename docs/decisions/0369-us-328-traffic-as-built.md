@@ -1,7 +1,7 @@
 # 0369. US-328 traffic and avenues as built
 
 - **Date:** 2026-12-29
-- **Status:** Accepted (Preview 90 approved by the owner, 2026-12-29); the build waits for the owner's review
+- **Status:** Accepted; the owner approved Preview 90 and the build (2026-12-29)
 - **Related:** ADR 0341 (§11), 0231 (traffic moved to the City), 0238 (the six roads), 0241 (the bus company), 0240 (haulage), 0364 (what waits for you happens when you next open the game), 0340 (pictures); spec 053 §3.5 and §3.6
 
 ## Decided by the owner on Preview 90
