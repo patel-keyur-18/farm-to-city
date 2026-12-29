@@ -1566,7 +1566,7 @@ def mall_wall(o, rnd, stage):
         for k in range(6):
             d = 0.007 + k * 0.0125
             o.append(box("barrierArm", (0.0125, 0.0034, 0.0042), (base + math.cos(tilt) * d, -sy + 0.018, 0.030 + math.sin(tilt) * d), (white, red)[k % 2], rot=Matrix.Rotation(-tilt, 3, "Y")))
-    gx = MALL_GATES[0] + g + 0.034                             # the guard's cabin just inside the way in
+    gx = MALL_GATES[0] - g - 0.031                             # the guard's cabin inside the way in, on its outer side, clear of the drive
     o.append(box("cabin", (0.036, 0.034, 0.052), (gx, -sy + 0.032, 0.032), wall, bevel=0.0015))
     o.append(box("cabinGlass", (0.0368, 0.026, 0.017), (gx, -sy + 0.032, 0.041), mall_glass()))
     o.append(box("cabinGlassF", (0.028, 0.0348, 0.017), (gx, -sy + 0.032, 0.0412), mall_glass()))
@@ -1609,14 +1609,14 @@ def mall_forecourt(o, rnd, stage):
     white = paint("bayWhite", 0xEDE8DB)
     for i in range(6):                                         # a zebra crossing over the drive to the doors
         o.append(box("zebra", (0.013, 0.070, 0.0006), (-0.0625 + i * 0.025, lane_y, z), white))
-    for i in range(6):
-        o.append(box("bayLine", (0.003, 0.118, 0.0006), (-0.60 + i * 0.076, -0.135, 0.0068), white))
-    for i, c in enumerate((0xB0352B, 0xE9E5DA, 0x2F5D8C, None, 0x7E8A92)):
+    for i in range(5):                                         # the bays start past the way in: nothing stands in front of a gate
+        o.append(box("bayLine", (0.003, 0.118, 0.0006), (-0.475 + i * 0.076, -0.135, 0.0068), white))
+    for i, c in enumerate((0xB0352B, 0xE9E5DA, None, 0x2F5D8C)):
         if c is not None:
-            small_car(o, -0.562 + i * 0.076, -0.133, c, turn=math.pi / 2 if i % 2 else -math.pi / 2)
+            small_car(o, -0.437 + i * 0.076, -0.133, c, turn=math.pi / 2 if i % 2 else -math.pi / 2)
     small_car(o, 0.27, lane_y, 0xD9A02E, turn=0.0)             # one on its way out
-    for i, c in enumerate((0x2F8A57, 0xC8402F, 0xE6B422, 0x3565A8, 0xF1EBDA)):
-        scooter(o, -0.198 + i * 0.019, -0.125, c)
+    for i, c in enumerate((0x2F8A57, 0xE6B422, 0x3565A8)):
+        scooter(o, -0.155 + i * 0.019, -0.105, c)
 
 
 def model_mall(size, stage):
@@ -1768,7 +1768,7 @@ def model_mall(size, stage):
             o.append(box("cafeSeat", (0.013, 0.013, 0.003), (tx + math.cos(a) * 0.031, ty + math.sin(a) * 0.031, 0.0225), F.wood(2), bevel=0.001))
             o.append(cyl("cafeSeatLeg", 0.0016, 0.0016, 0.016, (tx + math.cos(a) * 0.031, ty + math.sin(a) * 0.031, 0.014), F.iron(), segs=6))
     planter(o, 0.375, -0.184, rnd, 0.40)
-    for lx in (-0.215, 0.155, 0.6):
+    for lx in (-0.158, 0.155, 0.6):
         o.append(F.rod("lampPost", (lx, -0.187, 0.004), (lx, -0.187, 0.115), 0.0025, F.iron(), segs=8))
         o.append(ball("lampGlobe", 0.0085, (lx, -0.187, 0.121), paint("lampCream", 0xF4ECC8)))
     return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
