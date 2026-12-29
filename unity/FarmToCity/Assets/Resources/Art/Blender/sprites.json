@@ -2938,6 +2938,54 @@
    "look": "material"
   },
   {
+   "w": 1654,
+   "h": 1004,
+   "pivotX": 0.55058,
+   "pivotY": 0.48517,
+   "name": "it_firm_1_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1664,
+   "h": 1112,
+   "pivotX": 0.54684,
+   "pivotY": 0.43808,
+   "name": "it_firm_1_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1654,
+   "h": 1090,
+   "pivotX": 0.55054,
+   "pivotY": 0.44677,
+   "name": "it_firm_2_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1664,
+   "h": 1198,
+   "pivotX": 0.54684,
+   "pivotY": 0.40652,
+   "name": "it_firm_2_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1654,
+   "h": 908,
+   "pivotX": 0.55054,
+   "pivotY": 0.53648,
+   "name": "it_firm_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1664,
+   "h": 1016,
+   "pivotX": 0.54684,
+   "pivotY": 0.47938,
+   "name": "it_firm_s",
+   "ppu": 1056
+  },
+  {
    "w": 336,
    "h": 720,
    "pivotX": 0.19065,
@@ -4439,6 +4487,14 @@
    "pivotX": 0.50002,
    "pivotY": 0.47029,
    "name": "place_hospital_plot",
+   "ppu": 1056
+  },
+  {
+   "w": 914,
+   "h": 552,
+   "pivotX": 0.50002,
+   "pivotY": 0.47029,
+   "name": "place_it_plot",
    "ppu": 1056
   },
   {

@@ -248,8 +248,11 @@ namespace Sim.View.Views
                 foreach (Sim.Core.Definitions.BusinessTypeDef t in Sim.Core.Business.BusinessRules.Defs(sim).Types)
                     if (t.Crew != null && t.Era <= sim.State.Era.Current
                         && !sim.State.Businesses.Businesses.Exists(b => b.Status != Sim.Core.Business.BusinessStatus.Closed && Sim.Core.Business.BusinessRules.TypeOf(sim, b).Id == t.Id))
-                        Row(vm, ctx, "why.jobs.would", ctx.Strings.Get("why.jobs.range", "min", ctx.Fmt.Integer(t.Crew.Sizes[0].Posts), "max", ctx.Fmt.Integer(t.Crew.Sizes[t.Crew.Sizes.Count - 1].Posts)),
-                            "name", ctx.Strings.Get(t.NameKey).ToLowerInvariant());
+                    {
+                        Sim.Core.Definitions.CrewSize least = t.Crew.Sizes[0], most = t.Crew.Sizes[t.Crew.Sizes.Count - 1];
+                        long Jobs(Sim.Core.Definitions.CrewSize z) { return t.IsMall ? z.Capacity * t.Mall.JobsPerUnit : z.Posts; } // a mall's jobs are its shops'
+                        Row(vm, ctx, BusinessWords.Key(ctx, "why.jobs.would", t), ctx.Strings.Get("why.jobs.range", "min", ctx.Fmt.Integer(Jobs(least)), "max", ctx.Fmt.Integer(Jobs(most))), "name", BusinessWords.InSentence(ctx, t));
+                    }
             Text(vm, ctx, "why.jobs.text");
             return vm;
         }

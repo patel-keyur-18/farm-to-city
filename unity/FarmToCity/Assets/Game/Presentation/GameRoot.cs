@@ -339,6 +339,7 @@ namespace Game.Presentation
                     case CollegeOpened co: if (!away) Toast(_strings.Get(co.Withdrawn > 0 ? "away.collegeOffers" : "away.college")); break; // spec 049 §3.2
                     case BigBuildingDone bd when bd.Owner == 0: if (!away) Toast(_strings.Get("toast.bigBuilding")); break; // spec 047 §3.3
                     case BuildingEnlarged be: if (!away) Toast(EnlargeSheet.Done(_ctx, be)); break; // spec 047 §3.5
+                    case ClientLeft gone: _popUps.Add(PopUp.Card, () => { if (ItSheets.Card(_ctx, gone.BusinessId) == null) return false; OpenSheet(new SheetRequest(ItSheets.CardKind, gone.BusinessId)); return true; }); break; // spec 051 §5: also when it waited for you
                     case TenantMovedIn _: case TenantLeft _: if (!card) Toast(MallSheets.Away(_ctx, e)); break; // spec 051 §5
                     case RepairMissed rm: if (!away) Toast(RepairViews.Toast(_ctx, rm)); break; // spec 046 §3.4
                     case PetitionDue _: case PetitionEnded _: if (!away) { string said = PetitionNotes.Toast(_ctx, e); if (said != null) Toast(said); } break; // ADR 0336
@@ -594,6 +595,7 @@ namespace Game.Presentation
                 case ShopMoveSheet.Kind: _sheet.Show(ShopMoveSheet.Build(_ctx, r.Id), refreshOnly); break;
                 case "BusinessClose": _sheet.Show(BusinessCloseSheet.Build(_ctx, r.Id), refreshOnly); break;
                 case "Business": _sheet.Show(BusinessSheet.Build(_ctx, r.Id, r.Arg), refreshOnly); break;
+                case ItSheets.CardKind: _sheet.Show(ItSheets.Card(_ctx, r.Id) ?? BusinessSheet.Build(_ctx, r.Id), refreshOnly); break; // a client walked away (spec 051 §3.5)
                 case MallSheets.AskKind: _sheet.Show(MallSheets.Asking(_ctx, r.Id), refreshOnly); break; // spec 051 §3.2
                 case MallSheets.TenantKind: _sheet.Show(MallSheets.Tenant(_ctx, r.Id), refreshOnly); break;
                 case "BusinessReport": _sheet.Show(BusinessReportSheet.Build(_ctx, r.Id, r.Arg), refreshOnly); break;

@@ -13,7 +13,7 @@ namespace Game.Presentation.Map
     {
         private int _clinicStage = -1, _quartersStage = -1, _secondaryStage = -1;
         private readonly int[] _stationStage = { -1, -1 };
-        private int _embankmentStage = -1, _solarStage = -1, _collegeStage = -1, _hospitalStage = -1, _mallPlot = -1, _mallSign = -1;
+        private int _embankmentStage = -1, _solarStage = -1, _collegeStage = -1, _hospitalStage = -1, _mallPlot = -1, _mallSign = -1, _itPlot = -1, _itSign = -1;
         private readonly System.Collections.Generic.List<SpriteRenderer> _bankPieces = new System.Collections.Generic.List<SpriteRenderer>(), _water = new System.Collections.Generic.List<SpriteRenderer>();
         private readonly int[] _civicStage = { -1, -1, -1 };
         private static readonly string[] CivicBuilt = { "village_watchman_e", "village_hall_e", "village_playground_e" };
@@ -103,6 +103,9 @@ namespace Game.Presentation.Map
             if (map.MallPlot != null) _mallSign = map.MallPlot[map.MallPlot.Count - 1]; // spec 051 §3.1: the sign on the town's plot until your mall stands there
             if (map.MallPlot == null && _mallPlot == 0) { _mallPlot = -1; _places[_mallSign].sprite = null; }
             TwoAcres("mall", map.MallPlot, 0, ref _mallPlot);
+            if (map.ItPlot != null) _itSign = map.ItPlot[map.ItPlot.Count - 1]; // the IT firm's, the same (§3.5)
+            if (map.ItPlot == null && _itPlot == 0) { _itPlot = -1; _places[_itSign].sprite = null; }
+            TwoAcres("it", map.ItPlot, 0, ref _itPlot);
             foreach (SpriteRenderer r in _bankPieces) r.color = _tint;
             if (map.Flooded.Count != _water.Count) // flood water over the low ground (the river's own picture, see-through)
             {

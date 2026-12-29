@@ -1915,7 +1915,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 ## Sprint 57 · Phase 4 · Town & City (4B: the IT firm, the export house, season contracts, traffic)
 
-- **Status:** Planned (branch opened 2026-12-29); the first story starts on the owner's word
+- **Status:** In progress (started 2026-12-29)
 - **Branch:** `sprint/57-it-firm-contracts-traffic`, on `main` since PR #78 merged (draft PR #79; ADR 0348)
 - **Goal:** The City's last two businesses and its trade with other cities, and roads that show how full it has become.
 - **Points:** 20
@@ -1926,14 +1926,14 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-355 | The IT firm | [F12.9](features/F12.9-city-businesses.md) | 5 | Must | To do |
+| US-355 | The IT firm | [F12.9](features/F12.9-city-businesses.md) | 5 | Must | Built, waits for review |
 | US-356 | The export house | [F12.9](features/F12.9-city-businesses.md) | 5 | Must | To do |
 | US-168 | Season contracts with three cities | [F18.5](features/F18.5-trade-with-other-cities.md) | 5 | Must | To do |
 | US-328 | Traffic and avenues | [F17.2](features/F17.2-transport-and-logistics.md) | 5 | Should | To do |
 
 **Order of work**
 
-- [ ] 1. US-355: its page and three sizes previewed (Preview 87), approved, then its code
+- [x] 1. US-355: its page and three sizes previewed (Preview 87), approved, then its code (ADR 0366)
 - [ ] 2. US-356: its plan and page previewed, approved, then its code
 - [ ] 3. US-168: the offer, a city's page and the season report previewed, approved, then the code; it sells through the export house
 - [ ] 4. US-328: the road's page and the Traffic layer previewed, approved, then the code (cut first if the sprint runs over)

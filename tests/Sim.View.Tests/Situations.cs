@@ -794,6 +794,27 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>A City with four graduates and an IT firm of 20 desks open on the town's plot, five of its desks on projects, a day and a half into a season (spec 051 §3.5, US-355).</summary>
+        public static Simulation ItFirm(int graduates = 4)
+        {
+            Simulation sim = NewMall();
+            foreach (var c in Sim.Core.Business.CrewRules.Candidates(sim, 403, false).Where(x => Sim.Core.People.CitizenRules.Age(sim, x) < 40).Take(graduates)) c.Education = Sim.Core.Town.CollegeRules.Level;
+            SetCash(sim, 30_000_000_00);
+            Ok(sim, new FoundBusiness(T(sim), "it_firm", -1, 4_500_000_00, false, size: 1));
+            var b = sim.State.Businesses.Businesses.Last();
+            Hire(sim, b.Id);
+            Ok(sim, new SetDesks(T(sim), b.Id, 5));
+            sim.AdvanceTo(b.ReadyAt + 3600);
+            sim.State.Township.Events.Waiting.Clear();
+            long season = sim.Clock.SecondsPerSeason;
+            sim.AdvanceTo((T(sim) / season + 1) * season + 38 * 3600);
+            b.It.RolledSeason = sim.Period;
+            b.It.Left = false;
+            sim.State.Township.Events.Waiting.Clear();
+            sim.DrainEvents();
+            return sim;
+        }
+
         /// <summary>That mall after two seasons with nine shops in: one of them can't carry its rent, and every lease is in its last season.</summary>
         public static Simulation Mall()
         {
@@ -970,6 +991,7 @@ namespace Sim.View.Tests
             yield return Plant();
             yield return Textile();
             yield return Mall();
+            yield return ItFirm();
             yield return Tenders();
             yield return Council();
             yield return RiceMill();

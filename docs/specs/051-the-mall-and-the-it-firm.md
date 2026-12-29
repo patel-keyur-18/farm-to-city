@@ -84,16 +84,18 @@ Example, 1,500 people: twelve small shops pay about 9,000 each, 1,08,000. A supe
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Opens | From the City, on one acre of commercial land with a road, water and the grid; one firm. No smoke, noise or haulage | era `city` |
-| Sizes | 10, 20 or 40 desks, enlarged where it stands | 8,00,000, 14,00,000, 26,00,000 |
+| Opens | From the City, on the town's two acres between the college and the hospital and nowhere else, with the town's water and the grid; one firm (G10). No smoke, noise or haulage | era `city` |
+| The land | Rented from the town, as the mall's: at each close from the firm's cash to the treasury, for the hours it was open | 6,000 a season |
+| Hours | 9:00 to 18:00: no evening light. A festival's day costs it nothing, its clients are elsewhere | |
+| Sizes | 10, 20 or 40 desks, enlarged where it stands, 72 hours; it works on meanwhile | 8,00,000, 14,00,000, 26,00,000 |
 | Run by | You (your one business), a hired head, or a manager. Their output scales the firm's income as a crew's head does (spec 038 §3.1) | 48,000 |
-| Your town's graduates | Any subject. At 6:00 a graduate aged 18 to 59 with no post of yours or the town's takes an empty desk, nearest home first; it counts as a town job | 45,000 a season |
+| Your town's graduates | Any subject. No other crew of yours takes one while the firm has a desk for them. At 6:00 a graduate aged 18 to 59 with no post of yours or the town's takes an empty desk, nearest home first; it counts as a town job | 45,000 a season |
 | *Bring people from other cities* | A switch, on when the firm opens. They fill the desks left empty and are not residents. A graduate of the town who wants work takes the desk of one of them at the next close | 56,000 |
 | Switch off | An empty desk earns nothing and costs nothing | |
 | Pay | In advance at the close, as a crew's | |
 | Steady work | Every desk set to it earns | 60,000 a desk |
 | Projects | Every desk set to them earns, unless a client walks away: one roll a season for all of them. They then earn nothing that season, their pay already spent | 80,000; 0.20, in a recession 0.40 |
-| The roll | In the first hour of the season that you are there, never while you are away (a season is longer than the 72 hours a town runs without you) | |
+| The roll | In the first hour of the season that you are there, or when you return; never while you are away (a season is longer than the 72 hours a town runs without you) | |
 | Changing the desks | Any time, from the next close; the page shows what a usual and a bad season would bring before you change it | starts at all steady |
 | Paid | At each close, for the season just gone | |
 | Idle | With the grid stopped, or the solar park closed (spec 049 §3.4), its desks earn nothing for those hours | |
@@ -108,7 +110,7 @@ Example, 20 desks of your own graduates, 9,00,000 in pay: all steady 12,00,000 e
 | --- | --- | --- |
 | `businesses.json` `mall` | price, hours, units and floor; trades (units, weight, smallest rent, crowd, rival kinds); the shares and limits of §3.2 and §3.3 | shares 0 to 1; weights > 0; every rival kind exists |
 | `businesses.json` `it_firm` | era, needs, buildings, light; the firm's sizes, pay and the two kinds of work | chance 0 to 1 |
-| `map.json` | the mall's plot (`mall_plot`, two acres); the IT firm stands on your own land | |
+| `map.json` | the mall's plot (`mall_plot`, two acres) and the IT firm's (`it_plot`, two acres between the college's and the hospital's) | |
 
 **State:** the mall in save schema 45 (Sprint 56): its floors; each tenant's trade, name, units, lease, minimum, sales of the last two seasons; the names asking. The IT firm in schema 46 (Sprint 57): desks on projects now and from the next close, outsiders, the switch, whether this season was rolled and how it fell. Each hashed once used.
 
@@ -126,8 +128,8 @@ Example, 20 desks of your own graduates, 9,00,000 in pay: all steady 12,00,000 e
 | Event | Consumers |
 | --- | --- |
 | `TenantMovedIn`, `TenantLeft`, `LeaseEnding` | a message, the bell, the away card |
-| `ClientLeft` | a card with what the season will bring, the bell, a phone note |
-| `GraduateHired` | the citizen's card, the college's page |
+| `ClientLeft` | a card with what the season will bring, the bell, the away card (never a phone note: it is not rolled while the app is closed) |
+| `CrewChanged` | the citizen's card says where they work |
 
 ## 6. Decision card
 
@@ -183,7 +185,7 @@ Shop names are made up, never a real brand.
 | --- | --- | --- |
 | The mall full, a season, after its costs | 80,000 before wear and tax, within a third: the price back in 12 to 14 seasons. The plan page counts wear too (about 53,000, 19 seasons at 1,500 people) and gets quicker as the town grows | the shares of clothing and leisure money |
 | The best mix against twelve small shops | 5% to 20% more | the supermarket's crowd |
-| The IT firm, 20 desks on steady work, after its head, power and repairs | about 70,000 with 12 outsiders, 2,00,000 with none | steady pay a desk |
+| The IT firm, 20 desks on steady work, after its head, power and repairs | before the plot's rent and wear: 60,000 to 1,50,000 with 12 outsiders, 1,90,000 to 2,90,000 with none (a usual head does 3 to 6% better than the plan) | steady pay a desk |
 | Projects against steady work, over many seasons | 5% to 10% more | the chance |
 | The town's graduates at a desk | a third to two thirds | pay |
 
@@ -202,5 +204,6 @@ Shop names are made up, never a real brand.
 | G7 Where the mall stands (2026-12-29, Preview 86) | The town's own plot of two acres by the highway, as the college and the hospital have, walled, with a gate in and a gate out |
 | G8 How its plot is paid for (2026-12-29) | A: rented from the town, 6,000 a season, as an estate plot |
 | G9 A season that ends while you sleep (2026-12-29, Sprint 56's review) | A: what waits for you happens when you next open the game. Before, a player who sleeps at midnight kept every shop and saw the same names for ever, and *Let them go* was lost |
+| G10 Where the IT firm stands (2026-12-29, Preview 87) | Two acres of its own between the college and the hospital, whose plot moves an acre east; rented from the town, 6,000 a season; a green campus with a way in and a way out that nothing blocks |
 
 **Open:** none.

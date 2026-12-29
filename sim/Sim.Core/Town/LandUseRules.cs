@@ -181,6 +181,25 @@ namespace Sim.Core.Town
             return false;
         }
 
+        /// <summary>The town's acres kept for one business (a place kind of the map: the mall's, the IT firm's), in order.</summary>
+        public static IReadOnlyList<int> TownPlot(Simulation sim, string kind)
+        {
+            var tiles = new List<int>();
+            foreach (PlaceDef p in sim.Config.Game.Map.Places) if (p.Kind == kind) tiles.Add(p.Tile);
+            tiles.Sort();
+            return tiles;
+        }
+
+        public static IReadOnlyList<int> TownPlot(Simulation sim, BusinessTypeDef t) { return TownPlot(sim, t.Plot); }
+
+        /// <summary>What that plot still needs before it can be built on: the town's water and its grid.</summary>
+        public static RejectReason TownPlotLacks(Simulation sim, BusinessTypeDef t)
+        {
+            IReadOnlyList<int> plot = TownPlot(sim, t);
+            if (plot.Count == 0) return RejectReason.PlotNotReady;
+            return Missing(sim, sim.State.Land.Tiles[plot[0]].ParcelId, (PlotNeed)t.Needs) == PlotNeed.None ? RejectReason.None : RejectReason.PlotNotReady;
+        }
+
         /// <summary>Whether this kind may be founded on this acre: the parcel's use, then a ready plot (spec 036 §3.2, §3.4). Pitches are not asked.</summary>
         public static RejectReason CanFound(Simulation sim, BusinessTypeDef type, int tileId)
         {

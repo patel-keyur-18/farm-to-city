@@ -9,6 +9,7 @@ chimney's own place, so the game draws it exactly where it draws the building. U
 """
 import math
 import random
+import sys
 
 import bmesh
 import bpy
@@ -1529,7 +1530,7 @@ MALL_GATES = (-0.545, 0.545)                                   # the way in and 
 MALL_GATE_W = 0.092
 
 
-def mall_wall(o, rnd, stage):
+def mall_wall(o, rnd, stage, wall=None, cope=None):
     """A low wall all round it, closed but for two car gates in front: piers, a terracotta coping, and at each gate two lamp pillars and a raised barrier."""
     lx, sy, t, h = TEXTILE_LONG - 0.006, TEXTILE_SHORT - 0.006, 0.012, 0.030
     g = MALL_GATE_W / 2 + 0.012
@@ -1541,7 +1542,7 @@ def mall_wall(o, rnd, stage):
             F.brick_wall(b, rnd, *((a, at, c, at) if axis == "x" else (at, a, at, c)), 0.0, 0.026, thick=t, ragged=True)
         o += b.objects()
         return
-    wall, cope = lime("mallWall", 0xE9D8B4), lime("mallTerra", 0xB4573A)
+    wall, cope = wall or lime("mallWall", 0xE9D8B4), cope or lime("mallTerra", 0xB4573A)
     for k, (axis, at, a, c) in enumerate(runs):
         n, mid, hh = c - a, (a + c) / 2, h - 0.0004 * k       # each run a hair lower than the last: tops in one plane render black at the corners
         o.append(box("mallWall", (n, t, hh) if axis == "x" else (t, n, hh), (mid, at, hh / 2) if axis == "x" else (at, mid, hh / 2), wall))
@@ -1771,6 +1772,339 @@ def model_mall(size, stage):
     for lx in (-0.158, 0.155, 0.6):
         o.append(F.rod("lampPost", (lx, -0.187, 0.004), (lx, -0.187, 0.115), 0.0025, F.iron(), segs=8))
         o.append(ball("lampGlobe", 0.0085, (lx, -0.187, 0.121), paint("lampCream", 0xF4ECC8)))
+    return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+
+
+# ---------------------------------------------------------------- the IT firm (US-355, spec 051 §3.5)
+IT_SIZES = (                                                    # 10, 20 and 40 desks: the office grows wider, then higher, then gains a second block (spec 051 §3.5)
+    dict(w=0.40, floors=2, bays=5, coolers=3, cars=2, scooters=4, wing=0),
+    dict(w=0.54, floors=3, bays=7, coolers=5, cars=3, scooters=6, wing=0),
+    dict(w=0.54, floors=4, bays=7, coolers=6, cars=4, scooters=8, wing=3),
+)
+IT_BASE, IT_STOREY, IT_BACK, IT_D = 0.024, 0.100, 0.262, 0.215
+IT_END, IT_TOWER = 0.062, 0.0                                   # the main block's right end, and the stair tower over the door in line with the gate
+IT_WING = (0.170, 0.530)                                        # the second block, at 40 desks
+IT_LANE = -0.238                                                # the one-way drive along the front, from the way in to the way out
+
+
+def royal_palm(o, x, y, k=1.0, seed=1):
+    """A royal palm: a smooth pale trunk, a green shaft and a crown of arching fronds, each with its leaflets."""
+    rnd = random.Random(seed)
+    b = R.Batch("palm%d" % seed)
+    bark, shaft, rib = mat("palmBark", 0xA79C8A, rough=0.95, grain=0.25, scale=160), paint("palmShaft", 0x7FA24A), paint("palmRib", 0x7E9A3E)
+    greens = [mat("palmLeaf%d" % i, h, rough=0.7, grain=0.15, scale=200) for i, h in enumerate((0x3F7A28, 0x57923A, 0x4B8A30))]
+    h = 0.150 * k
+    F.stick(b, bark, (x, y, 0.0), (x, y, h * 0.55), 0.0088 * k, 0.0078 * k, segs=12)
+    F.stick(b, bark, (x, y, h * 0.55), (x, y, h), 0.0078 * k, 0.0062 * k, segs=12)
+    F.stick(b, shaft, (x, y, h), (x, y, h + 0.026 * k), 0.0064 * k, 0.0040 * k, segs=10)
+    top = h + 0.024 * k
+    for i in range(13):
+        a, lift = i * math.tau / 13 * 2 + rnd.uniform(-0.15, 0.15), (0.95, 0.55, 0.15)[i % 3] + rnd.uniform(-0.1, 0.1)
+        ln, prev = 0.078 * k * rnd.uniform(0.9, 1.08), Vector((x, y, top))
+        for j in range(1, 8):                                   # the rib rises, then hangs under its own weight
+            t = j / 7
+            r_, z_ = ln * t, ln * (lift * t - (0.75 + lift * 0.5) * t * t)
+            q = Vector((x + math.cos(a) * r_, y + math.sin(a) * r_, top + z_))
+            F.stick(b, rib, prev, q, 0.0011 * k, 0.0008 * k, segs=4)
+            for side in (-1, 1):
+                for u in (0.25, 0.75):
+                    m_ = prev.lerp(q, u)
+                    R.leaf(b, greens[(i + j) % 3], m_.x, m_.y, m_.z, 0.030 * k * (1.05 - 0.55 * abs(t - 0.45)), 0.0060 * k, a + side * 0.95, -0.35)
+            prev = q
+    o += b.objects()
+
+
+def hedge(o, x0, y0, x1, y1, h=0.022):
+    """A clipped hedge from one point to another."""
+    w, d = max(0.017, abs(x1 - x0)), max(0.017, abs(y1 - y0))
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    o.append(box("hedge", (w, d, h), (cx, cy, 0.006 + h / 2), mat("hedge", 0x3A6E24, rough=1.0, grain=0.5, scale=420.0), bevel=0.005))
+    rnd, b = random.Random(int((cx * 7 + cy * 13) * 1000)), R.Batch("hedgeLeaves%d" % int((cx * 7 + cy * 13) * 1000))
+    ms = [mat("hedgeLeaf%d" % i, c, rough=0.9, grain=0.15) for i, c in enumerate((0x3F7A28, 0x57923A, 0x2F6420))]
+    for i in range(int((w + d) * 1100)):
+        R.leaf(b, ms[i % 3], cx + rnd.uniform(-w / 2, w / 2), cy + rnd.uniform(-d / 2, d / 2), 0.006 + h * rnd.uniform(0.55, 1.02), 0.008, 0.0045, rnd.uniform(0, math.tau), rnd.uniform(0.1, 1.0))
+    o += b.objects()
+
+
+def flower_bed(o, x, y, w, d, hexes, seed):
+    """An oval bed of low flowers on dark earth, one colour a ring."""
+    rnd = random.Random(seed)
+    n = 40
+    rim = [(x + math.cos(i * math.tau / n) * w / 2, y + math.sin(i * math.tau / n) * d / 2) for i in range(n)]
+    o.append(R.poly_mesh("bedEarth", [(u, v, 0.0098) for u, v in rim] + [(u, v, 0.004) for u, v in rim],
+                         [tuple(range(n))] + [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)], mat("bedEarth", 0x5A3B22, rough=1.0, grain=0.3, scale=200), outline=False))
+    b = R.Batch("bed%d" % seed)
+    green = mat("bedLeaf", 0x4B8A30, rough=0.95, grain=0.2)
+    ms = [paint("bloom%x" % h, h) for h in hexes]
+    for i in range(int(w * d * 26000)):
+        a, t = rnd.uniform(0, math.tau), math.sqrt(rnd.uniform(0, 1))
+        px, py = x + math.cos(a) * t * w * 0.47, y + math.sin(a) * t * d * 0.47
+        b.sphere(green, 0.0040, Matrix.Translation((px, py, 0.012)), segs=6, rings=4)
+        b.sphere(ms[min(len(ms) - 1, int((1 - t) * len(ms)))], 0.0032, Matrix.Translation((px, py, 0.0168)), segs=6, rings=4)
+    o += b.objects()
+
+
+def fountain(o, x, y):
+    """A round stone basin with a small raised bowl; still water, so the picture never lies about running."""
+    stone, water = F.concrete(0), mat("poolWater", 0x4E9DB4, rough=0.06, grain=0.05, scale=60)
+    o.append(cyl("basin", 0.050, 0.050, 0.018, (x, y, 0.015), stone, segs=44))
+    o.append(cyl("basinWater", 0.043, 0.043, 0.003, (x, y, 0.0235), water, segs=44))
+    o.append(cyl("bowlFoot", 0.010, 0.006, 0.034, (x, y, 0.040), stone, segs=20))
+    o.append(cyl("bowl", 0.008, 0.024, 0.010, (x, y, 0.060), stone, segs=32))
+    o.append(cyl("bowlWater", 0.020, 0.020, 0.002, (x, y, 0.0648), water, segs=32))
+
+
+def it_plot(o, rnd, stage):
+    """Its two acres: a lawn from wall to wall (bare earth while it is built), a low plastered wall with a way in and a way out, a one-way drive
+    between them that nothing stands on, and a paved walk along the front."""
+    lx, ly = TEXTILE_LONG - 0.006, TEXTILE_SHORT - 0.006
+    if stage == "building":
+        o.append(box("itEarth", (2 * lx, 2 * ly, 0.005), (0, 0, 0.0025), mat("yardEarth", 0x9C7B52, rough=1.0, grain=0.2, scale=90.0)))
+    else:
+        o.append(box("itLawn", (2 * lx, 2 * ly, 0.005), (0, 0, 0.0025), mat("campusLawn", 0x5F8F34, rough=1.0, grain=0.35, scale=240.0)))
+        o.append(box("itWalk", (1.12, 0.062, 0.0014), (0, IT_BACK - IT_D - 0.045, 0.0056), mat("paving", 0xB9AE9A, rough=0.95, grain=0.16, scale=60)))
+        for i in range(1, 24):
+            o.append(box("paveJoint", (0.0012, 0.062, 0.0004), (-0.56 + i * 1.12 / 24, IT_BACK - IT_D - 0.045, 0.0064), mat("paveJoint", 0x8F8574)))
+    mall_wall(o, rnd, stage, lime("itWall", 0xE6DCC6), lime("itCope", 0x53656E))   # the mall's own gates: a way in on the left, a way out on the right
+    tar = mat("mallDrive", 0x55524E, rough=0.95, grain=0.22, scale=150)
+    for gx in MALL_GATES:                                      # each gate's ramp runs over the verge to the highway's edge
+        o.append(box("itApron", (MALL_GATE_W, 0.335, 0.0066), (gx, -TEXTILE_SHORT + 0.025 - 0.1675, 0.0035), tar))
+    if stage == "building":
+        return
+    o.append(box("itDrive", (MALL_GATES[1] - MALL_GATES[0] + MALL_GATE_W, 0.076, 0.0012), (0, IT_LANE, 0.0060), tar))
+    for i, gx in enumerate(MALL_GATES):
+        for ay in (-0.075, -0.20):
+            painted_arrow(o, gx, -TEXTILE_SHORT + ay, math.pi / 2 if i == 0 else -math.pi / 2, 0.0078)
+    for x in (-0.36, -0.16, 0.18, 0.36):
+        painted_arrow(o, x, IT_LANE, 0.0, 0.0074)
+    o.append(box("itDoorPath", (0.090, 0.130, 0.0010), (0, -0.128, 0.0052), mat("redPath", 0xA8583E, rough=0.95, grain=0.18, scale=120)))
+    for i in range(5):                                         # a zebra crossing over the drive's end of it
+        o.append(box("zebra", (0.011, 0.070, 0.0006), (-0.040 + i * 0.020, IT_LANE, 0.0069), paint("bayWhite", 0xEDE8DB)))
+
+
+def it_window(o, x0, x1, y, z, h, rnd):
+    """One bay of an office floor from outside: tinted glass, two desks with lit screens and someone at one of them, steel mullions."""
+    w, cx = x1 - x0, (x0 + x1) / 2
+    o.append(box("itGlass", (w, 0.004, h), (cx, y - 0.0005, z + h / 2), mat("itGlass", 0x3F6474, rough=0.12, grain=0.08, scale=50)))
+    for k in (0, 1):
+        dx = x0 + w * (0.28 + 0.44 * k)
+        o.append(box("itDesk", (w * 0.36, 0.0025, 0.0028), (dx, y - 0.0028, z + h * 0.24), paint("itDeskWood", 0xC9A46A)))
+        o.append(box("itScreenEdge", (0.0150, 0.0025, 0.0115), (dx, y - 0.0030, z + h * 0.24 + 0.0085), paint("itDark", 0x1F2428)))
+        o.append(box("itScreen", (0.0128, 0.0025, 0.0092), (dx, y - 0.0036, z + h * 0.24 + 0.0085), paint("itScreen%d" % k, rnd.choice((0x7FD0E8, 0xA6E3B0, 0xF2D27A, 0x9DB8F0)))))
+    if rnd.random() < 0.6:
+        c = rnd.choice((0xC8402F, 0xE6B422, 0x2F8A57, 0xF1EBDA, 0xB04A86))
+        px = x0 + w * 0.5
+        o.append(box("itShirt", (0.0100, 0.0024, 0.0130), (px, y - 0.0026, z + h * 0.24 + 0.0060), paint("shop%x" % c, c), bevel=0.001))
+        o.append(ball("itHead", 0.0042, (px, y - 0.0026, z + h * 0.24 + 0.0165), paint("shopSkin", 0x8A5A38), scale=(1, 0.5, 1)))
+    for i in (0, 1):
+        o.append(box("itMullion", (0.0022, 0.008, h), (x0 + i * w, y - 0.002, z + h / 2), alu()))
+
+
+def it_tower(o, tx, front, h, top, white, indigo):
+    """The stair tower: taller than the roof, glass from the door up, an indigo panel with a painted screen on both faces that show."""
+    tw = 0.082
+    # the stair tower: taller than the roof, glass from the door up, an indigo panel with a painted screen
+    pt, py = top + 0.052, front - 0.026
+    td = 0.090
+    o.append(box("itTowerFoot", (tw + 0.016, td + 0.008, IT_BASE - 0.0006), (tx, py + td / 2, (IT_BASE - 0.0006) / 2), F.concrete(1), bevel=0.002))
+    o.append(box("itTower", (tw, td, pt - IT_BASE), (tx, py + td / 2, (pt + IT_BASE) / 2), indigo, bevel=0.002))
+    gh = h - 0.082
+    if gh > 0.03:
+        o.append(box("itTowerGlass", (tw - 0.026, 0.004, gh), (tx, py - 0.0008, IT_BASE + 0.090 + gh / 2), mall_glass()))
+        for i in range(3):
+            o.append(box("itTowerBar", (0.0024, 0.0075, gh), (tx - (tw - 0.026) / 2 + i * (tw - 0.026) / 2, py - 0.0012, IT_BASE + 0.090 + gh / 2), steel()))
+        for i in range(1, int(gh / 0.034) + 1):
+            o.append(box("itTowerBar", (tw - 0.026, 0.0070, 0.0022), (tx, py - 0.0012, IT_BASE + 0.090 + i * 0.034 - 0.006), steel()))
+    o.append(box("itDoorGlass", (0.050, 0.006, 0.066), (tx, py - 0.0010, IT_BASE + 0.033), mat("mallDoor", 0x86A6AC, rough=0.12, grain=0.06)))
+    for dx in (-0.0255, 0.0, 0.0255):
+        o.append(box("itDoorEdge", (0.0026, 0.0085, 0.066), (tx + dx, py - 0.0010, IT_BASE + 0.033), steel()))
+    o.append(box("itCanopy", (0.100, 0.052, 0.006), (tx, py - 0.022, IT_BASE + 0.0765), white, bevel=0.0015))
+    for sx in (-1, 1):
+        o.append(F.rod("itCanopyPost", (tx + sx * 0.043, py - 0.043, 0.005), (tx + sx * 0.043, py - 0.043, IT_BASE + 0.0735), 0.0024, steel(), segs=10))
+    for k in range(2):
+        o.append(box("itStep", (0.092 - 0.012 * k, 0.018, 0.010 * (k + 1)), (tx, py - 0.022 + 0.012 * k, 0.005 + 0.005 * (k + 1)), F.concrete(1)))
+    ez = pt - 0.026                                            # the sign: a white screen with two amber angle brackets, on both faces that show
+    for face in ("front", "end"):
+        def on(name, across, high, off, up, m, rot=0.0, lift=0.0):
+            if face == "front":
+                o.append(box(name, (across, 0.004, high), (tx + off, py - 0.0015 - lift, ez + up), m, rot=Matrix.Rotation(rot, 3, "Y")))
+            else:
+                o.append(box(name, (0.004, across, high), (tx + tw / 2 + 0.0015 + lift, py + td / 2 + off, ez + up), m, rot=Matrix.Rotation(-rot, 3, "X")))
+        on("itSign", 0.050, 0.032, 0, 0, paint("gateWhite", 0xF1EEE4))
+        on("itSignFace", 0.044, 0.026, 0, 0, indigo, lift=0.0008)
+        amber = paint("itAmber", 0xF0B53A)
+        for s_ in (-1, 1):
+            for v in (-1, 1):
+                on("itBracket", 0.0105, 0.0030, s_ * 0.0125, v * 0.0034, amber, rot=s_ * v * 0.75, lift=0.0016)
+
+
+def it_block(o, rnd, x0, x1, floors, bays, coolers, tx=None):
+    """One office block, a band of glass on each floor with slate sunshades and terracotta fins; with tx, the stair tower over the door there."""
+    w, d, cx = x1 - x0, IT_D, (x0 + x1) / 2
+    cy, front, h, tw = IT_BACK - d / 2, IT_BACK - d, floors * IT_STOREY, 0.082
+    o.append(box("itPlinth", (w + 0.024, d + 0.024, IT_BASE), (cx, cy, IT_BASE / 2), F.concrete(1), bevel=0.003))
+    white, terra, slate, indigo = lime("itWhite", 0xEFEAE0), lime("mallTerra", 0xB4573A), paint("itSlate", 0x53656E), paint("itIndigo", 0x2C3C66)
+    o.append(box("itWalls", (w, d, h), (cx, cy, IT_BASE + h / 2), white, bevel=0.002))
+    inner = (x0 + 0.012, x1 - 0.012)
+    bw = (inner[1] - inner[0]) / bays
+    for k in range(floors):
+        zz = IT_BASE + k * IT_STOREY
+        for i in range(bays):
+            a = inner[0] + i * bw
+            if tx is not None and a + bw > tx - tw / 2 + 0.004 and a < tx + tw / 2 - 0.004:
+                if a < tx - tw / 2 - 0.022:                    # the part of a bay left of the tower
+                    it_window(o, a + 0.002, tx - tw / 2 - 0.002, front, zz + 0.026, 0.050, rnd)
+                elif a + bw > tx + tw / 2 + 0.022:
+                    it_window(o, tx + tw / 2 + 0.002, a + bw - 0.002, front, zz + 0.026, 0.050, rnd)
+                continue
+            it_window(o, a + 0.002, a + bw - 0.002, front, zz + 0.026, 0.050, rnd)
+        o.append(box("itShade", (w + 0.012, 0.024, 0.0045), (cx, front - 0.010, zz + 0.0800), slate, bevel=0.001))
+        for i in range(4):                                     # the right end looks at the camera too
+            gy = front + 0.022 + (d - 0.044) * (i + 0.5) / 4
+            o.append(box("itEndGlass", (0.004, (d - 0.044) / 4 - 0.006, 0.046), (x1 + 0.0005, gy, zz + 0.050), mat("itGlass", 0x3F6474, rough=0.12, grain=0.08, scale=50)))
+            if (i + k) % 2 == 0:
+                o.append(box("itScreenEdge", (0.0025, 0.0140, 0.0110), (x1 + 0.0028, gy, zz + 0.045), paint("itDark", 0x1F2428)))
+                o.append(box("itScreen", (0.0025, 0.0118, 0.0088), (x1 + 0.0034, gy, zz + 0.045), paint("itScreen0", 0x7FD0E8)))
+        o.append(box("itEndShade", (0.020, d + 0.004, 0.0045), (x1 + 0.008, cy, zz + 0.0801), slate, bevel=0.001))
+        o.append(box("itBand", (w + 0.004, d + 0.004, 0.008), (cx, cy, zz + 0.0145), terra if k == 0 else white))
+    for i in range(bays + 1):                                  # terracotta fins between the bays, from the first floor to the roof
+        fx = inner[0] + i * bw
+        if tx is not None and abs(fx - tx) < tw / 2 + 0.008:
+            continue
+        o.append(box("itFin", (0.0055, 0.018, h - IT_STOREY + 0.004), (fx, front - 0.008, IT_BASE + IT_STOREY + (h - IT_STOREY) / 2 + 0.002), terra, bevel=0.0008))
+    top = IT_BASE + h
+    if tx is not None:
+        it_tower(o, tx, front, h, top, white, indigo)
+    # the roof: a parapet, coolers in rows, a dish, a tank
+    o.append(box("itRoof", (w - 0.012, d - 0.012, 0.003), (cx, cy, top + 0.0012), mat("roofPale", 0xCFC7B6, rough=0.95, grain=0.2, scale=70)))
+    for sx in (-1, 1):
+        o.append(box("itParapetS", (0.009, d - 0.018, 0.018), (cx + sx * (w / 2 - 0.0045), cy, top + 0.009), white))
+        o.append(box("itCopingS", (0.013, d - 0.026, 0.004), (cx + sx * (w / 2 - 0.0045), cy, top + 0.020), slate))
+    for yy in (front + 0.0045, IT_BACK - 0.0045):
+        o.append(box("itParapetF", (w, 0.009, 0.018), (cx, yy, top + 0.009), white))
+        o.append(box("itCopingF", (w + 0.004, 0.013, 0.004), (cx, yy, top + 0.020), slate))
+    for i in range(coolers):
+        ax, ay = x0 + 0.055 + (i % 3) * 0.066, IT_BACK - 0.050 - (i // 3) * 0.062
+        o.append(box("cooler", (0.046, 0.036, 0.026), (ax, ay, top + 0.0155), alu(), bevel=0.002))
+        o.append(cyl("coolerFan", 0.0125, 0.0125, 0.003, (ax, ay, top + 0.0295), soot(), segs=22))
+        o.append(cyl("coolerHub", 0.0042, 0.0042, 0.0042, (ax, ay, top + 0.0296), alu(), segs=12))
+    water_tank(o, x1 - 0.045, IT_BACK - 0.045, h=top + 0.004)
+    if tx is None:
+        return
+    dx, dy = tx - 0.090, IT_BACK - 0.065
+    o.append(F.rod("dishPole", (dx, dy, top), (dx, dy, top + 0.044), 0.0034, F.iron(), segs=10))
+    o.append(cyl("dish", 0.030, 0.006, 0.010, (dx + 0.006, dy - 0.010, top + 0.054), paint("dishWhite", 0xE4E2DA), segs=30, rot=Matrix.Rotation(math.radians(58), 3, "X") @ Matrix.Rotation(math.radians(180), 3, "X")))
+    o.append(F.rod("dishArm", (dx + 0.006, dy - 0.012, top + 0.054), (dx + 0.010, dy - 0.040, top + 0.072), 0.0014, F.iron(), segs=6))
+
+
+def it_rising(o, rnd, x0, x1, floors):
+    """A block while it is built: columns and slabs up to one floor short, brick going up behind, scaffolding in front."""
+    w, cx, front, cy = x1 - x0, (x0 + x1) / 2, IT_BACK - IT_D, IT_BACK - IT_D / 2
+    post, slab, up = F.concrete(1), F.concrete(0), max(1, floors - 1)
+    o.append(box("itPlinth", (w + 0.024, IT_D + 0.024, IT_BASE), (cx, cy, IT_BASE / 2), F.concrete(1), bevel=0.003))
+    b = R.Batch("itRising%d" % int(x0 * 1000))
+    for k in range(up):
+        zz = IT_BASE + k * IT_STOREY
+        for i in range(5):
+            for y in (front + 0.012, IT_BACK - 0.012):
+                o.append(box("frameColumn", (0.016, 0.016, IT_STOREY - 0.010), (x0 + 0.012 + i * (w - 0.024) / 4, y, zz + (IT_STOREY - 0.010) / 2), post))
+        o.append(box("frameSlab", (w, IT_D, 0.010), (cx, cy, zz + IT_STOREY - 0.0055), slab, bevel=0.0012))
+        high = 0.080 if k < up - 1 else 0.045
+        F.brick_wall(b, rnd, x0 + 0.012, IT_BACK - 0.02, x1 - 0.012, IT_BACK - 0.02, zz, zz + high, thick=0.013, ragged=True)
+        F.brick_wall(b, rnd, x1 - 0.014, front + 0.03, x1 - 0.014, IT_BACK - 0.03, zz, zz + high * 0.8, thick=0.013, ragged=True)
+        F.brick_wall(b, rnd, x0 + 0.02, front + 0.012, cx - 0.02, front + 0.012, zz, zz + high * 0.6, thick=0.013, ragged=True)
+    top = IT_BASE + up * IT_STOREY
+    F.scaffold(b, rnd, (cx + 0.02, x1 + 0.02), (front - 0.032, front - 0.008), top + 0.02, tuple(0.09 + 0.09 * i for i in range(up)))
+    o += b.objects()
+    for i in range(10):                                        # iron rods standing out of the columns still to rise
+        px = x0 + 0.012 + (i // 2) * (w - 0.024) / 4 + (0.004 if i % 2 else -0.004)
+        o.append(F.rod("starter", (px, front + 0.012, top - 0.004), (px, front + 0.012, top + 0.026), 0.0012, F.rusty(), segs=5))
+
+
+def model_it_office(size, stage):
+    """The IT firm on its own two acres by the highway: a white office of 2, 3 or 4 floors with lit screens behind its glass and an indigo stair tower over the
+    door, and at 40 desks a second block joined by a glass bridge; parking on the left, a garden with neems and tea tables on the right, a low wall with a way in and a way out, and a clear drive between them."""
+    z = IT_SIZES[size]
+    rnd = random.Random(3550 + size)
+    o = []
+    front = IT_BACK - IT_D
+    it_plot(o, rnd, stage)
+    if stage == "building":
+        it_rising(o, rnd, IT_END - z["w"], IT_END, z["floors"])
+        if z["wing"]:
+            it_rising(o, rnd, IT_WING[0], IT_WING[1], z["wing"])
+        b = R.Batch("itLitter")
+        F.building_litter(b, rnd, -0.42, -0.30, -0.14)
+        for k in range(3):
+            F.brick_stack(b, rnd, -0.20 + k * 0.05, -0.17, columns=3, rows=3)
+        o += b.objects()
+        rebar_bundle(o, 0.36, -0.20, 0.006, n=9, length=0.20)
+        mixer(o, 0.18, -0.13)
+        return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+    it_block(o, rnd, IT_END - z["w"], IT_END, z["floors"], z["bays"], z["coolers"], tx=IT_TOWER)
+    if z["wing"]:
+        it_block(o, rnd, IT_WING[0], IT_WING[1], z["wing"], 5, 4)
+        bz, by = IT_BASE + IT_STOREY, IT_BACK - 0.095            # the glass bridge between the two first floors
+        n = IT_WING[0] - IT_END
+        mx = (IT_WING[0] + IT_END) / 2
+        o.append(box("itBridgeFloor", (n + 0.004, 0.056, 0.008), (mx, by, bz + 0.004), F.concrete(0)))
+        o.append(box("itBridgeGlass", (n, 0.050, 0.052), (mx, by, bz + 0.034), mall_glass()))
+        o.append(box("itBridgeRoof", (n + 0.002, 0.060, 0.006), (mx, by, bz + 0.063), paint("itSlate", 0x53656E)))
+        for i in range(1, 4):
+            o.append(box("itBridgeBar", (0.0024, 0.053, 0.052), (IT_END + n * i / 4, by, bz + 0.034), steel()))
+    # the left: a small car park opening on the drive, scooters under a tin shade beside the door
+    tar = mat("mallDrive", 0x55524E, rough=0.95, grain=0.22, scale=150)
+    white = paint("bayWhite", 0xEDE8DB)
+    o.append(box("itPark", (0.312, 0.116, 0.0010), (-0.324, -0.143, 0.0058), tar))
+    for i in range(5):
+        o.append(box("bayLine", (0.0028, 0.100, 0.0006), (-0.476 + i * 0.076, -0.138, 0.0067), white))
+    for i, c in enumerate((0xE9E5DA, 0xB0352B, 0x2F5D8C, 0xD9A02E)[:z["cars"]]):
+        small_car(o, -0.438 + i * 0.076, -0.136, c, turn=math.pi / 2 if i % 2 else -math.pi / 2)
+    sx0, sy0 = -0.110, -0.128
+    o.append(box("itStand", (0.104, 0.112, 0.0012), (sx0, sy0, 0.0060), tar))
+    for dx in (-0.046, 0.046):
+        for dy in (-0.048, 0.048):
+            o.append(F.rod("shadePost", (sx0 + dx, sy0 + dy, 0.005), (sx0 + dx, sy0 + dy, 0.058), 0.0024, F.iron(), segs=8))
+    o.append(F.tin_sheet("scooterShade", 0.108, 0.120, 0.061, F.tin(), tilt=math.radians(5), ribs=9, amp=0.0028, cx=sx0, cy=sy0))
+    cols = (0xB0352B, 0x2F8A57, 0xE6B422, 0x3565A8, 0xE9E5DA, 0x5A3E7A, 0xD97A2B, 0x2A2C2E)
+    for i in range(z["scooters"]):
+        scooter(o, sx0 - 0.030 + (i % 4) * 0.020, sy0 - 0.024 + (i // 4) * 0.050, cols[i])
+    # hedges along the wall between and beside the gates, never across one; palms on the lawns
+    lx, ly = TEXTILE_LONG - 0.026, TEXTILE_SHORT - 0.022
+    clear = MALL_GATE_W / 2 + 0.030
+    hedge(o, MALL_GATES[0] + clear, -ly, MALL_GATES[1] - clear, -ly, h=0.018)
+    hedge(o, lx, -0.170, lx, 0.215)
+    hedge(o, -lx, -0.170, -lx, 0.215)
+    for n, (px, py) in enumerate(((-0.545, -0.110), (0.170, -0.182), (0.425, -0.182))):
+        royal_palm(o, px, py, k=0.82 + 0.05 * (n % 3), seed=60 + n)
+    # the right: a garden with a fountain, a ring path, tea tables and flower beds
+    gx, gy = 0.270, -0.112
+    walk = mat("paving", 0xB9AE9A, rough=0.95, grain=0.16, scale=60)
+    o.append(cyl("ringPath", 0.076, 0.076, 0.0016, (gx, gy, 0.0057), walk, segs=48))
+    fountain(o, gx, gy)
+    V = sys.modules["real_village"]
+    flower_bed(o, 0.120, -0.108, 0.085, 0.036, (0xE8932A, 0xC8402F), 1)
+    flower_bed(o, 0.480, -0.070, 0.085, 0.036, (0xB04A86, 0xF1EBDA), 3)
+    pale = lime("mallPale", 0xF0E6CF)
+    for i in range(2):
+        tx, ty = 0.395 + i * 0.078, -0.100 - i * 0.034
+        o.append(cyl("cafeTop", 0.018, 0.018, 0.003, (tx, ty, 0.036), pale, segs=26))
+        o.append(cyl("cafeLeg", 0.0022, 0.0022, 0.026, (tx, ty, 0.023), F.iron(), segs=8))
+        umbrella(o, tx, ty, 0.094, 0.040, 0.015, cloth("cafe%d" % i, (0xD2691E, 0x2F7D45)[i]), cloth("cafeCream", 0xFBEBC2), name="cafe%d" % i)
+        for a in (0.5, 2.6, 4.7):
+            o.append(box("cafeSeat", (0.013, 0.013, 0.003), (tx + math.cos(a) * 0.029, ty + math.sin(a) * 0.029, 0.0245), F.wood(2), bevel=0.001))
+            o.append(cyl("cafeSeatLeg", 0.0016, 0.0016, 0.014, (tx + math.cos(a) * 0.029, ty + math.sin(a) * 0.029, 0.017), F.iron(), segs=6))
+    V.shade_tree(o, -0.585, 0.090, k=1.05, seed=3551)
+    V.shade_tree(o, 0.590, -0.020, k=0.85, seed=3552)
+    if z["w"] < 0.5:
+        V.shade_tree(o, -0.430, 0.150, k=1.0, seed=3555)
+    if not z["wing"]:                                          # the room the second block will take: a grove
+        for i, (px, py, k) in enumerate(((0.210, 0.170, 0.95), (0.370, 0.110, 1.05), (0.540, 0.165, 1.0))):
+            V.shade_tree(o, px, py, k=k, seed=3560 + i)
+        flower_bed(o, 0.200, 0.050, 0.110, 0.036, (0xC8402F, 0xE6B422), 5)
+    for lx in (-0.180, 0.335):                                 # lamps on the lawns, off the drive
+        o.append(F.rod("lampPost", (lx, -0.190, 0.004), (lx, -0.190, 0.115), 0.0025, F.iron(), segs=8))
+        o.append(ball("lampGlobe", 0.0085, (lx, -0.190, 0.121), paint("lampCream", 0xF4ECC8)))
     return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
 
 
@@ -3019,6 +3353,11 @@ def install(render, samples, animals, ground, farm):
             for stage in ("done", "building"):
                 sprites["textile_mill%s%s_%s" % (suffix, "_building" if stage == "building" else "", face)] = (
                     lambda size=size, stage=stage, face=face: lambda: face_mill(model_textile_mill(size, stage), face))()
+    for size in range(3):
+        suffix = "" if size == 0 else "_%d" % size
+        for stage in ("done", "building"):
+            sprites["it_firm%s%s_s" % (suffix, "_building" if stage == "building" else "")] = (
+                lambda size=size, stage=stage: lambda: R.refit(model_it_office(size, stage), R.FACINGS["s"]))()
     sprites["mall_s"] = lambda: R.refit(model_mall(0, "done"), R.FACINGS["s"])   # one plot, its front to the highway: one way round
     sprites["mall_1_s"] = lambda: R.refit(model_mall(1, "done"), R.FACINGS["s"])   # the second floor goes up while the ground floor trades: no site of its own
     sprites["mall_building_s"] = lambda: R.refit(model_mall(0, "building"), R.FACINGS["s"])
@@ -3037,7 +3376,7 @@ def install(render, samples, animals, ground, farm):
         sprites["hotel%s_s" % suffix] = (lambda size=size: lambda: R.refit(model_hotel(size, "done"), R.FACINGS["s"]))()
         sprites["hotel%s_building_s" % suffix] = (lambda size=size: lambda: R.refit(model_hotel(size, "building"), R.FACINGS["s"]))()
     sprites["house_for_sale_sign"] = lambda: model_for_sale_sign()
-    own = [n for n in sprites if n.startswith("rice_") or n.startswith("food_plant") or n.startswith("textile_mill") or n.startswith("mall") or n.startswith("construction_firm") or n.startswith("truck_company") or n.startswith("bus_company") or n.startswith("hardware_store") or n.startswith("dairy_farm") or n.startswith("private_clinic") or n.startswith("hotel") or n == "house_for_sale_sign"]
+    own = [n for n in sprites if n.startswith("rice_") or n.startswith("food_plant") or n.startswith("textile_mill") or n.startswith("mall") or n.startswith("it_firm") or n.startswith("construction_firm") or n.startswith("truck_company") or n.startswith("bus_company") or n.startswith("hardware_store") or n.startswith("dairy_farm") or n.startswith("private_clinic") or n.startswith("hotel") or n == "house_for_sale_sign"]
     sprites["kiln_smoke"] = lambda: smoke("kilnSmoke", KILN_CHIMNEY, R.BUILDING_SCALE * R.MILL_SCALE,
                                           ((0.0, 0.026, 0.026), (0.008, 0.07, 0.036), (0.026, 0.118, 0.047), (0.054, 0.166, 0.056), (0.09, 0.206, 0.06)), 0.42, 190.0, 7)
     sprites["kitchen_smoke"] = lambda: smoke("kitchenSmoke", RESTAURANT_CHIMNEY, R.BUILDING_SCALE * R.VILLAGE_SCALE,

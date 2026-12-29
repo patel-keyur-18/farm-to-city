@@ -69,6 +69,9 @@ namespace Sim.Core.Maths
 
         /// <summary>Who asks for a unit in the mall (spec 051 §3.2): key = the season the list is for, counter = what is drawn.</summary>
         Mall = 31,
+
+        /// <summary>Whether a client of the IT firm walks away (spec 051 §3.5): key = the season, counter 1.</summary>
+        ItFirm = 32,
     }
 
     /// <summary>

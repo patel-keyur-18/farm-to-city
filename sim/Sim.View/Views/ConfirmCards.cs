@@ -44,7 +44,7 @@ namespace Sim.View.Views
             Add(ConfirmKind.Everyday, typeof(Sow), typeof(Harvest), typeof(Spray), typeof(PickFruit), typeof(PickGarden), typeof(SowGarden), typeof(PickOrchard),
                 typeof(SellToTrader), typeof(DeliverOrder), typeof(GoToMandi), typeof(Buy), typeof(BuyMedicine), typeof(HireLabourers), typeof(Offer), typeof(Withdraw),
                 typeof(SetBorewellAcres), typeof(SetBusiness), typeof(SetBuyGreenFodder), typeof(SetKeepHeifers), typeof(SetMilkRound), typeof(LetShop), typeof(EndShopLease), typeof(RenewShopLease), typeof(SetHireOut), typeof(SetMachineOperator), typeof(ClearMachineOperator), typeof(SetDietPlan), typeof(SetEatFromStore), typeof(SetLabourSplit),
-                typeof(SetLongDays), typeof(SetMillShare), typeof(SetTruckRate), typeof(SetBusFare), typeof(SetBusRoads), typeof(LetToSell), typeof(SetBuyOnlyIfPays), typeof(SetMustardGrain), typeof(SetMaintenance), typeof(SetMix), typeof(SetPumpAcres), typeof(SetShop), typeof(SetStallGoods), typeof(SetTerms), typeof(SetManagerTarget), typeof(JoinHolding), typeof(LeaveHolding), typeof(SetHoldingTarget), typeof(CancelBusinessSale), typeof(AcceptDeal), typeof(DeclineDeal), typeof(SetTuitionFee), typeof(SetFeePreset), typeof(SetDish), typeof(SetStandingOrder), typeof(SetKhata), typeof(SetKhataLimit), typeof(CutOffHousehold),
+                typeof(SetLongDays), typeof(SetDesks), typeof(SetOutsiders), typeof(SetMillShare), typeof(SetTruckRate), typeof(SetBusFare), typeof(SetBusRoads), typeof(LetToSell), typeof(SetBuyOnlyIfPays), typeof(SetMustardGrain), typeof(SetMaintenance), typeof(SetMix), typeof(SetPumpAcres), typeof(SetShop), typeof(SetStallGoods), typeof(SetTerms), typeof(SetManagerTarget), typeof(JoinHolding), typeof(LeaveHolding), typeof(SetHoldingTarget), typeof(CancelBusinessSale), typeof(AcceptDeal), typeof(DeclineDeal), typeof(SetTuitionFee), typeof(SetFeePreset), typeof(SetDish), typeof(SetStandingOrder), typeof(SetKhata), typeof(SetKhataLimit), typeof(CutOffHousehold),
                 typeof(SetWorkHours), typeof(ClearStandingOrder), typeof(UnzoneParcel), typeof(PutCash), typeof(TakeCash), typeof(CheckReference), typeof(Interview), typeof(PostJob),
                 typeof(RepayLoan), typeof(DepositSavings), typeof(WithdrawSavings), typeof(CoverFromSavings), typeof(TakeBackSavingsCover), typeof(LetGodown), typeof(RunBusinessYourself), typeof(KeepRunningYourself), typeof(SetSupplyMode), typeof(SetSupplyCap), typeof(AnswerHrEvent), typeof(AnswerFamilyRequest), typeof(RenewLease), typeof(PostCivicJob), typeof(DismissStaff), typeof(SetBudget), typeof(AcceptBudget), typeof(SetTaxRate), typeof(UndoTaxRate), typeof(SeeCount), typeof(SeeScandal), typeof(SetPlantLine), typeof(SetPlantOwn), typeof(SeeTaxTour), typeof(SeePolicyTour), typeof(SeeChapter),
                 typeof(CompleteStep), typeof(SkipFirstSession), typeof(FindCodexCards), typeof(ReadCodexCard), typeof(HearAdvisors), typeof(SetCropInsurance), typeof(SetPropertyInsurance), typeof(SetBusinessInsurance),
@@ -185,6 +185,7 @@ namespace Sim.View.Views
                 if (Sim.Core.Business.TruckRules.Of(sim)?.Id == enlarge.BusinessId) TruckSheets.BuyCard(ctx, vm, sim, after, enlarge);
                 else if (Sim.Core.Business.BusRules.Of(sim)?.Id == enlarge.BusinessId) BusSheets.BuyCard(ctx, vm, sim, after, enlarge);
                 else if (sim.State.Businesses.Find(enlarge.BusinessId) is Sim.Core.Business.Business herd && herd.Dairy != null) DairyFarmSheets.EnlargeCard(ctx, vm, after, enlarge, herd, Sim.Core.Business.BusinessRules.TypeOf(sim, herd));
+                else if (sim.State.Businesses.Find(enlarge.BusinessId) is Sim.Core.Business.Business desks && desks.It != null) ItSheets.EnlargeCard(ctx, vm, after, enlarge, desks, ItSheets.Type(sim));
                 else if (sim.State.Businesses.Find(enlarge.BusinessId)?.Mall != null) MallSheets.EnlargeCard(ctx, vm, after, enlarge, MallSheets.Type(sim));
                 else if (sim.State.Businesses.Find(enlarge.BusinessId) is Sim.Core.Business.Business inn && inn.Hotel != null) HotelSheets.EnlargeCard(ctx, vm, after, enlarge, inn, Sim.Core.Business.BusinessRules.TypeOf(sim, inn));
                 else MillSheets.EnlargeCard(ctx, vm, sim, after, enlarge);
@@ -193,6 +194,7 @@ namespace Sim.View.Views
             else if (c is FoundBusiness clinic && sim.Config.Game.Businesses.IndexOfType(clinic.TypeId) is int at && at >= 0 && sim.Config.Game.Businesses.Types[at].IsClinic) PrivateClinicSheets.FoundCard(ctx, vm, after, clinic, sim.Config.Game.Businesses.Types[at]);
             else if (c is FoundBusiness stay && sim.Config.Game.Businesses.IndexOfType(stay.TypeId) is int hat && hat >= 0 && sim.Config.Game.Businesses.Types[hat].IsHotel) HotelSheets.FoundCard(ctx, vm, after, stay, sim.Config.Game.Businesses.Types[hat]);
             else if (c is FoundBusiness mallNew && mallNew.TypeId == MallSheets.Type(sim)?.Id) MallSheets.FoundCard(ctx, vm, after, mallNew, MallSheets.Type(sim)); // spec 051, Preview 86
+            else if (c is FoundBusiness itNew && itNew.TypeId == ItSheets.Type(sim)?.Id) ItSheets.FoundCard(ctx, vm, after, itNew, ItSheets.Type(sim)); // spec 051 §3.5, Preview 87
             else if (c is LetUnit letUnit) MallSheets.LetCard(ctx, vm, letUnit);
             else if (c is AnswerLease ends) MallSheets.EndCard(ctx, vm, ends);
             else if (c is BuildToSell sell) BuildToSellSheets.Card(ctx, vm, sim, after, sell);
@@ -230,6 +232,8 @@ namespace Sim.View.Views
             if (c is LetUnit lu) { vm.Warning = MallSheets.LetNote(ctx, lu); vm.Reassure = true; }
             if (c is AnswerLease) { vm.Warning = s.Get("mall.endNote"); vm.Reassure = true; }
             if (c is EnlargeBusiness up && sim.State.Businesses.Find(up.BusinessId)?.Mall != null) { vm.Warning = MallSheets.EnlargeNote(ctx, MallSheets.Type(sim)); vm.Reassure = true; }
+            if (c is EnlargeBusiness upIt && sim.State.Businesses.Find(upIt.BusinessId)?.It != null) { vm.Warning = ItSheets.EnlargeNote(ctx, ItSheets.Type(sim)); vm.Reassure = true; }
+            if (c is FoundBusiness fi && fi.TypeId == ItSheets.Type(sim)?.Id) { vm.Warning = ItSheets.FoundNote(ctx, ItSheets.Type(sim)); vm.Reassure = true; }
             if (c is FoundBusiness mb && mb.TypeId == MallSheets.Type(sim)?.Id) { vm.Warning = MallSheets.FoundNote(ctx, MallSheets.Type(sim)); vm.Reassure = true; }
             if (c is SendToCollege sc) vm.Warning = FamilyCollegeSheet.SendWarning(ctx, sc);
             if (c is GiveFamilyPost gp) { vm.Warning = s.Get("family.postNote." + (sim.State.Citizens.Citizen(gp.CitizenId).Female ? "her" : "his")); vm.Reassure = true; }
@@ -265,7 +269,7 @@ namespace Sim.View.Views
             if (c is PutUpBigBuilding pb) vm.Warning = BigBuildingSheet.Warning(ctx, sim, after, pb);
             if (c is SetHouseLayout sl) vm.Warning = FlatViews.ConvertWarning(ctx, sl);
             if (c is UpgradeHouse uh) vm.Warning = UpgradeSheet.Warning(ctx, sim, after, uh); // US-152: when it is ready and what the rent does
-            string verb = s.Get(c is EnlargeBusiness bt && (Sim.Core.Business.TruckRules.Of(sim)?.Id == bt.BusinessId || Sim.Core.Business.BusRules.Of(sim)?.Id == bt.BusinessId) ? "truck.buyIt" : c is EnlargeBusiness mf && sim.State.Businesses.Find(mf.BusinessId)?.Mall != null || c is FoundBusiness mv && mv.TypeId == MallSheets.Type(sim)?.Id ? "mall.build" : "confirm." + name + ".verb");
+            string verb = s.Get(c is EnlargeBusiness bt && (Sim.Core.Business.TruckRules.Of(sim)?.Id == bt.BusinessId || Sim.Core.Business.BusRules.Of(sim)?.Id == bt.BusinessId) ? "truck.buyIt" : c is EnlargeBusiness mf && sim.State.Businesses.Find(mf.BusinessId) is Sim.Core.Business.Business onPlot && (onPlot.Mall != null || onPlot.It != null) || c is FoundBusiness mv && (mv.TypeId == MallSheets.Type(sim)?.Id || mv.TypeId == ItSheets.Type(sim)?.Id) ? "mall.build" : "confirm." + name + ".verb");
             if (kind == ConfirmKind.Hold)
             {
                 vm.SafeLabel = s.Has("confirm." + name + ".keep") ? s.Get("confirm." + name + ".keep") : s.Get("confirm.keep");

@@ -134,7 +134,7 @@ namespace Sim.Core.Commands
             if (b == null) return CommandResult.Reject(RejectReason.UnknownBusiness);
             if (b.Status == BusinessStatus.Closed) return CommandResult.Reject(RejectReason.BusinessClosed);
             var t = BusinessRules.TypeOf(sim, b);
-            if (t.IsHotel || t.IsClinic || t.IsMall) return CommandResult.Reject(RejectReason.InvalidArgument); // their days are fixed and their fee is a preset (SetFeePreset)
+            if (t.IsHotel || t.IsClinic || t.IsMall || t.IsIt) return CommandResult.Reject(RejectReason.InvalidArgument); // their days are fixed and their fee is a preset (SetFeePreset)
             if (OpenHour < 0 || CloseHour > 24 || OpenHour >= CloseHour || Fee < Maths.Fixed.Zero || Fee > Maths.Fixed.FromInt(100) || OwnPerDay < 0
                 || CloseHour - OpenHour > t.CloseHour - t.OpenHour + sim.Config.Game.People.Work.LongDayHours) // a long day at most (spec 015 §3.4)
                 return CommandResult.Reject(RejectReason.InvalidArgument);
@@ -358,6 +358,36 @@ namespace Sim.Core.Commands
         protected override CommandResult ApplyAt(Simulation sim)
         {
             RejectReason r = MallRules.Answer(sim, BusinessId, TenantId, Renew);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>How many of the IT firm's desks do projects from the next close (spec 051 §3.5); the rest do steady work.</summary>
+    public sealed class SetDesks : TimedCommand
+    {
+        public long BusinessId { get; }
+        public int Projects { get; }
+
+        public SetDesks(long at, long businessId, int projects) : base(at) { BusinessId = businessId; Projects = projects; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = ItFirmRules.SetDesks(sim, BusinessId, Projects);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>Whether people from other cities fill the IT firm's empty desks, from the next close (spec 051 §3.5).</summary>
+    public sealed class SetOutsiders : TimedCommand
+    {
+        public long BusinessId { get; }
+        public bool On { get; }
+
+        public SetOutsiders(long at, long businessId, bool on) : base(at) { BusinessId = businessId; On = on; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = ItFirmRules.SetOutsiders(sim, BusinessId, On);
             return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
         }
     }

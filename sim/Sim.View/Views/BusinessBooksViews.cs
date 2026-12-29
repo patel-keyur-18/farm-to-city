@@ -158,10 +158,10 @@ namespace Sim.View.Views
         }
 
         /// <summary>A business that sells what it makes and charges no grinding fees: the bakery, dairy, shops, kiln, tuition centre and the food plant.</summary>
-        internal static bool NoFees(BusinessTypeDef t) { return t.ByRecipe || t.IsShop || t.IsKiln || t.IsTuition || t.IsPlant || t.IsDairyFarm || t.IsClinic || t.IsHotel || t.IsHardware || t.IsMall; }
+        internal static bool NoFees(BusinessTypeDef t) { return t.ByRecipe || t.IsShop || t.IsKiln || t.IsTuition || t.IsPlant || t.IsDairyFarm || t.IsClinic || t.IsHotel || t.IsHardware || t.IsMall || t.IsIt; }
 
         /// <summary>A service or farm business: its lines and its plan are its own, not the mill's.</summary>
-        private static bool Service(BusinessTypeDef t) { return t.IsDairyFarm || t.IsClinic || t.IsHotel || t.IsMall; }
+        private static bool Service(BusinessTypeDef t) { return t.IsDairyFarm || t.IsClinic || t.IsHotel || t.IsMall || t.IsIt; }
 
         /// <summary>A business paid for work, not goods: the construction firm, trucks and buses sell and stock nothing.</summary>
         private static bool Works(BusinessTypeDef t) { return t.IsFirm || t.IsTruck || t.IsBus; }

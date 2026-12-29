@@ -145,6 +145,7 @@ namespace Sim.Core.Business
         internal static void SellNow(Simulation sim, Business b, Fixed share, int buyer, long offered)
         {
             if (b.Mall != null) MallRules.Settle(sim, b, sim.Period); // its shops' rent so far is yours, not the buyer's
+            if (b.It != null) ItFirmRules.Settle(sim, b, sim.Period); // and what its clients owe for the work done
             long severance = Release(sim, b); // first: the buyer pays for what the business holds after its people are paid off
             Worth w = Valuation(sim, b);
             long price = offered > 0 ? System.Math.Max(w.Book, offered) : PriceAt(w, share);

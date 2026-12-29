@@ -381,6 +381,7 @@ namespace Sim.Core
         {
             CreditSystem.AnnounceAfterAway(this); // a default reached while away is shown again on return (ADR 0038)
             Business.MallRules.OnReturn(this); // the shops whose lease ran out, and who asks now (spec 051 §3.2): before the report, so it tells you
+            Business.ItFirmRules.OnReturn(this); // the season's client roll, if it waited for you (spec 051 §3.5)
             Emit(new AwayAdvanceCompleted(State.Clock.SimTime, from, State.Clock.SimTime, requested, applied, capped));
             _awayReport.Clear();
             for (int i = firstEvent; i < _events.Count; i++) _awayReport.Add(_events[i]);

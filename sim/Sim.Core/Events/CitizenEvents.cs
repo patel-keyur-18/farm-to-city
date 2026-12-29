@@ -366,6 +366,17 @@ namespace Sim.Core.Events
         protected override string Describe() { return "LeaseEnding(" + BusinessId + "," + TenantId + ")"; }
     }
 
+    /// <summary>A client of the IT firm has walked away: its desks on projects earn nothing this season (spec 051 §3.5).</summary>
+    public sealed class ClientLeft : SimEvent
+    {
+        public long BusinessId { get; }
+        public int Desks { get; }
+
+        public ClientLeft(long simTime, long businessId, int desks) : base(simTime) { BusinessId = businessId; Desks = desks; }
+
+        protected override string Describe() { return "ClientLeft(" + BusinessId + "," + Desks + ")"; }
+    }
+
     /// <summary>A textile mill has its own cleaning plant (spec 050 §3.6); the river's load falls from the next close.</summary>
     public sealed class CleaningPlantBuilt : SimEvent
     {

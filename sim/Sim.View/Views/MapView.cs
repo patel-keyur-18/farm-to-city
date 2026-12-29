@@ -516,6 +516,9 @@ namespace Sim.View.Views
 
         /// <summary>The town's plot for a mall while none stands on it (spec 051 §3.1), or null.</summary>
         public IReadOnlyList<int> MallPlot { get; internal set; }
+
+        /// <summary>The town's plot for an IT firm while none stands on it (spec 051 §3.5), or null.</summary>
+        public IReadOnlyList<int> ItPlot { get; internal set; }
         public int CollegeStage { get; internal set; }
         public IReadOnlyList<int> HospitalTiles { get; internal set; }
         public int HospitalStage { get; internal set; }
@@ -1116,7 +1119,7 @@ namespace Sim.View.Views
                 if (b.Pitch < 0 && b.House == 0) map.Tiles[b.TileId].Business = true; // a pitch is the village's square, not your acre; a shop-house is the house's
                 // A storm, the heat's midday or a frost morning keeps them inside (spec 034 §3.4); an open shop keeps its people out at night.
                 bool inside = MapIndoors.WorkersIn(ctx.Ui.Indoors, map.Weather, hour);
-                if (working && !inside) AddWorker(sim, b, map);
+                if (working && !inside && !t.IsIt) AddWorker(sim, b, map); // an office's people are at their desks: nobody stands on its drive
                 if (inside) continue;
                 if (working && t.IsShop && b.LastArrivals > 0) // spec 017 §7: customers at the counter while it's serving, under its awning in light rain
                 {
@@ -1393,6 +1396,7 @@ namespace Sim.View.Views
                     map.SolarStage = (int)Sim.Core.Town.SolarRules.State(sim).Status;
                 }
                 if (sim.State.Businesses != null && Sim.Core.Business.MallRules.Plot(sim) is IReadOnlyList<int> plot && plot.Count > 0 && sim.State.Businesses.On(plot[0]) == null) map.MallPlot = plot;
+                if (sim.State.Businesses != null && Sim.Core.Town.LandUseRules.TownPlot(sim, ItSheets.Place) is IReadOnlyList<int> desks && desks.Count > 0 && sim.State.Businesses.On(desks[0]) == null) map.ItPlot = desks;
                 if (Sim.Core.Town.CollegeRules.On(sim))
                 {
                     map.CollegeTiles = Sim.Core.Town.CollegeRules.Def(sim).Tiles;
