@@ -613,6 +613,13 @@ namespace Sim.Core.Commands
 
         /// <summary>No contract for that good.</summary>
         NoContract,
+
+        // Spec 053 §3.6 (avenues, US-328)
+        /// <summary>Only a paved road becomes an avenue.</summary>
+        PaveFirst,
+
+        /// <summary>Only a road in good condition becomes an avenue.</summary>
+        RepairFirst,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

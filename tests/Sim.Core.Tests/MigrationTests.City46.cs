@@ -30,6 +30,14 @@ namespace Sim.Core.Tests
             ExportRules.State(sim).Records.Add(new TradeRecord { Good = "cloth", Period = sim.Period - 1, Amount = 4_000, Delivered = 3_000, Price = Fixed.FromInt(75), Elsewhere = Fixed.FromInt(84), Cost = 9_000 * Finance.Money.Coin, TrustBefore = 11, TrustAfter = 6 });
             ExportRules.State(sim).Offers.Add(new TradeOffer { Good = "chips", Amount = 500_000, Prices = Enumerable.Repeat(Fixed.FromInt(75), 4).ToArray() });
             ExportRules.State(sim).Owed = 1_000 * Finance.Money.Coin;
+            RoadWayState lane = RoadWayRules.Of(sim, 1), farm = RoadWayRules.Of(sim, 2);
+            RoadWayRules.SetPaved(sim, 1, false);
+            RoadWayRules.SetPaved(sim, 2, false);
+            lane.Avenue = true;
+            lane.HauledLast = 64_000_000;
+            farm.Traffic = TrafficRules.Busy;
+            sim.State.Treasury.Ledger.Post(Uses.T(sim), sim.Period, "test", "test", new Finance.Posting(Finance.Account.Cash, 500_000 * Finance.Money.Coin), new Finance.Posting(Finance.Account.GiftsFromFounder, -500_000 * Finance.Money.Coin));
+            Assert.That(sim.Execute(new WidenRoad(Uses.T(sim), 2, false)).Reason, Is.EqualTo(RejectReason.None));
             sim.AdvanceTo(Uses.T(sim) + 38 * 3600);
             File.WriteAllBytes(City46Fixture, SaveCodec.Write(sim.State.Clone(), sim.Config, Wall0, maxLogEntries: 0));
         }
@@ -63,6 +71,18 @@ namespace Sim.Core.Tests
             Assert.That((made.Now > 0, made.Last > 0, ExportRules.Of(sim).Status), Is.EqualTo((true, true, BusinessStatus.Open)));
             ExportKit.To(sim, 0, 19);
             Assert.That(c.Delivered, Is.EqualTo(2_000L));
+        }
+
+        // Spec 053 AC-11: an avenue, a busy road and one that waits for the district load as they were, and go on.
+        [Test]
+        public void City46Roads()
+        {
+            SimConfig config = SolarKit.Town().Config;
+            Simulation sim = Simulation.FromState(config, SaveCodec.Read(File.ReadAllBytes(City46Fixture), config, MinSchema).State);
+            RoadWayState lane = RoadWayRules.Of(sim, 1), farm = RoadWayRules.Of(sim, 2);
+            Assert.That((lane.Avenue, lane.HauledLast, farm.Traffic, farm.Widening), Is.EqualTo((true, 64_000_000L, TrafficRules.Busy, TrafficRules.Waiting)));
+            sim.AdvanceTo(farm.WidenAt + 25 * 3600);
+            Assert.That(RoadWayRules.Of(sim, 2).Avenue, Is.True);
         }
 
         // A City saved before the IT firm's plot: the ground is today's map's, its hospital's plot an acre further east (ADR 0366).

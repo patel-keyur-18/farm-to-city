@@ -464,6 +464,28 @@ namespace Sim.Core.Events
         protected override string Describe() { return "RoadWorn " + Road + " " + Condition + " " + Why + (Held ? " held" : ""); }
     }
 
+    /// <summary>One of the six roads is clear (0), busy (1) or jammed (2) now (spec 053 §3.5); <see cref="Worse"/> when it filled.</summary>
+    public sealed class TrafficChanged : SimEvent
+    {
+        public int Road { get; }
+        public int Step { get; }
+        public bool Worse { get; }
+
+        public TrafficChanged(long simTime, int road, int step, bool worse) : base(simTime) { Road = road; Step = step; Worse = worse; }
+
+        protected override string Describe() { return "TrafficChanged(" + Road + "," + Step + ")"; }
+    }
+
+    /// <summary>One of the six roads is an avenue now (spec 053 §3.6).</summary>
+    public sealed class AvenueOpened : SimEvent
+    {
+        public int Road { get; }
+
+        public AvenueOpened(long simTime, int road) : base(simTime) { Road = road; }
+
+        protected override string Describe() { return "AvenueOpened(" + Road + ")"; }
+    }
+
     /// <summary>The district's police station (0) or fire station (1) opened with its staff (spec 043 §3.1).</summary>
     public sealed class StationOpened : SimEvent
     {

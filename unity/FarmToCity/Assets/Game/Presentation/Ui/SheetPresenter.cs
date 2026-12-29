@@ -178,6 +178,7 @@ namespace Game.Presentation.Ui
                 case "garden": return SpriteBank.Bed(null, Sim.View.Views.CropStage.None);
                 case "land": return SpriteBank.Sign;
                 case "road": return SpriteBank.Rendered("ground_road_3");
+                case "avenue": return SpriteBank.Rendered("ground_avenue_3");
                 case "commons": return SpriteBank.Rendered("ground_commons");
                 case "bank": return SpriteBank.Rendered("ground_bank_1");
                 case "field": return SpriteBank.SoilTile;

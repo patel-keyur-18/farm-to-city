@@ -198,6 +198,7 @@ namespace Sim.Core.Town
                 default: baseAmount = line.Amount; break;
             }
             long amount = EnlargeRules.OnLine(sim, line, MarketRules.Indexed(sim, baseAmount));
+            if (line.Requires == LineRequires.Road) amount *= RoadWayRules.UpkeepTimes(sim, 0); // the main road as an avenue (spec 053 §3.6)
             // spec 022 §3.5: the minimum wage binds the town's own clerk too
             return line.Source == Definitions.LineAmount.ClerkWage ? PolicyRules.WageFloor(sim, amount, sim.Config.Game.People.Hand.MarketWage) : amount;
         }
@@ -663,6 +664,7 @@ namespace Sim.Core.Town
 
             CivicRules.NotePaid(sim, amounts, paid); // spec 023 §3.7: the wages reach the old village; an unpaid post falls vacant
             UtilityRules.NotePaid(sim, paid); // spec 025 §3.1: the collector's wage
+            TrafficRules.AtClose(sim); // spec 053 §3.5: how full each road was, a step at most
             RoadWayRules.AtClose(sim, amounts, paid); // spec 039 §3.2: a road whose upkeep or renewal went unpaid wears a step; a paid renewal resurfaces it
 
             RepairRules.AtClose(sim, closing); // spec 046 §3.3: the big repairs, from what the departments left

@@ -70,5 +70,7 @@ The developer panel opens by holding the time card.
 | 26 | Tap it → its contracts → the *?* of one | You can tell what is on time, and follow the price down to what is left a metre or a kilo | |
 | 27 | When a city writes: See the offer → read down to the risk → Sign | You know what you promise, what the house would earn and what a tenth missing costs before you sign | |
 | 28 | Close the app for a day with a contract running, then open it | What left each evening shows on the house's page; a phone note comes if a contract falls behind | |
+| 29 | Overlays → Traffic, at the usual and the farthest zoom | Clear, busy and jammed roads tell apart at a glance, also in daylight; a tap on a road says who fills it | |
+| 30 | Look at an avenue and at a crossing of two paved roads, close and far | Two lanes with a planted strip and lamps; the crossing is paved, never a square of dirt | |
 
 **What to report:** the screenshots of rows 3 and 4, the seconds of row 5, and anything that looked wrong, crowded or unclear.

@@ -135,6 +135,9 @@ namespace Sim.View.Views
         /// <summary>A named road's surface (spec 039 §3.3): 0 dirt or gravel, 1 paved, 2 worn, 3 potholed (a road or a lane acre).</summary>
         public int Surface { get; internal set; }
 
+        /// <summary>The road is an avenue (spec 053 §3.6): wider, with a planted strip and lamps.</summary>
+        public bool Avenue { get; internal set; }
+
         /// <summary>The place on a village tile (<c>house</c>, <c>temple</c>, …), else null (spec 010 §3.3).</summary>
         public string Place { get; internal set; }
 
@@ -715,6 +718,7 @@ namespace Sim.View.Views
                 }
                 else if (vm.Kind == TileKind.Unowned) Neighbour(vm, defs.Map, t.ParcelId, !pdef.ForSale, map.Season);
                 if (parcel.BuilderOwned) { vm.Neighbour = NeighbourLand.Fallow; vm.NeighbourCrop = null; vm.TubeWell = false; vm.Haystack = false; } // builders' homes stand on bare ground (spec 024 §3.3)
+                if (vm.Kind == TileKind.Road || vm.Kind == TileKind.Lane) vm.Avenue = Sim.Core.Town.RoadWayRules.OfTile(sim, t.Id) is int way && way >= 0 && Sim.Core.Town.RoadWayRules.Of(sim, way).Avenue;
                 if (vm.Kind == TileKind.Road) { vm.RoadLinks = RoadLinks(land, defs.Map, t.Id); vm.Surface = Surface(sim, t.Id); vm.Paved = vm.Surface == 1 || (vm.Surface == 0 && map.RoadPaved && Sim.Core.People.LeaseRules.IsDistrictRoad(sim, t.Id) && !Sim.Core.Town.RoadWayRules.On(sim)); }
                 if (places.TryGetValue(t.Id, out string place)) { vm.Place = place; vm.PlaceId = placeIds[t.Id]; vm.Variant = (vm.X + vm.Y) % 2; }
                 if (vm.Kind == TileKind.Yard) { map.HomeX += vm.X; map.HomeY += vm.Y; yards++; }

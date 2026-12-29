@@ -173,6 +173,7 @@ namespace Sim.View.Views
                 int road = RoadWayRules.OfTile(sim, tile);
                 if (road < 0) continue;
                 string name = ctx.Strings.Get(RoadWayRules.Def(sim).Roads[road].NameKey);
+                if (TrafficRules.Step(sim, road) == TrafficRules.Jammed) name = ctx.Strings.Get("haul.jammed", "road", name); // spec 053 §3.5
                 if (!names.Contains(name)) names.Add(name);
             }
             return names.Count == 0 ? ctx.Strings.Get("haul.highway") : string.Join(", ", names);

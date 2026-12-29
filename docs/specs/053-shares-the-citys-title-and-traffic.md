@@ -4,7 +4,7 @@
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Wealth (investments), Town identity, Roads and transport, Era progression (City)
-- Related ADRs: 0341 (§8 shares, §10 the title, §11 traffic), 0231 (traffic moved to 4B), 0342 (about 2,500 people), 0238 (the six roads), 0241 (the bus company), 0101 (the savings deposit), 0279 (recessions and floods)
+- Related ADRs: 0369 (traffic as built), 0341 (§8 shares, §10 the title, §11 traffic), 0231 (traffic moved to 4B), 0342 (about 2,500 people), 0238 (the six roads), 0241 (the bus company), 0101 (the savings deposit), 0279 (recessions and floods)
 - Depends on specs: 019 (the savings deposit, the hub), 026 (reputation), 039 (roads, trucks, buses), 040 (bonds), 043 (recession, flood), 049 (the `city` era), 052 (contracts and trust)
 - Stories: US-328 (traffic, 5, S57, Should), US-357 (shares, 5, S58, Should), US-165 (the City's title, 3, S58, Should)
 
@@ -118,7 +118,7 @@ load = (people whose nearest named road it is + 10 × lorry loads a day in the s
 | Lorry loads | Every load of your businesses that used the road, by your truck or a hired lorry; 4,000 kg a load | |
 | Busy | A warning in words. It costs nothing | |
 | Jammed | Haulage over that road and a truck's running cost there: a quarter more. Bus trips on it: a quarter fewer. Both on top of the road's condition (spec 039 §3.3) | 0.25 |
-| Never sudden | One step a season at most. A road that jams was busy for at least one season first | |
+| Never sudden | One step a season at most. A road that jams was busy for at least one season first. An avenue that opens clears at once what it has room for (ADR 0369) | |
 | Away | A step to busy or jammed waits, and lands when you next open the game (G9). A step back to clear does not wait | |
 | Shown | The road's page: the word, how full it is out of 60, and who fills it (people, lorries). The bell when a road jams. A **Traffic** layer in the overlays: the six roads in three colours | |
 
@@ -150,7 +150,7 @@ Today, by people alone: the village lane is busy in the town of 1,100 (58 an acr
 | --- | --- | --- |
 | `shares.json` (new) | each company: `id`, `names` (its own and those that may take its place), `growth`, `dividend`, `most`, `news` (what, change), `canFail`; `start`, `fee`, `limit`, `trouble`, `fails`, `halves`, `recovers`, `pays` | shares of 1 between 0 and 1; `most` under 0.5; at least one name to spare for each that can fail |
 | `titles.json` (new) | each title: `id`, `read`, `goal`, what it gives | goals above 0; a known reading |
-| `roads.json` | `busy`, `jammed`, `loadPeople`, `busShare`, `jamHaulage`, `jamBus`; `avenue` (price, times, upkeep) | busy < jammed; shares 0 to 1 |
+| `roads.json` | `traffic` (`busy`, `jammed`, `loadPeople`, `loadKg`, `busShare`, `jamHaulage`, `jamBus`); `avenue` (`pricePerAcre`, `times`, `upkeepTimes`, `hoursPerAcre`, `minHours`) | busy < jammed; shares 0 to 1 |
 
 **State.** Save schema 46 (Sprint 57): each road's traffic step, held step, loads this season and last, whether it is an avenue. Save schema 47 (Sprint 58): each company's price, its last prices (16 days), last news, trouble, which name it bears; the shares you hold, those held since the last close and what you paid; what a close left waiting while you were away; the title, the titles waiting for your choice, the year's readings so far. Each hashed once used.
 
@@ -220,12 +220,12 @@ Village lane                                  the road's page
 | AC-5 | Buying stops at the room of §3.3: debts, the limit, cash; the fee both ways | `ShareTests.Room` |
 | AC-6 | A loan past its last notice takes shares after the deposit, only what is overdue | `ForeclosureTests.Shares` |
 | AC-7 | One title reached is given, several are yours to choose, none gives none; unanswered as §3.4; the bonus lasts a year | `TitleTests.Given`, `Choose`, `None`, `Bonus` |
-| AC-8 | Loads as §3.5; one step a season; a worse step waits while you are away and lands on return; buses halve a road's people | `TrafficTests.Load`, `Steps`, `Buses` |
+| AC-8 | Loads as §3.5; one step a season; a worse step waits while you are away and lands on return; buses halve a road's people | `TrafficTests.Load`, `Lorries`, `Steps`, `Buses` |
 | AC-9 | A jam costs haulage a quarter more and buses a quarter of their trips, and nothing else | `TrafficTests.Jammed` |
-| AC-10 | An avenue: price, both ways to pay, time, twice the room and the upkeep | `TrafficTests.Avenue` |
-| AC-11 | Save, load and clone; older saves load without them | `MigrationTests.City46`, `City47` |
+| AC-10 | An avenue: price, both ways to pay, time, twice the room and the upkeep | `TrafficTests.Avenue`, `WhyNoAvenue` |
+| AC-11 | Save, load and clone; older saves load without them | `MigrationTests.City46`, `City46Roads`, `City47` |
 | AC-12 | Every page at the three text sizes, every number with a *Why?* | `ShareViewTests`, `TitleViewTests`, `TrafficViewTests`, `SheetLayoutCheck` |
-| AC-13 | On 200 seeds: §9's figures; no money loop (buying and selling around the news, the close, the warning); the 20% rule with a bot that holds all six | `GateTests.ShareTargets`, `TitleTargets`, `TrafficTargets` |
+| AC-13 | On 200 seeds: §9's figures; no money loop (buying and selling around the news, the close, the warning); the 20% rule with a bot that holds all six | `GateTests.ShareTargets`, `TitleTargets`; the roads: `CityGateTests.CityGrowth` |
 
 ## 9. Balancing hooks
 

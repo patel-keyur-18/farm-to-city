@@ -16,6 +16,7 @@ namespace Game.Presentation.Map
             new[] { 0xF9E3DA, 0xF1C0AD, 0xE59470, 0xCB5E3C, 0x93321D }, // crime: terracotta red, once the town is read (spec 026)
             new[] { 0xCDE5A0, 0x5FA23A, 0xEFBD4C, 0x4F84C0, 0x8F5CBF }, // land use: kinds, not amounts (farmland, in the plan, homes, shops, industry; ADR 0233)
             new[] { 0xE7D3A6, 0xD2AE72, 0xB98748, 0x8F5E2E, 0x5F3817 }, // pollution: soot brown, one hue (spec 042 §3.3, Preview 38)
+            new[] { 0xD9EBC0, 0xF0A63A, 0xB3261E }, // traffic: clear, busy, jammed, each darker than the last (spec 053 §3.5, Preview 90)
         };
 
         private const int CrimeGrey = 0xCFCFC8;

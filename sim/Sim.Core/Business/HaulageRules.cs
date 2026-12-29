@@ -106,6 +106,7 @@ namespace Sim.Core.Business
             Post(sim, b, "ledger.haulage", paidLorry);
             if (carried > 0) TruckRules.Take(sim, legs, carried, paidOwn); // your truck is paid what the business paid
             long paid = paidOwn + paidLorry, saved = hiredOwn - paidOwn;
+            TrafficRules.Hauled(sim, Route(sim, b.TileId), grams); // spec 053 §3.5: it takes room on the roads it used
             HaulState h = b.Haul ?? (b.Haul = new HaulState());
             h.Grams += grams;
             h.Paid += paid;

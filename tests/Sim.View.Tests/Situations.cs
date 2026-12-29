@@ -818,6 +818,23 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>A City of 1,200 with its six roads paved, the village lane busy and money in the treasury (spec 053 §3.5, US-328).</summary>
+        public static Simulation Traffic()
+        {
+            Simulation sim = NewMall();
+            sim.State.Township.LanesBuilt = -1;
+            sim.State.Township.Politics.NextPoll = long.MaxValue / 2;
+            sim.State.Treasury.Ledger.Post(T(sim), sim.Period, "test", "test", new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Cash, 2_000_000_00), new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.GiftsFromFounder, -2_000_000_00));
+            Sim.Core.Town.RoadWayRules.Mend(sim);
+            for (int i = 0; i < Sim.Core.Town.RoadWayRules.Count(sim); i++) if (!Sim.Core.Town.RoadWayRules.Paved(sim, i)) Sim.Core.Town.RoadWayRules.SetPaved(sim, i, false);
+            Sim.Core.Town.RoadWayRules.Of(sim, 1).Traffic = Sim.Core.Town.TrafficRules.Busy;
+            var far = new Sim.Core.Land.Building { Id = sim.State.Land.NextBuildingId++, Def = sim.Config.Game.Population.House, TileId = Sim.Core.Town.RoadWayRules.Def(sim).Roads[5].Tiles[2], Owner = 1 };
+            sim.State.Land.Buildings.Add(far);
+            foreach (var x in sim.State.Citizens.Households) if (Sim.Core.Town.TrafficRules.People(sim)[1] > 450) x.HomeId = far.Id; // the big town's homes nearly all stand by the lane
+            sim.DrainEvents();
+            return sim;
+        }
+
         /// <summary>The same export house a season later (spec 052, US-168): a full season behind it with one city, a short one with another, an offer waiting, a contract signed and one behind.</summary>
         public static Simulation Trade()
         {
@@ -1046,6 +1063,7 @@ namespace Sim.View.Tests
             yield return ExportHouse();
             yield return ExportHouse(false);
             yield return Trade();
+            yield return Traffic();
             yield return Tenders();
             yield return Council();
             yield return RiceMill();

@@ -35,7 +35,7 @@ namespace Sim.View.Views
                 case WayStatus.Sanctioning: return s.Get("roadway.state.sanctioning");
                 case WayStatus.Building: return s.Get("roadway.state.building");
                 case WayStatus.Repairing: return s.Get("roadway.state.repairing");
-                case WayStatus.Paved: return s.Get("roadway.state." + w.Condition);
+                case WayStatus.Paved: return s.Get((w.Avenue ? "roadway.avenue." : "roadway.state.") + w.Condition);
             }
             if (road == 0) return s.Get(RoadRules.State(sim)?.Status == RoadStatus.Building ? "roadway.state.linkBuilding" : "roadway.state.track");
             Terrain t = sim.State.Land.Tiles[RoadWayRules.Def(sim).Roads[road].Tiles[0]].Terrain;
@@ -69,6 +69,12 @@ namespace Sim.View.Views
                     : w.Status == WayStatus.Unpaved && road > 0 ? s.Get("roadway.hallUnpaved", "acres", ctx.Fmt.Integer(RoadWayRules.OpenAcres(sim, road)), "cost", ctx.Fmt.Coins(RoadWayRules.Quote(sim, road).Total + RoadWayRules.LaneCost(sim, road)))
                     : s.Get("roadway.hallAcres", "acres", ctx.Fmt.Integer(RoadWayRules.OpenAcres(sim, road)));
                 var line = new LineVm(Name(ctx, road), State(ctx, road) + " · " + detail, Why, road * 10L + (w.Status == WayStatus.Paved ? Renewal : w.Status == WayStatus.Unpaved && road > 0 ? Cost : Condition));
+                if (TrafficRules.On(sim) && Sim.Core.Business.BusRules.Laid(sim, road)) // how full it is, beside what it costs (Preview 90)
+                {
+                    int step = TrafficRules.Step(sim, road);
+                    line.Note = s.Get("traffic.hall", "word", TrafficViews.Word(ctx, step).ToLowerInvariant());
+                    line.NoteTone = step == TrafficRules.Jammed ? Tone.Warn : Tone.Plain;
+                }
                 line.Action = ActionVm.Open("road:" + road, s.Get("roadway.open"), new SheetRequest("Tile", d.Roads[road].Tiles[0]));
                 vm.Lines.Add(line);
             }
@@ -91,8 +97,11 @@ namespace Sim.View.Views
                 vm.Subtitle = State(ctx, road) + " · " + s.Plural("land.acres", RoadWayRules.OpenAcres(sim, road));
                 vm.Icon = "road";
             }
+            if (w.Avenue && vm.Icon == "road") vm.Icon = TrafficViews.Icon;
             bool treasury = TreasuryRules.IsOpen(sim);
             long baseId = road * 10L;
+            TrafficViews.Fill(ctx, vm, road); // spec 053 §3.5, from the City
+            if (vm.Lines.Exists(l => l.WhyKey == TrafficViews.Why)) vm.Lines.Add(LineVm.Header(s.Get("traffic.theRoad")));
             if (w.Status == WayStatus.Paved && w.Condition > (int)RoadCondition.Paved)
                 vm.Lines.Add(new LineVm(s.Get("roadway.worn", "road", Name(ctx, road).ToLowerInvariant(), "state", s.Get("road.condition." + w.Condition)), null) { Banner = true, NoteTone = Tone.Warn });
             if (w.Status == WayStatus.Paved || w.Status == WayStatus.Repairing)

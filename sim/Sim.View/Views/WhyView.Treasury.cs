@@ -58,6 +58,7 @@ namespace Sim.View.Views
         {
             var s = ctx.Strings;
             if (id.StartsWith("lane_", System.StringComparison.Ordinal)) return s.Get("why.treasury.workLane");
+            if (id.StartsWith("avenue_", System.StringComparison.Ordinal)) return s.Get("why.treasury.workAvenue", "road", s.Get("road." + id.Substring(7)).ToLowerInvariant());
             if (id.StartsWith("road_", System.StringComparison.Ordinal)) return s.Get("why.treasury.workRoad", "road", s.Has("road." + id.Substring(5)) ? s.Get("road." + id.Substring(5)) : s.Get("tender.road"));
             return Sim.Core.Town.UtilityRules.OfWork(ctx.Sim, id) >= 0 || s.Has("build.kind." + id) ? DebtSheet.Work(ctx, id) : s.Get("why.treasury.workOther");
         }

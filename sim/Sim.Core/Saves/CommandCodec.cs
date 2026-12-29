@@ -100,6 +100,7 @@ namespace Sim.Core.Saves
             LetUnit, AnswerLease, // spec 051 §3.2 (save schema 45)
             SetDesks, SetOutsiders, // spec 051 §3.5 (save schema 46)
             SignContract, RefuseOffer, EndContract, // spec 052 (save schema 46)
+            WidenRoad, // spec 053 §3.6 (save schema 46)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -271,6 +272,7 @@ namespace Sim.Core.Saves
                 case AnswerLease c: At(c, Tag.AnswerLease); w.WriteLong(c.BusinessId); w.WriteLong(c.TenantId); w.WriteBool(c.Renew); break;
                 case SetDesks c: At(c, Tag.SetDesks); w.WriteLong(c.BusinessId); w.WriteInt(c.Projects); break;
                 case SetOutsiders c: At(c, Tag.SetOutsiders); w.WriteLong(c.BusinessId); w.WriteBool(c.On); break;
+                case WidenRoad c: At(c, Tag.WidenRoad); w.WriteInt(c.Road); w.WriteBool(c.Full); w.WriteLong(c.Gift); break;
                 case SignContract c: At(c, Tag.SignContract); w.WriteString(c.GoodId); break;
                 case RefuseOffer c: At(c, Tag.RefuseOffer); w.WriteString(c.GoodId); break;
                 case EndContract c: At(c, Tag.EndContract); w.WriteString(c.GoodId); break;
@@ -581,6 +583,7 @@ namespace Sim.Core.Saves
                 case Tag.AnswerLease: return new AnswerLease(at, r.ReadLong(), r.ReadLong(), r.ReadBool());
                 case Tag.SetDesks: return new SetDesks(at, r.ReadLong(), r.ReadInt());
                 case Tag.SetOutsiders: return new SetOutsiders(at, r.ReadLong(), r.ReadBool());
+                case Tag.WidenRoad: return new WidenRoad(at, r.ReadInt(), r.ReadBool(), r.ReadLong());
                 case Tag.SignContract: return new SignContract(at, r.ReadString());
                 case Tag.RefuseOffer: return new RefuseOffer(at, r.ReadString());
                 case Tag.EndContract: return new EndContract(at, r.ReadString());

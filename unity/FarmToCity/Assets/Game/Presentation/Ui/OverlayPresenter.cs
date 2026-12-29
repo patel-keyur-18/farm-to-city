@@ -57,7 +57,7 @@ namespace Game.Presentation.Ui
                 UiKit.Padding(row, 2, 14);
                 VisualElement swatch = new VisualElement { pickingMode = PickingMode.Ignore };
                 swatch.style.width = 46; swatch.style.height = 46; swatch.style.flexShrink = 0;
-                swatch.style.backgroundColor = OverlayColours.Step(c.Kind, c.Kind == OverlayKind.LandUse ? 4 : 2, !c.Muted); // land use: violet, not the land value's amber
+                swatch.style.backgroundColor = OverlayColours.Step(c.Kind, c.Kind == OverlayKind.LandUse ? 4 : c.Kind == OverlayKind.Traffic ? 1 : 2, !c.Muted); // land use: violet, not the land value's amber
                 UiKit.Radius(swatch, 14);
                 UiKit.Border(swatch, 3, UiKit.C("swatchEdge"));
                 row.Add(swatch);

@@ -344,6 +344,7 @@ namespace Game.Presentation
                         long shortGood = Sim.Config.Game.Market.IndexOf(cn.GoodId);
                         _popUps.Add(PopUp.Card, () => { if (ExportSheets.Short(_ctx, shortGood) == null) return false; OpenSheet(new SheetRequest(ExportSheets.ShortKind, shortGood)); return true; });
                         break;
+                    case TrafficChanged _: case AvenueOpened _: if (!away) Toast(TrafficViews.News(_ctx, e)); break; // spec 053 §3.5
                     case ContractsOffered _: case ContractBehind _: case ContractEnded _: if (!away && ExportSheets.News(_ctx, e) is string trade) Toast(trade); break;
                     case TenantMovedIn _: case TenantLeft _: if (!card) Toast(MallSheets.Away(_ctx, e)); break; // spec 051 §5
                     case RepairMissed rm: if (!away) Toast(RepairViews.Toast(_ctx, rm)); break; // spec 046 §3.4
@@ -601,6 +602,7 @@ namespace Game.Presentation
                 case "BusinessClose": _sheet.Show(BusinessCloseSheet.Build(_ctx, r.Id), refreshOnly); break;
                 case "Business": _sheet.Show(BusinessSheet.Build(_ctx, r.Id, r.Arg), refreshOnly); break;
                 case ItSheets.CardKind: _sheet.Show(ItSheets.Card(_ctx, r.Id) ?? BusinessSheet.Build(_ctx, r.Id), refreshOnly); break; // a client walked away (spec 051 §3.5)
+                case TrafficViews.Kind: _sheet.Show(TrafficViews.Avenue(_ctx, r.Id) ?? FieldSheets.ForTile(_ctx, Sim.Config.Game.Roads.Roads[(int)r.Id].Tiles[0]), refreshOnly); break; // spec 053 §3.6; begun: the road's own page
                 case ExportSheets.CityKind: _sheet.Show(ExportSheets.CityPage(_ctx, r.Id), refreshOnly); break; // spec 052 §7
                 case ExportSheets.OfferKind: // signed, refused or gone: back to the house
                 case ExportSheets.ShortKind:

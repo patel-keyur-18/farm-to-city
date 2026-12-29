@@ -410,6 +410,7 @@ namespace Game.Presentation.Map
                         NeighbourGround(tv, ground, detail);
                         break;
                     case TileKind.Road:
+                        if (tv.Avenue) { Avenue(ground, detail, tv, SpriteBank.Rendered("ground_avenue_" + tv.RoadLinks) ?? SpriteBank.Rendered("ground_avenue_3")); break; }
                         ground.sprite = (tv.Surface > 0 ? SpriteBank.Rendered(SurfacePicture(tv.Surface) + tv.RoadLinks) : tv.Paved ? SpriteBank.Rendered("ground_paved_" + tv.RoadLinks) : null) ?? SpriteBank.Rendered("ground_road_" + tv.RoadLinks) ?? SpriteBank.Rendered("ground_road_3");
                         ground.color = _tint;
                         detail.sprite = null;
@@ -455,6 +456,7 @@ namespace Game.Presentation.Map
                         break;
                     case TileKind.Lane:
                         // A track until the town builds the section, then a dirt road along the lane (links down the column: y + 1 and y − 1).
+                        if (tv.Avenue) { Avenue(ground, detail, tv, SpriteBank.Rendered("ground_avenue_12")); break; }
                         ground.sprite = tv.Surface > 0 ? SpriteBank.Rendered(SurfacePicture(tv.Surface) + "12") ?? SpriteBank.Rendered("ground_road_12") : tv.LaneBuilt ? SpriteBank.Rendered("ground_road_12") ?? SpriteBank.Rendered("ground_road_3") : SpriteBank.Rendered("ground_commons");
                         ground.color = _tint;
                         detail.sprite = null;
@@ -613,6 +615,15 @@ namespace Game.Presentation.Map
             bool inside = nx >= 0 && ny >= 0 && nx < _width && ny < _height;
             if (inside && map.At(nx, ny).Kind != TileKind.Unowned) return; // open to your own land
             Prop(sprite, tile, edge, order);
+        }
+
+        /// <summary>An avenue's acre (spec 053 §3.6): its picture by its shape, with cracks or potholes laid over the tar when it is worn.</summary>
+        private void Avenue(SpriteRenderer ground, SpriteRenderer detail, TileVm tv, Sprite picture)
+        {
+            ground.sprite = picture;
+            ground.color = _tint;
+            detail.sprite = tv.Surface == 1 ? null : SpriteBank.Rendered(tv.Surface == 2 ? "avenue_worn" : "avenue_potholed");
+            detail.color = _tint;
         }
 
         /// <summary>The picture of a named road's surface (spec 039 §3.3): paved, worn or potholed, each by its shape.</summary>
