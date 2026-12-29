@@ -107,7 +107,17 @@ namespace Sim.View.Views
             return Int(ctx, (share.MulRatio(100, 1) + Fixed.FromRatio(499, 1000)).RoundToLong());
         }
 
-        /// <summary>Tapping the town's plot (spec 051 §3.1): kept for a mall, its plan from the City.</summary>
+        /// <summary>The plan, for a tap on the town's empty plot once the City has come; null for any other acre and before.</summary>
+        internal static SheetVm OfPlot(ViewContext ctx, int tileId)
+        {
+            Simulation sim = ctx.Sim;
+            BusinessTypeDef t = BusinessRules.Defs(sim) == null || sim.State.Businesses == null ? null : Type(sim);
+            if (t == null || !BusinessRules.Unlocked(sim, t)) return null;
+            foreach (int p in MallRules.Plot(sim)) if (p == tileId) return Plan(ctx, BusinessRules.Defs(sim).IndexOfType(t.Id), false);
+            return null;
+        }
+
+        /// <summary>Tapping the town's plot before the City (spec 051 §3.1): kept for a mall.</summary>
         internal static void FillPlot(ViewContext ctx, SheetVm vm)
         {
             Simulation sim = ctx.Sim;
@@ -152,7 +162,7 @@ namespace Sim.View.Views
             if (b.Reports.Count > 0)
             {
                 long was = Formatter.WholeCoins(BusinessBooks.NetProfit(b.Reports[b.Reports.Count - 1]));
-                text += " " + s.Get("earn.last", "amount", (was > 0 ? "+" : "") + Int(ctx, was));
+                if (was != 0) text += " " + s.Get("earn.last", "amount", (was > 0 ? "+" : "") + Int(ctx, was));
             }
             vm.Lines.Add(Banner(text, b.Mall.Tenants.Count == 0 || left <= 0 ? Tone.Warn : Tone.Good));
 
@@ -176,7 +186,7 @@ namespace Sim.View.Views
                     if (MallRules.Leaving(sim, b, x) || x.Ending) row.NoteTone = Tone.Warn;
                 }
                 else if (x.Trouble > 0) { row.Note = s.Get("mall.hard"); row.NoteTone = Tone.Warn; }
-                row.Action = ActionVm.Open("tenant:" + x.Id, s.Get("action.see"), new SheetRequest(TenantKind, x.Id));
+                row.Action = new ActionVm("tenant:" + x.Id, s.Get("action.see"), null, ActionKind.Secondary, true, null, null, new SheetRequest(TenantKind, x.Id)); // tan: the green one is the empty units'
                 vm.Lines.Add(row);
             }
             AddFloor(ctx, vm, b, t);

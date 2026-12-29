@@ -48,6 +48,9 @@ namespace Sim.View.Tests
             ConfirmCardVm card = ConfirmCards.For(c2, build.Create(Situations.T(none)));
             Assert.That(card.Rows.Select(r => r.Label), Does.Contain("Rent for the town's land"));
             Assert.That((card.Warning, card.GoLabel.StartsWith("Build it")), Is.EqualTo(("Ready in 4 days. 8 shopkeepers ask for a unit the day it opens.", true)));
+            Assert.That(FieldSheets.ForTile(c2, 398).Actions.Single().Label, Is.EqualTo("Build it"), "a tap on the empty plot opens the plan");
+            Assert.That(FieldSheets.ForTile(ctx, 398).Title, Is.EqualTo("Shopping mall"));
+            Assert.That(FieldSheets.ForTile(ctx, 398).Tabs, Has.Count.EqualTo(3), "on the built mall, its own page");
             Assert.That(MapView.Build(c2).MallPlot, Is.EqualTo(new[] { 397, 398 }), "its sign stands on the plot again");
         }
 

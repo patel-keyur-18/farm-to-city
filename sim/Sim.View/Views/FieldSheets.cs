@@ -27,7 +27,9 @@ namespace Sim.View.Views
             string soil = ctx.Strings.Get(defs.Soils[tile.Soil].NameKey);
             switch (tile.Terrain)
             {
-                case Terrain.Village: return Place(ctx, tile);
+                case Terrain.Village: // your mall on the town's plot opens itself (spec 051 §3.1); from the City the empty plot opens its plan
+                    if (Sim.Core.Business.BusinessRules.On(sim, tileId) is Sim.Core.Business.Business mall) return BusinessSheet.Build(ctx, mall.Id);
+                    return MallSheets.OfPlot(ctx, tileId) ?? Place(ctx, tile);
                 case Terrain.Bank when Sim.Core.Town.FloodRules.On(sim) && Sim.Core.Town.TownshipRules.TownReached(sim) && tile.Id == Sim.Core.Town.FloodRules.Embankment(sim).Tile: return Place(ctx, tile); // the embankment's plot (spec 043 §3.3)
                 case Terrain.Road: case Terrain.Commons: case Terrain.Bank: case Terrain.River: case Terrain.Scrub: case Terrain.Lane: case Terrain.Highway: case Terrain.Forest: return VillageLand(ctx, tile);
                 case Terrain.Estate: // your business on a plot opens itself; else the estate's list once the district opens it (spec 036 §3.5)

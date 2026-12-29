@@ -28,7 +28,8 @@ Every number is content and a first figure at normal prices; the 200-seed run se
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Opens | From the City, on two adjoining acres of commercial land of yours beside a road, with water and the grid; one mall | era `city` |
+| Opens | From the City, on the town's plot of two acres by the highway and nowhere else, with the town's water and the grid; one mall (ADR 0363) | era `city` |
+| The land | Rented from the town: at each close from the mall's own cash to the treasury, for the hours it was open; the plot goes back when the mall closes | 6,000 a season |
 | Price | 12 units on the ground floor | 10,00,000, 96 hours |
 | Second floor | 8 more units, any time later; the ground floor stays open during the work | 6,00,000, 72 hours |
 | Its books | Its own, as a business's: rents in; guards and cleaning, light, repairs and tax out; you draw what is left. Nobody has to run it: it never counts as the one business you run, and needs no manager | guards and cleaning 1,000 a unit a season, empty or not; repairs 2% |
@@ -105,7 +106,7 @@ Example, 20 desks of your own graduates, 9,00,000 in pay: all steady 12,00,000 e
 | --- | --- | --- |
 | `businesses.json` `mall` | price, hours, units and floor; trades (units, weight, smallest rent, crowd, rival kinds); the shares and limits of §3.2 and §3.3 | shares 0 to 1; weights > 0; every rival kind exists |
 | `businesses.json` `it_firm` | era, needs, buildings, light; the firm's sizes, pay and the two kinds of work | chance 0 to 1 |
-| `map.json` | none: both stand on your own land | |
+| `map.json` | the mall's plot (`mall_plot`, two acres); the IT firm stands on your own land | |
 
 **State:** the mall in save schema 45 (Sprint 56): its floors; each tenant's trade, name, units, lease, minimum, sales of the last two seasons; the names asking. The IT firm in schema 46 (Sprint 57): desks on projects now and from the next close, outsiders, the switch, whether this season was rolled and how it fell. Each hashed once used.
 
@@ -115,7 +116,7 @@ Example, 20 desks of your own graduates, 9,00,000 in pay: all steady 12,00,000 e
 
 | Command | Rejected when | Effect |
 | --- | --- | --- |
-| `FoundBusiness` with `mall` or `it_firm`; `EnlargeBusiness` | before the City; no ready plot; one already; short of cash | built, or the next floor or size |
+| `FoundBusiness` with `mall` or `it_firm`; `EnlargeBusiness` | before the City; no ready plot; one already; a second floor before the first; short of cash | built, or the next floor or size |
 | `LetUnit(name)` | the name has gone; too few units, or none on the ground floor for a supermarket | moves in after 24 hours |
 | `AnswerLease(tenant, renew)` | not in its last season | renewed or ended |
 | `SetDesks(projects)`, `SetOutsiders(on)` | not an IT firm of yours; more than its desks | from the next close |
@@ -160,7 +161,7 @@ Shop names are made up, never a real brand.
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | The mall is refused before the City, on land that isn't two adjoining commercial acres by a road, without the grid, and a second time | `MallTests.Ready` |
+| AC-1 | The mall is refused before the City, without the town's water or the grid, and a second time; it stands on the town's plot whatever acre is asked for, and pays its rent | `MallTests.Ready`, `PlotRent` |
 | AC-2 | Names ask by the rules, the first day's list has 8, letting takes 24 hours, a supermarket needs 4 ground-floor units | `MallTests.Letting` |
 | AC-3 | Sales follow §3.3: money from the households, the crowd, a second shop of a trade 0.7 of the first; no unit earns from money a family doesn't have | `MallTests.Sales` |
 | AC-4 | Rent is the more of the two; the minimum is set at the lease; two seasons over 16% and the tenant leaves at its end, warned | `MallTests.Rent`, `Trouble` |
@@ -196,5 +197,8 @@ Shop names are made up, never a real brand.
 | G4 Whose customers the mall takes (2026-12-28) | A: families' shopping that leaves the town today, and customers of a shop that sells the same things (a supermarket: your kirana, your vegetable stall and the grocer; a food court: your restaurant and tea stall); the offer's card says what your own shops would lose a season |
 | G5 Who works in the IT firm (2026-12-28) | A: 10, 20 or 40 desks; the town's graduates take them by themselves at 45,000 a season; a switch brings graduates from other cities to the empty desks at 56,000, and a graduate of the town who wants work takes such a desk |
 | G6 What the IT firm sells, and what can go wrong (2026-12-28) | A: you set how many desks do steady work (60,000 a desk) and how many do projects (80,000, with a 1 in 5 chance a season that a client walks away and they earn nothing; 2 in 5 in a recession); never rolled while you are away; no offers to answer |
+
+| G7 Where the mall stands (2026-12-29, Preview 86) | The town's own plot of two acres by the highway, as the college and the hospital have, walled, with a gate in and a gate out |
+| G8 How its plot is paid for (2026-12-29) | A: rented from the town, 6,000 a season, as an estate plot |
 
 **Open:** none.
