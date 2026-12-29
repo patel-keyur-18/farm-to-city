@@ -53,7 +53,7 @@ People whose nearest named road is this one, in two test towns, for each acre of
 | G1 Can a company fail? (2026-12-29) | A: yes, rarely. A season before, the game says it is in trouble and its price falls by about half; if it still fails, about a tenth of what was put in comes back. Never while you are away |
 | G2 Are the companies alike? (2026-12-29) | A: two safe (salt and soap, electricity; a dividend every season), two in the middle (food, lorries), two risky (cement, computers; no dividend, and only these can fail). Each lives from something different; its price moves the day the news comes |
 | G3 Buying while you owe money (2026-12-29) | A: only with the cash you have beyond what you owe on your own loans (a business's loan doesn't count), said in one line on the buying page. A new loan later leaves the shares you hold; you buy no more until cash is above what you owe. A loan past its last notice may take the shares' value as it takes the savings deposit (ADR 0331) |
-| G3b How much you may hold, and what buying and selling costs | |
+| G3b How much you may hold (2026-12-29) | B: up to 5,00,000 in each company by what you paid, 30,00,000 in all, at first-year prices (about 80,000 a season on average with all six full; 2,00,000 each was recommended, so that shares stay below a full mall). What you hold may grow past it. Buying and selling each cost 0.5%. The balance run checks ADR 0016's 20% rule with a town that holds all six |
 | G4 The titles and what earns each | |
 | G5 What a title gives | |
 | G6 What makes a road busy or jammed, and what it costs | |
