@@ -685,7 +685,18 @@ def glyph_solar(o):
     gbox(o, "cellRow", (0.062, 0.006, 0.0016), 0.206, 0.155, 0xC9D3DE)
 
 
-PLOTS = {"embankment": glyph_bank, "treatment": glyph_treatment, "sewage": glyph_sewage, "police": glyph_police, "fire": glyph_fire, "school": glyph_school, "secondary": glyph_school, "clinic": glyph_cross, "college": glyph_school, "hospital": glyph_cross, "quarters": glyph_house, "watchman": glyph_lamp, "hall": glyph_hall,
+def glyph_mall(o):
+    """The mall's sign: a wide shop front with a striped awning and a tall red entrance."""
+    gbox(o, "front", (0.092, 0.005, 0.034), 0.22, 0.156, 0xE4D0A6)
+    for k in range(3):
+        gbox(o, "pane%d" % k, (0.018, 0.006, 0.018), (0.186, 0.212, 0.254)[k], 0.151, 0x4E7480)
+    for k in range(9):
+        gbox(o, "awn%d" % k, (0.0103, 0.0065, 0.009), 0.1788 + k * 0.0103, 0.1755, (0x2F7D45, 0xF1EBDA)[k % 2])
+    gbox(o, "portal", (0.022, 0.0075, 0.050), 0.233, 0.164, 0xB4573A)
+    gbox(o, "door", (0.012, 0.0085, 0.026), 0.233, 0.153, 0x86A6AC)
+
+
+PLOTS = {"mall": glyph_mall, "embankment": glyph_bank, "treatment": glyph_treatment, "sewage": glyph_sewage, "police": glyph_police, "fire": glyph_fire, "school": glyph_school, "secondary": glyph_school, "clinic": glyph_cross, "college": glyph_school, "hospital": glyph_cross, "quarters": glyph_house, "watchman": glyph_lamp, "hall": glyph_hall,
          "playground": glyph_swing, "tower": glyph_tank, "generator": glyph_generator, "grid": glyph_grid, "drains": glyph_drains,
          "collection": glyph_bin, "solar": glyph_solar}
 
@@ -1629,7 +1640,7 @@ def install(render, samples, animals, ground_mod, farm, business):
     put("village_handpump", model_handpump, scale=1.3)
     for kind, glyph in PLOTS.items():
         put("place_%s_plot" % kind, lambda glyph=glyph: glyph_board([], glyph), scale=R.BUILDING_SCALE / 1.2)
-    bases = {name: (None if name.startswith("village_embankment") or name in ("place_embankment_plot", "place_solar_plot", "place_college_plot", "place_hospital_plot") else name) for name in sprites}
+    bases = {name: (None if name.startswith("village_embankment") or name in ("place_embankment_plot", "place_solar_plot", "place_college_plot", "place_hospital_plot", "place_mall_plot") else name) for name in sprites}
     for name in sprites:   # an enlarged building keeps its first picture's anchor and may reach past its frame
         if name.endswith(("_1_e", "_2_e")) and name.startswith("village_") and "house" not in name:
             bases[name] = "village_collection_e" if "recycling" in name else name[:-4] + "_e"
