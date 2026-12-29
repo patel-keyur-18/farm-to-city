@@ -54,6 +54,7 @@ namespace Sim.Core.Tests
         }
 
         // US-332 (ADR 0309): the Town playtest town is a Township about three weeks short of the Town: no foreclosure, the school open, not yet a Town; it imports and plays on.
+        // Seed 1 since Sprint 56: with cotton to sell, seeds 3 and 4 of 1 to 12 are a Town before day 224.
         [Test]
         public void TownshipTown_ImportsShortOfTheTown()
         {
@@ -64,7 +65,7 @@ namespace Sim.Core.Tests
             string path = Path.Combine(Path.GetTempPath(), "ftc-playtest-" + System.Guid.NewGuid().ToString("N") + ".ftc");
             try
             {
-                Assert.That(Playtest.Save(config, 3, path, "test", "town"), Is.EqualTo(0));
+                Assert.That(Playtest.Save(config, 1, path, "test", "town"), Is.EqualTo(0));
                 LoadResult r = SaveCodec.Read(File.ReadAllBytes(path), config);
                 Assert.That(r.Error, Is.EqualTo(SaveError.None), r.Detail);
                 Assert.That(config.Game.Onboarding.Eras[r.State.Era.Current].Id, Is.EqualTo("township"), "the Town is still to come");
