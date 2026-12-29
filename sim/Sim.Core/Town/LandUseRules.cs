@@ -105,7 +105,7 @@ namespace Sim.Core.Town
                     if (land.Tiles[c.TileId].ParcelId == parcelId) return true;
             if (sim.State.Businesses != null)
                 foreach (Business.Business b in sim.State.Businesses.Businesses)
-                    if (b.TileId >= 0 && b.Pitch < 0 && b.House == 0 && b.StandsOn(sim, parcelId) && b.Status != Business.BusinessStatus.Closed
+                    if (b.TileId >= 0 && b.Pitch < 0 && b.House == 0 && land.Tiles[b.TileId].ParcelId == parcelId && b.Status != Business.BusinessStatus.Closed
                         && sim.Config.Game.Businesses.Types[b.Type].Use != (int)use) return true;
             return false;
         }

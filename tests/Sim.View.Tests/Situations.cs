@@ -774,6 +774,46 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>A City with a mall open on the town's plot, nobody in it yet and eight names asking (spec 051, US-354).</summary>
+        public static Simulation NewMall()
+        {
+            Simulation sim = ViewKit.NewGame(landUses: true, options: new SimOptions { DevCommandsEnabled = true });
+            for (int i = 0; i < 4; i++) Ok(sim, new DebugNextEra());
+            SetCash(sim, 30_000_000_00);
+            Ok(sim, new FoundBusiness(T(sim), "veg_stall", 0, 200_000_00, false, null, Sim.Core.Business.ShopRules.FreePitch(sim)));
+            Hire(sim);
+            var ts = sim.State.Township;
+            typeof(Sim.Core.Town.TownshipState).GetProperty("UtilitiesBuilt").GetSetMethod(true).Invoke(ts, new object[] { ts.UtilitiesBuilt | (1 << Sim.Core.Definitions.UtilityDef.Grid) | (1 << Sim.Core.Definitions.UtilityDef.Tower) });
+            ts.Solar.Status = Sim.Core.Town.DistrictBuildStatus.Open;
+            sim.State.Treasury.Condition[5] = Sim.Core.Maths.Fixed.One;
+            sim.State.Era.Current = sim.Config.Game.Onboarding.Eras.ToList().FindIndex(e => e.Id == "city");
+            Sim.Core.Tests.BigTown.Fill(sim, 1200);
+            Ok(sim, new FoundBusiness(T(sim), "mall", -1, 2_500_000_00, false));
+            sim.AdvanceTo(sim.State.Businesses.Businesses.Last().ReadyAt + 2 * 3600);
+            sim.DrainEvents();
+            return sim;
+        }
+
+        /// <summary>That mall after two seasons with nine shops in: one of them can't carry its rent, and every lease is in its last season.</summary>
+        public static Simulation Mall()
+        {
+            Simulation sim = NewMall();
+            Sim.Core.Business.Business b = sim.State.Businesses.Businesses.Last();
+            foreach (Sim.Core.Business.MallName n in b.Mall.Asking.ToList()) if (n.Trade != "food_court") Ok(sim, new LetUnit(T(sim), b.Id, n.Id));
+            sim.AdvanceTo(T(sim) + 25 * 3600);
+            Sim.Core.Business.MallTenant bad = b.Mall.Tenants.First(x => x.Trade == "shoes");
+            bad.Minimum *= 3;
+            for (int i = 0; i < 4; i++)
+            {
+                ts(sim);
+                sim.AdvanceTo((T(sim) / sim.Clock.SecondsPerSeason + 1) * sim.Clock.SecondsPerSeason + 60);
+            }
+            sim.AdvanceTo(T(sim) + 12 * 3600);
+            sim.DrainEvents();
+            return sim;
+            void ts(Simulation x) { x.State.Township.Events.Waiting.Clear(); x.State.Township.Solar.Status = Sim.Core.Town.DistrictBuildStatus.Open; x.State.Treasury.Condition[5] = Sim.Core.Maths.Fixed.One; }
+        }
+
         /// <summary>A Town with a hardware store that has been open a day (spec 038 §3.6).</summary>
         public static Simulation Hardware()
         {
@@ -929,6 +969,7 @@ namespace Sim.View.Tests
             yield return Firm();
             yield return Plant();
             yield return Textile();
+            yield return Mall();
             yield return Tenders();
             yield return Council();
             yield return RiceMill();

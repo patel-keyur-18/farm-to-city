@@ -215,6 +215,7 @@ namespace Sim.View.Views
             if (kind == "college_plot") CollegeSheet.Fill(ctx, vm); // spec 049 §3.2, US-348
             if (kind == "hospital_plot") HospitalSheet.Fill(ctx, vm); // spec 049 §3.3, US-349
             if (kind == "council_hall") { Mayor.HallRow(ctx, vm); RoadSheet.Fill(ctx, vm); RoadWayViews.HallSection(ctx, vm); HighwaySheet.HallSection(ctx, vm); RivalSheet.HallSection(ctx, vm); } // spec 023 §3.3, spec 039
+            if (kind == MallSheets.Place) MallSheets.FillPlot(ctx, vm); // spec 051 §3.1, US-354
             if (kind == "clinic_plot") ClinicSheet.Fill(ctx, vm); // spec 023 §3.1, US-148
             if (kind == "quarters_plot") ClinicSheet.FillQuarters(ctx, vm);
             if (Sim.Core.Town.UtilityRules.OfPlot(sim, kind) >= 0) UtilitySheet.Fill(ctx, vm, Sim.Core.Town.UtilityRules.OfPlot(sim, kind)); // spec 025 §3.1, US-144

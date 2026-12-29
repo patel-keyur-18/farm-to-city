@@ -40,6 +40,7 @@ namespace Sim.View.Views
         /// <summary>A rival's name: the village's own, or "A newcomer's chai cart, on Pitch II" / "by the square" (spec 017 §3.7).</summary>
         public static string Rival(ViewContext ctx, Rival r)
         {
+            if (r.Mall) return ctx.Strings.Get("shop.inMall", "trade", ctx.Strings.Get("mall.trade." + r.Id.Substring("mall_".Length)).ToLowerInvariant()); // spec 051 §3.4
             if (!r.Newcomer) return Rival(ctx, ShopRules.Defs(ctx.Sim).Rivals[r.Def]);
             if (r.Owner != 0) return ctx.Strings.Get("shop.ownedStall", "owner", StoryWords.Name(ctx, r.Owner), "kind", ctx.Strings.Get("story.stall.kind." + KindKey(r.Kind))); // a hand's own stall (spec 029 §3.6)
             return ctx.Strings.Get("shop.newcomer", "name", ctx.Strings.Get("shop.newcomerKind." + KindKey(r.Kind)),
@@ -49,11 +50,19 @@ namespace Sim.View.Views
         /// <summary>A rival's picture: its place on the map, the halwai's, or a newcomer's cart ("newcomer_chai").</summary>
         public static string RivalIcon(ViewContext ctx, Rival r)
         {
+            if (r.Mall) return MallSheets.Icon(r.Id.Substring("mall_".Length));
             if (r.Newcomer) return "newcomer_" + KindKey(r.Kind);
             RivalDef d = ShopRules.Defs(ctx.Sim).Rivals[r.Def];
             if (d.Kind == ShopKind.Meals) return "restaurant"; // the town dhaba, off the map
             if (BazaarRules.Is(d.Kind)) return KindKey(d.Kind); // the village's tailor and carpenter: their own picture
             return "place_" + (d.Tile >= 0 ? ShopResearch.PlaceKind(ctx.Sim, d.Tile) : "halwai");
+        }
+
+        /// <summary>What the mall's supermarket or food court takes, in words: "15% of customers while the mall is open".</summary>
+        internal static string MallTakes(ViewContext ctx, Rival r)
+        {
+            Business mall = MallRules.Of(ctx.Sim);
+            return mall == null ? "" : ctx.Strings.Get("shop.mallTakes", "pct", ctx.Fmt.Percent(MallRules.Def(ctx.Sim, mall).RivalShare));
         }
 
         public static string KindKey(ShopKind kind) { return kind.ToString().ToLowerInvariant(); }
@@ -165,6 +174,7 @@ namespace Sim.View.Views
             {
                 Rival x = rivals[i];
                 if (x.Kind != t.Kind) continue;
+                if (x.Mall) { vm.Lines.Add(new LineVm(ShopWords.Rival(ctx, x), ShopWords.MallTakes(ctx, x), "shopShare", ShopWords.ShareId(i)) { Icon = ShopWords.RivalIcon(ctx, x) }); continue; }
                 int metres = ShopRules.RivalMetres(sim, x, ShopGroup.Village);
                 vm.Lines.Add(new LineVm(ShopWords.Rival(ctx, x), s.Get("research.rivalValue", "terms", ShopWords.Price(ctx, t.Kind, x.PriceFactor) + " · " + ShopWords.Quality(ctx, ShopRules.RivalQuality(sim, x))
                     + " · " + ShopWords.Stars(ctx, x.Stars), "m", ctx.Fmt.Integer(metres)), "shopShare", ShopWords.ShareId(i)) { Icon = ShopWords.RivalIcon(ctx, x) });
@@ -394,7 +404,7 @@ namespace Sim.View.Views
                 Rival r = rivals[i];
                 if (r.Kind != t.Kind) continue;
                 vm.Lines.Add(new LineVm(ShopWords.Rival(ctx, r), ctx.Fmt.Percent(Share(r.CustomersToday, all + lost)), "shopShare", ShopWords.ShareId(i))
-                    { Icon = ShopWords.RivalIcon(ctx, r), Note = ShopWords.Terms(ctx, t.Kind, r.PriceFactor, ShopRules.RivalQuality(sim, r), r.Stars, ShopRules.WaitMinutes(r.LastArrivals, ShopRules.RivalCapacity(sim, r))) });
+                    { Icon = ShopWords.RivalIcon(ctx, r), Note = r.Mall ? ShopWords.MallTakes(ctx, r) : ShopWords.Terms(ctx, t.Kind, r.PriceFactor, ShopRules.RivalQuality(sim, r), r.Stars, ShopRules.WaitMinutes(r.LastArrivals, ShopRules.RivalCapacity(sim, r))) });
             }
             vm.Lines.Add(new LineVm(s.Get("shop.lost"), ShopWords.Amount(ctx, t.Kind, lost), "shopLost", b.Id) { Icon = "population" });
             GrowthSheet.AddReaction(ctx, vm, b, t); // what the village shop does about your share, in words

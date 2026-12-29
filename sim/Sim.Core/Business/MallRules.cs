@@ -25,6 +25,25 @@ namespace Sim.Core.Business
 
         public static MallTradeDef Trade(Simulation sim, Business b, string id) { MallDef d = Def(sim, b); int i = d.IndexOf(id); return i < 0 ? null : d.Trades[i]; }
 
+        // ---- the plot (§3.1) ----
+
+        /// <summary>The town's two acres by the highway, kept for a mall.</summary>
+        public static IReadOnlyList<int> Plot(Simulation sim)
+        {
+            var tiles = new List<int>();
+            foreach (PlaceDef p in sim.Config.Game.Map.Places) if (p.Kind == "mall_plot") tiles.Add(p.Tile);
+            tiles.Sort();
+            return tiles;
+        }
+
+        /// <summary>What the plot still needs before a mall can be built: the town's water and its grid.</summary>
+        public static RejectReason Lacks(Simulation sim, BusinessTypeDef t)
+        {
+            IReadOnlyList<int> plot = Plot(sim);
+            if (plot.Count == 0) return RejectReason.PlotNotReady;
+            return LandUseRules.Missing(sim, sim.State.Land.Tiles[plot[0]].ParcelId, (PlotNeed)t.Needs) == PlotNeed.None ? RejectReason.None : RejectReason.PlotNotReady;
+        }
+
         // ---- the units ----
 
         public static int Units(Simulation sim, Business b) { return (int)CrewRules.SizeOf(sim, b).Capacity; }
@@ -301,6 +320,53 @@ namespace Sim.Core.Business
             return all == 0 ? Fixed.Zero : Def(sim, b).RivalShare.MulRatio(both, all);
         }
 
+        /// <summary>What a shop of yours would earn less a season while the mall has a tenant that sells the same: its last season's sales less their goods, by the share taken. 0 with no season to go by.</summary>
+        public static long Loss(Simulation sim, Business shop)
+        {
+            if (shop.Reports.Count == 0) return 0;
+            BusinessReport r = shop.Reports[shop.Reports.Count - 1];
+            long margin = -r.Balance(Account.Sales) - r.Balance(Account.CostOfGoodsSold);
+            return margin <= 0 ? 0 : Money.MulRate(margin, Takes(sim, BusinessRules.TypeOf(sim, shop).Kind, true));
+        }
+
+        // ---- the season ahead ----
+
+        /// <summary>The mall's trading hours still to come this season, the one that is running with them, for a shop that is open from <paramref name="opens"/>.</summary>
+        private static long HoursLeft(Simulation sim, BusinessTypeDef t, long opens)
+        {
+            long n = 0, end = (sim.State.Clock.SimTime / sim.Clock.SecondsPerSeason + 1) * sim.Clock.SecondsPerSeason;
+            long from = System.Math.Max(sim.State.Clock.SimTime / Hour, (opens + Hour - 1) / Hour - 1) * Hour; // an hour is counted when it ends
+            for (long h = from; h < end; h += Hour)
+            {
+                int hour = (int)(h / Hour % 24);
+                if (hour >= t.OpenHour && hour < t.CloseHour) n++;
+            }
+            return n;
+        }
+
+        /// <summary>The part of this season a tenant pays for if the lights stay on: the hours it has traded and those to come.</summary>
+        public static Fixed Part(Simulation sim, Business b, MallTenant t)
+        {
+            BusinessTypeDef type = BusinessRules.TypeOf(sim, b);
+            long season = (long)(type.CloseHour - type.OpenHour) * sim.Clock.DaysPerSeason, now = sim.State.Clock.SimTime;
+            return Fixed.FromRatio(System.Math.Min(season, t.Hours + HoursLeft(sim, type, t.Open ? now : System.Math.Max(now, t.OpensAt))), season);
+        }
+
+        /// <summary>The rent a tenant will pay at this season's end.</summary>
+        public static long RentThisSeason(Simulation sim, Business b, MallTenant t) { return Money.MulRate(RentAhead(sim, b, t), Part(sim, b, t)); }
+
+        /// <summary>This season's costs as its books will show them, before tax: the guards and the land for its hours, repairs, wear and light.</summary>
+        public static long CostsThisSeason(Simulation sim, Business b)
+        {
+            BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
+            CrewSize s = CrewRules.SizeOf(sim, b);
+            long season = (long)(t.CloseHour - t.OpenHour) * sim.Clock.DaysPerSeason;
+            Fixed part = Fixed.FromRatio(System.Math.Min(season, b.Mall.Hours + HoursLeft(sim, t, sim.State.Clock.SimTime)), season);
+            long run = Money.MulRate(s.Capacity * MarketRules.Indexed(sim, t.Mall.GuardsPerUnit) + MarketRules.Indexed(sim, t.Mall.PlotRent), part);
+            return run + Money.MulRate(BusinessRules.Cost(sim, t, -1, b.Crewed.Size), t.RepairsShare) + b.Ledger.Balance(Account.Buildings) / t.BuildingLifeSeasons + b.Ledger.Balance(Account.Equipment) / t.EquipmentLifeSeasons
+                + LightRules.Season(sim, b);
+        }
+
         // ---- the close ----
 
         /// <summary>The season just gone: its shops' sales and rents, the guards, then leases that end and who asks for the empty units.</summary>
@@ -331,11 +397,21 @@ namespace Sim.Core.Business
             }
             if (rents > 0) b.Ledger.Post(now, closing, "ledger.mallRents", reference, new Posting(Account.Cash, rents), new Posting(Account.Sales, -rents));
             long guards = Money.MulRate(Units(sim, b) * MarketRules.Indexed(sim, d.GuardsPerUnit), Fixed.FromRatio(System.Math.Min(s.Hours, season), season));
+            long plot = Money.MulRate(MarketRules.Indexed(sim, d.PlotRent), Fixed.FromRatio(System.Math.Min(s.Hours, season), season));
             s.Hours = 0;
-            BusinessBooks.Draw(sim, b, guards, closing);
-            guards = System.Math.Min(guards, b.Ledger.Cash);
-            if (guards > 0) b.Ledger.Post(now, closing, "ledger.mallGuards", reference, new Posting(Account.HiredLabour, guards), new Posting(Account.Cash, -guards));
+            Pay(sim, b, closing, Account.HiredLabour, "ledger.mallGuards", guards);
+            TreasuryRules.CreditPitchRent(sim, b.Id, Pay(sim, b, closing, Account.Rent, "ledger.mallPlot", plot), closing); // the town's land, the town's money
             Leases(sim, b, closing);
+        }
+
+        // From its cash, then its overdraft; what neither reaches goes unpaid.
+        private static long Pay(Simulation sim, Business b, long closing, Account account, string key, long amount)
+        {
+            BusinessBooks.Draw(sim, b, amount, closing);
+            amount = System.Math.Min(amount, b.Ledger.Cash);
+            if (amount <= 0) return 0;
+            b.Ledger.Post(sim.State.Clock.SimTime, closing, key, "business:" + b.Id, new Posting(account, amount), new Posting(Account.Cash, -amount));
+            return amount;
         }
 
         private static void Leases(Simulation sim, Business b, long closing)
@@ -409,10 +485,10 @@ namespace Sim.Core.Business
             long depreciation = MarketRules.Indexed(sim, s.BuildingValue) / t.BuildingLifeSeasons + MarketRules.Indexed(sim, s.EquipmentValue) / t.EquipmentLifeSeasons;
             long interest = loan <= 0 || sim.State.Credit == null ? 0
                 : Money.MulRate(loan, CreditRules.Rate(sim.Config.Game.Credit.Lenders[sim.Config.Game.Credit.IndexOfLender(BusinessRules.Defs(sim).LenderId)], sim.State.Credit.Score));
-            long costs = guards + repairs + depreciation + interest;
+            long plot = MarketRules.Indexed(sim, d.PlotRent), costs = plot + guards + repairs + depreciation + interest;
             return new BusinessRules.Projection
             {
-                OwnGrams = units, Sales = rents, Wage = guards, Repairs = repairs, Depreciation = depreciation, Interest = interest, Loan = loan,
+                OwnGrams = units, Sales = rents, Wage = guards, Rent = plot, Repairs = repairs, Depreciation = depreciation, Interest = interest, Loan = loan,
                 Revenue = rents, Costs = costs, Profit = rents - costs, Cost = cost, CashNeeded = cost,
             };
         }

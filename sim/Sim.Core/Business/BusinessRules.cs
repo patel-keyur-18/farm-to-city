@@ -80,14 +80,11 @@ namespace Sim.Core.Business
         /// The second acre of a business that covers two (spec 050 G8): the free acre beside <paramref name="tileId"/> on the same plot, or −1. A plot has one use, and the estate's
         /// long plots are two acres, so both are ready together.
         /// </summary>
-        public static int Beside(Simulation sim, int tileId, BusinessTypeDef type = null)
+        public static int Beside(Simulation sim, int tileId)
         {
             MapDef map = sim.Config.Game.Map;
             foreach (int t in map.Parcels[sim.State.Land.Tiles[tileId].ParcelId].Tiles)
                 if (System.Math.Abs(map.X(t) - map.X(tileId)) + System.Math.Abs(map.Y(t) - map.Y(tileId)) == 1 && Place(sim, t) == RejectReason.None) return t;
-            if (type == null || !type.IsMall) return -1;
-            foreach (int t in LandSystem.Neighbours(map, tileId)) // the mall's second acre may be your next plot, of the same use (spec 051 §3.1); the first has the road, water and grid
-                if (Place(sim, t) == RejectReason.None && (int)Town.LandUseRules.UseOf(sim, sim.State.Land.Tiles[t].ParcelId) == type.Use) return t;
             return -1;
         }
 
@@ -503,6 +500,16 @@ namespace Sim.Core.Business
                 if (shop != RejectReason.None) return CommandResult.Reject(shop);
                 tileId = sim.State.Land.FindBuilding(house).TileId;
             }
+            else if (t.IsMall)
+            {
+                // The town's plot by the highway (spec 051 §3.1), the only place for it, whatever acre was tapped.
+                IReadOnlyList<int> plot = MallRules.Plot(sim);
+                if (plot.Count != 2) return CommandResult.Reject(RejectReason.PlotNotReady);
+                RejectReason use = MallRules.Lacks(sim, t);
+                if (use != RejectReason.None) return CommandResult.Reject(use);
+                tileId = plot[0];
+                second = plot[1];
+            }
             else if (pitch >= 0)
             {
                 // A pitch in the square (spec 017 §3.4): shops only, one shop a pitch.
@@ -516,7 +523,7 @@ namespace Sim.Core.Business
                 if (place != RejectReason.None) return CommandResult.Reject(place);
                 RejectReason use = Town.LandUseRules.CanFound(sim, t, tileId);
                 if (use != RejectReason.None) return CommandResult.Reject(use);
-                if (t.Acres == 2 && (second = Beside(sim, tileId, t)) < 0) return CommandResult.Reject(RejectReason.NeedsTwoAcres);
+                if (t.Acres == 2 && (second = Beside(sim, tileId)) < 0) return CommandResult.Reject(RejectReason.NeedsTwoAcres);
             }
             long loan = financing == null ? 0 : financing.Amount;
             long ownPerDay = DefaultOwnPerDay(sim, t, tileId);

@@ -418,7 +418,7 @@ namespace Sim.Content
         {
             string mp = p + ".mall";
             JObject o = Object(t["mall"], mp);
-            OnlyFields(o, mp, "groundUnits", "guardsPerUnit", "jobsPerUnit", "leaseSeasons", "moveInHours", "names", "openingNames", "clothingShare", "leisureShare", "perHotelNight", "festivalCrowd",
+            OnlyFields(o, mp, "groundUnits", "plotRent", "guardsPerUnit", "jobsPerUnit", "leaseSeasons", "moveInHours", "names", "openingNames", "clothingShare", "leisureShare", "perHotelNight", "festivalCrowd",
                 "repeats", "fullWeight", "rentShare", "minimumShare", "troubleShare", "troubleSeasons", "rivalShare", "trades");
             var repeats = new List<Fixed>();
             foreach (JToken v in NonEmptyArray(o, mp, "repeats")) repeats.Add(Bounded(new JObject { ["v"] = v }, mp + ".repeats", "v", "0.01", "1"));
@@ -451,7 +451,7 @@ namespace Sim.Content
             }
             return new MallDef
             {
-                GroundUnits = ground, GuardsPerUnit = Money(Required(o, mp, "guardsPerUnit"), mp + ".guardsPerUnit"), JobsPerUnit = BoundedInt(o, mp, "jobsPerUnit", 0, 50),
+                GroundUnits = ground, PlotRent = Money(Required(o, mp, "plotRent"), mp + ".plotRent"), GuardsPerUnit = Money(Required(o, mp, "guardsPerUnit"), mp + ".guardsPerUnit"), JobsPerUnit = BoundedInt(o, mp, "jobsPerUnit", 0, 50),
                 LeaseSeasons = BoundedInt(o, mp, "leaseSeasons", 2, 40), MoveInHours = BoundedInt(o, mp, "moveInHours", 1, 96), Names = BoundedInt(o, mp, "names", 1, 20), OpeningNames = BoundedInt(o, mp, "openingNames", 1, 40),
                 ClothingShare = Bounded(o, mp, "clothingShare", "0", "1"), LeisureShare = Bounded(o, mp, "leisureShare", "0", "1"), PerHotelNight = Money(Required(o, mp, "perHotelNight"), mp + ".perHotelNight"),
                 FestivalCrowd = Bounded(o, mp, "festivalCrowd", "1", "3"), Repeats = repeats.AsReadOnly(), FullWeight = Bounded(o, mp, "fullWeight", "1", "100"), RentShare = Bounded(o, mp, "rentShare", "0", "1"),

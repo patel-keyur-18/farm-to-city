@@ -38,6 +38,7 @@ namespace Sim.View.Tests
                 {
                     string type = BusinessRules.TypeOf(sim, b).Id;
                     kinds.Add(type);
+                    if (type == "mall") continue; // its rents come at the season's end: its figures look ahead (MallViewTests.ItsShops)
                     LineVm top = BusinessSheet.Build(ctx, b.Id).Lines[0];
                     Assert.That(top.Figures, Is.Not.Null, type);
                     BusinessReport r = BusinessBooks.Report(b, sim.Period);

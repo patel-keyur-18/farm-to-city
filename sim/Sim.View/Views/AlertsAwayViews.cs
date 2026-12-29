@@ -330,7 +330,8 @@ namespace Sim.View.Views
                 });
             RepairViews.Alerts(ctx, list); // spec 046 §7
             PetitionNotes.Alerts(ctx, list); // spec 026 §3.2, ADR 0336
-            PlantSheets.Alerts(ctx, list); // spec 042 §3.2: a plant idle for want of the grid
+            PlantSheets.Alerts(ctx, list);
+            MallSheets.Alerts(ctx, list); // spec 051 §5: dark, a lease ending, units standing empty // spec 042 §3.2: a plant idle for want of the grid
             FestivalSheet.Alerts(ctx, list); // spec 026 §3.1
             ElectionSheet.Alerts(ctx, list); // spec 041 §3.3: poll day tomorrow; the count is in
             EventSheet.Alerts(ctx, list); // spec 027: a card waits for an answer; a disaster's countdown
@@ -737,6 +738,7 @@ namespace Sim.View.Views
                     case HouseUpgraded hu when hu.Owner != 0:
                         rows.Add(Row(s.Get("away.town"), s.Get("away.buildersFloors"), "family_house")); break;
                     case HouseUpgraded hu when hu.Owner == 0: rows.Add(Row(s.Get("away.town"), s.Get("away.houseUpgraded", "home", TownWords.Home(ctx, hu.BuildingId)), "family_house")); break; // US-152
+                    case TenantMovedIn _: case TenantLeft _: case LeaseEnding _: rows.Add(Row(s.Get("business.mall"), MallSheets.Away(ctx, e), "mall")); break; // spec 051 §5
                     case RiverTurned rt: rows.Add(Row(s.Get("away.town"), s.Get("away.river." + rt.State), "place_council_hall")); break; // spec 042 §3.6
                     case BuildingEnlarged be: rows.Add(Row(s.Get("away.town"), EnlargeSheet.Done(ctx, be), EnlargeSheet.Picture(sim, be.Building))); break; // spec 047 §3.5
                     case UtilityBuilt ub: rows.Add(Row(s.Get("away.town"), s.Get("away.utilityBuilt", "name", PeopleWords.Mid(UtilitySheet.Name(ctx, ub.Utility))), ub.Utility == Sim.Core.Definitions.UtilityDef.Recycling ? "utility_recycling" : "place_" + UtilitySheet.Ids[ub.Utility] + "_plot")); break; // spec 025 §3.1
@@ -878,7 +880,7 @@ namespace Sim.View.Views
             { "CourseFinished", Use.Away }, { "LongDaysStopped", Use.Away },
             { "HrEventRaised", Use.Alert }, { "HrEventAnswered", Use.StateOnly }, { "HrEventDefaulted", Use.Away }, { "HrOutcome", Use.StateOnly }, { "SupervisorHired", Use.Motion }, { "SupervisorLeft", Use.Away }, { "AccidentHappened", Use.StateOnly }, { "ConflictRaised", Use.StateOnly }, { "AssociationFormed", Use.StateOnly }, { "ReputationChanged", Use.StateOnly },
             { "ContractRenewed", Use.Away }, { "ContractLapsed", Use.Away }, { "HandLeft", Use.Away }, { "CitizenRetired", Use.Away }, { "CitizenBorn", Use.Away }, { "CitizenMarried", Use.Away }, { "CitizenDied", Use.Away }, { "FamilyRequest", Use.Alert }, { "LeasesOffered", Use.Alert }, { "LeaseRenewed", Use.Away }, { "FamilyMovedIn", Use.Away },
-            { "BusinessFounded", Use.Motion }, { "BusinessOpened", Use.Away }, { "WagesMissed", Use.Alert }, { "BusinessClosed", Use.Motion }, { "BusinessWorked", Use.StateOnly }, { "CrewChanged", Use.StateOnly }, { "MillSettled", Use.StateOnly }, { "PlantIdle", Use.Alert }, { "CleaningPlantBuilt", Use.StateOnly }, { "ShopSales", Use.StateOnly }, { "FamilyHouseStarted", Use.Motion }, { "FamilyHouseBuilt", Use.Away }, { "HouseSold", Use.Away }, { "RentPaid", Use.Away }, { "RentMissed", Use.Away }, { "HouseholdLeft", Use.Away }, { "HandDismissed", Use.StateOnly },
+            { "BusinessFounded", Use.Motion }, { "BusinessOpened", Use.Away }, { "WagesMissed", Use.Alert }, { "BusinessClosed", Use.Motion }, { "BusinessWorked", Use.StateOnly }, { "CrewChanged", Use.StateOnly }, { "MillSettled", Use.StateOnly }, { "PlantIdle", Use.Alert }, { "TenantMovedIn", Use.Away }, { "TenantLeft", Use.Away }, { "LeaseEnding", Use.Away }, { "CleaningPlantBuilt", Use.StateOnly }, { "ShopSales", Use.StateOnly }, { "FamilyHouseStarted", Use.Motion }, { "FamilyHouseBuilt", Use.Away }, { "HouseSold", Use.Away }, { "RentPaid", Use.Away }, { "RentMissed", Use.Away }, { "HouseholdLeft", Use.Away }, { "HandDismissed", Use.StateOnly },
             { "HandSkillGrew", Use.StateOnly }, { "StandingOrderSet", Use.StateOnly }, { "StandingOrderCleared", Use.StateOnly }, { "OrderExecuted", Use.Away },
             { "OrderWaiting", Use.Away }, { "OrderCompleted", Use.StateOnly },
             // Spec 009.

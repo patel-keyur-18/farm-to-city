@@ -359,7 +359,7 @@ namespace Sim.Core.Finance
                 if (!parcel.Owned || parcel.Protected) continue;
                 if (pot >= Debt()) break;
                 foreach (Business.Business b in businesses)
-                    if (b.Status != Business.BusinessStatus.Closed && b.StandsOn(sim, parcel.Id)) CloseDown(b);
+                    if (b.Status != Business.BusinessStatus.Closed && sim.State.Land.Tiles[b.TileId].ParcelId == parcel.Id) CloseDown(b);
                 foreach (int tile in defs.Map.Parcels[parcel.Id].Tiles)
                 {
                     Crop crop = sim.State.Farm.CropOn(tile);

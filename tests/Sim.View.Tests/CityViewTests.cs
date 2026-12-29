@@ -43,7 +43,7 @@ namespace Sim.View.Tests
             Assert.That(goals[0].Value, Does.Match(@"^[\d,]+ of 1,500 · 150 of them in the old village$"));
             Assert.That(goals[2].Value, Is.EqualTo("Not yet · the town's share is " + ctx.Fmt.Coins(HospitalRules.Share(sim))));
             foreach (LineVm g in goals) WhyTests.AssertWords(g.Label, WhyView.Build(ctx, g.WhyKey, g.WhyId));
-            Assert.That(vm.Lines.SkipWhile(l => !l.IsHeader).Select(l => l.Label), Is.EqualTo(new[] { "When you're a City", "A textile mill", "The city goes on growing, to about 2,500 people" }), "the City's businesses join as each is built");
+            Assert.That(vm.Lines.SkipWhile(l => !l.IsHeader).Select(l => l.Label), Is.EqualTo(new[] { "When you're a City", "A textile mill and a shopping mall", "The city goes on growing, to about 2,500 people" }), "the City's businesses join as each is built");
 
             sim.State.Township.College.Status = DistrictBuildStatus.Open;
             sim.State.Township.Hospital.Status = DistrictBuildStatus.Building;
@@ -66,7 +66,7 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             SheetVm vm = ProgressSheet.Build(ctx);
             Assert.That((vm.Title, vm.Subtitle), Is.EqualTo(("Your City", "Your Town is a City.")));
-            Assert.That(vm.Lines.Select(l => l.Label), Is.EqualTo(new[] { "Now open to you", "A textile mill", "The city goes on growing, to about 2,500 people" }));
+            Assert.That(vm.Lines.Select(l => l.Label), Is.EqualTo(new[] { "Now open to you", "A textile mill and a shopping mall", "The city goes on growing, to about 2,500 people" }));
             Assert.That(TownSheet.Build(ctx).Subtitle, Does.StartWith("A City · "));
             foreach (string key in new[] { "city.banner", "city.bannerSub", "letter.city", "letterTitle.city", "towns.era.city" }) Assert.That(ctx.Strings.Has(key), Is.True, key);
             Assert.That(ChronicleWords.Line(ctx, new Sim.Core.History.ChronicleEntry { Kind = ChronicleKind.City, A = 1503 }), Is.EqualTo("The town became a city: 1,503 people now."));

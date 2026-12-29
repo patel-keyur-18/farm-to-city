@@ -3019,11 +3019,9 @@ def install(render, samples, animals, ground, farm):
             for stage in ("done", "building"):
                 sprites["textile_mill%s%s_%s" % (suffix, "_building" if stage == "building" else "", face)] = (
                     lambda size=size, stage=stage, face=face: lambda: face_mill(model_textile_mill(size, stage), face))()
-    for size in range(2):
-        for face in ("s", "e"):                                # two acres, as the mill
-            for stage in ("done",) if size else ("done", "building"):   # the second floor goes up while the ground floor trades: no picture of its own
-                sprites["mall%s%s_%s" % ("_1" if size else "", "_building" if stage == "building" else "", face)] = (
-                    lambda size=size, stage=stage, face=face: lambda: face_mill(model_mall(size, stage), face))()
+    sprites["mall_s"] = lambda: R.refit(model_mall(0, "done"), R.FACINGS["s"])   # one plot, its front to the highway: one way round
+    sprites["mall_1_s"] = lambda: R.refit(model_mall(1, "done"), R.FACINGS["s"])   # the second floor goes up while the ground floor trades: no site of its own
+    sprites["mall_building_s"] = lambda: R.refit(model_mall(0, "building"), R.FACINGS["s"])
     sprites["truck_company_s"] = lambda: R.refit(model_truck_depot("done"), R.FACINGS["s"])
     sprites["truck_company_building_s"] = lambda: R.refit(model_truck_depot("building"), R.FACINGS["s"])
     sprites["bus_company_s"] = lambda: R.refit(model_truck_depot("done", True), R.FACINGS["s"])

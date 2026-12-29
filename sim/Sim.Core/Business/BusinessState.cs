@@ -223,12 +223,6 @@ namespace Sim.Core.Business
 
         /// <summary>The second acre of a business that covers two (spec 050 G8; save schema 45, hashed once used), or −1.</summary>
         public int SecondTile { get; internal set; } = -1;
-
-        /// <summary>One of its acres is on the parcel (a mall may stand on two).</summary>
-        public bool StandsOn(Simulation sim, int parcelId)
-        {
-            return TileId >= 0 && sim.State.Land.Tiles[TileId].ParcelId == parcelId || SecondTile >= 0 && sim.State.Land.Tiles[SecondTile].ParcelId == parcelId;
-        }
         public BusinessStatus Status { get; internal set; }
         public long FoundedAt { get; internal set; }
         public long ReadyAt { get; internal set; }

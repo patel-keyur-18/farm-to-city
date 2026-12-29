@@ -513,6 +513,9 @@ namespace Sim.View.Views
 
         /// <summary>The college's and the hospital's two acres each, west to east (from the Town), and their stage as the park's (spec 049 §3.2, §3.3).</summary>
         public IReadOnlyList<int> CollegeTiles { get; internal set; }
+
+        /// <summary>The town's plot for a mall while none stands on it (spec 051 §3.1), or null.</summary>
+        public IReadOnlyList<int> MallPlot { get; internal set; }
         public int CollegeStage { get; internal set; }
         public IReadOnlyList<int> HospitalTiles { get; internal set; }
         public int HospitalStage { get; internal set; }
@@ -1389,6 +1392,7 @@ namespace Sim.View.Views
                     map.SolarTiles = Sim.Core.Town.SolarRules.Def(sim).Tiles;
                     map.SolarStage = (int)Sim.Core.Town.SolarRules.State(sim).Status;
                 }
+                if (sim.State.Businesses != null && Sim.Core.Business.MallRules.Plot(sim) is IReadOnlyList<int> plot && plot.Count > 0 && sim.State.Businesses.On(plot[0]) == null) map.MallPlot = plot;
                 if (Sim.Core.Town.CollegeRules.On(sim))
                 {
                     map.CollegeTiles = Sim.Core.Town.CollegeRules.Def(sim).Tiles;

@@ -593,6 +593,8 @@ namespace Game.Presentation
                 case ShopMoveSheet.Kind: _sheet.Show(ShopMoveSheet.Build(_ctx, r.Id), refreshOnly); break;
                 case "BusinessClose": _sheet.Show(BusinessCloseSheet.Build(_ctx, r.Id), refreshOnly); break;
                 case "Business": _sheet.Show(BusinessSheet.Build(_ctx, r.Id, r.Arg), refreshOnly); break;
+                case MallSheets.AskKind: _sheet.Show(MallSheets.Asking(_ctx, r.Id), refreshOnly); break; // spec 051 §3.2
+                case MallSheets.TenantKind: _sheet.Show(MallSheets.Tenant(_ctx, r.Id), refreshOnly); break;
                 case "BusinessReport": _sheet.Show(BusinessReportSheet.Build(_ctx, r.Id, r.Arg), refreshOnly); break;
                 case "BusinessCash": _sheet.Show(BusinessCashSheet.Build(_ctx, r.Id, r.Arg), refreshOnly); break;
                 case "Town": _sheet.Show(TownSheet.Build(_ctx, r.Arg, (int)r.Id), refreshOnly); break;

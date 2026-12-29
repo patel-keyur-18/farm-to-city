@@ -161,6 +161,9 @@ namespace Sim.Core.Definitions
     {
         /// <summary>Units on the ground floor: a supermarket stands only there.</summary>
         public int GroundUnits { get; internal set; }
+
+        /// <summary>The rent a season for the town's two acres by the highway, to its treasury.</summary>
+        public long PlotRent { get; internal set; }
         public long GuardsPerUnit { get; internal set; }
         public int JobsPerUnit { get; internal set; }
         public int LeaseSeasons { get; internal set; }

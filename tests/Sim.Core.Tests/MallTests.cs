@@ -6,7 +6,6 @@ using Sim.Core.Commands;
 using Sim.Core.Definitions;
 using Sim.Core.Events;
 using Sim.Core.Finance;
-using Sim.Core.Land;
 using Sim.Core.Maths;
 using Sim.Core.People;
 using Sim.Core.Town;
@@ -30,32 +29,12 @@ namespace Sim.Core.Tests
 
         public static MallTradeDef Trade(Simulation sim, string id) { MallDef d = Def(sim).Mall; return d.Trades[d.IndexOf(id)]; }
 
-        /// <summary>The first free acre of yours whose plot is ready for a mall once it is commercial, with another beside it.</summary>
-        public static int Site(Simulation sim)
-        {
-            foreach (Tile t in sim.State.Land.Tiles)
-            {
-                Parcel p = sim.State.Land.Parcels[t.ParcelId];
-                if (p.Protected || p.BuilderOwned || t.Terrain != Terrain.Farm || sim.Config.Game.Map.Parcels[p.Id].Tiles.Count < 2) continue;
-                bool owned = p.Owned, plan = p.InPlan;
-                int zone = p.Zone;
-                p.Owned = true;
-                Uses.Zoned(sim, t.Id, Zone.Commercial);
-                if (BusinessRules.Place(sim, t.Id) == RejectReason.None && LandUseRules.CanFound(sim, Def(sim), t.Id) == RejectReason.None && BusinessRules.Beside(sim, t.Id, Def(sim)) >= 0) return t.Id;
-                p.Owned = owned;
-                p.InPlan = plan;
-                p.Zone = zone;
-            }
-            Assert.Fail("no site for a mall");
-            return -1;
-        }
-
-        public static CommandResult Found(Simulation sim, int tile, int size = 0) { return sim.Execute(new FoundBusiness(Uses.T(sim), "mall", tile, 2_000_000 * Coin, false, size: size)); }
+        public static CommandResult Found(Simulation sim, int size = 0) { return sim.Execute(new FoundBusiness(Uses.T(sim), "mall", -1, 2_000_000 * Coin, false, size: size)); }
 
         public static Business.Business Open(Simulation sim, int size = 0)
         {
             sim.State.Township.UtilitiesBuilt |= 1 << UtilityDef.Tower;
-            Assert.That(Found(sim, Site(sim), size).Reason, Is.EqualTo(RejectReason.None));
+            Assert.That(Found(sim, size).Reason, Is.EqualTo(RejectReason.None));
             Business.Business b = sim.State.Businesses.Businesses.Last();
             sim.AdvanceTo(b.ReadyAt + 3600);
             sim.DrainEvents();
@@ -99,63 +78,47 @@ namespace Sim.Core.Tests
     /// <summary>US-354 (spec 051 §3.1 to §3.4; AC-1 to AC-7, AC-10): the mall, its tenants, their rent and your own shops.</summary>
     public class MallTests
     {
-        // AC-1
+        // AC-1: on the town's plot by the highway and nowhere else, whatever acre is asked for; one mall; nobody runs it.
         [Test]
         public void Ready()
         {
-            Simulation early = SolarKit.Town();
-            Assert.That(MallKit.Found(early, 0).Reason, Is.EqualTo(RejectReason.EraLocked));
+            Assert.That(MallKit.Found(SolarKit.Town()).Reason, Is.EqualTo(RejectReason.EraLocked));
             Simulation sim = MallKit.City(0);
+            Assert.That(MallKit.Found(sim).Reason, Is.EqualTo(RejectReason.PlotNotReady), "no water yet");
             sim.State.Township.UtilitiesBuilt |= 1 << UtilityDef.Tower;
-            int tile = MallKit.Site(sim), second = BusinessRules.Beside(sim, tile, MallKit.Def(sim));
-            Parcel p = sim.State.Land.Parcels[sim.State.Land.Tiles[tile].ParcelId];
-            p.Zone = (int)Zone.Residential;
-            Assert.That(MallKit.Found(sim, tile).Reason, Is.EqualTo(RejectReason.WrongUse));
-            p.Zone = (int)Zone.Commercial;
             sim.State.Township.UtilitiesBuilt &= ~(1 << UtilityDef.Grid);
-            Assert.That(MallKit.Found(sim, tile).Reason, Is.EqualTo(RejectReason.PlotNotReady));
+            Assert.That(MallKit.Found(sim).Reason, Is.EqualTo(RejectReason.PlotNotReady), "no grid");
             sim.State.Township.UtilitiesBuilt |= 1 << UtilityDef.Grid;
-            Assert.That(sim.Execute(new FoundBusiness(Uses.T(sim), "mall", tile, 2_000_000 * Coin, true)).Reason, Is.EqualTo(RejectReason.InvalidArgument), "nobody runs it");
-            Assert.That(MallKit.Found(sim, tile, 1).Reason, Is.EqualTo(RejectReason.BuildFirst), "the second floor comes later");
-            Assert.That(MallKit.Found(sim, tile).Reason, Is.EqualTo(RejectReason.None));
+            Assert.That(sim.Execute(new FoundBusiness(Uses.T(sim), "mall", -1, 2_000_000 * Coin, true)).Reason, Is.EqualTo(RejectReason.InvalidArgument), "nobody runs it");
+            Assert.That(MallKit.Found(sim, 1).Reason, Is.EqualTo(RejectReason.BuildFirst), "the second floor comes later");
+            int field = HardwareKit.FreeTile(sim, Zone.Commercial);
+            Ok(sim, new FoundBusiness(Uses.T(sim), "mall", field, 2_000_000 * Coin, false));
             Business.Business b = sim.State.Businesses.Businesses.Last();
-            Assert.That((b.TileId, b.SecondTile), Is.EqualTo((tile, second)));
+            Assert.That(new[] { b.TileId, b.SecondTile }, Is.EqualTo(MallRules.Plot(sim)), "never on your field");
+            foreach (int t in MallRules.Plot(sim))
+            {
+                MapDef map = sim.Config.Game.Map;
+                Assert.That(sim.State.Land.Tiles[map.TileAt(map.X(t), map.Y(t) + 1)].Terrain, Is.EqualTo(Terrain.Highway), "its front faces the highway");
+            }
             Assert.That(BusinessRules.Cost(sim, MallKit.Def(sim)), Is.EqualTo(Market.MarketRules.Indexed(sim, 1_000_000 * Coin)).Within(Coin));
-            Assert.That(MallKit.Found(sim, second).Reason, Is.EqualTo(RejectReason.AlreadyHaveOne));
+            Assert.That(MallKit.Found(sim).Reason, Is.EqualTo(RejectReason.AlreadyHaveOne));
             Assert.That(b.ReadyAt - b.FoundedAt, Is.EqualTo(96 * 3600));
             Assert.That(BusinessRules.RunByYou(sim), Is.Empty, "never the one you run");
         }
 
-        // AC-1: its second acre may be the plot next to it, and then neither plot changes use under it.
+        // The town's land: a season's rent from the mall's own cash reaches the treasury.
         [Test]
-        public void TwoPlots()
+        public void PlotRent()
         {
-            Simulation sim = MallKit.City(0);
-            sim.State.Township.UtilitiesBuilt |= 1 << UtilityDef.Tower;
-            LandState land = sim.State.Land;
-            foreach (Tile t in land.Tiles)
-            {
-                Parcel p = land.Parcels[t.ParcelId];
-                if (p.Protected || p.BuilderOwned || t.Terrain != Terrain.Farm) continue;
-                foreach (int n in LandSystem.Neighbours(sim.Config.Game.Map, t.Id))
-                {
-                    Parcel q = land.Parcels[land.Tiles[n].ParcelId];
-                    if (q == p || q.Protected || q.BuilderOwned || land.Tiles[n].Terrain != Terrain.Farm) continue;
-                    if (p.Owned || q.Owned) continue;
-                    p.Owned = q.Owned = true;
-                    Uses.Zoned(sim, t.Id, Zone.Commercial);
-                    if (LandUseRules.CanFound(sim, MallKit.Def(sim), t.Id) != RejectReason.None || BusinessRules.Place(sim, t.Id) != RejectReason.None || BusinessRules.Place(sim, n) != RejectReason.None || LandUseRules.UseOf(sim, q.Id) == Zone.Commercial) { p.Owned = q.Owned = false; p.Zone = (int)Zone.Agricultural; continue; }
-                    foreach (int other in sim.Config.Game.Map.Parcels[p.Id].Tiles) if (other != t.Id) sim.State.Farm.Crops.Add(new Farm.Crop { TileId = other });
-                    Assert.That(MallKit.Found(sim, t.Id).Reason, Is.EqualTo(RejectReason.NeedsTwoAcres), "the next plot is not commercial");
-                    Uses.Zoned(sim, n, Zone.Commercial);
-                    Assert.That(BusinessRules.Beside(sim, t.Id), Is.EqualTo(-1), "a mill keeps to one plot");
-                    Assert.That(MallKit.Found(sim, t.Id).Reason, Is.EqualTo(RejectReason.None));
-                    Assert.That(sim.State.Businesses.Businesses.Last().SecondTile, Is.EqualTo(n));
-                    Assert.That(LandUseRules.StandsOfAnotherUse(sim, q.Id, Zone.Agricultural), Is.True);
-                    return;
-                }
-            }
-            Assert.Fail("no two plots side by side");
+            Simulation sim = MallKit.City(300);
+            Business.Business b = MallKit.Open(sim);
+            MallKit.Close(sim);
+            MallKit.Close(sim);
+            long paid = b.Reports.Last().Balance(Account.Rent);
+            Assert.That(paid, Is.EqualTo(Market.MarketRules.Indexed(sim, 6_000 * Coin)).Within(200 * Coin));
+            Assert.That(sim.State.Treasury.PendingRents, Is.Empty);
+            Assert.That(sim.State.Treasury.Ledger.Entries.Any(e => e.Reference == "business:" + b.Id && e.Postings.Any(p => p.Account == Account.PitchRents && p.Amount == -paid)), Is.True, "the town has it");
+            Assert.That(BusinessRules.Projected(sim, MallKit.Def(sim), false, 0, Fixed.One).Rent, Is.GreaterThan(0), "and the plan counts it");
         }
 
         // AC-2

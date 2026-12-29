@@ -273,7 +273,7 @@
       ] }
     },
     {
-      "id": "mall", "nameKey": "business.mall", "era": "city", "use": "commercial", "acres": 2, "needs": ["road", "grid", "water"], "headless": true,
+      "id": "mall", "nameKey": "business.mall", "era": "city", "needs": ["grid", "water"], "headless": true,
       "building": { "value": 900000, "lifeSeasons": 80 },
       "equipment": { "value": 100000, "lifeSeasons": 40 },
       "buildHours": 96, "worker": "guard", "workerSkill": "crafting", "wage": 0, "repairsShare": 0.02,
@@ -282,7 +282,7 @@
         { "posts": 0, "units": 12, "building": 900000,  "equipment": 100000 },
         { "posts": 0, "units": 20, "hours": 72, "building": 1440000, "equipment": 160000 }
       ] },
-      "mall": { "groundUnits": 12, "guardsPerUnit": 1000, "jobsPerUnit": 3, "leaseSeasons": 4, "moveInHours": 24, "names": 3, "openingNames": 8,
+      "mall": { "groundUnits": 12, "plotRent": 6000, "guardsPerUnit": 1000, "jobsPerUnit": 3, "leaseSeasons": 4, "moveInHours": 24, "names": 3, "openingNames": 8,
         "clothingShare": 0.4, "leisureShare": 0.2, "perHotelNight": 100, "festivalCrowd": 1.3, "repeats": [1, 0.7, 0.4, 0.2], "fullWeight": 12,
         "rentShare": 0.12, "minimumShare": 0.9, "troubleShare": 0.16, "troubleSeasons": 2, "rivalShare": 0.15,
         "trades": [
