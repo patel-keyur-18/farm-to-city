@@ -1,7 +1,7 @@
 # 0368. US-168 season contracts as built
 
 - **Date:** 2026-12-29
-- **Status:** Accepted; the story waits for the owner's review of the build (the owner approved Preview 89 the same day)
+- **Status:** Accepted; the owner approved Preview 89 and the build (2026-12-29)
 - **Related:** ADR 0341 (§9), 0367 (the export house), 0364 (what waits for you happens when you next open the game), 0315 (pop-ups one at a time); spec 052 §3.2 to §3.7
 
 ## Decided by the owner on Preview 89
