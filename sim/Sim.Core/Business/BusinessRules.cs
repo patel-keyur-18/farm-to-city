@@ -1360,7 +1360,7 @@ namespace Sim.Core.Business
             foreach (Business b in order)
             {
                 BusinessTypeDef mt = TypeOf(sim, b);
-                if (b.Status != BusinessStatus.Open || !(mt.TakesMilk || mt.IsPlant) || !Staffed(sim, b)) continue; // nobody to work it today: the co-op takes it
+                if (b.Status != BusinessStatus.Open || !(mt.TakesMilk || mt.IsPlant) || !Staffed(sim, b) || IdleToday(sim, b, mt)) continue; // nobody to work it today: the co-op takes it
                 long room = mt.IsPlant ? PlantMilkOwn(sim, b) : b.OwnPerDay;
                 for (int k = 0; k < kinds.Count; k++)
                 {
@@ -1384,6 +1384,14 @@ namespace Sim.Core.Business
                 BusinessBooks.Sweep(sim, farm);
             }
             return taken;
+        }
+
+        // No milk is made up today: a festival's day of rest (but for a night shift), or an event that keeps it shut past its hours. The morning's milk would only spoil in it.
+        private static bool IdleToday(Simulation sim, Business b, BusinessTypeDef t)
+        {
+            if (Town.FestivalRules.IsDay(sim) && !Town.FestivalRules.StaysOpen(t) && !NightRules.Active(sim, b)) return true;
+            Town.EventEffect shut = Town.EventRules.ShutBy(sim, b);
+            return shut != null && shut.Until >= sim.State.Clock.SimTime / Day * Day + b.CloseHour * Hour;
         }
 
         // A buyer takes up to ml of a kind's milk at the co-op's price, as far as its cash goes; what it took.
