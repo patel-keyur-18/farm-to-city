@@ -829,6 +829,9 @@ namespace Sim.Core.Business
         /// <summary>Your general manager and his group (spec 043 §3.6, schema 39), or null.</summary>
         public Holding Holding { get; internal set; }
 
+        /// <summary>Trade with other cities (spec 052, schema 46), or null while nothing they want was made.</summary>
+        public TradeState Trade { get; internal set; }
+
         public Business Find(long id) { return Businesses.Find(b => b.Id == id); }
 
         /// <summary>The business standing on a tile (building or open), or null. A shop on a pitch in the square isn't on its acre.</summary>
@@ -842,6 +845,7 @@ namespace Sim.Core.Business
             var c = (BusinessesState)MemberwiseClone();
             c.Businesses = Businesses.ConvertAll(b => b.Clone());
             c.Holding = Holding?.Clone();
+            c.Trade = Trade?.Clone();
             return c;
         }
 
@@ -855,6 +859,11 @@ namespace Sim.Core.Business
                 h.WriteBool(Holding != null);
                 Holding?.WriteTo(h);
             }
+            if (h.Hashing ? Trade != null : !(h is SaveWriter tr && tr.Schema < Saves.SaveCodec.ItFirmSchema)) // schema 46; hashed once a wanted good has been made
+            {
+                h.WriteBool(Trade != null);
+                Trade?.WriteTo(h);
+            }
         }
 
         internal static BusinessesState ReadFrom(SaveReader r)
@@ -864,6 +873,7 @@ namespace Sim.Core.Business
             for (int i = 0; i < n; i++) s.Businesses.Add(Business.ReadFrom(r));
             s.NextId = r.ReadLong();
             if (r.Schema >= Saves.SaveCodec.FarmlandSchema && r.ReadBool()) s.Holding = Holding.ReadFrom(r);
+            if (r.Schema >= Saves.SaveCodec.ItFirmSchema && r.ReadBool()) s.Trade = TradeState.ReadFrom(r);
             return s;
         }
     }

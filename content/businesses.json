@@ -308,6 +308,14 @@
         { "posts": 41, "desks": 40, "building": 1100000, "equipment": 1500000 }
       ] },
       "itFirm": { "plotRent": 6000, "outsiderWage": 56000, "steadyPay": 60000, "projectPay": 80000, "leaveChance": 0.20, "recessionChance": 0.40, "powerPerDesk": 1000 }
+    },
+    {
+      "id": "export_house", "nameKey": "business.export_house", "era": "city", "needs": ["road"],
+      "building": { "value": 500000, "lifeSeasons": 80 },
+      "equipment": { "value": 300000, "lifeSeasons": 40 },
+      "buildHours": 72, "worker": "export_head", "workerSkill": "crafting", "wage": 36000, "repairsShare": 0,
+      "openHour": 8, "closeHour": 18,
+      "export": { "plotRent": 6000 }
     }
   ]
 }

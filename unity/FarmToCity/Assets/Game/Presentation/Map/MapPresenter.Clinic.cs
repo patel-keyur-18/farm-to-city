@@ -13,7 +13,7 @@ namespace Game.Presentation.Map
     {
         private int _clinicStage = -1, _quartersStage = -1, _secondaryStage = -1;
         private readonly int[] _stationStage = { -1, -1 };
-        private int _embankmentStage = -1, _solarStage = -1, _collegeStage = -1, _hospitalStage = -1, _mallPlot = -1, _mallSign = -1, _itPlot = -1, _itSign = -1;
+        private int _embankmentStage = -1, _solarStage = -1, _collegeStage = -1, _hospitalStage = -1, _mallPlot = -1, _mallSign = -1, _itPlot = -1, _itSign = -1, _exportPlot = -1, _exportSign = -1;
         private readonly System.Collections.Generic.List<SpriteRenderer> _bankPieces = new System.Collections.Generic.List<SpriteRenderer>(), _water = new System.Collections.Generic.List<SpriteRenderer>();
         private readonly int[] _civicStage = { -1, -1, -1 };
         private static readonly string[] CivicBuilt = { "village_watchman_e", "village_hall_e", "village_playground_e" };
@@ -106,6 +106,9 @@ namespace Game.Presentation.Map
             if (map.ItPlot != null) _itSign = map.ItPlot[map.ItPlot.Count - 1]; // the IT firm's, the same (§3.5)
             if (map.ItPlot == null && _itPlot == 0) { _itPlot = -1; _places[_itSign].sprite = null; }
             TwoAcres("it", map.ItPlot, 0, ref _itPlot);
+            if (map.ExportPlot != null) _exportSign = map.ExportPlot[map.ExportPlot.Count - 1]; // and the export house's (spec 052 §3.1)
+            if (map.ExportPlot == null && _exportPlot == 0) { _exportPlot = -1; _places[_exportSign].sprite = null; }
+            TwoAcres("export", map.ExportPlot, 0, ref _exportPlot);
             foreach (SpriteRenderer r in _bankPieces) r.color = _tint;
             if (map.Flooded.Count != _water.Count) // flood water over the low ground (the river's own picture, see-through)
             {

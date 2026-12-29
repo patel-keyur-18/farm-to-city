@@ -245,6 +245,7 @@ namespace Sim.Core.Business
             long now = sim.State.Clock.SimTime;
             string reference = "business:" + b.Id;
             if (b.Mall != null && b.Status == BusinessStatus.Open) MallRules.Settle(sim, b, sim.Period); // the shops pay for the days they traded (spec 051 §3.3)
+            if (t.IsExport && b.Status == BusinessStatus.Open) ExportRules.PayPlot(sim, b, sim.Period);
             if (b.It != null && b.Status == BusinessStatus.Open) ItFirmRules.Settle(sim, b, sim.Period); // its clients for the work done (spec 051 §3.5)
             Loan loan = LoanOf(sim, b);
             if (loan != null && loan.IsOpen) CreditSystem.Accrue(sim, loan, sim.Period);

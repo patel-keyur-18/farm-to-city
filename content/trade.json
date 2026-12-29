@@ -1,0 +1,13 @@
+{
+  "freightShare": 0.03,
+  "share": [0.25, 0.50],
+  "premium": [0.08, 0.12],
+  "hurry": 0.20,
+  "trustUp": 6, "trustDown": 20, "endTrust": 20,
+  "offers": 2, "minWorth": 10000, "seasons": 4, "warnDays": 2,
+  "cities": [
+    { "id": "sagarbandar", "nameKey": "city.sagarbandar", "goods": ["cloth"] },
+    { "id": "meghgiri", "nameKey": "city.meghgiri", "goods": ["rice_milled", "mustard_oil"] },
+    { "id": "suryanagar", "nameKey": "city.suryanagar", "goods": ["chips", "cornflakes", "fruit_pulp"] }
+  ]
+}

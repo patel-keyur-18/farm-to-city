@@ -794,6 +794,29 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>A City with a large textile mill and an export house open on the town's plot, its first season done, and with a contract for 28,000 m of cloth a day and a half into the next (spec 052 §3.1, US-356).</summary>
+        public static Simulation ExportHouse(bool contract = true)
+        {
+            Simulation sim = Textile(2);
+            SetCash(sim, 30_000_000_00);
+            Ok(sim, new FoundBusiness(T(sim), "export_house", -1, 1_500_000_00, false));
+            var b = sim.State.Businesses.Businesses.Last();
+            Hire(sim, b.Id);
+            sim.AdvanceTo(b.ReadyAt + 3600);
+            long season = sim.Clock.SecondsPerSeason;
+            sim.AdvanceTo((T(sim) / season + 1) * season + 3600);
+            sim.State.Township.Events.Waiting.Clear();
+            sim.State.Township.Events.Effects.Clear();
+            int cloth = sim.Config.Game.Market.IndexOf("cloth");
+            Sim.Core.Business.ExportRules.MadeOf(sim, cloth).Last = 112_000;
+            if (contract) Sim.Core.Business.ExportRules.State(sim).Contracts.Add(new Sim.Core.Business.SeasonContract { Good = "cloth", Amount = 28_000, From = sim.Period, Prices = Enumerable.Range(0, 4).Select(k => Sim.Core.Business.ExportRules.Price(sim, cloth, k, 0)).ToArray() });
+            sim.AdvanceTo(T(sim) + 37 * 3600);
+            sim.State.Township.Events.Waiting.Clear();
+            sim.State.Township.Events.Effects.Clear();
+            sim.DrainEvents();
+            return sim;
+        }
+
         /// <summary>A City with four graduates and an IT firm of 20 desks open on the town's plot, five of its desks on projects, a day and a half into a season (spec 051 §3.5, US-355).</summary>
         public static Simulation ItFirm(int graduates = 4)
         {
@@ -992,6 +1015,8 @@ namespace Sim.View.Tests
             yield return Textile();
             yield return Mall();
             yield return ItFirm();
+            yield return ExportHouse();
+            yield return ExportHouse(false);
             yield return Tenders();
             yield return Council();
             yield return RiceMill();

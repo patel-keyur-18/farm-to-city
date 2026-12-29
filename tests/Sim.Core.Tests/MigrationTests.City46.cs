@@ -12,15 +12,20 @@ namespace Sim.Core.Tests
 {
     public partial class MigrationTests
     {
-        /// <summary>Written while schema 46 was current: a City with an IT firm, four graduates at its desks, six people from other cities and five desks on projects.</summary>
+        /// <summary>Written while schema 46 was current: a City with an IT firm, four graduates at its desks, six people from other cities and five desks on projects, a textile mill, and an export house with a contract for its cloth.</summary>
         private static string City46Fixture { get { return Path.Combine(Dir, "schema46-city.ftc"); } }
 
         private static void WriteCity46()
         {
-            Simulation sim = ItKit.City(4);
+            Simulation sim = ItKit.City(0);
+            MillKit.Open(sim);
+            ExportKit.Open(sim);
+            ItKit.Graduate(sim, 4); // after the builds: a graduate waits for no firm
             Business.Business b = ItKit.Open(sim);
             Assert.That(sim.Execute(new SetDesks(Uses.T(sim), b.Id, 5)).Reason, Is.EqualTo(RejectReason.None));
             ItKit.Close(sim);
+            ExportKit.Sign(sim, "cloth", 4_000);
+            ExportRules.State(sim).SetTrust("sagarbandar", 6);
             sim.AdvanceTo(Uses.T(sim) + 38 * 3600);
             File.WriteAllBytes(City46Fixture, SaveCodec.Write(sim.State.Clone(), sim.Config, Wall0, maxLogEntries: 0));
         }
@@ -38,6 +43,20 @@ namespace Sim.Core.Tests
             Assert.That((b.It.RolledSeason, b.It.PowerHours > 0), Is.EqualTo((sim.Period, true)));
             ItKit.Close(sim);
             Assert.That(ItKit.Last(b).Balance(Finance.Account.Sales), Is.LessThan(0L));
+        }
+
+        // Spec 052 AC-9: the export house's contract, what your mill made and the city's trust load as they were, and go on.
+        [Test]
+        public void City46Trade()
+        {
+            SimConfig config = SolarKit.Town().Config;
+            Simulation sim = Simulation.FromState(config, SaveCodec.Read(File.ReadAllBytes(City46Fixture), config, MinSchema).State);
+            SeasonContract c = ExportRules.State(sim).Contracts.Single();
+            GoodMade made = ExportRules.MadeOf(sim, ExportKit.Good(sim, "cloth"));
+            Assert.That((c.Good, c.Amount, c.Delivered, ExportRules.State(sim).TrustOf("sagarbandar")), Is.EqualTo(("cloth", 4_000L, 1_000L, 6)));
+            Assert.That((made.Now > 0, made.Last > 0, ExportRules.Of(sim).Status), Is.EqualTo((true, true, BusinessStatus.Open)));
+            ExportKit.To(sim, 0, 19);
+            Assert.That(c.Delivered, Is.EqualTo(2_000L));
         }
 
         // A City saved before the IT firm's plot: the ground is today's map's, its hospital's plot an acre further east (ADR 0366).

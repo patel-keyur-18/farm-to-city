@@ -164,6 +164,7 @@ namespace Sim.View.Views
             if (t.IsMillTrade) return MillSheets.Research(ctx, vm, t, type); // its sizes are rows with their own buttons: no bottom button (Preview 9)
             if (t.IsPlant) return PlantSheets.Research(ctx, vm, t, type); // the food plant: the same shape (Preview 37)
             if (t.IsDairyFarm) return DairyFarmSheets.Research(ctx, vm, t, type); // a row for each herd (Preview 47)
+            if (t.IsExport) return ExportSheets.Plan(ctx, type, false, false); // one page before you build (Preview 88)
             if (t.IsIt) return ItSheets.Research(ctx, vm, t, type); // your graduates, and a row for each size (Preview 87)
             if (t.IsHotel) return HotelSheets.Research(ctx, vm, t, type); // travellers and a row for each size (Preview 49)
             if (t.IsShop) ShopResearch.Add(ctx, vm, t, type); // spec 017: who buys, the rivals, your share
@@ -258,6 +259,7 @@ namespace Sim.View.Views
             BusinessTypeDef t = BusinessRules.Defs(sim).Types[type];
             if (t.IsMall) return MallSheets.Plan(ctx, type, loan); // on the town's own plot: nothing to place
             if (t.IsIt) return ItSheets.Plan(ctx, type, self, loan, size); // the same
+            if (t.IsExport) return ExportSheets.Plan(ctx, type, self, loan); // the same
             if (t.IsClinic) self = false; // only a doctor runs a clinic
             long borrow = BusinessWords.LoanFor(sim, t, loan);
             int tile = house > 0 ? sim.State.Land.FindBuilding(house).TileId : -1; // your shop-house: a third of the building, its own acre (spec 037 §3.5)
@@ -486,6 +488,14 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             if (t.IsMall) { MallSheets.AddToday(ctx, vm, b, t); AddMoney(ctx, vm, b, t); return; } // its rents come at the season's end (Preview 86)
+            if (t.IsExport) // its contracts, or what would bring one (Preview 88)
+            {
+                ExportSheets.AddToday(ctx, vm, b, t);
+                AddMoney(ctx, vm, b, t);
+                ExportSheets.AddFreight(ctx, vm);
+                InsuranceSheet.AddBusiness(ctx, vm, b);
+                return;
+            }
             if (t.IsIt) // its clients pay at the season's end (Preview 87)
             {
                 ItSheets.AddToday(ctx, vm, b, t);
@@ -565,7 +575,8 @@ namespace Sim.View.Views
             if (b.Worker == WorkerKind.Citizen && Sim.Core.History.StoriesRules.Notice(sim, b.WorkerCitizen) != null) { worker.Note = s.Get("people.leavingForStall"); worker.NoteTone = Tone.Warn; } // spec 029 §3.6
             vm.Lines.Add(worker);
             Worker hired = BusinessRules.HiredWorker(sim, b);
-            if (hired != null && b.Status == BusinessStatus.Open) vm.Lines.Add(StaffView.Output(ctx, b.Id, hired));
+            if (t.IsExport && hired != null) worker.Note = s.Get("export.anyHead"); // the contracts set the work: skill changes nothing here
+            else if (hired != null && b.Status == BusinessStatus.Open) vm.Lines.Add(StaffView.Output(ctx, b.Id, hired));
             }
             if (b.Worker == WorkerKind.None)
             {
@@ -682,7 +693,7 @@ namespace Sim.View.Views
             if (t.IsPlant) { PlantSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its lines are on the Today tab; here only its size
             if (t.IsDairyFarm) { AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its sheds are added on the Today tab
             if (t.IsClinic) { PrivateClinicSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its fee a visit
-            if (t.IsMall || t.IsIt) { AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its shops are on the Today tab
+            if (t.IsMall || t.IsIt || t.IsExport) { AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its shops are on the Today tab
             if (t.IsHotel) { HotelSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its rate a night
             if (t.IsMillTrade) { MillSheets.AddSettings(ctx, vm, b, t); AddCash(ctx, vm, b, t); AddClose(ctx, vm, b, t); return; } // its day is fixed (8 to 18): the choices are its split, grain, fee and size
             int hi = 0;

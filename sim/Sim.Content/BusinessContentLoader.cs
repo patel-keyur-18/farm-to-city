@@ -70,7 +70,7 @@ namespace Sim.Content
                 JObject t = Object(tokens[i], p);
                 OnlyFields(t, p, "id", "nameKey", "era", "building", "equipment", "buildHours", "worker", "workerSkill", "wage", "kgPerHour", "powerPerKg", "repairsShare",
                     "openHour", "closeHour", "fee", "ownPerDay", "input", "outputs", "recipes", "shops", "takesMilk", "neighbourMilkPremium",
-                    "use", "needs", "kind", "pitchBuilding", "capacityPerHour", "goods", "cup", "good", "kiln", "tuition", "meals", "crew", "millTrade", "plant", "firm", "truck", "bus", "headless", "hardware", "dairyFarm", "clinic", "hotel", "eveningLight", "acres", "mall", "itFirm");
+                    "use", "needs", "kind", "pitchBuilding", "capacityPerHour", "goods", "cup", "good", "kiln", "tuition", "meals", "crew", "millTrade", "plant", "firm", "truck", "bus", "headless", "hardware", "dairyFarm", "clinic", "hotel", "eveningLight", "acres", "mall", "itFirm", "export");
                 var x = new BusinessTypeDef { Id = UniqueId(t, p, types.ConvertAll(y => y.Id)), NameKey = String(Required(t, p, "nameKey"), p + ".nameKey") };
                 string era = String(Required(t, p, "era"), p + ".era");
                 x.Era = -1;
@@ -144,6 +144,22 @@ namespace Sim.Content
                     x.Mall = Mall(t, p);
                     x.Plot = "mall_plot";
                     if (x.Crew.Sizes[0].Capacity != x.Mall.GroundUnits) throw new ContentException(p + ".mall.groundUnits", "the first size is the ground floor");
+                    x.Outputs = new List<BusinessOutput>().AsReadOnly();
+                    x.RepairsShare = Bounded(t, p, "repairsShare", "0", "1");
+                    x.OpenHour = BoundedInt(t, p, "openHour", 0, 23);
+                    x.CloseHour = BoundedInt(t, p, "closeHour", x.OpenHour + 1, 24);
+                    x.Fee = Fixed.One;
+                    types.Add(x);
+                    continue;
+                }
+                if (t["export"] != null)
+                {
+                    if (t["recipes"] != null || t["input"] != null || t["outputs"] != null || t["kind"] != null || t["crew"] != null) throw new ContentException(p + ".export", "an export house sends what your mills make: no recipes, input, outputs, shop kind or crew");
+                    JObject ex = Object(t["export"], p + ".export");
+                    OnlyFields(ex, p + ".export", "plotRent");
+                    x.Export = new ExportDef { PlotRent = Money(Required(ex, p + ".export", "plotRent"), p + ".export.plotRent") };
+                    x.Plot = "export_plot";
+                    x.Input = -1;
                     x.Outputs = new List<BusinessOutput>().AsReadOnly();
                     x.RepairsShare = Bounded(t, p, "repairsShare", "0", "1");
                     x.OpenHour = BoundedInt(t, p, "openHour", 0, 23);

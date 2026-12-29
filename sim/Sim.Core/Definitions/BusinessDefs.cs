@@ -452,7 +452,7 @@ namespace Sim.Core.Definitions
         public bool IsHotel { get { return Hotel != null; } }
 
         /// <summary>You can own only one of it: a crewed business grows by enlarging (spec 038 §2) and the hardware store is one (ADR 0276).</summary>
-        public bool OneOnly { get { return Crew != null || IsHardware || IsClinic; } }
+        public bool OneOnly { get { return Crew != null || IsHardware || IsClinic || IsExport; } }
 
         /// <summary>The mall's numbers (spec 051 §3.1 to §3.4), or null.</summary>
         public MallDef Mall { get; internal set; }
@@ -463,6 +463,11 @@ namespace Sim.Core.Definitions
         public ItFirmDef It { get; internal set; }
 
         public bool IsIt { get { return It != null; } }
+
+        /// <summary>The export house's number (spec 052 §3.1), or null.</summary>
+        public ExportDef Export { get; internal set; }
+
+        public bool IsExport { get { return Export != null; } }
 
         /// <summary>The town's own plot it stands on and rents (a place kind of the map: the mall's, the IT firm's), or null: your land or a pitch.</summary>
         public string Plot { get; internal set; }

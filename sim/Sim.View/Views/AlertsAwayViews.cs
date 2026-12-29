@@ -331,6 +331,7 @@ namespace Sim.View.Views
             RepairViews.Alerts(ctx, list); // spec 046 §7
             PetitionNotes.Alerts(ctx, list); // spec 026 §3.2, ADR 0336
             PlantSheets.Alerts(ctx, list); // spec 042 §3.2: a plant idle for want of the grid
+            ExportSheets.Alerts(ctx, list); // spec 052 §3.1: nobody runs it
             ItSheets.Alerts(ctx, list); // spec 051 §5: idle, a client gone
             MallSheets.Alerts(ctx, list); // spec 051 §5: dark, a lease ending, units standing empty
             FestivalSheet.Alerts(ctx, list); // spec 026 §3.1

@@ -1,7 +1,7 @@
 # 0366. US-355 the IT firm as built
 
 - **Date:** 2026-12-29
-- **Status:** Accepted; the story waits for the owner's review of the build (the owner approved Preview 87, the campus and its two gates the same day)
+- **Status:** Accepted; the owner approved Preview 87, the campus, its two gates and the build (2026-12-29)
 - **Related:** ADR 0341 (§7), 0355 (the college), 0356 (the hospital), 0363 (the mall's plot, the same way), 0364 (what waits for you happens when you next open the game); spec 051 §3.5
 
 ## Decided by the owner on Preview 87

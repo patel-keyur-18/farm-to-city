@@ -71,6 +71,7 @@ namespace Sim.Content
                 if (game.Township != null) game.Elections = LoadElections(read("elections.json")); // the Town's polls and the council's mood (spec 041)
                 if (game.Township != null && game.Home != null) CheckHomeProjects(game.Home, game.Township);
                 if (game.Township != null) game.Town = LoadTown(read("town.json"), map, game.Treasury, game.Township); // land uses and the town plan from the Township (spec 036)
+                if (game.Businesses != null && System.Linq.Enumerable.Any(game.Businesses.Types, t => t.IsExport)) game.Trade = LoadTrade(read("trade.json"), market); // the cities an export house sells to (spec 052)
                 if (game.Town != null) game.Scholarships = LoadScholarships(read("scholarships.json")); // secondary graduates study away (spec 043 §3.7)
                 if (game.Township != null && game.Businesses != null) CheckEmissionSources(game.Township, game.Businesses); // a source that names no business never pollutes (ADR 0262 §4)
                 if (game.Township != null) game.Events = LoadEvents(read("events.json")); // events start at the Township (spec 027)

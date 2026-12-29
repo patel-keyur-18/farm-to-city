@@ -66,5 +66,7 @@ The developer panel opens by holding the time card.
 | 22 | Look at the IT firm between the college and the hospital, at the usual and the farthest zoom | A green campus inside its wall; both gates and the drive between them are clear | |
 | 23 | Tap it → choose how many desks do projects | You can tell at a glance what a usual season and a bad one would leave | |
 | 24 | Settings → text size 125%, then row 23 again | Nothing cut off or overlapping. Set it back to 100% | |
+| 25 | Look at the export house by the highway, west of the solar park, at the usual and the farthest zoom | The hall, the lorries in its yard and the open gate are clear at a glance | |
+| 26 | Tap it → its contracts → the *?* of one | You can tell what is on time, and follow the price down to what is left a metre or a kilo | |
 
 **What to report:** the screenshots of rows 3 and 4, the seconds of row 5, and anything that looked wrong, crowded or unclear.

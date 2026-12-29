@@ -265,6 +265,7 @@ namespace Sim.Core.Business
                 b.Stock[l.Output] += made;
                 b.StockCost[l.Output] += cost;
                 day.Made[i] = made;
+                ExportRules.Made(sim, l.Output, made);
                 day.Power += Money.Value(lineIn, l.PowerPerKg * index * BusinessRules.CostFactor(sim, b) * SolarRules.Rate(sim), 1000);
             }
             day.Grain = yours + agent;
@@ -309,6 +310,7 @@ namespace Sim.Core.Business
             foreach (BusinessOutput o in BusinessRules.TypeOf(sim, b).Outputs) // each line's good, then its by-product
             {
                 int good = o.Good;
+                total += ExportRules.Serve(sim, b, good); // another city's contract before anyone else (spec 052 §3.4)
                 long keep = 0;
                 if (BusinessRules.Defs(sim).VillageGoods.Contains(sim.Config.Game.Market.Goods[good].Id))
                     keep = sim.Config.Game.Market.Region.DemandPerDay(good);

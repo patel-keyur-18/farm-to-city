@@ -2108,6 +2108,220 @@ def model_it_office(size, stage):
     return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
 
 
+# ---------------------------------------------------------------- the export house (US-356, spec 052 §3.1)
+EXPORT_HALL = (-0.500, 0.215)                                   # the goods hall, west to east; its office stands on the right
+EXPORT_OFFICE = (0.255, 0.560)
+EXPORT_FRONT, EXPORT_BACK, EXPORT_H = 0.045, 0.262, 0.150
+EXPORT_DOCKS = (-0.415, -0.265, -0.115, 0.035)                  # one door for each kind of goods
+
+
+def goods_lorry(o, x, y, hexv, turn=-math.pi / 2):
+    """A closed goods lorry: a painted cab, a cream box body with a stripe, six wheels. Its nose points along x turned by `turn`."""
+    n0 = len(o)
+    cab, dark = mat("lorry%x" % hexv, hexv, rough=0.35, grain=0.05), mat("carGlass", 0x26343D, rough=0.1, metal=0.3)
+    cream, frame = paint("lorryBox", 0xEDE6D3), F.iron()
+    o.append(box("lorryFrame", (0.172, 0.040, 0.009), (0, 0, 0.0185), frame))
+    o.append(box("lorryBox", (0.116, 0.060, 0.062), (-0.028, 0, 0.0545), cream, bevel=0.0018))
+    o.append(box("lorryStripe", (0.1164, 0.0606, 0.011), (-0.028, 0, 0.0455), cab))
+    for k in range(5):
+        o.append(box("lorryRib", (0.0014, 0.0610, 0.060), (-0.076 + k * 0.024, 0, 0.0545), paint("lorryRib", 0xD5CBB2)))
+    o.append(box("lorryCab", (0.044, 0.056, 0.048), (0.060, 0, 0.0445), cab, bevel=0.006))
+    o.append(box("lorryScreen", (0.004, 0.047, 0.019), (0.0813, 0, 0.0545), dark))
+    o.append(box("lorryBumper", (0.006, 0.056, 0.008), (0.0835, 0, 0.0235), steel()))
+    for sy in (-1, 1):
+        o.append(box("lorryWindow", (0.021, 0.0015, 0.016), (0.064, sy * 0.0282, 0.0555), dark))
+        o.append(ball("lorryLamp", 0.0048, (0.0835, sy * 0.021, 0.0335), paint("lampCream", 0xF4ECC8), scale=(0.6, 1.1, 0.8)))
+        for dx in (-0.066, -0.040, 0.058):
+            o.append(cyl("lorryTyre", 0.0150, 0.0150, 0.0115, (dx, sy * 0.0255, 0.0150), rubber(), segs=22, rot=lie("y")))
+            o.append(cyl("lorryHub", 0.0075, 0.0075, 0.0125, (dx, sy * 0.0255, 0.0150), steel(), segs=14, rot=lie("y")))
+    m = Matrix.Translation((x, y, 0.006)) @ Matrix.Rotation(turn, 4, "Z")
+    for p in o[n0:]:
+        p.matrix_world = m @ p.matrix_world
+
+
+def cloth_bolts(o, x, y, z, rnd):
+    """Bolts of cloth on a pallet, in bright colours."""
+    o.append(box("palletBoards", (0.062, 0.046, 0.006), (x, y, z + 0.003), F.wood(2)))
+    cols = (0xB0352B, 0x2F6B8F, 0xE0A92F, 0x2F7D45, 0x8A3A6B, 0xD9702E)
+    for k in range(3):
+        for i in range(5 - k):
+            c = cols[(i + k * 2) % 6]
+            o.append(cyl("bolt", 0.0058, 0.0058, 0.040, (x + (i - (4 - k) / 2) * 0.0118, y, z + 0.0120 + k * 0.0102), cloth("bolt%x" % c, c), segs=16, rot=lie("y")))
+
+
+def model_export_house(stage):
+    """The export house on two acres by the highway: a long goods hall under a blue-grey roof with four dock doors, a lorry backed up to two of them and goods waiting on
+    the dock, an office with a globe on its sign, and round them lawns, trees and hedges inside a low wall. A way in and a way out, and a one-way drive nothing stands on."""
+    rnd = random.Random(3560)
+    o = []
+    lx, ly = TEXTILE_LONG - 0.006, TEXTILE_SHORT - 0.006
+    sand, brown = lime("exportWall", 0xE8D3A6), lime("exportCope", 0x7A4A2E)
+    lane = IT_LANE
+    d, cy = EXPORT_BACK - EXPORT_FRONT, (EXPORT_BACK + EXPORT_FRONT) / 2
+    hx0, hx1 = EXPORT_HALL
+    hw, hcx = hx1 - hx0, (hx0 + hx1) / 2
+    if stage == "building":
+        o.append(box("exportEarth", (2 * lx, 2 * ly, 0.005), (0, 0, 0.0025), mat("yardEarth", 0x9C7B52, rough=1.0, grain=0.2, scale=90.0)))
+    else:
+        o.append(box("exportLawn", (2 * lx, 2 * ly, 0.005), (0, 0, 0.0025), mat("campusLawn", 0x5F8F34, rough=1.0, grain=0.35, scale=240.0)))
+    mall_wall(o, rnd, stage, sand, brown)
+    tar = mat("mallDrive", 0x55524E, rough=0.95, grain=0.22, scale=150)
+    for gx in MALL_GATES:
+        o.append(box("exportApron", (MALL_GATE_W, 0.335, 0.0066), (gx, -TEXTILE_SHORT + 0.025 - 0.1675, 0.0035), tar))
+    base = 0.034                                               # the dock's height: a lorry's floor
+    o.append(box("exportPlinth", (hw + 0.03, d + 0.050, base), (hcx, cy - 0.020, base / 2), F.concrete(1), bevel=0.003))
+    ox0, ox1 = EXPORT_OFFICE
+    ow, ocx, od = ox1 - ox0, (ox0 + ox1) / 2, 0.165
+    ocy = EXPORT_BACK - od / 2
+    if stage == "building":
+        post = F.concrete(1)
+        for i in range(7):                                     # the hall's portal frames, its back wall going up
+            x = hx0 + 0.012 + i * (hw - 0.024) / 6
+            for y in (EXPORT_FRONT + 0.010, EXPORT_BACK - 0.010):
+                o.append(box("exportPost", (0.013, 0.013, EXPORT_H), (x, y, base + EXPORT_H / 2), post))
+            if i < 5:
+                o.append(F.rod("exportRafter", (x, EXPORT_FRONT + 0.010, base + EXPORT_H), (x, cy, base + EXPORT_H + 0.038), 0.0042, F.rusty(), segs=6))
+                o.append(F.rod("exportRafter", (x, cy, base + EXPORT_H + 0.038), (x, EXPORT_BACK - 0.010, base + EXPORT_H), 0.0042, F.rusty(), segs=6))
+        b = R.Batch("exportRising")
+        F.brick_wall(b, rnd, hx0 + 0.012, EXPORT_BACK - 0.012, hx1 - 0.012, EXPORT_BACK - 0.012, base, base + 0.085, thick=0.013, ragged=True)
+        F.brick_wall(b, rnd, hx1 - 0.012, EXPORT_FRONT + 0.02, hx1 - 0.012, EXPORT_BACK - 0.02, base, base + 0.065, thick=0.013, ragged=True)
+        for x0, y0, x1, y1 in ((ox0, ocy - od / 2, ox1, ocy - od / 2), (ox1, ocy - od / 2, ox1, ocy + od / 2), (ox0, ocy + od / 2, ox1, ocy + od / 2), (ox0, ocy - od / 2, ox0, ocy + od / 2)):
+            F.brick_wall(b, rnd, x0, y0, x1, y1, 0.0, 0.075, thick=0.013, ragged=True)
+        F.scaffold(b, rnd, (ox0 - 0.02, ox1 + 0.02), (ocy - od / 2 - 0.03, ocy - od / 2 - 0.006), 0.17, (0.10,))
+        F.building_litter(b, rnd, -0.30, -0.18, -0.12)
+        for k in range(3):
+            F.brick_stack(b, rnd, 0.22 + k * 0.05, -0.12, columns=3, rows=3)
+        o += b.objects()
+        rebar_bundle(o, -0.02, -0.13, 0.006, n=9, length=0.20)
+        mixer(o, 0.44, -0.11)
+        return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+
+    # the drive and the lorries' yard before the docks
+    o.append(box("exportDrive", (MALL_GATES[1] - MALL_GATES[0] + MALL_GATE_W, 0.076, 0.0012), (0, lane, 0.0060), tar))
+    o.append(box("exportYard", (0.640, 0.200, 0.0010), (-0.190, -0.104, 0.0058), mat("exportYard", 0x8E8A80, rough=0.95, grain=0.2, scale=110)))
+    for i, gx in enumerate(MALL_GATES):
+        for ay in (-0.075, -0.20):
+            painted_arrow(o, gx, -TEXTILE_SHORT + ay, math.pi / 2 if i == 0 else -math.pi / 2, 0.0078)
+    for x in (-0.38, -0.13, 0.12, 0.36):
+        painted_arrow(o, x, lane, 0.0, 0.0074)
+    white, green = paint("bayWhite", 0xEDE8DB), paint("exportDoor", 0x2F6B5A)
+    # the goods hall: lime-washed walls on a brick-red dado, four doors, a canopy over the dock, a shallow gable of blue-grey sheets
+    wall = lime("exportHall", 0xEBDDBB)
+    o.append(box("exportWalls", (hw, d, EXPORT_H), (hcx, cy, base + EXPORT_H / 2), wall, bevel=0.002))
+    o.append(box("exportDado", (hw + 0.004, d + 0.004, 0.018), (hcx, cy, base + 0.009), lime("exportRed", 0x9A4A30)))
+    for k, x in enumerate(EXPORT_DOCKS):
+        o.append(box("dockFrame", (0.098, 0.008, 0.100), (x, EXPORT_FRONT - 0.002, base + 0.050), F.concrete(0)))
+        shut = k == 3
+        o.append(box("dockInside", (0.086, 0.0095, 0.092), (x, EXPORT_FRONT - 0.002, base + 0.046), soot()))
+        roll = 0.090 if shut else 0.026                        # three doors rolled up, the fourth down
+        o.append(box("dockDoor", (0.086, 0.0110, roll), (x, EXPORT_FRONT - 0.002, base + 0.092 - roll / 2), green))
+        for j in range(int(roll / 0.009)):
+            o.append(box("dockSlat", (0.086, 0.0122, 0.0014), (x, EXPORT_FRONT - 0.002, base + 0.088 - j * 0.009), paint("exportDoorDeep", 0x25574A)))
+        for sx in (-1, 1):                                     # rubber buffers on the dock's edge
+            o.append(box("dockBuffer", (0.010, 0.008, 0.016), (x + sx * 0.034, EXPORT_FRONT - 0.048, base - 0.010), rubber()))
+        if not shut:                                           # what waits inside, just behind the opening
+            for j in range(7):                                 # two rows of cartons, the upper one shorter
+                up = j // 4
+                o.append(box("dockGoods", (0.0185, 0.0126, 0.0165), (x - 0.030 + (j % 4) * 0.0200 + up * 0.0100, EXPORT_FRONT - 0.0015, base + 0.0088 + up * 0.0175), paint("goodsCarton", 0xB08A54), bevel=0.001))
+    o.append(box("dockCanopy", (hw + 0.010, 0.062, 0.006), (hcx, EXPORT_FRONT - 0.032, base + 0.112), F.concrete(0), bevel=0.0015))
+    for i in range(5):
+        x = hx0 + 0.010 + i * (hw - 0.020) / 4
+        o.append(F.rod("canopyTie", (x, EXPORT_FRONT - 0.058, base + 0.115), (x, EXPORT_FRONT - 0.001, base + 0.140), 0.0015, steel(), segs=6))
+    sheet_m = mat("exportRoof", 0x6E8794, rough=0.55, grain=0.16, scale=120, metal=0.35)
+    tilt, half = math.radians(17), d / 2 + 0.018
+    for s_ in (-1, 1):
+        rot = Matrix.Rotation(-s_ * tilt, 3, "X")
+        ln = half / math.cos(tilt)
+        mid = (hcx, cy + s_ * half / 2, base + EXPORT_H + half * math.tan(tilt) / 2 + 0.002)
+        o.append(box("exportRoof", (hw + 0.028, ln, 0.0045), mid, sheet_m, rot=rot))
+        for i in range(32):
+            x = hx0 - 0.008 + i * (hw + 0.016) / 31
+            o.append(box("roofRib", (0.0040, ln, 0.0072), (x, mid[1], mid[2]), sheet_m, rot=rot))
+    top = base + EXPORT_H + half * math.tan(tilt)
+    o.append(box("roofRidge", (hw + 0.032, 0.016, 0.006), (hcx, cy, top + 0.004), mat("exportRidge", 0x586E7A, rough=0.55, grain=0.12, metal=0.35)))
+    for sx, x in ((-1, hx0 + 0.0005), (1, hx1 - 0.0005)):       # the gable ends
+        o.append(R.poly_mesh("exportGable", [(x, EXPORT_FRONT, base + EXPORT_H - 0.002), (x, EXPORT_BACK, base + EXPORT_H - 0.002), (x, cy, base + EXPORT_H + d / 2 * math.tan(tilt))], [(0, 1, 2)], wall, outline=False))
+    for i in range(4):                                         # ventilators along the ridge
+        x = hx0 + 0.10 + i * (hw - 0.20) / 3
+        o.append(cyl("vent", 0.0105, 0.0105, 0.012, (x, cy, top + 0.012), alu(), segs=20))
+        o.append(ball("ventCap", 0.0125, (x, cy, top + 0.020), alu(), scale=(1, 1, 0.55)))
+    # goods on the dock: bolts of cloth, sacks of rice, tins of oil in cartons
+    cloth_bolts(o, -0.190, EXPORT_FRONT - 0.026, base, rnd)
+    for i in range(6):
+        o.append(box("riceSack", (0.031, 0.022, 0.020), (0.092 + (i % 3) * 0.033, EXPORT_FRONT - 0.026, base + 0.010 + (i // 3) * 0.0205), jute(0xD0B988), bevel=0.007))
+    # two lorries loading, backed up to the dock; their noses stay clear of the drive
+    goods_lorry(o, EXPORT_DOCKS[0], -0.096, 0xC2542E)
+    goods_lorry(o, EXPORT_DOCKS[2], -0.096, 0x2F6B8F)
+    for x in (-0.490, -0.340, -0.190, -0.040, 0.110):
+        o.append(box("bayLine", (0.0030, 0.170, 0.0006), (x, -0.104, 0.0067), white))
+    # the office: two floors, a terrace, a globe on its sign
+    oh = 0.200
+    o.append(box("officePlinth", (ow + 0.02, od + 0.02, 0.022), (ocx, ocy, 0.011), F.concrete(1), bevel=0.003))
+    o.append(box("officeWalls", (ow, od, oh), (ocx, ocy, 0.022 + oh / 2), wall, bevel=0.002))
+    fy = ocy - od / 2
+    red = lime("exportRed", 0x9A4A30)
+    o.append(box("officeDado", (ow + 0.004, od + 0.004, 0.018), (ocx, ocy, 0.031), red))
+    o.append(box("officeBand", (ow + 0.012, od + 0.012, 0.007), (ocx, ocy, 0.022 + oh * 0.5), red, bevel=0.001))
+    glass_m = mat("itGlass", 0x3F6474, rough=0.12, grain=0.08, scale=50)
+    for f in range(2):
+        z = 0.022 + 0.056 + f * 0.098
+        for i in range(5):
+            x = ox0 + 0.036 + i * (ow - 0.072) / 4
+            if f == 0 and i == 2:
+                continue
+            o.append(box("officeSill", (0.040, 0.010, 0.050), (x, fy - 0.001, z), F.concrete(0)))
+            o.append(box("officeGlass", (0.033, 0.0125, 0.042), (x, fy - 0.001, z), glass_m))
+            o.append(box("officeBar", (0.0022, 0.0140, 0.042), (x, fy - 0.001, z), white))
+        for i in range(3):
+            y = ocy - od / 2 + 0.034 + i * (od - 0.068) / 2
+            o.append(box("officeSillE", (0.010, 0.036, 0.050), (ox1 + 0.001, y, z), F.concrete(0)))
+            o.append(box("officeGlassE", (0.0125, 0.029, 0.042), (ox1 + 0.001, y, z), glass_m))
+    o += F.plank_door("officeDoor", ocx, fy + 0.001, 0.022, 0.044, 0.074, 0x2F6B5A)
+    o.append(box("officePorch", (0.092, 0.048, 0.006), (ocx, fy - 0.022, 0.112), F.concrete(0), bevel=0.0015))
+    for sx in (-1, 1):
+        o.append(cyl("porchPillar", 0.0050, 0.0044, 0.104, (ocx + sx * 0.040, fy - 0.040, 0.057), wall, segs=16))
+    ot = 0.022 + oh
+    o.append(box("officeRoof", (ow - 0.010, od - 0.010, 0.003), (ocx, ocy, ot + 0.0012), mat("roofPale", 0xCFC7B6, rough=0.95, grain=0.2, scale=70)))
+    for sx in (-1, 1):
+        o.append(box("officeLipS", (0.010, od - 0.019, 0.018), (ocx + sx * (ow / 2 - 0.005), ocy, ot + 0.009), wall))
+    for yy in (fy + 0.005, EXPORT_BACK - 0.005):
+        o.append(box("officeLipF", (ow, 0.010, 0.019), (ocx, yy, ot + 0.0095), wall))
+        o.append(box("officeCope", (ow + 0.005, 0.014, 0.004), (ocx, yy, ot + 0.021), red))
+    water_tank(o, ox1 - 0.048, EXPORT_BACK - 0.048, h=ot + 0.004)
+    sz, sy_ = ot + 0.050, fy + 0.002                           # the sign over the door: a globe with two lines round it
+    o.append(box("exportSign", (0.150, 0.009, 0.058), (ocx, sy_, sz), paint("exportSign", 0x2B4F6B), bevel=0.0015))
+    o.append(box("exportSignEdge", (0.158, 0.0070, 0.066), (ocx, sy_ + 0.001, sz), F.wood(1)))
+    o.append(cyl("globe", 0.0215, 0.0215, 0.011, (ocx - 0.040, sy_ - 0.001, sz), paint("globeSea", 0x6FB3D6), segs=36, rot=lie("y")))
+    for dx, dz, r in ((-0.007, 0.006, 0.0085), (0.007, -0.004, 0.0075), (-0.004, -0.011, 0.0050)):
+        o.append(cyl("globeLand", r, r, 0.0122, (ocx - 0.040 + dx, sy_ - 0.001, sz + dz), paint("globeLand", 0x5E9A3E), segs=20, rot=lie("y")))
+    gold = paint("exportGold", 0xF0B53A)
+    o.append(box("signArrow", (0.052, 0.0112, 0.0080), (ocx + 0.022, sy_, sz), gold))
+    for s_ in (-1, 1):
+        o.append(box("signArrowHead", (0.024, 0.0114 + 0.0004 * s_, 0.0080), (ocx + 0.043, sy_, sz + s_ * 0.0070), gold, rot=Matrix.Rotation(s_ * 0.72, 3, "Y")))
+    # greenery: hedges along the wall and never across a gate, trees at the ends, palms and beds before the office
+    ex, ey = TEXTILE_LONG - 0.026, TEXTILE_SHORT - 0.022
+    clear = MALL_GATE_W / 2 + 0.030
+    hedge(o, MALL_GATES[0] + clear, -ey, MALL_GATES[1] - clear, -ey, h=0.018)
+    hedge(o, ex, -0.170, ex, 0.215)
+    hedge(o, -ex, -0.170, -ex, 0.215)
+    V = sys.modules["real_village"]
+    V.shade_tree(o, -0.585, 0.120, k=1.05, seed=3561)
+    V.shade_tree(o, -0.590, -0.060, k=0.90, seed=3562)
+    royal_palm(o, 0.285, -0.110, k=0.86, seed=71)
+    royal_palm(o, 0.520, -0.125, k=0.84, seed=72)
+    walk = mat("paving", 0xB9AE9A, rough=0.95, grain=0.16, scale=60)
+    o.append(box("officeWalk", (0.060, 0.240, 0.0012), (ocx, -0.080, 0.0056), walk))
+    flower_bed(o, 0.330, 0.010, 0.095, 0.040, (0xE8932A, 0xC8402F), 11)
+    flower_bed(o, 0.490, 0.010, 0.095, 0.040, (0xB04A86, 0xF1EBDA), 12)
+    for x in (0.355, 0.465):
+        o.append(cyl("pot", 0.012, 0.015, 0.024, (x, fy - 0.030, 0.034), paint("potClay", 0xA4552F), segs=14))
+        o.append(cyl("leaves", 0.019, 0.007, 0.030, (x, fy - 0.030, 0.060), paint("potLeaf", 0x3F7D2A), segs=9))
+    for x in (0.185, 0.560):
+        o.append(F.rod("lampPost", (x, -0.186, 0.004), (x, -0.186, 0.115), 0.0025, F.iron(), segs=8))
+        o.append(ball("lampGlobe", 0.0085, (x, -0.186, 0.121), paint("lampCream", 0xF4ECC8)))
+    return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
+
+
 # ---------------------------------------------------------------- the construction firm's yard (US-305, spec 038 §12)
 
 # By size (small, medium, large): the site office, an open store shed, bricks stacks, cement bag stacks, sand heaps, a steel rack, a water tank, a hoist, mixers.
@@ -3353,6 +3567,8 @@ def install(render, samples, animals, ground, farm):
             for stage in ("done", "building"):
                 sprites["textile_mill%s%s_%s" % (suffix, "_building" if stage == "building" else "", face)] = (
                     lambda size=size, stage=stage, face=face: lambda: face_mill(model_textile_mill(size, stage), face))()
+    sprites["export_house_s"] = lambda: R.refit(model_export_house("done"), R.FACINGS["s"])
+    sprites["export_house_building_s"] = lambda: R.refit(model_export_house("building"), R.FACINGS["s"])
     for size in range(3):
         suffix = "" if size == 0 else "_%d" % size
         for stage in ("done", "building"):
@@ -3376,7 +3592,7 @@ def install(render, samples, animals, ground, farm):
         sprites["hotel%s_s" % suffix] = (lambda size=size: lambda: R.refit(model_hotel(size, "done"), R.FACINGS["s"]))()
         sprites["hotel%s_building_s" % suffix] = (lambda size=size: lambda: R.refit(model_hotel(size, "building"), R.FACINGS["s"]))()
     sprites["house_for_sale_sign"] = lambda: model_for_sale_sign()
-    own = [n for n in sprites if n.startswith("rice_") or n.startswith("food_plant") or n.startswith("textile_mill") or n.startswith("mall") or n.startswith("it_firm") or n.startswith("construction_firm") or n.startswith("truck_company") or n.startswith("bus_company") or n.startswith("hardware_store") or n.startswith("dairy_farm") or n.startswith("private_clinic") or n.startswith("hotel") or n == "house_for_sale_sign"]
+    own = [n for n in sprites if n.startswith("rice_") or n.startswith("food_plant") or n.startswith("textile_mill") or n.startswith("mall") or n.startswith("it_firm") or n.startswith("export_house") or n.startswith("construction_firm") or n.startswith("truck_company") or n.startswith("bus_company") or n.startswith("hardware_store") or n.startswith("dairy_farm") or n.startswith("private_clinic") or n.startswith("hotel") or n == "house_for_sale_sign"]
     sprites["kiln_smoke"] = lambda: smoke("kilnSmoke", KILN_CHIMNEY, R.BUILDING_SCALE * R.MILL_SCALE,
                                           ((0.0, 0.026, 0.026), (0.008, 0.07, 0.036), (0.026, 0.118, 0.047), (0.054, 0.166, 0.056), (0.09, 0.206, 0.06)), 0.42, 190.0, 7)
     sprites["kitchen_smoke"] = lambda: smoke("kitchenSmoke", RESTAURANT_CHIMNEY, R.BUILDING_SCALE * R.VILLAGE_SCALE,

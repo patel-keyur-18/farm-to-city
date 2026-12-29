@@ -195,6 +195,7 @@ namespace Sim.View.Views
             else if (c is FoundBusiness stay && sim.Config.Game.Businesses.IndexOfType(stay.TypeId) is int hat && hat >= 0 && sim.Config.Game.Businesses.Types[hat].IsHotel) HotelSheets.FoundCard(ctx, vm, after, stay, sim.Config.Game.Businesses.Types[hat]);
             else if (c is FoundBusiness mallNew && mallNew.TypeId == MallSheets.Type(sim)?.Id) MallSheets.FoundCard(ctx, vm, after, mallNew, MallSheets.Type(sim)); // spec 051, Preview 86
             else if (c is FoundBusiness itNew && itNew.TypeId == ItSheets.Type(sim)?.Id) ItSheets.FoundCard(ctx, vm, after, itNew, ItSheets.Type(sim)); // spec 051 §3.5, Preview 87
+            else if (c is FoundBusiness exNew && exNew.TypeId == ExportSheets.Type(sim)?.Id) ExportSheets.FoundCard(ctx, vm, after, exNew, ExportSheets.Type(sim)); // spec 052 §3.1, Preview 88
             else if (c is LetUnit letUnit) MallSheets.LetCard(ctx, vm, letUnit);
             else if (c is AnswerLease ends) MallSheets.EndCard(ctx, vm, ends);
             else if (c is BuildToSell sell) BuildToSellSheets.Card(ctx, vm, sim, after, sell);
@@ -234,6 +235,7 @@ namespace Sim.View.Views
             if (c is EnlargeBusiness up && sim.State.Businesses.Find(up.BusinessId)?.Mall != null) { vm.Warning = MallSheets.EnlargeNote(ctx, MallSheets.Type(sim)); vm.Reassure = true; }
             if (c is EnlargeBusiness upIt && sim.State.Businesses.Find(upIt.BusinessId)?.It != null) { vm.Warning = ItSheets.EnlargeNote(ctx, ItSheets.Type(sim)); vm.Reassure = true; }
             if (c is FoundBusiness fi && fi.TypeId == ItSheets.Type(sim)?.Id) { vm.Warning = ItSheets.FoundNote(ctx, ItSheets.Type(sim)); vm.Reassure = true; }
+            if (c is FoundBusiness fe && fe.TypeId == ExportSheets.Type(sim)?.Id) { vm.Warning = ExportSheets.FoundNote(ctx, ExportSheets.Type(sim)); vm.Reassure = true; }
             if (c is FoundBusiness mb && mb.TypeId == MallSheets.Type(sim)?.Id) { vm.Warning = MallSheets.FoundNote(ctx, MallSheets.Type(sim)); vm.Reassure = true; }
             if (c is SendToCollege sc) vm.Warning = FamilyCollegeSheet.SendWarning(ctx, sc);
             if (c is GiveFamilyPost gp) { vm.Warning = s.Get("family.postNote." + (sim.State.Citizens.Citizen(gp.CitizenId).Female ? "her" : "his")); vm.Reassure = true; }
@@ -269,7 +271,7 @@ namespace Sim.View.Views
             if (c is PutUpBigBuilding pb) vm.Warning = BigBuildingSheet.Warning(ctx, sim, after, pb);
             if (c is SetHouseLayout sl) vm.Warning = FlatViews.ConvertWarning(ctx, sl);
             if (c is UpgradeHouse uh) vm.Warning = UpgradeSheet.Warning(ctx, sim, after, uh); // US-152: when it is ready and what the rent does
-            string verb = s.Get(c is EnlargeBusiness bt && (Sim.Core.Business.TruckRules.Of(sim)?.Id == bt.BusinessId || Sim.Core.Business.BusRules.Of(sim)?.Id == bt.BusinessId) ? "truck.buyIt" : c is EnlargeBusiness mf && sim.State.Businesses.Find(mf.BusinessId) is Sim.Core.Business.Business onPlot && (onPlot.Mall != null || onPlot.It != null) || c is FoundBusiness mv && (mv.TypeId == MallSheets.Type(sim)?.Id || mv.TypeId == ItSheets.Type(sim)?.Id) ? "mall.build" : "confirm." + name + ".verb");
+            string verb = s.Get(c is EnlargeBusiness bt && (Sim.Core.Business.TruckRules.Of(sim)?.Id == bt.BusinessId || Sim.Core.Business.BusRules.Of(sim)?.Id == bt.BusinessId) ? "truck.buyIt" : c is EnlargeBusiness mf && sim.State.Businesses.Find(mf.BusinessId) is Sim.Core.Business.Business onPlot && (onPlot.Mall != null || onPlot.It != null) || c is FoundBusiness mv && (mv.TypeId == MallSheets.Type(sim)?.Id || mv.TypeId == ItSheets.Type(sim)?.Id || mv.TypeId == ExportSheets.Type(sim)?.Id) ? "mall.build" : "confirm." + name + ".verb");
             if (kind == ConfirmKind.Hold)
             {
                 vm.SafeLabel = s.Has("confirm." + name + ".keep") ? s.Get("confirm." + name + ".keep") : s.Get("confirm.keep");

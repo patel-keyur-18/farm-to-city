@@ -183,7 +183,7 @@ namespace Sim.Core.Business
                 else day.MustardGrams = own + bought;
                 long value = ownValue + boughtValue;
                 if (value > 0) b.Ledger.Post(now, sim.Period, "ledger.millGrain", reference, new Posting(Account.BusinessStock, value), new Posting(Account.TradePayable, -value));
-                Into(b, l, own + bought, value);
+                Into(sim, b, l, own + bought, value);
                 day.Power += Money.Value(own + bought, l.PowerPerKg * index * BusinessRules.CostFactor(sim, b) * Town.SolarRules.Rate(sim), 1000);
             }
             day.Grain = yours + agent;
@@ -220,7 +220,7 @@ namespace Sim.Core.Business
         }
 
         /// <summary>The grain into its outputs by the yields, its cost shared by weight.</summary>
-        private static void Into(Business b, MillLine l, long grams, long cost)
+        private static void Into(Simulation sim, Business b, MillLine l, long grams, long cost)
         {
             long total = 0, given = 0;
             foreach (BusinessOutput o in l.Outputs) total += o.Yield.MulRatio(grams, 1).RoundToLong();
@@ -230,6 +230,7 @@ namespace Sim.Core.Business
                 long c = i == l.Outputs.Count - 1 ? cost - given : total == 0 ? 0 : (long)((BigInteger)cost * q / total);
                 b.Stock[l.Outputs[i].Good] += q;
                 b.StockCost[l.Outputs[i].Good] += c;
+                ExportRules.Made(sim, l.Outputs[i].Good, q);
                 given += c;
             }
         }
@@ -241,6 +242,7 @@ namespace Sim.Core.Business
             foreach (MillLine l in m.Lines)
                 foreach (BusinessOutput o in l.Outputs)
                 {
+                    total += ExportRules.Serve(sim, b, o.Good); // another city's contract before anyone else (spec 052 §3.4)
                     long keep = 0;
                     if (BusinessRules.Defs(sim).VillageGoods.Contains(sim.Config.Game.Market.Goods[o.Good].Id))
                         keep = sim.Config.Game.Market.Region.DemandPerDay(o.Good) + ShopRules.YourShopsNeed(sim, o.Good);

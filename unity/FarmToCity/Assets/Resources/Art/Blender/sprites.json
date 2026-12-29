@@ -1322,6 +1322,22 @@
    "ppu": 1056
   },
   {
+   "w": 1654,
+   "h": 976,
+   "pivotX": 0.55062,
+   "pivotY": 0.49942,
+   "name": "export_house_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1664,
+   "h": 1022,
+   "pivotX": 0.54684,
+   "pivotY": 0.47662,
+   "name": "export_house_s",
+   "ppu": 1056
+  },
+  {
    "w": 518,
    "h": 462,
    "pivotX": 0.49757,
@@ -4447,6 +4463,14 @@
    "pivotX": 0.50002,
    "pivotY": 0.47029,
    "name": "place_embankment_plot",
+   "ppu": 1056
+  },
+  {
+   "w": 914,
+   "h": 552,
+   "pivotX": 0.50002,
+   "pivotY": 0.47029,
+   "name": "place_export_plot",
    "ppu": 1056
   },
   {
