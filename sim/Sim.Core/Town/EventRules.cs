@@ -351,7 +351,7 @@ namespace Sim.Core.Town
         {
             var r = new List<Business.Business>();
             if (sim.State.Businesses == null) return r;
-            foreach (Business.Business b in sim.State.Businesses.Businesses) if (b.Status == BusinessStatus.Open && !BusinessRules.TypeOf(sim, b).IsKiln) r.Add(b);
+            foreach (Business.Business b in sim.State.Businesses.Businesses) if (b.Status == BusinessStatus.Open && !BusinessRules.TypeOf(sim, b).IsKiln && !BusinessRules.TypeOf(sim, b).IsMall) r.Add(b); // nobody of yours works in a mall
             return r;
         }
 

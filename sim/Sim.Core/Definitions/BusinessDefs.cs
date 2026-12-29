@@ -113,6 +113,9 @@ namespace Sim.Core.Definitions
     public sealed class CrewSize
     {
         public int Posts { get; internal set; }
+
+        /// <summary>Hours to enlarge to it, or 0 for the business's own building time (the mall's second floor, spec 051 §3.1).</summary>
+        public int Hours { get; internal set; }
         public long Capacity { get; internal set; }
         public long BuildingValue { get; internal set; }
         public long EquipmentValue { get; internal set; }
@@ -149,6 +152,66 @@ namespace Sim.Core.Definitions
         public Fixed StarShift { get; internal set; }
         public IReadOnlyList<Fixed> RateStars { get; internal set; }
         public long SuppliesPerNight { get; internal set; }
+    }
+
+    /// <summary>
+    /// The mall (spec 051 §3.1 to §3.4, US-354): how families' money reaches it, how its tenants share it, and what they pay. Its units are its crew sizes' capacity.
+    /// </summary>
+    public sealed class MallDef
+    {
+        /// <summary>Units on the ground floor: a supermarket stands only there.</summary>
+        public int GroundUnits { get; internal set; }
+        public long GuardsPerUnit { get; internal set; }
+        public int JobsPerUnit { get; internal set; }
+        public int LeaseSeasons { get; internal set; }
+        public int MoveInHours { get; internal set; }
+
+        /// <summary>Names on the list at a close, and on the day it opens.</summary>
+        public int Names { get; internal set; }
+        public int OpeningNames { get; internal set; }
+
+        /// <summary>The part of the clothing money no tailor stitches, and of the leisure money, that is spent here; and what a hotel guest spends a night.</summary>
+        public Fixed ClothingShare { get; internal set; }
+        public Fixed LeisureShare { get; internal set; }
+        public long PerHotelNight { get; internal set; }
+        public Fixed FestivalCrowd { get; internal set; }
+
+        /// <summary>What the first, second, third and later shops of one trade weigh, and the weight the money is shared over at least.</summary>
+        public IReadOnlyList<Fixed> Repeats { get; internal set; }
+        public Fixed FullWeight { get; internal set; }
+
+        /// <summary>The rent's share of sales, the smallest rent's share of that at the lease's start, and the share of sales a shop cannot carry for <see cref="TroubleSeasons"/>.</summary>
+        public Fixed RentShare { get; internal set; }
+        public Fixed MinimumShare { get; internal set; }
+        public Fixed TroubleShare { get; internal set; }
+        public int TroubleSeasons { get; internal set; }
+
+        /// <summary>The part of the town's shops' customers its supermarket or food court takes while it is open.</summary>
+        public Fixed RivalShare { get; internal set; }
+        public IReadOnlyList<MallTradeDef> Trades { get; internal set; }
+
+        public int IndexOf(string trade) { for (int i = 0; i < Trades.Count; i++) if (Trades[i].Id == trade) return i; return -1; }
+    }
+
+    /// <summary>One trade of the mall's tenants (spec 051 §3.2).</summary>
+    public sealed class MallTradeDef
+    {
+        public string Id { get; internal set; }
+        public int Units { get; internal set; }
+
+        /// <summary>It stands only on the ground floor (the supermarket's trolleys).</summary>
+        public bool GroundOnly { get; internal set; }
+
+        /// <summary>Its part of the mall's money, or 0 for one that lives on food money and pays <see cref="FixedRent"/>.</summary>
+        public Fixed Weight { get; internal set; }
+        public long SmallestRent { get; internal set; }
+        public long FixedRent { get; internal set; }
+        public Fixed Crowd { get; internal set; }
+
+        /// <summary>The kinds of the town's shops it takes customers from.</summary>
+        public IReadOnlyList<ShopKind> Rivals { get; internal set; }
+        public IReadOnlyList<string> Names { get; internal set; }
+        public bool Anchor { get { return FixedRent > 0; } }
     }
 
     /// <summary>
@@ -366,6 +429,11 @@ namespace Sim.Core.Definitions
 
         /// <summary>You can own only one of it: a crewed business grows by enlarging (spec 038 §2) and the hardware store is one (ADR 0276).</summary>
         public bool OneOnly { get { return Crew != null || IsHardware || IsClinic; } }
+
+        /// <summary>The mall's numbers (spec 051 §3.1 to §3.4), or null.</summary>
+        public MallDef Mall { get; internal set; }
+
+        public bool IsMall { get { return Mall != null; } }
 
         /// <summary>The construction firm's numbers (spec 038 §3.4), or null.</summary>
         public FirmDef Firm { get; internal set; }

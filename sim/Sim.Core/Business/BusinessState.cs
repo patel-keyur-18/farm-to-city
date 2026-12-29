@@ -223,6 +223,12 @@ namespace Sim.Core.Business
 
         /// <summary>The second acre of a business that covers two (spec 050 G8; save schema 45, hashed once used), or −1.</summary>
         public int SecondTile { get; internal set; } = -1;
+
+        /// <summary>One of its acres is on the parcel (a mall may stand on two).</summary>
+        public bool StandsOn(Simulation sim, int parcelId)
+        {
+            return TileId >= 0 && sim.State.Land.Tiles[TileId].ParcelId == parcelId || SecondTile >= 0 && sim.State.Land.Tiles[SecondTile].ParcelId == parcelId;
+        }
         public BusinessStatus Status { get; internal set; }
         public long FoundedAt { get; internal set; }
         public long ReadyAt { get; internal set; }
@@ -429,6 +435,9 @@ namespace Sim.Core.Business
 
         /// <summary>A hotel's nights sold, or null.</summary>
         public HotelState Hotel { get; internal set; }
+        /// <summary>The mall's tenants (spec 051 §3.2, schema 45), or null.</summary>
+        public MallState Mall { get; internal set; }
+
         /// <summary>The clinic's fee level from tomorrow, plus one; 0 when none is waiting (spec 043 §3.2, schema 38).</summary>
         public int NextFee { get; internal set; }
 
@@ -492,6 +501,7 @@ namespace Sim.Core.Business
             c.Hardware = Hardware?.Clone();
             c.Dairy = Dairy?.Clone();
             c.Hotel = Hotel?.Clone();
+            c.Mall = Mall?.Clone();
             c.Firm = Firm?.Clone();
             c.Haul = Haul?.Clone();
             c.Trucks = Trucks?.Clone();
@@ -642,6 +652,11 @@ namespace Sim.Core.Business
             }
             if (h.Hashing ? House != 0 : !(h is SaveWriter hs && hs.Schema < Saves.SaveCodec.FarmlandSchema)) h.WriteLong(House); // schema 39; hashed once in a shop-house
             if (h.Hashing ? SecondTile >= 0 : !(h is SaveWriter ta && ta.Schema < Saves.SaveCodec.CottonSchema)) h.WriteInt(SecondTile); // schema 45; hashed once a business covers two acres
+            if (h.Hashing ? Mall != null : !(h is SaveWriter ml && ml.Schema < Saves.SaveCodec.CottonSchema)) // schema 45; hashed once a mall exists
+            {
+                h.WriteBool(Mall != null);
+                Mall?.WriteTo(h);
+            }
             if (h.Hashing ? HoldingSince != 0 || HoldingReported != 0 : !(h is SaveWriter hg && hg.Schema < Saves.SaveCodec.FarmlandSchema)) // schema 39; hashed while in a group
             {
                 h.WriteLong(HoldingSince); h.WriteLong(HoldingPurchases); h.WriteLong(HoldingSaved); h.WriteLong(HoldingGoal); h.WriteLong(HoldingResult); h.WriteBool(HoldingMet); h.WriteLong(HoldingReported);
@@ -765,6 +780,7 @@ namespace Sim.Core.Business
             if (r.Schema >= Saves.SaveCodec.FarmlandSchema && r.ReadBool()) b.Round = StallRound.ReadFrom(r, goods);
             if (r.Schema >= Saves.SaveCodec.FarmlandSchema) b.House = r.ReadLong();
             if (r.Schema >= Saves.SaveCodec.CottonSchema) b.SecondTile = r.ReadInt();
+            if (r.Schema >= Saves.SaveCodec.CottonSchema && r.ReadBool()) b.Mall = MallState.ReadFrom(r);
             if (r.Schema >= Saves.SaveCodec.FarmlandSchema)
             {
                 b.HoldingSince = r.ReadLong(); b.HoldingPurchases = r.ReadLong(); b.HoldingSaved = r.ReadLong(); b.HoldingGoal = r.ReadLong(); b.HoldingResult = r.ReadLong(); b.HoldingMet = r.ReadBool(); b.HoldingReported = r.ReadLong();

@@ -99,6 +99,13 @@ namespace Sim.Core.Business
         /// real day; vegetables by each good's share, your products by what the village shops buy of them (ADR 0091 §2), sweets shared
         /// evenly between the sweets.
         /// </summary>
+        public static long DemandPerDay(Simulation sim, ShopKind kind, ShopGroup g)
+        {
+            long n = 0;
+            foreach (int good in KindGoods(sim, kind)) n += DemandPerDay(sim, kind, good, g);
+            return n;
+        }
+
         public static long DemandPerDay(Simulation sim, ShopKind kind, int good, ShopGroup g)
         {
             // Highway travellers eat one meal and drink one tea, shared as townspeople are (spec 043 §3.4, ADR 0284).
@@ -275,6 +282,7 @@ namespace Sim.Core.Business
             if (o.B != null)
                 return Attract(sim, o.B.PriceFactor, o.B.Quality, o.B.Stars, Between(sim, from, o.B.TileId < 0 ? d.SquareTile : o.B.TileId), WaitMinutes(o.B.LastArrivals, o.B.LastCapacity), o.B.MarketLift, default(Fixed), Front(sim, o.B)).Total;
             Rival r = o.R;
+            if (r.Mall) return Fixed.Zero; // nobody is a regular of the mall
             int tile = r.Newcomer ? d.SquareTile : d.Rivals[r.Def].Tile < 0 ? d.SquareTile : d.Rivals[r.Def].Tile;
             int off = r.Newcomer ? (r.Pitch >= 0 ? 0 : d.CartMetres) : d.Rivals[r.Def].Tile < 0 ? d.Rivals[r.Def].Metres : 0;
             return Attract(sim, r.PriceFactor, RivalQuality(sim, r), r.Stars, Between(sim, from, tile) + off, WaitMinutes(r.LastArrivals, RivalCapacity(sim, r))).Total;
@@ -283,17 +291,19 @@ namespace Sim.Core.Business
         /// <summary>A rival's attraction to a group now: the village's on its place, a newcomer on a pitch or as the cart by the square.</summary>
         public static Attraction Attract(Simulation sim, Rival r, ShopGroup g)
         {
+            if (r.Mall) return new Attraction(); // it takes its share of the customers before the others are compared (Share)
             return Attract(sim, r.PriceFactor, RivalQuality(sim, r), r.Stars, RivalMetres(sim, r, g), WaitMinutes(r.LastArrivals, RivalCapacity(sim, r)));
         }
 
-        public static int RivalQuality(Simulation sim, Rival r) { return r.Newcomer ? Defs(sim).NewcomerQuality : Defs(sim).Rivals[r.Def].Quality; }
+        public static int RivalQuality(Simulation sim, Rival r) { return r.Mall ? 1 : r.Newcomer ? Defs(sim).NewcomerQuality : Defs(sim).Rivals[r.Def].Quality; }
 
         /// <summary>A rival's customers a real hour (cups or grams), 0 for no limit: a newcomer's tea or vegetable cart serves whoever comes, its food cart so many meals (ADR 0284).</summary>
-        public static long RivalCapacity(Simulation sim, Rival r) { return !r.Newcomer ? Defs(sim).Rivals[r.Def].CapacityPerHour : r.Kind == ShopKind.Meals ? Defs(sim).NewcomerMealsPerHour : 0; }
+        public static long RivalCapacity(Simulation sim, Rival r) { return r.Mall ? 0 : !r.Newcomer ? Defs(sim).Rivals[r.Def].CapacityPerHour : r.Kind == ShopKind.Meals ? Defs(sim).NewcomerMealsPerHour : 0; }
 
         /// <summary>Metres from a group to a rival: a newcomer on a pitch stands in the square, its cart <c>cartMetres</c> beyond it.</summary>
         public static int RivalMetres(Simulation sim, Rival r, ShopGroup g)
         {
+            if (r.Mall) return Metres(sim, g, MallRules.Of(sim)?.TileId ?? -1);
             if (!r.Newcomer) return Metres(sim, g, Defs(sim).Rivals[r.Def].Tile, Defs(sim).Rivals[r.Def].Metres);
             return Metres(sim, g, -1, r.Pitch >= 0 ? 0 : Defs(sim).CartMetres);
         }
@@ -301,6 +311,11 @@ namespace Sim.Core.Business
         /// <summary>A rival open this hour: the village's by its hours, a newcomer by the village's shop hours.</summary>
         public static bool RivalOpen(Simulation sim, Rival r, int hour)
         {
+            if (r.Mall)
+            {
+                Business mall = MallRules.Of(sim);
+                return mall != null && !mall.Mall.Dark && BusinessRules.OpenAt(sim, mall, hour) && (r.Kind != ShopKind.Meals || MealsRules.Sitting(MealsRules.Type(sim), hour));
+            }
             if (!r.Newcomer) return RivalOpen(Defs(sim).Rivals[r.Def], hour);
             if (r.Kind == ShopKind.Meals) return MealsRules.Sitting(MealsRules.Type(sim), hour);
             return hour >= Defs(sim).OpenHour && hour < Defs(sim).CloseHour;
@@ -522,6 +537,14 @@ namespace Sim.Core.Business
                 s.LostSeason[(int)kind] += demand;
                 return;
             }
+            int inMall = open.FindIndex(o => o.R != null && o.R.Mall);
+            if (inMall >= 0)
+            {
+                // The mall's supermarket or food court (spec 051 §3.4): its part of the customers wherever it stands, the rest choose among the others as before.
+                Fixed others = Fixed.Zero, part = MallRules.Def(sim, MallRules.Of(sim)).RivalShare;
+                foreach (Fixed a in attraction) others += a;
+                attraction[inMall] = others == Fixed.Zero ? Fixed.One : others * part / (Fixed.One - part);
+            }
             // The price response (§3.2): fewer buy when the shops' mean price (by attraction) is above the reference.
             Fixed sum = Fixed.Zero, weighted = Fixed.Zero;
             for (int i = 0; i < open.Count; i++)
@@ -688,7 +711,7 @@ namespace Sim.Core.Business
         // ---- quality and stars (§3.5, ADR 0092) ----
 
         /// <summary>Whether a business earns stars: the shops and the mill (the bakery and dairy sell at the morning round, chosen by nobody).</summary>
-        public static bool Rated(BusinessTypeDef t) { return !t.IsKiln && !t.IsTuition && !t.IsDairyFarm && !t.IsClinic && !t.IsHotel && (t.IsShop || !t.ByRecipe); }
+        public static bool Rated(BusinessTypeDef t) { return !t.IsKiln && !t.IsTuition && !t.IsDairyFarm && !t.IsClinic && !t.IsHotel && !t.IsMall && (t.IsShop || !t.ByRecipe); }
 
         /// <summary>Whether it keeps nothing overnight: good quality at the vegetable stall and the sweet shop.</summary>
         public static bool Fresh(BusinessTypeDef t, Business b) { return b.Quality == 2 && t.GoodFresh; }
@@ -1090,7 +1113,7 @@ namespace Sim.Core.Business
         {
             Fixed yours = Attract(sim, Fixed.One, 1, Defs(sim).StartStars, Metres(sim, g, tile), Fixed.Zero).Total, all = yours;
             foreach (Rival r in sim.State.Shops.All()) if (r.Kind == kind) all += Attract(sim, r, g).Total;
-            return yours / all;
+            return yours / all * (Fixed.One - MallRules.Takes(sim, kind, false));
         }
 
         private static readonly ShopGroup[] Groups = { ShopGroup.Town, ShopGroup.Village };

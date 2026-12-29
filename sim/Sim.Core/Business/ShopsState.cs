@@ -13,7 +13,11 @@ namespace Sim.Core.Business
         /// <summary>Index into <see cref="Definitions.ShopDefs.Rivals"/>, or −1 for a newcomer.</summary>
         public int Def { get; internal set; }
 
-        public bool Newcomer { get { return Def < 0; } }
+        public bool Newcomer { get { return Def == -1; } }
+
+        /// <summary><see cref="Def"/> of the mall's supermarket or food court on this kind's customers (spec 051 §3.4).</summary>
+        public const int OfMall = -2;
+        public bool Mall { get { return Def == OfMall; } }
 
         /// <summary>A newcomer's kind, its pitch (−1: the cart by the square), when it came and its seasons under the exit share.</summary>
         public Definitions.ShopKind Kind { get; internal set; }
@@ -119,11 +123,15 @@ namespace Sim.Core.Business
         /// <summary>This season's customers no shop served by <see cref="Definitions.ShopKind"/> (schema 15): a gap draws a newcomer.</summary>
         public long[] LostSeason { get; internal set; } = new long[Kinds];
 
-        /// <summary>The village's rivals, then the newcomers.</summary>
+        /// <summary>The mall's supermarket and food court, one for each kind of shop they take customers from (schema 45).</summary>
+        public List<Rival> InMall { get; internal set; } = new List<Rival>();
+
+        /// <summary>The village's rivals, then the newcomers, then the mall's.</summary>
         public List<Rival> All()
         {
             var all = new List<Rival>(Rivals);
             all.AddRange(Newcomers);
+            all.AddRange(InMall);
             return all;
         }
 
@@ -158,6 +166,7 @@ namespace Sim.Core.Business
             var c = (ShopsState)MemberwiseClone();
             c.Rivals = Rivals.ConvertAll(x => x.Clone());
             c.Newcomers = Newcomers.ConvertAll(x => x.Clone());
+            c.InMall = InMall.ConvertAll(x => x.Clone());
             c.LostSeason = (long[])LostSeason.Clone();
             c.LostToday = (long[])LostToday.Clone();
             c.TownToday = (long[])TownToday.Clone();
@@ -218,6 +227,11 @@ namespace Sim.Core.Business
                 h.WriteInt(two.Count);
                 foreach (Rival x in two) x.WriteTo(h);
             }
+            if (h.Hashing ? InMall.Count > 0 : !(h is SaveWriter m45 && m45.Schema < SaveCodec.CottonSchema)) // schema 45; hashed once the mall has a supermarket or a food court
+            {
+                h.WriteInt(InMall.Count);
+                foreach (Rival x in InMall) x.WriteNewcomer(h);
+            }
         }
 
         private static bool Older(Definitions.ShopKind k) { return k != Definitions.ShopKind.Meals && k != Definitions.ShopKind.Grocery && !BazaarRules.Is(k); }
@@ -273,6 +287,14 @@ namespace Sim.Core.Business
             {
                 Rival x = Rival.ReadFrom(r, config);
                 if (x.Def >= 0) s.Rivals[x.Def] = x;
+            }
+            if (r.Schema < SaveCodec.CottonSchema) return s;
+            int mall = r.ReadCount();
+            for (int i = 0; i < mall; i++)
+            {
+                Rival x = Rival.ReadNewcomer(r, config);
+                x.Def = Rival.OfMall;
+                s.InMall.Add(x);
             }
             return s;
         }

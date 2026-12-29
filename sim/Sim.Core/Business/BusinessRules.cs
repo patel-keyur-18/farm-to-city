@@ -80,11 +80,14 @@ namespace Sim.Core.Business
         /// The second acre of a business that covers two (spec 050 G8): the free acre beside <paramref name="tileId"/> on the same plot, or −1. A plot has one use, and the estate's
         /// long plots are two acres, so both are ready together.
         /// </summary>
-        public static int Beside(Simulation sim, int tileId)
+        public static int Beside(Simulation sim, int tileId, BusinessTypeDef type = null)
         {
             MapDef map = sim.Config.Game.Map;
             foreach (int t in map.Parcels[sim.State.Land.Tiles[tileId].ParcelId].Tiles)
                 if (System.Math.Abs(map.X(t) - map.X(tileId)) + System.Math.Abs(map.Y(t) - map.Y(tileId)) == 1 && Place(sim, t) == RejectReason.None) return t;
+            if (type == null || !type.IsMall) return -1;
+            foreach (int t in LandSystem.Neighbours(map, tileId)) // the mall's second acre may be your next plot, of the same use (spec 051 §3.1); the first has the road, water and grid
+                if (Place(sim, t) == RejectReason.None && (int)Town.LandUseRules.UseOf(sim, sim.State.Land.Tiles[t].ParcelId) == type.Use) return t;
             return -1;
         }
 
@@ -190,6 +193,7 @@ namespace Sim.Core.Business
             if (t.IsPlant) return PlantRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsDairyFarm) return DairyFarmRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsClinic) return PrivateClinicRules.Projected(sim, t, loan);
+            if (t.IsMall) return MallRules.Projected(sim, t, loan, size);
             if (t.IsHotel) return HotelRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsFirm) return FirmRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsTruck) return TruckRules.Projected(sim, t, runYourself, loan, size, tile);
@@ -484,6 +488,7 @@ namespace Sim.Core.Business
             if (runYourself && (t.Headless || t.IsClinic)) return CommandResult.Reject(RejectReason.InvalidArgument); // it runs on its drivers (spec 039 G10)
             if (runYourself && RunByYouNow(sim) != null) return CommandResult.Reject(RejectReason.AlreadyRunOne); // your day has room for one (spec 030 §3.1)
             if (t.Crew != null && (size < 0 || size >= t.Crew.Sizes.Count)) return CommandResult.Reject(RejectReason.InvalidArgument);
+            if (t.IsMall && size > 0) return CommandResult.Reject(RejectReason.BuildFirst); // the second floor goes on a mall that stands (spec 051 §3.1)
             if (t.OneOnly)
                 foreach (Business other in sim.State.Businesses.Businesses)
                     if (other.Type == type && other.Status != BusinessStatus.Closed) return CommandResult.Reject(RejectReason.AlreadyHaveOne); // you enlarge it instead
@@ -511,7 +516,7 @@ namespace Sim.Core.Business
                 if (place != RejectReason.None) return CommandResult.Reject(place);
                 RejectReason use = Town.LandUseRules.CanFound(sim, t, tileId);
                 if (use != RejectReason.None) return CommandResult.Reject(use);
-                if (t.Acres == 2 && (second = Beside(sim, tileId)) < 0) return CommandResult.Reject(RejectReason.NeedsTwoAcres);
+                if (t.Acres == 2 && (second = Beside(sim, tileId, t)) < 0) return CommandResult.Reject(RejectReason.NeedsTwoAcres);
             }
             long loan = financing == null ? 0 : financing.Amount;
             long ownPerDay = DefaultOwnPerDay(sim, t, tileId);
@@ -544,6 +549,7 @@ namespace Sim.Core.Business
             b.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.Cash, capital), new Posting(Account.OwnersCapital, -capital));
             if (t.IsFirm) b.Firm = new FirmState();
             if (t.IsHardware) b.Hardware = new HardwareState();
+            if (t.IsMall) b.Mall = new MallState();
             if (t.IsHotel) b.Hotel = new HotelState { Period = sim.Period };
             if (t.IsTruck) b.Trucks = new TruckState { Rate = t.Truck.DefaultRate };
             if (t.IsBus) b.Bus = new BusState { Fare = t.Bus.DefaultFare, Roads = BusRules.DefaultRoads(sim, (int)t.Crew.Sizes[size].Capacity) };
@@ -662,7 +668,7 @@ namespace Sim.Core.Business
             b.Ledger.Post(now, sim.Period, "ledger.businessBuilt", reference, new Posting(Account.Buildings, building), new Posting(Account.Equipment, equipment), new Posting(Account.Cash, -building - equipment));
             if (t.IsDairyFarm) { BuyAnimals(sim, b, herd); b.Dairy.NextAnimal = animal; }
             b.Crewed.NextSize = size;
-            sim.ScheduleJob(EnlargeJob, b.Id, now + t.BuildHours * Hour);
+            sim.ScheduleJob(EnlargeJob, b.Id, now + (to.Hours > 0 ? to.Hours : t.BuildHours) * Hour);
             return CommandResult.Ok;
         }
 
@@ -896,6 +902,7 @@ namespace Sim.Core.Business
             if (hour == t.CloseHour && b.Worker != WorkerKind.None) NightRules.EndOfDay(sim, b, t, start / Day); // spec 028 §3.8: did the day shift keep up with the day's plan?
             // The hotel's checkout and the clinic's takings run at their hour open or shut, so a shut day shows nothing instead of yesterday's figures.
             if (t.IsHotel) { if (hour == t.CloseHour - 1) { HotelRules.Day(sim, b, b.OpenToday = OpenAt(sim, b, hour)); BusinessBooks.Sweep(sim, b); } return; }
+            if (t.IsMall) { MallRules.Work(sim, b, t, hour); b.OpenToday |= !b.Mall.Dark; return; } // its money comes at the close
             if (t.IsClinic) { if (hour == t.CloseHour - 1) PrivateClinicRules.Day(sim, b, b.OpenToday = OpenAt(sim, b, hour)); return; }
             if (!OpenAt(sim, b, hour)) return;
             b.OpenToday = true;
@@ -1456,6 +1463,7 @@ namespace Sim.Core.Business
                 string reference = "business:" + b.Id;
                 if (b.Status == BusinessStatus.Open)
                 {
+                    if (b.Mall != null) MallRules.AtClose(sim, b, closing); // spec 051 §3.3: the season's rents first
                     // A crewed business repairs its buildings and machines, at its size (spec 038 §3.3).
                     long kept = b.Crewed == null ? MarketRules.Indexed(sim, t.EquipmentValue) : Cost(sim, t, -1, b.Crewed.Size);
                     long repairs = Money.MulRate(kept, t.RepairsShare);

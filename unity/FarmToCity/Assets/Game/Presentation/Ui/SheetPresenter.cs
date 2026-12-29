@@ -135,6 +135,7 @@ namespace Game.Presentation.Ui
                 case "solar_panel": return SpriteBank.Rendered("icon_solar_panel") ?? SpriteBank.Rendered(icon); // granary: your godown in town (ADR 0087)
                 case "big_building": case "family_house": case "family_house_building": case "flour_mill": case "flour_mill_building": case "bakery": case "bakery_building": case "dairy": case "dairy_building": case "brick_kiln": case "brick_kiln_building": case "tuition": case "tuition_building": case "restaurant": case "restaurant_building": case "kirana": case "kirana_building": case "hardware_store": case "hardware_store_building": return SpriteBank.Rendered(icon + "_s") ?? SpriteBank.Hut;
                 case "rice_oil_mill": case "rice_oil_mill_building": case "rice_oil_mill_1": case "rice_oil_mill_1_building": case "rice_oil_mill_2": case "rice_oil_mill_2_building":
+                case "mall": case "mall_1": case "mall_building":
                 case "textile_mill": case "textile_mill_building": case "textile_mill_1": case "textile_mill_1_building": case "textile_mill_2": case "textile_mill_2_building":
                 case "food_plant": case "food_plant_building": case "food_plant_1": case "food_plant_1_building": case "food_plant_2": case "food_plant_2_building":
                 case "private_clinic": case "private_clinic_building":
@@ -148,6 +149,7 @@ namespace Game.Presentation.Ui
                 case "clinic": case "clinic_building": case "doctor_quarters": case "doctor_quarters_building": return IconBank.Good(icon); // spec 023 §3.1
                 case "newcomer_veg": case "newcomer_chai": case "newcomer_sweets": case "newcomer_meals": return IconBank.Good(icon); // spec 017 §3.7
                 case "pitch": return SpriteBank.Rendered("pitch_empty_1");
+                case "trade_supermarket": case "trade_food_court": case "trade_clothes": case "trade_phones": case "trade_household": case "trade_shoes": case "trade_toys": case "trade_salon": return IconBank.Good(icon); // the mall's trades (US-354)
                 case "star": return IconBank.Star(2); // a shop's stars (spec 017 §3.5)
                 case "population": case "happiness": return SpriteBank.Rendered("icon_" + icon);
                 case "pump": case "borewell": case "channel": case "drip": return SpriteBank.Rendered("icon_" + icon); // irrigation (spec 013 §7)

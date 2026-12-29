@@ -250,7 +250,7 @@ namespace Sim.Core.Land
         }
 
         /// <summary>The 4 edge neighbours of a tile that are on the map, in a fixed order.</summary>
-        private static System.Collections.Generic.IEnumerable<int> Neighbours(MapDef map, int tile)
+        internal static System.Collections.Generic.IEnumerable<int> Neighbours(MapDef map, int tile)
         {
             int x = map.X(tile), y = map.Y(tile), n;
             if ((n = map.TileAt(x, y - 1)) >= 0) yield return n;

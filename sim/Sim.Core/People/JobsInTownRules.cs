@@ -18,7 +18,7 @@ namespace Sim.Core.People
         /// <summary>The district's nurses you trained (spec 043 §3.7).</summary>
         public int Nurses;
 
-        /// <summary>Your let shop-house shops' jobs (spec 037 §3.5).</summary>
+        /// <summary>The jobs of the shops you let: in shop-houses (spec 037 §3.5) and in the mall (spec 051 §3.1).</summary>
         public int Shops;
 
         /// <summary>Adults of working age, less the family members set to stay at home.</summary>
@@ -46,7 +46,7 @@ namespace Sim.Core.People
             if (d != null) doctor = d.Id;
             foreach (Household x in s.Households) Add(sim, x, doctor, ref c);
             if (s.Family != null) Add(sim, s.Family, doctor, ref c);
-            c.Shops = Sim.Core.Town.ShopHouseRules.Jobs(sim);
+            c.Shops = Sim.Core.Town.ShopHouseRules.Jobs(sim) + Sim.Core.Business.MallRules.Jobs(sim);
             return c;
         }
 

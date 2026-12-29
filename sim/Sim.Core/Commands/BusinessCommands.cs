@@ -331,6 +331,37 @@ namespace Sim.Core.Commands
         }
     }
 
+    /// <summary>Lets the mall's empty units to a shopkeeper on its list (spec 051 §3.2): they open in 24 hours.</summary>
+    public sealed class LetUnit : TimedCommand
+    {
+        public long BusinessId { get; }
+        public long NameId { get; }
+
+        public LetUnit(long at, long businessId, long nameId) : base(at) { BusinessId = businessId; NameId = nameId; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = MallRules.LetTo(sim, BusinessId, NameId);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>Renews a mall tenant's lease in its last season, or lets them go when it ends (spec 051 §3.2); unanswered it renews.</summary>
+    public sealed class AnswerLease : TimedCommand
+    {
+        public long BusinessId { get; }
+        public long TenantId { get; }
+        public bool Renew { get; }
+
+        public AnswerLease(long at, long businessId, long tenantId, bool renew) : base(at) { BusinessId = businessId; TenantId = tenantId; Renew = renew; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = MallRules.Answer(sim, BusinessId, TenantId, Renew);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
     /// <summary>The day's mix (spec 016 §3.9c): grams a day to make of one of a bakery's or dairy's products.</summary>
     public sealed class SetMix : TimedCommand
     {

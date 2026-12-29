@@ -51,7 +51,7 @@ Every number is content and a first figure at normal prices; the 200-seed run se
 ### 3.3 The crowd and the rent (G3, US-354)
 
 ```
-money   = for every household: clothing the tailor doesn't stitch × 0.5  +  leisure money × 0.3;  plus 100 for each night a hotel guest stays
+money   = for every household: clothing the tailor doesn't stitch × 0.4  +  leisure money × 0.2;  plus 100 for each night a hotel guest stays
 crowd   = 1 + 0.33 (a supermarket) + 0.15 (a food court);  × 1.3 in a festival season
 weight  = the trade's weight × 1, 0.7, 0.4, 0.2 for the first, second, third and later shops of one trade
 sales   = money × crowd × weight ÷ max(all weights, 12)
@@ -72,8 +72,8 @@ Example, 1,500 people: twelve small shops pay about 9,000 each, 1,08,000. A supe
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Supermarket | A rival to your kirana, your vegetable stall and the grocer, in spec 017's score | about 15% of their customers |
-| Food court | A rival to your restaurant and tea stall, the dhaba and the village tea stall | about 15% |
+| Supermarket | A rival to your kirana, your vegetable stall and the grocer: a plain share of their customers while the mall is open, wherever it stands (in spec 017's score it took 1% to 37%, by the acre); the rest choose among the others as before | 15%, 10:00 to 21:00: about 13 in 100 of a day's |
+| Food court | The same, from your restaurant and tea stall, the dhaba and the village tea stall | 15% |
 | Every other trade | Takes nothing from the town's shops: that money leaves the town today | |
 | Shown | On the offer before you choose, in coins from your shop's last season ("Your kirana would lose about 1,200 a season"), and afterwards in that shop's *Customers* page | |
 
@@ -103,8 +103,8 @@ Example, 20 desks of your own graduates, 9,00,000 in pay: all steady 12,00,000 e
 
 | Definition | Field | Bounds |
 | --- | --- | --- |
-| `mall.json` | price, hours, units and floor; trades (units, weight, smallest rent, crowd, rival kinds); the shares and limits of §3.2 and §3.3 | shares 0 to 1; weights > 0; every rival kind exists |
-| `businesses.json` `mall`, `it_firm` | era, needs, buildings, light; the firm's sizes, pay and the two kinds of work | chance 0 to 1 |
+| `businesses.json` `mall` | price, hours, units and floor; trades (units, weight, smallest rent, crowd, rival kinds); the shares and limits of §3.2 and §3.3 | shares 0 to 1; weights > 0; every rival kind exists |
+| `businesses.json` `it_firm` | era, needs, buildings, light; the firm's sizes, pay and the two kinds of work | chance 0 to 1 |
 | `map.json` | none: both stand on your own land | |
 
 **State:** the mall in save schema 45 (Sprint 56): its floors; each tenant's trade, name, units, lease, minimum, sales of the last two seasons; the names asking. The IT firm in schema 46 (Sprint 57): desks on projects now and from the next close, outsiders, the switch, whether this season was rolled and how it fell. Each hashed once used.

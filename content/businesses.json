@@ -271,6 +271,30 @@
       "plant": { "wholesaleShare": 0.95, "commission": 0.03, "haulsOutput": true, "needsSolar": true, "headAnswers": true, "cleaning": { "share": 0.1, "upkeep": 0.0375, "leaves": 0.2 }, "lines": [
         { "inputs": ["cotton"], "output": "cloth", "yield": 2, "by": "cottonseed", "byYield": 0.6, "powerPerKg": 4, "valleyKg": 14000, "ownKg": 500 }
       ] }
+    },
+    {
+      "id": "mall", "nameKey": "business.mall", "era": "city", "use": "commercial", "acres": 2, "needs": ["road", "grid", "water"], "headless": true,
+      "building": { "value": 900000, "lifeSeasons": 80 },
+      "equipment": { "value": 100000, "lifeSeasons": 40 },
+      "buildHours": 96, "worker": "guard", "workerSkill": "crafting", "wage": 0, "repairsShare": 0.02,
+      "openHour": 10, "closeHour": 21, "eveningLight": 100,
+      "crew": { "postWage": 0, "sizes": [
+        { "posts": 0, "units": 12, "building": 900000,  "equipment": 100000 },
+        { "posts": 0, "units": 20, "hours": 72, "building": 1440000, "equipment": 160000 }
+      ] },
+      "mall": { "groundUnits": 12, "guardsPerUnit": 1000, "jobsPerUnit": 3, "leaseSeasons": 4, "moveInHours": 24, "names": 3, "openingNames": 8,
+        "clothingShare": 0.4, "leisureShare": 0.2, "perHotelNight": 100, "festivalCrowd": 1.3, "repeats": [1, 0.7, 0.4, 0.2], "fullWeight": 12,
+        "rentShare": 0.12, "minimumShare": 0.9, "troubleShare": 0.16, "troubleSeasons": 2, "rivalShare": 0.15,
+        "trades": [
+          { "id": "supermarket", "units": 4, "groundOnly": true, "fixedRent": 16000, "crowd": 0.33, "rivals": ["grocery", "veg"], "names": ["Gharelu Supermarket", "Nadi Fresh Supermarket", "Annadata Supermarket"] },
+          { "id": "food_court", "units": 2, "fixedRent": 12000, "crowd": 0.15, "rivals": ["meals", "chai"], "names": ["Thali Lane Food Court", "Chatpata Food Court", "Saat Swaad Food Court"] },
+          { "id": "clothes", "units": 1, "weight": 1.4, "smallestRent": 7500, "names": ["Kapoor Clothes", "Resham Sarees", "Bandhani House", "Nayi Dhun Fashions", "Little Mela Kidswear", "Sharma Suitings"] },
+          { "id": "phones", "units": 1, "weight": 1.2, "smallestRent": 6500, "names": ["Halo Mobiles", "Verma Phones", "Ghanti Mobile Point", "Signal Corner", "Mehta Mobiles"] },
+          { "id": "household", "units": 1, "weight": 1.2, "smallestRent": 6500, "names": ["Rasoi Ghar", "Bartan Bazaar", "Ghar Sansar", "Chulha and Choukhat", "Patel Homeware"] },
+          { "id": "shoes", "units": 1, "weight": 1.1, "smallestRent": 6000, "names": ["Radha Shoes", "Kadam Footwear", "Mojri Lane", "Pehla Kadam", "Iqbal Shoe House"] },
+          { "id": "toys", "units": 1, "weight": 0.9, "smallestRent": 5000, "names": ["Lattoo Toys and Books", "Kitab Khilona", "Patang Toys", "Kahani Books", "Gudiya Toy House"] },
+          { "id": "salon", "units": 1, "weight": 0.9, "smallestRent": 5000, "names": ["Sundari Salon", "Nikhar Salon", "Aaina Hair and Beauty", "Shringar Parlour", "Naya Roop Salon"] }
+        ] }
     }
   ]
 }
