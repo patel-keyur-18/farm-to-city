@@ -104,7 +104,7 @@ cost    = missing × max(0, 1.20 × the closing day's market price − the contr
 
 - The city buys what is missing elsewhere in a hurry, at 20% over the market, and you pay the difference. The contract goes on.
 - It is paid at the close from the export house's cash, then its overdraft. What it can't pay is owed and paid first at the next close, as the trader's contracts are (spec 027 §3.7).
-- Two days before a close, a contract that can't be filled at the pace of the last days rings the bell once, with what it would cost.
+- Two days before a close, a contract that can't be filled at the pace of the last days rings the bell once, with what it would cost. One evening with nothing (a festival, a day without power) is no pace: the makers catch up, up to what they make in a day. A second one is told that evening.
 
 Example: 28,000 m of cloth promised at 75.60, 18,000 delivered. The market is 70, so the city pays 84. You pay 8.40 for each of 10,000 m: 84,000. On the rest the house had earned about 60,000 after freight, so that season it loses about 24,000, and the mill has still been paid the market price for what it made.
 
@@ -204,7 +204,7 @@ City names are made up. Built as Preview 89 (`docs/art/s57-168-preview89-season-
 | AC-8 | 72 hours away gives the same books as staying; nothing is signed | `SeasonContractTests.Away` |
 | AC-9 | Save, load and clone; older saves load without it | `MigrationTests.City46Trade`, `SeasonContractTests.SaveAndGoOn` |
 | AC-10 | Every page at 80, 100 and 125%, every number with a *Why?*; the books add up | `ExportViewTests`, `BooksAddUpTests`, `SheetLayoutCheck` |
-| AC-11 | On 200 seeds: §9's bands; no money loop (sign and end, enlarge then shrink, a boom season before an offer); the 20% rule | `GateTests.ExportTargets`, `SeasonContractTests.NoMoneyLoop` |
+| AC-11 | On 200 seeds: §9's bands; no money loop (sign and end, a boom season before an offer; a mill can't be made smaller); the 20% rule | `GateTests.ExportTargets`, `SeasonContractTests.NoMoneyLoop` |
 
 ## 9. Balancing hooks
 

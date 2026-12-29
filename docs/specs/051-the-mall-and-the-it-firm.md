@@ -89,7 +89,7 @@ Example, 1,500 people: twelve small shops pay about 9,000 each, 1,08,000. A supe
 | Hours | 9:00 to 18:00: no evening light. A festival's day costs it nothing, its clients are elsewhere | |
 | Sizes | 10, 20 or 40 desks, enlarged where it stands, 72 hours; it works on meanwhile | 8,00,000, 14,00,000, 26,00,000 |
 | Run by | You (your one business), a hired head, or a manager. Their output scales the firm's income as a crew's head does (spec 038 §3.1) | 48,000 |
-| Your town's graduates | Any subject. No other crew of yours takes one while the firm has a desk for them. At 6:00 a graduate aged 18 to 59 with no post of yours or the town's takes an empty desk, nearest home first; it counts as a town job | 45,000 a season |
+| Your town's graduates | Any subject. No other crew of yours takes one while the firm has a desk for them. At 6:00 a graduate aged 18 to 59 with no post of yours or the town's takes an empty desk, nearest home first; it counts as a town job. Each person is paid for their own days: who takes the desk of one who left is paid for the days left | 45,000 a season |
 | *Bring people from other cities* | A switch, on when the firm opens. They fill the desks left empty and are not residents. A graduate of the town who wants work takes the desk of one of them at the next close | 56,000 |
 | Switch off | An empty desk earns nothing and costs nothing | |
 | Pay | In advance at the close, as a crew's | |

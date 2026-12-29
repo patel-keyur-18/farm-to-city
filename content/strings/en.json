@@ -15326,5 +15326,12 @@
   "why.traffic.8": "Twice as much tar to lay, every {seasons} seasons. Unpaid, it wears like any road.",
   "traffic.quarter": "a quarter",
   "traffic.half": "half",
-  "haul.jammed": "{road} (jammed)"
+  "haul.jammed": "{road} (jammed)",
+  "why.it.interest": "Interest",
+  "why.it.interestNote": "On its bank loan and its overdraft",
+  "export.owes": "Still owed to a city",
+  "export.owesNote": "The house ran out of money. This is paid first when the season ends.",
+  "why.export.title.3": "What the house still owes",
+  "why.export.3": "When goods were missing, the city bought them elsewhere and the house pays the difference. Its cash and its overdraft were not enough, so the rest waits. It is paid first when the season ends. Put cash in and it goes then.",
+  "export.end.notePart": "The house can pay {now} now. The rest is owed, and is paid first when the season ends."
 }

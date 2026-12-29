@@ -60,9 +60,10 @@ namespace Sim.Core.Business
             b.It.Outsiders = 0;
             var changed = new List<Citizen>();
             CrewRules.Drop(sim, b, changed);
-            long wage = Seat(sim, b, true, changed);
-            if (CrewRules.Pay(sim, b, wage)) { Settled(sim, b, changed); return; }
+            long wage = Asks(sim, b, true);
+            if (CrewRules.Pay(sim, b, wage)) { Seat(sim, b, true, changed); Settled(sim, b, changed); return; }
             CrewRules.Release(sim, b);
+            foreach (Citizen c in changed) CrewRules.Budget(sim, c); // an elder who retired
             sim.Emit(new WagesMissed(sim.State.Clock.SimTime, b.Id, wage));
         }
 
@@ -73,13 +74,9 @@ namespace Sim.Core.Business
             var changed = new List<Citizen>();
             if (unpaid) { CrewRules.Release(sim, b); outsiders = true; }
             else CrewRules.Drop(sim, b, changed);
-            var seated = new List<long>(b.Crewed.Members);
-            int others = b.It.Outsiders;
-            long wage = PeopleRules.RestOfSeason(sim, Seat(sim, b, outsiders, changed));
-            if (wage == 0 && !unpaid || CrewRules.Pay(sim, b, wage)) { Settled(sim, b, changed); return; }
+            long wage = PeopleRules.RestOfSeason(sim, Asks(sim, b, outsiders));
+            if (wage == 0 && !unpaid || CrewRules.Pay(sim, b, wage)) { Seat(sim, b, outsiders, changed); Settled(sim, b, changed); return; }
             // Not enough for the newcomers: those who sat here stay, nobody new comes.
-            foreach (long id in b.Crewed.Members.ToArray()) if (!seated.Contains(id)) CrewRules.Unseat(sim, b, id);
-            b.It.Outsiders = others;
             foreach (Citizen c in changed) CrewRules.Budget(sim, c); // an elder who retired
         }
 
@@ -89,18 +86,25 @@ namespace Sim.Core.Business
             if (changed.Count > 0) sim.Emit(new CrewChanged(sim.State.Clock.SimTime, b.Id, CrewRules.Posts(sim, b), b.Crewed.Members.Count));
         }
 
-        // Seats graduates, then outsiders if they are brought; returns a season's wage of those newly seated (at a close, of everyone).
-        private static long Seat(Simulation sim, Business b, bool outsiders, List<Citizen> changed)
+        // A season's wage of those Seat would newly seat (at a close, of everyone): asked before anybody sits down.
+        private static long Asks(Simulation sim, Business b, bool outsiders)
         {
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
-            int desks = Desks(sim, b), own = b.Crewed.PaidPeriod >= sim.Period ? b.Crewed.Members.Count : 0, others = b.It.Outsiders;
+            int desks = Desks(sim, b), sit = b.Crewed.Members.Count, own = CrewRules.Paid(sim, b) ? sit : 0, others = b.It.Outsiders;
+            sit += System.Math.Min(Looking(sim, b.TileId).Count, System.Math.Max(0, desks - sit - others));
+            return (sit - own) * OwnWage(sim, t) + (outsiders && b.It.Bring ? System.Math.Max(0, desks - sit - others) : 0) * OutsiderWage(sim, t);
+        }
+
+        // Graduates take the empty desks, then outsiders if they are brought.
+        private static void Seat(Simulation sim, Business b, bool outsiders, List<Citizen> changed)
+        {
+            int desks = Desks(sim, b);
             foreach (Citizen c in Looking(sim, b.TileId))
             {
                 if (People(b) >= desks) break;
                 CrewRules.Seat(sim, b, c, changed);
             }
             if (outsiders && b.It.Bring) b.It.Outsiders = System.Math.Max(b.It.Outsiders, desks - b.Crewed.Members.Count);
-            return (b.Crewed.Members.Count - own) * OwnWage(sim, t) + (b.It.Outsiders - others) * OutsiderWage(sim, t);
         }
 
         // ---- the season's work ----
@@ -142,14 +146,15 @@ namespace Sim.Core.Business
         /// <summary>The chance that a client walks away this season.</summary>
         public static Fixed Chance(Simulation sim, ItFirmDef d) { return EventRules.RecessionOn(sim) ? d.RecessionChance : d.LeaveChance; }
 
-        /// <summary>The season's one roll, in the first hour of it that you are there.</summary>
+        /// <summary>The season's one roll, in the first hour of it that you are there and somebody sits at a project desk: an unpaid firm's roll waits for its people.</summary>
         private static void Roll(Simulation sim, Business b)
         {
             ItFirmState s = b.It;
             long season = (sim.State.Clock.SimTime - 1) / sim.Clock.SecondsPerSeason; // the hour that has just ended: at midnight the old season is not settled yet
             if (sim.State.Clock.IsAway || s.RolledSeason >= season) return;
-            s.RolledSeason = season;
             int desks = OnProjects(b, s.Projects);
+            if (desks == 0 && s.Projects > 0) return;
+            s.RolledSeason = season;
             if (desks == 0 || !Rng.Chance(Rng.Next(sim.State.Seed, RngStream.ItFirm, (ulong)season, 1), Chance(sim, Def(sim, b)))) return;
             s.Left = true;
             sim.Emit(new ClientLeft(sim.State.Clock.SimTime, b.Id, desks));
@@ -231,11 +236,11 @@ namespace Sim.Core.Business
             /// <summary>What the clients pay for steady desks and for project desks.</summary>
             public long Steady, Projects;
 
-            /// <summary>Your graduates' pay, the outsiders', the head's, the power, the plot, repairs and wear.</summary>
-            public long Own, Others, Head, Power, Plot, Repairs, Wear;
+            /// <summary>Your graduates' pay, the outsiders', the head's, the power, the plot, repairs, wear, and interest on its loan and overdraft.</summary>
+            public long Own, Others, Head, Power, Plot, Repairs, Wear, Interest;
 
             public long Pays { get { return Steady + Projects; } }
-            public long Costs { get { return Own + Others + Head + Power + Plot + Repairs + Wear; } }
+            public long Costs { get { return Own + Others + Head + Power + Plot + Repairs + Wear + Interest; } }
             public long Left { get { return Pays - Costs; } }
         }
 
@@ -258,7 +263,10 @@ namespace Sim.Core.Business
         {
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
             int desks = Desks(sim, b), own = System.Math.Min(desks, b.Crewed.Members.Count + Looking(sim, b.TileId).Count);
-            return Season(sim, t, b.Crewed.Size, own, b.It.Bring ? desks - own : 0, projects, HeadWage(sim, b), Output(sim, b), lost);
+            Ahead a = Season(sim, t, b.Crewed.Size, own, b.It.Bring ? desks - own : 0, projects, HeadWage(sim, b), Output(sim, b), lost);
+            Loan loan = BusinessBooks.LoanOf(sim, b);
+            if (loan != null && loan.IsOpen) a.Interest = Money.MulRate(loan.Principal, loan.Rate);
+            return a;
         }
 
         /// <summary>What whoever runs it costs a season: the hired head's wage, a manager's, or nothing when you do.</summary>
@@ -270,7 +278,7 @@ namespace Sim.Core.Business
 
         /// <summary>
         /// This season as its books will show it, before tax: the work done and still to come, the pay already out (all of it in <see cref="Ahead.Own"/>), power and the plot
-        /// for its hours, repairs and wear. With <paramref name="stayed"/>, as if no client had walked away.
+        /// for its hours, repairs, wear and interest. With <paramref name="stayed"/>, as if no client had walked away.
         /// </summary>
         public static Ahead ThisSeason(Simulation sim, Business b, bool stayed = false)
         {
@@ -286,7 +294,17 @@ namespace Sim.Core.Business
                 Own = b.Ledger.Balance(Account.HiredLabour), Power = Money.MulRate(MarketRules.Indexed(sim, t.It.PowerPerDesk), power * SolarRules.Rate(sim) * BusinessRules.CostFactor(sim, b)),
                 Plot = Money.MulRate(MarketRules.Indexed(sim, t.It.PlotRent), plot), Repairs = Money.MulRate(BusinessRules.Cost(sim, t, -1, b.Crewed.Size), t.RepairsShare),
                 Wear = b.Ledger.Balance(Account.Buildings) / t.BuildingLifeSeasons + b.Ledger.Balance(Account.Equipment) / t.EquipmentLifeSeasons,
+                Interest = InterestThisSeason(sim, b),
             };
+        }
+
+        // In its books already, what its loan still runs up until the close, and the overdraft's at the close.
+        private static long InterestThisSeason(Simulation sim, Business b)
+        {
+            long sum = b.Ledger.Balance(Account.Interest) + b.Ledger.Balance(Account.PenaltyInterest) + Money.MulRate(BusinessBooks.Overdrawn(b), BusinessRules.Defs(sim).OverdraftRate), interest = 0, penalty = 0;
+            Loan loan = BusinessBooks.LoanOf(sim, b);
+            if (loan != null && loan.IsOpen) CreditRules.AccruedSince(sim, loan, (sim.State.Clock.SimTime / sim.Clock.SecondsPerSeason + 1) * sim.Clock.SecondsPerSeason, out interest, out penalty);
+            return sum + interest + penalty;
         }
 
         // The opening hours still to come this season, the one running with them.

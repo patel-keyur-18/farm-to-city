@@ -188,6 +188,52 @@ namespace Sim.Core.Tests
             Assert.That(b.It.Projects, Is.EqualTo(10), "the desks changed at the close itself");
         }
 
+        // AC-9: a firm nobody could be paid for makes no roll until its people are back: a season's projects always carry their risk.
+        [Test]
+        public void RollWaitsForItsPeople()
+        {
+            Simulation sim = ItKit.City(4);
+            Business.Business b = ItKit.Open(sim);
+            Ok(sim, new SetDesks(Uses.T(sim), b.Id, 10));
+            for (int i = 0; i < 3; i++)
+            {
+                sim.AdvanceTo(TreasuryTests.NextClose(sim) - 3600);
+                b.It.SteadyHours = b.It.ProjectHours = Fixed.Zero; // as after a client left, with the cash taken out the last evening
+                if (b.Ledger.Cash >= Coin) Ok(sim, new TakeCash(Uses.T(sim), b.Id, b.Ledger.Cash / Coin * Coin));
+                ItKit.Close(sim);
+                sim.AdvanceTo(Uses.T(sim) + 2 * 3600);
+                Assert.That((ItFirmRules.People(b), b.It.RolledSeason < sim.Period), Is.EqualTo((0, true)), "nobody sits there: no roll");
+                CashTo(sim, 20_000_000 * Coin);
+                if (b.Worker == WorkerKind.None) BusinessTests.Staff(sim, b);
+                Ok(sim, new PutCash(Uses.T(sim), b.Id, 2_000_000 * Coin));
+                sim.AdvanceTo(Uses.T(sim) + 7 * 3600);
+                Assert.That((ItFirmRules.People(b), b.It.RolledSeason), Is.EqualTo((10, sim.Period)), "back at 6:00, and rolled");
+            }
+        }
+
+        // AC-9: a player who sleeps through every close still has one roll a season, on the way back.
+        [Test]
+        public void SleepsThroughEveryClose()
+        {
+            Simulation sim = ItKit.City(3);
+            Business.Business b = ItKit.Open(sim);
+            Ok(sim, new SetDesks(Uses.T(sim), b.Id, 10));
+            CashTo(sim, 20_000_000 * Coin);
+            Ok(sim, new PutCash(Uses.T(sim), b.Id, 15_000_000 * Coin));
+            int left = 0;
+            for (int i = 0; i < 25; i++)
+            {
+                sim.State.Township.Events.Waiting.Clear();
+                sim.AdvanceTo(TreasuryTests.NextClose(sim) - 2 * 3600);
+                sim.DrainEvents();
+                sim.AdvanceAway(10 * 3600, 10 * 3600, false);
+                Assert.That(b.It.RolledSeason, Is.EqualTo(sim.Period), "close " + i);
+                Assert.That(sim.DrainEvents().OfType<ClientLeft>().Count(), Is.EqualTo(b.It.Left ? 1 : 0), "told once, on the way back");
+                if (b.It.Left) left++;
+            }
+            Assert.That(left, Is.InRange(1, 11), "about one season in five");
+        }
+
         // AC-10: with the grid or the solar park stopped the desks earn nothing for those hours; told once.
         [Test]
         public void NoPower()
@@ -230,6 +276,29 @@ namespace Sim.Core.Tests
             Assert.That(b.It.Left, Is.False, "a new season, new clients");
         }
 
+        // With a loan its interest is in the three figures, as in the books.
+        [Test]
+        public void LooksAhead_WithALoan()
+        {
+            Simulation sim = ItKit.City(4);
+            CashTo(sim, 20_000_000 * Coin);
+            var d = BusinessRules.Defs(sim);
+            long loan = BusinessBooks.MaxLoan(sim, ItKit.Def(sim));
+            Ok(sim, new FoundBusiness(Uses.T(sim), "it_firm", -1, 3_000_000 * Coin, false, new Financing(d.LenderId, loan, d.TermSeasons)));
+            Business.Business b = sim.State.Businesses.Businesses.Last();
+            BusinessTests.Staff(sim, b);
+            sim.AdvanceTo(b.ReadyAt + 60);
+            ItKit.Close(sim);
+            sim.AdvanceTo(Uses.T(sim) + 38 * 3600);
+            b.It.RolledSeason = sim.Period;
+            ItFirmRules.Ahead now = ItFirmRules.ThisSeason(sim, b);
+            Assert.That(now.Interest, Is.GreaterThan(0L));
+            ItKit.Close(sim);
+            BusinessReport r = ItKit.Last(b);
+            Assert.That((double)now.Interest, Is.EqualTo((double)r.Balance(Account.Interest)).Within(100.0));
+            Assert.That((double)(-r.Balance(Account.Sales) - BusinessBooks.NetProfit(r) - r.Balance(Account.BusinessTax)), Is.EqualTo((double)now.Costs).Within(now.Costs * 0.02));
+        }
+
         // The town gets the plot's rent, and a firm closed partway is paid for the work done.
         [Test]
         public void ClosedPartway()
@@ -262,8 +331,14 @@ namespace Sim.Core.Tests
             sim.AdvanceTo(TreasuryTests.NextClose(sim) + 60);
             Assert.That((ItFirmRules.People(b), CrewRules.Paid(sim, b)), Is.EqualTo((0, false)));
             Assert.That(sim.DrainEvents().OfType<WagesMissed>().Any(e => e.BusinessId == b.Id), Is.True);
+            Citizen one = sim.State.Citizens.Citizens.First(c => c.Living && ItFirmRules.IsGraduate(sim, c) && c.Story.Any(x => x.Kind == StoryKind.Hired));
+            int hired = one.Story.Count(x => x.Kind == StoryKind.Hired);
+            Ok(sim, new SetOutsiders(Uses.T(sim), b.Id, true));
+            b.Ledger.Post(Uses.T(sim), sim.Period, "test", "test", new Posting(Account.Repairs, BusinessBooks.OverdraftLimit(sim, b)), new Posting(Account.Overdraft, -BusinessBooks.OverdraftLimit(sim, b))); // its overdraft is used up
+            sim.AdvanceTo(Uses.T(sim) + 2 * 86400);
+            Assert.That((ItFirmRules.People(b), one.Story.Count(x => x.Kind == StoryKind.Hired)), Is.EqualTo((0, hired)), "nobody is hired on a morning that can't be paid");
             Ok(sim, new PutCash(Uses.T(sim), b.Id, 2_000_000 * Coin));
-            sim.AdvanceTo(Uses.T(sim) + 7 * 3600);
+            sim.AdvanceTo(Uses.T(sim) + 86400);
             Assert.That(ItFirmRules.People(b), Is.EqualTo(10));
         }
 
@@ -301,6 +376,7 @@ namespace Sim.Core.Tests
         {
             Simulation sim = ItKit.City(4);
             Business.Business b = ItKit.Open(sim);
+            Assert.That(sim.Execute(new SetBusinessInsurance(Uses.T(sim), b.Id, true)).Reason, Is.EqualTo(RejectReason.InvalidArgument), "so there is nothing to insure");
             for (int i = 0; i < 30; i++)
             {
                 sim.AdvanceTo(Uses.T(sim) + 86400);

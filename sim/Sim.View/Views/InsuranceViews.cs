@@ -78,7 +78,7 @@ namespace Sim.View.Views
         public static void AddBusiness(ViewContext ctx, SheetVm vm, Business b)
         {
             Simulation sim = ctx.Sim;
-            if (!InsuranceRules.Available(sim) || b.Status != BusinessStatus.Open) return;
+            if (!InsuranceRules.Available(sim) || b.Status != BusinessStatus.Open || !EventRules.Befalls(BusinessRules.TypeOf(sim, b))) return;
             var s = ctx.Strings;
             InsuranceDef d = InsuranceRules.Def(sim);
             Policy p = InsuranceRules.State(sim).BusinessPolicy(b.Id);

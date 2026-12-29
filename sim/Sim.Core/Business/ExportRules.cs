@@ -91,12 +91,16 @@ namespace Sim.Core.Business
         // The part of the market price the wholesaler pays the kind of business that makes this good.
         private static Fixed WholesaleShare(Simulation sim, int good)
         {
-            foreach (BusinessTypeDef t in BusinessRules.Defs(sim).Types)
-            {
-                if (t.IsPlant) { foreach (PlantLine l in t.Plant.Lines) if (l.Output == good) return t.Plant.WholesaleShare; }
-                else if (t.IsMillTrade) foreach (MillLine l in t.MillTrade.Lines) foreach (BusinessOutput o in l.Outputs) if (o.Good == good) return t.MillTrade.WholesaleShare;
-            }
+            foreach (BusinessTypeDef t in BusinessRules.Defs(sim).Types) if (MakesGood(t, good)) return t.IsPlant ? t.Plant.WholesaleShare : t.MillTrade.WholesaleShare;
             return Fixed.One;
+        }
+
+        /// <summary>This kind of business makes the good.</summary>
+        public static bool MakesGood(BusinessTypeDef t, int good)
+        {
+            if (t.IsPlant) { foreach (PlantLine l in t.Plant.Lines) if (l.Output == good) return true; }
+            else if (t.IsMillTrade) foreach (MillLine l in t.MillTrade.Lines) foreach (BusinessOutput o in l.Outputs) if (o.Good == good) return true;
+            return false;
         }
 
         /// <summary>Every good a city wants, in the cities' order.</summary>
@@ -245,8 +249,11 @@ namespace Sim.Core.Business
                 foreach (TradeRecord x in its)
                     if (!Full(x.Delivered, x.Amount)) down = System.Math.Max(down, (int)System.Math.Max(1L, Fixed.FromInt(d.TrustDown).MulRatio(x.Amount - x.Delivered, x.Amount).FloorToLong()));
                 s.SetTrust(city.Id, down > 0 ? before - down : before + d.TrustUp);
-                book.Seasons++;
-                if (down == 0) book.Full++;
+                if (!s.Records.Exists(x => x.Ended && x.Period == closing && d.For(GoodOf(sim, x.Good)) == city)) // one ended early counted this season already
+                {
+                    book.Seasons++;
+                    if (down == 0) book.Full++;
+                }
                 foreach (TradeRecord x in its) { x.TrustBefore = before; x.TrustAfter = book.Trust; }
             }
             s.Records.RemoveAll(x => x.Period <= closing - KeepSeasons);
@@ -360,7 +367,10 @@ namespace Sim.Core.Business
             s.SetTrust(city, before - Def(sim).EndTrust);
             s.Contracts.Remove(c);
             if (c.From <= sim.Period)
+            {
+                if (!s.Records.Exists(x => x.Ended && x.Period == sim.Period && Def(sim).For(GoodOf(sim, x.Good)).Id == city)) s.Book(city).Seasons++; // a season you had a contract, not sent in full
                 s.Records.Add(new TradeRecord { Good = c.Good, Period = sim.Period, Amount = c.Amount, Delivered = c.Delivered, Price = c.Prices[season], Elsewhere = c.Delivered < c.Amount ? Elsewhere(sim, good, season) : Fixed.Zero, Cost = cost, TrustBefore = before, TrustAfter = s.TrustOf(city), Ended = true });
+            }
             sim.Emit(new ContractEnded(sim.State.Clock.SimTime, c.Good, true, cost));
         }
 
@@ -387,26 +397,49 @@ namespace Sim.Core.Business
 
         private const int WarnHour = 19, SettleHour = 18;
 
-        /// <summary>What a contract would be short of at the season's end if every evening left sent what the last one did; 0 before its first evening, and within the 1% that counts as full.</summary>
+        /// <summary>
+        /// What a contract would be short of at the season's end at the pace of the last days (§3.5): every evening left sends what the last one did. One evening with nothing (a festival,
+        /// a day without power) is made up by a maker at work, up to what it makes in a day; two are a pace. 0 before its first evening, and within the 1% that counts as full.
+        /// </summary>
         public static long Behind(Simulation sim, SeasonContract c)
         {
             int left = EveningsLeft(sim, SettleHour);
             if (c.From > sim.Period || left >= sim.Clock.DaysPerSeason) return 0;
-            long t = sim.State.Clock.SimTime, last = t / Day - (t % Day / Hour > SettleHour ? 0 : 1), pace = c.SentDay == last ? c.Sent : 0;
+            long t = sim.State.Clock.SimTime, last = t / Day - (t % Day / Hour > SettleHour ? 0 : 1);
+            return Short(c, left, c.SentDay == last ? c.Sent : MissedOnce(sim, c, last) ? DayOf(sim, c, left) : 0);
+        }
+
+        private static long Short(SeasonContract c, int left, long pace)
+        {
             long missing = c.Amount - c.Delivered - left * pace;
             return missing <= 0 || Full(c.Amount - missing, c.Amount) ? 0 : missing;
+        }
+
+        // Nothing left on this day, and something did the evening before, or it was the season's first.
+        private static bool MissedOnce(Simulation sim, SeasonContract c, long day) { return c.SentDay == day - 1 || (c.SentDay < 0 && day % sim.Clock.DaysPerSeason == 0); }
+
+        // What the makers of its good make in a day, last season's or this one's if they have grown; nothing when none of them is at work.
+        private static long DayOf(Simulation sim, SeasonContract c, int left)
+        {
+            int good = GoodOf(sim, c.Good);
+            if (!BusinessRules.Staffed(sim, Of(sim)) || !sim.State.Businesses.Businesses.Exists(b => b.Status == BusinessStatus.Open && MakesGood(BusinessRules.TypeOf(sim, b), good) && BusinessRules.Staffed(sim, b))) return 0;
+            GoodMade m = MadeOf(sim, good);
+            return m == null ? 0 : System.Math.Max(m.Last / sim.Clock.DaysPerSeason, m.Now / System.Math.Max(1, sim.Clock.DaysPerSeason - left));
         }
 
         /// <summary>The bell's days: a contract that falls behind is told once this few evenings are left.</summary>
         public static bool WarnTime(Simulation sim) { return EveningsLeft(sim, SettleHour) <= Def(sim).WarnDays; }
 
-        // Two days before the close, once the evening's goods have left: each contract that will fall short, with what that would cost.
+        // Two days before the close, once the evening's goods have left: each contract that will fall short, with what that would cost. One let off for a single evening is told on the next.
         private static void Warn(Simulation sim)
         {
             TradeState s = State(sim);
-            if (s == null || EveningsLeft(sim, SettleHour) != Def(sim).WarnDays) return;
+            int left = EveningsLeft(sim, SettleHour), days = Def(sim).WarnDays;
+            if (s == null || left < 1 || left > days) return;
+            long day = sim.State.Clock.SimTime / Day;
             foreach (SeasonContract c in s.Contracts)
             {
+                if (left < days && !(c.SentDay < day && MissedOnce(sim, c, day - 1) && Short(c, left + 1, DayOf(sim, c, left + 1)) == 0)) continue;
                 long missing = Behind(sim, c);
                 if (missing > 0) sim.Emit(new ContractBehind(sim.State.Clock.SimTime, c.Good, missing, Missed(sim, c, missing, (int)(sim.Period % ClockDef.SeasonsPerYear))));
             }

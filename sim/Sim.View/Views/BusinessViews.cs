@@ -493,7 +493,6 @@ namespace Sim.View.Views
                 ExportSheets.AddToday(ctx, vm, b, t);
                 AddMoney(ctx, vm, b, t);
                 ExportSheets.AddFreight(ctx, vm);
-                InsuranceSheet.AddBusiness(ctx, vm, b);
                 return;
             }
             if (t.IsIt) // its clients pay at the season's end (Preview 87)
@@ -501,7 +500,6 @@ namespace Sim.View.Views
                 ItSheets.AddToday(ctx, vm, b, t);
                 AddMoney(ctx, vm, b, t);
                 ItSheets.AddBigger(ctx, vm, b, t);
-                InsuranceSheet.AddBusiness(ctx, vm, b);
                 return;
             }
             BusinessEarnings.Add(ctx, vm, b, t); // Preview 64: what it earned, before what it made

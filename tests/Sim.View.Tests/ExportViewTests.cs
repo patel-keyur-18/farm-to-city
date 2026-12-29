@@ -110,6 +110,24 @@ namespace Sim.View.Tests
             Words(ctx, vm);
         }
 
+        // What the house still owes a city stands on its page until it is paid; ending a contract it can't pay for says so.
+        [Test]
+        public void StillOwed()
+        {
+            Simulation sim = Situations.ExportHouse();
+            Business b = ExportRules.Of(sim);
+            ViewContext ctx = ViewKit2.Context(sim);
+            Assert.That(BusinessSheet.Build(ctx, b.Id).Lines.Any(l => l.Label == "Still owed to a city" || (l.WhyKey ?? "").StartsWith("insurance")), Is.False, "and no policy that could never pay");
+            ExportRules.State(sim).Owed = 40_000_00;
+            SheetVm vm = BusinessSheet.Build(ctx, b.Id);
+            Assert.That((Line(vm, "Still owed to a city").Value, Line(vm, "Still owed to a city").NoteTone), Is.EqualTo(("40,000 coins", Tone.Warn)));
+            Words(ctx, vm);
+            SeasonContract c = ExportRules.State(sim).Contracts.Single();
+            c.Delivered = 0;
+            c.Amount *= 100;
+            Assert.That(ConfirmCards.For(ctx, new EndContract(Situations.T(sim), c.Good)).Warning, Does.StartWith("The house can pay ").And.EndsWith(" now. The rest is owed, and is paid first when the season ends."));
+        }
+
         // Before the first contract, and while it is being built.
         [Test]
         public void NoContractYet()

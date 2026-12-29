@@ -157,6 +157,16 @@ namespace Sim.View.Views
         public ActionKind Kind { get; }
         public bool Enabled { get; }
         public string DisabledReason { get; }
+
+        /// <summary>The sim's own reason for a greyed button, when it was asked (<see cref="Checked"/>).</summary>
+        internal RejectReason Why { get; private set; }
+
+        /// <summary>The town's button when only its money is missing: the reason names the town's coins, not yours. Any other reason (a rival in the chair) stands.</summary>
+        internal ActionVm OfTown(ViewContext ctx, long cash, long cost)
+        {
+            if (Why != RejectReason.InsufficientFunds) return this;
+            return new ActionVm(Id, Label, Detail, Kind, false, ctx.Strings.Get("civic.poorReason", "cash", ctx.Fmt.Coins(cash), "cost", ctx.Fmt.Coins(cost)), null) { Why = Why };
+        }
         public SheetRequest? Opens { get; }
 
         /// <summary>Asked before the command is sent, or null.</summary>
@@ -206,7 +216,7 @@ namespace Sim.View.Views
         internal static ActionVm Checked(ViewContext ctx, string id, string label, string detail, ActionKind kind, Func<long, Command> make, params string[] reasonArgs)
         {
             CommandResult r = ctx.Sim.Preview(make(ctx.Now));
-            return new ActionVm(id, label, detail, kind, r.Accepted, r.Accepted ? null : ctx.Reject(r.Reason, reasonArgs), make);
+            return new ActionVm(id, label, detail, kind, r.Accepted, r.Accepted ? null : ctx.Reject(r.Reason, reasonArgs), make) { Why = r.Reason };
         }
 
         internal static ActionVm Open(string id, string label, SheetRequest opens, string detail = null)

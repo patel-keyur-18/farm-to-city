@@ -253,7 +253,7 @@ namespace Sim.View.Views
 
         private static long In(ItFirmRules.Ahead a) { return W(a.Steady) + W(a.Projects); }
 
-        private static long Out(ItFirmRules.Ahead a) { return W(a.Own) + W(a.Others) + W(a.Head) + W(a.Power) + W(a.Plot) + W(a.Repairs) + W(a.Wear); }
+        private static long Out(ItFirmRules.Ahead a) { return W(a.Own) + W(a.Others) + W(a.Head) + W(a.Power) + W(a.Plot) + W(a.Repairs) + W(a.Wear) + W(a.Interest); }
 
         private static string SignedInt(ViewContext ctx, long coins) { return (coins > 0 ? "+" : "") + Int(ctx, coins); }
 
@@ -323,7 +323,7 @@ namespace Sim.View.Views
             vm.Lines.Add(left);
             LineVm cash = Row(ctx, "it.cash", Coins(ctx, b.Ledger.Cash), Why, id, Cash, "coin");
             long after = AfterNextPay(sim, b, a);
-            cash.Note = after >= 0 ? s.Get("it.cashEnough", "left", Coins(ctx, after)) : s.Get(-after <= BusinessBooks.OverdraftLimit(sim, b) - BusinessBooks.Overdrawn(b) ? "it.cashShort" : "it.cashGone", "short", Coins(ctx, -after));
+            cash.Note = after >= 0 ? s.Get("it.cashEnough", "left", Coins(ctx, after)) : s.Get(-after <= BusinessBooks.OverdraftLimit(sim, b) ? "it.cashShort" : "it.cashGone", "short", Coins(ctx, -after));
             if (after < 0) cash.NoteTone = Tone.Warn;
             vm.Lines.Add(cash);
             vm.Actions.Add(new ActionVm(AlmanacSheet.CloseId, s.Get("action.close"), null, ActionKind.Secondary, true, null, null));
@@ -331,11 +331,12 @@ namespace Sim.View.Views
             return vm;
         }
 
-        // The firm's cash once this season's clients have paid, its costs are met and the next season's pay is out.
+        // The firm's cash once this season's clients have paid, its costs, its loan's payment and its overdraft are met and the next season's pay is out.
         private static long AfterNextPay(Simulation sim, Business b, ItFirmRules.Ahead a)
         {
             ItFirmRules.Ahead next = ItFirmRules.Next(sim, b, b.It.NextProjects, false);
-            return b.Ledger.Cash + a.Pays - a.Power - a.Plot - a.Repairs - next.Own - next.Others - next.Head;
+            Loan loan = BusinessBooks.LoanOf(sim, b);
+            return b.Ledger.Cash - BusinessBooks.Overdrawn(b) + a.Pays - a.Power - a.Plot - a.Repairs - next.Own - next.Others - next.Head - (loan == null ? 0 : Repay.NextPayment(sim, loan));
         }
 
         // ---- the bell and the away card ----
@@ -413,6 +414,7 @@ namespace Sim.View.Views
             Part(ctx, vm, "why.it.plot", -a.Plot, s.Get("why.it.plotNote"));
             Part(ctx, vm, "why.it.repairs", -a.Repairs, null);
             Part(ctx, vm, "why.it.wear", -a.Wear, null);
+            if (a.Interest > 0) Part(ctx, vm, "why.it.interest", -a.Interest, s.Get("why.it.interestNote"));
         }
 
         private static string[] Args(ViewContext ctx, BusinessTypeDef t)

@@ -120,19 +120,21 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("traffic.room"), s.Get("traffic.today", "now", AnAcre(ctx, TrafficRules.Today(sim, road).AnAcre)), Why, why + Room) { Icon = "road", Note = s.Get("traffic.roomNote", "busy", Int(ctx, t.Busy * a.Times), "jam", Int(ctx, t.Jammed * a.Times)) });
             vm.Lines.Add(new LineVm(s.Get("traffic.price"), ctx.Fmt.Coins(price), Why, why + Price) { Icon = "coin", Note = s.Get("traffic.priceNote", "acre", ctx.Fmt.Coins(Sim.Core.Market.MarketRules.Indexed(sim, a.PricePerAcre)), "acres", s.Plural("land.acres", RoadWayRules.OpenAcres(sim, road))) });
             vm.Lines.Add(new LineVm(s.Get("traffic.treasury"), ctx.Fmt.Coins(cash), "treasuryBalance", 0) { Icon = "place_council_hall" });
+            bool poor = false;
             foreach (bool full in new[] { false, true })
             {
                 bool f = full;
                 long charge = TrafficRules.Charge(sim, road, f);
                 ActionVm go = ActionVm.Checked(ctx, "widenRoad:" + (f ? 1 : 0), s.Get(f ? "roadway.payFull" : "traffic.ask"), ctx.Fmt.Coins(charge), f ? ActionKind.Secondary : ActionKind.Primary, at => new WidenRoad(at, road, f));
-                if (cash < charge) go = new ActionVm(go.Id, go.Label, go.Detail, go.Kind, false, s.Get("civic.poorReason", "cash", ctx.Fmt.Coins(cash), "cost", ctx.Fmt.Coins(charge)), null);
+                poor |= !f && go.Why == RejectReason.InsufficientFunds;
+                go = go.OfTown(ctx, cash, charge);
                 vm.Lines.Add(new LineVm(s.Get(f ? "roadway.fullTitle" : "roadway.askTitle"), null, Why, why + Ask) { Note = s.Get(f ? "traffic.fullNote" : "traffic.askNote", "pct", Pct(ctx, d.CouncilShare), "days", s.Plural("roadway.days", d.SanctionDays)), Action = go });
             }
             vm.Lines.Add(LineVm.Header(s.Get("traffic.after")));
             vm.Lines.Add(new LineVm(s.Get("traffic.builtIn"), s.Get("traffic.builtInValue", "time", ctx.Fmt.Duration(TrafficRules.Hours(sim, road) * 3600L)), Why, why + Time));
             vm.Lines.Add(new LineVm(s.Get("roadway.upkeep"), s.Get("traffic.twice", "cost", ctx.Fmt.Coins(RoadWayRules.Upkeep(sim, road) * a.UpkeepTimes)), Why, why + Upkeep));
             vm.Lines.Add(new LineVm(s.Get("roadway.renewalEvery", "seasons", Int(ctx, d.RenewalSeasons)), s.Get("traffic.twice", "cost", ctx.Fmt.Coins(RoadWayRules.RenewalCost(sim, road) * a.UpkeepTimes)), Why, why + Renewal));
-            if (cash < TrafficRules.Charge(sim, road, false)) vm.Actions.Add(ActionVm.Open("give", s.Get("clinic.give"), new SheetRequest(TreasurySheet.GiveKind, 0), s.Get("treasury.giveDetail")));
+            if (poor) vm.Actions.Add(ActionVm.Open("give", s.Get("clinic.give"), new SheetRequest(TreasurySheet.GiveKind, 0), s.Get("treasury.giveDetail")));
             return vm;
         }
 

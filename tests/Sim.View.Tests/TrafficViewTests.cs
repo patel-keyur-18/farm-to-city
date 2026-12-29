@@ -4,6 +4,7 @@ using Sim.Core;
 using Sim.Core.Commands;
 using Sim.Core.Definitions;
 using Sim.Core.Events;
+using Sim.Core.Finance;
 using Sim.Core.Town;
 using Sim.View.Views;
 
@@ -29,6 +30,27 @@ namespace Sim.View.Tests
         {
             TrafficDef d = TrafficRules.Def(sim);
             RoadWayRules.Of(sim, road).HauledLast = System.Math.Max(0, anAcre * (long)RoadWayRules.OpenAcres(sim, road) - TrafficRules.People(sim)[road] + 2) * d.LoadGrams * 4 / d.LoadPeople;
+        }
+
+        // With a rival in the chair the reason is the chair, however little the town has, and a gift wouldn't help.
+        [Test]
+        public void ARivalInTheChair()
+        {
+            Simulation sim = Situations.Traffic();
+            Fill(sim, Lane, 58);
+            ViewContext ctx = ViewKit2.Context(sim);
+            void Poor() { long c = sim.State.Treasury.Cash; sim.State.Treasury.Ledger.Post(Situations.T(sim), sim.Period, "test", "test", new Posting(Account.Depreciation, c), new Posting(Account.Cash, -c)); }
+            Poor();
+            SheetVm vm = TrafficViews.Avenue(ctx, Lane);
+            Assert.That(vm.Lines.Where(l => l.Action != null).Select(l => l.Action.DisabledReason), Is.All.StartsWith("The town has 0 coins"));
+            Assert.That(vm.Actions.Single().Id, Is.EqualTo("give"));
+            sim.State.Township.Politics.Rival = 1;
+            Assert.That(ElectionRules.InOpposition(sim), Is.True);
+            foreach (SheetVm page in new[] { TrafficViews.Avenue(ctx, Lane) })
+            {
+                Assert.That(page.Lines.Where(l => l.Action != null).Select(l => (l.Action.Enabled, l.Action.DisabledReason)).Distinct().Single(), Is.EqualTo((false, ctx.Reject(RejectReason.NotTheChair))));
+                Assert.That(page.Actions, Is.Empty);
+            }
         }
 
         [Test]

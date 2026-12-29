@@ -301,6 +301,61 @@ namespace Sim.Core.Tests
             Assert.That((ExportRules.State(sim).Owed, ExportKit.Sum(house, "ledger.exportMissed", Account.ContractSettlement)), Is.EqualTo((0L, told.Cost)));
         }
 
+        // AC-5: one evening with nothing (a festival on the season's second day) is made up, so no bell rings; a second one is a pace, and is told then.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void OneEveningMissed(bool again)
+        {
+            Simulation sim = City(out Business.Business mill, out Business.Business house);
+            SeasonContract c = ExportKit.Sign(sim, "cloth", 28_000);
+            ExportKit.To(sim, 0, 21);
+            Assert.That(c.Delivered, Is.EqualTo(7_000L));
+            sim.DrainEvents();
+            void Rest() { TownLifeRules.State(sim).FestivalOn = true; TownLifeRules.State(sim).FestivalDay = Uses.T(sim) / 86400 + 1; ExportKit.To(sim, 1, 21); }
+            Rest();
+            Assert.That((c.Delivered, ExportRules.Behind(sim, c), sim.DrainEvents().OfType<ContractBehind>().Count()), Is.EqualTo((7_000L, 0L, 0)), "the mill makes 28,000 in a day");
+            if (again)
+            {
+                Rest();
+                Assert.That((c.Delivered, sim.DrainEvents().OfType<ContractBehind>().Select(e => e.Missing).Single()), Is.EqualTo((7_000L, 21_000L)));
+                return;
+            }
+            ExportKit.To(sim, 1, 21);
+            Assert.That((c.Delivered, ExportRules.Behind(sim, c), sim.DrainEvents().OfType<ContractBehind>().Count()), Is.EqualTo((17_500L, 0L, 0)));
+            MallKit.Close(sim);
+            Assert.That(ExportRules.State(sim).Records.Single().Delivered, Is.EqualTo(28_000L));
+        }
+
+        // AC-5: the same evening with the mill gone, or more left than it makes in a day, is told at once.
+        [Test]
+        public void OneEveningMissed_NothingToMakeItUp()
+        {
+            Simulation sim = City(out Business.Business mill, out Business.Business house);
+            SeasonContract c = ExportKit.Sign(sim, "cloth", 28_000);
+            ExportKit.To(sim, 0, 21);
+            Ok(sim, new CloseBusiness(Uses.T(sim), mill.Id));
+            sim.DrainEvents();
+            ExportKit.To(sim, 1, 21);
+            Assert.That(sim.DrainEvents().OfType<ContractBehind>().Single().Missing, Is.EqualTo(21_000L));
+        }
+
+        // AC-6: a season you ended early is one you had a contract, not one sent in full; counted once.
+        [Test]
+        public void EndedEarly_Counts()
+        {
+            Simulation sim = City(out Business.Business mill, out Business.Business house);
+            Ok(sim, new PutCash(Uses.T(sim), house.Id, 1_000_000 * Coin));
+            ExportKit.Sign(sim, "cloth", 28_000);
+            MallKit.Close(sim);
+            ExportKit.To(sim, 1, 10);
+            Ok(sim, new EndContract(Uses.T(sim), "cloth"));
+            CityBook book = ExportRules.State(sim).BookOf("sagarbandar");
+            Assert.That((book.Seasons, book.Full), Is.EqualTo((2, 1)));
+            ExportKit.Sign(sim, "cloth", 100).Delivered = 100;
+            MallKit.Close(sim);
+            Assert.That((book.Seasons, book.Full), Is.EqualTo((2, 1)), "the same season");
+        }
+
         // AC-6: one step a season for a city whatever its contracts; 99% counts as full; the worst one counts; signed contracts keep their terms.
         [Test]
         public void Trust()

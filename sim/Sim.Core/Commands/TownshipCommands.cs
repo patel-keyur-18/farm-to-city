@@ -185,6 +185,7 @@ namespace Sim.Core.Commands
             Business.Business b = sim.State.Businesses?.Find(BusinessId);
             if (b == null) return CommandResult.Reject(RejectReason.UnknownBusiness);
             if (b.Status != Business.BusinessStatus.Open && b.Status != Business.BusinessStatus.Building) return CommandResult.Reject(RejectReason.BusinessClosed);
+            if (On && !EventRules.Befalls(Business.BusinessRules.TypeOf(sim, b))) return CommandResult.Reject(RejectReason.InvalidArgument); // no fire or strike comes there: nothing to insure
             InsuranceRules.SetBusiness(sim, b, On);
             return CommandResult.Ok;
         }

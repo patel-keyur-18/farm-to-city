@@ -18,7 +18,7 @@ namespace Sim.View.Views
         public const string Why = "export", PlanWhy = "exportPlan", GoodWhy = "exportGood", OfferWhy = "exportOffer", CityWhy = "exportCity", PastWhy = "exportPast", Place = "export_plot", OfferKind = "TradeOffer", CityKind = "TradeCity", ShortKind = "TradeShort";
 
         // Rows of its page (the *Why?* id is the row), and of its plan (what is planned × 100 + the row).
-        private const int Freight = 0, MadeSoFar = 1, Wants = 2;
+        private const int Freight = 0, MadeSoFar = 1, Wants = 2, Owes = 3;
         private const int Plot = 20, Contracts = 21, HeadPay = 22, Rent = 23, Wear = 24, Interest = 25, Left = 26, MillsKeep = 27, FullTrust = 28, Who = 29, Building = 30, FirstPay = 31, Payback = 32, Costs = 33, Hours = 34;
 
         // A good's *Why?* (its index × 10 + what is asked): a first contract, or the one that runs.
@@ -216,6 +216,8 @@ namespace Sim.View.Views
                 }
             }
             vm.Lines.Add(LineVm.Header(s.Get("export.house")));
+            long owed = ExportRules.State(sim)?.Owed ?? 0;
+            if (owed > 0) vm.Lines.Add(new LineVm(s.Get("export.owes"), Coins(ctx, owed), Why, Owes) { Icon = "coin", Note = s.Get("export.owesNote"), NoteTone = Tone.Warn });
         }
 
         // Signed and not yet begun.
@@ -325,11 +327,7 @@ namespace Sim.View.Views
         /// <summary>The kind of business that makes a good: its picture.</summary>
         private static string Maker(ViewContext ctx, int good)
         {
-            foreach (BusinessTypeDef t in BusinessRules.Defs(ctx.Sim).Types)
-            {
-                if (t.IsPlant) { foreach (PlantLine l in t.Plant.Lines) if (l.Output == good) return t.Id; }
-                else if (t.IsMillTrade) foreach (MillLine l in t.MillTrade.Lines) foreach (BusinessOutput o in l.Outputs) if (o.Good == good) return t.Id;
-            }
+            foreach (BusinessTypeDef t in BusinessRules.Defs(ctx.Sim).Types) if (ExportRules.MakesGood(t, good)) return t.Id;
             return "business";
         }
 
@@ -380,6 +378,8 @@ namespace Sim.View.Views
         {
             SeasonContract x = ExportRules.ToEnd(ctx.Sim, IndexOf(ctx, c.GoodId));
             int left = ExportRules.EveningsLeft(ctx.Sim, 18);
+            Business house = ExportRules.Of(ctx.Sim);
+            if (house != null && ExportRules.EndCost(ctx.Sim, x) > BusinessBooks.CanSpend(ctx.Sim, house)) return ctx.Strings.Get("export.end.notePart", "now", Coins(ctx, BusinessBooks.CanSpend(ctx.Sim, house)));
             return x.From > ctx.Sim.Period || x.Delivered >= x.Amount ? ctx.Strings.Get("export.end.noteOver") : left == 0 || ExportRules.Behind(ctx.Sim, x) > 0 ? ctx.Strings.Get("export.end.notePays") : ctx.Strings.Plural("export.end.note", left);
         }
 
@@ -615,7 +615,7 @@ namespace Sim.View.Views
         internal static WhyVm WhyOf(ViewContext ctx, long id)
         {
             TradeDefs d = ExportRules.Def(ctx.Sim);
-            return WhyView.Words(ctx, "why.export.title." + id, id == Freight ? Pct(ctx, d.FreightShare) : null, "why.export." + id,
+            return WhyView.Words(ctx, "why.export.title." + id, id == Freight ? Pct(ctx, d.FreightShare) : id == Owes ? Coins(ctx, ExportRules.State(ctx.Sim)?.Owed ?? 0) : null, "why.export." + id,
                 "pct", Pct(ctx, d.FreightShare), "low", Pct(ctx, d.ShareLow), "high", Pct(ctx, d.ShareHigh), "least", Coins(ctx, MarketRules.Indexed(ctx.Sim, d.MinWorth)));
         }
 
