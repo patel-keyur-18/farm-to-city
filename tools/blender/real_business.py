@@ -1125,18 +1125,20 @@ def model_food_plant(size, stage):
 
 # By size (small, medium, large): the weaving hall, its saw teeth, the chimney, cotton bales, rolls of cloth, the office's floors, the water tank.
 TEXTILE_SIZES = (
-    dict(w=0.40, d=0.24, h=0.13, teeth=3, chim=0.42, bales=6, rolls=4, floors=1, tank=False),
-    dict(w=0.50, d=0.27, h=0.14, teeth=4, chim=0.50, bales=10, rolls=6, floors=1, tank=True),
-    dict(w=0.56, d=0.30, h=0.16, teeth=5, chim=0.58, bales=14, rolls=8, floors=2, tank=True),
+    dict(w=0.58, d=0.27, h=0.15, teeth=5, chim=0.46, stacks=1, racks=1, floors=1, tank=False, shed=True),
+    dict(w=0.78, d=0.28, h=0.16, teeth=6, chim=0.54, stacks=2, racks=2, floors=2, tank=True, shed=True),
+    dict(w=0.98, d=0.30, h=0.18, teeth=8, chim=0.64, stacks=3, racks=2, floors=2, tank=True, shed=False),
 )
-TEXTILE_CY = 0.08
+TEXTILE_CY = 0.09
+# It covers two acres side by side (the owner, 2026-12-29). An acre is 0.75 across in these units and a wall may stand on its edge, so everything stays within these of the middle.
+TEXTILE_LONG, TEXTILE_SHORT = 0.67, 0.30
 TEXTILE_INDIGO = 0x2E4A7D
 
 
 def round_chimney(o, rnd, x, y, h, r0=0.026, r1=0.017):
     """A tall round mill chimney: bricks laid in rings on a tapering core, a pale collar near the top, a sooty mouth."""
-    base = 0.055
-    brick_block_at(o, rnd, x, y, 0.066, 0.066, 0.0, base)
+    base = 0.075
+    brick_block_at(o, rnd, x, y, 0.06, 0.06, 0.035, base)
     o.append(cyl("chimCore", r0 - 0.002, r1 - 0.002, h - base, (x, y, base + (h - base) / 2), F.mortar(), segs=28))
     b = R.Batch("roundChimney")
     bricks = F.brick_mats()
@@ -1253,6 +1255,21 @@ def mill_office(o, rnd, x, y, w, d, floors):
         o.append(box("parapetF", (w, 0.007, 0.016), (x, y + sy * (d / 2 - 0.0035), top + 0.008), wall))
 
 
+def face_mill(objs, face):
+    """Along x as modelled; along y mirrored first, so the glass of the saw teeth and the windowed end still look at the camera once it is turned."""
+    if face == "s":
+        return objs
+    m = Matrix.Diagonal((-1.0, 1.0, 1.0, 1.0))
+    for o in objs:
+        o.matrix_world = m @ o.matrix_world
+        if o.type == "MESH":                                    # keep the faces outward: bake the mirror and turn them round again
+            o.data = o.data.copy()
+            o.data.transform(o.matrix_world)
+            o.matrix_world = Matrix.Identity(4)
+            o.data.flip_normals()
+    return R.refit(objs, R.FACINGS["e"])
+
+
 def model_textile_mill(size, stage):
     """The textile mill: a long red-brick weaving hall with tall arched windows under a saw-tooth roof whose upright sides are glass, a tall
     round chimney, the office at its left end, pressed bales of cotton and rolls of cloth in the yard. Each size adds a saw tooth, a taller
@@ -1261,12 +1278,17 @@ def model_textile_mill(size, stage):
     w, d, h, cy, n = z["w"], z["d"], z["h"], TEXTILE_CY, z["teeth"]
     rnd = random.Random(3530 + size)
     o = []
-    ow = 0.105 + 0.012 * size                                  # the office
-    shed_site(o, rnd, w + ow + 0.05, d, cy)
+    ow = 0.12 + 0.01 * size                                    # the office
+    site = w + ow
+    yard(o, rnd, 2 * TEXTILE_LONG, 0.25, -TEXTILE_SHORT + 0.125)
+    o.append(box("plinth", (site + 0.04, d + 0.03, 0.035), (0, cy, 0.0175), F.concrete(1), bevel=0.004))
+    b = R.Batch("plinthFace")
+    F.brick_wall(b, rnd, -site / 2 - 0.017, cy - d / 2 - 0.016, site / 2 + 0.017, cy - d / 2 - 0.016, 0.0, 0.031, thick=0.004)
+    o += b.objects()
     hx = ow / 2                                                # the hall's centre, the office to its left
     left, right, front, back = hx - w / 2, hx + w / 2, cy - d / 2, cy + d / 2
     z0, z1 = 0.035, 0.035 + h
-    chx, chy = right - 0.05, back + 0.035
+    chx, chy = left - ow / 2, back - 0.036                     # in the corner behind the office: nothing stands behind the hall
     if stage == "building":
         b = R.Batch("millRising")
         F.brick_wall(b, rnd, left, front + 0.01, left + w * 0.62, front + 0.01, z0, z0 + 0.075, thick=0.016, ragged=True)
@@ -1274,7 +1296,7 @@ def model_textile_mill(size, stage):
         F.brick_wall(b, rnd, left, back - 0.008, right, back - 0.008, z0, z0 + 0.125, thick=0.016, ragged=True)
         F.brick_wall(b, rnd, left - ow + 0.008, front + 0.01, left - ow + 0.008, back - 0.05, z0, z0 + 0.06, thick=0.014, ragged=True)
         F.scaffold(b, rnd, (left - 0.01, right + 0.02), (front - 0.02, back + 0.02), 0.21, (0.15,))
-        F.building_litter(b, rnd, -0.16, 0.06, -0.12)
+        F.building_litter(b, rnd, left, left + 0.2, front - 0.085)
         o += b.objects()
         for k in range(n - 1):                                 # the roof trusses going up, one for each saw tooth
             x0, x1 = left + w * k / n, left + w * (k + 1) / n
@@ -1283,11 +1305,11 @@ def model_textile_mill(size, stage):
                 o.append(F.rod("trussPost", (x1, y, z0), (x1, y, z1 + w / n * 0.52), 0.003, F.iron(), segs=8))
                 o.append(F.rod("trussTie", (x0, y, z1), (x1, y, z1), 0.0025, F.iron(), segs=8))
         for k in range(size + 2):
-            packed_crate(o, right - 0.05 - k * 0.082, -0.125 - (k % 2) * 0.01, 0.072, 0.056, 0.062 + 0.01 * (k % 2))
-        brick_block_at(o, rnd, chx, chy, 0.066, 0.066, 0.0, 0.055)
+            packed_crate(o, right - 0.05 - k * 0.078, front - 0.075 - (k % 2) * 0.01, 0.07, 0.054, 0.062 + 0.01 * (k % 2))
+        brick_block_at(o, rnd, chx, chy, 0.06, 0.06, 0.035, 0.075)
         b = R.Batch("chimRising")
-        F.brick_wall(b, rnd, chx - 0.02, chy - 0.02, chx + 0.02, chy - 0.02, 0.063, 0.12 + 0.03 * size, ragged=True, thick=0.008)
-        F.brick_wall(b, rnd, chx + 0.02, chy - 0.02, chx + 0.02, chy + 0.02, 0.063, 0.12 + 0.03 * size, ragged=True, thick=0.008)
+        F.brick_wall(b, rnd, chx - 0.02, chy - 0.02, chx + 0.02, chy - 0.02, 0.083, 0.13 + 0.03 * size, ragged=True, thick=0.008)
+        F.brick_wall(b, rnd, chx + 0.02, chy - 0.02, chx + 0.02, chy + 0.02, 0.083, 0.13 + 0.03 * size, ragged=True, thick=0.008)
         o += b.objects()
         return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
 
@@ -1337,23 +1359,31 @@ def model_textile_mill(size, stage):
         else:
             for dx in ((-0.24, 0.24) if tw > 0.12 else (0.0,)):
                 mill_window(o, x + dx * tw, front - 0.002, z0 + h * 0.47, min(0.034, tw * 0.3), h * 0.42)
-    for k in range(3 if d < 0.29 else 4):
-        c = 3 if d < 0.29 else 4
+    for k in range(4):
+        c = 4
         mill_window(o, right + 0.002, front + d * (k + 0.5) / c, z0 + h * 0.47, 0.034, h * 0.42, axis="x")
     for k in range(n + 1):
         o.append(box("pier", (0.012, 0.009, h), (min(max(left + tw * k, left + 0.006), right - 0.006), front - 0.0035, z0 + h / 2), F.brick_mats()[1]))
     signboard(o, hx + w * 0.02, front - 0.012, z1 + 0.012, w * 0.42, 0.034, 0xF1D9A8, TEXTILE_INDIGO, "spool")
+    od = d - 0.082                                             # the office stops short of the back: the chimney's corner
+    mill_office(o, rnd, left - ow / 2, front + od / 2, ow, od, z["floors"])
     round_chimney(o, rnd, chx, chy, z["chim"])
-    mill_office(o, rnd, left - ow / 2, cy + 0.02, ow, d * 0.72, z["floors"])
     if z["tank"]:                                              # the office roof's black water tank
         tz = 0.035 + 0.098 * z["floors"]
-        o.append(cyl("roofTank", 0.021, 0.021, 0.038, (left - ow / 2, cy + d * 0.2, tz + 0.027), paint("tankBlack", 0x24272B), segs=26))
-        o.append(cyl("roofTankLid", 0.012, 0.007, 0.008, (left - ow / 2, cy + d * 0.2, tz + 0.05), paint("tankBlack", 0x24272B), segs=20))
-    # the yard: bales in on the left, rolls of cloth out on the right
-    bale_stack(o, -w * 0.30, front - 0.115, z["bales"], cols=3 if size == 0 else 4 if size == 1 else 5)
-    cloth_rolls(o, w * 0.30, front - 0.105, z["rolls"])
+        o.append(cyl("roofTank", 0.021, 0.021, 0.038, (left - ow / 2, front + od * 0.6, tz + 0.027), paint("tankBlack", 0x24272B), segs=26))
+        o.append(cyl("roofTankLid", 0.012, 0.007, 0.008, (left - ow / 2, front + od * 0.6, tz + 0.05), paint("tankBlack", 0x24272B), segs=20))
+    # the yard: bales in on the left, rolls of cloth out on the right; the smaller mills keep more bales under a tin shed at the end
+    for k in range(z["stacks"]):
+        bale_stack(o, left - ow * 0.2 + k * 0.235 - (0.1 if size == 2 else 0.0), front - 0.105 - 0.012 * (k % 2), 10 if k % 2 == 0 else 7, cols=4)
+    for k in range(z["racks"]):
+        cloth_rolls(o, right - 0.09 - k * 0.17, front - 0.095, 8 if k == 0 else 6)
+    if z["shed"]:
+        sx = (left - ow - TEXTILE_LONG) / 2
+        sw = left - ow - 0.04 + TEXTILE_LONG
+        storage_shed(o, sx, cy + 0.02, w=sw - 0.04, d=0.16, h=0.10)
+        bale_stack(o, sx, cy + 0.02, 6 if size == 0 else 3, cols=3 if size == 0 else 2)
     pole = F.concrete(1)
-    px, py = left - ow - 0.045, cy - 0.02
+    px, py = -TEXTILE_LONG + 0.02, front - 0.02
     o.append(cyl("pole", 0.0078, 0.0062, 0.34, (px, py, 0.17), pole, segs=12))
     o.append(box("crossarm", (0.074, 0.008, 0.008), (px, py, 0.325), F.iron()))
     for dx in (-0.03, 0.03):
@@ -2602,8 +2632,10 @@ def install(render, samples, animals, ground, farm):
         sprites["food_plant%s_building_s" % suffix] = (lambda size=size: lambda: R.refit(model_food_plant(size, "building"), R.FACINGS["s"]))()
     for size in range(3):
         suffix = "" if size == 0 else "_%d" % size
-        sprites["textile_mill%s_s" % suffix] = (lambda size=size: lambda: R.refit(model_textile_mill(size, "done"), R.FACINGS["s"]))()
-        sprites["textile_mill%s_building_s" % suffix] = (lambda size=size: lambda: R.refit(model_textile_mill(size, "building"), R.FACINGS["s"]))()
+        for face in ("s", "e"):                                # its two acres lie along the map's x ("s") or y ("e"): the long front always looks at the camera
+            for stage in ("done", "building"):
+                sprites["textile_mill%s%s_%s" % (suffix, "_building" if stage == "building" else "", face)] = (
+                    lambda size=size, stage=stage, face=face: lambda: face_mill(model_textile_mill(size, stage), face))()
     sprites["truck_company_s"] = lambda: R.refit(model_truck_depot("done"), R.FACINGS["s"])
     sprites["truck_company_building_s"] = lambda: R.refit(model_truck_depot("building"), R.FACINGS["s"])
     sprites["bus_company_s"] = lambda: R.refit(model_truck_depot("done", True), R.FACINGS["s"])

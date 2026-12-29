@@ -135,6 +135,7 @@ namespace Game.Presentation.Ui
                 case "solar_panel": return SpriteBank.Rendered("icon_solar_panel") ?? SpriteBank.Rendered(icon); // granary: your godown in town (ADR 0087)
                 case "big_building": case "family_house": case "family_house_building": case "flour_mill": case "flour_mill_building": case "bakery": case "bakery_building": case "dairy": case "dairy_building": case "brick_kiln": case "brick_kiln_building": case "tuition": case "tuition_building": case "restaurant": case "restaurant_building": case "kirana": case "kirana_building": case "hardware_store": case "hardware_store_building": return SpriteBank.Rendered(icon + "_s") ?? SpriteBank.Hut;
                 case "rice_oil_mill": case "rice_oil_mill_building": case "rice_oil_mill_1": case "rice_oil_mill_1_building": case "rice_oil_mill_2": case "rice_oil_mill_2_building":
+                case "textile_mill": case "textile_mill_building": case "textile_mill_1": case "textile_mill_1_building": case "textile_mill_2": case "textile_mill_2_building":
                 case "food_plant": case "food_plant_building": case "food_plant_1": case "food_plant_1_building": case "food_plant_2": case "food_plant_2_building":
                 case "private_clinic": case "private_clinic_building":
                 case "hotel": case "hotel_building": case "hotel_1": case "hotel_1_building": case "hotel_2": case "hotel_2_building":

@@ -2422,6 +2422,14 @@
    "h": 256,
    "pivotX": 0.5,
    "pivotY": 0.5,
+   "name": "icon_good_cottonseed",
+   "look": "material"
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
    "name": "icon_good_curd",
    "look": "material"
   },
@@ -4959,6 +4967,102 @@
    "pivotX": 0.46212,
    "pivotY": 0.29245,
    "name": "tempo",
+   "ppu": 1056
+  },
+  {
+   "w": 1288,
+   "h": 836,
+   "pivotX": 0.45608,
+   "pivotY": 0.45273,
+   "name": "textile_mill_1_building_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1288,
+   "h": 836,
+   "pivotX": 0.54392,
+   "pivotY": 0.45273,
+   "name": "textile_mill_1_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1270,
+   "h": 1126,
+   "pivotX": 0.44826,
+   "pivotY": 0.33623,
+   "name": "textile_mill_1_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1270,
+   "h": 1126,
+   "pivotX": 0.55174,
+   "pivotY": 0.33623,
+   "name": "textile_mill_1_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1360,
+   "h": 872,
+   "pivotX": 0.49099,
+   "pivotY": 0.43824,
+   "name": "textile_mill_2_building_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1360,
+   "h": 872,
+   "pivotX": 0.50901,
+   "pivotY": 0.43824,
+   "name": "textile_mill_2_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1342,
+   "h": 1256,
+   "pivotX": 0.48407,
+   "pivotY": 0.30483,
+   "name": "textile_mill_2_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1342,
+   "h": 1256,
+   "pivotX": 0.51593,
+   "pivotY": 0.30483,
+   "name": "textile_mill_2_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1202,
+   "h": 800,
+   "pivotX": 0.42377,
+   "pivotY": 0.47807,
+   "name": "textile_mill_building_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1202,
+   "h": 800,
+   "pivotX": 0.57623,
+   "pivotY": 0.47807,
+   "name": "textile_mill_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 1184,
+   "h": 1024,
+   "pivotX": 0.41489,
+   "pivotY": 0.37347,
+   "name": "textile_mill_e",
+   "ppu": 1056
+  },
+  {
+   "w": 1184,
+   "h": 1024,
+   "pivotX": 0.58511,
+   "pivotY": 0.37347,
+   "name": "textile_mill_s",
    "ppu": 1056
   },
   {

@@ -81,7 +81,7 @@ It follows the food plant (spec 042 §3.1) unless this section says otherwise.
 
 | Rule | Behaviour | Default |
 | --- | --- | --- |
-| Opens | From the City, on an industrial plot with a road, water and the grid; one mill, on one acre at every size | era `city` |
+| Opens | From the City, on an industrial plot with a road, water and the grid; one mill, on two acres side by side on one plot at every size (G8): the estate's long plots are two acres, at the rent already paid | era `city`, `acres` 2 |
 | Hours | 7:00 to 19:00. It buys power by the kilo, so it pays no evening light (spec 049 §3.10) | |
 | Run by | You (your one business), a hired head at 36,000 a season, or a manager | |
 | Your cotton | First, from your store, up to a daily setting (none, 500 kg, 2 t, all), at today's market price; never cotton that a running forward contract still needs | 500 kg |
@@ -116,7 +116,7 @@ Example: every home served by the sewage plant, a large food plant (30) and a la
 | `businesses.json` `textile_mill` | era, needs, sizes (§3.3), one line with its two outputs, power a kg, `cleaning` | §3.3 to §3.6 | share 0 to 1; leaves 0 to 1 |
 | `township.json` `emissions`, `town.json` `river.effluent` | `textile_mill` | §3.6 | |
 
-**State** (save schema 45, Sprint 56, hashed once used): the mill's own state as the food plant's (today's kilos, your daily setting); `CleaningPlant`, a yes or no.
+**State** (save schema 45, Sprint 56, hashed once used): the mill's own state as the food plant's (today's kilos, your daily setting); `CleaningPlant`, a yes or no; the business's `SecondTile`.
 
 **Processing order:** as the food plant's: hourly work, 19:00 the settlement, the close its pay, upkeep and compliance, then the river.
 
@@ -131,7 +131,7 @@ Example: every home served by the sewage plant, a large food plant (30) and a la
 | Event | Consumers |
 | --- | --- |
 | `PlantIdle` (existing) | the bell, the sheet |
-| `CleaningPlantBuilt` | a message, the away card |
+| `CleaningPlantBuilt` | the mill's page |
 | `RiverTurned` (existing) | the Town page, the Chronicle |
 
 ## 6. Decision card
@@ -171,6 +171,7 @@ Textile mill · 100 workers
 | AC-9 | The river's load by size; a fifth of it with the cleaning plant; no compliance then; enlarging charges its share | `TextileTests.Cleaning` |
 | AC-10 | Save, load and clone keep it; older saves load without it | `TextileTests.SavedAndCloned`, `MigrationTests.City45` |
 | AC-11 | Every page at 80, 100 and 125%, every number with a *Why?* | `TextileViewTests`, `SheetLayoutCheck` |
+| AC-14 | It covers both acres of a two-acre plot at every size; a one-acre plot, or one half taken, is refused; closing it frees both | `TextileTests.TwoAcres`, `TextileViewTests.OnTheMap` |
 | AC-13 | A strike or breakdown left unanswered is dealt with by the head from the mill's cash or overdraft; not when you run it, nor past the overdraft; answered by you, you pay | `TextileTests.HeadAnswers` |
 | AC-12 | On 200 seeds: §3.3's profits and paybacks; no money loop; cotton doesn't move the eras' pace or the 20% rule beyond their limits | `GateTests.TextileTargets`, `ArchetypeTests` |
 
@@ -194,6 +195,7 @@ Textile mill · 100 workers
 | G3 How many people work there, and its sizes (2026-12-28) | A: 40, 70 or 100 workers, the City's largest employer; a season's pay in advance as in the other mills |
 | G4 Who buys the cloth (2026-12-28) | A: your tailor, then the village, then the wholesaler takes all the rest at about 5% under the market; the export house's contracts (spec 052) pay more and are a choice, never a rescue |
 | G5 What it does to its neighbours and the river (2026-12-28) | A: a heavy load on the river (15, 25 or 35), and a cleaning plant of its own, bought once for 10% of the mill's price, that leaves a fifth of it; a mill with one pays no compliance under the limits policy (5% of a large mill's sales, about 4,10,000, would be nearly all its profit) |
+| G8 How much land the mill covers (2026-12-29) | A: two acres at every size, so making it larger never needs new land. The estate has 10 acres; the mill takes 2 and leaves 8 for the other five kinds of factory |
 | G7 What happens to the mill when a strike or breakdown card goes unanswered (2026-12-29) | A: the mill's head takes the cheap fix from the mill's own cash. One night away could cost more than a season's profit |
 | G6 From when cotton can be sown (2026-12-28) | A: from the Village; the first weeks stay simple, and it serves about 360 days before the mill |
 

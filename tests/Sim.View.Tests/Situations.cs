@@ -753,6 +753,27 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>A City with the grid and the solar park working and a textile mill open on a two-acre plot, a head hired and a day settled (spec 050, US-353).</summary>
+        public static Simulation Textile(int size = 0)
+        {
+            Simulation sim = ViewKit.NewGame(landUses: true, options: new SimOptions { DevCommandsEnabled = true });
+            for (int i = 0; i < 4; i++) Ok(sim, new DebugNextEra());
+            SetCash(sim, 30_000_000_00);
+            var ts = sim.State.Township;
+            typeof(Sim.Core.Town.TownshipState).GetProperty("UtilitiesBuilt").GetSetMethod(true).Invoke(ts, new object[] { ts.UtilitiesBuilt | (1 << Sim.Core.Definitions.UtilityDef.Grid) });
+            ts.Solar.Status = Sim.Core.Town.DistrictBuildStatus.Open;
+            sim.State.Treasury.Condition[5] = Sim.Core.Maths.Fixed.One;
+            sim.State.Era.Current = sim.Config.Game.Onboarding.Eras.ToList().FindIndex(e => e.Id == "city");
+            Ok(sim, new BuyEstatePlot(T(sim), "est1"));
+            Ok(sim, new FoundBusiness(T(sim), "textile_mill", sim.Config.Game.Map.Parcels[sim.Config.Game.Map.IndexOfParcel("est1")].Tiles[0], 12_000_000_00, false, size: size));
+            Sim.Core.Business.Business b = sim.State.Businesses.Businesses.Last();
+            Hire(sim);
+            sim.AdvanceTo(b.ReadyAt + 3600);
+            for (int day = 0; day < 10 && b.Plant.Last.OwnTotal + b.Plant.Last.BoughtTotal == 0; day++) sim.AdvanceTo((T(sim) / 86_400 + 1) * 86_400 + 19 * 3600 + 60);
+            sim.DrainEvents();
+            return sim;
+        }
+
         /// <summary>A Town with a hardware store that has been open a day (spec 038 §3.6).</summary>
         public static Simulation Hardware()
         {
@@ -907,6 +928,7 @@ namespace Sim.View.Tests
             yield return Hardware();
             yield return Firm();
             yield return Plant();
+            yield return Textile();
             yield return Tenders();
             yield return Council();
             yield return RiceMill();

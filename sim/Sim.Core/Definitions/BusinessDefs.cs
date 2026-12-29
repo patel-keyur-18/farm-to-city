@@ -386,6 +386,9 @@ namespace Sim.Core.Definitions
         public int EquipmentLifeSeasons { get; internal set; }
         public int BuildHours { get; internal set; }
 
+        /// <summary>The acres it stands on: 1, or 2 side by side on one plot (the textile mill, spec 050 G8).</summary>
+        public int Acres { get; internal set; } = 1;
+
         /// <summary>The worker's role ("miller"): strings <c>business.role.&lt;id&gt;</c>.</summary>
         public string Worker { get; internal set; }
 

@@ -33,7 +33,7 @@ namespace Sim.View.Views
         public static string SizeText(ViewContext ctx, BusinessTypeDef t, int size)
         {
             CrewSize z = t.Crew.Sizes[size];
-            return ctx.Strings.Get("mill.sizeText", "size", SizeName(ctx, size), "posts", ctx.Fmt.Integer(z.Posts), "tonnes", ctx.Fmt.Integer(z.Capacity / 1_000_000));
+            return ctx.Strings.Get("mill.sizeText", "size", SizeName(ctx, size), "posts", ctx.Fmt.Integer(z.Posts), "tonnes", PlantSheets.Tonnes(ctx, z.Capacity));
         }
 
         // ---- before you spend ----

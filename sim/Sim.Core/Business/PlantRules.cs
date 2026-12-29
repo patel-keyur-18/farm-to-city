@@ -329,7 +329,7 @@ namespace Sim.Core.Business
             if (b.Plant.CleaningPlant) return RejectReason.AlreadyBuilt;
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
             long cost = CleaningCost(sim, t, System.Math.Max(b.Crewed.Size, b.Crewed.NextSize)); // one being enlarged is built for the size it will be
-            if (cost > b.Ledger.Cash) return RejectReason.BusinessShort;
+            if (cost > b.Ledger.Cash) return RejectReason.BusinessCash;
             long now = sim.State.Clock.SimTime;
             b.Ledger.Post(now, sim.Period, "ledger.cleaningPlant", "business:" + b.Id, new Posting(Account.Equipment, cost), new Posting(Account.Cash, -cost));
             b.Plant.CleaningPlant = true;

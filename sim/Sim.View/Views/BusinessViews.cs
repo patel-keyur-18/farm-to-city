@@ -379,7 +379,7 @@ namespace Sim.View.Views
             if (r != RejectReason.None) return Reason(ctx, tileId, r);
             BusinessTypeDef t = BusinessRules.Defs(sim).Types[type];
             r = Sim.Core.Town.LandUseRules.CanFound(sim, t, tileId);
-            if (r == RejectReason.None) return null;
+            if (r == RejectReason.None) return t.Acres == 2 && BusinessRules.Beside(sim, tileId) < 0 ? ctx.Strings.Get("place.twoAcres") : null;
             int parcel = sim.State.Land.Tiles[tileId].ParcelId;
             var s = ctx.Strings;
             if (r == RejectReason.PlotNotReady)
@@ -492,7 +492,7 @@ namespace Sim.View.Views
             else if (t.IsTruck) TruckSheets.AddToday(ctx, vm, b, t);
             else if (t.IsBus) BusSheets.AddToday(ctx, vm, b, t);
             else if (!t.IsShop) AddMillToday(ctx, vm, b, t);
-            if (!t.IsShop && ShopRules.Rated(t) && ShopRules.Defs(sim) != null) vm.Lines.Add(ShopSheet.StarsLine(ctx, b)); // the mill earns stars too (ADR 0092)
+            if (!t.IsShop && ShopRules.Rated(t) && !(t.IsPlant && t.Plant.Cleans) && ShopRules.Defs(sim) != null) vm.Lines.Add(ShopSheet.StarsLine(ctx, b)); // the mill earns stars too (ADR 0092)
             if (t.IsMillTrade || t.IsPlant || t.IsKiln || t.IsFirm) TruckSheets.AddHaulage(ctx, vm, b); // spec 039 §3.4: what moving its goods costs
             AddMoney(ctx, vm, b, t);
             if (t.IsHotel) HotelSheets.AddBigger(ctx, vm, b, t);

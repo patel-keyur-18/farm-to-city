@@ -76,6 +76,18 @@ namespace Sim.Core.Business
             return On(sim, tileId) != null ? RejectReason.NoRoom : RejectReason.None;
         }
 
+        /// <summary>
+        /// The second acre of a business that covers two (spec 050 G8): the free acre beside <paramref name="tileId"/> on the same plot, or −1. A plot has one use, and the estate's
+        /// long plots are two acres, so both are ready together.
+        /// </summary>
+        public static int Beside(Simulation sim, int tileId)
+        {
+            MapDef map = sim.Config.Game.Map;
+            foreach (int t in map.Parcels[sim.State.Land.Tiles[tileId].ParcelId].Tiles)
+                if (System.Math.Abs(map.X(t) - map.X(tileId)) + System.Math.Abs(map.Y(t) - map.Y(tileId)) == 1 && Place(sim, t) == RejectReason.None) return t;
+            return -1;
+        }
+
         /// <summary>The building and equipment at today's prices; on a pitch, a shop's pitch building (spec 017 §3.1).</summary>
         public static long Cost(Simulation sim, BusinessTypeDef t, int pitch = -1, int size = 0) { return t.Crew != null ? MarketRules.Indexed(sim, t.Crew.Sizes[size].BuildingValue) + MarketRules.Indexed(sim, t.Crew.Sizes[size].EquipmentValue) : ShopRules.BuildingCost(sim, t, pitch) + MarketRules.Indexed(sim, t.EquipmentValue); }
 
@@ -477,6 +489,7 @@ namespace Sim.Core.Business
                     if (other.Type == type && other.Status != BusinessStatus.Closed) return CommandResult.Reject(RejectReason.AlreadyHaveOne); // you enlarge it instead
             RejectReason tooMany = ExitRules.Branch(sim, type, out Business first); // spec 028 §3.3: a second of a kind is a branch of the first, up to the most
             if (tooMany != RejectReason.None) return CommandResult.Reject(tooMany);
+            int second = -1;
             if (house > 0)
             {
                 // Your shop-house (spec 037 §3.5): your premises, on a home's acre, so no plot rules of its own.
@@ -498,6 +511,7 @@ namespace Sim.Core.Business
                 if (place != RejectReason.None) return CommandResult.Reject(place);
                 RejectReason use = Town.LandUseRules.CanFound(sim, t, tileId);
                 if (use != RejectReason.None) return CommandResult.Reject(use);
+                if (t.Acres == 2 && (second = Beside(sim, tileId)) < 0) return CommandResult.Reject(RejectReason.NeedsTwoAcres);
             }
             long loan = financing == null ? 0 : financing.Amount;
             long ownPerDay = DefaultOwnPerDay(sim, t, tileId);
@@ -518,7 +532,7 @@ namespace Sim.Core.Business
             int goods = sim.Config.Game.Market.Goods.Count;
             var b = new Business
             {
-                Id = s.NextId++, Type = type, TileId = tileId, Status = BusinessStatus.Building, FoundedAt = now, ReadyAt = now + t.BuildHours * Hour,
+                Id = s.NextId++, Type = type, TileId = tileId, SecondTile = second, Status = BusinessStatus.Building, FoundedAt = now, ReadyAt = now + t.BuildHours * Hour,
                 OpenHour = t.OpenHour, CloseHour = t.CloseHour, Fee = t.Fee, OwnPerDay = ownPerDay, Worker = runYourself ? WorkerKind.Founder : t.Headless ? WorkerKind.Crew : WorkerKind.None,
                 Ledger = new Ledger(), Stock = new long[goods], StockCost = new long[goods], Plan = plan, Day = now / Day,
                 Mix = t.Kind == ShopKind.Sweets ? ShopRules.DefaultMix(sim, t, tileId) : DefaultMix(sim, t), MadeToday = new long[goods],
@@ -556,7 +570,8 @@ namespace Sim.Core.Business
             if (pitch < 0 && house == 0)
             {
                 LandSystem.SetOccupied(sim, tileId, true);
-                sim.State.People?.Orders.RemoveAll(o => o.Kind == OrderTargetKind.Field && o.Target == tileId);
+                if (second >= 0) LandSystem.SetOccupied(sim, second, true);
+                sim.State.People?.Orders.RemoveAll(o => o.Kind == OrderTargetKind.Field && (o.Target == tileId || o.Target == second && second >= 0));
             }
             sim.ScheduleJob(Job, b.Id, b.ReadyAt);
             sim.Emit(new BusinessFounded(now, b.Id, t.Id, tileId, capital));

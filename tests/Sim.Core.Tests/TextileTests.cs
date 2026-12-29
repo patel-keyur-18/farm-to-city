@@ -163,7 +163,7 @@ namespace Sim.Core.Tests
         {
             Simulation sim = MillKit.City();
             Ok(sim, new LeaseEstatePlot(Uses.T(sim), "est1"));
-            Ok(sim, new LeaseEstatePlot(Uses.T(sim), "est2"));
+            Ok(sim, new LeaseEstatePlot(Uses.T(sim), "est3"));
             int city = sim.State.Era.Current;
             sim.State.Era.Current = city - 1;
             Assert.That(MillKit.Found(sim, 0).Reason, Is.EqualTo(RejectReason.EraLocked));
@@ -172,7 +172,33 @@ namespace Sim.Core.Tests
             Assert.That(MillKit.Found(sim, 0).Reason, Is.EqualTo(RejectReason.PlotNotReady));
             FoodPlant.Grid(sim, true);
             Assert.That(MillKit.Found(sim, 0).Reason, Is.EqualTo(RejectReason.None));
-            Assert.That(MillKit.Found(sim, 0, "est2").Reason, Is.EqualTo(RejectReason.AlreadyHaveOne));
+            Assert.That(MillKit.Found(sim, 0, "est3").Reason, Is.EqualTo(RejectReason.AlreadyHaveOne));
+        }
+
+        // AC-14 (G8): it covers both acres of a two-acre plot at every size; a one-acre plot, or one half taken, is refused; closing it frees both.
+        [Test]
+        public void TwoAcres()
+        {
+            Simulation sim = MillKit.City();
+            Ok(sim, new LeaseEstatePlot(Uses.T(sim), "est2"));
+            Assert.That(MillKit.Found(sim, 0, "est2").Reason, Is.EqualTo(RejectReason.NeedsTwoAcres), "one acre");
+            int first = Uses.Tile(sim, "est1"), second = sim.Config.Game.Map.Parcels[Uses.Id(sim, "est1")].Tiles[1];
+            Business.Business b = MillKit.Open(sim, 0);
+            Assert.That((b.TileId, b.SecondTile), Is.EqualTo((first, second)));
+            Assert.That((sim.State.Businesses.On(first), sim.State.Businesses.On(second)), Is.EqualTo((b, b)));
+            Assert.That((sim.State.Land.Tiles[first].Occupied, sim.State.Land.Tiles[second].Occupied), Is.EqualTo((true, true)));
+            Assert.That(BusinessRules.Place(sim, second), Is.EqualTo(RejectReason.NoRoom), "nothing else fits on its plot");
+            Assert.That(sim.State.Clone().Businesses.Businesses.Last().SecondTile, Is.EqualTo(second));
+            LoadResult r = SaveCodec.Read(SaveCodec.Write(sim.State, sim.Config, Wall0, 0, 0), sim.Config);
+            Assert.That(r.State.Businesses.Businesses.Last().SecondTile, Is.EqualTo(second));
+            Ok(sim, new CloseBusiness(Uses.T(sim), b.Id));
+            Assert.That((sim.State.Land.Tiles[first].Occupied, sim.State.Land.Tiles[second].Occupied), Is.EqualTo((false, false)));
+            Assert.That(BusinessRules.Beside(sim, first), Is.EqualTo(second));
+
+            Simulation half = MillKit.City();
+            Ok(half, new LeaseEstatePlot(Uses.T(half), "est1"));
+            Ok(half, new FoundBusiness(Uses.T(half), "truck_company", second, 2_000_000 * Coin, false, size: 0));
+            Assert.That(MillKit.Found(half, 0).Reason, Is.EqualTo(RejectReason.NeedsTwoAcres), "a truck company on the other half");
         }
 
         // AC-8: idle while the grid or the solar park is stopped, one alert, the crew paid.
@@ -257,7 +283,7 @@ namespace Sim.Core.Tests
             Simulation other = MillKit.City();
             Business.Business poor = MillKit.Open(other);
             poor.Ledger.Post(Uses.T(other), other.Period, "test", "test", new Posting(Account.OwnersCapital, poor.Ledger.Cash), new Posting(Account.Cash, -poor.Ledger.Cash));
-            Assert.That(other.Execute(new BuildCleaningPlant(Uses.T(other), poor.Id)).Reason, Is.EqualTo(RejectReason.BusinessShort), "from the mill's own cash");
+            Assert.That(other.Execute(new BuildCleaningPlant(Uses.T(other), poor.Id)).Reason, Is.EqualTo(RejectReason.BusinessCash), "from the mill's own cash");
         }
 
         // AC-10: the mill, its setting and its cleaning plant through a save, the hash, a clone and the command log.
