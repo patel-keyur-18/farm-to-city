@@ -1899,7 +1899,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 | --- | --- | --- | --- | --- | --- |
 | US-352 | Cotton | [F02.5](features/F02.5-crop-ladder.md) | 3 | Must | Done (ADR 0361) |
 | US-353 | The textile mill | [F12.9](features/F12.9-city-businesses.md) | 8 | Must | Done (ADR 0362) |
-| US-354 | The mall | [F12.9](features/F12.9-city-businesses.md) | 8 | Must | Built, for the owner's review |
+| US-354 | The mall | [F12.9](features/F12.9-city-businesses.md) | 8 | Must | Done, approved 2026-12-29 |
 
 **Order of work**
 
