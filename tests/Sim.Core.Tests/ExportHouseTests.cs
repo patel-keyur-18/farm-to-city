@@ -228,7 +228,7 @@ namespace Sim.Core.Tests
             Assert.That(Last<ContractsOffered>(sim).Goods, Is.EqualTo(new[] { "cloth", "rice_milled" }), "two at most, the largest first");
             TradeOffer o = ExportRules.OfferFor(sim, "cloth");
             Assert.That((o.Amount, o.Trust), Is.EqualTo((28_000L, 0)));
-            Assert.That(o.Prices, Is.EqualTo(Enumerable.Range(0, 4).Select(k => ExportRules.Price(sim, cloth, k, 0))));
+            Assert.That(o.Prices, Is.EqualTo(Enumerable.Range(0, 4).Select(k => ExportRules.OfferPrice(sim, cloth, k, 0))));
             Assert.That((double)ExportRules.Price(sim, chips, 2, 100).Raw / ExportRules.Price(sim, chips, 1, 0).Raw, Is.EqualTo(1.15 * 1.12 / 1.08).Within(0.0001), "each season its own price; 12% with full trust");
 
             Assert.That(sim.Execute(new SignContract(Uses.T(sim), "chips")).Reason, Is.EqualTo(RejectReason.UnknownOffer));
@@ -255,6 +255,42 @@ namespace Sim.Core.Tests
             Assert.That((ExportRules.State(sim).Contracts.Count, ExportRules.Running(sim, cloth) != null, ExportRules.Running(sim, cloth) != c), Is.EqualTo((1, true, true)), "without a gap");
             Assert.That(house.Status, Is.EqualTo(BusinessStatus.Open));
         }
+
+        // AC-3 (ADR 0370): with prices rising as in the game, each season's price allows for the usual rise until then, so an offer earns about what its page says.
+        [Test]
+        public void OffersAllowForRisingPrices()
+        {
+            double promised = 0, earned = 0;
+            for (ulong seed = 1; seed <= 6; seed++)
+            {
+                Simulation sim;
+                Business.Business house;
+                TestSim.RealPrices = true;
+                try { sim = MillKit.City(seed); } finally { TestSim.RealPrices = false; }
+                Assert.That((double)MarketRules.UsualRise(sim).Raw / Fixed.One.Raw, Is.EqualTo(0.04).Within(0.0001), "the content's own");
+                house = ExportKit.Open(sim);
+                MillKit.Open(sim, 2);
+                void Season() { for (int d = 0; d < 3; d++) { Calm(sim); sim.AdvanceTo(Uses.T(sim) + 86400); } Calm(sim); MallKit.Close(sim); }
+                Season(); Season();
+                TradeOffer o = ExportRules.OfferFor(sim, "cloth");
+                int cloth = ExportKit.Good(sim, "cloth"), next = (int)((sim.Period + 1) % 4);
+                Assert.That((double)o.Prices[next].Raw / ExportRules.Price(sim, cloth, next, o.Trust).Raw, Is.EqualTo(1.01).Within(0.0001));
+                Assert.That((double)o.Prices[(next + 3) % 4].Raw / ExportRules.Price(sim, cloth, (next + 3) % 4, o.Trust).Raw, Is.EqualTo(System.Math.Pow(1.01, 4)).Within(0.0001));
+                promised += ExportRules.Average(sim, cloth, o.Amount, o.Trust, true).Left;
+                Ok(sim, new SignContract(Uses.T(sim), "cloth"));
+                Season();
+                for (int k = 0; k < 4; k++)
+                {
+                    Season();
+                    BusinessReport r = house.Reports.Last();
+                    earned += (-r.Balance(Account.Sales) - r.Balance(Account.CostOfGoodsSold) - r.Balance(Account.TransportAndSelling)) / 4.0;
+                }
+            }
+            TestContext.Out.WriteLine("an offer: " + (promised / 600).ToString("0") + " a season promised, " + (earned / 600).ToString("0") + " earned");
+            Assert.That(earned, Is.EqualTo(promised).Within(promised * 0.2));
+        }
+
+        private static void Calm(Simulation sim) { sim.State.Township.Events.Waiting.Clear(); sim.State.Township.Events.Effects.Clear(); sim.State.Treasury.Condition[5] = Fixed.One; }
 
         // AC-3: no house, no offers; and none under the floor.
         [Test]

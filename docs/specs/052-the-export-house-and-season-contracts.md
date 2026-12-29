@@ -4,7 +4,7 @@
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: the City's businesses, Trade (contracts), Era progression (City)
-- Related ADRs: 0367 (the house as built), 0368 (the contracts as built), 0341 (§7 the four City businesses, §9 season contracts), 0236 and 0258 (the mill's and the plant's selling), 0279 (recessions), 0323 (a business's first page)
+- Related ADRs: 0367 (the house as built), 0368 (the contracts as built), 0370 (the review; prices allow for the usual rise), 0341 (§7 the four City businesses, §9 season contracts), 0236 and 0258 (the mill's and the plant's selling), 0279 (recessions), 0323 (a business's first page)
 - Depends on specs: 016 (a business and its books), 027 (the trader's forward contracts), 028 (managers), 036 (commercial land), 038 (the rice and oil mill), 042 (the food plant), 049 (the `city` era), 050 (the textile mill)
 - Stories: US-356 (the export house, 5, S57), US-168 (season contracts, 5, S57)
 
@@ -66,7 +66,8 @@ The gain is the wholesaler's cut your mill no longer pays (5%, and 3.9% at the r
 made    = what all your businesses made of the good in the season just closed
 trust   = the city's trust in you, 0 to 100
 amount  = made × (0.25 + 0.25 × trust ÷ 100), rounded down to 100
-price   = the good's usual price in each season of the year, at today's price index, × (1 + 0.08 + 0.04 × trust ÷ 100)
+price   = the good's usual price in each season of the year to come, × (1 + 0.08 + 0.04 × trust ÷ 100)
+to come = today's usual price × 1.01 for each season until then (the usual 4% a year ÷ 4, ADR 0370)
 ```
 
 | Rule | Behaviour | Default |
@@ -103,7 +104,7 @@ cost    = missing × max(0, 1.20 × the closing day's market price − the contr
 ```
 
 - The city buys what is missing elsewhere in a hurry, at 20% over the market, and you pay the difference. The contract goes on.
-- It is paid at the close from the export house's cash, then its overdraft. What it can't pay is owed and paid first at the next close, as the trader's contracts are (spec 027 §3.7).
+- It is paid at the close from the export house's cash, then its overdraft. What it can't pay is owed and paid first at the next close, as the trader's contracts are (spec 027 §3.7). Its overdraft limit is every business's, half a season's costs with the goods it passes on counted (ADR 0370).
 - Two days before a close, a contract that can't be filled at the pace of the last days rings the bell once, with what it would cost. One evening with nothing (a festival, a day without power) is no pace: the makers catch up, up to what they make in a day. A second one is told that evening.
 
 Example: 28,000 m of cloth promised at 75.60, 18,000 delivered. The market is 70, so the city pays 84. You pay 8.40 for each of 10,000 m: 84,000. On the rest the house had earned about 60,000 after freight, so that season it loses about 24,000, and the mill has still been paid the market price for what it made.
@@ -196,9 +197,9 @@ City names are made up. Built as Preview 89 (`docs/art/s57-168-preview89-season-
 | --- | --- | --- |
 | AC-1 | The house is refused before the City and a second time, and stands on the town's plot; its plan names what you make, and says when it is nothing | `ExportHouseTests.Ready`, `MadeAndPlan`, `ExportViewTests.BeforeYouSpend`, `NothingToSend` |
 | AC-2 | A sale costs 3%; with no contract a season costs its head, the plot and wear only; with nobody running it nothing leaves | `ExportHouseTests.Costs`, `SeasonContractTests.NobodyRunsIt` |
-| AC-3 | Offers follow §3.3: a quarter to a half of last season's output, 8 to 12%, four season prices, at most 2, one contract a good, a follow-on without a gap | `SeasonContractTests.Offers`, `NoHouseNoOffers` |
+| AC-3 | Offers follow §3.3: a quarter to a half of last season's output, 8 to 12%, four season prices, at most 2, one contract a good, a follow-on without a gap | `SeasonContractTests.Offers`, `OffersAllowForRisingPrices`, `NoHouseNoOffers` |
 | AC-4 | Each evening the contract is served first and catches up over the days left; the mill gets the market price, the house the contract's, to the coin | `SeasonContractTests.Delivers`, `CatchesUp` |
-| AC-5 | A short season costs §3.5's sum, carried if it can't be paid; the worked example to the coin | `SeasonContractTests.Short` |
+| AC-5 | A short season costs §3.5's sum, carried if it can't be paid; the worked example to the coin | `SeasonContractTests.Short`, `OneEveningMissed` |
 | AC-6 | Trust moves by §3.6, once a season for a city, and changes no signed contract | `SeasonContractTests.Trust` |
 | AC-7 | Ending early, closing the house, closing the mill, selling the house as §3.7 | `SeasonContractTests.Ending` |
 | AC-8 | 72 hours away gives the same books as staying; nothing is signed | `SeasonContractTests.Away` |

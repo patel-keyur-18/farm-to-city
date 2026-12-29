@@ -289,7 +289,7 @@ namespace Sim.View.Views
             TradeOffer o = ExportRules.OfferFor(sim, goodId);
             if (o == null || ExportRules.Of(sim) == null) return null;
             TradeDefs d = ExportRules.Def(sim);
-            ExportRules.Terms a = ExportRules.Average(sim, good, o.Amount, o.Trust);
+            ExportRules.Terms a = ExportRules.Average(sim, good, o.Amount, o.Trust, true);
             string city = City(ctx, good);
             var vm = new SheetVm { Icon = goodId, Title = s.Get("export.offerTitle", "city", city), Subtitle = s.Get("export.offerSub", "good", s.Get(Good(ctx, good).NameKey)) };
             LineVm Row(string label, string value, string note, string icon, string why, long whyId) { var l = new LineVm(label, value, why, whyId) { Icon = icon, Note = note }; vm.Lines.Add(l); return l; }
@@ -312,11 +312,11 @@ namespace Sim.View.Views
 
         private static bool OnePrice(Fixed[] prices) { foreach (Fixed p in prices) if (p != prices[0]) return false; return true; }
 
-        // "Spring 64.26 · Summer 75.60 · Monsoon 86.94 · Winter 83.16".
+        // "Summer 75.60 · Monsoon 86.94 · Winter 83.16 · Spring 66.87": in the order they come.
         private static string Seasons(ViewContext ctx, Fixed[] prices)
         {
             var parts = new List<string>();
-            for (int k = 0; k < prices.Length; k++) parts.Add(FieldSheets.SeasonName(ctx, k) + " " + ctx.Fmt.Decimal2(prices[k]));
+            for (int n = 1; n <= prices.Length; n++) { int k = (int)((ctx.Sim.Period + n) % prices.Length); parts.Add(FieldSheets.SeasonName(ctx, k) + " " + ctx.Fmt.Decimal2(prices[k])); }
             return string.Join(" · ", parts);
         }
 
@@ -337,7 +337,7 @@ namespace Sim.View.Views
             long sum = 0;
             for (int k = 0; k < o.Prices.Length; k++)
             {
-                Fixed over = MarketRules.UsualPrice(sim, good, k) * (Fixed.One + ExportRules.Def(sim).Hurry) - o.Prices[k];
+                Fixed over = MarketRules.ComingPrice(sim, good, k) * (Fixed.One + ExportRules.Def(sim).Hurry) - o.Prices[k];
                 if (over > Fixed.Zero) sum += MarketRules.Value(sim, good, o.Amount / 10, over);
             }
             return sum / o.Prices.Length;
@@ -636,10 +636,10 @@ namespace Sim.View.Views
             Fixed city, mill;
             if (c == null)
             {
-                ExportRules.Terms a = ExportRules.Average(sim, good, amount, trust);
+                ExportRules.Terms a = ExportRules.Average(sim, good, amount, trust, offered != null);
                 vm.Value = s.Get("export.about", "left", About(ctx, a.Left));
                 city = Fixed.Zero; mill = Fixed.Zero;
-                for (int k = 0; k < 4; k++) { city += ExportRules.Price(sim, good, k, trust); mill += MarketRules.UsualPrice(sim, good, k); }
+                for (int k = 0; k < 4; k++) { city += offered != null ? ExportRules.OfferPrice(sim, good, k, trust) : ExportRules.Price(sim, good, k, trust); mill += offered != null ? MarketRules.ComingPrice(sim, good, k) : MarketRules.UsualPrice(sim, good, k); }
                 city = city.MulRatio(1, 4); mill = mill.MulRatio(1, 4);
             }
             else
@@ -651,8 +651,8 @@ namespace Sim.View.Views
             if (c != null) vm.Value = s.Get("export.about", "left", About(ctx, MarketRules.Value(sim, good, amount, left > Fixed.Zero ? left : Fixed.Zero - left) * (left < Fixed.Zero ? -1 : 1)));
             string P(Fixed f) { return s.Get("unit.paiseCoins", "amount", ctx.Fmt.Decimal2(f)); }
             string pct = Pct(ctx, Premium(sim, trust));
-            vm.Rows.Add(new WhyRowVm(s.Get("why.exportGood.city", "city", City(ctx, good), "unit", unit), P(city), s.Get(c == null ? "why.exportGood.cityNote" : "why.exportGood.cityFixed", "pct", pct)));
-            vm.Rows.Add(new WhyRowVm(s.Get("why.exportGood.mill", "unit", unit), "−" + P(mill), s.Get(c == null ? "why.exportGood.millNote" : "why.exportGood.millToday")));
+            vm.Rows.Add(new WhyRowVm(s.Get("why.exportGood.city", "city", City(ctx, good), "unit", unit), P(city), s.Get(c != null ? "why.exportGood.cityFixed" : offered != null ? "why.exportGood.cityComing" : "why.exportGood.cityNote", "pct", pct)));
+            vm.Rows.Add(new WhyRowVm(s.Get("why.exportGood.mill", "unit", unit), "−" + P(mill), s.Get(c != null ? "why.exportGood.millToday" : offered != null ? "why.exportGood.millComing" : "why.exportGood.millNote")));
             vm.Rows.Add(new WhyRowVm(s.Get("why.exportGood.freight", "unit", unit), "−" + P(freight), s.Get("why.exportGood.freightNote", "pct", Pct(ctx, d.FreightShare))));
             vm.Rows.Add(new WhyRowVm(s.Get("why.exportGood.left", "unit", unit), P(left)));
             vm.Rows.Add(new WhyRowVm(s.Get("why.exportGood.season", "n", Amount(ctx, good, amount)), vm.Value));
@@ -671,9 +671,9 @@ namespace Sim.View.Views
             TradeOffer o = ExportRules.OfferFor(sim, Good(ctx, good).Id);
             int trust = o?.Trust ?? ExportRules.TrustFor(sim, good);
             string value = row == OfTrust ? Of100(ctx, ExportRules.TrustFor(sim, good)) : o == null ? null : row == OfAmount ? Amount(ctx, good, o.Amount) : row == OfPay && OnePrice(o.Prices) ? Price(ctx, o.Prices[0])
-                : row == OfKeeps ? About(ctx, ExportRules.Average(sim, good, o.Amount, trust).MillKeeps) : row == OfMiss ? About(ctx, Tenth(sim, good, o)) : null;
+                : row == OfKeeps ? About(ctx, ExportRules.Average(sim, good, o.Amount, trust, true).MillKeeps) : row == OfMiss ? About(ctx, Tenth(sim, good, o)) : null;
             WhyVm vm = WhyView.Words(ctx, "why.exportOffer.title." + row, value, "why.exportOffer." + row, "city", City(ctx, good), "share", Pct(ctx, Share(sim, trust)), "low", Pct(ctx, d.ShareLow), "high", Pct(ctx, d.ShareHigh), "pct", Pct(ctx, Premium(sim, trust)),
-                "from", Pct(ctx, d.PremiumLow), "to", Pct(ctx, d.PremiumHigh), "hurry", Pct(ctx, d.Hurry), "up", Int(ctx, d.TrustUp), "down", Int(ctx, d.TrustDown), "end", Int(ctx, d.EndTrust));
+                "from", Pct(ctx, d.PremiumLow), "to", Pct(ctx, d.PremiumHigh), "hurry", Pct(ctx, d.Hurry), "up", Int(ctx, d.TrustUp), "down", Int(ctx, d.TrustDown), "end", Int(ctx, d.EndTrust), "rise", Pct(ctx, MarketRules.UsualRise(sim)));
             vm.Footnote = ctx.Strings.Get("why.export.lesson");
             return vm;
         }

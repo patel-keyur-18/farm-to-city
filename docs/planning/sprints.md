@@ -1937,5 +1937,5 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 2. US-356: its plan and page previewed (Preview 88), approved, then its code (ADR 0367)
 - [x] 3. US-168: the offer, a city's page and the season report previewed (Preview 89), approved, then the code (ADR 0368)
 - [x] 4. US-328: the road's page and the Traffic layer previewed (Preview 90), approved, then the code (ADR 0369)
-- [ ] 5. The independent review and its fixes; the pull request out of draft
+- [x] 5. The independent review and its fixes (ADR 0370); the pull request out of draft
 - [ ] 6. `balance.yml` at 200 seeds read in the background

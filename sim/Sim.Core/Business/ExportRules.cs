@@ -63,6 +63,9 @@ namespace Sim.Core.Business
         /// <summary>The price a kilo or piece in a season of the year (0 Spring to 3 Winter): the usual price then, at today's price index, and 8 to 12% more.</summary>
         public static Fixed Price(Simulation sim, int good, int season, int trust) { TradeDefs d = Def(sim); return MarketRules.UsualPrice(sim, good, season) * (Fixed.One + Between(d.PremiumLow, d.PremiumHigh, trust)); }
 
+        /// <summary>The price a city offers for that season of the year to come (ADR 0370): the usual price it is likely to be by then, and the same 8 to 12% more.</summary>
+        public static Fixed OfferPrice(Simulation sim, int good, int season, int trust) { return MarketRules.ComingPrice(sim, good, season) * (Fixed.One + Between(Def(sim).PremiumLow, Def(sim).PremiumHigh, trust)); }
+
         /// <summary>A contract's average season of the year at usual prices: what the city pays, what your mill is paid, and the packing and freight.</summary>
         public struct Terms
         {
@@ -73,13 +76,14 @@ namespace Sim.Core.Business
             public long Left { get { return City - Mill - Freight; } }
         }
 
-        public static Terms Average(Simulation sim, int good, long amount, int trust)
+        /// <summary>At today's prices, for a plan; with <paramref name="coming"/>, over the year an offer is for.</summary>
+        public static Terms Average(Simulation sim, int good, long amount, int trust, bool coming = false)
         {
             var t = new Terms();
             for (int k = 0; k < 4; k++)
             {
-                t.City += MarketRules.Value(sim, good, amount, Price(sim, good, k, trust));
-                t.Mill += MarketRules.Value(sim, good, amount, MarketRules.UsualPrice(sim, good, k));
+                t.City += MarketRules.Value(sim, good, amount, coming ? OfferPrice(sim, good, k, trust) : Price(sim, good, k, trust));
+                t.Mill += MarketRules.Value(sim, good, amount, coming ? MarketRules.ComingPrice(sim, good, k) : MarketRules.UsualPrice(sim, good, k));
             }
             t.City /= 4;
             t.Mill /= 4;
@@ -306,7 +310,7 @@ namespace Sim.Core.Business
                 long amount = Amount(sim, good, made, trust), worth = amount <= 0 ? 0 : Average(sim, good, amount, trust).City;
                 if (worth <= 0 || worth < MarketRules.Indexed(sim, d.MinWorth)) continue;
                 var o = new TradeOffer { Good = id, Amount = amount, Trust = trust, Prices = new Fixed[ClockDef.SeasonsPerYear] };
-                for (int k = 0; k < o.Prices.Length; k++) o.Prices[k] = Price(sim, good, k, trust);
+                for (int k = 0; k < o.Prices.Length; k++) o.Prices[k] = OfferPrice(sim, good, k, trust);
                 list.Add((o, s.Contracts.Exists(c => c.Good == id), worth, list.Count));
             }
             list.Sort((a, b) => a.follows != b.follows ? (a.follows ? -1 : 1) : a.worth != b.worth ? b.worth.CompareTo(a.worth) : a.order.CompareTo(b.order));

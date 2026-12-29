@@ -15038,8 +15038,8 @@
   "export.of.payUnit": "They pay {unit}",
   "export.of.payValue": "{price} {unit}",
   "export.of.payNote": "{pct} over the usual price, and fixed for the year",
-  "export.of.payNoteSeasons": "{pct} over each season's usual price, and fixed for the year",
-  "export.of.payBySeason": "{pct} over each season's usual price",
+  "export.of.payNoteSeasons": "{pct} over the usual price of each season to come, and fixed for the year",
+  "export.of.payBySeason": "{pct} over each coming season's usual price",
   "export.of.earns": "The house would earn",
   "export.of.earnsNote": "After your mill's price, and packing and freight",
   "export.of.keeps": "Your mill keeps, besides",
@@ -15147,7 +15147,7 @@
   "why.exportOffer.title.0": "What the city asks for",
   "why.exportOffer.0": "{share} of what your own mills made last season. With no trust a city asks for {low} of it, with full trust for {high}. You send it a part each evening, before your own shops and the wholesaler. An evening missed is spread over the evenings left.",
   "why.exportOffer.title.1": "What it pays",
-  "why.exportOffer.1": "The good's usual price in each season of the year, and {pct} more. With no trust a city pays {from} over it, with full trust {to}. The prices are fixed for the year, whatever the market does.",
+  "why.exportOffer.1": "The good's usual price in each season of the year to come, and {pct} more. Prices usually rise about {rise} a year, so each season to come is reckoned a little higher than today. With no trust a city pays {from} over it, with full trust {to}. The prices are fixed for the year, whatever the market does.",
   "why.exportOffer.title.2": "What your mill keeps",
   "why.exportOffer.2": "A wholesaler keeps a part of the market price. On what leaves through your own house the mill is paid the whole market price.",
   "why.exportOffer.title.3": "If you miss a tenth",
@@ -15333,5 +15333,7 @@
   "export.owesNote": "The house ran out of money. This is paid first when the season ends.",
   "why.export.title.3": "What the house still owes",
   "why.export.3": "When goods were missing, the city bought them elsewhere and the house pays the difference. Its cash and its overdraft were not enough, so the rest waits. It is paid first when the season ends. Put cash in and it goes then.",
-  "export.end.notePart": "The house can pay {now} now. The rest is owed, and is paid first when the season ends."
+  "export.end.notePart": "The house can pay {now} now. The rest is owed, and is paid first when the season ends.",
+  "why.exportGood.cityComing": "{pct} over the usual price, an average season of the year to come",
+  "why.exportGood.millComing": "The usual market price in that year, with no wholesaler between"
 }

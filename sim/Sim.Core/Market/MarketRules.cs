@@ -29,6 +29,21 @@ namespace Sim.Core.Market
             return g.BasePrice * (g.PriceControlled ? Fixed.One : sim.State.Market.PriceIndex) * sim.Config.Game.Market.Region.SeasonalFactor(good, season);
         }
 
+        /// <summary>
+        /// The usual price in that season of the year to come: today's usual price and the usual rise in prices (halfway between the least and the most) for each season until then, 1 for
+        /// the next season and 4 for this one a year on. For a price agreed now and paid then.
+        /// </summary>
+        public static Fixed ComingPrice(Simulation sim, int good, int season)
+        {
+            int ahead = (int)((season - (sim.Period + 1) % 4 + 4) % 4) + 1;
+            Fixed p = UsualPrice(sim, good, season), rise = Fixed.One + UsualRise(sim).MulRatio(1, 4);
+            if (!sim.Config.Game.Market.Goods[good].PriceControlled) for (int n = 0; n < ahead; n++) p *= rise;
+            return p;
+        }
+
+        /// <summary>How much prices usually rise in a year.</summary>
+        public static Fixed UsualRise(Simulation sim) { EconomyDef e = sim.Config.Game.Market.Economy; return (e.InflationMinPerYear + e.InflationMaxPerYear).MulRatio(1, 2); }
+
         /// <summary>A price with a recession's fall taken back out: what your businesses pay, and what a stall of yours asks (only what you sell falls, ADR 0278).</summary>
         public static Fixed Uncut(Simulation sim, Fixed price, int good)
         {

@@ -170,8 +170,8 @@ namespace Sim.View.Tests
             Assert.That((vm.Title, vm.Subtitle), Is.EqualTo(("An offer from Suryanagar", "Chips, every season for a year")));
             Assert.That(Line(vm, "Each season").Value, Is.EqualTo("6,000 kg, or 1,500 kg each evening"));
             Assert.That(Line(vm, "Each season").Note, Is.EqualTo("A quarter of the 24,000 kg you made last season"));
-            Assert.That(Line(vm, "They pay a kilo").Value, Does.Match(@"^Spring [\d.,]+ · Summer [\d.,]+ · Monsoon [\d.,]+ · Winter [\d.,]+$"));
-            Assert.That(Line(vm, "They pay a kilo").Note, Is.EqualTo("8% over each season's usual price, and fixed for the year"));
+            Assert.That(Line(vm, "They pay a kilo").Value, Does.Match(@"^Summer [\d.,]+ · Monsoon [\d.,]+ · Winter [\d.,]+ · Spring [\d.,]+$"), "in the order they come");
+            Assert.That(Line(vm, "They pay a kilo").Note, Is.EqualTo("8% over the usual price of each season to come, and fixed for the year"));
             Assert.That(vm.Actions.Select(a => a.Label), Is.EqualTo(new[] { "Refuse", "Sign" }));
             ConfirmCardVm card = ConfirmCards.For(ctx, vm.Actions[1].Create(Situations.T(sim)));
             Assert.That((card.Title, card.Subtitle, card.SafeLabel, card.GoLabel), Is.EqualTo(("Sign for a year?", "Chips to Suryanagar", "Not now", "Sign")));

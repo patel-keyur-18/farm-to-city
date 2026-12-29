@@ -63,11 +63,14 @@ namespace Sim.Core.Tests
         }
 
         /// <summary>Content with no inflation (the price index stays at its start), for tests of year-0 examples.</summary>
+        /// <summary>Set by a test that needs prices to rise as in the game: the kits' towns are then built with the content's own inflation. Reset it after.</summary>
+        [System.ThreadStatic] internal static bool RealPrices;
+
         public static GameDefs NoInflation(System.Func<string, string, string> edit = null)
         {
             return TestContent.Game((f, j) =>
             {
-                if (f == "market.json") j = j.Replace("\"inflationMinPerYear\": 0.02, \"inflationMaxPerYear\": 0.06", "\"inflationMinPerYear\": 0, \"inflationMaxPerYear\": 0");
+                if (f == "market.json" && !RealPrices) j = j.Replace("\"inflationMinPerYear\": 0.02, \"inflationMaxPerYear\": 0.06", "\"inflationMinPerYear\": 0, \"inflationMaxPerYear\": 0");
                 return edit == null ? j : edit(f, j);
             });
         }
