@@ -1476,7 +1476,7 @@ namespace Sim.Core.Business
         internal static void CloseBooks(Simulation sim, long closing)
         {
             if (sim.State.Businesses == null) return;
-            ExportRules.AtClose(sim, closing); // spec 052 §3.3: contracts' new season, and what was made
+            ExportRules.AtClose(sim, closing); // spec 052 §3.5, §3.6: shortfalls, trust, contracts that end, and what was made
             ShopRules.Rivals(sim); // spec 017 §3.7: on the season's counts, before each business's close starts them again
             foreach (Business b in sim.State.Businesses.Businesses)
             {
@@ -1525,6 +1525,7 @@ namespace Sim.Core.Business
             ShopRules.CloseSeason(sim);
             TuitionRules.AtClose(sim); // spec 028 §3.5: a season of tuition adds its skill, then the new season's pupils are enrolled
             OwnerRules.AtClose(sim); // spec 028 §3.4: what a profitable business is offered now
+            ExportRules.Offer(sim); // spec 052 §3.3: and what other cities ask for
         }
 
         /// <summary>The worker is let go (spec 015 §3.9): they keep the season's pay, with severance after their first season; you stop if it was you.</summary>

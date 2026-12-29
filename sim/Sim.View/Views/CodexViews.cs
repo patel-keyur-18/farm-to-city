@@ -224,6 +224,13 @@ namespace Sim.View.Views
                     return e is CollegeOpened && CollegeRules.On(sim) ? new[] { (long)CollegeRules.Def(sim).Places, (long)CollegeRules.Def(sim).Years } : null;
                 case "aCity": // the City unlocked: its people and the college's students then (spec 049 §3.7)
                     return e is EraUnlocked ec && ec.EraId == "city" && CollegeRules.On(sim) ? new[] { (long)Sim.Core.Town.TownGateRules.Residents(sim), (long)CollegeRules.Students(sim).Count } : null;
+                case "priceAgreed": // the first season contract: the city, its price this season of the year, and the market's that day (spec 052 §5)
+                {
+                    if (!(e is ContractSigned signed)) return null;
+                    int good = sim.Config.Game.Market.IndexOf(signed.GoodId);
+                    SeasonContract deal = ExportRules.State(sim)?.Contracts.Find(x => x.Good == signed.GoodId && x.From > sim.Period);
+                    return deal == null ? null : new[] { good, deal.Prices[(int)(sim.Period % 4)].Raw, good, MarketRules.RegionalPrice(sim, good).Raw };
+                }
                 case "workBond": // the first student sponsored: a season's cost and the seasons of study (spec 043 §3.7)
                     return e is ScholarshipStarted sp && ScholarshipRules.On(sim) ? new[] { ScholarshipRules.Cost(sim), (long)ScholarshipRules.Def(sim).Seasons[(int)sp.Subject] } : null;
                 case "riverFlood": // the first flood: who and what it reached
@@ -302,6 +309,9 @@ namespace Sim.View.Views
                 case CodexNumber.Coins: return ctx.Fmt.Coins(v);
                 case CodexNumber.Count: return ctx.Fmt.Integer(v);
                 case CodexNumber.Percent: return ctx.Fmt.Percent(Fixed.FromRaw(v));
+                case CodexNumber.City: return ExportSheets.City(ctx, (int)v);
+                case CodexNumber.Price: return ctx.Fmt.Decimal2(Fixed.FromRaw(v));
+                case CodexNumber.Unit: return ExportSheets.Unit(ctx, (int)v);
                 case CodexNumber.Factor: return ctx.Fmt.Decimal2(Fixed.FromRaw(v)) + "×";
                 default: return ctx.Fmt.Decimal1(Fixed.FromRaw(v));
             }

@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using Sim.Core.Commands;
 using Sim.Core.Definitions;
+using Sim.Core.Events;
 using Sim.Core.Finance;
 using Sim.Core.Market;
 using Sim.Core.Maths;
@@ -158,6 +160,10 @@ namespace Sim.Core.Business
             if (freight > 0) house.Ledger.Post(now, sim.Period, "ledger.exportFreight", reference, new Posting(Account.TransportAndSelling, freight), new Posting(Account.Cash, -freight));
             BusinessBooks.Sweep(sim, house);
             c.Delivered += q;
+            c.Paid += city;
+            c.Sent = q;
+            c.SentDay = now / Day;
+            State(sim).Book(Def(sim).For(good).Id).Paid += city;
             return market;
         }
 
@@ -165,6 +171,7 @@ namespace Sim.Core.Business
 
         internal static void Work(Simulation sim, Business b, BusinessTypeDef t, int hour)
         {
+            if (hour == WarnHour) Warn(sim);
             if (hour < t.OpenHour || hour >= t.CloseHour) return;
             (sim.State.Businesses.Trade ?? (sim.State.Businesses.Trade = new TradeState())).PlotHours++;
             b.OpenToday |= BusinessRules.OpenAt(sim, b, hour);
@@ -185,14 +192,224 @@ namespace Sim.Core.Business
             TreasuryRules.CreditPitchRent(sim, b.Id, rent, period);
         }
 
-        /// <summary>The season has ended: a contract's new season begins, one that has run its year is over, and what was made becomes last season's.</summary>
+        // ---- the season's end (§3.5, §3.6) ----
+
+        private static int GoodOf(Simulation sim, string id) { return sim.Config.Game.Market.IndexOf(id); }
+
+        /// <summary>The seasons past that are kept.</summary>
+        private const int KeepSeasons = 8;
+
+        /// <summary>What a city pays elsewhere for goods it must find in a hurry: the market of a season of the year, and a fifth more.</summary>
+        public static Fixed Elsewhere(Simulation sim, int good, int season) { return MarketRules.RegionalPrice(sim, good, season) * (Fixed.One + Def(sim).Hurry); }
+
+        /// <summary>What missing goods cost (§3.5): the city buys them elsewhere and you pay what that is over the contract's price; nothing when it is not dearer.</summary>
+        public static long Missed(Simulation sim, SeasonContract c, long missing, int season)
+        {
+            int good = GoodOf(sim, c.Good);
+            Fixed over = Elsewhere(sim, good, season) - c.Prices[season];
+            return missing <= 0 || over <= Fixed.Zero ? 0 : MarketRules.Value(sim, good, missing, over);
+        }
+
+        /// <summary>Delivered in full: 99% counts.</summary>
+        public static bool Full(long delivered, long amount) { return delivered >= amount - amount / 100; }
+
+        /// <summary>
+        /// The season has ended: each contract that ran in it is settled (what is missing is bought elsewhere at your cost), each city's trust moves once, a contract's new season
+        /// begins, one that has run its year is over, and what was made becomes last season's.
+        /// </summary>
         internal static void AtClose(Simulation sim, long closing)
         {
             TradeState s = State(sim);
-            if (s == null || Def(sim) == null) return;
-            foreach (SeasonContract c in s.Contracts) c.Delivered = 0;
-            s.Contracts.RemoveAll(c => closing >= c.From + Def(sim).Seasons - 1);
+            TradeDefs d = Def(sim);
+            if (s == null || d == null) return;
+            Business house = Of(sim);
+            long now = sim.State.Clock.SimTime;
+            int season = (int)(closing % ClockDef.SeasonsPerYear);
+            long owed = s.Owed;
+            s.Owed = 0;
+            Pay(sim, house, owed, closing);
+            var ended = new List<TradeRecord>();
+            foreach (SeasonContract c in s.Contracts)
+            {
+                if (c.From > closing) continue;
+                long missing = c.Amount - c.Delivered, cost = Missed(sim, c, missing, season);
+                Pay(sim, house, cost, closing);
+                ended.Add(new TradeRecord { Good = c.Good, Period = closing, Amount = c.Amount, Delivered = c.Delivered, Price = c.Prices[season], Elsewhere = missing > 0 ? Elsewhere(sim, GoodOf(sim, c.Good), season) : Fixed.Zero, Cost = cost });
+            }
+            foreach (CityDef city in d.Cities)
+            {
+                List<TradeRecord> its = ended.FindAll(x => d.For(GoodOf(sim, x.Good)) == city);
+                if (its.Count == 0) continue;
+                CityBook book = s.Book(city.Id);
+                int before = book.Trust, down = 0;
+                foreach (TradeRecord x in its)
+                    if (!Full(x.Delivered, x.Amount)) down = System.Math.Max(down, (int)System.Math.Max(1L, Fixed.FromInt(d.TrustDown).MulRatio(x.Amount - x.Delivered, x.Amount).FloorToLong()));
+                s.SetTrust(city.Id, down > 0 ? before - down : before + d.TrustUp);
+                book.Seasons++;
+                if (down == 0) book.Full++;
+                foreach (TradeRecord x in its) { x.TrustBefore = before; x.TrustAfter = book.Trust; }
+            }
+            s.Records.RemoveAll(x => x.Period <= closing - KeepSeasons);
+            foreach (TradeRecord x in ended)
+            {
+                s.Records.Add(x);
+                sim.Emit(new ContractSeason(now, x.Good, x.Period, x.Amount, x.Delivered, x.Cost, x.TrustBefore, x.TrustAfter));
+            }
+            foreach (SeasonContract c in s.Contracts)
+                if (closing >= c.From + d.Seasons - 1) sim.Emit(new ContractEnded(now, c.Good, false, 0));
+            s.Contracts.RemoveAll(c => closing >= c.From + d.Seasons - 1);
+            foreach (SeasonContract c in s.Contracts) { c.Delivered = c.Paid = c.Sent = 0; c.SentDay = -1; }
             foreach (GoodMade m in s.Made) { m.Last = m.Now; m.Now = 0; }
+        }
+
+        /// <summary>The house pays a city, from its cash and then its overdraft; what it can't pay is owed and comes first at the next close.</summary>
+        private static void Pay(Simulation sim, Business house, long amount, long period)
+        {
+            if (amount <= 0) return;
+            long paid = 0;
+            if (house != null)
+            {
+                BusinessBooks.Draw(sim, house, amount, period);
+                paid = System.Math.Min(amount, house.Ledger.Cash);
+                if (paid > 0) house.Ledger.Post(sim.State.Clock.SimTime, period, "ledger.exportMissed", "business:" + house.Id, new Posting(Account.ContractSettlement, paid), new Posting(Account.Cash, -paid));
+            }
+            State(sim).Owed += amount - paid;
+        }
+
+        // ---- offers (§3.3) ----
+
+        /// <summary>
+        /// Once every business has closed its season, the cities write: for a good with no contract, or one whose contract has just begun its last season (so the next year follows
+        /// on), for a share of what you made last season. At most two a close: first those that follow a contract, then the largest in coins.
+        /// </summary>
+        internal static void Offer(Simulation sim)
+        {
+            TradeState s = State(sim);
+            TradeDefs d = Def(sim);
+            if (s == null || d == null) return;
+            s.Offers.Clear(); // last season's stood until now
+            if (Of(sim) == null) return;
+            var list = new List<(TradeOffer offer, bool follows, long worth, int order)>();
+            foreach (int good in Wanted(sim))
+            {
+                string id = sim.Config.Game.Market.Goods[good].Id;
+                long made = MadeOf(sim, good)?.Last ?? 0;
+                if (made <= 0 || s.Contracts.Exists(c => c.Good == id && c.From + d.Seasons - 1 > sim.Period)) continue;
+                int trust = TrustFor(sim, good);
+                long amount = Amount(sim, good, made, trust), worth = amount <= 0 ? 0 : Average(sim, good, amount, trust).City;
+                if (worth <= 0 || worth < MarketRules.Indexed(sim, d.MinWorth)) continue;
+                var o = new TradeOffer { Good = id, Amount = amount, Trust = trust, Prices = new Fixed[ClockDef.SeasonsPerYear] };
+                for (int k = 0; k < o.Prices.Length; k++) o.Prices[k] = Price(sim, good, k, trust);
+                list.Add((o, s.Contracts.Exists(c => c.Good == id), worth, list.Count));
+            }
+            list.Sort((a, b) => a.follows != b.follows ? (a.follows ? -1 : 1) : a.worth != b.worth ? b.worth.CompareTo(a.worth) : a.order.CompareTo(b.order));
+            for (int i = 0; i < list.Count && i < d.Offers; i++) s.Offers.Add(list[i].offer);
+            if (s.Offers.Count > 0) sim.Emit(new ContractsOffered(sim.State.Clock.SimTime, s.Offers.ConvertAll(o => o.Good)));
+        }
+
+        public static TradeOffer OfferFor(Simulation sim, string good) { return State(sim)?.Offers.Find(o => o.Good == good); }
+
+        internal static RejectReason Sign(Simulation sim, string good)
+        {
+            TradeOffer o = OfferFor(sim, good);
+            if (o == null) return RejectReason.UnknownOffer;
+            Business house = Of(sim);
+            if (house == null) return RejectReason.UnknownBusiness;
+            if (house.Listed) return RejectReason.ExportForSale;
+            TradeState s = State(sim);
+            s.Offers.Remove(o);
+            s.Contracts.Add(new SeasonContract { Good = o.Good, Amount = o.Amount, Prices = (Fixed[])o.Prices.Clone(), From = sim.Period + 1 });
+            sim.Emit(new ContractSigned(sim.State.Clock.SimTime, o.Good, o.Amount));
+            return RejectReason.None;
+        }
+
+        internal static RejectReason Refuse(Simulation sim, string good)
+        {
+            TradeOffer o = OfferFor(sim, good);
+            if (o == null) return RejectReason.UnknownOffer;
+            State(sim).Offers.Remove(o);
+            return RejectReason.None;
+        }
+
+        // ---- ending one (§3.7) ----
+
+        /// <summary>The contract for a good that ends when you end it: the one that runs, else one signed and not yet begun.</summary>
+        public static SeasonContract ToEnd(Simulation sim, int good) { string id = sim.Config.Game.Market.Goods[good].Id; return Running(sim, good) ?? State(sim)?.Contracts.Find(c => c.Good == id); }
+
+        /// <summary>What ending a contract today costs: this season's part that is still to be sent, bought elsewhere.</summary>
+        public static long EndCost(Simulation sim, SeasonContract c) { return c.From > sim.Period ? 0 : Missed(sim, c, c.Amount - c.Delivered, (int)(sim.Period % ClockDef.SeasonsPerYear)); }
+
+        internal static RejectReason End(Simulation sim, string good)
+        {
+            int g = sim.Config.Game.Market.IndexOf(good);
+            SeasonContract c = g < 0 || State(sim) == null ? null : ToEnd(sim, g);
+            if (c == null) return RejectReason.NoContract;
+            long cost = EndCost(sim, c);
+            Pay(sim, Of(sim), cost, sim.Period);
+            Over(sim, c, cost);
+            return RejectReason.None;
+        }
+
+        // The city remembers: its trust, and the season as it stood.
+        private static void Over(Simulation sim, SeasonContract c, long cost)
+        {
+            TradeState s = State(sim);
+            int good = GoodOf(sim, c.Good), season = (int)(sim.Period % ClockDef.SeasonsPerYear);
+            string city = Def(sim).For(good).Id;
+            int before = s.TrustOf(city);
+            s.SetTrust(city, before - Def(sim).EndTrust);
+            s.Contracts.Remove(c);
+            if (c.From <= sim.Period)
+                s.Records.Add(new TradeRecord { Good = c.Good, Period = sim.Period, Amount = c.Amount, Delivered = c.Delivered, Price = c.Prices[season], Elsewhere = c.Delivered < c.Amount ? Elsewhere(sim, good, season) : Fixed.Zero, Cost = cost, TrustBefore = before, TrustAfter = s.TrustOf(city), Ended = true });
+            sim.Emit(new ContractEnded(sim.State.Clock.SimTime, c.Good, true, cost));
+        }
+
+        /// <summary>
+        /// The house is closed or sold (§3.7): every contract ends as if you had ended it, and what is owed is paid from what its building brought, or on the overdraft whatever its
+        /// limit, so that what it still can't pay becomes your loan like the rest of its debts.
+        /// </summary>
+        internal static void CloseDown(Simulation sim, Business b)
+        {
+            TradeState s = State(sim);
+            if (s == null) return;
+            s.Offers.Clear();
+            long due = s.Owed;
+            s.Owed = 0;
+            foreach (SeasonContract c in s.Contracts.ToArray()) { long cost = EndCost(sim, c); due += cost; Over(sim, c, cost); }
+            if (due <= 0) return;
+            long now = sim.State.Clock.SimTime, draw = due - b.Ledger.Cash;
+            string reference = "business:" + b.Id;
+            if (draw > 0) b.Ledger.Post(now, sim.Period, "ledger.overdraftDrawn", reference, new Posting(Account.Cash, draw), new Posting(Account.Overdraft, -draw));
+            b.Ledger.Post(now, sim.Period, "ledger.exportMissed", reference, new Posting(Account.ContractSettlement, due), new Posting(Account.Cash, -due));
+        }
+
+        // ---- falling behind (§3.5) ----
+
+        private const int WarnHour = 19, SettleHour = 18;
+
+        /// <summary>What a contract would be short of at the season's end if every evening left sent what the last one did; 0 before its first evening, and within the 1% that counts as full.</summary>
+        public static long Behind(Simulation sim, SeasonContract c)
+        {
+            int left = EveningsLeft(sim, SettleHour);
+            if (c.From > sim.Period || left >= sim.Clock.DaysPerSeason) return 0;
+            long t = sim.State.Clock.SimTime, last = t / Day - (t % Day / Hour > SettleHour ? 0 : 1), pace = c.SentDay == last ? c.Sent : 0;
+            long missing = c.Amount - c.Delivered - left * pace;
+            return missing <= 0 || Full(c.Amount - missing, c.Amount) ? 0 : missing;
+        }
+
+        /// <summary>The bell's days: a contract that falls behind is told once this few evenings are left.</summary>
+        public static bool WarnTime(Simulation sim) { return EveningsLeft(sim, SettleHour) <= Def(sim).WarnDays; }
+
+        // Two days before the close, once the evening's goods have left: each contract that will fall short, with what that would cost.
+        private static void Warn(Simulation sim)
+        {
+            TradeState s = State(sim);
+            if (s == null || EveningsLeft(sim, SettleHour) != Def(sim).WarnDays) return;
+            foreach (SeasonContract c in s.Contracts)
+            {
+                long missing = Behind(sim, c);
+                if (missing > 0) sim.Emit(new ContractBehind(sim.State.Clock.SimTime, c.Good, missing, Missed(sim, c, missing, (int)(sim.Period % ClockDef.SeasonsPerYear))));
+            }
         }
 
         /// <summary>The plan (§3.1): an average season of the year with a first contract for each good you make, against its head, the plot and wear.</summary>

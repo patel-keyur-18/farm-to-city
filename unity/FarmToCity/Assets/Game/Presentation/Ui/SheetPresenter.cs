@@ -1854,7 +1854,18 @@ namespace Game.Presentation.Ui
                 Label label = UiKit.Text(r.Label, 32, UiKit.Ink, UiKit.Body);
                 label.style.flexShrink = 1;
                 label.style.whiteSpace = WhiteSpace.Normal;
-                row.Add(label);
+                VisualElement words = label;
+                if (!string.IsNullOrEmpty(r.Note))
+                {
+                    // Its small note under it (Preview 89): written since the mall, never drawn before.
+                    words = new VisualElement { pickingMode = PickingMode.Ignore };
+                    words.style.flexShrink = 1;
+                    words.Add(label);
+                    Label note = UiKit.Text(r.Note, 27, UiKit.Wood, UiKit.Body);
+                    note.style.whiteSpace = WhiteSpace.Normal;
+                    words.Add(note);
+                }
+                row.Add(words);
                 if (!string.IsNullOrEmpty(r.Value))
                 {
                     bool less = r.Value.EndsWith("less") || r.Value.StartsWith("−");

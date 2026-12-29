@@ -4,7 +4,7 @@
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: the City's businesses, Trade (contracts), Era progression (City)
-- Related ADRs: 0367 (the house as built), 0341 (§7 the four City businesses, §9 season contracts), 0236 and 0258 (the mill's and the plant's selling), 0279 (recessions), 0323 (a business's first page)
+- Related ADRs: 0367 (the house as built), 0368 (the contracts as built), 0341 (§7 the four City businesses, §9 season contracts), 0236 and 0258 (the mill's and the plant's selling), 0279 (recessions), 0323 (a business's first page)
 - Depends on specs: 016 (a business and its books), 027 (the trader's forward contracts), 028 (managers), 036 (commercial land), 038 (the rice and oil mill), 042 (the food plant), 049 (the `city` era), 050 (the textile mill)
 - Stories: US-356 (the export house, 5, S57), US-168 (season contracts, 5, S57)
 
@@ -185,10 +185,10 @@ An offer from Sagarbandar
   They pay                75.60 a metre · the market 70.00
   You would earn          about 93,000 a season, after freight
   If you miss a tenth     about 23,500
-  [ Not now ]  [ Sign ]
+  [ Refuse ]  [ Sign ]
 ```
 
-City names are made up. Pictures: the export house, at most 6 computed MB (about 5 as built). Its plan and page are drawn as Preview 88 (`docs/art/s57-356-preview88-export-house.html`).
+City names are made up. Built as Preview 89 (`docs/art/s57-168-preview89-season-contracts.html`): *Refuse* in place of *Not now*, because closing the page already leaves the offer waiting. Pictures: the export house, at most 6 computed MB (about 5 as built). Its plan and page are drawn as Preview 88 (`docs/art/s57-356-preview88-export-house.html`).
 
 ## 8. Acceptance criteria
 
@@ -196,7 +196,7 @@ City names are made up. Pictures: the export house, at most 6 computed MB (about
 | --- | --- | --- |
 | AC-1 | The house is refused before the City and a second time, and stands on the town's plot; its plan names what you make, and says when it is nothing | `ExportHouseTests.Ready`, `MadeAndPlan`, `ExportViewTests.BeforeYouSpend`, `NothingToSend` |
 | AC-2 | A sale costs 3%; with no contract a season costs its head, the plot and wear only; with nobody running it nothing leaves | `ExportHouseTests.Costs`, `SeasonContractTests.NobodyRunsIt` |
-| AC-3 | Offers follow §3.3: a quarter to a half of last season's output, 8 to 12%, four season prices, at most 2, one contract a good, a follow-on without a gap | `SeasonContractTests.Offers` |
+| AC-3 | Offers follow §3.3: a quarter to a half of last season's output, 8 to 12%, four season prices, at most 2, one contract a good, a follow-on without a gap | `SeasonContractTests.Offers`, `NoHouseNoOffers` |
 | AC-4 | Each evening the contract is served first and catches up over the days left; the mill gets the market price, the house the contract's, to the coin | `SeasonContractTests.Delivers`, `CatchesUp` |
 | AC-5 | A short season costs §3.5's sum, carried if it can't be paid; the worked example to the coin | `SeasonContractTests.Short` |
 | AC-6 | Trust moves by §3.6, once a season for a city, and changes no signed contract | `SeasonContractTests.Trust` |
@@ -204,7 +204,7 @@ City names are made up. Pictures: the export house, at most 6 computed MB (about
 | AC-8 | 72 hours away gives the same books as staying; nothing is signed | `SeasonContractTests.Away` |
 | AC-9 | Save, load and clone; older saves load without it | `MigrationTests.City46Trade`, `SeasonContractTests.SaveAndGoOn` |
 | AC-10 | Every page at 80, 100 and 125%, every number with a *Why?*; the books add up | `ExportViewTests`, `BooksAddUpTests`, `SheetLayoutCheck` |
-| AC-11 | On 200 seeds: §9's bands; no money loop (sign and end, enlarge then shrink, a boom season before an offer); the 20% rule | `GateTests.ExportTargets` |
+| AC-11 | On 200 seeds: §9's bands; no money loop (sign and end, enlarge then shrink, a boom season before an offer); the 20% rule | `GateTests.ExportTargets`, `SeasonContractTests.NoMoneyLoop` |
 
 ## 9. Balancing hooks
 

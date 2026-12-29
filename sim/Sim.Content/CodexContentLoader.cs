@@ -8,7 +8,7 @@ namespace Sim.Content
 {
     public static partial class ContentLoader
     {
-        private static readonly string[] CodexNumberNames = { "coins", "count", "percent", "factor", "decimal1" };
+        private static readonly string[] CodexNumberNames = { "coins", "count", "percent", "factor", "decimal1", "city", "price", "unit" };
 
         /// <summary>
         /// <c>codex.json</c> (spec 018 §3.3, §4): the groups (id, icon) and the cards (id, group, trigger kind with its threshold where it

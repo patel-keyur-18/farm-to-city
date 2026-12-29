@@ -130,5 +130,102 @@ namespace Sim.View.Tests
             Assert.That((vm.Icon, vm.Lines.Single(l => l.Banner).Label), Is.EqualTo(("export_house_building", "Being built. The cities write when the season it opens in ends.")));
             Words(ctx, vm);
         }
+
+        // US-168 (Preview 89): an offer, its card, and the house once it is signed; every number with its Why?.
+        [Test]
+        public void AnOffer()
+        {
+            Simulation sim = Situations.Trade();
+            Business b = ExportRules.Of(sim);
+            ViewContext ctx = ViewKit2.Context(sim);
+            int chips = sim.Config.Game.Market.IndexOf("chips"), cloth = sim.Config.Game.Market.IndexOf("cloth");
+            SheetVm house = BusinessSheet.Build(ctx, b.Id);
+            Words(ctx, house);
+            Assert.That(house.Lines.Where(l => l.IsHeader).Select(l => l.Label).Take(3), Is.EqualTo(new[] { "Your contracts", "Signed", "An offer" }));
+            Assert.That(house.Lines.Any(l => l.Label == "Other cities"), Is.False, "every city has something here");
+            LineVm row = Line(house, "Chips to Suryanagar");
+            Assert.That((row.Value, row.Action.Label), Is.EqualTo(("6,000 kg a season for a year", "See the offer")));
+            Assert.That(Line(house, "Mustard oil to Meghgiri").Note, Does.StartWith("Begins when this season ends, in "));
+
+            SheetVm vm = ExportSheets.Offer(ctx, chips);
+            Words(ctx, vm);
+            Assert.That((vm.Title, vm.Subtitle), Is.EqualTo(("An offer from Suryanagar", "Chips, every season for a year")));
+            Assert.That(Line(vm, "Each season").Value, Is.EqualTo("6,000 kg, or 1,500 kg each evening"));
+            Assert.That(Line(vm, "Each season").Note, Is.EqualTo("A quarter of the 24,000 kg you made last season"));
+            Assert.That(Line(vm, "They pay a kilo").Value, Does.Match(@"^Spring [\d.,]+ · Summer [\d.,]+ · Monsoon [\d.,]+ · Winter [\d.,]+$"));
+            Assert.That(Line(vm, "They pay a kilo").Note, Is.EqualTo("8% over each season's usual price, and fixed for the year"));
+            Assert.That(vm.Actions.Select(a => a.Label), Is.EqualTo(new[] { "Refuse", "Sign" }));
+            ConfirmCardVm card = ConfirmCards.For(ctx, vm.Actions[1].Create(Situations.T(sim)));
+            Assert.That((card.Title, card.Subtitle, card.SafeLabel, card.GoLabel), Is.EqualTo(("Sign for a year?", "Chips to Suryanagar", "Not now", "Sign")));
+            Assert.That(card.Rows.Select(r => r.Label), Is.EqualTo(new[] { "Each season", "They pay", "It begins", "It runs" }));
+            Assert.That(card.Warning, Is.EqualTo("It is sent before your own shops are served. Ending it early costs what is missing that season, and 20 trust."));
+            Assert.That(ConfirmCards.For(ctx, vm.Actions[0].Create(Situations.T(sim))), Is.Null, "refusing costs nothing: it is just done");
+            Assert.That(Alerts.Build(ctx).Single(a => a.Text == "Suryanagar offers to buy 6,000 kg of chips a season for a year").Action.Opens?.Kind, Is.EqualTo(ExportSheets.OfferKind));
+
+            Situations.Ok(sim, vm.Actions[1].Create(Situations.T(sim)));
+            Assert.That(ExportSheets.Offer(ctx, chips), Is.Null, "signed");
+            sim.State.Guidance.Skipped = true; // past the first session
+            Assert.That(CodexWatch.Observe(sim, new Sim.Core.Events.SimEvent[] { new Sim.Core.Events.ContractSigned(Situations.T(sim), "chips", 6_000_000) }).Any(f => f.Id == "priceAgreed"), Is.True);
+            Assert.That(ExportSheets.CityPage(ctx, 2).Lines.Any(l => l.Label == "Chips" && l.Note.StartsWith("Begins when")), Is.True);
+            Words(ctx, ExportSheets.CityPage(ctx, 2));
+            Assert.That(ExportSheets.Offer(ctx, cloth), Is.Null);
+        }
+
+        // A city's page, before and after you have dealt with it, and ending a contract from it.
+        [Test]
+        public void ACity()
+        {
+            Simulation sim = Situations.Trade();
+            ViewContext ctx = ViewKit2.Context(sim);
+            SheetVm port = ExportSheets.CityPage(ctx, 0), hill = ExportSheets.CityPage(ctx, 1);
+            foreach (SheetVm x in new[] { port, hill }) Words(ctx, x);
+            Assert.That((port.Title, port.Subtitle), Is.EqualTo(("Sagarbandar", "A port · it buys cloth")));
+            Assert.That(port.Lines[0].Figures.Select(f => f.Value).Take(2), Is.EqualTo(new[] { "6 of 100", "1 of 1" }));
+            Assert.That(Line(port, "Its next offer").Value, Is.EqualTo("26% of what you make, 8.2% over the usual price"));
+            Assert.That(port.Lines.Last().Note, Is.EqualTo("In full · trust 6 more"));
+            Assert.That(hill.Lines[0].Figures.Select(f => f.Value).Take(2), Is.EqualTo(new[] { "4 of 100", "0 of 1" }));
+            Assert.That(hill.Lines.Last().Note, Does.Match(@"^Short: the house paid [\d,]+ coins · trust 2 less$"));
+            Assert.That(hill.Lines.Count(l => l.Label == "End it early"), Is.EqualTo(2), "the one that runs and the one signed");
+
+            LineVm end = hill.Lines.First(l => l.Label == "End it early");
+            ConfirmCardVm card = ConfirmCards.For(ctx, end.Action.Create(Situations.T(sim)));
+            Assert.That((card.Title, card.Hold, card.SafeLabel, card.GoLabel), Is.EqualTo(("End it early?", true, "Keep it", "Hold to end it")));
+            Assert.That(card.Rows.Select(r => r.Label), Is.EqualTo(new[] { "Still missing this season", "The house pays the city", "Its trust in you" }));
+            Assert.That(card.Rows.Last().Value, Is.EqualTo("4, then 0"));
+            Situations.Ok(sim, end.Action.Create(Situations.T(sim)));
+            hill = ExportSheets.CityPage(ctx, 1);
+            Words(ctx, hill);
+            Assert.That(hill.Lines.Any(l => (l.Note ?? "").StartsWith("Ended early")), Is.True);
+            Assert.That(BusinessSheet.Build(ctx, ExportRules.Of(sim).Id).Lines.Any(l => l.Banner && l.Label.Contains("Its promises have cost it more than they brought")), Is.True, "not its daily costs");
+
+            ViewContext before = ViewKit2.Context(Situations.ExportHouse(false));
+            for (int i = 0; i < 3; i++) Words(before, ExportSheets.CityPage(before, i));
+            SheetVm none = ExportSheets.CityPage(before, 2);
+            Assert.That((none.Lines[0].Label, Line(none, "Its trust in you").Value), Is.EqualTo(("You make none of these. A food plant makes all three.", "0 of 100")));
+        }
+
+        // A season that fell short: the message, the season report and the books say the same coins; the bell says it two days ahead.
+        [Test]
+        public void FellShort()
+        {
+            Simulation sim = Situations.Trade();
+            ViewContext ctx = ViewKit2.Context(sim);
+            int rice = sim.Config.Game.Market.IndexOf("rice_milled");
+            SheetVm card = ExportSheets.Short(ctx, rice);
+            Words(ctx, card);
+            Assert.That(card.Title, Is.EqualTo("Rice for Meghgiri fell short"));
+            Assert.That(Line(card, "You sent").Value, Is.EqualTo("30,000 kg of 35,100 kg"));
+            Assert.That(Line(card, "Meghgiri's trust in you").Value, Is.EqualTo("6, now 4"));
+            string cost = Line(card, "The house paid the city").Value;
+            SheetVm season = MoneySheet.Build(ctx, MoneySheet.LastSeason);
+            Assert.That(season.Lines.SkipWhile(l => l.Label != "Promises to other cities").Skip(1).Select(l => l.Note).Take(2), Is.EqualTo(new[] { "In full · trust 6 more", "Short: the house paid " + cost + " · trust 2 less" }));
+            Words(ctx, season);
+            Assert.That(BusinessReportSheet.Build(ctx, ExportRules.Of(sim).Id, "1").Lines.Single(l => l.Label == "Goods a city bought elsewhere").Value, Is.EqualTo("−" + cost));
+            Assert.That(Alerts.Build(ctx).Any(a => a.Text.StartsWith("Rice to Meghgiri will fall about 35,100 kg short in ")), Is.True, "nothing has left this season");
+            Assert.That(ExportSheets.Short(ctx, sim.Config.Game.Market.IndexOf("cloth")), Is.Null);
+            sim.AdvanceTo((Situations.T(sim) / sim.Clock.SecondsPerSeason + 2) * sim.Clock.SecondsPerSeason + 60);
+            sim.State.Businesses.Trade.Records.RemoveAll(r => r.Period == sim.Period - 1);
+            Assert.That(ExportSheets.Short(ctx, rice), Is.Null, "past");
+        }
     }
 }

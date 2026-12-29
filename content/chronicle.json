@@ -43,6 +43,8 @@
     { "id": "college", "icon": "village_college" },
     { "id": "hospital", "icon": "village_hospital" },
     { "id": "city", "icon": "place_council_hall" },
-    { "id": "familyGraduate", "icon": "village_college" }
+    { "id": "familyGraduate", "icon": "village_college" },
+    { "id": "firstContract", "icon": "scroll" },
+    { "id": "fullTrust", "icon": "star" }
   ]
 }

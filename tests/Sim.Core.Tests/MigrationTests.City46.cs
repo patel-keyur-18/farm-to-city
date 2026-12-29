@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Sim.Core.Business;
 using Sim.Core.Commands;
 using Sim.Core.Definitions;
+using Sim.Core.Maths;
 using Sim.Core.Saves;
 using Sim.Core.Town;
 using static Sim.Core.Tests.TestSim;
@@ -26,6 +27,9 @@ namespace Sim.Core.Tests
             ItKit.Close(sim);
             ExportKit.Sign(sim, "cloth", 4_000);
             ExportRules.State(sim).SetTrust("sagarbandar", 6);
+            ExportRules.State(sim).Records.Add(new TradeRecord { Good = "cloth", Period = sim.Period - 1, Amount = 4_000, Delivered = 3_000, Price = Fixed.FromInt(75), Elsewhere = Fixed.FromInt(84), Cost = 9_000 * Finance.Money.Coin, TrustBefore = 11, TrustAfter = 6 });
+            ExportRules.State(sim).Offers.Add(new TradeOffer { Good = "chips", Amount = 500_000, Prices = Enumerable.Repeat(Fixed.FromInt(75), 4).ToArray() });
+            ExportRules.State(sim).Owed = 1_000 * Finance.Money.Coin;
             sim.AdvanceTo(Uses.T(sim) + 38 * 3600);
             File.WriteAllBytes(City46Fixture, SaveCodec.Write(sim.State.Clone(), sim.Config, Wall0, maxLogEntries: 0));
         }
@@ -54,6 +58,8 @@ namespace Sim.Core.Tests
             SeasonContract c = ExportRules.State(sim).Contracts.Single();
             GoodMade made = ExportRules.MadeOf(sim, ExportKit.Good(sim, "cloth"));
             Assert.That((c.Good, c.Amount, c.Delivered, ExportRules.State(sim).TrustOf("sagarbandar")), Is.EqualTo(("cloth", 4_000L, 1_000L, 6)));
+            TradeState t = ExportRules.State(sim);
+            Assert.That((t.Records.Single(x => x.TrustBefore == 11).Cost, t.Offers.Single(x => x.Good == "chips").Amount, t.Owed), Is.EqualTo((9_000 * Finance.Money.Coin, 500_000L, 1_000 * Finance.Money.Coin)));
             Assert.That((made.Now > 0, made.Last > 0, ExportRules.Of(sim).Status), Is.EqualTo((true, true, BusinessStatus.Open)));
             ExportKit.To(sim, 0, 19);
             Assert.That(c.Delivered, Is.EqualTo(2_000L));

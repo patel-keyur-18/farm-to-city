@@ -603,6 +603,16 @@ namespace Sim.Core.Commands
 
         /// <summary>The business hasn't this much in its own cash.</summary>
         BusinessCash,
+
+        // Spec 052 §3.7 (season contracts, US-168)
+        /// <summary>The export house is up for sale: no contract is signed for its buyer.</summary>
+        ExportForSale,
+
+        /// <summary>A contract with another city is running or signed: the export house is not sold.</summary>
+        ContractRunning,
+
+        /// <summary>No contract for that good.</summary>
+        NoContract,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

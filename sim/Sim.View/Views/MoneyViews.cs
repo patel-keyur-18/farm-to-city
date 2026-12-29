@@ -260,6 +260,7 @@ namespace Sim.View.Views
 
             if (last)
             {
+                ExportSheets.AddSeason(ctx, vm, season.Period); // spec 052 §3.5: what you promised other cities
                 vm.Lines.Add(new LineVm(s.Get("season.report"), s.Get("season.reportNote"))
                     { Action = ActionVm.Open("report", s.Get("money.seeReport"), new SheetRequest("Report", season.Period)) });
                 return vm;

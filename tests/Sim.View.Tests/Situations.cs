@@ -809,8 +809,36 @@ namespace Sim.View.Tests
             sim.State.Township.Events.Effects.Clear();
             int cloth = sim.Config.Game.Market.IndexOf("cloth");
             Sim.Core.Business.ExportRules.MadeOf(sim, cloth).Last = 112_000;
+            Sim.Core.Business.ExportRules.State(sim).Offers.Clear();
             if (contract) Sim.Core.Business.ExportRules.State(sim).Contracts.Add(new Sim.Core.Business.SeasonContract { Good = "cloth", Amount = 28_000, From = sim.Period, Prices = Enumerable.Range(0, 4).Select(k => Sim.Core.Business.ExportRules.Price(sim, cloth, k, 0)).ToArray() });
             sim.AdvanceTo(T(sim) + 37 * 3600);
+            sim.State.Township.Events.Waiting.Clear();
+            sim.State.Township.Events.Effects.Clear();
+            sim.DrainEvents();
+            return sim;
+        }
+
+        /// <summary>The same export house a season later (spec 052, US-168): a full season behind it with one city, a short one with another, an offer waiting, a contract signed and one behind.</summary>
+        public static Simulation Trade()
+        {
+            Simulation sim = ExportHouse();
+            var ex = Sim.Core.Business.ExportRules.State(sim);
+            Ok(sim, new PutCash(T(sim), Sim.Core.Business.ExportRules.Of(sim).Id, 2_000_000_00));
+            int rice = sim.Config.Game.Market.IndexOf("rice_milled"), oil = sim.Config.Game.Market.IndexOf("mustard_oil"), chips = sim.Config.Game.Market.IndexOf("chips");
+            Sim.Core.Definitions.CityDef Hill = Sim.Core.Business.ExportRules.Def(sim).For(rice);
+            Sim.Core.Maths.Fixed[] Prices(int good) { return Enumerable.Range(0, 4).Select(k => Sim.Core.Business.ExportRules.Price(sim, good, k, 0)).ToArray(); }
+            ex.SetTrust(Hill.Id, 6);
+            ex.Contracts[0].Delivered = 28_000;
+            ex.Contracts.Add(new Sim.Core.Business.SeasonContract { Good = "rice_milled", Amount = 35_100_000, Delivered = 30_000_000, From = sim.Period - 1, Prices = Prices(rice) });
+            sim.State.Township.Events.Effects.Clear();
+            sim.AdvanceTo((T(sim) / sim.Clock.SecondsPerSeason + 1) * sim.Clock.SecondsPerSeason + 3600);
+            foreach (var m in new[] { (chips, 24_000_000L), (oil, 25_200_000L) }) { Sim.Core.Business.ExportRules.Made(sim, m.Item1, 1); Sim.Core.Business.ExportRules.MadeOf(sim, m.Item1).Last = m.Item2; }
+            ex.Offers.Clear();
+            ex.Offers.Add(new Sim.Core.Business.TradeOffer { Good = "chips", Amount = 6_000_000, Prices = Prices(chips) });
+            ex.Contracts.Add(new Sim.Core.Business.SeasonContract { Good = "mustard_oil", Amount = 6_300_000, From = sim.Period + 1, Prices = Prices(oil) });
+            sim.State.Township.Events.Waiting.Clear();
+            sim.State.Township.Events.Effects.Clear();
+            sim.AdvanceTo(T(sim) + 2 * 86_400 + 10 * 3600);
             sim.State.Township.Events.Waiting.Clear();
             sim.State.Township.Events.Effects.Clear();
             sim.DrainEvents();
@@ -1017,6 +1045,7 @@ namespace Sim.View.Tests
             yield return ItFirm();
             yield return ExportHouse();
             yield return ExportHouse(false);
+            yield return Trade();
             yield return Tenders();
             yield return Council();
             yield return RiceMill();

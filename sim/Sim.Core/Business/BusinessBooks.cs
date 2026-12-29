@@ -297,6 +297,7 @@ namespace Sim.Core.Business
                 l.Post(now, sim.Period, sale == null ? "ledger.businessSold" : "ledger.buildingsToBuyer", reference, parts.ToArray());
             }
 
+            if (t.IsExport) ExportRules.CloseDown(sim, b); // its contracts end, and what they cost is paid (spec 052 §3.7)
             Town.TaxRules.PayFee(sim, b); // the town's market fee leaves with the shop (spec 040 §3.6)
             LightRules.Pay(sim, b, sim.Period); // and the evening light it owes (spec 049 §3.10)
             long overdraft = Overdrawn(b), owed = loan != null && loan.IsOpen ? CreditRules.OwedNow(sim, loan) : 0;

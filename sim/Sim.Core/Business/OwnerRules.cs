@@ -221,6 +221,7 @@ namespace Sim.Core.Business
             if (o == null || o.Kind != DealKind.BuyOut) return CommandResult.Reject(RejectReason.UnknownOffer);
             Business b = sim.State.Businesses.Find(o.BusinessId);
             if (b == null || b.Status != BusinessStatus.Open) return CommandResult.Reject(RejectReason.NotOpen);
+            if (ExitRules.Bound(sim, b)) return CommandResult.Reject(RejectReason.ContractRunning);
             Answer(sim, o, true, false);
             b.CompletesAt = 0; // a listing is over: this buyer has come
             ExitRules.SellNow(sim, b, o.Share, (int)o.Who, o.Cash);

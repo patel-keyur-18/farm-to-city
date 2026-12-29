@@ -68,5 +68,7 @@ The developer panel opens by holding the time card.
 | 24 | Settings → text size 125%, then row 23 again | Nothing cut off or overlapping. Set it back to 100% | |
 | 25 | Look at the export house by the highway, west of the solar park, at the usual and the farthest zoom | The hall, the lorries in its yard and the open gate are clear at a glance | |
 | 26 | Tap it → its contracts → the *?* of one | You can tell what is on time, and follow the price down to what is left a metre or a kilo | |
+| 27 | When a city writes: See the offer → read down to the risk → Sign | You know what you promise, what the house would earn and what a tenth missing costs before you sign | |
+| 28 | Close the app for a day with a contract running, then open it | What left each evening shows on the house's page; a phone note comes if a contract falls behind | |
 
 **What to report:** the screenshots of rows 3 and 4, the seconds of row 5, and anything that looked wrong, crowded or unclear.

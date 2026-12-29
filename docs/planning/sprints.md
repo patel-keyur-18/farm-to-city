@@ -1928,14 +1928,14 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 | --- | --- | --- | --- | --- | --- |
 | US-355 | The IT firm | [F12.9](features/F12.9-city-businesses.md) | 5 | Must | Done, approved |
 | US-356 | The export house | [F12.9](features/F12.9-city-businesses.md) | 5 | Must | Done, approved |
-| US-168 | Season contracts with three cities | [F18.5](features/F18.5-trade-with-other-cities.md) | 5 | Must | To do |
+| US-168 | Season contracts with three cities | [F18.5](features/F18.5-trade-with-other-cities.md) | 5 | Must | Built, waits for review |
 | US-328 | Traffic and avenues | [F17.2](features/F17.2-transport-and-logistics.md) | 5 | Should | To do |
 
 **Order of work**
 
 - [x] 1. US-355: its page and three sizes previewed (Preview 87), approved, then its code (ADR 0366)
 - [x] 2. US-356: its plan and page previewed (Preview 88), approved, then its code (ADR 0367)
-- [ ] 3. US-168: the offer, a city's page and the season report previewed, approved, then the code; it sells through the export house
+- [x] 3. US-168: the offer, a city's page and the season report previewed (Preview 89), approved, then the code (ADR 0368)
 - [ ] 4. US-328: the road's page and the Traffic layer previewed, approved, then the code (cut first if the sprint runs over)
 - [ ] 5. The independent review and its fixes; the pull request out of draft
 - [ ] 6. `balance.yml` at 200 seeds read in the background

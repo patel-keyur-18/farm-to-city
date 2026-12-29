@@ -377,6 +377,48 @@ namespace Sim.Core.Commands
         }
     }
 
+    /// <summary>Signs a city's offer for a good (spec 052 §3.3): the same amount each season for a year, from the next close.</summary>
+    public sealed class SignContract : TimedCommand
+    {
+        public string GoodId { get; }
+
+        public SignContract(long at, string goodId) : base(at) { GoodId = goodId; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = ExportRules.Sign(sim, GoodId);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>Says no to a city's offer (spec 052 §3.3): it costs nothing.</summary>
+    public sealed class RefuseOffer : TimedCommand
+    {
+        public string GoodId { get; }
+
+        public RefuseOffer(long at, string goodId) : base(at) { GoodId = goodId; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = ExportRules.Refuse(sim, GoodId);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>Ends a season contract early (spec 052 §3.7): what is still to be sent this season is bought elsewhere at your cost, and the city trusts you less.</summary>
+    public sealed class EndContract : TimedCommand
+    {
+        public string GoodId { get; }
+
+        public EndContract(long at, string goodId) : base(at) { GoodId = goodId; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = ExportRules.End(sim, GoodId);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
     /// <summary>Whether people from other cities fill the IT firm's empty desks, from the next close (spec 051 §3.5).</summary>
     public sealed class SetOutsiders : TimedCommand
     {

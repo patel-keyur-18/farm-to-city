@@ -520,6 +520,12 @@ namespace Sim.View.Views
                 return (s.Get("notify.FestivalDay.title", "name", n.CropId == null ? s.Get("festival.any") : s.Get("festival." + n.CropId)), s.Get("notify.FestivalDay.body"));
             if (n.Kind == NotifyKind.PetitionDue || n.Kind == NotifyKind.PetitionDone || n.Kind == NotifyKind.PetitionLapsed)
                 return (n.CropId == null ? s.Get(k + ".any") : s.Get(k + ".title", "topic", s.Get("chronicle.topic." + n.CropId)), s.Get(k + ".body"));
+            if (n.Kind == NotifyKind.ContractsOffered || n.Kind == NotifyKind.ContractBehind) // spec 052 §5: the good and its city
+            {
+                int good = n.CropId == null ? -1 : ctx.Sim.Config.Game.Market.IndexOf(n.CropId);
+                bool offer = n.Kind == NotifyKind.ContractsOffered;
+                return (good < 0 ? s.Get(offer ? k + ".title" : k + ".any") : s.Get(offer ? k + ".city" : k + ".title", "city", ExportSheets.City(ctx, good), "good", offer ? Names.Of(ctx, n.CropId).ToLowerInvariant() : Names.Of(ctx, n.CropId)), s.Get(k + ".body"));
+            }
             if (n.Kind == NotifyKind.FeedLow)
                 return (s.Get("notify.FeedLow.title", "good", Names.Of(ctx, n.CropId)), s.Get("notify.FeedLow.body"));
             bool counted = n.Kind == NotifyKind.CropReady || n.Kind == NotifyKind.BedReady || n.Kind == NotifyKind.FruitRipe || n.Kind == NotifyKind.HandsWork;

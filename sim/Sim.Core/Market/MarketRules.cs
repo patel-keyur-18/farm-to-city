@@ -9,12 +9,14 @@ namespace Sim.Core.Market
     public static class MarketRules
     {
         /// <summary>basePrice × PriceIndex × seasonalFactor (a price-controlled good ignores the index), coins per unit.</summary>
-        public static Fixed RegionalPrice(Simulation sim, int good)
+        public static Fixed RegionalPrice(Simulation sim, int good) { return RegionalPrice(sim, good, (int)Calendar.SeasonAt(sim.State.Clock.SimTime, sim.Clock)); }
+
+        /// <summary>The same with a season's factor: at a close the market of the season that has just ended (spec 052 §3.5).</summary>
+        internal static Fixed RegionalPrice(Simulation sim, int good, int season)
         {
             MarketDefs defs = sim.Config.Game.Market;
             GoodDef g = defs.Goods[good];
             Fixed index = g.PriceControlled ? Fixed.One : sim.State.Market.PriceIndex;
-            int season = (int)Calendar.SeasonAt(sim.State.Clock.SimTime, sim.Clock);
             Fixed p = g.BasePrice * index * defs.Region.SeasonalFactor(good, season) * Town.EventRules.PriceFactor(sim, good); // a boom or a slump (spec 027 §3.2)
             // Today's market (spec 011 §3.1b): produce only; inputs keep their seasonal price.
             return g.Kind == GoodKind.Produce && !g.PriceControlled ? p * sim.State.Market.DailyFactor[good] : p;

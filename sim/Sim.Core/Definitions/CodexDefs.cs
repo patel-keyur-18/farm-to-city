@@ -3,8 +3,8 @@ using Sim.Core.Maths;
 
 namespace Sim.Core.Definitions
 {
-    /// <summary>How a Codex card's number is shown (spec 018 §3.3): money, a whole number, a percent, a factor, fertility to one decimal.</summary>
-    public enum CodexNumber { Coins, Count, Percent, Factor, Decimal1 }
+    /// <summary>How a Codex card's number is shown (spec 018 §3.3): money, a whole number, a percent, a factor, fertility to one decimal; and of a good, the city that buys it, a price of one and the unit it is priced by.</summary>
+    public enum CodexNumber { Coins, Count, Percent, Factor, Decimal1, City, Price, Unit }
 
     /// <summary>
     /// A Concept Codex card (spec 018 §3.3, ADR 0095 §7): its group, the moment that finds it (a trigger kind the view layer knows, with
@@ -39,7 +39,7 @@ namespace Sim.Core.Definitions
             "depreciation", "appreciation", "yield", "buildingUp",
             "hiringUncertainty", "marketWage", "retention", "trainingRoi", "employerReputation",
             "publicGoods", "longTermInvestment",
-            "publicMoney", "budgetPriority", "tiedGrants", "borrowing", "creditRating", "mandate", "opposition", "tenders", "conflictOfInterest", "secondarySchool", "townCouncil", "policeFire", "riverDownstream", "riverFlood", "workBond", "ownCollege", "aCity",
+            "publicMoney", "budgetPriority", "tiedGrants", "borrowing", "creditRating", "mandate", "opposition", "tenders", "conflictOfInterest", "secondarySchool", "townCouncil", "policeFire", "riverDownstream", "riverFlood", "workBond", "ownCollege", "aCity", "priceAgreed",
         };
 
         /// <summary>Kinds that take a threshold.</summary>

@@ -99,6 +99,7 @@ namespace Sim.Core.Saves
             BuildCleaningPlant, // spec 050 §3.6 (save schema 45)
             LetUnit, AnswerLease, // spec 051 §3.2 (save schema 45)
             SetDesks, SetOutsiders, // spec 051 §3.5 (save schema 46)
+            SignContract, RefuseOffer, EndContract, // spec 052 (save schema 46)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -270,6 +271,9 @@ namespace Sim.Core.Saves
                 case AnswerLease c: At(c, Tag.AnswerLease); w.WriteLong(c.BusinessId); w.WriteLong(c.TenantId); w.WriteBool(c.Renew); break;
                 case SetDesks c: At(c, Tag.SetDesks); w.WriteLong(c.BusinessId); w.WriteInt(c.Projects); break;
                 case SetOutsiders c: At(c, Tag.SetOutsiders); w.WriteLong(c.BusinessId); w.WriteBool(c.On); break;
+                case SignContract c: At(c, Tag.SignContract); w.WriteString(c.GoodId); break;
+                case RefuseOffer c: At(c, Tag.RefuseOffer); w.WriteString(c.GoodId); break;
+                case EndContract c: At(c, Tag.EndContract); w.WriteString(c.GoodId); break;
                 case GiveFamilyPost c: At(c, Tag.GiveFamilyPost); w.WriteLong(c.CitizenId); w.WriteLong(c.BusinessId); break;
                 case SponsorStudent c: At(c, Tag.SponsorStudent); w.WriteLong(c.CitizenId); w.WriteInt((int)c.Subject); break;
                 case DeclineScholarship c: At(c, Tag.DeclineScholarship); w.WriteLong(c.CitizenId); break;
@@ -577,6 +581,9 @@ namespace Sim.Core.Saves
                 case Tag.AnswerLease: return new AnswerLease(at, r.ReadLong(), r.ReadLong(), r.ReadBool());
                 case Tag.SetDesks: return new SetDesks(at, r.ReadLong(), r.ReadInt());
                 case Tag.SetOutsiders: return new SetOutsiders(at, r.ReadLong(), r.ReadBool());
+                case Tag.SignContract: return new SignContract(at, r.ReadString());
+                case Tag.RefuseOffer: return new RefuseOffer(at, r.ReadString());
+                case Tag.EndContract: return new EndContract(at, r.ReadString());
                 case Tag.GiveFamilyPost: return new GiveFamilyPost(at, r.ReadLong(), r.ReadLong());
                 case Tag.SponsorStudent: return new SponsorStudent(at, r.ReadLong(), (Town.ScholarSubject)r.ReadInt());
                 case Tag.DeclineScholarship: return new DeclineScholarship(at, r.ReadLong());
