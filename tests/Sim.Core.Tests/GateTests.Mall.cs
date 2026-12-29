@@ -31,7 +31,7 @@ namespace Sim.Core.Tests
             double median = left[left.Count / 2];
             TestContext.Out.WriteLine("MALL left a season median " + median.ToString("0") + ", 10th " + left[left.Count / 10].ToString("0") + ", 90th " + left[left.Count * 9 / 10].ToString("0") + " over " + left.Count + " seasons; payback " + (1_000_000 / median).ToString("0.0"));
             Assert.That(median, Is.InRange(53_000.0, 107_000.0), "about 80,000, within a third");
-            Assert.That(1_000_000 / median, Is.InRange(9.0, 19.0), "payback in seasons");
+            Assert.That(1_000_000 / median, Is.InRange(9.0, 19.0), "payback in seasons, before wear and tax");
 
             // The big tenants are worth having, not a must: the best mix beats twelve small shops by 5 to 20%.
             Simulation one = MallKit.City(1500);

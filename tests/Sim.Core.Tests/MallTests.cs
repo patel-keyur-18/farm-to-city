@@ -14,7 +14,7 @@ using static Sim.Core.Tests.TestSim;
 
 namespace Sim.Core.Tests
 {
-    /// <summary>A City of a size, with the grid and the solar park, and a mall on two commercial acres of yours by a road.</summary>
+    /// <summary>A City of a size, with the grid and the solar park, and a mall on the town's plot by the highway.</summary>
     internal static class MallKit
     {
         public static Simulation City(int people = 1500, ulong seed = 42)
@@ -197,6 +197,8 @@ namespace Sim.Core.Tests
             Assert.That(super.Rent, Is.EqualTo(Market.MarketRules.Indexed(sim, 16_000 * Coin)).Within(1000 * Coin), "fixed");
             Assert.That(shop.Sales, Is.GreaterThan(0));
             Assert.That(shop.Rent, Is.EqualTo(System.Math.Max(shop.Minimum, Money.MulRate(shop.Sales, d.RentShare))), "the more of the two");
+            Assert.That((double)shop.Sales, Is.EqualTo(MallRules.MoneyFor(sim, d, 0) * 1.33 * 1.4 / 12).Within(shop.Sales * 0.03), "a third more visitors for the supermarket");
+            Assert.That((double)shop.Rent / shop.Sales, Is.EqualTo(0.12).Within(0.0001), "12% of what it sold: more than its smallest");
             Assert.That(ManagerRules.Sales(b.Reports.Last()), Is.EqualTo(super.Rent + shop.Rent), "in its own books");
             Assert.That(income, Is.EqualTo(0), "each season starts again");
         }
@@ -277,23 +279,160 @@ namespace Sim.Core.Tests
             Assert.That(full, Is.EqualTo(20));
         }
 
-        // AC-7
+        // The app is shut at the midnight a season ends on, and opened in the morning.
+        private static void Sleep(Simulation sim)
+        {
+            sim.State.Township.Events.Waiting.Clear();
+            sim.AdvanceTo(TreasuryTests.NextClose(sim) - 3600);
+            sim.AdvanceAway(9 * 3600, 9 * 3600, false);
+        }
+
+        // AC-7: what a season's end changes waits for you and lands when you are back, in the away report: a shop you let go, one that can't pay, and who asks.
         [Test]
         public void Away()
         {
             Simulation sim = MallKit.City();
             Business.Business b = MallKit.Open(sim);
-            MallTenant bad = MallKit.Let(sim, b, "clothes");
+            MallTenant bad = MallKit.Let(sim, b, "clothes"), gone = MallKit.Let(sim, b, "phones"), kept = MallKit.Let(sim, b, "shoes");
+            sim.AdvanceTo(Uses.T(sim) + 25 * 3600);
+            var asked = new HashSet<long>(b.Mall.Asking.Select(n => n.Id));
+            for (int i = 0; i < 4; i++)
+            {
+                Sleep(sim);
+                Assert.That(b.Mall.Asking, Is.Not.Empty);
+                Assert.That(b.Mall.Asking.All(n => asked.Add(n.Id)), Is.True, "sleep " + i + ": others ask, none of them twice");
+            }
+            bad.Trouble = 5;
+            Ok(sim, new AnswerLease(Uses.T(sim), b.Id, gone.Id, false));
+            sim.DrainEvents();
+            sim.State.Township.Events.Waiting.Clear();
+            sim.AdvanceTo(TreasuryTests.NextClose(sim) - 3600);
+            long to = kept.LeaseTo;
+            Assert.That(MallRules.LastSeason(sim, bad), Is.True);
+            sim.StepAway(Uses.T(sim) + 5 * 3600);
+            Assert.That(b.Mall.Tenants, Has.Count.EqualTo(3), "nobody goes while you are away");
+            Assert.That(sim.DrainEvents().OfType<TenantLeft>(), Is.Empty);
+            long cash = b.Ledger.Cash;
+            sim.AdvanceAway(8 * 3600, 8 * 3600, false); // until noon: two hours of trading in the new season
+            Assert.That(b.Mall.Tenants, Is.EqualTo(new[] { kept }), "when you are back");
+            Assert.That(kept.LeaseTo, Is.EqualTo(to + 4), "unanswered, it renews");
+            Assert.That(sim.LastAwayReport.OfType<TenantLeft>().Select(e => (e.TenantId, e.CouldNotPay)), Is.EquivalentTo(new[] { (bad.Id, true), (gone.Id, false) }));
+            Assert.That(b.Ledger.Cash, Is.GreaterThan(cash), "they paid for the hours they traded on");
+            Assert.That(MallRules.LetUnits(sim, b), Is.EqualTo(1));
+            Assert.That((sim.State.Ledger.Reconcile(), b.Ledger.Reconcile(), sim.State.Treasury.Ledger.Reconcile()), Is.EqualTo(((string)null, (string)null, (string)null)));
+        }
+
+        // A lease kept in its last season isn't ended by that season's sales: "it stays" is a promise.
+        [Test]
+        public void KeptIsKept()
+        {
+            Simulation sim = MallKit.City();
+            Business.Business b = MallKit.Open(sim);
+            MallTenant shop = MallKit.Let(sim, b, "clothes");
             sim.AdvanceTo(Uses.T(sim) + 25 * 3600);
             for (int i = 0; i < 4; i++) MallKit.Close(sim);
-            bad.Trouble = 5;
-            var asking = b.Mall.Asking.Select(n => n.Id).ToList();
-            Assert.That(asking, Is.Not.Empty);
-            sim.AdvanceTo(TreasuryTests.NextClose(sim) - 3600);
-            Assert.That(MallRules.LastSeason(sim, bad), Is.True);
-            sim.AdvanceAway(72 * 3600, 72 * 3600, false);
-            Assert.That(b.Mall.Tenants, Is.EqualTo(new[] { bad }), "a lease that ends while you are away renews");
-            Assert.That(b.Mall.Asking.Select(n => n.Id), Is.EqualTo(asking), "nobody is refused by your absence");
+            shop.Trouble = 1;
+            shop.Minimum *= 3; // a hard last season
+            Ok(sim, new AnswerLease(Uses.T(sim), b.Id, shop.Id, true));
+            MallKit.Close(sim);
+            Assert.That((b.Mall.Tenants.Contains(shop), shop.Trouble, shop.LeaseTo), Is.EqualTo((true, 0, sim.Period + 3)));
+        }
+
+        // A supermarket that opens for the season's last hours brings its crowd for those hours only.
+        [Test]
+        public void LateSupermarket()
+        {
+            long Paid(bool late, out long told)
+            {
+                Simulation sim = MallKit.City();
+                Business.Business b = MallKit.Open(sim);
+                MallTenant shop = MallKit.Let(sim, b, "clothes");
+                sim.AdvanceTo(Uses.T(sim) + 25 * 3600);
+                MallKit.Close(sim);
+                long close = TreasuryTests.NextClose(sim);
+                sim.State.Township.Events.Waiting.Clear();
+                sim.AdvanceTo(close - 35 * 3600); // let at 13:00, open at 13:00 the next day: 8 of the season's 44 hours
+                if (late) MallKit.Let(sim, b, "supermarket");
+                sim.AdvanceTo(close - 3600);
+                told = MallRules.RentThisSeason(sim, b, shop);
+                sim.AdvanceTo(close + 60);
+                return shop.Rent;
+            }
+            long alone = Paid(false, out _), with = Paid(true, out long said);
+            Assert.That((double)with / alone, Is.EqualTo(1 + 0.33 * 8 / 44).Within(0.02));
+            Assert.That((double)said, Is.EqualTo((double)with).Within(with * 0.02), "and the page said so");
+        }
+
+        // Closing or selling it before the season ends: its shops pay for their days first, and the town gets its land rent.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RentsBeforeItGoes(bool sold)
+        {
+            Simulation sim = MallKit.City();
+            Business.Business b = MallKit.Open(sim);
+            MallKit.Fill(sim, b);
+            MallKit.Close(sim);
+            sim.State.Township.Events.Waiting.Clear();
+            sim.AdvanceTo(TreasuryTests.NextClose(sim) - 1800);
+            long due = b.Mall.Tenants.Sum(x => MallRules.RentThisSeason(sim, b, x)), before = -b.Ledger.Balance(Account.Sales), land = b.Ledger.Balance(Account.Rent);
+            Assert.That(due, Is.GreaterThan(80_000 * Coin));
+            Ledger books = b.Ledger;
+            if (sold) ExitRules.SellNow(sim, b, Fixed.One, 0, 0); else Ok(sim, new CloseBusiness(Uses.T(sim), b.Id));
+            JournalEntry rents = books.Entries.Last(e => e.DescriptionKey == "ledger.mallRents");
+            Assert.That((double)rents.Postings.Single(p => p.Account == Account.Cash).Amount, Is.EqualTo((double)(due - before)).Within(due * 0.02));
+            Assert.That(books.Entries.Last(e => e.DescriptionKey == "ledger.mallPlot").Postings.Single(p => p.Account == Account.Rent).Amount, Is.GreaterThan(5_000 * Coin));
+            Assert.That((sim.State.Ledger.Reconcile(), b.Ledger.Reconcile(), sim.State.Treasury.Ledger.Reconcile()), Is.EqualTo(((string)null, (string)null, (string)null)));
+        }
+
+        // AC-13: no money loop. Building it and closing it loses money, and ending every lease to let the unit again never beats keeping the shops.
+        [Test]
+        public void NoLoop()
+        {
+            long Worth(bool churn)
+            {
+                Simulation sim = MallKit.City();
+                Business.Business b = MallKit.Open(sim);
+                MallKit.Fill(sim, b);
+                for (int i = 0; i < 10; i++)
+                {
+                    if (churn)
+                    {
+                        foreach (MallTenant t in b.Mall.Tenants.Where(t => MallRules.LastSeason(sim, t)).ToList()) Ok(sim, new AnswerLease(Uses.T(sim), b.Id, t.Id, false));
+                        foreach (MallName n in b.Mall.Asking.ToList()) sim.Execute(new LetUnit(Uses.T(sim), b.Id, n.Id));
+                    }
+                    MallKit.Close(sim);
+                }
+                return b.Ledger.Cash;
+            }
+            long kept = Worth(false), churned = Worth(true);
+            TestContext.WriteLine("kept " + kept / Coin + ", let again " + churned / Coin);
+            Assert.That(churned, Is.LessThan(kept));
+
+            Simulation one = MallKit.City(0);
+            long before = one.State.Ledger.Cash;
+            Business.Business mall = MallKit.Open(one);
+            Ok(one, new CloseBusiness(Uses.T(one), mall.Id));
+            Assert.That(before - one.State.Ledger.Cash, Is.GreaterThan(300_000 * Coin), "40% of the building is gone");
+        }
+
+        // A second floor with nobody left on the list: others ask the day it opens. It takes no settings and no place in the general manager's group.
+        [Test]
+        public void FloorAsksAndNoPosts()
+        {
+            Simulation sim = MallKit.City(2300);
+            Business.Business b = MallKit.Open(sim);
+            MallKit.Fill(sim, b);
+            b.Mall.Asking.Clear();
+            long t = Uses.T(sim);
+            Ok(sim, new EnlargeBusiness(t, b.Id, 1));
+            b.Mall.Asking.Clear();
+            sim.AdvanceTo(System.Math.Min(t + 71 * 3600, TreasuryTests.NextClose(sim) - 60));
+            b.Mall.Asking.Clear();
+            sim.AdvanceTo(t + 73 * 3600);
+            Assert.That(b.Mall.Asking, Is.Not.Empty);
+            Assert.That(sim.Execute(new SetBusiness(Uses.T(sim), b.Id, 8, 12, Fixed.One, 0, false)).Reason, Is.EqualTo(RejectReason.InvalidArgument));
+            sim.State.Businesses.Holding = new Holding { Name = new PersonName(0, 0), Skill = Fixed.FromInt(60), Wage = 100 };
+            Assert.That(HoldingRules.CanJoin(sim, b.Id), Is.EqualTo(RejectReason.CannotJoinHolding));
         }
 
         // AC-10
@@ -319,7 +458,7 @@ namespace Sim.Core.Tests
             Assert.That((b.Mall.Dark, shop.Hours), Is.EqualTo((false, hours + 2)));
             long whole = MallRules.Expected(sim, b, shop);
             MallKit.Close(sim);
-            Assert.That((double)shop.Sales, Is.EqualTo(whole * 41.0 / 44).Within(whole * 0.35), "three hours of forty-four sold nothing");
+            Assert.That((double)shop.Sales, Is.EqualTo(whole * 41.0 / 44).Within(whole * 0.02), "three hours of forty-four sold nothing");
         }
 
         // AC-11: a clone and a save hold it, and closing the mall frees both acres and its shops' customers.

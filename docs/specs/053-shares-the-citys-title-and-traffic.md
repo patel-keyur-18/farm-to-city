@@ -40,12 +40,14 @@ All opens with the City. Names are made up and are checked against real companie
 ```
 each day at 6:00:  price = price × (1 + growth ÷ 4 + most × (r1 + r2 − 1))      r1, r2: two seeded rolls from 0 to 1
 on news:           price = price × (1 + the news's change), in the same step in which you are first told
-at the close:      dividend = the shares you hold × price × the dividend, into your wallet
+at the close:      dividend = the shares you have held since the last close × price × the dividend, into your wallet
 ```
 
 - Every company starts at 100 coins a share. A day's price is a pure roll of the company and the day, so waiting or reloading never changes it.
 - The price moves in the same step as the news, never after it, and nothing is announced about how it will come back. So knowing the news earns nothing.
 - `growth` is set so that the averages below hold with the news and the failures counted.
+- Shares bought since the last close get no dividend at this one, so buying on a season's last evening and selling before 6:00 earns nothing (G8). The buying page says when the first one comes: "First dividend in 6 days". Selling takes the newest shares first.
+- *Drought*, *heatwave*, *flood* and *recession* are the town's events (spec 027), never the weather of the 3-day forecast, which a player could buy ahead of.
 - The *Why?* of a price names the last news with its change, and says that the rest is ordinary buying and selling.
 
 What one game year (four seasons) does to 1,00,000 coins, dividends counted (the savings deposit: about 1,06,000):
@@ -66,7 +68,7 @@ What one game year (four seasons) does to 1,00,000 coins, dividends counted (the
 | A season later | At the next close it fails or recovers | 0.50 |
 | It recovers | Its price goes to 90% of what it was before the warning | 0.90 |
 | It fails | You get a tenth of what your shares were worth before the warning, and they are gone. Another made-up company of the same kind takes its place at the next close, at 100 coins | 0.10 |
-| Away | Neither falls while you are away: it waits for the first close you are there for | |
+| Away | Neither falls while you are away: the close's roll waits, and lands when you next open the game (G9) | |
 
 Over 100 seasons (400 real days) one risky company fails with a chance of about 4 in 10. Selling at the warning and holding on earn the same on average.
 
@@ -85,7 +87,7 @@ Over 100 seasons (400 real days) one risky company fails with a chance of about 
 
 ### 3.4 The City's title (G4, G5, US-165)
 
-At the close of Winter, once the City has stood a whole game year, each title's points are what the year gave over its goal. The town gets the title with the most points, if that is 100% or more; else it has none.
+At the close of Winter, once the City has stood a whole game year, each title's points are what the year gave over its goal. Every title at 100% or more is reached. With one reached, the town gets it; with several, you choose on one card, each with what it gives (G10); with none, it has no title.
 
 | Title | Read over the year | Goal | What it gives for the next year |
 | --- | --- | --- | --- |
@@ -95,7 +97,8 @@ At the close of Winter, once the City has stood a whole game year, each title's 
 | **Green City** | the environment score (spec 026), averaged over the four closes | 80 | people fall ill 10% less often; the hotel gets a tenth more guests |
 | **City of Trade** | what the three cities paid on your contracts (spec 052) | 30,00,000 | contracts signed that year pay 0.5% more |
 
-- A tie goes to the title the town holds already, then to the table's order.
+- The card waits for you, and until the next close. Unanswered, the town keeps the title it holds if that is reached again, else it takes the one with the most points, then the table's order.
+- So a mill that makes twice its goal of cloth does not decide it for you: Learning can never pass 125% (nobody reads more than 100%), nor can Green City.
 - It stands under the town's name on the Town page and the time card's page, in the Chronicle and the Almanac. Its page shows all five with how near each is, all year.
 - While a rival chair runs the town, titles are read just the same.
 - The goals are set after measuring the City bots: about half the towns should hold a title in their second City year.
@@ -116,7 +119,7 @@ load = (people whose nearest named road it is + 10 × lorry loads a day in the s
 | Busy | A warning in words. It costs nothing | |
 | Jammed | Haulage over that road and a truck's running cost there: a quarter more. Bus trips on it: a quarter fewer. Both on top of the road's condition (spec 039 §3.3) | 0.25 |
 | Never sudden | One step a season at most. A road that jams was busy for at least one season first | |
-| Away | A step to busy or jammed waits for the first close you are there for. A step back to clear does not wait | |
+| Away | A step to busy or jammed waits, and lands when you next open the game (G9). A step back to clear does not wait | |
 | Shown | The road's page: the word, how full it is out of 60, and who fills it (people, lorries). The bell when a road jams. A **Traffic** layer in the overlays: the six roads in three colours | |
 
 Today, by people alone: the village lane is busy in the town of 1,100 (58 an acre), and the main road, the farm road and the village lane are busy in the town of 2,350 (44, 44 and 41).
@@ -149,9 +152,9 @@ Today, by people alone: the village lane is busy in the town of 1,100 (58 an acr
 | `titles.json` (new) | each title: `id`, `read`, `goal`, what it gives | goals above 0; a known reading |
 | `roads.json` | `busy`, `jammed`, `loadPeople`, `busShare`, `jamHaulage`, `jamBus`; `avenue` (price, times, upkeep) | busy < jammed; shares 0 to 1 |
 
-**State.** Save schema 46 (Sprint 57): each road's traffic step, held step, loads this season and last, whether it is an avenue. Save schema 47 (Sprint 58): each company's price, its last prices (16 days), last news, trouble, which name it bears; the shares you hold and what you paid; the title, the year's readings so far. Each hashed once used.
+**State.** Save schema 46 (Sprint 57): each road's traffic step, held step, loads this season and last, whether it is an avenue. Save schema 47 (Sprint 58): each company's price, its last prices (16 days), last news, trouble, which name it bears; the shares you hold, those held since the last close and what you paid; what a close left waiting while you were away; the title, the titles waiting for your choice, the year's readings so far. Each hashed once used.
 
-**Processing order.** The day's prices at 6:00 after the day's events. At the close: dividends, trouble and its end, then the wallet's other business; traffic after haulage is counted; the title last, at Winter's close.
+**Processing order.** The day's prices at 6:00 after the day's events. At the close: dividends, trouble and its end, then the wallet's other business; traffic after haulage is counted; the title last, at Winter's close. Back from an away advance: trouble and its end, then a road's held step, before the away report is made.
 
 ## 5. Commands and events
 
@@ -159,6 +162,7 @@ Today, by people alone: the village lane is busy in the town of 1,100 (58 an acr
 | --- | --- | --- |
 | `BuyShares(company, count)` | before the City; no room by debts, by the limit or by cash (each with its own reason) | bought at the day's price and the fee |
 | `SellShares(company, count)` | more than you hold | sold at the day's price less the fee |
+| `ChooseTitle(title)` | no choice waiting; a title not reached | the town's title until next Winter |
 | `WidenRoad(road, inFull, gift)` | before the City; not paved, or worn; work under way; an avenue already; short of cash | sanctioned in 4 days, or begun |
 
 | Event | Consumers |
@@ -166,7 +170,7 @@ Today, by people alone: the village lane is busy in the town of 1,100 (58 an acr
 | `SharePriceNews(company, news, change)` | the company's row, the away card |
 | `CompanyInTrouble`, `CompanyFailed`, `CompanyRecovered` | the bell, a phone note, the away card |
 | `DividendPaid(amount)` | the season report |
-| `TitleGiven(title)`, `TitleLost` | a banner, the Chronicle, the away card |
+| `TitleGiven(title)`, `TitleLost`, `TitleToChoose` | a banner, the Chronicle, the away card; a card to choose |
 | `TrafficChanged(road, step)`, `AvenueOpened(road)` | the bell, the road's page, the away card |
 
 ## 6. Decision card
@@ -176,6 +180,7 @@ Today, by people alone: the village lane is busy in the town of 1,100 (58 an acr
 | Put 1,00,000 in one risky company | 1,00,500 | usually about 11,000 more in a year | may lose a quarter in a bad year, or nearly all if it fails | sell any day |
 | Spread it over all six | 1,00,500 | the same on average | a bad year loses almost nothing | sell any day |
 | Sell at the warning | half of it is gone | nothing more to lose | you miss a recovery | buy again |
+| Choose the title, when several are reached | none | that one's bonus for a year | the others give nothing this year | next Winter |
 | Aim for a title | the mill, the school, the fields it needs | one small bonus a year | none for missing it | every year |
 | Widen the village lane | 36,000 from the town | twice the room | 400 more upkeep a season | none |
 | More buses instead | 1,50,000 a bus | its people count half | fares, and homes brought nearer | sell the company |
@@ -210,12 +215,12 @@ Village lane                                  the road's page
 | --- | --- | --- |
 | AC-1 | Prices follow §3.1: the same seed and day give the same price; no day moves a company more than its most and its news | `ShareTests.Prices` |
 | AC-2 | News moves the companies it names in the step it is told, and a player who acts on it earns no more on average than one who doesn't | `ShareTests.News` |
-| AC-3 | Dividends at the close, of the price that day; none from the risky ones | `ShareTests.Dividends` |
-| AC-4 | Trouble halves, then fails or recovers a season later; a failure pays a tenth and a new name comes; neither while away | `ShareTests.Trouble`, `Away` |
+| AC-3 | Dividends at the close, of the price that day, on shares held since the last close and no others; none from the risky ones | `ShareTests.Dividends`, `BoughtLastEvening` |
+| AC-4 | Trouble halves, then fails or recovers a season later; a failure pays a tenth and a new name comes; neither while away, and both land on return, also for a player who sleeps through every close | `ShareTests.Trouble`, `Away` |
 | AC-5 | Buying stops at the room of §3.3: debts, the limit, cash; the fee both ways | `ShareTests.Room` |
 | AC-6 | A loan past its last notice takes shares after the deposit, only what is overdue | `ForeclosureTests.Shares` |
-| AC-7 | The title goes to the reading furthest over its goal, or to none; a tie as §3.4; the bonus lasts a year | `TitleTests.Given`, `None`, `Bonus` |
-| AC-8 | Loads as §3.5; one step a season; a worse step waits while you are away; buses halve a road's people | `TrafficTests.Load`, `Steps`, `Buses` |
+| AC-7 | One title reached is given, several are yours to choose, none gives none; unanswered as §3.4; the bonus lasts a year | `TitleTests.Given`, `Choose`, `None`, `Bonus` |
+| AC-8 | Loads as §3.5; one step a season; a worse step waits while you are away and lands on return; buses halve a road's people | `TrafficTests.Load`, `Steps`, `Buses` |
 | AC-9 | A jam costs haulage a quarter more and buses a quarter of their trips, and nothing else | `TrafficTests.Jammed` |
 | AC-10 | An avenue: price, both ways to pay, time, twice the room and the upkeep | `TrafficTests.Avenue` |
 | AC-11 | Save, load and clone; older saves load without them | `MigrationTests.City46`, `City47` |
@@ -244,9 +249,12 @@ Village lane                                  the road's page
 | G2 Are the companies alike? (2026-12-29) | A: two safe (salt and soap, electricity; a dividend every season), two in the middle (food, lorries), two risky (cement, computers; no dividend, and only these can fail). Each lives from something different; its price moves the day the news comes |
 | G3 Buying while you owe money (2026-12-29) | A: only with the cash you have beyond what you owe on your own loans (a business's loan doesn't count), said in one line on the buying page. A new loan later leaves the shares you hold; you buy no more until cash is above what you owe. A loan past its last notice may take the shares' value as it takes the savings deposit (ADR 0331) |
 | G3b How much you may hold (2026-12-29) | B: up to 5,00,000 in each company by what you paid, 30,00,000 in all, at first-year prices (about 80,000 a season on average with all six full; 2,00,000 each was recommended, so that shares stay below a full mall). What you hold may grow past it. Buying and selling each cost 0.5%. The balance run checks ADR 0016's 20% rule with a town that holds all six |
-| G4 The titles (2026-12-29) | A: only when earned. Five, each with a goal for the year: City of Weavers (cloth made), City of Farms (what your fields harvested), City of Learning (graduates in the town, and people who can read), Green City (clean air and river, the solar park), City of Trade (what the contracts with the three cities brought in). The town gets the one it passed by the most; with none reached it has no title, and the page shows how near each is |
+| G4 The titles (2026-12-29) | A: only when earned. Five, each with a goal for the year: City of Weavers (cloth made), City of Farms (what your fields harvested), City of Learning (graduates in the town, and people who can read), Green City (clean air and river, the solar park), City of Trade (what the contracts with the three cities brought in). With none reached it has no title, and the page shows how near each is. (The one passed by the most won until G10) |
 | G5 What a title gives (2026-12-29) | A: each helps with what earned it, for the year. Weavers: your cloth sells for 0.5% more. Farms: the trader pays 3% more for your crops. Learning: every family 2 points happier, and more want to move in. Green: people fall ill a little less often, and the hotel gets a tenth more guests. Trade: new contracts pay 0.5% more. First guesses; the balance run sets them |
 | G6 What makes a road busy or jammed (2026-12-29) | A: the people whose nearest named road it is, plus 10 for each lorry load a day, for each acre of its length. Busy from 40, a warning only; jammed from 60: lorries cost a quarter more on it and buses make a quarter fewer trips |
 | G7 Who pays for an avenue (2026-12-29) | A: as paving today: the town 30% and the district the rest, or the town in full at once. 15,000 an acre, twice the room, twice the upkeep |
+| G8 Who gets a dividend (2026-12-29, Sprint 56's review) | A: only shares held since the last season's end. Before it, 10,00,000 bought on a season's last evening and sold before 6:00 earned about 5,000 for nothing |
+| G9 A season that ends while you sleep (2026-12-29, Sprint 56's review) | A: what waits for you happens when you next open the game: a company's trouble and its end, a road's jam, as the mall's leases (spec 051 G9). Waiting for "a close you are there for" would have waited for ever for a player who sleeps at midnight |
+| G10 Which title, when several are reached (2026-12-29, Sprint 56's review) | A: you choose, on one card a game year. By the most points a medium mill (209% of its goal) was City of Weavers every year |
 
 **Open:** none.

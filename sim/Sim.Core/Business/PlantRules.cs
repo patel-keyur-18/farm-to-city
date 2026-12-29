@@ -66,7 +66,9 @@ namespace Sim.Core.Business
             s.CapToday += HourCapacity(sim, b);
         }
 
-        // ---- the prices ----
+        // ---- the prices (today's, or with a season 0 to 3 its usual ones: the plan's) ----
+
+        private static Fixed Price(Simulation sim, int good, int season) { return season < 0 ? MarketRules.RegionalPrice(sim, good) : MarketRules.UsualPrice(sim, good, season); }
 
         /// <summary>A kilo of a line's input bought: the regional price and the mandi's commission, or the neighbours' milk at the dairy's price.</summary>
         public static Fixed BuyPrice(Simulation sim, Business b, int line, int good)
@@ -75,25 +77,26 @@ namespace Sim.Core.Business
             return BuyPrice(sim, t, line, good, b.Id);
         }
 
-        public static Fixed BuyPrice(Simulation sim, BusinessTypeDef t, int line, int good, long businessId)
+        public static Fixed BuyPrice(Simulation sim, BusinessTypeDef t, int line, int good, long businessId, int season = -1)
         {
             PlantLine l = t.Plant.Lines[line];
             if (l.Neighbours) return BusinessRules.NeighbourMilkPrice(sim, t);
+            if (season >= 0) return Price(sim, good, season) * (Fixed.One + t.Plant.Commission);
             return MarketRules.BuyRegional(sim, good) * (Fixed.One + t.Plant.Commission) * EventRules.CostFactor(sim, EventEffect.Inputs, businessId);
         }
 
         /// <summary>What the goods of a kilo of input bring from the wholesaler (coins).</summary>
-        public static Fixed Brings(Simulation sim, PlantDef m, PlantLine l)
+        public static Fixed Brings(Simulation sim, PlantDef m, PlantLine l, int season = -1)
         {
-            Fixed worth = l.Yield * MarketRules.RegionalPrice(sim, l.Output) * m.WholesaleShare;
-            return l.By < 0 ? worth : worth + l.ByYield * MarketRules.RegionalPrice(sim, l.By) * m.WholesaleShare;
+            Fixed worth = l.Yield * Price(sim, l.Output, season) * m.WholesaleShare;
+            return l.By < 0 ? worth : worth + l.ByYield * Price(sim, l.By, season) * m.WholesaleShare;
         }
 
         /// <summary>What a kilo of input leaves before wages at today's prices (coins): the output's wholesale price × the yield, less its price and the power.</summary>
-        public static Fixed MarginPerKg(Simulation sim, BusinessTypeDef t, int line, int good, long businessId)
+        public static Fixed MarginPerKg(Simulation sim, BusinessTypeDef t, int line, int good, long businessId, int season = -1)
         {
             PlantLine l = t.Plant.Lines[line];
-            return Brings(sim, t.Plant, l) - BuyPrice(sim, t, line, good, businessId) - l.PowerPerKg * sim.State.Market.PriceIndex * SolarRules.Rate(sim);
+            return Brings(sim, t.Plant, l, season) - BuyPrice(sim, t, line, good, businessId, season) - l.PowerPerKg * sim.State.Market.PriceIndex * SolarRules.Rate(sim);
         }
 
         public static Fixed MarginPerKg(Simulation sim, Business b, int line, int good) { return MarginPerKg(sim, BusinessRules.TypeOf(sim, b), line, good, b.Id); }
@@ -102,26 +105,26 @@ namespace Sim.Core.Business
         /// The valley sends a fruit only in its own season (owner, 2026-12-20): a tree fruit is bought only while its tree fruits (<c>trees.json</c>: mango in summer, guava in
         /// the monsoon and winter, banana and papaya all year). Every other good is always there; your own store is not subject to it.
         /// </summary>
-        public static bool InSeason(Simulation sim, int good)
+        public static bool InSeason(Simulation sim, int good, int season = -1)
         {
             foreach (var tree in sim.Config.Game.Farm.Trees)
-                if (tree.FruitGood == good) return tree.FruitingSeasons[(int)Calendar.SeasonAt(sim.State.Clock.SimTime, sim.Clock)];
+                if (tree.FruitGood == good) return tree.FruitingSeasons[season < 0 ? (int)Calendar.SeasonAt(sim.State.Clock.SimTime, sim.Clock) : season];
             return true;
         }
 
         /// <summary>A line's inputs, cheapest first (by today's price).</summary>
-        public static List<int> Order(Simulation sim, BusinessTypeDef t, int line)
+        public static List<int> Order(Simulation sim, BusinessTypeDef t, int line, int season = -1)
         {
             var list = new List<int>(t.Plant.Lines[line].Inputs);
-            list.Sort((a, c) => { int k = MarketRules.RegionalPrice(sim, a).CompareTo(MarketRules.RegionalPrice(sim, c)); return k != 0 ? k : a.CompareTo(c); });
+            list.Sort((a, c) => { int k = Price(sim, a, season).CompareTo(Price(sim, c, season)); return k != 0 ? k : a.CompareTo(c); });
             return list;
         }
 
         /// <summary>The best margin among a line's inputs.</summary>
-        public static Fixed BestMargin(Simulation sim, BusinessTypeDef t, int line, long businessId)
+        public static Fixed BestMargin(Simulation sim, BusinessTypeDef t, int line, long businessId, int season = -1)
         {
             Fixed best = Fixed.FromInt(-1_000_000);
-            foreach (int g in t.Plant.Lines[line].Inputs) { if (!InSeason(sim, g)) continue; Fixed m = MarginPerKg(sim, t, line, g, businessId); if (m > best) best = m; }
+            foreach (int g in t.Plant.Lines[line].Inputs) { if (!InSeason(sim, g, season)) continue; Fixed m = MarginPerKg(sim, t, line, g, businessId, season); if (m > best) best = m; }
             return best;
         }
 
@@ -134,34 +137,41 @@ namespace Sim.Core.Business
         // ---- the plan ----
 
         /// <summary>
-        /// A season as planned (spec 042 §3.1): a day at its defaults at today's prices, the lines best first until the capacity is full, each buying the valley's limit
-        /// (your own crop is left out: it earns the same margin) against the head's wage, the crew's, repairs and wear.
+        /// An average season of the year as planned (spec 042 §3.1; ADR 0318's rule, since an input's price swings from season to season): in each of the four, a day at its
+        /// defaults at the season's usual prices, the lines best first until the capacity is full, each buying the valley's limit (your own crop is left out: it earns the same
+        /// margin), against the head's wage, the crew's, repairs and wear.
         /// </summary>
         internal static BusinessRules.Projection Projected(Simulation sim, BusinessTypeDef t, bool runYourself, long loan, int size)
         {
+            const int Seasons = 4;
             PlantDef m = t.Plant;
             int days = sim.Clock.DaysPerSeason;
             Fixed index = sim.State.Market.PriceIndex;
             CrewSize s = t.Crew.Sizes[size];
-            long room = s.Capacity, bought = 0, grain = 0, sales = 0, power = 0, carried = 0;
-            var order = new List<int>();
-            for (int i = 0; i < m.Lines.Count; i++) order.Add(i);
-            order.Sort((a, c) => { int k = BestMargin(sim, t, c, 0).CompareTo(BestMargin(sim, t, a, 0)); return k != 0 ? k : a.CompareTo(c); });
-            foreach (int i in order)
+            long bought = 0, grain = 0, sales = 0, power = 0, carried = 0;
+            for (int season = 0; season < Seasons; season++)
             {
-                PlantLine l = m.Lines[i];
-                long q = System.Math.Min(room, Valley(l, size));
-                int g = Order(sim, t, i).Find(x => InSeason(sim, x));
-                if (q <= 0 || g < 0 || MarginPerKg(sim, t, i, g, 0) <= Fixed.Zero) continue;
-                room -= q;
-                bought += q;
-                grain += MarketRules.Value(sim, g, q, BuyPrice(sim, t, i, g, 0));
-                power += Money.Value(q, l.PowerPerKg * index * SolarRules.Rate(sim), 1000);
-                sales += MarketRules.Value(sim, l.Output, Makes(sim, l.Yield, l.Output, q), MarketRules.RegionalPrice(sim, l.Output) * m.WholesaleShare);
-                if (l.By >= 0) sales += MarketRules.Value(sim, l.By, Makes(sim, l.ByYield, l.By, q), MarketRules.RegionalPrice(sim, l.By) * m.WholesaleShare);
-                carried += Carried(sim, m, i, q);
+                long room = s.Capacity;
+                var order = new List<int>();
+                for (int i = 0; i < m.Lines.Count; i++) order.Add(i);
+                order.Sort((a, c) => { int k = BestMargin(sim, t, c, 0, season).CompareTo(BestMargin(sim, t, a, 0, season)); return k != 0 ? k : a.CompareTo(c); });
+                foreach (int i in order)
+                {
+                    PlantLine l = m.Lines[i];
+                    long q = System.Math.Min(room, Valley(l, size));
+                    List<int> grown = Order(sim, t, i, season).FindAll(x => InSeason(sim, x, season));
+                    if (q <= 0 || grown.Count == 0 || MarginPerKg(sim, t, i, grown[0], 0, season) <= Fixed.Zero) continue;
+                    int g = grown[0];
+                    room -= q;
+                    bought += q;
+                    grain += MarketRules.Value(sim, g, q, BuyPrice(sim, t, i, g, 0, season));
+                    power += Money.Value(q, l.PowerPerKg * index * SolarRules.Rate(sim), 1000);
+                    sales += MarketRules.Value(sim, l.Output, Makes(sim, l.Yield, l.Output, q), Price(sim, l.Output, season) * m.WholesaleShare);
+                    if (l.By >= 0) sales += MarketRules.Value(sim, l.By, Makes(sim, l.ByYield, l.By, q), Price(sim, l.By, season) * m.WholesaleShare);
+                    carried += Carried(sim, m, i, q);
+                }
             }
-            grain *= days; power *= days; sales *= days; bought *= days; carried *= days;
+            grain = grain * days / Seasons; power = power * days / Seasons; sales = sales * days / Seasons; bought = bought * days / Seasons; carried = carried * days / Seasons;
             long cost = BusinessRules.Cost(sim, t, -1, size);
             long repairs = Money.MulRate(cost, t.RepairsShare);
             long depreciation = MarketRules.Indexed(sim, s.BuildingValue) / t.BuildingLifeSeasons + MarketRules.Indexed(sim, s.EquipmentValue) / t.EquipmentLifeSeasons;

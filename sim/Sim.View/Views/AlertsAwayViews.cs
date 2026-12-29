@@ -330,8 +330,8 @@ namespace Sim.View.Views
                 });
             RepairViews.Alerts(ctx, list); // spec 046 §7
             PetitionNotes.Alerts(ctx, list); // spec 026 §3.2, ADR 0336
-            PlantSheets.Alerts(ctx, list);
-            MallSheets.Alerts(ctx, list); // spec 051 §5: dark, a lease ending, units standing empty // spec 042 §3.2: a plant idle for want of the grid
+            PlantSheets.Alerts(ctx, list); // spec 042 §3.2: a plant idle for want of the grid
+            MallSheets.Alerts(ctx, list); // spec 051 §5: dark, a lease ending, units standing empty
             FestivalSheet.Alerts(ctx, list); // spec 026 §3.1
             ElectionSheet.Alerts(ctx, list); // spec 041 §3.3: poll day tomorrow; the count is in
             EventSheet.Alerts(ctx, list); // spec 027: a card waits for an answer; a disaster's countdown
@@ -580,6 +580,8 @@ namespace Sim.View.Views
                     news.Add(new LineVm(s.Get("away.town"), s.Get("away.festival", "name", FestivalSheet.Name(ctx, fh.Kind), "venue", PeopleWords.Mid(FestivalSheet.VenueName(ctx, fh.Venue))), "away", (long)AwayRow.Town) { Icon = "place_council_hall", Note = s.Get("away.festivalNote") });
             foreach (SimEvent e in events) // spec 046 §3.4: a building that wore, never under "and N more"
                 if (e is RepairMissed rm) news.Add(new LineVm(s.Get("away.town"), RepairViews.Toast(ctx, rm), "away", (long)AwayRow.Town) { Icon = "place_council_hall" });
+            LineVm mall = MallSheets.Gone(ctx, events); // a shop that left waits for you to let its unit (spec 051 §3.2): never under it either
+            if (mall != null) news.Add(mall);
             if (!ElectionRules.InOpposition(sim)) // a rival chair answers petitions
                 foreach (SimEvent e in events)
                     if (e is PetitionEnded pe) news.Add(new LineVm(s.Get("away.town"), PetitionNotes.Ended(ctx, pe.Topic, pe.Status), "away", (long)AwayRow.Town) { Icon = "place_council_hall" });
@@ -738,7 +740,7 @@ namespace Sim.View.Views
                     case HouseUpgraded hu when hu.Owner != 0:
                         rows.Add(Row(s.Get("away.town"), s.Get("away.buildersFloors"), "family_house")); break;
                     case HouseUpgraded hu when hu.Owner == 0: rows.Add(Row(s.Get("away.town"), s.Get("away.houseUpgraded", "home", TownWords.Home(ctx, hu.BuildingId)), "family_house")); break; // US-152
-                    case TenantMovedIn _: case TenantLeft _: case LeaseEnding _: rows.Add(Row(s.Get("business.mall"), MallSheets.Away(ctx, e), "mall")); break; // spec 051 §5
+                    case TenantMovedIn _: case LeaseEnding _: rows.Add(Row(s.Get("business.mall"), MallSheets.Away(ctx, e), "mall")); break; // spec 051 §5
                     case RiverTurned rt: rows.Add(Row(s.Get("away.town"), s.Get("away.river." + rt.State), "place_council_hall")); break; // spec 042 §3.6
                     case BuildingEnlarged be: rows.Add(Row(s.Get("away.town"), EnlargeSheet.Done(ctx, be), EnlargeSheet.Picture(sim, be.Building))); break; // spec 047 §3.5
                     case UtilityBuilt ub: rows.Add(Row(s.Get("away.town"), s.Get("away.utilityBuilt", "name", PeopleWords.Mid(UtilitySheet.Name(ctx, ub.Utility))), ub.Utility == Sim.Core.Definitions.UtilityDef.Recycling ? "utility_recycling" : "place_" + UtilitySheet.Ids[ub.Utility] + "_plot")); break; // spec 025 §3.1

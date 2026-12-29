@@ -64,6 +64,8 @@ The crew follows spec 038 §3.1: a worker's post pays 30,000 a season, your town
 | Medium | 2,09,000 | 2,30,000 | 5,79,000 |
 | Large | 3,04,000 | 3,35,000 | 8,34,000 |
 
+**The plan page shows an average season of the year** with nothing going wrong, the same on every day you look: 2,14,000, 3,84,000 and 5,54,000 for a head of ordinary skill, so the price comes back in 7 to 8 seasons, and in 11 to 14 in the hardest case above. Cotton's price swings: a mill earns nearly three times as much in the best season as in the worst.
+
 Before G7 a small mill left alone lost about 4,25,000 a season. The reserve matters: a mill that holds no cash beyond its pay can miss the next season's.
 
 ### 3.4 Selling (G4, US-353)
@@ -173,7 +175,7 @@ Textile mill · 100 workers
 | AC-11 | Every page at 80, 100 and 125%, every number with a *Why?* | `TextileViewTests`, `SheetLayoutCheck` |
 | AC-14 | It covers both acres of a two-acre plot at every size; a one-acre plot, or one half taken, is refused; closing it frees both | `TextileTests.TwoAcres`, `TextileViewTests.OnTheMap` |
 | AC-13 | A strike or breakdown left unanswered is dealt with by the head from the mill's cash or overdraft; not when you run it, nor past the overdraft; answered by you, you pay | `TextileTests.HeadAnswers` |
-| AC-12 | On 200 seeds: §3.3's profits and paybacks; no money loop; cotton doesn't move the eras' pace or the 20% rule beyond their limits | `GateTests.TextileTargets`, `ArchetypeTests` |
+| AC-12 | On 200 seeds: §3.3's profits and paybacks; no money loop; cotton doesn't move the eras' pace or the 20% rule beyond their limits | `GateTests.TextileTargets`, `TextileTests.Season`, `NoLoop`, `ArchetypeTests` |
 
 ## 9. Balancing hooks
 

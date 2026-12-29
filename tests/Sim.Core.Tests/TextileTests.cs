@@ -304,21 +304,46 @@ namespace Sim.Core.Tests
             Assert.That(sim.State.Clone().ComputeHash(), Is.EqualTo(sim.State.ComputeHash()));
         }
 
-        // AC-12, one town (the 200 seeds are GateTests.TextileTargets): what each size earns a season, run by a hired head.
-        [TestCase(0, 150_000L)]
-        [TestCase(1, 300_000L)]
-        [TestCase(2, 450_000L)]
-        public void Season(int size, long target)
+        // AC-12: no money loop. Built and closed it loses money, and your own cotton through the mill earns no more than the same cotton sold and the valley's milled.
+        [Test]
+        public void NoLoop()
         {
             Simulation sim = MillKit.City();
-            BusinessPlan plan = BusinessRules.Project(sim, MillKit.Def(sim), false, 0, Fixed.One, 0, -1, Uses.Tile(sim, "est1"), size);
+            long before = sim.State.Ledger.Cash;
+            Business.Business b = MillKit.Open(sim, 0);
+            Ok(sim, new CloseBusiness(Uses.T(sim), b.Id));
+            Assert.That(before - sim.State.Ledger.Cash, Is.GreaterThan(600_000 * Coin), "40% of the building and machines, and the pay");
+            int cotton = sim.Config.Game.Market.IndexOf("cotton");
+            Assert.That(PlantRules.BuyPrice(sim, MillKit.Def(sim), 0, cotton, 0), Is.GreaterThan(MarketRules.Floor(sim, cotton)), "bought dearer than the trader pays you: nothing to gain by buying and selling");
+        }
+
+        // AC-12: the plan is the year's average season, the same whenever you look, and about what a year with nothing going wrong earns (the events are GateTests.TextileTargets).
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        public void Season(int size)
+        {
+            Simulation sim = MillKit.City();
             Business.Business b = MillKit.Open(sim, size);
-            for (int s = 0; s < 3; s++) { sim.State.Treasury.Condition[5] = Fixed.One; sim.AdvanceTo((sim.Period + 1) * sim.Clock.SecondsPerSeason + 60); }
+            BusinessPlan plan = null;
+            var plans = new System.Collections.Generic.List<double>();
+            for (int s = 0; s < 5; s++)
+            {
+                long close = (sim.Period + 1) * sim.Clock.SecondsPerSeason + 60;
+                while (Uses.T(sim) < close) { sim.State.Township.Events.Effects.Clear(); sim.State.Township.Events.Waiting.Clear(); sim.State.Treasury.Condition[5] = Fixed.One; sim.AdvanceTo(System.Math.Min(close, Uses.T(sim) + 86_400)); }
+                plan = BusinessRules.Project(sim, MillKit.Def(sim), false, 0, Fixed.One, 0, -1, Uses.Tile(sim, "est1"), size);
+                plans.Add(plan.Profit / (double)sim.State.Market.PriceIndex.Raw);
+            }
+            Assert.That(plans.Max() / plans.Min(), Is.LessThan(1.02), "the same in every season");
             var last = b.Reports.Last();
             TestContext.Out.WriteLine("size " + size + ": plan " + plan.Profit / Coin + ", season " + string.Join(" ", b.Reports.Select(x => BusinessBooks.NetProfit(x) / Coin)) + ", index " + sim.State.Market.PriceIndex.Raw / 4294967296.0);
             foreach (Account a in new[] { Account.Sales, Account.CostOfGoodsSold, Account.Power, Account.HiredLabour, Account.TransportAndSelling, Account.Repairs, Account.Depreciation, Account.Rent })
                 TestContext.Out.WriteLine("  " + a + " " + last.Balance(a) / Coin);
-            Assert.That(plan.Profit / (double)MarketRules.Indexed(sim, target * Coin), Is.InRange(0.67, 1.33));
+            // The plan reckons with a head of ordinary skill; this one is better, so the mill took in more. By the cotton it milled, the year earned what the plan says.
+            BusinessRules.Projection p = BusinessRules.Projected(sim, MillKit.Def(sim), false, 0, Fixed.One, 0, null, -1, Uses.Tile(sim, "est1"), size);
+            var year = b.Reports.Skip(b.Reports.Count - 4).ToList();
+            double kilos = year.Average(x => (double)x.OwnGrams) / p.OwnGrams, day = p.Sales - p.Wheat - p.Power - p.Haulage;
+            Assert.That(year.Average(x => (double)BusinessBooks.NetProfit(x)), Is.EqualTo(day * kilos - (p.Costs - p.Wheat - p.Power - p.Haulage)).Within(0.08 * plan.Profit), "a year's four seasons");
         }
     }
 }

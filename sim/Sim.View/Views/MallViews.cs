@@ -171,7 +171,7 @@ namespace Sim.View.Views
             if (let < units)
             {
                 int asking = b.Mall.Asking.Count;
-                LineVm empty = Named(s.Plural("mall.empty", units - let), asking == 0 ? s.Get("mall.nobodyAsks") : s.Plural("mall.ask", asking), id, Empty, "mall");
+                LineVm empty = Named(s.Plural("mall.empty", units - let), asking == 0 ? s.Get(MallRules.AnyWouldCome(sim, b) ? "mall.othersLater" : "mall.nobodyAsks") : s.Plural("mall.ask", asking), id, Empty, "mall");
                 if (asking > 0) empty.Action = new ActionVm("mallAsk", s.Get("mall.seeWho"), null, ActionKind.Primary, true, null, null, new SheetRequest(AskKind, id));
                 vm.Lines.Add(empty);
             }
@@ -406,7 +406,17 @@ namespace Sim.View.Views
             if (free > 0 && b.Mall.Asking.Count > 0) list.Add(new AlertVm { Level = AlertLevel.Info, Text = s.Get("mall.alertAsk", "units", s.Plural("mall.empty", free)), Action = ActionVm.Open("mallAsk:" + b.Id, s.Get("mall.seeWho"), new SheetRequest(AskKind, b.Id)) });
         }
 
-        /// <summary>The away card's line for a shop that moved in or left.</summary>
+        /// <summary>The away card's one line for the shops that left the mall, or null.</summary>
+        public static LineVm Gone(ViewContext ctx, IReadOnlyList<SimEvent> events)
+        {
+            var left = new List<TenantLeft>();
+            foreach (SimEvent e in events) if (e is TenantLeft l) left.Add(l);
+            if (left.Count == 0) return null;
+            string text = left.Count == 1 ? Away(ctx, left[0]) : ctx.Strings.Get("mall.awayLeftMany", "names", ProgressSheet.And(ctx, left.ConvertAll(l => l.Name)));
+            return new LineVm(ctx.Strings.Get("business.mall"), text, "away", (long)AwayRow.Town) { Icon = "mall" };
+        }
+
+        /// <summary>What the card, or the message when you are here, says of a shop that moved in or left.</summary>
         public static string Away(ViewContext ctx, SimEvent e)
         {
             return e is TenantMovedIn m ? ctx.Strings.Get("mall.awayIn", "name", m.Name) : e is TenantLeft l ? ctx.Strings.Get(l.CouldNotPay ? "mall.awayCould" : "mall.awayLeft", "name", l.Name) : ctx.Strings.Get("mall.awayLease", "name", ((LeaseEnding)e).Name);
@@ -453,7 +463,7 @@ namespace Sim.View.Views
             MallTenant x = Find(sim, id / 100, out Business b);
             if (x == null) return WhyView.Words(ctx, "mall.goneTitle", null, "mall.goneLine");
             MallDef d = MallRules.Def(sim, b);
-            if (row == This) return Rent(ctx, b, x.Name, MallRules.Trade(sim, b, x.Trade), b.Mall.Tenants.IndexOf(x), MallRules.RentThisSeason(sim, b, x), x.Open ? x.Minimum : 0, MallRules.Part(sim, b, x));
+            if (row == This) return Rent(ctx, b, x.Name, MallRules.Trade(sim, b, x.Trade), b.Mall.Tenants.IndexOf(x), MallRules.RentThisSeason(sim, b, x), x.Open ? x.Minimum : 0, b.Mall.Tenants.ConvertAll(y => MallRules.Part(sim, b, y)));
             string value = row == Last ? Coins(ctx, x.Rent) : row == Minimum ? Coins(ctx, x.Minimum) : row == Sold ? Coins(ctx, x.Sales) : row == Stays ? Coins(ctx, NewMinimum(sim, b, x)) : null;
             return WhyView.Words(ctx, "why.mallTenant.title." + row, value, "why.mallTenant." + row, "share", ctx.Fmt.Percent(d.RentShare), "of", ctx.Fmt.Percent(d.MinimumShare), "limit", ctx.Fmt.Percent(d.TroubleShare),
                 "jobs", Int(ctx, d.JobsPerUnit), "n", Int(ctx, d.LeaseSeasons), "name", x.Name);
@@ -466,11 +476,12 @@ namespace Sim.View.Views
             MallName n = b?.Mall.Asking.Find(x => x.Id == id / 100);
             if (n == null) return WhyView.Words(ctx, "mall.goneTitle", null, "mall.goneLine");
             MallTradeDef t = MallRules.Trade(sim, b, n.Trade);
-            return Rent(ctx, b, n.Name, t, -1, MallRules.RentNew(sim, b, t), 0, Fixed.One);
+            return Rent(ctx, b, n.Name, t, -1, MallRules.RentNew(sim, b, t), 0, null);
         }
 
-        /// <summary>A rent, step by step (spec 051 §3.3): the families' money, the crowd, this shop's part of it, and your share; at = −1 for a shop not here yet.</summary>
-        private static WhyVm Rent(ViewContext ctx, Business b, string name, MallTradeDef t, int at, long rent, long minimum, Fixed part)
+        /// <summary>A rent, step by step (spec 051 §3.3): the families' money, the crowd, this shop's part of it, and your share; at = −1 for a shop not here yet, else
+        /// <paramref name="parts"/> are the parts of this season each shop here trades.</summary>
+        private static WhyVm Rent(ViewContext ctx, Business b, string name, MallTradeDef t, int at, long rent, long minimum, List<Fixed> parts)
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
@@ -481,17 +492,20 @@ namespace Sim.View.Views
             if (at < 0) { at = shops.Count; shops.Add(t); }
             long all = MallRules.MoneyAhead(sim, d), families = MallRules.MoneyFor(sim, d, 0);
             List<Fixed> weights = MallRules.Weights(d, shops);
-            Fixed sum = Fixed.Zero;
-            foreach (Fixed w in weights) sum += w;
+            Fixed sum = Fixed.Zero, part = parts == null ? Fixed.One : parts[at];
+            for (int i = 0; i < weights.Count; i++) sum += parts == null ? weights[i] : weights[i] * parts[i];
             if (sum < d.FullWeight) sum = d.FullWeight;
             var vm = new WhyVm { Title = s.Get("why.mallTenant.title.rent", "name", name), Value = Coins(ctx, rent) };
             vm.Rows.Add(new WhyRowVm(s.Get("why.mallTenant.families"), Coins(ctx, families), s.Get("why.mallTenant.familiesNote", "clothes", ctx.Fmt.Percent(d.ClothingShare), "leisure", ctx.Fmt.Percent(d.LeisureShare))));
             if (all > families) vm.Rows.Add(new WhyRowVm(s.Get("why.mallTenant.guests"), "+" + Coins(ctx, all - families)));
-            foreach (MallTradeDef a in shops) if (a.Crowd > Fixed.Zero) vm.Rows.Add(new WhyRowVm(s.Get("why.mallTenant.crowd", "trade", Trade(ctx, a.Id).ToLowerInvariant()), "+" + MoreVisitors(ctx, a), s.Get("why.mallTenant.crowdNote")));
+            for (int i = 0; i < shops.Count; i++)
+                if (shops[i].Crowd > Fixed.Zero)
+                    vm.Rows.Add(new WhyRowVm(s.Get("why.mallTenant.crowd", "trade", Trade(ctx, shops[i].Id).ToLowerInvariant()), "+" + ctx.Fmt.Percent(parts == null ? shops[i].Crowd : shops[i].Crowd * parts[i]),
+                        s.Get(parts == null || parts[i] == Fixed.One ? "why.mallTenant.crowdNote" : "why.mallTenant.crowdPart")));
             int before = 0;
             for (int i = 0; i < at; i++) if (shops[i] == t) before++;
             vm.Rows.Add(new WhyRowVm(s.Get("why.mallTenant.part", "name", name), s.Get("why.mallTenant.partValue", "n", Int(ctx, weights[at].MulRatio(100, 1).RoundToLong()), "of", Int(ctx, sum.MulRatio(100, 1).RoundToLong())), s.Get(before > 0 ? "why.mallTenant.partAgain" : "why.mallTenant.partNote", "trade", Trade(ctx, t.Id).ToLowerInvariant())));
-            vm.Rows.Add(new WhyRowVm(s.Get("why.mallTenant.sells", "name", name), Coins(ctx, MallRules.Sales(d, shops, all, false)[at])));
+            vm.Rows.Add(new WhyRowVm(s.Get("why.mallTenant.sells", "name", name), Coins(ctx, Money.MulRate(all, MallRules.Crowd(d, shops, false, parts) * weights[at] / sum))));
             vm.Rows.Add(new WhyRowVm(s.Get("why.mallTenant.yours"), s.Get("why.mallTenant.yoursValue", "pct", ctx.Fmt.Percent(d.RentShare)), minimum > 0 ? s.Get("why.mallTenant.yoursNote", "amount", Coins(ctx, minimum)) : null));
             if (part < Fixed.One) vm.Rows.Add(new WhyRowVm(s.Get("why.mallTenant.season"), ctx.Fmt.Percent(part), s.Get("why.mallTenant.seasonNote")));
             vm.Footnote = s.Get("why.mall.lesson");

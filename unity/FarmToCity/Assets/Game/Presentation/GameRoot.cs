@@ -298,9 +298,9 @@ namespace Game.Presentation
 
         private void HandleEvents(List<SimEvent> events)
         {
-            bool coins = false, produce = false, away = false, ready = false, sown = false;
+            bool coins = false, produce = false, away = false, card = false, ready = false, sown = false;
             long earned = 0, closed = -1;
-            foreach (SimEvent e in events) if (e is AwayAdvanceCompleted) away = true;
+            foreach (SimEvent e in events) if (e is AwayAdvanceCompleted a) { away = true; card = a.Capped || a.AppliedSeconds >= _ctx.Ui.AwayCardMinHours * 3600L; } // card: the *While you were away* card tells it
             foreach (SimEvent e in events)
             {
                 switch (e)
@@ -339,6 +339,7 @@ namespace Game.Presentation
                     case CollegeOpened co: if (!away) Toast(_strings.Get(co.Withdrawn > 0 ? "away.collegeOffers" : "away.college")); break; // spec 049 §3.2
                     case BigBuildingDone bd when bd.Owner == 0: if (!away) Toast(_strings.Get("toast.bigBuilding")); break; // spec 047 §3.3
                     case BuildingEnlarged be: if (!away) Toast(EnlargeSheet.Done(_ctx, be)); break; // spec 047 §3.5
+                    case TenantMovedIn _: case TenantLeft _: if (!card) Toast(MallSheets.Away(_ctx, e)); break; // spec 051 §5
                     case RepairMissed rm: if (!away) Toast(RepairViews.Toast(_ctx, rm)); break; // spec 046 §3.4
                     case PetitionDue _: case PetitionEnded _: if (!away) { string said = PetitionNotes.Toast(_ctx, e); if (said != null) Toast(said); } break; // ADR 0336
                     case OrdersPosted _: if (!away) Toast(_strings.Get("toast.orders")); break;

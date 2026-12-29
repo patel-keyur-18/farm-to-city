@@ -697,6 +697,7 @@ namespace Sim.Core.Business
                     while (b.Dairy.Sheds.Count < CrewRules.SizeOf(sim, b).Capacity) b.Dairy.Sheds.Add(b.Dairy.NextAnimal);
                     b.Dairy.NextAnimal = -1;
                 }
+                if (b.Mall != null) MallRules.FloorOpened(sim, b);
                 if (more == 0) return;
                 // The new posts' wage for what is left of the season, then they are filled at once.
                 long extra = People.PeopleRules.RestOfSeason(sim, (CrewRules.Posts(sim, b) - more) * CrewRules.PostWage(sim, TypeOf(sim, b)));

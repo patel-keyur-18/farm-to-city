@@ -78,7 +78,7 @@ namespace Sim.Core.Business
         public List<MallName> Asking { get; internal set; } = new List<MallName>();
         public long NextId { get; internal set; } = 1;
 
-        /// <summary>When its first list was drawn (the day it opened), or 0.</summary>
+        /// <summary>When the list of who asks was last drawn, or 0 before the day it opened.</summary>
         public long ListedAt { get; internal set; }
 
         /// <summary>Its opening hours so far this season, and whether it stands without power now.</summary>

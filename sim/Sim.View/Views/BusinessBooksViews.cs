@@ -361,7 +361,7 @@ namespace Sim.View.Views
             BusinessPlan p = b.Plan;
             BusinessTypeDef t = BusinessRules.TypeOf(ctx.Sim, b);
             long plan = Planned(p, line, t.IsDairyFarm), actual = Average(b, line);
-            if (Service(t) && line != Wages && line != Interest && line != Profit) // nothing is ground: its takings and costs follow its own day
+            if (Service(t) && line != Wages && line != Interest && line != Repairs && line != Depreciation && line != PlanOther && line != Profit) // nothing is ground: its takings and costs follow its own day
                 return s.Get(Near(actual, plan) ? "books.why.asPlanned" : "books.why.moved." + t.Id);
             long area = AverageGrams(b, true), own = AverageGrams(b, false);
             string Kg(string key, long kg, long planned) { return s.Get(BusinessWords.Key(ctx, key, t), "kg", ctx.Fmt.Kg(kg), "plan", ctx.Fmt.Kg(planned)); }

@@ -244,6 +244,7 @@ namespace Sim.Core.Business
             Ledger l = b.Ledger;
             long now = sim.State.Clock.SimTime;
             string reference = "business:" + b.Id;
+            if (b.Mall != null && b.Status == BusinessStatus.Open) MallRules.Settle(sim, b, sim.Period); // the shops pay for the days they traded (spec 051 §3.3)
             Loan loan = LoanOf(sim, b);
             if (loan != null && loan.IsOpen) CreditSystem.Accrue(sim, loan, sim.Period);
             Town.InsuranceRules.Drop(sim, b.Id); // a closed or sold business keeps no policy (ADR 0158)

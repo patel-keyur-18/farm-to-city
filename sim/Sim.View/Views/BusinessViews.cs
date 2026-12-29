@@ -258,7 +258,7 @@ namespace Sim.View.Views
             BusinessRules.Projection p = t.IsDairyFarm ? DairyFarmRules.Projected(sim, t, self, borrow, size, animal)
                 : BusinessRules.Projected(sim, t, self, BusinessRules.DefaultOwnPerDay(sim, t, tile), t.Fee, borrow, null, house > 0 ? ShopRules.ShopHousePitch : -1, tile, size);
             long id = BusinessWords.PlanId(type, self, loan, size, animal, house);
-            var vm = new SheetVm { Icon = t.Id, Title = s.Get("plan.title", "name", t.Crew != null && !t.IsHotel ? MillSheets.SizeName(ctx, size).ToLowerInvariant() + " " + BusinessWords.InSentence(ctx, t) : BusinessWords.InSentence(ctx, t)), Subtitle = s.Get("plan.subtitle") };
+            var vm = new SheetVm { Icon = t.Id, Title = s.Get("plan.title", "name", t.Crew != null && !t.IsHotel ? MillSheets.SizeName(ctx, size).ToLowerInvariant() + " " + BusinessWords.InSentence(ctx, t) : BusinessWords.InSentence(ctx, t)), Subtitle = s.Get(BusinessWords.Key(ctx, "plan.subtitle", t)) };
             var who = new LineVm(s.Get("plan.who"), s.Get(self ? "plan.whoYou" : "plan.whoHire", "role", s.Get("business.role." + t.Worker)));
             who.Action = runBlocked != null
                 ? new ActionVm("who", s.Get("plan.change"), null, ActionKind.Open, false, runBlocked, null, new SheetRequest("BusinessPlan", type, BusinessWords.PlanArg(true, loan, size, animal, house)))

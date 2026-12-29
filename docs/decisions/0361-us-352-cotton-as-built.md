@@ -23,4 +23,4 @@
 | An acre a Monsoon with real weather and full care (30 seeds) | about 22,400 (two crops of 11,191) | 24,032 |
 | Its water factor in a Monsoon | 0.82 (it likes drier soil) | 0.96 |
 
-The farm bots with a fixed crop for each season still sow rice in the Monsoon. The random and longest-crop bots sow cotton, and so may a hand told to choose. The mill's bots (US-353) are the ones that grow it on purpose.
+The farm bots with a fixed crop for each season still sow rice in the Monsoon. The random and longest-crop bots sow cotton, and so may a hand told to choose. No bot grows it on purpose or builds a mill yet: that is US-358's (Sprint 58), with the rest of 4B's bots.

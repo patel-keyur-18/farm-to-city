@@ -39,7 +39,7 @@ namespace Sim.Core.Business
         /// <summary>What buying together saves the first business, at his stars.</summary>
         public static Fixed Discount(Simulation sim) { return Def(sim).Discount[Stars(sim) - 1]; }
 
-        private static bool Staffed(Business b) { return b.Worker == WorkerKind.Citizen || b.Worker == WorkerKind.Neighbour || b.Crewed != null; }
+        private static bool Staffed(Business b) { return b.Worker == WorkerKind.Citizen || b.Worker == WorkerKind.Neighbour || b.Crewed != null && b.Mall == null; } // the mall buys nothing and nobody of yours works there
 
         /// <summary>The businesses he works with now, in the order they joined: open, with their own people and no manager of their own.</summary>
         public static List<Business> Members(Simulation sim)

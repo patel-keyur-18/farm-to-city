@@ -140,7 +140,7 @@ namespace Sim.View.Views
         internal static void AddBusiness(ViewContext ctx, SheetVm vm, Business b)
         {
             Simulation sim = ctx.Sim;
-            if (!HoldingRules.On(sim) || HoldingRules.Of(sim) == null) return;
+            if (!HoldingRules.On(sim) || HoldingRules.Of(sim) == null || b.Mall != null) return; // nobody of yours works in the mall and it buys nothing
             var s = ctx.Strings;
             long id = b.Id;
             string name = Name(ctx), own = BusinessWords.Name(ctx, BusinessRules.TypeOf(sim, b)), icon = BusinessRules.TypeOf(sim, b).Id + (b.Status == BusinessStatus.Building ? "_building" : "");

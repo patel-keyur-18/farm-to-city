@@ -97,7 +97,12 @@ namespace Sim.View.Tests
             long Whole(string s) { return long.Parse(s.Replace(",", "").Replace("+", "").Replace("−", "-")); }
             Assert.That(Whole(f[0].Value) - Whole(f[1].Value), Is.EqualTo(Whole(f[2].Value)), "to the coin");
             Assert.That(page.Lines.Any(l => l.Label != null && l.Label.StartsWith("The shops pay on the season's last day, in 3 days.")), Is.True);
-            foreach (string tab in new[] { null, "books", "settings" }) { SheetVm v = BusinessSheet.Build(ctx, b.Id, tab); Words(ctx, v); foreach (LineVm l in v.Lines) { TestContext.WriteLine("ZZ " + tab + "| " + l.Label + " | " + l.Value + " | " + l.Note); if (l.WhyKey != null) { WhyVm w = WhyView.Build(ctx, l.WhyKey, l.WhyId); TestContext.WriteLine("ZZ       ? " + w.Title + " = " + w.Value + " :: " + string.Join(" / ", w.Rows.Select(r => r.Label + (r.Value == null ? "" : "=" + r.Value))) + " :: " + w.Footnote); } } }
+            foreach (string tab in new[] { null, "books", "settings" })
+            {
+                SheetVm v = BusinessSheet.Build(ctx, b.Id, tab);
+                Words(ctx, v);
+                foreach (LineVm l in v.Lines) if (l.WhyKey != null) Assert.That(WhyView.Build(ctx, l.WhyKey, l.WhyId).Title, Is.Not.Null.And.Not.Empty, tab + ": " + l.Label);
+            }
 
             MallTenant bad = b.Mall.Tenants.Single(t => t.Trade == "shoes"), good = b.Mall.Tenants.Single(t => t.Trade == "clothes");
             Assert.That(page.Lines.Single(l => l.Label == bad.Name).Note, Is.EqualTo("It can't carry its rent: it leaves in 3 days"));
@@ -121,6 +126,24 @@ namespace Sim.View.Tests
             b.Mall.Dark = true;
             Assert.That(Alerts.Build(ctx).Any(a => a.Text == "The mall is dark: its shops sell nothing."), Is.True);
             Assert.That(BusinessSheet.Build(ctx, b.Id, null).Lines[0].Note, Does.Contain("solar park"));
+        }
+
+        // With the list empty the row says why: others come at the season's end, or the town is too small.
+        [Test]
+        public void NobodyAsking()
+        {
+            Simulation sim = Situations.NewMall();
+            Business b = Mall(sim);
+            ViewContext ctx = ViewKit2.Context(sim);
+            foreach (MallName n in b.Mall.Asking.ToList()) if (n.Trade != "toys") Situations.Ok(sim, new LetUnit(Situations.T(sim), b.Id, n.Id));
+            b.Mall.Asking.Clear();
+            MallTenant gone = b.Mall.Tenants.Single(t => t.Trade == "supermarket");
+            b.Mall.Tenants.Remove(gone);
+            string Row() { return BusinessSheet.Build(ctx, b.Id, null).Lines.Single(l => l.Label != null && l.Label.Contains("empty unit")).Value; }
+            Assert.That((MallRules.AnyWouldCome(sim, b), Row()), Is.EqualTo((true, "Others ask when the season ends")));
+            foreach (Sim.Core.People.Household h in sim.State.Citizens.Households) { h.Clothing /= 50; h.Leisure /= 50; }
+            b.Mall.Tenants.Add(gone); // both big tenants are here, and the families spend little
+            Assert.That((MallRules.AnyWouldCome(sim, b), Row()), Is.EqualTo((false, "Nobody asks: the town is too small for one more shop")));
         }
 
         // The second floor's row, its card and its picture.
@@ -155,6 +178,10 @@ namespace Sim.View.Tests
             WhyTests.AssertWords(mall.Label, WhyView.Build(ctx, mall.WhyKey, mall.WhyId));
             Assert.That(MallSheets.Away(ctx, new TenantMovedIn(0, 1, 1, "Radha Shoes")), Is.EqualTo("Radha Shoes opened in your mall."));
             Assert.That(MallSheets.Away(ctx, new TenantLeft(0, 1, 1, "Radha Shoes", true)), Does.Contain("couldn't carry its rent"));
+            LineVm One(params SimEvent[] e) { return MallSheets.Gone(ctx, e); }
+            Assert.That(One(new TenantMovedIn(0, 1, 1, "Radha Shoes")), Is.Null);
+            Assert.That(One(new TenantLeft(0, 1, 1, "Radha Shoes", false)).Value, Is.EqualTo("Radha Shoes left your mall: its lease ended."));
+            Assert.That(One(new TenantLeft(0, 1, 1, "Radha Shoes", false), new TenantLeft(0, 1, 2, "Halo Mobiles", true)).Value, Is.EqualTo("Radha Shoes and Halo Mobiles left your mall."));
         }
     }
 }

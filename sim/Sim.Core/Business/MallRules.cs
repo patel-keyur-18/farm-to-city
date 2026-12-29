@@ -111,11 +111,11 @@ namespace Sim.Core.Business
         /// <summary>A usual season's money ahead (no festival), with the hotel's guests as yesterday.</summary>
         public static long MoneyAhead(Simulation sim, MallDef d) { return MoneyFor(sim, d, HotelNights(sim, false)); }
 
-        /// <summary>How many visitors come against a mall of small shops alone.</summary>
-        public static Fixed Crowd(MallDef d, List<MallTradeDef> shops, bool festive)
+        /// <summary>How many visitors come against a mall of small shops alone; a big tenant here for part of the season brings its crowd for that part.</summary>
+        public static Fixed Crowd(MallDef d, List<MallTradeDef> shops, bool festive, List<Fixed> parts = null)
         {
             Fixed f = Fixed.One;
-            foreach (MallTradeDef t in shops) f += t.Crowd;
+            for (int i = 0; i < shops.Count; i++) f += parts == null ? shops[i].Crowd : shops[i].Crowd * parts[i];
             return festive ? f * d.FestivalCrowd : f;
         }
 
@@ -132,11 +132,15 @@ namespace Sim.Core.Business
             return list;
         }
 
-        /// <summary>Each shop's sales a season: money × crowd × its weight ÷ the more of all the weights and a full mall's.</summary>
-        public static List<long> Sales(MallDef d, List<MallTradeDef> shops, long money, bool festive)
+        /// <summary>
+        /// Each shop's sales a season: money × crowd × its weight ÷ the more of all the weights and a full mall's. With <paramref name="parts"/> (the part of the
+        /// season each trades) a shop sells, draws and competes for its part only.
+        /// </summary>
+        public static List<long> Sales(MallDef d, List<MallTradeDef> shops, long money, bool festive, List<Fixed> parts = null)
         {
             List<Fixed> weights = Weights(d, shops);
-            Fixed sum = Fixed.Zero, crowd = Crowd(d, shops, festive);
+            if (parts != null) for (int i = 0; i < weights.Count; i++) weights[i] *= parts[i];
+            Fixed sum = Fixed.Zero, crowd = Crowd(d, shops, festive, parts);
             foreach (Fixed w in weights) sum += w;
             if (sum < d.FullWeight) sum = d.FullWeight;
             return weights.ConvertAll(w => Money.MulRate(money, crowd * w / sum));
@@ -197,11 +201,20 @@ namespace Sim.Core.Business
             return RentNew(sim, b, t) >= MarketRules.Indexed(sim, t.SmallestRent);
         }
 
+        /// <summary>Whether any trade would take a unit now.</summary>
+        public static bool AnyWouldCome(Simulation sim, Business b)
+        {
+            foreach (MallTradeDef t in Def(sim, b).Trades) if (WouldCome(sim, b, t)) return true;
+            return false;
+        }
+
         /// <summary>A new list, seeded by the season it opens: big tenants first on the opening day, no trade twice before each has had its turn, no name twice.</summary>
-        private static void Draw(Simulation sim, Business b, long season, bool opening)
+        private static void Draw(Simulation sim, Business b, bool opening)
         {
             MallDef d = Def(sim, b);
             MallState s = b.Mall;
+            long season = sim.Period;
+            s.ListedAt = sim.State.Clock.SimTime;
             s.Asking.Clear();
             var able = new List<MallTradeDef>();
             foreach (MallTradeDef t in d.Trades) if (WouldCome(sim, b, t)) able.Add(t);
@@ -272,7 +285,8 @@ namespace Sim.Core.Business
         {
             MallState s = b.Mall;
             long now = sim.State.Clock.SimTime;
-            if (s.ListedAt == 0) { s.ListedAt = now; Draw(sim, b, sim.Period, true); }
+            if (s.ListedAt == 0) Draw(sim, b, true);
+            else Turn(sim, b, sim.AccrualPeriod); // at a close the books go first: the season is still the one ending
             foreach (MallTenant x in s.Tenants)
             {
                 if (x.Open || now < x.OpensAt) continue;
@@ -352,8 +366,15 @@ namespace Sim.Core.Business
             return Fixed.FromRatio(System.Math.Min(season, t.Hours + HoursLeft(sim, type, t.Open ? now : System.Math.Max(now, t.OpensAt))), season);
         }
 
-        /// <summary>The rent a tenant will pay at this season's end.</summary>
-        public static long RentThisSeason(Simulation sim, Business b, MallTenant t) { return Money.MulRate(RentAhead(sim, b, t), Part(sim, b, t)); }
+        /// <summary>The rent a tenant will pay at this season's end: every shop here counts for the part of the season it trades.</summary>
+        public static long RentThisSeason(Simulation sim, Business b, MallTenant t)
+        {
+            MallDef d = Def(sim, b);
+            MallTradeDef trade = Trade(sim, b, t.Trade);
+            Fixed part = Part(sim, b, t);
+            if (trade.Anchor) return Money.MulRate(MarketRules.Indexed(sim, trade.FixedRent), part);
+            return Rent(sim, d, trade, Sales(d, Shops(sim, b, false), MoneyAhead(sim, d), false, b.Mall.Tenants.ConvertAll(x => Part(sim, b, x)))[b.Mall.Tenants.IndexOf(t)], Money.MulRate(t.Minimum, part));
+        }
 
         /// <summary>This season's costs as its books will show them, before tax: the guards and the land for its hours, repairs, wear and light.</summary>
         public static long CostsThisSeason(Simulation sim, Business b)
@@ -372,36 +393,71 @@ namespace Sim.Core.Business
         /// <summary>The season just gone: its shops' sales and rents, the guards, then leases that end and who asks for the empty units.</summary>
         internal static void AtClose(Simulation sim, Business b, long closing)
         {
+            Settle(sim, b, closing);
+            foreach (MallTenant t in b.Mall.Tenants)
+            {
+                if (!t.Open) continue;
+                if (t.LeaseTo == closing && !Going(sim, b, t))
+                {
+                    t.LeaseTo += Def(sim, b).LeaseSeasons;
+                    t.Minimum = MinimumFor(sim, b, t);
+                    t.Answered = false;
+                    t.Trouble = 0; // the new rent is set on what it sells now
+                }
+                else if (t.LeaseTo == closing + 1) sim.Emit(new LeaseEnding(sim.State.Clock.SimTime, b.Id, t.Id, t.Name));
+            }
+            Turn(sim, b, sim.Period);
+        }
+
+        /// <summary>
+        /// The money for the hours traded so far: every shop's rent, the guards and the town's land. At each close, and when the mall is closed or sold partway,
+        /// so a season's rents are never lost with it.
+        /// </summary>
+        internal static void Settle(Simulation sim, Business b, long period)
+        {
             MallDef d = Def(sim, b);
-            BusinessTypeDef type = BusinessRules.TypeOf(sim, b);
             MallState s = b.Mall;
-            long now = sim.State.Clock.SimTime, season = (long)(type.CloseHour - type.OpenHour) * sim.Clock.DaysPerSeason;
-            string reference = "business:" + b.Id;
-            s.Festive = FestivalRules.On(sim) && FestivalRules.State(sim).FestivalSeason == (now - 1) / sim.Clock.SecondsPerSeason;
-            s.Money = MoneyFor(sim, d, HotelNights(sim, true));
+            Rents(sim, b, period, null);
+            Fixed part = PartOf(sim, b, s.Hours);
+            s.Hours = 0;
+            Pay(sim, b, period, Account.HiredLabour, "ledger.mallGuards", Money.MulRate(Units(sim, b) * MarketRules.Indexed(sim, d.GuardsPerUnit), part));
+            TreasuryRules.CreditPitchRent(sim, b.Id, Pay(sim, b, period, Account.Rent, "ledger.mallPlot", Money.MulRate(MarketRules.Indexed(sim, d.PlotRent), part)), period); // the town's land, the town's money
+        }
+
+        /// <summary>These hours of trading as a part of a whole season's.</summary>
+        private static Fixed PartOf(Simulation sim, Business b, long hours)
+        {
+            BusinessTypeDef type = BusinessRules.TypeOf(sim, b);
+            long season = (long)(type.CloseHour - type.OpenHour) * sim.Clock.DaysPerSeason;
+            return Fixed.FromRatio(System.Math.Min(hours, season), season);
+        }
+
+        // What each shop sold in its hours, and its rent for them, into the mall's cash; for one shop alone when it leaves between closes.
+        private static void Rents(Simulation sim, Business b, long period, MallTenant only)
+        {
+            MallDef d = Def(sim, b);
+            MallState s = b.Mall;
+            long now = sim.State.Clock.SimTime, rents = 0;
+            bool festive = FestivalRules.On(sim) && FestivalRules.State(sim).FestivalSeason == (now - 1) / sim.Clock.SecondsPerSeason;
+            long money = MoneyFor(sim, d, HotelNights(sim, period < sim.Period)); // partway through a season, the hotel's guests as yesterday
+            if (only == null) { s.Festive = festive; s.Money = money; }
             List<MallTenant> open = s.Tenants.FindAll(x => x.Open);
-            List<long> sales = Sales(d, Shops(sim, b, true), s.Money, s.Festive);
-            long rents = 0;
+            List<Fixed> parts = open.ConvertAll(x => PartOf(sim, b, x.Hours));
+            List<long> sales = Sales(d, Shops(sim, b, true), money, festive, parts);
             for (int i = 0; i < open.Count; i++)
             {
                 MallTenant t = open[i];
-                Fixed part = Fixed.FromRatio(System.Math.Min(t.Hours, season), season);
-                long sold = Money.MulRate(sales[i], part);
+                if (only != null && t != only) continue;
+                MallTradeDef trade = Trade(sim, b, t.Trade);
                 t.SalesBefore = t.Sales;
-                t.Sales = sold;
-                t.Rent = Rent(sim, d, Trade(sim, b, t.Trade), sold, Money.MulRate(t.Minimum, part));
-                if (Trade(sim, b, t.Trade).Anchor) t.Rent = Money.MulRate(t.Rent, part);
-                else if (t.Hours > 0) t.Trouble = t.Rent > Money.MulRate(sold, d.TroubleShare) ? t.Trouble + 1 : 0;
+                t.Sales = sales[i];
+                t.Rent = trade.Anchor ? Money.MulRate(MarketRules.Indexed(sim, trade.FixedRent), parts[i]) : Rent(sim, d, trade, t.Sales, Money.MulRate(t.Minimum, parts[i]));
+                // A lease's last season no longer decides whether it stays: that was told when the season began.
+                if (!trade.Anchor && t.Hours > 0 && t.LeaseTo > period) t.Trouble = t.Rent > Money.MulRate(t.Sales, d.TroubleShare) ? t.Trouble + 1 : 0;
                 t.Hours = 0;
                 rents += t.Rent;
             }
-            if (rents > 0) b.Ledger.Post(now, closing, "ledger.mallRents", reference, new Posting(Account.Cash, rents), new Posting(Account.Sales, -rents));
-            long guards = Money.MulRate(Units(sim, b) * MarketRules.Indexed(sim, d.GuardsPerUnit), Fixed.FromRatio(System.Math.Min(s.Hours, season), season));
-            long plot = Money.MulRate(MarketRules.Indexed(sim, d.PlotRent), Fixed.FromRatio(System.Math.Min(s.Hours, season), season));
-            s.Hours = 0;
-            Pay(sim, b, closing, Account.HiredLabour, "ledger.mallGuards", guards);
-            TreasuryRules.CreditPitchRent(sim, b.Id, Pay(sim, b, closing, Account.Rent, "ledger.mallPlot", plot), closing); // the town's land, the town's money
-            Leases(sim, b, closing);
+            if (rents > 0) b.Ledger.Post(now, period, "ledger.mallRents", "business:" + b.Id, new Posting(Account.Cash, rents), new Posting(Account.Sales, -rents));
         }
 
         // From its cash, then its overdraft; what neither reaches goes unpaid.
@@ -414,33 +470,38 @@ namespace Sim.Core.Business
             return amount;
         }
 
-        private static void Leases(Simulation sim, Business b, long closing)
+        /// <summary>It goes when its lease ends: you let it go, or it can't carry its rent.</summary>
+        private static bool Going(Simulation sim, Business b, MallTenant t) { return t.Ending || Leaving(sim, b, t); }
+
+        /// <summary>
+        /// What a season's end changes: the shops whose lease ran out leave, and other shopkeepers ask. It waits while you are away and lands when you are back
+        /// (<see cref="OnReturn"/>), so sleeping through a close loses nothing and your answers count (spec 051 §3.2). A list younger than a day waits until it is one.
+        /// </summary>
+        private static void Turn(Simulation sim, Business b, long season)
         {
+            if (sim.State.Clock.IsAway) return;
             MallState s = b.Mall;
             long now = sim.State.Clock.SimTime;
-            bool away = sim.State.Clock.IsAway; // no tenant leaves by your absence (§3.2)
             foreach (MallTenant t in s.Tenants.ToArray())
             {
-                if (!t.Open) continue;
-                if (t.LeaseTo == closing)
-                {
-                    if (!away && (t.Ending || Leaving(sim, b, t)))
-                    {
-                        s.Tenants.Remove(t);
-                        Stand(sim, b, t, false);
-                        sim.Emit(new TenantLeft(now, b.Id, t.Id, t.Name, !t.Ending));
-                        continue;
-                    }
-                    t.LeaseTo += Def(sim, b).LeaseSeasons;
-                    t.Minimum = MinimumFor(sim, b, t);
-                    t.Ending = t.Answered = false;
-                    t.Trouble = 0; // the new rent is set on what it sells now
-                }
-                else if (t.LeaseTo == closing + 1) sim.Emit(new LeaseEnding(now, b.Id, t.Id, t.Name));
+                if (!t.Open || t.LeaseTo >= season) continue;
+                if (t.Hours > 0) Rents(sim, b, sim.Period, t); // it traded on until you were back, and pays for it
+                s.Tenants.Remove(t);
+                Stand(sim, b, t, false);
+                sim.Emit(new TenantLeft(now, b.Id, t.Id, t.Name, !t.Ending));
             }
-            // The names you haven't seen wait for you: while you are away, and on the day it opened.
-            if (s.Asking.Count == 0 || !away && now - s.ListedAt >= 24 * Hour) Draw(sim, b, closing + 1, false);
+            if (s.ListedAt / sim.Clock.SecondsPerSeason < season && now - s.ListedAt >= 24 * Hour) Draw(sim, b, false);
         }
+
+        /// <summary>Back from an away advance: what the season's end was waiting to change.</summary>
+        internal static void OnReturn(Simulation sim)
+        {
+            Business b = Of(sim);
+            if (b != null && b.Mall.ListedAt > 0) Turn(sim, b, sim.Period);
+        }
+
+        /// <summary>The second floor opens: with nobody left on the list, others ask at once.</summary>
+        internal static void FloorOpened(Simulation sim, Business b) { if (b.Mall.Asking.Count == 0) Draw(sim, b, false); }
 
         /// <summary>The building goes: nobody is left to rent from you.</summary>
         internal static void Gone(Simulation sim) { sim.State.Shops?.InMall.Clear(); }

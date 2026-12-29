@@ -189,7 +189,6 @@ namespace Sim.View.Views
             return a.ToArray();
         }
 
-        /// <summary>A choice's name by event and choice index (the away card and the history).</summary>
         /// <summary>An unanswered card the mill's head dealt with: a choice that costs coins, and none of yours (spec 050 G7).</summary>
         public static bool ByHead(ViewContext ctx, Sim.Core.Events.EventDefaulted e)
         {
@@ -198,6 +197,7 @@ namespace Sim.View.Views
             return false;
         }
 
+        /// <summary>A choice's name by event and choice index (the away card and the history).</summary>
         public static string ChoiceName(ViewContext ctx, int def, int choice) { return ctx.Strings.Get("event." + IdOf(ctx, def) + ".choice." + Defs(ctx).Events[def].Choices[choice].Id); }
 
         /// <summary>What a choice does, in words, with no card behind it (the away card's line).</summary>
