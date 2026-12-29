@@ -1890,7 +1890,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - **Branch:** `sprint/56-cotton-mill-mall`, stacked on `sprint/55-college-hospital-city` (PR #77; ADR 0348)
 - **Goal:** The City gets its two big landmarks of work and trade: a mill that turns cotton into cloth, and a mall you let shop by shop.
 - **Points:** 19
-- **Specs:** 050 (US-352, US-353) and 051 §3.1 to §3.4 (US-354), both approved 2026-12-28. **For the owner to review this sprint:** 053 Shares, the City's title and traffic
+- **Specs:** 050 (US-352, US-353) and 051 §3.1 to §3.4 (US-354), both approved 2026-12-28. **Approved this sprint (2026-12-29):** 053 Shares, the City's title and traffic
 - **Device build:** No (Sprint 58, ADR 0353); phone-only rows go to `docs/test-checklists/s58-phase-4b-dev-build.md`
 - **Save schema:** 45 (the mill and the mall, one fixture)
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
@@ -1906,6 +1906,6 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 1. US-352: Preview 84 (cotton in a field, its sow row; approved), then its code (ADR 0361)
 - [x] 2. US-353, its pages and three sizes previewed (Preview 85, approved): it needs cotton (ADR 0362)
 - [x] 3. US-354, its two floors and pages previewed
-- [ ] 4. Spec 053 written, its open rules closed one per message, approved
+- [x] 4. Spec 053 written, its open rules closed one per message, approved (2026-12-29)
 - [ ] 5. The independent review and its fixes; `balance.yml` at 200 seeds; the pull request
 

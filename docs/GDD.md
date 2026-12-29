@@ -51,7 +51,7 @@ The town moves through six eras, and each one changes the player's role, not jus
 
 **Two wallets.** The player's *personal wallet* holds their own farms, businesses and assets. From the Township era there is also a *town treasury*, funded by taxes and spent on public services (ADR 0077). Keeping the two apart teaches the difference between personal and public finance. Using public money to favour your own businesses is possible from the Town, but only narrowly and in the open: a council work that benefits you shows your share of it, the council buys from your businesses only through a disclosed tender at the lowest bid, and it never pays you cash or subsidies; a conflict score can bring a scandal (ADR 0226 §13).
 
-**Town identity.** Once a City, the town earns one title at the end of each year from what it really did (cloth, farming, learning, a clean river and air, trade), shown under its name with one small bonus and a *Why?*. It can change from year to year, so two playthroughs end in different cities. There are no districts (ADR 0341).
+**Town identity.** Once a City, the town may earn one title at the end of each year from what it really did (cloth, farming, learning, a clean river and air, trade), each with a goal, shown under its name with one small bonus that helps with what earned it, and a *Why?* (spec 053). It can change from year to year, so two playthroughs end in different cities. There are no districts (ADR 0341).
 
 **Span of play.** The game runs on real time. One game year is 16 real days, and the Town takes about 9 months of real time (the Township near day 125, the Town near day 260; ADR 0309, 0269). The City is aimed at about day 400 (ADR 0341). Citizens age on a faster life clock (1 life-year per season), so they are born, grow up, work and retire within one playthrough. See ADR 0002.
 
@@ -494,7 +494,7 @@ The map holds deposits of clay, stone, timber and ore. Land outside the starting
 
 The player can buy materials, produce them, or own the construction company. A shortage of bricks really does slow the city.
 
-**Roads.** Dirt path, then gravel, then paved road, then avenue. Each step raises capacity and speed. Congestion appears in the City era and raises delivery costs and commute times (moved from the Town, ADR 0231). **From the Township (ADR 0226, spec 039):** each of the six named roads (the main road, village lane, farm road, west, east and estate roads) is petitioned at the council hall: the district builds it for a council share, or the treasury pays it all and skips the wait. Each road has a small upkeep a season and a renewal every 2 game years, warned a season ahead; skipped, it wears a step a season (paved, worn, potholed, gravel), raising truck and bus costs, lowering land value along it, and bringing a "Fix the road" petition, never suddenly and never while you're away (a step missed then lands when you next open the game, one at most; spec 039).
+**Roads.** Dirt path, then gravel, then paved road, then avenue. Each step raises capacity and speed. Congestion appears in the City era: each named road is clear, busy or jammed by the people and lorries along it; a jam costs lorries and slows buses, and more buses or an avenue clear it (spec 053; moved from the Town, ADR 0231). **From the Township (ADR 0226, spec 039):** each of the six named roads (the main road, village lane, farm road, west, east and estate roads) is petitioned at the council hall: the district builds it for a council share, or the treasury pays it all and skips the wait. Each road has a small upkeep a season and a renewal every 2 game years, warned a season ahead; skipped, it wears a step a season (paved, worn, potholed, gravel), raising truck and bus costs, lowering land value along it, and bringing a "Fix the road" petition, never suddenly and never while you're away (a step missed then lands when you next open the game, one at most; spec 039).
 
 **Utilities**
 
@@ -590,7 +590,7 @@ The player's real score is **net worth**: everything they own minus everything t
 | Businesses | About 3–6x annual profit | Profit | Slow, needs a buyer | Building versus buying cash flow |
 | Rental property | Tracks land value | Rent minus vacancy and upkeep | Slow | Passive income, yield |
 | Town bonds | Stable | Fixed coupon | Medium | Low risk, low return |
-| Shares (City era) | Volatile | Dividends | Fast | Diversification |
+| Shares (City era) | Volatile: six made-up companies, two safe, two middle, two risky; a risky one may fail, with a season's warning (spec 053) | Dividends from the four safer ones | Fast, at one price a day; up to 5,00,000 a company, never with money you owe | Diversification |
 
 **Depreciation.** Every building and machine loses book value each season on a straight-line schedule. Skipping maintenance speeds wear, then causes breakdowns and accidents. Market value can differ from book value, and the game shows both.
 

@@ -1,6 +1,6 @@
 # 053. Shares, the City's title and traffic
 
-- Status: Draft, for the owner's approval (every gap closed 2026-12-29)
+- Status: Approved (the owner, 2026-12-29)
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Wealth (investments), Town identity, Roads and transport, Era progression (City)

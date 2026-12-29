@@ -119,7 +119,7 @@
 | [F17.1](features/F17.1-cohort-simulation.md) | City scale: every person real | E17 | 4B | [Spec 047](../specs/047-growing-to-a-city.md) | Done (Sprint 53) | US-343 (US-160 withdrawn, ADR 0341) | 5 |
 | [F17.2](features/F17.2-transport-and-logistics.md) | Transport and logistics | E17 | 4A; 4B | [Spec 039](../specs/039-roads-and-transport.md) (approved); 4B: spec 053 | 4A done; US-328 to do | US-161, US-307; US-328 (Phase 4B, ADR 0341) | 12 + 5 |
 | [F17.3](features/F17.3-industry-and-pollution.md) | Industry and pollution | E17 | 4A | Spec 042 (to write, ADR 0226) | Backlog | US-162, US-312 | 13 |
-| [F18.1](features/F18.1-investments.md) | Investments | E18 | 4A (bonds), 4B (shares) | Spec 040 (ADR 0226); 4B: spec 053 | 4A done; 4B to do | US-163; US-357 (Phase 4B, ADR 0341) | 3 + 5 |
+| [F18.1](features/F18.1-investments.md) | Investments | E18 | 4A (bonds), 4B (shares) | Spec 040 (ADR 0226); 4B: spec 053 (approved) | 4A done; 4B to do | US-163; US-357 (Phase 4B, ADR 0341) | 3 + 5 |
 | [F18.2](features/F18.2-elections-and-council-mood.md) | Elections and council mood | E18 | 4A | Spec 041 (approved 2026-12-11) | Backlog | US-164, US-310, US-311 | 19 |
 | [F18.3](features/F18.3-town-identity-and-districts.md) | The City's title | E18 | 4B | Spec 053 (to write, ADR 0341) | To do (S58) | US-165 | 3 |
 | [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md) | Public debt and conflicts of interest | E18 | 4A | Specs 040, 041 (approved 2026-12-11) | Backlog | US-166, US-167 | 13 |
