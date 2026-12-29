@@ -14,6 +14,14 @@ namespace Game.Presentation.Map
     {
         private static readonly Vector2 MillAt = new Vector2(0.06f, 0.16f);
 
+        /// <summary>On a walled estate plot it stands further forward, off the back wall (the owner, 2026-12-29).</summary>
+        private static readonly Vector2 EstateAt = new Vector2(0.03f, 0.05f);
+
+        private readonly HashSet<int> _estateTiles = new HashSet<int>();
+
+        /// <summary>Where a business's picture stands on its acre.</summary>
+        private Vector3 BusinessSpot(int tile) { return OnTile(tile, _estateTiles.Contains(tile) ? EstateAt : MillAt); }
+
         /// <summary>Where people wait their turn: in the yard before the shed, a little apart (the first nearest the door).</summary>
         private static readonly Vector2[] MillQueueAt = { new Vector2(-0.04f, -0.10f), new Vector2(-0.16f, -0.18f), new Vector2(-0.28f, -0.26f) };
 
@@ -48,6 +56,7 @@ namespace Game.Presentation.Map
             var seen = new HashSet<long>();
             _businessTiles.Clear();
             _wide.Clear();
+            if (_estateTiles.Count == 0) foreach (TileVm t in map.Tiles) if (t.Kind == TileKind.Estate) _estateTiles.Add(t.Id);
             foreach (BusinessVm b in map.Businesses)
             {
                 if (b.Pitch >= 0) continue; // a shop on a pitch is drawn with the square (MapPresenter.Shops)
@@ -56,7 +65,7 @@ namespace Game.Presentation.Map
                 _businessTile[b.Id] = b.TileId;
                 _businessTiles.Add(b.TileId);
                 bool wide = b.SecondTile >= 0;
-                Vector3 pos = wide ? (TileCentre(b.TileId) + TileCentre(b.SecondTile)) / 2f : OnTile(b.TileId, MillAt);
+                Vector3 pos = wide ? (TileCentre(b.TileId) + TileCentre(b.SecondTile)) / 2f : BusinessSpot(b.TileId);
                 if (wide)
                 {
                     _businessTiles.Add(b.SecondTile);

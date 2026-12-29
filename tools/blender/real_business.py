@@ -990,11 +990,11 @@ def model_rice_mill(size, stage):
 
 # By size (small, medium, large): the packing hall, its stainless tanks, the boiler stack, the pallets of cartons in the yard, a second dock bay.
 FOOD_SIZES = (
-    dict(w=0.34, d=0.22, h=0.15, tanks=1, stack=0.30, pallets=3, bay=False),
-    dict(w=0.42, d=0.24, h=0.17, tanks=2, stack=0.36, pallets=5, bay=False),
-    dict(w=0.50, d=0.27, h=0.20, tanks=3, stack=0.43, pallets=7, bay=False),
+    dict(w=0.30, d=0.21, h=0.15, tanks=1, stack=0.30, pallets=3, bay=False),
+    dict(w=0.345, d=0.235, h=0.18, tanks=2, stack=0.38, pallets=5, bay=False),
+    dict(w=0.39, d=0.26, h=0.215, tanks=3, stack=0.46, pallets=7, bay=False),
 )
-FOOD_CY = 0.08
+FOOD_CY = 0.03
 FOOD_BAND = 0x2F7F86
 CARTON_LABELS = (0xC8402F, 0xE6B422, 0xE07B2A, 0x3A6FB0)   # chips, cornflakes, fruit pulp, packed milk
 
@@ -1060,7 +1060,17 @@ def model_food_plant(size, stage):
     w, d, h, cy = z["w"], z["d"], z["h"], FOOD_CY
     rnd = random.Random(3100 + size)
     o = []
-    shed_site(o, rnd, w + 0.34, d, cy)
+    # Its base from the dock's end to the tanks' and no further: an acre is 0.75 across in these units, the picture stands a little up and to the right on it, and the estate's
+    # wall is on the edge (the owner, 2026-12-29: the large one stood on the wall and over the road's verge).
+    x0, x1 = -w / 2 - 0.185, w / 2 + 0.115
+    first = len(o)
+    yard(o, rnd, x1 - x0 - 0.03, 0.22, -0.155)
+    o.append(box("plinth", (x1 - x0, d + 0.03, 0.035), (0, cy, 0.0175), F.concrete(1), bevel=0.004))
+    b = R.Batch("plinthFace")
+    F.brick_wall(b, rnd, (x0 - x1) / 2 + 0.003, cy - d / 2 - 0.016, (x1 - x0) / 2 - 0.003, cy - d / 2 - 0.016, 0.0, 0.031, thick=0.004)
+    o += b.objects()
+    for part in o[first:]:
+        part.matrix_world = Matrix.Translation(((x0 + x1) / 2, 0, 0)) @ part.matrix_world
     sx_, sy_, sz_ = food_stack_top(size)
     if stage == "building":
         shed_going_up(o, rnd, w, d, cy, -0.02, -w / 2 - 0.02)

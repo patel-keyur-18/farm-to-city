@@ -26,6 +26,7 @@
 
 Payback is 11 to 14 seasons in this hardest case and about 5 with no events; the spec's 9 to 11 lies between. The 200-seed run decides whether a number moves (`GateTests.TextileTargets`).
 
-## Known
+## Fixed with it (the owner, 2026-12-29)
 
-- The large food plant has the same fault as the mill's first drawing: its picture stands on the estate's back wall and reaches the verge. It predates this story; flagged to the owner.
+- The food plant had the same fault as the mill's first drawing since Sprint 45: its base was wider than an acre, so the large one stood on the estate's wall and over the road's verge. It is redrawn at all three sizes to fit its acre.
+- On the estate a business of one acre now stands further forward, off the back wall. The rice mill and the builder's yard were tight against it.

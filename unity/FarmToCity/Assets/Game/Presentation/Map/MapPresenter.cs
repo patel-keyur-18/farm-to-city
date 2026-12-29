@@ -1002,7 +1002,7 @@ namespace Game.Presentation.Map
                 PlaceGhost(SpriteBank.Rendered(typeId + (TY(second) != TY(tile) ? "_e" : "_s")) ?? SpriteBank.Hut, 1f, (TileCentre(tile) + TileCentre(second)) / 2f, tile, allowed);
                 return;
             }
-            PlaceGhost(SpriteBank.Rendered(typeId + "_s") ?? SpriteBank.Hut, 1f, OnTile(tile, MillAt), tile, allowed);
+            PlaceGhost(SpriteBank.Rendered(typeId + "_s") ?? SpriteBank.Hut, 1f, BusinessSpot(tile), tile, allowed);
         }
 
         /// <summary>The second cattle shed's ghost (ADR 0088) where it will stand at the back of the acre.</summary>
