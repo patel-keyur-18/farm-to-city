@@ -1,6 +1,7 @@
 # Sprint 50 build: the Town playtest (Release build) from a saved Township
 
 - **Build:** a **Release build** (no developer panel), made again 2026-12-27 from commit `4d36dd20` with every picture compressed (US-340, ADR 0340; the first was 2026-12-25, `61d103ee`); the Xcode project is in `unity/FarmToCity/Builds/iOS`, made after the Development build's checks (`s50-phase-4a-dev-build.md`) and after you have seen the playtest town. The 4-week playtest (US-336) is judged on this.
+- **Newer Release build (2026-12-29):** from `d3e314d3` (Sprints 53 to 56 and ADR 0365), 0 errors, asked for by the owner to go on playing their own town; not yet run on the phone. The build before it is kept as `Builds/iOS-release-2026-12-27c`.
 - **Device:** iPhone 13, iOS version: ____
 - **Tested by / dates:** ____ to ____
 - **How to install:** the build is made, so open `Unity-iPhone.xcodeproj` in Xcode and press Run (`how-to-build-ios.md`). To build it again: *Development Build* **unticked**, and move the old `Builds/iOS` away first (the macOS 27 crash).
