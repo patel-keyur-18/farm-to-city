@@ -95,6 +95,16 @@ namespace Sim.Core.Tests
             return all.Concat(new[] { home, post, tall, titles, mall }).ToArray();
         }
 
+        // Towns built at the same time each keep their old village (it went missing from one now and then while the switch was shared).
+        [Test]
+        public void TownsBuiltTogether_KeepTheirOldVillage()
+        {
+            var households = new int[64];
+            Runs.Each(households.Length, i => households[i] = (i % 2 == 0 ? LiveTownship() : Live()).Game.Township.Cohort.Households);
+            Assert.That(households.Where((n, i) => i % 2 == 0), Is.All.EqualTo(30));
+            Assert.That(households.Where((n, i) => i % 2 == 1), Is.All.Zero);
+        }
+
         [Test, Category("Balance")]
         public void City4bZeroTime()
         {
