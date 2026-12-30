@@ -1,7 +1,7 @@
 # 0375. Sprint 58's independent review
 
 - **Date:** 2026-12-30
-- **Status:** Accepted; one question is with the owner (§For the owner)
+- **Status:** Accepted
 - **Related:** ADR 0371 to 0374; the owner's rule of 2026-11-18
 
 An independent agent (Opus, high effort) that hadn't written the code read the sprint against its plan, ran 69 of its tests and wrote throwaway ones for what it suspected. **No blocker; 6 important findings and 13 minor.** Each was checked against the code before it was fixed.
@@ -22,6 +22,6 @@ An independent agent (Opus, high effort) that hadn't written the code read the s
 - **A closing can pay more than the books hold:** the shelf's goods sell at the trader's price. It is an ordinary margin, once, and a new building costs far more.
 - **The titles check** chooses who goes for what, so it shows that whoever goes for a title mostly has it, not what a crowd of players would hold. ADR 0372 says so.
 
-## For the owner
+## The owner's decision
 
-- **Foods' and Power's news** (a drought, a heatwave) need crops of the player's own in dry fields, which a City founder seldom has. Leave it, or give the two news that comes to every City.
+- **Foods' and Power's news** (a drought, a heatwave) need crops of the player's own in dry fields, which a City founder seldom has. **Left as it is** (the owner, 2026-12-30): their prices, dividends and yearly figures hold, they are only quieter. News that comes to every City can be added if the playtest shows the two feel dull.
