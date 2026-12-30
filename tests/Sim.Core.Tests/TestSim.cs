@@ -25,7 +25,7 @@ namespace Sim.Core.Tests
         /// <summary>A new game with land and the ledger (the default content unless <paramref name="game"/> is given).</summary>
         public static Simulation NewFarm(ulong seed = 42, long localSeconds = 0, GameDefs game = null, SimOptions options = null)
         {
-            return Simulation.NewGame(Config(options, game: game ?? TestContent.Game()), new NewGame(seed, Wall0, localSeconds));
+            return Simulation.NewGame(Config(options, game: game ?? TestContent.Game()), new NewGame(seed + Tools.Balancer.Runs.First, Wall0, localSeconds));
         }
 
         /// <summary>The default content with 20,00,000 coins of starting cash, for tests that spend freely.</summary>
@@ -93,7 +93,7 @@ namespace Sim.Core.Tests
         public static Simulation New(ulong seed = 42, long localSeconds = 0, SimOptions options = null,
             IEnumerable<ISimSystem> systems = null, IEnumerable<IJobHandler> handlers = null)
         {
-            return Simulation.NewGame(Config(options, systems, handlers), new NewGame(seed, Wall0, localSeconds));
+            return Simulation.NewGame(Config(options, systems, handlers), new NewGame(seed + Tools.Balancer.Runs.First, Wall0, localSeconds));
         }
 
         public static List<string> Describe(IEnumerable<SimEvent> events) { return events.Select(e => e.ToString()).ToList(); }
