@@ -192,6 +192,8 @@ namespace Sim.Core.Business
             if (t.IsClinic) return PrivateClinicRules.Projected(sim, t, loan);
             if (t.IsMall) return MallRules.Projected(sim, t, loan, size);
             if (t.IsHotel) return HotelRules.Projected(sim, t, runYourself, loan, size);
+            if (t.IsIt) return ItFirmRules.Projected(sim, t, runYourself, loan, size);
+            if (t.IsExport) return ExportRules.Projected(sim, t, runYourself, loan);
             if (t.IsFirm) return FirmRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsTruck) return TruckRules.Projected(sim, t, runYourself, loan, size, tile);
             if (t.IsTuition) return TuitionRules.Projected(sim, t, runYourself, loan);
@@ -500,12 +502,12 @@ namespace Sim.Core.Business
                 if (shop != RejectReason.None) return CommandResult.Reject(shop);
                 tileId = sim.State.Land.FindBuilding(house).TileId;
             }
-            else if (t.IsMall)
+            else if (t.Plot != null)
             {
-                // The town's plot by the highway (spec 051 §3.1), the only place for it, whatever acre was tapped.
-                IReadOnlyList<int> plot = MallRules.Plot(sim);
+                // The town's plot by the highway (spec 051 §3.1, §3.5), the only place for it, whatever acre was tapped.
+                IReadOnlyList<int> plot = Town.LandUseRules.TownPlot(sim, t);
                 if (plot.Count != 2) return CommandResult.Reject(RejectReason.PlotNotReady);
-                RejectReason use = MallRules.Lacks(sim, t);
+                RejectReason use = Town.LandUseRules.TownPlotLacks(sim, t);
                 if (use != RejectReason.None) return CommandResult.Reject(use);
                 tileId = plot[0];
                 second = plot[1];
@@ -557,6 +559,7 @@ namespace Sim.Core.Business
             if (t.IsFirm) b.Firm = new FirmState();
             if (t.IsHardware) b.Hardware = new HardwareState();
             if (t.IsMall) b.Mall = new MallState();
+            if (t.IsIt) b.It = new ItFirmState();
             if (t.IsHotel) b.Hotel = new HotelState { Period = sim.Period };
             if (t.IsTruck) b.Trucks = new TruckState { Rate = t.Truck.DefaultRate };
             if (t.IsBus) b.Bus = new BusState { Fare = t.Bus.DefaultFare, Roads = BusRules.DefaultRoads(sim, (int)t.Crew.Sizes[size].Capacity) };
@@ -698,6 +701,7 @@ namespace Sim.Core.Business
                     b.Dairy.NextAnimal = -1;
                 }
                 if (b.Mall != null) MallRules.FloorOpened(sim, b);
+                if (b.It != null) { ItFirmRules.Fill(sim, b, true); return; } // the new desks, each at its own wage
                 if (more == 0) return;
                 // The new posts' wage for what is left of the season, then they are filled at once.
                 long extra = People.PeopleRules.RestOfSeason(sim, (CrewRules.Posts(sim, b) - more) * CrewRules.PostWage(sim, TypeOf(sim, b)));
@@ -910,6 +914,8 @@ namespace Sim.Core.Business
             if (hour == t.CloseHour && b.Worker != WorkerKind.None) NightRules.EndOfDay(sim, b, t, start / Day); // spec 028 §3.8: did the day shift keep up with the day's plan?
             // The hotel's checkout and the clinic's takings run at their hour open or shut, so a shut day shows nothing instead of yesterday's figures.
             if (t.IsHotel) { if (hour == t.CloseHour - 1) { HotelRules.Day(sim, b, b.OpenToday = OpenAt(sim, b, hour)); BusinessBooks.Sweep(sim, b); } return; }
+            if (t.IsExport) { ExportRules.Work(sim, b, t, hour); return; } // goods leave when a mill settles its day
+            if (t.IsIt) { ItFirmRules.Work(sim, b, t, hour); return; } // its clients pay at the close
             if (t.IsMall) { MallRules.Work(sim, b, t, hour); b.OpenToday |= !b.Mall.Dark; return; } // its money comes at the close
             if (t.IsClinic) { if (hour == t.CloseHour - 1) PrivateClinicRules.Day(sim, b, b.OpenToday = OpenAt(sim, b, hour)); return; }
             if (!OpenAt(sim, b, hour)) return;
@@ -1470,6 +1476,7 @@ namespace Sim.Core.Business
         internal static void CloseBooks(Simulation sim, long closing)
         {
             if (sim.State.Businesses == null) return;
+            ExportRules.AtClose(sim, closing); // spec 052 §3.5, §3.6: shortfalls, trust, contracts that end, and what was made
             ShopRules.Rivals(sim); // spec 017 §3.7: on the season's counts, before each business's close starts them again
             foreach (Business b in sim.State.Businesses.Businesses)
             {
@@ -1480,6 +1487,8 @@ namespace Sim.Core.Business
                 if (b.Status == BusinessStatus.Open)
                 {
                     if (b.Mall != null) MallRules.AtClose(sim, b, closing); // spec 051 §3.3: the season's rents first
+                    if (t.IsExport) ExportRules.PayPlot(sim, b, closing); // spec 052 §3.1: the town's two acres
+                    if (b.It != null) ItFirmRules.AtClose(sim, b, closing); // spec 051 §3.5: what its clients pay
                     // A crewed business repairs its buildings and machines, at its size (spec 038 §3.3).
                     long kept = b.Crewed == null ? MarketRules.Indexed(sim, t.EquipmentValue) : Cost(sim, t, -1, b.Crewed.Size);
                     long repairs = Money.MulRate(kept, t.RepairsShare);
@@ -1516,6 +1525,7 @@ namespace Sim.Core.Business
             ShopRules.CloseSeason(sim);
             TuitionRules.AtClose(sim); // spec 028 §3.5: a season of tuition adds its skill, then the new season's pupils are enrolled
             OwnerRules.AtClose(sim); // spec 028 §3.4: what a profitable business is offered now
+            ExportRules.Offer(sim); // spec 052 §3.3: and what other cities ask for
         }
 
         /// <summary>The worker is let go (spec 015 §3.9): they keep the season's pay, with severance after their first season; you stop if it was you.</summary>

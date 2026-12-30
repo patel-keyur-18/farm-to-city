@@ -331,6 +331,9 @@ namespace Sim.View.Views
             RepairViews.Alerts(ctx, list); // spec 046 §7
             PetitionNotes.Alerts(ctx, list); // spec 026 §3.2, ADR 0336
             PlantSheets.Alerts(ctx, list); // spec 042 §3.2: a plant idle for want of the grid
+            TrafficViews.Alerts(ctx, list); // spec 053 §3.5: a jam, and an avenue just opened
+            ExportSheets.Alerts(ctx, list); // spec 052 §3.1: nobody runs it
+            ItSheets.Alerts(ctx, list); // spec 051 §5: idle, a client gone
             MallSheets.Alerts(ctx, list); // spec 051 §5: dark, a lease ending, units standing empty
             FestivalSheet.Alerts(ctx, list); // spec 026 §3.1
             ElectionSheet.Alerts(ctx, list); // spec 041 §3.3: poll day tomorrow; the count is in
@@ -740,6 +743,10 @@ namespace Sim.View.Views
                     case HouseUpgraded hu when hu.Owner != 0:
                         rows.Add(Row(s.Get("away.town"), s.Get("away.buildersFloors"), "family_house")); break;
                     case HouseUpgraded hu when hu.Owner == 0: rows.Add(Row(s.Get("away.town"), s.Get("away.houseUpgraded", "home", TownWords.Home(ctx, hu.BuildingId)), "family_house")); break; // US-152
+                    case TrafficChanged _: case AvenueOpened _: rows.Add(Row(s.Get("away.town"), TrafficViews.News(ctx, e), e is AvenueOpened ? TrafficViews.Icon : "road")); break; // spec 053 §5
+                    case ContractsOffered _: case ContractSeason _: case ContractEnded _: // spec 052 §5
+                        if (ExportSheets.News(ctx, e) is string trade) rows.Add(Row(s.Get("business.export_house"), trade, "export_house"));
+                        break;
                     case TenantMovedIn _: case LeaseEnding _: rows.Add(Row(s.Get("business.mall"), MallSheets.Away(ctx, e), "mall")); break; // spec 051 §5
                     case RiverTurned rt: rows.Add(Row(s.Get("away.town"), s.Get("away.river." + rt.State), "place_council_hall")); break; // spec 042 §3.6
                     case BuildingEnlarged be: rows.Add(Row(s.Get("away.town"), EnlargeSheet.Done(ctx, be), EnlargeSheet.Picture(sim, be.Building))); break; // spec 047 §3.5
@@ -882,7 +889,7 @@ namespace Sim.View.Views
             { "CourseFinished", Use.Away }, { "LongDaysStopped", Use.Away },
             { "HrEventRaised", Use.Alert }, { "HrEventAnswered", Use.StateOnly }, { "HrEventDefaulted", Use.Away }, { "HrOutcome", Use.StateOnly }, { "SupervisorHired", Use.Motion }, { "SupervisorLeft", Use.Away }, { "AccidentHappened", Use.StateOnly }, { "ConflictRaised", Use.StateOnly }, { "AssociationFormed", Use.StateOnly }, { "ReputationChanged", Use.StateOnly },
             { "ContractRenewed", Use.Away }, { "ContractLapsed", Use.Away }, { "HandLeft", Use.Away }, { "CitizenRetired", Use.Away }, { "CitizenBorn", Use.Away }, { "CitizenMarried", Use.Away }, { "CitizenDied", Use.Away }, { "FamilyRequest", Use.Alert }, { "LeasesOffered", Use.Alert }, { "LeaseRenewed", Use.Away }, { "FamilyMovedIn", Use.Away },
-            { "BusinessFounded", Use.Motion }, { "BusinessOpened", Use.Away }, { "WagesMissed", Use.Alert }, { "BusinessClosed", Use.Motion }, { "BusinessWorked", Use.StateOnly }, { "CrewChanged", Use.StateOnly }, { "MillSettled", Use.StateOnly }, { "PlantIdle", Use.Alert }, { "TenantMovedIn", Use.Away }, { "TenantLeft", Use.Away }, { "LeaseEnding", Use.Away }, { "CleaningPlantBuilt", Use.StateOnly }, { "ShopSales", Use.StateOnly }, { "FamilyHouseStarted", Use.Motion }, { "FamilyHouseBuilt", Use.Away }, { "HouseSold", Use.Away }, { "RentPaid", Use.Away }, { "RentMissed", Use.Away }, { "HouseholdLeft", Use.Away }, { "HandDismissed", Use.StateOnly },
+            { "BusinessFounded", Use.Motion }, { "BusinessOpened", Use.Away }, { "WagesMissed", Use.Alert }, { "BusinessClosed", Use.Motion }, { "BusinessWorked", Use.StateOnly }, { "CrewChanged", Use.StateOnly }, { "MillSettled", Use.StateOnly }, { "PlantIdle", Use.Alert }, { "TenantMovedIn", Use.Away }, { "TrafficChanged", Use.Away }, { "AvenueOpened", Use.Away }, { "ContractsOffered", Use.Away }, { "ContractSeason", Use.Away }, { "ContractEnded", Use.Away }, { "ContractBehind", Use.Alert }, { "ContractSigned", Use.Motion }, { "TenantLeft", Use.Away }, { "LeaseEnding", Use.Away }, { "ClientLeft", Use.Alert }, { "CleaningPlantBuilt", Use.StateOnly }, { "ShopSales", Use.StateOnly }, { "FamilyHouseStarted", Use.Motion }, { "FamilyHouseBuilt", Use.Away }, { "HouseSold", Use.Away }, { "RentPaid", Use.Away }, { "RentMissed", Use.Away }, { "HouseholdLeft", Use.Away }, { "HandDismissed", Use.StateOnly },
             { "HandSkillGrew", Use.StateOnly }, { "StandingOrderSet", Use.StateOnly }, { "StandingOrderCleared", Use.StateOnly }, { "OrderExecuted", Use.Away },
             { "OrderWaiting", Use.Away }, { "OrderCompleted", Use.StateOnly },
             // Spec 009.

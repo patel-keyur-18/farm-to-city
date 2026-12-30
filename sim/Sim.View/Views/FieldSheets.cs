@@ -29,7 +29,7 @@ namespace Sim.View.Views
             {
                 case Terrain.Village: // your mall on the town's plot opens itself (spec 051 §3.1); from the City the empty plot opens its plan
                     if (Sim.Core.Business.BusinessRules.On(sim, tileId) is Sim.Core.Business.Business mall) return BusinessSheet.Build(ctx, mall.Id);
-                    return MallSheets.OfPlot(ctx, tileId) ?? Place(ctx, tile);
+                    return MallSheets.OfPlot(ctx, tileId) ?? ItSheets.OfPlot(ctx, tileId) ?? ExportSheets.OfPlot(ctx, tileId) ?? Place(ctx, tile);
                 case Terrain.Bank when Sim.Core.Town.FloodRules.On(sim) && Sim.Core.Town.TownshipRules.TownReached(sim) && tile.Id == Sim.Core.Town.FloodRules.Embankment(sim).Tile: return Place(ctx, tile); // the embankment's plot (spec 043 §3.3)
                 case Terrain.Road: case Terrain.Commons: case Terrain.Bank: case Terrain.River: case Terrain.Scrub: case Terrain.Lane: case Terrain.Highway: case Terrain.Forest: return VillageLand(ctx, tile);
                 case Terrain.Estate: // your business on a plot opens itself; else the estate's list once the district opens it (spec 036 §3.5)
@@ -218,6 +218,8 @@ namespace Sim.View.Views
             if (kind == "hospital_plot") HospitalSheet.Fill(ctx, vm); // spec 049 §3.3, US-349
             if (kind == "council_hall") { Mayor.HallRow(ctx, vm); RoadSheet.Fill(ctx, vm); RoadWayViews.HallSection(ctx, vm); HighwaySheet.HallSection(ctx, vm); RivalSheet.HallSection(ctx, vm); } // spec 023 §3.3, spec 039
             if (kind == MallSheets.Place) MallSheets.FillPlot(ctx, vm); // spec 051 §3.1, US-354
+            if (kind == ItSheets.Place) ItSheets.FillPlot(ctx, vm); // spec 051 §3.5, US-355
+            if (kind == ExportSheets.Place) ExportSheets.FillPlot(ctx, vm); // spec 052 §3.1, US-356
             if (kind == "clinic_plot") ClinicSheet.Fill(ctx, vm); // spec 023 §3.1, US-148
             if (kind == "quarters_plot") ClinicSheet.FillQuarters(ctx, vm);
             if (Sim.Core.Town.UtilityRules.OfPlot(sim, kind) >= 0) UtilitySheet.Fill(ctx, vm, Sim.Core.Town.UtilityRules.OfPlot(sim, kind)); // spec 025 §3.1, US-144

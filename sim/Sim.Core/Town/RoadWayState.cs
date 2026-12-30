@@ -47,7 +47,26 @@ namespace Sim.Core.Town
         /// <summary>A won tender (spec 041 §3.8, G29): the firm's price for the paving's masons, or 0 for none. The firm was paid at the commission; the build starts with it (save schema 36).</summary>
         public long TenderPay { get; internal set; }
 
-        internal bool IsDefault { get { return TenderPay == 0 && Status == WayStatus.Unpaved && Condition == 0 && RenewalDue == 0 && JobId == 0 && ProjectId == 0 && Paid == 0 && !Shared && !Held && HeldWhy == 0 && WornAt == 0; } }
+        // ---- traffic and the avenue (spec 053 §3.5, §3.6; save schema 46, hashed once a road has any) ----
+
+        /// <summary>0 clear, 1 busy, 2 jammed, as it was read at the last close; and a worse step that waits because you were away.</summary>
+        public int Traffic { get; internal set; }
+        public bool TrafficHeld { get; internal set; }
+
+        /// <summary>The grams your businesses' loads carried over it, this season and the one just closed.</summary>
+        public long Hauled { get; internal set; }
+        public long HauledLast { get; internal set; }
+
+        public bool Avenue { get; internal set; }
+
+        /// <summary>The work on the avenue: 0 none, 1 waiting for the district, 2 the masons at work; its job, and when that part ends.</summary>
+        public int Widening { get; internal set; }
+        public long WidenJob { get; internal set; }
+        public long WidenAt { get; internal set; }
+
+        private bool Quiet { get { return Traffic == 0 && !TrafficHeld && Hauled == 0 && HauledLast == 0 && !Avenue && Widening == 0; } }
+
+        internal bool IsDefault { get { return Quiet && TenderPay == 0 && Status == WayStatus.Unpaved && Condition == 0 && RenewalDue == 0 && JobId == 0 && ProjectId == 0 && Paid == 0 && !Shared && !Held && HeldWhy == 0 && WornAt == 0; } }
 
         internal RoadWayState Clone() { return (RoadWayState)MemberwiseClone(); }
 
@@ -64,12 +83,19 @@ namespace Sim.Core.Town
             h.WriteInt(HeldWhy);
             h.WriteLong(WornAt);
             if (h.Hashing ? TenderPay != 0 : !(h is SaveWriter w && w.Schema < PoliticsState.ConflictSchema)) h.WriteLong(TenderPay);
+            if (h.Hashing ? Quiet : h is SaveWriter t46 && t46.Schema < SaveCodec.ItFirmSchema) return;
+            h.WriteInt(Traffic); h.WriteBool(TrafficHeld); h.WriteLong(Hauled); h.WriteLong(HauledLast); h.WriteBool(Avenue); h.WriteInt(Widening); h.WriteLong(WidenJob); h.WriteLong(WidenAt);
         }
 
         internal static RoadWayState ReadFrom(SaveReader r)
         {
             var w = new RoadWayState { Status = (WayStatus)r.ReadInt(), Condition = r.ReadInt(), RenewalDue = r.ReadLong(), JobId = r.ReadLong(), ProjectId = r.ReadLong(), Paid = r.ReadLong(), Shared = r.ReadBool(), Held = r.ReadBool(), HeldWhy = r.ReadInt(), WornAt = r.ReadLong() };
             if (r.Schema >= PoliticsState.ConflictSchema) w.TenderPay = r.ReadLong();
+            if (r.Schema >= SaveCodec.ItFirmSchema)
+            {
+                w.Traffic = r.ReadInt(); w.TrafficHeld = r.ReadBool(); w.Hauled = r.ReadLong(); w.HauledLast = r.ReadLong(); w.Avenue = r.ReadBool();
+                w.Widening = r.ReadInt(); w.WidenJob = r.ReadLong(); w.WidenAt = r.ReadLong();
+            }
             return w;
         }
     }

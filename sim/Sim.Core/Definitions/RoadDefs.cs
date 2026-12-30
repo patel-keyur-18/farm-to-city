@@ -65,6 +65,10 @@ namespace Sim.Core.Definitions
     /// <summary><c>roads.json</c> (spec 039 §4): the six roads, the district's share and wait, the renewal clock and what each condition changes.</summary>
     public sealed class RoadsDef
     {
+        /// <summary>From the City: when a road is busy or jammed and what a jam costs (spec 053 §3.5), and what an avenue is (§3.6); null without them.</summary>
+        public TrafficDef Traffic { get; internal set; }
+        public AvenueDef Avenue { get; internal set; }
+
         public Fixed CouncilShare { get; }
         public int SanctionDays { get; }
         public int RenewalSeasons { get; }
@@ -96,4 +100,31 @@ namespace Sim.Core.Definitions
 
         public const string MainId = "main";
     }
+
+    /// <summary>Traffic on the six roads (spec 053 §3.5): people an acre, a lorry load counted as so many people.</summary>
+    public sealed class TrafficDef
+    {
+        public int Busy { get; internal set; }
+        public int Jammed { get; internal set; }
+        public int LoadPeople { get; internal set; }
+        public long LoadGrams { get; internal set; }
+
+        /// <summary>How much of a person someone on a bus counts.</summary>
+        public Fixed BusShare { get; internal set; }
+
+        /// <summary>What a jam adds to haulage, and what it takes from a bus's trips.</summary>
+        public Fixed JamHaulage { get; internal set; }
+        public Fixed JamBus { get; internal set; }
+    }
+
+    /// <summary>An avenue (spec 053 §3.6): its price an acre, how many times a road's room and upkeep, and how long it takes.</summary>
+    public sealed class AvenueDef
+    {
+        public long PricePerAcre { get; internal set; }
+        public int Times { get; internal set; }
+        public int UpkeepTimes { get; internal set; }
+        public int HoursPerAcre { get; internal set; }
+        public int MinHours { get; internal set; }
+    }
+
 }

@@ -95,7 +95,7 @@ namespace Sim.View.Views
             bool nobody = !t.Headless && b.Worker == WorkerKind.None;
             if (nobody) { parts.Add(t.Crew != null && pay ? s.Get("earn.noHead", "role", s.Get("business.role." + t.Worker)) : s.Get("earn.nobody")); tone = Tone.Warn; }
             if (today != 0) parts.Add(s.Get(today > 0 ? "earn.today" : "earn.todayLost", "amount", ctx.Fmt.Integer(System.Math.Abs(today))));
-            if (how == Standing.Losing && !nobody) { parts.Add(ahead > 0 ? s.Get("earn.losing", "what", what) : s.Get("earn.losingOnly")); tone = Tone.Warn; }
+            if (how == Standing.Losing && !nobody) { parts.Add(s.Get(BusinessWords.Key(ctx, ahead > 0 ? "earn.losing" : "earn.losingOnly", t), "what", what)); tone = Tone.Warn; }
             else if ((how == Standing.ToCover || how == Standing.LastDay) && !nobody)
             {
                 string more = ctx.Fmt.Integer(-profit);

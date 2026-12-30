@@ -46,6 +46,7 @@ namespace Sim.Core.Business
         /// <summary>At the close: the new season's crew upfront, or they go.</summary>
         internal static void Renew(Simulation sim, Business b)
         {
+            if (b.It != null) { ItFirmRules.Renew(sim, b); return; } // its desks are for graduates (spec 051 §3.5)
             long wage = SeasonWage(sim, BusinessRules.TypeOf(sim, b), b.Crewed.Size);
             if (Pay(sim, b, wage)) return;
             Release(sim, b);
@@ -55,6 +56,7 @@ namespace Sim.Core.Business
         /// <summary>At 6:00 and when it opens: those who left are dropped, then empty posts go to townspeople (§3.1).</summary>
         internal static void Fill(Simulation sim, Business b)
         {
+            if (b.It != null) { ItFirmRules.Fill(sim, b, false); return; }
             CrewState s = b.Crewed;
             if (!Paid(sim, b))
             {
@@ -64,6 +66,23 @@ namespace Sim.Core.Business
             if (sim.State.Citizens == null) return;
             int before = s.Members.Count;
             var changed = new List<Citizen>();
+            Drop(sim, b, changed);
+            int free = Drivers(BusinessRules.TypeOf(sim, b), s.Size) - s.Members.Count;
+            if (free > 0)
+                foreach (Citizen c in Candidates(sim, b.TileId, false))
+                {
+                    if (free-- == 0) break;
+                    Seat(sim, b, c, changed);
+                }
+            foreach (Citizen c in changed) Budget(sim, c);
+            if (changed.Count > 0 || s.Members.Count != before) sim.Emit(new CrewChanged(sim.State.Clock.SimTime, b.Id, Posts(sim, b), s.Members.Count));
+        }
+
+        /// <summary>Those who have gone leave the crew, and elders retire. Everyone whose pay changed is added to <paramref name="changed"/>, for one new budget each once all is settled.</summary>
+        internal static void Drop(Simulation sim, Business b, List<Citizen> changed)
+        {
+            CrewState s = b.Crewed;
+            if (sim.State.Citizens == null) return;
             for (int i = s.Members.Count - 1; i >= 0; i--)
             {
                 Citizen c = sim.State.Citizens.Citizen(s.Members[i]);
@@ -75,33 +94,46 @@ namespace Sim.Core.Business
                 c.Story.Add(new StoryLine(StoryKind.Retired, sim.State.Clock.SimTime, 0));
                 changed.Add(c);
             }
-            int free = Drivers(BusinessRules.TypeOf(sim, b), s.Size) - s.Members.Count;
-            if (free > 0)
-                foreach (Citizen c in Candidates(sim, b))
-                {
-                    if (free-- == 0) break;
-                    s.Members.Add(c.Id);
-                    c.Job = CitizenJob.Business;
-                    c.Employer = b.Id;
-                    c.Story.Add(new StoryLine(StoryKind.Hired, sim.State.Clock.SimTime, 0));
-                    changed.Add(c);
-                }
-            foreach (Citizen c in changed) Budget(sim, c);
-            if (changed.Count > 0 || s.Members.Count != before) sim.Emit(new CrewChanged(sim.State.Clock.SimTime, b.Id, Posts(sim, b), s.Members.Count));
         }
 
-        /// <summary>Your jobless townspeople of 18 to 59, nearest home first, then by id: not the family, the doctor's house or a mason kept by a build.</summary>
-        private static List<Citizen> Candidates(Simulation sim, Business b)
+        /// <summary>A townsperson takes a post.</summary>
+        internal static void Seat(Simulation sim, Business b, Citizen c, List<Citizen> changed)
         {
+            b.Crewed.Members.Add(c.Id);
+            c.Job = CitizenJob.Business;
+            c.Employer = b.Id;
+            c.Story.Add(new StoryLine(StoryKind.Hired, sim.State.Clock.SimTime, 0));
+            changed.Add(c);
+        }
+
+        /// <summary>One of the crew goes back to outside work.</summary>
+        internal static void Unseat(Simulation sim, Business b, long id)
+        {
+            b.Crewed.Members.Remove(id);
+            Citizen c = sim.State.Citizens.Citizen(id);
+            if (c == null || c.Job != CitizenJob.Business || c.Employer != b.Id) return;
+            c.Job = CitizenJob.None;
+            c.Employer = 0;
+            Budget(sim, c);
+        }
+
+        /// <summary>
+        /// Your jobless townspeople of 18 to 59, nearest home first, then by id: not the family, the doctor's house or a mason kept by a build. The IT firm asks for graduates
+        /// only; while it has a desk for them, no other crew takes one.
+        /// </summary>
+        internal static List<Citizen> Candidates(Simulation sim, int tile, bool graduates)
+        {
+            bool desk = !graduates && ItFirmRules.Wants(sim);
             var list = new List<KeyValuePair<int, Citizen>>();
             foreach (Citizen c in sim.State.Citizens.Citizens)
             {
                 if (!HouseholdRules.WorksOutside(sim, c) || CitizenRules.Age(sim, c) < MinAge) continue;
+                if ((graduates || desk) && ItFirmRules.IsGraduate(sim, c) != graduates) continue;
                 if (sim.State.Township != null && Town.ConstructionRules.Kept(sim, c.Id)) continue;
                 Household x = sim.State.Citizens.Household(c.HouseholdId);
                 if (x == null || x.Away || Town.ClinicRules.IsDoctorHome(sim, x)) continue;
                 Building home = sim.State.Land.FindBuilding(x.HomeId);
-                list.Add(new KeyValuePair<int, Citizen>(home == null || home.TileId < 0 ? int.MaxValue : ShopRules.Between(sim, b.TileId, home.TileId), c));
+                list.Add(new KeyValuePair<int, Citizen>(home == null || home.TileId < 0 ? int.MaxValue : ShopRules.Between(sim, tile, home.TileId), c));
             }
             list.Sort((a, z) => a.Key != z.Key ? a.Key.CompareTo(z.Key) : a.Value.Id.CompareTo(z.Value.Id));
             return list.ConvertAll(x => x.Value);
@@ -111,19 +143,12 @@ namespace Sim.Core.Business
         internal static void Release(Simulation sim, Business b)
         {
             if (b.Crewed == null || sim.State.Citizens == null) return;
-            foreach (long id in b.Crewed.Members)
-            {
-                Citizen c = sim.State.Citizens.Citizen(id);
-                if (c == null || c.Job != CitizenJob.Business || c.Employer != b.Id) continue;
-                c.Job = CitizenJob.None;
-                c.Employer = 0;
-                Budget(sim, c);
-            }
-            b.Crewed.Members.Clear();
+            foreach (long id in b.Crewed.Members.ToArray()) Unseat(sim, b, id);
+            if (b.It != null) b.It.Outsiders = 0;
             b.Crewed.PaidPeriod = -1;
         }
 
-        private static void Budget(Simulation sim, Citizen c)
+        internal static void Budget(Simulation sim, Citizen c)
         {
             Household x = sim.State.Citizens.Household(c.HouseholdId);
             if (x != null) HouseholdRules.SetBudget(sim, x);

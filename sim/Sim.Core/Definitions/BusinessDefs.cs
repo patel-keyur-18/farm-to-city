@@ -196,6 +196,27 @@ namespace Sim.Core.Definitions
         public int IndexOf(string trade) { for (int i = 0; i < Trades.Count; i++) if (Trades[i].Id == trade) return i; return -1; }
     }
 
+    /// <summary>The IT firm (spec 051 §3.5, US-355), coins at year-0 prices a season. Its desks are its crew sizes' capacity, a graduate's pay the crew's post wage.</summary>
+    public sealed class ItFirmDef
+    {
+        /// <summary>The rent for the town's two acres, to its treasury.</summary>
+        public long PlotRent { get; internal set; }
+
+        /// <summary>What someone from another city is paid.</summary>
+        public long OutsiderWage { get; internal set; }
+
+        /// <summary>What clients pay for a desk of steady work and for one on projects.</summary>
+        public long SteadyPay { get; internal set; }
+        public long ProjectPay { get; internal set; }
+
+        /// <summary>The chance a season that a client walks away, and in a recession.</summary>
+        public Fixed LeaveChance { get; internal set; }
+        public Fixed RecessionChance { get; internal set; }
+
+        /// <summary>Computers and cooling, before the solar park.</summary>
+        public long PowerPerDesk { get; internal set; }
+    }
+
     /// <summary>One trade of the mall's tenants (spec 051 §3.2).</summary>
     public sealed class MallTradeDef
     {
@@ -431,12 +452,25 @@ namespace Sim.Core.Definitions
         public bool IsHotel { get { return Hotel != null; } }
 
         /// <summary>You can own only one of it: a crewed business grows by enlarging (spec 038 §2) and the hardware store is one (ADR 0276).</summary>
-        public bool OneOnly { get { return Crew != null || IsHardware || IsClinic; } }
+        public bool OneOnly { get { return Crew != null || IsHardware || IsClinic || IsExport; } }
 
         /// <summary>The mall's numbers (spec 051 §3.1 to §3.4), or null.</summary>
         public MallDef Mall { get; internal set; }
 
         public bool IsMall { get { return Mall != null; } }
+
+        /// <summary>The IT firm's numbers (spec 051 §3.5), or null.</summary>
+        public ItFirmDef It { get; internal set; }
+
+        public bool IsIt { get { return It != null; } }
+
+        /// <summary>The export house's number (spec 052 §3.1), or null.</summary>
+        public ExportDef Export { get; internal set; }
+
+        public bool IsExport { get { return Export != null; } }
+
+        /// <summary>The town's own plot it stands on and rents (a place kind of the map: the mall's, the IT firm's), or null: your land or a pitch.</summary>
+        public string Plot { get; internal set; }
 
         /// <summary>The construction firm's numbers (spec 038 §3.4), or null.</summary>
         public FirmDef Firm { get; internal set; }

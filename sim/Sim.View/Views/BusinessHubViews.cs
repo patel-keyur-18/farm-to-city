@@ -147,7 +147,7 @@ namespace Sim.View.Views
             }
             else row.Note = b.Status == BusinessStatus.Building ? BusinessSheet.StatusText(ctx, b) : s.Get("bhub.status", "status", BusinessSheet.StatusText(ctx, b), "who", BusinessWords.Worker(ctx, b));
             if (b.Status == BusinessStatus.Open) Stand(ctx, row, BusinessEarnings.StandingOf(ctx, !t.Headless && b.Worker == WorkerKind.None, b.Worker == WorkerKind.Founder, earned, ahead, profit), profit);
-            if (t.IsMall && b.Status == BusinessStatus.Open) row.ValueNote = s.Get("mall.hubLater"); // its rents come at the season's end
+            if ((t.IsMall || t.IsIt) && b.Status == BusinessStatus.Open) row.ValueNote = s.Get(t.IsIt ? "it.hubLater" : "mall.hubLater"); // its rents come at the season's end
             vm.Lines.Add(row);
         }
 

@@ -295,6 +295,27 @@
           { "id": "toys", "units": 1, "weight": 0.9, "smallestRent": 5000, "names": ["Lattoo Toys and Books", "Kitab Khilona", "Patang Toys", "Kahani Books", "Gudiya Toy House"] },
           { "id": "salon", "units": 1, "weight": 0.9, "smallestRent": 5000, "names": ["Sundari Salon", "Nikhar Salon", "Aaina Hair and Beauty", "Shringar Parlour", "Naya Roop Salon"] }
         ] }
+    },
+    {
+      "id": "it_firm", "nameKey": "business.it_firm", "era": "city", "needs": ["grid", "water"],
+      "building": { "value": 350000, "lifeSeasons": 80 },
+      "equipment": { "value": 450000, "lifeSeasons": 40 },
+      "buildHours": 72, "worker": "it_head", "workerSkill": "crafting", "wage": 48000, "repairsShare": 0.02,
+      "openHour": 9, "closeHour": 18,
+      "crew": { "postWage": 45000, "sizes": [
+        { "posts": 11, "desks": 10, "building": 350000,  "equipment": 450000 },
+        { "posts": 21, "desks": 20, "building": 600000,  "equipment": 800000 },
+        { "posts": 41, "desks": 40, "building": 1100000, "equipment": 1500000 }
+      ] },
+      "itFirm": { "plotRent": 6000, "outsiderWage": 56000, "steadyPay": 60000, "projectPay": 80000, "leaveChance": 0.20, "recessionChance": 0.40, "powerPerDesk": 1000 }
+    },
+    {
+      "id": "export_house", "nameKey": "business.export_house", "era": "city", "needs": ["road"],
+      "building": { "value": 500000, "lifeSeasons": 80 },
+      "equipment": { "value": 300000, "lifeSeasons": 40 },
+      "buildHours": 72, "worker": "export_head", "workerSkill": "crafting", "wage": 36000, "repairsShare": 0,
+      "openHour": 8, "closeHour": 18,
+      "export": { "plotRent": 6000 }
     }
   ]
 }

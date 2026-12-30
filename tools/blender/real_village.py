@@ -696,7 +696,27 @@ def glyph_mall(o):
     gbox(o, "door", (0.012, 0.0085, 0.026), 0.233, 0.153, 0x86A6AC)
 
 
-PLOTS = {"mall": glyph_mall, "embankment": glyph_bank, "treatment": glyph_treatment, "sewage": glyph_sewage, "police": glyph_police, "fire": glyph_fire, "school": glyph_school, "secondary": glyph_school, "clinic": glyph_cross, "college": glyph_school, "hospital": glyph_cross, "quarters": glyph_house, "watchman": glyph_lamp, "hall": glyph_hall,
+def glyph_it(o):
+    """The IT firm's sign: a screen on its stand with two angle brackets, as on the firm's tower."""
+    gbox(o, "screen", (0.074, 0.005, 0.046), 0.22, 0.168, 0x2C3C66)
+    gbox(o, "stand", (0.010, 0.005, 0.014), 0.22, 0.139, 0x53656E)
+    gbox(o, "foot", (0.034, 0.006, 0.004), 0.22, 0.132, 0x53656E)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            gbox(o, "bracket%d%d" % (sx, sz), (0.0175, 0.0065, 0.0046), 0.22 + sx * 0.0175, 0.168 + sz * 0.0058, 0xF0B53A, rot=Matrix.Rotation(sx * sz * 0.75, 3, "Y"))
+
+
+def glyph_export(o):
+    """The export house's sign: a globe and an arrow going out, as over its office door."""
+    gdisc(o, "sea", 0.0225, 0.200, 0.166, 0x6FB3D6)
+    gdisc(o, "landA", 0.0088, 0.193, 0.172, 0x5E9A3E)
+    gdisc(o, "landB", 0.0074, 0.207, 0.160, 0x5E9A3E)
+    gbox(o, "shaft", (0.032, 0.005, 0.0070), 0.246, 0.166, 0xC2542E)
+    for s_ in (-1, 1):
+        gbox(o, "head%d" % s_, (0.0190, 0.0054, 0.0064), 0.2585, 0.166 + s_ * 0.0058, 0xC2542E, rot=Matrix.Rotation(s_ * 0.72, 3, "Y"))
+
+
+PLOTS = {"mall": glyph_mall, "it": glyph_it, "export": glyph_export, "embankment": glyph_bank, "treatment": glyph_treatment, "sewage": glyph_sewage, "police": glyph_police, "fire": glyph_fire, "school": glyph_school, "secondary": glyph_school, "clinic": glyph_cross, "college": glyph_school, "hospital": glyph_cross, "quarters": glyph_house, "watchman": glyph_lamp, "hall": glyph_hall,
          "playground": glyph_swing, "tower": glyph_tank, "generator": glyph_generator, "grid": glyph_grid, "drains": glyph_drains,
          "collection": glyph_bin, "solar": glyph_solar}
 
@@ -1640,7 +1660,7 @@ def install(render, samples, animals, ground_mod, farm, business):
     put("village_handpump", model_handpump, scale=1.3)
     for kind, glyph in PLOTS.items():
         put("place_%s_plot" % kind, lambda glyph=glyph: glyph_board([], glyph), scale=R.BUILDING_SCALE / 1.2)
-    bases = {name: (None if name.startswith("village_embankment") or name in ("place_embankment_plot", "place_solar_plot", "place_college_plot", "place_hospital_plot", "place_mall_plot") else name) for name in sprites}
+    bases = {name: (None if name.startswith("village_embankment") or name in ("place_embankment_plot", "place_solar_plot", "place_college_plot", "place_hospital_plot", "place_mall_plot", "place_it_plot", "place_export_plot") else name) for name in sprites}
     for name in sprites:   # an enlarged building keeps its first picture's anchor and may reach past its frame
         if name.endswith(("_1_e", "_2_e")) and name.startswith("village_") and "house" not in name:
             bases[name] = "village_collection_e" if "recycling" in name else name[:-4] + "_e"

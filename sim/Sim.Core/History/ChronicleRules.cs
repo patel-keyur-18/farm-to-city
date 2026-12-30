@@ -195,6 +195,13 @@ namespace Sim.Core.History
                 case CollegeOpened x: Add(sim, ChronicleKind.College, x.SimTime); break;
                 case HospitalOpened x: Add(sim, ChronicleKind.Hospital, x.SimTime); break;
                 case ChildGraduated x: Add(sim, ChronicleKind.FamilyGraduate, x.SimTime, (long)x.Subject, x.CitizenId); break;
+                case ContractSigned x: Add(sim, ChronicleKind.FirstContract, x.SimTime, 0, 0, x.GoodId); break;
+                case ContractSeason x:
+                {
+                    string city = Business.ExportRules.Def(sim).For(sim.Config.Game.Market.IndexOf(x.GoodId)).Id;
+                    if (x.TrustAfter == 100 && x.TrustBefore < 100 && !State(sim).Entries.Exists(e => e.Kind == ChronicleKind.FullTrust && e.Id == city)) Add(sim, ChronicleKind.FullTrust, x.SimTime, 0, 0, city); // once a city: two goods' seasons end together
+                    break;
+                }
                 case BigBuildingDone x:
                     Add(sim, ChronicleKind.FirstBigBuilding, x.SimTime);
                     break;

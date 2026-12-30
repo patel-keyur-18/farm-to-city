@@ -160,7 +160,7 @@ namespace Sim.Core.Business
         /// <summary>The overdraft's limit: <c>overdraftLimit</c> × a season's running costs at its settings and today's prices, to 100 coins.</summary>
         public static long OverdraftLimit(Simulation sim, Business b)
         {
-            BusinessRules.Projection p = BusinessRules.Projected(sim, BusinessRules.TypeOf(sim, b), b.Worker == WorkerKind.Founder, b.OwnPerDay, b.Fee, 0, null, b.Pitch, b.TileId);
+            BusinessRules.Projection p = BusinessRules.Projected(sim, BusinessRules.TypeOf(sim, b), b.Worker == WorkerKind.Founder, b.OwnPerDay, b.Fee, 0, null, b.Pitch, b.TileId, b.It != null ? b.Crewed.Size : 0); // an IT firm's pay is its desks' (spec 051 §3.5)
             long limit = Money.MulRate(p.Costs - p.Depreciation, BusinessRules.Defs(sim).OverdraftLimit);
             return limit - limit % (100 * Money.Coin);
         }
@@ -245,6 +245,8 @@ namespace Sim.Core.Business
             long now = sim.State.Clock.SimTime;
             string reference = "business:" + b.Id;
             if (b.Mall != null && b.Status == BusinessStatus.Open) MallRules.Settle(sim, b, sim.Period); // the shops pay for the days they traded (spec 051 §3.3)
+            if (t.IsExport && b.Status == BusinessStatus.Open) ExportRules.PayPlot(sim, b, sim.Period);
+            if (b.It != null && b.Status == BusinessStatus.Open) ItFirmRules.Settle(sim, b, sim.Period); // its clients for the work done (spec 051 §3.5)
             Loan loan = LoanOf(sim, b);
             if (loan != null && loan.IsOpen) CreditSystem.Accrue(sim, loan, sim.Period);
             Town.InsuranceRules.Drop(sim, b.Id); // a closed or sold business keeps no policy (ADR 0158)
@@ -295,6 +297,7 @@ namespace Sim.Core.Business
                 l.Post(now, sim.Period, sale == null ? "ledger.businessSold" : "ledger.buildingsToBuyer", reference, parts.ToArray());
             }
 
+            if (t.IsExport) ExportRules.CloseDown(sim, b); // its contracts end, and what they cost is paid (spec 052 §3.7)
             Town.TaxRules.PayFee(sim, b); // the town's market fee leaves with the shop (spec 040 §3.6)
             LightRules.Pay(sim, b, sim.Period); // and the evening light it owes (spec 049 §3.10)
             long overdraft = Overdrawn(b), owed = loan != null && loan.IsOpen ? CreditRules.OwedNow(sim, loan) : 0;

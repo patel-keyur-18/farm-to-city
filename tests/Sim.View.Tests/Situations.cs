@@ -794,6 +794,95 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>A City with a large textile mill and an export house open on the town's plot, its first season done, and with a contract for 28,000 m of cloth a day and a half into the next (spec 052 §3.1, US-356).</summary>
+        public static Simulation ExportHouse(bool contract = true)
+        {
+            Simulation sim = Textile(2);
+            SetCash(sim, 30_000_000_00);
+            Ok(sim, new FoundBusiness(T(sim), "export_house", -1, 1_500_000_00, false));
+            var b = sim.State.Businesses.Businesses.Last();
+            Hire(sim, b.Id);
+            sim.AdvanceTo(b.ReadyAt + 3600);
+            long season = sim.Clock.SecondsPerSeason;
+            sim.AdvanceTo((T(sim) / season + 1) * season + 3600);
+            sim.State.Township.Events.Waiting.Clear();
+            sim.State.Township.Events.Effects.Clear();
+            int cloth = sim.Config.Game.Market.IndexOf("cloth");
+            Sim.Core.Business.ExportRules.MadeOf(sim, cloth).Last = 112_000;
+            Sim.Core.Business.ExportRules.State(sim).Offers.Clear();
+            if (contract) Sim.Core.Business.ExportRules.State(sim).Contracts.Add(new Sim.Core.Business.SeasonContract { Good = "cloth", Amount = 28_000, From = sim.Period, Prices = Enumerable.Range(0, 4).Select(k => Sim.Core.Business.ExportRules.Price(sim, cloth, k, 0)).ToArray() });
+            sim.AdvanceTo(T(sim) + 37 * 3600);
+            sim.State.Township.Events.Waiting.Clear();
+            sim.State.Township.Events.Effects.Clear();
+            sim.DrainEvents();
+            return sim;
+        }
+
+        /// <summary>A City of 1,200 with its six roads paved, the village lane busy and money in the treasury (spec 053 §3.5, US-328).</summary>
+        public static Simulation Traffic()
+        {
+            Simulation sim = NewMall();
+            sim.State.Township.LanesBuilt = -1;
+            sim.State.Township.Politics.NextPoll = long.MaxValue / 2;
+            sim.State.Treasury.Ledger.Post(T(sim), sim.Period, "test", "test", new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Cash, 2_000_000_00), new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.GiftsFromFounder, -2_000_000_00));
+            Sim.Core.Town.RoadWayRules.Mend(sim);
+            for (int i = 0; i < Sim.Core.Town.RoadWayRules.Count(sim); i++) if (!Sim.Core.Town.RoadWayRules.Paved(sim, i)) Sim.Core.Town.RoadWayRules.SetPaved(sim, i, false);
+            Sim.Core.Town.RoadWayRules.Of(sim, 1).Traffic = Sim.Core.Town.TrafficRules.Busy;
+            var far = new Sim.Core.Land.Building { Id = sim.State.Land.NextBuildingId++, Def = sim.Config.Game.Population.House, TileId = Sim.Core.Town.RoadWayRules.Def(sim).Roads[5].Tiles[2], Owner = 1 };
+            sim.State.Land.Buildings.Add(far);
+            foreach (var x in sim.State.Citizens.Households) if (Sim.Core.Town.TrafficRules.People(sim)[1] > 450) x.HomeId = far.Id; // the big town's homes nearly all stand by the lane
+            sim.DrainEvents();
+            return sim;
+        }
+
+        /// <summary>The same export house a season later (spec 052, US-168): a full season behind it with one city, a short one with another, an offer waiting, a contract signed and one behind.</summary>
+        public static Simulation Trade()
+        {
+            Simulation sim = ExportHouse();
+            var ex = Sim.Core.Business.ExportRules.State(sim);
+            Ok(sim, new PutCash(T(sim), Sim.Core.Business.ExportRules.Of(sim).Id, 2_000_000_00));
+            int rice = sim.Config.Game.Market.IndexOf("rice_milled"), oil = sim.Config.Game.Market.IndexOf("mustard_oil"), chips = sim.Config.Game.Market.IndexOf("chips");
+            Sim.Core.Definitions.CityDef Hill = Sim.Core.Business.ExportRules.Def(sim).For(rice);
+            Sim.Core.Maths.Fixed[] Prices(int good) { return Enumerable.Range(0, 4).Select(k => Sim.Core.Business.ExportRules.Price(sim, good, k, 0)).ToArray(); }
+            ex.SetTrust(Hill.Id, 6);
+            ex.Contracts[0].Delivered = 28_000;
+            ex.Contracts.Add(new Sim.Core.Business.SeasonContract { Good = "rice_milled", Amount = 35_100_000, Delivered = 30_000_000, From = sim.Period - 1, Prices = Prices(rice) });
+            sim.State.Township.Events.Effects.Clear();
+            sim.AdvanceTo((T(sim) / sim.Clock.SecondsPerSeason + 1) * sim.Clock.SecondsPerSeason + 3600);
+            foreach (var m in new[] { (chips, 24_000_000L), (oil, 25_200_000L) }) { Sim.Core.Business.ExportRules.Made(sim, m.Item1, 1); Sim.Core.Business.ExportRules.MadeOf(sim, m.Item1).Last = m.Item2; }
+            ex.Offers.Clear();
+            ex.Offers.Add(new Sim.Core.Business.TradeOffer { Good = "chips", Amount = 6_000_000, Prices = Prices(chips) });
+            ex.Contracts.Add(new Sim.Core.Business.SeasonContract { Good = "mustard_oil", Amount = 6_300_000, From = sim.Period + 1, Prices = Prices(oil) });
+            sim.State.Township.Events.Waiting.Clear();
+            sim.State.Township.Events.Effects.Clear();
+            sim.AdvanceTo(T(sim) + 2 * 86_400 + 10 * 3600);
+            sim.State.Township.Events.Waiting.Clear();
+            sim.State.Township.Events.Effects.Clear();
+            sim.DrainEvents();
+            return sim;
+        }
+
+        /// <summary>A City with four graduates and an IT firm of 20 desks open on the town's plot, five of its desks on projects, a day and a half into a season (spec 051 §3.5, US-355).</summary>
+        public static Simulation ItFirm(int graduates = 4)
+        {
+            Simulation sim = NewMall();
+            foreach (var c in Sim.Core.Business.CrewRules.Candidates(sim, 403, false).Where(x => Sim.Core.People.CitizenRules.Age(sim, x) < 40).Take(graduates)) c.Education = Sim.Core.Town.CollegeRules.Level;
+            SetCash(sim, 30_000_000_00);
+            Ok(sim, new FoundBusiness(T(sim), "it_firm", -1, 4_500_000_00, false, size: 1));
+            var b = sim.State.Businesses.Businesses.Last();
+            Hire(sim, b.Id);
+            Ok(sim, new SetDesks(T(sim), b.Id, 5));
+            sim.AdvanceTo(b.ReadyAt + 3600);
+            sim.State.Township.Events.Waiting.Clear();
+            long season = sim.Clock.SecondsPerSeason;
+            sim.AdvanceTo((T(sim) / season + 1) * season + 38 * 3600);
+            b.It.RolledSeason = sim.Period;
+            b.It.Left = false;
+            sim.State.Township.Events.Waiting.Clear();
+            sim.DrainEvents();
+            return sim;
+        }
+
         /// <summary>That mall after two seasons with nine shops in: one of them can't carry its rent, and every lease is in its last season.</summary>
         public static Simulation Mall()
         {
@@ -970,6 +1059,11 @@ namespace Sim.View.Tests
             yield return Plant();
             yield return Textile();
             yield return Mall();
+            yield return ItFirm();
+            yield return ExportHouse();
+            yield return ExportHouse(false);
+            yield return Trade();
+            yield return Traffic();
             yield return Tenders();
             yield return Council();
             yield return RiceMill();

@@ -91,6 +91,8 @@ namespace Sim.Core
                 handlers.Add(new Town.ConstructionRules.Done());
                 handlers.Add(new Town.RoadWayRules.Sanction());
                 handlers.Add(new Town.RoadWayRules.Repaired());
+                handlers.Add(new Town.TrafficRules.Sanction());
+                handlers.Add(new Town.TrafficRules.Widened());
             }
             handlers.AddRange(config.JobHandlers);
             foreach (IJobHandler h in handlers)
@@ -381,6 +383,8 @@ namespace Sim.Core
         {
             CreditSystem.AnnounceAfterAway(this); // a default reached while away is shown again on return (ADR 0038)
             Business.MallRules.OnReturn(this); // the shops whose lease ran out, and who asks now (spec 051 §3.2): before the report, so it tells you
+            Business.ItFirmRules.OnReturn(this); // the season's client roll, if it waited for you (spec 051 §3.5)
+            Town.TrafficRules.OnReturn(this); // a road that filled while you were away (spec 053 §3.5): before the report too
             Emit(new AwayAdvanceCompleted(State.Clock.SimTime, from, State.Clock.SimTime, requested, applied, capped));
             _awayReport.Clear();
             for (int i = firstEvent; i < _events.Count; i++) _awayReport.Add(_events[i]);

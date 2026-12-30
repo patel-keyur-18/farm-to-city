@@ -108,7 +108,8 @@ namespace Sim.View.Views
                 int next = on ? k.Roads & ~(1 << i) : k.Roads | 1 << i;
                 bool paved = RoadWayRules.Paved(sim, i);
                 string condition = s.Get(paved ? "bus.road." + RoadWayRules.Condition(sim, i).ToString().ToLowerInvariant() : "bus.road.gravel", "pct",
-                    ctx.Fmt.Percent(RoadWayRules.BusFactor(sim, i)));
+                    ctx.Fmt.Percent(RoadWayRules.BusFactor(sim, i) * TrafficRules.Bus(sim, i)));
+                if (TrafficRules.Step(sim, i) == TrafficRules.Jammed) condition = s.Get("traffic.busJammed", "condition", condition);
                 BusRules.Riders alone = BusRules.Demand(sim, k.Roads | 1 << i), without = BusRules.Demand(sim, k.Roads & ~(1 << i));
                 long adds = System.Math.Max(0, alone.Total - without.Total - (ticked == (on ? 1 : 0) ? d.HighwayRiders : 0)); // the travellers come with any road
                 var line = new LineVm(s.Get(roads.Roads[i].NameKey), on ? s.Get("bus.tripsValue", "n", ctx.Fmt.Integer(d.TripsPerBus * buses / ticked)) : null, Why, id + Road + i)

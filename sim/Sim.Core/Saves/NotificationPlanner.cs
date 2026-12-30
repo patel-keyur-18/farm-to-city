@@ -75,6 +75,12 @@ namespace Sim.Core.Saves
 
         /// <summary>A promise was broken or a petition went unanswered; CropId is its topic. Information.</summary>
         PetitionLapsed = 26,
+
+        /// <summary>Other cities wrote with offers (spec 052 §5); CropId is the good, or null for two. Needs you.</summary>
+        ContractsOffered = 27,
+
+        /// <summary>A season contract will fall short (spec 052 §3.5); CropId is its good. Needs you.</summary>
+        ContractBehind = 28,
     }
 
     public enum NotifyImportance
@@ -173,6 +179,8 @@ namespace Sim.Core.Saves
                     case PetitionEnded pe when !Town.ElectionRules.InOpposition(sim):
                         items.Add(new AbsenceItem(at, pe.Points > 0 ? NotifyKind.PetitionDone : NotifyKind.PetitionLapsed, Topic(pe.Topic)));
                         break;
+                    case ContractsOffered co: items.Add(new AbsenceItem(at, NotifyKind.ContractsOffered, co.Goods.Count == 1 ? co.Goods[0] : null)); break;
+                    case ContractBehind cb: items.Add(new AbsenceItem(at, NotifyKind.ContractBehind, cb.GoodId)); break;
                     case ConductStarted _: items.Add(new AbsenceItem(at, NotifyKind.PollDay, null)); break;
                     case VoteCounted _: items.Add(new AbsenceItem(at, NotifyKind.PollHeld, null)); break;
                     case LoanPaymentMissed _: items.Add(new AbsenceItem(at, NotifyKind.LoanMissed, null)); break;

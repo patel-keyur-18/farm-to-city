@@ -351,9 +351,15 @@ namespace Sim.Core.Town
         {
             var r = new List<Business.Business>();
             if (sim.State.Businesses == null) return r;
-            foreach (Business.Business b in sim.State.Businesses.Businesses) if (b.Status == BusinessStatus.Open && !BusinessRules.TypeOf(sim, b).IsKiln && !BusinessRules.TypeOf(sim, b).IsMall) r.Add(b); // nobody of yours works in a mall
+            foreach (Business.Business b in sim.State.Businesses.Businesses) if (b.Status == BusinessStatus.Open && Befalls(BusinessRules.TypeOf(sim, b))) r.Add(b);
             return r;
         }
+
+        /// <summary>
+        /// The town's events (a fire, a strike) can fall on this kind of business, so a policy is worth something. Not a kiln; nobody of yours works in a mall; an IT firm's one risk is
+        /// its client (spec 051 G6), an export house's its promises.
+        /// </summary>
+        public static bool Befalls(BusinessTypeDef t) { return !t.IsKiln && !t.IsMall && !t.IsIt && !t.IsExport; }
 
         private static bool Food(Simulation sim, Business.Business b) { BusinessTypeDef t = BusinessRules.TypeOf(sim, b); return !t.IsKiln && !t.IsTuition && !t.IsHardware && !t.IsClinic && !t.IsHotel && t.Id != "flour_mill"; }
 

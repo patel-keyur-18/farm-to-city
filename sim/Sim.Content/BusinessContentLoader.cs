@@ -70,7 +70,7 @@ namespace Sim.Content
                 JObject t = Object(tokens[i], p);
                 OnlyFields(t, p, "id", "nameKey", "era", "building", "equipment", "buildHours", "worker", "workerSkill", "wage", "kgPerHour", "powerPerKg", "repairsShare",
                     "openHour", "closeHour", "fee", "ownPerDay", "input", "outputs", "recipes", "shops", "takesMilk", "neighbourMilkPremium",
-                    "use", "needs", "kind", "pitchBuilding", "capacityPerHour", "goods", "cup", "good", "kiln", "tuition", "meals", "crew", "millTrade", "plant", "firm", "truck", "bus", "headless", "hardware", "dairyFarm", "clinic", "hotel", "eveningLight", "acres", "mall");
+                    "use", "needs", "kind", "pitchBuilding", "capacityPerHour", "goods", "cup", "good", "kiln", "tuition", "meals", "crew", "millTrade", "plant", "firm", "truck", "bus", "headless", "hardware", "dairyFarm", "clinic", "hotel", "eveningLight", "acres", "mall", "itFirm", "export");
                 var x = new BusinessTypeDef { Id = UniqueId(t, p, types.ConvertAll(y => y.Id)), NameKey = String(Required(t, p, "nameKey"), p + ".nameKey") };
                 string era = String(Required(t, p, "era"), p + ".era");
                 x.Era = -1;
@@ -142,7 +142,48 @@ namespace Sim.Content
                     if (t["recipes"] != null || t["input"] != null || t["outputs"] != null || t["kind"] != null) throw new ContentException(p + ".mall", "a mall lets units: no recipes, input, outputs or shop kind");
                     x.Crew = Crew(t, p, x);
                     x.Mall = Mall(t, p);
+                    x.Plot = "mall_plot";
                     if (x.Crew.Sizes[0].Capacity != x.Mall.GroundUnits) throw new ContentException(p + ".mall.groundUnits", "the first size is the ground floor");
+                    x.Outputs = new List<BusinessOutput>().AsReadOnly();
+                    x.RepairsShare = Bounded(t, p, "repairsShare", "0", "1");
+                    x.OpenHour = BoundedInt(t, p, "openHour", 0, 23);
+                    x.CloseHour = BoundedInt(t, p, "closeHour", x.OpenHour + 1, 24);
+                    x.Fee = Fixed.One;
+                    types.Add(x);
+                    continue;
+                }
+                if (t["export"] != null)
+                {
+                    if (t["recipes"] != null || t["input"] != null || t["outputs"] != null || t["kind"] != null || t["crew"] != null) throw new ContentException(p + ".export", "an export house sends what your mills make: no recipes, input, outputs, shop kind or crew");
+                    JObject ex = Object(t["export"], p + ".export");
+                    OnlyFields(ex, p + ".export", "plotRent");
+                    x.Export = new ExportDef { PlotRent = Money(Required(ex, p + ".export", "plotRent"), p + ".export.plotRent") };
+                    x.Plot = "export_plot";
+                    x.Input = -1;
+                    x.Outputs = new List<BusinessOutput>().AsReadOnly();
+                    x.RepairsShare = Bounded(t, p, "repairsShare", "0", "1");
+                    x.OpenHour = BoundedInt(t, p, "openHour", 0, 23);
+                    x.CloseHour = BoundedInt(t, p, "closeHour", x.OpenHour + 1, 24);
+                    x.Fee = Fixed.One;
+                    types.Add(x);
+                    continue;
+                }
+                if (t["itFirm"] != null)
+                {
+                    if (t["recipes"] != null || t["input"] != null || t["outputs"] != null || t["kind"] != null) throw new ContentException(p + ".itFirm", "an IT firm works for clients: no recipes, input, outputs or shop kind");
+                    string ip = p + ".itFirm";
+                    JObject firm = Object(t["itFirm"], ip);
+                    OnlyFields(firm, ip, "plotRent", "outsiderWage", "steadyPay", "projectPay", "leaveChance", "recessionChance", "powerPerDesk");
+                    x.Crew = Crew(t, p, x);
+                    foreach (CrewSize z in x.Crew.Sizes) if (z.Capacity != z.Posts - 1) throw new ContentException(p + ".crew.sizes", "a desk for every post but the head's");
+                    x.It = new ItFirmDef
+                    {
+                        PlotRent = Money(Required(firm, ip, "plotRent"), ip + ".plotRent"), OutsiderWage = Money(Required(firm, ip, "outsiderWage"), ip + ".outsiderWage"), SteadyPay = Money(Required(firm, ip, "steadyPay"), ip + ".steadyPay"),
+                        ProjectPay = Money(Required(firm, ip, "projectPay"), ip + ".projectPay"), LeaveChance = Bounded(firm, ip, "leaveChance", "0", "1"), RecessionChance = Bounded(firm, ip, "recessionChance", "0", "1"),
+                        PowerPerDesk = Money(Required(firm, ip, "powerPerDesk"), ip + ".powerPerDesk"),
+                    };
+                    x.Plot = "it_plot";
+                    x.Input = -1;
                     x.Outputs = new List<BusinessOutput>().AsReadOnly();
                     x.RepairsShare = Bounded(t, p, "repairsShare", "0", "1");
                     x.OpenHour = BoundedInt(t, p, "openHour", 0, 23);
@@ -397,12 +438,12 @@ namespace Sim.Content
             {
                 string sp = Index(cp + ".sizes", i);
                 JObject s = Object(list[i], sp);
-                OnlyFields(s, sp, "posts", "tonnesPerDay", "masonDays", "trucks", "buses", "sheds", "rooms", "units", "hours", "building", "equipment");
+                OnlyFields(s, sp, "posts", "tonnesPerDay", "masonDays", "trucks", "buses", "sheds", "rooms", "units", "desks", "hours", "building", "equipment");
                 sizes.Add(new CrewSize
                 {
                     Posts = BoundedInt(s, sp, "posts", s["units"] != null ? 0 : 1, 100), // nobody of yours works in a mall
                     Hours = s["hours"] == null ? 0 : BoundedInt(s, sp, "hours", 1, 1000),
-                    Capacity = s["units"] != null ? BoundedInt(s, sp, "units", 1, 100) : s["rooms"] != null ? BoundedInt(s, sp, "rooms", 1, 100) : s["sheds"] != null ? BoundedInt(s, sp, "sheds", 1, 10) : s["tonnesPerDay"] != null ? (Bounded(s, sp, "tonnesPerDay", "1", "1000") * Fixed.FromInt(1_000_000)).RoundToLong() : s["buses"] != null ? BoundedInt(s, sp, "buses", 1, 20) : s["trucks"] != null ? BoundedInt(s, sp, "trucks", 1, 20) : BoundedInt(s, sp, "masonDays", 1, 100_000),
+                    Capacity = s["units"] != null ? BoundedInt(s, sp, "units", 1, 100) : s["desks"] != null ? BoundedInt(s, sp, "desks", 1, 100) : s["rooms"] != null ? BoundedInt(s, sp, "rooms", 1, 100) : s["sheds"] != null ? BoundedInt(s, sp, "sheds", 1, 10) : s["tonnesPerDay"] != null ? (Bounded(s, sp, "tonnesPerDay", "1", "1000") * Fixed.FromInt(1_000_000)).RoundToLong() : s["buses"] != null ? BoundedInt(s, sp, "buses", 1, 20) : s["trucks"] != null ? BoundedInt(s, sp, "trucks", 1, 20) : BoundedInt(s, sp, "masonDays", 1, 100_000),
                     BuildingValue = Money(Required(s, sp, "building"), sp + ".building"),
                     EquipmentValue = Money(Required(s, sp, "equipment"), sp + ".equipment"),
                 });

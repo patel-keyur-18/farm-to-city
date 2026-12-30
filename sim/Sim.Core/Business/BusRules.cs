@@ -99,7 +99,7 @@ namespace Sim.Core.Business
             if (ticked == 0) return 0;
             Fixed factors = Fixed.Zero;
             for (int i = 0; i < RoadWayRules.Count(sim); i++)
-                if (Has(roads, i)) factors += RoadWayRules.BusFactor(sim, i);
+                if (Has(roads, i)) factors += RoadWayRules.BusFactor(sim, i) * TrafficRules.Bus(sim, i);
             return (factors * Fixed.FromInt(buses * Def(sim).TripsPerBus) / Fixed.FromInt(ticked)).FloorToLong(); // summed first: three roads lose no trip
         }
 

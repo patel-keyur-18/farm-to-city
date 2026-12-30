@@ -25,6 +25,9 @@ namespace Sim.View.Views
 
         /// <summary>The worse of the smoke and the noise on each acre, from the first source (spec 042 §3.3, US-312).</summary>
         Pollution = 7,
+
+        /// <summary>The six named roads clear, busy or jammed (spec 053 §3.5, US-328), from the City.</summary>
+        Traffic = 8,
     }
 
     /// <summary>One line of the chooser: the overlay's name and what it shows.</summary>
@@ -126,6 +129,7 @@ namespace Sim.View.Views
                 case OverlayKind.Happiness: return "happiness";
                 case OverlayKind.LandUse: return "landUse";
                 case OverlayKind.Pollution: return "pollution";
+                case OverlayKind.Traffic: return "traffic";
                 default: return "crime";
             }
         }
@@ -141,6 +145,7 @@ namespace Sim.View.Views
                 bool any = SmokeRules.Sources(ctx.Sim).Count > 0;
                 list.Add(new OverlayChoiceVm { Kind = OverlayKind.Pollution, Name = ctx.Strings.Get("overlay.pollution.name"), Sub = ctx.Strings.Get(any ? "overlay.pollution.sub" : "overlay.pollution.subNone"), Muted = !any });
             }
+            if (TrafficRules.On(ctx.Sim)) list.Add(new OverlayChoiceVm { Kind = OverlayKind.Traffic, Name = ctx.Strings.Get("overlay.traffic.name"), Sub = ctx.Strings.Get("overlay.traffic.sub") });
             return list;
         }
 
@@ -220,6 +225,7 @@ namespace Sim.View.Views
                     }
                     foreach (string step in PollutionSteps) vm.Labels.Add(s.Get(step));
                     break;
+                case OverlayKind.Traffic: TrafficViews.Layer(ctx, vm); break;
                 case OverlayKind.Crime: // from the first reading: crime at each acre (the watchman's reach is lower); before it one grey step, no number yet
                     bool known = TownLifeRules.Known(sim);
                     foreach (Tile t in land.Tiles) if (IsLand(sim, t)) vm.Steps[t.Id] = known ? StepOf(TownLifeRules.CrimeAtTile(sim, t.Id), CrimeEdges) : 0;
@@ -379,6 +385,7 @@ namespace Sim.View.Views
                     if (TownshipRules.TownReached(sim) && sim.Config.Game.Events?.FloodDef != null && FloodRules.OnPlain(sim, tile)) card.Line += " " + s.Get(FloodRules.Protects(sim) ? "overlay.coverage.plainBank" : "overlay.coverage.plain");
                     card.WhyKey = CoverageWhyKey; card.WhyId = tile;
                     break;
+                case OverlayKind.Traffic: TrafficViews.LayerCard(ctx, card, tile); break;
                 case OverlayKind.Pollution:
                     if (!IsLand(sim, t) && !(t.Terrain == Terrain.Estate && !LandRules.Locked(sim, t.ParcelId))) break;
                     PollutionCard(ctx, card, tile);

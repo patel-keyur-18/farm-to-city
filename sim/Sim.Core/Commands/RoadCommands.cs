@@ -24,6 +24,25 @@ namespace Sim.Core.Commands
         }
     }
 
+    /// <summary>
+    /// Makes one of the six roads an avenue (spec 053 §3.6, US-328): the treasury pays the district's share and waits <c>sanctionDays</c>, or all of it and the masons begin.
+    /// <see cref="Gift"/> is a gift to the town in the same tap.
+    /// </summary>
+    public sealed class WidenRoad : TimedCommand
+    {
+        public int Road { get; }
+        public bool Full { get; }
+        public long Gift { get; }
+
+        public WidenRoad(long at, int road, bool full, long gift = 0) : base(at) { Road = road; Full = full; Gift = gift; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = Town.TrafficRules.Widen(sim, Road, Full, Gift);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
     /// <summary><i>Repair now</i> of a town building (spec 046 §3.5): its big repair, from the town's cash or as your gift; 24 hours later it is in good order and its clock starts again.</summary>
     public sealed class RepairBuilding : TimedCommand
     {

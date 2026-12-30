@@ -28,21 +28,10 @@ namespace Sim.Core.Business
         // ---- the plot (§3.1) ----
 
         /// <summary>The town's two acres by the highway, kept for a mall.</summary>
-        public static IReadOnlyList<int> Plot(Simulation sim)
-        {
-            var tiles = new List<int>();
-            foreach (PlaceDef p in sim.Config.Game.Map.Places) if (p.Kind == "mall_plot") tiles.Add(p.Tile);
-            tiles.Sort();
-            return tiles;
-        }
+        public static IReadOnlyList<int> Plot(Simulation sim) { return LandUseRules.TownPlot(sim, "mall_plot"); }
 
         /// <summary>What the plot still needs before a mall can be built: the town's water and its grid.</summary>
-        public static RejectReason Lacks(Simulation sim, BusinessTypeDef t)
-        {
-            IReadOnlyList<int> plot = Plot(sim);
-            if (plot.Count == 0) return RejectReason.PlotNotReady;
-            return LandUseRules.Missing(sim, sim.State.Land.Tiles[plot[0]].ParcelId, (PlotNeed)t.Needs) == PlotNeed.None ? RejectReason.None : RejectReason.PlotNotReady;
-        }
+        public static RejectReason Lacks(Simulation sim, BusinessTypeDef t) { return LandUseRules.TownPlotLacks(sim, t); }
 
         // ---- the units ----
 

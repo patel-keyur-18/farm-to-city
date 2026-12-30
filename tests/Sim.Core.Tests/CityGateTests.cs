@@ -19,8 +19,10 @@ namespace Sim.Core.Tests
             Gate.CityResult r = Gate.City(GateTests.LiveTownship(), () => new CityBot(), seeds, 1500, 150);
             double town = r.Town.OrderBy(d => d).ElementAt(seeds / 2), city = r.City.OrderBy(d => double.IsNaN(d) ? double.MaxValue : d).ElementAt(seeds / 2), unlocked = r.Unlocked.OrderBy(d => double.IsNaN(d) ? double.MaxValue : d).ElementAt(seeds / 2);
             TestContext.Out.WriteLine("city: Town day " + town.ToString("0") + ", 1,500 people on day " + city.ToString("0") + "; each " + GateTests.Days(r.City) + "; the City unlocked on day " + unlocked.ToString("0") + ", each " + GateTests.Days(r.Unlocked) + "; most residents " + string.Join(" ", r.Most)
-                + "; farm acres with a house " + string.Join(" ", r.Farmland.Select(f => f.ToString("0.00"))) + "; broken " + r.Broken);
+                + "; farm acres with a house " + string.Join(" ", r.Farmland.Select(f => f.ToString("0.00"))) + "; broken " + r.Broken
+                + "; roads jammed at the end " + string.Join(" ", r.Jammed) + ", avenues " + string.Join(" ", r.Avenues) + ", road-seasons jammed " + string.Join(" ", r.JamSeasons));
             Assert.That(r.Broken, Is.Zero, "the treasury never goes below zero");
+            Assert.That(r.Jammed.Count(n => n > 1), Is.LessThanOrEqualTo(seeds / 20), "a mayor who answers a busy road has none or one jammed in a full City (US-328, spec 053 AC-13)");
             Assert.That(town, Is.InRange(230.0, 290.0), "the Town comes when it did");
             Assert.That(city, Is.InRange(370.0, 430.0), "1,500 people: about day 400");
             Assert.That(unlocked, Is.InRange(370.0, 430.0), "the City itself (US-338, spec 049 §3.6): the three buildings stand before the people do");

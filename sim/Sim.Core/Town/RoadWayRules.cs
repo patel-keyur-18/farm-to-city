@@ -94,11 +94,14 @@ namespace Sim.Core.Town
                 foreach (LineDef l in TreasuryRules.Def(sim).Lines) if (l.Requires == LineRequires.Road) return TreasuryRules.LineAmount(sim, l);
                 return 0;
             }
-            return MarketRules.Indexed(sim, Def(sim).Roads[road].Upkeep);
+            return MarketRules.Indexed(sim, Def(sim).Roads[road].Upkeep) * UpkeepTimes(sim, road);
         }
 
-        /// <summary>The renewal's price today: open acres × the renewal an acre.</summary>
-        public static long RenewalCost(Simulation sim, int road) { return MarketRules.Indexed(sim, Def(sim).Roads[road].RenewalPerAcre * OpenAcres(sim, road)); }
+        /// <summary>An avenue costs so many times a road's upkeep and renewal (spec 053 §3.6), else 1.</summary>
+        internal static int UpkeepTimes(Simulation sim, int road) { return Of(sim, road).Avenue ? Def(sim).Avenue.UpkeepTimes : 1; }
+
+        /// <summary>The renewal's price today: open acres × the renewal an acre, twice for an avenue.</summary>
+        public static long RenewalCost(Simulation sim, int road) { return MarketRules.Indexed(sim, Def(sim).Roads[road].RenewalPerAcre * OpenAcres(sim, road)) * UpkeepTimes(sim, road); }
 
         /// <summary>The seasons until the renewal's close counting from the next close (0 = the next close pays it); negative once overdue.</summary>
         public static long SeasonsToRenewal(Simulation sim, int road) { return Of(sim, road).RenewalDue - (sim.Period + 1); }
@@ -220,7 +223,7 @@ namespace Sim.Core.Town
         }
 
         /// <summary>The treasury's cash, topped up by a gift of yours in the same tap (spec 025 §3.1's card): no gift unless the work goes ahead.</summary>
-        private static RejectReason Fund(Simulation sim, long cost, long gift)
+        internal static RejectReason Fund(Simulation sim, long cost, long gift)
         {
             TreasuryState t = TreasuryRules.State(sim);
             if (gift > 0)
@@ -406,10 +409,10 @@ namespace Sim.Core.Town
 
         // ---- what a condition changes (spec 039 §3.3) ----
 
-        /// <summary>Haulage and truck running cost factor on a road: 1.00 paved to 2.00 gravel, and 2.00 for a road never paved.</summary>
+        /// <summary>Haulage and truck running cost factor on a road: 1.00 paved to 2.00 gravel, and 2.00 for a road never paved; a quarter more in a jam (spec 053 §3.5).</summary>
         public static Fixed HaulageFactor(Simulation sim, int road)
         {
-            return Paved(sim, road) ? ConditionDef(sim, Condition(sim, road)).Haulage : ConditionDef(sim, RoadCondition.Gravel).Haulage;
+            return (Paved(sim, road) ? ConditionDef(sim, Condition(sim, road)).Haulage : ConditionDef(sim, RoadCondition.Gravel).Haulage) * TrafficRules.Haulage(sim, road);
         }
 
         /// <summary>Bus trips a day factor; a road never paved carries none beyond the gravel factor.</summary>

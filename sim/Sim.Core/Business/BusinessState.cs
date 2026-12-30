@@ -432,6 +432,9 @@ namespace Sim.Core.Business
         /// <summary>The mall's tenants (spec 051 §3.2, schema 45), or null.</summary>
         public MallState Mall { get; internal set; }
 
+        /// <summary>The IT firm's desks and season (spec 051 §3.5, schema 46), or null.</summary>
+        public ItFirmState It { get; internal set; }
+
         /// <summary>The clinic's fee level from tomorrow, plus one; 0 when none is waiting (spec 043 §3.2, schema 38).</summary>
         public int NextFee { get; internal set; }
 
@@ -496,6 +499,7 @@ namespace Sim.Core.Business
             c.Dairy = Dairy?.Clone();
             c.Hotel = Hotel?.Clone();
             c.Mall = Mall?.Clone();
+            c.It = It?.Clone();
             c.Firm = Firm?.Clone();
             c.Haul = Haul?.Clone();
             c.Trucks = Trucks?.Clone();
@@ -651,6 +655,11 @@ namespace Sim.Core.Business
                 h.WriteBool(Mall != null);
                 Mall?.WriteTo(h);
             }
+            if (h.Hashing ? It != null : !(h is SaveWriter it && it.Schema < Saves.SaveCodec.ItFirmSchema)) // schema 46; hashed once an IT firm exists
+            {
+                h.WriteBool(It != null);
+                It?.WriteTo(h);
+            }
             if (h.Hashing ? HoldingSince != 0 || HoldingReported != 0 : !(h is SaveWriter hg && hg.Schema < Saves.SaveCodec.FarmlandSchema)) // schema 39; hashed while in a group
             {
                 h.WriteLong(HoldingSince); h.WriteLong(HoldingPurchases); h.WriteLong(HoldingSaved); h.WriteLong(HoldingGoal); h.WriteLong(HoldingResult); h.WriteBool(HoldingMet); h.WriteLong(HoldingReported);
@@ -775,6 +784,7 @@ namespace Sim.Core.Business
             if (r.Schema >= Saves.SaveCodec.FarmlandSchema) b.House = r.ReadLong();
             if (r.Schema >= Saves.SaveCodec.CottonSchema) b.SecondTile = r.ReadInt();
             if (r.Schema >= Saves.SaveCodec.CottonSchema && r.ReadBool()) b.Mall = MallState.ReadFrom(r);
+            if (r.Schema >= Saves.SaveCodec.ItFirmSchema && r.ReadBool()) b.It = ItFirmState.ReadFrom(r);
             if (r.Schema >= Saves.SaveCodec.FarmlandSchema)
             {
                 b.HoldingSince = r.ReadLong(); b.HoldingPurchases = r.ReadLong(); b.HoldingSaved = r.ReadLong(); b.HoldingGoal = r.ReadLong(); b.HoldingResult = r.ReadLong(); b.HoldingMet = r.ReadBool(); b.HoldingReported = r.ReadLong();
@@ -819,6 +829,9 @@ namespace Sim.Core.Business
         /// <summary>Your general manager and his group (spec 043 §3.6, schema 39), or null.</summary>
         public Holding Holding { get; internal set; }
 
+        /// <summary>Trade with other cities (spec 052, schema 46), or null while nothing they want was made.</summary>
+        public TradeState Trade { get; internal set; }
+
         public Business Find(long id) { return Businesses.Find(b => b.Id == id); }
 
         /// <summary>The business standing on a tile (building or open), or null. A shop on a pitch in the square isn't on its acre.</summary>
@@ -832,6 +845,7 @@ namespace Sim.Core.Business
             var c = (BusinessesState)MemberwiseClone();
             c.Businesses = Businesses.ConvertAll(b => b.Clone());
             c.Holding = Holding?.Clone();
+            c.Trade = Trade?.Clone();
             return c;
         }
 
@@ -845,6 +859,11 @@ namespace Sim.Core.Business
                 h.WriteBool(Holding != null);
                 Holding?.WriteTo(h);
             }
+            if (h.Hashing ? Trade != null : !(h is SaveWriter tr && tr.Schema < Saves.SaveCodec.ItFirmSchema)) // schema 46; hashed once a wanted good has been made
+            {
+                h.WriteBool(Trade != null);
+                Trade?.WriteTo(h);
+            }
         }
 
         internal static BusinessesState ReadFrom(SaveReader r)
@@ -854,6 +873,7 @@ namespace Sim.Core.Business
             for (int i = 0; i < n; i++) s.Businesses.Add(Business.ReadFrom(r));
             s.NextId = r.ReadLong();
             if (r.Schema >= Saves.SaveCodec.FarmlandSchema && r.ReadBool()) s.Holding = Holding.ReadFrom(r);
+            if (r.Schema >= Saves.SaveCodec.ItFirmSchema && r.ReadBool()) s.Trade = TradeState.ReadFrom(r);
             return s;
         }
     }

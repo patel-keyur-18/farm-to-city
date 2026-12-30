@@ -85,6 +85,8 @@ namespace Sim.View.Views
                     if (e.Kind == ChronicleKind.FounderWedding) return s.Get(key, "name", name, "village", FamilyCard.VillageName(ctx, (int)e.A));
                     return FamilyCard.WeddingNews(ctx, e.B, (int)e.A, c?.Name ?? new Sim.Core.People.PersonName(0));
                 }
+                case ChronicleKind.FirstContract: return s.Get(key, "good", s.Get("good." + e.Id).ToLowerInvariant(), "city", ExportSheets.City(ctx, ctx.Sim.Config.Game.Market.IndexOf(e.Id)));
+                case ChronicleKind.FullTrust: return s.Get(key, "city", s.Get("city." + e.Id));
                 default: return s.Get(key);
             }
         }

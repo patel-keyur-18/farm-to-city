@@ -15,7 +15,7 @@ namespace Sim.Content
         {
             const string root = "roads";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "councilShare", "sanctionDays", "renewalSeasons", "repairHours", "lifeSeasons", "petitionReach", "conditions", "roads");
+            OnlyFields(o, root, "councilShare", "sanctionDays", "renewalSeasons", "repairHours", "lifeSeasons", "petitionReach", "traffic", "avenue", "conditions", "roads");
             Fixed share = Number(Required(o, root, "councilShare"), Join(root, "councilShare"));
             Range(share, Fixed.Zero, Fixed.One, Join(root, "councilShare"));
             int sanction = Int(Required(o, root, "sanctionDays"), Join(root, "sanctionDays")), renewal = Int(Required(o, root, "renewalSeasons"), Join(root, "renewalSeasons"));
@@ -76,7 +76,49 @@ namespace Sim.Content
             if (treasury != null)
                 foreach (LineDef l in treasury.Lines)
                     if (l.RoadId != null && roads.FindIndex(x => x.Id == l.RoadId) < 0) throw new ContentException("treasury.lines." + l.Id + ".road", "unknown road '" + l.RoadId + "' (roads.json)");
-            return new RoadsDef(share, sanction, renewal, repair, life, reach, conditions, roads);
+            return new RoadsDef(share, sanction, renewal, repair, life, reach, conditions, roads) { Traffic = Traffic(o, root), Avenue = Avenue(o, root) };
+        }
+
+        /// <summary>When a road is busy or jammed and what a jam costs (spec 053 §4).</summary>
+        private static TrafficDef Traffic(JObject o, string root)
+        {
+            if (o["traffic"] == null) return null;
+            string p = Join(root, "traffic");
+            JObject t = Object(o["traffic"], p);
+            OnlyFields(t, p, "busy", "jammed", "loadPeople", "loadKg", "busShare", "jamHaulage", "jamBus");
+            var d = new TrafficDef
+            {
+                Busy = Int(Required(t, p, "busy"), Join(p, "busy")), Jammed = Int(Required(t, p, "jammed"), Join(p, "jammed")), LoadPeople = Int(Required(t, p, "loadPeople"), Join(p, "loadPeople")),
+                LoadGrams = Int(Required(t, p, "loadKg"), Join(p, "loadKg")) * 1000L, BusShare = Number(Required(t, p, "busShare"), Join(p, "busShare")),
+                JamHaulage = Number(Required(t, p, "jamHaulage"), Join(p, "jamHaulage")), JamBus = Number(Required(t, p, "jamBus"), Join(p, "jamBus")),
+            };
+            Range(d.Busy, 1, 1000, Join(p, "busy"));
+            Range(d.Jammed, d.Busy + 1, 2000, Join(p, "jammed"));
+            Range(d.LoadPeople, 0, 1000, Join(p, "loadPeople"));
+            if (d.LoadGrams < 1000) throw new ContentException(Join(p, "loadKg"), "must be at least 1");
+            Range(d.BusShare, Fixed.Zero, Fixed.One, Join(p, "busShare"));
+            Range(d.JamHaulage, Fixed.Zero, Fixed.One, Join(p, "jamHaulage"));
+            Range(d.JamBus, Fixed.Zero, Fixed.One, Join(p, "jamBus"));
+            return d;
+        }
+
+        /// <summary>An avenue's price, room, upkeep and time (spec 053 §4).</summary>
+        private static AvenueDef Avenue(JObject o, string root)
+        {
+            if (o["avenue"] == null) return null;
+            string p = Join(root, "avenue");
+            JObject a = Object(o["avenue"], p);
+            OnlyFields(a, p, "pricePerAcre", "times", "upkeepTimes", "hoursPerAcre", "minHours");
+            var d = new AvenueDef
+            {
+                PricePerAcre = Money(Required(a, p, "pricePerAcre"), Join(p, "pricePerAcre")), Times = Int(Required(a, p, "times"), Join(p, "times")), UpkeepTimes = Int(Required(a, p, "upkeepTimes"), Join(p, "upkeepTimes")),
+                HoursPerAcre = Int(Required(a, p, "hoursPerAcre"), Join(p, "hoursPerAcre")), MinHours = Int(Required(a, p, "minHours"), Join(p, "minHours")),
+            };
+            Range(d.Times, 2, 10, Join(p, "times"));
+            Range(d.UpkeepTimes, 1, 10, Join(p, "upkeepTimes"));
+            Range(d.HoursPerAcre, 1, 240, Join(p, "hoursPerAcre"));
+            Range(d.MinHours, 1, 240, Join(p, "minHours"));
+            return d;
         }
     }
 }

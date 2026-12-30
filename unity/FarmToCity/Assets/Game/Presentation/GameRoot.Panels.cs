@@ -243,6 +243,9 @@ namespace Game.Presentation
             SheetRequest r = _open.Value;
             switch (r.Kind)
             {
+                case ExportSheets.OfferKind: Return(new SheetRequest("Business", global::Sim.Core.Business.ExportRules.Of(Sim)?.Id ?? 0)); return; // signed or refused: the house, the contract or the next offer there
+                case TrafficViews.Kind: Return(new SheetRequest("Tile", Sim.Config.Game.Roads.Roads[(int)r.Id].Tiles[0])); return; // asked or paid: the road's page says how far it is
+                case ExportSheets.CityKind: return; // ended: the city's page says what it cost
                 case MallSheets.AskKind: case MallSheets.TenantKind: // the next name to let to, or what the lease does now (spec 051 §3.2)
                 case "Store": case "People": case "Hand": case "Town": case "Household": case "Citizen": case "Business": case "Founder": case "Money": case "Good": case "Alerts": case SavingsSheet.Kind: case TreasurySheet.Kind: case TaxSheet.Kind: case PolicySheet.Kind: case "Settings": case "Orders": case GodownSheet.Kind: case ColdStoreSheet.Kind: case EquipmentSheet.Kind: case BuildingSheet.Kind: case FestivalSheet.Kind: return; // the godown's sheet stays: see what moved there (ADR 0087)
                 case "Offer": Return(new SheetRequest("Good", r.Id)); return;

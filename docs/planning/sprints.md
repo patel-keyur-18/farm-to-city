@@ -1888,7 +1888,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 ## Sprint 56 · Phase 4 · Town & City (4B: cotton, the textile mill, the mall)
 
-- **Status:** Done (2026-12-29): all three stories and spec 053 approved, the independent review's findings dealt with (ADR 0364); pull request #78 is for the owner to merge
+- **Status:** Done: merged (PR #78, 2026-12-29). All three stories and spec 053 approved; the independent review ADR 0364; the owner's town ADR 0365
 - **Branch:** `sprint/56-cotton-mill-mall`, stacked on `sprint/55-college-hospital-city` (PR #77; ADR 0348)
 - **Goal:** The City gets its two big landmarks of work and trade: a mill that turns cotton into cloth, and a mall you let shop by shop.
 - **Points:** 19
@@ -1909,7 +1909,33 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 2. US-353, its pages and three sizes previewed (Preview 85, approved): it needs cotton (ADR 0362)
 - [x] 3. US-354, its two floors and pages previewed
 - [x] 4. Spec 053 written, its open rules closed one per message, approved (2026-12-29)
-- [x] 5. The independent review and its fixes (ADR 0364); the pull request
+- [x] 5. The independent review and its fixes (ADR 0364); the pull request (PR #78, merged 2026-12-29)
 - [x] 6. `balance.yml` at 200 seeds (run 52463927258, passed 2026-12-29): the mill earns 1,19,251, 2,17,702 and 3,16,271 a season by size with its events in, back in 13 seasons; the mall 74,641
 - [x] 7. The owner's questions on their own town: the planner's advice and the dairy on a festival's day (ADR 0365)
 
+## Sprint 57 · Phase 4 · Town & City (4B: the IT firm, the export house, season contracts, traffic)
+
+- **Status:** In progress (started 2026-12-29)
+- **Branch:** `sprint/57-it-firm-contracts-traffic`, on `main` since PR #78 merged (draft PR #79; ADR 0348)
+- **Goal:** The City's last two businesses and its trade with other cities, and roads that show how full it has become.
+- **Points:** 20
+- **Specs:** 051 §3.5 (US-355), 052 (US-356, US-168) and 053 §3.5, §3.6 (US-328), all approved. None to write: Sprint 58's specs are approved too
+- **Device build:** No (Sprint 58, ADR 0353); phone-only rows go to `docs/test-checklists/s58-phase-4b-dev-build.md`
+- **Save schema:** 46 (all four stories, one fixture)
+- **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-355 | The IT firm | [F12.9](features/F12.9-city-businesses.md) | 5 | Must | Done, approved |
+| US-356 | The export house | [F12.9](features/F12.9-city-businesses.md) | 5 | Must | Done, approved |
+| US-168 | Season contracts with three cities | [F18.5](features/F18.5-trade-with-other-cities.md) | 5 | Must | Done, approved |
+| US-328 | Traffic and avenues | [F17.2](features/F17.2-transport-and-logistics.md) | 5 | Should | Done, approved |
+
+**Order of work**
+
+- [x] 1. US-355: its page and three sizes previewed (Preview 87), approved, then its code (ADR 0366)
+- [x] 2. US-356: its plan and page previewed (Preview 88), approved, then its code (ADR 0367)
+- [x] 3. US-168: the offer, a city's page and the season report previewed (Preview 89), approved, then the code (ADR 0368)
+- [x] 4. US-328: the road's page and the Traffic layer previewed (Preview 90), approved, then the code (ADR 0369)
+- [x] 5. The independent review and its fixes (ADR 0370); the pull request out of draft
+- [ ] 6. `balance.yml` at 200 seeds read in the background

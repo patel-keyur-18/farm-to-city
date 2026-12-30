@@ -73,4 +73,70 @@ namespace Sim.Core.Events
 
         protected override string Describe() { return "ContractSettled(" + Id + ", " + GoodId + ", short " + Shortfall + ")"; }
     }
+
+    // ---- season contracts with other cities (spec 052 §5) ----
+
+    /// <summary>The cities wrote at a close: an offer for each of these goods stands until the next.</summary>
+    public sealed class ContractsOffered : SimEvent
+    {
+        public System.Collections.Generic.IReadOnlyList<string> Goods { get; }
+
+        public ContractsOffered(long simTime, System.Collections.Generic.IReadOnlyList<string> goods) : base(simTime) { Goods = goods; }
+
+        protected override string Describe() { return "ContractsOffered(" + string.Join(",", Goods) + ")"; }
+    }
+
+    /// <summary>A season contract was signed.</summary>
+    public sealed class ContractSigned : SimEvent
+    {
+        public string GoodId { get; }
+        public long Amount { get; }
+
+        public ContractSigned(long simTime, string goodId, long amount) : base(simTime) { GoodId = goodId; Amount = amount; }
+
+        protected override string Describe() { return "ContractSigned(" + GoodId + "," + Amount + ")"; }
+    }
+
+    /// <summary>A contract's season ended: what was promised and sent, what the shortfall cost, and the city's trust before and after.</summary>
+    public sealed class ContractSeason : SimEvent
+    {
+        public string GoodId { get; }
+        public long Period { get; }
+        public long Amount { get; }
+        public long Delivered { get; }
+        public long Cost { get; }
+        public int TrustBefore { get; }
+        public int TrustAfter { get; }
+
+        public ContractSeason(long simTime, string goodId, long period, long amount, long delivered, long cost, int trustBefore, int trustAfter) : base(simTime)
+        {
+            GoodId = goodId; Period = period; Amount = amount; Delivered = delivered; Cost = cost; TrustBefore = trustBefore; TrustAfter = trustAfter;
+        }
+
+        protected override string Describe() { return "ContractSeason(" + GoodId + "," + Delivered + "/" + Amount + "," + Cost + "," + TrustBefore + ">" + TrustAfter + ")"; }
+    }
+
+    /// <summary>Two days before a close, a contract will fall this much short at the last evening's pace; <see cref="Cost"/> is what that would cost today.</summary>
+    public sealed class ContractBehind : SimEvent
+    {
+        public string GoodId { get; }
+        public long Missing { get; }
+        public long Cost { get; }
+
+        public ContractBehind(long simTime, string goodId, long missing, long cost) : base(simTime) { GoodId = goodId; Missing = missing; Cost = cost; }
+
+        protected override string Describe() { return "ContractBehind(" + GoodId + "," + Missing + "," + Cost + ")"; }
+    }
+
+    /// <summary>A contract is over: its year has run, or you ended it early for <see cref="Cost"/>.</summary>
+    public sealed class ContractEnded : SimEvent
+    {
+        public string GoodId { get; }
+        public bool Early { get; }
+        public long Cost { get; }
+
+        public ContractEnded(long simTime, string goodId, bool early, long cost) : base(simTime) { GoodId = goodId; Early = early; Cost = cost; }
+
+        protected override string Describe() { return "ContractEnded(" + GoodId + "," + Early + "," + Cost + ")"; }
+    }
 }

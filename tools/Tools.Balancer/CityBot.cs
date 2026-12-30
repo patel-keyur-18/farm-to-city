@@ -10,7 +10,7 @@ namespace Tools.Balancer
 {
     /// <summary>
     /// US-344 (spec 047 §9): the Town bot that goes on developing after the Town: the water tower, the drains (without them no builder puts up a big building, spec 047 §3.3), the treatment plant and the lanes as the treasury can pay for them, and the
-    /// town plan widened over the plots round it, once a day. Builders do the rest.
+    /// town plan widened over the plots round it, once a day. Builders do the rest. In the City it answers a busy road with an avenue, the district paying most of it (US-328).
     /// </summary>
     public sealed class CityBot : TownBot
     {
@@ -23,6 +23,14 @@ namespace Tools.Balancer
             base.Play(sim, t);
             if (t % 86_400 / 3600 != 9 || sim.State.Township == null || !TownshipRules.Reached(sim)) return;
             foreach (string work in Works) Ok(sim, new CommissionWorks(t, work));
+            for (int road = 0; road < RoadWayRules.Count(sim); road++)
+            {
+                if (TrafficRules.Step(sim, road) == TrafficRules.Clear) continue;
+                RejectReason why = TrafficRules.CanWiden(sim, road); // the first step the road's page names
+                if (why == RejectReason.PaveFirst) Ok(sim, new PaveRoad(t, road, false));
+                else if (why == RejectReason.RepairFirst) Ok(sim, new RepairRoad(t, road));
+                else if (why == RejectReason.None) Ok(sim, new WidenRoad(t, road, false));
+            }
             foreach (Parcel p in sim.State.Land.Parcels.ToList())
                 if (!p.Protected && !p.InPlan && LandUseRules.CanWiden(sim, p.Id) == RejectReason.None) Ok(sim, new WidenTownPlan(t, sim.Config.Game.Map.Parcels[p.Id].Id));
         }
@@ -39,6 +47,9 @@ namespace Tools.Balancer
             /// <summary>At the end: the plots a builder could still take, and the families that found no home.</summary>
             public readonly List<int> Plots = new List<int>(), Waiting = new List<int>();
             public int Broken;
+
+            /// <summary>At the end: the roads jammed and the avenues; and the seasons any road stood jammed, over the whole run (US-328).</summary>
+            public readonly List<int> Jammed = new List<int>(), Avenues = new List<int>(), JamSeasons = new List<int>();
         }
 
         public static CityResult City(SimConfig config, Func<TownBot> bot, int seeds, int people, int seasons)
@@ -48,7 +59,8 @@ namespace Tools.Balancer
             {
                 var r = new CityResult();
                 double town = double.NaN, city = double.NaN, unlocked = double.NaN;
-                int most = 0;
+                int most = 0, jams = 0;
+                long period = -1;
                 Simulation last = null;
                 Economy.RunBot(config, bot(), seasons, (ulong)(i + 1), sim =>
                 {
@@ -58,6 +70,7 @@ namespace Tools.Balancer
                     if (sim.State.Treasury.Cash < 0) r.Broken++;
                     int n = TreasuryRules.Residents(sim);
                     most = Math.Max(most, n);
+                    if (sim.Period != period) { period = sim.Period; jams += Roads(sim).Count(road => TrafficRules.Step(sim, road) == TrafficRules.Jammed); }
                     if (n >= people && double.IsNaN(city)) city = sim.State.Clock.SimTime / 86400.0;
                 });
                 int house = config.Game.Population.House, farm = last.State.Land.Tiles.Count(t => t.Terrain == Sim.Core.Definitions.Terrain.Farm);
@@ -68,11 +81,16 @@ namespace Tools.Balancer
                 r.Farmland.Add((double)last.State.Land.Buildings.Where(b => b.Def == house && b.TileId >= 0).Select(b => b.TileId).Distinct().Count() / farm);
                 r.Plots.Add(ZoningRules.Candidates(last).Count);
                 r.Waiting.Add(TownshipRules.State(last).TurnedAway);
+                r.Jammed.Add(Roads(last).Count(road => TrafficRules.Step(last, road) == TrafficRules.Jammed));
+                r.Avenues.Add(Roads(last).Count(road => RoadWayRules.Of(last, road).Avenue));
+                r.JamSeasons.Add(jams);
                 rows[i] = r;
             });
             var all = new CityResult();
-            foreach (CityResult r in rows) { all.Town.AddRange(r.Town); all.City.AddRange(r.City); all.Unlocked.AddRange(r.Unlocked); all.Most.AddRange(r.Most); all.Farmland.AddRange(r.Farmland); all.Plots.AddRange(r.Plots); all.Waiting.AddRange(r.Waiting); all.Broken += r.Broken; }
+            foreach (CityResult r in rows) { all.Town.AddRange(r.Town); all.City.AddRange(r.City); all.Unlocked.AddRange(r.Unlocked); all.Most.AddRange(r.Most); all.Farmland.AddRange(r.Farmland); all.Plots.AddRange(r.Plots); all.Waiting.AddRange(r.Waiting); all.Jammed.AddRange(r.Jammed); all.Avenues.AddRange(r.Avenues); all.JamSeasons.AddRange(r.JamSeasons); all.Broken += r.Broken; }
             return all;
         }
+
+        private static IEnumerable<int> Roads(Simulation sim) { return Enumerable.Range(0, RoadWayRules.Count(sim)); }
     }
 }

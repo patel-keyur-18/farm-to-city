@@ -603,6 +603,23 @@ namespace Sim.Core.Commands
 
         /// <summary>The business hasn't this much in its own cash.</summary>
         BusinessCash,
+
+        // Spec 052 §3.7 (season contracts, US-168)
+        /// <summary>The export house is up for sale: no contract is signed for its buyer.</summary>
+        ExportForSale,
+
+        /// <summary>A contract with another city is running or signed: the export house is not sold.</summary>
+        ContractRunning,
+
+        /// <summary>No contract for that good.</summary>
+        NoContract,
+
+        // Spec 053 §3.6 (avenues, US-328)
+        /// <summary>Only a paved road becomes an avenue.</summary>
+        PaveFirst,
+
+        /// <summary>Only a road in good condition becomes an avenue.</summary>
+        RepairFirst,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

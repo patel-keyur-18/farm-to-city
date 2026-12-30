@@ -243,6 +243,112 @@ for _m in (3, 12, 11, 4, 8):
     SPRITES["ground_worn_%d" % _m] = (lambda m=_m: (lambda: model_road(m, True, "worn")))()
     SPRITES["ground_potholed_%d" % _m] = (lambda m=_m: (lambda: model_road(m, True, "potholed")))()
 
+# ---- an avenue (spec 053 §3.6, US-328): two carriageways with a planted strip and lamps between them ----
+
+AV_HALF, AV_STRIP = 0.33, 0.055     # half its width, and half the strip's
+
+
+def avenue_lamp(x, y, along_x):
+    """A steel post with two arms, a lamp over each carriageway."""
+    steel, glass = R.toon("lampPost", 0x55606A), R.toon("lampGlass", 0xF6EBC4)
+    b = R.Batch("lamp")
+    b.cone(steel, 0.010, 0.006, 0.255, R.Matrix.Translation((x, y, 0.018)))
+    b.cone(steel, 0.017, 0.013, 0.025, R.Matrix.Translation((x, y, 0.018)))
+    arm = (0.012, 0.17, 0.007) if along_x else (0.17, 0.012, 0.007)
+    b.box(steel, arm, R.Matrix.Translation((x, y, 0.272)))
+    for k in (-1, 1):
+        lx, ly = (x, y + k * 0.09) if along_x else (x + k * 0.09, y)
+        b.box(steel, (0.022, 0.05, 0.008) if along_x else (0.05, 0.022, 0.008), R.Matrix.Translation((lx, ly, 0.271)))
+        b.box(glass, (0.016, 0.042, 0.005) if along_x else (0.042, 0.016, 0.005), R.Matrix.Translation((lx, ly, 0.265)))
+    return b.objects()
+
+
+def model_avenue(links):
+    """An avenue's acre by its links. The strip stops short of a crossing; on a straight acre it runs through, with a lamp at its middle."""
+    o = R.ground_block("road", R.GRASS, R.GRASS_EDGE, depth=0.02)   # no deep sides: nothing shows them, and the picture is a third smaller
+    b = R.Batch("avenue")
+    tar, line = R.toon("asphalt", R.ASPHALT), R.toon("roadLine", R.ROAD_LINE)
+    kerb, bed = R.toon("vergeStoneKerb", 0xD8D2C4), R.toon("bundTuftBed", 0x6F9A46)
+    half, w = 0.5 + R.SEAM, AV_HALF
+    straight = links in (3, 12)
+    b.box(tar, (2 * w, 2 * w, 0.004), R.Matrix.Translation((0, 0, 0.003)))
+    rnd = random.Random(links * 7 + 1)
+    plants = []
+    for bit, (dx, dy) in ((1, (1, 0)), (2, (-1, 0)), (4, (0, 1)), (8, (0, -1))):
+        if not links & bit:
+            continue
+        length = half - w
+        mid = w + length / 2
+        b.box(tar, (length, 2 * w, 0.004) if dx else (2 * w, length, 0.004), R.Matrix.Translation((dx * mid, dy * mid, 0.003)))
+        start = 0.0 if straight or links in (4, 8) else w + 0.02          # where the strip begins, from the middle
+        long = half - start
+        m = start + long / 2
+        def along(a, c): return (dx * a + (0 if dx else c), dy * a + (c if dx else 0))
+        x, y = along(m, 0)
+        b.box(kerb, (long, 2 * AV_STRIP, 0.012) if dx else (2 * AV_STRIP, long, 0.012), R.Matrix.Translation((x, y, 0.0105)))
+        b.box(bed, (long - 0.004, 2 * AV_STRIP - 0.022, 0.008) if dx else (2 * AV_STRIP - 0.022, long - 0.004, 0.008), R.Matrix.Translation((x, y, 0.0155)))
+        for side in (-1, 1):                                               # the lane dashes of each carriageway, and its white edge
+            c = side * (AV_STRIP + (w - AV_STRIP) / 2)
+            for i in range(3 if start == 0 else 1):
+                t = start + (i + 0.5) / (3 if start == 0 else 1) * long
+                x, y = along(t, c)
+                b.box(line, (0.085, 0.014, 0.002) if dx else (0.014, 0.085, 0.002), R.Matrix.Translation((x, y, 0.0062)))
+            x, y = along(start + long / 2 if start == 0 else w + length / 2, side * (w - 0.018))
+            el = long if start == 0 else length
+            b.box(line, (el, 0.009, 0.002) if dx else (0.009, el, 0.002), R.Matrix.Translation((x, y, 0.0062)))
+        n = max(2, int(long / 0.075))
+        for i in range(n):
+            t = start + (i + 0.5) / n * long
+            if start == 0 and t < 0.05:
+                continue                                                   # room for the lamp's foot
+            x, y = along(t, rnd.uniform(-0.008, 0.008))
+            plants.append((x, y, rnd.uniform(0.020, 0.028), rnd.random()))
+    leaf, red, yellow = R.toon("hedgeLeaf", 0x4F7F35), R.toon("flowerRed", 0xD2453A), R.toon("flowerYellow", 0xF0BE3C)
+    p = R.Batch("hedgeStrip")
+    for x, y, r, pick in plants:
+        p.sphere(leaf, r, R.Matrix.Translation((x, y, 0.022 + r * 0.55)), scale=(1.15, 1.15, 0.95), segs=10, rings=7)
+        for k in range(5):
+            a = k * 1.256 + pick * 6
+            p.sphere(red if pick < 0.5 else yellow, 0.0055, R.Matrix.Translation((x + r * 0.75 * math.cos(a), y + r * 0.75 * math.sin(a), 0.022 + r * 1.15)), segs=6, rings=4)
+    o += b.objects() + p.objects()
+    if straight or links in (4, 8):
+        o += avenue_lamp(0, 0, links == 3)
+    return o
+
+
+def model_avenue_wear(state):
+    """What wear adds on an avenue's tar, over any of its shapes: cracks and patches, or potholes down to the dirt. No ground of its own."""
+    b = R.Batch("wear")
+    crack, patch = R.toon("crack", 0x3A3A3F), R.toon("patch", 0x626268)
+    hole, bare, crumb = R.toon("hole", 0x2B2824), R.toon("bareEarthPit", 0x9A7650), R.toon("crumb", 0x8F897B)
+    # Clear of the strip on both headings, and of the lamp's post, which rises over the acre's far corner on screen.
+    spots = ((0.27, 0.11, 0.4), (0.11, 0.27, 1.3), (-0.27, -0.12, -0.5), (0.20, -0.22, 0.9), (-0.22, 0.19, -0.2), (-0.13, -0.27, 0.1))
+    for i, (x, y, rot) in enumerate(spots):
+        turn = R.Matrix.Rotation(rot, 4, "Z")
+        if state == "worn":
+            for k, (ox, oy, ln, more) in enumerate(((0, 0, 0.10, 0), (0.035, 0.022, 0.06, 0.9), (-0.03, 0.02, 0.05, -0.7))):   # a crack that branches
+                b.box(crack, (ln, 0.0055, 0.0016), R.Matrix.Translation((x + ox, y + oy, 0.0066)) @ R.Matrix.Rotation(rot + more, 4, "Z"))
+            if i % 2 == 0:
+                b.sphere(patch, 0.05, R.Matrix.Translation((x - 0.01, y - 0.03, 0.0052)) @ turn, scale=(1.0, 0.7, 0.03), segs=14, rings=5)
+            continue
+        size = 0.052 if i % 2 == 0 else 0.036
+        for ox, oy, r in ((0, 0, 1.45), (0.5, 0.25, 0.9), (-0.55, -0.2, 0.8)):                       # the tar broken away in a ragged ring, the dirt showing
+            b.sphere(bare, size * r, R.Matrix.Translation((x + ox * size, y + oy * size, 0.0050)) @ turn, scale=(1.0, 0.72, 0.03), segs=11, rings=5)
+        b.sphere(hole, size, R.Matrix.Translation((x, y, 0.0058)) @ turn, scale=(1.0, 0.66, 0.06), segs=13, rings=5)
+        for k in range(7):
+            a = rot + k * 0.9
+            b.sphere(crumb, 0.0055, R.Matrix.Translation((x + size * 1.5 * math.cos(a), y + size * 1.1 * math.sin(a), 0.0075)), scale=(1.2, 1, 0.6), segs=6, rings=4)
+    return b.objects()
+
+
+for _s, _n in (("", "paved"), ("worn", "worn"), ("potholed", "potholed")):   # a crossing of a paved road (it was drawn as a square of dirt until US-328)
+    SPRITES["ground_%s_15" % _n] = (lambda s=_s: (lambda: model_road(15, True, s)))()
+for _m in (3, 12, 4, 8, 11, 15):
+    SPRITES["ground_avenue_%d" % _m] = (lambda m=_m: (lambda: model_avenue(m)))()
+for _s in ("worn", "potholed"):
+    SPRITES["avenue_" + _s] = (lambda s=_s: (lambda: model_avenue_wear(s)))()
+
+
 def model_corner_stone():
     """The boundary stone a little larger: without the toon outline it would draw 6% smaller than today's (spec 032 AC-1: frames within 5%)."""
     o = [R.box("stone", (0.028, 0.028, 0.05), (0, 0, 0.025), R.toon("lime", 0xF2EBDD), bevel=0.005),

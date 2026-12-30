@@ -135,6 +135,9 @@ namespace Sim.View.Views
         /// <summary>A named road's surface (spec 039 §3.3): 0 dirt or gravel, 1 paved, 2 worn, 3 potholed (a road or a lane acre).</summary>
         public int Surface { get; internal set; }
 
+        /// <summary>The road is an avenue (spec 053 §3.6): wider, with a planted strip and lamps.</summary>
+        public bool Avenue { get; internal set; }
+
         /// <summary>The place on a village tile (<c>house</c>, <c>temple</c>, …), else null (spec 010 §3.3).</summary>
         public string Place { get; internal set; }
 
@@ -516,6 +519,12 @@ namespace Sim.View.Views
 
         /// <summary>The town's plot for a mall while none stands on it (spec 051 §3.1), or null.</summary>
         public IReadOnlyList<int> MallPlot { get; internal set; }
+
+        /// <summary>The town's plot for an IT firm while none stands on it (spec 051 §3.5), or null.</summary>
+        public IReadOnlyList<int> ItPlot { get; internal set; }
+
+        /// <summary>The same for the export house (spec 052 §3.1), or null.</summary>
+        public IReadOnlyList<int> ExportPlot { get; internal set; }
         public int CollegeStage { get; internal set; }
         public IReadOnlyList<int> HospitalTiles { get; internal set; }
         public int HospitalStage { get; internal set; }
@@ -709,6 +718,7 @@ namespace Sim.View.Views
                 }
                 else if (vm.Kind == TileKind.Unowned) Neighbour(vm, defs.Map, t.ParcelId, !pdef.ForSale, map.Season);
                 if (parcel.BuilderOwned) { vm.Neighbour = NeighbourLand.Fallow; vm.NeighbourCrop = null; vm.TubeWell = false; vm.Haystack = false; } // builders' homes stand on bare ground (spec 024 §3.3)
+                if (vm.Kind == TileKind.Road || vm.Kind == TileKind.Lane) vm.Avenue = Sim.Core.Town.RoadWayRules.OfTile(sim, t.Id) is int way && way >= 0 && Sim.Core.Town.RoadWayRules.Of(sim, way).Avenue;
                 if (vm.Kind == TileKind.Road) { vm.RoadLinks = RoadLinks(land, defs.Map, t.Id); vm.Surface = Surface(sim, t.Id); vm.Paved = vm.Surface == 1 || (vm.Surface == 0 && map.RoadPaved && Sim.Core.People.LeaseRules.IsDistrictRoad(sim, t.Id) && !Sim.Core.Town.RoadWayRules.On(sim)); }
                 if (places.TryGetValue(t.Id, out string place)) { vm.Place = place; vm.PlaceId = placeIds[t.Id]; vm.Variant = (vm.X + vm.Y) % 2; }
                 if (vm.Kind == TileKind.Yard) { map.HomeX += vm.X; map.HomeY += vm.Y; yards++; }
@@ -1116,7 +1126,7 @@ namespace Sim.View.Views
                 if (b.Pitch < 0 && b.House == 0) map.Tiles[b.TileId].Business = true; // a pitch is the village's square, not your acre; a shop-house is the house's
                 // A storm, the heat's midday or a frost morning keeps them inside (spec 034 §3.4); an open shop keeps its people out at night.
                 bool inside = MapIndoors.WorkersIn(ctx.Ui.Indoors, map.Weather, hour);
-                if (working && !inside) AddWorker(sim, b, map);
+                if (working && !inside && !t.IsIt && !t.IsExport) AddWorker(sim, b, map); // an office's people are at their desks: nobody stands on its drive, nor on the export house's
                 if (inside) continue;
                 if (working && t.IsShop && b.LastArrivals > 0) // spec 017 §7: customers at the counter while it's serving, under its awning in light rain
                 {
@@ -1393,6 +1403,8 @@ namespace Sim.View.Views
                     map.SolarStage = (int)Sim.Core.Town.SolarRules.State(sim).Status;
                 }
                 if (sim.State.Businesses != null && Sim.Core.Business.MallRules.Plot(sim) is IReadOnlyList<int> plot && plot.Count > 0 && sim.State.Businesses.On(plot[0]) == null) map.MallPlot = plot;
+                if (sim.State.Businesses != null && Sim.Core.Town.LandUseRules.TownPlot(sim, ItSheets.Place) is IReadOnlyList<int> desks && desks.Count > 0 && sim.State.Businesses.On(desks[0]) == null) map.ItPlot = desks;
+                if (sim.State.Businesses != null && Sim.Core.Town.LandUseRules.TownPlot(sim, ExportSheets.Place) is IReadOnlyList<int> docks && docks.Count > 0 && sim.State.Businesses.On(docks[0]) == null) map.ExportPlot = docks;
                 if (Sim.Core.Town.CollegeRules.On(sim))
                 {
                     map.CollegeTiles = Sim.Core.Town.CollegeRules.Def(sim).Tiles;

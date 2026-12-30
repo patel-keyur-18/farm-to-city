@@ -2,7 +2,6 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using Sim.Core.Business;
-using Sim.Core.Commands;
 using Sim.Core.Definitions;
 using Sim.Core.Farm;
 using Sim.Core.Saves;
@@ -14,19 +13,6 @@ namespace Sim.Core.Tests
     {
         /// <summary>Written while schema 45 was current: a City with a textile mill on two acres and its cleaning plant, and a mall on the town's plot with a supermarket, a shop and names asking.</summary>
         private static string City45Fixture { get { return Path.Combine(Dir, "schema45-city.ftc"); } }
-
-        private static void WriteCity45()
-        {
-            Simulation sim = MallKit.City(300);
-            Business.Business mill = MillKit.Open(sim);
-            Assert.That(sim.Execute(new BuildCleaningPlant(Uses.T(sim), mill.Id)).Reason, Is.EqualTo(RejectReason.None));
-            Business.Business mall = MallKit.Open(sim);
-            MallKit.Let(sim, mall, "supermarket");
-            MallKit.Let(sim, mall, "clothes");
-            sim.AdvanceTo(Uses.T(sim) + 25 * 3600);
-            MallKit.Close(sim);
-            File.WriteAllBytes(City45Fixture, SaveCodec.Write(sim.State.Clone(), sim.Config, Wall0, maxLogEntries: 0));
-        }
 
         // Spec 050 AC-11 and spec 051 AC-11: the mill, its second acre and its cleaning plant, the mall, its tenants, its names and its supermarket load as they were, and go on.
         [Test]

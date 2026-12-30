@@ -35,7 +35,7 @@ namespace Sim.View.Views
                 case WayStatus.Sanctioning: return s.Get("roadway.state.sanctioning");
                 case WayStatus.Building: return s.Get("roadway.state.building");
                 case WayStatus.Repairing: return s.Get("roadway.state.repairing");
-                case WayStatus.Paved: return s.Get("roadway.state." + w.Condition);
+                case WayStatus.Paved: return s.Get((w.Avenue ? "roadway.avenue." : "roadway.state.") + w.Condition);
             }
             if (road == 0) return s.Get(RoadRules.State(sim)?.Status == RoadStatus.Building ? "roadway.state.linkBuilding" : "roadway.state.track");
             Terrain t = sim.State.Land.Tiles[RoadWayRules.Def(sim).Roads[road].Tiles[0]].Terrain;
@@ -69,6 +69,12 @@ namespace Sim.View.Views
                     : w.Status == WayStatus.Unpaved && road > 0 ? s.Get("roadway.hallUnpaved", "acres", ctx.Fmt.Integer(RoadWayRules.OpenAcres(sim, road)), "cost", ctx.Fmt.Coins(RoadWayRules.Quote(sim, road).Total + RoadWayRules.LaneCost(sim, road)))
                     : s.Get("roadway.hallAcres", "acres", ctx.Fmt.Integer(RoadWayRules.OpenAcres(sim, road)));
                 var line = new LineVm(Name(ctx, road), State(ctx, road) + " · " + detail, Why, road * 10L + (w.Status == WayStatus.Paved ? Renewal : w.Status == WayStatus.Unpaved && road > 0 ? Cost : Condition));
+                if (TrafficRules.On(sim) && Sim.Core.Business.BusRules.Laid(sim, road)) // how full it is, beside what it costs (Preview 90)
+                {
+                    int step = TrafficRules.Step(sim, road);
+                    line.Note = s.Get("traffic.hall", "word", TrafficViews.Word(ctx, step).ToLowerInvariant());
+                    line.NoteTone = step == TrafficRules.Jammed ? Tone.Warn : Tone.Plain;
+                }
                 line.Action = ActionVm.Open("road:" + road, s.Get("roadway.open"), new SheetRequest("Tile", d.Roads[road].Tiles[0]));
                 vm.Lines.Add(line);
             }
@@ -91,8 +97,11 @@ namespace Sim.View.Views
                 vm.Subtitle = State(ctx, road) + " · " + s.Plural("land.acres", RoadWayRules.OpenAcres(sim, road));
                 vm.Icon = "road";
             }
+            if (w.Avenue && vm.Icon == "road") vm.Icon = TrafficViews.Icon;
             bool treasury = TreasuryRules.IsOpen(sim);
             long baseId = road * 10L;
+            TrafficViews.Fill(ctx, vm, road); // spec 053 §3.5, from the City
+            if (vm.Lines.Exists(l => l.WhyKey == TrafficViews.Why)) vm.Lines.Add(LineVm.Header(s.Get("traffic.theRoad")));
             if (w.Status == WayStatus.Paved && w.Condition > (int)RoadCondition.Paved)
                 vm.Lines.Add(new LineVm(s.Get("roadway.worn", "road", Name(ctx, road).ToLowerInvariant(), "state", s.Get("road.condition." + w.Condition)), null) { Banner = true, NoteTone = Tone.Warn });
             if (w.Status == WayStatus.Paved || w.Status == WayStatus.Repairing)
@@ -122,6 +131,7 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("roadway.paving"), ctx.Fmt.Coins(paving), Why, baseId + Cost));
             if (lanes > 0) vm.Lines.Add(new LineVm(s.Get("roadway.sections", "n", ctx.Fmt.Integer(RoadWayRules.UnbuiltSections(sim, road).Count)), ctx.Fmt.Coins(lanes), Why, baseId + Cost));
             if (treasury) vm.Lines.Add(new LineVm(s.Get("civic.cash"), ctx.Fmt.Coins(cash), "treasuryBalance", 0));
+            bool poor = false;
             foreach (bool full in new[] { false, true })
             {
                 bool f = full;
@@ -129,12 +139,13 @@ namespace Sim.View.Views
                 ActionVm go = ActionVm.Checked(ctx, "paveRoad:" + (f ? 1 : 0), s.Get(f ? "roadway.payFull" : "roadway.petition"), ctx.Fmt.Coins(charge), f ? ActionKind.Secondary : ActionKind.Primary, at => new PaveRoad(at, road, f));
                 var line = new LineVm(s.Get(f ? "roadway.fullTitle" : "roadway.askTitle"),
                     (lanes > 0 ? s.Get("roadway.lanesFirst", "cost", ctx.Fmt.Coins(lanes)) + " " : "") + s.Get(f ? "roadway.fullDetail" : "roadway.askDetail", "share", ctx.Fmt.Coins(share), "cost", ctx.Fmt.Coins(paving), "pct", Pct(ctx, d.CouncilShare), "days", ctx.Fmt.Integer(d.SanctionDays)), Why, baseId + (f ? Cost : Share));
-                if (treasury && cash < charge) go = new ActionVm(go.Id, go.Label, go.Detail, go.Kind, false, s.Get("civic.poorReason", "cash", ctx.Fmt.Coins(cash), "cost", ctx.Fmt.Coins(charge)), null);
+                poor |= treasury && !f && go.Why == RejectReason.InsufficientFunds;
+                if (treasury) go = go.OfTown(ctx, cash, charge);
                 line.Action = go;
                 vm.Lines.Add(line);
             }
             if (treasury) { TenderSheet.RoadRows(ctx, vm, road, cash, share, lanes); ConflictSheet.RoadRows(ctx, vm, road); } // spec 041 §3.8, §3.9
-            if (treasury && cash < share + lanes) vm.Actions.Add(ActionVm.Open("give", s.Get("clinic.give"), new SheetRequest(TreasurySheet.GiveKind, 0), s.Get("treasury.giveDetail")));
+            if (poor) vm.Actions.Add(ActionVm.Open("give", s.Get("clinic.give"), new SheetRequest(TreasurySheet.GiveKind, 0), s.Get("treasury.giveDetail")));
             vm.Lines.Add(LineVm.Header(s.Get("roadway.onceHeader")));
             vm.Lines.Add(new LineVm(s.Get("roadway.upkeep"), ctx.Fmt.Coins(Sim.Core.Market.MarketRules.Indexed(sim, d.Roads[road].Upkeep)), Why, baseId + Upkeep));
             vm.Lines.Add(new LineVm(s.Get("roadway.renewalEvery", "seasons", ctx.Fmt.Integer(d.RenewalSeasons)), ctx.Fmt.Coins(RoadWayRules.RenewalCost(sim, road)), Why, baseId + Renewal));
@@ -152,11 +163,11 @@ namespace Sim.View.Views
             ActionVm go = ActionVm.Checked(ctx, "repairRoad", s.Get("roadway.repair"), ctx.Fmt.Coins(cost), ActionKind.Primary, at => new RepairRoad(at, road));
             if (can == RejectReason.NotWorn) go = new ActionVm(go.Id, go.Label, null, ActionKind.Secondary, false, s.Get("roadway.repairNot"), null);
             else if (can == RejectReason.RoadBusy) go = new ActionVm(go.Id, go.Label, null, ActionKind.Secondary, false, s.Get("roadway.repairBusy"), null);
-            else if (cash < cost) go = new ActionVm(go.Id, go.Label, go.Detail, go.Kind, false, s.Get("civic.poorReason", "cash", ctx.Fmt.Coins(cash), "cost", ctx.Fmt.Coins(cost)), null);
+            else go = go.OfTown(ctx, cash, cost);
             var line = new LineVm(s.Get("roadway.repairTitle"), can == RejectReason.None ? s.Get("roadway.repairDetail", "cost", ctx.Fmt.Coins(cost), "hours", ctx.Fmt.Integer(RoadWayRules.Def(sim).RepairHours), "seasons", ctx.Fmt.Integer(RoadWayRules.Def(sim).RenewalSeasons)) : can == RejectReason.RoadBusy ? null : s.Get("roadway.repairGood"));
             line.Action = go;
             vm.Lines.Add(line);
-            if (can == RejectReason.None && cash < cost) vm.Actions.Add(ActionVm.Open("give", s.Get("clinic.give"), new SheetRequest(TreasurySheet.GiveKind, 0), s.Get("treasury.giveDetail")));
+            if (go.Why == RejectReason.InsufficientFunds) vm.Actions.Add(ActionVm.Open("give", s.Get("clinic.give"), new SheetRequest(TreasurySheet.GiveKind, 0), s.Get("treasury.giveDetail")));
         }
 
         /// <summary>The pave and repair cards (Preview 13, screen 3): what the town pays, the wait and the building, the town's cash after.</summary>

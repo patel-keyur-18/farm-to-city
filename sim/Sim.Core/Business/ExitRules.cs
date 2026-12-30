@@ -87,12 +87,16 @@ namespace Sim.Core.Business
         // ---- listing ----
 
         /// <summary>The most a business can be refused for listing: who is to blame (the same reasons the commands give).</summary>
+        /// <summary>An export house with a contract, running or signed, is not sold (spec 052 §3.7): the cities signed with you.</summary>
+        internal static bool Bound(Simulation sim, Business b) { return BusinessRules.TypeOf(sim, b).IsExport && sim.State.Businesses.Trade?.Contracts.Count > 0; }
+
         public static RejectReason CanList(Simulation sim, Business b)
         {
             if (!On(sim)) return RejectReason.NoTownship;
             if (b == null || b.Status == BusinessStatus.Closed) return RejectReason.UnknownBusiness;
             if (b.Status != BusinessStatus.Open) return RejectReason.NotOpen;
             if (b.Listed) return RejectReason.AlreadyListed;
+            if (Bound(sim, b)) return RejectReason.ContractRunning;
             return RejectReason.None;
         }
 
@@ -145,6 +149,7 @@ namespace Sim.Core.Business
         internal static void SellNow(Simulation sim, Business b, Fixed share, int buyer, long offered)
         {
             if (b.Mall != null) MallRules.Settle(sim, b, sim.Period); // its shops' rent so far is yours, not the buyer's
+            if (b.It != null) ItFirmRules.Settle(sim, b, sim.Period); // and what its clients owe for the work done
             long severance = Release(sim, b); // first: the buyer pays for what the business holds after its people are paid off
             Worth w = Valuation(sim, b);
             long price = offered > 0 ? System.Math.Max(w.Book, offered) : PriceAt(w, share);

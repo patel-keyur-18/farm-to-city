@@ -151,7 +151,7 @@ namespace Sim.Core.Town
 
         public static long NextBusiness(Simulation sim, Business.Business b)
         {
-            if (!Available(sim) || b.Status != BusinessStatus.Open) return 0;
+            if (!Available(sim) || b.Status != BusinessStatus.Open || !EventRules.Befalls(BusinessRules.TypeOf(sim, b))) return 0;
             Policy p = State(sim).BusinessPolicy(b.Id);
             return p == null || !p.On ? 0 : BusinessPremium(sim, b);
         }
@@ -184,6 +184,7 @@ namespace Sim.Core.Town
             if (!Available(sim)) return;
             Policy p = State(sim).BusinessPolicy(b.Id);
             if (p == null || !p.On) return;
+            if (!EventRules.Befalls(BusinessRules.TypeOf(sim, b))) { p.On = false; return; } // sold before Sprint 57's review: nothing could ever claim on it
             long now = sim.State.Clock.SimTime;
             if (b.Status != BusinessStatus.Open)
             {

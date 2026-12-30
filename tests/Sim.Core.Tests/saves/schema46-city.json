@@ -1,0 +1,23 @@
+{
+  "Schema": 46,
+  "Hash": "0x6DD904BEC41F887C",
+  "Facts": {
+    "buildings": 26,
+    "cash": 294371814,
+    "chaptersSeen": 0,
+    "crops": 0,
+    "era": 5,
+    "gardenBedsSown": 0,
+    "guidanceStep": 0,
+    "hands": 0,
+    "loansOpen": 0,
+    "orders": 0,
+    "parcelsOwned": 4,
+    "profitableSeasons": 1,
+    "roster": 8,
+    "seasonReports": 3,
+    "simTime": 1173660,
+    "storeTotal": 592547,
+    "trees": 0
+  }
+}

@@ -44,7 +44,7 @@ namespace Sim.View.Tests
             string biz = sim.Config.Game.Businesses.Types[0].Id, crop = sim.Config.Game.Farm.Crops[0].Id;
             foreach (ChronicleKind k in System.Enum.GetValues(typeof(ChronicleKind)))
             {
-                var e = new ChronicleEntry { At = 1, Kind = k, A = 2, B = k == ChronicleKind.Story ? StoriesRules.Code(StoryArc.Stall, 1, 0) : 1, Id = k == ChronicleKind.Story ? "veg" : k == ChronicleKind.LoanCleared ? "coop_bank" : k == ChronicleKind.RecordHarvest ? crop : k == ChronicleKind.FirstOrchard ? "mango" : biz };
+                var e = new ChronicleEntry { At = 1, Kind = k, A = 2, B = k == ChronicleKind.Story ? StoriesRules.Code(StoryArc.Stall, 1, 0) : 1, Id = k == ChronicleKind.Story ? "veg" : k == ChronicleKind.LoanCleared ? "coop_bank" : k == ChronicleKind.RecordHarvest ? crop : k == ChronicleKind.FirstOrchard ? "mango" : k == ChronicleKind.FirstContract ? "cloth" : k == ChronicleKind.FullTrust ? "sagarbandar" : biz };
                 string text = ChronicleWords.Line(ctx, e);
                 Assert.That(text, Is.Not.Empty, k.ToString());
                 Assert.That(text, Does.Not.Contain("{").And.Not.Contain("chronicle."), k + ": " + text);

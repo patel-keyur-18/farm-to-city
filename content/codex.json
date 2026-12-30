@@ -55,6 +55,7 @@
     { "id": "townCouncil",        "group": "public",   "numbers": ["count", "count"] },
     { "id": "workBond",           "group": "public",   "numbers": ["coins", "count"] },
     { "id": "ownCollege",         "group": "public",   "numbers": ["count", "count"] },
-    { "id": "aCity",              "group": "public",   "numbers": ["count", "count"] }
+    { "id": "aCity",              "group": "public",   "numbers": ["count", "count"] },
+    { "id": "priceAgreed",        "group": "business", "numbers": ["city", "price", "unit", "price"] }
   ]
 }
