@@ -121,7 +121,7 @@
 | [F17.3](features/F17.3-industry-and-pollution.md) | Industry and pollution | E17 | 4A | Spec 042 (to write, ADR 0226) | Backlog | US-162, US-312 | 13 |
 | [F18.1](features/F18.1-investments.md) | Investments | E18 | 4A (bonds), 4B (shares) | Spec 040 (ADR 0226); 4B: spec 053 (approved) | Done | US-163; US-357 (Phase 4B, ADR 0341) | 3 + 5 |
 | [F18.2](features/F18.2-elections-and-council-mood.md) | Elections and council mood | E18 | 4A | Spec 041 (approved 2026-12-11) | Backlog | US-164, US-310, US-311 | 19 |
-| [F18.3](features/F18.3-town-identity-and-districts.md) | The City's title | E18 | 4B | Spec 053 (approved) | To do (S58) | US-165 | 3 |
+| [F18.3](features/F18.3-town-identity-and-districts.md) | The City's title | E18 | 4B | Spec 053 (approved) | In review (S58) | US-165 | 3 |
 | [F18.4](features/F18.4-public-debt-and-conflicts-of-interest.md) | Public debt and conflicts of interest | E18 | 4A | Specs 040, 041 (approved 2026-12-11) | Backlog | US-166, US-167 | 13 |
 | [F18.5](features/F18.5-trade-with-other-cities.md) | Trade with other cities | E18 | 4B | Spec 052 (approved) | Done (S57) | US-168 | 5 |
 | [F12.8](features/F12.8-town-businesses.md) | Town businesses | E12 | 4A | [Spec 038](../specs/038-township-employers.md) (approved); 043 (to write) | Backlog | US-304, US-305, US-316, US-317, US-319, US-329 | 38 |

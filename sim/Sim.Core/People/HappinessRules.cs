@@ -82,6 +82,7 @@ namespace Sim.Core.People
             happiness -= Fixed.FromInt(Sim.Core.Town.TownLifeRules.InequalityPoints(sim, x)); // spec 026 §3.6: below the median in an unequal town
             happiness += Fixed.FromInt(Sim.Core.Town.FestivalRules.Lift(sim, x)); // spec 026 §3.1: a festival's day
             happiness += Fixed.FromInt(Sim.Core.Town.EventRules.Lift(sim, x)); // spec 027: a wedding's gift, a dispute
+            happiness += Fixed.FromInt(Sim.Core.Town.TitleRules.Happiness(sim)); // spec 053 §3.4: a City of Learning
             happiness -= Fixed.FromInt(Sim.Core.Town.CouncilRules.Loss(sim)); // spec 041 §3.10: a protest under a hostile council, once for every household
             happiness -= Sim.Core.Town.SmokeRules.Happiness(sim, x); // spec 042 §3.3: the noise of a factory, a kiln or the generator (never health)
             happiness += Fixed.FromInt(Sim.Core.Business.BusRules.Happiness(sim, x)); // spec 039 G15: the bus takes the long walk out of the day

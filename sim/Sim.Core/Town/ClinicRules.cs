@@ -167,7 +167,7 @@ namespace Sim.Core.Town
         /// <summary>The chance of a sick day with the clinic's cut: <c>chance × (1 − sickCut × e)</c>.</summary>
         public static Fixed SickChance(Simulation sim, Fixed chance, Fixed e)
         {
-            Fixed sick = e == Fixed.Zero ? chance : chance * (Fixed.One - SickCut(sim) * e);
+            Fixed sick = TitleRules.Sick(sim, e == Fixed.Zero ? chance : chance * (Fixed.One - SickCut(sim) * e)); // a Green City's people fall ill less (spec 053 §3.4)
             return EventRules.EpidemicOn(sim) ? sick * EventRules.EpidemicFactor(sim, e != Fixed.Zero) : sick; // an epidemic (spec 027 §3.4)
         }
 

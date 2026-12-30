@@ -1,9 +1,11 @@
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using Sim.Core.Business;
 using Sim.Core.Commands;
 using Sim.Core.Finance;
 using Sim.Core.Saves;
+using Sim.Core.Town;
 using static Sim.Core.Tests.PeopleKit;
 using static Sim.Core.Tests.TestSim;
 
@@ -11,7 +13,7 @@ namespace Sim.Core.Tests
 {
     public partial class MigrationTests
     {
-        /// <summary>Written while schema 47 was current: a City with shares of three companies, one of them in trouble and one replaced (FTC_UPDATE_SAVES=1).</summary>
+        /// <summary>Written while schema 47 was current: a City with shares of three companies, one of them in trouble and one replaced, and a choice of two titles (FTC_UPDATE_SAVES=1).</summary>
         private static string City47Fixture { get { return Path.Combine(Dir, "schema47-city.ftc"); } }
 
         private static void WriteCity47()
@@ -22,6 +24,11 @@ namespace Sim.Core.Tests
             ShareKit.Close(sim);
             ShareKit.Trouble(sim, "cement");
             Assert.That(sim.Execute(new BuyShares(Uses.T(sim), "salt", 100)).Accepted, Is.True);
+            TitleKit.Old(sim);
+            TitleKit.Hold(sim, "green");
+            TitleKit.State(sim).Choice.Add(new TitleEarned { Id = "green", Got = 85, Percent = 106 });
+            TitleKit.State(sim).Choice.Add(new TitleEarned { Id = "weavers", Got = 306_000, Percent = 102 });
+            ExportRules.Made(sim, MillKit.Good(sim, "cloth"), 1_200);
             ShareKit.To(sim, 1, 12);
             File.WriteAllBytes(City47Fixture, SaveCodec.Write(sim.State.Clone(), sim.Config, Wall0, maxLogEntries: 0));
         }
@@ -37,7 +44,10 @@ namespace Sim.Core.Tests
             CompanyState salt = ShareRules.Of(sim, "salt"), cement = ShareRules.Of(sim, "cement");
             Assert.That((salt.Shares, salt.Held, cement.Status, ShareRules.NameOf(sim, ShareRules.Of(sim, "computers"))), Is.EqualTo((600L, 500L, CompanyStatus.Trouble, "computers2")));
             Assert.That((salt.Past.Count > 2, salt.Paid + cement.Paid + ShareRules.Of(sim, "foods").Paid), Is.EqualTo((true, sim.State.Ledger.Balance(Account.SharesHeld))));
+            TitleState title = TitleKit.State(sim);
+            Assert.That((title.Held, title.Choice.Count, title.Choice[1].Id, title.Choice[1].Got, title.Cloth, title.Closes > 0), Is.EqualTo(("green", 2, "weavers", 306_000L, 1_200L, true)));
             ShareKit.Close(sim);
+            Assert.That((title.Held, title.Choice.Count), Is.EqualTo(("green", 0)), "not chosen: the one it held");
             Assert.That((salt.Held, ShareRules.Of(sim, "cement").Status), Is.EqualTo((600L, sim.State.Finance.Shares.Season == sim.Period ? ShareRules.Of(sim, "cement").Status : CompanyStatus.Gone)));
             Assert.That(ShareRules.Of(sim, "cement").Status, Is.Not.EqualTo(CompanyStatus.Trouble), "it failed or recovered");
         }

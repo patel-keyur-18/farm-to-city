@@ -74,11 +74,13 @@ namespace Sim.Core.Market
             return Town.RoadRules.TransportPerKg(sim) * defs.Goods[good].WeightKg * sim.State.Market.PriceIndex;
         }
 
-        /// <summary>The trader's buying price: P_regional − TransportCost.</summary>
-        public static Fixed Floor(Simulation sim, int good) { return RegionalPrice(sim, good) - TransportCost(sim, good); }
+        /// <summary>The trader's buying price: P_regional − TransportCost, and a City of Farms' little more (spec 053 §3.4).</summary>
+        public static Fixed Floor(Simulation sim, int good) { return Town.TitleRules.TraderPays(sim, good, RegionalPrice(sim, good) - TransportCost(sim, good)); }
 
-        /// <summary>The import price: P_regional + TransportCost.</summary>
-        public static Fixed Ceiling(Simulation sim, int good) { return BuyRegional(sim, good) + TransportCost(sim, good); }
+        /// <summary>The import price: P_regional + TransportCost, never under what the trader pays you for the same good.</summary>
+        public static Fixed Ceiling(Simulation sim, int good) { return AtLeast(BuyRegional(sim, good) + TransportCost(sim, good), Floor(sim, good)); }
+
+        internal static Fixed AtLeast(Fixed price, Fixed least) { return price < least ? least : price; }
 
         /// <summary>The village dealer's price for an input: its P_regional, delivery included (spec 004 §3.1).</summary>
         public static Fixed InputPrice(Simulation sim, int good) { return BuyRegional(sim, good); }

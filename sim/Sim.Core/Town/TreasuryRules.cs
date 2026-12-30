@@ -797,6 +797,7 @@ namespace Sim.Core.Town
             CohortRules.AtClose(sim); // the old village's happiness and leaving
             RiverRules.AtClose(sim); // spec 042 §3.6: the river moves before the town is read
             TownLifeRules.AtClose(sim); // spec 026: the town read once (reputation, crime, inequality)
+            TitleRules.AtClose(sim); // spec 053 §3.4: the City's title, on the scores just read
             ConflictRules.AtClose(sim); // spec 041 §3.9: a roll is owed at your first live moment
             ElectionRules.AtClose(sim); // spec 041 §3.3: the poll, once approval is read; the share is fixed, the count waits to be seen
             RivalRules.AtClose(sim); // spec 041 §3.5: the rival chair's close, or the motion taking the chair back

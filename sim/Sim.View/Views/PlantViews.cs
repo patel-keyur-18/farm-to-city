@@ -372,6 +372,7 @@ namespace Sim.View.Views
                 case Sold:
                     vm = New(ctx, "why.plant.sold.title", d == null ? "" : ctx.Fmt.Coins(d.Sales));
                     Text(vm, ctx, K("why.plant.sold.text"), "share", ctx.Fmt.Percent(m.WholesaleShare));
+                    if (One(t) && Sim.Core.Town.TitleRules.Held(sim) is TitleDef named && named.ClothPrice > Fixed.Zero) vm.Rows.Add(new WhyRowVm(TitleSheet.HeldName(ctx), TitleSheet.Now(ctx, named))); // spec 053 §3.4
                     return vm;
                 case Margin:
                     vm = New(ctx, "why.plant.margin.title", d == null ? "" : ctx.Fmt.Coins(d.Sales - d.Grain - d.Power));

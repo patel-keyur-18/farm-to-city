@@ -102,6 +102,7 @@ namespace Sim.Core.Saves
             SignContract, RefuseOffer, EndContract, // spec 052 (save schema 46)
             WidenRoad, // spec 053 §3.6 (save schema 46)
             BuyShares, SellShares, // spec 053 §3.3 (save schema 47)
+            ChooseTitle, // spec 053 §3.4 (save schema 47)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -275,6 +276,7 @@ namespace Sim.Core.Saves
                 case SetOutsiders c: At(c, Tag.SetOutsiders); w.WriteLong(c.BusinessId); w.WriteBool(c.On); break;
                 case BuyShares c: At(c, Tag.BuyShares); w.WriteString(c.Company); w.WriteLong(c.Shares); break;
                 case SellShares c: At(c, Tag.SellShares); w.WriteString(c.Company); w.WriteLong(c.Shares); break;
+                case ChooseTitle c: At(c, Tag.ChooseTitle); w.WriteString(c.Title); break;
                 case WidenRoad c: At(c, Tag.WidenRoad); w.WriteInt(c.Road); w.WriteBool(c.Full); w.WriteLong(c.Gift); break;
                 case SignContract c: At(c, Tag.SignContract); w.WriteString(c.GoodId); break;
                 case RefuseOffer c: At(c, Tag.RefuseOffer); w.WriteString(c.GoodId); break;
@@ -588,6 +590,7 @@ namespace Sim.Core.Saves
                 case Tag.SetOutsiders: return new SetOutsiders(at, r.ReadLong(), r.ReadBool());
                 case Tag.BuyShares: return new BuyShares(at, r.ReadString(), r.ReadLong());
                 case Tag.SellShares: return new SellShares(at, r.ReadString(), r.ReadLong());
+                case Tag.ChooseTitle: return new ChooseTitle(at, r.ReadString());
                 case Tag.WidenRoad: return new WidenRoad(at, r.ReadInt(), r.ReadBool(), r.ReadLong());
                 case Tag.SignContract: return new SignContract(at, r.ReadString());
                 case Tag.RefuseOffer: return new RefuseOffer(at, r.ReadString());

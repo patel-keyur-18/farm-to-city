@@ -35,6 +35,7 @@ namespace Sim.Core.Business
         internal static void Made(Simulation sim, int good, long quantity)
         {
             TradeDefs d = Def(sim);
+            if (quantity > 0) TitleRules.Made(sim, sim.Config.Game.Market.Goods[good].Id, quantity); // spec 053 §3.4
             if (d == null || quantity <= 0 || d.For(good) == null) return;
             TradeState s = sim.State.Businesses.Trade ?? (sim.State.Businesses.Trade = new TradeState());
             string id = sim.Config.Game.Market.Goods[good].Id;
@@ -82,7 +83,7 @@ namespace Sim.Core.Business
             var t = new Terms();
             for (int k = 0; k < 4; k++)
             {
-                t.City += MarketRules.Value(sim, good, amount, coming ? OfferPrice(sim, good, k, trust) : Price(sim, good, k, trust));
+                t.City += MarketRules.Value(sim, good, amount, coming ? TitleRules.ContractPays(sim, OfferPrice(sim, good, k, trust)) : Price(sim, good, k, trust));
                 t.Mill += MarketRules.Value(sim, good, amount, coming ? MarketRules.ComingPrice(sim, good, k) : MarketRules.UsualPrice(sim, good, k));
             }
             t.City /= 4;
@@ -172,6 +173,7 @@ namespace Sim.Core.Business
             c.Sent = q;
             c.SentDay = now / Day;
             State(sim).Book(Def(sim).For(good).Id).Paid += city;
+            TitleRules.Paid(sim, city);
             return market;
         }
 
@@ -320,6 +322,9 @@ namespace Sim.Core.Business
 
         public static TradeOffer OfferFor(Simulation sim, string good) { return State(sim)?.Offers.Find(o => o.Good == good); }
 
+        /// <summary>What an offer pays in each season of the year if you sign it now: a City of Trade's a little more (spec 053 §3.4).</summary>
+        public static Fixed[] Prices(Simulation sim, TradeOffer o) { return System.Array.ConvertAll(o.Prices, p => TitleRules.ContractPays(sim, p)); }
+
         internal static RejectReason Sign(Simulation sim, string good)
         {
             TradeOffer o = OfferFor(sim, good);
@@ -329,7 +334,7 @@ namespace Sim.Core.Business
             if (house.Listed) return RejectReason.ExportForSale;
             TradeState s = State(sim);
             s.Offers.Remove(o);
-            s.Contracts.Add(new SeasonContract { Good = o.Good, Amount = o.Amount, Prices = (Fixed[])o.Prices.Clone(), From = sim.Period + 1 });
+            s.Contracts.Add(new SeasonContract { Good = o.Good, Amount = o.Amount, Prices = Prices(sim, o), From = sim.Period + 1 });
             sim.Emit(new ContractSigned(sim.State.Clock.SimTime, o.Good, o.Amount));
             return RejectReason.None;
         }

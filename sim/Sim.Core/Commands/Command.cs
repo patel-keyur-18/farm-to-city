@@ -630,6 +630,9 @@ namespace Sim.Core.Commands
 
         /// <summary>It failed, and another takes its place when the season ends.</summary>
         CompanyGone,
+
+        /// <summary>No choice of a title waits, or that one's goal was not reached (spec 053 §3.4).</summary>
+        TitleNotEarned,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

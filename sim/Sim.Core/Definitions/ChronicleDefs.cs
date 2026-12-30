@@ -83,6 +83,9 @@ namespace Sim.Core.Definitions
 
         /// <summary>Another city trusts you fully (spec 052 §5): the id is the city.</summary>
         FullTrust = 40,
+
+        /// <summary>The City's title for a year (spec 053 §3.4), each one: the id is the title.</summary>
+        Title = 41,
     }
 
     /// <summary>One kind of moment: its id (the string table's key is <c>chronicle.&lt;id&gt;</c>) and the icon its line shows.</summary>
@@ -100,7 +103,7 @@ namespace Sim.Core.Definitions
             "founding", "hamlet", "village", "township", "firstSettler", "firstChild", "firstLiterateChild", "firstAdultReader", "firstFestival",
             "schoolOpened", "clinicBuilt", "roadBuilt", "firstOrchard", "firstProfit", "recordHarvest", "businessFounded", "businessSold",
             "businessClosed", "fireSurvived", "epidemicSurvived", "loanCleared", "petitionKept", "story", "begins", "homeBuilt", "founderWedding",
-            "familyBirth", "familyWedding", "firstFlats", "pollHeld", "tenderWon", "scandalBroke", "town", "firstBigBuilding", "solarPark", "college", "hospital", "city", "familyGraduate", "firstContract", "fullTrust",
+            "familyBirth", "familyWedding", "firstFlats", "pollHeld", "tenderWon", "scandalBroke", "town", "firstBigBuilding", "solarPark", "college", "hospital", "city", "familyGraduate", "firstContract", "fullTrust", "cityTitle",
         };
 
         /// <summary>Entries kept; the oldest repeating one goes first when full (the once-only kinds, the eras and the founding never go).</summary>

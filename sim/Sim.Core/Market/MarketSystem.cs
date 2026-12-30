@@ -202,7 +202,7 @@ namespace Sim.Core.Market
                 Maths.Fixed regional = FollowRegion(sim, g);
 
                 Maths.Fixed transport = MarketRules.TransportCost(sim, g); // the floor and the ceiling are the regional price either side of it
-                Maths.Fixed floor = regional - transport;
+                Maths.Fixed floor = Town.TitleRules.TraderPays(sim, g, regional - transport);
                 bool hasMin = m.MinPrice[g] != Maths.Fixed.Zero;
                 // A mill's unsold atta joins the founder's offer (US-264, spec 016 §3.5c): only while the market pays at least the trader's floor, never below the truck.
                 var mills = paused || m.Price[g] < floor ? null : Business.BusinessRules.VillageOffers(sim, g);
@@ -225,7 +225,7 @@ namespace Sim.Core.Market
                 }
                 var input = new ClearingInput
                 {
-                    Price = m.Price[g], Regional = regional, Floor = floor, Ceiling = regional + transport,
+                    Price = m.Price[g], Regional = regional, Floor = floor, Ceiling = MarketRules.AtLeast(regional + transport, floor),
                     Elasticity = defs.Goods[g].Elasticity, DemandPerDay = demandDay, // spec 014 §3.7: your people buy here too
                     OtherSupplyPerDay = otherDay, // spec 022 §3.5: the subsidy, on field crops only
                     Eligible = founderEligible + millEligible,

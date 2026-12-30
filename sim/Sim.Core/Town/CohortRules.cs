@@ -132,7 +132,7 @@ namespace Sim.Core.Town
             s.Survival = survival; s.Security = security; s.Belonging = belonging; s.Growth = growth;
             Fixed score = p.SurvivalWeight * survival + p.SecurityWeight * security * Gate(p, survival)
                 + p.BelongingWeight * belonging * Gate(p, security) + p.GrowthWeight * growth * Gate(p, belonging);
-            Fixed happiness = score.MulRatio(100, 1);
+            Fixed happiness = score.MulRatio(100, 1) + Fixed.FromInt(TitleRules.Happiness(sim)); // and a City of Learning (spec 053 §3.4)
             if (happiness > Fixed.FromInt(100)) happiness = Fixed.FromInt(100);
             s.Happiness = happiness < Fixed.Zero ? Fixed.Zero : happiness;
         }

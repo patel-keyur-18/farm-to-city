@@ -1395,7 +1395,69 @@ def obj_shares():
     return meshed(o)
 
 
+# ---------------------------------------------------------------- the City's title (US-165, spec 053 §3.4): five crests
+
+CREST = {"weavers": 0xA6352C, "farms": 0xB06A1C, "learning": 0x27538F, "green": 0x2E7440, "trade": 0x5C3A80}
+
+
+def shield_pts(k=1.0):
+    top = [(-0.86 * k, 0.9 * k), (-0.42 * k, 0.8 * k), (0.0, 0.98 * k), (0.42 * k, 0.8 * k), (0.86 * k, 0.9 * k)]
+    right = [(0.86 * k * math.cos(a) ** 0.6, (0.05 - 1.08 * math.sin(a)) * k) for a in [math.pi / 2 * i / 16 for i in range(16)]]
+    return top + right + [(0.0, -1.03 * k)] + [(-x, y) for x, y in reversed(right)]
+
+
+def leaf_pts(x, y, length, width, turn, n=14):
+    c, q = math.cos(turn), math.sin(turn)
+    side = [(length * i / n, width * math.sin(math.pi * (i / n) ** 0.85)) for i in range(n + 1)]
+    return [(x + a * c - b * q, y + a * q + b * c) for a, b in side + [(a, -b) for a, b in reversed(side[1:-1])]]
+
+
+def bar(xa, ya, xb, yb, w):
+    d = math.hypot(xb - xa, yb - ya)
+    nx, ny = -(yb - ya) / d * w, (xb - xa) / d * w
+    return [(xa + nx, ya + ny), (xb + nx, yb + ny), (xb - nx, yb - ny), (xa - nx, ya - ny)]
+
+
+def crest_marks(kind):
+    if kind == "weavers":   # a woven square: threads over and under
+        o = [(rounded(0.09, 0.5, 0.03, -0.36 + i * 0.24, 0.06), CREAM, 0) for i in range(4)]
+        for r in range(4):
+            for i in range(4):
+                up = (i + r) % 2 == 0
+                o.append((rounded(0.13, 0.09, 0.03, -0.36 + i * 0.24, 0.42 - r * 0.24), YOLK if up else CREAM, 1 if up else 0))
+        return o
+    if kind == "farms":     # an ear of wheat
+        o = [(bar(0.0, -0.78, 0.0, 0.3, 0.035), CREAM, 0), (leaf_pts(0.0, 0.3, 0.42, 0.1, math.pi / 2), YOLK, 1)]
+        for r in range(4):
+            y = -0.22 + r * 0.17
+            o += [(leaf_pts(0.03, y, 0.4, 0.1, math.pi * 0.3), YOLK, 1), (leaf_pts(-0.03, y, 0.4, 0.1, math.pi * 0.7), YOLK, 1)]
+        return o + [(leaf_pts(0.0, -0.66, 0.5, 0.075, math.pi * 0.16), CREAM, 0), (leaf_pts(0.0, -0.66, 0.5, 0.075, math.pi * 0.84), CREAM, 0)]
+    if kind == "learning":  # an open book
+        page = lambda d: [(d * 0.03, 0.26), (d * 0.3, 0.4), (d * 0.64, 0.32), (d * 0.64, -0.34), (d * 0.3, -0.26), (d * 0.03, -0.42)]
+        o = [([(d * x, y - 0.07) for x, y in ((0.0, 0.28), (0.68, 0.36), (0.68, -0.4), (0.0, -0.46))], YOLK, 0) for d in (1, -1)] + [(page(1), CREAM, 1), (page(-1), CREAM, 1)]
+        for d in (1, -1):
+            o += [(bar(d * 0.16, 0.2 - k * 0.17, d * 0.54, 0.24 - k * 0.17, 0.022), 0x7A6A54, 2) for k in range(3)]
+        return o
+    if kind == "green":     # a young plant
+        return [(bar(0.0, -0.62, 0.0, 0.12, 0.05), CREAM, 0), (leaf_pts(0.0, -0.12, 0.74, 0.22, math.pi * 0.27), 0xBFE08A, 1), (leaf_pts(0.0, -0.12, 0.74, 0.22, math.pi * 0.73), CREAM, 1), (leaf_pts(0.0, 0.1, 0.56, 0.16, math.pi / 2), YOLK, 1)]
+    if kind == "trade":     # a coin between two arrows
+        def arrow(y, d):
+            return [(-d * 0.6, y + 0.055), (d * 0.24, y + 0.055), (d * 0.24, y + 0.17), (d * 0.62, y), (d * 0.24, y - 0.17), (d * 0.24, y - 0.055), (-d * 0.6, y - 0.055)]
+        return [(arrow(0.5, 1), CREAM, 0), (arrow(-0.42, -1), CREAM, 0), (circle(0, 0.04, 0.27, 48), YOLK, 1), (circle(0, 0.04, 0.19, 40), 0xD9962A, 2)]
+    raise KeyError(kind)
+
+
+def crest(kind):
+    def build():
+        o = [plate_obj("rim", shield_pts(1.08), 0.08, 0.05, -0.05, brass()), plate_obj("face", shield_pts(0.9), 0.08, 0.04, 0.0, M("crest_" + kind, CREST[kind], 0.3, coat=0.7))]
+        for i, (pts, hexv, up) in enumerate(crest_marks(kind)):
+            o.append(plate_obj("mark%d" % i, pts, 0.03, 0.012, 0.15 + 0.05 * up + 0.001 * i, M("crest%x" % hexv, hexv, 0.4, coat=0.5)))
+        return meshed(o)
+    return build
+
+
 ICONS = {
+    "icon_title_weavers": crest("weavers"), "icon_title_farms": crest("farms"), "icon_title_learning": crest("learning"), "icon_title_green": crest("green"), "icon_title_trade": crest("trade"),
     "icon_shares": obj_shares, "icon_company_salt": company("salt"), "icon_company_power": company("power"), "icon_company_foods": company("foods"), "icon_company_lorries": company("lorries"),
     "icon_company_cement": company("cement"), "icon_company_cement2": company("cement2"), "icon_company_computers": company("computers"), "icon_company_computers2": company("computers2"),
     "icon_trade_supermarket": trade_supermarket, "icon_trade_food_court": trade_food_court, "icon_trade_clothes": trade_clothes, "icon_trade_phones": trade_phones,
@@ -1428,7 +1490,7 @@ ICONS = {
     "icon_shield": medallion("shield"), "icon_close": medallion("close"), "icon_overlays": medallion("overlays"),
 }
 SIZE = {"icon_business": 224}   # 78 icons within 6.8 MB: 77 at 256 and this one at 224 (spec 033 §3.4, US-285 gap 5, A)
-NO_OVAL = ("icon_weather_", "icon_star_", "icon_happiness", "icon_health", "icon_population", "icon_shield", "icon_close", "icon_overlays", "icon_company_")
+NO_OVAL = ("icon_weather_", "icon_star_", "icon_happiness", "icon_health", "icon_population", "icon_shield", "icon_close", "icon_overlays", "icon_company_", "icon_title_")
 # What is its own light renders with the Standard view transform: AgX pales a bright orange to peach (as the fire, real_effects.py).
 OWN_LIGHT = ("icon_weather_sun", "icon_weather_heatwave", "icon_weather_cloudy", "icon_weather_storm", "icon_flame")
 GLOWS = {"icon_weather_sun": (0xF7B52A, 0.9), "icon_weather_heatwave": (0xF06A1E, 0.9), "icon_weather_cloudy": (0xF7B52A, 0.5),

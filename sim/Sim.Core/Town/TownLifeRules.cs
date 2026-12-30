@@ -236,7 +236,7 @@ namespace Sim.Core.Town
             Fixed fifty = Fixed.FromInt(50);
             Fixed pull = Fixed.FromInt(100) + (s.Approval - fifty).MulRatio(1, d.PullDivisor) + (Mean(s) - fifty).MulRatio(1, d.PullDivisor);
             Fixed lo = Fixed.FromInt(d.PullMin), hi = Fixed.FromInt(d.PullMax);
-            return pull < lo ? lo : pull > hi ? hi : pull;
+            return TitleRules.Pull(sim, pull < lo ? lo : pull > hi ? hi : pull); // a City of Learning's comes on top (spec 053 §3.4)
         }
 
         /// <summary>The grants' multiplier (§3.4): 1 + (mean − 50) ÷ 5 percent above a mean of 50, never lowered.</summary>

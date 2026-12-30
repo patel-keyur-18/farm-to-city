@@ -75,7 +75,7 @@ namespace Sim.Content
                 if (game.Town != null) game.Scholarships = LoadScholarships(read("scholarships.json")); // secondary graduates study away (spec 043 §3.7)
                 if (game.Township != null && game.Businesses != null) CheckEmissionSources(game.Township, game.Businesses); // a source that names no business never pollutes (ADR 0262 §4)
                 if (game.Township != null) game.Events = LoadEvents(read("events.json")); // events start at the Township (spec 027)
-                if (game.Town != null && game.Trade != null) game.Shares = LoadShares(read("shares.json"), game.Events); // the share market, from the City (spec 053)
+                if (game.Town != null && game.Trade != null) { game.Shares = LoadShares(read("shares.json"), game.Events); game.Titles = LoadTitles(read("titles.json")); } // the share market and the City's titles (spec 053)
                 if (game.Events != null) game.Insurance = LoadInsurance(read("insurance.json")); // and so does insurance (spec 027 §3.5)
                 if (game.Events != null) game.Contracts = LoadContracts(read("contracts.json"), market); // and the trader's forward contracts (spec 027 §3.7)
                 if (game.Events != null && game.Shops != null) game.Invoices = LoadInvoices(read("invoices.json"), market, game.Shops); // and sales between businesses on terms (spec 028 §3.1)

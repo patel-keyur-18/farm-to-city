@@ -871,6 +871,28 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>A City a year old in its Autumn (spec 053 §3.4, US-165): the year's cloth and contracts as on the preview, and its title (or none, or two to choose from).</summary>
+        public static Simulation Titled(string held = null, bool choose = false)
+        {
+            Simulation sim = NewMall();
+            sim.State.Era.UnlockedAt = T(sim) - 9 * sim.Clock.SecondsPerSeason;
+            Sim.Core.Town.TitleState t = Sim.Core.Town.TitleRules.State(sim);
+            t.NewYear();
+            t.Cloth = 142_000;
+            t.Crops = 310_000_00;
+            t.Trade = 4_120_000_00;
+            t.Environment = Fixed.FromInt(134);
+            t.Closes = 2;
+            t.Held = held;
+            if (choose)
+            {
+                t.Choice.Add(new Sim.Core.Town.TitleEarned { Id = "green", Got = 85, Percent = 106 });
+                t.Choice.Add(new Sim.Core.Town.TitleEarned { Id = "learning", Got = 226, Percent = 102 });
+            }
+            sim.DrainEvents();
+            return sim;
+        }
+
         /// <summary>The same export house a season later (spec 052, US-168): a full season behind it with one city, a short one with another, an offer waiting, a contract signed and one behind.</summary>
         public static Simulation Trade()
         {
@@ -1102,6 +1124,9 @@ namespace Sim.View.Tests
             yield return Traffic();
             yield return Shares();
             yield return Shares(true);
+            yield return Titled();
+            yield return Titled("farms");
+            yield return Titled("learning", true);
             yield return Tenders();
             yield return Council();
             yield return RiceMill();

@@ -567,6 +567,9 @@ namespace Sim.Core.Definitions
         /// <summary>The share market (spec 053, <c>shares.json</c>), with the town's content, or null.</summary>
         public ShareDefs Shares { get; internal set; }
 
+        /// <summary>The City's titles (spec 053 §3.4, <c>titles.json</c>), with the town's content, or null.</summary>
+        public TitleDefs Titles { get; internal set; }
+
         /// <summary>Events (spec 027, <c>events.json</c>), from the Township's content, or null.</summary>
         public EventsDef Events { get; internal set; }
 

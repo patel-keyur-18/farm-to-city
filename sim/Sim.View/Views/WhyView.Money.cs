@@ -84,6 +84,8 @@ namespace Sim.View.Views
             WhyVm vm = New(ctx, "why.traderPrice.title", Price(ctx, MarketRules.Floor(sim, g)), "good", ctx.Strings.Get(sim.Config.Game.Market.Goods[g].NameKey));
             Regional(ctx, vm, g);
             Row(vm, ctx, "why.price.transport", "−" + Price(ctx, MarketRules.TransportCost(sim, g)));
+            Fixed title = MarketRules.Floor(sim, g) - (MarketRules.RegionalPrice(sim, g) - MarketRules.TransportCost(sim, g));
+            if (title > Fixed.Zero) vm.Rows.Add(new WhyRowVm(TitleSheet.HeldName(ctx), "+" + Price(ctx, title))); // spec 053 §3.4: a City of Farms
             RoadNote(ctx, vm); // spec 023 §3.3: every trader price names the road
             vm.Footnote = ctx.Strings.Get("why.traderPrice.lesson");
             return vm;

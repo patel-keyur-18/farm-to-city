@@ -87,6 +87,7 @@ namespace Sim.View.Views
                 }
                 case ChronicleKind.FirstContract: return s.Get(key, "good", s.Get("good." + e.Id).ToLowerInvariant(), "city", ExportSheets.City(ctx, ctx.Sim.Config.Game.Market.IndexOf(e.Id)));
                 case ChronicleKind.FullTrust: return s.Get(key, "city", s.Get("city." + e.Id));
+                case ChronicleKind.Title: return s.Get(key, "title", s.Get("title.a." + e.Id));
                 default: return s.Get(key);
             }
         }
@@ -183,7 +184,7 @@ namespace Sim.View.Views
         {
             var steps = ctx.Sim.Config.Game.Home?.Steps;
             if (e.Kind == ChronicleKind.HomeBuilt && steps != null && e.A >= 0 && e.A < steps.Count) return HomeView.StepPicture(steps[(int)e.A]);
-            return ctx.Sim.Config.Game.Chronicle.Kinds[(int)e.Kind].Icon;
+            return e.Kind == ChronicleKind.Title ? TitleSheet.Icon(e.Id) : ctx.Sim.Config.Game.Chronicle.Kinds[(int)e.Kind].Icon;
         }
 
         public static SheetVm Build(ViewContext ctx, string tab = null)

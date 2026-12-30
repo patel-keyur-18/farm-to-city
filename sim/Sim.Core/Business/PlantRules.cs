@@ -317,7 +317,7 @@ namespace Sim.Core.Business
                 keep += ShopRules.YourShopsNeed(sim, good); // your tailor takes cloth the village would not
                 long q = b.Stock[good] - keep;
                 if (q <= 0) continue;
-                long amount = MarketRules.Value(sim, good, q, MarketRules.RegionalPrice(sim, good) * m.WholesaleShare);
+                long amount = MarketRules.Value(sim, good, q, Town.TitleRules.ClothSells(sim, good, MarketRules.RegionalPrice(sim, good) * m.WholesaleShare));
                 amount = BusinessRules.SalePrice(sim, b, amount);
                 BusinessRules.Sold(sim, b, good, q, amount);
                 total += amount;

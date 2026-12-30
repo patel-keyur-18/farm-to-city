@@ -74,5 +74,7 @@ The developer panel opens by holding the time card.
 | 30 | Look at an avenue and at a crossing of two paved roads, close and far | Two lanes with a planted strip and lamps; the crossing is paved, never a square of dirt | |
 | 31 | Money and loans → Your wealth → Shares → a company → Buy | You can tell the safe from the risky at a glance, and know what you pay and what may come of it before you buy | |
 | 32 | Hold *Hold to sell* on a few shares; then look again the next morning after 6:00 | The hold feels right; the prices have moved, and the line shows the days | |
+| 33 | People → Town → the first line → See | You can tell at a glance how near each title is and what each would give; the five crests tell apart | |
+| 34 | When a Winter ends with a goal reached (or two: choose one) | The banner comes over the town and reads well; one tap chooses, and the Town page's first line says the title and until when | |
 
 **What to report:** the screenshots of rows 3 and 4, the seconds of row 5, and anything that looked wrong, crowded or unclear.

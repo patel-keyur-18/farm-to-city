@@ -603,6 +603,7 @@ namespace Game.Presentation
                 case "BusinessClose": _sheet.Show(BusinessCloseSheet.Build(_ctx, r.Id), refreshOnly); break;
                 case "Business": _sheet.Show(BusinessSheet.Build(_ctx, r.Id, r.Arg), refreshOnly); break;
                 case ItSheets.CardKind: _sheet.Show(ItSheets.Card(_ctx, r.Id) ?? BusinessSheet.Build(_ctx, r.Id), refreshOnly); break; // a client walked away (spec 051 §3.5)
+                case TitleSheet.Kind: _sheet.Show(TitleSheet.Build(_ctx), refreshOnly); break; // spec 053 §3.4
                 case ShareSheets.Kind: _sheet.Show(ShareSheets.Build(_ctx), refreshOnly); break; // spec 053 §3.1
                 case ShareSheets.CompanyKind: _sheet.Show(ShareSheets.Company(_ctx, r.Id), refreshOnly); break;
                 case ShareSheets.BuyKind: _sheet.Show(ShareSheets.Buy(_ctx, r.Id), refreshOnly); break;

@@ -202,6 +202,7 @@ namespace Sim.Core.History
                     if (x.TrustAfter == 100 && x.TrustBefore < 100 && !State(sim).Entries.Exists(e => e.Kind == ChronicleKind.FullTrust && e.Id == city)) Add(sim, ChronicleKind.FullTrust, x.SimTime, 0, 0, city); // once a city: two goods' seasons end together
                     break;
                 }
+                case TitleGiven x: Add(sim, ChronicleKind.Title, x.SimTime, 0, 0, x.Title); break;
                 case BigBuildingDone x:
                     Add(sim, ChronicleKind.FirstBigBuilding, x.SimTime);
                     break;
