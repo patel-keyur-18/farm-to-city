@@ -126,8 +126,8 @@
 | [F18.5](features/F18.5-trade-with-other-cities.md) | Trade with other cities | E18 | 4B | Spec 052 (approved) | Done (S57) | US-168 | 5 |
 | [F12.8](features/F12.8-town-businesses.md) | Town businesses | E12 | 4A | [Spec 038](../specs/038-township-employers.md) (approved); 043 (to write) | Backlog | US-304, US-305, US-316, US-317, US-319, US-329 | 38 |
 | [F12.9](features/F12.9-city-businesses.md) | City businesses | E12 | 4B | Specs 050, 051, 052 (approved) | Done (S56, S57) | US-353, US-354, US-355, US-356 | 26 |
-| [F10.4](features/F10.4-town-playtest-and-gate.md) | Town playtest and gate | E10 | 4A | ADR 0226 §15 | Backlog | US-332, US-336, US-337 | 9 |
-| [F10.5](features/F10.5-city-playtest-and-gate.md) | City playtest and gate | E10 | 4B | ADR 0341 §13 | To do (S58, then beside Phase 5) | US-359, US-360, US-361 | 11 |
+| [F10.4](features/F10.4-town-playtest-and-gate.md) | Town playtest and gate | E10 | 4A | ADR 0226 §15 | Closed (ADR 0377); play at the owner's pace | US-332, US-336, US-337 | 9 |
+| [F10.5](features/F10.5-city-playtest-and-gate.md) | City playtest and gate | E10 | 4B | ADR 0341 §13 | Closed (ADR 0377); play at the owner's pace | US-359, US-360, US-361 | 11 |
 | [F19.1](features/F19.1-hindi-localisation.md) | Hindi localisation | E19 | 5 | Dropped (English only, ADR 0194) | Dropped | US-169–US-169 | 5 |
 | [F19.2](features/F19.2-accessibility.md) | Accessibility | E19 | 5 | To write at the start of Phase 5 | Backlog | US-170–US-170 | 5 |
 | [F19.3](features/F19.3-art-pipeline.md) | Art pipeline | E19 | 5 | ADR 0039 (Phase 1 sprites); the rest at the start of Phase 5 | In progress | US-171–US-172, US-183 | 18 |

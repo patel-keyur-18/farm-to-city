@@ -60,7 +60,7 @@
 | S57 | after S56 | 4B | The IT firm (US-355); the export house (US-356); season contracts (US-168); traffic (US-328, Should). | 20 | — | No |
 | S58 | after S57 | 4B | Shares (US-357, Should); the City's title (US-165, Should); 4B's exploit checks and balance (US-358); the Editor check, the playtest town and the builds (US-359). | 21 | — | Yes: Development, then Release |
 
-The 4-week City playtest (US-360) and the City gate (US-361) run beside Phase 5 with no sprint number (ADR 0341 §13).
+**Phase 4 closes, 4A and 4B, when Sprint 58's pull request #80 is merged (ADR 0377).** The Town and City playtests (US-336, US-360) go on at the owner's pace with no sprint number and hold nothing back.
 
 ## Sprint 0 · 19–25 Oct 2026 · Phase 0
 
