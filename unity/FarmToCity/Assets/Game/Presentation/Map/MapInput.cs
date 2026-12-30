@@ -100,6 +100,9 @@ namespace Game.Presentation.Map
             _revealing = true;
         }
 
+        /// <summary>As far out as the town allows, so what a post reaches is in sight (ADR 0380).</summary>
+        public void ZoomOut() { _view.Zoom(100f, _view.CentreX, _view.CentreY); Apply(); }
+
         /// <summary>The camera shows the area above the bottom sheet, so a tap-to-select can shift the view; not needed in Phase 1.</summary>
         private void Apply()
         {

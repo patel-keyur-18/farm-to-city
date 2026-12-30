@@ -154,6 +154,7 @@ namespace Sim.View.Views
                 return c;
             }
             WhyVm vm = New(ctx, "why.repair.big.title", Money(ctx, RepairRules.Price(sim, i)));
+            if (i == RepairRules.OfCivic(CivicDef.Watchman) && WatchPostRules.Built(sim) > 1) Row(vm, ctx, "watch.repairPosts", ctx.Fmt.Integer(WatchPostRules.Built(sim))); // one repair for them all (ADR 0380)
             Row(vm, ctx, "why.repair.whole", Money(ctx, RepairRules.Whole(sim, i)));
             Row(vm, ctx, "why.repair.share", ctx.Fmt.Percent(d.Share));
             Row(vm, ctx, "why.repair.when", RepairViews.When(ctx, i));

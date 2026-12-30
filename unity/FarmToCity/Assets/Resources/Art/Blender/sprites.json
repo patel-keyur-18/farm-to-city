@@ -6378,6 +6378,38 @@
    "ppu": 1056
   },
   {
+   "w": 340,
+   "h": 326,
+   "pivotX": 0.48559,
+   "pivotY": 0.36537,
+   "name": "village_watch_post_building_e",
+   "ppu": 1056
+  },
+  {
+   "w": 340,
+   "h": 326,
+   "pivotX": 0.51441,
+   "pivotY": 0.36537,
+   "name": "village_watch_post_building_s",
+   "ppu": 1056
+  },
+  {
+   "w": 372,
+   "h": 358,
+   "pivotX": 0.48752,
+   "pivotY": 0.33233,
+   "name": "village_watch_post_e",
+   "ppu": 1056
+  },
+  {
+   "w": 362,
+   "h": 344,
+   "pivotX": 0.50054,
+   "pivotY": 0.35091,
+   "name": "village_watch_post_s",
+   "ppu": 1056
+  },
+  {
    "w": 854,
    "h": 542,
    "pivotX": 0.50359,

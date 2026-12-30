@@ -297,18 +297,14 @@ namespace Sim.View.Views
             }
             if (StationRules.IsOpen(sim, StationRules.Police))
             {
-                StationDef police = StationRules.Def(sim, StationRules.Police);
                 c.Police = true;
-                c.WatchmanM = CoverageRules.Metres(sim, tile, police.Tile);
-                c.WatchmanReach = police.Reach;
-                c.Watchman = c.WatchmanM <= police.Reach;
+                WatchPostSheet.From(sim, tile, out c.WatchmanM, out c.WatchmanReach); // the station, or the nearest of its outposts (ADR 0380)
+                c.Watchman = StationRules.Covered(sim, StationRules.Police, tile);
             }
             else if (CivicRules.On(sim))
             {
-                CivicDef w = CivicRules.Def(sim, CivicDef.Watchman);
-                c.WatchmanM = CoverageRules.Metres(sim, tile, w.Tile);
-                c.WatchmanReach = w.Reach;
-                c.Watchman = CivicRules.Staffed(sim, CivicDef.Watchman) && CivicRules.Covered(sim, CivicDef.Watchman, tile);
+                WatchPostSheet.From(sim, tile, out c.WatchmanM, out c.WatchmanReach); // the nearest watchman in post
+                c.Watchman = CivicRules.Serves(sim, CivicDef.Watchman, tile);
             }
             LandValueDef d = LandValueRules.Def(sim);
             if (CoverageRules.Within(sim, tile, d.WaterTile, d.WaterReach)) c.WaterFrom = "pond";
@@ -473,7 +469,7 @@ namespace Sim.View.Views
             vm.Rows.Add(new WhyRowVm(s.Get("overlay.coverage.school"), Reach(ctx, c.School, c.SchoolM, c.SchoolReach, SchoolRules.Def(sim) != null && SchoolRules.IsOpen(sim))));
             if (c.Hospital) vm.Rows.Add(new WhyRowVm(s.Get("overlay.coverage.hospital"), s.Get("why.coverage.whole")));
             else vm.Rows.Add(new WhyRowVm(s.Get("overlay.coverage.clinic"), Reach(ctx, c.Clinic, c.ClinicM, c.ClinicReach, ClinicRules.Def(sim) != null && ClinicRules.IsOpen(sim))));
-            vm.Rows.Add(new WhyRowVm(s.Get(c.Police ? "overlay.coverage.police" : "overlay.coverage.watchman"), Reach(ctx, c.Watchman, c.WatchmanM, c.WatchmanReach, c.Police || CivicRules.Staffed(sim, CivicDef.Watchman))));
+            vm.Rows.Add(new WhyRowVm(s.Get(c.Police ? "overlay.coverage.police" : "overlay.coverage.watchman"), Reach(ctx, c.Watchman, c.WatchmanM, c.WatchmanReach, c.Police || WatchPostRules.Staffed(sim) > 0)));
             if (c.Town) vm.Rows.Add(new WhyRowVm(s.Get("overlay.coverage.fire"), Reach(ctx, c.Fire, c.FireM, c.FireReach, StationRules.IsOpen(sim, StationRules.Fire))));
             vm.Rows.Add(new WhyRowVm(s.Get("overlay.coverage.water"), c.Water ? s.Get("why.coverage.waterYes", "from", s.Get("why.coverage.from." + c.WaterFrom)) : s.Get("why.coverage.waterNo")));
             vm.Rows.Add(new WhyRowVm(s.Get("why.coverage.how"), null));

@@ -552,6 +552,9 @@ namespace Sim.View.Views
         public int[] CivicTile { get; internal set; } = { -1, -1, -1 };
         public int[] CivicStage { get; internal set; } = { 0, 0, 0 };
 
+        /// <summary>The watchman's further posts (ADR 0380) by the road acre each stands beside: 1 being built, 2 standing.</summary>
+        public System.Collections.Generic.Dictionary<int, int> WatchPosts { get; } = new System.Collections.Generic.Dictionary<int, int>();
+
         /// <summary>The utilities' plots (spec 025 §3.1, spec 042 §3.5) and their stage: 0 the plot, 1 being built, 2 standing, 3 switched off (the generator once the grid is in). The recycling yard has no plot of its own: it shows on the post's acre once started.</summary>
         public int[] UtilityTile { get; internal set; } = { -1, -1, -1, -1, -1, -1, -1, -1 };
         public int[] UtilityStage { get; internal set; } = new int[Sim.Core.Definitions.UtilityDef.Count];
@@ -1519,6 +1522,8 @@ namespace Sim.View.Views
                 map.CivicTile[i] = Sim.Core.Town.CivicRules.Def(sim, i).Tile;
                 map.CivicStage[i] = Sim.Core.Town.CivicRules.Post(sim, i).Built ? 2 : 0;
             }
+            foreach (int i in Sim.Core.Town.WatchPostRules.All(sim))
+                if (Sim.Core.Town.WatchPostRules.IsExtra(i)) map.WatchPosts[Sim.Core.Town.CivicRules.TileOf(sim, i)] = Sim.Core.Town.CivicRules.Post(sim, i).Built ? 2 : 1;
             if (Sim.Core.Town.UtilityRules.Defs(sim) == null) return;
             for (int u = 0; u < Sim.Core.Definitions.UtilityDef.Count; u++)
             {

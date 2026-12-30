@@ -23,6 +23,22 @@ namespace Sim.Core.Tests
             ManagerTests.Manage(sim, b);
             sim.AdvanceTo(BusinessTests.NextClose(sim) + 3600);
             File.WriteAllBytes(Managed48Fixture, SaveCodec.Write(sim.State.Clone(), sim.Config, Wall0, maxLogEntries: 0));
+            Simulation posts = WatchPostTests.WithSecond();
+            File.WriteAllBytes(Posts48Fixture, SaveCodec.Write(posts.State.Clone(), posts.Config, Wall0, maxLogEntries: 0));
+        }
+
+        /// <summary>Written with it: a Township with two watchman's posts, each with its watchman (ADR 0380).</summary>
+        private static string Posts48Fixture { get { return Path.Combine(Dir, "schema48-posts.ftc"); } }
+
+        [Test]
+        public void Posts48()
+        {
+            SimConfig config = WatchPostTests.WithSecond().Config;
+            LoadResult r = SaveCodec.Read(File.ReadAllBytes(Posts48Fixture), config, MinSchema);
+            Assert.That(r.Error, Is.EqualTo(SaveError.None), r.Detail);
+            Simulation sim = Simulation.FromState(config, r.State);
+            Assert.That((Town.WatchPostRules.Built(sim), Town.WatchPostRules.Staffed(sim)), Is.EqualTo((2, 2)));
+            Assert.That(sim.State.Township.Posts[0].Post.StaffName.Family, Is.Not.Zero);
         }
 
         // ADR 0378: the report still knows what the manager found and what he left.

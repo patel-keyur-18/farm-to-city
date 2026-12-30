@@ -108,8 +108,15 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             string id = CivicSheet.Ids[civic];
             if (civic == CivicDef.Watchman && StationRules.IsOpen(sim, StationRules.Police)) return PoliceNote(ctx, x);
-            if (!CivicRules.Staffed(sim, civic)) return s.Get("needs." + id + "NoPost");
             Building home = sim.State.Land.FindBuilding(x.HomeId);
+            if (civic == CivicDef.Watchman) // the nearest of his posts (ADR 0380)
+            {
+                if (WatchPostRules.Staffed(sim) == 0) return s.Get("needs.watchmanNoPost");
+                WatchPostSheet.From(sim, home != null && home.TileId >= 0 ? home.TileId : CivicRules.Def(sim, civic).Tile, out int m, out int reach);
+                if (m > reach) return s.Get("needs.civicFar", "what", s.Get(WatchPostRules.Staffed(sim) > 1 ? "watch.nearest" : "civic.watchman.name"), "m", ctx.Fmt.Integer(m), "reach", ctx.Fmt.Integer(reach));
+                return CivicRules.Condition(sim) < Fixed.One ? s.Get("needs.civicSlipped", "what", s.Get("civic.watchman.name"), "pct", ctx.Fmt.Percent(CivicRules.Condition(sim))) : s.Get("needs.watchmanWorks");
+            }
+            if (!CivicRules.Staffed(sim, civic)) return s.Get("needs." + id + "NoPost");
             if (home != null && !CivicRules.Covered(sim, civic, home.TileId))
                 return s.Get("needs.civicFar", "what", s.Get("civic." + id + ".name"), "m", ctx.Fmt.Integer(CoverageRules.Metres(sim, home.TileId, CivicRules.Def(sim, civic).Tile)), "reach", ctx.Fmt.Integer(CivicRules.Def(sim, civic).Reach));
             return CivicRules.Condition(sim) < Fixed.One ? s.Get("needs.civicSlipped", "what", s.Get("civic." + id + ".name"), "pct", ctx.Fmt.Percent(CivicRules.Condition(sim))) : s.Get("needs." + id + "Works");
@@ -120,11 +127,13 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            StationDef d = StationRules.Def(sim, StationRules.Police);
             string what = s.Get("station.police.title");
             Building home = sim.State.Land.FindBuilding(x.HomeId);
             if (home != null && home.TileId >= 0 && !StationRules.Covered(sim, StationRules.Police, home.TileId))
-                return s.Get("needs.civicFar", "what", what, "m", ctx.Fmt.Integer(CoverageRules.Metres(sim, home.TileId, d.Tile)), "reach", ctx.Fmt.Integer(d.Reach));
+            {
+                bool post = WatchPostSheet.From(sim, home.TileId, out int m, out int reach) >= 0;
+                return s.Get("needs.civicFar", "what", post ? s.Get("watch.nearestOutpost") : what, "m", ctx.Fmt.Integer(m), "reach", ctx.Fmt.Integer(reach));
+            }
             return CivicRules.Condition(sim) < Fixed.One ? s.Get("needs.civicSlipped", "what", what, "pct", ctx.Fmt.Percent(CivicRules.Condition(sim))) : s.Get("needs.policeWorks");
         }
 

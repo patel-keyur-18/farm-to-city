@@ -154,12 +154,26 @@ namespace Sim.View.Views
             return sum;
         }
 
+        /// <summary>A line's name; the watchman's say how many they pay for when there are several, and that the posts are the police station's once it is open (ADR 0380).</summary>
+        internal static string LineName(ViewContext ctx, LineDef l)
+        {
+            var s = ctx.Strings;
+            if (l.Civic == CivicDef.Watchman)
+            {
+                bool posts = l.Requires == LineRequires.CivicBuilt;
+                int n = posts ? WatchPostRules.Built(ctx.Sim) : WatchPostRules.Staffed(ctx.Sim);
+                if (posts && StationRules.IsOpen(ctx.Sim, StationRules.Police)) return s.Plural("watch.lineOutposts", n);
+                if (n > 1) return s.Get(posts ? "watch.linePosts" : "watch.lineWages", "n", ctx.Fmt.Integer(n));
+            }
+            return s.Get("treasury.line." + l.Id);
+        }
+
         /// <summary>What a department pays for, in a few words: "The clerk's wage", or "The caretaker's wage and 2 more".</summary>
         private static string Pays(ViewContext ctx, int dept)
         {
             var names = new List<string>();
             foreach (LineDef l in TreasuryRules.Def(ctx.Sim).Lines)
-                if (l.Department == dept && TreasuryRules.LineActive(ctx.Sim, l) && TreasuryRules.LineAmount(ctx.Sim, l) > 0) names.Add(ctx.Strings.Get("treasury.line." + l.Id));
+                if (l.Department == dept && TreasuryRules.LineActive(ctx.Sim, l) && TreasuryRules.LineAmount(ctx.Sim, l) > 0) names.Add(LineName(ctx, l));
             return names.Count == 0 ? "" : names.Count == 1 ? names[0] : names.Count == 2 ? names[0] + " · " + names[1] : ctx.Strings.Get("treasury.linesMore", "one", names[0], "n", ctx.Fmt.Integer(names.Count - 1));
         }
 

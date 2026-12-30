@@ -212,6 +212,9 @@ namespace Sim.Core.Definitions
         public int Reach { get; internal set; }
         public int Capacity { get; internal set; }
 
+        /// <summary>How many the town may have: the watchman's posts (ADR 0380); one of the others.</summary>
+        public int Posts { get; internal set; } = 1;
+
         /// <summary>What it adds at full strength: the watchman's safety, the hall's belonging, the playground's leisure for households with children.</summary>
         public Fixed Gain { get; internal set; }
 

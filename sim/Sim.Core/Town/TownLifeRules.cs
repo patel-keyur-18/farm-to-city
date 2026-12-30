@@ -253,7 +253,7 @@ namespace Sim.Core.Town
             TownLifeState s = State(sim);
             if (StationRules.IsOpen(sim, StationRules.Police))
                 return Policed(sim, StationRules.Covered(sim, StationRules.Police, tile) ? CivicRules.Condition(sim) * StationRules.Scale(sim, StationRules.Police) * StationRules.Worn(sim, StationRules.Police) : Fixed.Zero);
-            Fixed e = CivicRules.Staffed(sim, CivicDef.Watchman) && CivicRules.Covered(sim, CivicDef.Watchman, tile)
+            Fixed e = CivicRules.On(sim) && CivicRules.Serves(sim, CivicDef.Watchman, tile)
                 ? CivicRules.Condition(sim) * CivicRules.Scale(sim, CivicDef.Watchman) * CivicRules.Worn(sim, CivicDef.Watchman) : Fixed.Zero;
             return Floor0(s.Crime - CivicRules.Def(sim, CivicDef.Watchman).Gain * e * Fixed.FromInt(100));
         }

@@ -437,7 +437,7 @@ In Phase 2 the weights are 40, 30, 20 and 10%, each layer counting fully only wh
 | Water | Well | Water tower, treatment plant | Engineers | Health, growth limit |
 | Education | Primary school | Secondary school, college, library | Teachers | Skills, literacy, era unlocks |
 | Health | Clinic | Hospital | Doctors, nurses | Life expectancy, fewer sick days |
-| Safety | Watchman | Police station, fire station | District staff (Township and Town) | Crime and fire risk |
+| Safety | Watchmen, up to 4 posts | Police station with its outposts, fire station | District staff (Township and Town) | Crime and fire risk |
 | Community | Banyan-tree square | Community hall, stadium | Caretakers | Belonging, festivals |
 | Leisure | Playground | Park, cinema, museum | Staff | Happiness, tourism |
 
@@ -460,7 +460,7 @@ The first primary school is funded by the founder, from the personal wallet or a
 
 **Health.** Clean water, sanitation, nutrition and healthcare raise life expectancy and cut sick days, which feeds straight back into productivity.
 
-**Safety and fairness.** Crime rises with unemployment and inequality. Police lower crime, but jobs and fair wages lower it more cheaply. From the Town, crime also grows with the town's size; the police station and fire station are built and staffed by the district, the town paying a share and the upkeep, and the police station stands the watchman down (ADR 0270, 0272). An inequality indicator tracks the gap between the richest and poorest tenth of the town. High inequality causes unrest and out-migration.
+**Safety and fairness.** Crime rises with unemployment and inequality. Police lower crime, but jobs and fair wages lower it more cheaply. From the Town, crime also grows with the town's size; the police station and fire station are built and staffed by the district, the town paying a share and the upkeep, and the police station sends the watchmen home (ADR 0270, 0272). A watchman's post watches 1,000 m: the player builds up to three more beside any road, and they serve as police outposts once the station opens (ADR 0380). An inequality indicator tracks the gap between the richest and poorest tenth of the town. High inequality causes unrest and out-migration.
 
 **Festivals.** The player schedules festivals at a cost. They bring a happiness spike, visitors and trade, and they become memorable entries in the Chronicle.
 

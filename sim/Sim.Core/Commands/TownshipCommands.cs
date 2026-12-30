@@ -76,6 +76,36 @@ namespace Sim.Core.Commands
         }
     }
 
+    /// <summary>Another watchman's post beside a road (ADR 0380), from the town's cash: the first one's materials, masons and price.</summary>
+    public sealed class BuildWatchPost : TimedCommand
+    {
+        /// <summary>The road acre it will stand beside.</summary>
+        public int TileId { get; }
+
+        public BuildWatchPost(long at, int tileId) : base(at) { TileId = tileId; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = WatchPostRules.Build(sim, TileId);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>Takes a further watchman's post down (ADR 0380): its watchman and its upkeep go, and another can be built somewhere better. Its cost doesn't come back.</summary>
+    public sealed class TakeDownWatchPost : TimedCommand
+    {
+        /// <summary>The post's building number (<c>CivicDef.Count</c> and up).</summary>
+        public int Civic { get; }
+
+        public TakeDownWatchPost(long at, int civic) : base(at) { Civic = civic; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = WatchPostRules.TakeDown(sim, Civic);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
     /// <summary>
     /// Answers a petition of your households (US-150, spec 026 §3.2): promise it by <c>Closes</c> closes (one of the content's choices: 1, 2 or 4), or decline it with 0.
     /// Doing the thing answers it with no command at all, at the next close.

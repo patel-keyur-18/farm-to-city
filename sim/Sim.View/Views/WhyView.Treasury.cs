@@ -138,7 +138,7 @@ namespace Sim.View.Views
             WhyVm vm = New(ctx, "why.treasury.dept.title", Money(ctx, needs), "dept", TreasurySheet.Department(ctx, dept));
             foreach (LineDef l in d.Lines)
                 if (l.Department == dept && TreasuryRules.LineActive(ctx.Sim, l))
-                    vm.Rows.Add(new WhyRowVm(ctx.Strings.Get("treasury.line." + l.Id), Money(ctx, TreasuryRules.LineAmount(ctx.Sim, l))));
+                    vm.Rows.Add(new WhyRowVm(TreasurySheet.LineName(ctx, l), Money(ctx, TreasuryRules.LineAmount(ctx.Sim, l))));
             Row(vm, ctx, "why.treasury.budget", Money(ctx, st.Budget[dept]));
             Row(vm, ctx, "why.treasury.service", ctx.Fmt.Percent(st.Condition[dept]));
             if (st.Reports.Count > 0 && st.Reports[st.Reports.Count - 1].Rows[dept].Needs > 0) // last close: what it was paid against its budget

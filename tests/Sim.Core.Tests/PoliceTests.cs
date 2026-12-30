@@ -74,7 +74,7 @@ namespace Sim.Core.Tests
             Assert.That(Active(sim, "watchman") && Active(sim, "watchmanPost"), Is.True);
             Open(sim, "police_station");
             Assert.That(CivicRules.Staffed(sim, Watchman), Is.False, "stood down");
-            Assert.That(Active(sim, "watchman") || Active(sim, "watchmanPost"), Is.False, "not paid");
+            Assert.That((Active(sim, "watchman"), Active(sim, "watchmanPost")), Is.EqualTo((false, true)), "no wage; the post stays as an outpost of the station, for its upkeep (ADR 0380)");
             sim.AdvanceTo(TreasuryTests.NextClose(sim));
             Assert.That(sim.State.Township.Civic[Watchman].WageLast, Is.Zero);
             Assert.That(sim.State.Township.Civic[Watchman].UnpaidCloses, Is.Zero, "standing down is not going unpaid");

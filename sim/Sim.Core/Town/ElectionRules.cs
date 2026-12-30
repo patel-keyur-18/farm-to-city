@@ -92,7 +92,7 @@ namespace Sim.Core.Town
         {
             if (InOpposition(sim) && IsChairCommand(command)) return RejectReason.NotTheChair; // the chair's powers are the rival's (spec 041 §3.6, ADR 0251 G25)
             if (!Conduct(sim)) return RejectReason.None;
-            if (command is PayPlanShare || command is CommissionWorks || command is PaveRoad || command is WidenRoad || command is RepairRoad || command is EnactPolicy || command is RepealPolicy || command is SetTaxRate || command is UndoTaxRate) return RejectReason.CodeOfConduct;
+            if (command is PayPlanShare || command is CommissionWorks || command is BuildWatchPost || command is PaveRoad || command is WidenRoad || command is RepairRoad || command is EnactPolicy || command is RepealPolicy || command is SetTaxRate || command is UndoTaxRate) return RejectReason.CodeOfConduct;
             if (command is ScheduleFestival f && f.Payer == 0) return RejectReason.CodeOfConduct;
             return RejectReason.None;
         }
@@ -101,7 +101,7 @@ namespace Sim.Core.Town
         private static bool IsChairCommand(Command c)
         {
             return c is SetBudget || c is AcceptBudget || c is PutRevision || c is SetTaxRate || c is UndoTaxRate || c is EnactPolicy || c is RepealPolicy || c is CommissionWorks || c is PaveRoad || c is WidenRoad || c is RepairRoad || (c is RepairBuilding r && !r.Gift)
-                || c is WidenTownPlan || c is NarrowTownPlan || c is PostCivicJob || c is DismissStaff || c is AnswerPetition || (c is ScheduleFestival f && f.Payer == 0);
+                || c is WidenTownPlan || c is NarrowTownPlan || c is PostCivicJob || c is DismissStaff || c is BuildWatchPost || c is TakeDownWatchPost || c is AnswerPetition || (c is ScheduleFestival f && f.Payer == 0);
         }
 
         // ---- the clock: the Town's date, the conduct's first hour ----

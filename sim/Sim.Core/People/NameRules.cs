@@ -146,7 +146,7 @@ namespace Sim.Core.People
             Holding m = HoldingRules.Of(sim);
             if (m != null && m.CitizenId == 0) yield return m.Name;
             if (sim.State.Township != null)
-                foreach (CivicPost p in sim.State.Township.Civic) if (p.Status == PostStatus.InPost) yield return p.StaffName;
+                for (int i = 0; i < CivicRules.End(sim); i++) if (CivicRules.Post(sim, i).Status == PostStatus.InPost) yield return CivicRules.Post(sim, i).StaffName;
         }
 
         // ---- drawing ----
@@ -374,9 +374,9 @@ namespace Sim.Core.People
             Holding m = HoldingRules.Of(sim);
             if (m != null) m.Name = Of(m.CitizenId, m.Name, OfStaff | 3UL << 40);
             if (sim.State.Township == null) return;
-            for (int i = 0; i < sim.State.Township.Civic.Length; i++)
+            for (int i = 0; i < CivicRules.End(sim); i++)
             {
-                CivicPost p = sim.State.Township.Civic[i];
+                CivicPost p = CivicRules.Post(sim, i);
                 if (p.Status == PostStatus.InPost) p.StaffName = Own(p.StaffName, OfPost | (ulong)i << 32 | (uint)p.Hired);
             }
         }
@@ -415,7 +415,7 @@ namespace Sim.Core.People
             if (s.Workplace?.Supervisor != null) s.Workplace.Supervisor.Name = Freed(s.Workplace.Supervisor.Name);
             Holding m = HoldingRules.Of(sim);
             if (m != null) m.Name = Freed(m.Name);
-            if (sim.State.Township != null) foreach (CivicPost p in sim.State.Township.Civic) p.StaffName = Freed(p.StaffName);
+            if (sim.State.Township != null) for (int i = 0; i < CivicRules.End(sim); i++) CivicRules.Post(sim, i).StaffName = Freed(CivicRules.Post(sim, i).StaffName);
             NameEveryone(sim);
             NameTheChronicle(sim);
         }

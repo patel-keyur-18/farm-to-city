@@ -1170,6 +1170,39 @@ def model_watchman():
     return o
 
 
+def model_watch_post(stage):
+    """A further watchman's post on a road's verge (US-365, ADR 0380): the chowki alone, a cabin with a lantern, no yard; or its walls half up."""
+    rnd = random.Random(2865)
+    o = []
+    w, d, h = 0.15, 0.125, 0.115
+    o.append(box("plinth", (w + 0.03, d + 0.045, 0.022), (0, -0.008, 0.011), F.concrete(1), bevel=0.003))
+    done = stage == "done"
+    up = h - 0.02 if done else 0.05
+    bricks(o, rnd, ((-w / 2, d / 2 - 0.01, w / 2, d / 2 - 0.01),), 0.022, 0.022 + up, thick=0.018, name="postBack")
+    for sx in (-1, 1):
+        bricks(o, rnd, ((sx * (w / 2 - 0.009), -d / 2, sx * (w / 2 - 0.009), d / 2 - 0.02),), 0.022, 0.022 + (up if done or sx < 0 else 0.03), thick=0.018, name="postSide%d" % (sx > 0))
+    if not done:
+        for x, y in ((-w / 2 - 0.015, -d / 2), (w / 2 + 0.015, -d / 2), (w / 2 + 0.015, d / 2), (-w / 2 - 0.015, d / 2)):
+            o.append(rod("scaffold", (x, y, 0.0), (x, y, 0.125), 0.0035, F.bamboo(), segs=8))
+        for y in (-d / 2, d / 2):
+            o.append(rod("scaffoldBar", (-w / 2 - 0.022, y, 0.1), (w / 2 + 0.022, y, 0.1), 0.0028, F.bamboo(), segs=8))
+        bricks(o, rnd, ((-0.045, -0.105, 0.02, -0.105),), 0.0, 0.028, thick=0.03, name="postStack")
+        return o
+    roof = []
+    F.tiled_roof(roof, rnd, w, d + 0.02, 0.040, 0.0, 0.020, rows=5, cols=10)
+    o += F.moved(roof, 0, 0, 0.022 + h - 0.016)
+    o += F.moved(F.charpai(-0.012, 0.012, along=0.085, across=0.045), 0, 0, 0.022)
+    o.append(rod("lathi", (0.05, -d / 2 - 0.012, 0.0), (0.056, -d / 2 + 0.002, 0.11), 0.003, F.bamboo(), segs=8))
+    x, y = w / 2 + 0.035, -d / 2 - 0.005
+    o.append(rod("lampPole", (x, y, 0.0), (x, y, 0.165), 0.0055, F.wood(0), segs=10))
+    o.append(box("lampGlass", (0.026, 0.026, 0.032), (x, y, 0.181), B.mat("lanternGlass", 0xE0B040, rough=0.2), bevel=0.002))
+    for dx in (-0.013, 0.013):
+        for dy in (-0.013, 0.013):
+            o.append(rod("lampRib", (x + dx, y + dy, 0.163), (x + dx, y + dy, 0.199), 0.0015, F.iron(), segs=5))
+    o.append(cyl("lampCap", 0.024, 0.006, 0.015, (x, y, 0.205), F.iron(), segs=4))
+    return o
+
+
 def model_hall(step=0):
     """The community hall: a long open hall on a raised plinth, five pillars and a beam across the front, a tiled gable with a small flag,
     steps from the yard and a neem for shade."""
@@ -1645,6 +1678,9 @@ def install(render, samples, animals, ground_mod, farm, business):
     for name, fn in (("watchman", model_watchman), ("hall", model_hall), ("playground", model_playground), ("tower", model_tower),
                      ("grid", model_grid), ("drains", model_drains), ("collection", model_collection)):
         put("village_%s_e" % name, fn, facing="e")
+    for f in ("s", "e"):   # it faces its road: along the map's rows or its columns
+        put("village_watch_post_%s" % f, lambda: model_watch_post("done"), facing=f)
+        put("village_watch_post_building_%s" % f, lambda: model_watch_post("building"), facing=f)
     put("village_generator_e", lambda: model_generator(True), facing="e")
     put("village_generator_off_e", lambda: model_generator(False), facing="e")
     put("village_recycling_e", lambda: model_collection("done"), facing="e")
@@ -1660,7 +1696,7 @@ def install(render, samples, animals, ground_mod, farm, business):
     put("village_handpump", model_handpump, scale=1.3)
     for kind, glyph in PLOTS.items():
         put("place_%s_plot" % kind, lambda glyph=glyph: glyph_board([], glyph), scale=R.BUILDING_SCALE / 1.2)
-    bases = {name: (None if name.startswith("village_embankment") or name in ("place_embankment_plot", "place_solar_plot", "place_college_plot", "place_hospital_plot", "place_mall_plot", "place_it_plot", "place_export_plot") else name) for name in sprites}
+    bases = {name: (None if name.startswith(("village_embankment", "village_watch_post")) or name in ("place_embankment_plot", "place_solar_plot", "place_college_plot", "place_hospital_plot", "place_mall_plot", "place_it_plot", "place_export_plot") else name) for name in sprites}
     for name in sprites:   # an enlarged building keeps its first picture's anchor and may reach past its frame
         if name.endswith(("_1_e", "_2_e")) and name.startswith("village_") and "house" not in name:
             bases[name] = "village_collection_e" if "recycling" in name else name[:-4] + "_e"

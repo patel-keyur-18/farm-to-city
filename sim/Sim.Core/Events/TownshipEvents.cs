@@ -196,6 +196,17 @@ namespace Sim.Core.Events
         protected override string Describe() { return "CivicBuilt " + Civic; }
     }
 
+    /// <summary>One of the watchman's further posts was taken down (ADR 0380).</summary>
+    public sealed class WatchPostTakenDown : SimEvent
+    {
+        public int Civic { get; }
+        public int TileId { get; }
+
+        public WatchPostTakenDown(long simTime, int civic, int tileId) : base(simTime) { Civic = civic; TileId = tileId; }
+
+        protected override string Describe() { return "WatchPostTakenDown " + Civic + " at " + TileId; }
+    }
+
     /// <summary>A utility now stands (spec 025 §3.1, US-144): <see cref="Utility"/> is an index of <c>UtilityDef</c>.</summary>
     public sealed class UtilityBuilt : SimEvent
     {

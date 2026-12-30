@@ -31,6 +31,8 @@ namespace Sim.View.Views
                     if (Sim.Core.Business.BusinessRules.On(sim, tileId) is Sim.Core.Business.Business mall) return BusinessSheet.Build(ctx, mall.Id);
                     return MallSheets.OfPlot(ctx, tileId) ?? ItSheets.OfPlot(ctx, tileId) ?? ExportSheets.OfPlot(ctx, tileId) ?? Place(ctx, tile);
                 case Terrain.Bank when Sim.Core.Town.FloodRules.On(sim) && Sim.Core.Town.TownshipRules.TownReached(sim) && tile.Id == Sim.Core.Town.FloodRules.Embankment(sim).Tile: return Place(ctx, tile); // the embankment's plot (spec 043 §3.3)
+                case Terrain.Road when WatchPost(ctx, tile) is SheetVm post: return post;
+                case Terrain.Lane when WatchPost(ctx, tile) is SheetVm post: return post;
                 case Terrain.Road: case Terrain.Commons: case Terrain.Bank: case Terrain.River: case Terrain.Scrub: case Terrain.Lane: case Terrain.Highway: case Terrain.Forest: return VillageLand(ctx, tile);
                 case Terrain.Estate: // your business on a plot opens itself; else the estate's list once the district opens it (spec 036 §3.5)
                     if (Sim.Core.Business.BusinessRules.On(sim, tileId) is Sim.Core.Business.Business works) return BusinessSheet.Build(ctx, works.Id);
@@ -279,6 +281,22 @@ namespace Sim.View.Views
             yard.Icon = "animal_buffalo";
             vm.Lines.Add(new LineVm(null, null) { Buttons = new System.Collections.Generic.List<ActionVm> { yard } });
         }
+
+        /// <summary>A watchman's post beside this road acre (ADR 0380), its page with a way to the road's own; null with none.</summary>
+        private static SheetVm WatchPost(ViewContext ctx, Tile tile)
+        {
+            if (!Sim.Core.Town.CivicRules.On(ctx.Sim)) return null;
+            int i = Sim.Core.Town.WatchPostRules.At(ctx.Sim, tile.Id);
+            if (i < 0) return null;
+            var vm = new SheetVm();
+            CivicSheet.Fill(ctx, vm, i);
+            vm.Title = WatchPostSheet.Name(ctx, i);
+            vm.Lines.Add(new LineVm(ctx.Strings.Get("watch.road"), WatchPostSheet.RoadName(ctx, tile.Id)) { Action = ActionVm.Open("road", ctx.Strings.Get("action.see"), new SheetRequest("Tile", tile.Id, WatchPostSheet.RoadArg)) });
+            return vm;
+        }
+
+        /// <summary>The road's own page on an acre with a watchman's post beside it.</summary>
+        public static SheetVm Road(ViewContext ctx, int tileId) { return VillageLand(ctx, ctx.Sim.State.Land.Tiles[tileId]); }
 
         /// <summary>The village's own land (spec 010): a road acre, the commons, the river bank. Never for sale, never priced.</summary>
         private static SheetVm VillageLand(ViewContext ctx, Tile tile)

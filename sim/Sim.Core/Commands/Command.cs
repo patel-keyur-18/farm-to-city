@@ -639,6 +639,11 @@ namespace Sim.Core.Commands
 
         /// <summary>From the Town, new industry goes on the industrial estate only (ADR 0379).</summary>
         EstateOnly,
+
+        /// <summary>The watchman's further posts (ADR 0380): the first comes before them, they have all been built, or this isn't beside an open road.</summary>
+        WatchPostFirst,
+        WatchPostsFull,
+        WatchPostSite,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

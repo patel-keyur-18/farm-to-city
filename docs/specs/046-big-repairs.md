@@ -37,7 +37,7 @@ Prices are year-0 prices that follow the price index. Money is `long`; a price t
 | --- | --- | --- | --- |
 | Due | `repairSeasons` after the season it opened or was last repaired | 20 seasons: 5 game years, 80 real days | 4 to 80 |
 | Cost | `repairShare` × what the building costs the town today | 0.10 | 0 to 0.50 |
-| Clock stopped | while a building does no work: a tower or drains standing by for a plant, a generator the grid replaced, a watchman's post stood down by the police station. No repair falls due; the clock goes on when it works again | | |
+| Clock stopped | while a building does no work: a tower or drains standing by for a plant, a generator the grid replaced, the watchman's posts once the police station is open (its outposts, ADR 0380). No repair falls due; the clock goes on when it works again | | |
 
 *Why 5 years and 10%:* the same money overall as 20% every 10 years, but a hall built around day 130 has its first repair around day 210, not day 290, and the bill is half as big when it lands.
 
@@ -47,7 +47,7 @@ Prices are year-0 prices that follow the price index. Money is `long`; a price t
 | --- | --- | --- | --- |
 | Village school | Education | 10,500 | places for pupils (the eldest keep theirs; the others miss that school year) |
 | Clinic | Health | 4,800 | care (as a crowded clinic) |
-| Watchman's post | Safety | 3,000 | safety, crime kept down |
+| Watchman's posts, all repaired at once (ADR 0380) | Safety | 3,000 a post | safety, crime kept down |
 | Community hall | Safety | 8,000 | Belonging |
 | Playground | Safety | 2,000 | play |
 | Water tower | Utilities | 15,000 | clean water, its bill |

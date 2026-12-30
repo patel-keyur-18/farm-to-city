@@ -9,7 +9,7 @@ namespace Sim.Core.Town
 {
     /// <summary>
     /// The police station and the fire station (spec 043 §3.1, US-314, ADR 0270): from the Town the treasury pays its share of the district's build, the district builds in
-    /// <c>buildHours</c> and posts and pays the staff. Open, the police station stands the watchman's post down and takes its gain off crime in its reach; a fire on a
+    /// <c>buildHours</c> and posts and pays the staff. Open, the police station sends the watchmen home, keeps their posts as its outposts (ADR 0380) and takes its gain off crime in its reach; a fire on a
     /// building within the fire station's reach does less harm. Both work at the Safety department's condition.
     /// </summary>
     public static class StationRules
@@ -73,7 +73,11 @@ namespace Sim.Core.Town
         /// <summary>What the station gives for its wear (spec 046 §3.4).</summary>
         public static Fixed Worn(Simulation sim, int i) { return RepairRules.Strength(sim, i == Police ? RepairRules.Police : RepairRules.Fire); }
 
-        public static bool Covered(Simulation sim, int i, int tile) { return CoverageRules.Within(sim, tile, Def(sim, i).Tile, Def(sim, i).Reach); }
+        /// <summary>Within the station's reach; the police station's goes on around every watchman's post that stands, its outposts once it is open (ADR 0380).</summary>
+        public static bool Covered(Simulation sim, int i, int tile) { return Within(sim, i, tile) || (i == Police && IsOpen(sim, i) && WatchPostRules.Covers(sim, tile)); }
+
+        /// <summary>Within the station's own reach.</summary>
+        public static bool Within(Simulation sim, int i, int tile) { return CoverageRules.Within(sim, tile, Def(sim, i).Tile, Def(sim, i).Reach); }
 
         /// <summary>A fire's damage as a share of book value for a building on <paramref name="tile"/>: the content's, less what the fire station in reach saves at its condition.</summary>
         public static Fixed FireDamage(Simulation sim, int tile, Fixed damage)

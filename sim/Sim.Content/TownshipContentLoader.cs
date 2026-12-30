@@ -99,7 +99,7 @@ namespace Sim.Content
             {
                 string ip = Join(vp, CivicIds[i]);
                 JObject b = Object(Required(cj, vp, CivicIds[i]), ip);
-                OnlyFields(b, ip, "place", "work", "upkeepLine", "wageLine", "reach", "capacity", "gain", "staffHours", "leaveCloses");
+                OnlyFields(b, ip, "place", "work", "upkeepLine", "wageLine", "reach", "capacity", "gain", "staffHours", "leaveCloses", "posts");
                 string work = String(Required(b, ip, "work"), Join(ip, "work"));
                 bool known = false;
                 foreach (TownWorkDef w in treasury.Works) if (w.Id == work) known = true;
@@ -112,6 +112,8 @@ namespace Sim.Content
                     UpkeepLine = LineOf(treasury, b, ip, "upkeepLine", i, LineRequires.CivicBuilt, true),
                     WageLine = LineOf(treasury, b, ip, "wageLine", i, LineRequires.CivicStaffed, false),
                 };
+                if (i == CivicDef.Watchman) def.Posts = BoundedInt(b, ip, "posts", 1, 20);
+                else if (b["posts"] != null) throw new ContentException(Join(ip, "posts"), "only the watchman has further posts");
                 civic.Add(def);
             }
             return new TownshipDef(new RoadDef(households, share, days, tier), clinic, quarters, doctor, gate, cohort, civic, safetyBase, LoadLandValue(o, root, map), LoadZoning(o, root)) { Construction = LoadConstruction(o, root, treasury), Smoke = LoadSmoke(o, root), Utilities = LoadUtilities(o, root, treasury, map), Upgrade = LoadUpgrade(o, root), ColdStore = LoadColdStore(o, root, market), TownLife = o["townLife"] == null ? null : LoadTownLife(o, root), Highway = o["highway"] == null ? null : LoadHighway(o, root, region, treasury, map) };
