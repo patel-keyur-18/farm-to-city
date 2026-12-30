@@ -123,6 +123,37 @@ namespace Sim.View.Tests
             Assert.That((acre.Avenue, acre.Surface, acre.RoadLinks), Is.EqualTo((true, 1, 12)));
         }
 
+        // The owner, 2026-12-30: roads run on without a break. Every road beside another has an arm to it and the other one back, none runs into a field, and each shape has its picture in every surface.
+        [Test]
+        public void RoadsJoin()
+        {
+            Simulation sim = Situations.Traffic();
+            var map = sim.Config.Game.Map;
+            foreach (bool lanes in new[] { false, true })
+            {
+                sim.State.Township.LanesBuilt = lanes ? (1 << map.Lanes.Count) - 1 : 0;
+                MapVm vm = MapView.Build(ViewKit2.Context(sim));
+                bool Road(TileVm t) { return t.Kind == TileKind.Road || t.Kind == TileKind.Highway || t.Kind == TileKind.Lane && t.LaneBuilt || t.ParcelKey == "est_street"; }
+                var arms = new[] { (Bit: 1, X: 1, Y: 0, Back: 2), (Bit: 2, X: -1, Y: 0, Back: 1), (Bit: 4, X: 0, Y: -1, Back: 8), (Bit: 8, X: 0, Y: 1, Back: 4) };
+                int joints = 0;
+                foreach (TileVm t in vm.Tiles.Where(Road))
+                {
+                    foreach (var arm in arms)
+                    {
+                        int id = map.TileAt(t.X + arm.X, t.Y + arm.Y);
+                        if (id < 0 || !Road(vm.Tiles[id])) { if (id >= 0 && t.Kind == TileKind.Road) Assert.That(t.RoadLinks & arm.Bit, Is.Zero, "acre " + t.X + "," + t.Y + " runs into a field"); continue; }
+                        Assert.That(t.RoadLinks & arm.Bit, Is.Not.Zero, "acre " + t.X + "," + t.Y + " to " + (t.X + arm.X) + "," + (t.Y + arm.Y));
+                        Assert.That(vm.Tiles[id].RoadLinks & arm.Back, Is.Not.Zero, "and back");
+                        joints++;
+                    }
+                    foreach (string surface in t.Kind == TileKind.Road ? new[] { "road", "paved", "worn", "potholed", "avenue" } : new[] { "paved" })
+                        Assert.That(System.IO.File.Exists(System.IO.Path.Combine(ViewKit.RepoRoot, "unity", "FarmToCity", "Assets", "Resources", "Art", "Blender", "ground_" + surface + "_" + t.RoadLinks + ".png")), Is.True, "ground_" + surface + "_" + t.RoadLinks);
+                }
+                Assert.That(joints, Is.GreaterThan(150));
+                Assert.That(vm.Tiles[map.TileAt(6, 17)].RoadLinks, Is.EqualTo(lanes ? 7 : 3), "the west lane comes down to the main road once it is built");
+            }
+        }
+
         // The Traffic layer: the roads and nothing else, three steps; a tap says who fills it. The hall's list says the word too.
         [Test]
         public void TheLayer()

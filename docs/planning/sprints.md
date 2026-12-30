@@ -1950,7 +1950,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - **Device build:** Yes: Development, then Release (ADR 0353); the rows are in `docs/test-checklists/s58-phase-4b-dev-build.md`
 - **Save schema:** 47 (US-357 and US-165, one fixture)
 - **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
-- **Pictures:** about 92.5 of Phase 4B's 240 computed MB used
+- **Pictures:** about 101 of Phase 4B's 240 computed MB used (six road shapes added at US-359)
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |

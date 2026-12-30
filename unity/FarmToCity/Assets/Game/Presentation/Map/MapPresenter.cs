@@ -450,7 +450,8 @@ namespace Game.Presentation.Map
                         detail.sprite = null;
                         break;
                     case TileKind.Highway:
-                        ground.sprite = SpriteBank.Rendered("edge_paved") ?? SpriteBank.Rendered("edge_road");
+                        // Where a road comes down to it, a junction; else the same strip as beyond the map's edge.
+                        ground.sprite = (tv.RoadLinks == 3 ? null : SpriteBank.Rendered("ground_paved_" + tv.RoadLinks)) ?? SpriteBank.Rendered("edge_paved") ?? SpriteBank.Rendered("edge_road");
                         ground.color = _tint;
                         detail.sprite = null;
                         break;
