@@ -268,7 +268,7 @@ namespace Sim.Core.Finance
         }
 
         /// <summary>
-        /// The notice has run out: what is overdue comes out of the founder's own money before anything is seized (ADR 0330, 0331): your cash, your savings, then
+        /// The notice has run out: what is overdue comes out of the founder's own money before anything is seized (ADR 0330, 0331): your cash, your savings, your shares, then
         /// the cash you could draw from your businesses. A business's loan takes its own cash first and the rest on your guarantee. As far as the money goes, in loan
         /// id order; a loan paid up is cured.
         /// </summary>
@@ -297,12 +297,13 @@ namespace Sim.Core.Finance
             if (taken > 0) sim.Emit(new OverdueTaken(sim.State.Clock.SimTime, taken, reached));
         }
 
-        /// <summary>Brings the founder's cash up to <paramref name="need"/> from the savings deposit, then the cash of the businesses in id order (<see cref="CreditRules.Reachable"/>); returns what it moved.</summary>
+        /// <summary>Brings the founder's cash up to <paramref name="need"/> from the savings deposit, then your shares, then the cash of the businesses in id order (<see cref="CreditRules.Reachable"/>); returns what it moved.</summary>
         private static long Reach(Simulation sim, long need)
         {
             Ledger ledger = sim.State.Ledger;
             long before = ledger.Cash, savings = System.Math.Min(need - ledger.Cash, SavingsRules.Balance(sim));
             if (savings > 0) SavingsRules.Take(sim, savings);
+            ShareRules.Raise(sim, need - ledger.Cash); // spec 053 §3.3: at the day's price, only what is overdue
             foreach (Business.Business b in CreditRules.Reached(sim))
             {
                 long draw = System.Math.Min(need - ledger.Cash, Business.BusinessBooks.Drawable(b));

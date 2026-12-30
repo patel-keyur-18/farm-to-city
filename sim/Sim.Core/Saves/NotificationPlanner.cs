@@ -81,6 +81,9 @@ namespace Sim.Core.Saves
 
         /// <summary>A season contract will fall short (spec 052 §3.5); CropId is its good. Needs you.</summary>
         ContractBehind = 28,
+
+        /// <summary>The season ends and a company you hold, in trouble, fails or recovers when you are next there (spec 053 §3.2); CropId is its name. Needs you.</summary>
+        CompanyDecides = 29,
     }
 
     public enum NotifyImportance
@@ -167,6 +170,10 @@ namespace Sim.Core.Saves
                 long starts = Town.FestivalRules.State(sim).FestivalDay * ClockDef.SecondsPerDay - simTime;
                 if (starts > 0 && starts <= sim.Clock.AwayCapSeconds) items.Add(new AbsenceItem(wall + starts, NotifyKind.FestivalDay, Town.FestivalRules.Def(sim).Kinds[Town.FestivalRules.State(sim).FestivalKind].Id));
             }
+            long close = (simTime / sim.Clock.SecondsPerSeason + 1) * sim.Clock.SecondsPerSeason - simTime;
+            if (sim.State.Finance?.Shares != null && close <= sim.Clock.AwayCapSeconds) // it waits for you, so no event of the absence tells it
+                foreach (Finance.CompanyState c in sim.State.Finance.Shares.Companies)
+                    if (c.Status == Finance.CompanyStatus.Trouble && c.Shares > 0) items.Add(new AbsenceItem(wall + close, NotifyKind.CompanyDecides, Finance.ShareRules.NameOf(sim, c)));
             for (int i = 0; i < events.Count; i++)
             {
                 SimEvent e = events[i];

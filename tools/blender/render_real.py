@@ -237,7 +237,7 @@ def model_road(links, paved=False, state=""):
     return o + b.objects()
 
 
-for _m in (3, 12, 11, 4, 8):
+for _m in (3, 12, 11, 7, 4, 8):   # the bits are the picture's: 4 runs to the upper right (the map's y - 1), 8 to the lower left
     SPRITES["ground_road_%d" % _m] = (lambda m=_m: (lambda: model_road(m)))()
     SPRITES["ground_paved_%d" % _m] = (lambda m=_m: (lambda: model_road(m, True)))()
     SPRITES["ground_worn_%d" % _m] = (lambda m=_m: (lambda: model_road(m, True, "worn")))()
@@ -343,7 +343,8 @@ def model_avenue_wear(state):
 
 for _s, _n in (("", "paved"), ("worn", "worn"), ("potholed", "potholed")):   # a crossing of a paved road (it was drawn as a square of dirt until US-328)
     SPRITES["ground_%s_15" % _n] = (lambda s=_s: (lambda: model_road(15, True, s)))()
-for _m in (3, 12, 4, 8, 11, 15):
+SPRITES["ground_road_15"] = lambda: model_road(15)   # two dirt roads crossing
+for _m in (3, 12, 4, 8, 11, 7, 15):
     SPRITES["ground_avenue_%d" % _m] = (lambda m=_m: (lambda: model_avenue(m)))()
 for _s in ("worn", "potholed"):
     SPRITES["avenue_" + _s] = (lambda s=_s: (lambda: model_avenue_wear(s)))()

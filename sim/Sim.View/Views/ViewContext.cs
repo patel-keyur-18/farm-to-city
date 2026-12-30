@@ -180,6 +180,9 @@ namespace Sim.View.Views
 
         /// <summary>The one of a row of choices that is the setting now (a marketing budget, a khata limit): drawn gold.</summary>
         public bool Chosen { get; internal set; }
+
+        /// <summary>A picture button drawn as locked that still opens its page (a kind of business you sold: its page says how long to wait).</summary>
+        public bool LooksLocked { get; internal set; }
         private readonly Func<long, Command> _make;
 
         internal ActionVm(string id, string label, string detail, ActionKind kind, bool enabled, string disabledReason, Func<long, Command> make, SheetRequest? opens = null)

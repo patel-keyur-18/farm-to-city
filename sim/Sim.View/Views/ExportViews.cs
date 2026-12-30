@@ -164,7 +164,8 @@ namespace Sim.View.Views
             BusinessTypeDef t = BusinessRules.Defs(ctx.Sim) == null ? null : Type(ctx.Sim);
             if (t == null) return;
             bool open = BusinessRules.Unlocked(ctx.Sim, t);
-            vm.Actions.Add(new ActionVm("exportPlan", ctx.Strings.Get("mall.seePlan"), null, ActionKind.Open, open, open ? null : ctx.Strings.Get("businesses.locked.city"), null, new SheetRequest("BusinessPlan", BusinessRules.Defs(ctx.Sim).IndexOfType(t.Id), BusinessWords.PlanArg(false, false))));
+            string again = ExitSheet.Again(ctx, t); // you sold one less than a year ago (ADR 0373)
+            vm.Actions.Add(new ActionVm("exportPlan", ctx.Strings.Get("mall.seePlan"), null, ActionKind.Open, open && again == null, open ? again : ctx.Strings.Get("businesses.locked.city"), null, new SheetRequest("BusinessPlan", BusinessRules.Defs(ctx.Sim).IndexOfType(t.Id), BusinessWords.PlanArg(false, false))));
         }
 
         // ---- its page ----
@@ -290,14 +291,15 @@ namespace Sim.View.Views
             if (o == null || ExportRules.Of(sim) == null) return null;
             TradeDefs d = ExportRules.Def(sim);
             ExportRules.Terms a = ExportRules.Average(sim, good, o.Amount, o.Trust, true);
+            Fixed[] prices = ExportRules.Prices(sim, o);
             string city = City(ctx, good);
             var vm = new SheetVm { Icon = goodId, Title = s.Get("export.offerTitle", "city", city), Subtitle = s.Get("export.offerSub", "good", s.Get(Good(ctx, good).NameKey)) };
             LineVm Row(string label, string value, string note, string icon, string why, long whyId) { var l = new LineVm(label, value, why, whyId) { Icon = icon, Note = note }; vm.Lines.Add(l); return l; }
             int days = sim.Clock.DaysPerSeason;
             string made = s.Get("export.madeLast", "n", Amount(ctx, good, ExportRules.MadeOf(sim, good)?.Last ?? 0));
             Row(s.Get("export.of.each"), s.Get("export.of.eachValue", "n", Amount(ctx, good, o.Amount), "day", Amount(ctx, good, (o.Amount + days - 1) / days)), s.Get(o.Trust == 0 ? "export.quarter" : "export.part", "from", made, "pct", Pct(ctx, Share(sim, o.Trust))), goodId, OfferWhy, id * 100 + OfAmount);
-            bool one = OnePrice(o.Prices);
-            Row(s.Get(one ? "export.of.pay" : "export.of.payUnit", "unit", Unit(ctx, good)), one ? s.Get("export.of.payValue", "price", Price(ctx, o.Prices[0]), "unit", Unit(ctx, good)) : Seasons(ctx, o.Prices),
+            bool one = OnePrice(prices);
+            Row(s.Get(one ? "export.of.pay" : "export.of.payUnit", "unit", Unit(ctx, good)), one ? s.Get("export.of.payValue", "price", Price(ctx, prices[0]), "unit", Unit(ctx, good)) : Seasons(ctx, prices),
                 s.Get(one ? "export.of.payNote" : "export.of.payNoteSeasons", "pct", Pct(ctx, Premium(sim, o.Trust))), "coin", OfferWhy, id * 100 + OfPay);
             Row(s.Get("export.of.earns"), s.Get("export.of.aSeason", "n", About(ctx, a.Left)), s.Get("export.of.earnsNote"), "export_house", GoodWhy, good * 10 + Offered);
             Row(s.Get("export.of.keeps"), s.Get("export.of.aSeason", "n", About(ctx, a.MillKeeps)), s.Get("export.of.keepsNote"), Maker(ctx, good), OfferWhy, id * 100 + OfKeeps);
@@ -335,12 +337,13 @@ namespace Sim.View.Views
         private static long Tenth(Simulation sim, int good, TradeOffer o)
         {
             long sum = 0;
-            for (int k = 0; k < o.Prices.Length; k++)
+            Fixed[] prices = ExportRules.Prices(sim, o);
+            for (int k = 0; k < prices.Length; k++)
             {
-                Fixed over = MarketRules.ComingPrice(sim, good, k) * (Fixed.One + ExportRules.Def(sim).Hurry) - o.Prices[k];
+                Fixed over = MarketRules.ComingPrice(sim, good, k) * (Fixed.One + ExportRules.Def(sim).Hurry) - prices[k];
                 if (over > Fixed.Zero) sum += MarketRules.Value(sim, good, o.Amount / 10, over);
             }
-            return sum / o.Prices.Length;
+            return sum / prices.Length;
         }
 
         internal static void SignCard(ViewContext ctx, ConfirmCardVm vm, SignContract c)
@@ -348,10 +351,11 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             int good = IndexOf(ctx, c.GoodId);
             TradeOffer o = ExportRules.OfferFor(ctx.Sim, c.GoodId);
+            Fixed[] prices = ExportRules.Prices(ctx.Sim, o);
             vm.Tight = true;
             vm.Subtitle = Route(ctx, good);
             vm.Rows.Add(new ConfirmRowVm(s.Get("export.of.each"), Amount(ctx, good, o.Amount)));
-            vm.Rows.Add(new ConfirmRowVm(s.Get("export.of.pay"), OnePrice(o.Prices) ? s.Get("export.of.payValue", "price", Price(ctx, o.Prices[0]), "unit", Unit(ctx, good)) : s.Get("export.of.payBySeason", "pct", Pct(ctx, Premium(ctx.Sim, o.Trust)))));
+            vm.Rows.Add(new ConfirmRowVm(s.Get("export.of.pay"), OnePrice(prices) ? s.Get("export.of.payValue", "price", Price(ctx, prices[0]), "unit", Unit(ctx, good)) : s.Get("export.of.payBySeason", "pct", Pct(ctx, Premium(ctx.Sim, o.Trust)))));
             vm.Rows.Add(new ConfirmRowVm(s.Get("export.sign.begins"), s.Get("export.sign.beginsValue", "when", Ends(ctx))));
             vm.Rows.Add(new ConfirmRowVm(s.Get("export.sign.runs"), s.Plural("export.sign.runsValue", ExportRules.Def(ctx.Sim).Seasons)));
         }
@@ -670,10 +674,11 @@ namespace Sim.View.Views
             int good = (int)(id / 100), row = (int)(id % 100);
             TradeOffer o = ExportRules.OfferFor(sim, Good(ctx, good).Id);
             int trust = o?.Trust ?? ExportRules.TrustFor(sim, good);
-            string value = row == OfTrust ? Of100(ctx, ExportRules.TrustFor(sim, good)) : o == null ? null : row == OfAmount ? Amount(ctx, good, o.Amount) : row == OfPay && OnePrice(o.Prices) ? Price(ctx, o.Prices[0])
+            string value = row == OfTrust ? Of100(ctx, ExportRules.TrustFor(sim, good)) : o == null ? null : row == OfAmount ? Amount(ctx, good, o.Amount) : row == OfPay && OnePrice(o.Prices) ? Price(ctx, ExportRules.Prices(sim, o)[0])
                 : row == OfKeeps ? About(ctx, ExportRules.Average(sim, good, o.Amount, trust, true).MillKeeps) : row == OfMiss ? About(ctx, Tenth(sim, good, o)) : null;
             WhyVm vm = WhyView.Words(ctx, "why.exportOffer.title." + row, value, "why.exportOffer." + row, "city", City(ctx, good), "share", Pct(ctx, Share(sim, trust)), "low", Pct(ctx, d.ShareLow), "high", Pct(ctx, d.ShareHigh), "pct", Pct(ctx, Premium(sim, trust)),
                 "from", Pct(ctx, d.PremiumLow), "to", Pct(ctx, d.PremiumHigh), "hurry", Pct(ctx, d.Hurry), "up", Int(ctx, d.TrustUp), "down", Int(ctx, d.TrustDown), "end", Int(ctx, d.EndTrust), "rise", Pct(ctx, MarketRules.UsualRise(sim)));
+            if (row == OfPay && Sim.Core.Town.TitleRules.Held(sim) is TitleDef named && named.ContractPrice > Fixed.Zero) vm.Rows.Add(new WhyRowVm(TitleSheet.HeldName(ctx), "+" + ctx.Fmt.Percent(named.ContractPrice))); // spec 053 §3.4
             vm.Footnote = ctx.Strings.Get("why.export.lesson");
             return vm;
         }

@@ -144,6 +144,9 @@ namespace Sim.View.Text
             return null;
         }
 
+        /// <summary>A count with its thousands comma: 2,251. Below a lakh the Indian and Western groupings are the same, and nothing counted in words reaches one.</summary>
+        public static string Grouped(long n) { return n > -100_000 && n < 100_000 ? n.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture) : n.ToString(System.Globalization.CultureInfo.InvariantCulture); }
+
         /// <summary>
         /// The plural form for a count: <c>key.one</c> when n is 1, else <c>key.other</c> (English rules). The count is available as
         /// <c>{n}</c> unless given.
@@ -153,7 +156,7 @@ namespace Sim.View.Text
             string form = key + (n == 1 ? ".one" : ".other");
             var all = new List<string>(args);
             all.Add("n");
-            all.Add(n.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            all.Add(Grouped(n));
             return Get(form, all.ToArray());
         }
     }

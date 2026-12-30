@@ -85,5 +85,32 @@ namespace Sim.Core.Tests
             }
             finally { if (File.Exists(path)) File.Delete(path); }
         }
+
+        // US-359 (ADR 0341 §13): the City playtest town is a Town about two weeks short of the City, its shops and crews looked after: residents are the goal left.
+        [Test]
+        public void TownTown_ImportsShortOfTheCity()
+        {
+            SimConfig config;
+            TestContent.WithCohort = true;
+            try { config = new SimConfig(TestContent.Clock(), TestContent.Weather(), game: TestContent.Game()); }
+            finally { TestContent.WithCohort = false; }
+            string path = Path.Combine(Path.GetTempPath(), "ftc-playtest-" + System.Guid.NewGuid().ToString("N") + ".ftc");
+            try
+            {
+                Assert.That(Playtest.Save(config, 1, path, "test", "citysoon"), Is.EqualTo(0));
+                LoadResult r = SaveCodec.Read(File.ReadAllBytes(path), config);
+                Assert.That(r.Error, Is.EqualTo(SaveError.None), r.Detail);
+                Assert.That(config.Game.Onboarding.Eras[r.State.Era.Current].Id, Is.EqualTo("town"), "the City is still to come");
+                Assert.That(r.State.Credit.Foreclosures, Is.Zero);
+                Simulation sim = Simulation.FromState(config, r.State);
+                Assert.That(Sim.Core.Town.TreasuryRules.Residents(sim), Is.InRange(1200, Sim.Core.Town.CityGateRules.Need(sim) - 1));
+                Assert.That(sim.State.Businesses.Businesses, Is.Not.Empty);
+                foreach (var b in sim.State.Businesses.Businesses)
+                    Assert.That(Sim.Core.Business.BusinessRules.Staffed(sim, b), Is.True, "every business has its worker: " + b.Id);
+                sim.AdvanceTo(sim.State.Clock.SimTime + 4 * 86400);
+                Assert.That(sim.State.Ledger.Reconcile(), Is.Null);
+            }
+            finally { if (File.Exists(path)) File.Delete(path); }
+        }
     }
 }

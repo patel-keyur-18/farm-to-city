@@ -1201,6 +1201,9 @@ namespace Tools.Balancer
             public string Bot;
             public int Seeds, LoansTaken, BankLoans, Foreclosures, SeedsForeclosed, SeedsDefaulted, DefaultedNotSettled;
             public double MedianScoreAtEnd;
+
+            /// <summary>The same of the towns that defaulted only: over all of them the middle town flips between the two kinds when about half default.</summary>
+            public double DefaultersScore;
         }
 
         /// <summary>What a debt stress bot did over <paramref name="seasons"/> seasons on each seed.</summary>
@@ -1221,6 +1224,7 @@ namespace Tools.Balancer
                 if (c.Loans.Exists(l => l.State == LoanState.Defaulted) && !c.PendingForeclosure) a.DefaultedNotSettled++; // a notice ends in the cash paying it or a foreclosure (ADR 0330)
             }
             a.MedianScoreAtEnd = Median(runs.Select(r => (double)r.Sim.State.Credit.Score));
+            a.DefaultersScore = Median(runs.Where(r => r.Sim.State.Credit.History.Exists(h => h.Reason == "score.default")).Select(r => (double)r.Sim.State.Credit.Score));
             return a;
         }
 

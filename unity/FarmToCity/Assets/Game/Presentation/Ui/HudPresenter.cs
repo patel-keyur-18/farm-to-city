@@ -509,7 +509,7 @@ namespace Game.Presentation.Ui
             _hasPeople = hud.HasPeople; _hasOrders = hud.HasOrders; _hasBusinesses = hud.HasBusinesses; _hasCouncil = hud.HasCouncil;
             ShowRoundButtons();
             _townPill.style.display = hud.HasTown ? DisplayStyle.Flex : DisplayStyle.None;
-            _population.text = hud.Population.ToString();
+            _population.text = Sim.View.Text.StringTable.Grouped(hud.Population);
             _happiness.text = hud.Happiness.ToString();
             _happiness.style.display = _happyIcon.style.display = hud.HasHappiness ? DisplayStyle.Flex : DisplayStyle.None; // your family alone: no town to be happy (spec 035 §3.1)
             if (_badgeShown != hud.PeopleBadge)

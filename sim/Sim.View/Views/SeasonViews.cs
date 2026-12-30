@@ -161,6 +161,7 @@ namespace Sim.View.Views
                     return p.Amount > 0 ? "bought" + p.Account : "sold";
                 case Account.InvestmentInBusinesses: return p.Amount > 0 ? "bought" + p.Account : "fromBusiness";
                 case Account.TownBondsHeld: return p.Amount > 0 ? "boughtTownBondsHeld" : "soldTownBondsHeld"; // lots of the town's bonds (spec 040 §3.7)
+                case Account.SharesHeld: return p.Amount > 0 ? "boughtSharesHeld" : "soldSharesHeld"; // shares in companies (spec 053 §3.3)
                 case Account.BankDeposit: return p.Amount > 0 ? "savedIn" : "savedOut"; // put in (and the interest added to it) or taken out, or paid at the close (spec 019 §3.5)
                 default: return "other";
             }
@@ -256,6 +257,7 @@ namespace Sim.View.Views
                 case Account.BusinessDrawingsIncome: return "business";
                 case Account.InterestOnSavings: return "savings";
                 case Account.InterestOnTownBonds: return "scroll";
+                case Account.Dividends: return ShareSheets.Icon;
                 case Account.DayLabourEarnings: case Account.FamilyWages: case Account.LivingCosts: case Account.HealthCosts: case Account.NameChanges: case Account.Weddings: return "person_founder";
                 case Account.SeedsAndPlanting: return "field";
                 case Account.FertiliserAndSpraying: return "compost";
@@ -269,7 +271,7 @@ namespace Sim.View.Views
         {
             var s = ctx.Strings;
             string icon = key == "boughtBuildings" ? "family_house" : key == "boughtLivestock" ? "animal_buffalo" : key == "boughtTrees" ? "tree"
-                : key == "boughtLand" ? "land" : key == "boughtInvestmentInBusinesses" || key == "fromBusiness" ? "business" : key == "savedIn" || key == "savedOut" ? "savings" : "coin";
+                : key == "boughtLand" ? "land" : key == "boughtInvestmentInBusinesses" || key == "fromBusiness" ? "business" : key == "savedIn" || key == "savedOut" ? "savings" : key == "boughtSharesHeld" || key == "soldSharesHeld" ? ShareSheets.Icon : "coin";
             return new SeasonLineVm { Key = key, Label = s.Get("season.moved." + key), Icon = icon, Amount = amount, WhyText = s.Get("season.moved." + key + ".why") };
         }
 

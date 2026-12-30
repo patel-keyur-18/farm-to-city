@@ -72,6 +72,9 @@ namespace Sim.Core.Maths
 
         /// <summary>Whether a client of the IT firm walks away (spec 051 §3.5): key = the season, counter 1.</summary>
         ItFirm = 32,
+
+        /// <summary>The share market (spec 053): key = the company, counter = day × 2 + which of two rolls; key 100 + the company, counter = season × 2 + what is rolled (0 trouble, 1 its end).</summary>
+        Shares = 33,
     }
 
     /// <summary>

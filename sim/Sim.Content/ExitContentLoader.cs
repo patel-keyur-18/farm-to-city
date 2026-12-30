@@ -14,7 +14,7 @@ namespace Sim.Content
             const string root = "exit";
             JObject o = Object(Parse(json, root), root);
             OnlyFields(o, root, "baseMultiple", "growthStep", "riskStep", "managerBonus", "minMultiple", "maxMultiple", "growthShare", "profitableSeasons", "buyerLow", "buyerHigh",
-                "saleDaysMin", "saleDaysMax", "rushedDays", "rushedShare", "maxBranches", "buyers",
+                "saleDaysMin", "saleDaysMax", "rushedDays", "rushedShare", "maxBranches", "waitSeasons", "buyers",
                 "investorShares", "maxOutside", "buyBackSeasons", "investorValueMin", "partnerStake", "partnerProfit", "buyOutLow", "buyOutHigh", "buyOutHours", "buyOutBigHours", "buyOutBigShare",
                 "buyOutGapSeasons", "offerHours", "offerChance", "investors");
             Fixed F(string n) { return Number(Required(o, root, n), Join(root, n)); }
@@ -23,7 +23,7 @@ namespace Sim.Content
             {
                 BaseMultiple = F("baseMultiple"), GrowthStep = I("growthStep"), RiskStep = I("riskStep"), ManagerBonus = I("managerBonus"), MinMultiple = F("minMultiple"), MaxMultiple = F("maxMultiple"),
                 GrowthShare = F("growthShare"), ProfitableSeasons = I("profitableSeasons"), BuyerLow = F("buyerLow"), BuyerHigh = F("buyerHigh"), SaleDaysMin = I("saleDaysMin"),
-                SaleDaysMax = I("saleDaysMax"), RushedDays = I("rushedDays"), RushedShare = F("rushedShare"), MaxBranches = I("maxBranches"),
+                SaleDaysMax = I("saleDaysMax"), RushedDays = I("rushedDays"), RushedShare = F("rushedShare"), MaxBranches = I("maxBranches"), WaitSeasons = I("waitSeasons"),
                 MaxOutside = F("maxOutside"), BuyBackSeasons = I("buyBackSeasons"), InvestorValueMin = Money(Required(o, root, "investorValueMin"), Join(root, "investorValueMin")), PartnerStake = F("partnerStake"),
                 PartnerProfit = F("partnerProfit"), BuyOutLow = F("buyOutLow"), BuyOutHigh = F("buyOutHigh"), BuyOutHours = I("buyOutHours"), BuyOutBigHours = I("buyOutBigHours"),
                 BuyOutBigShare = F("buyOutBigShare"), BuyOutGapSeasons = I("buyOutGapSeasons"), OfferHours = I("offerHours"), OfferChance = F("offerChance"),
@@ -39,6 +39,7 @@ namespace Sim.Content
             Range(d.RushedDays, 1, d.SaleDaysMin, Join(root, "rushedDays"));
             Range(d.RushedShare, Fixed.FromRatio(1, 2), d.BuyerLow, Join(root, "rushedShare"));
             Range(d.MaxBranches, 0, 5, Join(root, "maxBranches"));
+            Range(d.WaitSeasons, 0, 20, Join(root, "waitSeasons"));
             var buyers = new List<string>();
             var arr = Array(Required(o, root, "buyers"), Join(root, "buyers"));
             if (arr.Count == 0) throw new ContentException(Join(root, "buyers"), "at least one kind of buyer");

@@ -126,7 +126,7 @@ namespace Sim.View.Views
         public bool TubeWell { get; internal set; }
         public bool Haystack { get; internal set; }
 
-        /// <summary>A road acre's links to the road acres beside it: 1 = x+1, 2 = x−1, 4 = y+1, 8 = y−1 (and off the map's edge).</summary>
+        /// <summary>A road acre's arms, to every road beside it and off the map's edge, as its picture is named: 1 = x+1, 2 = x−1, 4 = y−1, 8 = y+1.</summary>
         public int RoadLinks { get; internal set; }
 
         /// <summary>The district road on the south edge is drawn paved once the link road is built (spec 023 §3.3); lanes stay dirt.</summary>
@@ -719,7 +719,8 @@ namespace Sim.View.Views
                 else if (vm.Kind == TileKind.Unowned) Neighbour(vm, defs.Map, t.ParcelId, !pdef.ForSale, map.Season);
                 if (parcel.BuilderOwned) { vm.Neighbour = NeighbourLand.Fallow; vm.NeighbourCrop = null; vm.TubeWell = false; vm.Haystack = false; } // builders' homes stand on bare ground (spec 024 §3.3)
                 if (vm.Kind == TileKind.Road || vm.Kind == TileKind.Lane) vm.Avenue = Sim.Core.Town.RoadWayRules.OfTile(sim, t.Id) is int way && way >= 0 && Sim.Core.Town.RoadWayRules.Of(sim, way).Avenue;
-                if (vm.Kind == TileKind.Road) { vm.RoadLinks = RoadLinks(land, defs.Map, t.Id); vm.Surface = Surface(sim, t.Id); vm.Paved = vm.Surface == 1 || (vm.Surface == 0 && map.RoadPaved && Sim.Core.People.LeaseRules.IsDistrictRoad(sim, t.Id) && !Sim.Core.Town.RoadWayRules.On(sim)); }
+                if (IsRoad(sim, t.Id)) vm.RoadLinks = RoadLinks(sim, defs.Map, t.Id);
+                if (vm.Kind == TileKind.Road) { vm.Surface = Surface(sim, t.Id); vm.Paved = vm.Surface == 1 || (vm.Surface == 0 && map.RoadPaved && Sim.Core.People.LeaseRules.IsDistrictRoad(sim, t.Id) && !Sim.Core.Town.RoadWayRules.On(sim)); }
                 if (places.TryGetValue(t.Id, out string place)) { vm.Place = place; vm.PlaceId = placeIds[t.Id]; vm.Variant = (vm.X + vm.Y) % 2; }
                 if (vm.Kind == TileKind.Yard) { map.HomeX += vm.X; map.HomeY += vm.Y; yards++; }
                 Crop crop = sim.State.Farm.CropOn(t.Id);
@@ -1082,16 +1083,25 @@ namespace Sim.View.Views
             }
         }
 
-        private static bool IsRoad(LandState land, int tile) { return land.Tiles[tile].Terrain == Terrain.Road; }
-
-        /// <summary>A road acre's links (1 = x+1, 2 = x−1, 4 = y+1, 8 = y−1): to road acres beside it, and on through the map's edge.</summary>
-        private static int RoadLinks(LandState land, MapDef map, int id)
+        /// <summary>A tar or dirt road runs on this acre: a road, a lane section the town has built, the industrial estate's street, the highway. Beside each other they join (the owner, 2026-12-30).</summary>
+        private static bool IsRoad(Simulation sim, int tile)
         {
+            Tile t = sim.State.Land.Tiles[tile];
+            return t.Terrain == Terrain.Road || t.Terrain == Terrain.Highway || t.Terrain == Terrain.Lane && Sim.Core.Town.LaneRules.BuiltLane(sim, tile) || sim.Config.Game.Map.Parcels[t.ParcelId].Id == EstateStreet;
+        }
+
+        private const string EstateStreet = "est_street";
+
+        /// <summary>A road acre's arms, named as its picture's (tools/blender/render_real.py): 1 = x+1, 2 = x−1, 4 = y−1 (to the upper right on screen), 8 = y+1 (to the lower left). To every road beside it, and on through the map's edge.</summary>
+        private static int RoadLinks(Simulation sim, MapDef map, int id)
+        {
+            Terrain own = sim.State.Land.Tiles[id].Terrain;
+            if (own == Terrain.Lane || map.Parcels[sim.State.Land.Tiles[id].ParcelId].Id == EstateStreet) return 4 | 8; // these run straight, down the column
             int x = map.X(id), y = map.Y(id), links = 0, n;
-            if (x + 1 >= map.Width || (n = map.TileAt(x + 1, y)) >= 0 && IsRoad(land, n)) links |= 1;
-            if (x - 1 < 0 || (n = map.TileAt(x - 1, y)) >= 0 && IsRoad(land, n)) links |= 2;
-            if (y + 1 < map.Height && (n = map.TileAt(x, y + 1)) >= 0 && IsRoad(land, n)) links |= 4;
-            if (y - 1 >= 0 && (n = map.TileAt(x, y - 1)) >= 0 && IsRoad(land, n)) links |= 8;
+            if (x + 1 >= map.Width || (n = map.TileAt(x + 1, y)) >= 0 && IsRoad(sim, n)) links |= 1;
+            if (x - 1 < 0 || (n = map.TileAt(x - 1, y)) >= 0 && IsRoad(sim, n)) links |= 2;
+            if (y - 1 >= 0 && (n = map.TileAt(x, y - 1)) >= 0 && IsRoad(sim, n)) links |= 4;
+            if (y + 1 < map.Height && (n = map.TileAt(x, y + 1)) >= 0 && IsRoad(sim, n)) links |= 8;
             return links;
         }
 

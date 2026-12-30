@@ -34,14 +34,14 @@ namespace Sim.View.Views
         {
             var k = new Dictionary<Type, ConfirmKind>();
             void Add(ConfirmKind kind, params Type[] types) { foreach (Type t in types) k[t] = kind; }
-            Add(ConfirmKind.Tap, typeof(WidenRoad), typeof(SignContract), typeof(LetUnit), typeof(AnswerLease), typeof(BuildCleaningPlant), typeof(SponsorStudent), typeof(SendToCollege), typeof(GiveFamilyPost), typeof(MoveShop), typeof(PayPlanShare), typeof(FileMotion), typeof(BuyTownBond), typeof(BuildToSell), typeof(EnlargeBusiness), typeof(BuyParcel), typeof(BuildFamilyHouse), typeof(UpgradeHouse), typeof(PutUpBigBuilding), typeof(SetHouseLayout), typeof(UpgradeHome), typeof(BuildHandHut), typeof(BuildSchool), typeof(BuildShed), typeof(FoundBusiness),
+            Add(ConfirmKind.Tap, typeof(WidenRoad), typeof(SignContract), typeof(LetUnit), typeof(AnswerLease), typeof(BuildCleaningPlant), typeof(SponsorStudent), typeof(SendToCollege), typeof(GiveFamilyPost), typeof(MoveShop), typeof(PayPlanShare), typeof(FileMotion), typeof(BuyTownBond), typeof(BuyShares), typeof(BuildToSell), typeof(EnlargeBusiness), typeof(BuyParcel), typeof(BuildFamilyHouse), typeof(UpgradeHouse), typeof(PutUpBigBuilding), typeof(SetHouseLayout), typeof(UpgradeHome), typeof(BuildHandHut), typeof(BuildSchool), typeof(BuildShed), typeof(FoundBusiness),
                 typeof(BuyMachine), typeof(LeaseMachine), typeof(HireMachine), typeof(InstallPump), typeof(DrillBorewell), typeof(BuildChannel), typeof(LayDrip),
                 typeof(BuildSilagePit), typeof(BuyChaffCutter), typeof(FitSolarPanel), typeof(BuyGodown), typeof(RentWarehouse), typeof(RentColdStore), typeof(PlantOrchard), typeof(PlantTree), typeof(BuyAnimal), typeof(TakeLoan), typeof(RestructureLoan),
                 typeof(OfferContract), typeof(OfferTownsperson), typeof(HireManager), typeof(HireGeneralManager), typeof(RenewContract), typeof(SendOnCourse), typeof(StartAdultClass), typeof(SetSavingsCover), typeof(GiveToTreasury), typeof(GiftSecondarySchool), typeof(ListParcel), typeof(CancelSale), typeof(SetMarketing), typeof(ZoneParcel), typeof(WidenTownPlan), typeof(BuyEstatePlot), typeof(LeaseEstatePlot), typeof(LeaseOutLand), typeof(EndLease), typeof(CommissionWorks), typeof(AnswerEvent), typeof(AcceptContract), typeof(PetitionRoad), typeof(PaveRoad), typeof(RepairRoad), typeof(RepairBuilding), typeof(BuildClinic), typeof(BuildDoctorQuarters), typeof(EnactPolicy), typeof(AnswerPetition), typeof(ScheduleFestival), typeof(BuyBackShare), typeof(SetNightShift), typeof(SetBenefit), typeof(PutRevision));
-            Add(ConfirmKind.Hold, typeof(EndContract), typeof(StopScholarship), typeof(LeaveCollege), typeof(SellTownBond), typeof(SellParcel), typeof(SellMachine), typeof(SellAnimal), typeof(SellOrchardOnTrees), typeof(CloseBusiness), typeof(ClearField),
+            Add(ConfirmKind.Hold, typeof(EndContract), typeof(StopScholarship), typeof(LeaveCollege), typeof(SellTownBond), typeof(SellShares), typeof(SellParcel), typeof(SellMachine), typeof(SellAnimal), typeof(SellOrchardOnTrees), typeof(CloseBusiness), typeof(ClearField),
                 typeof(ClearOrchard), typeof(RemoveTree), typeof(DismissHand), typeof(LetWorkerGo), typeof(DismissManager), typeof(DismissGeneralManager), typeof(DismissSupervisor), typeof(ListBusiness), typeof(RepealPolicy), typeof(AcceptBuyOut), typeof(EndEstateLease),
                 typeof(NarrowTownPlan)); // putting your own land back costs the betterment charge again (ADR 0310)
-            Add(ConfirmKind.Everyday, typeof(Sow), typeof(Harvest), typeof(Spray), typeof(PickFruit), typeof(PickGarden), typeof(SowGarden), typeof(PickOrchard),
+            Add(ConfirmKind.Everyday, typeof(ChooseTitle), typeof(Sow), typeof(Harvest), typeof(Spray), typeof(PickFruit), typeof(PickGarden), typeof(SowGarden), typeof(PickOrchard),
                 typeof(SellToTrader), typeof(DeliverOrder), typeof(GoToMandi), typeof(Buy), typeof(BuyMedicine), typeof(HireLabourers), typeof(Offer), typeof(Withdraw),
                 typeof(SetBorewellAcres), typeof(SetBusiness), typeof(SetBuyGreenFodder), typeof(SetKeepHeifers), typeof(SetMilkRound), typeof(LetShop), typeof(EndShopLease), typeof(RenewShopLease), typeof(SetHireOut), typeof(SetMachineOperator), typeof(ClearMachineOperator), typeof(SetDietPlan), typeof(SetEatFromStore), typeof(SetLabourSplit),
                 typeof(SetLongDays), typeof(SetDesks), typeof(SetOutsiders), typeof(RefuseOffer), typeof(SetMillShare), typeof(SetTruckRate), typeof(SetBusFare), typeof(SetBusRoads), typeof(LetToSell), typeof(SetBuyOnlyIfPays), typeof(SetMustardGrain), typeof(SetMaintenance), typeof(SetMix), typeof(SetPumpAcres), typeof(SetShop), typeof(SetStallGoods), typeof(SetTerms), typeof(SetManagerTarget), typeof(JoinHolding), typeof(LeaveHolding), typeof(SetHoldingTarget), typeof(CancelBusinessSale), typeof(AcceptDeal), typeof(DeclineDeal), typeof(SetTuitionFee), typeof(SetFeePreset), typeof(SetDish), typeof(SetStandingOrder), typeof(SetKhata), typeof(SetKhataLimit), typeof(CutOffHousehold),
@@ -163,7 +163,7 @@ namespace Sim.View.Views
             else if (c is MoveShop move) ShopMoveSheet.Card(ctx, vm, sim, after, move);
             else if (c is UpgradeHome && Sim.Core.Farm.HomeRules.Next(sim) is HomeStepDef haveli && haveli.IsProject) // the haveli: materials and masons like any build
                 BuildingSheet.CardRows(ctx, vm, Sim.Core.Farm.HomeRules.Quote(sim, haveli).Build, "build.cardNowYours", "build.cardAfterYours", sim.State.Ledger.Cash, after.State.Ledger.Cash);
-            else if (c is CommissionWorks works) { if (works.Tender != 0) TenderSheet.Card(ctx, vm, sim, after, works); else { Works(ctx, vm, sim, after, works); GrantRow(ctx, vm, sim, works); ConflictSheet.CardRow(ctx, vm, works.WorkId); } }
+            else if (c is CommissionWorks works) { if (works.Tender != 0) TenderSheet.Card(ctx, vm, sim, after, works); else { Works(ctx, vm, sim, after, works); GrantRow(ctx, vm, sim, after, works); ConflictSheet.CardRow(ctx, vm, works.WorkId); } }
             else if (c is EnactPolicy enact) Enacting(ctx, vm, sim, after, enact);
             else if (c is PetitionRoad || c is BuildClinic || c is BuildDoctorQuarters || c is GiftSecondarySchool) Road(ctx, vm, cash, taken, after, newest, name);
             else if (c is AnswerPetition) Declining(ctx, vm);
@@ -203,6 +203,8 @@ namespace Sim.View.Views
             else if (c is AnswerLease ends) MallSheets.EndCard(ctx, vm, ends);
             else if (c is BuildToSell sell) BuildToSellSheets.Card(ctx, vm, sim, after, sell);
             else if (c is BuyTownBond buyBond) YourBondSheet.BuyCard(ctx, vm, sim, after, buyBond); // spec 040 §3.7, Preview 32
+            else if (c is BuyShares buyShares) ShareSheets.BuyCard(ctx, vm, after, buyShares); // spec 053 §3.3, Preview 91
+            else if (c is SellShares sellShares) ShareSheets.SellCard(ctx, vm, sellShares);
             else if (c is SellTownBond sellBond) YourBondSheet.SellCard(ctx, vm, sim, after, sellBond);
             else if (c is PaveRoad || c is RepairRoad) RoadWayViews.Card(ctx, vm, sim, after, c); // spec 039, Preview 13
             else if (c is RepairBuilding mend) RepairViews.Card(ctx, vm, sim, after, mend); // spec 046, Preview 70
@@ -232,6 +234,8 @@ namespace Sim.View.Views
             if (c is FitSolarPanel sun && Sim.Core.Land.IrrigationRules.PaybackSeasons(sim, sun.Source) is int pays && (pays <= 0 || pays > Sim.Core.Land.IrrigationRules.LifeSeasons(sim, sun.Source)))
                 vm.Warning = pays <= 0 ? s.Get("confirm.FitSolarPanel.nothing") : s.Get("confirm.FitSolarPanel.never", "pays", ctx.Fmt.Integer(pays), "life", ctx.Fmt.Integer(Sim.Core.Land.IrrigationRules.LifeSeasons(sim, sun.Source)));
             if (c is LetWorkerGo lg && sim.State.People?.WorkerAt(lg.BusinessId) is Sim.Core.People.Worker child && Sim.Core.Town.FamilyCollegeRules.IsFamily(sim, child)) vm.Warning = s.Get("family.goesBack", "amount", ctx.Fmt.Coins(Sim.Core.Town.FamilyCollegeRules.DaysNotWorked(sim, child)));
+            if (c is BuyShares noteB) vm.Warning = ShareSheets.BuyNote(ctx, noteB);
+            if (c is SellShares noteS) vm.Warning = ShareSheets.SellNote(ctx, noteS);
             if (c is BuildCleaningPlant) { vm.Warning = s.Get("textile.cardNote"); vm.Reassure = true; }
             if (c is LetUnit lu) { vm.Warning = MallSheets.LetNote(ctx, lu); vm.Reassure = true; }
             if (c is AnswerLease) { vm.Warning = s.Get("mall.endNote"); vm.Reassure = true; }
@@ -242,6 +246,8 @@ namespace Sim.View.Views
             if (c is FoundBusiness mb && mb.TypeId == MallSheets.Type(sim)?.Id) { vm.Warning = MallSheets.FoundNote(ctx, MallSheets.Type(sim)); vm.Reassure = true; }
             if (c is SignContract) vm.Warning = ExportSheets.SignNote(ctx);
             if (c is EndContract ec) vm.Warning = ExportSheets.EndNote(ctx, ec);
+            if (c is ListBusiness selling) vm.Warning = ExitSheet.AfterSaleNote(ctx, selling.BusinessId, true); // ADR 0373, Preview 93
+            if (c is AcceptBuyOut taking && sim.State.Township?.Exit.Offers.Find(o => o.Id == taking.OfferId) is Sim.Core.Business.DealOffer bid) vm.Warning = ExitSheet.AfterSaleNote(ctx, bid.BusinessId, false);
             if ((c is CloseBusiness closing ? closing.BusinessId : c is ListBusiness listed ? listed.BusinessId : 0) is long going && going != 0 && ExportSheets.MillNote(ctx, going) is string stays) vm.Warning = stays + " " + vm.Warning; // spec 052 §3.7
             if (c is SendToCollege sc) vm.Warning = FamilyCollegeSheet.SendWarning(ctx, sc);
             if (c is GiveFamilyPost gp) { vm.Warning = s.Get("family.postNote." + (sim.State.Citizens.Citizen(gp.CitizenId).Female ? "her" : "his")); vm.Reassure = true; }
@@ -313,15 +319,31 @@ namespace Sim.View.Views
             if (c is PayPlanShare ps) { vm.Warning = s.Get("rival.cardWarn", "rival", Sim.Core.Town.RivalRules.Holder(sim).Name); vm.GoLabel = s.Get("rival.cardGo", "amount", ctx.Fmt.Coins(Sim.Core.Town.TreasuryRules.WorkCost(sim, ps.WorkId))); }
             if (c is CommissionWorks tw && tw.Tender != 0) { vm.Warning = s.Get("tender.cardWarn"); vm.GoLabel = s.Get("tender.cardGo", "pct", ctx.Fmt.Integer(tw.Tender)); }
             if (c is PaveRoad bp && bp.Tender != 0) { vm.Warning = s.Get("tender.cardWarn"); vm.GoLabel = s.Get("tender.cardGo", "pct", ctx.Fmt.Integer(bp.Tender)); }
+            if (c is CommissionWorks all && all.Borrow == 0 && all.Gift == 0 && all.Tender == 0 && after.State.Treasury.Cash == sim.State.Treasury.Cash && Sim.Core.Town.ElectionRules.GrantFor(sim, Sim.Core.Town.TreasuryRules.WorkCost(sim, all.WorkId)) > 0)
+                vm.GoLabel = s.Get("confirm.CommissionWorks.grantGo"); // the grant pays all of it: never "for 0 coins"
             if (c is FileMotion) vm.Warning = s.Get("rival.motionWarn", "start", ctx.Fmt.Integer(Sim.Core.Town.TownLifeRules.Def(sim).ApprovalStart));
             return vm;
         }
 
-        /// <summary>The regional grant that pays part of a work (spec 041 §3.4): a row at the top of its card, before what the town's own money pays.</summary>
-        private static void GrantRow(ViewContext ctx, ConfirmCardVm vm, Simulation sim, CommissionWorks works)
+        /// <summary>
+        /// The regional grant that pays part of a work (spec 041 §3.4). On a card that reads from the town's cash now down to its cash after, the whole price comes off and the grant comes back
+        /// in, so the rows add up; on the others it stands under the price (US-359: it stood on top with a minus, and the sum came out wrong).
+        /// </summary>
+        private static void GrantRow(ViewContext ctx, ConfirmCardVm vm, Simulation sim, Simulation after, CommissionWorks works)
         {
             long grant = Sim.Core.Town.ElectionRules.GrantFor(sim, Sim.Core.Town.TreasuryRules.WorkCost(sim, works.WorkId));
-            if (grant > 0) vm.Rows.Insert(0, new ConfirmRowVm(ctx.Strings.Get("confirm.CommissionWorks.grant"), "− " + ctx.Fmt.Coins(grant)));
+            if (grant <= 0) return;
+            string label = ctx.Strings.Get("confirm.CommissionWorks.grant"), held = ctx.Fmt.Coins(after.State.Treasury.Cash);
+            long paid = sim.State.Treasury.Cash - after.State.Treasury.Cash;
+            int total = vm.Rows.FindIndex(r => r.Total && r.Value == held);
+            if (total < 0) vm.Rows.Insert(System.Math.Min(1, vm.Rows.Count), new ConfirmRowVm(label, ctx.Fmt.Coins(grant)));
+            else
+            {
+                int net = works.Gift > 0 ? -1 : vm.Rows.FindIndex(r => r.Value == "− " + ctx.Fmt.Coins(paid)); // a card that shows only what the town itself pays: its whole price, then
+                if (net >= 0) vm.Rows[net] = new ConfirmRowVm(vm.Rows[net].Label, "− " + ctx.Fmt.Coins(paid + grant));
+                vm.Rows.Insert(total, new ConfirmRowVm(label, "+ " + ctx.Fmt.Coins(grant)));
+                vm.Subtitle = null; // it says the town pays; without it the grant's row stays in sight with the largest text
+            }
         }
 
         /// <summary>A forward contract (spec 027 §3.7): the crop and quantity, the fixed price beside the expected one, when it is delivered. Nothing is paid now.</summary>

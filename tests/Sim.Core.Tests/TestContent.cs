@@ -42,8 +42,13 @@ namespace Sim.Core.Tests
             return ContentLoader.LoadGame(f => { string j = edit == null ? ReadContent(f) : edit(f, ReadContent(f)); return f == "township.json" && !WithCohort ? NoCohort(j) : j; }, weather ?? Weather());
         }
 
-        /// <summary>True while a test wants the old village at the unlock (set and cleared by the cohort's tests).</summary>
-        public static bool WithCohort;
+        /// <summary>
+        /// True while a test wants the old village at the unlock (set and cleared by the cohort's tests). One for each thread: the balance tests build several towns at once, and with one switch
+        /// for all of them a town could lose its old village to another that had just finished loading (City4bZeroTime, 2026-12-30).
+        /// </summary>
+        public static bool WithCohort { get { return _withCohort; } set { _withCohort = value; } }
+
+        [ThreadStatic] private static bool _withCohort;
 
         internal static string NoCohort(string json) { return json.Replace("\"households\": 30,", "\"households\": 0,"); }
     }

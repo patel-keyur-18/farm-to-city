@@ -191,8 +191,37 @@ namespace Sim.View.Tests
             Command c = loan.Create(Now(sim));
             Assert.That(((CommissionWorks)c).Borrow, Is.EqualTo(cost - 150_000_00), "the grant pays first, the rest is borrowed");
             ConfirmCardVm card = ConfirmCards.For(ctx, vm.Lines.Single(l => l.Action != null && l.Action.Id == "commission").Action.Create(Now(sim)));
-            Assert.That(card.Rows[0].Label, Is.EqualTo("The regional grant pays"));
-            Assert.That(card.Rows[0].Value, Is.EqualTo("− 1,50,000 coins"));
+            Assert.That(card.Rows.Single(r => r.Label == "The regional grant pays").Value, Is.EqualTo("1,50,000 coins"), "under the price it pays part of");
+        }
+
+        // US-359: with a grant, every work's card that reads from the town's cash now to its cash after adds up, whatever the grant pays: some of it or all.
+        [Test]
+        public void GrantCards_AddUp()
+        {
+            int seen = 0, whole = 0;
+            foreach (Simulation town in new[] { Situations.Conducted(), Situations.Traffic(), Situations.Township() })
+                foreach (long grant in new[] { 0L, 50_000_00L, 90_000_000_00L })
+                {
+                    town.State.Township.Politics.GrantLeft = grant;
+                    town.State.Treasury.Ledger.Post(Now(town), town.Period, "test.gift", null, new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.Cash, 90_000_000_00L), new Sim.Core.Finance.Posting(Sim.Core.Finance.Account.StartUpGrant, -90_000_000_00L));
+                    ViewContext ctx = ViewKit2.Context(town);
+                    foreach (TownWorkDef w in town.Config.Game.Treasury.Works)
+                    {
+                        var c = new CommissionWorks(Now(town), w.Id);
+                        Simulation probe = Simulation.FromState(town.Config, town.State.Clone());
+                        if (!probe.Execute(c).Accepted) continue;
+                        ConfirmCardVm card = ConfirmCards.For(ctx, c);
+                        long paid = town.State.Treasury.Cash - probe.State.Treasury.Cash;
+                        Assert.That(card.GoLabel, Does.Not.Contain(" 0 coins"), w.Id);
+                        if (paid == 0 && grant > 0) { whole++; Assert.That(card.GoLabel, Is.EqualTo("Build with the grant"), w.Id); }
+                        if (!card.Rows.Any(r => r.Total) || card.Rows.Last(r => r.Total).Value != ctx.Fmt.Coins(probe.State.Treasury.Cash) || card.Rows[0].Value != ctx.Fmt.Coins(town.State.Treasury.Cash)) continue;
+                        long sum = 0;
+                        foreach (ConfirmRowVm r in card.Rows.Where(r => r.Value.StartsWith("− ") || r.Value.StartsWith("+ "))) sum += (r.Value[0] == '+' ? 1 : -1) * long.Parse(new string(r.Value.Where(char.IsDigit).ToArray()));
+                        Assert.That(sum, Is.EqualTo(probe.State.Treasury.Cash / 100 - town.State.Treasury.Cash / 100).Within(1), w.Id + " with a grant of " + grant / 100 + ": " + string.Join(" · ", card.Rows.Select(r => r.Label + " " + r.Value)));
+                        seen++;
+                    }
+                }
+            Assert.That((seen > 12, whole > 3), Is.EqualTo((true, true)), seen + " cards, " + whole + " paid whole by the grant");
         }
     }
 }

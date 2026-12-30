@@ -24,15 +24,18 @@ namespace Tools.Balancer
         /// <summary>
         /// Writes the playtest town. <c>stage</c> "hamlet" stops at the close after the third household (the Phase 2 town); "village" stops at the close after the Village unlock, so the playtest
         /// reaches the Township and lives in it (US-249, ADR 0169); "town" runs <see cref="TownBot"/> to about day 228, short of the Town (US-332);
-        /// "city" runs <see cref="CityBot"/> to the close after its 2,400th resident, about the largest City, for the phone's frame time and memory (Sprint 54).
+        /// "city" runs <see cref="CityOwnerBot"/>, who owns every kind of City business, to the close after its 2,400th resident, about the largest City, for the phone's frame time and memory (Sprint 54, US-359);
+        /// "citysoon" plays the same founder, who looks after his shops and crews to the end, twice: once to learn the day of its City, then again to the close about two weeks before it (US-359, ADR 0341).
         /// </summary>
         public static int Save(SimConfig config, ulong seed, string path, string commit, string stage = "hamlet")
         {
             int villageEra = EraIndex(config, "village");
+            long soon = stage == "citysoon" ? CityTime(config, seed) - TwoWeeks : 0;
+            if (soon < 0) { Console.Error.WriteLine("The bot never reached its City."); return 1; }
             Simulation sim = Simulation.NewGame(config, new NewGame(seed, Now(), 8 * 3600));
             if (sim.State.Guidance != null) sim.Execute(new SkipFirstSession(sim.State.Clock.SimTime));
-            bool town = stage == "town", city = stage == "city";
-            VillageBot bot = city ? new CityBot() : town ? new TownBot(false) : new VillageBot(false, "HMS");
+            bool town = stage == "town", city = stage == "city" || soon > 0;
+            VillageBot bot = city ? new CityOwnerBot { Way = soon > 0 ? CityWay.None : CityWay.Mill | CityWay.Export | CityWay.It | CityWay.Mall | CityWay.Shares } : town ? new TownBot(false) : new VillageBot(false, "HMS");
             bot.Start(sim);
             int reportsAtThird = -1;
             long end = (city ? 200 : town ? 70 : stage == "village" ? 80 : 40) * sim.Clock.SecondsPerSeason;
@@ -42,7 +45,7 @@ namespace Tools.Balancer
                 bot.Play(sim, t);
                 sim.DrainEvents();
                 // The Town playtest (US-332, ADR 0309): saved about three weeks before the bot's Town (its median is day 245), so the owner plays into it and its first poll.
-                if (reportsAtThird < 0 && (city ? TreasuryRules.IsOpen(sim) && TreasuryRules.Residents(sim) >= 2400 : town ? t >= 224 * 86_400L : stage == "village" ? sim.State.Era.Current >= villageEra : EraRules.Households(sim) >= ThirdHousehold)) reportsAtThird = sim.State.Finance.Reports.Count;
+                if (reportsAtThird < 0 && (soon > 0 ? t >= soon - sim.Clock.SecondsPerSeason : city ? TreasuryRules.IsOpen(sim) && TreasuryRules.Residents(sim) >= 2400 : town ? t >= 224 * 86_400L : stage == "village" ? sim.State.Era.Current >= villageEra : EraRules.Households(sim) >= ThirdHousehold)) reportsAtThird = sim.State.Finance.Reports.Count;
                 if (reportsAtThird >= 0 && sim.State.Finance.Reports.Count > reportsAtThird) break;
             }
             if (reportsAtThird < 0 || sim.State.Finance.Reports.Count <= reportsAtThird) { Console.Error.WriteLine("The bot never reached its " + (city ? "2,400th resident" : town ? "day 224" : stage == "village" ? "Village unlock" : "third household") + " and the close after it."); return 1; }
@@ -60,6 +63,26 @@ namespace Tools.Balancer
             return 0;
         }
 
+        private const long TwoWeeks = 14 * 86_400L;
+
+        /// <summary>When the City bot's town of this seed becomes a City, or -1.</summary>
+        private static long CityTime(SimConfig config, ulong seed)
+        {
+            int cityEra = EraIndex(config, "city");
+            Simulation sim = Simulation.NewGame(config, new NewGame(seed, 0, 8 * 3600));
+            if (sim.State.Guidance != null) sim.Execute(new SkipFirstSession(sim.State.Clock.SimTime));
+            var bot = new CityOwnerBot();
+            bot.Start(sim);
+            for (long t = sim.State.Clock.SimTime + 600; t < 200 * sim.Clock.SecondsPerSeason; t += 3600)
+            {
+                sim.AdvanceTo(t);
+                bot.Play(sim, t);
+                sim.DrainEvents();
+                if (sim.State.Era.Current >= cityEra) return t;
+            }
+            return -1;
+        }
+
         private static int EraIndex(SimConfig config, string id)
         {
             var eras = config.Game.Onboarding.Eras;
@@ -68,6 +91,8 @@ namespace Tools.Balancer
         }
 
         private static long Now() { return DateTimeOffset.UtcNow.ToUnixTimeSeconds(); }
+
+        private static string Is(bool met) { return met ? "done" : "to do"; }
 
         private static string Coins(long money) { return (money / 100).ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("en-IN")); }
 
@@ -94,6 +119,9 @@ namespace Tools.Balancer
             Console.WriteLine("  Fields: " + s.Farm.Crops.Count + " sown (" + string.Join(", ", crops) + "); " + s.Land.Parcels.Count(p => p.Owned) + " parcels owned; " + s.Farm.Trees.Count + " trees.");
             Console.WriteLine("  Cattle: " + (s.Livestock == null ? 0 : s.Livestock.Animals.Count) + " animal(s). Businesses: " + (s.Businesses == null ? 0 : s.Businesses.Businesses.Count) + ". The school: " + (SchoolRules.IsOpen(sim) ? "open" : "not open") + ".");
             Console.WriteLine("  The Village's three: households " + EraRules.Households(sim) + " of " + Town.Households + ", a business's profitable seasons " + EraRules.BusinessSeasons(sim) + " of 2, the school " + (SchoolRules.IsOpen(sim) ? "open" : "not open") + ".");
+            if (CityGateRules.On(sim) && TownGateRules.Met(sim))
+                Console.WriteLine("  The City's four: residents " + TreasuryRules.Residents(sim) + " of " + CityGateRules.Need(sim) + ", college " + Is(CityGateRules.IsMet(sim, CityGateRules.College)) + ", hospital " + Is(CityGateRules.IsMet(sim, CityGateRules.Hospital))
+                    + ", solar park " + Is(CityGateRules.IsMet(sim, CityGateRules.Solar)) + ". Your businesses: " + (s.Businesses == null || s.Businesses.Businesses.Count == 0 ? "none" : string.Join(", ", s.Businesses.Businesses.Select(b => d.Businesses.Types[b.Type].Id))) + ".");
             var milestones = MilestoneRules.State(sim)?.Reached.Select(m => m.Id + "@" + m.Period) ?? Enumerable.Empty<string>();
             if (TownGateRules.On(sim))
                 Console.WriteLine("  The Town's four: residents " + TownGateRules.Residents(sim) + " of 350, jobs held by your people " + TownGateRules.JobsNow(sim) + " of 35, secondary school " + (SecondarySchoolRules.IsOpen(sim) ? "open" : "not open")

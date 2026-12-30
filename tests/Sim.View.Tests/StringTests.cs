@@ -46,6 +46,7 @@ namespace Sim.View.Tests
             Assert.That(t.Get("plain"), Is.EqualTo("Hi"));
             Assert.That(t.Plural("n", 1), Is.EqualTo("1 ready"));
             Assert.That(t.Plural("n", 5), Is.EqualTo("5 ready"));
+            Assert.That(t.Plural("n", 2251), Is.EqualTo("2,251 ready"), "a count has its comma, as every other number");
             Assert.That(t.Plural("n", 0), Is.EqualTo("0 ready"));
 
             t.ThrowOnMissing = false;

@@ -249,10 +249,10 @@ namespace Sim.Core.Finance
             }
         }
 
-        /// <summary>The money of yours a lender takes after your cash: the savings deposit and what you could draw from your businesses (ADR 0331).</summary>
+        /// <summary>The money of yours a lender takes after your cash: the savings deposit, your shares and what you could draw from your businesses (ADR 0331, spec 053 §3.3).</summary>
         public static long Reachable(Simulation sim)
         {
-            long sum = SavingsRules.Balance(sim);
+            long sum = SavingsRules.Balance(sim) + ShareRules.Raisable(sim);
             foreach (Business.Business b in Reached(sim)) sum += Business.BusinessBooks.Drawable(b);
             return sum;
         }

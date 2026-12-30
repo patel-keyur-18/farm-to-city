@@ -51,7 +51,7 @@ The town moves through six eras, and each one changes the player's role, not jus
 
 **Two wallets.** The player's *personal wallet* holds their own farms, businesses and assets. From the Township era there is also a *town treasury*, funded by taxes and spent on public services (ADR 0077). Keeping the two apart teaches the difference between personal and public finance. Using public money to favour your own businesses is possible from the Town, but only narrowly and in the open: a council work that benefits you shows your share of it, the council buys from your businesses only through a disclosed tender at the lowest bid, and it never pays you cash or subsidies; a conflict score can bring a scandal (ADR 0226 §13).
 
-**Town identity.** Once a City, the town may earn one title at the end of each year from what it really did (cloth, farming, learning, a clean river and air, trade), each with a goal (you choose when it reached several), shown under its name with one small bonus that helps with what earned it, and a *Why?* (spec 053). It can change from year to year, so two playthroughs end in different cities. There are no districts (ADR 0341).
+**Town identity.** Once a City, the town may earn one title at the end of each year from what it really did (cloth, farming, learning, a clean river and air, trade), each with a goal (you choose when it reached several), shown first on the Town page with one small bonus that helps with what earned it, and a *Why?* (spec 053). It can change from year to year, so two playthroughs end in different cities. There are no districts (ADR 0341).
 
 **Span of play.** The game runs on real time. One game year is 16 real days, and the Town takes about 9 months of real time (the Township near day 125, the Town near day 260; ADR 0309, 0269). The City is aimed at about day 400 (ADR 0341). Citizens age on a faster life clock (1 life-year per season), so they are born, grow up, work and retire within one playthrough. See ADR 0002.
 
@@ -282,7 +282,7 @@ Every business is a small company with its own books, staff and customers. The p
 **The first businesses (spec 016, ADR 0068).**
 - **Own books.** Each business has its own books: you put cash in as owner's capital and take it out as drawings. Your own wheat or milk goes to it at today's market price. Your net worth shows it at its equity.
 - **The flour mill (Hamlet).** It grinds the area's grain for a fee (your town, the village and the hamlets around, about 375 people besides your town, ADR 0073, 0091) and mills your own wheat into atta and bran.
-- **The bakery and the dairy (Village).** The bakery turns atta into pav and rusk; the dairy turns your milk, and the village's (bought at a little over the co-op's price), into paneer, curd and ghee. The village grocer and tea stall buy from both each morning, and the trader takes what keeps (rusk, paneer, ghee) to town (ADR 0079, 0080).
+- **The bakery and the dairy (Village).** The bakery turns atta into pav and rusk; the dairy turns your milk, and the village's (bought at a little over the co-op's price), into paneer, curd and ghee; it never takes more milk than its worker can handle that day (ADR 0376). The village grocer and tea stall buy from both each morning, and the trader takes what keeps (rusk, paneer, ghee) to town (ADR 0079, 0080).
 - **Placing and staffing.** A business stands on any acre you own, one an acre. It's worked by a hired townsperson, or by you at the cost of your farm hours.
 - **Funding and trouble.** You fund it with your cash and a co-op bank business loan that you guarantee. A short business draws an overdraft. Closing sells everything, and leftover debt becomes your loan.
 - **Later.** Investors and partner citizens come in Phase 3.
@@ -329,7 +329,7 @@ The player's credit score drops, and later loans cost more. This applies to a bu
 
 **Delegation.** The player can hire a manager to run a business, which is the only way to scale beyond a handful of businesses. Each manager has a skill level and a style: cost-cutter, growth-chaser, or quality-first. The player receives seasonal reports and sets targets. In Phase 3 (spec 028, ADR 0157, 0164) a manager works the business himself, so it has no other worker: he is paid about 60% of what a worker of the trade earns plus a tenth of the profit, sets the price, quality and stock in his style, and a managed business earns more than a hired one and less than one you run yourself. **You run at most one business yourself** (spec 030, ADR 0172): your day has room for one; every other needs a hire or a manager. A Businesses button opens a hub with every business's profit this season, cash, stars and today's supply (from you or bought), with *Take out* on each; a business that takes your goods can be set to *Manual*, a daily amount from you for each good, and a hand can be told to grow for the vegetable stall. From the Town, a **general manager** can head two to four businesses that keep their own workers: he buys for all of them together, so what they buy from outside costs less, and is paid a wage and a share of the group's profit (spec 043 §3.6, ADR 0294).
 
-**Exit and valuation.** A business can be sold at a valuation of about 3–6x its annual profit, adjusted for growth and risk. Its value shows on the player's net worth. Successful businesses can open branches or become franchises.
+**Exit and valuation.** A business can be sold at a valuation of about 3–6x its annual profit, adjusted for growth and risk. Net worth counts it at what it holds. For a game year after a sale the player opens no other business of that kind: the buyer asks it, and without it selling and rebuilding beat every other way to play (ADR 0373). Successful businesses can open branches or become franchises.
 
 ## Citizens and workforce
 
@@ -613,7 +613,7 @@ Each lender has a credit limit set by collateral, credit score and recent income
 
 **Personal bankruptcy is foreclosure, not game over.**
 
-- When the notice runs out, what is overdue comes out of the founder's own money first: cash, then the savings deposit, then the cash in their businesses (ADR 0330, 0331).
+- When the notice runs out, what is overdue comes out of the founder's own money first: cash, then the savings deposit, then their shares, then the cash in their businesses (ADR 0330, 0331, 0371).
 - If that isn't enough, the lenders seize the founder's collateral one piece at a time, only until the debt is covered: bought land with what stands on it, businesses, livestock, equipment, and then produce held in the store (ADR 0038).
 - The inherited 6-acre farm and the hut are protected and can never be seized.
 - Remaining debt is written off.

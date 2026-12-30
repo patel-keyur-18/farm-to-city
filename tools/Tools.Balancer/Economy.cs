@@ -34,7 +34,7 @@ namespace Tools.Balancer
         /// <summary>Runs a bot for <paramref name="seasons"/> seasons, calling <paramref name="onHour"/> after each round.</summary>
         public static Run RunBot(SimConfig config, Bot bot, int seasons, ulong seed, Action<Simulation> onHour)
         {
-            Simulation sim = Simulation.NewGame(config, new NewGame(seed, 0, 8 * 3600));
+            Simulation sim = Simulation.NewGame(config, new NewGame(seed + Runs.First, 0, 8 * 3600));
             // Bots play the game after the first session: the truck keeps its hours and orders come (spec 011 §10 G6).
             if (sim.State.Guidance != null) sim.Execute(new SkipFirstSession(sim.State.Clock.SimTime));
             bot.Start(sim);
@@ -57,6 +57,27 @@ namespace Tools.Balancer
                 }
             }
             return run;
+        }
+
+        /// <summary>A new game past its first session with the bot's first moves made, for <see cref="Play"/>.</summary>
+        public static Simulation Begin(SimConfig config, Bot bot, ulong seed)
+        {
+            Simulation sim = Simulation.NewGame(config, new NewGame(seed + Runs.First, 0, 8 * 3600));
+            if (sim.State.Guidance != null) sim.Execute(new SkipFirstSession(sim.State.Clock.SimTime));
+            bot.Start(sim);
+            return sim;
+        }
+
+        /// <summary>The bot's hours from where the town stands up to <paramref name="end"/>, or until <paramref name="done"/>; without the season rows <see cref="RunBot(SimConfig, Bot, int, ulong, Action{Simulation})"/> keeps.</summary>
+        public static void Play(Simulation sim, Bot bot, long end, Action<Simulation> onHour, Func<Simulation, bool> done = null)
+        {
+            for (long t = sim.State.Clock.SimTime / 3600 * 3600 + 3600 + 600; t < end && !(done != null && done(sim)); t += 3600)
+            {
+                sim.AdvanceTo(t);
+                bot.Play(sim, t);
+                onHour?.Invoke(sim);
+                sim.DrainEvents();
+            }
         }
 
         public static int Print(SimConfig config, int years, ulong seed)

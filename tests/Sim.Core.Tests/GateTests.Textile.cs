@@ -16,15 +16,17 @@ namespace Sim.Core.Tests
 
         // The town's events are in, answered as an ordinary player would, in a town whose one business is the mill, so every event of a business lands on it: the hardest case.
         // With them cleared, as the food plant's targets are, it earns more; that figure is printed beside it.
-        [TestCase(0, 100_000, 200_000)]
-        [TestCase(1, 200_000, 400_000)]
-        [TestCase(2, 300_000, 600_000)]
+        // Over 1,000 towns: 98,000, 180,000 and 267,000 a season; the groups of 200 lie from 80,000 to 119,000 for the small mill, and in step for the others (ADR 0374; the owner kept the mill as it is, 2026-12-30).
+        [TestCase(0, 65_000, 145_000)]
+        [TestCase(1, 120_000, 265_000)]
+        [TestCase(2, 175_000, 400_000)]
         public void TextileTargets(int size, long low, long high)
         {
             double calm = TextileProfit(size, Cards.None, out double cost), played = TextileProfit(size, Cards.Answered, out _), left = TextileProfit(size, Cards.Left, out _);
-            Assert.That(played, Is.InRange((double)low, (double)high), "the median season's profit is inside the band");
+            double room = TextileSeeds < 100 ? 1.5 : 1; // a push plays 8 towns and a local run a few: the middle of so few swings more (1,47,843 on seeds 1 to 8)
+            Assert.That(played, Is.InRange(low / room, high * room), "the median season's profit is inside the band");
             Assert.That(left, Is.GreaterThan(0), "every card left unanswered: the head deals with it (spec 050 G7), and it still pays");
-            Assert.That(cost / played, Is.InRange(8.0, 18.0), "payback in seasons, the hardest case");
+            Assert.That(cost / played, Is.InRange(9.0 / room, 24.0 * room), "payback in seasons, the hardest case");
             Assert.That(cost / calm, Is.GreaterThan(4.0), "and never quick, with nothing going wrong");
         }
 

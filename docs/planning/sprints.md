@@ -60,7 +60,7 @@
 | S57 | after S56 | 4B | The IT firm (US-355); the export house (US-356); season contracts (US-168); traffic (US-328, Should). | 20 | — | No |
 | S58 | after S57 | 4B | Shares (US-357, Should); the City's title (US-165, Should); 4B's exploit checks and balance (US-358); the Editor check, the playtest town and the builds (US-359). | 21 | — | Yes: Development, then Release |
 
-The 4-week City playtest (US-360) and the City gate (US-361) run beside Phase 5 with no sprint number (ADR 0341 §13).
+**Phase 4 closes, 4A and 4B, when Sprint 58's pull request #80 is merged (ADR 0377).** The Town and City playtests (US-336, US-360) go on at the owner's pace with no sprint number and hold nothing back.
 
 ## Sprint 0 · 19–25 Oct 2026 · Phase 0
 
@@ -1915,8 +1915,8 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 ## Sprint 57 · Phase 4 · Town & City (4B: the IT firm, the export house, season contracts, traffic)
 
-- **Status:** In progress (started 2026-12-29)
-- **Branch:** `sprint/57-it-firm-contracts-traffic`, on `main` since PR #78 merged (draft PR #79; ADR 0348)
+- **Status:** Done (2026-12-29); PR #79 merged 2026-12-30
+- **Branch:** `sprint/57-it-firm-contracts-traffic`, on `main` since PR #78 merged (PR #79; ADR 0348)
 - **Goal:** The City's last two businesses and its trade with other cities, and roads that show how full it has become.
 - **Points:** 20
 - **Specs:** 051 §3.5 (US-355), 052 (US-356, US-168) and 053 §3.5, §3.6 (US-328), all approved. None to write: Sprint 58's specs are approved too
@@ -1938,4 +1938,32 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 3. US-168: the offer, a city's page and the season report previewed (Preview 89), approved, then the code (ADR 0368)
 - [x] 4. US-328: the road's page and the Traffic layer previewed (Preview 90), approved, then the code (ADR 0369)
 - [x] 5. The independent review and its fixes (ADR 0370); the pull request out of draft
-- [ ] 6. `balance.yml` at 200 seeds read in the background
+- [x] 6. `balance.yml` at 200 seeds (run 52571780800, passed 2026-12-29): the export house 52,505 a season on a first contract and 2,88,733 with full trust; the IT firm 1,15,895 with 8 graduates of 20 and 2,47,895 with 20; the Town on day 254, 1,500 people on day 391; no road jammed at the end in any town, 40 of 200 had a jam at some time; ADR 0016's rule 1.195 of 1.20, as after Sprint 56
+
+## Sprint 58 · Phase 4 · Town & City (4B: shares, the City's title, the exploit checks, the playtest town and the builds)
+
+- **Status:** In progress (started 2026-12-30)
+- **Branch:** `sprint/58-shares-title-checks-builds`, on `main` since PR #79 merged (draft PR #80; ADR 0348)
+- **Goal:** Phase 4B's last two features, every trick of the City checked, and a sound build and town for the owner's playtest.
+- **Points:** 21
+- **Specs:** 053 §3.1 to §3.4 (US-357, US-165), approved 2026-12-29. None to write
+- **Device build:** Yes: Development, then Release (ADR 0353); the rows are in `docs/test-checklists/s58-phase-4b-dev-build.md`
+- **Save schema:** 47 (US-357 and US-165, one fixture)
+- **Milestone and labels:** `Phase 4 · Town & City`; labels by what the pull request holds (CLAUDE.md)
+- **Pictures:** about 101 of Phase 4B's 240 computed MB used (six road shapes added at US-359)
+
+| Story | Title | Feature | Points | Priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| US-357 | Shares | [F18.1](features/F18.1-investments.md) | 5 | Should | Done, approved |
+| US-165 | The City's title | [F18.3](features/F18.3-town-identity-and-districts.md) | 3 | Should | Done, approved |
+| US-358 | 4B's exploit checks and balance | [F20.1](features/F20.1-balancer-and-health-checks.md) | 8 | Must | Done, approved |
+| US-359 | The Editor check, the playtest town and the builds | [F10.5](features/F10.5-city-playtest-and-gate.md) | 5 | Must | Done |
+
+**Order of work**
+
+- [x] 1. US-357: the shares page, a company's page and the buy card previewed (Preview 91), approved, then the code (ADR 0371)
+- [x] 2. US-165: the title's page, its banner and the choice previewed (Preview 92), approved with the goals, then the code (ADR 0372)
+- [x] 3. US-358: the 1,000-seed run split and timed, the City's bots with their mill and mall, the checks and their fixes (ADR 0374)
+- [x] 4. The independent review and its fixes (ADR 0375); the pull request comes out of draft after US-359
+- [x] 5. US-359: every 4B checklist row in the Editor, the towns, the Development build for the phone, then the Release build
+- [ ] 6. The balance run on the sprint's last code read in the background

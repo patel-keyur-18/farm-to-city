@@ -54,6 +54,9 @@ namespace Sim.Core.History
         public AlmanacSpot Spot { get; internal set; }
         public long SpotCitizen { get; internal set; }
 
+        /// <summary>The title the year earned the City (spec 053 §3.4), or empty.</summary>
+        public string Title { get; internal set; } = "";
+
         internal AlmanacEntry Clone() { return (AlmanacEntry)MemberwiseClone(); }
 
         internal void WriteTo(IStateWriter h)
@@ -62,6 +65,7 @@ namespace Sim.Core.History
             h.WriteInt((int)Best); h.WriteString(BestId); h.WriteLong(BestRef); h.WriteLong(BestProfit); h.WriteLong(BestPut);
             h.WriteInt((int)Loss); h.WriteLong(LossAmount); h.WriteString(LossId);
             h.WriteInt((int)Spot); h.WriteLong(SpotCitizen);
+            if (h.Hashing ? Title.Length > 0 : !(h is SaveWriter w && w.Schema < SaveCodec.SharesSchema)) h.WriteString(Title); // schema 47; hashed once a City has one
         }
 
         internal static AlmanacEntry ReadFrom(SaveReader r)
@@ -71,7 +75,7 @@ namespace Sim.Core.History
                 Year = r.ReadLong(), At = r.ReadLong(), Households = r.ReadInt(), People = r.ReadInt(), Village = r.ReadInt(), NetWorth = r.ReadLong(), Before = r.ReadLong(), HadBefore = r.ReadBool(),
                 Best = (AlmanacBest)r.ReadInt(), BestId = r.ReadString(), BestRef = r.ReadLong(), BestProfit = r.ReadLong(), BestPut = r.ReadLong(),
                 Loss = (AlmanacLoss)r.ReadInt(), LossAmount = r.ReadLong(), LossId = r.ReadString(),
-                Spot = (AlmanacSpot)r.ReadInt(), SpotCitizen = r.ReadLong(),
+                Spot = (AlmanacSpot)r.ReadInt(), SpotCitizen = r.ReadLong(), Title = r.Schema >= SaveCodec.SharesSchema ? r.ReadString() : "",
             };
         }
     }

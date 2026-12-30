@@ -1315,7 +1315,151 @@ def trade_salon():
     return facing(o, 0.62)
 
 
+# ---------------------------------------------------------------- the share market's companies (US-357, spec 053 §3.1): enamel signboards
+
+def rounded(w, h, r, cx=0.0, cy=0.0, n=8):
+    pts = []
+    for sx, sy, a0 in ((1, 1, 0.0), (-1, 1, 0.5), (-1, -1, 1.0), (1, -1, 1.5)):
+        pts += [(cx + sx * (w - r) + r * math.cos(math.pi * (a0 + 0.5 * k / n)), cy + sy * (h - r) + r * math.sin(math.pi * (a0 + 0.5 * k / n))) for k in range(n + 1)]
+    return pts
+
+
+def ring_pts(cx, cy, r0, r1, a0, a1, n=20):
+    """A piece of a ring between two angles (in turns)."""
+    out = [(cx + r1 * math.cos(math.tau * (a0 + (a1 - a0) * k / n)), cy + r1 * math.sin(math.tau * (a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
+    return out + [(cx + r0 * math.cos(math.tau * (a1 - (a1 - a0) * k / n)), cy + r0 * math.sin(math.tau * (a1 - (a1 - a0) * k / n))) for k in range(n + 1)]
+
+
+CREAM, YOLK, INK, MADDER = 0xF6EBD0, 0xF2B72A, 0x2C2A33, 0xC8432C
+SIGN = {"salt": 0x1C7D7A, "power": 0x27408F, "foods": 0x4F7F2C, "lorries": 0xA93A24, "cement": 0x77604A, "cement2": 0x3E6470, "computers": 0x6D3F8A, "computers2": 0x2B5F9E}
+
+
+def sign_marks(kind):
+    """(outline, colour, height) for each piece of the relief, in a unit square."""
+    if kind == "salt":      # a bar of soap and its bubbles
+        return [(rounded(0.5, 0.27, 0.14, -0.05, -0.2), CREAM, 0), (rounded(0.33, 0.13, 0.08, -0.05, -0.2), 0xBFE0DA, 1), (circle(0.28, 0.33, 0.2, 40), CREAM, 0), (circle(-0.12, 0.38, 0.12, 32), CREAM, 0), (circle(0.23, 0.38, 0.06, 20), 0xBFE0DA, 1)]
+    if kind == "power":     # a lamp with a bolt in it
+        return [([(-0.09, 0.62), (0.34, 0.62), (0.1, 0.12), (0.38, 0.12), (-0.2, -0.64), (-0.04, -0.08), (-0.34, -0.08)], YOLK, 0)]
+    if kind == "foods":     # a full thali
+        return [(circle(0, 0, 0.6, 72), CREAM, 0), (circle(0, 0, 0.5, 64), 0xD8CBA6, 1), (circle(-0.2, 0.19, 0.17, 36), YOLK, 2), (circle(0.2, 0.19, 0.17, 36), MADDER, 2), (circle(0, -0.19, 0.22, 40), CREAM, 2)]
+    if kind == "lorries":   # a wheel
+        o = [(ring_pts(0, 0, 0.44, 0.62, k / 2, (k + 1) / 2, 36), CREAM, 0) for k in range(2)]
+        for k in range(8):
+            a, c = math.tau * k / 8, 0.05
+            o.append(([(0.16 * math.cos(a) - c * math.sin(a), 0.16 * math.sin(a) + c * math.cos(a)), (0.46 * math.cos(a) - c * math.sin(a), 0.46 * math.sin(a) + c * math.cos(a)), (0.46 * math.cos(a) + c * math.sin(a), 0.46 * math.sin(a) - c * math.cos(a)), (0.16 * math.cos(a) + c * math.sin(a), 0.16 * math.sin(a) - c * math.cos(a))], YOLK, 0))
+        return o + [(circle(0, 0, 0.2, 40), CREAM, 1)]
+    if kind == "cement":    # a stepped foundation
+        o = []
+        for row, n in ((0, 4), (1, 3), (2, 2)):
+            for i in range(n):
+                o.append((rounded(0.14, 0.13, 0.03, (i - (n - 1) / 2) * 0.32, -0.36 + row * 0.31), CREAM if (i + row) % 2 == 0 else 0xE2CFA8, 0))
+        return o
+    if kind == "cement2":   # two pillars and a lintel
+        return [(rounded(0.56, 0.1, 0.03, 0, 0.42), CREAM, 1), (rounded(0.56, 0.1, 0.03, 0, -0.48), CREAM, 1), (rounded(0.12, 0.42, 0.03, -0.32, -0.03), 0xE2CFA8, 0), (rounded(0.12, 0.42, 0.03, 0.32, -0.03), 0xE2CFA8, 0), (rounded(0.12, 0.42, 0.03, 0, -0.03), 0xE2CFA8, 0)]
+    if kind == "computers":  # a screen on its stand
+        return [(rounded(0.6, 0.42, 0.08, 0, 0.12), CREAM, 0), (rounded(0.48, 0.3, 0.04, 0, 0.12), INK, 1), (rounded(0.26, 0.045, 0.02, -0.14, 0.24), YOLK, 2), (rounded(0.18, 0.045, 0.02, -0.22, 0.08), 0x7FD0C0, 2), (rounded(0.09, 0.1, 0.02, 0, -0.38), CREAM, 0), (rounded(0.34, 0.06, 0.03, 0, -0.5), CREAM, 1)]
+    if kind == "computers2":  # an abacus: three rods of beads
+        o = [(rounded(0.62, 0.56, 0.08), CREAM, 0), (rounded(0.5, 0.44, 0.04), 0x24507F, 1)]
+        for row, (y, k) in enumerate(((0.27, 1), (0.0, 3), (-0.27, 2))):
+            o.append((rounded(0.5, 0.02, 0.01, 0, y), CREAM, 2))
+            for i in range(4):
+                x = -0.39 + i * 0.17 if i < k else 0.39 - (3 - i) * 0.17
+                o.append((circle(x, y, 0.085, 24), (YOLK, MADDER, 0x7FD0C0)[row], 3))
+        return o
+    raise KeyError(kind)
+
+
+def company(kind):
+    def build():
+        o = [plate_obj("rim", rounded(1.0, 1.0, 0.3), 0.08, 0.06, -0.05, brass()), plate_obj("face", rounded(0.86, 0.86, 0.22), 0.08, 0.05, 0.0, M("sign_" + kind, SIGN[kind], 0.3, coat=0.7))]
+        for i, (pts, hexv, up) in enumerate(sign_marks(kind)):
+            o.append(plate_obj("mark%d" % i, pts, 0.035, 0.014, 0.16 + 0.06 * up + 0.001 * i, M("sign%x" % hexv, hexv, 0.4, coat=0.5)))
+        return meshed(o)
+    return build
+
+
+def obj_shares():
+    """A share certificate: cream paper with a green line going up, a madder seal, and two gold coins."""
+    o = [plate_obj("sheet", rounded(0.78, 1.0, 0.05), 0.02, 0.012, 0.0, paper("sharePaper")), plate_obj("band", rounded(0.62, 0.08, 0.03, 0, 0.74), 0.012, 0.006, 0.03, M("shareBand", 0x2F6E4A, 0.5))]
+    line = [(-0.56, -0.3), (-0.26, 0.02), (-0.02, -0.16), (0.5, 0.42)]
+    green = M("shareLine", 0x2F8A3C, 0.4, coat=0.4)
+    for i in range(3):
+        (xa, ya), (xb, yb) = line[i], line[i + 1]
+        d = math.hypot(xb - xa, yb - ya)
+        nx, ny = -(yb - ya) / d * 0.055, (xb - xa) / d * 0.055
+        o.append(plate_obj("line%d" % i, [(xa + nx, ya + ny), (xb + nx, yb + ny), (xb - nx, yb - ny), (xa - nx, ya - ny)], 0.02, 0.01, 0.05, green))
+    for i, (x, y) in enumerate(line):
+        o.append(plate_obj("dot%d" % i, circle(x, y, 0.1, 28), 0.024, 0.012, 0.06, green))
+    o += [plate_obj("seal", star_pts(0.24, 0.82, -0.38, -0.7), 0.03, 0.012, 0.05, M("shareSeal", MADDER, 0.45, coat=0.5)),
+          plate_obj("coinA", circle(0.5, -0.7, 0.36, 64), 0.06, 0.03, 0.12, gold()), plate_obj("coinAf", circle(0.5, -0.7, 0.28, 64), 0.062, 0.03, 0.14, gold_field())]
+    return meshed(o)
+
+
+# ---------------------------------------------------------------- the City's title (US-165, spec 053 §3.4): five crests
+
+CREST = {"weavers": 0xA6352C, "farms": 0xB06A1C, "learning": 0x27538F, "green": 0x2E7440, "trade": 0x5C3A80}
+
+
+def shield_pts(k=1.0):
+    top = [(-0.86 * k, 0.9 * k), (-0.42 * k, 0.8 * k), (0.0, 0.98 * k), (0.42 * k, 0.8 * k), (0.86 * k, 0.9 * k)]
+    right = [(0.86 * k * math.cos(a) ** 0.6, (0.05 - 1.08 * math.sin(a)) * k) for a in [math.pi / 2 * i / 16 for i in range(16)]]
+    return top + right + [(0.0, -1.03 * k)] + [(-x, y) for x, y in reversed(right)]
+
+
+def leaf_pts(x, y, length, width, turn, n=14):
+    c, q = math.cos(turn), math.sin(turn)
+    side = [(length * i / n, width * math.sin(math.pi * (i / n) ** 0.85)) for i in range(n + 1)]
+    return [(x + a * c - b * q, y + a * q + b * c) for a, b in side + [(a, -b) for a, b in reversed(side[1:-1])]]
+
+
+def bar(xa, ya, xb, yb, w):
+    d = math.hypot(xb - xa, yb - ya)
+    nx, ny = -(yb - ya) / d * w, (xb - xa) / d * w
+    return [(xa + nx, ya + ny), (xb + nx, yb + ny), (xb - nx, yb - ny), (xa - nx, ya - ny)]
+
+
+def crest_marks(kind):
+    if kind == "weavers":   # a woven square: threads over and under
+        o = [(rounded(0.09, 0.5, 0.03, -0.36 + i * 0.24, 0.06), CREAM, 0) for i in range(4)]
+        for r in range(4):
+            for i in range(4):
+                up = (i + r) % 2 == 0
+                o.append((rounded(0.13, 0.09, 0.03, -0.36 + i * 0.24, 0.42 - r * 0.24), YOLK if up else CREAM, 1 if up else 0))
+        return o
+    if kind == "farms":     # an ear of wheat
+        o = [(bar(0.0, -0.78, 0.0, 0.3, 0.035), CREAM, 0), (leaf_pts(0.0, 0.3, 0.42, 0.1, math.pi / 2), YOLK, 1)]
+        for r in range(4):
+            y = -0.22 + r * 0.17
+            o += [(leaf_pts(0.03, y, 0.4, 0.1, math.pi * 0.3), YOLK, 1), (leaf_pts(-0.03, y, 0.4, 0.1, math.pi * 0.7), YOLK, 1)]
+        return o + [(leaf_pts(0.0, -0.66, 0.5, 0.075, math.pi * 0.16), CREAM, 0), (leaf_pts(0.0, -0.66, 0.5, 0.075, math.pi * 0.84), CREAM, 0)]
+    if kind == "learning":  # an open book
+        page = lambda d: [(d * 0.03, 0.26), (d * 0.3, 0.4), (d * 0.64, 0.32), (d * 0.64, -0.34), (d * 0.3, -0.26), (d * 0.03, -0.42)]
+        o = [([(d * x, y - 0.07) for x, y in ((0.0, 0.28), (0.68, 0.36), (0.68, -0.4), (0.0, -0.46))], YOLK, 0) for d in (1, -1)] + [(page(1), CREAM, 1), (page(-1), CREAM, 1)]
+        for d in (1, -1):
+            o += [(bar(d * 0.16, 0.2 - k * 0.17, d * 0.54, 0.24 - k * 0.17, 0.022), 0x7A6A54, 2) for k in range(3)]
+        return o
+    if kind == "green":     # a young plant
+        return [(bar(0.0, -0.62, 0.0, 0.12, 0.05), CREAM, 0), (leaf_pts(0.0, -0.12, 0.74, 0.22, math.pi * 0.27), 0xBFE08A, 1), (leaf_pts(0.0, -0.12, 0.74, 0.22, math.pi * 0.73), CREAM, 1), (leaf_pts(0.0, 0.1, 0.56, 0.16, math.pi / 2), YOLK, 1)]
+    if kind == "trade":     # a coin between two arrows
+        def arrow(y, d):
+            return [(-d * 0.6, y + 0.055), (d * 0.24, y + 0.055), (d * 0.24, y + 0.17), (d * 0.62, y), (d * 0.24, y - 0.17), (d * 0.24, y - 0.055), (-d * 0.6, y - 0.055)]
+        return [(arrow(0.5, 1), CREAM, 0), (arrow(-0.42, -1), CREAM, 0), (circle(0, 0.04, 0.27, 48), YOLK, 1), (circle(0, 0.04, 0.19, 40), 0xD9962A, 2)]
+    raise KeyError(kind)
+
+
+def crest(kind):
+    def build():
+        o = [plate_obj("rim", shield_pts(1.08), 0.08, 0.05, -0.05, brass()), plate_obj("face", shield_pts(0.9), 0.08, 0.04, 0.0, M("crest_" + kind, CREST[kind], 0.3, coat=0.7))]
+        for i, (pts, hexv, up) in enumerate(crest_marks(kind)):
+            o.append(plate_obj("mark%d" % i, pts, 0.03, 0.012, 0.15 + 0.05 * up + 0.001 * i, M("crest%x" % hexv, hexv, 0.4, coat=0.5)))
+        return meshed(o)
+    return build
+
+
 ICONS = {
+    "icon_title_weavers": crest("weavers"), "icon_title_farms": crest("farms"), "icon_title_learning": crest("learning"), "icon_title_green": crest("green"), "icon_title_trade": crest("trade"),
+    "icon_shares": obj_shares, "icon_company_salt": company("salt"), "icon_company_power": company("power"), "icon_company_foods": company("foods"), "icon_company_lorries": company("lorries"),
+    "icon_company_cement": company("cement"), "icon_company_cement2": company("cement2"), "icon_company_computers": company("computers"), "icon_company_computers2": company("computers2"),
     "icon_trade_supermarket": trade_supermarket, "icon_trade_food_court": trade_food_court, "icon_trade_clothes": trade_clothes, "icon_trade_phones": trade_phones,
     "icon_trade_household": trade_household, "icon_trade_shoes": trade_shoes, "icon_trade_toys": trade_toys, "icon_trade_salon": trade_salon,
     # goods (33)
@@ -1346,7 +1490,7 @@ ICONS = {
     "icon_shield": medallion("shield"), "icon_close": medallion("close"), "icon_overlays": medallion("overlays"),
 }
 SIZE = {"icon_business": 224}   # 78 icons within 6.8 MB: 77 at 256 and this one at 224 (spec 033 §3.4, US-285 gap 5, A)
-NO_OVAL = ("icon_weather_", "icon_star_", "icon_happiness", "icon_health", "icon_population", "icon_shield", "icon_close", "icon_overlays")
+NO_OVAL = ("icon_weather_", "icon_star_", "icon_happiness", "icon_health", "icon_population", "icon_shield", "icon_close", "icon_overlays", "icon_company_", "icon_title_")
 # What is its own light renders with the Standard view transform: AgX pales a bright orange to peach (as the fire, real_effects.py).
 OWN_LIGHT = ("icon_weather_sun", "icon_weather_heatwave", "icon_weather_cloudy", "icon_weather_storm", "icon_flame")
 GLOWS = {"icon_weather_sun": (0xF7B52A, 0.9), "icon_weather_heatwave": (0xF06A1E, 0.9), "icon_weather_cloudy": (0xF7B52A, 0.5),

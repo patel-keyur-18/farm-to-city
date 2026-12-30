@@ -67,7 +67,7 @@ namespace Sim.View.Tests
         {
             Assert.That(Skin().MemoryBytes(), Is.LessThanOrEqualTo(5_000_000), "the frames");
             long icons = MarkArtTests.Rows().Where(r => r.Key.StartsWith("icon_")).Sum(r => (long)r.Value.W * r.Value.H * 4 / 3);
-            Assert.That(icons, Is.LessThanOrEqualTo(8_400_000), "the icons"); // 0.7 MB for the mall's 8 trades (US-354), 0.2 MB for cotton and cottonseed (US-352, US-353, spec 050's picture list), 0.4 MB for the 4 packed goods icons US-162 adds (chips, cornflakes, fruit pulp, packed milk)
+            Assert.That(icons, Is.LessThanOrEqualTo(9_640_000), "the icons"); // 0.44 MB for the City titles' 5 crests (US-165), 0.8 MB for the share market and its companies' 8 signs (US-357), 0.7 MB for the mall's 8 trades (US-354), 0.2 MB for cotton and cottonseed (US-352, US-353, spec 050's picture list), 0.4 MB for the 4 packed goods icons US-162 adds (chips, cornflakes, fruit pulp, packed milk)
         }
 
         private static readonly Regex ColourLiteral = new Regex(@"Painter\.Hex\(|new Color\(|new Color32\(|\bColor\.(white|black|clear|red|green|blue|yellow|grey|gray|cyan|magenta)\b");

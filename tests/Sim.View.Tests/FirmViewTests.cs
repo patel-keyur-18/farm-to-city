@@ -71,7 +71,7 @@ namespace Sim.View.Tests
             Business b = sim.State.Businesses.Businesses.Last();
             (string Label, string Value) line = FirmSheets.CardLine(ctx, ConstructionRules.Quote(sim, "family_house", BuildProject.Yours, 1)).Value;
             Assert.That(line.Label, Is.EqualTo("Your firm"));
-            Assert.That(line.Value, Does.StartWith("builds this · 800 coins a mason-day"));
+            Assert.That(line.Value, Does.StartWith("builds this · 800 a mason-day"));
             b.Firm.PoolLeft = 12;
             Assert.That(FirmSheets.CardLine(ctx, ConstructionRules.Quote(sim, "family_house", BuildProject.Yours, 1)).Value.Value, Is.EqualTo("12 of 20 mason-days left: masons build it"));
             Assert.That(FirmSheets.CardLine(ctx, ConstructionRules.Quote(sim, "family_house", BuildProject.Town, 1)), Is.Null, "the council's works never show it");

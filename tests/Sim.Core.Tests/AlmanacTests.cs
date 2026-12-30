@@ -107,6 +107,16 @@ namespace Sim.Core.Tests
             else Assert.That(withBusiness.Best, Is.EqualTo(AlmanacBest.Crop), "a business that earned less than its capital's half loses to the crop");
         }
 
+        // The labour you hire joins the year as money spent, not as money earned.
+        [Test]
+        public void HiredLabourIsSpent()
+        {
+            Simulation sim = Start();
+            sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "test", new Posting(Account.HiredLabour, 900 * Coin), new Posting(Account.Cash, -900 * Coin));
+            sim.AdvanceTo((sim.Period + 1) * sim.Clock.SecondsPerSeason + 60);
+            Assert.That(A(sim).YearLabour, Is.EqualTo(900 * Coin));
+        }
+
         // AC-8: the costliest loss is the biggest of a closed list of one-off losses; ordinary costs never count; none when none.
         [Test]
         public void Costliest_Loss()

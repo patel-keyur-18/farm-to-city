@@ -58,7 +58,7 @@ namespace Sim.View.Views
             var milk = new LineVm(s.Get("shed.milkToday"), st.LastMilkMl > 0
                 ? s.Get(dairy == null ? "shed.milkTodayValue" : "shed.milkTodayValueDairy", "milk", ctx.Fmt.Litres(st.LastMilkMl), "amount", ctx.Fmt.Coins(st.LastMilkAmount))
                 : s.Get("dairy.nothingYet"), st.LastMilkMl > 0 ? "milkToday" : null, 0);
-            if (dairy != null) milk.Note = s.Get("shed.toYourDairy", "milk", ctx.Fmt.Litres(dairy.OwnPerDay)); // spec 016 §3.9b
+            if (dairy != null) milk.Note = s.Get("shed.toYourDairy", "milk", ctx.Fmt.Litres(Sim.Core.Business.BusinessRules.MilkADay(ctx.Sim, dairy))); // spec 016 §3.9b
             vm.Lines.Add(milk);
             LineVm round = MilkRoundRow(ctx, defs);
             if (round != null) vm.Lines.Add(round);

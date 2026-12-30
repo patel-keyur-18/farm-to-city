@@ -124,6 +124,25 @@ namespace Sim.View.Tests
             Assert.That(sim.State.Chronicle.Entries.Count(e => e.Kind == ChronicleKind.FirstBigBuilding), Is.EqualTo(1));
         }
 
+        // The button, the card's rows and what is left add up to the coin at any prices and with odd hundredths in your cash (US-359: 22,32,739 on the button, 22,32,740 on the card).
+        [Test]
+        public void Card_AddsUpToTheCoin()
+        {
+            foreach (string index in new[] { "2.4808218", "1.0371", "3.465122" })
+            {
+                Simulation sim = Town(out int tile, HouseLayout.Flats, HouseLayout.Flats);
+                typeof(Sim.Core.Market.MarketState).GetProperty("PriceIndex").GetSetMethod(true).Invoke(sim.State.Market, new object[] { Fixed.Parse(index) });
+                Situations.SetCash(sim, 5_64_55_343_37L);
+                LineVm offer = U.Acre(sim, tile).Lines[0];
+                ConfirmCardVm card = ConfirmCards.For(ViewKit2.Context(sim), offer.Action.Create(ViewKit2.Context(sim).Now));
+                long Whole(string text) { return long.Parse(new string(text.Where(char.IsDigit).ToArray())); }
+                long spent = card.Rows.Where(r => r.Value.StartsWith("− ")).Sum(r => Whole(r.Value));
+                Assert.That(spent, Is.EqualTo(Whole(offer.Action.Detail)), index + ": the rows and the button");
+                Assert.That(Whole(card.Rows[0].Value) - spent, Is.EqualTo(Whole(card.Rows.Last().Value)), index + ": what is left");
+                Assert.That(card.GoLabel, Does.Contain(offer.Action.Detail), index);
+            }
+        }
+
         // Preview 76, 6: the new flats' rents, each with its floor's reason.
         [Test]
         public void EveryFloorSaysWhy()

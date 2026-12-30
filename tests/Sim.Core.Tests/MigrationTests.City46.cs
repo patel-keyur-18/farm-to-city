@@ -13,34 +13,8 @@ namespace Sim.Core.Tests
 {
     public partial class MigrationTests
     {
-        /// <summary>Written while schema 46 was current: a City with an IT firm, four graduates at its desks, six people from other cities and five desks on projects, a textile mill, and an export house with a contract for its cloth.</summary>
+        /// <summary>Written while schema 46 was current, and never again: a City with an IT firm, four graduates at its desks, six people from other cities and five desks on projects, a textile mill, and an export house with a contract for its cloth.</summary>
         private static string City46Fixture { get { return Path.Combine(Dir, "schema46-city.ftc"); } }
-
-        private static void WriteCity46()
-        {
-            Simulation sim = ItKit.City(0);
-            MillKit.Open(sim);
-            ExportKit.Open(sim);
-            ItKit.Graduate(sim, 4); // after the builds: a graduate waits for no firm
-            Business.Business b = ItKit.Open(sim);
-            Assert.That(sim.Execute(new SetDesks(Uses.T(sim), b.Id, 5)).Reason, Is.EqualTo(RejectReason.None));
-            ItKit.Close(sim);
-            ExportKit.Sign(sim, "cloth", 4_000);
-            ExportRules.State(sim).SetTrust("sagarbandar", 6);
-            ExportRules.State(sim).Records.Add(new TradeRecord { Good = "cloth", Period = sim.Period - 1, Amount = 4_000, Delivered = 3_000, Price = Fixed.FromInt(75), Elsewhere = Fixed.FromInt(84), Cost = 9_000 * Finance.Money.Coin, TrustBefore = 11, TrustAfter = 6 });
-            ExportRules.State(sim).Offers.Add(new TradeOffer { Good = "chips", Amount = 500_000, Prices = Enumerable.Repeat(Fixed.FromInt(75), 4).ToArray() });
-            ExportRules.State(sim).Owed = 1_000 * Finance.Money.Coin;
-            RoadWayState lane = RoadWayRules.Of(sim, 1), farm = RoadWayRules.Of(sim, 2);
-            RoadWayRules.SetPaved(sim, 1, false);
-            RoadWayRules.SetPaved(sim, 2, false);
-            lane.Avenue = true;
-            lane.HauledLast = 64_000_000;
-            farm.Traffic = TrafficRules.Busy;
-            sim.State.Treasury.Ledger.Post(Uses.T(sim), sim.Period, "test", "test", new Finance.Posting(Finance.Account.Cash, 500_000 * Finance.Money.Coin), new Finance.Posting(Finance.Account.GiftsFromFounder, -500_000 * Finance.Money.Coin));
-            Assert.That(sim.Execute(new WidenRoad(Uses.T(sim), 2, false)).Reason, Is.EqualTo(RejectReason.None));
-            sim.AdvanceTo(Uses.T(sim) + 38 * 3600);
-            File.WriteAllBytes(City46Fixture, SaveCodec.Write(sim.State.Clone(), sim.Config, Wall0, maxLogEntries: 0));
-        }
 
         // Spec 051 AC-11: the firm, its desks and its season load as they were, and go on.
         [Test]

@@ -105,7 +105,7 @@ namespace Sim.View.Views
             switch (q.FirmWhy)
             {
                 case FirmWhy.Takes:
-                    return (label, s.Get("firm.cardTakes", "rate", ctx.Fmt.Coins(q.MasonDays == 0 ? 0 : q.MasonPay / q.MasonDays), "left", ctx.Fmt.Integer(q.FirmLeft - q.MasonDays)));
+                    return (label, s.Get("firm.cardTakes", "rate", ctx.Fmt.Integer(q.MasonDays == 0 ? 0 : q.MasonPay / q.MasonDays / Sim.Core.Finance.Money.Coin), "left", ctx.Fmt.Integer(q.FirmLeft - q.MasonDays)));
                 case FirmWhy.Short:
                     return (label, s.Get("firm.cardShort", "left", ctx.Fmt.Integer(q.FirmLeft), "need", ctx.Fmt.Integer(q.MasonDays)));
                 case FirmWhy.NoForeman:

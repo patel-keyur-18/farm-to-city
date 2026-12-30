@@ -1,0 +1,16 @@
+{
+  "start": 100,
+  "fee": 0.005,
+  "limit": 500000,
+  "steps": [10000, 50000, 100000],
+  "history": 16,
+  "trouble": { "chance": 0.01, "halves": 0.5, "fails": 0.5, "recovers": 0.9, "pays": 0.1 },
+  "companies": [
+    { "id": "salt", "names": ["salt"], "risk": "safe", "growth": 0.007, "dividend": 0.015, "most": 0.05, "year": [98000, 109000, 120000], "news": [], "canFail": false },
+    { "id": "power", "names": ["power"], "risk": "safe", "growth": 0.007, "dividend": 0.015, "most": 0.05, "year": [98000, 109000, 120000], "news": [{ "event": "heatwave", "change": 0.02 }], "canFail": false },
+    { "id": "foods", "names": ["foods"], "risk": "middle", "growth": 0.016, "dividend": 0.010, "most": 0.10, "year": [89000, 110000, 134000], "news": [{ "event": "drought", "change": -0.08 }], "canFail": false },
+    { "id": "lorries", "names": ["lorries"], "risk": "middle", "growth": 0.029, "dividend": 0.010, "most": 0.10, "year": [89000, 110000, 134000], "news": [{ "event": "flood", "change": -0.08 }, { "event": "recession", "change": -0.06 }], "canFail": false },
+    { "id": "cement", "names": ["cement", "cement2"], "risk": "risky", "growth": 0.052, "dividend": 0, "most": 0.18, "year": [73000, 111000, 162000], "news": [{ "event": "recession", "change": -0.15 }], "canFail": true },
+    { "id": "computers", "names": ["computers", "computers2"], "risk": "risky", "growth": 0.043, "dividend": 0, "most": 0.18, "year": [73000, 111000, 162000], "news": [{ "event": "recession", "change": -0.10 }], "canFail": true }
+  ]
+}

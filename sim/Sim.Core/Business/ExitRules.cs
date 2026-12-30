@@ -173,6 +173,21 @@ namespace Sim.Core.Business
             return total;
         }
 
+        // ---- after a sale (ADR 0373) ----
+
+        /// <summary>
+        /// The seconds until you may open a business of this kind again: a year after you last sold one, by a listing, a rush or an offer taken. The buyer asks it of you, so that you don't win its customers
+        /// back; without it, selling and building the same again beat keeping any business. 0 when you may. A sale cancelled and a business closed down start no wait.
+        /// </summary>
+        public static long WaitLeft(Simulation sim, string typeId)
+        {
+            long at = State(sim)?.SoldAt(typeId) ?? -1;
+            return at < 0 || Defs(sim) == null ? 0 : System.Math.Max(0, at + Wait(sim) - sim.State.Clock.SimTime);
+        }
+
+        /// <summary>The whole wait, in seconds.</summary>
+        public static long Wait(Simulation sim) { return Defs(sim).WaitSeasons * sim.Clock.SecondsPerSeason; }
+
         // ---- branches ----
 
         /// <summary>The first business of a kind you still have (the one its branches are of), or null.</summary>

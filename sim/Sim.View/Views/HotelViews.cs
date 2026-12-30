@@ -251,12 +251,14 @@ namespace Sim.View.Views
             Fixed stars = b?.Stars ?? StartStars(sim);
             int rooms = (int)t.Crew.Sizes[size].Capacity;
             Fixed nightsEach = Fixed.FromRatio(d.NightsPerRoom, sim.Clock.DaysPerSeason);
-            return WhyView.Words(ctx, "why.hotel.title." + row, value, "why.hotel." + row,
+            WhyVm vm = WhyView.Words(ctx, "why.hotel.title." + row, value, "why.hotel." + row,
                 "night", Int(ctx, d.TravellersPerNight), "span", Int(ctx, sim.Config.Game.Population.RealDaysPerGameDay.RoundToLong()), "usual", Int(ctx, TravellerRules.Usual(sim)),
                 "rooms", Int(ctx, rooms), "open", Int(ctx, (Fixed.FromInt(rooms) * nightsEach).RoundToLong()), "full", InHundred(ctx, HotelRules.OccupancyAt(sim, d, d.Usual, Fixed.FromInt(3))),
                 "now", InHundred(ctx, HotelRules.OccupancyAt(sim, d, b == null ? d.Usual : HotelRules.Preset(b), stars)), "dear", InHundred(ctx, HotelRules.OccupancyAt(sim, d, d.Rates.Count - 1, Fixed.FromInt(3))),
                 "crowd", CrowdNote(ctx), "cheapStars", ShopWords.StarStep(ctx, d.RateStars[0]), "dearStars", ShopWords.StarStep(ctx, d.RateStars[d.RateStars.Count - 1]),
                 "worn", InHundred(ctx, RoadWayRules.ConditionDef(sim, RoadCondition.Worn).Bus), "holed", InHundred(ctx, RoadWayRules.ConditionDef(sim, RoadCondition.Potholed).Bus));
+            if (row == Nights && TitleRules.Held(sim) is TitleDef named && named.Guests > Fixed.Zero) vm.Rows.Add(new WhyRowVm(TitleSheet.HeldName(ctx), "+" + ctx.Fmt.Percent(named.Guests))); // spec 053 §3.4
+            return vm;
         }
     }
 }

@@ -40,6 +40,20 @@ namespace Sim.Core.Tests
             Assert.That(kinds, Is.EquivalentTo(new[] { "flour_mill", "bakery", "dairy", "sweet_shop" }));
         }
 
+        // ADR 0376: a dairy's milk a day counts the night shift's eight hours too.
+        [Test]
+        public void Dairy_NightMilk()
+        {
+            Simulation sim = InvoiceTests.Township();
+            Business.Business b = InvoiceTests.Found(sim, "dairy");
+            Grid(sim);
+            b.OwnPerDay = 9_000_000;
+            b.ShortDays = 0b10101;
+            long day = BusinessRules.MilkADay(sim, b);
+            Ok(sim, new SetNightShift(sim.State.Clock.SimTime, b.Id, true));
+            Assert.That(BusinessRules.MilkADay(sim, b) - day, Is.EqualTo(BusinessRules.Capacity(sim, b, NightRules.Of(sim, b)) * 8));
+        }
+
         // AC-19: offered after the day shift fell behind on 3 of the last 8 days; needs the grid and a day worker; a second worker at the role's wage plus a quarter.
         [Test]
         public void Rules()

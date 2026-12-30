@@ -139,6 +139,7 @@ namespace Sim.View.Views
             WhyVm vm = New(ctx, "why.life.pull.title", Num(ctx, pull));
             Row(vm, ctx, "why.life.pull.approval", Num(ctx, st.Approval));
             Row(vm, ctx, "why.life.pull.mean", Num(ctx, TownLifeRules.Mean(st)));
+            if (TitleRules.Held(sim) is TitleDef named && named.Pull > Fixed.Zero) vm.Rows.Add(new WhyRowVm(TitleSheet.HeldName(ctx), "+" + ctx.Fmt.Percent(named.Pull))); // spec 053 §3.4
             Row(vm, ctx, "why.life.pull.wait", ctx.Strings.Get("why.life.hours", "n", ctx.Fmt.Integer(GrowthLine.HoursBetween(sim)), "base", ctx.Fmt.Integer(GrowthLine.HoursBetween(sim, withPull: false))));
             Row(vm, ctx, "why.life.pull.grants", ctx.Fmt.Decimal1((TownLifeRules.GrantFactor(sim) - Fixed.One) * Fixed.FromInt(100)) + "%");
             Text(vm, ctx, "why.life.pull.text");

@@ -69,6 +69,7 @@ Everything is Fixed-point (ADR 0018). Money is in 1/100 coin, indexed by the pri
 | Valuation | `value = max(book, multiple × profit)`, profit the last 4 closed seasons (annualised when fewer; **with no season closed there is no profit to count, so it is worth its book only: a buyer pays for proven earnings, never for a plan, ADR 0164**), book the business's own equity. Multiple: base 4.5, **+1 growth** if the last 2 seasons' profit is 10% or more above the 2 before (**−1** if 10% or more below), **−1 risk** if any of the last 4 seasons lost money or the business is under 4 seasons old, **+1** if it has a manager and 4 profitable seasons; clamped to 3 to 6. A sale never ends in a paper loss. A plain breakdown under a ? |
 | Selling (built, ADR 0158) | The price is the worth on the day at the buyer's share. You list it; a buyer (a townsperson with working capital, a rival or a regional buyer, seeded) completes in 3 to 6 real days at 90 to 105% of the value, never under book. **Rushed:** 1 day at 85% of the value, never under book. You can cancel any time before completion. The business runs until the day it closes. |
 | What goes | The business, its building, equipment, stock and receivables go to the buyer, who moves it off your acre; the acre is cleared and yours again (a pitch is freed). Its worker and manager are released (severance as for workers). Outside shares are settled from the proceeds first (§3.4). |
+| After a sale (ADR 0373) | For one game year (16 real days) you open no other business of that kind, by a listing, a rush or an offer taken: the buyer asks it. Branches you have go on, no new one opens. A cancelled listing and a closing ask nothing. Said on the page, on the card and on the offer before you sell, and wherever that kind could be started |
 | Gain | The gain over what it held is business income in the season of the sale, taxed at the business tax with the season's profit, at the sale (ADR 0109, 0158). A sold or closed business drops its insurance policy and the cards aimed at it end quietly. |
 | Branches (built, ADR 0158) | A second (and third) business of the same kind on another acre or pitch is a branch of the first (no separate command), at most 2 branches a kind, paid like the first (building, equipment, cash). Its own books, its own manager, its own valuation; the first business's research and plan carry over as a default. No franchises. |
 
@@ -166,7 +167,7 @@ A **place** is one employer: all your farm hands together, or one business. The 
 | managers | `styles[]` | | §3.2 | | price, quality, stock days (no hire rule: he works the business himself, ADR 0164) |
 | managers | `missDay[5]` | Fixed | 0.20 to 0.02 | 0–1 | |
 | exit | `baseMultiple`, `growth`, `risk`, `managerBonus`, `minMultiple`, `maxMultiple` | Fixed | 4.5, 1, 1, 1, 3, 6 | | |
-| exit | `saleDays`, `rushDiscount`, `buyerRange`, `maxBranches` | | 3–6, 0.15, 0.90–1.05, 2 | | |
+| exit | `saleDays`, `rushDiscount`, `buyerRange`, `maxBranches`, `waitSeasons` | | 3–6, 0.15, 0.90–1.05, 2, 4 (ADR 0373) | | |
 | exit | `investorShares`, `maxOutside`, `buyBackSeasons`, `investorValueMin` | | 10–30%, 0.40, 4, 50,000 | | |
 | exit | `partnerStake`, `partnerProfit`, `buyOutRange`, `buyOutHours`, `buyOutBigHours` | | 0.20, 0.20, 0.90–1.10, 24, 48 | | |
 | business kinds | `tuition`, `restaurant`, `grocery` | | §3.5, 3.7, 3.10 | | building, equipment, wage, hours, rent, demand, fee |
@@ -287,6 +288,7 @@ Tests are named for the story that builds them; the sprint's tests file under `t
 | AC-29 | The sheets and cards respond to scripted touch in the Editor; the render budget stays within 10% | the stories' Editor tours and render statistics |
 | AC-30 | A town that answers nothing still works; no zero-time loop over the new commands | `GrowthTests.LeftAlone`, `GateTests.Growth` |
 | AC-31 | Exploit bots find no money loop: terms and factoring, sell-and-buy-back, investor dilution, all four benefits stacked, khata with the worst payers, marketing spirals, night shifts without demand | `GateTests.InvoiceLoops`, `GateTests.SellBuyBack`, `GateTests.InvestorDilution`, `GateTests.StackBenefits`, `GateTests.KhataWorst`, `GateTests.MarketingSpiral`, `GateTests.NightNoDemand`; Phase 3 as a whole (US-248, gap 13): `GateTests.TownshipZeroTime`, `GateTests.FoundAndSell`, `GateTests.LandlordCap`, `GateTests.LateInvoices`, `GateTests.TownshipHealth` |
+| AC-32 | For a game year after a sale, by a listing, a rush or an offer taken, no other business of that kind opens (`SoldRecently`), branches too; a cancelled listing and a closing ask nothing; it saves and loads (ADR 0373) | `ExitTests.AYearAfterASale`, `ClosingAsksNothing`, `TheWaitIsTheKinds`, `InvestorTests.BuyOut_IsASale`, `ExitViewTests.ASaleSaysWhatItAsks`, `WhileYouWait`, `TheReceiptSaysWhen`; no loop: `CityWaysTests.ResellingPaysNoBetterThanKeeping` |
 
 ## 9. Balancing hooks
 

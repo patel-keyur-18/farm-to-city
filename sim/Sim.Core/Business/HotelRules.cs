@@ -35,7 +35,7 @@ namespace Sim.Core.Business
             if (usual <= 0) return Fixed.Zero;
             Fixed share = d.Occupancy + d.RateShift[preset] + d.StarShift * (stars - Fixed.FromInt(3));
             share = Clamp(share, Fixed.One);
-            return Clamp(share * Fixed.FromRatio(TravellerRules.PerGameDay(sim), usual), d.FullOccupancy);
+            return Clamp(TitleRules.Guests(sim, share * Fixed.FromRatio(TravellerRules.PerGameDay(sim), usual)), d.FullOccupancy); // a Green City's hotel has a few more (spec 053 §3.4)
         }
 
         public static Fixed Occupancy(Simulation sim, Business b) { return OccupancyAt(sim, Def(sim, b), Preset(b), b.Stars); }

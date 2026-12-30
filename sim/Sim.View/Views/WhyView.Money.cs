@@ -84,6 +84,8 @@ namespace Sim.View.Views
             WhyVm vm = New(ctx, "why.traderPrice.title", Price(ctx, MarketRules.Floor(sim, g)), "good", ctx.Strings.Get(sim.Config.Game.Market.Goods[g].NameKey));
             Regional(ctx, vm, g);
             Row(vm, ctx, "why.price.transport", "−" + Price(ctx, MarketRules.TransportCost(sim, g)));
+            Fixed title = MarketRules.Floor(sim, g) - (MarketRules.RegionalPrice(sim, g) - MarketRules.TransportCost(sim, g));
+            if (title > Fixed.Zero) vm.Rows.Add(new WhyRowVm(TitleSheet.HeldName(ctx), "+" + Price(ctx, title))); // spec 053 §3.4: a City of Farms
             RoadNote(ctx, vm); // spec 023 §3.3: every trader price names the road
             vm.Footnote = ctx.Strings.Get("why.traderPrice.lesson");
             return vm;
@@ -177,20 +179,31 @@ namespace Sim.View.Views
         {
             NetWorthSnapshot n = Reporting.NetWorth(ctx.Sim);
             WhyVm vm = New(ctx, "why.netWorth.title", Money(ctx, n.Total));
-            Row(vm, ctx, "why.netWorth.cash", Money(ctx, n.Cash));
-            if (n.Prepaid != 0) Row(vm, ctx, "why.netWorth.prepaid", Money(ctx, n.Prepaid));
-            if (n.OwedByBuyers != 0) Row(vm, ctx, "why.netWorth.owed", Money(ctx, n.OwedByBuyers));
-            Row(vm, ctx, "why.netWorth.land", Money(ctx, n.LandAtMarket));
-            Row(vm, ctx, "why.netWorth.buildings", Money(ctx, n.BuildingsAtBook));
-            if (n.TreesAtBook != 0) Row(vm, ctx, "why.netWorth.trees", Money(ctx, n.TreesAtBook));
-            if (n.LivestockAtBook != 0) Row(vm, ctx, "why.netWorth.livestock", Money(ctx, n.LivestockAtBook));
-            if (n.Businesses != 0) Row(vm, ctx, "why.netWorth.businesses", Money(ctx, n.Businesses));
-            Row(vm, ctx, "why.netWorth.goods", Money(ctx, n.StoredGoods));
-            if (n.LoanPrincipal + n.InterestPayable != 0) Row(vm, ctx, "why.netWorth.loans", "−" + Money(ctx, n.LoanPrincipal + n.InterestPayable));
-            if (n.TaxOwed != 0) Row(vm, ctx, "why.netWorth.taxOwed", "−" + Money(ctx, n.TaxOwed));
+            NetWorthRows(vm, ctx, n);
             Row(vm, ctx, "why.netWorth.book", Money(ctx, n.BookEquity));
             vm.Footnote = ctx.Strings.Get("why.netWorth.lesson");
             return vm;
+        }
+
+        /// <summary>All of a net worth, a row for each part there is: they add up to its total (now, and as a season's report has it).</summary>
+        private static void NetWorthRows(WhyVm vm, ViewContext ctx, NetWorthSnapshot n)
+        {
+            Row(vm, ctx, "why.netWorth.cash", Money(ctx, n.Cash));
+            void Part(string key, long amount) { if (amount != 0) Row(vm, ctx, key, Money(ctx, amount)); }
+            Part("why.netWorth.deposit", n.Deposit);
+            Part("why.netWorth.shares", n.Shares);
+            Part("why.netWorth.townBonds", n.TownBonds);
+            Part("why.netWorth.prepaid", n.Prepaid);
+            Part("why.netWorth.owed", n.OwedByBuyers);
+            Row(vm, ctx, "why.netWorth.land", Money(ctx, n.LandAtMarket));
+            Row(vm, ctx, "why.netWorth.buildings", Money(ctx, n.BuildingsAtBook));
+            Part("why.netWorth.trees", n.TreesAtBook);
+            Part("why.netWorth.livestock", n.LivestockAtBook);
+            Part("stmt.bs.equipment", n.EquipmentAtBook);
+            Part("why.netWorth.businesses", n.Businesses);
+            Row(vm, ctx, "why.netWorth.goods", Money(ctx, n.StoredGoods));
+            if (n.LoanPrincipal + n.InterestPayable != 0) Row(vm, ctx, "why.netWorth.loans", "−" + Money(ctx, n.LoanPrincipal + n.InterestPayable));
+            if (n.TaxOwed != 0) Row(vm, ctx, "why.netWorth.taxOwed", "−" + Money(ctx, n.TaxOwed));
         }
 
         /// <summary>What a lender will lend (spec 005 §3.6). id = the lender's index.</summary>
@@ -305,17 +318,7 @@ namespace Sim.View.Views
             {
                 NetWorthSnapshot n = r.NetWorth;
                 vm.Value = Money(ctx, n.Total);
-                Row(vm, ctx, "why.netWorth.cash", Money(ctx, n.Cash));
-                if (n.Prepaid != 0) Row(vm, ctx, "why.netWorth.prepaid", Money(ctx, n.Prepaid));
-                Row(vm, ctx, "why.netWorth.land", Money(ctx, n.LandAtMarket));
-                Row(vm, ctx, "why.netWorth.buildings", Money(ctx, n.BuildingsAtBook));
-                if (n.TreesAtBook != 0) Row(vm, ctx, "why.netWorth.trees", Money(ctx, n.TreesAtBook));
-            if (n.LivestockAtBook != 0) Row(vm, ctx, "why.netWorth.livestock", Money(ctx, n.LivestockAtBook));
-                Row(vm, ctx, "why.netWorth.goods", Money(ctx, n.StoredGoods));
-                if (n.LoanPrincipal + n.InterestPayable != 0) Row(vm, ctx, "why.netWorth.loans", "−" + Money(ctx, n.LoanPrincipal + n.InterestPayable));
-                if (n.TaxOwed != 0) Row(vm, ctx, "why.netWorth.taxOwed", "−" + Money(ctx, n.TaxOwed));
-                if (n.Deposit != 0) Row(vm, ctx, "why.netWorth.deposit", Money(ctx, n.Deposit));
-                if (n.TownBonds != 0) Row(vm, ctx, "why.netWorth.townBonds", Money(ctx, n.TownBonds));
+                NetWorthRows(vm, ctx, n);
                 BiggestChange(vm, ctx, r, "worth");
                 vm.Footnote = ctx.Strings.Get("why.netWorth.lesson");
                 return vm;

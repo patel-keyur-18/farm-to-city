@@ -186,6 +186,7 @@ namespace Game.Presentation.Ui
                 case "banana": case "papaya": case "guava": case "mango": case "apple": return SpriteBank.Tree(icon, TreeStage.Mature);
                 default:
                     if (icon.StartsWith("good_", StringComparison.Ordinal)) return IconBank.Good(icon.Substring(5)); // the good itself, where the same name is a crop's field
+                    if (icon == "shares" || icon.StartsWith("company_", StringComparison.Ordinal) || icon.StartsWith("title_", StringComparison.Ordinal)) return IconBank.Good(icon); // the share market (spec 053)
                     if (icon.StartsWith("weather_", StringComparison.Ordinal)) return IconBank.Weather(icon.Substring(8));
                     if (icon.StartsWith("utility_", StringComparison.Ordinal)) return SpriteBank.Rendered("village_" + icon.Substring(8) + "_e"); // the utilities (spec 025 §3.1)
                     if (icon.StartsWith("village_", StringComparison.Ordinal)) return SpriteBank.Rendered(icon); // a public building at its size (spec 047 §3.5)
@@ -312,6 +313,7 @@ namespace Game.Presentation.Ui
                 var r = new VisualElement { pickingMode = PickingMode.Ignore };
                 r.style.flexDirection = FlexDirection.Row;
                 r.style.justifyContent = Justify.SpaceBetween;
+                r.style.flexShrink = 0; // two lines keep their height: the card scrolls instead of squeezing them
                 r.style.paddingTop = tight ? 1 : 8; r.style.paddingBottom = tight ? 1 : 8;
                 r.style.borderBottomWidth = 2; r.style.borderBottomColor = UiKit.CreamDark;
                 if (row.Total) { r.style.backgroundColor = UiKit.CreamDark; UiKit.Radius(r, 14); UiKit.Padding(r, 8, 14); r.style.marginTop = 8; r.style.borderBottomWidth = 0; }
@@ -796,7 +798,9 @@ namespace Game.Presentation.Ui
         /// </summary>
         private static void Share(Label label, Label value)
         {
-            bool longValue = value.text.Length > 28 && value.text.Length > label.text.Length;
+            // The two together fit one line at any text size: a value of its own width can measure a hair short and drop its last word onto the row below.
+            bool fits = label.text.Length + value.text.Length <= 56;
+            bool longValue = !fits && value.text.Length > 28 && value.text.Length > label.text.Length;
             label.style.whiteSpace = WhiteSpace.Normal;
             label.style.flexShrink = longValue && label.text.Length <= 28 ? 0 : 1;
             value.style.whiteSpace = longValue ? WhiteSpace.Normal : WhiteSpace.NoWrap;
@@ -865,7 +869,7 @@ namespace Game.Presentation.Ui
                 Label name = UiKit.Text(f.Label, 28, warn || good ? ink : UiKit.Detail, UiKit.Body);
                 name.style.whiteSpace = WhiteSpace.Normal;
                 words.Add(name);
-                Label value = UiKit.Heading1(f.Value, 50, ink);
+                Label value = UiKit.Heading1(f.Value, f.Value.Length > 11 ? 42 : 50, ink); // ten crore and more: 32,46,90,665 fits at 125% text too
                 value.style.marginTop = value.style.marginBottom = -12; // Baloo's own line is tall: the tile stays low
                 words.Add(value);
                 tile.Add(words);
@@ -1743,7 +1747,7 @@ namespace Game.Presentation.Ui
                     UiKit.Border(count, 3, UiKit.White);
                     b.Add(count);
                 }
-                if (!a.Enabled) UiKit.Locked(b, title, detail, icon); // grey and faded, but its reason readable (spec 033 §3.7, gap 2)
+                if (!a.Enabled || a.LooksLocked) UiKit.Locked(b, title, detail, icon); // grey and faded, but its reason readable (spec 033 §3.7, gap 2)
                 row.Add(b);
             }
             return row;

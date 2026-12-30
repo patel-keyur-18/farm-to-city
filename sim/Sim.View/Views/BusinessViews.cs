@@ -127,6 +127,7 @@ namespace Sim.View.Views
                 var a = new ActionVm("start:" + t.Id, s.Get(BusinessWords.Key(ctx, "businesses.start", t), "name", BusinessWords.InSentence(ctx, t)),
                     s.Get(BusinessWords.Key(ctx, "businesses.startDetail", t), "cost", ctx.Fmt.Coins(BusinessRules.Cost(sim, t, t.IsShop ? 0 : -1))), ActionKind.Open, open, open ? null : locked, null,
                     new SheetRequest("BusinessResearch", i)) { Icon = t.Id };
+                if (open && ExitSheet.Again(ctx, t) is string again) a = new ActionVm(a.Id, a.Label, again, ActionKind.Open, true, null, null, a.Opens) { Icon = t.Id, LooksLocked = true }; // its page still opens and says why
                 buttons.Add(a);
             }
             // Three to a row: six in one row left each a letter wide (Sprint 16, the shops).
@@ -151,7 +152,10 @@ namespace Sim.View.Views
     /// <summary>Market research (spec 016 §3.3 step 2): what the area brings, what the next village charges, prices today, a wage; nothing paid.</summary>
     public static class BusinessResearchSheet
     {
-        public static SheetVm Build(ViewContext ctx, int type)
+        /// <summary>The kind's market page; with a line on top and its plans waiting for a year after you sold one (ADR 0373).</summary>
+        public static SheetVm Build(ViewContext ctx, int type) { return ExitSheet.Waiting(ctx, Market(ctx, type), BusinessRules.Defs(ctx.Sim).Types[type]); }
+
+        private static SheetVm Market(ViewContext ctx, int type)
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
@@ -290,8 +294,10 @@ namespace Sim.View.Views
                 { Note = t.IsClinic ? s.Get("privateClinic.planNote", "n", ctx.Fmt.Integer(p.OwnGrams), "fee", ctx.Fmt.Coins(PrivateClinicRules.Fee(sim, t.Clinic, t.Clinic.Usual))) : t.IsHotel ? HotelSheets.PlanNote(ctx, t, p) : null });
             if (t.IsClinic && PrivateClinicSheets.WithHospital(ctx, t.Clinic, t.Clinic.Usual, sim.Config.Game.Shops.StartStars, type) is LineVm hospital) vm.Lines.Add(hospital); // spec 049 §3.3
             if (t.IsDairyFarm) DairyFarmSheets.AddPlanLines(ctx, vm, p, id);
-            if (!t.IsKiln && !t.IsTuition && !t.IsFirm && !t.Headless && !t.IsDairyFarm && !t.IsClinic && !t.IsHotel) vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.wheat", t), "kg", t.TakesMilk ? ctx.Fmt.Litres(BusinessRules.DefaultOwnPerDay(sim, t)) : ctx.Fmt.Kg(t.OwnPerDay)),
-                "−" + ctx.Fmt.Coins(p.Wheat), "planWheat", id));
+            bool beyond = t.TakesMilk && !t.IsShop && BusinessRules.DefaultOwnPerDay(sim, t) > BusinessRules.UsualDay(t); // a large town's shops buy more than one worker can make (ADR 0376)
+            if (!t.IsKiln && !t.IsTuition && !t.IsFirm && !t.Headless && !t.IsDairyFarm && !t.IsClinic && !t.IsHotel) vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.wheat", t), "kg", t.TakesMilk ? ctx.Fmt.Litres(beyond ? BusinessRules.UsualDay(t) : BusinessRules.DefaultOwnPerDay(sim, t)) : ctx.Fmt.Kg(t.OwnPerDay)),
+                "−" + ctx.Fmt.Coins(p.Wheat), "planWheat", id)
+                { Note = beyond ? s.Get(self ? "plan.milkAllYou" : "plan.milkAll", "role", s.Get("business.role." + t.Worker)) : null });
             if (!t.IsFirm && !t.IsHardware && !t.IsDairyFarm && !t.IsClinic && (!t.IsShop || p.Power > 0)) vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.power", t)), "−" + ctx.Fmt.Coins(p.Power), "planPower", id));
             if (p.Light > 0) vm.Lines.Add(new LineVm(s.Get("plan.light"), "−" + ctx.Fmt.Coins(p.Light), "planLight", id)); // spec 049 §3.10
             if (!t.IsShop || p.Repairs > 0) vm.Lines.Add(new LineVm(s.Get("plan.repairs"), "−" + ctx.Fmt.Coins(p.Repairs), "planRepairs", id)); // a handcart needs none
@@ -777,6 +783,9 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             long id = b.Id;
+            // A dairy in a large town: its mix asks for more than its worker has time for (ADR 0376). A recipe earlier in the list is made first.
+            long[] makes = t.TakesMilk && Milk(sim, b) > BusinessRules.DayWork(sim, b) ? BusinessRules.MakesADay(sim, b) : null;
+            int first = -1;
             foreach (int p in t.Products)
             {
                 List<long> presets = MixPresets(sim, t, p, b.TileId);
@@ -787,26 +796,44 @@ namespace Sim.View.Views
                 if (t.TakesMilk && b.Mix[p] > 0) value = s.Get("business.mixMilk", "kg", value, "milk", ctx.Fmt.Litres(BusinessRules.MilkFor(t, Only(b.Mix, p))));
                 var line = new LineVm(s.Get("business.mixDay", "good", s.Get(sim.Config.Game.Market.Goods[p].NameKey)), value, "recipeMix", BusinessWords.GoodId(id, p))
                     { Icon = good };
+                if (makes != null && makes[p] < b.Mix[p])
+                    line.Note = (makes[p] > 0 ? s.Get(b.Worker == WorkerKind.Founder ? "business.mixTimeYou" : "business.mixTime", "role", s.Get("business.role." + t.Worker), "kg", ctx.Fmt.Kg(makes[p]))
+                        : s.Get(b.Worker == WorkerKind.Founder ? "business.mixNoTimeYou" : "business.mixNoTime", "role", s.Get("business.role." + t.Worker)))
+                        + (first < 0 ? "" : " " + s.Get("business.mixFirst", "good", s.Get(sim.Config.Game.Market.Goods[first].NameKey)));
+                if (first < 0 && b.Mix[p] > 0) first = p;
                 line.Action = ActionVm.Checked(ctx, "mix:" + good, s.Get("business.change"), ctx.Fmt.Kg(next), ActionKind.Secondary, at => new SetMix(at, id, good, next));
                 vm.Lines.Add(line);
             }
         }
 
+        /// <summary>The milk a dairy could have a day: what it is set to take, with neighbours' or only your herd's.</summary>
+        private static long Milk(Simulation sim, Business b)
+        {
+            long herd = 0;
+            foreach (long ml in BusinessRules.HerdMilk(sim)) herd += ml;
+            return b.BuyFromMarket ? b.OwnPerDay : System.Math.Min(b.OwnPerDay, herd);
+        }
+
+        /// <summary>The longest hours Settings offers.</summary>
+        internal static int LongestDay() { int most = 0; foreach (int[] h in HourPresets) most = System.Math.Max(most, h[1] - h[0]); return most; }
+
         /// <summary>The dairy's milk a day (§3.9b): what the mix needs, half, a quarter; your milk first, then neighbours' if allowed.</summary>
         internal static void AddMilkADay(ViewContext ctx, SheetVm vm, Business b, BusinessTypeDef t)
         {
             var s = ctx.Strings;
-            long id = b.Id, need = BusinessRules.MilkFor(t, b.Mix);
+            long id = b.Id, need = BusinessRules.MilkFor(t, b.Mix), work = BusinessRules.DayWork(ctx.Sim, b), takes = BusinessRules.MilkADay(ctx.Sim, b);
+            // What each choice would take: two that come to the same (a full day's work) are one choice.
             var presets = new List<long>();
-            foreach (long v in new[] { need, need / 2, need / 4 }) if (v > 0 && !presets.Contains(v)) presets.Add(v);
+            foreach (long v in new[] { need, need / 2, need / 4 }) if (v > 0 && !presets.Exists(x => System.Math.Min(x, work) == System.Math.Min(v, work))) presets.Add(v);
             if (presets.Count == 0) presets.Add(0);
-            int at0 = presets.IndexOf(b.OwnPerDay);
+            int at0 = presets.FindIndex(x => System.Math.Min(x, work) == takes);
             long next = presets[(at0 + 1) % presets.Count];
             Fixed fee = b.Fee;
             bool market = b.BuyFromMarket;
             int open = b.OpenHour, close = b.CloseHour;
-            var line = new LineVm(s.Get("business.milkADay"), ctx.Fmt.Litres(b.OwnPerDay), "dairyMilkADay", id) { Icon = "milk" };
-            line.Action = ActionVm.Checked(ctx, "milkADay", s.Get("business.change"), ctx.Fmt.Litres(next), ActionKind.Secondary,
+            var line = new LineVm(s.Get("business.milkADay"), ctx.Fmt.Litres(takes), "dairyMilkADay", id) { Icon = "milk" };
+            if (b.OwnPerDay > work) line.Note = s.Get(b.Worker == WorkerKind.Founder ? "business.milkAllYou" : "business.milkAll", "role", s.Get("business.role." + t.Worker), "need", ctx.Fmt.Litres(need));
+            line.Action = ActionVm.Checked(ctx, "milkADay", s.Get("business.change"), ctx.Fmt.Litres(System.Math.Min(next, work)), ActionKind.Secondary,
                 at => new SetBusiness(at, id, open, close, fee, next, market));
             vm.Lines.Add(line);
         }

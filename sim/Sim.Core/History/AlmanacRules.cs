@@ -35,6 +35,7 @@ namespace Sim.Core.History
                 case CitizenLiterate x:
                     if (x.How == LiterateHow.School && a.Reader == 0) a.Reader = x.CitizenId; // the first child of the year
                     break;
+                case TitleGiven x: if (a.Entries.Count > 0) a.Entries[a.Entries.Count - 1].Title = x.Title; break; // the year that earned it was written just before, or at the close before you chose
                 case FireRepaired x: Loss(a, AlmanacLoss.FireRepair, x.Cost, ""); break;
                 case ParcelSeized x: Loss(a, AlmanacLoss.Seized, x.QuickSaleValue, x.ParcelId); break;
                 case AnimalSeized x: Loss(a, AlmanacLoss.Seized, x.Amount, ""); break;
@@ -92,7 +93,7 @@ namespace Sim.Core.History
                     if ((uint)crops[i].OutputGood < (uint)goods.Count && goods[crops[i].OutputGood].Id == s.Good) { a.CropIncome[i] += s.Amount; break; }
             if (x.Report != null)
                 foreach (KeyValuePair<Account, long> kv in x.Report.ByAccount)
-                    if (kv.Key == Account.HiredLabour) a.YearLabour += kv.Value; // an expense: positive on the books
+                    if (kv.Key == Account.HiredLabour) a.YearLabour -= kv.Value; // an expense: a report has it below 0
             if (sim.State.Businesses != null)
                 foreach (Business.Business b in sim.State.Businesses.Businesses)
                 {

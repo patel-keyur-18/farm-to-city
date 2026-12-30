@@ -175,7 +175,7 @@ namespace Sim.View.Views
             if (any)
             {
                 long used = d.OwnTotal + d.BoughtTotal;
-                vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plant.used", t), "cap", ctx.Fmt.Kg(CrewRules.SizeOf(sim, b).Capacity)), ctx.Fmt.Kg(used), Why, id + Used) { Icon = One(t) ? sim.Config.Game.Market.Goods[m.Lines[0].Inputs[0]].Id : "sack", Note = s.Get(BusinessWords.Key(ctx, "plant.usedValue", t), "own", ctx.Fmt.Kg(d.OwnTotal), "bought", ctx.Fmt.Kg(d.BoughtTotal)) });
+                vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plant.used", t), "cap", ctx.Fmt.Kg(System.Math.Max(used, PlantRules.HourCapacity(sim, b) * PlantRules.Hours(t)))), ctx.Fmt.Kg(used), Why, id + Used) { Icon = One(t) ? sim.Config.Game.Market.Goods[m.Lines[0].Inputs[0]].Id : "sack", Note = s.Get(BusinessWords.Key(ctx, "plant.usedValue", t), "own", ctx.Fmt.Kg(d.OwnTotal), "bought", ctx.Fmt.Kg(d.BoughtTotal)) });
                 var made = new List<string>();
                 for (int i = 0; i < m.Lines.Count; i++) if (d.Made[i] > 0) made.Add(sim.Config.Game.Market.Goods[m.Lines[i].Output].Id == "packed_milk" ? ctx.Fmt.Litres(d.Made[i]) + " " + s.Get(sim.Config.Game.Market.Goods[m.Lines[i].Output].NameKey).ToLowerInvariant() : ctx.Fmt.Kg(d.Made[i]) + " " + s.Get(sim.Config.Game.Market.Goods[m.Lines[i].Output].NameKey).ToLowerInvariant());
                 if (One(t)) { made.Clear(); made.Add(s.Get("textile.metres", "m", ctx.Fmt.Integer(d.Made[0]))); made.Add(s.Get("textile.seed", "kg", ctx.Fmt.Kg(PlantRules.Makes(sim, m.Lines[0].ByYield, m.Lines[0].By, used)))); }
@@ -372,6 +372,7 @@ namespace Sim.View.Views
                 case Sold:
                     vm = New(ctx, "why.plant.sold.title", d == null ? "" : ctx.Fmt.Coins(d.Sales));
                     Text(vm, ctx, K("why.plant.sold.text"), "share", ctx.Fmt.Percent(m.WholesaleShare));
+                    if (One(t) && Sim.Core.Town.TitleRules.Held(sim) is TitleDef named && named.ClothPrice > Fixed.Zero) vm.Rows.Add(new WhyRowVm(TitleSheet.HeldName(ctx), TitleSheet.Now(ctx, named))); // spec 053 §3.4
                     return vm;
                 case Margin:
                     vm = New(ctx, "why.plant.margin.title", d == null ? "" : ctx.Fmt.Coins(d.Sales - d.Grain - d.Power));

@@ -45,7 +45,7 @@ namespace Tools.Balancer
                 if (f == "market.json") j = j.Replace("\"inflationMinPerYear\": 0.02, \"inflationMaxPerYear\": 0.06", "\"inflationMinPerYear\": 0, \"inflationMaxPerYear\": 0");
                 return j;
             });
-            Simulation sim = Simulation.NewGame(config, new NewGame(seed, 1_800_000_000, 0));
+            Simulation sim = Simulation.NewGame(config, new NewGame(seed + Runs.First, 1_800_000_000, 0));
             long day = 86_400;
             sim.AdvanceTo(sim.Clock.SecondsPerSeason + 6 * 3600); // Summer, 6:00
             long t = sim.State.Clock.SimTime;

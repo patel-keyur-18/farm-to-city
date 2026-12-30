@@ -39,6 +39,9 @@ namespace Sim.Core.Business
             return n;
         }
 
+        /// <summary>The night's hours (20:00 to 04:00: 8).</summary>
+        public static int Hours(Simulation sim) { BenefitsDef d = Defs(sim); return 24 - d.NightStart + d.NightEnd; }
+
         public static bool Offered(Simulation sim, Business b) { return ShortCount(sim, b) >= Defs(sim).NightNeedDays; }
 
         /// <summary>At the end of the day shift: did the plan go unmet (a recipe's mix not made, the mill's own wheat not ground)? Kept for the last days.</summary>

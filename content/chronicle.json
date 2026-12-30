@@ -45,6 +45,7 @@
     { "id": "city", "icon": "place_council_hall" },
     { "id": "familyGraduate", "icon": "village_college" },
     { "id": "firstContract", "icon": "scroll" },
-    { "id": "fullTrust", "icon": "star" }
+    { "id": "fullTrust", "icon": "star" },
+    { "id": "cityTitle", "icon": "place_council_hall" }
   ]
 }

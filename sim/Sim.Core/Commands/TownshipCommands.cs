@@ -204,4 +204,18 @@ namespace Sim.Core.Commands
             return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
         }
     }
+
+    /// <summary>Chooses the City's title when Winter's close found several goals reached (US-165, spec 053 §3.4).</summary>
+    public sealed class ChooseTitle : TimedCommand
+    {
+        public string Title { get; }
+
+        public ChooseTitle(long at, string title) : base(at) { Title = title; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = TitleRules.Choose(sim, Title);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
 }

@@ -1,7 +1,10 @@
 # The balance set at full seed counts, about 5 hours (ADR 0307, ADR 0333). Runs once a week on main. Not part of the
 # pull request checks: when a branch changes a rule or a number in content/, start it by hand on that branch:
 #   gh workflow run balance.yml --ref <branch> -f seeds=200
-# It also runs on a pull request that changes this file, to prove the change works.
+# Over 1,000 towns: five batches, each of the next 200 seeds and each passing by itself (US-358, ADR 0374).
+# Only ADR 0016's rule is about all the towns together, so its job always plays five times the seeds at once (1,000; about 25 minutes):
+#   gh workflow run balance.yml --ref <branch> -f seeds=200 -f batches=5
+# It also runs on a pull request that changes this file, on 8 seeds, to prove the change works; a newer push replaces an older one's run.
 name: Balance
 
 on:
@@ -12,6 +15,11 @@ on:
       seeds:
         description: Seeds for tests that read FTC_SEEDS
         default: '200'
+      batches:
+        description: Batches of that many seeds, one after another (1 to 5)
+        type: choice
+        options: ['1', '2', '3', '4', '5']
+        default: '1'
       seasons:
         description: Seasons for the archetype run (empty = 32, 48 = year 12)
         default: ''
@@ -21,15 +29,20 @@ on:
   pull_request:
     paths: ['.github/workflows/balance.yml']
 
+concurrency:
+  group: balance-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   balance:
-    name: balance (${{ matrix.part }})
+    name: balance (${{ matrix.run.part }}, batch ${{ matrix.batch }})
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(inputs.filter && '[{"part":"filtered","filter":""}]' || '[{"part":"archetypes","filter":"Name=Archetypes_WithinTwentyPercent"},{"part":"services","filter":"Name=Services&TestCategory=Balance"},{"part":"gates","filter":"FullyQualifiedName~Sim.Core.Tests.GateTests&Name!=Services&TestCategory=Balance"},{"part":"others","filter":"TestCategory=Balance&FullyQualifiedName!~Sim.Core.Tests.GateTests&Name!=Archetypes_WithinTwentyPercent"}]') }}
+        batch: ${{ fromJSON(inputs.batches == '5' && '[0,1,2,3,4]' || inputs.batches == '4' && '[0,1,2,3]' || inputs.batches == '3' && '[0,1,2]' || inputs.batches == '2' && '[0,1]' || '[0]') }}
+        run: ${{ fromJSON(inputs.filter && '[{"part":"filtered","filter":""}]' || '[{"part":"archetypes","filter":"Name=Archetypes_WithinTwentyPercent"},{"part":"services","filter":"Name=Services&TestCategory=Balance"},{"part":"gates","filter":"FullyQualifiedName~Sim.Core.Tests.GateTests&Name!=Services&TestCategory=Balance"},{"part":"others","filter":"TestCategory=Balance&FullyQualifiedName!~Sim.Core.Tests.GateTests&Name!=Archetypes_WithinTwentyPercent"}]') }}
     steps:
       - uses: actions/checkout@v7
 
@@ -42,10 +55,17 @@ jobs:
 
       - name: Run
         env:
-          SEEDS: ${{ inputs.seeds || '200' }}
+          SEEDS: ${{ inputs.seeds || (github.event_name == 'pull_request' && '8' || '200') }}
           SEASONS: ${{ inputs.seasons }}
-          FILTER: ${{ inputs.filter || matrix.filter }}
+          BATCH: ${{ matrix.batch }}
+          PART: ${{ matrix.run.part }}
+          FILTER: ${{ inputs.filter || matrix.run.filter }}
         run: |
           export FTC_SEEDS="$SEEDS"
+          export FTC_FIRST=$((SEEDS * BATCH))
+          if [ "$PART" = archetypes ]; then
+            if [ "$BATCH" != 0 ]; then echo "All the seeds are played by batch 0."; exit 0; fi
+            export FTC_SEEDS=$((SEEDS * 5)) # the rule is about 1,000 towns, whatever the batches
+          fi
           if [ -n "$SEASONS" ]; then export FTC_SEASONS="$SEASONS"; fi
           dotnet test tests/Sim.Core.Tests --configuration Release --no-build --filter "$FILTER" --logger "console;verbosity=detailed"

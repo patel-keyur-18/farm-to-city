@@ -23,6 +23,6 @@
 
 ## Measured
 
-- The City bot answers a busy road by its page's first step (pave, repair, avenue). On 4 seeds, run to day 600 with about 2,470 people: no road jammed in any season, 2 or 3 avenues a town. With its busy roads left as dirt, 2 of the same 4 towns had a jam for 8 seasons. The check is in `CityGateTests.CityGrowth`; 200 seeds at the sprint's end.
+- The City bot answers a busy road by its page's first step (pave, repair, avenue). On 4 seeds, run to day 600 with about 2,470 people: no road jammed in any season, 2 or 3 avenues a town. With its busy roads left as dirt, 2 of the same 4 towns had a jam for 8 seasons. The check is in `CityGateTests.CityGrowth`. On 200 seeds: no road jammed at the end in any town, 40 towns with a jam at some time, 2.6 avenues a town.
 - Pictures: 11 new (avenue tiles, worn and potholed, three crossings), about 11 computed MB; **Phase 4B has used about 91 of its 240 MB**.
 - Rendering: 1,495 draw calls with the whole town in view; no reading grew over 10%.

@@ -59,6 +59,8 @@ namespace Game.Presentation.Art
             if (goodId == "pitch") return SpriteBank.Rendered("pitch_empty_1") ?? Basket;
             if (goodId.StartsWith("newcomer_", System.StringComparison.Ordinal)) return SpriteBank.Rendered(goodId + "_cart_s") ?? Basket; // a newcomer's cart (spec 017 §3.7)
             if (goodId.StartsWith("trade_", System.StringComparison.Ordinal)) return SpriteBank.Rendered("icon_" + goodId) ?? Basket; // the mall's trades (US-354)
+            if (goodId == "shares" || goodId.StartsWith("company_", System.StringComparison.Ordinal)) return SpriteBank.Rendered("icon_" + goodId) ?? Coin; // the share market and its companies' signs (spec 053 §3.1)
+            if (goodId.StartsWith("title_", System.StringComparison.Ordinal)) return SpriteBank.Rendered("icon_" + goodId) ?? Basket; // a City title's crest (spec 053 §3.4)
             if (goodId == "star") return Star(2) ?? Basket; // a shop's stars (spec 017 §3.5)
             if (goodId == "field") return SpriteBank.SoilTile;
             if (goodId.StartsWith("village_", System.StringComparison.Ordinal)) return SpriteBank.Rendered(goodId) ?? Basket; // a station's picture (spec 043 §3.1)

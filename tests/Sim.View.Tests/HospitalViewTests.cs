@@ -75,7 +75,7 @@ namespace Sim.View.Tests
             ClinicRules.State(sim).Doctor = DoctorStatus.InPost;
             ClinicRules.State(sim).SickAvoidedThis = 7;
             SheetVm vm = Page(sim);
-            Assert.That(Row(vm, "Your people").Value, Does.EndWith(", all of them"));
+            Assert.That(Row(vm, "The town's people").Value, Does.EndWith(", all of them"));
             Assert.That(Row(vm, "Room for").Value, Is.EqualTo("2,100: hospital 1,700, clinics 400"));
             Assert.That((Row(vm, "Sick days").Value, Row(vm, "Recovery after a good season").Value, Row(vm, "Sick days avoided").Value), Is.EqualTo(("65% fewer", "75% faster", "7")));
             Assert.That(vm.Lines.Any(l => l.Label == "Condition"), Is.False, "its repair clock starts within the hour");

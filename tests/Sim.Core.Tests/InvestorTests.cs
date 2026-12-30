@@ -250,6 +250,16 @@ namespace Sim.Core.Tests
 
         // Spec 028 §3.4: at most one buy-out offer a business each 2 seasons; an offer not answered lapses to no.
         [Test]
+        public void BuyOut_IsASale()
+        {
+            Business.Business b = Profitable(out Simulation sim);
+            DealOffer o = OfferOf(sim, b, DealKind.BuyOut);
+            string kind = BusinessRules.TypeOf(sim, b).Id;
+            Ok(sim, new AcceptBuyOut(sim.State.Clock.SimTime, o.Id));
+            Assert.That(ExitRules.WaitLeft(sim, kind), Is.EqualTo(ExitRules.Wait(sim)), "ADR 0373: an offer taken asks the same year of you");
+        }
+
+        [Test]
         public void BuyOut_Gap_And_Lapse()
         {
             Business.Business b = Profitable(out Simulation sim);

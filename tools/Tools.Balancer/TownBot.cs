@@ -93,7 +93,7 @@ namespace Tools.Balancer
             for (int road = 0; road < 6; road++) if (Ok(sim, new PaveRoad(t, road, false, 0, 85))) Tendered++;
         }
 
-        private static Business Standing(Simulation sim, string id)
+        protected static Business Standing(Simulation sim, string id)
         {
             return sim.State.Businesses?.Businesses.Find(b => b.Status != BusinessStatus.Closed && BusinessRules.TypeOf(sim, b).Id == id);
         }
@@ -105,7 +105,7 @@ namespace Tools.Balancer
                 if (Standing(sim, id) == null && Open(sim, t, BusinessRules.Defs(sim).Types.First(x => x.Id == id))) return;
         }
 
-        private bool Open(Simulation sim, long t, BusinessTypeDef type)
+        protected bool Open(Simulation sim, long t, BusinessTypeDef type)
         {
             if (type.IsShop && ShopRules.FreePitch(sim) >= 0)
             {
@@ -131,7 +131,7 @@ namespace Tools.Balancer
         }
 
         /// <summary>A crew: its foreman or head miller hired, its wages left in as an owner would, and enlarged once it has run a season.</summary>
-        private void Run(Simulation sim, long t, Business b)
+        protected void Run(Simulation sim, long t, Business b)
         {
             Hire(sim, t, b);
             BusinessTypeDef type = BusinessRules.TypeOf(sim, b);

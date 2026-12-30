@@ -98,7 +98,7 @@ namespace Sim.View.Views
                 int type = -1;
                 for (int i = 0; i < BusinessRules.Defs(sim).Types.Count; i++) if (BusinessRules.Defs(sim).Types[i].IsBus) type = i;
                 if (type < 0) return;
-                row.Action = new ActionVm("startBuses", s.Get("traffic.startBuses"), null, ActionKind.Secondary, true, null, null, new SheetRequest("BusinessResearch", type));
+                row.Action = new ActionVm("startBuses", s.Get("traffic.startBuses"), null, ActionKind.Secondary, true, null, null, new SheetRequest("BusinessResearch", type)).As(s.Get("traffic.startBuses"), ExitSheet.Again(ctx, BusinessRules.Defs(sim).Types[type]));
             }
             vm.Lines.Add(row);
         }

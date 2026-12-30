@@ -352,6 +352,7 @@ namespace Sim.Core.Business
             };
             x.Sales.Add(rec);
             if (x.Sales.Count > ExitState.Kept) x.Sales.RemoveAt(0);
+            x.HasSold(t.Id, now); // you open no other of its kind for a year (ADR 0373)
             sim.Emit(new Events.BusinessSold(now, b.Id, rec.Id, sale.Price, toYou));
         }
     }

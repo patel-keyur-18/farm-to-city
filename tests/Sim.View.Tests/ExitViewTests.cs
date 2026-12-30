@@ -67,5 +67,67 @@ namespace Sim.View.Tests
             Assert.That(card.Lines.Any(l => l.Label == "You receive"), Is.True);
             Assert.That(card.Lines.Count(l => l.WhyKey == "businessSale"), Is.GreaterThanOrEqualTo(3));
         }
+
+        // ADR 0373, Preview 93: before a sale the page and the card say what it asks of you.
+        [Test]
+        public void ASaleSaysWhatItAsks()
+        {
+            Simulation sim = Situations.Managed();
+            ViewContext ctx = ViewKit2.Context(sim);
+            Business bakery = Of(sim, "bakery");
+            SheetVm vm = ExitSheet.Build(ctx, bakery.Id);
+            int at = vm.Lines.FindIndex(l => l.IsHeader && l.Label == "Sell it");
+            LineVm after = vm.Lines[at + 1];
+            Assert.That((after.Label, after.Value, after.Note), Is.EqualTo(("After the sale", "You can't open another bakery for a year (16 days).", "The buyer asks this of you, so that you don't take the customers back.")));
+            WhyVm why = WhyView.Build(ctx, after.WhyKey, after.WhyId);
+            WhyTests.AssertWords(after.Label, why);
+            Assert.That((why.Title, why.Value, why.Rows[0].Value), Is.EqualTo(("Why a year?", "16 days", "3 to 6 times a year's profit")));
+            foreach (bool rushed in new[] { false, true })
+                Assert.That(ConfirmCards.For(ctx, new ListBusiness(sim.State.Clock.SimTime, bakery.Id, rushed)).Warning, Is.EqualTo("After the sale you can't open another bakery for a year (16 days). You can cancel until a buyer completes."));
+            Assert.That(sim.Config.Game.Exit.WaitSeasons, Is.EqualTo(4), "the words say a year");
+        }
+
+        // While you wait: the receipt, the list, the kind's page and a branch each say how long; the page still opens; other kinds are as they were.
+        [Test]
+        public void WhileYouWait()
+        {
+            Simulation sim = Situations.Managed();
+            sim.State.Township.Exit.HasSold("bakery", sim.State.Clock.SimTime - (3 * 24 + 20) * 3600);
+            ViewContext ctx = ViewKit2.Context(sim);
+            int type = sim.Config.Game.Businesses.IndexOfType("bakery");
+            var tiles = BusinessesSheet.Build(ctx).Lines.Where(l => l.Buttons != null).SelectMany(l => l.Buttons).ToList();
+            ActionVm tile = tiles.Single(a => a.Id == "start:bakery");
+            Assert.That((tile.Detail, tile.LooksLocked, tile.Enabled, tile.Opens?.Kind), Is.EqualTo(("You sold one. Again in 12 d 4 h", true, true, "BusinessResearch")));
+            Assert.That(tiles.Count(a => a.LooksLocked), Is.EqualTo(1));
+            SheetVm page = BusinessResearchSheet.Build(ctx, type);
+            Assert.That((page.Lines[0].Label, page.Lines[0].Banner), Is.EqualTo(("You sold one 3 d 20 h ago. You can open another in 12 d 4 h.", true)));
+            ActionVm plan = page.Actions.Single(a => a.Id == "plan");
+            Assert.That((plan.Enabled, plan.DisabledReason), Is.EqualTo((false, "In 12 d 4 h")));
+            ActionVm branch = ExitSheet.Build(ctx, Of(sim, "bakery").Id).Lines.Single(l => l.WhyKey == "businessBranch").Action;
+            Assert.That((branch.Enabled, branch.DisabledReason), Is.EqualTo((false, "You sold one 3 d 20 h ago. You can open another in 12 d 4 h.")));
+            // Every kind's page, whatever its shape: the line stands and no plan can be had.
+            for (int i = 0; i < sim.Config.Game.Businesses.Types.Count; i++)
+            {
+                sim.State.Township.Exit.HasSold(sim.Config.Game.Businesses.Types[i].Id, sim.State.Clock.SimTime - 3600);
+                SheetVm any = BusinessResearchSheet.Build(ctx, i);
+                Assert.That(any.Lines[0].Banner && any.Lines[0].Label.StartsWith("You sold "), Is.True, sim.Config.Game.Businesses.Types[i].Id);
+                Assert.That(any.Lines.Select(l => l.Action).Concat(any.Actions).Any(a => a != null && a.Enabled && (a.Id.StartsWith("plan") || a.Id.StartsWith("build") || a.Id.StartsWith("found"))), Is.False, sim.Config.Game.Businesses.Types[i].Id + ": nothing to build yet");
+            }
+        }
+
+        [Test]
+        public void TheReceiptSaysWhen()
+        {
+            Simulation sim = Situations.Managed();
+            Business mill = Of(sim, "flour_mill");
+            Assert.That(sim.Execute(new ListBusiness(sim.State.Clock.SimTime, mill.Id, true)).Accepted, Is.True);
+            sim.AdvanceTo(sim.State.Clock.SimTime + 26 * 3600);
+            ViewContext ctx = ViewKit2.Context(sim);
+            long id = sim.State.Township.Exit.Sales.Last().Id;
+            LineVm again = ExitSheet.Receipt(ctx, id).Lines.Single(l => l.Label == "Another flour mill");
+            Assert.That((again.Value, again.Note), Is.EqualTo(("in " + ctx.Fmt.Duration(ExitRules.WaitLeft(sim, "flour_mill")), "The buyer asks a year of you. Any other kind you can open today.")));
+            sim.State.Township.Exit.HasSold("flour_mill", sim.State.Clock.SimTime - 17 * 86400);
+            Assert.That(ExitSheet.Receipt(ctx, id).Lines.Any(l => l.Label == "Another flour mill"), Is.False, "the year is over");
+        }
     }
 }

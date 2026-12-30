@@ -597,6 +597,41 @@ namespace Sim.Core.Tests
             Assert.That(Paid(b, "ledger.boughtFromNeighbours"), Is.EqualTo(milk), "no milk bought for a day nobody works");
         }
 
+        // AC-13 (ADR 0376): in a large town the mix asks for more milk than the dairyman has time for. It takes what he can work that day and no more, so hardly any goes sour; longer hours take more.
+        [Test]
+        public void Dairy_TakesOnlyWhatItCanWork()
+        {
+            Simulation sim = Start();
+            Business.Business b = RecipeTests.Found(sim, "dairy", HomeTile + 1);
+            CashTo(sim, 50_000_000_00);
+            Ok(sim, new PutCash(sim.State.Clock.SimTime, b.Id, 20_000_000_00));
+            Ok(sim, new SetMix(sim.State.Clock.SimTime, b.Id, "paneer", 200_000));
+            Ok(sim, new SetMix(sim.State.Clock.SimTime, b.Id, "curd", 3_000_000)); // 4,000 L of milk a day
+            Ok(sim, new SetBusiness(sim.State.Clock.SimTime, b.Id, b.OpenHour, b.CloseHour, b.Fee, 4_000_000, true));
+            int buf = sim.Config.Game.Market.IndexOf("milk_buffalo"), paneer = sim.Config.Game.Market.IndexOf("paneer"), curd = sim.Config.Game.Market.IndexOf("curd");
+            long day = sim.State.Clock.SimTime / 86_400 + 1;
+            sim.AdvanceTo(day * 86_400 + 6 * 3600 + 1);
+            long took = b.Stock[buf];
+            Assert.That(took, Is.EqualTo(BusinessRules.DayWork(sim, b)).Within(1000), "a day's work, not the 4,000 L the mix asks for");
+            Assert.That(took, Is.EqualTo(BusinessRules.Capacity(sim, b) * 10).Within(10_000), "ten hours at his rate");
+            long[] makes = BusinessRules.MakesADay(sim, b);
+            sim.AdvanceTo(day * 86_400 + 19 * 3600);
+            Assert.That(b.MadeToday[paneer], Is.EqualTo(200_000), "paneer first");
+            Assert.That(b.MadeToday[curd], Is.EqualTo(makes[curd]).Within(took / 20), "curd with the time left, as its page says");
+            Assert.That(b.Stock[buf], Is.LessThan(took / 20), "next to nothing left to go sour");
+
+            Ok(sim, new SetBusiness(sim.State.Clock.SimTime, b.Id, 7, 19, b.Fee, 4_000_000, true));
+            Assert.That(BusinessRules.MilkADay(sim, b), Is.EqualTo(BusinessRules.Capacity(sim, b) * 12).Within(12_000), "two hours more, two hours' milk more");
+            Ok(sim, new SetBusiness(sim.State.Clock.SimTime, b.Id, 8, 18, b.Fee, 500_000, true));
+            Assert.That(BusinessRules.MilkADay(sim, b), Is.EqualTo(500_000), "less than a day's work: what you set");
+
+            // The plan's day is a usual worker's: milk beyond it adds no cost.
+            var t = BusinessRules.TypeOf(sim, b);
+            long usual = BusinessRules.UsualDay(t);
+            Assert.That(BusinessRules.Projected(sim, t, false, usual * 2, t.Fee).Wheat, Is.EqualTo(BusinessRules.Projected(sim, t, false, usual, t.Fee).Wheat));
+            Assert.That(b.Ledger.Reconcile(), Is.Null);
+        }
+
         private static long Paid(Business.Business b, string key)
         {
             return b.Ledger.Entries.Where(e => e.DescriptionKey == key).Sum(e => e.Postings.Where(p => p.Account == Account.BusinessStock).Sum(p => p.Amount));

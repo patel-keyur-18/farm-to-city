@@ -835,6 +835,64 @@ namespace Sim.View.Tests
             return sim;
         }
 
+        /// <summary>
+        /// The share market some days on (spec 053, US-357): shares of four companies at the preview's prices, a loan, a flood that moved the lorries today. With
+        /// <paramref name="bad"/>, the cement company is in trouble and the computers have failed.
+        /// </summary>
+        public static Simulation Shares(bool bad = false)
+        {
+            Simulation sim = NewMall();
+            SetCash(sim, 5_000_000_00);
+            sim.State.Township.Politics.NextPoll = long.MaxValue / 2;
+            sim.State.Township.Events.StartedAt = T(sim) + 40 * 86400;
+            foreach (var (id, n) in new[] { ("salt", 1_900L), ("foods", 800L), ("cement", 500L), ("computers", 700L) }) Ok(sim, new BuyShares(T(sim), id, n));
+            long season = sim.Clock.SecondsPerSeason;
+            sim.State.Township.Events.Waiting.Clear();
+            sim.AdvanceTo((T(sim) / season + 1) * season + 45 * 3600);
+            foreach (Sim.Core.Finance.CompanyState c in sim.State.Finance.Shares.Companies)
+            {
+                long p = c.Id == "salt" ? 10_420 : c.Id == "power" ? 9_860 : c.Id == "foods" ? 11_235 : c.Id == "lorries" ? 9_140 : c.Id == "cement" ? 12_140 : 13_175;
+                c.Price = Fixed.FromRatio(p, 100);
+                c.Past.Clear();
+                c.Past.AddRange(new[] { 9_910L, 10_090, 9_870, 9_980, 10_190, c.Id == "lorries" ? 9_980 : p - 42, p });
+            }
+            Sim.Core.Finance.CompanyState lorries = Sim.Core.Finance.ShareRules.Of(sim, "lorries");
+            lorries.News = "flood"; lorries.NewsDay = sim.State.Finance.Shares.Day; lorries.NewsMove = -798;
+            SetCash(sim, 700_000_00);
+            Sim.Core.Finance.CreditSystem.Create(sim, 0, 112_000_00, 4);
+            if (bad)
+            {
+                Sim.Core.Finance.CompanyState cement = Sim.Core.Finance.ShareRules.Of(sim, "cement"), computers = Sim.Core.Finance.ShareRules.Of(sim, "computers");
+                cement.Before = cement.Price; cement.Price = Fixed.FromRatio(6_070, 100); cement.Past[cement.Past.Count - 1] = 6_070; cement.Status = Sim.Core.Finance.CompanyStatus.Trouble;
+                cement.News = Sim.Core.Finance.ShareRules.Warned; cement.NewsDay = sim.State.Finance.Shares.Day; cement.NewsMove = -6_070;
+                computers.Before = computers.Price; computers.Status = Sim.Core.Finance.CompanyStatus.Gone; computers.LostShares = computers.Shares; computers.LostPaid = 9_222_50; computers.Shares = computers.Held = computers.Paid = 0;
+            }
+            sim.DrainEvents();
+            return sim;
+        }
+
+        /// <summary>A City a year old in its Autumn (spec 053 §3.4, US-165): the year's cloth and contracts as on the preview, and its title (or none, or two to choose from).</summary>
+        public static Simulation Titled(string held = null, bool choose = false)
+        {
+            Simulation sim = NewMall();
+            sim.State.Era.UnlockedAt = T(sim) - 9 * sim.Clock.SecondsPerSeason;
+            Sim.Core.Town.TitleState t = Sim.Core.Town.TitleRules.State(sim);
+            t.NewYear();
+            t.Cloth = 142_000;
+            t.Crops = 310_000_00;
+            t.Trade = 4_120_000_00;
+            t.Environment = Fixed.FromInt(134);
+            t.Closes = 2;
+            t.Held = held;
+            if (choose)
+            {
+                t.Choice.Add(new Sim.Core.Town.TitleEarned { Id = "green", Got = 85, Percent = 106 });
+                t.Choice.Add(new Sim.Core.Town.TitleEarned { Id = "learning", Got = 306, Percent = 102 });
+            }
+            sim.DrainEvents();
+            return sim;
+        }
+
         /// <summary>The same export house a season later (spec 052, US-168): a full season behind it with one city, a short one with another, an offer waiting, a contract signed and one behind.</summary>
         public static Simulation Trade()
         {
@@ -1064,6 +1122,10 @@ namespace Sim.View.Tests
             yield return ExportHouse(false);
             yield return Trade();
             yield return Traffic();
+            yield return Shares();
+            yield return Shares(true);
+            yield return Titled("farms");
+            yield return Titled("learning", true);
             yield return Tenders();
             yield return Council();
             yield return RiceMill();

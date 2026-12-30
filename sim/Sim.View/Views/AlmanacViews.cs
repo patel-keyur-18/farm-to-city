@@ -129,6 +129,8 @@ namespace Sim.View.Views
             else
                 vm.Lines.Add(new LineVm(s.Get("almanac.loss"), MoneySheet.Signed(ctx, -e.LossAmount), Why, WhyId(year, LossRow)) { Icon = "gear", Note = LossCause(ctx, e), NoteTone = Tone.Warn });
 
+            if (e.Title != "") vm.Lines.Add(new LineVm(s.Get("almanac.cityTitle"), TitleSheet.Name(ctx, e.Title)) { Icon = TitleSheet.Icon(e.Title), Note = s.Get("almanac.cityTitleNote") });
+
             string who = Person(ctx, e);
             if (who == null)
                 vm.Lines.Add(new LineVm(s.Get("almanac.spotQuiet"), null, Why, WhyId(year, SpotRow)) { Icon = "person_hand_m", Note = s.Get("almanac.spotQuietNote") });
