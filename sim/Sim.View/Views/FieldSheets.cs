@@ -91,7 +91,9 @@ namespace Sim.View.Views
                 if (Sim.Core.Town.LandUseRules.On(sim) && Sim.Core.Town.LandUseRules.UseOf(sim, parcel.Id) == Sim.Core.Town.Zone.Industrial)
                 {
                     var ready = new SheetVm(); // an industrial plot: what it still lacks, up where it is seen
-                    ZoningViews.AddReadyRows(ctx, ready, parcel.Id);
+                    if (Sim.Core.Town.LandUseRules.EstateOnly(sim)) // empty industrial land from before the Town: nothing new may open on it (ADR 0379)
+                        ready.Lines.Add(new LineVm(ctx.Strings.Get("use.noNew"), ctx.Strings.Get("use.estate")) { Note = ctx.Strings.Get(Sim.Core.Town.LandUseRules.StandsOfAnotherUse(sim, parcel.Id, Sim.Core.Town.Zone.Commercial) ? "use.noNewShared" : "use.noNewNote"), Action = BusinessWhere.SeeEstate(ctx) });
+                    else ZoningViews.AddReadyRows(ctx, ready, parcel.Id);
                     land.InsertRange(1, ready.Lines);
                 }
                 vm.Lines.InsertRange(0, land);

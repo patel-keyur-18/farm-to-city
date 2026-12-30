@@ -116,9 +116,10 @@ namespace Tools.Balancer
             if (((PlotNeed)type.Needs & PlotNeed.Power) != 0 && UtilityRules.CanCommission(sim, UtilityRules.Def(sim, UtilityDef.Grid).Work) == RejectReason.None)
                 Ok(sim, new CommissionWorks(t, UtilityRules.Def(sim, UtilityDef.Grid).Work));
             // Only industry takes the acres bought for it: a shop on one leaves the firm and the mill nowhere to go.
-            int acre = Plots.Find(sim, t, (Zone)type.Use, a => BusinessRules.Place(sim, a) == RejectReason.None && LandUseRules.CanFound(sim, type, a) == RejectReason.None,
+            bool estate = (Zone)type.Use == Zone.Industrial && LandUseRules.EstateOnly(sim); // from the Town industry goes nowhere else (ADR 0379)
+            int acre = estate ? CityOwnerBot.Plot(sim, t, type) : Plots.Find(sim, t, (Zone)type.Use, a => BusinessRules.Place(sim, a) == RejectReason.None && LandUseRules.CanFound(sim, type, a) == RejectReason.None,
                 (Zone)type.Use == Zone.Industrial ? (Func<int, bool>)null : _industry.Contains);
-            if (acre < 0) { Prepare(sim, t, type); return false; }
+            if (acre < 0) { if (!estate) Prepare(sim, t, type); return false; }
             // With the bank's loan when it will lend, else from your own cash.
             long max = Saver ? 0 : BusinessBooks.MaxLoan(sim, type);
             foreach (long loan in max > 0 ? new[] { max, 0 } : new long[] { 0 })

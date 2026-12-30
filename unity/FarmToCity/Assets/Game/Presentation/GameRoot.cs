@@ -592,6 +592,7 @@ namespace Game.Presentation
                 case ShopPlaceSheet.Kind: _sheet.Show(ShopPlaceSheet.Build(_ctx, (int)r.Id, r.Arg), refreshOnly); break; // a pitch in the square or your acre (spec 017 §3.4)
                 case "ShedPlacement": if (!refreshOnly) StartPlacing(PlaceKind.Shed); break;
                 case "Businesses": _sheet.Show(BusinessesSheet.Build(_ctx), refreshOnly); break;
+                case BusinessWhere.EstateKind: _sheet.Show(EstateViews.Build(_ctx), refreshOnly); break; // the industrial estate: what can open there, and its plots (ADR 0379)
                 case BusinessHub.Kind: _sheet.Show(BusinessHub.Build(_ctx, r.Arg), refreshOnly); break;
                 case SupplySheet.CapKind: _sheet.Show(SupplySheet.Cap(_ctx, r.Id, r.Arg), refreshOnly); break;
                 case DairyFarmSheets.AddKind: _sheet.Show(DairyFarmSheets.AddShed(_ctx, r.Id), refreshOnly); break; // a shed to add to the dairy farm (Preview 47)
@@ -838,7 +839,7 @@ namespace Game.Presentation
                 _placing == PlaceKind.Business ? BusinessWords.InSentence(_ctx, Sim.Config.Game.Businesses.Types[_placeType]) : ""), 40);
             heading.style.whiteSpace = WhiteSpace.Normal;
             text.Add(heading);
-            string hint = reason ?? _strings.Get(_placing == PlaceKind.Business && Sim.Config.Game.Businesses.Types[_placeType].Acres == 2 ? "place.twoAcresHint" : what + (what == "place." ? "hint" : "Hint"));
+            string hint = reason ?? (_placing == PlaceKind.Business ? BusinessWhere.Hint(_ctx, _placeType) : _strings.Get(what + (what == "place." ? "hint" : "Hint")));
             if (reason == null && _placing == PlaceKind.Business && BusinessPlacement.SmokeTiles(_ctx, _placeType, tile).Count > 0) hint += " " + _strings.Get("place.kilnSmoke"); // the red acres (US-243)
             text.Add(UiKit.Text(hint, 28, reason == null ? UiKit.Wood : UiKit.Warn, UiKit.Body));
             _placeBar.Add(text);

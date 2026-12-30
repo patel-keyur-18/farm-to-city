@@ -18,7 +18,7 @@ namespace Sim.View.Views
     {
         public const string Why = "fleet", Haul = "haul";
 
-        public const int Price = 1, Driver = 2, Outside = 3, Town = 4, LegCost = 5, Plot = 6, Takes = 7, Costs = 8, Profit = 9, PutIn = 10,
+        public const int Price = 1, Driver = 2, Outside = 3, Town = 4, LegCost = 5, Takes = 7, Costs = 8, Profit = 9, PutIn = 10,
             Trucks = 11, Drivers = 12, OwnLoads = 13, TownToday = 14, OutsideToday = 15, DieselToday = 16, Earned = 17, Saved = 18, Mandi = 19,
             Rate = 20, Buy = 21, First = 22, Diesel = 23, LastEarned = 24;
 
@@ -39,7 +39,6 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("truck.outside"), s.Get("truck.aLeg", "coins", Coins(ctx, MarketRules.Indexed(sim, d.OutsideRate))), Why, id + Outside) { Icon = "coin", Note = s.Get("truck.outsideNote") });
             vm.Lines.Add(new LineVm(s.Get("truck.town"), s.Get("truck.upTo", "n", ctx.Fmt.Integer(d.TownLegs[0])), Why, id + Town) { Icon = "population", Note = s.Get("truck.townNote", "n", ctx.Fmt.Integer(d.TownLegs[d.DefaultRate]), "rate", Coins(ctx, usual)) });
             vm.Lines.Add(new LineVm(s.Get("truck.legCost"), Coins(ctx, MarketRules.Indexed(sim, d.LegCost)), Why, id + LegCost) { Icon = "coin", Note = s.Get("truck.legCostNote") });
-            vm.Lines.Add(new LineVm(s.Get("truck.plot"), s.Get("truck.plotValue"), Why, id + Plot) { Icon = "field", Note = s.Get("truck.plotNote") });
             BusinessRules.Projection p = BusinessRules.Projected(sim, t, false, t.OwnPerDay, t.Fee, 0, null, -1, -1, 0);
             vm.Lines.Add(LineVm.Header(s.Get("truck.ahead")));
             vm.Lines.Add(new LineVm(s.Get("truck.takes"), Coins(ctx, p.Sales), Why, id + Takes) { Icon = "coin", Note = s.Get("truck.takesNote") });
@@ -199,7 +198,6 @@ namespace Sim.View.Views
                 case Outside: case OutsideToday: key = "outside"; break;
                 case Town: case TownToday: case Rate: key = "town"; break;
                 case LegCost: case DieselToday: case Diesel: key = "legCost"; break;
-                case Plot: key = "plot"; break;
                 case Takes: key = "takes"; break;
                 case Costs: key = "costs"; break;
                 case Profit: key = "profit"; break;

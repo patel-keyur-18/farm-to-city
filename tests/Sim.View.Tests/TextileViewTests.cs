@@ -33,7 +33,8 @@ namespace Sim.View.Tests
             ViewContext ctx = ViewKit2.Context(sim);
             int type = BusinessRules.Defs(sim).IndexOfType("textile_mill");
             SheetVm vm = BusinessResearchSheet.Build(ctx, type);
-            Assert.That(vm.Lines[0].Label, Does.Contain("two acres"));
+            Assert.That((vm.Lines[0].Label, vm.Lines[0].Value), Is.EqualTo(("Where it goes", "The industrial estate")));
+            Assert.That(vm.Lines[0].Note, Does.Contain("a plot of 2 acres"));
             Assert.That(vm.Lines[1].Value, Is.EqualTo("Both working"));
             LineVm still = vm.Lines.Single(l => l.Label == "A day standing still");
             Assert.That((still.NoteTone, still.Value.StartsWith("about ")), Is.EqualTo((Tone.Warn, true)));

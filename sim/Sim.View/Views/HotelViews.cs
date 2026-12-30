@@ -16,7 +16,7 @@ namespace Sim.View.Views
     {
         public const string Why = "hotel";
 
-        public const int Needs = 1, Travellers = 2, Size = 3, Nights = 4, Takings = 5, Stars = 6, Rate = 7, Bigger = 8, Nobody = 9, NoRoad = 10, Workers = 11, Brings = 12, Costs = 13;
+        public const int Travellers = 2, Size = 3, Nights = 4, Takings = 5, Stars = 6, Rate = 7, Bigger = 8, Nobody = 9, NoRoad = 10, Workers = 11, Brings = 12, Costs = 13;
 
         private static LineVm Row(ViewContext ctx, string key, string value, long id, int row) { return new LineVm(ctx.Strings.Get(key), value, Why, id * 100 + row); }
 
@@ -48,9 +48,6 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             bool noRoad = AddNoRoad(ctx, vm, type);
-            var needs = Row(ctx, "hotel.needs", s.Get("hotel.needsValue"), type, Needs);
-            needs.Icon = "field";
-            vm.Lines.Add(needs);
             var travellers = Row(ctx, "hotel.travellers", noRoad ? s.Get("hotel.noneADay") : s.Get("hotel.aDay", "n", Int(ctx, TravellerRules.PerGameDay(sim))), type, Travellers);
             travellers.Icon = "population";
             if (!noRoad) travellers.Note = s.Get("hotel.travellersNote");
@@ -234,7 +231,6 @@ namespace Sim.View.Views
             string value;
             switch (row)
             {
-                case Needs: value = s.Get("hotel.needsValue"); break;
                 case Travellers: value = Int(ctx, TravellerRules.PerGameDay(sim)); break;
                 case Size: value = ctx.Fmt.Coins(HotelRules.Projected(sim, t, false, 0, size).Profit); break;
                 case Nights: value = Int(ctx, b.Hotel.NightsYesterday); break;

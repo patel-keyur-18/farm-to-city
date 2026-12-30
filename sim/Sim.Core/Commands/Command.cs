@@ -636,6 +636,9 @@ namespace Sim.Core.Commands
 
         /// <summary>You sold a business of this kind less than a year ago (ADR 0373).</summary>
         SoldRecently,
+
+        /// <summary>From the Town, new industry goes on the industrial estate only (ADR 0379).</summary>
+        EstateOnly,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

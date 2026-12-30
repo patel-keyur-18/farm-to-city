@@ -21,7 +21,7 @@ namespace Sim.View.Views
 
         // A business's rows (id = business × 100 + row; a line's: (business × 10 + line) × 100 + row) and the plan sheet's, by type, from 20.
         public const int Crew = 1, Used = 2, Made = 3, Sold = 4, Margin = 5, Kept = 6, LineRow = 7, Size = 8, Idle = 9, Own = 10, Switch = 11, Loss = 12, ValleyLine = 13, MarginLine = 14, River = 15,
-            MarginsType = 20, ValleyType = 21, Plot = 22, Grid = 23, SizeRow = 24, Still = 25;
+            MarginsType = 20, ValleyType = 21, Grid = 23, SizeRow = 24, Still = 25;
 
         /// <summary>Your own input a day, grams: none, 500 kg, 2 t, all you have (milk the same in millilitres).</summary>
         public static readonly long[] OwnSteps = { 0, 500_000, 2_000_000, 1_000_000_000 };
@@ -82,7 +82,6 @@ namespace Sim.View.Views
             PlantDef m = t.Plant;
             bool grid = PlantRules.Powered(sim);
             if (One(t)) return ResearchOne(ctx, vm, t, type);
-            vm.Lines.Add(new LineVm(s.Get("mill.needsPlot"), s.Get("plant.needsPlotValue"), Why, type * 100L + Plot) { Icon = "field" });
             var power = new LineVm(s.Get("plant.power"), s.Get(grid ? "plant.gridBuilt" : "plant.gridMissing"), Why, type * 100L + Grid)
                 { Icon = "gear", NoteTone = grid ? Tone.Good : Tone.Warn };
             if (!grid)
@@ -107,7 +106,6 @@ namespace Sim.View.Views
             PlantLine l = t.Plant.Lines[0];
             string input = sim.Config.Game.Market.Goods[l.Inputs[0]].Id;
             bool grid = PlantRules.Powered(sim), powered = PlantRules.Powered(sim, t);
-            vm.Lines.Add(new LineVm(s.Get("textile.needsPlot"), s.Get("plant.needsPlotValue"), Why, type * 100L + Plot) { Icon = "field" });
             vm.Lines.Add(new LineVm(s.Get("textile.power"), s.Get(powered ? "textile.powerBoth" : grid ? "textile.powerSolar" : "plant.gridMissing"), Why, type * 100L + Grid) { Icon = "gear", NoteTone = powered ? Tone.Good : Tone.Warn });
             vm.Lines.Add(new LineVm(s.Get("textile.valley"), s.Get("textile.valleyValue"), Why, type * 100L + ValleyType) { Icon = input, Note = s.Get("textile.valleyNote", "commission", ctx.Fmt.Integer((t.Plant.Commission * Fixed.FromInt(100)).RoundToLong())) });
             vm.Lines.Add(LineVm.Header(s.Get("textile.leaves")));
@@ -396,10 +394,6 @@ namespace Sim.View.Views
                 case Size:
                     vm = New(ctx, "why.plant.size.title", b == null ? "" : MillSheets.SizeName(ctx, b.Crewed.Size));
                     Text(vm, ctx, K("why.plant.size.text"));
-                    return vm;
-                case Plot:
-                    vm = New(ctx, "why.plant.plot.title", "");
-                    Text(vm, ctx, K("why.plant.plot.text"));
                     return vm;
                 case Grid:
                     vm = New(ctx, K("why.plant.grid.title"), One(t) ? "" : s.Get(PlantRules.Powered(sim) ? "plant.gridBuilt" : "plant.gridMissing"));

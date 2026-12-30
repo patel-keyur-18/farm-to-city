@@ -114,25 +114,7 @@ namespace Sim.View.Views
             var vm = new SheetVm { Icon = "business", Title = s.Get("businesses.title"), Subtitle = s.Get("businesses.subtitle") };
             BusinessDefs d = BusinessRules.Defs(sim);
             if (d == null || sim.State.Businesses == null) return vm;
-            var buttons = new List<ActionVm>();
-            // By era, so a kind added later sits with its era's (types are saved by index: new ones go last in content).
-            var order = new List<int>();
-            for (int era = 0; order.Count < d.Types.Count; era++)
-                for (int i = 0; i < d.Types.Count; i++) if (d.Types[i].Era == era) order.Add(i);
-            foreach (int i in order)
-            {
-                BusinessTypeDef t = d.Types[i];
-                bool open = BusinessRules.Unlocked(sim, t);
-                string locked = s.Get("businesses.locked." + sim.Config.Game.Onboarding.Eras[t.Era].Id);
-                var a = new ActionVm("start:" + t.Id, s.Get(BusinessWords.Key(ctx, "businesses.start", t), "name", BusinessWords.InSentence(ctx, t)),
-                    s.Get(BusinessWords.Key(ctx, "businesses.startDetail", t), "cost", ctx.Fmt.Coins(BusinessRules.Cost(sim, t, t.IsShop ? 0 : -1))), ActionKind.Open, open, open ? null : locked, null,
-                    new SheetRequest("BusinessResearch", i)) { Icon = t.Id };
-                if (open && ExitSheet.Again(ctx, t) is string again) a = new ActionVm(a.Id, a.Label, again, ActionKind.Open, true, null, null, a.Opens) { Icon = t.Id, LooksLocked = true }; // its page still opens and says why
-                buttons.Add(a);
-            }
-            // Three to a row: six in one row left each a letter wide (Sprint 16, the shops).
-            for (int i = 0; i < buttons.Count; i += 3)
-                vm.Lines.Add(new LineVm(null, null) { Buttons = buttons.GetRange(i, System.Math.Min(3, buttons.Count - i)) });
+            BusinessWhere.AddList(ctx, vm);
             vm.Lines.Add(LineVm.Header(s.Get("businesses.yours")));
             int n = 0;
             foreach (Business b in sim.State.Businesses.Businesses)
@@ -153,7 +135,14 @@ namespace Sim.View.Views
     public static class BusinessResearchSheet
     {
         /// <summary>The kind's market page; with a line on top and its plans waiting for a year after you sold one (ADR 0373).</summary>
-        public static SheetVm Build(ViewContext ctx, int type) { return ExitSheet.Waiting(ctx, Market(ctx, type), BusinessRules.Defs(ctx.Sim).Types[type]); }
+        public static SheetVm Build(ViewContext ctx, int type)
+        {
+            BusinessTypeDef t = BusinessRules.Defs(ctx.Sim).Types[type];
+            SheetVm vm = Market(ctx, type);
+            LineVm where = BusinessWhere.Row(ctx, t, type); // first the land it needs (ADR 0379)
+            if (where != null) vm.Lines.Insert(0, where);
+            return ExitSheet.Waiting(ctx, vm, t);
+        }
 
         private static SheetVm Market(ViewContext ctx, int type)
         {
@@ -363,18 +352,19 @@ namespace Sim.View.Views
         }
     }
 
-    /// <summary>Where a business may stand (spec 016 §3.3 step 4): every owned farm acre, lit where it may, the reason where not.</summary>
+    /// <summary>Where a business may stand (spec 016 §3.3 step 4): every owned farm acre (for industry from the Town, the estate's plots), lit where it may, the reason where not.</summary>
     public static class BusinessPlacement
     {
         public static List<HutPlaceVm> Places(ViewContext ctx, int type)
         {
             var list = new List<HutPlaceVm>();
             Simulation sim = ctx.Sim;
+            bool estate = Sim.Core.Town.LandUseRules.EstateOnly(sim) && BusinessWhere.Of(BusinessRules.Defs(sim).Types[type]) == BusinessWhere.Ground.Industry; // then only the estate's plots are asked
             foreach (Tile t in sim.State.Land.Tiles)
             {
                 Parcel p = sim.State.Land.Parcels[t.ParcelId];
-                bool plot = t.Terrain == Terrain.Estate && (p.Owned || p.EstateLease != 0);
-                if (!plot && (t.Terrain != Terrain.Farm || !p.Owned)) continue;
+                bool plot = t.Terrain == Terrain.Estate && (estate || p.Owned || p.EstateLease != 0);
+                if (!plot && (estate || t.Terrain != Terrain.Farm || !p.Owned)) continue;
                 string reason = ReasonFor(ctx, t.Id, type);
                 list.Add(new HutPlaceVm { TileId = t.Id, Allowed = reason == null, Reason = reason });
             }
@@ -398,6 +388,7 @@ namespace Sim.View.Views
             if (r == RejectReason.None) return t.Acres == 2 && BusinessRules.Beside(sim, tileId) < 0 ? ctx.Strings.Get("place.twoAcres") : null;
             int parcel = sim.State.Land.Tiles[tileId].ParcelId;
             var s = ctx.Strings;
+            if (r == RejectReason.EstateOnly) return ctx.Reject(r);
             if (r == RejectReason.PlotNotReady)
             {
                 Sim.Core.Town.PlotNeed missing = Sim.Core.Town.LandUseRules.Missing(sim, parcel, (Sim.Core.Town.PlotNeed)t.Needs);

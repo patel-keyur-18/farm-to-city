@@ -36,6 +36,9 @@ namespace Sim.Core.Town
         /// <summary>A parcel's use: an estate plot is always industrial.</summary>
         public static Zone UseOf(Simulation sim, int parcelId) { return Def(sim, parcelId).Estate ? Zone.Industrial : (Zone)sim.State.Land.Parcels[parcelId].Zone; }
 
+        /// <summary>From the Town the district's estate is open, and new industry goes on its plots only; what stands elsewhere stays (ADR 0379).</summary>
+        public static bool EstateOnly(Simulation sim) { return On(sim) && TownshipRules.TownReached(sim); }
+
         public static bool InPlan(Simulation sim, int tileId)
         {
             return On(sim) && sim.State.Land.Parcels[sim.State.Land.Tiles[tileId].ParcelId].InPlan;
@@ -205,6 +208,7 @@ namespace Sim.Core.Town
         {
             if (!On(sim)) return RejectReason.None;
             int parcel = sim.State.Land.Tiles[tileId].ParcelId;
+            if (type.Use == (int)Zone.Industrial && EstateOnly(sim) && !Def(sim, parcel).Estate) return RejectReason.EstateOnly;
             if (type.Use != (int)UseOf(sim, parcel)) return RejectReason.WrongUse;
             return Missing(sim, parcel, (PlotNeed)type.Needs) == PlotNeed.None ? RejectReason.None : RejectReason.PlotNotReady;
         }

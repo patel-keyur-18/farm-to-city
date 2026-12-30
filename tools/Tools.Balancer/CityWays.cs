@@ -174,7 +174,7 @@ namespace Tools.Balancer
         }
 
         /// <summary>An estate plot of his that can take it, leased first if he has none.</summary>
-        private static int Plot(Simulation sim, long t, BusinessTypeDef type)
+        internal static int Plot(Simulation sim, long t, BusinessTypeDef type)
         {
             MapDef map = sim.Config.Game.Map;
             foreach (bool lease in new[] { false, true })

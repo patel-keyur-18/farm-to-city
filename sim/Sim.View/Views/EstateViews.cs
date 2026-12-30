@@ -18,6 +18,8 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             var vm = new SheetVm { Icon = "plot_sign", Title = s.Get("estate.title"), Subtitle = s.Get("estate.subtitle") };
             vm.Lines.Add(new LineVm(s.Get("estate.line"), null));
+            BusinessWhere.AddEstateKinds(ctx, vm);
+            vm.Lines.Add(LineVm.Header(s.Get("estate.plots")));
             int n = 0;
             foreach (ParcelDef d in sim.Config.Game.Map.Parcels)
                 if (d.Estate)
@@ -48,6 +50,7 @@ namespace Sim.View.Views
             foreach (int t in d.Tiles)
                 if (b == null && Sim.Core.Business.BusinessRules.On(sim, t) is Sim.Core.Business.Business on) { b = on; at0 = t; }
             string what = b == null ? s.Get("estate.empty") : s.Get("estate.your", "name", s.Get(sim.Config.Game.Businesses.Types[b.Type].NameKey).ToLowerInvariant());
+            string next = b == null ? s.Get("estate.next") : null;
             ActionVm see = b == null ? null : Go("seePlot:" + id, s.Get("action.see"), new SheetRequest("Tile", at0));
 
             if (p.Owned)
@@ -56,14 +59,14 @@ namespace Sim.View.Views
                     return new LineVm(label, LandValueViews.ListedNote(ctx, p), PlotWhy, p.Id)
                     { Action = ActionVm.Checked(ctx, "cancelSale:" + id, s.Get("action.cancelSale"), null, ActionKind.Secondary, at => new CancelSale(at, id)) };
                 return new LineVm(label, s.Get("estate.owned", "what", what), PlotWhy, p.Id)
-                { Action = see ?? Go("sellPlot:" + id, s.Get("action.sellPlot"), new SheetRequest("SellLand", d.Tiles[0])) };
+                { Note = next, Action = see ?? Go("sellPlot:" + id, s.Get("action.sellPlot"), new SheetRequest("SellLand", d.Tiles[0])) };
             }
 
             if (p.EstateLease == (int)LeaseStatus.Ending)
                 return new LineVm(label, s.Get("estate.ending"), PlotWhy, p.Id) { Badge = s.Get("estate.endingTag") };
             ActionVm end = ActionVm.Checked(ctx, "endPlot:" + id, s.Get("action.endLease"), null, ActionKind.Secondary, at => new EndEstateLease(at, id));
             if (b != null) end = end.As(end.Label, s.Get("estate.closeFirst"));
-            return new LineVm(label, s.Get("estate.leased", "rent", rent, "what", what), PlotWhy, p.Id) { Also = see, Action = end };
+            return new LineVm(label, s.Get("estate.leased", "rent", rent, "what", what), PlotWhy, p.Id) { Note = next, Also = see, Action = end };
         }
 
         private static ActionVm Go(string id, string label, SheetRequest to) { return new ActionVm(id, label, null, ActionKind.Secondary, true, null, null, to); }

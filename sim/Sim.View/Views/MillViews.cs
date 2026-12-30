@@ -18,7 +18,7 @@ namespace Sim.View.Views
         public const string Why = "mill";
 
         public const int Crew = 1, Area = 2, Own = 3, Bought = 4, Sold = 5, Margin = 6, Kept = 7, Split = 8, BuyIf = 9, OwnPaddy = 10, OwnMustard = 11, Fee = 12, Size = 13, Loss = 14,
-            MarginPaddy = 20, MarginMustard = 21, ResearchArea = 22, SizeRow = 23, Plot = 24;
+            MarginPaddy = 20, MarginMustard = 21, ResearchArea = 22, SizeRow = 23;
 
         public static readonly long[] OwnSteps = { 0, 500_000, 2_000_000, 1_000_000_000 };
         public static readonly int[] Splits = { 100, 75, 50, 25, 0 };
@@ -55,7 +55,6 @@ namespace Sim.View.Views
             foreach (MillLine l in m.Lines) kg += (l.AreaKgPerPersonPerDay * Fixed.FromInt(1000)).RoundToLong() * BusinessRules.AreaPeople(sim);
             vm.Lines.Add(new LineVm(s.Get("mill.villagersBring"), s.Get("mill.villagersValue", "kg", ctx.Fmt.Kg(kg), "paddy", ctx.Fmt.PricePerKg(m.Lines[0].Fee * index), "mustard", ctx.Fmt.PricePerKg(m.Lines[1].Fee * index)),
                 Why, type * 100L + ResearchArea) { Icon = sim.Config.Game.Market.Goods[m.Lines[0].Input].Id });
-            vm.Lines.Add(new LineVm(s.Get("mill.needsPlot"), s.Get("mill.needsPlotValue"), Why, type * 100L + Plot) { Icon = "field" });
             vm.Lines.Add(LineVm.Header(s.Get("mill.chooseSize")));
             for (int z = 0; z < t.Crew.Sizes.Count; z++)
             {
@@ -290,10 +289,6 @@ namespace Sim.View.Views
                     Text(vm, ctx, "why.mill.area.text", "paddy", ctx.Fmt.Kg((m.Lines[0].AreaKgPerPersonPerDay * Fixed.FromInt(1000)).RoundToLong()), "mustard", ctx.Fmt.Kg((m.Lines[1].AreaKgPerPersonPerDay * Fixed.FromInt(1000)).RoundToLong()),
                         "people", ctx.Fmt.Integer(BusinessRules.AreaPeople(sim)));
                     Text(vm, ctx, "why.mill.area.fee");
-                    return vm;
-                case Plot:
-                    vm = New(ctx, "why.mill.plot.title", "");
-                    Text(vm, ctx, "why.mill.plot.text");
                     return vm;
                 default: // SizeRow: the size is in the id's tens
                 {
