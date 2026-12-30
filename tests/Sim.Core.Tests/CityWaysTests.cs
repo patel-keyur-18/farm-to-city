@@ -125,7 +125,9 @@ namespace Sim.Core.Tests
         [Test, Explicit("measure")]
         public void Tricks()
         {
-            var plays = new[] { (CityWay.All, CityTrick.None), (CityWay.All, CityTrick.Shares), (CityWay.All, CityTrick.Contracts), (CityWay.All, CityTrick.Resell), (CityWay.All, CityTrick.ResellWait) }.Where(p => (Environment.GetEnvironmentVariable("TRICKS") ?? p.Item2.ToString()).Contains(p.Item2.ToString())).ToArray();
+            CityWay all = (CityWay)Env("WAY", (int)CityWay.All);
+            string wanted = "," + (Environment.GetEnvironmentVariable("TRICKS") ?? "None,Shares,Contracts,Resell,ResellWait") + ",";
+            var plays = ((CityTrick[])Enum.GetValues(typeof(CityTrick))).Where(p => wanted.Contains("," + p + ",")).Select(p => (all, p)).ToArray();
             CityOwnerBot.WaitSeasons = Env("WAIT", 8);
             List<Gate.WayRow> rows = Gate.Ways(GateTests.LiveTownship(), 1, Env("FTC_SEEDS", 8), Env("FTC_SEASONS", 12), plays);
             foreach ((CityWay way, CityTrick trick) in plays)

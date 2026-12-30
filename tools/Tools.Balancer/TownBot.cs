@@ -105,7 +105,7 @@ namespace Tools.Balancer
                 if (Standing(sim, id) == null && Open(sim, t, BusinessRules.Defs(sim).Types.First(x => x.Id == id))) return;
         }
 
-        private bool Open(Simulation sim, long t, BusinessTypeDef type)
+        protected bool Open(Simulation sim, long t, BusinessTypeDef type)
         {
             if (type.IsShop && ShopRules.FreePitch(sim) >= 0)
             {

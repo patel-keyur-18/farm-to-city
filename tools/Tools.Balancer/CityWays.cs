@@ -87,7 +87,7 @@ namespace Tools.Balancer
             base.Play(sim, t);
             // The Town bot leaves its shops and crews alone from the Town on: a rice mill with no head pays its crew for nothing (about 4 lakh a season).
             if (sim.State.Township != null && TownshipRules.TownReached(sim))
-                foreach (string id in new[] { "kirana", "sweet_shop", "bakery", "dairy", "construction_firm", "rice_oil_mill" })
+                foreach (string id in TownKinds)
                     if (Standing(sim, id) is Business own) { if (own.Crewed != null) Run(sim, t, own); else Manage(sim, t, own); }
             if (Way == CityWay.None || !TownshipRules.CityReached(sim)) return;
             if (Has(CityWay.Mill)) Own(sim, t, "textile_mill", 2);
@@ -100,11 +100,25 @@ namespace Tools.Balancer
             if (Trick == CityTrick.Contracts && t % 86_400 / 3600 == 17)
                 foreach (SeasonContract c in (ExportRules.State(sim)?.Contracts ?? new List<SeasonContract>()).ToList())
                     if (MarketRules.RegionalPrice(sim, sim.Config.Game.Market.IndexOf(c.Good)) > c.Prices[Season(sim, t)]) Ok(sim, new EndContract(t, c.Good));
-            if ((Trick == CityTrick.Resell || Trick == CityTrick.ResellWait) && t % 86_400 / 3600 == 13)
-                foreach (string id in new[] { "textile_mill", "mall", "it_firm" })
-                    if (Standing(sim, id) is Business b && b.Status == BusinessStatus.Open && !b.Listed && b.Reports.Count >= ClockDef.SeasonsPerYear) Ok(sim, new ListBusiness(t, b.Id, false));
+            if (Trick == CityTrick.Resell || Trick == CityTrick.ResellWait) Resell(sim, t);
             if (Has(CityWay.Shares) && t % 86_400 / 3600 == 10) Buy(sim, t);
         }
+
+        private static readonly string[] TownKinds = { "rice_oil_mill", "construction_firm", "bakery", "dairy", "kirana", "sweet_shop" };
+
+        /// <summary>Every kind he may sell: put up once it has a year's books, and founded again as soon as he may.</summary>
+        private void Resell(Simulation sim, long t)
+        {
+            long hour = t % 86_400 / 3600;
+            foreach (string id in TownKinds.Concat(new[] { "textile_mill", "mall", "it_firm" }))
+            {
+                Business b = Standing(sim, id);
+                if (hour == 13 && b != null && b.Status == BusinessStatus.Open && !b.Listed && b.Reports.Count >= ClockDef.SeasonsPerYear) Ok(sim, new ListBusiness(t, b.Id, false));
+                if (hour == 9 && b == null && TownKinds.Contains(id) && !Waits(sim, t, id)) Open(sim, t, BusinessRules.Defs(sim).Types.First(x => x.Id == id));
+            }
+        }
+
+        private bool Waits(Simulation sim, long t, string id) { return Trick == CityTrick.ResellWait && sim.State.Township.Exit.Sales.Exists(x => x.TypeId == id && t - x.At < WaitSeasons * sim.Clock.SecondsPerSeason); }
 
         /// <summary>Founded at the biggest size his cash can carry (never more than <paramref name="most"/>), then run.</summary>
         private void Own(Simulation sim, long t, string id, int most)
@@ -112,7 +126,12 @@ namespace Tools.Balancer
             Business b = Standing(sim, id);
             if (b != null) { if (b.Crewed != null) Run(sim, t, b); else Manage(sim, t, b); return; }
             if (t % 86_400 / 3600 != 9) return;
-            if (Trick == CityTrick.ResellWait && sim.State.Township.Exit.Sales.Exists(x => x.TypeId == id && t - x.At < WaitSeasons * sim.Clock.SecondsPerSeason)) return;
+            if (Waits(sim, t, id)) return;
+            Found(sim, t, id, most);
+        }
+
+        private static void Found(Simulation sim, long t, string id, int most)
+        {
             BusinessTypeDef type = BusinessRules.Defs(sim).Types.First(x => x.Id == id);
             int tile = id == "textile_mill" ? Plot(sim, t, type) : -1;
             if (id == "textile_mill" && tile < 0) return;
