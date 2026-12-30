@@ -1,7 +1,7 @@
 # 0373. After selling a business you open no other of its kind for a year
 
 - **Date:** 2026-12-30
-- **Status:** Accepted; the owner decided the rule and approved Preview 93 (2026-12-30); the build waits for the owner's review
+- **Status:** Accepted; the owner decided the rule and approved Preview 93 and the build (2026-12-30)
 - **Related:** ADR 0158 (what a business is worth, and selling it), 0164 (no price without books), 0016 (the 20% rule), 0341 (4B's exploit checks); amends spec 028 §3.3 and §3.4; US-358
 
 ## Context
