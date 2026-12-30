@@ -866,7 +866,7 @@ namespace Game.Presentation.Ui
                 Label name = UiKit.Text(f.Label, 28, warn || good ? ink : UiKit.Detail, UiKit.Body);
                 name.style.whiteSpace = WhiteSpace.Normal;
                 words.Add(name);
-                Label value = UiKit.Heading1(f.Value, 50, ink);
+                Label value = UiKit.Heading1(f.Value, f.Value.Length > 11 ? 42 : 50, ink); // ten crore and more: 32,46,90,665 fits at 125% text too
                 value.style.marginTop = value.style.marginBottom = -12; // Baloo's own line is tall: the tile stays low
                 words.Add(value);
                 tile.Add(words);

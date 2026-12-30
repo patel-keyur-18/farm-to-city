@@ -125,8 +125,8 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            long owed = ShareRules.Owed(sim), cash = sim.State.Ledger.Cash;
-            var row = new LineVm(s.Get("share.room"), ctx.Fmt.Coins(ShareRules.Spare(sim)), Why, Id(All, SpareRow)) { Icon = "coin", Note = owed == 0 ? s.Get("share.roomAll", "limit", Whole(ctx, ShareRules.Limit(sim))) : s.Get("share.roomOwing", "cash", Whole(ctx, cash), "owed", Whole(ctx, owed)) };
+            long owed = ShareRules.Owed(sim), cash = sim.State.Ledger.Cash, limits = ShareRules.Limits(sim);
+            var row = new LineVm(s.Get("share.room"), ctx.Fmt.Coins(System.Math.Min(ShareRules.Spare(sim), limits)), Why, Id(All, SpareRow)) { Icon = "coin", Note = limits < ShareRules.Spare(sim) ? s.Get("share.roomLimits", "limit", Whole(ctx, ShareRules.Limit(sim))) : owed == 0 ? s.Get("share.roomAll", "limit", Whole(ctx, ShareRules.Limit(sim))) : s.Get("share.roomOwing", "cash", Whole(ctx, cash), "owed", Whole(ctx, owed)) };
             if (owed > 0 && owed >= cash) Owing(ctx, row, cash, owed);
             return row;
         }
@@ -447,6 +447,7 @@ namespace Sim.View.Views
                 WhyVm room = WhyAll(ctx, SpareRow);
                 room.Title = s.Get("share.mayBuy");
                 room.Value = ctx.Fmt.Coins(ShareRules.Room(sim, c));
+                room.Rows.RemoveAll(r => r.Label == s.Get("why.share.limits")); // the list's, not this company's
                 room.Rows.Add(new WhyRowVm(s.Get("why.share.limit"), Whole(ctx, ShareRules.Limit(sim)), s.Get("why.share.limitNote")));
                 if (c.Paid > 0) room.Rows.Add(new WhyRowVm(s.Get("why.share.paid"), "\u2212" + Whole(ctx, c.Paid), s.Get("why.share.paidNote")));
                 room.Rows.Add(new WhyRowVm(s.Get("why.share.less"), ctx.Fmt.Coins(ShareRules.Room(sim, c))));
@@ -502,9 +503,10 @@ namespace Sim.View.Views
             {
                 long owed = ShareRules.Owed(sim);
                 vm.Title = s.Get("share.room");
-                vm.Value = ctx.Fmt.Coins(ShareRules.Spare(sim));
+                vm.Value = ctx.Fmt.Coins(System.Math.Min(ShareRules.Spare(sim), ShareRules.Limits(sim)));
                 vm.Rows.Add(new WhyRowVm(s.Get("why.share.cash"), Whole(ctx, sim.State.Ledger.Cash)));
                 vm.Rows.Add(new WhyRowVm(s.Get("why.share.owe"), owed == 0 ? "0" : "\u2212" + Whole(ctx, owed), s.Get("why.share.oweNote")));
+                if (ShareRules.Limits(sim) < ShareRules.Spare(sim)) vm.Rows.Add(new WhyRowVm(s.Get("why.share.limits"), Whole(ctx, ShareRules.Limits(sim)), s.Get("why.share.limitsNote", "limit", Whole(ctx, ShareRules.Limit(sim)))));
                 vm.Footnote = s.Get("why.share.borrowLesson");
                 return vm;
             }

@@ -346,7 +346,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             var vm = new SheetVm { Icon = "letter", Title = s.Get("letter.listTitle"), Subtitle = s.Get("letter.listSubtitle") };
             OnboardingDefs d = ctx.Sim.Config.Game.Onboarding;
-            vm.Lines.Add(new LineVm(ProgressSheet.Title(ctx), s.Get("letter.progressNote")) { Action = ActionVm.Open("progress", s.Get("action.open"), new SheetRequest("Progress", 0)) }); // first: it is what the player looks for here (Sprint 51, B11)
+            vm.Lines.Add(new LineVm(ProgressSheet.Title(ctx), s.Get(ProgressSheet.Last(ctx) ? "letter.reachedNote" : "letter.progressNote")) { Action = ActionVm.Open("progress", s.Get("action.open"), new SheetRequest("Progress", 0)) }); // first: it is what the player looks for here (Sprint 51, B11)
             foreach (int c in ctx.Sim.State.Guidance.Seen)
             {
                 string id = d.Chapters[c].Id;
@@ -573,7 +573,15 @@ namespace Sim.View.Views
         {
             var eras = ctx.Sim.Config.Game.Onboarding.Eras;
             int e = ctx.Sim.State.Era.Current;
-            return e + 1 >= eras.Count || eras[e + 1].DeveloperOnly ? ctx.Strings.Get("progress.reached." + eras[e].Id) : ctx.Strings.Get("progress.title." + eras[e + 1].Id);
+            return Last(ctx) ? ctx.Strings.Get("progress.reached." + eras[e].Id) : ctx.Strings.Get("progress.title." + eras[e + 1].Id);
+        }
+
+        /// <summary>No era follows this one: the page shows what it opened, not what the next needs.</summary>
+        public static bool Last(ViewContext ctx)
+        {
+            var eras = ctx.Sim.Config.Game.Onboarding.Eras;
+            int e = ctx.Sim.State.Era.Current;
+            return e + 1 >= eras.Count || eras[e + 1].DeveloperOnly;
         }
 
         public static SheetVm Build(ViewContext ctx)

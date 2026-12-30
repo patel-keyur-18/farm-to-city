@@ -253,6 +253,14 @@ namespace Sim.Core.Finance
 
         private static long Thousands(long money) { return money / (1000 * Money.Coin) * (1000 * Money.Coin); }
 
+        /// <summary>What the companies trading still take from you under the limit on each.</summary>
+        public static long Limits(Simulation sim)
+        {
+            long sum = 0;
+            foreach (CompanyState c in State(sim).Companies) if (c.Status == CompanyStatus.Trading) sum += Math.Max(0, Limit(sim) - c.Paid);
+            return sum;
+        }
+
         /// <summary>What you may still spend on a company's shares, the fee included.</summary>
         public static long Room(Simulation sim, CompanyState c) { return Math.Max(0, Math.Min(Spare(sim), Limit(sim) - c.Paid)); }
 

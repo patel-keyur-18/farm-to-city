@@ -175,7 +175,7 @@ namespace Sim.View.Views
             if (any)
             {
                 long used = d.OwnTotal + d.BoughtTotal;
-                vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plant.used", t), "cap", ctx.Fmt.Kg(CrewRules.SizeOf(sim, b).Capacity)), ctx.Fmt.Kg(used), Why, id + Used) { Icon = One(t) ? sim.Config.Game.Market.Goods[m.Lines[0].Inputs[0]].Id : "sack", Note = s.Get(BusinessWords.Key(ctx, "plant.usedValue", t), "own", ctx.Fmt.Kg(d.OwnTotal), "bought", ctx.Fmt.Kg(d.BoughtTotal)) });
+                vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plant.used", t), "cap", ctx.Fmt.Kg(System.Math.Max(used, PlantRules.HourCapacity(sim, b) * PlantRules.Hours(t)))), ctx.Fmt.Kg(used), Why, id + Used) { Icon = One(t) ? sim.Config.Game.Market.Goods[m.Lines[0].Inputs[0]].Id : "sack", Note = s.Get(BusinessWords.Key(ctx, "plant.usedValue", t), "own", ctx.Fmt.Kg(d.OwnTotal), "bought", ctx.Fmt.Kg(d.BoughtTotal)) });
                 var made = new List<string>();
                 for (int i = 0; i < m.Lines.Count; i++) if (d.Made[i] > 0) made.Add(sim.Config.Game.Market.Goods[m.Lines[i].Output].Id == "packed_milk" ? ctx.Fmt.Litres(d.Made[i]) + " " + s.Get(sim.Config.Game.Market.Goods[m.Lines[i].Output].NameKey).ToLowerInvariant() : ctx.Fmt.Kg(d.Made[i]) + " " + s.Get(sim.Config.Game.Market.Goods[m.Lines[i].Output].NameKey).ToLowerInvariant());
                 if (One(t)) { made.Clear(); made.Add(s.Get("textile.metres", "m", ctx.Fmt.Integer(d.Made[0]))); made.Add(s.Get("textile.seed", "kg", ctx.Fmt.Kg(PlantRules.Makes(sim, m.Lines[0].ByYield, m.Lines[0].By, used)))); }

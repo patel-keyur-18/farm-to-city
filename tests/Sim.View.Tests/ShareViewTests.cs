@@ -197,6 +197,25 @@ namespace Sim.View.Tests
             }
         }
 
+        // A founder richer than the limits sees what the companies still take, not all the cash (US-359).
+        [Test]
+        public void RoomToBuy_NeverMoreThanTheCompaniesTake()
+        {
+            Simulation sim = Situations.NewMall();
+            Situations.SetCash(sim, 26_00_00_000_00L);
+            Situations.Ok(sim, new BuyShares(Situations.T(sim), "salt", 1000));
+            ViewContext ctx = ViewKit2.Context(sim);
+            long limits = ShareRules.State(sim).Companies.Sum(c => ShareRules.Limit(sim) - c.Paid);
+            LineVm room = Line(ShareSheets.Build(ctx), "Room to buy");
+            Assert.That(room.Value, Is.EqualTo(ctx.Fmt.Coins(limits)));
+            Assert.That(room.Note, Does.StartWith("What the companies still take from you: at most "));
+            WhyVm why = WhyView.Build(ctx, room.WhyKey, room.WhyId);
+            Assert.That(why.Value, Is.EqualTo(room.Value));
+            Assert.That(why.Rows.Select(r => r.Label), Does.Contain("What the companies still take"));
+            LineVm one = Line(ShareSheets.Buy(ctx, Salt), "You may buy for");
+            Assert.That(WhyView.Build(ctx, one.WhyKey, one.WhyId).Rows.Select(r => r.Label), Has.None.EqualTo("What the companies still take"), "one company's page keeps to its own limit");
+        }
+
         // With what is left after "All you may" there is not enough for one share: the page says what one costs, and its amounts are greyed with their reason.
         [Test]
         public void NothingLeftToBuyWith()
