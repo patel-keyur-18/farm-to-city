@@ -1964,6 +1964,6 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 1. US-357: the shares page, a company's page and the buy card previewed (Preview 91), approved, then the code (ADR 0371)
 - [x] 2. US-165: the title's page, its banner and the choice previewed (Preview 92), approved with the goals, then the code (ADR 0372)
 - [ ] 3. US-358: the 1,000-seed run split and timed, the City's bots with their mill and mall, the checks and their fixes
-- [ ] 4. The independent review and its fixes; the pull request out of draft
+- [x] 4. The independent review and its fixes (ADR 0375); the pull request comes out of draft after US-359
 - [ ] 5. US-359: every 4B checklist row in the Editor, the towns, the Development build for the phone, then the Release build
 - [ ] 6. The balance run on the sprint's last code read in the background
