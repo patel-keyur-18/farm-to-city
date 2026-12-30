@@ -16,7 +16,7 @@
 2. **`CityWaysTests.WaysAndTitles`**, two game years on: the best way at most 20% over the worst, everything at once at most 20% over the best single way, prices off their rails, nobody below nothing, at most one road jammed. Titles: who goes for one mostly has it, who goes for none has none, about half of the towns hold one, none more than half of those.
 3. **Tricks over time** (`TricksPayNoBetterThanPlayingStraight`, `ResellingPaysNoBetterThanKeeping`): shares sold after each dividend and bought back, contracts ended after a season, businesses sold and founded again.
 4. **At one instant** (`GateTests.City4bZeroTime`): 20 runs of 600 random commands in real Cities, every title held in turn, mixed with trading, founding, selling and 4A's commands. Never a gain; all 17 of 4B's money commands are reached.
-5. **1,000 towns are five batches of 200** (`gh workflow run balance.yml --ref <branch> -f seeds=200 -f batches=5`). Each batch plays the next 200 seeds (`FTC_FIRST`) and must pass by itself, so no test had to change. The longest job of a batch takes about 2½ hours of the 350 minutes allowed.
+5. **1,000 towns are five batches of 200** (`gh workflow run balance.yml --ref <branch> -f seeds=200 -f batches=5`). Each batch plays the next 200 seeds (`FTC_FIRST`) and must pass by itself, so no test had to change. ADR 0016's older rule is about the median over all 1,000 towns, so its job plays them all at once: 200 at a time it reads 1.187 to 1.204, and one batch in five would fail a rule that holds. The longest job of a batch takes about 2½ hours of the 350 minutes allowed.
 
 ## Found
 

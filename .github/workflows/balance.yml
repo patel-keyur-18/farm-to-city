@@ -1,7 +1,8 @@
 # The balance set at full seed counts, about 5 hours (ADR 0307, ADR 0333). Runs once a week on main. Not part of the
 # pull request checks: when a branch changes a rule or a number in content/, start it by hand on that branch:
 #   gh workflow run balance.yml --ref <branch> -f seeds=200
-# Over 1,000 towns: five batches, each of the next 200 seeds and each passing by itself (US-358, ADR 0374):
+# Over 1,000 towns: five batches, each of the next 200 seeds and each passing by itself (US-358, ADR 0374).
+# Only ADR 0016's rule is about all the towns together, so its job plays every batch's seeds at once (about 25 minutes for 1,000):
 #   gh workflow run balance.yml --ref <branch> -f seeds=200 -f batches=5
 # It also runs on a pull request that changes this file, to prove the change works.
 name: Balance
@@ -53,9 +54,15 @@ jobs:
           SEEDS: ${{ inputs.seeds || '200' }}
           SEASONS: ${{ inputs.seasons }}
           BATCH: ${{ matrix.batch }}
+          BATCHES: ${{ inputs.batches || '1' }}
+          PART: ${{ matrix.run.part }}
           FILTER: ${{ inputs.filter || matrix.run.filter }}
         run: |
           export FTC_SEEDS="$SEEDS"
           export FTC_FIRST=$((SEEDS * BATCH))
+          if [ "$PART" = archetypes ]; then
+            if [ "$BATCH" != 0 ]; then echo "All the seeds are played by batch 0."; exit 0; fi
+            export FTC_SEEDS=$((SEEDS * BATCHES))
+          fi
           if [ -n "$SEASONS" ]; then export FTC_SEASONS="$SEASONS"; fi
           dotnet test tests/Sim.Core.Tests --configuration Release --no-build --filter "$FILTER" --logger "console;verbosity=detailed"
