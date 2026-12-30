@@ -1957,7 +1957,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 | US-357 | Shares | [F18.1](features/F18.1-investments.md) | 5 | Should | Done, approved |
 | US-165 | The City's title | [F18.3](features/F18.3-town-identity-and-districts.md) | 3 | Should | Done, approved |
 | US-358 | 4B's exploit checks and balance | [F20.1](features/F20.1-balancer-and-health-checks.md) | 8 | Must | Done, approved |
-| US-359 | The Editor check, the playtest town and the builds | [F10.5](features/F10.5-city-playtest-and-gate.md) | 5 | Must | To do |
+| US-359 | The Editor check, the playtest town and the builds | [F10.5](features/F10.5-city-playtest-and-gate.md) | 5 | Must | Done |
 
 **Order of work**
 
@@ -1965,5 +1965,5 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 - [x] 2. US-165: the title's page, its banner and the choice previewed (Preview 92), approved with the goals, then the code (ADR 0372)
 - [x] 3. US-358: the 1,000-seed run split and timed, the City's bots with their mill and mall, the checks and their fixes (ADR 0374)
 - [x] 4. The independent review and its fixes (ADR 0375); the pull request comes out of draft after US-359
-- [ ] 5. US-359: every 4B checklist row in the Editor, the towns, the Development build for the phone, then the Release build
+- [x] 5. US-359: every 4B checklist row in the Editor, the towns, the Development build for the phone, then the Release build
 - [ ] 6. The balance run on the sprint's last code read in the background

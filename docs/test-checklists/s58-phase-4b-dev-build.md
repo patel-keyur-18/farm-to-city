@@ -5,7 +5,7 @@
 - **Build:** Development, Sprint 58's branch
 - **Built from:** `402c2991`, 2026-12-30, with Xcode project `unity/FarmToCity/Builds/iOS`
 - **Device:** iPhone 13
-- **Tested by / date:**
+- **Tested by / date:** the owner, 2026-12-30: **passed** (figures below)
 - **How to install:** `how-to-build-ios.md`. **Install over the old app. Don't delete it first.**
 
 ## Before you install
@@ -15,6 +15,18 @@
 3. Switch to your **second** town (Settings → *Your towns*), then **Import** the City test town, `artifacts/playtest/FarmToCity-city-test.ftc`: a bot's town of about 2,400 people on about day 496, with big buildings, enlarged public buildings, the solar park, a mall, a textile mill, an IT firm, an export house and shares. Import it the day it is written; on a later day ask for it again (`playtest-save 1 <path> <commit> city`). Import replaces the open town; Export the second one first if it matters.
 
 The developer panel opens by holding the time card.
+
+## Result (the owner, 2026-12-30)
+
+**Passed.** Measured in the owner's own town (a Township, year 16; the screenshots):
+
+| View | Main p95 | GPU p95 | Over 25 ms | Rate | iOS will still give |
+| --- | --- | --- | --- | --- | --- |
+| Far zoom | 3.93 ms | 6.92 ms | 0.08% | 60.0 fps | 1,528 MB |
+| Close, on the village | 7.11 ms (one frame of 27.88) | 6.82 ms | 0.33% | 60.0 fps | 1,571 MB |
+| Far zoom, all 804 pictures loaded | 3.74 ms | 6.88 ms | 0.00% | 60.0 fps | 1,179 MB |
+
+Golden replays: ALL PASS. **Not in the screenshots:** the same figures in the City test town of 2,400 people (rows 3 to 5), which ADR 0341 §13's gate asks for.
 
 ## The phone's figures
 
