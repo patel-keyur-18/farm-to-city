@@ -19,6 +19,38 @@ namespace Sim.View.Tests
             return MapView.Build(ViewKit2.Clear(sim));
         }
 
+        // ADR 0376, Preview 94: a dairy whose mix asks for more than its dairyman has time for says so on its milk, on what falls short and in the Why?; one that keeps up says nothing.
+        [Test]
+        public void Dairy_MoreAskedThanItCanWork()
+        {
+            Simulation sim = Situations.Dairy();
+            Business b = sim.State.Businesses.Businesses.Single(x => BusinessRules.TypeOf(sim, x).Id == "dairy");
+            LineVm Milk() { return BusinessSheet.Build(ViewKit2.Context(sim), b.Id, "supply").Lines.Single(l => l.WhyKey == "dairyMilkADay"); }
+            LineVm Mix(string good) { return BusinessSheet.Build(ViewKit2.Context(sim), b.Id, "settings").Lines.Single(l => l.WhyKey == "recipeMix" && l.Icon == good); }
+            Assert.That(Milk().Note, Is.Null, "a small town's mix is a day's work at most");
+            Assert.That(Mix("curd").Note, Is.Null);
+
+            long T() { return sim.State.Clock.SimTime; }
+            Assert.That(sim.Execute(new SetMix(T(), b.Id, "paneer", 200_000)).Accepted);
+            Assert.That(sim.Execute(new SetMix(T(), b.Id, "curd", 3_000_000)).Accepted);
+            Assert.That(sim.Execute(new SetBusiness(T(), b.Id, 8, 18, b.Fee, BusinessRules.MilkFor(BusinessRules.TypeOf(sim, b), b.Mix), true)).Accepted);
+            ViewContext ctx = ViewKit2.Context(sim);
+            long work = BusinessRules.DayWork(sim, b);
+            LineVm milk = Milk();
+            Assert.That(milk.Value, Is.EqualTo(ctx.Fmt.Litres(work)));
+            Assert.That(milk.Note, Is.EqualTo("All your dairyman can handle in a day. The mix asks for 4,000 L."));
+            Assert.That(milk.Action.Detail, Is.Not.EqualTo(milk.Value), "Change goes to another amount");
+            Assert.That(Mix("paneer").Note, Is.Null, "made first, and whole");
+            Assert.That(Mix("curd").Note, Is.EqualTo("Your dairyman has time for " + ctx.Fmt.Kg(BusinessRules.MakesADay(sim, b)[sim.Config.Game.Market.IndexOf("curd")]) + " of it. Paneer comes first."));
+
+            WhyVm why = WhyView.Build(ctx, "dairyMilkADay", b.Id);
+            Assert.That(why.Value, Is.EqualTo(milk.Value));
+            Assert.That(why.Rows.Select(r => r.Value), Does.Contain("4,000 L").And.Contain(milk.Value));
+            Assert.That(why.Footnote, Does.Contain("longer hours or a more skilled dairyman").And.Not.Contain("night"), "no night shift is offered here");
+            Assert.That(sim.Execute(new SetBusiness(T(), b.Id, 7, 19, b.Fee, b.OwnPerDay, true)).Accepted);
+            Assert.That(WhyView.Build(ViewKit2.Context(sim), "dairyMilkADay", b.Id).Footnote, Does.Not.Contain("longer hours"), "these are the longest");
+        }
+
         // AC-16: whoever works a business is seen there while it's open: the hired worker as themselves, not also at home, gone when it
         // shuts; run by you, you're there instead of on the fields.
         [Test]

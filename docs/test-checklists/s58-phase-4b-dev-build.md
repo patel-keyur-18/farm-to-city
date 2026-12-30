@@ -77,5 +77,6 @@ The developer panel opens by holding the time card.
 | 33 | People → Town → the first line → See | You can tell at a glance how near each title is and what each would give; the five crests tell apart | |
 | 34 | When a Winter ends with a goal reached (or two: choose one) | The banner comes over the town and reads well; one tap chooses, and the Town page's first line says the title and until when | |
 | 35 | A business you own → Sell → read down to the buttons → List it (don't hold) | You know before you sell that you can't open that kind again for a year, on the page and on the card, also at 125% | |
+| 36 | Your dairy → Supply → the *?* of *Milk a day*, then Settings → *Curd a day* (the City test town) | You can tell at a glance why it takes less milk than the mix asks for, and what would make more | |
 
 **What to report:** the screenshots of rows 3 and 4, the seconds of row 5, and anything that looked wrong, crowded or unclear.

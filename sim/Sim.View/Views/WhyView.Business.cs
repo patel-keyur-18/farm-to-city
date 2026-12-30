@@ -445,9 +445,21 @@ namespace Sim.View.Views
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
             long herd = 0;
             foreach (long ml in BusinessRules.HerdMilk(sim)) herd += ml;
-            WhyVm vm = New(ctx, "why.dairyMilkADay.title", ctx.Fmt.Litres(b.OwnPerDay));
+            WhyVm vm = New(ctx, "why.dairyMilkADay.title", ctx.Fmt.Litres(BusinessRules.MilkADay(sim, b)));
             Row(vm, ctx, "why.dairyMilkADay.need", ctx.Fmt.Litres(BusinessRules.MilkFor(t, b.Mix)));
+            long work = BusinessRules.DayWork(sim, b);
+            bool full = b.OwnPerDay > work;
+            if (full)
+                vm.Rows.Add(new WhyRowVm(ctx.Strings.Get(b.Worker == WorkerKind.Founder ? "why.dairyMilkADay.workYou" : NightRules.Active(sim, b) ? "why.dairyMilkADay.workNight" : "why.dairyMilkADay.work",
+                    "role", ctx.Strings.Get("business.role." + t.Worker), "hours", BusinessWords.Hours(ctx, b.OpenHour, b.CloseHour)), ctx.Fmt.Litres(work)));
             Row(vm, ctx, "why.dairyMilkADay.herd", ctx.Fmt.Litres(herd));
+            if (full)
+            {
+                // Only the ways that are open now.
+                bool longer = b.CloseHour - b.OpenHour < BusinessSheet.LongestDay(), night = NightRules.CanStart(sim, b) == Sim.Core.Commands.RejectReason.None;
+                vm.Footnote = ctx.Strings.Get("why.dairyMilkADay.full" + (longer ? "Hours" : "") + (night ? "Night" : ""), "role", ctx.Strings.Get("business.role." + t.Worker));
+                return vm;
+            }
             Text(vm, ctx, b.BuyFromMarket ? "why.dairyMilkADay.neighbours" : "why.dairyMilkADay.yoursOnly");
             Text(vm, ctx, "why.dairyMilkADay.spoils");
             return vm;

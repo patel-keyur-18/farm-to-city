@@ -235,7 +235,7 @@ namespace Sim.Core.Business
             Fixed index = sim.State.Market.PriceIndex;
             var made = new long[mix.Length];
             long milkCost = 0;
-            if (t.TakesMilk) made = DairyDay(sim, t, mix, milkPerDay, true, out milkCost); // made as far as the milk goes
+            if (t.TakesMilk) made = DairyDay(sim, t, mix, milkPerDay, UsualDay(t), true, out milkCost); // made as far as the milk goes
             else
             {
                 foreach (int p in t.Products) made[p] += mix[p];
@@ -364,11 +364,11 @@ namespace Sim.Core.Business
         /// A day at the dairy as the plan sees it (§3.9b, §3.9c): the milk in at 6:00 (your herd's up to the day's amount, then
         /// neighbours' if allowed), each recipe in order toward the mix within the day's rate. Returns what's made; the milk's cost.
         /// </summary>
-        private static long[] DairyDay(Simulation sim, BusinessTypeDef t, long[] mix, long perDay, bool neighbours, out long milkCost)
+        private static long[] DairyDay(Simulation sim, BusinessTypeDef t, long[] mix, long perDay, long capacity, bool neighbours, out long milkCost)
         {
             var kinds = sim.Config.Game.Livestock.Animals;
             var stock = new long[mix.Length];
-            long room = perDay, capacity = t.GramsPerHour * (t.CloseHour - t.OpenHour);
+            long room = System.Math.Min(perDay, capacity); // no more than can be worked that day (ADR 0376)
             long[] herd = HerdMilk(sim);
             milkCost = 0;
             for (int k = 0; k < kinds.Count && room > 0; k++)
@@ -396,6 +396,22 @@ namespace Sim.Core.Business
             }
             return made;
         }
+
+        /// <summary>What a worker of usual skill works in the type's usual day, in grams or millilitres of its inputs: the plan's day.</summary>
+        public static long UsualDay(BusinessTypeDef t) { return t.GramsPerHour * (t.CloseHour - t.OpenHour); }
+
+        /// <summary>What the dairy can work in a day as it stands: its worker's rate over its hours, and the night shift's over the night's. A manager's mis-set day is not counted: that milk is the cost of the mistake.</summary>
+        public static long DayWork(Simulation sim, Business b)
+        {
+            Worker night = NightRules.Active(sim, b) ? NightRules.Of(sim, b) : null;
+            return Rate(sim, b, null) * (b.CloseHour - b.OpenHour) + (night == null ? 0 : Rate(sim, b, night) * NightRules.Hours(sim));
+        }
+
+        /// <summary>The milk a business takes a day, millilitres: what you set, and at a dairy never more than it can work that day, so none is bought to go sour (ADR 0376). A tea stall's is what you set.</summary>
+        public static long MilkADay(Simulation sim, Business b) { return TypeOf(sim, b).IsShop ? b.OwnPerDay : System.Math.Min(b.OwnPerDay, DayWork(sim, b)); }
+
+        /// <summary>What a dairy makes of its mix in a day with the milk it takes: its recipes in order, as far as its worker's time goes.</summary>
+        public static long[] MakesADay(Simulation sim, Business b) { return DairyDay(sim, TypeOf(sim, b), b.Mix, b.OwnPerDay, DayWork(sim, b), b.BuyFromMarket, out long _); }
 
         /// <summary>The goods a recipe type buys in (atta for the bakery), in recipe order, each once.</summary>
         public static List<int> BoughtInputs(BusinessTypeDef t)
@@ -872,10 +888,14 @@ namespace Sim.Core.Business
         /// <summary>The rate an hour (spec 015 §3.4): its grams an hour × its worker's share (a skill-50 worker's is 1); yours as rated when you run it.</summary>
         public static long Capacity(Simulation sim, Business b, Worker by = null)
         {
+            return ManagerRules.Scale(sim, b, Rate(sim, b, by)); // a mis-set day makes only part of it (spec 028 §3.2)
+        }
+
+        private static long Rate(Simulation sim, Business b, Worker by)
+        {
             BusinessTypeDef t = TypeOf(sim, b);
             Worker w = by ?? HiredWorker(sim, b);
-            long rate = w == null ? t.GramsPerHour : WorkRules.RelativeOutput(sim, w).MulRatio(t.GramsPerHour, 1).RoundToLong();
-            return ManagerRules.Scale(sim, b, rate); // a mis-set day makes only part of it (spec 028 §3.2)
+            return w == null ? t.GramsPerHour : WorkRules.RelativeOutput(sim, w).MulRatio(t.GramsPerHour, 1).RoundToLong();
         }
 
         /// <summary>The product of the worker's two traits' <paramref name="factor"/> (creative's sale, frugal's costs); 1 when you run it.</summary>
@@ -1368,7 +1388,7 @@ namespace Sim.Core.Business
             {
                 BusinessTypeDef mt = TypeOf(sim, b);
                 if (b.Status != BusinessStatus.Open || !(mt.TakesMilk || mt.IsPlant) || !Staffed(sim, b) || IdleToday(sim, b, mt)) continue; // nobody to work it today: the co-op takes it
-                long room = mt.IsPlant ? PlantMilkOwn(sim, b) : b.OwnPerDay;
+                long room = mt.IsPlant ? PlantMilkOwn(sim, b) : MilkADay(sim, b);
                 for (int k = 0; k < kinds.Count; k++)
                 {
                     int good = sim.Config.Game.Market.IndexOf("milk_" + kinds[k].Id);
