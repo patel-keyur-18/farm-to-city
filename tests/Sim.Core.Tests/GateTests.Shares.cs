@@ -12,7 +12,7 @@ namespace Sim.Core.Tests
     /// <summary>US-357's balance (spec 053 §9, AC-13): what a year does to 1,00,000 coins in each kind of company and in all six, with the town's own news, troubles and failures.</summary>
     public partial class GateTests
     {
-        private static int ShareSeeds { get { return int.TryParse(Environment.GetEnvironmentVariable("FTC_SEEDS"), out int n) ? Math.Max(2, n / 4) : 6; } }
+        private static int ShareSeeds { get { return int.TryParse(Environment.GetEnvironmentVariable("FTC_SEEDS"), out int n) ? Math.Max(40, n / 4) : 6; } } // 40 towns are 600 years: one year in ten can't be judged on fewer
 
         private sealed class ShareYears
         {
