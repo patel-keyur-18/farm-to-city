@@ -1,7 +1,7 @@
 # 0372. US-165 the City's title as built
 
 - **Date:** 2026-12-30
-- **Status:** Accepted; the owner approved Preview 92 with the goals (2026-12-30); the build waits for the owner's review
+- **Status:** Accepted; the owner approved Preview 92 with the goals and the build (2026-12-30)
 - **Related:** ADR 0341 (§10), 0364 (you choose when several goals are reached), 0145 (the environment score), 0355 (graduates), 0368 (season contracts); spec 053 §3.4
 
 ## Decided by the owner
