@@ -89,10 +89,14 @@ namespace Sim.View.Tests
             Ok(sim, new JoinHolding(T(sim), Of(sim, "bakery").Id));
             hub = BusinessHub.Build(ViewKit2.Context(sim), BusinessHub.GroupTab);
             Assert.That(hub.Lines.First(l => l.WhyKey == "holdingSave" && l.WhyId == Of(sim, "flour_mill").Id).Note, Does.Contain("gets back"));
-            Assert.That(hub.Lines.Single(l => l.Label == "Judged on").Note, Does.Contain("profit, plus"));
+            Assert.That(hub.Lines.Single(l => l.Label == "Goal").Note, Does.Contain("profit, plus"));
             Whys(sim, hub);
             SheetVm card = BusinessSheet.Build(ViewKit2.Context(sim), Of(sim, "bakery").Id, BusinessSheet.Today);
             Assert.That(card.Lines.Any(l => l.Label == "General manager"), Is.True);
+            // They set the group's days as a manager does (ADR 0378): no daily choice is left on its pages, under their name.
+            SheetVm settings = BusinessSheet.Build(ViewKit2.Context(sim), Of(sim, "bakery").Id, BusinessSheet.Settings);
+            Assert.That(ManagerDayViewTests.Buttons(settings).Select(a => a.Create(T(sim))?.GetType()).Intersect(ManagerDayViewTests.Daily), Is.Empty);
+            Assert.That(settings.Lines.Count(l => l.Note != null && l.Note.StartsWith("Set each morning by")), Is.GreaterThanOrEqualTo(3));
             Whys(sim, card);
 
             sim.AdvanceTo((T(sim) / sim.Clock.SecondsPerSeason + 1) * sim.Clock.SecondsPerSeason + 2 * 3600);

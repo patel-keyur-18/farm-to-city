@@ -1,0 +1,56 @@
+using System.IO;
+using NUnit.Framework;
+using Sim.Core.Business;
+using Sim.Core.Commands;
+using Sim.Core.People;
+using Sim.Core.Saves;
+using static Sim.Core.Tests.PeopleKit;
+using static Sim.Core.Tests.TestSim;
+
+namespace Sim.Core.Tests
+{
+    public partial class MigrationTests
+    {
+        /// <summary>Written while schema 48 was current: a bakery whose manager has reported one season, its day at the start and the end kept (FTC_UPDATE_SAVES=1).</summary>
+        private static string Managed48Fixture { get { return Path.Combine(Dir, "schema48-managed.ftc"); } }
+
+        private static void WriteManaged48()
+        {
+            Assert.That(SaveCodec.SchemaVersion, Is.EqualTo(48), "this fixture is the schema-48 one");
+            Simulation sim = ManagerTests.Township();
+            Business.Business b = InvoiceTests.Found(sim, "bakery");
+            Ok(sim, new SetMix(sim.State.Clock.SimTime, b.Id, "pav", 1000));
+            ManagerTests.Manage(sim, b);
+            sim.AdvanceTo(BusinessTests.NextClose(sim) + 3600);
+            File.WriteAllBytes(Managed48Fixture, SaveCodec.Write(sim.State.Clone(), sim.Config, Wall0, maxLogEntries: 0));
+        }
+
+        // ADR 0378: the report still knows what the manager found and what he left.
+        [Test]
+        public void Managed48()
+        {
+            SimConfig config = ManagerTests.Township().Config;
+            LoadResult r = SaveCodec.Read(File.ReadAllBytes(Managed48Fixture), config, MinSchema);
+            Assert.That(r.Error, Is.EqualTo(SaveError.None), r.Detail);
+            int pav = config.Game.Market.IndexOf("pav");
+            ManagerRecord m = r.State.People.Workers.Find(w => w.Mgr != null).Mgr;
+            Assert.That((m.ReportWas.Goods[pav], m.ReportDay.Goods[pav] > 1000, m.Began != null), Is.EqualTo((1000L, true, true)));
+        }
+
+        // A town from before keeps its manager; its history can't replay under the new rule, so it is its own replay base.
+        [Test]
+        public void Older_Managers_Set_The_Whole_Day()
+        {
+            Simulation sim = ManagerTests.Township();
+            Business.Business b = InvoiceTests.Found(sim, "bakery");
+            Ok(sim, new SetMix(sim.State.Clock.SimTime, b.Id, "pav", 1000));
+            ManagerTests.Manage(sim, b);
+            LoadResult r = SaveCodec.Read(SaveCodec.Write(sim.State.Clone(), sim.Config, Wall0, schema: 47), sim.Config, MinSchema);
+            Assert.That(r.Error, Is.EqualTo(SaveError.None), r.Detail);
+            Assert.That((r.State.CommandLog.Base != null, r.State.CommandLog.Entries.Count), Is.EqualTo((true, 0)));
+            Simulation now = Simulation.FromState(sim.Config, r.State);
+            InvoiceTests.ToHour(now, 7, 1);
+            Assert.That(now.State.Businesses.Find(b.Id).Mix[sim.Config.Game.Market.IndexOf("pav")], Is.GreaterThan(1000));
+        }
+    }
+}

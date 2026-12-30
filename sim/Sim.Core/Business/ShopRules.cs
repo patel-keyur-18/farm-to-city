@@ -1133,6 +1133,51 @@ namespace Sim.Core.Business
             return n;
         }
 
+        /// <summary>
+        /// What your shop would sell a day of a good (cups of chai) at another price and quality: each group's demand at the shops' mean price, by its share against every other
+        /// shop of its kind open now (spec 017 §3.3), its stars and marketing as they are and nobody waiting.
+        /// </summary>
+        internal static long ExpectedAt(Simulation sim, Business b, int good, Fixed factor, int quality)
+        {
+            ShopKind kind = BusinessRules.TypeOf(sim, b).Kind;
+            Fixed fee = kind != ShopKind.Grocery && sim.State.Treasury != null ? sim.State.Treasury.MarketRate : Fixed.Zero, others = Fixed.One - MallRules.Takes(sim, kind, false);
+            long n = 0;
+            foreach (ShopGroup g in Groups)
+            {
+                long demand = DemandPerDay(sim, kind, good, g);
+                if (demand <= 0) continue;
+                Fixed mine = Attract(sim, factor, quality, b.Stars, Metres(sim, g, b.TileId), Fixed.Zero, b.MarketLift, g == ShopGroup.Town ? b.KhataLiftNow : Fixed.Zero, Front(sim, b)).Total;
+                Fixed all = mine, weighted = mine * factor;
+                foreach (Rival r in sim.State.Shops.All())
+                {
+                    if (r.Kind != kind || r.Mall) continue;
+                    Fixed a = Attract(sim, r, g).Total;
+                    all += a;
+                    weighted += a * r.PriceFactor;
+                }
+                foreach (Business x in sim.State.Businesses.Businesses)
+                {
+                    if (x == b || x.Status != BusinessStatus.Open || BusinessRules.TypeOf(sim, x).Kind != kind) continue;
+                    Fixed a = Attract(sim, x, g).Total;
+                    all += a;
+                    weighted += a * x.PriceFactor;
+                }
+                Fixed mean = weighted / all * (Fixed.One + fee);
+                Fixed share = mine / all * others * (mean == Fixed.One ? Fixed.One : Fixed.Pow(Fixed.One / mean, Defs(sim).Kind(kind).Elasticity));
+                n += share.MulRatio(demand, 1).FloorToLong();
+            }
+            return n;
+        }
+
+        /// <summary>The most a shop serves in a day: its rate by its worker over the hours customers come.</summary>
+        internal static long DayCapacity(Simulation sim, Business b, BusinessTypeDef t)
+        {
+            if (t.CapacityPerHour <= 0) return long.MaxValue;
+            People.Worker w = BusinessRules.HiredWorker(sim, b);
+            long rate = w == null ? t.CapacityPerHour : People.WorkRules.RelativeOutput(sim, w).MulRatio(t.CapacityPerHour, 1).RoundToLong();
+            return rate * (t.IsMeals ? MealsRules.SittingHours(t) : Defs(sim).CloseHour - Defs(sim).OpenHour);
+        }
+
         /// <summary>The square's tile for a pitch, or the acre.</summary>
         public static int SiteTile(Simulation sim, int pitch, int tile) { return pitch >= 0 ? Defs(sim).SquareTile : tile; }
 
@@ -1247,7 +1292,7 @@ namespace Sim.Core.Business
         }
 
         /// <summary>A litre of the tea stall's milk as the plan sees it: your herd's at the co-op's price while it lasts, else neighbours'.</summary>
-        private static Fixed MilkCost(Simulation sim, BusinessTypeDef t)
+        internal static Fixed MilkCost(Simulation sim, BusinessTypeDef t)
         {
             long[] herd = BusinessRules.HerdMilk(sim);
             var kinds = sim.Config.Game.Livestock.Animals;

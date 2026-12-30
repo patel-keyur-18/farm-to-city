@@ -12,7 +12,7 @@ namespace Sim.Core.Business
 {
     /// <summary>
     /// Managers (spec 028 §3.2, ADR 0157): a worker record that runs a business and works it himself (Sprint 25 balance, ADR 0164): he is its one worker,
-    /// nobody else is hired. He sets what his style says each morning (price or fee, quality, stock, inputs ahead), mis-sets some days by his stars,
+    /// nobody else is hired. He sets the day each morning by your goal (<see cref="ManagerChoices"/>), mis-sets some days by his stars,
     /// is paid a base wage upfront and a share of the profit at the close, and reports against the target you set.
     /// </summary>
     public static class ManagerRules
@@ -76,7 +76,7 @@ namespace Sim.Core.Business
             var w = new Worker
             {
                 Id = s.NextWorkerId++, Place = b.Id, CitizenId = a.CitizenId, Name = a.Name, Skill = c == null ? Fixed.FromInt(a.Skill) : c.Crafting,
-                Trait1 = a.Trait1, Trait2 = a.Trait2, Wage = wage, Fairness = fairness, HiredAt = t, Mgr = new ManagerRecord { Style = StyleOf(sim, a) },
+                Trait1 = a.Trait1, Trait2 = a.Trait2, Wage = wage, Fairness = fairness, HiredAt = t, Mgr = new ManagerRecord { Style = StyleOf(sim, a), Began = ManagerChoices.DayOf(sim, b) },
             };
             s.Workers.Add(w);
             s.Applicants.Remove(a);
@@ -158,8 +158,8 @@ namespace Sim.Core.Business
         // ---- the morning ----
 
         /// <summary>
-        /// At the truck's hour, before the stalls fill and the makers start (spec 028 §3.2): each open, managed business's manager sets what
-        /// his style says, draws whether he mis-sets the day, and hires if nobody works it. Once a day, in business order.
+        /// At the truck's hour, before the stalls fill and the makers start (spec 028 §3.2): each open, managed business's manager draws
+        /// whether he mis-sets the day and sets its choices for the goal (<see cref="ManagerChoices"/>). Once a day, in business order.
         /// </summary>
         internal static void Morning(Simulation sim)
         {
@@ -179,47 +179,7 @@ namespace Sim.Core.Business
                     m.Mgr.MisToday = true;
                     m.Mgr.MisDays++;
                 }
-                SetByStyle(sim, b, StyleOf(sim, m));
-            }
-        }
-
-        /// <summary>What a style sets on each kind of business (gap 5): shops their price and quality, the mill its fee, the makers days of inputs ahead; a kiln nothing.</summary>
-        internal static void SetByStyle(Simulation sim, Business b, ManagerStyleDef style)
-        {
-            BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
-            if (t.IsShop)
-            {
-                ShopRules.SetLook(sim, b, style.PriceFactor, style.Quality);
-                if (ShopRules.Stocked(t))
-                {
-                    long[] one = ShopRules.DefaultPutOut(sim, t, b.TileId);
-                    for (int g = 0; g < one.Length; g++) if (one[g] > 0) b.PutOut[g] = one[g] * style.StockDays;
-                }
-            }
-            else if (t.IsTuition) TuitionRules.SetNearest(sim, b, style.PriceFactor);
-            else if (t.IsMillTrade || t.Input >= 0 && !t.ByRecipe && !t.IsKiln) b.Fee = t.Fee * style.PriceFactor;
-            if (t.ByRecipe && !t.TakesMilk && b.BuyFromMarket) BuyAhead(sim, b, t, style.StockDays);
-        }
-
-        /// <summary>Tops up the bought inputs to <paramref name="days"/> days of the day's mix, at today's import price, as far as the business's cash goes.</summary>
-        private static void BuyAhead(Simulation sim, Business b, BusinessTypeDef t, int days)
-        {
-            long now = sim.State.Clock.SimTime;
-            foreach (int g in BusinessRules.BoughtInputs(t))
-            {
-                long perDay = 0;
-                foreach (RecipeDef r in t.Recipes)
-                    foreach (KeyValuePair<int, long> kv in r.Inputs)
-                        if (kv.Key == g) perDay += (long)((System.Numerics.BigInteger)kv.Value * b.Mix[r.Output] + r.OutputGrams - 1) / r.OutputGrams;
-                long want = perDay * days - b.Stock[g];
-                if (want <= 0) continue;
-                long value = MarketRules.Value(sim, g, want, BusinessRules.ImportPrice(sim, b, g));
-                if (value <= 0 || value > BusinessBooks.CanSpend(sim, b)) continue; // never past the overdraft: he waits
-                BusinessBooks.Draw(sim, b, value);
-                b.Ledger.Post(now, sim.Period, "ledger.boughtAtMarket", "business:" + b.Id, new Posting(Account.BusinessStock, value), new Posting(Account.Cash, -value));
-                b.Stock[g] += want;
-                b.StockCost[g] += value;
-                SupplyRules.Bought(sim, b, g, want);
+                ManagerChoices.Set(sim, b, StyleOf(sim, m), m.Mgr.Target);
             }
         }
 
@@ -288,6 +248,8 @@ namespace Sim.Core.Business
             if (r.Misses >= 2) HrRules.SetMood(sim, m, Defs(sim).MissedMood);
             r.Days = 0;
             r.MisDays = 0;
+            r.ReportWas = r.Began;
+            r.ReportDay = r.Began = ManagerChoices.DayOf(sim, b);
             sim.Emit(new ManagerReported(sim.State.Clock.SimTime, b.Id, m.Id, r.ReportMet, r.ReportShare));
         }
 

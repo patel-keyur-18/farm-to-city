@@ -32,7 +32,7 @@ namespace Sim.View.Views
         /// <summary>A size's tonnes a day: 14, or 5.6.</summary>
         internal static string Tonnes(ViewContext ctx, long grams) { return grams % 1_000_000 == 0 ? ctx.Fmt.Integer(grams / 1_000_000) : ctx.Fmt.Decimal1(Fixed.FromRatio((int)(grams / 1000), 1000)); }
 
-        private static string LineName(ViewContext ctx, PlantLine l)
+        internal static string LineName(ViewContext ctx, PlantLine l)
         {
             var s = ctx.Strings;
             return s.Get("plant.line", "output", s.Get(ctx.Sim.Config.Game.Market.Goods[l.Output].NameKey), "input", InputsName(ctx, l));
@@ -268,6 +268,7 @@ namespace Sim.View.Views
             var sw = new LineVm(s.Get("plant.switch"), s.Get(on ? "plant.switchOn" : "plant.switchOff"), Why, (id * 10L + line) * 100 + Switch);
             sw.Action = ActionVm.Checked(ctx, "switch", s.Get(on ? "mill.turnOff" : "mill.turnOn"), null, ActionKind.Secondary, at => new SetPlantLine(at, id, line, !on));
             vm.Lines.Add(sw);
+            ManagerDaySheet.Mark(ctx, vm, b); // a manager runs the lines that pay (ADR 0378)
             vm.Lines.Add(LineVm.Header(s.Get("plant.ownHeader", "input", InputsName(ctx, l))));
             foreach (long step in OwnSteps)
             {

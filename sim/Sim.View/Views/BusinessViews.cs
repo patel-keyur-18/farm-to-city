@@ -486,6 +486,7 @@ namespace Sim.View.Views
             else if (tab == Settings) AddSettings(ctx, vm, b, t);
             else if (tab == Books) BusinessBooksSheet.AddBooks(ctx, vm, b);
             else AddToday(ctx, vm, b, t);
+            if (tab != Settings) ManagerDaySheet.Mark(ctx, vm, b); // the Supply page's milk and buying, the IT firm's desks
             return vm;
         }
 
@@ -661,7 +662,13 @@ namespace Sim.View.Views
             if (!t.Headless) BenefitSheet.AddSection(ctx, vm, b.Id); // spec 028 §3.8: what it gives its workers; a truck company has no head to give them to
             if (!t.IsMall) WorkplaceSheet.AddSection(ctx, vm, b.Id); // spec 028 §3.9: what each rule needs here
             BenefitSheet.AddNight(ctx, vm, b); // and a night shift when the day shift can't keep up
-            ManagerSheet.MarkSet(ctx, vm, b); // what he sets each morning is no longer yours to change
+            // What a manager sets each morning is no longer yours to change: one section under his own, as a shop has (Preview 95).
+            List<LineVm> set = ManagerDaySheet.Mark(ctx, vm, b, true);
+            if (set.Count == 0 || t.IsHotel || t.IsHardware) return;
+            vm.Lines.RemoveAll(set.Contains);
+            int at = System.Math.Max(0, vm.Lines.FindIndex(l => l.IsHeader && l.Label == ctx.Strings.Get("exit.section"))); // no worth shown: the day leads
+            vm.Lines.InsertRange(at, set);
+            vm.Lines.Insert(at, LineVm.Header(ctx.Strings.Get("shop.dayHeader")));
         }
 
         /// <summary>A shop's (Preview 65 A, ADR 0324): the day's choices, marketing, the manager (first once he runs it) and benefits; its cash, worth, selling and closing last.</summary>
@@ -683,7 +690,7 @@ namespace Sim.View.Views
                 vm.Lines.Add(new LineVm(s.Get("shophouse.moveRow"), s.Get("shophouse.moveRowValue"))
                     { Action = ActionVm.Open("moveShop", s.Get("shophouse.move"), new SheetRequest(ShopMoveSheet.Kind, b.Id)) });
             AddClose(ctx, vm, b, t);
-            ManagerSheet.MarkSet(ctx, vm, b);
+            ManagerDaySheet.Mark(ctx, vm, b, true);
         }
 
         private static void AddSettingsCore(ViewContext ctx, SheetVm vm, Business b, BusinessTypeDef t)
@@ -735,7 +742,7 @@ namespace Sim.View.Views
             long ownNow = b.OwnPerDay;
             bool market = b.BuyFromMarket;
             int open = b.OpenHour, close = b.CloseHour;
-            var feeLine = new LineVm(s.Get("business.fee"), ctx.Fmt.PricePerKg(fee * sim.State.Market.PriceIndex), "businessFee", b.Type);
+            var feeLine = new LineVm(s.Get("business.fee"), ctx.Fmt.PricePerKg(fee * sim.State.Market.PriceIndex), "businessFee", 1000 + b.Id);
             feeLine.Action = ActionVm.Checked(ctx, "fee", s.Get("business.change"), ctx.Fmt.PricePerKg(nextFee * sim.State.Market.PriceIndex), ActionKind.Secondary,
                 at => new SetBusiness(at, id, open, close, nextFee, ownNow, market));
             vm.Lines.Add(feeLine);
@@ -784,7 +791,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             long id = b.Id;
             // A dairy in a large town: its mix asks for more than its worker has time for (ADR 0376). A recipe earlier in the list is made first.
-            long[] makes = t.TakesMilk && Milk(sim, b) > BusinessRules.DayWork(sim, b) ? BusinessRules.MakesADay(sim, b) : null;
+            long[] makes = t.TakesMilk && !ManagerSheet.Sets(ctx, b) && Milk(sim, b) > BusinessRules.DayWork(sim, b) ? BusinessRules.MakesADay(sim, b) : null;
             int first = -1;
             foreach (int p in t.Products)
             {

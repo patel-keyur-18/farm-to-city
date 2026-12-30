@@ -88,7 +88,8 @@ namespace Sim.View.Views
                 row.Add(pick);
                 earns.Add(ctx.Fmt.Integer((level - d.CostShare).MulRatio(100, 1).RoundToLong()));
             }
-            vm.Lines.Add(new LineVm(null, null) { Buttons = row });
+            if (ManagerSheet.Sets(ctx, b)) vm.Lines.Add(new LineVm(s.Get("shop.price"), Level(ctx, b.PriceFactor), Why, id * 100 + Share) { Icon = "coin", Note = s.Get("manager.setBy", "name", ManagerDaySheet.Setter(ctx, b)) });
+            else vm.Lines.Add(new LineVm(null, null) { Buttons = row });
             vm.Lines.Add(new LineVm(s.Get("hardware.earn"), s.Get("hardware.earnValue", "list", string.Join(" · ", earns)), Why, id * 100 + Earn) { Icon = "coin" });
             vm.Lines.Add(new LineVm(s.Get("hardware.bill"), s.Get("hardware.billValue", "share", Cost(ctx, d)), Why, id * 100 + Bill) { Icon = "coin" });
         }

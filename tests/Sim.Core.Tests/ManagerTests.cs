@@ -10,12 +10,12 @@ using static Sim.Core.Tests.PeopleKit;
 
 namespace Sim.Core.Tests
 {
-    /// <summary>US-124 (spec 028 §3.2, ADR 0157): a manager's post and wage, one a business, what each style sets, the mis-set day, the close report and passive income.</summary>
+    /// <summary>US-124 (spec 028 §3.2, ADR 0157): a manager's post and wage, one a business, the mis-set day, the close report and passive income.</summary>
     public class ManagerTests
     {
         private const long Day = 86_400, Hour = 3600;
 
-        private static Simulation Township() { return InvoiceTests.Township(); }
+        internal static Simulation Township() { return InvoiceTests.Township(); }
 
         private static void Reconciles(Simulation sim)
         {
@@ -140,7 +140,7 @@ namespace Sim.Core.Tests
             Reconciles(sim);
         }
 
-        private static Business.Business Stall(Simulation sim, string type)
+        internal static Business.Business Stall(Simulation sim, string type)
         {
             Ok(sim, new FoundBusiness(sim.State.Clock.SimTime, type, 0, 200_000 * Coin, false, null, 0));
             Business.Business b = sim.State.Businesses.Businesses.Last();
@@ -150,41 +150,6 @@ namespace Sim.Core.Tests
         }
 
         private static Fixed F(double d) { return Fixed.FromRatio((long)(d * 1000), 1000); }
-
-        // AC-6: each style sets what its kind of business has (gap 5): a shop its price, quality and the morning's stock; the mill its fee; a maker days of inputs ahead.
-        [Test]
-        public void Styles()
-        {
-            Simulation sim = Township();
-            Business.Business stall = Stall(sim, "veg_stall");
-            Business.Business mill = InvoiceTests.Found(sim, "flour_mill");
-            Business.Business bakery = InvoiceTests.Found(sim, "bakery", mill.TileId);
-            long[] one = ShopRules.DefaultPutOut(sim, BusinessRules.TypeOf(sim, stall), stall.TileId);
-            Assert.That(one.Sum(), Is.GreaterThan(0));
-            Worker ms = Manage(sim, stall, 1), mm = Manage(sim, mill, 1), mb = Manage(sim, bakery, 1);
-            foreach (Worker w in new[] { ms, mm, mb }) w.Fairness = 0;
-            InvoiceTests.ToHour(sim, 7, 1);
-            Assert.That(stall.PriceFactor, Is.EqualTo(F(0.95)), "the growth-chaser undercuts the reference by 5%");
-            Assert.That(stall.Quality, Is.EqualTo(1));
-            for (int g = 0; g < one.Length; g++) Assert.That(stall.PutOut[g], Is.EqualTo(one[g] * 2), "two days' stock");
-            Assert.That(mill.Fee, Is.EqualTo(BusinessRules.TypeOf(sim, mill).Fee * F(0.95)));
-            int atta = sim.Config.Game.Market.IndexOf("atta");
-            Assert.That(bakery.Stock[atta], Is.GreaterThan(0), "he bought atta ahead");
-
-            ms.Mgr.Style = 2; mm.Mgr.Style = 2;
-            InvoiceTests.ToHour(sim, 7, 1);
-            Assert.That(stall.PriceFactor, Is.EqualTo(F(1.05)), "quality-first charges 5% over the reference");
-            Assert.That(stall.Quality, Is.EqualTo(2), "good quality");
-            for (int g = 0; g < one.Length; g++) Assert.That(stall.PutOut[g], Is.EqualTo(one[g]), "one day's stock");
-            Assert.That(mill.Fee, Is.EqualTo(BusinessRules.TypeOf(sim, mill).Fee * F(1.05)));
-
-            ms.Mgr.Style = 0; mm.Mgr.Style = 0;
-            InvoiceTests.ToHour(sim, 7, 1);
-            Assert.That(stall.PriceFactor, Is.EqualTo(Fixed.One));
-            Assert.That(stall.Quality, Is.EqualTo(1));
-            Assert.That(mill.Fee, Is.EqualTo(BusinessRules.TypeOf(sim, mill).Fee));
-            Reconciles(sim);
-        }
 
         // AC-6: the chance of a mis-set day follows the stars: 20%, 15.5, 11, 6.5, 2; a mis-set day cuts what the business makes or sells by half.
         [Test]
@@ -371,7 +336,7 @@ namespace Sim.Core.Tests
             Sim.Core.Definitions.ManagersDef d = Sim.Content.ContentLoader.LoadManagers(json);
             Assert.That((d.WageOfRole, d.Styles.Count, d.MissDay.Count), Is.EqualTo((Fixed.FromRatio(60, 100), 3, 5)));
             Assert.Throws<Sim.Content.ContentException>(() => Sim.Content.ContentLoader.LoadManagers(json.Replace("0.155", "0.5")), "more stars never mis-set more days");
-            Assert.Throws<Sim.Content.ContentException>(() => Sim.Content.ContentLoader.LoadManagers(json.Replace("\"stockDays\": 2", "\"stockDays\": 2, \"pick\": \"best\"")), "the old hiring fields are gone");
+            Assert.Throws<Sim.Content.ContentException>(() => Sim.Content.ContentLoader.LoadManagers(json.Replace("\"quality\": 2", "\"quality\": 2, \"stockDays\": 2")), "the old days of stock are gone: the goods decide");
             Assert.Throws<Sim.Content.ContentException>(() => Sim.Content.ContentLoader.LoadManagers(json.Replace("\"wageOfRole\"", "\"wage\"")));
         }
 
@@ -381,7 +346,7 @@ namespace Sim.Core.Tests
         {
             Simulation sim = PeopleKit.Start();
             Business.Business b = ShopTests.Shop(sim, "tailor");
-            ManagerRules.SetByStyle(sim, b, sim.Config.Game.Managers.Styles.First(x => x.Id == "quality_first"));
+            ManagerChoices.Set(sim, b, sim.Config.Game.Managers.Styles.First(x => x.Id == "quality_first"), ManagerTarget.Profit);
             Assert.That(b.Quality, Is.EqualTo(1));
             Assert.That(sim.Execute(new SetShop(sim.State.Clock.SimTime, b.Id, Maths.Fixed.One, b.Quality)).Accepted, Is.True);
         }

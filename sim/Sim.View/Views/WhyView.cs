@@ -152,7 +152,9 @@ namespace Sim.View.Views
         public static WhyVm Build(ViewContext ctx, string key, long id)
         {
             if (key.StartsWith("report.", System.StringComparison.Ordinal)) return ReportLineWhy(ctx, key.Substring(7), id);
-            return Sources[key](ctx, id);
+            WhyVm vm = Sources[key](ctx, id);
+            ManagerDaySheet.Explain(ctx, key, id, vm); // a daily choice a manager made says so (ADR 0378)
+            return vm;
         }
 
         // ---- Wording helpers -------------------------------------------------------------------------------------------------

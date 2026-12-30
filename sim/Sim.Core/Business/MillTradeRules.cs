@@ -30,10 +30,12 @@ namespace Sim.Core.Business
         }
 
         /// <summary>Villagers come while your fee is no dearer than the next village's mill, with its tolerance (spec 016 §3.5b).</summary>
-        public static bool VillagersCome(Simulation sim, Business b)
+        public static bool VillagersCome(Simulation sim, Business b) { return VillagersCome(sim, b.Fee); }
+
+        internal static bool VillagersCome(Simulation sim, Fixed fee)
         {
             BusinessDefs d = BusinessRules.Defs(sim);
-            return b.Fee * d.NextVillageFee <= d.NextVillageFee + d.FeeTolerance;
+            return fee * d.NextVillageFee <= d.NextVillageFee + d.FeeTolerance;
         }
 
         /// <summary>The villagers' grain a day for a line.</summary>

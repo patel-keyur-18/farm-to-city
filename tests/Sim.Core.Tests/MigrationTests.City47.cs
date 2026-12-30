@@ -18,6 +18,7 @@ namespace Sim.Core.Tests
 
         private static void WriteCity47()
         {
+            Assert.That(SaveCodec.SchemaVersion, Is.EqualTo(47), "this fixture is the schema-47 one");
             Simulation sim = ShareKit.City();
             foreach (string id in new[] { "salt", "foods", "cement" }) Assert.That(sim.Execute(new BuyShares(Uses.T(sim), id, 500)).Accepted, Is.True);
             ShareKit.Of(sim, "computers").Name = 1;

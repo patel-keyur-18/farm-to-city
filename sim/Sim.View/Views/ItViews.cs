@@ -227,7 +227,8 @@ namespace Sim.View.Views
                 int projects = n;
                 picks.Add(ShopSheet.Pick("desks:" + n, n == 0 ? s.Get("it.none") : n == desks ? s.Get("it.all", "n", Int(ctx, n)) : Int(ctx, n), null, at => new SetDesks(at, id, projects)));
             }
-            vm.Lines.Add(new LineVm(null, null, Why, id * 100 + Desks) { Tabs = picks, TabOn = "desks:" + set });
+            bool managed = ManagerSheet.Sets(ctx, b);
+            vm.Lines.Add(new LineVm(managed ? s.Get("it.onProjectsRow") : null, managed ? set == 0 ? s.Get("it.none") : set == desks ? s.Get("it.all", "n", Int(ctx, set)) : Int(ctx, set) : null, Why, id * 100 + Desks) { Tabs = picks, TabOn = "desks:" + set });
             ItFirmRules.Ahead usual = ItFirmRules.Next(ctx.Sim, b, set, false);
             LineVm good = Row(ctx, "it.usual", s.Get("it.leftOver", "amount", SignedInt(ctx, In(usual) - Out(usual))), Why, id, Usual, "coin");
             good.Note = s.Get("it.usualNote", "pays", ctx.Fmt.Coins(In(usual) * Money.Coin));

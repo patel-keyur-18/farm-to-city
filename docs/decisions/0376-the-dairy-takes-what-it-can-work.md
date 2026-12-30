@@ -23,7 +23,7 @@ In a town of about 2,400 people the dairy bought 3,593 L a day, could work 2,364
 2. Your herd's milk past that goes to the co-op, as before.
 3. The plan counts a usual worker's day (1,900 L) and says so when the shops would buy more.
 4. The *Milk a day* row, the product that falls short and the *Why?* say what is left out and what would make more: only the ways open at that moment.
-5. A manager's mis-set day is not foreseen: that day's milk past what he works goes sour, the cost of the mistake (spec 028 §3.2).
+5. A manager's mis-set day is not foreseen: that day's milk past what he works goes sour, the cost of the mistake (spec 028 §3.2). *Amended by ADR 0378 §6: it takes half the milk that day.*
 6. The tea stall is unchanged: its milk is its cups'.
 
 ## Consequences
