@@ -3,7 +3,7 @@
 > Two questions for this build: does the largest City run at 60 frames a second on the iPhone 13, and do the phase's new things read well in your hand? The phone is tested once, at the end of Phase 4B (ADR 0353). **Each sprint adds its rows here;** Sprint 54's are the first.
 
 - **Build:** Development, Sprint 58's branch
-- **Built from:** *(filled when the build is made)*
+- **Built from:** `a04b44e6`, 2026-12-30, with Xcode project `unity/FarmToCity/Builds/iOS`
 - **Device:** iPhone 13
 - **Tested by / date:**
 - **How to install:** `how-to-build-ios.md`. **Install over the old app. Don't delete it first.**
@@ -12,7 +12,7 @@
 
 1. In the old app, go to Menu → Settings → **Export** and keep that copy of your town.
 2. Charge the phone, turn Low Power Mode off and let it cool.
-3. Switch to your **second** town (Settings → *Your towns*), then **Import** the City test town: a bot's town of about 2,400 people on about day 520, with big buildings, enlarged public buildings and the solar park (`playtest-save 1 <path> <commit> city` writes it again on the day of the build). Import replaces the open town; Export the second one first if it matters.
+3. Switch to your **second** town (Settings → *Your towns*), then **Import** the City test town, `artifacts/playtest/FarmToCity-city-test.ftc`: a bot's town of about 2,400 people on about day 496, with big buildings, enlarged public buildings, the solar park, a mall, a textile mill, an IT firm, an export house and shares. Import it the day it is written; on a later day ask for it again (`playtest-save 1 <path> <commit> city`). Import replaces the open town; Export the second one first if it matters.
 
 The developer panel opens by holding the time card.
 
@@ -78,5 +78,6 @@ The developer panel opens by holding the time card.
 | 34 | When a Winter ends with a goal reached (or two: choose one) | The banner comes over the town and reads well; one tap chooses, and the Town page's first line says the title and until when | |
 | 35 | A business you own → Sell → read down to the buttons → List it (don't hold) | You know before you sell that you can't open that kind again for a year, on the page and on the card, also at 125% | |
 | 36 | Your dairy → Supply → the *?* of *Milk a day*, then Settings → *Curd a day* (the City test town) | You can tell at a glance why it takes less milk than the mix asks for, and what would make more | |
+| 37 | Follow the main road, the lanes and the highway from end to end, at the usual and the farthest zoom | No break anywhere: every road runs into the next | |
 
 **What to report:** the screenshots of rows 3 and 4, the seconds of row 5, and anything that looked wrong, crowded or unclear.
