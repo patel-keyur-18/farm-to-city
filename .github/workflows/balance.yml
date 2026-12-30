@@ -4,7 +4,7 @@
 # Over 1,000 towns: five batches, each of the next 200 seeds and each passing by itself (US-358, ADR 0374).
 # Only ADR 0016's rule is about all the towns together, so its job plays every batch's seeds at once (about 25 minutes for 1,000):
 #   gh workflow run balance.yml --ref <branch> -f seeds=200 -f batches=5
-# It also runs on a pull request that changes this file, to prove the change works.
+# It also runs on a pull request that changes this file, on 8 seeds, to prove the change works; a newer push replaces an older one's run.
 name: Balance
 
 on:
@@ -29,6 +29,10 @@ on:
   pull_request:
     paths: ['.github/workflows/balance.yml']
 
+concurrency:
+  group: balance-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   balance:
     name: balance (${{ matrix.run.part }}, batch ${{ matrix.batch }})
@@ -51,7 +55,7 @@ jobs:
 
       - name: Run
         env:
-          SEEDS: ${{ inputs.seeds || '200' }}
+          SEEDS: ${{ inputs.seeds || (github.event_name == 'pull_request' && '8' || '200') }}
           SEASONS: ${{ inputs.seasons }}
           BATCH: ${{ matrix.batch }}
           BATCHES: ${{ inputs.batches || '1' }}
