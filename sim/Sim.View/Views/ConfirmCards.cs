@@ -34,11 +34,11 @@ namespace Sim.View.Views
         {
             var k = new Dictionary<Type, ConfirmKind>();
             void Add(ConfirmKind kind, params Type[] types) { foreach (Type t in types) k[t] = kind; }
-            Add(ConfirmKind.Tap, typeof(WidenRoad), typeof(SignContract), typeof(LetUnit), typeof(AnswerLease), typeof(BuildCleaningPlant), typeof(SponsorStudent), typeof(SendToCollege), typeof(GiveFamilyPost), typeof(MoveShop), typeof(PayPlanShare), typeof(FileMotion), typeof(BuyTownBond), typeof(BuildToSell), typeof(EnlargeBusiness), typeof(BuyParcel), typeof(BuildFamilyHouse), typeof(UpgradeHouse), typeof(PutUpBigBuilding), typeof(SetHouseLayout), typeof(UpgradeHome), typeof(BuildHandHut), typeof(BuildSchool), typeof(BuildShed), typeof(FoundBusiness),
+            Add(ConfirmKind.Tap, typeof(WidenRoad), typeof(SignContract), typeof(LetUnit), typeof(AnswerLease), typeof(BuildCleaningPlant), typeof(SponsorStudent), typeof(SendToCollege), typeof(GiveFamilyPost), typeof(MoveShop), typeof(PayPlanShare), typeof(FileMotion), typeof(BuyTownBond), typeof(BuyShares), typeof(BuildToSell), typeof(EnlargeBusiness), typeof(BuyParcel), typeof(BuildFamilyHouse), typeof(UpgradeHouse), typeof(PutUpBigBuilding), typeof(SetHouseLayout), typeof(UpgradeHome), typeof(BuildHandHut), typeof(BuildSchool), typeof(BuildShed), typeof(FoundBusiness),
                 typeof(BuyMachine), typeof(LeaseMachine), typeof(HireMachine), typeof(InstallPump), typeof(DrillBorewell), typeof(BuildChannel), typeof(LayDrip),
                 typeof(BuildSilagePit), typeof(BuyChaffCutter), typeof(FitSolarPanel), typeof(BuyGodown), typeof(RentWarehouse), typeof(RentColdStore), typeof(PlantOrchard), typeof(PlantTree), typeof(BuyAnimal), typeof(TakeLoan), typeof(RestructureLoan),
                 typeof(OfferContract), typeof(OfferTownsperson), typeof(HireManager), typeof(HireGeneralManager), typeof(RenewContract), typeof(SendOnCourse), typeof(StartAdultClass), typeof(SetSavingsCover), typeof(GiveToTreasury), typeof(GiftSecondarySchool), typeof(ListParcel), typeof(CancelSale), typeof(SetMarketing), typeof(ZoneParcel), typeof(WidenTownPlan), typeof(BuyEstatePlot), typeof(LeaseEstatePlot), typeof(LeaseOutLand), typeof(EndLease), typeof(CommissionWorks), typeof(AnswerEvent), typeof(AcceptContract), typeof(PetitionRoad), typeof(PaveRoad), typeof(RepairRoad), typeof(RepairBuilding), typeof(BuildClinic), typeof(BuildDoctorQuarters), typeof(EnactPolicy), typeof(AnswerPetition), typeof(ScheduleFestival), typeof(BuyBackShare), typeof(SetNightShift), typeof(SetBenefit), typeof(PutRevision));
-            Add(ConfirmKind.Hold, typeof(EndContract), typeof(StopScholarship), typeof(LeaveCollege), typeof(SellTownBond), typeof(SellParcel), typeof(SellMachine), typeof(SellAnimal), typeof(SellOrchardOnTrees), typeof(CloseBusiness), typeof(ClearField),
+            Add(ConfirmKind.Hold, typeof(EndContract), typeof(StopScholarship), typeof(LeaveCollege), typeof(SellTownBond), typeof(SellShares), typeof(SellParcel), typeof(SellMachine), typeof(SellAnimal), typeof(SellOrchardOnTrees), typeof(CloseBusiness), typeof(ClearField),
                 typeof(ClearOrchard), typeof(RemoveTree), typeof(DismissHand), typeof(LetWorkerGo), typeof(DismissManager), typeof(DismissGeneralManager), typeof(DismissSupervisor), typeof(ListBusiness), typeof(RepealPolicy), typeof(AcceptBuyOut), typeof(EndEstateLease),
                 typeof(NarrowTownPlan)); // putting your own land back costs the betterment charge again (ADR 0310)
             Add(ConfirmKind.Everyday, typeof(Sow), typeof(Harvest), typeof(Spray), typeof(PickFruit), typeof(PickGarden), typeof(SowGarden), typeof(PickOrchard),
@@ -203,6 +203,8 @@ namespace Sim.View.Views
             else if (c is AnswerLease ends) MallSheets.EndCard(ctx, vm, ends);
             else if (c is BuildToSell sell) BuildToSellSheets.Card(ctx, vm, sim, after, sell);
             else if (c is BuyTownBond buyBond) YourBondSheet.BuyCard(ctx, vm, sim, after, buyBond); // spec 040 §3.7, Preview 32
+            else if (c is BuyShares buyShares) ShareSheets.BuyCard(ctx, vm, after, buyShares); // spec 053 §3.3, Preview 91
+            else if (c is SellShares sellShares) ShareSheets.SellCard(ctx, vm, sellShares);
             else if (c is SellTownBond sellBond) YourBondSheet.SellCard(ctx, vm, sim, after, sellBond);
             else if (c is PaveRoad || c is RepairRoad) RoadWayViews.Card(ctx, vm, sim, after, c); // spec 039, Preview 13
             else if (c is RepairBuilding mend) RepairViews.Card(ctx, vm, sim, after, mend); // spec 046, Preview 70
@@ -232,6 +234,8 @@ namespace Sim.View.Views
             if (c is FitSolarPanel sun && Sim.Core.Land.IrrigationRules.PaybackSeasons(sim, sun.Source) is int pays && (pays <= 0 || pays > Sim.Core.Land.IrrigationRules.LifeSeasons(sim, sun.Source)))
                 vm.Warning = pays <= 0 ? s.Get("confirm.FitSolarPanel.nothing") : s.Get("confirm.FitSolarPanel.never", "pays", ctx.Fmt.Integer(pays), "life", ctx.Fmt.Integer(Sim.Core.Land.IrrigationRules.LifeSeasons(sim, sun.Source)));
             if (c is LetWorkerGo lg && sim.State.People?.WorkerAt(lg.BusinessId) is Sim.Core.People.Worker child && Sim.Core.Town.FamilyCollegeRules.IsFamily(sim, child)) vm.Warning = s.Get("family.goesBack", "amount", ctx.Fmt.Coins(Sim.Core.Town.FamilyCollegeRules.DaysNotWorked(sim, child)));
+            if (c is BuyShares noteB) vm.Warning = ShareSheets.BuyNote(ctx, noteB);
+            if (c is SellShares noteS) vm.Warning = ShareSheets.SellNote(ctx, noteS);
             if (c is BuildCleaningPlant) { vm.Warning = s.Get("textile.cardNote"); vm.Reassure = true; }
             if (c is LetUnit lu) { vm.Warning = MallSheets.LetNote(ctx, lu); vm.Reassure = true; }
             if (c is AnswerLease) { vm.Warning = s.Get("mall.endNote"); vm.Reassure = true; }

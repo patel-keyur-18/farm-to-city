@@ -620,6 +620,16 @@ namespace Sim.Core.Commands
 
         /// <summary>Only a road in good condition becomes an avenue.</summary>
         RepairFirst,
+
+        /// <summary>Shares are bought only with cash beyond what you owe on your own loans (spec 053 §3.3).</summary>
+        SharesOnlyWithSpareCash,
+
+        /// <summary>You have paid as much for one company's shares as you may (spec 053 §3.3).</summary>
+        SharesFull,
+        NotEnoughShares,
+
+        /// <summary>It failed, and another takes its place when the season ends.</summary>
+        CompanyGone,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

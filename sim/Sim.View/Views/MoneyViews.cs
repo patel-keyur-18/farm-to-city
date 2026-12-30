@@ -315,8 +315,10 @@ namespace Sim.View.Views
             long deposit = SavingsRules.Balance(sim);
             buttons.Add(Pictured(ActionVm.Open("savings", s.Get("hub.savings"), new SheetRequest(SavingsSheet.Kind, 0),
                 deposit > 0 ? s.Get("hub.savingsDetail", "amount", ctx.Fmt.Coins(deposit), "rate", ctx.Fmt.Percent(sim.Config.Game.Ledger.SavingsInterest)) : s.Get("hub.savingsNone", "rate", ctx.Fmt.Percent(sim.Config.Game.Ledger.SavingsInterest))), "savings"));
-            buttons.Add(Pictured(ActionVm.Open("books", s.Get("hub.books"), new SheetRequest("Books", 0), s.Get("hub.booksDetail")), "menu"));
+            ActionVm books = Pictured(ActionVm.Open("books", s.Get("hub.books"), new SheetRequest("Books", 0), s.Get("hub.booksDetail")), "menu"), shares = ShareSheets.Button(ctx);
+            if (shares == null) buttons.Add(books);
             vm.Lines.Add(new LineVm(null, null) { Buttons = buttons });
+            if (shares != null) vm.Lines.Add(new LineVm(null, null) { Buttons = new List<ActionVm> { shares, books } }); // from the City, two by two (Preview 91)
 
             HubSheet.Add(ctx, vm, worth);
             if (worth.OwedByBuyers > 0) vm.Lines.Add(new LineVm(s.Get("money.owed"), ctx.Fmt.Coins(worth.OwedByBuyers), "owed"));

@@ -298,6 +298,7 @@ namespace Sim.Core.Town
             }
             s.Waiting.Add(p);
             sim.Emit(new EventRaised(now, p.Id, def, major));
+            Finance.ShareRules.Told(sim, ev.Id); // the companies that live by it move in the same step (spec 053 §3.1)
             if (sim.State.Clock.IsAway) Answer(sim, p.Id, DefaultOf(sim, p), true); // a minor while you are away takes its default at once, and goes on the away card
         }
 

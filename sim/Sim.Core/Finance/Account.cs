@@ -16,6 +16,9 @@ namespace Sim.Core.Finance
 
         /// <summary>Your lots in the town's bonds, at face value (spec 040 §3.7, schema 35): never collateral, never seized.</summary>
         TownBondsHeld = 1030,
+
+        /// <summary>Your shares in companies outside the valley, at what you paid for them with the fee (spec 053 §3.3, schema 47): never collateral.</summary>
+        SharesHeld = 1040,
         PrepaidLivingCosts = 1100,
         PrepaidWages = 1110,
         PrepaidRent = 1120,
@@ -84,6 +87,9 @@ namespace Sim.Core.Finance
 
         /// <summary>The coupon your lots of the town's bonds paid (spec 040 §3.7, schema 35), and what a sale earned since the last close. Other money, not farm profit.</summary>
         InterestOnTownBonds = 4410,
+
+        /// <summary>What companies paid at a close on the shares held since the last one (spec 053 §3.1, schema 47). Other money, not farm profit.</summary>
+        Dividends = 4420,
         Sales = 4500,
         ServiceIncome = 4510,
         GainOnAssetSales = 4800,
@@ -253,6 +259,7 @@ namespace Sim.Core.Finance
             Account.ElectricityBills, Account.WaterBills, Account.BigRepairs, // specs 045, 046 (save schema 41)
             Account.SolarSales, Account.EveningLight, // spec 049 (save schema 43)
             Account.FamilyWages, // spec 049 §3.5 (save schema 44)
+            Account.SharesHeld, Account.Dividends, // spec 053 §3.3 (save schema 47)
         };
 
         /// <summary>
@@ -291,6 +298,7 @@ namespace Sim.Core.Finance
                 case Account.ElectricityBills: case Account.WaterBills: case Account.BigRepairs: return 41;
                 case Account.SolarSales: case Account.EveningLight: return 43;
                 case Account.FamilyWages: return 44;
+                case Account.SharesHeld: case Account.Dividends: return 47;
                 default: return 0;
             }
         }

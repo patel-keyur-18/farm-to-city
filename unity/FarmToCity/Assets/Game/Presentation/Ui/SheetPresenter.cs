@@ -186,6 +186,7 @@ namespace Game.Presentation.Ui
                 case "banana": case "papaya": case "guava": case "mango": case "apple": return SpriteBank.Tree(icon, TreeStage.Mature);
                 default:
                     if (icon.StartsWith("good_", StringComparison.Ordinal)) return IconBank.Good(icon.Substring(5)); // the good itself, where the same name is a crop's field
+                    if (icon == "shares" || icon.StartsWith("company_", StringComparison.Ordinal)) return IconBank.Good(icon); // the share market (spec 053)
                     if (icon.StartsWith("weather_", StringComparison.Ordinal)) return IconBank.Weather(icon.Substring(8));
                     if (icon.StartsWith("utility_", StringComparison.Ordinal)) return SpriteBank.Rendered("village_" + icon.Substring(8) + "_e"); // the utilities (spec 025 §3.1)
                     if (icon.StartsWith("village_", StringComparison.Ordinal)) return SpriteBank.Rendered(icon); // a public building at its size (spec 047 §3.5)

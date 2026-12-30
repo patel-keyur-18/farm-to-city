@@ -174,6 +174,9 @@ namespace Sim.Core.Finance
         /// <summary>The wealth milestones reached (spec 019 §3.6, ADR 0101 §7).</summary>
         public MilestonesState Milestones { get; private set; } = new MilestonesState();
 
+        /// <summary>The share market and what you hold (spec 053, save schema 47); null until the City.</summary>
+        public SharesState Shares { get; internal set; }
+
         public Prepayment FindPrepayment(long id) { return Prepayments.Find(p => p.Id == id); }
 
         internal FinanceState Clone()
@@ -181,7 +184,7 @@ namespace Sim.Core.Finance
             var c = new FinanceState
             {
                 NextPrepaymentId = NextPrepaymentId, SeasonOpeningCash = SeasonOpeningCash, SeasonStartEntry = SeasonStartEntry,
-                LastSeasonStartEntry = LastSeasonStartEntry, Sales = Sales.Clone(), Savings = Savings.Clone(), Milestones = Milestones.Clone(),
+                LastSeasonStartEntry = LastSeasonStartEntry, Sales = Sales.Clone(), Savings = Savings.Clone(), Milestones = Milestones.Clone(), Shares = Shares?.Clone(),
             };
             foreach (Prepayment p in Prepayments) c.Prepayments.Add(p.Clone());
             c.Reports.AddRange(Reports);
@@ -206,6 +209,11 @@ namespace Sim.Core.Finance
             if (h.Hashing ? !Savings.IsDefault : !(h is SaveWriter vw) || vw.Schema >= 16) Savings.WriteTo(h);
             // Schema 16 (spec 019 §3.6): the milestones and the inheritance's value; the hash writes them once there is one (content without milestones never has).
             if (h.Hashing ? !Milestones.IsDefault : !(h is SaveWriter mw) || mw.Schema >= 16) Milestones.WriteTo(h);
+            if (h.Hashing ? Shares != null : !(h is SaveWriter sh) || sh.Schema >= SaveCodec.SharesSchema) // schema 47: the share market, from the City
+            {
+                h.WriteBool(Shares != null);
+                if (Shares != null) Shares.WriteTo(h);
+            }
         }
 
         internal static FinanceState ReadFrom(SaveReader r)
@@ -223,6 +231,7 @@ namespace Sim.Core.Finance
             } // schema 11: FinanceSystem.MigrateSeasons after loading
             if (r.Schema >= 16) s.Savings = SavingsState.ReadFrom(r);
             if (r.Schema >= 16) s.Milestones = MilestonesState.ReadFrom(r);
+            if (r.Schema >= SaveCodec.SharesSchema && r.ReadBool()) s.Shares = SharesState.ReadFrom(r);
             return s;
         }
     }

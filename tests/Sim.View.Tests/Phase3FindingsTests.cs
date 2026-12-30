@@ -496,7 +496,7 @@ namespace Sim.View.Tests
             sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "", new Posting(Account.OpeningEquity, cash - 5_000_00), new Posting(Account.Cash, -(cash - 5_000_00)));
             Situations.Ok(sim, new DepositSavings(sim.State.Clock.SimTime, 3_000_00));
             string all = Bell(); // 5,000 in cash and savings, and what the kirana holds
-            Assert.That(all, Does.Contain("then 18,000 coins from your savings and your businesses.").Or.Contain("all your money is "));
+            Assert.That(all, Does.Contain("then 18,000 coins from your savings, shares and businesses.").Or.Contain("all your money is "));
             foreach (Business b in sim.State.Businesses.Businesses) if (BusinessBooks.Drawable(b) > 0) BusinessBooks.TakeCash(sim, b.Id, BusinessBooks.Drawable(b));
             cash = sim.State.Ledger.Cash;
             sim.State.Ledger.Post(sim.State.Clock.SimTime, sim.Period, "test", "", new Posting(Account.OpeningEquity, cash - 2_000_00), new Posting(Account.Cash, -(cash - 2_000_00)));

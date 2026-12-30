@@ -72,5 +72,7 @@ The developer panel opens by holding the time card.
 | 28 | Close the app for a day with a contract running, then open it | What has left this season shows on the house's page; a phone note comes if a contract falls behind | |
 | 29 | Overlays → Traffic, at the usual and the farthest zoom | Clear, busy and jammed roads tell apart at a glance, also in daylight; a tap on a road says who fills it | |
 | 30 | Look at an avenue and at a crossing of two paved roads, close and far | Two lanes with a planted strip and lamps; the crossing is paved, never a square of dirt | |
+| 31 | Money and loans → Your wealth → Shares → a company → Buy | You can tell the safe from the risky at a glance, and know what you pay and what may come of it before you buy | |
+| 32 | Hold *Hold to sell* on a few shares; then look again the next morning after 6:00 | The hold feels right; the prices have moved, and the line shows the days | |
 
 **What to report:** the screenshots of rows 3 and 4, the seconds of row 5, and anything that looked wrong, crowded or unclear.

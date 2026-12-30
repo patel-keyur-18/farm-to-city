@@ -4,7 +4,7 @@
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Wealth (investments), Town identity, Roads and transport, Era progression (City)
-- Related ADRs: 0369 (traffic as built), 0341 (§8 shares, §10 the title, §11 traffic), 0231 (traffic moved to 4B), 0342 (about 2,500 people), 0238 (the six roads), 0241 (the bus company), 0101 (the savings deposit), 0279 (recessions and floods)
+- Related ADRs: 0369 (traffic as built), 0371 (shares as built), 0341 (§8 shares, §10 the title, §11 traffic), 0231 (traffic moved to 4B), 0342 (about 2,500 people), 0238 (the six roads), 0241 (the bus company), 0101 (the savings deposit), 0279 (recessions and floods)
 - Depends on specs: 019 (the savings deposit, the hub), 026 (reputation), 039 (roads, trucks, buses), 040 (bonds), 043 (recession, flood), 049 (the `city` era), 052 (contracts and trust)
 - Stories: US-328 (traffic, 5, S57, Should), US-357 (shares, 5, S58, Should), US-165 (the City's title, 3, S58, Should)
 
@@ -26,16 +26,16 @@ Every number is content and a first figure at first-year prices; the 200-seed ru
 
 ### 3.1 Six companies (G1, G2, US-357)
 
-All opens with the City. Names are made up and are checked against real companies before the code.
+All opens with the City. Names are made up and were checked against real companies (2026-12-30, ADR 0371).
 
 | Company | Lives from | Risk | A season: growth, dividend | The most a day moves it | News that moves it at once |
 | --- | --- | --- | --- | --- | --- |
 | **Meethapani Salt and Soap** | things everybody buys | safe | 0.7%, 1.5% | 5% | none: that is why it is safe |
 | **Bijli Valley Power** | electricity | safe | 0.7%, 1.5% | 5% | a heatwave + 2% |
 | **Thalibhar Foods** | crops it buys from the valley | middle | 1.6%, 1.0% | 10% | a drought − 8% |
-| **Chakra Lorries** | carrying goods | middle | 1.6%, 1.0% | 10% | a flood − 8%; a recession − 6% |
-| **Pakki Neev Cement** | building | risky | 3.9%, none | 18% | a recession − 15% |
-| **Ganak Computers** | offices and schools | risky | 3.9%, none | 18% | a recession − 10% |
+| **Chalta Pahiya Lorries** | carrying goods | middle | 2.9%, 1.0% | 10% | a flood − 8%; a recession − 6% |
+| **Pakki Neev Cement**, then *Thos Buniyad Cement* | building | risky | 5.2%, none | 18% | a recession − 15% |
+| **Ganak Computers**, then *Ankganit Computers* | offices and schools | risky | 4.3%, none | 18% | a recession − 10% |
 
 ```
 each day at 6:00:  price = price × (1 + growth ÷ 4 + most × (r1 + r2 − 1))      r1, r2: two seeded rolls from 0 to 1
@@ -64,7 +64,7 @@ What one game year (four seasons) does to 1,00,000 coins, dividends counted (the
 | Rule | Behaviour | Default |
 | --- | --- | --- |
 | Which | Only the two risky ones | |
-| The warning | At a close, by one seeded roll a season: *Pakki Neev Cement is in trouble*. Its price halves in that step. The bell, a phone note and the company's row say so | 0.01 a season |
+| The warning | At a close, by one seeded roll a season: *Pakki Neev Cement is in trouble*. Its price halves in that step and stands still until the end. The bell and the company's row say so, and a phone note when the season ends | 0.01 a season |
 | A season later | At the next close it fails or recovers | 0.50 |
 | It recovers | Its price goes to 90% of what it was before the warning | 0.90 |
 | It fails | You get a tenth of what your shares were worth before the warning, and they are gone. Another made-up company of the same kind takes its place at the next close, at 100 coins | 0.10 |
@@ -78,7 +78,7 @@ Over 100 seasons (400 real days) one risky company fails with a chance of about 
 | --- | --- | --- |
 | When | Any time you are there, at the day's price, in whole shares | |
 | Fee | On what you buy and on what you sell | 0.5% |
-| Room | The less of: your wallet less all you owe on your own loans; and the company's limit less what you paid for the shares you hold | 5,00,000 a company |
+| Room | The less of: your wallet less all you owe on your own loans; and the company's limit less what you paid, with the fee, for the shares you hold | 5,00,000 a company |
 | Your own loans | The bank's, the moneylender's, a home, land, machine or animal loan. Not a business's | |
 | Growing past the limit | You keep it all, and buy no more | |
 | Orders for later | None: no "buy when it falls" | |
@@ -148,7 +148,7 @@ Today, by people alone: the village lane is busy in the town of 1,100 (58 an acr
 
 | Definition | Field | Bounds |
 | --- | --- | --- |
-| `shares.json` (new) | each company: `id`, `names` (its own and those that may take its place), `growth`, `dividend`, `most`, `news` (what, change), `canFail`; `start`, `fee`, `limit`, `trouble`, `fails`, `halves`, `recovers`, `pays` | shares of 1 between 0 and 1; `most` under 0.5; at least one name to spare for each that can fail |
+| `shares.json` (new) | each company: `id`, `names` (its own and those that may take its place), `risk`, `growth`, `dividend`, `most`, `year` (what its page says of a year), `news` (event, change), `canFail`; `start`, `fee`, `limit`, `steps`, `history`; `trouble` (`chance`, `halves`, `fails`, `recovers`, `pays`) | shares of 1 between 0 and 1; `most` under 0.5; at least one name to spare for each that can fail |
 | `titles.json` (new) | each title: `id`, `read`, `goal`, what it gives | goals above 0; a known reading |
 | `roads.json` | `traffic` (`busy`, `jammed`, `loadPeople`, `loadKg`, `busShare`, `jamHaulage`, `jamBus`); `avenue` (`pricePerAcre`, `times`, `upkeepTimes`, `hoursPerAcre`, `minHours`) | busy < jammed; shares 0 to 1 |
 
@@ -168,7 +168,8 @@ Today, by people alone: the village lane is busy in the town of 1,100 (58 an acr
 | Event | Consumers |
 | --- | --- |
 | `SharePriceNews(company, news, change)` | the company's row, the away card |
-| `CompanyInTrouble`, `CompanyFailed`, `CompanyRecovered` | the bell, a phone note, the away card |
+| `CompanyInTrouble`, `CompanyFailed`, `CompanyRecovered`, `CompanyCame` | the bell, the away card |
+| `SharesTraded` | the Codex |
 | `DividendPaid(amount)` | the season report |
 | `TitleGiven(title)`, `TitleLost`, `TitleToChoose` | a banner, the Chronicle, the away card; a card to choose |
 | `TrafficChanged(road, step)`, `AvenueOpened(road)` | the bell, the road's page, the away card |
@@ -218,7 +219,7 @@ Village lane                                  the road's page
 | AC-3 | Dividends at the close, of the price that day, on shares held since the last close and no others; none from the risky ones | `ShareTests.Dividends`, `BoughtLastEvening` |
 | AC-4 | Trouble halves, then fails or recovers a season later; a failure pays a tenth and a new name comes; neither while away, and both land on return, also for a player who sleeps through every close | `ShareTests.Trouble`, `Away` |
 | AC-5 | Buying stops at the room of §3.3: debts, the limit, cash; the fee both ways | `ShareTests.Room` |
-| AC-6 | A loan past its last notice takes shares after the deposit, only what is overdue | `ForeclosureTests.Shares` |
+| AC-6 | A loan past its last notice takes shares after the deposit, only what is overdue | `ShareTests.Lender` |
 | AC-7 | One title reached is given, several are yours to choose, none gives none; unanswered as §3.4; the bonus lasts a year | `TitleTests.Given`, `Choose`, `None`, `Bonus` |
 | AC-8 | Loads as §3.5; one step a season; a worse step waits while you are away and lands on return; buses halve a road's people | `TrafficTests.Load`, `Lorries`, `Steps`, `Buses` |
 | AC-9 | A jam costs haulage a quarter more and buses a quarter of their trips, and nothing else | `TrafficTests.Jammed` |

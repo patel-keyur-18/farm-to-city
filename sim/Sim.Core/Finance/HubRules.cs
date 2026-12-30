@@ -142,7 +142,7 @@ namespace Sim.Core.Finance
             foreach (KeyValuePair<Account, long> kv in last.ByAccount)
             {
                 if (kv.Key == Account.RentReceived || kv.Key == Account.LandRentReceived) rent += kv.Value; // houses, the godown and leased land
-                if (kv.Key == Account.InterestOnSavings || kv.Key == Account.InterestOnTownBonds) interest += kv.Value; // your coupons count like the deposit's interest (spec 040 §3.7)
+                if (kv.Key == Account.InterestOnSavings || kv.Key == Account.InterestOnTownBonds || kv.Key == Account.Dividends) interest += kv.Value; // your coupons and dividends count like the deposit's interest (specs 040 §3.7, 053 §3.3)
             }
             if (sim.State.Businesses != null)
                 foreach (Business.Business b in sim.State.Businesses.Businesses)

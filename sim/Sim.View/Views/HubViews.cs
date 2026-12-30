@@ -25,6 +25,7 @@ namespace Sim.View.Views
             Add("goods", n.StoredGoods + n.Prepaid);
             Add("cash", n.Cash + n.Deposit);
             Add("bonds", n.TownBonds);
+            Add("shares", n.Shares);
             Add("businesses", n.Businesses);
             Add("owed", n.OwedByBuyers);
             return list;

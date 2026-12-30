@@ -129,6 +129,25 @@ namespace Sim.Core.Commands
         protected override CommandResult ApplyAt(Simulation sim) { return SavingsRules.Take(sim, Amount); }
     }
 
+    /// <summary>Buys whole shares of a company at the day's price and the fee (spec 053 §3.3), with cash beyond what you owe.</summary>
+    public sealed class BuyShares : TimedCommand
+    {
+        /// <summary>The company's id in <c>shares.json</c>.</summary>
+        public string Company { get; }
+        public long Shares { get; }
+        public BuyShares(long at, string company, long shares) : base(at) { Company = company; Shares = shares; }
+        protected override CommandResult ApplyAt(Simulation sim) { return ShareRules.Buy(sim, Company, Shares); }
+    }
+
+    /// <summary>Sells shares at the day's price less the fee, the newest first (spec 053 §3.3).</summary>
+    public sealed class SellShares : TimedCommand
+    {
+        public string Company { get; }
+        public long Shares { get; }
+        public SellShares(long at, string company, long shares) : base(at) { Company = company; Shares = shares; }
+        protected override CommandResult ApplyAt(Simulation sim) { return ShareRules.Sell(sim, Company, Shares); }
+    }
+
     /// <summary>The standing choice <em>If cash runs short at the close</em>: ask (the default) or always pay from the savings (spec 019 §3.5).</summary>
     public sealed class SetSavingsCover : TimedCommand
     {

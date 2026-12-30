@@ -244,6 +244,7 @@ namespace Game.Presentation
             switch (r.Kind)
             {
                 case ExportSheets.OfferKind: Return(new SheetRequest("Business", global::Sim.Core.Business.ExportRules.Of(Sim)?.Id ?? 0)); return; // signed or refused: the house, the contract or the next offer there
+                case ShareSheets.BuyKind: case ShareSheets.SellKind: Return(new SheetRequest(ShareSheets.CompanyKind, r.Id)); return; // bought or sold: the company's page, what you hold there
                 case TrafficViews.Kind: Return(new SheetRequest("Tile", Sim.Config.Game.Roads.Roads[(int)r.Id].Tiles[0])); return; // asked or paid: the road's page says how far it is
                 case ExportSheets.CityKind: return; // ended: the city's page says what it cost
                 case MallSheets.AskKind: case MallSheets.TenantKind: // the next name to let to, or what the lease does now (spec 051 §3.2)

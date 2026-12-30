@@ -56,6 +56,8 @@
     { "id": "workBond",           "group": "public",   "numbers": ["coins", "count"] },
     { "id": "ownCollege",         "group": "public",   "numbers": ["count", "count"] },
     { "id": "aCity",              "group": "public",   "numbers": ["count", "count"] },
-    { "id": "priceAgreed",        "group": "business", "numbers": ["city", "price", "unit", "price"] }
+    { "id": "priceAgreed",        "group": "business", "numbers": ["city", "price", "unit", "price"] },
+    { "id": "pieceOfCompany",     "group": "assets",   "numbers": ["count", "coins"] },
+    { "id": "oneBasket",          "group": "assets",   "numbers": ["coins", "coins"] }
   ]
 }

@@ -68,7 +68,7 @@ namespace Sim.Core.Finance
         public void OnPass(Simulation sim, ItemClass pass)
         {
             if (pass == ItemClass.Daily) Accrual.ExpenseAll(sim, sim.AccrualPeriod);
-            if (pass == ItemClass.Hourly) { CreditSystem.Hourly(sim); SavingsRules.Hourly(sim); }
+            if (pass == ItemClass.Hourly) { CreditSystem.Hourly(sim); SavingsRules.Hourly(sim); ShareRules.Hourly(sim); }
             if (pass != ItemClass.Seasonal) return;
             Town.TreasuryRules.BeginClose(sim); // spec 021 §3.3: pitch rents paid below are for the new season
 
@@ -81,6 +81,7 @@ namespace Sim.Core.Finance
             if (sim.State.Credit != null) CreditSystem.AccrueAll(sim, closing); // step 2: interest to the boundary, in the closing season
             SavingsRules.AddInterest(sim, closing); // spec 019 §3.5: the deposit's interest, before the statements, so it compounds
             Town.YourBondRules.AtClose(sim, closing); // spec 040 §3.7: the coupon on your lots, and a bond that matured, before the statements
+            ShareRules.AtClose(sim, closing); // spec 053 §3.1, §3.2: dividends, then a company's trouble and its end
             SeasonReport report = Reporting.Build(sim, closing);
             CloseToRetainedEarnings(ledger, sim.State.Clock.SimTime, closing);
             string failure = ledger.Reconcile();

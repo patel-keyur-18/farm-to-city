@@ -231,6 +231,14 @@ namespace Sim.View.Views
                     SeasonContract deal = ExportRules.State(sim)?.Contracts.Find(x => x.Good == signed.GoodId && x.From > sim.Period);
                     return deal == null ? null : new[] { good, deal.Prices[(int)(sim.Period % 4)].Raw, good, MarketRules.RegionalPrice(sim, good).Raw };
                 }
+                case "pieceOfCompany": // the first shares bought: how many, and what they cost (spec 053 §7)
+                    return e is SharesTraded bought && bought.Shares > 0 ? new[] { bought.Shares, -bought.Cash } : null;
+                case "oneBasket": // a company you hold fell on the news or got into trouble: what stood in it, and in all
+                {
+                    string fell = e is SharePriceNews sn && sn.Change < Fixed.Zero ? sn.Company : e is CompanyInTrouble it ? it.Company : null;
+                    long there = fell == null ? 0 : ShareRules.Worth(ShareRules.Of(sim, fell));
+                    return there == 0 ? null : new[] { there, ShareRules.Worth(sim) };
+                }
                 case "workBond": // the first student sponsored: a season's cost and the seasons of study (spec 043 §3.7)
                     return e is ScholarshipStarted sp && ScholarshipRules.On(sim) ? new[] { ScholarshipRules.Cost(sim), (long)ScholarshipRules.Def(sim).Seasons[(int)sp.Subject] } : null;
                 case "riverFlood": // the first flood: who and what it reached

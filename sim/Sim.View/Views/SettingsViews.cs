@@ -520,6 +520,8 @@ namespace Sim.View.Views
                 return (s.Get("notify.FestivalDay.title", "name", n.CropId == null ? s.Get("festival.any") : s.Get("festival." + n.CropId)), s.Get("notify.FestivalDay.body"));
             if (n.Kind == NotifyKind.PetitionDue || n.Kind == NotifyKind.PetitionDone || n.Kind == NotifyKind.PetitionLapsed)
                 return (n.CropId == null ? s.Get(k + ".any") : s.Get(k + ".title", "topic", s.Get("chronicle.topic." + n.CropId)), s.Get(k + ".body"));
+            if (n.Kind == NotifyKind.CompanyDecides) // spec 053 §3.2: the company's name
+                return (n.CropId == null ? s.Get(k + ".any") : s.Get(k + ".title", "company", s.Get("share.name." + n.CropId)), s.Get(k + ".body"));
             if (n.Kind == NotifyKind.ContractsOffered || n.Kind == NotifyKind.ContractBehind) // spec 052 §5: the good and its city
             {
                 int good = n.CropId == null ? -1 : ctx.Sim.Config.Game.Market.IndexOf(n.CropId);
