@@ -163,7 +163,7 @@ namespace Sim.View.Views
             else if (c is MoveShop move) ShopMoveSheet.Card(ctx, vm, sim, after, move);
             else if (c is UpgradeHome && Sim.Core.Farm.HomeRules.Next(sim) is HomeStepDef haveli && haveli.IsProject) // the haveli: materials and masons like any build
                 BuildingSheet.CardRows(ctx, vm, Sim.Core.Farm.HomeRules.Quote(sim, haveli).Build, "build.cardNowYours", "build.cardAfterYours", sim.State.Ledger.Cash, after.State.Ledger.Cash);
-            else if (c is CommissionWorks works) { if (works.Tender != 0) TenderSheet.Card(ctx, vm, sim, after, works); else { Works(ctx, vm, sim, after, works); GrantRow(ctx, vm, sim, works); ConflictSheet.CardRow(ctx, vm, works.WorkId); } }
+            else if (c is CommissionWorks works) { if (works.Tender != 0) TenderSheet.Card(ctx, vm, sim, after, works); else { Works(ctx, vm, sim, after, works); GrantRow(ctx, vm, sim, after, works); ConflictSheet.CardRow(ctx, vm, works.WorkId); } }
             else if (c is EnactPolicy enact) Enacting(ctx, vm, sim, after, enact);
             else if (c is PetitionRoad || c is BuildClinic || c is BuildDoctorQuarters || c is GiftSecondarySchool) Road(ctx, vm, cash, taken, after, newest, name);
             else if (c is AnswerPetition) Declining(ctx, vm);
@@ -319,15 +319,31 @@ namespace Sim.View.Views
             if (c is PayPlanShare ps) { vm.Warning = s.Get("rival.cardWarn", "rival", Sim.Core.Town.RivalRules.Holder(sim).Name); vm.GoLabel = s.Get("rival.cardGo", "amount", ctx.Fmt.Coins(Sim.Core.Town.TreasuryRules.WorkCost(sim, ps.WorkId))); }
             if (c is CommissionWorks tw && tw.Tender != 0) { vm.Warning = s.Get("tender.cardWarn"); vm.GoLabel = s.Get("tender.cardGo", "pct", ctx.Fmt.Integer(tw.Tender)); }
             if (c is PaveRoad bp && bp.Tender != 0) { vm.Warning = s.Get("tender.cardWarn"); vm.GoLabel = s.Get("tender.cardGo", "pct", ctx.Fmt.Integer(bp.Tender)); }
+            if (c is CommissionWorks all && all.Borrow == 0 && all.Gift == 0 && all.Tender == 0 && after.State.Treasury.Cash == sim.State.Treasury.Cash && Sim.Core.Town.ElectionRules.GrantFor(sim, Sim.Core.Town.TreasuryRules.WorkCost(sim, all.WorkId)) > 0)
+                vm.GoLabel = s.Get("confirm.CommissionWorks.grantGo"); // the grant pays all of it: never "for 0 coins"
             if (c is FileMotion) vm.Warning = s.Get("rival.motionWarn", "start", ctx.Fmt.Integer(Sim.Core.Town.TownLifeRules.Def(sim).ApprovalStart));
             return vm;
         }
 
-        /// <summary>The regional grant that pays part of a work (spec 041 §3.4): a row at the top of its card, before what the town's own money pays.</summary>
-        private static void GrantRow(ViewContext ctx, ConfirmCardVm vm, Simulation sim, CommissionWorks works)
+        /// <summary>
+        /// The regional grant that pays part of a work (spec 041 §3.4). On a card that reads from the town's cash now down to its cash after, the whole price comes off and the grant comes back
+        /// in, so the rows add up; on the others it stands under the price (US-359: it stood on top with a minus, and the sum came out wrong).
+        /// </summary>
+        private static void GrantRow(ViewContext ctx, ConfirmCardVm vm, Simulation sim, Simulation after, CommissionWorks works)
         {
             long grant = Sim.Core.Town.ElectionRules.GrantFor(sim, Sim.Core.Town.TreasuryRules.WorkCost(sim, works.WorkId));
-            if (grant > 0) vm.Rows.Insert(0, new ConfirmRowVm(ctx.Strings.Get("confirm.CommissionWorks.grant"), "− " + ctx.Fmt.Coins(grant)));
+            if (grant <= 0) return;
+            string label = ctx.Strings.Get("confirm.CommissionWorks.grant"), held = ctx.Fmt.Coins(after.State.Treasury.Cash);
+            long paid = sim.State.Treasury.Cash - after.State.Treasury.Cash;
+            int total = vm.Rows.FindIndex(r => r.Total && r.Value == held);
+            if (total < 0) vm.Rows.Insert(System.Math.Min(1, vm.Rows.Count), new ConfirmRowVm(label, ctx.Fmt.Coins(grant)));
+            else
+            {
+                int net = works.Gift > 0 ? -1 : vm.Rows.FindIndex(r => r.Value == "− " + ctx.Fmt.Coins(paid)); // a card that shows only what the town itself pays: its whole price, then
+                if (net >= 0) vm.Rows[net] = new ConfirmRowVm(vm.Rows[net].Label, "− " + ctx.Fmt.Coins(paid + grant));
+                vm.Rows.Insert(total, new ConfirmRowVm(label, "+ " + ctx.Fmt.Coins(grant)));
+                vm.Subtitle = null; // it says the town pays; without it the grant's row stays in sight with the largest text
+            }
         }
 
         /// <summary>A forward contract (spec 027 §3.7): the crop and quantity, the fixed price beside the expected one, when it is delivered. Nothing is paid now.</summary>
