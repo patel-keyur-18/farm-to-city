@@ -1,7 +1,7 @@
 # 0371. US-357 shares as built
 
 - **Date:** 2026-12-30
-- **Status:** Accepted (Preview 91 and the names approved by the owner, 2026-12-30); the build waits for the owner's review
+- **Status:** Accepted; the owner approved Preview 91 with the names, and the build (2026-12-30)
 - **Related:** ADR 0341 (§8), 0331 (what a lender takes, and in what order), 0101 (the savings deposit), 0364 (what waits for you happens when you next open the game), 0340 (pictures); spec 053 §3.1 to §3.3
 
 ## Decided by the owner on Preview 91

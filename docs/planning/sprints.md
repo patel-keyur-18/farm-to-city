@@ -1954,14 +1954,14 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 | Story | Title | Feature | Points | Priority | Status |
 | --- | --- | --- | --- | --- | --- |
-| US-357 | Shares | [F18.1](features/F18.1-investments.md) | 5 | Should | Built, waiting for the owner's review |
+| US-357 | Shares | [F18.1](features/F18.1-investments.md) | 5 | Should | Done, approved |
 | US-165 | The City's title | [F18.3](features/F18.3-town-identity-and-districts.md) | 3 | Should | To do |
 | US-358 | 4B's exploit checks and balance | [F20.1](features/F20.1-balancer-and-health-checks.md) | 8 | Must | To do |
 | US-359 | The Editor check, the playtest town and the builds | [F10.5](features/F10.5-city-playtest-and-gate.md) | 5 | Must | To do |
 
 **Order of work**
 
-- [ ] 1. US-357: the shares page, a company's page and the buy card previewed (Preview 91), approved, then the code (ADR 0371): built, waiting for the owner's review
+- [x] 1. US-357: the shares page, a company's page and the buy card previewed (Preview 91), approved, then the code (ADR 0371)
 - [ ] 2. US-165: the title's page, its banner and the choice previewed (Preview 92), approved, then the code (the goals are set from the City bots)
 - [ ] 3. US-358: the 1,000-seed run split and timed, the City's bots with their mill and mall, the checks and their fixes
 - [ ] 4. The independent review and its fixes; the pull request out of draft
