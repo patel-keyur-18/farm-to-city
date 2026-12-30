@@ -167,7 +167,7 @@ A **place** is one employer: all your farm hands together, or one business. The 
 | managers | `styles[]` | | §3.2 | | price, quality, stock days (no hire rule: he works the business himself, ADR 0164) |
 | managers | `missDay[5]` | Fixed | 0.20 to 0.02 | 0–1 | |
 | exit | `baseMultiple`, `growth`, `risk`, `managerBonus`, `minMultiple`, `maxMultiple` | Fixed | 4.5, 1, 1, 1, 3, 6 | | |
-| exit | `saleDays`, `rushDiscount`, `buyerRange`, `maxBranches` | | 3–6, 0.15, 0.90–1.05, 2 | | |
+| exit | `saleDays`, `rushDiscount`, `buyerRange`, `maxBranches`, `waitSeasons` | | 3–6, 0.15, 0.90–1.05, 2, 4 (ADR 0373) | | |
 | exit | `investorShares`, `maxOutside`, `buyBackSeasons`, `investorValueMin` | | 10–30%, 0.40, 4, 50,000 | | |
 | exit | `partnerStake`, `partnerProfit`, `buyOutRange`, `buyOutHours`, `buyOutBigHours` | | 0.20, 0.20, 0.90–1.10, 24, 48 | | |
 | business kinds | `tuition`, `restaurant`, `grocery` | | §3.5, 3.7, 3.10 | | building, equipment, wage, hours, rent, demand, fee |
@@ -288,6 +288,7 @@ Tests are named for the story that builds them; the sprint's tests file under `t
 | AC-29 | The sheets and cards respond to scripted touch in the Editor; the render budget stays within 10% | the stories' Editor tours and render statistics |
 | AC-30 | A town that answers nothing still works; no zero-time loop over the new commands | `GrowthTests.LeftAlone`, `GateTests.Growth` |
 | AC-31 | Exploit bots find no money loop: terms and factoring, sell-and-buy-back, investor dilution, all four benefits stacked, khata with the worst payers, marketing spirals, night shifts without demand | `GateTests.InvoiceLoops`, `GateTests.SellBuyBack`, `GateTests.InvestorDilution`, `GateTests.StackBenefits`, `GateTests.KhataWorst`, `GateTests.MarketingSpiral`, `GateTests.NightNoDemand`; Phase 3 as a whole (US-248, gap 13): `GateTests.TownshipZeroTime`, `GateTests.FoundAndSell`, `GateTests.LandlordCap`, `GateTests.LateInvoices`, `GateTests.TownshipHealth` |
+| AC-32 | For a game year after a sale, by a listing, a rush or an offer taken, no other business of that kind opens (`SoldRecently`), branches too; a cancelled listing and a closing ask nothing; it saves and loads (ADR 0373) | `ExitTests.AYearAfterASale`, `ClosingAsksNothing`, `TheWaitIsTheKinds`, `InvestorTests.BuyOut_IsASale`, `ExitViewTests.ASaleSaysWhatItAsks`, `WhileYouWait`, `TheReceiptSaysWhen`; no loop: `CityWaysTests.ResellingPaysNoBetterThanKeeping` |
 
 ## 9. Balancing hooks
 

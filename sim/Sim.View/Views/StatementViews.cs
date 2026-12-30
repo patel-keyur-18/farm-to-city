@@ -19,7 +19,7 @@ namespace Sim.View.Views
         public const string ProfitTab = "pl", CashTab = "cash", BalanceTab = "balance";
 
         /// <summary>The balance sheet's rows, in order: what you own, what you owe, then the totals.</summary>
-        internal static readonly string[] OwnKeys = { "cash", "deposit", "prepaid", "owed", "goods", "land", "buildings", "trees", "livestock", "equipment", "businesses" };
+        internal static readonly string[] OwnKeys = { "cash", "deposit", "shares", "townBonds", "prepaid", "owed", "goods", "land", "buildings", "trees", "livestock", "equipment", "businesses" };
         internal static readonly string[] OweKeys = { "loans", "interest", "taxOwed" };
 
         /// <summary>A why id for a row: the season and the row's place in its page.</summary>
@@ -187,6 +187,8 @@ namespace Sim.View.Views
             {
                 case "cash": return n.Cash;
                 case "deposit": return n.Deposit;
+                case "shares": return n.Shares;
+                case "townBonds": return n.TownBonds;
                 case "prepaid": return n.Prepaid;
                 case "owed": return n.OwedByBuyers;
                 case "goods": return n.StoredGoods;

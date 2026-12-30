@@ -51,12 +51,12 @@ namespace Sim.View.Tests
             Assert.That(vm.Lines.Where(l => l.IsHeader).Select(l => l.Label), Is.EqualTo(new[] { "Safe: small steps and a dividend every season", "In the middle: bigger steps, a smaller dividend", "Risky: the biggest steps, no dividend, and it can fail" }));
             LineVm salt = Line(vm, "Meethapani Salt and Soap"), lorries = Line(vm, "Chalta Pahiya Lorries");
             Assert.That((salt.Value, salt.Note), Is.EqualTo(("104.20 a share \u00b7 up 0.4% today", "You hold 1,900 shares: 1,97,980 coins")));
-            Assert.That((lorries.Value, lorries.Note), Is.EqualTo(("91.40 a share \u00b7 down 8.4% today", "A flood closed the roads")));
+            Assert.That((lorries.Value, lorries.Note), Is.EqualTo(("91.40 a share \u00b7 down 8.4% today", "A flood is feared")));
             Assert.That(Line(vm, "Room to buy").Note, Is.EqualTo("Your 8,12,000 coins, less the 1,12,000 you owe"));
             // The Why? of each total adds up to it, and a price's rows to the price.
             foreach (FigureVm x in f) Assert.That(WhyView.Build(ctx, x.WhyKey, x.WhyId).Rows.Sum(r => Number(r.Value)), Is.EqualTo(Number(x.Value)).Within(2), x.Label);
             WhyVm price = WhyView.Build(ctx, lorries.WhyKey, lorries.WhyId);
-            Assert.That(price.Rows.Select(r => r.Label), Is.EqualTo(new[] { "Yesterday", "A flood closed the roads", "Ordinary buying and selling", "Today" }));
+            Assert.That(price.Rows.Select(r => r.Label), Is.EqualTo(new[] { "Yesterday", "A flood is feared", "Ordinary buying and selling", "Today" }));
             Assert.That(price.Rows.Take(3).Sum(r => Number(r.Value)), Is.EqualTo(9_140));
         }
 
@@ -74,7 +74,7 @@ namespace Sim.View.Tests
             Assert.That(Line(vm, "Dividend").Note, Does.StartWith("The next: 2,970 coins, in ").Or.StartWith("The next: 2,969 coins, in "));
             Assert.That(vm.Actions.Select(a => (a.Label, a.Enabled)), Is.EqualTo(new[] { ("Sell", true), ("Buy", true) }));
             vm = ShareSheets.Company(ctx, Lorries);
-            Assert.That(Line(vm, "News that moves it").Value, Is.EqualTo("A flood: 8.0% down \u00b7 a recession: 6.0% down"));
+            Assert.That(Line(vm, "News that moves it").Value, Is.EqualTo("A flood warning: 8.0% down \u00b7 a recession: 6.0% down"));
             Assert.That((vm.Actions[0].Enabled, vm.Actions[0].DisabledReason), Is.EqualTo((false, "You hold none")));
             Assert.That(Line(ShareSheets.Company(ctx, Cement), "Dividend").Value, Is.EqualTo("None"));
         }
@@ -150,8 +150,12 @@ namespace Sim.View.Tests
             c.Status = CompanyStatus.Trading; c.Name = 1; c.LostShares = 0; c.News = ShareRules.New; c.NewsDay = sim.State.Finance.Shares.Day; c.NewsMove = 0; c.Price = Fixed.FromInt(100);
             CompanyState cement = ShareRules.Of(sim, "cement");
             cement.Status = CompanyStatus.Trading; cement.News = ShareRules.Mended;
-            bell = Alerts.Build(ctx).Where(a => a.Action?.Opens?.Kind == ShareSheets.CompanyKind).Select(a => a.Text).ToList();
-            Assert.That(bell, Is.EqualTo(new[] { "Pakki Neev Cement has recovered: 60.70 coins a share", "Ankganit Computers is new on the market, at 100 coins a share" }));
+            foreach (int since in new[] { 0, 1, 2 }) // it lands at midnight or when you open the game: there after the next 6:00 too, gone after the one after
+            {
+                c.NewsDay = cement.NewsDay = sim.State.Finance.Shares.Day - since;
+                bell = Alerts.Build(ctx).Where(a => a.Action?.Opens?.Kind == ShareSheets.CompanyKind).Select(a => a.Text).ToList();
+                Assert.That(bell, Is.EqualTo(since == 2 ? new string[0] : new[] { "Pakki Neev Cement has recovered: 60.70 coins a share", "Ankganit Computers is new on the market, at 100 coins a share" }));
+            }
         }
 
         // What touches your shares is told, and nothing of a company you don't hold.
@@ -168,6 +172,45 @@ namespace Sim.View.Tests
             Assert.That(ShareSheets.News(ctx, new CompanyInTrouble(t, "cement", 0, 0)), Is.Null);
             ctx.Sim.State.Guidance.Skipped = true;
             Assert.That(CodexWatch.Observe(ctx.Sim, new SimEvent[] { new SharesTraded(t, "salt", 95, -994_900) }).Select(f => f.Id), Does.Contain("pieceOfCompany"));
+        }
+
+        // Sprint 58's review: a net worth's parts add up to it, now, in a season's report and on the balance sheet, shares, bonds, the deposit and machines among them.
+        [Test]
+        public void NetWorthAddsUp()
+        {
+            foreach (Simulation sim in new[] { Situations.Shares(), Situations.Bonds(), Situations.Managed(), Situations.Rich() })
+            {
+                if (sim.State.Ledger.Cash > 200_000_00) Situations.Ok(sim, new DepositSavings(Situations.T(sim), 50_000_00));
+                ViewContext ctx = ViewKit2.Context(sim);
+                long Sum(WhyVm why) { return why.Rows.TakeWhile(r => r.Label != "In your books (land and goods at what they cost)" && r.Value != null).Sum(r => Number(r.Value)); }
+                WhyVm now = WhyView.Build(ctx, "netWorth", 0);
+                Assert.That(Sum(now), Is.EqualTo(Number(now.Value)).Within(8), "now");
+                sim.State.Township?.Events.Waiting.Clear();
+                sim.AdvanceTo((sim.Period + 1) * sim.Clock.SecondsPerSeason + 3600);
+                ctx = ViewKit2.Context(sim);
+                NetWorthSnapshot n = sim.State.Finance.Reports.Last().NetWorth;
+                SheetVm sheet = StatementSheet.Build(ctx, sim.Period - 1, StatementSheet.BalanceTab);
+                int own = sheet.Lines.FindIndex(l => l.IsHeader && l.Label.StartsWith("What you own")), owe = sheet.Lines.FindIndex(own + 1, l => l.IsHeader);
+                Assert.That(sheet.Lines.GetRange(own + 1, owe - own - 1).Sum(l => Number(l.Value)), Is.EqualTo(StatementSheet.Item(n, "own") / 100).Within(8), "the balance sheet's rows");
+                WhyVm then = WhyView.Build(ctx, "report.netWorth", sim.Period - 1);
+                Assert.That(Sum(then), Is.EqualTo(Number(then.Value)).Within(8), "at the close");
+            }
+        }
+
+        // With what is left after "All you may" there is not enough for one share: the page says what one costs, and its amounts are greyed with their reason.
+        [Test]
+        public void NothingLeftToBuyWith()
+        {
+            Simulation sim = Situations.NewMall();
+            Situations.SetCash(sim, 100_000_00);
+            Situations.Ok(sim, new BuyShares(Situations.T(sim), "salt", ShareRules.For(sim, ShareRules.Of(sim, "salt"), ShareRules.Room(sim, ShareRules.Of(sim, "salt")))));
+            Assert.That(ShareRules.Room(sim, ShareRules.Of(sim, "salt")), Is.GreaterThan(0));
+            ViewContext ctx = ViewKit2.Context(sim);
+            SheetVm vm = ShareSheets.Buy(ctx, Salt);
+            Words(ctx, vm);
+            Assert.That(Line(vm, "You may buy for").Note, Does.StartWith("One share costs 10").And.EndsWith(" coins with the fee."));
+            var amounts = vm.Lines.Where(l => l.Action?.Label == "Buy").ToList();
+            Assert.That((amounts.Count, amounts.Any(l => l.Action.Enabled), amounts.All(l => l.Action.DisabledReason != null)), Is.EqualTo((3, false, true)));
         }
     }
 }

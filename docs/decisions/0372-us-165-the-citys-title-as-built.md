@@ -21,6 +21,9 @@
 7. **Choosing takes one tap,** with no card: it costs nothing, and the page says what each gives.
 8. **Save schema 47,** in the same `schema47-city.ftc`.
 
+9. **An older City loaded partway through a year** counts its cloth, sales and contracts from that day, so its first title year reads low once.
+10. **Words that stay true:** the wholesaler pays more for your cloth (a contract keeps its own price), and a full City of 2,500 is not promised more families.
+
 ## Found on the way
 
 - **The Almanac counted the labour you hire as money earned.** A season report keeps expenses below 0, and the year's labour was added without turning the sign, so a crop's profit was too high by twice its share of the wages and could wrongly be the year's best return. Fixed, with a test on a real close (`AlmanacTests.HiredLabourIsSpent`). Only the Almanac's words used it; no money moved.
@@ -28,4 +31,4 @@
 ## Measured
 
 - Goals: in their first City year six bot towns had 163 to 189 graduates, in their second 189 to 227; 87 to 100% could read; the environment score stood at 67 without works against smoke; three fields sold about 2,70,000 coins of crops a year.
-- `GateTests.TitleTargets` (about half the towns with a title in their second City year, none in more than half of those) runs with US-358's City bots, which own a mill, an export house and more land.
+- `CityWaysTests.WaysAndTitles` (ADR 0374): in the City's second year a founder who goes for Weavers, Trade, Green or Farms mostly has it, and one who goes for none has none. It is not a count of what a mixed crowd of players would hold: the test chooses who goes for what.

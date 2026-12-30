@@ -1124,7 +1124,6 @@ namespace Sim.View.Tests
             yield return Traffic();
             yield return Shares();
             yield return Shares(true);
-            yield return Titled();
             yield return Titled("farms");
             yield return Titled("learning", true);
             yield return Tenders();

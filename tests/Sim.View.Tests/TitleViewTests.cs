@@ -56,7 +56,7 @@ namespace Sim.View.Tests
             Assert.That((vm.Title, vm.Subtitle), Is.EqualTo(("Your City's title", "Chandanwadi \u00b7 no title yet")));
             Assert.That(vm.Lines[0].Label, Does.EndWith(": to a City that reaches 100% of a goal."));
             Assert.That(vm.Lines[1].Label, Is.EqualTo("This year so far"));
-            Assert.That((Line(vm, "City of Weavers").Value, Line(vm, "City of Weavers").Note), Is.EqualTo(("47% \u00b7 your mill made 1,42,000 m of cloth, of 3,00,000", "Gives: your cloth sells for 0.5% more")));
+            Assert.That((Line(vm, "City of Weavers").Value, Line(vm, "City of Weavers").Note), Is.EqualTo(("47% \u00b7 your mill made 1,42,000 m of cloth, of 3,00,000", "Gives: the wholesaler pays 0.5% more for your cloth")));
             Assert.That((Line(vm, "City of Farms").Value, Line(vm, "City of Farms").Note), Is.EqualTo(("38% \u00b7 your crops and fruit sold for 3,10,000 coins, of 8,00,000", "Gives: the trader pays 3% more for your crops")));
             Assert.That((Line(vm, "Green City").Value, Line(vm, "Green City").Note), Is.EqualTo(("83% \u00b7 environment 67 of 100, and 80 is needed", "Gives: people fall ill a tenth less often, and the hotel gets a tenth more guests")));
             Assert.That((Line(vm, "City of Trade").Value, Line(vm, "City of Trade").Note), Is.EqualTo(("41% \u00b7 other cities paid you 41,20,000 coins, of 1,00,00,000", "Gives: contracts you sign pay 0.5% more")));
@@ -145,6 +145,14 @@ namespace Sim.View.Tests
             Assert.That(WhyView.Build(ctx, "price", atta).Rows.Any(r => r.Label == "City of Farms"), Is.False);
             TitleRules.State(sim).Held = "learning";
             Assert.That(WhyView.Build(ctx, "townHappiness", 0).Rows.Any(r => r.Label == "City of Learning, counted in every family"), Is.True);
+            Assert.That(WhyView.Build(ctx, "clinic", ClinicSheet.EffSick).Rows.Any(r => r.Label == "Green City"), Is.False);
+            TitleRules.State(sim).Held = "green";
+            Assert.That(WhyView.Build(ctx, "clinic", ClinicSheet.EffSick).Rows.Single(r => r.Label == "Green City").Value, Is.EqualTo("10% fewer, on top of this"));
+            // A full City draws no more families: its page promises only what it gives.
+            TitleDef learning = TitleRules.Defs(sim).Of("learning");
+            Assert.That(TitleSheet.Now(ctx, learning), Is.EqualTo("Every family is 2 points happier, and more families come."));
+            sim.State.Township.GrowthPeople = 2_600;
+            Assert.That((GrowthRules.Full(sim), TitleSheet.Now(ctx, learning)), Is.EqualTo((true, "Every family is 2 points happier.")));
             TitleDef green = TitleRules.Defs(sim).Of("green");
             Assert.That((green.Sickness, green.Guests), Is.EqualTo((Fixed.Parse("0.1"), Fixed.Parse("0.1"))));
         }

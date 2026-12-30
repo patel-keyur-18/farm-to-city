@@ -91,7 +91,7 @@ At the close of Winter, once the City has stood a whole game year, each title's 
 
 | Title | Read over the year | Goal | What it gives for the next year |
 | --- | --- | --- | --- |
-| **City of Weavers** | metres of cloth your mill made | 3,00,000 | your cloth sells for 0.5% more |
+| **City of Weavers** | metres of cloth your mill made | 3,00,000 | the wholesaler pays 0.5% more for your cloth |
 | **City of Farms** | what your crops and fruit sold for, at first-year prices (G11) | 8,00,000 coins | the trader pays 3% more for your crops |
 | **City of Learning** | the lower of two: graduates living in the town, and people of 7 and over who can read | 300; 95% | every family 2 points happier; the town's pull + 5% |
 | **Green City** | the environment score (spec 026), averaged over the four closes | 80 | people fall ill 10% less often; the hotel gets a tenth more guests |
@@ -171,7 +171,7 @@ Today, by people alone: the village lane is busy in the town of 1,100 (58 an acr
 | `CompanyInTrouble`, `CompanyFailed`, `CompanyRecovered`, `CompanyCame` | the bell, the away card |
 | `SharesTraded` | the Codex |
 | `DividendPaid(amount)` | the season report |
-| `TitleGiven(title)`, `TitleLost`, `TitleToChoose` | a banner, the Chronicle, the away card; a card to choose |
+| `TitleGiven(title)`, `TitleLost`, `TitleToChoose` | a banner, the Chronicle, the away card; the bell and the title's page to choose |
 | `TrafficChanged(road, step)`, `AvenueOpened(road)` | the bell, the road's page, the away card |
 
 ## 6. Decision card
@@ -226,7 +226,7 @@ Village lane                                  the road's page
 | AC-10 | An avenue: price, both ways to pay, time, twice the room and the upkeep | `TrafficTests.Avenue`, `WhyNoAvenue` |
 | AC-11 | Save, load and clone; older saves load without them | `MigrationTests.City46`, `City46Roads`, `City47` |
 | AC-12 | Every page at the three text sizes, every number with a *Why?* | `ShareViewTests`, `TitleViewTests`, `TrafficViewTests`, `SheetLayoutCheck` |
-| AC-13 | On 200 seeds: §9's figures; no money loop (buying and selling around the news, the close, the warning); the 20% rule with a bot that holds all six | `GateTests.ShareTargets`, `TitleTargets`; the roads: `CityGateTests.CityGrowth` |
+| AC-13 | On 200 seeds: §9's figures; no money loop (buying and selling around the news, the close, the warning); the 20% rule with a bot that holds all six | `GateTests.ShareTargets`, `CityWaysTests.WaysAndTitles`; the roads: `CityGateTests.CityGrowth` |
 
 ## 9. Balancing hooks
 

@@ -73,8 +73,11 @@ namespace Sim.Core.Tests
             {
                 ShareKit.To(a, 1, 7);
                 ShareKit.To(b, 1, 5);
-                long before = ShareRules.Price(ShareKit.Of(b, "salt"));
+                long[] before = ShareRules.State(b).Companies.Select(ShareRules.Price).ToArray(); // at 5:00: still yesterday's, whatever the night held
+                for (int i = 0; i < 6; i++) if (ShareRules.State(b).Companies[i].NewsDay < ShareRules.State(b).Day) Assert.That(before[i], Is.EqualTo(ShareRules.State(b).Companies[i].Past.Last()), "no step before 6:00");
+                long last = ShareRules.State(b).Day;
                 ShareKit.To(b, 0, 7);
+                Assert.That(ShareRules.State(b).Day, Is.EqualTo(last + 1), "one step a day, at 6:00");
                 for (int i = 0; i < 6; i++)
                 {
                     CompanyState x = ShareRules.State(a).Companies[i], y = ShareRules.State(b).Companies[i];
@@ -85,8 +88,6 @@ namespace Sim.Core.Tests
                     Assert.That(step, Is.InRange(1 + growth - most, 1 + growth + most));
                     Assert.That((double)x.Past[x.Past.Count - 1] / x.Past[x.Past.Count - 2], Is.EqualTo(step).Within(0.001), "one price a day");
                 }
-                Assert.That(x0(b), Is.Not.EqualTo(0));
-                long x0(Simulation s) { return ShareRules.Price(ShareKit.Of(s, "salt")); }
             }
             Assert.That(ShareKit.Of(a, "salt").Past.Count, Is.EqualTo(16));
         }
@@ -168,7 +169,7 @@ namespace Sim.Core.Tests
                 if (ShareRules.State(sim).Companies[Cement].Status != CompanyStatus.Trading) continue;
                 if (ShareKit.Rolls(sim, Cement, sim.Period + 1, 0, Fixed.FromRatio(1, 5)) && ShareKit.Rolls(sim, Cement, sim.Period + 2, 1, d.Fails) == fails) break;
             }
-            Assert.That(ShareKit.Rolls(sim, Cement, sim.Period + 1, 0, d.Trouble), Is.EqualTo(ShareKit.Rolls(sim, Cement, sim.Period + 1, 0, Fixed.FromRatio(1, 100))));
+            Assert.That(d.Trouble, Is.EqualTo(Fixed.Parse("0.01")), "one close in a hundred, before the test makes it certain");
             CompanyState c = ShareKit.Of(sim, "cement");
             Ok(sim, new BuyShares(Uses.T(sim), "cement", 1_000));
             Fixed was = d.Trouble;

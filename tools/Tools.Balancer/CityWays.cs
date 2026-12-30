@@ -36,13 +36,13 @@ namespace Tools.Balancer
     {
         None,
 
-        /// <summary>All shares sold in the hour after a season's end, when the dividend is in, and bought back the next morning; what fell most is bought first.</summary>
+        /// <summary>The risky companies' shares are sold the evening before each season ends, when trouble strikes, and bought back the next morning; what fell most is bought first. (News: <c>GateTests.ShareTargets</c>.)</summary>
         Shares,
 
         /// <summary>Every contract is ended once it has run a season, and the next offer signed.</summary>
         Contracts,
 
-        /// <summary>The mill, the mall and the IT firm are put up for sale once they have a year's books, and founded again.</summary>
+        /// <summary>Each of his nine main kinds of business (the City's mill, mall and IT firm, and the Town's six) is put up for sale once it has a year's books, and founded again as soon as he may.</summary>
         Resell,
 
     }
@@ -106,8 +106,9 @@ namespace Tools.Balancer
             bool justClosed = t % sim.Clock.SecondsPerSeason < 7200;
             if (Has(CityWay.Green) && t % 86_400 / 3600 == 9) foreach (string work in new[] { "collection_post", "sewage_plant", "recycling_centre" }) Ok(sim, new CommissionWorks(t, work));
             if (Has(CityWay.Farm)) Orchards(sim, t);
-            if (Trick == CityTrick.Shares && justClosed)
-                foreach (CompanyState c in ShareRules.State(sim).Companies.ToList()) if (c.Shares > 0 && Ok(sim, new SellShares(t, c.Id, c.Shares))) Tricks++;
+            if (Trick == CityTrick.Shares && (t + 3600) % sim.Clock.SecondsPerSeason < 3600)
+                foreach (CompanyState c in ShareRules.State(sim).Companies.ToList())
+                    if (c.Shares > 0 && c.Status == CompanyStatus.Trading && sim.Config.Game.Shares.Companies[sim.Config.Game.Shares.IndexOf(c.Id)].CanFail && Ok(sim, new SellShares(t, c.Id, c.Shares))) Tricks++;
             if (Trick == CityTrick.Contracts && justClosed)
                 foreach (SeasonContract c in (ExportRules.State(sim)?.Contracts ?? new List<SeasonContract>()).ToList()) if (c.From < sim.Period && Ok(sim, new EndContract(t, c.Good))) Tricks++;
             if (Trick == CityTrick.Resell) Resell(sim, t);
@@ -139,7 +140,7 @@ namespace Tools.Balancer
 
         private static readonly string[] TownKinds = { "rice_oil_mill", "construction_firm", "bakery", "dairy", "kirana", "sweet_shop" };
 
-        /// <summary>Every kind he may sell: put up once it has a year's books, and founded again as soon as he may.</summary>
+        /// <summary>His nine main kinds (<see cref="CityTrick.Resell"/>): put up once it has a year's books, and founded again as soon as he may.</summary>
         private void Resell(Simulation sim, long t)
         {
             long hour = t % 86_400 / 3600;

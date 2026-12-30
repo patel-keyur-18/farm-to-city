@@ -14,9 +14,9 @@
 
 1. **`CityOwnerBot`** (`tools/Tools.Balancer/CityWays.cs`): the City bot goes on as an owner. The town is played once to the day it becomes a City; from there the same founder goes each way in turn (a mill, a mall, an IT firm, an export house with its mill, shares, a clean town, orchards, all five of the first, or nothing new), so the ways differ in nothing but what he does with his money.
 2. **`CityWaysTests.WaysAndTitles`**, two game years on: the best way at most 20% over the worst, everything at once at most 20% over the best single way, prices off their rails, nobody below nothing, at most one road jammed. Titles: who goes for one mostly has it, who goes for none has none, about half of the towns hold one, none more than half of those.
-3. **Tricks over time** (`TricksPayNoBetterThanPlayingStraight`, `ResellingPaysNoBetterThanKeeping`): shares sold after each dividend and bought back, contracts ended after a season, businesses sold and founded again.
-4. **At one instant** (`GateTests.City4bZeroTime`): 20 runs of 600 random commands in real Cities, every title held in turn, mixed with trading, founding, selling and 4A's commands. Never a gain; all 17 of 4B's money commands are reached.
-5. **1,000 towns are five batches of 200** (`gh workflow run balance.yml --ref <branch> -f seeds=200 -f batches=5`). Each batch plays the next 200 seeds (`FTC_FIRST`) and must pass by itself, so no test had to change. ADR 0016's older rule is about the median over all 1,000 towns, so its job plays them all at once: 200 at a time it reads 1.187 to 1.204, and one batch in five would fail a rule that holds. The longest job of a batch takes about 2½ hours of the 350 minutes allowed.
+3. **Tricks over time** (`TricksPayNoBetterThanPlayingStraight`, `ResellingPaysNoBetterThanKeeping`): out of the risky shares whenever a season ends, contracts ended after a season, businesses sold and founded again.
+4. **At one instant** (`GateTests.City4bZeroTime`): 20 runs of 600 random commands in real Cities, every title held in turn, mixed with trading, founding, selling and 4A's commands. Never a gain, nor by any of 4B's own 17 money commands alone; all 17 are reached.
+5. **1,000 towns are five batches of 200** (`gh workflow run balance.yml --ref <branch> -f seeds=200 -f batches=5`). Each batch plays the next 200 seeds (`FTC_FIRST`) and must pass by itself, so no test had to change. ADR 0016's older rule is about the median over all 1,000 towns, so its job always plays them all at once, in the weekly run too: 200 at a time it reads 1.187 to 1.204, and one batch in five would fail a rule that holds. **Over all 1,000: 1.195 of 1.20** (run 52702104146). The longest job of a batch takes about 2½ hours of the 350 minutes allowed.
 
 ## Found
 
@@ -26,6 +26,6 @@
 
 ## Measured (small samples; the full run follows)
 
-- Ways after two game years: 1.05 to 1.11 from best to worst; everything at once 1.07 to 1.11 over the best.
-- Tricks: shares 0.98 of playing straight, contracts 0.95.
+- Ways after two game years, on 4 to 8 towns at a time: 1.05 to 1.11 from best to worst; everything at once 1.07 to 1.11 over the best.
+- Tricks: out of the risky shares at every season's end 1.00 of playing straight, contracts 0.95.
 - Titles in the second City year: weavers, trade, green and farms each go to the founder who goes for them in most towns; a founder who does nothing special has none.

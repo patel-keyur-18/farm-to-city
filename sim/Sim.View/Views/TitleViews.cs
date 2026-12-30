@@ -49,10 +49,13 @@ namespace Sim.View.Views
         }
 
         /// <summary>"your cloth sells for 0.5% more".</summary>
-        private static string Gives(ViewContext ctx, TitleDef d) { return S(ctx, "gives", d.Id, Gifts(ctx, d)); }
+        private static string Gives(ViewContext ctx, TitleDef d) { return S(ctx, "gives", Said(ctx, d), Gifts(ctx, d)); }
+
+        // A full City (2,500 people) draws no more families, so that half of its gift is not promised there.
+        private static string Said(ViewContext ctx, TitleDef d) { return d.Pull > Fixed.Zero && GrowthRules.Full(ctx.Sim) ? d.Id + ".full" : d.Id; }
 
         /// <summary>The same as a sentence, while it is held: "Your cloth sells for 0.5% more."</summary>
-        public static string Now(ViewContext ctx, TitleDef d) { return S(ctx, "now", d.Id, Gifts(ctx, d)); }
+        public static string Now(ViewContext ctx, TitleDef d) { return S(ctx, "now", Said(ctx, d), Gifts(ctx, d)); }
 
         private static bool Coins(TitleDef d) { return d.Read == TitleRead.Crops || d.Read == TitleRead.Trade; }
 

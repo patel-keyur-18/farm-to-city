@@ -48,7 +48,7 @@ namespace Sim.Core.Tests
             Assert.That(held.Where(x => x != null).GroupBy(x => x).Max(g => g.Count()), Is.LessThanOrEqualTo(held.Count(x => x != null) / 2), "and none in more than half of those");
         }
 
-        // US-358 T4 over time, prices rising as in the game: selling every share when the dividend is in and buying the fallen ones back, and ending every contract after a season to sign the next offer.
+        // US-358 T4 over time, prices rising as in the game: being out of the risky companies whenever a season ends, when trouble strikes, and ending every contract after a season to sign the next offer.
         [Test]
         public void TricksPayNoBetterThanPlayingStraight()
         {

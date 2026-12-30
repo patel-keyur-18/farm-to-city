@@ -419,6 +419,7 @@ namespace Sim.View.Views
             Row(vm, ctx, "why.clinic.e.full", Pct(ctx, cut));
             Row(vm, ctx, "why.clinic.e.service", Pct(ctx, condition));
             Row(vm, ctx, "why.clinic.e.scale", Pct(ctx, scale));
+            if (key == "sick" && TitleRules.Held(sim) is Sim.Core.Definitions.TitleDef named && named.Sickness > Fixed.Zero) vm.Rows.Add(new WhyRowVm(TitleSheet.HeldName(ctx), s.Get("why.title.sickOnTop", "pct", Pct(ctx, named.Sickness)))); // spec 053 §3.4
             Text(vm, ctx, "why.clinic.e." + key + ".text");
             return vm;
         }

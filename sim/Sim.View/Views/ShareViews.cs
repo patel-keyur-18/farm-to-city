@@ -266,6 +266,7 @@ namespace Sim.View.Views
             var vm = new SheetVm { Icon = Sign(ctx, c), Title = s.Get("share.buyTitle"), Subtitle = s.Get("share.tradeSub", "company", Name(ctx, c), "price", Price(ctx, ShareRules.Price(c))) };
             var may = new LineVm(s.Get("share.mayBuy"), ctx.Fmt.Coins(room), Why, Id(company, RoomRow)) { Icon = "coin" };
             if (owed > 0 && owed >= cash) Owing(ctx, may, cash, owed);
+            else if (room > 0 && ShareRules.For(sim, c, room) == 0) may.Note = s.Get("share.lessThanOne", "cost", PriceCoins(ctx, ShareRules.Cost(sim, c, 1)));
             else if (limit - c.Paid <= spare) may.Note = s.Get(c.Paid == 0 ? "share.limitNote" : "share.limitPaid", "limit", Whole(ctx, limit), "paid", Whole(ctx, c.Paid));
             else may.Note = owed == 0 ? s.Get("share.yourCash") : s.Get("share.roomOwing", "cash", Whole(ctx, cash), "owed", Whole(ctx, owed));
             vm.Lines.Add(may);
@@ -273,12 +274,12 @@ namespace Sim.View.Views
             if (d.Dividend > Fixed.Zero) vm.Lines.Add(new LineVm(s.Get("share.firstDividend"), s.Get("share.firstValue", "when", ctx.Fmt.Duration(NextClose(sim) + sim.Clock.SecondsPerSeason)), Why, Id(company, FirstRow)) { Icon = Icon, Note = s.Get("share.firstNote") });
             vm.Lines.Add(LineVm.Header(s.Get("share.howMuch")));
             var counts = new List<long>();
+            long most = ShareRules.For(sim, c, room);
             foreach (long step in ShareRules.Steps(sim))
             {
                 long n = ShareRules.For(sim, c, step);
-                if (n > 0 && !counts.Contains(n) && (room == 0 || ShareRules.Cost(sim, c, n) <= room)) counts.Add(n);
+                if (n > 0 && !counts.Contains(n) && (most == 0 || ShareRules.Cost(sim, c, n) <= room)) counts.Add(n); // no room for even one: the amounts, greyed with their reason
             }
-            long most = ShareRules.For(sim, c, room);
             for (int i = 0; i < counts.Count; i++) if (counts[i] != most) vm.Lines.Add(BuyLine(ctx, company, c, counts[i], i, false));
             if (most > 0) vm.Lines.Add(BuyLine(ctx, company, c, most, 9, true));
             return vm;
@@ -375,7 +376,7 @@ namespace Sim.View.Views
             for (int i = 0; i < ShareRules.Def(sim).Companies.Count; i++)
             {
                 CompanyState c = At(ctx, i);
-                bool today = NewsToday(sim, c);
+                bool today = c.NewsDay >= ShareRules.State(sim).Day - 1; // it lands at a season's end or when you open the game: a day at the least, whatever the hour
                 string text = c.Status == CompanyStatus.Trouble && c.Shares > 0 ? s.Get("share.alertTrouble", "company", Name(ctx, c))
                     : c.Status == CompanyStatus.Gone && c.LostShares > 0 ? s.Get("share.alertFailed", "company", Name(ctx, c), "amount", ctx.Fmt.Coins(c.LostPaid), "shares", Shares(ctx, c.LostShares))
                     : today && c.News == ShareRules.Mended && c.Shares > 0 ? s.Get("share.alertRecovered", "company", Name(ctx, c), "price", Price(ctx, ShareRules.Price(c)))

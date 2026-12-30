@@ -124,7 +124,11 @@ namespace Sim.Core.Tests
                         long was = Reporting.NetWorth(sim).Total;
                         if (!sim.Execute(cmd).Accepted) continue;
                         accepted++;
-                        ran.Add(cmd.GetType().Name + " " + (Reporting.NetWorth(sim).Total - was));
+                        long by = Reporting.NetWorth(sim).Total - was;
+                        ran.Add(cmd.GetType().Name + " " + by);
+// 4B's own commands never gain by themselves either, so none is hidden by what the others cost. (An older one may: your firm wins a tendered job, a closing sells the shelf's goods at the trader's price, cash
+                        // comes back out of a business in debt, which net worth counts as nothing.)
+                        if (by > Money.Coin && City4b.Contains(cmd.GetType().Name)) failures.Add("town " + seed + " sequence " + q + ": " + cmd.GetType().Name + " alone +" + by);
                         tally.AddOrUpdate(cmd.GetType().Name, 1, (k, v) => v + 1);
                     }
                     long gain = Reporting.NetWorth(sim).Total - before;

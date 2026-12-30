@@ -50,8 +50,9 @@ namespace Sim.Core.Tests
             Assert.That((title.Held, title.Choice.Count, title.Choice[1].Id, title.Choice[1].Got, title.Cloth, title.Closes > 0), Is.EqualTo(("green", 2, "weavers", 306_000L, 1_200L, true)));
             ShareKit.Close(sim);
             Assert.That((title.Held, title.Choice.Count), Is.EqualTo(("green", 0)), "not chosen: the one it held");
-            Assert.That((salt.Held, ShareRules.Of(sim, "cement").Status), Is.EqualTo((600L, sim.State.Finance.Shares.Season == sim.Period ? ShareRules.Of(sim, "cement").Status : CompanyStatus.Gone)));
-            Assert.That(ShareRules.Of(sim, "cement").Status, Is.Not.EqualTo(CompanyStatus.Trouble), "it failed or recovered");
+            Assert.That((salt.Held, sim.State.Finance.Shares.Season), Is.EqualTo((600L, sim.Period)), "this close made its rolls");
+            CompanyState now = ShareRules.Of(sim, "cement");
+            Assert.That((now.Status, now.Shares), Is.EqualTo((CompanyStatus.Gone, 0L)).Or.EqualTo((CompanyStatus.Trading, 500L)), "it failed and the shares with it, or it recovered and they are there");
         }
 
         // A City saved before the market opens one within the hour, at 100 coins a share.

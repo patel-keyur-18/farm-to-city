@@ -11,13 +11,15 @@
 
 ## As built
 
-1. **Growth is tuned a company at a time** so that spec §3.1's table holds with the town's own floods, droughts and recessions: lorries 2.9% a season (was 1.6%), cement 5.2% and computers 4.3% (were 3.9%). They live with more bad news than the first figures allowed for. The table itself did not change, and each company's page says its row.
+1. **Growth is tuned a company at a time** so that spec §3.1's table holds with the town's own floods and recessions: lorries 2.9% a season (was 1.6%), cement 5.2% and computers 4.3% (were 3.9%). They live with more bad news than the first figures allowed for. The table itself did not change, and each company's page says its row.
 2. **A price in trouble stands still** until the company fails or recovers. If it went on moving, buying it on a low day or selling on a high one would beat the odds; now selling, holding and buying all come to the same on average.
 3. **News comes after the day's own step,** in the step it is told, and one message names every company of yours that it moved. *Why?* splits a day into the news and ordinary buying and selling.
 4. **What you paid includes the fee,** and counts against a company's limit (5,00,000 at first-year prices, in whole thousands). Selling a part takes its part of what you paid.
 5. **A lender sells shares** after your cash and savings, company after company, only as many as cover what is overdue.
 6. **Trouble and its end never come while you are away,** so no phone note can tell of them as they happen. The note comes at the season's end instead, for a company you hold: *it fails or recovers when you next open the game*.
-7. **The bell** has a company in trouble that you hold until it ends, a failure until another company takes its place, a recovery and a new company for a day.
+7. **The bell** has a company in trouble that you hold until it ends, a failure until another company takes its place, a recovery and a new company for a day. (For a day at the least: it lands at a season's end, at midnight, and stays past the next 6:00.)
+10. **Seldom heard news** (Sprint 58's review): a drought and a heatwave need crops of *yours* standing in dry fields, so a City founder who waters or plants orchards hardly ever meets them. In 480 days of the test towns, and six years each of two played Cities, Foods had no drought and Power one heatwave. Their year on the page holds all the same, as it comes from the ordinary days and the dividend.
+11. **A flood moves the lorries at its warning,** two days before the water, so the words say *a flood is feared*.
 8. **In the books:** shares held (account 1040) at what you paid, dividends (4420) as other income and passive income; net worth counts them at the day's price. Two Codex cards, the 45th and 46th.
 9. **Save schema 47,** `schema47-city.ftc`. An older City opens the market within the hour, every company at 100 coins.
 

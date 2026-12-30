@@ -34,3 +34,4 @@ The figures are eight towns' on single days, so they swing. **Over one whole rou
 
 - `CityWaysTests.ResellingPaysNoBetterThanKeeping` plays it over four game years and holds a whole round of his to 20%.
 - A founder who sells his only textile mill leaves his export house without cloth for a year. The sale's card already warns of it (spec 052 §3.7).
+- **Branches first** (Sprint 58's review): a founder may open a branch when the wait ends and sell the year-old one, and so never stop trading. Only small kinds have branches. Measured over 8 towns: 1.05 to 1.12 of keeping, no better than plain reselling, so the rule stays as it is.
