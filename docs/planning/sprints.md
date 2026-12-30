@@ -1915,7 +1915,7 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 ## Sprint 57 · Phase 4 · Town & City (4B: the IT firm, the export house, season contracts, traffic)
 
-- **Status:** Done (2026-12-29); PR #79 waits for the owner's merge
+- **Status:** Done (2026-12-29); PR #79 merged 2026-12-30
 - **Branch:** `sprint/57-it-firm-contracts-traffic`, on `main` since PR #78 merged (PR #79; ADR 0348)
 - **Goal:** The City's last two businesses and its trade with other cities, and roads that show how full it has become.
 - **Points:** 20
@@ -1942,8 +1942,8 @@ Asked for by the owner on 2026-12-27. Branch `fix/treasury-button`, from `main` 
 
 ## Sprint 58 · Phase 4 · Town & City (4B: shares, the City's title, the exploit checks, the playtest town and the builds)
 
-- **Status:** Planned (branch and draft pull request made 2026-12-30); starts on the owner's word
-- **Branch:** `sprint/58-shares-title-checks-builds`, stacked on Sprint 57's (PR #79; ADR 0348)
+- **Status:** In progress (started 2026-12-30)
+- **Branch:** `sprint/58-shares-title-checks-builds`, on `main` since PR #79 merged (draft PR #80; ADR 0348)
 - **Goal:** Phase 4B's last two features, every trick of the City checked, and a sound build and town for the owner's playtest.
 - **Points:** 21
 - **Specs:** 053 §3.1 to §3.4 (US-357, US-165), approved 2026-12-29. None to write
