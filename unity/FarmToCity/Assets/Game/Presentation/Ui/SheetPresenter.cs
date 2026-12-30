@@ -1744,7 +1744,7 @@ namespace Game.Presentation.Ui
                     UiKit.Border(count, 3, UiKit.White);
                     b.Add(count);
                 }
-                if (!a.Enabled) UiKit.Locked(b, title, detail, icon); // grey and faded, but its reason readable (spec 033 §3.7, gap 2)
+                if (!a.Enabled || a.LooksLocked) UiKit.Locked(b, title, detail, icon); // grey and faded, but its reason readable (spec 033 §3.7, gap 2)
                 row.Add(b);
             }
             return row;

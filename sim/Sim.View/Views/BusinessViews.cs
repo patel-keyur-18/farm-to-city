@@ -127,6 +127,7 @@ namespace Sim.View.Views
                 var a = new ActionVm("start:" + t.Id, s.Get(BusinessWords.Key(ctx, "businesses.start", t), "name", BusinessWords.InSentence(ctx, t)),
                     s.Get(BusinessWords.Key(ctx, "businesses.startDetail", t), "cost", ctx.Fmt.Coins(BusinessRules.Cost(sim, t, t.IsShop ? 0 : -1))), ActionKind.Open, open, open ? null : locked, null,
                     new SheetRequest("BusinessResearch", i)) { Icon = t.Id };
+                if (open && ExitSheet.Again(ctx, t) is string again) a = new ActionVm(a.Id, a.Label, again, ActionKind.Open, true, null, null, a.Opens) { Icon = t.Id, LooksLocked = true }; // its page still opens and says why
                 buttons.Add(a);
             }
             // Three to a row: six in one row left each a letter wide (Sprint 16, the shops).
@@ -151,7 +152,10 @@ namespace Sim.View.Views
     /// <summary>Market research (spec 016 §3.3 step 2): what the area brings, what the next village charges, prices today, a wage; nothing paid.</summary>
     public static class BusinessResearchSheet
     {
-        public static SheetVm Build(ViewContext ctx, int type)
+        /// <summary>The kind's market page; with a line on top and its plans waiting for a year after you sold one (ADR 0373).</summary>
+        public static SheetVm Build(ViewContext ctx, int type) { return ExitSheet.Waiting(ctx, Market(ctx, type), BusinessRules.Defs(ctx.Sim).Types[type]); }
+
+        private static SheetVm Market(ViewContext ctx, int type)
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;

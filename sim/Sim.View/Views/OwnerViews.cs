@@ -148,6 +148,7 @@ namespace Sim.View.Views
                     if (rec.Severance > 0) vm.Lines.Add(new LineVm(s.Get("exit.receiptSeverance"), ctx.Fmt.Coins(rec.Severance), "businessSale", 0));
                 }
                 yes = s.Get("deal.buyout.yes");
+                vm.Lines.Add(ExitSheet.AfterSale(ctx, b.Type)); // a sale too (ADR 0373)
                 vm.Lines.Add(Decline(ctx, oid, s.Get("deal.no.buyout"), s.Get("deal.buyout.wait")));
                 var accept = new LineVm(yes, null) { Note = s.Get("deal.buyout.yesNote") };
                 accept.Action = ActionVm.Checked(ctx, "deal:accept", yes, null, ActionKind.Primary, at => new AcceptBuyOut(at, oid));

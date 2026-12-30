@@ -69,6 +69,14 @@ namespace Sim.Core.Business
         public int FarmBenefits { get; internal set; }
         public long FarmFestivalPaid { get; internal set; }
 
+        /// <summary>The kinds you have sold and when you last did (ADR 0373, save schema 47): no other of that kind for a year. The cards above keep only the last few sales.</summary>
+        public List<KeyValuePair<string, long>> Sold { get; internal set; } = new List<KeyValuePair<string, long>>();
+
+        /// <summary>When you last sold a business of this kind, or −1.</summary>
+        public long SoldAt(string typeId) { int i = Sold.FindIndex(x => x.Key == typeId); return i < 0 ? -1 : Sold[i].Value; }
+
+        internal void HasSold(string typeId, long at) { Sold.RemoveAll(x => x.Key == typeId); Sold.Add(new KeyValuePair<string, long>(typeId, at)); }
+
         internal bool IsDefault { get { return Sales.Count == 0 && NextSaleId == 1 && Offers.Count == 0 && NextOfferId == 1 && FarmBenefits == 0 && FarmFestivalPaid == 0; } }
 
         internal ExitState Clone()
@@ -76,6 +84,7 @@ namespace Sim.Core.Business
             var c = (ExitState)MemberwiseClone();
             c.Sales = Sales.ConvertAll(x => x.Clone());
             c.Offers = Offers.ConvertAll(x => x.Clone());
+            c.Sold = new List<KeyValuePair<string, long>>(Sold);
             return c;
         }
 
@@ -89,6 +98,9 @@ namespace Sim.Core.Business
             h.WriteLong(NextOfferId);
             h.WriteInt(FarmBenefits);
             h.WriteLong(FarmFestivalPaid);
+            if (h.Hashing ? Sold.Count == 0 : h is SaveWriter w && w.Schema < SaveCodec.SharesSchema) return; // schema 47; hashed once a business is sold
+            h.WriteInt(Sold.Count);
+            foreach (KeyValuePair<string, long> x in Sold) { h.WriteString(x.Key); h.WriteLong(x.Value); }
         }
 
         internal static ExitState ReadFrom(SaveReader r)
@@ -102,6 +114,7 @@ namespace Sim.Core.Business
             s.NextOfferId = r.ReadLong();
             s.FarmBenefits = r.ReadInt();
             s.FarmFestivalPaid = r.ReadLong();
+            if (r.Schema >= SaveCodec.SharesSchema) for (int i = 0, sold = r.ReadCount(); i < sold; i++) s.Sold.Add(new KeyValuePair<string, long>(r.ReadString(), r.ReadLong()));
             return s;
         }
     }

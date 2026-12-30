@@ -58,7 +58,7 @@ namespace Sim.View.Tests
             string body = File.ReadAllText(Path.Combine(Ui, "SheetPresenter.cs"));
             int at = body.IndexOf("private VisualElement PictureButtons(", System.StringComparison.Ordinal);
             string tiles = body.Substring(at, body.IndexOf("private static bool HasWhy", at) - at);
-            Assert.That(tiles, Does.Contain("if (!a.Enabled) UiKit.Locked(b, title, detail, icon);"), "only a tile that isn't enabled is drawn locked, its reason passed as the reason");
+            Assert.That(tiles, Does.Contain("if (!a.Enabled || a.LooksLocked) UiKit.Locked(b, title, detail, icon);"), "only a tile that isn't enabled is drawn locked, or a kind you sold (ADR 0373: its page still opens), its reason passed as the reason");
             string kit = File.ReadAllText(Path.Combine(Ui, "UiKit.cs"));
             int k = kit.IndexOf("public static void Locked(", System.StringComparison.Ordinal);
             Assert.That(k, Is.GreaterThanOrEqualTo(0), "UiKit.Locked");

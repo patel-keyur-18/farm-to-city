@@ -125,7 +125,8 @@ namespace Sim.View.Views
             if (t == null) return;
             var s = ctx.Strings;
             bool open = BusinessRules.Unlocked(sim, t);
-            vm.Actions.Add(new ActionVm("mallPlan", s.Get("mall.seePlan"), null, ActionKind.Open, open, open ? null : s.Get("businesses.locked.city"), null, new SheetRequest("BusinessPlan", BusinessRules.Defs(sim).IndexOfType(t.Id), BusinessWords.PlanArg(false, false))));
+            string again = ExitSheet.Again(ctx, t); // you sold one less than a year ago (ADR 0373)
+            vm.Actions.Add(new ActionVm("mallPlan", s.Get("mall.seePlan"), null, ActionKind.Open, open && again == null, open ? again : s.Get("businesses.locked.city"), null, new SheetRequest("BusinessPlan", BusinessRules.Defs(sim).IndexOfType(t.Id), BusinessWords.PlanArg(false, false))));
         }
 
         // ---- its page ----

@@ -150,6 +150,60 @@ namespace Sim.Core.Tests
             Ok(sim, new ListBusiness(sim.State.Clock.SimTime, b.Id, false));
         }
 
+        private static RejectReason Reopen(Simulation sim, string type)
+        {
+            int tile = Uses.Zoned(sim, InvoiceTests.FreeTile(sim), (Zone)sim.Config.Game.Businesses.Types.First(x => x.Id == type).Use);
+            return sim.Preview(new FoundBusiness(sim.State.Clock.SimTime, type, tile, 400_000 * Coin, false)).Reason;
+        }
+
+        // ADR 0373: a year after a sale, listed or rushed, you open no other of that kind; any other kind you may; a sale cancelled and a business closed down ask nothing.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AYearAfterASale(bool rushed)
+        {
+            Simulation sim = Township();
+            Business.Business b = InvoiceTests.Found(sim, "bakery");
+            Ok(sim, new ListBusiness(sim.State.Clock.SimTime, b.Id, rushed));
+            Assert.That(ExitRules.WaitLeft(sim, "bakery"), Is.EqualTo(0), "listed is not sold");
+            Ok(sim, new CancelBusinessSale(sim.State.Clock.SimTime, b.Id));
+            Ok(sim, new ListBusiness(sim.State.Clock.SimTime, b.Id, rushed));
+            RunUntilSold(sim, b);
+            long at = sim.State.Township.Exit.Sales.Single().At, year = 4 * sim.Clock.SecondsPerSeason;
+            Assert.That((sim.State.Township.Exit.SoldAt("bakery"), year), Is.EqualTo((at, 16 * Day)));
+            Assert.That((Reopen(sim, "bakery"), Reopen(sim, "dairy")), Is.EqualTo((RejectReason.SoldRecently, RejectReason.None)));
+            sim.AdvanceTo(at + year - 60);
+            Assert.That((ExitRules.WaitLeft(sim, "bakery"), Reopen(sim, "bakery")), Is.EqualTo((60L, RejectReason.SoldRecently)));
+            sim.AdvanceTo(at + year);
+            Assert.That((ExitRules.WaitLeft(sim, "bakery"), Reopen(sim, "bakery")), Is.EqualTo((0L, RejectReason.None)), "to the second");
+        }
+
+        [Test]
+        public void ClosingAsksNothing()
+        {
+            Simulation sim = Township();
+            Business.Business b = InvoiceTests.Found(sim, "bakery");
+            Ok(sim, new CloseBusiness(sim.State.Clock.SimTime, b.Id));
+            Assert.That((ExitRules.WaitLeft(sim, "bakery"), Reopen(sim, "bakery")), Is.EqualTo((0L, RejectReason.None)));
+        }
+
+        // A branch sold counts for the kind; the others go on, and no new one opens. The wait outlives the eight cards kept of past sales, a save and a clone.
+        [Test]
+        public void TheWaitIsTheKinds()
+        {
+            Simulation sim = Township();
+            Business.Business first = InvoiceTests.Found(sim, "bakery"), branch = InvoiceTests.Found(sim, "bakery");
+            Ok(sim, new ListBusiness(sim.State.Clock.SimTime, branch.Id, true));
+            RunUntilSold(sim, branch);
+            Assert.That((first.Status, Reopen(sim, "bakery")), Is.EqualTo((BusinessStatus.Open, RejectReason.SoldRecently)));
+            ExitState x = sim.State.Township.Exit;
+            for (int i = 0; i < 9; i++) x.HasSold("kind" + i, sim.State.Clock.SimTime);
+            x.Sales.Clear();
+            Assert.That(Reopen(sim, "bakery"), Is.EqualTo(RejectReason.SoldRecently));
+            Saves.LoadResult r = Saves.SaveCodec.Read(Saves.SaveCodec.Write(sim.State.Clone(), sim.Config, 0, maxLogEntries: 0), sim.Config, Saves.SaveCodec.SchemaVersion);
+            Assert.That(r.Error, Is.EqualTo(Saves.SaveError.None), r.Detail);
+            Assert.That((r.State.Township.Exit.SoldAt("bakery"), r.State.ComputeHash()), Is.EqualTo((x.SoldAt("bakery"), sim.State.ComputeHash())));
+        }
+
         // AC-9: the gain over what it holds is business income, taxed at the business tax with the season's profit; the treasury is paid what is taxed.
         [Test]
         public void Gain_Taxed()

@@ -39,8 +39,6 @@ namespace Tools.Balancer
         /// <summary>The mill, the mall and the IT firm are put up for sale once they have a year's books, and founded again.</summary>
         Resell,
 
-        /// <summary>The same, but the kind sold is founded again only two game years later.</summary>
-        ResellWait,
     }
 
     /// <summary>
@@ -55,9 +53,6 @@ namespace Tools.Balancer
         public CityWay Way { get; set; }
 
         public CityTrick Trick { get; set; }
-
-        /// <summary>How long <see cref="CityTrick.ResellWait"/> waits.</summary>
-        public static int WaitSeasons { get; set; } = 8;
 
         public override string Name { get { return "city-" + Way.ToString().ToLowerInvariant(); } }
 
@@ -100,7 +95,7 @@ namespace Tools.Balancer
             if (Trick == CityTrick.Contracts && t % 86_400 / 3600 == 17)
                 foreach (SeasonContract c in (ExportRules.State(sim)?.Contracts ?? new List<SeasonContract>()).ToList())
                     if (MarketRules.RegionalPrice(sim, sim.Config.Game.Market.IndexOf(c.Good)) > c.Prices[Season(sim, t)]) Ok(sim, new EndContract(t, c.Good));
-            if (Trick == CityTrick.Resell || Trick == CityTrick.ResellWait) Resell(sim, t);
+            if (Trick == CityTrick.Resell) Resell(sim, t);
             if (Has(CityWay.Shares) && t % 86_400 / 3600 == 10) Buy(sim, t);
         }
 
@@ -114,11 +109,9 @@ namespace Tools.Balancer
             {
                 Business b = Standing(sim, id);
                 if (hour == 13 && b != null && b.Status == BusinessStatus.Open && !b.Listed && b.Reports.Count >= ClockDef.SeasonsPerYear) Ok(sim, new ListBusiness(t, b.Id, false));
-                if (hour == 9 && b == null && TownKinds.Contains(id) && !Waits(sim, t, id)) Open(sim, t, BusinessRules.Defs(sim).Types.First(x => x.Id == id));
+                if (hour == 9 && b == null && TownKinds.Contains(id)) Open(sim, t, BusinessRules.Defs(sim).Types.First(x => x.Id == id));
             }
         }
-
-        private bool Waits(Simulation sim, long t, string id) { return Trick == CityTrick.ResellWait && sim.State.Township.Exit.Sales.Exists(x => x.TypeId == id && t - x.At < WaitSeasons * sim.Clock.SecondsPerSeason); }
 
         /// <summary>Founded at the biggest size his cash can carry (never more than <paramref name="most"/>), then run.</summary>
         private void Own(Simulation sim, long t, string id, int most)
@@ -126,7 +119,6 @@ namespace Tools.Balancer
             Business b = Standing(sim, id);
             if (b != null) { if (b.Crewed != null) Run(sim, t, b); else Manage(sim, t, b); return; }
             if (t % 86_400 / 3600 != 9) return;
-            if (Waits(sim, t, id)) return;
             Found(sim, t, id, most);
         }
 
@@ -189,6 +181,8 @@ namespace Tools.Balancer
             /// <summary>By way: the share of good-hours a price stood at its rail (ADR 0016's bounded prices), and the closes his cash or the town's was below zero.</summary>
             public Dictionary<CityWay, double> Rail = new Dictionary<CityWay, double>();
             public Dictionary<CityWay, int> Broke = new Dictionary<CityWay, int>();
+            /// <summary>By way: the businesses he sold.</summary>
+            public Dictionary<CityWay, int> Sales = new Dictionary<CityWay, int>();
             public Dictionary<CityWay, string> End = new Dictionary<CityWay, string>();
         }
 
@@ -231,6 +225,7 @@ namespace Tools.Balancer
                     hits = Rails(sim, out long after) - hits;
                     row.Rail[way] = (double)hits / Math.Max(1, after - hours);
                     row.Broke[way] = broke;
+                    row.Sales[way] = (int)(sim.State.Township.Exit.NextSaleId - town.State.Township.Exit.NextSaleId);
                     row.End[way] = "cash " + sim.State.Ledger.Cash / Money.Coin / 1000 + "k " + string.Join(" ", sim.State.Businesses.Businesses.Where(b => b.Status != BusinessStatus.Closed)
                         .Select(b => BusinessRules.TypeOf(sim, b).Id + b.Crewed?.Size + ":" + (b.Reports.Count == 0 ? 0 : BusinessBooks.NetProfit(b.Reports[b.Reports.Count - 1]) / Money.Coin / 1000)));
                 }

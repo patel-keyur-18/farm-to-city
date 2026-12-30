@@ -85,6 +85,7 @@ namespace Sim.Core.Tests
                 long now = Worth(sim);
                 TestContext.Out.WriteLine("SELLBUYBACK cycle " + cycle + ": net worth " + (now - last) / Coin + " on the cycle, " + (now - start) / Coin + " since the start");
                 last = now;
+                sim.State.Township.Exit.Sold.Clear(); // what the premium itself is worth, round after round: the year's wait (ADR 0373) aside
             }
             SaleRecord[] sales = sim.State.Township.Exit.Sales.ToArray();
             Assert.That(sales.Length, Is.EqualTo(4));

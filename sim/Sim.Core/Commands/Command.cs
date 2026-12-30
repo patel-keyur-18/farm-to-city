@@ -633,6 +633,9 @@ namespace Sim.Core.Commands
 
         /// <summary>No choice of a title waits, or that one's goal was not reached (spec 053 §3.4).</summary>
         TitleNotEarned,
+
+        /// <summary>You sold a business of this kind less than a year ago (ADR 0373).</summary>
+        SoldRecently,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>

@@ -160,7 +160,8 @@ namespace Sim.View.Views
             BusinessTypeDef t = BusinessRules.Defs(ctx.Sim) == null ? null : Type(ctx.Sim);
             if (t == null) return;
             bool open = BusinessRules.Unlocked(ctx.Sim, t);
-            vm.Actions.Add(new ActionVm("itPlan", ctx.Strings.Get("mall.seePlan"), null, ActionKind.Open, open, open ? null : ctx.Strings.Get("businesses.locked.city"), null, new SheetRequest("BusinessResearch", BusinessRules.Defs(ctx.Sim).IndexOfType(t.Id))));
+            string again = ExitSheet.Again(ctx, t); // you sold one less than a year ago (ADR 0373)
+            vm.Actions.Add(new ActionVm("itPlan", ctx.Strings.Get("mall.seePlan"), null, ActionKind.Open, open && again == null, open ? again : ctx.Strings.Get("businesses.locked.city"), null, new SheetRequest("BusinessResearch", BusinessRules.Defs(ctx.Sim).IndexOfType(t.Id))));
         }
 
         // ---- its page ----

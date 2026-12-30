@@ -246,6 +246,8 @@ namespace Sim.View.Views
             if (c is FoundBusiness mb && mb.TypeId == MallSheets.Type(sim)?.Id) { vm.Warning = MallSheets.FoundNote(ctx, MallSheets.Type(sim)); vm.Reassure = true; }
             if (c is SignContract) vm.Warning = ExportSheets.SignNote(ctx);
             if (c is EndContract ec) vm.Warning = ExportSheets.EndNote(ctx, ec);
+            if (c is ListBusiness selling) vm.Warning = ExitSheet.AfterSaleNote(ctx, selling.BusinessId, true); // ADR 0373, Preview 93
+            if (c is AcceptBuyOut taking && sim.State.Township?.Exit.Offers.Find(o => o.Id == taking.OfferId) is Sim.Core.Business.DealOffer bid) vm.Warning = ExitSheet.AfterSaleNote(ctx, bid.BusinessId, false);
             if ((c is CloseBusiness closing ? closing.BusinessId : c is ListBusiness listed ? listed.BusinessId : 0) is long going && going != 0 && ExportSheets.MillNote(ctx, going) is string stays) vm.Warning = stays + " " + vm.Warning; // spec 052 §3.7
             if (c is SendToCollege sc) vm.Warning = FamilyCollegeSheet.SendWarning(ctx, sc);
             if (c is GiveFamilyPost gp) { vm.Warning = s.Get("family.postNote." + (sim.State.Citizens.Citizen(gp.CitizenId).Female ? "her" : "his")); vm.Reassure = true; }

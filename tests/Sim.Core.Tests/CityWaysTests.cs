@@ -122,13 +122,27 @@ namespace Sim.Core.Tests
             foreach (var g in tally.GroupBy(k => k.Key.Substring(0, k.Key.LastIndexOf(' '))).OrderBy(g => g.Key, StringComparer.Ordinal)) TestContext.Out.WriteLine(g.Key + ": " + string.Join("  ", g.OrderBy(k => k.Key, StringComparer.Ordinal).Select(k => k.Key.Substring(k.Key.LastIndexOf(' ') + 1) + " " + k.Value)));
         }
 
+        // ADR 0373: a founder who sells every business once it has a year's books and opens the same kind again as soon as he may. Without the year's wait he was 49% richer than one who keeps them
+        // after four game years; with it about level. Held to ADR 0016's 20%, as every stress bot is.
+        [Test]
+        public void ResellingPaysNoBetterThanKeeping()
+        {
+            int seeds = Env("FTC_SEEDS", 4), seasons = 16;
+            CityWay own = CityWay.Mill | CityWay.Mall | CityWay.It;
+            List<Gate.WayRow> rows = Gate.Ways(GateTests.LiveTownship(), 1, seeds, seasons, (own, CityTrick.None), (own, CityTrick.Resell)).Where(r => r.Worth.Count == 2).ToList();
+            double Worth(CityWay key, int season) { return Archetypes.Median(rows.Select(r => r.Worth[key][season - 1]).ToList()); }
+            CityWay resold = Gate.KeyOf(CityTrick.Resell);
+            TestContext.Out.WriteLine("RESELL over " + rows.Count + " towns, against keeping: " + string.Join(", ", new[] { 4, 8, 12, 16 }.Select(s => "+" + s + " seasons " + (Worth(resold, s) / Worth(own, s)).ToString("0.00"))));
+            Assert.That(rows.Sum(r => r.Sales[resold]), Is.GreaterThan(rows.Count * 6), "he really sold them");
+            Assert.That(Worth(resold, seasons) / Worth(own, seasons), Is.LessThanOrEqualTo(1.2));
+        }
+
         [Test, Explicit("measure")]
         public void Tricks()
         {
             CityWay all = (CityWay)Env("WAY", (int)CityWay.All);
-            string wanted = "," + (Environment.GetEnvironmentVariable("TRICKS") ?? "None,Shares,Contracts,Resell,ResellWait") + ",";
+            string wanted = "," + (Environment.GetEnvironmentVariable("TRICKS") ?? "None,Shares,Contracts,Resell") + ",";
             var plays = ((CityTrick[])Enum.GetValues(typeof(CityTrick))).Where(p => wanted.Contains("," + p + ",")).Select(p => (all, p)).ToArray();
-            CityOwnerBot.WaitSeasons = Env("WAIT", 8);
             List<Gate.WayRow> rows = Gate.Ways(GateTests.LiveTownship(), 1, Env("FTC_SEEDS", 8), Env("FTC_SEASONS", 12), plays);
             foreach ((CityWay way, CityTrick trick) in plays)
             {

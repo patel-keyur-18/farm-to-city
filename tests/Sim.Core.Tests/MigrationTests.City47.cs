@@ -29,6 +29,7 @@ namespace Sim.Core.Tests
             TitleKit.State(sim).Choice.Add(new TitleEarned { Id = "green", Got = 85, Percent = 106 });
             TitleKit.State(sim).Choice.Add(new TitleEarned { Id = "weavers", Got = 306_000, Percent = 102 });
             ExportRules.Made(sim, MillKit.Good(sim, "cloth"), 1_200);
+            sim.State.Township.Exit.HasSold("bakery", Uses.T(sim));
             ShareKit.To(sim, 1, 12);
             File.WriteAllBytes(City47Fixture, SaveCodec.Write(sim.State.Clone(), sim.Config, Wall0, maxLogEntries: 0));
         }
@@ -44,6 +45,7 @@ namespace Sim.Core.Tests
             CompanyState salt = ShareRules.Of(sim, "salt"), cement = ShareRules.Of(sim, "cement");
             Assert.That((salt.Shares, salt.Held, cement.Status, ShareRules.NameOf(sim, ShareRules.Of(sim, "computers"))), Is.EqualTo((600L, 500L, CompanyStatus.Trouble, "computers2")));
             Assert.That((salt.Past.Count > 2, salt.Paid + cement.Paid + ShareRules.Of(sim, "foods").Paid), Is.EqualTo((true, sim.State.Ledger.Balance(Account.SharesHeld))));
+            Assert.That(ExitRules.WaitLeft(sim, "bakery"), Is.GreaterThan(0), "a bakery sold a day before: no other for a year");
             TitleState title = TitleKit.State(sim);
             Assert.That((title.Held, title.Choice.Count, title.Choice[1].Id, title.Choice[1].Got, title.Cloth, title.Closes > 0), Is.EqualTo(("green", 2, "weavers", 306_000L, 1_200L, true)));
             ShareKit.Close(sim);

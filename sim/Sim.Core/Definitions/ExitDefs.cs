@@ -31,6 +31,9 @@ namespace Sim.Core.Definitions
         /// <summary>The most branches of one kind besides the first.</summary>
         public int MaxBranches { get; internal set; }
 
+        /// <summary>Seasons after a sale in which you open no other business of that kind (ADR 0373): the buyer asks it of you.</summary>
+        public int WaitSeasons { get; internal set; }
+
         /// <summary>The kinds of buyer, by id (a townsperson, a rival, a regional buyer).</summary>
         public IReadOnlyList<string> Buyers { get; internal set; }
 

@@ -14,6 +14,7 @@
   "rushedDays": 1,
   "rushedShare": 0.85,
   "maxBranches": 2,
+  "waitSeasons": 4,
   "buyers": ["townsperson", "rival", "regional"],
   "investorShares": [0.10, 0.15, 0.20, 0.25, 0.30],
   "maxOutside": 0.40,

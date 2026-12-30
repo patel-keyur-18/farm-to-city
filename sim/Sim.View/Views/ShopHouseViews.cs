@@ -130,7 +130,7 @@ namespace Sim.View.Views
                 if (!t.IsShop || t.Kind == ShopKind.Meals || !BusinessRules.Unlocked(sim, t) || ShopHouseRules.CanHaveShop(sim, house, t) != RejectReason.None) continue;
                 long fit = ShopRules.BuildingCost(sim, t, ShopRules.ShopHousePitch);
                 vm.Lines.Add(new LineVm(BusinessWords.Name(ctx, t), fit > 0 ? s.Get("shophouse.fitOut", "amount", ctx.Fmt.Coins(fit)) : s.Get("shophouse.noFitOut"))
-                    { Icon = t.Id, Action = ActionVm.Open("plan:" + t.Id, s.Get("mill.planIt"), new SheetRequest("BusinessPlan", i, BusinessWords.PlanArg(false, false, 0, -1, house))) });
+                    { Icon = t.Id, Action = ActionVm.Open("plan:" + t.Id, s.Get("mill.planIt"), new SheetRequest("BusinessPlan", i, BusinessWords.PlanArg(false, false, 0, -1, house))).As(s.Get("mill.planIt"), ExitSheet.Again(ctx, t)) });
             }
             bool headed = false;
             foreach (Business b in sim.State.Businesses.Businesses)
